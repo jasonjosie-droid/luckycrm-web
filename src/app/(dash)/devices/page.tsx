@@ -8,10 +8,17 @@ export default async function DevicesPage() {
   await requireRole('ADMIN');
   const devices = await prisma.extensionDevice.findMany({
     orderBy: { lastSeenAt: 'desc' },
-    include: {
-      _count: { select: { syncLogs: true } },
-    },
   });
+  // ExtensionDevice không có relation SyncLog trong schema — dùng groupBy để đếm.
+  const syncCounts = await prisma.syncLog.groupBy({
+    by: ['deviceId'],
+    _count: { _all: true },
+  });
+  const countByDevice = new Map<string, number>();
+  for (const c of syncCounts) {
+    if (c.deviceId) countByDevice.set(c.deviceId, c._count._all);
+  }
+
   const recentCommands = await prisma.deviceCommand.findMany({
     orderBy: { issuedAt: 'desc' }, take: 50,
   });
@@ -27,8 +34,8 @@ export default async function DevicesPage() {
         devices={devices.map((d) => ({
           ...d,
           lastSeenAt: d.lastSeenAt?.toISOString() || null,
-          firstSeenAt: d.firstSeenAt?.toISOString() || null,
-          syncCount: d._count.syncLogs,
+          firstSeenAt: d.registeredAt?.toISOString() || null,
+          syncCount: countByDevice.get(d.deviceId) || 0,
         }))}
         recentCommands={recentCommands.map((c) => ({
           ...c,
