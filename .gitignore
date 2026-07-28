@@ -38,3 +38,4 @@ tests/e2e/.auth
 # Backup / temp
 *.bak
 *.tmp
+tsconfig.tsbuildinfo

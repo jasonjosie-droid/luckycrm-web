@@ -1,27 +1,25 @@
-// Lucky CRM Prisma schema — MVP Phase 8.
-// Provider mặc định SQLite cho dev; production đổi sang postgresql.
+// Lucky CRM Prisma schema — v1 (P1 shipped 2026-07-29)
+// Provider: PostgreSQL (previously SQLite dev).
+// Money fields migrated: Float → Decimal(18, 6) for exact arithmetic.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  // Dev: "sqlite" — file:./dev.db.
-  // Production (docker-compose): đổi sang "postgresql".
-  // Field types đều tương thích cả hai (String/Float/DateTime/Int).
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
-// Role values (stored as String for SQLite portability): OWNER, ADMIN, MANAGER, MEDIA_BUYER, VIEWER
+// Role values: MASTERMIND (bypass workspace), OWNER, ADMIN, MANAGER, MEDIA_BUYER, VIEWER, STAFF
 // AccountStatus values: OK, WARNING, PAYMENT_DUE_SOON, PAYMENT_ISSUE, SUSPENDED, LIMITED, NO_DATA, SYNC_ERROR
 
 model Workspace {
   id          Int          @id @default(autoincrement())
   slug        String       @unique
   name        String
-  status      String       @default("ACTIVE") // ACTIVE, ARCHIVED
-  planTier    String       @default("STANDARD") // STANDARD, PREMIUM, TRIAL
+  status      String       @default("ACTIVE")
+  planTier    String       @default("STANDARD")
   createdBy   Int?
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
@@ -34,7 +32,7 @@ model Membership {
   userId       Int
   workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   workspaceId  Int
-  role         String   @default("MEMBER") // OWNER, ADMIN, MANAGER, MEMBER, VIEWER
+  role         String   @default("MEMBER")
   invitedBy    Int?
   isDefault    Boolean  @default(false)
   createdAt    DateTime @default(now())
@@ -48,7 +46,7 @@ model User {
   email        String   @unique
   passwordHash String
   name         String
-  role         String   @default("OWNER") // Role enum stringified for SQLite portability
+  role         String   @default("OWNER")
   memberships  Membership[]
   status       String   @default("ACTIVE")
   lastLoginAt  DateTime?
@@ -70,7 +68,7 @@ model Department {
   name         String    @unique
   code         String    @unique
   description  String?
-  roleDefault  String    @default("MEDIA_BUYER") // role inherited bởi mọi employee thuộc dept khi chưa override
+  roleDefault  String    @default("MEDIA_BUYER")
   status       String    @default("ACTIVE")
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
@@ -88,9 +86,9 @@ model Employee {
   role           String    @default("MEDIA_BUYER")
   status         String    @default("ACTIVE")
   startDate      DateTime?
-  salaryType     String    @default("MONTHLY") // MONTHLY, HOURLY, COMMISSION
-  baseSalary     Float     @default(0)
-  hourlyRate     Float     @default(0)
+  salaryType     String    @default("MONTHLY")
+  baseSalary     Decimal   @default(0) @db.Decimal(18, 6)
+  hourlyRate     Decimal   @default(0) @db.Decimal(18, 6)
   currency       String    @default("VND")
   note           String?
   department     Department? @relation(fields: [departmentId], references: [id])
@@ -108,6 +106,7 @@ model Employee {
   xpLogs         XpLog[]
   permissions    EmployeePermission[]
   user           User?
+  gpmProfilesOwned GpmProfile[] @relation("GpmProfileOwner")
 }
 
 model Project {
@@ -158,41 +157,69 @@ model GoogleAdsAccount {
   permissionLevel          String?
   accountType              String?
   limitText                String?
-  hiddenLimitAmount        Float?
-  currentThresholdAmount   Float?
-  balanceAmount            Float?
-  totalSpendAmount         Float?
+  hiddenLimitAmount        Decimal?  @db.Decimal(18, 6)
+  currentThresholdAmount   Decimal?  @db.Decimal(18, 6)
+  balanceAmount            Decimal?  @db.Decimal(18, 6)
+  totalSpendAmount         Decimal?  @db.Decimal(18, 6)
   accountCreatedDate       String?
   billingDate              String?
   billingRemainingDays     Int?
   paymentMethodType        String?
   paymentMethodLast4       String?
   paymentStatus            String?
-  // Extension v0.4+ new fields:
-  paymentThresholdAmount   Float?     // "when balance reaches ₩100,000"
-  nextPaymentDate          String?    // "Aug 1"
-  lastPaymentDate          String?    // "Jun 24"
-  lastPaymentAmount        Float?     // ₩15,000
-  lastPaymentType          String?    // "Threshold charge" | "Manual payment"
+  paymentThresholdAmount   Decimal?  @db.Decimal(18, 6)
+  nextPaymentDate          String?
+  lastPaymentDate          String?
+  lastPaymentAmount        Decimal?  @db.Decimal(18, 6)
+  lastPaymentType          String?
   paymentDeclinedAt        String?
-  paymentWarning           String?    // "Insufficient funds"
-  currentMonthNetCost      Float?
-  overdueBalanceAmount     Float?
-  adsRunningStatus         String?    // "NOT_SERVING_PAYMENT_OVERDUE"
-  campaignsClicks          Int?       // Overview aggregate
+  paymentWarning           String?
+  currentMonthNetCost      Decimal?  @db.Decimal(18, 6)
+  overdueBalanceAmount     Decimal?  @db.Decimal(18, 6)
+  adsRunningStatus         String?
+  campaignsClicks          Int?
   campaignsImpressions     Int?
-  campaignsCtr             Float?
-  campaignsAvgCpc          Float?
-  campaignsCost            Float?
-  advertisingDomains       String?    // JSON array: [{domain, count, sources, score}]
-  computedStatus           String?    // OK/WARNING/PAYMENT_DUE_SOON/...
+  campaignsCtr             Decimal?  @db.Decimal(10, 6)
+  campaignsAvgCpc          Decimal?  @db.Decimal(18, 6)
+  campaignsCost            Decimal?  @db.Decimal(18, 6)
+  advertisingDomains       String?
+  computedStatus           String?
   lastSyncAt               DateTime?
   lastSeenAt               DateTime?
   note                     String?
+
+  // v1 P1 extensions (2026-07-29):
+  primaryGpmProfile        GpmProfile? @relation(fields: [primaryGpmProfileId], references: [id])
+  primaryGpmProfileId      Int?
+  businessName             String?
+  addressLines             String?
+  transactions             String?
+  topAds                   String?
+  uniqueDomains            String?
+  finalUrls                String?
+  startingBalance          Decimal?  @db.Decimal(18, 6)
+  spendTotal               Decimal?  @db.Decimal(18, 6)
+  adjustmentTotal          Decimal?  @db.Decimal(18, 6)
+  feesTotal                Decimal?  @db.Decimal(18, 6)
+  paymentsTotal            Decimal?  @db.Decimal(18, 6)
+  periodYear               Int?
+  periodMonth              Int?
+  convRateUsd              Decimal?  @db.Decimal(14, 8)
+  minSpendBudget           Decimal?  @db.Decimal(18, 6)
+  accountAnchorDate        String?
+  primaryAccountType       Int?
+  createdMs                BigInt?
+  platform                 String    @default("google")
+
   createdAt                DateTime   @default(now())
   updatedAt                DateTime   @updatedAt
   campaigns                Campaign[]
   billingSnapshots         BillingSnapshot[]
+  gpmProfileLinks          GpmProfileAccountLink[]
+
+  @@index([workspaceId, primaryGpmProfileId])
+  @@index([workspaceId, assignedEmployeeId])
+  @@index([platform])
 }
 
 model Campaign {
@@ -202,49 +229,64 @@ model Campaign {
   campaignId      String?
   campaignName    String
   status          String?
-  budgetAmount    Float?
+  budgetAmount    Decimal?  @db.Decimal(18, 6)
   currency        String?
   clicks          Int?
   impressions     Int?
-  ctr             Float?
-  avgCpc          Float?
-  cost            Float?
-  actualCost      Float?
+  ctr             Decimal?  @db.Decimal(10, 6)
+  avgCpc          Decimal?  @db.Decimal(18, 6)
+  cost            Decimal?  @db.Decimal(18, 6)
+  actualCost      Decimal?  @db.Decimal(18, 6)
   alertStatus     String?
   lastUpdatedAt   DateTime?
+
+  // v1 P1 extensions:
+  finalUrls           String?
+  primaryDomain       String?
+  budgetAmountMicros  BigInt?
+  biddingStrategyType String?
+  channelType         String?
+  startDate           String?
+  endDate             String?
+  platform            String  @default("google")
+
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
   metrics         CampaignDailyMetric[]
+  offerMap        CampaignOfferMap?
 
   @@unique([accountId, campaignName])
+  @@index([primaryDomain])
+  @@index([accountId, status])
 }
 
 model CampaignDailyMetric {
   id           Int      @id @default(autoincrement())
   campaign     Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   campaignId   Int
-  date         String   // YYYY-MM-DD
+  date         String
   clicks       Int?
   impressions  Int?
-  ctr          Float?
-  avgCpc       Float?
-  cost         Float?
-  actualCost   Float?
-  budgetAmount Float?
+  ctr          Decimal?  @db.Decimal(10, 6)
+  avgCpc       Decimal?  @db.Decimal(18, 6)
+  cost         Decimal?  @db.Decimal(18, 6)
+  actualCost   Decimal?  @db.Decimal(18, 6)
+  budgetAmount Decimal?  @db.Decimal(18, 6)
   currency     String?
   createdAt    DateTime @default(now())
 
   @@unique([campaignId, date])
+  @@index([date])
 }
 
 model BillingSnapshot {
   id                     Int      @id @default(autoincrement())
   account                GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
   accountId              Int
-  balanceAmount          Float?
-  currentThresholdAmount Float?
-  hiddenLimitAmount      Float?
-  totalSpendAmount       Float?
+  balanceAmount          Decimal?  @db.Decimal(18, 6)
+  currentThresholdAmount Decimal?  @db.Decimal(18, 6)
+  hiddenLimitAmount      Decimal?  @db.Decimal(18, 6)
+  totalSpendAmount       Decimal?  @db.Decimal(18, 6)
   paymentMethodType      String?
   paymentMethodLast4     String?
   paymentStatus          String?
@@ -266,6 +308,9 @@ model Alert {
   resolvedAt         DateTime?
   resolvedBy         String?
   meta               String?
+  // v1 P1 extensions:
+  ctaLabel           String?
+  ctaUrl             String?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 }
@@ -284,7 +329,7 @@ model ExtensionDevice {
 model TelegramConfig {
   id        Int      @id @default(autoincrement())
   name      String
-  kind      String   @default("DEFAULT") // DEFAULT, PROJECT
+  kind      String   @default("DEFAULT")
   botToken  String
   chatId    String
   projectId Int?
@@ -306,15 +351,15 @@ model Task {
   id                 Int       @id @default(autoincrement())
   title              String
   description        String?
-  status             String    @default("TODO") // TODO, IN_PROGRESS, DONE, CANCELED
-  priority           String    @default("MEDIUM") // LOW, MEDIUM, HIGH, URGENT
+  status             String    @default("TODO")
+  priority           String    @default("MEDIUM")
   assignedEmployee   Employee? @relation(fields: [assignedEmployeeId], references: [id])
   assignedEmployeeId Int?
   relatedCid         String?
   relatedCampaignId  Int?
-  dueDate            String?   // YYYY-MM-DD
+  dueDate            String?
   completedAt        DateTime?
-  createdById        Int?      // User.id who created
+  createdById        Int?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
@@ -327,10 +372,10 @@ model Goal {
   id            Int      @id @default(autoincrement())
   employee      Employee @relation(fields: [employeeId], references: [id])
   employeeId    Int
-  period        String   // YYYY-MM
-  type          String   // SPEND, CLICKS, CTR, TASKS
-  targetValue   Float
-  unit          String?  // VND, USD, %, count
+  period        String
+  type          String
+  targetValue   Decimal  @db.Decimal(18, 6)
+  unit          String?
   note          String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -343,11 +388,11 @@ model AttendanceRecord {
   id           Int      @id @default(autoincrement())
   employee     Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   employeeId   Int
-  date         String   // YYYY-MM-DD
+  date         String
   checkInAt    DateTime?
   checkOutAt   DateTime?
-  hoursWorked  Float    @default(0)
-  status       String   @default("PRESENT") // PRESENT, LATE, ABSENT, HALF_DAY, LEAVE, HOLIDAY
+  hoursWorked  Decimal  @default(0) @db.Decimal(10, 4)
+  status       String   @default("PRESENT")
   note         String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -360,17 +405,17 @@ model Payroll {
   id           Int      @id @default(autoincrement())
   employee     Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   employeeId   Int
-  period       String   // YYYY-MM
+  period       String
   salaryType   String   @default("MONTHLY")
-  baseSalary   Float    @default(0)
-  workedHours  Float    @default(0)
-  expectedHours Float   @default(0)
-  hourlyRate   Float    @default(0)
-  bonus        Float    @default(0)
-  deduction    Float    @default(0)
-  totalPay     Float    @default(0)
+  baseSalary   Decimal  @default(0) @db.Decimal(18, 6)
+  workedHours  Decimal  @default(0) @db.Decimal(10, 4)
+  expectedHours Decimal @default(0) @db.Decimal(10, 4)
+  hourlyRate   Decimal  @default(0) @db.Decimal(18, 6)
+  bonus        Decimal  @default(0) @db.Decimal(18, 6)
+  deduction    Decimal  @default(0) @db.Decimal(18, 6)
+  totalPay     Decimal  @default(0) @db.Decimal(18, 6)
   currency     String   @default("VND")
-  status       String   @default("DRAFT") // DRAFT, APPROVED, PAID
+  status       String   @default("DRAFT")
   note         String?
   generatedAt  DateTime @default(now())
   paidAt       DateTime?
@@ -387,10 +432,10 @@ model Badge {
   key         String          @unique
   name        String
   description String?
-  icon        String?  // emoji or short text
+  icon        String?
   points      Int             @default(50)
-  rarity      String          @default("COMMON") // COMMON, RARE, EPIC, LEGENDARY
-  autoRule    String?  // optional: rule key cho auto-grant
+  rarity      String          @default("COMMON")
+  autoRule    String?
   createdAt   DateTime        @default(now())
   awards      EmployeeBadge[]
 }
@@ -414,7 +459,7 @@ model XpLog {
   employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   employeeId Int
   points     Int
-  reason     String   // e.g. TASK_DONE, GOAL_REACHED, BADGE, MANUAL
+  reason     String
   refType    String?
   refId      String?
   createdAt  DateTime @default(now())
@@ -424,8 +469,8 @@ model XpLog {
 
 model Permission {
   id          Int    @id @default(autoincrement())
-  key         String @unique // e.g. accounts.edit, payroll.approve
-  group       String // ACCOUNTS, CAMPAIGNS, FINANCE, HR, ADMIN
+  key         String @unique
+  group       String
   label       String
   description String?
   weight      Int    @default(0)
@@ -456,14 +501,14 @@ model DepartmentPermission {
 model ApiKey {
   id         Int      @id @default(autoincrement())
   name       String
-  prefix     String   @unique  // vd "lp_live_abc12345" — user recognition
-  hash       String   @unique  // SHA-256 của full key
-  scopes     String   // JSON array of scope strings
-  createdBy  Int?     // User.id
+  prefix     String   @unique
+  hash       String   @unique
+  scopes     String
+  createdBy  Int?
   lastUsedAt DateTime?
   lastUsedIp String?
   expiresAt  DateTime?
-  status     String   @default("ACTIVE") // ACTIVE, REVOKED
+  status     String   @default("ACTIVE")
   createdAt  DateTime @default(now())
 
   @@index([status])
@@ -473,12 +518,12 @@ model Webhook {
   id             Int       @id @default(autoincrement())
   name           String
   url            String
-  secret         String  // for HMAC signing
-  events         String  // JSON array: ["alert-created","sync-received",...]
+  secret         String
+  events         String
   active         Boolean @default(true)
   createdBy      Int?
   lastDeliveryAt DateTime?
-  lastStatus     String?  // OK, FAILED
+  lastStatus     String?
   totalSent      Int     @default(0)
   totalFailed    Int     @default(0)
   createdAt      DateTime @default(now())
@@ -494,7 +539,7 @@ model WebhookDelivery {
   webhookId     Int
   event         String
   payload       String
-  status        String    // OK, FAILED, PENDING
+  status        String
   httpStatus    Int?
   attempts      Int       @default(1)
   responseBody  String?
@@ -507,14 +552,14 @@ model WebhookDelivery {
 model ScheduledReport {
   id            Int      @id @default(autoincrement())
   name          String
-  kind          String   // DAILY_SUMMARY, WEEKLY_SUMMARY, MONTHLY_SUMMARY
-  cron          String   // "0 8 * * *" — minute hour day month weekday
-  channels      String   // JSON: ["email","telegram","inapp"]
-  recipients    String   // JSON: { userIds: [], extraEmails: [], telegramConfigIds: [] }
-  filters       String?  // JSON filter for accounts/cids included
+  kind          String
+  cron          String
+  channels      String
+  recipients    String
+  filters       String?
   enabled       Boolean  @default(true)
   lastRunAt     DateTime?
-  lastRunStatus String?  // OK, ERROR, SKIPPED
+  lastRunStatus String?
   lastRunError  String?
   nextDueAt     DateTime?
   createdById   Int?
@@ -529,13 +574,13 @@ model ReportRun {
   reportId     Int?
   reportName   String
   kind         String
-  status       String   // OK, ERROR
+  status       String
   durationMs   Int
   emailsSent   Int      @default(0)
   telegramSent Int      @default(0)
   inappSent    Int      @default(0)
   errorMessage String?
-  htmlPreview  String?  // small snippet for debugging
+  htmlPreview  String?
   createdAt    DateTime @default(now())
 
   @@index([reportId, createdAt])
@@ -576,11 +621,11 @@ model AnomalyBaseline {
   accountId    Int
   metric       String
   windowDays   Int      @default(14)
-  mean         Float
-  stddev       Float
+  mean         Decimal  @db.Decimal(18, 6)
+  stddev       Decimal  @db.Decimal(18, 6)
   sampleCount  Int
-  minValue     Float
-  maxValue     Float
+  minValue     Decimal  @db.Decimal(18, 6)
+  maxValue     Decimal  @db.Decimal(18, 6)
   computedAt   DateTime @default(now())
 
   @@unique([accountId, metric])
@@ -604,10 +649,10 @@ model AnomalyDetection {
   cid            String
   metric         String
   kind           String
-  observedValue  Float
-  baselineMean   Float
-  baselineStddev Float
-  zScore         Float
+  observedValue  Decimal  @db.Decimal(18, 6)
+  baselineMean   Decimal  @db.Decimal(18, 6)
+  baselineStddev Decimal  @db.Decimal(18, 6)
+  zScore         Decimal  @db.Decimal(10, 4)
   severity       String
   alertId        Int?
   detectedAt     DateTime @default(now())
@@ -621,11 +666,11 @@ model Notification {
   id        Int      @id @default(autoincrement())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId    Int
-  kind      String   // ALERT, MENTION, REPORT, SYSTEM
-  severity  String   @default("INFO") // INFO, WATCH, ACTION, URGENT
+  kind      String
+  severity  String   @default("INFO")
   title     String
   body      String?
-  link      String?  // /accounts/xxx-xxx-xxxx
+  link      String?
   refType   String?
   refId     String?
   isRead    Boolean  @default(false)
@@ -638,14 +683,14 @@ model Notification {
 
 model AiInsight {
   id           Int      @id @default(autoincrement())
-  cid          String?  // CID nếu insight gắn account (null cho dashboard/global)
-  kind         String   // HEALTH, BUDGET, ANOMALY, SUMMARY
+  cid          String?
+  kind         String
   title        String
-  summary      String   // ngắn 1-2 câu cho card
-  details      String   // markdown / nhiều dòng
+  summary      String
+  details      String
   recommendation String?
-  severity     String   @default("INFO") // INFO, WATCH, ACTION, URGENT
-  provider     String   // claude | gemini
+  severity     String   @default("INFO")
+  provider     String
   model        String
   tokensIn     Int      @default(0)
   tokensOut    Int      @default(0)
@@ -662,10 +707,10 @@ model AuditLog {
   id         Int      @id @default(autoincrement())
   userId     Int?
   userEmail  String?
-  action     String   // e.g. AUTH.LOGIN, ALERT.RESOLVE, USER.UPDATE_ROLE
-  target     String?  // resource type: user, alert, account, telegram, etc.
-  targetId   String?  // resource id as string
-  metaJson   String?  // JSON.stringified extra context
+  action     String
+  target     String?
+  targetId   String?
+  metaJson   String?
   ipAddress  String?
   createdAt  DateTime @default(now())
 
@@ -685,4 +730,141 @@ model SyncLog {
   durationMs      Int?
   errorMessage    String?
   startedAt       DateTime @default(now())
+}
+
+// ─────────────────────────────────────────────────────────────────
+// P1 (2026-07-29) — NEW MODELS FOR LKCRM v1
+// ─────────────────────────────────────────────────────────────────
+
+model GpmProfile {
+  id              Int      @id @default(autoincrement())
+  workspaceId     Int?
+  profileName     String   @unique
+  gpmProfileId    String?
+  gpmVersion      String
+  ownerEmployee   Employee? @relation("GpmProfileOwner", fields: [ownerEmployeeId], references: [id])
+  ownerEmployeeId Int?
+  notes           String?
+  status          String   @default("ACTIVE")
+  lastSeenAt      DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  links           GpmProfileAccountLink[]
+  accountsPrimary GoogleAdsAccount[]
+
+  @@index([workspaceId, status])
+  @@index([ownerEmployeeId])
+}
+
+model GpmProfileAccountLink {
+  id                 Int      @id @default(autoincrement())
+  gpmProfileId       Int
+  gpmProfile         GpmProfile @relation(fields: [gpmProfileId], references: [id], onDelete: Cascade)
+  googleAdsAccountId Int
+  account            GoogleAdsAccount @relation(fields: [googleAdsAccountId], references: [id], onDelete: Cascade)
+  firstSeenAt        DateTime @default(now())
+  lastSeenAt         DateTime @default(now())
+  timesSeen          Int      @default(1)
+  confidence         String   @default("HIGH")
+  confirmedAt        DateTime?
+  confirmedById      Int?
+
+  @@unique([gpmProfileId, googleAdsAccountId])
+  @@index([googleAdsAccountId])
+  @@index([confidence])
+}
+
+model AffiliateOffer {
+  id                Int      @id @default(autoincrement())
+  workspaceId       Int?
+  offerName         String
+  affiliateNetwork  String?
+  landingDomain     String
+  defaultCurrency   String   @default("USD")
+  payoutModel       String   @default("CPA")
+  payoutAmount      Decimal? @db.Decimal(18, 6)
+  payoutPct         Decimal? @db.Decimal(8, 4)
+  status            String   @default("ACTIVE")
+  notes             String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  commissions       CommissionEntry[]
+  campaignMaps      CampaignOfferMap[]
+
+  @@unique([workspaceId, offerName])
+  @@index([landingDomain])
+}
+
+model CommissionEntry {
+  id                Int      @id @default(autoincrement())
+  workspaceId       Int?
+  affiliateOfferId  Int
+  offer             AffiliateOffer @relation(fields: [affiliateOfferId], references: [id])
+  entryDate         String
+  grossAmount       Decimal  @db.Decimal(18, 6)
+  currency          String
+  matchedCid        String?
+  matchedCampaignId Int?
+  importSource      String
+  importBatchId     String?
+  notes             String?
+  createdAt         DateTime @default(now())
+
+  @@index([workspaceId, entryDate])
+  @@index([affiliateOfferId, entryDate])
+  @@index([matchedCid])
+}
+
+model CampaignOfferMap {
+  id                Int      @id @default(autoincrement())
+  campaignId        Int      @unique
+  campaign          Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  affiliateOfferId  Int
+  offer             AffiliateOffer @relation(fields: [affiliateOfferId], references: [id])
+  matchConfidence   Int      @default(100)
+  matchSource       String   @default("auto")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([affiliateOfferId])
+}
+
+model DailyRollup {
+  id               Int      @id @default(autoincrement())
+  workspaceId      Int
+  date             String
+  gpmProfileId     Int?
+  employeeId       Int?
+  currency         String
+  clicks           Int      @default(0)
+  impressions      Int      @default(0)
+  cost             Decimal  @default(0) @db.Decimal(18, 6)
+  costUsd          Decimal  @default(0) @db.Decimal(18, 6)
+  activeCampaigns  Int      @default(0)
+  activeAlerts     Int      @default(0)
+  commissionAmount Decimal  @default(0) @db.Decimal(18, 6)
+  commissionUsd    Decimal  @default(0) @db.Decimal(18, 6)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([workspaceId, date, gpmProfileId, employeeId, currency])
+  @@index([workspaceId, date])
+}
+
+model DailyRollupByOffer {
+  id               Int      @id @default(autoincrement())
+  workspaceId      Int
+  date             String
+  affiliateOfferId Int
+  currency         String
+  cost             Decimal  @default(0) @db.Decimal(18, 6)
+  costUsd          Decimal  @default(0) @db.Decimal(18, 6)
+  clicks           Int      @default(0)
+  commissionAmount Decimal  @default(0) @db.Decimal(18, 6)
+  commissionUsd    Decimal  @default(0) @db.Decimal(18, 6)
+  roi              Decimal? @db.Decimal(12, 6)
+  createdAt        DateTime @default(now())
+
+  @@unique([workspaceId, date, affiliateOfferId, currency])
+  @@index([affiliateOfferId, date])
 }
