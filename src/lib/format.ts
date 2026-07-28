@@ -1,17 +1,35 @@
-export function fmtMoney(amount: number | null | undefined, currency?: string | null) {
-  if (amount == null || !Number.isFinite(amount)) return '—';
-  const n = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(amount);
-  return currency ? `${n} ${currency}` : n;
+import type { Decimal } from '@prisma/client/runtime/library';
+
+// Numeric accepts Prisma Decimal (runtime = number after db.ts extension, but Prisma types stay Decimal).
+export type Numeric = number | Decimal | null | undefined;
+
+function toNum(v: Numeric): number | null {
+  if (v == null) return null;
+  if (typeof v === 'number') return v;
+  // Decimal or Decimal-like with toNumber
+  const n = typeof (v as { toNumber?: () => number }).toNumber === 'function'
+    ? (v as { toNumber: () => number }).toNumber()
+    : Number(v);
+  return Number.isFinite(n) ? n : null;
 }
 
-export function fmtNumber(v: number | null | undefined) {
-  if (v == null || !Number.isFinite(v)) return '—';
-  return new Intl.NumberFormat('en-US').format(v);
+export function fmtMoney(amount: Numeric, currency?: string | null) {
+  const n = toNum(amount);
+  if (n == null) return '—';
+  const s = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(n);
+  return currency ? `${s} ${currency}` : s;
 }
 
-export function fmtPct(v: number | null | undefined) {
-  if (v == null || !Number.isFinite(v)) return '—';
-  return v.toFixed(2) + '%';
+export function fmtNumber(v: Numeric) {
+  const n = toNum(v);
+  if (n == null) return '—';
+  return new Intl.NumberFormat('en-US').format(n);
+}
+
+export function fmtPct(v: Numeric) {
+  const n = toNum(v);
+  if (n == null) return '—';
+  return n.toFixed(2) + '%';
 }
 
 export function fmtDate(iso: string | Date | null | undefined) {
@@ -40,4 +58,10 @@ export function relTime(iso: string | Date | null | undefined) {
   const hr = Math.floor(min / 60);
   if (hr < 24) return `${hr}h trước`;
   return d.toLocaleDateString('vi-VN');
+}
+
+// Helper for arithmetic on Prisma Decimal fields.
+// Usage: `const total = num(a.cost) + num(b.cost);`
+export function num(v: Numeric): number {
+  return toNum(v) ?? 0;
 }
