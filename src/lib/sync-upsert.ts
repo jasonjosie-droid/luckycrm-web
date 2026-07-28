@@ -3,6 +3,16 @@ import { normalizeCid, computeAccountStatus } from './cid';
 import { evaluateAccount } from './alerts/engine';
 import { emitEvent } from './event-bus';
 
+// v2 shape adds gpmProfile.{name, gpmProfileId, gpmVersion, confidence}
+// v1 shape keeps gpmProfile.{gpmProfileName, gpmProfileId} — backward compat
+export type EnvelopeGpmProfileV1 = { gpmProfileName?: string | null; gpmProfileId?: string | null };
+export type EnvelopeGpmProfileV2 = {
+  name?: string | null;
+  id?: string | null;
+  version?: 'OLD' | 'GLOBAL' | null;
+  confidence?: 'HIGH' | 'LOW' | null;
+};
+
 export type EnvelopeItem = {
   cid?: string;
   source?: string;
@@ -12,14 +22,35 @@ export type EnvelopeItem = {
   overview?: Record<string, unknown> | null;
   campaigns?: Array<Record<string, unknown>> | null;
   fieldSource?: Record<string, string>;
+  // v2 additions:
+  domains?: unknown;
+  finalUrls?: string[];
+  topAds?: unknown;
+  transactions?: unknown;
+  billingAccounting?: {
+    startingBalance?: unknown;
+    spendTotal?: unknown;
+    adjustmentTotal?: unknown;
+    feesTotal?: unknown;
+    paymentsTotal?: unknown;
+    period?: { year?: number; month?: number };
+  } | null;
+  businessName?: string | null;
+  addressLines?: string[] | null;
+  convRateUsd?: unknown;
+  minSpendBudget?: unknown;
+  accountAnchorDate?: string | null;
+  primaryAccountType?: number | null;
+  createdMs?: number | string | null;
 };
 
 export type Envelope = {
+  envelopeVersion?: 1 | 2;
   deviceId?: string;
   extensionVersion?: string;
   syncedAt?: string;
   source?: string;
-  gpmProfile?: { gpmProfileName?: string | null; gpmProfileId?: string | null } | null;
+  gpmProfile?: (EnvelopeGpmProfileV1 & EnvelopeGpmProfileV2) | null;
   items?: EnvelopeItem[];
 };
 
@@ -32,32 +63,121 @@ function str(v: unknown): string | null {
   if (v == null) return null;
   return typeof v === 'string' ? v : String(v);
 }
+function jsonStr(v: unknown, cap?: number): string | null {
+  if (v == null) return null;
+  if (Array.isArray(v)) {
+    const arr = cap ? v.slice(0, cap) : v;
+    return JSON.stringify(arr);
+  }
+  if (typeof v === 'object') return JSON.stringify(v);
+  return null;
+}
+function bigOrNull(v: unknown): bigint | null {
+  if (v == null) return null;
+  try {
+    if (typeof v === 'bigint') return v;
+    if (typeof v === 'number' && Number.isFinite(v)) return BigInt(Math.trunc(v));
+    if (typeof v === 'string' && /^-?\d+$/.test(v)) return BigInt(v);
+    return null;
+  } catch { return null; }
+}
+
+// Read profile name from v2 first, fallback to v1 field.
+function pickProfileName(g: Envelope['gpmProfile']): string | null {
+  if (!g) return null;
+  return (g.name || g.gpmProfileName || null) as string | null;
+}
+function pickProfileId(g: Envelope['gpmProfile']): string | null {
+  if (!g) return null;
+  return (g.id || g.gpmProfileId || null) as string | null;
+}
+
+async function upsertGpmProfileFromEnvelope(g: Envelope['gpmProfile']): Promise<{ id: number; confidence: 'HIGH' | 'LOW' } | null> {
+  const name = pickProfileName(g);
+  if (!name) return null;
+  const id = pickProfileId(g);
+  const version = (g?.version === 'OLD' || g?.version === 'GLOBAL') ? g.version : 'OLD';
+  const conf = (g?.confidence === 'LOW') ? 'LOW' : 'HIGH';
+
+  const profile = await prisma.gpmProfile.upsert({
+    where: { profileName: name },
+    update: { gpmProfileId: id || undefined, gpmVersion: version, lastSeenAt: new Date() },
+    create: { profileName: name, gpmProfileId: id, gpmVersion: version, status: 'ACTIVE', lastSeenAt: new Date() },
+  });
+  return { id: profile.id, confidence: conf };
+}
+
+async function upsertProfileAccountLink(
+  gpmProfileId: number,
+  googleAdsAccountId: number,
+  envelopeConfidence: 'HIGH' | 'LOW',
+): Promise<'HIGH' | 'LOW'> {
+  // Check nếu CID này đã link với profile KHÁC → downgrade cả 2 link LOW để user confirm.
+  const otherLinks = await prisma.gpmProfileAccountLink.findMany({
+    where: { googleAdsAccountId, NOT: { gpmProfileId } },
+    select: { id: true, confidence: true },
+  });
+
+  let finalConfidence: 'HIGH' | 'LOW' = envelopeConfidence;
+  if (otherLinks.length > 0) {
+    finalConfidence = 'LOW';
+    // Also mark other conflicting links as LOW (chỉ khi hiện HIGH — không downgrade nếu đã LOW confirmed)
+    const toDowngrade = otherLinks.filter((l) => l.confidence === 'HIGH');
+    if (toDowngrade.length > 0) {
+      await prisma.gpmProfileAccountLink.updateMany({
+        where: { id: { in: toDowngrade.map((l) => l.id) } },
+        data: { confidence: 'LOW', confirmedAt: null, confirmedById: null },
+      });
+    }
+  }
+
+  await prisma.gpmProfileAccountLink.upsert({
+    where: { gpmProfileId_googleAdsAccountId: { gpmProfileId, googleAdsAccountId } },
+    update: { lastSeenAt: new Date(), timesSeen: { increment: 1 } },
+    create: {
+      gpmProfileId,
+      googleAdsAccountId,
+      confidence: finalConfidence,
+      firstSeenAt: new Date(),
+      lastSeenAt: new Date(),
+      timesSeen: 1,
+    },
+  });
+  return finalConfidence;
+}
 
 export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolean; deviceIdOverride?: string } = {}) {
   if (!body?.items || !Array.isArray(body.items)) throw new Error('no-items');
 
   const deviceId = opts.deviceIdOverride || body.deviceId || 'unknown';
+  const profileName = pickProfileName(body.gpmProfile);
+  const profileId = pickProfileId(body.gpmProfile);
+
   if (!opts.skipDevice) {
     await prisma.extensionDevice.upsert({
       where: { deviceId },
       update: {
         lastSeenAt: new Date(),
         extensionVersion: body.extensionVersion || undefined,
-        gpmProfileName: body.gpmProfile?.gpmProfileName || undefined,
-        gpmProfileId: body.gpmProfile?.gpmProfileId || undefined,
+        gpmProfileName: profileName || undefined,
+        gpmProfileId: profileId || undefined,
       },
       create: {
         deviceId,
         deviceToken: deviceId,
         extensionVersion: body.extensionVersion,
-        gpmProfileName: body.gpmProfile?.gpmProfileName,
-        gpmProfileId: body.gpmProfile?.gpmProfileId,
+        gpmProfileName: profileName,
+        gpmProfileId: profileId,
       },
     });
   }
 
+  // v2: upsert GpmProfile
+  const gpmProfileRef = await upsertGpmProfileFromEnvelope(body.gpmProfile);
+
   let upsertedAccounts = 0;
   let upsertedCampaigns = 0;
+  let lowConfidenceLinks = 0;
   const errors: string[] = [];
 
   for (const item of body.items) {
@@ -66,7 +186,11 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
     try {
       const acc = (item.account || {}) as Record<string, unknown>;
       const billingRemainingDays = num(acc.billingRemainingDays);
-      const accountData = {
+
+      // v2 billing accounting cluster
+      const ba = item.billingAccounting || null;
+
+      const accountData: Record<string, unknown> = {
         accountName: str(acc.accountName),
         currency: str(acc.currency),
         timezone: str(acc.timezone),
@@ -84,7 +208,6 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         paymentMethodType: str(acc.paymentMethodType),
         paymentMethodLast4: str(acc.paymentMethodLast4),
         paymentStatus: str(acc.paymentStatus),
-        // Extension v0.4+ fields:
         paymentThresholdAmount: num(acc.paymentThresholdAmount),
         nextPaymentDate: str(acc.nextPaymentDate),
         lastPaymentDate: str(acc.lastPaymentDate),
@@ -100,26 +223,58 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         campaignsCtr: num(acc.campaignsCtr),
         campaignsAvgCpc: num(acc.campaignsAvgCpc),
         campaignsCost: num(acc.campaignsCost),
-        // Domain list từ /aw/ads scan (JSON serialize array)
-        advertisingDomains: Array.isArray(item.domains) && item.domains.length > 0
-          ? JSON.stringify(item.domains.slice(0, 20))
-          : undefined,
+        advertisingDomains: jsonStr(item.domains, 20),
+        // v2 additions (all nullable, backward compat):
+        primaryGpmProfileId: gpmProfileRef?.id ?? undefined,
+        businessName: str(item.businessName),
+        addressLines: jsonStr(item.addressLines),
+        transactions: jsonStr(item.transactions, 100),
+        topAds: jsonStr(item.topAds, 20),
+        uniqueDomains: jsonStr(item.finalUrls ? [...new Set(item.finalUrls.map((u) => {
+          try { return new URL(u).hostname; } catch { return null; }
+        }).filter(Boolean))] : null),
+        finalUrls: jsonStr(item.finalUrls, 50),
+        startingBalance: num(ba?.startingBalance),
+        spendTotal: num(ba?.spendTotal),
+        adjustmentTotal: num(ba?.adjustmentTotal),
+        feesTotal: num(ba?.feesTotal),
+        paymentsTotal: num(ba?.paymentsTotal),
+        periodYear: num(ba?.period?.year),
+        periodMonth: num(ba?.period?.month),
+        convRateUsd: num(item.convRateUsd),
+        minSpendBudget: num(item.minSpendBudget),
+        accountAnchorDate: str(item.accountAnchorDate),
+        primaryAccountType: num(item.primaryAccountType),
+        createdMs: bigOrNull(item.createdMs),
         lastSyncAt: new Date(),
         lastSeenAt: new Date(),
       };
+
       const computed = computeAccountStatus({
-        status: accountData.status,
-        paymentStatus: accountData.paymentStatus,
+        status: accountData.status as string | null,
+        paymentStatus: accountData.paymentStatus as string | null,
         billingRemainingDays,
-        lastSyncAt: accountData.lastSyncAt,
+        lastSyncAt: accountData.lastSyncAt as Date,
       });
+
+      // Strip undefined values to avoid Prisma clobbering with undefined
+      const cleanData: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(accountData)) {
+        if (v !== undefined) cleanData[k] = v;
+      }
 
       const account = await prisma.googleAdsAccount.upsert({
         where: { cid },
-        update: { ...accountData, computedStatus: computed },
-        create: { cid, ...accountData, computedStatus: computed },
+        update: { ...cleanData, computedStatus: computed },
+        create: { cid, ...cleanData, computedStatus: computed },
       });
       upsertedAccounts++;
+
+      // Upsert profile-account link (v2 only)
+      if (gpmProfileRef) {
+        const linkConf = await upsertProfileAccountLink(gpmProfileRef.id, account.id, gpmProfileRef.confidence);
+        if (linkConf === 'LOW') lowConfidenceLinks++;
+      }
 
       if (
         accountData.balanceAmount != null ||
@@ -129,14 +284,14 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         await prisma.billingSnapshot.create({
           data: {
             accountId: account.id,
-            balanceAmount: accountData.balanceAmount,
-            currentThresholdAmount: accountData.currentThresholdAmount,
-            hiddenLimitAmount: accountData.hiddenLimitAmount,
-            totalSpendAmount: accountData.totalSpendAmount,
-            paymentMethodType: accountData.paymentMethodType,
-            paymentMethodLast4: accountData.paymentMethodLast4,
-            paymentStatus: accountData.paymentStatus,
-            billingDate: accountData.billingDate,
+            balanceAmount: accountData.balanceAmount as number | null,
+            currentThresholdAmount: accountData.currentThresholdAmount as number | null,
+            hiddenLimitAmount: accountData.hiddenLimitAmount as number | null,
+            totalSpendAmount: accountData.totalSpendAmount as number | null,
+            paymentMethodType: accountData.paymentMethodType as string | null,
+            paymentMethodLast4: accountData.paymentMethodLast4 as string | null,
+            paymentStatus: accountData.paymentStatus as string | null,
+            billingDate: accountData.billingDate as string | null,
           },
         });
       }
@@ -151,11 +306,17 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
       for (const c of campaigns) {
         const campaignName = str(c.campaignName);
         if (!campaignName) continue;
+        const finalUrls = (c.finalUrls || c.final_urls) as unknown;
+        const primaryDomain = (() => {
+          const arr = Array.isArray(finalUrls) ? finalUrls : null;
+          if (!arr || !arr[0]) return null;
+          try { return new URL(String(arr[0])).hostname; } catch { return null; }
+        })();
         const campaignData = {
           campaignId: str(c.campaignId),
           status: str(c.status),
           budgetAmount: num(c.budgetAmount),
-          currency: str(c.currency) || accountData.currency,
+          currency: str(c.currency) || (accountData.currency as string | null),
           clicks: num(c.clicks),
           impressions: num(c.impressions),
           ctr: num(c.ctr),
@@ -163,6 +324,14 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
           cost: num(c.cost),
           actualCost: num(c.actualCost ?? c.cost),
           lastUpdatedAt: new Date(),
+          // v2 additions:
+          finalUrls: jsonStr(finalUrls, 20),
+          primaryDomain,
+          budgetAmountMicros: bigOrNull(c.budgetAmountMicros),
+          biddingStrategyType: str(c.biddingStrategyType),
+          channelType: str(c.channelType),
+          startDate: str(c.startDate),
+          endDate: str(c.endDate),
         };
         const campaign = await prisma.campaign.upsert({
           where: { accountId_campaignName: { accountId: account.id, campaignName } },
@@ -223,5 +392,12 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
     }
   }
 
-  return { upsertedAccounts, upsertedCampaigns, errors };
+  return {
+    upsertedAccounts,
+    upsertedCampaigns,
+    lowConfidenceLinks,
+    envelopeVersion: body.envelopeVersion || 1,
+    gpmProfileBound: !!gpmProfileRef,
+    errors,
+  };
 }
