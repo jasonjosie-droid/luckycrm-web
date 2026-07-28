@@ -1,0 +1,133 @@
+# Production Caddyfile cho luckycrm.net
+# Cấu trúc:
+#   luckycrm.net       → landing page công ty (static /srv/landing)
+#   www.luckycrm.net   → redirect luckycrm.net
+#   aff.luckycrm.net   → Lucky CRM webapp (Next.js)
+#   *.luckycrm.net     → future workspaces (multi-tenant)
+#
+# Cloudflare setup:
+#   1. DNS A record: luckycrm.net → server IP
+#   2. DNS A record: aff.luckycrm.net → server IP
+#   3. DNS CNAME: www.luckycrm.net → luckycrm.net
+#   4. SSL/TLS mode: "Full (strict)" — Caddy tự xin Let's Encrypt
+#   5. TẮT proxy (grey cloud) ban đầu để Caddy verify HTTP-01 challenge
+#      Sau khi cert issued → có thể bật proxy (orange cloud) nếu muốn CDN
+#
+# Alternative: dùng Cloudflare Origin Cert + DNS-01 challenge (cần API token)
+
+# ═══════════════════════════════════════════════════
+#         Landing page (main domain)
+# ═══════════════════════════════════════════════════
+luckycrm.net, www.luckycrm.net {
+	# Redirect www → apex
+	@www host www.luckycrm.net
+	redir @www https://luckycrm.net{uri} permanent
+
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:"
+		-Server
+	}
+
+	# Static landing site — serve from mounted volume /srv/landing
+	root * /srv/landing
+	try_files {path} {path}.html {path}/index.html /index.html
+	file_server
+
+	log {
+		output file /data/landing-access.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+		format json
+	}
+}
+
+# ═══════════════════════════════════════════════════
+#         Lucky CRM webapp (subdomain aff)
+# ═══════════════════════════════════════════════════
+aff.luckycrm.net {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Extension endpoints: CORS + đọc IP thật cho lockout
+	handle /api/extension/* {
+		reverse_proxy webapp:3000 {
+			header_up Host {host}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	# SSE endpoint /api/events/stream + /api/extension/stream — cần disable buffer
+	handle /api/events/* {
+		reverse_proxy webapp:3000 {
+			header_up Host {host}
+			header_up X-Real-IP {remote_host}
+			flush_interval -1
+			transport http {
+				response_header_timeout 24h
+			}
+		}
+	}
+
+	# Public API v1 với Bearer auth — không rate limit chặt
+	handle /api/v1/* {
+		reverse_proxy webapp:3000 {
+			header_up Host {host}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+
+	# Health check cho Cloudflare/Uptime monitor
+	handle /api/health {
+		reverse_proxy webapp:3000
+	}
+
+	# UI + tất cả route còn lại
+	handle {
+		reverse_proxy webapp:3000 {
+			header_up Host {host}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	log {
+		output file /data/aff-access.log {
+			roll_size 10MiB
+			roll_keep 10
+		}
+		format json
+	}
+}
+
+# ═══════════════════════════════════════════════════
+#         Future: workspace subdomains
+# ═══════════════════════════════════════════════════
+# Uncomment khi cần per-workspace subdomain (client1.luckycrm.net...)
+# *.luckycrm.net {
+# 	@notReserved not host aff.luckycrm.net www.luckycrm.net luckycrm.net
+# 	handle @notReserved {
+# 		reverse_proxy webapp:3000 {
+# 			header_up Host {host}
+# 			header_up X-Real-IP {remote_host}
+# 			header_up X-Workspace-Slug {labels.2}
+# 		}
+# 	}
+# }

@@ -1,0 +1,36 @@
+import { NextResponse } from 'next/server';
+import { requireSession, canWrite } from '@/lib/auth';
+import { audit, ipFromRequest } from '@/lib/audit';
+import { generateAndStoreInsight } from '@/lib/ai/analyze';
+import type { InsightKind } from '@/lib/ai/prompts';
+
+export const runtime = 'nodejs';
+export const maxDuration = 60;
+
+const ALLOWED: InsightKind[] = ['HEALTH', 'BUDGET', 'ANOMALY', 'SUMMARY'];
+
+export async function POST(req: Request, { params }: { params: Promise<{ cid: string }> }) {
+  const session = await requireSession();
+  if (!canWrite(session.role)) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const { cid } = await params;
+  const body = await req.json().catch(() => ({}));
+  const kind = String(body?.kind || 'HEALTH').toUpperCase() as InsightKind;
+  if (!ALLOWED.includes(kind)) return NextResponse.json({ ok: false, error: 'bad-kind' }, { status: 400 });
+
+  try {
+    const result = await generateAndStoreInsight({ kind, cid, createdById: session.sub });
+    await audit(session, {
+      action: 'AI.GENERATE',
+      target: 'account',
+      targetId: cid,
+      meta: { kind, provider: result.meta.provider, model: result.meta.model, tokensIn: result.meta.tokensIn, tokensOut: result.meta.tokensOut },
+      ip: ipFromRequest(req),
+    });
+    return NextResponse.json({ ok: true, ...result });
+  } catch (err) {
+    const msg = String((err as Error).message || err);
+    if (msg === 'cid-not-found') return NextResponse.json({ ok: false, error: 'cid-not-found' }, { status: 404 });
+    if (msg === 'no-anthropic-key') return NextResponse.json({ ok: false, error: 'AI provider chưa cấu hình (set ANTHROPIC_API_KEY trong .env)' }, { status: 400 });
+    return NextResponse.json({ ok: false, error: msg }, { status: 500 });
+  }
+}

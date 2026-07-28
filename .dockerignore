@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+.env
+.env.local
+.env.production
+*.db
+*.db-journal
+.git
+.gitignore
+README.md
+DEPLOY.md
+*.md
+.DS_Store
+.vscode
+backups

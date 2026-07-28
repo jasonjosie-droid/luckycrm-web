@@ -1,0 +1,19 @@
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/db';
+import { requireSession, hasAtLeast } from '@/lib/auth';
+
+export const runtime = 'nodejs';
+
+export async function GET(req: Request) {
+  const session = await requireSession();
+  const { searchParams } = new URL(req.url);
+  const period = searchParams.get('period') || new Date().toISOString().slice(0, 7);
+  const where = hasAtLeast(session.role, 'MANAGER')
+    ? { period }
+    : { period, employeeId: session.employeeId ?? -1 };
+  const payrolls = await prisma.payroll.findMany({
+    where, include: { employee: { select: { name: true } } },
+    orderBy: { employeeId: 'asc' },
+  });
+  return NextResponse.json({ ok: true, items: payrolls });
+}

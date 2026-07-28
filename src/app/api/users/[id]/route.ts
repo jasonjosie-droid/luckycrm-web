@@ -1,0 +1,47 @@
+import { NextResponse } from 'next/server';
+import bcrypt from 'bcryptjs';
+import { prisma } from '@/lib/db';
+import { requireRole, ROLES, isOwner } from '@/lib/auth';
+import { audit, ipFromRequest } from '@/lib/audit';
+
+export const runtime = 'nodejs';
+
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await requireRole('ADMIN');
+  const { id } = await params;
+  const userId = Number(id);
+  const body = await req.json().catch(() => ({}));
+  const target = await prisma.user.findUnique({ where: { id: userId } });
+  if (!target) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  if (target.role === 'OWNER' && !isOwner(session.role)) return NextResponse.json({ ok: false, error: 'cannot-modify-owner' }, { status: 403 });
+
+  const data: Record<string, unknown> = {};
+  if (body.name !== undefined) data.name = body.name;
+  if (body.status !== undefined) data.status = body.status;
+  if (body.employeeId !== undefined) data.employeeId = body.employeeId;
+  if (body.role !== undefined) {
+    if (!ROLES.includes(body.role)) return NextResponse.json({ ok: false, error: 'bad-role' }, { status: 400 });
+    if (body.role === 'OWNER' && !isOwner(session.role)) return NextResponse.json({ ok: false, error: 'only-owner-promotes-to-owner' }, { status: 403 });
+    data.role = body.role;
+  }
+  if (body.password !== undefined) {
+    if (typeof body.password !== 'string' || body.password.length < 6) return NextResponse.json({ ok: false, error: 'password-too-short' }, { status: 400 });
+    data.passwordHash = await bcrypt.hash(body.password, 10);
+  }
+  const updated = await prisma.user.update({ where: { id: userId }, data });
+  await audit(session, { action: 'USER.UPDATE', target: 'user', targetId: userId, meta: { changed: Object.keys(data) }, ip: ipFromRequest(req) });
+  return NextResponse.json({ ok: true, user: { id: updated.id, role: updated.role, status: updated.status, name: updated.name } });
+}
+
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await requireRole('ADMIN');
+  const { id } = await params;
+  const userId = Number(id);
+  const target = await prisma.user.findUnique({ where: { id: userId } });
+  if (!target) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  if (target.role === 'OWNER') return NextResponse.json({ ok: false, error: 'cannot-delete-owner' }, { status: 403 });
+  if (target.id === session.sub) return NextResponse.json({ ok: false, error: 'cannot-delete-self' }, { status: 400 });
+  await prisma.user.update({ where: { id: userId }, data: { status: 'DISABLED' } });
+  await audit(session, { action: 'USER.DEACTIVATE', target: 'user', targetId: userId, ip: ipFromRequest(req) });
+  return NextResponse.json({ ok: true });
+}

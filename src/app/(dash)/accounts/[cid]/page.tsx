@@ -1,0 +1,162 @@
+import { notFound } from 'next/navigation';
+import { prisma } from '@/lib/db';
+import Badge from '@/components/Badge';
+import AccountEditor from './AccountEditor';
+import AiInsightPanel from './AiInsightPanel';
+import { SpendTrendChart, ClicksImpressionsChart, BillingHistoryChart, CampaignCostBarChart } from '@/components/CidCharts';
+import { fmtMoney, fmtNumber, fmtPct, fmtDateTime, relTime } from '@/lib/format';
+import { requireSession, canWrite } from '@/lib/auth';
+
+export const dynamic = 'force-dynamic';
+
+export default async function AccountDetail({ params }: { params: Promise<{ cid: string }> }) {
+  const session = await requireSession();
+  const { cid } = await params;
+  const [account, projects, employees] = await Promise.all([
+    prisma.googleAdsAccount.findUnique({
+      where: { cid },
+      include: {
+        loginEmail: true, project: true, assignedEmployee: true,
+        campaigns: { orderBy: { lastUpdatedAt: 'desc' } },
+        billingSnapshots: { orderBy: { capturedAt: 'desc' }, take: 24 },
+      },
+    }),
+    prisma.project.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true, code: true }, orderBy: { code: 'asc' } }),
+    prisma.employee.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+  ]);
+  if (!account) notFound();
+
+  const since = new Date(); since.setDate(since.getDate() - 30);
+  const dailyMetrics = await prisma.campaignDailyMetric.findMany({
+    where: { date: { gte: since.toISOString().slice(0, 10) }, campaign: { accountId: account.id } },
+    orderBy: { date: 'asc' },
+  });
+  const metricByDate = new Map<string, { date: string; clicks: number; impressions: number; cost: number }>();
+  for (const m of dailyMetrics) {
+    const prev = metricByDate.get(m.date) || { date: m.date, clicks: 0, impressions: 0, cost: 0 };
+    metricByDate.set(m.date, { date: m.date, clicks: prev.clicks + (m.clicks || 0), impressions: prev.impressions + (m.impressions || 0), cost: prev.cost + (m.cost || 0) });
+  }
+  const series = [...metricByDate.values()];
+  const billingSeries = account.billingSnapshots
+    .slice()
+    .reverse()
+    .map((s) => ({
+      capturedAt: s.capturedAt.toISOString(),
+      balanceAmount: s.balanceAmount,
+      currentThresholdAmount: s.currentThresholdAmount,
+      totalSpendAmount: s.totalSpendAmount,
+    }));
+
+  return (
+    <div>
+      <div className="muted text-xs mb-1">Accounts › {account.cid}</div>
+      <div className="flex items-center gap-3 mb-1">
+        <h1 className="text-2xl font-bold">{account.accountName || '(no name)'}</h1>
+        <Badge status={account.computedStatus} />
+      </div>
+      <p className="muted text-sm mb-6 font-mono">{account.cid} · {account.loginEmail?.loginEmail || '—'}</p>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <Stat label="Balance"      value={fmtMoney(account.balanceAmount, account.currency)} accent={(account.balanceAmount || 0) > 0 ? 'green' : 'red'} />
+        <Stat label="Threshold"    value={fmtMoney(account.currentThresholdAmount, account.currency)} />
+        <Stat label="Hidden limit" value={fmtMoney(account.hiddenLimitAmount, account.currency)} />
+        <Stat label="Total spend"  value={fmtMoney(account.totalSpendAmount, account.currency)} />
+        <Stat label="Currency"     value={account.currency || '—'} />
+        <Stat label="Timezone"     value={account.timezone || '—'} />
+        <Stat label="Permission"   value={account.permissionLevel || '—'} />
+        <Stat label="Card"         value={account.paymentMethodType ? `${account.paymentMethodType} •••• ${account.paymentMethodLast4 || ''}` : '—'} />
+        <Stat label="Billing date" value={account.billingDate || '—'} sub={account.billingRemainingDays != null ? `${account.billingRemainingDays} ngày nữa` : undefined} />
+        <Stat label="Payment status" value={account.paymentStatus || '—'} accent={account.paymentStatus === 'PAYMENT_ISSUE' ? 'red' : 'green'} />
+        <Stat label="Project"      value={account.project?.name || '—'} />
+        <Stat label="Employee"     value={account.assignedEmployee?.name || '—'} />
+      </div>
+
+      <div className="card overflow-hidden mb-6">
+        <div className="px-5 py-4 font-semibold" style={{ borderBottom: '1px solid var(--border)' }}>Campaigns ({account.campaigns.length})</div>
+        <table className="lp-table">
+          <thead>
+            <tr><th>Status</th><th>Campaign</th><th>Budget</th><th>Clicks</th><th>Impr.</th><th>CTR</th><th>CPC</th><th>Cost</th><th>Updated</th></tr>
+          </thead>
+          <tbody>
+            {account.campaigns.map((c) => (
+              <tr key={c.id}>
+                <td><Badge status={c.status} /></td>
+                <td className="font-medium">{c.campaignName}</td>
+                <td className="font-mono">{fmtMoney(c.budgetAmount, c.currency)}</td>
+                <td className="font-mono">{fmtNumber(c.clicks)}</td>
+                <td className="font-mono">{fmtNumber(c.impressions)}</td>
+                <td className="font-mono">{fmtPct(c.ctr)}</td>
+                <td className="font-mono">{fmtMoney(c.avgCpc, c.currency)}</td>
+                <td className="font-mono">{fmtMoney(c.cost, c.currency)}</td>
+                <td className="text-xs muted">{relTime(c.lastUpdatedAt)}</td>
+              </tr>
+            ))}
+            {account.campaigns.length === 0 && <tr><td colSpan={9} className="text-center muted py-6">Chưa có campaign.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
+        <div className="card p-5">
+          <div className="font-semibold mb-2">Spend 30 ngày qua</div>
+          <SpendTrendChart data={series} />
+        </div>
+        <div className="card p-5">
+          <div className="font-semibold mb-2">Clicks vs Impressions</div>
+          <ClicksImpressionsChart data={series} />
+        </div>
+        <div className="card p-5">
+          <div className="font-semibold mb-2">Billing history (Balance / Threshold / Spend)</div>
+          <BillingHistoryChart data={billingSeries} />
+        </div>
+        <div className="card p-5">
+          <div className="font-semibold mb-2">Top 10 campaign theo cost</div>
+          <CampaignCostBarChart campaigns={account.campaigns} />
+        </div>
+      </div>
+
+      <AccountEditor
+        cid={account.cid}
+        initialProjectId={account.projectId}
+        initialEmployeeId={account.assignedEmployeeId}
+        initialNote={account.note}
+        projects={projects}
+        employees={employees}
+        canWrite={canWrite(session.role)}
+      />
+
+      <AiInsightPanel cid={account.cid} canWrite={canWrite(session.role)} />
+
+      <div className="card overflow-hidden mt-6">
+        <div className="px-5 py-4 font-semibold" style={{ borderBottom: '1px solid var(--border)' }}>Billing snapshots gần nhất</div>
+        <table className="lp-table">
+          <thead><tr><th>Captured</th><th>Balance</th><th>Threshold</th><th>Total spend</th><th>Card</th><th>Payment</th></tr></thead>
+          <tbody>
+            {account.billingSnapshots.map((b) => (
+              <tr key={b.id}>
+                <td className="text-xs muted">{fmtDateTime(b.capturedAt)}</td>
+                <td className="font-mono">{fmtMoney(b.balanceAmount, account.currency)}</td>
+                <td className="font-mono">{fmtMoney(b.currentThresholdAmount, account.currency)}</td>
+                <td className="font-mono">{fmtMoney(b.totalSpendAmount, account.currency)}</td>
+                <td className="text-xs">{b.paymentMethodType ? `${b.paymentMethodType} •••• ${b.paymentMethodLast4}` : '—'}</td>
+                <td><Badge status={b.paymentStatus} /></td>
+              </tr>
+            ))}
+            {account.billingSnapshots.length === 0 && <tr><td colSpan={6} className="text-center muted py-6">Chưa có snapshot.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function Stat({ label, value, sub, accent }: { label: string; value: string; sub?: string; accent?: 'green' | 'red' }) {
+  const color = accent === 'green' ? '#16a34a' : accent === 'red' ? '#dc2626' : undefined;
+  return (
+    <div className="card px-4 py-3">
+      <div className="muted text-xs uppercase tracking-wide">{label}</div>
+      <div className="text-base font-semibold mt-1 font-mono" style={{ color }}>{value}</div>
+      {sub && <div className="muted text-xs mt-0.5">{sub}</div>}
+    </div>
+  );
+}

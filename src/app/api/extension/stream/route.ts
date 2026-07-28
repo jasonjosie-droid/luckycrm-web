@@ -1,0 +1,70 @@
+import { prisma } from '@/lib/db';
+import { checkDeviceToken } from '@/lib/auth';
+import { subscribeDevice, type DeviceCommandEvent } from '@/lib/device-bus';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export async function GET(req: Request) {
+  if (!checkDeviceToken(req)) {
+    return new Response(JSON.stringify({ ok: false, error: 'unauthorized' }), { status: 401 });
+  }
+  const { searchParams } = new URL(req.url);
+  const deviceId = (searchParams.get('deviceId') || '').trim();
+  if (!deviceId) return new Response(JSON.stringify({ ok: false, error: 'deviceId-required' }), { status: 400 });
+
+  const device = await prisma.extensionDevice.findUnique({ where: { deviceId } });
+  if (!device) return new Response(JSON.stringify({ ok: false, error: 'device-unknown' }), { status: 404 });
+
+  await prisma.extensionDevice.update({ where: { deviceId }, data: { lastSeenAt: new Date() } });
+
+  const stream = new ReadableStream({
+    async start(controller) {
+      const enc = new TextEncoder();
+      const send = (obj: unknown) => { try { controller.enqueue(enc.encode(`data: ${JSON.stringify(obj)}\n\n`)); } catch {} };
+
+      send({ type: 'hello', deviceId, at: Date.now() });
+
+      const pending = await prisma.deviceCommand.findMany({
+        where: { deviceId, status: 'PENDING', expiresAt: { gte: new Date() } },
+        orderBy: { issuedAt: 'asc' },
+        take: 50,
+      });
+      for (const cmd of pending) {
+        send({
+          type: 'command',
+          id: cmd.id, kind: cmd.kind,
+          payload: cmd.payload ? JSON.parse(cmd.payload) : null,
+          issuedAt: cmd.issuedAt.toISOString(),
+        });
+        await prisma.deviceCommand.update({ where: { id: cmd.id }, data: { status: 'DELIVERED', deliveredAt: new Date() } }).catch(() => {});
+      }
+
+      const unsub = subscribeDevice(deviceId, async (ev: DeviceCommandEvent) => {
+        send(ev);
+        await prisma.deviceCommand.update({ where: { id: ev.id }, data: { status: 'DELIVERED', deliveredAt: new Date() } }).catch(() => {});
+      });
+
+      const heartbeat = setInterval(async () => {
+        send({ type: 'ping', at: Date.now() });
+        await prisma.extensionDevice.update({ where: { deviceId }, data: { lastSeenAt: new Date() } }).catch(() => {});
+      }, 25_000);
+
+      const cleanup = () => { clearInterval(heartbeat); unsub(); try { controller.close(); } catch {} };
+      (controller as ReadableStreamDefaultController & { _cleanup?: () => void })._cleanup = cleanup;
+    },
+    cancel() {
+      const ctrl = this as unknown as ReadableStreamDefaultController & { _cleanup?: () => void };
+      ctrl._cleanup?.();
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-store, no-transform',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    },
+  });
+}

@@ -1,0 +1,44 @@
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/db';
+import { requireSession, hasAtLeast } from '@/lib/auth';
+import { audit, ipFromRequest } from '@/lib/audit';
+
+export const runtime = 'nodejs';
+
+const ALLOWED_STATUS = ['DRAFT', 'APPROVED', 'PAID'];
+
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await requireSession();
+  if (!hasAtLeast(session.role, 'MANAGER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const { id } = await params;
+  const payrollId = Number(id);
+  const body = await req.json().catch(() => ({}));
+
+  const existing = await prisma.payroll.findUnique({ where: { id: payrollId } });
+  if (!existing) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+
+  const data: Record<string, unknown> = {};
+  if (body.bonus !== undefined) data.bonus = Number(body.bonus) || 0;
+  if (body.deduction !== undefined) data.deduction = Number(body.deduction) || 0;
+  if (body.note !== undefined) data.note = body.note;
+  if (body.status !== undefined) {
+    if (!ALLOWED_STATUS.includes(body.status)) return NextResponse.json({ ok: false, error: 'bad-status' }, { status: 400 });
+    if (body.status === 'PAID' && !hasAtLeast(session.role, 'ADMIN')) return NextResponse.json({ ok: false, error: 'only-admin-marks-paid' }, { status: 403 });
+    data.status = body.status;
+    if (body.status === 'APPROVED' && !existing.approvedBy) data.approvedBy = session.email;
+    if (body.status === 'PAID' && !existing.paidAt) { data.paidAt = new Date(); data.paidBy = session.email; }
+  }
+
+  const nextBonus = data.bonus ?? existing.bonus;
+  const nextDed = data.deduction ?? existing.deduction;
+  const base = existing.salaryType === 'HOURLY'
+    ? existing.workedHours * existing.hourlyRate
+    : existing.salaryType === 'MONTHLY'
+      ? (existing.expectedHours > 0 ? existing.baseSalary * Math.min(1, existing.workedHours / existing.expectedHours) : existing.baseSalary)
+      : existing.baseSalary;
+  data.totalPay = base + Number(nextBonus) - Number(nextDed);
+
+  const updated = await prisma.payroll.update({ where: { id: payrollId }, data });
+  await audit(session, { action: 'PAYROLL.UPDATE', target: 'payroll', targetId: payrollId, meta: { changed: Object.keys(data) }, ip: ipFromRequest(req) });
+  return NextResponse.json({ ok: true, payroll: updated });
+}

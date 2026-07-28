@@ -1,0 +1,25 @@
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/db';
+import { requireApiKey } from '@/lib/api-auth';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export async function GET(req: Request) {
+  const auth = await requireApiKey(req, 'campaigns:read');
+  if (auth instanceof Response) return auth;
+  const { searchParams } = new URL(req.url);
+  const limit = Math.min(500, Math.max(1, Number(searchParams.get('limit')) || 50));
+  const skip = Math.max(0, Number(searchParams.get('offset')) || 0);
+  const cid = searchParams.get('cid');
+  const [items, total] = await Promise.all([
+    prisma.campaign.findMany({
+      where: cid ? { account: { cid } } : {},
+      take: limit, skip,
+      orderBy: { lastUpdatedAt: 'desc' },
+      include: { account: { select: { cid: true, accountName: true } } },
+    }),
+    prisma.campaign.count({ where: cid ? { account: { cid } } : {} }),
+  ]);
+  return NextResponse.json({ ok: true, total, limit, offset: skip, items });
+}

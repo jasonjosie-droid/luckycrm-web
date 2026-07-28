@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f7f7f8;
+  --border: #e4e4e7;
+  --ink: #111111;
+  --muted: #6b7280;
+  --soft: #9ca3af;
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --surface: #141416;
+  --border: #2a2a2e;
+  --ink: #f5f5f5;
+  --muted: #a1a1aa;
+  --soft: #71717a;
+}
+
+html, body { background: var(--bg); color: var(--ink); }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+.card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+.card-soft { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.divider { border-color: var(--border); }
+.muted { color: var(--muted); }
+.soft { color: var(--soft); }
+
+table.lp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.lp-table th { text-align: left; padding: 10px 12px; color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; border-bottom: 1px solid var(--border); background: var(--surface); }
+table.lp-table td { padding: 12px; border-bottom: 1px solid var(--border); }
+table.lp-table tr:hover td { background: var(--surface); }
+
+input.lp-input, select.lp-input {
+  width: 100%; height: 36px; padding: 0 12px;
+  background: var(--bg); color: var(--ink);
+  border: 1px solid var(--border); border-radius: 6px; font-size: 13px;
+}
+input.lp-input:focus, select.lp-input:focus { outline: 1px solid var(--ink); border-color: var(--ink); }
+
+button.lp-btn { height: 36px; padding: 0 14px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; }
+button.lp-btn:hover { background: var(--surface); }
+button.lp-btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+button.lp-btn-primary:hover { opacity: 0.92; }
+
+.lp-nav-link { padding-top: 8px; padding-bottom: 8px; }
+@media (min-width: 768px) { .lp-nav-link { padding-top: 6px; padding-bottom: 6px; } }
+
+.lp-sidebar { width: 240px; display: flex; flex-direction: column; min-height: 100vh; }
+.lp-hamburger { display: none !important; }
+.lp-mobile-close { display: none; }
+.lp-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 45; }
+
+@media (max-width: 767px) {
+  .lp-sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 50;
+    transform: translateX(-100%); transition: transform 220ms ease;
+    box-shadow: 4px 0 24px rgba(0,0,0,.15); width: 260px;
+  }
+  .lp-sidebar.open { transform: translateX(0); }
+  .lp-hamburger { display: inline-flex !important; align-items: center; justify-content: center; }
+  .lp-mobile-close { display: inline-flex !important; align-items: center; justify-content: center; height: 32px; width: 32px; padding: 0; font-size: 16px; }
+  .lp-main { padding-top: 56px; }
+  table.lp-table { font-size: 12px; }
+  table.lp-table th, table.lp-table td { padding: 8px 10px; }
+
+  /* Larger tap targets */
+  input.lp-input, select.lp-input, button.lp-btn { min-height: 40px; font-size: 14px; }
+
+  /* Grids stack on mobile */
+  .grid-cols-2, .grid-cols-3, .grid-cols-4 { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
+  .lg\:grid-cols-2, .lg\:grid-cols-3, .lg\:grid-cols-4 { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
+}
+
+/* Horizontal-scroll table container — replace .overflow-hidden wrapper on tables */
+.lp-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.lp-table-wrap table.lp-table { min-width: 640px; }
+
+/* Touch-friendly clickable rows */
+@media (hover: none) {
+  table.lp-table tr:hover td { background: transparent; }
+  table.lp-table tr:active td { background: var(--surface); }
+}

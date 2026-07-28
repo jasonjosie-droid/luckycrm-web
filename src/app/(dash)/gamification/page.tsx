@@ -1,0 +1,28 @@
+import { prisma } from '@/lib/db';
+import { requireSession, hasAtLeast } from '@/lib/auth';
+import { leaderboard } from '@/lib/gamification';
+import GamificationClient from './GamificationClient';
+
+export const dynamic = 'force-dynamic';
+
+export default async function GamificationPage() {
+  const session = await requireSession();
+  const [board, badges, employees] = await Promise.all([
+    leaderboard(),
+    prisma.badge.findMany({ orderBy: { points: 'asc' } }),
+    prisma.employee.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+  ]);
+  return (
+    <div>
+      <h1 className="text-2xl font-bold mb-1">Gamification</h1>
+      <p className="muted text-sm mb-6">XP, level, badge — tự compute từ tasks / goals / attendance + manual award + badge auto-rule.</p>
+      <GamificationClient
+        board={board}
+        badges={badges}
+        employees={employees}
+        canManage={hasAtLeast(session.role, 'MANAGER')}
+        canAdmin={hasAtLeast(session.role, 'ADMIN')}
+      />
+    </div>
+  );
+}

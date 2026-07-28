@@ -1,0 +1,688 @@
+// Lucky CRM Prisma schema — MVP Phase 8.
+// Provider mặc định SQLite cho dev; production đổi sang postgresql.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  // Dev: "sqlite" — file:./dev.db.
+  // Production (docker-compose): đổi sang "postgresql".
+  // Field types đều tương thích cả hai (String/Float/DateTime/Int).
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Role values (stored as String for SQLite portability): OWNER, ADMIN, MANAGER, MEDIA_BUYER, VIEWER
+// AccountStatus values: OK, WARNING, PAYMENT_DUE_SOON, PAYMENT_ISSUE, SUSPENDED, LIMITED, NO_DATA, SYNC_ERROR
+
+model Workspace {
+  id          Int          @id @default(autoincrement())
+  slug        String       @unique
+  name        String
+  status      String       @default("ACTIVE") // ACTIVE, ARCHIVED
+  planTier    String       @default("STANDARD") // STANDARD, PREMIUM, TRIAL
+  createdBy   Int?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  memberships Membership[]
+}
+
+model Membership {
+  id           Int      @id @default(autoincrement())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId       Int
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId  Int
+  role         String   @default("MEMBER") // OWNER, ADMIN, MANAGER, MEMBER, VIEWER
+  invitedBy    Int?
+  isDefault    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String   @default("OWNER") // Role enum stringified for SQLite portability
+  memberships  Membership[]
+  status       String   @default("ACTIVE")
+  lastLoginAt  DateTime?
+  emailNotifications Boolean @default(true)
+  totpSecret       String?
+  totpEnabled      Boolean  @default(false)
+  totpBackupCodes  String?
+  totpEnabledAt    DateTime?
+  dashboardLayout  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  employee     Employee? @relation(fields: [employeeId], references: [id])
+  employeeId   Int?      @unique
+  notifications Notification[]
+}
+
+model Department {
+  id           Int       @id @default(autoincrement())
+  name         String    @unique
+  code         String    @unique
+  description  String?
+  roleDefault  String    @default("MEDIA_BUYER") // role inherited bởi mọi employee thuộc dept khi chưa override
+  status       String    @default("ACTIVE")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  employees    Employee[]
+  permissions  DepartmentPermission[]
+}
+
+model Employee {
+  id             Int       @id @default(autoincrement())
+  workspaceId    Int?
+  name           String
+  email          String?   @unique
+  phone          String?
+  telegramUserId String?
+  role           String    @default("MEDIA_BUYER")
+  status         String    @default("ACTIVE")
+  startDate      DateTime?
+  salaryType     String    @default("MONTHLY") // MONTHLY, HOURLY, COMMISSION
+  baseSalary     Float     @default(0)
+  hourlyRate     Float     @default(0)
+  currency       String    @default("VND")
+  note           String?
+  department     Department? @relation(fields: [departmentId], references: [id])
+  departmentId   Int?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  loginEmails    LoginEmail[]
+  accounts       GoogleAdsAccount[]
+  projects       Project[]    @relation("ProjectOwner")
+  tasks          Task[]
+  goals          Goal[]
+  attendance     AttendanceRecord[]
+  payrolls       Payroll[]
+  badges         EmployeeBadge[]
+  xpLogs         XpLog[]
+  permissions    EmployeePermission[]
+  user           User?
+}
+
+model Project {
+  id              Int      @id @default(autoincrement())
+  workspaceId     Int?
+  name            String
+  code            String   @unique
+  status          String   @default("ACTIVE")
+  note            String?
+  ownerEmployee   Employee? @relation("ProjectOwner", fields: [ownerEmployeeId], references: [id])
+  ownerEmployeeId Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  accounts        GoogleAdsAccount[]
+}
+
+model LoginEmail {
+  id                 Int       @id @default(autoincrement())
+  loginEmail         String    @unique
+  authuserIndex      String?
+  profileName        String?
+  status             String    @default("ACTIVE")
+  lastSeenAt         DateTime?
+  lastSyncAt         DateTime?
+  extensionDeviceId  String?
+  note               String?
+  ownerEmployee      Employee? @relation(fields: [ownerEmployeeId], references: [id])
+  ownerEmployeeId    Int?
+  accounts           GoogleAdsAccount[]
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+}
+
+model GoogleAdsAccount {
+  id                       Int       @id @default(autoincrement())
+  workspaceId              Int?
+  cid                      String    @unique
+  loginEmail               LoginEmail? @relation(fields: [loginEmailId], references: [id])
+  loginEmailId             Int?
+  project                  Project?  @relation(fields: [projectId], references: [id])
+  projectId                Int?
+  assignedEmployee         Employee? @relation(fields: [assignedEmployeeId], references: [id])
+  assignedEmployeeId       Int?
+  accountName              String?
+  currency                 String?
+  timezone                 String?
+  status                   String?
+  permissionLevel          String?
+  accountType              String?
+  limitText                String?
+  hiddenLimitAmount        Float?
+  currentThresholdAmount   Float?
+  balanceAmount            Float?
+  totalSpendAmount         Float?
+  accountCreatedDate       String?
+  billingDate              String?
+  billingRemainingDays     Int?
+  paymentMethodType        String?
+  paymentMethodLast4       String?
+  paymentStatus            String?
+  // Extension v0.4+ new fields:
+  paymentThresholdAmount   Float?     // "when balance reaches ₩100,000"
+  nextPaymentDate          String?    // "Aug 1"
+  lastPaymentDate          String?    // "Jun 24"
+  lastPaymentAmount        Float?     // ₩15,000
+  lastPaymentType          String?    // "Threshold charge" | "Manual payment"
+  paymentDeclinedAt        String?
+  paymentWarning           String?    // "Insufficient funds"
+  currentMonthNetCost      Float?
+  overdueBalanceAmount     Float?
+  adsRunningStatus         String?    // "NOT_SERVING_PAYMENT_OVERDUE"
+  campaignsClicks          Int?       // Overview aggregate
+  campaignsImpressions     Int?
+  campaignsCtr             Float?
+  campaignsAvgCpc          Float?
+  campaignsCost            Float?
+  advertisingDomains       String?    // JSON array: [{domain, count, sources, score}]
+  computedStatus           String?    // OK/WARNING/PAYMENT_DUE_SOON/...
+  lastSyncAt               DateTime?
+  lastSeenAt               DateTime?
+  note                     String?
+  createdAt                DateTime   @default(now())
+  updatedAt                DateTime   @updatedAt
+  campaigns                Campaign[]
+  billingSnapshots         BillingSnapshot[]
+}
+
+model Campaign {
+  id              Int      @id @default(autoincrement())
+  account         GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId       Int
+  campaignId      String?
+  campaignName    String
+  status          String?
+  budgetAmount    Float?
+  currency        String?
+  clicks          Int?
+  impressions     Int?
+  ctr             Float?
+  avgCpc          Float?
+  cost            Float?
+  actualCost      Float?
+  alertStatus     String?
+  lastUpdatedAt   DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  metrics         CampaignDailyMetric[]
+
+  @@unique([accountId, campaignName])
+}
+
+model CampaignDailyMetric {
+  id           Int      @id @default(autoincrement())
+  campaign     Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaignId   Int
+  date         String   // YYYY-MM-DD
+  clicks       Int?
+  impressions  Int?
+  ctr          Float?
+  avgCpc       Float?
+  cost         Float?
+  actualCost   Float?
+  budgetAmount Float?
+  currency     String?
+  createdAt    DateTime @default(now())
+
+  @@unique([campaignId, date])
+}
+
+model BillingSnapshot {
+  id                     Int      @id @default(autoincrement())
+  account                GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId              Int
+  balanceAmount          Float?
+  currentThresholdAmount Float?
+  hiddenLimitAmount      Float?
+  totalSpendAmount       Float?
+  paymentMethodType      String?
+  paymentMethodLast4     String?
+  paymentStatus          String?
+  billingDate            String?
+  capturedAt             DateTime @default(now())
+}
+
+model Alert {
+  id                 Int      @id @default(autoincrement())
+  type               String
+  severity           String   @default("MEDIUM")
+  title              String
+  message            String?
+  relatedCid         String?
+  relatedCampaignId  Int?
+  status             String   @default("OPEN")
+  firstSeenAt        DateTime @default(now())
+  lastSeenAt         DateTime @default(now())
+  resolvedAt         DateTime?
+  resolvedBy         String?
+  meta               String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model ExtensionDevice {
+  id                Int      @id @default(autoincrement())
+  deviceId          String   @unique
+  deviceToken       String
+  extensionVersion  String?
+  gpmProfileName    String?
+  gpmProfileId      String?
+  lastSeenAt        DateTime @default(now())
+  registeredAt      DateTime @default(now())
+}
+
+model TelegramConfig {
+  id        Int      @id @default(autoincrement())
+  name      String
+  kind      String   @default("DEFAULT") // DEFAULT, PROJECT
+  botToken  String
+  chatId    String
+  projectId Int?
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TelegramMessageLog {
+  id           Int      @id @default(autoincrement())
+  alertId      Int?
+  chatId       String
+  status       String   @default("SENT")
+  errorMessage String?
+  sentAt       DateTime @default(now())
+}
+
+model Task {
+  id                 Int       @id @default(autoincrement())
+  title              String
+  description        String?
+  status             String    @default("TODO") // TODO, IN_PROGRESS, DONE, CANCELED
+  priority           String    @default("MEDIUM") // LOW, MEDIUM, HIGH, URGENT
+  assignedEmployee   Employee? @relation(fields: [assignedEmployeeId], references: [id])
+  assignedEmployeeId Int?
+  relatedCid         String?
+  relatedCampaignId  Int?
+  dueDate            String?   // YYYY-MM-DD
+  completedAt        DateTime?
+  createdById        Int?      // User.id who created
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([status])
+  @@index([assignedEmployeeId])
+  @@index([relatedCid])
+}
+
+model Goal {
+  id            Int      @id @default(autoincrement())
+  employee      Employee @relation(fields: [employeeId], references: [id])
+  employeeId    Int
+  period        String   // YYYY-MM
+  type          String   // SPEND, CLICKS, CTR, TASKS
+  targetValue   Float
+  unit          String?  // VND, USD, %, count
+  note          String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([employeeId, period, type])
+  @@index([period])
+}
+
+model AttendanceRecord {
+  id           Int      @id @default(autoincrement())
+  employee     Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId   Int
+  date         String   // YYYY-MM-DD
+  checkInAt    DateTime?
+  checkOutAt   DateTime?
+  hoursWorked  Float    @default(0)
+  status       String   @default("PRESENT") // PRESENT, LATE, ABSENT, HALF_DAY, LEAVE, HOLIDAY
+  note         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([employeeId, date])
+  @@index([date])
+}
+
+model Payroll {
+  id           Int      @id @default(autoincrement())
+  employee     Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId   Int
+  period       String   // YYYY-MM
+  salaryType   String   @default("MONTHLY")
+  baseSalary   Float    @default(0)
+  workedHours  Float    @default(0)
+  expectedHours Float   @default(0)
+  hourlyRate   Float    @default(0)
+  bonus        Float    @default(0)
+  deduction    Float    @default(0)
+  totalPay     Float    @default(0)
+  currency     String   @default("VND")
+  status       String   @default("DRAFT") // DRAFT, APPROVED, PAID
+  note         String?
+  generatedAt  DateTime @default(now())
+  paidAt       DateTime?
+  approvedBy   String?
+  paidBy       String?
+
+  @@unique([employeeId, period])
+  @@index([period])
+  @@index([status])
+}
+
+model Badge {
+  id          Int             @id @default(autoincrement())
+  key         String          @unique
+  name        String
+  description String?
+  icon        String?  // emoji or short text
+  points      Int             @default(50)
+  rarity      String          @default("COMMON") // COMMON, RARE, EPIC, LEGENDARY
+  autoRule    String?  // optional: rule key cho auto-grant
+  createdAt   DateTime        @default(now())
+  awards      EmployeeBadge[]
+}
+
+model EmployeeBadge {
+  id          Int       @id @default(autoincrement())
+  employee    Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId  Int
+  badge       Badge     @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+  badgeId     Int
+  awardedById Int?
+  awardedAt   DateTime  @default(now())
+  note        String?
+
+  @@unique([employeeId, badgeId])
+  @@index([employeeId])
+}
+
+model XpLog {
+  id         Int      @id @default(autoincrement())
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId Int
+  points     Int
+  reason     String   // e.g. TASK_DONE, GOAL_REACHED, BADGE, MANUAL
+  refType    String?
+  refId      String?
+  createdAt  DateTime @default(now())
+
+  @@index([employeeId, createdAt])
+}
+
+model Permission {
+  id          Int    @id @default(autoincrement())
+  key         String @unique // e.g. accounts.edit, payroll.approve
+  group       String // ACCOUNTS, CAMPAIGNS, FINANCE, HR, ADMIN
+  label       String
+  description String?
+  weight      Int    @default(0)
+}
+
+model EmployeePermission {
+  id           Int    @id @default(autoincrement())
+  employee     Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId   Int
+  permissionKey String
+  granted      Boolean @default(true)
+  updatedAt    DateTime @updatedAt
+
+  @@unique([employeeId, permissionKey])
+}
+
+model DepartmentPermission {
+  id            Int        @id @default(autoincrement())
+  department    Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  departmentId  Int
+  permissionKey String
+  granted       Boolean    @default(true)
+  updatedAt     DateTime   @updatedAt
+
+  @@unique([departmentId, permissionKey])
+}
+
+model ApiKey {
+  id         Int      @id @default(autoincrement())
+  name       String
+  prefix     String   @unique  // vd "lp_live_abc12345" — user recognition
+  hash       String   @unique  // SHA-256 của full key
+  scopes     String   // JSON array of scope strings
+  createdBy  Int?     // User.id
+  lastUsedAt DateTime?
+  lastUsedIp String?
+  expiresAt  DateTime?
+  status     String   @default("ACTIVE") // ACTIVE, REVOKED
+  createdAt  DateTime @default(now())
+
+  @@index([status])
+}
+
+model Webhook {
+  id             Int       @id @default(autoincrement())
+  name           String
+  url            String
+  secret         String  // for HMAC signing
+  events         String  // JSON array: ["alert-created","sync-received",...]
+  active         Boolean @default(true)
+  createdBy      Int?
+  lastDeliveryAt DateTime?
+  lastStatus     String?  // OK, FAILED
+  totalSent      Int     @default(0)
+  totalFailed    Int     @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deliveries     WebhookDelivery[]
+
+  @@index([active])
+}
+
+model WebhookDelivery {
+  id            Int       @id @default(autoincrement())
+  webhook       Webhook   @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  webhookId     Int
+  event         String
+  payload       String
+  status        String    // OK, FAILED, PENDING
+  httpStatus    Int?
+  attempts      Int       @default(1)
+  responseBody  String?
+  errorMessage  String?
+  deliveredAt   DateTime  @default(now())
+
+  @@index([webhookId, deliveredAt])
+}
+
+model ScheduledReport {
+  id            Int      @id @default(autoincrement())
+  name          String
+  kind          String   // DAILY_SUMMARY, WEEKLY_SUMMARY, MONTHLY_SUMMARY
+  cron          String   // "0 8 * * *" — minute hour day month weekday
+  channels      String   // JSON: ["email","telegram","inapp"]
+  recipients    String   // JSON: { userIds: [], extraEmails: [], telegramConfigIds: [] }
+  filters       String?  // JSON filter for accounts/cids included
+  enabled       Boolean  @default(true)
+  lastRunAt     DateTime?
+  lastRunStatus String?  // OK, ERROR, SKIPPED
+  lastRunError  String?
+  nextDueAt     DateTime?
+  createdById   Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([enabled, nextDueAt])
+}
+
+model ReportRun {
+  id           Int      @id @default(autoincrement())
+  reportId     Int?
+  reportName   String
+  kind         String
+  status       String   // OK, ERROR
+  durationMs   Int
+  emailsSent   Int      @default(0)
+  telegramSent Int      @default(0)
+  inappSent    Int      @default(0)
+  errorMessage String?
+  htmlPreview  String?  // small snippet for debugging
+  createdAt    DateTime @default(now())
+
+  @@index([reportId, createdAt])
+}
+
+model LoginAttempt {
+  id         Int      @id @default(autoincrement())
+  email      String
+  ip         String?
+  userAgent  String?
+  success    Boolean
+  reason     String?
+  createdAt  DateTime @default(now())
+
+  @@index([email, createdAt])
+  @@index([ip, createdAt])
+}
+
+model DeviceCommand {
+  id          Int      @id @default(autoincrement())
+  deviceId    String
+  kind        String
+  payload     String?
+  status      String   @default("PENDING")
+  issuedBy    Int?
+  issuedAt    DateTime @default(now())
+  deliveredAt DateTime?
+  ackedAt     DateTime?
+  result      String?
+  expiresAt   DateTime
+
+  @@index([deviceId, status])
+  @@index([issuedAt])
+}
+
+model AnomalyBaseline {
+  id           Int      @id @default(autoincrement())
+  accountId    Int
+  metric       String
+  windowDays   Int      @default(14)
+  mean         Float
+  stddev       Float
+  sampleCount  Int
+  minValue     Float
+  maxValue     Float
+  computedAt   DateTime @default(now())
+
+  @@unique([accountId, metric])
+  @@index([accountId])
+}
+
+model SearchHistory {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  query     String
+  category  String?
+  hitCount  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model AnomalyDetection {
+  id             Int      @id @default(autoincrement())
+  accountId      Int
+  cid            String
+  metric         String
+  kind           String
+  observedValue  Float
+  baselineMean   Float
+  baselineStddev Float
+  zScore         Float
+  severity       String
+  alertId        Int?
+  detectedAt     DateTime @default(now())
+  metricDate     String
+
+  @@index([accountId, detectedAt])
+  @@index([metricDate])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int
+  kind      String   // ALERT, MENTION, REPORT, SYSTEM
+  severity  String   @default("INFO") // INFO, WATCH, ACTION, URGENT
+  title     String
+  body      String?
+  link      String?  // /accounts/xxx-xxx-xxxx
+  refType   String?
+  refId     String?
+  isRead    Boolean  @default(false)
+  emailSent Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+}
+
+model AiInsight {
+  id           Int      @id @default(autoincrement())
+  cid          String?  // CID nếu insight gắn account (null cho dashboard/global)
+  kind         String   // HEALTH, BUDGET, ANOMALY, SUMMARY
+  title        String
+  summary      String   // ngắn 1-2 câu cho card
+  details      String   // markdown / nhiều dòng
+  recommendation String?
+  severity     String   @default("INFO") // INFO, WATCH, ACTION, URGENT
+  provider     String   // claude | gemini
+  model        String
+  tokensIn     Int      @default(0)
+  tokensOut    Int      @default(0)
+  promptHash   String?
+  createdById  Int?
+  createdAt    DateTime @default(now())
+
+  @@index([cid])
+  @@index([createdAt])
+  @@index([kind])
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int?
+  userEmail  String?
+  action     String   // e.g. AUTH.LOGIN, ALERT.RESOLVE, USER.UPDATE_ROLE
+  target     String?  // resource type: user, alert, account, telegram, etc.
+  targetId   String?  // resource id as string
+  metaJson   String?  // JSON.stringified extra context
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([action])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model SyncLog {
+  id              Int      @id @default(autoincrement())
+  deviceId        String?
+  cid             String?
+  endpoint        String?
+  source          String?
+  status          String   @default("OK")
+  recordsReceived Int      @default(0)
+  durationMs      Int?
+  errorMessage    String?
+  startedAt       DateTime @default(now())
+}

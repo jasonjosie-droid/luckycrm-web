@@ -1,0 +1,40 @@
+# Node / Next
+node_modules
+.next
+out
+build
+dist
+*.log
+
+# Env — MỌI biến thể
+.env
+.env.local
+.env.production
+.env.development.local
+.env.production.local
+.env.test.local
+.env.*.local
+
+# Prisma
+*.db
+*.db-journal
+prisma/dev.db*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Playwright
+playwright-report
+test-results
+tests/e2e/.auth
+
+# Editor
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea
+
+# Backup / temp
+*.bak
+*.tmp

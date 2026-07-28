@@ -1,0 +1,34 @@
+import { prisma } from '@/lib/db';
+import { requireSession, hasAtLeast } from '@/lib/auth';
+import PayrollClient from './PayrollClient';
+
+export const dynamic = 'force-dynamic';
+
+function currentPeriod() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+export default async function PayrollPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+  const session = await requireSession();
+  const sp = await searchParams;
+  const period = sp.period && /^\d{4}-\d{2}$/.test(sp.period) ? sp.period : currentPeriod();
+  const isManager = hasAtLeast(session.role, 'MANAGER');
+  const isAdmin = hasAtLeast(session.role, 'ADMIN');
+
+  const where = isManager
+    ? { period }
+    : { period, employeeId: session.employeeId ?? -1 };
+  const payrolls = await prisma.payroll.findMany({
+    where, include: { employee: { select: { name: true } } },
+    orderBy: { employeeId: 'asc' },
+  });
+
+  return (
+    <div>
+      <h1 className="text-2xl font-bold mb-1">Payroll</h1>
+      <p className="muted text-sm mb-4">Tính lương theo tháng. MANAGER+ compute + approve, ADMIN+ mark paid.</p>
+      <PayrollClient initial={payrolls} period={period} isManager={isManager} isAdmin={isAdmin} />
+    </div>
+  );
+}

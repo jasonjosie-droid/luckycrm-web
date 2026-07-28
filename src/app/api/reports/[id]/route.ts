@@ -1,0 +1,31 @@
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/db';
+import { requireSession, hasAtLeast } from '@/lib/auth';
+import { audit, ipFromRequest } from '@/lib/audit';
+import { computeNextDue } from '@/lib/reports';
+
+export const runtime = 'nodejs';
+
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await requireSession();
+  if (!hasAtLeast(session.role, 'ADMIN')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const { id } = await params;
+  const body = await req.json().catch(() => ({}));
+  const data: Record<string, unknown> = {};
+  for (const k of ['name', 'kind', 'cron', 'enabled'] as const) if (body[k] !== undefined) data[k] = body[k];
+  if (body.channels !== undefined) data.channels = JSON.stringify(body.channels);
+  if (body.recipients !== undefined) data.recipients = JSON.stringify(body.recipients);
+  if (body.cron) data.nextDueAt = computeNextDue(body.cron);
+  const updated = await prisma.scheduledReport.update({ where: { id: Number(id) }, data });
+  await audit(session, { action: 'REPORT.UPDATE', target: 'report', targetId: id, meta: { changed: Object.keys(data) }, ip: ipFromRequest(req) });
+  return NextResponse.json({ ok: true, report: updated });
+}
+
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await requireSession();
+  if (!hasAtLeast(session.role, 'ADMIN')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const { id } = await params;
+  await prisma.scheduledReport.delete({ where: { id: Number(id) } });
+  await audit(session, { action: 'REPORT.DELETE', target: 'report', targetId: id, ip: ipFromRequest(req) });
+  return NextResponse.json({ ok: true });
+}

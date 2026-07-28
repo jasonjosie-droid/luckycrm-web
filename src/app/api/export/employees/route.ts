@@ -1,0 +1,42 @@
+import { prisma } from '@/lib/db';
+import { requireSession, hasAtLeast } from '@/lib/auth';
+import { buildCsv, csvResponse, type CsvColumn } from '@/lib/csv';
+import { audit, ipFromRequest } from '@/lib/audit';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+type Row = {
+  name: string; email: string | null; phone: string | null;
+  role: string; status: string;
+  salaryType: string; baseSalary: number; hourlyRate: number; currency: string;
+  department: { code: string; name: string } | null;
+  _count: { accounts: number; loginEmails: number; tasks: number };
+};
+
+const COLUMNS: CsvColumn<Row>[] = [
+  { header: 'Name',     value: (r) => r.name },
+  { header: 'Email',    value: (r) => r.email },
+  { header: 'Phone',    value: (r) => r.phone },
+  { header: 'Role',     value: (r) => r.role },
+  { header: 'Status',   value: (r) => r.status },
+  { header: 'Department', value: (r) => r.department?.code },
+  { header: 'Salary type', value: (r) => r.salaryType },
+  { header: 'Base salary', value: (r) => r.baseSalary },
+  { header: 'Hourly rate', value: (r) => r.hourlyRate },
+  { header: 'Currency', value: (r) => r.currency },
+  { header: 'Accounts', value: (r) => r._count.accounts },
+  { header: 'Login emails', value: (r) => r._count.loginEmails },
+  { header: 'Tasks',    value: (r) => r._count.tasks },
+];
+
+export async function GET(req: Request) {
+  const session = await requireSession();
+  if (!hasAtLeast(session.role, 'MANAGER')) return new Response('forbidden', { status: 403 });
+  const rows = await prisma.employee.findMany({
+    orderBy: { name: 'asc' },
+    include: { department: { select: { code: true, name: true } }, _count: { select: { accounts: true, loginEmails: true, tasks: true } } },
+  });
+  await audit(session, { action: 'EXPORT.EMPLOYEES', meta: { count: rows.length }, ip: ipFromRequest(req) });
+  return csvResponse('employees', buildCsv(rows as Row[], COLUMNS));
+}
