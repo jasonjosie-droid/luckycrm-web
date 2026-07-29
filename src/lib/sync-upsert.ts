@@ -397,6 +397,44 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
           }
         }
       }
+      // v1.0.108 — auto-surface Google Ads diagnostic alerts.
+      // When ext reports alertsTotal > 0 from InsightService/GetDiagnostics,
+      // create/refresh a single deduplicated Alert row per CID so /alerts UI
+      // surfaces the count. Reset when count drops to 0 or ext stops seeing it.
+      const at = num(item.alertsTotal);
+      if (at != null && at > 0) {
+        await prisma.alert.upsert({
+          where: { id: (await prisma.alert.findFirst({
+            where: { type: 'GOOGLE_DIAGNOSTIC', relatedCid: cid, status: 'OPEN' },
+            select: { id: true },
+          }))?.id ?? -1 },
+          update: {
+            severity: at >= 3 ? 'HIGH' : 'MEDIUM',
+            title: `${at} Google Ads diagnostic${at > 1 ? 's' : ''} on ${cid}`,
+            message: `InsightService/GetDiagnostics báo ${at} alert`,
+            lastSeenAt: new Date(),
+            meta: JSON.stringify({ alertsTotal: at }),
+          },
+          create: {
+            type: 'GOOGLE_DIAGNOSTIC',
+            severity: at >= 3 ? 'HIGH' : 'MEDIUM',
+            title: `${at} Google Ads diagnostic${at > 1 ? 's' : ''} on ${cid}`,
+            message: `InsightService/GetDiagnostics báo ${at} alert`,
+            relatedCid: cid,
+            status: 'OPEN',
+            meta: JSON.stringify({ alertsTotal: at }),
+            ctaLabel: 'Xem trong Google Ads',
+            ctaUrl: `https://ads.google.com/aw/overview?ocid=${cid.replace(/-/g, '')}`,
+          },
+        }).catch(() => { /* fallback if upsert race */ });
+      } else if (at === 0) {
+        // Auto-resolve when ext reports no alerts anymore
+        await prisma.alert.updateMany({
+          where: { type: 'GOOGLE_DIAGNOSTIC', relatedCid: cid, status: 'OPEN' },
+          data: { status: 'RESOLVED', resolvedAt: new Date(), resolvedBy: 'auto:ext-sync' },
+        }).catch(() => { /* ignore */ });
+      }
+
       // Extra accesses (secondary gmails seen accessing this CID)
       if (Array.isArray(item.gmailAccesses)) {
         for (const ga of item.gmailAccesses) {
