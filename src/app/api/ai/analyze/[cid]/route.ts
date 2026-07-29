@@ -3,6 +3,7 @@ import { requireSession, canWrite } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { generateAndStoreInsight } from '@/lib/ai/analyze';
 import type { InsightKind } from '@/lib/ai/prompts';
+import { PROVIDERS, type AiProvider } from '@/lib/ai/providers';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -17,8 +18,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ cid: st
   const kind = String(body?.kind || 'HEALTH').toUpperCase() as InsightKind;
   if (!ALLOWED.includes(kind)) return NextResponse.json({ ok: false, error: 'bad-kind' }, { status: 400 });
 
+  const providerRaw = body?.provider ? String(body.provider).toLowerCase() : null;
+  const provider: AiProvider | undefined = providerRaw && PROVIDERS.includes(providerRaw as AiProvider)
+    ? (providerRaw as AiProvider)
+    : undefined;
+
   try {
-    const result = await generateAndStoreInsight({ kind, cid, createdById: session.sub });
+    const result = await generateAndStoreInsight({ kind, cid, createdById: session.sub, provider });
     await audit(session, {
       action: 'AI.GENERATE',
       target: 'account',

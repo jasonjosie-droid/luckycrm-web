@@ -1,6 +1,6 @@
 import { prisma } from '../db';
-import { generateInsightWithClaude, type AiCallMeta, type InsightResult } from './claude';
-import { generateInsightWithGemini } from './gemini';
+import { type AiCallMeta, type InsightResult } from './claude';
+import { generateInsight, type AiProvider } from './providers';
 import type { AccountContext, InsightKind } from './prompts';
 import { createHash } from 'crypto';
 
@@ -8,6 +8,7 @@ export type GenerateOptions = {
   kind: InsightKind;
   cid: string;
   createdById?: number | null;
+  provider?: AiProvider;
 };
 
 export async function buildAccountContext(cid: string): Promise<AccountContext | null> {
@@ -87,17 +88,28 @@ export async function generateAndStoreInsight(opts: GenerateOptions): Promise<{
     .slice(0, 16);
 
   let result: { insight: InsightResult; meta: AiCallMeta };
+  const requestedProvider = (opts as { provider?: AiProvider }).provider;
   try {
-    result = await generateInsightWithClaude(opts.kind, ctx);
-  } catch (claudeErr) {
-    if (!process.env.GEMINI_API_KEY) throw claudeErr;
-    try {
-      result = await generateInsightWithGemini(opts.kind, ctx);
-    } catch (geminiErr) {
-      throw new Error(
-        `both-providers-failed · claude: ${(claudeErr as Error).message} · gemini: ${(geminiErr as Error).message}`,
-      );
+    result = await generateInsight(opts.kind, ctx, { provider: requestedProvider });
+  } catch (primaryErr) {
+    // Fallback: try each other available provider
+    const tried = new Set<AiProvider>();
+    if (requestedProvider) tried.add(requestedProvider);
+    const providers: AiProvider[] = ['claude', 'gemini', 'openai'];
+    let lastErr = primaryErr as Error;
+    let succeeded = false;
+    for (const p of providers) {
+      if (tried.has(p)) continue;
+      try {
+        result = await generateInsight(opts.kind, ctx, { provider: p });
+        succeeded = true;
+        break;
+      } catch (err) {
+        lastErr = err as Error;
+        tried.add(p);
+      }
     }
+    if (!succeeded) throw new Error(`all-providers-failed: ${lastErr.message}`);
   }
 
   const stored = await prisma.aiInsight.create({
