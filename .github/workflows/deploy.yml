@@ -1,0 +1,97 @@
+name: Deploy LuckyCRM Web to DO Droplet
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'prisma/**'
+      - 'public/**'
+      - 'Dockerfile'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'next.config.mjs'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.meta.outputs.tags }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/luckycrm-web
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=sha-
+
+      - name: Build + push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to droplet
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.DROPLET_HOST }}
+          username: root
+          key: ${{ secrets.DROPLET_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            cd /opt/luckycrm
+
+            echo "[deploy] pulling latest image…"
+            docker compose pull webapp
+
+            echo "[deploy] restarting webapp…"
+            docker compose up -d webapp
+
+            echo "[deploy] running Prisma migrations…"
+            docker compose exec -T webapp npx prisma migrate deploy
+
+            echo "[deploy] pruning old images…"
+            docker image prune -af --filter "until=24h"
+
+            echo "[deploy] health check…"
+            for i in {1..10}; do
+              if curl -fsS http://localhost:3000/api/health >/dev/null; then
+                echo "[deploy] webapp healthy"
+                exit 0
+              fi
+              echo "[deploy] wait ${i}/10…"
+              sleep 5
+            done
+            echo "[deploy] ERROR: webapp not healthy after 50s"
+            docker compose logs --tail=100 webapp
+            exit 1
