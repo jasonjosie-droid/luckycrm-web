@@ -16,6 +16,7 @@ const GROUPS: NavGroup[] = [
       { href: '/accounts', label: 'Accounts' },
       { href: '/profile-review', label: 'Profile review' },
       { href: '/campaigns', label: 'Campaigns' },
+      { href: '/commission', label: 'Commission' },
       { href: '/alerts', label: 'Alerts' },
       { href: '/anomalies', label: 'Anomaly detection' },
       { href: '/ai', label: 'AI insights' },
