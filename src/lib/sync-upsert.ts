@@ -52,6 +52,10 @@ export type EnvelopeItem = {
     role?: string | null;
     isPrimary?: boolean;
   }> | null;
+  // v1.0.108 Expert-view fields (2026-07-29):
+  country?: string | null;
+  alertsTotal?: number | null;
+  isManager?: boolean | null;
 };
 
 export type Envelope = {
@@ -333,6 +337,10 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         accountAnchorDate: str(item.accountAnchorDate),
         primaryAccountType: num(item.primaryAccountType),
         createdMs: bigOrNull(item.createdMs),
+        // v1.0.108 Expert fields:
+        country: str(item.country),
+        alertsTotal: num(item.alertsTotal),
+        isManager: item.isManager === true ? true : (item.isManager === false ? false : undefined),
         lastSyncAt: new Date(),
         lastSeenAt: new Date(),
       };

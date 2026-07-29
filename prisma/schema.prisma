@@ -213,6 +213,11 @@ model GoogleAdsAccount {
   createdMs                BigInt?
   platform                 String    @default("google")
 
+  // v1.0.108 (2026-07-29) Expert-view fields:
+  country                  String?
+  alertsTotal              Int?
+  isManager                Boolean   @default(false)
+
   createdAt                DateTime   @default(now())
   updatedAt                DateTime   @updatedAt
   campaigns                Campaign[]
