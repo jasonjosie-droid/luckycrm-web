@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 const STATUS_OPTIONS = ['OK', 'PAYMENT_DUE_SOON', 'PAYMENT_ISSUE', 'SUSPENDED', 'LIMITED', 'NO_DATA', 'SYNC_ERROR'];
 
-export default async function AccountsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; project?: string; employee?: string }> }) {
+export default async function AccountsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; project?: string; employee?: string; country?: string; type?: string }> }) {
   const session = await requireSession();
   const sp = await searchParams;
   const baseWhere = await visibleAccountsFilter(session);
@@ -20,9 +20,11 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
     ...(sp.status ? { computedStatus: sp.status } : {}),
     ...(sp.project ? { projectId: Number(sp.project) } : {}),
     ...(sp.employee ? { assignedEmployeeId: Number(sp.employee) } : {}),
+    ...(sp.country ? { country: sp.country } : {}),
+    ...(sp.type === 'mcc' ? { isManager: true } : sp.type === 'standard' ? { isManager: false } : {}),
   };
 
-  const [accounts, projects, employees, statusCounts] = await Promise.all([
+  const [accounts, projects, employees, statusCounts, countryRows] = await Promise.all([
     prisma.googleAdsAccount.findMany({
       where, orderBy: { updatedAt: 'desc' },
       include: { loginEmail: { select: { loginEmail: true } }, project: { select: { name: true } }, assignedEmployee: { select: { name: true } }, _count: { select: { campaigns: true } } },
@@ -30,7 +32,9 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
     prisma.project.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true, code: true }, orderBy: { code: 'asc' } }),
     prisma.employee.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
     prisma.googleAdsAccount.groupBy({ by: ['computedStatus'], _count: true, where: baseWhere }),
+    prisma.googleAdsAccount.groupBy({ by: ['country'], _count: true, where: { ...baseWhere, country: { not: null } }, orderBy: { _count: { country: 'desc' } } }),
   ]);
+  const countries = countryRows.map((r) => r.country).filter((c): c is string => !!c);
 
   const counts = Object.fromEntries(statusCounts.map((s) => [s.computedStatus || 'NO_DATA', s._count])) as Record<string, number>;
   const total = Object.values(counts).reduce((s, n) => s + n, 0);
@@ -51,7 +55,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
         ))}
       </div>
 
-      <AccountsFilter projects={projects} employees={employees} sp={sp} />
+      <AccountsFilter projects={projects} employees={employees} countries={countries} sp={sp} />
 
       <div className="mt-4">
         <AccountsTableClient

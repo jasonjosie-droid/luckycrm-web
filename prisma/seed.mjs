@@ -136,7 +136,14 @@ async function main() {
 
     const account = await prisma.googleAdsAccount.upsert({
       where: { cid: s.cid },
-      update: {},
+      // Update accountName + currency on re-seed so legacy names (Kalclarke) get replaced.
+      // Do NOT overwrite fields ext could sync (balance, spend, businessName, etc.) —
+      // only the identity-shaped mockup fields.
+      update: {
+        accountName: s.name,
+        currency: s.currency,
+        computedStatus: s.status,
+      },
       create: {
         cid: s.cid,
         loginEmailId: gmails[primaryGmailIdx].id,
