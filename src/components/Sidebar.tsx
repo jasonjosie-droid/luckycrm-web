@@ -13,6 +13,7 @@ const GROUPS: NavGroup[] = [
     label: 'Quản lý Ads',
     items: [
       { href: '/dashboard', label: 'Dashboard' },
+      { href: '/affiliate', label: 'Affiliate' },
       { href: '/accounts', label: 'Accounts' },
       { href: '/profile-review', label: 'Profile review' },
       { href: '/campaigns', label: 'Campaigns' },
