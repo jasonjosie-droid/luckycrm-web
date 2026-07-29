@@ -50,11 +50,21 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
   return (
     <div>
       <div className="muted text-xs mb-1">Accounts › {account.cid}</div>
-      <div className="flex items-center gap-3 mb-1">
+      <div className="flex items-center gap-3 mb-1 flex-wrap">
         <h1 className="text-2xl font-bold">{account.accountName || '(no name)'}</h1>
         <Badge status={account.computedStatus} />
+        {account.isManager && (
+          <span className="text-xs" style={{ background: '#7c3aed', color: '#fff', padding: '2px 8px', borderRadius: 4 }}>MCC · Manager</span>
+        )}
+        {(account.alertsTotal || 0) > 0 && (
+          <span className="text-xs" style={{ background: '#dc2626', color: '#fff', padding: '2px 8px', borderRadius: 4 }}>
+            {account.alertsTotal} alert{(account.alertsTotal || 0) > 1 ? 's' : ''}
+          </span>
+        )}
       </div>
-      <p className="muted text-sm mb-6 font-mono">{account.cid} · {account.loginEmail?.loginEmail || '—'}</p>
+      <p className="muted text-sm mb-1 font-mono">{account.cid} · {account.loginEmail?.loginEmail || '—'}</p>
+      {account.businessName && <p className="muted text-sm mb-6">{account.businessName}{account.country ? ` · ${account.country}` : ''}</p>}
+      {!account.businessName && <div className="mb-6" />}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <Stat label="Balance"      value={fmtMoney(account.balanceAmount, account.currency)} accent={(account.balanceAmount || 0) > 0 ? 'green' : 'red'} />
@@ -63,12 +73,16 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
         <Stat label="Total spend"  value={fmtMoney(account.totalSpendAmount, account.currency)} />
         <Stat label="Currency"     value={account.currency || '—'} />
         <Stat label="Timezone"     value={account.timezone || '—'} />
+        <Stat label="Country"      value={account.country || '—'} />
         <Stat label="Permission"   value={account.permissionLevel || '—'} />
         <Stat label="Card"         value={account.paymentMethodType ? `${account.paymentMethodType} •••• ${account.paymentMethodLast4 || ''}` : '—'} />
         <Stat label="Billing date" value={account.billingDate || '—'} sub={account.billingRemainingDays != null ? `${account.billingRemainingDays} ngày nữa` : undefined} />
         <Stat label="Payment status" value={account.paymentStatus || '—'} accent={account.paymentStatus === 'PAYMENT_ISSUE' ? 'red' : 'green'} />
         <Stat label="Project"      value={account.project?.name || '—'} />
         <Stat label="Employee"     value={account.assignedEmployee?.name || '—'} />
+        {account.spendTotal != null && <Stat label="Period spend" value={fmtMoney(account.spendTotal, account.currency)} sub={account.periodYear ? `${account.periodYear}-${String(account.periodMonth || '?').padStart(2, '0')}` : undefined} />}
+        {account.paymentsTotal != null && <Stat label="Payments total" value={fmtMoney(account.paymentsTotal, account.currency)} accent="green" />}
+        {account.feesTotal != null && <Stat label="Fees" value={fmtMoney(account.feesTotal, account.currency)} />}
       </div>
 
       <div className="card overflow-hidden mb-6">
