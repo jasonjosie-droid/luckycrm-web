@@ -56,6 +56,9 @@ export type EnvelopeItem = {
   country?: string | null;
   alertsTotal?: number | null;
   isManager?: boolean | null;
+  // v1.0.113 Hybrid passthrough (2026-07-29):
+  extRaw?: Record<string, unknown> | null;
+  extRawVersion?: string | null;
 };
 
 export type Envelope = {
@@ -341,6 +344,10 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         country: str(item.country),
         alertsTotal: num(item.alertsTotal),
         isManager: item.isManager === true ? true : (item.isManager === false ? false : undefined),
+        // v1.0.113 Hybrid passthrough — lưu raw payload để field mới không cần migration.
+        extRaw: item.extRaw ? (item.extRaw as unknown as object) : undefined,
+        extRawVersion: str(item.extRawVersion),
+        extRawAt: item.extRaw ? new Date() : undefined,
         lastSyncAt: new Date(),
         lastSeenAt: new Date(),
       };

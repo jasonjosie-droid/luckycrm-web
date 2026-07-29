@@ -218,6 +218,14 @@ model GoogleAdsAccount {
   alertsTotal              Int?
   isManager                Boolean   @default(false)
 
+  // v1.0.113 (2026-07-29) Hybrid passthrough — raw payload từ ext.
+  // Ext gửi TOÀN BỘ account-store row + snapshot fields → lưu nguyên vào extRaw.
+  // Khi ext thêm field mới → auto-lưu KHÔNG cần migration.
+  // Promote field: 1 SQL migration + 1 dòng extractor trong sync-upsert.
+  extRaw                   Json?
+  extRawVersion            String?   // schema tag từ ext (VD "account-store@0.6.0", giúp UI biết layout)
+  extRawAt                 DateTime?
+
   createdAt                DateTime   @default(now())
   updatedAt                DateTime   @updatedAt
   campaigns                Campaign[]

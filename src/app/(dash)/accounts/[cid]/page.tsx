@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import Badge from '@/components/Badge';
 import AccountEditor from './AccountEditor';
 import AiInsightPanel from './AiInsightPanel';
+import RawPayloadCard from './RawPayloadCard';
 import { SpendTrendChart, ClicksImpressionsChart, BillingHistoryChart, CampaignCostBarChart } from '@/components/CidCharts';
 import { fmtMoney, fmtNumber, fmtPct, fmtDateTime, relTime } from '@/lib/format';
 import { requireSession, canWrite } from '@/lib/auth';
@@ -80,10 +81,31 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
         <Stat label="Payment status" value={account.paymentStatus || '—'} accent={account.paymentStatus === 'PAYMENT_ISSUE' ? 'red' : 'green'} />
         <Stat label="Project"      value={account.project?.name || '—'} />
         <Stat label="Employee"     value={account.assignedEmployee?.name || '—'} />
+        {account.startingBalance != null && <Stat label="Starting balance" value={fmtMoney(account.startingBalance, account.currency)} sub={account.periodYear ? `Kỳ ${String(account.periodMonth || '?').padStart(2, '0')}/${account.periodYear}` : undefined} />}
         {account.spendTotal != null && <Stat label="Period spend" value={fmtMoney(account.spendTotal, account.currency)} sub={account.periodYear ? `${account.periodYear}-${String(account.periodMonth || '?').padStart(2, '0')}` : undefined} />}
+        {account.adjustmentTotal != null && <Stat label="Adjustments" value={fmtMoney(account.adjustmentTotal, account.currency)} />}
         {account.paymentsTotal != null && <Stat label="Payments total" value={fmtMoney(account.paymentsTotal, account.currency)} accent="green" />}
         {account.feesTotal != null && <Stat label="Fees" value={fmtMoney(account.feesTotal, account.currency)} />}
       </div>
+
+      {(account.uniqueDomains || account.finalUrls || account.advertisingDomain || account.currentCampaignName) && (
+        <div className="card p-4 mb-6">
+          <div className="font-semibold mb-3">Landing / Ad targeting</div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+            {account.currentCampaignName && (
+              <div><span className="muted uppercase text-xs">Current campaign: </span><span className="font-medium">{account.currentCampaignName}</span></div>
+            )}
+            {account.advertisingDomain && (
+              <div>
+                <span className="muted uppercase text-xs">Primary domain: </span>
+                <a href={`https://${account.advertisingDomain}/`} target="_blank" rel="noreferrer" className="font-medium hover:underline">{account.advertisingDomain}</a>
+              </div>
+            )}
+            {account.uniqueDomains && <DomainsList label="Unique domains" json={account.uniqueDomains} />}
+            {account.finalUrls && <DomainsList label="Final URLs" json={account.finalUrls} isUrl />}
+          </div>
+        </div>
+      )}
 
       <div className="card overflow-hidden mb-6">
         <div className="px-5 py-4 font-semibold" style={{ borderBottom: '1px solid var(--border)' }}>Campaigns ({account.campaigns.length})</div>
@@ -141,6 +163,12 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
 
       <AiInsightPanel cid={account.cid} canWrite={canWrite(session.role)} />
 
+      <RawPayloadCard
+        extRaw={account.extRaw}
+        extRawVersion={account.extRawVersion}
+        extRawAt={account.extRawAt ? account.extRawAt.toISOString() : null}
+      />
+
       <div className="card overflow-hidden mt-6">
         <div className="px-5 py-4 font-semibold" style={{ borderBottom: '1px solid var(--border)' }}>Billing snapshots gần nhất</div>
         <table className="lp-table">
@@ -171,6 +199,34 @@ function Stat({ label, value, sub, accent }: { label: string; value: string; sub
       <div className="muted text-xs uppercase tracking-wide">{label}</div>
       <div className="text-base font-semibold mt-1 font-mono" style={{ color }}>{value}</div>
       {sub && <div className="muted text-xs mt-0.5">{sub}</div>}
+    </div>
+  );
+}
+
+function DomainsList({ label, json, isUrl }: { label: string; json: string; isUrl?: boolean }) {
+  let items: string[] = [];
+  try {
+    const parsed = JSON.parse(json);
+    if (Array.isArray(parsed)) items = parsed.slice(0, 20);
+  } catch { /* fallthrough */ }
+  if (items.length === 0) return null;
+  return (
+    <div>
+      <span className="muted uppercase text-xs">{label}: </span>
+      <div className="flex flex-wrap gap-1 mt-1">
+        {items.map((it, i) => {
+          const href = isUrl ? it : `https://${it}/`;
+          const display = isUrl ? (() => { try { return new URL(it).hostname; } catch { return it; } })() : it;
+          return (
+            <a key={i} href={href} target="_blank" rel="noreferrer"
+              className="text-xs hover:underline"
+              style={{ background: 'var(--surface)', padding: '2px 6px', borderRadius: 4, border: '1px solid var(--border)' }}
+              title={it}>
+              {display}
+            </a>
+          );
+        })}
+      </div>
     </div>
   );
 }
