@@ -166,9 +166,10 @@ Tự redirect sang `/login`. Đăng nhập:
 
 Click thử các tab sidebar:
 - **Dashboard** — tổng quan
-- **Accounts** — 5 CID mẫu (Kalclarke, Mountain View Coffee, Han River Travel, Reef Apparel, Sai Gon EDU)
-- **Campaigns** — 15 campaign mẫu
+- **Accounts** — 8 CID mockup (Nova Retail, Aster Beverages, Meridian Travel, Cobalt Apparel, Zenith Education, Orion Media, Solstice Wellness, Vertex SaaS)
+- **Campaigns** — 32 campaign mockup
 - **Alerts** — 3 alert seed
+- **Gmail identity M:M** — 3 gmails × 4 GPM profiles với overlap testing
 - **Telegram** — trống
 - **Users** — 1 user owner
 - **Audit log** — log đăng nhập của bạn
