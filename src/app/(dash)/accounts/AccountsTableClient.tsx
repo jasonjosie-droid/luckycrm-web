@@ -53,6 +53,8 @@ export default function AccountsTableClient({
   const [pickProject, setPickProject] = useState('');
   const [pickEmployee, setPickEmployee] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('standard');
+  const [sortKey, setSortKey] = useState<string | null>(null);
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
   useEffect(() => {
     try {
@@ -63,6 +65,59 @@ export default function AccountsTableClient({
   function changeView(m: ViewMode) {
     setViewMode(m);
     try { localStorage.setItem(VIEW_MODE_KEY, m); } catch { /* ignore */ }
+  }
+  function toggleSort(key: string) {
+    if (sortKey === key) {
+      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortKey(key);
+      setSortDir('desc');
+    }
+  }
+  const sortedRows = useMemo(() => {
+    if (!sortKey) return rows;
+    const dir = sortDir === 'asc' ? 1 : -1;
+    const get = (r: Row): unknown => {
+      switch (sortKey) {
+        case 'cid': return r.cid;
+        case 'accountName': return r.accountName || '';
+        case 'businessName': return r.businessName || '';
+        case 'currency': return r.currency || '';
+        case 'country': return r.country || '';
+        case 'balance': return r.balanceAmount || 0;
+        case 'threshold': return r.currentThresholdAmount || 0;
+        case 'totalSpend': return r.totalSpendAmount || 0;
+        case 'spendTotal': return r.spendTotal || 0;
+        case 'paymentsTotal': return r.paymentsTotal || 0;
+        case 'alertsTotal': return r.alertsTotal || 0;
+        case 'camps': return r._count.campaigns || 0;
+        case 'lastSync': return r.lastSyncAt ? new Date(r.lastSyncAt).getTime() : 0;
+        case 'billing': return r.billingDate || '';
+        case 'isManager': return r.isManager ? 1 : 0;
+        default: return '';
+      }
+    };
+    return [...rows].sort((a, b) => {
+      const va = get(a);
+      const vb = get(b);
+      if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
+      return String(va).localeCompare(String(vb)) * dir;
+    });
+  }, [rows, sortKey, sortDir]);
+
+  function SortableTh({ label, sortId, className }: { label: string; sortId: string; className?: string }) {
+    const active = sortKey === sortId;
+    return (
+      <th
+        onClick={() => toggleSort(sortId)}
+        className={className}
+        style={{ cursor: 'pointer', userSelect: 'none' }}
+        title="Click để sort"
+      >
+        {label}
+        {active && <span style={{ marginLeft: 4, fontSize: 10 }}>{sortDir === 'asc' ? '▲' : '▼'}</span>}
+      </th>
+    );
   }
 
   const allVisible = rows.map((r) => r.cid);
@@ -181,31 +236,31 @@ export default function AccountsTableClient({
                 </th>
               )}
               <th>Status</th>
-              <th>CID</th>
-              {isExpert && <th title="Manager account từ UserCustomerAccessService/List[6]">Type</th>}
-              <th>Account</th>
-              {isExpert && <th>Business</th>}
+              <SortableTh label="CID" sortId="cid" />
+              {isExpert && <SortableTh label="Type" sortId="isManager" />}
+              <SortableTh label="Account" sortId="accountName" />
+              {isExpert && <SortableTh label="Business" sortId="businessName" />}
               <th>Login email</th>
               <th>Project</th>
               <th>Employee</th>
-              {isExpert && <th>Country</th>}
-              <th>Currency</th>
+              {isExpert && <SortableTh label="Country" sortId="country" />}
+              <SortableTh label="Currency" sortId="currency" />
               {isExpert && <th>Timezone</th>}
-              <th>Balance</th>
-              <th>Threshold</th>
-              <th>Total spend</th>
-              {isExpert && <th title="Spend total from billingAccounting">Spend</th>}
-              {isExpert && <th title="Payments total from billingAccounting">Payments</th>}
-              <th>Billing</th>
+              <SortableTh label="Balance" sortId="balance" />
+              <SortableTh label="Threshold" sortId="threshold" />
+              <SortableTh label="Total spend" sortId="totalSpend" />
+              {isExpert && <SortableTh label="Spend" sortId="spendTotal" />}
+              {isExpert && <SortableTh label="Payments" sortId="paymentsTotal" />}
+              <SortableTh label="Billing" sortId="billing" />
               <th>Card</th>
               {isExpert && <th title="Primary landing domain">Domain</th>}
-              {isExpert && <th title="Alerts từ InsightService/GetDiagnostics">Alerts</th>}
-              <th>Last sync</th>
-              <th>Camps</th>
+              {isExpert && <SortableTh label="Alerts" sortId="alertsTotal" />}
+              <SortableTh label="Last sync" sortId="lastSync" />
+              <SortableTh label="Camps" sortId="camps" />
             </tr>
           </thead>
           <tbody>
-            {rows.map((a) => {
+            {sortedRows.map((a) => {
               const domains = parseDomains(a.uniqueDomains);
               return (
               <tr key={a.id} style={selected.has(a.cid) ? { background: 'var(--surface)' } : undefined}>
@@ -254,7 +309,7 @@ export default function AccountsTableClient({
                 <td className="text-center">{a._count.campaigns}</td>
               </tr>
             );})}
-            {rows.length === 0 && <tr><td colSpan={colSpan} className="text-center muted py-8">Không có account phù hợp filter.</td></tr>}
+            {sortedRows.length === 0 && <tr><td colSpan={colSpan} className="text-center muted py-8">Không có account phù hợp filter.</td></tr>}
           </tbody>
         </table>
       </div>
