@@ -78,6 +78,7 @@ export const FIELD_REGISTRY: FieldMeta[] = [
   { key: 'feesTotal',           label: 'Fees',               category: 'money',    render: 'money', typedColumn: 'feesTotal' },
   { key: 'paymentsTotal',       label: 'Payments total',     category: 'money',    render: 'money', typedColumn: 'paymentsTotal' },
   { key: 'adCost',              label: 'Ad spend (overview)',category: 'money',    render: 'money', typedColumn: 'campaignsCost',          hint: 'Cost từ overview stats — DIFFERENT semantic với period spendTotal' },
+  { key: 'monthlBalance',       label: 'Monthly balance',    category: 'money',    render: 'money', hint: 'Legacy field từ account-store cache cũ (typo trong ext version trước). Sẽ biến mất khi cache refresh.' },
 
   // ── Metrics ─────────────────────────────────────────────────
   { key: 'clicks',              label: 'Clicks',             category: 'metrics',  render: 'number', typedColumn: 'campaignsClicks' },
