@@ -136,6 +136,8 @@ model LoginEmail {
   ownerEmployee      Employee? @relation(fields: [ownerEmployeeId], references: [id])
   ownerEmployeeId    Int?
   accounts           GoogleAdsAccount[]
+  gpmProfileLinks    GpmProfileGmailLink[]
+  accountAccess      GmailAccountAccess[]
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 }
@@ -216,6 +218,7 @@ model GoogleAdsAccount {
   campaigns                Campaign[]
   billingSnapshots         BillingSnapshot[]
   gpmProfileLinks          GpmProfileAccountLink[]
+  gmailAccessLinks         GmailAccountAccess[]
 
   @@index([workspaceId, primaryGpmProfileId])
   @@index([workspaceId, assignedEmployeeId])
@@ -751,6 +754,7 @@ model GpmProfile {
   updatedAt       DateTime @updatedAt
   links           GpmProfileAccountLink[]
   accountsPrimary GoogleAdsAccount[]
+  gmailLinks      GpmProfileGmailLink[]
 
   @@index([workspaceId, status])
   @@index([ownerEmployeeId])
@@ -772,6 +776,49 @@ model GpmProfileAccountLink {
   @@unique([gpmProfileId, googleAdsAccountId])
   @@index([googleAdsAccountId])
   @@index([confidence])
+}
+
+// OOP identity layer v1 P4+ (2026-07-29):
+// LoginEmail = canonical Gmail identity (email address is the unique key).
+// A Gmail may be signed in on many GPM profiles → GpmProfileGmailLink (M:M).
+// A Gmail may have access to many CIDs (Google Ads accounts) → GmailAccountAccess (M:M).
+// A CID may be reachable by many Gmails with different permission levels →
+//   GoogleAdsAccount.loginEmailId keeps the PRIMARY gmail (owner/creator),
+//   GmailAccountAccess enumerates all observed access grants + role.
+
+model GpmProfileGmailLink {
+  id                 Int         @id @default(autoincrement())
+  gpmProfileId       Int
+  gpmProfile         GpmProfile  @relation(fields: [gpmProfileId], references: [id], onDelete: Cascade)
+  loginEmailId       Int
+  loginEmail         LoginEmail  @relation(fields: [loginEmailId], references: [id], onDelete: Cascade)
+  authuserIndex      String?
+  firstSeenAt        DateTime    @default(now())
+  lastSeenAt         DateTime    @default(now())
+  timesSeen          Int         @default(1)
+  isPrimary          Boolean     @default(false)
+
+  @@unique([gpmProfileId, loginEmailId])
+  @@index([loginEmailId])
+}
+
+model GmailAccountAccess {
+  id                 Int              @id @default(autoincrement())
+  loginEmailId       Int
+  loginEmail         LoginEmail       @relation(fields: [loginEmailId], references: [id], onDelete: Cascade)
+  googleAdsAccountId Int
+  account            GoogleAdsAccount @relation(fields: [googleAdsAccountId], references: [id], onDelete: Cascade)
+  authuserIndex      String?
+  permissionLevel    String?
+  role               String           @default("STANDARD")
+  isPrimary          Boolean          @default(false)
+  firstSeenAt        DateTime         @default(now())
+  lastSeenAt         DateTime         @default(now())
+  timesSeen          Int              @default(1)
+
+  @@unique([loginEmailId, googleAdsAccountId])
+  @@index([googleAdsAccountId])
+  @@index([loginEmailId, isPrimary])
 }
 
 model AffiliateOffer {

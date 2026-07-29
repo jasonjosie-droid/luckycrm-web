@@ -1,6 +1,8 @@
 import { requireRole } from '@/lib/auth';
 import { computeReport, offerBlendedRoiReport } from '@/lib/report-engine';
+import { prisma } from '@/lib/db';
 import AffiliateDashboard from './AffiliateDashboard';
+import AiPanel from '@/components/AiPanel';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,9 +18,16 @@ export default async function AffiliatePage({
   const dateTo = sp.to || undefined;
   const groupBy = (sp.group as 'day' | 'week' | 'month') || 'day';
 
-  const [trend, blended] = await Promise.all([
+  const [trend, blended, topAccounts] = await Promise.all([
     computeReport({ dateFrom, dateTo }, groupBy),
     offerBlendedRoiReport({ dateFrom, dateTo }),
+    // Top 20 accounts by recent spend for AI panel picker
+    prisma.googleAdsAccount.findMany({
+      where: { totalSpendAmount: { not: null } },
+      orderBy: { lastSeenAt: 'desc' },
+      take: 20,
+      select: { cid: true, accountName: true },
+    }),
   ]);
 
   return (
@@ -32,6 +41,9 @@ export default async function AffiliatePage({
         offers={blended}
         defaultFilters={{ dateFrom: trend.dateFrom, dateTo: trend.dateTo, groupBy: trend.groupBy }}
       />
+      <div className="mt-6">
+        <AiPanel accounts={topAccounts} />
+      </div>
     </div>
   );
 }

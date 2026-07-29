@@ -48,6 +48,17 @@ export default function CommissionClient({ recent, offerSummary }: { recent: Rec
   const [preview, setPreview] = useState<PreviewResult | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
+  // Sheets sync state
+  const [sheetInput, setSheetInput] = useState('');
+  const [sheetRange, setSheetRange] = useState('A:G');
+  const [sheetBusy, setSheetBusy] = useState(false);
+  const [sheetResult, setSheetResult] = useState<{
+    ok: boolean; dryRun?: boolean; sheetId?: string; error?: string;
+    imported?: number; skipped?: number; parsedRows?: number;
+    offersCreated?: string[]; errors?: Array<{ row: number; error: string }>;
+    summary?: { total: number; byCurrency: Record<string, number>; byOffer: Record<string, number> };
+  } | null>(null);
+
   async function upload(dryRun: boolean) {
     if (!selectedFile) return;
     setBusy(true);
@@ -65,6 +76,28 @@ export default function CommissionClient({ recent, offerSummary }: { recent: Rec
       setPreview({ ok: false, error: String((err as Error).message) });
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function syncSheet(dryRun: boolean) {
+    if (!sheetInput) return;
+    setSheetBusy(true);
+    setSheetResult(null);
+    try {
+      const res = await fetch('/api/commission/sheets/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sheetIdOrUrl: sheetInput, range: sheetRange, dryRun }),
+      });
+      const data = await res.json();
+      setSheetResult(data);
+      if (!dryRun && data.ok) {
+        setTimeout(() => router.refresh(), 800);
+      }
+    } catch (err) {
+      setSheetResult({ ok: false, error: String((err as Error).message) });
+    } finally {
+      setSheetBusy(false);
     }
   }
 
@@ -138,6 +171,82 @@ export default function CommissionClient({ recent, offerSummary }: { recent: Rec
               </>
             ) : (
               <div className="text-sm" style={{ color: '#c33' }}>Error: {preview.error || 'unknown'}</div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Google Sheets sync */}
+      <div className="card p-4">
+        <h2 className="text-lg font-semibold mb-3">Sync từ Google Sheets</h2>
+        <div className="text-xs muted mb-3">
+          Paste sheet URL hoặc ID. Sheet cần public (Anyone with link → Viewer) hoặc chia sẻ với service account.
+          Header row cần các cột: <code>date, offer_name, gross_amount, currency</code> (tolerant alias: entry_date/offer/amount/ccy/network/cid/notes).
+        </div>
+        <div className="flex items-center gap-3 flex-wrap">
+          <input
+            type="text"
+            placeholder="https://docs.google.com/spreadsheets/d/… hoặc sheet ID"
+            value={sheetInput}
+            onChange={(e) => setSheetInput(e.target.value)}
+            className="lp-input"
+            style={{ minWidth: 380 }}
+          />
+          <input
+            type="text"
+            placeholder="Range (A:G)"
+            value={sheetRange}
+            onChange={(e) => setSheetRange(e.target.value)}
+            className="lp-input"
+            style={{ maxWidth: 100 }}
+          />
+          <button
+            className="lp-btn"
+            onClick={() => syncSheet(true)}
+            disabled={!sheetInput || sheetBusy}
+          >
+            {sheetBusy ? '…' : 'Preview'}
+          </button>
+          <button
+            className="lp-btn lp-btn-primary"
+            onClick={() => syncSheet(false)}
+            disabled={!sheetInput || sheetBusy}
+          >
+            {sheetBusy ? 'Syncing…' : 'Sync now'}
+          </button>
+        </div>
+        {sheetResult && (
+          <div className="mt-4 p-3 rounded" style={{ background: 'var(--bg-alt, #fafafa)', border: '1px solid var(--border, #ddd)' }}>
+            {sheetResult.ok ? (
+              <div className="text-sm">
+                {sheetResult.dryRun ? (
+                  <div>
+                    <div><b>Preview:</b> {sheetResult.summary?.total ?? 0} valid rows, {sheetResult.errors?.length ?? 0} errors · sheetId <code>{sheetResult.sheetId}</code></div>
+                    {sheetResult.summary?.byCurrency && (
+                      <div className="mt-2">By currency: {Object.entries(sheetResult.summary.byCurrency).map(([c, v]) => `${c}: ${v.toLocaleString()}`).join(' · ')}</div>
+                    )}
+                  </div>
+                ) : (
+                  <div>
+                    ✓ Imported <b>{sheetResult.imported}</b> · Skipped {sheetResult.skipped} · Parsed {sheetResult.parsedRows}
+                    {sheetResult.offersCreated && sheetResult.offersCreated.length > 0 && (
+                      <div className="mt-1 muted text-xs">New offers: {sheetResult.offersCreated.join(', ')}</div>
+                    )}
+                  </div>
+                )}
+                {sheetResult.errors && sheetResult.errors.length > 0 && (
+                  <details className="mt-2">
+                    <summary className="cursor-pointer text-xs muted">Errors ({sheetResult.errors.length})</summary>
+                    <ul className="text-xs mt-1">
+                      {sheetResult.errors.slice(0, 10).map((e, i) => (
+                        <li key={i}>Row {e.row}: {e.error}</li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </div>
+            ) : (
+              <div className="text-sm" style={{ color: '#c33' }}>Error: {sheetResult.error || 'unknown'}</div>
             )}
           </div>
         )}

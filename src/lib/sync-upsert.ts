@@ -42,6 +42,16 @@ export type EnvelopeItem = {
   accountAnchorDate?: string | null;
   primaryAccountType?: number | null;
   createdMs?: number | string | null;
+  // v2.1 Gmail identity capture (2026-07-29):
+  loginEmail?: string | null;
+  authuserIndex?: string | null;
+  gmailAccesses?: Array<{
+    email: string;
+    authuserIndex?: string | null;
+    permissionLevel?: string | null;
+    role?: string | null;
+    isPrimary?: boolean;
+  }> | null;
 };
 
 export type Envelope = {
@@ -144,6 +154,83 @@ async function upsertProfileAccountLink(
     },
   });
   return finalConfidence;
+}
+
+// v2.1 (2026-07-29): Gmail identity + access joins.
+// Gmail is a canonical identity — the same email may be logged into many GPM profiles
+// and may have access to many CIDs. We keep GoogleAdsAccount.loginEmailId as PRIMARY
+// gmail; GmailAccountAccess enumerates all observed gmails per CID with role.
+async function upsertLoginEmail(email: string, authuserIndex?: string | null) {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) return null;
+  return prisma.loginEmail.upsert({
+    where: { loginEmail: normalized },
+    update: {
+      lastSeenAt: new Date(),
+      authuserIndex: authuserIndex ?? undefined,
+    },
+    create: {
+      loginEmail: normalized,
+      authuserIndex: authuserIndex ?? null,
+      status: 'ACTIVE',
+      lastSeenAt: new Date(),
+    },
+  });
+}
+
+async function upsertGmailAccountAccess(
+  loginEmailId: number,
+  googleAdsAccountId: number,
+  meta: { authuserIndex?: string | null; permissionLevel?: string | null; role?: string | null; isPrimary?: boolean },
+) {
+  await prisma.gmailAccountAccess.upsert({
+    where: { loginEmailId_googleAdsAccountId: { loginEmailId, googleAdsAccountId } },
+    update: {
+      lastSeenAt: new Date(),
+      timesSeen: { increment: 1 },
+      authuserIndex: meta.authuserIndex ?? undefined,
+      permissionLevel: meta.permissionLevel ?? undefined,
+      role: meta.role || undefined,
+      isPrimary: meta.isPrimary ?? undefined,
+    },
+    create: {
+      loginEmailId,
+      googleAdsAccountId,
+      authuserIndex: meta.authuserIndex ?? null,
+      permissionLevel: meta.permissionLevel ?? null,
+      role: meta.role || 'STANDARD',
+      isPrimary: meta.isPrimary ?? false,
+      firstSeenAt: new Date(),
+      lastSeenAt: new Date(),
+      timesSeen: 1,
+    },
+  });
+}
+
+async function upsertGpmProfileGmailLink(
+  gpmProfileId: number,
+  loginEmailId: number,
+  authuserIndex?: string | null,
+  isPrimary = false,
+) {
+  await prisma.gpmProfileGmailLink.upsert({
+    where: { gpmProfileId_loginEmailId: { gpmProfileId, loginEmailId } },
+    update: {
+      lastSeenAt: new Date(),
+      timesSeen: { increment: 1 },
+      authuserIndex: authuserIndex ?? undefined,
+      isPrimary: isPrimary || undefined,
+    },
+    create: {
+      gpmProfileId,
+      loginEmailId,
+      authuserIndex: authuserIndex ?? null,
+      isPrimary,
+      firstSeenAt: new Date(),
+      lastSeenAt: new Date(),
+      timesSeen: 1,
+    },
+  });
 }
 
 export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolean; deviceIdOverride?: string } = {}) {
@@ -274,6 +361,50 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
       if (gpmProfileRef) {
         const linkConf = await upsertProfileAccountLink(gpmProfileRef.id, account.id, gpmProfileRef.confidence);
         if (linkConf === 'LOW') lowConfidenceLinks++;
+      }
+
+      // v2.1 Gmail identity capture:
+      // 1. Primary loginEmail seen in top-right chip (item.loginEmail)
+      // 2. Optional extra accesses (item.gmailAccesses) — reserved for future multi-gmail scan.
+      const primaryEmail = str(item.loginEmail);
+      const primaryAuth = str(item.authuserIndex);
+      if (primaryEmail) {
+        const le = await upsertLoginEmail(primaryEmail, primaryAuth);
+        if (le) {
+          await upsertGmailAccountAccess(le.id, account.id, {
+            authuserIndex: primaryAuth,
+            permissionLevel: str(acc.permissionLevel),
+            role: 'PRIMARY',
+            isPrimary: true,
+          });
+          if (gpmProfileRef) {
+            await upsertGpmProfileGmailLink(gpmProfileRef.id, le.id, primaryAuth, true);
+          }
+          // Backfill GoogleAdsAccount.loginEmailId if unset (canonical primary gmail)
+          if (!account.loginEmailId) {
+            await prisma.googleAdsAccount.update({
+              where: { id: account.id },
+              data: { loginEmailId: le.id },
+            }).catch(() => {});
+          }
+        }
+      }
+      // Extra accesses (secondary gmails seen accessing this CID)
+      if (Array.isArray(item.gmailAccesses)) {
+        for (const ga of item.gmailAccesses) {
+          if (!ga?.email) continue;
+          const extra = await upsertLoginEmail(ga.email, ga.authuserIndex ?? null);
+          if (!extra) continue;
+          await upsertGmailAccountAccess(extra.id, account.id, {
+            authuserIndex: ga.authuserIndex ?? null,
+            permissionLevel: ga.permissionLevel ?? null,
+            role: ga.role || 'STANDARD',
+            isPrimary: !!ga.isPrimary,
+          });
+          if (gpmProfileRef) {
+            await upsertGpmProfileGmailLink(gpmProfileRef.id, extra.id, ga.authuserIndex ?? null, !!ga.isPrimary);
+          }
+        }
       }
 
       if (
