@@ -4,6 +4,7 @@ import Badge from '@/components/Badge';
 import AccountEditor from './AccountEditor';
 import AiInsightPanel from './AiInsightPanel';
 import RawPayloadCard from './RawPayloadCard';
+import AutoStats from '@/components/AutoStats';
 import { SpendTrendChart, ClicksImpressionsChart, BillingHistoryChart, CampaignCostBarChart } from '@/components/CidCharts';
 import { fmtMoney, fmtNumber, fmtPct, fmtDateTime, relTime } from '@/lib/format';
 import { requireSession, canWrite } from '@/lib/auth';
@@ -67,45 +68,25 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
       {account.businessName && <p className="muted text-sm mb-6">{account.businessName}{account.country ? ` · ${account.country}` : ''}</p>}
       {!account.businessName && <div className="mb-6" />}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <Stat label="Balance"      value={fmtMoney(account.balanceAmount, account.currency)} accent={(account.balanceAmount || 0) > 0 ? 'green' : 'red'} />
-        <Stat label="Threshold"    value={fmtMoney(account.currentThresholdAmount, account.currency)} />
-        <Stat label="Hidden limit" value={fmtMoney(account.hiddenLimitAmount, account.currency)} />
-        <Stat label="Total spend"  value={fmtMoney(account.totalSpendAmount, account.currency)} />
-        <Stat label="Currency"     value={account.currency || '—'} />
-        <Stat label="Timezone"     value={account.timezone || '—'} />
-        <Stat label="Country"      value={account.country || '—'} />
-        <Stat label="Permission"   value={account.permissionLevel || '—'} />
-        <Stat label="Card"         value={account.paymentMethodType ? `${account.paymentMethodType} •••• ${account.paymentMethodLast4 || ''}` : '—'} />
-        <Stat label="Billing date" value={account.billingDate || '—'} sub={account.billingRemainingDays != null ? `${account.billingRemainingDays} ngày nữa` : undefined} />
-        <Stat label="Payment status" value={account.paymentStatus || '—'} accent={account.paymentStatus === 'PAYMENT_ISSUE' ? 'red' : 'green'} />
-        <Stat label="Project"      value={account.project?.name || '—'} />
-        <Stat label="Employee"     value={account.assignedEmployee?.name || '—'} />
-        {account.startingBalance != null && <Stat label="Starting balance" value={fmtMoney(account.startingBalance, account.currency)} sub={account.periodYear ? `Kỳ ${String(account.periodMonth || '?').padStart(2, '0')}/${account.periodYear}` : undefined} />}
-        {account.spendTotal != null && <Stat label="Period spend" value={fmtMoney(account.spendTotal, account.currency)} sub={account.periodYear ? `${account.periodYear}-${String(account.periodMonth || '?').padStart(2, '0')}` : undefined} />}
-        {account.adjustmentTotal != null && <Stat label="Adjustments" value={fmtMoney(account.adjustmentTotal, account.currency)} />}
-        {account.paymentsTotal != null && <Stat label="Payments total" value={fmtMoney(account.paymentsTotal, account.currency)} accent="green" />}
-        {account.feesTotal != null && <Stat label="Fees" value={fmtMoney(account.feesTotal, account.currency)} />}
-      </div>
+      {/* v1.0.114 — Auto-render mọi field từ extRaw dựa trên field-registry.
+         Grouped by category (Identity/Money/Metrics/Billing/Meta/Complex).
+         Field ext gửi mới → tự động hiện. Field chưa vào registry → warn. */}
+      <AutoStats
+        extRaw={account.extRaw as Record<string, unknown> | null}
+        typed={account as unknown as Record<string, unknown>}
+        currency={account.currency}
+      />
 
-      {(account.uniqueDomains || account.finalUrls || account.advertisingDomain || account.currentCampaignName) && (
-        <div className="card p-4 mb-6">
-          <div className="font-semibold mb-3">Landing / Ad targeting</div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-            {account.currentCampaignName && (
-              <div><span className="muted uppercase text-xs">Current campaign: </span><span className="font-medium">{account.currentCampaignName}</span></div>
-            )}
-            {account.advertisingDomain && (
-              <div>
-                <span className="muted uppercase text-xs">Primary domain: </span>
-                <a href={`https://${account.advertisingDomain}/`} target="_blank" rel="noreferrer" className="font-medium hover:underline">{account.advertisingDomain}</a>
-              </div>
-            )}
-            {account.uniqueDomains && <DomainsList label="Unique domains" json={account.uniqueDomains} />}
-            {account.finalUrls && <DomainsList label="Final URLs" json={account.finalUrls} isUrl />}
-          </div>
-        </div>
-      )}
+      {/* Bổ sung typed-only fields không có trong extRaw */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <Stat label="Total spend (lifetime)" value={fmtMoney(account.totalSpendAmount, account.currency)} sub="typed only" />
+        <Stat label="Hidden limit"           value={fmtMoney(account.hiddenLimitAmount, account.currency)} sub="typed only" />
+        <Stat label="Billing date"           value={account.billingDate || '—'} sub={account.billingRemainingDays != null ? `${account.billingRemainingDays} ngày nữa` : 'typed only'} />
+        <Stat label="Payment status"         value={account.paymentStatus || '—'} accent={account.paymentStatus === 'PAYMENT_ISSUE' ? 'red' : 'green'} sub="typed only" />
+        <Stat label="Permission"             value={account.permissionLevel || '—'} sub="typed only" />
+        <Stat label="Project"                value={account.project?.name || '—'} sub="LKCRM assign" />
+        <Stat label="Employee"               value={account.assignedEmployee?.name || '—'} sub="LKCRM assign" />
+      </div>
 
       <div className="card overflow-hidden mb-6">
         <div className="px-5 py-4 font-semibold" style={{ borderBottom: '1px solid var(--border)' }}>Campaigns ({account.campaigns.length})</div>

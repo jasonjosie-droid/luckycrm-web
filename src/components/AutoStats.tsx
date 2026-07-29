@@ -1,0 +1,203 @@
+'use client';
+
+import { useMemo } from 'react';
+import {
+  FIELD_REGISTRY, REGISTRY_BY_KEY, CATEGORY_ORDER, CATEGORY_LABEL,
+  partitionExtRawKeys, type FieldCategory, type FieldMeta,
+} from '@/lib/field-registry';
+import { fmtMoney, fmtNumber, fmtPct } from '@/lib/format';
+
+// v1.0.114 — Auto-render mọi field từ extRaw dựa trên field-registry.
+// Groups theo category, renderer đúng type. Field ext sent mà registry chưa
+// biết → hiện ở section "Unknown fields" (clue để add vào registry).
+
+type ExtRaw = Record<string, unknown>;
+
+function money(v: unknown, currency: string | null): string {
+  if (v == null || v === '') return '—';
+  const n = typeof v === 'number' ? v : Number(v);
+  if (!Number.isFinite(n)) return '—';
+  return fmtMoney(n, currency);
+}
+function number(v: unknown): string {
+  if (v == null || v === '') return '—';
+  const n = typeof v === 'number' ? v : Number(v);
+  if (!Number.isFinite(n)) return '—';
+  return fmtNumber(n);
+}
+function percent(v: unknown): string {
+  if (v == null || v === '') return '—';
+  const n = typeof v === 'number' ? v : Number(v);
+  if (!Number.isFinite(n)) return '—';
+  return fmtPct(n);
+}
+function msDate(v: unknown): string {
+  if (v == null || v === '') return '—';
+  const n = typeof v === 'string' ? Number(v) : (typeof v === 'number' ? v : NaN);
+  if (!Number.isFinite(n) || n < 1_000_000_000_000) return String(v);
+  try { return new Date(n).toLocaleString('vi-VN'); } catch { return String(v); }
+}
+function isoDate(v: unknown): string {
+  if (v == null || v === '') return '—';
+  try { return new Date(String(v)).toLocaleString('vi-VN'); } catch { return String(v); }
+}
+function periodStr(v: unknown): string {
+  if (v == null || typeof v !== 'object') return '—';
+  const p = v as Record<string, unknown>;
+  const y = p.year ?? p['1']; const m = p.month ?? p['2'];
+  if (!y) return '—';
+  return `${String(m || '?').toString().padStart(2, '0')}/${y}`;
+}
+function cardStr(v: unknown): string {
+  if (v == null || typeof v !== 'object') return '—';
+  const c = v as Record<string, unknown>;
+  const brand = c.brand ?? c.type;
+  const last4 = c.last4;
+  if (!brand && !last4) return '—';
+  return `${brand || ''} •••• ${last4 || '----'}`;
+}
+
+function renderValue(meta: FieldMeta, v: unknown, currency: string | null): React.ReactNode {
+  if (v === null || v === undefined) return <span className="muted">—</span>;
+  switch (meta.render) {
+    case 'money':     return <span className="font-mono">{money(v, currency)}</span>;
+    case 'number':    return <span className="font-mono">{number(v)}</span>;
+    case 'percent':   return <span className="font-mono">{percent(v)}</span>;
+    case 'text':      return <span>{String(v) || '—'}</span>;
+    case 'mono':      return <span className="font-mono text-xs">{String(v)}</span>;
+    case 'bool':      return <span className={String(v) === 'true' || v === true ? 'font-mono' : 'muted'}>{v === true ? 'Yes' : v === false ? 'No' : String(v)}</span>;
+    case 'card':      return <span className="text-sm">{cardStr(v)}</span>;
+    case 'lastTx': {
+      if (!v || typeof v !== 'object') return <span className="muted">—</span>;
+      const tx = v as Record<string, unknown>;
+      const date = tx.date;
+      const amount = tx.amount;
+      const type = tx.type;
+      return (
+        <div className="text-sm">
+          <div className="font-mono">{money(amount, currency)}</div>
+          {date && <div className="muted text-xs">{String(date)}{type ? ` · ${type}` : ''}</div>}
+        </div>
+      );
+    }
+    case 'ms-date':   return <span className="text-xs muted">{msDate(v)}</span>;
+    case 'iso-date':  return <span className="text-xs muted">{isoDate(v)}</span>;
+    case 'period':    return <span className="font-mono">{periodStr(v)}</span>;
+    case 'chip-list': {
+      const arr = Array.isArray(v) ? v : [];
+      if (arr.length === 0) return <span className="muted">—</span>;
+      return (
+        <div className="flex flex-wrap gap-1">
+          {arr.slice(0, 20).map((it, i) => (
+            <span key={i} className="text-xs" style={{ background: 'var(--surface)', padding: '2px 6px', borderRadius: 4, border: '1px solid var(--border)' }}>
+              {String(it)}
+            </span>
+          ))}
+          {arr.length > 20 && <span className="text-xs muted">+{arr.length - 20} more</span>}
+        </div>
+      );
+    }
+    case 'array-count': {
+      const arr = Array.isArray(v) ? v : [];
+      if (arr.length === 0) return <span className="muted">0 items</span>;
+      return (
+        <details>
+          <summary className="cursor-pointer text-sm font-mono">{arr.length} items</summary>
+          <pre className="text-xs mt-2" style={{ overflow: 'auto', maxHeight: 320, background: 'var(--surface)', padding: 8, borderRadius: 4 }}>
+            {JSON.stringify(arr.slice(0, 50), null, 2)}
+          </pre>
+        </details>
+      );
+    }
+    case 'json':
+    default:
+      return (
+        <details>
+          <summary className="cursor-pointer text-xs muted">Object</summary>
+          <pre className="text-xs mt-2" style={{ overflow: 'auto', maxHeight: 240, background: 'var(--surface)', padding: 8, borderRadius: 4 }}>
+            {JSON.stringify(v, null, 2)}
+          </pre>
+        </details>
+      );
+  }
+}
+
+export default function AutoStats({
+  extRaw,
+  typed,
+  currency,
+}: {
+  extRaw: ExtRaw | null | undefined;
+  typed: Record<string, unknown>;
+  currency: string | null;
+}) {
+  const grouped = useMemo(() => {
+    if (!extRaw) return { byCategory: new Map<FieldCategory, Array<{ meta: FieldMeta; value: unknown }>>(), unknown: [] as string[] };
+    const { known, unknown } = partitionExtRawKeys(extRaw);
+    const byCategory = new Map<FieldCategory, Array<{ meta: FieldMeta; value: unknown }>>();
+    for (const meta of known) {
+      if (meta.hidden) continue;
+      // Prefer typed column value if available (more up-to-date after promotion),
+      // else pull from extRaw.
+      const val = meta.typedColumn ? (typed[meta.typedColumn] ?? extRaw[meta.key]) : extRaw[meta.key];
+      if (!byCategory.has(meta.category)) byCategory.set(meta.category, []);
+      byCategory.get(meta.category)!.push({ meta, value: val });
+    }
+    return { byCategory, unknown };
+  }, [extRaw, typed]);
+
+  if (!extRaw || Object.keys(extRaw).length === 0) {
+    return (
+      <div className="card p-4 mb-6 muted text-sm">
+        Chưa có ext raw payload — ext v1.0.113+ chưa gửi (reload extension).
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4 mb-6">
+      {CATEGORY_ORDER.map((cat) => {
+        const rows = grouped.byCategory.get(cat);
+        if (!rows || rows.length === 0) return null;
+        return (
+          <div key={cat} className="card overflow-hidden">
+            <div className="px-4 py-2 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface)' }}>
+              {CATEGORY_LABEL[cat]} <span className="muted font-normal">· {rows.length} field</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-0" style={{ borderTop: 0 }}>
+              {rows.map(({ meta, value }) => (
+                <div key={meta.key} className="px-4 py-3" style={{ borderRight: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
+                  <div className="muted text-xs uppercase tracking-wide flex items-center gap-1" title={meta.hint || undefined}>
+                    <span>{meta.label}</span>
+                    {meta.typedColumn && <span title="Typed column" style={{ color: 'var(--muted)', fontSize: 9 }}>◆</span>}
+                  </div>
+                  <div className="mt-1 text-sm">
+                    {renderValue(meta, value, currency)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+
+      {grouped.unknown.length > 0 && (
+        <div className="card overflow-hidden">
+          <div className="px-4 py-2 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)', background: '#fff3cd', color: '#856404' }}>
+            ⚠ Unknown fields ({grouped.unknown.length}) — chưa có trong Field Registry
+          </div>
+          <div className="p-3 text-xs">
+            <div className="muted mb-2">Ext gửi các field này nhưng registry chưa mô tả — cần add row vào <code>src/lib/field-registry.ts</code>:</div>
+            <div className="flex flex-wrap gap-1">
+              {grouped.unknown.map((k) => (
+                <span key={k} className="font-mono" style={{ background: 'var(--surface)', padding: '2px 6px', borderRadius: 4, border: '1px solid var(--border)' }}>
+                  {k}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
