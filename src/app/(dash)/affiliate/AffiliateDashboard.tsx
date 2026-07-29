@@ -103,14 +103,20 @@ export default function AffiliateDashboard({
         <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="lp-input" />
         <label className="text-xs muted">Group by</label>
         <select value={groupBy} onChange={(e) => setGroupBy(e.target.value)} className="lp-input">
-          <option value="day">Day</option>
-          <option value="week">Week</option>
-          <option value="month">Month</option>
-          <option value="offer">Offer</option>
-          <option value="domain">Domain</option>
-          <option value="profile">Profile</option>
-          <option value="employee">Employee</option>
-          <option value="currency">Currency</option>
+          <optgroup label="Time">
+            <option value="day">Day</option>
+            <option value="week">Week</option>
+            <option value="month">Month</option>
+          </optgroup>
+          <optgroup label="Dimension">
+            <option value="offer">Offer</option>
+            <option value="domain">Domain</option>
+            <option value="profile">GPM Profile</option>
+            <option value="employee">Employee</option>
+            <option value="currency">Currency</option>
+            <option value="country">Country</option>
+            <option value="manager">MCC / Standard</option>
+          </optgroup>
         </select>
         <button className="lp-btn lp-btn-primary" onClick={applyFilters}>Apply</button>
       </div>

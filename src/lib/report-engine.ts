@@ -17,7 +17,7 @@ export type ReportFilters = {
   offerIds?: number[];
 };
 
-export type ReportGroupBy = 'day' | 'week' | 'month' | 'offer' | 'domain' | 'profile' | 'employee' | 'currency';
+export type ReportGroupBy = 'day' | 'week' | 'month' | 'offer' | 'domain' | 'profile' | 'employee' | 'currency' | 'country' | 'manager';
 
 function today(): string {
   return new Date().toISOString().slice(0, 10);
@@ -77,6 +77,8 @@ async function fetchMetricRows(filters: ReportFilters) {
               primaryGpmProfileId: true,
               assignedEmployeeId: true,
               convRateUsd: true,
+              country: true,
+              isManager: true,
             },
           },
           offerMap: { select: { affiliateOfferId: true } },
@@ -181,6 +183,12 @@ export async function computeReport(filters: ReportFilters, groupBy: ReportGroup
     } else if (groupBy === 'currency') {
       key = m.currency || camp.account.currency || 'unknown';
       label = key;
+    } else if (groupBy === 'country') {
+      key = camp.account.country || '(unknown)';
+      label = key;
+    } else if (groupBy === 'manager') {
+      key = camp.account.isManager ? 'mcc' : 'standard';
+      label = camp.account.isManager ? 'MCC (Manager)' : 'Standard';
     } else {
       key = 'all';
       label = 'All';
@@ -223,7 +231,8 @@ export async function computeReport(filters: ReportFilters, groupBy: ReportGroup
       key = c.offer.landingDomain || '(no domain)';
     } else if (groupBy === 'currency') {
       key = c.currency;
-    } else if (groupBy === 'profile' || groupBy === 'employee') {
+    } else if (groupBy === 'profile' || groupBy === 'employee' || groupBy === 'country' || groupBy === 'manager') {
+      // Commission entries don't have country/manager/profile/employee context
       continue;
     } else {
       key = 'all';

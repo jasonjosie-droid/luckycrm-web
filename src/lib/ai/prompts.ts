@@ -14,6 +14,15 @@ export type AccountContext = {
   billingRemainingDays: number | null;
   paymentMethodType: string | null;
   paymentMethodLast4: string | null;
+  // v1.0.108+ Expert fields:
+  businessName?: string | null;
+  country?: string | null;
+  timezone?: string | null;
+  isManager?: boolean | null;
+  alertsTotal?: number | null;
+  spendTotal?: number | null;
+  paymentsTotal?: number | null;
+  feesTotal?: number | null;
   campaigns: Array<{
     campaignName: string;
     status: string | null;
@@ -61,13 +70,20 @@ export function systemPrompt(kind: InsightKind): string {
 
 export function userPrompt(kind: InsightKind, ctx: AccountContext): string {
   const lines: string[] = [];
-  lines.push(`# Tài khoản ${ctx.cid} — ${ctx.accountName || 'không tên'}`);
-  lines.push(`Currency: ${ctx.currency || 'N/A'}`);
+  const typeTag = ctx.isManager ? ' [MCC · Manager]' : '';
+  lines.push(`# Tài khoản ${ctx.cid} — ${ctx.accountName || 'không tên'}${typeTag}`);
+  if (ctx.businessName) lines.push(`Business: ${ctx.businessName}`);
+  const localeParts = [ctx.country, ctx.currency, ctx.timezone].filter(Boolean).join(' · ');
+  if (localeParts) lines.push(`Locale: ${localeParts}`);
   lines.push(`Status: ${ctx.status || 'N/A'} · Payment: ${ctx.paymentStatus || 'N/A'}`);
   lines.push(`Balance: ${fmt(ctx.balanceAmount)} ${ctx.currency || ''}`);
   lines.push(`Threshold hiện tại: ${fmt(ctx.currentThresholdAmount)} · Hidden limit: ${fmt(ctx.hiddenLimitAmount)}`);
   lines.push(`Total spend: ${fmt(ctx.totalSpendAmount)} · Billing date: ${ctx.billingDate || 'N/A'} (còn ${ctx.billingRemainingDays ?? '?'} ngày)`);
   lines.push(`Card: ${ctx.paymentMethodType || 'N/A'} •••• ${ctx.paymentMethodLast4 || '----'}`);
+  if (ctx.spendTotal != null || ctx.paymentsTotal != null || ctx.feesTotal != null) {
+    lines.push(`Period accounting: spend ${fmt(ctx.spendTotal)} · payments ${fmt(ctx.paymentsTotal)} · fees ${fmt(ctx.feesTotal)}`);
+  }
+  if ((ctx.alertsTotal || 0) > 0) lines.push(`⚠ Google Ads diagnostic alerts: ${ctx.alertsTotal}`);
 
   if (ctx.openAlerts.length > 0) {
     lines.push('\n## Open alerts');

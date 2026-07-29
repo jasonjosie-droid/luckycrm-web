@@ -1,10 +1,12 @@
 import { requireRole } from '@/lib/auth';
-import { computeReport, offerBlendedRoiReport } from '@/lib/report-engine';
+import { computeReport, offerBlendedRoiReport, type ReportGroupBy } from '@/lib/report-engine';
 import { prisma } from '@/lib/db';
 import AffiliateDashboard from './AffiliateDashboard';
 import AiPanel from '@/components/AiPanel';
 
 export const dynamic = 'force-dynamic';
+
+const VALID_GROUPS: ReportGroupBy[] = ['day', 'week', 'month', 'offer', 'domain', 'profile', 'employee', 'currency', 'country', 'manager'];
 
 export default async function AffiliatePage({
   searchParams,
@@ -16,7 +18,8 @@ export default async function AffiliatePage({
 
   const dateFrom = sp.from || undefined;
   const dateTo = sp.to || undefined;
-  const groupBy = (sp.group as 'day' | 'week' | 'month') || 'day';
+  const rawGroup = sp.group as ReportGroupBy;
+  const groupBy: ReportGroupBy = VALID_GROUPS.includes(rawGroup) ? rawGroup : 'day';
 
   const [trend, blended, topAccounts] = await Promise.all([
     computeReport({ dateFrom, dateTo }, groupBy),
@@ -26,7 +29,10 @@ export default async function AffiliatePage({
       where: { totalSpendAmount: { not: null } },
       orderBy: { lastSeenAt: 'desc' },
       take: 20,
-      select: { cid: true, accountName: true },
+      select: {
+        cid: true, accountName: true, currency: true, country: true,
+        businessName: true, isManager: true, balanceAmount: true, totalSpendAmount: true,
+      },
     }),
   ]);
 

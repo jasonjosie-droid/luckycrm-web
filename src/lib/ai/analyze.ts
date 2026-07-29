@@ -59,6 +59,15 @@ export async function buildAccountContext(cid: string): Promise<AccountContext |
     billingRemainingDays: account.billingRemainingDays,
     paymentMethodType: account.paymentMethodType,
     paymentMethodLast4: account.paymentMethodLast4,
+    // v1.0.108+ Expert context
+    businessName: account.businessName,
+    country: account.country,
+    timezone: account.timezone,
+    isManager: account.isManager,
+    alertsTotal: account.alertsTotal,
+    spendTotal: account.spendTotal,
+    paymentsTotal: account.paymentsTotal,
+    feesTotal: account.feesTotal,
     campaigns: account.campaigns.map((c) => ({
       campaignName: c.campaignName,
       status: c.status,
