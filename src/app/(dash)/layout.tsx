@@ -22,7 +22,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
           <LiveIndicator />
           <NotificationBell />
         </div>
-        <div className="p-4 md:p-8 max-w-[1400px] mx-auto">{children}</div>
+        <div className="p-4 md:p-6 lg:px-8 mx-auto w-full" style={{ maxWidth: 'min(100%, 1800px)' }}>{children}</div>
       </main>
     </div>
   );
