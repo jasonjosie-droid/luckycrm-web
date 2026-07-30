@@ -18,4 +18,15 @@ export { Encryptor } from './encryptor';
 
 // Register entities (side-effect imports).
 import './entities/ai-key.entity';
+import './entities/fund-contribution.entity';
+import './entities/expense.entity';
+import './entities/campaign-topup.entity';
+import './entities/prepaid-card.entity';
+import './entities/card-assignment.entity';
+
 export { AiKey, AiKeyEntity } from './entities/ai-key.entity';
+export { FundContribution, FundContributionEntity } from './entities/fund-contribution.entity';
+export { Expense, ExpenseEntity, EXPENSE_CATEGORIES } from './entities/expense.entity';
+export { CampaignTopup, CampaignTopupEntity, TOPUP_ACCOUNT_TYPES, TOPUP_STATUSES } from './entities/campaign-topup.entity';
+export { PrepaidCard, PrepaidCardEntity, CARD_STATUSES } from './entities/prepaid-card.entity';
+export { CardAssignment, CardAssignmentEntity } from './entities/card-assignment.entity';

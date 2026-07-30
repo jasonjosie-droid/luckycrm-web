@@ -110,6 +110,7 @@ model Employee {
   xpLogs         XpLog[]
   permissions    EmployeePermission[]
   user           User?
+  cardAssignments CardAssignment[] // P6 Treasury (2026-07-30)
   gpmProfilesOwned GpmProfile[] @relation("GpmProfileOwner")
 }
 
@@ -854,6 +855,9 @@ model AffiliateOffer {
   updatedAt         DateTime @updatedAt
   commissions       CommissionEntry[]
   campaignMaps      CampaignOfferMap[]
+  // P6 Treasury (2026-07-30)
+  expenses          Expense[]
+  campaignTopups    CampaignTopup[]
 
   @@unique([workspaceId, offerName])
   @@index([landingDomain])
@@ -991,4 +995,118 @@ model AiKeyUsage {
 
   @@index([userId, createdAt])
   @@index([effectiveKeyId, createdAt])
+}
+
+// ─── P6 Treasury (2026-07-30) ──────────────────────────────────────────
+// Ledger cho cash-flow xuyên team CK. Map từ 4 sheet xlsx CK Team:
+//   FundContribution  ← Sheet 1 (Tổng Quỹ) contributions log
+//   Expense           ← Sheet 2 (Thu-Chi MMO) daily expense log
+//   CampaignTopup     ← Sheet 5 (Nạp Tiền Camp) per-project topup matrix
+//   PrepaidCard + CardAssignment ← Sheet 10 (PO) card registry + CK1-30 slots
+// Reference: [[project_ckteam_xlsx_workflow_v1]]
+
+model FundContribution {
+  id           Int      @id @default(autoincrement())
+  workspaceId  Int?
+  date         String   // "YYYY-MM-DD" — cast VN calendar day (not TZ-dependent)
+  amount       Decimal  @db.Decimal(18, 6)
+  currency     String   @default("VND")
+  contributor  String   // Free text: "A. Châu", "Khoa", ... (đủ mềm với CK Team dùng)
+  rateUsd      Decimal? @db.Decimal(14, 8) // rate at time of contribution (historical snapshot)
+  note         String?
+  createdById  Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  topups       CampaignTopup[]
+
+  @@index([workspaceId, date])
+  @@index([contributor])
+}
+
+model Expense {
+  id            Int      @id @default(autoincrement())
+  workspaceId   Int?
+  date          String   // "YYYY-MM-DD"
+  category      String   // "Nguyên liệu" | "Chi phí Ads" | "Chi phí khác" | "Commission" ...
+  description   String
+  amount        Decimal  @db.Decimal(18, 6)
+  currency      String   @default("VND")
+  amountUsd     Decimal? @db.Decimal(18, 6) // derived at write-time via rateUsd
+  rateUsd       Decimal? @db.Decimal(14, 8)
+  paidBy        String   // "Quỹ CK" | "A. Châu" | "Khoa" | ... (mềm)
+  affiliateOfferId Int?  // optional link nếu chi phí thuộc 1 project
+  affiliateOffer   AffiliateOffer? @relation(fields: [affiliateOfferId], references: [id])
+  note          String?
+  createdById   Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([workspaceId, date])
+  @@index([category])
+  @@index([affiliateOfferId])
+}
+
+model CampaignTopup {
+  id               Int      @id @default(autoincrement())
+  workspaceId      Int?
+  date             String   // "YYYY-MM-DD"
+  affiliateOfferId Int
+  affiliateOffer   AffiliateOffer @relation(fields: [affiliateOfferId], references: [id])
+  cid              String?  // optional CID nếu topup gán vào 1 Google Ads account cụ thể
+  accountType      String   @default("Ngưỡng") // "Ngưỡng" | "Invoice" | "PIN" | "PO" | ...
+  amount           Decimal  @db.Decimal(18, 6)
+  currency         String   @default("VND")
+  amountUsd        Decimal? @db.Decimal(18, 6)
+  rateUsd          Decimal? @db.Decimal(14, 8)
+  feeAmount        Decimal? @db.Decimal(18, 6) // fee tiền chuyển (VD Wise fee)
+  status           String   @default("PENDING") // "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED"
+  fundContributionId Int?    // optional trace về contribution nguồn
+  fundContribution   FundContribution? @relation(fields: [fundContributionId], references: [id])
+  paidBy           String?
+  note             String?
+  createdById      Int?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([workspaceId, date])
+  @@index([affiliateOfferId, date])
+  @@index([cid])
+  @@index([status])
+}
+
+model PrepaidCard {
+  id           Int      @id @default(autoincrement())
+  workspaceId  Int?
+  label        String   // "Thẻ 01", "Thẻ PO-15" ...
+  bin          String?  // first 6 digits (BIN — non-sensitive, for display)
+  last4        String?  // last 4 digits (pii-mask display)
+  numberEnc    String?  // full card number encrypted (AES-256-GCM via Context Library)
+  expiry       String?  // "MM/YY" or ISO
+  cvcEnc       String?  // CVC encrypted (WARNING: PCI-DSS considerations — mark encrypted)
+  brand        String?  // "VISA" | "MASTERCARD" | "AMEX" | ...
+  status       String   @default("ACTIVE") // "ACTIVE" | "EXPIRED" | "BLOCKED" | "LOST"
+  note         String?
+  createdById  Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  revokedAt    DateTime?
+  assignments  CardAssignment[]
+
+  @@index([workspaceId, status])
+  @@index([label])
+}
+
+model CardAssignment {
+  id           Int      @id @default(autoincrement())
+  cardId       Int
+  card         PrepaidCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  employeeId   Int
+  employee     Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  assignedAt   DateTime @default(now())
+  revokedAt    DateTime?
+  note         String?
+
+  @@unique([cardId, employeeId, assignedAt])
+  @@index([employeeId, revokedAt])
+  @@index([cardId, revokedAt])
 }
