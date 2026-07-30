@@ -78,7 +78,8 @@ export const FIELD_REGISTRY: FieldMeta[] = [
   { key: 'feesTotal',           label: 'Fees',               category: 'money',    render: 'money', typedColumn: 'feesTotal' },
   { key: 'paymentsTotal',       label: 'Payments total',     category: 'money',    render: 'money', typedColumn: 'paymentsTotal' },
   { key: 'adCost',              label: 'Ad spend (overview)',category: 'money',    render: 'money', typedColumn: 'campaignsCost',          hint: 'Cost từ overview stats — DIFFERENT semantic với period spendTotal' },
-  { key: 'monthlBalance',       label: 'Monthly balance',    category: 'money',    render: 'money', hint: 'Legacy field từ account-store cache cũ (typo trong ext version trước). Sẽ biến mất khi cache refresh.' },
+  { key: 'monthBalance',        label: 'Monthly balance',    category: 'money',    render: 'money', hidden: true, hint: 'Legacy compute netCost - paymentsTotal từ parser transactions-details v0.6. Ext v0.7+ đã xoá field; giá trị còn lại trong storage sẽ biến mất khi cache refresh.' },
+  { key: 'totalBudget',         label: 'Total daily budget', category: 'money',    render: 'money', hint: 'Tổng budget/day cross-campaigns (từ CampaignService.List SUMMARY_SCOPE)' },
 
   // ── Metrics ─────────────────────────────────────────────────
   { key: 'clicks',              label: 'Clicks',             category: 'metrics',  render: 'number', typedColumn: 'campaignsClicks' },
@@ -86,25 +87,34 @@ export const FIELD_REGISTRY: FieldMeta[] = [
   { key: 'ctr',                 label: 'CTR',                category: 'metrics',  render: 'percent',typedColumn: 'campaignsCtr' },
   { key: 'cpc',                 label: 'CPC',                category: 'metrics',  render: 'money',  typedColumn: 'campaignsAvgCpc' },
   { key: 'alertsTotal',         label: 'Alerts count',       category: 'metrics',  render: 'number', typedColumn: 'alertsTotal' },
+  { key: 'alertsCritical',      label: 'Diag critical',      category: 'metrics',  render: 'number', hint: 'v1.0.131 InsightService/GetDiagnostics CRITICAL count (banner top overview: suspended / overdue)' },
+  { key: 'aggAlertsTotal',      label: 'Bell notifications', category: 'metrics',  render: 'number', hint: 'v1.0.120 AggregateNotificationService total (bell icon full list)' },
+  { key: 'aggAlertsCritical',   label: 'Critical alerts',    category: 'metrics',  render: 'number', hint: 'v1.0.120 CRITICAL count (account paused / overdue / MAP challenge)' },
 
   // ── Billing ─────────────────────────────────────────────────
-  { key: 'card',                label: 'Card',               category: 'billing',  render: 'card',   hint: '{ brand, last4 }' },
+  { key: 'card',                label: 'Card (primary)',     category: 'billing',  render: 'card',   hint: '{ brand, last4 } — newest card từ tx history' },
+  { key: 'cards',               label: 'Cards history',      category: 'billing',  render: 'array-count', hint: 'v1.0.118 multi-card scan — [{brand, last4, lastSeen}]' },
   { key: 'lastTx',              label: 'Last transaction',   category: 'billing',  render: 'lastTx', hint: '{ date, amount, type }' },
+  { key: 'lastPayment',         label: 'Last successful payment', category: 'billing', render: 'lastTx', hint: 'v1.0.119 — derived từ transactions[] (filter success + payment type)' },
+  { key: 'feesBreakdown',       label: 'Fees breakdown',     category: 'billing',  render: 'array-count', hint: 'v1.0.118 tách VAT / Regulatory / DST từ root[14]' },
 
   // ── Meta / timestamps ──────────────────────────────────────
   { key: 'createdMs',           label: 'Account created',    category: 'meta',     render: 'ms-date',typedColumn: 'createdMs' },
   { key: 'detailAt',            label: 'Detail fetched',     category: 'meta',     render: 'iso-date' },
   { key: 'alertsAt',            label: 'Alerts fetched',     category: 'meta',     render: 'iso-date' },
+  { key: 'aggAlertsAt',         label: 'Bell notif fetched', category: 'meta',     render: 'iso-date', hint: 'v1.0.120 last AggregateNotificationService fetch time' },
   { key: 'period',              label: 'Period',             category: 'meta',     render: 'period' },
   { key: 'primaryAccountType',  label: 'Account type code',  category: 'meta',     render: 'number', typedColumn: 'primaryAccountType' },
   { key: 'statusCode',          label: 'Status code',        category: 'meta',     render: 'number', hint: 'Raw enum (1=Active,2=Deactive,5=Setup)' },
 
   // ── Complex ─────────────────────────────────────────────────
-  { key: 'campaigns',           label: 'Campaigns list',     category: 'complex',  render: 'array-count', hint: 'List [{id, name, cost}] từ transactions' },
+  { key: 'campaigns',           label: 'Campaigns list',     category: 'complex',  render: 'array-count', hint: 'List [{id, name, cost}] từ transactions (billing period)' },
+  { key: 'campaignsList',       label: 'Campaigns (full)',   category: 'complex',  render: 'array-count', hint: 'Full campaigns từ CampaignService.List — bao gồm zero-spend + paused + enabled (v1.0.117 Track C fix UAH gap)' },
   { key: 'transactions',        label: 'Transactions',       category: 'complex',  render: 'array-count' },
   { key: 'topAds',              label: 'Top ads',            category: 'complex',  render: 'array-count' },
   { key: 'uniqueDomains',       label: 'Unique domains',     category: 'complex',  render: 'chip-list' },
-  { key: 'alerts',              label: 'Alert details',      category: 'complex',  render: 'array-count' },
+  { key: 'alerts',              label: 'Alert details',      category: 'complex',  render: 'array-count', hint: 'v1.0.132 InsightService/GetDiagnostics — [{title, description, ctaLabel, ctaUrl, helpId, helpText, helpUrl, priority, severity, category, isCritical}] sorted CRITICAL first. Source cho banner "Account is suspended" / "Account balance is overdue".' },
+  { key: 'aggAlerts',           label: 'Bell notifications', category: 'complex',  render: 'array-count', hint: 'v1.0.120 full aggregate list — [{title, description, category, actions[]}] CRITICAL first' },
 ];
 
 export const REGISTRY_BY_KEY: Record<string, FieldMeta> = Object.fromEntries(
