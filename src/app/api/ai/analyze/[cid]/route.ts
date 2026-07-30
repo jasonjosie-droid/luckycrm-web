@@ -24,7 +24,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ cid: st
     : undefined;
 
   try {
-    const result = await generateAndStoreInsight({ kind, cid, createdById: session.sub, provider });
+    const result = await generateAndStoreInsight({
+      kind,
+      cid,
+      createdById: session.sub,
+      provider,
+      // N1 — enable key governance resolver + audit trail.
+      session: { userId: session.sub, role: session.role },
+      endpoint: `analyze/${cid}`,
+    });
     await audit(session, {
       action: 'AI.GENERATE',
       target: 'account',
@@ -37,6 +45,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ cid: st
     const msg = String((err as Error).message || err);
     if (msg === 'cid-not-found') return NextResponse.json({ ok: false, error: 'cid-not-found' }, { status: 404 });
     if (msg === 'no-anthropic-key') return NextResponse.json({ ok: false, error: 'AI provider chưa cấu hình (set ANTHROPIC_API_KEY trong .env)' }, { status: 400 });
+    // N1 — surface AI_KEY_UNAVAILABLE with 403 + rõ ràng cho user.
+    if ((err as { code?: string })?.code === 'AI_KEY_UNAVAILABLE') {
+      return NextResponse.json({ ok: false, error: msg, code: 'AI_KEY_UNAVAILABLE' }, { status: 403 });
+    }
     return NextResponse.json({ ok: false, error: msg }, { status: 500 });
   }
 }

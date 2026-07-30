@@ -9,6 +9,10 @@ export type GenerateOptions = {
   cid: string;
   createdById?: number | null;
   provider?: AiProvider;
+  // N1 (2026-07-30) — pass session để dùng AI Key Governance resolver.
+  // Nếu bỏ, fallback env keys như trước (backward compat).
+  session?: { userId: number; role: string };
+  endpoint?: string;
 };
 
 export async function buildAccountContext(cid: string): Promise<AccountContext | null> {
@@ -98,8 +102,10 @@ export async function generateAndStoreInsight(opts: GenerateOptions): Promise<{
 
   let result: { insight: InsightResult; meta: AiCallMeta };
   const requestedProvider = (opts as { provider?: AiProvider }).provider;
+  // N1: thread session + endpoint to enable key governance + audit trail.
+  const commonOpts = { session: opts.session, endpoint: opts.endpoint };
   try {
-    result = await generateInsight(opts.kind, ctx, { provider: requestedProvider });
+    result = await generateInsight(opts.kind, ctx, { provider: requestedProvider, ...commonOpts });
   } catch (primaryErr) {
     // Fallback: try each other available provider
     const tried = new Set<AiProvider>();
@@ -110,7 +116,7 @@ export async function generateAndStoreInsight(opts: GenerateOptions): Promise<{
     for (const p of providers) {
       if (tried.has(p)) continue;
       try {
-        result = await generateInsight(opts.kind, ctx, { provider: p });
+        result = await generateInsight(opts.kind, ctx, { provider: p, ...commonOpts });
         succeeded = true;
         break;
       } catch (err) {

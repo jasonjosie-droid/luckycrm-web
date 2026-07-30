@@ -21,9 +21,11 @@ export type AiCallMeta = {
 export async function generateInsightWithClaude(
   kind: InsightKind,
   ctx: AccountContext,
+  apiKey?: string,
 ): Promise<{ insight: InsightResult; meta: AiCallMeta }> {
-  if (!process.env.ANTHROPIC_API_KEY) throw new Error('no-anthropic-key');
-  const client = new Anthropic();
+  const key = apiKey || process.env.ANTHROPIC_API_KEY;
+  if (!key) throw new Error('no-anthropic-key');
+  const client = new Anthropic({ apiKey: key });
   const response = await client.messages.create({
     model: DEFAULT_MODEL,
     max_tokens: 4096,

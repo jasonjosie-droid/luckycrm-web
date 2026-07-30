@@ -6,8 +6,9 @@ const DEFAULT_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 export async function generateInsightWithGemini(
   kind: InsightKind,
   ctx: AccountContext,
+  overrideKey?: string,
 ): Promise<{ insight: InsightResult; meta: AiCallMeta }> {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = overrideKey || process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error('no-gemini-key');
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${DEFAULT_MODEL}:generateContent?key=${apiKey}`;

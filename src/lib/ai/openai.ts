@@ -7,10 +7,12 @@ const DEFAULT_MODEL = process.env.OPENAI_MODEL || 'gpt-4o';
 export async function generateInsightWithOpenAI(
   kind: InsightKind,
   ctx: AccountContext,
+  apiKey?: string,
 ): Promise<{ insight: InsightResult; meta: AiCallMeta }> {
-  if (!process.env.OPENAI_API_KEY) throw new Error('no-openai-key');
+  const key = apiKey || process.env.OPENAI_API_KEY;
+  if (!key) throw new Error('no-openai-key');
 
-  const client = new OpenAI();
+  const client = new OpenAI({ apiKey: key });
   const response = await client.chat.completions.create({
     model: DEFAULT_MODEL,
     max_tokens: 2048,
