@@ -22,6 +22,82 @@ html.dark {
   --soft: #71717a;
 }
 
+/* ==========================================================================
+   THEME TOKENS (2026-07-30) — additive layer, only new UI uses --th-*.
+   Existing pages keep using --bg/--surface/--ink and are unaffected by toggle.
+   Default (no attr) = Solar Warm. Chốt tại [[project_lkcrm_theme_decision]].
+   ========================================================================== */
+:root,
+html[data-theme="solar"] {
+  --th-app-bg: #FDF6E3;
+  --th-app-fg: #3E2723;
+  --th-panel-bg: #FFFCF0;
+  --th-panel-bg-alt: #FAF3DC;
+  --th-panel-border: #E8E0C8;
+  --th-panel-shadow: 0 1px 2px rgba(101, 67, 33, 0.06);
+  --th-header-bg: #3E2723;
+  --th-header-fg: #FDF6E3;
+  --th-header-accent: #CB4B16;
+  --th-zone-title-bg: #FAF3DC;
+  --th-zone-title-fg: #3E2723;
+  --th-zone-title-border: #CB4B16;
+  --th-grid-header-bg: #F5EDCD;
+  --th-grid-header-fg: #5D4037;
+  --th-grid-row-hover: #FAF3DC;
+  --th-grid-row-selected: #F5E1B0;
+  --th-grid-border: #E8E0C8;
+  --th-positive: #6B8E23;
+  --th-negative: #A0341A;
+  --th-neutral-num: #8D7B68;
+  --th-pill-ok-bg: #E8F0C4;    --th-pill-ok-fg: #3F5A0F;
+  --th-pill-warn-bg: #F5E1B0;  --th-pill-warn-fg: #78350F;
+  --th-pill-fail-bg: #F5D0C0;  --th-pill-fail-fg: #7F1D1D;
+  --th-badge-bg: #F5EDCD;      --th-badge-fg: #5D4037;
+  --th-btn-primary-bg: #CB4B16;
+  --th-btn-primary-fg: #FDF6E3;
+  --th-btn-primary-hover: #A63A0F;
+  --th-btn-ghost-hover: #FAF3DC;
+  --th-footer-bg: #F5EDCD;
+  --th-footer-fg: #3E2723;
+  --th-divider: #E8E0C8;
+  --th-focus-ring: #CB4B16;
+}
+
+html[data-theme="paper"] {
+  --th-app-bg: #FDFCFA;
+  --th-app-fg: #171717;
+  --th-panel-bg: #FFFFFF;
+  --th-panel-bg-alt: #FAFAF9;
+  --th-panel-border: #E7E5E4;
+  --th-panel-shadow: 0 0 0 1px #E7E5E4;
+  --th-header-bg: #FFFFFF;
+  --th-header-fg: #171717;
+  --th-header-accent: #991B1B;
+  --th-zone-title-bg: #FFFFFF;
+  --th-zone-title-fg: #171717;
+  --th-zone-title-border: #E7E5E4;
+  --th-grid-header-bg: #FAFAF9;
+  --th-grid-header-fg: #57534E;
+  --th-grid-row-hover: #FAFAF9;
+  --th-grid-row-selected: #FEF2F2;
+  --th-grid-border: #F1EFED;
+  --th-positive: #15803D;
+  --th-negative: #991B1B;
+  --th-neutral-num: #A8A29E;
+  --th-pill-ok-bg: #F0FDF4;    --th-pill-ok-fg: #14532D;
+  --th-pill-warn-bg: #FEFCE8;  --th-pill-warn-fg: #713F12;
+  --th-pill-fail-bg: #FEF2F2;  --th-pill-fail-fg: #7F1D1D;
+  --th-badge-bg: #F5F5F4;      --th-badge-fg: #44403C;
+  --th-btn-primary-bg: #991B1B;
+  --th-btn-primary-fg: #FFFFFF;
+  --th-btn-primary-hover: #7F1D1D;
+  --th-btn-ghost-hover: #FAFAF9;
+  --th-footer-bg: #FAFAF9;
+  --th-footer-fg: #171717;
+  --th-divider: #E7E5E4;
+  --th-focus-ring: #991B1B;
+}
+
 html, body { background: var(--bg); color: var(--ink); }
 body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 
