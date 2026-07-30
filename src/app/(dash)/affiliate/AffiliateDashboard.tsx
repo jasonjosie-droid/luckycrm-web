@@ -66,18 +66,20 @@ export default function AffiliateDashboard({
 }: {
   summary: Summary;
   offers: OfferReport;
-  defaultFilters: { dateFrom: string; dateTo: string; groupBy: string };
+  defaultFilters: { dateFrom: string; dateTo: string; groupBy: string; hideZero?: boolean };
 }) {
   const router = useRouter();
   const [dateFrom, setDateFrom] = useState(defaultFilters.dateFrom);
   const [dateTo, setDateTo] = useState(defaultFilters.dateTo);
   const [groupBy, setGroupBy] = useState(defaultFilters.groupBy);
+  const [hideZero, setHideZero] = useState(!!defaultFilters.hideZero);
 
   function applyFilters() {
     const params = new URLSearchParams();
     params.set('from', dateFrom);
     params.set('to', dateTo);
     params.set('group', groupBy);
+    if (hideZero) params.set('hideZero', '1');
     router.push(`?${params.toString()}`);
   }
 
@@ -118,6 +120,10 @@ export default function AffiliateDashboard({
             <option value="manager">MCC / Standard</option>
           </optgroup>
         </select>
+        <label className="flex items-center gap-1 text-xs muted" title="Ẩn account có spendTotal + campaignsCost + totalSpendAmount đều = 0 hoặc null (áp dụng cho AI panel picker + KPI accounts count)">
+          <input type="checkbox" checked={hideZero} onChange={(e) => setHideZero(e.target.checked)} />
+          Ẩn zero-spend
+        </label>
         <button className="lp-btn lp-btn-primary" onClick={applyFilters}>Apply</button>
       </div>
 

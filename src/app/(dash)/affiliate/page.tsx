@@ -11,7 +11,7 @@ const VALID_GROUPS: ReportGroupBy[] = ['day', 'week', 'month', 'offer', 'domain'
 export default async function AffiliatePage({
   searchParams,
 }: {
-  searchParams: Promise<{ from?: string; to?: string; group?: string }>;
+  searchParams: Promise<{ from?: string; to?: string; group?: string; hideZero?: string }>;
 }) {
   await requireRole('MEDIA_BUYER');
   const sp = await searchParams;
@@ -20,13 +20,17 @@ export default async function AffiliatePage({
   const dateTo = sp.to || undefined;
   const rawGroup = sp.group as ReportGroupBy;
   const groupBy: ReportGroupBy = VALID_GROUPS.includes(rawGroup) ? rawGroup : 'day';
+  const hideZero = sp.hideZero === '1';
 
   const [trend, blended, topAccounts] = await Promise.all([
     computeReport({ dateFrom, dateTo }, groupBy),
     offerBlendedRoiReport({ dateFrom, dateTo }),
-    // Top 20 accounts by recent spend for AI panel picker
+    // Top 20 accounts by recent spend for AI panel picker.
+    // hideZero=1 → chỉ show account có spend > 0 (any of 3 sources).
     prisma.googleAdsAccount.findMany({
-      where: { totalSpendAmount: { not: null } },
+      where: hideZero
+        ? { OR: [{ spendTotal: { gt: 0 } }, { campaignsCost: { gt: 0 } }, { totalSpendAmount: { gt: 0 } }] }
+        : { totalSpendAmount: { not: null } },
       orderBy: { lastSeenAt: 'desc' },
       take: 20,
       select: {
@@ -45,7 +49,7 @@ export default async function AffiliatePage({
       <AffiliateDashboard
         summary={trend}
         offers={blended}
-        defaultFilters={{ dateFrom: trend.dateFrom, dateTo: trend.dateTo, groupBy: trend.groupBy }}
+        defaultFilters={{ dateFrom: trend.dateFrom, dateTo: trend.dateTo, groupBy: trend.groupBy, hideZero }}
       />
       <div className="mt-6">
         <AiPanel accounts={topAccounts} />

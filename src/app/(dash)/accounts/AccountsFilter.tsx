@@ -10,7 +10,7 @@ const STATUS_LABEL: Record<string, string> = {
 
 export default function AccountsFilter({ projects, employees, countries, sp }: {
   projects: Option[]; employees: Option[]; countries: string[];
-  sp: { q?: string; status?: string; project?: string; employee?: string; country?: string; type?: string };
+  sp: { q?: string; status?: string; project?: string; employee?: string; country?: string; type?: string; hideZero?: string };
 }) {
   return (
     <form method="GET" className="card p-3 flex gap-2 flex-wrap items-center">
@@ -37,6 +37,10 @@ export default function AccountsFilter({ projects, employees, countries, sp }: {
         <option value="mcc">MCC (Manager)</option>
         <option value="standard">Standard</option>
       </select>
+      <label className="flex items-center gap-1 text-xs muted" title="Ẩn CID có spendTotal + campaignsCost + totalSpendAmount đều = 0 hoặc null">
+        <input type="checkbox" name="hideZero" value="1" defaultChecked={sp.hideZero === '1'} />
+        Ẩn zero-spend
+      </label>
       <button className="lp-btn lp-btn-primary">Lọc</button>
       <a href="/accounts" className="lp-btn flex items-center">Clear</a>
     </form>

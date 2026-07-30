@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 const STATUS_OPTIONS = ['OK', 'PAYMENT_DUE_SOON', 'PAYMENT_ISSUE', 'SUSPENDED', 'LIMITED', 'NO_DATA', 'SYNC_ERROR'];
 
-export default async function AccountsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; project?: string; employee?: string; country?: string; type?: string }> }) {
+export default async function AccountsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; project?: string; employee?: string; country?: string; type?: string; hideZero?: string }> }) {
   const session = await requireSession();
   const sp = await searchParams;
   const baseWhere = await visibleAccountsFilter(session);
@@ -22,6 +22,15 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
     ...(sp.employee ? { assignedEmployeeId: Number(sp.employee) } : {}),
     ...(sp.country ? { country: sp.country } : {}),
     ...(sp.type === 'mcc' ? { isManager: true } : sp.type === 'standard' ? { isManager: false } : {}),
+    ...(sp.hideZero === '1' ? {
+      NOT: {
+        OR: [
+          { spendTotal: { gt: 0 } },
+          { campaignsCost: { gt: 0 } },
+          { totalSpendAmount: { gt: 0 } },
+        ],
+      },
+    } : {}),
   };
 
   const [accounts, projects, employees, statusCounts, countryRows] = await Promise.all([
