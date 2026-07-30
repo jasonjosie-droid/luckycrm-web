@@ -1,0 +1,307 @@
+/* FundWorkspace — Treasury Fund UI. Uses --th-* tokens (Solar Warm / Focus Paper).
+   Google Sans Text font for entire workspace. */
+
+.th-workspace {
+  --font-th: 'Google Sans Text', 'Google Sans', 'Product Sans',
+             -apple-system, BlinkMacSystemFont, 'Segoe UI',
+             'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--font-th);
+  background: var(--th-app-bg);
+  color: var(--th-app-fg);
+  min-height: 100%;
+  padding: 16px;
+  margin: -16px;
+  border-radius: 8px;
+}
+
+.th-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px 16px;
+  border-bottom: 1px solid var(--th-divider);
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.th-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--th-app-fg);
+}
+.th-title-accent {
+  color: var(--th-header-accent);
+  padding: 0 3px;
+  border-bottom: 2px solid var(--th-header-accent);
+}
+.th-breadcrumb {
+  font-size: 11px;
+  color: var(--th-neutral-num);
+  margin-top: 3px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.th-header-stats {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.th-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 100px;
+}
+.th-stat-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--th-neutral-num);
+}
+.th-stat-val {
+  font-family: var(--font-th);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--th-app-fg);
+  letter-spacing: -0.02em;
+}
+
+.th-grid-layout {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 400px 1fr 1fr;
+  grid-template-areas:
+    "gop tonghop chitiet"
+    "sodu tonghop chitiet"
+    "rut tonghop chitiet";
+}
+.th-zone-gop { grid-area: gop; }
+.th-zone-tonghop { grid-area: tonghop; }
+.th-zone-chitiet { grid-area: chitiet; }
+.th-zone-sodu { grid-area: sodu; }
+.th-zone-rut { grid-area: rut; }
+
+.th-panel {
+  background: var(--th-panel-bg);
+  border: 1px solid var(--th-panel-border);
+  border-radius: 6px;
+  box-shadow: var(--th-panel-shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.th-panel-title {
+  background: var(--th-zone-title-bg);
+  color: var(--th-zone-title-fg);
+  padding: 11px 14px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--th-zone-title-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.th-panel-subtitle {
+  font-size: 10px;
+  opacity: 0.55;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-left: 6px;
+}
+.th-panel-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.th-btn-mini {
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 4px;
+  border: 1px solid var(--th-panel-border);
+  background: transparent;
+  color: var(--th-app-fg);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: var(--font-th);
+}
+.th-btn-mini:hover {
+  background: var(--th-btn-ghost-hover);
+  border-color: var(--th-focus-ring);
+}
+.th-btn-mini:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.th-btn-primary {
+  background: var(--th-btn-primary-bg);
+  color: var(--th-btn-primary-fg);
+  border-color: var(--th-btn-primary-bg);
+}
+.th-btn-primary:hover {
+  background: var(--th-btn-primary-hover);
+  border-color: var(--th-btn-primary-hover);
+}
+
+/* AG Grid theme override — scoped to .th-grid only */
+.th-grid.ag-theme-quartz {
+  --ag-background-color: var(--th-panel-bg);
+  --ag-foreground-color: var(--th-app-fg);
+  --ag-header-background-color: var(--th-grid-header-bg);
+  --ag-header-foreground-color: var(--th-grid-header-fg);
+  --ag-border-color: var(--th-grid-border);
+  --ag-row-hover-color: var(--th-grid-row-hover);
+  --ag-selected-row-background-color: var(--th-grid-row-selected);
+  --ag-odd-row-background-color: transparent;
+  --ag-header-column-separator-color: var(--th-grid-border);
+  --ag-font-family: var(--font-th);
+  --ag-font-size: 12px;
+  --ag-header-height: 32px;
+  --ag-row-height: 30px;
+  --ag-list-item-height: 24px;
+  --ag-cell-horizontal-padding: 10px;
+  --ag-input-focus-border-color: var(--th-focus-ring);
+}
+.th-grid .ag-header-cell-text {
+  font-family: var(--font-th);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.th-grid .ag-cell,
+.th-grid .ag-cell-value {
+  font-family: var(--font-th);
+  display: flex;
+  align-items: center;
+}
+.th-grid .ag-row {
+  border-bottom-color: var(--th-grid-border);
+}
+.th-grid .ag-cell-focus:not(.ag-cell-range-selected) {
+  border: 1px solid var(--th-focus-ring) !important;
+  outline: none;
+}
+
+/* Cell renderer classes */
+.th-num {
+  font-family: var(--font-th);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  text-align: right;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.th-num.pos { color: var(--th-positive); font-weight: 600; }
+.th-num.neg { color: var(--th-negative); font-weight: 600; }
+.th-num.zero { color: var(--th-neutral-num); opacity: 0.5; }
+
+.th-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+.th-pill.ok { background: var(--th-pill-ok-bg); color: var(--th-pill-ok-fg); }
+.th-pill.warn { background: var(--th-pill-warn-bg); color: var(--th-pill-warn-fg); }
+.th-pill.fail { background: var(--th-pill-fail-bg); color: var(--th-pill-fail-fg); }
+
+.th-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  background: var(--th-badge-bg);
+  color: var(--th-badge-fg);
+  font-family: var(--font-th);
+}
+
+.th-user-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 2px 3px;
+  background: var(--th-badge-bg);
+  color: var(--th-badge-fg);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.th-user-tag::before {
+  content: attr(data-init);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--th-header-accent);
+  color: var(--th-panel-bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0;
+  font-family: var(--font-th);
+}
+
+.th-summary-bar {
+  padding: 10px 14px;
+  background: var(--th-footer-bg);
+  color: var(--th-footer-fg);
+  border-top: 1px solid var(--th-divider);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  font-weight: 500;
+}
+.th-stat-inline {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.th-stat-inline .th-label {
+  opacity: 0.55;
+  text-transform: uppercase;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.th-stat-inline .th-val {
+  font-family: var(--font-th);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+@media (max-width: 1200px) {
+  .th-grid-layout {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "gop"
+      "tonghop"
+      "chitiet"
+      "sodu"
+      "rut";
+  }
+}

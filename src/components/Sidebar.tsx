@@ -18,6 +18,7 @@ const GROUPS: NavGroup[] = [
       { href: '/profile-review', label: 'Profile review' },
       { href: '/campaigns', label: 'Campaigns' },
       { href: '/commission', label: 'Commission' },
+      { href: '/treasury/fund', label: 'Fund · Tổng Quỹ' },
       { href: '/alerts', label: 'Alerts' },
       { href: '/anomalies', label: 'Anomaly detection' },
       { href: '/ai', label: 'AI insights' },
