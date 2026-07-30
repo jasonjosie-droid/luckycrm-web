@@ -12,6 +12,7 @@ export const EXPENSE_CATEGORIES = [
   'Salary',         // team payroll
   'Rent',           // office rent
   'Software',       // tools subscription
+  'Rút quỹ',        // fund withdrawal (Sheet 1 "Theo dõi rút tiền")
   'Other',
 ] as const;
 

@@ -49,7 +49,7 @@ export async function cashFlowSummary(opts: {
         ...(opts.workspaceId !== undefined ? { workspaceId: opts.workspaceId } : {}),
         ...(dateFilter ? { entryDate: dateFilter } : {}),
       },
-      select: { entryDate: true, netAmount: true, currency: true },
+      select: { entryDate: true, grossAmount: true, currency: true },
     }),
   ]);
 
@@ -81,8 +81,8 @@ export async function cashFlowSummary(opts: {
     bump(t.currency, 'topups', Number(t.amount));
   }
   for (const cm of commissions) {
-    // Commission stored native amount; commission table may lack rateUsd — fallback treat as USD if unknown.
-    const usd = cm.currency === 'USD' ? Number(cm.netAmount) : 0;
+    // Commission stored gross; currency-native. Fallback treat as USD if unknown rate.
+    const usd = cm.currency === 'USD' ? Number(cm.grossAmount) : 0;
     totalCommissionsUsd += usd;
   }
 
