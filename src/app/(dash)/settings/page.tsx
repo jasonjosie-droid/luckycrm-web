@@ -56,6 +56,12 @@ const GROUPS: Array<{ title: string; cards: Card[] }> = [
       { href: '/api/health', icon: '❤️', label: 'Healthcheck', description: 'DB + provider status (JSON)' },
     ],
   },
+  {
+    title: 'MASTERMIND',
+    cards: [
+      { href: '/settings/debug-playbook', icon: '🧪', label: 'Debug Playbook', description: 'Full-flow fix/upgrade/debug mọi panel — KISS scope narrow', minRole: 'OWNER' },
+    ],
+  },
 ];
 
 export default async function SettingsPage() {
