@@ -1,21 +1,22 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession } from '@/lib/auth';
-import { canManageMailResources } from '@/lib/mail-resource-acl';
+import { canImportMailResources, creatorAssignedRole } from '@/lib/mail-resource-acl';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-// POST /api/mail-resources/import
+// POST /api/mail-resources/import (Jason 2026-08-01: mở cho MỌI role authenticated).
 // Body: { rows: Array<Record<string,string>>, defaults?: { labelOwnerUserId?, labelLeaderUserId?, labelStaffUserId?, labelDeptId? } }
 // - upsert theo unique email
 // - áp default labels vào MailResourceAssignment (skip nếu row đã có assignment cùng role/target)
+// - AUTO-ASSIGN CREATOR: mọi row import add assignment userId=self, role mapped (nếu chưa có)
 // - trả về stats {inserted, updated, assignmentsCreated, skipped, errors}
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!canManageMailResources(session)) {
-    return NextResponse.json({ ok: false, error: 'forbidden', need: 'OWNER or MASTERMIND' }, { status: 403 });
+  if (!canImportMailResources(session)) {
+    return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
   const body = await req.json().catch(() => ({}));
   const rows = Array.isArray(body?.rows) ? body.rows : [];
@@ -86,6 +87,26 @@ export async function POST(req: Request) {
           },
         });
         assignmentsCreated++;
+      }
+      // Auto-assign creator (skip cho MASTERMIND). Ensure creator luôn thấy row họ import.
+      if (session.role !== 'MASTERMIND') {
+        const creatorRole = creatorAssignedRole(session);
+        const dupSelf = await prisma.mailResourceAssignment.findFirst({
+          where: { mailResourceId: resourceId, userId: session.sub, assignedRole: creatorRole },
+          select: { id: true },
+        });
+        if (!dupSelf) {
+          await prisma.mailResourceAssignment.create({
+            data: {
+              mailResourceId: resourceId,
+              targetType: 'USER',
+              userId: session.sub,
+              assignedRole: creatorRole,
+              assignedBy: session.sub,
+            },
+          });
+          assignmentsCreated++;
+        }
       }
     } catch (err) {
       errors.push({ row: i + 1, error: String((err as Error).message).slice(0, 200) });

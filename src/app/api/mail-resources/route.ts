@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession } from '@/lib/auth';
-import { buildMailResourceWhere, canManageMailResources } from '@/lib/mail-resource-acl';
+import { buildMailResourceWhere, canImportMailResources, creatorAssignedRole } from '@/lib/mail-resource-acl';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -27,11 +27,12 @@ export async function GET() {
   return NextResponse.json({ ok: true, items });
 }
 
-// POST /api/mail-resources — create single. MASTERMIND + OWNER only.
+// POST /api/mail-resources — create single. MỌI role authenticated (Jason 2026-08-01).
+// Auto-assign creator (userId=self, role mapped từ User.role) để creator luôn thấy được.
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!canManageMailResources(session)) {
-    return NextResponse.json({ ok: false, error: 'forbidden', need: 'OWNER or MASTERMIND' }, { status: 403 });
+  if (!canImportMailResources(session)) {
+    return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
   const body = await req.json().catch(() => ({}));
   const email = String(body?.email || '').trim().toLowerCase();
@@ -52,6 +53,18 @@ export async function POST(req: Request) {
         note: body.note || null,
       },
     });
+    // Auto-assign creator (skip cho MASTERMIND — họ đã see all)
+    if (session.role !== 'MASTERMIND') {
+      await prisma.mailResourceAssignment.create({
+        data: {
+          mailResourceId: created.id,
+          targetType: 'USER',
+          userId: session.sub,
+          assignedRole: creatorAssignedRole(session),
+          assignedBy: session.sub,
+        },
+      }).catch(() => { /* skip on dup */ });
+    }
     await audit(session, {
       action: 'MAIL_RESOURCE.CREATE', target: 'mail-resource', targetId: created.id,
       meta: { email }, ip: ipFromRequest(req),

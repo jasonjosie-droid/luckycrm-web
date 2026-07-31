@@ -516,11 +516,10 @@ function ImportWizard({ users, departments, sessionRole, onClose, onDone }: {
           ))}
         </div>
 
-        {sessionRole !== 'MASTERMIND' && !labelOwnerUserId && !labelLeaderUserId && !labelStaffUserId && !labelDeptId && parsedRows.length > 0 && (
-          <div style={{ background: '#fee', color: '#c00', padding: 10, borderRadius: 4, marginBottom: 12, fontSize: 12 }}>
-            ⚠️ CẢNH BÁO: bạn là <strong>{sessionRole}</strong> (không phải MASTERMIND) và <strong>chưa chọn default label nào</strong>.
-            Sau khi import, các rows này sẽ KHÔNG hiện trong grid của bạn (chỉ MASTERMIND xem được).
-            Hãy gán ít nhất Label Owner = chính bạn để tự thấy được.
+        {sessionRole !== 'MASTERMIND' && parsedRows.length > 0 && (
+          <div style={{ background: '#eef', color: '#036', padding: 10, borderRadius: 4, marginBottom: 12, fontSize: 12 }}>
+            ℹ️ Auto-assign: creator (bạn) tự động được gán vào MỌI row import → luôn thấy được trong grid.
+            Default labels (nếu chọn) áp thêm cho cấp trên/dưới. Cascade upward: cấp trên trong cùng dept cũng thấy được.
           </div>
         )}
 

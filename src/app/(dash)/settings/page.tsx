@@ -57,10 +57,15 @@ const GROUPS: Array<{ title: string; cards: Card[] }> = [
     ],
   },
   {
+    title: 'Tài nguyên chung',
+    cards: [
+      { href: '/settings/mail-resources', icon: '📧', label: 'Mail Resources', description: 'Gmail + 2FA + label RBAC. Mọi role import được — view cascade upward theo dept.' },
+    ],
+  },
+  {
     title: 'MASTERMIND',
     cards: [
       { href: '/settings/debug-playbook', icon: '🧪', label: 'Debug Playbook', description: 'Full-flow fix/upgrade/debug mọi panel — KISS scope narrow', minRole: 'OWNER' },
-      { href: '/settings/mail-resources', icon: '📧', label: 'Mail Resources', description: 'Quản lý tập trung Gmail + 2FA + label RBAC (thay sheet Mail)', minRole: 'OWNER' },
     ],
   },
 ];

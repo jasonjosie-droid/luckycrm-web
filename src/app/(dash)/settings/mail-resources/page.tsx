@@ -8,8 +8,8 @@ export const dynamic = 'force-dynamic';
 
 export default async function MailResourcesPage() {
   const session = await requireSession();
-  // MASTERMIND + OWNER được vào page. Khác redirect về /settings.
-  if (session.role !== 'MASTERMIND' && session.role !== 'OWNER') redirect('/settings');
+  // Jason 2026-08-01: mở cho MỌI role authenticated (cascade upward theo dept).
+  // Delete/edit vẫn hạn chế MASTERMIND + OWNER (canWrite prop).
 
   const where = await buildMailResourceWhere(session);
   const [items, users, departments] = await Promise.all([
