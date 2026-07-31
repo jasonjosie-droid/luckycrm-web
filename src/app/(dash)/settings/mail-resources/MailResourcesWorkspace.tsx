@@ -1,11 +1,12 @@
 'use client';
 
-import { useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback, useEffect } from 'react';
 import { AgGridReact } from 'ag-grid-react';
 import { AllCommunityModule, ModuleRegistry, ColDef } from 'ag-grid-community';
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-quartz.css';
 import * as XLSX from 'xlsx';
+import { computeTotp, totpRemainingSeconds } from '@/lib/totp-mini';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -212,6 +213,72 @@ export default function MailResourcesWorkspace(props: Props) {
 }
 
 // ────────────────────────────────────────────────────────────
+// TOTP LIVE TESTER — compute code REAL-TIME dùng cùng algo với LPP.
+// Jason mở bảng → copy secret → paste vào 2fa.live → so 2 code cùng lúc.
+// Nếu KHỚP: algo LKCRM = LPP = 2fa.live → bug ở fetch/data.
+// Nếu KHÁC: algo có bug → tôi fix.
+// ────────────────────────────────────────────────────────────
+
+function Totp2FATester({ secret }: { secret: string | null }) {
+  const [code, setCode] = useState<string>('—');
+  const [remaining, setRemaining] = useState<number>(0);
+  const [err, setErr] = useState<string | null>(null);
+  const [nowStr, setNowStr] = useState<string>('');
+
+  useEffect(() => {
+    if (!secret) { setCode('—'); setErr('secret trống'); return; }
+    let cancel = false;
+    async function tick() {
+      try {
+        const s = secret ?? '';
+        const c = await computeTotp(s);
+        if (!cancel) {
+          setCode(c);
+          setRemaining(totpRemainingSeconds());
+          setNowStr(new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC (unix=' + Math.floor(Date.now() / 1000) + ')');
+          setErr(null);
+        }
+      } catch (e) {
+        if (!cancel) setErr(String((e as Error)?.message || e));
+      }
+    }
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => { cancel = true; clearInterval(id); };
+  }, [secret]);
+
+  if (!secret) return <div style={{ padding: 8, background: '#fafafa', borderRadius: 4, fontSize: 12, color: '#888' }}>Chưa có totpSecret</div>;
+
+  const copySecret = () => navigator.clipboard.writeText(secret.replace(/\s/g, '')).then(() => alert('Đã copy secret (không space) — paste vào 2fa.live'));
+
+  return (
+    <div style={{ padding: 10, background: '#f0f8ff', borderRadius: 4, border: '1px solid #cde', fontSize: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div>
+          <div style={{ opacity: 0.7, marginBottom: 2 }}>Code hiện tại (LKCRM = LPP algo):</div>
+          <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 28, fontWeight: 700, letterSpacing: 4, color: err ? '#c00' : '#036' }}>{err ? '⚠️ ' + err : code}</div>
+        </div>
+        <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
+          <div style={{ opacity: 0.7 }}>Còn {remaining}s</div>
+          <div style={{ width: 100, height: 6, background: '#dde', borderRadius: 3, overflow: 'hidden', marginTop: 2 }}>
+            <div style={{ width: `${(remaining / 30) * 100}%`, height: '100%', background: '#036', transition: 'width 1s linear' }} />
+          </div>
+        </div>
+      </div>
+      <div style={{ marginTop: 8, opacity: 0.6 }}>{nowStr}</div>
+      <div style={{ marginTop: 6, display: 'flex', gap: 6 }}>
+        <button className="btn btn-sm" onClick={copySecret}>📋 Copy secret</button>
+        <a href="https://2fa.live" target="_blank" rel="noreferrer" className="btn btn-sm">🔗 Open 2fa.live</a>
+        <a href="https://totp.danhersam.com/" target="_blank" rel="noreferrer" className="btn btn-sm">🔗 Open totp.danhersam</a>
+      </div>
+      <div style={{ marginTop: 6, opacity: 0.7 }}>
+        Nếu code trên KHỚP 2fa.live/danhersam → algo đúng, bug data (LPP fetch sai secret). Nếu KHÁC → algo bug (ping tôi).
+      </div>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────────────────
 // ROW EDITOR (view + edit + delete + assignment CRUD)
 // ────────────────────────────────────────────────────────────
 
@@ -281,6 +348,10 @@ function RowEditor({ row, users, departments, canWrite, onClose, onSaved, onDele
             </label>
           ))}
         </div>
+
+        <hr style={{ margin: '16px 0' }} />
+        <h3 style={{ marginBottom: 8 }}>🔐 TOTP Live Tester</h3>
+        <Totp2FATester secret={form.totpSecret} />
 
         <hr style={{ margin: '16px 0' }} />
         <h3 style={{ marginBottom: 8 }}>Labels (RBAC assignments)</h3>
