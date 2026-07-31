@@ -47,20 +47,32 @@ type Props = {
 };
 
 // Sheet Mail xlsx column → MailResource field mapping (Jason spec 2026-07-31).
+// Key normalized: lowercase + collapse whitespace (defensive vs \r\n, tab, multi-space).
 const XLSX_COL_MAP: Record<string, keyof MailResource> = {
-  Seller: 'seller',
-  'Người Dùng': 'ownerName',
-  Profile: 'profileName',
-  'created Day': 'createdDay',
-  'created\r\n Day': 'createdDay',
-  Email: 'email',
-  Password: 'password',
-  '2FA': 'totpSecret',
-  'Recovery Email': 'recoveryEmail',
+  'seller': 'seller',
+  'người dùng': 'ownerName',
+  'nguoi dung': 'ownerName',
+  'profile': 'profileName',
+  'created day': 'createdDay',
+  'email': 'email',
+  'password': 'password',
+  '2fa': 'totpSecret',
+  '2fa secret': 'totpSecret',
+  'totp': 'totpSecret',
+  'recovery email': 'recoveryEmail',
   'hello_': 'helloAlias',
-  Progress: 'progress',
-  NOTE: 'note',
+  'hello': 'helloAlias',
+  'progress': 'progress',
+  'note': 'note',
 };
+
+function normalizeHeader(h: string): string {
+  return String(h || '').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+function mapHeaderToField(h: string): keyof MailResource | string {
+  const norm = normalizeHeader(h);
+  return XLSX_COL_MAP[norm] || norm;
+}
 
 function labelForRole(role: 'OWNER' | 'LEADER' | 'STAFF' | 'DEPT'): string {
   return { OWNER: 'Owner', LEADER: 'Leader', STAFF: 'Staff', DEPT: 'Dept' }[role];
@@ -181,8 +193,14 @@ export default function MailResourcesWorkspace(props: Props) {
         <ImportWizard
           users={props.users}
           departments={props.departments}
+          sessionRole={props.sessionRole}
           onClose={() => setShowImport(false)}
-          onDone={async (stats) => { await refresh(); setShowImport(false); setMsg(`✓ Import: +${stats.inserted} ⟳${stats.updated} ⛳${stats.assignmentsCreated} · lỗi ${stats.errorCount}`); setTimeout(() => setMsg(null), 4000); }}
+          onDone={async (stats) => {
+            setShowImport(false);
+            setMsg(`✓ Import xong: +${stats.inserted} mới · ⟳${stats.updated} update · ⛳${stats.assignmentsCreated} labels · lỗi ${stats.errorCount}. Reload để refresh grid…`);
+            // Hard reload để guarantee grid load fresh data (tránh state stale hoặc filter cache).
+            setTimeout(() => window.location.reload(), 1500);
+          }}
         />
       )}
     </div>
@@ -355,8 +373,8 @@ function RowCreate({ onClose, onSaved }: { onClose: () => void; onSaved: () => v
 // IMPORT WIZARD (CSV paste + XLSX upload + default labels)
 // ────────────────────────────────────────────────────────────
 
-function ImportWizard({ users, departments, onClose, onDone }: {
-  users: User[]; departments: Department[];
+function ImportWizard({ users, departments, sessionRole, onClose, onDone }: {
+  users: User[]; departments: Department[]; sessionRole: string;
   onClose: () => void; onDone: (stats: { inserted: number; updated: number; assignmentsCreated: number; errorCount: number }) => void | Promise<void>;
 }) {
   const [source, setSource] = useState<'csv' | 'xlsx'>('xlsx');
@@ -380,7 +398,7 @@ function ImportWizard({ users, departments, onClose, onDone }: {
       const vals = splitCsvLine(lines[i], sep);
       const row: Record<string, string> = {};
       headers.forEach((h, j) => {
-        const field = XLSX_COL_MAP[h.trim()] || h.trim();
+        const field = mapHeaderToField(h);
         row[field] = (vals[j] || '').trim();
       });
       if (row.email) rows.push(row);
@@ -399,6 +417,7 @@ function ImportWizard({ users, departments, onClose, onDone }: {
     out.push(cur);
     return out;
   }
+  const [xlsxDebug, setXlsxDebug] = useState<string>('');
   async function onXlsxFile(file: File) {
     const buf = await file.arrayBuffer();
     const wb = XLSX.read(buf, { type: 'array' });
@@ -407,15 +426,22 @@ function ImportWizard({ users, departments, onClose, onDone }: {
     const ws = wb.Sheets[sname];
     const raw: Record<string, unknown>[] = XLSX.utils.sheet_to_json(ws, { defval: '' });
     const rows: Record<string, string>[] = [];
+    let skippedNoEmail = 0;
+    const headerSample = raw[0] ? Object.keys(raw[0]) : [];
     for (const r of raw) {
       const row: Record<string, string> = {};
       for (const [k, v] of Object.entries(r)) {
-        const field = XLSX_COL_MAP[k.trim()] || k.trim();
+        const field = mapHeaderToField(k);
         row[field] = String(v ?? '').trim();
       }
       if (row.email) rows.push(row);
+      else skippedNoEmail++;
     }
     setParsedRows(rows);
+    setXlsxDebug(
+      `Sheet: "${sname}" · Total rows: ${raw.length} · Có email: ${rows.length} · Skip (empty email): ${skippedNoEmail}\n` +
+      `Headers detected: ${headerSample.map((h) => `"${h}" → ${mapHeaderToField(h)}`).join(', ')}`
+    );
   }
   function preview() {
     if (source === 'csv') setParsedRows(parseCsv(csvText));
@@ -464,6 +490,9 @@ function ImportWizard({ users, departments, onClose, onDone }: {
           {parsedRows[0] && (
             <div className="muted text-xs" style={{ marginTop: 4 }}>Sample: {parsedRows[0].email} · profile={parsedRows[0].profileName || '—'} · totpSecret={parsedRows[0].totpSecret ? 'có' : '—'}</div>
           )}
+          {xlsxDebug && (
+            <pre style={{ marginTop: 6, fontSize: 10, padding: 6, background: '#f5f5f5', borderRadius: 4, whiteSpace: 'pre-wrap', maxHeight: 120, overflow: 'auto' }}>{xlsxDebug}</pre>
+          )}
         </div>
 
         <hr style={{ margin: '12px 0' }} />
@@ -486,6 +515,14 @@ function ImportWizard({ users, departments, onClose, onDone }: {
             </label>
           ))}
         </div>
+
+        {sessionRole !== 'MASTERMIND' && !labelOwnerUserId && !labelLeaderUserId && !labelStaffUserId && !labelDeptId && parsedRows.length > 0 && (
+          <div style={{ background: '#fee', color: '#c00', padding: 10, borderRadius: 4, marginBottom: 12, fontSize: 12 }}>
+            ⚠️ CẢNH BÁO: bạn là <strong>{sessionRole}</strong> (không phải MASTERMIND) và <strong>chưa chọn default label nào</strong>.
+            Sau khi import, các rows này sẽ KHÔNG hiện trong grid của bạn (chỉ MASTERMIND xem được).
+            Hãy gán ít nhất Label Owner = chính bạn để tự thấy được.
+          </div>
+        )}
 
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <button className="btn" onClick={onClose}>Huỷ</button>
