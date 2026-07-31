@@ -1110,3 +1110,25 @@ model CardAssignment {
   @@index([employeeId, revokedAt])
   @@index([cardId, revokedAt])
 }
+
+// MailResource — quản lý tập trung tài nguyên Gmail + 2FA (thay Google Sheet "Mail").
+// A2 KISS 2026-07-31: KHÔNG scope workspaceId — MASTERMIND-only quản. License/DeviceID/OAuth defer sau.
+// Plaintext totpSecret per Jason approval (không encrypt at rest).
+model MailResource {
+  id            Int      @id @default(autoincrement())
+  seller        String?
+  ownerName     String?
+  profileName   String?
+  createdDay    String?
+  email         String   @unique
+  password      String?
+  totpSecret    String?
+  recoveryEmail String?
+  helloAlias    String?
+  progress      String?
+  note          String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([profileName])
+}
