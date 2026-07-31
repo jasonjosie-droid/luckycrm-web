@@ -15,14 +15,28 @@ export default async function DebugPlaybookPage() {
         Áp dụng nguyên tắc KISS + scope hẹp. Chỉ MASTERMIND (Jason) thấy trang này.
       </p>
 
-      <Section title="🔒 5 nguyên tắc bất di bất dịch">
+      <Section title="🔒 7 nguyên tắc bất di bất dịch">
         <ol className="list-decimal ml-6 space-y-2 text-sm">
           <li><strong>Scope hẹp một block</strong> — user nói "sửa X" → chỉ đụng block X. KHÔNG refactor hàng xóm, KHÔNG rename cleanup.</li>
           <li><strong>Khóa cơ chế khi user OK</strong> — user confirm "ổn" cho scope A → treat như CONTRACT, cấm sửa A tới khi cho phép.</li>
           <li><strong>Xin dump trước khi code</strong> — không suy đoán DOM. Bảo user dump HTML element + trạng thái trước/sau tương tác.</li>
           <li><strong>Restore cơ chế cũ + thêm fallback</strong>, KHÔNG viết lại. Guard: <code>if (!selectorCũ) → fallback</code>.</li>
           <li><strong>Version bump + steps log rõ ràng</strong> — mỗi fix = 1 version. Board log ghi step name cụ thể (VD <code>focus:picked-clicks</code>).</li>
+          <li><strong>Ship xong → hỏi 5 câu phụ</strong> (2026-07-31) — edge case / retry / follow-up / bảo mật / UX — TRƯỚC khi khóa scope.</li>
+          <li><strong>Regression = so 2 HTML dump</strong> (2026-08-01) — user báo "trước chạy được giờ không", PHẢI so cũ vs mới. Angular ID suffix rotate ≠ bug. Structure change mới là bug.</li>
         </ol>
+      </Section>
+
+      <Section title="⚙️ Cross-window popup dismiss pattern (2026-08-01)">
+        <p className="text-sm mb-2">Google reauth / OAuth popup mở tab/window mới — click retry PHẢI:</p>
+        <ol className="list-decimal ml-6 space-y-1 text-sm">
+          <li><strong>Wait ≥3s sau click</strong> (Google dismiss animation + cross-window mở chậm)</li>
+          <li><strong>Dual signal check</strong>: popup gone <em>HOẶC</em> new tab appeared cross-window</li>
+          <li><strong>Max attempts 6</strong> — không spam infinite</li>
+          <li><strong>Pre-check</strong>: nếu tab cross-window đã open → skip click hoàn toàn</li>
+          <li><strong>Log attempts + signals</strong> để debug nếu fail</li>
+        </ol>
+        <p className="text-xs muted mt-2">Case study: Confirm-you popup v1.0.187→189. Single signal + 700ms = spam 6 clicks. Dual + 3s = ok 1 click.</p>
       </Section>
 
       <Section title="🔄 Workflow chuẩn cho mỗi bug report">
