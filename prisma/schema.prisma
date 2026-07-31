@@ -65,6 +65,8 @@ model User {
   aiKeys         AiKey[]      @relation("AiKeyOwner")
   aiKeyGrantsOut AiKeyGrant[] @relation("AiKeyGranter")
   aiKeyGrantsIn  AiKeyGrant[] @relation("AiKeyGrantee")
+  // P2 MailResource label assignments (2026-07-31)
+  mailAssignments MailResourceAssignment[] @relation("MailAssignUser")
 }
 
 model Department {
@@ -78,6 +80,7 @@ model Department {
   updatedAt    DateTime  @updatedAt
   employees    Employee[]
   permissions  DepartmentPermission[]
+  mailAssignments MailResourceAssignment[] @relation("MailAssignDept")
 }
 
 model Employee {
@@ -1130,5 +1133,30 @@ model MailResource {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
+  assignments MailResourceAssignment[]
+
   @@index([profileName])
+}
+
+// MailResourceAssignment — RBAC label per resource (2026-07-31 P2).
+// targetType='USER' → userId (assignedRole = OWNER|LEADER|STAFF)
+// targetType='DEPT' → departmentId (assignedRole = DEPT)
+// User X thấy row X = MASTERMIND | có assignment userId=X.id | dept of X's employee.
+// UNIQUE: mỗi (resource, role, user/dept) chỉ 1 record để tránh double-assign.
+model MailResourceAssignment {
+  id             Int          @id @default(autoincrement())
+  mailResourceId Int
+  mailResource   MailResource @relation(fields: [mailResourceId], references: [id], onDelete: Cascade)
+  targetType     String       // 'USER' | 'DEPT'
+  userId         Int?
+  user           User?        @relation("MailAssignUser", fields: [userId], references: [id], onDelete: Cascade)
+  departmentId   Int?
+  department     Department?  @relation("MailAssignDept", fields: [departmentId], references: [id], onDelete: Cascade)
+  assignedRole   String       // 'OWNER' | 'LEADER' | 'STAFF' | 'DEPT'
+  assignedBy     Int?
+  assignedAt     DateTime     @default(now())
+
+  @@index([mailResourceId])
+  @@index([userId, assignedRole])
+  @@index([departmentId])
 }

@@ -1,0 +1,63 @@
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/db';
+import { requireSession } from '@/lib/auth';
+import { buildMailResourceWhere, canManageMailResources } from '@/lib/mail-resource-acl';
+import { audit, ipFromRequest } from '@/lib/audit';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+// GET /api/mail-resources — list filtered by session role.
+export async function GET() {
+  const session = await requireSession();
+  const where = await buildMailResourceWhere(session);
+  const items = await prisma.mailResource.findMany({
+    where,
+    orderBy: { id: 'desc' },
+    include: {
+      assignments: {
+        include: {
+          user: { select: { id: true, name: true, email: true, role: true } },
+          department: { select: { id: true, name: true, code: true } },
+        },
+      },
+    },
+    take: 5000,
+  });
+  return NextResponse.json({ ok: true, items });
+}
+
+// POST /api/mail-resources — create single. MASTERMIND + OWNER only.
+export async function POST(req: Request) {
+  const session = await requireSession();
+  if (!canManageMailResources(session)) {
+    return NextResponse.json({ ok: false, error: 'forbidden', need: 'OWNER or MASTERMIND' }, { status: 403 });
+  }
+  const body = await req.json().catch(() => ({}));
+  const email = String(body?.email || '').trim().toLowerCase();
+  if (!email) return NextResponse.json({ ok: false, error: 'email-required' }, { status: 400 });
+  try {
+    const created = await prisma.mailResource.create({
+      data: {
+        seller: body.seller || null,
+        ownerName: body.ownerName || null,
+        profileName: body.profileName || null,
+        createdDay: body.createdDay || null,
+        email,
+        password: body.password || null,
+        totpSecret: body.totpSecret || null,
+        recoveryEmail: body.recoveryEmail || null,
+        helloAlias: body.helloAlias || null,
+        progress: body.progress || null,
+        note: body.note || null,
+      },
+    });
+    await audit(session, {
+      action: 'MAIL_RESOURCE.CREATE', target: 'mail-resource', targetId: created.id,
+      meta: { email }, ip: ipFromRequest(req),
+    });
+    return NextResponse.json({ ok: true, item: created });
+  } catch (err) {
+    return NextResponse.json({ ok: false, error: String((err as Error).message) }, { status: 400 });
+  }
+}

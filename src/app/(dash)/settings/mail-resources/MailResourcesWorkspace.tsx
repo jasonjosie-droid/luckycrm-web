@@ -1,0 +1,512 @@
+'use client';
+
+import { useMemo, useState, useCallback } from 'react';
+import { AgGridReact } from 'ag-grid-react';
+import { AllCommunityModule, ModuleRegistry, ColDef, ICellRendererParams } from 'ag-grid-community';
+import 'ag-grid-community/styles/ag-grid.css';
+import 'ag-grid-community/styles/ag-theme-quartz.css';
+import * as XLSX from 'xlsx';
+
+ModuleRegistry.registerModules([AllCommunityModule]);
+
+type Assignment = {
+  id: number;
+  targetType: 'USER' | 'DEPT';
+  assignedRole: 'OWNER' | 'LEADER' | 'STAFF' | 'DEPT';
+  userId: number | null;
+  departmentId: number | null;
+  user: { id: number; name: string; email: string; role: string } | null;
+  department: { id: number; name: string; code: string } | null;
+};
+type MailResource = {
+  id: number;
+  seller: string | null;
+  ownerName: string | null;
+  profileName: string | null;
+  createdDay: string | null;
+  email: string;
+  password: string | null;
+  totpSecret: string | null;
+  recoveryEmail: string | null;
+  helloAlias: string | null;
+  progress: string | null;
+  note: string | null;
+  createdAt: string;
+  updatedAt: string;
+  assignments: Assignment[];
+};
+type User = { id: number; name: string; email: string; role: string };
+type Department = { id: number; name: string; code: string };
+
+type Props = {
+  initialItems: MailResource[];
+  users: User[];
+  departments: Department[];
+  sessionRole: string;
+  canWrite: boolean;
+};
+
+// Sheet Mail xlsx column → MailResource field mapping (Jason spec 2026-07-31).
+const XLSX_COL_MAP: Record<string, keyof MailResource> = {
+  Seller: 'seller',
+  'Người Dùng': 'ownerName',
+  Profile: 'profileName',
+  'created Day': 'createdDay',
+  'created\r\n Day': 'createdDay',
+  Email: 'email',
+  Password: 'password',
+  '2FA': 'totpSecret',
+  'Recovery Email': 'recoveryEmail',
+  'hello_': 'helloAlias',
+  Progress: 'progress',
+  NOTE: 'note',
+};
+
+function labelForRole(role: 'OWNER' | 'LEADER' | 'STAFF' | 'DEPT'): string {
+  return { OWNER: 'Owner', LEADER: 'Leader', STAFF: 'Staff', DEPT: 'Dept' }[role];
+}
+
+function assignNamesForRole(item: MailResource, role: 'OWNER' | 'LEADER' | 'STAFF' | 'DEPT'): string {
+  return item.assignments
+    .filter((a) => a.assignedRole === role)
+    .map((a) => a.user?.name || a.department?.name || '?')
+    .join(', ');
+}
+
+export default function MailResourcesWorkspace(props: Props) {
+  const [items, setItems] = useState<MailResource[]>(props.initialItems);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [selectedRow, setSelectedRow] = useState<MailResource | null>(null);
+  const [showImport, setShowImport] = useState(false);
+  const [showCreate, setShowCreate] = useState(false);
+
+  const refresh = useCallback(async () => {
+    const r = await fetch('/api/mail-resources');
+    const j = await r.json();
+    if (j?.ok) setItems(j.items);
+  }, []);
+
+  const columnDefs: ColDef<MailResource>[] = useMemo(() => [
+    { headerName: 'ID', field: 'id', width: 70, pinned: 'left' },
+    { headerName: 'Seller', field: 'seller', width: 130 },
+    { headerName: 'Người Dùng', field: 'ownerName', width: 110 },
+    { headerName: 'Profile', field: 'profileName', width: 100 },
+    { headerName: 'Created Day', field: 'createdDay', width: 110 },
+    { headerName: 'Email', field: 'email', width: 240, pinned: 'left', cellStyle: { fontFamily: 'JetBrains Mono, monospace', fontSize: 12 } },
+    { headerName: 'Password', field: 'password', width: 130, cellStyle: { fontFamily: 'JetBrains Mono, monospace', fontSize: 12 } },
+    {
+      headerName: '2FA Secret', field: 'totpSecret', width: 260,
+      cellStyle: { fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
+      cellRenderer: (p: ICellRendererParams) => p.value ? `<span style="opacity:.85">${p.value}</span>` : '<span style="color:#c66">—</span>',
+    },
+    { headerName: 'Recovery Email', field: 'recoveryEmail', width: 220, cellStyle: { fontFamily: 'JetBrains Mono, monospace', fontSize: 12 } },
+    { headerName: 'hello_', field: 'helloAlias', width: 130 },
+    { headerName: 'Progress', field: 'progress', width: 220 },
+    { headerName: 'NOTE', field: 'note', width: 180 },
+    {
+      headerName: 'Label Owner', width: 130,
+      valueGetter: (p) => p.data ? assignNamesForRole(p.data, 'OWNER') : '',
+    },
+    {
+      headerName: 'Label Leader', width: 130,
+      valueGetter: (p) => p.data ? assignNamesForRole(p.data, 'LEADER') : '',
+    },
+    {
+      headerName: 'Label Staff', width: 130,
+      valueGetter: (p) => p.data ? assignNamesForRole(p.data, 'STAFF') : '',
+    },
+    {
+      headerName: 'Label Dept', width: 130,
+      valueGetter: (p) => p.data ? assignNamesForRole(p.data, 'DEPT') : '',
+    },
+  ], []);
+
+  const defaultColDef = useMemo<ColDef>(() => ({
+    sortable: true, filter: true, resizable: true,
+  }), []);
+
+  return (
+    <div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+        <h1 className="text-2xl font-bold">Mail Resources</h1>
+        <span className="muted text-sm">
+          {items.length} rows · role <strong>{props.sessionRole}</strong>
+          {props.canWrite ? '' : ' · read-only'}
+        </span>
+        <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+          <button className="btn" onClick={refresh}>🔄 Reload</button>
+          {props.canWrite && (
+            <>
+              <button className="btn" onClick={() => setShowCreate(true)}>+ Tạo mới</button>
+              <button className="btn btn-primary" onClick={() => setShowImport(true)}>⬆️ Import CSV / XLSX</button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {msg && <div className="card p-3 mb-3" style={{ background: '#fef9c3' }}>{msg}</div>}
+
+      <div className="ag-theme-quartz" style={{ height: 'calc(100vh - 200px)', width: '100%' }}>
+        <AgGridReact
+          rowData={items}
+          columnDefs={columnDefs}
+          defaultColDef={defaultColDef}
+          onRowClicked={(e) => e.data && setSelectedRow(e.data as MailResource)}
+          animateRows
+          rowHeight={30}
+          headerHeight={32}
+        />
+      </div>
+
+      {selectedRow && (
+        <RowEditor
+          row={selectedRow}
+          users={props.users}
+          departments={props.departments}
+          canWrite={props.canWrite}
+          onClose={() => setSelectedRow(null)}
+          onSaved={async () => { await refresh(); setSelectedRow(null); setMsg('✓ Đã lưu'); setTimeout(() => setMsg(null), 2000); }}
+          onDeleted={async () => { await refresh(); setSelectedRow(null); setMsg('✓ Đã xoá'); setTimeout(() => setMsg(null), 2000); }}
+        />
+      )}
+
+      {showCreate && (
+        <RowCreate
+          onClose={() => setShowCreate(false)}
+          onSaved={async () => { await refresh(); setShowCreate(false); setMsg('✓ Đã tạo'); setTimeout(() => setMsg(null), 2000); }}
+        />
+      )}
+
+      {showImport && (
+        <ImportWizard
+          users={props.users}
+          departments={props.departments}
+          onClose={() => setShowImport(false)}
+          onDone={async (stats) => { await refresh(); setShowImport(false); setMsg(`✓ Import: +${stats.inserted} ⟳${stats.updated} ⛳${stats.assignmentsCreated} · lỗi ${stats.errorCount}`); setTimeout(() => setMsg(null), 4000); }}
+        />
+      )}
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────────────────
+// ROW EDITOR (view + edit + delete + assignment CRUD)
+// ────────────────────────────────────────────────────────────
+
+function RowEditor({ row, users, departments, canWrite, onClose, onSaved, onDeleted }: {
+  row: MailResource; users: User[]; departments: Department[]; canWrite: boolean;
+  onClose: () => void; onSaved: () => void | Promise<void>; onDeleted: () => void | Promise<void>;
+}) {
+  const [form, setForm] = useState(row);
+  const [saving, setSaving] = useState(false);
+  const [assignments, setAssignments] = useState<Assignment[]>(row.assignments);
+  const [newAssignRole, setNewAssignRole] = useState<'OWNER' | 'LEADER' | 'STAFF' | 'DEPT'>('LEADER');
+  const [newAssignUserId, setNewAssignUserId] = useState<number | null>(null);
+  const [newAssignDeptId, setNewAssignDeptId] = useState<number | null>(null);
+
+  async function save() {
+    setSaving(true);
+    const r = await fetch('/api/mail-resources/' + row.id, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(form),
+    });
+    const j = await r.json();
+    setSaving(false);
+    if (j?.ok) await onSaved();
+    else alert('Lỗi: ' + (j?.error || 'unknown'));
+  }
+  async function del() {
+    if (!confirm('Xoá row ID ' + row.id + ' (' + row.email + ')?')) return;
+    const r = await fetch('/api/mail-resources/' + row.id, { method: 'DELETE' });
+    const j = await r.json();
+    if (j?.ok) await onDeleted();
+    else alert('Lỗi: ' + (j?.error || 'unknown'));
+  }
+  async function addAssign() {
+    const body = {
+      assignedRole: newAssignRole,
+      targetType: newAssignRole === 'DEPT' ? 'DEPT' : 'USER',
+      userId: newAssignRole !== 'DEPT' ? newAssignUserId : undefined,
+      departmentId: newAssignRole === 'DEPT' ? newAssignDeptId : undefined,
+    };
+    if (body.targetType === 'USER' && !body.userId) { alert('Chọn user'); return; }
+    if (body.targetType === 'DEPT' && !body.departmentId) { alert('Chọn dept'); return; }
+    const r = await fetch('/api/mail-resources/' + row.id + '/assignments', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    const j = await r.json();
+    if (j?.ok) setAssignments([...assignments, j.assignment]);
+    else alert('Lỗi: ' + (j?.error || 'unknown'));
+  }
+  async function delAssign(assignId: number) {
+    const r = await fetch('/api/mail-resources/' + row.id + '/assignments?assignId=' + assignId, { method: 'DELETE' });
+    const j = await r.json();
+    if (j?.ok) setAssignments(assignments.filter((a) => a.id !== assignId));
+    else alert('Lỗi: ' + (j?.error || 'unknown'));
+  }
+
+  return (
+    <div style={backdropStyle} onClick={onClose}>
+      <div style={{ ...modalStyle, maxWidth: 900 }} onClick={(e) => e.stopPropagation()}>
+        <h2 style={{ marginBottom: 12 }}>Row #{row.id} · {row.email}</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginBottom: 16 }}>
+          {(['seller', 'ownerName', 'profileName', 'createdDay', 'email', 'password', 'totpSecret', 'recoveryEmail', 'helloAlias', 'progress', 'note'] as const).map((f) => (
+            <label key={f} style={{ display: 'flex', flexDirection: 'column', fontSize: 12 }}>
+              <span style={{ opacity: .7 }}>{f}</span>
+              <input value={form[f] || ''} disabled={!canWrite}
+                onChange={(e) => setForm({ ...form, [f]: e.target.value })}
+                style={{ padding: 6, border: '1px solid #ccc', borderRadius: 4, fontFamily: f === 'totpSecret' || f === 'email' || f === 'password' ? 'JetBrains Mono, monospace' : 'inherit', fontSize: 12 }} />
+            </label>
+          ))}
+        </div>
+
+        <hr style={{ margin: '16px 0' }} />
+        <h3 style={{ marginBottom: 8 }}>Labels (RBAC assignments)</h3>
+        <table style={{ width: '100%', fontSize: 12, marginBottom: 12 }}>
+          <thead><tr><th align="left">Role</th><th align="left">Target</th><th align="left">Name</th>{canWrite && <th></th>}</tr></thead>
+          <tbody>
+            {assignments.length === 0 && <tr><td colSpan={4} style={{ opacity: .5, padding: 8 }}>Chưa có assignment</td></tr>}
+            {assignments.map((a) => (
+              <tr key={a.id}>
+                <td>{labelForRole(a.assignedRole)}</td>
+                <td>{a.targetType}</td>
+                <td>{a.user?.name || a.department?.name || '?'}</td>
+                {canWrite && <td><button className="btn btn-sm" onClick={() => delAssign(a.id)}>✕</button></td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        {canWrite && (
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 16 }}>
+            <select value={newAssignRole} onChange={(e) => setNewAssignRole(e.target.value as 'OWNER' | 'LEADER' | 'STAFF' | 'DEPT')}>
+              <option value="OWNER">Owner</option>
+              <option value="LEADER">Leader</option>
+              <option value="STAFF">Staff</option>
+              <option value="DEPT">Dept</option>
+            </select>
+            {newAssignRole === 'DEPT' ? (
+              <select value={newAssignDeptId ?? ''} onChange={(e) => setNewAssignDeptId(Number(e.target.value) || null)}>
+                <option value="">— chọn dept —</option>
+                {departments.map((d) => <option key={d.id} value={d.id}>{d.name} ({d.code})</option>)}
+              </select>
+            ) : (
+              <select value={newAssignUserId ?? ''} onChange={(e) => setNewAssignUserId(Number(e.target.value) || null)}>
+                <option value="">— chọn user —</option>
+                {users.map((u) => <option key={u.id} value={u.id}>{u.name} · {u.role} · {u.email}</option>)}
+              </select>
+            )}
+            <button className="btn btn-primary btn-sm" onClick={addAssign}>+ Gán</button>
+          </div>
+        )}
+
+        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+          {canWrite && <button className="btn" onClick={del} style={{ color: '#c00' }}>🗑 Xoá</button>}
+          <button className="btn" onClick={onClose}>Đóng</button>
+          {canWrite && <button className="btn btn-primary" onClick={save} disabled={saving}>{saving ? '…' : '💾 Lưu'}</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────────────────
+// ROW CREATE (single)
+// ────────────────────────────────────────────────────────────
+
+function RowCreate({ onClose, onSaved }: { onClose: () => void; onSaved: () => void | Promise<void> }) {
+  const [form, setForm] = useState<Partial<MailResource>>({});
+  const [saving, setSaving] = useState(false);
+  async function save() {
+    if (!form.email) { alert('Email bắt buộc'); return; }
+    setSaving(true);
+    const r = await fetch('/api/mail-resources', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form),
+    });
+    const j = await r.json();
+    setSaving(false);
+    if (j?.ok) await onSaved();
+    else alert('Lỗi: ' + (j?.error || 'unknown'));
+  }
+  return (
+    <div style={backdropStyle} onClick={onClose}>
+      <div style={modalStyle} onClick={(e) => e.stopPropagation()}>
+        <h2 style={{ marginBottom: 12 }}>Tạo Mail Resource</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
+          {(['seller', 'ownerName', 'profileName', 'createdDay', 'email', 'password', 'totpSecret', 'recoveryEmail', 'helloAlias', 'progress', 'note'] as const).map((f) => (
+            <label key={f} style={{ display: 'flex', flexDirection: 'column', fontSize: 12 }}>
+              <span style={{ opacity: .7 }}>{f}{f === 'email' ? ' *' : ''}</span>
+              <input value={(form as Record<string, string>)[f] || ''}
+                onChange={(e) => setForm({ ...form, [f]: e.target.value })}
+                style={{ padding: 6, border: '1px solid #ccc', borderRadius: 4 }} />
+            </label>
+          ))}
+        </div>
+        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 }}>
+          <button className="btn" onClick={onClose}>Huỷ</button>
+          <button className="btn btn-primary" onClick={save} disabled={saving}>{saving ? '…' : '💾 Tạo'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────────────────
+// IMPORT WIZARD (CSV paste + XLSX upload + default labels)
+// ────────────────────────────────────────────────────────────
+
+function ImportWizard({ users, departments, onClose, onDone }: {
+  users: User[]; departments: Department[];
+  onClose: () => void; onDone: (stats: { inserted: number; updated: number; assignmentsCreated: number; errorCount: number }) => void | Promise<void>;
+}) {
+  const [source, setSource] = useState<'csv' | 'xlsx'>('xlsx');
+  const [csvText, setCsvText] = useState('');
+  const [parsedRows, setParsedRows] = useState<Record<string, string>[]>([]);
+  const [labelOwnerUserId, setLabelOwnerUserId] = useState<number | null>(null);
+  const [labelLeaderUserId, setLabelLeaderUserId] = useState<number | null>(null);
+  const [labelStaffUserId, setLabelStaffUserId] = useState<number | null>(null);
+  const [labelDeptId, setLabelDeptId] = useState<number | null>(null);
+  const [importing, setImporting] = useState(false);
+
+  function parseCsv(text: string): Record<string, string>[] {
+    // Simple TSV/CSV parse: cột A=header, cột B=value dạng key-value pair per row.
+    // Format nhiều rows: header row 1 = tên cột, rows 2+ = values (giống xlsx).
+    const lines = text.split(/\r?\n/).filter((l) => l.trim());
+    if (lines.length < 2) return [];
+    const sep = lines[0].includes('\t') ? '\t' : ',';
+    const headers = splitCsvLine(lines[0], sep);
+    const rows: Record<string, string>[] = [];
+    for (let i = 1; i < lines.length; i++) {
+      const vals = splitCsvLine(lines[i], sep);
+      const row: Record<string, string> = {};
+      headers.forEach((h, j) => {
+        const field = XLSX_COL_MAP[h.trim()] || h.trim();
+        row[field] = (vals[j] || '').trim();
+      });
+      if (row.email) rows.push(row);
+    }
+    return rows;
+  }
+  function splitCsvLine(line: string, sep: string): string[] {
+    const out: string[] = [];
+    let cur = '', inQuote = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === '"') { inQuote = !inQuote; continue; }
+      if (c === sep && !inQuote) { out.push(cur); cur = ''; continue; }
+      cur += c;
+    }
+    out.push(cur);
+    return out;
+  }
+  async function onXlsxFile(file: File) {
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    // Prefer sheet 'Mail' if exists, else first sheet.
+    const sname = wb.SheetNames.find((n) => /^mail$/i.test(n)) || wb.SheetNames[0];
+    const ws = wb.Sheets[sname];
+    const raw: Record<string, unknown>[] = XLSX.utils.sheet_to_json(ws, { defval: '' });
+    const rows: Record<string, string>[] = [];
+    for (const r of raw) {
+      const row: Record<string, string> = {};
+      for (const [k, v] of Object.entries(r)) {
+        const field = XLSX_COL_MAP[k.trim()] || k.trim();
+        row[field] = String(v ?? '').trim();
+      }
+      if (row.email) rows.push(row);
+    }
+    setParsedRows(rows);
+  }
+  function preview() {
+    if (source === 'csv') setParsedRows(parseCsv(csvText));
+  }
+  async function run() {
+    if (!parsedRows.length) { alert('Chưa có rows để import'); return; }
+    setImporting(true);
+    const r = await fetch('/api/mail-resources/import', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        rows: parsedRows,
+        defaults: { labelOwnerUserId, labelLeaderUserId, labelStaffUserId, labelDeptId },
+      }),
+    });
+    const j = await r.json();
+    setImporting(false);
+    if (j?.ok) await onDone(j.stats);
+    else alert('Lỗi: ' + (j?.error || 'unknown'));
+  }
+
+  return (
+    <div style={backdropStyle} onClick={onClose}>
+      <div style={{ ...modalStyle, maxWidth: 900 }} onClick={(e) => e.stopPropagation()}>
+        <h2 style={{ marginBottom: 12 }}>Import Mail Resources</h2>
+        <div style={{ marginBottom: 12 }}>
+          <label style={{ marginRight: 12 }}><input type="radio" checked={source === 'xlsx'} onChange={() => setSource('xlsx')} /> XLSX upload</label>
+          <label><input type="radio" checked={source === 'csv'} onChange={() => setSource('csv')} /> CSV/TSV paste</label>
+        </div>
+
+        {source === 'xlsx' ? (
+          <div style={{ marginBottom: 12 }}>
+            <input type="file" accept=".xlsx,.xls" onChange={(e) => e.target.files?.[0] && onXlsxFile(e.target.files[0])} />
+            <span className="muted text-sm" style={{ marginLeft: 8 }}>Ưu tiên sheet tên "Mail". Column names khớp sheet gốc (Seller, Người Dùng, Profile, Email, Password, 2FA, ...)</span>
+          </div>
+        ) : (
+          <div style={{ marginBottom: 12 }}>
+            <textarea value={csvText} onChange={(e) => setCsvText(e.target.value)}
+              placeholder="Paste CSV/TSV (row 1 = headers)..."
+              style={{ width: '100%', height: 120, fontFamily: 'JetBrains Mono, monospace', fontSize: 11, padding: 6 }} />
+            <button className="btn btn-sm" onClick={preview} style={{ marginTop: 4 }}>👁 Parse preview</button>
+          </div>
+        )}
+
+        <div style={{ marginBottom: 12, fontSize: 13 }}>
+          <strong>Preview:</strong> {parsedRows.length} rows sẽ import.
+          {parsedRows[0] && (
+            <div className="muted text-xs" style={{ marginTop: 4 }}>Sample: {parsedRows[0].email} · profile={parsedRows[0].profileName || '—'} · totpSecret={parsedRows[0].totpSecret ? 'có' : '—'}</div>
+          )}
+        </div>
+
+        <hr style={{ margin: '12px 0' }} />
+        <h3 style={{ marginBottom: 8 }}>Default labels (áp cho MỌI row import)</h3>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginBottom: 16 }}>
+          {[
+            { label: 'Owner', setter: setLabelOwnerUserId, val: labelOwnerUserId, isDept: false },
+            { label: 'Leader', setter: setLabelLeaderUserId, val: labelLeaderUserId, isDept: false },
+            { label: 'Staff', setter: setLabelStaffUserId, val: labelStaffUserId, isDept: false },
+            { label: 'Dept', setter: setLabelDeptId, val: labelDeptId, isDept: true },
+          ].map((f) => (
+            <label key={f.label} style={{ display: 'flex', flexDirection: 'column', fontSize: 12 }}>
+              <span style={{ opacity: .7 }}>{f.label}</span>
+              <select value={f.val ?? ''} onChange={(e) => f.setter(Number(e.target.value) || null)}>
+                <option value="">— skip —</option>
+                {(f.isDept ? departments : users).map((x) =>
+                  <option key={x.id} value={x.id}>{'name' in x ? x.name : ''}{'role' in x ? ' · ' + x.role : ''}{'code' in x ? ' (' + x.code + ')' : ''}</option>
+                )}
+              </select>
+            </label>
+          ))}
+        </div>
+
+        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+          <button className="btn" onClick={onClose}>Huỷ</button>
+          <button className="btn btn-primary" onClick={run} disabled={importing || !parsedRows.length}>
+            {importing ? '⏳ Importing…' : `⬆️ Import ${parsedRows.length} rows`}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────────────────
+// STYLES
+// ────────────────────────────────────────────────────────────
+
+const backdropStyle: React.CSSProperties = {
+  position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)',
+  display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100,
+};
+const modalStyle: React.CSSProperties = {
+  background: '#fff', padding: 20, borderRadius: 8, maxWidth: 700, width: '90%',
+  maxHeight: '90vh', overflow: 'auto',
+};
