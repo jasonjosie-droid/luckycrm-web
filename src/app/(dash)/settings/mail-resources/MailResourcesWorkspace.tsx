@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useCallback } from 'react';
 import { AgGridReact } from 'ag-grid-react';
-import { AllCommunityModule, ModuleRegistry, ColDef, ICellRendererParams } from 'ag-grid-community';
+import { AllCommunityModule, ModuleRegistry, ColDef } from 'ag-grid-community';
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-quartz.css';
 import * as XLSX from 'xlsx';
@@ -98,7 +98,7 @@ export default function MailResourcesWorkspace(props: Props) {
     if (j?.ok) setItems(j.items);
   }, []);
 
-  const columnDefs: ColDef<MailResource>[] = useMemo(() => [
+  const columnDefs = useMemo<ColDef<MailResource>[]>(() => [
     { headerName: 'ID', field: 'id', width: 70, pinned: 'left' },
     { headerName: 'Seller', field: 'seller', width: 130 },
     { headerName: 'Người Dùng', field: 'ownerName', width: 110 },
@@ -108,8 +108,12 @@ export default function MailResourcesWorkspace(props: Props) {
     { headerName: 'Password', field: 'password', width: 130, cellStyle: { fontFamily: 'JetBrains Mono, monospace', fontSize: 12 } },
     {
       headerName: '2FA Secret', field: 'totpSecret', width: 260,
-      cellStyle: { fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
-      cellRenderer: (p: ICellRendererParams) => p.value ? `<span style="opacity:.85">${p.value}</span>` : '<span style="color:#c66">—</span>',
+      cellStyle: (p) => {
+        const base: Record<string, string | number> = { fontFamily: 'JetBrains Mono, monospace', fontSize: 11 };
+        if (p.value) { base.opacity = 0.85; } else { base.color = '#c66'; }
+        return base;
+      },
+      valueFormatter: (p) => p.value ? String(p.value) : '—',
     },
     { headerName: 'Recovery Email', field: 'recoveryEmail', width: 220, cellStyle: { fontFamily: 'JetBrains Mono, monospace', fontSize: 12 } },
     { headerName: 'hello_', field: 'helloAlias', width: 130 },
