@@ -1,0 +1,125 @@
+// GAG shell navigation data — 8 section × 40+ items (LKCRM + P7-P10 shipped 2026-08-01).
+// Role gate FIX: adminOnly includes MASTERMIND (was excluded — critical bug).
+
+import type { IconName } from './icons';
+
+export type NavItem = {
+  href: string;
+  label: string;
+  badge?: 'NEW' | 'dot';
+};
+
+export type NavSection = {
+  key: string;
+  icon: IconName;
+  label: string;
+  items: NavItem[];
+  adminOnly?: boolean;    // MASTERMIND + OWNER + ADMIN only
+};
+
+export const SECTIONS: NavSection[] = [
+  {
+    key: 'overview', icon: 'dashboard', label: 'Overview',
+    items: [
+      { href: '/dashboard', label: 'Dashboard' },
+      { href: '/ai', label: 'AI insights' },
+      { href: '/alerts', label: 'Alerts', badge: 'dot' },
+      { href: '/anomalies', label: 'Anomaly detection' },
+    ],
+  },
+  {
+    key: 'campaigns', icon: 'campaign', label: 'Campaigns',
+    items: [
+      { href: '/campaigns/overview', label: 'Overview' },
+      { href: '/campaigns', label: 'Campaigns list' },
+      { href: '/campaigns/bulk-generator', label: 'Bulk generator', badge: 'NEW' },
+      { href: '/spy', label: 'Spy ads', badge: 'NEW' },
+      { href: '/projects', label: 'Projects' },
+    ],
+  },
+  {
+    key: 'affiliate', icon: 'handshake', label: 'Affiliate',
+    items: [
+      { href: '/affiliate', label: 'Affiliate dashboard' },
+      { href: '/commission', label: 'Commission' },
+      { href: '/settings/discovery-schedule', label: 'Discovery schedule', badge: 'NEW' },
+    ],
+  },
+  {
+    key: 'accounts', icon: 'account', label: 'Accounts',
+    items: [
+      { href: '/accounts', label: 'Accounts' },
+      { href: '/profile-review', label: 'Profile review' },
+    ],
+  },
+  {
+    key: 'hr', icon: 'groups', label: 'HR & operations',
+    items: [
+      { href: '/employees', label: 'Employees' },
+      { href: '/departments', label: 'Departments' },
+      { href: '/tasks', label: 'Tasks' },
+      { href: '/attendance', label: 'Attendance' },
+      { href: '/kpi', label: 'KPI' },
+      { href: '/payroll', label: 'Payroll' },
+      { href: '/gamification', label: 'Gamification' },
+    ],
+  },
+  {
+    key: 'finance', icon: 'savings', label: 'Finance',
+    items: [
+      { href: '/treasury/fund', label: 'Fund · Tổng Quỹ' },
+      { href: '/treasury', label: 'Treasury' },
+      { href: '/reports', label: 'Scheduled reports' },
+    ],
+  },
+  {
+    key: 'tools', icon: 'construction', label: 'Tools',
+    items: [
+      { href: '/search', label: 'Search' },
+      { href: '/import', label: 'Import JSON' },
+      { href: '/extension-guide', label: 'Extension guide' },
+      { href: '/tools/currency', label: 'Currency (Wise)', badge: 'NEW' },
+      { href: '/tools/duns', label: 'DUNS lookup', badge: 'NEW' },
+      { href: '/settings/storage', label: 'Storage manager', badge: 'NEW' },
+    ],
+  },
+  {
+    key: 'admin', icon: 'settings', label: 'Admin',
+    adminOnly: true,
+    items: [
+      { href: '/settings', label: 'Settings hub' },
+      { href: '/telegram', label: 'Telegram' },
+      { href: '/notifications', label: 'Notifications' },
+      { href: '/api-keys', label: 'API keys' },
+      { href: '/webhooks', label: 'Webhooks' },
+      { href: '/settings/crawler-tokens', label: 'Crawler tokens', badge: 'NEW' },
+      { href: '/settings/proxy-pool', label: 'Proxy pool', badge: 'NEW' },
+      { href: '/security', label: 'Security (2FA)' },
+      { href: '/users', label: 'Users' },
+      { href: '/permissions', label: 'Permissions' },
+      { href: '/audit-log', label: 'Audit log' },
+      { href: '/devices', label: 'Devices' },
+      { href: '/backups', label: 'DB backups' },
+      { href: '/workspaces', label: 'Workspaces' },
+    ],
+  },
+];
+
+// Role gate: MASTERMIND + OWNER + ADMIN (fix bug hiện tại — MASTERMIND bị exclude).
+export function visibleSectionsForRole(role: string): NavSection[] {
+  const isAdmin = role === 'MASTERMIND' || role === 'OWNER' || role === 'ADMIN';
+  return SECTIONS.filter((s) => !s.adminOnly || isAdmin);
+}
+
+// Detect section theo pathname prefix (deepest match wins).
+export function sectionForPathname(pathname: string): string {
+  let best: { key: string; len: number } | null = null;
+  for (const sec of SECTIONS) {
+    for (const it of sec.items) {
+      if (pathname === it.href || pathname.startsWith(it.href + '/')) {
+        if (!best || it.href.length > best.len) best = { key: sec.key, len: it.href.length };
+      }
+    }
+  }
+  return best?.key || 'overview';
+}

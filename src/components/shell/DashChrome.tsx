@@ -1,0 +1,93 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import AppBar from './AppBar';
+import RailNav from './RailNav';
+import DrawerNav from './DrawerNav';
+import { visibleSectionsForRole, sectionForPathname } from './nav-data';
+
+const LS_RAIL_ONLY = 'lkcrm-rail-only';
+const LS_ACTIVE_SECTION = 'lkcrm-active-section';
+
+export type ChromeWorkspace = { id: number; name: string } | null;
+
+export default function DashChrome({
+  session,
+  workspace,
+  children,
+}: {
+  session: { name: string; role: string };
+  workspace: ChromeWorkspace;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const sections = visibleSectionsForRole(session.role);
+
+  // Active section: sync với URL bằng useEffect (không compute trong render để tránh hydration mismatch)
+  const [activeSection, setActiveSection] = useState<string>(() => sections[0]?.key || 'overview');
+  const [railOnly, setRailOnly] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    // Load persisted state
+    const savedRail = localStorage.getItem(LS_RAIL_ONLY) === '1';
+    setRailOnly(savedRail);
+    // Prefer URL-derived section (deep-link support); fallback to localStorage
+    const urlSection = sectionForPathname(pathname);
+    const savedSection = localStorage.getItem(LS_ACTIVE_SECTION);
+    setActiveSection(urlSection || savedSection || sections[0]?.key || 'overview');
+    setHydrated(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Update activeSection on route change
+  useEffect(() => {
+    if (!hydrated) return;
+    const urlSection = sectionForPathname(pathname);
+    if (urlSection && sections.some((s) => s.key === urlSection)) {
+      setActiveSection(urlSection);
+    }
+  }, [pathname, hydrated, sections]);
+
+  // Persist
+  useEffect(() => {
+    if (hydrated) localStorage.setItem(LS_ACTIVE_SECTION, activeSection);
+  }, [activeSection, hydrated]);
+  useEffect(() => {
+    if (hydrated) localStorage.setItem(LS_RAIL_ONLY, railOnly ? '1' : '0');
+  }, [railOnly, hydrated]);
+
+  // Keyboard: Ctrl+B toggle
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        setRailOnly((v) => !v);
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const currentSection = sections.find((s) => s.key === activeSection);
+
+  return (
+    <>
+      <AppBar session={session} workspace={workspace} onMenuClick={() => setRailOnly((v) => !v)} />
+      <div className={`gag-shell ${railOnly ? 'rail-only' : ''}`}>
+        <RailNav
+          sections={sections}
+          activeSection={activeSection}
+          railOnly={railOnly}
+          onSectionChange={setActiveSection}
+          onCollapseToggle={() => setRailOnly((v) => !v)}
+        />
+        {!railOnly && <DrawerNav section={currentSection} />}
+        <main className="gag-main">
+          <div className="gag-main-inner">{children}</div>
+        </main>
+      </div>
+    </>
+  );
+}
