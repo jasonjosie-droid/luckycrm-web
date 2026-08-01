@@ -1,68 +1,352 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 
-type ProgressEvent =
-  | { type: 'status'; message: string }
-  | { type: 'progress'; done: number; total: number; percent: number }
-  | { type: 'generated'; domain: string; brand: string; filename: string; warnings: string[]; size: number }
-  | { type: 'failed'; domain: string; error: string }
-  | { type: 'done'; total: number; zipped: boolean; zipName?: string; zipBase64?: string; zipError?: string }
-  | { type: 'error'; message: string };
+type SiteData = {
+  brand?: string;
+  sitelinks?: Array<{ text: string; url: string; score?: number }>;
+  keywords?: string[];
+  finalUrl?: string;
+  callouts?: string[];
+} | null;
 
-const CAMPAIGN_TYPES = ['physical', 'saas', 'tool', 'hosting', 'supplements'] as const;
-const CURRENCIES = ['UAH', 'USD', 'EUR', 'GBP', 'AUD', 'CAD', 'JPY', 'KRW', 'THB', 'PHP', 'VND'];
-const MODELS = [
-  'gemini-2.5-flash', 'gemini-2.5-flash-lite',
-  'gpt-4o-mini', 'gpt-4.1-mini', 'gpt-4.1-nano',
+type Generated = {
+  headlines?: string[];
+  descriptions?: string[];
+  callouts?: string[];
+  sitelinks?: Array<{ text: string; url: string }>;
+  path1?: string;
+  path2?: string;
+  keywords?: string[];
+} | null;
+
+type RowStatus = 'idle' | 'parsing' | 'parsed' | 'generating' | 'done' | 'error';
+
+type DomainRow = {
+  id: string;
+  domain: string;
+  status: RowStatus;
+  site?: SiteData;
+  generated?: Generated;
+  error?: string;
+  filename?: string;
+  fileSize?: number;
+  warnings?: string[];
+  selected: boolean;
+};
+
+const CAMPAIGN_TYPES = [
+  { value: 'physical', label: 'PHYSICAL PRODUCT' },
+  { value: 'saas', label: 'AI SAAS DIGITAL PRODUCT' },
+  { value: 'tool', label: 'TOOL' },
+  { value: 'hosting', label: 'HOSTING' },
+  { value: 'supplements', label: 'SUPPLEMENTS' },
+] as const;
+
+const CURRENCY_OPTIONS = [
+  { code: 'UAH', name: 'Hryvnia', budget: '1686' },
+  { code: 'USD', name: 'US Dollar', budget: '39' },
+  { code: 'EUR', name: 'Euro', budget: '36' },
+  { code: 'GBP', name: 'Pound Sterling', budget: '31' },
+  { code: 'AUD', name: 'Australian Dollar', budget: '60' },
+  { code: 'CAD', name: 'Canadian Dollar', budget: '53' },
+  { code: 'NZD', name: 'NZ Dollar', budget: '65' },
+  { code: 'CHF', name: 'Swiss Franc', budget: '35' },
+  { code: 'SEK', name: 'Swedish Krona', budget: '420' },
+  { code: 'NOK', name: 'Norwegian Krone', budget: '430' },
+  { code: 'DKK', name: 'Danish Krone', budget: '270' },
+  { code: 'PLN', name: 'Polish Zloty', budget: '160' },
+  { code: 'CZK', name: 'Czech Koruna', budget: '900' },
+  { code: 'JPY', name: 'Japanese Yen', budget: '5900' },
+  { code: 'KRW', name: 'Korean Won', budget: '52000' },
+  { code: 'CNY', name: 'Chinese Yuan', budget: '280' },
+  { code: 'HKD', name: 'Hong Kong Dollar', budget: '305' },
+  { code: 'SGD', name: 'Singapore Dollar', budget: '53' },
+  { code: 'THB', name: 'Thai Baht', budget: '1400' },
+  { code: 'PHP', name: 'Philippine Peso', budget: '2200' },
+  { code: 'IDR', name: 'Indonesian Rupiah', budget: '630000' },
+  { code: 'MYR', name: 'Malaysian Ringgit', budget: '185' },
+  { code: 'INR', name: 'Indian Rupee', budget: '3300' },
+  { code: 'BRL', name: 'Brazilian Real', budget: '210' },
+  { code: 'MXN', name: 'Mexican Peso', budget: '780' },
+  { code: 'ZAR', name: 'South African Rand', budget: '720' },
+  { code: 'TRY', name: 'Turkish Lira', budget: '1550' },
+  { code: 'AED', name: 'UAE Dirham', budget: '143' },
+  { code: 'VND', name: 'Vietnamese Dong', budget: '990000' },
 ];
 
+const MODELS = [
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gpt-4o-mini',
+  'gpt-4.1-mini',
+  'gpt-4.1-nano',
+];
+
+const DEVICES_MODES = [
+  { value: 'default', label: 'Mặc định (theo template)' },
+  { value: 'omit', label: 'Bỏ cột Devices' },
+  { value: 'tabletOff', label: 'Tắt Tablet' },
+  { value: 'mobileOnly', label: 'Chỉ Mobile' },
+  { value: 'desktopOnly', label: 'Chỉ Desktop' },
+  { value: 'custom', label: 'Tuỳ chỉnh (PC/Mobile/Tablet)' },
+];
+
+const DEFAULT_SAMPLES: Record<'physical' | 'saas', string> = {
+  physical: 'Buy XXXX Online Now\nOfficial XXXX Store\nXXXX — Free Shipping\nShop XXXX Today\nXXXX Best Deals',
+  saas: 'Try XXXX Free\nXXXX — AI Powered\nStart with XXXX\nXXXX Pro Plan\nJoin XXXX Today',
+};
+
+const LS_CONFIG = 'lkcrm-bulk-config';
+const LS_SAMPLES = 'lkcrm-bulk-samples';
+
+function saveConfig(cfg: Record<string, unknown>) {
+  try { localStorage.setItem(LS_CONFIG, JSON.stringify(cfg)); } catch {}
+}
+
+function loadConfig<T = Record<string, unknown>>(): T | null {
+  try { const s = localStorage.getItem(LS_CONFIG); return s ? JSON.parse(s) as T : null; } catch { return null; }
+}
+
+function loadSamples(): Record<'physical' | 'saas', string> {
+  try {
+    const s = localStorage.getItem(LS_SAMPLES);
+    if (!s) return DEFAULT_SAMPLES;
+    const parsed = JSON.parse(s);
+    return { physical: parsed.physical || DEFAULT_SAMPLES.physical, saas: parsed.saas || DEFAULT_SAMPLES.saas };
+  } catch { return DEFAULT_SAMPLES; }
+}
+
+function saveSamples(s: Record<'physical' | 'saas', string>) {
+  try { localStorage.setItem(LS_SAMPLES, JSON.stringify(s)); } catch {}
+}
+
+function buildDevicesString(
+  mode: string, pc: string, mobile: string, tablet: string,
+): string | undefined {
+  if (mode === 'omit') return '';
+  if (mode === 'tabletOff') return 'Computers:0%; Mobile devices with full browsers:0%; Tablets with full browsers:-100%';
+  if (mode === 'mobileOnly') return 'Computers:-100%; Mobile devices with full browsers:0%; Tablets with full browsers:-100%';
+  if (mode === 'desktopOnly') return 'Computers:0%; Mobile devices with full browsers:-100%; Tablets with full browsers:-100%';
+  if (mode === 'custom') {
+    const parts: string[] = [];
+    if (pc.trim()) parts.push(`Computers:${pc.trim()}%`);
+    if (mobile.trim()) parts.push(`Mobile devices with full browsers:${mobile.trim()}%`);
+    if (tablet.trim()) parts.push(`Tablets with full browsers:${tablet.trim()}%`);
+    return parts.length ? parts.join('; ') : undefined;
+  }
+  return undefined;
+}
+
 export default function BulkGenerator() {
-  const [domainsText, setDomainsText] = useState('');
-  const [type, setType] = useState<typeof CAMPAIGN_TYPES[number]>('physical');
-  const [format, setFormat] = useState<'full' | 'compact'>('full');
-  const [pending, setPending] = useState(true);
-  const [manualCpc, setManualCpc] = useState(false);
+  const [prefix, setPrefix] = useState('R1');
+  const [suffix, setSuffix] = useState('');
   const [currency, setCurrency] = useState('UAH');
+  const [format, setFormat] = useState<'full' | 'compact'>('full');
+  const [includeHeadlinePositions, setIncludeHeadlinePositions] = useState(false);
+  const [devicesMode, setDevicesMode] = useState('default');
+  const [deviceComputers, setDeviceComputers] = useState('');
+  const [deviceMobile, setDeviceMobile] = useState('');
+  const [deviceTablet, setDeviceTablet] = useState('');
+  const [defaultType, setDefaultType] = useState<typeof CAMPAIGN_TYPES[number]['value']>('physical');
   const [model, setModel] = useState('gemini-2.5-flash');
-  const [prefix, setPrefix] = useState('');
-  const [running, setRunning] = useState(false);
-  const [progress, setProgress] = useState<{ done: number; total: number }>({ done: 0, total: 0 });
+  const [includeSamples, setIncludeSamples] = useState(true);
+  const [pending, setPending] = useState(false);
+  const [startDate, setStartDate] = useState('');
+  const [bidStrategy, setBidStrategy] = useState<'maximize' | 'manual'>('maximize');
+  const [maxCpc, setMaxCpc] = useState('');
+  const [budget, setBudget] = useState('');
+  const [negatives, setNegatives] = useState(true);
+  const [location, setLocation] = useState('');
+  const [exclusion, setExclusion] = useState('');
+  const [locationBid, setLocationBid] = useState('');
+  const [autoDownload, setAutoDownload] = useState(true);
+
+  const [rows, setRows] = useState<DomainRow[]>([]);
+  const [domainsInput, setDomainsInput] = useState('');
+
+  const [parsing, setParsing] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [parseProgress, setParseProgress] = useState({ done: 0, total: 0 });
+  const [genProgress, setGenProgress] = useState({ done: 0, total: 0 });
   const [logs, setLogs] = useState<string[]>([]);
-  const [generated, setGenerated] = useState<Array<{ domain: string; brand: string; filename: string; warnings: string[]; size: number }>>([]);
-  const [failed, setFailed] = useState<Array<{ domain: string; error: string }>>([]);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
+  const [downloadName, setDownloadName] = useState<string>('bulkCampaign.zip');
+
+  const [editingRow, setEditingRow] = useState<DomainRow | null>(null);
+  const [samplesOpen, setSamplesOpen] = useState(false);
+  const [samplesTab, setSamplesTab] = useState<'physical' | 'saas'>('physical');
+  const [samples, setSamples] = useState(DEFAULT_SAMPLES);
+
   const abortRef = useRef<AbortController | null>(null);
+  const autoDownloadRef = useRef<HTMLAnchorElement | null>(null);
 
-  const addLog = (msg: string) => setLogs((prev) => [...prev.slice(-99), `${new Date().toLocaleTimeString()} ${msg}`]);
+  useEffect(() => {
+    const cfg = loadConfig<Record<string, unknown>>();
+    if (cfg) {
+      if (typeof cfg.prefix === 'string') setPrefix(cfg.prefix);
+      if (typeof cfg.suffix === 'string') setSuffix(cfg.suffix);
+      if (typeof cfg.currency === 'string') setCurrency(cfg.currency);
+      if (cfg.format === 'compact' || cfg.format === 'full') setFormat(cfg.format);
+      if (typeof cfg.includeHeadlinePositions === 'boolean') setIncludeHeadlinePositions(cfg.includeHeadlinePositions);
+      if (typeof cfg.devicesMode === 'string') setDevicesMode(cfg.devicesMode);
+      if (typeof cfg.deviceComputers === 'string') setDeviceComputers(cfg.deviceComputers);
+      if (typeof cfg.deviceMobile === 'string') setDeviceMobile(cfg.deviceMobile);
+      if (typeof cfg.deviceTablet === 'string') setDeviceTablet(cfg.deviceTablet);
+      if (typeof cfg.defaultType === 'string' && CAMPAIGN_TYPES.some((t) => t.value === cfg.defaultType)) {
+        setDefaultType(cfg.defaultType as typeof CAMPAIGN_TYPES[number]['value']);
+      }
+      if (typeof cfg.model === 'string') setModel(cfg.model);
+      if (typeof cfg.includeSamples === 'boolean') setIncludeSamples(cfg.includeSamples);
+      if (typeof cfg.pending === 'boolean') setPending(cfg.pending);
+      if (typeof cfg.startDate === 'string') setStartDate(cfg.startDate);
+      if (cfg.bidStrategy === 'manual' || cfg.bidStrategy === 'maximize') setBidStrategy(cfg.bidStrategy);
+      if (typeof cfg.maxCpc === 'string') setMaxCpc(cfg.maxCpc);
+      if (typeof cfg.budget === 'string') setBudget(cfg.budget);
+      if (typeof cfg.negatives === 'boolean') setNegatives(cfg.negatives);
+      if (typeof cfg.location === 'string') setLocation(cfg.location);
+      if (typeof cfg.exclusion === 'string') setExclusion(cfg.exclusion);
+      if (typeof cfg.locationBid === 'string') setLocationBid(cfg.locationBid);
+      if (typeof cfg.autoDownload === 'boolean') setAutoDownload(cfg.autoDownload);
+    }
+    setSamples(loadSamples());
+  }, []);
 
-  const start = async () => {
-    const domains = domainsText.split(/[\r\n,;]+/).map((s) => s.trim()).filter(Boolean);
-    if (!domains.length) return;
-    setRunning(true);
-    setProgress({ done: 0, total: domains.length });
-    setLogs([]);
-    setGenerated([]);
-    setFailed([]);
+  useEffect(() => {
+    saveConfig({
+      prefix, suffix, currency, format, includeHeadlinePositions, devicesMode,
+      deviceComputers, deviceMobile, deviceTablet, defaultType, model, includeSamples,
+      pending, startDate, bidStrategy, maxCpc, budget, negatives, location, exclusion,
+      locationBid, autoDownload,
+    });
+  }, [prefix, suffix, currency, format, includeHeadlinePositions, devicesMode,
+      deviceComputers, deviceMobile, deviceTablet, defaultType, model, includeSamples,
+      pending, startDate, bidStrategy, maxCpc, budget, negatives, location, exclusion,
+      locationBid, autoDownload]);
+
+  useEffect(() => {
+    if (downloadUrl && autoDownload && autoDownloadRef.current) {
+      autoDownloadRef.current.click();
+    }
+  }, [downloadUrl, autoDownload]);
+
+  const addLog = (m: string) => setLogs((p) => [...p.slice(-199), `${new Date().toLocaleTimeString()} ${m}`]);
+
+  const selectedCount = rows.filter((r) => r.selected).length;
+  const errorCount = rows.filter((r) => r.status === 'error').length;
+  const doneCount = rows.filter((r) => r.status === 'done').length;
+
+  function addDomains() {
+    const lines = domainsInput.split(/[\r\n,;]+/).map((s) => s.trim()).filter(Boolean);
+    if (!lines.length) return;
+    setRows((prev) => {
+      const existing = new Set(prev.map((r) => r.domain));
+      const newRows = lines
+        .filter((d) => !existing.has(d))
+        .map<DomainRow>((d) => ({
+          id: Math.random().toString(36).slice(2, 10),
+          domain: d,
+          status: 'idle',
+          selected: true,
+        }));
+      return [...prev, ...newRows];
+    });
+    setDomainsInput('');
+  }
+
+  function removeSelected() {
+    if (!selectedCount) return;
+    if (!confirm(`Xóa ${selectedCount} domain đã chọn?`)) return;
+    setRows((p) => p.filter((r) => !r.selected));
+  }
+
+  function toggleAll(v: boolean) {
+    setRows((p) => p.map((r) => ({ ...r, selected: v })));
+  }
+
+  function toggleOne(id: string) {
+    setRows((p) => p.map((r) => (r.id === id ? { ...r, selected: !r.selected } : r)));
+  }
+
+  async function parseSelected() {
+    const targets = rows.filter((r) => r.selected);
+    if (!targets.length) { addLog('Chưa chọn domain nào để parse.'); return; }
+    setParsing(true);
+    setParseProgress({ done: 0, total: targets.length });
+    abortRef.current = new AbortController();
+    addLog(`🔍 Parse ${targets.length} domain...`);
+    for (let i = 0; i < targets.length; i++) {
+      if (abortRef.current.signal.aborted) { addLog('⏹ Đã dừng parse.'); break; }
+      const t = targets[i];
+      setRows((p) => p.map((r) => (r.id === t.id ? { ...r, status: 'parsing' as RowStatus } : r)));
+      try {
+        const res = await fetch('/api/bulk-campaign/parse-site', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ domain: t.domain }),
+          signal: abortRef.current.signal,
+        });
+        const data = await res.json();
+        if (data.ok) {
+          setRows((p) => p.map((r) => (r.id === t.id ? { ...r, status: 'parsed' as RowStatus, site: data.site } : r)));
+          addLog(`✅ ${t.domain} — brand=${data.site?.brand || '?'}, sitelinks=${data.site?.sitelinks?.length ?? 0}`);
+        } else {
+          setRows((p) => p.map((r) => (r.id === t.id ? { ...r, status: 'error' as RowStatus, error: data.error } : r)));
+          addLog(`❌ ${t.domain}: ${data.error}`);
+        }
+      } catch (err) {
+        const msg = (err as Error).message;
+        if (msg !== 'The operation was aborted.') {
+          setRows((p) => p.map((r) => (r.id === t.id ? { ...r, status: 'error' as RowStatus, error: msg } : r)));
+        }
+      }
+      setParseProgress({ done: i + 1, total: targets.length });
+    }
+    setParsing(false);
+  }
+
+  async function generateSelected(overrideIds?: string[]) {
+    const targets = overrideIds
+      ? rows.filter((r) => overrideIds.includes(r.id))
+      : rows.filter((r) => r.selected);
+    if (!targets.length) { addLog('Chưa chọn domain nào để generate.'); return; }
+    setGenerating(true);
+    setGenProgress({ done: 0, total: targets.length });
     setDownloadUrl(null);
     abortRef.current = new AbortController();
+    setRows((p) => p.map((r) => (targets.some((t) => t.id === r.id) ? { ...r, status: 'generating' as RowStatus, error: undefined } : r)));
+    addLog(`🤖 Generate ${targets.length} domain qua ${model}...`);
 
     try {
       const res = await fetch('/api/bulk-campaign/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          domains, type, format, pending, manualCpc, currency, model,
-          filenamePrefix: prefix || undefined,
-          negatives: true,
+          domains: targets.map((t) => t.domain),
+          type: defaultType,
+          model,
+          format,
+          pending,
+          startDate: pending && startDate ? startDate : undefined,
+          manualCpc: bidStrategy === 'manual',
+          maxCpcValue: bidStrategy === 'manual' && maxCpc ? maxCpc : undefined,
+          bidStrategy,
+          currency,
+          budget: budget || undefined,
+          location: location || undefined,
+          exclusion: exclusion || undefined,
+          locationBid: locationBid || undefined,
+          devices: buildDevicesString(devicesMode, deviceComputers, deviceMobile, deviceTablet),
+          negatives,
+          includeHeadlinePositions,
+          includeSamples,
+          samples: includeSamples ? samples : undefined,
+          filenamePrefix: prefix,
+          filenameSuffix: suffix,
         }),
         signal: abortRef.current.signal,
       });
-      if (!res.ok || !res.body) {
-        addLog(`HTTP ${res.status}`);
-        setRunning(false);
-        return;
-      }
+      if (!res.ok || !res.body) { addLog(`HTTP ${res.status}`); setGenerating(false); return; }
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
@@ -74,139 +358,408 @@ export default function BulkGenerator() {
         buffer = parts.pop() || '';
         for (const part of parts) {
           if (!part.startsWith('data:')) continue;
-          try {
-            const ev: ProgressEvent = JSON.parse(part.slice(5).trim());
-            if (ev.type === 'status') addLog(ev.message);
-            else if (ev.type === 'progress') setProgress({ done: ev.done, total: ev.total });
-            else if (ev.type === 'generated') {
-              setGenerated((prev) => [...prev, { domain: ev.domain, brand: ev.brand, filename: ev.filename, warnings: ev.warnings, size: ev.size }]);
-              addLog(`✅ ${ev.filename} (${(ev.size / 1024).toFixed(1)} KB)`);
-            } else if (ev.type === 'failed') {
-              setFailed((prev) => [...prev, { domain: ev.domain, error: ev.error }]);
-              addLog(`❌ ${ev.domain}: ${ev.error}`);
-            } else if (ev.type === 'done') {
-              addLog(`Done. Zipped: ${ev.zipped}${ev.zipError ? ` (${ev.zipError})` : ''}`);
-              if (ev.zipped && ev.zipBase64 && ev.zipName) {
-                const bin = atob(ev.zipBase64);
-                const bytes = new Uint8Array(bin.length);
-                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-                const blob = new Blob([bytes], { type: 'application/zip' });
-                setDownloadUrl(URL.createObjectURL(blob));
-                addLog(`📦 ${ev.zipName} ready to download`);
-              }
-            } else if (ev.type === 'error') {
-              addLog(`ERROR: ${ev.message}`);
-            }
-          } catch { /* skip parse err */ }
+          try { handleSseEvent(JSON.parse(part.slice(5).trim())); } catch { /* skip */ }
         }
       }
     } catch (err) {
-      addLog(`Error: ${(err as Error).message}`);
+      const msg = (err as Error).message;
+      if (msg !== 'The operation was aborted.') addLog(`Error: ${msg}`);
     } finally {
-      setRunning(false);
+      setGenerating(false);
     }
-  };
+  }
 
-  const cancel = () => {
+  function handleSseEvent(ev: { type: string; [k: string]: unknown }) {
+    if (ev.type === 'status') addLog(String(ev.message || ''));
+    else if (ev.type === 'progress') setGenProgress({ done: Number(ev.done) || 0, total: Number(ev.total) || 0 });
+    else if (ev.type === 'generated') {
+      const domain = String(ev.domain || '');
+      setRows((p) => p.map((r) => (r.domain === domain ? {
+        ...r,
+        status: 'done',
+        filename: String(ev.filename || ''),
+        fileSize: Number(ev.size) || 0,
+        warnings: Array.isArray(ev.warnings) ? ev.warnings as string[] : [],
+      } : r)));
+      addLog(`✅ ${ev.filename} (${(Number(ev.size) / 1024).toFixed(1)} KB)`);
+    } else if (ev.type === 'failed') {
+      const domain = String(ev.domain || '');
+      setRows((p) => p.map((r) => (r.domain === domain ? { ...r, status: 'error', error: String(ev.error || '') } : r)));
+      addLog(`❌ ${ev.domain}: ${ev.error}`);
+    } else if (ev.type === 'done') {
+      addLog(`Done. Zipped: ${ev.zipped}${ev.zipError ? ` (${ev.zipError})` : ''}`);
+      if (ev.zipped && typeof ev.zipBase64 === 'string' && typeof ev.zipName === 'string') {
+        const bin = atob(ev.zipBase64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
+        setDownloadUrl(url);
+        setDownloadName(ev.zipName);
+      }
+    } else if (ev.type === 'error') addLog(`ERROR: ${ev.message}`);
+  }
+
+  function cancel() {
     abortRef.current?.abort();
-    setRunning(false);
-  };
+    setParsing(false);
+    setGenerating(false);
+    addLog('⏹ Đã dừng.');
+  }
+
+  function regenerateErrors() {
+    const errorIds = rows.filter((r) => r.status === 'error').map((r) => r.id);
+    if (!errorIds.length) { addLog('Không có domain lỗi để retry.'); return; }
+    void generateSelected(errorIds);
+  }
+
+  function applyCurrencyBudget() {
+    const info = CURRENCY_OPTIONS.find((c) => c.code === currency);
+    if (info && !budget) setBudget(info.budget);
+  }
+
+  const suggestedBudget = CURRENCY_OPTIONS.find((c) => c.code === currency)?.budget || '';
 
   return (
-    <div style={{ padding: 24, maxWidth: 1200, margin: '0 auto', fontFamily: 'system-ui, sans-serif' }}>
-      <h1 style={{ fontSize: 24, marginBottom: 16 }}>🎯 Bulk Campaign Generator</h1>
-      <p style={{ color: '#666', marginBottom: 20 }}>Port từ LuckyAds — 5 template × 29 currency × AI. Yêu cầu GEMINI_API_KEY hoặc OPENAI_API_KEY env.</p>
+    <div style={pageWrap}>
+      <div style={topRow}>
+        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>🎯 Bulk Campaign Generator</h1>
+        <span style={muted}>Port từ LuckyAds — 5 template × 29 currency × AI · Yêu cầu Gemini/OpenAI key (Settings → AI Keys)</span>
+      </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 20 }}>
-        <div>
-          <label style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>Domains (1 dòng / domain, có thể kèm ref: <code>example.com?sca_ref=abc</code>)</label>
-          <textarea
-            value={domainsText} onChange={(e) => setDomainsText(e.target.value)}
-            rows={10} style={{ width: '100%', fontFamily: 'monospace', fontSize: 13, padding: 8 }}
-            placeholder="everbee.com&#10;heygen.com&#10;jasper.ai?ref=xxx"
-            disabled={running}
-          />
-        </div>
-        <div style={{ display: 'grid', gap: 12 }}>
-          <label>Loại template
-            <select value={type} onChange={(e) => setType(e.target.value as typeof CAMPAIGN_TYPES[number])} disabled={running} style={{ width: '100%', padding: 6 }}>
-              {CAMPAIGN_TYPES.map((t) => <option key={t}>{t}</option>)}
+      <div style={panel}>
+        <div style={sectionTitle}>Cấu hình chung</div>
+        <div style={configGrid}>
+          <Field label="Prefix (link ref số mấy)">
+            <input value={prefix} onChange={(e) => setPrefix(e.target.value)} placeholder="R1" style={inp} />
+          </Field>
+          <Field label="Hậu tố tên file">
+            <input value={suffix} onChange={(e) => setSuffix(e.target.value)} placeholder="VD: CK Team" style={inp} />
+          </Field>
+          <Field label="Tiền tệ (tên file + budget)">
+            <select value={currency} onChange={(e) => { setCurrency(e.target.value); }} style={inp}>
+              {CURRENCY_OPTIONS.map((c) => <option key={c.code} value={c.code}>{c.code} — {c.name} ({c.budget})</option>)}
             </select>
-          </label>
-          <label>Format
-            <select value={format} onChange={(e) => setFormat(e.target.value as 'full' | 'compact')} disabled={running} style={{ width: '100%', padding: 6 }}>
-              <option value="full">Full (15HL/4desc)</option>
-              <option value="compact">Compact (9HL/2desc)</option>
+          </Field>
+          <Field label="Format file">
+            <select value={format} onChange={(e) => setFormat(e.target.value as 'full' | 'compact')} style={inp}>
+              <option value="full">Full (15 HL · 4 desc · 5 sitelink · 20 callout)</option>
+              <option value="compact">Compact (9 HL · 2 desc · 2 sitelink · 2 callout)</option>
             </select>
-          </label>
-          <label>Currency
-            <select value={currency} onChange={(e) => setCurrency(e.target.value)} disabled={running} style={{ width: '100%', padding: 6 }}>
-              {CURRENCIES.map((c) => <option key={c}>{c}</option>)}
+          </Field>
+          <Field label="Loại mặc định">
+            <select value={defaultType} onChange={(e) => setDefaultType(e.target.value as typeof CAMPAIGN_TYPES[number]['value'])} style={inp}>
+              {CAMPAIGN_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
-          </label>
-          <label>Model
-            <select value={model} onChange={(e) => setModel(e.target.value)} disabled={running} style={{ width: '100%', padding: 6 }}>
+          </Field>
+          <Field label="AI model">
+            <select value={model} onChange={(e) => setModel(e.target.value)} style={inp}>
               {MODELS.map((m) => <option key={m}>{m}</option>)}
             </select>
-          </label>
-          <label>Filename prefix (tuỳ chọn)
-            <input value={prefix} onChange={(e) => setPrefix(e.target.value)} disabled={running} style={{ width: '100%', padding: 6 }} placeholder="ví dụ: JASON-01" />
-          </label>
-          <div style={{ display: 'flex', gap: 12 }}>
-            <label><input type="checkbox" checked={pending} onChange={(e) => setPending(e.target.checked)} disabled={running} /> PENDING (+90d start)</label>
-            <label><input type="checkbox" checked={manualCpc} onChange={(e) => setManualCpc(e.target.checked)} disabled={running} /> Manual CPC</label>
+          </Field>
+          <Field label="Xử lý Devices">
+            <select value={devicesMode} onChange={(e) => setDevicesMode(e.target.value)} style={inp}>
+              {DEVICES_MODES.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
+            </select>
+          </Field>
+          <Field label="Bid strategy">
+            <select value={bidStrategy} onChange={(e) => setBidStrategy(e.target.value as 'maximize' | 'manual')} style={inp}>
+              <option value="maximize">Maximize clicks</option>
+              <option value="manual">Manual CPC (thêm cột Default max. CPC)</option>
+            </select>
+          </Field>
+          <Field label="Default max. CPC (khi Manual CPC)">
+            <input value={maxCpc} onChange={(e) => setMaxCpc(e.target.value)} placeholder="VD: 0.68" disabled={bidStrategy !== 'manual'} style={inp} />
+          </Field>
+          <Field label={`Budget (trống → ${currency} ${suggestedBudget})`}>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <input value={budget} onChange={(e) => setBudget(e.target.value)} placeholder={suggestedBudget} style={{ ...inp, flex: 1 }} />
+              <button type="button" onClick={applyCurrencyBudget} style={btnSm} title="Lấy budget mặc định theo currency">↻</button>
+            </div>
+          </Field>
+        </div>
+
+        {devicesMode === 'custom' && (
+          <div style={{ marginTop: 12 }}>
+            <div style={muted}>Device bid % (PC / Mobile / Tablet — có thể để trống)</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginTop: 6 }}>
+              <input value={deviceComputers} onChange={(e) => setDeviceComputers(e.target.value)} placeholder="PC (vd +10)" style={inp} />
+              <input value={deviceMobile} onChange={(e) => setDeviceMobile(e.target.value)} placeholder="Mobile" style={inp} />
+              <input value={deviceTablet} onChange={(e) => setDeviceTablet(e.target.value)} placeholder="Tablet" style={inp} />
+            </div>
           </div>
+        )}
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
+          <Field label="Location (trống = default theo loại)">
+            <textarea value={location} onChange={(e) => setLocation(e.target.value)} rows={2} placeholder="Germany; Italy; ..." style={{ ...inp, fontFamily: 'inherit' }} />
+          </Field>
+          <Field label="Exclusion (trống = default theo loại)">
+            <textarea value={exclusion} onChange={(e) => setExclusion(e.target.value)} rows={2} placeholder="India; Vietnam; ..." style={{ ...inp, fontFamily: 'inherit' }} />
+          </Field>
+          <Field label="Location bid +% (mọi quốc gia)">
+            <input value={locationBid} onChange={(e) => setLocationBid(e.target.value)} placeholder="VD: 23 → +23%" style={inp} />
+          </Field>
+          <Field label="PENDING (Campaign start date)">
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <label style={checkLabel}><input type="checkbox" checked={pending} onChange={(e) => setPending(e.target.checked)} /> PENDING</label>
+              <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} disabled={!pending} style={{ ...inp, flex: 1 }} />
+            </div>
+          </Field>
+        </div>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 12 }}>
+          <label style={checkLabel}><input type="checkbox" checked={includeHeadlinePositions} onChange={(e) => setIncludeHeadlinePositions(e.target.checked)} /> Thêm 3 cột Headline Position 1/2/3</label>
+          <label style={checkLabel}><input type="checkbox" checked={includeSamples} onChange={(e) => setIncludeSamples(e.target.checked)} /> Kèm 3–5 headlines mẫu</label>
+          <button type="button" onClick={() => setSamplesOpen(true)} style={{ ...btnSm, ...btnLink }}>✎ Sửa mẫu (Physical/SaaS)</button>
+          <label style={checkLabel}><input type="checkbox" checked={negatives} onChange={(e) => setNegatives(e.target.checked)} /> Kèm Negative keywords</label>
+          <label style={checkLabel}><input type="checkbox" checked={autoDownload} onChange={(e) => setAutoDownload(e.target.checked)} /> Tự tải zip khi xong</label>
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-        <button onClick={start} disabled={running || !domainsText.trim()} style={{ padding: '10px 20px', fontWeight: 600, background: '#0070f3', color: 'white', border: 0, cursor: 'pointer' }}>
-          🚀 Generate {domainsText.split(/[\r\n,;]+/).filter((s) => s.trim()).length} domain
-        </button>
-        {running && <button onClick={cancel} style={{ padding: '10px 20px', background: '#d33', color: 'white', border: 0, cursor: 'pointer' }}>⛔ Dừng</button>}
-        {downloadUrl && <a href={downloadUrl} download="bulkCampaign.zip" style={{ padding: '10px 20px', background: '#0a0', color: 'white', textDecoration: 'none', display: 'inline-block' }}>📦 Tải Zip</a>}
+      <div style={panel}>
+        <div style={sectionTitle}>Nhập domain</div>
+        <textarea
+          value={domainsInput}
+          onChange={(e) => setDomainsInput(e.target.value)}
+          rows={3}
+          placeholder="everbee.com&#10;heygen.com&#10;jasper.ai?ref=xxx"
+          style={{ ...inp, fontFamily: 'monospace', fontSize: 13 }}
+        />
+        <div style={{ marginTop: 8 }}>
+          <button type="button" onClick={addDomains} disabled={!domainsInput.trim()} style={btnPrimary}>+ Thêm domain</button>
+        </div>
       </div>
 
-      {(running || progress.total > 0) && (
-        <div style={{ marginBottom: 16 }}>
-          <div style={{ height: 8, background: '#eee', borderRadius: 4, overflow: 'hidden' }}>
-            <div style={{ height: '100%', width: `${(progress.done / Math.max(1, progress.total)) * 100}%`, background: '#0070f3', transition: 'width 0.2s' }} />
-          </div>
-          <div style={{ marginTop: 4, fontSize: 12, color: '#666' }}>{progress.done}/{progress.total} domain</div>
-        </div>
-      )}
+      <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+        <span style={muted}>{selectedCount} / {rows.length} domain đã chọn · ✅ {doneCount} · ❌ {errorCount}</span>
+        <span style={{ flex: 1 }} />
+        <button type="button" onClick={parseSelected} disabled={parsing || generating || !selectedCount} style={btn}>🔍 Parse site</button>
+        <button type="button" onClick={() => generateSelected()} disabled={parsing || generating || !selectedCount} style={btnPrimary}>🤖 Tạo content AI</button>
+        {(parsing || generating) && <button type="button" onClick={cancel} style={btnDanger}>⏹ Dừng</button>}
+        <button type="button" onClick={regenerateErrors} disabled={parsing || generating || !errorCount} style={btn}>↻ Tạo lại lỗi ({errorCount})</button>
+        <button type="button" onClick={removeSelected} disabled={!selectedCount} style={btnDanger}>Xóa đã chọn</button>
+        {downloadUrl && (
+          <a ref={autoDownloadRef} href={downloadUrl} download={downloadName} style={{ ...btnPrimary, textDecoration: 'none' }}>📦 Tải zip ({downloadName})</a>
+        )}
+      </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 20 }}>
-        <div>
-          <h3 style={{ fontSize: 14, marginBottom: 8 }}>Kết quả ({generated.length} thành công, {failed.length} lỗi)</h3>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
-            <thead><tr style={{ background: '#f5f5f5' }}><th style={{ padding: 6, textAlign: 'left' }}>Domain</th><th style={{ padding: 6, textAlign: 'left' }}>Brand</th><th style={{ padding: 6, textAlign: 'left' }}>Filename</th><th style={{ padding: 6, textAlign: 'right' }}>Size</th><th style={{ padding: 6 }}>Cảnh báo</th></tr></thead>
+      {parsing && <ProgressBar label="Đang parse site..." done={parseProgress.done} total={parseProgress.total} color="#f59e0b" />}
+      {generating && <ProgressBar label="🤖 Đang tạo content AI..." done={genProgress.done} total={genProgress.total} color="#188038" />}
+
+      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 16 }}>
+        <div style={panel}>
+          <div style={sectionTitle}>Danh sách domain ({rows.length})</div>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+            <thead>
+              <tr style={{ background: '#f5f7fb' }}>
+                <th style={th}><input type="checkbox" checked={rows.length > 0 && selectedCount === rows.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
+                <th style={th}>Domain</th>
+                <th style={th}>Brand</th>
+                <th style={th}>Status</th>
+                <th style={th}>Filename</th>
+                <th style={{ ...th, textAlign: 'right' }}>Size</th>
+                <th style={th}>Cảnh báo</th>
+                <th style={th}></th>
+              </tr>
+            </thead>
             <tbody>
-              {generated.map((g, i) => (
-                <tr key={i} style={{ borderBottom: '1px solid #eee' }}>
-                  <td style={{ padding: 6 }}>{g.domain}</td>
-                  <td style={{ padding: 6, fontWeight: 600 }}>{g.brand}</td>
-                  <td style={{ padding: 6, fontFamily: 'monospace' }}>{g.filename}</td>
-                  <td style={{ padding: 6, textAlign: 'right' }}>{(g.size / 1024).toFixed(1)} KB</td>
-                  <td style={{ padding: 6, color: g.warnings.length ? '#c60' : '#0a0' }}>{g.warnings.length ? `⚠ ${g.warnings.length}` : '✅'}</td>
-                </tr>
-              ))}
-              {failed.map((f, i) => (
-                <tr key={`f${i}`} style={{ borderBottom: '1px solid #eee', background: '#fef2f2' }}>
-                  <td style={{ padding: 6 }}>{f.domain}</td>
-                  <td colSpan={4} style={{ padding: 6, color: '#c00' }}>{f.error}</td>
+              {rows.length === 0 && (
+                <tr><td colSpan={8} style={{ padding: 20, textAlign: 'center', color: '#666' }}>Chưa có domain nào. Nhập ở ô trên và bấm "+ Thêm domain".</td></tr>
+              )}
+              {rows.map((r) => (
+                <tr key={r.id} style={{ borderBottom: '1px solid #eee', background: r.status === 'error' ? '#fef2f2' : 'transparent' }}>
+                  <td style={td}><input type="checkbox" checked={r.selected} onChange={() => toggleOne(r.id)} /></td>
+                  <td style={td}>{r.domain}</td>
+                  <td style={{ ...td, fontWeight: 600 }}>{r.site?.brand || '—'}</td>
+                  <td style={td}><StatusBadge status={r.status} error={r.error} /></td>
+                  <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{r.filename || '—'}</td>
+                  <td style={{ ...td, textAlign: 'right' }}>{r.fileSize ? `${(r.fileSize / 1024).toFixed(1)} KB` : '—'}</td>
+                  <td style={{ ...td, color: (r.warnings?.length || 0) ? '#c60' : '#0a0' }}>{(r.warnings?.length || 0) ? `⚠ ${r.warnings!.length}` : (r.status === 'done' ? '✅' : '—')}</td>
+                  <td style={td}><button type="button" onClick={() => setEditingRow(r)} disabled={!r.site && !r.generated} style={btnSm} title="Xem/sửa parsed data">✎</button></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <div>
-          <h3 style={{ fontSize: 14, marginBottom: 8 }}>Log</h3>
-          <div style={{ background: '#111', color: '#0f0', padding: 12, fontFamily: 'monospace', fontSize: 11, height: 400, overflow: 'auto' }}>
+        <div style={panel}>
+          <div style={sectionTitle}>Log</div>
+          <div style={{ background: '#0b1120', color: '#7ee6a1', padding: 12, fontFamily: 'monospace', fontSize: 11, height: 400, overflow: 'auto', borderRadius: 6 }}>
+            {logs.length === 0 && <div style={{ color: '#4a5568' }}>Chưa có log.</div>}
             {logs.map((l, i) => <div key={i}>{l}</div>)}
           </div>
+        </div>
+      </div>
+
+      {editingRow && <EditModal row={editingRow} onClose={() => setEditingRow(null)} />}
+      {samplesOpen && (
+        <SamplesModal
+          tab={samplesTab}
+          setTab={setSamplesTab}
+          samples={samples}
+          onSave={(next) => { setSamples(next); saveSamples(next); setSamplesOpen(false); }}
+          onClose={() => setSamplesOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>{label}</span>
+      {children}
+    </label>
+  );
+}
+
+function ProgressBar({ label, done, total, color }: { label: string; done: number; total: number; color: string }) {
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  return (
+    <div style={panel}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
+        <strong>{label}</strong>
+        <span style={muted}>{done}/{total} · {pct}%</span>
+      </div>
+      <div style={{ height: 8, background: '#eee', borderRadius: 4, overflow: 'hidden' }}>
+        <div style={{ height: '100%', width: `${pct}%`, background: color, transition: 'width 0.2s' }} />
+      </div>
+    </div>
+  );
+}
+
+function StatusBadge({ status, error }: { status: RowStatus; error?: string }) {
+  const map: Record<RowStatus, { label: string; bg: string; fg: string }> = {
+    idle: { label: 'Chờ', bg: '#eef', fg: '#334' },
+    parsing: { label: '🔍 Parsing', bg: '#fef3c7', fg: '#92400e' },
+    parsed: { label: '📄 Parsed', bg: '#dcfce7', fg: '#166534' },
+    generating: { label: '🤖 Generating', bg: '#dbeafe', fg: '#1e40af' },
+    done: { label: '✅ Done', bg: '#e6f4ea', fg: '#0d5b2b' },
+    error: { label: '❌ Error', bg: '#fee2e2', fg: '#991b1b' },
+  };
+  const s = map[status];
+  return <span title={error} style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{s.label}</span>;
+}
+
+function EditModal({ row, onClose }: { row: DomainRow; onClose: () => void }) {
+  return (
+    <div style={modalOverlay} onClick={onClose}>
+      <div style={modalBox} onClick={(e) => e.stopPropagation()}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <h3 style={{ margin: 0 }}>{row.domain}</h3>
+          <button type="button" onClick={onClose} style={btnSm}>✕</button>
+        </div>
+        {row.site && (
+          <>
+            <div style={sectionTitle}>Site parsed</div>
+            <div style={{ display: 'grid', gap: 6, marginBottom: 16 }}>
+              <div><strong>Brand:</strong> {row.site.brand || '—'}</div>
+              <div><strong>Final URL:</strong> {row.site.finalUrl || '—'}</div>
+              <div><strong>Sitelinks ({row.site.sitelinks?.length || 0}):</strong>
+                <ul style={{ margin: '4px 0 0 16px', fontSize: 13 }}>
+                  {row.site.sitelinks?.map((s, i) => (
+                    <li key={i}>{s.text} → {s.url}{s.score ? ` (score ${s.score})` : ''}</li>
+                  ))}
+                </ul>
+              </div>
+              <div><strong>Keywords ({row.site.keywords?.length || 0}):</strong>
+                <div style={{ fontSize: 12, color: '#374151', marginTop: 4 }}>{row.site.keywords?.join(', ')}</div>
+              </div>
+              {row.site.callouts && row.site.callouts.length > 0 && (
+                <div><strong>Callouts:</strong> {row.site.callouts.join(' · ')}</div>
+              )}
+            </div>
+          </>
+        )}
+        {row.generated && (
+          <>
+            <div style={sectionTitle}>Generated content</div>
+            <div style={{ display: 'grid', gap: 6 }}>
+              {row.generated.headlines && (
+                <div><strong>Headlines:</strong>
+                  <ol style={{ margin: '4px 0 0 20px', fontSize: 13 }}>
+                    {row.generated.headlines.map((h, i) => <li key={i}>{h}</li>)}
+                  </ol>
+                </div>
+              )}
+              {row.generated.descriptions && (
+                <div><strong>Descriptions:</strong>
+                  <ol style={{ margin: '4px 0 0 20px', fontSize: 13 }}>
+                    {row.generated.descriptions.map((d, i) => <li key={i}>{d}</li>)}
+                  </ol>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+        {row.error && <div style={{ color: '#c00', marginTop: 12 }}>Error: {row.error}</div>}
+        {!row.site && !row.generated && !row.error && <div style={muted}>Chưa parse hoặc generate.</div>}
+      </div>
+    </div>
+  );
+}
+
+function SamplesModal({
+  tab, setTab, samples, onSave, onClose,
+}: {
+  tab: 'physical' | 'saas';
+  setTab: (t: 'physical' | 'saas') => void;
+  samples: Record<'physical' | 'saas', string>;
+  onSave: (next: Record<'physical' | 'saas', string>) => void;
+  onClose: () => void;
+}) {
+  const [local, setLocal] = useState(samples);
+  const currentText = local[tab];
+  const lines = currentText.split('\n').filter((l) => l.trim());
+  const invalid = lines.filter((l) => l.length > 30);
+
+  return (
+    <div style={modalOverlay} onClick={onClose}>
+      <div style={{ ...modalBox, maxWidth: 720 }} onClick={(e) => e.stopPropagation()}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <h3 style={{ margin: 0 }}>Sample headlines</h3>
+          <button type="button" onClick={onClose} style={btnSm}>✕</button>
+        </div>
+        <div style={{ display: 'flex', gap: 4, marginBottom: 12 }}>
+          <button type="button" onClick={() => setTab('physical')} style={{ ...btn, background: tab === 'physical' ? '#188038' : '#eee', color: tab === 'physical' ? 'white' : '#333' }}>PHYSICAL PRODUCT</button>
+          <button type="button" onClick={() => setTab('saas')} style={{ ...btn, background: tab === 'saas' ? '#188038' : '#eee', color: tab === 'saas' ? 'white' : '#333' }}>AI SAAS DIGITAL PRODUCT</button>
+        </div>
+        <div style={{ fontSize: 12, marginBottom: 6, color: '#374151' }}>Mỗi dòng 1 headline · dùng <strong>XXXX</strong> làm chỗ thay brand · mỗi dòng ≤ 30 ký tự</div>
+        <textarea
+          value={currentText}
+          onChange={(e) => setLocal({ ...local, [tab]: e.target.value })}
+          rows={14}
+          spellCheck={false}
+          style={{ ...inp, fontFamily: 'monospace', fontSize: 13 }}
+        />
+        {invalid.length > 0 && (
+          <div style={{ background: '#fef2f2', color: '#991b1b', padding: 8, borderRadius: 4, marginTop: 8, fontSize: 12 }}>
+            ⚠ {invalid.length} dòng vượt 30 ký tự — sẽ bị cắt khi gen.
+          </div>
+        )}
+        <div style={{ display: 'flex', gap: 8, marginTop: 12, justifyContent: 'flex-end' }}>
+          <button type="button" onClick={() => setLocal(DEFAULT_SAMPLES)} style={btn}>Khôi phục mặc định</button>
+          <button type="button" onClick={() => onSave(local)} style={btnPrimary}>💾 Lưu</button>
         </div>
       </div>
     </div>
   );
 }
+
+const pageWrap: React.CSSProperties = { padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 };
+const topRow: React.CSSProperties = { display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' };
+const panel: React.CSSProperties = { background: 'white', border: '1px solid #e5e7eb', borderRadius: 8, padding: 16 };
+const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 700, marginBottom: 10, color: '#0d5b2b', textTransform: 'uppercase', letterSpacing: 0.5 };
+const configGrid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 };
+const inp: React.CSSProperties = { padding: '6px 8px', border: '1px solid #d1d5db', borderRadius: 4, fontSize: 13, width: '100%' };
+const btn: React.CSSProperties = { padding: '8px 14px', background: '#f3f4f6', color: '#111', border: '1px solid #d1d5db', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500 };
+const btnPrimary: React.CSSProperties = { ...btn, background: '#188038', color: 'white', border: '1px solid #0d5b2b' };
+const btnDanger: React.CSSProperties = { ...btn, background: '#dc2626', color: 'white', border: '1px solid #991b1b' };
+const btnSm: React.CSSProperties = { ...btn, padding: '4px 8px', fontSize: 12 };
+const btnLink: React.CSSProperties = { background: 'transparent', border: 0, color: '#188038', textDecoration: 'underline', padding: 4 };
+const muted: React.CSSProperties = { color: '#6b7280', fontSize: 12 };
+const checkLabel: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer' };
+const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: '#374151' };
+const td: React.CSSProperties = { padding: '6px', verticalAlign: 'middle' };
+const modalOverlay: React.CSSProperties = { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 };
+const modalBox: React.CSSProperties = { background: 'white', borderRadius: 8, padding: 20, maxWidth: 640, width: '100%', maxHeight: '85vh', overflow: 'auto' };
