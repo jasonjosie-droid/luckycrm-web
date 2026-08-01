@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { Icon } from './icons';
 import type { NavSection } from './nav-data';
 
@@ -16,6 +17,12 @@ export default function RailNav({
   onSectionChange: (key: string) => void;
   onCollapseToggle: () => void;
 }) {
+  const router = useRouter();
+  function handleRailClick(s: NavSection) {
+    onSectionChange(s.key);
+    const first = s.items[0]?.href;
+    if (first) router.push(first);
+  }
   return (
     <aside className="gag-rail">
       <div className="gag-rail-items">
@@ -24,7 +31,7 @@ export default function RailNav({
             key={s.key}
             type="button"
             className={`gag-rail-item ${s.key === activeSection ? 'active' : ''}`}
-            onClick={() => onSectionChange(s.key)}
+            onClick={() => handleRailClick(s)}
             title={s.label}
           >
             <span className="gag-rail-icon-wrap">
