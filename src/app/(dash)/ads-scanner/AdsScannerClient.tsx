@@ -1,0 +1,423 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+
+type Mode = 'domain' | 'advertiser';
+type View = 'ads' | 'domains' | 'advertisers' | 'sessions';
+
+type AdCreative = {
+  id: string;
+  advertiserId: string;
+  advertiserName?: string | null;
+  domain?: string | null;
+  format: string;
+  firstShown?: string | null;
+  lastShown?: string | null;
+  daysRunning?: number | null;
+  imageUrl?: string | null;
+  region?: string | null;
+  isOwner: boolean;
+};
+
+type DomainAgg = { domain: string; creatives: number; firstShown?: string | null; lastShown?: string | null };
+type AdvertiserAgg = { advertiserId: string; advertiserName: string; creatives: number; firstShown?: string | null; lastShown?: string | null };
+type ScanSession = {
+  id: string; mode: string; targets: unknown; format: string; limit: number;
+  status: string; totalTargets: number; doneTargets: number; totalCreatives: number;
+  startedAt: string; finishedAt?: string | null; errorMessage?: string | null;
+};
+
+const FORMATS = ['ALL', 'TEXT', 'IMAGE', 'VIDEO'];
+const LIMITS = [{ v: '100', l: '100' }, { v: '500', l: '500' }, { v: '1000', l: '1.000' }, { v: '5000', l: '5.000' }, { v: '0', l: 'Tất cả' }];
+const COUNTRIES = [
+  { v: '', l: 'Mọi quốc gia' },
+  { v: 'US', l: 'US · United States' }, { v: 'GB', l: 'GB · United Kingdom' },
+  { v: 'DE', l: 'DE · Germany' }, { v: 'FR', l: 'FR · France' },
+  { v: 'VN', l: 'VN · Vietnam' }, { v: 'JP', l: 'JP · Japan' },
+  { v: 'AU', l: 'AU · Australia' }, { v: 'CA', l: 'CA · Canada' },
+];
+
+export default function AdsScannerClient() {
+  const [mode, setMode] = useState<Mode>('domain');
+  const [targetsInput, setTargetsInput] = useState('');
+  const [format, setFormat] = useState('ALL');
+  const [limit, setLimit] = useState('0');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [country, setCountry] = useState('');
+
+  const [scanning, setScanning] = useState(false);
+  const [batchProgress, setBatchProgress] = useState({ done: 0, total: 0 });
+  const [phase, setPhase] = useState('idle');
+  const [logs, setLogs] = useState<string[]>([]);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const [view, setView] = useState<View>('ads');
+  const [ads, setAds] = useState<AdCreative[]>([]);
+  const [domainsAgg, setDomainsAgg] = useState<DomainAgg[]>([]);
+  const [advertisersAgg, setAdvertisersAgg] = useState<AdvertiserAgg[]>([]);
+  const [sessions, setSessions] = useState<ScanSession[]>([]);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+
+  const [filterFormat, setFilterFormat] = useState('all');
+  const [activeDays, setActiveDays] = useState('');
+  const [newDays, setNewDays] = useState('');
+  const [onlyNew, setOnlyNew] = useState(false);
+  const [searchFilter, setSearchFilter] = useState('');
+
+  const [loadingResults, setLoadingResults] = useState(false);
+
+  const addLog = (m: string) => setLogs((p) => [...p.slice(-299), `${new Date().toLocaleTimeString()} ${m}`]);
+
+  async function loadResults() {
+    if (view === 'sessions') {
+      const res = await fetch('/api/ads-scanner/sessions');
+      const data = await res.json();
+      if (data.ok) setSessions(data.items);
+      return;
+    }
+    setLoadingResults(true);
+    try {
+      const p = new URLSearchParams();
+      p.set('view', view);
+      if (filterFormat !== 'all') p.set('format', filterFormat);
+      if (activeDays) p.set('activeDays', activeDays);
+      if (newDays) p.set('newDays', newDays);
+      if (onlyNew) p.set('onlyNew', '1');
+      if (searchFilter) p.set('q', searchFilter);
+      const res = await fetch(`/api/ads-scanner/creatives?${p}`);
+      const data = await res.json();
+      if (data.ok) {
+        if (view === 'ads') setAds(data.items);
+        else if (view === 'domains') setDomainsAgg(data.items);
+        else if (view === 'advertisers') setAdvertisersAgg(data.items);
+      }
+    } finally { setLoadingResults(false); }
+  }
+
+  useEffect(() => { loadResults(); setSelected(new Set()); /* eslint-disable-next-line */ }, [view, filterFormat, activeDays, newDays, onlyNew, searchFilter]);
+
+  async function startScan() {
+    const targets = targetsInput.split(/[\r\n,;]+/).map((s) => s.trim()).filter(Boolean);
+    if (!targets.length) { addLog('Nhập ít nhất 1 target.'); return; }
+    setScanning(true);
+    setBatchProgress({ done: 0, total: targets.length });
+    setPhase('starting');
+    setLogs([]);
+    abortRef.current = new AbortController();
+    try {
+      const res = await fetch('/api/ads-scanner/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode, targets, format, limit: Number(limit), startDate, endDate, country }),
+        signal: abortRef.current.signal,
+      });
+      if (!res.ok || !res.body) { addLog(`HTTP ${res.status}`); setScanning(false); return; }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const parts = buffer.split('\n\n');
+        buffer = parts.pop() || '';
+        for (const part of parts) {
+          if (!part.startsWith('data:')) continue;
+          try {
+            const ev = JSON.parse(part.slice(5).trim()) as { type?: string; [k: string]: unknown };
+            handleSse(ev);
+          } catch { /* skip */ }
+        }
+      }
+    } catch (err) {
+      const msg = (err as Error).message;
+      if (msg !== 'The operation was aborted.') addLog(`Error: ${msg}`);
+    } finally {
+      setScanning(false);
+      setPhase('idle');
+      loadResults();
+    }
+  }
+
+  function handleSse(ev: { type?: string; [k: string]: unknown }) {
+    if (ev.type === 'session') { setPhase(`session ${String(ev.sessionId).slice(0, 8)}`); addLog(`▶ Session ${ev.sessionId}`); }
+    else if (ev.type === 'target-start') { setPhase(`Scanning ${ev.target}`); addLog(`🔍 ${ev.target}`); }
+    else if (ev.type === 'target-done') { addLog(`✅ ${ev.target}: ${ev.creatives} creatives, ${ev.owners} owners`); }
+    else if (ev.type === 'target-error') { addLog(`❌ ${ev.target}: ${ev.error}`); }
+    else if (ev.type === 'progress') { setBatchProgress({ done: Number(ev.done) || 0, total: Number(ev.total) || 0 }); }
+    else if (ev.type === 'status') { addLog(String(ev.message || '')); }
+    else if (ev.type === 'done') { addLog(`✅ Done. Total ${ev.totalCreatives} creatives across ${ev.doneTargets} targets.`); }
+    else if (ev.type === 'error') { addLog(`ERROR: ${ev.message}`); }
+  }
+
+  function cancel() { abortRef.current?.abort(); addLog('⏹ Đã dừng.'); }
+
+  function toggle(id: string) {
+    const s = new Set(selected);
+    s.has(id) ? s.delete(id) : s.add(id);
+    setSelected(s);
+  }
+  function toggleAll(items: Array<{ id?: string; domain?: string | null; advertiserId?: string }>, v: boolean) {
+    const s = new Set<string>();
+    if (v) for (const it of items) s.add(it.id || it.domain || it.advertiserId || '');
+    setSelected(s);
+  }
+
+  async function sendSelectedToSpyHub(kind: 'domains' | 'advertisers') {
+    if (kind === 'domains') {
+      const domains = view === 'ads'
+        ? [...new Set(ads.filter((a) => selected.has(a.id)).map((a) => a.domain).filter(Boolean))] as string[]
+        : domainsAgg.filter((d) => selected.has(d.domain)).map((d) => d.domain);
+      if (!domains.length) { alert('Chọn ít nhất 1 domain.'); return; }
+      const res = await fetch('/api/spy-hub/domains', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ domains, source: 'ads_scanner' }),
+      });
+      const data = await res.json();
+      alert(data.ok ? `✅ Đã gửi ${data.created.length} domain sang SpyHub (${data.skipped.length} skipped).` : `Error: ${data.error}`);
+    } else {
+      const items = advertisersAgg.filter((a) => selected.has(a.advertiserId)).map((a) => ({
+        advertiserId: a.advertiserId, advertiserName: a.advertiserName,
+      }));
+      if (!items.length) { alert('Chọn ít nhất 1 advertiser.'); return; }
+      const res = await fetch('/api/spy-hub/advertisers', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items, source: 'ads_scanner' }),
+      });
+      const data = await res.json();
+      alert(data.ok ? `✅ Đã gửi ${data.created.length} advertiser sang SpyHub.` : `Error: ${data.error}`);
+    }
+  }
+
+  const selectedDomainsForCampaign = view === 'ads'
+    ? [...new Set(ads.filter((a) => selected.has(a.id)).map((a) => a.domain).filter(Boolean))] as string[]
+    : domainsAgg.filter((d) => selected.has(d.domain)).map((d) => d.domain);
+  const bulkCampaignHref = selectedDomainsForCampaign.length
+    ? `/campaigns/bulk-generator?domains=${encodeURIComponent(selectedDomainsForCampaign.join('\n'))}`
+    : '/campaigns/bulk-generator';
+  const trafficHref = selectedDomainsForCampaign.length
+    ? `/traffic-analysis?domains=${encodeURIComponent(selectedDomainsForCampaign.join(','))}`
+    : '/traffic-analysis';
+
+  return (
+    <div style={{ padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
+        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>🔍 Ads Scanner</h1>
+        <span style={muted}>Google Ads Transparency scanner · Port LuckyAds trackerModule</span>
+      </div>
+
+      <div style={panel}>
+        <div style={sectionTitle}>Bắt đầu scan</div>
+        <div style={{ display: 'flex', gap: 4, marginBottom: 8 }}>
+          <TabBtn active={mode === 'domain'} onClick={() => setMode('domain')}>Domain</TabBtn>
+          <TabBtn active={mode === 'advertiser'} onClick={() => setMode('advertiser')}>Advertiser</TabBtn>
+        </div>
+        <textarea value={targetsInput} onChange={(e) => setTargetsInput(e.target.value)} rows={4}
+          placeholder={mode === 'domain' ? 'heygen.com\nexample.com' : 'AR12345678\nAR98765432'}
+          style={{ ...inp, fontFamily: 'monospace', fontSize: 13 }} />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginTop: 10 }}>
+          <Field label="Format"><select value={format} onChange={(e) => setFormat(e.target.value)} style={inp} disabled={mode === 'advertiser'}>{FORMATS.map((f) => <option key={f}>{f}</option>)}</select></Field>
+          <Field label="Giới hạn"><select value={limit} onChange={(e) => setLimit(e.target.value)} style={inp}>{LIMITS.map((l) => <option key={l.v} value={l.v}>{l.l}</option>)}</select></Field>
+          <Field label="Từ ngày (DD/MM/YYYY)"><input value={startDate} onChange={(e) => setStartDate(e.target.value)} placeholder="01/01/2026" style={inp} disabled={mode === 'advertiser'} /></Field>
+          <Field label="Đến ngày (DD/MM/YYYY)"><input value={endDate} onChange={(e) => setEndDate(e.target.value)} placeholder="31/12/2026" style={inp} disabled={mode === 'advertiser'} /></Field>
+          <Field label="Country"><select value={country} onChange={(e) => setCountry(e.target.value)} style={inp} disabled={mode === 'advertiser'}>{COUNTRIES.map((c) => <option key={c.v} value={c.v}>{c.l}</option>)}</select></Field>
+        </div>
+        {mode === 'advertiser' && <div style={{ ...muted, marginTop: 6 }}>Advertiser scan luôn lấy toàn bộ; Format/date/country chỉ áp dụng Domain.</div>}
+        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+          <button type="button" onClick={startScan} disabled={scanning || !targetsInput.trim()} style={btnPrimary}>Scan tất cả</button>
+          {scanning && <button type="button" onClick={cancel} style={btnDanger}>⏹ STOP</button>}
+          <span style={{ flex: 1 }} />
+          <span style={{ ...muted, alignSelf: 'center' }}>Phase: <strong>{phase}</strong></span>
+        </div>
+      </div>
+
+      {(scanning || batchProgress.total > 0) && (
+        <div style={panel}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, fontSize: 13 }}>
+            <strong>Scan Console</strong>
+            <span style={muted}>{batchProgress.done}/{batchProgress.total} target</span>
+          </div>
+          <div style={{ height: 8, background: '#eee', borderRadius: 4, overflow: 'hidden', marginBottom: 8 }}>
+            <div style={{ height: '100%', width: `${batchProgress.total ? (batchProgress.done / batchProgress.total * 100) : 0}%`, background: '#188038', transition: 'width 0.2s' }} />
+          </div>
+          <div style={{ background: '#0b1120', color: '#7ee6a1', padding: 10, fontFamily: 'monospace', fontSize: 11, height: 200, overflow: 'auto', borderRadius: 6 }}>
+            {logs.map((l, i) => <div key={i}>{l}</div>)}
+          </div>
+        </div>
+      )}
+
+      <div style={panel}>
+        <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid #e5e7eb', marginBottom: 12 }}>
+          <TabBtn active={view === 'ads'} onClick={() => setView('ads')}>Ads</TabBtn>
+          <TabBtn active={view === 'domains'} onClick={() => setView('domains')}>Domains</TabBtn>
+          <TabBtn active={view === 'advertisers'} onClick={() => setView('advertisers')}>Advertisers</TabBtn>
+          <TabBtn active={view === 'sessions'} onClick={() => setView('sessions')}>Scan history</TabBtn>
+        </div>
+
+        {view !== 'sessions' && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+            <select value={filterFormat} onChange={(e) => setFilterFormat(e.target.value)} style={inp}>
+              <option value="all">Mọi format</option>
+              <option value="text">TEXT</option><option value="image">IMAGE</option><option value="video">VIDEO</option>
+            </select>
+            <input value={activeDays} onChange={(e) => setActiveDays(e.target.value)} placeholder="Active ≤ ngày" type="number" min={0} style={{ ...inp, width: 130 }} />
+            <label style={checkLabel}><input type="checkbox" checked={onlyNew} onChange={(e) => setOnlyNew(e.target.checked)} /> Chỉ mới</label>
+            <input value={newDays} onChange={(e) => setNewDays(e.target.value)} placeholder="New ≤ ngày" type="number" min={0} disabled={!onlyNew} style={{ ...inp, width: 130 }} />
+            <input value={searchFilter} onChange={(e) => setSearchFilter(e.target.value)} placeholder="Tìm domain/advertiser..." style={{ ...inp, flex: 1, minWidth: 200 }} />
+            <span style={{ flex: 1 }} />
+            {(view === 'ads' || view === 'domains') && (
+              <>
+                <button type="button" onClick={() => sendSelectedToSpyHub('domains')} disabled={!selected.size} style={btn}>📌 SpyHub ({selected.size})</button>
+                <Link href={trafficHref} style={selectedDomainsForCampaign.length ? btnPrimary : btnDisabled}>📊 Traffic</Link>
+                <Link href={bulkCampaignHref} style={selectedDomainsForCampaign.length ? btnPrimary : btnDisabled}>🚀 Bulk Campaign</Link>
+              </>
+            )}
+            {view === 'advertisers' && (
+              <button type="button" onClick={() => sendSelectedToSpyHub('advertisers')} disabled={!selected.size} style={btnPrimary}>📌 Gửi {selected.size} advertiser sang SpyHub</button>
+            )}
+          </div>
+        )}
+
+        {view === 'ads' && (
+          <table style={tableStyle}>
+            <thead><tr style={tableHead}>
+              <th style={th}><input type="checkbox" checked={ads.length > 0 && selected.size === ads.length} onChange={(e) => toggleAll(ads, e.target.checked)} /></th>
+              <th style={th}>Domain</th><th style={th}>Advertiser</th><th style={th}>Format</th><th style={th}>First</th><th style={th}>Last</th><th style={th}>Days</th><th style={th}>Owner</th>
+            </tr></thead>
+            <tbody>
+              {loadingResults && <tr><td colSpan={8} style={emptyRow}>Đang tải...</td></tr>}
+              {!loadingResults && ads.length === 0 && <tr><td colSpan={8} style={emptyRow}>Chưa có creative. Scan để lấy dữ liệu.</td></tr>}
+              {ads.map((a) => (
+                <tr key={a.id} style={{ borderBottom: '1px solid #eee' }}>
+                  <td style={td}><input type="checkbox" checked={selected.has(a.id)} onChange={() => toggle(a.id)} /></td>
+                  <td style={{ ...td, fontFamily: 'monospace' }}>{a.domain || '—'}</td>
+                  <td style={td}>{a.advertiserName || '—'}</td>
+                  <td style={td}><FormatBadge f={a.format} /></td>
+                  <td style={{ ...td, fontSize: 12 }}>{a.firstShown ? new Date(a.firstShown).toLocaleDateString('vi-VN') : '—'}</td>
+                  <td style={{ ...td, fontSize: 12 }}>{a.lastShown ? new Date(a.lastShown).toLocaleDateString('vi-VN') : '—'}</td>
+                  <td style={{ ...td, textAlign: 'right' }}>{a.daysRunning ?? '—'}</td>
+                  <td style={td}>{a.isOwner ? '✅' : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+
+        {view === 'domains' && (
+          <table style={tableStyle}>
+            <thead><tr style={tableHead}>
+              <th style={th}><input type="checkbox" checked={domainsAgg.length > 0 && selected.size === domainsAgg.length} onChange={(e) => toggleAll(domainsAgg.map((d) => ({ domain: d.domain })), e.target.checked)} /></th>
+              <th style={th}>Domain</th><th style={th}>Creatives</th><th style={th}>First</th><th style={th}>Last</th>
+            </tr></thead>
+            <tbody>
+              {loadingResults && <tr><td colSpan={5} style={emptyRow}>Đang tải...</td></tr>}
+              {!loadingResults && domainsAgg.length === 0 && <tr><td colSpan={5} style={emptyRow}>Chưa có domain.</td></tr>}
+              {domainsAgg.map((d) => (
+                <tr key={d.domain} style={{ borderBottom: '1px solid #eee' }}>
+                  <td style={td}><input type="checkbox" checked={selected.has(d.domain)} onChange={() => toggle(d.domain)} /></td>
+                  <td style={{ ...td, fontFamily: 'monospace' }}>{d.domain}</td>
+                  <td style={{ ...td, textAlign: 'right' }}>{d.creatives}</td>
+                  <td style={{ ...td, fontSize: 12 }}>{d.firstShown ? new Date(d.firstShown).toLocaleDateString('vi-VN') : '—'}</td>
+                  <td style={{ ...td, fontSize: 12 }}>{d.lastShown ? new Date(d.lastShown).toLocaleDateString('vi-VN') : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+
+        {view === 'advertisers' && (
+          <table style={tableStyle}>
+            <thead><tr style={tableHead}>
+              <th style={th}><input type="checkbox" checked={advertisersAgg.length > 0 && selected.size === advertisersAgg.length} onChange={(e) => toggleAll(advertisersAgg.map((a) => ({ advertiserId: a.advertiserId })), e.target.checked)} /></th>
+              <th style={th}>Advertiser</th><th style={th}>ID</th><th style={th}>Creatives</th><th style={th}>Last</th>
+            </tr></thead>
+            <tbody>
+              {loadingResults && <tr><td colSpan={5} style={emptyRow}>Đang tải...</td></tr>}
+              {!loadingResults && advertisersAgg.length === 0 && <tr><td colSpan={5} style={emptyRow}>Chưa có advertiser.</td></tr>}
+              {advertisersAgg.map((a) => (
+                <tr key={a.advertiserId} style={{ borderBottom: '1px solid #eee' }}>
+                  <td style={td}><input type="checkbox" checked={selected.has(a.advertiserId)} onChange={() => toggle(a.advertiserId)} /></td>
+                  <td style={{ ...td, fontWeight: 600 }}>{a.advertiserName || '—'}</td>
+                  <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{a.advertiserId}</td>
+                  <td style={{ ...td, textAlign: 'right' }}>{a.creatives}</td>
+                  <td style={{ ...td, fontSize: 12 }}>{a.lastShown ? new Date(a.lastShown).toLocaleDateString('vi-VN') : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+
+        {view === 'sessions' && (
+          <table style={tableStyle}>
+            <thead><tr style={tableHead}>
+              <th style={th}>Session</th><th style={th}>Mode</th><th style={th}>Targets</th><th style={th}>Format</th>
+              <th style={th}>Status</th><th style={th}>Creatives</th><th style={th}>Started</th><th style={th}>Duration</th>
+            </tr></thead>
+            <tbody>
+              {sessions.length === 0 && <tr><td colSpan={8} style={emptyRow}>Chưa có scan history.</td></tr>}
+              {sessions.map((s) => {
+                const dur = s.finishedAt ? Math.round((new Date(s.finishedAt).getTime() - new Date(s.startedAt).getTime()) / 1000) : null;
+                return (
+                  <tr key={s.id} style={{ borderBottom: '1px solid #eee' }}>
+                    <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{s.id.slice(0, 8)}</td>
+                    <td style={td}>{s.mode}</td>
+                    <td style={{ ...td, textAlign: 'right' }}>{s.doneTargets}/{s.totalTargets}</td>
+                    <td style={td}><FormatBadge f={s.format.toLowerCase()} /></td>
+                    <td style={td}><StatusBadge status={s.status} /></td>
+                    <td style={{ ...td, textAlign: 'right' }}>{s.totalCreatives}</td>
+                    <td style={{ ...td, fontSize: 12 }}>{new Date(s.startedAt).toLocaleString('vi-VN')}</td>
+                    <td style={{ ...td, fontSize: 12 }}>{dur !== null ? `${dur}s` : '—'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>{label}</span>{children}</label>;
+}
+function TabBtn({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return <button type="button" onClick={onClick} style={{
+    padding: '8px 14px', background: active ? '#188038' : 'transparent', color: active ? 'white' : '#374151',
+    border: 0, borderBottom: active ? '2px solid #188038' : '2px solid transparent',
+    fontWeight: active ? 700 : 500, cursor: 'pointer', fontSize: 13, borderRadius: 4,
+  }}>{children}</button>;
+}
+function FormatBadge({ f }: { f: string }) {
+  const map: Record<string, string> = { text: '#dbeafe', image: '#fce7f3', video: '#fef3c7' };
+  const fg: Record<string, string> = { text: '#1e40af', image: '#9d174d', video: '#92400e' };
+  return <span style={{ padding: '2px 6px', borderRadius: 4, background: map[f] || '#eee', color: fg[f] || '#333', fontSize: 10, fontWeight: 600 }}>{f?.toUpperCase()}</span>;
+}
+function StatusBadge({ status }: { status: string }) {
+  const map: Record<string, { bg: string; fg: string }> = {
+    running: { bg: '#dbeafe', fg: '#1e40af' },
+    done: { bg: '#e6f4ea', fg: '#0d5b2b' },
+    cancelled: { bg: '#fef3c7', fg: '#92400e' },
+    error: { bg: '#fee2e2', fg: '#991b1b' },
+    paused: { bg: '#eee', fg: '#374151' },
+  };
+  const s = map[status] || { bg: '#eee', fg: '#333' };
+  return <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{status}</span>;
+}
+
+const panel: React.CSSProperties = { background: 'white', border: '1px solid #e5e7eb', borderRadius: 8, padding: 16 };
+const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 700, marginBottom: 10, color: '#0d5b2b', textTransform: 'uppercase', letterSpacing: 0.5 };
+const inp: React.CSSProperties = { padding: '6px 8px', border: '1px solid #d1d5db', borderRadius: 4, fontSize: 13 };
+const btn: React.CSSProperties = { padding: '8px 14px', background: '#f3f4f6', color: '#111', border: '1px solid #d1d5db', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
+const btnPrimary: React.CSSProperties = { ...btn, background: '#188038', color: 'white', border: '1px solid #0d5b2b' };
+const btnDanger: React.CSSProperties = { ...btn, background: '#dc2626', color: 'white', border: '1px solid #991b1b' };
+const btnDisabled: React.CSSProperties = { ...btn, background: '#e5e7eb', color: '#9ca3af', cursor: 'not-allowed', pointerEvents: 'none' };
+const muted: React.CSSProperties = { color: '#6b7280', fontSize: 12 };
+const checkLabel: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer' };
+const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: '#374151' };
+const td: React.CSSProperties = { padding: '6px', verticalAlign: 'middle' };
+const tableStyle: React.CSSProperties = { width: '100%', borderCollapse: 'collapse', fontSize: 13 };
+const tableHead: React.CSSProperties = { background: '#f5f7fb' };
+const emptyRow: React.CSSProperties = { padding: 20, textAlign: 'center', color: '#666' };
