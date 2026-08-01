@@ -33,8 +33,16 @@ export const SECTIONS: NavSection[] = [
       { href: '/campaigns/overview', label: 'Overview' },
       { href: '/campaigns', label: 'Campaigns list' },
       { href: '/campaigns/bulk-generator', label: 'Bulk generator', badge: 'NEW' },
-      { href: '/spy', label: 'Spy ads', badge: 'NEW' },
       { href: '/projects', label: 'Projects' },
+    ],
+  },
+  {
+    key: 'metaspy', icon: 'search', label: 'MetaSpy',
+    items: [
+      { href: '/ads-scanner', label: 'Ads Scanner', badge: 'NEW' },
+      { href: '/traffic-analysis', label: 'Traffic Analysis', badge: 'NEW' },
+      { href: '/affiliate-programs', label: 'Affiliate Programs', badge: 'NEW' },
+      { href: '/spy-hub', label: 'SpyHub', badge: 'NEW' },
     ],
   },
   {
