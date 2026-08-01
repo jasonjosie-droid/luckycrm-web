@@ -1339,6 +1339,77 @@ model CrawlerToken {
   @@index([platform, active])
 }
 
+// SpyDomain — SpyHub domain library (P7 scope 3, module SpyHub tab "Domain library").
+// Source: manual add / context-menu extension / auto from Ads Scanner sendSpyhub / from Traffic Analysis.
+model SpyDomain {
+  id        String   @id @default(cuid())
+  domain    String   @unique
+  source    String // "manual" | "extension" | "ads_scanner" | "traffic" | "affiliate"
+  notes     String?  @db.Text
+  metadata  Json?
+  addedBy   Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([source])
+  @@index([createdAt])
+}
+
+// SpyAdvertiser — SpyHub advertiser library (P7 scope 3, module SpyHub tab "Advertisers library").
+// Google Ads Transparency advertiser_id + country.
+model SpyAdvertiser {
+  id            String   @id @default(cuid())
+  advertiserId  String
+  advertiserName String
+  country       String? // ISO-3166 alpha-2
+  source        String   @default("ads_scanner")
+  metadata      Json?
+  addedBy       Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([advertiserId, country])
+  @@index([advertiserName])
+}
+
+// AdsScanSession — Ads Scanner scan history (P7 scope 3, module Ads Scanner tab "Scan history").
+// mode: "domain" | "advertiser". targets = list domain/advertiserId. Kết quả link tới AdCreative.
+model AdsScanSession {
+  id             String   @id @default(cuid())
+  mode           String // "domain" | "advertiser"
+  targets        Json // string[]
+  format         String   @default("ALL") // "ALL" | "TEXT" | "IMAGE" | "VIDEO"
+  limit          Int      @default(0) // 0 = unlimited
+  startDate      String? // "DD/MM/YYYY"
+  endDate        String? // "DD/MM/YYYY"
+  country        String? // ISO-3166
+  status         String   @default("running") // "running" | "paused" | "done" | "cancelled" | "error"
+  totalTargets   Int      @default(0)
+  doneTargets    Int      @default(0)
+  totalCreatives Int      @default(0)
+  errorMessage   String?  @db.Text
+  triggeredBy    Int
+  startedAt      DateTime @default(now())
+  finishedAt     DateTime?
+
+  @@index([status])
+  @@index([startedAt])
+  @@index([triggeredBy])
+}
+
+// TrafficBatch — Traffic Analysis batch grouping (P7 scope 3, module Traffic Analysis).
+// Chứa list domain, dùng để switch giữa các phân tích khác nhau.
+model TrafficBatch {
+  id          String   @id @default(cuid())
+  name        String
+  domains     Json // string[]
+  createdBy   Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([createdBy])
+}
+
 // CampaignBatchJob — Gemini batch mode job persistence (P7.F.3, resume qua restart)
 model CampaignBatchJob {
   id               String    @id @default(cuid())
