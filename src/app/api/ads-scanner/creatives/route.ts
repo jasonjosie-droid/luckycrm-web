@@ -1,5 +1,5 @@
-// Ads Scanner — list AdCreative filtered by domain/advertiserId/format/days.
-// View mode: 'ads' | 'domains' | 'advertisers' (aggregated).
+// Ads Scanner — list AdCreative filtered + Winner/VIP filter + pagination + delete.
+// View mode: 'ads' | 'domains' | 'advertisers'.
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
@@ -19,19 +19,34 @@ export async function GET(req: NextRequest) {
   const activeDays = Number(p.get('activeDays')) || 0;
   const newDays = Number(p.get('newDays')) || 0;
   const onlyNew = p.get('onlyNew') === '1';
+  const statusMode = p.get('statusMode') || 'all'; // all|active|new|winner|vip
+  const winnerDays = Number(p.get('winnerDays')) || 30;
+  const vipAds = Number(p.get('vipAds')) || 5;
+  const vipDays = Number(p.get('vipDays')) || 60;
   const search = p.get('q')?.trim().toLowerCase();
-  const limit = Math.min(Number(p.get('limit')) || 200, 1000);
+  const limit = Math.min(Number(p.get('limit')) || 100, 1000);
+  const page = Math.max(Number(p.get('page')) || 1, 1);
+  const skip = (page - 1) * limit;
+  const advertiserFilter = p.get('advertiserId');
 
   const where: Record<string, unknown> = {};
   if (format && format !== 'all') where.format = format.toLowerCase();
-  if (activeDays > 0) {
+  if (advertiserFilter) where.advertiserId = advertiserFilter;
+
+  // Status mode filters
+  if (statusMode === 'active' && activeDays > 0) {
     const cutoff = new Date(Date.now() - activeDays * 24 * 60 * 60 * 1000);
     where.lastShown = { gte: cutoff };
+  } else if (statusMode === 'new' || (onlyNew && newDays > 0)) {
+    const nDays = statusMode === 'new' ? (newDays || 7) : newDays;
+    if (nDays > 0) {
+      const cutoff = new Date(Date.now() - nDays * 24 * 60 * 60 * 1000);
+      where.firstShown = { gte: cutoff };
+    }
+  } else if (statusMode === 'winner') {
+    where.daysRunning = { gte: winnerDays };
   }
-  if (onlyNew && newDays > 0) {
-    const cutoff = new Date(Date.now() - newDays * 24 * 60 * 60 * 1000);
-    where.firstShown = { gte: cutoff };
-  }
+
   if (search) {
     where.OR = [
       { domain: { contains: search, mode: 'insensitive' } },
@@ -40,12 +55,11 @@ export async function GET(req: NextRequest) {
   }
 
   if (view === 'ads') {
-    const items = await prisma.adCreative.findMany({
-      where,
-      orderBy: { lastShown: 'desc' },
-      take: limit,
-    });
-    return NextResponse.json({ ok: true, items });
+    const [items, total] = await Promise.all([
+      prisma.adCreative.findMany({ where, orderBy: { lastShown: 'desc' }, take: limit, skip }),
+      prisma.adCreative.count({ where }),
+    ]);
+    return NextResponse.json({ ok: true, items, total, page, limit });
   }
 
   if (view === 'domains') {
@@ -57,6 +71,7 @@ export async function GET(req: NextRequest) {
       _min: { firstShown: true },
       orderBy: { _count: { creativeId: 'desc' } },
       take: limit,
+      skip,
     });
     const items = rows.map((r) => ({
       domain: r.domain,
@@ -64,11 +79,11 @@ export async function GET(req: NextRequest) {
       firstShown: r._min.firstShown,
       lastShown: r._max.lastShown,
     }));
-    return NextResponse.json({ ok: true, items });
+    return NextResponse.json({ ok: true, items, total: items.length, page, limit });
   }
 
   if (view === 'advertisers') {
-    const rows = await prisma.adCreative.groupBy({
+    let rows = await prisma.adCreative.groupBy({
       by: ['advertiserId', 'advertiserName'],
       where,
       _count: { creativeId: true },
@@ -76,7 +91,13 @@ export async function GET(req: NextRequest) {
       _min: { firstShown: true },
       orderBy: { _count: { creativeId: 'desc' } },
       take: limit,
+      skip,
     });
+    // VIP filter: post-group filter (creatives >= vipAds AND lastShown >= vipDays ago)
+    if (statusMode === 'vip') {
+      const cutoff = new Date(Date.now() - vipDays * 24 * 60 * 60 * 1000);
+      rows = rows.filter((r) => r._count.creativeId >= vipAds && r._max.lastShown && r._max.lastShown >= cutoff);
+    }
     const items = rows.map((r) => ({
       advertiserId: r.advertiserId,
       advertiserName: r.advertiserName,
@@ -84,8 +105,27 @@ export async function GET(req: NextRequest) {
       firstShown: r._min.firstShown,
       lastShown: r._max.lastShown,
     }));
-    return NextResponse.json({ ok: true, items });
+    return NextResponse.json({ ok: true, items, total: items.length, page, limit });
   }
 
   return NextResponse.json({ ok: false, error: 'invalid view' }, { status: 400 });
+}
+
+// Bulk delete: ?all=1 (danger) hoặc body {domains: []} / {advertiserIds: []}
+export async function DELETE(req: NextRequest) {
+  const session = await getSession();
+  const auth = checkCrawlApiRole('trigger', session);
+  if (auth instanceof Response) return auth;
+  const p = req.nextUrl.searchParams;
+  if (p.get('all') === '1') {
+    const r = await prisma.adCreative.deleteMany({});
+    return NextResponse.json({ ok: true, deleted: r.count });
+  }
+  const body = await req.json().catch(() => null) as { domains?: string[]; advertiserIds?: string[] } | null;
+  const where: Record<string, unknown> = {};
+  if (body?.domains?.length) where.domain = { in: body.domains };
+  else if (body?.advertiserIds?.length) where.advertiserId = { in: body.advertiserIds };
+  else return NextResponse.json({ ok: false, error: 'missing filter' }, { status: 400 });
+  const r = await prisma.adCreative.deleteMany({ where });
+  return NextResponse.json({ ok: true, deleted: r.count });
 }

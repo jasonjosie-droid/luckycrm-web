@@ -5,21 +5,14 @@ import Link from 'next/link';
 
 type Mode = 'domain' | 'advertiser';
 type View = 'ads' | 'domains' | 'advertisers' | 'sessions';
+type StatusMode = 'all' | 'active' | 'new' | 'winner' | 'vip';
 
 type AdCreative = {
-  id: string;
-  advertiserId: string;
-  advertiserName?: string | null;
-  domain?: string | null;
-  format: string;
-  firstShown?: string | null;
-  lastShown?: string | null;
-  daysRunning?: number | null;
-  imageUrl?: string | null;
-  region?: string | null;
-  isOwner: boolean;
+  id: string; advertiserId: string; advertiserName?: string | null;
+  domain?: string | null; format: string;
+  firstShown?: string | null; lastShown?: string | null; daysRunning?: number | null;
+  imageUrl?: string | null; region?: string | null; isOwner: boolean;
 };
-
 type DomainAgg = { domain: string; creatives: number; firstShown?: string | null; lastShown?: string | null };
 type AdvertiserAgg = { advertiserId: string; advertiserName: string; creatives: number; firstShown?: string | null; lastShown?: string | null };
 type ScanSession = {
@@ -30,6 +23,7 @@ type ScanSession = {
 
 const FORMATS = ['ALL', 'TEXT', 'IMAGE', 'VIDEO'];
 const LIMITS = [{ v: '100', l: '100' }, { v: '500', l: '500' }, { v: '1000', l: '1.000' }, { v: '5000', l: '5.000' }, { v: '0', l: 'Tất cả' }];
+const PAGE_SIZES = ['100', '200', '300', '400', '500', 'all'];
 const COUNTRIES = [
   { v: '', l: 'Mọi quốc gia' },
   { v: 'US', l: 'US · United States' }, { v: 'GB', l: 'GB · United Kingdom' },
@@ -37,6 +31,28 @@ const COUNTRIES = [
   { v: 'VN', l: 'VN · Vietnam' }, { v: 'JP', l: 'JP · Japan' },
   { v: 'AU', l: 'AU · Australia' }, { v: 'CA', l: 'CA · Canada' },
 ];
+
+const STATUS_TABS: Array<{ v: StatusMode; l: string; hint: string }> = [
+  { v: 'all', l: 'Tất cả', hint: 'Không filter' },
+  { v: 'active', l: 'Đang chạy', hint: 'Last shown trong X ngày' },
+  { v: 'new', l: 'Mới Nhú', hint: 'First shown trong Y ngày' },
+  { v: 'winner', l: '🚀 Winner', hint: 'Days running ≥ N' },
+  { v: 'vip', l: '⭐ VIP', hint: 'Advertiser có ≥N creative & ≥M ngày (chỉ view Advertisers)' },
+];
+
+const LS_SCAN_CONFIG = 'lkcrm-ads-scanner-config';
+
+type ScanConfig = {
+  mode: Mode; format: string; limit: string; country: string;
+  startDate: string; endDate: string;
+};
+
+function loadScanPresets(): Record<string, ScanConfig> {
+  try { const s = localStorage.getItem(LS_SCAN_CONFIG); return s ? JSON.parse(s) : {}; } catch { return {}; }
+}
+function saveScanPresets(m: Record<string, ScanConfig>) {
+  try { localStorage.setItem(LS_SCAN_CONFIG, JSON.stringify(m)); } catch { /* noop */ }
+}
 
 export default function AdsScannerClient() {
   const [mode, setMode] = useState<Mode>('domain');
@@ -46,6 +62,7 @@ export default function AdsScannerClient() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [country, setCountry] = useState('');
+  const [presets, setPresets] = useState<Record<string, ScanConfig>>({});
 
   const [scanning, setScanning] = useState(false);
   const [batchProgress, setBatchProgress] = useState({ done: 0, total: 0 });
@@ -59,16 +76,26 @@ export default function AdsScannerClient() {
   const [advertisersAgg, setAdvertisersAgg] = useState<AdvertiserAgg[]>([]);
   const [sessions, setSessions] = useState<ScanSession[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [total, setTotal] = useState(0);
 
+  const [statusMode, setStatusMode] = useState<StatusMode>('all');
   const [filterFormat, setFilterFormat] = useState('all');
-  const [activeDays, setActiveDays] = useState('');
-  const [newDays, setNewDays] = useState('');
+  const [activeDays, setActiveDays] = useState('7');
+  const [newDays, setNewDays] = useState('7');
   const [onlyNew, setOnlyNew] = useState(false);
+  const [winnerDays, setWinnerDays] = useState('30');
+  const [vipAds, setVipAds] = useState('5');
+  const [vipDays, setVipDays] = useState('60');
+  const [advertiserFilter, setAdvertiserFilter] = useState('');
   const [searchFilter, setSearchFilter] = useState('');
 
+  const [pageSize, setPageSize] = useState('100');
+  const [page, setPage] = useState(1);
   const [loadingResults, setLoadingResults] = useState(false);
 
   const addLog = (m: string) => setLogs((p) => [...p.slice(-299), `${new Date().toLocaleTimeString()} ${m}`]);
+
+  useEffect(() => { setPresets(loadScanPresets()); }, []);
 
   async function loadResults() {
     if (view === 'sessions') {
@@ -81,22 +108,32 @@ export default function AdsScannerClient() {
     try {
       const p = new URLSearchParams();
       p.set('view', view);
+      p.set('statusMode', statusMode);
       if (filterFormat !== 'all') p.set('format', filterFormat);
       if (activeDays) p.set('activeDays', activeDays);
       if (newDays) p.set('newDays', newDays);
+      if (winnerDays) p.set('winnerDays', winnerDays);
+      if (vipAds) p.set('vipAds', vipAds);
+      if (vipDays) p.set('vipDays', vipDays);
       if (onlyNew) p.set('onlyNew', '1');
       if (searchFilter) p.set('q', searchFilter);
+      if (advertiserFilter) p.set('advertiserId', advertiserFilter);
+      const limitNum = pageSize === 'all' ? 1000 : pageSize;
+      p.set('limit', String(limitNum));
+      p.set('page', String(page));
       const res = await fetch(`/api/ads-scanner/creatives?${p}`);
       const data = await res.json();
       if (data.ok) {
         if (view === 'ads') setAds(data.items);
         else if (view === 'domains') setDomainsAgg(data.items);
         else if (view === 'advertisers') setAdvertisersAgg(data.items);
+        setTotal(data.total || 0);
       }
     } finally { setLoadingResults(false); }
   }
 
-  useEffect(() => { loadResults(); setSelected(new Set()); /* eslint-disable-next-line */ }, [view, filterFormat, activeDays, newDays, onlyNew, searchFilter]);
+  useEffect(() => { setPage(1); }, [view, statusMode, filterFormat, activeDays, newDays, winnerDays, vipAds, vipDays, onlyNew, searchFilter, advertiserFilter]);
+  useEffect(() => { loadResults(); setSelected(new Set()); /* eslint-disable-next-line */ }, [view, statusMode, filterFormat, activeDays, newDays, winnerDays, vipAds, vipDays, onlyNew, searchFilter, advertiserFilter, page, pageSize]);
 
   async function startScan() {
     const targets = targetsInput.split(/[\r\n,;]+/).map((s) => s.trim()).filter(Boolean);
@@ -108,8 +145,7 @@ export default function AdsScannerClient() {
     abortRef.current = new AbortController();
     try {
       const res = await fetch('/api/ads-scanner/scan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mode, targets, format, limit: Number(limit), startDate, endDate, country }),
         signal: abortRef.current.signal,
       });
@@ -154,6 +190,27 @@ export default function AdsScannerClient() {
 
   function cancel() { abortRef.current?.abort(); addLog('⏹ Đã dừng.'); }
 
+  function savePreset() {
+    const name = prompt('Tên preset:');
+    if (!name?.trim()) return;
+    const next = { ...presets, [name]: { mode, format, limit, country, startDate, endDate } };
+    setPresets(next); saveScanPresets(next);
+    addLog(`💾 Saved preset "${name}"`);
+  }
+  function loadPreset(name: string) {
+    const c = presets[name];
+    if (!c) return;
+    setMode(c.mode); setFormat(c.format); setLimit(c.limit);
+    setCountry(c.country); setStartDate(c.startDate); setEndDate(c.endDate);
+    addLog(`📂 Loaded preset "${name}"`);
+  }
+  function deletePreset(name: string) {
+    if (!confirm(`Xoá preset "${name}"?`)) return;
+    const next = { ...presets };
+    delete next[name];
+    setPresets(next); saveScanPresets(next);
+  }
+
   function toggle(id: string) {
     const s = new Set(selected);
     s.has(id) ? s.delete(id) : s.add(id);
@@ -176,7 +233,7 @@ export default function AdsScannerClient() {
         body: JSON.stringify({ domains, source: 'ads_scanner' }),
       });
       const data = await res.json();
-      alert(data.ok ? `✅ Đã gửi ${data.created.length} domain sang SpyHub (${data.skipped.length} skipped).` : `Error: ${data.error}`);
+      alert(data.ok ? `✅ ${data.created.length} sang SpyHub (${data.skipped.length} skipped).` : `Error: ${data.error}`);
     } else {
       const items = advertisersAgg.filter((a) => selected.has(a.advertiserId)).map((a) => ({
         advertiserId: a.advertiserId, advertiserName: a.advertiserName,
@@ -187,8 +244,42 @@ export default function AdsScannerClient() {
         body: JSON.stringify({ items, source: 'ads_scanner' }),
       });
       const data = await res.json();
-      alert(data.ok ? `✅ Đã gửi ${data.created.length} advertiser sang SpyHub.` : `Error: ${data.error}`);
+      alert(data.ok ? `✅ ${data.created.length} advertiser sang SpyHub.` : `Error: ${data.error}`);
     }
+  }
+
+  async function deleteSelected() {
+    if (!selected.size) return;
+    if (!confirm(`Xoá ${selected.size} creative/domain đã chọn?`)) return;
+    const body = view === 'advertisers'
+      ? { advertiserIds: [...selected] }
+      : view === 'domains'
+        ? { domains: [...selected] }
+        : { domains: [...new Set(ads.filter((a) => selected.has(a.id)).map((a) => a.domain).filter(Boolean))] };
+    await fetch('/api/ads-scanner/creatives', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    loadResults();
+  }
+
+  async function deleteAll() {
+    if (!confirm('Xoá TOÀN BỘ AdCreative? (không thể hoàn tác)')) return;
+    if (!confirm('Chắc chắn? Data crawl mất hết.')) return;
+    await fetch('/api/ads-scanner/creatives?all=1', { method: 'DELETE' });
+    loadResults();
+  }
+
+  function exportJson() {
+    const data = view === 'ads' ? ads : view === 'domains' ? domainsAgg : advertisersAgg;
+    if (!data.length) { alert('Không có data.'); return; }
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    downloadBlob(blob, `ads-scanner-${view}-${Date.now()}.json`);
+  }
+  function exportCsv() {
+    const data = view === 'ads' ? ads : view === 'domains' ? domainsAgg : advertisersAgg;
+    if (!data.length) { alert('Không có data.'); return; }
+    const keys = Object.keys(data[0]);
+    const rows = [keys.join(','), ...data.map((row: Record<string, unknown>) => keys.map((k) => JSON.stringify(row[k] ?? '')).join(','))];
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+    downloadBlob(blob, `ads-scanner-${view}-${Date.now()}.csv`);
   }
 
   const selectedDomainsForCampaign = view === 'ads'
@@ -200,6 +291,9 @@ export default function AdsScannerClient() {
   const trafficHref = selectedDomainsForCampaign.length
     ? `/traffic-analysis?domains=${encodeURIComponent(selectedDomainsForCampaign.join(','))}`
     : '/traffic-analysis';
+
+  const advertiserChips = view === 'ads' ? [...new Map(ads.filter((a) => a.advertiserName).map((a) => [a.advertiserId, a.advertiserName])).entries()].slice(0, 20) : [];
+  const totalPages = pageSize === 'all' ? 1 : Math.max(1, Math.ceil(total / Number(pageSize)));
 
   return (
     <div style={{ padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 }}>
@@ -225,10 +319,21 @@ export default function AdsScannerClient() {
           <Field label="Country"><select value={country} onChange={(e) => setCountry(e.target.value)} style={inp} disabled={mode === 'advertiser'}>{COUNTRIES.map((c) => <option key={c.v} value={c.v}>{c.l}</option>)}</select></Field>
         </div>
         {mode === 'advertiser' && <div style={{ ...muted, marginTop: 6 }}>Advertiser scan luôn lấy toàn bộ; Format/date/country chỉ áp dụng Domain.</div>}
-        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+        <div style={{ display: 'flex', gap: 8, marginTop: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <button type="button" onClick={startScan} disabled={scanning || !targetsInput.trim()} style={btnPrimary}>Scan tất cả</button>
           {scanning && <button type="button" onClick={cancel} style={btnDanger}>⏹ STOP</button>}
-          <span style={{ flex: 1 }} />
+          <span style={{ flex: 1, minWidth: 20 }} />
+          <button type="button" onClick={savePreset} style={btnSm}>💾 Lưu preset</button>
+          <select onChange={(e) => e.target.value && loadPreset(e.target.value)} value="" style={inp}>
+            <option value="">📂 Load preset...</option>
+            {Object.keys(presets).map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+          {Object.keys(presets).length > 0 && (
+            <select onChange={(e) => e.target.value && deletePreset(e.target.value)} value="" style={inp}>
+              <option value="">🗑 Xoá preset...</option>
+              {Object.keys(presets).map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          )}
           <span style={{ ...muted, alignSelf: 'center' }}>Phase: <strong>{phase}</strong></span>
         </div>
       </div>
@@ -257,38 +362,95 @@ export default function AdsScannerClient() {
         </div>
 
         {view !== 'sessions' && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 12 }}>
-            <select value={filterFormat} onChange={(e) => setFilterFormat(e.target.value)} style={inp}>
-              <option value="all">Mọi format</option>
-              <option value="text">TEXT</option><option value="image">IMAGE</option><option value="video">VIDEO</option>
-            </select>
-            <input value={activeDays} onChange={(e) => setActiveDays(e.target.value)} placeholder="Active ≤ ngày" type="number" min={0} style={{ ...inp, width: 130 }} />
-            <label style={checkLabel}><input type="checkbox" checked={onlyNew} onChange={(e) => setOnlyNew(e.target.checked)} /> Chỉ mới</label>
-            <input value={newDays} onChange={(e) => setNewDays(e.target.value)} placeholder="New ≤ ngày" type="number" min={0} disabled={!onlyNew} style={{ ...inp, width: 130 }} />
-            <input value={searchFilter} onChange={(e) => setSearchFilter(e.target.value)} placeholder="Tìm domain/advertiser..." style={{ ...inp, flex: 1, minWidth: 200 }} />
-            <span style={{ flex: 1 }} />
-            {(view === 'ads' || view === 'domains') && (
-              <>
-                <button type="button" onClick={() => sendSelectedToSpyHub('domains')} disabled={!selected.size} style={btn}>📌 SpyHub ({selected.size})</button>
-                <Link href={trafficHref} style={selectedDomainsForCampaign.length ? btnPrimary : btnDisabled}>📊 Traffic</Link>
-                <Link href={bulkCampaignHref} style={selectedDomainsForCampaign.length ? btnPrimary : btnDisabled}>🚀 Bulk Campaign</Link>
-              </>
+          <>
+            <div style={{ display: 'flex', gap: 4, marginBottom: 10, flexWrap: 'wrap' }}>
+              {STATUS_TABS.map((s) => (
+                <button key={s.v} type="button" onClick={() => setStatusMode(s.v)} title={s.hint}
+                  style={{
+                    padding: '5px 12px', fontSize: 12,
+                    background: statusMode === s.v ? '#e6f4ea' : '#f3f4f6',
+                    color: statusMode === s.v ? '#0d5b2b' : '#374151',
+                    border: statusMode === s.v ? '1px solid #34a853' : '1px solid #d1d5db',
+                    borderRadius: 4, cursor: 'pointer', fontWeight: statusMode === s.v ? 700 : 500,
+                  }}>{s.l}</button>
+              ))}
+            </div>
+
+            {statusMode === 'active' && (
+              <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+                <label style={{ fontSize: 12, fontWeight: 600, alignSelf: 'center' }}>Last shown ≤ ngày:</label>
+                <input value={activeDays} onChange={(e) => setActiveDays(e.target.value)} type="number" min={1} style={{ ...inp, width: 100 }} />
+              </div>
             )}
-            {view === 'advertisers' && (
-              <button type="button" onClick={() => sendSelectedToSpyHub('advertisers')} disabled={!selected.size} style={btnPrimary}>📌 Gửi {selected.size} advertiser sang SpyHub</button>
+            {statusMode === 'new' && (
+              <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+                <label style={{ fontSize: 12, fontWeight: 600, alignSelf: 'center' }}>First shown ≤ ngày:</label>
+                <input value={newDays} onChange={(e) => setNewDays(e.target.value)} type="number" min={1} style={{ ...inp, width: 100 }} />
+              </div>
             )}
-          </div>
+            {statusMode === 'winner' && (
+              <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+                <label style={{ fontSize: 12, fontWeight: 600, alignSelf: 'center' }}>🚀 Days running ≥:</label>
+                <input value={winnerDays} onChange={(e) => setWinnerDays(e.target.value)} type="number" min={1} style={{ ...inp, width: 100 }} />
+              </div>
+            )}
+            {statusMode === 'vip' && (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <span style={{ fontSize: 12, fontWeight: 600 }}>⭐ Số creative ≥</span>
+                  <input value={vipAds} onChange={(e) => setVipAds(e.target.value)} type="number" min={1} style={inp} />
+                </label>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <span style={{ fontSize: 12, fontWeight: 600 }}>⭐ Last shown ≤ ngày</span>
+                  <input value={vipDays} onChange={(e) => setVipDays(e.target.value)} type="number" min={1} style={inp} />
+                </label>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+              <select value={filterFormat} onChange={(e) => setFilterFormat(e.target.value)} style={inp}>
+                <option value="all">Mọi format</option>
+                <option value="text">TEXT</option><option value="image">IMAGE</option><option value="video">VIDEO</option>
+              </select>
+              <input value={searchFilter} onChange={(e) => setSearchFilter(e.target.value)} placeholder="Tìm domain/advertiser..." style={{ ...inp, flex: 1, minWidth: 200 }} />
+              <span style={{ flex: 1 }} />
+              {(view === 'ads' || view === 'domains') && (
+                <>
+                  <button type="button" onClick={() => sendSelectedToSpyHub('domains')} disabled={!selected.size} style={btn}>📌 SpyHub ({selected.size})</button>
+                  <Link href={trafficHref} style={selectedDomainsForCampaign.length ? btnPrimary : btnDisabled}>📊 Traffic</Link>
+                  <Link href={bulkCampaignHref} style={selectedDomainsForCampaign.length ? btnPrimary : btnDisabled}>🚀 Bulk Campaign</Link>
+                </>
+              )}
+              {view === 'advertisers' && (
+                <button type="button" onClick={() => sendSelectedToSpyHub('advertisers')} disabled={!selected.size} style={btnPrimary}>📌 Gửi {selected.size} advertiser sang SpyHub</button>
+              )}
+              <button type="button" onClick={exportCsv} disabled={!getViewData(view, ads, domainsAgg, advertisersAgg).length} style={btnSm}>CSV</button>
+              <button type="button" onClick={exportJson} disabled={!getViewData(view, ads, domainsAgg, advertisersAgg).length} style={btnSm}>JSON</button>
+              <button type="button" onClick={deleteSelected} disabled={!selected.size} style={btnDanger}>Xoá đã chọn</button>
+            </div>
+
+            {view === 'ads' && advertiserChips.length > 0 && (
+              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 10 }}>
+                <span style={muted}>Advertiser filter:</span>
+                <button type="button" onClick={() => setAdvertiserFilter('')} style={advertiserFilter === '' ? chipActive : chip}>All</button>
+                {advertiserChips.map(([id, name]) => (
+                  <button key={id} type="button" onClick={() => setAdvertiserFilter(advertiserFilter === id ? '' : id)} style={advertiserFilter === id ? chipActive : chip}>{name}</button>
+                ))}
+              </div>
+            )}
+          </>
         )}
 
         {view === 'ads' && (
           <table style={tableStyle}>
             <thead><tr style={tableHead}>
               <th style={th}><input type="checkbox" checked={ads.length > 0 && selected.size === ads.length} onChange={(e) => toggleAll(ads, e.target.checked)} /></th>
-              <th style={th}>Domain</th><th style={th}>Advertiser</th><th style={th}>Format</th><th style={th}>First</th><th style={th}>Last</th><th style={th}>Days</th><th style={th}>Owner</th>
+              <th style={th}>Domain</th><th style={th}>Advertiser</th><th style={th}>Format</th>
+              <th style={th}>First</th><th style={th}>Last</th><th style={th}>Days</th><th style={th}>Owner</th>
             </tr></thead>
             <tbody>
               {loadingResults && <tr><td colSpan={8} style={emptyRow}>Đang tải...</td></tr>}
-              {!loadingResults && ads.length === 0 && <tr><td colSpan={8} style={emptyRow}>Chưa có creative. Scan để lấy dữ liệu.</td></tr>}
+              {!loadingResults && ads.length === 0 && <tr><td colSpan={8} style={emptyRow}>Không có creative match filter.</td></tr>}
               {ads.map((a) => (
                 <tr key={a.id} style={{ borderBottom: '1px solid #eee' }}>
                   <td style={td}><input type="checkbox" checked={selected.has(a.id)} onChange={() => toggle(a.id)} /></td>
@@ -313,7 +475,7 @@ export default function AdsScannerClient() {
             </tr></thead>
             <tbody>
               {loadingResults && <tr><td colSpan={5} style={emptyRow}>Đang tải...</td></tr>}
-              {!loadingResults && domainsAgg.length === 0 && <tr><td colSpan={5} style={emptyRow}>Chưa có domain.</td></tr>}
+              {!loadingResults && domainsAgg.length === 0 && <tr><td colSpan={5} style={emptyRow}>Không có domain.</td></tr>}
               {domainsAgg.map((d) => (
                 <tr key={d.domain} style={{ borderBottom: '1px solid #eee' }}>
                   <td style={td}><input type="checkbox" checked={selected.has(d.domain)} onChange={() => toggle(d.domain)} /></td>
@@ -335,7 +497,7 @@ export default function AdsScannerClient() {
             </tr></thead>
             <tbody>
               {loadingResults && <tr><td colSpan={5} style={emptyRow}>Đang tải...</td></tr>}
-              {!loadingResults && advertisersAgg.length === 0 && <tr><td colSpan={5} style={emptyRow}>Chưa có advertiser.</td></tr>}
+              {!loadingResults && advertisersAgg.length === 0 && <tr><td colSpan={5} style={emptyRow}>Không có advertiser.</td></tr>}
               {advertisersAgg.map((a) => (
                 <tr key={a.advertiserId} style={{ borderBottom: '1px solid #eee' }}>
                   <td style={td}><input type="checkbox" checked={selected.has(a.advertiserId)} onChange={() => toggle(a.advertiserId)} /></td>
@@ -365,7 +527,7 @@ export default function AdsScannerClient() {
                     <td style={td}>{s.mode}</td>
                     <td style={{ ...td, textAlign: 'right' }}>{s.doneTargets}/{s.totalTargets}</td>
                     <td style={td}><FormatBadge f={s.format.toLowerCase()} /></td>
-                    <td style={td}><StatusBadge status={s.status} /></td>
+                    <td style={td}><SessionStatusBadge status={s.status} /></td>
                     <td style={{ ...td, textAlign: 'right' }}>{s.totalCreatives}</td>
                     <td style={{ ...td, fontSize: 12 }}>{new Date(s.startedAt).toLocaleString('vi-VN')}</td>
                     <td style={{ ...td, fontSize: 12 }}>{dur !== null ? `${dur}s` : '—'}</td>
@@ -375,11 +537,48 @@ export default function AdsScannerClient() {
             </tbody>
           </table>
         )}
+
+        {view !== 'sessions' && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, borderTop: '1px solid #e5e7eb', paddingTop: 12 }}>
+            <span style={muted}>Trang {page}/{totalPages} · {total} record</span>
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+              <button type="button" onClick={() => setPage(Math.max(1, page - 1))} disabled={page <= 1} style={btnSm}>Trước</button>
+              <select value={pageSize} onChange={(e) => setPageSize(e.target.value)} style={inp}>
+                {PAGE_SIZES.map((v) => <option key={v} value={v}>{v}</option>)}
+              </select>
+              <button type="button" onClick={() => setPage(Math.min(totalPages, page + 1))} disabled={page >= totalPages} style={btnSm}>Sau</button>
+            </div>
+          </div>
+        )}
       </div>
+
+      <details style={panel}>
+        <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 13 }}>Quản lý dữ liệu Ads Scanner</summary>
+        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+          <button type="button" onClick={deleteSelected} disabled={!selected.size} style={btnDanger}>Xoá {selected.size} đã chọn</button>
+          <button type="button" onClick={deleteAll} style={btnDanger}>Xoá toàn bộ AdCreative</button>
+        </div>
+      </details>
     </div>
   );
 }
 
+function getViewData(view: View, ads: AdCreative[], d: DomainAgg[], a: AdvertiserAgg[]) {
+  if (view === 'ads') return ads;
+  if (view === 'domains') return d;
+  if (view === 'advertisers') return a;
+  return [];
+}
+function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>{label}</span>{children}</label>;
 }
@@ -395,12 +594,10 @@ function FormatBadge({ f }: { f: string }) {
   const fg: Record<string, string> = { text: '#1e40af', image: '#9d174d', video: '#92400e' };
   return <span style={{ padding: '2px 6px', borderRadius: 4, background: map[f] || '#eee', color: fg[f] || '#333', fontSize: 10, fontWeight: 600 }}>{f?.toUpperCase()}</span>;
 }
-function StatusBadge({ status }: { status: string }) {
+function SessionStatusBadge({ status }: { status: string }) {
   const map: Record<string, { bg: string; fg: string }> = {
-    running: { bg: '#dbeafe', fg: '#1e40af' },
-    done: { bg: '#e6f4ea', fg: '#0d5b2b' },
-    cancelled: { bg: '#fef3c7', fg: '#92400e' },
-    error: { bg: '#fee2e2', fg: '#991b1b' },
+    running: { bg: '#dbeafe', fg: '#1e40af' }, done: { bg: '#e6f4ea', fg: '#0d5b2b' },
+    cancelled: { bg: '#fef3c7', fg: '#92400e' }, error: { bg: '#fee2e2', fg: '#991b1b' },
     paused: { bg: '#eee', fg: '#374151' },
   };
   const s = map[status] || { bg: '#eee', fg: '#333' };
@@ -414,10 +611,12 @@ const btn: React.CSSProperties = { padding: '8px 14px', background: '#f3f4f6', c
 const btnPrimary: React.CSSProperties = { ...btn, background: '#188038', color: 'white', border: '1px solid #0d5b2b' };
 const btnDanger: React.CSSProperties = { ...btn, background: '#dc2626', color: 'white', border: '1px solid #991b1b' };
 const btnDisabled: React.CSSProperties = { ...btn, background: '#e5e7eb', color: '#9ca3af', cursor: 'not-allowed', pointerEvents: 'none' };
+const btnSm: React.CSSProperties = { ...btn, padding: '5px 10px', fontSize: 12 };
 const muted: React.CSSProperties = { color: '#6b7280', fontSize: 12 };
-const checkLabel: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer' };
 const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: '#374151' };
 const td: React.CSSProperties = { padding: '6px', verticalAlign: 'middle' };
 const tableStyle: React.CSSProperties = { width: '100%', borderCollapse: 'collapse', fontSize: 13 };
 const tableHead: React.CSSProperties = { background: '#f5f7fb' };
 const emptyRow: React.CSSProperties = { padding: 20, textAlign: 'center', color: '#666' };
+const chip: React.CSSProperties = { padding: '2px 8px', fontSize: 11, background: '#f3f4f6', border: '1px solid #d1d5db', borderRadius: 12, cursor: 'pointer', color: '#374151' };
+const chipActive: React.CSSProperties = { ...chip, background: '#188038', color: 'white', border: '1px solid #0d5b2b' };
