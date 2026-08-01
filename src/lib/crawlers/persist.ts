@@ -4,6 +4,7 @@
 
 import { Prisma } from '@prisma/client';
 import { prisma } from '../db';
+import { fireCrawlDiffAlerts } from '../alerts/crawl-events';
 import type { PartialProgram } from './types';
 
 export type PersistResult = {
@@ -103,6 +104,10 @@ export async function persistCrawlResult(
     },
     select: { id: true },
   });
+
+  // Fire alerts (best-effort, không block main flow).
+  fireCrawlDiffAlerts({ platform, jobId, created, dead: deadIds.length, total: programs.length })
+    .catch(() => { /* silent — alert failure không được cản ship result */ });
 
   return {
     total: programs.length,
