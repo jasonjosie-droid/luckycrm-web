@@ -21,6 +21,10 @@ export async function POST(req: Request) {
   const domains: string[] = Array.isArray(body?.domains) ? body.domains : [];
   if (!domains.length) return new Response(JSON.stringify({ ok: false, error: 'missing domains' }), { status: 400 });
 
+  const perDomainOverride = (body.perDomainOverride && typeof body.perDomainOverride === 'object')
+    ? body.perDomainOverride as Record<string, { type?: string; budget?: string; location?: string; exclusion?: string; devices?: string }>
+    : {};
+
   const baseOpts: Omit<GenerateDomainOpts, 'domain' | 'signal'> = {
     type: body.type || 'physical',
     model: body.model || 'gemini-2.5-flash',
@@ -52,11 +56,24 @@ export async function POST(req: Request) {
       if (abortSignal.aborted) { send('status', { message: 'Cancelled.' }); break; }
       try {
         send('status', { message: `[${done + 1}/${domains.length}] ${domain} — parsing site + AI…` });
-        const result = await generateForDomain({ domain, ...baseOpts, signal: abortSignal });
+        const rowOverride = perDomainOverride[domain] || {};
+        const mergedOpts: GenerateDomainOpts = {
+          ...baseOpts,
+          domain,
+          signal: abortSignal,
+          type: (rowOverride.type as GenerateDomainOpts['type']) || baseOpts.type,
+          budget: rowOverride.budget || baseOpts.budget,
+          location: rowOverride.location ?? baseOpts.location,
+          exclusion: rowOverride.exclusion ?? baseOpts.exclusion,
+          devices: rowOverride.devices ?? baseOpts.devices,
+        };
+        const result = await generateForDomain(mergedOpts);
         files.push({ filename: result.filename, buffer: result.buffer });
         send('generated', {
           domain, brand: result.brand, filename: result.filename,
           warnings: result.warnings, size: result.buffer.byteLength,
+          refLink: result.refLink, finalUrl: result.finalUrl,
+          counts: result.counts,
         });
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);

@@ -8,6 +8,7 @@ type SiteData = {
   keywords?: string[];
   finalUrl?: string;
   callouts?: string[];
+  refLink?: string;
 } | null;
 
 type Generated = {
@@ -22,6 +23,25 @@ type Generated = {
 
 type RowStatus = 'idle' | 'parsing' | 'parsed' | 'generating' | 'done' | 'error';
 
+type RowCounts = {
+  headlines: number;
+  descriptions: number;
+  callouts: number;
+  sitelinks: number;
+  keywords: number;
+};
+
+type RowOverride = {
+  type?: string;
+  budget?: string;
+  location?: string;
+  exclusion?: string;
+  devicesMode?: string;
+  deviceComputers?: string;
+  deviceMobile?: string;
+  deviceTablet?: string;
+};
+
 type DomainRow = {
   id: string;
   domain: string;
@@ -33,6 +53,10 @@ type DomainRow = {
   fileSize?: number;
   warnings?: string[];
   selected: boolean;
+  override: RowOverride;
+  counts?: RowCounts;
+  refLink?: string;
+  finalUrl?: string;
 };
 
 const CAMPAIGN_TYPES = [
@@ -248,6 +272,7 @@ export default function BulkGenerator() {
           domain: d,
           status: 'idle',
           selected: true,
+          override: {},
         }));
       return [...prev, ...newRows];
     });
@@ -288,7 +313,13 @@ export default function BulkGenerator() {
         });
         const data = await res.json();
         if (data.ok) {
-          setRows((p) => p.map((r) => (r.id === t.id ? { ...r, status: 'parsed' as RowStatus, site: data.site } : r)));
+          setRows((p) => p.map((r) => (r.id === t.id ? {
+            ...r,
+            status: 'parsed' as RowStatus,
+            site: data.site,
+            refLink: data.site?.refLink,
+            finalUrl: data.site?.finalUrl || data.site?.url,
+          } : r)));
           addLog(`✅ ${t.domain} — brand=${data.site?.brand || '?'}, sitelinks=${data.site?.sitelinks?.length ?? 0}`);
         } else {
           setRows((p) => p.map((r) => (r.id === t.id ? { ...r, status: 'error' as RowStatus, error: data.error } : r)));
@@ -317,6 +348,23 @@ export default function BulkGenerator() {
     setRows((p) => p.map((r) => (targets.some((t) => t.id === r.id) ? { ...r, status: 'generating' as RowStatus, error: undefined } : r)));
     addLog(`🤖 Generate ${targets.length} domain qua ${model}...`);
 
+    // Build per-domain override map từ row.override
+    const perDomainOverride: Record<string, RowOverride & { devices?: string }> = {};
+    for (const t of targets) {
+      const o = t.override;
+      if (!o || (!o.type && !o.budget && !o.location && !o.exclusion && !o.devicesMode)) continue;
+      const rowDevicesStr = o.devicesMode
+        ? buildDevicesString(o.devicesMode, o.deviceComputers || '', o.deviceMobile || '', o.deviceTablet || '')
+        : undefined;
+      perDomainOverride[t.domain] = {
+        ...(o.type ? { type: o.type } : {}),
+        ...(o.budget ? { budget: o.budget } : {}),
+        ...(o.location ? { location: o.location } : {}),
+        ...(o.exclusion ? { exclusion: o.exclusion } : {}),
+        ...(rowDevicesStr !== undefined ? { devices: rowDevicesStr } : {}),
+      };
+    }
+
     try {
       const res = await fetch('/api/bulk-campaign/generate', {
         method: 'POST',
@@ -343,6 +391,7 @@ export default function BulkGenerator() {
           samples: includeSamples ? samples : undefined,
           filenamePrefix: prefix,
           filenameSuffix: suffix,
+          perDomainOverride,
         }),
         signal: abortRef.current.signal,
       });
@@ -374,14 +423,18 @@ export default function BulkGenerator() {
     else if (ev.type === 'progress') setGenProgress({ done: Number(ev.done) || 0, total: Number(ev.total) || 0 });
     else if (ev.type === 'generated') {
       const domain = String(ev.domain || '');
+      const evCounts = ev.counts as RowCounts | undefined;
       setRows((p) => p.map((r) => (r.domain === domain ? {
         ...r,
         status: 'done',
         filename: String(ev.filename || ''),
         fileSize: Number(ev.size) || 0,
         warnings: Array.isArray(ev.warnings) ? ev.warnings as string[] : [],
+        counts: evCounts,
+        refLink: typeof ev.refLink === 'string' ? ev.refLink : r.refLink,
+        finalUrl: typeof ev.finalUrl === 'string' ? ev.finalUrl : r.finalUrl,
       } : r)));
-      addLog(`✅ ${ev.filename} (${(Number(ev.size) / 1024).toFixed(1)} KB)`);
+      addLog(`✅ ${ev.filename} (${(Number(ev.size) / 1024).toFixed(1)} KB) — ${evCounts?.headlines || 0}H · ${evCounts?.descriptions || 0}D · ${evCounts?.callouts || 0}C · ${evCounts?.keywords || 0}K`);
     } else if (ev.type === 'failed') {
       const domain = String(ev.domain || '');
       setRows((p) => p.map((r) => (r.domain === domain ? { ...r, status: 'error', error: String(ev.error || '') } : r)));
@@ -415,6 +468,51 @@ export default function BulkGenerator() {
   function applyCurrencyBudget() {
     const info = CURRENCY_OPTIONS.find((c) => c.code === currency);
     if (info && !budget) setBudget(info.budget);
+  }
+
+  async function parseRow(rowId: string) {
+    const t = rows.find((r) => r.id === rowId);
+    if (!t) return;
+    setRows((p) => p.map((r) => (r.id === rowId ? { ...r, status: 'parsing' as RowStatus, error: undefined } : r)));
+    try {
+      const res = await fetch('/api/bulk-campaign/parse-site', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ domain: t.domain }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        setRows((p) => p.map((r) => (r.id === rowId ? {
+          ...r,
+          status: 'parsed' as RowStatus,
+          site: data.site,
+          refLink: data.site?.refLink,
+          finalUrl: data.site?.finalUrl || data.site?.url,
+        } : r)));
+        addLog(`✅ Parse ${t.domain}: brand=${data.site?.brand || '?'}`);
+      } else {
+        setRows((p) => p.map((r) => (r.id === rowId ? { ...r, status: 'error' as RowStatus, error: data.error } : r)));
+      }
+    } catch (err) {
+      setRows((p) => p.map((r) => (r.id === rowId ? { ...r, status: 'error' as RowStatus, error: (err as Error).message } : r)));
+    }
+  }
+
+  async function generateRow(rowId: string) {
+    await generateSelected([rowId]);
+  }
+
+  function deleteRow(rowId: string) {
+    if (!confirm('Xóa domain này khỏi danh sách?')) return;
+    setRows((p) => p.filter((r) => r.id !== rowId));
+  }
+
+  function updateRowOverride(rowId: string, patch: Partial<RowOverride>) {
+    setRows((p) => p.map((r) => (r.id === rowId ? { ...r, override: { ...r.override, ...patch } } : r)));
+  }
+
+  function updateRowType(rowId: string, newType: string) {
+    updateRowOverride(rowId, { type: newType });
   }
 
   const suggestedBudget = CURRENCY_OPTIONS.find((c) => c.code === currency)?.budget || '';
@@ -546,51 +644,62 @@ export default function BulkGenerator() {
       {parsing && <ProgressBar label="Đang parse site..." done={parseProgress.done} total={parseProgress.total} color="#f59e0b" />}
       {generating && <ProgressBar label="🤖 Đang tạo content AI..." done={genProgress.done} total={genProgress.total} color="#188038" />}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 16 }}>
-        <div style={panel}>
-          <div style={sectionTitle}>Danh sách domain ({rows.length})</div>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+      <div style={panel}>
+        <div style={sectionTitle}>Danh sách domain ({rows.length})</div>
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, minWidth: 1200 }}>
             <thead>
               <tr style={{ background: '#f5f7fb' }}>
                 <th style={th}><input type="checkbox" checked={rows.length > 0 && selectedCount === rows.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
-                <th style={th}>Domain</th>
-                <th style={th}>Brand</th>
-                <th style={th}>Status</th>
-                <th style={th}>Filename</th>
-                <th style={{ ...th, textAlign: 'right' }}>Size</th>
-                <th style={th}>Cảnh báo</th>
-                <th style={th}></th>
+                <th style={th}>DOMAIN</th>
+                <th style={th}>LOẠI</th>
+                <th style={th}>LINK REF</th>
+                <th style={th}>GIÁ TRỊ</th>
+                <th style={th}>SITELINKS</th>
+                <th style={th}>CONTENT AI</th>
+                <th style={th}>TRẠNG THÁI</th>
+                <th style={{ ...th, textAlign: 'right' }}></th>
               </tr>
             </thead>
             <tbody>
               {rows.length === 0 && (
-                <tr><td colSpan={8} style={{ padding: 20, textAlign: 'center', color: '#666' }}>Chưa có domain nào. Nhập ở ô trên và bấm "+ Thêm domain".</td></tr>
+                <tr><td colSpan={9} style={{ padding: 20, textAlign: 'center', color: '#666' }}>Chưa có domain nào. Nhập ở ô trên và bấm &quot;+ Thêm domain&quot;.</td></tr>
               )}
               {rows.map((r) => (
-                <tr key={r.id} style={{ borderBottom: '1px solid #eee', background: r.status === 'error' ? '#fef2f2' : 'transparent' }}>
-                  <td style={td}><input type="checkbox" checked={r.selected} onChange={() => toggleOne(r.id)} /></td>
-                  <td style={td}>{r.domain}</td>
-                  <td style={{ ...td, fontWeight: 600 }}>{r.site?.brand || '—'}</td>
-                  <td style={td}><StatusBadge status={r.status} error={r.error} /></td>
-                  <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{r.filename || '—'}</td>
-                  <td style={{ ...td, textAlign: 'right' }}>{r.fileSize ? `${(r.fileSize / 1024).toFixed(1)} KB` : '—'}</td>
-                  <td style={{ ...td, color: (r.warnings?.length || 0) ? '#c60' : '#0a0' }}>{(r.warnings?.length || 0) ? `⚠ ${r.warnings!.length}` : (r.status === 'done' ? '✅' : '—')}</td>
-                  <td style={td}><button type="button" onClick={() => setEditingRow(r)} disabled={!r.site && !r.generated} style={btnSm} title="Xem/sửa parsed data">✎</button></td>
-                </tr>
+                <DomainRowLine
+                  key={r.id}
+                  row={r}
+                  format={format}
+                  globalPrefix={prefix}
+                  onToggle={() => toggleOne(r.id)}
+                  onTypeChange={(v) => updateRowType(r.id, v)}
+                  onParse={() => parseRow(r.id)}
+                  onGenerate={() => generateRow(r.id)}
+                  onRegen={() => generateRow(r.id)}
+                  onDelete={() => deleteRow(r.id)}
+                  onEdit={() => setEditingRow(r)}
+                />
               ))}
             </tbody>
           </table>
         </div>
-        <div style={panel}>
-          <div style={sectionTitle}>Log</div>
-          <div style={{ background: '#0b1120', color: '#7ee6a1', padding: 12, fontFamily: 'monospace', fontSize: 11, height: 400, overflow: 'auto', borderRadius: 6 }}>
-            {logs.length === 0 && <div style={{ color: '#4a5568' }}>Chưa có log.</div>}
-            {logs.map((l, i) => <div key={i}>{l}</div>)}
-          </div>
+      </div>
+
+      <div style={panel}>
+        <div style={sectionTitle}>Log</div>
+        <div style={{ background: '#0b1120', color: '#7ee6a1', padding: 12, fontFamily: 'monospace', fontSize: 11, height: 260, overflow: 'auto', borderRadius: 6 }}>
+          {logs.length === 0 && <div style={{ color: '#4a5568' }}>Chưa có log.</div>}
+          {logs.map((l, i) => <div key={i}>{l}</div>)}
         </div>
       </div>
 
-      {editingRow && <EditModal row={editingRow} onClose={() => setEditingRow(null)} />}
+      {editingRow && (
+        <EditModal
+          row={editingRow}
+          onClose={() => setEditingRow(null)}
+          onSaveOverride={(patch) => updateRowOverride(editingRow.id, patch)}
+        />
+      )}
       {samplesOpen && (
         <SamplesModal
           tab={samplesTab}
@@ -641,7 +750,143 @@ function StatusBadge({ status, error }: { status: RowStatus; error?: string }) {
   return <span title={error} style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{s.label}</span>;
 }
 
-function EditModal({ row, onClose }: { row: DomainRow; onClose: () => void }) {
+const TYPE_SHORT_LABEL: Record<string, string> = {
+  physical: 'Phys',
+  saas: 'SaaS',
+  tool: 'Tool',
+  hosting: 'Host',
+  supplements: 'Sup',
+};
+
+function buildRefUrl(domain: string, refLink: string | undefined, prefix: string): { full: string; short: string } {
+  const clean = domain.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
+  if (refLink) {
+    try {
+      const u = new URL(refLink.startsWith('http') ? refLink : `https://${clean}${refLink.startsWith('?') ? '' : '/'}${refLink.replace(/^\//, '')}`);
+      return { full: u.toString(), short: u.search || refLink };
+    } catch {
+      return { full: refLink, short: refLink };
+    }
+  }
+  const short = `?ref=${prefix.toLowerCase()}`;
+  return { full: `https://${clean}/${short}`, short };
+}
+
+function DomainRowLine({
+  row, format, globalPrefix,
+  onToggle, onTypeChange, onParse, onGenerate, onRegen, onDelete, onEdit,
+}: {
+  row: DomainRow;
+  format: 'full' | 'compact';
+  globalPrefix: string;
+  onToggle: () => void;
+  onTypeChange: (v: string) => void;
+  onParse: () => void;
+  onGenerate: () => void;
+  onRegen: () => void;
+  onDelete: () => void;
+  onEdit: () => void;
+}) {
+  const ref = buildRefUrl(row.domain, row.refLink, globalPrefix);
+  const sitelinksCount = row.site?.sitelinks?.length ?? null;
+  const sitelinksMax = format === 'full' ? 5 : 2;
+  const counts = row.counts;
+  const warningCount = row.warnings?.length ?? 0;
+  const hasOverride = {
+    budget: !!row.override.budget,
+    location: !!row.override.location,
+    exclusion: !!row.override.exclusion,
+    devices: !!(row.override.devicesMode && row.override.devicesMode !== 'default'),
+  };
+  return (
+    <tr style={{ borderBottom: '1px solid #eee', background: row.status === 'error' ? '#fef2f2' : 'transparent' }}>
+      <td style={td}><input type="checkbox" checked={row.selected} onChange={onToggle} /></td>
+      <td style={{ ...td, fontWeight: 600 }}>
+        <div>{row.domain}</div>
+        {row.site?.brand && <div style={{ fontSize: 11, color: '#0d5b2b', fontWeight: 500 }}>{row.site.brand}</div>}
+      </td>
+      <td style={td}>
+        <select value={row.override.type || ''} onChange={(e) => onTypeChange(e.target.value)} style={{ padding: '4px 6px', border: '1px solid #d1d5db', borderRadius: 4, fontSize: 12, background: 'white' }}>
+          <option value="">— default —</option>
+          {Object.entries(TYPE_SHORT_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+      </td>
+      <td style={td}>
+        <div style={{ fontSize: 11, color: '#374151', fontFamily: 'monospace', maxWidth: 240, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={ref.full}>
+          {ref.full}
+        </div>
+        <div style={{ marginTop: 3, display: 'inline-block', padding: '2px 6px', background: '#e6f4ea', color: '#0d5b2b', fontSize: 10, borderRadius: 3, fontFamily: 'monospace', border: '1px dashed #34a853' }} title={ref.short}>
+          {ref.short.length > 32 ? ref.short.slice(0, 32) + '…' : ref.short}
+        </div>
+      </td>
+      <td style={td}>
+        <div style={{ display: 'flex', gap: 3, alignItems: 'center' }}>
+          <OverrideBadge letter="B" active={hasOverride.budget} title={`Budget: ${row.override.budget || '(default)'}`} />
+          <OverrideBadge letter="L" active={hasOverride.location} title={`Location: ${row.override.location || '(default)'}`} />
+          <OverrideBadge letter="E" active={hasOverride.exclusion} title={`Exclusion: ${row.override.exclusion || '(default)'}`} />
+          <OverrideBadge letter="D" active={hasOverride.devices} title={`Devices: ${row.override.devicesMode || 'default'}`} />
+          <button type="button" onClick={onEdit} style={{ marginLeft: 4, background: 'transparent', border: 0, color: '#188038', textDecoration: 'underline', cursor: 'pointer', fontSize: 12, padding: 0 }}>sửa</button>
+        </div>
+      </td>
+      <td style={td}>
+        {sitelinksCount === null ? (
+          <span style={{ color: '#9ca3af', fontSize: 12 }}>—</span>
+        ) : (
+          <span style={{ color: sitelinksCount >= sitelinksMax ? '#0d5b2b' : '#92400e', fontWeight: 600, fontSize: 12 }}>
+            {sitelinksCount}/{sitelinksMax} live
+          </span>
+        )}
+      </td>
+      <td style={td}>
+        {counts ? (
+          <div style={{ display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 12, color: '#374151' }}>
+              <strong>{counts.headlines}</strong>H · <strong>{counts.descriptions}</strong>D · <strong>{counts.callouts}</strong>C · <strong>{counts.keywords}</strong>K
+            </span>
+            {warningCount > 0 && (
+              <span title={row.warnings?.join('\n')} style={{ padding: '1px 6px', background: '#fef3c7', color: '#92400e', borderRadius: 3, fontSize: 10, fontWeight: 700 }}>
+                ⚠ {warningCount}
+              </span>
+            )}
+          </div>
+        ) : (
+          <span style={{ color: '#9ca3af', fontSize: 12 }}>—</span>
+        )}
+      </td>
+      <td style={td}><StatusBadge status={row.status} error={row.error} /></td>
+      <td style={{ ...td, textAlign: 'right', whiteSpace: 'nowrap' }}>
+        <button type="button" onClick={onParse} title="Parse site (this row)" style={miniBtn}>Parse</button>
+        <button type="button" onClick={onGenerate} title="Tạo AI (this row)" style={miniBtnPrimary}>AI</button>
+        <button type="button" onClick={onRegen} disabled={row.status !== 'error'} title="Retry lỗi" style={miniBtnWarn}>!</button>
+        <button type="button" onClick={onDelete} title="Xóa" style={miniBtnDanger}>✕</button>
+      </td>
+    </tr>
+  );
+}
+
+function OverrideBadge({ letter, active, title }: { letter: string; active: boolean; title: string }) {
+  return (
+    <span title={title} style={{
+      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+      width: 20, height: 20, borderRadius: 3, fontSize: 11, fontWeight: 700,
+      background: active ? '#188038' : '#f3f4f6',
+      color: active ? 'white' : '#9ca3af',
+      border: active ? '1px solid #0d5b2b' : '1px solid #e5e7eb',
+    }}>{letter}</span>
+  );
+}
+
+function EditModal({ row, onClose, onSaveOverride }: { row: DomainRow; onClose: () => void; onSaveOverride?: (patch: Partial<RowOverride>) => void }) {
+  const [override, setOverride] = useState<RowOverride>(row.override);
+  const dirty = JSON.stringify(override) !== JSON.stringify(row.override);
+  function save() {
+    onSaveOverride?.(override);
+    onClose();
+  }
+  function reset() {
+    setOverride({});
+    onSaveOverride?.({ type: undefined, budget: undefined, location: undefined, exclusion: undefined, devicesMode: undefined, deviceComputers: undefined, deviceMobile: undefined, deviceTablet: undefined });
+  }
   return (
     <div style={modalOverlay} onClick={onClose}>
       <div style={modalBox} onClick={(e) => e.stopPropagation()}>
@@ -693,7 +938,53 @@ function EditModal({ row, onClose }: { row: DomainRow; onClose: () => void }) {
           </>
         )}
         {row.error && <div style={{ color: '#c00', marginTop: 12 }}>Error: {row.error}</div>}
-        {!row.site && !row.generated && !row.error && <div style={muted}>Chưa parse hoặc generate.</div>}
+        {!row.site && !row.generated && !row.error && <div style={muted}>Chưa parse. Bấm Parse ở row để lấy site info.</div>}
+
+        <div style={sectionTitle}>Config override cho row này</div>
+        <div style={{ ...muted, marginBottom: 8 }}>Trống = dùng config global. Điền vào để override chỉ cho domain này.</div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ fontSize: 12, fontWeight: 600 }}>Loại</span>
+            <select value={override.type || ''} onChange={(e) => setOverride({ ...override, type: e.target.value || undefined })} style={inp}>
+              <option value="">— default —</option>
+              {Object.entries(TYPE_SHORT_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </select>
+          </label>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ fontSize: 12, fontWeight: 600 }}>Budget</span>
+            <input value={override.budget || ''} onChange={(e) => setOverride({ ...override, budget: e.target.value || undefined })} placeholder="Global" style={inp} />
+          </label>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, gridColumn: '1 / span 2' }}>
+            <span style={{ fontSize: 12, fontWeight: 600 }}>Location</span>
+            <textarea value={override.location || ''} onChange={(e) => setOverride({ ...override, location: e.target.value || undefined })} rows={2} placeholder="Trống = dùng global" style={{ ...inp, fontFamily: 'inherit' }} />
+          </label>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, gridColumn: '1 / span 2' }}>
+            <span style={{ fontSize: 12, fontWeight: 600 }}>Exclusion</span>
+            <textarea value={override.exclusion || ''} onChange={(e) => setOverride({ ...override, exclusion: e.target.value || undefined })} rows={2} placeholder="Trống = dùng global" style={{ ...inp, fontFamily: 'inherit' }} />
+          </label>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ fontSize: 12, fontWeight: 600 }}>Devices mode</span>
+            <select value={override.devicesMode || 'default'} onChange={(e) => setOverride({ ...override, devicesMode: e.target.value === 'default' ? undefined : e.target.value })} style={inp}>
+              <option value="default">Global</option>
+              <option value="omit">Bỏ Devices</option>
+              <option value="tabletOff">Tắt Tablet</option>
+              <option value="mobileOnly">Chỉ Mobile</option>
+              <option value="desktopOnly">Chỉ Desktop</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+          {override.devicesMode === 'custom' && (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6, gridColumn: '1 / span 2' }}>
+              <input value={override.deviceComputers || ''} onChange={(e) => setOverride({ ...override, deviceComputers: e.target.value })} placeholder="PC %" style={inp} />
+              <input value={override.deviceMobile || ''} onChange={(e) => setOverride({ ...override, deviceMobile: e.target.value })} placeholder="Mobile %" style={inp} />
+              <input value={override.deviceTablet || ''} onChange={(e) => setOverride({ ...override, deviceTablet: e.target.value })} placeholder="Tablet %" style={inp} />
+            </div>
+          )}
+        </div>
+        <div style={{ display: 'flex', gap: 8, marginTop: 14, justifyContent: 'flex-end' }}>
+          <button type="button" onClick={reset} style={btn}>Reset overrides</button>
+          <button type="button" onClick={save} disabled={!dirty} style={dirty ? btnPrimary : { ...btnPrimary, opacity: 0.5, cursor: 'not-allowed' }}>💾 Lưu override</button>
+        </div>
       </div>
     </div>
   );
@@ -763,3 +1054,7 @@ const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSiz
 const td: React.CSSProperties = { padding: '6px', verticalAlign: 'middle' };
 const modalOverlay: React.CSSProperties = { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 };
 const modalBox: React.CSSProperties = { background: 'white', borderRadius: 8, padding: 20, maxWidth: 640, width: '100%', maxHeight: '85vh', overflow: 'auto' };
+const miniBtn: React.CSSProperties = { padding: '3px 8px', margin: '0 2px', background: '#f3f4f6', color: '#111', border: '1px solid #d1d5db', borderRadius: 3, cursor: 'pointer', fontSize: 11, fontWeight: 600 };
+const miniBtnPrimary: React.CSSProperties = { ...miniBtn, background: '#188038', color: 'white', border: '1px solid #0d5b2b' };
+const miniBtnWarn: React.CSSProperties = { ...miniBtn, background: '#f59e0b', color: 'white', border: '1px solid #b45309' };
+const miniBtnDanger: React.CSSProperties = { ...miniBtn, background: '#dc2626', color: 'white', border: '1px solid #991b1b' };

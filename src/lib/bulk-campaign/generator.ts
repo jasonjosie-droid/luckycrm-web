@@ -97,6 +97,15 @@ export type GeneratedDomain = {
   buffer: Buffer;
   warnings: string[];
   costEstimate?: number;
+  refLink?: string;
+  finalUrl?: string;
+  counts: {
+    headlines: number;
+    descriptions: number;
+    callouts: number;
+    sitelinks: number;
+    keywords: number;
+  };
 };
 
 export async function generateForDomain(opts: GenerateDomainOpts): Promise<GeneratedDomain> {
@@ -186,5 +195,20 @@ export async function generateForDomain(opts: GenerateDomainOpts): Promise<Gener
   });
   const warnings = auditContentLimits(contentValidated);
 
-  return { domain: opts.domain, brand, filename, buffer, warnings };
+  return {
+    domain: opts.domain,
+    brand,
+    filename,
+    buffer,
+    warnings,
+    refLink: site.refLink,
+    finalUrl: site.url || `https://${opts.domain}`,
+    counts: {
+      headlines: contentValidated.headlines.length,
+      descriptions: contentValidated.descriptions.length,
+      callouts: contentValidated.callouts.length,
+      sitelinks: (site.sitelinks || []).slice(0, limits.sitelinks).length,
+      keywords: contentValidated.keywords.length,
+    },
+  };
 }
