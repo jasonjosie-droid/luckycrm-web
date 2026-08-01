@@ -22,13 +22,9 @@ html.dark {
   --soft: #71717a;
 }
 
-/* ==========================================================================
-   THEME TOKENS (2026-07-30) — additive layer, only new UI uses --th-*.
-   Existing pages keep using --bg/--surface/--ink and are unaffected by toggle.
-   Default (no attr) = Solar Warm. Chốt tại [[project_lkcrm_theme_decision]].
-   ========================================================================== */
-:root,
-html[data-theme="solar"] {
+/* THEME TOKENS — Solar Warm là 1 theme global duy nhất (chốt 2026-08-01 reversal).
+   Toggle Solar/Paper đã removed. Xem [[project_lkcrm_theme_decision]]. */
+:root {
   --th-app-bg: #FDF6E3;
   --th-app-fg: #3E2723;
   --th-panel-bg: #FFFCF0;
@@ -61,41 +57,6 @@ html[data-theme="solar"] {
   --th-footer-fg: #3E2723;
   --th-divider: #E8E0C8;
   --th-focus-ring: #CB4B16;
-}
-
-html[data-theme="paper"] {
-  --th-app-bg: #FDFCFA;
-  --th-app-fg: #171717;
-  --th-panel-bg: #FFFFFF;
-  --th-panel-bg-alt: #FAFAF9;
-  --th-panel-border: #E7E5E4;
-  --th-panel-shadow: 0 0 0 1px #E7E5E4;
-  --th-header-bg: #FFFFFF;
-  --th-header-fg: #171717;
-  --th-header-accent: #991B1B;
-  --th-zone-title-bg: #FFFFFF;
-  --th-zone-title-fg: #171717;
-  --th-zone-title-border: #E7E5E4;
-  --th-grid-header-bg: #FAFAF9;
-  --th-grid-header-fg: #57534E;
-  --th-grid-row-hover: #FAFAF9;
-  --th-grid-row-selected: #FEF2F2;
-  --th-grid-border: #F1EFED;
-  --th-positive: #15803D;
-  --th-negative: #991B1B;
-  --th-neutral-num: #A8A29E;
-  --th-pill-ok-bg: #F0FDF4;    --th-pill-ok-fg: #14532D;
-  --th-pill-warn-bg: #FEFCE8;  --th-pill-warn-fg: #713F12;
-  --th-pill-fail-bg: #FEF2F2;  --th-pill-fail-fg: #7F1D1D;
-  --th-badge-bg: #F5F5F4;      --th-badge-fg: #44403C;
-  --th-btn-primary-bg: #991B1B;
-  --th-btn-primary-fg: #FFFFFF;
-  --th-btn-primary-hover: #7F1D1D;
-  --th-btn-ghost-hover: #FAFAF9;
-  --th-footer-bg: #FAFAF9;
-  --th-footer-fg: #171717;
-  --th-divider: #E7E5E4;
-  --th-focus-ring: #991B1B;
 }
 
 html, body { background: var(--bg); color: var(--ink); }

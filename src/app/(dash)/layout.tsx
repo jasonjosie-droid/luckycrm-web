@@ -3,7 +3,6 @@ import NotificationBell from '@/components/NotificationBell';
 import LiveIndicator from '@/components/LiveIndicator';
 import CommandPalette from '@/components/CommandPalette';
 import WorkspaceSwitcher from '@/components/WorkspaceSwitcher';
-import ThemeToggle from '@/components/ThemeToggle';
 import { requireSession } from '@/lib/auth';
 import { resolveActiveWorkspace } from '@/lib/workspace';
 
@@ -20,7 +19,6 @@ export default async function DashLayout({ children }: { children: React.ReactNo
         >
           <WorkspaceSwitcher activeId={workspace?.id || null} activeName={workspace?.name || null} />
           <CommandPalette />
-          <ThemeToggle />
           <LiveIndicator />
           <NotificationBell />
         </div>

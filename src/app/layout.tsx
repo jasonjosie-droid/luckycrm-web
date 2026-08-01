@@ -7,14 +7,6 @@ export const metadata: Metadata = {
   description: 'Google Ads CRM nội bộ — Lucky CRM',
 };
 
-const themeBootScript = `
-try {
-  var t = localStorage.getItem('lkcrm-theme');
-  if (t === 'solar' || t === 'paper') document.documentElement.setAttribute('data-theme', t);
-  else document.documentElement.setAttribute('data-theme', 'solar');
-} catch(e) {}
-`;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi" suppressHydrationWarning>
@@ -25,7 +17,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=Google+Sans+Text:wght@400;500;700&display=swap"
           rel="stylesheet"
         />
-        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>
       <body suppressHydrationWarning>{children}</body>
     </html>
