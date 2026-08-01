@@ -1,0 +1,50 @@
+// Traffic batches — CRUD (list, create, delete).
+
+import { NextRequest, NextResponse } from 'next/server';
+import { getSession } from '@/lib/auth';
+import { checkCrawlApiRole } from '@/lib/access/crawler-gate';
+import { prisma } from '@/lib/db';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export async function GET() {
+  const session = await getSession();
+  const auth = checkCrawlApiRole('view', session);
+  if (auth instanceof Response) return auth;
+  const batches = await prisma.trafficBatch.findMany({
+    orderBy: { updatedAt: 'desc' },
+    take: 100,
+  });
+  return NextResponse.json({ ok: true, items: batches });
+}
+
+export async function POST(req: NextRequest) {
+  const session = await getSession();
+  const auth = checkCrawlApiRole('trigger', session);
+  if (auth instanceof Response) return auth;
+  const body = await req.json().catch(() => null) as { name?: string; domains?: string[] } | null;
+  if (!body?.name) return NextResponse.json({ ok: false, error: 'missing name' }, { status: 400 });
+  const domains = Array.isArray(body.domains)
+    ? [...new Set(body.domains.map((d) => String(d).trim().toLowerCase()).filter(Boolean))]
+    : [];
+  const batch = await prisma.trafficBatch.create({
+    data: { name: body.name, domains: domains as unknown as object, createdBy: auth.sub },
+  });
+  return NextResponse.json({ ok: true, batch });
+}
+
+export async function DELETE(req: NextRequest) {
+  const session = await getSession();
+  const auth = checkCrawlApiRole('trigger', session);
+  if (auth instanceof Response) return auth;
+  const id = req.nextUrl.searchParams.get('id');
+  const clearAll = req.nextUrl.searchParams.get('all') === '1';
+  if (clearAll) {
+    const r = await prisma.trafficBatch.deleteMany({});
+    return NextResponse.json({ ok: true, deleted: r.count });
+  }
+  if (!id) return NextResponse.json({ ok: false, error: 'missing id' }, { status: 400 });
+  await prisma.trafficBatch.delete({ where: { id } });
+  return NextResponse.json({ ok: true });
+}
