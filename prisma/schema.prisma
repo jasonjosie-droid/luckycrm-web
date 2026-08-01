@@ -1324,6 +1324,21 @@ model DunsRecord {
   @@index([companyName])
 }
 
+// CrawlerToken — P10 LKCRM-only manual token store cho platform cần auth (UpPromote Bearer).
+// tokenEnc = AES-256-GCM via key-encryptor.
+model CrawlerToken {
+  id        String   @id @default(cuid())
+  platform  String
+  label     String?
+  tokenEnc  String   @db.Text
+  active    Boolean  @default(true)
+  addedBy   Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([platform, active])
+}
+
 // CampaignBatchJob — Gemini batch mode job persistence (P7.F.3, resume qua restart)
 model CampaignBatchJob {
   id               String    @id @default(cuid())

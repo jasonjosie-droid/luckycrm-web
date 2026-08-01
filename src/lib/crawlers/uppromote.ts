@@ -124,11 +124,18 @@ export async function runUppromoteCrawler(onProgress: OnProgress, options: Crawl
   const abortSignal = options.abortSignal;
   const log = (msg: string) => onProgress({ type: 'status', message: msg });
   const query = (options.query || {}) as { token?: string; mode?: 'all-offers' | 'new-offers' };
-  const token = normalizeToken(query.token || '');
+  let token = normalizeToken(query.token || '');
   const mode = query.mode || 'all-offers';
   const api = API[mode] || API['all-offers'];
 
-  if (!token) throw new Error('UpPromote Bearer token required (nhập trong Settings hoặc query param `token`).');
+  // Fallback: đọc active token từ CrawlerToken table (P10) nếu không truyền query param.
+  if (!token) {
+    const { getActiveToken } = await import('./tokens/token-store');
+    const stored = await getActiveToken('uppromote');
+    if (stored) token = normalizeToken(stored);
+  }
+
+  if (!token) throw new Error('UpPromote Bearer token required (add trong /settings/crawler-tokens hoặc query param `token`).');
 
   log(`Step 1/2: Getting total (${mode})…`);
   const totalUrl = `${api.total}?page=1&per_page=${PAGE_SIZE}&keyword=&sort=&tab%5B0%5D=${api.tab}&pathPage=%2Foffers%2Ffind-offers&mobile=false`;
