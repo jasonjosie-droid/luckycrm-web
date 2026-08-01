@@ -3,16 +3,28 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import * as XLSX from 'xlsx';
 
 type Batch = { id: string; name: string; domains: string[]; createdAt: string; updatedAt: string };
 type Snapshot = {
   domain: string;
   status: string;
   metrics?: { monthlyVisits?: number; bounceRate?: number; pagesPerVisit?: number } | null;
+  extended?: { topCountries?: Array<{ country: string; share: number }>; monthlyTrend?: number[]; category?: string } | null;
   trend?: string | null;
   fetchedAt: string;
 };
 type Item = { domain: string; snapshot: Snapshot | null };
+type Match = {
+  creatives: number;
+  advertisers: string[];
+  firstShown: string | null;
+  lastShown: string | null;
+  maxDaysRunning: number;
+  formats: string[];
+};
+
+const PAGE_SIZES = ['100', '200', '300', '400', '500', 'all'];
 
 export default function TrafficAnalysisClient() {
   const searchParams = useSearchParams();
@@ -21,15 +33,19 @@ export default function TrafficAnalysisClient() {
   const [batches, setBatches] = useState<Batch[]>([]);
   const [activeBatchId, setActiveBatchId] = useState<string>('');
   const [items, setItems] = useState<Item[]>([]);
+  const [matches, setMatches] = useState<Record<string, Match>>({});
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [manualInput, setManualInput] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [search, setSearch] = useState('');
+  const [pageSize, setPageSize] = useState('100');
+  const [page, setPage] = useState(1);
 
   const [enriching, setEnriching] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [logs, setLogs] = useState<string[]>([]);
   const abortRef = useRef<AbortController | null>(null);
+  const [dragOver, setDragOver] = useState(false);
 
   const addLog = (m: string) => setLogs((p) => [...p.slice(-199), `${new Date().toLocaleTimeString()} ${m}`]);
 
@@ -43,17 +59,24 @@ export default function TrafficAnalysisClient() {
   }
 
   async function loadBatch(id: string) {
-    if (!id) { setItems([]); return; }
+    if (!id) { setItems([]); setMatches({}); return; }
     const res = await fetch(`/api/traffic-batches/${id}`);
     const data = await res.json();
     if (data.ok) setItems(data.items);
     setSelected(new Set());
+    setPage(1);
+  }
+
+  async function loadMatching() {
+    if (!activeBatchId) return;
+    const res = await fetch(`/api/traffic-batches/${activeBatchId}/matching`);
+    const data = await res.json();
+    if (data.ok) { setMatches(data.matches); addLog(`🔗 Matched ${Object.values(data.matches as Record<string, Match>).filter((m) => m.creatives > 0).length} domain có ad data`); }
   }
 
   useEffect(() => { loadBatches(); /* eslint-disable-next-line */ }, []);
   useEffect(() => { if (activeBatchId) loadBatch(activeBatchId); }, [activeBatchId]);
 
-  // Auto-create batch từ URL param ?domains=
   useEffect(() => {
     if (!incomingDomains || batches.length === 0) return;
     const lines = incomingDomains.split(/[,\r\n]+/).map((s) => s.trim()).filter(Boolean);
@@ -69,7 +92,6 @@ export default function TrafficAnalysisClient() {
         setActiveBatchId(data.batch.id);
         loadBatches();
         addLog(`✅ Tạo batch "${name}" với ${lines.length} domain`);
-        // Clear URL param
         window.history.replaceState({}, '', '/traffic-analysis');
       }
     })();
@@ -98,12 +120,13 @@ export default function TrafficAnalysisClient() {
     if (!activeBatchId) { alert('Chọn batch trước.'); return; }
     const lines = manualInput.split(/[\r\n,;]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);
     if (!lines.length) return;
-    const res = await fetch(`/api/traffic-batches/${activeBatchId}`, {
+    await fetch(`/api/traffic-batches/${activeBatchId}`, {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ addDomains: lines }),
     });
-    const data = await res.json();
-    if (data.ok) { setManualInput(''); loadBatch(activeBatchId); addLog(`+${lines.length} domain`); }
+    setManualInput('');
+    loadBatch(activeBatchId);
+    addLog(`+${lines.length} domain`);
   }
 
   async function removeSelected() {
@@ -116,15 +139,20 @@ export default function TrafficAnalysisClient() {
     loadBatch(activeBatchId);
   }
 
-  async function enrichAll() {
+  async function enrichAll(onlyRetry = false) {
     if (!activeBatchId) return;
+    const onlyDomains = onlyRetry
+      ? items.filter((i) => !i.snapshot || i.snapshot.status === 'error' || i.snapshot.status === 'empty').map((i) => i.domain)
+      : undefined;
+    if (onlyRetry && (!onlyDomains || onlyDomains.length === 0)) { alert('Không có domain nào cần retry.'); return; }
     setEnriching(true);
-    setProgress({ done: 0, total: items.length });
+    setProgress({ done: 0, total: onlyDomains?.length || items.length });
     setLogs([]);
     abortRef.current = new AbortController();
     try {
       const res = await fetch(`/api/traffic-batches/${activeBatchId}/enrich`, {
-        method: 'POST',
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(onlyDomains ? { onlyDomains } : {}),
         signal: abortRef.current.signal,
       });
       if (!res.ok || !res.body) { addLog(`HTTP ${res.status}`); setEnriching(false); return; }
@@ -163,7 +191,86 @@ export default function TrafficAnalysisClient() {
     setSelected(s);
   }
   function toggleAll(v: boolean) {
-    setSelected(v ? new Set(filtered.map((i) => i.domain)) : new Set());
+    setSelected(v ? new Set(paged.map((i) => i.domain)) : new Set());
+  }
+
+  // File dropzone handler
+  async function handleFile(file: File) {
+    if (!activeBatchId) { alert('Chọn hoặc tạo batch trước khi import.'); return; }
+    addLog(`📂 Reading ${file.name}...`);
+    try {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '' });
+      if (!rows.length) { alert('File rỗng.'); return; }
+      // Auto-detect column
+      const firstRow = rows[0];
+      const keys = Object.keys(firstRow);
+      const domainKey = keys.find((k) => /^(domain|url|website|host)$/i.test(k.trim())) || keys[0];
+      addLog(`Column detected: "${domainKey}" (${rows.length} rows)`);
+      const domains = rows.map((r) => {
+        const v = String(r[domainKey] || '').trim().toLowerCase();
+        return v.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
+      }).filter(Boolean);
+      const uniq = [...new Set(domains)];
+      const res = await fetch(`/api/traffic-batches/${activeBatchId}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ addDomains: uniq }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        addLog(`✅ +${uniq.length} domain từ ${file.name}`);
+        loadBatch(activeBatchId);
+      }
+    } catch (err) {
+      addLog(`Error import: ${(err as Error).message}`);
+    }
+  }
+
+  // Export Google Sheet F→Q format
+  function exportGoogleSheet() {
+    if (!items.length) return;
+    const rows = items.map((it) => {
+      const s = it.snapshot;
+      const m = matches[it.domain];
+      return {
+        Domain: it.domain,
+        'Monthly visits': s?.metrics?.monthlyVisits ?? '',
+        'Growth': '',
+        Trend: s?.trend ?? '',
+        Category: s?.extended?.category ?? '',
+        'Bounce %': s?.metrics?.bounceRate != null ? (s.metrics.bounceRate * 100).toFixed(1) : '',
+        'Pages/visit': s?.metrics?.pagesPerVisit ?? '',
+        'Ad days': m?.maxDaysRunning ?? '',
+        'Ad start': m?.firstShown ? new Date(m.firstShown).toLocaleDateString('vi-VN') : '',
+        'Ad end': m?.lastShown ? new Date(m.lastShown).toLocaleDateString('vi-VN') : '',
+        Advertiser: m?.advertisers?.join(' · ') ?? '',
+        Network: '',
+      };
+    });
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Traffic');
+    const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([buf], { type: 'application/octet-stream' });
+    downloadBlob(blob, `traffic-batch-${Date.now()}.xlsx`);
+    addLog(`📋 Exported ${rows.length} domain to xlsx (F→Q format)`);
+  }
+
+  function exportCsv() {
+    if (!items.length) return;
+    const rows = items.map((it) => ({
+      domain: it.domain,
+      monthly_visits: it.snapshot?.metrics?.monthlyVisits ?? '',
+      trend: it.snapshot?.trend ?? '',
+      status: it.snapshot?.status ?? 'pending',
+      creatives: matches[it.domain]?.creatives ?? 0,
+      advertisers: matches[it.domain]?.advertisers?.join('|') ?? '',
+    }));
+    const keys = Object.keys(rows[0]);
+    const csv = [keys.join(','), ...rows.map((r: Record<string, unknown>) => keys.map((k) => JSON.stringify(r[k] ?? '')).join(','))].join('\n');
+    downloadBlob(new Blob([csv], { type: 'text/csv' }), `traffic-${Date.now()}.csv`);
   }
 
   const filtered = items.filter((it) => {
@@ -176,13 +283,12 @@ export default function TrafficAnalysisClient() {
     return true;
   });
 
+  const totalPages = pageSize === 'all' ? 1 : Math.max(1, Math.ceil(filtered.length / Number(pageSize)));
+  const paged = pageSize === 'all' ? filtered : filtered.slice((page - 1) * Number(pageSize), page * Number(pageSize));
+
   const selectedList = [...selected];
-  const bulkCampaignHref = selectedList.length
-    ? `/campaigns/bulk-generator?domains=${encodeURIComponent(selectedList.join('\n'))}`
-    : '/campaigns/bulk-generator';
-  const adsScannerHref = selectedList.length
-    ? `/ads-scanner?domains=${encodeURIComponent(selectedList.join(','))}`
-    : '/ads-scanner';
+  const bulkCampaignHref = selectedList.length ? `/campaigns/bulk-generator?domains=${encodeURIComponent(selectedList.join('\n'))}` : '/campaigns/bulk-generator';
+  const adsScannerHref = selectedList.length ? `/ads-scanner?domains=${encodeURIComponent(selectedList.join(','))}` : '/ads-scanner';
 
   async function sendToSpyHub() {
     if (!selectedList.length) { alert('Chọn domain trước.'); return; }
@@ -209,20 +315,40 @@ export default function TrafficAnalysisClient() {
         <button type="button" onClick={createBatch} style={btn}>+ Batch mới</button>
         <button type="button" onClick={deleteBatch} disabled={!activeBatchId} style={btnDanger}>Xóa batch</button>
         <span style={{ flex: 1 }} />
-        <button type="button" onClick={enrichAll} disabled={enriching || !items.length} style={btnPrimary}>🚀 Enrich all ({items.length})</button>
+        <button type="button" onClick={loadMatching} disabled={!activeBatchId || !items.length} style={btn}>🔗 Matching record</button>
+        <button type="button" onClick={() => enrichAll(true)} disabled={enriching || !items.length} style={btn}>↻ Retry failed</button>
+        <button type="button" onClick={() => enrichAll(false)} disabled={enriching || !items.length} style={btnPrimary}>🚀 Enrich all ({items.length})</button>
         {enriching && <button type="button" onClick={cancel} style={btnDanger}>⏹ Dừng</button>}
       </div>
 
       {activeBatchId && (
         <>
           <div style={panel}>
-            <div style={sectionTitle}>Thêm domain thủ công</div>
+            <div style={sectionTitle}>Thêm domain (thủ công hoặc file)</div>
             <textarea value={manualInput} onChange={(e) => setManualInput(e.target.value)} rows={3}
               placeholder="everbee.com&#10;heygen.com"
               style={{ ...inp, width: '100%', fontFamily: 'monospace', fontSize: 13 }} />
-            <div style={{ marginTop: 8 }}>
+            <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
               <button type="button" onClick={addDomains} disabled={!manualInput.trim()} style={btnPrimary}>+ Thêm vào batch</button>
             </div>
+            <label
+              onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={(e) => {
+                e.preventDefault(); setDragOver(false);
+                const f = e.dataTransfer.files[0];
+                if (f) handleFile(f);
+              }}
+              style={{
+                marginTop: 10, display: 'block', padding: 20, textAlign: 'center',
+                border: dragOver ? '2px dashed #188038' : '2px dashed #d1d5db',
+                background: dragOver ? '#e6f4ea' : '#f9fafb',
+                borderRadius: 6, cursor: 'pointer',
+              }}>
+              <strong style={{ fontSize: 13 }}>Thả Excel/CSV vào đây hoặc bấm để chọn file</strong>
+              <div style={{ ...muted, marginTop: 4 }}>.xlsx · .xls · .csv — auto detect column Domain/URL/Website/Host</div>
+              <input type="file" accept=".xlsx,.xls,.csv" onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])} style={{ display: 'none' }} />
+            </label>
           </div>
 
           {(enriching || progress.total > 0) && (
@@ -254,33 +380,58 @@ export default function TrafficAnalysisClient() {
             <button type="button" onClick={sendToSpyHub} disabled={!selected.size} style={btn}>📌 SpyHub ({selected.size})</button>
             <Link href={adsScannerHref} style={selected.size ? btnPrimary : btnDisabled}>🎯 Quét Affiliate</Link>
             <Link href={bulkCampaignHref} style={selected.size ? btnPrimary : btnDisabled}>🚀 Bulk Campaign</Link>
+            <button type="button" onClick={exportCsv} disabled={!items.length} style={btnSm}>CSV</button>
+            <button type="button" onClick={exportGoogleSheet} disabled={!items.length} style={btnSm}>📋 XLSX (F→Q)</button>
             <button type="button" onClick={removeSelected} disabled={!selected.size} style={btnDanger}>Xóa đã chọn</button>
           </div>
 
           <div style={panel}>
-            <table style={tableStyle}>
-              <thead><tr style={tableHead}>
-                <th style={th}><input type="checkbox" checked={filtered.length > 0 && selected.size === filtered.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
-                <th style={th}>Domain</th><th style={th}>Status</th>
-                <th style={{ ...th, textAlign: 'right' }}>Monthly visits</th>
-                <th style={th}>Trend</th><th style={th}>Bounce</th>
-                <th style={th}>Enriched at</th>
-              </tr></thead>
-              <tbody>
-                {filtered.length === 0 && <tr><td colSpan={7} style={emptyRow}>Batch rỗng hoặc filter không có kết quả.</td></tr>}
-                {filtered.map((it) => (
-                  <tr key={it.domain} style={{ borderBottom: '1px solid #eee' }}>
-                    <td style={td}><input type="checkbox" checked={selected.has(it.domain)} onChange={() => toggle(it.domain)} /></td>
-                    <td style={{ ...td, fontFamily: 'monospace' }}>{it.domain}</td>
-                    <td style={td}><StatusBadge status={it.snapshot?.status || 'pending'} /></td>
-                    <td style={{ ...td, textAlign: 'right' }}>{fmtNumber(it.snapshot?.metrics?.monthlyVisits)}</td>
-                    <td style={td}><TrendBadge trend={it.snapshot?.trend || null} /></td>
-                    <td style={{ ...td, textAlign: 'right' }}>{it.snapshot?.metrics?.bounceRate ? `${(it.snapshot.metrics.bounceRate * 100).toFixed(1)}%` : '—'}</td>
-                    <td style={{ ...td, fontSize: 12, color: '#6b7280' }}>{it.snapshot ? new Date(it.snapshot.fetchedAt).toLocaleString('vi-VN') : '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ ...tableStyle, minWidth: 1100 }}>
+                <thead><tr style={tableHead}>
+                  <th style={th}><input type="checkbox" checked={paged.length > 0 && paged.every((i) => selected.has(i.domain))} onChange={(e) => toggleAll(e.target.checked)} /></th>
+                  <th style={th}>Domain</th><th style={th}>Status</th>
+                  <th style={{ ...th, textAlign: 'right' }}>Monthly visits</th>
+                  <th style={th}>Trend</th><th style={{ ...th, textAlign: 'right' }}>Bounce</th>
+                  <th style={{ ...th, textAlign: 'right' }}>Ads (creatives)</th>
+                  <th style={th}>Ad days</th><th style={th}>Ad range</th>
+                  <th style={th}>Advertiser</th><th style={th}>Enriched</th>
+                </tr></thead>
+                <tbody>
+                  {paged.length === 0 && <tr><td colSpan={11} style={emptyRow}>Batch rỗng hoặc filter không có kết quả.</td></tr>}
+                  {paged.map((it) => {
+                    const m = matches[it.domain];
+                    return (
+                      <tr key={it.domain} style={{ borderBottom: '1px solid #eee' }}>
+                        <td style={td}><input type="checkbox" checked={selected.has(it.domain)} onChange={() => toggle(it.domain)} /></td>
+                        <td style={{ ...td, fontFamily: 'monospace' }}>{it.domain}</td>
+                        <td style={td}><StatusBadge status={it.snapshot?.status || 'pending'} /></td>
+                        <td style={{ ...td, textAlign: 'right' }}>{fmtNumber(it.snapshot?.metrics?.monthlyVisits)}</td>
+                        <td style={td}><TrendBadge trend={it.snapshot?.trend || null} /></td>
+                        <td style={{ ...td, textAlign: 'right' }}>{it.snapshot?.metrics?.bounceRate ? `${(it.snapshot.metrics.bounceRate * 100).toFixed(1)}%` : '—'}</td>
+                        <td style={{ ...td, textAlign: 'right' }}>{m?.creatives ?? '—'}</td>
+                        <td style={{ ...td, textAlign: 'right' }}>{m?.maxDaysRunning || '—'}</td>
+                        <td style={{ ...td, fontSize: 11 }}>
+                          {m?.firstShown && m?.lastShown ? `${new Date(m.firstShown).toLocaleDateString('vi-VN')} → ${new Date(m.lastShown).toLocaleDateString('vi-VN')}` : '—'}
+                        </td>
+                        <td style={{ ...td, fontSize: 11 }}>{m?.advertisers?.slice(0, 2).join(' · ') || '—'}{m && m.advertisers.length > 2 ? ` +${m.advertisers.length - 2}` : ''}</td>
+                        <td style={{ ...td, fontSize: 11, color: '#6b7280' }}>{it.snapshot ? new Date(it.snapshot.fetchedAt).toLocaleString('vi-VN') : '—'}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, borderTop: '1px solid #e5e7eb', paddingTop: 12 }}>
+              <span style={muted}>Trang {page}/{totalPages} · {filtered.length} filtered</span>
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                <button type="button" onClick={() => setPage(Math.max(1, page - 1))} disabled={page <= 1} style={btnSm}>Trước</button>
+                <select value={pageSize} onChange={(e) => { setPageSize(e.target.value); setPage(1); }} style={inp}>
+                  {PAGE_SIZES.map((v) => <option key={v} value={v}>{v}</option>)}
+                </select>
+                <button type="button" onClick={() => setPage(Math.min(totalPages, page + 1))} disabled={page >= totalPages} style={btnSm}>Sau</button>
+              </div>
+            </div>
           </div>
         </>
       )}
@@ -300,6 +451,13 @@ function fmtNumber(n?: number | null) {
   if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
   if (n >= 1e3) return `${(n / 1e3).toFixed(1)}K`;
   return String(n);
+}
+function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { bg: string; fg: string; label: string }> = {
@@ -330,6 +488,7 @@ const btn: React.CSSProperties = { padding: '8px 14px', background: '#f3f4f6', c
 const btnPrimary: React.CSSProperties = { ...btn, background: '#188038', color: 'white', border: '1px solid #0d5b2b' };
 const btnDanger: React.CSSProperties = { ...btn, background: '#dc2626', color: 'white', border: '1px solid #991b1b' };
 const btnDisabled: React.CSSProperties = { ...btn, background: '#e5e7eb', color: '#9ca3af', cursor: 'not-allowed', pointerEvents: 'none' };
+const btnSm: React.CSSProperties = { ...btn, padding: '5px 10px', fontSize: 12 };
 const muted: React.CSSProperties = { color: '#6b7280', fontSize: 12 };
 const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: '#374151' };
 const td: React.CSSProperties = { padding: '6px', verticalAlign: 'middle' };

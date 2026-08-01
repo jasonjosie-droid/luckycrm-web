@@ -17,7 +17,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
   const batch = await prisma.trafficBatch.findUnique({ where: { id } });
   if (!batch) return new Response(JSON.stringify({ ok: false, error: 'not found' }), { status: 404 });
-  const domains = (batch.domains as unknown as string[]) || [];
+  const body = await req.json().catch(() => null) as { onlyDomains?: string[] } | null;
+  const allDomains = (batch.domains as unknown as string[]) || [];
+  const domains = body?.onlyDomains?.length ? allDomains.filter((d) => body.onlyDomains!.includes(d)) : allDomains;
   if (!domains.length) return new Response(JSON.stringify({ ok: false, error: 'empty batch' }), { status: 400 });
 
   return sseResponse(async (send, abortSignal) => {
