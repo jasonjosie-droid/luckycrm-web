@@ -50,16 +50,31 @@ function campaignName(brand: string): string {
   return `${brand} Campaign`;
 }
 
+// Sanitize component cho filesystem — strip / \ : * ? " < > | \0 và control chars, cap length 60.
+// Windows còn cấm reserved name (CON, PRN, AUX, NUL, COM1-9, LPT1-9) — replace bằng underscore.
+function sanitizeFilenamePart(s: string): string {
+  if (!s) return '';
+  const stripped = s
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\\/:*?"<>|\x00-\x1f]/g, '_')
+    .replace(/\.+$/, '')                            // trailing dots
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 60);
+  const RESERVED = /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i;
+  return RESERVED.test(stripped) ? `_${stripped}_` : stripped;
+}
+
 // Compose filename theo pattern: [{prefix} - ]{cur} - {Pending|StartNow} - {Manual CPC|Maximize clicks} - {brand}.xlsx
 export function buildFilename(opts: { prefix?: string; currency: string; pending: boolean; manualCpc: boolean; brand: string; suffix?: string }): string {
   const parts: string[] = [];
-  if (opts.prefix) parts.push(opts.prefix);
-  parts.push(opts.currency);
+  if (opts.prefix) parts.push(sanitizeFilenamePart(opts.prefix));
+  parts.push(sanitizeFilenamePart(opts.currency));
   parts.push(opts.pending ? 'Pending' : 'StartNow');
   parts.push(opts.manualCpc ? 'Manual CPC' : 'Maximize clicks');
-  parts.push(opts.brand);
-  if (opts.suffix) parts.push(opts.suffix);
-  return `${parts.join(' - ')}.xlsx`;
+  parts.push(sanitizeFilenamePart(opts.brand) || 'brand');
+  if (opts.suffix) parts.push(sanitizeFilenamePart(opts.suffix));
+  return `${parts.filter(Boolean).join(' - ')}.xlsx`;
 }
 
 // Build rows theo template Google Ads Editor.

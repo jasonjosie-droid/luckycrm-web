@@ -5,6 +5,7 @@
 import { NextResponse } from 'next/server';
 import { getSession, hasAtLeast } from '@/lib/auth';
 import { checkCrawlApiRole } from '@/lib/access/crawler-gate';
+import { CRAWLER_PLATFORMS } from '@/lib/crawlers/registry';
 import { prisma } from '@/lib/db';
 
 export const runtime = 'nodejs';
@@ -30,7 +31,14 @@ export async function POST(req: Request) {
   const platform = String(body?.platform || '').trim();
   const cadence = String(body?.cadence || 'manual');
   if (!platform || !['manual', 'daily', 'weekly'].includes(cadence)) {
-    return NextResponse.json({ ok: false, error: 'invalid platform/cadence' }, { status: 400 });
+    return NextResponse.json({ ok: false, error: 'invalid cadence' }, { status: 400 });
+  }
+  // Chống zombie schedule cho platform không tồn tại — cron sẽ tick nhưng không có crawler.
+  if (!(CRAWLER_PLATFORMS as readonly string[]).includes(platform)) {
+    return NextResponse.json({
+      ok: false, error: 'unknown platform',
+      allowed: CRAWLER_PLATFORMS,
+    }, { status: 400 });
   }
   const hourUtc = body.hourUtc == null ? null : Math.max(0, Math.min(23, Number(body.hourUtc)));
   const dayOfWeek = body.dayOfWeek == null ? null : Math.max(0, Math.min(6, Number(body.dayOfWeek)));

@@ -149,7 +149,16 @@ export function detectAffiliateNetwork(input: { html?: string; url?: string; anc
     } else if (sig.type === 'text' && html) {
       if ((sig.pattern as RegExp).test(html)) addMatch(sig.network, 'text', 'html');
     } else if (sig.type === 'selector' && html) {
-      if (html.includes(String(sig.pattern).replace(/[[\]]/g, ''))) addMatch(sig.network, 'selector', String(sig.pattern));
+      // Node không có DOMParser — convert CSS selector "tag[attr]" thành regex.
+      // Hỗ trợ hiện tại: "script[data-rewardful]" → /<script[^>]+data-rewardful/i
+      const sel = String(sig.pattern).trim();
+      const m = sel.match(/^([a-z]+)\[([a-z0-9_-]+)(?:=["']([^"']+)["'])?\]$/i);
+      if (m) {
+        const [, tag, attr, val] = m;
+        const attrPart = val ? `${attr}=["']${val}["']` : attr;
+        const re = new RegExp(`<${tag}\\b[^>]+\\b${attrPart}`, 'i');
+        if (re.test(html)) addMatch(sig.network, 'selector', sel);
+      }
     }
   }
   if (!matches.size) return { network: null, networks: [], signals: [] };

@@ -68,20 +68,43 @@ function extractMenu(html: string, baseUrl: string): Array<{ url: string; text: 
   return out;
 }
 
-// Live check — parallel HEAD/GET, filter 404/500.
-async function liveCheck(candidates: Array<{ url: string; text: string }>): Promise<SitelinkCandidate[]> {
-  const results = await Promise.allSettled(candidates.map(async (c) => {
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 8000);
-      const res = await fetch(c.url, { method: 'HEAD', signal: controller.signal, redirect: 'follow', headers: { 'User-Agent': UA } });
-      clearTimeout(timer);
-      return { ...c, live: res.ok };
-    } catch {
-      return { ...c, live: false };
+// Live check — HEAD, fallback GET Range trên 405/403 (nhiều site refuse HEAD).
+// Filter chỉ những response rõ ràng 404/410 hoặc network fail. 2xx/3xx/anything else → keep.
+async function liveCheckOne(c: { url: string; text: string }): Promise<SitelinkCandidate> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    const head = await fetch(c.url, { method: 'HEAD', signal: controller.signal, redirect: 'follow', headers: { 'User-Agent': UA } });
+    clearTimeout(timer);
+    if (head.status === 404 || head.status === 410) return { ...c, live: false };
+    if (head.ok) return { ...c, live: true };
+    // HEAD refused (405/403/etc.) → try GET Range 0-1024
+    if (head.status === 405 || head.status === 403 || head.status === 501) {
+      const ctl2 = new AbortController();
+      const timer2 = setTimeout(() => ctl2.abort(), 8000);
+      try {
+        const get = await fetch(c.url, {
+          method: 'GET', signal: ctl2.signal, redirect: 'follow',
+          headers: { 'User-Agent': UA, 'Range': 'bytes=0-1024' },
+        });
+        clearTimeout(timer2);
+        return { ...c, live: get.status !== 404 && get.status !== 410 && get.status < 500 };
+      } catch {
+        clearTimeout(timer2);
+        return { ...c, live: false };
+      }
     }
-  }));
-  return results.map((r) => (r.status === 'fulfilled' ? r.value : { url: '', text: '', live: false })).filter((c) => c.url && c.live);
+    return { ...c, live: false };
+  } catch {
+    return { ...c, live: false };
+  }
+}
+
+async function liveCheck(candidates: Array<{ url: string; text: string }>): Promise<SitelinkCandidate[]> {
+  const results = await Promise.allSettled(candidates.map(liveCheckOne));
+  return results
+    .map((r) => (r.status === 'fulfilled' ? r.value : { url: '', text: '', live: false }))
+    .filter((c) => c.url && c.live);
 }
 
 export function extractRefLink(input: string): { cleanDomain: string; ref: string | null } {

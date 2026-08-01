@@ -66,13 +66,17 @@ export async function fetchHomepage(domain: string): Promise<SiteFetchResult> {
 }
 
 // Probe affiliate paths — return first that responds 2xx + html.
+// Total time cap 60s để tránh worst-case 63 × 15s = 15min hang khi site slow.
+const PROBE_TOTAL_MS = 60_000;
 export async function probeAffiliatePath(domain: string): Promise<SiteFetchResult> {
   const base = `https://${domain.replace(/^https?:\/\//, '').replace(/\/.*$/, '')}`;
+  const deadline = Date.now() + PROBE_TOTAL_MS;
   for (const path of AFFILIATE_PATH_PATTERNS) {
+    if (Date.now() >= deadline) break;
+    const remaining = deadline - Date.now();
     const url = `${base}${path}`;
-    const html = await fetchOnce(url);
+    const html = await fetchOnce(url, Math.min(15_000, remaining));
     if (!html) continue;
-    // Heuristic: page thật sự về affiliate program nếu body có từ khoá.
     const text = stripHtml(html);
     if (/\b(affiliate|partner|ambassador|commission|referral)\b/i.test(text)) {
       return { url, html, anchors: extractAnchors(html), scripts: extractScripts(html), text };
