@@ -12,13 +12,27 @@ export async function GET(req: NextRequest) {
   const session = await getSession();
   const auth = checkCrawlApiRole('view', session);
   if (auth instanceof Response) return auth;
-  const q = req.nextUrl.searchParams.get('q')?.trim().toLowerCase();
-  const items = await prisma.spyAdvertiser.findMany({
-    where: q ? { advertiserName: { contains: q, mode: 'insensitive' } } : undefined,
-    orderBy: { createdAt: 'desc' },
-    take: 500,
-  });
-  return NextResponse.json({ ok: true, items });
+  const p = req.nextUrl.searchParams;
+  const q = p.get('q')?.trim().toLowerCase();
+  const source = p.get('source');
+  const sortBy = p.get('sortBy') || 'createdAt';
+  const sortDir = p.get('sortDir') === 'asc' ? 'asc' : 'desc';
+  const limit = Math.min(Number(p.get('limit')) || 500, 2000);
+  const page = Math.max(Number(p.get('page')) || 1, 1);
+  const skip = (page - 1) * limit;
+
+  const where: Record<string, unknown> = {};
+  if (q) where.advertiserName = { contains: q, mode: 'insensitive' };
+  if (source && source !== 'all') where.source = source;
+
+  const validSort = ['advertiserName', 'source', 'country', 'createdAt'];
+  const orderBy = { [validSort.includes(sortBy) ? sortBy : 'createdAt']: sortDir };
+
+  const [items, total] = await Promise.all([
+    prisma.spyAdvertiser.findMany({ where, orderBy, take: limit, skip }),
+    prisma.spyAdvertiser.count({ where }),
+  ]);
+  return NextResponse.json({ ok: true, items, total });
 }
 
 export async function POST(req: NextRequest) {
@@ -64,7 +78,14 @@ export async function DELETE(req: NextRequest) {
     const r = await prisma.spyAdvertiser.deleteMany({});
     return NextResponse.json({ ok: true, deleted: r.count });
   }
-  if (!id) return NextResponse.json({ ok: false, error: 'missing id' }, { status: 400 });
-  await prisma.spyAdvertiser.delete({ where: { id } });
-  return NextResponse.json({ ok: true });
+  if (id) {
+    await prisma.spyAdvertiser.delete({ where: { id } });
+    return NextResponse.json({ ok: true, deleted: 1 });
+  }
+  const body = await req.json().catch(() => null) as { ids?: string[] } | null;
+  if (body?.ids?.length) {
+    const r = await prisma.spyAdvertiser.deleteMany({ where: { id: { in: body.ids } } });
+    return NextResponse.json({ ok: true, deleted: r.count });
+  }
+  return NextResponse.json({ ok: false, error: 'missing id/ids/all' }, { status: 400 });
 }
