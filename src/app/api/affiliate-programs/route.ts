@@ -1,4 +1,4 @@
-// Affiliate Programs — list by platform, filter status/search, paginated.
+// Affiliate Programs — list by platform, filter status/search, paginated + bulk delete.
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
@@ -7,6 +7,21 @@ import { prisma } from '@/lib/db';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+export async function DELETE(req: NextRequest) {
+  const session = await getSession();
+  const auth = checkCrawlApiRole('trigger', session);
+  if (auth instanceof Response) return auth;
+  const p = req.nextUrl.searchParams;
+  if (p.get('all') === '1') {
+    const r = await prisma.affiliateProgram.deleteMany({});
+    return NextResponse.json({ ok: true, deleted: r.count });
+  }
+  const platform = p.get('platform');
+  if (!platform) return NextResponse.json({ ok: false, error: 'missing platform' }, { status: 400 });
+  const r = await prisma.affiliateProgram.deleteMany({ where: { platform } });
+  return NextResponse.json({ ok: true, deleted: r.count });
+}
 
 export async function GET(req: NextRequest) {
   const session = await getSession();

@@ -38,6 +38,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ platform: strin
   const limit = Number(url.searchParams.get('limit')) || 0;
   const token = url.searchParams.get('token') || '';
   const mode = url.searchParams.get('mode') || '';
+  const sources = url.searchParams.get('sources')?.split(',').filter(Boolean) || undefined;
+  const candidatesRaw = url.searchParams.get('candidates') || '';
+  const candidates = candidatesRaw ? candidatesRaw.split(/[,\n;]+/).map((s) => s.trim()).filter(Boolean) : undefined;
+  const fullRefresh = url.searchParams.get('fullRefresh') === '1';
 
   // Check duplicate running job cho platform này
   const running = await prisma.crawlJob.findFirst({
@@ -57,7 +61,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ platform: strin
       triggeredBy: authResult.sub,
       triggerType: 'manual',
       status: 'running',
-      options: { limit, mode, ...(token ? { hasToken: true } : {}) } as object,
+      options: { limit, mode, sources, candidates: candidates?.length, fullRefresh, ...(token ? { hasToken: true } : {}) } as object,
       events: [] as unknown as object,
     },
   });
@@ -78,7 +82,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ platform: strin
     try {
       const result = await crawler.run(pushEvent, {
         limit,
-        query: token || mode ? { token, mode } : undefined,
+        query: (token || mode || sources || candidates || fullRefresh) ? { token, mode, sources, candidates, fullRefresh } : undefined,
         abortSignal,
       });
       programs = result as PartialProgram[];

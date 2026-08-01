@@ -4,42 +4,52 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
 type Platform = 'rewardful' | 'goaffpro' | 'uppromote';
+type View = 'programs' | 'candidates' | 'history';
 
 type Program = {
-  id: string;
-  platform: string;
-  externalId: string;
-  name: string;
-  domain?: string | null;
-  signupUrl?: string | null;
-  commission?: string | null;
-  commissionType?: string | null;
-  cookieDuration?: string | null;
-  currency?: string | null;
-  status: string;
-  network?: string | null;
-  crawledAt: string;
-  updatedAt: string;
+  id: string; platform: string; externalId: string; name: string;
+  domain?: string | null; signupUrl?: string | null;
+  commission?: string | null; commissionType?: string | null;
+  cookieDuration?: string | null; currency?: string | null;
+  status: string; network?: string | null;
+  crawledAt: string; updatedAt: string;
 };
 
-const PLATFORMS: Array<{ key: Platform; label: string; hint: string }> = [
-  { key: 'rewardful', label: 'REWARDFUL', hint: 'Incremental discovery từ seed + CT logs (crt.sh, CertSpotter, HackerTarget)' },
-  { key: 'goaffpro', label: 'GOAFFPRO', hint: 'Public program list crawl' },
-  { key: 'uppromote', label: 'UPPROMOTE', hint: 'Marketplace crawl (cần Bearer token trong Settings → Crawler tokens)' },
+type CrawlJob = {
+  id: string; platform: string; triggerType: string; status: string;
+  startedAt: string; completedAt?: string | null;
+  totalFound: number; totalNew: number; totalUpdated: number; totalDead: number;
+  error?: string | null;
+};
+
+const PLATFORMS: Array<{ key: Platform; label: string; hint: string; supportsSources: boolean }> = [
+  { key: 'rewardful', label: 'REWARDFUL', hint: 'Incremental discovery từ seed + CT logs', supportsSources: true },
+  { key: 'goaffpro', label: 'GOAFFPRO', hint: 'Public program list crawl', supportsSources: false },
+  { key: 'uppromote', label: 'UPPROMOTE', hint: 'Marketplace crawl (cần Bearer token · Settings → Crawler tokens)', supportsSources: false },
 ];
 
 const STATUS_OPTIONS = [
-  { v: 'all', l: 'Tất cả' },
-  { v: 'active', l: 'Active' },
-  { v: 'candidate', l: 'Candidate' },
-  { v: 'confirmed', l: 'Confirmed' },
-  { v: 'unverified', l: 'Unverified' },
-  { v: 'inactive', l: 'Inactive/Closed' },
-  { v: 'unknown', l: 'Unknown/Error' },
+  { v: 'all', l: 'Tất cả' }, { v: 'active', l: 'Active' }, { v: 'candidate', l: 'Candidate' },
+  { v: 'confirmed', l: 'Confirmed' }, { v: 'unverified', l: 'Unverified' },
+  { v: 'inactive', l: 'Inactive/Closed' }, { v: 'unknown', l: 'Unknown/Error' },
 ];
+
+const DISCOVERY_SOURCES = [
+  { v: 'seed', l: 'Seed', hint: 'Danh sách seed từ backend' },
+  { v: 'crtsh', l: 'crt.sh', hint: 'Certificate Transparency logs' },
+  { v: 'certspotter', l: 'CertSpotter', hint: 'CertSpotter API' },
+  { v: 'hackertarget', l: 'HackerTarget', hint: 'HackerTarget subdomain search' },
+  { v: 'urlscan', l: 'URLScan', hint: 'URLScan existing scans' },
+  { v: 'commoncrawl', l: 'CommonCrawl', hint: 'CommonCrawl subdomain index (chậm)' },
+  { v: 'wayback', l: 'Wayback', hint: 'Wayback Machine index' },
+];
+
+const LIMITS = [{ v: '0', l: 'ALL' }, { v: '100', l: '100' }, { v: '500', l: '500' }, { v: '1000', l: '1.000' }, { v: '5000', l: '5.000' }];
+const PAGE_SIZES = ['100', '200', '300', '400', '500', 'all'];
 
 export default function AffiliateProgramsClient() {
   const [platform, setPlatform] = useState<Platform>('rewardful');
+  const [view, setView] = useState<View>('programs');
   const [status, setStatus] = useState('all');
   const [search, setSearch] = useState('');
   const [items, setItems] = useState<Program[]>([]);
@@ -48,6 +58,21 @@ export default function AffiliateProgramsClient() {
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
+  // Scan options
+  const [mode, setMode] = useState('discover'); // discover | full
+  const [limit, setLimit] = useState('0');
+  const [fullRefresh, setFullRefresh] = useState(false);
+  const [enabledSources, setEnabledSources] = useState<Set<string>>(new Set(['seed', 'crtsh', 'certspotter', 'hackertarget']));
+  const [candidatesInput, setCandidatesInput] = useState('');
+
+  // Pagination
+  const [pageSize, setPageSize] = useState('100');
+  const [page, setPage] = useState(1);
+
+  // Crawl History
+  const [jobs, setJobs] = useState<CrawlJob[]>([]);
+
+  // Live crawl state
   const [crawling, setCrawling] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [logs, setLogs] = useState<string[]>([]);
@@ -55,11 +80,12 @@ export default function AffiliateProgramsClient() {
 
   const addLog = (m: string) => setLogs((p) => [...p.slice(-199), `${new Date().toLocaleTimeString()} ${m}`]);
 
-  async function load() {
+  async function loadPrograms() {
     setLoading(true);
     try {
       const p = new URLSearchParams({ platform, status });
       if (search) p.set('q', search);
+      p.set('limit', pageSize === 'all' ? '500' : pageSize);
       const res = await fetch(`/api/affiliate-programs?${p}`);
       const data = await res.json();
       if (data.ok) {
@@ -70,17 +96,42 @@ export default function AffiliateProgramsClient() {
     } finally { setLoading(false); }
   }
 
-  useEffect(() => { load(); setSelected(new Set()); /* eslint-disable-next-line */ }, [platform, status, search]);
+  async function loadJobs() {
+    const res = await fetch(`/api/crawl-jobs?platform=${platform}&limit=50`);
+    const data = await res.json();
+    if (data.ok) setJobs(data.items);
+  }
+
+  useEffect(() => {
+    if (view === 'history') loadJobs();
+    else loadPrograms();
+    setSelected(new Set());
+    /* eslint-disable-next-line */
+  }, [platform, status, search, view, pageSize]);
 
   async function startCrawl() {
     setCrawling(true);
     setProgress({ done: 0, total: 0 });
     setLogs([]);
     abortRef.current = new AbortController();
-    addLog(`▶ Trigger crawl ${platform}...`);
+    addLog(`▶ Trigger crawl ${platform} (mode=${mode})...`);
     try {
-      const res = await fetch(`/api/crawl/${platform}?limit=500`, { signal: abortRef.current.signal });
-      if (!res.ok || !res.body) { addLog(`HTTP ${res.status}`); setCrawling(false); return; }
+      const p = new URLSearchParams();
+      p.set('limit', limit);
+      p.set('mode', mode);
+      if (fullRefresh) p.set('fullRefresh', '1');
+      if (platform === 'rewardful' && enabledSources.size > 0) {
+        p.set('sources', [...enabledSources].join(','));
+      }
+      if (platform === 'rewardful' && candidatesInput.trim()) {
+        p.set('candidates', candidatesInput);
+      }
+      const res = await fetch(`/api/crawl/${platform}?${p}`, { signal: abortRef.current.signal });
+      if (!res.ok || !res.body) {
+        if (res.status === 409) { addLog('❌ Đang có job chạy — chờ hoặc cancel job hiện tại.'); }
+        else addLog(`HTTP ${res.status}`);
+        setCrawling(false); return;
+      }
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
@@ -97,12 +148,12 @@ export default function AffiliateProgramsClient() {
             if (ev.type === 'status') addLog(String(ev.message));
             else if (ev.type === 'progress') setProgress({ done: Number(ev.done) || 0, total: Number(ev.total) || 0 });
             else if (ev.type === 'program') addLog(`+ ${ev.name}`);
-            else if (ev.type === 'done') addLog(`✅ Done. Total: ${ev.total}`);
+            else if (ev.type === 'done') addLog(`✅ Done. Found=${ev.total} · New=${ev.created} · Updated=${ev.updated} · Dead=${ev.dead}`);
             else if (ev.type === 'error') addLog(`ERROR: ${ev.message}`);
           } catch { /* skip */ }
         }
       }
-      load();
+      loadPrograms();
     } catch (err) {
       const msg = (err as Error).message;
       if (msg !== 'The operation was aborted.') addLog(`Error: ${msg}`);
@@ -111,14 +162,18 @@ export default function AffiliateProgramsClient() {
 
   function cancel() { abortRef.current?.abort(); }
 
+  function toggleSource(v: string) {
+    const s = new Set(enabledSources);
+    s.has(v) ? s.delete(v) : s.add(v);
+    setEnabledSources(s);
+  }
+
   function toggle(id: string) {
     const s = new Set(selected);
     s.has(id) ? s.delete(id) : s.add(id);
     setSelected(s);
   }
-  function toggleAll(v: boolean) {
-    setSelected(v ? new Set(items.map((i) => i.id)) : new Set());
-  }
+  function toggleAll(v: boolean) { setSelected(v ? new Set(items.map((i) => i.id)) : new Set()); }
 
   async function sendToSpyHub() {
     const domains = items.filter((i) => selected.has(i.id) && i.domain).map((i) => i.domain!);
@@ -131,11 +186,30 @@ export default function AffiliateProgramsClient() {
     alert(data.ok ? `✅ ${data.created.length} sang SpyHub (${data.skipped.length} skipped).` : `Error: ${data.error}`);
   }
 
+  async function deletePlatform() {
+    if (!confirm(`Xoá TOÀN BỘ programs của platform "${platform}"?`)) return;
+    if (!confirm(`Chắc chắn xoá ${counts[platform] || 0} programs?`)) return;
+    const res = await fetch(`/api/affiliate-programs?platform=${platform}`, { method: 'DELETE' });
+    const data = await res.json();
+    alert(`✅ Deleted ${data.deleted} programs của ${platform}.`);
+    loadPrograms();
+  }
+  async function deleteAll() {
+    if (!confirm('Xoá TOÀN BỘ affiliate data (mọi platform)?')) return;
+    if (!confirm('Chắc chắn? Không thể hoàn tác.')) return;
+    const res = await fetch('/api/affiliate-programs?all=1', { method: 'DELETE' });
+    const data = await res.json();
+    alert(`✅ Deleted ${data.deleted} programs.`);
+    loadPrograms();
+  }
+
   const selectedDomains = items.filter((i) => selected.has(i.id) && i.domain).map((i) => i.domain!);
   const trafficHref = selectedDomains.length ? `/traffic-analysis?domains=${encodeURIComponent(selectedDomains.join(','))}` : '/traffic-analysis';
   const bulkCampaignHref = selectedDomains.length ? `/campaigns/bulk-generator?domains=${encodeURIComponent(selectedDomains.join('\n'))}` : '/campaigns/bulk-generator';
 
-  const currentHint = PLATFORMS.find((p) => p.key === platform)?.hint || '';
+  const currentPlatform = PLATFORMS.find((p) => p.key === platform);
+  const totalPages = pageSize === 'all' ? 1 : Math.max(1, Math.ceil(total / Number(pageSize)));
+  const pageItems = pageSize === 'all' ? items : items.slice((page - 1) * Number(pageSize), page * Number(pageSize));
 
   return (
     <div style={{ padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 }}>
@@ -153,19 +227,60 @@ export default function AffiliateProgramsClient() {
             borderBottom: platform === p.key ? '2px solid #188038' : '2px solid transparent',
             color: platform === p.key ? '#0d5b2b' : '#6b7280',
             fontWeight: platform === p.key ? 700 : 500,
-            cursor: 'pointer',
-            fontSize: 13,
+            cursor: 'pointer', fontSize: 13,
           }}>{p.label} <span style={{ opacity: 0.7 }}>({counts[p.key] || 0})</span></button>
         ))}
       </div>
 
-      <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-        <div style={{ flex: 1, minWidth: 200 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: '#0d5b2b' }}>{platform.toUpperCase()} CRAWLER</div>
-          <div style={muted}>{currentHint}</div>
+      <div style={panel}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 12 }}>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: '#0d5b2b' }}>{platform.toUpperCase()} CRAWLER</div>
+            <div style={muted}>{currentPlatform?.hint}</div>
+          </div>
+          <button type="button" onClick={startCrawl} disabled={crawling} style={btnPrimary}>▶ START CRAWL</button>
+          {crawling && <button type="button" onClick={cancel} style={btnDanger}>⏹ STOP</button>}
         </div>
-        <button type="button" onClick={startCrawl} disabled={crawling} style={btnPrimary}>▶ START CRAWL</button>
-        {crawling && <button type="button" onClick={cancel} style={btnDanger}>⏹ STOP</button>}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
+          <Field label="Mode">
+            <select value={mode} onChange={(e) => setMode(e.target.value)} style={inp}>
+              <option value="discover">Incremental Discovery</option>
+              <option value="full">Full Discovery</option>
+              {platform === 'rewardful' && <option value="discover-verify">Discover + Browser Verify</option>}
+            </select>
+          </Field>
+          <Field label="Limit">
+            <select value={limit} onChange={(e) => setLimit(e.target.value)} style={inp}>
+              {LIMITS.map((l) => <option key={l.v} value={l.v}>{l.l}</option>)}
+            </select>
+          </Field>
+          {platform === 'rewardful' && (
+            <Field label="Full refresh">
+              <label style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px' }}>
+                <input type="checkbox" checked={fullRefresh} onChange={(e) => setFullRefresh(e.target.checked)} /> Re-crawl toàn bộ
+              </label>
+            </Field>
+          )}
+        </div>
+
+        {currentPlatform?.supportsSources && (
+          <details style={{ marginTop: 12, borderTop: '1px solid #e5e7eb', paddingTop: 10 }}>
+            <summary style={{ fontWeight: 600, fontSize: 12, cursor: 'pointer', color: '#0d5b2b' }}>REWARDFUL DISCOVERY SOURCES / IMPORT</summary>
+            <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8 }}>
+              {DISCOVERY_SOURCES.map((s) => (
+                <label key={s.v} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, cursor: 'pointer' }} title={s.hint}>
+                  <input type="checkbox" checked={enabledSources.has(s.v)} onChange={() => toggleSource(s.v)} /> {s.l}
+                </label>
+              ))}
+            </div>
+            <div style={{ marginTop: 10 }}>
+              <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Import candidates (portal hoặc merchant domain)</div>
+              <textarea value={candidatesInput} onChange={(e) => setCandidatesInput(e.target.value)} rows={3}
+                placeholder="try.rewardful.com&#10;portal.rewardful.com&#10;merchant1.com"
+                style={{ ...inp, width: '100%', fontFamily: 'monospace', fontSize: 12 }} />
+            </div>
+          </details>
+        )}
       </div>
 
       {(crawling || progress.total > 0) && (
@@ -185,61 +300,137 @@ export default function AffiliateProgramsClient() {
         </div>
       )}
 
-      <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-        <span style={muted}>{selected.size} / {items.length} selected · {total} total {platform}</span>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} style={inp}>
-          {STATUS_OPTIONS.map((s) => <option key={s.v} value={s.v}>{s.l}</option>)}
-        </select>
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search programs..." style={{ ...inp, flex: 1, minWidth: 200 }} />
-        <span style={{ flex: 1 }} />
-        <button type="button" onClick={sendToSpyHub} disabled={!selected.size} style={btn}>📌 SpyHub ({selected.size})</button>
-        <Link href={trafficHref} style={selected.size ? btnPrimary : btnDisabled}>📊 Traffic</Link>
-        <Link href={bulkCampaignHref} style={selected.size ? btnPrimary : btnDisabled}>🚀 Bulk Campaign</Link>
+      <div style={{ ...panel }}>
+        <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid #e5e7eb', marginBottom: 12 }}>
+          <TabBtn active={view === 'programs'} onClick={() => setView('programs')}>PROGRAMS</TabBtn>
+          <TabBtn active={view === 'history'} onClick={() => setView('history')}>CRAWL HISTORY</TabBtn>
+        </div>
+
+        {view === 'programs' && (
+          <>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 10 }}>
+              <span style={muted}>{selected.size} / {items.length} selected · {total} total {platform}</span>
+              <select value={status} onChange={(e) => setStatus(e.target.value)} style={inp}>
+                {STATUS_OPTIONS.map((s) => <option key={s.v} value={s.v}>{s.l}</option>)}
+              </select>
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search programs..." style={{ ...inp, flex: 1, minWidth: 200 }} />
+              <span style={{ flex: 1 }} />
+              <button type="button" onClick={sendToSpyHub} disabled={!selected.size} style={btn}>📌 SpyHub ({selected.size})</button>
+              <Link href={trafficHref} style={selected.size ? btnPrimary : btnDisabled}>📊 Traffic</Link>
+              <Link href={bulkCampaignHref} style={selected.size ? btnPrimary : btnDisabled}>🚀 Bulk Campaign</Link>
+            </div>
+
+            <table style={tableStyle}>
+              <thead><tr style={tableHead}>
+                <th style={th}><input type="checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
+                <th style={th}>Program</th><th style={th}>Domain</th><th style={th}>Commission</th>
+                <th style={th}>Cookie</th><th style={th}>Network</th><th style={th}>Status</th><th style={th}>Crawled</th>
+              </tr></thead>
+              <tbody>
+                {loading && <tr><td colSpan={8} style={emptyRow}>Đang tải...</td></tr>}
+                {!loading && pageItems.length === 0 && (
+                  <tr><td colSpan={8} style={emptyRow}>Chưa có program. Bấm START CRAWL.</td></tr>
+                )}
+                {pageItems.map((p) => (
+                  <tr key={p.id} style={{ borderBottom: '1px solid #eee' }}>
+                    <td style={td}><input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
+                    <td style={{ ...td, fontWeight: 600 }}>
+                      {p.signupUrl ? <a href={p.signupUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#188038' }}>{p.name} ↗</a> : p.name}
+                    </td>
+                    <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{p.domain || '—'}</td>
+                    <td style={td}>{p.commission || '—'}{p.commissionType ? <span style={muted}> · {p.commissionType}</span> : null}</td>
+                    <td style={td}>{p.cookieDuration || '—'}</td>
+                    <td style={td}>{p.network || '—'}</td>
+                    <td style={td}><StatusBadge status={p.status} /></td>
+                    <td style={{ ...td, fontSize: 12, color: '#6b7280' }}>{new Date(p.crawledAt).toLocaleDateString('vi-VN')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, borderTop: '1px solid #e5e7eb', paddingTop: 12 }}>
+              <span style={muted}>Trang {page}/{totalPages} · {items.length} loaded</span>
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                <button type="button" onClick={() => setPage(Math.max(1, page - 1))} disabled={page <= 1} style={btnSm}>PREV</button>
+                <select value={pageSize} onChange={(e) => { setPageSize(e.target.value); setPage(1); }} style={inp}>
+                  {PAGE_SIZES.map((v) => <option key={v} value={v}>{v}</option>)}
+                </select>
+                <button type="button" onClick={() => setPage(Math.min(totalPages, page + 1))} disabled={page >= totalPages} style={btnSm}>NEXT</button>
+              </div>
+            </div>
+          </>
+        )}
+
+        {view === 'history' && (
+          <table style={tableStyle}>
+            <thead><tr style={tableHead}>
+              <th style={th}>Job</th><th style={th}>Trigger</th><th style={th}>Status</th>
+              <th style={{ ...th, textAlign: 'right' }}>Found</th>
+              <th style={{ ...th, textAlign: 'right' }}>New</th>
+              <th style={{ ...th, textAlign: 'right' }}>Updated</th>
+              <th style={{ ...th, textAlign: 'right' }}>Dead</th>
+              <th style={th}>Started</th>
+              <th style={th}>Duration</th>
+            </tr></thead>
+            <tbody>
+              {jobs.length === 0 && <tr><td colSpan={9} style={emptyRow}>Chưa có history.</td></tr>}
+              {jobs.map((j) => {
+                const dur = j.completedAt ? Math.round((new Date(j.completedAt).getTime() - new Date(j.startedAt).getTime()) / 1000) : null;
+                return (
+                  <tr key={j.id} style={{ borderBottom: '1px solid #eee' }}>
+                    <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{j.id.slice(0, 8)}</td>
+                    <td style={td}>{j.triggerType}</td>
+                    <td style={td}><JobStatusBadge status={j.status} /></td>
+                    <td style={{ ...td, textAlign: 'right' }}>{j.totalFound}</td>
+                    <td style={{ ...td, textAlign: 'right', color: '#0d5b2b' }}>+{j.totalNew}</td>
+                    <td style={{ ...td, textAlign: 'right', color: '#1e40af' }}>{j.totalUpdated}</td>
+                    <td style={{ ...td, textAlign: 'right', color: '#991b1b' }}>−{j.totalDead}</td>
+                    <td style={{ ...td, fontSize: 12 }}>{new Date(j.startedAt).toLocaleString('vi-VN')}</td>
+                    <td style={{ ...td, fontSize: 12 }}>{dur !== null ? `${dur}s` : (j.status === 'running' ? 'running...' : '—')}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
       </div>
 
-      <div style={panel}>
-        <table style={tableStyle}>
-          <thead><tr style={tableHead}>
-            <th style={th}><input type="checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
-            <th style={th}>Program</th><th style={th}>Domain</th><th style={th}>Commission</th>
-            <th style={th}>Cookie</th><th style={th}>Network</th><th style={th}>Status</th><th style={th}>Crawled</th>
-          </tr></thead>
-          <tbody>
-            {loading && <tr><td colSpan={8} style={emptyRow}>Đang tải...</td></tr>}
-            {!loading && items.length === 0 && (
-              <tr><td colSpan={8} style={emptyRow}>Chưa có program. Bấm START CRAWL để discover.</td></tr>
-            )}
-            {items.map((p) => (
-              <tr key={p.id} style={{ borderBottom: '1px solid #eee' }}>
-                <td style={td}><input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
-                <td style={{ ...td, fontWeight: 600 }}>
-                  {p.signupUrl ? <a href={p.signupUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#188038' }}>{p.name} ↗</a> : p.name}
-                </td>
-                <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{p.domain || '—'}</td>
-                <td style={td}>{p.commission || '—'}{p.commissionType ? <span style={muted}> · {p.commissionType}</span> : null}</td>
-                <td style={td}>{p.cookieDuration || '—'}</td>
-                <td style={td}>{p.network || '—'}</td>
-                <td style={td}><StatusBadge status={p.status} /></td>
-                <td style={{ ...td, fontSize: 12, color: '#6b7280' }}>{new Date(p.crawledAt).toLocaleDateString('vi-VN')}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <details style={panel}>
+        <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 13 }}>DATA MANAGEMENT</summary>
+        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+          <button type="button" onClick={deletePlatform} style={btnDanger}>DELETE CURRENT PLATFORM ({counts[platform] || 0})</button>
+          <button type="button" onClick={deleteAll} style={btnDanger}>DELETE ALL AFFILIATE DATA</button>
+        </div>
+      </details>
     </div>
   );
 }
 
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>{label}</span>{children}</label>;
+}
+function TabBtn({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return <button type="button" onClick={onClick} style={{
+    padding: '8px 14px', background: active ? '#188038' : 'transparent', color: active ? 'white' : '#374151',
+    border: 0, borderBottom: active ? '2px solid #188038' : '2px solid transparent',
+    fontWeight: active ? 700 : 500, cursor: 'pointer', fontSize: 13, borderRadius: 4,
+  }}>{children}</button>;
+}
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { bg: string; fg: string }> = {
-    active: { bg: '#e6f4ea', fg: '#0d5b2b' },
-    candidate: { bg: '#dbeafe', fg: '#1e40af' },
-    confirmed: { bg: '#dcfce7', fg: '#166534' },
-    unverified: { bg: '#fef3c7', fg: '#92400e' },
-    inactive: { bg: '#fee2e2', fg: '#991b1b' },
-    unknown: { bg: '#eee', fg: '#333' },
-    new: { bg: '#e0e7ff', fg: '#3730a3' },
-    changed: { bg: '#fce7f3', fg: '#9d174d' },
+    active: { bg: '#e6f4ea', fg: '#0d5b2b' }, candidate: { bg: '#dbeafe', fg: '#1e40af' },
+    confirmed: { bg: '#dcfce7', fg: '#166534' }, unverified: { bg: '#fef3c7', fg: '#92400e' },
+    inactive: { bg: '#fee2e2', fg: '#991b1b' }, unknown: { bg: '#eee', fg: '#333' },
+    new: { bg: '#e0e7ff', fg: '#3730a3' }, changed: { bg: '#fce7f3', fg: '#9d174d' },
+  };
+  const s = map[status] || { bg: '#eee', fg: '#333' };
+  return <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{status}</span>;
+}
+function JobStatusBadge({ status }: { status: string }) {
+  const map: Record<string, { bg: string; fg: string }> = {
+    running: { bg: '#dbeafe', fg: '#1e40af' }, completed: { bg: '#e6f4ea', fg: '#0d5b2b' },
+    cancelled: { bg: '#fef3c7', fg: '#92400e' }, failed: { bg: '#fee2e2', fg: '#991b1b' },
+    queued: { bg: '#eee', fg: '#374151' },
   };
   const s = map[status] || { bg: '#eee', fg: '#333' };
   return <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{status}</span>;
@@ -251,6 +442,7 @@ const btn: React.CSSProperties = { padding: '8px 14px', background: '#f3f4f6', c
 const btnPrimary: React.CSSProperties = { ...btn, background: '#188038', color: 'white', border: '1px solid #0d5b2b' };
 const btnDanger: React.CSSProperties = { ...btn, background: '#dc2626', color: 'white', border: '1px solid #991b1b' };
 const btnDisabled: React.CSSProperties = { ...btn, background: '#e5e7eb', color: '#9ca3af', cursor: 'not-allowed', pointerEvents: 'none' };
+const btnSm: React.CSSProperties = { ...btn, padding: '5px 10px', fontSize: 12 };
 const muted: React.CSSProperties = { color: '#6b7280', fontSize: 12 };
 const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: '#374151' };
 const td: React.CSSProperties = { padding: '6px', verticalAlign: 'middle' };
