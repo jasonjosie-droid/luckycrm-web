@@ -1,5 +1,38 @@
 import { PrismaClient } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
+import { getWsScope } from './ws-context';
+
+// P-A (2026-08-02): models carrying a `workspaceId` column that represent
+// OPERATIONAL tenant data. Auth/management models (Membership, Invite, LppToken,
+// Workspace, User) are deliberately EXCLUDED — scoping them would break
+// getEffectiveRole / workspace switching (they query across workspaces by design).
+const WORKSPACE_SCOPED_MODELS = new Set<string>([
+  'GoogleAdsAccount', 'Employee', 'Project', 'ApiKey', 'AiInsight',
+  'AffiliateOffer', 'CommissionEntry', 'DailyRollup', 'DailyRollupByOffer',
+  'FundContribution', 'Expense', 'CampaignTopup', 'PrepaidCard',
+]);
+
+// Read operations whose `where` we can safely narrow. findUnique/findUniqueOrThrow
+// are intentionally excluded (where accepts unique fields only → IDOR handled by
+// explicit guards in P-C).
+const SCOPED_READ_OPS = new Set<string>([
+  'findFirst', 'findFirstOrThrow', 'findMany', 'count', 'aggregate', 'groupBy',
+]);
+
+// Inject the active-workspace filter for Tier-A reads. Fail-SAFE default: when no
+// scope is set (or bypass), return args unchanged (passthrough = pre-P-A behaviour).
+function applyWorkspaceScope(model: string | undefined, operation: string, args: unknown): unknown {
+  if (!model || !WORKSPACE_SCOPED_MODELS.has(model)) return args;
+  if (!SCOPED_READ_OPS.has(operation)) return args;
+  const scope = getWsScope();
+  if (!scope || scope.bypass || scope.workspaceId == null) return args;
+  const a = { ...((args as Record<string, unknown>) ?? {}) };
+  const existing = a.where;
+  a.where = existing
+    ? { AND: [existing, { workspaceId: scope.workspaceId }] }
+    : { workspaceId: scope.workspaceId };
+  return a;
+}
 
 // Decimal → number + BigInt → string.
 // Reason: Next.js RSC serializer reject non-plain objects khi pass Server → Client Component.
@@ -25,8 +58,9 @@ function makeClient() {
   return new PrismaClient({ log: ['error', 'warn'] }).$extends({
     query: {
       $allModels: {
-        async $allOperations({ args, query }) {
-          const result = await query(args);
+        async $allOperations({ model, operation, args, query }) {
+          const scopedArgs = applyWorkspaceScope(model, operation, args) as typeof args;
+          const result = await query(scopedArgs);
           return toPlain(result);
         },
       },
