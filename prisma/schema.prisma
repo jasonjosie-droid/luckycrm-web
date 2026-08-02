@@ -215,6 +215,17 @@ model GoogleAdsAccount {
   periodYear          Int?
   periodMonth         Int?
   convRateUsd         Decimal?    @db.Decimal(14, 8)
+  // billings-usd (2026-08-02) · Historical USD lock at sync time.
+  // Every USD amount below = native × convRateUsd, frozen at sync-upsert execution.
+  // convRateAt = timestamp of rate used. Wise mid-market rate via /api/currency-rate.
+  convRateAt          DateTime?
+  spendTotalUsd       Decimal?    @db.Decimal(18, 6)
+  balanceAmountUsd    Decimal?    @db.Decimal(18, 6)
+  paymentsTotalUsd    Decimal?    @db.Decimal(18, 6)
+  netCostUsd          Decimal?    @db.Decimal(18, 6)
+  startingBalanceUsd  Decimal?    @db.Decimal(18, 6)
+  feesTotalUsd        Decimal?    @db.Decimal(18, 6)
+  adjustmentTotalUsd  Decimal?    @db.Decimal(18, 6)
   minSpendBudget      Decimal?    @db.Decimal(18, 6)
   accountAnchorDate   String?
   primaryAccountType  Int?

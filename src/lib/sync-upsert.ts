@@ -2,6 +2,69 @@ import { prisma } from './db';
 import { normalizeCid, computeAccountStatus } from './cid';
 import { evaluateAccount } from './alerts/engine';
 import { emitEvent } from './event-bus';
+import { fetchWiseRate } from './util/wise-currency';
+
+// billings-usd (2026-08-02) · Historical USD lock helper.
+// Called from sync-upsert per-account. Priority:
+//   1. Extension provided convRateUsd (backward compat) → use it
+//   2. Currency is USD → rate = 1
+//   3. Fetch Wise NOW (mid-market rate) → cache 10min RAM
+// If Wise fetch fails → USD columns null (graceful degradation, native still stored).
+// Timestamp convRateAt captures the moment rate was resolved (frozen point in time).
+async function computeUsdFrozen(args: {
+  currency: string | null;
+  extensionRate: number | null;
+  native: {
+    spendTotal: number | null;
+    balanceAmount: number | null;
+    paymentsTotal: number | null;
+    startingBalance: number | null;
+    feesTotal: number | null;
+    adjustmentTotal: number | null;
+  };
+}): Promise<Record<string, unknown>> {
+  const { currency, extensionRate, native } = args;
+  let rate: number | null = null;
+  let convRateAt: Date | null = null;
+
+  if (extensionRate != null && Number.isFinite(extensionRate) && extensionRate > 0) {
+    rate = extensionRate;
+    convRateAt = new Date();
+  } else if (currency && currency.toUpperCase() === 'USD') {
+    rate = 1;
+    convRateAt = new Date();
+  } else if (currency) {
+    const r = await fetchWiseRate(currency, 'USD');
+    if ('value' in r && r.value > 0) {
+      rate = r.value;
+      convRateAt = new Date();
+    }
+    // else: Wise fail → rate stays null → USD columns stay null (graceful)
+  }
+
+  // netCost = spend + adjustments + fees (parity với parser transactions-details.js).
+  const spend = native.spendTotal;
+  const adj = native.adjustmentTotal;
+  const fees = native.feesTotal;
+  const netCost = [spend, adj, fees].filter((x) => x != null).length > 0
+    ? [spend, adj, fees].reduce((a, b) => (a as number) + (b as number || 0), 0)
+    : null;
+
+  const mul = (v: number | null): number | null =>
+    (v != null && rate != null) ? Number((v * rate).toFixed(6)) : null;
+
+  return {
+    convRateUsd: rate,
+    convRateAt,
+    spendTotalUsd:      mul(spend),
+    balanceAmountUsd:   mul(native.balanceAmount),
+    paymentsTotalUsd:   mul(native.paymentsTotal),
+    startingBalanceUsd: mul(native.startingBalance),
+    feesTotalUsd:       mul(fees),
+    adjustmentTotalUsd: mul(adj),
+    netCostUsd:         mul(netCost),
+  };
+}
 
 // v2 shape adds gpmProfile.{name, gpmProfileId, gpmVersion, confidence}
 // v1 shape keeps gpmProfile.{gpmProfileName, gpmProfileId} — backward compat
@@ -335,7 +398,21 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         paymentsTotal: num(ba?.paymentsTotal),
         periodYear: num(ba?.period?.year),
         periodMonth: num(ba?.period?.month),
-        convRateUsd: num(item.convRateUsd),
+        // billings-usd (2026-08-02) — historical USD lock at sync time.
+        // Resolve rate: extension-provided (backward compat) OR fetch Wise NOW.
+        // Compute all USD amounts frozen. See computeUsdFrozen() below.
+        ...(await computeUsdFrozen({
+          currency: str(acc.currency),
+          extensionRate: num(item.convRateUsd),
+          native: {
+            spendTotal:      num(ba?.spendTotal),
+            balanceAmount:   num(acc.balanceAmount),
+            paymentsTotal:   num(ba?.paymentsTotal),
+            startingBalance: num(ba?.startingBalance),
+            feesTotal:       num(ba?.feesTotal),
+            adjustmentTotal: num(ba?.adjustmentTotal),
+          },
+        })),
         minSpendBudget: num(item.minSpendBudget),
         accountAnchorDate: str(item.accountAnchorDate),
         primaryAccountType: num(item.primaryAccountType),
