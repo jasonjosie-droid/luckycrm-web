@@ -241,6 +241,17 @@ model GoogleAdsAccount {
   gpmProfileLinks  GpmProfileAccountLink[]
   gmailAccessLinks GmailAccountAccess[]
 
+  // P7 (2026-08-02) · Deep-sync entity back-references (additive).
+  adGroups        AdGroupEntity[]
+  keywords        KeywordEntity[]
+  adInventory     AdInventoryItem[]
+  assets          AssetItem[]
+  audiences       AudienceItem[]
+  locationTargets LocationTarget[]
+  policyIssues    PolicyIssue[]
+  accountDevices  AccountDevice[]
+  paymentMethods  PaymentMethodEntity[]
+
   @@index([workspaceId, primaryGpmProfileId])
   @@index([workspaceId, assignedEmployeeId])
   @@index([platform])
@@ -1358,15 +1369,15 @@ model SpyDomain {
 // SpyAdvertiser — SpyHub advertiser library (P7 scope 3, module SpyHub tab "Advertisers library").
 // Google Ads Transparency advertiser_id + country.
 model SpyAdvertiser {
-  id            String   @id @default(cuid())
-  advertiserId  String
+  id             String   @id @default(cuid())
+  advertiserId   String
   advertiserName String
-  country       String? // ISO-3166 alpha-2
-  source        String   @default("ads_scanner")
-  metadata      Json?
-  addedBy       Int
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  country        String? // ISO-3166 alpha-2
+  source         String   @default("ads_scanner")
+  metadata       Json?
+  addedBy        Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   @@unique([advertiserId, country])
   @@index([advertiserName])
@@ -1375,21 +1386,21 @@ model SpyAdvertiser {
 // AdsScanSession — Ads Scanner scan history (P7 scope 3, module Ads Scanner tab "Scan history").
 // mode: "domain" | "advertiser". targets = list domain/advertiserId. Kết quả link tới AdCreative.
 model AdsScanSession {
-  id             String   @id @default(cuid())
+  id             String    @id @default(cuid())
   mode           String // "domain" | "advertiser"
   targets        Json // string[]
-  format         String   @default("ALL") // "ALL" | "TEXT" | "IMAGE" | "VIDEO"
-  limit          Int      @default(0) // 0 = unlimited
+  format         String    @default("ALL") // "ALL" | "TEXT" | "IMAGE" | "VIDEO"
+  limit          Int       @default(0) // 0 = unlimited
   startDate      String? // "DD/MM/YYYY"
   endDate        String? // "DD/MM/YYYY"
   country        String? // ISO-3166
-  status         String   @default("running") // "running" | "paused" | "done" | "cancelled" | "error"
-  totalTargets   Int      @default(0)
-  doneTargets    Int      @default(0)
-  totalCreatives Int      @default(0)
-  errorMessage   String?  @db.Text
+  status         String    @default("running") // "running" | "paused" | "done" | "cancelled" | "error"
+  totalTargets   Int       @default(0)
+  doneTargets    Int       @default(0)
+  totalCreatives Int       @default(0)
+  errorMessage   String?   @db.Text
   triggeredBy    Int
-  startedAt      DateTime @default(now())
+  startedAt      DateTime  @default(now())
   finishedAt     DateTime?
 
   @@index([status])
@@ -1400,12 +1411,12 @@ model AdsScanSession {
 // TrafficBatch — Traffic Analysis batch grouping (P7 scope 3, module Traffic Analysis).
 // Chứa list domain, dùng để switch giữa các phân tích khác nhau.
 model TrafficBatch {
-  id          String   @id @default(cuid())
-  name        String
-  domains     Json // string[]
-  createdBy   Int
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        String   @id @default(cuid())
+  name      String
+  domains   Json // string[]
+  createdBy Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([createdBy])
 }
@@ -1427,4 +1438,193 @@ model CampaignBatchJob {
   error            String?   @db.Text
 
   @@index([status])
+}
+
+// ═══════════════════════════════════════════════════════════════
+// P7 (2026-08-02) · Deep-Sync entity ingest — 9 additive models.
+//
+// Populated by LPP extension's Tier 3 3B Deep sync (page-prefetch of
+// /aw/campaigns, /aw/adgroups, /aw/ads, /aw/keywords, /aw/assetreport,
+// /aw/audiences/summary, /aw/locations, /aw/policymanager, /aw/*).
+//
+// Hybrid pattern (matches GoogleAdsAccount.extRaw): typed FK + externalId +
+// name + status columns for query, extRaw JSONB for future field promotion.
+// Idempotent upsert via @@unique([accountId, externalId]).
+// ═══════════════════════════════════════════════════════════════
+
+model AdGroupEntity {
+  id            Int              @id @default(autoincrement())
+  account       GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId     Int
+  externalId    String // Google Ads adGroupId from prefetch data
+  name          String?
+  status        String? // enabled | paused | removed
+  campaignId    String? // Google Ads native campaignId FK
+  campaignName  String?
+  extRaw        Json?
+  extRawVersion String? // e.g. "deep-sync@0.1.0"
+  extRawAt      DateTime?
+  syncedAt      DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([accountId, externalId])
+  @@index([accountId, status])
+}
+
+model KeywordEntity {
+  id            Int              @id @default(autoincrement())
+  account       GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId     Int
+  externalId    String // Google Ads criterionId
+  keywordText   String?
+  matchType     String? // BROAD | PHRASE | EXACT
+  status        String? // enabled | paused | removed
+  adGroupId     String?
+  qualityScore  Int?
+  extRaw        Json?
+  extRawVersion String?
+  extRawAt      DateTime?
+  syncedAt      DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([accountId, externalId])
+  @@index([accountId, status])
+}
+
+// Ad inventory (owned account ads). Distinct from AdCreative (competitor MetaSpy scan).
+model AdInventoryItem {
+  id            Int              @id @default(autoincrement())
+  account       GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId     Int
+  externalId    String // Google Ads adId
+  adType        String? // TEXT | RESPONSIVE_SEARCH | IMAGE | VIDEO | etc
+  status        String?
+  adGroupId     String?
+  finalUrls     String? // Comma-joined display list (raw payload has full array)
+  headline      String? // First headline preview
+  extRaw        Json?
+  extRawVersion String?
+  extRawAt      DateTime?
+  syncedAt      DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([accountId, externalId])
+  @@index([accountId, status])
+}
+
+model AssetItem {
+  id            Int              @id @default(autoincrement())
+  account       GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId     Int
+  externalId    String // Google Ads assetId
+  assetType     String? // IMAGE | VIDEO | TEXT | SITELINK | etc
+  name          String?
+  status        String?
+  extRaw        Json?
+  extRawVersion String?
+  extRawAt      DateTime?
+  syncedAt      DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([accountId, externalId])
+  @@index([accountId, assetType])
+}
+
+model AudienceItem {
+  id            Int              @id @default(autoincrement())
+  account       GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId     Int
+  externalId    String // audienceId
+  name          String?
+  audienceType  String? // AFFINITY | IN_MARKET | REMARKETING | CUSTOM | etc
+  memberCount   Int?
+  status        String?
+  extRaw        Json?
+  extRawVersion String?
+  extRawAt      DateTime?
+  syncedAt      DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([accountId, externalId])
+  @@index([accountId, audienceType])
+}
+
+model LocationTarget {
+  id            Int              @id @default(autoincrement())
+  account       GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId     Int
+  externalId    String // locationCriterionId
+  locationName  String?
+  locationType  String? // COUNTRY | CITY | REGION | POSTAL_CODE | etc
+  targetingMode String? // INCLUDE | EXCLUDE
+  campaignId    String?
+  extRaw        Json?
+  extRawVersion String?
+  extRawAt      DateTime?
+  syncedAt      DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([accountId, externalId])
+  @@index([accountId, locationType])
+}
+
+model PolicyIssue {
+  id            Int              @id @default(autoincrement())
+  account       GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId     Int
+  externalId    String // issueId or synthesized key
+  severity      String? // CRITICAL | WARNING | INFO
+  category      String? // POLICY | BILLING | SUSPENSION | etc
+  description   String?          @db.Text
+  entityType    String? // AD | KEYWORD | ACCOUNT | CAMPAIGN
+  entityId      String? // e.g. specific ad/keyword affected
+  status        String? // OPEN | RESOLVED | APPEALED
+  extRaw        Json?
+  extRawVersion String?
+  extRawAt      DateTime?
+  syncedAt      DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([accountId, externalId])
+  @@index([accountId, severity])
+}
+
+model AccountDevice {
+  id            Int              @id @default(autoincrement())
+  account       GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId     Int
+  externalId    String // deviceId or synthesized (e.g. "MOBILE:enabled")
+  deviceType    String? // MOBILE | DESKTOP | TABLET | CONNECTED_TV
+  bidAdjustment Decimal?         @db.Decimal(10, 4) // -1.0 to +1.0
+  status        String?
+  extRaw        Json?
+  extRawVersion String?
+  extRawAt      DateTime?
+  syncedAt      DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([accountId, externalId])
+  @@index([accountId, deviceType])
+}
+
+model PaymentMethodEntity {
+  id             Int              @id @default(autoincrement())
+  account        GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId      Int
+  externalId     String // paymentMethodId
+  methodType     String? // CARD | BANK_TRANSFER | LOCAL_INVOICE
+  cardLast4      String?
+  cardBrand      String? // VISA | MASTERCARD | AMEX
+  displayName    String?
+  isPrimary      Boolean          @default(false)
+  status         String? // ACTIVE | EXPIRED | DECLINED
+  billingCountry String?
+  extRaw         Json?
+  extRawVersion  String?
+  extRawAt       DateTime?
+  syncedAt       DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@unique([accountId, externalId])
+  @@index([accountId, isPrimary])
 }
