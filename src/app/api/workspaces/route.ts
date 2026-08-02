@@ -21,7 +21,17 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  // Any verified authenticated user can create a workspace (they become FOUNDER of it).
+  // Only users with FOUNDER (or legacy OWNER) membership in ANY workspace, or MASTERMIND, can create workspaces.
+  if (!session.isMastermind) {
+    const founderMembership = await prisma.membership.findFirst({
+      where: { userId: session.sub, role: { in: ['FOUNDER', 'OWNER'] } },
+      select: { id: true },
+    });
+    if (!founderMembership) {
+      return NextResponse.json({ ok: false, error: 'not-authorized-to-create-workspace', hint: 'Chỉ FOUNDER (hoặc MASTERMIND) tạo được workspace mới.' }, { status: 403 });
+    }
+  }
+
   const body = await req.json().catch(() => ({}));
   const name = String(body.name || '').trim();
   if (!name) return NextResponse.json({ ok: false, error: 'name-required' }, { status: 400 });

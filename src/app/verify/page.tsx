@@ -52,13 +52,13 @@ function VerifyInner() {
         router.refresh();
         return;
       }
-      // Invite accept failed — fall through to normal redirect with hint.
-      setInfo('Xác thực xong nhưng invite đã hết hạn/bị thu hồi. Tạo workspace mới.');
-      router.push('/onboarding/create-workspace');
+      // Invite accept failed → limbo (contact founder)
+      setInfo('Xác thực xong nhưng invite đã hết hạn/bị thu hồi. Đang chuyển sang trang chờ Founder…');
+      router.push('/limbo');
       router.refresh();
       return;
     }
-    router.push(j?.redirect || '/dashboard');
+    router.push(j?.redirect || '/limbo');
     router.refresh();
   }
 

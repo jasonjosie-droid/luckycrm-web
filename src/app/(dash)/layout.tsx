@@ -8,7 +8,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
   const workspace = await resolveActiveWorkspace(session);
   if (!workspace && !session.isMastermind) {
     const memberships = await listMemberships(session.sub);
-    if (memberships.length === 0) redirect('/onboarding/create-workspace');
+    if (memberships.length === 0) redirect('/limbo');
   }
   return (
     <DashChrome

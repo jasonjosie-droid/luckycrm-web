@@ -4,14 +4,24 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 type Membership = { role: string; isDefault: boolean; workspace: { id: number; slug: string; name: string } };
-type Member = { id: number; role: string; user: { id: number; email: string; name: string; role: string; status: string } };
+type Member = { id: number; role: string; canViewTeam: boolean; user: { id: number; email: string; name: string; role: string; status: string } };
 type Invite = {
   code: string; invitedRole: string; maxUses: number; usedCount: number;
   expiresAt: string; revokedAt: string | null; createdAt: string;
   invitedBy: { id: number; name: string; email: string };
 };
+type AllWorkspace = { id: number; slug: string; name: string; status: string; createdAt: string; memberCount: number };
 
-export default function WorkspacesClient({ activeId, memberships, canCreate, currentUserId }: { activeId: number | null; memberships: Membership[]; canCreate: boolean; currentUserId: number }) {
+export default function WorkspacesClient({
+  activeId, memberships, allWorkspaces = [], isMastermind = false, canCreate, currentUserId,
+}: {
+  activeId: number | null;
+  memberships: Membership[];
+  allWorkspaces?: AllWorkspace[];
+  isMastermind?: boolean;
+  canCreate: boolean;
+  currentUserId: number;
+}) {
   const router = useRouter();
   const [name, setName] = useState('');
   const [selected, setSelected] = useState<number | null>(activeId);
@@ -123,6 +133,18 @@ export default function WorkspacesClient({ activeId, memberships, canCreate, cur
     else { const j = await res.json(); setMsg({ text: j.error || 'Fail', ok: false }); }
   }
 
+  async function toggleCanViewTeam(userId: number, next: boolean) {
+    if (!selected) return;
+    setBusy(true);
+    const res = await fetch(`/api/workspaces/${selected}/members`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, canViewTeam: next }),
+    });
+    setBusy(false);
+    if (res.ok) loadMembers(selected);
+    else { const j = await res.json(); setMsg({ text: j.error || 'Fail', ok: false }); }
+  }
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div>
@@ -154,6 +176,40 @@ export default function WorkspacesClient({ activeId, memberships, canCreate, cur
             <div className="text-xs muted mt-2">Bạn sẽ là FOUNDER của workspace vừa tạo.</div>
           </div>
         )}
+
+        {isMastermind && allWorkspaces.length > 0 && (
+          <div className="card overflow-hidden mt-4">
+            <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface)' }}>
+              🛡️ All workspaces (MASTERMIND view) — {allWorkspaces.length}
+            </div>
+            <table className="lp-table">
+              <thead><tr><th>Name</th><th>Slug</th><th>Members</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+              <tbody>
+                {allWorkspaces.map((ws) => {
+                  const isMember = memberships.some((m) => m.workspace.id === ws.id);
+                  return (
+                    <tr key={ws.id} onClick={() => setSelected(ws.id)} style={{ cursor: 'pointer', background: selected === ws.id ? 'var(--surface)' : undefined }}>
+                      <td className="font-medium">{ws.name}</td>
+                      <td className="text-xs font-mono muted">{ws.slug}</td>
+                      <td className="text-xs">{ws.memberCount}</td>
+                      <td className="text-xs">{ws.status}</td>
+                      <td className="text-xs muted">{new Date(ws.createdAt).toLocaleDateString('vi-VN')}</td>
+                      <td>
+                        {!isMember && ws.id !== activeId && (
+                          <button className="lp-btn" style={{ height: 24, padding: '0 8px', fontSize: 11 }} onClick={(e) => { e.stopPropagation(); switchTo(ws.id); }} disabled={busy} title="Xem workspace này (MASTERMIND bypass)">
+                            Xem
+                          </button>
+                        )}
+                        {ws.id === activeId && <span className="text-xs muted">active</span>}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <div className="text-xs muted p-2" style={{ borderTop: '1px solid var(--border)' }}>MASTERMIND thấy tất cả workspaces trong hệ thống. Owner khác không thấy list này.</div>
+          </div>
+        )}
       </div>
 
       <div>
@@ -163,17 +219,32 @@ export default function WorkspacesClient({ activeId, memberships, canCreate, cur
               Members ({members.length}) {canManage && <span className="text-xs muted font-normal">— bạn quản lý được workspace này</span>}
             </div>
             <table className="lp-table">
-              <thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Email</th><th>Name</th><th>Role</th><th>View team</th><th>Status</th><th>Actions</th></tr></thead>
               <tbody>
-                {members.map((m) => (
-                  <tr key={m.id}>
-                    <td className="text-xs">{m.user.email}</td>
-                    <td className="text-xs">{m.user.name}</td>
-                    <td className="text-xs font-mono">{m.role}</td>
-                    <td className="text-xs muted">{m.user.status}</td>
-                    <td>{canManage && m.user.id !== currentUserId && <button className="lp-btn" style={{ height: 24, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => removeMember(m.user.id)}>Xoá</button>}</td>
-                  </tr>
-                ))}
+                {members.map((m) => {
+                  const isFounderOrLeader = m.role === 'FOUNDER' || m.role === 'LEADER' || m.role === 'OWNER' || m.role === 'ADMIN';
+                  return (
+                    <tr key={m.id}>
+                      <td className="text-xs">{m.user.email}</td>
+                      <td className="text-xs">{m.user.name}</td>
+                      <td className="text-xs font-mono">{m.role}</td>
+                      <td className="text-xs">
+                        {isFounderOrLeader ? (
+                          <span className="muted">auto ✓</span>
+                        ) : canManage ? (
+                          <label style={{ cursor: 'pointer' }}>
+                            <input type="checkbox" checked={!!m.canViewTeam} onChange={(e) => toggleCanViewTeam(m.user.id, e.target.checked)} disabled={busy} />
+                            <span className="ml-1">{m.canViewTeam ? 'ON' : 'OFF'}</span>
+                          </label>
+                        ) : (
+                          <span className="muted">{m.canViewTeam ? 'ON' : 'OFF'}</span>
+                        )}
+                      </td>
+                      <td className="text-xs muted">{m.user.status}</td>
+                      <td>{canManage && m.user.id !== currentUserId && <button className="lp-btn" style={{ height: 24, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => removeMember(m.user.id)}>Xoá</button>}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
             {canManage && (

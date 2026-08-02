@@ -63,5 +63,5 @@ export async function POST(req: Request) {
   await setSessionCookie(token);
   await audit(session, { action: 'AUTH.SIGNUP_VERIFIED', target: 'user', targetId: user.id, ip });
 
-  return NextResponse.json({ ok: true, verified: true, redirect: '/onboarding/create-workspace' });
+  return NextResponse.json({ ok: true, verified: true, redirect: '/limbo' });
 }

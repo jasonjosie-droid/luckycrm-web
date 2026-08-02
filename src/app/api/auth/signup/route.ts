@@ -20,10 +20,18 @@ export async function POST(req: Request) {
   const email = String(body?.email || '').trim().toLowerCase();
   const password = String(body?.password || '');
   const name = String(body?.name || '').trim();
+  const inviteCode = String(body?.inviteCode || '').trim();
   if (!email || !password || !name) return NextResponse.json({ ok: false, error: 'missing-fields' }, { status: 400 });
+  if (!inviteCode) return NextResponse.json({ ok: false, error: 'invite-required', hint: 'Signup Lucky CRM cần invite code từ Founder.' }, { status: 403 });
   if (!EMAIL_RE.test(email)) return NextResponse.json({ ok: false, error: 'invalid-email' }, { status: 400 });
   if (password.length < 8) return NextResponse.json({ ok: false, error: 'password-too-short', min: 8 }, { status: 400 });
   if (name.length < 2 || name.length > 60) return NextResponse.json({ ok: false, error: 'invalid-name' }, { status: 400 });
+
+  const invite = await prisma.invite.findUnique({ where: { code: inviteCode } });
+  if (!invite) return NextResponse.json({ ok: false, error: 'invite-invalid' }, { status: 403 });
+  if (invite.revokedAt) return NextResponse.json({ ok: false, error: 'invite-revoked' }, { status: 410 });
+  if (invite.expiresAt < new Date()) return NextResponse.json({ ok: false, error: 'invite-expired' }, { status: 410 });
+  if (invite.usedCount >= invite.maxUses) return NextResponse.json({ ok: false, error: 'invite-exhausted' }, { status: 410 });
 
   const existing = await prisma.user.findUnique({ where: { email }, select: { id: true, emailVerified: true } });
   if (existing) {

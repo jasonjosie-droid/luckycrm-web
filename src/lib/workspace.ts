@@ -43,13 +43,18 @@ export async function listMemberships(userId: number): Promise<Array<{ workspace
 
 export async function resolveActiveWorkspace(session: Session): Promise<WorkspaceContext | null> {
   const memberships = await listMemberships(session.sub);
-  if (memberships.length === 0) return null;
-
   const cookieId = await readWorkspaceCookie();
+
   if (cookieId) {
     const match = memberships.find((m) => m.workspace.id === cookieId);
     if (match) return { id: match.workspace.id, name: match.workspace.name, slug: match.workspace.slug, role: match.role };
+    // MASTERMIND bypass: cookie points to workspace user is not member of — allow with synthetic MASTERMIND role.
+    if (session.isMastermind) {
+      const ws = await prisma.workspace.findUnique({ where: { id: cookieId } });
+      if (ws) return { id: ws.id, name: ws.name, slug: ws.slug, role: 'MASTERMIND' };
+    }
   }
+  if (memberships.length === 0) return null;
   const preferred = memberships.find((m) => m.isDefault) || memberships[0];
   return { id: preferred.workspace.id, name: preferred.workspace.name, slug: preferred.workspace.slug, role: preferred.role };
 }

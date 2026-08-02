@@ -14,18 +14,41 @@ function SignupInner() {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  if (!invite) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--surface)' }}>
+        <div className="card p-8" style={{ width: 420 }}>
+          <div className="text-xs muted uppercase tracking-wide">Lucky CRM</div>
+          <div className="font-bold text-lg mt-1 mb-3">🔒 Cần invite code</div>
+          <div className="text-sm mb-4">
+            Đăng ký Lucky CRM chỉ khả dụng qua invite link. Liên hệ FOUNDER của team để nhận link mời.
+          </div>
+          <div className="text-xs muted mb-6">
+            Nếu bạn nhận được invite qua email/Telegram → mở link đó (dạng <code className="font-mono">/invite/XXXX</code>) thay vì URL này.
+          </div>
+          <Link href="/login" className="lp-btn lp-btn-primary w-full inline-block text-center">Về trang đăng nhập</Link>
+        </div>
+      </div>
+    );
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr(null); setBusy(true);
     const res = await fetch('/api/auth/signup', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, name }),
+      body: JSON.stringify({ email, password, name, inviteCode: invite }),
     });
     setBusy(false);
     const j = await res.json().catch(() => ({}));
     if (!res.ok) {
       const map: Record<string, string> = {
         'missing-fields': 'Điền đầy đủ email, tên, mật khẩu.',
+        'invite-required': 'Cần invite code từ Founder để đăng ký.',
+        'invite-invalid': 'Invite code không tồn tại.',
+        'invite-revoked': 'Invite đã bị thu hồi. Xin invite mới.',
+        'invite-expired': 'Invite đã hết hạn. Xin invite mới.',
+        'invite-exhausted': 'Invite đã hết lượt dùng. Xin invite mới.',
         'invalid-email': 'Email không hợp lệ.',
         'password-too-short': 'Mật khẩu tối thiểu 8 ký tự.',
         'invalid-name': 'Tên từ 2-60 ký tự.',

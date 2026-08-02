@@ -58,3 +58,24 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   await audit(session, { action: 'WORKSPACE.MEMBER_REMOVE', target: 'workspace', targetId: workspaceId, meta: { userId }, ip: ipFromRequest(req) });
   return NextResponse.json({ ok: true });
 }
+
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await requireSession();
+  const { id } = await params;
+  const workspaceId = Number(id);
+  const { userId, canViewTeam, role } = await req.json().catch(() => ({}));
+  if (!userId) return NextResponse.json({ ok: false, error: 'userId-required' }, { status: 400 });
+  if (!(await assertCanManageWorkspace(session.sub, workspaceId, session.isMastermind))) return NextResponse.json({ ok: false, error: 'workspace-owner-required' }, { status: 403 });
+
+  const data: { canViewTeam?: boolean; role?: string } = {};
+  if (typeof canViewTeam === 'boolean') data.canViewTeam = canViewTeam;
+  if (role && ['FOUNDER', 'LEADER', 'MEMBER'].includes(role)) data.role = role;
+  if (Object.keys(data).length === 0) return NextResponse.json({ ok: false, error: 'no-fields' }, { status: 400 });
+
+  const updated = await prisma.membership.update({
+    where: { userId_workspaceId: { userId: Number(userId), workspaceId } },
+    data,
+  });
+  await audit(session, { action: 'WORKSPACE.MEMBER_UPDATE', target: 'workspace', targetId: workspaceId, meta: { userId, ...data }, ip: ipFromRequest(req) });
+  return NextResponse.json({ ok: true, membership: updated });
+}
