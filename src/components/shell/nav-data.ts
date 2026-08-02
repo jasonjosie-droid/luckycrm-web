@@ -113,9 +113,10 @@ export const SECTIONS: NavSection[] = [
   },
 ];
 
-// Role gate: MASTERMIND + OWNER + ADMIN (fix bug hiện tại — MASTERMIND bị exclude).
+// Role gate: MASTERMIND/FOUNDER/LEADER (or legacy OWNER/ADMIN/MANAGER during migration).
 export function visibleSectionsForRole(role: string): NavSection[] {
-  const isAdmin = role === 'MASTERMIND' || role === 'OWNER' || role === 'ADMIN';
+  const isAdmin = role === 'MASTERMIND' || role === 'FOUNDER' || role === 'LEADER'
+    || role === 'OWNER' || role === 'ADMIN' || role === 'MANAGER';
   return SECTIONS.filter((s) => !s.adminOnly || isAdmin);
 }
 

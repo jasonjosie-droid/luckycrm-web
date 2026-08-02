@@ -97,7 +97,7 @@ export default function WorkspacesClient({ activeId, memberships, canCreate, cur
               <input className="lp-input flex-1" placeholder="Ví dụ: Acme Media Group" value={name} onChange={(e) => setName(e.target.value)} />
               <button className="lp-btn lp-btn-primary" onClick={create} disabled={busy}>Tạo</button>
             </div>
-            <div className="text-xs muted mt-2">Chỉ role OWNER (system-wide) mới tạo được workspace mới.</div>
+            <div className="text-xs muted mt-2">Bạn sẽ là FOUNDER của workspace vừa tạo.</div>
           </div>
         )}
       </div>
@@ -129,10 +129,8 @@ export default function WorkspacesClient({ activeId, memberships, canCreate, cur
                   <input className="lp-input flex-1" placeholder="user@example.com" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} />
                   <select className="lp-input" style={{ width: 130 }} value={inviteRole} onChange={(e) => setInviteRole(e.target.value)}>
                     <option value="MEMBER">MEMBER</option>
-                    <option value="MANAGER">MANAGER</option>
-                    <option value="ADMIN">ADMIN</option>
-                    <option value="OWNER">OWNER</option>
-                    <option value="VIEWER">VIEWER</option>
+                    <option value="LEADER">LEADER</option>
+                    <option value="FOUNDER">FOUNDER</option>
                   </select>
                   <button className="lp-btn" onClick={invite} disabled={busy}>Invite</button>
                 </div>

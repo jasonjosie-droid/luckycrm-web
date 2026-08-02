@@ -15,12 +15,12 @@ export default async function WorkspacesPage() {
       <h1 className="text-2xl font-bold mb-1">Workspaces</h1>
       <p className="muted text-sm mb-4">
         Mỗi workspace là 1 tenant riêng biệt — accounts / projects / employees scoped độc lập.
-        Bạn có thể là <strong>member</strong> nhiều workspace với role khác nhau (OWNER / ADMIN / MANAGER / MEMBER / VIEWER).
+        Bạn có thể là <strong>member</strong> nhiều workspace với role khác nhau (FOUNDER / LEADER / MEMBER).
       </p>
       <WorkspacesClient
         activeId={active?.id || null}
         memberships={memberships}
-        canCreate={session.role === 'OWNER'}
+        canCreate={true}
         currentUserId={session.sub}
       />
     </div>

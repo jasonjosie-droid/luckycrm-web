@@ -18,8 +18,11 @@ export async function POST(req: Request) {
   if (!email) return NextResponse.json({ ok: false, error: 'missing-email' }, { status: 400 });
 
   const user = await prisma.user.findUnique({ where: { email }, select: { id: true, emailVerified: true, status: true } });
-  // Anti-enumeration: always respond 202 whether user exists or not
-  if (!user || user.status !== 'ACTIVE' || user.emailVerified) {
+  if (user?.emailVerified) {
+    return NextResponse.json({ ok: true, alreadyVerified: true, message: 'Email đã xác thực. Đăng nhập tại /login.' }, { status: 200 });
+  }
+  // Anti-enumeration for non-existent / inactive: respond 202 silently
+  if (!user || user.status !== 'ACTIVE') {
     return NextResponse.json({ ok: true, message: 'Nếu email hợp lệ và chưa verify, OTP mới đã được gửi.' }, { status: 202 });
   }
 

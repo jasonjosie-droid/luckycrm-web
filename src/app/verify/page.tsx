@@ -56,7 +56,12 @@ function VerifyInner() {
     });
     const j = await res.json().catch(() => ({}));
     if (res.ok) {
-      setInfo('Đã gửi mã mới. Kiểm tra email.');
+      if (j?.alreadyVerified) {
+        setInfo('Email này đã xác thực rồi. Đang chuyển sang trang đăng nhập…');
+        setTimeout(() => router.push('/login'), 1500);
+        return;
+      }
+      setInfo('Đã gửi mã mới. Kiểm tra email (cả Spam/Promotions).');
       setResendCooldown(60);
     } else if (j?.error === 'cooldown') {
       setResendCooldown(j?.waitSec || 60);

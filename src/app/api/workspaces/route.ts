@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast } from '@/lib/auth';
-import { listMemberships } from '@/lib/workspace';
+import { requireSession, canBypassWorkspace } from '@/lib/auth';
+import { listMemberships, writeWorkspaceCookie } from '@/lib/workspace';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -13,7 +13,7 @@ function slugify(s: string): string {
 export async function GET() {
   const session = await requireSession();
   const memberships = await listMemberships(session.sub);
-  const all = hasAtLeast(session.role, 'OWNER')
+  const all = canBypassWorkspace(session)
     ? await prisma.workspace.findMany({ orderBy: { createdAt: 'asc' }, include: { _count: { select: { memberships: true } } } })
     : [];
   return NextResponse.json({ ok: true, memberships, all });
@@ -21,21 +21,26 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!hasAtLeast(session.role, 'OWNER')) return NextResponse.json({ ok: false, error: 'owner-only' }, { status: 403 });
+  // Any verified authenticated user can create a workspace (they become FOUNDER of it).
   const body = await req.json().catch(() => ({}));
   const name = String(body.name || '').trim();
   if (!name) return NextResponse.json({ ok: false, error: 'name-required' }, { status: 400 });
+  if (name.length < 2 || name.length > 60) return NextResponse.json({ ok: false, error: 'invalid-name' }, { status: 400 });
 
   let slug = slugify(name);
   let n = 1;
   while (await prisma.workspace.findUnique({ where: { slug } })) { slug = slugify(name) + '-' + (++n); }
 
+  const hasAnyMembership = await prisma.membership.count({ where: { userId: session.sub } });
+  const isFirstWorkspace = hasAnyMembership === 0;
+
   const ws = await prisma.workspace.create({
     data: {
       slug, name, planTier: body.planTier || 'STANDARD', createdBy: session.sub,
-      memberships: { create: { userId: session.sub, role: 'OWNER', isDefault: false } },
+      memberships: { create: { userId: session.sub, role: 'FOUNDER', canViewTeam: true, isDefault: isFirstWorkspace } },
     },
   });
-  await audit(session, { action: 'WORKSPACE.CREATE', target: 'workspace', targetId: ws.id, meta: { name, slug }, ip: ipFromRequest(req) });
+  if (isFirstWorkspace) await writeWorkspaceCookie(ws.id);
+  await audit(session, { action: 'WORKSPACE.CREATE', target: 'workspace', targetId: ws.id, meta: { name, slug, firstWorkspace: isFirstWorkspace }, ip: ipFromRequest(req) });
   return NextResponse.json({ ok: true, workspace: ws });
 }
