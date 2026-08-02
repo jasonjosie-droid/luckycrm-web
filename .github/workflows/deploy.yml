@@ -85,7 +85,7 @@ jobs:
 
             echo "[deploy] health check…"
             for i in {1..10}; do
-              if curl -fsS http://localhost:3000/api/health >/dev/null; then
+              if curl -fsS http://localhost:3000/api/ping >/dev/null; then
                 echo "[deploy] webapp healthy"
                 exit 0
               fi
