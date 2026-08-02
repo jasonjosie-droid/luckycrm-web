@@ -11,6 +11,11 @@ type Invite = {
   invitedBy: { id: number; name: string; email: string };
 };
 type AllWorkspace = { id: number; slug: string; name: string; status: string; createdAt: string; memberCount: number };
+type LppToken = {
+  id: number; tokenPrefix: string; label: string | null;
+  lastUsedAt: string | null; ipLastSeen: string | null; usageCount: number;
+  revokedAt: string | null; createdAt: string;
+};
 
 export default function WorkspacesClient({
   activeId, memberships, allWorkspaces = [], isMastermind = false, canCreate, currentUserId,
@@ -33,10 +38,13 @@ export default function WorkspacesClient({
   const [newInviteRole, setNewInviteRole] = useState('MEMBER');
   const [newInviteMaxUses, setNewInviteMaxUses] = useState(1);
   const [newInviteTtlDays, setNewInviteTtlDays] = useState(14);
+  const [lppTokens, setLppTokens] = useState<LppToken[]>([]);
+  const [newTokenLabel, setNewTokenLabel] = useState('');
+  const [newlyCreatedToken, setNewlyCreatedToken] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ text: string; ok?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { if (selected) { loadMembers(selected); loadInvites(selected); } }, [selected]);
+  useEffect(() => { if (selected) { loadMembers(selected); loadInvites(selected); loadLppTokens(selected); } }, [selected]);
 
   async function loadMembers(id: number) {
     const res = await fetch(`/api/workspaces/${id}/members`);
@@ -89,6 +97,44 @@ export default function WorkspacesClient({
     if (new Date(inv.expiresAt) < new Date()) return { label: 'EXPIRED', color: '#6b7280' };
     if (inv.usedCount >= inv.maxUses) return { label: 'EXHAUSTED', color: '#6b7280' };
     return { label: 'ACTIVE', color: '#16a34a' };
+  }
+
+  async function loadLppTokens(id: number) {
+    const res = await fetch(`/api/workspaces/${id}/lpp-tokens`);
+    if (!res.ok) { setLppTokens([]); return; }
+    const j = await res.json();
+    setLppTokens(j.items || []);
+  }
+
+  async function createLppToken() {
+    if (!selected) return;
+    setBusy(true); setMsg(null); setNewlyCreatedToken(null);
+    const res = await fetch(`/api/workspaces/${selected}/lpp-tokens`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ label: newTokenLabel || null }),
+    });
+    setBusy(false);
+    const j = await res.json();
+    if (res.ok) {
+      setNewlyCreatedToken(j.token); // plaintext, SHOW 1 LẦN
+      setNewTokenLabel('');
+      loadLppTokens(selected);
+    } else {
+      setMsg({ text: j.error || 'Fail', ok: false });
+    }
+  }
+
+  async function revokeLppToken(tokenId: number) {
+    if (!confirm('Revoke LPP token? LPP client dùng token này sẽ ngừng sync.')) return;
+    setBusy(true);
+    const res = await fetch(`/api/lpp-tokens/${tokenId}`, { method: 'DELETE' });
+    setBusy(false);
+    if (res.ok && selected) { loadLppTokens(selected); setMsg({ text: '✓ Đã revoke.', ok: true }); }
+    else { const j = await res.json(); setMsg({ text: j.error || 'Fail', ok: false }); }
+  }
+
+  function copyToken(t: string) {
+    navigator.clipboard.writeText(t).then(() => setMsg({ text: '✓ Đã copy token vào clipboard.', ok: true }));
   }
 
   async function create() {
@@ -264,6 +310,51 @@ export default function WorkspacesClient({
           </div>
         ) : (
           <div className="card p-8 text-center muted text-sm">Chọn 1 workspace bên trái để xem members.</div>
+        )}
+
+        {selected && (
+          <div className="card overflow-hidden mt-4">
+            <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)' }}>
+              🔑 LPP tokens của tôi ({lppTokens.filter((t) => !t.revokedAt).length} active)
+            </div>
+            <div style={{ padding: 12, borderBottom: '1px solid var(--border)' }}>
+              <div className="text-xs muted mb-2">Tạo token mới để paste vào <code className="font-mono">config.js</code> của LPP Extension:</div>
+              <div className="flex gap-2">
+                <input className="lp-input flex-1" placeholder="Label (vd: 'Antidetect batch 1')" value={newTokenLabel} onChange={(e) => setNewTokenLabel(e.target.value)} maxLength={60} />
+                <button className="lp-btn lp-btn-primary" onClick={createLppToken} disabled={busy}>Tạo token</button>
+              </div>
+              {newlyCreatedToken && (
+                <div className="mt-3 p-3" style={{ background: '#fef3c7', border: '1px solid #fbbf24', borderRadius: 6 }}>
+                  <div className="text-xs font-semibold mb-1" style={{ color: '#78350f' }}>⚠️ Token plaintext — SHOW 1 LẦN, copy ngay:</div>
+                  <code className="text-xs font-mono block break-all" style={{ background: '#fff', padding: 8, borderRadius: 4 }}>{newlyCreatedToken}</code>
+                  <div className="flex gap-2 mt-2">
+                    <button className="lp-btn" style={{ height: 26, fontSize: 11 }} onClick={() => copyToken(newlyCreatedToken)}>Copy</button>
+                    <button className="lp-btn" style={{ height: 26, fontSize: 11 }} onClick={() => setNewlyCreatedToken(null)}>Đã lưu, ẩn</button>
+                  </div>
+                </div>
+              )}
+            </div>
+            <table className="lp-table">
+              <thead><tr><th>Prefix</th><th>Label</th><th>Last used</th><th>Usage</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody>
+                {lppTokens.map((t) => {
+                  const revoked = !!t.revokedAt;
+                  return (
+                    <tr key={t.id}>
+                      <td className="text-xs font-mono">{t.tokenPrefix}…</td>
+                      <td className="text-xs">{t.label || <span className="muted">—</span>}</td>
+                      <td className="text-xs muted">{t.lastUsedAt ? new Date(t.lastUsedAt).toLocaleString('vi-VN') : 'never'}</td>
+                      <td className="text-xs">{t.usageCount}</td>
+                      <td className="text-xs font-semibold" style={{ color: revoked ? '#dc2626' : '#16a34a' }}>{revoked ? 'REVOKED' : 'ACTIVE'}</td>
+                      <td>{!revoked && <button className="lp-btn" style={{ height: 24, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => revokeLppToken(t.id)}>Revoke</button>}</td>
+                    </tr>
+                  );
+                })}
+                {lppTokens.length === 0 && <tr><td colSpan={6} className="text-center muted py-6 text-xs">Chưa có token nào.</td></tr>}
+              </tbody>
+            </table>
+            <div className="text-xs muted p-2" style={{ borderTop: '1px solid var(--border)' }}>1 token = 1 workspace. LPP sync với token này sẽ tag data vào workspace hiện tại.</div>
+          </div>
         )}
 
         {selected && canManage && (
