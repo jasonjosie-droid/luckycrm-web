@@ -1,20 +1,27 @@
 import { prisma } from './db';
 import type { Session } from './auth';
+import { visibleAccountsFilter, visibleCidList } from './access';
 
+// P2.b (2026-08-02): all widgets now scope by workspace via visibleAccountsFilter
+// (respects MASTERMIND bypass). Sentinel `{ id: -1 }` returned by filter for
+// no-active-workspace = query returns empty naturally.
 export async function fetchWidgetData(widgetId: string, session: Session) {
   switch (widgetId) {
     case 'stat-accounts': {
+      const accFilter = await visibleAccountsFilter(session);
       const [total, active, paused, paymentIssue] = await Promise.all([
-        prisma.googleAdsAccount.count(),
-        prisma.googleAdsAccount.count({ where: { computedStatus: 'ACTIVE' } }),
-        prisma.googleAdsAccount.count({ where: { computedStatus: { in: ['PAUSED', 'INACTIVE'] } } }),
-        prisma.googleAdsAccount.count({ where: { computedStatus: { in: ['PAYMENT_DUE_SOON', 'PAYMENT_OVERDUE', 'PAYMENT_HOLD'] } } }),
+        prisma.googleAdsAccount.count({ where: accFilter }),
+        prisma.googleAdsAccount.count({ where: { AND: [accFilter, { computedStatus: 'ACTIVE' }] } }),
+        prisma.googleAdsAccount.count({ where: { AND: [accFilter, { computedStatus: { in: ['PAUSED', 'INACTIVE'] } }] } }),
+        prisma.googleAdsAccount.count({ where: { AND: [accFilter, { computedStatus: { in: ['PAYMENT_DUE_SOON', 'PAYMENT_OVERDUE', 'PAYMENT_HOLD'] } }] } }),
       ]);
       return { total, active, paused, paymentIssue };
     }
     case 'stat-alerts-open': {
+      const cids = await visibleCidList(session);
+      const cidFilter = cids ? { OR: [{ relatedCid: { in: cids } }, { relatedCid: null }] } : {};
       const grouped = await prisma.alert.groupBy({
-        by: ['severity'], where: { status: 'OPEN' }, _count: { _all: true },
+        by: ['severity'], where: { AND: [{ status: 'OPEN' }, cidFilter] }, _count: { _all: true },
       });
       const bySeverity: Record<string, number> = {};
       grouped.forEach((g) => { bySeverity[g.severity] = g._count._all; });
@@ -22,19 +29,24 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
     }
     case 'stat-spend-today': {
       const today = new Date().toISOString().slice(0, 10);
+      const accFilter = await visibleAccountsFilter(session);
       const agg = await prisma.campaignDailyMetric.aggregate({
-        where: { date: today }, _sum: { cost: true, clicks: true, impressions: true },
+        where: { AND: [{ date: today }, { campaign: { account: accFilter } }] },
+        _sum: { cost: true, clicks: true, impressions: true },
       });
       return { cost: agg._sum.cost || 0, clicks: agg._sum.clicks || 0, impressions: agg._sum.impressions || 0 };
     }
     case 'stat-active-campaigns': {
+      const accFilter = await visibleAccountsFilter(session);
       const [total, active] = await Promise.all([
-        prisma.campaign.count(),
-        prisma.campaign.count({ where: { status: 'ENABLED' } }),
+        prisma.campaign.count({ where: { account: accFilter } }),
+        prisma.campaign.count({ where: { AND: [{ account: accFilter }, { status: 'ENABLED' }] } }),
       ]);
       return { total, active };
     }
     case 'stat-devices-online': {
+      // ExtensionDevice không có workspaceId (defer P2.c) — MASTERMIND only.
+      if (!session.isMastermind) return { total: 0, active: 0, restricted: true };
       const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
       const [total, active] = await Promise.all([
         prisma.extensionDevice.count(),
@@ -49,8 +61,9 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
         const d = new Date(now); d.setDate(now.getDate() - i);
         dates.push(d.toISOString().slice(0, 10));
       }
+      const accFilter = await visibleAccountsFilter(session);
       const metrics = await prisma.campaignDailyMetric.findMany({
-        where: { date: { in: dates } },
+        where: { AND: [{ date: { in: dates } }, { campaign: { account: accFilter } }] },
         select: { date: true, cost: true, clicks: true },
       });
       const byDate = new Map<string, { cost: number; clicks: number }>();
@@ -62,16 +75,19 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
       return { series: dates.map((d) => ({ date: d, ...byDate.get(d)! })) };
     }
     case 'chart-alerts-severity': {
+      const cids = await visibleCidList(session);
+      const cidFilter = cids ? { OR: [{ relatedCid: { in: cids } }, { relatedCid: null }] } : {};
       const grouped = await prisma.alert.groupBy({
-        by: ['severity'], _count: { _all: true },
+        by: ['severity'], where: cidFilter, _count: { _all: true },
       });
       return { data: ['CRITICAL', 'URGENT', 'HIGH', 'ACTION', 'MEDIUM', 'WATCH', 'LOW', 'INFO'].map((sev) => ({ severity: sev, count: grouped.find((g) => g.severity === sev)?._count._all || 0 })).filter((x) => x.count > 0) };
     }
     case 'list-top-spenders': {
       const since = new Date(); since.setDate(since.getDate() - 30);
+      const accFilter = await visibleAccountsFilter(session);
       const grouped = await prisma.campaign.groupBy({
         by: ['accountId'],
-        where: { lastUpdatedAt: { gte: since } },
+        where: { AND: [{ lastUpdatedAt: { gte: since } }, { account: accFilter }] },
         _sum: { cost: true },
         orderBy: { _sum: { cost: 'desc' } },
         take: 5,
@@ -84,8 +100,10 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
       return { items: grouped.map((g) => ({ cid: byId.get(g.accountId)?.cid || '?', name: byId.get(g.accountId)?.accountName || '?', cost: g._sum.cost || 0 })) };
     }
     case 'list-recent-alerts': {
+      const cids = await visibleCidList(session);
+      const cidFilter = cids ? { OR: [{ relatedCid: { in: cids } }, { relatedCid: null }] } : {};
       const items = await prisma.alert.findMany({
-        where: { status: 'OPEN' }, orderBy: { firstSeenAt: 'desc' }, take: 10,
+        where: { AND: [{ status: 'OPEN' }, cidFilter] }, orderBy: { firstSeenAt: 'desc' }, take: 10,
         select: { id: true, title: true, severity: true, relatedCid: true, firstSeenAt: true },
       });
       return { items: items.map((a) => ({ ...a, firstSeenAt: a.firstSeenAt.toISOString() })) };
@@ -108,11 +126,13 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
       return { items: items.map((t) => ({ id: t.id, title: t.title, priority: t.priority, dueDate: t.dueDate?.toISOString() || null, assignee: t.assignedEmployee?.name || null })) };
     }
     case 'list-recent-syncs': {
+      // Sync activity is cross-tenant sensitive → MASTERMIND only.
+      if (!session.isMastermind) return { items: [], restricted: true };
       const items = await prisma.syncLog.findMany({
-        orderBy: { createdAt: 'desc' }, take: 10,
-        select: { id: true, deviceId: true, cid: true, source: true, status: true, recordsReceived: true, createdAt: true },
+        orderBy: { startedAt: 'desc' }, take: 10,
+        select: { id: true, deviceId: true, cid: true, source: true, status: true, recordsReceived: true, startedAt: true },
       });
-      return { items: items.map((s) => ({ ...s, createdAt: s.createdAt.toISOString() })) };
+      return { items: items.map((s) => ({ ...s, createdAt: s.startedAt.toISOString() })) };
     }
     default: return null;
   }

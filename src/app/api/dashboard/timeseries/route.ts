@@ -1,12 +1,17 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession } from '@/lib/auth';
+import { visibleAccountsFilter } from '@/lib/access';
 
 export const runtime = 'nodejs';
 
 export async function GET() {
-  await requireSession();
-  const metrics = await prisma.campaignDailyMetric.findMany({ orderBy: { date: 'asc' } });
+  const session = await requireSession();
+  const accFilter = await visibleAccountsFilter(session);
+  const metrics = await prisma.campaignDailyMetric.findMany({
+    where: { campaign: { account: accFilter } },
+    orderBy: { date: 'asc' },
+  });
   const grouped = new Map<string, { date: string; clicks: number; impressions: number; cost: number }>();
   for (const m of metrics) {
     const prev = grouped.get(m.date) || { date: m.date, clicks: 0, impressions: 0, cost: 0 };

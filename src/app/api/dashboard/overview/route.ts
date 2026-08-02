@@ -1,13 +1,12 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession } from '@/lib/auth';
+import { visibleAccountsFilter, visibleCidList } from '@/lib/access';
 
 export const runtime = 'nodejs';
 
 // AU2 · Cross-currency aggregate fix (2026-08-02).
-// Cross-currency SUM without USD normalization = garbage (100000 KRW + 500 USD).
-// Grand total goes through spendTotalUsd (Wise-frozen at sync time). Native totals kept
-// but broken down per-currency so accounting can see raw numbers per currency bucket.
+// P2.b · Workspace-scoped aggregation (2026-08-02) — no more cross-tenant leak.
 function num(v: unknown): number {
   if (v == null) return 0;
   if (typeof v === 'number') return v;
@@ -16,17 +15,21 @@ function num(v: unknown): number {
 }
 
 export async function GET() {
-  await requireSession();
+  const session = await requireSession();
+  const accFilter = await visibleAccountsFilter(session);
+  const cids = await visibleCidList(session);
+  const alertCidFilter = cids ? { OR: [{ relatedCid: { in: cids } }, { relatedCid: null }] } : {};
   const [accounts, campaigns, alerts] = await Promise.all([
     prisma.googleAdsAccount.findMany({
+      where: accFilter,
       select: {
         id: true, computedStatus: true, currency: true,
         totalSpendAmount: true, balanceAmount: true,
         spendTotalUsd: true, balanceAmountUsd: true, netCostUsd: true,
       },
     }),
-    prisma.campaign.findMany({ select: { clicks: true, impressions: true, ctr: true, avgCpc: true, cost: true } }),
-    prisma.alert.count({ where: { status: 'OPEN' } }),
+    prisma.campaign.findMany({ where: { account: accFilter }, select: { clicks: true, impressions: true, ctr: true, avgCpc: true, cost: true } }),
+    prisma.alert.count({ where: { AND: [{ status: 'OPEN' }, alertCidFilter] } }),
   ]);
 
   const totals = campaigns.reduce(
