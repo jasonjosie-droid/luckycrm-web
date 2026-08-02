@@ -1,15 +1,17 @@
 import { prisma } from '@/lib/db';
 import { requireRole } from '@/lib/auth';
+import { withWorkspaceScope } from '@/lib/ws-scope';
 import ApiKeysClient from './ApiKeysClient';
 
 export const dynamic = 'force-dynamic';
 
 export default async function ApiKeysPage() {
-  await requireRole('ADMIN');
-  const keys = await prisma.apiKey.findMany({
+  const session = await requireRole('ADMIN');
+  // P-B.3 fix: server component fetched ApiKey unscoped → leaked keys cross-workspace.
+  const keys = await withWorkspaceScope(session, () => prisma.apiKey.findMany({
     orderBy: { createdAt: 'desc' },
     select: { id: true, name: true, prefix: true, scopes: true, status: true, lastUsedAt: true, lastUsedIp: true, expiresAt: true, createdAt: true },
-  });
+  }));
   return (
     <div>
       <h1 className="text-2xl font-bold mb-1">API Keys</h1>
