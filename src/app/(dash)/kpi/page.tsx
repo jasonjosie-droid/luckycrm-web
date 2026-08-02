@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast } from '@/lib/auth';
+import { visibleEmployeesFilter } from '@/lib/access';
 import { computeEmployeeKpis } from '@/lib/kpi';
 import { fmtMoney, fmtNumber, fmtPct } from '@/lib/format';
 import GoalsClient from './GoalsClient';
@@ -17,9 +18,10 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
   const period = sp.period && /^\d{4}-\d{2}$/.test(sp.period) ? sp.period : currentPeriod();
   const isManager = hasAtLeast(session.role, 'MANAGER');
 
+  const empFilter = await visibleEmployeesFilter(session);
   const [kpis, employees] = await Promise.all([
     computeEmployeeKpis(period),
-    prisma.employee.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+    prisma.employee.findMany({ where: { AND: [empFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
   ]);
 
   const filtered = isManager ? kpis : kpis.filter((k) => k.employeeId === session.employeeId);

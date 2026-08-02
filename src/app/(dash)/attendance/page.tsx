@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast } from '@/lib/auth';
+import { visibleEmployeesFilter } from '@/lib/access';
 import AttendanceClient from './AttendanceClient';
 
 export const dynamic = 'force-dynamic';
@@ -21,17 +22,22 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
     : null;
 
   const targetEmployeeId = isManager ? (sp.employee ? Number(sp.employee) : undefined) : (session.employeeId ?? -1);
+  // P2.C: attendance records scoped via employee.workspace.
+  const empFilter = await visibleEmployeesFilter(session);
 
   const [records, employees] = await Promise.all([
     prisma.attendanceRecord.findMany({
       where: {
-        date: { gte: `${month}-01`, lt: `${month}-32` },
-        employeeId: targetEmployeeId,
+        AND: [
+          { date: { gte: `${month}-01`, lt: `${month}-32` } },
+          targetEmployeeId != null ? { employeeId: targetEmployeeId } : {},
+          { employee: empFilter },
+        ],
       },
       include: { employee: { select: { name: true } } },
       orderBy: [{ date: 'desc' }, { employeeId: 'asc' }],
     }),
-    prisma.employee.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+    prisma.employee.findMany({ where: { AND: [empFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
   ]);
 
   return (

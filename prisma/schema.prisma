@@ -27,6 +27,8 @@ model Workspace {
   invites           Invite[]
   lppTokens         LppToken[]
   googleAdsAccounts GoogleAdsAccount[]
+  employees         Employee[]
+  projects          Project[]
 }
 
 model Membership {
@@ -148,7 +150,9 @@ model Department {
 
 model Employee {
   id               Int                  @id @default(autoincrement())
-  workspaceId      Int?
+  // P2.C (2026-08-03): NOT NULL after backfill. Ownership per-workspace HR.
+  workspaceId      Int
+  workspace        Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   name             String
   email            String?              @unique
   phone            String?
@@ -182,7 +186,9 @@ model Employee {
 
 model Project {
   id              Int                @id @default(autoincrement())
-  workspaceId     Int?
+  // P2.C (2026-08-03): NOT NULL after backfill.
+  workspaceId     Int
+  workspace       Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   name            String
   code            String             @unique
   status          String             @default("ACTIVE")

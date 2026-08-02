@@ -1,12 +1,13 @@
 import { prisma } from '@/lib/db';
 import { requireRole } from '@/lib/auth';
+import { visibleEmployeesFilter } from '@/lib/access';
 import PermissionsClient from './PermissionsClient';
 import { PERMISSION_CATALOG, seedPermissionCatalog } from '@/lib/permissions-matrix';
 
 export const dynamic = 'force-dynamic';
 
 export default async function PermissionsPage({ searchParams }: { searchParams: Promise<{ employee?: string; department?: string }> }) {
-  await requireRole('ADMIN');
+  const session = await requireRole('ADMIN');
   const sp = await searchParams;
   let catalog = await prisma.permission.findMany({ orderBy: [{ group: 'asc' }, { weight: 'asc' }] });
   if (catalog.length === 0) {
@@ -15,8 +16,10 @@ export default async function PermissionsPage({ searchParams }: { searchParams: 
   }
   if (catalog.length === 0) catalog = PERMISSION_CATALOG.map((p, i) => ({ id: i, key: p.key, group: p.group, label: p.label, description: p.description || null, weight: p.weight || 0 }));
 
+  // P2.C: employees scoped by workspace. Departments = global metadata (unchanged).
+  const empFilter = await visibleEmployeesFilter(session);
   const [employees, departments] = await Promise.all([
-    prisma.employee.findMany({ orderBy: { name: 'asc' }, select: { id: true, name: true, role: true, departmentId: true } }),
+    prisma.employee.findMany({ where: empFilter, orderBy: { name: 'asc' }, select: { id: true, name: true, role: true, departmentId: true } }),
     prisma.department.findMany({ orderBy: { code: 'asc' }, select: { id: true, name: true, code: true, roleDefault: true } }),
   ]);
 

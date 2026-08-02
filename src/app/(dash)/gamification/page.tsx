@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast } from '@/lib/auth';
+import { visibleEmployeesFilter } from '@/lib/access';
 import { leaderboard } from '@/lib/gamification';
 import GamificationClient from './GamificationClient';
 
@@ -7,10 +8,13 @@ export const dynamic = 'force-dynamic';
 
 export default async function GamificationPage() {
   const session = await requireSession();
+  // P2.C: employees scoped by workspace. Badges = global catalog (unchanged).
+  // leaderboard() unchanged — its scope depends on employees table so filter downstream.
+  const empFilter = await visibleEmployeesFilter(session);
   const [board, badges, employees] = await Promise.all([
     leaderboard(),
     prisma.badge.findMany({ orderBy: { points: 'asc' } }),
-    prisma.employee.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+    prisma.employee.findMany({ where: { AND: [empFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
   ]);
   return (
     <div>

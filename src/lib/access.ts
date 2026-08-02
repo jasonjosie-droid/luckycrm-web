@@ -51,3 +51,29 @@ export async function visibleCidList(session: Session): Promise<string[] | null>
   const list = await prisma.googleAdsAccount.findMany({ where, select: { cid: true } });
   return list.map((a) => a.cid);
 }
+
+// P2.C (2026-08-03): Employee/Project workspace filters. MASTERMIND bypass = {}.
+// Non-MASTERMIND: scope by active workspace cookie. No active ws → { id: -1 } sentinel.
+export async function visibleEmployeesFilter(session: Session): Promise<Prisma.EmployeeWhereInput> {
+  if (session.isMastermind) return {};
+  const activeWs = await readWorkspaceCookie();
+  if (!activeWs) return { id: { equals: -1 } };
+  const membership = await prisma.membership.findUnique({
+    where: { userId_workspaceId: { userId: session.sub, workspaceId: activeWs } },
+    select: { id: true },
+  });
+  if (!membership) return { id: { equals: -1 } };
+  return { workspaceId: activeWs };
+}
+
+export async function visibleProjectsFilter(session: Session): Promise<Prisma.ProjectWhereInput> {
+  if (session.isMastermind) return {};
+  const activeWs = await readWorkspaceCookie();
+  if (!activeWs) return { id: { equals: -1 } };
+  const membership = await prisma.membership.findUnique({
+    where: { userId_workspaceId: { userId: session.sub, workspaceId: activeWs } },
+    select: { id: true },
+  });
+  if (!membership) return { id: { equals: -1 } };
+  return { workspaceId: activeWs };
+}

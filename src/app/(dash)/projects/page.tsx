@@ -1,17 +1,20 @@
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast } from '@/lib/auth';
+import { visibleProjectsFilter, visibleEmployeesFilter } from '@/lib/access';
 import ProjectsClient from './ProjectsClient';
 
 export const dynamic = 'force-dynamic';
 
 export default async function ProjectsPage() {
   const session = await requireSession();
+  const [projFilter, empFilter] = await Promise.all([visibleProjectsFilter(session), visibleEmployeesFilter(session)]);
   const [projects, employees] = await Promise.all([
     prisma.project.findMany({
+      where: projFilter,
       include: { ownerEmployee: { select: { name: true } }, _count: { select: { accounts: true } } },
       orderBy: { createdAt: 'asc' },
     }),
-    prisma.employee.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true } }),
+    prisma.employee.findMany({ where: { AND: [empFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true } }),
   ]);
   return (
     <div>

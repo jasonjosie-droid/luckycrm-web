@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/db';
 import { requireRole } from '@/lib/auth';
 import DevicesClient from './DevicesClient';
@@ -5,7 +6,11 @@ import DevicesClient from './DevicesClient';
 export const dynamic = 'force-dynamic';
 
 export default async function DevicesPage() {
-  await requireRole('ADMIN');
+  const session = await requireRole('ADMIN');
+  // P2.C: ExtensionDevice + SyncLog + DeviceCommand không có workspaceId (defer P2.d).
+  // MASTERMIND-only truy cập trang này để tránh cross-tenant leak.
+  if (!session.isMastermind) redirect('/dashboard');
+
   const devices = await prisma.extensionDevice.findMany({
     orderBy: { lastSeenAt: 'desc' },
   });

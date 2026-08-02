@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import { requireSession, canWrite, hasAtLeast } from '@/lib/auth';
+import { visibleEmployeesFilter } from '@/lib/access';
 import TasksClient from './TasksClient';
 
 export const dynamic = 'force-dynamic';
@@ -9,11 +10,18 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const isAdmin = hasAtLeast(session.role, 'MANAGER');
 
-  const baseWhere = isAdmin ? {} : { assignedEmployeeId: session.employeeId ?? -1 };
+  // P2.C: workspace scope via assignedEmployee.workspace (Task no direct workspaceId).
+  const empFilter = await visibleEmployeesFilter(session);
+  const workspaceTaskFilter = { assignedEmployee: empFilter };
+  const baseWhere = isAdmin
+    ? workspaceTaskFilter
+    : { AND: [workspaceTaskFilter, { assignedEmployeeId: session.employeeId ?? -1 }] };
   const where = {
-    ...baseWhere,
-    ...(sp.status ? { status: sp.status } : {}),
-    ...(sp.employee ? { assignedEmployeeId: Number(sp.employee) } : {}),
+    AND: [
+      baseWhere,
+      sp.status ? { status: sp.status } : {},
+      sp.employee ? { assignedEmployeeId: Number(sp.employee) } : {},
+    ],
   };
 
   const [tasks, employees, counts] = await Promise.all([
@@ -22,7 +30,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
       include: { assignedEmployee: { select: { name: true } } },
       orderBy: [{ status: 'asc' }, { priority: 'desc' }, { dueDate: 'asc' }],
     }),
-    prisma.employee.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+    prisma.employee.findMany({ where: { AND: [empFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
     prisma.task.groupBy({ by: ['status'], _count: true, where: baseWhere }),
   ]);
   const countMap = Object.fromEntries(counts.map((c) => [c.status, c._count])) as Record<string, number>;
