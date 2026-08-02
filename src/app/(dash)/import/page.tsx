@@ -1,4 +1,4 @@
-import { requireSession, canWrite } from '@/lib/auth';
+import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import ImportClient from './ImportClient';
 
@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function ImportPage() {
   const session = await requireSession();
-  if (!canWrite(session.role)) redirect('/dashboard');
+  if (!await hasWsRole(session, 'MEMBER')) redirect('/dashboard');
   return (
     <div className="max-w-4xl">
       <h1 className="text-2xl font-bold mb-1">Manual JSON Import</h1>

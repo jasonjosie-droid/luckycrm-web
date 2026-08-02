@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast } from '@/lib/auth';
+import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleEmployeesFilter } from '@/lib/access';
 import { leaderboard } from '@/lib/gamification';
 import GamificationClient from './GamificationClient';
@@ -24,8 +24,8 @@ export default async function GamificationPage() {
         board={board}
         badges={badges}
         employees={employees}
-        canManage={hasAtLeast(session.role, 'MANAGER')}
-        canAdmin={hasAtLeast(session.role, 'ADMIN')}
+        canManage={await hasWsRole(session, 'MANAGER')}
+        canAdmin={await hasWsRole(session, 'ADMIN')}
       />
     </div>
   );

@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, canWrite } from '@/lib/auth';
+import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
 
 export async function PUT(req: Request, { params }: { params: Promise<{ cid: string }> }) {
   const session = await requireSession();
-  if (!canWrite(session.role)) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'MEMBER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const { cid } = await params;
   const body = await req.json().catch(() => ({}));
   const data: Record<string, unknown> = {};

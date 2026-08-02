@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast } from '@/lib/auth';
+import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { autoEvaluateBadges } from '@/lib/gamification';
 
@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!hasAtLeast(session.role, 'MANAGER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'MANAGER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   const { employeeId, badgeId, note, mode } = body || {};
   if (!employeeId) return NextResponse.json({ ok: false, error: 'employeeId-required' }, { status: 400 });

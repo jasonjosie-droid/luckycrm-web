@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireSession, hasAtLeast } from '@/lib/auth';
+import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { computePayrollForPeriod } from '@/lib/payroll';
 
@@ -7,7 +7,7 @@ export const runtime = 'nodejs';
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!hasAtLeast(session.role, 'MANAGER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'MANAGER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   const period = body?.period || new Date().toISOString().slice(0, 7);
   try {

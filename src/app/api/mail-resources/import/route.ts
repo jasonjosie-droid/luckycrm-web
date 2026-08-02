@@ -89,8 +89,8 @@ export async function POST(req: Request) {
         assignmentsCreated++;
       }
       // Auto-assign creator (skip cho MASTERMIND). Ensure creator luôn thấy row họ import.
-      if (session.role !== 'MASTERMIND') {
-        const creatorRole = creatorAssignedRole(session);
+      if (!session.isMastermind) {
+        const creatorRole = await creatorAssignedRole(session);
         const dupSelf = await prisma.mailResourceAssignment.findFirst({
           where: { mailResourceId: resourceId, userId: session.sub, assignedRole: creatorRole },
           select: { id: true },

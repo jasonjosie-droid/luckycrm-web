@@ -1,4 +1,4 @@
-import { requireSession } from '@/lib/auth';
+import { requireSession , hasWsRole } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { redirect } from 'next/navigation';
 import { buildMailResourceWhere } from '@/lib/mail-resource-acl';
@@ -38,7 +38,7 @@ export default async function MailResourcesPage() {
     }),
   ]);
 
-  const canWrite = session.role === 'MASTERMIND' || session.role === 'OWNER';
+  const canWrite = session.isMastermind || (await hasWsRole(session, 'FOUNDER'));
 
   return (
     <MailResourcesWorkspace

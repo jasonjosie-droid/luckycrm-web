@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
-import { requireSession, canWrite, hasAtLeast } from '@/lib/auth';
+import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleAccountsFilter } from '@/lib/access';
 import AccountsFilter from './AccountsFilter';
 import AccountsTableClient from './AccountsTableClient';
@@ -74,8 +74,8 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
           }))}
           projects={projects}
           employees={employees}
-          canWrite={canWrite(session.role)}
-          canDelete={hasAtLeast(session.role, 'ADMIN')}
+          canWrite={await hasWsRole(session, 'MEMBER')}
+          canDelete={await hasWsRole(session, 'ADMIN')}
           queryString={qs}
         />
       </div>

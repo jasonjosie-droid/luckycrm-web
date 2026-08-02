@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/db';
-import { requireRole, ROLES } from '@/lib/auth';
+import { requireRole, ROLES , hasWsRole } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   const { email, password, name, role, employeeId } = body || {};
   if (!email || !password || !name || !role) return NextResponse.json({ ok: false, error: 'missing' }, { status: 400 });
   if (!ROLES.includes(role)) return NextResponse.json({ ok: false, error: 'bad-role' }, { status: 400 });
-  if (role === 'OWNER' && session.role !== 'OWNER') return NextResponse.json({ ok: false, error: 'only-owner-can-create-owner' }, { status: 403 });
+  if (role === 'OWNER' && !(await hasWsRole(session, 'FOUNDER'))) return NextResponse.json({ ok: false, error: 'only-owner-can-create-owner' }, { status: 403 });
   if (password.length < 6) return NextResponse.json({ ok: false, error: 'password-too-short' }, { status: 400 });
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) return NextResponse.json({ ok: false, error: 'email-exists' }, { status: 400 });

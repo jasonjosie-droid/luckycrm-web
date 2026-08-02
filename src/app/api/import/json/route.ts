@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireSession, canWrite } from '@/lib/auth';
+import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
 import { upsertEnvelope, type Envelope } from '@/lib/sync-upsert';
 import { audit, ipFromRequest } from '@/lib/audit';
 
@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!canWrite(session.role)) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'MEMBER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
 
   let body: Envelope;
   try { body = await req.json(); } catch { return NextResponse.json({ ok: false, error: 'invalid-json' }, { status: 400 }); }

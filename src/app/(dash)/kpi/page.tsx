@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast } from '@/lib/auth';
+import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleEmployeesFilter } from '@/lib/access';
 import { computeEmployeeKpis } from '@/lib/kpi';
 import { fmtMoney, fmtNumber, fmtPct } from '@/lib/format';
@@ -16,7 +16,7 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
   const session = await requireSession();
   const sp = await searchParams;
   const period = sp.period && /^\d{4}-\d{2}$/.test(sp.period) ? sp.period : currentPeriod();
-  const isManager = hasAtLeast(session.role, 'MANAGER');
+  const isManager = await hasWsRole(session, 'MANAGER');
 
   const empFilter = await visibleEmployeesFilter(session);
   const [kpis, employees] = await Promise.all([

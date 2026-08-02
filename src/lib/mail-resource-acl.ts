@@ -5,16 +5,21 @@
 // - Import + Create: allowed cho MỌI role. Auto-assign creator (userId=self, role mapped).
 // - Update/Delete: chỉ MASTERMIND + OWNER (change management).
 import { prisma } from '@/lib/db';
-import type { Session } from '@/lib/auth';
+import { getEffectiveRole, hasAtLeast, type Session } from '@/lib/auth';
 import type { Prisma } from '@prisma/client';
 
+// P-R2 (2026-08-02): permission = system (isMastermind) + effective workspace role
+// (Membership.role of active ws), NOT global User.role. See decisions R-D1/R-D3.
+
 export function isMastermind(session: Session): boolean {
-  return session.role === 'MASTERMIND';
+  return !!session.isMastermind;
 }
 
-// Ai được delete/rename tài nguyên? MASTERMIND + OWNER thôi (change management).
-export function canManageMailResources(session: Session): boolean {
-  return session.role === 'MASTERMIND' || session.role === 'OWNER';
+// Ai được delete/rename tài nguyên? System super-user + FOUNDER (change management).
+export async function canManageMailResources(session: Session): Promise<boolean> {
+  if (session.isMastermind) return true;
+  const { wsRole } = await getEffectiveRole(session);
+  return wsRole ? hasAtLeast(wsRole, 'FOUNDER') : false;
 }
 
 // Ai được import + create mới? MỌI role authenticated (Jason yêu cầu 2026-08-01).
@@ -22,12 +27,14 @@ export function canImportMailResources(_session: Session): boolean {
   return true;
 }
 
-// Map session.role → MailResourceAssignment.assignedRole (auto-assign creator).
-export function creatorAssignedRole(session: Session): 'OWNER' | 'LEADER' | 'STAFF' {
-  const r = session.role;
-  if (r === 'MASTERMIND' || r === 'OWNER') return 'OWNER';
-  if (r === 'ADMIN' || r === 'MANAGER') return 'LEADER';
-  return 'STAFF';  // STAFF, MEDIA_BUYER, VIEWER, unknown → STAFF
+// Map effective workspace role → MailResourceAssignment.assignedRole (auto-assign creator).
+export async function creatorAssignedRole(session: Session): Promise<'OWNER' | 'LEADER' | 'STAFF'> {
+  if (session.isMastermind) return 'OWNER';
+  const { wsRole } = await getEffectiveRole(session);
+  const r = wsRole ?? '';
+  if (r === 'FOUNDER' || r === 'OWNER') return 'OWNER';
+  if (r === 'LEADER' || r === 'ADMIN' || r === 'MANAGER') return 'LEADER';
+  return 'STAFF';  // MEMBER / unknown → STAFF
 }
 
 // Trả về where clause để filter MailResource theo session.

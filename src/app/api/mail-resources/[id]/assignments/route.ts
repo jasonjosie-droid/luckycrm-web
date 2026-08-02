@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 // Body: { targetType: 'USER'|'DEPT', userId?, departmentId?, assignedRole: 'OWNER'|'LEADER'|'STAFF'|'DEPT' }
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
-  if (!canManageMailResources(session)) {
+  if (!(await canManageMailResources(session))) {
     return NextResponse.json({ ok: false, error: 'forbidden', need: 'OWNER or MASTERMIND' }, { status: 403 });
   }
   const { id } = await ctx.params;
@@ -65,7 +65,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
 // DELETE /api/mail-resources/[id]/assignments?assignId=N — remove label.
 export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
-  if (!canManageMailResources(session)) {
+  if (!(await canManageMailResources(session))) {
     return NextResponse.json({ ok: false, error: 'forbidden', need: 'OWNER or MASTERMIND' }, { status: 403 });
   }
   const { id } = await ctx.params;

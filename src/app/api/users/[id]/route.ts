@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/db';
-import { requireRole, ROLES, isOwner } from '@/lib/auth';
+import { requireRole, ROLES, isOwner , hasWsRole } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -13,7 +13,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const body = await req.json().catch(() => ({}));
   const target = await prisma.user.findUnique({ where: { id: userId } });
   if (!target) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
-  if (target.role === 'OWNER' && !isOwner(session.role)) return NextResponse.json({ ok: false, error: 'cannot-modify-owner' }, { status: 403 });
+  if (target.role === 'OWNER' && !await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'cannot-modify-owner' }, { status: 403 });
 
   const data: Record<string, unknown> = {};
   if (body.name !== undefined) data.name = body.name;
@@ -21,7 +21,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   if (body.employeeId !== undefined) data.employeeId = body.employeeId;
   if (body.role !== undefined) {
     if (!ROLES.includes(body.role)) return NextResponse.json({ ok: false, error: 'bad-role' }, { status: 400 });
-    if (body.role === 'OWNER' && !isOwner(session.role)) return NextResponse.json({ ok: false, error: 'only-owner-promotes-to-owner' }, { status: 403 });
+    if (body.role === 'OWNER' && !await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'only-owner-promotes-to-owner' }, { status: 403 });
     data.role = body.role;
   }
   if (body.password !== undefined) {

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireSession, canWrite } from '@/lib/auth';
+import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
 import { topupRepo } from '@/lib/treasury';
 import { TOPUP_ACCOUNT_TYPES, TOPUP_STATUSES } from '@/lib/context-library';
 
@@ -21,7 +21,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!canWrite(session.role)) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'MEMBER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   if (!body?.date || body?.amount == null || !body?.affiliateOfferId) {
     return NextResponse.json({ ok: false, error: 'date+amount+affiliateOfferId required' }, { status: 400 });

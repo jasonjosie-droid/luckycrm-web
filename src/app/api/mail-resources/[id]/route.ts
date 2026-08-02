@@ -34,7 +34,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
 
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
-  if (!canManageMailResources(session)) {
+  if (!(await canManageMailResources(session))) {
     return NextResponse.json({ ok: false, error: 'forbidden', need: 'OWNER or MASTERMIND' }, { status: 403 });
   }
   const { id } = await ctx.params;
@@ -67,7 +67,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
 
 export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
-  if (!canManageMailResources(session)) {
+  if (!(await canManageMailResources(session))) {
     return NextResponse.json({ ok: false, error: 'forbidden', need: 'OWNER or MASTERMIND' }, { status: 403 });
   }
   const { id } = await ctx.params;

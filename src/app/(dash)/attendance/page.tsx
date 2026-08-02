@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast } from '@/lib/auth';
+import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleEmployeesFilter } from '@/lib/access';
 import AttendanceClient from './AttendanceClient';
 
@@ -14,7 +14,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
   const session = await requireSession();
   const sp = await searchParams;
   const month = sp.month && /^\d{4}-\d{2}$/.test(sp.month) ? sp.month : currentMonth();
-  const isManager = hasAtLeast(session.role, 'MANAGER');
+  const isManager = await hasWsRole(session, 'MANAGER');
 
   const today = new Date().toISOString().slice(0, 10);
   const myToday = session.employeeId

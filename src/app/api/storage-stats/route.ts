@@ -2,7 +2,7 @@
 // Storage manager P9.C — thay thế IndexedDB pattern trong extension.
 
 import { NextResponse } from 'next/server';
-import { getSession } from '@/lib/auth';
+import { getSession , hasWsRole } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 
 export const runtime = 'nodejs';
@@ -13,7 +13,7 @@ type TableStat = { tableName: string; rowEstimate: number; sizeBytes: number; si
 export async function GET() {
   const session = await getSession();
   if (!session) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
-  if (session.role !== 'MASTERMIND' && session.role !== 'OWNER') {
+  if (!session.isMastermind && !(await hasWsRole(session, 'FOUNDER'))) {
     return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
 

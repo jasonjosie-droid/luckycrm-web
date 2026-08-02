@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, canWrite, hasAtLeast } from '@/lib/auth';
+import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -20,7 +20,7 @@ export async function GET(req: Request) {
       status,
       assignedEmployeeId: employee ? Number(employee) : undefined,
       relatedCid: cid,
-      ...(hasAtLeast(session.role, 'MANAGER') ? {} : { assignedEmployeeId: session.employeeId ?? -1 }),
+      ...(await hasWsRole(session, 'MANAGER') ? {} : { assignedEmployeeId: session.employeeId ?? -1 }),
     },
     include: { assignedEmployee: { select: { name: true } } },
     orderBy: [{ status: 'asc' }, { priority: 'desc' }, { dueDate: 'asc' }],
@@ -30,7 +30,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!canWrite(session.role)) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'MEMBER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   const { title, description, priority, assignedEmployeeId, relatedCid, relatedCampaignId, dueDate } = body || {};
   if (!title) return NextResponse.json({ ok: false, error: 'title-required' }, { status: 400 });

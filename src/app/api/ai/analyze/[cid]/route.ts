@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireSession, canWrite } from '@/lib/auth';
+import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { generateAndStoreInsight } from '@/lib/ai/analyze';
 import type { InsightKind } from '@/lib/ai/prompts';
@@ -12,7 +12,7 @@ const ALLOWED: InsightKind[] = ['HEALTH', 'BUDGET', 'ANOMALY', 'SUMMARY'];
 
 export async function POST(req: Request, { params }: { params: Promise<{ cid: string }> }) {
   const session = await requireSession();
-  if (!canWrite(session.role)) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'MEMBER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const { cid } = await params;
   const body = await req.json().catch(() => ({}));
   const kind = String(body?.kind || 'HEALTH').toUpperCase() as InsightKind;

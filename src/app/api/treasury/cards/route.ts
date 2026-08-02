@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireSession, canWrite, hasAtLeast } from '@/lib/auth';
+import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { cardRepo } from '@/lib/treasury';
 import { PrepaidCard, CARD_STATUSES } from '@/lib/context-library';
 
@@ -20,7 +20,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const session = await requireSession();
   // Restrict card creation to ADMIN+ (sensitive data).
-  if (!hasAtLeast(session.role, 'ADMIN')) {
+  if (!await hasWsRole(session, 'ADMIN')) {
     return NextResponse.json({ ok: false, error: 'forbidden — need ADMIN role' }, { status: 403 });
   }
   const body = await req.json().catch(() => ({}));

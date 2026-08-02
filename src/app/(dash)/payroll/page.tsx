@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast } from '@/lib/auth';
+import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import PayrollClient from './PayrollClient';
 
 export const dynamic = 'force-dynamic';
@@ -13,8 +13,8 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
   const session = await requireSession();
   const sp = await searchParams;
   const period = sp.period && /^\d{4}-\d{2}$/.test(sp.period) ? sp.period : currentPeriod();
-  const isManager = hasAtLeast(session.role, 'MANAGER');
-  const isAdmin = hasAtLeast(session.role, 'ADMIN');
+  const isManager = await hasWsRole(session, 'MANAGER');
+  const isAdmin = await hasWsRole(session, 'ADMIN');
 
   const where = isManager
     ? { period }

@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast } from '@/lib/auth';
+import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleProjectsFilter, visibleEmployeesFilter } from '@/lib/access';
 import ProjectsClient from './ProjectsClient';
 
@@ -20,7 +20,7 @@ export default async function ProjectsPage() {
     <div>
       <h1 className="text-2xl font-bold mb-1">Projects</h1>
       <p className="muted text-sm mb-6">Gom CID/campaign theo project. MANAGER+ tạo/sửa, ADMIN+ disable.</p>
-      <ProjectsClient initial={projects} employees={employees} canWrite={hasAtLeast(session.role, 'MANAGER')} canDelete={hasAtLeast(session.role, 'ADMIN')} />
+      <ProjectsClient initial={projects} employees={employees} canWrite={await hasWsRole(session, 'MANAGER')} canDelete={await hasWsRole(session, 'ADMIN')} />
     </div>
   );
 }

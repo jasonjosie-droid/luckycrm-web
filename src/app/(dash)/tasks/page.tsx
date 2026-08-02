@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { requireSession, canWrite, hasAtLeast } from '@/lib/auth';
+import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleEmployeesFilter } from '@/lib/access';
 import TasksClient from './TasksClient';
 
@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export default async function TasksPage({ searchParams }: { searchParams: Promise<{ status?: string; employee?: string }> }) {
   const session = await requireSession();
   const sp = await searchParams;
-  const isAdmin = hasAtLeast(session.role, 'MANAGER');
+  const isAdmin = await hasWsRole(session, 'MANAGER');
 
   // P2.C: workspace scope via assignedEmployee.workspace (Task no direct workspaceId).
   const empFilter = await visibleEmployeesFilter(session);
@@ -42,7 +42,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
       <TasksClient
         initial={tasks}
         employees={employees}
-        canWrite={canWrite(session.role)}
+        canWrite={await hasWsRole(session, 'MEMBER')}
         isAdmin={isAdmin}
         countMap={countMap}
         sp={sp}

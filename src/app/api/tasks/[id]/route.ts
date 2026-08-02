@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, canWrite, hasAtLeast } from '@/lib/auth';
+import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -9,14 +9,14 @@ const STATUS = ['TODO', 'IN_PROGRESS', 'DONE', 'CANCELED'];
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
-  if (!canWrite(session.role)) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'MEMBER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const { id } = await params;
   const taskId = Number(id);
   const body = await req.json().catch(() => ({}));
 
   const existing = await prisma.task.findUnique({ where: { id: taskId } });
   if (!existing) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
-  if (!hasAtLeast(session.role, 'MANAGER') && existing.assignedEmployeeId !== session.employeeId) {
+  if (!await hasWsRole(session, 'MANAGER') && existing.assignedEmployeeId !== session.employeeId) {
     return NextResponse.json({ ok: false, error: 'not-your-task' }, { status: 403 });
   }
 
@@ -39,7 +39,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
-  if (!hasAtLeast(session.role, 'MANAGER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'MANAGER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const { id } = await params;
   await prisma.task.delete({ where: { id: Number(id) } });
   await audit(session, { action: 'TASK.DELETE', target: 'task', targetId: id, ip: ipFromRequest(req) });

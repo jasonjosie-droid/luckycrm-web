@@ -1,11 +1,11 @@
-import { requireSession, isOwner } from '@/lib/auth';
+import { requireSession, isOwner , hasWsRole } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
 
 export default async function DebugPlaybookPage() {
   const session = await requireSession();
-  if (!isOwner(session.role)) redirect('/dashboard');
+  if (!await hasWsRole(session, 'FOUNDER')) redirect('/dashboard');
 
   return (
     <div className="max-w-5xl mx-auto">

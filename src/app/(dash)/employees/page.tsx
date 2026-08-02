@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast } from '@/lib/auth';
+import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { readWorkspaceCookie } from '@/lib/workspace';
 import EmployeesClient from './EmployeesClient';
 
@@ -27,7 +27,7 @@ export default async function EmployeesPage() {
     <div>
       <h1 className="text-2xl font-bold mb-1">Employees</h1>
       <p className="muted text-sm mb-6">Nhân sự, role, gán CID/project/dept. MANAGER+ tạo/sửa, ADMIN+ vô hiệu hoá.</p>
-      <EmployeesClient initial={employees} departments={departments} canWrite={hasAtLeast(session.role, 'MANAGER')} canDelete={hasAtLeast(session.role, 'ADMIN')} />
+      <EmployeesClient initial={employees} departments={departments} canWrite={await hasWsRole(session, 'MANAGER')} canDelete={await hasWsRole(session, 'ADMIN')} />
     </div>
   );
 }

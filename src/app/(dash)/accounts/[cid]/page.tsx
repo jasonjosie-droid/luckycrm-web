@@ -9,7 +9,7 @@ import MoneyStat from '@/components/MoneyStat';
 import BillingSnapshotTable from './BillingSnapshotTable';
 import { SpendTrendChart, ClicksImpressionsChart, BillingHistoryChart, CampaignCostBarChart } from '@/components/CidCharts';
 import { fmtMoney, fmtNumber, fmtPct, relTime } from '@/lib/format';
-import { requireSession, canWrite } from '@/lib/auth';
+import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
 import { readWorkspaceCookie } from '@/lib/workspace';
 
 export const dynamic = 'force-dynamic';
@@ -153,10 +153,10 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
         initialNote={account.note}
         projects={projects}
         employees={employees}
-        canWrite={canWrite(session.role)}
+        canWrite={await hasWsRole(session, 'MEMBER')}
       />
 
-      <AiInsightPanel cid={account.cid} canWrite={canWrite(session.role)} />
+      <AiInsightPanel cid={account.cid} canWrite={await hasWsRole(session, 'MEMBER')} />
 
       <RawPayloadCard
         extRaw={account.extRaw}

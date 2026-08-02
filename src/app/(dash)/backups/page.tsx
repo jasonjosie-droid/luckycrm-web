@@ -1,4 +1,4 @@
-import { requireRole } from '@/lib/auth';
+import { requireRole , hasWsRole } from '@/lib/auth';
 import { detectDbKind, listBackups, BACKUPS_DIR } from '@/lib/backup';
 import BackupsClient from './BackupsClient';
 
@@ -18,7 +18,7 @@ export default async function BackupsPage() {
       <BackupsClient
         initial={items.map((f) => ({ ...f }))}
         dbKind={kind}
-        canManage={session.role === 'OWNER'}
+        canManage={(await hasWsRole(session, 'FOUNDER'))}
       />
     </div>
   );

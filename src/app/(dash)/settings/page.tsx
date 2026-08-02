@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { requireSession, hasAtLeast } from '@/lib/auth';
+import { requireSession, hasAtLeast, getEffectiveRole } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -72,14 +72,15 @@ const GROUPS: Array<{ title: string; cards: Card[] }> = [
 
 export default async function SettingsPage() {
   const session = await requireSession();
+  const role = (await getEffectiveRole(session)).wsRole ?? '';
 
-  const canSee = (card: Card) => !card.minRole || hasAtLeast(session.role, card.minRole);
+  const canSee = (card: Card) => !card.minRole || hasAtLeast(role, card.minRole);
   const visibleGroups = GROUPS.map((g) => ({ ...g, cards: g.cards.filter(canSee) })).filter((g) => g.cards.length > 0);
 
   return (
     <div>
       <h1 className="text-2xl font-bold mb-1">Settings</h1>
-      <p className="muted text-sm mb-6">Trung tâm cấu hình Lucky CRM. Hiện {visibleGroups.reduce((s, g) => s + g.cards.length, 0)} mục cho role <strong>{session.role}</strong>.</p>
+      <p className="muted text-sm mb-6">Trung tâm cấu hình Lucky CRM. Hiện {visibleGroups.reduce((s, g) => s + g.cards.length, 0)} mục cho role <strong>{role}</strong>.</p>
 
       {visibleGroups.map((g) => (
         <section key={g.title} className="mb-8">

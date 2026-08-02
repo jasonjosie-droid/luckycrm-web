@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast } from '@/lib/auth';
+import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { buildCsv, csvResponse, type CsvColumn } from '@/lib/csv';
 import { audit, ipFromRequest } from '@/lib/audit';
 
@@ -32,7 +32,7 @@ const COLUMNS: CsvColumn<Row>[] = [
 
 export async function GET(req: Request) {
   const session = await requireSession();
-  if (!hasAtLeast(session.role, 'MANAGER')) return new Response('forbidden', { status: 403 });
+  if (!await hasWsRole(session, 'MANAGER')) return new Response('forbidden', { status: 403 });
   const rows = await prisma.employee.findMany({
     orderBy: { name: 'asc' },
     include: { department: { select: { code: true, name: true } }, _count: { select: { accounts: true, loginEmails: true, tasks: true } } },

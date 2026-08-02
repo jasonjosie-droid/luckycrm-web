@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast } from '@/lib/auth';
+import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -13,7 +13,7 @@ export async function GET(req: Request) {
   const month = searchParams.get('month') || new Date().toISOString().slice(0, 7);
   const employeeParam = searchParams.get('employee');
 
-  const employeeId = hasAtLeast(session.role, 'MANAGER')
+  const employeeId = await hasWsRole(session, 'MANAGER')
     ? (employeeParam ? Number(employeeParam) : undefined)
     : (session.employeeId ?? -1);
 
@@ -33,7 +33,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!hasAtLeast(session.role, 'MANAGER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'MANAGER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   const { employeeId, date, status, hoursWorked, note } = body || {};
   if (!employeeId || !date) return NextResponse.json({ ok: false, error: 'missing' }, { status: 400 });

@@ -54,13 +54,13 @@ export async function POST(req: Request) {
       },
     });
     // Auto-assign creator (skip cho MASTERMIND — họ đã see all)
-    if (session.role !== 'MASTERMIND') {
+    if (!session.isMastermind) {
       await prisma.mailResourceAssignment.create({
         data: {
           mailResourceId: created.id,
           targetType: 'USER',
           userId: session.sub,
-          assignedRole: creatorAssignedRole(session),
+          assignedRole: await creatorAssignedRole(session),
           assignedBy: session.sub,
         },
       }).catch(() => { /* skip on dup */ });

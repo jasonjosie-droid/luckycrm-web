@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast } from '@/lib/auth';
+import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { PERMISSION_CATALOG, seedPermissionCatalog } from '@/lib/permissions-matrix';
 
@@ -18,7 +18,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!hasAtLeast(session.role, 'ADMIN')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'ADMIN')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const inserted = await seedPermissionCatalog();
   await audit(session, { action: 'PERMISSION.SEED', meta: { inserted }, ip: ipFromRequest(req) });
   return NextResponse.json({ ok: true, inserted });

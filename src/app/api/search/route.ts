@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast } from '@/lib/auth';
+import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleAccountsFilter } from '@/lib/access';
 
 export const runtime = 'nodejs';
@@ -37,7 +37,7 @@ export async function GET(req: Request) {
   if (!q) return NextResponse.json({ ok: true, groups: [] });
 
   const accWhere = await visibleAccountsFilter(session);
-  const isMgr = hasAtLeast(session.role, 'MANAGER');
+  const isMgr = await hasWsRole(session, 'MANAGER');
 
   const [accounts, campaigns, employees, projects, tasks, alerts] = await Promise.all([
     prisma.googleAdsAccount.findMany({

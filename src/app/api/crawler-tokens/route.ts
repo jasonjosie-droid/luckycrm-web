@@ -4,7 +4,7 @@
 // DELETE ?id=xxx — remove
 
 import { NextResponse } from 'next/server';
-import { getSession, hasAtLeast } from '@/lib/auth';
+import { getSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { addToken, listTokens, toggleToken, deleteToken } from '@/lib/crawlers/tokens/token-store';
 
 export const runtime = 'nodejs';
@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 async function guard() {
   const s = await getSession();
   if (!s) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
-  if (s.role !== 'MASTERMIND' && !hasAtLeast(s.role, 'OWNER')) {
+  if (!s.isMastermind && !await hasWsRole(s, 'OWNER')) {
     return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
   return { sub: s.sub };

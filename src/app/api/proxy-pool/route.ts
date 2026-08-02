@@ -4,7 +4,7 @@
 // DELETE /api/proxy-pool?id=xxx       — remove
 
 import { NextResponse } from 'next/server';
-import { getSession, hasAtLeast } from '@/lib/auth';
+import { getSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { addProxy, bulkAddProxies, deleteProxy, listProxies, toggleProxy } from '@/lib/crawlers/proxy-pool-store';
 
 export const runtime = 'nodejs';
@@ -13,8 +13,8 @@ export const dynamic = 'force-dynamic';
 async function requireAdmin(): Promise<Response | { sub: number }> {
   const s = await getSession();
   if (!s) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
-  const isMastermind = s.role === 'MASTERMIND';
-  if (!isMastermind && !hasAtLeast(s.role, 'OWNER')) {
+  const isMastermind = s.isMastermind;
+  if (!isMastermind && !await hasWsRole(s, 'OWNER')) {
     return NextResponse.json({ ok: false, error: 'forbidden', need: 'MASTERMIND|OWNER' }, { status: 403 });
   }
   return { sub: s.sub };

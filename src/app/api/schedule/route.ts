@@ -3,7 +3,7 @@
 //        body: { platform, cadence, hourUtc, dayOfWeek, enabled }
 
 import { NextResponse } from 'next/server';
-import { getSession, hasAtLeast } from '@/lib/auth';
+import { getSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { checkCrawlApiRole } from '@/lib/access/crawler-gate';
 import { CRAWLER_PLATFORMS } from '@/lib/crawlers/registry';
 import { prisma } from '@/lib/db';
@@ -22,8 +22,8 @@ export async function GET() {
 export async function POST(req: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
-  const isMastermind = session.role === 'MASTERMIND';
-  if (!isMastermind && !hasAtLeast(session.role, 'OWNER')) {
+  const isMastermind = session.isMastermind;
+  if (!isMastermind && !await hasWsRole(session, 'OWNER')) {
     return NextResponse.json({ ok: false, error: 'forbidden', need: 'MASTERMIND|OWNER' }, { status: 403 });
   }
 

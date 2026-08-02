@@ -1,6 +1,6 @@
 import { prisma } from './db';
 import type { Session } from './auth';
-import { hasAtLeast } from './auth';
+import { hasAtLeast, getEffectiveRole } from './auth';
 import { visibleAccountsFilter } from './access';
 
 export type SearchHit = {
@@ -99,8 +99,9 @@ export async function searchAll(query: string, session: Session, opts: { categor
   }
   const limit = Math.min(200, opts.limit || 40);
   const category = opts.category || 'all';
-  const isMgr = hasAtLeast(session.role, 'MANAGER');
-  const isAdmin = hasAtLeast(session.role, 'ADMIN');
+  const wsRole = (await getEffectiveRole(session)).wsRole ?? '';
+  const isMgr = hasAtLeast(wsRole, 'MANAGER');
+  const isAdmin = hasAtLeast(wsRole, 'ADMIN');
   const accWhere = await visibleAccountsFilter(session);
 
   const likeOr = tokens.map((t) => `%${t}%`);
