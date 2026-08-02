@@ -46,7 +46,22 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
                 <td className="font-medium">{k.name}</td>
                 <td className="font-mono text-center">{k.accountsCount}</td>
                 <td className="font-mono text-center">{k.campaignsCount}</td>
-                <td className="font-mono">{fmtMoney(k.totalSpend)}</td>
+                {/* AU2 (2026-08-02): if mixed currency show USD as primary + native as sub. Single currency → native only. */}
+                <td className="font-mono">
+                  {k.isMixedCurrency ? (
+                    <div>
+                      <div>{fmtMoney(k.totalSpendUsd, 'USD')}</div>
+                      <div className="text-xs muted" title={`Native mixed: ${k.spendCurrencies.join(', ')} · ${k.usdCoverage.withUsd}/${k.usdCoverage.total} accounts có USD rate`}>
+                        {k.spendCurrencies.length}cur · {k.usdCoverage.withUsd}/{k.usdCoverage.total} USD ok
+                      </div>
+                    </div>
+                  ) : (
+                    <div>
+                      <div>{fmtMoney(k.totalSpend, k.spendCurrencies[0] || null)}</div>
+                      {k.totalSpendUsd > 0 && <div className="text-xs muted">≈ {fmtMoney(k.totalSpendUsd, 'USD')}</div>}
+                    </div>
+                  )}
+                </td>
                 <td className="font-mono">{fmtNumber(k.totalClicks)}</td>
                 <td className="font-mono">{fmtNumber(k.totalImpressions)}</td>
                 <td className="font-mono">{fmtPct(k.avgCtr)}</td>

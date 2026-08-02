@@ -5,7 +5,11 @@ export type EmployeeKpi = {
   name: string;
   accountsCount: number;
   campaignsCount: number;
-  totalSpend: number;
+  totalSpend: number;              // ⚠ Native sum, may mix currency — use for single-currency display only
+  totalSpendUsd: number;           // AU2 (2026-08-02) — Wise-frozen USD sum, cross-currency safe
+  spendCurrencies: string[];       // AU2 — distinct currencies covered
+  isMixedCurrency: boolean;        // AU2 — true if > 1 currency in accounts
+  usdCoverage: { total: number; withUsd: number }; // AU2 — how many accounts have USD (Wise ok)
   totalClicks: number;
   totalImpressions: number;
   avgCtr: number;
@@ -15,6 +19,13 @@ export type EmployeeKpi = {
   tasksOverdue: number;
   goals: Array<{ type: string; targetValue: number; achieved: number; pct: number }>;
 };
+
+function num(v: unknown): number {
+  if (v == null) return 0;
+  if (typeof v === 'number') return v;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
 
 export async function computeEmployeeKpis(period: string): Promise<EmployeeKpi[]> {
   const employees = await prisma.employee.findMany({
@@ -33,7 +44,22 @@ export async function computeEmployeeKpis(period: string): Promise<EmployeeKpi[]
 
   return employees.map((e) => {
     const campaigns = e.accounts.flatMap((a) => a.campaigns);
-    const totalSpend = e.accounts.reduce((s, a) => s + (a.totalSpendAmount || 0), 0);
+    const totalSpend = e.accounts.reduce((s, a) => s + num(a.totalSpendAmount), 0);
+
+    // AU2 (2026-08-02) — USD normalized sum for cross-currency correctness.
+    let totalSpendUsd = 0;
+    let usdCoverageWith = 0;
+    const currencySet = new Set<string>();
+    for (const a of e.accounts) {
+      if (a.currency) currencySet.add(a.currency);
+      if (a.spendTotalUsd != null) {
+        totalSpendUsd += num(a.spendTotalUsd);
+        usdCoverageWith++;
+      }
+    }
+    const spendCurrencies = [...currencySet];
+    const isMixedCurrency = spendCurrencies.length > 1;
+
     const totalClicks = campaigns.reduce((s, c) => s + (c.clicks || 0), 0);
     const totalImpressions = campaigns.reduce((s, c) => s + (c.impressions || 0), 0);
     const avgCtr = totalImpressions > 0 ? (totalClicks / totalImpressions) * 100 : 0;
@@ -47,19 +73,25 @@ export async function computeEmployeeKpis(period: string): Promise<EmployeeKpi[]
 
     const goals = e.goals.map((g) => {
       let achieved = 0;
-      if (g.type === 'SPEND') achieved = totalSpend;
+      // AU2 — SPEND goal compares against USD (goal targetValue expressed in USD).
+      // Rationale: mixing KRW + USD + VND native = goal target undefined semantically.
+      // USD frozen at sync-upsert is only sane baseline for accounting.
+      if (g.type === 'SPEND') achieved = totalSpendUsd;
       else if (g.type === 'CLICKS') achieved = totalClicks;
       else if (g.type === 'CTR') achieved = avgCtr;
       else if (g.type === 'TASKS') achieved = tasksDone;
-      const pct = g.targetValue > 0 ? Math.min(200, (achieved / g.targetValue) * 100) : 0;
-      return { type: g.type, targetValue: g.targetValue, achieved, pct };
+      const target = num(g.targetValue);
+      const pct = target > 0 ? Math.min(200, (achieved / target) * 100) : 0;
+      return { type: g.type, targetValue: target, achieved, pct };
     });
 
     return {
       employeeId: e.id, name: e.name,
       accountsCount: e.accounts.length,
       campaignsCount: campaigns.length,
-      totalSpend, totalClicks, totalImpressions, avgCtr,
+      totalSpend, totalSpendUsd, spendCurrencies, isMixedCurrency,
+      usdCoverage: { total: e.accounts.length, withUsd: usdCoverageWith },
+      totalClicks, totalImpressions, avgCtr,
       tasksTodo, tasksInProgress, tasksDone, tasksOverdue,
       goals,
     };

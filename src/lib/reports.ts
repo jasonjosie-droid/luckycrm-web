@@ -13,7 +13,7 @@ type Snapshot = {
   spend: { total: number; vsPrev: number };
   alerts: { open: number; resolved: number };
   campaigns: { active: number; paused: number };
-  topSpenders: Array<{ cid: string; name: string | null; cost: number; currency: string | null }>;
+  topSpenders: Array<{ cid: string; name: string | null; cost: number; currency: string | null; costUsd: number | null }>;
   topAlerts: Array<{ type: string; severity: string; title: string; cid: string | null }>;
   tasksOverdue: Array<{ id: number; title: string; employee: string | null; dueDate: string | null }>;
 };
@@ -40,7 +40,7 @@ export async function buildSnapshot(kind: ReportKind): Promise<Snapshot> {
   const prevToStr = prevTo.toISOString().slice(0, 10);
 
   const [accounts, alerts, metrics, prevMetrics, campaignsStats, topAlerts, overdueTasks] = await Promise.all([
-    prisma.googleAdsAccount.findMany({ select: { cid: true, accountName: true, computedStatus: true, currency: true, totalSpendAmount: true } }),
+    prisma.googleAdsAccount.findMany({ select: { cid: true, accountName: true, computedStatus: true, currency: true, totalSpendAmount: true, spendTotalUsd: true } }),
     prisma.alert.findMany({ where: { OR: [{ status: 'OPEN' }, { resolvedAt: { gte: from, lte: to } }] }, select: { status: true, type: true, severity: true, title: true, relatedCid: true } }),
     prisma.campaignDailyMetric.aggregate({ where: { date: { gte: fromStr, lte: toStr } }, _sum: { cost: true, clicks: true, impressions: true } }),
     prisma.campaignDailyMetric.aggregate({ where: { date: { gte: prevFromStr, lte: prevToStr } }, _sum: { cost: true } }),
@@ -70,11 +70,20 @@ export async function buildSnapshot(kind: ReportKind): Promise<Snapshot> {
   const prevSpend = prevMetrics._sum.cost || 0;
   const vsPrev = prevSpend > 0 ? ((totalSpend - prevSpend) / prevSpend) * 100 : 0;
 
+  // AU2 (2026-08-02) — sort by USD (cross-currency safe). Native display kept per row.
+  // Accounts without USD (Wise not synced) fall to bottom via 0 sort key but still eligible.
+  const nn = (v: unknown) => (v == null ? 0 : Number(v));
   const topSpenders = [...accounts]
-    .filter((a) => (a.totalSpendAmount || 0) > 0)
-    .sort((a, b) => (b.totalSpendAmount || 0) - (a.totalSpendAmount || 0))
+    .filter((a) => nn(a.totalSpendAmount) > 0 || nn(a.spendTotalUsd) > 0)
+    .sort((a, b) => nn(b.spendTotalUsd) - nn(a.spendTotalUsd))
     .slice(0, 5)
-    .map((a) => ({ cid: a.cid, name: a.accountName, cost: a.totalSpendAmount || 0, currency: a.currency }));
+    .map((a) => ({
+      cid: a.cid,
+      name: a.accountName,
+      cost: nn(a.totalSpendAmount),
+      currency: a.currency,
+      costUsd: a.spendTotalUsd != null ? nn(a.spendTotalUsd) : null,
+    }));
 
   return {
     kind,
@@ -129,7 +138,7 @@ export function renderEmailHtml(s: Snapshot, name: string): string {
   ${s.topSpenders.length > 0 ? `
   <h2 style="font-size:14px;text-transform:uppercase;color:#6b7280;letter-spacing:0.3px;margin-top:28px">Top 5 spenders</h2>
   <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px">
-    ${s.topSpenders.map((t, i) => `<tr style="border-bottom:1px dashed #e4e4e7"><td style="padding:8px 0">${i + 1}. <a href="${base}/accounts/${t.cid}" style="color:#111;text-decoration:none;font-weight:500">${escape(t.name || t.cid)}</a><div style="font-size:11px;color:#6b7280;font-family:ui-monospace,monospace">${t.cid}</div></td><td style="text-align:right;font-family:ui-monospace,monospace;font-weight:600">${fmt(t.cost)} ${t.currency || ''}</td></tr>`).join('')}
+    ${s.topSpenders.map((t, i) => `<tr style="border-bottom:1px dashed #e4e4e7"><td style="padding:8px 0">${i + 1}. <a href="${base}/accounts/${t.cid}" style="color:#111;text-decoration:none;font-weight:500">${escape(t.name || t.cid)}</a><div style="font-size:11px;color:#6b7280;font-family:ui-monospace,monospace">${t.cid}</div></td><td style="text-align:right;font-family:ui-monospace,monospace;font-weight:600">${fmt(t.cost)} ${t.currency || ''}${t.costUsd != null ? `<div style="font-size:11px;color:#6b7280;font-weight:400">≈ ${fmt(t.costUsd)} USD</div>` : ''}</td></tr>`).join('')}
   </table>` : ''}
 
   ${s.topAlerts.length > 0 ? `
@@ -162,7 +171,7 @@ export function renderTelegramText(s: Snapshot, name: string): string {
   ];
   if (s.topSpenders.length > 0) {
     lines.push('', '<b>Top spenders:</b>');
-    s.topSpenders.slice(0, 3).forEach((t, i) => lines.push(`${i + 1}. <code>${t.cid}</code> · ${fmt(t.cost)} ${t.currency || ''}`));
+    s.topSpenders.slice(0, 3).forEach((t, i) => lines.push(`${i + 1}. <code>${t.cid}</code> · ${fmt(t.cost)} ${t.currency || ''}${t.costUsd != null ? ` (≈ ${fmt(t.costUsd)} USD)` : ''}`));
   }
   if (s.tasksOverdue.length > 0) lines.push('', `⚠️ ${s.tasksOverdue.length} task quá hạn`);
   return lines.join('\n');
