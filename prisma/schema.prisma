@@ -15,17 +15,18 @@ datasource db {
 // AccountStatus values: OK, WARNING, PAYMENT_DUE_SOON, PAYMENT_ISSUE, SUSPENDED, LIMITED, NO_DATA, SYNC_ERROR
 
 model Workspace {
-  id          Int          @id @default(autoincrement())
-  slug        String       @unique
-  name        String
-  status      String       @default("ACTIVE")
-  planTier    String       @default("STANDARD")
-  createdBy   Int?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  memberships Membership[]
-  invites     Invite[]
-  lppTokens   LppToken[]
+  id                Int                @id @default(autoincrement())
+  slug              String             @unique
+  name              String
+  status            String             @default("ACTIVE")
+  planTier          String             @default("STANDARD")
+  createdBy         Int?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  memberships       Membership[]
+  invites           Invite[]
+  lppTokens         LppToken[]
+  googleAdsAccounts GoogleAdsAccount[]
 }
 
 model Membership {
@@ -214,7 +215,12 @@ model LoginEmail {
 
 model GoogleAdsAccount {
   id                     Int         @id @default(autoincrement())
-  workspaceId            Int?
+  // P2 (2026-08-02): workspaceId NOT NULL after backfill migration.
+  // Data-layer tagging for multi-tenant isolation. Preserved on update
+  // (upsertEnvelope sets on CREATE only — stealth sync of known CID
+  // doesn't move it to MASTERMIND_ROOT).
+  workspaceId            Int
+  workspace              Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   cid                    String      @unique
   loginEmail             LoginEmail? @relation(fields: [loginEmailId], references: [id])
   loginEmailId           Int?

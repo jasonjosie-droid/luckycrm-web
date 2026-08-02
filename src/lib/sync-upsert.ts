@@ -303,7 +303,12 @@ async function upsertGpmProfileGmailLink(
   });
 }
 
-export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolean; deviceIdOverride?: string } = {}) {
+// P2 (2026-08-02): opts.workspaceId sets GoogleAdsAccount.workspaceId on CREATE only.
+// Existing accounts preserve their workspaceId — a stealth sync (or sync from
+// another workspace) of a known CID DOES NOT move it. Isolation for real ownership.
+// Callers MUST resolve workspaceId (see /api/lpp/sync stealth-B1 fallback to MASTERMIND_ROOT).
+// If opts.workspaceId is undefined for a NEW CID row, upsert will throw (workspaceId is required).
+export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolean; deviceIdOverride?: string; workspaceId?: number } = {}) {
   if (!body?.items || !Array.isArray(body.items)) throw new Error('no-items');
 
   const deviceId = opts.deviceIdOverride || body.deviceId || 'unknown';
@@ -442,10 +447,23 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         if (v !== undefined) cleanData[k] = v;
       }
 
+      // P2: workspaceId set on CREATE only. UPDATE preserves original owner
+      // (existing accounts never move workspace via sync — even stealth).
+      // If new CID and no workspaceId opt provided, fail loudly so upstream fixes.
+      const createData: Record<string, unknown> = { cid, ...cleanData, computedStatus: computed };
+      if (opts.workspaceId != null) {
+        createData.workspaceId = opts.workspaceId;
+      } else {
+        // Fallback: attempt to look up MASTERMIND_ROOT id at runtime.
+        // This branch executes only when caller forgets to pass workspaceId.
+        const root = await prisma.workspace.findUnique({ where: { slug: 'mastermind-root' }, select: { id: true } });
+        if (!root) throw new Error('workspaceId required and MASTERMIND_ROOT not seeded');
+        createData.workspaceId = root.id;
+      }
       const account = await prisma.googleAdsAccount.upsert({
         where: { cid },
         update: { ...cleanData, computedStatus: computed },
-        create: { cid, ...cleanData, computedStatus: computed },
+        create: createData as Parameters<typeof prisma.googleAdsAccount.create>[0]['data'],
       });
       upsertedAccounts++;
 

@@ -61,11 +61,10 @@ export async function POST(req: Request) {
   }
 
   try {
-    // NOTE P1c: existing upsertEnvelope does not currently tag rows with workspaceId.
-    // For P1c we ingest into shared tables (as today) but LOG the sync context to
-    // SyncLog with workspaceId + userId + stealth flag for MASTERMIND observability.
-    // Full per-workspace data isolation refactor lands in P2.
-    const result = await upsertEnvelope(body);
+    // P2 (2026-08-02): pass resolved.workspaceId to upsertEnvelope so NEW accounts
+    // get tagged to correct workspace (real user's ws, or MASTERMIND_ROOT for stealth).
+    // Existing accounts preserve their original workspace — no cross-workspace theft.
+    const result = await upsertEnvelope(body, { workspaceId: resolved.workspaceId });
     await prisma.syncLog.create({
       data: {
         cid: null,
