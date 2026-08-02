@@ -57,6 +57,16 @@ export async function visibleCidList(session: Session): Promise<string[] | null>
   return list.map((a) => a.cid);
 }
 
+// P-C (2026-08-02): IDOR / CID-enumeration guard. True only if `cid` is visible to
+// the session under full visibility rules (workspace membership + role + ownership).
+// Use before any findUnique/update/analyze keyed by a caller-supplied cid.
+// Replaces raw-cookie checks that trusted an unvalidated workspace cookie.
+export async function isCidVisible(session: Session, cid: string): Promise<boolean> {
+  const filter = await visibleAccountsFilter(session);
+  const acc = await prisma.googleAdsAccount.findFirst({ where: { AND: [{ cid }, filter] }, select: { id: true } });
+  return !!acc;
+}
+
 // P2.C (2026-08-03): Employee/Project workspace filters. MASTERMIND bypass = {}.
 // Non-MASTERMIND: scope by active workspace cookie. No active ws → { id: -1 } sentinel.
 export async function visibleEmployeesFilter(session: Session): Promise<Prisma.EmployeeWhereInput> {

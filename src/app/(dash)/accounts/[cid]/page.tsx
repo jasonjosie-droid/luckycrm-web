@@ -10,16 +10,21 @@ import BillingSnapshotTable from './BillingSnapshotTable';
 import { SpendTrendChart, ClicksImpressionsChart, BillingHistoryChart, CampaignCostBarChart } from '@/components/CidCharts';
 import { fmtMoney, fmtNumber, fmtPct, relTime } from '@/lib/format';
 import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
-import { readWorkspaceCookie } from '@/lib/workspace';
+import { visibleAccountsFilter } from '@/lib/access';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AccountDetail({ params }: { params: Promise<{ cid: string }> }) {
   const session = await requireSession();
   const { cid } = await params;
+  // P-C (2026-08-02): fetch keyed by cid AND the full visibility filter (workspace
+  // membership + role + ownership). Not-visible → notFound(), preventing CID
+  // enumeration + the cookie-spoof hole in the old raw-cookie check. MASTERMIND
+  // filter resolves to {} → sees any cid.
+  const accFilter = await visibleAccountsFilter(session);
   const [account, projects, employees] = await Promise.all([
-    prisma.googleAdsAccount.findUnique({
-      where: { cid },
+    prisma.googleAdsAccount.findFirst({
+      where: { AND: [{ cid }, accFilter] },
       include: {
         loginEmail: true, project: true, assignedEmployee: true,
         campaigns: { orderBy: { lastUpdatedAt: 'desc' } },
@@ -30,12 +35,6 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
     prisma.employee.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
   ]);
   if (!account) notFound();
-  // P2.b hotfix (2026-08-02): reject if account not in caller's active workspace.
-  // MASTERMIND bypass.
-  if (!session.isMastermind) {
-    const activeWs = await readWorkspaceCookie();
-    if (!activeWs || account.workspaceId !== activeWs) notFound();
-  }
 
   const since = new Date(); since.setDate(since.getDate() - 30);
   const dailyMetrics = await prisma.campaignDailyMetric.findMany({

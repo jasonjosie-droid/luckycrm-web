@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireSession, hasWsRole, getEffectiveRole } from '@/lib/auth';
+import { isCidVisible } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { generateAndStoreInsight } from '@/lib/ai/analyze';
 import type { InsightKind } from '@/lib/ai/prompts';
@@ -14,6 +15,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ cid: st
   const session = await requireSession();
   if (!await hasWsRole(session, 'MEMBER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const { cid } = await params;
+  // P-C: only analyze a CID the caller can actually see (cross-workspace IDOR guard).
+  if (!(await isCidVisible(session, cid))) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   const body = await req.json().catch(() => ({}));
   const kind = String(body?.kind || 'HEALTH').toUpperCase() as InsightKind;
   if (!ALLOWED.includes(kind)) return NextResponse.json({ ok: false, error: 'bad-kind' }, { status: 400 });
