@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import {
   FIELD_REGISTRY, REGISTRY_BY_KEY, CATEGORY_ORDER, CATEGORY_LABEL,
-  partitionExtRawKeys, type FieldCategory, type FieldMeta,
+  partitionExtRawKeys, serverOnlyPresent, type FieldCategory, type FieldMeta,
 } from '@/lib/field-registry';
 import { fmtMoney, fmtNumber, fmtPct } from '@/lib/format';
 
@@ -61,6 +61,14 @@ function renderValue(meta: FieldMeta, v: unknown, currency: string | null): Reac
   if (v === null || v === undefined) return <span className="muted">—</span>;
   switch (meta.render) {
     case 'money':     return <span className="font-mono">{money(v, currency)}</span>;
+    // billings-usd (2026-08-02) — force USD symbol regardless of account.currency
+    case 'money-usd': return <span className="font-mono">{money(v, 'USD')}</span>;
+    // billings-usd — Wise mid-market rate (8-decimal precision, no currency symbol)
+    case 'rate': {
+      const n = typeof v === 'number' ? v : Number(v);
+      if (!Number.isFinite(n)) return <span className="muted">—</span>;
+      return <span className="font-mono text-xs">{n.toFixed(8)}</span>;
+    }
     case 'number':    return <span className="font-mono">{number(v)}</span>;
     case 'percent':   return <span className="font-mono">{percent(v)}</span>;
     case 'text':      return <span>{String(v) || '—'}</span>;
@@ -132,21 +140,39 @@ export default function AutoStats({
   currency: string | null;
 }) {
   const grouped = useMemo(() => {
-    if (!extRaw) return { byCategory: new Map<FieldCategory, Array<{ meta: FieldMeta; value: unknown }>>(), unknown: [] as string[] };
-    const { known, unknown } = partitionExtRawKeys(extRaw);
     const byCategory = new Map<FieldCategory, Array<{ meta: FieldMeta; value: unknown }>>();
-    for (const meta of known) {
-      if (meta.hidden) continue;
-      // Prefer typed column value if available (more up-to-date after promotion),
-      // else pull from extRaw.
-      const val = meta.typedColumn ? (typed[meta.typedColumn] ?? extRaw[meta.key]) : extRaw[meta.key];
+    let unknown: string[] = [];
+
+    // Step 1 — fields present in extRaw (from extension payload)
+    if (extRaw) {
+      const p = partitionExtRawKeys(extRaw);
+      unknown = p.unknown;
+      for (const meta of p.known) {
+        if (meta.hidden) continue;
+        const val = meta.typedColumn ? (typed[meta.typedColumn] ?? extRaw[meta.key]) : extRaw[meta.key];
+        if (!byCategory.has(meta.category)) byCategory.set(meta.category, []);
+        byCategory.get(meta.category)!.push({ meta, value: val });
+      }
+    }
+
+    // Step 2 — billings-usd (2026-08-02): also include serverOnly fields whose typed value
+    // is non-null (backend-computed, don't exist in extRaw).
+    const serverFields = serverOnlyPresent(typed);
+    const alreadyIncludedKeys = new Set<string>();
+    for (const rows of byCategory.values()) for (const r of rows) alreadyIncludedKeys.add(r.meta.key);
+    for (const meta of serverFields) {
+      if (meta.hidden || alreadyIncludedKeys.has(meta.key)) continue;
+      const val = typed[meta.typedColumn!];
       if (!byCategory.has(meta.category)) byCategory.set(meta.category, []);
       byCategory.get(meta.category)!.push({ meta, value: val });
     }
+
     return { byCategory, unknown };
   }, [extRaw, typed]);
 
-  if (!extRaw || Object.keys(extRaw).length === 0) {
+  // billings-usd (2026-08-02) — allow render if either extRaw has data OR serverOnly fields present
+  const hasAnyData = (extRaw && Object.keys(extRaw).length > 0) || grouped.byCategory.size > 0;
+  if (!hasAnyData) {
     return (
       <div className="card p-4 mb-6 muted text-sm">
         Chưa có ext raw payload — ext v1.0.113+ chưa gửi (reload extension).

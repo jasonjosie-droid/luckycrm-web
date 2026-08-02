@@ -29,7 +29,9 @@ export type FieldCategory =
 export type FieldRenderer =
   | 'text'        // plain string
   | 'mono'        // monospace font (IDs)
-  | 'money'       // currency-formatted number
+  | 'money'       // currency-formatted number (uses account.currency context)
+  | 'money-usd'   // billings-usd (2026-08-02) — forces USD symbol regardless of account.currency
+  | 'rate'        // billings-usd (2026-08-02) — Wise mid-market rate (8-decimal precision)
   | 'number'      // integer / decimal
   | 'percent'     // 0-100
   | 'bool'        // yes/no badge
@@ -43,13 +45,16 @@ export type FieldRenderer =
   | 'json';       // fallback for objects
 
 export type FieldMeta = {
-  key: string;              // exact key in extRaw
+  key: string;              // exact key in extRaw (or typed column name if serverOnly)
   label: string;            // human-readable label
   category: FieldCategory;
   render: FieldRenderer;
   typedColumn?: string;     // Prisma column name if promoted (else pull from extRaw)
   hidden?: boolean;         // skip on auto-render (still stored)
   hint?: string;            // tooltip
+  // billings-usd (2026-08-02) — server-computed fields that DON'T exist in extRaw.
+  // AutoStats iterates these via typed[typedColumn] instead of extRaw[key].
+  serverOnly?: boolean;
 };
 
 export const FIELD_REGISTRY: FieldMeta[] = [
@@ -80,6 +85,20 @@ export const FIELD_REGISTRY: FieldMeta[] = [
   { key: 'adCost',              label: 'Ad spend (overview)',category: 'money',    render: 'money', typedColumn: 'campaignsCost',          hint: 'Cost từ overview stats — DIFFERENT semantic với period spendTotal' },
   { key: 'monthBalance',        label: 'Monthly balance',    category: 'money',    render: 'money', hidden: true, hint: 'Legacy compute netCost - paymentsTotal từ parser transactions-details v0.6. Ext v0.7+ đã xoá field; giá trị còn lại trong storage sẽ biến mất khi cache refresh.' },
   { key: 'totalBudget',         label: 'Total daily budget', category: 'money',    render: 'money', hint: 'Tổng budget/day cross-campaigns (từ CampaignService.List SUMMARY_SCOPE)' },
+
+  // ── billings-usd (2026-08-02) · Historical USD lock — frozen at sync time ──
+  // These fields are computed server-side (sync-upsert.ts computeUsdFrozen) via
+  // Wise mid-market rate. Rate + timestamp captured at ingest = immutable audit trail.
+  // serverOnly=true → AutoStats reads value from typed[typedColumn], not extRaw.
+  { key: 'convRateUsd',         label: 'FX rate (native → USD)', category: 'money', render: 'rate',      typedColumn: 'convRateUsd',        serverOnly: true, hint: 'Wise mid-market rate USED at sync time. Frozen — không thay đổi khi rate market change.' },
+  { key: 'convRateAt',          label: 'FX rate captured at',    category: 'money', render: 'iso-date',  typedColumn: 'convRateAt',         serverOnly: true, hint: 'Timestamp lúc rate được lock. Mọi giá trị *Usd bên dưới compute tại thời điểm này.' },
+  { key: 'spendTotalUsd',       label: 'Period spend (USD)',     category: 'money', render: 'money-usd', typedColumn: 'spendTotalUsd',      serverOnly: true, hint: 'spendTotal × convRateUsd. Ad spend campaigns trong kỳ, quy đổi USD frozen.' },
+  { key: 'balanceAmountUsd',    label: 'Balance (USD)',          category: 'money', render: 'money-usd', typedColumn: 'balanceAmountUsd',   serverOnly: true, hint: 'balanceAmount × convRateUsd. Ending balance quy đổi USD frozen.' },
+  { key: 'paymentsTotalUsd',    label: 'Payments total (USD)',   category: 'money', render: 'money-usd', typedColumn: 'paymentsTotalUsd',   serverOnly: true, hint: 'paymentsTotal × convRateUsd. Tổng customer đã pay trong kỳ, USD frozen.' },
+  { key: 'netCostUsd',          label: 'Net cost (USD)',         category: 'money', render: 'money-usd', typedColumn: 'netCostUsd',         serverOnly: true, hint: '(spend + adjustments + fees) × convRateUsd. Số kỳ thực tế customer owes, USD frozen.' },
+  { key: 'startingBalanceUsd',  label: 'Starting balance (USD)', category: 'money', render: 'money-usd', typedColumn: 'startingBalanceUsd', serverOnly: true, hint: 'startingBalance × convRateUsd. Số dư đầu kỳ, USD frozen.' },
+  { key: 'feesTotalUsd',        label: 'Fees (USD)',             category: 'money', render: 'money-usd', typedColumn: 'feesTotalUsd',       serverOnly: true, hint: 'feesTotal × convRateUsd. Tax + regulatory + DST, USD frozen.' },
+  { key: 'adjustmentTotalUsd',  label: 'Adjustments (USD)',      category: 'money', render: 'money-usd', typedColumn: 'adjustmentTotalUsd', serverOnly: true, hint: 'adjustmentTotal × convRateUsd. Refunds/promo, USD frozen.' },
 
   // ── Metrics ─────────────────────────────────────────────────
   { key: 'clicks',              label: 'Clicks',             category: 'metrics',  render: 'number', typedColumn: 'campaignsClicks' },
@@ -148,4 +167,16 @@ export function partitionExtRawKeys(extRaw: Record<string, unknown> | null | und
     else unknown.push(k);
   }
   return { known, unknown };
+}
+
+// billings-usd (2026-08-02) — Return serverOnly registry entries whose
+// typedColumn has a non-null value in the passed `typed` map. Used by AutoStats
+// to render backend-computed fields (USD-frozen amounts) that don't exist in extRaw.
+export function serverOnlyPresent(typed: Record<string, unknown> | null | undefined): FieldMeta[] {
+  if (!typed) return [];
+  return FIELD_REGISTRY.filter((meta) =>
+    meta.serverOnly === true &&
+    meta.typedColumn != null &&
+    typed[meta.typedColumn] != null,
+  );
 }
