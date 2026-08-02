@@ -1,8 +1,7 @@
 import { notFound } from 'next/navigation';
 import { prisma } from './db';
 import { requireSession, getSession, getEffectiveRole, type Session } from './auth';
-import { audit } from './audit';
-import { dispatchAlertTelegram } from './telegram';
+import { recordProbe } from './tripwire';
 import { GATED_FEATURES, GATED_HREFS, type FeatureKey } from './features';
 
 function notFoundResponse(): Response {
@@ -72,20 +71,11 @@ export async function checkFeatureApi(featureKey: FeatureKey): Promise<Session |
 }
 
 async function recordRestrictedProbe(session: Session, featureKey: FeatureKey, wsId: number | null) {
-  await audit(session, {
-    action: 'ACCESS.RESTRICTED_ROUTE',
-    target: 'feature',
-    targetId: featureKey,
+  // P-E: unified tripwire — audit + PRIVATE security Telegram channel (not the shared
+  // business-alert channel), throttled per user+kind.
+  await recordProbe(session, {
+    kind: 'RESTRICTED_ROUTE',
+    target: featureKey,
     meta: { workspaceId: wsId },
   });
-  try {
-    await dispatchAlertTelegram({
-      type: 'ACCESS_TRIPWIRE',
-      severity: 'HIGH',
-      title: 'Restricted route probed',
-      message: `${session.email} attempted ${featureKey} (workspace ${wsId ?? '—'})`,
-    });
-  } catch {
-    /* tripwire is best-effort — never block the 404 on a telegram failure */
-  }
 }

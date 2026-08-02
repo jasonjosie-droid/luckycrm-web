@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 export default async function DevicesPage() {
   // System-identity only (stealth 404). ExtensionDevice/SyncLog/DeviceCommand have
   // no workspaceId → cross-tenant, so restricted to the system identity.
-  await requireMastermind();
+  await requireMastermind('/devices');
 
   const devices = await prisma.extensionDevice.findMany({
     orderBy: { lastSeenAt: 'desc' },

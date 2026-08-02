@@ -11,6 +11,7 @@ import { SpendTrendChart, ClicksImpressionsChart, BillingHistoryChart, CampaignC
 import { fmtMoney, fmtNumber, fmtPct, relTime } from '@/lib/format';
 import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
 import { visibleAccountsFilter } from '@/lib/access';
+import { recordProbe } from '@/lib/tripwire';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +35,15 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
     prisma.project.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true, code: true }, orderBy: { code: 'asc' } }),
     prisma.employee.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
   ]);
-  if (!account) notFound();
+  if (!account) {
+    // P-E: distinguish a probe (a real CID the caller can't see) from a nonexistent CID.
+    // A raw (unscoped) count here is intentional — this page sets no ALS scope, so it
+    // reports existence across all workspaces. Only a hit → tripwire. MASTERMIND never
+    // reaches this branch for a real CID (its filter resolves to {}).
+    const exists = await prisma.googleAdsAccount.count({ where: { cid } });
+    if (exists > 0) await recordProbe(session, { kind: 'CID_PROBE', target: cid });
+    notFound();
+  }
 
   const since = new Date(); since.setDate(since.getDate() - 30);
   const dailyMetrics = await prisma.campaignDailyMetric.findMany({

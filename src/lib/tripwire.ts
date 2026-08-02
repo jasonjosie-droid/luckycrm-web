@@ -1,0 +1,74 @@
+import { prisma } from './db';
+import { sendTelegram } from './telegram';
+import { audit } from './audit';
+import type { Session } from './auth';
+
+// ── Access tripwire ─────────────────────────────────────────────────────────
+// Records enumeration/probe attempts (guessing a CID outside your scope, or hitting
+// a system-only route) to the audit log, and fires a Telegram alert to a PRIVATE
+// security channel — never the shared business-alert channel, so the monitoring is
+// not exposed to the team.
+//
+// Telegram target = TelegramConfig rows with kind 'SECURITY' (+ optional env
+// TELEGRAM_SECURITY_CHAT_ID). If none configured, the probe is still fully recorded
+// to the audit log — only the Telegram side is skipped.
+
+export type ProbeKind = 'CID_PROBE' | 'RESTRICTED_ROUTE';
+
+const THROTTLE_MS = 5 * 60 * 1000; // one Telegram per user+kind per 5 min (audit is never throttled)
+const ENV_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
+const ENV_SECURITY_CHAT = process.env.TELEGRAM_SECURITY_CHAT_ID || '';
+
+// Process-wide throttle map (pinned to globalThis so a duplicated module bundle in
+// Next prod shares one instance — same pattern as ws-context's ALS).
+const g = globalThis as unknown as { __tripwireSentAt?: Map<string, number> };
+const sentAt: Map<string, number> = g.__tripwireSentAt ?? (g.__tripwireSentAt = new Map());
+
+export async function dispatchSecurityTripwire(text: string): Promise<void> {
+  const targets: Array<{ botToken: string; chatId: string }> = [];
+  if (ENV_TOKEN && ENV_SECURITY_CHAT) targets.push({ botToken: ENV_TOKEN, chatId: ENV_SECURITY_CHAT });
+  try {
+    const configs = await prisma.telegramConfig.findMany({ where: { enabled: true, kind: 'SECURITY' } });
+    for (const c of configs) targets.push({ botToken: c.botToken, chatId: c.chatId });
+  } catch {
+    /* DB unavailable → env target only */
+  }
+  if (targets.length === 0) return; // no private channel configured → audit-only
+  await Promise.allSettled(targets.map((t) => sendTelegram(t.botToken, t.chatId, text).catch(() => {})));
+}
+
+function isThrottled(key: string): boolean {
+  const now = Date.now();
+  const last = sentAt.get(key) ?? 0;
+  if (now - last < THROTTLE_MS) return true;
+  sentAt.set(key, now);
+  return false;
+}
+
+export async function recordProbe(
+  session: Session,
+  opts: { kind: ProbeKind; target: string; meta?: Record<string, unknown>; ip?: string | null },
+): Promise<void> {
+  // 1. Full forensic trail — every probe, never throttled.
+  await audit(session, {
+    action: `ACCESS.${opts.kind}`,
+    target: opts.kind === 'CID_PROBE' ? 'account' : 'route',
+    targetId: opts.target,
+    meta: opts.meta,
+    ip: opts.ip ?? null,
+  });
+
+  // 2. Telegram alert — throttled per user+kind so rapid enumeration can't flood.
+  if (isThrottled(`${session.sub}:${opts.kind}`)) return;
+  const label = opts.kind === 'CID_PROBE' ? 'CID enumeration' : 'Restricted route probe';
+  const text = [
+    `🚨 <b>Tripwire — ${label}</b>`,
+    `User: ${escapeHtml(session.email)} (id ${session.sub})`,
+    `Target: <code>${escapeHtml(opts.target)}</code>`,
+  ].join('\n');
+  await dispatchSecurityTripwire(text).catch(() => {});
+}
+
+function escapeHtml(s: string) {
+  return String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] || c));
+}

@@ -3,7 +3,7 @@ import { requireMastermind } from '@/lib/auth';
 export const dynamic = 'force-dynamic';
 
 export default async function DebugPlaybookPage() {
-  await requireMastermind(); // system-identity only (stealth 404)
+  await requireMastermind('/settings/debug-playbook'); // system-identity only (stealth 404)
 
   return (
     <div className="max-w-5xl mx-auto">

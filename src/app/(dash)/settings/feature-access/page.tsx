@@ -5,6 +5,6 @@ export const dynamic = 'force-dynamic';
 
 // System-identity only. requireMastermind 404s (stealth) for everyone else.
 export default async function FeatureAccessPage() {
-  await requireMastermind();
+  await requireMastermind('/settings/feature-access');
   return <FeatureAccessClient />;
 }

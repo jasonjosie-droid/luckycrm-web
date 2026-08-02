@@ -152,15 +152,26 @@ export async function checkApiRole(min: Role): Promise<Session | Response> {
 // P-D (2026-08-02): system-identity-only gates. `isMastermind` respects elevation
 // (P-D.1a) — a non-elevated session is treated as a plain user here. Both fail with
 // 404 (never reveal the route exists), not 403.
-export async function requireMastermind(): Promise<Session> {
+// P-E (2026-08-03): a logged-in non-system user hitting one of these is a probe of a
+// hidden route → record it (audit + private Telegram tripwire) before the 404. `label`
+// identifies which route for the alert.
+export async function requireMastermind(label?: string): Promise<Session> {
   const s = await requireSession();
-  if (!s.isMastermind) notFound();
+  if (!s.isMastermind) {
+    const { recordProbe } = await import('./tripwire');
+    await recordProbe(s, { kind: 'RESTRICTED_ROUTE', target: label ?? 'restricted-page' });
+    notFound();
+  }
   return s;
 }
 
-export async function checkMastermindApi(): Promise<Session | Response> {
+export async function checkMastermindApi(label?: string): Promise<Session | Response> {
   const s = await getSession();
   if (!s || !s.isMastermind) {
+    if (s) {
+      const { recordProbe } = await import('./tripwire');
+      await recordProbe(s, { kind: 'RESTRICTED_ROUTE', target: label ?? 'restricted-api' });
+    }
     return new Response(JSON.stringify({ ok: false, error: 'not-found' }), {
       status: 404, headers: { 'Content-Type': 'application/json' },
     });
