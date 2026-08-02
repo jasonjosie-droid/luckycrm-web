@@ -3,17 +3,21 @@ import Badge from '@/components/Badge';
 import { fmtMoney, fmtNumber, fmtPct, relTime } from '@/lib/format';
 import { requireSession } from '@/lib/auth';
 import { visibleAccountsFilter } from '@/lib/access';
+import { withWorkspaceScope } from '@/lib/ws-scope';
 
 export const dynamic = 'force-dynamic';
 
 export default async function CampaignsPage() {
   const session = await requireSession();
   const accFilter = await visibleAccountsFilter(session);
-  const campaigns = await prisma.campaign.findMany({
+  // P-B.1: first activated path. Extension scopes Campaign reads to the active
+  // workspace (via account relation); redundant with the manual account filter
+  // above (defense-in-depth), so behaviour is unchanged if resolution is correct.
+  const campaigns = await withWorkspaceScope(session, () => prisma.campaign.findMany({
     where: Object.keys(accFilter).length ? { account: accFilter } : {},
     orderBy: { lastUpdatedAt: 'desc' },
     include: { account: { select: { cid: true, accountName: true, currency: true, assignedEmployee: { select: { name: true } }, project: { select: { name: true } } } } },
-  });
+  }));
   return (
     <div>
       <div className="flex items-center justify-between mb-1">

@@ -2,15 +2,33 @@ import { PrismaClient } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import { getWsScope } from './ws-context';
 
-// P-A (2026-08-02): models carrying a `workspaceId` column that represent
-// OPERATIONAL tenant data. Auth/management models (Membership, Invite, LppToken,
-// Workspace, User) are deliberately EXCLUDED — scoping them would break
-// getEffectiveRole / workspace switching (they query across workspaces by design).
-const WORKSPACE_SCOPED_MODELS = new Set<string>([
-  'GoogleAdsAccount', 'Employee', 'Project', 'ApiKey', 'AiInsight',
-  'AffiliateOffer', 'CommissionEntry', 'DailyRollup', 'DailyRollupByOffer',
-  'FundContribution', 'Expense', 'CampaignTopup', 'PrepaidCard',
-]);
+// P-A/P-B (2026-08-02): per-model builder for the active-workspace WHERE clause.
+// Direct — model has a workspaceId column. Relation — scope via a parent that does
+// (avoids denormalising workspaceId onto every child table).
+// Auth/management models (Membership, Invite, LppToken, Workspace, User) are
+// deliberately ABSENT — scoping them would break getEffectiveRole / workspace
+// switching (they query across workspaces by design).
+type ScopeBuilder = (wsId: number) => Record<string, unknown>;
+const WORKSPACE_SCOPE: Record<string, ScopeBuilder> = {
+  // Direct workspaceId column.
+  GoogleAdsAccount: (id) => ({ workspaceId: id }),
+  Employee: (id) => ({ workspaceId: id }),
+  Project: (id) => ({ workspaceId: id }),
+  ApiKey: (id) => ({ workspaceId: id }),
+  AiInsight: (id) => ({ workspaceId: id }),
+  AffiliateOffer: (id) => ({ workspaceId: id }),
+  CommissionEntry: (id) => ({ workspaceId: id }),
+  DailyRollup: (id) => ({ workspaceId: id }),
+  DailyRollupByOffer: (id) => ({ workspaceId: id }),
+  FundContribution: (id) => ({ workspaceId: id }),
+  Expense: (id) => ({ workspaceId: id }),
+  CampaignTopup: (id) => ({ workspaceId: id }),
+  PrepaidCard: (id) => ({ workspaceId: id }),
+  // P-B.1: account-linked child models scoped via relation (no denormalised column).
+  Campaign: (id) => ({ account: { workspaceId: id } }),
+  BillingSnapshot: (id) => ({ account: { workspaceId: id } }),
+  CampaignDailyMetric: (id) => ({ campaign: { account: { workspaceId: id } } }),
+};
 
 // Read operations whose `where` we can safely narrow. findUnique/findUniqueOrThrow
 // are intentionally excluded (where accepts unique fields only → IDOR handled by
@@ -22,15 +40,16 @@ const SCOPED_READ_OPS = new Set<string>([
 // Inject the active-workspace filter for Tier-A reads. Fail-SAFE default: when no
 // scope is set (or bypass), return args unchanged (passthrough = pre-P-A behaviour).
 function applyWorkspaceScope(model: string | undefined, operation: string, args: unknown): unknown {
-  if (!model || !WORKSPACE_SCOPED_MODELS.has(model)) return args;
+  if (!model) return args;
+  const builder = WORKSPACE_SCOPE[model];
+  if (!builder) return args;
   if (!SCOPED_READ_OPS.has(operation)) return args;
   const scope = getWsScope();
   if (!scope || scope.bypass || scope.workspaceId == null) return args;
+  const clause = builder(scope.workspaceId);
   const a = { ...((args as Record<string, unknown>) ?? {}) };
   const existing = a.where;
-  a.where = existing
-    ? { AND: [existing, { workspaceId: scope.workspaceId }] }
-    : { workspaceId: scope.workspaceId };
+  a.where = existing ? { AND: [existing, clause] } : clause;
   return a;
 }
 
