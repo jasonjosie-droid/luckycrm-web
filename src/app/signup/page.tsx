@@ -1,11 +1,13 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 
-export default function SignupPage() {
+function SignupInner() {
   const router = useRouter();
+  const sp = useSearchParams();
+  const invite = sp.get('invite') || '';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -35,11 +37,13 @@ export default function SignupPage() {
       };
       setErr(map[j?.error] || j?.error || 'Có lỗi xảy ra.');
       if (j?.error === 'email-unverified') {
-        setTimeout(() => router.push(`/verify?email=${encodeURIComponent(email)}`), 1500);
+        const q = invite ? `&invite=${encodeURIComponent(invite)}` : '';
+        setTimeout(() => router.push(`/verify?email=${encodeURIComponent(email)}${q}`), 1500);
       }
       return;
     }
-    router.push(`/verify?email=${encodeURIComponent(email)}`);
+    const q = invite ? `&invite=${encodeURIComponent(invite)}` : '';
+    router.push(`/verify?email=${encodeURIComponent(email)}${q}`);
   }
 
   return (
@@ -48,6 +52,11 @@ export default function SignupPage() {
         <div className="mb-6">
           <div className="font-bold text-lg">Đăng ký Lucky CRM</div>
           <div className="muted text-xs">Quản lý Google Ads đa workspace</div>
+          {invite && (
+            <div className="text-xs mt-3 p-2" style={{ background: 'var(--surface)', borderRadius: 6 }}>
+              🎟️ Bạn đang dùng invite <code className="font-mono">{invite.slice(0, 8)}…</code>. Workspace sẽ tự add sau khi xác thực email.
+            </div>
+          )}
         </div>
         <form onSubmit={submit}>
           <label className="text-xs muted">Họ tên</label>
@@ -59,10 +68,18 @@ export default function SignupPage() {
           {err && <div className="text-xs mb-3" style={{ color: '#dc2626' }}>{err}</div>}
           <button className="lp-btn lp-btn-primary w-full mb-3" type="submit" disabled={busy}>{busy ? 'Đang gửi OTP…' : 'Tạo tài khoản'}</button>
           <div className="text-xs muted text-center">
-            Đã có tài khoản? <Link href="/login" className="hover:underline">Đăng nhập</Link>
+            Đã có tài khoản? <Link href={invite ? `/login?invite=${encodeURIComponent(invite)}&next=${encodeURIComponent('/invite/' + invite)}` : '/login'} className="hover:underline">Đăng nhập</Link>
           </div>
         </form>
       </div>
     </div>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center muted">Loading…</div>}>
+      <SignupInner />
+    </Suspense>
   );
 }

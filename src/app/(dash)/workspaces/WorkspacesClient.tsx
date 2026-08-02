@@ -5,19 +5,28 @@ import { useRouter } from 'next/navigation';
 
 type Membership = { role: string; isDefault: boolean; workspace: { id: number; slug: string; name: string } };
 type Member = { id: number; role: string; user: { id: number; email: string; name: string; role: string; status: string } };
+type Invite = {
+  code: string; invitedRole: string; maxUses: number; usedCount: number;
+  expiresAt: string; revokedAt: string | null; createdAt: string;
+  invitedBy: { id: number; name: string; email: string };
+};
 
 export default function WorkspacesClient({ activeId, memberships, canCreate, currentUserId }: { activeId: number | null; memberships: Membership[]; canCreate: boolean; currentUserId: number }) {
   const router = useRouter();
   const [name, setName] = useState('');
   const [selected, setSelected] = useState<number | null>(activeId);
   const [members, setMembers] = useState<Member[]>([]);
+  const [invites, setInvites] = useState<Invite[]>([]);
   const [canManage, setCanManage] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('MEMBER');
+  const [newInviteRole, setNewInviteRole] = useState('MEMBER');
+  const [newInviteMaxUses, setNewInviteMaxUses] = useState(1);
+  const [newInviteTtlDays, setNewInviteTtlDays] = useState(14);
   const [msg, setMsg] = useState<{ text: string; ok?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { if (selected) loadMembers(selected); }, [selected]);
+  useEffect(() => { if (selected) { loadMembers(selected); loadInvites(selected); } }, [selected]);
 
   async function loadMembers(id: number) {
     const res = await fetch(`/api/workspaces/${id}/members`);
@@ -25,6 +34,51 @@ export default function WorkspacesClient({ activeId, memberships, canCreate, cur
     const j = await res.json();
     setMembers(j.items || []);
     setCanManage(!!j.canManage);
+  }
+
+  async function loadInvites(id: number) {
+    const res = await fetch(`/api/workspaces/${id}/invites`);
+    if (!res.ok) { setInvites([]); return; }
+    const j = await res.json();
+    setInvites(j.items || []);
+  }
+
+  async function createInvite() {
+    if (!selected) return;
+    setBusy(true); setMsg(null);
+    const res = await fetch(`/api/workspaces/${selected}/invites`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ invitedRole: newInviteRole, maxUses: newInviteMaxUses, ttlDays: newInviteTtlDays }),
+    });
+    setBusy(false);
+    const j = await res.json();
+    if (res.ok) {
+      setMsg({ text: '✓ Đã tạo invite. Copy link ở dưới.', ok: true });
+      loadInvites(selected);
+    } else {
+      setMsg({ text: j.error || 'Fail', ok: false });
+    }
+  }
+
+  async function revokeInvite(code: string) {
+    if (!selected || !confirm('Thu hồi invite? Link sẽ ngừng hoạt động ngay.')) return;
+    setBusy(true);
+    const res = await fetch(`/api/invites/${code}`, { method: 'DELETE' });
+    setBusy(false);
+    if (res.ok) { loadInvites(selected); setMsg({ text: '✓ Đã thu hồi.', ok: true }); }
+    else { const j = await res.json(); setMsg({ text: j.error || 'Fail', ok: false }); }
+  }
+
+  function copyInviteLink(code: string) {
+    const url = `${window.location.origin}/invite/${code}`;
+    navigator.clipboard.writeText(url).then(() => setMsg({ text: `✓ Đã copy: ${url}`, ok: true }));
+  }
+
+  function inviteStatus(inv: Invite): { label: string; color: string } {
+    if (inv.revokedAt) return { label: 'REVOKED', color: '#dc2626' };
+    if (new Date(inv.expiresAt) < new Date()) return { label: 'EXPIRED', color: '#6b7280' };
+    if (inv.usedCount >= inv.maxUses) return { label: 'EXHAUSTED', color: '#6b7280' };
+    return { label: 'ACTIVE', color: '#16a34a' };
   }
 
   async function create() {
@@ -124,7 +178,7 @@ export default function WorkspacesClient({ activeId, memberships, canCreate, cur
             </table>
             {canManage && (
               <div style={{ borderTop: '1px solid var(--border)', padding: 12 }}>
-                <div className="text-xs muted mb-2">Invite member (user phải đã có account trong hệ thống):</div>
+                <div className="text-xs muted mb-2">Add trực tiếp (user phải đã có account):</div>
                 <div className="flex gap-2">
                   <input className="lp-input flex-1" placeholder="user@example.com" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} />
                   <select className="lp-input" style={{ width: 130 }} value={inviteRole} onChange={(e) => setInviteRole(e.target.value)}>
@@ -132,13 +186,61 @@ export default function WorkspacesClient({ activeId, memberships, canCreate, cur
                     <option value="LEADER">LEADER</option>
                     <option value="FOUNDER">FOUNDER</option>
                   </select>
-                  <button className="lp-btn" onClick={invite} disabled={busy}>Invite</button>
+                  <button className="lp-btn" onClick={invite} disabled={busy}>Add</button>
                 </div>
               </div>
             )}
           </div>
         ) : (
           <div className="card p-8 text-center muted text-sm">Chọn 1 workspace bên trái để xem members.</div>
+        )}
+
+        {selected && canManage && (
+          <div className="card overflow-hidden mt-4">
+            <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)' }}>
+              Invite links ({invites.length})
+            </div>
+            <div style={{ padding: 12, borderBottom: '1px solid var(--border)' }}>
+              <div className="text-xs muted mb-2">Tạo invite link mới (share cho người chưa có account):</div>
+              <div className="flex gap-2 flex-wrap">
+                <select className="lp-input" style={{ width: 110 }} value={newInviteRole} onChange={(e) => setNewInviteRole(e.target.value)}>
+                  <option value="MEMBER">MEMBER</option>
+                  <option value="LEADER">LEADER</option>
+                  <option value="FOUNDER">FOUNDER</option>
+                </select>
+                <input className="lp-input" style={{ width: 90 }} type="number" min={1} max={100} value={newInviteMaxUses} onChange={(e) => setNewInviteMaxUses(Number(e.target.value) || 1)} title="Số lượt dùng" />
+                <input className="lp-input" style={{ width: 90 }} type="number" min={1} max={90} value={newInviteTtlDays} onChange={(e) => setNewInviteTtlDays(Number(e.target.value) || 14)} title="Số ngày valid" />
+                <button className="lp-btn lp-btn-primary" onClick={createInvite} disabled={busy}>Tạo link</button>
+              </div>
+              <div className="text-xs muted mt-1">Role · Max uses · TTL (ngày)</div>
+            </div>
+            <table className="lp-table">
+              <thead><tr><th>Code</th><th>Role</th><th>Uses</th><th>Expires</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody>
+                {invites.map((inv) => {
+                  const st = inviteStatus(inv);
+                  return (
+                    <tr key={inv.code}>
+                      <td className="text-xs font-mono">{inv.code.slice(0, 12)}…</td>
+                      <td className="text-xs">{inv.invitedRole}</td>
+                      <td className="text-xs">{inv.usedCount}/{inv.maxUses}</td>
+                      <td className="text-xs muted">{new Date(inv.expiresAt).toLocaleDateString('vi-VN')}</td>
+                      <td className="text-xs font-semibold" style={{ color: st.color }}>{st.label}</td>
+                      <td>
+                        {st.label === 'ACTIVE' && (
+                          <>
+                            <button className="lp-btn mr-1" style={{ height: 24, padding: '0 8px', fontSize: 11 }} onClick={() => copyInviteLink(inv.code)}>Copy link</button>
+                            <button className="lp-btn" style={{ height: 24, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => revokeInvite(inv.code)}>Revoke</button>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+                {invites.length === 0 && <tr><td colSpan={6} className="text-center muted py-6 text-xs">Chưa có invite link nào.</td></tr>}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 

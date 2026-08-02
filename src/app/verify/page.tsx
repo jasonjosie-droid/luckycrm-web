@@ -8,6 +8,7 @@ function VerifyInner() {
   const router = useRouter();
   const sp = useSearchParams();
   const emailFromUrl = sp.get('email') || '';
+  const inviteCode = sp.get('invite') || '';
   const [email, setEmail] = useState(emailFromUrl);
   const [otp, setOtp] = useState('');
   const [err, setErr] = useState<string | null>(null);
@@ -41,6 +42,20 @@ function VerifyInner() {
         'rate-limited': 'Quá nhiều lần thử. Chờ vài phút.',
       };
       setErr(map[j?.error] || j?.error || 'Xác thực thất bại.');
+      return;
+    }
+    // If invite code present, auto-accept before redirecting.
+    if (inviteCode) {
+      const acceptRes = await fetch(`/api/invites/${inviteCode}/accept`, { method: 'POST' });
+      if (acceptRes.ok) {
+        router.push('/dashboard');
+        router.refresh();
+        return;
+      }
+      // Invite accept failed — fall through to normal redirect with hint.
+      setInfo('Xác thực xong nhưng invite đã hết hạn/bị thu hồi. Tạo workspace mới.');
+      router.push('/onboarding/create-workspace');
+      router.refresh();
       return;
     }
     router.push(j?.redirect || '/dashboard');
@@ -77,6 +92,11 @@ function VerifyInner() {
         <div className="mb-6">
           <div className="font-bold text-lg">Xác thực email</div>
           <div className="muted text-xs">Nhập mã 6 chữ số đã gửi qua email.</div>
+          {inviteCode && (
+            <div className="text-xs mt-3 p-2" style={{ background: 'var(--surface)', borderRadius: 6 }}>
+              🎟️ Sau khi xác thực, sẽ tự add vào workspace theo invite.
+            </div>
+          )}
         </div>
         <form onSubmit={submit}>
           <label className="text-xs muted">Email</label>
