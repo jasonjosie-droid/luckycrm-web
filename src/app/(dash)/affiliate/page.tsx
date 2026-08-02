@@ -2,7 +2,7 @@ import { requireRole } from '@/lib/auth';
 import { computeReport, offerBlendedRoiReport, type ReportGroupBy } from '@/lib/report-engine';
 import { prisma } from '@/lib/db';
 import { visibleAccountsFilter } from '@/lib/access';
-import { readWorkspaceCookie } from '@/lib/workspace';
+import { scopeWorkspaceId } from '@/lib/ws-scope';
 import AffiliateDashboard from './AffiliateDashboard';
 import AiPanel from '@/components/AiPanel';
 
@@ -24,11 +24,12 @@ export default async function AffiliatePage({
   const groupBy: ReportGroupBy = VALID_GROUPS.includes(rawGroup) ? rawGroup : 'day';
   const hideZero = sp.hideZero === '1';
 
-  // P2.b hotfix (2026-08-02): scope top accounts + reports by workspace.
-  // MASTERMIND: pass workspaceId=undefined (no scope) so report-engine sees all.
+  // P-B.3b: scope top accounts + reports by workspace via the shared resolver, which
+  // also honors the system view-mode lens (undefined = 'all'; a number scopes; -1 =
+  // no active ws → blocks, fail-safe). Replaces the raw-cookie hotfix that leaked when
+  // a non-system session had no active-workspace cookie.
   const accFilter = await visibleAccountsFilter(session);
-  const activeWs = await readWorkspaceCookie();
-  const reportWorkspaceId = session.isMastermind ? undefined : activeWs ?? undefined;
+  const reportWorkspaceId = await scopeWorkspaceId(session);
   const spendFilter = hideZero
     ? { OR: [{ spendTotal: { gt: 0 } }, { campaignsCost: { gt: 0 } }, { totalSpendAmount: { gt: 0 } }] }
     : { totalSpendAmount: { not: null } };

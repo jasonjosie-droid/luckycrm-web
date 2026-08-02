@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { checkApiRole } from '@/lib/auth';
+import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { computeReport, type ReportGroupBy } from '@/lib/report-engine';
 
 export const runtime = 'nodejs';
@@ -27,9 +28,10 @@ export async function GET(req: Request) {
   const q = url.searchParams;
   const groupBy = (q.get('groupBy') || 'day') as ReportGroupBy;
 
+  // P-B.3b: workspace is server-derived from the session — never client-supplied.
   const result = await computeReport(
     {
-      workspaceId: q.get('workspaceId') ? Number(q.get('workspaceId')) : null,
+      workspaceId: await scopeWorkspaceId(s),
       dateFrom: q.get('dateFrom') || undefined,
       dateTo: q.get('dateTo') || undefined,
       gpmProfileIds: parseIds(q.get('gpmProfileIds')),

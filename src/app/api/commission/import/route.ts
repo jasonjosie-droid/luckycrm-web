@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { checkApiRole, getSession } from '@/lib/auth';
+import { checkApiRole } from '@/lib/auth';
+import { writeWorkspaceId } from '@/lib/ws-scope';
 import { parseXlsxBuffer, previewXlsx, ingestCommissionRows } from '@/lib/commission-import';
 
 export const runtime = 'nodejs';
@@ -28,8 +29,9 @@ export async function POST(req: Request) {
 
   const buf = Buffer.from(await file.arrayBuffer());
   const dryRun = form.get('dryRun') === '1';
-  const workspaceIdRaw = form.get('workspaceId');
-  const workspaceId = workspaceIdRaw ? Number(workspaceIdRaw) : null;
+  // P-B.3b: workspace is server-derived from the session (never client-supplied), so a
+  // buyer cannot import commission into another tenant's workspace.
+  const workspaceId = await writeWorkspaceId(s);
 
   if (dryRun) {
     const preview = previewXlsx(buf);

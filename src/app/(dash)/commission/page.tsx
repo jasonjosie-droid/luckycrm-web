@@ -1,14 +1,21 @@
 import { prisma } from '@/lib/db';
 import { requireRole } from '@/lib/auth';
+import { scopeWorkspaceId } from '@/lib/ws-scope';
 import CommissionClient from './CommissionClient';
 
 export const dynamic = 'force-dynamic';
 
 export default async function CommissionPage() {
-  await requireRole('MEDIA_BUYER');
+  const session = await requireRole('MEDIA_BUYER');
+
+  // P-B.3b: scope every commission read to the active workspace. undefined = system
+  // 'all' lens (no filter); a number scopes; -1 (no active ws) blocks all — fail-safe.
+  const wsId = await scopeWorkspaceId(session);
+  const wsWhere = wsId === undefined ? {} : { workspaceId: wsId };
 
   // Recent commissions
   const recent = await prisma.commissionEntry.findMany({
+    where: wsWhere,
     orderBy: { createdAt: 'desc' },
     take: 100,
     include: {
@@ -19,10 +26,12 @@ export default async function CommissionPage() {
   // Offer summary
   const offerAgg = await prisma.commissionEntry.groupBy({
     by: ['affiliateOfferId', 'currency'],
+    where: wsWhere,
     _sum: { grossAmount: true },
     _count: { _all: true },
   });
   const offers = await prisma.affiliateOffer.findMany({
+    where: wsWhere,
     orderBy: { updatedAt: 'desc' },
     take: 50,
   });

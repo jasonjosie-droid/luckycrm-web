@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { checkApiRole } from '@/lib/auth';
+import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { offerBlendedRoiReport } from '@/lib/report-engine';
 
 export const runtime = 'nodejs';
@@ -23,8 +24,10 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const q = url.searchParams;
 
+  // P-B.3b: workspace is server-derived from the session — never client-supplied
+  // (a query param could otherwise read another tenant's commission data).
   const result = await offerBlendedRoiReport({
-    workspaceId: q.get('workspaceId') ? Number(q.get('workspaceId')) : null,
+    workspaceId: await scopeWorkspaceId(s),
     dateFrom: q.get('dateFrom') || undefined,
     dateTo: q.get('dateTo') || undefined,
     gpmProfileIds: parseIds(q.get('gpmProfileIds')),
