@@ -83,7 +83,6 @@ const PAGES: Array<{ label: string; href: string; hint: string; role?: string }>
   { label: 'Webhooks', href: '/webhooks', hint: 'outgoing hook', role: 'ADMIN' },
   { label: 'Devices', href: '/devices', hint: 'extension command channel', role: 'ADMIN' },
   { label: 'Users', href: '/users', hint: 'quản lý user', role: 'ADMIN' },
-  { label: 'Permissions', href: '/permissions', hint: 'phân quyền', role: 'ADMIN' },
   { label: 'Audit log', href: '/audit-log', hint: 'lịch sử hoạt động', role: 'ADMIN' },
   { label: 'Settings hub', href: '/settings', hint: 'cấu hình', role: 'ADMIN' },
   { label: 'Bảo mật (2FA)', href: '/security', hint: 'totp two-factor' },

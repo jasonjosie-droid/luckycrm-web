@@ -106,7 +106,6 @@ export const SECTIONS: NavSection[] = [
       { href: '/settings/proxy-pool', label: 'Proxy pool', badge: 'NEW' },
       { href: '/security', label: 'Security (2FA)' },
       { href: '/users', label: 'Users' },
-      { href: '/permissions', label: 'Permissions' },
       { href: '/audit-log', label: 'Audit log', systemOnly: true },
       { href: '/devices', label: 'Devices', systemOnly: true },
       { href: '/backups', label: 'DB backups', systemOnly: true },

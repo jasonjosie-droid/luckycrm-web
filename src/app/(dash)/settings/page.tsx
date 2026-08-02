@@ -18,7 +18,6 @@ const GROUPS: Array<{ title: string; cards: Card[] }> = [
     title: 'Quyền & user',
     cards: [
       { href: '/users',       icon: '🔑', label: 'User accounts', description: 'Tài khoản đăng nhập + role', minRole: 'ADMIN' },
-      { href: '/permissions', icon: '🛡️', label: 'Permission matrix', description: 'Override role per-employee / per-department', minRole: 'ADMIN' },
     ],
   },
   {

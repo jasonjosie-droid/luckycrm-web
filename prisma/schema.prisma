@@ -164,7 +164,6 @@ model Department {
   createdAt       DateTime                 @default(now())
   updatedAt       DateTime                 @updatedAt
   employees       Employee[]
-  permissions     DepartmentPermission[]
   mailAssignments MailResourceAssignment[] @relation("MailAssignDept")
 }
 
@@ -198,7 +197,6 @@ model Employee {
   payrolls         Payroll[]
   badges           EmployeeBadge[]
   xpLogs           XpLog[]
-  permissions      EmployeePermission[]
   user             User?
   cardAssignments  CardAssignment[] // P6 Treasury (2026-07-30)
   gpmProfilesOwned GpmProfile[]         @relation("GpmProfileOwner")
@@ -619,37 +617,6 @@ model XpLog {
   createdAt  DateTime @default(now())
 
   @@index([employeeId, createdAt])
-}
-
-model Permission {
-  id          Int     @id @default(autoincrement())
-  key         String  @unique
-  group       String
-  label       String
-  description String?
-  weight      Int     @default(0)
-}
-
-model EmployeePermission {
-  id            Int      @id @default(autoincrement())
-  employee      Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  employeeId    Int
-  permissionKey String
-  granted       Boolean  @default(true)
-  updatedAt     DateTime @updatedAt
-
-  @@unique([employeeId, permissionKey])
-}
-
-model DepartmentPermission {
-  id            Int        @id @default(autoincrement())
-  department    Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
-  departmentId  Int
-  permissionKey String
-  granted       Boolean    @default(true)
-  updatedAt     DateTime   @updatedAt
-
-  @@unique([departmentId, permissionKey])
 }
 
 model ApiKey {

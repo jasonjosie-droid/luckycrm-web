@@ -24,7 +24,6 @@ const PAGES = [
   { label: 'Scheduled reports', href: '/reports', hint: 'reports scheduled cron' },
   { label: 'Telegram', href: '/telegram', hint: 'telegram bot' },
   { label: 'Users', href: '/users', hint: 'users' },
-  { label: 'Permissions', href: '/permissions', hint: 'permissions phân quyền' },
   { label: 'Settings hub', href: '/settings', hint: 'settings cấu hình' },
   { label: 'Audit log', href: '/audit-log', hint: 'audit log' },
   { label: 'Import JSON', href: '/import', hint: 'import json' },
