@@ -3,6 +3,7 @@
 // Auth: crawl.trigger.
 
 import { getSession } from '@/lib/auth';
+import { checkFeatureApi } from '@/lib/entitlements';
 import { checkCrawlApiRole } from '@/lib/access/crawler-gate';
 import { sseResponse } from '@/lib/sse';
 import { runGoogleAdsTcCrawler, persistAdCreatives } from '@/lib/crawlers/google-ads-transparency';
@@ -14,6 +15,8 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 600;
 
 export async function POST(req: Request) {
+  const _gate = await checkFeatureApi('metaspy.ads-scanner');
+  if (_gate instanceof Response) return _gate;
   const session = await getSession();
   const auth = checkCrawlApiRole('trigger', session);
   if (auth instanceof Response) return auth;

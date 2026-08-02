@@ -1,9 +1,9 @@
-import { requireRole } from '@/lib/auth';
+import { requireFeatureAccess } from '@/lib/entitlements';
 import BulkGenerator from './BulkGenerator';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Page() {
-  await requireRole('MANAGER');   // MASTERMIND+OWNER+ADMIN+MANAGER
+  await requireFeatureAccess('campaigns.bulk-generator');
   return <BulkGenerator />;
 }

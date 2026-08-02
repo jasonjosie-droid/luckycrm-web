@@ -1,6 +1,7 @@
 // SSE enrich all domains in batch — reuses lib/enrich/pipeline.
 
 import { getSession } from '@/lib/auth';
+import { checkFeatureApi } from '@/lib/entitlements';
 import { checkCrawlApiRole } from '@/lib/access/crawler-gate';
 import { sseResponse } from '@/lib/sse';
 import { prisma } from '@/lib/db';
@@ -11,6 +12,8 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 600;
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const _gate = await checkFeatureApi('metaspy.traffic-analysis');
+  if (_gate instanceof Response) return _gate;
   const session = await getSession();
   const auth = checkCrawlApiRole('trigger', session);
   if (auth instanceof Response) return auth;

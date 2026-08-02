@@ -30,6 +30,21 @@ model Workspace {
   employees         Employee[]
   projects          Project[]
   apiKeys           ApiKey[]
+  featureGrants     FeatureGrant[]
+}
+
+// Per-workspace opt-in access to a gated feature. Absence of a row = no access.
+// featureKey matches the registry in src/lib/features.ts (e.g. "metaspy.spy-hub").
+model FeatureGrant {
+  id          Int       @id @default(autoincrement())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId Int
+  featureKey  String
+  grantedBy   Int?
+  createdAt   DateTime  @default(now())
+
+  @@unique([workspaceId, featureKey])
+  @@index([workspaceId])
 }
 
 model Membership {

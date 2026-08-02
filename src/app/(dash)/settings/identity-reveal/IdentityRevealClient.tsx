@@ -35,6 +35,15 @@ export default function IdentityRevealClient({ elevated, elevExp }: Props) {
     else { setMsg('✗ ' + (res.error || 'failed')); }
   }
 
+  async function lock() {
+    setBusy(true); setMsg('');
+    const res = await fetch('/api/settings/identity-reveal', { method: 'DELETE' })
+      .then((r) => r.json()).catch(() => ({ ok: false, error: 'network' }));
+    setBusy(false);
+    if (res.ok) { setMsg('✓ Locked'); setTimeout(() => location.reload(), 500); }
+    else { setMsg('✗ ' + (res.error || 'failed')); }
+  }
+
   const remaining = elevExp ? Math.max(0, Math.round((elevExp - Date.now()) / 60000)) : null;
 
   return (
@@ -44,8 +53,21 @@ export default function IdentityRevealClient({ elevated, elevExp }: Props) {
 
       {elevated && (
         <div className="card p-4 mb-4" style={{ borderColor: 'var(--ink)' }}>
-          <div className="text-sm font-semibold">● Active session</div>
-          {remaining != null && <div className="text-xs muted mt-1">~{remaining} min remaining</div>}
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <div className="text-sm font-semibold">● Active session</div>
+              {remaining != null && <div className="text-xs muted mt-1">~{remaining} min remaining</div>}
+            </div>
+            <button
+              className="lp-btn"
+              onClick={lock}
+              disabled={busy}
+              style={{ height: 30, padding: '0 14px' }}
+              title="End the active session now"
+            >
+              {busy ? '…' : 'Lock'}
+            </button>
+          </div>
         </div>
       )}
 

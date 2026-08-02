@@ -16,14 +16,16 @@ export type ChromeWorkspace = { id: number; name: string } | null;
 export default function DashChrome({
   session,
   workspace,
+  grantedHrefs = [],
   children,
 }: {
   session: { name: string; role: string; isMastermind?: boolean };
   workspace: ChromeWorkspace;
+  grantedHrefs?: string[];
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const sections = visibleSectionsForRole(session.role, !!session.isMastermind);
+  const sections = visibleSectionsForRole(session.role, !!session.isMastermind, grantedHrefs);
 
   // Active section: sync với URL bằng useEffect (không compute trong render để tránh hydration mismatch)
   const [activeSection, setActiveSection] = useState<string>(() => sections[0]?.key || 'overview');

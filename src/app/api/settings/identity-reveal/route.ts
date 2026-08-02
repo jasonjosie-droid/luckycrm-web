@@ -57,3 +57,19 @@ export async function POST(req: Request) {
   await audit(session, { action: 'AUTH.STEP_UP', target: 'user', targetId: user.id, ip: ipFromRequest(req) });
   return NextResponse.json({ ok: true, elevated: true, expiresInMs: ELEVATION_MS });
 }
+
+// DELETE → lock: drop the elevation immediately (re-sign the session with the elevated
+// flag stripped) without waiting for the ELEVATION_MS window to lapse. Only a session
+// that is CURRENTLY elevated can lock; anyone else 404s (stealth).
+export async function DELETE(req: Request) {
+  const session = await getSession();
+  if (!session?.isMastermind) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+
+  // Strip the ephemeral elevation claims — back to a plain session.
+  const { _elevExp, ...rest } = session;
+  void _elevExp;
+  const token = await signSession({ ...rest, isMastermind: false });
+  await setSessionCookie(token);
+  await audit(session, { action: 'AUTH.STEP_DOWN', target: 'user', targetId: session.sub, ip: ipFromRequest(req) });
+  return NextResponse.json({ ok: true, locked: true });
+}

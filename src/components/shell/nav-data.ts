@@ -2,6 +2,7 @@
 // Role gate FIX: adminOnly includes MASTERMIND (was excluded — critical bug).
 
 import type { IconName } from './icons';
+import { GATED_HREFS } from '@/lib/features';
 
 export type NavItem = {
   href: string;
@@ -109,6 +110,7 @@ export const SECTIONS: NavSection[] = [
       { href: '/audit-log', label: 'Audit log', mastermindOnly: true },
       { href: '/devices', label: 'Devices', mastermindOnly: true },
       { href: '/backups', label: 'DB backups', mastermindOnly: true },
+      { href: '/settings/feature-access', label: 'Feature access', mastermindOnly: true },
       { href: '/workspaces', label: 'Workspaces' },
     ],
   },
@@ -116,12 +118,25 @@ export const SECTIONS: NavSection[] = [
 
 // Role gate: MASTERMIND/FOUNDER/LEADER (or legacy OWNER/ADMIN/MANAGER during migration).
 // P-D: mastermindOnly items are filtered out unless isMastermind (respects elevation).
-export function visibleSectionsForRole(role: string, isMastermind = false): NavSection[] {
+// Gated feature hrefs (GATED_HREFS) are hidden unless the workspace was granted them
+// (grantedHrefs) or the session is the system identity. grantedHrefs already includes
+// every gated href when isMastermind, but we also keep the isMastermind shortcut so a
+// missing/empty grant list never hides a route from the system identity.
+export function visibleSectionsForRole(role: string, isMastermind = false, grantedHrefs: string[] = []): NavSection[] {
   const isAdmin = role === 'MASTERMIND' || role === 'FOUNDER' || role === 'LEADER'
     || role === 'OWNER' || role === 'ADMIN' || role === 'MANAGER';
+  const granted = new Set(grantedHrefs);
+  const gated = new Set(GATED_HREFS);
   return SECTIONS
     .filter((s) => !s.adminOnly || isAdmin)
-    .map((s) => ({ ...s, items: s.items.filter((it) => !it.mastermindOnly || isMastermind) }))
+    .map((s) => ({
+      ...s,
+      items: s.items.filter((it) => {
+        if (it.mastermindOnly && !isMastermind) return false;
+        if (gated.has(it.href) && !isMastermind && !granted.has(it.href)) return false;
+        return true;
+      }),
+    }))
     .filter((s) => s.items.length > 0);
 }
 

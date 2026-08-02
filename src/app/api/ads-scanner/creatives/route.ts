@@ -3,6 +3,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
+import { checkFeatureApi } from '@/lib/entitlements';
 import { checkCrawlApiRole } from '@/lib/access/crawler-gate';
 import { prisma } from '@/lib/db';
 
@@ -10,6 +11,8 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
+  const _gate = await checkFeatureApi('metaspy.ads-scanner');
+  if (_gate instanceof Response) return _gate;
   const session = await getSession();
   const auth = checkCrawlApiRole('view', session);
   if (auth instanceof Response) return auth;
@@ -113,6 +116,8 @@ export async function GET(req: NextRequest) {
 
 // Bulk delete: ?all=1 (danger) hoặc body {domains: []} / {advertiserIds: []}
 export async function DELETE(req: NextRequest) {
+  const _gate = await checkFeatureApi('metaspy.ads-scanner');
+  if (_gate instanceof Response) return _gate;
   const session = await getSession();
   const auth = checkCrawlApiRole('trigger', session);
   if (auth instanceof Response) return auth;
