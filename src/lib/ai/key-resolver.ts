@@ -25,7 +25,7 @@ export type KeyResolution = {
   provider: AiProvider;
 };
 
-const OWNERS = new Set(['MASTERMIND', 'OWNER', 'ADMIN', 'MANAGER', 'LEADER']);
+const OWNERS = new Set(['MASTERMIND', 'FOUNDER', 'OWNER', 'ADMIN', 'MANAGER', 'LEADER']);
 // Note: LEADER not yet in existing role enum, but include forward-compat.
 
 export function canOwnAiKey(role: string): boolean {
@@ -34,7 +34,7 @@ export function canOwnAiKey(role: string): boolean {
 
 export function canGrantAiKey(role: string): boolean {
   // MASTERMIND is isolated — cannot grant.
-  return role === 'OWNER' || role === 'ADMIN' || role === 'MANAGER' || role === 'LEADER';
+  return role === 'FOUNDER' || role === 'OWNER' || role === 'ADMIN' || role === 'MANAGER' || role === 'LEADER';
 }
 
 function envKeyFor(provider: AiProvider): string | null {

@@ -4,7 +4,7 @@
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession } from '@/lib/auth';
+import { requireSession, getEffectiveRole } from '@/lib/auth';
 import { encryptKey, keyPreview } from '@/lib/ai/key-encryptor';
 import { canOwnAiKey } from '@/lib/ai/key-resolver';
 import { PROVIDERS, type AiProvider } from '@/lib/ai/providers';
@@ -54,7 +54,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!canOwnAiKey(session.role)) {
+  if (!canOwnAiKey((await getEffectiveRole(session)).wsRole ?? '')) {
     return NextResponse.json({ ok: false, error: 'Role không được phép sở hữu personal AI key.' }, { status: 403 });
   }
   const body = await req.json().catch(() => ({}));
