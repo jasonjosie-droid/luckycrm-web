@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireSession, hasWsRole } from '@/lib/auth';
-import { withWorkspaceScope, writeWorkspaceId } from '@/lib/ws-scope';
+import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { topupRepo } from '@/lib/treasury';
 import { TOPUP_ACCOUNT_TYPES, TOPUP_STATUSES } from '@/lib/context-library';
 
@@ -9,13 +9,14 @@ export const runtime = 'nodejs';
 export async function GET(req: Request) {
   const session = await requireSession();
   const url = new URL(req.url);
-  const rows = await withWorkspaceScope(session, () => topupRepo.list({
+  const rows = await topupRepo.list({
+    workspaceId: await scopeWorkspaceId(session),
     dateFrom: url.searchParams.get('from') || undefined,
     dateTo: url.searchParams.get('to') || undefined,
     affiliateOfferId: url.searchParams.get('affiliateOfferId') ? Number(url.searchParams.get('affiliateOfferId')) : undefined,
     cid: url.searchParams.get('cid') || undefined,
     status: url.searchParams.get('status') || undefined,
-  }));
+  });
   return NextResponse.json({ ok: true, rows, accountTypes: TOPUP_ACCOUNT_TYPES, statuses: TOPUP_STATUSES });
 }
 

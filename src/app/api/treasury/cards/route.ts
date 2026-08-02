@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireSession, hasWsRole } from '@/lib/auth';
-import { withWorkspaceScope, writeWorkspaceId } from '@/lib/ws-scope';
+import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { cardRepo } from '@/lib/treasury';
 import { PrepaidCard, CARD_STATUSES } from '@/lib/context-library';
 
@@ -9,9 +9,10 @@ export const runtime = 'nodejs';
 export async function GET(req: Request) {
   const session = await requireSession();
   const url = new URL(req.url);
-  const rows = await withWorkspaceScope(session, () => cardRepo.list({
+  const rows = await cardRepo.list({
+    workspaceId: await scopeWorkspaceId(session),
     status: url.searchParams.get('status') || undefined,
-  }));
+  });
   // Hydrate via Context Library domain class → returns masked display, never plain number/cvc.
   const cards = rows.map((r) => new PrepaidCard(r).toJSON());
   return NextResponse.json({ ok: true, rows: cards, statuses: CARD_STATUSES });

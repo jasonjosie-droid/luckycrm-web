@@ -25,3 +25,13 @@ export async function writeWorkspaceId(session: Session): Promise<number> {
   const { wsId } = await getEffectiveRole(session);
   return wsId ?? (await getMastermindRootWorkspaceId());
 }
+
+// P-B.3 fix: EXPLICIT workspace filter value for repos / where-clauses. Reliable —
+// does not depend on the ALS extension propagating (which can fail across Next.js
+// prod bundles). undefined = MASTERMIND (no filter / all workspaces); a number =
+// scope to that workspace; -1 = no active workspace (blocks all rows, fail-safe).
+export async function scopeWorkspaceId(session: Session): Promise<number | undefined> {
+  if (session.isMastermind) return undefined;
+  const { wsId } = await getEffectiveRole(session);
+  return wsId ?? -1;
+}

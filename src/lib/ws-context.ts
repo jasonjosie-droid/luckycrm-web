@@ -19,7 +19,13 @@ export type WsScope = {
   bypass: boolean;            // true = system/MASTERMIND, no scoping
 };
 
-const als = new AsyncLocalStorage<WsScope>();
+// Process-wide singleton. Next.js prod can duplicate a module across route bundles;
+// if `als` were a plain module const, runWithWorkspace() and the db.ts extension's
+// getWsScope() could end up on DIFFERENT instances → store never seen → passthrough.
+// Pinning to globalThis guarantees one shared instance. (This is why explicit
+// scopeWorkspaceId filters, not this extension, are the primary isolation.)
+const g = globalThis as unknown as { __wsAls?: AsyncLocalStorage<WsScope> };
+const als: AsyncLocalStorage<WsScope> = g.__wsAls ?? (g.__wsAls = new AsyncLocalStorage<WsScope>());
 
 export function getWsScope(): WsScope | undefined {
   return als.getStore();

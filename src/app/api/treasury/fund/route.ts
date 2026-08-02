@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireSession, hasWsRole } from '@/lib/auth';
-import { withWorkspaceScope, writeWorkspaceId } from '@/lib/ws-scope';
+import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { fundRepo } from '@/lib/treasury';
 
 export const runtime = 'nodejs';
@@ -8,12 +8,13 @@ export const runtime = 'nodejs';
 export async function GET(req: Request) {
   const session = await requireSession();
   const url = new URL(req.url);
-  // P-B.3: scope to active workspace via extension (client workspaceId param dropped).
-  const rows = await withWorkspaceScope(session, () => fundRepo.list({
+  // P-B.3 fix: explicit workspace filter (client workspaceId param dropped).
+  const rows = await fundRepo.list({
+    workspaceId: await scopeWorkspaceId(session),
     dateFrom: url.searchParams.get('from') || undefined,
     dateTo: url.searchParams.get('to') || undefined,
     contributor: url.searchParams.get('contributor') || undefined,
-  }));
+  });
   return NextResponse.json({ ok: true, rows });
 }
 

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireSession, hasWsRole } from '@/lib/auth';
-import { withWorkspaceScope, writeWorkspaceId } from '@/lib/ws-scope';
+import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { expenseRepo } from '@/lib/treasury';
 import { EXPENSE_CATEGORIES } from '@/lib/context-library';
 
@@ -9,12 +9,13 @@ export const runtime = 'nodejs';
 export async function GET(req: Request) {
   const session = await requireSession();
   const url = new URL(req.url);
-  const rows = await withWorkspaceScope(session, () => expenseRepo.list({
+  const rows = await expenseRepo.list({
+    workspaceId: await scopeWorkspaceId(session),
     dateFrom: url.searchParams.get('from') || undefined,
     dateTo: url.searchParams.get('to') || undefined,
     category: url.searchParams.get('category') || undefined,
     affiliateOfferId: url.searchParams.get('affiliateOfferId') ? Number(url.searchParams.get('affiliateOfferId')) : undefined,
-  }));
+  });
   return NextResponse.json({ ok: true, rows, categories: EXPENSE_CATEGORIES });
 }
 
