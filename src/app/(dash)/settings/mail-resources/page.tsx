@@ -2,6 +2,7 @@ import { requireSession , hasWsRole } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { redirect } from 'next/navigation';
 import { buildMailResourceWhere } from '@/lib/mail-resource-acl';
+import { scopeWorkspaceId } from '@/lib/ws-scope';
 import MailResourcesWorkspace from './MailResourcesWorkspace';
 
 export const dynamic = 'force-dynamic';
@@ -12,6 +13,7 @@ export default async function MailResourcesPage() {
   // Delete/edit vẫn hạn chế SYSTEM + OWNER (canWrite prop).
 
   const where = await buildMailResourceWhere(session);
+  const ws = await scopeWorkspaceId(session);
   const [items, users, departments] = await Promise.all([
     prisma.mailResource.findMany({
       where,
@@ -32,7 +34,7 @@ export default async function MailResourcesPage() {
       orderBy: { name: 'asc' },
     }),
     prisma.department.findMany({
-      where: { status: 'ACTIVE' },
+      where: { status: 'ACTIVE', ...(ws === undefined ? {} : { workspaceId: ws }) },
       select: { id: true, name: true, code: true },
       orderBy: { name: 'asc' },
     }),

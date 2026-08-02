@@ -32,6 +32,7 @@ model Workspace {
   apiKeys           ApiKey[]
   featureGrants     FeatureGrant[]
   mailResources     MailResource[]
+  departments       Department[]
 }
 
 // Per-workspace opt-in access to a gated feature. Absence of a row = no access.
@@ -156,8 +157,13 @@ model LppToken {
 
 model Department {
   id              Int                      @id @default(autoincrement())
-  name            String                   @unique
-  code            String                   @unique
+  // go-live-3f X1b (2026-08-03): workspace-scoped. Backfill via employee majority
+  // then system-root fallback. Composite unique (workspaceId, name/code) replaces
+  // global unique — two workspaces may reuse the same dept name.
+  workspaceId     Int
+  workspace       Workspace                @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name            String
+  code            String
   description     String?
   roleDefault     String                   @default("MEDIA_BUYER")
   status          String                   @default("ACTIVE")
@@ -165,6 +171,10 @@ model Department {
   updatedAt       DateTime                 @updatedAt
   employees       Employee[]
   mailAssignments MailResourceAssignment[] @relation("MailAssignDept")
+
+  @@unique([workspaceId, name])
+  @@unique([workspaceId, code])
+  @@index([workspaceId])
 }
 
 model Employee {

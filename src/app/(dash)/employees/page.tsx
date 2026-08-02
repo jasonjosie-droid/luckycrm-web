@@ -16,7 +16,11 @@ export default async function EmployeesPage() {
       orderBy: { createdAt: 'asc' },
       include: { _count: { select: { accounts: true, loginEmails: true } }, department: { select: { name: true, code: true } } },
     }),
-    prisma.department.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true, code: true }, orderBy: { code: 'asc' } }),
+    prisma.department.findMany({
+      where: { status: 'ACTIVE', ...(ws === undefined ? {} : { workspaceId: ws }) },
+      select: { id: true, name: true, code: true },
+      orderBy: { code: 'asc' },
+    }),
   ]);
   return (
     <div>
