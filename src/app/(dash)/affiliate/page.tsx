@@ -1,6 +1,8 @@
 import { requireRole } from '@/lib/auth';
 import { computeReport, offerBlendedRoiReport, type ReportGroupBy } from '@/lib/report-engine';
 import { prisma } from '@/lib/db';
+import { visibleAccountsFilter } from '@/lib/access';
+import { readWorkspaceCookie } from '@/lib/workspace';
 import AffiliateDashboard from './AffiliateDashboard';
 import AiPanel from '@/components/AiPanel';
 
@@ -13,7 +15,7 @@ export default async function AffiliatePage({
 }: {
   searchParams: Promise<{ from?: string; to?: string; group?: string; hideZero?: string }>;
 }) {
-  await requireRole('MEDIA_BUYER');
+  const session = await requireRole('MEDIA_BUYER');
   const sp = await searchParams;
 
   const dateFrom = sp.from || undefined;
@@ -22,15 +24,20 @@ export default async function AffiliatePage({
   const groupBy: ReportGroupBy = VALID_GROUPS.includes(rawGroup) ? rawGroup : 'day';
   const hideZero = sp.hideZero === '1';
 
+  // P2.b hotfix (2026-08-02): scope top accounts + reports by workspace.
+  // MASTERMIND: pass workspaceId=undefined (no scope) so report-engine sees all.
+  const accFilter = await visibleAccountsFilter(session);
+  const activeWs = await readWorkspaceCookie();
+  const reportWorkspaceId = session.isMastermind ? undefined : activeWs ?? undefined;
+  const spendFilter = hideZero
+    ? { OR: [{ spendTotal: { gt: 0 } }, { campaignsCost: { gt: 0 } }, { totalSpendAmount: { gt: 0 } }] }
+    : { totalSpendAmount: { not: null } };
+
   const [trend, blended, topAccounts] = await Promise.all([
-    computeReport({ dateFrom, dateTo }, groupBy),
-    offerBlendedRoiReport({ dateFrom, dateTo }),
-    // Top 20 accounts by recent spend for AI panel picker.
-    // hideZero=1 → chỉ show account có spend > 0 (any of 3 sources).
+    computeReport({ dateFrom, dateTo, workspaceId: reportWorkspaceId }, groupBy),
+    offerBlendedRoiReport({ dateFrom, dateTo, workspaceId: reportWorkspaceId }),
     prisma.googleAdsAccount.findMany({
-      where: hideZero
-        ? { OR: [{ spendTotal: { gt: 0 } }, { campaignsCost: { gt: 0 } }, { totalSpendAmount: { gt: 0 } }] }
-        : { totalSpendAmount: { not: null } },
+      where: { AND: [accFilter, spendFilter] },
       orderBy: { lastSeenAt: 'desc' },
       take: 20,
       select: {

@@ -2,6 +2,7 @@ import { prisma } from '@/lib/db';
 import { requireSession } from '@/lib/auth';
 import { parseLayout } from '@/lib/widgets';
 import { fetchWidgetData } from '@/lib/widget-data';
+import { visibleAccountsFilter } from '@/lib/access';
 import DashboardGrid from './DashboardGrid';
 import TrendChart from '@/components/TrendChart';
 import Badge from '@/components/Badge';
@@ -35,12 +36,22 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   const user = await prisma.user.findUnique({ where: { id: session.sub }, select: { dashboardLayout: true } });
   const layout = parseLayout(user?.dashboardLayout);
+  // P2.b hotfix (2026-08-02): "Trend nâng cao" + "Campaign monitoring" leaked
+  // cross-workspace data. Scope all direct DB reads via visibleAccountsFilter.
+  const accFilter = await visibleAccountsFilter(session);
 
   const [widgetResults, metrics, metricsPrev, monitoring] = await Promise.all([
     Promise.all(layout.map(async (id) => [id, await fetchWidgetData(id, session)] as const)),
-    prisma.campaignDailyMetric.findMany({ where: { date: { gte: startStr, lte: endStr } }, orderBy: { date: 'asc' } }),
-    prisma.campaignDailyMetric.findMany({ where: { date: { gte: prevStartStr, lte: prevEndStr } }, orderBy: { date: 'asc' } }),
+    prisma.campaignDailyMetric.findMany({
+      where: { AND: [{ date: { gte: startStr, lte: endStr } }, { campaign: { account: accFilter } }] },
+      orderBy: { date: 'asc' },
+    }),
+    prisma.campaignDailyMetric.findMany({
+      where: { AND: [{ date: { gte: prevStartStr, lte: prevEndStr } }, { campaign: { account: accFilter } }] },
+      orderBy: { date: 'asc' },
+    }),
     prisma.campaign.findMany({
+      where: { account: accFilter },
       take: 12, orderBy: { lastUpdatedAt: 'desc' },
       include: { account: { select: { cid: true, accountName: true, currency: true, assignedEmployee: { select: { name: true } }, project: { select: { name: true } } } } },
     }),

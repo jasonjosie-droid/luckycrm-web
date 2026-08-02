@@ -1,15 +1,27 @@
 import { prisma } from '@/lib/db';
 import { requireSession } from '@/lib/auth';
+import { visibleAccountsFilter, visibleCidList } from '@/lib/access';
 import AnomaliesClient from './AnomaliesClient';
 import { fmtNumber, relTime } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AnomaliesPage() {
-  await requireSession();
+  const session = await requireSession();
+  // P2.b hotfix (2026-08-02): scope by workspace. AnomalyBaseline has no account
+  // relation → first resolve visible account IDs, then filter baselines by them.
+  const [cids, accFilter] = await Promise.all([visibleCidList(session), visibleAccountsFilter(session)]);
+  const cidFilter = cids ? { cid: { in: cids } } : {};
+  const visibleAccounts = await prisma.googleAdsAccount.findMany({ where: accFilter, select: { id: true } });
+  const visibleAccountIds = visibleAccounts.map((a) => a.id);
+
   const [recent, baselines] = await Promise.all([
-    prisma.anomalyDetection.findMany({ orderBy: { detectedAt: 'desc' }, take: 60 }),
+    prisma.anomalyDetection.findMany({
+      where: cidFilter,
+      orderBy: { detectedAt: 'desc' }, take: 60,
+    }),
     prisma.anomalyBaseline.findMany({
+      where: { accountId: { in: visibleAccountIds } },
       orderBy: { computedAt: 'desc' }, take: 200,
     }),
   ]);

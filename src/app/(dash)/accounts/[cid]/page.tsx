@@ -10,6 +10,7 @@ import BillingSnapshotTable from './BillingSnapshotTable';
 import { SpendTrendChart, ClicksImpressionsChart, BillingHistoryChart, CampaignCostBarChart } from '@/components/CidCharts';
 import { fmtMoney, fmtNumber, fmtPct, relTime } from '@/lib/format';
 import { requireSession, canWrite } from '@/lib/auth';
+import { readWorkspaceCookie } from '@/lib/workspace';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,6 +30,12 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
     prisma.employee.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
   ]);
   if (!account) notFound();
+  // P2.b hotfix (2026-08-02): reject if account not in caller's active workspace.
+  // MASTERMIND bypass.
+  if (!session.isMastermind) {
+    const activeWs = await readWorkspaceCookie();
+    if (!activeWs || account.workspaceId !== activeWs) notFound();
+  }
 
   const since = new Date(); since.setDate(since.getDate() - 30);
   const dailyMetrics = await prisma.campaignDailyMetric.findMany({
