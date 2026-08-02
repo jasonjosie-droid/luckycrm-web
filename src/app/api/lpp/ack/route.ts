@@ -1,12 +1,20 @@
+// POST /api/lpp/ack — LPP ack a remote command execution. Migrated from
+// /api/extension/ack (P1e.2 2026-08-03). Auth: LppToken Bearer required
+// (stealth clients cannot ack — command routing tied to authenticated device).
+
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { checkDeviceToken } from '@/lib/auth';
+import { resolveLppToken, touchLppTokenTelemetry } from '@/lib/lpp-auth';
+import { ipFromHeaders } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
-  if (!checkDeviceToken(req)) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
+  const lpp = await resolveLppToken(req);
+  if (!lpp.authenticated) return NextResponse.json({ ok: false, error: 'unauthorized', reason: lpp.reason }, { status: 401 });
+  touchLppTokenTelemetry(lpp.tokenId, ipFromHeaders(req));
+
   const body = await req.json().catch(() => ({}));
   const { commandId, deviceId, status, result } = body || {};
   if (!commandId || !deviceId) return NextResponse.json({ ok: false, error: 'commandId-and-deviceId-required' }, { status: 400 });

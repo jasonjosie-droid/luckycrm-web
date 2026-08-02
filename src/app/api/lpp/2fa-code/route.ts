@@ -1,11 +1,13 @@
-// POST /api/extension/2fa-code — server-computed TOTP (NTP-synced time).
-// Dual auth: device-token (LPP) OR authenticated session (LKCRM UI tester).
-// Response: { ok, code, remainingSeconds, serverUnixSec, matchedEmail, source }.
+// POST /api/lpp/2fa-code — server-computed TOTP (NTP-synced time). Migrated
+// from /api/extension/2fa-code (P1e.2 2026-08-03). Dual auth: LppToken Bearer
+// (per-user, from LPP client) OR web session (LKCRM UI tester).
 // TOTP secret KHÔNG rời server (Option C — Jason 2026-08-01).
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { checkDeviceToken, getSession } from '@/lib/auth';
+import { getSession } from '@/lib/auth';
+import { resolveLppToken, touchLppTokenTelemetry } from '@/lib/lpp-auth';
+import { ipFromHeaders } from '@/lib/rate-limit';
 import { totpAt } from '@/lib/totp';
 
 export const runtime = 'nodejs';
@@ -14,11 +16,12 @@ export const dynamic = 'force-dynamic';
 export async function OPTIONS() { return new NextResponse(null, { status: 204 }); }
 
 export async function POST(req: Request) {
-  const hasDeviceToken = checkDeviceToken(req);
-  const session = hasDeviceToken ? null : await getSession();
-  if (!hasDeviceToken && !session) {
+  const lpp = await resolveLppToken(req);
+  const session = lpp.authenticated ? null : await getSession();
+  if (!lpp.authenticated && !session) {
     return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
   }
+  if (lpp.authenticated) touchLppTokenTelemetry(lpp.tokenId, ipFromHeaders(req));
 
   const body = await req.json().catch(() => ({})) as {
     email?: string; profileName?: string; mailResourceId?: number;
@@ -70,8 +73,7 @@ export async function POST(req: Request) {
 
   let code: string;
   try {
-    const nowMs = Date.now();
-    code = totpAt(row.totpSecret, nowMs);
+    code = totpAt(row.totpSecret, Date.now());
   } catch (err) {
     return NextResponse.json({
       ok: false, error: 'compute-fail', detail: String((err as Error).message || err),
@@ -80,12 +82,10 @@ export async function POST(req: Request) {
   }
 
   const nowSec = Math.floor(Date.now() / 1000);
-  const remainingSeconds = 30 - (nowSec % 30);
-
   return NextResponse.json({
     ok: true,
     code,
-    remainingSeconds,
+    remainingSeconds: 30 - (nowSec % 30),
     serverUnixSec: nowSec,
     matchedEmail: row.email,
     source,

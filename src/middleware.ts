@@ -1,12 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { ipFromHeaders, rateLimitCheck } from '@/lib/rate-limit';
 
-// P1e (2026-08-02): matcher extended to /api/lpp/* alongside legacy /api/extension/*
-// remaining routes (2fa-code, ack, stream, sync/deep-sync — pending LPP migration).
-// /api/lpp/sync already has inline rate limit; middleware adds defence-in-depth
-// + covers future /api/lpp/* endpoints uniformly.
+// P1e.2 (2026-08-03): all LPP endpoints now under /api/lpp/*. Legacy
+// /api/extension/* fully removed — matcher trimmed.
 export const config = {
-  matcher: ['/api/extension/:path*', '/api/lpp/:path*'],
+  matcher: ['/api/lpp/:path*'],
 };
 
 export function middleware(req: NextRequest) {
@@ -14,7 +12,7 @@ export function middleware(req: NextRequest) {
 
   const ip = ipFromHeaders(req);
   const path = req.nextUrl.pathname;
-  // Bucket key: <ip>|<path segment 3> — either 'extension|<subroute>' or 'lpp|<subroute>'.
+  // Bucket key: <ip>|lpp|<subroute>
   const key = `${ip}|${path.split('/').slice(2, 4).join('/')}`;
   const limit = path.includes('/sync') ? 600 : 1200;
 

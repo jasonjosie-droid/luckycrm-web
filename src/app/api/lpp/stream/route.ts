@@ -1,14 +1,22 @@
+// GET /api/lpp/stream?deviceId=X — SSE remote command channel from LKCRM to LPP.
+// Migrated from /api/extension/stream (P1e.2 2026-08-03). Auth: LppToken Bearer.
+// Stealth clients cannot subscribe — command channel requires authenticated device.
+
 import { prisma } from '@/lib/db';
-import { checkDeviceToken } from '@/lib/auth';
+import { resolveLppToken, touchLppTokenTelemetry } from '@/lib/lpp-auth';
+import { ipFromHeaders } from '@/lib/rate-limit';
 import { subscribeDevice, type DeviceCommandEvent } from '@/lib/device-bus';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
-  if (!checkDeviceToken(req)) {
-    return new Response(JSON.stringify({ ok: false, error: 'unauthorized' }), { status: 401 });
+  const lpp = await resolveLppToken(req);
+  if (!lpp.authenticated) {
+    return new Response(JSON.stringify({ ok: false, error: 'unauthorized', reason: lpp.reason }), { status: 401 });
   }
+  touchLppTokenTelemetry(lpp.tokenId, ipFromHeaders(req));
+
   const { searchParams } = new URL(req.url);
   const deviceId = (searchParams.get('deviceId') || '').trim();
   if (!deviceId) return new Response(JSON.stringify({ ok: false, error: 'deviceId-required' }), { status: 400 });

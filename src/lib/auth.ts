@@ -114,10 +114,5 @@ export async function clearChallenge() {
   c.delete(CHALLENGE_COOKIE);
 }
 
-export function checkDeviceToken(req: Request): boolean {
-  const want = process.env.EXTENSION_DEVICE_TOKEN || '';
-  if (!want) return true;
-  const auth = req.headers.get('authorization') || '';
-  const got = auth.replace(/^Bearer\s+/i, '').trim();
-  return got === want;
-}
+// P1e.2 (2026-08-03): checkDeviceToken removed — no legacy /api/extension/*
+// routes remain. LPP endpoints now use resolveLppToken from lib/lpp-auth.
