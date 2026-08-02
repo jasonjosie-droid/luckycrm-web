@@ -55,6 +55,10 @@ export type FieldMeta = {
   // billings-usd (2026-08-02) — server-computed fields that DON'T exist in extRaw.
   // AutoStats iterates these via typed[typedColumn] instead of extRaw[key].
   serverOnly?: boolean;
+  // AU3 (2026-08-02) — key of USD sibling field (in registry). When user chooses
+  // currency mode = 'usd', AutoStats/AccountsTable render this native field using
+  // the USD sibling's typed column value + 'USD' symbol instead of native.
+  usdCounterpart?: string;
 };
 
 export const FIELD_REGISTRY: FieldMeta[] = [
@@ -74,14 +78,15 @@ export const FIELD_REGISTRY: FieldMeta[] = [
   { key: 'cid',                 label: 'CID',                category: 'identity', render: 'mono',  hidden: true },
 
   // ── Money ───────────────────────────────────────────────────
-  { key: 'balance',             label: 'Balance',            category: 'money',    render: 'money', typedColumn: 'balanceAmount' },
+  // AU3 (2026-08-02) — usdCounterpart wires native → USD sibling for currency-mode swap.
+  { key: 'balance',             label: 'Balance',            category: 'money',    render: 'money', typedColumn: 'balanceAmount',          usdCounterpart: 'balanceAmountUsd' },
   { key: 'threshold',           label: 'Threshold',          category: 'money',    render: 'money', typedColumn: 'paymentThresholdAmount', hint: 'Ngưỡng thanh toán tự động' },
-  { key: 'startingBalance',     label: 'Starting balance',   category: 'money',    render: 'money', typedColumn: 'startingBalance',        hint: 'Số dư đầu kỳ' },
-  { key: 'spendTotal',          label: 'Period spend',       category: 'money',    render: 'money', typedColumn: 'spendTotal',             hint: 'Spend trong kỳ (transactions)' },
-  { key: 'netCost',             label: 'Net cost',           category: 'money',    render: 'money', typedColumn: 'currentMonthNetCost',    hint: 'spend + adjustments + fees' },
-  { key: 'adjustmentTotal',     label: 'Adjustments',        category: 'money',    render: 'money', typedColumn: 'adjustmentTotal' },
-  { key: 'feesTotal',           label: 'Fees',               category: 'money',    render: 'money', typedColumn: 'feesTotal' },
-  { key: 'paymentsTotal',       label: 'Payments total',     category: 'money',    render: 'money', typedColumn: 'paymentsTotal' },
+  { key: 'startingBalance',     label: 'Starting balance',   category: 'money',    render: 'money', typedColumn: 'startingBalance',        hint: 'Số dư đầu kỳ',                     usdCounterpart: 'startingBalanceUsd' },
+  { key: 'spendTotal',          label: 'Period spend',       category: 'money',    render: 'money', typedColumn: 'spendTotal',             hint: 'Spend trong kỳ (transactions)',    usdCounterpart: 'spendTotalUsd' },
+  { key: 'netCost',             label: 'Net cost',           category: 'money',    render: 'money', typedColumn: 'currentMonthNetCost',    hint: 'spend + adjustments + fees',       usdCounterpart: 'netCostUsd' },
+  { key: 'adjustmentTotal',     label: 'Adjustments',        category: 'money',    render: 'money', typedColumn: 'adjustmentTotal',        usdCounterpart: 'adjustmentTotalUsd' },
+  { key: 'feesTotal',           label: 'Fees',               category: 'money',    render: 'money', typedColumn: 'feesTotal',              usdCounterpart: 'feesTotalUsd' },
+  { key: 'paymentsTotal',       label: 'Payments total',     category: 'money',    render: 'money', typedColumn: 'paymentsTotal',          usdCounterpart: 'paymentsTotalUsd' },
   { key: 'adCost',              label: 'Ad spend (overview)',category: 'money',    render: 'money', typedColumn: 'campaignsCost',          hint: 'Cost từ overview stats — DIFFERENT semantic với period spendTotal' },
   { key: 'monthBalance',        label: 'Monthly balance',    category: 'money',    render: 'money', hidden: true, hint: 'Legacy compute netCost - paymentsTotal từ parser transactions-details v0.6. Ext v0.7+ đã xoá field; giá trị còn lại trong storage sẽ biến mất khi cache refresh.' },
   { key: 'totalBudget',         label: 'Total daily budget', category: 'money',    render: 'money', hint: 'Tổng budget/day cross-campaigns (từ CampaignService.List SUMMARY_SCOPE)' },

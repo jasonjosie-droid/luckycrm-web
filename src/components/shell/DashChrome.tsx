@@ -6,6 +6,7 @@ import AppBar from './AppBar';
 import RailNav from './RailNav';
 import DrawerNav from './DrawerNav';
 import { visibleSectionsForRole, sectionForPathname } from './nav-data';
+import { CurrencyModeProvider } from '@/lib/currency-mode';
 
 const LS_RAIL_ONLY = 'lkcrm-rail-only';
 const LS_ACTIVE_SECTION = 'lkcrm-active-section';
@@ -73,7 +74,7 @@ export default function DashChrome({
   const currentSection = sections.find((s) => s.key === activeSection);
 
   return (
-    <>
+    <CurrencyModeProvider>
       <AppBar session={session} workspace={workspace} onMenuClick={() => setRailOnly((v) => !v)} />
       <div className={`gag-shell ${railOnly ? 'rail-only' : ''}`}>
         <RailNav
@@ -88,6 +89,6 @@ export default function DashChrome({
           <div className="gag-main-inner">{children}</div>
         </main>
       </div>
-    </>
+    </CurrencyModeProvider>
   );
 }

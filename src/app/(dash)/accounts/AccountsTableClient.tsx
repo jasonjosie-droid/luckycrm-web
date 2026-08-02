@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Badge from '@/components/Badge';
 import { fmtMoney, relTime } from '@/lib/format';
+import { useCurrencyMode } from '@/lib/currency-mode';
 
 type Row = {
   id: number; cid: string; accountName: string | null; currency: string | null;
@@ -26,7 +27,37 @@ type Row = {
   spendTotal?: number | null;
   paymentsTotal?: number | null;
   timezone?: string | null;
+  // AU3 (2026-08-02) — USD-frozen columns for currency mode swap:
+  balanceAmountUsd?: number | null;
+  spendTotalUsd?: number | null;
+  paymentsTotalUsd?: number | null;
+  netCostUsd?: number | null;
+  convRateUsd?: number | null;
 };
+
+// AU3 helper — pick native or USD value based on mode. When mode=usd and USD null (Wise fail),
+// returns { value: native, currency: native, muted: true } so cell still shows something with a marker.
+// Prisma Decimal coerced via Number() (has valueOf that returns number).
+function toNum(v: unknown): number | null {
+  if (v == null) return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+function pickMoney(
+  mode: 'native' | 'usd',
+  native: unknown,
+  usd: unknown,
+  nativeCurrency: string | null,
+): { value: number | null; currency: string | null; muted: boolean } {
+  const n = toNum(native);
+  const u = toNum(usd);
+  if (mode === 'usd' && u != null) return { value: u, currency: 'USD', muted: false };
+  if (mode === 'usd' && u == null && n != null) {
+    // Wise fail — fallback to native but flag muted so ops know USD unavailable
+    return { value: n, currency: nativeCurrency, muted: true };
+  }
+  return { value: n, currency: nativeCurrency, muted: false };
+}
 
 const VIEW_MODE_KEY = 'lp-accounts-view';
 type ViewMode = 'standard' | 'expert';
@@ -47,6 +78,7 @@ export default function AccountsTableClient({
   rows: Row[]; projects: Option[]; employees: Option[]; canWrite: boolean; canDelete: boolean; queryString: string;
 }) {
   const router = useRouter();
+  const { mode: currencyMode } = useCurrencyMode();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; ok?: boolean } | null>(null);
@@ -77,6 +109,9 @@ export default function AccountsTableClient({
   const sortedRows = useMemo(() => {
     if (!sortKey) return rows;
     const dir = sortDir === 'asc' ? 1 : -1;
+    // AU3 (2026-08-02) — money-column sort respects currency mode.
+    // In USD mode, sort by USD-frozen columns (cross-currency comparable).
+    // In native mode, sort by native (KRW 106870 > USD 500 arithmetically — user aware).
     const get = (r: Row): unknown => {
       switch (sortKey) {
         case 'cid': return r.cid;
@@ -84,11 +119,11 @@ export default function AccountsTableClient({
         case 'businessName': return r.businessName || '';
         case 'currency': return r.currency || '';
         case 'country': return r.country || '';
-        case 'balance': return r.balanceAmount || 0;
-        case 'threshold': return r.currentThresholdAmount || 0;
-        case 'totalSpend': return r.totalSpendAmount || 0;
-        case 'spendTotal': return r.spendTotal || 0;
-        case 'paymentsTotal': return r.paymentsTotal || 0;
+        case 'balance':       return currencyMode === 'usd' ? (r.balanceAmountUsd ?? -1) : (r.balanceAmount || 0);
+        case 'threshold':     return r.currentThresholdAmount || 0; // no USD counterpart
+        case 'totalSpend':    return currencyMode === 'usd' ? (r.spendTotalUsd    ?? -1) : (r.totalSpendAmount || 0);
+        case 'spendTotal':    return currencyMode === 'usd' ? (r.spendTotalUsd    ?? -1) : (r.spendTotal || 0);
+        case 'paymentsTotal': return currencyMode === 'usd' ? (r.paymentsTotalUsd ?? -1) : (r.paymentsTotal || 0);
         case 'alertsTotal': return r.alertsTotal || 0;
         case 'camps': return r._count.campaigns || 0;
         case 'lastSync': return r.lastSyncAt ? new Date(r.lastSyncAt).getTime() : 0;
@@ -103,7 +138,7 @@ export default function AccountsTableClient({
       if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
       return String(va).localeCompare(String(vb)) * dir;
     });
-  }, [rows, sortKey, sortDir]);
+  }, [rows, sortKey, sortDir, currencyMode]);
 
   function SortableTh({ label, sortId, className }: { label: string; sortId: string; className?: string }) {
     const active = sortKey === sortId;
@@ -280,11 +315,24 @@ export default function AccountsTableClient({
                 {isExpert && <td className="text-xs">{a.country || '—'}</td>}
                 <td>{a.currency || '—'}</td>
                 {isExpert && <td className="text-xs muted">{a.timezone || '—'}</td>}
-                <td className="font-mono" style={{ color: (a.balanceAmount || 0) > 0 ? '#16a34a' : '#dc2626' }}>{fmtMoney(a.balanceAmount, a.currency)}</td>
+                {/* AU3 (2026-08-02) — money cells swap native/USD via pickMoney per global mode. */}
+                {(() => {
+                  const bal = pickMoney(currencyMode, a.balanceAmount, a.balanceAmountUsd, a.currency);
+                  return <td className="font-mono" style={{ color: (bal.value || 0) > 0 ? '#16a34a' : '#dc2626', opacity: bal.muted ? 0.55 : 1 }} title={bal.muted ? 'USD unavailable (Wise fail) — showing native fallback' : undefined}>{fmtMoney(bal.value, bal.currency)}</td>;
+                })()}
                 <td className="font-mono">{fmtMoney(a.currentThresholdAmount, a.currency)}</td>
-                <td className="font-mono">{fmtMoney(a.totalSpendAmount, a.currency)}</td>
-                {isExpert && <td className="font-mono">{fmtMoney(a.spendTotal, a.currency)}</td>}
-                {isExpert && <td className="font-mono">{fmtMoney(a.paymentsTotal, a.currency)}</td>}
+                {(() => {
+                  const ts = pickMoney(currencyMode, a.totalSpendAmount, a.spendTotalUsd, a.currency);
+                  return <td className="font-mono" style={{ opacity: ts.muted ? 0.55 : 1 }} title={ts.muted ? 'USD unavailable (Wise fail) — showing native fallback' : undefined}>{fmtMoney(ts.value, ts.currency)}</td>;
+                })()}
+                {isExpert && (() => {
+                  const sp = pickMoney(currencyMode, a.spendTotal, a.spendTotalUsd, a.currency);
+                  return <td className="font-mono" style={{ opacity: sp.muted ? 0.55 : 1 }} title={sp.muted ? 'USD unavailable (Wise fail)' : undefined}>{fmtMoney(sp.value, sp.currency)}</td>;
+                })()}
+                {isExpert && (() => {
+                  const pt = pickMoney(currencyMode, a.paymentsTotal, a.paymentsTotalUsd, a.currency);
+                  return <td className="font-mono" style={{ opacity: pt.muted ? 0.55 : 1 }} title={pt.muted ? 'USD unavailable (Wise fail)' : undefined}>{fmtMoney(pt.value, pt.currency)}</td>;
+                })()}
                 <td className="text-xs">{a.billingDate || '—'}{a.billingRemainingDays != null && <span className="muted"> ({a.billingRemainingDays}d)</span>}</td>
                 <td className="text-xs">{a.paymentMethodType ? `${a.paymentMethodType} •••• ${a.paymentMethodLast4 || ''}` : '—'}</td>
                 {isExpert && (

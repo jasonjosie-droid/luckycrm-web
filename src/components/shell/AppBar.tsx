@@ -6,6 +6,7 @@ import NotificationBell from '@/components/NotificationBell';
 import LiveIndicator from '@/components/LiveIndicator';
 import CommandPalette from '@/components/CommandPalette';
 import WorkspaceSwitcher from '@/components/WorkspaceSwitcher';
+import CurrencyToggle from '@/components/CurrencyToggle';
 
 export default function AppBar({
   session,
@@ -51,6 +52,7 @@ export default function AppBar({
         <CommandPalette />
       </div>
       <div className="gag-appbar-actions">
+        <CurrencyToggle />
         <LiveIndicator />
         <button type="button" title="Trợ giúp" className="gag-appbar-btn">
           <Icon name="help" size={20} />

@@ -6,10 +6,12 @@ import {
   partitionExtRawKeys, serverOnlyPresent, type FieldCategory, type FieldMeta,
 } from '@/lib/field-registry';
 import { fmtMoney, fmtNumber, fmtPct } from '@/lib/format';
+import { useCurrencyMode } from '@/lib/currency-mode';
 
 // v1.0.114 — Auto-render mọi field từ extRaw dựa trên field-registry.
 // Groups theo category, renderer đúng type. Field ext sent mà registry chưa
 // biết → hiện ở section "Unknown fields" (clue để add vào registry).
+// AU3 (2026-08-02) — respects global currency mode (native / usd).
 
 type ExtRaw = Record<string, unknown>;
 
@@ -130,6 +132,21 @@ function renderValue(meta: FieldMeta, v: unknown, currency: string | null): Reac
   }
 }
 
+// AU3 (2026-08-02) — swap native money field to USD sibling when mode=usd.
+// Returns { meta, value } where meta.render becomes 'money-usd' if swap applied.
+// If USD value null (Wise fail), returns null → caller falls back to native.
+function swapToUsd(meta: FieldMeta, typed: Record<string, unknown>): { meta: FieldMeta; value: unknown } | null {
+  if (!meta.usdCounterpart) return null;
+  const usdSibling = REGISTRY_BY_KEY[meta.usdCounterpart];
+  if (!usdSibling?.typedColumn) return null;
+  const usdVal = typed[usdSibling.typedColumn];
+  if (usdVal == null) return null;
+  return {
+    meta: { ...meta, label: meta.label, render: 'money-usd' },
+    value: usdVal,
+  };
+}
+
 export default function AutoStats({
   extRaw,
   typed,
@@ -139,6 +156,8 @@ export default function AutoStats({
   typed: Record<string, unknown>;
   currency: string | null;
 }) {
+  const { mode } = useCurrencyMode();
+
   const grouped = useMemo(() => {
     const byCategory = new Map<FieldCategory, Array<{ meta: FieldMeta; value: unknown }>>();
     let unknown: string[] = [];
@@ -150,25 +169,43 @@ export default function AutoStats({
       for (const meta of p.known) {
         if (meta.hidden) continue;
         const val = meta.typedColumn ? (typed[meta.typedColumn] ?? extRaw[meta.key]) : extRaw[meta.key];
-        if (!byCategory.has(meta.category)) byCategory.set(meta.category, []);
-        byCategory.get(meta.category)!.push({ meta, value: val });
+
+        // AU3 — swap native money → USD sibling when mode=usd and USD available.
+        let row = { meta, value: val };
+        if (mode === 'usd' && meta.render === 'money' && meta.usdCounterpart) {
+          const swapped = swapToUsd(meta, typed);
+          if (swapped) row = swapped;
+          // else: fall through to native render (Wise fail → native fallback)
+        }
+
+        if (!byCategory.has(row.meta.category)) byCategory.set(row.meta.category, []);
+        byCategory.get(row.meta.category)!.push(row);
       }
     }
 
     // Step 2 — billings-usd (2026-08-02): also include serverOnly fields whose typed value
     // is non-null (backend-computed, don't exist in extRaw).
+    // AU3 — behaviour depends on mode:
+    //   mode=native: hide serverOnly USD amounts entirely (clean native view).
+    //                keep convRateUsd/convRateAt hidden too (USD-context metadata).
+    //   mode=usd:    hide money-usd rows (already swapped from native above);
+    //                keep convRateUsd + convRateAt (rate metadata for USD context).
     const serverFields = serverOnlyPresent(typed);
     const alreadyIncludedKeys = new Set<string>();
     for (const rows of byCategory.values()) for (const r of rows) alreadyIncludedKeys.add(r.meta.key);
     for (const meta of serverFields) {
       if (meta.hidden || alreadyIncludedKeys.has(meta.key)) continue;
+      // AU3 mode gate for serverOnly rows:
+      if (mode === 'native') continue; // hide all serverOnly USD context in native mode
+      if (mode === 'usd' && meta.render === 'money-usd') continue; // swap already handled
+      // Remaining: mode=usd + (rate | iso-date) → show as USD-context metadata
       const val = typed[meta.typedColumn!];
       if (!byCategory.has(meta.category)) byCategory.set(meta.category, []);
       byCategory.get(meta.category)!.push({ meta, value: val });
     }
 
     return { byCategory, unknown };
-  }, [extRaw, typed]);
+  }, [extRaw, typed, mode]);
 
   // billings-usd (2026-08-02) — allow render if either extRaw has data OR serverOnly fields present
   const hasAnyData = (extRaw && Object.keys(extRaw).length > 0) || grouped.byCategory.size > 0;
@@ -189,6 +226,7 @@ export default function AutoStats({
           <div key={cat} className="card overflow-hidden">
             <div className="px-4 py-2 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface)' }}>
               {CATEGORY_LABEL[cat]} <span className="muted font-normal">· {rows.length} field</span>
+              {cat === 'money' && mode === 'usd' && <span className="muted font-normal text-xs ml-2">· USD frozen</span>}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-0" style={{ borderTop: 0 }}>
               {rows.map(({ meta, value }) => (

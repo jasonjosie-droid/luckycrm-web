@@ -5,6 +5,7 @@ import AccountEditor from './AccountEditor';
 import AiInsightPanel from './AiInsightPanel';
 import RawPayloadCard from './RawPayloadCard';
 import AutoStats from '@/components/AutoStats';
+import MoneyStat from '@/components/MoneyStat';
 import { SpendTrendChart, ClicksImpressionsChart, BillingHistoryChart, CampaignCostBarChart } from '@/components/CidCharts';
 import { fmtMoney, fmtNumber, fmtPct, fmtDateTime, relTime } from '@/lib/format';
 import { requireSession, canWrite } from '@/lib/auth';
@@ -77,10 +78,11 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
         currency={account.currency}
       />
 
-      {/* Bổ sung typed-only fields không có trong extRaw */}
+      {/* Bổ sung typed-only fields không có trong extRaw.
+         AU3 (2026-08-02) — money fields dùng MoneyStat để respect currency mode toggle. */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <Stat label="Total spend (lifetime)" value={fmtMoney(account.totalSpendAmount, account.currency)} sub="typed only" />
-        <Stat label="Hidden limit"           value={fmtMoney(account.hiddenLimitAmount, account.currency)} sub="typed only" />
+        <MoneyStat label="Total spend (lifetime)" native={account.totalSpendAmount} usd={account.spendTotalUsd} nativeCurrency={account.currency} sub="typed only" />
+        <MoneyStat label="Hidden limit"           native={account.hiddenLimitAmount} nativeCurrency={account.currency} sub="typed only (no USD)" />
         <Stat label="Billing date"           value={account.billingDate || '—'} sub={account.billingRemainingDays != null ? `${account.billingRemainingDays} ngày nữa` : 'typed only'} />
         <Stat label="Payment status"         value={account.paymentStatus || '—'} accent={account.paymentStatus === 'PAYMENT_ISSUE' ? 'red' : 'green'} sub="typed only" />
         <Stat label="Permission"             value={account.permissionLevel || '—'} sub="typed only" />
