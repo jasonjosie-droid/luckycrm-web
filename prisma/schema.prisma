@@ -235,6 +235,10 @@ model GoogleAdsAccount {
   projectId              Int?
   assignedEmployee       Employee?   @relation(fields: [assignedEmployeeId], references: [id])
   assignedEmployeeId     Int?
+  // P-R3 (2026-08-02): user who first synced this account (LPP token owner).
+  // Set on CREATE only (upsertEnvelope) — re-sync never steals ownership.
+  // Used by access.ts for MEMBER "own data" scope (ownerUserId OR assignedEmployee).
+  ownerUserId            Int?
   accountName            String?
   currency               String?
   timezone               String?
@@ -340,6 +344,7 @@ model GoogleAdsAccount {
 
   @@index([workspaceId, primaryGpmProfileId])
   @@index([workspaceId, assignedEmployeeId])
+  @@index([workspaceId, ownerUserId])
   @@index([platform])
 }
 

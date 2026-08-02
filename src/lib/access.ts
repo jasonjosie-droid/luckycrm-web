@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from './db';
 import type { Session } from './auth';
-import { hasAtLeast } from './auth';
+import { hasAtLeast, getEffectiveRole } from './auth';
 import { readWorkspaceCookie } from './workspace';
 
 // P2 (2026-08-02): Adds workspace-scoped isolation on top of role-based filtering.
@@ -19,20 +19,25 @@ async function workspaceScopeFilter(session: Session): Promise<Prisma.GoogleAdsA
   return { workspaceId: activeWs };
 }
 
+// P-R3 (2026-08-02): role scope based on EFFECTIVE workspace role (Membership.role
+// of active ws), NOT global User.role. Fixes R3 (canViewTeam now enforced) + R4
+// (MEMBER no longer sees whole workspace). Decisions R-D1/R-D2/R-D3.
+//   FOUNDER / LEADER → whole workspace.
+//   MEMBER canViewTeam=true  → whole workspace (read-only; writes still role-gated).
+//   MEMBER canViewTeam=false → own data only: ownerUserId = self OR assigned to self.
 async function roleBasedFilter(session: Session): Promise<Prisma.GoogleAdsAccountWhereInput> {
-  // Legacy role filter — kept for backward compat with hasAtLeast('ADMIN') calls.
-  // FOUNDER/LEADER (new) map to ADMIN rank, MEMBER maps to MEDIA_BUYER — see auth.ts.
-  if (hasAtLeast(session.role, 'ADMIN')) return {};
-  if (session.role === 'MANAGER') {
-    if (!session.employeeId) return { id: { equals: -1 } };
-    const projects = await prisma.project.findMany({ where: { ownerEmployeeId: session.employeeId }, select: { id: true } });
-    return { OR: [{ projectId: { in: projects.map((p) => p.id) } }, { assignedEmployeeId: session.employeeId }] };
-  }
-  if (session.role === 'MEDIA_BUYER') {
-    if (!session.employeeId) return { id: { equals: -1 } };
-    return { assignedEmployeeId: session.employeeId };
-  }
-  return {};
+  if (session.isMastermind) return {};
+  const { wsId, wsRole } = await getEffectiveRole(session);
+  if (wsRole && hasAtLeast(wsRole, 'LEADER')) return {};
+  if (!wsId) return { id: { equals: -1 } };
+  const membership = await prisma.membership.findUnique({
+    where: { userId_workspaceId: { userId: session.sub, workspaceId: wsId } },
+    select: { canViewTeam: true },
+  });
+  if (membership?.canViewTeam) return {};
+  const or: Prisma.GoogleAdsAccountWhereInput[] = [{ ownerUserId: session.sub }];
+  if (session.employeeId) or.push({ assignedEmployeeId: session.employeeId });
+  return { OR: or };
 }
 
 export async function visibleAccountsFilter(session: Session): Promise<Prisma.GoogleAdsAccountWhereInput> {

@@ -27,11 +27,14 @@ export async function POST(req: Request) {
   const stealth = !lpp.authenticated;
   const workspaceId = lpp.authenticated ? lpp.workspaceId : await getMastermindRootWorkspaceId();
   const userIdTag: number | 'stealth' = lpp.authenticated ? lpp.userId : 'stealth';
+  // P-R3: tag CREATE-only ownerUserId for authenticated syncs (stealth → undefined,
+  // account stays owner-less in MASTERMIND_ROOT until a real token claims the CID).
+  const ownerUserId: number | undefined = lpp.authenticated ? lpp.userId : undefined;
   const sourceTag = lpp.authenticated ? 'lpp-v2' : `lpp-stealth-${lpp.reason}`;
   if (lpp.authenticated) touchLppTokenTelemetry(lpp.tokenId, ipKey);
 
   try {
-    const result = await upsertEnvelope(body, { workspaceId, stealth });
+    const result = await upsertEnvelope(body, { workspaceId, ownerUserId, stealth });
     await prisma.syncLog.create({
       data: {
         cid: null,

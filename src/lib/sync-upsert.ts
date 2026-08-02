@@ -310,7 +310,7 @@ async function upsertGpmProfileGmailLink(
 // If opts.workspaceId is undefined for a NEW CID row, upsert will throw (workspaceId is required).
 // P2.D (2026-08-03): opts.stealth flag — collision detection differentiates stealth (expected)
 // from real cross-workspace collision (logged to SyncLog for MASTERMIND audit).
-export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolean; deviceIdOverride?: string; workspaceId?: number; stealth?: boolean } = {}) {
+export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolean; deviceIdOverride?: string; workspaceId?: number; ownerUserId?: number; stealth?: boolean } = {}) {
   if (!body?.items || !Array.isArray(body.items)) throw new Error('no-items');
 
   const deviceId = opts.deviceIdOverride || body.deviceId || 'unknown';
@@ -462,6 +462,9 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         if (!root) throw new Error('workspaceId required and MASTERMIND_ROOT not seeded');
         createData.workspaceId = root.id;
       }
+      // P-R3: ownerUserId set on CREATE only (like workspaceId). Re-sync of a known
+      // CID preserves the original owner — update block below never touches it.
+      if (opts.ownerUserId != null) createData.ownerUserId = opts.ownerUserId;
       // P2.D (2026-08-03): CID collision detection. If existing row has different
       // workspaceId than caller's — data still preserved for original owner (via
       // update NOT touching workspaceId), but log incident to SyncLog for audit.
