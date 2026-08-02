@@ -60,3 +60,23 @@ export function buildAlertEmail(alert: { type: string; severity: string; title: 
 function escape(s: string): string {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
 }
+
+export function buildOtpEmail(args: { otp: string; purpose?: 'signup' | 'reset'; ttlMinutes?: number }) {
+  const { otp, purpose = 'signup', ttlMinutes = 10 } = args;
+  const heading = purpose === 'signup' ? 'Xác thực đăng ký Lucky CRM' : 'Đặt lại mật khẩu Lucky CRM';
+  const html = `
+<!doctype html>
+<html><body style="font-family: -apple-system, Segoe UI, Roboto, sans-serif; background: #f7f7f8; padding: 24px; margin: 0;">
+  <div style="max-width: 480px; margin: 0 auto; background: #fff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 28px;">
+    <div style="font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.3px;">Lucky CRM</div>
+    <div style="font-size: 20px; font-weight: 700; margin-top: 8px; color: #111;">${escape(heading)}</div>
+    <div style="font-size: 13px; color: #6b7280; margin-top: 12px;">Nhập mã 6 chữ số dưới đây để tiếp tục. Mã hết hạn sau ${ttlMinutes} phút.</div>
+    <div style="margin: 24px 0; padding: 20px; background: #f4f4f5; border-radius: 8px; text-align: center;">
+      <div style="font-family: ui-monospace, SFMono-Regular, monospace; font-size: 32px; letter-spacing: 8px; font-weight: 700; color: #111;">${escape(otp)}</div>
+    </div>
+    <div style="font-size: 12px; color: #9ca3af; margin-top: 24px; padding-top: 16px; border-top: 1px solid #e4e4e7;">Nếu bạn không yêu cầu mã này, có thể bỏ qua email. Đừng chia sẻ mã với ai khác.</div>
+  </div>
+</body></html>`.trim();
+  const text = `Lucky CRM · ${heading}\n\nMã xác thực: ${otp}\nHết hạn sau ${ttlMinutes} phút.`;
+  return { html, text, subject: heading };
+}

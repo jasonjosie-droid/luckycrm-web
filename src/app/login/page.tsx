@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -63,7 +64,10 @@ export default function LoginPage() {
             <label className="text-xs muted">Password</label>
             <input className="lp-input mb-4" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
             {err && <div className="text-xs mb-3" style={{ color: '#dc2626' }}>{err}</div>}
-            <button className="lp-btn lp-btn-primary w-full" type="submit" disabled={busy}>{busy ? '…' : 'Đăng nhập'}</button>
+            <button className="lp-btn lp-btn-primary w-full mb-3" type="submit" disabled={busy}>{busy ? '…' : 'Đăng nhập'}</button>
+            <div className="text-xs muted text-center">
+              Chưa có tài khoản? <Link href="/signup" className="hover:underline">Đăng ký</Link>
+            </div>
           </form>
         )}
         {step === '2fa' && (

@@ -24,6 +24,8 @@ model Workspace {
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
   memberships Membership[]
+  invites     Invite[]
+  lppTokens   LppToken[]
 }
 
 model Membership {
@@ -33,6 +35,7 @@ model Membership {
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   workspaceId Int
   role        String    @default("MEMBER")
+  canViewTeam Boolean   @default(false)
   invitedBy   Int?
   isDefault   Boolean   @default(false)
   createdAt   DateTime  @default(now())
@@ -46,7 +49,10 @@ model User {
   email              String                   @unique
   passwordHash       String
   name               String
-  role               String                   @default("OWNER")
+  role               String                   @default("MEMBER")
+  emailVerified      Boolean                  @default(false)
+  isMastermind       Boolean                  @default(false)
+  systemRoleActive   Boolean                  @default(false)
   memberships        Membership[]
   status             String                   @default("ACTIVE")
   lastLoginAt        DateTime?
@@ -61,12 +67,68 @@ model User {
   employee           Employee?                @relation(fields: [employeeId], references: [id])
   employeeId         Int?                     @unique
   notifications      Notification[]
+  emailOtps          EmailOtp[]
+  invitesCreated     Invite[]                 @relation("InviteCreator")
+  lppTokens          LppToken[]
   // N1 AI Key Governance (2026-07-30)
   aiKeys             AiKey[]                  @relation("AiKeyOwner")
   aiKeyGrantsOut     AiKeyGrant[]             @relation("AiKeyGranter")
   aiKeyGrantsIn      AiKeyGrant[]             @relation("AiKeyGrantee")
   // P2 MailResource label assignments (2026-07-31)
   mailAssignments    MailResourceAssignment[] @relation("MailAssignUser")
+}
+
+// P8 Workspace go-live (2026-08-02) — email OTP for signup verification
+model EmailOtp {
+  id         Int       @id @default(autoincrement())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     Int
+  otpHash    String
+  purpose    String    @default("signup")
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId, purpose])
+  @@index([expiresAt])
+}
+
+// P8 Workspace go-live (2026-08-02) — opaque invite codes with role pre-assignment
+model Invite {
+  code        String    @id
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId Int
+  invitedRole String    @default("MEMBER")
+  invitedById Int
+  invitedBy   User      @relation("InviteCreator", fields: [invitedById], references: [id])
+  maxUses     Int       @default(1)
+  usedCount   Int       @default(0)
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([workspaceId])
+  @@index([expiresAt])
+}
+
+// P8 Workspace go-live (2026-08-02) — per-user LPP token, 1 token = 1 workspace
+model LppToken {
+  id          Int       @id @default(autoincrement())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      Int
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId Int
+  tokenHash   String    @unique
+  tokenPrefix String
+  label       String?
+  lastUsedAt  DateTime?
+  ipLastSeen  String?
+  usageCount  Int       @default(0)
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId, workspaceId])
+  @@index([workspaceId])
 }
 
 model Department {

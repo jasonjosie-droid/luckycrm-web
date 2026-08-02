@@ -39,6 +39,11 @@ export async function POST(req: Request) {
     await auditAnon('AUTH.LOGIN_FAIL', { email, reason: 'bad-password' }, ip);
     return NextResponse.json({ ok: false, error: 'invalid' }, { status: 401 });
   }
+  if (!user.emailVerified) {
+    await recordAttempt(email, ipRaw, userAgent, false, 'email-unverified');
+    await auditAnon('AUTH.LOGIN_FAIL', { email, reason: 'email-unverified' }, ip);
+    return NextResponse.json({ ok: false, error: 'email-unverified', hint: 'Xác thực email tại /verify.' }, { status: 401 });
+  }
 
   if (user.totpEnabled) {
     await issueChallenge(user.id);
@@ -46,7 +51,7 @@ export async function POST(req: Request) {
   }
 
   await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
-  const session = { sub: user.id, email: user.email, role: user.role, name: user.name, employeeId: user.employeeId };
+  const session = { sub: user.id, email: user.email, role: user.role, name: user.name, employeeId: user.employeeId, isMastermind: user.isMastermind };
   const token = await signSession(session);
   await setSessionCookie(token);
   await recordAttempt(email, ipRaw, userAgent, true, 'ok');

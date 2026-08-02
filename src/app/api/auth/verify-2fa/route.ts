@@ -42,7 +42,7 @@ export async function POST(req: Request) {
 
   await clearChallenge();
   await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
-  const session = { sub: user.id, email: user.email, role: user.role, name: user.name, employeeId: user.employeeId };
+  const session = { sub: user.id, email: user.email, role: user.role, name: user.name, employeeId: user.employeeId, isMastermind: user.isMastermind };
   const token = await signSession(session);
   await setSessionCookie(token);
   await recordAttempt(user.email, ipRaw, userAgent, true, usedBackup ? '2fa-backup-ok' : '2fa-ok');

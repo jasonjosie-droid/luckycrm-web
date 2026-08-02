@@ -6,18 +6,25 @@ const SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'dev-secret-ch
 const COOKIE = 'lucky_session';
 const CHALLENGE_COOKIE = 'lucky_2fa';
 
-export type Session = { sub: number; email: string; role: string; name: string; employeeId?: number | null };
+export type Session = { sub: number; email: string; role: string; name: string; employeeId?: number | null; isMastermind?: boolean };
 
-export const ROLES = ['OWNER', 'ADMIN', 'MANAGER', 'MEDIA_BUYER', 'VIEWER'] as const;
+// P8 2026-08-02: role migration OWNER→FOUNDER, ADMIN/MANAGER→LEADER, others→MEMBER.
+// Legacy names kept in ROLE_RANK for backward compat with existing hasAtLeast('ADMIN') calls.
+export const ROLES = ['FOUNDER', 'LEADER', 'MEMBER', 'OWNER', 'ADMIN', 'MANAGER', 'MEDIA_BUYER', 'VIEWER'] as const;
 export type Role = (typeof ROLES)[number];
 
-const ROLE_RANK: Record<string, number> = { OWNER: 5, ADMIN: 4, MANAGER: 3, MEDIA_BUYER: 2, VIEWER: 1 };
+const ROLE_RANK: Record<string, number> = {
+  FOUNDER: 5, OWNER: 5,
+  LEADER: 3, ADMIN: 3, MANAGER: 3,
+  MEMBER: 1, MEDIA_BUYER: 1, VIEWER: 1,
+};
 
-export function canWrite(role: string) { return ROLE_RANK[role] >= ROLE_RANK.MEDIA_BUYER; }
-export function canManageUsers(role: string) { return ROLE_RANK[role] >= ROLE_RANK.ADMIN; }
-export function canViewAudit(role: string) { return ROLE_RANK[role] >= ROLE_RANK.ADMIN; }
-export function isOwner(role: string) { return role === 'OWNER'; }
-export function hasAtLeast(role: string, min: Role) { return (ROLE_RANK[role] || 0) >= ROLE_RANK[min]; }
+export function canWrite(role: string) { return (ROLE_RANK[role] || 0) >= ROLE_RANK.MEMBER; }
+export function canManageUsers(role: string) { return (ROLE_RANK[role] || 0) >= ROLE_RANK.LEADER; }
+export function canViewAudit(role: string) { return (ROLE_RANK[role] || 0) >= ROLE_RANK.LEADER; }
+export function isOwner(role: string) { return role === 'FOUNDER' || role === 'OWNER'; }
+export function hasAtLeast(role: string, min: Role) { return (ROLE_RANK[role] || 0) >= (ROLE_RANK[min] || 0); }
+export function canBypassWorkspace(session: Pick<Session, 'isMastermind'>) { return !!session.isMastermind; }
 
 export async function signSession(session: Session) {
   return await new SignJWT({ ...session })
