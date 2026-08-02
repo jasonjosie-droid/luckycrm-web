@@ -1,10 +1,14 @@
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { prisma } from './db';
 
 const SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'dev-secret-change-me-please-change-me-please');
 const COOKIE = 'lucky_session';
 const CHALLENGE_COOKIE = 'lucky_2fa';
+// P-R1 (2026-08-02): mirrors lib/workspace.ts WORKSPACE_COOKIE. Kept local here to
+// resolve effective workspace role without importing workspace.ts (avoids import cycle).
+const WORKSPACE_COOKIE = 'lucky_workspace';
 
 export type Session = { sub: number; email: string; role: string; name: string; employeeId?: number | null; isMastermind?: boolean };
 
@@ -14,6 +18,7 @@ export const ROLES = ['FOUNDER', 'LEADER', 'MEMBER', 'OWNER', 'ADMIN', 'MANAGER'
 export type Role = (typeof ROLES)[number];
 
 const ROLE_RANK: Record<string, number> = {
+  MASTERMIND: 9,
   FOUNDER: 5, OWNER: 5,
   LEADER: 3, ADMIN: 3, MANAGER: 3,
   MEMBER: 1, MEDIA_BUYER: 1, VIEWER: 1,
@@ -25,6 +30,51 @@ export function canViewAudit(role: string) { return (ROLE_RANK[role] || 0) >= RO
 export function isOwner(role: string) { return role === 'FOUNDER' || role === 'OWNER'; }
 export function hasAtLeast(role: string, min: Role) { return (ROLE_RANK[role] || 0) >= (ROLE_RANK[min] || 0); }
 export function canBypassWorkspace(session: Pick<Session, 'isMastermind'>) { return !!session.isMastermind; }
+
+// ── P-R1 (2026-08-02): effective workspace role ─────────────────────────────
+// RBAC source of truth = Membership.role for the ACTIVE workspace (decision R-D1).
+// User.role is NO LONGER used to gate workspace permissions (decision R-D3).
+// System-level super access = isMastermind (decision R-D3), never the role string.
+
+async function readActiveWorkspaceId(): Promise<number | null> {
+  const c = await cookies();
+  const raw = c.get(WORKSPACE_COOKIE)?.value;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+// Resolve the role the user effectively holds in their active workspace.
+// isMastermind → 'MASTERMIND' (system bypass). No membership → null (deny).
+export async function getEffectiveRole(session: Session): Promise<{ wsId: number | null; wsRole: string | null }> {
+  const wsId = await readActiveWorkspaceId();
+  if (session.isMastermind) return { wsId, wsRole: 'MASTERMIND' };
+  try {
+    if (wsId) {
+      const m = await prisma.membership.findUnique({
+        where: { userId_workspaceId: { userId: session.sub, workspaceId: wsId } },
+        select: { role: true },
+      });
+      if (m) return { wsId, wsRole: m.role };
+    }
+    // No valid active-workspace cookie → fall back to the user's default membership.
+    const def = await prisma.membership.findFirst({
+      where: { userId: session.sub },
+      orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
+      select: { workspaceId: true, role: true },
+    });
+    return def ? { wsId: def.workspaceId, wsRole: def.role } : { wsId: null, wsRole: null };
+  } catch {
+    return { wsId: null, wsRole: null };
+  }
+}
+
+// Effective-role permission gate. Use this instead of hasAtLeast(session.role, …).
+// MASTERMIND bypass; no active-workspace role → deny (fail-safe).
+export async function hasWsRole(session: Session, min: Role): Promise<boolean> {
+  if (session.isMastermind) return true;
+  const { wsRole } = await getEffectiveRole(session);
+  return wsRole ? hasAtLeast(wsRole, min) : false;
+}
 
 export async function signSession(session: Session) {
   return await new SignJWT({ ...session })
@@ -64,7 +114,7 @@ export async function requireSession(): Promise<Session> {
 
 export async function requireRole(min: Role): Promise<Session> {
   const s = await requireSession();
-  if (!hasAtLeast(s.role, min)) redirect('/dashboard');
+  if (!(await hasWsRole(s, min))) redirect('/dashboard');
   return s;
 }
 
@@ -75,7 +125,7 @@ export async function checkApiRole(min: Role): Promise<Session | Response> {
       status: 401, headers: { 'Content-Type': 'application/json' },
     });
   }
-  if (!hasAtLeast(s.role, min)) {
+  if (!(await hasWsRole(s, min))) {
     return new Response(JSON.stringify({ ok: false, error: 'forbidden', need: min }), {
       status: 403, headers: { 'Content-Type': 'application/json' },
     });
