@@ -57,7 +57,8 @@ export async function POST(req: Request) {
     role: user.role,
     name: user.name,
     employeeId: user.employeeId,
-    isMastermind: user.isMastermind,
+    // Never elevated at login — step-up only (see /settings/identity-reveal).
+    isMastermind: false,
   };
   const token = await signSession(session);
   await setSessionCookie(token);
