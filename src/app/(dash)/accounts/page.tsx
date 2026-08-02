@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleAccountsFilter } from '@/lib/access';
+import { withWorkspaceScope } from '@/lib/ws-scope';
 import AccountsFilter from './AccountsFilter';
 import AccountsTableClient from './AccountsTableClient';
 
@@ -33,7 +34,9 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
     } : {}),
   };
 
-  const [accounts, projects, employees, statusCounts, countryRows] = await Promise.all([
+  // P-B.2: scope all reads to the active workspace (extension). Also fixes the
+  // project/employee filter dropdowns which were unscoped (cross-workspace leak).
+  const [accounts, projects, employees, statusCounts, countryRows] = await withWorkspaceScope(session, () => Promise.all([
     prisma.googleAdsAccount.findMany({
       where, orderBy: { updatedAt: 'desc' },
       include: { loginEmail: { select: { loginEmail: true } }, project: { select: { name: true } }, assignedEmployee: { select: { name: true } }, _count: { select: { campaigns: true } } },
@@ -42,7 +45,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
     prisma.employee.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
     prisma.googleAdsAccount.groupBy({ by: ['computedStatus'], _count: true, where: baseWhere }),
     prisma.googleAdsAccount.groupBy({ by: ['country'], _count: true, where: { ...baseWhere, country: { not: null } }, orderBy: { _count: { country: 'desc' } } }),
-  ]);
+  ]));
   const countries = countryRows.map((r) => r.country).filter((c): c is string => !!c);
 
   const counts = Object.fromEntries(statusCounts.map((s) => [s.computedStatus || 'NO_DATA', s._count])) as Record<string, number>;

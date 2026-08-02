@@ -3,6 +3,7 @@ import { requireSession } from '@/lib/auth';
 import { parseLayout } from '@/lib/widgets';
 import { fetchWidgetData } from '@/lib/widget-data';
 import { visibleAccountsFilter } from '@/lib/access';
+import { withWorkspaceScope } from '@/lib/ws-scope';
 import DashboardGrid from './DashboardGrid';
 import TrendChart from '@/components/TrendChart';
 import Badge from '@/components/Badge';
@@ -40,7 +41,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // cross-workspace data. Scope all direct DB reads via visibleAccountsFilter.
   const accFilter = await visibleAccountsFilter(session);
 
-  const [widgetResults, metrics, metricsPrev, monitoring] = await Promise.all([
+  // P-B.2: scope all dashboard reads (incl. widgets) to the active workspace.
+  const [widgetResults, metrics, metricsPrev, monitoring] = await withWorkspaceScope(session, () => Promise.all([
     Promise.all(layout.map(async (id) => [id, await fetchWidgetData(id, session)] as const)),
     prisma.campaignDailyMetric.findMany({
       where: { AND: [{ date: { gte: startStr, lte: endStr } }, { campaign: { account: accFilter } }] },
@@ -55,7 +57,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       take: 12, orderBy: { lastUpdatedAt: 'desc' },
       include: { account: { select: { cid: true, accountName: true, currency: true, assignedEmployee: { select: { name: true } }, project: { select: { name: true } } } } },
     }),
-  ]);
+  ]));
 
   const dataMap: Record<string, unknown> = {};
   widgetResults.forEach(([id, data]) => { if (data !== null) dataMap[id] = data; });

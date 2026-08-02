@@ -10,21 +10,19 @@ import { getWsScope } from './ws-context';
 // switching (they query across workspaces by design).
 type ScopeBuilder = (wsId: number) => Record<string, unknown>;
 const WORKSPACE_SCOPE: Record<string, ScopeBuilder> = {
-  // Direct workspaceId column.
+  // Direct workspaceId column — ONLY models where workspaceId is NOT NULL and
+  // fully backfilled. Scoping a nullable/unbackfilled column would hide rows with
+  // NULL workspaceId. Nullable ones (AiInsight, AffiliateOffer, CommissionEntry,
+  // FundContribution, Expense, CampaignTopup, PrepaidCard) join in P-B.3 after a
+  // backfill migration.
   GoogleAdsAccount: (id) => ({ workspaceId: id }),
   Employee: (id) => ({ workspaceId: id }),
   Project: (id) => ({ workspaceId: id }),
   ApiKey: (id) => ({ workspaceId: id }),
-  AiInsight: (id) => ({ workspaceId: id }),
-  AffiliateOffer: (id) => ({ workspaceId: id }),
-  CommissionEntry: (id) => ({ workspaceId: id }),
   DailyRollup: (id) => ({ workspaceId: id }),
   DailyRollupByOffer: (id) => ({ workspaceId: id }),
-  FundContribution: (id) => ({ workspaceId: id }),
-  Expense: (id) => ({ workspaceId: id }),
-  CampaignTopup: (id) => ({ workspaceId: id }),
-  PrepaidCard: (id) => ({ workspaceId: id }),
-  // P-B.1: account-linked child models scoped via relation (no denormalised column).
+  // P-B.1: account-linked child models scoped via relation (account.workspaceId
+  // is NOT NULL → safe, and no denormalised column needed).
   Campaign: (id) => ({ account: { workspaceId: id } }),
   BillingSnapshot: (id) => ({ account: { workspaceId: id } }),
   CampaignDailyMetric: (id) => ({ campaign: { account: { workspaceId: id } } }),
