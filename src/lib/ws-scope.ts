@@ -11,9 +11,17 @@ import type { Session } from './auth';
 import { getEffectiveRole } from './auth';
 import { runWithWorkspace, runAsSystem } from './ws-context';
 import { getMastermindRootWorkspaceId } from './lpp-auth';
+import { getViewMode } from './view-mode';
 
 export async function withWorkspaceScope<T>(session: Session, fn: () => Promise<T>): Promise<T> {
-  if (session.isMastermind) return runAsSystem(fn);
+  if (session.isMastermind) {
+    // Honor the active data lens: 'all' → cross-workspace; 'mine'/'pool' → root only.
+    // ('pool' narrows to owner-less rows at the accounts filter, not here — the ALS
+    // extension is workspace-level, so at this layer it behaves like 'mine'.)
+    const view = await getViewMode(session);
+    if (view === 'all') return runAsSystem(fn);
+    return runWithWorkspace(await getMastermindRootWorkspaceId(), fn);
+  }
   const { wsId } = await getEffectiveRole(session);
   return runWithWorkspace(wsId ?? -1, fn);
 }
@@ -31,7 +39,11 @@ export async function writeWorkspaceId(session: Session): Promise<number> {
 // prod bundles). undefined = MASTERMIND (no filter / all workspaces); a number =
 // scope to that workspace; -1 = no active workspace (blocks all rows, fail-safe).
 export async function scopeWorkspaceId(session: Session): Promise<number | undefined> {
-  if (session.isMastermind) return undefined;
+  if (session.isMastermind) {
+    const view = await getViewMode(session);
+    if (view === 'all') return undefined;              // all workspaces
+    return await getMastermindRootWorkspaceId();        // 'mine'/'pool' → root only
+  }
   const { wsId } = await getEffectiveRole(session);
   return wsId ?? -1;
 }

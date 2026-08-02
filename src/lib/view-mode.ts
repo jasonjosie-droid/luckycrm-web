@@ -1,0 +1,24 @@
+import { cookies } from 'next/headers';
+import type { Session } from './auth';
+
+// Data lens for a system-elevated session. Lets the operator narrow what an otherwise
+// cross-workspace session reads:
+//   'all'  → every workspace (default; no scoping)
+//   'mine' → only the root workspace's own data
+//   'pool' → only the root workspace's unclaimed (owner-less) accounts
+// A non-elevated session always resolves to 'all' — the lens is a no-op for it, since
+// its normal per-workspace scoping already applies. The cookie is only ever honored
+// when isMastermind is true, so a stale/forged cookie changes nothing for a plain user.
+export type ViewMode = 'all' | 'mine' | 'pool';
+export const VIEW_MODE_COOKIE = 'lucky_viewmode';
+
+export function isViewMode(v: string): v is ViewMode {
+  return v === 'all' || v === 'mine' || v === 'pool';
+}
+
+export async function getViewMode(session: Pick<Session, 'isMastermind'>): Promise<ViewMode> {
+  if (!session.isMastermind) return 'all';
+  const c = await cookies();
+  const raw = c.get(VIEW_MODE_COOKIE)?.value ?? '';
+  return raw === 'mine' || raw === 'pool' ? raw : 'all';
+}

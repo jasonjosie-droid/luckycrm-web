@@ -17,11 +17,13 @@ export default function DashChrome({
   session,
   workspace,
   grantedHrefs = [],
+  viewMode,
   children,
 }: {
   session: { name: string; role: string; isMastermind?: boolean };
   workspace: ChromeWorkspace;
   grantedHrefs?: string[];
+  viewMode?: string;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -77,7 +79,7 @@ export default function DashChrome({
 
   return (
     <CurrencyModeProvider>
-      <AppBar session={session} workspace={workspace} onMenuClick={() => setRailOnly((v) => !v)} />
+      <AppBar session={session} workspace={workspace} viewMode={viewMode} onMenuClick={() => setRailOnly((v) => !v)} />
       <div className={`gag-shell ${railOnly ? 'rail-only' : ''}`}>
         <RailNav
           sections={sections}

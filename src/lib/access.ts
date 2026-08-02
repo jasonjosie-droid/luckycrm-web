@@ -3,12 +3,21 @@ import { prisma } from './db';
 import type { Session } from './auth';
 import { hasAtLeast, getEffectiveRole } from './auth';
 import { readWorkspaceCookie } from './workspace';
+import { getViewMode } from './view-mode';
+import { getMastermindRootWorkspaceId } from './lpp-auth';
 
 // P2 (2026-08-02): Adds workspace-scoped isolation on top of role-based filtering.
 // MASTERMIND bypass: sees all workspaces. Everyone else scoped to their active
 // workspace (from cookie, verified via membership).
+// P-D.2: an elevated session honors its data lens — 'all' → no ws filter; 'mine' →
+// root workspace; 'pool' → root workspace, owner-less (unclaimed) rows only.
 async function workspaceScopeFilter(session: Session): Promise<Prisma.GoogleAdsAccountWhereInput | null> {
-  if (session.isMastermind) return null; // no ws filter for MASTERMIND
+  if (session.isMastermind) {
+    const view = await getViewMode(session);
+    if (view === 'all') return null; // no ws filter — cross-workspace
+    const root = await getMastermindRootWorkspaceId();
+    return view === 'pool' ? { workspaceId: root, ownerUserId: null } : { workspaceId: root };
+  }
   const activeWs = await readWorkspaceCookie();
   if (!activeWs) return { id: { equals: -1 } }; // no active ws = block all
   const membership = await prisma.membership.findUnique({
@@ -70,7 +79,10 @@ export async function isCidVisible(session: Session, cid: string): Promise<boole
 // P2.C (2026-08-03): Employee/Project workspace filters. MASTERMIND bypass = {}.
 // Non-MASTERMIND: scope by active workspace cookie. No active ws → { id: -1 } sentinel.
 export async function visibleEmployeesFilter(session: Session): Promise<Prisma.EmployeeWhereInput> {
-  if (session.isMastermind) return {};
+  if (session.isMastermind) {
+    const view = await getViewMode(session);
+    return view === 'all' ? {} : { workspaceId: await getMastermindRootWorkspaceId() };
+  }
   const activeWs = await readWorkspaceCookie();
   if (!activeWs) return { id: { equals: -1 } };
   const membership = await prisma.membership.findUnique({
@@ -82,7 +94,10 @@ export async function visibleEmployeesFilter(session: Session): Promise<Prisma.E
 }
 
 export async function visibleProjectsFilter(session: Session): Promise<Prisma.ProjectWhereInput> {
-  if (session.isMastermind) return {};
+  if (session.isMastermind) {
+    const view = await getViewMode(session);
+    return view === 'all' ? {} : { workspaceId: await getMastermindRootWorkspaceId() };
+  }
   const activeWs = await readWorkspaceCookie();
   if (!activeWs) return { id: { equals: -1 } };
   const membership = await prisma.membership.findUnique({

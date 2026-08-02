@@ -7,14 +7,17 @@ import LiveIndicator from '@/components/LiveIndicator';
 import CommandPalette from '@/components/CommandPalette';
 import WorkspaceSwitcher from '@/components/WorkspaceSwitcher';
 import CurrencyToggle from '@/components/CurrencyToggle';
+import ViewModeSwitcher from './ViewModeSwitcher';
 
 export default function AppBar({
   session,
   workspace,
+  viewMode,
   onMenuClick,
 }: {
-  session: { name: string; role: string };
+  session: { name: string; role: string; isMastermind?: boolean };
   workspace: { id: number; name: string } | null;
+  viewMode?: string;
   onMenuClick: () => void;
 }) {
   const [dark, setDark] = useState(false);
@@ -49,6 +52,7 @@ export default function AppBar({
       </div>
       <div className="gag-appbar-mid">
         <WorkspaceSwitcher activeId={workspace?.id ?? null} activeName={workspace?.name ?? null} />
+        {session.isMastermind && <ViewModeSwitcher mode={viewMode ?? 'all'} />}
         <CommandPalette />
       </div>
       <div className="gag-appbar-actions">
