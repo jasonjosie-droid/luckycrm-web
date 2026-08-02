@@ -542,6 +542,14 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         accountData.currentThresholdAmount != null ||
         accountData.totalSpendAmount != null
       ) {
+        // AU4 (2026-08-02) — freeze USD at snapshot creation time.
+        // Rate + convRateAt come from the just-computed accountData (computeUsdFrozen ran above).
+        // balanceAmountUsd already computed; totalSpendAmountUsd computed inline from totalSpendAmount × rate.
+        const rate = accountData.convRateUsd as number | null;
+        const nativeTotalSpend = accountData.totalSpendAmount as number | null;
+        const totalSpendAmountUsd = (rate != null && nativeTotalSpend != null)
+          ? Number((nativeTotalSpend * rate).toFixed(6))
+          : null;
         await prisma.billingSnapshot.create({
           data: {
             accountId: account.id,
@@ -553,6 +561,11 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
             paymentMethodLast4: accountData.paymentMethodLast4 as string | null,
             paymentStatus: accountData.paymentStatus as string | null,
             billingDate: accountData.billingDate as string | null,
+            // AU4 — frozen USD fields:
+            convRateUsd:         rate,
+            convRateAt:          accountData.convRateAt as Date | null,
+            balanceAmountUsd:    accountData.balanceAmountUsd as number | null,
+            totalSpendAmountUsd: totalSpendAmountUsd,
           },
         });
       }

@@ -6,8 +6,9 @@ import AiInsightPanel from './AiInsightPanel';
 import RawPayloadCard from './RawPayloadCard';
 import AutoStats from '@/components/AutoStats';
 import MoneyStat from '@/components/MoneyStat';
+import BillingSnapshotTable from './BillingSnapshotTable';
 import { SpendTrendChart, ClicksImpressionsChart, BillingHistoryChart, CampaignCostBarChart } from '@/components/CidCharts';
-import { fmtMoney, fmtNumber, fmtPct, fmtDateTime, relTime } from '@/lib/format';
+import { fmtMoney, fmtNumber, fmtPct, relTime } from '@/lib/format';
 import { requireSession, canWrite } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
@@ -48,6 +49,10 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
       balanceAmount: s.balanceAmount,
       currentThresholdAmount: s.currentThresholdAmount,
       totalSpendAmount: s.totalSpendAmount,
+      // AU4 (2026-08-02) — USD-frozen columns for currency mode chart swap.
+      balanceAmountUsd: s.balanceAmountUsd,
+      totalSpendAmountUsd: s.totalSpendAmountUsd,
+      convRateUsd: s.convRateUsd,
     }));
 
   return (
@@ -152,25 +157,8 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
         extRawAt={account.extRawAt ? account.extRawAt.toISOString() : null}
       />
 
-      <div className="card overflow-hidden mt-6">
-        <div className="px-5 py-4 font-semibold" style={{ borderBottom: '1px solid var(--border)' }}>Billing snapshots gần nhất</div>
-        <table className="lp-table">
-          <thead><tr><th>Captured</th><th>Balance</th><th>Threshold</th><th>Total spend</th><th>Card</th><th>Payment</th></tr></thead>
-          <tbody>
-            {account.billingSnapshots.map((b) => (
-              <tr key={b.id}>
-                <td className="text-xs muted">{fmtDateTime(b.capturedAt)}</td>
-                <td className="font-mono">{fmtMoney(b.balanceAmount, account.currency)}</td>
-                <td className="font-mono">{fmtMoney(b.currentThresholdAmount, account.currency)}</td>
-                <td className="font-mono">{fmtMoney(b.totalSpendAmount, account.currency)}</td>
-                <td className="text-xs">{b.paymentMethodType ? `${b.paymentMethodType} •••• ${b.paymentMethodLast4}` : '—'}</td>
-                <td><Badge status={b.paymentStatus} /></td>
-              </tr>
-            ))}
-            {account.billingSnapshots.length === 0 && <tr><td colSpan={6} className="text-center muted py-6">Chưa có snapshot.</td></tr>}
-          </tbody>
-        </table>
-      </div>
+      {/* AU4 (2026-08-02) — snapshot table respects currency mode via BillingSnapshotTable client. */}
+      <BillingSnapshotTable snapshots={account.billingSnapshots} nativeCurrency={account.currency} />
     </div>
   );
 }

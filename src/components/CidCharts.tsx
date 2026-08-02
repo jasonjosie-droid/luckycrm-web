@@ -1,10 +1,27 @@
 'use client';
 
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, BarChart, Bar, Legend, AreaChart, Area } from 'recharts';
+import { useCurrencyMode } from '@/lib/currency-mode';
 
 type DailyMetric = { date: string; clicks: number; impressions: number; cost: number };
-type BillingSnap = { capturedAt: string; balanceAmount: number | null; currentThresholdAmount: number | null; totalSpendAmount: number | null };
+// Numeric fields accept unknown → Prisma Decimal | number | string all coerced via n() helper.
+type BillingSnap = {
+  capturedAt: string;
+  balanceAmount: unknown;
+  currentThresholdAmount: unknown;
+  totalSpendAmount: unknown;
+  // AU4 (2026-08-02) — USD-frozen at snapshot capture time (null if Wise fail or pre-AU4 snapshot).
+  balanceAmountUsd?: unknown;
+  totalSpendAmountUsd?: unknown;
+  convRateUsd?: unknown;
+};
 type Campaign = { campaignName: string; cost: number | null; clicks: number | null };
+
+function n(v: unknown): number {
+  if (v == null) return 0;
+  const x = Number(v);
+  return Number.isFinite(x) ? x : 0;
+}
 
 export function SpendTrendChart({ data }: { data: DailyMetric[] }) {
   if (data.length === 0) return <div className="text-xs muted py-8 text-center">Chưa có metric daily — chờ extension sync vài lần.</div>;
@@ -49,15 +66,32 @@ export function ClicksImpressionsChart({ data }: { data: DailyMetric[] }) {
 }
 
 export function BillingHistoryChart({ data }: { data: BillingSnap[] }) {
+  // AU4 (2026-08-02) — chart series respects currency mode. USD mode plots frozen
+  // USD values captured at snapshot time. Snapshots without USD (pre-AU4 backfill
+  // miss, or Wise fail) render as 0 in USD mode — dip in the line signals data gap.
+  const { mode } = useCurrencyMode();
   if (data.length === 0) return <div className="text-xs muted py-8 text-center">Chưa có billing snapshot — chờ extension capture data billing.</div>;
+
+  const usd = mode === 'usd';
   const series = data.map((s) => ({
     at: s.capturedAt.slice(0, 16).replace('T', ' '),
-    balance: s.balanceAmount || 0,
-    threshold: s.currentThresholdAmount || 0,
-    spend: s.totalSpendAmount || 0,
+    balance:   usd ? n(s.balanceAmountUsd)    : n(s.balanceAmount),
+    threshold: n(s.currentThresholdAmount), // no USD counterpart — always native
+    spend:     usd ? n(s.totalSpendAmountUsd) : n(s.totalSpendAmount),
+    // Expose native value in tooltip for USD mode (audit trail)
+    _rate:     s.convRateUsd,
   }));
+
+  // Count USD coverage — helps user understand if chart is trustworthy in USD mode
+  const usdCovered = data.filter((s) => s.balanceAmountUsd != null).length;
+  const usdMissing = data.length - usdCovered;
   return (
     <div style={{ width: '100%', height: 240 }}>
+      {usd && usdMissing > 0 && (
+        <div className="text-xs muted mb-1" style={{ color: '#dc2626' }}>
+          ⚠ {usdMissing}/{data.length} snapshots không có USD (pre-AU4 hoặc Wise fail) — sẽ hiện 0.
+        </div>
+      )}
       <ResponsiveContainer>
         <LineChart data={series} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -65,9 +99,9 @@ export function BillingHistoryChart({ data }: { data: BillingSnap[] }) {
           <YAxis stroke="var(--muted)" fontSize={10} />
           <Tooltip contentStyle={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }} />
           <Legend wrapperStyle={{ fontSize: 10 }} />
-          <Line type="monotone" dataKey="balance" stroke="#16a34a" strokeWidth={2} dot={false} name="Balance" />
-          <Line type="monotone" dataKey="threshold" stroke="#111111" strokeWidth={2} dot={false} strokeDasharray="4 4" name="Threshold" />
-          <Line type="monotone" dataKey="spend" stroke="#dc2626" strokeWidth={1.5} dot={false} name="Total spend" />
+          <Line type="monotone" dataKey="balance"   stroke="#16a34a" strokeWidth={2}   dot={false} name={usd ? 'Balance (USD)'      : 'Balance'} />
+          <Line type="monotone" dataKey="threshold" stroke="#111111" strokeWidth={2}   dot={false} strokeDasharray="4 4" name="Threshold (native)" />
+          <Line type="monotone" dataKey="spend"     stroke="#dc2626" strokeWidth={1.5} dot={false} name={usd ? 'Total spend (USD)'  : 'Total spend'} />
         </LineChart>
       </ResponsiveContainer>
     </div>

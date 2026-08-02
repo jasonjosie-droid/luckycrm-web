@@ -338,6 +338,15 @@ model BillingSnapshot {
   paymentStatus          String?
   billingDate            String?
   capturedAt             DateTime         @default(now())
+  // AU4 (2026-08-02) — historical USD lock at snapshot capture time.
+  // Rate + timestamp captured at ingest = immutable audit trail. Every USD amount
+  // below = native × convRateUsd computed at snapshot creation. Chart time-series
+  // in USD mode uses these frozen values (no per-render Wise API calls).
+  // hiddenLimit + currentThreshold have no USD conversion (no per-Wise value).
+  convRateUsd            Decimal?         @db.Decimal(14, 8)
+  convRateAt             DateTime?
+  balanceAmountUsd       Decimal?         @db.Decimal(18, 6)
+  totalSpendAmountUsd    Decimal?         @db.Decimal(18, 6)
 }
 
 model Alert {
