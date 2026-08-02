@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession } from '@/lib/auth';
 import { canImportMailResources, creatorAssignedRole } from '@/lib/mail-resource-acl';
+import { writeWorkspaceId } from '@/lib/ws-scope';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -34,6 +35,7 @@ export async function POST(req: Request) {
     if (Number.isFinite(val) && val > 0) labelPairs.push({ role: roleName, targetType: tt, id: val });
   }
 
+  const workspaceId = await writeWorkspaceId(session);
   let inserted = 0, updated = 0, assignmentsCreated = 0, skipped = 0;
   const errors: Array<{ row: number; error: string }> = [];
 
@@ -61,7 +63,7 @@ export async function POST(req: Request) {
         resourceId = existing.id;
         updated++;
       } else {
-        const created = await prisma.mailResource.create({ data: { ...data, email } });
+        const created = await prisma.mailResource.create({ data: { ...data, email, workspaceId } });
         resourceId = created.id;
         inserted++;
       }

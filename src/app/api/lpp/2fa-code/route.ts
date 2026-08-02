@@ -7,6 +7,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getSession } from '@/lib/auth';
 import { resolveLppToken, touchLppTokenTelemetry } from '@/lib/lpp-auth';
+import { readWorkspaceCookie } from '@/lib/workspace';
 import { ipFromHeaders } from '@/lib/rate-limit';
 import { totpAt } from '@/lib/totp';
 
@@ -34,27 +35,27 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: 'missing-lookup-params' }, { status: 400 });
   }
 
-  type Row = { id: number; email: string; profileName: string | null; totpSecret: string | null };
+  type Row = { id: number; email: string; profileName: string | null; totpSecret: string | null; workspaceId: number };
   let row: Row | null = null;
   let source: 'id' | 'email' | 'profileName' = 'email';
   if (mailResourceId) {
     row = await prisma.mailResource.findUnique({
       where: { id: mailResourceId },
-      select: { id: true, email: true, profileName: true, totpSecret: true },
+      select: { id: true, email: true, profileName: true, totpSecret: true, workspaceId: true },
     });
     source = 'id';
   }
   if (!row && email) {
     row = await prisma.mailResource.findUnique({
       where: { email },
-      select: { id: true, email: true, profileName: true, totpSecret: true },
+      select: { id: true, email: true, profileName: true, totpSecret: true, workspaceId: true },
     });
     source = 'email';
   }
   if (!row && profileName) {
     row = await prisma.mailResource.findFirst({
       where: { profileName },
-      select: { id: true, email: true, profileName: true, totpSecret: true },
+      select: { id: true, email: true, profileName: true, totpSecret: true, workspaceId: true },
     });
     source = 'profileName';
   }
@@ -65,6 +66,23 @@ export async function POST(req: Request) {
       triedEmail: email || null, triedProfile: profileName || null,
     }, { status: 404 });
   }
+
+  // go-live-3f X0 (2026-08-03): workspace boundary check. LPP token can only fetch
+  // TOTP for MailResource in the SAME workspace as the token. Session path checks
+  // active-workspace cookie (system-user bypass). Opaque 404 to not reveal existence.
+  if (lpp.authenticated) {
+    if (row.workspaceId !== lpp.workspaceId) {
+      return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+    }
+  } else if (session) {
+    if (!session.isSystem) {
+      const activeWs = await readWorkspaceCookie();
+      if (!activeWs || row.workspaceId !== activeWs) {
+        return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+      }
+    }
+  }
+
   if (!row.totpSecret) {
     return NextResponse.json({
       ok: false, error: 'no-secret', matchedEmail: row.email,

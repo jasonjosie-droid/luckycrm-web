@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession } from '@/lib/auth';
 import { buildMailResourceWhere, canImportMailResources, creatorAssignedRole } from '@/lib/mail-resource-acl';
+import { writeWorkspaceId } from '@/lib/ws-scope';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -38,8 +39,10 @@ export async function POST(req: Request) {
   const email = String(body?.email || '').trim().toLowerCase();
   if (!email) return NextResponse.json({ ok: false, error: 'email-required' }, { status: 400 });
   try {
+    const workspaceId = await writeWorkspaceId(session);
     const created = await prisma.mailResource.create({
       data: {
+        workspaceId,
         seller: body.seller || null,
         ownerName: body.ownerName || null,
         profileName: body.profileName || null,

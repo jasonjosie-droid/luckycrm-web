@@ -31,6 +31,7 @@ model Workspace {
   projects          Project[]
   apiKeys           ApiKey[]
   featureGrants     FeatureGrant[]
+  mailResources     MailResource[]
 }
 
 // Per-workspace opt-in access to a gated feature. Absence of a row = no access.
@@ -1254,6 +1255,10 @@ model CardAssignment {
 // Plaintext totpSecret per Jason approval (không encrypt at rest).
 model MailResource {
   id            Int      @id @default(autoincrement())
+  // go-live-3f X0 (2026-08-03): workspace scope. Backfill SYSTEM_ROOT then NOT NULL.
+  // Guard at /api/lpp/2fa-code prevents cross-tenant TOTP leak (G1).
+  workspaceId   Int
+  workspace     Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   seller        String?
   ownerName     String?
   profileName   String?
@@ -1271,6 +1276,7 @@ model MailResource {
   assignments MailResourceAssignment[]
 
   @@index([profileName])
+  @@index([workspaceId])
 }
 
 // MailResourceAssignment — RBAC label per resource (2026-07-31 P2).
