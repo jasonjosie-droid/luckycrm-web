@@ -12,9 +12,9 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const token = await prisma.lppToken.findUnique({ where: { id: tokenId } });
   if (!token) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
 
-  // Owner of token can revoke. Workspace FOUNDER/LEADER can revoke any member's token in their workspace. MASTERMIND bypass.
+  // Owner of token can revoke. Workspace FOUNDER/LEADER can revoke any member's token in their workspace. SYSTEM bypass.
   const isOwner = token.userId === session.sub;
-  let canRevoke = isOwner || session.isMastermind;
+  let canRevoke = isOwner || session.isSystem;
   if (!canRevoke) {
     const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId: session.sub, workspaceId: token.workspaceId } } });
     canRevoke = m?.role === 'FOUNDER' || m?.role === 'LEADER' || m?.role === 'OWNER' || m?.role === 'ADMIN';

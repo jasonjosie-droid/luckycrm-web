@@ -11,7 +11,7 @@ import { SpendTrendChart, ClicksImpressionsChart, BillingHistoryChart, CampaignC
 import { fmtMoney, fmtNumber, fmtPct, relTime } from '@/lib/format';
 import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
 import { visibleAccountsFilter } from '@/lib/access';
-import { recordProbe } from '@/lib/tripwire';
+import { recordProbe } from '@/lib/access-alert';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +20,7 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
   const { cid } = await params;
   // P-C (2026-08-02): fetch keyed by cid AND the full visibility filter (workspace
   // membership + role + ownership). Not-visible → notFound(), preventing CID
-  // enumeration + the cookie-spoof hole in the old raw-cookie check. MASTERMIND
+  // enumeration + the cookie-spoof hole in the old raw-cookie check. SYSTEM
   // filter resolves to {} → sees any cid.
   const accFilter = await visibleAccountsFilter(session);
   const [account, projects, employees] = await Promise.all([
@@ -38,7 +38,7 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
   if (!account) {
     // P-E: distinguish a probe (a real CID the caller can't see) from a nonexistent CID.
     // A raw (unscoped) count here is intentional — this page sets no ALS scope, so it
-    // reports existence across all workspaces. Only a hit → tripwire. MASTERMIND never
+    // reports existence across all workspaces. Only a hit → access alert. SYSTEM never
     // reaches this branch for a real CID (its filter resolves to {}).
     const exists = await prisma.googleAdsAccount.count({ where: { cid } });
     if (exists > 0) await recordProbe(session, { kind: 'CID_PROBE', target: cid });

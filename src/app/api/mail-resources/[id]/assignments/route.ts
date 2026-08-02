@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
   if (!(await canManageMailResources(session))) {
-    return NextResponse.json({ ok: false, error: 'forbidden', need: 'OWNER or MASTERMIND' }, { status: 403 });
+    return NextResponse.json({ ok: false, error: 'forbidden', need: 'OWNER or SYSTEM' }, { status: 403 });
   }
   const { id } = await ctx.params;
   const idNum = Number(id);
@@ -66,7 +66,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
 export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
   if (!(await canManageMailResources(session))) {
-    return NextResponse.json({ ok: false, error: 'forbidden', need: 'OWNER or MASTERMIND' }, { status: 403 });
+    return NextResponse.json({ ok: false, error: 'forbidden', need: 'OWNER or SYSTEM' }, { status: 403 });
   }
   const { id } = await ctx.params;
   const idNum = Number(id);

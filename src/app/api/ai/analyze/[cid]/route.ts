@@ -33,7 +33,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ cid: st
       createdById: session.sub,
       provider,
       // N1 — enable key governance resolver + audit trail.
-      // P-R3: pass EFFECTIVE workspace role (MASTERMIND for system super-user)
+      // P-R3: pass EFFECTIVE workspace role (SYSTEM for system super-user)
       // so the resolver's role gates match RBAC source of truth (R-D1/R6).
       session: { userId: session.sub, role: (await getEffectiveRole(session)).wsRole ?? '' },
       endpoint: `analyze/${cid}`,

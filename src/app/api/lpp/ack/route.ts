@@ -1,6 +1,6 @@
 // POST /api/lpp/ack — LPP ack a remote command execution. Migrated from
 // /api/extension/ack (P1e.2 2026-08-03). Auth: LppToken Bearer required
-// (stealth clients cannot ack — command routing tied to authenticated device).
+// (opaque clients cannot ack — command routing tied to authenticated device).
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';

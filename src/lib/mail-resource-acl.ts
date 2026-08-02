@@ -1,23 +1,23 @@
 // Mail Resource ACL helpers (2026-07-31 P2 → 2026-08-01 P2.7 cascade upward).
-// - MASTERMIND: see all.
+// - SYSTEM: see all.
 // - Others: rows có assignment userId=self OR user in same dept OR dept=self.dept.
 //   (Cascade upward: leader in same dept thấy staff assignment; owner thấy toàn dept.)
 // - Import + Create: allowed cho MỌI role. Auto-assign creator (userId=self, role mapped).
-// - Update/Delete: chỉ MASTERMIND + OWNER (change management).
+// - Update/Delete: chỉ SYSTEM + OWNER (change management).
 import { prisma } from '@/lib/db';
 import { getEffectiveRole, hasAtLeast, type Session } from '@/lib/auth';
 import type { Prisma } from '@prisma/client';
 
-// P-R2 (2026-08-02): permission = system (isMastermind) + effective workspace role
+// P-R2 (2026-08-02): permission = system (isSystem) + effective workspace role
 // (Membership.role of active ws), NOT global User.role. See decisions R-D1/R-D3.
 
-export function isMastermind(session: Session): boolean {
-  return !!session.isMastermind;
+export function isSystem(session: Session): boolean {
+  return !!session.isSystem;
 }
 
 // Ai được delete/rename tài nguyên? System super-user + FOUNDER (change management).
 export async function canManageMailResources(session: Session): Promise<boolean> {
-  if (session.isMastermind) return true;
+  if (session.isSystem) return true;
   const { wsRole } = await getEffectiveRole(session);
   return wsRole ? hasAtLeast(wsRole, 'FOUNDER') : false;
 }
@@ -29,7 +29,7 @@ export function canImportMailResources(_session: Session): boolean {
 
 // Map effective workspace role → MailResourceAssignment.assignedRole (auto-assign creator).
 export async function creatorAssignedRole(session: Session): Promise<'OWNER' | 'LEADER' | 'STAFF'> {
-  if (session.isMastermind) return 'OWNER';
+  if (session.isSystem) return 'OWNER';
   const { wsRole } = await getEffectiveRole(session);
   const r = wsRole ?? '';
   if (r === 'FOUNDER' || r === 'OWNER') return 'OWNER';
@@ -38,9 +38,9 @@ export async function creatorAssignedRole(session: Session): Promise<'OWNER' | '
 }
 
 // Trả về where clause để filter MailResource theo session.
-// MASTERMIND: no filter. Others: cascade upward theo dept.
+// SYSTEM: no filter. Others: cascade upward theo dept.
 export async function buildMailResourceWhere(session: Session, extra: Prisma.MailResourceWhereInput = {}): Promise<Prisma.MailResourceWhereInput> {
-  if (isMastermind(session)) return extra;
+  if (isSystem(session)) return extra;
 
   const emp = session.employeeId
     ? await prisma.employee.findUnique({

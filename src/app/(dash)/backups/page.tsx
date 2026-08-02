@@ -1,11 +1,11 @@
-import { requireMastermind, hasWsRole } from '@/lib/auth';
+import { requireSystem, hasWsRole } from '@/lib/auth';
 import { detectDbKind, listBackups, BACKUPS_DIR } from '@/lib/backup';
 import BackupsClient from './BackupsClient';
 
 export const dynamic = 'force-dynamic';
 
 export default async function BackupsPage() {
-  const session = await requireMastermind('/backups'); // system-identity only
+  const session = await requireSystem('/backups'); // system-identity only
   const items = await listBackups();
   const { kind, hint } = detectDbKind();
   return (

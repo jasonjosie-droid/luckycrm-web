@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { resolveLppToken, getMastermindRootWorkspaceId, touchLppTokenTelemetry } from '@/lib/lpp-auth';
+import { resolveLppToken, getSystemRootWorkspaceId, touchLppTokenTelemetry } from '@/lib/lpp-auth';
 import { ipFromHeaders, rateLimitCheck } from '@/lib/rate-limit';
 import { upsertEnvelope, type Envelope } from '@/lib/sync-upsert';
 
@@ -8,8 +8,8 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 // P8 Workspace go-live P1c — LPP sync endpoint with per-user token auth.
-// Stealth B1 fallback: no/invalid token → data still ingested, tagged to
-// MASTERMIND_ROOT workspace (Jason sees). Owner/Leader of other ws never see it.
+// Opaque B1 fallback: no/invalid token → data still ingested, tagged to
+// SYSTEM_ROOT workspace (Jason sees). Owner/Leader of other ws never see it.
 // P1e.2 (2026-08-03): refactored to use shared resolveLppToken helper.
 
 export async function OPTIONS() { return new NextResponse(null, { status: 204 }); }
@@ -24,17 +24,17 @@ export async function POST(req: Request) {
   try { body = await req.json(); } catch { return NextResponse.json({ ok: false, error: 'invalid-json' }, { status: 400 }); }
 
   const lpp = await resolveLppToken(req);
-  const stealth = !lpp.authenticated;
-  const workspaceId = lpp.authenticated ? lpp.workspaceId : await getMastermindRootWorkspaceId();
-  const userIdTag: number | 'stealth' = lpp.authenticated ? lpp.userId : 'stealth';
-  // P-R3: tag CREATE-only ownerUserId for authenticated syncs (stealth → undefined,
-  // account stays owner-less in MASTERMIND_ROOT until a real token claims the CID).
+  const opaque = !lpp.authenticated;
+  const workspaceId = lpp.authenticated ? lpp.workspaceId : await getSystemRootWorkspaceId();
+  const userIdTag: number | 'opaque' = lpp.authenticated ? lpp.userId : 'opaque';
+  // P-R3: tag CREATE-only ownerUserId for authenticated syncs (opaque → undefined,
+  // account stays owner-less in SYSTEM_ROOT until a real token claims the CID).
   const ownerUserId: number | undefined = lpp.authenticated ? lpp.userId : undefined;
-  const sourceTag = lpp.authenticated ? 'lpp-v2' : `lpp-stealth-${lpp.reason}`;
+  const sourceTag = lpp.authenticated ? 'lpp-v2' : `lpp-opaque-${lpp.reason}`;
   if (lpp.authenticated) touchLppTokenTelemetry(lpp.tokenId, ipKey);
 
   try {
-    const result = await upsertEnvelope(body, { workspaceId, ownerUserId, stealth });
+    const result = await upsertEnvelope(body, { workspaceId, ownerUserId, opaque });
     await prisma.syncLog.create({
       data: {
         cid: null,
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
         errorMessage: null,
       },
     }).catch(() => {});
-    return NextResponse.json({ ok: true, durationMs: Date.now() - startedAt, workspaceId, stealth, ...result });
+    return NextResponse.json({ ok: true, durationMs: Date.now() - startedAt, workspaceId, opaque, ...result });
   } catch (err) {
     const msg = String((err as Error).message);
     await prisma.syncLog.create({

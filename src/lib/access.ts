@@ -4,18 +4,18 @@ import type { Session } from './auth';
 import { hasAtLeast, getEffectiveRole } from './auth';
 import { readWorkspaceCookie } from './workspace';
 import { getViewMode } from './view-mode';
-import { getMastermindRootWorkspaceId } from './lpp-auth';
+import { getSystemRootWorkspaceId } from './lpp-auth';
 
 // P2 (2026-08-02): Adds workspace-scoped isolation on top of role-based filtering.
-// MASTERMIND bypass: sees all workspaces. Everyone else scoped to their active
+// SYSTEM bypass: sees all workspaces. Everyone else scoped to their active
 // workspace (from cookie, verified via membership).
 // P-D.2: an elevated session honors its data lens — 'all' → no ws filter; 'mine' →
 // root workspace; 'pool' → root workspace, owner-less (unclaimed) rows only.
 async function workspaceScopeFilter(session: Session): Promise<Prisma.GoogleAdsAccountWhereInput | null> {
-  if (session.isMastermind) {
+  if (session.isSystem) {
     const view = await getViewMode(session);
     if (view === 'all') return null; // no ws filter — cross-workspace
-    const root = await getMastermindRootWorkspaceId();
+    const root = await getSystemRootWorkspaceId();
     return view === 'pool' ? { workspaceId: root, ownerUserId: null } : { workspaceId: root };
   }
   const activeWs = await readWorkspaceCookie();
@@ -35,7 +35,7 @@ async function workspaceScopeFilter(session: Session): Promise<Prisma.GoogleAdsA
 //   MEMBER canViewTeam=true  → whole workspace (read-only; writes still role-gated).
 //   MEMBER canViewTeam=false → own data only: ownerUserId = self OR assigned to self.
 async function roleBasedFilter(session: Session): Promise<Prisma.GoogleAdsAccountWhereInput> {
-  if (session.isMastermind) return {};
+  if (session.isSystem) return {};
   const { wsId, wsRole } = await getEffectiveRole(session);
   if (wsRole && hasAtLeast(wsRole, 'LEADER')) return {};
   if (!wsId) return { id: { equals: -1 } };
@@ -54,7 +54,7 @@ export async function visibleAccountsFilter(session: Session): Promise<Prisma.Go
     workspaceScopeFilter(session),
     roleBasedFilter(session),
   ]);
-  if (wsFilter === null) return roleFilter; // MASTERMIND: role only
+  if (wsFilter === null) return roleFilter; // SYSTEM: role only
   // Combine wsFilter AND roleFilter. If role returns block sentinel, keep it.
   return { AND: [wsFilter, roleFilter] };
 }
@@ -76,12 +76,12 @@ export async function isCidVisible(session: Session, cid: string): Promise<boole
   return !!acc;
 }
 
-// P2.C (2026-08-03): Employee/Project workspace filters. MASTERMIND bypass = {}.
-// Non-MASTERMIND: scope by active workspace cookie. No active ws → { id: -1 } sentinel.
+// P2.C (2026-08-03): Employee/Project workspace filters. SYSTEM bypass = {}.
+// Non-SYSTEM: scope by active workspace cookie. No active ws → { id: -1 } sentinel.
 export async function visibleEmployeesFilter(session: Session): Promise<Prisma.EmployeeWhereInput> {
-  if (session.isMastermind) {
+  if (session.isSystem) {
     const view = await getViewMode(session);
-    return view === 'all' ? {} : { workspaceId: await getMastermindRootWorkspaceId() };
+    return view === 'all' ? {} : { workspaceId: await getSystemRootWorkspaceId() };
   }
   const activeWs = await readWorkspaceCookie();
   if (!activeWs) return { id: { equals: -1 } };
@@ -94,9 +94,9 @@ export async function visibleEmployeesFilter(session: Session): Promise<Prisma.E
 }
 
 export async function visibleProjectsFilter(session: Session): Promise<Prisma.ProjectWhereInput> {
-  if (session.isMastermind) {
+  if (session.isSystem) {
     const view = await getViewMode(session);
-    return view === 'all' ? {} : { workspaceId: await getMastermindRootWorkspaceId() };
+    return view === 'all' ? {} : { workspaceId: await getSystemRootWorkspaceId() };
   }
   const activeWs = await readWorkspaceCookie();
   if (!activeWs) return { id: { equals: -1 } };

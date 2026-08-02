@@ -6,16 +6,16 @@ import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
 
-// Stealth: to anyone who is not a system-identity holder this endpoint 404s, as if
-// it does not exist. Only User.isMastermind (DB, never in the JWT) may use it.
+// Opaque: to anyone who is not a system-identity holder this endpoint 404s, as if
+// it does not exist. Only User.isSystem (DB, never in the JWT) may use it.
 
 async function requireSysUser(session: { sub: number } | null) {
   if (!session) return null;
   const user = await prisma.user.findUnique({
     where: { id: session.sub },
-    select: { id: true, email: true, isMastermind: true, mastermindSecret: true },
+    select: { id: true, email: true, isSystem: true, systemStepUpSecret: true },
   });
-  return user?.isMastermind ? user : null;
+  return user?.isSystem ? user : null;
 }
 
 // GET → enrollment status. If not yet enrolled, returns a fresh pending secret the
@@ -24,13 +24,13 @@ export async function GET() {
   const session = await getSession();
   const user = await requireSysUser(session);
   if (!user) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
-  if (user.mastermindSecret) return NextResponse.json({ ok: true, enrolled: true });
+  if (user.systemStepUpSecret) return NextResponse.json({ ok: true, enrolled: true });
   const secret = generateSecretBase32();
   return NextResponse.json({ ok: true, enrolled: false, secret, otpauth: otpauthUrl(secret, user.email, 'Lucky CRM · SYS') });
 }
 
 // POST { code, secret? } → verify step-up TOTP, enroll on first use, then elevate the
-// current session (ephemeral isMastermind=true for ELEVATION_MS).
+// current session (ephemeral isSystem=true for ELEVATION_MS).
 export async function POST(req: Request) {
   const session = await getSession();
   const user = await requireSysUser(session);
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   const code = String(body?.code || '').trim();
   if (!code) return NextResponse.json({ ok: false, error: 'code-required' }, { status: 400 });
 
-  const secretB32 = user.mastermindSecret ? decryptSecret(user.mastermindSecret) : String(body?.secret || '').trim();
+  const secretB32 = user.systemStepUpSecret ? decryptSecret(user.systemStepUpSecret) : String(body?.secret || '').trim();
   if (!secretB32) return NextResponse.json({ ok: false, error: 'no-secret' }, { status: 400 });
   if (!verifyTotp(secretB32, code)) {
     await audit(session, { action: 'AUTH.STEP_UP_FAIL', target: 'user', targetId: user.id, ip: ipFromRequest(req) });
@@ -48,8 +48,8 @@ export async function POST(req: Request) {
   }
 
   // Persist the secret on first successful enrollment (encrypted, like totpSecret).
-  if (!user.mastermindSecret) {
-    await prisma.user.update({ where: { id: user.id }, data: { mastermindSecret: encryptSecret(secretB32) } });
+  if (!user.systemStepUpSecret) {
+    await prisma.user.update({ where: { id: user.id }, data: { systemStepUpSecret: encryptSecret(secretB32) } });
   }
 
   const token = await signSession(elevatedSession(session));
@@ -60,15 +60,15 @@ export async function POST(req: Request) {
 
 // DELETE → lock: drop the elevation immediately (re-sign the session with the elevated
 // flag stripped) without waiting for the ELEVATION_MS window to lapse. Only a session
-// that is CURRENTLY elevated can lock; anyone else 404s (stealth).
+// that is CURRENTLY elevated can lock; anyone else 404s (opaque).
 export async function DELETE(req: Request) {
   const session = await getSession();
-  if (!session?.isMastermind) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  if (!session?.isSystem) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
 
   // Strip the ephemeral elevation claims — back to a plain session.
   const { _elevExp, ...rest } = session;
   void _elevExp;
-  const token = await signSession({ ...rest, isMastermind: false });
+  const token = await signSession({ ...rest, isSystem: false });
   await setSessionCookie(token);
   await audit(session, { action: 'AUTH.STEP_DOWN', target: 'user', targetId: session.sub, ip: ipFromRequest(req) });
   return NextResponse.json({ ok: true, locked: true });

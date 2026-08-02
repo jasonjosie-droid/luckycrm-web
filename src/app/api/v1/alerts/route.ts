@@ -11,9 +11,9 @@ export async function GET(req: Request) {
   if (auth instanceof Response) return auth;
   const { searchParams } = new URL(req.url);
   const status = searchParams.get('status') || 'OPEN';
-  // P2.D: alerts scoped by CID list of caller's workspace. MASTERMIND bypass.
+  // P2.D: alerts scoped by CID list of caller's workspace. SYSTEM bypass.
   let cidFilter: { relatedCid?: { in: string[] } } = {};
-  if (!auth.isMastermind) {
+  if (!auth.isSystem) {
     const cids = await prisma.googleAdsAccount.findMany({ where: { workspaceId: auth.workspaceId }, select: { cid: true } });
     cidFilter = { relatedCid: { in: cids.map((a) => a.cid) } };
   }

@@ -34,7 +34,7 @@ const fields: readonly FieldDescriptor[] = [
     hint: 'MM/YY or ISO date' },
   { key: 'cvcEnc', label: 'CVC', category: 'auth', render: 'redact', pii: 'financial', encryption: 'aes-256-gcm', nullable: true,
     storage: { boundary: 'lkcrm', typedColumn: 'cvcEnc' },
-    hint: '⚠️ PCI-DSS 3.2.2 CẤM store CVC sau auth. Chỉ enable field này khi user (MASTERMIND) explicit override + compliance sign-off.' },
+    hint: '⚠️ PCI-DSS 3.2.2 CẤM store CVC sau auth. Chỉ enable field này khi user (SYSTEM) explicit override + compliance sign-off.' },
   { key: 'brand', label: 'Thương hiệu', category: 'meta', render: 'text', pii: 'none', encryption: 'none', nullable: true,
     storage: { boundary: 'lkcrm', typedColumn: 'brand' } },
   { key: 'status', label: 'Trạng thái', category: 'meta', render: 'text', pii: 'none', encryption: 'none', nullable: false,

@@ -7,10 +7,10 @@ import { prisma } from '../db';
 const NEW_THRESHOLD = 5;    // ≥5 offer mới → notify
 const DEAD_THRESHOLD = 3;   // ≥3 offer dead → notify
 
-// Notify tất cả MASTERMIND + OWNER khi crawl có biến động lớn.
+// Notify tất cả SYSTEM + OWNER khi crawl có biến động lớn.
 async function notifyAdmins(severity: 'info' | 'warning', title: string, body: string, link: string) {
   const admins = await prisma.user.findMany({
-    where: { role: { in: ['MASTERMIND', 'OWNER'] }, status: 'ACTIVE' },
+    where: { role: { in: ['SYSTEM', 'OWNER'] }, status: 'ACTIVE' },
     select: { id: true },
   });
   for (const u of admins) {

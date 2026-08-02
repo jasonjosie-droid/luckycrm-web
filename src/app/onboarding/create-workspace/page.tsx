@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function CreateWorkspaceOnboardingPage() {
   const session = await requireSession();
-  if (!session.isMastermind) {
+  if (!session.isSystem) {
     const founderMembership = await prisma.membership.findFirst({
       where: { userId: session.sub, role: { in: ['FOUNDER', 'OWNER'] } },
       select: { id: true },

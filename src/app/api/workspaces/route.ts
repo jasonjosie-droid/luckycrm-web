@@ -21,14 +21,14 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  // Only users with FOUNDER (or legacy OWNER) membership in ANY workspace, or MASTERMIND, can create workspaces.
-  if (!session.isMastermind) {
+  // Only users with FOUNDER (or legacy OWNER) membership in ANY workspace, or SYSTEM, can create workspaces.
+  if (!session.isSystem) {
     const founderMembership = await prisma.membership.findFirst({
       where: { userId: session.sub, role: { in: ['FOUNDER', 'OWNER'] } },
       select: { id: true },
     });
     if (!founderMembership) {
-      return NextResponse.json({ ok: false, error: 'not-authorized-to-create-workspace', hint: 'Chỉ FOUNDER (hoặc MASTERMIND) tạo được workspace mới.' }, { status: 403 });
+      return NextResponse.json({ ok: false, error: 'not-authorized-to-create-workspace', hint: 'Chỉ FOUNDER (hoặc SYSTEM) tạo được workspace mới.' }, { status: 403 });
     }
   }
 

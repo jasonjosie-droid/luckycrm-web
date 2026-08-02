@@ -3,7 +3,7 @@ import type { Session } from './auth';
 import { visibleAccountsFilter, visibleCidList } from './access';
 
 // P2.b (2026-08-02): all widgets now scope by workspace via visibleAccountsFilter
-// (respects MASTERMIND bypass). Sentinel `{ id: -1 }` returned by filter for
+// (respects SYSTEM bypass). Sentinel `{ id: -1 }` returned by filter for
 // no-active-workspace = query returns empty naturally.
 export async function fetchWidgetData(widgetId: string, session: Session) {
   switch (widgetId) {
@@ -19,8 +19,8 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
     }
     case 'stat-alerts-open': {
       const cids = await visibleCidList(session);
-      // P2.b.3 (2026-08-02): alerts với relatedCid=null (system-wide) chỉ MASTERMIND thấy.
-      // Non-MASTERMIND scoped chỉ theo CID list của workspace mình.
+      // P2.b.3 (2026-08-02): alerts với relatedCid=null (system-wide) chỉ SYSTEM thấy.
+      // Non-SYSTEM scoped chỉ theo CID list của workspace mình.
       const cidFilter = cids ? { relatedCid: { in: cids } } : {};
       const grouped = await prisma.alert.groupBy({
         by: ['severity'], where: { AND: [{ status: 'OPEN' }, cidFilter] }, _count: { _all: true },
@@ -47,8 +47,8 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
       return { total, active };
     }
     case 'stat-devices-online': {
-      // ExtensionDevice không có workspaceId (defer P2.c) — MASTERMIND only.
-      if (!session.isMastermind) return { total: 0, active: 0, restricted: true };
+      // ExtensionDevice không có workspaceId (defer P2.c) — SYSTEM only.
+      if (!session.isSystem) return { total: 0, active: 0, restricted: true };
       const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
       const [total, active] = await Promise.all([
         prisma.extensionDevice.count(),
@@ -78,8 +78,8 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
     }
     case 'chart-alerts-severity': {
       const cids = await visibleCidList(session);
-      // P2.b.3 (2026-08-02): alerts với relatedCid=null (system-wide) chỉ MASTERMIND thấy.
-      // Non-MASTERMIND scoped chỉ theo CID list của workspace mình.
+      // P2.b.3 (2026-08-02): alerts với relatedCid=null (system-wide) chỉ SYSTEM thấy.
+      // Non-SYSTEM scoped chỉ theo CID list của workspace mình.
       const cidFilter = cids ? { relatedCid: { in: cids } } : {};
       const grouped = await prisma.alert.groupBy({
         by: ['severity'], where: cidFilter, _count: { _all: true },
@@ -105,8 +105,8 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
     }
     case 'list-recent-alerts': {
       const cids = await visibleCidList(session);
-      // P2.b.3 (2026-08-02): alerts với relatedCid=null (system-wide) chỉ MASTERMIND thấy.
-      // Non-MASTERMIND scoped chỉ theo CID list của workspace mình.
+      // P2.b.3 (2026-08-02): alerts với relatedCid=null (system-wide) chỉ SYSTEM thấy.
+      // Non-SYSTEM scoped chỉ theo CID list của workspace mình.
       const cidFilter = cids ? { relatedCid: { in: cids } } : {};
       const items = await prisma.alert.findMany({
         where: { AND: [{ status: 'OPEN' }, cidFilter] }, orderBy: { firstSeenAt: 'desc' }, take: 10,
@@ -124,9 +124,9 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
       return { items: items.map((t) => ({ ...t, dueDate: t.dueDate?.toISOString() || null })) };
     }
     case 'list-overdue-tasks': {
-      // P2.b.3 hotfix: Task model chưa có workspaceId (defer P2.c). Non-MASTERMIND
-      // chỉ thấy overdue tasks assigned cho chính mình; MASTERMIND thấy all.
-      const scopeFilter = session.isMastermind
+      // P2.b.3 hotfix: Task model chưa có workspaceId (defer P2.c). Non-SYSTEM
+      // chỉ thấy overdue tasks assigned cho chính mình; SYSTEM thấy all.
+      const scopeFilter = session.isSystem
         ? {}
         : (session.employeeId ? { assignedEmployeeId: session.employeeId } : { id: -1 });
       const items = await prisma.task.findMany({
@@ -137,8 +137,8 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
       return { items: items.map((t) => ({ id: t.id, title: t.title, priority: t.priority, dueDate: t.dueDate?.toISOString() || null, assignee: t.assignedEmployee?.name || null })) };
     }
     case 'list-recent-syncs': {
-      // Sync activity is cross-tenant sensitive → MASTERMIND only.
-      if (!session.isMastermind) return { items: [], restricted: true };
+      // Sync activity is cross-tenant sensitive → SYSTEM only.
+      if (!session.isSystem) return { items: [], restricted: true };
       const items = await prisma.syncLog.findMany({
         orderBy: { startedAt: 'desc' }, take: 10,
         select: { id: true, deviceId: true, cid: true, source: true, status: true, recordsReceived: true, startedAt: true },

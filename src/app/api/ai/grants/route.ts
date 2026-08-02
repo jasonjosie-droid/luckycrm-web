@@ -41,9 +41,9 @@ export async function POST(req: Request) {
   if (!key || key.ownerUserId !== session.sub || key.revokedAt || key.scope !== 'delegatable') {
     return NextResponse.json({ ok: false, error: 'invalid-key (must own + not-revoked + delegatable scope)' }, { status: 400 });
   }
-  const grantee = await prisma.user.findUnique({ where: { id: granteeId }, select: { id: true, isMastermind: true } });
-  if (!grantee || grantee.isMastermind) {
-    return NextResponse.json({ ok: false, error: 'invalid-grantee (MASTERMIND không nhận cấp)' }, { status: 400 });
+  const grantee = await prisma.user.findUnique({ where: { id: granteeId }, select: { id: true, isSystem: true } });
+  if (!grantee || grantee.isSystem) {
+    return NextResponse.json({ ok: false, error: 'invalid-grantee (SYSTEM không nhận cấp)' }, { status: 400 });
   }
 
   const grant = await prisma.aiKeyGrant.upsert({

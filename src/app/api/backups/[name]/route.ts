@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { checkMastermindApi } from '@/lib/auth';
+import { checkSystemApi } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { backupStream, deleteBackup } from '@/lib/backup';
 import { Readable } from 'stream';
@@ -7,7 +7,7 @@ import { Readable } from 'stream';
 export const runtime = 'nodejs';
 
 export async function GET(req: Request, { params }: { params: Promise<{ name: string }> }) {
-  const _g = await checkMastermindApi(); if (_g instanceof Response) return _g; const session = _g;
+  const _g = await checkSystemApi(); if (_g instanceof Response) return _g; const session = _g;
   const { name } = await params;
   const stream = backupStream(name);
   if (!stream) return NextResponse.json({ ok: false, error: 'not-found-or-invalid' }, { status: 404 });
@@ -24,7 +24,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ name: st
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ name: string }> }) {
-  const _g = await checkMastermindApi(); if (_g instanceof Response) return _g; const session = _g;
+  const _g = await checkSystemApi(); if (_g instanceof Response) return _g; const session = _g;
   const { name } = await params;
   const result = await deleteBackup(name);
   await audit(session, { action: 'BACKUP.DELETE', target: 'backup', targetId: name, meta: result, ip: ipFromRequest(req) });

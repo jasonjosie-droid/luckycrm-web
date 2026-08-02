@@ -1,10 +1,10 @@
 // POST /api/lpp/sync/deep-sync — ingest deep-sync entity data. Migrated from
 // /api/extension/sync/deep-sync (P1e.2 2026-08-03). Auth: LppToken Bearer with
-// stealth B1 fallback (no token → MASTERMIND_ROOT workspace, per /api/lpp/sync).
+// opaque B1 fallback (no token → SYSTEM_ROOT workspace, per /api/lpp/sync).
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { resolveLppToken, getMastermindRootWorkspaceId, touchLppTokenTelemetry } from '@/lib/lpp-auth';
+import { resolveLppToken, getSystemRootWorkspaceId, touchLppTokenTelemetry } from '@/lib/lpp-auth';
 import { ipFromHeaders, rateLimitCheck } from '@/lib/rate-limit';
 import { ingestDeepSync, type DeepSyncEnvelope } from '@/lib/deep-sync-ingest';
 
@@ -20,8 +20,8 @@ export async function POST(req: Request) {
 
   const startedAt = Date.now();
   const lpp = await resolveLppToken(req);
-  const stealth = !lpp.authenticated;
-  const workspaceId = lpp.authenticated ? lpp.workspaceId : await getMastermindRootWorkspaceId();
+  const opaque = !lpp.authenticated;
+  const workspaceId = lpp.authenticated ? lpp.workspaceId : await getSystemRootWorkspaceId();
   if (lpp.authenticated) touchLppTokenTelemetry(lpp.tokenId, ipKey);
 
   let body: DeepSyncEnvelope;
@@ -37,8 +37,8 @@ export async function POST(req: Request) {
     const result = await ingestDeepSync(prisma, body);
     await prisma.syncLog.create({
       data: {
-        deviceId: `lpp-deep:${workspaceId}:${lpp.authenticated ? lpp.userId : 'stealth'}`,
-        source: stealth ? `lpp-deep-stealth-${lpp.authenticated ? '' : (lpp as { reason: string }).reason}` : 'lpp-deep-v2',
+        deviceId: `lpp-deep:${workspaceId}:${lpp.authenticated ? lpp.userId : 'opaque'}`,
+        source: opaque ? `lpp-deep-opaque-${lpp.authenticated ? '' : (lpp as { reason: string }).reason}` : 'lpp-deep-v2',
         endpoint: '/api/lpp/sync/deep-sync',
         status: 'success',
         recordsReceived: body.items.length,
@@ -50,15 +50,15 @@ export async function POST(req: Request) {
       ok: true,
       durationMs: Date.now() - startedAt,
       workspaceId,
-      stealth,
+      opaque,
       ...result,
     });
   } catch (err) {
     const msg = String((err as Error).message);
     await prisma.syncLog.create({
       data: {
-        deviceId: `lpp-deep:${workspaceId}:${lpp.authenticated ? lpp.userId : 'stealth'}`,
-        source: stealth ? `lpp-deep-stealth-${lpp.authenticated ? '' : (lpp as { reason: string }).reason}` : 'lpp-deep-v2',
+        deviceId: `lpp-deep:${workspaceId}:${lpp.authenticated ? lpp.userId : 'opaque'}`,
+        source: opaque ? `lpp-deep-opaque-${lpp.authenticated ? '' : (lpp as { reason: string }).reason}` : 'lpp-deep-v2',
         endpoint: '/api/lpp/sync/deep-sync',
         status: 'error',
         recordsReceived: 0,

@@ -9,9 +9,9 @@ export const dynamic = 'force-dynamic';
 export default async function UsersPage() {
   const session = await requireRole('ADMIN');
   // P2.C: users = global identity (no direct workspaceId). Scope via employee's workspace:
-  // non-MASTERMIND sees only users linked to an employee in their workspace + workspace members.
+  // non-SYSTEM sees only users linked to an employee in their workspace + workspace members.
   const [empFilter, activeWs] = await Promise.all([visibleEmployeesFilter(session), readWorkspaceCookie()]);
-  const usersWhere = session.isMastermind
+  const usersWhere = session.isSystem
     ? {}
     : {
         OR: [

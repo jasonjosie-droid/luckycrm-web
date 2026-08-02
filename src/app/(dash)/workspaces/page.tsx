@@ -12,8 +12,8 @@ export default async function WorkspacesPage() {
     resolveActiveWorkspace(session),
   ]);
 
-  const isMastermind = canBypassWorkspace(session);
-  const allWorkspaces = isMastermind
+  const isSystem = canBypassWorkspace(session);
+  const allWorkspaces = isSystem
     ? await prisma.workspace.findMany({
         orderBy: { createdAt: 'asc' },
         select: {
@@ -23,8 +23,8 @@ export default async function WorkspacesPage() {
       })
     : [];
 
-  // Only FOUNDER (any ws) or MASTERMIND can create new workspaces.
-  const founderMembership = isMastermind
+  // Only FOUNDER (any ws) or SYSTEM can create new workspaces.
+  const founderMembership = isSystem
     ? true
     : Boolean(await prisma.membership.findFirst({
         where: { userId: session.sub, role: { in: ['FOUNDER', 'OWNER'] } },
@@ -42,7 +42,7 @@ export default async function WorkspacesPage() {
         activeId={active?.id || null}
         memberships={memberships}
         allWorkspaces={allWorkspaces.map((w) => ({ ...w, createdAt: w.createdAt.toISOString(), memberCount: w._count.memberships }))}
-        isMastermind={isMastermind}
+        isSystem={isSystem}
         canCreate={founderMembership}
         currentUserId={session.sub}
       />

@@ -6,7 +6,7 @@
 //
 // SAFETY MODEL (fail-safe against BOTH leak and breakage):
 //   - No scope set (default)  → passthrough. Behaviour identical to pre-P-A.
-//   - runAsSystem()           → bypass (cross-workspace) for cron/sync/seed/MASTERMIND.
+//   - runAsSystem()           → bypass (cross-workspace) for cron/sync/seed/SYSTEM.
 //   - runWithWorkspace(id)    → scope every Tier-A read to workspace `id`.
 //
 // P-A ships this inert (nothing calls runWithWorkspace yet → passthrough everywhere).
@@ -16,7 +16,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 
 export type WsScope = {
   workspaceId: number | null; // active workspace to scope reads to (null when bypass)
-  bypass: boolean;            // true = system/MASTERMIND, no scoping
+  bypass: boolean;            // true = system/SYSTEM, no scoping
 };
 
 // Process-wide singleton. Next.js prod can duplicate a module across route bundles;
@@ -36,7 +36,7 @@ export function runWithWorkspace<T>(workspaceId: number, fn: () => T): T {
   return als.run({ workspaceId, bypass: false }, fn);
 }
 
-// Explicit cross-workspace access (cron jobs, LPP ingestion, seeds, MASTERMIND).
+// Explicit cross-workspace access (cron jobs, LPP ingestion, seeds, SYSTEM).
 export function runAsSystem<T>(fn: () => T): T {
   return als.run({ workspaceId: null, bypass: true }, fn);
 }

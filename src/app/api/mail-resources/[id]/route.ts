@@ -35,12 +35,12 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
   if (!(await canManageMailResources(session))) {
-    return NextResponse.json({ ok: false, error: 'forbidden', need: 'OWNER or MASTERMIND' }, { status: 403 });
+    return NextResponse.json({ ok: false, error: 'forbidden', need: 'OWNER or SYSTEM' }, { status: 403 });
   }
   const { id } = await ctx.params;
   const idNum = Number(id);
   if (!Number.isFinite(idNum)) return NextResponse.json({ ok: false, error: 'invalid-id' }, { status: 400 });
-  // Verify visible (non-mastermind must have assignment access)
+  // Verify visible (non-system must have assignment access)
   const existing = await findVisible(session, idNum);
   if (!existing) return NextResponse.json({ ok: false, error: 'not-found-or-forbidden' }, { status: 404 });
 
@@ -68,7 +68,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
 export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
   if (!(await canManageMailResources(session))) {
-    return NextResponse.json({ ok: false, error: 'forbidden', need: 'OWNER or MASTERMIND' }, { status: 403 });
+    return NextResponse.json({ ok: false, error: 'forbidden', need: 'OWNER or SYSTEM' }, { status: 403 });
   }
   const { id } = await ctx.params;
   const idNum = Number(id);

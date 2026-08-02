@@ -18,7 +18,7 @@ export async function GET() {
   const session = await requireSession();
   const accFilter = await visibleAccountsFilter(session);
   const cids = await visibleCidList(session);
-  // P2.b.3 (2026-08-02): alerts relatedCid=null = system-wide = MASTERMIND-only.
+  // P2.b.3 (2026-08-02): alerts relatedCid=null = system-wide = SYSTEM-only.
   const alertCidFilter = cids ? { relatedCid: { in: cids } } : {};
   const [accounts, campaigns, alerts] = await Promise.all([
     prisma.googleAdsAccount.findMany({

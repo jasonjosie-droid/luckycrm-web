@@ -1,17 +1,17 @@
 // N1 AI Key Resolver — walk the delegation chain to find an usable key for a user + provider.
 //
 // Ma trận cấp phát (memory [[project_lkcrm_ai_key_governance_v1]]):
-//   MASTERMIND: personal key only, không cấp, không thừa hưởng.
+//   SYSTEM: personal key only, không cấp, không thừa hưởng.
 //   OWNER/ADMIN/MANAGER (LEADER): personal + có thể cấp xuống.
 //   MEDIA_BUYER/VIEWER/STAFF: chỉ dùng key được cấp (enabled=true).
 //
-// Resolution order for a non-MASTERMIND user:
+// Resolution order for a non-SYSTEM user:
 //   1. Personal AiKey (not revoked) for the provider → use directly.
 //   2. AiKeyGrant WHERE granteeId = user AND enabled AND not revoked AND aiKey not revoked AND aiKey.provider = provider
 //      → pick first (order by grantedAt desc). Deleta multiple grants of same provider — first non-revoked wins.
-//   3. Falls back to env-level key (backward-compat with pre-N1 wiring). MASTERMIND-only in strict mode.
+//   3. Falls back to env-level key (backward-compat with pre-N1 wiring). SYSTEM-only in strict mode.
 //
-// Strict mode (LP_AI_KEY_STRICT=true): skip step 3 for non-MASTERMIND. Force per-user keys or 403.
+// Strict mode (LP_AI_KEY_STRICT=true): skip step 3 for non-SYSTEM. Force per-user keys or 403.
 
 import { prisma } from '@/lib/db';
 import { decryptKey } from './key-encryptor';
@@ -25,7 +25,7 @@ export type KeyResolution = {
   provider: AiProvider;
 };
 
-const OWNERS = new Set(['MASTERMIND', 'FOUNDER', 'OWNER', 'ADMIN', 'MANAGER', 'LEADER']);
+const OWNERS = new Set(['SYSTEM', 'FOUNDER', 'OWNER', 'ADMIN', 'MANAGER', 'LEADER']);
 // Note: LEADER not yet in existing role enum, but include forward-compat.
 
 export function canOwnAiKey(role: string): boolean {
@@ -33,7 +33,7 @@ export function canOwnAiKey(role: string): boolean {
 }
 
 export function canGrantAiKey(role: string): boolean {
-  // MASTERMIND is isolated — cannot grant.
+  // SYSTEM is isolated — cannot grant.
   return role === 'FOUNDER' || role === 'OWNER' || role === 'ADMIN' || role === 'MANAGER' || role === 'LEADER';
 }
 
@@ -65,9 +65,9 @@ export async function resolveKey(
     }
   }
 
-  // MASTERMIND: chỉ personal, không grant, không env.
-  if (session.role === 'MASTERMIND') {
-    throw makeMissingKeyError(provider, 'MASTERMIND phải cấu hình personal key riêng — không thừa hưởng từ ai khác.');
+  // SYSTEM: chỉ personal, không grant, không env.
+  if (session.role === 'SYSTEM') {
+    throw makeMissingKeyError(provider, 'SYSTEM phải cấu hình personal key riêng — không thừa hưởng từ ai khác.');
   }
 
   // Step 2 — Delegated key. Find first enabled grant.

@@ -3,14 +3,14 @@ import { prisma } from './db';
 import { findKeyByToken, hasScope, touchKey, type Scope } from './api-keys';
 import { ipFromHeaders } from './rate-limit';
 
-// P2.D (2026-08-03): API auth context now carries workspace scope + MASTERMIND flag.
-// Keys created by MASTERMIND users inherit isMastermind → bypass workspace scope
+// P2.D (2026-08-03): API auth context now carries workspace scope + SYSTEM flag.
+// Keys created by SYSTEM users inherit isSystem → bypass workspace scope
 // in downstream filters. Regular keys scoped to their workspaceId.
 export type ApiAuthContext = {
   keyId: number;
   scopes: string[];
   workspaceId: number;
-  isMastermind: boolean;
+  isSystem: boolean;
 };
 
 export async function requireApiKey(req: Request, required: Scope): Promise<ApiAuthContext | Response> {
@@ -24,16 +24,16 @@ export async function requireApiKey(req: Request, required: Scope): Promise<ApiA
   if (!hasScope(key.scopes, required)) return NextResponse.json({ ok: false, error: 'insufficient-scope', required }, { status: 403 });
   touchKey(key.id, ipFromHeaders(req)).catch(() => {});
 
-  // P2.D: resolve workspaceId + isMastermind from ApiKey + creator User.
+  // P2.D: resolve workspaceId + isSystem from ApiKey + creator User.
   const keyMeta = await prisma.apiKey.findUnique({
     where: { id: key.id },
     select: { workspaceId: true, createdBy: true },
   });
   if (!keyMeta) return NextResponse.json({ ok: false, error: 'key-metadata-missing' }, { status: 500 });
-  let isMastermind = false;
+  let isSystem = false;
   if (keyMeta.createdBy) {
-    const creator = await prisma.user.findUnique({ where: { id: keyMeta.createdBy }, select: { isMastermind: true } });
-    isMastermind = !!creator?.isMastermind;
+    const creator = await prisma.user.findUnique({ where: { id: keyMeta.createdBy }, select: { isSystem: true } });
+    isSystem = !!creator?.isSystem;
   }
-  return { keyId: key.id, scopes: key.scopes, workspaceId: keyMeta.workspaceId, isMastermind };
+  return { keyId: key.id, scopes: key.scopes, workspaceId: keyMeta.workspaceId, isSystem };
 }

@@ -1,4 +1,4 @@
-// GET  /api/crawler-tokens[?platform=xxx]     — list (MASTERMIND+OWNER)
+// GET  /api/crawler-tokens[?platform=xxx]     — list (SYSTEM+OWNER)
 // POST /api/crawler-tokens { platform, token, label } — add
 // PATCH { id, active } — toggle
 // DELETE ?id=xxx — remove
@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 async function guard() {
   const s = await getSession();
   if (!s) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
-  if (!s.isMastermind && !await hasWsRole(s, 'OWNER')) {
+  if (!s.isSystem && !await hasWsRole(s, 'OWNER')) {
     return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
   return { sub: s.sub };

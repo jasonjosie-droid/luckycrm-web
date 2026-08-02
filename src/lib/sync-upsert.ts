@@ -304,13 +304,13 @@ async function upsertGpmProfileGmailLink(
 }
 
 // P2 (2026-08-02): opts.workspaceId sets GoogleAdsAccount.workspaceId on CREATE only.
-// Existing accounts preserve their workspaceId — a stealth sync (or sync from
+// Existing accounts preserve their workspaceId — a opaque sync (or sync from
 // another workspace) of a known CID DOES NOT move it. Isolation for real ownership.
-// Callers MUST resolve workspaceId (see /api/lpp/sync stealth-B1 fallback to MASTERMIND_ROOT).
+// Callers MUST resolve workspaceId (see /api/lpp/sync opaque-B1 fallback to SYSTEM_ROOT).
 // If opts.workspaceId is undefined for a NEW CID row, upsert will throw (workspaceId is required).
-// P2.D (2026-08-03): opts.stealth flag — collision detection differentiates stealth (expected)
-// from real cross-workspace collision (logged to SyncLog for MASTERMIND audit).
-export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolean; deviceIdOverride?: string; workspaceId?: number; ownerUserId?: number; stealth?: boolean } = {}) {
+// P2.D (2026-08-03): opts.opaque flag — collision detection differentiates opaque (expected)
+// from real cross-workspace collision (logged to SyncLog for SYSTEM audit).
+export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolean; deviceIdOverride?: string; workspaceId?: number; ownerUserId?: number; opaque?: boolean } = {}) {
   if (!body?.items || !Array.isArray(body.items)) throw new Error('no-items');
 
   const deviceId = opts.deviceIdOverride || body.deviceId || 'unknown';
@@ -450,16 +450,16 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
       }
 
       // P2: workspaceId set on CREATE only. UPDATE preserves original owner
-      // (existing accounts never move workspace via sync — even stealth).
+      // (existing accounts never move workspace via sync — even opaque).
       // If new CID and no workspaceId opt provided, fail loudly so upstream fixes.
       const createData: Record<string, unknown> = { cid, ...cleanData, computedStatus: computed };
       if (opts.workspaceId != null) {
         createData.workspaceId = opts.workspaceId;
       } else {
-        // Fallback: attempt to look up MASTERMIND_ROOT id at runtime.
+        // Fallback: attempt to look up SYSTEM_ROOT id at runtime.
         // This branch executes only when caller forgets to pass workspaceId.
-        const root = await prisma.workspace.findUnique({ where: { slug: 'mastermind-root' }, select: { id: true } });
-        if (!root) throw new Error('workspaceId required and MASTERMIND_ROOT not seeded');
+        const root = await prisma.workspace.findUnique({ where: { slug: 'system-root' }, select: { id: true } });
+        if (!root) throw new Error('workspaceId required and SYSTEM_ROOT not seeded');
         createData.workspaceId = root.id;
       }
       // P-R3: ownerUserId set on CREATE only (like workspaceId). Re-sync of a known
@@ -468,16 +468,16 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
       // P2.D (2026-08-03): CID collision detection. If existing row has different
       // workspaceId than caller's — data still preserved for original owner (via
       // update NOT touching workspaceId), but log incident to SyncLog for audit.
-      // Skip logging for stealth syncs (expected pattern — MASTERMIND collect).
+      // Skip logging for opaque syncs (expected pattern — SYSTEM collect).
       const existing = await prisma.googleAdsAccount.findUnique({ where: { cid }, select: { workspaceId: true } });
-      if (existing && opts.workspaceId != null && existing.workspaceId !== opts.workspaceId && !opts.stealth) {
+      if (existing && opts.workspaceId != null && existing.workspaceId !== opts.workspaceId && !opts.opaque) {
         await prisma.syncLog.create({
           data: {
             source: 'lpp-cid-collision',
             deviceId: `attempted-ws-${opts.workspaceId}→owned-ws-${existing.workspaceId}`,
             cid,
             status: 'warning',
-            errorMessage: `CID ${cid} sync from workspace ${opts.workspaceId} rejected — CID owned by workspace ${existing.workspaceId}. Data preserved for original owner. Contact MASTERMIND to transfer ownership.`,
+            errorMessage: `CID ${cid} sync from workspace ${opts.workspaceId} rejected — CID owned by workspace ${existing.workspaceId}. Data preserved for original owner. Contact SYSTEM to transfer ownership.`,
             recordsReceived: 0,
           },
         }).catch(() => {});

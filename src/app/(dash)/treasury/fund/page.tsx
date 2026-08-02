@@ -10,7 +10,7 @@ export default async function FundPage() {
   const session = await requireSession();
 
   // P-B.3 fix: EXPLICIT workspace filter (reliable, no ALS dependency). A regular
-  // owner sees only their workspace; MASTERMIND (undefined) sees all. This includes
+  // owner sees only their workspace; SYSTEM (undefined) sees all. This includes
   // the summary/"data tổng" via cashFlowSummary({ workspaceId }).
   const ws = await scopeWorkspaceId(session);
   const [contributions, topups, withdrawals, summary] = await Promise.all([

@@ -1,5 +1,5 @@
 // GET  /api/schedule                   — list tất cả CrawlSchedule (view)
-// POST /api/schedule                   — upsert per platform (MASTERMIND+OWNER only)
+// POST /api/schedule                   — upsert per platform (SYSTEM+OWNER only)
 //        body: { platform, cadence, hourUtc, dayOfWeek, enabled }
 
 import { NextResponse } from 'next/server';
@@ -22,9 +22,9 @@ export async function GET() {
 export async function POST(req: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
-  const isMastermind = session.isMastermind;
-  if (!isMastermind && !await hasWsRole(session, 'OWNER')) {
-    return NextResponse.json({ ok: false, error: 'forbidden', need: 'MASTERMIND|OWNER' }, { status: 403 });
+  const isSystem = session.isSystem;
+  if (!isSystem && !await hasWsRole(session, 'OWNER')) {
+    return NextResponse.json({ ok: false, error: 'forbidden', need: 'SYSTEM|OWNER' }, { status: 403 });
   }
 
   const body = await req.json();

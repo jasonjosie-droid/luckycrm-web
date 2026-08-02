@@ -39,7 +39,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ code:
   const invite = await prisma.invite.findUnique({ where: { code } });
   if (!invite) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
 
-  if (!session.isMastermind) {
+  if (!session.isSystem) {
     const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId: session.sub, workspaceId: invite.workspaceId } } });
     const canManage = m?.role === 'FOUNDER' || m?.role === 'LEADER' || m?.role === 'OWNER' || m?.role === 'ADMIN';
     if (!canManage) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });

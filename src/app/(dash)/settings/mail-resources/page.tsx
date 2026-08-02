@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export default async function MailResourcesPage() {
   const session = await requireSession();
   // Jason 2026-08-01: mở cho MỌI role authenticated (cascade upward theo dept).
-  // Delete/edit vẫn hạn chế MASTERMIND + OWNER (canWrite prop).
+  // Delete/edit vẫn hạn chế SYSTEM + OWNER (canWrite prop).
 
   const where = await buildMailResourceWhere(session);
   const [items, users, departments] = await Promise.all([
@@ -38,7 +38,7 @@ export default async function MailResourcesPage() {
     }),
   ]);
 
-  const canWrite = session.isMastermind || (await hasWsRole(session, 'FOUNDER'));
+  const canWrite = session.isSystem || (await hasWsRole(session, 'FOUNDER'));
 
   return (
     <MailResourcesWorkspace

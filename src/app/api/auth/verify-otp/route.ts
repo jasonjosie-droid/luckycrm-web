@@ -21,7 +21,7 @@ export async function POST(req: Request) {
 
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { id: true, email: true, name: true, role: true, employeeId: true, emailVerified: true, isMastermind: true, status: true },
+    select: { id: true, email: true, name: true, role: true, employeeId: true, emailVerified: true, isSystem: true, status: true },
   });
   if (!user) {
     await auditAnon('AUTH.VERIFY_OTP_FAIL', { email, reason: 'no-user' }, ip);
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
     name: user.name,
     employeeId: user.employeeId,
     // Never elevated at login — step-up only (see /settings/identity-reveal).
-    isMastermind: false,
+    isSystem: false,
   };
   const token = await signSession(session);
   await setSessionCookie(token);

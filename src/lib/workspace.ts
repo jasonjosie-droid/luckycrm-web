@@ -48,10 +48,10 @@ export async function resolveActiveWorkspace(session: Session): Promise<Workspac
   if (cookieId) {
     const match = memberships.find((m) => m.workspace.id === cookieId);
     if (match) return { id: match.workspace.id, name: match.workspace.name, slug: match.workspace.slug, role: match.role };
-    // MASTERMIND bypass: cookie points to workspace user is not member of — allow with synthetic MASTERMIND role.
-    if (session.isMastermind) {
+    // SYSTEM bypass: cookie points to workspace user is not member of — allow with synthetic SYSTEM role.
+    if (session.isSystem) {
       const ws = await prisma.workspace.findUnique({ where: { id: cookieId } });
-      if (ws) return { id: ws.id, name: ws.name, slug: ws.slug, role: 'MASTERMIND' };
+      if (ws) return { id: ws.id, name: ws.name, slug: ws.slug, role: 'SYSTEM' };
     }
   }
   if (memberships.length === 0) return null;

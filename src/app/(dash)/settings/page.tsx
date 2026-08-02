@@ -3,7 +3,7 @@ import { requireSession, hasAtLeast, getEffectiveRole } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
-type Card = { href: string; icon: string; label: string; description: string; minRole?: 'MANAGER' | 'ADMIN' | 'OWNER'; mastermindOnly?: boolean };
+type Card = { href: string; icon: string; label: string; description: string; minRole?: 'MANAGER' | 'ADMIN' | 'OWNER'; systemOnly?: boolean };
 
 const GROUPS: Array<{ title: string; cards: Card[] }> = [
   {
@@ -52,7 +52,7 @@ const GROUPS: Array<{ title: string; cards: Card[] }> = [
   {
     title: 'Audit & vận hành',
     cards: [
-      { href: '/audit-log', icon: '📜', label: 'Audit log',   description: 'Tracking mọi hành động', mastermindOnly: true },
+      { href: '/audit-log', icon: '📜', label: 'Audit log',   description: 'Tracking mọi hành động', systemOnly: true },
       { href: '/api/health', icon: '❤️', label: 'Healthcheck', description: 'DB + provider status (JSON)' },
     ],
   },
@@ -63,9 +63,9 @@ const GROUPS: Array<{ title: string; cards: Card[] }> = [
     ],
   },
   {
-    title: 'MASTERMIND',
+    title: 'SYSTEM',
     cards: [
-      { href: '/settings/debug-playbook', icon: '🧪', label: 'Debug Playbook', description: 'Full-flow fix/upgrade/debug mọi panel — KISS scope narrow', mastermindOnly: true },
+      { href: '/settings/debug-playbook', icon: '🧪', label: 'Debug Playbook', description: 'Full-flow fix/upgrade/debug mọi panel — KISS scope narrow', systemOnly: true },
     ],
   },
 ];
@@ -74,7 +74,7 @@ export default async function SettingsPage() {
   const session = await requireSession();
   const role = (await getEffectiveRole(session)).wsRole ?? '';
 
-  const canSee = (card: Card) => (!card.mastermindOnly || session.isMastermind) && (!card.minRole || hasAtLeast(role, card.minRole));
+  const canSee = (card: Card) => (!card.systemOnly || session.isSystem) && (!card.minRole || hasAtLeast(role, card.minRole));
   const visibleGroups = GROUPS.map((g) => ({ ...g, cards: g.cards.filter(canSee) })).filter((g) => g.cards.length > 0);
 
   return (

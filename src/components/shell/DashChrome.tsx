@@ -20,14 +20,14 @@ export default function DashChrome({
   viewMode,
   children,
 }: {
-  session: { name: string; role: string; isMastermind?: boolean };
+  session: { name: string; role: string; isSystem?: boolean };
   workspace: ChromeWorkspace;
   grantedHrefs?: string[];
   viewMode?: string;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const sections = visibleSectionsForRole(session.role, !!session.isMastermind, grantedHrefs);
+  const sections = visibleSectionsForRole(session.role, !!session.isSystem, grantedHrefs);
 
   // Active section: sync với URL bằng useEffect (không compute trong render để tránh hydration mismatch)
   const [activeSection, setActiveSection] = useState<string>(() => sections[0]?.key || 'overview');

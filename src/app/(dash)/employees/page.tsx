@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export default async function EmployeesPage() {
   const session = await requireSession();
   // P-B.3 fix: explicit workspace filter (membership-validated, no ALS dependency).
-  // MASTERMIND (undefined) → all. Replaces the old cookie-spoofable raw-cookie filter.
+  // SYSTEM (undefined) → all. Replaces the old cookie-spoofable raw-cookie filter.
   const ws = await scopeWorkspaceId(session);
   const [employees, departments] = await Promise.all([
     prisma.employee.findMany({

@@ -129,7 +129,7 @@ export default function FundWorkspace({
   const [summary] = useState(initialSummary);
   const [saving, setSaving] = useState(false);
 
-  const canWrite = ['MASTERMIND', 'OWNER', 'ADMIN', 'MANAGER', 'LEADER'].includes(sessionRole);
+  const canWrite = ['SYSTEM', 'OWNER', 'ADMIN', 'MANAGER', 'LEADER'].includes(sessionRole);
 
   // ---- Column definitions ----
 

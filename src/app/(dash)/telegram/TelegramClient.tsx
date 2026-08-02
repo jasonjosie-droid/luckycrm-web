@@ -69,7 +69,7 @@ export default function TelegramClient({ initial, projects, envConfigured }: { i
           <select className="lp-input" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
             <option value="DEFAULT">DEFAULT (mọi alert)</option>
             <option value="PROJECT">PROJECT</option>
-            <option value="SECURITY">SECURITY (tripwire riêng)</option>
+            <option value="SECURITY">SECURITY (access alert riêng)</option>
           </select>
           {form.kind === 'PROJECT' ? (
             <select className="lp-input" value={form.projectId} onChange={(e) => setForm({ ...form, projectId: e.target.value })}>
@@ -121,7 +121,7 @@ export default function TelegramClient({ initial, projects, envConfigured }: { i
           <li>Quay lại đây → Thêm config → Test.</li>
         </ol>
         <p className="muted mt-3">
-          <b>SECURITY</b>: kênh riêng cho tripwire (cảnh báo khi có người mò CID lạ hoặc route ẩn).
+          <b>SECURITY</b>: kênh riêng cho access alert (cảnh báo khi có người mò CID lạ hoặc route ẩn).
           Dùng một chat riêng chỉ mình bạn — cảnh báo bảo mật sẽ <b>không</b> gửi vào kênh alert chung của team.
         </p>
       </div>

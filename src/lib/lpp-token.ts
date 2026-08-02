@@ -28,4 +28,4 @@ export function extractBearerToken(req: Request): string | null {
   return m ? m[1].trim() : null;
 }
 
-export const MASTERMIND_ROOT_SLUG = 'mastermind-root';
+export const SYSTEM_ROOT_SLUG = 'system-root';

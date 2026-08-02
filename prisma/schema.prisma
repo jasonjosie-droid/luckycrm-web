@@ -11,7 +11,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Role values: MASTERMIND (bypass workspace), OWNER, ADMIN, MANAGER, MEDIA_BUYER, VIEWER, STAFF
+// Role values: SYSTEM (bypass workspace), OWNER, ADMIN, MANAGER, MEDIA_BUYER, VIEWER, STAFF
 // AccountStatus values: OK, WARNING, PAYMENT_DUE_SOON, PAYMENT_ISSUE, SUSPENDED, LIMITED, NO_DATA, SYNC_ERROR
 
 model Workspace {
@@ -70,7 +70,7 @@ model User {
   name               String
   role               String                   @default("MEMBER")
   emailVerified      Boolean                  @default(false)
-  isMastermind       Boolean                  @default(false)
+  isSystem       Boolean                  @default(false) @map("isMastermind")
   systemRoleActive   Boolean                  @default(false)
   memberships        Membership[]
   status             String                   @default("ACTIVE")
@@ -80,9 +80,9 @@ model User {
   totpEnabled        Boolean                  @default(false)
   totpBackupCodes    String?
   totpEnabledAt      DateTime?
-  // P-D (2026-08-02): step-up TOTP secret for MASTERMIND elevation. SEPARATE from
+  // P-D (2026-08-02): step-up TOTP secret for SYSTEM elevation. SEPARATE from
   // totpSecret (login 2FA) — a leaked login 2FA must not unlock the super-role.
-  mastermindSecret   String?
+  systemStepUpSecret   String?                  @map("mastermindSecret")
   dashboardLayout    String?
   createdAt          DateTime                 @default(now())
   updatedAt          DateTime                 @updatedAt
@@ -242,8 +242,8 @@ model GoogleAdsAccount {
   id                     Int         @id @default(autoincrement())
   // P2 (2026-08-02): workspaceId NOT NULL after backfill migration.
   // Data-layer tagging for multi-tenant isolation. Preserved on update
-  // (upsertEnvelope sets on CREATE only — stealth sync of known CID
-  // doesn't move it to MASTERMIND_ROOT).
+  // (upsertEnvelope sets on CREATE only — opaque sync of known CID
+  // doesn't move it to SYSTEM_ROOT).
   workspaceId            Int
   workspace              Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   cid                    String      @unique
@@ -659,8 +659,8 @@ model ApiKey {
   scopes      String
   createdBy   Int?
   // P2.D (2026-08-03): NOT NULL after backfill. API keys scoped by workspace.
-  // Keys created by MASTERMIND users bypass workspace scope at runtime via
-  // User.isMastermind check in requireApiKey (api-auth.ts).
+  // Keys created by SYSTEM users bypass workspace scope at runtime via
+  // User.isSystem check in requireApiKey (api-auth.ts).
   workspaceId Int
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   lastUsedAt  DateTime?
@@ -1077,7 +1077,7 @@ model DailyRollupByOffer {
 
 // ─── N1 AI Key Governance (2026-07-30) ─────────────────────────────────
 // User-scoped AI keys với delegation chain.
-// Ma trận: MASTERMIND own only (no grant), OWNER/LEADER/MANAGER own + grant, STAFF/VIEWER/MEDIA_BUYER only receive.
+// Ma trận: SYSTEM own only (no grant), OWNER/LEADER/MANAGER own + grant, STAFF/VIEWER/MEDIA_BUYER only receive.
 // Reference: memory [[project_lkcrm_ai_key_governance_v1]].
 
 model AiKey {
@@ -1250,7 +1250,7 @@ model CardAssignment {
 }
 
 // MailResource — quản lý tập trung tài nguyên Gmail + 2FA (thay Google Sheet "Mail").
-// A2 KISS 2026-07-31: KHÔNG scope workspaceId — MASTERMIND-only quản. License/DeviceID/OAuth defer sau.
+// A2 KISS 2026-07-31: KHÔNG scope workspaceId — SYSTEM-only quản. License/DeviceID/OAuth defer sau.
 // Plaintext totpSecret per Jason approval (không encrypt at rest).
 model MailResource {
   id            Int      @id @default(autoincrement())
@@ -1276,7 +1276,7 @@ model MailResource {
 // MailResourceAssignment — RBAC label per resource (2026-07-31 P2).
 // targetType='USER' → userId (assignedRole = OWNER|LEADER|STAFF)
 // targetType='DEPT' → departmentId (assignedRole = DEPT)
-// User X thấy row X = MASTERMIND | có assignment userId=X.id | dept of X's employee.
+// User X thấy row X = SYSTEM | có assignment userId=X.id | dept of X's employee.
 // UNIQUE: mỗi (resource, role, user/dept) chỉ 1 record để tránh double-assign.
 model MailResourceAssignment {
   id             Int          @id @default(autoincrement())
@@ -1300,7 +1300,7 @@ model MailResourceAssignment {
 // P7 CRAWLER FOUNDATION (2026-08-01)
 // Affiliate Discovery + Ads Transparency Spy + Bulk Campaign Generator suite
 // Ported from LuckyAds v0.32.50 + cybercoms-crawler v2.1.0
-// Role gate: MASTERMIND|OWNER|ADMIN|MANAGER = trigger, others = view
+// Role gate: SYSTEM|OWNER|ADMIN|MANAGER = trigger, others = view
 // ─────────────────────────────────────────────────────────────────────────────
 
 // AffiliateProgram — offer discovered từ platform (Rewardful/GoAffPro/UpPromote)

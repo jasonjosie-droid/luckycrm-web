@@ -3,7 +3,7 @@ import { sendTelegram } from './telegram';
 import { audit } from './audit';
 import type { Session } from './auth';
 
-// ── Access tripwire ─────────────────────────────────────────────────────────
+// ── Access alert ────────────────────────────────────────────────────────────
 // Records enumeration/probe attempts (guessing a CID outside your scope, or hitting
 // a system-only route) to the audit log, and fires a Telegram alert to a PRIVATE
 // security channel — never the shared business-alert channel, so the monitoring is
@@ -21,10 +21,10 @@ const ENV_SECURITY_CHAT = process.env.TELEGRAM_SECURITY_CHAT_ID || '';
 
 // Process-wide throttle map (pinned to globalThis so a duplicated module bundle in
 // Next prod shares one instance — same pattern as ws-context's ALS).
-const g = globalThis as unknown as { __tripwireSentAt?: Map<string, number> };
-const sentAt: Map<string, number> = g.__tripwireSentAt ?? (g.__tripwireSentAt = new Map());
+const g = globalThis as unknown as { __accessAlertSentAt?: Map<string, number> };
+const sentAt: Map<string, number> = g.__accessAlertSentAt ?? (g.__accessAlertSentAt = new Map());
 
-export async function dispatchSecurityTripwire(text: string): Promise<void> {
+export async function dispatchSecurityAlert(text: string): Promise<void> {
   const targets: Array<{ botToken: string; chatId: string }> = [];
   if (ENV_TOKEN && ENV_SECURITY_CHAT) targets.push({ botToken: ENV_TOKEN, chatId: ENV_SECURITY_CHAT });
   try {
@@ -62,11 +62,11 @@ export async function recordProbe(
   if (isThrottled(`${session.sub}:${opts.kind}`)) return;
   const label = opts.kind === 'CID_PROBE' ? 'CID enumeration' : 'Restricted route probe';
   const text = [
-    `🚨 <b>Tripwire — ${label}</b>`,
+    `🚨 <b>Access alert — ${label}</b>`,
     `User: ${escapeHtml(session.email)} (id ${session.sub})`,
     `Target: <code>${escapeHtml(opts.target)}</code>`,
   ].join('\n');
-  await dispatchSecurityTripwire(text).catch(() => {});
+  await dispatchSecurityAlert(text).catch(() => {});
 }
 
 function escapeHtml(s: string) {

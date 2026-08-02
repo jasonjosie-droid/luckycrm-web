@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function IdentityRevealPage() {
   const session = await requireSession();
-  const user = await prisma.user.findUnique({ where: { id: session.sub }, select: { isMastermind: true } });
-  if (!user?.isMastermind) notFound(); // stealth — non-holders get a plain 404
-  return <IdentityRevealClient elevated={!!session.isMastermind} elevExp={session._elevExp ?? null} />;
+  const user = await prisma.user.findUnique({ where: { id: session.sub }, select: { isSystem: true } });
+  if (!user?.isSystem) notFound(); // opaque — non-holders get a plain 404
+  return <IdentityRevealClient elevated={!!session.isSystem} elevExp={session._elevExp ?? null} />;
 }

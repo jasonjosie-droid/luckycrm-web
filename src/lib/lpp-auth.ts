@@ -1,9 +1,9 @@
 import { prisma } from './db';
-import { extractBearerToken, hashLppToken, MASTERMIND_ROOT_SLUG } from './lpp-token';
+import { extractBearerToken, hashLppToken, SYSTEM_ROOT_SLUG } from './lpp-token';
 
 // P1e.2 (2026-08-03): Shared LppToken resolver used by /api/lpp/* endpoints.
 // Returns either { authenticated: true, ... } or { authenticated: false, reason }.
-// Endpoints handle authentication requirement themselves — some (sync) allow stealth
+// Endpoints handle authentication requirement themselves — some (sync) allow opaque
 // fallback, others (ack, stream, 2fa-code) reject unauthenticated calls.
 
 export type LppTokenResolved =
@@ -24,9 +24,9 @@ export async function resolveLppToken(req: Request): Promise<LppTokenResolved> {
   return { authenticated: true, userId: token.userId, workspaceId: token.workspaceId, tokenId: token.id };
 }
 
-export async function getMastermindRootWorkspaceId(): Promise<number> {
-  const root = await prisma.workspace.findUnique({ where: { slug: MASTERMIND_ROOT_SLUG }, select: { id: true } });
-  if (!root) throw new Error('MASTERMIND_ROOT workspace not seeded');
+export async function getSystemRootWorkspaceId(): Promise<number> {
+  const root = await prisma.workspace.findUnique({ where: { slug: SYSTEM_ROOT_SLUG }, select: { id: true } });
+  if (!root) throw new Error('SYSTEM_ROOT workspace not seeded');
   return root.id;
 }
 

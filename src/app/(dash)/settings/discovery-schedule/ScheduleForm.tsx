@@ -50,7 +50,7 @@ export default function ScheduleForm() {
   return (
     <div style={{ padding: 24, maxWidth: 1000, margin: '0 auto', fontFamily: 'system-ui, sans-serif' }}>
       <h1 style={{ fontSize: 24, marginBottom: 8 }}>⏰ Discovery Schedule</h1>
-      <p style={{ color: '#666', marginBottom: 24 }}>MASTERMIND + OWNER cấu hình cadence per platform. Cron chạy `/api/cron/discovery` mỗi 5min sẽ trigger job theo lịch.</p>
+      <p style={{ color: '#666', marginBottom: 24 }}>SYSTEM + OWNER cấu hình cadence per platform. Cron chạy `/api/cron/discovery` mỗi 5min sẽ trigger job theo lịch.</p>
 
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
         <thead>

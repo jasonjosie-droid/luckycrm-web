@@ -53,9 +53,9 @@ export const PERMISSION_CATALOG: PermissionDef[] = [
 
   // CRAWLER (P7 Foundation, 2026-08-01)
   { key: 'crawl.view',            group: 'CRAWLER',   label: 'Xem crawl / affiliate / spy result' },
-  { key: 'crawl.trigger',         group: 'CRAWLER',   label: 'Trigger crawl / spy scan / bulk campaign gen', description: 'MASTERMIND + OWNER + ADMIN + MANAGER' },
-  { key: 'crawl.schedule_edit',   group: 'CRAWLER',   label: 'Sửa Discovery Schedule (cadence per platform)', description: 'MASTERMIND + OWNER only' },
-  { key: 'crawl.proxy_manage',    group: 'CRAWLER',   label: 'Quản lý Proxy Pool', description: 'MASTERMIND + OWNER only' },
+  { key: 'crawl.trigger',         group: 'CRAWLER',   label: 'Trigger crawl / spy scan / bulk campaign gen', description: 'SYSTEM + OWNER + ADMIN + MANAGER' },
+  { key: 'crawl.schedule_edit',   group: 'CRAWLER',   label: 'Sửa Discovery Schedule (cadence per platform)', description: 'SYSTEM + OWNER only' },
+  { key: 'crawl.proxy_manage',    group: 'CRAWLER',   label: 'Quản lý Proxy Pool', description: 'SYSTEM + OWNER only' },
 ];
 
 export const ROLE_DEFAULTS: Record<string, Set<string>> = {

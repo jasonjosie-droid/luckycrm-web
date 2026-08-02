@@ -1,5 +1,5 @@
 // GAG shell navigation data — 8 section × 40+ items (LKCRM + P7-P10 shipped 2026-08-01).
-// Role gate FIX: adminOnly includes MASTERMIND (was excluded — critical bug).
+// Role gate FIX: adminOnly includes SYSTEM (was excluded — critical bug).
 
 import type { IconName } from './icons';
 import { GATED_HREFS } from '@/lib/features';
@@ -8,7 +8,7 @@ export type NavItem = {
   href: string;
   label: string;
   badge?: 'NEW' | 'dot';
-  mastermindOnly?: boolean;  // P-D: hidden from everyone but the system identity
+  systemOnly?: boolean;  // P-D: hidden from everyone but the system identity
 };
 
 export type NavSection = {
@@ -16,7 +16,7 @@ export type NavSection = {
   icon: IconName;
   label: string;
   items: NavItem[];
-  adminOnly?: boolean;    // MASTERMIND + OWNER + ADMIN only
+  adminOnly?: boolean;    // SYSTEM + OWNER + ADMIN only
 };
 
 export const SECTIONS: NavSection[] = [
@@ -107,23 +107,23 @@ export const SECTIONS: NavSection[] = [
       { href: '/security', label: 'Security (2FA)' },
       { href: '/users', label: 'Users' },
       { href: '/permissions', label: 'Permissions' },
-      { href: '/audit-log', label: 'Audit log', mastermindOnly: true },
-      { href: '/devices', label: 'Devices', mastermindOnly: true },
-      { href: '/backups', label: 'DB backups', mastermindOnly: true },
-      { href: '/settings/feature-access', label: 'Feature access', mastermindOnly: true },
+      { href: '/audit-log', label: 'Audit log', systemOnly: true },
+      { href: '/devices', label: 'Devices', systemOnly: true },
+      { href: '/backups', label: 'DB backups', systemOnly: true },
+      { href: '/settings/feature-access', label: 'Feature access', systemOnly: true },
       { href: '/workspaces', label: 'Workspaces' },
     ],
   },
 ];
 
-// Role gate: MASTERMIND/FOUNDER/LEADER (or legacy OWNER/ADMIN/MANAGER during migration).
-// P-D: mastermindOnly items are filtered out unless isMastermind (respects elevation).
+// Role gate: SYSTEM/FOUNDER/LEADER (or legacy OWNER/ADMIN/MANAGER during migration).
+// P-D: systemOnly items are filtered out unless isSystem (respects elevation).
 // Gated feature hrefs (GATED_HREFS) are hidden unless the workspace was granted them
 // (grantedHrefs) or the session is the system identity. grantedHrefs already includes
-// every gated href when isMastermind, but we also keep the isMastermind shortcut so a
+// every gated href when isSystem, but we also keep the isSystem shortcut so a
 // missing/empty grant list never hides a route from the system identity.
-export function visibleSectionsForRole(role: string, isMastermind = false, grantedHrefs: string[] = []): NavSection[] {
-  const isAdmin = role === 'MASTERMIND' || role === 'FOUNDER' || role === 'LEADER'
+export function visibleSectionsForRole(role: string, isSystem = false, grantedHrefs: string[] = []): NavSection[] {
+  const isAdmin = role === 'SYSTEM' || role === 'FOUNDER' || role === 'LEADER'
     || role === 'OWNER' || role === 'ADMIN' || role === 'MANAGER';
   const granted = new Set(grantedHrefs);
   const gated = new Set(GATED_HREFS);
@@ -132,8 +132,8 @@ export function visibleSectionsForRole(role: string, isMastermind = false, grant
     .map((s) => ({
       ...s,
       items: s.items.filter((it) => {
-        if (it.mastermindOnly && !isMastermind) return false;
-        if (gated.has(it.href) && !isMastermind && !granted.has(it.href)) return false;
+        if (it.systemOnly && !isSystem) return false;
+        if (gated.has(it.href) && !isSystem && !granted.has(it.href)) return false;
         return true;
       }),
     }))

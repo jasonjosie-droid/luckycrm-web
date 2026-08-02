@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export default async function LimboPage() {
   const session = await requireSession();
   const memberships = await listMemberships(session.sub);
-  if (memberships.length > 0 || session.isMastermind) redirect('/dashboard');
+  if (memberships.length > 0 || session.isSystem) redirect('/dashboard');
 
   return (
     <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--surface)' }}>

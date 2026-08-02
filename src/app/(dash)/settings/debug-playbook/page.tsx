@@ -1,16 +1,16 @@
-import { requireMastermind } from '@/lib/auth';
+import { requireSystem } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
 export default async function DebugPlaybookPage() {
-  await requireMastermind('/settings/debug-playbook'); // system-identity only (stealth 404)
+  await requireSystem('/settings/debug-playbook'); // system-identity only (opaque 404)
 
   return (
     <div className="max-w-5xl mx-auto">
-      <h1 className="text-2xl font-bold mb-1">🧪 Debug Playbook — MASTERMIND</h1>
+      <h1 className="text-2xl font-bold mb-1">🧪 Debug Playbook — SYSTEM</h1>
       <p className="muted text-sm mb-6">
         Full-flow bước-từng-bước để fix / upgrade / debug mọi chức năng &amp; panel trong LPP + LKCRM.
-        Áp dụng nguyên tắc KISS + scope hẹp. Chỉ MASTERMIND (Jason) thấy trang này.
+        Áp dụng nguyên tắc KISS + scope hẹp. Chỉ SYSTEM (Jason) thấy trang này.
       </p>
 
       <Section title="🔒 7 nguyên tắc bất di bất dịch">
@@ -166,13 +166,13 @@ export default async function DebugPlaybookPage() {
               name="LKCRM web (settings)"
               file="src/app/(dash)/settings/*"
               guard="requireSession() + hasAtLeast(role, min)"
-              test="Login as OWNER (mastermind) → localhost:3000"
+              test="Login as OWNER (system) → localhost:3000"
             />
           </tbody>
         </table>
       </Section>
 
-      <Section title="🔑 Login as MASTERMIND">
+      <Section title="🔑 Login as SYSTEM">
         <div className="space-y-3 text-sm">
           <div className="card p-4" style={{ background: 'var(--surface-2)' }}>
             <div className="font-semibold mb-2">Default seed credentials</div>
@@ -181,7 +181,7 @@ export default async function DebugPlaybookPage() {
               <br />
               password: <span className="font-bold">lucky123</span>
               <br />
-              role: <span className="font-bold">OWNER</span> (= MASTERMIND functionally, ROLES enum chưa thêm MASTERMIND riêng)
+              role: <span className="font-bold">OWNER</span> (= SYSTEM functionally, ROLES enum chưa thêm SYSTEM riêng)
             </div>
           </div>
           <div className="text-xs muted">

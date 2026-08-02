@@ -18,12 +18,12 @@ type LppToken = {
 };
 
 export default function WorkspacesClient({
-  activeId, memberships, allWorkspaces = [], isMastermind = false, canCreate, currentUserId,
+  activeId, memberships, allWorkspaces = [], isSystem = false, canCreate, currentUserId,
 }: {
   activeId: number | null;
   memberships: Membership[];
   allWorkspaces?: AllWorkspace[];
-  isMastermind?: boolean;
+  isSystem?: boolean;
   canCreate: boolean;
   currentUserId: number;
 }) {
@@ -223,10 +223,10 @@ export default function WorkspacesClient({
           </div>
         )}
 
-        {isMastermind && allWorkspaces.length > 0 && (
+        {isSystem && allWorkspaces.length > 0 && (
           <div className="card overflow-hidden mt-4">
             <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface)' }}>
-              🛡️ All workspaces (MASTERMIND view) — {allWorkspaces.length}
+              🛡️ All workspaces (SYSTEM view) — {allWorkspaces.length}
             </div>
             <table className="lp-table">
               <thead><tr><th>Name</th><th>Slug</th><th>Members</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
@@ -242,7 +242,7 @@ export default function WorkspacesClient({
                       <td className="text-xs muted">{new Date(ws.createdAt).toLocaleDateString('vi-VN')}</td>
                       <td>
                         {!isMember && ws.id !== activeId && (
-                          <button className="lp-btn" style={{ height: 24, padding: '0 8px', fontSize: 11 }} onClick={(e) => { e.stopPropagation(); switchTo(ws.id); }} disabled={busy} title="Xem workspace này (MASTERMIND bypass)">
+                          <button className="lp-btn" style={{ height: 24, padding: '0 8px', fontSize: 11 }} onClick={(e) => { e.stopPropagation(); switchTo(ws.id); }} disabled={busy} title="Xem workspace này (SYSTEM bypass)">
                             Xem
                           </button>
                         )}
@@ -253,7 +253,7 @@ export default function WorkspacesClient({
                 })}
               </tbody>
             </table>
-            <div className="text-xs muted p-2" style={{ borderTop: '1px solid var(--border)' }}>MASTERMIND thấy tất cả workspaces trong hệ thống. Owner khác không thấy list này.</div>
+            <div className="text-xs muted p-2" style={{ borderTop: '1px solid var(--border)' }}>SYSTEM thấy tất cả workspaces trong hệ thống. Owner khác không thấy list này.</div>
           </div>
         )}
       </div>

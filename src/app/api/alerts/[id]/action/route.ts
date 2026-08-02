@@ -26,7 +26,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     : null;
   if (!existing) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   const canSee = existing.relatedCid === null
-    ? !!session.isMastermind
+    ? !!session.isSystem
     : await isCidVisible(session, existing.relatedCid);
   if (!canSee) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
 

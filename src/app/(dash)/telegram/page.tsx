@@ -8,8 +8,8 @@ export const dynamic = 'force-dynamic';
 export default async function TelegramPage() {
   const session = await requireSession();
   // P2.C: TelegramConfig chưa có workspaceId (defer P2.d/e). Scope via projectId matching
-  // visible projects (config có projectId hoặc null=DEFAULT global → MASTERMIND only).
-  // Non-MASTERMIND: config phải khớp projectId thuộc workspace mình.
+  // visible projects (config có projectId hoặc null=DEFAULT global → SYSTEM only).
+  // Non-SYSTEM: config phải khớp projectId thuộc workspace mình.
   const projFilter = await visibleProjectsFilter(session);
   const visibleProjects = canBypassWorkspace(session)
     ? await prisma.project.findMany({ select: { id: true, name: true, code: true } })

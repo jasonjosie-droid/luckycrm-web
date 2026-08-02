@@ -6,8 +6,8 @@ import { generateInviteCode, INVITE_DEFAULT_TTL_DAYS, INVITE_MAX_TTL_DAYS, isVal
 
 export const runtime = 'nodejs';
 
-async function canManage(userId: number, workspaceId: number, isMastermind: boolean | undefined) {
-  if (isMastermind) return true;
+async function canManage(userId: number, workspaceId: number, isSystem: boolean | undefined) {
+  if (isSystem) return true;
   const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId, workspaceId } } });
   return m?.role === 'FOUNDER' || m?.role === 'LEADER' || m?.role === 'OWNER' || m?.role === 'ADMIN';
 }
@@ -16,7 +16,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const session = await requireSession();
   const { id } = await params;
   const workspaceId = Number(id);
-  if (!(await canManage(session.sub, workspaceId, session.isMastermind))) {
+  if (!(await canManage(session.sub, workspaceId, session.isSystem))) {
     return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
   const items = await prisma.invite.findMany({
@@ -31,7 +31,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const session = await requireSession();
   const { id } = await params;
   const workspaceId = Number(id);
-  if (!(await canManage(session.sub, workspaceId, session.isMastermind))) {
+  if (!(await canManage(session.sub, workspaceId, session.isSystem))) {
     return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
   const body = await req.json().catch(() => ({}));

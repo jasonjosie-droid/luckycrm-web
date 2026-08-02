@@ -1,5 +1,5 @@
 // GET /api/crawl/[platform] — SSE stream 1 crawl run.
-// Auth: session + `crawl.trigger` permission (MASTERMIND + OWNER + ADMIN + MANAGER).
+// Auth: session + `crawl.trigger` permission (SYSTEM + OWNER + ADMIN + MANAGER).
 // Query params:
 //   ?limit=100                 — max results (0 = tất cả)
 //   ?token=xxx                 — UpPromote Bearer (chỉ platform uppromote)

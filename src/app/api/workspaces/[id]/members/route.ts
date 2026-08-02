@@ -5,8 +5,8 @@ import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
 
-async function assertCanManageWorkspace(userId: number, workspaceId: number, isMastermind: boolean | undefined): Promise<boolean> {
-  if (isMastermind) return true;
+async function assertCanManageWorkspace(userId: number, workspaceId: number, isSystem: boolean | undefined): Promise<boolean> {
+  if (isSystem) return true;
   const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId, workspaceId } } });
   return m?.role === 'FOUNDER' || m?.role === 'LEADER' || m?.role === 'OWNER' || m?.role === 'ADMIN';
 }
@@ -20,14 +20,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     include: { user: { select: { id: true, email: true, name: true, role: true, status: true } } },
     orderBy: { createdAt: 'asc' },
   });
-  return NextResponse.json({ ok: true, items: members, canManage: await assertCanManageWorkspace(session.sub, workspaceId, session.isMastermind) });
+  return NextResponse.json({ ok: true, items: members, canManage: await assertCanManageWorkspace(session.sub, workspaceId, session.isSystem) });
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
   const { id } = await params;
   const workspaceId = Number(id);
-  if (!(await assertCanManageWorkspace(session.sub, workspaceId, session.isMastermind))) return NextResponse.json({ ok: false, error: 'workspace-owner-required' }, { status: 403 });
+  if (!(await assertCanManageWorkspace(session.sub, workspaceId, session.isSystem))) return NextResponse.json({ ok: false, error: 'workspace-owner-required' }, { status: 403 });
 
   const body = await req.json().catch(() => ({}));
   const { email, role } = body || {};
@@ -51,7 +51,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const workspaceId = Number(id);
   const { userId } = await req.json().catch(() => ({}));
   if (!userId) return NextResponse.json({ ok: false, error: 'userId-required' }, { status: 400 });
-  if (!(await assertCanManageWorkspace(session.sub, workspaceId, session.isMastermind))) return NextResponse.json({ ok: false, error: 'workspace-owner-required' }, { status: 403 });
+  if (!(await assertCanManageWorkspace(session.sub, workspaceId, session.isSystem))) return NextResponse.json({ ok: false, error: 'workspace-owner-required' }, { status: 403 });
   if (userId === session.sub) return NextResponse.json({ ok: false, error: 'cannot-remove-self' }, { status: 400 });
 
   await prisma.membership.delete({ where: { userId_workspaceId: { userId: Number(userId), workspaceId } } });
@@ -65,7 +65,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const workspaceId = Number(id);
   const { userId, canViewTeam, role } = await req.json().catch(() => ({}));
   if (!userId) return NextResponse.json({ ok: false, error: 'userId-required' }, { status: 400 });
-  if (!(await assertCanManageWorkspace(session.sub, workspaceId, session.isMastermind))) return NextResponse.json({ ok: false, error: 'workspace-owner-required' }, { status: 403 });
+  if (!(await assertCanManageWorkspace(session.sub, workspaceId, session.isSystem))) return NextResponse.json({ ok: false, error: 'workspace-owner-required' }, { status: 403 });
 
   const data: { canViewTeam?: boolean; role?: string } = {};
   if (typeof canViewTeam === 'boolean') data.canViewTeam = canViewTeam;

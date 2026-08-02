@@ -1,11 +1,11 @@
 import { prisma } from '@/lib/db';
-import { requireMastermind } from '@/lib/auth';
+import { requireSystem } from '@/lib/auth';
 import { fmtDateTime } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AuditLogPage({ searchParams }: { searchParams: Promise<{ action?: string; userEmail?: string }> }) {
-  await requireMastermind('/audit-log'); // system-identity only
+  await requireSystem('/audit-log'); // system-identity only
   const sp = await searchParams;
   const logs = await prisma.auditLog.findMany({
     where: {

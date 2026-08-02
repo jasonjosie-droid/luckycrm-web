@@ -1,6 +1,6 @@
 // GET /api/lpp/stream?deviceId=X — SSE remote command channel from LKCRM to LPP.
 // Migrated from /api/extension/stream (P1e.2 2026-08-03). Auth: LppToken Bearer.
-// Stealth clients cannot subscribe — command channel requires authenticated device.
+// Opaque clients cannot subscribe — command channel requires authenticated device.
 
 import { prisma } from '@/lib/db';
 import { resolveLppToken, touchLppTokenTelemetry } from '@/lib/lpp-auth';

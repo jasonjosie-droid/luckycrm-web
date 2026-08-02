@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { prisma } from './db';
 import { requireSession, getSession, getEffectiveRole, type Session } from './auth';
-import { recordProbe } from './tripwire';
+import { recordProbe } from './access-alert';
 import { GATED_FEATURES, GATED_HREFS, type FeatureKey } from './features';
 
 function notFoundResponse(): Response {
@@ -46,11 +46,11 @@ export async function workspaceHasFeature(workspaceId: number | null, featureKey
 }
 
 // Page guard for a gated route. Allowed → returns the session. Not allowed → records
-// the access attempt (a probe of a hidden route), fires a Telegram tripwire, then 404s
+// the access attempt (a probe of a hidden route), fires a Telegram access alert, then 404s
 // so the route never reveals that it exists.
 export async function requireFeatureAccess(featureKey: FeatureKey): Promise<Session> {
   const session = await requireSession();
-  if (session.isMastermind) return session;
+  if (session.isSystem) return session;
   const { wsId } = await getEffectiveRole(session);
   if (await workspaceHasFeature(wsId, featureKey)) return session;
   await recordRestrictedProbe(session, featureKey, wsId);
@@ -58,12 +58,12 @@ export async function requireFeatureAccess(featureKey: FeatureKey): Promise<Sess
 }
 
 // API guard for a gated route. Allowed → returns the session (handlers keep using it).
-// Not allowed → 404 Response (stealth), plus a probe record + Telegram tripwire. No
+// Not allowed → 404 Response (opaque), plus a probe record + Telegram access alert. No
 // session → plain 404 too (never leak that the endpoint exists).
 export async function checkFeatureApi(featureKey: FeatureKey): Promise<Session | Response> {
   const session = await getSession();
   if (!session) return notFoundResponse();
-  if (session.isMastermind) return session;
+  if (session.isSystem) return session;
   const { wsId } = await getEffectiveRole(session);
   if (await workspaceHasFeature(wsId, featureKey)) return session;
   await recordRestrictedProbe(session, featureKey, wsId);
@@ -71,7 +71,7 @@ export async function checkFeatureApi(featureKey: FeatureKey): Promise<Session |
 }
 
 async function recordRestrictedProbe(session: Session, featureKey: FeatureKey, wsId: number | null) {
-  // P-E: unified tripwire — audit + PRIVATE security Telegram channel (not the shared
+  // P-E: unified access alert — audit + PRIVATE security Telegram channel (not the shared
   // business-alert channel), throttled per user+kind.
   await recordProbe(session, {
     kind: 'RESTRICTED_ROUTE',

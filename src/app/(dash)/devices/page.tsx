@@ -1,13 +1,13 @@
 import { prisma } from '@/lib/db';
-import { requireMastermind } from '@/lib/auth';
+import { requireSystem } from '@/lib/auth';
 import DevicesClient from './DevicesClient';
 
 export const dynamic = 'force-dynamic';
 
 export default async function DevicesPage() {
-  // System-identity only (stealth 404). ExtensionDevice/SyncLog/DeviceCommand have
+  // System-identity only (opaque 404). ExtensionDevice/SyncLog/DeviceCommand have
   // no workspaceId → cross-tenant, so restricted to the system identity.
-  await requireMastermind('/devices');
+  await requireSystem('/devices');
 
   const devices = await prisma.extensionDevice.findMany({
     orderBy: { lastSeenAt: 'desc' },

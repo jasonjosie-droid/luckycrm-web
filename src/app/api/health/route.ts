@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { checkMastermindApi } from '@/lib/auth';
+import { checkSystemApi } from '@/lib/auth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   // System-identity only (leaks version/uptime/env presence). External monitoring
   // uses /api/v1/health (API-key auth) instead.
-  const gate = await checkMastermindApi();
+  const gate = await checkSystemApi();
   if (gate instanceof Response) return gate;
   const startedAt = Date.now();
   let dbOk = false;

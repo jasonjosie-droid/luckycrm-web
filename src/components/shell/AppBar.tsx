@@ -15,7 +15,7 @@ export default function AppBar({
   viewMode,
   onMenuClick,
 }: {
-  session: { name: string; role: string; isMastermind?: boolean };
+  session: { name: string; role: string; isSystem?: boolean };
   workspace: { id: number; name: string } | null;
   viewMode?: string;
   onMenuClick: () => void;
@@ -52,7 +52,7 @@ export default function AppBar({
       </div>
       <div className="gag-appbar-mid">
         <WorkspaceSwitcher activeId={workspace?.id ?? null} activeName={workspace?.name ?? null} />
-        {session.isMastermind && <ViewModeSwitcher mode={viewMode ?? 'all'} />}
+        {session.isSystem && <ViewModeSwitcher mode={viewMode ?? 'all'} />}
         <CommandPalette />
       </div>
       <div className="gag-appbar-actions">
