@@ -1,6 +1,6 @@
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { redirect, notFound } from 'next/navigation';
 import { prisma } from './db';
 
 const SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'dev-secret-change-me-please-change-me-please');
@@ -144,6 +144,25 @@ export async function checkApiRole(min: Role): Promise<Session | Response> {
   if (!(await hasWsRole(s, min))) {
     return new Response(JSON.stringify({ ok: false, error: 'forbidden', need: min }), {
       status: 403, headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  return s;
+}
+
+// P-D (2026-08-02): system-identity-only gates. `isMastermind` respects elevation
+// (P-D.1a) — a non-elevated session is treated as a plain user here. Both fail with
+// 404 (never reveal the route exists), not 403.
+export async function requireMastermind(): Promise<Session> {
+  const s = await requireSession();
+  if (!s.isMastermind) notFound();
+  return s;
+}
+
+export async function checkMastermindApi(): Promise<Session | Response> {
+  const s = await getSession();
+  if (!s || !s.isMastermind) {
+    return new Response(JSON.stringify({ ok: false, error: 'not-found' }), {
+      status: 404, headers: { 'Content-Type': 'application/json' },
     });
   }
   return s;

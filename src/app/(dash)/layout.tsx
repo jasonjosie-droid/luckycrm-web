@@ -12,7 +12,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
   }
   return (
     <DashChrome
-      session={{ name: session.name, role: workspace?.role ?? (session.isMastermind ? 'MASTERMIND' : session.role) }}
+      session={{ name: session.name, role: workspace?.role ?? (session.isMastermind ? 'MASTERMIND' : session.role), isMastermind: session.isMastermind }}
       workspace={workspace ? { id: workspace.id, name: workspace.name } : null}
     >
       {children}

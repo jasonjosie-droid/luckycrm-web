@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { requireRole } from '@/lib/auth';
+import { checkMastermindApi } from '@/lib/auth';
 import { buildCsv, csvResponse, type CsvColumn } from '@/lib/csv';
 import { audit, ipFromRequest } from '@/lib/audit';
 
@@ -23,7 +23,7 @@ const COLUMNS: CsvColumn<Row>[] = [
 ];
 
 export async function GET(req: Request) {
-  const session = await requireRole('ADMIN');
+  const _g = await checkMastermindApi(); if (_g instanceof Response) return _g; const session = _g;
   const { searchParams } = new URL(req.url);
   const rows = await prisma.auditLog.findMany({
     where: {

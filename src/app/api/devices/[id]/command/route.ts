@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireRole } from '@/lib/auth';
+import { checkMastermindApi } from '@/lib/auth';
 import { emitDeviceCommand } from '@/lib/device-bus';
 import { audit, ipFromRequest } from '@/lib/audit';
 
@@ -9,7 +9,7 @@ export const runtime = 'nodejs';
 const KNOWN_KINDS = ['sync-now', 'refresh-cid', 'open-cid', 'cycle-all', 'ping', 'restart'];
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireRole('ADMIN');
+  const _g = await checkMastermindApi(); if (_g instanceof Response) return _g; const session = _g;
   const { id } = await params;
   const body = await req.json().catch(() => ({}));
   const { kind, payload, ttlSeconds } = body || {};

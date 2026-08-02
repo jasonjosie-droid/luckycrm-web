@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireRole } from '@/lib/auth';
+import { checkMastermindApi } from '@/lib/auth';
 
 export const runtime = 'nodejs';
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  await requireRole('ADMIN');
+  const _g = await checkMastermindApi(); if (_g instanceof Response) return _g;
   const { id } = await params;
   const items = await prisma.deviceCommand.findMany({
     where: { deviceId: id },

@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireRole } from '@/lib/auth';
+import { checkMastermindApi } from '@/lib/auth';
 
 export const runtime = 'nodejs';
 
 export async function GET(req: Request) {
-  await requireRole('ADMIN');
+  const _g = await checkMastermindApi(); if (_g instanceof Response) return _g;
   const { searchParams } = new URL(req.url);
   const action = searchParams.get('action') || undefined;
   const userEmail = searchParams.get('userEmail') || undefined;

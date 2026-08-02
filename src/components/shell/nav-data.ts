@@ -7,6 +7,7 @@ export type NavItem = {
   href: string;
   label: string;
   badge?: 'NEW' | 'dot';
+  mastermindOnly?: boolean;  // P-D: hidden from everyone but the system identity
 };
 
 export type NavSection = {
@@ -105,19 +106,23 @@ export const SECTIONS: NavSection[] = [
       { href: '/security', label: 'Security (2FA)' },
       { href: '/users', label: 'Users' },
       { href: '/permissions', label: 'Permissions' },
-      { href: '/audit-log', label: 'Audit log' },
-      { href: '/devices', label: 'Devices' },
-      { href: '/backups', label: 'DB backups' },
+      { href: '/audit-log', label: 'Audit log', mastermindOnly: true },
+      { href: '/devices', label: 'Devices', mastermindOnly: true },
+      { href: '/backups', label: 'DB backups', mastermindOnly: true },
       { href: '/workspaces', label: 'Workspaces' },
     ],
   },
 ];
 
 // Role gate: MASTERMIND/FOUNDER/LEADER (or legacy OWNER/ADMIN/MANAGER during migration).
-export function visibleSectionsForRole(role: string): NavSection[] {
+// P-D: mastermindOnly items are filtered out unless isMastermind (respects elevation).
+export function visibleSectionsForRole(role: string, isMastermind = false): NavSection[] {
   const isAdmin = role === 'MASTERMIND' || role === 'FOUNDER' || role === 'LEADER'
     || role === 'OWNER' || role === 'ADMIN' || role === 'MANAGER';
-  return SECTIONS.filter((s) => !s.adminOnly || isAdmin);
+  return SECTIONS
+    .filter((s) => !s.adminOnly || isAdmin)
+    .map((s) => ({ ...s, items: s.items.filter((it) => !it.mastermindOnly || isMastermind) }))
+    .filter((s) => s.items.length > 0);
 }
 
 // Detect section theo pathname prefix (deepest match wins).

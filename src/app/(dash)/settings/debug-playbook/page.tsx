@@ -1,11 +1,9 @@
-import { requireSession, isOwner , hasWsRole } from '@/lib/auth';
-import { redirect } from 'next/navigation';
+import { requireMastermind } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
 export default async function DebugPlaybookPage() {
-  const session = await requireSession();
-  if (!await hasWsRole(session, 'FOUNDER')) redirect('/dashboard');
+  await requireMastermind(); // system-identity only (stealth 404)
 
   return (
     <div className="max-w-5xl mx-auto">
