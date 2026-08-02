@@ -1,15 +1,18 @@
 import { prisma } from '@/lib/db';
 import { requireRole } from '@/lib/auth';
+import { visibleAccountsFilter } from '@/lib/access';
 import ProfileReviewClient from './ProfileReviewClient';
 
 export const dynamic = 'force-dynamic';
 
 export default async function ProfileReviewPage() {
-  await requireRole('MEDIA_BUYER');
+  const session = await requireRole('MEDIA_BUYER');
 
-  // Load LOW-confidence links, grouped by CID
+  // P2.b.3 hotfix: scope LOW-confidence links by account.workspaceId.
+  // GpmProfile itself is cross-workspace metadata (allProfiles unchanged).
+  const accFilter = await visibleAccountsFilter(session);
   const links = await prisma.gpmProfileAccountLink.findMany({
-    where: { confidence: 'LOW' },
+    where: { AND: [{ confidence: 'LOW' }, { account: accFilter }] },
     include: {
       gpmProfile: { select: { id: true, profileName: true, gpmVersion: true } },
       account: { select: { id: true, cid: true, accountName: true, currency: true } },

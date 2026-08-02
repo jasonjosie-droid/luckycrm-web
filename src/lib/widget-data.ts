@@ -19,7 +19,9 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
     }
     case 'stat-alerts-open': {
       const cids = await visibleCidList(session);
-      const cidFilter = cids ? { OR: [{ relatedCid: { in: cids } }, { relatedCid: null }] } : {};
+      // P2.b.3 (2026-08-02): alerts với relatedCid=null (system-wide) chỉ MASTERMIND thấy.
+      // Non-MASTERMIND scoped chỉ theo CID list của workspace mình.
+      const cidFilter = cids ? { relatedCid: { in: cids } } : {};
       const grouped = await prisma.alert.groupBy({
         by: ['severity'], where: { AND: [{ status: 'OPEN' }, cidFilter] }, _count: { _all: true },
       });
@@ -76,7 +78,9 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
     }
     case 'chart-alerts-severity': {
       const cids = await visibleCidList(session);
-      const cidFilter = cids ? { OR: [{ relatedCid: { in: cids } }, { relatedCid: null }] } : {};
+      // P2.b.3 (2026-08-02): alerts với relatedCid=null (system-wide) chỉ MASTERMIND thấy.
+      // Non-MASTERMIND scoped chỉ theo CID list của workspace mình.
+      const cidFilter = cids ? { relatedCid: { in: cids } } : {};
       const grouped = await prisma.alert.groupBy({
         by: ['severity'], where: cidFilter, _count: { _all: true },
       });
@@ -101,7 +105,9 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
     }
     case 'list-recent-alerts': {
       const cids = await visibleCidList(session);
-      const cidFilter = cids ? { OR: [{ relatedCid: { in: cids } }, { relatedCid: null }] } : {};
+      // P2.b.3 (2026-08-02): alerts với relatedCid=null (system-wide) chỉ MASTERMIND thấy.
+      // Non-MASTERMIND scoped chỉ theo CID list của workspace mình.
+      const cidFilter = cids ? { relatedCid: { in: cids } } : {};
       const items = await prisma.alert.findMany({
         where: { AND: [{ status: 'OPEN' }, cidFilter] }, orderBy: { firstSeenAt: 'desc' }, take: 10,
         select: { id: true, title: true, severity: true, relatedCid: true, firstSeenAt: true },
@@ -118,8 +124,13 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
       return { items: items.map((t) => ({ ...t, dueDate: t.dueDate?.toISOString() || null })) };
     }
     case 'list-overdue-tasks': {
+      // P2.b.3 hotfix: Task model chưa có workspaceId (defer P2.c). Non-MASTERMIND
+      // chỉ thấy overdue tasks assigned cho chính mình; MASTERMIND thấy all.
+      const scopeFilter = session.isMastermind
+        ? {}
+        : (session.employeeId ? { assignedEmployeeId: session.employeeId } : { id: -1 });
       const items = await prisma.task.findMany({
-        where: { status: { in: ['OPEN', 'IN_PROGRESS'] }, dueDate: { lt: new Date() } },
+        where: { AND: [{ status: { in: ['OPEN', 'IN_PROGRESS'] }, dueDate: { lt: new Date() } }, scopeFilter] },
         orderBy: { dueDate: 'asc' }, take: 10,
         include: { assignedEmployee: { select: { name: true } } },
       });

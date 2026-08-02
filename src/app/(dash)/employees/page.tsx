@@ -1,13 +1,23 @@
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast } from '@/lib/auth';
+import { readWorkspaceCookie } from '@/lib/workspace';
 import EmployeesClient from './EmployeesClient';
 
 export const dynamic = 'force-dynamic';
 
 export default async function EmployeesPage() {
   const session = await requireSession();
+  // P2.b.3 hotfix: Employee.workspaceId nullable (backfill defer P2.c).
+  // MASTERMIND bypass. Non-MASTERMIND filter workspaceId = active OR NULL
+  // (NULL = legacy pre-P2 rows, shown to workspace 1 = MASTERMIND_ROOT context).
+  const activeWs = await readWorkspaceCookie();
+  const employeeFilter = session.isMastermind
+    ? {}
+    : (activeWs ? { workspaceId: activeWs } : { id: -1 });
+
   const [employees, departments] = await Promise.all([
     prisma.employee.findMany({
+      where: employeeFilter,
       orderBy: { createdAt: 'asc' },
       include: { _count: { select: { accounts: true, loginEmails: true } }, department: { select: { name: true, code: true } } },
     }),
