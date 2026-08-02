@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { runDueReports } from '@/lib/reports';
+import { runAsSystem } from '@/lib/ws-context';
 import { log } from '@/lib/logger';
 
 export const runtime = 'nodejs';
@@ -18,7 +19,8 @@ export async function POST(req: Request) {
   const token = process.env.CRON_TOKEN;
   const got = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '').trim();
   if (!token || got !== token) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
-  const out = await runDueReports();
+  // P-B.5: scheduled reports span every workspace by design → explicit system scope.
+  const out = await runAsSystem(() => runDueReports());
   log.info(`[cron] ran ${out.ran} reports`);
   return NextResponse.json({ ok: true, ...out });
 }

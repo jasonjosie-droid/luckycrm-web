@@ -29,8 +29,9 @@ const COLUMNS: CsvColumn<Row>[] = [
 export async function GET(req: Request) {
   const session = await requireSession();
   const cids = await visibleCidList(session);
+  // P-B.4: scope export to visible CIDs; null-cid (system) alerts are system-only.
   const rows = await prisma.alert.findMany({
-    where: cids ? { OR: [{ relatedCid: { in: cids } }, { relatedCid: null }] } : {},
+    where: cids ? { relatedCid: { in: cids } } : {},
     orderBy: [{ status: 'asc' }, { firstSeenAt: 'desc' }],
   });
   await audit(session, { action: 'EXPORT.ALERTS', meta: { count: rows.length }, ip: ipFromRequest(req) });

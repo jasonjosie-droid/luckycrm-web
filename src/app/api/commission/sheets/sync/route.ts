@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { checkApiRole } from '@/lib/auth';
+import { writeWorkspaceId } from '@/lib/ws-scope';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { extractSheetId, previewSheet, syncSheet } from '@/lib/sheets-sync';
 
@@ -17,7 +18,9 @@ export async function POST(req: Request) {
   const sheetIdOrUrl = String(body?.sheetIdOrUrl || '').trim();
   const range = body?.range ? String(body.range) : undefined;
   const dryRun = !!body?.dryRun;
-  const workspaceId = body?.workspaceId ? Number(body.workspaceId) : null;
+  // P-B.3b/4: workspace is server-derived from the session — never client-supplied,
+  // so a manager cannot sync commission into another tenant's workspace.
+  const workspaceId = await writeWorkspaceId(s);
 
   const sheetId = extractSheetId(sheetIdOrUrl);
   if (!sheetId) {

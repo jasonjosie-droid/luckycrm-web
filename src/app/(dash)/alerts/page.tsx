@@ -8,8 +8,11 @@ export const dynamic = 'force-dynamic';
 export default async function AlertsPage() {
   const session = await requireSession();
   const cids = await visibleCidList(session);
+  // P-B.4: scope to the caller's visible CIDs. cids=null → system identity (all alerts,
+  // incl. null-cid). A tenant no longer sees null-cid (system-wide) alerts — consistent
+  // with the dashboard/widget policy (P2.b.3) where relatedCid=null is system-only.
   const alerts = await prisma.alert.findMany({
-    where: cids ? { OR: [{ relatedCid: { in: cids } }, { relatedCid: null }] } : {},
+    where: cids ? { relatedCid: { in: cids } } : {},
     orderBy: [{ status: 'asc' }, { firstSeenAt: 'desc' }],
   });
   return (

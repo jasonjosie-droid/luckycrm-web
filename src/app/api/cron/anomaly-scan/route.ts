@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { runAnomalyScan } from '@/lib/anomaly';
+import { runAsSystem } from '@/lib/ws-context';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -15,7 +16,8 @@ function assertCron(req: Request) {
 export async function POST(req: Request) {
   if (!assertCron(req)) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
   try {
-    const result = await runAnomalyScan();
+    // P-B.5: cron runs cross-workspace by design → explicit system scope.
+    const result = await runAsSystem(() => runAnomalyScan());
     return NextResponse.json({ ok: true, ...result });
   } catch (err) {
     return NextResponse.json({ ok: false, error: String((err as Error).message).slice(0, 300) }, { status: 500 });

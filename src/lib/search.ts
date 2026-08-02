@@ -1,7 +1,7 @@
 import { prisma } from './db';
 import type { Session } from './auth';
 import { hasAtLeast, getEffectiveRole } from './auth';
-import { visibleAccountsFilter } from './access';
+import { visibleAccountsFilter, visibleCidList } from './access';
 
 export type SearchHit = {
   id: string;
@@ -116,6 +116,10 @@ export async function searchAll(query: string, session: Session, opts: { categor
   const runTasks = category === 'all' || category === 'tasks';
   const runAlerts = category === 'all' || category === 'alerts';
 
+  // P-B.4: scope alert search to the caller's visible CIDs (null = system identity →
+  // all, incl. null-cid). A tenant no longer surfaces other workspaces' alerts.
+  const alertCids = runAlerts ? await visibleCidList(session) : null;
+
   const [accounts, campaigns, employees, projects, tasks, alerts] = await Promise.all([
     runAccounts ? prisma.googleAdsAccount.findMany({
       where: { AND: [accWhere, orClause(['cid', 'accountName', 'note'])] },
@@ -140,7 +144,7 @@ export async function searchAll(query: string, session: Session, opts: { categor
       take: 30, select: { id: true, title: true, description: true, status: true, priority: true },
     }) : Promise.resolve([]),
     runAlerts ? prisma.alert.findMany({
-      where: orClause(['title', 'message', 'type']),
+      where: { AND: [orClause(['title', 'message', 'type']), alertCids ? { relatedCid: { in: alertCids } } : {}] },
       take: 30, select: { id: true, title: true, message: true, severity: true, relatedCid: true, status: true },
     }) : Promise.resolve([]),
   ]);

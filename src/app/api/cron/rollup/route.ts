@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { rollupRecent } from '@/lib/rollup';
+import { runAsSystem } from '@/lib/ws-context';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -15,7 +16,8 @@ export async function POST(req: Request) {
 
   try {
     const startMs = Date.now();
-    const result = await rollupRecent(7);
+    // P-B.5: rollup buckets every workspace by design → explicit system scope.
+    const result = await runAsSystem(() => rollupRecent(7));
     return NextResponse.json({
       ok: true,
       durationMs: Date.now() - startMs,
@@ -33,7 +35,8 @@ export async function GET(req: Request) {
   if (s instanceof Response) return s;
   try {
     const startMs = Date.now();
-    const result = await rollupRecent(7);
+    // P-B.5: rollup buckets every workspace by design → explicit system scope.
+    const result = await runAsSystem(() => rollupRecent(7));
     return NextResponse.json({ ok: true, durationMs: Date.now() - startMs, ...result });
   } catch (err) {
     return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 500 });
