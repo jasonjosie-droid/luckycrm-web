@@ -10,9 +10,18 @@
 import type { Session } from './auth';
 import { getEffectiveRole } from './auth';
 import { runWithWorkspace, runAsSystem } from './ws-context';
+import { getMastermindRootWorkspaceId } from './lpp-auth';
 
 export async function withWorkspaceScope<T>(session: Session, fn: () => Promise<T>): Promise<T> {
   if (session.isMastermind) return runAsSystem(fn);
   const { wsId } = await getEffectiveRole(session);
   return runWithWorkspace(wsId ?? -1, fn);
+}
+
+// P-B.3: workspace to tag a NEW tenant-owned row with (CREATE-only ownership).
+// The caller's active workspace, falling back to MASTERMIND_ROOT for a mastermind
+// with no active workspace. Never trust a client-supplied workspaceId.
+export async function writeWorkspaceId(session: Session): Promise<number> {
+  const { wsId } = await getEffectiveRole(session);
+  return wsId ?? (await getMastermindRootWorkspaceId());
 }

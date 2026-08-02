@@ -1,21 +1,21 @@
 import { NextResponse } from 'next/server';
-import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
+import { requireSession, hasWsRole } from '@/lib/auth';
+import { withWorkspaceScope, writeWorkspaceId } from '@/lib/ws-scope';
 import { topupRepo } from '@/lib/treasury';
 import { TOPUP_ACCOUNT_TYPES, TOPUP_STATUSES } from '@/lib/context-library';
 
 export const runtime = 'nodejs';
 
 export async function GET(req: Request) {
-  await requireSession();
+  const session = await requireSession();
   const url = new URL(req.url);
-  const rows = await topupRepo.list({
-    workspaceId: url.searchParams.get('workspaceId') ? Number(url.searchParams.get('workspaceId')) : undefined,
+  const rows = await withWorkspaceScope(session, () => topupRepo.list({
     dateFrom: url.searchParams.get('from') || undefined,
     dateTo: url.searchParams.get('to') || undefined,
     affiliateOfferId: url.searchParams.get('affiliateOfferId') ? Number(url.searchParams.get('affiliateOfferId')) : undefined,
     cid: url.searchParams.get('cid') || undefined,
     status: url.searchParams.get('status') || undefined,
-  });
+  }));
   return NextResponse.json({ ok: true, rows, accountTypes: TOPUP_ACCOUNT_TYPES, statuses: TOPUP_STATUSES });
 }
 
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     fundContributionId: body.fundContributionId ? Number(body.fundContributionId) : null,
     paidBy: body.paidBy ? String(body.paidBy) : null,
     note: body.note ? String(body.note) : null,
-    workspaceId: body.workspaceId ? Number(body.workspaceId) : null,
+    workspaceId: await writeWorkspaceId(session),
     createdById: session.sub,
   });
   return NextResponse.json({ ok: true, row: created });

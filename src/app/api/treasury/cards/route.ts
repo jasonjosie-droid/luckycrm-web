@@ -1,17 +1,17 @@
 import { NextResponse } from 'next/server';
-import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
+import { requireSession, hasWsRole } from '@/lib/auth';
+import { withWorkspaceScope, writeWorkspaceId } from '@/lib/ws-scope';
 import { cardRepo } from '@/lib/treasury';
 import { PrepaidCard, CARD_STATUSES } from '@/lib/context-library';
 
 export const runtime = 'nodejs';
 
 export async function GET(req: Request) {
-  await requireSession();
+  const session = await requireSession();
   const url = new URL(req.url);
-  const rows = await cardRepo.list({
-    workspaceId: url.searchParams.get('workspaceId') ? Number(url.searchParams.get('workspaceId')) : undefined,
+  const rows = await withWorkspaceScope(session, () => cardRepo.list({
     status: url.searchParams.get('status') || undefined,
-  });
+  }));
   // Hydrate via Context Library domain class → returns masked display, never plain number/cvc.
   const cards = rows.map((r) => new PrepaidCard(r).toJSON());
   return NextResponse.json({ ok: true, rows: cards, statuses: CARD_STATUSES });
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     brand: body.brand ? String(body.brand) : null,
     status: body.status ? String(body.status) : undefined,
     note: body.note ? String(body.note) : null,
-    workspaceId: body.workspaceId ? Number(body.workspaceId) : null,
+    workspaceId: await writeWorkspaceId(session),
     createdById: session.sub,
   });
   // Return masked view via domain class.

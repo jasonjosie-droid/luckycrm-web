@@ -21,6 +21,12 @@ const WORKSPACE_SCOPE: Record<string, ScopeBuilder> = {
   ApiKey: (id) => ({ workspaceId: id }),
   DailyRollup: (id) => ({ workspaceId: id }),
   DailyRollupByOffer: (id) => ({ workspaceId: id }),
+  // P-B.3: treasury (tenant tag, decision 2026-08-02). Backfilled + write path now
+  // derives workspaceId from active ws → safe to scope.
+  FundContribution: (id) => ({ workspaceId: id }),
+  Expense: (id) => ({ workspaceId: id }),
+  CampaignTopup: (id) => ({ workspaceId: id }),
+  PrepaidCard: (id) => ({ workspaceId: id }),
   // P-B.1: account-linked child models scoped via relation (account.workspaceId
   // is NOT NULL → safe, and no denormalised column needed).
   Campaign: (id) => ({ account: { workspaceId: id } }),

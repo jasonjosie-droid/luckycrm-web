@@ -1,20 +1,20 @@
 import { NextResponse } from 'next/server';
-import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
+import { requireSession, hasWsRole } from '@/lib/auth';
+import { withWorkspaceScope, writeWorkspaceId } from '@/lib/ws-scope';
 import { expenseRepo } from '@/lib/treasury';
 import { EXPENSE_CATEGORIES } from '@/lib/context-library';
 
 export const runtime = 'nodejs';
 
 export async function GET(req: Request) {
-  await requireSession();
+  const session = await requireSession();
   const url = new URL(req.url);
-  const rows = await expenseRepo.list({
-    workspaceId: url.searchParams.get('workspaceId') ? Number(url.searchParams.get('workspaceId')) : undefined,
+  const rows = await withWorkspaceScope(session, () => expenseRepo.list({
     dateFrom: url.searchParams.get('from') || undefined,
     dateTo: url.searchParams.get('to') || undefined,
     category: url.searchParams.get('category') || undefined,
     affiliateOfferId: url.searchParams.get('affiliateOfferId') ? Number(url.searchParams.get('affiliateOfferId')) : undefined,
-  });
+  }));
   return NextResponse.json({ ok: true, rows, categories: EXPENSE_CATEGORIES });
 }
 
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     paidBy: String(body.paidBy),
     affiliateOfferId: body.affiliateOfferId ? Number(body.affiliateOfferId) : null,
     note: body.note ? String(body.note) : null,
-    workspaceId: body.workspaceId ? Number(body.workspaceId) : null,
+    workspaceId: await writeWorkspaceId(session),
     createdById: session.sub,
   });
   return NextResponse.json({ ok: true, row: created });
