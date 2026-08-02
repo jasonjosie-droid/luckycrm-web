@@ -19,17 +19,23 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const limit = Math.min(500, Math.max(1, Number(searchParams.get('limit')) || 50));
   const skip = Math.max(0, Number(searchParams.get('offset')) || 0);
+  // P2.D: scope by ApiKey's workspaceId unless MASTERMIND-owned key.
+  const wsFilter = auth.isMastermind ? {} : { workspaceId: auth.workspaceId };
+  const where = {
+    AND: [
+      wsFilter,
+      searchParams.get('status') ? { computedStatus: searchParams.get('status')! } : {},
+      searchParams.get('project') ? { projectId: Number(searchParams.get('project')) } : {},
+    ],
+  };
   const [items, total] = await Promise.all([
     prisma.googleAdsAccount.findMany({
-      where: {
-        ...(searchParams.get('status') ? { computedStatus: searchParams.get('status')! } : {}),
-        ...(searchParams.get('project') ? { projectId: Number(searchParams.get('project')) } : {}),
-      },
+      where,
       take: limit, skip,
       orderBy: { updatedAt: 'desc' },
       include: { loginEmail: { select: { loginEmail: true } }, project: { select: { name: true, code: true } }, assignedEmployee: { select: { name: true } } },
     }),
-    prisma.googleAdsAccount.count(),
+    prisma.googleAdsAccount.count({ where }),
   ]);
   return NextResponse.json({ ok: true, total, limit, offset: skip, items: items.map(mapAccount) });
 }

@@ -12,14 +12,19 @@ export async function GET(req: Request) {
   const limit = Math.min(500, Math.max(1, Number(searchParams.get('limit')) || 50));
   const skip = Math.max(0, Number(searchParams.get('offset')) || 0);
   const cid = searchParams.get('cid');
+  // P2.D: scope campaigns via account.workspaceId (Campaign has no direct column).
+  const accountFilter = auth.isMastermind
+    ? (cid ? { cid } : {})
+    : { AND: [{ workspaceId: auth.workspaceId }, cid ? { cid } : {}] };
+  const where = { account: accountFilter };
   const [items, total] = await Promise.all([
     prisma.campaign.findMany({
-      where: cid ? { account: { cid } } : {},
+      where,
       take: limit, skip,
       orderBy: { lastUpdatedAt: 'desc' },
       include: { account: { select: { cid: true, accountName: true } } },
     }),
-    prisma.campaign.count({ where: cid ? { account: { cid } } : {} }),
+    prisma.campaign.count({ where }),
   ]);
   return NextResponse.json({ ok: true, total, limit, offset: skip, items });
 }

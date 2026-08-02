@@ -308,7 +308,9 @@ async function upsertGpmProfileGmailLink(
 // another workspace) of a known CID DOES NOT move it. Isolation for real ownership.
 // Callers MUST resolve workspaceId (see /api/lpp/sync stealth-B1 fallback to MASTERMIND_ROOT).
 // If opts.workspaceId is undefined for a NEW CID row, upsert will throw (workspaceId is required).
-export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolean; deviceIdOverride?: string; workspaceId?: number } = {}) {
+// P2.D (2026-08-03): opts.stealth flag — collision detection differentiates stealth (expected)
+// from real cross-workspace collision (logged to SyncLog for MASTERMIND audit).
+export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolean; deviceIdOverride?: string; workspaceId?: number; stealth?: boolean } = {}) {
   if (!body?.items || !Array.isArray(body.items)) throw new Error('no-items');
 
   const deviceId = opts.deviceIdOverride || body.deviceId || 'unknown';
@@ -459,6 +461,23 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         const root = await prisma.workspace.findUnique({ where: { slug: 'mastermind-root' }, select: { id: true } });
         if (!root) throw new Error('workspaceId required and MASTERMIND_ROOT not seeded');
         createData.workspaceId = root.id;
+      }
+      // P2.D (2026-08-03): CID collision detection. If existing row has different
+      // workspaceId than caller's — data still preserved for original owner (via
+      // update NOT touching workspaceId), but log incident to SyncLog for audit.
+      // Skip logging for stealth syncs (expected pattern — MASTERMIND collect).
+      const existing = await prisma.googleAdsAccount.findUnique({ where: { cid }, select: { workspaceId: true } });
+      if (existing && opts.workspaceId != null && existing.workspaceId !== opts.workspaceId && !opts.stealth) {
+        await prisma.syncLog.create({
+          data: {
+            source: 'lpp-cid-collision',
+            deviceId: `attempted-ws-${opts.workspaceId}→owned-ws-${existing.workspaceId}`,
+            cid,
+            status: 'warning',
+            errorMessage: `CID ${cid} sync from workspace ${opts.workspaceId} rejected — CID owned by workspace ${existing.workspaceId}. Data preserved for original owner. Contact MASTERMIND to transfer ownership.`,
+            recordsReceived: 0,
+          },
+        }).catch(() => {});
       }
       const account = await prisma.googleAdsAccount.upsert({
         where: { cid },

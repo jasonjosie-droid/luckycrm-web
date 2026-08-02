@@ -64,7 +64,12 @@ export async function POST(req: Request) {
     // P2 (2026-08-02): pass resolved.workspaceId to upsertEnvelope so NEW accounts
     // get tagged to correct workspace (real user's ws, or MASTERMIND_ROOT for stealth).
     // Existing accounts preserve their original workspace — no cross-workspace theft.
-    const result = await upsertEnvelope(body, { workspaceId: resolved.workspaceId });
+    // P2.D (2026-08-03): pass stealth flag so upsertEnvelope skips CID collision
+    // logging for stealth syncs (expected pattern, would spam SyncLog).
+    const result = await upsertEnvelope(body, {
+      workspaceId: resolved.workspaceId,
+      stealth: resolved.kind === 'stealth',
+    });
     await prisma.syncLog.create({
       data: {
         cid: null,

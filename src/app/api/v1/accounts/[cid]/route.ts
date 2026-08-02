@@ -18,5 +18,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ cid: str
     },
   });
   if (!account) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  // P2.D: reject if CID not in caller's workspace (unless MASTERMIND-owned key).
+  if (!auth.isMastermind && account.workspaceId !== auth.workspaceId) {
+    return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  }
   return NextResponse.json({ ok: true, account });
 }

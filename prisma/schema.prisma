@@ -29,6 +29,7 @@ model Workspace {
   googleAdsAccounts GoogleAdsAccount[]
   employees         Employee[]
   projects          Project[]
+  apiKeys           ApiKey[]
 }
 
 model Membership {
@@ -628,19 +629,25 @@ model DepartmentPermission {
 }
 
 model ApiKey {
-  id         Int       @id @default(autoincrement())
-  name       String
-  prefix     String    @unique
-  hash       String    @unique
-  scopes     String
-  createdBy  Int?
-  lastUsedAt DateTime?
-  lastUsedIp String?
-  expiresAt  DateTime?
-  status     String    @default("ACTIVE")
-  createdAt  DateTime  @default(now())
+  id          Int       @id @default(autoincrement())
+  name        String
+  prefix      String    @unique
+  hash        String    @unique
+  scopes      String
+  createdBy   Int?
+  // P2.D (2026-08-03): NOT NULL after backfill. API keys scoped by workspace.
+  // Keys created by MASTERMIND users bypass workspace scope at runtime via
+  // User.isMastermind check in requireApiKey (api-auth.ts).
+  workspaceId Int
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  lastUsedAt  DateTime?
+  lastUsedIp  String?
+  expiresAt   DateTime?
+  status      String    @default("ACTIVE")
+  createdAt   DateTime  @default(now())
 
   @@index([status])
+  @@index([workspaceId])
 }
 
 model Webhook {

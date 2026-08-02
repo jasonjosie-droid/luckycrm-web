@@ -11,8 +11,19 @@ export async function GET(req: Request) {
   if (auth instanceof Response) return auth;
   const { searchParams } = new URL(req.url);
   const status = searchParams.get('status') || 'OPEN';
+  // P2.D: alerts scoped by CID list of caller's workspace. MASTERMIND bypass.
+  let cidFilter: { relatedCid?: { in: string[] } } = {};
+  if (!auth.isMastermind) {
+    const cids = await prisma.googleAdsAccount.findMany({ where: { workspaceId: auth.workspaceId }, select: { cid: true } });
+    cidFilter = { relatedCid: { in: cids.map((a) => a.cid) } };
+  }
   const items = await prisma.alert.findMany({
-    where: { status: status === 'ALL' ? undefined : status },
+    where: {
+      AND: [
+        status === 'ALL' ? {} : { status },
+        cidFilter,
+      ],
+    },
     orderBy: [{ status: 'asc' }, { firstSeenAt: 'desc' }], take: 200,
   });
   return NextResponse.json({ ok: true, items });
