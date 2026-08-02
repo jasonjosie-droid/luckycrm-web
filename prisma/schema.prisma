@@ -65,6 +65,9 @@ model User {
   totpEnabled        Boolean                  @default(false)
   totpBackupCodes    String?
   totpEnabledAt      DateTime?
+  // P-D (2026-08-02): step-up TOTP secret for MASTERMIND elevation. SEPARATE from
+  // totpSecret (login 2FA) — a leaked login 2FA must not unlock the super-role.
+  mastermindSecret   String?
   dashboardLayout    String?
   createdAt          DateTime                 @default(now())
   updatedAt          DateTime                 @updatedAt

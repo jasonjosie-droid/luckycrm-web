@@ -10,7 +10,17 @@ const CHALLENGE_COOKIE = 'lucky_2fa';
 // resolve effective workspace role without importing workspace.ts (avoids import cycle).
 const WORKSPACE_COOKIE = 'lucky_workspace';
 
-export type Session = { sub: number; email: string; role: string; name: string; employeeId?: number | null; isMastermind?: boolean };
+export type Session = { sub: number; email: string; role: string; name: string; employeeId?: number | null; isMastermind?: boolean; _elevExp?: number };
+
+// P-D (2026-08-02): MASTERMIND elevation window. `isMastermind` in a session is the
+// EPHEMERAL elevated state (default false — a plain FOUNDER). It flips true only after
+// step-up 2FA at /settings/identity-reveal, for ELEVATION_MS, then auto-downgrades.
+// User.isMastermind (DB) is the persistent "may elevate" identity, never in the JWT
+// by default. (Login-default flip to false is a separate, later step — P-D.1b.)
+export const ELEVATION_MS = 30 * 60 * 1000;
+export function elevatedSession(session: Session): Session {
+  return { ...session, isMastermind: true, _elevExp: Date.now() + ELEVATION_MS };
+}
 
 // P8 2026-08-02: role migration OWNER→FOUNDER, ADMIN/MANAGER→LEADER, others→MEMBER.
 // Legacy names kept in ROLE_RANK for backward compat with existing hasAtLeast('ADMIN') calls.
@@ -100,7 +110,13 @@ export async function getSession(): Promise<Session | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, SECRET);
-    return payload as unknown as Session;
+    const s = payload as unknown as Session;
+    // P-D: expired MASTERMIND elevation → downgrade to FOUNDER on read (isMastermind
+    // false). Sessions with no _elevExp (e.g. normal login) are unaffected.
+    if (s.isMastermind && s._elevExp && s._elevExp < Date.now()) {
+      return { ...s, isMastermind: false };
+    }
+    return s;
   } catch {
     return null;
   }
