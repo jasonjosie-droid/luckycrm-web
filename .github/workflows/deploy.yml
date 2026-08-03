@@ -7,6 +7,7 @@ on:
       - 'src/**'
       - 'prisma/**'
       - 'public/**'
+      - 'scripts/**'
       - 'Dockerfile'
       - 'package.json'
       - 'package-lock.json'
