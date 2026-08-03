@@ -24,20 +24,19 @@ export async function GET(req: Request) {
   const device = await prisma.extensionDevice.findUnique({ where: { deviceId } });
   if (!device) return new Response(JSON.stringify({ ok: false, error: 'device-unknown' }), { status: 404 });
 
-  // audit-wave-2 F-24: ExtensionDevice hasn't got ownerUserId/workspaceId column yet
-  // (schema migration deferred). Interim ownership check: allow subscription only if
-  // the LppToken's user issued at least 1 command to this device, OR if the LppToken
-  // belongs to system-root workspace (SYSTEM-managed devices).
+  // audit-batch-1 B1.c: real ownership check (lifts F-24 interim heuristic).
+  // ExtensionDevice now carries ownerUserId + workspaceId (backfilled from
+  // DeviceCommand.issuedBy history). Access rules:
+  //   - system-root workspace token → bypass (SYSTEM devices)
+  //   - LppToken.userId === device.ownerUserId → allow (own device)
+  //   - LppToken.workspaceId === device.workspaceId → allow (same-tenant device)
+  //   - device.workspaceId is null (unclaimed legacy) → SYSTEM only
   const rootWs = await prisma.workspace.findUnique({ where: { slug: 'system-root' }, select: { id: true } });
   const isSystemToken = rootWs && lpp.workspaceId === rootWs.id;
-  if (!isSystemToken) {
-    const hasOwnCommand = await prisma.deviceCommand.findFirst({
-      where: { deviceId, issuedBy: lpp.userId },
-      select: { id: true },
-    });
-    if (!hasOwnCommand) {
-      return new Response(JSON.stringify({ ok: false, error: 'device-not-owned' }), { status: 404 });
-    }
+  const isOwner = device.ownerUserId != null && device.ownerUserId === lpp.userId;
+  const sameWs = device.workspaceId != null && device.workspaceId === lpp.workspaceId;
+  if (!isSystemToken && !isOwner && !sameWs) {
+    return new Response(JSON.stringify({ ok: false, error: 'device-not-owned' }), { status: 404 });
   }
 
   await prisma.extensionDevice.update({ where: { deviceId }, data: { lastSeenAt: new Date() } });

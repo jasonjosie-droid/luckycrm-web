@@ -512,6 +512,14 @@ model ExtensionDevice {
   gpmProfileId     String?
   lastSeenAt       DateTime @default(now())
   registeredAt     DateTime @default(now())
+  // audit-batch-1 B1.c (2026-08-03): tenant ownership. Nullable for legacy rows
+  // (F-24 interim heuristic lifted). Backfilled from DeviceCommand.issuedBy history.
+  // On CREATE (upsertEnvelope) tagged from the sync source (LppToken.userId/workspaceId).
+  ownerUserId      Int?
+  workspaceId      Int?
+
+  @@index([ownerUserId])
+  @@index([workspaceId])
 }
 
 model TelegramConfig {

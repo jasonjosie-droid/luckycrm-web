@@ -318,6 +318,8 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
   const profileId = pickProfileId(body.gpmProfile);
 
   if (!opts.skipDevice) {
+    // audit-batch-1 B1.c: tag ownership on CREATE-only (never overwrite existing).
+    // Sync source (opts.ownerUserId/opts.workspaceId) = LppToken owner or stealth fallback.
     await prisma.extensionDevice.upsert({
       where: { deviceId },
       update: {
@@ -332,6 +334,8 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         extensionVersion: body.extensionVersion,
         gpmProfileName: profileName,
         gpmProfileId: profileId,
+        ownerUserId: opts.ownerUserId ?? null,
+        workspaceId: opts.workspaceId ?? null,
       },
     });
   }

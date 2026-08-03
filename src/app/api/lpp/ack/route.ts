@@ -23,11 +23,14 @@ export async function POST(req: Request) {
   const cmd = await prisma.deviceCommand.findUnique({ where: { id: Number(commandId) } });
   if (!cmd) return NextResponse.json({ ok: false, error: 'command-not-found' }, { status: 404 });
   if (cmd.deviceId !== deviceId) return NextResponse.json({ ok: false, error: 'device-mismatch' }, { status: 403 });
-  // audit-wave-2 F-24: interim ownership — LppToken user must have issued the command
-  // OR the token belongs to system-root workspace. Blocks cross-user command ack.
+  // audit-batch-1 B1.c: device ownership check (lifts F-24 interim heuristic).
+  // Ack must come from a token whose user owns the device OR is same-workspace OR SYSTEM.
+  const device = await prisma.extensionDevice.findUnique({ where: { deviceId } });
   const rootWs = await prisma.workspace.findUnique({ where: { slug: 'system-root' }, select: { id: true } });
   const isSystemToken = rootWs && lpp.workspaceId === rootWs.id;
-  if (!isSystemToken && cmd.issuedBy !== lpp.userId) {
+  const isOwner = device?.ownerUserId != null && device.ownerUserId === lpp.userId;
+  const sameWs = device?.workspaceId != null && device.workspaceId === lpp.workspaceId;
+  if (!isSystemToken && !isOwner && !sameWs) {
     return NextResponse.json({ ok: false, error: 'command-not-found' }, { status: 404 });
   }
 
