@@ -1,24 +1,22 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, hasWsRole, type Session } from '@/lib/auth';
+import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { visibleProjectsFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
 
-// audit-wave-1 F-15: verify config thuộc caller's workspace (via project).
+// audit-batch-2 B2.b: verify config's workspaceId matches caller's active ws.
+// Global configs (workspaceId=null) SYSTEM only.
 async function findVisibleConfig(session: Session, id: number) {
   const config = await prisma.telegramConfig.findUnique({ where: { id } });
   if (!config) return null;
   if (session.isSystem) return config;
-  // Non-SYSTEM: projectId=null (global DEFAULT) only visible to SYSTEM.
-  if (config.projectId == null) return null;
-  const projFilter = await visibleProjectsFilter(session);
-  const proj = await prisma.project.findFirst({
-    where: { AND: [{ id: config.projectId }, projFilter] },
-    select: { id: true },
-  });
-  return proj ? config : null;
+  if (config.workspaceId == null) return null; // global = SYSTEM only
+  const ws = await scopeWorkspaceId(session);
+  if (ws === undefined || ws === -1) return null;
+  return config.workspaceId === ws ? config : null;
 }
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -33,16 +31,18 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   for (const k of ['name', 'kind', 'botToken', 'chatId', 'enabled'] as const) {
     if (body[k] !== undefined) data[k] = body[k];
   }
-  // Re-assigning projectId requires the new project also visible + SYSTEM for null.
+  // Re-assign projectId requires new project also visible + SYSTEM-only for null (global).
   if (body.projectId !== undefined) {
     if (body.projectId == null) {
-      if (!session.isSystem) return NextResponse.json({ ok: false, error: 'system-only-for-default' }, { status: 403 });
+      if (!session.isSystem) return NextResponse.json({ ok: false, error: 'system-only-for-null-project' }, { status: 403 });
       data.projectId = null;
     } else {
       const projFilter = await visibleProjectsFilter(session);
-      const proj = await prisma.project.findFirst({ where: { AND: [{ id: Number(body.projectId) }, projFilter] }, select: { id: true } });
+      const proj = await prisma.project.findFirst({ where: { AND: [{ id: Number(body.projectId) }, projFilter] }, select: { id: true, workspaceId: true } });
       if (!proj) return NextResponse.json({ ok: false, error: 'project-not-visible' }, { status: 400 });
       data.projectId = Number(body.projectId);
+      // Keep workspaceId consistent with new project.
+      data.workspaceId = proj.workspaceId;
     }
   }
   const updated = await prisma.telegramConfig.update({ where: { id: cfgId }, data });

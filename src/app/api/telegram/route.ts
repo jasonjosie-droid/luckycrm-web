@@ -1,49 +1,58 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, requireSystem, hasWsRole } from '@/lib/auth';
+import { requireSession, hasWsRole } from '@/lib/auth';
+import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { visibleProjectsFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
 
-// audit-wave-1 F-15: GET scope via visible projects (SSR page already does this).
-// non-SYSTEM chỉ thấy config có projectId thuộc workspace mình.
+// audit-batch-2 B2.b: use direct workspaceId column (lifted from project join).
+// Global configs (workspaceId=null) only visible/editable by SYSTEM.
+
 export async function GET() {
   const session = await requireSession();
   if (session.isSystem) {
     const configs = await prisma.telegramConfig.findMany({ orderBy: { createdAt: 'asc' } });
     return NextResponse.json({ ok: true, items: configs });
   }
-  const projFilter = await visibleProjectsFilter(session);
-  const visibleProjects = await prisma.project.findMany({ where: projFilter, select: { id: true } });
-  const visibleProjectIds = visibleProjects.map((p) => p.id);
+  const ws = await scopeWorkspaceId(session);
+  if (ws === undefined || ws === -1) return NextResponse.json({ ok: true, items: [] });
   const configs = await prisma.telegramConfig.findMany({
-    where: { projectId: { in: visibleProjectIds } },
+    where: { workspaceId: ws },
     orderBy: { createdAt: 'asc' },
   });
   return NextResponse.json({ ok: true, items: configs });
 }
 
-// audit-wave-1 F-15: POST — projectId=null (DEFAULT/global) chỉ SYSTEM tạo được.
-// Non-SYSTEM phải supply projectId thuộc caller's workspace.
 export async function POST(req: Request) {
   const session = await requireSession();
   if (!await hasWsRole(session, 'ADMIN')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   const { name, kind = 'DEFAULT', botToken, chatId, projectId, enabled } = body || {};
   if (!name || !botToken || !chatId) return NextResponse.json({ ok: false, error: 'missing' }, { status: 400 });
-  if (projectId == null) {
-    // Global config = SYSTEM only.
-    if (!session.isSystem) return NextResponse.json({ ok: false, error: 'system-only-for-default' }, { status: 403 });
+
+  // Determine workspaceId: SYSTEM can create null (global); non-SYSTEM = active ws.
+  let workspaceId: number | null;
+  if (session.isSystem && (body.workspaceId === null || body.workspaceId === undefined && projectId == null)) {
+    // SYSTEM creating global DEFAULT/SECURITY config
+    workspaceId = body.workspaceId === null ? null : (projectId == null ? null : await writeWorkspaceId(session));
   } else {
-    // Verify projectId thuộc caller's workspace.
-    const projFilter = await visibleProjectsFilter(session);
-    const proj = await prisma.project.findFirst({ where: { AND: [{ id: Number(projectId) }, projFilter] }, select: { id: true } });
-    if (!proj) return NextResponse.json({ ok: false, error: 'project-not-visible' }, { status: 400 });
+    workspaceId = await writeWorkspaceId(session);
   }
+
+  // Verify projectId (if given) belongs to caller's workspace.
+  if (projectId != null) {
+    const projFilter = await visibleProjectsFilter(session);
+    const proj = await prisma.project.findFirst({ where: { AND: [{ id: Number(projectId) }, projFilter] }, select: { id: true, workspaceId: true } });
+    if (!proj) return NextResponse.json({ ok: false, error: 'project-not-visible' }, { status: 400 });
+    // Auto-sync workspaceId to project's ws for consistency.
+    workspaceId = proj.workspaceId;
+  }
+
   const created = await prisma.telegramConfig.create({
-    data: { name, kind, botToken, chatId, projectId: projectId ?? null, enabled: enabled !== false },
+    data: { workspaceId, name, kind, botToken, chatId, projectId: projectId ?? null, enabled: enabled !== false },
   });
-  await audit(session, { action: 'TELEGRAM.CREATE', target: 'telegram', targetId: created.id, meta: { name, kind, chatId }, ip: ipFromRequest(req) });
+  await audit(session, { action: 'TELEGRAM.CREATE', target: 'telegram', targetId: created.id, meta: { name, kind, chatId, workspaceId }, ip: ipFromRequest(req) });
   return NextResponse.json({ ok: true, config: created });
 }
