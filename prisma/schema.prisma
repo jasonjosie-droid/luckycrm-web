@@ -34,6 +34,7 @@ model Workspace {
   mailResources     MailResource[]
   departments       Department[]
   founderPowers     FounderPowerGrant[]
+  webhooks          Webhook[]
 }
 
 // Per-workspace opt-in access to a gated feature. Absence of a row = no access.
@@ -687,6 +688,10 @@ model ApiKey {
 
 model Webhook {
   id             Int               @id @default(autoincrement())
+  // audit-batch-2 B2.a (2026-08-03): per-tenant. Lifts F-14 interim SYSTEM-only.
+  // Backfill legacy rows to system-root workspace (Khoa-owned).
+  workspaceId    Int
+  workspace      Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   name           String
   url            String
   secret         String
@@ -702,6 +707,7 @@ model Webhook {
   deliveries     WebhookDelivery[]
 
   @@index([active])
+  @@index([workspaceId])
 }
 
 model WebhookDelivery {

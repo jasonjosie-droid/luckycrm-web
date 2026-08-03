@@ -19,9 +19,44 @@ export function sign(secret: string, timestamp: number, body: string): string {
   return 't=' + timestamp + ',v1=' + createHmac('sha256', secret).update(payload).digest('hex');
 }
 
+// audit-batch-2 B2.a: per-tenant dispatch. Only fire webhooks whose workspaceId
+// matches the event's origin. For CID-tagged events resolve workspaceId via
+// GoogleAdsAccount lookup. For notification events (userId scoped) fire only
+// webhooks in workspaces the user is member of. Events without workspace hint
+// fire to ALL webhooks (broadcast preserved for legacy behavior).
+async function resolveEventWorkspaceIds(event: BusEvent): Promise<number[] | null> {
+  if (event.type === 'sync-received' || event.type === 'alert-created') {
+    if (!event.cid) return null; // system-wide → broadcast (SYSTEM webhooks catch)
+    const acc = await prisma.googleAdsAccount.findFirst({
+      where: { cid: event.cid }, select: { workspaceId: true },
+    }).catch(() => null);
+    return acc ? [acc.workspaceId] : [];
+  }
+  if (event.type === 'cycle-progress') {
+    if (!event.currentCid) return null;
+    const acc = await prisma.googleAdsAccount.findFirst({
+      where: { cid: event.currentCid }, select: { workspaceId: true },
+    }).catch(() => null);
+    return acc ? [acc.workspaceId] : [];
+  }
+  if (event.type === 'notification') {
+    const memberships = await prisma.membership.findMany({
+      where: { userId: event.userId }, select: { workspaceId: true },
+    }).catch(() => []);
+    return memberships.map((m) => m.workspaceId);
+  }
+  return null;
+}
+
 export async function dispatchWebhookEvent(event: BusEvent) {
   if (!('type' in event) || !AVAILABLE_EVENTS.includes(event.type as WebhookEvent)) return;
-  const webhooks = await prisma.webhook.findMany({ where: { active: true } }).catch(() => []);
+  const wsIds = await resolveEventWorkspaceIds(event);
+  const where = wsIds === null
+    ? { active: true } // broadcast (no ws context)
+    : wsIds.length === 0
+      ? { id: -1 } // resolvable event but no matching ws → drop
+      : { active: true, workspaceId: { in: wsIds } };
+  const webhooks = await prisma.webhook.findMany({ where }).catch(() => []);
   if (webhooks.length === 0) return;
   const targets = webhooks.filter((w) => {
     try { return (JSON.parse(w.events) as string[]).includes(event.type); } catch { return false; }

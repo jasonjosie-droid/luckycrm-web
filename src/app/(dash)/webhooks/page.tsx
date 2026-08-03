@@ -1,14 +1,22 @@
 import { prisma } from '@/lib/db';
-import { requireSystem } from '@/lib/auth';
+import { requireRole } from '@/lib/auth';
+import { scopeWorkspaceId } from '@/lib/ws-scope';
 import WebhooksClient from './WebhooksClient';
 
 export const dynamic = 'force-dynamic';
 
+// audit-batch-2 B2.a: Webhook per-tenant. ADMIN of each ws manages own webhooks.
 export default async function WebhooksPage() {
-  await requireSystem('/webhooks');
+  const session = await requireRole('ADMIN');
+  const ws = await scopeWorkspaceId(session);
+  const webhookWhere = ws === undefined ? {} : { workspaceId: ws };
   const [webhooks, recentDeliveries] = await Promise.all([
-    prisma.webhook.findMany({ orderBy: { createdAt: 'desc' } }),
-    prisma.webhookDelivery.findMany({ orderBy: { deliveredAt: 'desc' }, take: 30, include: { webhook: { select: { name: true } } } }),
+    prisma.webhook.findMany({ where: webhookWhere, orderBy: { createdAt: 'desc' } }),
+    prisma.webhookDelivery.findMany({
+      where: ws === undefined ? {} : { webhook: { workspaceId: ws } },
+      orderBy: { deliveredAt: 'desc' }, take: 30,
+      include: { webhook: { select: { name: true } } },
+    }),
   ]);
   return (
     <div>
