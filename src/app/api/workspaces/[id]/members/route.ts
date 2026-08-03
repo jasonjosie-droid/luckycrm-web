@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession } from '@/lib/auth';
+import { checkFounderPowerApi } from '@/lib/founder-powers-server';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -31,6 +32,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const body = await req.json().catch(() => ({}));
   const { email, role } = body || {};
+  // go-live-3f X2c: FounderPowerGrant gate. FOUNDER-role add = SYSTEM only.
+  const targetRole = (role || 'MEMBER') as string;
+  if (!session.isSystem) {
+    if (targetRole === 'FOUNDER' || targetRole === 'OWNER') {
+      return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+    }
+    const powerKey = targetRole === 'LEADER' ? 'member.invite.leader' as const : 'member.invite.member' as const;
+    const gate = await checkFounderPowerApi(powerKey);
+    if (gate instanceof Response) return gate;
+  }
   if (!email) return NextResponse.json({ ok: false, error: 'email-required' }, { status: 400 });
   const user = await prisma.user.findUnique({ where: { email: String(email).toLowerCase().trim() } });
   if (!user) return NextResponse.json({ ok: false, error: 'user-not-found' }, { status: 404 });
@@ -53,6 +64,11 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   if (!userId) return NextResponse.json({ ok: false, error: 'userId-required' }, { status: 400 });
   if (!(await assertCanManageWorkspace(session.sub, workspaceId, session.isSystem))) return NextResponse.json({ ok: false, error: 'workspace-owner-required' }, { status: 403 });
   if (userId === session.sub) return NextResponse.json({ ok: false, error: 'cannot-remove-self' }, { status: 400 });
+  // go-live-3f X2c: FounderPowerGrant gate — member.remove is DANGER.
+  if (!session.isSystem) {
+    const gate = await checkFounderPowerApi('member.remove');
+    if (gate instanceof Response) return gate;
+  }
 
   await prisma.membership.delete({ where: { userId_workspaceId: { userId: Number(userId), workspaceId } } });
   await audit(session, { action: 'WORKSPACE.MEMBER_REMOVE', target: 'workspace', targetId: workspaceId, meta: { userId }, ip: ipFromRequest(req) });
@@ -71,6 +87,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (typeof canViewTeam === 'boolean') data.canViewTeam = canViewTeam;
   if (role && ['FOUNDER', 'LEADER', 'MEMBER'].includes(role)) data.role = role;
   if (Object.keys(data).length === 0) return NextResponse.json({ ok: false, error: 'no-fields' }, { status: 400 });
+  // go-live-3f X2c: promoting to FOUNDER tier requires member.role.promote power
+  // (or SYSTEM). Demote/canViewTeam toggle stays free for canManage callers.
+  if (!session.isSystem && data.role === 'FOUNDER') {
+    const gate = await checkFounderPowerApi('member.role.promote');
+    if (gate instanceof Response) return gate;
+  }
 
   const updated = await prisma.membership.update({
     where: { userId_workspaceId: { userId: Number(userId), workspaceId } },
