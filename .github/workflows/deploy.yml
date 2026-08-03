@@ -88,11 +88,29 @@ jobs:
             for i in {1..10}; do
               if curl -fsS http://localhost:3000/api/ping >/dev/null; then
                 echo "[deploy] webapp healthy"
-                exit 0
+                break
               fi
               echo "[deploy] wait ${i}/10…"
               sleep 5
+              if [ "$i" = "10" ]; then
+                echo "[deploy] ERROR: webapp not healthy after 50s"
+                docker compose logs --tail=100 webapp
+                exit 1
+              fi
             done
-            echo "[deploy] ERROR: webapp not healthy after 50s"
-            docker compose logs --tail=100 webapp
-            exit 1
+
+            # H5 (2026-08-03): backfill Webhook.secretEnc + TelegramConfig.botTokenEnc
+            # for legacy plaintext rows. Idempotent — no-op once every row has enc set.
+            # Runs inside the webapp container via cron-token-gated API so the runtime
+            # AES key + Prisma client are the same ones the app uses for reads.
+            # Uses CRON_TOKEN env already present in docker-compose environment.
+            echo "[deploy] H5 backfill: encrypt-at-rest for webhook/telegram secrets…"
+            CRON_TOKEN=$(docker compose exec -T webapp printenv CRON_TOKEN 2>/dev/null || true)
+            if [ -n "$CRON_TOKEN" ]; then
+              curl -fsS -X POST \
+                -H "Authorization: Bearer $CRON_TOKEN" \
+                http://localhost:3000/api/admin/backfill-encrypt-secrets \
+                || echo "[deploy] WARN: backfill call failed (non-fatal — re-run next deploy)"
+            else
+              echo "[deploy] SKIP backfill: CRON_TOKEN not set in webapp env"
+            fi
