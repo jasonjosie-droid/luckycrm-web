@@ -166,13 +166,16 @@ export const cardRepo = {
 };
 
 // ─── CardAssignment ───────────────────────────────────────────────────
+// audit-wave-1 F-13: workspaceId scope via card.workspaceId (CardAssignment
+// không có workspaceId column trực tiếp — scope qua PrepaidCard).
 export const assignmentRepo = {
-  async listActive(opts: { cardId?: number; employeeId?: number } = {}) {
+  async listActive(opts: { cardId?: number; employeeId?: number; workspaceId?: number } = {}) {
     return prisma.cardAssignment.findMany({
       where: {
         revokedAt: null,
         ...(opts.cardId ? { cardId: opts.cardId } : {}),
         ...(opts.employeeId ? { employeeId: opts.employeeId } : {}),
+        ...(opts.workspaceId !== undefined ? { card: { workspaceId: opts.workspaceId } } : {}),
       },
       include: {
         card: { select: { id: true, label: true, brand: true, last4: true, status: true } },

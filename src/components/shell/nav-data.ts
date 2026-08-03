@@ -101,7 +101,7 @@ export const SECTIONS: NavSection[] = [
       { href: '/telegram', label: 'Telegram' },
       { href: '/notifications', label: 'Notifications' },
       { href: '/api-keys', label: 'API keys' },
-      { href: '/webhooks', label: 'Webhooks' },
+      { href: '/webhooks', label: 'Webhooks', systemOnly: true },
       { href: '/settings/crawler-tokens', label: 'Crawler tokens', badge: 'NEW' },
       { href: '/settings/proxy-pool', label: 'Proxy pool', badge: 'NEW' },
       { href: '/security', label: 'Security (2FA)' },

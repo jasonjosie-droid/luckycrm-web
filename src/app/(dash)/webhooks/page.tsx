@@ -1,11 +1,11 @@
 import { prisma } from '@/lib/db';
-import { requireRole } from '@/lib/auth';
+import { requireSystem } from '@/lib/auth';
 import WebhooksClient from './WebhooksClient';
 
 export const dynamic = 'force-dynamic';
 
 export default async function WebhooksPage() {
-  await requireRole('ADMIN');
+  await requireSystem('/webhooks');
   const [webhooks, recentDeliveries] = await Promise.all([
     prisma.webhook.findMany({ orderBy: { createdAt: 'desc' } }),
     prisma.webhookDelivery.findMany({ orderBy: { deliveredAt: 'desc' }, take: 30, include: { webhook: { select: { name: true } } } }),

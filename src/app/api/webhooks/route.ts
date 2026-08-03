@@ -1,19 +1,19 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireRole } from '@/lib/auth';
+import { requireSystem } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { generateSecret, AVAILABLE_EVENTS } from '@/lib/webhooks';
 
 export const runtime = 'nodejs';
 
 export async function GET() {
-  await requireRole('ADMIN');
+  await requireSystem('/api/webhooks');
   const items = await prisma.webhook.findMany({ orderBy: { createdAt: 'desc' } });
   return NextResponse.json({ ok: true, items });
 }
 
 export async function POST(req: Request) {
-  const session = await requireRole('ADMIN');
+  const session = await requireSystem('/api/webhooks');
   const body = await req.json().catch(() => ({}));
   const { name, url, events } = body || {};
   if (!name || !url) return NextResponse.json({ ok: false, error: 'name-and-url-required' }, { status: 400 });

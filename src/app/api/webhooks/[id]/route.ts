@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireRole } from '@/lib/auth';
+import { requireSystem } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { AVAILABLE_EVENTS } from '@/lib/webhooks';
 
 export const runtime = 'nodejs';
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  await requireRole('ADMIN');
+  await requireSystem('/api/webhooks/[id]');
   const { id } = await params;
   const webhook = await prisma.webhook.findUnique({ where: { id: Number(id) } });
   if (!webhook) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
@@ -16,7 +16,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 }
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireRole('ADMIN');
+  const session = await requireSystem('/api/webhooks/[id]');
   const { id } = await params;
   const body = await req.json().catch(() => ({}));
   const data: Record<string, unknown> = {};
@@ -30,7 +30,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireRole('ADMIN');
+  const session = await requireSystem('/api/webhooks/[id]');
   const { id } = await params;
   await prisma.webhook.delete({ where: { id: Number(id) } });
   await audit(session, { action: 'WEBHOOK.DELETE', target: 'webhook', targetId: id, ip: ipFromRequest(req) });
