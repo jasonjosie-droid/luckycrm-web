@@ -15,6 +15,10 @@ RUN apk add --no-cache libc6-compat openssl
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
+# Session E strict TS check phase needs more heap (default ~2-4GB OOMs on
+# 155+ route type-check). GH Actions runner has 7.7GB — cap at 6144MB to leave
+# headroom for buildx daemon.
+ENV NODE_OPTIONS=--max-old-space-size=6144
 RUN npx prisma generate
 RUN npm run build
 
