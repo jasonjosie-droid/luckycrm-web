@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
+import { visibleEmployeesFilter, isCidVisible } from '@/lib/access';
 import { getActiveEmployeeId } from '@/lib/employee-context';
 import { audit, ipFromRequest } from '@/lib/audit';
 
@@ -16,14 +17,22 @@ export async function GET(req: Request) {
   const employee = searchParams.get('employee') || undefined;
   const cid = searchParams.get('cid') || undefined;
 
+  // audit-wave-1 F-03: MANAGER path was unscoped → cross-tenant leak.
+  // Scope tasks via assignedEmployee.workspace (mirror SSR /tasks/page.tsx).
   const isMgr = await hasWsRole(session, 'MANAGER');
-  const scopeFilter = isMgr ? {} : { assignedEmployeeId: (await getActiveEmployeeId(session)) ?? -1 };
+  const empFilter = await visibleEmployeesFilter(session);
+  const workspaceTaskFilter = { assignedEmployee: empFilter };
+  const roleScope = isMgr
+    ? workspaceTaskFilter
+    : { AND: [workspaceTaskFilter, { assignedEmployeeId: (await getActiveEmployeeId(session)) ?? -1 }] };
   const tasks = await prisma.task.findMany({
     where: {
-      status,
-      assignedEmployeeId: employee ? Number(employee) : undefined,
-      relatedCid: cid,
-      ...scopeFilter,
+      AND: [
+        roleScope,
+        status ? { status } : {},
+        employee ? { assignedEmployeeId: Number(employee) } : {},
+        cid ? { relatedCid: cid } : {},
+      ],
     },
     include: { assignedEmployee: { select: { name: true } } },
     orderBy: [{ status: 'asc' }, { priority: 'desc' }, { dueDate: 'asc' }],
@@ -38,6 +47,17 @@ export async function POST(req: Request) {
   const { title, description, priority, assignedEmployeeId, relatedCid, relatedCampaignId, dueDate } = body || {};
   if (!title) return NextResponse.json({ ok: false, error: 'title-required' }, { status: 400 });
   if (priority && !PRIORITY.includes(priority)) return NextResponse.json({ ok: false, error: 'bad-priority' }, { status: 400 });
+  // audit-wave-1 F-03: validate assignedEmployeeId + relatedCid belong to caller's workspace.
+  if (assignedEmployeeId != null) {
+    const empFilter = await visibleEmployeesFilter(session);
+    const emp = await prisma.employee.findFirst({ where: { AND: [{ id: Number(assignedEmployeeId) }, empFilter] }, select: { id: true } });
+    if (!emp) return NextResponse.json({ ok: false, error: 'employee-not-visible' }, { status: 400 });
+  }
+  if (relatedCid) {
+    if (!await isCidVisible(session, String(relatedCid))) {
+      return NextResponse.json({ ok: false, error: 'cid-not-visible' }, { status: 400 });
+    }
+  }
   try {
     const task = await prisma.task.create({
       data: {

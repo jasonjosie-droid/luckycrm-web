@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
+import { visibleEmployeesFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -14,7 +15,11 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const payrollId = Number(id);
   const body = await req.json().catch(() => ({}));
 
-  const existingRaw = await prisma.payroll.findUnique({ where: { id: payrollId } });
+  // audit-wave-1 F-05: verify payroll's employee thuộc active workspace.
+  const empFilter = await visibleEmployeesFilter(session);
+  const existingRaw = await prisma.payroll.findFirst({
+    where: { AND: [{ id: payrollId }, { employee: empFilter }] },
+  });
   if (!existingRaw) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   // E3: db.ts extension converts Decimal → number at runtime; coerce type-side.
   const existing = existingRaw as unknown as {

@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
+import { visibleEmployeesFilter } from '@/lib/access';
 import { getActiveEmployeeId } from '@/lib/employee-context';
 import { serialize } from '@/lib/prisma-serialized';
 import PayrollClient from './PayrollClient';
@@ -18,8 +19,10 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
   const isManager = await hasWsRole(session, 'MANAGER');
   const isAdmin = await hasWsRole(session, 'ADMIN');
 
+  // audit-wave-1 F-05: MANAGER path was unfiltered by workspace.
+  const empFilter = await visibleEmployeesFilter(session);
   const where = isManager
-    ? { period }
+    ? { period, employee: empFilter }
     : { period, employeeId: (await getActiveEmployeeId(session)) ?? -1 };
   const payrolls = await prisma.payroll.findMany({
     where, include: { employee: { select: { name: true } } },
