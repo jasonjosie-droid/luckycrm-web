@@ -1,4 +1,6 @@
 import { prisma } from './db';
+import type { Session } from './auth';
+import { scopeWorkspaceId } from './ws-scope';
 
 export type EmployeeKpi = {
   employeeId: number;
@@ -27,9 +29,12 @@ function num(v: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-export async function computeEmployeeKpis(period: string): Promise<EmployeeKpi[]> {
+// go-live-3f X4: scope employees by workspace to prevent cross-tenant KPI leak.
+// session param optional so cron/system callers pass null (no scope = all).
+export async function computeEmployeeKpis(period: string, session?: Session | null): Promise<EmployeeKpi[]> {
+  const ws = session ? await scopeWorkspaceId(session) : undefined;
   const employees = await prisma.employee.findMany({
-    where: { status: 'ACTIVE' },
+    where: { status: 'ACTIVE', ...(ws === undefined ? {} : { workspaceId: ws }) },
     include: {
       accounts: {
         include: { campaigns: { select: { clicks: true, impressions: true, cost: true } } },

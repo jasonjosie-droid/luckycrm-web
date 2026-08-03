@@ -12,7 +12,7 @@ export default async function GamificationPage() {
   // leaderboard() unchanged — its scope depends on employees table so filter downstream.
   const empFilter = await visibleEmployeesFilter(session);
   const [board, badges, employees] = await Promise.all([
-    leaderboard(),
+    leaderboard(session),
     prisma.badge.findMany({ orderBy: { points: 'asc' } }),
     prisma.employee.findMany({ where: { AND: [empFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
   ]);

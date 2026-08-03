@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const period = body?.period || new Date().toISOString().slice(0, 7);
   try {
-    const result = await computePayrollForPeriod(period);
+    const result = await computePayrollForPeriod(period, session);
     await audit(session, { action: 'PAYROLL.COMPUTE', target: 'payroll', meta: { period, count: result.count }, ip: ipFromRequest(req) });
     return NextResponse.json({ ok: true, ...result });
   } catch (err) {

@@ -10,7 +10,7 @@ import BillingSnapshotTable from './BillingSnapshotTable';
 import { SpendTrendChart, ClicksImpressionsChart, BillingHistoryChart, CampaignCostBarChart } from '@/components/CidCharts';
 import { fmtMoney, fmtNumber, fmtPct, relTime } from '@/lib/format';
 import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
-import { visibleAccountsFilter } from '@/lib/access';
+import { visibleAccountsFilter, visibleEmployeesFilter, visibleProjectsFilter } from '@/lib/access';
 import { recordProbe } from '@/lib/access-alert';
 
 export const dynamic = 'force-dynamic';
@@ -22,7 +22,11 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
   // membership + role + ownership). Not-visible → notFound(), preventing CID
   // enumeration + the cookie-spoof hole in the old raw-cookie check. SYSTEM
   // filter resolves to {} → sees any cid.
-  const accFilter = await visibleAccountsFilter(session);
+  const [accFilter, projFilter, empFilter] = await Promise.all([
+    visibleAccountsFilter(session),
+    visibleProjectsFilter(session),
+    visibleEmployeesFilter(session),
+  ]);
   const [account, projects, employees] = await Promise.all([
     prisma.googleAdsAccount.findFirst({
       where: { AND: [{ cid }, accFilter] },
@@ -32,8 +36,9 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
         billingSnapshots: { orderBy: { capturedAt: 'desc' }, take: 24 },
       },
     }),
-    prisma.project.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true, code: true }, orderBy: { code: 'asc' } }),
-    prisma.employee.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+    // go-live-3f X4: scope dropdown project/employee to active workspace (leak fix).
+    prisma.project.findMany({ where: { AND: [projFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true, code: true }, orderBy: { code: 'asc' } }),
+    prisma.employee.findMany({ where: { AND: [empFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
   ]);
   if (!account) {
     // P-E: distinguish a probe (a real CID the caller can't see) from a nonexistent CID.

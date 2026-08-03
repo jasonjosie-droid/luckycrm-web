@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
-import { visibleAccountsFilter } from '@/lib/access';
+import { visibleAccountsFilter, visibleEmployeesFilter, visibleProjectsFilter } from '@/lib/access';
 import { withWorkspaceScope } from '@/lib/ws-scope';
 import AccountsFilter from './AccountsFilter';
 import AccountsTableClient from './AccountsTableClient';
@@ -34,15 +34,16 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
     } : {}),
   };
 
-  // P-B.2: scope all reads to the active workspace (extension). Also fixes the
-  // project/employee filter dropdowns which were unscoped (cross-workspace leak).
+  // go-live-3f X4: explicit filter (ALS extension unreliable across Next.js prod bundles,
+  // per P-B.3 lesson). Dropdowns project/employee scope by active workspace.
+  const [projFilter, empFilter] = await Promise.all([visibleProjectsFilter(session), visibleEmployeesFilter(session)]);
   const [accounts, projects, employees, statusCounts, countryRows] = await withWorkspaceScope(session, () => Promise.all([
     prisma.googleAdsAccount.findMany({
       where, orderBy: { updatedAt: 'desc' },
       include: { loginEmail: { select: { loginEmail: true } }, project: { select: { name: true } }, assignedEmployee: { select: { name: true } }, _count: { select: { campaigns: true } } },
     }),
-    prisma.project.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true, code: true }, orderBy: { code: 'asc' } }),
-    prisma.employee.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+    prisma.project.findMany({ where: { AND: [projFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true, code: true }, orderBy: { code: 'asc' } }),
+    prisma.employee.findMany({ where: { AND: [empFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
     prisma.googleAdsAccount.groupBy({ by: ['computedStatus'], _count: true, where: baseWhere }),
     prisma.googleAdsAccount.groupBy({ by: ['country'], _count: true, where: { ...baseWhere, country: { not: null } }, orderBy: { _count: { country: 'desc' } } }),
   ]));

@@ -21,7 +21,7 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
 
   const empFilter = await visibleEmployeesFilter(session);
   const [kpis, employees] = await Promise.all([
-    computeEmployeeKpis(period),
+    computeEmployeeKpis(period, session),
     prisma.employee.findMany({ where: { AND: [empFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
   ]);
 

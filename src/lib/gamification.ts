@@ -72,8 +72,14 @@ export async function computeStanding(employeeId: number): Promise<EmployeeStand
   };
 }
 
-export async function leaderboard(): Promise<EmployeeStanding[]> {
-  const employees = await prisma.employee.findMany({ where: { status: 'ACTIVE' }, select: { id: true } });
+// go-live-3f X4: scope leaderboard by workspace. Session optional (cron = all).
+export async function leaderboard(session?: import('./auth').Session | null): Promise<EmployeeStanding[]> {
+  const { scopeWorkspaceId } = await import('./ws-scope');
+  const ws = session ? await scopeWorkspaceId(session) : undefined;
+  const employees = await prisma.employee.findMany({
+    where: { status: 'ACTIVE', ...(ws === undefined ? {} : { workspaceId: ws }) },
+    select: { id: true },
+  });
   const standings = await Promise.all(employees.map((e) => computeStanding(e.id)));
   return standings.filter((s): s is EmployeeStanding => s !== null).sort((a, b) => b.xp - a.xp);
 }

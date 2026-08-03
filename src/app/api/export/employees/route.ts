@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
+import { visibleEmployeesFilter } from '@/lib/access';
 import { buildCsv, csvResponse, type CsvColumn } from '@/lib/csv';
 import { audit, ipFromRequest } from '@/lib/audit';
 
@@ -33,7 +34,10 @@ const COLUMNS: CsvColumn<Row>[] = [
 export async function GET(req: Request) {
   const session = await requireSession();
   if (!await hasWsRole(session, 'MANAGER')) return new Response('forbidden', { status: 403 });
+  // go-live-3f X4: scope export to active workspace (cross-ws data exfil fix).
+  const where = await visibleEmployeesFilter(session);
   const rows = await prisma.employee.findMany({
+    where,
     orderBy: { name: 'asc' },
     include: { department: { select: { code: true, name: true } }, _count: { select: { accounts: true, loginEmails: true, tasks: true } } },
   });

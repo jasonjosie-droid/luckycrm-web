@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
-import { visibleAccountsFilter } from '@/lib/access';
+import { visibleAccountsFilter, visibleEmployeesFilter, visibleProjectsFilter } from '@/lib/access';
 import { getActiveEmployeeId } from '@/lib/employee-context';
 
 export const runtime = 'nodejs';
@@ -36,7 +36,11 @@ export async function GET(req: Request) {
   const q = (searchParams.get('q') || '').trim().toLowerCase();
   if (!q) return NextResponse.json({ ok: true, groups: [] });
 
-  const accWhere = await visibleAccountsFilter(session);
+  const [accWhere, empFilter, projFilter] = await Promise.all([
+    visibleAccountsFilter(session),
+    visibleEmployeesFilter(session),
+    visibleProjectsFilter(session),
+  ]);
   const isMgr = await hasWsRole(session, 'MANAGER');
   const taskScopeEmpId = isMgr ? null : await getActiveEmployeeId(session);
 
@@ -49,10 +53,11 @@ export async function GET(req: Request) {
       where: { campaignName: { contains: q }, ...(Object.keys(accWhere).length ? { account: accWhere } : {}) },
       take: 6, select: { id: true, campaignName: true, status: true, account: { select: { cid: true } } },
     }),
+    // go-live-3f X4: search scope employee/project by workspace (leak fix).
     isMgr
-      ? prisma.employee.findMany({ where: { OR: [{ name: { contains: q } }, { email: { contains: q } }] }, take: 6, select: { id: true, name: true, email: true, role: true } })
+      ? prisma.employee.findMany({ where: { AND: [empFilter, { OR: [{ name: { contains: q } }, { email: { contains: q } }] }] }, take: 6, select: { id: true, name: true, email: true, role: true } })
       : Promise.resolve([]),
-    prisma.project.findMany({ where: { OR: [{ name: { contains: q } }, { code: { contains: q } }] }, take: 4, select: { id: true, name: true, code: true } }),
+    prisma.project.findMany({ where: { AND: [projFilter, { OR: [{ name: { contains: q } }, { code: { contains: q } }] }] }, take: 4, select: { id: true, name: true, code: true } }),
     prisma.task.findMany({
       where: { title: { contains: q }, ...(isMgr ? {} : { assignedEmployeeId: taskScopeEmpId ?? -1 }) },
       take: 6, select: { id: true, title: true, status: true },

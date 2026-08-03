@@ -1,7 +1,7 @@
 import { prisma } from './db';
 import type { Session } from './auth';
 import { hasAtLeast, getEffectiveRole } from './auth';
-import { visibleAccountsFilter, visibleCidList } from './access';
+import { visibleAccountsFilter, visibleCidList, visibleEmployeesFilter, visibleProjectsFilter } from './access';
 import { getActiveEmployeeId } from './employee-context';
 
 export type SearchHit = {
@@ -123,6 +123,12 @@ export async function searchAll(query: string, session: Session, opts: { categor
   // go-live-3f X1d: resolve active-workspace Employee id (per-ws HR).
   const activeEmpId = isMgr || !runTasks ? null : await getActiveEmployeeId(session);
 
+  // go-live-3f X4: employee/project search scope by active workspace (leak fix).
+  const [empFilter, projFilter] = await Promise.all([
+    runEmployees ? visibleEmployeesFilter(session) : Promise.resolve({}),
+    runProjects ? visibleProjectsFilter(session) : Promise.resolve({}),
+  ]);
+
   const [accounts, campaigns, employees, projects, tasks, alerts] = await Promise.all([
     runAccounts ? prisma.googleAdsAccount.findMany({
       where: { AND: [accWhere, orClause(['cid', 'accountName', 'note'])] },
@@ -135,11 +141,11 @@ export async function searchAll(query: string, session: Session, opts: { categor
       select: { id: true, campaignName: true, status: true, currency: true, cost: true, account: { select: { cid: true } } },
     }) : Promise.resolve([]),
     runEmployees ? prisma.employee.findMany({
-      where: orClause(['name', 'email']),
+      where: { AND: [empFilter, orClause(['name', 'email'])] },
       take: 30, select: { id: true, name: true, email: true, role: true, status: true },
     }) : Promise.resolve([]),
     runProjects ? prisma.project.findMany({
-      where: orClause(['name', 'code']),
+      where: { AND: [projFilter, orClause(['name', 'code'])] },
       take: 20, select: { id: true, name: true, code: true, status: true },
     }) : Promise.resolve([]),
     runTasks ? prisma.task.findMany({

@@ -2,16 +2,21 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession } from '@/lib/auth';
 import { buildMailResourceWhere, canImportMailResources, creatorAssignedRole } from '@/lib/mail-resource-acl';
-import { writeWorkspaceId } from '@/lib/ws-scope';
+import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-// GET /api/mail-resources — list filtered by session role.
+// GET /api/mail-resources — list filtered by session role + workspace scope.
 export async function GET() {
   const session = await requireSession();
-  const where = await buildMailResourceWhere(session);
+  // go-live-3f X4: defense-in-depth — scope by active workspace on top of assignment-based ACL.
+  const [aclWhere, ws] = await Promise.all([
+    buildMailResourceWhere(session),
+    scopeWorkspaceId(session),
+  ]);
+  const where = ws === undefined ? aclWhere : { AND: [aclWhere, { workspaceId: ws }] };
   const items = await prisma.mailResource.findMany({
     where,
     orderBy: { id: 'desc' },

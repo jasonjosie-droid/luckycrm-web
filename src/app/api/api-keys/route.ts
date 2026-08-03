@@ -3,12 +3,16 @@ import { prisma } from '@/lib/db';
 import { requireRole } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { generateApiKey, SCOPES } from '@/lib/api-keys';
+import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 
 export const runtime = 'nodejs';
 
 export async function GET() {
-  await requireRole('ADMIN');
+  const session = await requireRole('ADMIN');
+  // go-live-3f X4: ApiKey.workspaceId NOT NULL (P2.D). Scope by active ws.
+  const ws = await scopeWorkspaceId(session);
   const keys = await prisma.apiKey.findMany({
+    where: ws === undefined ? {} : { workspaceId: ws },
     orderBy: { createdAt: 'desc' },
     select: { id: true, name: true, prefix: true, scopes: true, status: true, lastUsedAt: true, lastUsedIp: true, expiresAt: true, createdAt: true },
   });
@@ -23,8 +27,10 @@ export async function POST(req: Request) {
   const scopeList: string[] = Array.isArray(scopes) && scopes.length > 0 ? scopes.filter((s: string) => (SCOPES as readonly string[]).includes(s)) : ['*'];
   const { full, prefix, hash } = generateApiKey();
   const expiresAt = expiresInDays ? new Date(Date.now() + Number(expiresInDays) * 86400_000) : null;
+  // go-live-3f X4: ApiKey.workspaceId NOT NULL (P2.D). Missing tag = Prisma crash.
+  const workspaceId = await writeWorkspaceId(session);
   const created = await prisma.apiKey.create({
-    data: { name, prefix, hash, scopes: JSON.stringify(scopeList), createdBy: session.sub, expiresAt },
+    data: { name, prefix, hash, scopes: JSON.stringify(scopeList), createdBy: session.sub, expiresAt, workspaceId },
   });
   await audit(session, { action: 'API_KEY.CREATE', target: 'api-key', targetId: created.id, meta: { name, scopes: scopeList }, ip: ipFromRequest(req) });
   return NextResponse.json({ ok: true, id: created.id, prefix, key: full, message: 'Lưu key này ngay — hệ thống KHÔNG lưu plaintext và không hiện lại.' });

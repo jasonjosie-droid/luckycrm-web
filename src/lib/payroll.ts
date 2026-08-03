@@ -1,4 +1,6 @@
 import { prisma } from './db';
+import type { Session } from './auth';
+import { scopeWorkspaceId } from './ws-scope';
 
 const STANDARD_HOURS_PER_DAY = 8;
 const STANDARD_DAYS_PER_MONTH = 22;
@@ -14,10 +16,12 @@ function workingDaysInMonth(period: string): number {
   return count;
 }
 
-export async function computePayrollForPeriod(period: string) {
+// go-live-3f X4: scope employees by workspace to prevent cross-tenant payroll compute.
+export async function computePayrollForPeriod(period: string, session?: Session | null) {
   if (!/^\d{4}-\d{2}$/.test(period)) throw new Error('bad-period');
+  const ws = session ? await scopeWorkspaceId(session) : undefined;
   const employees = await prisma.employee.findMany({
-    where: { status: 'ACTIVE' },
+    where: { status: 'ACTIVE', ...(ws === undefined ? {} : { workspaceId: ws }) },
     include: {
       attendance: { where: { date: { gte: `${period}-01`, lt: `${period}-32` } } },
     },
