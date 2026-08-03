@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleEmployeesFilter } from '@/lib/access';
+import { getActiveEmployeeId } from '@/lib/employee-context';
 import { computeEmployeeKpis } from '@/lib/kpi';
 import { fmtMoney, fmtNumber, fmtPct } from '@/lib/format';
 import GoalsClient from './GoalsClient';
@@ -24,7 +25,8 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
     prisma.employee.findMany({ where: { AND: [empFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
   ]);
 
-  const filtered = isManager ? kpis : kpis.filter((k) => k.employeeId === session.employeeId);
+  const myEmployeeId = isManager ? null : await getActiveEmployeeId(session);
+  const filtered = isManager ? kpis : kpis.filter((k) => k.employeeId === myEmployeeId);
 
   return (
     <div>

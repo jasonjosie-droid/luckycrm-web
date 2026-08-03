@@ -8,21 +8,35 @@ export const dynamic = 'force-dynamic';
 
 export default async function UsersPage() {
   const session = await requireRole('ADMIN');
-  // P2.C: users = global identity (no direct workspaceId). Scope via employee's workspace:
-  // non-SYSTEM sees only users linked to an employee in their workspace + workspace members.
+  // go-live-3f X1c: users = global identity. Scope via Employee 1:N (active ws) + Membership.
   const [empFilter, activeWs] = await Promise.all([visibleEmployeesFilter(session), readWorkspaceCookie()]);
   const usersWhere = session.isSystem
     ? {}
     : {
         OR: [
-          { employee: empFilter },
+          { employees: { some: empFilter } },
           { memberships: { some: { workspaceId: activeWs ?? -1 } } },
         ],
       };
-  const [users, employees] = await Promise.all([
-    prisma.user.findMany({ where: usersWhere, orderBy: { createdAt: 'asc' }, select: { id: true, email: true, name: true, role: true, status: true, lastLoginAt: true, employeeId: true } }),
+  const [rawUsers, employees] = await Promise.all([
+    prisma.user.findMany({
+      where: usersWhere,
+      orderBy: { createdAt: 'asc' },
+      select: {
+        id: true, email: true, name: true, role: true, status: true, lastLoginAt: true,
+        // Employee linked to this User for the ACTIVE workspace only (1 per ws max).
+        employees: activeWs
+          ? { where: { workspaceId: activeWs }, select: { id: true }, take: 1 }
+          : { select: { id: true }, take: 0 },
+      },
+    }),
     prisma.employee.findMany({ where: empFilter, select: { id: true, name: true, email: true } }),
   ]);
+  const users = rawUsers.map((u) => ({
+    id: u.id, email: u.email, name: u.name, role: u.role, status: u.status,
+    lastLoginAt: u.lastLoginAt,
+    employeeId: u.employees[0]?.id ?? null,
+  }));
   return (
     <div>
       <h1 className="text-2xl font-bold mb-1">Users & Roles</h1>

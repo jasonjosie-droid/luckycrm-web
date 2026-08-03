@@ -10,7 +10,10 @@ const CHALLENGE_COOKIE = 'lucky_2fa';
 // resolve effective workspace role without importing workspace.ts (avoids import cycle).
 const WORKSPACE_COOKIE = 'lucky_workspace';
 
-export type Session = { sub: number; email: string; role: string; name: string; employeeId?: number | null; isSystem?: boolean; _elevExp?: number };
+// go-live-3f X1d (2026-08-03): dropped `employeeId?` claim from Session.
+// One User → N Employee (per workspace). Callers use getActiveEmployeeId(session)
+// from `./employee-context` to resolve the Employee row for the active workspace.
+export type Session = { sub: number; email: string; role: string; name: string; isSystem?: boolean; _elevExp?: number };
 
 // P-D (2026-08-02): SYSTEM elevation window. `isSystem` in a session is the
 // EPHEMERAL elevated state (default false — a plain FOUNDER). It flips true only after

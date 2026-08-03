@@ -5,6 +5,7 @@ import { hasAtLeast, getEffectiveRole } from './auth';
 import { readWorkspaceCookie } from './workspace';
 import { getViewMode } from './view-mode';
 import { getSystemRootWorkspaceId } from './lpp-auth';
+import { getActiveEmployeeId } from './employee-context';
 
 // P2 (2026-08-02): Adds workspace-scoped isolation on top of role-based filtering.
 // SYSTEM bypass: sees all workspaces. Everyone else scoped to their active
@@ -45,7 +46,8 @@ async function roleBasedFilter(session: Session): Promise<Prisma.GoogleAdsAccoun
   });
   if (membership?.canViewTeam) return {};
   const or: Prisma.GoogleAdsAccountWhereInput[] = [{ ownerUserId: session.sub }];
-  if (session.employeeId) or.push({ assignedEmployeeId: session.employeeId });
+  const empId = await getActiveEmployeeId(session);
+  if (empId) or.push({ assignedEmployeeId: empId });
   return { OR: or };
 }
 

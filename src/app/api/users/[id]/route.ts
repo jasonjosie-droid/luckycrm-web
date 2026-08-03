@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/db';
 import { requireRole, ROLES, isOwner , hasWsRole } from '@/lib/auth';
+import { readWorkspaceCookie } from '@/lib/workspace';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -15,10 +16,25 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   if (!target) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   if (target.role === 'OWNER' && !await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'cannot-modify-owner' }, { status: 403 });
 
+  // go-live-3f X1c: employee link handled separately (Employee.userId), not on User row.
+  const activeWs = await readWorkspaceCookie();
+  if (body.employeeId !== undefined && activeWs) {
+    // Unlink any prior Employee for this user in active ws, then re-link if new id given.
+    await prisma.employee.updateMany({
+      where: { workspaceId: activeWs, userId },
+      data: { userId: null },
+    });
+    if (body.employeeId) {
+      await prisma.employee.updateMany({
+        where: { id: Number(body.employeeId), workspaceId: activeWs, userId: null },
+        data: { userId },
+      });
+    }
+  }
+
   const data: Record<string, unknown> = {};
   if (body.name !== undefined) data.name = body.name;
   if (body.status !== undefined) data.status = body.status;
-  if (body.employeeId !== undefined) data.employeeId = body.employeeId;
   if (body.role !== undefined) {
     if (!ROLES.includes(body.role)) return NextResponse.json({ ok: false, error: 'bad-role' }, { status: 400 });
     if (body.role === 'OWNER' && !await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'only-owner-promotes-to-owner' }, { status: 403 });

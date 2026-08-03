@@ -6,6 +6,7 @@
 // - Update/Delete: chỉ SYSTEM + OWNER (change management).
 import { prisma } from '@/lib/db';
 import { getEffectiveRole, hasAtLeast, type Session } from '@/lib/auth';
+import { getActiveEmployeeId } from '@/lib/employee-context';
 import type { Prisma } from '@prisma/client';
 
 // P-R2 (2026-08-02): permission = system (isSystem) + effective workspace role
@@ -42,9 +43,10 @@ export async function creatorAssignedRole(session: Session): Promise<'OWNER' | '
 export async function buildMailResourceWhere(session: Session, extra: Prisma.MailResourceWhereInput = {}): Promise<Prisma.MailResourceWhereInput> {
   if (isSystem(session)) return extra;
 
-  const emp = session.employeeId
+  const empId = await getActiveEmployeeId(session);
+  const emp = empId
     ? await prisma.employee.findUnique({
-        where: { id: session.employeeId },
+        where: { id: empId },
         select: { departmentId: true },
       })
     : null;

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
+import { getActiveEmployeeId } from '@/lib/employee-context';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -16,8 +17,11 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
   const existing = await prisma.task.findUnique({ where: { id: taskId } });
   if (!existing) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
-  if (!await hasWsRole(session, 'MANAGER') && existing.assignedEmployeeId !== session.employeeId) {
-    return NextResponse.json({ ok: false, error: 'not-your-task' }, { status: 403 });
+  if (!await hasWsRole(session, 'MANAGER')) {
+    const empId = await getActiveEmployeeId(session);
+    if (existing.assignedEmployeeId !== empId) {
+      return NextResponse.json({ ok: false, error: 'not-your-task' }, { status: 403 });
+    }
   }
 
   const data: Record<string, unknown> = {};

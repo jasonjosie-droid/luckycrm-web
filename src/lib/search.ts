@@ -2,6 +2,7 @@ import { prisma } from './db';
 import type { Session } from './auth';
 import { hasAtLeast, getEffectiveRole } from './auth';
 import { visibleAccountsFilter, visibleCidList } from './access';
+import { getActiveEmployeeId } from './employee-context';
 
 export type SearchHit = {
   id: string;
@@ -119,6 +120,9 @@ export async function searchAll(query: string, session: Session, opts: { categor
   // all, incl. null-cid). A tenant no longer surfaces other workspaces' alerts.
   const alertCids = runAlerts ? await visibleCidList(session) : null;
 
+  // go-live-3f X1d: resolve active-workspace Employee id (per-ws HR).
+  const activeEmpId = isMgr || !runTasks ? null : await getActiveEmployeeId(session);
+
   const [accounts, campaigns, employees, projects, tasks, alerts] = await Promise.all([
     runAccounts ? prisma.googleAdsAccount.findMany({
       where: { AND: [accWhere, orClause(['cid', 'accountName', 'note'])] },
@@ -139,7 +143,7 @@ export async function searchAll(query: string, session: Session, opts: { categor
       take: 20, select: { id: true, name: true, code: true, status: true },
     }) : Promise.resolve([]),
     runTasks ? prisma.task.findMany({
-      where: { AND: [orClause(['title', 'description']), isMgr ? {} : { assignedEmployeeId: session.employeeId ?? -1 }] },
+      where: { AND: [orClause(['title', 'description']), isMgr ? {} : { assignedEmployeeId: activeEmpId ?? -1 }] },
       take: 30, select: { id: true, title: true, description: true, status: true, priority: true },
     }) : Promise.resolve([]),
     runAlerts ? prisma.alert.findMany({

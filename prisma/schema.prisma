@@ -88,8 +88,10 @@ model User {
   dashboardLayout    String?
   createdAt          DateTime                 @default(now())
   updatedAt          DateTime                 @updatedAt
-  employee           Employee?                @relation(fields: [employeeId], references: [id])
-  employeeId         Int?                     @unique
+  // go-live-3f X1c (2026-08-03): 1 User → N Employee (một per workspace).
+  // Replaced User.employeeId @unique 1:1 with reverse-N relation. Employee.userId
+  // is the FK direction. See Employee.userId + @@unique([workspaceId, userId]).
+  employees          Employee[]
   notifications      Notification[]
   emailOtps          EmailOtp[]
   invitesCreated     Invite[]                 @relation("InviteCreator")
@@ -207,9 +209,16 @@ model Employee {
   payrolls         Payroll[]
   badges           EmployeeBadge[]
   xpLogs           XpLog[]
-  user             User?
+  // go-live-3f X1c (2026-08-03): FK to User (owner side). Nullable — some
+  // employees exist as HR-only rows without a login. @@unique([workspaceId, userId])
+  // guarantees a user has at most one Employee per workspace.
+  userId           Int?
+  user             User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
   cardAssignments  CardAssignment[] // P6 Treasury (2026-07-30)
   gpmProfilesOwned GpmProfile[]         @relation("GpmProfileOwner")
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
 }
 
 model Project {

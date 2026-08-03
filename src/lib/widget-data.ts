@@ -1,6 +1,7 @@
 import { prisma } from './db';
 import type { Session } from './auth';
 import { visibleAccountsFilter, visibleCidList } from './access';
+import { getActiveEmployeeId } from './employee-context';
 
 // P2.b (2026-08-02): all widgets now scope by workspace via visibleAccountsFilter
 // (respects SYSTEM bypass). Sentinel `{ id: -1 }` returned by filter for
@@ -115,9 +116,10 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
       return { items: items.map((a) => ({ ...a, firstSeenAt: a.firstSeenAt.toISOString() })) };
     }
     case 'list-my-tasks': {
-      if (!session.employeeId) return { items: [] };
+      const empId = await getActiveEmployeeId(session);
+      if (!empId) return { items: [] };
       const items = await prisma.task.findMany({
-        where: { assignedEmployeeId: session.employeeId, status: { in: ['OPEN', 'IN_PROGRESS'] } },
+        where: { assignedEmployeeId: empId, status: { in: ['OPEN', 'IN_PROGRESS'] } },
         orderBy: [{ priority: 'desc' }, { dueDate: 'asc' }], take: 10,
         select: { id: true, title: true, status: true, priority: true, dueDate: true },
       });
@@ -126,9 +128,13 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
     case 'list-overdue-tasks': {
       // P2.b.3 hotfix: Task model chưa có workspaceId (defer P2.c). Non-SYSTEM
       // chỉ thấy overdue tasks assigned cho chính mình; SYSTEM thấy all.
-      const scopeFilter = session.isSystem
-        ? {}
-        : (session.employeeId ? { assignedEmployeeId: session.employeeId } : { id: -1 });
+      let scopeFilter: Record<string, unknown>;
+      if (session.isSystem) {
+        scopeFilter = {};
+      } else {
+        const empId = await getActiveEmployeeId(session);
+        scopeFilter = empId ? { assignedEmployeeId: empId } : { id: -1 };
+      }
       const items = await prisma.task.findMany({
         where: { AND: [{ status: { in: ['OPEN', 'IN_PROGRESS'] }, dueDate: { lt: new Date() } }, scopeFilter] },
         orderBy: { dueDate: 'asc' }, take: 10,

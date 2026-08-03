@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleEmployeesFilter } from '@/lib/access';
+import { getActiveEmployeeId } from '@/lib/employee-context';
 import AttendanceClient from './AttendanceClient';
 
 export const dynamic = 'force-dynamic';
@@ -17,11 +18,12 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
   const isManager = await hasWsRole(session, 'MANAGER');
 
   const today = new Date().toISOString().slice(0, 10);
-  const myToday = session.employeeId
-    ? await prisma.attendanceRecord.findUnique({ where: { employeeId_date: { employeeId: session.employeeId, date: today } } })
+  const myEmployeeId = await getActiveEmployeeId(session);
+  const myToday = myEmployeeId
+    ? await prisma.attendanceRecord.findUnique({ where: { employeeId_date: { employeeId: myEmployeeId, date: today } } })
     : null;
 
-  const targetEmployeeId = isManager ? (sp.employee ? Number(sp.employee) : undefined) : (session.employeeId ?? -1);
+  const targetEmployeeId = isManager ? (sp.employee ? Number(sp.employee) : undefined) : (myEmployeeId ?? -1);
   // P2.C: attendance records scoped via employee.workspace.
   const empFilter = await visibleEmployeesFilter(session);
 
@@ -49,7 +51,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
         records={records}
         employees={employees}
         isManager={isManager}
-        canCheckIn={!!session.employeeId}
+        canCheckIn={!!myEmployeeId}
         month={month}
         sp={sp}
       />

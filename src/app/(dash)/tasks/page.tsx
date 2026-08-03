@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleEmployeesFilter } from '@/lib/access';
+import { getActiveEmployeeId } from '@/lib/employee-context';
 import TasksClient from './TasksClient';
 
 export const dynamic = 'force-dynamic';
@@ -13,9 +14,10 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   // P2.C: workspace scope via assignedEmployee.workspace (Task no direct workspaceId).
   const empFilter = await visibleEmployeesFilter(session);
   const workspaceTaskFilter = { assignedEmployee: empFilter };
+  const myEmpId = isAdmin ? null : await getActiveEmployeeId(session);
   const baseWhere = isAdmin
     ? workspaceTaskFilter
-    : { AND: [workspaceTaskFilter, { assignedEmployeeId: session.employeeId ?? -1 }] };
+    : { AND: [workspaceTaskFilter, { assignedEmployeeId: myEmpId ?? -1 }] };
   const where = {
     AND: [
       baseWhere,

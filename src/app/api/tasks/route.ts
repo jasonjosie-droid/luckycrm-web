@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
+import { getActiveEmployeeId } from '@/lib/employee-context';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -15,12 +16,14 @@ export async function GET(req: Request) {
   const employee = searchParams.get('employee') || undefined;
   const cid = searchParams.get('cid') || undefined;
 
+  const isMgr = await hasWsRole(session, 'MANAGER');
+  const scopeFilter = isMgr ? {} : { assignedEmployeeId: (await getActiveEmployeeId(session)) ?? -1 };
   const tasks = await prisma.task.findMany({
     where: {
       status,
       assignedEmployeeId: employee ? Number(employee) : undefined,
       relatedCid: cid,
-      ...(await hasWsRole(session, 'MANAGER') ? {} : { assignedEmployeeId: session.employeeId ?? -1 }),
+      ...scopeFilter,
     },
     include: { assignedEmployee: { select: { name: true } } },
     orderBy: [{ status: 'asc' }, { priority: 'desc' }, { dueDate: 'asc' }],

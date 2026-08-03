@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
+import { getActiveEmployeeId } from '@/lib/employee-context';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -15,7 +16,7 @@ export async function GET(req: Request) {
 
   const employeeId = await hasWsRole(session, 'MANAGER')
     ? (employeeParam ? Number(employeeParam) : undefined)
-    : (session.employeeId ?? -1);
+    : (await getActiveEmployeeId(session) ?? -1);
 
   const start = `${month}-01`;
   const end = `${month}-32`;

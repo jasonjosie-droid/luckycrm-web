@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleAccountsFilter } from '@/lib/access';
+import { getActiveEmployeeId } from '@/lib/employee-context';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -37,6 +38,7 @@ export async function GET(req: Request) {
 
   const accWhere = await visibleAccountsFilter(session);
   const isMgr = await hasWsRole(session, 'MANAGER');
+  const taskScopeEmpId = isMgr ? null : await getActiveEmployeeId(session);
 
   const [accounts, campaigns, employees, projects, tasks, alerts] = await Promise.all([
     prisma.googleAdsAccount.findMany({
@@ -52,7 +54,7 @@ export async function GET(req: Request) {
       : Promise.resolve([]),
     prisma.project.findMany({ where: { OR: [{ name: { contains: q } }, { code: { contains: q } }] }, take: 4, select: { id: true, name: true, code: true } }),
     prisma.task.findMany({
-      where: { title: { contains: q }, ...(isMgr ? {} : { assignedEmployeeId: session.employeeId ?? -1 }) },
+      where: { title: { contains: q }, ...(isMgr ? {} : { assignedEmployeeId: taskScopeEmpId ?? -1 }) },
       take: 6, select: { id: true, title: true, status: true },
     }),
     prisma.alert.findMany({ where: { title: { contains: q } }, take: 4, select: { id: true, title: true, severity: true, relatedCid: true } }),

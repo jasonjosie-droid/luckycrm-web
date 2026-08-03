@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
+import { getActiveEmployeeId } from '@/lib/employee-context';
 import PayrollClient from './PayrollClient';
 
 export const dynamic = 'force-dynamic';
@@ -18,7 +19,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
 
   const where = isManager
     ? { period }
-    : { period, employeeId: session.employeeId ?? -1 };
+    : { period, employeeId: (await getActiveEmployeeId(session)) ?? -1 };
   const payrolls = await prisma.payroll.findMany({
     where, include: { employee: { select: { name: true } } },
     orderBy: { employeeId: 'asc' },
