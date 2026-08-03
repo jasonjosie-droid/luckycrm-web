@@ -205,7 +205,12 @@ model Employee {
   workspaceId      Int
   workspace        Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   name             String
-  email            String?              @unique
+  // M1 fix (2026-08-03): email is now per-workspace unique, not global.
+  // See @@unique below; migration 20260803200000_m1_composite_unique_email_code
+  // drops the old Employee_email_key global constraint + adds the partial
+  // composite index (WHERE email IS NOT NULL so multiple rows can still have
+  // no email).
+  email            String?
   phone            String?
   telegramUserId   String?
   role             String               @default("MEDIA_BUYER")
@@ -238,6 +243,10 @@ model Employee {
   gpmProfilesOwned GpmProfile[]         @relation("GpmProfileOwner")
 
   @@unique([workspaceId, userId])
+  // M1 fix (2026-08-03): email per-workspace unique, not global. Partial index
+  // (WHERE email IS NOT NULL) applied via migration SQL so multiple employees
+  // can still have no email.
+  @@unique([workspaceId, email], name: "Employee_workspaceId_email_key")
   @@index([userId])
 }
 
@@ -247,7 +256,8 @@ model Project {
   workspaceId     Int
   workspace       Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   name            String
-  code            String             @unique
+  // M1 fix (2026-08-03): code per-workspace unique via @@unique below.
+  code            String
   status          String             @default("ACTIVE")
   note            String?
   ownerEmployee   Employee?          @relation("ProjectOwner", fields: [ownerEmployeeId], references: [id])
@@ -255,6 +265,8 @@ model Project {
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @updatedAt
   accounts        GoogleAdsAccount[]
+
+  @@unique([workspaceId, code], name: "Project_workspaceId_code_key")
 }
 
 model LoginEmail {
@@ -386,6 +398,9 @@ model GoogleAdsAccount {
   billingSnapshots BillingSnapshot[]
   gpmProfileLinks  GpmProfileAccountLink[]
   gmailAccessLinks GmailAccountAccess[]
+  // M2 fix (2026-08-03): back-relations for the new anomaly FKs.
+  anomalyBaselines  AnomalyBaseline[]
+  anomalyDetections AnomalyDetection[]
 
   // P7 (2026-08-02) · Deep-sync entity back-references (additive).
   adGroups        AdGroupEntity[]
@@ -818,7 +833,12 @@ model DeviceCommand {
 
 model AnomalyBaseline {
   id          Int      @id @default(autoincrement())
+  // M2 fix (2026-08-03): real FK to GoogleAdsAccount. Migration
+  // 20260803210000_m2_anomaly_fk_googleads cleans up orphans + adds the
+  // constraint. onDelete: Cascade because anomaly baselines are derived
+  // (recomputable) — safe to nuke with the account.
   accountId   Int
+  account     GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
   metric      String
   windowDays  Int      @default(14)
   mean        Decimal  @db.Decimal(18, 6)
@@ -845,7 +865,9 @@ model SearchHistory {
 
 model AnomalyDetection {
   id             Int      @id @default(autoincrement())
+  // M2 fix (2026-08-03): real FK to GoogleAdsAccount, cascade on account delete.
   accountId      Int
+  account        GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
   cid            String
   metric         String
   kind           String
