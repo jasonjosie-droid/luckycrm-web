@@ -19,7 +19,7 @@ export async function GET() {
       date: m.date,
       clicks: prev.clicks + (m.clicks || 0),
       impressions: prev.impressions + (m.impressions || 0),
-      cost: prev.cost + (m.cost || 0),
+      cost: prev.cost + Number(m.cost ?? 0),
     });
   }
   let series = [...grouped.values()];

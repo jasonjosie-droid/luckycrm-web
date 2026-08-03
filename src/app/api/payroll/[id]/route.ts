@@ -14,8 +14,13 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const payrollId = Number(id);
   const body = await req.json().catch(() => ({}));
 
-  const existing = await prisma.payroll.findUnique({ where: { id: payrollId } });
-  if (!existing) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  const existingRaw = await prisma.payroll.findUnique({ where: { id: payrollId } });
+  if (!existingRaw) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  // E3: db.ts extension converts Decimal → number at runtime; coerce type-side.
+  const existing = existingRaw as unknown as {
+    bonus: number; deduction: number; approvedBy: string | null; paidAt: Date | null;
+    salaryType: string; workedHours: number; hourlyRate: number; expectedHours: number; baseSalary: number;
+  };
 
   const data: Record<string, unknown> = {};
   if (body.bonus !== undefined) data.bonus = Number(body.bonus) || 0;

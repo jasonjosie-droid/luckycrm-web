@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { requireSession } from '@/lib/auth';
 import { visibleAccountsFilter, visibleCidList } from '@/lib/access';
+import { serialize } from '@/lib/prisma-serialized';
 import AnomaliesClient from './AnomaliesClient';
 import { fmtNumber, relTime } from '@/lib/format';
 
@@ -58,11 +59,11 @@ export default async function AnomaliesPage() {
       </div>
 
       <AnomaliesClient
-        recent={recent.map((r) => ({ ...r, detectedAt: r.detectedAt.toISOString() }))}
-        baselineGroups={baselineGroups.map((g) => ({
+        recent={serialize(recent.map((r) => ({ ...r, detectedAt: r.detectedAt.toISOString() })))}
+        baselineGroups={serialize(baselineGroups.map((g) => ({
           account: g.account,
           baselines: g.baselines.map((b) => ({ ...b, computedAt: b.computedAt.toISOString() })),
-        }))}
+        })))}
       />
     </div>
   );

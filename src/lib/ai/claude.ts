@@ -26,7 +26,9 @@ export async function generateInsightWithClaude(
   const key = apiKey || process.env.ANTHROPIC_API_KEY;
   if (!key) throw new Error('no-anthropic-key');
   const client = new Anthropic({ apiKey: key });
-  const response = await client.messages.create({
+  // output_config: extension field not in Anthropic SDK type; use `as any`-esque
+  // cast on params only, keep response type inferred as Message (non-stream).
+  const params = {
     model: DEFAULT_MODEL,
     max_tokens: 4096,
     system: systemPrompt(kind),
@@ -37,7 +39,8 @@ export async function generateInsightWithClaude(
       },
     },
     messages: [{ role: 'user', content: userPrompt(kind, ctx) }],
-  });
+  };
+  const response = await client.messages.create(params as Parameters<typeof client.messages.create>[0] & { stream?: false });
 
   const text = response.content
     .map((b) => (b.type === 'text' ? b.text : ''))

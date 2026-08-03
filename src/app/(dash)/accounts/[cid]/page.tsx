@@ -11,6 +11,7 @@ import { SpendTrendChart, ClicksImpressionsChart, BillingHistoryChart, CampaignC
 import { fmtMoney, fmtNumber, fmtPct, relTime } from '@/lib/format';
 import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
 import { visibleAccountsFilter, visibleEmployeesFilter, visibleProjectsFilter } from '@/lib/access';
+import { serialize } from '@/lib/prisma-serialized';
 import { recordProbe } from '@/lib/access-alert';
 
 export const dynamic = 'force-dynamic';
@@ -58,7 +59,7 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
   const metricByDate = new Map<string, { date: string; clicks: number; impressions: number; cost: number }>();
   for (const m of dailyMetrics) {
     const prev = metricByDate.get(m.date) || { date: m.date, clicks: 0, impressions: 0, cost: 0 };
-    metricByDate.set(m.date, { date: m.date, clicks: prev.clicks + (m.clicks || 0), impressions: prev.impressions + (m.impressions || 0), cost: prev.cost + (m.cost || 0) });
+    metricByDate.set(m.date, { date: m.date, clicks: prev.clicks + (m.clicks || 0), impressions: prev.impressions + (m.impressions || 0), cost: prev.cost + Number(m.cost ?? 0) });
   }
   const series = [...metricByDate.values()];
   const billingSeries = account.billingSnapshots
@@ -155,7 +156,7 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
         </div>
         <div className="card p-5">
           <div className="font-semibold mb-2">Top 10 campaign theo cost</div>
-          <CampaignCostBarChart campaigns={account.campaigns} />
+          <CampaignCostBarChart campaigns={serialize(account.campaigns)} />
         </div>
       </div>
 

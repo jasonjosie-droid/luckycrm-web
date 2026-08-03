@@ -90,7 +90,9 @@ export async function hasWsRole(session: Session, min: Role): Promise<boolean> {
 }
 
 export async function signSession(session: Session) {
-  return await new SignJWT({ ...session })
+  // jose JWTPayload expects sub:string; our Session has sub:number (User.id).
+  // Cast at sign boundary — getSession decode reads sub as number consistent with type.
+  return await new SignJWT({ ...session } as unknown as import('jose').JWTPayload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('7d')
@@ -189,7 +191,7 @@ export async function issueSession(session: Session) {
 }
 
 export async function issueChallenge(userId: number) {
-  const token = await new SignJWT({ sub: userId })
+  const token = await new SignJWT({ sub: userId } as unknown as import('jose').JWTPayload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('5m')

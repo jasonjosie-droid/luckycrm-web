@@ -1,6 +1,7 @@
 import { prisma } from './db';
 import type { Session } from './auth';
 import { scopeWorkspaceId } from './ws-scope';
+import { serialize } from './prisma-serialized';
 
 const STANDARD_HOURS_PER_DAY = 8;
 const STANDARD_DAYS_PER_MONTH = 22;
@@ -20,12 +21,12 @@ function workingDaysInMonth(period: string): number {
 export async function computePayrollForPeriod(period: string, session?: Session | null) {
   if (!/^\d{4}-\d{2}$/.test(period)) throw new Error('bad-period');
   const ws = session ? await scopeWorkspaceId(session) : undefined;
-  const employees = await prisma.employee.findMany({
+  const employees = serialize(await prisma.employee.findMany({
     where: { status: 'ACTIVE', ...(ws === undefined ? {} : { workspaceId: ws }) },
     include: {
       attendance: { where: { date: { gte: `${period}-01`, lt: `${period}-32` } } },
     },
-  });
+  }));
 
   const expectedHours = workingDaysInMonth(period) * STANDARD_HOURS_PER_DAY;
   const results = [];
@@ -42,9 +43,9 @@ export async function computePayrollForPeriod(period: string, session?: Session 
       totalPay = e.baseSalary;
     }
 
-    const existing = await prisma.payroll.findUnique({
+    const existing = serialize(await prisma.payroll.findUnique({
       where: { employeeId_period: { employeeId: e.id, period } },
-    });
+    }));
 
     const bonus = existing?.bonus || 0;
     const deduction = existing?.deduction || 0;

@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-type Record = {
+type AttendanceRow = {
   id: number; employeeId: number; date: string;
   checkInAt: string | Date | null; checkOutAt: string | Date | null;
   hoursWorked: number; status: string; note: string | null;
-  employee: { name: string };
+  employee?: { name: string };
 };
 type Employee = { id: number; name: string };
 
@@ -28,8 +28,8 @@ function fmtTime(d: string | Date | null) {
 export default function AttendanceClient({
   myToday, records, employees, isManager, canCheckIn, month, sp,
 }: {
-  myToday: Record | null;
-  records: Record[]; employees: Employee[]; isManager: boolean;
+  myToday: AttendanceRow | null;
+  records: AttendanceRow[]; employees: Employee[]; isManager: boolean;
   canCheckIn: boolean; month: string; sp: { month?: string; employee?: string };
 }) {
   const router = useRouter();
@@ -60,7 +60,7 @@ export default function AttendanceClient({
     else setMsg({ text: json.error || 'Lỗi', ok: false });
   }
 
-  async function updateStatus(r: Record, status: string) {
+  async function updateStatus(r: AttendanceRow, status: string) {
     const res = await fetch(`/api/attendance/${r.id}`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status }),
@@ -68,8 +68,8 @@ export default function AttendanceClient({
     if (res.ok) router.refresh();
   }
 
-  async function del(r: Record) {
-    if (!confirm(`Xoá record ${r.date} của ${r.employee.name}?`)) return;
+  async function del(r: AttendanceRow) {
+    if (!confirm(`Xoá record ${r.date} của ${r.employee?.name ?? '?'}?`)) return;
     await fetch(`/api/attendance/${r.id}`, { method: 'DELETE' });
     router.refresh();
   }
@@ -162,7 +162,7 @@ export default function AttendanceClient({
             {records.map((r) => (
               <tr key={r.id}>
                 <td className="font-mono text-xs">{r.date}</td>
-                <td>{r.employee.name}</td>
+                <td>{r.employee?.name ?? '?'}</td>
                 <td>
                   {isManager ? (
                     <select className="lp-input" style={{ height: 28, padding: '0 6px', fontSize: 12, color: statusColor(r.status), fontWeight: 600 }}

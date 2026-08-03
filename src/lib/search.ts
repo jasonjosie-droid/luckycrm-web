@@ -154,7 +154,7 @@ export async function searchAll(query: string, session: Session, opts: { categor
     }) : Promise.resolve([]),
     runAlerts ? prisma.alert.findMany({
       where: { AND: [orClause(['title', 'message', 'type']), alertCids ? { relatedCid: { in: alertCids } } : {}] },
-      take: 30, select: { id: true, title: true, message: true, severity: true, relatedCid: true, status: true },
+      take: 30, select: { id: true, title: true, message: true, severity: true, relatedCid: true, status: true, type: true },
     }) : Promise.resolve([]),
   ]);
 

@@ -69,14 +69,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   }
   for (const m of metrics) {
     const prev = grouped.get(m.date); if (!prev) continue;
-    grouped.set(m.date, { ...prev, clicks: prev.clicks + (m.clicks || 0), impressions: prev.impressions + (m.impressions || 0), cost: prev.cost + (m.cost || 0) });
+    grouped.set(m.date, { ...prev, clicks: prev.clicks + (m.clicks || 0), impressions: prev.impressions + (m.impressions || 0), cost: prev.cost + Number(m.cost ?? 0) });
   }
   if (compare) {
     const prevByOffset = new Map<number, { clicks: number; impressions: number; cost: number }>();
     for (const m of metricsPrev) {
       const offset = Math.floor((new Date(m.date).getTime() - new Date(prevStartStr).getTime()) / 86400000);
       const prev = prevByOffset.get(offset) || { clicks: 0, impressions: 0, cost: 0 };
-      prevByOffset.set(offset, { clicks: prev.clicks + (m.clicks || 0), impressions: prev.impressions + (m.impressions || 0), cost: prev.cost + (m.cost || 0) });
+      prevByOffset.set(offset, { clicks: prev.clicks + (m.clicks || 0), impressions: prev.impressions + (m.impressions || 0), cost: prev.cost + Number(m.cost ?? 0) });
     }
     let i = 0;
     for (const [date, row] of grouped) {

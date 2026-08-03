@@ -73,7 +73,7 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
       dates.forEach((d) => byDate.set(d, { cost: 0, clicks: 0 }));
       metrics.forEach((m) => {
         const prev = byDate.get(m.date)!;
-        byDate.set(m.date, { cost: prev.cost + (m.cost || 0), clicks: prev.clicks + (m.clicks || 0) });
+        byDate.set(m.date, { cost: prev.cost + Number(m.cost ?? 0), clicks: prev.clicks + (m.clicks || 0) });
       });
       return { series: dates.map((d) => ({ date: d, ...byDate.get(d)! })) };
     }
@@ -102,7 +102,7 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
         select: { id: true, cid: true, accountName: true },
       });
       const byId = new Map(accounts.map((a) => [a.id, a]));
-      return { items: grouped.map((g) => ({ cid: byId.get(g.accountId)?.cid || '?', name: byId.get(g.accountId)?.accountName || '?', cost: g._sum.cost || 0 })) };
+      return { items: grouped.map((g) => ({ cid: byId.get(g.accountId)?.cid || '?', name: byId.get(g.accountId)?.accountName || '?', cost: Number(g._sum.cost ?? 0) })) };
     }
     case 'list-recent-alerts': {
       const cids = await visibleCidList(session);
@@ -123,7 +123,7 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
         orderBy: [{ priority: 'desc' }, { dueDate: 'asc' }], take: 10,
         select: { id: true, title: true, status: true, priority: true, dueDate: true },
       });
-      return { items: items.map((t) => ({ ...t, dueDate: t.dueDate?.toISOString() || null })) };
+      return { items: items.map((t) => ({ ...t, dueDate: t.dueDate ?? null })) };
     }
     case 'list-overdue-tasks': {
       // P2.b.3 hotfix: Task model chưa có workspaceId (defer P2.c). Non-SYSTEM
@@ -140,7 +140,7 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
         orderBy: { dueDate: 'asc' }, take: 10,
         include: { assignedEmployee: { select: { name: true } } },
       });
-      return { items: items.map((t) => ({ id: t.id, title: t.title, priority: t.priority, dueDate: t.dueDate?.toISOString() || null, assignee: t.assignedEmployee?.name || null })) };
+      return { items: items.map((t) => ({ id: t.id, title: t.title, priority: t.priority, dueDate: t.dueDate ?? null, assignee: t.assignedEmployee?.name || null })) };
     }
     case 'list-recent-syncs': {
       // Sync activity is cross-tenant sensitive → SYSTEM only.

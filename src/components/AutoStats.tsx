@@ -86,7 +86,7 @@ function renderValue(meta: FieldMeta, v: unknown, currency: string | null): Reac
       return (
         <div className="text-sm">
           <div className="font-mono">{money(amount, currency)}</div>
-          {date && <div className="muted text-xs">{String(date)}{type ? ` · ${type}` : ''}</div>}
+          {typeof date === 'string' && <div className="muted text-xs">{date}{typeof type === 'string' ? ` · ${type}` : ''}</div>}
         </div>
       );
     }

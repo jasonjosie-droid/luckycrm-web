@@ -2,6 +2,7 @@ import { prisma } from '../db';
 import { dispatchAlertTelegram } from '../telegram';
 import { notifyAlertCreated } from '../notifications';
 import { emitEvent } from '../event-bus';
+import { serialize } from '../prisma-serialized';
 import * as rules from './rules';
 
 export type EvalContext = {
@@ -31,14 +32,15 @@ export async function evaluateAccount(accountId: number, ctx: EvalContext) {
   push(candidates, rules.ruleAccountStatus(accLike));
 
   const today = new Date().toISOString().slice(0, 10);
-  for (const c of account.campaigns) {
+  for (const rawC of account.campaigns) {
+    const c = serialize(rawC);
     push(candidates, rules.ruleCampaignNoSpend(c, account.cid));
     if (ctx.newCampaignIds.has(c.id)) candidates.push(rules.ruleNewCampaign(c, account.cid));
 
-    const last3 = await prisma.campaignDailyMetric.findMany({
+    const last3 = serialize(await prisma.campaignDailyMetric.findMany({
       where: { campaignId: c.id, date: { not: today } },
       orderBy: { date: 'desc' }, take: 3,
-    });
+    }));
     if (last3.length >= 1) {
       const avgCost = avg(last3.map((m) => m.cost));
       const avgCtr = avg(last3.map((m) => m.ctr));

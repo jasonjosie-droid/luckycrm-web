@@ -2,6 +2,7 @@ import { prisma } from '../db';
 import { type AiCallMeta, type InsightResult } from './claude';
 import { generateInsight, type AiProvider } from './providers';
 import type { AccountContext, InsightKind } from './prompts';
+import { serialize } from '../prisma-serialized';
 import { createHash } from 'crypto';
 
 export type GenerateOptions = {
@@ -16,22 +17,23 @@ export type GenerateOptions = {
 };
 
 export async function buildAccountContext(cid: string): Promise<AccountContext | null> {
-  const account = await prisma.googleAdsAccount.findUnique({
+  const accountRaw = await prisma.googleAdsAccount.findUnique({
     where: { cid },
     include: {
       campaigns: { take: 30, orderBy: { cost: 'desc' } },
       billingSnapshots: { take: 1, orderBy: { capturedAt: 'desc' } },
     },
   });
-  if (!account) return null;
+  if (!accountRaw) return null;
+  const account = serialize(accountRaw);
 
   const since = new Date();
   since.setDate(since.getDate() - 14);
   const sinceStr = since.toISOString().slice(0, 10);
-  const metrics = await prisma.campaignDailyMetric.findMany({
+  const metrics = serialize(await prisma.campaignDailyMetric.findMany({
     where: { date: { gte: sinceStr }, campaign: { accountId: account.id } },
     orderBy: { date: 'asc' },
-  });
+  }));
   const byDate = new Map<string, { date: string; clicks: number; impressions: number; cost: number }>();
   for (const m of metrics) {
     const prev = byDate.get(m.date) || { date: m.date, clicks: 0, impressions: 0, cost: 0 };
@@ -100,7 +102,7 @@ export async function generateAndStoreInsight(opts: GenerateOptions): Promise<{
     .digest('hex')
     .slice(0, 16);
 
-  let result: { insight: InsightResult; meta: AiCallMeta };
+  let result: { insight: InsightResult; meta: AiCallMeta } | undefined;
   const requestedProvider = (opts as { provider?: AiProvider }).provider;
   // N1: thread session + endpoint to enable key governance + audit trail.
   const commonOpts = { session: opts.session, endpoint: opts.endpoint };
@@ -126,6 +128,7 @@ export async function generateAndStoreInsight(opts: GenerateOptions): Promise<{
     }
     if (!succeeded) throw new Error(`all-providers-failed: ${lastErr.message}`);
   }
+  if (!result) throw new Error('all-providers-failed: no result');
 
   const stored = await prisma.aiInsight.create({
     data: {

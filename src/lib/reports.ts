@@ -66,8 +66,8 @@ export async function buildSnapshot(kind: ReportKind): Promise<Snapshot> {
     { ok: 0, warning: 0, issue: 0, suspended: 0 },
   );
 
-  const totalSpend = metrics._sum.cost || 0;
-  const prevSpend = prevMetrics._sum.cost || 0;
+  const totalSpend = Number(metrics._sum.cost ?? 0);
+  const prevSpend = Number(prevMetrics._sum.cost ?? 0);
   const vsPrev = prevSpend > 0 ? ((totalSpend - prevSpend) / prevSpend) * 100 : 0;
 
   // AU2 (2026-08-02) — sort by USD (cross-currency safe). Native display kept per row.

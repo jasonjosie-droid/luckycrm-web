@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { requireSession, hasWsRole } from '@/lib/auth';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
+import { serialize } from '@/lib/prisma-serialized';
 import EmployeesClient from './EmployeesClient';
 
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,7 @@ export default async function EmployeesPage() {
     <div>
       <h1 className="text-2xl font-bold mb-1">Employees</h1>
       <p className="muted text-sm mb-6">Nhân sự, role, gán CID/project/dept. MANAGER+ tạo/sửa, ADMIN+ vô hiệu hoá.</p>
-      <EmployeesClient initial={employees} departments={departments} canWrite={await hasWsRole(session, 'MANAGER')} canDelete={await hasWsRole(session, 'ADMIN')} />
+      <EmployeesClient initial={serialize(employees)} departments={departments} canWrite={await hasWsRole(session, 'MANAGER')} canDelete={await hasWsRole(session, 'ADMIN')} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleEmployeesFilter } from '@/lib/access';
+import { serialize } from '@/lib/prisma-serialized';
 import { buildCsv, csvResponse, type CsvColumn } from '@/lib/csv';
 import { audit, ipFromRequest } from '@/lib/audit';
 
@@ -42,5 +43,5 @@ export async function GET(req: Request) {
     include: { department: { select: { code: true, name: true } }, _count: { select: { accounts: true, loginEmails: true, tasks: true } } },
   });
   await audit(session, { action: 'EXPORT.EMPLOYEES', meta: { count: rows.length }, ip: ipFromRequest(req) });
-  return csvResponse('employees', buildCsv(rows as Row[], COLUMNS));
+  return csvResponse('employees', buildCsv(serialize(rows) as Row[], COLUMNS));
 }

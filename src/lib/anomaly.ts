@@ -62,7 +62,7 @@ export async function runAnomalyScan(now: Date = new Date()): Promise<ScanResult
     for (const m of metrics) {
       const prev = byDate.get(m.date) || { cost: 0, clicks: 0, impressions: 0 };
       byDate.set(m.date, {
-        cost: prev.cost + (m.cost || 0),
+        cost: prev.cost + Number(m.cost ?? 0),
         clicks: prev.clicks + (m.clicks || 0),
         impressions: prev.impressions + (m.impressions || 0),
       });

@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { getActiveEmployeeId } from '@/lib/employee-context';
+import { serialize } from '@/lib/prisma-serialized';
 import PayrollClient from './PayrollClient';
 
 export const dynamic = 'force-dynamic';
@@ -29,7 +30,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
     <div>
       <h1 className="text-2xl font-bold mb-1">Payroll</h1>
       <p className="muted text-sm mb-4">Tính lương theo tháng. MANAGER+ compute + approve, ADMIN+ mark paid.</p>
-      <PayrollClient initial={payrolls} period={period} isManager={isManager} isAdmin={isAdmin} />
+      <PayrollClient initial={serialize(payrolls)} period={period} isManager={isManager} isAdmin={isAdmin} />
     </div>
   );
 }

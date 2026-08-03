@@ -37,7 +37,7 @@ export async function GET() {
     (acc, c) => ({
       clicks: acc.clicks + (c.clicks || 0),
       impressions: acc.impressions + (c.impressions || 0),
-      cost: acc.cost + (c.cost || 0),
+      cost: acc.cost + num(c.cost),
     }),
     { clicks: 0, impressions: 0, cost: 0 },
   );

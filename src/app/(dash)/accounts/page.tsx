@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleAccountsFilter, visibleEmployeesFilter, visibleProjectsFilter } from '@/lib/access';
 import { withWorkspaceScope } from '@/lib/ws-scope';
+import { serialize } from '@/lib/prisma-serialized';
 import AccountsFilter from './AccountsFilter';
 import AccountsTableClient from './AccountsTableClient';
 
@@ -72,10 +73,10 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
 
       <div className="mt-4">
         <AccountsTableClient
-          rows={accounts.map((a) => ({
+          rows={serialize(accounts.map((a) => ({
             ...a,
             lastSyncAt: a.lastSyncAt ? a.lastSyncAt.toISOString() : null,
-          }))}
+          })))}
           projects={projects}
           employees={employees}
           canWrite={await hasWsRole(session, 'MEMBER')}
