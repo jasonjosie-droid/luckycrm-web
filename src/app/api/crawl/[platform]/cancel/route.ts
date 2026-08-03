@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(_req: Request, ctx: { params: Promise<{ platform: string }> }) {
   const { platform } = await ctx.params;
   const session = await getSession();
-  const authResult = checkCrawlApiRole('trigger', session);
+  const authResult = await checkCrawlApiRole('trigger', session);
   if (authResult instanceof Response) return authResult;
 
   const active = await prisma.crawlJob.findFirst({

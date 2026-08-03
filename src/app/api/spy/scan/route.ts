@@ -18,7 +18,7 @@ export async function GET(req: Request) {
   const _gate = await checkFeatureApi('metaspy.spy-hub');
   if (_gate instanceof Response) return _gate;
   const session = await getSession();
-  const auth = checkCrawlApiRole('trigger', session);
+  const auth = await checkCrawlApiRole('trigger', session);
   if (auth instanceof Response) return auth;
 
   const url = new URL(req.url);

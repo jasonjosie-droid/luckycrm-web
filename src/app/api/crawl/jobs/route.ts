@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
   const session = await getSession();
-  const authResult = checkCrawlApiRole('view', session);
+  const authResult = await checkCrawlApiRole('view', session);
   if (authResult instanceof Response) return authResult;
 
   const url = new URL(req.url);

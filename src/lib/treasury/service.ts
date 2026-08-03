@@ -2,6 +2,7 @@
 // Aggregation + reconciliation across FundContribution / Expense / CampaignTopup / CommissionEntry.
 
 import { prisma } from '@/lib/db';
+import { fetchWiseRate } from '@/lib/util/wise-currency';
 import type { CashFlowSummary } from './types';
 
 function amountToUsd(amount: number, currency: string, rateUsd: number | null): number {
@@ -80,9 +81,26 @@ export async function cashFlowSummary(opts: {
     totalTopupsUsd += usd;
     bump(t.currency, 'topups', Number(t.amount));
   }
+  // H3 fix: non-USD commission was silently counted as $0, so real income
+  // vanished from the treasury dashboard. Preload Wise X→USD rates for each
+  // unique non-USD currency (cache 10min), then convert. If the Wise fetch
+  // fails for a currency, that currency's entries still fall back to $0 and
+  // we surface the list via `commissionRatesMissing` so the UI can warn.
+  const nonUsdCurrencies = new Set(commissions.map((c) => c.currency).filter((c): c is string => Boolean(c && c !== 'USD')));
+  const commissionRates = new Map<string, number>();
+  const commissionRatesMissing: string[] = [];
+  for (const cur of nonUsdCurrencies) {
+    const r = await fetchWiseRate(cur, 'USD');
+    if ('value' in r) commissionRates.set(cur, r.value);
+    else commissionRatesMissing.push(cur);
+  }
   for (const cm of commissions) {
-    // Commission stored gross; currency-native. Fallback treat as USD if unknown rate.
-    const usd = cm.currency === 'USD' ? Number(cm.grossAmount) : 0;
+    let usd = 0;
+    if (cm.currency === 'USD') usd = Number(cm.grossAmount);
+    else {
+      const rate = commissionRates.get(cm.currency);
+      if (rate) usd = Number(cm.grossAmount) * rate; // Wise convention: 1 native = `rate` USD
+    }
     totalCommissionsUsd += usd;
   }
 
@@ -119,5 +137,6 @@ export async function cashFlowSummary(opts: {
     netBalanceUsd: totalContributionsUsd - totalExpensesUsd - totalTopupsUsd + totalCommissionsUsd,
     byMonth,
     currencyBreakdown,
+    commissionRatesMissing,
   };
 }

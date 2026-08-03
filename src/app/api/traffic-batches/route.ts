@@ -13,7 +13,7 @@ export async function GET() {
   const _gate = await checkFeatureApi('metaspy.traffic-analysis');
   if (_gate instanceof Response) return _gate;
   const session = await getSession();
-  const auth = checkCrawlApiRole('view', session);
+  const auth = await checkCrawlApiRole('view', session);
   if (auth instanceof Response) return auth;
   const batches = await prisma.trafficBatch.findMany({
     orderBy: { updatedAt: 'desc' },
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
   const _gate = await checkFeatureApi('metaspy.traffic-analysis');
   if (_gate instanceof Response) return _gate;
   const session = await getSession();
-  const auth = checkCrawlApiRole('trigger', session);
+  const auth = await checkCrawlApiRole('trigger', session);
   if (auth instanceof Response) return auth;
   const body = await req.json().catch(() => null) as { name?: string; domains?: string[] } | null;
   if (!body?.name) return NextResponse.json({ ok: false, error: 'missing name' }, { status: 400 });
@@ -43,7 +43,7 @@ export async function DELETE(req: NextRequest) {
   const _gate = await checkFeatureApi('metaspy.traffic-analysis');
   if (_gate instanceof Response) return _gate;
   const session = await getSession();
-  const auth = checkCrawlApiRole('trigger', session);
+  const auth = await checkCrawlApiRole('trigger', session);
   if (auth instanceof Response) return auth;
   const id = req.nextUrl.searchParams.get('id');
   const clearAll = req.nextUrl.searchParams.get('all') === '1';

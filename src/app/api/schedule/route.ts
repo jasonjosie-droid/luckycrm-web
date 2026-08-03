@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const session = await getSession();
-  const auth = checkCrawlApiRole('view', session);
+  const auth = await checkCrawlApiRole('view', session);
   if (auth instanceof Response) return auth;
   const schedules = await prisma.crawlSchedule.findMany({ orderBy: { platform: 'asc' } });
   return NextResponse.json({ ok: true, schedules });

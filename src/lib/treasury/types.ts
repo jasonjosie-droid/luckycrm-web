@@ -80,4 +80,8 @@ export type CashFlowSummary = {
   netBalanceUsd: number;
   byMonth: Array<{ month: string; contributionsUsd: number; expensesUsd: number; topupsUsd: number }>;
   currencyBreakdown: Record<string, { contributions: number; expenses: number; topups: number }>;
+  // H3 (2026-08-03): currencies whose commission entries could not be converted
+  // because Wise rate lookup failed. Non-empty → UI should surface a warning so
+  // users know some commission income is missing from totalCommissionsUsd.
+  commissionRatesMissing: string[];
 };

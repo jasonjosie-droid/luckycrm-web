@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireSession, hasWsRole } from '@/lib/auth';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { fundRepo } from '@/lib/treasury';
+import { positiveAmount } from '@/lib/money-safety';
 
 export const runtime = 'nodejs';
 
@@ -25,12 +26,18 @@ export async function POST(req: Request) {
   if (!body?.date || body?.amount == null || !body?.contributor) {
     return NextResponse.json({ ok: false, error: 'date + amount + contributor required' }, { status: 400 });
   }
+  // H1 fix: reject negative/NaN/Infinity amounts. Negative contribution would
+  // invert the netBalance sign in treasury/service.cashFlowSummary.
+  const amount = positiveAmount(body.amount);
+  if (amount === null) return NextResponse.json({ ok: false, error: 'amount must be a positive finite number' }, { status: 400 });
+  const rateUsd = body.rateUsd != null ? positiveAmount(body.rateUsd) : null;
+  if (body.rateUsd != null && rateUsd === null) return NextResponse.json({ ok: false, error: 'rateUsd must be a positive finite number' }, { status: 400 });
   const created = await fundRepo.create({
     date: String(body.date),
-    amount: Number(body.amount),
+    amount,
     currency: body.currency ? String(body.currency) : undefined,
     contributor: String(body.contributor),
-    rateUsd: body.rateUsd != null ? Number(body.rateUsd) : null,
+    rateUsd,
     note: body.note ? String(body.note) : null,
     workspaceId: await writeWorkspaceId(session),
     createdById: session.sub,

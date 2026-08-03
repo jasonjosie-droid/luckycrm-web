@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(_req: Request, ctx: { params: Promise<{ platform: string }> }) {
   const { platform } = await ctx.params;
   const session = await getSession();
-  const auth = checkCrawlApiRole('trigger', session);
+  const auth = await checkCrawlApiRole('trigger', session);
   if (auth instanceof Response) return auth;
   return NextResponse.json({
     ok: true,

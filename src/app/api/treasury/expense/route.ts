@@ -4,6 +4,7 @@ import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { checkFounderPowerApi } from '@/lib/founder-powers-server';
 import { expenseRepo } from '@/lib/treasury';
 import { EXPENSE_CATEGORIES } from '@/lib/context-library';
+import { positiveAmount } from '@/lib/money-safety';
 
 export const runtime = 'nodejs';
 
@@ -32,14 +33,22 @@ export async function POST(req: Request) {
   if (!body?.date || body?.amount == null || !body?.category || !body?.description || !body?.paidBy) {
     return NextResponse.json({ ok: false, error: 'date+amount+category+description+paidBy required' }, { status: 400 });
   }
+  // H1 fix: reject negative/NaN. A negative expense would decrease reported
+  // expenses in cashFlowSummary, inflating the net balance.
+  const amount = positiveAmount(body.amount);
+  if (amount === null) return NextResponse.json({ ok: false, error: 'amount must be a positive finite number' }, { status: 400 });
+  const amountUsd = body.amountUsd != null ? positiveAmount(body.amountUsd) : null;
+  if (body.amountUsd != null && amountUsd === null) return NextResponse.json({ ok: false, error: 'amountUsd must be a positive finite number' }, { status: 400 });
+  const rateUsd = body.rateUsd != null ? positiveAmount(body.rateUsd) : null;
+  if (body.rateUsd != null && rateUsd === null) return NextResponse.json({ ok: false, error: 'rateUsd must be a positive finite number' }, { status: 400 });
   const created = await expenseRepo.create({
     date: String(body.date),
     category: String(body.category),
     description: String(body.description),
-    amount: Number(body.amount),
+    amount,
     currency: body.currency ? String(body.currency) : undefined,
-    amountUsd: body.amountUsd != null ? Number(body.amountUsd) : null,
-    rateUsd: body.rateUsd != null ? Number(body.rateUsd) : null,
+    amountUsd,
+    rateUsd,
     paidBy: String(body.paidBy),
     affiliateOfferId: body.affiliateOfferId ? Number(body.affiliateOfferId) : null,
     note: body.note ? String(body.note) : null,

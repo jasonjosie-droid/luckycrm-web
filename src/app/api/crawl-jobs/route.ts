@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   const session = await getSession();
-  const auth = checkCrawlApiRole('view', session);
+  const auth = await checkCrawlApiRole('view', session);
   if (auth instanceof Response) return auth;
   const platform = req.nextUrl.searchParams.get('platform');
   const limit = Math.min(Number(req.nextUrl.searchParams.get('limit')) || 50, 200);

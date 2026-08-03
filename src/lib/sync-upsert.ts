@@ -470,21 +470,27 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
       // CID preserves the original owner — update block below never touches it.
       if (opts.ownerUserId != null) createData.ownerUserId = opts.ownerUserId;
       // P2.D (2026-08-03): CID collision detection. If existing row has different
-      // workspaceId than caller's — data still preserved for original owner (via
-      // update NOT touching workspaceId), but log incident to SyncLog for audit.
-      // Skip logging for opaque syncs (expected pattern — SYSTEM collect).
+      // workspaceId than caller's — log incident to SyncLog for audit and SKIP the
+      // write entirely (C8 fix 2026-08-03). Previous version passed through to
+      // upsert-update with the collider's cleanData, which silently overwrote the
+      // true owner's balance/spend/campaign/billing fields — log said "preserved"
+      // but the DB write disagreed. Skip logging for opaque syncs (expected
+      // pattern — SYSTEM collect).
       const existing = await prisma.googleAdsAccount.findUnique({ where: { cid }, select: { workspaceId: true } });
-      if (existing && opts.workspaceId != null && existing.workspaceId !== opts.workspaceId && !opts.opaque) {
-        await prisma.syncLog.create({
-          data: {
-            source: 'lpp-cid-collision',
-            deviceId: `attempted-ws-${opts.workspaceId}→owned-ws-${existing.workspaceId}`,
-            cid,
-            status: 'warning',
-            errorMessage: `CID ${cid} sync from workspace ${opts.workspaceId} rejected — CID owned by workspace ${existing.workspaceId}. Data preserved for original owner. Contact SYSTEM to transfer ownership.`,
-            recordsReceived: 0,
-          },
-        }).catch(() => {});
+      if (existing && opts.workspaceId != null && existing.workspaceId !== opts.workspaceId) {
+        if (!opts.opaque) {
+          await prisma.syncLog.create({
+            data: {
+              source: 'lpp-cid-collision',
+              deviceId: `attempted-ws-${opts.workspaceId}→owned-ws-${existing.workspaceId}`,
+              cid,
+              status: 'warning',
+              errorMessage: `CID ${cid} sync from workspace ${opts.workspaceId} rejected — CID owned by workspace ${existing.workspaceId}. Write skipped to preserve original owner's data. Contact SYSTEM to transfer ownership.`,
+              recordsReceived: 0,
+            },
+          }).catch(() => {});
+        }
+        continue; // do not touch this item's data (campaigns/gmail/etc)
       }
       const account = await prisma.googleAdsAccount.upsert({
         where: { cid },

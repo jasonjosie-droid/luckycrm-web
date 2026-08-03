@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(_req: Request, ctx: { params: Promise<{ jobId: string }> }) {
   const { jobId } = await ctx.params;
   const session = await getSession();
-  const authResult = checkCrawlApiRole('view', session);
+  const authResult = await checkCrawlApiRole('view', session);
   if (authResult instanceof Response) return authResult;
 
   const job = await prisma.crawlJob.findUnique({ where: { id: jobId } });

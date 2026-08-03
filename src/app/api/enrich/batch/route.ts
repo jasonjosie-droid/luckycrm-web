@@ -13,7 +13,7 @@ const CONCURRENCY = 3;
 
 export async function POST(req: Request) {
   const session = await getSession();
-  const auth = checkCrawlApiRole('trigger', session);
+  const auth = await checkCrawlApiRole('trigger', session);
   if (auth instanceof Response) return auth;
   const body = await req.json();
   const domains = Array.isArray(body?.domains) ? (body.domains as string[]) : [];

@@ -13,7 +13,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const _gate = await checkFeatureApi('metaspy.traffic-analysis');
   if (_gate instanceof Response) return _gate;
   const session = await getSession();
-  const auth = checkCrawlApiRole('view', session);
+  const auth = await checkCrawlApiRole('view', session);
   if (auth instanceof Response) return auth;
   const { id } = await params;
   const batch = await prisma.trafficBatch.findUnique({ where: { id } });

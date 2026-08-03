@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
   const _gate = await checkFeatureApi('metaspy.spy-hub');
   if (_gate instanceof Response) return _gate;
   const session = await getSession();
-  const auth = checkCrawlApiRole('view', session);
+  const auth = await checkCrawlApiRole('view', session);
   if (auth instanceof Response) return auth;
   const p = req.nextUrl.searchParams;
   const q = p.get('q')?.trim().toLowerCase();
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   const _gate = await checkFeatureApi('metaspy.spy-hub');
   if (_gate instanceof Response) return _gate;
   const session = await getSession();
-  const auth = checkCrawlApiRole('trigger', session);
+  const auth = await checkCrawlApiRole('trigger', session);
   if (auth instanceof Response) return auth;
   const body = await req.json().catch(() => null) as {
     items?: Array<{ advertiserId: string; advertiserName: string; country?: string }>;
@@ -77,7 +77,7 @@ export async function DELETE(req: NextRequest) {
   const _gate = await checkFeatureApi('metaspy.spy-hub');
   if (_gate instanceof Response) return _gate;
   const session = await getSession();
-  const auth = checkCrawlApiRole('trigger', session);
+  const auth = await checkCrawlApiRole('trigger', session);
   if (auth instanceof Response) return auth;
   const id = req.nextUrl.searchParams.get('id');
   const clearAll = req.nextUrl.searchParams.get('all') === '1';

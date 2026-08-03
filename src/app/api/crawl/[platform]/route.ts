@@ -24,7 +24,7 @@ bootstrapCrawlers();
 export async function GET(req: Request, ctx: { params: Promise<{ platform: string }> }) {
   const { platform } = await ctx.params;
   const session = await getSession();
-  const authResult = checkCrawlApiRole('trigger', session);
+  const authResult = await checkCrawlApiRole('trigger', session);
   if (authResult instanceof Response) return authResult;
 
   const crawler = getCrawler(platform);
@@ -43,28 +43,47 @@ export async function GET(req: Request, ctx: { params: Promise<{ platform: strin
   const candidates = candidatesRaw ? candidatesRaw.split(/[,\n;]+/).map((s) => s.trim()).filter(Boolean) : undefined;
   const fullRefresh = url.searchParams.get('fullRefresh') === '1';
 
-  // Check duplicate running job cho platform này
-  const running = await prisma.crawlJob.findFirst({
-    where: { platform, status: { in: ['queued', 'running'] } },
-    select: { id: true },
-  });
-  if (running) {
-    return new Response(JSON.stringify({ ok: false, error: 'already-running', jobId: running.id }), {
+  // H11 fix: check-and-create must be atomic. Under Serializable isolation,
+  // two concurrent triggers will conflict and one will be aborted — the caller
+  // sees the same 409 as if the check happened after the other insert. Previous
+  // separate findFirst + create left a window where both callers saw "no running
+  // job" and created two rows (doubled snapshots, doubled provider rate-limit).
+  let job;
+  try {
+    job = await prisma.$transaction(async (tx) => {
+      const running = await tx.crawlJob.findFirst({
+        where: { platform, status: { in: ['queued', 'running'] } },
+        select: { id: true },
+      });
+      if (running) {
+        // Sentinel — caught below and translated to a 409 response.
+        throw new Error(`CRAWL_ALREADY_RUNNING:${running.id}`);
+      }
+      return await tx.crawlJob.create({
+        data: {
+          platform,
+          triggeredBy: authResult.sub,
+          triggerType: 'manual',
+          status: 'running',
+          options: { limit, mode, sources, candidates: candidates?.length, fullRefresh, ...(token ? { hasToken: true } : {}) } as object,
+          events: [] as unknown as object,
+        },
+      });
+    }, { isolationLevel: 'Serializable' });
+  } catch (err) {
+    const msg = (err as Error).message || '';
+    if (msg.startsWith('CRAWL_ALREADY_RUNNING:')) {
+      const jobId = msg.split(':')[1];
+      return new Response(JSON.stringify({ ok: false, error: 'already-running', jobId }), {
+        status: 409, headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    // Serializable conflict (another tx won the race and created its job)
+    // → treat as "already-running" without the exact winning id.
+    return new Response(JSON.stringify({ ok: false, error: 'already-running' }), {
       status: 409, headers: { 'Content-Type': 'application/json' },
     });
   }
-
-  // Tạo job record
-  const job = await prisma.crawlJob.create({
-    data: {
-      platform,
-      triggeredBy: authResult.sub,
-      triggerType: 'manual',
-      status: 'running',
-      options: { limit, mode, sources, candidates: candidates?.length, fullRefresh, ...(token ? { hasToken: true } : {}) } as object,
-      events: [] as unknown as object,
-    },
-  });
 
   return sseResponse(async (send, abortSignal) => {
     const events: Array<{ at: string; type: string; message?: string }> = [];

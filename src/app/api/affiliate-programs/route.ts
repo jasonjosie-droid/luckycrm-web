@@ -13,7 +13,7 @@ export async function DELETE(req: NextRequest) {
   const _gate = await checkFeatureApi('metaspy.affiliate-programs');
   if (_gate instanceof Response) return _gate;
   const session = await getSession();
-  const auth = checkCrawlApiRole('trigger', session);
+  const auth = await checkCrawlApiRole('trigger', session);
   if (auth instanceof Response) return auth;
   const p = req.nextUrl.searchParams;
   if (p.get('all') === '1') {
@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
   const _gate = await checkFeatureApi('metaspy.affiliate-programs');
   if (_gate instanceof Response) return _gate;
   const session = await getSession();
-  const auth = checkCrawlApiRole('view', session);
+  const auth = await checkCrawlApiRole('view', session);
   if (auth instanceof Response) return auth;
   const p = req.nextUrl.searchParams;
   const platform = p.get('platform') || 'rewardful';

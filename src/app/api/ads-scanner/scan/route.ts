@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   const _gate = await checkFeatureApi('metaspy.ads-scanner');
   if (_gate instanceof Response) return _gate;
   const session = await getSession();
-  const auth = checkCrawlApiRole('trigger', session);
+  const auth = await checkCrawlApiRole('trigger', session);
   if (auth instanceof Response) return auth;
 
   const body = await req.json().catch(() => null) as {

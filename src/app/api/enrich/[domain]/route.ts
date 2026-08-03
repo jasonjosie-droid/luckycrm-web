@@ -13,7 +13,7 @@ export const maxDuration = 60;
 export async function GET(_req: Request, ctx: { params: Promise<{ domain: string }> }) {
   const { domain } = await ctx.params;
   const session = await getSession();
-  const auth = checkCrawlApiRole('view', session);
+  const auth = await checkCrawlApiRole('view', session);
   if (auth instanceof Response) return auth;
   try {
     const result = await enrichDomain(decodeURIComponent(domain));

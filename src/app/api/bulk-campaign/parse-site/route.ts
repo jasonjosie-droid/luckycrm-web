@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   const _gate = await checkFeatureApi('campaigns.bulk-generator');
   if (_gate instanceof Response) return _gate;
   const session = await getSession();
-  const auth = checkCrawlApiRole('view', session);
+  const auth = await checkCrawlApiRole('view', session);
   if (auth instanceof Response) return auth;
   const body = await req.json();
   if (!body?.domain) return NextResponse.json({ ok: false, error: 'missing domain' }, { status: 400 });

@@ -3,6 +3,7 @@ import { requireSession, hasWsRole } from '@/lib/auth';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { topupRepo } from '@/lib/treasury';
 import { TOPUP_ACCOUNT_TYPES, TOPUP_STATUSES } from '@/lib/context-library';
+import { positiveAmount, nonNegativeAmount } from '@/lib/money-safety';
 
 export const runtime = 'nodejs';
 
@@ -27,16 +28,26 @@ export async function POST(req: Request) {
   if (!body?.date || body?.amount == null || !body?.affiliateOfferId) {
     return NextResponse.json({ ok: false, error: 'date+amount+affiliateOfferId required' }, { status: 400 });
   }
+  // H1 fix: reject negative/NaN. Negative topup would decrease reported topups
+  // in cashFlowSummary; negative fee would silently subtract from account cost.
+  const amount = positiveAmount(body.amount);
+  if (amount === null) return NextResponse.json({ ok: false, error: 'amount must be a positive finite number' }, { status: 400 });
+  const amountUsd = body.amountUsd != null ? positiveAmount(body.amountUsd) : null;
+  if (body.amountUsd != null && amountUsd === null) return NextResponse.json({ ok: false, error: 'amountUsd must be a positive finite number' }, { status: 400 });
+  const rateUsd = body.rateUsd != null ? positiveAmount(body.rateUsd) : null;
+  if (body.rateUsd != null && rateUsd === null) return NextResponse.json({ ok: false, error: 'rateUsd must be a positive finite number' }, { status: 400 });
+  const feeAmount = body.feeAmount != null ? nonNegativeAmount(body.feeAmount) : null;
+  if (body.feeAmount != null && feeAmount === null) return NextResponse.json({ ok: false, error: 'feeAmount must be a non-negative finite number' }, { status: 400 });
   const created = await topupRepo.create({
     date: String(body.date),
     affiliateOfferId: Number(body.affiliateOfferId),
     cid: body.cid ? String(body.cid) : null,
     accountType: body.accountType ? String(body.accountType) : undefined,
-    amount: Number(body.amount),
+    amount,
     currency: body.currency ? String(body.currency) : undefined,
-    amountUsd: body.amountUsd != null ? Number(body.amountUsd) : null,
-    rateUsd: body.rateUsd != null ? Number(body.rateUsd) : null,
-    feeAmount: body.feeAmount != null ? Number(body.feeAmount) : null,
+    amountUsd,
+    rateUsd,
+    feeAmount,
     status: body.status ? String(body.status) : undefined,
     fundContributionId: body.fundContributionId ? Number(body.fundContributionId) : null,
     paidBy: body.paidBy ? String(body.paidBy) : null,
