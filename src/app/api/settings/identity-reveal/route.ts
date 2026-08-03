@@ -23,7 +23,14 @@ async function requireSysUser(session: { sub: number } | null) {
 export async function GET() {
   const session = await getSession();
   const user = await requireSysUser(session);
-  if (!user) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  if (!user) {
+    // audit-wave-3 F-31: logged-in non-SYSTEM probe → tripwire alert.
+    if (session) {
+      const { recordProbe } = await import('@/lib/access-alert');
+      await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/api/settings/identity-reveal' });
+    }
+    return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  }
   if (user.systemStepUpSecret) return NextResponse.json({ ok: true, enrolled: true });
   const secret = generateSecretBase32();
   return NextResponse.json({ ok: true, enrolled: false, secret, otpauth: otpauthUrl(secret, user.email, 'Lucky CRM · SYS') });
@@ -34,7 +41,14 @@ export async function GET() {
 export async function POST(req: Request) {
   const session = await getSession();
   const user = await requireSysUser(session);
-  if (!user || !session) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  if (!user || !session) {
+    // audit-wave-3 F-31: logged-in non-SYSTEM POST probe → tripwire alert.
+    if (session) {
+      const { recordProbe } = await import('@/lib/access-alert');
+      await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/api/settings/identity-reveal' });
+    }
+    return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  }
 
   const body = await req.json().catch(() => ({}));
   const code = String(body?.code || '').trim();

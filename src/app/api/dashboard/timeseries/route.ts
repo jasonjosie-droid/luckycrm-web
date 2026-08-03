@@ -22,17 +22,8 @@ export async function GET() {
       cost: prev.cost + Number(m.cost ?? 0),
     });
   }
-  let series = [...grouped.values()];
-
-  if (series.length === 0) {
-    const today = new Date();
-    series = Array.from({ length: 14 }).map((_, i) => {
-      const d = new Date(today);
-      d.setDate(d.getDate() - (13 - i));
-      const date = d.toISOString().slice(0, 10);
-      const wave = Math.sin(i / 2) * 200 + 400 + (i * 30);
-      return { date, clicks: Math.round(wave), impressions: Math.round(wave * 4 + 200), cost: Math.round(wave * 1.05) };
-    });
-  }
+  const series = [...grouped.values()];
+  // audit-wave-3 F-29: return empty when no data (previously synthesized fake
+  // wave data → misleading UX). Client decides how to render empty state.
   return NextResponse.json({ ok: true, series });
 }

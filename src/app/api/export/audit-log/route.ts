@@ -23,7 +23,8 @@ const COLUMNS: CsvColumn<Row>[] = [
 ];
 
 export async function GET(req: Request) {
-  const _g = await checkSystemApi(); if (_g instanceof Response) return _g; const session = _g;
+  // audit-wave-3 F-30: pass label for probe log observability.
+  const _g = await checkSystemApi('/api/export/audit-log'); if (_g instanceof Response) return _g; const session = _g;
   const { searchParams } = new URL(req.url);
   const rows = await prisma.auditLog.findMany({
     where: {

@@ -3,15 +3,28 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/db';
 import { requireRole, ROLES , hasWsRole } from '@/lib/auth';
 import { readWorkspaceCookie } from '@/lib/workspace';
+import { visibleEmployeesFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
 
 export async function GET() {
-  await requireRole('ADMIN');
+  const session = await requireRole('ADMIN');
   const activeWs = await readWorkspaceCookie();
+  // audit-wave-3 F-33: mirror SSR /users page — scope by workspace membership.
+  // Non-SYSTEM: only users linked to an employee in active ws + workspace members.
+  const [empFilter] = await Promise.all([visibleEmployeesFilter(session)]);
+  const usersWhere = session.isSystem
+    ? {}
+    : {
+        OR: [
+          { employees: { some: empFilter } },
+          { memberships: { some: { workspaceId: activeWs ?? -1 } } },
+        ],
+      };
   // go-live-3f X1c: User 1:N Employee. Expose linked Employee id for active ws only.
   const rawUsers = await prisma.user.findMany({
+    where: usersWhere,
     orderBy: { createdAt: 'asc' },
     select: {
       id: true, email: true, name: true, role: true, status: true, lastLoginAt: true, createdAt: true,
