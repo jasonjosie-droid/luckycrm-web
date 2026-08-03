@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleEmployeesFilter } from '@/lib/access';
+import { checkFounderPowerApi } from '@/lib/founder-powers-server';
 import { serialize } from '@/lib/prisma-serialized';
 import { buildCsv, csvResponse, type CsvColumn } from '@/lib/csv';
 import { audit, ipFromRequest } from '@/lib/audit';
@@ -35,6 +36,11 @@ const COLUMNS: CsvColumn<Row>[] = [
 export async function GET(req: Request) {
   const session = await requireSession();
   if (!await hasWsRole(session, 'MANAGER')) return new Response('forbidden', { status: 403 });
+  // audit-wave-2 F-17: export.bulk power gate.
+  if (!session.isSystem) {
+    const gate = await checkFounderPowerApi('export.bulk');
+    if (gate instanceof Response) return gate;
+  }
   // go-live-3f X4: scope export to active workspace (cross-ws data exfil fix).
   const where = await visibleEmployeesFilter(session);
   const rows = await prisma.employee.findMany({

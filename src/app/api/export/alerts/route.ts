@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { requireSession } from '@/lib/auth';
 import { visibleCidList } from '@/lib/access';
+import { checkFounderPowerApi } from '@/lib/founder-powers-server';
 import { buildCsv, csvResponse, type CsvColumn } from '@/lib/csv';
 import { audit, ipFromRequest } from '@/lib/audit';
 
@@ -28,6 +29,11 @@ const COLUMNS: CsvColumn<Row>[] = [
 
 export async function GET(req: Request) {
   const session = await requireSession();
+  // audit-wave-2 F-17: export.bulk power gate.
+  if (!session.isSystem) {
+    const gate = await checkFounderPowerApi('export.bulk');
+    if (gate instanceof Response) return gate;
+  }
   const cids = await visibleCidList(session);
   // P-B.4: scope export to visible CIDs; null-cid (system) alerts are system-only.
   const rows = await prisma.alert.findMany({

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireSession, hasWsRole } from '@/lib/auth';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
+import { checkFounderPowerApi } from '@/lib/founder-powers-server';
 import { expenseRepo } from '@/lib/treasury';
 import { EXPENSE_CATEGORIES } from '@/lib/context-library';
 
@@ -22,6 +23,11 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const session = await requireSession();
   if (!await hasWsRole(session, 'MEMBER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  // audit-wave-2 F-16: LEADER+ auto-pass; MEMBER needs treasury.expense.create power.
+  if (!session.isSystem && !await hasWsRole(session, 'LEADER')) {
+    const gate = await checkFounderPowerApi('treasury.expense.create');
+    if (gate instanceof Response) return gate;
+  }
   const body = await req.json().catch(() => ({}));
   if (!body?.date || body?.amount == null || !body?.category || !body?.description || !body?.paidBy) {
     return NextResponse.json({ ok: false, error: 'date+amount+category+description+paidBy required' }, { status: 400 });

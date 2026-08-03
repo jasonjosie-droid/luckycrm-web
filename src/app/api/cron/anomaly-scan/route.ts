@@ -8,7 +8,8 @@ export const maxDuration = 300;
 
 function assertCron(req: Request) {
   const want = process.env.CRON_TOKEN || '';
-  if (!want) return true;
+  // audit-wave-2 F-19: fail-CLOSED. Missing env = reject (was fail-OPEN → public trigger).
+  if (!want) return false;
   const auth = req.headers.get('authorization') || '';
   return auth.replace(/^Bearer\s+/i, '').trim() === want;
 }
