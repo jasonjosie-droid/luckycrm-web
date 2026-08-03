@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Icon } from './icons';
 import NotificationBell from '@/components/NotificationBell';
@@ -35,6 +36,16 @@ export default function AppBar({
     localStorage.setItem('lp-theme', next ? 'dark' : 'light');
   }
   const initial = session.name.trim().charAt(0).toUpperCase() || 'U';
+  // L3 fix (2026-08-03): avatar click used to logout instantly (no confirm) —
+  // easy to hit accidentally + mid-form data loss. Now opens a menu with
+  // Profile / Settings / Logout. Standard pattern (Google/Notion/Linear).
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   async function logout() {
     await fetch('/api/auth/logout', { method: 'POST' });
@@ -65,7 +76,42 @@ export default function AppBar({
         <button type="button" title={dark ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'} className="gag-appbar-btn" onClick={toggleTheme}>
           <Icon name={dark ? 'sun' : 'moon'} size={20} />
         </button>
-        <button type="button" title={session.name} className="gag-avatar" onClick={logout}>{initial}</button>
+        <div style={{ position: 'relative' }}>
+          <button
+            type="button"
+            title={session.name}
+            className="gag-avatar"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            aria-label={`Account menu for ${session.name}`}
+          >
+            {initial}
+          </button>
+          {menuOpen && (
+            <>
+              <div onClick={() => setMenuOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 50 }} />
+              <div className="card" role="menu" aria-label="Account menu" style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', width: 200, zIndex: 51, boxShadow: '0 8px 24px rgba(0,0,0,.1)' }}>
+                <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)' }}>
+                  <div style={{ fontWeight: 600, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{session.name}</div>
+                  <div className="muted text-xs">{session.role}</div>
+                </div>
+                <Link href="/settings" role="menuitem" onClick={() => setMenuOpen(false)}
+                  style={{ display: 'block', padding: '10px 14px', color: 'var(--ink)', textDecoration: 'none', fontSize: 13 }}>
+                  ⚙ Settings
+                </Link>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { setMenuOpen(false); logout(); }}
+                  style={{ width: '100%', textAlign: 'left', padding: '10px 14px', border: 0, background: 'transparent', color: 'var(--ink)', cursor: 'pointer', fontSize: 13, borderTop: '1px solid var(--border)' }}
+                >
+                  ⏻ Đăng xuất
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );

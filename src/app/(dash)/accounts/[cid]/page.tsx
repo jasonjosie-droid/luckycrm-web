@@ -62,6 +62,10 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
     metricByDate.set(m.date, { date: m.date, clicks: prev.clicks + (m.clicks || 0), impressions: prev.impressions + (m.impressions || 0), cost: prev.cost + Number(m.cost ?? 0) });
   }
   const series = [...metricByDate.values()];
+  // L1 fix (2026-08-03): hoist canWrite — was previously awaited twice inline
+  // in JSX (once for AccountEditor, once for AiInsightPanel), issuing 2 identical
+  // membership queries per page render.
+  const canWrite = await hasWsRole(session, 'MEMBER');
   const billingSeries = account.billingSnapshots
     .slice()
     .reverse()
@@ -167,10 +171,10 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
         initialNote={account.note}
         projects={projects}
         employees={employees}
-        canWrite={await hasWsRole(session, 'MEMBER')}
+        canWrite={canWrite}
       />
 
-      <AiInsightPanel cid={account.cid} canWrite={await hasWsRole(session, 'MEMBER')} />
+      <AiInsightPanel cid={account.cid} canWrite={canWrite} />
 
       <RawPayloadCard
         extRaw={account.extRaw}
@@ -195,30 +199,6 @@ function Stat({ label, value, sub, accent }: { label: string; value: string; sub
   );
 }
 
-function DomainsList({ label, json, isUrl }: { label: string; json: string; isUrl?: boolean }) {
-  let items: string[] = [];
-  try {
-    const parsed = JSON.parse(json);
-    if (Array.isArray(parsed)) items = parsed.slice(0, 20);
-  } catch { /* fallthrough */ }
-  if (items.length === 0) return null;
-  return (
-    <div>
-      <span className="muted uppercase text-xs">{label}: </span>
-      <div className="flex flex-wrap gap-1 mt-1">
-        {items.map((it, i) => {
-          const href = isUrl ? it : `https://${it}/`;
-          const display = isUrl ? (() => { try { return new URL(it).hostname; } catch { return it; } })() : it;
-          return (
-            <a key={i} href={href} target="_blank" rel="noreferrer"
-              className="text-xs hover:underline"
-              style={{ background: 'var(--surface)', padding: '2px 6px', borderRadius: 4, border: '1px solid var(--border)' }}
-              title={it}>
-              {display}
-            </a>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
+// L5 fix (2026-08-03): DomainsList removed — dead code (zero call sites via
+// grep), and contained the same latent href-injection pattern as C10 (raw
+// non-scheme-checked URL into <a href>). Restore from git if ever needed.

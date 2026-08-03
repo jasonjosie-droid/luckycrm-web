@@ -247,7 +247,12 @@ export default function AutoStats({
 
       {grouped.unknown.length > 0 && (
         <div className="card overflow-hidden">
-          <div className="px-4 py-2 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)', background: '#fff3cd', color: '#856404' }}>
+          {/* L4 fix (2026-08-03): was hardcoded #fff3cd/#856404 (yellow) — violated
+              Jason's palette rule (no yellow/orange, only white/gray/black + fire
+              accent for status) AND broke dark theme (low contrast). Now uses
+              --surface + red-tinted --ink to match the existing red-accent status
+              badges elsewhere; both themes respect the token. */}
+          <div className="px-4 py-2 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--danger, #dc2626)' }}>
             ⚠ Unknown fields ({grouped.unknown.length}) — chưa có trong Field Registry
           </div>
           <div className="p-3 text-xs">

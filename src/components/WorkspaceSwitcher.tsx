@@ -3,6 +3,10 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
+// L2 fix (2026-08-03): basic a11y — aria-haspopup/expanded + Escape close.
+// Full keyboard nav (arrow keys, focus trap) deferred; screen readers + Escape
+// give the minimum accessible experience for keyboard-only users.
+
 type Membership = { role: string; isDefault: boolean; workspace: { id: number; slug: string; name: string } };
 
 export default function WorkspaceSwitcher({ activeId, activeName }: { activeId: number | null; activeName: string | null }) {
@@ -15,6 +19,14 @@ export default function WorkspaceSwitcher({ activeId, activeName }: { activeId: 
     if (!open || items.length > 0) return;
     fetch('/api/workspaces').then((r) => r.json()).then((j) => { if (j.ok) setItems(j.memberships || []); }).catch(() => {});
   }, [open, items.length]);
+
+  // L2: Escape closes the dropdown when open.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
 
   async function switchTo(id: number) {
     if (id === activeId) { setOpen(false); return; }
@@ -37,7 +49,14 @@ export default function WorkspaceSwitcher({ activeId, activeName }: { activeId: 
 
   return (
     <div style={{ position: 'relative' }}>
-      <button className="lp-btn" style={{ height: 28, padding: '0 10px', fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 6 }} onClick={() => setOpen(!open)}>
+      <button
+        className="lp-btn"
+        style={{ height: 28, padding: '0 10px', fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 6 }}
+        onClick={() => setOpen(!open)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Switch workspace (current: ${activeName})`}
+      >
         <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: 999, background: '#16a34a' }} />
         <span style={{ maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{activeName}</span>
         <span style={{ fontSize: 9, opacity: 0.6 }}>▾</span>
@@ -45,11 +64,13 @@ export default function WorkspaceSwitcher({ activeId, activeName }: { activeId: 
       {open && (
         <>
           <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 50 }} />
-          <div className="card" style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', width: 260, zIndex: 51, boxShadow: '0 8px 24px rgba(0,0,0,.1)' }}>
+          <div className="card" role="menu" aria-label="Workspace switcher" style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', width: 260, zIndex: 51, boxShadow: '0 8px 24px rgba(0,0,0,.1)' }}>
             <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)', fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--muted)', fontWeight: 700 }}>Workspaces ({items.length})</div>
             <div style={{ maxHeight: 320, overflowY: 'auto' }}>
               {items.map((m) => (
                 <button key={m.workspace.id} onClick={() => switchTo(m.workspace.id)} disabled={busy}
+                  role="menuitem"
+                  aria-current={m.workspace.id === activeId ? 'true' : undefined}
                   style={{ width: '100%', textAlign: 'left', padding: '10px 14px', border: 0, background: m.workspace.id === activeId ? 'var(--surface)' : 'transparent', color: 'var(--ink)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10, fontSize: 13 }}>
                   <span style={{ width: 6, height: 6, borderRadius: 999, background: m.workspace.id === activeId ? '#16a34a' : 'var(--border)', flexShrink: 0 }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
