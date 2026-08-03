@@ -33,6 +33,7 @@ model Workspace {
   featureGrants     FeatureGrant[]
   mailResources     MailResource[]
   departments       Department[]
+  founderPowers     FounderPowerGrant[]
 }
 
 // Per-workspace opt-in access to a gated feature. Absence of a row = no access.
@@ -46,6 +47,22 @@ model FeatureGrant {
   createdAt   DateTime  @default(now())
 
   @@unique([workspaceId, featureKey])
+  @@index([workspaceId])
+}
+
+// go-live-3f X2a (2026-08-03): MASTERMIND toggle Founder power per-workspace.
+// Mirror pattern của FeatureGrant. Absence of row = power OFF (default DENY).
+// isSystem bypass; non-Founder never has powers (LEADER/MEMBER gate stops earlier).
+// powerKey matches registry trong src/lib/founder-powers.ts.
+model FounderPowerGrant {
+  id          Int       @id @default(autoincrement())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId Int
+  powerKey    String
+  grantedBy   Int?
+  createdAt   DateTime  @default(now())
+
+  @@unique([workspaceId, powerKey])
   @@index([workspaceId])
 }
 
