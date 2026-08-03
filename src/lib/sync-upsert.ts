@@ -146,6 +146,11 @@ export type EnvelopeItem = {
   // v1.0.113 Hybrid passthrough (2026-07-29):
   extRaw?: Record<string, unknown> | null;
   extRawVersion?: string | null;
+  // Phase A (2026-08-03) — LPP "close book" per-item flag. When true and sync
+  // is authenticated (non-opaque), server reveals the CID to opts.workspaceId
+  // via array_append into sharedWorkspaces + COALESCE stamp closedAt/By.
+  // No effect if opaque (SYSTEM stealth) — no workspace to reveal to.
+  closeBook?: boolean;
 };
 
 export type Envelope = {
@@ -522,6 +527,38 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         create: createData as Parameters<typeof prisma.googleAdsAccount.create>[0]['data'],
       });
       upsertedAccounts++;
+
+      // Phase A (2026-08-03) — closeBook reveal hook. Runs AFTER upsert +
+      // AFTER the collision-guard `continue` above, so a rejected row never
+      // gets revealed. Authenticated syncs only — opaque has no ws to reveal
+      // to. Idempotent: array_append filtered through DISTINCT UNNEST +
+      // COALESCE preserves first-close values on repeat.
+      if (item.closeBook === true && !opts.opaque && opts.workspaceId != null) {
+        try {
+          await prisma.$executeRaw`
+            UPDATE "GoogleAdsAccount"
+            SET "sharedWorkspaces" = (
+                  SELECT ARRAY(SELECT DISTINCT UNNEST("sharedWorkspaces" || ${opts.workspaceId}::int))
+                ),
+                "closedAt"       = COALESCE("closedAt", NOW()),
+                "closedByUserId" = COALESCE("closedByUserId", ${opts.ownerUserId ?? null}::int)
+            WHERE "cid" = ${cid}
+          `;
+          await prisma.syncLog.create({
+            data: {
+              cid,
+              deviceId: `lpp:${opts.workspaceId}:${opts.ownerUserId ?? 'null'}`,
+              source: 'lpp-close-book',
+              endpoint: '/api/lpp/sync',
+              status: 'success',
+              recordsReceived: 1,
+              errorMessage: null,
+            },
+          }).catch(() => {});
+        } catch (revealErr) {
+          errors.push(`reveal-failed:${cid}:${String((revealErr as Error).message).slice(0, 80)}`);
+        }
+      }
 
       // Upsert profile-account link (v2 only)
       if (gpmProfileRef) {

@@ -26,7 +26,16 @@ async function workspaceScopeFilter(session: Session): Promise<Prisma.GoogleAdsA
     select: { id: true, role: true, canViewTeam: true },
   });
   if (!membership) return { id: { equals: -1 } };
-  return { workspaceId: activeWs };
+  // Phase A (2026-08-03) — reveal-set OR primary ownership. Row is visible
+  // when it lives in the active ws (P2 workspaceId flow) OR has been revealed
+  // to it via LPP close-book (sharedWorkspaces contains activeWs). Composed
+  // AND roleBasedFilter downstream, so role-scope still gates final visibility.
+  return {
+    OR: [
+      { workspaceId: activeWs },
+      { sharedWorkspaces: { has: activeWs } },
+    ],
+  };
 }
 
 // P-R3 (2026-08-02): role scope based on EFFECTIVE workspace role (Membership.role

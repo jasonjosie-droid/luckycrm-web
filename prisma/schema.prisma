@@ -15,14 +15,14 @@ datasource db {
 // AccountStatus values: OK, WARNING, PAYMENT_DUE_SOON, PAYMENT_ISSUE, SUSPENDED, LIMITED, NO_DATA, SYNC_ERROR
 
 model Workspace {
-  id                Int                @id @default(autoincrement())
-  slug              String             @unique
+  id                Int                 @id @default(autoincrement())
+  slug              String              @unique
   name              String
-  status            String             @default("ACTIVE")
-  planTier          String             @default("STANDARD")
+  status            String              @default("ACTIVE")
+  planTier          String              @default("STANDARD")
   createdBy         Int?
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
   memberships       Membership[]
   invites           Invite[]
   lppTokens         LppToken[]
@@ -92,7 +92,7 @@ model User {
   name               String
   role               String                   @default("MEMBER")
   emailVerified      Boolean                  @default(false)
-  isSystem       Boolean                  @default(false) @map("isMastermind")
+  isSystem           Boolean                  @default(false) @map("isMastermind")
   systemRoleActive   Boolean                  @default(false)
   memberships        Membership[]
   status             String                   @default("ACTIVE")
@@ -104,7 +104,7 @@ model User {
   totpEnabledAt      DateTime?
   // P-D (2026-08-02): step-up TOTP secret for SYSTEM elevation. SEPARATE from
   // totpSecret (login 2FA) — a leaked login 2FA must not unlock the super-role.
-  systemStepUpSecret   String?                  @map("mastermindSecret")
+  systemStepUpSecret String?                  @map("mastermindSecret")
   dashboardLayout    String?
   createdAt          DateTime                 @default(now())
   updatedAt          DateTime                 @updatedAt
@@ -200,10 +200,10 @@ model Department {
 }
 
 model Employee {
-  id               Int                  @id @default(autoincrement())
+  id               Int                @id @default(autoincrement())
   // P2.C (2026-08-03): NOT NULL after backfill. Ownership per-workspace HR.
   workspaceId      Int
-  workspace        Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace        Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   name             String
   // M1 fix (2026-08-03): email is now per-workspace unique, not global.
   // See @@unique below; migration 20260803200000_m1_composite_unique_email_code
@@ -213,21 +213,21 @@ model Employee {
   email            String?
   phone            String?
   telegramUserId   String?
-  role             String               @default("MEDIA_BUYER")
-  status           String               @default("ACTIVE")
+  role             String             @default("MEDIA_BUYER")
+  status           String             @default("ACTIVE")
   startDate        DateTime?
-  salaryType       String               @default("MONTHLY")
-  baseSalary       Decimal              @default(0) @db.Decimal(18, 6)
-  hourlyRate       Decimal              @default(0) @db.Decimal(18, 6)
-  currency         String               @default("VND")
+  salaryType       String             @default("MONTHLY")
+  baseSalary       Decimal            @default(0) @db.Decimal(18, 6)
+  hourlyRate       Decimal            @default(0) @db.Decimal(18, 6)
+  currency         String             @default("VND")
   note             String?
-  department       Department?          @relation(fields: [departmentId], references: [id])
+  department       Department?        @relation(fields: [departmentId], references: [id])
   departmentId     Int?
-  createdAt        DateTime             @default(now())
-  updatedAt        DateTime             @updatedAt
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
   loginEmails      LoginEmail[]
   accounts         GoogleAdsAccount[]
-  projects         Project[]            @relation("ProjectOwner")
+  projects         Project[]          @relation("ProjectOwner")
   tasks            Task[]
   goals            Goal[]
   attendance       AttendanceRecord[]
@@ -238,9 +238,9 @@ model Employee {
   // employees exist as HR-only rows without a login. @@unique([workspaceId, userId])
   // guarantees a user has at most one Employee per workspace.
   userId           Int?
-  user             User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user             User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
   cardAssignments  CardAssignment[] // P6 Treasury (2026-07-30)
-  gpmProfilesOwned GpmProfile[]         @relation("GpmProfileOwner")
+  gpmProfilesOwned GpmProfile[]       @relation("GpmProfileOwner")
 
   @@unique([workspaceId, userId])
   // M1 fix (2026-08-03): email per-workspace unique, not global. Partial index
@@ -307,6 +307,14 @@ model GoogleAdsAccount {
   // Set on CREATE only (upsertEnvelope) — re-sync never steals ownership.
   // Used by access.ts for MEMBER "own data" scope (ownerUserId OR assignedEmployee).
   ownerUserId            Int?
+  // Phase A (2026-08-03) — reveal set for LPP sync visibility gating.
+  // Sync ALWAYS tags workspaceId to SYSTEM_ROOT (or original creator ws) — never
+  // moves. Regular ws visibility opens by array_append into sharedWorkspaces on
+  // authenticated close-book. access.ts::workspaceScopeFilter OR-joins on `has`.
+  // closedAt/closedByUserId are single-write via COALESCE (first close wins).
+  sharedWorkspaces       Int[]       @default([])
+  closedAt               DateTime?
+  closedByUserId         Int?
   accountName            String?
   currency               String?
   timezone               String?
@@ -392,12 +400,12 @@ model GoogleAdsAccount {
   extRawVersion String? // schema tag từ ext (VD "account-store@0.6.0", giúp UI biết layout)
   extRawAt      DateTime?
 
-  createdAt        DateTime                @default(now())
-  updatedAt        DateTime                @updatedAt
-  campaigns        Campaign[]
-  billingSnapshots BillingSnapshot[]
-  gpmProfileLinks  GpmProfileAccountLink[]
-  gmailAccessLinks GmailAccountAccess[]
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+  campaigns         Campaign[]
+  billingSnapshots  BillingSnapshot[]
+  gpmProfileLinks   GpmProfileAccountLink[]
+  gmailAccessLinks  GmailAccountAccess[]
   // M2 fix (2026-08-03): back-relations for the new anomaly FKs.
   anomalyBaselines  AnomalyBaseline[]
   anomalyDetections AnomalyDetection[]
@@ -416,6 +424,7 @@ model GoogleAdsAccount {
   @@index([workspaceId, primaryGpmProfileId])
   @@index([workspaceId, assignedEmployeeId])
   @@index([workspaceId, ownerUserId])
+  @@index([sharedWorkspaces], type: Gin)
   @@index([platform])
 }
 
@@ -541,23 +550,23 @@ model ExtensionDevice {
 }
 
 model TelegramConfig {
-  id        Int      @id @default(autoincrement())
+  id          Int        @id @default(autoincrement())
   // audit-batch-2 B2.b (2026-08-03): direct per-tenant column. Lifts F-15
   // scope-via-project-relation join. NULL = global SYSTEM config (DEFAULT
   // broadcast, SECURITY alerts). Non-null = Founder's per-tenant config.
   workspaceId Int?
   workspace   Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  name      String
-  kind      String   @default("DEFAULT")
+  name        String
+  kind        String     @default("DEFAULT")
   // H5 fix (2026-08-03): AES-256-GCM encrypted bot token. Same rollout pattern
   // as Webhook.secretEnc — read via readTelegramBotToken(row).
-  botToken  String
+  botToken    String
   botTokenEnc String?
-  chatId    String
-  projectId Int?
-  enabled   Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  chatId      String
+  projectId   Int?
+  enabled     Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 
   @@index([workspaceId])
 }
@@ -832,7 +841,7 @@ model DeviceCommand {
 }
 
 model AnomalyBaseline {
-  id          Int      @id @default(autoincrement())
+  id          Int              @id @default(autoincrement())
   // M2 fix (2026-08-03): real FK to GoogleAdsAccount. Migration
   // 20260803210000_m2_anomaly_fk_googleads cleans up orphans + adds the
   // constraint. onDelete: Cascade because anomaly baselines are derived
@@ -840,13 +849,13 @@ model AnomalyBaseline {
   accountId   Int
   account     GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
   metric      String
-  windowDays  Int      @default(14)
-  mean        Decimal  @db.Decimal(18, 6)
-  stddev      Decimal  @db.Decimal(18, 6)
+  windowDays  Int              @default(14)
+  mean        Decimal          @db.Decimal(18, 6)
+  stddev      Decimal          @db.Decimal(18, 6)
   sampleCount Int
-  minValue    Decimal  @db.Decimal(18, 6)
-  maxValue    Decimal  @db.Decimal(18, 6)
-  computedAt  DateTime @default(now())
+  minValue    Decimal          @db.Decimal(18, 6)
+  maxValue    Decimal          @db.Decimal(18, 6)
+  computedAt  DateTime         @default(now())
 
   @@unique([accountId, metric])
   @@index([accountId])
@@ -864,20 +873,20 @@ model SearchHistory {
 }
 
 model AnomalyDetection {
-  id             Int      @id @default(autoincrement())
+  id             Int              @id @default(autoincrement())
   // M2 fix (2026-08-03): real FK to GoogleAdsAccount, cascade on account delete.
   accountId      Int
   account        GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
   cid            String
   metric         String
   kind           String
-  observedValue  Decimal  @db.Decimal(18, 6)
-  baselineMean   Decimal  @db.Decimal(18, 6)
-  baselineStddev Decimal  @db.Decimal(18, 6)
-  zScore         Decimal  @db.Decimal(10, 4)
+  observedValue  Decimal          @db.Decimal(18, 6)
+  baselineMean   Decimal          @db.Decimal(18, 6)
+  baselineStddev Decimal          @db.Decimal(18, 6)
+  zScore         Decimal          @db.Decimal(10, 4)
   severity       String
   alertId        Int?
-  detectedAt     DateTime @default(now())
+  detectedAt     DateTime         @default(now())
   metricDate     String
 
   @@index([accountId, detectedAt])
@@ -1316,7 +1325,7 @@ model CardAssignment {
 // A2 KISS 2026-07-31: KHÔNG scope workspaceId — SYSTEM-only quản. License/DeviceID/OAuth defer sau.
 // Plaintext totpSecret per Jason approval (không encrypt at rest).
 model MailResource {
-  id            Int      @id @default(autoincrement())
+  id            Int       @id @default(autoincrement())
   // go-live-3f X0 (2026-08-03): workspace scope. Backfill SYSTEM_ROOT then NOT NULL.
   // Guard at /api/lpp/2fa-code prevents cross-tenant TOTP leak (G1).
   workspaceId   Int
@@ -1325,15 +1334,15 @@ model MailResource {
   ownerName     String?
   profileName   String?
   createdDay    String?
-  email         String   @unique
+  email         String    @unique
   password      String?
   totpSecret    String?
   recoveryEmail String?
   helloAlias    String?
   progress      String?
   note          String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   assignments MailResourceAssignment[]
 
