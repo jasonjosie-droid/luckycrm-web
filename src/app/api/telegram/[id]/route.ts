@@ -4,6 +4,7 @@ import { requireSession, hasWsRole, type Session } from '@/lib/auth';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { visibleProjectsFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
+import { isTelegramKind } from '@/lib/telegram';
 
 export const runtime = 'nodejs';
 
@@ -30,6 +31,13 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const data: Record<string, unknown> = {};
   for (const k of ['name', 'kind', 'botToken', 'chatId', 'enabled'] as const) {
     if (body[k] !== undefined) data[k] = body[k];
+  }
+  // Enum-validate kind + SECURITY is SYSTEM-only (C1 fix, mirrors POST).
+  if (data.kind !== undefined) {
+    if (!isTelegramKind(data.kind)) return NextResponse.json({ ok: false, error: 'invalid-kind' }, { status: 400 });
+    if (data.kind === 'SECURITY' && !session.isSystem) {
+      return NextResponse.json({ ok: false, error: 'security-kind-system-only' }, { status: 403 });
+    }
   }
   // Re-assign projectId requires new project also visible + SYSTEM-only for null (global).
   if (body.projectId !== undefined) {

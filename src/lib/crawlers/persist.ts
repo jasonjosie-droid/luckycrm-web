@@ -5,6 +5,7 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../db';
 import { fireCrawlDiffAlerts } from '../alerts/crawl-events';
+import { safeHttpUrl } from '../url-safety';
 import type { PartialProgram } from './types';
 
 export type PersistResult = {
@@ -36,8 +37,11 @@ async function upsertProgram(program: PartialProgram, crawledAt: Date): Promise<
     externalId: program.externalId,
     name: program.name,
     domain: program.domain ?? null,
-    signupUrl: program.signupUrl ?? null,
-    logoUrl: program.logoUrl ?? null,
+    // C10 defense-in-depth: chokepoint for all crawlers. Even if a specific
+    // crawler forgets to sanitize (safeHttpUrl in uppromote.ts + goaffpro etc),
+    // no non-http(s) URL is ever persisted to the DB and served back as href.
+    signupUrl: safeHttpUrl(program.signupUrl),
+    logoUrl: safeHttpUrl(program.logoUrl),
     description: program.description ?? null,
     commission: program.commission ?? null,
     commissionType: program.commissionType ?? null,

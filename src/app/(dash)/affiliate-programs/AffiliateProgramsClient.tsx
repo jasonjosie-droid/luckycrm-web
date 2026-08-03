@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { safeHttpUrl } from '@/lib/url-safety';
 
 type Platform = 'rewardful' | 'goaffpro' | 'uppromote';
 type View = 'programs' | 'candidates' | 'history';
@@ -335,7 +336,15 @@ export default function AffiliateProgramsClient() {
                   <tr key={p.id} style={{ borderBottom: '1px solid #eee' }}>
                     <td style={td}><input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
                     <td style={{ ...td, fontWeight: 600 }}>
-                      {p.signupUrl ? <a href={p.signupUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#188038' }}>{p.name} ↗</a> : p.name}
+                      {(() => {
+                        // C10 fix: signupUrl comes from external crawler; must be
+                        // scheme-checked before assignment to href. rel="noopener
+                        // noreferrer" does NOT neutralize javascript:/data: URIs.
+                        const url = safeHttpUrl(p.signupUrl);
+                        return url
+                          ? <a href={url} target="_blank" rel="noopener noreferrer" style={{ color: '#188038' }}>{p.name} ↗</a>
+                          : p.name;
+                      })()}
                     </td>
                     <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{p.domain || '—'}</td>
                     <td style={td}>{p.commission || '—'}{p.commissionType ? <span style={muted}> · {p.commissionType}</span> : null}</td>

@@ -1,11 +1,33 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 
+// H17 fix: `?next=` support. Existing users clicking an invite link were
+// dropped on /dashboard after auth instead of landing back on /invite/<code>.
+// Restricted to internal paths only — reject protocol-relative (//evil.com) or
+// backslash-prefixed (/\evil.com) values to defuse open-redirect vectors.
+function safeNext(raw: string | null): string {
+  if (!raw) return '/dashboard';
+  if (raw.length > 500) return '/dashboard';
+  if (!raw.startsWith('/')) return '/dashboard';
+  if (raw.startsWith('//') || raw.startsWith('/\\')) return '/dashboard';
+  return raw;
+}
+
 export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginPageInner />
+    </Suspense>
+  );
+}
+
+function LoginPageInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = safeNext(searchParams.get('next'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [step, setStep] = useState<'password' | '2fa'>('password');
@@ -29,7 +51,7 @@ export default function LoginPage() {
       return;
     }
     if (j.twoFactorRequired) { setStep('2fa'); return; }
-    router.push('/dashboard'); router.refresh();
+    router.push(nextPath); router.refresh();
   }
 
   async function submit2fa(e: React.FormEvent) {
@@ -47,7 +69,7 @@ export default function LoginPage() {
       return;
     }
     if (j.usedBackup) alert('Bạn vừa dùng 1 backup code. Còn lại vẫn valid, hãy regenerate nếu sắp hết.');
-    router.push('/dashboard'); router.refresh();
+    router.push(nextPath); router.refresh();
   }
 
   return (
@@ -66,7 +88,7 @@ export default function LoginPage() {
             {err && <div className="text-xs mb-3" style={{ color: '#dc2626' }}>{err}</div>}
             <button className="lp-btn lp-btn-primary w-full mb-3" type="submit" disabled={busy}>{busy ? '…' : 'Đăng nhập'}</button>
             <div className="text-xs muted text-center">
-              Chưa có tài khoản? <Link href="/signup" className="hover:underline">Đăng ký</Link>
+              Chưa có tài khoản? <Link href={nextPath !== '/dashboard' ? `/signup?next=${encodeURIComponent(nextPath)}` : '/signup'} className="hover:underline">Đăng ký</Link>
             </div>
           </form>
         )}

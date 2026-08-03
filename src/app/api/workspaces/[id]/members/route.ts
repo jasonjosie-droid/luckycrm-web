@@ -12,10 +12,24 @@ async function assertCanManageWorkspace(userId: number, workspaceId: number, isS
   return m?.role === 'FOUNDER' || m?.role === 'LEADER' || m?.role === 'OWNER' || m?.role === 'ADMIN';
 }
 
+// C5 fix: any authenticated user was reading every workspace's roster via GET.
+// Roster is tenant-private — visibility = SYSTEM, workspace manager, or member
+// with the canViewTeam flag on their own membership row.
+async function assertCanViewMembers(userId: number, workspaceId: number, isSystem: boolean | undefined): Promise<boolean> {
+  if (isSystem) return true;
+  const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId, workspaceId } } });
+  if (!m) return false;
+  if (m.role === 'FOUNDER' || m.role === 'LEADER' || m.role === 'OWNER' || m.role === 'ADMIN') return true;
+  return Boolean(m.canViewTeam);
+}
+
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
   const { id } = await params;
   const workspaceId = Number(id);
+  if (!(await assertCanViewMembers(session.sub, workspaceId, session.isSystem))) {
+    return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  }
   const members = await prisma.membership.findMany({
     where: { workspaceId },
     include: { user: { select: { id: true, email: true, name: true, role: true, status: true } } },

@@ -4,6 +4,7 @@
 // 2 mode: "all-offers" (~9k) hoặc "new-offers" (~350).
 
 import type { CrawlerModule, CrawlerOptions, OnProgress, PartialProgram } from './types';
+import { safeHttpUrl } from '../url-safety';
 
 const API = {
   'new-offers': {
@@ -86,7 +87,10 @@ function normalize(o: UpOffer): PartialProgram {
     ? (commType === 'percentage' ? `${o.commission_amount}%` : `$${o.commission_amount}`)
     : '';
   const cookie = o.cookie || o.m_setting_cookie || o.merchant_setting?.cookie || o.p_setting_cookie || 0;
-  let signupUrl = o.apply_url || '';
+  // C10 fix: apply_url is untrusted external input. Strip to /register prefix
+  // when the pattern matches, then scheme-check with safeHttpUrl before persist —
+  // never write a non-http(s) URL to the DB (would ship straight into an <a href>).
+  let signupUrl = safeHttpUrl(o.apply_url) || '';
   if (signupUrl) {
     const match = signupUrl.match(/^(https?:\/\/[^?]+\/register)/);
     if (match) signupUrl = match[1];

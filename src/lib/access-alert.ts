@@ -28,7 +28,12 @@ export async function dispatchSecurityAlert(text: string): Promise<void> {
   const targets: Array<{ botToken: string; chatId: string }> = [];
   if (ENV_TOKEN && ENV_SECURITY_CHAT) targets.push({ botToken: ENV_TOKEN, chatId: ENV_SECURITY_CHAT });
   try {
-    const configs = await prisma.telegramConfig.findMany({ where: { enabled: true, kind: 'SECURITY' } });
+    // SECURITY is a SYSTEM-only channel (workspaceId IS NULL per schema comment on
+    // TelegramConfig). This filter is the enforcement point: any tenant-owned row
+    // with kind='SECURITY' (should be rejected on write by the route, but defense
+    // in depth here) does not receive probe alerts. Prevents a tenant ADMIN from
+    // self-provisioning into the platform-wide access-probe telemetry.
+    const configs = await prisma.telegramConfig.findMany({ where: { enabled: true, kind: 'SECURITY', workspaceId: null } });
     for (const c of configs) targets.push({ botToken: c.botToken, chatId: c.chatId });
   } catch {
     /* DB unavailable → env target only */

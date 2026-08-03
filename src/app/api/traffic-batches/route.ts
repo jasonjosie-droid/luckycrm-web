@@ -48,6 +48,12 @@ export async function DELETE(req: NextRequest) {
   const id = req.nextUrl.searchParams.get('id');
   const clearAll = req.nextUrl.searchParams.get('all') === '1';
   if (clearAll) {
+    // C4-partial: TrafficBatch stays shared/global per Jason's decision, but
+    // "wipe all batches platform-wide" is a SYSTEM-only destructive op — a
+    // regular trigger-tier user must not be able to nuke every tenant's work.
+    if (!session?.isSystem) {
+      return NextResponse.json({ ok: false, error: 'system-only' }, { status: 403 });
+    }
     const r = await prisma.trafficBatch.deleteMany({});
     return NextResponse.json({ ok: true, deleted: r.count });
   }
