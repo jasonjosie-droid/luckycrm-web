@@ -1,14 +1,23 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
+import { requireSession, hasWsRole } from '@/lib/auth';
+import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { computeNextDue } from '@/lib/reports';
 
 export const runtime = 'nodejs';
 
+// C3 fix (2026-08-03): ScheduledReport now tenant-scoped. GET/PUT/DELETE all
+// filter by active workspace; POST tags with writeWorkspaceId(session).
+// SYSTEM sees all (scopeWorkspaceId returns undefined).
+
 export async function GET() {
-  await requireSession();
-  const items = await prisma.scheduledReport.findMany({ orderBy: { createdAt: 'asc' } });
+  const session = await requireSession();
+  const ws = await scopeWorkspaceId(session);
+  const items = await prisma.scheduledReport.findMany({
+    where: ws === undefined ? {} : { workspaceId: ws === -1 ? -1 : ws },
+    orderBy: { createdAt: 'asc' },
+  });
   return NextResponse.json({ ok: true, items });
 }
 
@@ -21,6 +30,7 @@ export async function POST(req: Request) {
   const next = computeNextDue(cron);
   const created = await prisma.scheduledReport.create({
     data: {
+      workspaceId: await writeWorkspaceId(session),
       name, kind, cron,
       channels: JSON.stringify(channels || ['inapp']),
       recipients: JSON.stringify(recipients || {}),

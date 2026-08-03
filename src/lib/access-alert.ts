@@ -1,5 +1,5 @@
 import { prisma } from './db';
-import { sendTelegram } from './telegram';
+import { sendTelegram, readTelegramBotToken } from './telegram';
 import { audit } from './audit';
 import type { Session } from './auth';
 
@@ -34,7 +34,8 @@ export async function dispatchSecurityAlert(text: string): Promise<void> {
     // in depth here) does not receive probe alerts. Prevents a tenant ADMIN from
     // self-provisioning into the platform-wide access-probe telemetry.
     const configs = await prisma.telegramConfig.findMany({ where: { enabled: true, kind: 'SECURITY', workspaceId: null } });
-    for (const c of configs) targets.push({ botToken: c.botToken, chatId: c.chatId });
+    // H5: decrypt via helper.
+    for (const c of configs) targets.push({ botToken: readTelegramBotToken(c), chatId: c.chatId });
   } catch {
     /* DB unavailable → env target only */
   }

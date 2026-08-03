@@ -4,7 +4,7 @@ import { requireSession, hasWsRole } from '@/lib/auth';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { visibleProjectsFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
-import { isTelegramKind } from '@/lib/telegram';
+import { isTelegramKind, maskTelegramRow, encryptTelegramBotToken } from '@/lib/telegram';
 
 export const runtime = 'nodejs';
 
@@ -15,7 +15,8 @@ export async function GET() {
   const session = await requireSession();
   if (session.isSystem) {
     const configs = await prisma.telegramConfig.findMany({ orderBy: { createdAt: 'asc' } });
-    return NextResponse.json({ ok: true, items: configs });
+    // H4 fix: never leak raw botToken via API. Preview only.
+    return NextResponse.json({ ok: true, items: configs.map(maskTelegramRow) });
   }
   const ws = await scopeWorkspaceId(session);
   if (ws === undefined || ws === -1) return NextResponse.json({ ok: true, items: [] });
@@ -23,7 +24,7 @@ export async function GET() {
     where: { workspaceId: ws },
     orderBy: { createdAt: 'asc' },
   });
-  return NextResponse.json({ ok: true, items: configs });
+  return NextResponse.json({ ok: true, items: configs.map(maskTelegramRow) });
 }
 
 export async function POST(req: Request) {
@@ -58,9 +59,17 @@ export async function POST(req: Request) {
     workspaceId = proj.workspaceId;
   }
 
+  // H5: encrypt botToken. Plaintext also stored during rollout; dropped in a
+  // later migration once backfill script has processed legacy rows.
   const created = await prisma.telegramConfig.create({
-    data: { workspaceId, name, kind, botToken, chatId, projectId: projectId ?? null, enabled: enabled !== false },
+    data: {
+      workspaceId, name, kind,
+      botToken,
+      botTokenEnc: encryptTelegramBotToken(botToken),
+      chatId, projectId: projectId ?? null, enabled: enabled !== false,
+    },
   });
   await audit(session, { action: 'TELEGRAM.CREATE', target: 'telegram', targetId: created.id, meta: { name, kind, chatId, workspaceId }, ip: ipFromRequest(req) });
-  return NextResponse.json({ ok: true, config: created });
+  // H4: mask botToken in response — caller supplied it, no need to echo back.
+  return NextResponse.json({ ok: true, config: maskTelegramRow(created) });
 }

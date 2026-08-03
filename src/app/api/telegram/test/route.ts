@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireSession } from '@/lib/auth';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
-import { sendTelegram } from '@/lib/telegram';
+import { sendTelegram, readTelegramBotToken } from '@/lib/telegram';
 import { prisma } from '@/lib/db';
 
 export const runtime = 'nodejs';
@@ -23,7 +23,8 @@ export async function POST(req: Request) {
         return NextResponse.json({ ok: false, error: 'no-config' }, { status: 404 });
       }
     }
-    botToken = cfg.botToken;
+    // H5: decrypt via helper (falls back to plaintext for legacy rows).
+    botToken = readTelegramBotToken(cfg);
     chatId = cfg.chatId;
   }
   if (!botToken || !chatId) return NextResponse.json({ ok: false, error: 'missing' }, { status: 400 });

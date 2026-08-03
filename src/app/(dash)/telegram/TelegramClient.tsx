@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 type Cfg = {
-  id: number; name: string; kind: string; botToken: string; chatId: string;
+  id: number; name: string; kind: string; botTokenPreview: string; chatId: string;
   projectId: number | null; enabled: boolean;
 };
 
@@ -96,7 +96,7 @@ export default function TelegramClient({ initial, projects, envConfigured }: { i
                 <td>{c.kind}</td>
                 <td>{c.projectId ? projects.find((p) => p.id === c.projectId)?.name || c.projectId : '—'}</td>
                 <td className="font-mono text-xs">{c.chatId}</td>
-                <td className="font-mono text-xs muted">{c.botToken.slice(0, 12)}…</td>
+                <td className="font-mono text-xs muted">{c.botTokenPreview}</td>
                 <td>{c.enabled ? '✓' : '—'}</td>
                 <td>
                   <div className="flex gap-1">

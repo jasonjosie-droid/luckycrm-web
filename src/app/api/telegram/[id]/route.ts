@@ -4,7 +4,7 @@ import { requireSession, hasWsRole, type Session } from '@/lib/auth';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { visibleProjectsFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
-import { isTelegramKind } from '@/lib/telegram';
+import { isTelegramKind, maskTelegramRow, encryptTelegramBotToken } from '@/lib/telegram';
 
 export const runtime = 'nodejs';
 
@@ -39,6 +39,10 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       return NextResponse.json({ ok: false, error: 'security-kind-system-only' }, { status: 403 });
     }
   }
+  // H5: when botToken is rotated via PUT, re-encrypt into botTokenEnc.
+  if (typeof data.botToken === 'string') {
+    data.botTokenEnc = encryptTelegramBotToken(data.botToken);
+  }
   // Re-assign projectId requires new project also visible + SYSTEM-only for null (global).
   if (body.projectId !== undefined) {
     if (body.projectId == null) {
@@ -55,7 +59,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   }
   const updated = await prisma.telegramConfig.update({ where: { id: cfgId }, data });
   await audit(session, { action: 'TELEGRAM.UPDATE', target: 'telegram', targetId: updated.id, meta: { changed: Object.keys(data) }, ip: ipFromRequest(req) });
-  return NextResponse.json({ ok: true, config: updated });
+  return NextResponse.json({ ok: true, config: maskTelegramRow(updated) });
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {

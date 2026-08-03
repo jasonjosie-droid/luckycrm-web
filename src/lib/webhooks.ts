@@ -2,6 +2,7 @@ import { createHmac, randomBytes } from 'crypto';
 import { prisma } from './db';
 import { log } from './logger';
 import { subscribe, type BusEvent } from './event-bus';
+import { Encryptor } from './context-library/encryptor';
 
 const MAX_ATTEMPTS = 3;
 const RETRY_DELAYS_MS = [1000, 5000, 30_000];
@@ -12,6 +13,39 @@ export type WebhookEvent = typeof AVAILABLE_EVENTS[number];
 
 export function generateSecret(): string {
   return 'whsec_' + randomBytes(24).toString('base64url');
+}
+
+// H5 fix (2026-08-03): AES-256-GCM encrypt/decrypt for Webhook.secret. Write
+// path calls encryptWebhookSecret() → stores in secretEnc column. Read path
+// (dispatch loop) calls readWebhookSecret() → prefers secretEnc, falls back to
+// legacy plaintext `secret` column for rows not yet backfilled. After the
+// backfill script populates secretEnc for every row, a follow-up migration can
+// drop the plaintext column + make secretEnc NOT NULL.
+export function encryptWebhookSecret(plaintext: string): string {
+  return Encryptor.encrypt('aes-256-gcm', plaintext);
+}
+export function readWebhookSecret(row: { secretEnc?: string | null; secret: string }): string {
+  if (row.secretEnc) {
+    try { return Encryptor.decrypt('aes-256-gcm', row.secretEnc); } catch { /* corrupt → fall back to plaintext */ }
+  }
+  return row.secret;
+}
+
+// H4 fix: strip secret from Webhook rows before serializing to any API response.
+// Replace with a short preview so the UI can still show "…AbCd" per row without
+// leaking the HMAC signing key (would let an attacker forge valid X-Lucky-Signature
+// payloads indefinitely if it ever leaked via HAR/network log/browser cache).
+// Callers that need the full secret (POST create → one-time reveal, dispatch loop
+// → server-only) must pull from the DB row directly, never via this helper.
+// H5: also strips secretEnc so ciphertext never lands in an API response either.
+export function maskWebhookRow<T extends { secret?: string | null; secretEnc?: string | null }>(
+  row: T,
+): Omit<T, 'secret' | 'secretEnc'> & { secretPreview: string } {
+  const secret = row.secret ?? '';
+  const preview = secret.length > 4 ? `…${secret.slice(-4)}` : '••••';
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { secret: _s, secretEnc: _e, ...rest } = row;
+  return { ...rest, secretPreview: preview };
 }
 
 export function sign(secret: string, timestamp: number, body: string): string {
@@ -70,6 +104,9 @@ async function deliverOnce(webhookId: number, eventType: string, payload: unknow
   const webhook = await prisma.webhook.findUnique({ where: { id: webhookId } });
   if (!webhook || !webhook.active) return;
 
+  // H5: read secret via helper — prefers secretEnc, falls back to plaintext.
+  const signingSecret = readWebhookSecret(webhook);
+
   const body = JSON.stringify({ event: eventType, data: payload, timestamp: Date.now() });
   let lastStatus = 0;
   let lastError: string | null = null;
@@ -79,7 +116,7 @@ async function deliverOnce(webhookId: number, eventType: string, payload: unknow
   for (let i = 0; i < MAX_ATTEMPTS; i++) {
     attempts = i + 1;
     const timestamp = Math.floor(Date.now() / 1000);
-    const signature = sign(webhook.secret, timestamp, body);
+    const signature = sign(signingSecret, timestamp, body);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     try {

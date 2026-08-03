@@ -2,6 +2,7 @@ import { prisma } from '@/lib/db';
 import { requireSession, canBypassWorkspace } from '@/lib/auth';
 import { visibleProjectsFilter } from '@/lib/access';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
+import { maskTelegramRow } from '@/lib/telegram';
 import TelegramClient from './TelegramClient';
 
 export const dynamic = 'force-dynamic';
@@ -21,7 +22,9 @@ export default async function TelegramPage() {
     // Non-SYSTEM without active-ws → no configs shown. With ws → filter direct column.
     configsWhere = ws === undefined || ws === -1 ? { workspaceId: -1 } : { workspaceId: ws };
   }
-  const configs = await prisma.telegramConfig.findMany({ where: configsWhere, orderBy: { createdAt: 'asc' } });
+  // H4 fix: never ship raw botToken into a Client Component prop (would land in
+  // the browser HTML/RSC payload). Mask before passing.
+  const configs = (await prisma.telegramConfig.findMany({ where: configsWhere, orderBy: { createdAt: 'asc' } })).map(maskTelegramRow);
   const envConfigured = Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_DEFAULT_CHAT_ID);
   return (
     <div>

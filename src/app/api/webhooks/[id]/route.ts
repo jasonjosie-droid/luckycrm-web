@@ -3,7 +3,7 @@ import { prisma } from '@/lib/db';
 import { requireSession, hasWsRole, type Session } from '@/lib/auth';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { audit, ipFromRequest } from '@/lib/audit';
-import { AVAILABLE_EVENTS } from '@/lib/webhooks';
+import { AVAILABLE_EVENTS, maskWebhookRow } from '@/lib/webhooks';
 
 export const runtime = 'nodejs';
 
@@ -22,7 +22,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const webhook = await findVisible(session, wid);
   if (!webhook) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   const deliveries = await prisma.webhookDelivery.findMany({ where: { webhookId: webhook.id }, orderBy: { deliveredAt: 'desc' }, take: 30 });
-  return NextResponse.json({ ok: true, webhook, deliveries });
+  // H4 fix: mask secret in detail GET too (same reasoning as list).
+  return NextResponse.json({ ok: true, webhook: maskWebhookRow(webhook), deliveries });
 }
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -40,7 +41,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   if (body.events !== undefined) data.events = JSON.stringify((body.events as string[]).filter((e) => (AVAILABLE_EVENTS as readonly string[]).includes(e)));
   const updated = await prisma.webhook.update({ where: { id: wid }, data });
   await audit(session, { action: 'WEBHOOK.UPDATE', target: 'webhook', targetId: id, meta: { changed: Object.keys(data) }, ip: ipFromRequest(req) });
-  return NextResponse.json({ ok: true, webhook: updated });
+  return NextResponse.json({ ok: true, webhook: maskWebhookRow(updated) });
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {

@@ -1,12 +1,42 @@
 import { prisma } from './db';
+import { Encryptor } from './context-library/encryptor';
 
 const ENV_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
 const ENV_CHAT = process.env.TELEGRAM_DEFAULT_CHAT_ID || '';
+
+// H5 fix (2026-08-03): AES-256-GCM encrypt/decrypt for TelegramConfig.botToken.
+// Writes: encryptTelegramBotToken() → botTokenEnc column. Reads (dispatch loop):
+// readTelegramBotToken() → prefers botTokenEnc, falls back to legacy `botToken`
+// plaintext during backfill rollout. Follow-up migration drops the plaintext.
+export function encryptTelegramBotToken(plaintext: string): string {
+  return Encryptor.encrypt('aes-256-gcm', plaintext);
+}
+export function readTelegramBotToken(row: { botTokenEnc?: string | null; botToken: string }): string {
+  if (row.botTokenEnc) {
+    try { return Encryptor.decrypt('aes-256-gcm', row.botTokenEnc); } catch { /* corrupt → fall back */ }
+  }
+  return row.botToken;
+}
 
 export const ALLOWED_TELEGRAM_KINDS = ['DEFAULT', 'PROJECT', 'SECURITY'] as const;
 export type TelegramKind = typeof ALLOWED_TELEGRAM_KINDS[number];
 export function isTelegramKind(k: unknown): k is TelegramKind {
   return typeof k === 'string' && (ALLOWED_TELEGRAM_KINDS as readonly string[]).includes(k);
+}
+
+// H4 fix: strip botToken from TelegramConfig rows before serializing to any API
+// response. Preview only (last 4 chars). A leaked bot token lets anyone send
+// messages as the bot (impersonation of the security/business alert channel).
+// Send loop reads the DB row directly with .botToken; only the API mask uses this.
+// H5: also strips botTokenEnc so ciphertext never lands in an API response.
+export function maskTelegramRow<T extends { botToken?: string | null; botTokenEnc?: string | null }>(
+  row: T,
+): Omit<T, 'botToken' | 'botTokenEnc'> & { botTokenPreview: string } {
+  const token = row.botToken ?? '';
+  const preview = token.length > 4 ? `…${token.slice(-4)}` : '••••';
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { botToken: _s, botTokenEnc: _e, ...rest } = row;
+  return { ...rest, botTokenPreview: preview };
 }
 
 type AlertLike = {
@@ -75,7 +105,8 @@ export async function dispatchAlertTelegram(alert: AlertLike, projectId?: number
     const configs = await prisma.telegramConfig.findMany({
       where: { enabled: true, OR: orClauses },
     });
-    for (const c of configs) targets.push({ botToken: c.botToken, chatId: c.chatId });
+    // H5: decrypt bot token via helper (prefers botTokenEnc, falls back to plaintext).
+    for (const c of configs) targets.push({ botToken: readTelegramBotToken(c), chatId: c.chatId });
   } catch { /* DB unavailable, fall back to env */ }
 
   if (targets.length === 0) return;

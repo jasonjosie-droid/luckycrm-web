@@ -36,6 +36,7 @@ model Workspace {
   founderPowers     FounderPowerGrant[]
   webhooks          Webhook[]
   telegramConfigs   TelegramConfig[]
+  scheduledReports  ScheduledReport[]
 }
 
 // Per-workspace opt-in access to a gated feature. Absence of a row = no access.
@@ -533,7 +534,10 @@ model TelegramConfig {
   workspace   Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   name      String
   kind      String   @default("DEFAULT")
+  // H5 fix (2026-08-03): AES-256-GCM encrypted bot token. Same rollout pattern
+  // as Webhook.secretEnc — read via readTelegramBotToken(row).
   botToken  String
+  botTokenEnc String?
   chatId    String
   projectId Int?
   enabled   Boolean  @default(true)
@@ -702,7 +706,12 @@ model Webhook {
   workspace      Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   name           String
   url            String
+  // H5 fix (2026-08-03): AES-256-GCM encrypted signing secret. Plaintext
+  // `secret` kept during rollout for backward compat + backfill window; will
+  // be dropped in a later migration once scripts/backfill-encrypt-webhook-telegram.mjs
+  // runs. Reads: readWebhookSecret(row) — prefers secretEnc, falls back to secret.
   secret         String
+  secretEnc      String?
   events         String
   active         Boolean           @default(true)
   createdBy      Int?
@@ -736,6 +745,11 @@ model WebhookDelivery {
 
 model ScheduledReport {
   id            Int       @id @default(autoincrement())
+  // C3 fix (2026-08-03): tenant-private per Jason's decision. Backfilled from
+  // createdBy → default Membership → system-root fallback in migration
+  // 20260803180000_c3_scheduled_report_workspace.
+  workspaceId   Int
+  workspace     Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   name          String
   kind          String
   cron          String
@@ -751,6 +765,7 @@ model ScheduledReport {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
+  @@index([workspaceId])
   @@index([enabled, nextDueAt])
 }
 

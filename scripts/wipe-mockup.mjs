@@ -102,9 +102,12 @@ async function wipeLegacyEmployees() {
   await prisma.gpmProfile.updateMany({ where: { ownerEmployeeId: { in: ids } }, data: { ownerEmployeeId: null } });
 
   // Delete children with cascade FKs
+  // H10 fix: EmployeePermission table dropped by migration x1a_drop_permission_matrix
+  // (2026-08-03). Attempting deleteMany on a non-existent Prisma model throws
+  // TypeError and aborts the script mid-run, leaving employees in a half-cleaned
+  // state (badges + xp gone, goals/attendance/payroll not touched). Line removed.
   await prisma.employeeBadge.deleteMany({ where: { employeeId: { in: ids } } });
   await prisma.xpLog.deleteMany({ where: { employeeId: { in: ids } } });
-  await prisma.employeePermission.deleteMany({ where: { employeeId: { in: ids } } });
   await prisma.goal.deleteMany({ where: { employeeId: { in: ids } } });
   await prisma.attendanceRecord.deleteMany({ where: { employeeId: { in: ids } } });
   await prisma.payroll.deleteMany({ where: { employeeId: { in: ids } } });

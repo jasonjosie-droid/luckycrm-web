@@ -30,6 +30,30 @@ async function computeUsdFrozen(args: {
   if (extensionRate != null && Number.isFinite(extensionRate) && extensionRate > 0) {
     rate = extensionRate;
     convRateAt = new Date();
+    // H2 fix (2026-08-03): opaque /api/lpp/sync path stays open per Jason's
+    // decision — but log deviation vs authoritative Wise rate so poisoned
+    // payloads (e.g. VND stamped with convRateUsd=1 instead of ~4e-5, ~25000x
+    // inflation) leave a paper trail in SyncLog. Fire-and-forget so sync latency
+    // is unchanged (Wise cache is in-memory 10min so this is ~0ms after warm).
+    if (currency && currency.toUpperCase() !== 'USD') {
+      fetchWiseRate(currency, 'USD').then((r) => {
+        if ('value' in r && r.value > 0) {
+          const drift = Math.abs(extensionRate - r.value) / r.value;
+          if (drift > 0.05) {
+            prisma.syncLog.create({
+              data: {
+                source: 'lpp-fx-drift',
+                deviceId: `currency-${currency}`,
+                cid: null,
+                status: 'warning',
+                errorMessage: `FX drift ${(drift * 100).toFixed(1)}% for ${currency}: client=${extensionRate}, wise=${r.value}. Client rate accepted (H2 policy: accept + log).`,
+                recordsReceived: 0,
+              },
+            }).catch(() => {});
+          }
+        }
+      }).catch(() => {});
+    }
   } else if (currency && currency.toUpperCase() === 'USD') {
     rate = 1;
     convRateAt = new Date();
