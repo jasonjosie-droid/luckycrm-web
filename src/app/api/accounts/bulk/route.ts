@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
-import { visibleAccountsFilter } from '@/lib/access';
+import { visibleAccountsFilter, visibleEmployeesFilter, visibleProjectsFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -30,9 +30,21 @@ export async function POST(req: Request) {
   let affected = 0;
   if (action === 'assign-project') {
     const projectId = value === null ? null : Number(value);
+    // audit-wave-1 F-10: verify target project belongs to caller's workspace.
+    if (projectId !== null) {
+      const projFilter = await visibleProjectsFilter(session);
+      const proj = await prisma.project.findFirst({ where: { AND: [{ id: projectId }, projFilter] }, select: { id: true } });
+      if (!proj) return NextResponse.json({ ok: false, error: 'project-not-visible' }, { status: 400 });
+    }
     affected = (await prisma.googleAdsAccount.updateMany({ where: { cid: { in: allowedCids } }, data: { projectId } })).count;
   } else if (action === 'assign-employee') {
     const assignedEmployeeId = value === null ? null : Number(value);
+    // audit-wave-1 F-10: verify target employee belongs to caller's workspace.
+    if (assignedEmployeeId !== null) {
+      const empFilter = await visibleEmployeesFilter(session);
+      const emp = await prisma.employee.findFirst({ where: { AND: [{ id: assignedEmployeeId }, empFilter] }, select: { id: true } });
+      if (!emp) return NextResponse.json({ ok: false, error: 'employee-not-visible' }, { status: 400 });
+    }
     affected = (await prisma.googleAdsAccount.updateMany({ where: { cid: { in: allowedCids } }, data: { assignedEmployeeId } })).count;
   } else if (action === 'set-note') {
     const note = value == null ? null : String(value);

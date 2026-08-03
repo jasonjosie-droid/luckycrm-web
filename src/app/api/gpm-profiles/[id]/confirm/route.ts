@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { checkApiRole } from '@/lib/auth';
+import { isCidVisible } from '@/lib/access';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -31,6 +32,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     include: { account: { select: { id: true, cid: true } } },
   });
   if (!link || link.gpmProfileId !== gpmProfileId) {
+    return NextResponse.json({ ok: false, error: 'link-not-found' }, { status: 404 });
+  }
+  // audit-wave-1 F-12: verify CID visible to caller before mutating primaryGpmProfileId.
+  if (!await isCidVisible(s, link.account.cid)) {
     return NextResponse.json({ ok: false, error: 'link-not-found' }, { status: 404 });
   }
 

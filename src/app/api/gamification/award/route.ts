@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
+import { visibleEmployeesFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { autoEvaluateBadges } from '@/lib/gamification';
 
@@ -12,6 +13,10 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const { employeeId, badgeId, note, mode } = body || {};
   if (!employeeId) return NextResponse.json({ ok: false, error: 'employeeId-required' }, { status: 400 });
+  // audit-wave-1 F-11: verify target employee visible in caller's workspace.
+  const empFilter = await visibleEmployeesFilter(session);
+  const emp = await prisma.employee.findFirst({ where: { AND: [{ id: Number(employeeId) }, empFilter] }, select: { id: true } });
+  if (!emp) return NextResponse.json({ ok: false, error: 'employee-not-visible' }, { status: 404 });
 
   if (mode === 'auto') {
     const granted = await autoEvaluateBadges(Number(employeeId), session.sub);

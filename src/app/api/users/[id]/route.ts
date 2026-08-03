@@ -14,7 +14,24 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const body = await req.json().catch(() => ({}));
   const target = await prisma.user.findUnique({ where: { id: userId } });
   if (!target) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  // audit-wave-1 F-09: SYSTEM identity user (isSystem=true) chỉ SYSTEM caller
+  // được sửa. Bảo vệ Khoa khỏi ADMIN takeover qua PATCH passwordHash.
+  if (target.isSystem && !session.isSystem) {
+    return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  }
   if (target.role === 'OWNER' && !await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'cannot-modify-owner' }, { status: 403 });
+  // F-09: cross-workspace ADMIN không được sửa user ngoài membership set của mình.
+  // SYSTEM bypass. Verify target có Membership ở active workspace.
+  if (!session.isSystem) {
+    const activeWs = await readWorkspaceCookie();
+    const shared = activeWs ? await prisma.membership.findUnique({
+      where: { userId_workspaceId: { userId, workspaceId: activeWs } },
+      select: { id: true },
+    }) : null;
+    if (!shared) {
+      return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+    }
+  }
 
   // go-live-3f X1c: employee link handled separately (Employee.userId), not on User row.
   const activeWs = await readWorkspaceCookie();
@@ -55,8 +72,23 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const userId = Number(id);
   const target = await prisma.user.findUnique({ where: { id: userId } });
   if (!target) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  // audit-wave-1 F-09: SYSTEM user không thể disable trừ khi caller SYSTEM.
+  if (target.isSystem && !session.isSystem) {
+    return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  }
   if (target.role === 'OWNER') return NextResponse.json({ ok: false, error: 'cannot-delete-owner' }, { status: 403 });
   if (target.id === session.sub) return NextResponse.json({ ok: false, error: 'cannot-delete-self' }, { status: 400 });
+  // F-09: cross-workspace guard.
+  if (!session.isSystem) {
+    const activeWs = await readWorkspaceCookie();
+    const shared = activeWs ? await prisma.membership.findUnique({
+      where: { userId_workspaceId: { userId, workspaceId: activeWs } },
+      select: { id: true },
+    }) : null;
+    if (!shared) {
+      return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+    }
+  }
   await prisma.user.update({ where: { id: userId }, data: { status: 'DISABLED' } });
   await audit(session, { action: 'USER.DEACTIVATE', target: 'user', targetId: userId, ip: ipFromRequest(req) });
   return NextResponse.json({ ok: true });

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { checkApiRole } from '@/lib/auth';
+import { visibleAccountsFilter } from '@/lib/access';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -9,9 +10,11 @@ export async function GET() {
   const s = await checkApiRole('MEDIA_BUYER');
   if (s instanceof Response) return s;
 
+  // audit-wave-1 F-12: scope by visible accounts (link.account.workspaceId).
+  const accFilter = await visibleAccountsFilter(s);
   // LOW-confidence links = candidate CID có ≥2 profile khác nhau bind → user confirm.
   const links = await prisma.gpmProfileAccountLink.findMany({
-    where: { confidence: 'LOW' },
+    where: { confidence: 'LOW', account: accFilter },
     include: {
       gpmProfile: { select: { id: true, profileName: true, gpmVersion: true } },
       account: { select: { id: true, cid: true, accountName: true, currency: true } },
