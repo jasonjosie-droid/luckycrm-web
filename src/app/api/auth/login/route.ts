@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db';
 import { signSession, setSessionCookie, issueChallenge } from '@/lib/auth';
 import { audit, auditAnon, ipFromRequest } from '@/lib/audit';
 import { isLockedOut, recordAttempt, ipFromHeadersRaw } from '@/lib/login-history';
+import { rateLimitCheck } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
@@ -11,6 +12,13 @@ export async function POST(req: Request) {
   const ip = ipFromRequest(req);
   const ipRaw = ipFromHeadersRaw(req.headers);
   const userAgent = req.headers.get('user-agent');
+  // audit-wave-2 F-28: per-IP token-bucket rate limit before password compare.
+  // Complements login-history lockout (5 fails/email, 15 fails/IP over 15min).
+  const rl = rateLimitCheck(`login:ip:${ipRaw}`, { windowMs: 15 * 60 * 1000, limit: 30 });
+  if (!rl.ok) {
+    await auditAnon('AUTH.LOGIN_FAIL', { reason: 'rate-limited', ip: ipRaw }, ip);
+    return NextResponse.json({ ok: false, error: 'rate-limited', retryAfterSec: Math.ceil(rl.resetIn / 1000) }, { status: 429 });
+  }
   const body = await req.json().catch(() => ({}));
   const { email, password } = body || {};
   if (!email || !password) return NextResponse.json({ ok: false, error: 'missing' }, { status: 400 });

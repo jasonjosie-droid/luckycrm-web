@@ -24,6 +24,22 @@ export async function GET(req: Request) {
   const device = await prisma.extensionDevice.findUnique({ where: { deviceId } });
   if (!device) return new Response(JSON.stringify({ ok: false, error: 'device-unknown' }), { status: 404 });
 
+  // audit-wave-2 F-24: ExtensionDevice hasn't got ownerUserId/workspaceId column yet
+  // (schema migration deferred). Interim ownership check: allow subscription only if
+  // the LppToken's user issued at least 1 command to this device, OR if the LppToken
+  // belongs to system-root workspace (SYSTEM-managed devices).
+  const rootWs = await prisma.workspace.findUnique({ where: { slug: 'system-root' }, select: { id: true } });
+  const isSystemToken = rootWs && lpp.workspaceId === rootWs.id;
+  if (!isSystemToken) {
+    const hasOwnCommand = await prisma.deviceCommand.findFirst({
+      where: { deviceId, issuedBy: lpp.userId },
+      select: { id: true },
+    });
+    if (!hasOwnCommand) {
+      return new Response(JSON.stringify({ ok: false, error: 'device-not-owned' }), { status: 404 });
+    }
+  }
+
   await prisma.extensionDevice.update({ where: { deviceId }, data: { lastSeenAt: new Date() } });
 
   const stream = new ReadableStream({
