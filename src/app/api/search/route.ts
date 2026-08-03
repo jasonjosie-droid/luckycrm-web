@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
-import { visibleAccountsFilter, visibleEmployeesFilter, visibleProjectsFilter } from '@/lib/access';
+import { visibleAccountsFilter, visibleEmployeesFilter, visibleProjectsFilter, visibleCidList } from '@/lib/access';
 import { getActiveEmployeeId } from '@/lib/employee-context';
 
 export const runtime = 'nodejs';
@@ -36,10 +36,11 @@ export async function GET(req: Request) {
   const q = (searchParams.get('q') || '').trim().toLowerCase();
   if (!q) return NextResponse.json({ ok: true, groups: [] });
 
-  const [accWhere, empFilter, projFilter] = await Promise.all([
+  const [accWhere, empFilter, projFilter, alertCids] = await Promise.all([
     visibleAccountsFilter(session),
     visibleEmployeesFilter(session),
     visibleProjectsFilter(session),
+    visibleCidList(session),
   ]);
   const isMgr = await hasWsRole(session, 'MANAGER');
   const taskScopeEmpId = isMgr ? null : await getActiveEmployeeId(session);
@@ -58,11 +59,24 @@ export async function GET(req: Request) {
       ? prisma.employee.findMany({ where: { AND: [empFilter, { OR: [{ name: { contains: q } }, { email: { contains: q } }] }] }, take: 6, select: { id: true, name: true, email: true, role: true } })
       : Promise.resolve([]),
     prisma.project.findMany({ where: { AND: [projFilter, { OR: [{ name: { contains: q } }, { code: { contains: q } }] }] }, take: 4, select: { id: true, name: true, code: true } }),
+    // audit-wave-2 F-26: MANAGER task search now scoped via employee.workspace.
     prisma.task.findMany({
-      where: { title: { contains: q }, ...(isMgr ? {} : { assignedEmployeeId: taskScopeEmpId ?? -1 }) },
+      where: {
+        title: { contains: q },
+        ...(isMgr
+          ? { OR: [{ assignedEmployee: empFilter }, { assignedEmployeeId: null }] }
+          : { assignedEmployeeId: taskScopeEmpId ?? -1 }),
+      },
       take: 6, select: { id: true, title: true, status: true },
     }),
-    prisma.alert.findMany({ where: { title: { contains: q } }, take: 4, select: { id: true, title: true, severity: true, relatedCid: true } }),
+    // audit-wave-2 F-26: alerts scoped by visible CIDs (null = SYSTEM see all).
+    prisma.alert.findMany({
+      where: {
+        title: { contains: q },
+        ...(alertCids ? { relatedCid: { in: alertCids } } : {}),
+      },
+      take: 4, select: { id: true, title: true, severity: true, relatedCid: true },
+    }),
   ]);
 
   const pageMatches = PAGES.filter((p) => p.label.toLowerCase().includes(q) || p.hint.toLowerCase().includes(q)).slice(0, 5);

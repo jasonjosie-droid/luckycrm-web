@@ -1,11 +1,17 @@
 import { requireSession } from '@/lib/auth';
 import { subscribe, type BusEvent } from '@/lib/event-bus';
+import { visibleCidList } from '@/lib/access';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const session = await requireSession();
+  // audit-wave-2 F-20: snapshot visible CIDs at subscribe time (null = SYSTEM,
+  // see all events). Non-SYSTEM only receives events for CIDs in own workspace.
+  // Notification events already filtered by userId; other events filtered by cid.
+  const visibleCids = await visibleCidList(session);
+  const cidSet = visibleCids ? new Set(visibleCids) : null;
 
   const stream = new ReadableStream({
     start(controller) {
@@ -17,7 +23,20 @@ export async function GET() {
       send({ type: 'hello', at: Date.now() });
 
       const unsubGlobal = subscribe((ev) => {
+        // Per-user notification filter (existing).
         if (ev.type === 'notification' && ev.userId !== session.sub) return;
+        // F-20: filter CID-tagged events by visible set. SYSTEM (cidSet===null) bypass.
+        if (cidSet !== null) {
+          if (ev.type === 'sync-received' || ev.type === 'alert-created') {
+            if (ev.cid && !cidSet.has(ev.cid)) return;
+            // cid=null = system-wide (e.g. cross-tenant sync) → drop for non-SYSTEM.
+            if (ev.cid === null) return;
+          }
+          if (ev.type === 'cycle-progress') {
+            if (ev.currentCid && !cidSet.has(ev.currentCid)) return;
+            // cycle-progress without currentCid = general progress → allow for non-SYSTEM.
+          }
+        }
         send(ev);
       });
 

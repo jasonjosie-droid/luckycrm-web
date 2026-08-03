@@ -35,6 +35,14 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const { type, severity, title, message, relatedCid } = body || {};
   if (!type || !title) return NextResponse.json({ ok: false, error: 'type-and-title-required' }, { status: 400 });
+  // audit-wave-2 F-23: verify relatedCid thuộc caller's workspace (SYSTEM bypass).
+  if (relatedCid && !auth.isSystem) {
+    const own = await prisma.googleAdsAccount.findFirst({
+      where: { cid: String(relatedCid), workspaceId: auth.workspaceId },
+      select: { id: true },
+    });
+    if (!own) return NextResponse.json({ ok: false, error: 'cid-not-in-workspace' }, { status: 400 });
+  }
   const alert = await prisma.alert.create({
     data: {
       type, severity: severity || 'MEDIUM', title, message: message || null, relatedCid: relatedCid || null, status: 'OPEN',
