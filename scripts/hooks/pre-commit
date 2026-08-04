@@ -1,0 +1,109 @@
+#!/usr/bin/env sh
+# ═════════════════════════════════════════════════════════════════════════
+# Dashboard V1 · pre-commit sanity gate
+# ─────────────────────────────────────────────────────────────────────────
+# Install:  bash scripts/hooks/install.sh   (one-shot per clone)
+# Override: git commit --no-verify          (avoid unless dire — Rule 9 lazy)
+#
+# Scope: only files staged under Dashboard v1 paths.
+# Non-dashboard commits pass through instantly.
+#
+# Rules enforced (map → EXECUTOR_PROMPTS.md v3 §0 + PLAN §2):
+#   A · Uncertainty markers   → Rule 13 AMBIGUITY-STOP (soft warn, fails commit)
+#   B · Direct workspaceId    → RULE-1 visibleAccountsFilter mandatory (BLOCK)
+#   C · fmtMoney hardcode     → RULE-10 use <MoneyStat> (BLOCK)
+#   D · Inline style          → P17 CSP, Tailwind only (soft warn)
+#   E · console.log/debug     → noise cleanup (soft warn)
+#   F · Dynamic import cron   → prod bundle safety (soft warn)
+#   G · Direct fetchWiseRate  → RULE-2 USD frozen (BLOCK)
+# ═════════════════════════════════════════════════════════════════════════
+
+# Color codes (fallback plain if TERM missing)
+if [ -t 1 ]; then
+  RED='\033[0;31m'; YEL='\033[0;33m'; GRN='\033[0;32m'; DIM='\033[0;2m'; NC='\033[0m'
+else
+  RED=''; YEL=''; GRN=''; DIM=''; NC=''
+fi
+
+FAIL=0
+
+# Scope filter — only Dashboard v1 code paths
+STAGED=$(git diff --cached --name-only --diff-filter=ACM \
+  | grep -E '^(src/(app/\(dash\)/dashboard|lib/dashboard|lib/cron/populate-rollup|app/api/dashboard))' \
+  || true)
+
+if [ -z "$STAGED" ]; then
+  # No Dashboard v1 files → skip silently
+  exit 0
+fi
+
+FILE_COUNT=$(echo "$STAGED" | wc -l | tr -d ' ')
+printf "${DIM}🔍 Dashboard v1 pre-commit sanity gate · %s file(s) staged${NC}\n\n" "$FILE_COUNT"
+
+# ─── Rule A · Uncertainty markers (Rule 13 AMBIGUITY-STOP) ────────────
+UM=$(echo "$STAGED" | xargs grep -nE 'TODO|FIXME|CHOSE|INTERPRETED|MAYBE|@ts-ignore|@ts-expect-error' 2>/dev/null || true)
+if [ -n "$UM" ]; then
+  printf "${YEL}⚠ [A] Uncertainty markers found — resolve via Rule 13 AMBIGUITY-STOP:${NC}\n"
+  printf "%s\n\n" "$UM"
+  FAIL=1
+fi
+
+# ─── Rule B · Direct workspaceId query (RULE-1 CRITICAL) ──────────────
+DWS=$(echo "$STAGED" | xargs grep -nE 'workspaceId:\s*session\.(activeWs|workspaceId)|where:\s*\{\s*workspaceId:' 2>/dev/null || true)
+if [ -n "$DWS" ]; then
+  printf "${RED}✗ [B] Direct workspaceId query — RULE-1 requires visibleAccountsFilter:${NC}\n"
+  printf "%s\n\n" "$DWS"
+  FAIL=1
+fi
+
+# ─── Rule C · fmtMoney() hardcode (RULE-10) ───────────────────────────
+FMT=$(echo "$STAGED" | xargs grep -nE 'fmtMoney\s*\(' 2>/dev/null || true)
+if [ -n "$FMT" ]; then
+  printf "${RED}✗ [C] fmtMoney() hardcode — RULE-10 requires <MoneyStat> wrapper:${NC}\n"
+  printf "%s\n\n" "$FMT"
+  FAIL=1
+fi
+
+# ─── Rule D · Inline style / <style> tag (P17 CSP) ────────────────────
+STY=$(echo "$STAGED" | xargs grep -nE 'style=\{\{|<style\b' 2>/dev/null || true)
+if [ -n "$STY" ]; then
+  printf "${YEL}⚠ [D] Inline style — P17 CSP requires Tailwind classes only:${NC}\n"
+  printf "%s\n\n" "$STY"
+  FAIL=1
+fi
+
+# ─── Rule E · console.log/debug noise ─────────────────────────────────
+CL=$(echo "$STAGED" | xargs grep -nE 'console\.(log|debug)\s*\(' 2>/dev/null || true)
+if [ -n "$CL" ]; then
+  printf "${YEL}⚠ [E] console.log/debug — remove before commit (or move to structured logger):${NC}\n"
+  printf "%s\n\n" "$CL"
+  FAIL=1
+fi
+
+# ─── Rule F · Dynamic import in cron (bundle safety) ──────────────────
+DYN=$(echo "$STAGED" | grep -E 'lib/cron/' | xargs grep -nE 'await\s+import\s*\(' 2>/dev/null || true)
+if [ -n "$DYN" ]; then
+  printf "${YEL}⚠ [F] Dynamic import in cron — prefer static import (prod bundle risk):${NC}\n"
+  printf "%s\n\n" "$DYN"
+  FAIL=1
+fi
+
+# ─── Rule G · Direct fetchWiseRate (RULE-2 USD frozen) ────────────────
+WR=$(echo "$STAGED" | xargs grep -nE 'fetchWiseRate\s*\(' 2>/dev/null || true)
+if [ -n "$WR" ]; then
+  printf "${RED}✗ [G] fetchWiseRate() call — RULE-2 requires *Usd frozen columns:${NC}\n"
+  printf "%s\n\n" "$WR"
+  FAIL=1
+fi
+
+# ─── Verdict ──────────────────────────────────────────────────────────
+if [ $FAIL -eq 0 ]; then
+  printf "${GRN}✓ All Dashboard v1 pre-commit checks passed${NC}\n"
+  exit 0
+fi
+
+printf "${RED}════════════════════════════════════════════════${NC}\n"
+printf "${RED}✗ Pre-commit gate FAILED. Fix above, or override with:${NC}\n"
+printf "${RED}    git commit --no-verify   (Rule 9 lazy — NOT recommended)${NC}\n"
+printf "${RED}════════════════════════════════════════════════${NC}\n"
+exit 1
