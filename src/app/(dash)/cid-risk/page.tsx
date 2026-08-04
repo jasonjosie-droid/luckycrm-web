@@ -1,0 +1,266 @@
+// Analytics Hub · Phase C · CID Risk (all roles, MEMBER masks loginEmail).
+// D3 · flat root Accounts section slug.
+// Data: Prisma direct + visibleAccountsFilter. Header count reuses
+// payload.side.cidRisk length (RULE-9). Row click → /accounts/[cid].
+//
+// FIX-P5 · TrackPageView audit `accounts.cid-risk.view` on mount.
+// FIX-G1 role mask · MEMBER never sees full loginEmail.
+
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import type { Prisma } from '@prisma/client';
+import { prisma } from '@/lib/db';
+import { requireSession, getEffectiveRole, hasAtLeast } from '@/lib/auth';
+import { visibleAccountsFilter } from '@/lib/access';
+import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
+import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
+import { fmtUsd, fmtDate, fmtNative } from '../analytics-hub/_components/format';
+import PaginationControl from '../analytics-hub/_components/PaginationControl';
+import TrackPageView from '../analytics-hub/_components/TrackPageView';
+
+export const dynamic = 'force-dynamic';
+
+type PgProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+// Local mask (MEMBER only) — mirrors fetch-data.ts::maskEmail w/o pulling the
+// Dashboard payload helper graph into this route bundle.
+function maskEmailForRole(email: string | null | undefined, isMember: boolean): string {
+  if (!email) return '—';
+  if (!isMember) return email;
+  const [local, domain] = email.split('@');
+  if (!domain) return '••••••';
+  const head = local.slice(0, 1);
+  const tail = local.slice(-2);
+  return `${head}${'*'.repeat(Math.max(3, local.length - 3))}${tail}@${domain}`;
+}
+
+const RISK_STATUSES = ['LIMITED', 'SUSPENDED', 'LOW_BAL', 'PAUSED', 'DEACTIVE'];
+
+export default async function CidRiskPage({ searchParams }: PgProps) {
+  const session = await requireSession();
+  const { wsRole } = await getEffectiveRole(session);
+  const isMember = !session.isSystem && !(wsRole && hasAtLeast(wsRole, 'LEADER'));
+
+  const spRaw = await searchParams;
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(spRaw)) {
+    if (typeof v === 'string') sp.set(k, v);
+  }
+  const parsed = parseDeepLink('cid-risk', sp);
+
+  // Header count via dashboard payload (RULE-9 reuse).
+  let headerCount = 0;
+  try {
+    const payload = await fetchDashboardData(session, '4W', 'AGGREGATE_DOMAIN');
+    headerCount = payload.side.cidRisk.length;
+  } catch (e) {
+    if (e instanceof MembershipInactiveError) redirect('/limbo');
+    throw e;
+  }
+
+  const filter = await visibleAccountsFilter(session);
+
+  // Risk bucket predicate — same semantics as DATA_CONTRACT §7.6.
+  const riskBucket: Prisma.GoogleAdsAccountWhereInput = parsed.status === 'risk' || parsed.status === undefined
+    ? {
+        OR: [
+          { computedStatus: { in: RISK_STATUSES } },
+          { status: { in: RISK_STATUSES } },
+          { balanceAmountUsd: { lt: 10 } },
+        ],
+      }
+    : {
+        OR: [
+          { computedStatus: parsed.status },
+          { status: parsed.status },
+        ],
+      };
+
+  const currencyFilter: Prisma.GoogleAdsAccountWhereInput = parsed.currency
+    ? { currency: parsed.currency }
+    : {};
+
+  const where: Prisma.GoogleAdsAccountWhereInput = {
+    AND: [filter, riskBucket, currencyFilter],
+  };
+
+  const sortCol = parsed.sort;
+  const order = parsed.order;
+  const orderBy: Prisma.GoogleAdsAccountOrderByWithRelationInput =
+    sortCol === 'balanceNative' ? { balanceAmount: order }
+    : sortCol === 'lastPaymentDate' ? { lastPaymentDate: order }
+    : sortCol === 'closedAt' ? { closedAt: order }
+    : sortCol === 'cid' ? { cid: order }
+    : { balanceAmountUsd: order }; // default balanceUsd
+
+  const skip = (parsed.page - 1) * parsed.pageSize;
+
+  const [rows, totalRows] = await Promise.all([
+    prisma.googleAdsAccount.findMany({
+      where,
+      select: {
+        id: true,
+        cid: true,
+        currency: true,
+        status: true,
+        computedStatus: true,
+        balanceAmount: true,
+        balanceAmountUsd: true,
+        paymentThresholdAmount: true,
+        currentThresholdAmount: true,
+        lastPaymentDate: true,
+        closedAt: true,
+        loginEmail: { select: { loginEmail: true } },
+      },
+      orderBy,
+      take: parsed.pageSize,
+      skip,
+    }),
+    prisma.googleAdsAccount.count({ where }),
+  ]);
+
+  function riskReason(status: string | null | undefined, balUsd: number | null): string {
+    const s = (status || '').toUpperCase();
+    if (s === 'SUSPENDED') return 'Account bị Google đình chỉ';
+    if (s === 'LIMITED') return 'Account bị giới hạn budget';
+    if (s === 'PAUSED') return 'Campaign paused chủ động';
+    if (s === 'DEACTIVE') return 'Account deactivated';
+    if (balUsd != null && balUsd < 10) return `Số dư USD < $10 · sắp hết ($${balUsd.toFixed(2)})`;
+    return 'Cần kiểm tra';
+  }
+
+  return (
+    <div className="max-w-[1400px] mx-auto px-3 md:px-5 py-5 bg-dash-bg min-h-full space-y-4">
+      <TrackPageView action="accounts.cid-risk.view" />
+
+      <header className="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <h1 className="text-2xl font-semibold text-dash-ink-strong">CID Risk</h1>
+          <div className="text-xs text-dash-muted mt-1">
+            Danh sách CID cần chú ý · balance thấp, status bất thường, gần close. Click CID để mở account chi tiết.
+          </div>
+        </div>
+        <div className="rounded-lg border border-dash-border bg-dash-panel px-3 py-1.5 text-xs text-dash-muted">
+          Hero: <span className="font-semibold text-dash-ink-strong">{headerCount}</span> CID nổi cờ (payload snapshot)
+        </div>
+      </header>
+
+      {/* Filters row */}
+      <FiltersRow status={parsed.status ?? 'risk'} currency={parsed.currency ?? ''} />
+
+      <section className="rounded-xl border border-dash-border bg-dash-panel overflow-x-auto">
+        <table className="min-w-full text-sm">
+          <thead>
+            <tr className="border-b border-dash-border text-dash-muted text-xs uppercase tracking-wide">
+              <th scope="col" className="text-left px-3 py-2">CID</th>
+              <th scope="col" className="text-left px-3 py-2">Email login</th>
+              <th scope="col" className="text-left px-3 py-2">Status</th>
+              <th scope="col" className="text-right px-3 py-2">Balance</th>
+              <th scope="col" className="text-right px-3 py-2">Balance USD</th>
+              <th scope="col" className="text-right px-3 py-2">Threshold</th>
+              <th scope="col" className="text-left px-3 py-2">Last pay</th>
+              <th scope="col" className="text-left px-3 py-2">Closed</th>
+              <th scope="col" className="text-left px-3 py-2">Lý do</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={9} className="text-center text-dash-muted py-8">
+                  Không có CID nào khớp filter — bộ CID trong scope đang lành mạnh.
+                </td>
+              </tr>
+            ) : (
+              rows.map((r) => {
+                const status = r.computedStatus || r.status || 'UNKNOWN';
+                const balNative = r.balanceAmount == null ? null : Number(r.balanceAmount);
+                const balUsd = r.balanceAmountUsd == null ? null : Number(r.balanceAmountUsd);
+                const currency = (r.currency || 'USD').toUpperCase();
+                const thresholdNative = r.currentThresholdAmount == null
+                  ? r.paymentThresholdAmount == null ? null : Number(r.paymentThresholdAmount)
+                  : Number(r.currentThresholdAmount);
+                return (
+                  <tr key={r.id} className="border-b border-dash-border last:border-0">
+                    <td className="text-left px-3 py-2">
+                      <Link
+                        href={`/accounts/${r.cid}`}
+                        className="text-dash-accent font-semibold hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent"
+                      >
+                        {r.cid}
+                      </Link>
+                    </td>
+                    <td className="text-left px-3 py-2 text-dash-ink">
+                      {maskEmailForRole(r.loginEmail?.loginEmail ?? null, isMember)}
+                    </td>
+                    <td className="text-left px-3 py-2">
+                      <StatusChip status={status} />
+                    </td>
+                    <td className="text-right px-3 py-2 tabular-nums">
+                      {balNative == null ? '—' : fmtNative(balNative, currency)}
+                    </td>
+                    <td className="text-right px-3 py-2 tabular-nums">
+                      {balUsd == null ? '—' : fmtUsd(balUsd)}
+                    </td>
+                    <td className="text-right px-3 py-2 tabular-nums text-dash-muted">
+                      {thresholdNative == null ? '—' : fmtNative(thresholdNative, currency)}
+                    </td>
+                    <td className="text-left px-3 py-2 text-dash-muted">
+                      {r.lastPaymentDate ?? '—'}
+                    </td>
+                    <td className="text-left px-3 py-2 text-dash-muted">
+                      {r.closedAt ? fmtDate(r.closedAt) : '—'}
+                    </td>
+                    <td className="text-left px-3 py-2 text-dash-muted">
+                      {riskReason(status, balUsd)}
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </section>
+
+      <PaginationControl page={parsed.page} pageSize={parsed.pageSize} totalRows={totalRows} />
+    </div>
+  );
+}
+
+function StatusChip({ status }: { status: string }) {
+  const s = status.toUpperCase();
+  const cls = s === 'SUSPENDED' ? 'border-rose-300 bg-rose-50 text-rose-800'
+    : s === 'LIMITED' || s === 'PAUSED' ? 'border-amber-300 bg-amber-50 text-amber-800'
+    : s === 'LOW_BAL' ? 'border-orange-300 bg-orange-50 text-orange-800'
+    : s === 'DEACTIVE' ? 'border-zinc-300 bg-zinc-100 text-zinc-700'
+    : 'border-emerald-300 bg-emerald-50 text-emerald-800';
+  return (
+    <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${cls}`}>
+      {s}
+    </span>
+  );
+}
+
+function FiltersRow({ status, currency }: { status: string; currency: string }) {
+  const STATUSES = ['risk', 'LIMITED', 'SUSPENDED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'ACTIVE'];
+  return (
+    <div className="flex items-center gap-2 flex-wrap text-xs">
+      <span className="text-dash-muted">Status:</span>
+      {STATUSES.map((s) => {
+        const active = s === status;
+        return (
+          <Link
+            key={s}
+            href={`/cid-risk?status=${encodeURIComponent(s)}${currency ? `&currency=${encodeURIComponent(currency)}` : ''}`}
+            className={
+              active
+                ? 'min-h-[32px] px-3 py-1 rounded-md bg-dash-accent text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent'
+                : 'min-h-[32px] px-3 py-1 rounded-md border border-dash-border bg-dash-panel text-dash-ink hover:bg-dash-panel-alt flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent'
+            }
+          >
+            {s}
+          </Link>
+        );
+      })}
+    </div>
+  );
+}

@@ -1,0 +1,200 @@
+// Analytics Hub · Phase C · Employees · Activity (D25 nested route).
+// Union feed AuditLog + SyncLog · scoped by workspace membership +
+// visible CID (SyncLog). FIX-F10 · MEMBER masks actor name (except self).
+// FIX-G2 · deleted actor → "Người dùng đã xoá" placeholder.
+//
+// DATA_CONTRACT §7.8 · sort by `at` DESC, paginate 25/50/100.
+// TrackPageView audit `hr.employees.activity.view`.
+
+import { prisma } from '@/lib/db';
+import { requireSession, getEffectiveRole, hasAtLeast, type Session } from '@/lib/auth';
+import { visibleCidList } from '@/lib/access';
+import { readWorkspaceCookie } from '@/lib/workspace';
+import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
+import PaginationControl from '../../analytics-hub/_components/PaginationControl';
+import TrackPageView from '../../analytics-hub/_components/TrackPageView';
+
+export const dynamic = 'force-dynamic';
+
+type PgProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+const DELETED_ACTOR = 'Người dùng đã xoá';
+const MASKED_ACTOR = 'Đồng nghiệp';
+
+type FeedRow = {
+  source: 'audit' | 'sync';
+  id: string; // stable dedupe key
+  action: string;
+  actorUserId: number | null;
+  actorLabel: string; // pre-resolved after mask/G2
+  target: string;
+  at: Date;
+};
+
+async function resolveWorkspaceUserIds(session: Session): Promise<number[] | null> {
+  // SYSTEM viewMode='all' → no scoping (null). Otherwise members of the active
+  // (or SYSTEM_ROOT) workspace.
+  if (session.isSystem) return null; // SYSTEM sees everything; keep null sentinel
+  const activeWs = await readWorkspaceCookie();
+  if (!activeWs) return [];
+  const members = await prisma.membership.findMany({
+    where: { workspaceId: activeWs },
+    select: { userId: true },
+  });
+  return members.map((m) => m.userId);
+}
+
+export default async function EmployeesActivityPage({ searchParams }: PgProps) {
+  const session = await requireSession();
+  const { wsRole } = await getEffectiveRole(session);
+  const isMember = !session.isSystem && !(wsRole && hasAtLeast(wsRole, 'LEADER'));
+
+  const spRaw = await searchParams;
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(spRaw)) {
+    if (typeof v === 'string') sp.set(k, v);
+  }
+  const parsed = parseDeepLink('employees-activity', sp);
+
+  const workspaceUserIds = await resolveWorkspaceUserIds(session);
+  const visibleCids = await visibleCidList(session);
+
+  const auditWhere = {
+    ...(workspaceUserIds === null ? {} : { userId: { in: workspaceUserIds } }),
+    ...(parsed.actor ? { userId: Number(parsed.actor) } : {}),
+    ...(parsed.action ? { action: { contains: parsed.action } } : {}),
+  };
+  const syncWhere = {
+    ...(visibleCids === null ? {} : visibleCids.length === 0 ? { cid: '__no_match__' } : { cid: { in: visibleCids } }),
+  };
+
+  // Pull a generous slice from both, then union+sort+paginate in memory.
+  // Cap at 500 raw rows per source before union — page size ≤100, so fine.
+  const [auditRows, syncRows, auditTotal, syncTotal] = await Promise.all([
+    prisma.auditLog.findMany({
+      where: auditWhere,
+      select: { id: true, action: true, userId: true, userEmail: true, target: true, targetId: true, createdAt: true },
+      orderBy: { createdAt: 'desc' },
+      take: 500,
+    }),
+    prisma.syncLog.findMany({
+      where: syncWhere,
+      select: { id: true, source: true, cid: true, status: true, recordsReceived: true, startedAt: true },
+      orderBy: { startedAt: 'desc' },
+      take: 500,
+    }),
+    prisma.auditLog.count({ where: auditWhere }),
+    prisma.syncLog.count({ where: syncWhere }),
+  ]);
+
+  // Actor resolution: gather all userIds → look up Employee.name via User.email→Employee.email
+  const actorIds = Array.from(new Set(auditRows.map((a) => a.userId).filter((n): n is number => n != null)));
+  const actorUsers = actorIds.length
+    ? await prisma.user.findMany({
+        where: { id: { in: actorIds } },
+        select: { id: true, name: true, email: true },
+      })
+    : [];
+  const userById = new Map(actorUsers.map((u) => [u.id, u]));
+
+  function actorLabelFor(userId: number | null, userEmail: string | null): string {
+    if (userId == null) return DELETED_ACTOR;
+    const u = userById.get(userId);
+    if (!u) return DELETED_ACTOR; // user row deleted (FIX-G2)
+    if (isMember && userId !== session.sub) return MASKED_ACTOR;
+    return u.name || u.email || (userEmail ?? DELETED_ACTOR);
+  }
+
+  const feed: FeedRow[] = [
+    ...auditRows.map<FeedRow>((a) => ({
+      source: 'audit',
+      id: `a${a.id}`,
+      action: a.action,
+      actorUserId: a.userId ?? null,
+      actorLabel: actorLabelFor(a.userId ?? null, a.userEmail ?? null),
+      target: [a.target, a.targetId].filter(Boolean).join(':') || '—',
+      at: a.createdAt,
+    })),
+    ...syncRows.map<FeedRow>((s) => ({
+      source: 'sync',
+      id: `s${s.id}`,
+      action: `sync.${s.source ?? 'unknown'}`,
+      actorUserId: null,
+      actorLabel: '—', // sync events are system-driven, no user actor
+      target: s.cid ?? '—',
+      at: s.startedAt,
+    })),
+  ].sort((a, b) => b.at.getTime() - a.at.getTime());
+
+  const totalRows = auditTotal + syncTotal;
+  const skip = (parsed.page - 1) * parsed.pageSize;
+  const paged = feed.slice(skip, skip + parsed.pageSize);
+
+  return (
+    <div>
+      <TrackPageView action="hr.employees.activity.view" />
+
+      <div className="mb-4">
+        <h1 className="text-2xl font-bold text-dash-ink-strong mb-1">Activity</h1>
+        <p className="muted text-sm">
+          Nhật ký hành động (audit) + sync log gần đây.
+          {isMember && (
+            <span> Bạn đang xem ở vai trò MEMBER — tên đồng nghiệp được ẩn.</span>
+          )}
+        </p>
+      </div>
+
+      <section className="rounded-xl border border-dash-border bg-dash-panel overflow-x-auto">
+        <table className="min-w-full text-sm">
+          <thead>
+            <tr className="border-b border-dash-border text-dash-muted text-xs uppercase tracking-wide">
+              <th scope="col" className="text-left px-3 py-2">Time</th>
+              <th scope="col" className="text-left px-3 py-2">Actor</th>
+              <th scope="col" className="text-left px-3 py-2">Action</th>
+              <th scope="col" className="text-left px-3 py-2">Target</th>
+              <th scope="col" className="text-left px-3 py-2">Nguồn</th>
+            </tr>
+          </thead>
+          <tbody>
+            {paged.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="text-center text-dash-muted py-8">
+                  Chưa có event nào khớp filter.
+                </td>
+              </tr>
+            ) : (
+              paged.map((f) => (
+                <tr key={f.id} className="border-b border-dash-border last:border-0">
+                  <td className="text-left px-3 py-2 text-dash-muted tabular-nums">
+                    {f.at.toISOString().slice(0, 19).replace('T', ' ')}
+                  </td>
+                  <td className="text-left px-3 py-2 text-dash-ink">{f.actorLabel}</td>
+                  <td className="text-left px-3 py-2">
+                    <code className="text-xs text-dash-ink">{f.action}</code>
+                  </td>
+                  <td className="text-left px-3 py-2 text-dash-muted">{f.target}</td>
+                  <td className="text-left px-3 py-2">
+                    <SourceChip source={f.source} />
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </section>
+
+      <PaginationControl page={parsed.page} pageSize={parsed.pageSize} totalRows={totalRows} />
+    </div>
+  );
+}
+
+function SourceChip({ source }: { source: 'audit' | 'sync' }) {
+  const cls = source === 'audit'
+    ? 'border-sky-300 bg-sky-50 text-sky-800'
+    : 'border-emerald-300 bg-emerald-50 text-emerald-800';
+  return (
+    <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${cls}`}>
+      {source}
+    </span>
+  );
+}

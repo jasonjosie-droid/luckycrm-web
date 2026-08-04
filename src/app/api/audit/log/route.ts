@@ -18,6 +18,12 @@ const ALLOWED_ACTIONS = new Set([
   'analytics-hub.budget-ring.view',
   'analytics-hub.expense.view',
   'analytics-hub.top-projects.view',
+  // Analytics Hub Phase C · FIX-P5 · 5 slug/pages beyond the hub itself.
+  'campaigns.strategy-matrix.view',
+  'campaigns.strategy-matrix.cell_drill',
+  'accounts.cid-risk.view',
+  'hr.employees.tasks.view',
+  'hr.employees.activity.view',
 ]);
 
 export async function POST(req: NextRequest) {

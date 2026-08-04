@@ -75,6 +75,35 @@ export async function recordProbe(
   await dispatchSecurityAlert(text).catch(() => {});
 }
 
+// Analytics Hub Phase C · FIX-F1 · role-escalation attempt (MEMBER hits a
+// LEADER+ route like /strategy-matrix). Distinct from RESTRICTED_ROUTE because
+// the route IS visible to the user (they can see it in nav via other means,
+// screenshots, deep-links) — the failure mode is role-not-role-of-route, not
+// route-does-not-exist. Records `role.escalation.attempt` in audit (per
+// DATA_CONTRACT §11) + fires the same PRIVATE Telegram SECURITY channel with
+// its own throttle bucket. Never throws — caller decides how to render 403.
+export async function recordRoleEscalation(
+  session: Session,
+  opts: { target: string; requiredRole: string; actualRole: string; ip?: string | null },
+): Promise<void> {
+  await audit(session, {
+    action: 'role.escalation.attempt',
+    target: 'route',
+    targetId: opts.target,
+    meta: { required: opts.requiredRole, actual: opts.actualRole },
+    ip: opts.ip ?? null,
+  });
+
+  if (isThrottled(`${session.sub}:ROLE_ESC`)) return;
+  const text = [
+    `🚨 <b>Access alert — Role escalation attempt</b>`,
+    `User: ${escapeHtml(session.email)} (id ${session.sub})`,
+    `Target: <code>${escapeHtml(opts.target)}</code>`,
+    `Role: <code>${escapeHtml(opts.actualRole)}</code> → need <code>${escapeHtml(opts.requiredRole)}</code>`,
+  ].join('\n');
+  await dispatchSecurityAlert(text).catch(() => {});
+}
+
 function escapeHtml(s: string) {
   return String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] || c));
 }

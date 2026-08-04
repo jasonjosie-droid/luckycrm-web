@@ -1,0 +1,127 @@
+// Analytics Hub · Phase C · Strategy Matrix (LEADER+ only, D2).
+// FIX-F1 · MEMBER hits direct URL → 403 + audit `role.escalation.attempt`
+// + Telegram SECURITY (via recordRoleEscalation). Never 404: the route
+// visibly exists (Dashboard widget W17 hints), just role-gated.
+//
+// Header KPI reuses `payload.w17_strategyMatrix` — RULE-9 verbatim.
+// Cell drill via URL ?strategy=… & ?audience=… → CellDrillDrawer RSC.
+
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { getEffectiveRole, requireSession, hasAtLeast, type Role } from '@/lib/auth';
+import { recordRoleEscalation } from '@/lib/access-alert';
+import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
+import { isTimeframe, resolveTimeframe, type Timeframe } from '@/lib/dashboard/timeframe';
+import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
+import TrackPageView from '../analytics-hub/_components/TrackPageView';
+import TimeframePillShared from '../analytics-hub/_components/TimeframePillShared';
+import MatrixGrid from './_components/MatrixGrid';
+import CellDrillDrawer from './_components/CellDrillDrawer';
+
+export const dynamic = 'force-dynamic';
+
+const LEADER_MIN: Role = 'LEADER';
+
+type PgProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function StrategyMatrixPage({ searchParams }: PgProps) {
+  const session = await requireSession();
+  const { wsRole } = await getEffectiveRole(session);
+  const isLeaderOrAbove =
+    session.isSystem
+    || (!!wsRole && hasAtLeast(wsRole, LEADER_MIN));
+
+  if (!isLeaderOrAbove) {
+    // FIX-F1 · dispatch role-escalation tripwire BEFORE rendering 403 UI.
+    // Never throws — silent-fail on Telegram/audit issue keeps 403 UX clean.
+    await recordRoleEscalation(session, {
+      target: '/strategy-matrix',
+      requiredRole: LEADER_MIN,
+      actualRole: wsRole ?? session.role ?? 'MEMBER',
+    }).catch(() => {});
+
+    return (
+      <div className="max-w-2xl mx-auto py-16 px-4">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-8 text-center">
+          <div className="text-4xl mb-3">🔒</div>
+          <div className="text-lg font-semibold text-rose-800 mb-1">403 · Không đủ quyền</div>
+          <p className="text-sm text-rose-700">
+            Strategy Matrix chỉ dành cho LEADER trở lên. Nếu cần quyền, liên hệ Owner workspace.
+          </p>
+          <div className="mt-6">
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-md border border-rose-300 bg-white text-rose-700 font-semibold hover:bg-rose-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+            >
+              ← Dashboard
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const spRaw = await searchParams;
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(spRaw)) {
+    if (typeof v === 'string') sp.set(k, v);
+  }
+  const parsed = parseDeepLink('strategy-matrix', sp);
+  const tf: Timeframe = isTimeframe(parsed.tf) ? parsed.tf : '4W';
+
+  let payload;
+  try {
+    payload = await fetchDashboardData(session, tf, 'AGGREGATE_DOMAIN');
+  } catch (e) {
+    if (e instanceof MembershipInactiveError) redirect('/limbo');
+    throw e;
+  }
+  const matrix = payload.w17_strategyMatrix;
+
+  const range = resolveTimeframe(tf);
+
+  return (
+    <div className="max-w-[1400px] mx-auto px-3 md:px-5 py-5 bg-dash-bg min-h-full space-y-4">
+      <TrackPageView action="campaigns.strategy-matrix.view" />
+      <header className="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <h1 className="text-2xl font-semibold text-dash-ink-strong">Strategy Matrix</h1>
+          <div className="text-xs text-dash-muted mt-1">
+            Heatmap ROI trung bình theo bidStrategy × audience · click ô để mở list campaign.
+          </div>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          <TimeframePillShared defaultActive={tf} />
+        </div>
+      </header>
+
+      {matrix === null || matrix.dataAvailability.lowDataWarning ? (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          Chưa đủ mẫu để render heatmap ổn định (cần ≥ 3 sample per cell + ≥ 30 total).
+          Bật thêm setupProfile trong AffiliateOffer để mở khoá.
+        </div>
+      ) : null}
+
+      <div className={parsed.strategy && parsed.audience ? 'grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(320px,420px)] gap-4' : ''}>
+        <div>
+          {matrix ? (
+            <MatrixGrid matrix={matrix} />
+          ) : (
+            <div className="rounded-xl border border-dash-border bg-dash-panel p-8 text-center text-sm text-dash-muted">
+              Không có dữ liệu heatmap cho scope hiện tại.
+            </div>
+          )}
+        </div>
+        {parsed.strategy && parsed.audience ? (
+          <CellDrillDrawer
+            session={session}
+            strategy={parsed.strategy}
+            audience={parsed.audience}
+            from={range.from}
+            to={range.to}
+          />
+        ) : null}
+      </div>
+    </div>
+  );
+}
