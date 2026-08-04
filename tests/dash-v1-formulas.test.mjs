@@ -36,18 +36,18 @@ function computeBudgetTerms(input) {
   return { totalAdsUsd, totalPayUsd, taxFeeUsd, optimizedBudgetUsd, budgetEfficiencyPct };
 }
 
+// Mirror of computeRoiTerms per PLAN §0.5 F2 (Phase B hotfix 2026-08-04).
 function computeRoiTerms(input) {
   const commissionUsd = num(input.commissionUsd);
   const totalPayUsd = num(input.totalPayUsd);
-  const totalAdsUsd = num(input.totalAdsUsd);
+  const gatewayFeeUsd = num(input.gatewayFeeUsd);
   const opCostUsd = num(input.opCostUsd);
-  const taxFeeUsd = num(input.taxFeeUsd);
   const roi1Campaign = safeDiv(commissionUsd, totalPayUsd);
-  const roi2CashOut = safeDiv(commissionUsd, totalAdsUsd);
-  const roi3Denom = totalPayUsd + taxFeeUsd + opCostUsd;
-  const roi3Business = safeDiv(commissionUsd, roi3Denom);
-  const netProfitUsd = commissionUsd - totalPayUsd - taxFeeUsd - opCostUsd;
-  const marginPct = 100 * safeDiv(netProfitUsd, totalPayUsd + opCostUsd);
+  const roi2CashOut = safeDiv(commissionUsd - gatewayFeeUsd, totalPayUsd);
+  const netProfitUsd = commissionUsd - totalPayUsd - gatewayFeeUsd - opCostUsd;
+  const roi3Denom = totalPayUsd + opCostUsd;
+  const roi3Business = safeDiv(netProfitUsd, roi3Denom);
+  const marginPct = 100 * safeDiv(netProfitUsd, roi3Denom);
   return { roi1Campaign, roi2CashOut, roi3Business, netProfitUsd, marginPct };
 }
 
@@ -129,39 +129,59 @@ console.log('\n▶ 5. computeBudgetTerms · Decimal-like objects coerce via Numb
   eq(r.optimizedBudgetUsd, 80, 'still computes correctly');
 }
 
-console.log('\n▶ 6. computeRoiTerms · profitable case (Jason ROI-1/2/3 spec)');
+console.log('\n▶ 6. computeRoiTerms · profitable case (PLAN §0.5 F2)');
 {
+  // PLAN §0.5 F2 verbatim compute:
+  //   commission=500, totalPay=200, gatewayFee=30, opCost=50
+  //   ROI-1 = 500/200 = 2.5
+  //   ROI-2 = (500-30)/200 = 470/200 = 2.35
+  //   netProfit = 500 - 200 - 30 - 50 = 220
+  //   ROI-3 = 220/(200+50) = 220/250 = 0.88
+  //   margin% = 100 * 220/250 = 88
   const r = computeRoiTerms({
-    commissionUsd: 500,   // revenue
-    totalPayUsd: 200,     // real ads
-    totalAdsUsd: 300,     // cash-in (with headroom)
-    opCostUsd: 50,        // ops
-    taxFeeUsd: 30,
+    commissionUsd: 500, totalPayUsd: 200, gatewayFeeUsd: 30, opCostUsd: 50,
   });
-  close(r.roi1Campaign,  2.5,       0.001, 'ROI-1 = 500/200');
-  close(r.roi2CashOut,   1.666667,  0.001, 'ROI-2 = 500/300');
-  close(r.roi3Business,  1.785714,  0.001, 'ROI-3 = 500/(200+30+50)');
+  close(r.roi1Campaign, 2.5,   0.001, 'ROI-1 = 500/200');
+  close(r.roi2CashOut,  2.35,  0.001, 'ROI-2 = (500-30)/200');
   eq(r.netProfitUsd, 220, 'net = 500-200-30-50');
-  close(r.marginPct, 88, 0.001, 'margin = 220/(200+50)*100');
+  close(r.roi3Business, 0.88, 0.001, 'ROI-3 = 220/(200+50)');
+  close(r.marginPct, 88, 0.001, 'margin = 100*220/250');
 }
 
 console.log('\n▶ 7. computeRoiTerms · loss case (netProfit negative)');
 {
+  // PLAN §0.5 F2 verbatim compute:
+  //   commission=100, totalPay=300, gatewayFee=20, opCost=50
+  //   netProfit = 100 - 300 - 20 - 50 = -270
+  //   ROI-1 = 100/300 = 0.333333
+  //   ROI-2 = (100-20)/300 = 80/300 = 0.266667
+  //   ROI-3 = -270/(300+50) = -270/350 = -0.771428
+  //   margin% = 100 * -270/350 = -77.142857
   const r = computeRoiTerms({
-    commissionUsd: 100, totalPayUsd: 300, totalAdsUsd: 400, opCostUsd: 50, taxFeeUsd: 20,
+    commissionUsd: 100, totalPayUsd: 300, gatewayFeeUsd: 20, opCostUsd: 50,
   });
-  eq(r.netProfitUsd, -270, 'net negative');
-  close(r.marginPct, -77.142857, 0.001, 'margin negative');
+  close(r.roi1Campaign, 0.333333, 0.001, 'ROI-1 = 100/300');
+  close(r.roi2CashOut,  0.266667, 0.001, 'ROI-2 = (100-20)/300');
+  eq(r.netProfitUsd, -270, 'net = -270');
+  close(r.roi3Business, -0.771428, 0.001, 'ROI-3 = -270/350');
+  close(r.marginPct, -77.142857, 0.001, 'margin = 100*-270/350');
 }
 
 console.log('\n▶ 8. computeRoiTerms · zero denominators (never crash)');
 {
+  // PLAN §0.5 F2 verbatim compute:
+  //   commission=100, totalPay=0, gatewayFee=0, opCost=0
+  //   ROI-1 = 100/0 → safeDiv → 0
+  //   ROI-2 = (100-0)/0 → safeDiv → 0
+  //   netProfit = 100 - 0 - 0 - 0 = 100
+  //   ROI-3 = 100/(0+0) → safeDiv → 0
+  //   margin% = 100 * 100/0 → safeDiv → 0
   const r = computeRoiTerms({
-    commissionUsd: 100, totalPayUsd: 0, totalAdsUsd: 0, opCostUsd: 0, taxFeeUsd: 0,
+    commissionUsd: 100, totalPayUsd: 0, gatewayFeeUsd: 0, opCostUsd: 0,
   });
   eq(r.roi1Campaign, 0, 'ROI-1 zero pay');
-  eq(r.roi2CashOut, 0, 'ROI-2 zero ads');
-  eq(r.roi3Business, 0, 'ROI-3 zero ops');
+  eq(r.roi2CashOut, 0, 'ROI-2 zero pay');
+  eq(r.roi3Business, 0, 'ROI-3 zero denom');
   eq(r.marginPct, 0, 'margin zero div');
   eq(r.netProfitUsd, 100, 'net still valid');
 }
@@ -169,13 +189,26 @@ console.log('\n▶ 8. computeRoiTerms · zero denominators (never crash)');
 console.log('\n▶ 9. computeRoiTerms · everything zero');
 {
   const r = computeRoiTerms({
-    commissionUsd: 0, totalPayUsd: 0, totalAdsUsd: 0, opCostUsd: 0, taxFeeUsd: 0,
+    commissionUsd: 0, totalPayUsd: 0, gatewayFeeUsd: 0, opCostUsd: 0,
   });
   eq(r.roi1Campaign, 0, 'all zero → ROI-1');
   eq(r.roi2CashOut, 0, 'all zero → ROI-2');
   eq(r.roi3Business, 0, 'all zero → ROI-3');
   eq(r.netProfitUsd, 0, 'all zero → net');
   eq(r.marginPct, 0, 'all zero → margin');
+}
+
+console.log('\n▶ 9b. computeRoiTerms · gatewayFee reduces cash-out ROI (PLAN §0.5 F2 semantics)');
+{
+  // PLAN §0.5 F2: ROI-2 uses (commission − gatewayFee), so raising the fee
+  // must drop ROI-2 while ROI-1 stays untouched. Guard against a regression
+  // that reintroduces Phase A's `commission / totalAds` behavior.
+  const withoutFee = computeRoiTerms({ commissionUsd: 1000, totalPayUsd: 500, gatewayFeeUsd: 0,   opCostUsd: 0 });
+  const withFee    = computeRoiTerms({ commissionUsd: 1000, totalPayUsd: 500, gatewayFeeUsd: 100, opCostUsd: 0 });
+  eq(withoutFee.roi1Campaign, withFee.roi1Campaign, 'ROI-1 unaffected by gatewayFee');
+  close(withoutFee.roi2CashOut, 2.0, 0.001, 'ROI-2 no fee = 1000/500');
+  close(withFee.roi2CashOut,    1.8, 0.001, 'ROI-2 fee=100 → (1000-100)/500 = 1.8');
+  eq(withFee.netProfitUsd, 400, 'gatewayFee subtracts from netProfit');
 }
 
 console.log('\n▶ 10. aggregateByGateway · empty → 5 zero buckets');

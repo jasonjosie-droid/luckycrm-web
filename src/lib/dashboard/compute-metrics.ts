@@ -19,20 +19,22 @@ export type BudgetTermsOutput = {
   budgetEfficiencyPct: number;  // 100 * optimizedBudget / totalAds (0 if totalAds=0)
 };
 
+// Dashboard v1 Phase B hotfix (2026-08-04) · PLAN §0.5 F2 verbatim.
+// Phase A shipped a divergent shape; refactored before Phase B to keep the
+// downstream aggregator/tests deriving from the authoritative spec.
 export type RoiTermsInput = {
   commissionUsd: number;
-  totalPayUsd: number;       // for ROI-1 Campaign (revenue vs real spend)
-  totalAdsUsd: number;       // for ROI-2 Cash-out (revenue vs paid-in)
-  opCostUsd: number;         // for ROI-3 Business (revenue vs total ops cost)
-  taxFeeUsd: number;
+  totalPayUsd: number;       // ads spend after gateway fees on the payout leg
+  gatewayFeeUsd: number;     // aggregate PayPal/Wise/Payoneer/Crypto fees on commissions
+  opCostUsd: number;         // operating cost (Treasury.Expense USD)
 };
 
 export type RoiTermsOutput = {
   roi1Campaign: number;      // commission / totalPay
-  roi2CashOut: number;       // commission / totalAds
-  roi3Business: number;      // commission / (totalPay + taxFee + opCost)
-  netProfitUsd: number;      // commission − totalPay − taxFee − opCost
-  marginPct: number;         // 100 * netProfit / (totalPay + opCost) — negative = loss
+  roi2CashOut: number;       // (commission − gatewayFee) / totalPay
+  roi3Business: number;      // netProfit / (totalPay + opCost)
+  netProfitUsd: number;      // commission − totalPay − gatewayFee − opCost
+  marginPct: number;         // 100 × netProfit / (totalPay + opCost) — negative = loss
 };
 
 export type GatewayBucket = 'PAYPAL' | 'WISE' | 'PAYONEER' | 'CRYPTO' | 'UNKNOWN';
@@ -94,32 +96,25 @@ export function computeBudgetTerms(input: BudgetTermsInput): BudgetTermsOutput {
 // ─── ROI 3-term + Net Profit (PLAN §1 D2 + DATA_CONTRACT §4.2) ────────
 
 /**
- * Compute 3 distinct ROI metrics + net profit + margin.
- *
- * ROI-1 Campaign  = commission / totalPay        (how efficient the ads spend?)
- * ROI-2 Cash-out  = commission / totalAds        (how efficient the cash-in?)
- * ROI-3 Business  = commission / total OpCost    (business-level return)
- *
- * netProfit = commission − totalPay − taxFee − opCost
- * marginPct = 100 * netProfit / (totalPay + opCost)   [denominator=0 → 0]
- *
- * All returns are numbers (0 for undefined division), not ratios in [0,1].
- * Caller may format as ×N.NN or as percentage.
+ * PLAN §0.5 F2 verbatim.
+ *   ROI-1 Campaign  = commission / totalPay
+ *   ROI-2 Cash-out  = (commission − gatewayFee) / totalPay
+ *   ROI-3 Business  = netProfit / (totalPay + opCost)
+ *   netProfit       = commission − totalPay − gatewayFee − opCost
+ *   Margin %        = 100 × netProfit / (totalPay + opCost)
  */
 export function computeRoiTerms(input: RoiTermsInput): RoiTermsOutput {
   const commissionUsd = num(input.commissionUsd);
   const totalPayUsd = num(input.totalPayUsd);
-  const totalAdsUsd = num(input.totalAdsUsd);
+  const gatewayFeeUsd = num(input.gatewayFeeUsd);
   const opCostUsd = num(input.opCostUsd);
-  const taxFeeUsd = num(input.taxFeeUsd);
 
   const roi1Campaign = safeDiv(commissionUsd, totalPayUsd);
-  const roi2CashOut = safeDiv(commissionUsd, totalAdsUsd);
-  const roi3Denom = totalPayUsd + taxFeeUsd + opCostUsd;
-  const roi3Business = safeDiv(commissionUsd, roi3Denom);
-
-  const netProfitUsd = commissionUsd - totalPayUsd - taxFeeUsd - opCostUsd;
-  const marginPct = 100 * safeDiv(netProfitUsd, totalPayUsd + opCostUsd);
+  const roi2CashOut = safeDiv(commissionUsd - gatewayFeeUsd, totalPayUsd);
+  const netProfitUsd = commissionUsd - totalPayUsd - gatewayFeeUsd - opCostUsd;
+  const roi3Denom = totalPayUsd + opCostUsd;
+  const roi3Business = safeDiv(netProfitUsd, roi3Denom);
+  const marginPct = 100 * safeDiv(netProfitUsd, roi3Denom);
 
   return { roi1Campaign, roi2CashOut, roi3Business, netProfitUsd, marginPct };
 }
