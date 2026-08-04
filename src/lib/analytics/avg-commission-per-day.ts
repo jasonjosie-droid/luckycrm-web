@@ -1,16 +1,11 @@
-// Analytics Hub · Phase A · Avg Commission per day (SKELETON).
-// D20 · G10 formula. Phase A ships types + JSDoc only; Phase B lands
-// the SQL query per DATA_CONTRACT §5 + pure JS mirror for tests.
+// Analytics Hub · Phase B · Avg Commission per day (PURE).
+// D20 · G10 formula. Verbatim from DATA_CONTRACT §5.1.
 //
-// Formula (verbatim DATA_CONTRACT §5.1):
-//   date_bounds = [MIN, MAX] of BillingSnapshot.capturedAt AT TIME ZONE VN
-//     for CIDs linked to scope (refCode or domain)
-//   comm_total = SUM(CommissionEntry.grossAmount) where scope + USD
-//   avg = comm_total / GREATEST(1, (end_date - start_date + 1))
+// avg = commissionUsd / GREATEST(1, (lastCaptureVn - firstCaptureVn + 1))
 //
-// Edge cases (test mirror `analytics-avg-comm-per-day.test.mjs`):
-//   - 0 snapshots → return null → UI "—"
-//   - 1 snapshot only → denominator = 1 day
+// Edge cases:
+//   - 0 snapshots (firstCaptureVn or lastCaptureVn null) → avgUsdPerDay=null, daysInScope=0
+//   - 1 snapshot only → daysInScope=1
 //   - SciSpace example: 260 days, $2,600 comm → avg = $10.00/day
 
 export type AvgCommScope =
@@ -32,11 +27,24 @@ export type AvgCommResult = {
   daysInScope: number;           // 0 when no snapshots
 };
 
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
 /**
  * Compute Avg Commission per day for a refCode or domain.
- *
- * Phase A: throws. Phase B: pure implementation verbatim §5.1.
+ * Verbatim §5.1 · timezone-neutral (caller already normalizes to VN calendar day).
  */
-export function computeAvgCommissionPerDay(_input: AvgCommInput): AvgCommResult {
-  throw new Error('avg-commission-per-day: not implemented — Phase B (G10 · DATA_CONTRACT §5.1)');
+export function computeAvgCommissionPerDay(input: AvgCommInput): AvgCommResult {
+  if (input.firstCaptureVn == null || input.lastCaptureVn == null) {
+    return { avgUsdPerDay: null, daysInScope: 0 };
+  }
+  const t0 = input.firstCaptureVn.getTime();
+  const t1 = input.lastCaptureVn.getTime();
+  if (!Number.isFinite(t0) || !Number.isFinite(t1)) {
+    return { avgUsdPerDay: null, daysInScope: 0 };
+  }
+  // Inclusive span. Same-day = 1 day; GREATEST(1, days) protects against 0.
+  const spanDays = Math.floor((t1 - t0) / MS_PER_DAY) + 1;
+  const daysInScope = Math.max(1, spanDays);
+  const avgUsdPerDay = input.commissionUsd / daysInScope;
+  return { avgUsdPerDay, daysInScope };
 }

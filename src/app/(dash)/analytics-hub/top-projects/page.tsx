@@ -1,0 +1,109 @@
+// Analytics Hub · Top Projects tab (RSC · Phase B).
+// Header aggregate/detail toggle from payload.w11_topProjects. List body per-domain deep.
+// D30 · deep-link ?tp_mode agg|detail.
+
+import { requireSession } from '@/lib/auth';
+import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
+import { isTimeframe, type Timeframe } from '@/lib/dashboard/timeframe';
+import type { TopProjectsMode } from '@/lib/dashboard/types';
+import { redirect } from 'next/navigation';
+import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
+import { resolveSort } from '@/lib/analytics/whitelist-sort';
+import { fmtUsd } from '../_components/format';
+import PaginationControl from '../_components/PaginationControl';
+import TrackPageView from '../_components/TrackPageView';
+
+export const dynamic = 'force-dynamic';
+
+type PgProps = { searchParams: Promise<Record<string, string | string[] | undefined>>; };
+
+export default async function TopProjectsPage({ searchParams }: PgProps) {
+  const session = await requireSession();
+  const spRaw = await searchParams;
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(spRaw)) if (typeof v === 'string') sp.set(k, v);
+  const parsed = parseDeepLink('top-projects', sp);
+  const tf: Timeframe = isTimeframe(parsed.tf) ? parsed.tf : '4W';
+  const tp: TopProjectsMode = parsed.tp_mode === 'detail' ? 'DETAIL_REF' : 'AGGREGATE_DOMAIN';
+
+  let payload;
+  try { payload = await fetchDashboardData(session, tf, tp); }
+  catch (e) { if (e instanceof MembershipInactiveError) redirect('/limbo'); throw e; }
+
+  const w11 = payload.w11_topProjects;
+  const { col, order } = resolveSort('top-projects', parsed.sort, parsed.order);
+
+  // Client sort per whitelist col; payload already scoped by reveal.
+  let rows = [...w11.rows];
+  if (parsed.domain) rows = rows.filter((r) => r.landingDomain === parsed.domain);
+  rows.sort((a, b) => {
+    const av = getSortValue(a, col);
+    const bv = getSortValue(b, col);
+    return order === 'asc' ? av - bv : bv - av;
+  });
+
+  // Server pagination on payload rows (payload already caps by row count).
+  const totalRows = rows.length;
+  const paged = rows.slice((parsed.page - 1) * parsed.pageSize, parsed.page * parsed.pageSize);
+
+  return (
+    <div className="space-y-4">
+      <TrackPageView action="analytics-hub.top-projects.view" />
+
+      <section className="rounded-xl border border-dash-border bg-dash-panel p-5">
+        <div className="text-xs text-dash-muted uppercase tracking-wide">
+          Top Projects · Mode {w11.mode === 'DETAIL_REF' ? 'DETAIL (per-ref)' : 'AGGREGATE (per-domain)'}
+        </div>
+        <div className="mt-2 text-sm text-dash-muted">
+          Toggle mode qua URL: <code>?tp_mode=agg</code> hoặc <code>?tp_mode=detail</code>.
+          Aggregate luôn USD (H2).
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-dash-border bg-dash-panel p-4 overflow-x-auto">
+        <table className="min-w-full text-sm">
+          <thead>
+            <tr className="border-b border-dash-border text-dash-muted text-xs uppercase tracking-wide">
+              <th className="text-left px-2 py-2">Domain</th>
+              <th className="text-left px-2 py-2">RefCodes</th>
+              <th className="text-right px-2 py-2">Commission (USD)</th>
+              <th className="text-right px-2 py-2">Total Pay (USD)</th>
+              <th className="text-right px-2 py-2">Total Ads (USD)</th>
+              <th className="text-right px-2 py-2">ROI-1</th>
+              <th className="text-right px-2 py-2">Net Profit (USD)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {paged.map((r) => (
+              <tr key={r.key} className="border-b border-dash-border last:border-0">
+                <td className="text-left px-2 py-1.5">{r.landingDomain}</td>
+                <td className="text-left px-2 py-1.5 text-[11px] text-dash-muted">{r.refCodes.slice(0, 3).join(', ')}{r.refCodes.length > 3 ? ` +${r.refCodes.length - 3}` : ''}</td>
+                <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.commissionUsd)}</td>
+                <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.totalPayUsd)}</td>
+                <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.totalAdsUsd)}</td>
+                <td className="text-right px-2 py-1.5 tabular-nums">{(r.roi1 * 100).toFixed(2)}%</td>
+                <td className={`text-right px-2 py-1.5 tabular-nums font-semibold ${r.pnlUsd >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  {fmtUsd(r.pnlUsd)}
+                </td>
+              </tr>
+            ))}
+            {paged.length === 0 ? (
+              <tr><td colSpan={7} className="text-center px-2 py-6 text-dash-muted italic">Chưa có project trong scope.</td></tr>
+            ) : null}
+          </tbody>
+        </table>
+        <PaginationControl page={parsed.page} pageSize={parsed.pageSize} totalRows={totalRows} />
+      </section>
+    </div>
+  );
+}
+
+function getSortValue(r: { pnlUsd: number; totalPayUsd: number; totalAdsUsd: number; commissionUsd: number; roi1: number }, col: string): number {
+  switch (col) {
+    case 'totalPayUsd': return r.totalPayUsd;
+    case 'totalAdsUsd': return r.totalAdsUsd;
+    case 'commissionUsd': return r.commissionUsd;
+    case 'roi1': return r.roi1;
+    default: return r.pnlUsd;
+  }
+}

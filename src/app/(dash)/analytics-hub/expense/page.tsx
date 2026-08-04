@@ -1,0 +1,123 @@
+// Analytics Hub · Expense tab (RSC · Phase B).
+// Header chip breakdown from payload.w13_expense. List body Expense (workspace-scope).
+
+import { requireSession } from '@/lib/auth';
+import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
+import { isTimeframe, type Timeframe, resolveTimeframe } from '@/lib/dashboard/timeframe';
+import { redirect } from 'next/navigation';
+import { readWorkspaceCookie } from '@/lib/workspace';
+import { prisma } from '@/lib/db';
+import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
+import { resolveSort } from '@/lib/analytics/whitelist-sort';
+import { fmtUsd, fmtDate } from '../_components/format';
+import CurrencyCell from '../_components/CurrencyCell';
+import PaginationControl from '../_components/PaginationControl';
+import TrackPageView from '../_components/TrackPageView';
+
+export const dynamic = 'force-dynamic';
+
+type PgProps = { searchParams: Promise<Record<string, string | string[] | undefined>>; };
+
+export default async function ExpensePage({ searchParams }: PgProps) {
+  const session = await requireSession();
+  const spRaw = await searchParams;
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(spRaw)) if (typeof v === 'string') sp.set(k, v);
+  const parsed = parseDeepLink('expense', sp);
+  const tf: Timeframe = isTimeframe(parsed.tf) ? parsed.tf : '4W';
+
+  let payload;
+  try { payload = await fetchDashboardData(session, tf, 'AGGREGATE_DOMAIN'); }
+  catch (e) { if (e instanceof MembershipInactiveError) redirect('/limbo'); throw e; }
+
+  const range = resolveTimeframe(tf);
+  const activeWs = session.isSystem ? null : await readWorkspaceCookie();
+
+  const { col, order } = resolveSort('expense', parsed.sort, parsed.order);
+  const where = {
+    date: { gte: range.from, lte: range.to },
+    ...(activeWs ? { workspaceId: activeWs } : {}),
+    ...(parsed.category ? { category: parsed.category } : {}),
+    // FIX-P2 IDOR guard: employee param filters via createdById; not workspace-cross safe
+    // for MEMBER — but Expense schema has no assignee, only createdById; keep as filter.
+    ...(parsed.employee ? { createdById: Number(parsed.employee) } : {}),
+  };
+
+  const orderBy = col === 'spendDate' ? { date: order } : col === 'category' ? { category: order } : col === 'employee' ? { createdById: order } : { amountUsd: order };
+
+  const [rows, totalRows] = await Promise.all([
+    prisma.expense.findMany({
+      where,
+      select: {
+        id: true, date: true, category: true, description: true,
+        amount: true, currency: true, amountUsd: true,
+        paidBy: true, createdById: true, note: true,
+      },
+      orderBy,
+      take: parsed.pageSize,
+      skip: (parsed.page - 1) * parsed.pageSize,
+    }),
+    prisma.expense.count({ where }),
+  ]);
+
+  const w13 = payload.w13_expense;
+
+  return (
+    <div className="space-y-4">
+      <TrackPageView action="analytics-hub.expense.view" />
+
+      <section className="rounded-xl border border-dash-border bg-dash-panel p-5">
+        <div className="text-xs text-dash-muted uppercase tracking-wide">Expense · Hero (USD, aggregate)</div>
+        <div className="mt-2 text-3xl font-semibold tabular-nums text-dash-ink-strong">{fmtUsd(w13.totalUsd)}</div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {w13.byCategory.length === 0 ? (
+            <span className="text-sm text-dash-muted italic">Chưa có expense entry.</span>
+          ) : w13.byCategory.map((c) => (
+            <span
+              key={c.category}
+              className="inline-flex items-center gap-2 rounded-full border border-dash-border bg-dash-panel-alt px-3 py-1 text-xs"
+            >
+              <span className="text-dash-muted">{c.category}</span>
+              <span className="text-dash-ink-strong font-medium tabular-nums">{fmtUsd(c.usd)}</span>
+              <span className="text-dash-muted">·</span>
+              <span className="text-dash-muted tabular-nums">{(c.ratio * 100).toFixed(0)}%</span>
+            </span>
+          ))}
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-dash-border bg-dash-panel p-4 overflow-x-auto">
+        <table className="min-w-full text-sm">
+          <thead>
+            <tr className="border-b border-dash-border text-dash-muted text-xs uppercase tracking-wide">
+              <th className="text-left px-2 py-2">Date</th>
+              <th className="text-left px-2 py-2">Category</th>
+              <th className="text-left px-2 py-2">Description</th>
+              <th className="text-left px-2 py-2">Paid By</th>
+              <th className="text-right px-2 py-2">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id} className="border-b border-dash-border last:border-0">
+                <td className="text-left px-2 py-1.5 tabular-nums">{fmtDate(r.date)}</td>
+                <td className="text-left px-2 py-1.5">{r.category}</td>
+                <td className="text-left px-2 py-1.5">{r.description}</td>
+                <td className="text-left px-2 py-1.5">{r.paidBy}</td>
+                <CurrencyCell
+                  native={r.amount == null ? null : Number(r.amount)}
+                  usd={r.amountUsd == null ? null : Number(r.amountUsd)}
+                  currency={r.currency}
+                />
+              </tr>
+            ))}
+            {rows.length === 0 ? (
+              <tr><td colSpan={5} className="text-center px-2 py-6 text-dash-muted italic">Không có expense entry khớp filter.</td></tr>
+            ) : null}
+          </tbody>
+        </table>
+        <PaginationControl page={parsed.page} pageSize={parsed.pageSize} totalRows={totalRows} />
+      </section>
+    </div>
+  );
+}

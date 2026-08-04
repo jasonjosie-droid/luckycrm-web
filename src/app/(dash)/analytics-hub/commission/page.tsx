@@ -1,0 +1,145 @@
+// Analytics Hub · Commission tab (RSC · Phase B).
+// Header KPI = payload.hero.w6 (verbatim from dashboard cache · RULE-9).
+// List body: CommissionEntry LEFT JOIN AffiliateOffer, filter gateway/cid/refCode/domain.
+// Sort whitelist: entryDate/grossAmount/gateway/refCode/domain. Default entryDate DESC.
+
+import { requireSession } from '@/lib/auth';
+import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
+import { isTimeframe, type Timeframe, resolveTimeframe } from '@/lib/dashboard/timeframe';
+import { redirect } from 'next/navigation';
+import { visibleCidList } from '@/lib/access';
+import { prisma } from '@/lib/db';
+import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
+import { resolveSort } from '@/lib/analytics/whitelist-sort';
+import { fmtUsd, fmtDate } from '../_components/format';
+import CurrencyCell from '../_components/CurrencyCell';
+import PaginationControl from '../_components/PaginationControl';
+import TrackPageView from '../_components/TrackPageView';
+
+export const dynamic = 'force-dynamic';
+
+type PgProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function CommissionPage({ searchParams }: PgProps) {
+  const session = await requireSession();
+  const spRaw = await searchParams;
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(spRaw)) if (typeof v === 'string') sp.set(k, v);
+  const parsed = parseDeepLink('commission', sp);
+  const tf: Timeframe = isTimeframe(parsed.tf) ? parsed.tf : '4W';
+
+  let payload;
+  try { payload = await fetchDashboardData(session, tf, 'AGGREGATE_DOMAIN'); }
+  catch (e) { if (e instanceof MembershipInactiveError) redirect('/limbo'); throw e; }
+
+  const range = resolveTimeframe(tf);
+  const visibleCids = await visibleCidList(session);
+  const { col, order } = resolveSort('commission', parsed.sort, parsed.order);
+
+  // Sort col mapping to Prisma field.
+  const ceOrderMap: Record<string, 'entryDate' | 'grossAmount' | 'gatewayType'> = {
+    entryDate: 'entryDate',
+    grossAmount: 'grossAmount',
+    gateway: 'gatewayType',
+  };
+  const aoOrderMap: Record<string, 'refCode' | 'landingDomain'> = {
+    refCode: 'refCode',
+    domain: 'landingDomain',
+  };
+
+  const where = {
+    entryDate: { gte: range.from, lte: range.to },
+    ...(visibleCids ? { OR: [{ matchedCid: { in: visibleCids } }, { matchedCid: null }] } : {}),
+    ...(parsed.gateway ? { gatewayType: parsed.gateway } : {}),
+    ...(parsed.cid ? { matchedCid: parsed.cid } : {}),
+    ...((parsed.refCode || parsed.domain)
+      ? {
+          offer: {
+            ...(parsed.refCode ? { refCode: parsed.refCode } : {}),
+            ...(parsed.domain ? { landingDomain: parsed.domain } : {}),
+          },
+        }
+      : {}),
+  } as const;
+
+  const orderBy = ceOrderMap[col]
+    ? [{ [ceOrderMap[col]]: order }]
+    : aoOrderMap[col]
+    ? [{ offer: { [aoOrderMap[col]]: order } }]
+    : [{ entryDate: 'desc' as const }];
+
+  const [rows, totalRows] = await Promise.all([
+    prisma.commissionEntry.findMany({
+      where,
+      select: {
+        id: true,
+        entryDate: true,
+        gatewayType: true,
+        grossAmount: true,
+        currency: true,
+        matchedCid: true,
+        offer: { select: { offerName: true, refCode: true, landingDomain: true, affiliateNetwork: true } },
+      },
+      orderBy,
+      take: parsed.pageSize,
+      skip: (parsed.page - 1) * parsed.pageSize,
+    }),
+    prisma.commissionEntry.count({ where }),
+  ]);
+
+  const w6 = payload.hero.w6;
+
+  return (
+    <div className="space-y-4">
+      <TrackPageView action="analytics-hub.commission.view" />
+
+      <section className="rounded-xl border border-dash-border bg-dash-panel p-5">
+        <div className="text-xs text-dash-muted uppercase tracking-wide">Commission · Hero (USD)</div>
+        <div className="mt-2 text-3xl font-semibold tabular-nums text-dash-ink-strong">{fmtUsd(w6.commissionUsd)}</div>
+        <div className="mt-1 text-sm text-dash-muted">
+          ROI-1 avg {(w6.roi1Avg * 100).toFixed(2)}% · Δ30d {w6.delta30dPct.toFixed(2)}%
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-dash-border bg-dash-panel p-4 overflow-x-auto">
+        <table className="min-w-full text-sm">
+          <thead>
+            <tr className="border-b border-dash-border text-dash-muted text-xs uppercase tracking-wide">
+              <th className="text-left px-2 py-2">Date</th>
+              <th className="text-left px-2 py-2">Gateway</th>
+              <th className="text-left px-2 py-2">Offer / RefCode</th>
+              <th className="text-left px-2 py-2">CID</th>
+              <th className="text-right px-2 py-2">Gross</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id} className="border-b border-dash-border last:border-0">
+                <td className="text-left px-2 py-1.5 tabular-nums">{fmtDate(r.entryDate)}</td>
+                <td className="text-left px-2 py-1.5">{r.gatewayType ?? '—'}</td>
+                <td className="text-left px-2 py-1.5">
+                  <div className="text-dash-ink">{r.offer?.offerName ?? '—'}</div>
+                  <div className="text-[11px] text-dash-muted">
+                    {r.offer?.refCode ?? '—'} · {r.offer?.landingDomain ?? '—'}
+                  </div>
+                </td>
+                <td className="text-left px-2 py-1.5 tabular-nums">{r.matchedCid ?? '—'}</td>
+                <CurrencyCell
+                  native={r.grossAmount == null ? null : Number(r.grossAmount)}
+                  usd={r.currency === 'USD' && r.grossAmount != null ? Number(r.grossAmount) : null}
+                  currency={r.currency}
+                />
+              </tr>
+            ))}
+            {rows.length === 0 ? (
+              <tr><td colSpan={5} className="text-center px-2 py-6 text-dash-muted italic">Không có entry khớp filter.</td></tr>
+            ) : null}
+          </tbody>
+        </table>
+        <PaginationControl page={parsed.page} pageSize={parsed.pageSize} totalRows={totalRows} />
+      </section>
+    </div>
+  );
+}

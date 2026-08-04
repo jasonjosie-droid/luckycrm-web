@@ -10,6 +10,14 @@ import { rateLimitCheck, ipFromHeaders } from '@/lib/rate-limit';
 // hops + browser back/forward but blocks a spammy loop.
 const ALLOWED_ACTIONS = new Set([
   'dashboard.view',
+  // Analytics Hub Phase B · FIX-P5 · one action per tab (7).
+  'analytics-hub.net-profit.view',
+  'analytics-hub.commission.view',
+  'analytics-hub.total-pay.view',
+  'analytics-hub.total-ads.view',
+  'analytics-hub.budget-ring.view',
+  'analytics-hub.expense.view',
+  'analytics-hub.top-projects.view',
 ]);
 
 export async function POST(req: NextRequest) {

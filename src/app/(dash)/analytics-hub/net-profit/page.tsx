@@ -1,19 +1,281 @@
-// Analytics Hub · net-profit · Phase A STUB (per PLAN §5.A.2 "blank page tạm").
-// Real content lands in Phase B (4-tile FourTile + WaterfallChart + Explain
-// Dialog + list body per DATA_CONTRACT §7.1). Phase A only needs the route
-// to exist so the /analytics-hub → /analytics-hub/net-profit redirect (D18)
-// has a valid destination and the shared shell (TabBar/TimeframePill/Export)
-// renders for visual QA.
+// Analytics Hub · Net Profit tab (RSC · Phase B).
+// D26 · 4-tile FourTile (Cash P&L / Accrual P&L / Threshold Advantage / Matrix 2×2)
+//     + Waterfall breakdown + Explain Dialog (MDX) + Header KPI from dashboard payload.
+// R14 · does NOT wrap children in unstable_cache. fetchDashboardData owns the
+//       shared cache boundary; four-tile compute uses Prisma direct with
+//       pre-resolved visibleAccountsFilter (hoisted in this RSC).
+
+import { requireSession } from '@/lib/auth';
+import {
+  fetchDashboardData,
+  MembershipInactiveError,
+} from '@/lib/dashboard/fetch-data';
+import { isTimeframe, type Timeframe, resolveTimeframe, ymdVN } from '@/lib/dashboard/timeframe';
+import { redirect } from 'next/navigation';
+import { visibleAccountsFilter } from '@/lib/access';
+import { prisma } from '@/lib/db';
+import {
+  computeCashPnl,
+  computeAccrualPnl,
+  computeThresholdAdvantage,
+  computeProjectHealthMatrix,
+} from '@/lib/analytics/four-tile';
+import { sumPeriodDiff, pickPrevBaseline, type PeriodDiffAccount } from '@/lib/analytics/period-diff';
+import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
+import { fmtUsd, fmtPctSigned, fmtDeltaUsd } from '../_components/format';
+import TrackPageView from '../_components/TrackPageView';
+import FourTile from './_components/FourTile';
+import WaterfallChart from './_components/WaterfallChart';
+import ExplainButton from './_components/ExplainButton';
+import DataHealthBanner from '../_components/DataHealthBanner';
 
 export const dynamic = 'force-dynamic';
 
-export default function NetProfitStub() {
+type PgProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function NetProfitPage({ searchParams }: PgProps) {
+  const session = await requireSession();
+  const spRaw = await searchParams;
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(spRaw)) {
+    if (typeof v === 'string') sp.set(k, v);
+  }
+  const parsed = parseDeepLink('net-profit', sp);
+  const tf: Timeframe = isTimeframe(parsed.tf) ? parsed.tf : '4W';
+
+  // Header KPI from dashboard payload (RULE-9 · verbatim reuse).
+  let payload;
+  try {
+    payload = await fetchDashboardData(session, tf, 'AGGREGATE_DOMAIN');
+  } catch (e) {
+    if (e instanceof MembershipInactiveError) redirect('/limbo');
+    throw e;
+  }
+  const w5 = payload.hero.w5;
+
+  // 4-tile compute — Prisma direct, reveal-aware, session hoisted outside cache.
+  const filter = await visibleAccountsFilter(session);
+  const range = resolveTimeframe(tf);
+  const fromDate = new Date(range.from + 'T00:00:00+07:00');
+  const toDate = new Date(range.to + 'T23:59:59+07:00');
+
+  // (A) Visible accounts current lifetime values.
+  const accounts = await prisma.googleAdsAccount.findMany({
+    where: {
+      AND: [
+        filter,
+        parsed.domain ? { campaigns: { some: { primaryDomain: parsed.domain } } } : {},
+      ],
+    },
+    select: {
+      id: true,
+      paymentsTotalUsd: true,
+      spendTotalUsd: true,
+      taxAmountUsd: true,
+      feeAmountUsd: true,
+    },
+    take: 500,
+  });
+  const accountIds = accounts.map((a) => a.id);
+
+  // (B) Fetch prev baseline snapshots for the visible CIDs (capturedAt <= from).
+  const prevSnapshots = accountIds.length > 0
+    ? await prisma.billingSnapshot.findMany({
+        where: {
+          accountId: { in: accountIds },
+          capturedAt: { lte: fromDate },
+        },
+        select: { accountId: true, capturedAt: true, totalSpendAmountUsd: true },
+      })
+    : [];
+
+  const prevByAcc = new Map<number, { capturedAt: Date; totalSpendAmountUsd: number | null }[]>();
+  for (const s of prevSnapshots) {
+    const list = prevByAcc.get(s.accountId) ?? [];
+    list.push({
+      capturedAt: s.capturedAt,
+      totalSpendAmountUsd: s.totalSpendAmountUsd == null ? null : Number(s.totalSpendAmountUsd),
+    });
+    prevByAcc.set(s.accountId, list);
+  }
+
+  const diffRows: PeriodDiffAccount[] = accounts.map((a) => ({
+    accountId: a.id,
+    currCashUsd: a.paymentsTotalUsd == null ? 0 : Number(a.paymentsTotalUsd),
+    currAdsUsd: a.spendTotalUsd == null ? 0 : Number(a.spendTotalUsd),
+    prevBaselineUsd: pickPrevBaseline(prevByAcc.get(a.id) ?? [], fromDate),
+  }));
+  const period = sumPeriodDiff(diffRows);
+
+  // (C) taxFee — schema gap · Jason Option A · lifetime as-is (feature-debt loud in ship report).
+  const taxFeeUsd = accounts.reduce(
+    (s, a) => s + (a.taxAmountUsd == null ? 0 : Number(a.taxAmountUsd))
+              + (a.feeAmountUsd == null ? 0 : Number(a.feeAmountUsd)),
+    0,
+  );
+
+  // (D) Commission period (USD) — reuse dashboard payload aggregate (H2 · Hero luôn USD).
+  //     Header KPI hero.w5 uses same range. Refetch scoped by refCode/domain if deep-link narrows.
+  let commissionUsd = w5.breakdown.commissionUsd;
+  let opCostUsd = w5.breakdown.opCostUsd;
+
+  if (parsed.refCode || parsed.domain) {
+    // Deep-link scope reduction — refetch with filter.
+    const commRows = await prisma.commissionEntry.findMany({
+      where: {
+        entryDate: { gte: range.from, lte: range.to },
+        currency: 'USD',
+        offer: {
+          ...(parsed.refCode ? { refCode: parsed.refCode } : {}),
+          ...(parsed.domain ? { landingDomain: parsed.domain } : {}),
+        },
+      },
+      select: { grossAmount: true },
+      take: 5000,
+    });
+    commissionUsd = commRows.reduce(
+      (s, r) => s + (r.grossAmount == null ? 0 : Number(r.grossAmount)),
+      0,
+    );
+    // Expense not per-refCode/domain — keep payload value (workspace scope).
+    opCostUsd = w5.breakdown.opCostUsd;
+  }
+
+  const cashPnlUsd = computeCashPnl({
+    commissionUsd,
+    totalPayUsd: period.totalPayUsd,
+    taxFeeUsd,
+    opCostUsd,
+  });
+  const accrualPnlUsd = computeAccrualPnl({
+    commissionUsd,
+    totalAdsUsd: period.totalAdsUsd,
+    taxFeeUsd,
+    opCostUsd,
+  });
+  const advantage = computeThresholdAdvantage({
+    totalAdsUsd: period.totalAdsUsd,
+    totalPayUsd: period.totalPayUsd,
+  });
+
+  // (E) Per-refCode matrix — aggregate per offer.refCode via DailyRollupByOffer.
+  const rollup = accountIds.length > 0
+    ? await prisma.dailyRollupByOffer.findMany({
+        where: {
+          date: { gte: range.from, lte: range.to },
+        },
+        select: {
+          affiliateOfferId: true,
+          costUsd: true,
+          commissionUsd: true,
+        },
+        take: 5000,
+      })
+    : [];
+  const offerIds = Array.from(new Set(rollup.map((r) => r.affiliateOfferId)));
+  const offers = offerIds.length
+    ? await prisma.affiliateOffer.findMany({
+        where: { id: { in: offerIds }, refCode: { not: null } },
+        select: { id: true, refCode: true, landingDomain: true },
+      })
+    : [];
+  const offerMap = new Map(offers.map((o) => [o.id, o]));
+
+  type Agg = { cash: number; accrual: number };
+  const perRef = new Map<string, Agg>();
+  for (const r of rollup) {
+    const o = offerMap.get(r.affiliateOfferId);
+    if (!o || !o.refCode) continue;
+    if (parsed.domain && o.landingDomain !== parsed.domain) continue;
+    if (parsed.refCode && o.refCode !== parsed.refCode) continue;
+    const key = o.refCode;
+    const cur = perRef.get(key) ?? { cash: 0, accrual: 0 };
+    const cost = r.costUsd == null ? 0 : Number(r.costUsd);
+    const comm = r.commissionUsd == null ? 0 : Number(r.commissionUsd);
+    // Per-refCode approximation: cash pnl = comm - cost; accrual pnl = comm - cost.
+    // (Same value both because DailyRollupByOffer only carries costUsd, not diff.)
+    cur.cash += comm - cost;
+    cur.accrual += comm - cost;
+    perRef.set(key, cur);
+  }
+  const matrixInput = Array.from(perRef.entries()).map(([refCode, a]) => ({
+    refCode, cashPnlUsd: a.cash, accrualPnlUsd: a.accrual,
+  }));
+  const matrix = computeProjectHealthMatrix(matrixInput);
+
   return (
-    <div className="rounded-xl border border-dash-border bg-dash-panel p-6 text-center">
-      <div className="text-lg font-semibold text-dash-ink-strong mb-1">Net Profit</div>
-      <div className="text-sm text-dash-muted">
-        Phase A shell shipped — 4-tile + waterfall + Explain Dialog nội dung sẽ ship trong Phase B.
-      </div>
+    <div className="space-y-5">
+      <TrackPageView action="analytics-hub.net-profit.view" />
+
+      {/* Header KPI + Explain */}
+      <section className="rounded-xl border border-dash-border bg-dash-panel p-5">
+        <div className="flex items-start justify-between gap-3 flex-wrap">
+          <div>
+            <div className="text-xs text-dash-muted uppercase tracking-wide flex items-center gap-2">
+              Net Profit · Hero (USD, aggregate)
+              <ExplainButton />
+            </div>
+            <div className="mt-2 text-3xl font-semibold tabular-nums text-dash-ink-strong">
+              {fmtUsd(w5.netProfitUsd)}
+            </div>
+            <div className="mt-1 text-sm text-dash-muted">
+              Margin {fmtPctSigned(w5.marginPct)} · Δ30d {fmtDeltaUsd(w5.delta30dUsd)}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <DataHealthBanner
+        staleCount={payload.dataHealth.commissionEntriesNonUsd + payload.dataHealth.expenseEntriesNonUsd}
+      />
+
+      <FourTile
+        cashPnlUsd={cashPnlUsd}
+        accrualPnlUsd={accrualPnlUsd}
+        advantage={advantage}
+        matrix={matrix}
+      />
+
+      <WaterfallChart
+        commissionUsd={commissionUsd}
+        totalPayUsd={period.totalPayUsd}
+        totalAdsUsd={period.totalAdsUsd}
+        taxFeeUsd={taxFeeUsd}
+        opCostUsd={opCostUsd}
+        cashPnlUsd={cashPnlUsd}
+        accrualPnlUsd={accrualPnlUsd}
+      />
+
+      {/* Monthly P&L breakdown (from payload) */}
+      <section className="rounded-xl border border-dash-border bg-dash-panel p-4 overflow-x-auto">
+        <div className="text-sm font-semibold text-dash-ink-strong mb-3">Monthly P&L (7 tháng gần nhất)</div>
+        <table className="min-w-full text-sm">
+          <thead>
+            <tr className="border-b border-dash-border text-dash-muted text-xs uppercase tracking-wide">
+              <th className="text-left px-2 py-2">Month</th>
+              <th className="text-right px-2 py-2">Commission</th>
+              <th className="text-right px-2 py-2">Total Pay</th>
+              <th className="text-right px-2 py-2">OpCost</th>
+              <th className="text-right px-2 py-2">Net Profit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {payload.w8_monthlyPL.map((m) => (
+              <tr key={m.month} className="border-b border-dash-border last:border-0">
+                <td className="text-left px-2 py-1.5 tabular-nums">{m.month}</td>
+                <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(m.commissionUsd)}</td>
+                <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(m.totalPayUsd)}</td>
+                <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(m.opCostUsd)}</td>
+                <td className={`text-right px-2 py-1.5 tabular-nums font-semibold ${m.netProfitUsd >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  {fmtUsd(m.netProfitUsd)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
     </div>
   );
 }
