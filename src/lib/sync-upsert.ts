@@ -3,6 +3,7 @@ import { normalizeCid, computeAccountStatus } from './cid';
 import { evaluateAccount } from './alerts/engine';
 import { emitEvent } from './event-bus';
 import { fetchWiseRate } from './util/wise-currency';
+import { invalidateDashboardBroad } from './dashboard/cache-invalidator';
 
 // billings-usd (2026-08-02) · Historical USD lock helper.
 // Called from sync-upsert per-account. Priority:
@@ -775,6 +776,14 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         data: { deviceId, cid, source: item.source, status: 'ERROR', errorMessage: (err as Error).message },
       }).catch(() => {});
     }
+  }
+
+  // Dashboard v1 patch P13 · LPP sync batch (and close-book reveal hook,
+  // which lives inside this same envelope loop) touches CID counts / spend /
+  // reveal-set → invalidate broad dashboard cache so next dashboard read
+  // reflects the new state without waiting for the 5-min TTL.
+  if (upsertedAccounts > 0 || upsertedCampaigns > 0) {
+    invalidateDashboardBroad();
   }
 
   return {

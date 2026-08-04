@@ -1,0 +1,816 @@
+// Dashboard v1 Phase B · main aggregator (PLAN §6.B.1).
+// Reveal-aware (RULE-1) · viewmode-aware (RULE-4) · membership-gated (RULE-12)
+// · cached with per-user tag (RULE-8 · F4) · timeframe TZ VN (RULE-11)
+// · per-query timeout wrapper (patch P15) · MEMBER v1 scope (D17).
+//
+// All aggregate compute stays server-side (RULE-9). USD frozen (RULE-2) —
+// dashboard reads `*Usd` fields, never fetches Wise live.
+
+import { unstable_cache } from 'next/cache';
+import { prisma } from '../db';
+import { getEffectiveRole, type Session } from '../auth';
+import { readWorkspaceCookie } from '../workspace';
+import { getViewMode, type ViewMode } from '../view-mode';
+import { getSystemRootWorkspaceId } from '../lpp-auth';
+import { visibleAccountsFilter, visibleCidList, visibleEmployeesFilter } from '../access';
+import { computeBudgetTerms, computeRoiTerms, aggregateByGateway, num } from './compute-metrics';
+import { withTimeoutFallback } from './query-timeout';
+import { resolveTimeframe, previousRange, ymdVN, type Timeframe, type TimeframeRange } from './timeframe';
+import {
+  DASHBOARD_V1_BROAD_TAG,
+  dashboardV1UserTag,
+} from './cache-invalidator';
+import type {
+  DashboardV1Payload,
+  DashboardRole,
+  GatewayBucket,
+  MonthlyPLRow,
+  ExpenseChip,
+  SideTask,
+  CidRiskRow,
+  NewProjectRow,
+  TeamActivityRow,
+  TopProjectRow,
+  TopProjectsMode,
+  StrategyMatrixBlock,
+} from './types';
+
+export class MembershipInactiveError extends Error {
+  constructor() {
+    super('MEMBERSHIP_INACTIVE');
+    this.name = 'MembershipInactiveError';
+  }
+}
+
+type Ctx = {
+  session: Session;
+  role: DashboardRole;
+  viewMode: ViewMode;
+  activeWs: number | null;
+  workspaceIds: number[]; // for workspace-owned tables (Commission/Expense/Offer/Program)
+  timeframe: Timeframe;
+  range: TimeframeRange;
+  prev: TimeframeRange;
+  tpMode: TopProjectsMode;
+};
+
+function coerceRole(raw: string | null): DashboardRole {
+  if (raw === 'SYSTEM' || raw === 'FOUNDER' || raw === 'LEADER' || raw === 'MEMBER') return raw;
+  if (raw === 'OWNER') return 'FOUNDER';
+  if (raw === 'ADMIN' || raw === 'MANAGER') return 'LEADER';
+  return 'MEMBER';
+}
+
+async function resolveWorkspaceIds(session: Session, viewMode: ViewMode, activeWs: number | null): Promise<number[]> {
+  if (session.isSystem) {
+    if (viewMode === 'all') return []; // sentinel · empty means "no filter"
+    const root = await getSystemRootWorkspaceId();
+    return root ? [root] : [];
+  }
+  return activeWs ? [activeWs] : [];
+}
+
+// Compose a Prisma workspaceId filter for tables whose reveal semantics are
+// workspace-owned (Commission/Expense/Offer/Program/DailyRollup*). Empty array
+// (from SYSTEM viewmode='all') resolves to no scoping.
+function wsFilter(ctx: Ctx): { workspaceId: { in: number[] } } | Record<string, never> {
+  return ctx.workspaceIds.length ? { workspaceId: { in: ctx.workspaceIds } } : {};
+}
+
+async function buildContext(
+  session: Session,
+  timeframe: Timeframe,
+  tpMode: TopProjectsMode,
+): Promise<Ctx> {
+  // RULE-12 · membership gate. `access.ts::workspaceScopeFilter` already blocks
+  // downstream reads for revoked users but we want an explicit 403 rather than
+  // an all-zeros dashboard.
+  const activeWs = session.isSystem ? null : await readWorkspaceCookie();
+  if (!session.isSystem) {
+    if (!activeWs) throw new MembershipInactiveError();
+    const membership = await prisma.membership.findUnique({
+      where: { userId_workspaceId: { userId: session.sub, workspaceId: activeWs } },
+      select: { id: true },
+    });
+    if (!membership) throw new MembershipInactiveError();
+  }
+
+  const { wsRole } = await getEffectiveRole(session);
+  const role = coerceRole(wsRole);
+  const viewMode = await getViewMode(session);
+  const workspaceIds = await resolveWorkspaceIds(session, viewMode, activeWs);
+
+  const range = resolveTimeframe(timeframe);
+  const prev = previousRange(range);
+
+  return { session, role, viewMode, activeWs, workspaceIds, timeframe, range, prev, tpMode };
+}
+
+function buildCacheKey(ctx: Ctx): string[] {
+  return [
+    'dash-v1',
+    `u${ctx.session.sub}`,
+    `r${ctx.role}`,
+    `w${ctx.activeWs ?? 0}`,
+    `vm${ctx.viewMode}`,
+    `tf${ctx.timeframe}`,
+    `tp${ctx.tpMode}`,
+  ];
+}
+
+// ─── Widget query slices ─────────────────────────────────────────────────
+
+async function queryVisibleAccounts(ctx: Ctx) {
+  const filter = await visibleAccountsFilter(ctx.session);
+  return withTimeoutFallback(
+    (tx) => tx.googleAdsAccount.findMany({
+      where: filter,
+      select: {
+        id: true, cid: true, currency: true, computedStatus: true, status: true,
+        workspaceId: true,
+        loginEmail: { select: { loginEmail: true } },
+        balanceAmount: true, balanceAmountUsd: true,
+        paymentsTotalUsd: true, spendTotalUsd: true, netCostUsd: true,
+        taxAmountUsd: true, feeAmountUsd: true,
+      },
+      take: 500,
+    }),
+    [] as Array<{
+      id: number; cid: string; currency: string | null;
+      computedStatus: string | null; status: string | null;
+      workspaceId: number | null;
+      loginEmail: { loginEmail: string } | null;
+      balanceAmount: unknown; balanceAmountUsd: unknown;
+      paymentsTotalUsd: unknown; spendTotalUsd: unknown; netCostUsd: unknown;
+      taxAmountUsd: unknown; feeAmountUsd: unknown;
+    }>,
+  );
+}
+
+type VisibleAcc = Awaited<ReturnType<typeof queryVisibleAccounts>>[number];
+
+function sumUsdBucket(accs: VisibleAcc[], key: 'paymentsTotalUsd' | 'spendTotalUsd' | 'taxAmountUsd' | 'feeAmountUsd'): number {
+  return accs.reduce((s, a) => s + num(a[key]), 0);
+}
+
+async function queryCommissionForPeriod(ctx: Ctx, range: TimeframeRange, visibleCids: string[] | null) {
+  const fromYmd = ymdVN(new Date(range.from));
+  const toYmd = ymdVN(new Date(range.to));
+  return withTimeoutFallback(
+    (tx) => tx.commissionEntry.findMany({
+      where: {
+        ...wsFilter(ctx),
+        entryDate: { gte: fromYmd, lte: toYmd },
+        ...(visibleCids ? { OR: [{ matchedCid: { in: visibleCids } }, { matchedCid: null }] } : {}),
+      },
+      select: {
+        grossAmount: true, currency: true, gatewayType: true, gatewayFee: true, gatewayFeeUsd: true,
+      },
+      take: 5000,
+    }),
+    [],
+  );
+}
+
+type CommissionRow = Awaited<ReturnType<typeof queryCommissionForPeriod>>[number];
+
+// Convert commission grossAmount → USD. Only rows with currency='USD' are
+// counted directly; non-USD entries default to 0 for the aggregate because
+// CommissionEntry has no per-row rate column. Doc gap tracked in ship report.
+function commissionRowUsd(r: CommissionRow): number {
+  if ((r.currency || '').toUpperCase() === 'USD') return num(r.grossAmount);
+  return 0;
+}
+function gatewayFeeUsd(r: CommissionRow): number {
+  if (r.gatewayFeeUsd != null) return num(r.gatewayFeeUsd);
+  if ((r.currency || '').toUpperCase() === 'USD' && r.gatewayFee != null) return num(r.gatewayFee);
+  return 0;
+}
+
+async function queryExpenseTotals(ctx: Ctx, range: TimeframeRange) {
+  const fromYmd = ymdVN(new Date(range.from));
+  const toYmd = ymdVN(new Date(range.to));
+  return withTimeoutFallback(
+    (tx) => tx.expense.findMany({
+      where: { ...wsFilter(ctx), date: { gte: fromYmd, lte: toYmd } },
+      select: { amount: true, amountUsd: true, currency: true, category: true },
+      take: 5000,
+    }),
+    [],
+  );
+}
+
+type ExpenseRow = Awaited<ReturnType<typeof queryExpenseTotals>>[number];
+
+function expenseRowUsd(r: ExpenseRow): number {
+  if (r.amountUsd != null) return num(r.amountUsd);
+  if ((r.currency || '').toUpperCase() === 'USD') return num(r.amount);
+  return 0;
+}
+
+async function queryAlertsSummary(visibleCids: string[] | null) {
+  const cidFilter = visibleCids ? { relatedCid: { in: visibleCids } } : {};
+  type GroupRow = { severity: string; _count: { _all: number } };
+  const [grouped, top] = await Promise.all([
+    withTimeoutFallback<GroupRow[]>(
+      async (tx) => {
+        const rows = await tx.alert.groupBy({
+          by: ['severity'],
+          where: { status: 'OPEN', ...cidFilter },
+          _count: { _all: true },
+        });
+        return rows as unknown as GroupRow[];
+      },
+      [],
+    ),
+    withTimeoutFallback(
+      (tx) => tx.alert.findMany({
+        where: { status: 'OPEN', ...cidFilter },
+        select: { id: true, relatedCid: true, title: true, message: true, severity: true },
+        orderBy: [{ severity: 'asc' }, { lastSeenAt: 'desc' }],
+        take: 3,
+      }),
+      [] as Array<{ id: number; relatedCid: string | null; title: string; message: string | null; severity: string }>,
+    ),
+  ]);
+  return { grouped, top };
+}
+
+async function querySideTasks(ctx: Ctx) {
+  const empFilter = await visibleEmployeesFilter(ctx.session);
+  const empIds = await withTimeoutFallback(
+    (tx) => tx.employee.findMany({ where: empFilter, select: { id: true, name: true }, take: 500 }),
+    [],
+  );
+  if (empIds.length === 0) return [] as SideTask[];
+  const idMap = new Map(empIds.map((e) => [e.id, e.name]));
+  const tasks = await withTimeoutFallback(
+    (tx) => tx.task.findMany({
+      where: {
+        assignedEmployeeId: { in: empIds.map((e) => e.id) },
+        status: { not: 'DONE' },
+      },
+      select: { id: true, title: true, priority: true, assignedEmployeeId: true, dueDate: true, status: true },
+      orderBy: [{ priority: 'asc' }, { dueDate: 'asc' }],
+      take: 8,
+    }),
+    [],
+  );
+  return tasks.map<SideTask>((t) => ({
+    id: t.id,
+    title: t.title,
+    priority: t.priority === 'HIGH' ? 'HIGH' : t.priority === 'LOW' ? 'LOW' : 'MED',
+    assigneeName: idMap.get(t.assignedEmployeeId ?? -1) ?? '',
+    dueAt: t.dueDate,
+    done: t.status === 'DONE',
+  }));
+}
+
+function maskEmail(email: string | null | undefined, role: DashboardRole): string {
+  if (!email) return '';
+  if (role !== 'MEMBER') return email;
+  // D17 · MEMBER sees loginEmail masked (`s*****01@gmail.com`)
+  const [local, domain] = email.split('@');
+  if (!domain) return '••••••';
+  const head = local.slice(0, 1);
+  const tail = local.slice(-2);
+  return `${head}${'*'.repeat(Math.max(3, local.length - 3))}${tail}@${domain}`;
+}
+
+function riskAccounts(accs: VisibleAcc[], role: DashboardRole): CidRiskRow[] {
+  const dangerStatus = new Set(['LIMITED', 'SUSPENDED', 'PAUSED', 'LOW_BAL', 'DEACTIVE']);
+  const pick: CidRiskRow[] = [];
+  for (const a of accs) {
+    const status = a.computedStatus || a.status || '';
+    const balanceUsd = a.balanceAmountUsd != null ? num(a.balanceAmountUsd) : null;
+    const flag =
+      dangerStatus.has(status) ||
+      (balanceUsd !== null && balanceUsd < 5 && (status === 'ACTIVE' || status === ''));
+    if (!flag) continue;
+    pick.push({
+      cid: a.cid,
+      loginEmail: maskEmail(a.loginEmail?.loginEmail ?? null, role),
+      currency: a.currency || 'UNKNOWN',
+      balanceNative: num(a.balanceAmount),
+      balanceUsd,
+      status: status || 'UNKNOWN',
+      reason: dangerStatus.has(status) ? `Status: ${status}` : `Low balance: $${balanceUsd?.toFixed(2) ?? '?'}`,
+    });
+  }
+  pick.sort((a, b) => {
+    const rank = (r: string) => (r === 'LIMITED' || r === 'SUSPENDED' ? 1 : r === 'PAUSED' ? 2 : 3);
+    const rd = rank(a.status) - rank(b.status);
+    if (rd !== 0) return rd;
+    return (a.balanceUsd ?? Infinity) - (b.balanceUsd ?? Infinity);
+  });
+  return pick.slice(0, 8);
+}
+
+async function queryNewProjects(ctx: Ctx): Promise<NewProjectRow[]> {
+  // AffiliateProgram is not workspace-scoped in schema — same pool for now.
+  const since = new Date(Date.now() - 24 * 3600 * 1000);
+  const rows = await withTimeoutFallback(
+    (tx) => tx.affiliateProgram.findMany({
+      where: { crawledAt: { gte: since }, status: 'active' },
+      select: {
+        id: true, platform: true, name: true, domain: true,
+        commissionType: true, commissionRate: true, currency: true, crawledAt: true,
+      },
+      orderBy: { crawledAt: 'desc' },
+      take: 10,
+    }),
+    [],
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    source: (r.platform || '').toUpperCase(),
+    offerName: r.name,
+    landingDomain: r.domain ?? '',
+    payoutModel: r.commissionType ?? 'UNKNOWN',
+    payoutAmount: r.commissionRate ? Number(r.commissionRate.replace(/[^\d.-]/g, '')) || null : null,
+    currency: r.currency,
+    discoveredAt: r.crawledAt.toISOString(),
+  }));
+}
+
+async function queryTeamActivity(ctx: Ctx): Promise<TeamActivityRow[]> {
+  // Limited to recent sync events tied to visible CIDs — cheap proxy for team
+  // motion without a dedicated activity table.
+  const cids = await visibleCidList(ctx.session);
+  const cidFilter = cids ? { cid: { in: cids } } : {};
+  const since = new Date(Date.now() - 24 * 3600 * 1000);
+  const rows = await withTimeoutFallback(
+    (tx) => tx.syncLog.findMany({
+      where: { ...cidFilter, startedAt: { gte: since } },
+      select: { source: true, cid: true, status: true, recordsReceived: true, startedAt: true },
+      orderBy: { startedAt: 'desc' },
+      take: 10,
+    }),
+    [] as Array<{ source: string | null; cid: string | null; status: string; recordsReceived: number; startedAt: Date }>,
+  );
+  return rows.map<TeamActivityRow>((r) => ({
+    employeeName: '',
+    action: r.source ?? 'sync',
+    targetLabel: r.cid ?? '',
+    at: r.startedAt.toISOString(),
+  }));
+}
+
+async function queryMonthlyPL(ctx: Ctx, visibleCids: string[] | null): Promise<MonthlyPLRow[]> {
+  // Last 7 months rolling — DailyRollup as fast path.
+  const now = new Date();
+  const months: Array<{ ym: string; start: Date; end: Date }> = [];
+  for (let i = 6; i >= 0; i--) {
+    const anchor = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const nextMonth = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 1);
+    const ym = `${anchor.getFullYear()}-${String(anchor.getMonth() + 1).padStart(2, '0')}`;
+    months.push({ ym, start: anchor, end: new Date(nextMonth.getTime() - 1) });
+  }
+
+  const start = months[0].start;
+  const end = months[months.length - 1].end;
+  const startYmd = ymdVN(start);
+  const endYmd = ymdVN(end);
+
+  const [rollup, expense, commission] = await Promise.all([
+    withTimeoutFallback(
+      (tx) => tx.dailyRollup.findMany({
+        where: { ...wsFilter(ctx), date: { gte: startYmd, lte: endYmd } },
+        select: { date: true, costUsd: true, commissionUsd: true },
+        take: 20_000,
+      }),
+      [],
+    ),
+    withTimeoutFallback(
+      (tx) => tx.expense.findMany({
+        where: { ...wsFilter(ctx), date: { gte: startYmd, lte: endYmd } },
+        select: { date: true, amount: true, amountUsd: true, currency: true, category: true },
+        take: 5000,
+      }),
+      [] as Array<ExpenseRow & { date: string }>,
+    ),
+    withTimeoutFallback(
+      (tx) => tx.commissionEntry.findMany({
+        where: {
+          ...wsFilter(ctx),
+          entryDate: { gte: startYmd, lte: endYmd },
+          ...(visibleCids ? { OR: [{ matchedCid: { in: visibleCids } }, { matchedCid: null }] } : {}),
+        },
+        select: { entryDate: true, grossAmount: true, currency: true, gatewayType: true, gatewayFee: true, gatewayFeeUsd: true },
+        take: 5000,
+      }),
+      [] as Array<CommissionRow & { entryDate: string }>,
+    ),
+  ]);
+
+  const bucket = (ym: string) => months.find((m) => m.ym === ym);
+  const monthOf = (ymd: string) => ymd.slice(0, 7); // "YYYY-MM"
+
+  const acc: Record<string, { pay: number; comm: number; op: number }> = {};
+  for (const m of months) acc[m.ym] = { pay: 0, comm: 0, op: 0 };
+
+  for (const r of rollup) {
+    const m = monthOf(r.date);
+    if (acc[m]) acc[m].pay += num(r.costUsd);
+  }
+  for (const e of expense) {
+    const m = monthOf(e.date);
+    if (acc[m]) acc[m].op += expenseRowUsd(e);
+  }
+  for (const c of commission) {
+    const m = monthOf(c.entryDate);
+    if (acc[m]) acc[m].comm += commissionRowUsd(c);
+  }
+
+  return months.map<MonthlyPLRow>((m) => {
+    const b = acc[m.ym];
+    const netProfitUsd = b.comm - b.pay - b.op;
+    return {
+      month: m.ym,
+      netProfitUsd,
+      commissionUsd: b.comm,
+      totalPayUsd: b.pay,
+      taxFeeUsd: 0, // not decomposed in monthly rollup — surfaces at hero/sub level
+      opCostUsd: b.op,
+    };
+  });
+}
+
+async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows: TopProjectRow[] }> {
+  const startYmd = ymdVN(new Date(ctx.range.from));
+  const endYmd = ymdVN(new Date(ctx.range.to));
+
+  const rollup = await withTimeoutFallback(
+    (tx) => tx.dailyRollupByOffer.findMany({
+      where: { ...wsFilter(ctx), date: { gte: startYmd, lte: endYmd } },
+      select: {
+        affiliateOfferId: true, costUsd: true, commissionUsd: true, roi: true,
+      },
+      take: 5000,
+    }),
+    [],
+  );
+  if (rollup.length === 0) return { mode: ctx.tpMode, rows: [] };
+
+  const offerIds = Array.from(new Set(rollup.map((r) => r.affiliateOfferId)));
+  const offers = await withTimeoutFallback(
+    (tx) => tx.affiliateOffer.findMany({
+      where: { id: { in: offerIds } },
+      select: { id: true, landingDomain: true, refCode: true, offerName: true },
+    }),
+    [],
+  );
+  const offerMap = new Map(offers.map((o) => [o.id, o]));
+
+  type Agg = { landingDomain: string; refCodes: Set<string>; ads: number; comm: number };
+  const byDomain = new Map<string, Agg>();
+  const byRef = new Map<string, TopProjectRow>();
+
+  for (const r of rollup) {
+    const o = offerMap.get(r.affiliateOfferId);
+    if (!o) continue;
+    const dom = o.landingDomain || 'unknown';
+    const ref = o.refCode || 'primary';
+
+    let d = byDomain.get(dom);
+    if (!d) { d = { landingDomain: dom, refCodes: new Set(), ads: 0, comm: 0 }; byDomain.set(dom, d); }
+    d.refCodes.add(ref);
+    d.ads += num(r.costUsd);
+    d.comm += num(r.commissionUsd);
+
+    if (ctx.tpMode === 'DETAIL_REF') {
+      const key = `${dom}?${ref}`;
+      const existing = byRef.get(key);
+      if (existing) {
+        existing.totalAdsUsd += num(r.costUsd);
+        existing.commissionUsd += num(r.commissionUsd);
+      } else {
+        byRef.set(key, {
+          key,
+          landingDomain: dom,
+          refCodes: [ref],
+          refCode: ref,
+          totalPayUsd: 0,
+          totalAdsUsd: num(r.costUsd),
+          commissionUsd: num(r.commissionUsd),
+          roi1: 0,
+          pnlUsd: 0,
+        });
+      }
+    }
+  }
+
+  const roi1 = (comm: number, pay: number) => (pay > 0 ? comm / pay : 0);
+
+  if (ctx.tpMode === 'DETAIL_REF') {
+    const rows = Array.from(byRef.values())
+      .sort((a, b) => b.totalAdsUsd - a.totalAdsUsd)
+      .slice(0, 20)
+      .map<TopProjectRow>((r) => ({
+        ...r,
+        totalPayUsd: r.totalAdsUsd, // no per-ref pay decomposition available yet
+        roi1: roi1(r.commissionUsd, r.totalAdsUsd),
+        pnlUsd: r.commissionUsd - r.totalAdsUsd,
+      }));
+    return { mode: 'DETAIL_REF', rows };
+  }
+
+  const rows = Array.from(byDomain.values())
+    .sort((a, b) => b.ads - a.ads)
+    .slice(0, 10)
+    .map<TopProjectRow>((d) => {
+      const pay = d.ads; // pay=ads until per-domain paymentsTotal join lands (Dashboard v1.5)
+      return {
+        key: d.landingDomain,
+        landingDomain: d.landingDomain,
+        refCodes: Array.from(d.refCodes),
+        totalPayUsd: pay,
+        totalAdsUsd: d.ads,
+        commissionUsd: d.comm,
+        roi1: roi1(d.comm, pay),
+        pnlUsd: d.comm - pay,
+      };
+    });
+  return { mode: 'AGGREGATE_DOMAIN', rows };
+}
+
+async function queryStrategyMatrix(ctx: Ctx): Promise<StrategyMatrixBlock> {
+  if (ctx.role === 'MEMBER') return null; // D17
+
+  const startYmd = ymdVN(new Date(ctx.range.from));
+  const endYmd = ymdVN(new Date(ctx.range.to));
+
+  // Patch P12 · guard NULL / non-object / missing keys via raw SQL. Prisma
+  // JSONB filters can't express `jsonb_typeof = 'object'`, so use $queryRaw.
+  type MatrixRow = { strategy: string; audience: string; roi_avg: number; n: number };
+  const wsClause = ctx.workspaceIds.length
+    ? `ao."workspaceId" IN (${ctx.workspaceIds.join(',')})`
+    : `TRUE`;
+  const rows = await withTimeoutFallback<MatrixRow[]>(
+    (tx) => tx.$queryRawUnsafe<MatrixRow[]>(`
+      SELECT
+        ao."setupProfile"->>'bidStrategy' AS strategy,
+        aud AS audience,
+        AVG(dro."roi")::float AS roi_avg,
+        COUNT(*)::int AS n
+      FROM "AffiliateOffer" ao
+      CROSS JOIN LATERAL jsonb_array_elements_text(ao."setupProfile"->'audience') AS aud
+      JOIN "DailyRollupByOffer" dro ON dro."affiliateOfferId" = ao.id
+      WHERE ${wsClause}
+        AND dro."date" BETWEEN '${startYmd}' AND '${endYmd}'
+        AND ao."setupProfile" IS NOT NULL
+        AND jsonb_typeof(ao."setupProfile") = 'object'
+        AND ao."setupProfile" ? 'bidStrategy'
+        AND ao."setupProfile" ? 'audience'
+        AND jsonb_typeof(ao."setupProfile"->'audience') = 'array'
+        AND ao."setupProfile"->>'bidStrategy' IS NOT NULL
+        AND dro."roi" IS NOT NULL
+      GROUP BY strategy, audience
+      HAVING COUNT(*) >= 3
+    `),
+    [],
+  );
+
+  const totalWithProfile = await withTimeoutFallback(
+    (tx) => tx.affiliateOffer.count({
+      where: { ...wsFilter(ctx), setupProfile: { not: Prisma_JsonNull() } as any },
+    }),
+    0,
+  );
+
+  const totalCells = rows.length;
+  if (totalCells === 0) {
+    return {
+      rows: [], cols: [], cells: [], winners: [],
+      dataAvailability: {
+        totalCampaignsWithProfile: totalWithProfile,
+        profileFilledRatio: 0,
+        lowDataWarning: true,
+      },
+    };
+  }
+
+  const rowsUniq = Array.from(new Set(rows.map((r) => r.strategy))).sort();
+  const colsUniq = Array.from(new Set(rows.map((r) => r.audience))).sort();
+  const cells: number[][] = rowsUniq.map(() => colsUniq.map(() => 0));
+  for (const r of rows) {
+    const ri = rowsUniq.indexOf(r.strategy);
+    const ci = colsUniq.indexOf(r.audience);
+    if (ri >= 0 && ci >= 0) cells[ri][ci] = r.roi_avg;
+  }
+  const flat = rows
+    .slice()
+    .sort((a, b) => b.roi_avg - a.roi_avg)
+    .slice(0, 3);
+  return {
+    rows: rowsUniq, cols: colsUniq, cells,
+    winners: flat.map((f, idx) => ({
+      strategy: f.strategy,
+      audience: f.audience,
+      roi: f.roi_avg,
+      rank: (idx + 1) as 1 | 2 | 3,
+    })),
+    dataAvailability: {
+      totalCampaignsWithProfile: totalWithProfile,
+      profileFilledRatio: totalWithProfile > 0 ? Math.min(1, rows.length / totalWithProfile) : 0,
+      lowDataWarning: rows.reduce((s, r) => s + r.n, 0) < 30,
+    },
+  };
+}
+
+// tiny inline import shim so we don't pull the whole Prisma namespace on hot path
+function Prisma_JsonNull() {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const { Prisma } = require('@prisma/client') as { Prisma: { JsonNull: unknown } };
+  return Prisma.JsonNull;
+}
+
+// ─── Payload assembly ────────────────────────────────────────────────────
+
+async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
+  const accounts = await queryVisibleAccounts(ctx);
+  const cids = accounts.map((a) => a.cid);
+  const [
+    commissionCur, commissionPrev,
+    expenseCur,
+    monthly,
+    topProjects,
+    alerts,
+    tasks, newProjects, teamActivity,
+    matrix,
+  ] = await Promise.all([
+    queryCommissionForPeriod(ctx, ctx.range, cids.length ? cids : null),
+    queryCommissionForPeriod(ctx, ctx.prev, cids.length ? cids : null),
+    queryExpenseTotals(ctx, ctx.range),
+    queryMonthlyPL(ctx, cids.length ? cids : null),
+    queryTopProjects(ctx),
+    queryAlertsSummary(cids.length ? cids : null),
+    querySideTasks(ctx),
+    queryNewProjects(ctx),
+    queryTeamActivity(ctx),
+    queryStrategyMatrix(ctx),
+  ]);
+
+  const totalAdsUsd = sumUsdBucket(accounts, 'paymentsTotalUsd');
+  const taxUsd = sumUsdBucket(accounts, 'taxAmountUsd');
+  const feeUsd = sumUsdBucket(accounts, 'feeAmountUsd');
+  const totalPayUsd = Math.max(0, totalAdsUsd - taxUsd - feeUsd);
+  const budget = computeBudgetTerms({ totalAdsUsd, totalPayUsd, taxUsd, feeUsd });
+
+  const commissionUsd = commissionCur.reduce((s, r) => s + commissionRowUsd(r), 0);
+  const gatewayFeeSum = commissionCur.reduce((s, r) => s + gatewayFeeUsd(r), 0);
+  const opCostUsd = expenseCur.reduce((s, r) => s + expenseRowUsd(r), 0);
+  const commissionPrevUsd = commissionPrev.reduce((s, r) => s + commissionRowUsd(r), 0);
+
+  const roi = computeRoiTerms({
+    commissionUsd,
+    totalPayUsd: budget.totalPayUsd,
+    gatewayFeeUsd: gatewayFeeSum,
+    opCostUsd,
+  });
+
+  const gatewayRows = aggregateByGateway(
+    commissionCur.map((r) => ({
+      grossUsd: commissionRowUsd(r),
+      feeUsd: gatewayFeeUsd(r),
+      gatewayType: r.gatewayType,
+    })),
+  );
+
+  const byGateway = gatewayRows.reduce<Record<GatewayBucket, number>>((m, g) => {
+    m[g.gateway] = g.netUsd;
+    return m;
+  }, { PAYPAL: 0, WISE: 0, PAYONEER: 0, CRYPTO: 0, UNKNOWN: 0 });
+
+  const commissionDeltaPct = commissionPrevUsd > 0
+    ? ((commissionUsd - commissionPrevUsd) / commissionPrevUsd) * 100
+    : 0;
+
+  const roi1Avg = totalAdsUsd > 0 ? commissionUsd / budget.totalPayUsd : 0;
+
+  const netProfitPrev = commissionPrevUsd
+    - commissionPrev.reduce((s, r) => s + gatewayFeeUsd(r), 0)
+    - budget.totalPayUsd
+    - opCostUsd;
+  const netProfitDeltaUsd = roi.netProfitUsd - netProfitPrev;
+
+  // W13 expense breakdown
+  const expenseByCategory = new Map<string, number>();
+  for (const e of expenseCur) {
+    const usd = expenseRowUsd(e);
+    expenseByCategory.set(e.category, (expenseByCategory.get(e.category) ?? 0) + usd);
+  }
+  const expenseTotal = Array.from(expenseByCategory.values()).reduce((s, v) => s + v, 0);
+  const w13Chips: ExpenseChip[] = Array.from(expenseByCategory.entries())
+    .sort((a, b) => b[1] - a[1])
+    .map(([category, usd]) => ({ category, usd, ratio: expenseTotal > 0 ? usd / expenseTotal : 0 }));
+
+  // W15 alerts
+  const alertBuckets = { critical: 0, warning: 0, info: 0 };
+  for (const g of alerts.grouped) {
+    const c = g._count._all;
+    if (g.severity === 'CRITICAL') alertBuckets.critical += c;
+    else if (g.severity === 'HIGH') alertBuckets.warning += c;
+    else alertBuckets.info += c;
+  }
+  const topAlerts = alerts.top.map((a) => ({
+    cid: a.relatedCid ?? undefined,
+    message: a.title || a.message || '',
+    severity: (a.severity === 'CRITICAL' ? 'critical' : a.severity === 'HIGH' ? 'warning' : 'info') as 'critical' | 'warning' | 'info',
+  }));
+
+  const cacheKey = buildCacheKey(ctx).join('|');
+  const workspaceName = ctx.workspaceIds[0]
+    ? await withTimeoutFallback(
+      async (tx) => (await tx.workspace.findUnique({ where: { id: ctx.workspaceIds[0] }, select: { name: true } }))?.name ?? '',
+      '',
+    )
+    : ctx.viewMode === 'all' ? 'All workspaces' : '';
+
+  return {
+    workspaceId: ctx.activeWs,
+    workspaceName,
+    timeframe: ctx.timeframe,
+    timeframeRange: ctx.range,
+    role: ctx.role,
+    viewMode: ctx.viewMode,
+    currencyMode: 'usd',
+    visibleCidCount: accounts.length,
+    cachedAt: new Date().toISOString(),
+    cacheKey,
+    hero: {
+      w6: {
+        commissionUsd,
+        roi1Avg,
+        delta30dPct: commissionDeltaPct,
+        byGateway,
+      },
+      w5: {
+        netProfitUsd: roi.netProfitUsd,
+        marginPct: roi.marginPct,
+        delta30dUsd: netProfitDeltaUsd,
+        breakdown: {
+          commissionUsd,
+          totalPayUsd: budget.totalPayUsd,
+          gatewayFeeUsd: gatewayFeeSum,
+          opCostUsd,
+        },
+      },
+    },
+    sub: {
+      w5: { netProfitUsd: roi.netProfitUsd, marginPct: roi.marginPct },
+      w3: { totalPayUsd: budget.totalPayUsd, delta30dPct: 0, source: 'MIXED' },
+      w2: { totalAdsUsd, delta30dPct: 0, activeCid: accounts.filter((a) => (a.computedStatus || a.status) === 'ACTIVE').length },
+      w9: {
+        budgetEffPct: budget.budgetEfficiencyPct,
+        optBudgetUsd: budget.optimizedBudgetUsd,
+        totalAdsUsd,
+      },
+    },
+    w8_monthlyPL: monthly,
+    w13_expense: {
+      totalUsd: expenseTotal,
+      periodStart: ctx.range.from,
+      periodEnd: ctx.range.to,
+      byCategory: w13Chips,
+    },
+    side: {
+      tasks,
+      cidRisk: riskAccounts(accounts, ctx.role),
+      newProjects,
+      teamActivity,
+    },
+    w10_gateway: gatewayRows,
+    w15_alerts: {
+      ...alertBuckets,
+      topThree: topAlerts,
+    },
+    w11_topProjects: topProjects,
+    w17_strategyMatrix: matrix,
+  };
+}
+
+// ─── Cached entry point ──────────────────────────────────────────────────
+
+// unstable_cache requires a stable identity for the callback, so we cache the
+// factory result outside per-request scope. Membership guard runs OUTSIDE the
+// cached function (throw → skip cache) so a revoked user cannot serve a stale
+// hit.
+async function fetchUncached(ctx: Ctx): Promise<DashboardV1Payload> {
+  return assemble(ctx);
+}
+
+export async function fetchDashboardData(
+  session: Session,
+  timeframe: Timeframe,
+  tpMode: TopProjectsMode = 'AGGREGATE_DOMAIN',
+): Promise<DashboardV1Payload> {
+  const ctx = await buildContext(session, timeframe, tpMode); // throws MembershipInactiveError → 403
+  const key = buildCacheKey(ctx);
+  const cached = unstable_cache(
+    () => fetchUncached(ctx),
+    key,
+    { revalidate: 300, tags: [DASHBOARD_V1_BROAD_TAG, dashboardV1UserTag(session.sub)] },
+  );
+  return cached();
+}

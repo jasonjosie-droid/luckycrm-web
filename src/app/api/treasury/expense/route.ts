@@ -5,6 +5,7 @@ import { checkFounderPowerApi } from '@/lib/founder-powers-server';
 import { expenseRepo } from '@/lib/treasury';
 import { EXPENSE_CATEGORIES } from '@/lib/context-library';
 import { positiveAmount } from '@/lib/money-safety';
+import { invalidateDashboardBroad } from '@/lib/dashboard/cache-invalidator';
 
 export const runtime = 'nodejs';
 
@@ -55,5 +56,7 @@ export async function POST(req: Request) {
     workspaceId: await writeWorkspaceId(session),
     createdById: session.sub,
   });
+  // Dashboard v1 patch P13 · new expense changes W13 chips + W5 netProfit.
+  invalidateDashboardBroad();
   return NextResponse.json({ ok: true, row: created });
 }
