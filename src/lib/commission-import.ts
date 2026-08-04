@@ -159,42 +159,39 @@ export async function ingestCommissionRows(
     const rowKey = `${batchId}-${hashKey(row)}`;
     if (existingKeys.has(rowKey)) { skipped++; continue; }
 
-    // Upsert offer (auto-create if new)
+    // Find-or-create offer (auto-create if new).
+    //
+    // Dashboard v1 Phase A (2026-08-04) — old unique `(workspaceId, offerName)`
+    // replaced by `(workspaceId, landingDomain, refCode)`. Upsert compound-key
+    // pattern no longer applies. Import-time we don't know landingDomain/refCode
+    // (Campaign auto-match fills later), so use findFirst-by-name + create with
+    // refCode=NULL. Postgres NULL semantics in UNIQUE = each NULL row distinct,
+    // so multiple imports with empty landingDomain do not collide.
     let offerId = offersByName.get(row.offerName);
     if (!offerId) {
-      const offer = await prisma.affiliateOffer.upsert({
-        where: { workspaceId_offerName: { workspaceId: workspaceId as number, offerName: row.offerName } },
-        update: { updatedAt: new Date() },
-        create: {
-          workspaceId,
-          offerName: row.offerName,
-          affiliateNetwork: row.network,
-          landingDomain: '', // will be filled when Campaign auto-match sets it
-          defaultCurrency: row.currency,
-          payoutModel: 'CPA',
-          status: 'ACTIVE',
-        },
-      }).catch(async () => {
-        // Fallback if workspaceId is null and unique constraint composite fails
-        return prisma.affiliateOffer.findFirst({
-          where: { workspaceId, offerName: row.offerName },
-        }).then(async (found) => {
-          if (found) return found;
-          const created = await prisma.affiliateOffer.create({
-            data: {
-              workspaceId,
-              offerName: row.offerName,
-              affiliateNetwork: row.network,
-              landingDomain: '',
-              defaultCurrency: row.currency,
-              payoutModel: 'CPA',
-              status: 'ACTIVE',
-            },
-          });
-          offersCreated.push(row.offerName);
-          return created;
-        });
+      let offer = await prisma.affiliateOffer.findFirst({
+        where: { workspaceId, offerName: row.offerName },
       });
+      if (offer) {
+        await prisma.affiliateOffer.update({
+          where: { id: offer.id },
+          data: { updatedAt: new Date() },
+        });
+      } else {
+        offer = await prisma.affiliateOffer.create({
+          data: {
+            workspaceId,
+            offerName: row.offerName,
+            affiliateNetwork: row.network,
+            landingDomain: '', // filled when Campaign auto-match sets it
+            refCode: null,     // NULL until landingDomain known — see unique note above
+            defaultCurrency: row.currency,
+            payoutModel: 'CPA',
+            status: 'ACTIVE',
+          },
+        });
+        offersCreated.push(row.offerName);
+      }
       offerId = offer.id;
       offersByName.set(row.offerName, offerId);
     }
