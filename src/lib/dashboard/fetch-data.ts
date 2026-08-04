@@ -7,12 +7,13 @@
 // dashboard reads `*Usd` fields, never fetches Wise live.
 
 import { unstable_cache } from 'next/cache';
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../db';
 import { getEffectiveRole, type Session } from '../auth';
 import { readWorkspaceCookie } from '../workspace';
 import { getViewMode, type ViewMode } from '../view-mode';
 import { getSystemRootWorkspaceId } from '../lpp-auth';
-import { visibleAccountsFilter, visibleCidList, visibleEmployeesFilter } from '../access';
+import { visibleAccountsFilter, visibleEmployeesFilter } from '../access';
 import { computeBudgetTerms, computeRoiTerms, aggregateByGateway, num } from './compute-metrics';
 import { withTimeoutFallback } from './query-timeout';
 import { resolveTimeframe, previousRange, ymdVN, type Timeframe, type TimeframeRange } from './timeframe';
@@ -42,12 +43,20 @@ export class MembershipInactiveError extends Error {
   }
 }
 
+// Pre-resolved context passed into unstable_cache. Every field must be a
+// serializable pure value — helpers that touch cookies (visibleAccountsFilter,
+// visibleEmployeesFilter, getViewMode, readWorkspaceCookie) run BEFORE the
+// cached callback and their outputs are frozen into this Ctx. Reason: Next.js
+// forbids `cookies()` inside `unstable_cache(...)` scope; violating that throws
+// at runtime, not build time.
 type Ctx = {
-  session: Session;
+  userId: number;         // session.sub — needed for cache key + audit
   role: DashboardRole;
   viewMode: ViewMode;
   activeWs: number | null;
   workspaceIds: number[]; // for workspace-owned tables (Commission/Expense/Offer/Program)
+  accountsFilter: Prisma.GoogleAdsAccountWhereInput; // pre-resolved · RULE-1
+  employeesFilter: Prisma.EmployeeWhereInput;        // pre-resolved
   timeframe: Timeframe;
   range: TimeframeRange;
   prev: TimeframeRange;
@@ -100,16 +109,28 @@ async function buildContext(
   const viewMode = await getViewMode(session);
   const workspaceIds = await resolveWorkspaceIds(session, viewMode, activeWs);
 
+  // Pre-resolve reveal-aware filters here — they call cookies() internally.
+  // Doing this outside the cache boundary keeps the cached function pure.
+  const [accountsFilter, employeesFilter] = await Promise.all([
+    visibleAccountsFilter(session),
+    visibleEmployeesFilter(session),
+  ]);
+
   const range = resolveTimeframe(timeframe);
   const prev = previousRange(range);
 
-  return { session, role, viewMode, activeWs, workspaceIds, timeframe, range, prev, tpMode };
+  return {
+    userId: session.sub,
+    role, viewMode, activeWs, workspaceIds,
+    accountsFilter, employeesFilter,
+    timeframe, range, prev, tpMode,
+  };
 }
 
 function buildCacheKey(ctx: Ctx): string[] {
   return [
     'dash-v1',
-    `u${ctx.session.sub}`,
+    `u${ctx.userId}`,
     `r${ctx.role}`,
     `w${ctx.activeWs ?? 0}`,
     `vm${ctx.viewMode}`,
@@ -121,10 +142,9 @@ function buildCacheKey(ctx: Ctx): string[] {
 // ─── Widget query slices ─────────────────────────────────────────────────
 
 async function queryVisibleAccounts(ctx: Ctx) {
-  const filter = await visibleAccountsFilter(ctx.session);
   return withTimeoutFallback(
     (tx) => tx.googleAdsAccount.findMany({
-      where: filter,
+      where: ctx.accountsFilter,
       select: {
         id: true, cid: true, currency: true, computedStatus: true, status: true,
         workspaceId: true,
@@ -237,9 +257,8 @@ async function queryAlertsSummary(visibleCids: string[] | null) {
 }
 
 async function querySideTasks(ctx: Ctx) {
-  const empFilter = await visibleEmployeesFilter(ctx.session);
   const empIds = await withTimeoutFallback(
-    (tx) => tx.employee.findMany({ where: empFilter, select: { id: true, name: true }, take: 500 }),
+    (tx) => tx.employee.findMany({ where: ctx.employeesFilter, select: { id: true, name: true }, take: 500 }),
     [],
   );
   if (empIds.length === 0) return [] as SideTask[];
@@ -333,11 +352,12 @@ async function queryNewProjects(ctx: Ctx): Promise<NewProjectRow[]> {
   }));
 }
 
-async function queryTeamActivity(ctx: Ctx): Promise<TeamActivityRow[]> {
+async function queryTeamActivity(_ctx: Ctx, visibleCids: string[] | null): Promise<TeamActivityRow[]> {
   // Limited to recent sync events tied to visible CIDs — cheap proxy for team
-  // motion without a dedicated activity table.
-  const cids = await visibleCidList(ctx.session);
-  const cidFilter = cids ? { cid: { in: cids } } : {};
+  // motion without a dedicated activity table. `visibleCids` is passed in from
+  // the accounts query result (same cache scope) instead of a fresh call to
+  // visibleCidList — that helper reads cookies and would break unstable_cache.
+  const cidFilter = visibleCids ? { cid: { in: visibleCids } } : {};
   const since = new Date(Date.now() - 24 * 3600 * 1000);
   const rows = await withTimeoutFallback(
     (tx) => tx.syncLog.findMany({
@@ -630,6 +650,7 @@ function Prisma_JsonNull() {
 async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
   const accounts = await queryVisibleAccounts(ctx);
   const cids = accounts.map((a) => a.cid);
+  const visibleCids = cids.length ? cids : null;
   const [
     commissionCur, commissionPrev,
     expenseCur,
@@ -639,15 +660,15 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     tasks, newProjects, teamActivity,
     matrix,
   ] = await Promise.all([
-    queryCommissionForPeriod(ctx, ctx.range, cids.length ? cids : null),
-    queryCommissionForPeriod(ctx, ctx.prev, cids.length ? cids : null),
+    queryCommissionForPeriod(ctx, ctx.range, visibleCids),
+    queryCommissionForPeriod(ctx, ctx.prev, visibleCids),
     queryExpenseTotals(ctx, ctx.range),
-    queryMonthlyPL(ctx, cids.length ? cids : null),
+    queryMonthlyPL(ctx, visibleCids),
     queryTopProjects(ctx),
-    queryAlertsSummary(cids.length ? cids : null),
+    queryAlertsSummary(visibleCids),
     querySideTasks(ctx),
     queryNewProjects(ctx),
-    queryTeamActivity(ctx),
+    queryTeamActivity(ctx, visibleCids),
     queryStrategyMatrix(ctx),
   ]);
 
@@ -810,7 +831,7 @@ export async function fetchDashboardData(
   const cached = unstable_cache(
     () => fetchUncached(ctx),
     key,
-    { revalidate: 300, tags: [DASHBOARD_V1_BROAD_TAG, dashboardV1UserTag(session.sub)] },
+    { revalidate: 300, tags: [DASHBOARD_V1_BROAD_TAG, dashboardV1UserTag(ctx.userId)] },
   );
   return cached();
 }
