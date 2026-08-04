@@ -21,20 +21,6 @@ export default function AppBar({
   viewMode?: string;
   onMenuClick: () => void;
 }) {
-  const [dark, setDark] = useState(false);
-  useEffect(() => {
-    // Sync with existing lp-theme (backward compat với Sidebar cũ)
-    const saved = localStorage.getItem('lp-theme');
-    const isDark = saved === 'dark';
-    setDark(isDark);
-    document.documentElement.classList.toggle('dark', isDark);
-  }, []);
-  function toggleTheme() {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle('dark', next);
-    localStorage.setItem('lp-theme', next ? 'dark' : 'light');
-  }
   const initial = session.name.trim().charAt(0).toUpperCase() || 'U';
   // L3 fix (2026-08-03): avatar click used to logout instantly (no confirm) —
   // easy to hit accidentally + mid-form data loss. Now opens a menu with
@@ -73,9 +59,6 @@ export default function AppBar({
           <Icon name="help" size={20} />
         </button>
         <NotificationBell />
-        <button type="button" title={dark ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'} className="gag-appbar-btn" onClick={toggleTheme}>
-          <Icon name={dark ? 'sun' : 'moon'} size={20} />
-        </button>
         <div style={{ position: 'relative' }}>
           <button
             type="button"

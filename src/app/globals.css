@@ -12,16 +12,6 @@
   --soft: #9ca3af;
 }
 
-html.dark {
-  color-scheme: dark;
-  --bg: #0a0a0a;
-  --surface: #141416;
-  --border: #2a2a2e;
-  --ink: #f5f5f5;
-  --muted: #a1a1aa;
-  --soft: #71717a;
-}
-
 /* THEME TOKENS — Solar Warm là 1 theme global duy nhất (chốt 2026-08-01 reversal).
    Toggle Solar/Paper đã removed. Xem [[project_lkcrm_theme_decision]]. */
 :root {
@@ -152,30 +142,6 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   --gag-info: #1967d2;
   --gag-info-bg: #e8f0fe;
 }
-html.dark {
-  --gag-ground: #131314;
-  --gag-surface: #1e1f20;
-  --gag-rail-bg: #131314;
-  --gag-drawer-bg: #1b1c1d;
-  --gag-appbar-bg: #1b1c1d;
-  --gag-ink: #e3e3e3;
-  --gag-ink-2: #c4c7c5;
-  --gag-muted: #9aa0a6;
-  --gag-soft: #757779;
-  --gag-border: #2b2c2d;
-  --gag-border-soft: #232425;
-  --gag-hover: rgba(232, 234, 237, 0.08);
-  --gag-accent: #81c995;
-  --gag-accent-hover: #a8dab5;
-  --gag-accent-soft: rgba(129, 201, 149, 0.16);
-  --gag-accent-ink: #ceead6;
-  --gag-accent-fg: #062e10;
-  --gag-pos: #6dd58c;
-  --gag-neg: #f2b8b5;
-  --gag-info: #a8c7fa;
-  --gag-info-bg: rgba(168, 199, 250, 0.14);
-}
-
 /* SVG icon sharpness — apply chỉ trong shell scope */
 .gag-appbar svg, .gag-rail svg, .gag-drawer svg, .gag-main svg { shape-rendering: geometricPrecision; }
 .gag-appbar svg :is(path, rect, circle, polyline, polygon, line, ellipse),
@@ -274,7 +240,6 @@ html.dark {
 }
 .gag-rail-item.active { color: var(--gag-accent-ink); }
 .gag-rail-item.active .gag-rail-icon-wrap { background: var(--gag-accent-soft); color: var(--gag-accent-ink); }
-html.dark .gag-rail-item.active .gag-rail-icon-wrap { color: var(--gag-accent); }
 .gag-rail-footer { border-top: 1px solid var(--gag-border); padding: 6px; }
 .gag-rail-collapse {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
