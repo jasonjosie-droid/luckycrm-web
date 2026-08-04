@@ -21,6 +21,19 @@ export type HeroW6 = {
   byGateway: Record<GatewayBucket, number>;
 };
 
+// Empty-state signal for widgets that render USD aggregates. When these
+// counts are > 0 while the corresponding USD sum is 0, the UI knows to
+// render a "some entries non-USD, see detail page" chip rather than a
+// bare "$0" that reads like a bug. Payload feature-debt from Phase B:
+// CommissionEntry/Expense have no per-row USD conversion, so non-USD
+// rows contribute 0 to the aggregate. Fix planned for Dashboard v1.5.
+export type DataHealth = {
+  commissionEntriesTotal: number;
+  commissionEntriesNonUsd: number;
+  expenseEntriesTotal: number;
+  expenseEntriesNonUsd: number;
+};
+
 export type HeroW5 = {
   netProfitUsd: number;
   marginPct: number;
@@ -176,4 +189,5 @@ export type DashboardV1Payload = {
   w15_alerts: AlertSummary;
   w11_topProjects: TopProjectsBlock;
   w17_strategyMatrix: StrategyMatrixBlock;
+  dataHealth: DataHealth;
 };

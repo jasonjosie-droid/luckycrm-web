@@ -24,6 +24,7 @@ import {
 import type {
   DashboardV1Payload,
   DashboardRole,
+  DataHealth,
   GatewayBucket,
   MonthlyPLRow,
   ExpenseChip,
@@ -201,6 +202,13 @@ function commissionRowUsd(r: CommissionRow): number {
   if ((r.currency || '').toUpperCase() === 'USD') return num(r.grossAmount);
   return 0;
 }
+// Data-health signal (DR6 · 2026-08-04): row counts as "non-USD unconverted"
+// when it has no gatewayFeeUsd counterpart AND currency is not USD — i.e.
+// its grossAmount contributes 0 to commissionUsd. UI uses this to render
+// an empty-state chip instead of a bare "$0" that reads like a bug.
+function isCommissionNonUsd(r: CommissionRow): boolean {
+  return (r.currency || '').toUpperCase() !== 'USD' && r.gatewayFeeUsd == null;
+}
 function gatewayFeeUsd(r: CommissionRow): number {
   if (r.gatewayFeeUsd != null) return num(r.gatewayFeeUsd);
   if ((r.currency || '').toUpperCase() === 'USD' && r.gatewayFee != null) return num(r.gatewayFee);
@@ -226,6 +234,10 @@ function expenseRowUsd(r: ExpenseRow): number {
   if (r.amountUsd != null) return num(r.amountUsd);
   if ((r.currency || '').toUpperCase() === 'USD') return num(r.amount);
   return 0;
+}
+// Mirror of isCommissionNonUsd for Expense (DR6).
+function isExpenseNonUsd(r: ExpenseRow): boolean {
+  return r.amountUsd == null && (r.currency || '').toUpperCase() !== 'USD';
 }
 
 async function queryAlertsSummary(visibleCids: string[] | null) {
@@ -683,6 +695,13 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
   const opCostUsd = expenseCur.reduce((s, r) => s + expenseRowUsd(r), 0);
   const commissionPrevUsd = commissionPrev.reduce((s, r) => s + commissionRowUsd(r), 0);
 
+  const dataHealth: DataHealth = {
+    commissionEntriesTotal: commissionCur.length,
+    commissionEntriesNonUsd: commissionCur.filter(isCommissionNonUsd).length,
+    expenseEntriesTotal: expenseCur.length,
+    expenseEntriesNonUsd: expenseCur.filter(isExpenseNonUsd).length,
+  };
+
   const roi = computeRoiTerms({
     commissionUsd,
     totalPayUsd: budget.totalPayUsd,
@@ -808,6 +827,7 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     },
     w11_topProjects: topProjects,
     w17_strategyMatrix: matrix,
+    dataHealth,
   };
 }
 
