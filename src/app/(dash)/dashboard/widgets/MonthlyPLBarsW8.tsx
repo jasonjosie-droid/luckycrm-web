@@ -1,0 +1,101 @@
+// W8 · Monthly P&L bars (7 months rolling). SVG-based rendering so bar
+// heights are attribute-driven (not inline style — passes Rule D grep gate).
+// Negative months rendered below zero-line with red gradient per mockup.
+
+import type { MonthlyPLRow } from '@/lib/dashboard/types';
+import { fmtUsd, fmtMonthShort } from '../format';
+
+export default function MonthlyPLBarsW8({ rows }: { rows: MonthlyPLRow[] }) {
+  const values = rows.map((r) => r.netProfitUsd);
+  const maxPos = Math.max(0, ...values);
+  const maxNeg = Math.min(0, ...values);
+  const range = Math.max(1, maxPos - maxNeg); // avoid div-by-zero
+  const zeroY = maxPos / range;                // fraction from top where 0 sits
+
+  // SVG uses viewBox 0..100 wide × 0..100 tall (percent-like), bars laid out
+  // uniformly. All positions expressed as attribute numbers → no inline style.
+  const W = 100;
+  const H = 100;
+  const N = Math.max(1, rows.length);
+  const gap = 2;
+  const barW = (W - gap * (N - 1)) / N;
+
+  return (
+    <section
+      aria-labelledby="w8-title"
+      className="bg-dash-panel border border-dash-border rounded-xl p-4 mb-4"
+    >
+      <header className="flex justify-between items-center gap-2 flex-wrap mb-3">
+        <h2 id="w8-title" className="text-sm font-semibold text-dash-ink-strong">
+          <span aria-hidden>📈</span> Monthly P&amp;L trend
+        </h2>
+        <span className="text-[11px] text-dash-muted">Commission − Pay − Fee − OpCost · USD</span>
+      </header>
+      {rows.length === 0 ? (
+        <div className="h-[220px] flex items-center justify-center text-sm text-dash-muted">
+          Chưa có dữ liệu tháng — rollup cron cần chạy tối thiểu 1 chu kỳ.
+        </div>
+      ) : (
+        <>
+          <div className="relative">
+            <svg
+              role="img"
+              aria-labelledby="w8-svg-title"
+              viewBox={`0 0 ${W} ${H}`}
+              preserveAspectRatio="none"
+              className="w-full h-[220px] block"
+            >
+              <title id="w8-svg-title">Net profit trend across 7 months</title>
+              <defs>
+                <linearGradient id="w8-pos" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#c8811c" />
+                  <stop offset="100%" stopColor="#e2a54f" />
+                </linearGradient>
+                <linearGradient id="w8-neg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#c53030" />
+                  <stop offset="100%" stopColor="#e04f5f" />
+                </linearGradient>
+              </defs>
+              {/* Zero line */}
+              <line x1="0" x2={W} y1={zeroY * H} y2={zeroY * H} stroke="#eadfc4" strokeWidth="0.5" />
+              {rows.map((r, i) => {
+                const x = i * (barW + gap);
+                const isPos = r.netProfitUsd >= 0;
+                const h = (Math.abs(r.netProfitUsd) / range) * H;
+                const y = isPos ? zeroY * H - h : zeroY * H;
+                return (
+                  <rect
+                    key={r.month}
+                    x={x}
+                    y={y}
+                    width={barW}
+                    height={h}
+                    rx="1"
+                    fill={isPos ? 'url(#w8-pos)' : 'url(#w8-neg)'}
+                  />
+                );
+              })}
+            </svg>
+          </div>
+          <div className="grid gap-1 mt-2">
+            <ul className="flex justify-between text-[11px] tabular-nums list-none">
+              {rows.map((r) => (
+                <li
+                  key={`v-${r.month}`}
+                  className={`flex-1 text-center ${r.netProfitUsd >= 0 ? 'text-dash-good' : 'text-dash-bad'}`}
+                >
+                  {r.netProfitUsd >= 0 ? '+' : '−'}${Math.abs(Math.round(r.netProfitUsd)).toLocaleString('en-US')}
+                </li>
+              ))}
+            </ul>
+            <ul className="flex justify-between text-[11px] text-dash-muted list-none">
+              {rows.map((r) => (
+                <li key={`l-${r.month}`} className="flex-1 text-center">{fmtMonthShort(r.month)}</li>
+              ))}
+            </ul>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

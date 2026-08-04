@@ -1,0 +1,77 @@
+// W10 · Commission by gateway. Horizontal bars via SVG (attribute-driven
+// widths — no inline style). Passes Rule D grep gate.
+
+import type { GatewaySplitRow, DataHealth } from '@/lib/dashboard/types';
+import { fmtUsd } from '../format';
+import DataHealthChip from './DataHealthChip';
+
+const GATEWAY_COLOR: Record<GatewaySplitRow['gateway'], string> = {
+  PAYPAL:   '#3b82f6',
+  WISE:     '#22c55e',
+  PAYONEER: '#f59e0b',
+  CRYPTO:   '#a855f7',
+  UNKNOWN:  '#78716c',
+};
+
+export default function GatewaySplitW10({
+  rows,
+  dataHealth,
+}: {
+  rows: GatewaySplitRow[];
+  dataHealth: DataHealth;
+}) {
+  const total = rows.reduce((s, r) => s + r.grossUsd, 0);
+  const showChip = total === 0 && dataHealth.commissionEntriesNonUsd > 0;
+  return (
+    <section
+      aria-labelledby="w10-title"
+      className="bg-dash-panel border border-dash-border rounded-xl p-4 mb-4"
+    >
+      <header className="flex justify-between items-center gap-2 mb-3 flex-wrap">
+        <h2 id="w10-title" className="text-sm font-semibold text-dash-ink-strong">
+          <span aria-hidden>💰</span> Commission by Gateway
+        </h2>
+        <span className="text-[11px] text-dash-muted">Nguồn thu theo cổng thanh toán</span>
+      </header>
+      {rows.length === 0 ? (
+        <div className="text-sm text-dash-muted italic py-3">Chưa có commission entry trong kỳ.</div>
+      ) : (
+        <ul className="flex flex-col gap-3 list-none">
+          {rows.map((r) => {
+            const color = GATEWAY_COLOR[r.gateway];
+            return (
+              <li key={r.gateway} className="text-[13px]">
+                <div className="flex justify-between items-baseline gap-2">
+                  <b className="min-w-[80px] text-dash-ink-strong">{r.gateway}</b>
+                  <span className="text-dash-muted-2 tabular-nums">
+                    <b className="text-dash-ink-strong">{fmtUsd(r.grossUsd)}</b>
+                    <span className="ml-1">· {r.sharePct.toFixed(1)}%</span>
+                    <span className="ml-1 text-[11px]">· fee {fmtUsd(r.feeUsd)}</span>
+                    <span className="ml-1 text-[11px]">· net {fmtUsd(r.netUsd)}</span>
+                  </span>
+                </div>
+                <svg
+                  role="img"
+                  aria-label={`${r.gateway} ${r.sharePct.toFixed(1)} percent of gross`}
+                  viewBox="0 0 100 4"
+                  preserveAspectRatio="none"
+                  className="block w-full h-2 mt-1"
+                >
+                  <rect x="0" y="0" width="100" height="4" fill="#f4ede0" rx="2" />
+                  <rect x="0" y="0" width={Math.max(0.5, r.sharePct)} height="4" fill={color} rx="2" />
+                </svg>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {showChip && (
+        <DataHealthChip
+          nonUsdCount={dataHealth.commissionEntriesNonUsd}
+          entity="commission"
+          href="/commission"
+        />
+      )}
+    </section>
+  );
+}
