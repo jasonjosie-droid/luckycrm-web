@@ -19,26 +19,46 @@ DO $$ BEGIN
     FOREIGN KEY ("parentOfferId") REFERENCES "AffiliateOffer"("id") ON DELETE SET NULL;
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
--- ═══ 2. BACKFILL refCode='primary' for existing rows FIRST (PLAN P2) ══
--- Rationale: current NULLs are DISTINCT in Postgres UNIQUE semantics, but future
--- INSERTs with refCode='primary' would collide with any legacy row still NULL.
--- Normalize NULL→'primary' before applying the new UNIQUE constraint.
-UPDATE "AffiliateOffer"
-  SET "refCode" = 'primary'
-  WHERE "refCode" IS NULL;
+-- ═══ 2. BACKFILL refCode with auto-suffix for dupes (PLAN P2 hardened) ══
+-- Rationale: current NULLs are DISTINCT in Postgres UNIQUE semantics. Naive
+-- backfill of `refCode='primary'` for every NULL would COLLIDE for any
+-- pre-existing (workspaceId, landingDomain) pair with >1 row (found live on
+-- 2026-08-04 · 8 GoAffPro seed offers sharing ws=1 + empty landingDomain).
+--
+-- Fix: assign `refCode='primary'` to the earliest row per (ws, domain) group
+-- and `'primary-<N>'` to subsequent dupes, ordered by id. Non-destructive —
+-- keeps every row, distinct refCodes → new UNIQUE constraint passes safely.
+UPDATE "AffiliateOffer" AS ao
+  SET "refCode" =
+    CASE
+      WHEN r.rn = 1 THEN 'primary'
+      ELSE 'primary-' || r.rn::text
+    END
+  FROM (
+    SELECT id,
+           ROW_NUMBER() OVER (
+             PARTITION BY "workspaceId", "landingDomain"
+             ORDER BY id
+           ) AS rn
+    FROM "AffiliateOffer"
+    WHERE "refCode" IS NULL
+  ) AS r
+  WHERE ao.id = r.id;
 
--- Safety check: no duplicate (workspaceId, landingDomain, 'primary') triples remain
+-- Sanity check (post-fix — should always be 0 now, kept as guard for future
+-- edge cases like case-insensitive dupes or trigger-generated conflicts).
 DO $$
 DECLARE dup_count INTEGER;
 BEGIN
   SELECT COUNT(*) INTO dup_count FROM (
     SELECT "workspaceId", "landingDomain", "refCode"
     FROM "AffiliateOffer"
+    WHERE "refCode" IS NOT NULL
     GROUP BY 1, 2, 3
     HAVING COUNT(*) > 1
   ) t;
   IF dup_count > 0 THEN
-    RAISE EXCEPTION 'AffiliateOffer duplicate (ws, domain, primary) — manual dedupe required BEFORE constraint change. Found % duplicates.', dup_count;
+    RAISE EXCEPTION 'AffiliateOffer duplicate (ws, domain, refCode) still present AFTER auto-suffix — investigate. Found % duplicates.', dup_count;
   END IF;
 END $$;
 
