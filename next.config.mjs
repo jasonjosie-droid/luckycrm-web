@@ -1,7 +1,17 @@
 import createMdx from '@next/mdx';
-import { mdxOptions } from './mdx.config.mjs';
 
-const withMdx = createMdx({ options: mdxOptions });
+// MDX loader options inlined (was separate mdx.config.mjs — Phase A hotfix
+// 2026-08-05: Next.js `output: 'standalone'` build did NOT copy the sibling
+// .mjs file into the Docker image, causing ERR_MODULE_NOT_FOUND on container
+// start and a restart loop. FIX-F9 (disallowRawHtml) is provided by MDX 3.x's
+// default parser which rejects raw HTML unless a rehype plugin explicitly
+// allows it — no extra config needed.
+const withMdx = createMdx({
+  options: {
+    remarkPlugins: [],
+    rehypePlugins: [],
+  },
+});
 
 /** @type {import('next').NextConfig} */
 const config = {
