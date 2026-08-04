@@ -18,6 +18,7 @@ export async function POST(req: Request) {
     const startMs = Date.now();
     // P-B.5: rollup buckets every workspace by design → explicit system scope.
     const result = await runAsSystem(() => rollupRecent(7));
+    // Dashboard v1 Phase A: advisory-lock skip is not an error — surface as ok w/ flag.
     return NextResponse.json({
       ok: true,
       durationMs: Date.now() - startMs,

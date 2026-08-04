@@ -9,6 +9,11 @@ import { paybackRatio } from './affiliate-kpi';
 
 const ROLLUP_WINDOW_DAYS = 7;
 
+// Dashboard v1 Phase A (2026-08-04) · advisory lock name.
+// Prevents concurrent runs from same or different cron instances racing on
+// DELETE-then-INSERT of the same date range. Lock scope = whole rollup pipeline.
+const ROLLUP_LOCK_NAME = 'dash_rollup_cron';
+
 export type RollupResult = {
   daysProcessed: number;
   dailyRollupRows: number;
@@ -230,7 +235,30 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
   return result;
 }
 
-// Wrapper — rollup last N days (idempotent).
-export async function rollupRecent(days = ROLLUP_WINDOW_DAYS): Promise<RollupResult> {
-  return rollupDaily(daysAgo(days), today());
+// Wrapper — rollup last N days (idempotent). Serialized via pg_advisory_lock
+// so overlapping cron ticks or manual triggers can't race on DELETE+INSERT.
+// Returns a sentinel { skipped: true } when another instance holds the lock.
+export async function rollupRecent(days = ROLLUP_WINDOW_DAYS): Promise<RollupResult | { skipped: true; reason: string }> {
+  const locked = await tryAcquireRollupLock();
+  if (!locked) {
+    return { skipped: true, reason: 'another rollup instance holds the advisory lock' };
+  }
+  try {
+    return await rollupDaily(daysAgo(days), today());
+  } finally {
+    await releaseRollupLock();
+  }
+}
+
+// Postgres advisory lock helpers — session-scoped, non-blocking.
+// hashtext() returns int4 which pg_try_advisory_lock accepts as bigint via promotion.
+async function tryAcquireRollupLock(): Promise<boolean> {
+  const rows = await prisma.$queryRaw<Array<{ locked: boolean }>>`
+    SELECT pg_try_advisory_lock(hashtext(${ROLLUP_LOCK_NAME})) AS locked
+  `;
+  return rows[0]?.locked === true;
+}
+
+async function releaseRollupLock(): Promise<void> {
+  await prisma.$queryRaw`SELECT pg_advisory_unlock(hashtext(${ROLLUP_LOCK_NAME}))`;
 }

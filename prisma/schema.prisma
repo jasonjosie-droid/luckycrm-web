@@ -381,6 +381,13 @@ model GoogleAdsAccount {
   startingBalanceUsd  Decimal?    @db.Decimal(18, 6)
   feesTotalUsd        Decimal?    @db.Decimal(18, 6)
   adjustmentTotalUsd  Decimal?    @db.Decimal(18, 6)
+  // Dashboard v1 Phase A (2026-08-04) — tax/fee split from TransactionsDetails.
+  // paymentsTotal = totalAds. paymentsTotal - taxAmount - feeAmount = totalPay (real ads spend).
+  // Populated by future LPP sync enhancement; nullable until wired.
+  taxAmount           Decimal?    @db.Decimal(18, 6)
+  feeAmount           Decimal?    @db.Decimal(18, 6)
+  taxAmountUsd        Decimal?    @db.Decimal(18, 6)
+  feeAmountUsd        Decimal?    @db.Decimal(18, 6)
   minSpendBudget      Decimal?    @db.Decimal(18, 6)
   accountAnchorDate   String?
   primaryAccountType  Int?
@@ -456,6 +463,11 @@ model Campaign {
   endDate             String?
   platform            String  @default("google")
 
+  // Dashboard v1 Phase A (2026-08-04) — parsed refCode from finalUrls.
+  // Populated by scripts/backfill-refcode.mjs (one-shot) + lazy in rollup pipeline.
+  // Used by W11 Top Projects detail-mode to group same-domain campaigns per ref.
+  derivedRefCode String? @db.VarChar(64)
+
   createdAt DateTime              @default(now())
   updatedAt DateTime              @updatedAt
   metrics   CampaignDailyMetric[]
@@ -464,6 +476,7 @@ model Campaign {
   @@unique([accountId, campaignName])
   @@index([primaryDomain])
   @@index([accountId, status])
+  @@index([derivedRefCode])
 }
 
 model CampaignDailyMetric {
@@ -1068,9 +1081,20 @@ model AffiliateOffer {
   // P6 Treasury (2026-07-30)
   expenses         Expense[]
   campaignTopups   CampaignTopup[]
+  // Dashboard v1 Phase A (2026-08-04) — scale-ngang project structure.
+  // Each landingDomain × refCode = one ref link setup. `parentOfferId` links
+  // variant back to the primary offer for aggregation. `setupProfile` JSONB
+  // holds { bidStrategy, audience[], notes... } used by W17 Strategy Matrix.
+  refCode          String?            @db.VarChar(64)
+  fullLandingUrl   String?            @db.VarChar(512)
+  setupProfile     Json?
+  parentOfferId    Int?
+  parentOffer      AffiliateOffer?    @relation("AffiliateOfferParent", fields: [parentOfferId], references: [id], onDelete: SetNull)
+  childOffers      AffiliateOffer[]   @relation("AffiliateOfferParent")
 
-  @@unique([workspaceId, offerName])
+  @@unique([workspaceId, landingDomain, refCode])
   @@index([landingDomain])
+  @@index([parentOfferId])
 }
 
 model CommissionEntry {
@@ -1088,9 +1112,17 @@ model CommissionEntry {
   notes             String?
   createdAt         DateTime       @default(now())
 
+  // Dashboard v1 Phase A (2026-08-04) — payment gateway attribution.
+  // Best-effort inferred from notes ILIKE (paypal/wise/payoneer/crypto/btc/usdt);
+  // NULL bucket surfaces as UNKNOWN in W10. Fee columns for gross→net split.
+  gatewayType   String?  @db.VarChar(32)
+  gatewayFee    Decimal? @db.Decimal(18, 6)
+  gatewayFeeUsd Decimal? @db.Decimal(18, 6)
+
   @@index([workspaceId, entryDate])
   @@index([affiliateOfferId, entryDate])
   @@index([matchedCid])
+  @@index([gatewayType])
 }
 
 model CampaignOfferMap {

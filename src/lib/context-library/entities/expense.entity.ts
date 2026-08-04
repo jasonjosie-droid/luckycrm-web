@@ -5,15 +5,27 @@ import { registry } from '../registry';
 import type { EntityDescriptor, FieldDescriptor } from '../types';
 
 export const EXPENSE_CATEGORIES = [
-  'Nguyên liệu',    // supplies (accounts, PayPal, gmail)
+  'Nguyên liệu',    // supplies (accounts, PayPal, gmail — legacy grouped)
   'Chi phí Ads',    // ads spend passthrough
   'Chi phí khác',   // other ops
   'Commission',     // commission paid to affiliates
-  'Salary',         // team payroll
+  'Salary',         // team payroll (legacy — see "Lương")
   'Rent',           // office rent
-  'Software',       // tools subscription
+  'Software',       // tools subscription (legacy — see "AI subs")
   'Rút quỹ',        // fund withdrawal (Sheet 1 "Theo dõi rút tiền")
   'Other',
+  // Dashboard v1 Phase A additions (Jason 2026-08-04 · 12+ category list for W13 chip breakdown)
+  'Gmail',          // gmail account purchase
+  'Proxy',          // proxy service subs
+  'Lương',          // Vietnamese-native alt for Salary
+  'TUT',            // tutorials / training
+  'AI subs',        // AI/LLM subs (Claude/OpenAI/Gemini)
+  'API',            // API cost passthrough
+  'Điện nước',      // utility (electricity/water)
+  'Community',      // community/private group access
+  'Invoice-topup',  // invoice-based topups
+  'KYC-docs',       // KYC document purchase
+  'Uncategorized',  // catch-all (see also "Other" legacy)
 ] as const;
 
 const fields: readonly FieldDescriptor[] = [
@@ -23,7 +35,7 @@ const fields: readonly FieldDescriptor[] = [
     storage: { boundary: 'lkcrm', typedColumn: 'date' } },
   { key: 'category', label: 'Danh mục', category: 'meta', render: 'text', pii: 'none', encryption: 'none', nullable: false,
     storage: { boundary: 'lkcrm', typedColumn: 'category' },
-    hint: 'Nguyên liệu | Chi phí Ads | Chi phí khác | Commission | Salary | Rent | Software | Other' },
+    hint: 'Nguyên liệu | Chi phí Ads | Chi phí khác | Commission | Salary | Rent | Software | Rút quỹ | Other | Gmail | Proxy | Lương | TUT | AI subs | API | Điện nước | Community | Invoice-topup | KYC-docs | Uncategorized' },
   { key: 'description', label: 'Diễn giải', category: 'meta', render: 'text', pii: 'internal', encryption: 'none', nullable: false,
     storage: { boundary: 'lkcrm', typedColumn: 'description' } },
   { key: 'amount', label: 'Số tiền', category: 'money', render: 'money', pii: 'financial', encryption: 'none', nullable: false,
