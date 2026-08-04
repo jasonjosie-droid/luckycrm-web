@@ -1,11 +1,14 @@
+import createMdx from '@next/mdx';
+import { mdxOptions } from './mdx.config.mjs';
+
+const withMdx = createMdx({ options: mdxOptions });
+
 /** @type {import('next').NextConfig} */
 const config = {
-  // Docker standalone output for production deploy
   output: 'standalone',
 
-  // Session E (2026-08-03): TS baseline cleared 90 → 0 via Serialized<T> +
-  // Decimal coerce. Strict enforcement ON — CI/CD build sẽ fail on any new
-  // TS error. ESLint stays lenient (many cosmetic warnings pre-existing).
+  pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
+
   typescript: {
     ignoreBuildErrors: false,
   },
@@ -28,4 +31,4 @@ const config = {
   },
 };
 
-export default config;
+export default withMdx(config);

@@ -1,0 +1,86 @@
+# Net Profit — 4 tile · giải thích
+
+> Nội dung này hiển thị trong Dialog "?" cạnh tiêu đề tab Net Profit (Phase B).
+> MDX được cấu hình `disallowRawHtml: true` (FIX-F9) — chỉ Markdown + component whitelist.
+
+## 1. Terminology
+
+**Commission (USD)** — tổng doanh thu affiliate nhận được trong kỳ,
+quy USD tại thời điểm import bằng tỷ giá Wise mid-market frozen. Bao gồm
+mọi entry đã match refCode và có `currency='USD'` hoặc `grossAmountUsd`
+đã snap. Non-USD chưa freeze → tính 0 (Phase B feature-debt).
+
+**Total Pay (Cash pay)** — tiền THỰC RA khỏi tài khoản Google Ads trong
+kỳ. Đo bằng chênh lệch `BillingSnapshot.totalSpendAmountUsd` giữa
+`capturedAt = to` và `capturedAt = from` cho mỗi CID trong scope.
+
+**Total Ads (Accrual pay)** — chi phí ads Google **CAM KẾT** trong kỳ,
+đo bằng chênh lệch `GoogleAdsAccount.spendTotalUsd`. Có thể lớn hơn Cash
+pay khi Google chưa trừ số threshold advantage.
+
+**Tax + Fee** — thuế + phí gateway/payment method quy USD trong kỳ.
+
+**OpCost** — chi phí vận hành (Expense table) trong kỳ, workspace-scope
+với reveal filter áp dụng.
+
+**Threshold Advantage** = Total Ads − Total Pay. Số dư âm nghĩa là bạn
+đang "vay" Google (chưa bill hết). Cảnh báo (⚠) khi vượt 80% của Total
+Pay kỳ hiện tại (D21 · FIX-F7).
+
+## 2. Ví dụ SciSpace
+
+Giả sử một refCode chạy 260 ngày, kỳ báo cáo là 4W (28 ngày):
+
+- Commission trong kỳ: **$2,600**
+- Total Pay (cash): **$1,800**
+- Total Ads (accrual): **$2,100**
+- Tax + Fee: **$120**
+- OpCost: **$200**
+
+Tính:
+
+- **Cash P&L** = 2,600 − 1,800 − 120 − 200 = **$480**
+- **Accrual P&L** = 2,600 − 2,100 − 120 − 200 = **$180**
+- **Threshold Advantage** = 2,100 − 1,800 = **$300**
+- Warning trigger: 300 > 0.80 × 1,800 = 1,440? → **Không** → chip xanh
+
+Avg Commission/day toàn 260 ngày = 2,600 / 260 = **$10.00/day** (G10).
+
+## 3. Vì sao 2 trường phái?
+
+Cash P&L phản ánh **tiền đã ra khỏi ví**. Accrual P&L phản ánh **cam kết
+tài chính**. Chúng khác nhau khi Google chưa charge threshold — bạn đã
+tiêu $2,100 nhưng mới trả $1,800; Google "gánh" hộ $300.
+
+Cash trường phái **giữ tiền** — báo cáo dòng tiền, quyết định rút quỹ.
+
+Accrual trường phái **giữ lãi thực** — phản ánh sức khỏe P&L kể cả khi
+Google chưa bill. Đây là số dùng khi tính commission trần hoặc quyết
+định scale.
+
+Matrix 2×2 kết hợp 2 trường phái cho từng refCode:
+
+| | Accrual ≥ 0 | Accrual < 0 |
+|---|---|---|
+| **Cash ≥ 0** | **Safe** — có tiền, có lãi | **Illusion** — có tiền nhờ Google gánh, chưa lãi |
+| **Cash < 0** | **Impossible** — hụt tiền nhưng vẫn lãi kế toán (hiếm) | **Dead** — thua toàn diện |
+
+Empty state (0 refCode) → chip "Chưa có dự án khớp scope" (FIX-F8).
+
+## 4. Metric derived
+
+Các số derived từ 4 tile (Phase B):
+
+- **ROI-1** = Commission / Total Ads
+- **ROI-2** = (Commission − Gateway Fee) / Total Pay (per PLAN §0.5 F2)
+- **ROI-3** = Net Profit / (Total Pay + OpCost)
+- **Payback** = Total Pay / Commission per day
+- **Margin** = Cash P&L / Commission
+
+Xem widget W6/W5 trên Dashboard cho aggregate hero. Hub tab drill xuống
+per-refCode + per-domain waterfall (Phase B).
+
+---
+
+*Nguồn: [PLAN.md §6.B.2 + §7.1 · DATA_CONTRACT.md §§4-5 · Brainstorm session
+20260805-0900 A.1-A.4].*

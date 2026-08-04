@@ -9,6 +9,7 @@ export type NavItem = {
   label: string;
   badge?: 'NEW' | 'dot';
   systemOnly?: boolean;  // P-D: hidden from everyone but the system identity
+  leaderOnly?: boolean;  // Analytics Hub Phase A · SYSTEM/FOUNDER/LEADER (+ legacy OWNER/ADMIN/MANAGER) only.
 };
 
 export type NavSection = {
@@ -24,6 +25,7 @@ export const SECTIONS: NavSection[] = [
     key: 'overview', icon: 'dashboard', label: 'Overview',
     items: [
       { href: '/dashboard', label: 'Dashboard' },
+      { href: '/analytics-hub', label: 'Analytics Hub', badge: 'NEW' },
       { href: '/ai', label: 'AI insights' },
       { href: '/alerts', label: 'Alerts', badge: 'dot' },
       { href: '/anomalies', label: 'Anomaly detection' },
@@ -35,6 +37,7 @@ export const SECTIONS: NavSection[] = [
       { href: '/campaigns/overview', label: 'Overview' },
       { href: '/campaigns', label: 'Campaigns list' },
       { href: '/campaigns/bulk-generator', label: 'Bulk generator', badge: 'NEW' },
+      { href: '/strategy-matrix', label: 'Strategy Matrix', badge: 'NEW', leaderOnly: true },
       { href: '/projects', label: 'Projects' },
     ],
   },
@@ -59,6 +62,7 @@ export const SECTIONS: NavSection[] = [
     key: 'accounts', icon: 'account', label: 'Accounts',
     items: [
       { href: '/accounts', label: 'Accounts' },
+      { href: '/cid-risk', label: 'CID Risk', badge: 'NEW' },
       { href: '/profile-review', label: 'Profile review' },
     ],
   },
@@ -123,8 +127,9 @@ export const SECTIONS: NavSection[] = [
 // every gated href when isSystem, but we also keep the isSystem shortcut so a
 // missing/empty grant list never hides a route from the system identity.
 export function visibleSectionsForRole(role: string, isSystem = false, grantedHrefs: string[] = []): NavSection[] {
-  const isAdmin = role === 'SYSTEM' || role === 'FOUNDER' || role === 'LEADER'
+  const isLeaderOrAbove = role === 'SYSTEM' || role === 'FOUNDER' || role === 'LEADER'
     || role === 'OWNER' || role === 'ADMIN' || role === 'MANAGER';
+  const isAdmin = isLeaderOrAbove;
   const granted = new Set(grantedHrefs);
   const gated = new Set(GATED_HREFS);
   return SECTIONS
@@ -133,6 +138,7 @@ export function visibleSectionsForRole(role: string, isSystem = false, grantedHr
       ...s,
       items: s.items.filter((it) => {
         if (it.systemOnly && !isSystem) return false;
+        if (it.leaderOnly && !isLeaderOrAbove) return false;
         if (gated.has(it.href) && !isSystem && !granted.has(it.href)) return false;
         return true;
       }),
