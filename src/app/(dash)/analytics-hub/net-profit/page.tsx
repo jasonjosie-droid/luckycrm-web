@@ -5,13 +5,14 @@
 //       shared cache boundary; four-tile compute uses Prisma direct with
 //       pre-resolved visibleAccountsFilter (hoisted in this RSC).
 
-import { requireSession } from '@/lib/auth';
+import { requireSession, getEffectiveRole, hasAtLeast } from '@/lib/auth';
+import { recordProbe } from '@/lib/access-alert';
 import {
   fetchDashboardData,
   MembershipInactiveError,
 } from '@/lib/dashboard/fetch-data';
 import { isTimeframe, type Timeframe, resolveTimeframe, ymdVN } from '@/lib/dashboard/timeframe';
-import { redirect } from 'next/navigation';
+import { redirect, notFound } from 'next/navigation';
 import { visibleAccountsFilter } from '@/lib/access';
 import { prisma } from '@/lib/db';
 import {
@@ -37,6 +38,13 @@ type PgProps = {
 
 export default async function NetProfitPage({ searchParams }: PgProps) {
   const session = await requireSession();
+  // L-2 gate · reveals revenue + profit → LEADER+. Non-LEADER → opaque 404 (P-D pattern).
+  const { wsRole } = await getEffectiveRole(session);
+  const isLeaderOrAbove = session.isSystem || (!!wsRole && hasAtLeast(wsRole, 'LEADER'));
+  if (!isLeaderOrAbove) {
+    await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/analytics-hub/net-profit' }).catch(() => {});
+    notFound();
+  }
   const spRaw = await searchParams;
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(spRaw)) {

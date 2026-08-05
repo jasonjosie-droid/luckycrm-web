@@ -1,10 +1,11 @@
 // Analytics Hub · Expense tab (RSC · Phase B).
 // Header chip breakdown from payload.w13_expense. List body Expense (workspace-scope).
 
-import { requireSession } from '@/lib/auth';
+import { requireSession, getEffectiveRole, hasAtLeast } from '@/lib/auth';
+import { recordProbe } from '@/lib/access-alert';
 import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
 import { isTimeframe, type Timeframe, resolveTimeframe } from '@/lib/dashboard/timeframe';
-import { redirect } from 'next/navigation';
+import { redirect, notFound } from 'next/navigation';
 import { readWorkspaceCookie } from '@/lib/workspace';
 import { prisma } from '@/lib/db';
 import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
@@ -20,6 +21,13 @@ type PgProps = { searchParams: Promise<Record<string, string | string[] | undefi
 
 export default async function ExpensePage({ searchParams }: PgProps) {
   const session = await requireSession();
+  // L-2 gate · workspace OpCost breakdown = internal finance → LEADER+. Non-LEADER → opaque 404.
+  const { wsRole } = await getEffectiveRole(session);
+  const isLeaderOrAbove = session.isSystem || (!!wsRole && hasAtLeast(wsRole, 'LEADER'));
+  if (!isLeaderOrAbove) {
+    await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/analytics-hub/expense' }).catch(() => {});
+    notFound();
+  }
   const spRaw = await searchParams;
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(spRaw)) if (typeof v === 'string') sp.set(k, v);

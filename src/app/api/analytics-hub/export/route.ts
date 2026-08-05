@@ -6,7 +6,8 @@
 // Delegate the heavy lifting to per-tab query helpers so shape matches list body.
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getSession, getEffectiveRole } from '@/lib/auth';
+import { getSession, getEffectiveRole, hasAtLeast } from '@/lib/auth';
+import { recordProbe } from '@/lib/access-alert';
 import { prisma } from '@/lib/db';
 import { rateLimitCheck, ipFromHeaders } from '@/lib/rate-limit';
 import { visibleAccountsFilter, visibleCidList } from '@/lib/access';
@@ -27,9 +28,40 @@ function isTabSlug(v: unknown): v is TabSlug {
   return typeof v === 'string' && (TAB_SLUGS as readonly string[]).includes(v);
 }
 
+// L-2 · non-LEADER GET/HEAD/etc probe → opaque 404 (P-D pattern) + audit.
+// Without this, Next returns 405 with `Allow: POST` which leaks route existence.
+async function memberOpaque404(session: Awaited<ReturnType<typeof getSession>>): Promise<NextResponse> {
+  if (session) {
+    const { wsRole } = await getEffectiveRole(session);
+    const isLeaderOrAbove = session.isSystem || (!!wsRole && hasAtLeast(wsRole, 'LEADER'));
+    if (!isLeaderOrAbove) {
+      await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/api/analytics-hub/export' }).catch(() => {});
+    }
+  }
+  return new NextResponse(JSON.stringify({ ok: false, error: 'not-found' }), {
+    status: 404, headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+export async function GET() {
+  const session = await getSession();
+  return memberOpaque404(session);
+}
+
 export async function POST(req: NextRequest) {
   const session = await getSession();
   if (!session) return NextResponse.json({ ok: false, error: 'unauth' }, { status: 401 });
+
+  // L-2 gate · bulk export of revenue/profit data → blanket LEADER+ (vá tạm · L-3 refines).
+  // Non-LEADER → opaque 404 (P-D) + recordProbe. Matches page-level gate.
+  const { wsRole } = await getEffectiveRole(session);
+  const isLeaderOrAbove = session.isSystem || (!!wsRole && hasAtLeast(wsRole, 'LEADER'));
+  if (!isLeaderOrAbove) {
+    await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/api/analytics-hub/export' }).catch(() => {});
+    return new NextResponse(JSON.stringify({ ok: false, error: 'not-found' }), {
+      status: 404, headers: { 'Content-Type': 'application/json' },
+    });
+  }
 
   const ip = ipFromHeaders(req);
   const rl = rateLimitCheck(
@@ -54,7 +86,6 @@ export async function POST(req: NextRequest) {
   const filters = body.filters ?? {};
   for (const [k, v] of Object.entries(filters)) if (typeof v === 'string') sp.set(k, v);
 
-  const { wsRole } = await getEffectiveRole(session);
   const roleClass = roleClassFromDb(wsRole ?? '', !!session.isSystem);
 
   let rows: Record<string, unknown>[] = [];

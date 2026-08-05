@@ -3,10 +3,11 @@
 // List body: CommissionEntry LEFT JOIN AffiliateOffer, filter gateway/cid/refCode/domain.
 // Sort whitelist: entryDate/grossAmount/gateway/refCode/domain. Default entryDate DESC.
 
-import { requireSession } from '@/lib/auth';
+import { requireSession, getEffectiveRole, hasAtLeast } from '@/lib/auth';
+import { recordProbe } from '@/lib/access-alert';
 import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
 import { isTimeframe, type Timeframe, resolveTimeframe } from '@/lib/dashboard/timeframe';
-import { redirect } from 'next/navigation';
+import { redirect, notFound } from 'next/navigation';
 import { visibleCidList } from '@/lib/access';
 import { prisma } from '@/lib/db';
 import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
@@ -24,6 +25,13 @@ type PgProps = {
 
 export default async function CommissionPage({ searchParams }: PgProps) {
   const session = await requireSession();
+  // L-2 gate · reveals commission revenue → LEADER+. Non-LEADER → opaque 404.
+  const { wsRole } = await getEffectiveRole(session);
+  const isLeaderOrAbove = session.isSystem || (!!wsRole && hasAtLeast(wsRole, 'LEADER'));
+  if (!isLeaderOrAbove) {
+    await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/analytics-hub/commission' }).catch(() => {});
+    notFound();
+  }
   const spRaw = await searchParams;
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(spRaw)) if (typeof v === 'string') sp.set(k, v);

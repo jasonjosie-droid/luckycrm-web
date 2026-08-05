@@ -25,7 +25,7 @@ export const SECTIONS: NavSection[] = [
     key: 'overview', icon: 'dashboard', label: 'Overview',
     items: [
       { href: '/dashboard', label: 'Dashboard' },
-      { href: '/analytics-hub', label: 'Analytics Hub', badge: 'NEW' },
+      { href: '/analytics-hub', label: 'Analytics Hub', badge: 'NEW', leaderOnly: true },
       { href: '/ai', label: 'AI insights' },
       { href: '/alerts', label: 'Alerts', badge: 'dot' },
       { href: '/anomalies', label: 'Anomaly detection' },
