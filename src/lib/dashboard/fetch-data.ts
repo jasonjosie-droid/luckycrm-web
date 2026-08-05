@@ -17,6 +17,14 @@ import { visibleAccountsFilter, visibleEmployeesFilter } from '../access';
 import { computeBudgetTerms, computeRoiTerms, aggregateByGateway, num } from './compute-metrics';
 import { withTimeoutFallback } from './query-timeout';
 import { resolveTimeframe, previousRange, ymdVN, type Timeframe, type TimeframeRange } from './timeframe';
+// L-4 (2026-08-05, N2/N4) · earned-month accounting axis + PENDING/RECEIVED split.
+import {
+  earnedMonthOf,
+  widenEntryDateRange,
+  filterByEarnedMonth,
+  isPendingLikeStatus,
+  isReceivedStatus,
+} from '../analytics/earned-month';
 import {
   DASHBOARD_V1_BROAD_TAG,
   dashboardV1UserTag,
@@ -188,20 +196,36 @@ function sumUsdBucket(accs: VisibleAcc[], key: 'paymentsTotalUsd' | 'spendTotalU
 async function queryCommissionForPeriod(ctx: Ctx, range: TimeframeRange, visibleCids: string[] | null) {
   const fromYmd = ymdVN(new Date(range.from));
   const toYmd = ymdVN(new Date(range.to));
-  return withTimeoutFallback(
+  // N2 axis · widen entryDate WHERE so fallback-derived earnedMonth rows survive;
+  // JS post-filter tightens back to canonical earnedMonth range.
+  const wide = widenEntryDateRange(fromYmd, toYmd);
+  const fromYm = fromYmd.slice(0, 7);
+  const toYm = toYmd.slice(0, 7);
+  const rows = await withTimeoutFallback(
     (tx) => tx.commissionEntry.findMany({
       where: {
         ...wsFilter(ctx),
-        entryDate: { gte: fromYmd, lte: toYmd },
+        entryDate: { gte: wide.from, lte: wide.to },
         ...(visibleCids ? { OR: [{ matchedCid: { in: visibleCids } }, { matchedCid: null }] } : {}),
       },
       select: {
+        entryDate: true, earnedMonth: true, status: true,
         grossAmount: true, currency: true, gatewayType: true, gatewayFee: true, gatewayFeeUsd: true,
       },
-      take: 5000,
+      take: 10_000,
     }),
-    [],
+    [] as Array<{
+      entryDate: string;
+      earnedMonth: string | null;
+      status: string;
+      grossAmount: unknown;
+      currency: string;
+      gatewayType: string | null;
+      gatewayFee: unknown;
+      gatewayFeeUsd: unknown;
+    }>,
   );
+  return filterByEarnedMonth(rows, fromYm, toYm);
 }
 
 type CommissionRow = Awaited<ReturnType<typeof queryCommissionForPeriod>>[number];
@@ -212,6 +236,17 @@ type CommissionRow = Awaited<ReturnType<typeof queryCommissionForPeriod>>[number
 function commissionRowUsd(r: CommissionRow): number {
   if ((r.currency || '').toUpperCase() === 'USD') return num(r.grossAmount);
   return 0;
+}
+
+// N4 · Two-column revenue helpers.
+//   commissionRowUsdReceived  = row counted only if status = RECEIVED.
+//   commissionRowUsdPending   = row counted if status IN (RECEIVED, PENDING, APPROVED).
+// DECLINED never counted in either.
+function commissionRowUsdReceived(r: CommissionRow): number {
+  return isReceivedStatus(r) ? commissionRowUsd(r) : 0;
+}
+function commissionRowUsdPending(r: CommissionRow): number {
+  return isPendingLikeStatus(r) ? commissionRowUsd(r) : 0;
 }
 // Data-health signal (DR6 · 2026-08-04): row counts as "non-USD unconverted"
 // when it has no gatewayFeeUsd counterpart AND currency is not USD — i.e.
@@ -436,11 +471,15 @@ async function queryMonthlyPL(ctx: Ctx, visibleCids: string[] | null): Promise<M
       (tx) => tx.commissionEntry.findMany({
         where: {
           ...wsFilter(ctx),
-          entryDate: { gte: startYmd, lte: endYmd },
+          // N2 · widen entryDate WHERE so earnedMonth-derived rows survive; JS filter tightens.
+          entryDate: { gte: widenEntryDateRange(startYmd, endYmd).from, lte: widenEntryDateRange(startYmd, endYmd).to },
           ...(visibleCids ? { OR: [{ matchedCid: { in: visibleCids } }, { matchedCid: null }] } : {}),
         },
-        select: { entryDate: true, grossAmount: true, currency: true, gatewayType: true, gatewayFee: true, gatewayFeeUsd: true },
-        take: 5000,
+        select: {
+          entryDate: true, earnedMonth: true, status: true,
+          grossAmount: true, currency: true, gatewayType: true, gatewayFee: true, gatewayFeeUsd: true,
+        },
+        take: 10_000,
       }),
       [] as Array<CommissionRow & { entryDate: string }>,
     ),
@@ -449,8 +488,8 @@ async function queryMonthlyPL(ctx: Ctx, visibleCids: string[] | null): Promise<M
   const bucket = (ym: string) => months.find((m) => m.ym === ym);
   const monthOf = (ymd: string) => ymd.slice(0, 7); // "YYYY-MM"
 
-  const acc: Record<string, { pay: number; comm: number; op: number }> = {};
-  for (const m of months) acc[m.ym] = { pay: 0, comm: 0, op: 0 };
+  const acc: Record<string, { pay: number; comm: number; commPending: number; op: number }> = {};
+  for (const m of months) acc[m.ym] = { pay: 0, comm: 0, commPending: 0, op: 0 };
 
   for (const r of rollup) {
     const m = monthOf(r.date);
@@ -460,13 +499,19 @@ async function queryMonthlyPL(ctx: Ctx, visibleCids: string[] | null): Promise<M
     const m = monthOf(e.date);
     if (acc[m]) acc[m].op += expenseRowUsd(e);
   }
+  // N2 · bucket by earnedMonth (fallback: monthOf(entryDate) - 1). N4 · split RECEIVED
+  // vs PENDING+RECEIVED so widget can render "Lãi (đã nhận)" and "Lãi (gồm dự kiến)".
   for (const c of commission) {
-    const m = monthOf(c.entryDate);
-    if (acc[m]) acc[m].comm += commissionRowUsd(c);
+    const m = earnedMonthOf(c);
+    if (acc[m]) {
+      acc[m].comm += commissionRowUsdReceived(c);
+      acc[m].commPending += commissionRowUsdPending(c);
+    }
   }
 
   return months.map<MonthlyPLRow>((m) => {
     const b = acc[m.ym];
+    // N4 · netProfit uses RECEIVED only (Jason chốt: chia tiền dùng cột đã nhận).
     const netProfitUsd = b.comm - b.pay - b.op;
     return {
       month: m.ym,

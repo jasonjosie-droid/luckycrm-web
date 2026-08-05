@@ -6,6 +6,13 @@ import { useRouter } from 'next/navigation';
 type Recent = {
   id: number;
   entryDate: string;
+  // L-4 N2 · earnedMonth = KỲ PHÁT SINH ("YYYY-MM"), the accounting bucket.
+  earnedMonth: string;
+  // L-4 N2 · receivedAt = ngày thực nhận (nullable). null = chưa nhận.
+  receivedAt: string | null;
+  // L-4 N4 · status = PENDING | APPROVED | DECLINED | RECEIVED.
+  status: string;
+  backfilled: boolean;
   offerName: string;
   network: string | null;
   landingDomain: string;
@@ -17,12 +24,16 @@ type Recent = {
   notes: string | null;
 };
 
+// L-4 N4 · offer-level rollup with two revenue columns.
+//   totalReceived = sum(grossAmount) for status=RECEIVED only (chia tiền dùng cột này)
+//   totalPending  = sum(grossAmount) for status IN (RECEIVED, PENDING, APPROVED) (dự kiến)
 type OfferSummary = {
   offerId: number;
   offerName: string;
   network: string | null;
   currency: string;
-  totalGross: number;
+  totalReceived: number;
+  totalPending: number;
   entries: number;
 };
 
@@ -264,7 +275,9 @@ export default function CommissionClient({ recent, offerSummary }: { recent: Rec
                 <th>Offer</th>
                 <th>Network</th>
                 <th>Currency</th>
-                <th className="text-right">Total gross</th>
+                {/* L-4 N4 · Two revenue columns. "đã nhận" = chia tiền chỉ dùng cột này. */}
+                <th className="text-right" title="RECEIVED only — chia tiền Founder dùng cột này">Lãi (đã nhận)</th>
+                <th className="text-right" title="RECEIVED + PENDING + APPROVED — quan sát trạng thái">Lãi (gồm dự kiến)</th>
                 <th className="text-right">Entries</th>
               </tr>
             </thead>
@@ -274,7 +287,18 @@ export default function CommissionClient({ recent, offerSummary }: { recent: Rec
                   <td className="font-medium">{o.offerName}</td>
                   <td className="muted text-xs">{o.network || '—'}</td>
                   <td className="font-mono">{o.currency}</td>
-                  <td className="font-mono text-right">{o.totalGross.toLocaleString()}</td>
+                  <td className="font-mono text-right">{o.totalReceived.toLocaleString()}</td>
+                  <td className="font-mono text-right">
+                    {o.totalPending.toLocaleString()}
+                    {o.totalPending > o.totalReceived && (
+                      <span
+                        className="ml-1 text-xs muted"
+                        title={`+${(o.totalPending - o.totalReceived).toLocaleString()} chưa nhận (PENDING/APPROVED)`}
+                      >
+                        (+{(o.totalPending - o.totalReceived).toLocaleString()})
+                      </span>
+                    )}
+                  </td>
                   <td className="font-mono text-right">{o.entries}</td>
                 </tr>
               ))}
@@ -292,7 +316,11 @@ export default function CommissionClient({ recent, offerSummary }: { recent: Rec
           <table className="lp-table">
             <thead>
               <tr>
-                <th>Date</th>
+                {/* L-4 N2 · Earned month = KỲ PHÁT SINH. Date column keeps entryDate for reference. */}
+                <th title="Kỳ phát sinh — trục kế toán N2">Kỳ (earnedMonth)</th>
+                <th>Date (entry)</th>
+                <th>Nhận</th>
+                <th>Trạng thái</th>
                 <th>Offer</th>
                 <th className="text-right">Amount</th>
                 <th>Currency</th>
@@ -304,7 +332,34 @@ export default function CommissionClient({ recent, offerSummary }: { recent: Rec
             <tbody>
               {recent.map((r) => (
                 <tr key={r.id}>
+                  <td className="font-mono">
+                    {r.earnedMonth}
+                    {r.backfilled && (
+                      <span
+                        className="ml-1 text-xs muted"
+                        title="Suy diễn: tháng trước entryDate (net-30 assumption). Sửa tay nếu sai."
+                      >
+                        ~
+                      </span>
+                    )}
+                  </td>
                   <td>{r.entryDate}</td>
+                  <td className="text-xs muted">
+                    {r.receivedAt ? r.receivedAt.slice(0, 10) : '—'}
+                  </td>
+                  <td>
+                    <span
+                      className={`text-xs px-1.5 py-0.5 rounded ${
+                        r.status === 'RECEIVED' ? 'bg-green-100 text-green-800' :
+                        r.status === 'PENDING'  ? 'bg-yellow-100 text-yellow-800' :
+                        r.status === 'APPROVED' ? 'bg-blue-100 text-blue-800' :
+                        r.status === 'DECLINED' ? 'bg-red-100 text-red-800' :
+                        'muted'
+                      }`}
+                    >
+                      {r.status}
+                    </span>
+                  </td>
                   <td className="font-medium">{r.offerName}</td>
                   <td className="font-mono text-right">{r.grossAmount.toLocaleString()}</td>
                   <td className="font-mono">{r.currency}</td>

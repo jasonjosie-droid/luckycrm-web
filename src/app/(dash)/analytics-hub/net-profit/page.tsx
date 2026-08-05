@@ -140,9 +140,14 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
 
   if (parsed.refCode || parsed.domain) {
     // Deep-link scope reduction — refetch with filter.
+    // L-4 N2/N4 · axis moved to earnedMonth. Status filter RECEIVED matches N4
+    // "Chia tiền Founder CHỈ dùng cột đã nhận" — netProfit uses RECEIVED only.
+    const fromYm = range.from.slice(0, 7);
+    const toYm = range.to.slice(0, 7);
     const commRows = await prisma.commissionEntry.findMany({
       where: {
-        entryDate: { gte: range.from, lte: range.to },
+        earnedMonth: { gte: fromYm, lte: toYm },
+        status: 'RECEIVED',
         currency: 'USD',
         offer: {
           ...(parsed.refCode ? { refCode: parsed.refCode } : {}),
