@@ -28,6 +28,9 @@ export type PandoraCard = {
   related: string[];
   updatedAt: string | null;
   bodyHash: string | null;
+  // P2 FIX-1: body inline cho card sealed:false (seed cho editor).
+  // sealed:true → body === null luôn luôn (PLAN §7 R6).
+  body: string | null;
 };
 
 export type PandoraDriftType =

@@ -1861,3 +1861,31 @@ model PaymentMethodEntity {
   @@unique([accountId, externalId])
   @@index([accountId, isPrimary])
 }
+
+// ═══ PANDORA · P2 (2026-08-05) ═════════════════════════════════════════════
+// Draft overlay + sealed layer. Shape từ DATA_CONTRACT §2/§3.
+// Additive — không sửa model có sẵn. Chỉ SYSTEM (isSystem=true, ephemeral qua
+// step-up TOTP) ghi/đọc được — enforce ở API route (requireSystem).
+
+model PandoraDraft {
+  id        Int      @id @default(autoincrement())
+  nodeId    String   @unique
+  body      String
+  baseHash  String?
+  editedBy  Int
+  editedAt  DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  @@index([editedAt])
+}
+
+model PandoraSealed {
+  id        Int      @id @default(autoincrement())
+  nodeId    String   @unique
+  bodyEnc   String
+  ivB64     String
+  tagB64    String
+  updatedBy Int
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}

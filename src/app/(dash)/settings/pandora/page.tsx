@@ -1,5 +1,6 @@
 import { requireSystem } from '@/lib/auth';
-import { readAtlas } from '@/lib/pandora/atlas';
+import { readAtlasWithDrafts } from '@/lib/pandora/atlas-runtime';
+import { listAllDrafts, draftsToPreview } from '@/lib/pandora/drafts';
 import PandoraClient from './PandoraClient';
 
 export const dynamic = 'force-dynamic';
@@ -8,7 +9,10 @@ export default async function PandoraPage() {
   // R3-D2 (P1): SYSTEM-only. Non-SYSTEM → recordProbe + notFound() (opaque 404).
   await requireSystem('/settings/pandora');
 
-  const atlas = readAtlas();
+  const atlas = await readAtlasWithDrafts();
+  // P2: fetch drafts server-side so first paint already shows the badges/live body.
+  const draftRows = await listAllDrafts().catch(() => []);
+  const drafts = draftsToPreview(draftRows, atlas.cards);
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -22,7 +26,7 @@ export default async function PandoraPage() {
         <span>Snapshot: {atlas.generatedAt || '—'}</span>
         <span className="ml-3">gitSha: <code>{atlas.gitSha || '—'}</code></span>
       </div>
-      <PandoraClient atlas={atlas} />
+      <PandoraClient atlas={atlas} initialDrafts={drafts} />
     </div>
   );
 }

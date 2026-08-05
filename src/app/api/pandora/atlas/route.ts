@@ -1,17 +1,18 @@
 import { NextResponse } from 'next/server';
 import { checkSystemApi } from '@/lib/auth';
-import { readAtlas } from '@/lib/pandora/atlas';
+import { readAtlasWithDrafts } from '@/lib/pandora/atlas-runtime';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 // PANDORA · GET /api/pandora/atlas
 // Gate: SYSTEM only. Opaque 404 for anyone else (checkSystemApi records the probe).
-// Body: full atlas (see DATA_CONTRACT §1). Drift array already computed.
+// Body: full atlas (see DATA_CONTRACT §1) with PENDING_DRAFT / STALE_DRAFT
+// drift merged at request time from PandoraDraft rows.
 export async function GET() {
   const gate = await checkSystemApi('/api/pandora/atlas');
   if (gate instanceof Response) return gate;
 
-  const atlas = readAtlas();
+  const atlas = await readAtlasWithDrafts();
   return NextResponse.json(atlas);
 }

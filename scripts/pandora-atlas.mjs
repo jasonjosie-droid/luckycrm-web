@@ -277,7 +277,11 @@ function scanCards() {
     const fm = parsed.fm;
     const id = fm.id || name.replace(/\.md$/, '');
     const sealed = fm.sealed === true;
-    const bodyHash = sealed ? null : sha8(parsed.body); // R3-D2: sealed → no body read
+    // P2 FIX-1: non-sealed card lưu thêm nguyên văn body (phần sau frontmatter).
+    // Client dùng làm seed cho editor khi user muốn sửa card đã commit.
+    // 🟥 sealed=true → body=null, bodyHash=null (PLAN §7 R6 — atlas KHÔNG BAO GIỜ đọc sealed body).
+    const bodyHash = sealed ? null : sha8(parsed.body);
+    const body = sealed ? null : parsed.body;
     // Reading updatedAt from git would be nicer, but fs mtime is enough for STALE_CARD.
     let updatedAt = null;
     try { updatedAt = statSync(p).mtime.toISOString(); } catch {}
@@ -294,6 +298,7 @@ function scanCards() {
       title: fm.title || id,
       updatedAt,
       bodyHash,
+      body,
     });
   }
   return out.sort((a, b) => a.id.localeCompare(b.id));

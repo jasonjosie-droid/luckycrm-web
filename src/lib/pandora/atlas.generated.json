@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-05T13:46:00+07:00",
-  "gitSha": "c1ec75e",
+  "generatedAt": "2026-08-05T15:58:11+07:00",
+  "gitSha": "4fad0ea",
   "counts": {
     "pages": 67,
-    "apiRoutes": 167,
-    "models": 83,
-    "libs": 142,
+    "apiRoutes": 170,
+    "models": 85,
+    "libs": 146,
     "navItems": 52,
     "lppFiles": 110,
     "lppBackground": 26,
@@ -13,7 +13,7 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 1,
-    "drift": 246
+    "drift": 249
   },
   "pages": [
     {
@@ -64,7 +64,7 @@
     {
       "href": "/analytics-hub/commission",
       "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
-      "hash": "b69be153"
+      "hash": "660bbac3"
     },
     {
       "href": "/analytics-hub/expense",
@@ -74,22 +74,22 @@
     {
       "href": "/analytics-hub/net-profit",
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "hash": "dc3068a9"
+      "hash": "1c1c1154"
     },
     {
       "href": "/analytics-hub/top-projects",
       "file": "src/app/(dash)/analytics-hub/top-projects/page.tsx",
-      "hash": "0b6209d6"
+      "hash": "91e7d484"
     },
     {
       "href": "/analytics-hub/total-ads",
       "file": "src/app/(dash)/analytics-hub/total-ads/page.tsx",
-      "hash": "854ea8a7"
+      "hash": "ba64d7dd"
     },
     {
       "href": "/analytics-hub/total-pay",
       "file": "src/app/(dash)/analytics-hub/total-pay/page.tsx",
-      "hash": "3398455b"
+      "hash": "553207c4"
     },
     {
       "href": "/anomalies",
@@ -294,7 +294,7 @@
     {
       "href": "/settings/pandora",
       "file": "src/app/(dash)/settings/pandora/page.tsx",
-      "hash": "ccbb63fb"
+      "hash": "bc1b1bf5"
     },
     {
       "href": "/signup",
@@ -877,6 +877,15 @@
       ]
     },
     {
+      "path": "/api/cron/pandora-drift",
+      "file": "src/app/api/cron/pandora-drift/route.ts",
+      "hash": "935e8485",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
       "path": "/api/cron/reports",
       "file": "src/app/api/cron/reports/route.ts",
       "hash": "c064d52c",
@@ -1278,9 +1287,29 @@
     {
       "path": "/api/pandora/atlas",
       "file": "src/app/api/pandora/atlas/route.ts",
-      "hash": "6f2cbad4",
+      "hash": "78767eb1",
       "methods": [
         "GET"
+      ]
+    },
+    {
+      "path": "/api/pandora/drafts",
+      "file": "src/app/api/pandora/drafts/route.ts",
+      "hash": "48b018fd",
+      "methods": [
+        "GET",
+        "PUT",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/pandora/sealed",
+      "file": "src/app/api/pandora/sealed/route.ts",
+      "hash": "57b0c762",
+      "methods": [
+        "GET",
+        "PUT",
+        "DELETE"
       ]
     },
     {
@@ -2070,6 +2099,16 @@
       "name": "Notification",
       "fields": 13,
       "line": 909
+    },
+    {
+      "name": "PandoraDraft",
+      "fields": 7,
+      "line": 1870
+    },
+    {
+      "name": "PandoraSealed",
+      "fields": 8,
+      "line": 1882
     },
     {
       "name": "PaymentMethodEntity",
@@ -2926,8 +2965,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 896,
-      "hash": "059436db"
+      "loc": 904,
+      "hash": "baf93674"
     },
     {
       "path": "src/lib/dashboard/query-timeout.ts",
@@ -2941,13 +2980,13 @@
     },
     {
       "path": "src/lib/dashboard/timeframe.ts",
-      "loc": 114,
-      "hash": "b8ec4f0f"
+      "loc": 135,
+      "hash": "d6bd7e35"
     },
     {
       "path": "src/lib/dashboard/types.ts",
-      "loc": 210,
-      "hash": "73bc7789"
+      "loc": 229,
+      "hash": "bd74f8c3"
     },
     {
       "path": "src/lib/db.ts",
@@ -3090,14 +3129,34 @@
       "hash": "d192ec3b"
     },
     {
+      "path": "src/lib/pandora/atlas-runtime.ts",
+      "loc": 30,
+      "hash": "4735b55c"
+    },
+    {
       "path": "src/lib/pandora/atlas.ts",
       "loc": 15,
       "hash": "dbfaf5a1"
     },
     {
+      "path": "src/lib/pandora/drafts.ts",
+      "loc": 130,
+      "hash": "2fd64fca"
+    },
+    {
+      "path": "src/lib/pandora/node-id.ts",
+      "loc": 12,
+      "hash": "ded16872"
+    },
+    {
+      "path": "src/lib/pandora/sealed-crypto.ts",
+      "loc": 90,
+      "hash": "afa4b75f"
+    },
+    {
       "path": "src/lib/pandora/types.ts",
-      "loc": 63,
-      "hash": "caf8073e"
+      "loc": 66,
+      "hash": "76ae4888"
     },
     {
       "path": "src/lib/parsers/affiliate-network.ts",
@@ -4017,7 +4076,8 @@
       ],
       "title": "Debug Playbook — SYSTEM",
       "updatedAt": "2026-08-05T05:29:04.551Z",
-      "bodyHash": "57fc0c8d"
+      "bodyHash": "57fc0c8d",
+      "body": "Full-flow bước-từng-bước để fix / upgrade / debug mọi chức năng & panel trong LPP + LKCRM. Áp dụng nguyên tắc KISS + scope hẹp. Chỉ SYSTEM (Jason) thấy nội dung này.\n\n## 🔒 7 nguyên tắc bất di bất dịch\n\n1. **Scope hẹp một block** — user nói \"sửa X\" → chỉ đụng block X. KHÔNG refactor hàng xóm, KHÔNG rename cleanup.\n2. **Khóa cơ chế khi user OK** — user confirm \"ổn\" cho scope A → treat như CONTRACT, cấm sửa A tới khi cho phép.\n3. **Xin dump trước khi code** — không suy đoán DOM. Bảo user dump HTML element + trạng thái trước/sau tương tác.\n4. **Restore cơ chế cũ + thêm fallback**, KHÔNG viết lại. Guard: `if (!selectorCũ) → fallback`.\n5. **Version bump + steps log rõ ràng** — mỗi fix = 1 version. Board log ghi step name cụ thể (VD `focus:picked-clicks`).\n6. **Ship xong → hỏi 5 câu phụ** (2026-07-31) — edge case / retry / follow-up / bảo mật / UX — TRƯỚC khi khóa scope.\n7. **Regression = so 2 HTML dump** (2026-08-01) — user báo \"trước chạy được giờ không\", PHẢI so cũ vs mới. Angular ID suffix rotate ≠ bug. Structure change mới là bug.\n\n## ⚙️ Cross-window popup dismiss pattern (2026-08-01)\n\nGoogle reauth / OAuth popup mở tab/window mới — click retry PHẢI:\n\n1. **Wait ≥3s sau click** (Google dismiss animation + cross-window mở chậm)\n2. **Dual signal check**: popup gone HOẶC new tab appeared cross-window\n3. **Max attempts 6** — không spam infinite\n4. **Pre-check**: nếu tab cross-window đã open → skip click hoàn toàn\n5. **Log attempts + signals** để debug nếu fail\n\nCase study: Confirm-you popup v1.0.187→189. Single signal + 700ms = spam 6 clicks. Dual + 3s = ok 1 click.\n\n## 🔄 Workflow chuẩn cho mỗi bug report\n\n1. **Xác định scope** — user report \"X không được\" → xác nhận X = block/function nào cụ thể.\n2. **Xin dump nếu chưa có** — HTML element bug, DOM state trước/sau tương tác.\n3. **Đọc code hiện tại của scope** — tìm exact line bug.\n4. **Fix minimum** — patch chỗ đó thôi, giữ mọi thứ khác.\n5. **Version bump + log** — user biết đang test bản nào, fix gì.\n6. **Chờ user confirm \"ổn\"** — mới khoá scope + qua bug tiếp.\n\n## 🎯 Selector Tier System (Google Ads DOM)\n\n| Tier | Anchor | Stability |\n|---|---|---|\n| 1a | URL currentStep param (e.g. `currentStep=keywords_and_ads`) | ★★★★★ Google Angular router |\n| 1b | Custom element tag (`<languages>`, `<sitelink-asset-editor>`, `<callout-panel>`) | ★★★★★ semantic contract |\n| 2a | Stable class prefix (`.location-suggest-popup`, `.path1-rsa`) | ★★★★ hiếm đổi |\n| 2b | `material-button.class-name` (`.add-button`, `.btn-yes`, `.close-button`) | ★★★★ stable component API |\n| 3a | `aria-label` exact match (Location options, Callouts, Sitelink text) | ★★★ có thể i18n |\n| 3b | Text content match (button text 'Save', 'Create', 'Apply') | ★★ i18n changes text |\n| 4 | ID hash (`aB6BC048E-...`) | ★ đổi mỗi render |\n\n**Luôn ưu tiên Tier 1 → 3.** Tier 4 chỉ dùng trong 1 session (aria-labelledby lookup ngay lập tức).\n\n## ⚠️ Common Traps (Google Material Angular)\n\n- **material-icon text prefix** — `material-icon` render `<i>add</i>` font ligature → textContent của `material-button` = 'add' + label thật. Regex phải cover: `/^(?:\\+|add|add_circle)?\\s*headline/i`.\n- **material-radio textContent dính icon** — textContent của `<material-radio>` = 'radio_button_unchecked' + label. Query `.content div` child trực tiếp thay vì textContent.\n- **norm() collapse `\\s+` → 1 space** — Regex `/^X$/im` mất line boundary. Không dùng regex trên body.innerText đã norm — dùng URL guard hoặc heading role query.\n- **Enter KHÔNG commit trong autocomplete** — Google Location picker: Enter không select. Phải click `material-button.add` DOM trực tiếp.\n- **Angular ng-if content** — Collapsed panel (`.main.hidden`) KHÔNG có form fields trong DOM. Phải expand trước khi query input.\n- **InputEvent vs Event** — Angular ngModel listens `InputEvent(inputType,data)`. Fire cả 3: focus → setter + InputEvent → blur. Xem `setInputValue` helper.\n- **MV3 ISOLATED CSP block eval** — `chrome.scripting.executeScript func` phải standalone. Không import, không closure. Inline helpers vào mỗi page fn.\n\n## 📋 Full flow: fix bug 1 panel step-by-step\n\n1. **User report bug** — VD: \"Panel X, nút Y không click được\" → xác nhận X = scope nào? Y = element cụ thể?\n2. **Xin dump** — HTML element Y + parent container (nếu có collapse/modal).\n3. **Locate code** — `Grep pattern='X.*Y' path='src/'` → tìm block hiện tại xử lý Y.\n4. **Phân tích lỗi** — Selector đổi? Text i18n? Timing race? Event type sai? Fill 4 category trap trên.\n5. **Fix minimum** — Chỉ đổi 1 block, dùng Tier 1-2 selector. Không đụng helper shared, không refactor.\n6. **Bump manifest.json version** — Format: `1.0.NNN-panel-scope-what-fix`.\n7. **Push steps log rõ ràng** — Log `scope:action-result` mỗi bước quan trọng.\n8. **User reload → test → confirm \"ổn\"** — Nếu fail → dump lại + iterate. Nếu OK → khóa scope + qua bug tiếp.\n9. **Commit khi feature complete** — Rule `feedback_ship_online_first`. Message format `feat(scope): summary (v1.0.NNN)`.\n\n## 🧩 Per-panel debug entry points\n\n| Panel | File chính | Guard anchor | Test mode |\n|---|---|---|---|\n| $CAMP wizard M1-M8 | `src/background/actions-camp.js` | URL `currentStep` param (search-max, keywords_and_ads, review, budget, ...) | 🧪 Test mode toggle — stop sau Callouts trước wait-10s + Done |\n| Verify docs | `src/background/actions-verify.js` | URL `/aw/documentupload` + h1/h2 anchor | Debug modal manual step-by-step |\n| Account List | `src/background/actions-accounts.js` + `service-worker.js` | RPC whitelist 5 endpoint `/aw/_/rpc/` | Legacy 🐢 vs Parallel ⚡ Quick Refresh |\n| LKCRM web (settings) | `src/app/(dash)/settings/*` | `requireSession()` + `hasAtLeast(role, min)` | Login as OWNER (system) → localhost:3000 |\n\n## 🔑 Login as SYSTEM\n\nDefault seed credentials:\n\n```\nemail: owner@luckycrm.local\npassword: lucky123\nrole: OWNER (= SYSTEM functionally, ROLES enum chưa thêm SYSTEM riêng)\n```\n\n**Nếu prod seed dùng env khác:** SSH droplet SGP1 (178.128.62.210) → `psql` vào db → check bảng `User` → reset password bằng bcrypt hoặc chạy lại `SEED_ADMIN_PASSWORD=xxx npx prisma db seed`.\n\n**2FA:** nếu prod bật 2FA nhưng chưa scan QR → login lần đầu sẽ được request setup. Nếu đã bật mà mất device → cần backup code (đã save khi enable) hoặc reset qua db.\n\n## 💾 Memory reference\n\n- `feedback_debug_scope_narrow_kiss` — 5 nguyên tắc cứng + workflow\n- `feedback_google_material_selectors` — 6 trap Google Material\n- `feedback_ui_upgrade_playbook` — 10 section UI upgrade\n- `feedback_ship_online_first` — commit + push khi feature complete\n- `project_panel_camp_iter_final` — case study v1.0.138→175\n- `project_verify_master_playbook` — Verify panel architecture\n- `project_account_list_v1` + `v2_expansion` — Account List roadmap\n"
     }
   ],
   "drift": [
@@ -4828,6 +4888,12 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/api/cron/pandora-drift",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/api/cron/reports",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
@@ -5117,6 +5183,18 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/pandora/atlas",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/pandora/drafts",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/pandora/sealed",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {
