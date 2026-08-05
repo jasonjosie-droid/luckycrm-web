@@ -115,6 +115,7 @@ export const SECTIONS: NavSection[] = [
       { href: '/backups', label: 'DB backups', systemOnly: true },
       { href: '/settings/feature-access', label: 'Feature access', systemOnly: true },
       { href: '/settings/founder-powers', label: 'Founder powers', systemOnly: true },
+      { href: '/settings/pandora', label: 'Pandora', systemOnly: true },
       { href: '/workspaces', label: 'Workspaces' },
     ],
   },

@@ -6,6 +6,8 @@
   "scripts": {
     "postinstall": "prisma generate",
     "dev": "next dev -p 3000",
+    "pandora:atlas": "node scripts/pandora-atlas.mjs",
+    "prebuild": "node scripts/pandora-atlas.mjs",
     "build": "prisma generate && next build",
     "start": "next start -p 3000",
     "start:prod": "prisma db push --skip-generate --accept-data-loss && prisma db seed && next start -p 3000",

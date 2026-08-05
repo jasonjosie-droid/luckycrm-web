@@ -1,0 +1,5501 @@
+{
+  "generatedAt": "2026-08-05T06:38:24.621Z",
+  "gitSha": "54ad298",
+  "counts": {
+    "pages": 67,
+    "apiRoutes": 167,
+    "models": 83,
+    "libs": 142,
+    "navItems": 52,
+    "lppFiles": 110,
+    "lppBackground": 26,
+    "lppLibs": 53,
+    "lppParsers": 21,
+    "lppColumns": 26,
+    "cards": 1,
+    "drift": 246
+  },
+  "pages": [
+    {
+      "href": "/accounts",
+      "file": "src/app/(dash)/accounts/page.tsx",
+      "hash": "1b50a5e8"
+    },
+    {
+      "href": "/accounts/[cid]",
+      "file": "src/app/(dash)/accounts/[cid]/page.tsx",
+      "hash": "8b216ad0"
+    },
+    {
+      "href": "/ads-scanner",
+      "file": "src/app/(dash)/ads-scanner/page.tsx",
+      "hash": "721245e7"
+    },
+    {
+      "href": "/affiliate",
+      "file": "src/app/(dash)/affiliate/page.tsx",
+      "hash": "5e6b4f77"
+    },
+    {
+      "href": "/affiliate-programs",
+      "file": "src/app/(dash)/affiliate-programs/page.tsx",
+      "hash": "6cf9ba6b"
+    },
+    {
+      "href": "/ai",
+      "file": "src/app/(dash)/ai/page.tsx",
+      "hash": "a3fc9c3b"
+    },
+    {
+      "href": "/alerts",
+      "file": "src/app/(dash)/alerts/page.tsx",
+      "hash": "8465c718"
+    },
+    {
+      "href": "/analytics-hub",
+      "file": "src/app/(dash)/analytics-hub/page.tsx",
+      "hash": "762d996c"
+    },
+    {
+      "href": "/analytics-hub/budget-ring",
+      "file": "src/app/(dash)/analytics-hub/budget-ring/page.tsx",
+      "hash": "e74b6f15"
+    },
+    {
+      "href": "/analytics-hub/commission",
+      "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
+      "hash": "b69be153"
+    },
+    {
+      "href": "/analytics-hub/expense",
+      "file": "src/app/(dash)/analytics-hub/expense/page.tsx",
+      "hash": "31360a64"
+    },
+    {
+      "href": "/analytics-hub/net-profit",
+      "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
+      "hash": "dc3068a9"
+    },
+    {
+      "href": "/analytics-hub/top-projects",
+      "file": "src/app/(dash)/analytics-hub/top-projects/page.tsx",
+      "hash": "0b6209d6"
+    },
+    {
+      "href": "/analytics-hub/total-ads",
+      "file": "src/app/(dash)/analytics-hub/total-ads/page.tsx",
+      "hash": "854ea8a7"
+    },
+    {
+      "href": "/analytics-hub/total-pay",
+      "file": "src/app/(dash)/analytics-hub/total-pay/page.tsx",
+      "hash": "3398455b"
+    },
+    {
+      "href": "/anomalies",
+      "file": "src/app/(dash)/anomalies/page.tsx",
+      "hash": "99c5d7b7"
+    },
+    {
+      "href": "/api-keys",
+      "file": "src/app/(dash)/api-keys/page.tsx",
+      "hash": "8877470e"
+    },
+    {
+      "href": "/attendance",
+      "file": "src/app/(dash)/attendance/page.tsx",
+      "hash": "59f4282f"
+    },
+    {
+      "href": "/audit-log",
+      "file": "src/app/(dash)/audit-log/page.tsx",
+      "hash": "f6b8d1b0"
+    },
+    {
+      "href": "/backups",
+      "file": "src/app/(dash)/backups/page.tsx",
+      "hash": "d4d3ab58"
+    },
+    {
+      "href": "/campaigns",
+      "file": "src/app/(dash)/campaigns/page.tsx",
+      "hash": "9a7398d3"
+    },
+    {
+      "href": "/campaigns/bulk-generator",
+      "file": "src/app/(dash)/campaigns/bulk-generator/page.tsx",
+      "hash": "408d072f"
+    },
+    {
+      "href": "/campaigns/overview",
+      "file": "src/app/(dash)/campaigns/overview/page.tsx",
+      "hash": "404f5aac"
+    },
+    {
+      "href": "/cid-risk",
+      "file": "src/app/(dash)/cid-risk/page.tsx",
+      "hash": "bd338617"
+    },
+    {
+      "href": "/commission",
+      "file": "src/app/(dash)/commission/page.tsx",
+      "hash": "3e0b78b4"
+    },
+    {
+      "href": "/dashboard",
+      "file": "src/app/(dash)/dashboard/page.tsx",
+      "hash": "9f0632b8"
+    },
+    {
+      "href": "/departments",
+      "file": "src/app/(dash)/departments/page.tsx",
+      "hash": "9b26f33b"
+    },
+    {
+      "href": "/devices",
+      "file": "src/app/(dash)/devices/page.tsx",
+      "hash": "24c0046e"
+    },
+    {
+      "href": "/employees",
+      "file": "src/app/(dash)/employees/page.tsx",
+      "hash": "b5ab41ca"
+    },
+    {
+      "href": "/employees/activity",
+      "file": "src/app/(dash)/employees/activity/page.tsx",
+      "hash": "a45bebbb"
+    },
+    {
+      "href": "/employees/tasks",
+      "file": "src/app/(dash)/employees/tasks/page.tsx",
+      "hash": "948defa1"
+    },
+    {
+      "href": "/extension-guide",
+      "file": "src/app/(dash)/extension-guide/page.tsx",
+      "hash": "cc1aa70c"
+    },
+    {
+      "href": "/gamification",
+      "file": "src/app/(dash)/gamification/page.tsx",
+      "hash": "cc8d5787"
+    },
+    {
+      "href": "/import",
+      "file": "src/app/(dash)/import/page.tsx",
+      "hash": "7e14f1a6"
+    },
+    {
+      "href": "/invite/[code]",
+      "file": "src/app/invite/[code]/page.tsx",
+      "hash": "101c861b"
+    },
+    {
+      "href": "/kpi",
+      "file": "src/app/(dash)/kpi/page.tsx",
+      "hash": "6db3ebd5"
+    },
+    {
+      "href": "/limbo",
+      "file": "src/app/limbo/page.tsx",
+      "hash": "10047eb0"
+    },
+    {
+      "href": "/login",
+      "file": "src/app/login/page.tsx",
+      "hash": "9828fc93"
+    },
+    {
+      "href": "/notifications",
+      "file": "src/app/(dash)/notifications/page.tsx",
+      "hash": "4fa16aad"
+    },
+    {
+      "href": "/onboarding/create-workspace",
+      "file": "src/app/onboarding/create-workspace/page.tsx",
+      "hash": "53360cb6"
+    },
+    {
+      "href": "/page.tsx",
+      "file": "src/app/page.tsx",
+      "hash": "439288b9"
+    },
+    {
+      "href": "/payroll",
+      "file": "src/app/(dash)/payroll/page.tsx",
+      "hash": "3c941855"
+    },
+    {
+      "href": "/profile-review",
+      "file": "src/app/(dash)/profile-review/page.tsx",
+      "hash": "276470a6"
+    },
+    {
+      "href": "/projects",
+      "file": "src/app/(dash)/projects/page.tsx",
+      "hash": "371f89a8"
+    },
+    {
+      "href": "/reports",
+      "file": "src/app/(dash)/reports/page.tsx",
+      "hash": "52960a1a"
+    },
+    {
+      "href": "/search",
+      "file": "src/app/(dash)/search/page.tsx",
+      "hash": "59486a88"
+    },
+    {
+      "href": "/security",
+      "file": "src/app/(dash)/security/page.tsx",
+      "hash": "9b2e85ea"
+    },
+    {
+      "href": "/settings",
+      "file": "src/app/(dash)/settings/page.tsx",
+      "hash": "b759bcea"
+    },
+    {
+      "href": "/settings/crawler-tokens",
+      "file": "src/app/(dash)/settings/crawler-tokens/page.tsx",
+      "hash": "2f9c8871"
+    },
+    {
+      "href": "/settings/debug-playbook",
+      "file": "src/app/(dash)/settings/debug-playbook/page.tsx",
+      "hash": "061169f9"
+    },
+    {
+      "href": "/settings/discovery-schedule",
+      "file": "src/app/(dash)/settings/discovery-schedule/page.tsx",
+      "hash": "06cd689e"
+    },
+    {
+      "href": "/settings/feature-access",
+      "file": "src/app/(dash)/settings/feature-access/page.tsx",
+      "hash": "4a21b1b4"
+    },
+    {
+      "href": "/settings/founder-powers",
+      "file": "src/app/(dash)/settings/founder-powers/page.tsx",
+      "hash": "a71ada32"
+    },
+    {
+      "href": "/settings/identity-reveal",
+      "file": "src/app/(dash)/settings/identity-reveal/page.tsx",
+      "hash": "6500c7e0"
+    },
+    {
+      "href": "/settings/mail-resources",
+      "file": "src/app/(dash)/settings/mail-resources/page.tsx",
+      "hash": "bbc542d0"
+    },
+    {
+      "href": "/settings/pandora",
+      "file": "src/app/(dash)/settings/pandora/page.tsx",
+      "hash": "ccbb63fb"
+    },
+    {
+      "href": "/signup",
+      "file": "src/app/signup/page.tsx",
+      "hash": "28054c4f"
+    },
+    {
+      "href": "/spy-hub",
+      "file": "src/app/(dash)/spy-hub/page.tsx",
+      "hash": "535a0c9c"
+    },
+    {
+      "href": "/strategy-matrix",
+      "file": "src/app/(dash)/strategy-matrix/page.tsx",
+      "hash": "9e4f2fee"
+    },
+    {
+      "href": "/tasks",
+      "file": "src/app/(dash)/tasks/page.tsx",
+      "hash": "600c9909"
+    },
+    {
+      "href": "/telegram",
+      "file": "src/app/(dash)/telegram/page.tsx",
+      "hash": "46ea486e"
+    },
+    {
+      "href": "/traffic-analysis",
+      "file": "src/app/(dash)/traffic-analysis/page.tsx",
+      "hash": "4380fd84"
+    },
+    {
+      "href": "/treasury/fund",
+      "file": "src/app/(dash)/treasury/fund/page.tsx",
+      "hash": "c8c66371"
+    },
+    {
+      "href": "/users",
+      "file": "src/app/(dash)/users/page.tsx",
+      "hash": "9e72cb2e"
+    },
+    {
+      "href": "/verify",
+      "file": "src/app/verify/page.tsx",
+      "hash": "01af69c8"
+    },
+    {
+      "href": "/webhooks",
+      "file": "src/app/(dash)/webhooks/page.tsx",
+      "hash": "a5c0e776"
+    },
+    {
+      "href": "/workspaces",
+      "file": "src/app/(dash)/workspaces/page.tsx",
+      "hash": "14edbbb0"
+    }
+  ],
+  "apiRoutes": [
+    {
+      "path": "/api/2fa/disable",
+      "file": "src/app/api/2fa/disable/route.ts",
+      "hash": "c8d9eb45",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/2fa/enable",
+      "file": "src/app/api/2fa/enable/route.ts",
+      "hash": "f782db7e",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/2fa/regenerate-backup",
+      "file": "src/app/api/2fa/regenerate-backup/route.ts",
+      "hash": "5c8dbeea",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/2fa/setup",
+      "file": "src/app/api/2fa/setup/route.ts",
+      "hash": "0f60dbfe",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/account/email-pref",
+      "file": "src/app/api/account/email-pref/route.ts",
+      "hash": "addecc39",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/accounts",
+      "file": "src/app/api/accounts/route.ts",
+      "hash": "189c0442",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/accounts/[cid]",
+      "file": "src/app/api/accounts/[cid]/route.ts",
+      "hash": "3332675d",
+      "methods": [
+        "PUT"
+      ]
+    },
+    {
+      "path": "/api/accounts/bulk",
+      "file": "src/app/api/accounts/bulk/route.ts",
+      "hash": "f50cae36",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/admin/backfill-encrypt-secrets",
+      "file": "src/app/api/admin/backfill-encrypt-secrets/route.ts",
+      "hash": "577ce252",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/admin/feature-grants",
+      "file": "src/app/api/admin/feature-grants/route.ts",
+      "hash": "465c40a8",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/admin/founder-powers",
+      "file": "src/app/api/admin/founder-powers/route.ts",
+      "hash": "f10cee92",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/ads-scanner/creatives",
+      "file": "src/app/api/ads-scanner/creatives/route.ts",
+      "hash": "b2f7b668",
+      "methods": [
+        "GET",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/ads-scanner/scan",
+      "file": "src/app/api/ads-scanner/scan/route.ts",
+      "hash": "0c45654f",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/ads-scanner/sessions",
+      "file": "src/app/api/ads-scanner/sessions/route.ts",
+      "hash": "44561d27",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/affiliate-programs",
+      "file": "src/app/api/affiliate-programs/route.ts",
+      "hash": "9a2393ab",
+      "methods": [
+        "GET",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/ai/analyze/[cid]",
+      "file": "src/app/api/ai/analyze/[cid]/route.ts",
+      "hash": "e42c88c3",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/ai/grants",
+      "file": "src/app/api/ai/grants/route.ts",
+      "hash": "3922a35d",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/ai/grants/[id]",
+      "file": "src/app/api/ai/grants/[id]/route.ts",
+      "hash": "a92a99fc",
+      "methods": [
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/ai/insights",
+      "file": "src/app/api/ai/insights/route.ts",
+      "hash": "57efe02d",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/ai/insights/[id]",
+      "file": "src/app/api/ai/insights/[id]/route.ts",
+      "hash": "ecaf9362",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/ai/keys",
+      "file": "src/app/api/ai/keys/route.ts",
+      "hash": "3bf0d09c",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/ai/keys/[id]",
+      "file": "src/app/api/ai/keys/[id]/route.ts",
+      "hash": "73d905e4",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/ai/providers",
+      "file": "src/app/api/ai/providers/route.ts",
+      "hash": "160e6549",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/alerts/[id]/action",
+      "file": "src/app/api/alerts/[id]/action/route.ts",
+      "hash": "c502d65c",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/alerts/run",
+      "file": "src/app/api/alerts/run/route.ts",
+      "hash": "b79bbd3a",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/analytics-hub/export",
+      "file": "src/app/api/analytics-hub/export/route.ts",
+      "hash": "b25debcf",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/anomaly-scan",
+      "file": "src/app/api/anomaly-scan/route.ts",
+      "hash": "f47d54b0",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/api-keys",
+      "file": "src/app/api/api-keys/route.ts",
+      "hash": "39781320",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/api-keys/[id]",
+      "file": "src/app/api/api-keys/[id]/route.ts",
+      "hash": "0632038a",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/attendance",
+      "file": "src/app/api/attendance/route.ts",
+      "hash": "2d75428f",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/attendance/[id]",
+      "file": "src/app/api/attendance/[id]/route.ts",
+      "hash": "ce817567",
+      "methods": [
+        "PUT",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/attendance/checkin",
+      "file": "src/app/api/attendance/checkin/route.ts",
+      "hash": "c1b7e6e3",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/attendance/checkout",
+      "file": "src/app/api/attendance/checkout/route.ts",
+      "hash": "d3dfb8c6",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/audit-log",
+      "file": "src/app/api/audit-log/route.ts",
+      "hash": "df6ec5f3",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/audit/log",
+      "file": "src/app/api/audit/log/route.ts",
+      "hash": "a4d25143",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/auth/login",
+      "file": "src/app/api/auth/login/route.ts",
+      "hash": "29123f2f",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/auth/logout",
+      "file": "src/app/api/auth/logout/route.ts",
+      "hash": "712a2b00",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/auth/resend-otp",
+      "file": "src/app/api/auth/resend-otp/route.ts",
+      "hash": "36edad01",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/auth/signup",
+      "file": "src/app/api/auth/signup/route.ts",
+      "hash": "b8db97ad",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/auth/verify-2fa",
+      "file": "src/app/api/auth/verify-2fa/route.ts",
+      "hash": "807f21b4",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/auth/verify-otp",
+      "file": "src/app/api/auth/verify-otp/route.ts",
+      "hash": "a97453ae",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/backups",
+      "file": "src/app/api/backups/route.ts",
+      "hash": "09022d02",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/backups/[name]",
+      "file": "src/app/api/backups/[name]/route.ts",
+      "hash": "e6d66d21",
+      "methods": [
+        "GET",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/backups/[name]/restore-hint",
+      "file": "src/app/api/backups/[name]/restore-hint/route.ts",
+      "hash": "ea08aa9e",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/badges",
+      "file": "src/app/api/badges/route.ts",
+      "hash": "734c67ed",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/badges/[id]",
+      "file": "src/app/api/badges/[id]/route.ts",
+      "hash": "1073bb04",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/bulk-campaign/batch",
+      "file": "src/app/api/bulk-campaign/batch/route.ts",
+      "hash": "a3d6c7eb",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/bulk-campaign/generate",
+      "file": "src/app/api/bulk-campaign/generate/route.ts",
+      "hash": "bdb1daac",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/bulk-campaign/parse-site",
+      "file": "src/app/api/bulk-campaign/parse-site/route.ts",
+      "hash": "6234ae24",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/commission/import",
+      "file": "src/app/api/commission/import/route.ts",
+      "hash": "c1d5137f",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/commission/sheets/sync",
+      "file": "src/app/api/commission/sheets/sync/route.ts",
+      "hash": "f4c5839e",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/commission/template",
+      "file": "src/app/api/commission/template/route.ts",
+      "hash": "549d79a7",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/crawl-jobs",
+      "file": "src/app/api/crawl-jobs/route.ts",
+      "hash": "bbcea5fd",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/crawl/[platform]",
+      "file": "src/app/api/crawl/[platform]/route.ts",
+      "hash": "1eb58fd9",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/crawl/[platform]/cancel",
+      "file": "src/app/api/crawl/[platform]/cancel/route.ts",
+      "hash": "0cde25dc",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/crawl/[platform]/trigger",
+      "file": "src/app/api/crawl/[platform]/trigger/route.ts",
+      "hash": "b9245c30",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/crawl/jobs",
+      "file": "src/app/api/crawl/jobs/route.ts",
+      "hash": "eb9ca9a0",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/crawl/jobs/[jobId]",
+      "file": "src/app/api/crawl/jobs/[jobId]/route.ts",
+      "hash": "2a46854d",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/crawler-tokens",
+      "file": "src/app/api/crawler-tokens/route.ts",
+      "hash": "70e41e06",
+      "methods": [
+        "GET",
+        "POST",
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/cron/anomaly-scan",
+      "file": "src/app/api/cron/anomaly-scan/route.ts",
+      "hash": "7e537a3a",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/cron/discovery",
+      "file": "src/app/api/cron/discovery/route.ts",
+      "hash": "64882052",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/cron/heartbeat",
+      "file": "src/app/api/cron/heartbeat/route.ts",
+      "hash": "2981efdb",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/cron/orphan-cleanup",
+      "file": "src/app/api/cron/orphan-cleanup/route.ts",
+      "hash": "d9067905",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/cron/reports",
+      "file": "src/app/api/cron/reports/route.ts",
+      "hash": "c064d52c",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/cron/rollup",
+      "file": "src/app/api/cron/rollup/route.ts",
+      "hash": "5ea23c6c",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/currency-rate",
+      "file": "src/app/api/currency-rate/route.ts",
+      "hash": "45a97aae",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/dashboard/overview",
+      "file": "src/app/api/dashboard/overview/route.ts",
+      "hash": "361d671e",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/dashboard/timeseries",
+      "file": "src/app/api/dashboard/timeseries/route.ts",
+      "hash": "1a45a37a",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/dashboard/v1",
+      "file": "src/app/api/dashboard/v1/route.ts",
+      "hash": "4708a5d6",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/departments",
+      "file": "src/app/api/departments/route.ts",
+      "hash": "daee5906",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/departments/[id]",
+      "file": "src/app/api/departments/[id]/route.ts",
+      "hash": "35594e99",
+      "methods": [
+        "PUT",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/devices/[id]/command",
+      "file": "src/app/api/devices/[id]/command/route.ts",
+      "hash": "80ca5e80",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/devices/[id]/commands",
+      "file": "src/app/api/devices/[id]/commands/route.ts",
+      "hash": "636cb908",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/duns",
+      "file": "src/app/api/duns/route.ts",
+      "hash": "59e15b8d",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/employees",
+      "file": "src/app/api/employees/route.ts",
+      "hash": "19cb884d",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/employees/[id]",
+      "file": "src/app/api/employees/[id]/route.ts",
+      "hash": "de4bc780",
+      "methods": [
+        "PUT",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/enrich/[domain]",
+      "file": "src/app/api/enrich/[domain]/route.ts",
+      "hash": "522fee6a",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/enrich/batch",
+      "file": "src/app/api/enrich/batch/route.ts",
+      "hash": "eee8789b",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/events/stream",
+      "file": "src/app/api/events/stream/route.ts",
+      "hash": "90b4a9de",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/export/accounts",
+      "file": "src/app/api/export/accounts/route.ts",
+      "hash": "be029c58",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/export/alerts",
+      "file": "src/app/api/export/alerts/route.ts",
+      "hash": "8e545d1c",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/export/audit-log",
+      "file": "src/app/api/export/audit-log/route.ts",
+      "hash": "7d40bef5",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/export/campaigns",
+      "file": "src/app/api/export/campaigns/route.ts",
+      "hash": "2a65e935",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/export/employees",
+      "file": "src/app/api/export/employees/route.ts",
+      "hash": "0f676a9c",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/gamification/award",
+      "file": "src/app/api/gamification/award/route.ts",
+      "hash": "50d148ef",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/gamification/leaderboard",
+      "file": "src/app/api/gamification/leaderboard/route.ts",
+      "hash": "e88ffa3d",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/gamification/xp",
+      "file": "src/app/api/gamification/xp/route.ts",
+      "hash": "37593c87",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/goals",
+      "file": "src/app/api/goals/route.ts",
+      "hash": "2882a9cf",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/goals/[id]",
+      "file": "src/app/api/goals/[id]/route.ts",
+      "hash": "5bd3e286",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/gpm-profiles/[id]/confirm",
+      "file": "src/app/api/gpm-profiles/[id]/confirm/route.ts",
+      "hash": "fdefcaaa",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/gpm-profiles/link/[linkId]/override",
+      "file": "src/app/api/gpm-profiles/link/[linkId]/override/route.ts",
+      "hash": "a155ab1d",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/gpm-profiles/pending",
+      "file": "src/app/api/gpm-profiles/pending/route.ts",
+      "hash": "070d4501",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/health",
+      "file": "src/app/api/health/route.ts",
+      "hash": "2693966c",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/import/json",
+      "file": "src/app/api/import/json/route.ts",
+      "hash": "46451ed6",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/invites/[code]",
+      "file": "src/app/api/invites/[code]/route.ts",
+      "hash": "7af67b80",
+      "methods": [
+        "GET",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/invites/[code]/accept",
+      "file": "src/app/api/invites/[code]/accept/route.ts",
+      "hash": "4d049c8d",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/lpp-tokens/[id]",
+      "file": "src/app/api/lpp-tokens/[id]/route.ts",
+      "hash": "049638f0",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/lpp/2fa-code",
+      "file": "src/app/api/lpp/2fa-code/route.ts",
+      "hash": "7c8edf93",
+      "methods": [
+        "POST",
+        "OPTIONS"
+      ]
+    },
+    {
+      "path": "/api/lpp/ack",
+      "file": "src/app/api/lpp/ack/route.ts",
+      "hash": "54716f27",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/lpp/stream",
+      "file": "src/app/api/lpp/stream/route.ts",
+      "hash": "cd7a35f6",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/lpp/sync",
+      "file": "src/app/api/lpp/sync/route.ts",
+      "hash": "1e51419a",
+      "methods": [
+        "POST",
+        "OPTIONS"
+      ]
+    },
+    {
+      "path": "/api/lpp/sync/deep-sync",
+      "file": "src/app/api/lpp/sync/deep-sync/route.ts",
+      "hash": "cc79c3c0",
+      "methods": [
+        "POST",
+        "OPTIONS"
+      ]
+    },
+    {
+      "path": "/api/mail-resources",
+      "file": "src/app/api/mail-resources/route.ts",
+      "hash": "997c08b9",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/mail-resources/[id]",
+      "file": "src/app/api/mail-resources/[id]/route.ts",
+      "hash": "754c902a",
+      "methods": [
+        "GET",
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/mail-resources/[id]/assignments",
+      "file": "src/app/api/mail-resources/[id]/assignments/route.ts",
+      "hash": "e8fe5d3c",
+      "methods": [
+        "POST",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/mail-resources/import",
+      "file": "src/app/api/mail-resources/import/route.ts",
+      "hash": "cdae9c16",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/notifications",
+      "file": "src/app/api/notifications/route.ts",
+      "hash": "69b643c1",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/notifications/[id]",
+      "file": "src/app/api/notifications/[id]/route.ts",
+      "hash": "ac4764f9",
+      "methods": [
+        "POST",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/notifications/mark-all-read",
+      "file": "src/app/api/notifications/mark-all-read/route.ts",
+      "hash": "1fcff768",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/notifications/test",
+      "file": "src/app/api/notifications/test/route.ts",
+      "hash": "89bcab0e",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/offers/rematch",
+      "file": "src/app/api/offers/rematch/route.ts",
+      "hash": "61b1d0be",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/pandora/atlas",
+      "file": "src/app/api/pandora/atlas/route.ts",
+      "hash": "6f2cbad4",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/payroll",
+      "file": "src/app/api/payroll/route.ts",
+      "hash": "f07c8912",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/payroll/[id]",
+      "file": "src/app/api/payroll/[id]/route.ts",
+      "hash": "4875b484",
+      "methods": [
+        "PUT"
+      ]
+    },
+    {
+      "path": "/api/payroll/compute",
+      "file": "src/app/api/payroll/compute/route.ts",
+      "hash": "1d3ce6f3",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/ping",
+      "file": "src/app/api/ping/route.ts",
+      "hash": "e89fb520",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/projects",
+      "file": "src/app/api/projects/route.ts",
+      "hash": "5df94c16",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/projects/[id]",
+      "file": "src/app/api/projects/[id]/route.ts",
+      "hash": "34084943",
+      "methods": [
+        "PUT",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/proxy-pool",
+      "file": "src/app/api/proxy-pool/route.ts",
+      "hash": "69c94460",
+      "methods": [
+        "GET",
+        "POST",
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/reports",
+      "file": "src/app/api/reports/route.ts",
+      "hash": "965b12ef",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/reports/[id]",
+      "file": "src/app/api/reports/[id]/route.ts",
+      "hash": "d96a3e7e",
+      "methods": [
+        "PUT",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/reports/[id]/run",
+      "file": "src/app/api/reports/[id]/run/route.ts",
+      "hash": "1340d6ae",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/reports/blended-roi",
+      "file": "src/app/api/reports/blended-roi/route.ts",
+      "hash": "ed65cd61",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/reports/preview",
+      "file": "src/app/api/reports/preview/route.ts",
+      "hash": "9f5e3068",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/reports/summary",
+      "file": "src/app/api/reports/summary/route.ts",
+      "hash": "e2802fa6",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/schedule",
+      "file": "src/app/api/schedule/route.ts",
+      "hash": "7d199387",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/search",
+      "file": "src/app/api/search/route.ts",
+      "hash": "dbf1cb5b",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/settings/identity-reveal",
+      "file": "src/app/api/settings/identity-reveal/route.ts",
+      "hash": "ae4f1eee",
+      "methods": [
+        "GET",
+        "POST",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/settings/view-mode",
+      "file": "src/app/api/settings/view-mode/route.ts",
+      "hash": "0d4c8ad2",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/spy-hub/advertisers",
+      "file": "src/app/api/spy-hub/advertisers/route.ts",
+      "hash": "c40b31f0",
+      "methods": [
+        "GET",
+        "POST",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/spy-hub/domains",
+      "file": "src/app/api/spy-hub/domains/route.ts",
+      "hash": "916cb31c",
+      "methods": [
+        "GET",
+        "POST",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/spy/results",
+      "file": "src/app/api/spy/results/route.ts",
+      "hash": "5e26adb8",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/spy/scan",
+      "file": "src/app/api/spy/scan/route.ts",
+      "hash": "6cd3e1fd",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/storage-stats",
+      "file": "src/app/api/storage-stats/route.ts",
+      "hash": "b8e632a3",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/tasks",
+      "file": "src/app/api/tasks/route.ts",
+      "hash": "fa212888",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/tasks/[id]",
+      "file": "src/app/api/tasks/[id]/route.ts",
+      "hash": "82822b4d",
+      "methods": [
+        "PUT",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/telegram",
+      "file": "src/app/api/telegram/route.ts",
+      "hash": "6b34a090",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/telegram/[id]",
+      "file": "src/app/api/telegram/[id]/route.ts",
+      "hash": "6623e070",
+      "methods": [
+        "PUT",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/telegram/test",
+      "file": "src/app/api/telegram/test/route.ts",
+      "hash": "519d40ab",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/traffic-batches",
+      "file": "src/app/api/traffic-batches/route.ts",
+      "hash": "62f04867",
+      "methods": [
+        "GET",
+        "POST",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/traffic-batches/[id]",
+      "file": "src/app/api/traffic-batches/[id]/route.ts",
+      "hash": "c507ab85",
+      "methods": [
+        "GET",
+        "PATCH"
+      ]
+    },
+    {
+      "path": "/api/traffic-batches/[id]/enrich",
+      "file": "src/app/api/traffic-batches/[id]/enrich/route.ts",
+      "hash": "81e60856",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/traffic-batches/[id]/matching",
+      "file": "src/app/api/traffic-batches/[id]/matching/route.ts",
+      "hash": "c7a893e0",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/treasury/assignments",
+      "file": "src/app/api/treasury/assignments/route.ts",
+      "hash": "232e24ee",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/treasury/cards",
+      "file": "src/app/api/treasury/cards/route.ts",
+      "hash": "d2815924",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/treasury/expense",
+      "file": "src/app/api/treasury/expense/route.ts",
+      "hash": "1de78c76",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/treasury/fund",
+      "file": "src/app/api/treasury/fund/route.ts",
+      "hash": "4ea4432a",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/treasury/summary",
+      "file": "src/app/api/treasury/summary/route.ts",
+      "hash": "038253ac",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/treasury/topup",
+      "file": "src/app/api/treasury/topup/route.ts",
+      "hash": "566171d6",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/user/dashboard-layout",
+      "file": "src/app/api/user/dashboard-layout/route.ts",
+      "hash": "3d07acae",
+      "methods": [
+        "GET",
+        "PUT",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/users",
+      "file": "src/app/api/users/route.ts",
+      "hash": "3349df7a",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/users/[id]",
+      "file": "src/app/api/users/[id]/route.ts",
+      "hash": "9cf05c6b",
+      "methods": [
+        "PUT",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/v1/accounts",
+      "file": "src/app/api/v1/accounts/route.ts",
+      "hash": "5749b2ee",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/v1/accounts/[cid]",
+      "file": "src/app/api/v1/accounts/[cid]/route.ts",
+      "hash": "78572555",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/v1/alerts",
+      "file": "src/app/api/v1/alerts/route.ts",
+      "hash": "ebfa0b4e",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/v1/campaigns",
+      "file": "src/app/api/v1/campaigns/route.ts",
+      "hash": "8e152e6b",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/v1/health",
+      "file": "src/app/api/v1/health/route.ts",
+      "hash": "cbf00005",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/v2/search",
+      "file": "src/app/api/v2/search/route.ts",
+      "hash": "371f6c79",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/v2/search/history",
+      "file": "src/app/api/v2/search/history/route.ts",
+      "hash": "d4960033",
+      "methods": [
+        "GET",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/webhooks",
+      "file": "src/app/api/webhooks/route.ts",
+      "hash": "1fced4d4",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/webhooks/[id]",
+      "file": "src/app/api/webhooks/[id]/route.ts",
+      "hash": "4b2ef3f2",
+      "methods": [
+        "GET",
+        "PUT",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/webhooks/[id]/test",
+      "file": "src/app/api/webhooks/[id]/test/route.ts",
+      "hash": "e32fca8b",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/workspaces",
+      "file": "src/app/api/workspaces/route.ts",
+      "hash": "b99b94ab",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/workspaces/[id]/invites",
+      "file": "src/app/api/workspaces/[id]/invites/route.ts",
+      "hash": "4ac0b274",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/workspaces/[id]/lpp-tokens",
+      "file": "src/app/api/workspaces/[id]/lpp-tokens/route.ts",
+      "hash": "732ee3fa",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/workspaces/[id]/members",
+      "file": "src/app/api/workspaces/[id]/members/route.ts",
+      "hash": "a3ea6ba5",
+      "methods": [
+        "GET",
+        "POST",
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/workspaces/switch",
+      "file": "src/app/api/workspaces/switch/route.ts",
+      "hash": "3e7873bb",
+      "methods": [
+        "POST"
+      ]
+    }
+  ],
+  "models": [
+    {
+      "name": "AccountDevice",
+      "fields": 12,
+      "line": 1825
+    },
+    {
+      "name": "AdCreative",
+      "fields": 15,
+      "line": 1485
+    },
+    {
+      "name": "AdGroupEntity",
+      "fields": 13,
+      "line": 1688
+    },
+    {
+      "name": "AdInventoryItem",
+      "fields": 14,
+      "line": 1728
+    },
+    {
+      "name": "AdsScanSession",
+      "fields": 16,
+      "line": 1621
+    },
+    {
+      "name": "AffiliateOffer",
+      "fields": 23,
+      "line": 1065
+    },
+    {
+      "name": "AffiliateProgram",
+      "fields": 24,
+      "line": 1416
+    },
+    {
+      "name": "AiInsight",
+      "fields": 15,
+      "line": 928
+    },
+    {
+      "name": "AiKey",
+      "fields": 13,
+      "line": 1187
+    },
+    {
+      "name": "AiKeyGrant",
+      "fields": 10,
+      "line": 1206
+    },
+    {
+      "name": "AiKeyUsage",
+      "fields": 12,
+      "line": 1224
+    },
+    {
+      "name": "Alert",
+      "fields": 17,
+      "line": 525
+    },
+    {
+      "name": "AnomalyBaseline",
+      "fields": 11,
+      "line": 856
+    },
+    {
+      "name": "AnomalyDetection",
+      "fields": 14,
+      "line": 888
+    },
+    {
+      "name": "ApiKey",
+      "fields": 13,
+      "line": 716
+    },
+    {
+      "name": "AssetItem",
+      "fields": 12,
+      "line": 1748
+    },
+    {
+      "name": "AttendanceRecord",
+      "fields": 11,
+      "line": 633
+    },
+    {
+      "name": "AudienceItem",
+      "fields": 13,
+      "line": 1766
+    },
+    {
+      "name": "AuditLog",
+      "fields": 9,
+      "line": 950
+    },
+    {
+      "name": "Badge",
+      "fields": 10,
+      "line": 676
+    },
+    {
+      "name": "BillingSnapshot",
+      "fields": 16,
+      "line": 501
+    },
+    {
+      "name": "Campaign",
+      "fields": 29,
+      "line": 438
+    },
+    {
+      "name": "CampaignBatchJob",
+      "fields": 13,
+      "line": 1658
+    },
+    {
+      "name": "CampaignDailyMetric",
+      "fields": 13,
+      "line": 482
+    },
+    {
+      "name": "CampaignOfferMap",
+      "fields": 9,
+      "line": 1128
+    },
+    {
+      "name": "CampaignTopup",
+      "fields": 20,
+      "line": 1291
+    },
+    {
+      "name": "CardAssignment",
+      "fields": 8,
+      "line": 1341
+    },
+    {
+      "name": "CommissionEntry",
+      "fields": 16,
+      "line": 1100
+    },
+    {
+      "name": "CrawlerToken",
+      "fields": 8,
+      "line": 1573
+    },
+    {
+      "name": "CrawlJob",
+      "fields": 14,
+      "line": 1449
+    },
+    {
+      "name": "CrawlSchedule",
+      "fields": 10,
+      "line": 1525
+    },
+    {
+      "name": "CrawlSnapshot",
+      "fields": 7,
+      "line": 1470
+    },
+    {
+      "name": "DailyRollup",
+      "fields": 16,
+      "line": 1142
+    },
+    {
+      "name": "DailyRollupByOffer",
+      "fields": 12,
+      "line": 1164
+    },
+    {
+      "name": "Department",
+      "fields": 12,
+      "line": 180
+    },
+    {
+      "name": "DeviceCommand",
+      "fields": 11,
+      "line": 839
+    },
+    {
+      "name": "DunsRecord",
+      "fields": 8,
+      "line": 1557
+    },
+    {
+      "name": "EmailOtp",
+      "fields": 8,
+      "line": 128
+    },
+    {
+      "name": "Employee",
+      "fields": 32,
+      "line": 202
+    },
+    {
+      "name": "EmployeeBadge",
+      "fields": 8,
+      "line": 689
+    },
+    {
+      "name": "Expense",
+      "fields": 16,
+      "line": 1268
+    },
+    {
+      "name": "ExtensionDevice",
+      "fields": 10,
+      "line": 546
+    },
+    {
+      "name": "FeatureGrant",
+      "fields": 6,
+      "line": 44
+    },
+    {
+      "name": "FounderPowerGrant",
+      "fields": 6,
+      "line": 60
+    },
+    {
+      "name": "FundContribution",
+      "fields": 12,
+      "line": 1250
+    },
+    {
+      "name": "GmailAccountAccess",
+      "fields": 12,
+      "line": 1046
+    },
+    {
+      "name": "Goal",
+      "fields": 10,
+      "line": 617
+    },
+    {
+      "name": "GoogleAdsAccount",
+      "fields": 107,
+      "line": 291
+    },
+    {
+      "name": "GpmProfile",
+      "fields": 15,
+      "line": 983
+    },
+    {
+      "name": "GpmProfileAccountLink",
+      "fields": 11,
+      "line": 1004
+    },
+    {
+      "name": "GpmProfileGmailLink",
+      "fields": 10,
+      "line": 1030
+    },
+    {
+      "name": "Invite",
+      "fields": 11,
+      "line": 143
+    },
+    {
+      "name": "KeywordEntity",
+      "fields": 14,
+      "line": 1707
+    },
+    {
+      "name": "LocationTarget",
+      "fields": 13,
+      "line": 1785
+    },
+    {
+      "name": "LoginAttempt",
+      "fields": 7,
+      "line": 826
+    },
+    {
+      "name": "LoginEmail",
+      "fields": 16,
+      "line": 272
+    },
+    {
+      "name": "LppToken",
+      "fields": 13,
+      "line": 161
+    },
+    {
+      "name": "MailResource",
+      "fields": 17,
+      "line": 1359
+    },
+    {
+      "name": "MailResourceAssignment",
+      "fields": 11,
+      "line": 1390
+    },
+    {
+      "name": "Membership",
+      "fields": 10,
+      "line": 72
+    },
+    {
+      "name": "Notification",
+      "fields": 13,
+      "line": 909
+    },
+    {
+      "name": "PaymentMethodEntity",
+      "fields": 16,
+      "line": 1843
+    },
+    {
+      "name": "Payroll",
+      "fields": 19,
+      "line": 650
+    },
+    {
+      "name": "PolicyIssue",
+      "fields": 15,
+      "line": 1804
+    },
+    {
+      "name": "PrepaidCard",
+      "fields": 16,
+      "line": 1319
+    },
+    {
+      "name": "Project",
+      "fields": 12,
+      "line": 253
+    },
+    {
+      "name": "ProxyPool",
+      "fields": 10,
+      "line": 1509
+    },
+    {
+      "name": "ReportRun",
+      "fields": 12,
+      "line": 809
+    },
+    {
+      "name": "ScheduledReport",
+      "fields": 17,
+      "line": 783
+    },
+    {
+      "name": "SearchHistory",
+      "fields": 6,
+      "line": 877
+    },
+    {
+      "name": "SpyAdvertiser",
+      "fields": 9,
+      "line": 1604
+    },
+    {
+      "name": "SpyDomain",
+      "fields": 8,
+      "line": 1588
+    },
+    {
+      "name": "SyncLog",
+      "fields": 10,
+      "line": 966
+    },
+    {
+      "name": "Task",
+      "fields": 14,
+      "line": 596
+    },
+    {
+      "name": "TelegramConfig",
+      "fields": 12,
+      "line": 565
+    },
+    {
+      "name": "TelegramMessageLog",
+      "fields": 6,
+      "line": 587
+    },
+    {
+      "name": "TrafficBatch",
+      "fields": 6,
+      "line": 1646
+    },
+    {
+      "name": "TrafficSnapshot",
+      "fields": 11,
+      "line": 1539
+    },
+    {
+      "name": "User",
+      "fields": 29,
+      "line": 88
+    },
+    {
+      "name": "Webhook",
+      "fields": 17,
+      "line": 738
+    },
+    {
+      "name": "WebhookDelivery",
+      "fields": 11,
+      "line": 767
+    },
+    {
+      "name": "Workspace",
+      "fields": 22,
+      "line": 17
+    },
+    {
+      "name": "XpLog",
+      "fields": 8,
+      "line": 703
+    }
+  ],
+  "navItems": [
+    {
+      "href": "/dashboard",
+      "label": "Dashboard",
+      "section": "overview",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/analytics-hub",
+      "label": "Analytics Hub",
+      "section": "overview",
+      "systemOnly": false,
+      "leaderOnly": true
+    },
+    {
+      "href": "/ai",
+      "label": "AI insights",
+      "section": "overview",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/alerts",
+      "label": "Alerts",
+      "section": "overview",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/anomalies",
+      "label": "Anomaly detection",
+      "section": "overview",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/campaigns/overview",
+      "label": "Overview",
+      "section": "campaigns",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/campaigns",
+      "label": "Campaigns list",
+      "section": "campaigns",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/campaigns/bulk-generator",
+      "label": "Bulk generator",
+      "section": "campaigns",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/strategy-matrix",
+      "label": "Strategy Matrix",
+      "section": "campaigns",
+      "systemOnly": false,
+      "leaderOnly": true
+    },
+    {
+      "href": "/projects",
+      "label": "Projects",
+      "section": "campaigns",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/ads-scanner",
+      "label": "Ads Scanner",
+      "section": "metaspy",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/traffic-analysis",
+      "label": "Traffic Analysis",
+      "section": "metaspy",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/affiliate-programs",
+      "label": "Affiliate Programs",
+      "section": "metaspy",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/spy-hub",
+      "label": "SpyHub",
+      "section": "metaspy",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/affiliate",
+      "label": "Affiliate dashboard",
+      "section": "affiliate",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/commission",
+      "label": "Commission",
+      "section": "affiliate",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/settings/discovery-schedule",
+      "label": "Discovery schedule",
+      "section": "affiliate",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/accounts",
+      "label": "Accounts",
+      "section": "accounts",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/cid-risk",
+      "label": "CID Risk",
+      "section": "accounts",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/profile-review",
+      "label": "Profile review",
+      "section": "accounts",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/employees",
+      "label": "Employees",
+      "section": "hr",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/departments",
+      "label": "Departments",
+      "section": "hr",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/tasks",
+      "label": "Tasks",
+      "section": "hr",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/attendance",
+      "label": "Attendance",
+      "section": "hr",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/kpi",
+      "label": "KPI",
+      "section": "hr",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/payroll",
+      "label": "Payroll",
+      "section": "hr",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/gamification",
+      "label": "Gamification",
+      "section": "hr",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/treasury/fund",
+      "label": "Fund · Tổng Quỹ",
+      "section": "finance",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/treasury",
+      "label": "Treasury",
+      "section": "finance",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/reports",
+      "label": "Scheduled reports",
+      "section": "finance",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/search",
+      "label": "Search",
+      "section": "tools",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/import",
+      "label": "Import JSON",
+      "section": "tools",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/extension-guide",
+      "label": "Extension guide",
+      "section": "tools",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/tools/currency",
+      "label": "Currency (Wise)",
+      "section": "tools",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/tools/duns",
+      "label": "DUNS lookup",
+      "section": "tools",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/settings/storage",
+      "label": "Storage manager",
+      "section": "tools",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/settings",
+      "label": "Settings hub",
+      "section": "admin",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/telegram",
+      "label": "Telegram",
+      "section": "admin",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/notifications",
+      "label": "Notifications",
+      "section": "admin",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/api-keys",
+      "label": "API keys",
+      "section": "admin",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/webhooks",
+      "label": "Webhooks",
+      "section": "admin",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/settings/crawler-tokens",
+      "label": "Crawler tokens",
+      "section": "admin",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/settings/proxy-pool",
+      "label": "Proxy pool",
+      "section": "admin",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/security",
+      "label": "Security (2FA)",
+      "section": "admin",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/users",
+      "label": "Users",
+      "section": "admin",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/audit-log",
+      "label": "Audit log",
+      "section": "admin",
+      "systemOnly": true,
+      "leaderOnly": false
+    },
+    {
+      "href": "/devices",
+      "label": "Devices",
+      "section": "admin",
+      "systemOnly": true,
+      "leaderOnly": false
+    },
+    {
+      "href": "/backups",
+      "label": "DB backups",
+      "section": "admin",
+      "systemOnly": true,
+      "leaderOnly": false
+    },
+    {
+      "href": "/settings/feature-access",
+      "label": "Feature access",
+      "section": "admin",
+      "systemOnly": true,
+      "leaderOnly": false
+    },
+    {
+      "href": "/settings/founder-powers",
+      "label": "Founder powers",
+      "section": "admin",
+      "systemOnly": true,
+      "leaderOnly": false
+    },
+    {
+      "href": "/settings/pandora",
+      "label": "Pandora",
+      "section": "admin",
+      "systemOnly": true,
+      "leaderOnly": false
+    },
+    {
+      "href": "/workspaces",
+      "label": "Workspaces",
+      "section": "admin",
+      "systemOnly": false,
+      "leaderOnly": false
+    }
+  ],
+  "libs": [
+    {
+      "path": "src/lib/access-alert.ts",
+      "loc": 110,
+      "hash": "7ec8dbfe"
+    },
+    {
+      "path": "src/lib/access.ts",
+      "loc": 137,
+      "hash": "46d5f7fb"
+    },
+    {
+      "path": "src/lib/access/crawler-gate.ts",
+      "loc": 34,
+      "hash": "9fb3da24"
+    },
+    {
+      "path": "src/lib/affiliate-kpi.ts",
+      "loc": 236,
+      "hash": "0f1a43c3"
+    },
+    {
+      "path": "src/lib/ai/analyze.ts",
+      "loc": 153,
+      "hash": "7d112b54"
+    },
+    {
+      "path": "src/lib/ai/batch.ts",
+      "loc": 91,
+      "hash": "520fea35"
+    },
+    {
+      "path": "src/lib/ai/claude.ts",
+      "loc": 82,
+      "hash": "6276d78c"
+    },
+    {
+      "path": "src/lib/ai/core.ts",
+      "loc": 73,
+      "hash": "587f1191"
+    },
+    {
+      "path": "src/lib/ai/gemini.ts",
+      "loc": 77,
+      "hash": "7cf143ec"
+    },
+    {
+      "path": "src/lib/ai/key-encryptor.ts",
+      "loc": 60,
+      "hash": "af4c8a60"
+    },
+    {
+      "path": "src/lib/ai/key-resolver.ts",
+      "loc": 165,
+      "hash": "b4a7f871"
+    },
+    {
+      "path": "src/lib/ai/openai.ts",
+      "loc": 62,
+      "hash": "6f4257c0"
+    },
+    {
+      "path": "src/lib/ai/pricing.ts",
+      "loc": 39,
+      "hash": "cd292763"
+    },
+    {
+      "path": "src/lib/ai/prompts.ts",
+      "loc": 125,
+      "hash": "e097e3e7"
+    },
+    {
+      "path": "src/lib/ai/providers.ts",
+      "loc": 127,
+      "hash": "d6befbfe"
+    },
+    {
+      "path": "src/lib/ai/schemas.ts",
+      "loc": 40,
+      "hash": "f15aa2df"
+    },
+    {
+      "path": "src/lib/alerts/crawl-events.ts",
+      "loc": 46,
+      "hash": "4f6b38bc"
+    },
+    {
+      "path": "src/lib/alerts/engine.ts",
+      "loc": 121,
+      "hash": "d1afc49f"
+    },
+    {
+      "path": "src/lib/alerts/rules.ts",
+      "loc": 153,
+      "hash": "d14fc44a"
+    },
+    {
+      "path": "src/lib/analytics/avg-commission-per-day.ts",
+      "loc": 51,
+      "hash": "54091700"
+    },
+    {
+      "path": "src/lib/analytics/deep-link-schema.ts",
+      "loc": 294,
+      "hash": "d58de92c"
+    },
+    {
+      "path": "src/lib/analytics/four-tile.ts",
+      "loc": 132,
+      "hash": "8d412039"
+    },
+    {
+      "path": "src/lib/analytics/period-diff.ts",
+      "loc": 72,
+      "hash": "519e6063"
+    },
+    {
+      "path": "src/lib/analytics/whitelist-sort.ts",
+      "loc": 30,
+      "hash": "b99263c9"
+    },
+    {
+      "path": "src/lib/analytics/xlsx-export.ts",
+      "loc": 86,
+      "hash": "f2023310"
+    },
+    {
+      "path": "src/lib/anomaly.ts",
+      "loc": 174,
+      "hash": "6f96e79b"
+    },
+    {
+      "path": "src/lib/api-auth.ts",
+      "loc": 40,
+      "hash": "22b57a02"
+    },
+    {
+      "path": "src/lib/api-keys.ts",
+      "loc": 43,
+      "hash": "e9ad4b53"
+    },
+    {
+      "path": "src/lib/audit.ts",
+      "loc": 43,
+      "hash": "ac068753"
+    },
+    {
+      "path": "src/lib/audit/mastermind-events.ts",
+      "loc": 47,
+      "hash": "633b63b9"
+    },
+    {
+      "path": "src/lib/auth.ts",
+      "loc": 220,
+      "hash": "fa310da1"
+    },
+    {
+      "path": "src/lib/backup.ts",
+      "loc": 135,
+      "hash": "54b3109a"
+    },
+    {
+      "path": "src/lib/bulk-campaign/brand-detect.ts",
+      "loc": 84,
+      "hash": "a31ded6b"
+    },
+    {
+      "path": "src/lib/bulk-campaign/character-validator.ts",
+      "loc": 60,
+      "hash": "ce184da0"
+    },
+    {
+      "path": "src/lib/bulk-campaign/generator.ts",
+      "loc": 215,
+      "hash": "a51532f0"
+    },
+    {
+      "path": "src/lib/bulk-campaign/keyword-builder.ts",
+      "loc": 81,
+      "hash": "b4f643af"
+    },
+    {
+      "path": "src/lib/bulk-campaign/prompts.ts",
+      "loc": 115,
+      "hash": "fff2b0ab"
+    },
+    {
+      "path": "src/lib/bulk-campaign/site-parser.ts",
+      "loc": 144,
+      "hash": "0c1c7b1e"
+    },
+    {
+      "path": "src/lib/bulk-campaign/templates.ts",
+      "loc": 253,
+      "hash": "095da681"
+    },
+    {
+      "path": "src/lib/bulk-campaign/tm-symbol.ts",
+      "loc": 20,
+      "hash": "de20287c"
+    },
+    {
+      "path": "src/lib/bulk-campaign/xlsx-builder.ts",
+      "loc": 221,
+      "hash": "1fc4f28f"
+    },
+    {
+      "path": "src/lib/cid.ts",
+      "loc": 21,
+      "hash": "7c49881a"
+    },
+    {
+      "path": "src/lib/commission-import.ts",
+      "loc": 229,
+      "hash": "984650b5"
+    },
+    {
+      "path": "src/lib/context-library/encryptor.ts",
+      "loc": 88,
+      "hash": "1e309552"
+    },
+    {
+      "path": "src/lib/context-library/entities/ai-key.entity.ts",
+      "loc": 88,
+      "hash": "df562c8b"
+    },
+    {
+      "path": "src/lib/context-library/entities/campaign-topup.entity.ts",
+      "loc": 105,
+      "hash": "90acdb9b"
+    },
+    {
+      "path": "src/lib/context-library/entities/card-assignment.entity.ts",
+      "loc": 57,
+      "hash": "b9b18517"
+    },
+    {
+      "path": "src/lib/context-library/entities/expense.entity.ts",
+      "loc": 108,
+      "hash": "9f0b7361"
+    },
+    {
+      "path": "src/lib/context-library/entities/fund-contribution.entity.ts",
+      "loc": 67,
+      "hash": "c19b1b42"
+    },
+    {
+      "path": "src/lib/context-library/entities/prepaid-card.entity.ts",
+      "loc": 108,
+      "hash": "549f105c"
+    },
+    {
+      "path": "src/lib/context-library/index.ts",
+      "loc": 33,
+      "hash": "94ff1f8d"
+    },
+    {
+      "path": "src/lib/context-library/registry.ts",
+      "loc": 95,
+      "hash": "fd91dadb"
+    },
+    {
+      "path": "src/lib/context-library/types.ts",
+      "loc": 134,
+      "hash": "de8e33a6"
+    },
+    {
+      "path": "src/lib/crawlers/discovery/certspotter.ts",
+      "loc": 28,
+      "hash": "affd4ff4"
+    },
+    {
+      "path": "src/lib/crawlers/discovery/crt-sh.ts",
+      "loc": 32,
+      "hash": "78839a5b"
+    },
+    {
+      "path": "src/lib/crawlers/discovery/hackertarget.ts",
+      "loc": 36,
+      "hash": "4e444bb2"
+    },
+    {
+      "path": "src/lib/crawlers/discovery/index.ts",
+      "loc": 62,
+      "hash": "15f3f106"
+    },
+    {
+      "path": "src/lib/crawlers/goaffpro.ts",
+      "loc": 130,
+      "hash": "6834fb8e"
+    },
+    {
+      "path": "src/lib/crawlers/google-ads-transparency.ts",
+      "loc": 261,
+      "hash": "f97bad68"
+    },
+    {
+      "path": "src/lib/crawlers/persist.ts",
+      "loc": 124,
+      "hash": "4648d959"
+    },
+    {
+      "path": "src/lib/crawlers/proxy-pool-store.ts",
+      "loc": 94,
+      "hash": "cd385aaf"
+    },
+    {
+      "path": "src/lib/crawlers/proxy-rotator.ts",
+      "loc": 52,
+      "hash": "9b53bbbb"
+    },
+    {
+      "path": "src/lib/crawlers/register-all.ts",
+      "loc": 19,
+      "hash": "9c367bb1"
+    },
+    {
+      "path": "src/lib/crawlers/registry.ts",
+      "loc": 27,
+      "hash": "7f6207a5"
+    },
+    {
+      "path": "src/lib/crawlers/rewardful.ts",
+      "loc": 209,
+      "hash": "3217f8d6"
+    },
+    {
+      "path": "src/lib/crawlers/seed-lists.ts",
+      "loc": 42,
+      "hash": "fa2745b8"
+    },
+    {
+      "path": "src/lib/crawlers/tokens/token-store.ts",
+      "loc": 65,
+      "hash": "6f9acc1d"
+    },
+    {
+      "path": "src/lib/crawlers/types.ts",
+      "loc": 62,
+      "hash": "422baa26"
+    },
+    {
+      "path": "src/lib/crawlers/uppromote.ts",
+      "loc": 205,
+      "hash": "ccb95b55"
+    },
+    {
+      "path": "src/lib/cron/dispatcher.ts",
+      "loc": 91,
+      "hash": "e88e4407"
+    },
+    {
+      "path": "src/lib/cron/secret.ts",
+      "loc": 24,
+      "hash": "67a52254"
+    },
+    {
+      "path": "src/lib/csv.ts",
+      "loc": 33,
+      "hash": "9f0dbcb6"
+    },
+    {
+      "path": "src/lib/currency-mode.tsx",
+      "loc": 57,
+      "hash": "5d17cfd9"
+    },
+    {
+      "path": "src/lib/dashboard/cache-invalidator.ts",
+      "loc": 34,
+      "hash": "7ff72b9a"
+    },
+    {
+      "path": "src/lib/dashboard/compute-metrics.ts",
+      "loc": 171,
+      "hash": "df778464"
+    },
+    {
+      "path": "src/lib/dashboard/fetch-data.ts",
+      "loc": 896,
+      "hash": "059436db"
+    },
+    {
+      "path": "src/lib/dashboard/query-timeout.ts",
+      "loc": 45,
+      "hash": "3ed290a2"
+    },
+    {
+      "path": "src/lib/dashboard/scale-ngang.ts",
+      "loc": 99,
+      "hash": "96790345"
+    },
+    {
+      "path": "src/lib/dashboard/timeframe.ts",
+      "loc": 114,
+      "hash": "b8ec4f0f"
+    },
+    {
+      "path": "src/lib/dashboard/types.ts",
+      "loc": 210,
+      "hash": "73bc7789"
+    },
+    {
+      "path": "src/lib/db.ts",
+      "loc": 100,
+      "hash": "ef85b767"
+    },
+    {
+      "path": "src/lib/deep-sync-ingest.ts",
+      "loc": 183,
+      "hash": "afedba6b"
+    },
+    {
+      "path": "src/lib/detectors/owner.ts",
+      "loc": 117,
+      "hash": "10458a79"
+    },
+    {
+      "path": "src/lib/device-bus.ts",
+      "loc": 34,
+      "hash": "cae62ab8"
+    },
+    {
+      "path": "src/lib/email.ts",
+      "loc": 83,
+      "hash": "d3b5b2f5"
+    },
+    {
+      "path": "src/lib/employee-context.ts",
+      "loc": 25,
+      "hash": "b3f59b04"
+    },
+    {
+      "path": "src/lib/enrich/pipeline.ts",
+      "loc": 115,
+      "hash": "62f5c235"
+    },
+    {
+      "path": "src/lib/enrich/similarweb.ts",
+      "loc": 88,
+      "hash": "ec27410b"
+    },
+    {
+      "path": "src/lib/enrich/trend.ts",
+      "loc": 26,
+      "hash": "f3ae58e2"
+    },
+    {
+      "path": "src/lib/entitlements.ts",
+      "loc": 82,
+      "hash": "71b187bd"
+    },
+    {
+      "path": "src/lib/event-bus.ts",
+      "loc": 43,
+      "hash": "583e43d9"
+    },
+    {
+      "path": "src/lib/features.ts",
+      "loc": 28,
+      "hash": "33a79fc9"
+    },
+    {
+      "path": "src/lib/field-registry.ts",
+      "loc": 188,
+      "hash": "dca75015"
+    },
+    {
+      "path": "src/lib/format.ts",
+      "loc": 68,
+      "hash": "ad835156"
+    },
+    {
+      "path": "src/lib/founder-powers-server.ts",
+      "loc": 68,
+      "hash": "fe864e30"
+    },
+    {
+      "path": "src/lib/founder-powers.ts",
+      "loc": 39,
+      "hash": "e2cc6ba4"
+    },
+    {
+      "path": "src/lib/gamification.ts",
+      "loc": 140,
+      "hash": "486b78af"
+    },
+    {
+      "path": "src/lib/invite.ts",
+      "loc": 20,
+      "hash": "d984a824"
+    },
+    {
+      "path": "src/lib/kpi.ts",
+      "loc": 105,
+      "hash": "18e4ea9a"
+    },
+    {
+      "path": "src/lib/logger.ts",
+      "loc": 7,
+      "hash": "dd501bff"
+    },
+    {
+      "path": "src/lib/login-history.ts",
+      "loc": 33,
+      "hash": "71260aab"
+    },
+    {
+      "path": "src/lib/lpp-auth.ts",
+      "loc": 39,
+      "hash": "3f37eea1"
+    },
+    {
+      "path": "src/lib/lpp-token.ts",
+      "loc": 32,
+      "hash": "c76ba397"
+    },
+    {
+      "path": "src/lib/mail-resource-acl.ts",
+      "loc": 76,
+      "hash": "e7c71591"
+    },
+    {
+      "path": "src/lib/money-safety.ts",
+      "loc": 31,
+      "hash": "89800ef4"
+    },
+    {
+      "path": "src/lib/notifications.ts",
+      "loc": 128,
+      "hash": "19ec6b22"
+    },
+    {
+      "path": "src/lib/offer-matcher.ts",
+      "loc": 169,
+      "hash": "240d2f1b"
+    },
+    {
+      "path": "src/lib/otp.ts",
+      "loc": 18,
+      "hash": "d192ec3b"
+    },
+    {
+      "path": "src/lib/pandora/atlas.ts",
+      "loc": 15,
+      "hash": "dbfaf5a1"
+    },
+    {
+      "path": "src/lib/pandora/types.ts",
+      "loc": 63,
+      "hash": "caf8073e"
+    },
+    {
+      "path": "src/lib/parsers/affiliate-network.ts",
+      "loc": 176,
+      "hash": "76b3f064"
+    },
+    {
+      "path": "src/lib/parsers/affiliate-policy.ts",
+      "loc": 234,
+      "hash": "14e64ad5"
+    },
+    {
+      "path": "src/lib/parsers/domain-matcher.ts",
+      "loc": 36,
+      "hash": "614c36f3"
+    },
+    {
+      "path": "src/lib/parsers/site-fetch.ts",
+      "loc": 87,
+      "hash": "fa076444"
+    },
+    {
+      "path": "src/lib/payroll.ts",
+      "loc": 76,
+      "hash": "983998ba"
+    },
+    {
+      "path": "src/lib/prisma-serialized.ts",
+      "loc": 35,
+      "hash": "8b875750"
+    },
+    {
+      "path": "src/lib/rate-limit.ts",
+      "loc": 39,
+      "hash": "409bfc2e"
+    },
+    {
+      "path": "src/lib/report-engine.ts",
+      "loc": 379,
+      "hash": "cf9dc1ae"
+    },
+    {
+      "path": "src/lib/reports.ts",
+      "loc": 311,
+      "hash": "8cbd07f6"
+    },
+    {
+      "path": "src/lib/rollup.ts",
+      "loc": 265,
+      "hash": "7d34c97c"
+    },
+    {
+      "path": "src/lib/search.ts",
+      "loc": 223,
+      "hash": "5dbe91c1"
+    },
+    {
+      "path": "src/lib/sheets-sync.ts",
+      "loc": 211,
+      "hash": "57ec4a6e"
+    },
+    {
+      "path": "src/lib/sse.ts",
+      "loc": 50,
+      "hash": "5fb53474"
+    },
+    {
+      "path": "src/lib/sync-upsert.ts",
+      "loc": 798,
+      "hash": "609bdc5c"
+    },
+    {
+      "path": "src/lib/telegram.ts",
+      "loc": 147,
+      "hash": "9fa62c31"
+    },
+    {
+      "path": "src/lib/totp-mini.ts",
+      "loc": 77,
+      "hash": "ca9a945a"
+    },
+    {
+      "path": "src/lib/totp.ts",
+      "loc": 96,
+      "hash": "0aa8c4e1"
+    },
+    {
+      "path": "src/lib/treasury/index.ts",
+      "loc": 7,
+      "hash": "7e3fd6f0"
+    },
+    {
+      "path": "src/lib/treasury/repo.ts",
+      "loc": 196,
+      "hash": "5db3839f"
+    },
+    {
+      "path": "src/lib/treasury/service.ts",
+      "loc": 143,
+      "hash": "60c1da6b"
+    },
+    {
+      "path": "src/lib/treasury/types.ts",
+      "loc": 88,
+      "hash": "624a2199"
+    },
+    {
+      "path": "src/lib/url-safety.ts",
+      "loc": 28,
+      "hash": "a7d83f31"
+    },
+    {
+      "path": "src/lib/util/duns-search.ts",
+      "loc": 80,
+      "hash": "38b6feff"
+    },
+    {
+      "path": "src/lib/util/wise-currency.ts",
+      "loc": 38,
+      "hash": "69c3a8bd"
+    },
+    {
+      "path": "src/lib/view-mode.ts",
+      "loc": 25,
+      "hash": "4547be5f"
+    },
+    {
+      "path": "src/lib/webhook-boot.ts",
+      "loc": 12,
+      "hash": "3c94963b"
+    },
+    {
+      "path": "src/lib/webhooks.ts",
+      "loc": 194,
+      "hash": "041b427a"
+    },
+    {
+      "path": "src/lib/widget-data.ts",
+      "loc": 157,
+      "hash": "770a2448"
+    },
+    {
+      "path": "src/lib/widgets.ts",
+      "loc": 52,
+      "hash": "4510f8b7"
+    },
+    {
+      "path": "src/lib/workspace.ts",
+      "loc": 66,
+      "hash": "ae1dbe18"
+    },
+    {
+      "path": "src/lib/ws-context.ts",
+      "loc": 43,
+      "hash": "90695126"
+    },
+    {
+      "path": "src/lib/ws-scope.ts",
+      "loc": 50,
+      "hash": "69719809"
+    }
+  ],
+  "lppFiles": [
+    {
+      "path": "src/actions/actions-router.js",
+      "loc": 37,
+      "hash": "4ad8e424"
+    },
+    {
+      "path": "src/actions/actions-store.js",
+      "loc": 52,
+      "hash": "ca3cbd7f"
+    },
+    {
+      "path": "src/actions/file-transfer.js",
+      "loc": 21,
+      "hash": "b0f3aebb"
+    },
+    {
+      "path": "src/actions/nav/geo-data.js",
+      "loc": 99,
+      "hash": "67b0cc37"
+    },
+    {
+      "path": "src/actions/nav/nav-buttons.js",
+      "loc": 50,
+      "hash": "ab49a9b5"
+    },
+    {
+      "path": "src/actions/sheet-etl/etl-runner.js",
+      "loc": 22,
+      "hash": "ac781a27"
+    },
+    {
+      "path": "src/actions/sheet-etl/row-mapper.js",
+      "loc": 28,
+      "hash": "9e72049c"
+    },
+    {
+      "path": "src/actions/sheet-etl/sheet-fetcher.js",
+      "loc": 45,
+      "hash": "311e411e"
+    },
+    {
+      "path": "src/background/account-cycler.js",
+      "loc": 128,
+      "hash": "10638c08"
+    },
+    {
+      "path": "src/background/account-list.js",
+      "loc": 377,
+      "hash": "cc7fed9e"
+    },
+    {
+      "path": "src/background/actions-batch.js",
+      "loc": 358,
+      "hash": "89309db2"
+    },
+    {
+      "path": "src/background/actions-billing.js",
+      "loc": 116,
+      "hash": "f1a0ffb1"
+    },
+    {
+      "path": "src/background/actions-bulk.js",
+      "loc": 63,
+      "hash": "e7f33e76"
+    },
+    {
+      "path": "src/background/actions-camp.js",
+      "loc": 2175,
+      "hash": "8f1cd966"
+    },
+    {
+      "path": "src/background/actions-create.js",
+      "loc": 166,
+      "hash": "d4edabac"
+    },
+    {
+      "path": "src/background/actions-gmc.js",
+      "loc": 73,
+      "hash": "511e609e"
+    },
+    {
+      "path": "src/background/actions-manager.js",
+      "loc": 101,
+      "hash": "8deee6af"
+    },
+    {
+      "path": "src/background/actions-nav.js",
+      "loc": 77,
+      "hash": "e571f6db"
+    },
+    {
+      "path": "src/background/actions-rename.js",
+      "loc": 106,
+      "hash": "cf3ceb0a"
+    },
+    {
+      "path": "src/background/actions-sheet.js",
+      "loc": 19,
+      "hash": "258d7e00"
+    },
+    {
+      "path": "src/background/actions-us-sheet.js",
+      "loc": 185,
+      "hash": "87215c66"
+    },
+    {
+      "path": "src/background/actions-verify.js",
+      "loc": 1510,
+      "hash": "7df95b17"
+    },
+    {
+      "path": "src/background/cdp-engine.js",
+      "loc": 382,
+      "hash": "cbf1e957"
+    },
+    {
+      "path": "src/background/cdp.js",
+      "loc": 60,
+      "hash": "ac5cfa84"
+    },
+    {
+      "path": "src/background/close-book-detector.js",
+      "loc": 57,
+      "hash": "5ae6e9d7"
+    },
+    {
+      "path": "src/background/deep-sync-orchestrator.js",
+      "loc": 421,
+      "hash": "5ed96a57"
+    },
+    {
+      "path": "src/background/hs-engine.js",
+      "loc": 639,
+      "hash": "389e328e"
+    },
+    {
+      "path": "src/background/op-lock.js",
+      "loc": 31,
+      "hash": "39e40916"
+    },
+    {
+      "path": "src/background/page-prefetch-engine.js",
+      "loc": 256,
+      "hash": "ae1dc1a6"
+    },
+    {
+      "path": "src/background/page-prefetch.js",
+      "loc": 147,
+      "hash": "99b33c5f"
+    },
+    {
+      "path": "src/background/rpc-client.js",
+      "loc": 876,
+      "hash": "d8a80e19"
+    },
+    {
+      "path": "src/background/service-worker.js",
+      "loc": 1068,
+      "hash": "fb232b8a"
+    },
+    {
+      "path": "src/background/tab-registry.js",
+      "loc": 23,
+      "hash": "0ca1047b"
+    },
+    {
+      "path": "src/background/ui-mode.js",
+      "loc": 26,
+      "hash": "c1a4ab68"
+    },
+    {
+      "path": "src/bootstrap/gpm-bootstrap.js",
+      "loc": 207,
+      "hash": "029d7994"
+    },
+    {
+      "path": "src/config.js",
+      "loc": 95,
+      "hash": "962c0223"
+    },
+    {
+      "path": "src/content/account-detector.js",
+      "loc": 210,
+      "hash": "8bc2ce44"
+    },
+    {
+      "path": "src/content/bridge.js",
+      "loc": 163,
+      "hash": "8f58d4c0"
+    },
+    {
+      "path": "src/content/bubble.js",
+      "loc": 761,
+      "hash": "19cd38a4"
+    },
+    {
+      "path": "src/content/dom-fallback.js",
+      "loc": 1241,
+      "hash": "ad9a15f0"
+    },
+    {
+      "path": "src/content/main.js",
+      "loc": 416,
+      "hash": "ef867c60"
+    },
+    {
+      "path": "src/content/selectors.js",
+      "loc": 106,
+      "hash": "af03f790"
+    },
+    {
+      "path": "src/inject/direct-rpc.js",
+      "loc": 298,
+      "hash": "a19212c6"
+    },
+    {
+      "path": "src/inject/hook.js",
+      "loc": 282,
+      "hash": "5845cacf"
+    },
+    {
+      "path": "src/lib/account-cells.js",
+      "loc": 62,
+      "hash": "362869ff"
+    },
+    {
+      "path": "src/lib/account-discovery.js",
+      "loc": 125,
+      "hash": "8b844295"
+    },
+    {
+      "path": "src/lib/account-store.js",
+      "loc": 131,
+      "hash": "742dc4d6"
+    },
+    {
+      "path": "src/lib/adapters-tier3.js",
+      "loc": 145,
+      "hash": "e81391fc"
+    },
+    {
+      "path": "src/lib/blob-export.js",
+      "loc": 249,
+      "hash": "0d93c745"
+    },
+    {
+      "path": "src/lib/camp/selectors.js",
+      "loc": 104,
+      "hash": "32573095"
+    },
+    {
+      "path": "src/lib/camp/spec-parser.js",
+      "loc": 126,
+      "hash": "2fe891ce"
+    },
+    {
+      "path": "src/lib/camp/steps.js",
+      "loc": 166,
+      "hash": "6ee839fb"
+    },
+    {
+      "path": "src/lib/cid.js",
+      "loc": 17,
+      "hash": "47317650"
+    },
+    {
+      "path": "src/lib/command-stream.js",
+      "loc": 155,
+      "hash": "b6b2ece0"
+    },
+    {
+      "path": "src/lib/data-source-matrix.js",
+      "loc": 62,
+      "hash": "61fa5a89"
+    },
+    {
+      "path": "src/lib/device.js",
+      "loc": 37,
+      "hash": "24494941"
+    },
+    {
+      "path": "src/lib/divergence.js",
+      "loc": 185,
+      "hash": "b6d3fe63"
+    },
+    {
+      "path": "src/lib/esc-html.js",
+      "loc": 23,
+      "hash": "df5f88c9"
+    },
+    {
+      "path": "src/lib/gads-escape.js",
+      "loc": 146,
+      "hash": "04eca50e"
+    },
+    {
+      "path": "src/lib/gads-rpc.js",
+      "loc": 205,
+      "hash": "90fbaf88"
+    },
+    {
+      "path": "src/lib/gpm-detect.js",
+      "loc": 391,
+      "hash": "6a23530e"
+    },
+    {
+      "path": "src/lib/log-buffer.js",
+      "loc": 64,
+      "hash": "b4bf059a"
+    },
+    {
+      "path": "src/lib/logger.js",
+      "loc": 44,
+      "hash": "05b9a9d4"
+    },
+    {
+      "path": "src/lib/multilogin-reader.js",
+      "loc": 109,
+      "hash": "7f4accc6"
+    },
+    {
+      "path": "src/lib/normalize.js",
+      "loc": 143,
+      "hash": "dcf0b4da"
+    },
+    {
+      "path": "src/lib/parsers/account-list.js",
+      "loc": 47,
+      "hash": "0a9c5f4a"
+    },
+    {
+      "path": "src/lib/parsers/account.js",
+      "loc": 62,
+      "hash": "0afec736"
+    },
+    {
+      "path": "src/lib/parsers/ad.js",
+      "loc": 113,
+      "hash": "50310c81"
+    },
+    {
+      "path": "src/lib/parsers/aggregate-notifications.js",
+      "loc": 122,
+      "hash": "b1c39b0b"
+    },
+    {
+      "path": "src/lib/parsers/billing.js",
+      "loc": 138,
+      "hash": "9fae4e58"
+    },
+    {
+      "path": "src/lib/parsers/campaign.js",
+      "loc": 103,
+      "hash": "3c0cd18e"
+    },
+    {
+      "path": "src/lib/parsers/customer-settings.js",
+      "loc": 35,
+      "hash": "a6685308"
+    },
+    {
+      "path": "src/lib/parsers/insight-diagnostics.js",
+      "loc": 95,
+      "hash": "52972b7d"
+    },
+    {
+      "path": "src/lib/parsers/mcc-account-table.js",
+      "loc": 93,
+      "hash": "f1ce4b53"
+    },
+    {
+      "path": "src/lib/parsers/mcc-children.js",
+      "loc": 44,
+      "hash": "a60934ae"
+    },
+    {
+      "path": "src/lib/parsers/mcc-notifications.js",
+      "loc": 63,
+      "hash": "6639c6cb"
+    },
+    {
+      "path": "src/lib/parsers/overview-ads.js",
+      "loc": 120,
+      "hash": "9c9ea0b4"
+    },
+    {
+      "path": "src/lib/parsers/overview-campaigns.js",
+      "loc": 114,
+      "hash": "aaafd7f8"
+    },
+    {
+      "path": "src/lib/parsers/overview-followup.js",
+      "loc": 86,
+      "hash": "7d41e71b"
+    },
+    {
+      "path": "src/lib/parsers/overview-stats.js",
+      "loc": 66,
+      "hash": "058e07f0"
+    },
+    {
+      "path": "src/lib/parsers/overview.js",
+      "loc": 25,
+      "hash": "bb7bcc93"
+    },
+    {
+      "path": "src/lib/parsers/page-prefetch.js",
+      "loc": 177,
+      "hash": "4f932fb6"
+    },
+    {
+      "path": "src/lib/parsers/payments-signup.js",
+      "loc": 25,
+      "hash": "55e8204f"
+    },
+    {
+      "path": "src/lib/parsers/transactions-details.js",
+      "loc": 149,
+      "hash": "2e178e4b"
+    },
+    {
+      "path": "src/lib/parsers/user-info.js",
+      "loc": 84,
+      "hash": "4c8db6c3"
+    },
+    {
+      "path": "src/lib/parsers/utils.js",
+      "loc": 141,
+      "hash": "da27c0ab"
+    },
+    {
+      "path": "src/lib/retry-chain.js",
+      "loc": 85,
+      "hash": "0f7150ee"
+    },
+    {
+      "path": "src/lib/snapshots.js",
+      "loc": 380,
+      "hash": "d076b3bb"
+    },
+    {
+      "path": "src/lib/storage.js",
+      "loc": 47,
+      "hash": "07ed9156"
+    },
+    {
+      "path": "src/lib/sync-client.js",
+      "loc": 505,
+      "hash": "b7e08963"
+    },
+    {
+      "path": "src/lib/tier2-mode.js",
+      "loc": 22,
+      "hash": "46fc889d"
+    },
+    {
+      "path": "src/lib/tier3-mode.js",
+      "loc": 29,
+      "hash": "9c3f451e"
+    },
+    {
+      "path": "src/lib/totp-mini.js",
+      "loc": 104,
+      "hash": "837097d1"
+    },
+    {
+      "path": "src/lib/validators.js",
+      "loc": 107,
+      "hash": "27934794"
+    },
+    {
+      "path": "src/lib/version.js",
+      "loc": 29,
+      "hash": "2a9f28b2"
+    },
+    {
+      "path": "src/lib/winner-log.js",
+      "loc": 85,
+      "hash": "ac4f58f1"
+    },
+    {
+      "path": "src/lib/xlsx-mini.js",
+      "loc": 10,
+      "hash": "3120abba"
+    },
+    {
+      "path": "src/license/license.js",
+      "loc": 28,
+      "hash": "79660671"
+    },
+    {
+      "path": "src/manager/manager.js",
+      "loc": 71,
+      "hash": "4945f36f"
+    },
+    {
+      "path": "src/options/accounts-ui.js",
+      "loc": 1121,
+      "hash": "fda31c09"
+    },
+    {
+      "path": "src/options/options-gpm.js",
+      "loc": 291,
+      "hash": "e8aca553"
+    },
+    {
+      "path": "src/options/options-identity.js",
+      "loc": 11,
+      "hash": "72ce0ccf"
+    },
+    {
+      "path": "src/options/options.js",
+      "loc": 208,
+      "hash": "2d901f17"
+    },
+    {
+      "path": "src/popup/popup.js",
+      "loc": 140,
+      "hash": "99a0a0fd"
+    },
+    {
+      "path": "src/schema/awsm_customer.js",
+      "loc": 121,
+      "hash": "3acf944f"
+    },
+    {
+      "path": "src/schema/awsm_multilogin.js",
+      "loc": 63,
+      "hash": "3c7befe1"
+    },
+    {
+      "path": "src/schema/index.js",
+      "loc": 78,
+      "hash": "6a80bfa1"
+    },
+    {
+      "path": "src/sidepanel/sidepanel-identity.js",
+      "loc": 11,
+      "hash": "859a2ea6"
+    },
+    {
+      "path": "src/sidepanel/sidepanel.js",
+      "loc": 1631,
+      "hash": "92482dab"
+    },
+    {
+      "path": "src/ui/identity-bar.js",
+      "loc": 218,
+      "hash": "6de8c1f5"
+    }
+  ],
+  "lppColumns": [
+    {
+      "key": "stt",
+      "title": "STT",
+      "inStandard": true,
+      "inExpert": true,
+      "conditional": false
+    },
+    {
+      "key": "type",
+      "title": "Type",
+      "inStandard": false,
+      "inExpert": false,
+      "conditional": false
+    },
+    {
+      "key": "id",
+      "title": "Id",
+      "inStandard": true,
+      "inExpert": true,
+      "conditional": false
+    },
+    {
+      "key": "name",
+      "title": "Tên account",
+      "inStandard": true,
+      "inExpert": true,
+      "conditional": false
+    },
+    {
+      "key": "status",
+      "title": "Status",
+      "inStandard": true,
+      "inExpert": true,
+      "conditional": false
+    },
+    {
+      "key": "currency",
+      "title": "Currency",
+      "inStandard": false,
+      "inExpert": false,
+      "conditional": false
+    },
+    {
+      "key": "timezone",
+      "title": "Timezone",
+      "inStandard": false,
+      "inExpert": false,
+      "conditional": false
+    },
+    {
+      "key": "country",
+      "title": "Country",
+      "inStandard": false,
+      "inExpert": false,
+      "conditional": false
+    },
+    {
+      "key": "clicks",
+      "title": "Click",
+      "inStandard": true,
+      "inExpert": true,
+      "conditional": false
+    },
+    {
+      "key": "impressions",
+      "title": "Impr",
+      "inStandard": true,
+      "inExpert": true,
+      "conditional": false
+    },
+    {
+      "key": "ctr",
+      "title": "CTR",
+      "inStandard": true,
+      "inExpert": true,
+      "conditional": false
+    },
+    {
+      "key": "balance",
+      "title": "Số dư",
+      "inStandard": true,
+      "inExpert": true,
+      "conditional": false
+    },
+    {
+      "key": "threshold",
+      "title": "Ngưỡng TT",
+      "inStandard": true,
+      "inExpert": true,
+      "conditional": false
+    },
+    {
+      "key": "card",
+      "title": "Thẻ",
+      "inStandard": true,
+      "inExpert": true,
+      "conditional": false
+    },
+    {
+      "key": "lasttx",
+      "title": "Last Payment",
+      "inStandard": true,
+      "inExpert": true,
+      "conditional": false
+    },
+    {
+      "key": "campaign",
+      "title": "Campaign",
+      "inStandard": true,
+      "inExpert": true,
+      "conditional": false
+    },
+    {
+      "key": "alert",
+      "title": "Alert",
+      "inStandard": true,
+      "inExpert": true,
+      "conditional": false
+    },
+    {
+      "key": "starting",
+      "title": "Starting",
+      "inStandard": false,
+      "inExpert": false,
+      "conditional": false
+    },
+    {
+      "key": "spend",
+      "title": "Spend",
+      "inStandard": false,
+      "inExpert": true,
+      "conditional": false
+    },
+    {
+      "key": "adjustments",
+      "title": "Adjustments",
+      "inStandard": false,
+      "inExpert": true,
+      "conditional": false
+    },
+    {
+      "key": "fees",
+      "title": "Fees",
+      "inStandard": false,
+      "inExpert": true,
+      "conditional": false
+    },
+    {
+      "key": "payments",
+      "title": "Payments",
+      "inStandard": false,
+      "inExpert": false,
+      "conditional": false
+    },
+    {
+      "key": "period",
+      "title": "Kỳ",
+      "inStandard": false,
+      "inExpert": false,
+      "conditional": false
+    },
+    {
+      "key": "finalurl",
+      "title": "Final URL",
+      "inStandard": false,
+      "inExpert": true,
+      "conditional": false
+    },
+    {
+      "key": "created",
+      "title": "Ngày tạo",
+      "inStandard": false,
+      "inExpert": false,
+      "conditional": false
+    },
+    {
+      "key": "bill",
+      "title": "$BILL",
+      "inStandard": false,
+      "inExpert": false,
+      "conditional": true
+    }
+  ],
+  "cards": [
+    {
+      "id": "playbook.debug",
+      "file": "docs/pandora/playbook.debug.md",
+      "mechanism": "derived",
+      "layer": [
+        "playbook"
+      ],
+      "sealed": false,
+      "ownsRoutes": [
+        "/settings/debug-playbook"
+      ],
+      "ownsFiles": [
+        "lucky-crm/src/app/(dash)/settings/debug-playbook/page.tsx"
+      ],
+      "invariants": [],
+      "related": [
+        "playbook.google-material"
+      ],
+      "title": "Debug Playbook — SYSTEM",
+      "updatedAt": "2026-08-05T05:29:04.551Z",
+      "bodyHash": "57fc0c8d"
+    }
+  ],
+  "drift": [
+    {
+      "type": "DEAD_LINK",
+      "severity": "red",
+      "subject": "/treasury",
+      "detail": "nav-data.ts (section=finance) trỏ tới route không có page.tsx"
+    },
+    {
+      "type": "DEAD_LINK",
+      "severity": "red",
+      "subject": "/tools/currency",
+      "detail": "nav-data.ts (section=tools) trỏ tới route không có page.tsx"
+    },
+    {
+      "type": "DEAD_LINK",
+      "severity": "red",
+      "subject": "/tools/duns",
+      "detail": "nav-data.ts (section=tools) trỏ tới route không có page.tsx"
+    },
+    {
+      "type": "DEAD_LINK",
+      "severity": "red",
+      "subject": "/settings/storage",
+      "detail": "nav-data.ts (section=tools) trỏ tới route không có page.tsx"
+    },
+    {
+      "type": "DEAD_LINK",
+      "severity": "red",
+      "subject": "/settings/proxy-pool",
+      "detail": "nav-data.ts (section=admin) trỏ tới route không có page.tsx"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/accounts",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/accounts/[cid]",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/ads-scanner",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/affiliate",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/affiliate-programs",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/ai",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/alerts",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/analytics-hub",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/analytics-hub/budget-ring",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/analytics-hub/commission",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/analytics-hub/expense",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/analytics-hub/net-profit",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/analytics-hub/top-projects",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/analytics-hub/total-ads",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/analytics-hub/total-pay",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/anomalies",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api-keys",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/attendance",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/audit-log",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/backups",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/campaigns",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/campaigns/bulk-generator",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/campaigns/overview",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/cid-risk",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/commission",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/dashboard",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/departments",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/devices",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/employees",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/employees/activity",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/employees/tasks",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/extension-guide",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/gamification",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/import",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/invite/[code]",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/kpi",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/limbo",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/login",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/notifications",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/onboarding/create-workspace",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/page.tsx",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/payroll",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/profile-review",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/projects",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/reports",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/search",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/security",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/settings",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/settings/crawler-tokens",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/settings/discovery-schedule",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/settings/feature-access",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/settings/founder-powers",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/settings/identity-reveal",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/settings/mail-resources",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/settings/pandora",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/signup",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/spy-hub",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/strategy-matrix",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/tasks",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/telegram",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/traffic-analysis",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/treasury/fund",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/users",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/verify",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/webhooks",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/workspaces",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/2fa/disable",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/2fa/enable",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/2fa/regenerate-backup",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/2fa/setup",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/account/email-pref",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/accounts",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/accounts/[cid]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/accounts/bulk",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/admin/backfill-encrypt-secrets",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/admin/feature-grants",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/admin/founder-powers",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/ads-scanner/creatives",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/ads-scanner/scan",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/ads-scanner/sessions",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/affiliate-programs",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/ai/analyze/[cid]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/ai/grants",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/ai/grants/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/ai/insights",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/ai/insights/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/ai/keys",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/ai/keys/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/ai/providers",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/alerts/[id]/action",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/alerts/run",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/analytics-hub/export",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/anomaly-scan",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/api-keys",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/api-keys/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/attendance",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/attendance/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/attendance/checkin",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/attendance/checkout",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/audit-log",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/audit/log",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/auth/login",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/auth/logout",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/auth/resend-otp",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/auth/signup",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/auth/verify-2fa",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/auth/verify-otp",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/backups",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/backups/[name]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/backups/[name]/restore-hint",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/badges",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/badges/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/bulk-campaign/batch",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/bulk-campaign/generate",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/bulk-campaign/parse-site",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/commission/import",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/commission/sheets/sync",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/commission/template",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/crawl-jobs",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/crawl/[platform]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/crawl/[platform]/cancel",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/crawl/[platform]/trigger",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/crawl/jobs",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/crawl/jobs/[jobId]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/crawler-tokens",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/cron/anomaly-scan",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/cron/discovery",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/cron/heartbeat",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/cron/orphan-cleanup",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/cron/reports",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/cron/rollup",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/currency-rate",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/dashboard/overview",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/dashboard/timeseries",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/dashboard/v1",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/departments",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/departments/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/devices/[id]/command",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/devices/[id]/commands",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/duns",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/employees",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/employees/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/enrich/[domain]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/enrich/batch",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/events/stream",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/export/accounts",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/export/alerts",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/export/audit-log",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/export/campaigns",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/export/employees",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/gamification/award",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/gamification/leaderboard",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/gamification/xp",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/goals",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/goals/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/gpm-profiles/[id]/confirm",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/gpm-profiles/link/[linkId]/override",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/gpm-profiles/pending",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/health",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/import/json",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/invites/[code]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/invites/[code]/accept",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/lpp-tokens/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/lpp/2fa-code",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/lpp/ack",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/lpp/stream",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/lpp/sync",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/lpp/sync/deep-sync",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/mail-resources",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/mail-resources/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/mail-resources/[id]/assignments",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/mail-resources/import",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/notifications",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/notifications/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/notifications/mark-all-read",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/notifications/test",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/offers/rematch",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/pandora/atlas",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/payroll",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/payroll/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/payroll/compute",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/ping",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/projects",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/projects/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/proxy-pool",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/reports",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/reports/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/reports/[id]/run",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/reports/blended-roi",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/reports/preview",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/reports/summary",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/schedule",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/search",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/settings/identity-reveal",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/settings/view-mode",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/spy-hub/advertisers",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/spy-hub/domains",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/spy/results",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/spy/scan",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/storage-stats",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/tasks",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/tasks/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/telegram",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/telegram/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/telegram/test",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/traffic-batches",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/traffic-batches/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/traffic-batches/[id]/enrich",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/traffic-batches/[id]/matching",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/treasury/assignments",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/treasury/cards",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/treasury/expense",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/treasury/fund",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/treasury/summary",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/treasury/topup",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/user/dashboard-layout",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/users",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/users/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/v1/accounts",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/v1/accounts/[cid]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/v1/alerts",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/v1/campaigns",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/v1/health",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/v2/search",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/v2/search/history",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/webhooks",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/webhooks/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/webhooks/[id]/test",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/workspaces",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/workspaces/[id]/invites",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/workspaces/[id]/lpp-tokens",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/workspaces/[id]/members",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/workspaces/switch",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "ORPHAN_COLUMN",
+      "severity": "yellow",
+      "subject": "type",
+      "detail": "LPP COL 'type' (Type) không nằm trong Standard/Expert view"
+    },
+    {
+      "type": "ORPHAN_COLUMN",
+      "severity": "yellow",
+      "subject": "currency",
+      "detail": "LPP COL 'currency' (Currency) không nằm trong Standard/Expert view"
+    },
+    {
+      "type": "ORPHAN_COLUMN",
+      "severity": "yellow",
+      "subject": "timezone",
+      "detail": "LPP COL 'timezone' (Timezone) không nằm trong Standard/Expert view"
+    },
+    {
+      "type": "ORPHAN_COLUMN",
+      "severity": "yellow",
+      "subject": "country",
+      "detail": "LPP COL 'country' (Country) không nằm trong Standard/Expert view"
+    },
+    {
+      "type": "ORPHAN_COLUMN",
+      "severity": "yellow",
+      "subject": "starting",
+      "detail": "LPP COL 'starting' (Starting) không nằm trong Standard/Expert view"
+    },
+    {
+      "type": "ORPHAN_COLUMN",
+      "severity": "yellow",
+      "subject": "payments",
+      "detail": "LPP COL 'payments' (Payments) không nằm trong Standard/Expert view"
+    },
+    {
+      "type": "ORPHAN_COLUMN",
+      "severity": "yellow",
+      "subject": "period",
+      "detail": "LPP COL 'period' (Kỳ) không nằm trong Standard/Expert view"
+    },
+    {
+      "type": "ORPHAN_COLUMN",
+      "severity": "yellow",
+      "subject": "created",
+      "detail": "LPP COL 'created' (Ngày tạo) không nằm trong Standard/Expert view"
+    }
+  ]
+}
