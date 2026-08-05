@@ -59,6 +59,12 @@ function num(v: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+// docs/BILLING_CANON.md §3 · payments arrive negative from Google RPC (root[17]).
+// Mirror sync-upsert.ts::normalizePaymentsSign — keep the invariant table-wide.
+function normalizePaymentsSign(v: number | null): number | null {
+  return v == null ? null : Math.abs(v);
+}
+
 export async function OPTIONS() { return new NextResponse(null, { status: 204 }); }
 
 export async function POST(req: Request) {
@@ -160,7 +166,7 @@ export async function POST(req: Request) {
     const startingBalance = num(ba.startingBalance);
     const adjustmentTotal = num(ba.adjustmentTotal);
     const feesTotal       = num(ba.feesTotal);
-    const paymentsTotal   = num(ba.paymentsTotal);
+    const paymentsTotal   = normalizePaymentsSign(num(ba.paymentsTotal));
     const endingBalance   = num(ba.endingBalance);
 
     // N5 · Freeze rate at write time based on account currency. Uses Wise

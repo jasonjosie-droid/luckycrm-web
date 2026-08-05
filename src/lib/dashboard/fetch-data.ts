@@ -149,6 +149,7 @@ async function buildContext(
 function buildCacheKey(ctx: Ctx): string[] {
   return [
     'dash-v1',
+    'c2', // CANON §4 · payload shape bumped 2026-08-06 (money hotfix).
     `u${ctx.userId}`,
     `r${ctx.role}`,
     `mv${ctx.moneyVisible ? 1 : 0}`, // L-2b · isolate MEMBER vs LEADER cache buckets
@@ -171,7 +172,10 @@ async function queryVisibleAccounts(ctx: Ctx) {
         loginEmail: { select: { loginEmail: true } },
         balanceAmount: true, balanceAmountUsd: true,
         paymentsTotalUsd: true, spendTotalUsd: true, netCostUsd: true,
-        taxAmountUsd: true, feeAmountUsd: true,
+        // CANON §4 · taxAmount/feeAmount currently 100% NULL in prod because
+        // server hasn't mapped feesBreakdown → tax/fee yet (PLAN §3.1b).
+        // feesTotalUsd is the ONLY tax+fee source until that lands.
+        taxAmountUsd: true, feeAmountUsd: true, feesTotalUsd: true,
       },
       take: 500,
     }),
@@ -182,14 +186,17 @@ async function queryVisibleAccounts(ctx: Ctx) {
       loginEmail: { loginEmail: string } | null;
       balanceAmount: unknown; balanceAmountUsd: unknown;
       paymentsTotalUsd: unknown; spendTotalUsd: unknown; netCostUsd: unknown;
-      taxAmountUsd: unknown; feeAmountUsd: unknown;
+      taxAmountUsd: unknown; feeAmountUsd: unknown; feesTotalUsd: unknown;
     }>,
   );
 }
 
 type VisibleAcc = Awaited<ReturnType<typeof queryVisibleAccounts>>[number];
 
-function sumUsdBucket(accs: VisibleAcc[], key: 'paymentsTotalUsd' | 'spendTotalUsd' | 'taxAmountUsd' | 'feeAmountUsd'): number {
+function sumUsdBucket(
+  accs: VisibleAcc[],
+  key: 'paymentsTotalUsd' | 'spendTotalUsd' | 'taxAmountUsd' | 'feeAmountUsd' | 'feesTotalUsd',
+): number {
   return accs.reduce((s, a) => s + num(a[key]), 0);
 }
 
@@ -745,13 +752,56 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     queryStrategyMatrix(ctx),
   ]);
 
-  const totalAdsUsd = sumUsdBucket(accounts, 'paymentsTotalUsd');
-  const taxUsd = sumUsdBucket(accounts, 'taxAmountUsd');
-  const feeUsd = sumUsdBucket(accounts, 'feeAmountUsd');
-  const totalPayUsd = Math.max(0, totalAdsUsd - taxUsd - feeUsd);
-  const budget = computeBudgetTerms({ totalAdsUsd, totalPayUsd, taxUsd, feeUsd });
+  // CANON §4 · Total Ads = spendTotal (chi tiêu quảng cáo), Total Pay =
+  // paymentsTotal SETTLED (tiền THẬT). Two INDEPENDENT sources — never
+  // derive Pay from Ads (BILLING_CANON §7 B6, else optimizedBudget ≡ 0).
+  const totalAdsUsd = sumUsdBucket(accounts, 'spendTotalUsd');
+  const totalPayUsd = sumUsdBucket(accounts, 'paymentsTotalUsd');
+  // PLAN §3 R6 + REVIEW FIX-2 (2026-08-06) · fallback quyết định THEO TỪNG HÀNG.
+  // Quyết định ở cấp danh mục (previous impl) sẽ bỏ rơi phí của nhóm chưa
+  // tách VAT ngay khi có 1 hàng đã tách — trong prod 100% NULL nên chưa lộ,
+  // nhưng khi §1.1b (map feesBreakdown) bật cuốn chiếu sẽ mất phí hàng loạt.
+  // Ca đặc biệt: CID chỉ có phí KHÔNG-VAT (France Regulatory + UK DST → tax=0,
+  // fee>0) vẫn rơi vào nhánh đầu vì `t + f > 0`. Giữ điều kiện đó.
+  let taxUsd = 0;
+  let feeUsd = 0;
+  // CANON §4b + REVIEW FIX-3 (2026-08-06) · "Nợ chưa trả" đọc balanceAmountUsd,
+  // KHÔNG tự tính từ netCost − pay. Ba lý do (BILLING_CANON §4b + §7 B14):
+  //   1. Kỳ hiện tại im lặng → netCost−pay = 0 trong khi nợ carry-forward vẫn còn
+  //   2. Triệt tiêu chéo — CID còn dư che CID đang nợ khi max(0,·) áp cấp tổng
+  //   3. Bỏ sót startingBalance mang sang
+  // Cộng max(0, ·) THEO TỪNG CID để cô lập triệt tiêu chéo (rule §4b bằng chứng 2).
+  // Hàng NULL balanceAmountUsd → rơi về netCost − pay CỦA CHÍNH HÀNG ĐÓ, đếm cờ.
+  let unpaidUsd = 0;
+  let unpaidEstimatedRows = 0;
+  for (const a of accounts) {
+    const t = num(a.taxAmountUsd);
+    const f = num(a.feeAmountUsd);
+    if (t + f > 0) { taxUsd += t; feeUsd += f; }
+    else { feeUsd += num(a.feesTotalUsd); }
 
+    const bal = a.balanceAmountUsd == null ? null : num(a.balanceAmountUsd);
+    if (bal != null) {
+      unpaidUsd += Math.max(0, bal);
+    } else {
+      const rowNet = num(a.spendTotalUsd) + num(a.feesTotalUsd);
+      unpaidUsd += Math.max(0, rowNet - num(a.paymentsTotalUsd));
+      unpaidEstimatedRows++;
+    }
+  }
+  const budget = computeBudgetTerms({
+    totalAdsUsd, totalPayUsd, taxUsd, feeUsd,
+    unpaidUsdOverride: unpaidUsd,
+  });
+
+  // CANON §4 · Revenue split.
+  //   commissionUsd (legacy)   = all-status (kept as-is so Phase B tiles/consumers
+  //                              don't shift meaning during the transition)
+  //   commissionEarnedUsd (N2) = mọi status ≠ DECLINED — dùng cho dồn tích
+  //   commissionReceivedUsd    = RECEIVED only — dùng cho tiền mặt (CANON §5)
   const commissionUsd = commissionCur.reduce((s, r) => s + commissionRowUsd(r), 0);
+  const commissionEarnedUsd = commissionCur.reduce((s, r) => s + commissionRowUsdPending(r), 0);
+  const commissionReceivedUsd = commissionCur.reduce((s, r) => s + commissionRowUsdReceived(r), 0);
   const gatewayFeeSum = commissionCur.reduce((s, r) => s + gatewayFeeUsd(r), 0);
   const opCostUsd = expenseCur.reduce((s, r) => s + expenseRowUsd(r), 0);
   const commissionPrevUsd = commissionPrev.reduce((s, r) => s + commissionRowUsd(r), 0);
@@ -768,6 +818,11 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     totalPayUsd: budget.totalPayUsd,
     gatewayFeeUsd: gatewayFeeSum,
     opCostUsd,
+    // CANON §5 · thread canonical accrual/cash halves so pnlAccrual/pnlCash
+    // and roiAccrual/roiCash carry the correct system-of-record numerators.
+    commissionEarnedUsd,
+    commissionReceivedUsd,
+    netCostUsd: budget.netCostUsd,
   });
 
   const gatewayRows = aggregateByGateway(
@@ -787,7 +842,10 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     ? ((commissionUsd - commissionPrevUsd) / commissionPrevUsd) * 100
     : 0;
 
-  const roi1Avg = totalAdsUsd > 0 ? commissionUsd / budget.totalPayUsd : 0;
+  // CANON §5 · roi1Avg = commissionUsd / totalPayUsd. Guard is on the
+  // DENOMINATOR (totalPayUsd) — previous guard on totalAdsUsd was wrong once
+  // Ads and Pay became independent sources (PLAN §3 BUG-2).
+  const roi1Avg = budget.totalPayUsd > 0 ? commissionUsd / budget.totalPayUsd : 0;
 
   const netProfitPrev = commissionPrevUsd
     - commissionPrev.reduce((s, r) => s + gatewayFeeUsd(r), 0)
@@ -897,6 +955,27 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
         optBudgetUsd: budget.optimizedBudgetUsd,
         totalAdsUsd,
       },
+    },
+    // CANON §4 · canonical money block. New consumers read from here. Legacy
+    // sub.w9.{optBudgetUsd,budgetEffPct} + hero.w5.netProfitUsd remain via the
+    // @deprecated aliases in compute-metrics for one release.
+    money: {
+      totalAdsUsd,
+      totalPayUsd: budget.totalPayUsd,
+      taxFeeUsd: budget.taxFeeUsd,
+      netCostUsd: budget.netCostUsd,
+      unpaidUsd: budget.unpaidUsd,
+      unpaidRatioPct: budget.unpaidRatioPct,
+      // REVIEW FIX-3 · số CID mà balanceAmountUsd = NULL, phần nợ của chúng
+      // đang được ước tính từ (netCost − pay) của chính hàng. UI dùng để
+      // hiện chip "N CID đang ước tính".
+      unpaidEstimatedRows,
+      commissionEarnedUsd: mv ? commissionEarnedUsd : null,
+      commissionReceivedUsd: mv ? commissionReceivedUsd : null,
+      roiAccrual: mv ? roi.roiAccrual : null,
+      roiCash: mv ? roi.roiCash : null,
+      pnlAccrual: mv ? roi.pnlAccrual : null,
+      pnlCash: mv ? roi.pnlCash : null,
     },
     w8_monthlyPL: monthlyMasked,
     w13_expense: {

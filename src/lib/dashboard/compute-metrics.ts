@@ -1,40 +1,96 @@
-// Dashboard V1 · Phase A · Pure compute helpers
-// Formula derived from PLAN §1 D1 (budget 4-term) + DATA_CONTRACT §4.1/4.2/4.8.
+// Dashboard V1 · Pure compute helpers
+// Canonical definitions: docs/BILLING_CANON.md §4/§5.
 // All helpers pure — no Prisma, no fetch — safe to unit-test via inline mirror.
 
 // ─── Types ────────────────────────────────────────────────────────────
 
+// CANON §4 · Input to the budget/nợ block.
+//   totalAdsUsd = spendTotal (chi tiêu quảng cáo) — column spendTotalUsd
+//   totalPayUsd = paymentsTotal settled (tiền THẬT đã trả) — column paymentsTotalUsd
+//   tax + fee   = feesTotal breakdown (VAT + DST + Regulatory…), fallback feesTotalUsd
+// The two amounts are INDEPENDENT — payment is NOT derived from spend.
+//
+// REVIEW FIX-3 (2026-08-06) · unpaidUsdOverride: authoritative "Nợ chưa trả"
+// computed per-row from balanceAmountUsd (CANON §4b). When passed, replaces
+// the fallback `max(0, netCost − totalPay)` used by unit tests / legacy
+// callers that only aggregate totals. Denominator for unpaidRatioPct stays
+// netCostUsd so the ratio meaning is preserved.
 export type BudgetTermsInput = {
-  totalAdsUsd: number;   // GoogleAdsAccount.paymentsTotal (lifetime aggregate)
-  totalPayUsd: number;   // real ads spend after tax/fee removed
+  totalAdsUsd: number;   // spendTotalUsd (CANON §4)
+  totalPayUsd: number;   // paymentsTotalUsd — independent source (CANON §4)
   taxUsd: number;
   feeUsd: number;
+  unpaidUsdOverride?: number;  // CANON §4b · Σ max(0, balanceAmountUsd) per-row
 };
 
 export type BudgetTermsOutput = {
   totalAdsUsd: number;
   totalPayUsd: number;
   taxFeeUsd: number;
-  optimizedBudgetUsd: number;  // totalAdsUsd − totalPayUsd − (tax + fee)
-  budgetEfficiencyPct: number;  // 100 * optimizedBudget / totalAds (0 if totalAds=0)
+  // CANON §4 · netCost = spend + tax + fee. Nghĩa vụ phải trả kỳ này.
+  netCostUsd: number;
+  // CANON §4 · "Nợ chưa trả" — bản chất trick ngưỡng. Positive = còn nợ
+  // Google; 0 = trả đủ hoặc dư. Nguồn: khi có unpaidUsdOverride (fetch-data
+  // per-row từ balanceAmountUsd — CANON §4b), dùng override; nếu không, tự
+  // tính max(0, netCost − totalPay).
+  unpaidUsd: number;
+  // CANON §5 (REVIEW FIX-6, 2026-08-06) · Mẫu số cùng hệ với tử số.
+  // = 100 × unpaid / (unpaid + totalPay), KHÔNG phải chia cho netCost.
+  // Lý do: unpaid là stock (số dư luỹ kế), netCost là flow (chi phí 1 kỳ).
+  // Chứng minh không phá ca thường: khi không có nợ mang sang,
+  // unpaid + totalPay ≡ netCost ⇒ giá trị pct KHÔNG đổi. Chỉ khác khi có
+  // carry-forward — đúng ca mà mẫu netCost cũ hiện 0% (kỳ im lặng) hoặc >100%.
+  unpaidRatioPct: number;
+  /**
+   * @deprecated CANON §4/§7 B6. NGHĨA ĐÃ ĐỔI (REVIEW FIX-1, 2026-08-06):
+   * legacy name kept but value now mirrors `unpaidUsd` **positive** — i.e. it
+   * reports "Nợ chưa trả" (số DƯƠNG) rather than the old "money saved" sign
+   * inversion. New code MUST read `unpaidUsd` directly; UI callers still
+   * referencing `optBudgetUsd` will display an unsigned USD amount that reads
+   * as owed money, not credit.
+   */
+  optimizedBudgetUsd: number;
+  /**
+   * @deprecated CANON §4. NGHĨA ĐÃ ĐỔI (REVIEW FIX-1, 2026-08-06): mirrors
+   * `unpaidRatioPct` **positive**. Ring/label consumers therefore fill
+   * proportional to owed obligation. New code should read `unpaidRatioPct`.
+   */
+  budgetEfficiencyPct: number;
 };
 
-// Dashboard v1 Phase B hotfix (2026-08-04) · PLAN §0.5 F2 verbatim.
-// Phase A shipped a divergent shape; refactored before Phase B to keep the
-// downstream aggregator/tests deriving from the authoritative spec.
+// CANON §4/§5 · ROI input.
+//   commissionEarnedUsd   = hoa hồng KỲ (mọi status) — dùng cho dồn tích
+//   commissionReceivedUsd = hoa hồng RECEIVED — dùng cho tiền mặt
+//   totalAdsUsd + tax + fee → netCost (mẫu số dồn tích)
+//   totalPayUsd            → mẫu số tiền mặt (CANON §5 luật ghép hệ)
 export type RoiTermsInput = {
-  commissionUsd: number;
-  totalPayUsd: number;       // ads spend after gateway fees on the payout leg
-  gatewayFeeUsd: number;     // aggregate PayPal/Wise/Payoneer/Crypto fees on commissions
-  opCostUsd: number;         // operating cost (Treasury.Expense USD)
+  commissionUsd: number;     // legacy alias (= commissionEarnedUsd)
+  totalPayUsd: number;       // paymentsTotalUsd (independent source)
+  gatewayFeeUsd: number;
+  opCostUsd: number;
+  // Optional canonical inputs (CANON §4). When omitted, dồn tích fields
+  // fall back to the legacy semantics so pre-migration callers still compile.
+  commissionEarnedUsd?: number;
+  commissionReceivedUsd?: number;
+  netCostUsd?: number;
 };
 
 export type RoiTermsOutput = {
-  roi1Campaign: number;      // commission / totalPay
-  roi2CashOut: number;       // (commission − gatewayFee) / totalPay
-  roi3Business: number;      // netProfit / (totalPay + opCost)
-  netProfitUsd: number;      // commission − totalPay − gatewayFee − opCost
-  marginPct: number;         // 100 × netProfit / (totalPay + opCost) — negative = loss
+  /** @deprecated CANON §4/§5. `commission / totalPay` mixes accrual & cash. Use `roiAccrual` (comm kỳ / netCost) or `roiCash` (comm received / totalPay). */
+  roi1Campaign: number;
+  /** @deprecated CANON §4/§5. Historical "cash-out ROI". */
+  roi2CashOut: number;
+  /** @deprecated CANON §4/§5. Business ROI — see `pnlCash / (totalPay + opCost)`. */
+  roi3Business: number;
+  /** @deprecated CANON §4. Legacy field mirrors `pnlCash` when omitted inputs. */
+  netProfitUsd: number;
+  /** @deprecated CANON §4. Margin on legacy netProfit. */
+  marginPct: number;
+  // CANON §4 canonical outputs (BILLING_CANON §5 luật ghép hệ).
+  roiAccrual: number;   // commissionEarnedUsd  / netCostUsd
+  roiCash: number;      // commissionReceivedUsd / totalPayUsd
+  pnlAccrual: number;   // commissionEarnedUsd  − netCostUsd − gatewayFee − opCost
+  pnlCash: number;      // commissionReceivedUsd − totalPayUsd − gatewayFee − opCost
 };
 
 export type GatewayBucket = 'PAYPAL' | 'WISE' | 'PAYONEER' | 'CRYPTO' | 'UNKNOWN';
@@ -70,38 +126,77 @@ function safeDiv(numer: number, denom: number): number {
   return Number.isFinite(r) ? r : 0;
 }
 
-// ─── Budget 4-term (PLAN §1 D1) ───────────────────────────────────────
+// ─── Budget / Nợ chưa trả (CANON §4) ──────────────────────────────────
 
 /**
- * Compute Google Ads threshold-trick 4-term breakdown.
+ * Compute "Nợ chưa trả" (unpaid) breakdown.
  *
- * Formula:
- *   Optimized Budget = Total Ads − Total Pay − (Tax + Fee)
+ * CANON §4:
+ *   netCost   = totalAds + tax + fee     (nghĩa vụ phải trả kỳ này)
+ *   unpaid    = max(0, netCost − totalPay)  (trick ngưỡng — đã tiêu, chưa charge)
+ *   unpaidPct = 100 × unpaid / netCost
  *
- * Interpretation:
- *   Total Ads     = ngưỡng 2 (paymentsTotal — cash paid in for ads)
- *   Total Pay     = ngưỡng 1 (real ads spend, tax/fee stripped)
- *   Tax + Fee     = charged separately by Google
- *   Optimized Bud = money "unlocked" via threshold trick (spend headroom)
+ * Independence contract: `totalPay` MUST come from `paymentsTotalUsd`
+ * (real settled payments), NEVER derived from `totalAds`. See BILLING_CANON
+ * §7 B6 — deriving Pay from Ads makes the old `optimizedBudget` ≡ 0.
+ *
+ * `optimizedBudgetUsd` and `budgetEfficiencyPct` are kept as deprecated
+ * aliases for one release (see BudgetTermsOutput JSDoc).
  */
 export function computeBudgetTerms(input: BudgetTermsInput): BudgetTermsOutput {
   const totalAdsUsd = num(input.totalAdsUsd);
   const totalPayUsd = num(input.totalPayUsd);
   const taxFeeUsd = num(input.taxUsd) + num(input.feeUsd);
-  const optimizedBudgetUsd = totalAdsUsd - totalPayUsd - taxFeeUsd;
-  const budgetEfficiencyPct = 100 * safeDiv(optimizedBudgetUsd, totalAdsUsd);
-  return { totalAdsUsd, totalPayUsd, taxFeeUsd, optimizedBudgetUsd, budgetEfficiencyPct };
+  const netCostUsd = totalAdsUsd + taxFeeUsd;
+  // REVIEW FIX-3 · prefer per-row unpaid (CANON §4b). Fallback to netCost−pay
+  // when no override provided — keeps legacy unit tests + non-fetch-data
+  // callers working with the same shape.
+  const unpaidUsd = input.unpaidUsdOverride != null
+    ? Math.max(0, num(input.unpaidUsdOverride))
+    : Math.max(0, netCostUsd - totalPayUsd);
+  // REVIEW FIX-6 (2026-08-06) · CANON §5 luật ghép hệ. Sau FIX-3, `unpaidUsd`
+  // là SỐ DƯ luỹ kế (stock) — cộng dồn nợ mọi kỳ trước qua endingBalance —
+  // còn `netCostUsd` là chi phí MỘT KỲ (flow). Chia stock ÷ flow là lệch hệ:
+  //   kỳ im lặng   → netCost = 0 → pct = 0 trong khi đang nợ (vòng tròn rỗng)
+  //   nợ mang sang → pct > 100 → bị clamp về 100, mất nghĩa
+  // Mẫu số cùng hệ với tử số: tổng nghĩa vụ gần đây = phần chưa trả + phần đã
+  // trả. Đại số: khi không có carry-forward, unpaid + totalPay ≡ netCost ⇒ giá
+  // trị pct KHÔNG đổi so với mẫu netCost cũ (nhánh có nợ: cả hai = 100×(nc−pay)/nc;
+  // nhánh trả dư: cả hai = 0). Chỉ khác khi có nợ luỹ kế — đúng ca cần vá.
+  const unpaidRatioPct = 100 * safeDiv(unpaidUsd, unpaidUsd + totalPayUsd);
+  // Legacy aliases — see JSDoc @deprecated. NGHĨA ĐÃ ĐỔI (REVIEW FIX-1):
+  // dấu DƯƠNG, mirror unpaid* trực tiếp. Trước đây gán `-unpaid*` khiến ring
+  // clamp [0..100] về 0 + số USD hiện âm — im lặng nguy hiểm khi CID đang nợ.
+  const optimizedBudgetUsd = unpaidUsd;
+  const budgetEfficiencyPct = unpaidRatioPct;
+  return {
+    totalAdsUsd, totalPayUsd, taxFeeUsd,
+    netCostUsd, unpaidUsd, unpaidRatioPct,
+    optimizedBudgetUsd, budgetEfficiencyPct,
+  };
 }
 
-// ─── ROI 3-term + Net Profit (PLAN §1 D2 + DATA_CONTRACT §4.2) ────────
+// ─── ROI / P&L (CANON §4/§5) ──────────────────────────────────────────
 
 /**
- * PLAN §0.5 F2 verbatim.
- *   ROI-1 Campaign  = commission / totalPay
- *   ROI-2 Cash-out  = (commission − gatewayFee) / totalPay
- *   ROI-3 Business  = netProfit / (totalPay + opCost)
- *   netProfit       = commission − totalPay − gatewayFee − opCost
- *   Margin %        = 100 × netProfit / (totalPay + opCost)
+ * Compute ROI and P&L in BOTH accounting systems (CANON §5 luật ghép hệ).
+ *
+ *   Dồn tích (accrual)      Tiền mặt (cash)
+ *   ─────────────────       ─────────────────
+ *   commissionEarnedUsd     commissionReceivedUsd  (numerator)
+ *   netCostUsd              totalPayUsd            (denominator)
+ *
+ *   roiAccrual = commissionEarnedUsd  / netCostUsd
+ *   roiCash    = commissionReceivedUsd / totalPayUsd
+ *   pnlAccrual = commissionEarnedUsd  − netCostUsd  − gatewayFee − opCost
+ *   pnlCash    = commissionReceivedUsd − totalPayUsd − gatewayFee − opCost
+ *
+ * When caller omits the canonical inputs, the accrual/cash halves fall back
+ * to legacy `commissionUsd` / `totalPayUsd` so pre-migration callers still
+ * compile (they simply get pnlAccrual == pnlCash).
+ *
+ * Legacy roi1/roi2/roi3/netProfitUsd are computed unchanged to keep Phase B
+ * dashboards ticking through the transition. See RoiTermsOutput @deprecated.
  */
 export function computeRoiTerms(input: RoiTermsInput): RoiTermsOutput {
   const commissionUsd = num(input.commissionUsd);
@@ -109,6 +204,17 @@ export function computeRoiTerms(input: RoiTermsInput): RoiTermsOutput {
   const gatewayFeeUsd = num(input.gatewayFeeUsd);
   const opCostUsd = num(input.opCostUsd);
 
+  const commissionEarnedUsd = input.commissionEarnedUsd != null
+    ? num(input.commissionEarnedUsd)
+    : commissionUsd;
+  const commissionReceivedUsd = input.commissionReceivedUsd != null
+    ? num(input.commissionReceivedUsd)
+    : commissionUsd;
+  const netCostUsd = input.netCostUsd != null
+    ? num(input.netCostUsd)
+    : totalPayUsd;
+
+  // Legacy (kept for one release).
   const roi1Campaign = safeDiv(commissionUsd, totalPayUsd);
   const roi2CashOut = safeDiv(commissionUsd - gatewayFeeUsd, totalPayUsd);
   const netProfitUsd = commissionUsd - totalPayUsd - gatewayFeeUsd - opCostUsd;
@@ -116,7 +222,16 @@ export function computeRoiTerms(input: RoiTermsInput): RoiTermsOutput {
   const roi3Business = safeDiv(netProfitUsd, roi3Denom);
   const marginPct = 100 * safeDiv(netProfitUsd, roi3Denom);
 
-  return { roi1Campaign, roi2CashOut, roi3Business, netProfitUsd, marginPct };
+  // Canonical (CANON §5).
+  const roiAccrual = safeDiv(commissionEarnedUsd, netCostUsd);
+  const roiCash = safeDiv(commissionReceivedUsd, totalPayUsd);
+  const pnlAccrual = commissionEarnedUsd - netCostUsd - gatewayFeeUsd - opCostUsd;
+  const pnlCash = commissionReceivedUsd - totalPayUsd - gatewayFeeUsd - opCostUsd;
+
+  return {
+    roi1Campaign, roi2CashOut, roi3Business, netProfitUsd, marginPct,
+    roiAccrual, roiCash, pnlAccrual, pnlCash,
+  };
 }
 
 // ─── Gateway aggregate 5 buckets (DATA_CONTRACT §4.8 + W10) ───────────

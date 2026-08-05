@@ -169,6 +169,14 @@ function num(v: unknown): number | null {
   const n = typeof v === 'number' ? v : Number(v);
   return Number.isFinite(n) ? n : null;
 }
+
+// docs/BILLING_CANON.md §3 · Google RPC trả `paymentsTotal` (root[17]) mang dấu
+// ÂM. LKCRM chuẩn hoá về DƯƠNG ngay tại điểm ghi để mọi consumer (widget, tile,
+// export, API) đọc cùng một convention. WHITELIST — chỉ áp cho 3 cột payments,
+// KHÔNG áp cho `balanceAmount` (dấu balance mang nghĩa: âm=còn dư, dương=nợ).
+function normalizePaymentsSign(v: number | null): number | null {
+  return v == null ? null : Math.abs(v);
+}
 function str(v: unknown): string | null {
   if (v == null) return null;
   return typeof v === 'string' ? v : String(v);
@@ -436,7 +444,8 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         spendTotal: num(ba?.spendTotal),
         adjustmentTotal: num(ba?.adjustmentTotal),
         feesTotal: num(ba?.feesTotal),
-        paymentsTotal: num(ba?.paymentsTotal),
+        // CANON §3 · normalize payments to positive at write time.
+        paymentsTotal: normalizePaymentsSign(num(ba?.paymentsTotal)),
         periodYear: num(ba?.period?.year),
         periodMonth: num(ba?.period?.month),
         // billings-usd (2026-08-02) — historical USD lock at sync time.
@@ -448,7 +457,9 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
           native: {
             spendTotal:      num(ba?.spendTotal),
             balanceAmount:   num(acc.balanceAmount),
-            paymentsTotal:   num(ba?.paymentsTotal),
+            // CANON §3 · also normalize the value fed into USD-frozen compute
+            // so paymentsTotalUsd stays sign-consistent with paymentsTotal.
+            paymentsTotal:   normalizePaymentsSign(num(ba?.paymentsTotal)),
             startingBalance: num(ba?.startingBalance),
             feesTotal:       num(ba?.feesTotal),
             adjustmentTotal: num(ba?.adjustmentTotal),
@@ -552,7 +563,8 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         const periodSpend = num(ba.spendTotal);
         const periodAdj = num(ba.adjustmentTotal);
         const periodFees = num(ba.feesTotal);
-        const periodPayments = num(ba.paymentsTotal);
+        // CANON §3 · same normalization as the GoogleAdsAccount write above.
+        const periodPayments = normalizePaymentsSign(num(ba.paymentsTotal));
         // endingBalance may arrive from Mức 1 sync-client field (backward-compat null).
         const endingBal = num((ba as { endingBalance?: unknown }).endingBalance);
         const periodRate = accountData.convRateUsd as number | null;

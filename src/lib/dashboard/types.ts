@@ -187,6 +187,34 @@ export type StrategyMatrixBlock = {
   };
 } | null; // null when MEMBER role (D17) — widget hidden
 
+// CANON §4 · canonical money block (2026-08-06 money hotfix).
+// New consumers should read from `money.*`; legacy sub.w9 / hero.w5 keep
+// working via @deprecated aliases in compute-metrics for one release.
+// Revenue-side fields (commissionEarned/Received, roiAccrual/roiCash,
+// pnlAccrual/pnlCash) are null-masked when moneyVisible = false — same L-2b
+// pattern as HeroW5/HeroW6. Cost-side (Ads/Pay/tax/fee/netCost/unpaid) are
+// visible to MEMBER because payroll/gate systems already expose them.
+export type MoneyBlock = {
+  totalAdsUsd: number;         // spendTotalUsd (CANON §4)
+  totalPayUsd: number;         // paymentsTotalUsd (independent source)
+  taxFeeUsd: number;
+  netCostUsd: number;          // = totalAds + taxFee
+  // CANON §4b · Σ max(0, balanceAmountUsd) per-row (REVIEW FIX-3).
+  // Denominator for unpaidRatioPct stays netCostUsd.
+  unpaidUsd: number;
+  unpaidRatioPct: number;      // 100 × unpaid / netCost
+  // REVIEW FIX-3 · số CID có balanceAmountUsd = NULL → nợ của chúng đang được
+  // ước tính từ (netCost − pay) của chính hàng. UI hiển thị chip
+  // "N CID đang ước tính" khi > 0 để người xem biết nguồn còn khuyết.
+  unpaidEstimatedRows: number;
+  commissionEarnedUsd: number | null;
+  commissionReceivedUsd: number | null;
+  roiAccrual: number | null;
+  roiCash: number | null;
+  pnlAccrual: number | null;
+  pnlCash: number | null;
+};
+
 export type DashboardV1Payload = {
   workspaceId: number | null;
   workspaceName: string;
@@ -217,6 +245,8 @@ export type DashboardV1Payload = {
     w5: HeroW5;
   };
   sub: SubTiles;
+  // CANON §4 · canonical money block. See MoneyBlock JSDoc above.
+  money: MoneyBlock;
   w8_monthlyPL: MonthlyPLRow[];
   w13_expense: ExpenseBlock;
   side: SideBlock;

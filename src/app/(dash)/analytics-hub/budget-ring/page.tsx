@@ -55,7 +55,11 @@ export default async function BudgetRingPage({ searchParams }: PgProps) {
   rows.sort((a, b) => order === 'asc' ? a.pct - b.pct : b.pct - a.pct);
 
   const w9 = payload.sub.w9;
-  const ringPct = Math.max(0, Math.min(1, w9.budgetEffPct));
+  // REVIEW FIX-1b (2026-08-06) · `budgetEffPct` is a PERCENT (0..100), not a
+  // ratio (0..1). Old clamp `min(1, …)` silently pinned every non-zero pct to
+  // 1 → ring stuck at 100% after FIX-1 flipped alias sign to positive.
+  // Clamp in native units, THEN /100 to derive the ring dash fraction.
+  const ringPct = Math.max(0, Math.min(100, w9.budgetEffPct)) / 100;
   const R = 60, C = 2 * Math.PI * R;
 
   return (
