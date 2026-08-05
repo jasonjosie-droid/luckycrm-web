@@ -58,7 +58,28 @@ function addMonthsVN(d: Date, delta: number): Date {
   return vnDate(y, m + delta, day);
 }
 
-export type TimeframeRange = { from: string; to: string; label: Timeframe };
+// HOTFIX (post-e02a1a9) · carry BOTH the ISO string form and the pre-built
+// Date object. Consumers that need a Date MUST use fromDate/toDate directly,
+// NEVER `new Date(range.from + 'T00:00:00+07:00')` — `from` is already a full
+// ISO timestamp (`.toISOString()`), so string-concatenating a time suffix
+// produces an Invalid Date. See ship report §7.
+export type TimeframeRange = {
+  from: string;
+  to: string;
+  label: Timeframe;
+  fromDate: Date;
+  toDate: Date;
+};
+
+function buildRange(from: Date, to: Date, label: Timeframe): TimeframeRange {
+  return {
+    from: from.toISOString(),
+    to: to.toISOString(),
+    label,
+    fromDate: from,
+    toDate: to,
+  };
+}
 
 export function resolveTimeframe(preset: Timeframe, now: Date = new Date()): TimeframeRange {
   const nowVN = now;
@@ -67,41 +88,41 @@ export function resolveTimeframe(preset: Timeframe, now: Date = new Date()): Tim
 
   switch (preset) {
     case 'Today':
-      return { from: startToday.toISOString(), to: nowVN.toISOString(), label: preset };
+      return buildRange(startToday, nowVN, preset);
     case 'Y': {
       const y = addDaysVN(startToday, -1);
-      return { from: y.toISOString(), to: endOfDayVN(y).toISOString(), label: preset };
+      return buildRange(y, endOfDayVN(y), preset);
     }
     case '7D':
-      return { from: addDaysVN(startToday, -6).toISOString(), to: endToday.toISOString(), label: preset };
+      return buildRange(addDaysVN(startToday, -6), endToday, preset);
     case '4W':
-      return { from: addDaysVN(startToday, -27).toISOString(), to: endToday.toISOString(), label: preset };
+      return buildRange(addDaysVN(startToday, -27), endToday, preset);
     case 'MTD':
-      return { from: startOfMonthVN(nowVN).toISOString(), to: nowVN.toISOString(), label: preset };
+      return buildRange(startOfMonthVN(nowVN), nowVN, preset);
     case 'QTD':
-      return { from: startOfQuarterVN(nowVN).toISOString(), to: nowVN.toISOString(), label: preset };
+      return buildRange(startOfQuarterVN(nowVN), nowVN, preset);
     case 'YTD':
-      return { from: startOfYearVN(nowVN).toISOString(), to: nowVN.toISOString(), label: preset };
+      return buildRange(startOfYearVN(nowVN), nowVN, preset);
     case 'Prev4W': {
       const to = addDaysVN(startToday, -28);
       const from = addDaysVN(startToday, -55);
-      return { from: from.toISOString(), to: endOfDayVN(to).toISOString(), label: preset };
+      return buildRange(from, endOfDayVN(to), preset);
     }
     case 'Prev12W':
-      return { from: addDaysVN(startToday, -83).toISOString(), to: endToday.toISOString(), label: preset };
+      return buildRange(addDaysVN(startToday, -83), endToday, preset);
     case 'Prev12M':
-      return { from: addMonthsVN(startToday, -12).toISOString(), to: endToday.toISOString(), label: preset };
+      return buildRange(addMonthsVN(startToday, -12), endToday, preset);
   }
 }
 
 // Same duration ending 1ms before `range.from` — used for delta30d comparisons.
 export function previousRange(range: TimeframeRange): TimeframeRange {
-  const from = new Date(range.from).getTime();
-  const to = new Date(range.to).getTime();
+  const from = range.fromDate.getTime();
+  const to = range.toDate.getTime();
   const span = to - from;
-  const prevTo = from - 1;
-  const prevFrom = prevTo - span;
-  return { from: new Date(prevFrom).toISOString(), to: new Date(prevTo).toISOString(), label: range.label };
+  const prevTo = new Date(from - 1);
+  const prevFrom = new Date(from - 1 - span);
+  return buildRange(prevFrom, prevTo, range.label);
 }
 
 // "YYYY-MM-DD" in VN wall-clock — matches Prisma String date columns.

@@ -33,7 +33,11 @@ export default async function TotalPayPage({ searchParams }: PgProps) {
 
   const filter = await visibleAccountsFilter(session);
   const range = resolveTimeframe(tf);
-  const fromDate = new Date(range.from + 'T00:00:00+07:00');
+  // HOTFIX · use pre-built Date; `range.from` is a full ISO timestamp, not YYYY-MM-DD.
+  const fromDate = range.fromDate;
+  if (Number.isNaN(fromDate.getTime())) {
+    throw new Error(`[total-pay] Invalid timeframe range: from=${range.from}`);
+  }
 
   const { col, order } = resolveSort('total-pay', parsed.sort, parsed.order);
 

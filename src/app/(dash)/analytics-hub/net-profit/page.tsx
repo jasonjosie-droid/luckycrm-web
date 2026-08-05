@@ -66,8 +66,15 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
   // 4-tile compute — Prisma direct, reveal-aware, session hoisted outside cache.
   const filter = await visibleAccountsFilter(session);
   const range = resolveTimeframe(tf);
-  const fromDate = new Date(range.from + 'T00:00:00+07:00');
-  const toDate = new Date(range.to + 'T23:59:59+07:00');
+  // HOTFIX · `range.from`/`range.to` are full ISO timestamps, NOT `YYYY-MM-DD` —
+  // string-concatenating a time suffix here produced Invalid Date, crashing
+  // billingSnapshot.findMany with PrismaClientValidationError (digest 2104372822).
+  // Use the pre-built Date objects instead. See timeframe.ts::TimeframeRange.
+  const fromDate = range.fromDate;
+  const toDate = range.toDate;
+  if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
+    throw new Error(`[net-profit] Invalid timeframe range: from=${range.from} to=${range.to}`);
+  }
 
   // (A) Visible accounts current lifetime values.
   const accounts = await prisma.googleAdsAccount.findMany({
