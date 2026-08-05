@@ -570,12 +570,13 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         });
         if (existingPeriod?.closedAt != null) {
           // N3 · Locked period — skip write, leave frozen numbers intact.
+          // status='skipped' is grep-distinct from OK/ERROR/warning/success.
           await prisma.syncLog.create({
             data: {
               source: 'l4-period-locked',
               deviceId: `cid-${cid}-period-${periodYear}-${periodMonth}`,
               cid,
-              status: 'info',
+              status: 'skipped',
               errorMessage: `AccountStatementPeriod(${cid},${periodYear}-${periodMonth}) is closedAt != null — sync skipped write per N3.`,
               recordsReceived: 0,
             },

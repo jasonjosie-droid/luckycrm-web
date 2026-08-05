@@ -1,20 +1,26 @@
 // Analytics Hub · Commission tab (RSC · Phase B).
 // Header KPI = payload.hero.w6 (verbatim from dashboard cache · RULE-9).
 // List body: CommissionEntry LEFT JOIN AffiliateOffer, filter gateway/cid/refCode/domain.
-// L-4 (2026-08-05, N2/N4) · axis moved from entryDate → earnedMonth for filtering
-// and default sort. Rows without earnedMonth (not-yet-backfilled) are filtered
-// out — run scripts/backfill-commission-earned-month.mjs BEFORE this ships.
+// L-4 (2026-08-05, N2/N4) · axis = earnedMonth (kỳ phát sinh), filtered via same
+// widened-SQL + JS-post-filter pipeline as fetch-data.ts so rows with
+// earnedMonth=NULL (pre-backfill) stay visible via priorMonthOf(entryDate) fallback.
 // N4 · added earnedMonth, status, receivedAt columns + hero pill for pending total.
 
 import { requireSession, getEffectiveRole, hasAtLeast } from '@/lib/auth';
 import { recordProbe } from '@/lib/access-alert';
 import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
-import { isTimeframe, type Timeframe, resolveTimeframe } from '@/lib/dashboard/timeframe';
+import { isTimeframe, type Timeframe, resolveTimeframe, ymdVN } from '@/lib/dashboard/timeframe';
 import { redirect, notFound } from 'next/navigation';
 import { visibleCidList } from '@/lib/access';
 import { prisma } from '@/lib/db';
 import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
 import { resolveSort } from '@/lib/analytics/whitelist-sort';
+import {
+  widenEntryDateRange,
+  filterByEarnedMonth,
+  isReceivedStatus,
+  isPendingLikeStatus,
+} from '@/lib/analytics/earned-month';
 import { fmtUsd, fmtDate } from '../_components/format';
 import CurrencyCell from '../_components/CurrencyCell';
 import PaginationControl from '../_components/PaginationControl';
@@ -60,12 +66,22 @@ export default async function CommissionPage({ searchParams }: PgProps) {
     domain: 'landingDomain',
   };
 
-  // L-4 N2 · Filter by earnedMonth (kỳ phát sinh) not entryDate.
-  // range.from/to = "YYYY-MM-DD"; convert to "YYYY-MM" for earnedMonth axis.
-  const fromYm = range.from.slice(0, 7);
-  const toYm = range.to.slice(0, 7);
-  const where = {
-    earnedMonth: { gte: fromYm, lte: toYm },
+  // L-4 N2 (FIX-1 · 2026-08-05) · earnedMonth window derived from range.fromDate/toDate.
+  // Do NOT slice range.from/range.to — those are ISO UTC strings; string-slice yields
+  // the UTC month, which is off by 1 at VN month boundaries (regression of Invalid-Date
+  // hotfix 4fad0ea). Route every YYYY-MM extraction through ymdVN(Date) first (Rule 15).
+  const fromYmd = ymdVN(range.fromDate);
+  const toYmd = ymdVN(range.toDate);
+  const fromYm = fromYmd.slice(0, 7);
+  const toYm = toYmd.slice(0, 7);
+
+  // FIX-2 · Same pipeline as fetch-data.ts: widen entryDate at SQL, filter in JS by
+  // earnedMonthOf(). Prevents the "WHERE earnedMonth = NULL removes rows" mismatch
+  // where hero KPI counted a row that the list below dropped. Rows pre-backfill still
+  // survive via priorMonthOf(entryDate) fallback inside earnedMonthOf().
+  const wide = widenEntryDateRange(fromYmd, toYmd);
+  const whereBase = {
+    entryDate: { gte: wide.from, lte: wide.to },
     ...(visibleCids ? { OR: [{ matchedCid: { in: visibleCids } }, { matchedCid: null }] } : {}),
     ...(parsed.gateway ? { gatewayType: parsed.gateway } : {}),
     ...(parsed.cid ? { matchedCid: parsed.cid } : {}),
@@ -79,46 +95,51 @@ export default async function CommissionPage({ searchParams }: PgProps) {
       : {}),
   } as const;
 
-  // Default sort: earnedMonth DESC (kỳ mới nhất trước) + entryDate as tiebreaker.
+  // Default sort: earnedMonth DESC — but tie-break with entryDate DESC because
+  // pre-backfill rows have earnedMonth=NULL which sorts LAST under DESC, and we
+  // want the fallback bucket to line up with typed rows within the same visible page.
   const orderBy = ceOrderMap[col]
     ? [{ [ceOrderMap[col]]: order }]
     : aoOrderMap[col]
     ? [{ offer: { [aoOrderMap[col]]: order } }]
     : [{ earnedMonth: 'desc' as const }, { entryDate: 'desc' as const }];
 
-  // L-4 N4 · Aggregate two revenue totals for hero display (Lãi đã nhận vs gồm dự kiến).
-  const [rows, totalRows, receivedAgg, pendingAgg] = await Promise.all([
-    prisma.commissionEntry.findMany({
-      where,
-      select: {
-        id: true,
-        entryDate: true,
-        earnedMonth: true,
-        receivedAt: true,
-        status: true,
-        backfilled: true,
-        gatewayType: true,
-        grossAmount: true,
-        currency: true,
-        matchedCid: true,
-        offer: { select: { offerName: true, refCode: true, landingDomain: true, affiliateNetwork: true } },
-      },
-      orderBy,
-      take: parsed.pageSize,
-      skip: (parsed.page - 1) * parsed.pageSize,
-    }),
-    prisma.commissionEntry.count({ where }),
-    prisma.commissionEntry.aggregate({
-      where: { ...where, status: 'RECEIVED' },
-      _sum: { grossAmount: true },
-    }),
-    prisma.commissionEntry.aggregate({
-      where: { ...where, status: { in: ['RECEIVED', 'PENDING', 'APPROVED'] } },
-      _sum: { grossAmount: true },
-    }),
-  ]);
-  const receivedTotal = Number(receivedAgg._sum.grossAmount ?? 0);
-  const pendingTotal = Number(pendingAgg._sum.grossAmount ?? 0);
+  // Fetch WIDER: apply the earned-month filter + pagination in JS after fetch so
+  // page count matches list count. `take: 10_000` bounds worst case; adjust if
+  // production earnedMonth window overflows (very unlikely under monthly cadence).
+  const rawRows = await prisma.commissionEntry.findMany({
+    where: whereBase,
+    select: {
+      id: true,
+      entryDate: true,
+      earnedMonth: true,
+      receivedAt: true,
+      status: true,
+      backfilled: true,
+      gatewayType: true,
+      grossAmount: true,
+      currency: true,
+      matchedCid: true,
+      offer: { select: { offerName: true, refCode: true, landingDomain: true, affiliateNetwork: true } },
+    },
+    orderBy,
+    take: 10_000,
+  });
+  const filteredRows = filterByEarnedMonth(rawRows, fromYm, toYm);
+  const totalRows = filteredRows.length;
+  const pageStart = (parsed.page - 1) * parsed.pageSize;
+  const rows = filteredRows.slice(pageStart, pageStart + parsed.pageSize);
+
+  // N4 · Aggregate two revenue totals in the SAME filtered set — no separate SQL
+  // aggregate. Keeps hero pills and the list body driven by identical row set,
+  // so page counts and totals never disagree.
+  let receivedTotal = 0;
+  let pendingTotal = 0;
+  for (const r of filteredRows) {
+    const g = Number(r.grossAmount ?? 0);
+    if (isReceivedStatus(r)) receivedTotal += g;
+    if (isPendingLikeStatus(r)) pendingTotal += g;
+  }
 
   const w6 = payload.hero.w6;
 

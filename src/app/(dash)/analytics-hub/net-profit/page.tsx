@@ -23,6 +23,7 @@ import {
 } from '@/lib/analytics/four-tile';
 import { sumPeriodDiff, pickPrevBaseline, type PeriodDiffAccount } from '@/lib/analytics/period-diff';
 import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
+import { widenEntryDateRange, filterByEarnedMonth } from '@/lib/analytics/earned-month';
 import { fmtUsd, fmtPctSigned, fmtDeltaUsd } from '../_components/format';
 import TrackPageView from '../_components/TrackPageView';
 import FourTile from './_components/FourTile';
@@ -140,13 +141,20 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
 
   if (parsed.refCode || parsed.domain) {
     // Deep-link scope reduction — refetch with filter.
-    // L-4 N2/N4 · axis moved to earnedMonth. Status filter RECEIVED matches N4
-    // "Chia tiền Founder CHỈ dùng cột đã nhận" — netProfit uses RECEIVED only.
-    const fromYm = range.from.slice(0, 7);
-    const toYm = range.to.slice(0, 7);
-    const commRows = await prisma.commissionEntry.findMany({
+    // L-4 N2/N4 · axis = earnedMonth. FIX-1 (2026-08-05, Rule 15) · derive YYYY-MM
+    // via ymdVN(range.fromDate/toDate). NEVER `range.from.slice(0,7)` — range.from
+    // is a full ISO UTC string, month at VN wall clock 1st is UTC previous month.
+    // Status = RECEIVED matches N4 "chia tiền chỉ dùng cột đã nhận".
+    // Use the same widened+JS-filter pipeline as fetch-data so NULL earnedMonth
+    // rows survive via priorMonthOf(entryDate) fallback (FIX-2 parity).
+    const fromYmd = ymdVN(range.fromDate);
+    const toYmd = ymdVN(range.toDate);
+    const fromYm = fromYmd.slice(0, 7);
+    const toYm = toYmd.slice(0, 7);
+    const wide = widenEntryDateRange(fromYmd, toYmd);
+    const rawCommRows = await prisma.commissionEntry.findMany({
       where: {
-        earnedMonth: { gte: fromYm, lte: toYm },
+        entryDate: { gte: wide.from, lte: wide.to },
         status: 'RECEIVED',
         currency: 'USD',
         offer: {
@@ -154,9 +162,10 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
           ...(parsed.domain ? { landingDomain: parsed.domain } : {}),
         },
       },
-      select: { grossAmount: true },
-      take: 5000,
+      select: { grossAmount: true, entryDate: true, earnedMonth: true },
+      take: 10_000,
     });
+    const commRows = filterByEarnedMonth(rawCommRows, fromYm, toYm);
     commissionUsd = commRows.reduce(
       (s, r) => s + (r.grossAmount == null ? 0 : Number(r.grossAmount)),
       0,

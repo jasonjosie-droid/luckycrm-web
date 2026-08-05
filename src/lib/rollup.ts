@@ -44,7 +44,17 @@ function enumerateDates(from: string, to: string): string[] {
 // L-4 F-6 guard (2026-08-05, N3) · dates whose (year, month) already has a
 // closed AccountStatementPeriod are frozen. Rollup must not delete/re-insert
 // rows for those dates or the closed-book invariant breaks.
-// Returns Set<"YYYY-MM"> of closed periods in the workspace.
+//
+// ⚠️ SCOPE: khoá theo THÁNG, không theo CID. Nếu MỘT CID chốt sổ T7 thì rollup
+// T7 của TOÀN BỘ workspace + mọi offer đều bị khoá theo. Điều này rộng hơn ý
+// "kỳ đã đóng" theo từng CID, nhưng an toàn về hướng: rollup chỉ có thể GIỮ
+// dữ liệu, không bao giờ ghi đè cái đã khoá. Jason chấp nhận trade-off vì
+// close-book flow hiện chỉ dùng ở cấp workspace (không có case chốt sổ 1 CID
+// mà bỏ dở CID khác trong cùng workspace). Nếu tương lai thay đổi, đổi guard
+// sang per-CID: cần join DailyRollup(accountId?) vào AccountStatementPeriod
+// theo (workspaceId, cid, year, month).
+//
+// Returns Set<"YYYY-MM"> of closed periods across ALL workspaces (see scope note).
 async function loadClosedYearMonths(): Promise<Set<string>> {
   const closed = await prisma.accountStatementPeriod.findMany({
     where: { closedAt: { not: null } },
