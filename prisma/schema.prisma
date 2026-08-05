@@ -411,6 +411,7 @@ model GoogleAdsAccount {
   updatedAt         DateTime                @updatedAt
   campaigns         Campaign[]
   billingSnapshots  BillingSnapshot[]
+  statementPeriods  AccountStatementPeriod[]
   gpmProfileLinks   GpmProfileAccountLink[]
   gmailAccessLinks  GmailAccountAccess[]
   // M2 fix (2026-08-03): back-relations for the new anomaly FKs.
@@ -520,6 +521,43 @@ model BillingSnapshot {
   convRateAt             DateTime?
   balanceAmountUsd       Decimal?         @db.Decimal(18, 6)
   totalSpendAmountUsd    Decimal?         @db.Decimal(18, 6)
+}
+
+// L-4 accrual (2026-08-05) — per-period statement archive from Google Ads Transactions.
+// Shape from plans/20260805-pandora/DATA_CONTRACT.md §4.
+// Previous behavior: sync-upsert overwrote GoogleAdsAccount.periodYear/periodMonth every
+// call, so period T7 numbers vanished when T8 sync arrived (F-7). This table preserves
+// one row per (cid, year, month), never overwritten. Rate frozen at write time (N5).
+// closedAt marks period locked — rollup/query MUST NOT overwrite closed rows (N3 + F-6).
+model AccountStatementPeriod {
+  id          Int              @id @default(autoincrement())
+  account     GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId   Int
+  workspaceId Int
+  cid         String
+  year        Int
+  month       Int
+
+  startingBalance Decimal? @db.Decimal(18, 6)
+  spendTotal      Decimal? @db.Decimal(18, 6)
+  adjustmentTotal Decimal? @db.Decimal(18, 6)
+  feesTotal       Decimal? @db.Decimal(18, 6)
+  paymentsTotal   Decimal? @db.Decimal(18, 6)
+  endingBalance   Decimal? @db.Decimal(18, 6)
+
+  // N5 · Frozen FX at write time of the earned period, not repriced later.
+  convRateUsd   Decimal?  @db.Decimal(14, 8)
+  convRateAt    DateTime?
+  spendTotalUsd Decimal?  @db.Decimal(18, 6)
+
+  transactions Json?
+  // N3 · Non-null closedAt = period locked. rollup.ts + sync-upsert.ts MUST NOT overwrite.
+  closedAt   DateTime?
+  lastSyncAt DateTime  @default(now())
+
+  @@unique([cid, year, month])
+  @@index([workspaceId, year, month])
+  @@index([accountId, year, month])
 }
 
 model Alert {
@@ -1119,10 +1157,25 @@ model CommissionEntry {
   gatewayFee    Decimal? @db.Decimal(18, 6)
   gatewayFeeUsd Decimal? @db.Decimal(18, 6)
 
+  // L-4 accrual (2026-08-05, N2/N4) · earned-month accounting axis.
+  //   earnedMonth "YYYY-MM"   = KỲ PHÁT SINH (the accounting bucket, N2).
+  //   receivedAt              = ngày thực nhận tiền (N4 payout timestamp).
+  //   status                  = PENDING | APPROVED | DECLINED | RECEIVED.
+  //                             Lãi (đã nhận) = RECEIVED only.
+  //                             Lãi (gồm dự kiến) = PENDING + APPROVED (N4).
+  // entryDate stays as legacy XLSX/import date; backfill maps to earnedMonth
+  // by monthOf(entryDate) - 1 with backfilled=true flag (see migration).
+  earnedMonth String?   @db.VarChar(7)
+  receivedAt  DateTime?
+  status      String    @default("RECEIVED") @db.VarChar(16)
+  backfilled  Boolean   @default(false)
+
   @@index([workspaceId, entryDate])
   @@index([affiliateOfferId, entryDate])
   @@index([matchedCid])
   @@index([gatewayType])
+  @@index([workspaceId, earnedMonth])
+  @@index([status])
 }
 
 model CampaignOfferMap {

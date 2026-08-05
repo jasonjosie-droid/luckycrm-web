@@ -29,9 +29,45 @@ function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+// L-4 · Enumerate dates in [from, to] inclusive as "YYYY-MM-DD" strings.
+// Used by rollup to intersect with closed-period set.
+function enumerateDates(from: string, to: string): string[] {
+  const out: string[] = [];
+  const start = new Date(from + 'T00:00:00Z');
+  const end = new Date(to + 'T00:00:00Z');
+  for (let t = start.getTime(); t <= end.getTime(); t += 86400 * 1000) {
+    out.push(new Date(t).toISOString().slice(0, 10));
+  }
+  return out;
+}
+
+// L-4 F-6 guard (2026-08-05, N3) · dates whose (year, month) already has a
+// closed AccountStatementPeriod are frozen. Rollup must not delete/re-insert
+// rows for those dates or the closed-book invariant breaks.
+// Returns Set<"YYYY-MM"> of closed periods in the workspace.
+async function loadClosedYearMonths(): Promise<Set<string>> {
+  const closed = await prisma.accountStatementPeriod.findMany({
+    where: { closedAt: { not: null } },
+    select: { year: true, month: true },
+  });
+  const set = new Set<string>();
+  for (const p of closed) {
+    set.add(`${p.year}-${String(p.month).padStart(2, '0')}`);
+  }
+  return set;
+}
+
+function isClosedDate(dateStr: string, closedYm: Set<string>): boolean {
+  if (closedYm.size === 0) return false;
+  // dateStr = "YYYY-MM-DD"
+  return closedYm.has(dateStr.slice(0, 7));
+}
+
 // Recompute DailyRollup for date range [dateFrom, dateTo].
 export async function rollupDaily(dateFrom: string, dateTo: string): Promise<RollupResult> {
   const result: RollupResult = { daysProcessed: 0, dailyRollupRows: 0, offerRollupRows: 0, errors: [] };
+
+  const closedYm = await loadClosedYearMonths();
 
   const [metrics, commissions] = await Promise.all([
     prisma.campaignDailyMetric.findMany({
@@ -133,12 +169,27 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
     b.amount += num(c.grossAmount);
   }
 
-  // Delete existing rollup rows in range, then re-insert
-  await prisma.dailyRollup.deleteMany({ where: { date: { gte: dateFrom, lte: dateTo } } });
-  await prisma.dailyRollupByOffer.deleteMany({ where: { date: { gte: dateFrom, lte: dateTo } } });
+  // L-4 F-6 (2026-08-05, N3) · deleteMany was ranged wholesale. Closed periods
+  // are frozen — narrow the delete to OPEN dates only so cron re-runs after
+  // close-book don't clobber locked numbers. Dates whose YYYY-MM sits in
+  // AccountStatementPeriod.closedAt keep their existing rollup row untouched;
+  // create loop below also skips them.
+  const rangeDates = enumerateDates(dateFrom, dateTo);
+  const openDates = rangeDates.filter((d) => !isClosedDate(d, closedYm));
+  const skippedClosedDates = rangeDates.filter((d) => isClosedDate(d, closedYm));
+  if (openDates.length > 0) {
+    await prisma.dailyRollup.deleteMany({ where: { date: { in: openDates } } });
+    await prisma.dailyRollupByOffer.deleteMany({ where: { date: { in: openDates } } });
+  }
+  if (skippedClosedDates.length > 0) {
+    result.errors.push(
+      `skipped-closed-dates:${skippedClosedDates.length} (first: ${skippedClosedDates[0]}, last: ${skippedClosedDates[skippedClosedDates.length - 1]})`,
+    );
+  }
 
-  // Insert DailyRollup
+  // Insert DailyRollup — skip buckets whose date is in a closed period.
   for (const b of dailyBuckets.values()) {
+    if (isClosedDate(b.date, closedYm)) continue;
     try {
       await prisma.dailyRollup.create({
         data: {
@@ -206,6 +257,7 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
   }
 
   for (const b of offerBuckets.values()) {
+    if (isClosedDate(b.date, closedYm)) continue;
     try {
       const roi = paybackRatio(b.commissionAmount, b.cost);
       await prisma.dailyRollupByOffer.create({

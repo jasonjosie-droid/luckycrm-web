@@ -529,6 +529,97 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
       });
       upsertedAccounts++;
 
+      // L-4 accrual (2026-08-05, N2/N3/N5) — write billingAccounting into the
+      // per-period archive by (cid, year, month) so T7 numbers survive T8 sync.
+      // GoogleAdsAccount.periodYear/spendTotal/… keep receiving the latest value
+      // (backward compat with readers not yet migrated); dashboards move to this
+      // table in the query-axis change (V6, Phase B).
+      // F-6 guard: skip write if the target row is already closedAt != null
+      // (period locked, N3 close-book).
+      const periodYearNum = num(ba?.period?.year);
+      const periodMonthNum = num(ba?.period?.month);
+      if (
+        ba != null &&
+        periodYearNum != null &&
+        periodMonthNum != null &&
+        periodYearNum > 0 &&
+        periodMonthNum >= 1 &&
+        periodMonthNum <= 12
+      ) {
+        const periodYear = Math.trunc(periodYearNum);
+        const periodMonth = Math.trunc(periodMonthNum);
+        const startingBal = num(ba.startingBalance);
+        const periodSpend = num(ba.spendTotal);
+        const periodAdj = num(ba.adjustmentTotal);
+        const periodFees = num(ba.feesTotal);
+        const periodPayments = num(ba.paymentsTotal);
+        // endingBalance may arrive from Mức 1 sync-client field (backward-compat null).
+        const endingBal = num((ba as { endingBalance?: unknown }).endingBalance);
+        const periodRate = accountData.convRateUsd as number | null;
+        const periodRateAt = accountData.convRateAt as Date | null;
+        const periodSpendUsd = periodSpend != null && periodRate != null
+          ? Number((periodSpend * periodRate).toFixed(6))
+          : null;
+        const periodTx = jsonStr(item.transactions, 100);
+        // JSON round-trip: `jsonStr` returns a string; Prisma Json column needs a value.
+        const periodTxJson = periodTx != null ? JSON.parse(periodTx) : null;
+
+        const existingPeriod = await prisma.accountStatementPeriod.findUnique({
+          where: { cid_year_month: { cid, year: periodYear, month: periodMonth } },
+          select: { id: true, closedAt: true },
+        });
+        if (existingPeriod?.closedAt != null) {
+          // N3 · Locked period — skip write, leave frozen numbers intact.
+          await prisma.syncLog.create({
+            data: {
+              source: 'l4-period-locked',
+              deviceId: `cid-${cid}-period-${periodYear}-${periodMonth}`,
+              cid,
+              status: 'info',
+              errorMessage: `AccountStatementPeriod(${cid},${periodYear}-${periodMonth}) is closedAt != null — sync skipped write per N3.`,
+              recordsReceived: 0,
+            },
+          }).catch(() => {});
+        } else {
+          await prisma.accountStatementPeriod.upsert({
+            where: { cid_year_month: { cid, year: periodYear, month: periodMonth } },
+            update: {
+              accountId: account.id,
+              workspaceId: account.workspaceId,
+              startingBalance: startingBal,
+              spendTotal: periodSpend,
+              adjustmentTotal: periodAdj,
+              feesTotal: periodFees,
+              paymentsTotal: periodPayments,
+              endingBalance: endingBal,
+              convRateUsd: periodRate,
+              convRateAt: periodRateAt,
+              spendTotalUsd: periodSpendUsd,
+              transactions: periodTxJson,
+              lastSyncAt: new Date(),
+            },
+            create: {
+              accountId: account.id,
+              workspaceId: account.workspaceId,
+              cid,
+              year: periodYear,
+              month: periodMonth,
+              startingBalance: startingBal,
+              spendTotal: periodSpend,
+              adjustmentTotal: periodAdj,
+              feesTotal: periodFees,
+              paymentsTotal: periodPayments,
+              endingBalance: endingBal,
+              convRateUsd: periodRate,
+              convRateAt: periodRateAt,
+              spendTotalUsd: periodSpendUsd,
+              transactions: periodTxJson,
+              lastSyncAt: new Date(),
+            },
+          });
+        }
+      }
+
       // Phase A (2026-08-03) — closeBook reveal hook. Runs AFTER upsert +
       // AFTER the collision-guard `continue` above, so a rejected row never
       // gets revealed. Authenticated syncs only — opaque has no ws to reveal
