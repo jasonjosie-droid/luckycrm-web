@@ -89,8 +89,10 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.commissionUsd)}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.totalPayUsd)}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.totalAdsUsd)}</td>
-                <td className="text-right px-2 py-1.5 tabular-nums">{(r.roi1 * 100).toFixed(2)}%</td>
-                <td className={`text-right px-2 py-1.5 tabular-nums font-semibold ${r.pnlUsd >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                {/* L-2c · r.roi1 + r.pnlUsd nullable at payload boundary; page
+                     is LEADER-gated so values are numeric here, coalesce for TS. */}
+                <td className="text-right px-2 py-1.5 tabular-nums">{((r.roi1 ?? 0) * 100).toFixed(2)}%</td>
+                <td className={`text-right px-2 py-1.5 tabular-nums font-semibold ${(r.pnlUsd ?? 0) >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
                   {fmtUsd(r.pnlUsd)}
                 </td>
               </tr>
@@ -107,16 +109,16 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
 }
 
 function getSortValue(
-  // L-2b · commissionUsd nullable at payload boundary; page is LEADER-gated so
-  // rows have numeric values here — coalesce inside the switch for TS.
-  r: { pnlUsd: number; totalPayUsd: number; totalAdsUsd: number; commissionUsd: number | null; roi1: number },
+  // L-2b + L-2c · commissionUsd + roi1 + pnlUsd nullable at payload boundary;
+  // page is LEADER-gated so rows have numeric values here — coalesce for TS.
+  r: { pnlUsd: number | null; totalPayUsd: number; totalAdsUsd: number; commissionUsd: number | null; roi1: number | null },
   col: string,
 ): number {
   switch (col) {
     case 'totalPayUsd': return r.totalPayUsd;
     case 'totalAdsUsd': return r.totalAdsUsd;
     case 'commissionUsd': return r.commissionUsd ?? 0;
-    case 'roi1': return r.roi1;
-    default: return r.pnlUsd;
+    case 'roi1': return r.roi1 ?? 0;
+    default: return r.pnlUsd ?? 0;
   }
 }

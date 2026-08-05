@@ -67,12 +67,15 @@ export default function DashboardV1Client({
         <AlertStripW15 alerts={data.w15_alerts} />
 
         {/* Row 1 · Hero W6 + W5
-            L-2b · HeroBigW5 (Net Profit) hidden when caller lacks money visibility
-            (MEMBER). HeroBigW6 still renders — commissionUsd null → fmtUsd shows '—'. */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 mb-3.5">
-          <HeroBigW6 w6={data.hero.w6} dataHealth={data.dataHealth} />
-          {data.moneyVisible ? <HeroBigW5 w5={data.hero.w5} /> : null}
-        </div>
+            L-2c · both hero cards hidden when !moneyVisible. Layer 2 UI defense:
+            once every revenue signal in W6 is nulled (commissionUsd, roi1Avg,
+            delta30dPct, byGateway), the card carries zero meaning to a MEMBER. */}
+        {data.moneyVisible ? (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 mb-3.5">
+            <HeroBigW6 w6={data.hero.w6} dataHealth={data.dataHealth} />
+            <HeroBigW5 w5={data.hero.w5} />
+          </div>
+        ) : null}
 
         {/* Row 2 · Sub tiles W5 / W3 / W2 / W9
             L-2b · SubTileW5 hidden when !moneyVisible; other tiles stay (spend-side). */}
@@ -103,11 +106,15 @@ export default function DashboardV1Client({
           <TeamActivityCard rows={data.side.teamActivity} />
         </div>
 
-        {/* W10 gateway split */}
-        <GatewaySplitW10 rows={data.w10_gateway} dataHealth={data.dataHealth} />
+        {/* W10 gateway split — L-2c · hidden when !moneyVisible (whole card
+             is revenue-by-gateway; nothing meaningful survives the mask). */}
+        {data.moneyVisible ? (
+          <GatewaySplitW10 rows={data.w10_gateway} dataHealth={data.dataHealth} />
+        ) : null}
 
-        {/* W11 top projects with W16 aggregate/detail toggle */}
-        <TopProjectsW11 block={data.w11_topProjects} activeMode={tpMode} />
+        {/* W11 top projects with W16 aggregate/detail toggle — moneyVisible drops
+             "Comm / ROI-1 / Lãi-Lỗ" columns for MEMBER; spend cols still show. */}
+        <TopProjectsW11 block={data.w11_topProjects} activeMode={tpMode} moneyVisible={data.moneyVisible} />
 
         {/* W17 strategy matrix — null-guard for MEMBER role inside component */}
         <StrategyMatrixW17 matrix={data.w17_strategyMatrix} />

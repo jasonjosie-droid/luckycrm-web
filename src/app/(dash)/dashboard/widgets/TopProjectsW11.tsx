@@ -11,9 +11,13 @@ import { fmtUsd } from '../format';
 export default function TopProjectsW11({
   block,
   activeMode,
+  moneyVisible,
 }: {
   block: TopProjectsBlock;
   activeMode: TopProjectsMode;
+  // L-2c · when false, hide revenue-derived cols (Comm / ROI-1 / Lãi-Lỗ).
+  // Spend cols (Pay / Ads) still render — MEMBER may view cost side (W1.3).
+  moneyVisible: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -83,15 +87,21 @@ export default function TopProjectsW11({
                 <th scope="col" className="text-left px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-dash-muted font-medium border-b border-dash-border">Refs</th>
                 <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-dash-muted font-medium border-b border-dash-border">Pay</th>
                 <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-dash-muted font-medium border-b border-dash-border">Ads</th>
-                <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-dash-muted font-medium border-b border-dash-border">Comm</th>
-                <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-dash-muted font-medium border-b border-dash-border">ROI-1</th>
-                <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-dash-muted font-medium border-b border-dash-border">Lãi/Lỗ</th>
+                {moneyVisible ? (
+                  <>
+                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-dash-muted font-medium border-b border-dash-border">Comm</th>
+                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-dash-muted font-medium border-b border-dash-border">ROI-1</th>
+                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-dash-muted font-medium border-b border-dash-border">Lãi/Lỗ</th>
+                  </>
+                ) : null}
               </tr>
             </thead>
             <tbody>
               {block.rows.map((r) => {
-                const roi = r.roi1;
-                const pnl = r.pnlUsd;
+                // L-2c · roi1/pnlUsd/commissionUsd nullable at payload boundary;
+                // header + column gating above already hide them for !moneyVisible.
+                const roi = r.roi1 ?? 0;
+                const pnl = r.pnlUsd ?? 0;
                 const roiCls = roi >= 1 ? 'text-dash-good font-medium' : 'text-dash-bad font-medium';
                 const pnlCls = pnl >= 0 ? 'text-dash-good font-medium' : 'text-dash-bad font-medium';
                 return (
@@ -105,9 +115,13 @@ export default function TopProjectsW11({
                     </td>
                     <td className="px-3.5 py-3 text-right tabular-nums text-dash-ink">{fmtUsd(r.totalPayUsd)}</td>
                     <td className="px-3.5 py-3 text-right tabular-nums text-dash-ink">{fmtUsd(r.totalAdsUsd)}</td>
-                    <td className="px-3.5 py-3 text-right tabular-nums text-dash-ink">{fmtUsd(r.commissionUsd)}</td>
-                    <td className={`px-3.5 py-3 text-right tabular-nums ${roiCls}`}>{roi.toFixed(2)}x</td>
-                    <td className={`px-3.5 py-3 text-right tabular-nums ${pnlCls}`}>{pnl >= 0 ? '+' : '−'}{fmtUsd(Math.abs(pnl)).replace('-', '')}</td>
+                    {moneyVisible ? (
+                      <>
+                        <td className="px-3.5 py-3 text-right tabular-nums text-dash-ink">{fmtUsd(r.commissionUsd)}</td>
+                        <td className={`px-3.5 py-3 text-right tabular-nums ${roiCls}`}>{roi.toFixed(2)}x</td>
+                        <td className={`px-3.5 py-3 text-right tabular-nums ${pnlCls}`}>{pnl >= 0 ? '+' : '−'}{fmtUsd(Math.abs(pnl)).replace('-', '')}</td>
+                      </>
+                    ) : null}
                   </tr>
                 );
               })}

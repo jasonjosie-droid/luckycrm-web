@@ -107,7 +107,9 @@ export default async function CommissionPage({ searchParams }: PgProps) {
         <div className="text-xs text-dash-muted uppercase tracking-wide">Commission · Hero (USD)</div>
         <div className="mt-2 text-3xl font-semibold tabular-nums text-dash-ink-strong">{fmtUsd(w6.commissionUsd)}</div>
         <div className="mt-1 text-sm text-dash-muted">
-          ROI-1 avg {(w6.roi1Avg * 100).toFixed(2)}% · Δ30d {w6.delta30dPct.toFixed(2)}%
+          {/* L-2c · w6.roi1Avg + w6.delta30dPct nullable at payload boundary; this
+               page is LEADER-gated (L-2) so values are numeric here, coalesce for TS. */}
+          ROI-1 avg {((w6.roi1Avg ?? 0) * 100).toFixed(2)}% · Δ30d {(w6.delta30dPct ?? 0).toFixed(2)}%
         </div>
       </section>
 

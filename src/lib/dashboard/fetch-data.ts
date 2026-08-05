@@ -783,25 +783,33 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     )
     : ctx.viewMode === 'all' ? 'All workspaces' : '';
 
-  // L-2b · money-visibility mask. When caller lacks visibility (MEMBER), the 11
-  // revenue/profit field-locations enumerated in the L-2b spec are nulled BEFORE
-  // return so both /dashboard and /api/dashboard/v1 consumers receive the masked
-  // shape. Cache key discriminates by moneyVisible (buildCacheKey) so LEADER and
-  // MEMBER never cross-hit.
+  // L-2b + L-2c · money-visibility mask. When caller lacks visibility (MEMBER),
+  // every revenue/profit signal — including SEMANTIC leaks (sum / diff / ratio
+  // / delta of things the MEMBER may see) — is nulled BEFORE return so both
+  // /dashboard and /api/dashboard/v1 consumers receive the masked shape.
+  // Cache key discriminates by moneyVisible (buildCacheKey) so LEADER and
+  // MEMBER never cross-hit. See §2 rule 11: name-grep alone misses these.
   const mv = ctx.moneyVisible;
   const w6_commissionUsd: number | null = mv ? commissionUsd : null;
+  const w6_roi1Avg: number | null = mv ? roi1Avg : null;                    // L-2c · ratio → commission via totalPay
+  const w6_delta30dPct: number | null = mv ? commissionDeltaPct : null;    // L-2c · revenue trend
+  const w6_byGateway: Record<GatewayBucket, number> | null = mv ? byGateway : null; // L-2c · sum = commissionUsd
   const w5_netProfitUsd: number | null = mv ? roi.netProfitUsd : null;
   const w5_marginPct: number | null = mv ? roi.marginPct : null;
+  const w5_delta30dUsd: number | null = mv ? netProfitDeltaUsd : null;      // L-2c · absolute profit
   const w5_breakdown_commissionUsd: number | null = mv ? commissionUsd : null;
+  const w5_breakdown_gatewayFeeUsd: number | null = mv ? gatewayFeeSum : null; // L-2c · revenue-side fee
   const monthlyMasked = mv ? monthly : monthly.map((m) => ({
     ...m, netProfitUsd: null, commissionUsd: null,
   }));
   const gatewayMasked = mv ? gatewayRows : gatewayRows.map((g) => ({
-    ...g, grossUsd: null, netUsd: null,
+    ...g, grossUsd: null, feeUsd: null, netUsd: null,                      // L-2c · feeUsd nulled
   }));
   const topProjectsMasked = mv ? topProjects : {
     ...topProjects,
-    rows: topProjects.rows.map((r) => ({ ...r, commissionUsd: null })),
+    rows: topProjects.rows.map((r) => ({
+      ...r, commissionUsd: null, roi1: null, pnlUsd: null,                 // L-2c · roi1/pnl derivable
+    })),
   };
 
   return {
@@ -819,18 +827,18 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     hero: {
       w6: {
         commissionUsd: w6_commissionUsd,
-        roi1Avg,
-        delta30dPct: commissionDeltaPct,
-        byGateway,
+        roi1Avg: w6_roi1Avg,
+        delta30dPct: w6_delta30dPct,
+        byGateway: w6_byGateway,
       },
       w5: {
         netProfitUsd: w5_netProfitUsd,
         marginPct: w5_marginPct,
-        delta30dUsd: netProfitDeltaUsd,
+        delta30dUsd: w5_delta30dUsd,
         breakdown: {
           commissionUsd: w5_breakdown_commissionUsd,
           totalPayUsd: budget.totalPayUsd,
-          gatewayFeeUsd: gatewayFeeSum,
+          gatewayFeeUsd: w5_breakdown_gatewayFeeUsd,
           opCostUsd,
         },
       },

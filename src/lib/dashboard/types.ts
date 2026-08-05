@@ -15,12 +15,16 @@ export type AlertBucket = 'critical' | 'warning' | 'info';
 export type TopProjectsMode = 'AGGREGATE_DOMAIN' | 'DETAIL_REF';
 
 export type HeroW6 = {
-  // L-2b · revenue fields nullable → null when caller lacks money visibility.
+  // L-2b + L-2c · revenue fields nullable → null when caller lacks money
+  // visibility. L-2c widened the mask past name-grep to cover semantic leaks:
+  //   • byGateway  — sum of 4 buckets = commissionUsd
+  //   • roi1Avg    — ratio × totalPay = commission (MEMBER sees totalPay)
+  //   • delta30dPct — reveals revenue trend/velocity
   // Consumers render '—' via fmtUsd/fmtPctSigned (both already null-safe).
   commissionUsd: number | null;
-  roi1Avg: number;
-  delta30dPct: number;
-  byGateway: Record<GatewayBucket, number>;
+  roi1Avg: number | null;
+  delta30dPct: number | null;
+  byGateway: Record<GatewayBucket, number> | null;
 };
 
 // Empty-state signal for widgets that render USD aggregates. When these
@@ -37,15 +41,19 @@ export type DataHealth = {
 };
 
 export type HeroW5 = {
-  // L-2b · revenue/profit fields nullable → null when caller lacks money visibility.
-  // Spend-side (totalPayUsd, opCostUsd, gatewayFeeUsd) stay as-is.
+  // L-2b + L-2c · revenue/profit fields nullable → null when caller lacks money
+  // visibility. L-2c additions:
+  //   • delta30dUsd            — absolute USD net-profit delta
+  //   • breakdown.gatewayFeeUsd — payment-gateway fee is a REVENUE-side cost
+  //     (fee levied on commission withdrawn); leaking it hands a lower-bound
+  //     on commissionUsd. totalPayUsd/opCostUsd remain (MEMBER cost side).
   netProfitUsd: number | null;
   marginPct: number | null;
-  delta30dUsd: number;
+  delta30dUsd: number | null;
   breakdown: {
     commissionUsd: number | null;
     totalPayUsd: number;
-    gatewayFeeUsd: number;
+    gatewayFeeUsd: number | null;
     opCostUsd: number;
   };
 };
@@ -128,10 +136,12 @@ export type SideBlock = {
 
 export type GatewaySplitRow = {
   gateway: GatewayBucket;
-  // L-2b · grossUsd + netUsd nullable → commission-side revenue.
-  // feeUsd + count + sharePct kept as-is per spec (sharePct = 0 when total=0).
+  // L-2b + L-2c · grossUsd + netUsd + feeUsd nullable.
+  // L-2c added feeUsd: it is the gateway fee on commission (revenue-side),
+  // not an ads-cost fee — leaking it hands the same lower-bound.
+  // sharePct kept (percentage-only, no absolute); count kept (row count).
   grossUsd: number | null;
-  feeUsd: number;
+  feeUsd: number | null;
   netUsd: number | null;
   count: number;
   sharePct: number;
@@ -151,12 +161,13 @@ export type TopProjectRow = {
   refCode?: string;
   totalPayUsd: number;
   totalAdsUsd: number;
-  // L-2b · commissionUsd nullable per spec.
-  // NOTE: pnlUsd + roi1 are derivable from commissionUsd + totalPayUsd; kept as
-  // number per spec's 11-field list — see ship report §7 for residual-leak note.
+  // L-2b + L-2c · commissionUsd + roi1 + pnlUsd nullable.
+  // L-2c closed the residual leak: MEMBER sees totalPayUsd, so
+  //   commission = pnlUsd + totalPayUsd = roi1 × totalPayUsd
+  // — the derivable pair had to be masked too.
   commissionUsd: number | null;
-  roi1: number;
-  pnlUsd: number;
+  roi1: number | null;
+  pnlUsd: number | null;
 };
 
 export type TopProjectsBlock = {
@@ -187,9 +198,17 @@ export type DashboardV1Payload = {
   visibleCidCount: number;
   cachedAt: string;
   cacheKey: string;
-  // L-2b · true when caller role permits revenue/profit visibility (SYSTEM/FOUNDER/
-  // LEADER; false for MEMBER). When false, revenue fields on the widgets below
-  // are null — UI must hide W5 hero/mini + W8 monthly bars, and render '—' elsewhere.
+  // L-2b + L-2c · true when caller role permits revenue/profit visibility
+  // (SYSTEM/FOUNDER/LEADER; false for MEMBER). When false, ALL derivable
+  // revenue signals below are null:
+  //   HeroW5.{netProfitUsd,marginPct,delta30dUsd,breakdown.commissionUsd,
+  //           breakdown.gatewayFeeUsd}
+  //   HeroW6.{commissionUsd,roi1Avg,delta30dPct,byGateway}
+  //   MonthlyPLRow.{netProfitUsd,commissionUsd}
+  //   GatewaySplitRow.{grossUsd,feeUsd,netUsd}
+  //   TopProjectRow.{commissionUsd,roi1,pnlUsd}
+  // UI hides HeroBigW5/HeroBigW6/GatewaySplitW10/MonthlyPLBarsW8/SubTileW5 +
+  // "Lãi/Lỗ" and "ROI-1" columns of TopProjectsW11.
   // L-3 will migrate this predicate to hasGrant(session,'money.profit.view').
   moneyVisible: boolean;
 
