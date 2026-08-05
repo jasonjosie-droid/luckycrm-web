@@ -1,13 +1,28 @@
 import * as XLSX from 'xlsx';
 import { prisma } from './db';
 import { createHash } from 'crypto';
+import { priorMonthOf } from './analytics/earned-month';
 
 // XLSX standard schema (v1):
 //   Required: date, offer_name, gross_amount, currency
 //   Optional: network, matched_cid, notes
 //
+// L-4 v9 (2026-08-05) optional accrual columns — aliases accepted:
+//   earnedMonth  ← earned_month | kỳ | period | ky (canonical "YYYY-MM")
+//                    If absent → fallback = priorMonthOf(date), backfilled=true.
+//                    Jason chốt: đối tác net-30 → assumption đúng; đối tác net-7
+//                    → PHẢI có cột earnedMonth tường minh trong XLSX.
+//   receivedAt   ← received_at | ngày nhận | ngay_nhan | pay_date (parseable date)
+//                    Default null.
+//   status       ← status | trạng thái | trang_thai
+//                    Values: PENDING | APPROVED | DECLINED | RECEIVED.
+//                    Default = RECEIVED (matches DB default + N4 chia tiền axis).
+//
 // Row uniqueness (dedup key): hash(date + offer_name + gross_amount + matched_cid)
 // → re-upload same file idempotent, edits/appends work correctly.
+
+const VALID_STATUSES = ['PENDING', 'APPROVED', 'DECLINED', 'RECEIVED'] as const;
+type CommissionStatus = typeof VALID_STATUSES[number];
 
 export type ImportRow = {
   date: string; // YYYY-MM-DD normalized
@@ -17,6 +32,11 @@ export type ImportRow = {
   currency: string;
   matchedCid: string | null;
   notes: string | null;
+  // L-4 N2/N4 optional accrual columns.
+  earnedMonth: string | null;    // "YYYY-MM" or null → filled by fallback at ingest
+  receivedAt: string | null;     // ISO date string or null
+  status: CommissionStatus;      // default RECEIVED
+  earnedMonthFromFile: boolean;  // true when XLSX had the column populated (no fallback)
   raw: Record<string, unknown>;
 };
 
@@ -73,6 +93,34 @@ function normalizeCurrency(v: unknown): string {
   return /^[A-Z]{3}$/.test(s) ? s : 'USD';
 }
 
+// L-4 v9 · Normalize XLSX earnedMonth cell. Accepts "YYYY-MM", "YYYY/MM",
+// "M/YYYY", or a full date (falls back to its month prefix).
+function normalizeEarnedMonth(v: unknown): string | null {
+  if (v == null || v === '') return null;
+  if (v instanceof Date) {
+    return `${v.getFullYear()}-${String(v.getMonth() + 1).padStart(2, '0')}`;
+  }
+  const s = String(v).trim();
+  const ym = s.match(/^(\d{4})[-\/](\d{1,2})$/);
+  if (ym) return `${ym[1]}-${ym[2].padStart(2, '0')}`;
+  const my = s.match(/^(\d{1,2})[-\/](\d{4})$/);
+  if (my) return `${my[2]}-${my[1].padStart(2, '0')}`;
+  // Full date → month prefix.
+  const full = normalizeDate(v);
+  return full ? full.slice(0, 7) : null;
+}
+
+function normalizeStatus(v: unknown): CommissionStatus {
+  if (v == null || v === '') return 'RECEIVED';
+  const s = String(v).trim().toUpperCase();
+  // Accept aliases.
+  if (s === 'PAID' || s === 'PAYED' || s === 'DONE') return 'RECEIVED';
+  if (s === 'PEND' || s === 'ĐANG DUYỆT') return 'PENDING';
+  if (s === 'OK' || s === 'ACCEPTED') return 'APPROVED';
+  if (s === 'REJECT' || s === 'REJECTED' || s === 'CHARGEBACK') return 'DECLINED';
+  return (VALID_STATUSES as readonly string[]).includes(s) ? (s as CommissionStatus) : 'RECEIVED';
+}
+
 function hashKey(row: ImportRow): string {
   const key = `${row.date}|${row.offerName.toLowerCase()}|${row.grossAmount}|${row.matchedCid || ''}`;
   return createHash('sha256').update(key).digest('hex').slice(0, 16);
@@ -108,10 +156,22 @@ export function parseXlsxBuffer(buf: Buffer): { rows: ImportRow[]; errors: Array
     const network = norm.network ? String(norm.network).trim() : null;
     const matchedCid = normalizeCid(norm.matched_cid);
     const notes = norm.notes ? String(norm.notes).trim() : null;
+    // L-4 v9 · Optional accrual columns. Multiple aliases per L-4 header note.
+    const earnedRaw =
+      norm.earned_month ?? norm.earnedmonth ?? norm['kỳ'] ?? norm.ky ?? norm.period ?? null;
+    const receivedRaw =
+      norm.received_at ?? norm.receivedat ?? norm['ngày_nhận'] ?? norm.ngay_nhan ?? norm.pay_date ?? null;
+    const statusRaw =
+      norm.status ?? norm['trạng_thái'] ?? norm.trang_thai ?? null;
 
     if (!date) { errors.push({ row: i + 2, error: 'invalid-date' }); continue; }
     if (!offerName) { errors.push({ row: i + 2, error: 'missing-offer_name' }); continue; }
     if (grossAmount == null) { errors.push({ row: i + 2, error: 'invalid-gross_amount' }); continue; }
+
+    const earnedFromFile = normalizeEarnedMonth(earnedRaw);
+    const earnedMonth = earnedFromFile ?? priorMonthOf(date); // fallback net-30
+    const receivedAt = normalizeDate(receivedRaw); // returns "YYYY-MM-DD" or null
+    const status = normalizeStatus(statusRaw);
 
     rows.push({
       date,
@@ -121,6 +181,10 @@ export function parseXlsxBuffer(buf: Buffer): { rows: ImportRow[]; errors: Array
       currency,
       matchedCid,
       notes,
+      earnedMonth,
+      receivedAt,
+      status,
+      earnedMonthFromFile: earnedFromFile != null,
       raw: r,
     });
   }
@@ -207,6 +271,13 @@ export async function ingestCommissionRows(
         importSource: opts.importSource,
         importBatchId: rowKey,
         notes: row.notes,
+        // L-4 N2/N4 · Persist accrual axis fields. earnedMonthFromFile=false
+        // means we derived earnedMonth via priorMonthOf(date) — mark backfilled=true
+        // so the UI shows the "~" glyph and Jason can override per row.
+        earnedMonth: row.earnedMonth,
+        receivedAt: row.receivedAt ? new Date(row.receivedAt) : null,
+        status: row.status,
+        backfilled: !row.earnedMonthFromFile,
       },
     });
     imported++;

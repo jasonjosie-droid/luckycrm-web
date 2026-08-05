@@ -114,10 +114,21 @@ function toImportRows(rows: Record<string, unknown>[]): { rows: ImportRow[]; err
     const network = r.network ? String(r.network).trim() : null;
     const matchedCid = normalizeCid(r.matched_cid);
     const notes = r.notes ? String(r.notes).trim() : null;
+    // L-4 v9 · Optional accrual columns (same aliases as XLSX path).
+    const earnedRaw =
+      r.earned_month ?? r.earnedmonth ?? r['kỳ'] ?? r.ky ?? r.period ?? null;
+    const receivedRaw =
+      r.received_at ?? r.receivedat ?? r['ngày_nhận'] ?? r.ngay_nhan ?? r.pay_date ?? null;
+    const statusRaw = r.status ?? r['trạng_thái'] ?? r.trang_thai ?? null;
 
     if (!date) { errors.push({ row: rowIdx, error: 'invalid-date' }); continue; }
     if (!offerName) { errors.push({ row: rowIdx, error: 'missing-offer_name' }); continue; }
     if (grossAmount == null) { errors.push({ row: rowIdx, error: 'invalid-gross_amount' }); continue; }
+
+    const earnedFromFile = normalizeEarnedMonthLocal(earnedRaw);
+    const earnedMonth = earnedFromFile ?? priorMonthOfDate(date);
+    const receivedAt = normalizeDate(receivedRaw);
+    const status = normalizeStatusLocal(statusRaw);
 
     out.push({
       date,
@@ -127,10 +138,53 @@ function toImportRows(rows: Record<string, unknown>[]): { rows: ImportRow[]; err
       currency,
       matchedCid,
       notes,
+      earnedMonth,
+      receivedAt,
+      status,
+      earnedMonthFromFile: earnedFromFile != null,
       raw: r,
     });
   }
   return { rows: out, errors };
+}
+
+// Local mirrors to avoid coupling sheets-sync.ts to commission-import.ts export list.
+// Same semantics as commission-import.ts equivalents; small duplicated code beats
+// circular-ish import chain across two data-source modules.
+function normalizeEarnedMonthLocal(v: unknown): string | null {
+  if (v == null || v === '') return null;
+  if (v instanceof Date) {
+    return `${v.getFullYear()}-${String(v.getMonth() + 1).padStart(2, '0')}`;
+  }
+  const s = String(v).trim();
+  const ym = s.match(/^(\d{4})[-\/](\d{1,2})$/);
+  if (ym) return `${ym[1]}-${ym[2].padStart(2, '0')}`;
+  const my = s.match(/^(\d{1,2})[-\/](\d{4})$/);
+  if (my) return `${my[2]}-${my[1].padStart(2, '0')}`;
+  const full = normalizeDate(v);
+  return full ? full.slice(0, 7) : null;
+}
+
+const SHEET_VALID_STATUSES = new Set(['PENDING', 'APPROVED', 'DECLINED', 'RECEIVED']);
+function normalizeStatusLocal(v: unknown): 'PENDING' | 'APPROVED' | 'DECLINED' | 'RECEIVED' {
+  if (v == null || v === '') return 'RECEIVED';
+  const s = String(v).trim().toUpperCase();
+  if (s === 'PAID' || s === 'DONE' || s === 'PAYED') return 'RECEIVED';
+  if (s === 'PEND') return 'PENDING';
+  if (s === 'OK' || s === 'ACCEPTED') return 'APPROVED';
+  if (s === 'REJECT' || s === 'REJECTED') return 'DECLINED';
+  return SHEET_VALID_STATUSES.has(s) ? (s as 'PENDING' | 'APPROVED' | 'DECLINED' | 'RECEIVED') : 'RECEIVED';
+}
+
+function priorMonthOfDate(ymd: string): string {
+  const m = /^(\d{4})-(\d{2})/.exec(ymd);
+  if (!m) return ymd.slice(0, 7);
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  if (!Number.isFinite(y) || !Number.isFinite(mo) || mo < 1 || mo > 12) return ymd.slice(0, 7);
+  const py = mo === 1 ? y - 1 : y;
+  const pm = mo === 1 ? 12 : mo - 1;
+  return `${py}-${String(pm).padStart(2, '0')}`;
 }
 
 function normalizeDate(v: unknown): string | null {
