@@ -4,9 +4,14 @@
 // Rule 12: KHÔNG ghi vào public/ — public/ serve tĩnh không auth. Ghi vào
 //   src/lib/pandora/ để webpack bundle vào build (standalone chắc chắn có, không
 //   có URL tĩnh nào chạm tới). Route/page `import` như JSON module.
+// Rule 13: KHÔNG hook vào `prebuild`. docker-compose.yml đặt context: ./lucky-crm
+//   → trong container không có ../lucky-player-ext, ../docs/. Script chạy trong
+//   Docker build sẽ ghi đè atlas tốt bằng bản rỗng. Sinh THỦ CÔNG (npm run
+//   pandora:atlas) hoặc trong CI runner (có đủ repo), commit, build chỉ đọc.
+//   Fail-loud khi thiếu source dir (trừ khi có --allow-missing).
 // R2: không dùng @mdx-js/react, chỉ đọc file text.
 //
-// Chạy: npm run pandora:atlas (chạy tự động trước build).
+// Chạy: npm run pandora:atlas
 
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -14,10 +19,20 @@ import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
 
 const ROOT = process.cwd(); // lucky-crm/
-const LPP_ROOT = join(ROOT, '..', 'lucky-player-ext');
-const DOCS_DIR = join(ROOT, '..', 'docs', 'pandora');
+// LPP_ROOT env override: CI checks out lucky-player-ext to a sibling dir; local
+// dev has it at ../lucky-player-ext. Prod build doesn't touch this — atlas is
+// only regenerated on dev/CI.
+const LPP_ROOT = process.env.LPP_ROOT
+  ? (process.env.LPP_ROOT.startsWith('/') || /^[a-zA-Z]:/.test(process.env.LPP_ROOT)
+      ? process.env.LPP_ROOT
+      : join(ROOT, process.env.LPP_ROOT))
+  : join(ROOT, '..', 'lucky-player-ext');
+// Rule 13: card sống TRONG lucky-crm/ (không ở gốc repo — gốc ngoài Docker context).
+const DOCS_DIR = join(ROOT, 'docs', 'pandora');
 // Rule 12: BẮT BUỘC ghi vào src/lib/pandora/ (bundle qua webpack), KHÔNG vào public/.
 const OUT = join(ROOT, 'src', 'lib', 'pandora', 'atlas.generated.json');
+
+const ALLOW_MISSING = process.argv.includes('--allow-missing');
 
 // ---------------- helpers ----------------
 function sha8(text) {
@@ -44,6 +59,15 @@ function walk(dir, out = []) {
 function gitSha() {
   try { return execSync('git rev-parse --short HEAD', { cwd: ROOT, stdio: ['ignore','pipe','ignore'] }).toString().trim(); }
   catch { return 'nogit'; }
+}
+// Deterministic timestamp: last commit time of this file's own path (falls back
+// to gitSha commit time). Static across runs on the same commit → CI freshness
+// check `git diff --exit-code` remains meaningful. Ephemeral wall-clock timestamps
+// would false-positive on every rerun.
+function commitTime() {
+  try {
+    return execSync('git log -1 --format=%cI HEAD', { cwd: ROOT, stdio: ['ignore','pipe','ignore'] }).toString().trim();
+  } catch { return ''; }
 }
 
 // ---------------- pages ----------------
@@ -347,7 +371,34 @@ function detectDrift({ pages, apiRoutes, navItems, cards, lppColumns }) {
 }
 
 // ---------------- main ----------------
+// Rule 13 guard: thiếu source dir → fail loud, KHÔNG ghi file. Trước đây script
+// `return []` lặng khi thiếu thư mục — build trong Docker (context: ./lucky-crm)
+// vẫn "PASS" và ghi đè atlas tốt bằng bản rỗng. Bây giờ vỡ to.
+function assertSourcesExist() {
+  const missing = [];
+  if (!existsSync(LPP_ROOT)) missing.push(toPosix(relative(ROOT, LPP_ROOT)) + ' (lucky-player-ext)');
+  if (!existsSync(DOCS_DIR)) missing.push(toPosix(relative(ROOT, DOCS_DIR)) + ' (docs/pandora)');
+  if (missing.length === 0) return;
+
+  if (ALLOW_MISSING) {
+    console.warn('[pandora-atlas] --allow-missing set; source dirs missing:', missing.join(', '));
+    return;
+  }
+  console.error('');
+  console.error('[pandora-atlas] FATAL — source directory missing:');
+  for (const m of missing) console.error('  · ' + m);
+  console.error('');
+  console.error('Atlas needs the full monorepo (lucky-crm + lucky-player-ext + docs/) present.');
+  console.error('If you are running inside Docker build (context: ./lucky-crm), STOP — you should');
+  console.error('  NOT be regenerating atlas here. Atlas is committed at src/lib/pandora/atlas.generated.json');
+  console.error('  and the build reads it as-is. Regenerate on dev machine or CI runner instead.');
+  console.error('If you truly want to run with empty sections, pass --allow-missing (WILL OVERWRITE atlas).');
+  console.error('');
+  process.exit(1);
+}
+
 function main() {
+  assertSourcesExist();
   const pages = scanPages();
   const apiRoutes = scanApiRoutes();
   const models = scanModels();
@@ -359,7 +410,9 @@ function main() {
   const drift = detectDrift({ pages, apiRoutes, navItems, cards, lppColumns });
 
   const out = {
-    generatedAt: new Date().toISOString(),
+    // Deterministic: use commit time + short SHA. Wall-clock `new Date()` would
+    // change every run and defeat the CI freshness gate (Rule 13 companion).
+    generatedAt: commitTime(),
     gitSha: gitSha(),
     counts: {
       pages: pages.length,

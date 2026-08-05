@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-05T06:38:24.621Z",
-  "gitSha": "54ad298",
+  "generatedAt": "2026-08-05T13:46:00+07:00",
+  "gitSha": "c1ec75e",
   "counts": {
     "pages": 67,
     "apiRoutes": 167,
@@ -3999,7 +3999,7 @@
   "cards": [
     {
       "id": "playbook.debug",
-      "file": "docs/pandora/playbook.debug.md",
+      "file": "lucky-crm/docs/pandora/playbook.debug.md",
       "mechanism": "derived",
       "layer": [
         "playbook"

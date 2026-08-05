@@ -30,6 +30,64 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # PANDORA · Rule 13 · Atlas freshness gate.
+      # Atlas cần cả lucky-player-ext + lucky-crm/docs/pandora. Ext repo tách riêng
+      # (github.com/jasonjosie-droid/luckyplayer-ext) → phải checkout tạm bên cạnh
+      # để chạy `npm run pandora:atlas` rồi so với bản đã commit. Nếu khác:
+      # atlas stale → FAIL, dev phải chạy `npm run pandora:atlas` local rồi commit.
+      # Nếu checkout ext repo không lấy được (private + chưa có PAT) → SKIP + warn,
+      # deploy vẫn tiếp tục (atlas đã commit ship như cũ).
+      - name: Checkout lucky-player-ext (temp, for atlas check)
+        id: checkout-ext
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: jasonjosie-droid/luckyplayer-ext
+          path: __ext_repo_tmp
+          token: ${{ secrets.EXT_REPO_PAT || github.token }}
+
+      - name: Setup Node (for atlas check)
+        if: steps.checkout-ext.outcome == 'success'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install atlas script deps
+        if: steps.checkout-ext.outcome == 'success'
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      - name: Regenerate atlas
+        if: steps.checkout-ext.outcome == 'success'
+        env:
+          LPP_ROOT: ${{ github.workspace }}/__ext_repo_tmp
+        run: npm run pandora:atlas
+
+      - name: Assert atlas fresh
+        if: steps.checkout-ext.outcome == 'success'
+        run: |
+          # Ignore metadata fields (generatedAt, gitSha) — these change with any
+          # commit but don't reflect source drift. Compare source-derived content.
+          committed=$(git show HEAD:src/lib/pandora/atlas.generated.json | jq -S 'del(.generatedAt, .gitSha)')
+          current=$(jq -S 'del(.generatedAt, .gitSha)' src/lib/pandora/atlas.generated.json)
+          if [ "$committed" != "$current" ]; then
+            echo "::error::atlas.generated.json stale (source drift). Run 'npm run pandora:atlas' locally and commit."
+            diff <(echo "$committed") <(echo "$current") | head -80 || true
+            exit 1
+          fi
+          echo "[atlas-check] fresh (source-derived content matches committed)."
+
+      - name: Cleanup temp ext (keep docker context clean)
+        if: always()
+        run: rm -rf __ext_repo_tmp
+
+      - name: Warn on skipped atlas check
+        if: steps.checkout-ext.outcome != 'success'
+        run: |
+          echo "::warning::Skipped atlas freshness check — could not check out lucky-player-ext repo."
+          echo "::warning::Add EXT_REPO_PAT secret (repo:read scope) to enable the check."
+
       - uses: docker/setup-buildx-action@v3
 
       - uses: docker/login-action@v3
