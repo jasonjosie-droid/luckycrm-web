@@ -15,7 +15,9 @@ export type AlertBucket = 'critical' | 'warning' | 'info';
 export type TopProjectsMode = 'AGGREGATE_DOMAIN' | 'DETAIL_REF';
 
 export type HeroW6 = {
-  commissionUsd: number;
+  // L-2b · revenue fields nullable → null when caller lacks money visibility.
+  // Consumers render '—' via fmtUsd/fmtPctSigned (both already null-safe).
+  commissionUsd: number | null;
   roi1Avg: number;
   delta30dPct: number;
   byGateway: Record<GatewayBucket, number>;
@@ -35,11 +37,13 @@ export type DataHealth = {
 };
 
 export type HeroW5 = {
-  netProfitUsd: number;
-  marginPct: number;
+  // L-2b · revenue/profit fields nullable → null when caller lacks money visibility.
+  // Spend-side (totalPayUsd, opCostUsd, gatewayFeeUsd) stay as-is.
+  netProfitUsd: number | null;
+  marginPct: number | null;
   delta30dUsd: number;
   breakdown: {
-    commissionUsd: number;
+    commissionUsd: number | null;
     totalPayUsd: number;
     gatewayFeeUsd: number;
     opCostUsd: number;
@@ -47,7 +51,8 @@ export type HeroW5 = {
 };
 
 export type SubTiles = {
-  w5: { netProfitUsd: number; marginPct: number };
+  // L-2b · w5 mini tile mirrors HeroW5 → both nullable together.
+  w5: { netProfitUsd: number | null; marginPct: number | null };
   w3: { totalPayUsd: number; delta30dPct: number; source: 'PO_CARDS' | 'INVOICE' | 'MIXED' };
   w2: { totalAdsUsd: number; delta30dPct: number; activeCid: number };
   w9: {
@@ -59,8 +64,9 @@ export type SubTiles = {
 
 export type MonthlyPLRow = {
   month: string; // 'YYYY-MM'
-  netProfitUsd: number;
-  commissionUsd: number;
+  // L-2b · profit + commission nullable per-row.
+  netProfitUsd: number | null;
+  commissionUsd: number | null;
   totalPayUsd: number;
   taxFeeUsd: number;
   opCostUsd: number;
@@ -122,9 +128,11 @@ export type SideBlock = {
 
 export type GatewaySplitRow = {
   gateway: GatewayBucket;
-  grossUsd: number;
+  // L-2b · grossUsd + netUsd nullable → commission-side revenue.
+  // feeUsd + count + sharePct kept as-is per spec (sharePct = 0 when total=0).
+  grossUsd: number | null;
   feeUsd: number;
-  netUsd: number;
+  netUsd: number | null;
   count: number;
   sharePct: number;
 };
@@ -143,7 +151,10 @@ export type TopProjectRow = {
   refCode?: string;
   totalPayUsd: number;
   totalAdsUsd: number;
-  commissionUsd: number;
+  // L-2b · commissionUsd nullable per spec.
+  // NOTE: pnlUsd + roi1 are derivable from commissionUsd + totalPayUsd; kept as
+  // number per spec's 11-field list — see ship report §7 for residual-leak note.
+  commissionUsd: number | null;
   roi1: number;
   pnlUsd: number;
 };
@@ -176,6 +187,11 @@ export type DashboardV1Payload = {
   visibleCidCount: number;
   cachedAt: string;
   cacheKey: string;
+  // L-2b · true when caller role permits revenue/profit visibility (SYSTEM/FOUNDER/
+  // LEADER; false for MEMBER). When false, revenue fields on the widgets below
+  // are null — UI must hide W5 hero/mini + W8 monthly bars, and render '—' elsewhere.
+  // L-3 will migrate this predicate to hasGrant(session,'money.profit.view').
+  moneyVisible: boolean;
 
   hero: {
     w6: HeroW6;

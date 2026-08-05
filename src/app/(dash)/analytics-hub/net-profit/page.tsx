@@ -126,7 +126,9 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
 
   // (D) Commission period (USD) — reuse dashboard payload aggregate (H2 · Hero luôn USD).
   //     Header KPI hero.w5 uses same range. Refetch scoped by refCode/domain if deep-link narrows.
-  let commissionUsd = w5.breakdown.commissionUsd;
+  //     L-2b · w5.breakdown.commissionUsd is `number | null` at the payload boundary;
+  //     this page is LEADER-gated (L-2) so the value is always numeric here, coalesce for TS.
+  let commissionUsd: number = w5.breakdown.commissionUsd ?? 0;
   let opCostUsd = w5.breakdown.opCostUsd;
 
   if (parsed.refCode || parsed.domain) {
@@ -270,17 +272,22 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
             </tr>
           </thead>
           <tbody>
-            {payload.w8_monthlyPL.map((m) => (
+            {payload.w8_monthlyPL.map((m) => {
+              // L-2b · netProfitUsd/commissionUsd nullable at payload boundary;
+              // page is LEADER-gated so values are numeric here — coalesce for TS.
+              const np = m.netProfitUsd ?? 0;
+              return (
               <tr key={m.month} className="border-b border-dash-border last:border-0">
                 <td className="text-left px-2 py-1.5 tabular-nums">{m.month}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(m.commissionUsd)}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(m.totalPayUsd)}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(m.opCostUsd)}</td>
-                <td className={`text-right px-2 py-1.5 tabular-nums font-semibold ${m.netProfitUsd >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                <td className={`text-right px-2 py-1.5 tabular-nums font-semibold ${np >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
                   {fmtUsd(m.netProfitUsd)}
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </section>

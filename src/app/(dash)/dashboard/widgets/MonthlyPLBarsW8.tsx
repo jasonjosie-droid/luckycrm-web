@@ -6,7 +6,9 @@ import type { MonthlyPLRow } from '@/lib/dashboard/types';
 import { fmtUsd, fmtMonthShort } from '../format';
 
 export default function MonthlyPLBarsW8({ rows }: { rows: MonthlyPLRow[] }) {
-  const values = rows.map((r) => r.netProfitUsd);
+  // L-2b · netProfitUsd nullable when caller lacks money visibility (widget is
+  // hidden at shell level, but coalesce here for type-safety belt-and-braces).
+  const values = rows.map((r) => r.netProfitUsd ?? 0);
   const maxPos = Math.max(0, ...values);
   const maxNeg = Math.min(0, ...values);
   const range = Math.max(1, maxPos - maxNeg); // avoid div-by-zero
@@ -59,9 +61,10 @@ export default function MonthlyPLBarsW8({ rows }: { rows: MonthlyPLRow[] }) {
               {/* Zero line */}
               <line x1="0" x2={W} y1={zeroY * H} y2={zeroY * H} stroke="#eadfc4" strokeWidth="0.5" />
               {rows.map((r, i) => {
+                const np = r.netProfitUsd ?? 0;
                 const x = i * (barW + gap);
-                const isPos = r.netProfitUsd >= 0;
-                const h = (Math.abs(r.netProfitUsd) / range) * H;
+                const isPos = np >= 0;
+                const h = (Math.abs(np) / range) * H;
                 const y = isPos ? zeroY * H - h : zeroY * H;
                 return (
                   <rect
@@ -79,14 +82,17 @@ export default function MonthlyPLBarsW8({ rows }: { rows: MonthlyPLRow[] }) {
           </div>
           <div className="grid gap-1 mt-2">
             <ul className="flex justify-between text-[11px] tabular-nums list-none">
-              {rows.map((r) => (
-                <li
-                  key={`v-${r.month}`}
-                  className={`flex-1 text-center ${r.netProfitUsd >= 0 ? 'text-dash-good' : 'text-dash-bad'}`}
-                >
-                  {r.netProfitUsd >= 0 ? '+' : '−'}${Math.abs(Math.round(r.netProfitUsd)).toLocaleString('en-US')}
-                </li>
-              ))}
+              {rows.map((r) => {
+                const np = r.netProfitUsd ?? 0;
+                return (
+                  <li
+                    key={`v-${r.month}`}
+                    className={`flex-1 text-center ${np >= 0 ? 'text-dash-good' : 'text-dash-bad'}`}
+                  >
+                    {np >= 0 ? '+' : '−'}${Math.abs(Math.round(np)).toLocaleString('en-US')}
+                  </li>
+                );
+              })}
             </ul>
             <ul className="flex justify-between text-[11px] text-dash-muted list-none">
               {rows.map((r) => (

@@ -15,7 +15,9 @@ export default function HeroBigW5({ w5 }: { w5: HeroW5 }) {
       </div>
       <div className="text-[34px] leading-tight font-semibold tabular-nums">{fmtUsd(w5.netProfitUsd)}</div>
       <div className="text-xs text-white/85 mt-1.5">
-        Margin {w5.marginPct.toFixed(2)}%
+        {/* L-2b · marginPct nullable when caller lacks money visibility (widget
+             is hidden at shell level; guard added for type-safety belt-and-braces). */}
+        Margin {w5.marginPct == null ? '—' : `${w5.marginPct.toFixed(2)}%`}
         {' · '}
         {fmtDeltaUsd(w5.delta30dUsd)} vs 30d
       </div>

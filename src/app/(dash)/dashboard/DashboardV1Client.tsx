@@ -66,15 +66,20 @@ export default function DashboardV1Client({
 
         <AlertStripW15 alerts={data.w15_alerts} />
 
-        {/* Row 1 · Hero W6 + W5 */}
+        {/* Row 1 · Hero W6 + W5
+            L-2b · HeroBigW5 (Net Profit) hidden when caller lacks money visibility
+            (MEMBER). HeroBigW6 still renders — commissionUsd null → fmtUsd shows '—'. */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 mb-3.5">
           <HeroBigW6 w6={data.hero.w6} dataHealth={data.dataHealth} />
-          <HeroBigW5 w5={data.hero.w5} />
+          {data.moneyVisible ? <HeroBigW5 w5={data.hero.w5} /> : null}
         </div>
 
-        {/* Row 2 · Sub tiles W5 / W3 / W2 / W9 */}
+        {/* Row 2 · Sub tiles W5 / W3 / W2 / W9
+            L-2b · SubTileW5 hidden when !moneyVisible; other tiles stay (spend-side). */}
         <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-          <SubTileW5 netProfitUsd={data.sub.w5.netProfitUsd} marginPct={data.sub.w5.marginPct} />
+          {data.moneyVisible ? (
+            <SubTileW5 netProfitUsd={data.sub.w5.netProfitUsd} marginPct={data.sub.w5.marginPct} />
+          ) : null}
           <SubTileW3 totalPayUsd={data.sub.w3.totalPayUsd} delta30dPct={data.sub.w3.delta30dPct} source={data.sub.w3.source} />
           <SubTileW2 totalAdsUsd={data.sub.w2.totalAdsUsd} delta30dPct={data.sub.w2.delta30dPct} activeCid={data.sub.w2.activeCid} />
           <BudgetRingW9
@@ -84,8 +89,8 @@ export default function DashboardV1Client({
           />
         </div>
 
-        {/* W8 monthly P&L bars */}
-        <MonthlyPLBarsW8 rows={data.w8_monthlyPL} />
+        {/* W8 monthly P&L bars — L-2b · hidden when !moneyVisible (fully revenue-derived). */}
+        {data.moneyVisible ? <MonthlyPLBarsW8 rows={data.w8_monthlyPL} /> : null}
 
         {/* W13 expense chips */}
         <ExpenseChipsW13 expense={data.w13_expense} dataHealth={data.dataHealth} />

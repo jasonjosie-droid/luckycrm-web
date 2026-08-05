@@ -20,7 +20,9 @@ export default function GatewaySplitW10({
   rows: GatewaySplitRow[];
   dataHealth: DataHealth;
 }) {
-  const total = rows.reduce((s, r) => s + r.grossUsd, 0);
+  // L-2b · grossUsd nullable → coalesce to 0 in aggregate (widget still renders
+  // '—' per row via fmtUsd when the individual value is null).
+  const total = rows.reduce((s, r) => s + (r.grossUsd ?? 0), 0);
   const showChip = total === 0 && dataHealth.commissionEntriesNonUsd > 0;
   return (
     <section

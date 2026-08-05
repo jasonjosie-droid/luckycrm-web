@@ -53,6 +53,12 @@ export class MembershipInactiveError extends Error {
 type Ctx = {
   userId: number;         // session.sub — needed for cache key + audit
   role: DashboardRole;
+  // L-2b · money-visibility predicate resolved outside cache boundary from role.
+  // MEMBER = false; SYSTEM/FOUNDER/LEADER = true. Cache key incorporates this so
+  // MEMBER and LEADER cannot cross-hit each other's cache entry (defense in depth —
+  // `role` already varies by DashboardRole, but keeping mv explicit makes L-3's
+  // grant migration a one-line predicate change without cache-key surgery).
+  moneyVisible: boolean;
   viewMode: ViewMode;
   activeWs: number | null;
   workspaceIds: number[]; // for workspace-owned tables (Commission/Expense/Offer/Program)
@@ -107,6 +113,10 @@ async function buildContext(
 
   const { wsRole } = await getEffectiveRole(session);
   const role = coerceRole(wsRole);
+  // L-2b · money-visibility predicate. MEMBER hides revenue/profit at the
+  // data layer (page + API both consume this payload). L-3 will replace this
+  // with hasGrant(session,'money.profit.view') — single-line change here.
+  const moneyVisible = role !== 'MEMBER';
   const viewMode = await getViewMode(session);
   const workspaceIds = await resolveWorkspaceIds(session, viewMode, activeWs);
 
@@ -122,7 +132,7 @@ async function buildContext(
 
   return {
     userId: session.sub,
-    role, viewMode, activeWs, workspaceIds,
+    role, moneyVisible, viewMode, activeWs, workspaceIds,
     accountsFilter, employeesFilter,
     timeframe, range, prev, tpMode,
   };
@@ -133,6 +143,7 @@ function buildCacheKey(ctx: Ctx): string[] {
     'dash-v1',
     `u${ctx.userId}`,
     `r${ctx.role}`,
+    `mv${ctx.moneyVisible ? 1 : 0}`, // L-2b · isolate MEMBER vs LEADER cache buckets
     `w${ctx.activeWs ?? 0}`,
     `vm${ctx.viewMode}`,
     `tf${ctx.timeframe}`,
@@ -515,7 +526,9 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
       const existing = byRef.get(key);
       if (existing) {
         existing.totalAdsUsd += num(r.costUsd);
-        existing.commissionUsd += num(r.commissionUsd);
+        // commissionUsd is `number | null` on the shared TopProjectRow type (L-2b)
+        // but interior values built here are always numeric before mask apply.
+        existing.commissionUsd = (existing.commissionUsd ?? 0) + num(r.commissionUsd);
       } else {
         byRef.set(key, {
           key,
@@ -538,12 +551,15 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
     const rows = Array.from(byRef.values())
       .sort((a, b) => b.totalAdsUsd - a.totalAdsUsd)
       .slice(0, 20)
-      .map<TopProjectRow>((r) => ({
-        ...r,
-        totalPayUsd: r.totalAdsUsd, // no per-ref pay decomposition available yet
-        roi1: roi1(r.commissionUsd, r.totalAdsUsd),
-        pnlUsd: r.commissionUsd - r.totalAdsUsd,
-      }));
+      .map<TopProjectRow>((r) => {
+        const comm = r.commissionUsd ?? 0; // interior always numeric pre-mask
+        return {
+          ...r,
+          totalPayUsd: r.totalAdsUsd, // no per-ref pay decomposition available yet
+          roi1: roi1(comm, r.totalAdsUsd),
+          pnlUsd: comm - r.totalAdsUsd,
+        };
+      });
     return { mode: 'DETAIL_REF', rows };
   }
 
@@ -767,6 +783,27 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     )
     : ctx.viewMode === 'all' ? 'All workspaces' : '';
 
+  // L-2b · money-visibility mask. When caller lacks visibility (MEMBER), the 11
+  // revenue/profit field-locations enumerated in the L-2b spec are nulled BEFORE
+  // return so both /dashboard and /api/dashboard/v1 consumers receive the masked
+  // shape. Cache key discriminates by moneyVisible (buildCacheKey) so LEADER and
+  // MEMBER never cross-hit.
+  const mv = ctx.moneyVisible;
+  const w6_commissionUsd: number | null = mv ? commissionUsd : null;
+  const w5_netProfitUsd: number | null = mv ? roi.netProfitUsd : null;
+  const w5_marginPct: number | null = mv ? roi.marginPct : null;
+  const w5_breakdown_commissionUsd: number | null = mv ? commissionUsd : null;
+  const monthlyMasked = mv ? monthly : monthly.map((m) => ({
+    ...m, netProfitUsd: null, commissionUsd: null,
+  }));
+  const gatewayMasked = mv ? gatewayRows : gatewayRows.map((g) => ({
+    ...g, grossUsd: null, netUsd: null,
+  }));
+  const topProjectsMasked = mv ? topProjects : {
+    ...topProjects,
+    rows: topProjects.rows.map((r) => ({ ...r, commissionUsd: null })),
+  };
+
   return {
     workspaceId: ctx.activeWs,
     workspaceName,
@@ -778,19 +815,20 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     visibleCidCount: accounts.length,
     cachedAt: new Date().toISOString(),
     cacheKey,
+    moneyVisible: mv,
     hero: {
       w6: {
-        commissionUsd,
+        commissionUsd: w6_commissionUsd,
         roi1Avg,
         delta30dPct: commissionDeltaPct,
         byGateway,
       },
       w5: {
-        netProfitUsd: roi.netProfitUsd,
-        marginPct: roi.marginPct,
+        netProfitUsd: w5_netProfitUsd,
+        marginPct: w5_marginPct,
         delta30dUsd: netProfitDeltaUsd,
         breakdown: {
-          commissionUsd,
+          commissionUsd: w5_breakdown_commissionUsd,
           totalPayUsd: budget.totalPayUsd,
           gatewayFeeUsd: gatewayFeeSum,
           opCostUsd,
@@ -798,7 +836,7 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
       },
     },
     sub: {
-      w5: { netProfitUsd: roi.netProfitUsd, marginPct: roi.marginPct },
+      w5: { netProfitUsd: w5_netProfitUsd, marginPct: w5_marginPct },
       w3: { totalPayUsd: budget.totalPayUsd, delta30dPct: 0, source: 'MIXED' },
       w2: { totalAdsUsd, delta30dPct: 0, activeCid: accounts.filter((a) => (a.computedStatus || a.status) === 'ACTIVE').length },
       w9: {
@@ -807,7 +845,7 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
         totalAdsUsd,
       },
     },
-    w8_monthlyPL: monthly,
+    w8_monthlyPL: monthlyMasked,
     w13_expense: {
       totalUsd: expenseTotal,
       periodStart: ctx.range.from,
@@ -820,12 +858,12 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
       newProjects,
       teamActivity,
     },
-    w10_gateway: gatewayRows,
+    w10_gateway: gatewayMasked,
     w15_alerts: {
       ...alertBuckets,
       topThree: topAlerts,
     },
-    w11_topProjects: topProjects,
+    w11_topProjects: topProjectsMasked,
     w17_strategyMatrix: matrix,
     dataHealth,
   };
