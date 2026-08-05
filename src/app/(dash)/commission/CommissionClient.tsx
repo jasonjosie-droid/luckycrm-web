@@ -64,7 +64,17 @@ function defaultEarnedMonthNow(): string {
   return `${py}-${String(pm).padStart(2, '0')}`;
 }
 
-export default function CommissionClient({ recent, offerSummary }: { recent: Recent[]; offerSummary: OfferSummary[] }) {
+export default function CommissionClient({
+  recent,
+  offerSummary,
+  // L-4 MED-1 · true for LEADER/FOUNDER/SYSTEM. false → hide manual entry form
+  // (backend already 403s at /api/commission/manual; this just cleans the UX).
+  canManualEntry,
+}: {
+  recent: Recent[];
+  offerSummary: OfferSummary[];
+  canManualEntry: boolean;
+}) {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -259,7 +269,9 @@ export default function CommissionClient({ recent, offerSummary }: { recent: Rec
               User MUST override for net-7 partners (Jason chốt: "chỗ xử lý
               không cần đụng code").
             - Nhận (receivedAt): calendar picker, defaults today.
-            - Trạng thái: dropdown PENDING | APPROVED | DECLINED | RECEIVED. */}
+            - Trạng thái: dropdown PENDING | APPROVED | DECLINED | RECEIVED.
+          MED-1 (2026-08-05) · LEADER+ only. Server 403s otherwise; hide UI too. */}
+      {canManualEntry && (
       <div className="card p-4">
         <h2 className="text-lg font-semibold mb-3">Nhập tay 1 dòng commission</h2>
         <div className="text-xs muted mb-3">
@@ -350,6 +362,7 @@ export default function CommissionClient({ recent, offerSummary }: { recent: Rec
           )}
         </div>
       </div>
+      )}
 
       {/* Google Sheets sync */}
       <div className="card p-4">

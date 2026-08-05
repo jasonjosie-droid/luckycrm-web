@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { requireRole } from '@/lib/auth';
+import { requireRole, getEffectiveRole, hasAtLeast } from '@/lib/auth';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { earnedMonthOf } from '@/lib/analytics/earned-month';
 import CommissionClient from './CommissionClient';
@@ -8,6 +8,13 @@ export const dynamic = 'force-dynamic';
 
 export default async function CommissionPage() {
   const session = await requireRole('MEDIA_BUYER');
+
+  // L-4 MED-1 (2026-08-05) · Manual entry form is LEADER+ only (server enforces
+  // 403 at /api/commission/manual). Compute here and pass down so non-LEADER
+  // simply doesn't see the section — cleaner than showing a form that always
+  // 403s on submit. XLSX/Sheets sync remain MEDIA_BUYER-visible.
+  const { wsRole } = await getEffectiveRole(session);
+  const canManualEntry = session.isSystem || (!!wsRole && hasAtLeast(wsRole, 'LEADER'));
 
   // P-B.3b: scope every commission read to the active workspace. undefined = system
   // 'all' lens (no filter); a number scopes; -1 (no active ws) blocks all — fail-safe.
@@ -80,6 +87,7 @@ export default async function CommissionPage() {
         Import commission từ affiliate network qua XLSX. Auto-detect duplicate. Group theo offer.
       </p>
       <CommissionClient
+        canManualEntry={canManualEntry}
         recent={recent.map((r) => ({
           id: r.id,
           entryDate: r.entryDate,

@@ -3,6 +3,8 @@ import { checkApiRole } from '@/lib/auth';
 import { writeWorkspaceId } from '@/lib/ws-scope';
 import { prisma } from '@/lib/db';
 import { createHash } from 'crypto';
+import { rateLimitCheck, ipFromHeaders } from '@/lib/rate-limit';
+import { visibleCidList } from '@/lib/access';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -37,8 +39,28 @@ type ManualBody = {
 };
 
 export async function POST(req: Request) {
-  const s = await checkApiRole('MEDIA_BUYER');
+  // L-4 MED-1 (2026-08-05) · Manual commission entry writes money numbers +
+  // sets createdById audit — restrict to LEADER+. MEDIA_BUYER/MEMBER can still
+  // import XLSX (that path stays checkApiRole('MEDIA_BUYER')) but not fabricate
+  // one-off rows. See CommissionClient.tsx canManualEntry prop for UI hide.
+  const s = await checkApiRole('LEADER');
   if (s instanceof Response) return s;
+
+  // L-4 FIX-2 (2026-08-05) · Rate limit BEFORE body parse so a spammer can't
+  // burn parse cycles. Key on session.sub AND ip so a single compromised session
+  // from multiple IPs still hits the same bucket, and a single IP with rotating
+  // sessions also gets clamped. 30 writes/60s ≫ any realistic manual-entry pace.
+  const ip = ipFromHeaders(req);
+  const rl = rateLimitCheck(
+    `commission-manual|${s.sub}|${ip}`,
+    { limit: 30, windowMs: 60_000 },
+  );
+  if (!rl.ok) {
+    return NextResponse.json(
+      { ok: false, error: 'rate-limited', resetInSec: Math.ceil(rl.resetIn / 1000) },
+      { status: 429, headers: { 'Retry-After': String(Math.ceil(rl.resetIn / 1000)) } },
+    );
+  }
 
   const body = (await req.json().catch(() => null)) as ManualBody | null;
   if (!body) return NextResponse.json({ ok: false, error: 'invalid-json' }, { status: 400 });
@@ -79,6 +101,26 @@ export async function POST(req: Request) {
   }
 
   const workspaceId = await writeWorkspaceId(s);
+
+  // L-4 FIX-1 (2026-08-05) · IDOR guard — matchedCid must be visible to the
+  // caller under the SAME rules the dashboard uses (visibleAccountsFilter →
+  // visibleCidList). Skipping this lets a compromised LEADER-in-ws-A stamp a
+  // commission row against a CID owned by ws-B, poisoning that ws's rollup.
+  //   visible = null → session has full visibility (SYSTEM or unconstrained
+  //                    LEADER in their ws) → skip guard, LEADER can point at
+  //                    any CID they can see including bịa (guard is anti-IDOR
+  //                    only, NOT a "does CID exist" validator).
+  //   visible = []   → nothing visible → always 403.
+  //   visible = [_]  → 403 unless matchedCid ∈ list.
+  if (matchedCid) {
+    const visible = await visibleCidList(s);
+    if (visible !== null && !visible.includes(matchedCid)) {
+      return NextResponse.json(
+        { ok: false, error: 'cid-not-visible' },
+        { status: 403 },
+      );
+    }
+  }
 
   // Find-or-create offer by (workspaceId, offerName).
   let offer = await prisma.affiliateOffer.findFirst({
@@ -124,6 +166,10 @@ export async function POST(req: Request) {
         status,
         // Explicit user input — never a backfill.
         backfilled: false,
+        // L-4 MED-1 (2026-08-05) · Audit trail — who fabricated this row.
+        // Soft FK pattern (see 7 sibling models in schema.prisma) so deleting
+        // the user does NOT cascade-delete the money row (accounting rule).
+        createdById: s.sub,
       },
     });
     return NextResponse.json({ ok: true, entryId: created.id });

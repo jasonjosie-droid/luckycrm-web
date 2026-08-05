@@ -407,8 +407,8 @@ model GoogleAdsAccount {
   extRawVersion String? // schema tag từ ext (VD "account-store@0.6.0", giúp UI biết layout)
   extRawAt      DateTime?
 
-  createdAt         DateTime                @default(now())
-  updatedAt         DateTime                @updatedAt
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
   campaigns         Campaign[]
   billingSnapshots  BillingSnapshot[]
   statementPeriods  AccountStatementPeriod[]
@@ -552,8 +552,8 @@ model AccountStatementPeriod {
 
   transactions Json?
   // N3 · Non-null closedAt = period locked. rollup.ts + sync-upsert.ts MUST NOT overwrite.
-  closedAt   DateTime?
-  lastSyncAt DateTime  @default(now())
+  closedAt     DateTime?
+  lastSyncAt   DateTime  @default(now())
 
   @@unique([cid, year, month])
   @@index([workspaceId, year, month])
@@ -1170,12 +1170,21 @@ model CommissionEntry {
   status      String    @default("RECEIVED") @db.VarChar(16)
   backfilled  Boolean   @default(false)
 
+  // L-4 MED-1 (2026-08-05) · Audit trail — who fabricated this row via
+  // /api/commission/manual. NULL for XLSX/SHEETS/API imports (they existed
+  // pre-MED-1). Soft FK — no `@relation` — matches 7 sibling patterns in this
+  // schema (ProfitDistribution, MailAssignment, GpmProfile, PrepaidCard,
+  // FundContribution, Expense, CampaignTopup): deleting a User must NOT
+  // cascade-delete money rows (accounting integrity).
+  createdById Int?
+
   @@index([workspaceId, entryDate])
   @@index([affiliateOfferId, entryDate])
   @@index([matchedCid])
   @@index([gatewayType])
   @@index([workspaceId, earnedMonth])
   @@index([status])
+  @@index([createdById])
 }
 
 model CampaignOfferMap {
