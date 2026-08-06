@@ -18,6 +18,7 @@ type AccountLike = {
   billingDate?: string | null;
   billingRemainingDays?: number | null;
   lastSyncAt?: Date | null;
+  computedStatus?: string | null;
 };
 
 type CampaignLike = {
@@ -76,6 +77,13 @@ export function ruleAccountStatus(a: AccountLike): AlertCandidate | null {
 }
 
 export function ruleAccountNotSynced(a: AccountLike & { lastSyncAt?: Date | null }): AlertCandidate | null {
+  // money-backlog · M1 (2026-08-07) — bỏ qua tài khoản đã huỷ / deactivate.
+  // Google Ads không cho fetch nữa nên "chưa sync" là chuyện đương nhiên, không
+  // phải sự cố. Trên prod 35 CID DEACTIVE → nếu không bỏ qua sẽ đẻ 35 alert rác
+  // mỗi lần cron chạy.
+  const cs = (a.computedStatus || '').toUpperCase();
+  if (cs === 'CANCELLED' || cs === 'CANCELED' || cs === 'DEACTIVE' || cs === 'DEACTIVATED') return null;
+
   if (!a.lastSyncAt) return null;
   const ageMs = Date.now() - new Date(a.lastSyncAt).getTime();
   if (ageMs < 60 * 60 * 1000) return null;

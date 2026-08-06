@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-06T17:13:55+07:00",
-  "gitSha": "24680c6",
+  "generatedAt": "2026-08-06T19:58:10+07:00",
+  "gitSha": "3253249",
   "counts": {
     "pages": 67,
-    "apiRoutes": 172,
+    "apiRoutes": 173,
     "models": 86,
-    "libs": 147,
+    "libs": 148,
     "navItems": 52,
     "lppFiles": 111,
     "lppBackground": 26,
@@ -13,7 +13,7 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 1,
-    "drift": 251
+    "drift": 252
   },
   "pages": [
     {
@@ -849,6 +849,14 @@
         "POST",
         "PATCH",
         "DELETE"
+      ]
+    },
+    {
+      "path": "/api/cron/alerts",
+      "file": "src/app/api/cron/alerts/route.ts",
+      "hash": "26db9031",
+      "methods": [
+        "GET"
       ]
     },
     {
@@ -2697,13 +2705,18 @@
     },
     {
       "path": "src/lib/alerts/engine.ts",
-      "loc": 121,
-      "hash": "d1afc49f"
+      "loc": 153,
+      "hash": "f9c2727a"
+    },
+    {
+      "path": "src/lib/alerts/lifecycle.ts",
+      "loc": 134,
+      "hash": "2a49f519"
     },
     {
       "path": "src/lib/alerts/rules.ts",
-      "loc": 159,
-      "hash": "938eb7ff"
+      "loc": 167,
+      "hash": "723f8138"
     },
     {
       "path": "src/lib/analytics/avg-commission-per-day.ts",
@@ -4897,6 +4910,12 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/crawler-tokens",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/cron/alerts",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {

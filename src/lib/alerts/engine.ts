@@ -4,6 +4,15 @@ import { notifyAlertCreated } from '../notifications';
 import { emitEvent } from '../event-bus';
 import { serialize } from '../prisma-serialized';
 import * as rules from './rules';
+import {
+  STATE_TYPES_ACCOUNT,
+  STATE_TYPES_CAMPAIGN,
+  campaignKey,
+  resolveClearedForAccount,
+} from './lifecycle';
+
+const STATE_ACCOUNT_SET: Set<string> = new Set(STATE_TYPES_ACCOUNT);
+const STATE_CAMPAIGN_SET: Set<string> = new Set(STATE_TYPES_CAMPAIGN);
 
 export type EvalContext = {
   cid: string;
@@ -54,16 +63,39 @@ export async function evaluateAccount(accountId: number, ctx: EvalContext) {
   await Promise.allSettled(
     candidates.map((cand) => upsertAndDispatch(cand, account.projectId)),
   );
+
+  // money-backlog · M1 (2026-08-07) — auto-resolve alert TRẠNG THÁI đã hết điều kiện.
+  // Gom loại/khoá campaign từ candidates vừa bắn cho CID này, rồi resolve mọi
+  // alert TRẠNG THÁI OPEN không nằm trong tập đó.
+  //
+  // 🟥 ACCOUNT_NOT_SYNCED KHÔNG do evaluateAccount sinh (chỉ evaluateAllAccountsForStaleness
+  //    sinh), nên nó LUÔN bị resolve mỗi lần sync xong CID này. ĐÚNG THIẾT KẾ:
+  //    account vừa sync xong = "hết cũ", cron /api/cron/alerts sẽ sinh lại sau 1h
+  //    nếu vẫn chưa sync mới. Đừng "sửa" bằng cách bỏ ACCOUNT_NOT_SYNCED khỏi
+  //    STATE_TYPES_ACCOUNT — làm vậy sẽ mất auto-resolve cho luồng cron.
+  const firedAccountTypes = new Set<string>();
+  const firedCampaignKeys = new Set<string>();
+  for (const c of candidates) {
+    if (STATE_ACCOUNT_SET.has(c.type)) firedAccountTypes.add(c.type);
+    else if (STATE_CAMPAIGN_SET.has(c.type)) firedCampaignKeys.add(campaignKey(c.type, c.relatedCampaignId ?? null));
+  }
+  await resolveClearedForAccount(account.cid, firedAccountTypes, firedCampaignKeys);
+  // KHÔNG dispatch Telegram / notifyAlertCreated ở đây (D3 · đóng là tin tốt).
+
   return candidates;
 }
 
 export async function evaluateAllAccountsForStaleness() {
   const accounts = await prisma.googleAdsAccount.findMany({
-    select: { id: true, cid: true, lastSyncAt: true, projectId: true },
+    select: { id: true, cid: true, lastSyncAt: true, projectId: true, computedStatus: true },
   });
   const created: rules.AlertCandidate[] = [];
   for (const a of accounts) {
-    const cand = rules.ruleAccountNotSynced({ cid: a.cid, lastSyncAt: a.lastSyncAt });
+    // money-backlog · M1 · truyền computedStatus vào để rule tự bỏ qua CANCELLED/DEACTIVE
+    // (tài khoản đã huỷ/deactivate thì RPC không fetch được nữa, "không sync" là
+    // chuyện đương nhiên chứ không phải sự cố → 35 CID DEACTIVE sẽ đẻ 35 alert
+    // rác nếu bỏ qua).
+    const cand = rules.ruleAccountNotSynced({ cid: a.cid, lastSyncAt: a.lastSyncAt, computedStatus: a.computedStatus });
     if (cand) {
       created.push(cand);
       await upsertAndDispatch(cand, a.projectId);
