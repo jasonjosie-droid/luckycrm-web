@@ -17,7 +17,7 @@ const cwd = process.cwd();
 const taxonomySrc  = readFileSync(resolve(cwd, 'src/lib/fees-taxonomy.ts'), 'utf8');
 const syncSrc      = readFileSync(resolve(cwd, 'src/lib/sync-upsert.ts'), 'utf8');
 const schemaSrc    = readFileSync(resolve(cwd, 'prisma/schema.prisma'), 'utf8');
-const migrationSrc = readFileSync(resolve(cwd, 'prisma/migrations/20260807000000_money_m3_fees_breakdown_threshold/migration.sql'), 'utf8');
+const migrationSrc = readFileSync(resolve(cwd, 'prisma/migrations/20260807000000_money_m3_fees_breakdown_threshold_usd/migration.sql'), 'utf8');
 
 function stripComments(s) {
   return s.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
@@ -30,12 +30,19 @@ if (/TAX_RE = \/\\b\(VAT\|GST\|IVA\|DST\|Sales Tax\|Consumption Tax\|Tax\)\\b\/i
   ok('TAX_RE bắt VAT|GST|IVA|DST|Sales Tax|Consumption Tax|Tax với \\b word boundary + case-insensitive');
 else bad('TAX_RE regex sai signature — kiểm token set + word boundary');
 
-// ─── [2] Schema · 3 cột mới + xoá comment sai ──────────────────
-console.log('\n▪ [2] schema.prisma · 3 cột mới + xoá comment sai');
-for (const col of ['feesBreakdownJson', 'thresholdAmount', 'thresholdAmountUsd']) {
+// ─── [2] Schema · 2 cột mới (M3-b đính chính) + xoá comment sai ──
+// M3-b (2026-08-07): thresholdAmount/*Usd bị rút vì trùng paymentThresholdAmount
+// (đã có sẵn schema:335). Chỉ giữ feesBreakdownJson + paymentThresholdAmountUsd.
+console.log('\n▪ [2] schema.prisma · 2 cột mới + xoá comment sai');
+for (const col of ['feesBreakdownJson', 'paymentThresholdAmountUsd']) {
   if (new RegExp(`${col}\\s+`).test(schemaSrc)) ok(`schema có ${col}`);
   else bad(`schema THIẾU ${col}`);
 }
+// Sau M3-b, thresholdAmount ĐƠN (không tiền tố payment) KHÔNG được xuất hiện.
+if (!/\bthresholdAmount\s+Decimal/.test(schemaSrc)) ok('schema KHÔNG còn cột thresholdAmount đơn (M3-b rút)');
+else bad('schema VẪN CÓ cột thresholdAmount — M3-b sót');
+if (!/\bthresholdAmountUsd\s+Decimal/.test(schemaSrc)) ok('schema KHÔNG còn cột thresholdAmountUsd đơn (M3-b rút)');
+else bad('schema VẪN CÓ cột thresholdAmountUsd — M3-b sót');
 // Comment sai KHÔNG được còn trong file (kể cả nội dung nguyên bản của công thức
 // ngược "paymentsTotal - taxAmount - feeAmount"). DoD grep phải RỖNG.
 if (!/paymentsTotal - taxAmount/.test(schemaSrc)) ok('schema.prisma KHÔNG còn công thức ngược "paymentsTotal - taxAmount"');
@@ -44,23 +51,29 @@ if (!/paymentsTotal = totalAds/.test(schemaSrc)) ok('schema.prisma KHÔNG còn �
 else bad('schema.prisma VẪN CÓ "paymentsTotal = totalAds"');
 
 // ─── [3] Migration · chỉ ADD COLUMN, 0 DROP, 0 NOT NULL, 0 DEFAULT ─
+// M3-b: kỳ vọng đúng 2 ADD COLUMN (feesBreakdownJson · paymentThresholdAmountUsd).
 console.log('\n▪ [3] migration.sql · chỉ ADD COLUMN');
 {
   const addCount = (migrationSrc.match(/ADD COLUMN/g) || []).length;
   const dropCount = (migrationSrc.match(/\bDROP\b/g) || []).length;
   const notNullCount = (migrationSrc.match(/NOT NULL/g) || []).length;
   const defaultCount = (migrationSrc.match(/\bDEFAULT\b/g) || []).length;
-  (addCount === 3) ? ok(`ADD COLUMN đúng 3 lần (=${addCount})`) : bad(`ADD COLUMN ${addCount} lần (kỳ vọng 3)`);
+  (addCount === 2) ? ok(`ADD COLUMN đúng 2 lần (=${addCount})`) : bad(`ADD COLUMN ${addCount} lần (kỳ vọng 2)`);
   (dropCount === 0) ? ok('0 DROP') : bad(`${dropCount} DROP — phải RỖNG`);
   (notNullCount === 0) ? ok('0 NOT NULL') : bad(`${notNullCount} NOT NULL — phải RỖNG`);
   (defaultCount === 0) ? ok('0 DEFAULT') : bad(`${defaultCount} DEFAULT — phải RỖNG`);
+  // Xác nhận cột đúng nội dung
+  if (/feesBreakdownJson/.test(migrationSrc)) ok('migration chứa feesBreakdownJson');
+  else bad('migration THIẾU feesBreakdownJson');
+  if (/paymentThresholdAmountUsd/.test(migrationSrc)) ok('migration chứa paymentThresholdAmountUsd');
+  else bad('migration THIẾU paymentThresholdAmountUsd');
 }
 
 // ─── [4] sync-upsert · import + wiring ───────────────────────────
 console.log('\n▪ [4] sync-upsert.ts · import + nối đường ghi');
 if (/from ['"]\.\/fees-taxonomy['"]/.test(syncSrc)) ok('sync-upsert.ts import fees-taxonomy');
 else bad('sync-upsert.ts KHÔNG import fees-taxonomy');
-for (const marker of ['classifyFee(', 'isKnownLabel(', 'm3TaxNative', 'm3FeeNative', 'feesBreakdownJson', 'thresholdAmount', 'INV-C']) {
+for (const marker of ['classifyFee(', 'isKnownLabel(', 'm3TaxNative', 'm3FeeNative', 'feesBreakdownJson', 'paymentThresholdAmountUsd', 'INV-C']) {
   if (syncSrc.includes(marker)) ok(`sync-upsert có marker: ${marker}`);
   else bad(`sync-upsert THIẾU marker: ${marker}`);
 }

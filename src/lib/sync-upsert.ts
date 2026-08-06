@@ -28,12 +28,14 @@ async function computeUsdFrozen(args: {
     paymentsGross?: number | null;
     paymentsRefunded?: number | null;
     // money-backlog · M3 (2026-08-07) — tách feesTotal → taxAmount + feeAmount
-    // theo classifyFee(), + threshold từ acc.paymentThresholdAmount (đã có sẵn).
-    // Cả 3 nullable/additive; ext bản cũ không có feesBreakdown → tax/fee = null,
-    // graceful degradation (fetch-data.ts đã có fallback dùng feesTotalUsd).
+    // theo classifyFee(). M3-b (đính chính): threshold KHÔNG dùng cột mới —
+    // paymentThresholdAmount (native) đã có sẵn từ trước, chỉ thêm USD frozen
+    // counterpart. Cả 3 nullable/additive; ext bản cũ không có feesBreakdown →
+    // tax/fee = null, graceful degradation (fetch-data.ts đã có fallback dùng
+    // feesTotalUsd).
     taxAmount?: number | null;
     feeAmount?: number | null;
-    thresholdAmount?: number | null;
+    paymentThresholdAmount?: number | null;
   };
 }): Promise<Record<string, unknown>> {
   const { currency, extensionRate, native } = args;
@@ -112,10 +114,12 @@ async function computeUsdFrozen(args: {
     paymentsRefundedUsd: mul(native.paymentsRefunded ?? null),
     // money-backlog · M3 (2026-08-07) — USD frozen cho tax/fee/threshold.
     // Cùng cơ chế: nhân convRateUsd cùng lúc với các cột khác, giữ nguyên dấu.
-    // native null → USD null (graceful — ext bản cũ chưa gửi feesBreakdown/threshold).
-    taxAmountUsd:        mul(native.taxAmount ?? null),
-    feeAmountUsd:        mul(native.feeAmount ?? null),
-    thresholdAmountUsd:  mul(native.thresholdAmount ?? null),
+    // native null → USD null (graceful — ext bản cũ chưa gửi feesBreakdown).
+    // M3-b: cột `paymentThresholdAmountUsd` (khác `thresholdAmountUsd` trong M3
+    // đã rút) — đồng hành với `paymentThresholdAmount` native (schema:335).
+    taxAmountUsd:                 mul(native.taxAmount ?? null),
+    feeAmountUsd:                 mul(native.feeAmount ?? null),
+    paymentThresholdAmountUsd:    mul(native.paymentThresholdAmount ?? null),
   };
 }
 
@@ -467,12 +471,13 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         rawFeesBreakdown && rawFeesBreakdown.length > 0
           ? (rawFeesBreakdown as unknown as object)
           : null;
-      // Threshold: nguồn `acc.paymentThresholdAmount` — LPP transactions-details
-      // extractThreshold() đi qua account-list.js:140 → asRow.threshold → merge
-      // vào acc.paymentThresholdAmount ở sync-client.js:141 (đã có TRƯỚC M3).
-      // Cột mới `thresholdAmount` cùng số + USD frozen counterpart. Backward-compat:
-      // cột cũ `paymentThresholdAmount` giữ nguyên (line 441 bên dưới).
-      const m3ThresholdNative = num(acc.paymentThresholdAmount);
+      // Threshold: đọc `acc.paymentThresholdAmount` (đã ghi ở line 499 bên dưới
+      // — LPP transactions-details.extractThreshold() → account-list.js:140 →
+      // asRow.threshold → sync-client.js:141 → acc.paymentThresholdAmount, tuyến
+      // đã hoạt động từ v1.0.x). M3-b (đính chính): KHÔNG dùng cột mới —
+      // paymentThresholdAmount (schema:335) đã có sẵn. Chỉ thêm bạn đồng hành
+      // USD frozen `paymentThresholdAmountUsd` (schema:340).
+      const m3PaymentThresholdNative = num(acc.paymentThresholdAmount);
 
       const accountData: Record<string, unknown> = {
         accountName: str(acc.accountName),
@@ -531,14 +536,14 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         otherCost:        num(ba?.otherCost),
         paymentsGross:    normalizePaymentsSign(num(ba?.paymentsGross)),
         paymentsRefunded: normalizePaymentsSign(num(ba?.paymentsRefunded)),
-        // money-backlog · M3 (2026-08-07) — 4 field additive/nullable.
+        // money-backlog · M3 (2026-08-07) — 3 field additive/nullable.
         // taxAmount + feeAmount tách từ feesBreakdown (fees-taxonomy.ts).
         // feesBreakdownJson lưu nguyên mảng RPC root[14] để audit.
-        // thresholdAmount COPY từ paymentThresholdAmount — cùng số, thêm USD counterpart.
+        // M3-b: threshold KHÔNG cần cột mới — paymentThresholdAmount đã ghi ở
+        // line 499 bên trên; paymentThresholdAmountUsd sinh trong computeUsdFrozen.
         taxAmount:          m3TaxNative,
         feeAmount:          m3FeeNative,
         feesBreakdownJson:  m3FeesBreakdownJson,
-        thresholdAmount:    m3ThresholdNative,
         periodYear: num(ba?.period?.year),
         periodMonth: num(ba?.period?.month),
         // billings-usd (2026-08-02) — historical USD lock at sync time.
@@ -560,9 +565,10 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
             paymentsGross:    normalizePaymentsSign(num(ba?.paymentsGross)),
             paymentsRefunded: normalizePaymentsSign(num(ba?.paymentsRefunded)),
             // money-backlog · M3 (2026-08-07) — feed 3 native cho USD frozen.
-            taxAmount:       m3TaxNative,
-            feeAmount:       m3FeeNative,
-            thresholdAmount: m3ThresholdNative,
+            // M3-b: paymentThresholdAmount (đã có ở acc từ v1.0.x), KHÔNG cột mới.
+            taxAmount:              m3TaxNative,
+            feeAmount:              m3FeeNative,
+            paymentThresholdAmount: m3PaymentThresholdNative,
           },
         })),
         minSpendBudget: num(item.minSpendBudget),

@@ -333,6 +333,11 @@ model GoogleAdsAccount {
   paymentMethodLast4     String?
   paymentStatus          String?
   paymentThresholdAmount Decimal?    @db.Decimal(18, 6)
+  // money-backlog · M3-b (2026-08-07) — USD counterpart cho paymentThresholdAmount
+  // đã có sẵn. Frozen tại sync time cùng cơ chế với spendTotalUsd/feesTotalUsd
+  // (nhân convRateUsd trong computeUsdFrozen). KHÔNG rename cột native — giữ
+  // backward-compat cho reader hiện tại.
+  paymentThresholdAmountUsd Decimal? @db.Decimal(18, 6)
   nextPaymentDate        String?
   lastPaymentDate        String?
   lastPaymentAmount      Decimal?    @db.Decimal(18, 6)
@@ -394,17 +399,15 @@ model GoogleAdsAccount {
   feeAmount           Decimal?    @db.Decimal(18, 6)
   taxAmountUsd        Decimal?    @db.Decimal(18, 6)
   feeAmountUsd        Decimal?    @db.Decimal(18, 6)
-  // money-backlog · M3 (2026-08-07 · PLAN §3-M3 · D9/D12). Additive/nullable.
-  //   feesBreakdownJson  = mảng nguyên [{label, amount, description}] từ RPC
-  //                        root[14]. Audit + tách thuế theo quốc gia.
-  //   thresholdAmount    = ngưỡng thanh toán postpay (VCC billing threshold).
-  //                        Đã có `paymentThresholdAmount` từ trước ghi cùng số
-  //                        (nguồn extractThreshold trong LPP transactions-details.js);
-  //                        cột này thêm USD frozen counterpart.
-  //   thresholdAmountUsd = thresholdAmount × convRateUsd (frozen at write time).
+  // money-backlog · M3 (2026-08-07 · PLAN §3-M3 · D9). Additive/nullable.
+  //   feesBreakdownJson = mảng nguyên [{label, amount, description}] từ RPC
+  //                       root[14]. Audit + tách thuế theo quốc gia.
+  // M3-b (đính chính): threshold KHÔNG cần cột mới — `paymentThresholdAmount`
+  // (line 335) đã có sẵn, sync-client.js:141 ghi bình thường từ v1.0.x. M3-b
+  // chỉ thêm `paymentThresholdAmountUsd` ngay dưới cột native (line 336) để
+  // đồng hành USD frozen. Xoá cột trùng `thresholdAmount`/`thresholdAmountUsd`
+  // trước khi migration apply prod.
   feesBreakdownJson   Json?
-  thresholdAmount     Decimal?    @db.Decimal(18, 6)
-  thresholdAmountUsd  Decimal?    @db.Decimal(18, 6)
   // money/B2 (2026-08-06 · CANON §2c/§4/§4c · B15/B13).
   // otherCost = root[9] · GỘP vào Total Ads (không tách UI). Xem CANON §4.
   // paymentsGross / paymentsRefunded — trị tuyệt đối; INV-B verify server-side.
