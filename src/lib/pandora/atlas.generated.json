@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-06T23:01:47+07:00",
-  "gitSha": "df2013d",
+  "generatedAt": "2026-08-06T23:42:35+07:00",
+  "gitSha": "4c0ff82",
   "counts": {
     "pages": 67,
-    "apiRoutes": 173,
+    "apiRoutes": 174,
     "models": 86,
-    "libs": 150,
+    "libs": 151,
     "navItems": 52,
     "lppFiles": 111,
     "lppBackground": 26,
@@ -13,7 +13,7 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 1,
-    "drift": 252
+    "drift": 253
   },
   "pages": [
     {
@@ -269,7 +269,7 @@
     {
       "href": "/settings/discovery-schedule",
       "file": "src/app/(dash)/settings/discovery-schedule/page.tsx",
-      "hash": "06cd689e"
+      "hash": "36f0815e"
     },
     {
       "href": "/settings/feature-access",
@@ -919,6 +919,14 @@
       ]
     },
     {
+      "path": "/api/cron/tick",
+      "file": "src/app/api/cron/tick/route.ts",
+      "hash": "76bd76ea",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
       "path": "/api/currency-rate",
       "file": "src/app/api/currency-rate/route.ts",
       "hash": "45a97aae",
@@ -1451,7 +1459,7 @@
     {
       "path": "/api/schedule",
       "file": "src/app/api/schedule/route.ts",
-      "hash": "7d199387",
+      "hash": "95baccd3",
       "methods": [
         "GET",
         "POST"
@@ -2975,8 +2983,13 @@
     },
     {
       "path": "src/lib/cron/dispatcher.ts",
-      "loc": 91,
-      "hash": "e88e4407"
+      "loc": 205,
+      "hash": "f1f65d91"
+    },
+    {
+      "path": "src/lib/cron/job-registry.ts",
+      "loc": 89,
+      "hash": "9e827d2a"
     },
     {
       "path": "src/lib/cron/secret.ts",
@@ -4968,6 +4981,12 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/cron/rollup",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/cron/tick",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {

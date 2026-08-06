@@ -5,7 +5,7 @@
 import { NextResponse } from 'next/server';
 import { getSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { checkCrawlApiRole } from '@/lib/access/crawler-gate';
-import { CRAWLER_PLATFORMS } from '@/lib/crawlers/registry';
+import { isKnownJobKey, listJobKeys } from '@/lib/cron/job-registry';
 import { prisma } from '@/lib/db';
 
 export const runtime = 'nodejs';
@@ -33,11 +33,15 @@ export async function POST(req: Request) {
   if (!platform || !['manual', 'daily', 'weekly'].includes(cadence)) {
     return NextResponse.json({ ok: false, error: 'invalid cadence' }, { status: 400 });
   }
-  // Chống zombie schedule cho platform không tồn tại — cron sẽ tick nhưng không có crawler.
-  if (!(CRAWLER_PLATFORMS as readonly string[]).includes(platform)) {
+  // money-backlog · M6 (2026-08-07 · D13) — mở rộng cho jobKey ngoài crawler.
+  // Trước M6: chỉ CRAWLER_PLATFORMS được phép ⇒ không đăng ký được 'alerts'.
+  // Sau M6: mọi jobKey ∈ JOB_REGISTRY được phép (bao gồm CRAWLER_PLATFORMS +
+  // system jobs như 'alerts'). Cột DB `platform` giữ nguyên (không rename) —
+  // chỉ đổi cách hiểu thành `jobKey`, 0 migration.
+  if (!isKnownJobKey(platform)) {
     return NextResponse.json({
-      ok: false, error: 'unknown platform',
-      allowed: CRAWLER_PLATFORMS,
+      ok: false, error: 'unknown jobKey',
+      allowed: listJobKeys(),
     }, { status: 400 });
   }
   const hourUtc = body.hourUtc == null ? null : Math.max(0, Math.min(23, Number(body.hourUtc)));
