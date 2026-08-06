@@ -499,9 +499,23 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         paymentStatus: str(acc.paymentStatus),
         paymentThresholdAmount: num(acc.paymentThresholdAmount),
         nextPaymentDate: str(acc.nextPaymentDate),
-        lastPaymentDate: str(acc.lastPaymentDate),
-        lastPaymentAmount: num(acc.lastPaymentAmount),
-        lastPaymentType: str(acc.lastPaymentType),
+        // money-backlog · M3-c (2026-08-07) — chặn null-clobber cho 3 cột "Last Pay".
+        // cleanData (line ~598-601) chỉ lọc `undefined`, KHÔNG lọc `null`. `str()`
+        // (:222-224) và `num()` (:209-213) trả `null` khi acc.X là undefined.
+        // ⇒ Kỳ không có payment thoả filter (VD kỳ im lặng của postpay đang chờ
+        //   ngưỡng — CID 708 T7/2026 payments=0) trước đây sẽ ghi đè cột về NULL,
+        //   xoá dữ liệu tốt của kỳ trước → cột "Last Pay" trống hàng loạt.
+        // Trước M3-c: ext dùng lastTx (mọi kỳ có ít nhất 1 tx) → bẫy chưa lộ.
+        // Sau v1.0.214: ext dùng lastPayment (có thể null) → BẮT BUỘC vá cùng lúc.
+        // Semantic sau vá: cột "Last Pay" mang nghĩa "lần thanh toán gần nhất
+        // TỪNG thấy", đơn điệu, không bao giờ mất dữ liệu.
+        //
+        // 🟥 CHỈ áp `?? undefined` cho 3 dòng này. KHÔNG áp cho field khác —
+        // nhiều field (VD paymentDeclinedAt, closedAt tương lai) CẦN xoá về null
+        // khi rule không còn.
+        lastPaymentDate:   str(acc.lastPaymentDate) ?? undefined,
+        lastPaymentAmount: num(acc.lastPaymentAmount) ?? undefined,
+        lastPaymentType:   str(acc.lastPaymentType) ?? undefined,
         paymentDeclinedAt: str(acc.paymentDeclinedAt),
         paymentWarning: str(acc.paymentWarning),
         currentMonthNetCost: num(acc.currentMonthNetCost),

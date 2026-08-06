@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-06T22:40:40+07:00",
-  "gitSha": "14da17b",
+  "generatedAt": "2026-08-06T23:01:47+07:00",
+  "gitSha": "df2013d",
   "counts": {
     "pages": 67,
     "apiRoutes": 173,
@@ -3275,8 +3275,8 @@
     },
     {
       "path": "src/lib/sync-upsert.ts",
-      "loc": 1113,
-      "hash": "32817edc"
+      "loc": 1127,
+      "hash": "8d1a7e7e"
     },
     {
       "path": "src/lib/telegram.ts",
@@ -3553,7 +3553,7 @@
     {
       "path": "src/config.js",
       "loc": 95,
-      "hash": "962c0223"
+      "hash": "ab08b4a6"
     },
     {
       "path": "src/content/account-detector.js",
@@ -3822,8 +3822,8 @@
     },
     {
       "path": "src/lib/sync-client.js",
-      "loc": 532,
-      "hash": "7f87b11e"
+      "loc": 566,
+      "hash": "44004f0c"
     },
     {
       "path": "src/lib/tier2-mode.js",
