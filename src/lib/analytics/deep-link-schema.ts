@@ -28,7 +28,7 @@ export type TabSlug =
 // --- Per-tab whitelists (values from PLAN §7.2 / DATA_CONTRACT §3) --------
 
 const GATEWAYS = ['PAYPAL', 'WISE', 'PAYONEER', 'CRYPTO', 'UNKNOWN'] as const;
-const CID_RISK_STATUS = ['ACTIVE', 'LIMITED', 'SUSPENDED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'risk'] as const;
+const CID_RISK_STATUS = ['ACTIVE', 'LIMITED', 'SUSPENDED', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'risk'] as const;
 const PRIORITY = ['HIGH', 'MED', 'LOW'] as const;
 const TP_MODE = ['agg', 'detail'] as const;
 const ORDER = ['asc', 'desc'] as const;

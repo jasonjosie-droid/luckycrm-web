@@ -11,6 +11,7 @@ import { fmtUsd, fmtNative } from '../../format';
 const STATUS_DOT: Record<string, string> = {
   LIMITED:   'bg-dash-bad',
   SUSPENDED: 'bg-dash-bad',
+  CANCELLED: 'bg-dash-bad',
   PAUSED:    'bg-dash-warn',
   LOW_BAL:   'bg-dash-warn',
   DEACTIVE:  'bg-dash-muted',
@@ -18,6 +19,7 @@ const STATUS_DOT: Record<string, string> = {
 const STATUS_TEXT: Record<string, string> = {
   LIMITED:   'text-dash-bad',
   SUSPENDED: 'text-dash-bad',
+  CANCELLED: 'text-dash-bad',
   PAUSED:    'text-dash-warn',
   LOW_BAL:   'text-dash-warn',
   DEACTIVE:  'text-dash-muted',

@@ -34,7 +34,7 @@ function maskEmailForRole(email: string | null | undefined, isMember: boolean): 
   return `${head}${'*'.repeat(Math.max(3, local.length - 3))}${tail}@${domain}`;
 }
 
-const RISK_STATUSES = ['LIMITED', 'SUSPENDED', 'LOW_BAL', 'PAUSED', 'DEACTIVE'];
+const RISK_STATUSES = ['LIMITED', 'SUSPENDED', 'CANCELLED', 'LOW_BAL', 'PAUSED', 'DEACTIVE'];
 
 export default async function CidRiskPage({ searchParams }: PgProps) {
   const session = await requireSession();
@@ -122,6 +122,8 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
   function riskReason(status: string | null | undefined, balUsd: number | null): string {
     const s = (status || '').toUpperCase();
     if (s === 'SUSPENDED') return 'Account bị Google đình chỉ';
+    // CANON §4c · nhãn "Đã huỷ (chờ hoàn)" — không dùng "bị khoá" vì chủ động.
+    if (s === 'CANCELLED') return 'Account đã huỷ · chờ hoàn tiền';
     if (s === 'LIMITED') return 'Account bị giới hạn budget';
     if (s === 'PAUSED') return 'Campaign paused chủ động';
     if (s === 'DEACTIVE') return 'Account deactivated';
@@ -229,6 +231,7 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
 function StatusChip({ status }: { status: string }) {
   const s = status.toUpperCase();
   const cls = s === 'SUSPENDED' ? 'border-rose-300 bg-rose-50 text-rose-800'
+    : s === 'CANCELLED' ? 'border-fuchsia-300 bg-fuchsia-50 text-fuchsia-800'
     : s === 'LIMITED' || s === 'PAUSED' ? 'border-amber-300 bg-amber-50 text-amber-800'
     : s === 'LOW_BAL' ? 'border-orange-300 bg-orange-50 text-orange-800'
     : s === 'DEACTIVE' ? 'border-zinc-300 bg-zinc-100 text-zinc-700'
@@ -241,7 +244,7 @@ function StatusChip({ status }: { status: string }) {
 }
 
 function FiltersRow({ status, currency }: { status: string; currency: string }) {
-  const STATUSES = ['risk', 'LIMITED', 'SUSPENDED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'ACTIVE'];
+  const STATUSES = ['risk', 'LIMITED', 'SUSPENDED', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'ACTIVE'];
   return (
     <div className="flex items-center gap-2 flex-wrap text-xs">
       <span className="text-dash-muted">Status:</span>

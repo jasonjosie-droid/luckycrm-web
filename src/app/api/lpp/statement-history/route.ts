@@ -34,6 +34,10 @@ type BillingAccounting = {
   feesTotal?: unknown;
   paymentsTotal?: unknown;
   endingBalance?: unknown;
+  // money/B2 (2026-08-06 · CANON §2c/§4c · B15/B13) — additive nullable.
+  otherCost?: unknown;
+  paymentsGross?: unknown;
+  paymentsRefunded?: unknown;
 };
 
 type Item = {
@@ -168,6 +172,11 @@ export async function POST(req: Request) {
     const feesTotal       = num(ba.feesTotal);
     const paymentsTotal   = normalizePaymentsSign(num(ba.paymentsTotal));
     const endingBalance   = num(ba.endingBalance);
+    // money/B2 (2026-08-06). otherCost KHÔNG đổi dấu (chi phí dương).
+    // gross/refunded trị-tuyệt-đối ở parser + normalize để phòng ext bản khác.
+    const otherCost        = num(ba.otherCost);
+    const paymentsGross    = normalizePaymentsSign(num(ba.paymentsGross));
+    const paymentsRefunded = normalizePaymentsSign(num(ba.paymentsRefunded));
 
     // N5 · Freeze rate at write time based on account currency. Uses Wise
     // cache (10min in-mem) so a 300-item batch does ~1 call per currency.
@@ -189,6 +198,7 @@ export async function POST(req: Request) {
           accountId: account.id,
           workspaceId: account.workspaceId,
           startingBalance, spendTotal, adjustmentTotal, feesTotal, paymentsTotal, endingBalance,
+          otherCost, paymentsGross, paymentsRefunded,
           convRateUsd: rate, convRateAt: rateAt, spendTotalUsd,
           transactions: transactionsJson === null ? undefined : (transactionsJson as object),
           lastSyncAt: new Date(),
@@ -198,12 +208,32 @@ export async function POST(req: Request) {
           workspaceId: account.workspaceId,
           cid, year: y, month: m,
           startingBalance, spendTotal, adjustmentTotal, feesTotal, paymentsTotal, endingBalance,
+          otherCost, paymentsGross, paymentsRefunded,
           convRateUsd: rate, convRateAt: rateAt, spendTotalUsd,
           transactions: transactionsJson === null ? undefined : (transactionsJson as object),
           lastSyncAt: new Date(),
         },
       });
       written++;
+
+      // CANON §4c B13 · INV-B: |gross − refunded| === |paymentsTotal| (±0.01).
+      // Ext bản cũ không gửi gross/refunded → cả hai null → skip verify.
+      if (paymentsGross != null && paymentsRefunded != null && paymentsTotal != null) {
+        const lhs = paymentsGross - paymentsRefunded;
+        const rhs = Math.abs(paymentsTotal);
+        if (Math.abs(lhs - rhs) > 0.01) {
+          await prisma.syncLog.create({
+            data: {
+              source: 'money-b2-inv-b',
+              deviceId: `cid-${cid}-period-${y}-${m}`,
+              cid,
+              status: 'warning',
+              errorMessage: `INV-B lệch (backfill) tại (${cid},${y}-${m}): gross=${paymentsGross} refunded=${paymentsRefunded} → ${lhs} ≠ |paymentsTotal|=${rhs}.`,
+              recordsReceived: 0,
+            },
+          }).catch(() => {});
+        }
+      }
     } catch (err) {
       errors.push(`upsert ${cid} ${y}-${m}: ${String((err as Error).message).slice(0, 120)}`);
     }

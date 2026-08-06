@@ -53,7 +53,9 @@ export async function POST(req: Request) {
     const accounts = await prisma.googleAdsAccount.findMany({ where: { cid: { in: allowedCids } } });
     for (const a of accounts) {
       let computed = 'OK';
-      if (a.status === 'SUSPENDED') computed = 'SUSPENDED';
+      // CANON §4c · 2026-08-06: CANCELLED không hạ về SUSPENDED (xem cid.ts).
+      if (a.status === 'CANCELLED' || a.status === 'CANCELED') computed = 'CANCELLED';
+      else if (a.status === 'SUSPENDED') computed = 'SUSPENDED';
       else if (a.status === 'LIMITED') computed = 'LIMITED';
       else if (a.paymentStatus === 'PAYMENT_ISSUE') computed = 'PAYMENT_ISSUE';
       else if (a.billingRemainingDays != null && a.billingRemainingDays <= 5 && a.billingRemainingDays >= 0) computed = 'PAYMENT_DUE_SOON';

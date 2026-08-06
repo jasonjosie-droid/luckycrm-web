@@ -2,10 +2,10 @@
 
 type Option = { id: number; name: string; code?: string };
 
-const STATUS = ['', 'OK', 'PAYMENT_DUE_SOON', 'PAYMENT_ISSUE', 'SUSPENDED', 'LIMITED', 'NO_DATA', 'SYNC_ERROR'];
+const STATUS = ['', 'OK', 'PAYMENT_DUE_SOON', 'PAYMENT_ISSUE', 'SUSPENDED', 'CANCELLED', 'LIMITED', 'NO_DATA', 'SYNC_ERROR'];
 const STATUS_LABEL: Record<string, string> = {
   '': 'All statuses', OK: 'OK', PAYMENT_DUE_SOON: 'Sắp đến hạn', PAYMENT_ISSUE: 'Lỗi thanh toán',
-  SUSPENDED: 'Bị khoá', LIMITED: 'Giới hạn', NO_DATA: 'Chưa sync', SYNC_ERROR: 'Sync lỗi',
+  SUSPENDED: 'Bị khoá', CANCELLED: 'Đã huỷ · chờ hoàn', LIMITED: 'Giới hạn', NO_DATA: 'Chưa sync', SYNC_ERROR: 'Sync lỗi',
 };
 
 export default function AccountsFilter({ projects, employees, countries, sp }: {

@@ -11,6 +11,10 @@ export function computeAccountStatus(account: {
   billingRemainingDays?: number | null;
   lastSyncAt?: Date | null;
 }) {
+  // CANON §4c · 2026-08-06: CANCELLED tách khỏi SUSPENDED (chủ động huỷ,
+  // đang chờ hoàn tiền — không phải "bị Google khoá"). computedStatus giữ
+  // nguyên nhãn để cid-risk/W12/reports xử lý riêng.
+  if (account.status === 'CANCELLED' || account.status === 'CANCELED') return 'CANCELLED';
   if (account.status === 'SUSPENDED') return 'SUSPENDED';
   if (account.status === 'LIMITED') return 'LIMITED';
   if (account.paymentStatus === 'PAYMENT_ISSUE') return 'PAYMENT_ISSUE';

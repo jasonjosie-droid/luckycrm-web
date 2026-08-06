@@ -149,7 +149,7 @@ async function buildContext(
 function buildCacheKey(ctx: Ctx): string[] {
   return [
     'dash-v1',
-    'c2', // CANON §4 · payload shape bumped 2026-08-06 (money hotfix).
+    'c3', // CANON §4 · payload shape bumped 2026-08-06 (money hotfix B2 · Total Ads gộp root[9]).
     `u${ctx.userId}`,
     `r${ctx.role}`,
     `mv${ctx.moneyVisible ? 1 : 0}`, // L-2b · isolate MEMBER vs LEADER cache buckets
@@ -176,6 +176,10 @@ async function queryVisibleAccounts(ctx: Ctx) {
         // server hasn't mapped feesBreakdown → tax/fee yet (PLAN §3.1b).
         // feesTotalUsd is the ONLY tax+fee source until that lands.
         taxAmountUsd: true, feeAmountUsd: true, feesTotalUsd: true,
+        // money/B2 (2026-08-06 · CANON §4) — otherCostUsd = root[9] frozen USD.
+        // Total Ads GỘP spendTotalUsd + otherCostUsd (Jason chốt). CID 462 kỳ
+        // 2025-10: bỏ root[9] ra thì Total Ads = 0 trong khi netCost = 41.9tr ₫.
+        otherCostUsd: true,
       },
       take: 500,
     }),
@@ -187,6 +191,7 @@ async function queryVisibleAccounts(ctx: Ctx) {
       balanceAmount: unknown; balanceAmountUsd: unknown;
       paymentsTotalUsd: unknown; spendTotalUsd: unknown; netCostUsd: unknown;
       taxAmountUsd: unknown; feeAmountUsd: unknown; feesTotalUsd: unknown;
+      otherCostUsd: unknown;
     }>,
   );
 }
@@ -195,7 +200,7 @@ type VisibleAcc = Awaited<ReturnType<typeof queryVisibleAccounts>>[number];
 
 function sumUsdBucket(
   accs: VisibleAcc[],
-  key: 'paymentsTotalUsd' | 'spendTotalUsd' | 'taxAmountUsd' | 'feeAmountUsd' | 'feesTotalUsd',
+  key: 'paymentsTotalUsd' | 'spendTotalUsd' | 'taxAmountUsd' | 'feeAmountUsd' | 'feesTotalUsd' | 'otherCostUsd',
 ): number {
   return accs.reduce((s, a) => s + num(a[key]), 0);
 }
@@ -362,7 +367,9 @@ function maskEmail(email: string | null | undefined, role: DashboardRole): strin
 }
 
 function riskAccounts(accs: VisibleAcc[], role: DashboardRole): CidRiskRow[] {
-  const dangerStatus = new Set(['LIMITED', 'SUSPENDED', 'PAUSED', 'LOW_BAL', 'DEACTIVE']);
+  // CANON §4c · CANCELLED (chủ động huỷ + chờ hoàn tiền) là bucket nguy hiểm
+  // riêng — cần hiện ở W12 để nhắc vào Google Ads kiểm tra refund.
+  const dangerStatus = new Set(['LIMITED', 'SUSPENDED', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE']);
   const pick: CidRiskRow[] = [];
   for (const a of accs) {
     const status = a.computedStatus || a.status || '';
@@ -382,7 +389,7 @@ function riskAccounts(accs: VisibleAcc[], role: DashboardRole): CidRiskRow[] {
     });
   }
   pick.sort((a, b) => {
-    const rank = (r: string) => (r === 'LIMITED' || r === 'SUSPENDED' ? 1 : r === 'PAUSED' ? 2 : 3);
+    const rank = (r: string) => (r === 'LIMITED' || r === 'SUSPENDED' || r === 'CANCELLED' ? 1 : r === 'PAUSED' ? 2 : 3);
     const rd = rank(a.status) - rank(b.status);
     if (rd !== 0) return rd;
     return (a.balanceUsd ?? Infinity) - (b.balanceUsd ?? Infinity);
@@ -752,10 +759,14 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     queryStrategyMatrix(ctx),
   ]);
 
-  // CANON §4 · Total Ads = spendTotal (chi tiêu quảng cáo), Total Pay =
-  // paymentsTotal SETTLED (tiền THẬT). Two INDEPENDENT sources — never
-  // derive Pay from Ads (BILLING_CANON §7 B6, else optimizedBudget ≡ 0).
-  const totalAdsUsd = sumUsdBucket(accounts, 'spendTotalUsd');
+  // CANON §4 · Total Ads = spendTotal + otherCost (GỘP · Jason chốt 2026-08-06).
+  // Google gộp cả hai vào mục `Campaigns` trên UI. Bỏ root[9] ra thì CID 462
+  // hiện Total Ads = 0 trong khi netCost = 41.9tr ₫ (B15).
+  // Total Pay = paymentsTotal SETTLED (tiền THẬT). Nguồn ĐỘC LẬP — never derive
+  // Pay from Ads (BILLING_CANON §7 B6, else optimizedBudget ≡ 0).
+  // netCost = Total Ads + tax + fee — TUYỆT ĐỐI KHÔNG cộng otherCost lần hai.
+  const totalAdsUsd = sumUsdBucket(accounts, 'spendTotalUsd')
+                    + sumUsdBucket(accounts, 'otherCostUsd');
   const totalPayUsd = sumUsdBucket(accounts, 'paymentsTotalUsd');
   // PLAN §3 R6 + REVIEW FIX-2 (2026-08-06) · fallback quyết định THEO TỪNG HÀNG.
   // Quyết định ở cấp danh mục (previous impl) sẽ bỏ rơi phí của nhóm chưa
@@ -784,7 +795,9 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     if (bal != null) {
       unpaidUsd += Math.max(0, bal);
     } else {
-      const rowNet = num(a.spendTotalUsd) + num(a.feesTotalUsd);
+      // CANON §2 · rowNet phải include otherCost (B15) — nếu bỏ ra, CID kiểu
+      // 462 (spend=0, otherCost>0) sẽ unpaid = 0 giả trong khi thực tế đang nợ.
+      const rowNet = num(a.spendTotalUsd) + num(a.otherCostUsd) + num(a.feesTotalUsd);
       unpaidUsd += Math.max(0, rowNet - num(a.paymentsTotalUsd));
       unpaidEstimatedRows++;
     }

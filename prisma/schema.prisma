@@ -388,6 +388,20 @@ model GoogleAdsAccount {
   feeAmount           Decimal?    @db.Decimal(18, 6)
   taxAmountUsd        Decimal?    @db.Decimal(18, 6)
   feeAmountUsd        Decimal?    @db.Decimal(18, 6)
+  // money/B2 (2026-08-06 · CANON §2c/§4/§4c · B15/B13).
+  // otherCost = root[9] · GỘP vào Total Ads (không tách UI). Xem CANON §4.
+  // paymentsGross / paymentsRefunded — trị tuyệt đối; INV-B verify server-side.
+  // Tất cả nullable/additive — ext bản cũ không gửi → null, không side-effect.
+  otherCost           Decimal?    @db.Decimal(18, 6)
+  otherCostUsd        Decimal?    @db.Decimal(18, 6)
+  paymentsGross       Decimal?    @db.Decimal(18, 6)
+  paymentsGrossUsd    Decimal?    @db.Decimal(18, 6)
+  paymentsRefunded    Decimal?    @db.Decimal(18, 6)
+  paymentsRefundedUsd Decimal?    @db.Decimal(18, 6)
+  // cancelledAt — lần ĐẦU quan sát thấy status='CANCELLED' (COALESCE, không đè).
+  // NHÃN UI phải là "ghi nhận huỷ từ", KHÔNG "ngày huỷ" — GetDetails không có
+  // ngày huỷ thật. Ngưỡng Refund due = ≥15 ngày kể từ cancelledAt (CANON §4c).
+  cancelledAt         DateTime?
   minSpendBudget      Decimal?    @db.Decimal(18, 6)
   accountAnchorDate   String?
   primaryAccountType  Int?
@@ -544,6 +558,11 @@ model AccountStatementPeriod {
   feesTotal       Decimal? @db.Decimal(18, 6)
   paymentsTotal   Decimal? @db.Decimal(18, 6)
   endingBalance   Decimal? @db.Decimal(18, 6)
+  // money/B2 (2026-08-06 · CANON §2c/§4c · B15/B13) — cùng bộ với GoogleAdsAccount.
+  // Nullable/additive; ext bản cũ hoặc backfill cũ vẫn upsert OK.
+  otherCost        Decimal? @db.Decimal(18, 6)
+  paymentsGross    Decimal? @db.Decimal(18, 6)
+  paymentsRefunded Decimal? @db.Decimal(18, 6)
 
   // N5 · Frozen FX at write time of the earned period, not repriced later.
   convRateUsd   Decimal?  @db.Decimal(14, 8)

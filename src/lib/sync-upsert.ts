@@ -22,6 +22,10 @@ async function computeUsdFrozen(args: {
     startingBalance: number | null;
     feesTotal: number | null;
     adjustmentTotal: number | null;
+    // money/B2 (2026-08-06 · CANON §2c/§4c · B15/B13) — additive.
+    otherCost?: number | null;
+    paymentsGross?: number | null;
+    paymentsRefunded?: number | null;
   };
 }): Promise<Record<string, unknown>> {
   const { currency, extensionRate, native } = args;
@@ -67,12 +71,16 @@ async function computeUsdFrozen(args: {
     // else: Wise fail → rate stays null → USD columns stay null (graceful)
   }
 
-  // netCost = spend + adjustments + fees (parity với parser transactions-details.js).
+  // CANON §2 · netCost = spend + otherCost + adj + fees (parity với parser
+  // transactions-details.js). root[9] TRƯỚC ĐÂY BỎ SÓT — CID 462 kỳ 2025-10:
+  // spend=0 nhưng otherCost=39.6tr ₫ (B15, 2026-08-06).
   const spend = native.spendTotal;
+  const other = native.otherCost ?? null;
   const adj = native.adjustmentTotal;
   const fees = native.feesTotal;
-  const netCost = [spend, adj, fees].filter((x) => x != null).length > 0
-    ? [spend, adj, fees].reduce((a, b) => (a as number) + (b as number || 0), 0)
+  const parts = [spend, other, adj, fees];
+  const netCost = parts.some((x) => x != null)
+    ? parts.reduce((a, b) => (a as number) + (b as number || 0), 0)
     : null;
 
   const mul = (v: number | null): number | null =>
@@ -81,13 +89,19 @@ async function computeUsdFrozen(args: {
   return {
     convRateUsd: rate,
     convRateAt,
-    spendTotalUsd:      mul(spend),
-    balanceAmountUsd:   mul(native.balanceAmount),
-    paymentsTotalUsd:   mul(native.paymentsTotal),
-    startingBalanceUsd: mul(native.startingBalance),
-    feesTotalUsd:       mul(fees),
-    adjustmentTotalUsd: mul(adj),
-    netCostUsd:         mul(netCost),
+    spendTotalUsd:       mul(spend),
+    balanceAmountUsd:    mul(native.balanceAmount),
+    paymentsTotalUsd:    mul(native.paymentsTotal),
+    startingBalanceUsd:  mul(native.startingBalance),
+    feesTotalUsd:        mul(fees),
+    adjustmentTotalUsd:  mul(adj),
+    netCostUsd:          mul(netCost),
+    // money/B2 — USD frozen cho 3 field mới. otherCost KHÔNG đổi dấu (chi phí
+    // vốn dương). paymentsGross/paymentsRefunded đã trị-tuyệt-đối tại parser
+    // + normalizePaymentsSign ở caller, mul giữ nguyên dấu dương.
+    otherCostUsd:        mul(other),
+    paymentsGrossUsd:    mul(native.paymentsGross ?? null),
+    paymentsRefundedUsd: mul(native.paymentsRefunded ?? null),
   };
 }
 
@@ -122,6 +136,16 @@ export type EnvelopeItem = {
     feesTotal?: unknown;
     paymentsTotal?: unknown;
     period?: { year?: number; month?: number };
+    // L-4 Mức 1 (2026-08-05) — optional 4 fields.
+    cards?: unknown;
+    feesBreakdown?: unknown;
+    lastPayment?: unknown;
+    endingBalance?: unknown;
+    // money/B2 (2026-08-06 · CANON §2c/§4c · B15/B13) — additive nullable.
+    otherCost?: unknown;
+    otherCostItems?: unknown;
+    paymentsGross?: unknown;
+    paymentsRefunded?: unknown;
   } | null;
   businessName?: string | null;
   addressLines?: string[] | null;
@@ -446,6 +470,13 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         feesTotal: num(ba?.feesTotal),
         // CANON §3 · normalize payments to positive at write time.
         paymentsTotal: normalizePaymentsSign(num(ba?.paymentsTotal)),
+        // money/B2 (2026-08-06 · CANON §2c/§4c · B15/B13).
+        // otherCost KHÔNG đổi dấu (chi phí vốn dương).
+        // paymentsGross/paymentsRefunded đã trị-tuyệt-đối ở parser; áp
+        // normalizePaymentsSign lần nữa để phòng ext bản khác gửi dấu âm.
+        otherCost:        num(ba?.otherCost),
+        paymentsGross:    normalizePaymentsSign(num(ba?.paymentsGross)),
+        paymentsRefunded: normalizePaymentsSign(num(ba?.paymentsRefunded)),
         periodYear: num(ba?.period?.year),
         periodMonth: num(ba?.period?.month),
         // billings-usd (2026-08-02) — historical USD lock at sync time.
@@ -463,6 +494,9 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
             startingBalance: num(ba?.startingBalance),
             feesTotal:       num(ba?.feesTotal),
             adjustmentTotal: num(ba?.adjustmentTotal),
+            otherCost:        num(ba?.otherCost),
+            paymentsGross:    normalizePaymentsSign(num(ba?.paymentsGross)),
+            paymentsRefunded: normalizePaymentsSign(num(ba?.paymentsRefunded)),
           },
         })),
         minSpendBudget: num(item.minSpendBudget),
@@ -567,6 +601,10 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         const periodPayments = normalizePaymentsSign(num(ba.paymentsTotal));
         // endingBalance may arrive from Mức 1 sync-client field (backward-compat null).
         const endingBal = num((ba as { endingBalance?: unknown }).endingBalance);
+        // money/B2 (2026-08-06 · CANON §2c/§4c).
+        const periodOtherCost = num(ba.otherCost);
+        const periodPaymentsGross = normalizePaymentsSign(num(ba.paymentsGross));
+        const periodPaymentsRefunded = normalizePaymentsSign(num(ba.paymentsRefunded));
         const periodRate = accountData.convRateUsd as number | null;
         const periodRateAt = accountData.convRateAt as Date | null;
         const periodSpendUsd = periodSpend != null && periodRate != null
@@ -605,6 +643,10 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
               feesTotal: periodFees,
               paymentsTotal: periodPayments,
               endingBalance: endingBal,
+              // money/B2 — 3 field additive.
+              otherCost: periodOtherCost,
+              paymentsGross: periodPaymentsGross,
+              paymentsRefunded: periodPaymentsRefunded,
               convRateUsd: periodRate,
               convRateAt: periodRateAt,
               spendTotalUsd: periodSpendUsd,
@@ -623,6 +665,9 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
               feesTotal: periodFees,
               paymentsTotal: periodPayments,
               endingBalance: endingBal,
+              otherCost: periodOtherCost,
+              paymentsGross: periodPaymentsGross,
+              paymentsRefunded: periodPaymentsRefunded,
               convRateUsd: periodRate,
               convRateAt: periodRateAt,
               spendTotalUsd: periodSpendUsd,
@@ -631,6 +676,44 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
             },
           });
         }
+
+        // CANON §4c B13 · INV-B: |paymentsGross − paymentsRefunded| === |paymentsTotal|
+        // (±0.01). Lệch → SyncLog warning, KHÔNG chặn sync. Chỉ chạy khi đủ 3 số
+        // để tránh cảnh báo giả từ ext bản cũ chưa gửi gross/refunded.
+        if (
+          periodPaymentsGross != null &&
+          periodPaymentsRefunded != null &&
+          periodPayments != null
+        ) {
+          const lhs = periodPaymentsGross - periodPaymentsRefunded;
+          const rhs = Math.abs(periodPayments);
+          if (Math.abs(lhs - rhs) > 0.01) {
+            await prisma.syncLog.create({
+              data: {
+                source: 'money-b2-inv-b',
+                deviceId: `cid-${cid}-period-${periodYear}-${periodMonth}`,
+                cid,
+                status: 'warning',
+                errorMessage: `INV-B lệch tại (${cid},${periodYear}-${periodMonth}): gross=${periodPaymentsGross} refunded=${periodPaymentsRefunded} → ${lhs} ≠ |paymentsTotal|=${rhs}. Sync vẫn lưu, kiểm parser hoặc refund matching.`,
+                recordsReceived: 0,
+              },
+            }).catch(() => {});
+          }
+        }
+      }
+
+      // CANON §4c · cancelledAt = lần ĐẦU quan sát thấy trạng thái CANCELLED.
+      // COALESCE trong SQL: không đè lần sau. Nhãn UI phải là "ghi nhận huỷ từ",
+      // KHÔNG "ngày huỷ" — GetDetails không có ngày huỷ thật. Ngưỡng cảnh báo
+      // Refund due = ≥15 ngày kể từ cancelledAt (CANON §4c).
+      const statusStr = str(acc.status);
+      const isCancelled = statusStr === 'CANCELLED' || statusStr === 'CANCELED' || computed === 'CANCELLED';
+      if (isCancelled) {
+        await prisma.$executeRaw`
+          UPDATE "GoogleAdsAccount"
+          SET "cancelledAt" = COALESCE("cancelledAt", NOW())
+          WHERE "cid" = ${cid}
+        `.catch(() => {});
       }
 
       // Phase A (2026-08-03) — closeBook reveal hook. Runs AFTER upsert +

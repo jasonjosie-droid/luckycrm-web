@@ -60,7 +60,13 @@ export function rulePaymentIssue(a: AccountLike): AlertCandidate | null {
 export function ruleAccountStatus(a: AccountLike): AlertCandidate | null {
   if (!a.status) return null;
   const s = a.status.toUpperCase();
-  if (s === 'SUSPENDED' || s === 'DISABLED' || s === 'CANCELLED' || s === 'CANCELED') {
+  // CANON §4c · 2026-08-06: CANCELLED tách khỏi bucket "bị khoá" — chủ động huỷ
+  // để lấy tiền hoàn, không phải Google đình chỉ. Severity HIGH thay vì CRITICAL
+  // (tiền còn quay về, không mất). Title đổi ngôn ngữ để cockpit đọc đúng.
+  if (s === 'CANCELLED' || s === 'CANCELED') {
+    return { type: 'ACCOUNT_CANCELLED', severity: 'HIGH', title: `Tài khoản đã huỷ · ${a.cid}`, message: `Status: ${a.status} · chờ hoàn tiền`, relatedCid: a.cid };
+  }
+  if (s === 'SUSPENDED' || s === 'DISABLED') {
     return { type: 'ACCOUNT_SUSPENDED', severity: 'CRITICAL', title: `Tài khoản bị khoá · ${a.cid}`, message: `Status: ${a.status}`, relatedCid: a.cid };
   }
   if (s === 'LIMITED') {
