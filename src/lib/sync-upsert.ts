@@ -4,6 +4,7 @@ import { evaluateAccount } from './alerts/engine';
 import { emitEvent } from './event-bus';
 import { fetchWiseRate } from './util/wise-currency';
 import { invalidateDashboardBroad } from './dashboard/cache-invalidator';
+import { classifyFee, isKnownLabel } from './fees-taxonomy';
 
 // billings-usd (2026-08-02) · Historical USD lock helper.
 // Called from sync-upsert per-account. Priority:
@@ -26,6 +27,13 @@ async function computeUsdFrozen(args: {
     otherCost?: number | null;
     paymentsGross?: number | null;
     paymentsRefunded?: number | null;
+    // money-backlog · M3 (2026-08-07) — tách feesTotal → taxAmount + feeAmount
+    // theo classifyFee(), + threshold từ acc.paymentThresholdAmount (đã có sẵn).
+    // Cả 3 nullable/additive; ext bản cũ không có feesBreakdown → tax/fee = null,
+    // graceful degradation (fetch-data.ts đã có fallback dùng feesTotalUsd).
+    taxAmount?: number | null;
+    feeAmount?: number | null;
+    thresholdAmount?: number | null;
   };
 }): Promise<Record<string, unknown>> {
   const { currency, extensionRate, native } = args;
@@ -102,6 +110,12 @@ async function computeUsdFrozen(args: {
     otherCostUsd:        mul(other),
     paymentsGrossUsd:    mul(native.paymentsGross ?? null),
     paymentsRefundedUsd: mul(native.paymentsRefunded ?? null),
+    // money-backlog · M3 (2026-08-07) — USD frozen cho tax/fee/threshold.
+    // Cùng cơ chế: nhân convRateUsd cùng lúc với các cột khác, giữ nguyên dấu.
+    // native null → USD null (graceful — ext bản cũ chưa gửi feesBreakdown/threshold).
+    taxAmountUsd:        mul(native.taxAmount ?? null),
+    feeAmountUsd:        mul(native.feeAmount ?? null),
+    thresholdAmountUsd:  mul(native.thresholdAmount ?? null),
   };
 }
 
@@ -420,6 +434,46 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
       // v2 billing accounting cluster
       const ba = item.billingAccounting || null;
 
+      // money-backlog · M3 (2026-08-07) — tách thuế/phí từ feesBreakdown[].
+      //   VAT/GST/IVA/DST/Sales Tax/Consumption Tax → TAX
+      //   France Regulatory / Platform Fee / <phần còn lại> → FEE
+      // ba.feesBreakdown = [{label, amount, description}] từ RPC root[14].
+      // Trước M3: parser gửi lên, EnvelopeItem khai kiểu, server VỨT (grep 2026-08-07
+      // xác nhận 0 đường ghi taxAmount/feeAmount) ⇒ tax+fee 100% NULL trong prod.
+      // Fetch-data đã có nhánh fallback dùng feesTotalUsd — tổng KHÔNG sai, M3 chỉ
+      // thêm phần TÁCH (báo cáo theo quốc gia).
+      const rawFeesBreakdown = Array.isArray((ba as { feesBreakdown?: unknown } | null)?.feesBreakdown)
+        ? (ba as { feesBreakdown: unknown[] }).feesBreakdown
+        : null;
+      let m3TaxNative: number | null = null;
+      let m3FeeNative: number | null = null;
+      const m3UnknownLabels: string[] = [];
+      if (rawFeesBreakdown && rawFeesBreakdown.length > 0) {
+        m3TaxNative = 0;
+        m3FeeNative = 0;
+        for (const f of rawFeesBreakdown) {
+          if (!f || typeof f !== 'object') continue;
+          const rec = f as { label?: unknown; amount?: unknown };
+          const label = typeof rec.label === 'string' ? rec.label : '';
+          const amount = num(rec.amount);
+          if (amount == null) continue;
+          if (classifyFee(label) === 'TAX') m3TaxNative += amount;
+          else m3FeeNative += amount;
+          if (!isKnownLabel(label)) m3UnknownLabels.push(label);
+        }
+      }
+      // feesBreakdownJson = mảng nguyên [{label, amount, description}] để audit.
+      const m3FeesBreakdownJson =
+        rawFeesBreakdown && rawFeesBreakdown.length > 0
+          ? (rawFeesBreakdown as unknown as object)
+          : null;
+      // Threshold: nguồn `acc.paymentThresholdAmount` — LPP transactions-details
+      // extractThreshold() đi qua account-list.js:140 → asRow.threshold → merge
+      // vào acc.paymentThresholdAmount ở sync-client.js:141 (đã có TRƯỚC M3).
+      // Cột mới `thresholdAmount` cùng số + USD frozen counterpart. Backward-compat:
+      // cột cũ `paymentThresholdAmount` giữ nguyên (line 441 bên dưới).
+      const m3ThresholdNative = num(acc.paymentThresholdAmount);
+
       const accountData: Record<string, unknown> = {
         accountName: str(acc.accountName),
         currency: str(acc.currency),
@@ -477,6 +531,14 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         otherCost:        num(ba?.otherCost),
         paymentsGross:    normalizePaymentsSign(num(ba?.paymentsGross)),
         paymentsRefunded: normalizePaymentsSign(num(ba?.paymentsRefunded)),
+        // money-backlog · M3 (2026-08-07) — 4 field additive/nullable.
+        // taxAmount + feeAmount tách từ feesBreakdown (fees-taxonomy.ts).
+        // feesBreakdownJson lưu nguyên mảng RPC root[14] để audit.
+        // thresholdAmount COPY từ paymentThresholdAmount — cùng số, thêm USD counterpart.
+        taxAmount:          m3TaxNative,
+        feeAmount:          m3FeeNative,
+        feesBreakdownJson:  m3FeesBreakdownJson,
+        thresholdAmount:    m3ThresholdNative,
         periodYear: num(ba?.period?.year),
         periodMonth: num(ba?.period?.month),
         // billings-usd (2026-08-02) — historical USD lock at sync time.
@@ -497,6 +559,10 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
             otherCost:        num(ba?.otherCost),
             paymentsGross:    normalizePaymentsSign(num(ba?.paymentsGross)),
             paymentsRefunded: normalizePaymentsSign(num(ba?.paymentsRefunded)),
+            // money-backlog · M3 (2026-08-07) — feed 3 native cho USD frozen.
+            taxAmount:       m3TaxNative,
+            feeAmount:       m3FeeNative,
+            thresholdAmount: m3ThresholdNative,
           },
         })),
         minSpendBudget: num(item.minSpendBudget),
@@ -573,6 +639,45 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         create: createData as Parameters<typeof prisma.googleAdsAccount.create>[0]['data'],
       });
       upsertedAccounts++;
+
+      // money-backlog · M3 (2026-08-07) — INV-C + nhãn lạ warnings (SAU upsert
+      // để đảm bảo write chính không phụ thuộc SyncLog fail). Cùng pattern INV-B.
+      //   INV-C: |taxAmount + feeAmount − feesTotal| ≤ 0.01
+      //   Lệch → SyncLog warning, KHÔNG chặn sync (giữ số hiện tại, đội rà tay).
+      if (m3TaxNative != null && m3FeeNative != null) {
+        const feesTotalCheck = num(ba?.feesTotal);
+        if (feesTotalCheck != null) {
+          const lhs = m3TaxNative + m3FeeNative;
+          const delta = Math.abs(lhs - feesTotalCheck);
+          if (delta > 0.01) {
+            await prisma.syncLog.create({
+              data: {
+                source: 'fees-taxonomy-inv-c',
+                deviceId: `cid-${cid}`,
+                cid,
+                status: 'warning',
+                errorMessage: `INV-C lệch tại ${cid}: tax=${m3TaxNative} + fee=${m3FeeNative} = ${lhs} ≠ feesTotal=${feesTotalCheck} (delta=${delta.toFixed(6)}). Sync vẫn lưu — kiểm parser hoặc bảng nhãn D8.`,
+                recordsReceived: 0,
+              },
+            }).catch(() => {});
+          }
+        }
+      }
+      // Nhãn lạ (ngoài bảng D8) — WARN để đội rà thêm keyword classifyFee.
+      // VẪN LƯU (đã phân loại default → FEE khi nhãn không match TAX_RE).
+      if (m3UnknownLabels.length > 0) {
+        const uniq = Array.from(new Set(m3UnknownLabels));
+        await prisma.syncLog.create({
+          data: {
+            source: 'fees-taxonomy',
+            deviceId: `cid-${cid}`,
+            cid,
+            status: 'warning',
+            errorMessage: `Nhãn phí chưa nằm bảng D8: ${uniq.join(', ')}. Đã phân default → FEE. Cập nhật classifyFee / KNOWN_LABEL_RE trong src/lib/fees-taxonomy.ts.`,
+            recordsReceived: 0,
+          },
+        }).catch(() => {});
+      }
 
       // L-4 accrual (2026-08-05, N2/N3/N5) — write billingAccounting into the
       // per-period archive by (cid, year, month) so T7 numbers survive T8 sync.

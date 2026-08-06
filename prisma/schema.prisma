@@ -382,12 +382,29 @@ model GoogleAdsAccount {
   feesTotalUsd        Decimal?    @db.Decimal(18, 6)
   adjustmentTotalUsd  Decimal?    @db.Decimal(18, 6)
   // Dashboard v1 Phase A (2026-08-04) — tax/fee split from TransactionsDetails.
-  // paymentsTotal = totalAds. paymentsTotal - taxAmount - feeAmount = totalPay (real ads spend).
-  // Populated by future LPP sync enhancement; nullable until wired.
+  // money-backlog · M3 (2026-08-07 · CANON §4 + §7 B6). XOÁ comment ngược cũ
+  //   (Phase A 2026-08-04 đề "Total Pay suy từ paymentsTotal trừ thuế/phí") —
+  //   đây chính là công thức đã gây BUG-1. B6 cấm suy Total Pay từ Total Ads.
+  //   Định nghĩa chuẩn theo CANON §4:
+  //     Total Ads = spendTotal + otherCost         (root[7] + root[9] gộp)
+  //     Total Pay = |paymentsTotal|                (nguồn ĐỘC LẬP, KHÔNG suy)
+  //     feesTotal = taxAmount + feeAmount           (INV-C, tách từ feesBreakdown)
+  // M3 wires the write path in sync-upsert.ts::classifyFee (fees-taxonomy.ts).
   taxAmount           Decimal?    @db.Decimal(18, 6)
   feeAmount           Decimal?    @db.Decimal(18, 6)
   taxAmountUsd        Decimal?    @db.Decimal(18, 6)
   feeAmountUsd        Decimal?    @db.Decimal(18, 6)
+  // money-backlog · M3 (2026-08-07 · PLAN §3-M3 · D9/D12). Additive/nullable.
+  //   feesBreakdownJson  = mảng nguyên [{label, amount, description}] từ RPC
+  //                        root[14]. Audit + tách thuế theo quốc gia.
+  //   thresholdAmount    = ngưỡng thanh toán postpay (VCC billing threshold).
+  //                        Đã có `paymentThresholdAmount` từ trước ghi cùng số
+  //                        (nguồn extractThreshold trong LPP transactions-details.js);
+  //                        cột này thêm USD frozen counterpart.
+  //   thresholdAmountUsd = thresholdAmount × convRateUsd (frozen at write time).
+  feesBreakdownJson   Json?
+  thresholdAmount     Decimal?    @db.Decimal(18, 6)
+  thresholdAmountUsd  Decimal?    @db.Decimal(18, 6)
   // money/B2 (2026-08-06 · CANON §2c/§4/§4c · B15/B13).
   // otherCost = root[9] · GỘP vào Total Ads (không tách UI). Xem CANON §4.
   // paymentsGross / paymentsRefunded — trị tuyệt đối; INV-B verify server-side.
