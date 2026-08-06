@@ -20,7 +20,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # money-backlog/M5 (2026-08-07) — CI gate: test đỏ ⇒ chặn deploy (D10).
+  # 25 bộ hàm thuần, không DB/mạng, ~vài giây. `build-and-push` needs: test ⇒
+  # đỏ thì skip toàn bộ chuỗi build+deploy → droplet giữ image cũ, no half-state.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install deps
+        run: npm ci --no-audit --no-fund
+
+      - name: Prisma generate
+        run: npx prisma generate
+
+      - name: Run tests
+        run: npm test
+
   build-and-push:
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: read
