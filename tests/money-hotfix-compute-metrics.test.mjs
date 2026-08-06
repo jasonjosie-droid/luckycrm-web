@@ -496,6 +496,88 @@ console.log('\n[10] FIX-6 · unpaidRatioPct = unpaid / (unpaid + totalPay), KHÔ
   eq(Number.isFinite(e.unpaidRatioPct), true, '  (e) finite');
 }
 
+// ─── Case 15 (NEW · FIX-C1) · riskAccounts W12 top-8 ordering ────────────
+// Mirror src/lib/dashboard/fetch-data.ts::riskAccounts (post-FIX-C1).
+console.log('\n[15] FIX-C1 · W12 · rank 5 bậc, loại DEACTIVE tất toán, low-bal nhánh sống lại');
+{
+  function riskAccounts(accs) {
+    const dangerStatus = new Set(['LIMITED', 'SUSPENDED', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'PAYMENT_ISSUE']);
+    const pick = [];
+    for (const a of accs) {
+      const status = a.computedStatus || a.status || '';
+      const balanceUsd = a.balanceAmountUsd != null ? num(a.balanceAmountUsd) : null;
+      const flag =
+        dangerStatus.has(status) ||
+        (balanceUsd !== null && balanceUsd >= 0 && balanceUsd < 5 && (status === 'OK' || status === 'ACTIVE' || status === ''));
+      if (!flag) continue;
+      if (status === 'DEACTIVE' && balanceUsd === 0) continue;
+      pick.push({ cid: a.cid, status: status || 'UNKNOWN', balanceUsd });
+    }
+    pick.sort((a, b) => {
+      const rank = (r) =>
+        r === 'PAYMENT_ISSUE' ? 0
+        : r === 'LIMITED' || r === 'SUSPENDED' || r === 'CANCELLED' ? 1
+        : r === 'DEACTIVE' ? 2
+        : r === 'PAUSED' ? 3
+        : 4;
+      const rd = rank(a.status) - rank(b.status);
+      if (rd !== 0) return rd;
+      return (a.balanceUsd ?? Infinity) - (b.balanceUsd ?? Infinity);
+    });
+    return pick.slice(0, 8);
+  }
+
+  // Fixture 6 hàng theo Jason (all rows dùng computedStatus vì prod luôn set).
+  const fixture = [
+    { cid: 'A-PAYMENT_ISSUE', computedStatus: 'PAYMENT_ISSUE', balanceAmountUsd: 20 },
+    { cid: 'B-SUSPENDED',     computedStatus: 'SUSPENDED',     balanceAmountUsd: 3 },
+    { cid: 'C-DEACTIVE-0',    computedStatus: 'DEACTIVE',      balanceAmountUsd: 0 },   // LOẠI
+    { cid: 'D-DEACTIVE-neg',  computedStatus: 'DEACTIVE',      balanceAmountUsd: -500 },
+    { cid: 'E-OK-lowbal',     computedStatus: 'OK',            balanceAmountUsd: 2 },   // low-bal nhánh sống lại
+    { cid: 'F-OK-highbal',    computedStatus: 'OK',            balanceAmountUsd: 900 }, // LOẠI
+  ];
+  const out = riskAccounts(fixture);
+  const cids = out.map((r) => r.cid);
+  // (a) DEACTIVE bal 0 KHÔNG có mặt.
+  eq(cids.includes('C-DEACTIVE-0'), false, '  DEACTIVE bal=0 KHÔNG có mặt (đã tất toán)');
+  // (b) OK bal 2 CÓ mặt — chứng minh nhánh low-balance đã sống lại.
+  eq(cids.includes('E-OK-lowbal'), true, '  OK bal=2 CÓ mặt (nhánh low-bal sống lại)');
+  // (c) OK bal 900 KHÔNG có mặt.
+  eq(cids.includes('F-OK-highbal'), false, '  OK bal=900 KHÔNG có mặt (không risk)');
+  // (d) Thứ tự đúng: PAYMENT_ISSUE → SUSPENDED → DEACTIVE(-500) → OK(2).
+  eq(JSON.stringify(cids), JSON.stringify(['A-PAYMENT_ISSUE', 'B-SUSPENDED', 'D-DEACTIVE-neg', 'E-OK-lowbal']), '  thứ tự [PAYMENT_ISSUE, SUSPENDED, DEACTIVE(-500), OK(2)]');
+  // Sentinel · PAYMENT_ISSUE rank 0 phải đứng trước DEACTIVE cùng bal.
+  eq(out[0].cid, 'A-PAYMENT_ISSUE', '  PAYMENT_ISSUE rank 0 luôn đứng đầu');
+}
+
+// ─── Case 16 (NEW · FIX-C1) · DEACTIVE bal null vẫn có mặt ───────────────
+console.log('\n[16] FIX-C1 · DEACTIVE balanceUsd=null VẪN có mặt (không lọc nhầm null → 0)');
+{
+  function riskAccounts(accs) {
+    const dangerStatus = new Set(['LIMITED', 'SUSPENDED', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'PAYMENT_ISSUE']);
+    const pick = [];
+    for (const a of accs) {
+      const status = a.computedStatus || a.status || '';
+      const balanceUsd = a.balanceAmountUsd != null ? num(a.balanceAmountUsd) : null;
+      const flag =
+        dangerStatus.has(status) ||
+        (balanceUsd !== null && balanceUsd >= 0 && balanceUsd < 5 && (status === 'OK' || status === 'ACTIVE' || status === ''));
+      if (!flag) continue;
+      if (status === 'DEACTIVE' && balanceUsd === 0) continue;
+      pick.push({ cid: a.cid, status: status || 'UNKNOWN', balanceUsd });
+    }
+    return pick;
+  }
+  const fixture = [
+    { cid: 'Z-DEACTIVE-null', computedStatus: 'DEACTIVE', balanceAmountUsd: null },
+    { cid: 'Z-DEACTIVE-0',    computedStatus: 'DEACTIVE', balanceAmountUsd: 0 },
+  ];
+  const out = riskAccounts(fixture);
+  const cids = out.map((r) => r.cid);
+  eq(cids.includes('Z-DEACTIVE-null'), true, '  DEACTIVE bal=null VẪN có mặt (chưa biết bal, không tất toán được)');
+  eq(cids.includes('Z-DEACTIVE-0'), false, '  DEACTIVE bal=0 vẫn bị loại (đã tất toán chính xác)');
+}
+
 // ─── Report ──────────────────────────────────────────────────────────────
 console.log(`\nResult: ${pass} passed, ${fail} failed.`);
 if (fail > 0) process.exit(1);

@@ -374,12 +374,22 @@ function maskEmail(email: string | null | undefined, role: DashboardRole): strin
 }
 
 function riskAccounts(accs: VisibleAcc[], role: DashboardRole): CidRiskRow[] {
-  // CANON §4c · CANCELLED/DEACTIVE (chủ động huỷ + chờ hoàn tiền) là bucket
-  // nguy hiểm riêng — cần hiện ở W12 để nhắc vào Google Ads kiểm tra refund.
-  // C8 (2026-08-06) · PAYMENT_ISSUE nay là nhóm nguy hiểm HẠNG 1 (dữ liệu prod
-  // hiện có 1 dòng). KHÔNG thêm PAYMENT_DUE_SOON (cảnh báo sớm, chưa phải rủi ro).
-  // C4 (2026-08-06 · CANON §3) · điều kiện low-balance dùng bracket [0, 5) — âm
-  // = còn dư không phải cảnh báo.
+  // W12 widget dashboard sidebar — chỉ 8 slot, phải ưu tiên top-priority.
+  // CID-risk PAGE (/cid-risk) là hàng đợi quản lý riêng — trang đó phải hiện
+  // đủ 35 DEACTIVE để nhân viên xử lý; W12 thì KHÔNG.
+  //
+  // FIX-C1 (2026-08-06 · post-review khối C):
+  //   - LỖI 1 (W12 ngập): 35 DEACTIVE prod đều balanceUsd = 0 chính xác.
+  //     Trước fix: DEACTIVE + PAYMENT_ISSUE cùng rank 1, comparator phụ sort
+  //     balanceUsd ASC ⇒ 35 số 0 chiếm 8 slot, CID PAYMENT_ISSUE duy nhất
+  //     (đẻ 4 alert CRITICAL) biến mất. Rank tách 5 bậc + lọc DEACTIVE bal=0.
+  //   - LỖI 2 (nhánh low-balance code chết): `computeAccountStatus` không bao
+  //     giờ trả 'ACTIVE' (nó trả 'OK'), nên điều kiện `status === 'ACTIVE'`
+  //     không match dòng nào. Sửa: thêm 'OK' cho khớp giá trị thật; giữ
+  //     'ACTIVE'/'' phòng edge case computedStatus null + raw status khớp.
+  //
+  // Ngưỡng low-balance [0, 5) GIỮ NGUYÊN — nghĩa 5 vs 10 vẫn chờ Jason chốt
+  // (đã lệch với /cid-risk từ trước C-block, thuộc backlog).
   const dangerStatus = new Set(['LIMITED', 'SUSPENDED', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'PAYMENT_ISSUE']);
   const pick: CidRiskRow[] = [];
   for (const a of accs) {
@@ -387,8 +397,12 @@ function riskAccounts(accs: VisibleAcc[], role: DashboardRole): CidRiskRow[] {
     const balanceUsd = a.balanceAmountUsd != null ? num(a.balanceAmountUsd) : null;
     const flag =
       dangerStatus.has(status) ||
-      (balanceUsd !== null && balanceUsd >= 0 && balanceUsd < 5 && (status === 'ACTIVE' || status === ''));
+      (balanceUsd !== null && balanceUsd >= 0 && balanceUsd < 5 && (status === 'OK' || status === 'ACTIVE' || status === ''));
     if (!flag) continue;
+    // FIX-C1 · DEACTIVE đã tất toán (balanceUsd === 0 CHÍNH XÁC) đã sạch nợ,
+    // không đẩy vào slot W12. Chỉ so === 0: null hoặc mọi giá trị khác vẫn
+    // giữ để hàng đợi chờ hoàn (bal âm) và trường hợp chưa biết bal đều hiện.
+    if (status === 'DEACTIVE' && balanceUsd === 0) continue;
     pick.push({
       cid: a.cid,
       loginEmail: maskEmail(a.loginEmail?.loginEmail ?? null, role),
@@ -400,11 +414,15 @@ function riskAccounts(accs: VisibleAcc[], role: DashboardRole): CidRiskRow[] {
     });
   }
   pick.sort((a, b) => {
-    // C8 · PAYMENT_ISSUE cùng rank 1 với LIMITED/SUSPENDED/CANCELLED/DEACTIVE.
+    // FIX-C1 · Rank 5 bậc, PAYMENT_ISSUE lên đầu (đang có alert CRITICAL,
+    // nguy hiểm nhất). DEACTIVE tách xuống rank 2 (chờ hoàn — không phải
+    // "đang cháy"). Comparator phụ balanceUsd ASC giữ nguyên.
     const rank = (r: string) =>
-      r === 'LIMITED' || r === 'SUSPENDED' || r === 'CANCELLED' || r === 'DEACTIVE' || r === 'PAYMENT_ISSUE' ? 1
-      : r === 'PAUSED' ? 2
-      : 3;
+      r === 'PAYMENT_ISSUE' ? 0
+      : r === 'LIMITED' || r === 'SUSPENDED' || r === 'CANCELLED' ? 1
+      : r === 'DEACTIVE' ? 2
+      : r === 'PAUSED' ? 3
+      : 4;
     const rd = rank(a.status) - rank(b.status);
     if (rd !== 0) return rd;
     return (a.balanceUsd ?? Infinity) - (b.balanceUsd ?? Infinity);
