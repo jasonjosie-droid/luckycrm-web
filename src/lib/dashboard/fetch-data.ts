@@ -395,9 +395,12 @@ function riskAccounts(accs: VisibleAcc[], role: DashboardRole): CidRiskRow[] {
   for (const a of accs) {
     const status = a.computedStatus || a.status || '';
     const balanceUsd = a.balanceAmountUsd != null ? num(a.balanceAmountUsd) : null;
+    // FIX-C2 (2026-08-06 · FIX-C3) · low-balance chỉ bắn khi bal ∈ (0, 5).
+    // Bal = 0 CHÍNH XÁC = tài khoản đã tất toán, cân bằng — cùng luật vừa
+    // áp cho DEACTIVE bal=0. Không đẩy account cân bằng vào W12.
     const flag =
       dangerStatus.has(status) ||
-      (balanceUsd !== null && balanceUsd >= 0 && balanceUsd < 5 && (status === 'OK' || status === 'ACTIVE' || status === ''));
+      (balanceUsd !== null && balanceUsd > 0 && balanceUsd < 5 && (status === 'OK' || status === 'ACTIVE' || status === ''));
     if (!flag) continue;
     // FIX-C1 · DEACTIVE đã tất toán (balanceUsd === 0 CHÍNH XÁC) đã sạch nợ,
     // không đẩy vào slot W12. Chỉ so === 0: null hoặc mọi giá trị khác vẫn

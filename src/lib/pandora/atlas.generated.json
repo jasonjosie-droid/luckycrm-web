@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-06T15:21:33+07:00",
-  "gitSha": "7b85157",
+  "generatedAt": "2026-08-06T17:13:55+07:00",
+  "gitSha": "24680c6",
   "counts": {
     "pages": 67,
     "apiRoutes": 172,
@@ -24,7 +24,7 @@
     {
       "href": "/accounts/[cid]",
       "file": "src/app/(dash)/accounts/[cid]/page.tsx",
-      "hash": "8b216ad0"
+      "hash": "32285d44"
     },
     {
       "href": "/ads-scanner",
@@ -59,7 +59,7 @@
     {
       "href": "/analytics-hub/budget-ring",
       "file": "src/app/(dash)/analytics-hub/budget-ring/page.tsx",
-      "hash": "542e450d"
+      "hash": "add1920f"
     },
     {
       "href": "/analytics-hub/commission",
@@ -134,7 +134,7 @@
     {
       "href": "/cid-risk",
       "file": "src/app/(dash)/cid-risk/page.tsx",
-      "hash": "58e331e4"
+      "hash": "5130f7bc"
     },
     {
       "href": "/commission",
@@ -412,7 +412,7 @@
     {
       "path": "/api/accounts/bulk",
       "file": "src/app/api/accounts/bulk/route.ts",
-      "hash": "bbdf81cb",
+      "hash": "d82fd41f",
       "methods": [
         "POST"
       ]
@@ -2822,8 +2822,8 @@
     },
     {
       "path": "src/lib/cid.ts",
-      "loc": 25,
-      "hash": "41a18b5a"
+      "loc": 29,
+      "hash": "4757a566"
     },
     {
       "path": "src/lib/commission-import.ts",
@@ -2987,13 +2987,13 @@
     },
     {
       "path": "src/lib/dashboard/compute-metrics.ts",
-      "loc": 286,
-      "hash": "e6b8ff5f"
+      "loc": 299,
+      "hash": "0d6be07a"
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1041,
-      "hash": "18d6bf0b"
+      "loc": 1088,
+      "hash": "056fd6d4"
     },
     {
       "path": "src/lib/dashboard/query-timeout.ts",
@@ -3227,8 +3227,8 @@
     },
     {
       "path": "src/lib/reports.ts",
-      "loc": 313,
-      "hash": "5e02b2de"
+      "loc": 314,
+      "hash": "150f6d1c"
     },
     {
       "path": "src/lib/rollup.ts",
@@ -3252,8 +3252,8 @@
     },
     {
       "path": "src/lib/sync-upsert.ts",
-      "loc": 996,
-      "hash": "52ab626e"
+      "loc": 1002,
+      "hash": "52d33e65"
     },
     {
       "path": "src/lib/telegram.ts",

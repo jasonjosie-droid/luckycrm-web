@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleAccountsFilter, visibleEmployeesFilter, visibleProjectsFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
+import { computeAccountStatus } from '@/lib/cid';
 
 export const runtime = 'nodejs';
 
@@ -50,16 +51,20 @@ export async function POST(req: Request) {
     const note = value == null ? null : String(value);
     affected = (await prisma.googleAdsAccount.updateMany({ where: { cid: { in: allowedCids } }, data: { note } })).count;
   } else if (action === 'recompute-status') {
-    const accounts = await prisma.googleAdsAccount.findMany({ where: { cid: { in: allowedCids } } });
+    // FIX-C2 (2026-08-06 · post-review khối C): dùng CHUNG computeAccountStatus
+    // với sync-upsert. Trước đây có bản chép tay ở đây — B2 chỉ thêm CANCELLED
+    // vào 2 bản, C9 chỉ sửa cid.ts ⇒ bản chép tay THIẾU nhánh DEACTIVE ⇒ bấm
+    // "Recompute status" trên 35 DEACTIVE prod vẫn ra 'OK'. Duplicate logic
+    // KHÔNG được để tồn tại — mỗi lần CANON đổi thì có 1 nhánh bị bỏ sót.
+    const accounts = await prisma.googleAdsAccount.findMany({
+      where: { cid: { in: allowedCids } },
+      select: {
+        id: true, status: true, paymentStatus: true,
+        billingRemainingDays: true, lastSyncAt: true,
+      },
+    });
     for (const a of accounts) {
-      let computed = 'OK';
-      // CANON §4c · 2026-08-06: CANCELLED không hạ về SUSPENDED (xem cid.ts).
-      if (a.status === 'CANCELLED' || a.status === 'CANCELED') computed = 'CANCELLED';
-      else if (a.status === 'SUSPENDED') computed = 'SUSPENDED';
-      else if (a.status === 'LIMITED') computed = 'LIMITED';
-      else if (a.paymentStatus === 'PAYMENT_ISSUE') computed = 'PAYMENT_ISSUE';
-      else if (a.billingRemainingDays != null && a.billingRemainingDays <= 5 && a.billingRemainingDays >= 0) computed = 'PAYMENT_DUE_SOON';
-      else if (a.lastSyncAt && Date.now() - a.lastSyncAt.getTime() > 60 * 60 * 1000) computed = 'NO_DATA';
+      const computed = computeAccountStatus(a);
       await prisma.googleAdsAccount.update({ where: { id: a.id }, data: { computedStatus: computed } });
       affected++;
     }

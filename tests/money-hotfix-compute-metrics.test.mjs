@@ -561,7 +561,7 @@ console.log('\n[16] FIX-C1 · DEACTIVE balanceUsd=null VẪN có mặt (không l
       const balanceUsd = a.balanceAmountUsd != null ? num(a.balanceAmountUsd) : null;
       const flag =
         dangerStatus.has(status) ||
-        (balanceUsd !== null && balanceUsd >= 0 && balanceUsd < 5 && (status === 'OK' || status === 'ACTIVE' || status === ''));
+        (balanceUsd !== null && balanceUsd > 0 && balanceUsd < 5 && (status === 'OK' || status === 'ACTIVE' || status === ''));
       if (!flag) continue;
       if (status === 'DEACTIVE' && balanceUsd === 0) continue;
       pick.push({ cid: a.cid, status: status || 'UNKNOWN', balanceUsd });
@@ -576,6 +576,62 @@ console.log('\n[16] FIX-C1 · DEACTIVE balanceUsd=null VẪN có mặt (không l
   const cids = out.map((r) => r.cid);
   eq(cids.includes('Z-DEACTIVE-null'), true, '  DEACTIVE bal=null VẪN có mặt (chưa biết bal, không tất toán được)');
   eq(cids.includes('Z-DEACTIVE-0'), false, '  DEACTIVE bal=0 vẫn bị loại (đã tất toán chính xác)');
+}
+
+// ─── Case 17 (NEW · FIX-C2/C3) · low-balance BỎ QUA bal = 0 ──────────────
+console.log('\n[17] FIX-C3 · low-balance chỉ bắn khi bal ∈ (0, 5); bal=0 = đã tất toán');
+{
+  function riskAccounts(accs) {
+    const dangerStatus = new Set(['LIMITED', 'SUSPENDED', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'PAYMENT_ISSUE']);
+    const pick = [];
+    for (const a of accs) {
+      const status = a.computedStatus || a.status || '';
+      const balanceUsd = a.balanceAmountUsd != null ? num(a.balanceAmountUsd) : null;
+      const flag =
+        dangerStatus.has(status) ||
+        (balanceUsd !== null && balanceUsd > 0 && balanceUsd < 5 && (status === 'OK' || status === 'ACTIVE' || status === ''));
+      if (!flag) continue;
+      if (status === 'DEACTIVE' && balanceUsd === 0) continue;
+      pick.push({ cid: a.cid, status: status || 'UNKNOWN', balanceUsd });
+    }
+    return pick;
+  }
+  const fixture = [
+    { cid: 'OK-bal-0',   computedStatus: 'OK', balanceAmountUsd: 0 },    // LOẠI (bal=0 đã tất toán)
+    { cid: 'OK-bal-2',   computedStatus: 'OK', balanceAmountUsd: 2 },    // GIỮ (∈ (0,5))
+    { cid: 'OK-bal-5',   computedStatus: 'OK', balanceAmountUsd: 5 },    // LOẠI (≥ 5)
+    { cid: 'OK-bal-neg', computedStatus: 'OK', balanceAmountUsd: -3 },   // LOẠI (bal âm = còn dư, không phải rủi ro)
+  ];
+  const out = riskAccounts(fixture);
+  const cids = out.map((r) => r.cid);
+  eq(cids.includes('OK-bal-0'), false, '  OK bal=0 KHÔNG có mặt (đã tất toán, cân bằng)');
+  eq(cids.includes('OK-bal-2'), true,  '  OK bal=2 CÓ mặt (còn ít dư, sắp cạn)');
+  eq(cids.includes('OK-bal-5'), false, '  OK bal=5 KHÔNG có mặt (≥ ngưỡng)');
+  eq(cids.includes('OK-bal-neg'), false, '  OK bal=-3 KHÔNG có mặt (âm = còn dư, không rủi ro)');
+}
+
+// ─── Case 18 (NEW · FIX-C2) · computeAccountStatus consolidated ─────────
+console.log('\n[18] FIX-C2 · bulk recompute dùng CHUNG computeAccountStatus (1 nguồn sự thật)');
+{
+  // Mirror sát src/lib/cid.ts (không import ESM để test standalone).
+  function computeAccountStatus(a) {
+    if (a.status === 'CANCELLED' || a.status === 'CANCELED') return 'CANCELLED';
+    if (a.status === 'DEACTIVE'  || a.status === 'DEACTIVATED') return 'DEACTIVE';
+    if (a.status === 'SUSPENDED') return 'SUSPENDED';
+    if (a.status === 'LIMITED') return 'LIMITED';
+    if (a.paymentStatus === 'PAYMENT_ISSUE') return 'PAYMENT_ISSUE';
+    if (a.billingRemainingDays != null && a.billingRemainingDays <= 5 && a.billingRemainingDays >= 0) return 'PAYMENT_DUE_SOON';
+    if (a.lastSyncAt && Date.now() - a.lastSyncAt.getTime() > 60 * 60 * 1000) return 'NO_DATA';
+    return 'OK';
+  }
+  // Ca chính (Jason chốt): bulk recompute trên DEACTIVE phải trả 'DEACTIVE',
+  // KHÔNG rơi xuống fallback 'OK' như bản chép tay pre-FIX-C2.
+  eq(computeAccountStatus({ status: 'DEACTIVE' }), 'DEACTIVE', '  DEACTIVE → DEACTIVE (bản chép tay cũ ra OK)');
+  eq(computeAccountStatus({ status: 'DEACTIVATED' }), 'DEACTIVE', '  DEACTIVATED → DEACTIVE');
+  // Sanity: các nhánh còn lại vẫn đúng.
+  eq(computeAccountStatus({ status: 'CANCELLED' }), 'CANCELLED', '  CANCELLED giữ nguyên');
+  eq(computeAccountStatus({ paymentStatus: 'PAYMENT_ISSUE' }), 'PAYMENT_ISSUE', '  paymentStatus PAYMENT_ISSUE');
+  eq(computeAccountStatus({}), 'OK', '  fallback OK cho account trống');
 }
 
 // ─── Report ──────────────────────────────────────────────────────────────
