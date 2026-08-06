@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-06T14:38:53+07:00",
-  "gitSha": "614e4b3",
+  "generatedAt": "2026-08-06T15:21:33+07:00",
+  "gitSha": "7b85157",
   "counts": {
     "pages": 67,
     "apiRoutes": 172,
@@ -3399,8 +3399,8 @@
     },
     {
       "path": "src/background/account-list.js",
-      "loc": 380,
-      "hash": "bb084772"
+      "loc": 383,
+      "hash": "f418a138"
     },
     {
       "path": "src/background/actions-batch.js",

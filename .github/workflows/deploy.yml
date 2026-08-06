@@ -133,11 +133,19 @@ jobs:
             echo "[deploy] pulling latest image…"
             docker compose pull webapp
 
+            # money/B3b (2026-08-06) — SCHEMA-FIRST deploy order.
+            # Chạy migration TRƯỚC rollout image mới. Container tạm `run --rm
+            # --no-deps -T` dùng image MỚI (Prisma schema mới) → migrate DB → tự
+            # xoá. Service `webapp` (schema cũ) vẫn phục vụ trong lúc migrate.
+            # Chế độ hỏng AN TOÀN: migration fail → KHÔNG rollout → container cũ
+            # tiếp tục chạy schema cũ → NO downtime. Ngược lại `up -d` trước
+            # migrate = mọi request /api/dashboard/v1 crash 500 với "column …
+            # does not exist" cho đến khi migrate xong (case B2 commit 614e4b3).
+            echo "[deploy] migrate BEFORE rollout (schema-first)…"
+            docker compose run --rm --no-deps -T webapp npx prisma migrate deploy
+
             echo "[deploy] restarting webapp…"
             docker compose up -d webapp
-
-            echo "[deploy] running Prisma migrations…"
-            docker compose exec -T webapp npx prisma migrate deploy
 
             echo "[deploy] pruning old images…"
             docker image prune -af --filter "until=24h"
