@@ -708,11 +708,22 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
       // Refund due = ≥15 ngày kể từ cancelledAt (CANON §4c).
       const statusStr = str(acc.status);
       const isCancelled = statusStr === 'CANCELLED' || statusStr === 'CANCELED' || computed === 'CANCELLED';
+      const isAliveAgain = statusStr === 'ACTIVE' || statusStr === 'ENABLED' || computed === 'OK';
       if (isCancelled) {
         await prisma.$executeRaw`
           UPDATE "GoogleAdsAccount"
           SET "cancelledAt" = COALESCE("cancelledAt", NOW())
           WHERE "cid" = ${cid}
+        `.catch(() => {});
+      } else if (isAliveAgain) {
+        // B3.3 · CID sống lại (unban / được reactivate) → reset cancelledAt = NULL
+        // để chu kỳ cancel/refund kế tiếp đếm 15 ngày lại từ đầu (CANON §4c).
+        // Nếu không reset, cancel lần sau sẽ tính từ ngày cancel LẦN TRƯỚC
+        // → cờ "Refund due" trigger sai ngay ngày cancel mới.
+        await prisma.$executeRaw`
+          UPDATE "GoogleAdsAccount"
+          SET "cancelledAt" = NULL
+          WHERE "cid" = ${cid} AND "cancelledAt" IS NOT NULL
         `.catch(() => {});
       }
 
