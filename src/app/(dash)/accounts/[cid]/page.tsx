@@ -13,6 +13,7 @@ import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
 import { visibleAccountsFilter, visibleEmployeesFilter, visibleProjectsFilter } from '@/lib/access';
 import { serialize } from '@/lib/prisma-serialized';
 import { recordProbe } from '@/lib/access-alert';
+import ExplainButton from '@/components/ExplainButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -94,6 +95,7 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
             {account.alertsTotal} alert{(account.alertsTotal || 0) > 1 ? 's' : ''}
           </span>
         )}
+        <div className="ml-auto"><ExplainButton topic="billing-canon" /></div>
       </div>
       <p className="muted text-sm mb-1 font-mono">{account.cid} · {account.loginEmail?.loginEmail || '—'}</p>
       {account.businessName && <p className="muted text-sm mb-6">{account.businessName}{account.country ? ` · ${account.country}` : ''}</p>}
@@ -119,6 +121,25 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
         <Stat label="Project"                value={account.project?.name || '—'} sub="LKCRM assign" />
         <Stat label="Employee"               value={account.assignedEmployee?.name || '—'} sub="LKCRM assign" />
       </div>
+
+      {/* C5+C6 (2026-08-06 · CANON §4c) — 3 cột tiền + tile Chờ hoàn khi CID
+          đang chờ hoàn tiền (CANCELLED/DEACTIVE + endingBalance âm).
+          - Đã trả (gross) = paymentsGross · hạn mức thẻ VCC bị trừ thật
+          - Đã hoàn        = paymentsRefunded · dòng tiền quay về
+          - Thực trả       = paymentsTotal   · số ròng, đây là Total Pay
+          Cả 3 null → MoneyStat/fmtMoney tự hiện "—" (không hiện 0). */}
+      <PaymentsBreakdownSection
+        gross={account.paymentsGross}
+        grossUsd={account.paymentsGrossUsd}
+        refunded={account.paymentsRefunded}
+        refundedUsd={account.paymentsRefundedUsd}
+        netPay={account.paymentsTotal}
+        netPayUsd={account.paymentsTotalUsd}
+        balanceAmountUsd={account.balanceAmountUsd}
+        computedStatus={account.computedStatus}
+        cancelledAt={account.cancelledAt}
+        nativeCurrency={account.currency}
+      />
 
       <div className="card overflow-hidden mb-6">
         <div className="px-5 py-4 font-semibold" style={{ borderBottom: '1px solid var(--border)' }}>Campaigns ({account.campaigns.length})</div>
@@ -196,6 +217,68 @@ function Stat({ label, value, sub, accent }: { label: string; value: string; sub
       <div className="text-base font-semibold mt-1 font-mono" style={{ color }}>{value}</div>
       {sub && <div className="muted text-xs mt-0.5">{sub}</div>}
     </div>
+  );
+}
+
+// C5+C6 (2026-08-06 · CANON §4c) · Payments breakdown + refund pending tile.
+// RSC-friendly: pass primitives + Prisma Decimal (serialized via toNumber path
+// in MoneyStat's toNum guard). Chờ hoàn = max(0, -balanceAmountUsd) chỉ khi
+// computedStatus ∈ {CANCELLED, DEACTIVE}; Refund due ≥15 ngày kể từ cancelledAt.
+function PaymentsBreakdownSection({
+  gross, grossUsd,
+  refunded, refundedUsd,
+  netPay, netPayUsd,
+  balanceAmountUsd,
+  computedStatus,
+  cancelledAt,
+  nativeCurrency,
+}: {
+  gross: unknown;    grossUsd: unknown;
+  refunded: unknown; refundedUsd: unknown;
+  netPay: unknown;   netPayUsd: unknown;
+  balanceAmountUsd: unknown;
+  computedStatus: string | null;
+  cancelledAt: Date | null;
+  nativeCurrency: string | null;
+}) {
+  const isRefundStatus = computedStatus === 'CANCELLED' || computedStatus === 'DEACTIVE';
+  const balUsd = balanceAmountUsd == null ? null : Number(balanceAmountUsd);
+  const chờHoànUsd = (isRefundStatus && balUsd != null) ? Math.max(0, -balUsd) : null;
+  const daysSinceCancel = cancelledAt != null
+    ? Math.floor((Date.now() - cancelledAt.getTime()) / 86_400_000)
+    : null;
+  const refundDue = isRefundStatus && (chờHoànUsd ?? 0) > 0 && daysSinceCancel != null && daysSinceCancel >= 15;
+  return (
+    <>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <MoneyStat label="Đã trả (gross)"   native={gross}    usd={grossUsd}    nativeCurrency={nativeCurrency} sub="hạn mức thẻ VCC bị trừ thật" />
+        <MoneyStat label="Đã hoàn"          native={refunded} usd={refundedUsd} nativeCurrency={nativeCurrency} sub="tiền Google trả về" />
+        <MoneyStat label="Thực trả (ròng)"  native={netPay}   usd={netPayUsd}   nativeCurrency={nativeCurrency} sub="Total Pay · gross − hoàn" />
+      </div>
+      {isRefundStatus ? (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <Stat
+            label="Chờ hoàn (ước tính)"
+            value={chờHoànUsd == null ? '—' : fmtMoney(chờHoànUsd, 'USD')}
+            sub="max(0, −endingBalance) · Google chưa gửi 'Payment refunded'"
+            accent={refundDue ? 'red' : undefined}
+          />
+          <Stat
+            label="Ghi nhận huỷ từ"
+            value={cancelledAt ? relTime(cancelledAt) : '—'}
+            sub={cancelledAt
+              ? `${daysSinceCancel} ngày · nhãn "ghi nhận huỷ", không phải ngày huỷ thật`
+              : 'chưa có mẫu quan sát'}
+          />
+          <Stat
+            label="Refund due (≥15 ngày)"
+            value={refundDue ? '🔴 quá hạn' : (isRefundStatus && (chờHoànUsd ?? 0) > 0 ? '⏳ đang chờ' : '—')}
+            sub={refundDue ? 'vào Google Ads kiểm tra thủ công' : 'chưa quá ngưỡng'}
+            accent={refundDue ? 'red' : undefined}
+          />
+        </div>
+      ) : null}
+    </>
   );
 }
 

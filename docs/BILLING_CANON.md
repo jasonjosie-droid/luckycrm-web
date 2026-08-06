@@ -305,7 +305,7 @@ root[3][] = khối kế toán mỗi kỳ, DÙNG ĐÚNG BỘ KHOÁ CỦA GetDetai
 |---|---|---|---|
 | **Total Ads** | Chi tiêu quảng cáo tính trên CID. **KHÔNG** phải tiền nạp thẻ. | 🟥 `spendTotal(7) + otherCost(9)` — **GỘP** (Jason chốt 2026-08-06). Google gộp cả hai vào mục `Campaigns` trên UI. Bỏ `root[9]` ra thì CID 462 hiện `Total Ads = 0` trong khi `netCost = 41.9 triệu ₫`. | `spendTotalUsd + otherCostUsd` |
 | **Tax & Fee** | VAT + DST + Regulatory… | `feesTotal` | `feesTotalUsd`; tách VAT → `taxAmount`, còn lại → `feeAmount` |
-| **Nghĩa vụ phải trả** (netCost) | Tổng phải trả Google kỳ này | `spend + adjustments + fees` | `netCostUsd` |
+| **Nghĩa vụ phải trả** (netCost) | Tổng phải trả Google kỳ này | 🟥 `spend + otherCost + adjustment + fees` (đủ 4 vế §2 · C1 chốt 2026-08-06). Trước C1 code bỏ `adjustment` → lệch đúng bằng `adjustment` (thường ÂM: Overdelivery ⇒ netCost bị đẩy CAO hơn thực + ROI dồn tích thấp hơn thực). | `netCostUsd` (raw column KHÔNG được dashboard đọc — dashboard tự tính lại từ `totalAds + adjustmentTotalUsd + tax + fee` để đảm bảo cùng công thức 4 vế) |
 | **Total Pay** | Tổng payment **đã settled** (tiền THẬT đã trả) | `abs(paymentsTotal)` | `paymentsTotalUsd` — **nguồn độc lập, KHÔNG suy ra từ Total Ads** |
 | **Nợ chưa trả** | Đã tiêu chưa bị charge — bản chất "trick ngưỡng" | 🟥 `Σ max(0, balanceAmountUsd)` **cộng theo TỪNG CID** — xem §4b | `balanceAmountUsd` |
 | **Nạp thẻ VCC** | Deposit vào nền tảng VCC. **KHÔNG** phải Total Ads. | — | chưa có; thuộc **L-5 đối soát VCC** |

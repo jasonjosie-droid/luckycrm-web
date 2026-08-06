@@ -16,10 +16,14 @@
 // callers that only aggregate totals. Denominator for unpaidRatioPct stays
 // netCostUsd so the ratio meaning is preserved.
 export type BudgetTermsInput = {
-  totalAdsUsd: number;   // spendTotalUsd (CANON §4)
+  totalAdsUsd: number;   // spendTotalUsd + otherCostUsd (CANON §4 · GỘP root[9])
   totalPayUsd: number;   // paymentsTotalUsd — independent source (CANON §4)
   taxUsd: number;
   feeUsd: number;
+  // C1 (2026-08-06 · CANON §2) — adjustmentTotalUsd (dấu gốc, thường ÂM).
+  // Optional để pre-C1 callers/unit tests không phải sửa; default 0. Có mặt →
+  // netCost = totalAds + adjustment + taxFee (đúng CANON §2 gốc).
+  adjustmentUsd?: number;
   unpaidUsdOverride?: number;  // CANON §4b · Σ max(0, balanceAmountUsd) per-row
 };
 
@@ -27,7 +31,12 @@ export type BudgetTermsOutput = {
   totalAdsUsd: number;
   totalPayUsd: number;
   taxFeeUsd: number;
-  // CANON §4 · netCost = spend + tax + fee. Nghĩa vụ phải trả kỳ này.
+  // C1 (2026-08-06 · CANON §2) — adjustmentUsd bây giờ được cộng vào netCost
+  // (thường ÂM). Phơi ra ngoài output để consumer dashboard hiển thị được nếu
+  // muốn breakdown chi tiết. Trước C1 không có → mặc định 0.
+  adjustmentUsd: number;
+  // CANON §2 · netCost = totalAds + adjustment + taxFee. Nghĩa vụ phải trả kỳ này.
+  // Trước C1: thiếu adjustment → netCost lệch đúng bằng adjustment.
   netCostUsd: number;
   // CANON §4 · "Nợ chưa trả" — bản chất trick ngưỡng. Positive = còn nợ
   // Google; 0 = trả đủ hoặc dư. Nguồn: khi có unpaidUsdOverride (fetch-data
@@ -147,7 +156,11 @@ export function computeBudgetTerms(input: BudgetTermsInput): BudgetTermsOutput {
   const totalAdsUsd = num(input.totalAdsUsd);
   const totalPayUsd = num(input.totalPayUsd);
   const taxFeeUsd = num(input.taxUsd) + num(input.feeUsd);
-  const netCostUsd = totalAdsUsd + taxFeeUsd;
+  // C1 (2026-08-06 · CANON §2) — netCost đủ 4 vế: spend + otherCost đã gộp
+  // trong totalAdsUsd (§4), adjustmentTotal (thường ÂM), taxFee. Bỏ adjustment
+  // ra thì unpaid ước tính bị đẩy cao hơn thực và ROI dồn tích thấp hơn thực.
+  const adjustmentUsd = num(input.adjustmentUsd);
+  const netCostUsd = totalAdsUsd + adjustmentUsd + taxFeeUsd;
   // REVIEW FIX-3 · prefer per-row unpaid (CANON §4b). Fallback to netCost−pay
   // when no override provided — keeps legacy unit tests + non-fetch-data
   // callers working with the same shape.
@@ -170,7 +183,7 @@ export function computeBudgetTerms(input: BudgetTermsInput): BudgetTermsOutput {
   const optimizedBudgetUsd = unpaidUsd;
   const budgetEfficiencyPct = unpaidRatioPct;
   return {
-    totalAdsUsd, totalPayUsd, taxFeeUsd,
+    totalAdsUsd, totalPayUsd, taxFeeUsd, adjustmentUsd,
     netCostUsd, unpaidUsd, unpaidRatioPct,
     optimizedBudgetUsd, budgetEfficiencyPct,
   };

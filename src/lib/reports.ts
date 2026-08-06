@@ -60,7 +60,8 @@ export async function buildSnapshot(kind: ReportKind): Promise<Snapshot> {
       if (c === 'OK') m.ok++;
       // CANON §4c · 2026-08-06: CANCELLED được đếm chung bucket "không hoạt động"
       // để tổng số card `suspended` không hụt so với trước khi tách nhãn.
-      else if (c === 'SUSPENDED' || c === 'CANCELLED' || c === 'LIMITED') m.suspended++;
+      // C9 (2026-08-06): DEACTIVE cùng nghiệp vụ chờ hoàn tiền → đếm chung bucket.
+      else if (c === 'SUSPENDED' || c === 'CANCELLED' || c === 'DEACTIVE' || c === 'LIMITED') m.suspended++;
       else if (c === 'PAYMENT_ISSUE' || c === 'PAYMENT_DUE_SOON') m.issue++;
       else m.warning++;
       return m;

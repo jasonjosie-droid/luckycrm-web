@@ -702,14 +702,20 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         }
       }
 
-      // CANON §4c · cancelledAt = lần ĐẦU quan sát thấy trạng thái CANCELLED.
-      // COALESCE trong SQL: không đè lần sau. Nhãn UI phải là "ghi nhận huỷ từ",
-      // KHÔNG "ngày huỷ" — GetDetails không có ngày huỷ thật. Ngưỡng cảnh báo
-      // Refund due = ≥15 ngày kể từ cancelledAt (CANON §4c).
+      // CANON §4c · cancelledAt = lần ĐẦU quan sát thấy trạng thái CANCELLED
+      // hoặc DEACTIVE. COALESCE trong SQL: không đè lần sau. Nhãn UI phải là
+      // "ghi nhận huỷ từ", KHÔNG "ngày huỷ" — GetDetails không có ngày huỷ
+      // thật. Ngưỡng cảnh báo Refund due = ≥15 ngày kể từ cancelledAt.
+      // C9 (2026-08-06): DEACTIVE cùng nghiệp vụ chờ hoàn tiền với CANCELLED
+      // → phủ chung điều kiện. Biến `isRefundPending` (thay `isCancelled`) đọc
+      // đúng nghĩa — đây là gate cho hàng đợi hoàn tiền, không chỉ "đã huỷ".
       const statusStr = str(acc.status);
-      const isCancelled = statusStr === 'CANCELLED' || statusStr === 'CANCELED' || computed === 'CANCELLED';
+      const isRefundPending =
+        statusStr === 'CANCELLED' || statusStr === 'CANCELED' ||
+        statusStr === 'DEACTIVE' || statusStr === 'DEACTIVATED' ||
+        computed === 'CANCELLED' || computed === 'DEACTIVE';
       const isAliveAgain = statusStr === 'ACTIVE' || statusStr === 'ENABLED' || computed === 'OK';
-      if (isCancelled) {
+      if (isRefundPending) {
         await prisma.$executeRaw`
           UPDATE "GoogleAdsAccount"
           SET "cancelledAt" = COALESCE("cancelledAt", NOW())

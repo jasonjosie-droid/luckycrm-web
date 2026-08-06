@@ -12,6 +12,7 @@ import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
 import { resolveSort } from '@/lib/analytics/whitelist-sort';
 import { fmtUsd } from '../_components/format';
 import TrackPageView from '../_components/TrackPageView';
+import ExplainButton from '@/components/ExplainButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,55 +38,74 @@ export default async function BudgetRingPage({ searchParams }: PgProps) {
     where,
     select: {
       id: true, cid: true,
-      spendTotalUsd: true, paymentsTotalUsd: true,
-      taxAmountUsd: true, feeAmountUsd: true,
+      // C3 (2026-08-06 · CANON §4b) · list body chuyển sang cùng nguồn với
+      // compute-metrics: per-CID unpaid đọc balanceAmountUsd, fallback rowNet
+      // (spend + otherCost + adjustment + fees) − pay. Bỏ công thức thứ 3
+      // (pay − tax − fee) / spend vốn không khớp cách agg header đang tính.
+      balanceAmountUsd: true,
+      spendTotalUsd: true, otherCostUsd: true, adjustmentTotalUsd: true,
+      feesTotalUsd: true, paymentsTotalUsd: true,
     },
     take: 500,
   });
 
   const rows = accounts.map((a) => {
+    const bal = a.balanceAmountUsd == null ? null : Number(a.balanceAmountUsd);
     const spend = a.spendTotalUsd == null ? 0 : Number(a.spendTotalUsd);
+    const other = a.otherCostUsd == null ? 0 : Number(a.otherCostUsd);
+    const adj = a.adjustmentTotalUsd == null ? 0 : Number(a.adjustmentTotalUsd);
+    const fees = a.feesTotalUsd == null ? 0 : Number(a.feesTotalUsd);
     const pay = a.paymentsTotalUsd == null ? 0 : Number(a.paymentsTotalUsd);
-    const tax = a.taxAmountUsd == null ? 0 : Number(a.taxAmountUsd);
-    const fee = a.feeAmountUsd == null ? 0 : Number(a.feeAmountUsd);
-    const effective = Math.max(0, pay - tax - fee);
-    const pct = spend > 0 ? effective / spend : 0;
-    return { id: a.id, cid: a.cid, spend, pay, tax, fee, effective, pct };
+    // Total Ads GỘP spend + otherCost (CANON §4). netCost đủ 4 vế (CANON §2).
+    const totalAds = spend + other;
+    const rowNet = totalAds + adj + fees;
+    // Ưu tiên balanceAmountUsd (§4b); fallback rowNet − pay khi NULL.
+    const unpaid = bal != null ? Math.max(0, bal) : Math.max(0, rowNet - pay);
+    const estimated = bal == null && unpaid > 0;
+    // Mẫu số cùng hệ (§4b · FIX-6): unpaid / (unpaid + pay).
+    const denom = unpaid + pay;
+    const pct = denom > 0 ? (unpaid / denom) * 100 : 0;
+    return { id: a.id, cid: a.cid, totalAds, pay, unpaid, pct, estimated };
   });
+  // C3 · sort THEO unpaid pct: order='asc' = ít nợ trước, 'desc' = nợ cao trước.
   rows.sort((a, b) => order === 'asc' ? a.pct - b.pct : b.pct - a.pct);
 
   const w9 = payload.sub.w9;
-  // REVIEW FIX-1b (2026-08-06) · `budgetEffPct` is a PERCENT (0..100), not a
-  // ratio (0..1). Old clamp `min(1, …)` silently pinned every non-zero pct to
-  // 1 → ring stuck at 100% after FIX-1 flipped alias sign to positive.
-  // Clamp in native units, THEN /100 to derive the ring dash fraction.
-  const ringPct = Math.max(0, Math.min(100, w9.budgetEffPct)) / 100;
+  const clamped = Math.max(0, Math.min(100, w9.budgetEffPct));
+  const ringPct = clamped / 100;
   const R = 60, C = 2 * Math.PI * R;
+  // C3 · màu ring theo mức nợ (đảo màu — cao = xấu).
+  const strokeClass = clamped >= 70 ? 'stroke-rose-500'
+                    : clamped >= 30 ? 'stroke-amber-500'
+                    : 'stroke-emerald-500';
 
   return (
     <div className="space-y-4">
       <TrackPageView action="analytics-hub.budget-ring.view" />
 
       <section className="rounded-xl border border-dash-border bg-dash-panel p-5 flex items-center gap-5 flex-wrap">
-        <svg viewBox="0 0 160 160" role="img" aria-label={`Budget efficiency ${(ringPct * 100).toFixed(1)}%`} className="w-32 h-32">
-          <title>Budget efficiency donut</title>
+        <svg viewBox="0 0 160 160" role="img" aria-label={`Nợ chưa trả ${clamped.toFixed(1)}%`} className="w-32 h-32">
+          <title>Vòng tròn tỷ lệ nợ chưa trả (cao = xấu)</title>
           <circle cx={80} cy={80} r={R} fill="none" strokeWidth={14} className="stroke-dash-border" />
           <circle
             cx={80} cy={80} r={R} fill="none" strokeWidth={14}
-            className="stroke-emerald-500"
+            className={strokeClass}
             strokeDasharray={`${C * ringPct} ${C * (1 - ringPct)}`}
             strokeDashoffset={C * 0.25}
             transform="rotate(-90 80 80)"
           />
           <text x={80} y={86} textAnchor="middle" fontSize={22} fontWeight={600} className="fill-dash-ink-strong">
-            {(ringPct * 100).toFixed(0)}%
+            {clamped.toFixed(0)}%
           </text>
         </svg>
-        <div>
-          <div className="text-xs text-dash-muted uppercase tracking-wide">Budget Efficiency · Hero (USD, aggregate)</div>
-          <div className="mt-2 text-3xl font-semibold tabular-nums text-dash-ink-strong">{(ringPct * 100).toFixed(2)}%</div>
+        <div className="flex-1">
+          <div className="flex items-start justify-between gap-2 flex-wrap">
+            <div className="text-xs text-dash-muted uppercase tracking-wide">Nợ chưa trả · Hero (USD, aggregate)</div>
+            <ExplainButton topic="billing-canon" />
+          </div>
+          <div className="mt-2 text-3xl font-semibold tabular-nums text-dash-ink-strong">{clamped.toFixed(2)}%</div>
           <div className="mt-1 text-sm text-dash-muted">
-            Optimized budget {fmtUsd(w9.optBudgetUsd)} · Total Ads {fmtUsd(w9.totalAdsUsd)}
+            Nợ chưa trả {fmtUsd(w9.optBudgetUsd)} · Total Ads {fmtUsd(w9.totalAdsUsd)}
           </div>
         </div>
       </section>
@@ -95,24 +115,29 @@ export default async function BudgetRingPage({ searchParams }: PgProps) {
           <thead>
             <tr className="border-b border-dash-border text-dash-muted text-xs uppercase tracking-wide">
               <th className="text-left px-2 py-2">CID</th>
-              <th className="text-right px-2 py-2">Effective Pay (USD)</th>
-              <th className="text-right px-2 py-2">Lifetime Ads (USD)</th>
-              <th className="text-right px-2 py-2">Efficiency</th>
+              <th className="text-right px-2 py-2">Total Ads (USD)</th>
+              <th className="text-right px-2 py-2">Total Pay (USD)</th>
+              <th className="text-right px-2 py-2">Nợ chưa trả (USD)</th>
+              <th className="text-right px-2 py-2">Nợ %</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="border-b border-dash-border last:border-0">
                 <td className="text-left px-2 py-1.5 tabular-nums">{r.cid}</td>
-                <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.effective)}</td>
-                <td className="text-right px-2 py-1.5 tabular-nums text-dash-muted">{fmtUsd(r.spend)}</td>
-                <td className={`text-right px-2 py-1.5 tabular-nums font-semibold ${r.pct >= 0.85 ? 'text-emerald-600' : r.pct >= 0.6 ? 'text-amber-600' : 'text-rose-600'}`}>
-                  {(r.pct * 100).toFixed(2)}%
+                <td className="text-right px-2 py-1.5 tabular-nums text-dash-muted">{fmtUsd(r.totalAds)}</td>
+                <td className="text-right px-2 py-1.5 tabular-nums text-dash-muted">{fmtUsd(r.pay)}</td>
+                <td className="text-right px-2 py-1.5 tabular-nums">
+                  {fmtUsd(r.unpaid)}
+                  {r.estimated ? <span className="ml-1 text-[10px] text-dash-muted italic">ước tính</span> : null}
+                </td>
+                <td className={`text-right px-2 py-1.5 tabular-nums font-semibold ${r.pct >= 70 ? 'text-rose-600' : r.pct >= 30 ? 'text-amber-600' : 'text-emerald-600'}`}>
+                  {r.pct.toFixed(2)}%
                 </td>
               </tr>
             ))}
             {rows.length === 0 ? (
-              <tr><td colSpan={4} className="text-center px-2 py-6 text-dash-muted italic">Không có CID trong scope.</td></tr>
+              <tr><td colSpan={5} className="text-center px-2 py-6 text-dash-muted italic">Không có CID trong scope.</td></tr>
             ) : null}
           </tbody>
         </table>

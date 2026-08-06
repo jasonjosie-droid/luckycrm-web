@@ -29,6 +29,7 @@ import StrategyMatrixW17 from './widgets/StrategyMatrixW17';
 
 import SystemLensBanner from './SystemLensBanner';
 import TrackPageView from './TrackPageView';
+import ExplainButton from '@/components/ExplainButton';
 
 export default function DashboardV1Client({
   data,
@@ -61,7 +62,10 @@ export default function DashboardV1Client({
               <span>{data.visibleCidCount} CID</span>
             </div>
           </div>
-          <TimeframePillW1 active={timeframe} />
+          <div className="flex items-center gap-2">
+            <ExplainButton topic="billing-canon" />
+            <TimeframePillW1 active={timeframe} />
+          </div>
         </header>
 
         <AlertStripW15 alerts={data.w15_alerts} />

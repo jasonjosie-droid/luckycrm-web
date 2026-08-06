@@ -61,12 +61,15 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
   const filter = await visibleAccountsFilter(session);
 
   // Risk bucket predicate — same semantics as DATA_CONTRACT §7.6.
+  // BUG-3 fix (C4 · 2026-08-06 · CANON §3): âm = CÒN DƯ, dương = ĐANG NỢ.
+  // Điều kiện cũ `{ balanceAmountUsd: { lt: 10 } }` gom cả bal âm (còn dư)
+  // vào LOW_BAL — sai ngược. Bracket [0, 10) mới đúng "sắp hết dư dương".
   const riskBucket: Prisma.GoogleAdsAccountWhereInput = parsed.status === 'risk' || parsed.status === undefined
     ? {
         OR: [
           { computedStatus: { in: RISK_STATUSES } },
           { status: { in: RISK_STATUSES } },
-          { balanceAmountUsd: { lt: 10 } },
+          { AND: [{ balanceAmountUsd: { gte: 0 } }, { balanceAmountUsd: { lt: 10 } }] },
         ],
       }
     : {
@@ -124,10 +127,13 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
     if (s === 'SUSPENDED') return 'Account bị Google đình chỉ';
     // CANON §4c · nhãn "Đã huỷ (chờ hoàn)" — không dùng "bị khoá" vì chủ động.
     if (s === 'CANCELLED') return 'Account đã huỷ · chờ hoàn tiền';
+    // C9 (2026-08-06 · CANON §4c): DEACTIVE cùng nghiệp vụ chờ hoàn tiền.
+    if (s === 'DEACTIVE') return 'Account deactivate · chờ hoàn tiền';
     if (s === 'LIMITED') return 'Account bị giới hạn budget';
     if (s === 'PAUSED') return 'Campaign paused chủ động';
-    if (s === 'DEACTIVE') return 'Account deactivated';
-    if (balUsd != null && balUsd < 10) return `Số dư USD < $10 · sắp hết ($${balUsd.toFixed(2)})`;
+    // C4 (2026-08-06 · CANON §3): âm = còn dư, dương = nợ. Nhánh này chỉ chạy
+    // khi bal ∈ [0, 10) sau BUG-3 fix; hiển thị theo đúng nghĩa nợ dương.
+    if (balUsd != null && balUsd >= 0 && balUsd < 10) return `Sắp hết dư · nợ $${balUsd.toFixed(2)}`;
     return 'Cần kiểm tra';
   }
 
@@ -157,8 +163,8 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
               <th scope="col" className="text-left px-3 py-2">CID</th>
               <th scope="col" className="text-left px-3 py-2">Email login</th>
               <th scope="col" className="text-left px-3 py-2">Status</th>
-              <th scope="col" className="text-right px-3 py-2">Balance</th>
-              <th scope="col" className="text-right px-3 py-2">Balance USD</th>
+              <th scope="col" className="text-right px-3 py-2">Số dư / Nợ (native)</th>
+              <th scope="col" className="text-right px-3 py-2">Số dư / Nợ (USD)</th>
               <th scope="col" className="text-right px-3 py-2">Threshold</th>
               <th scope="col" className="text-left px-3 py-2">Last pay</th>
               <th scope="col" className="text-left px-3 py-2">Closed</th>
@@ -198,10 +204,22 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
                       <StatusChip status={status} />
                     </td>
                     <td className="text-right px-3 py-2 tabular-nums">
-                      {balNative == null ? '—' : fmtNative(balNative, currency)}
+                      {balNative == null
+                        ? '—'
+                        : balNative < 0
+                          ? <span className="text-emerald-700">còn dư {fmtNative(Math.abs(balNative), currency)}</span>
+                          : balNative > 0
+                            ? <span className="text-rose-700">nợ {fmtNative(balNative, currency)}</span>
+                            : fmtNative(0, currency)}
                     </td>
                     <td className="text-right px-3 py-2 tabular-nums">
-                      {balUsd == null ? '—' : fmtUsd(balUsd)}
+                      {balUsd == null
+                        ? '—'
+                        : balUsd < 0
+                          ? <span className="text-emerald-700">còn dư {fmtUsd(Math.abs(balUsd))}</span>
+                          : balUsd > 0
+                            ? <span className="text-rose-700">nợ {fmtUsd(balUsd)}</span>
+                            : fmtUsd(0)}
                     </td>
                     <td className="text-right px-3 py-2 tabular-nums text-dash-muted">
                       {thresholdNative == null ? '—' : fmtNative(thresholdNative, currency)}

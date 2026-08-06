@@ -42,12 +42,16 @@ function normalizePaymentsSign(v) {
   return v == null ? null : Math.abs(v);
 }
 
-// Mirror of compute-metrics.ts::computeBudgetTerms (REVIEW FIX-1 + FIX-3 + FIX-6).
+// Mirror of compute-metrics.ts::computeBudgetTerms
+// (REVIEW FIX-1 + FIX-3 + FIX-6 + C1 · 2026-08-06).
 function computeBudgetTerms(input) {
   const totalAdsUsd = num(input.totalAdsUsd);
   const totalPayUsd = num(input.totalPayUsd);
   const taxFeeUsd = num(input.taxUsd) + num(input.feeUsd);
-  const netCostUsd = totalAdsUsd + taxFeeUsd;
+  // C1 · CANON §2 · netCost đủ 4 vế = totalAds (đã gộp otherCost) + adjustment
+  // (thường ÂM) + taxFee. Thiếu adjustment → lệch đúng bằng adjustment.
+  const adjustmentUsd = num(input.adjustmentUsd);
+  const netCostUsd = totalAdsUsd + adjustmentUsd + taxFeeUsd;
   // FIX-3 · prefer per-row override; fallback to netCost−pay.
   const unpaidUsd = input.unpaidUsdOverride != null
     ? Math.max(0, num(input.unpaidUsdOverride))
@@ -58,14 +62,15 @@ function computeBudgetTerms(input) {
   const optimizedBudgetUsd = unpaidUsd;
   const budgetEfficiencyPct = unpaidRatioPct;
   return {
-    totalAdsUsd, totalPayUsd, taxFeeUsd,
+    totalAdsUsd, totalPayUsd, taxFeeUsd, adjustmentUsd,
     netCostUsd, unpaidUsd, unpaidRatioPct,
     optimizedBudgetUsd, budgetEfficiencyPct,
   };
 }
 
-// Mirror of fetch-data.ts REVIEW FIX-2 + FIX-3 aggregation (per-row).
-// Rows: { taxAmountUsd, feeAmountUsd, feesTotalUsd, balanceAmountUsd, spendTotalUsd, paymentsTotalUsd }
+// Mirror of fetch-data.ts REVIEW FIX-2 + FIX-3 + C1 + C2 aggregation (per-row).
+// Rows: { taxAmountUsd, feeAmountUsd, feesTotalUsd, balanceAmountUsd,
+//         spendTotalUsd, otherCostUsd, adjustmentTotalUsd, paymentsTotalUsd }
 function aggregatePerRow(rows) {
   let taxUsd = 0, feeUsd = 0, unpaidUsd = 0, unpaidEstimatedRows = 0;
   for (const a of rows) {
@@ -78,9 +83,15 @@ function aggregatePerRow(rows) {
     if (bal != null) {
       unpaidUsd += Math.max(0, bal);
     } else {
-      const rowNet = num(a.spendTotalUsd) + num(a.feesTotalUsd);
-      unpaidUsd += Math.max(0, rowNet - num(a.paymentsTotalUsd));
-      unpaidEstimatedRows++;
+      // C1 · rowNet phải include otherCost (B15) và adjustmentTotal.
+      const rowNet = num(a.spendTotalUsd) + num(a.otherCostUsd)
+                   + num(a.adjustmentTotalUsd) + num(a.feesTotalUsd);
+      // C2 · chỉ đếm cờ khi thực sự đóng góp > 0.
+      const rowUnpaid = Math.max(0, rowNet - num(a.paymentsTotalUsd));
+      if (rowUnpaid > 0) {
+        unpaidUsd += rowUnpaid;
+        unpaidEstimatedRows++;
+      }
     }
   }
   return { taxUsd, feeUsd, unpaidUsd, unpaidEstimatedRows };
@@ -286,23 +297,157 @@ console.log('\n[8] FIX-3 · triệt tiêu chéo: {+5000, -5000} → unpaid = 500
   else bad('  per-row aggregation gãy');
 }
 
-// ─── Case 9 (NEW) · FIX-3 hàng NULL rơi về ước tính, đếm cờ đúng ─────────
-console.log('\n[9] FIX-3 · hàng NULL bal → ước tính max(0, spend+fees − pay); đếm cờ đúng');
+// ─── Case 9 (NEW) · FIX-3 + C2 · hàng NULL → ước tính, chỉ đếm cờ khi > 0 ─
+console.log('\n[9] FIX-3 + C2 · hàng NULL bal → ước tính; C2: chỉ đếm cờ khi contribute > 0');
 {
   const rows = [
     // 2 hàng có bal → cộng trực tiếp
     { balanceAmountUsd: 100, spendTotalUsd: 999, feesTotalUsd: 999, paymentsTotalUsd: 999 },
     { balanceAmountUsd: -50, spendTotalUsd: 999, feesTotalUsd: 999, paymentsTotalUsd: 999 },
     // 3 hàng NULL bal → ước tính rowNet − pay
-    { balanceAmountUsd: null, spendTotalUsd: 200, feesTotalUsd: 30, paymentsTotalUsd: 100 }, // → 130
-    { balanceAmountUsd: null, spendTotalUsd: 50,  feesTotalUsd: 0,  paymentsTotalUsd: 200 }, // → max(0, -150) = 0
-    { balanceAmountUsd: null, spendTotalUsd: 0,   feesTotalUsd: 0,  paymentsTotalUsd: 0 },   // → 0
+    { balanceAmountUsd: null, spendTotalUsd: 200, feesTotalUsd: 30, paymentsTotalUsd: 100 }, // → 130 · ĐẾM
+    { balanceAmountUsd: null, spendTotalUsd: 50,  feesTotalUsd: 0,  paymentsTotalUsd: 200 }, // → max(0,-150) = 0 · C2: KHÔNG đếm
+    { balanceAmountUsd: null, spendTotalUsd: 0,   feesTotalUsd: 0,  paymentsTotalUsd: 0 },   // → 0 · C2: KHÔNG đếm
   ];
   const agg = aggregatePerRow(rows);
   // bal-based: max(0,+100) + max(0,-50) = 100
-  // estimated: 130 + 0 + 0 = 130
+  // estimated: 130 (2 hàng khác đóng góp 0 nên không cộng nữa)
   eq(agg.unpaidUsd, 230, '  100 (from bal) + 130 (estimated) = 230');
-  eq(agg.unpaidEstimatedRows, 3, '  đúng 3 hàng NULL đếm là ước tính');
+  // C2 (2026-08-06): trước C2 = 3, sau C2 = 1 (chỉ hàng contribute > 0 mới đếm).
+  eq(agg.unpaidEstimatedRows, 1, '  C2: chỉ 1 hàng NULL thực sự đóng góp > 0');
+}
+
+// ─── Case 11 (NEW · C1) · adjustment cộng vào netCost — 6 case bắt buộc ──
+console.log('\n[11] C1 · CANON §2 · netCost = totalAds + adjustment + taxFee (adj thường ÂM)');
+{
+  // (a) Không adjustment → hành vi cũ. Baseline pre-C1 giữ nguyên khi
+  //     adjustmentUsd omit hoặc = 0.
+  const a = computeBudgetTerms({
+    totalAdsUsd: 1000, totalPayUsd: 400, taxUsd: 100, feeUsd: 50,
+  });
+  eq(a.netCostUsd, 1150, '  (a) không adj (omit) → netCost = 1000 + 0 + 150');
+  eq(a.adjustmentUsd, 0, '  (a) adjustmentUsd default 0');
+
+  // (b) Adjustment ÂM (Overdelivery) → netCost GIẢM.
+  const b = computeBudgetTerms({
+    totalAdsUsd: 1000, totalPayUsd: 400, adjustmentUsd: -120, taxUsd: 100, feeUsd: 50,
+  });
+  eq(b.netCostUsd, 1030, '  (b) adj = -120 → netCost = 1000 - 120 + 150');
+  eq(b.adjustmentUsd, -120, '  (b) adjustmentUsd phơi ra output');
+  // FIX-3: unpaidUsd fallback = max(0, netCost - pay) = 1030 - 400 = 630 (không phải 750).
+  eq(b.unpaidUsd, 630, '  (b) fallback unpaid = 1030 - 400 = 630 (< pre-C1 750)');
+
+  // (c) Adjustment DƯƠNG (hiếm — điều chỉnh tăng) → netCost TĂNG.
+  const c = computeBudgetTerms({
+    totalAdsUsd: 1000, totalPayUsd: 400, adjustmentUsd: 80, taxUsd: 100, feeUsd: 50,
+  });
+  eq(c.netCostUsd, 1230, '  (c) adj = +80 → netCost = 1000 + 80 + 150');
+
+  // (d) Adjustment âm đủ lớn để netCost < 0 (edge case toán học, không thực tế).
+  //     Không có clamp trong compute — netCost có thể âm nếu adj + tax + fee < -totalAds.
+  //     Đảm bảo không NaN + unpaid fallback vẫn max(0,·).
+  const d = computeBudgetTerms({
+    totalAdsUsd: 100, totalPayUsd: 0, adjustmentUsd: -200, taxUsd: 0, feeUsd: 0,
+  });
+  eq(d.netCostUsd, -100, '  (d) netCost âm (edge) = 100 - 200 = -100');
+  eq(d.unpaidUsd, 0, '  (d) unpaid clamped ≥ 0');
+  eq(d.unpaidRatioPct, 0, '  (d) pct = 0 khi unpaid + pay = 0');
+
+  // (e) unpaidUsdOverride vẫn ưu tiên (per-row balance) khi có adjustment.
+  //     Chứng minh: override thắng, adjustment chỉ đổi netCost (thông tin phụ).
+  const e = computeBudgetTerms({
+    totalAdsUsd: 1000, totalPayUsd: 400, adjustmentUsd: -100, taxUsd: 100, feeUsd: 50,
+    unpaidUsdOverride: 999,
+  });
+  eq(e.netCostUsd, 1050, '  (e) netCost = 1000 - 100 + 150');
+  eq(e.unpaidUsd, 999, '  (e) override thắng adjustment');
+
+  // (f) Case thực tế CID VND §2 dump: adj = -0.65, tax+fee = 37,037.
+  //     spend + otherCost gộp = 459,680.65 → netCost = 459,680.65 - 0.65 + 37,037 = 496,717.
+  //     Baseline CANON §2 dump #1.
+  const f = computeBudgetTerms({
+    totalAdsUsd: 459680.65, totalPayUsd: 500000,
+    adjustmentUsd: -0.65, taxUsd: 0, feeUsd: 37037,
+  });
+  close(f.netCostUsd, 496717, 1e-6, '  (f) khớp dump VND §2: netCost = 496,717');
+}
+
+// ─── Case 12 (NEW · C1) · rowNet fallback include adjustment ──────────────
+console.log('\n[12] C1 · rowNet ước tính (bal NULL) phải cộng adjustment');
+{
+  const rows = [
+    // Ca 1: bal NULL, spend=200, otherCost=50, adj=-30, fees=20, pay=100.
+    //  rowNet = 200 + 50 - 30 + 20 = 240; unpaid = max(0, 240 - 100) = 140.
+    { balanceAmountUsd: null, spendTotalUsd: 200, otherCostUsd: 50,
+      adjustmentTotalUsd: -30, feesTotalUsd: 20, paymentsTotalUsd: 100 },
+    // Ca 2: bal NULL, adj kéo rowNet - pay xuống ≤ 0 → C2 KHÔNG đếm cờ.
+    //  rowNet = 100 + 0 - 200 + 0 = -100; unpaid = 0.
+    { balanceAmountUsd: null, spendTotalUsd: 100, otherCostUsd: 0,
+      adjustmentTotalUsd: -200, feesTotalUsd: 0, paymentsTotalUsd: 0 },
+  ];
+  const agg = aggregatePerRow(rows);
+  eq(agg.unpaidUsd, 140, '  Σ ước tính = 140 (chỉ ca 1 contribute)');
+  eq(agg.unpaidEstimatedRows, 1, '  C2: 1 hàng đóng góp (ca 2 rowUnpaid = 0)');
+}
+
+// ─── Case 13 (NEW · C9) · DEACTIVE là nhãn hạng nhất ─────────────────────
+console.log('\n[13] C9 · computeAccountStatus phải trả DEACTIVE cho raw DEACTIVE/DEACTIVATED');
+{
+  // Mirror sát src/lib/cid.ts sau C9.
+  function computeAccountStatus(account) {
+    if (account.status === 'CANCELLED' || account.status === 'CANCELED') return 'CANCELLED';
+    if (account.status === 'DEACTIVE' || account.status === 'DEACTIVATED') return 'DEACTIVE';
+    if (account.status === 'SUSPENDED') return 'SUSPENDED';
+    if (account.status === 'LIMITED') return 'LIMITED';
+    if (account.paymentStatus === 'PAYMENT_ISSUE') return 'PAYMENT_ISSUE';
+    if (account.billingRemainingDays != null && account.billingRemainingDays <= 5 && account.billingRemainingDays >= 0) return 'PAYMENT_DUE_SOON';
+    if (account.lastSyncAt && Date.now() - account.lastSyncAt.getTime() > 60 * 60 * 1000) return 'NO_DATA';
+    return 'OK';
+  }
+  eq(computeAccountStatus({ status: 'DEACTIVE' }), 'DEACTIVE', '  raw DEACTIVE → DEACTIVE (pre-C9 = OK)');
+  eq(computeAccountStatus({ status: 'DEACTIVATED' }), 'DEACTIVE', '  raw DEACTIVATED → DEACTIVE');
+  eq(computeAccountStatus({ status: 'CANCELLED' }), 'CANCELLED', '  CANCELLED ưu tiên hơn DEACTIVE');
+  // paymentStatus vẫn phải nằm sau nhánh DEACTIVE (không đè).
+  eq(computeAccountStatus({ status: 'DEACTIVE', paymentStatus: 'PAYMENT_ISSUE' }), 'DEACTIVE', '  DEACTIVE thắng PAYMENT_ISSUE');
+}
+
+// ─── Case 14 (NEW · C6) · Chờ hoàn (ước tính) + Refund due ───────────────
+console.log('\n[14] C6 · Chờ hoàn = max(0, -endingBalance) áp cho computedStatus ∈ {CANCELLED, DEACTIVE}');
+{
+  // Mirror C6 logic — độc lập với DB layer.
+  function computeRefundPending(row, nowMs) {
+    const isRefundStatus = row.computedStatus === 'CANCELLED' || row.computedStatus === 'DEACTIVE';
+    const endingBal = row.balanceAmountUsd == null ? null : Number(row.balanceAmountUsd);
+    const chờHoàn = (isRefundStatus && endingBal != null) ? Math.max(0, -endingBal) : 0;
+    const daysSinceCancel = row.cancelledAt != null
+      ? Math.floor((nowMs - new Date(row.cancelledAt).getTime()) / 86_400_000)
+      : null;
+    const refundDue = isRefundStatus && chờHoàn > 0 && daysSinceCancel != null && daysSinceCancel >= 15;
+    return { chờHoàn, refundDue, daysSinceCancel };
+  }
+  const now = new Date('2026-08-06T00:00:00Z').getTime();
+  const d20 = new Date(now - 20 * 86_400_000).toISOString();
+  const d10 = new Date(now - 10 * 86_400_000).toISOString();
+
+  // (a) Fixture theo Jason: DEACTIVE, bal=-500, cancelledAt 20 ngày trước → chờ hoàn 500 + cờ bật.
+  const a = computeRefundPending({ computedStatus: 'DEACTIVE', balanceAmountUsd: -500, cancelledAt: d20 }, now);
+  eq(a.chờHoàn, 500, '  (a) DEACTIVE bal=-500 → chờ hoàn 500');
+  eq(a.refundDue, true, '  (a) 20 ngày ≥ 15 → cờ bật');
+
+  // (b) CANCELLED, cùng logic, chỉ 10 ngày → cờ TẮT (chưa đủ 15 ngày).
+  const b = computeRefundPending({ computedStatus: 'CANCELLED', balanceAmountUsd: -800, cancelledAt: d10 }, now);
+  eq(b.chờHoàn, 800, '  (b) CANCELLED bal=-800 → chờ hoàn 800');
+  eq(b.refundDue, false, '  (b) 10 ngày < 15 → cờ TẮT');
+
+  // (c) DEACTIVE, bal=0 (prod hiện tại) → chờ hoàn = 0, cờ TẮT dù cancelledAt cũ.
+  const c = computeRefundPending({ computedStatus: 'DEACTIVE', balanceAmountUsd: 0, cancelledAt: d20 }, now);
+  eq(c.chờHoàn, 0, '  (c) bal=0 → chờ hoàn 0 (khớp dữ liệu prod)');
+  eq(c.refundDue, false, '  (c) chờ hoàn = 0 → cờ TẮT');
+
+  // (d) OK/ACTIVE có bal âm cũng không tính chờ hoàn (nghiệp vụ: prepay còn dư).
+  const d = computeRefundPending({ computedStatus: 'OK', balanceAmountUsd: -1000, cancelledAt: d20 }, now);
+  eq(d.chờHoàn, 0, '  (d) OK (còn hoạt động) → không tính chờ hoàn dù bal âm');
+  eq(d.refundDue, false, '  (d) cờ TẮT');
 }
 
 // ─── Case 10 (NEW) · FIX-6 · mẫu số cùng hệ (stock ÷ stock) ──────────────

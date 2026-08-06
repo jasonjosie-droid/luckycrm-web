@@ -1,6 +1,8 @@
-// W9 · Budget Efficiency ring. SVG donut with data-driven stroke-dasharray
-// (attribute, not inline style — passes Rule D grep gate). SVG has <title>
-// for a11y per WCAG (P6).
+// W9 · "Nợ chưa trả" ring. SVG donut với stroke-dasharray driven từ pct nợ.
+// C3 (2026-08-06 · CANON §4b): NHÃN + MÀU đảo — pct cao = xấu (đang nợ nhiều).
+// Props giữ tên legacy (`budgetEffPct`, `optBudgetUsd`) — sau FIX-1 giá trị
+// đã là unpaidRatioPct/unpaidUsd (DƯƠNG). Không rename để tránh phá call site
+// cùng release; sẽ dọn ở release tới cùng deprecated aliases.
 
 import { fmtUsd } from '../format';
 
@@ -17,10 +19,12 @@ export default function BudgetRingW9({
   const clamped = Math.max(0, Math.min(100, budgetEffPct));
   const dash = (CIRC * clamped) / 100;
   const rem = CIRC - dash;
+  // C3 · màu theo mức nợ: <30% xanh (ít nợ) · 30-70% amber (chú ý) · ≥70% rose (xấu).
+  const ringStroke = clamped >= 70 ? '#e11d48' : clamped >= 30 ? '#d97706' : '#059669';
   return (
     <article className="bg-dash-panel border border-dash-border rounded-xl p-3 min-h-[110px] flex flex-col items-center gap-1.5">
       <div className="text-[11px] uppercase tracking-wide text-dash-muted flex items-center gap-1.5 self-start">
-        <span aria-hidden>🎯</span> Budget Efficiency
+        <span aria-hidden>⚠</span> Nợ chưa trả
       </div>
       <svg
         role="img"
@@ -28,14 +32,14 @@ export default function BudgetRingW9({
         viewBox="0 0 100 100"
         className="w-[80px] h-[80px]"
       >
-        <title id="w9-donut-title">Budget efficiency {clamped.toFixed(1)}% saved</title>
+        <title id="w9-donut-title">Nợ chưa trả {clamped.toFixed(1)}% (cao = xấu)</title>
         <circle cx="50" cy="50" r="40" fill="none" stroke="#eadfc4" strokeWidth="10" />
         <circle
           cx="50"
           cy="50"
           r="40"
           fill="none"
-          stroke="#c8811c"
+          stroke={ringStroke}
           strokeWidth="10"
           strokeLinecap="round"
           strokeDasharray={`${dash.toFixed(2)} ${rem.toFixed(2)}`}
@@ -44,7 +48,7 @@ export default function BudgetRingW9({
         <text x="50" y="52" textAnchor="middle" fontSize="17" fill="#1c1811" fontWeight="700">
           {clamped.toFixed(1)}%
         </text>
-        <text x="50" y="66" textAnchor="middle" fontSize="6.5" fill="#7a6c50">saved</text>
+        <text x="50" y="66" textAnchor="middle" fontSize="6.5" fill="#7a6c50">nợ</text>
       </svg>
       <div className="text-[11px] text-dash-muted text-center tabular-nums">
         {fmtUsd(optBudgetUsd)} / {fmtUsd(totalAdsUsd)}

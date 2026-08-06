@@ -149,7 +149,7 @@ async function buildContext(
 function buildCacheKey(ctx: Ctx): string[] {
   return [
     'dash-v1',
-    'c3', // CANON §4 · payload shape bumped 2026-08-06 (money hotfix B2 · Total Ads gộp root[9]).
+    'c4', // CANON §4 · bumped 2026-08-06 (money hotfix C1 · netCost cộng adjustmentTotal · nhãn Nợ chưa trả · unpaidEstimatedRows chỉ đếm hàng đóng góp >0).
     `u${ctx.userId}`,
     `r${ctx.role}`,
     `mv${ctx.moneyVisible ? 1 : 0}`, // L-2b · isolate MEMBER vs LEADER cache buckets
@@ -180,6 +180,12 @@ async function queryVisibleAccounts(ctx: Ctx) {
         // Total Ads GỘP spendTotalUsd + otherCostUsd (Jason chốt). CID 462 kỳ
         // 2025-10: bỏ root[9] ra thì Total Ads = 0 trong khi netCost = 41.9tr ₫.
         otherCostUsd: true,
+        // money/C1 (2026-08-06 · CANON §2) — adjustmentTotalUsd thường ÂM
+        // (Overdelivery/Overrun) → cộng vào netCost giảm chi phí, ROI dồn tích
+        // tăng. Trước C1: netCost = totalAds + taxFee THIẾU adjustment ⇒ mọi
+        // tính toán hạ nguồn (unpaid fallback + budget + ROI accrual) lệch đúng
+        // bằng adj.
+        adjustmentTotalUsd: true,
       },
       take: 500,
     }),
@@ -192,6 +198,7 @@ async function queryVisibleAccounts(ctx: Ctx) {
       paymentsTotalUsd: unknown; spendTotalUsd: unknown; netCostUsd: unknown;
       taxAmountUsd: unknown; feeAmountUsd: unknown; feesTotalUsd: unknown;
       otherCostUsd: unknown;
+      adjustmentTotalUsd: unknown;
     }>,
   );
 }
@@ -200,7 +207,7 @@ type VisibleAcc = Awaited<ReturnType<typeof queryVisibleAccounts>>[number];
 
 function sumUsdBucket(
   accs: VisibleAcc[],
-  key: 'paymentsTotalUsd' | 'spendTotalUsd' | 'taxAmountUsd' | 'feeAmountUsd' | 'feesTotalUsd' | 'otherCostUsd',
+  key: 'paymentsTotalUsd' | 'spendTotalUsd' | 'taxAmountUsd' | 'feeAmountUsd' | 'feesTotalUsd' | 'otherCostUsd' | 'adjustmentTotalUsd',
 ): number {
   return accs.reduce((s, a) => s + num(a[key]), 0);
 }
@@ -367,16 +374,20 @@ function maskEmail(email: string | null | undefined, role: DashboardRole): strin
 }
 
 function riskAccounts(accs: VisibleAcc[], role: DashboardRole): CidRiskRow[] {
-  // CANON §4c · CANCELLED (chủ động huỷ + chờ hoàn tiền) là bucket nguy hiểm
-  // riêng — cần hiện ở W12 để nhắc vào Google Ads kiểm tra refund.
-  const dangerStatus = new Set(['LIMITED', 'SUSPENDED', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE']);
+  // CANON §4c · CANCELLED/DEACTIVE (chủ động huỷ + chờ hoàn tiền) là bucket
+  // nguy hiểm riêng — cần hiện ở W12 để nhắc vào Google Ads kiểm tra refund.
+  // C8 (2026-08-06) · PAYMENT_ISSUE nay là nhóm nguy hiểm HẠNG 1 (dữ liệu prod
+  // hiện có 1 dòng). KHÔNG thêm PAYMENT_DUE_SOON (cảnh báo sớm, chưa phải rủi ro).
+  // C4 (2026-08-06 · CANON §3) · điều kiện low-balance dùng bracket [0, 5) — âm
+  // = còn dư không phải cảnh báo.
+  const dangerStatus = new Set(['LIMITED', 'SUSPENDED', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'PAYMENT_ISSUE']);
   const pick: CidRiskRow[] = [];
   for (const a of accs) {
     const status = a.computedStatus || a.status || '';
     const balanceUsd = a.balanceAmountUsd != null ? num(a.balanceAmountUsd) : null;
     const flag =
       dangerStatus.has(status) ||
-      (balanceUsd !== null && balanceUsd < 5 && (status === 'ACTIVE' || status === ''));
+      (balanceUsd !== null && balanceUsd >= 0 && balanceUsd < 5 && (status === 'ACTIVE' || status === ''));
     if (!flag) continue;
     pick.push({
       cid: a.cid,
@@ -389,7 +400,11 @@ function riskAccounts(accs: VisibleAcc[], role: DashboardRole): CidRiskRow[] {
     });
   }
   pick.sort((a, b) => {
-    const rank = (r: string) => (r === 'LIMITED' || r === 'SUSPENDED' || r === 'CANCELLED' ? 1 : r === 'PAUSED' ? 2 : 3);
+    // C8 · PAYMENT_ISSUE cùng rank 1 với LIMITED/SUSPENDED/CANCELLED/DEACTIVE.
+    const rank = (r: string) =>
+      r === 'LIMITED' || r === 'SUSPENDED' || r === 'CANCELLED' || r === 'DEACTIVE' || r === 'PAYMENT_ISSUE' ? 1
+      : r === 'PAUSED' ? 2
+      : 3;
     const rd = rank(a.status) - rank(b.status);
     if (rd !== 0) return rd;
     return (a.balanceUsd ?? Infinity) - (b.balanceUsd ?? Infinity);
@@ -768,6 +783,9 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
   const totalAdsUsd = sumUsdBucket(accounts, 'spendTotalUsd')
                     + sumUsdBucket(accounts, 'otherCostUsd');
   const totalPayUsd = sumUsdBucket(accounts, 'paymentsTotalUsd');
+  // C1 (2026-08-06 · CANON §2) — adjustment cộng vào netCost hạ nguồn. Dấu
+  // gốc thường ÂM (Overdelivery/Overrun ở Google Ads) — cộng nguyên dấu.
+  const adjustmentUsd = sumUsdBucket(accounts, 'adjustmentTotalUsd');
   // PLAN §3 R6 + REVIEW FIX-2 (2026-08-06) · fallback quyết định THEO TỪNG HÀNG.
   // Quyết định ở cấp danh mục (previous impl) sẽ bỏ rơi phí của nhóm chưa
   // tách VAT ngay khi có 1 hàng đã tách — trong prod 100% NULL nên chưa lộ,
@@ -795,15 +813,23 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     if (bal != null) {
       unpaidUsd += Math.max(0, bal);
     } else {
-      // CANON §2 · rowNet phải include otherCost (B15) — nếu bỏ ra, CID kiểu
-      // 462 (spend=0, otherCost>0) sẽ unpaid = 0 giả trong khi thực tế đang nợ.
-      const rowNet = num(a.spendTotalUsd) + num(a.otherCostUsd) + num(a.feesTotalUsd);
-      unpaidUsd += Math.max(0, rowNet - num(a.paymentsTotalUsd));
-      unpaidEstimatedRows++;
+      // CANON §2 · rowNet phải include otherCost (B15) và adjustmentTotal (C1).
+      // Bỏ otherCost ra → CID kiểu 462 (spend=0, otherCost>0) unpaid=0 giả.
+      // Bỏ adjustment ra → lệch đúng bằng adjustment (thường ÂM, unpaid bị đẩy CAO hơn thực).
+      const rowNet = num(a.spendTotalUsd) + num(a.otherCostUsd)
+                   + num(a.adjustmentTotalUsd) + num(a.feesTotalUsd);
+      // C2 (2026-08-06) · chỉ đếm ước tính khi thực sự đóng góp > 0. Trước C2,
+      // hàng NULL balance nhưng rowNet ≤ pay (không nợ ước tính) vẫn ++ cờ,
+      // thổi con số "estimated rows" lên trong khi tổng unpaid không đổi.
+      const rowUnpaid = Math.max(0, rowNet - num(a.paymentsTotalUsd));
+      if (rowUnpaid > 0) {
+        unpaidUsd += rowUnpaid;
+        unpaidEstimatedRows++;
+      }
     }
   }
   const budget = computeBudgetTerms({
-    totalAdsUsd, totalPayUsd, taxUsd, feeUsd,
+    totalAdsUsd, totalPayUsd, adjustmentUsd, taxUsd, feeUsd,
     unpaidUsdOverride: unpaidUsd,
   });
 

@@ -1,0 +1,57 @@
+# Giải thích chỉ số tiền
+
+Đọc trước khi phản biện một con số. Đầy đủ: `docs/BILLING_CANON.md`.
+
+## 1 · Ads ≠ Pay ≠ Nạp thẻ
+
+Ba con số **độc lập**. Đừng bắc cầu.
+
+- **Total Ads** = chi tiêu quảng cáo tính trên CID (`spendTotal + otherCost`).
+- **Total Pay** = payment **đã settled** (tiền THẬT đã trả Google, số ròng đã trừ hoàn tiền).
+- **Nạp thẻ VCC** = deposit vào nền tảng VCC, KHÔNG phải Total Ads. Sẽ có ở phần đối soát VCC (chưa ship).
+
+Đọc "Ads" mà đoán "Pay" (hoặc ngược lại) sẽ luôn lệch — Google thu ngưỡng/theo tháng, không thu ngay.
+
+## 2 · Nợ chưa trả — đọc `balanceAmount`, cấm tự tính
+
+Vòng tròn "Nợ chưa trả" trên dashboard lấy từ `balanceAmount` của Google (`root[3]` trong billing dump), cộng `max(0, ·)` theo TỪNG CID.
+
+Không dùng `max(0, Σ netCost − Σ totalPay)` — CID còn dư sẽ triệt tiêu CID đang nợ, và kỳ im lặng (không sync mới) mất luôn nợ mang sang. Bằng chứng: CID 708 kỳ T7/2026 `netCost=0, pay=0, balance=109,936 ₩` — cách tự tính ra 0 ₩, đọc balance ra 109,936 ₩.
+
+**Tỷ lệ nợ %** = `unpaid / (unpaid + totalPay)`. Không chia netCost — stock chia flow là lệch hệ.
+
+## 3 · Hai cột lãi — cột nào chia tiền?
+
+| Cột | Công thức | Dùng để |
+|---|---|---|
+| **Accrual P&L** (dồn tích) | `Hoa hồng kỳ − netCost − gatewayFee − opCost` | đo hiệu quả kỳ phát sinh |
+| **Cash P&L** (tiền mặt) | `Hoa hồng đã nhận − Total Pay − gatewayFee − opCost` | **chia tiền Founder — N4** |
+
+Chia tiền phải theo Cash. Chưa cầm tiền không được ghi lãi rồi chia.
+
+## 4 · Vì sao `/treasury` lệch `/analytics-hub`?
+
+Không phải bug. Hai trang trục thời gian khác nhau:
+
+- **Analytics Hub** dùng `earnedMonth` — kỳ hoa hồng PHÁT SINH. Cột dồn tích ở đây.
+- **Treasury** dùng `receivedAt` — ngày tiền THẬT về ví. Cột tiền mặt ở đây.
+
+Hoa hồng phát sinh T7 nhưng Google thanh toán T8 → sẽ hiện ở Analytics Hub T7, ở Treasury T8. Cùng giao dịch, hai chỗ. So sánh phải cùng kỳ trên cùng trục.
+
+## 5 · EPC vs CPC — đừng nhầm 3 chỉ số
+
+- **EPC** = `Hoa hồng kỳ ÷ Clicks` — thu về mỗi click. **Chỉ MỘT** con số (không có biến thể theo Ads/Pay vì công thức không chứa chi phí).
+- **CPC (Ads)** = `Total Ads ÷ Clicks` — giá thật mỗi click, dùng cho quyết định **scale**.
+- **CPC (Pay)** = `Total Pay ÷ Clicks` — giá tiền mặt mỗi click, dùng cho quyết định **dòng tiền**.
+
+Nhìn 2 CPC lệch nhau nhiều = Google đang giữ tiền của mình (trick ngưỡng). Xem cột "Nợ chưa trả" là ra.
+
+## 6 · Hoàn tiền — đọc `Chờ hoàn (ước tính)` thế nào
+
+CID trạng thái `CANCELLED`/`DEACTIVE` mà `balanceAmount` âm ⇒ **đã trả nhiều hơn đã tiêu, Google chưa hoàn**.
+
+**Chờ hoàn (ước tính)** = `max(0, −balanceAmount)`. Là **ước tính** vì Google có thể còn 1 khoản `final charge` sau huỷ. Không ghi vào P&L, không chia Founder.
+
+**Refund due**: cùng trạng thái + chờ hoàn > 0 + **≥15 ngày** kể từ ghi nhận huỷ → vào Google Ads kiểm tra thủ công. (Mẫu quan sát 2/2 ca: 8 ngày; 15 ngày ≈ gấp đôi để bớt báo động giả.)
+
+Nhãn cột thời gian là **"ghi nhận huỷ từ"**, KHÔNG "ngày huỷ" — LKCRM chỉ thấy trạng thái lần đầu, không có mốc huỷ thật (chưa có nguồn RPC).
