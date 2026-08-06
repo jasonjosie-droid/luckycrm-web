@@ -355,6 +355,19 @@ Cách A → 5,000 + 0 = 5,000  ✅   Cách B → max(0, 0) = 0  ❌
 
 **Dự phòng khi `balanceAmount` NULL** (CID chưa sync billing): rơi về `max(0, netCost − totalPay)` **của chính hàng đó**, và đánh dấu hàng là "ước tính". Không bao giờ rơi về công thức ở cấp danh mục.
 
+### Tỷ lệ nợ — mẫu số phải cùng hệ với tử số
+
+```
+unpaidRatioPct = 100 × unpaid / (unpaid + totalPay)
+```
+**KHÔNG** chia cho `netCost` của kỳ. Lý do: sau khi `unpaid` đọc từ `balanceAmount` thì nó là **số dư luỹ kế** (gồm nợ mang sang), còn `netCost` là **chi phí một kỳ** — chia nhau là lệch hệ. Hậu quả đo được: kỳ im lặng (`netCost = 0`) mà đang nợ 109,936 → tỷ lệ ra **0%**, vòng tròn rỗng trong khi thực tế nợ 100%.
+
+Ở **cấp một hàng đang nợ**, mẫu số này rút gọn thành `startingBalance + netCost` = **tổng nghĩa vụ tích luỹ tới cuối kỳ** — hoàn toàn cùng hệ với tử số. Kiểm chứng CID 708: T6 `109,936 / 124,936`, T7 `109,936 / 109,936` ✅.
+
+⚠ **Sắc thái ở cấp danh mục:** hàng đang **còn dư** đóng góp `totalPay` vào mẫu số nhưng `0` vào tử số (do `max(0, ·)`), nên tỷ lệ toàn danh mục **thấp hơn** tỷ lệ của riêng nhóm CID đang nợ. Đây là **thiên lệch an toàn** (không thổi phồng nợ) và không che con số tuyệt đối. Muốn tỷ lệ của riêng nhóm đang nợ thì phải lọc `balanceAmountUsd > 0` trước khi cộng mẫu số — chưa làm ở v1.
+
+🟥 Con số để hành động luôn là **`Nợ chưa trả` tuyệt đối**. Phần trăm chỉ để vẽ vòng tròn.
+
 ## §4c · Hoàn tiền — định nghĩa chỉ số (Jason chốt 2026-08-06)
 
 ### Ba con số, hiển thị đủ cả ba
