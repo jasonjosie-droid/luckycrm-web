@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-06T19:58:10+07:00",
-  "gitSha": "3253249",
+  "generatedAt": "2026-08-06T20:31:11+07:00",
+  "gitSha": "6de924a",
   "counts": {
     "pages": 67,
     "apiRoutes": 173,
     "models": 86,
-    "libs": 148,
+    "libs": 149,
     "navItems": 52,
     "lppFiles": 111,
     "lppBackground": 26,
@@ -74,7 +74,7 @@
     {
       "href": "/analytics-hub/net-profit",
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "hash": "f68da483"
+      "hash": "1e7f913b"
     },
     {
       "href": "/analytics-hub/top-projects",
@@ -134,7 +134,7 @@
     {
       "href": "/cid-risk",
       "file": "src/app/(dash)/cid-risk/page.tsx",
-      "hash": "5130f7bc"
+      "hash": "975c03f0"
     },
     {
       "href": "/commission",
@@ -2705,13 +2705,13 @@
     },
     {
       "path": "src/lib/alerts/engine.ts",
-      "loc": 153,
-      "hash": "f9c2727a"
+      "loc": 160,
+      "hash": "c6bc09f3"
     },
     {
       "path": "src/lib/alerts/lifecycle.ts",
-      "loc": 134,
-      "hash": "2a49f519"
+      "loc": 145,
+      "hash": "a5ea61e3"
     },
     {
       "path": "src/lib/alerts/rules.ts",
@@ -3005,8 +3005,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1088,
-      "hash": "056fd6d4"
+      "loc": 1092,
+      "hash": "1aa94ccb"
     },
     {
       "path": "src/lib/dashboard/query-timeout.ts",
@@ -3147,6 +3147,11 @@
       "path": "src/lib/mail-resource-acl.ts",
       "loc": 76,
       "hash": "e7c71591"
+    },
+    {
+      "path": "src/lib/money-risk.ts",
+      "loc": 52,
+      "hash": "191cd4c3"
     },
     {
       "path": "src/lib/money-safety.ts",

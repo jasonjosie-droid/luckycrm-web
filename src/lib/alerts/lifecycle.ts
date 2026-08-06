@@ -30,6 +30,17 @@ export const EVENT_TYPES = [
 
 export const EVENT_TTL_DAYS = 7;
 
+// money-backlog · M2 (2026-08-07) · D14 — SILENT_TYPES.
+// Loại alert KHÔNG được đẩy Telegram / in-app / email khi tạo mới.
+// Lý do (đo prod 2026-08-07): 114/152 CID quá 1h chưa sync (cu_hon_1h = 6h = 24h
+// = 114 — đề xuất nâng ngưỡng "24h" đã bị số liệu bác bỏ). Sau backfill DEACTIVE
+// còn 79 CID vào rule ACCOUNT_NOT_SYNCED. M1 làm alert này resolve-rồi-tạo-lại
+// mỗi lần sync ⇒ upsertAndDispatch nhánh `create` sẽ đẩy 79 tin Telegram + 79
+// notifyAlertCreated mỗi đợt cron (severity='HIGH' khi > 6h → có thể kéo email).
+// Đây là chỉ báo VỆ SINH — không phải sự cố cần đánh thức người. Alert vẫn hiện
+// trong /alerts để nhân viên xem, chỉ tắt kênh thông báo.
+export const SILENT_TYPES = new Set<string>(['ACCOUNT_NOT_SYNCED']);
+
 type StateTypeAccount = (typeof STATE_TYPES_ACCOUNT)[number];
 type StateTypeCampaign = (typeof STATE_TYPES_CAMPAIGN)[number];
 

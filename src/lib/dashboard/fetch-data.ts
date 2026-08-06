@@ -15,6 +15,7 @@ import { getViewMode, type ViewMode } from '../view-mode';
 import { getSystemRootWorkspaceId } from '../lpp-auth';
 import { visibleAccountsFilter, visibleEmployeesFilter } from '../access';
 import { computeBudgetTerms, computeRoiTerms, aggregateByGateway, num } from './compute-metrics';
+import { moneyRisk } from '../money-risk';
 import { withTimeoutFallback } from './query-timeout';
 import { resolveTimeframe, previousRange, ymdVN, type Timeframe, type TimeframeRange } from './timeframe';
 // L-4 (2026-08-05, N2/N4) · earned-month accounting axis + PENDING/RECEIVED split.
@@ -383,24 +384,23 @@ function riskAccounts(accs: VisibleAcc[], role: DashboardRole): CidRiskRow[] {
   //     Trước fix: DEACTIVE + PAYMENT_ISSUE cùng rank 1, comparator phụ sort
   //     balanceUsd ASC ⇒ 35 số 0 chiếm 8 slot, CID PAYMENT_ISSUE duy nhất
   //     (đẻ 4 alert CRITICAL) biến mất. Rank tách 5 bậc + lọc DEACTIVE bal=0.
-  //   - LỖI 2 (nhánh low-balance code chết): `computeAccountStatus` không bao
-  //     giờ trả 'ACTIVE' (nó trả 'OK'), nên điều kiện `status === 'ACTIVE'`
-  //     không match dòng nào. Sửa: thêm 'OK' cho khớp giá trị thật; giữ
-  //     'ACTIVE'/'' phòng edge case computedStatus null + raw status khớp.
+  //   - LỖI 2 (nhánh low-balance code chết): trước dùng `status === 'ACTIVE'`
+  //     nhưng `computeAccountStatus` không bao giờ trả 'ACTIVE' (nó trả 'OK')
+  //     ⇒ nhánh chết 100%. Sau M2 (2026-08-07) nhánh money-risk dùng moneyRisk()
+  //     bỏ hẳn ràng buộc status — CID nào đủ điều kiện tiền đều vào bất kể status.
   //
-  // Ngưỡng low-balance [0, 5) GIỮ NGUYÊN — nghĩa 5 vs 10 vẫn chờ Jason chốt
-  // (đã lệch với /cid-risk từ trước C-block, thuộc backlog).
+  // M2 (2026-08-07 · money-backlog D6): vế low-balance chuyển sang moneyRisk()
+  // — nguồn ngưỡng DUY NHẤT dùng chung với /cid-risk. Xoá số 5 (chỉ bắt bal
+  // dương < $5, bỏ sót prepay còn dư sắp cạn + postpay nợ cao). Ngưỡng mới
+  // đối xứng theo DẤU balance: prepay bal ∈ (-20, 0) warn · postpay bal > +75 danger.
   const dangerStatus = new Set(['LIMITED', 'SUSPENDED', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'PAYMENT_ISSUE']);
   const pick: CidRiskRow[] = [];
   for (const a of accs) {
     const status = a.computedStatus || a.status || '';
     const balanceUsd = a.balanceAmountUsd != null ? num(a.balanceAmountUsd) : null;
-    // FIX-C2 (2026-08-06 · FIX-C3) · low-balance chỉ bắn khi bal ∈ (0, 5).
-    // Bal = 0 CHÍNH XÁC = tài khoản đã tất toán, cân bằng — cùng luật vừa
-    // áp cho DEACTIVE bal=0. Không đẩy account cân bằng vào W12.
-    const flag =
-      dangerStatus.has(status) ||
-      (balanceUsd !== null && balanceUsd > 0 && balanceUsd < 5 && (status === 'OK' || status === 'ACTIVE' || status === ''));
+    const risk = moneyRisk(balanceUsd);
+    // Bắn khi: status nguy hiểm HOẶC moneyRisk trả về warn/danger.
+    const flag = dangerStatus.has(status) || risk !== null;
     if (!flag) continue;
     // FIX-C1 · DEACTIVE đã tất toán (balanceUsd === 0 CHÍNH XÁC) đã sạch nợ,
     // không đẩy vào slot W12. Chỉ so === 0: null hoặc mọi giá trị khác vẫn
@@ -413,7 +413,11 @@ function riskAccounts(accs: VisibleAcc[], role: DashboardRole): CidRiskRow[] {
       balanceNative: num(a.balanceAmount),
       balanceUsd,
       status: status || 'UNKNOWN',
-      reason: dangerStatus.has(status) ? `Status: ${status}` : `Low balance: $${balanceUsd?.toFixed(2) ?? '?'}`,
+      // Ưu tiên nhãn status khi có; nếu không có status nguy hiểm thì lấy nhãn
+      // moneyRisk (đã phân biệt "còn dư sắp cạn" vs "nợ cao" theo dấu balance).
+      reason: dangerStatus.has(status)
+        ? `Status: ${status}`
+        : risk?.label ?? 'Cần kiểm tra',
     });
   }
   pick.sort((a, b) => {

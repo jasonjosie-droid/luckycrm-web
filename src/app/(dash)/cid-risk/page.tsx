@@ -13,6 +13,7 @@ import { prisma } from '@/lib/db';
 import { requireSession, getEffectiveRole, hasAtLeast } from '@/lib/auth';
 import { visibleAccountsFilter } from '@/lib/access';
 import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
+import { moneyRisk, NGUONG_NO_CAO_USD, NGUONG_DU_THAP_USD } from '@/lib/money-risk';
 import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
 import { fmtUsd, fmtDate, fmtNative } from '../analytics-hub/_components/format';
 import PaginationControl from '../analytics-hub/_components/PaginationControl';
@@ -61,15 +62,28 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
   const filter = await visibleAccountsFilter(session);
 
   // Risk bucket predicate — same semantics as DATA_CONTRACT §7.6.
-  // BUG-3 fix (C4 · 2026-08-06 · CANON §3): âm = CÒN DƯ, dương = ĐANG NỢ.
-  // Điều kiện cũ `{ balanceAmountUsd: { lt: 10 } }` gom cả bal âm (còn dư)
-  // vào LOW_BAL — sai ngược. Bracket [0, 10) mới đúng "sắp hết dư dương".
+  // M2 (2026-08-07 · money-backlog D6/D7 · CANON §3):
+  //   Dấu balance = chỉ báo loại tài khoản. Hai nhánh OR đối xứng theo dấu:
+  //     prepay còn dư sắp cạn: bal ∈ (-20, 0)   — biên -20 dùng `gt` KHÔNG cảnh báo
+  //     postpay nợ cao:        bal > +75         — biên +75 dùng `gt` KHÔNG cảnh báo
+  //   Đồng bộ ngưỡng với W12 (fetch-data.ts) qua money-risk.ts.
+  //   Trước M2: bracket đơn (bal >= 0 AND bal dưới ngưỡng cũ) chỉ bắt bal DƯƠNG nhỏ ⇒ gắn cờ nhầm postpay
+  //   vừa mới nợ (an toàn) và bỏ sót cả prepay sắp cạn (bal âm) lẫn postpay nợ
+  //   cao gần ngưỡng. Nhãn "Sắp hết dư · nợ $X" tự mâu thuẫn cũng đã xoá.
   const riskBucket: Prisma.GoogleAdsAccountWhereInput = parsed.status === 'risk' || parsed.status === undefined
     ? {
         OR: [
           { computedStatus: { in: RISK_STATUSES } },
           { status: { in: RISK_STATUSES } },
-          { AND: [{ balanceAmountUsd: { gte: 0 } }, { balanceAmountUsd: { lt: 10 } }] },
+          // prepay còn dư sắp cạn — (-NGUONG_DU_THAP_USD, 0)
+          {
+            AND: [
+              { balanceAmountUsd: { lt: 0 } },
+              { balanceAmountUsd: { gt: -NGUONG_DU_THAP_USD } },
+            ],
+          },
+          // postpay nợ cao — bal > NGUONG_NO_CAO_USD
+          { balanceAmountUsd: { gt: NGUONG_NO_CAO_USD } },
         ],
       }
     : {
@@ -131,9 +145,11 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
     if (s === 'DEACTIVE') return 'Account deactivate · chờ hoàn tiền';
     if (s === 'LIMITED') return 'Account bị giới hạn budget';
     if (s === 'PAUSED') return 'Campaign paused chủ động';
-    // C4 (2026-08-06 · CANON §3): âm = còn dư, dương = nợ. Nhánh này chỉ chạy
-    // khi bal ∈ [0, 10) sau BUG-3 fix; hiển thị theo đúng nghĩa nợ dương.
-    if (balUsd != null && balUsd >= 0 && balUsd < 10) return `Sắp hết dư · nợ $${balUsd.toFixed(2)}`;
+    // M2 (2026-08-07): nhãn từ moneyRisk() — phân biệt "còn dư sắp cạn" (bal âm)
+    // vs "nợ cao" (bal dương lớn) theo dấu balance. Xoá nhãn cũ tự mâu thuẫn
+    // "Sắp hết dư · nợ $X" ("hết dư" và "nợ" là hai chiều ngược nhau).
+    const risk = moneyRisk(balUsd);
+    if (risk) return risk.label;
     return 'Cần kiểm tra';
   }
 

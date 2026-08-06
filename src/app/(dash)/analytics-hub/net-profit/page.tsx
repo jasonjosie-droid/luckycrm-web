@@ -28,7 +28,7 @@ import { fmtUsd, fmtPctSigned, fmtDeltaUsd } from '../_components/format';
 import TrackPageView from '../_components/TrackPageView';
 import FourTile from './_components/FourTile';
 import WaterfallChart from './_components/WaterfallChart';
-import ExplainButton from './_components/ExplainButton';
+import ExplainButton from '@/components/ExplainButton';
 import DataHealthBanner from '../_components/DataHealthBanner';
 
 export const dynamic = 'force-dynamic';
@@ -246,7 +246,7 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
           <div>
             <div className="text-xs text-dash-muted uppercase tracking-wide flex items-center gap-2">
               Net Profit · Hero (USD, aggregate)
-              <ExplainButton />
+              <ExplainButton topic="net-profit" />
             </div>
             <div className="mt-2 text-3xl font-semibold tabular-nums text-dash-ink-strong">
               {fmtUsd(w5.netProfitUsd)}

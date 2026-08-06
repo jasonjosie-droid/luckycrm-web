@@ -7,6 +7,7 @@ import * as rules from './rules';
 import {
   STATE_TYPES_ACCOUNT,
   STATE_TYPES_CAMPAIGN,
+  SILENT_TYPES,
   campaignKey,
   resolveClearedForAccount,
 } from './lifecycle';
@@ -135,12 +136,18 @@ async function upsertAndDispatch(candidate: rules.AlertCandidate, projectId: num
       status: 'OPEN',
     },
   });
+  // 🟥 emitEvent LUÔN chạy — event-bus là luồng NỘI BỘ (audit / listener khác),
+  // không phải kênh thông báo cho người. SILENT_TYPES chỉ bịt Telegram + in-app.
   emitEvent({ type: 'alert-created', cid: created.relatedCid, severity: created.severity, alertId: created.id, type_: created.type });
-  // Dispatch song song: Telegram + in-app notification + email (nếu severity cao + user opted-in)
-  await Promise.allSettled([
-    dispatchAlertTelegram(created, projectId),
-    notifyAlertCreated(created).catch(() => undefined),
-  ]);
+  // money-backlog · M2 (2026-08-07 · D14) — SILENT_TYPES bịt cả HAI kênh
+  // thông báo cho người khi tạo mới. Xem lifecycle.ts::SILENT_TYPES cho lý do.
+  // Alert vẫn được lưu + hiện trong /alerts, chỉ không đánh thức.
+  if (!SILENT_TYPES.has(created.type)) {
+    await Promise.allSettled([
+      dispatchAlertTelegram(created, projectId),
+      notifyAlertCreated(created).catch(() => undefined),
+    ]);
+  }
   return created;
 }
 
