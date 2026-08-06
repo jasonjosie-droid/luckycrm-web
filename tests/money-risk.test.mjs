@@ -219,4 +219,82 @@ eq(willDispatch('CAMPAIGN_SPEND_SPIKE'), true, 'CAMPAIGN_SPEND_SPIKE → VẪN d
 eq(willDispatch('CTR_DROP'), true, 'CTR_DROP → VẪN dispatch');
 eq(willDispatch('GOOGLE_DIAGNOSTIC'), true, 'GOOGLE_DIAGNOSTIC → VẪN dispatch');
 
+// ─── [22] M2-b (FIX-M2) · PAYMENT_ISSUE đồng bộ 4 danh sách ────
+console.log('\n▪ [22] M2-b · PAYMENT_ISSUE có mặt ở 4 danh sách nhất quán');
+const deepLinkSrc = readFileSync(resolve(cwd, 'src/lib/analytics/deep-link-schema.ts'), 'utf8');
+
+// (i) fetch-data.ts dangerStatus vẫn CÓ PAYMENT_ISSUE (nguồn W12).
+{
+  const rIdx = fetchDataSrc.indexOf('const dangerStatus = new Set');
+  const rEnd = fetchDataSrc.indexOf(';', rIdx);
+  const line = fetchDataSrc.slice(rIdx, rEnd);
+  line.includes("'PAYMENT_ISSUE'")
+    ? ok(`fetch-data.ts dangerStatus CÓ 'PAYMENT_ISSUE' (nguồn W12, không đụng)`)
+    : bad(`fetch-data.ts dangerStatus MẤT 'PAYMENT_ISSUE' — phá M2-b`);
+}
+
+// (ii) cid-risk/page.tsx RISK_STATUSES.
+{
+  const rIdx = cidRiskCode.indexOf('const RISK_STATUSES');
+  const rEnd = cidRiskCode.indexOf(';', rIdx);
+  const line = cidRiskCode.slice(rIdx, rEnd);
+  line.includes("'PAYMENT_ISSUE'")
+    ? ok(`cid-risk RISK_STATUSES CÓ 'PAYMENT_ISSUE' (SQL bucket 'risk' nhận CID)`)
+    : bad(`cid-risk RISK_STATUSES THIẾU 'PAYMENT_ISSUE'`);
+}
+
+// (iii) cid-risk/page.tsx STATUSES (nút lọc).
+{
+  const rIdx = cidRiskCode.indexOf('const STATUSES');
+  const rEnd = cidRiskCode.indexOf(';', rIdx);
+  const line = cidRiskCode.slice(rIdx, rEnd);
+  line.includes("'PAYMENT_ISSUE'")
+    ? ok(`cid-risk STATUSES CÓ 'PAYMENT_ISSUE' (nút lọc)`)
+    : bad(`cid-risk STATUSES THIẾU 'PAYMENT_ISSUE'`);
+  // Vị trí Jason chốt: cạnh SUSPENDED.
+  const idxSuspended = line.indexOf("'SUSPENDED'");
+  const idxPayment = line.indexOf("'PAYMENT_ISSUE'");
+  (idxSuspended > 0 && idxPayment > 0 && Math.abs(idxPayment - idxSuspended) < 40)
+    ? ok(`PAYMENT_ISSUE đặt CẠNH SUSPENDED (khoảng cách nhỏ)`)
+    : bad(`PAYMENT_ISSUE KHÔNG cạnh SUSPENDED trong STATUSES`);
+}
+
+// (iv) deep-link-schema.ts CID_RISK_STATUS.
+{
+  const rIdx = deepLinkSrc.indexOf('const CID_RISK_STATUS');
+  const rEnd = deepLinkSrc.indexOf(';', rIdx);
+  const line = deepLinkSrc.slice(rIdx, rEnd);
+  line.includes("'PAYMENT_ISSUE'")
+    ? ok(`deep-link-schema CID_RISK_STATUS CÓ 'PAYMENT_ISSUE' (?status=PAYMENT_ISSUE parse được)`)
+    : bad(`deep-link-schema CID_RISK_STATUS THIẾU 'PAYMENT_ISSUE'`);
+}
+
+// (v) riskReason nhánh PAYMENT_ISSUE phải đặt TRƯỚC moneyRisk() — không rơi
+//     xuống 'Cần kiểm tra'.
+{
+  const fnIdx = cidRiskCode.indexOf('function riskReason');
+  const fnEnd = cidRiskCode.indexOf('\n  }\n', fnIdx);
+  const body = cidRiskCode.slice(fnIdx, fnEnd);
+  const paymentIdx = body.indexOf("'PAYMENT_ISSUE'");
+  const moneyRiskIdx = body.indexOf('moneyRisk(');
+  (paymentIdx > 0 && moneyRiskIdx > 0 && paymentIdx < moneyRiskIdx)
+    ? ok('riskReason: nhánh PAYMENT_ISSUE đặt TRƯỚC moneyRisk() — không rơi xuống Cần kiểm tra')
+    : bad('riskReason: PAYMENT_ISSUE KHÔNG đứng trước moneyRisk() — sẽ ra nhãn rác');
+  body.includes('Thanh toán lỗi · kiểm thẻ VCC')
+    ? ok('riskReason trả nhãn "Thanh toán lỗi · kiểm thẻ VCC"')
+    : bad('riskReason THIẾU nhãn "Thanh toán lỗi · kiểm thẻ VCC"');
+}
+
+// (vi) StatusChip có màu đỏ cho PAYMENT_ISSUE (cùng nhóm SUSPENDED).
+{
+  const cIdx = cidRiskCode.indexOf('function StatusChip');
+  const cEnd = cidRiskCode.indexOf('\n}\n', cIdx);
+  const body = cidRiskCode.slice(cIdx, cEnd);
+  // Đủ tin cậy: PAYMENT_ISSUE phải xuất hiện trong cùng biểu thức 3 ngôi với
+  // SUSPENDED (dùng chung class rose).
+  /SUSPENDED[^?]*PAYMENT_ISSUE|PAYMENT_ISSUE[^?]*SUSPENDED/.test(body)
+    ? ok('StatusChip: PAYMENT_ISSUE cùng nhóm màu rose với SUSPENDED')
+    : bad('StatusChip: PAYMENT_ISSUE chưa có màu / không cùng nhóm SUSPENDED');
+}
+
 console.log(`\n→ money-risk.test: ${pass} pass, ${fail} fail`);

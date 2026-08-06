@@ -28,7 +28,11 @@ export type TabSlug =
 // --- Per-tab whitelists (values from PLAN §7.2 / DATA_CONTRACT §3) --------
 
 const GATEWAYS = ['PAYPAL', 'WISE', 'PAYONEER', 'CRYPTO', 'UNKNOWN'] as const;
-const CID_RISK_STATUS = ['ACTIVE', 'LIMITED', 'SUSPENDED', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'risk'] as const;
+// M2-b (2026-08-07 · FIX-M2): thêm PAYMENT_ISSUE — đồng bộ với dangerStatus
+// (fetch-data.ts) + RISK_STATUSES + STATUSES (cid-risk/page.tsx). Trước fix:
+// `?status=PAYMENT_ISSUE` bị parseDeepLink coerce về 'risk' → nút filter không
+// làm gì được, hàng đợi quản lý mất CID có alert CRITICAL.
+const CID_RISK_STATUS = ['ACTIVE', 'LIMITED', 'SUSPENDED', 'PAYMENT_ISSUE', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'risk'] as const;
 const PRIORITY = ['HIGH', 'MED', 'LOW'] as const;
 const TP_MODE = ['agg', 'detail'] as const;
 const ORDER = ['asc', 'desc'] as const;

@@ -35,7 +35,11 @@ function maskEmailForRole(email: string | null | undefined, isMember: boolean): 
   return `${head}${'*'.repeat(Math.max(3, local.length - 3))}${tail}@${domain}`;
 }
 
-const RISK_STATUSES = ['LIMITED', 'SUSPENDED', 'CANCELLED', 'LOW_BAL', 'PAUSED', 'DEACTIVE'];
+// M2-b (2026-08-07 · FIX-M2): thêm PAYMENT_ISSUE để đồng bộ với W12 dangerStatus
+// (fetch-data.ts). Trước fix: CID PAYMENT_ISSUE (rank 0 ở W12, đang có alert
+// CRITICAL) KHÔNG hiện ở /cid-risk — 4 danh sách lệch nhau (dangerStatus /
+// RISK_STATUSES / STATUSES / CID_RISK_STATUS).
+const RISK_STATUSES = ['LIMITED', 'SUSPENDED', 'CANCELLED', 'LOW_BAL', 'PAUSED', 'DEACTIVE', 'PAYMENT_ISSUE'];
 
 export default async function CidRiskPage({ searchParams }: PgProps) {
   const session = await requireSession();
@@ -138,6 +142,10 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
 
   function riskReason(status: string | null | undefined, balUsd: number | null): string {
     const s = (status || '').toUpperCase();
+    // M2-b (2026-08-07 · FIX-M2): PAYMENT_ISSUE phải bắt TRƯỚC moneyRisk() —
+    // nếu để rơi xuống sẽ ra 'Cần kiểm tra' (nhãn rác), mất context nghiệp vụ
+    // (thẻ VCC lỗi).
+    if (s === 'PAYMENT_ISSUE') return 'Thanh toán lỗi · kiểm thẻ VCC';
     if (s === 'SUSPENDED') return 'Account bị Google đình chỉ';
     // CANON §4c · nhãn "Đã huỷ (chờ hoàn)" — không dùng "bị khoá" vì chủ động.
     if (s === 'CANCELLED') return 'Account đã huỷ · chờ hoàn tiền';
@@ -264,7 +272,9 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
 
 function StatusChip({ status }: { status: string }) {
   const s = status.toUpperCase();
-  const cls = s === 'SUSPENDED' ? 'border-rose-300 bg-rose-50 text-rose-800'
+  // M2-b (2026-08-07 · FIX-M2): PAYMENT_ISSUE cùng nhóm đỏ với SUSPENDED — cả
+  // hai đều là "tài khoản có sự cố cần can thiệp" (severity CRITICAL từ rules.ts).
+  const cls = s === 'SUSPENDED' || s === 'PAYMENT_ISSUE' ? 'border-rose-300 bg-rose-50 text-rose-800'
     : s === 'CANCELLED' ? 'border-fuchsia-300 bg-fuchsia-50 text-fuchsia-800'
     : s === 'LIMITED' || s === 'PAUSED' ? 'border-amber-300 bg-amber-50 text-amber-800'
     : s === 'LOW_BAL' ? 'border-orange-300 bg-orange-50 text-orange-800'
@@ -278,7 +288,9 @@ function StatusChip({ status }: { status: string }) {
 }
 
 function FiltersRow({ status, currency }: { status: string; currency: string }) {
-  const STATUSES = ['risk', 'LIMITED', 'SUSPENDED', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'ACTIVE'];
+  // M2-b (2026-08-07 · FIX-M2): PAYMENT_ISSUE đặt CẠNH SUSPENDED (cùng nhóm
+  // đỏ CRITICAL) — Jason chốt vị trí này.
+  const STATUSES = ['risk', 'LIMITED', 'SUSPENDED', 'PAYMENT_ISSUE', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'ACTIVE'];
   return (
     <div className="flex items-center gap-2 flex-wrap text-xs">
       <span className="text-dash-muted">Status:</span>

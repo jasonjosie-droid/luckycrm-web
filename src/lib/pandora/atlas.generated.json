@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-06T20:31:11+07:00",
-  "gitSha": "6de924a",
+  "generatedAt": "2026-08-06T21:51:36+07:00",
+  "gitSha": "9299efc",
   "counts": {
     "pages": 67,
     "apiRoutes": 173,
@@ -134,7 +134,7 @@
     {
       "href": "/cid-risk",
       "file": "src/app/(dash)/cid-risk/page.tsx",
-      "hash": "975c03f0"
+      "hash": "d2f3a976"
     },
     {
       "href": "/commission",
@@ -2725,8 +2725,8 @@
     },
     {
       "path": "src/lib/analytics/deep-link-schema.ts",
-      "loc": 294,
-      "hash": "8caae02b"
+      "loc": 298,
+      "hash": "67303513"
     },
     {
       "path": "src/lib/analytics/earned-month.ts",
