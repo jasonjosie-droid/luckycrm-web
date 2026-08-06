@@ -1,11 +1,19 @@
 import createMdx from '@next/mdx';
 
-// MDX loader options inlined (was separate mdx.config.mjs — Phase A hotfix
-// 2026-08-05: Next.js `output: 'standalone'` build did NOT copy the sibling
-// .mjs file into the Docker image, causing ERR_MODULE_NOT_FOUND on container
-// start and a restart loop. FIX-F9 (disallowRawHtml) is provided by MDX 3.x's
-// default parser which rejects raw HTML unless a rehype plugin explicitly
-// allows it — no extra config needed.
+// MDX loader options INLINED here (không tách file `mdx.config.mjs` cạnh
+// `next.config.mjs`). Lý do vẫn còn nguyên giá trị dù đã gỡ standalone:
+// giữ options trong chính `next.config.mjs` là cách chắc chắn nhất, không phụ
+// thuộc file sibling nào cả. FIX-F9 (disallowRawHtml) do MDX 3.x mặc định
+// từ chối raw HTML nếu không có rehype plugin cho phép — không cần config thêm.
+//
+// GỠ `output: 'standalone'` ngày 2026-08-06:
+//   - Dockerfile chạy `npx next start` (không dùng `.next/standalone/server.js`)
+//     và copy đủ `.next` + `node_modules` + `package.json` + `next.config.mjs`.
+//   - Combo `output:'standalone'` + `next start` không được Next hỗ trợ (log
+//     container in ⚠ "next start does not work with output: standalone"),
+//     bundle `.next/standalone/` sinh ra rồi bỏ không dùng.
+//   - Bonus: xoá luôn lớp landmine "standalone không trace sibling .mjs" từng
+//     làm sập prod ngày 2026-08-05 (memory feedback_nextjs_standalone_sibling_mjs).
 const withMdx = createMdx({
   options: {
     remarkPlugins: [],
@@ -15,8 +23,6 @@ const withMdx = createMdx({
 
 /** @type {import('next').NextConfig} */
 const config = {
-  output: 'standalone',
-
   pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
 
   typescript: {
