@@ -289,6 +289,93 @@ if (/GỌI TAY|gọi tay|dò lỗi/.test(tickRouteSrc))
 else bad('route.ts THIẾU giải thích mục đích thủ công');
 
 // ═════════════════════════════════════════════════════════════════
+// [10b] M8-b · nhánh catch phải log tên + code + fallback String(err)
+// ═════════════════════════════════════════════════════════════════
+console.log('\n▪ [10b] M8-b · nhánh catch log có nội dung khi message rỗng');
+
+// Cấm nhánh cũ `(err as Error).message` — đã in ra dòng rỗng trên prod.
+if (!/\(err as Error\)\.message/.test(instrumentationNode))
+  ok('KHÔNG còn `(err as Error).message` (dòng rỗng khi message empty/undefined)');
+else bad('VẪN CÓ `(err as Error).message` — chưa vá');
+
+// Nhánh mới phải có String(err) fallback + e?.name.
+if (/String\(err\)/.test(instrumentationNode))
+  ok('nhánh catch có `String(err)` fallback cho message rỗng / non-Error throw');
+else bad('THIẾU `String(err)` fallback');
+if (/e\?\.name/.test(instrumentationNode))
+  ok('nhánh catch dùng `e?.name` (in tên lớp lỗi VD "PrismaClientKnownRequestError")');
+else bad('THIẾU `e?.name`');
+if (/e\?\.code/.test(instrumentationNode))
+  ok('nhánh catch dùng `e?.code` (in Prisma error code VD "P2022")');
+else bad('THIẾU `e?.code`');
+
+// Fallback phải dùng `||` chứ KHÔNG `??` — `??` bỏ sót chuỗi rỗng.
+if (/message\s*\|\|\s*String\(err\)/.test(instrumentationNode))
+  ok('dùng `||` (chuỗi rỗng rơi xuống fallback) — KHÔNG dùng `??` (chỉ null/undefined)');
+else bad('KHÔNG có pattern `message || String(err)` — có thể còn dùng `??`');
+// Chốt phụ: KHÔNG được có `message ??  String(err)` cho biến message.
+if (!/message\s*\?\?\s*String\(err\)/.test(instrumentationNode))
+  ok('KHÔNG có `message ?? String(err)` — `??` sẽ bỏ sót chuỗi rỗng');
+else bad('CÓ `message ?? String(err)` — sai, phải là `||`');
+
+// ─────────────────────────────────────────────────────────────
+// Mirror pure-JS hàm dựng chuỗi log — 4 case.
+// ─────────────────────────────────────────────────────────────
+function buildLog(err) {
+  const e = err;
+  return `[scheduler] tick threw · ${e?.name ?? 'Error'} · code=${e?.code ?? '-'} · ${e?.message || String(err)}`;
+}
+
+console.log('\n▪ [10b.2] mirror hàm thuần · 4 ca log');
+
+// Case 1 — Error thường có message
+{
+  const s = buildLog(new Error('connection lost'));
+  if (/connection lost/.test(s) && /Error/.test(s)) ok(`Error thường → in message: "${s}"`);
+  else bad(`Error thường in sai: "${s}"`);
+}
+
+// Case 2 — Error có message RỖNG (bằng chứng thật của Jason)
+{
+  const err = new Error('');
+  const s = buildLog(err);
+  // Chuỗi log KHÔNG được kết thúc bằng ` · ` (dấu hiệu trống nội dung).
+  if (!/·\s*$/.test(s) && /\S/.test(s.split('·').pop())) ok(`Error message rỗng → fallback String(err), có nội dung: "${s}"`);
+  else bad(`Error message rỗng → dòng log vẫn rỗng: "${s}"`);
+}
+
+// Case 3 — Prisma-style error với `code` (VD PrismaClientKnownRequestError P2022)
+{
+  const err = { name: 'PrismaClientKnownRequestError', code: 'P2022', message: 'The column X does not exist' };
+  const s = buildLog(err);
+  if (/PrismaClientKnownRequestError/.test(s) && /code=P2022/.test(s) && /column X does not exist/.test(s))
+    ok(`Prisma-style → in đủ name+code+message: "${s}"`);
+  else bad(`Prisma-style thiếu thành phần: "${s}"`);
+}
+
+// Case 4 — throw một CHUỖI (không phải Error)
+{
+  const s = buildLog('random string thrown');
+  if (/random string thrown/.test(s)) ok(`throw chuỗi → in được nội dung (không nổ): "${s}"`);
+  else bad(`throw chuỗi → mất nội dung: "${s}"`);
+}
+
+// Case 5 (bonus) — throw undefined (worst-case)
+{
+  const s = buildLog(undefined);
+  // Không nổ, phải có string "undefined" ở phần fallback (String(undefined))
+  if (/undefined/.test(s) && s.length > 0) ok(`throw undefined → không nổ, có nội dung: "${s}"`);
+  else bad(`throw undefined nổ hoặc mất log: "${s}"`);
+}
+
+// Case 6 (bonus) — throw số 0 (falsy, dễ dính bug ||)
+{
+  const s = buildLog(0);
+  if (/0/.test(s)) ok(`throw số 0 → String(0)="0" nằm trong log: "${s}"`);
+  else bad(`throw số 0 mất nội dung: "${s}"`);
+}
+
+// ═════════════════════════════════════════════════════════════════
 // [11] next.config.mjs — Next 15 KHÔNG cần experimental.instrumentationHook
 // ═════════════════════════════════════════════════════════════════
 console.log('\n▪ [11] next.config.mjs · không cờ experimental thừa');

@@ -40,7 +40,16 @@ export async function startScheduler(): Promise<void> {
         console.log(`[scheduler] tick · triggered=${res.triggered.join(',') || 'none'} · errors=${JSON.stringify(res.errors)}`);
       }
     } catch (err) {
-      console.error(`[scheduler] tick threw · ${(err as Error).message}`);
+      // M8-b (2026-08-07) · `.message` có thể là chuỗi RỖNG (Prisma throw
+      // error có .message='', hoặc throw new Error() không truyền), hoặc
+      // undefined (throw non-Error như string/số). Bằng chứng thật: lần
+      // Jason chạy thử `[scheduler] tick threw ·` không có nội dung nào.
+      // Fallback dùng `||` (KHÔNG `??`) để chuỗi rỗng CŨNG rơi xuống
+      // String(err) — `??` chỉ bắt null/undefined nên bỏ sót đúng ca đang hỏng.
+      const e = err as { name?: string; code?: string; message?: string };
+      console.error(
+        `[scheduler] tick threw · ${e?.name ?? 'Error'} · code=${e?.code ?? '-'} · ${e?.message || String(err)}`,
+      );
     } finally {
       running = false;
     }
