@@ -1,8 +1,16 @@
 // Dashboard v1 · Phase E · dọn Δ tests.
 // Kiểm 3 sự thật đã đo (S1/S2/S3) + phương án A + ngoại lệ R3 ở E3.
-// Mirror logic assemble Phase E:
+//
+// 🟥 CANH CANON §5 (luật ghép hệ) — không chỉ canh nhãn:
+//   • hero.w5.prevNetProfitUsd LUÔN null (FIX-E · netProfitPrev trộn 3 hệ, chỉ
+//     hợp lệ trong hiệu số; phơi tuyệt đối vi phạm §5).
+//   • Δ đại số triệt tiêu: totalPay/opCost triệt tiêu giữa cur vs prev ⇒ đổi
+//     totalPay/opCost mà không đổi commission → delta30dUsd PHẢI giữ nguyên.
+//   • hero.w6.prevCommissionUsd hợp lệ (cùng hệ all-status, cùng phạm vi kỳ).
+//
+// Mirror logic assemble Phase E (sau FIX-E):
 //   sub.w2/w3.delta30dPct: 0 → null (E3)
-//   hero.w5.prevNetProfitUsd = netProfitPrev khi ctx.compare && mv (cùng hệ legacy)
+//   hero.w5.prevNetProfitUsd = null (FIX-E · LUÔN null, giữ field cho R3)
 //   hero.w6.prevCommissionUsd = commissionPrevUsd khi ctx.compare && mv
 //
 // TZ Asia/Ho_Chi_Minh, anchor 2026-08-04 12:00 UTC.
@@ -40,9 +48,14 @@ function buildPayload(ctx) {
     ? ((commissionUsd - commissionPrevUsd) / commissionPrevUsd) * 100
     : 0;
 
-  // Phase E · prev fields cùng hệ với delta30d*, chỉ điền khi compare && mv
+  // Phase E · prev fields
+  //   W6 CÙNG HỆ (commissionUsd/commissionPrevUsd all-status, cùng phạm vi kỳ)
+  //     → điền khi compare && mv.
+  //   W5 FIX-E (2026-08-07) · netProfitPrev trộn 3 hệ (commissionPrev/gwFeePrev
+  //     theo kỳ + totalPayUsd LUỸ KẾ + opCostUsd kỳ hiện tại). Phơi tuyệt đối
+  //     vi phạm CANON §5 ⇒ LUÔN null.
   const w6_prevCommissionUsd = compare && mv ? commissionPrevUsd : null;
-  const w5_prevNetProfitUsd = compare && mv ? netProfitPrev : null;
+  const w5_prevNetProfitUsd = null;
 
   return {
     hero: {
@@ -153,16 +166,72 @@ console.log('\n▶ [6] compare=false ⇒ hero.w5.prevNetProfitUsd null/vắng');
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-console.log('\n▶ [7] compare=true ⇒ prevNetProfitUsd = netProfitPrev CÙNG HỆ');
+console.log('\n▶ [7] FIX-E · W5 prevNetProfitUsd LUÔN null (kể cả compare=true && mv=true)');
 {
   const p = buildPayload({ ...baseCtx, compare: true });
-  // netProfitPrev = commissionPrevUsd - gatewayFeePrev - totalPay - opCost
-  const expected = 700 - 10 - 800 - 20; // = -130
-  eq(p.hero.w5.prevNetProfitUsd, expected,
-    `prevNetProfitUsd = ${expected} (commissionPrevUsd − gatewayFeePrev − totalPay − opCost)`);
-  // Verify Δ khớp: netProfit - prevNetProfitUsd = delta30dUsd
-  eq(p.hero.w5.netProfitUsd - p.hero.w5.prevNetProfitUsd, p.hero.w5.delta30dUsd,
-    'netProfit − prevNetProfitUsd = delta30dUsd (Δ hero khớp công thức)');
+  eq(p.hero.w5.prevNetProfitUsd, null,
+    'prevNetProfitUsd = null cả khi compare=true (netProfitPrev trộn 3 hệ, cấm phơi tuyệt đối)');
+  // Δ hero vẫn phải đúng (delta30dUsd không phụ thuộc prev field UI)
+  const netProfitPrev = 700 - 10 - 800 - 20; // = -130 (số học nội bộ, không xuất ra UI)
+  const expectedDelta = 200 - netProfitPrev; // = 330
+  eq(p.hero.w5.delta30dUsd, expectedDelta,
+    'delta30dUsd vẫn compute đúng (không đụng công thức)');
+}
+
+console.log('\n▶ [7b] FIX-E · CANON §5 · đại số triệt tiêu — chốt chặn cho §8.4b CẢNH BÁO');
+{
+  // 2 kịch bản CÙNG commission/gwFee (kỳ nay + kỳ trước) nhưng KHÁC totalPay và
+  // opCost ⇒ delta30dUsd PHẢI BẰNG NHAU. Nếu ai đó sau này sửa netProfitPrev
+  // dùng opCostPrevUsd mà không đổi totalPay đồng bộ → triệt tiêu vỡ → 2 Δ khác
+  // nhau → test này FAIL để nhắc.
+  const scenario1 = buildPayload({
+    ...baseCtx,
+    compare: true,
+    commissionUsd: 1000,
+    commissionPrevUsd: 700,
+    gatewayFeePrev: 10,
+    netProfit: 200,   // roi.netProfitUsd giả lập từ compute-metrics
+    totalPay: 800,    // ← khác
+    opCost: 20,       // ← khác
+  });
+  const scenario2 = buildPayload({
+    ...baseCtx,
+    compare: true,
+    commissionUsd: 1000,        // giữ
+    commissionPrevUsd: 700,     // giữ
+    gatewayFeePrev: 10,         // giữ
+    netProfit: 200,             // giữ (giả lập compute-metrics cũng nhất quán)
+    totalPay: 12345,            // ← khác hoàn toàn (LUỸ KẾ có thể là bất kỳ số nào)
+    opCost: 9876,               // ← khác hoàn toàn (opCost kỳ hiện tại)
+  });
+  // WAIT: netProfit là roi.netProfitUsd = commissionUsd - totalPay - gwFee - opCost.
+  // Nếu totalPay/opCost đổi mà netProfit input giữ 200 ⇒ mirror không nhất
+  // quán. Compute lại netProfit cho từng kịch bản đúng công thức compute-metrics:
+  //   netProfit = commissionUsd - totalPay - gwFee(cur) - opCost
+  // Với mock gwFee(cur) = 15 (fixed).
+  const gwFeeCur = 15;
+  const s1 = buildPayload({
+    ...baseCtx, compare: true,
+    commissionUsd: 1000, commissionPrevUsd: 700, gatewayFeePrev: 10,
+    totalPay: 800, opCost: 20,
+    netProfit: 1000 - 800 - gwFeeCur - 20, // = 165
+  });
+  const s2 = buildPayload({
+    ...baseCtx, compare: true,
+    commissionUsd: 1000, commissionPrevUsd: 700, gatewayFeePrev: 10,
+    totalPay: 12345, opCost: 9876,
+    netProfit: 1000 - 12345 - gwFeeCur - 9876, // = -21236
+  });
+  // netProfitPrev cùng công thức mirror: commissionPrev - gwFeePrev - totalPay - opCost
+  // s1: 700 - 10 - 800 - 20 = -130 ⇒ Δ = 165 - (-130) = 295
+  // s2: 700 - 10 - 12345 - 9876 = -21531 ⇒ Δ = -21236 - (-21531) = 295
+  // ⇒ totalPay + opCost triệt tiêu, Δ bằng nhau bất chấp
+  eq(s1.hero.w5.delta30dUsd, s2.hero.w5.delta30dUsd,
+    `Δ triệt tiêu: totalPay+opCost khác nhau (s1:800,20 vs s2:12345,9876) → delta30dUsd giữ nguyên = ${s1.hero.w5.delta30dUsd}`);
+  // Sanity: Δ = (commissionUsd - gwFeeCur) - (commissionPrev - gwFeePrev)
+  //       = (1000 - 15) - (700 - 10) = 985 - 690 = 295
+  eq(s1.hero.w5.delta30dUsd, 295,
+    'Δ = (commissionUsd − gwFeeCur) − (commissionPrev − gwFeePrev) = 985 − 690 = 295');
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -178,11 +247,11 @@ console.log('\n▶ [8] compare=true ⇒ prevCommissionUsd = commissionPrevUsd (a
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-console.log('\n▶ [9] MEMBER (mv=false) ⇒ prev fields = null cả khi compare=true');
+console.log('\n▶ [9] MEMBER (mv=false) ⇒ prev fields = null (W6 vì mv, W5 vì FIX-E)');
 {
   const p = buildPayload({ ...baseCtx, compare: true, mv: false });
-  eq(p.hero.w5.prevNetProfitUsd, null, 'MEMBER: prevNetProfitUsd = null');
-  eq(p.hero.w6.prevCommissionUsd, null, 'MEMBER: prevCommissionUsd = null');
+  eq(p.hero.w5.prevNetProfitUsd, null, 'MEMBER: prevNetProfitUsd = null (LUÔN null từ FIX-E)');
+  eq(p.hero.w6.prevCommissionUsd, null, 'MEMBER: prevCommissionUsd = null (L-2b mv guard)');
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -208,28 +277,41 @@ console.log('\n▶ [11] source-level · HeroBigW6 chỉ MỘT dòng Δ');
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-console.log('\n▶ [12] source-level · Hero W5/W6 nhận prop `prevAbs` (không còn `comparePrev`)');
+console.log('\n▶ [12] source-level · FIX-E · W5 KHÔNG có prevAbs, W6 CÓ');
 {
   const fs = await import('node:fs');
   const path = await import('node:path');
   const w5 = fs.readFileSync(path.join(process.cwd(), 'src/app/(dash)/dashboard/widgets/HeroBigW5.tsx'), 'utf8');
   const w6 = fs.readFileSync(path.join(process.cwd(), 'src/app/(dash)/dashboard/widgets/HeroBigW6.tsx'), 'utf8');
-  truthy(/prevAbs\?:\s*number\s*\|\s*null/.test(w5), 'HeroBigW5 khai prop prevAbs?: number | null');
-  truthy(/prevAbs\?:\s*number\s*\|\s*null/.test(w6), 'HeroBigW6 khai prop prevAbs?: number | null');
-  truthy(!/comparePrev/.test(w5), 'HeroBigW5 KHÔNG còn tên prop cũ comparePrev');
+  // W5: KHÔNG có `prevAbs` bất kỳ dạng nào (prop khai, destructure, JSX use)
+  const w5ActiveLines = w5.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l));
+  const w5HasPrevAbs = w5ActiveLines.some((l) => /prevAbs/.test(l));
+  truthy(!w5HasPrevAbs, 'HeroBigW5 KHÔNG chứa `prevAbs` ở dòng active (FIX-E)');
+  // W6: CÒN prop prevAbs (đang hợp lệ)
+  truthy(/prevAbs\?:\s*number\s*\|\s*null/.test(w6), 'HeroBigW6 KHAI prop prevAbs?: number | null');
+  truthy(/showPrev\s*=\s*prevAbs\s*!=\s*null/.test(w6) || /prevAbs\s*!=\s*null/.test(w6),
+    'HeroBigW6 CÓ nhánh render prevAbs');
+  // Cả 2: không còn tên cũ Phase D
+  truthy(!/comparePrev/.test(w5), 'HeroBigW5 KHÔNG còn comparePrev');
   truthy(!/comparePrev/.test(w6), 'HeroBigW6 KHÔNG còn comparePrev');
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-console.log('\n▶ [13] source-level · DashboardV1Client truyền hero.w5/w6.prev*Usd');
+console.log('\n▶ [13] source-level · FIX-E · Client W5 KHÔNG truyền prevAbs, W6 CÓ');
 {
   const fs = await import('node:fs');
   const path = await import('node:path');
   const src = fs.readFileSync(path.join(process.cwd(), 'src/app/(dash)/dashboard/DashboardV1Client.tsx'), 'utf8');
-  truthy(/prevAbs=\{data\.hero\.w5\.prevNetProfitUsd\}/.test(src),
-    'W5 nhận prevAbs từ data.hero.w5.prevNetProfitUsd');
+  // Bắt block <HeroBigW5 ... /> (self-close hoặc mở đóng)
+  const w5Block = src.match(/<HeroBigW5\s[\s\S]*?\/>/);
+  truthy(w5Block, 'tìm được block <HeroBigW5 .../>');
+  if (w5Block) {
+    truthy(!/prevAbs/.test(w5Block[0]),
+      'FIX-E · Client KHÔNG truyền prevAbs cho HeroBigW5');
+  }
+  // W6 vẫn truyền prev từ hero.w6.prevCommissionUsd
   truthy(/prevAbs=\{data\.hero\.w6\.prevCommissionUsd\}/.test(src),
-    'W6 nhận prevAbs từ data.hero.w6.prevCommissionUsd');
+    'W6 nhận prevAbs từ data.hero.w6.prevCommissionUsd (giữ nguyên, cùng hệ)');
   // Guard chống hồi quy: KHÔNG truyền compare.money.* cho hero (khác hệ)
   truthy(!/prevAbs=\{data\.compare\?\.money\.(pnlAccrual|commissionEarnedUsd)/.test(src),
     'KHÔNG truyền compare.money.pnlAccrual/commissionEarnedUsd (Phase D lệch hệ)');

@@ -2,20 +2,23 @@
 // +Commission -Pay -Tax&Fee -OpCost per mockup.
 //
 // Phase E (2026-08-07 · dọn Δ · A) · MỘT dòng Δ duy nhất, nhãn "vs kỳ trước"
-// (nhãn cũ mang chữ 30d là di sản sai từ trước Phase A · S1). Khi user tick
-// ?cmp và payload cung cấp `prevAbs` (giá trị tuyệt đối `netProfitPrev` CÙNG
-// HỆ với `delta30dUsd` — fetch-data.ts:942 & :944), NỐI vào dòng Δ gốc:
-//     "−$40k vs kỳ trước ($12k)"
-// Không có `prevAbs` → dòng Δ hiện như cũ, không dấu vết.
-// KHÔNG dùng `compare.money.pnlAccrual` (hệ dồn tích Accrual) để nối — khác
-// hệ với `delta30dUsd` = vi phạm CANON §5 (số nhìn thấy không nhất quán công
-// thức nội bộ).
+// (nhãn cũ mang chữ 30d là di sản sai từ trước Phase A · S1).
+//
+// FIX-E (2026-08-07): KHÔNG hiện giá trị tuyệt đối kỳ trước ở W5.
+// `netProfitPrev` (fetch-data.ts:942-945) trộn 3 hệ: commissionPrev/gwFeePrev
+// theo kỳ trước, `budget.totalPayUsd` LUỸ KẾ (:838), `opCostUsd` KỲ HIỆN TẠI.
+// Nó CHỈ hợp lệ trong hiệu số vì totalPayUsd/opCostUsd triệt tiêu ⇒
+// delta30dUsd đúng. Phơi tuyệt đối ra UI = số không định nghĩa được, vi phạm
+// CANON §5. Payload vẫn có `hero.w5.prevNetProfitUsd` (R3, luôn null sau FIX-E)
+// nhưng widget này không đọc.
+//
+// W6 khác — commissionUsd và commissionPrevUsd đều all-status theo kỳ tương
+// ứng, cùng hệ ⇒ HeroBigW6 phơi tuyệt đối HỢP LỆ. Không đụng W6.
 
 import type { HeroW5 } from '@/lib/dashboard/types';
 import { fmtUsd, fmtDeltaUsd } from '../format';
 
-export default function HeroBigW5({ w5, prevAbs }: { w5: HeroW5; prevAbs?: number | null }) {
-  const showPrev = prevAbs != null;
+export default function HeroBigW5({ w5 }: { w5: HeroW5 }) {
   return (
     <article
       aria-labelledby="w5-label"
@@ -31,7 +34,6 @@ export default function HeroBigW5({ w5, prevAbs }: { w5: HeroW5; prevAbs?: numbe
         Margin {w5.marginPct == null ? '—' : `${w5.marginPct.toFixed(2)}%`}
         {' · '}
         {fmtDeltaUsd(w5.delta30dUsd)} vs kỳ trước
-        {showPrev ? ` (${fmtUsd(prevAbs)})` : ''}
       </div>
       <div className="flex flex-wrap gap-x-3.5 gap-y-1 mt-2.5 text-[11px] text-white/80">
         <span>+ Commission {fmtUsd(w5.breakdown.commissionUsd)}</span>

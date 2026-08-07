@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-07T18:47:18+07:00",
-  "gitSha": "0b2b8cc",
+  "generatedAt": "2026-08-07T22:01:26+07:00",
+  "gitSha": "18eb95e",
   "counts": {
     "pages": 67,
     "apiRoutes": 174,
@@ -3023,8 +3023,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1212,
-      "hash": "e8192ed5"
+      "loc": 1225,
+      "hash": "7189f0df"
     },
     {
       "path": "src/lib/dashboard/query-timeout.ts",

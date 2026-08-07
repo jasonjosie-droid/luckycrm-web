@@ -994,17 +994,30 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
   const w5_delta30dUsd: number | null = mv ? netProfitDeltaUsd : null;      // L-2c · absolute profit
   const w5_breakdown_commissionUsd: number | null = mv ? commissionUsd : null;
   const w5_breakdown_gatewayFeeUsd: number | null = mv ? gatewayFeeSum : null; // L-2c · revenue-side fee
-  // Phase E (2026-08-07 · dọn Δ · A) · giá trị tuyệt đối kỳ trước CÙNG HỆ với
-  // Δ hero (delta30dPct/Usd — di sản tên, thực ra "vs previousRange"). Chỉ điền
-  // khi user tick ?cmp (ctx.compare=true) VÀ mv. Ngược lại null → payload không
-  // phình, UI không nối "($Z)" vào dòng Δ.
-  //   • w6_prevCommissionUsd = commissionPrevUsd (:899, all-status)
-  //   • w5_prevNetProfitUsd  = netProfitPrev (:942, legacy công thức)
-  // KHÔNG dùng compare.money.commissionEarnedUsd/pnlAccrual (hệ Accrual dồn tích)
-  // để nối vào Δ hero — khác hệ = vi phạm CANON §5 (số nhìn thấy không nhất quán
-  // với công thức nội bộ).
+  // Phase E (2026-08-07 · dọn Δ · A) · giá trị tuyệt đối kỳ trước cho Hero.
+  //
+  // W6 (2026-08-07): CÙNG HỆ. Cả `commissionUsd` (:988) và `commissionPrevUsd`
+  // (:899) đều là all-status, phạm vi theo kỳ tương ứng (cur/prev). Không có
+  // số hạng cumulative hay lệch kỳ. Phơi tuyệt đối ra UI = "commission thu về
+  // kỳ trước" đúng nghĩa business. Điền khi ctx.compare && mv.
   const w6_prevCommissionUsd: number | null = ctx.compare && mv ? commissionPrevUsd : null;
-  const w5_prevNetProfitUsd: number | null = ctx.compare && mv ? netProfitPrev : null;
+
+  // W5 · FIX-E (2026-08-07): LUÔN null. Reviewer chỉ ra `netProfitPrev` (:942-945)
+  // TRỘN 3 HỆ:
+  //   commissionPrev (kỳ trước) − gwFeePrev (kỳ trước) − budget.totalPayUsd
+  //   (LUỸ KẾ, :838 sumUsdBucket paymentsTotalUsd — comment :833 "SETTLED")
+  //   − opCostUsd (KỲ HIỆN TẠI, không phải prev).
+  // Nó CHỈ hợp lệ trong hiệu số: delta30dUsd = netProfitUsd − netProfitPrev
+  // = (commissionUsd − gwFee) − (commissionPrev − gwFeePrev). `totalPayUsd`
+  // và `opCostUsd` TRIỆT TIÊU (cùng số ở cả 2 vế) ⇒ Δ đúng. Phơi tuyệt đối
+  // ra UI = số không định nghĩa được ("net profit kỳ trước" — sai; là kết
+  // quả trung gian không tên). Vi phạm CANON §5.
+  // Giữ field `prevNetProfitUsd: null` trong payload (R3 — Phase E đã ship
+  // field này, consumer ngoài có thể đọc; xoá là breaking). UI đọc null =
+  // không hiện phần "($Z)".
+  // Muốn `netProfitPrev` thật cần `totalPayPrev` theo kỳ — chưa có bảng
+  // lịch sử tiền (§4b). Thuộc Phase F/cockpit, KHÔNG phải fix nhỏ.
+  const w5_prevNetProfitUsd: number | null = null;
   const monthlyMasked = mv ? monthly : monthly.map((m) => ({
     ...m, netProfitUsd: null, commissionUsd: null,
   }));
