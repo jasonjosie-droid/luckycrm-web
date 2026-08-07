@@ -1032,6 +1032,11 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     const commissionReceivedPrevUsd = commissionPrev.reduce((s, r) => s + commissionRowUsdReceived(r), 0);
     const gatewayFeePrevUsd = commissionPrev.reduce((s, r) => s + gatewayFeeUsd(r), 0);
     const opCostPrevUsd = expensePrev.reduce((s, r) => s + expenseRowUsd(r), 0);
+    // FIX-D (2026-08-07): mẫu số roiPrev vẫn dùng netCost/totalPay LUỸ KẾ
+    // (cumulative frozen — không có prev-snapshot), giống mẫu số của kỳ hiện
+    // tại. Δ giữa compare.roi* và money.roi* phản ánh Δ TỬ SỐ (commission kỳ
+    // trước vs kỳ này), KHÔNG phải "ROI thật của kỳ trước". Trong hiển thị
+    // hero, chỉ dùng pnlAccrual (tử số nhất quán) → an toàn.
     const roiPrev = computeRoiTerms({
       commissionUsd: commissionPrevUsd,
       totalPayUsd: budget.totalPayUsd,       // cumulative (§4b), không đổi theo kỳ
@@ -1044,15 +1049,20 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     compareBlock = {
       range: ctx.prev,
       money: {
-        // Cumulative — echo hiện tại (frozen snapshot, không lịch sử).
-        totalAdsUsd,
-        totalPayUsd: budget.totalPayUsd,
-        taxFeeUsd: budget.taxFeeUsd,
-        netCostUsd: budget.netCostUsd,
-        unpaidUsd: budget.unpaidUsd,
-        unpaidRatioPct: budget.unpaidRatioPct,
-        unpaidEstimatedRows,
-        // Time-scoped — mv guard giống money hiện tại.
+        // FIX-D (2026-08-07 · L-2c) · CUMULATIVE fields = null TƯỜNG MINH.
+        // Nguồn GoogleAdsAccount.{spendTotalUsd,paymentsTotalUsd,balanceAmountUsd,...}
+        // là snapshot luỹ kế frozen tại lastPaymentSyncAt — KHÔNG có bin lịch
+        // sử theo kỳ. Echo giá trị hiện tại = tự sinh Δ = 0 giả, khẳng định
+        // "Ads/Pay kỳ trước = kỳ này" trong khi nguồn không hỗ trợ. Null nói
+        // thật "không suy ra được" (§5 luật ghép hệ + L-2c mask semantic leak).
+        totalAdsUsd: null,
+        totalPayUsd: null,
+        taxFeeUsd: null,
+        netCostUsd: null,
+        unpaidUsd: null,
+        unpaidRatioPct: null,
+        unpaidEstimatedRows: null,
+        // TIME-SCOPED — compute thật từ commissionPrev + expensePrev, mv guard.
         commissionEarnedUsd: mv ? commissionEarnedPrevUsd : null,
         commissionReceivedUsd: mv ? commissionReceivedPrevUsd : null,
         roiAccrual: mv ? roiPrev.roiAccrual : null,

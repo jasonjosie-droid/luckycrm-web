@@ -108,10 +108,18 @@ function buildPayload(ctx, mockCommissionUsd, mockCommissionPrevUsd) {
     },
   };
   if (ctx.compare) {
+    // FIX-D · CompareMoneyBlock: 7 field cumulative NULL tường minh
+    // (nguồn snapshot luỹ kế, không có bin theo kỳ). 6 field time-scoped compute.
     payload.compare = {
       range: prev,
       money: {
-        ...money,
+        totalAdsUsd: null,
+        totalPayUsd: null,
+        taxFeeUsd: null,
+        netCostUsd: null,
+        unpaidUsd: null,
+        unpaidRatioPct: null,
+        unpaidEstimatedRows: null,
         commissionEarnedUsd: mockCommissionPrevUsd,
         commissionReceivedUsd: mockCommissionPrevUsd,
         roiAccrual: 0.4, roiCash: 0.4,
@@ -226,6 +234,75 @@ console.log('\n▶ [11-12] source-level guard · TimeframeControl.tsx');
   // Guard: KHÔNG còn title="Sắp có" (đã gỡ nhãn "(sắp có)")
   truthy(!/title="Sắp có[^"]*"/.test(src), 'KHÔNG còn title="Sắp có..."');
   truthy(!/\(sắp có\)/.test(src), 'KHÔNG còn nhãn phụ "(sắp có)"');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// FIX-D (2026-08-07) — thêm case cho 2 vá:
+//   [13] compare.money cumulative fields = null tường minh (không echo Δ=0 giả)
+//   [14] compare.money time-scoped fields VẪN là số (không bị null nhầm)
+//   [15] regression: money hiện tại KHÔNG bị đụng — 7 field cumulative vẫn số
+//   [16-17] source-level: TimeframePillShared truyền showCompare={false}
+//   [18] source-level: TimeframeControl có nhánh không-render khi showCompare===false
+console.log('\n▶ [13] FIX-D · compare.money · 7 field CUMULATIVE = null (không echo)');
+{
+  const p = buildPayload({ ...baseCtx, timeframe: 'MTD', compare: true }, 900, 700);
+  eq(p.compare.money.totalAdsUsd,          null, 'totalAdsUsd = null');
+  eq(p.compare.money.totalPayUsd,          null, 'totalPayUsd = null');
+  eq(p.compare.money.taxFeeUsd,            null, 'taxFeeUsd = null');
+  eq(p.compare.money.netCostUsd,           null, 'netCostUsd = null');
+  eq(p.compare.money.unpaidUsd,            null, 'unpaidUsd = null');
+  eq(p.compare.money.unpaidRatioPct,       null, 'unpaidRatioPct = null');
+  eq(p.compare.money.unpaidEstimatedRows,  null, 'unpaidEstimatedRows = null');
+}
+
+console.log('\n▶ [14] FIX-D · compare.money · 6 field TIME-SCOPED vẫn số');
+{
+  const p = buildPayload({ ...baseCtx, timeframe: 'MTD', compare: true }, 900, 700);
+  truthy(typeof p.compare.money.commissionEarnedUsd === 'number',
+    `commissionEarnedUsd = ${p.compare.money.commissionEarnedUsd} (số, không null nhầm)`);
+  truthy(typeof p.compare.money.commissionReceivedUsd === 'number', 'commissionReceivedUsd = số');
+  truthy(typeof p.compare.money.roiAccrual === 'number', 'roiAccrual = số');
+  truthy(typeof p.compare.money.roiCash === 'number', 'roiCash = số');
+  truthy(typeof p.compare.money.pnlAccrual === 'number', 'pnlAccrual = số');
+  truthy(typeof p.compare.money.pnlCash === 'number', 'pnlCash = số');
+}
+
+console.log('\n▶ [15] FIX-D regression · money (kỳ hiện tại) KHÔNG bị đụng');
+{
+  const p = buildPayload({ ...baseCtx, timeframe: 'MTD', compare: true }, 900, 700);
+  truthy(typeof p.money.totalAdsUsd === 'number',    `money.totalAdsUsd = ${p.money.totalAdsUsd} (số)`);
+  truthy(typeof p.money.totalPayUsd === 'number',    'money.totalPayUsd = số');
+  truthy(typeof p.money.taxFeeUsd === 'number',      'money.taxFeeUsd = số');
+  truthy(typeof p.money.netCostUsd === 'number',     'money.netCostUsd = số');
+  truthy(typeof p.money.unpaidUsd === 'number',      'money.unpaidUsd = số');
+  truthy(typeof p.money.unpaidRatioPct === 'number', 'money.unpaidRatioPct = số');
+  truthy(typeof p.money.unpaidEstimatedRows === 'number', 'money.unpaidEstimatedRows = số');
+}
+
+console.log('\n▶ [16-18] source-level · showCompare gate');
+{
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const shared = fs.readFileSync(
+    path.join(process.cwd(), 'src/app/(dash)/analytics-hub/_components/TimeframePillShared.tsx'),
+    'utf8',
+  );
+  const control = fs.readFileSync(
+    path.join(process.cwd(), 'src/app/(dash)/dashboard/widgets/TimeframeControl.tsx'),
+    'utf8',
+  );
+
+  // [16] TimeframePillShared truyền showCompare={false}
+  truthy(/showCompare=\{false\}/.test(shared),
+    'TimeframePillShared truyền showCompare={false}');
+
+  // [17] TimeframeControl chấp nhận prop showCompare
+  truthy(/showCompare\?:\s*boolean/.test(control),
+    'TimeframeControl khai prop showCompare?: boolean');
+
+  // [18] Có nhánh conditional render `{showCompare ? (` hoặc tương đương
+  truthy(/showCompare\s*\?\s*\(/.test(control),
+    'TimeframeControl có nhánh {showCompare ? (...) : null}');
 }
 
 console.log(`\n═══ ${pass} pass · ${fail} fail ═══\n`);

@@ -215,6 +215,32 @@ export type MoneyBlock = {
   pnlCash: number | null;
 };
 
+// FIX-D (2026-08-07) · CompareMoneyBlock — kiểu RIÊNG cho `compare.money`.
+// 7 field cumulative (Ads/Pay/tax/fee/netCost/unpaid + estimatedRows) NULL
+// TƯỜNG MINH vì nguồn `GoogleAdsAccount.*` là snapshot luỹ kế frozen tại
+// `lastPaymentSyncAt`, KHÔNG có bin lịch sử theo kỳ. Echo giá trị hiện tại
+// = tự sinh Δ = 0 giả (L-2c: null cả số suy ra được, không "derive dối").
+// KHÔNG nới `MoneyBlock` (đang non-null) vì sẽ hạ an toàn kiểu toàn cục.
+// 6 field time-scoped giữ nguyên hình dạng (`number | null` như MoneyBlock)
+// vì compute thật từ commissionPrev + expensePrev (fetch-data.ts assemble).
+//
+// Lưu ý về roiPrev: mẫu số vẫn dùng netCost/totalPay LUỸ KẾ (cumulative,
+// không có prev-snapshot), giống hệt mẫu số của kỳ hiện tại. Δ giữa
+// compare.money.roi* và money.roi* phản ánh Δ tử số (hoa hồng kỳ trước vs
+// kỳ này) — KHÔNG phải "ROI thật của kỳ trước".
+export type CompareMoneyBlock =
+  Omit<MoneyBlock, 'totalAdsUsd' | 'totalPayUsd' | 'taxFeeUsd' | 'netCostUsd'
+    | 'unpaidUsd' | 'unpaidRatioPct' | 'unpaidEstimatedRows'>
+  & {
+    totalAdsUsd: null;
+    totalPayUsd: null;
+    taxFeeUsd: null;
+    netCostUsd: null;
+    unpaidUsd: null;
+    unpaidRatioPct: null;
+    unpaidEstimatedRows: null;
+  };
+
 export type DashboardV1Payload = {
   workspaceId: number | null;
   workspaceName: string;
@@ -273,9 +299,12 @@ export type DashboardV1Payload = {
   //
   // KHÔNG đổi ý nghĩa `hero.w5.delta30dUsd` / `hero.w6.delta30dPct` — đó là
   // delta CỐ ĐỊNH kỳ trước cùng độ dài (đã ship từ Phase A, có consumer).
+  //
+  // FIX-D (2026-08-07) · money là `CompareMoneyBlock` (khác `MoneyBlock`) — 7
+  // field cumulative null tường minh; 6 field time-scoped giữ `number | null`.
   compare?: {
     range: TimeframeRange;
-    money: MoneyBlock;
+    money: CompareMoneyBlock;
   };
   w8_monthlyPL: MonthlyPLRow[];
   w13_expense: ExpenseBlock;

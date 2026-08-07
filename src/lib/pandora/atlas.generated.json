@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-07T17:51:01+07:00",
-  "gitSha": "06e7538",
+  "generatedAt": "2026-08-07T18:15:14+07:00",
+  "gitSha": "70b7d46",
   "counts": {
     "pages": 67,
     "apiRoutes": 174,
@@ -3023,8 +3023,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1182,
-      "hash": "16b7632c"
+      "loc": 1192,
+      "hash": "c428a55c"
     },
     {
       "path": "src/lib/dashboard/query-timeout.ts",
@@ -3043,8 +3043,8 @@
     },
     {
       "path": "src/lib/dashboard/types.ts",
-      "loc": 289,
-      "hash": "a8d1aeaa"
+      "loc": 318,
+      "hash": "b6b687e8"
     },
     {
       "path": "src/lib/db.ts",

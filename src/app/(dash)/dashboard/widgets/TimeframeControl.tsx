@@ -73,8 +73,16 @@ function detectActive(sp: URLSearchParams): {
 export default function TimeframeControl(
   // `active` prop giữ để tương thích chữ ký cũ (TimeframePillW1). Nội bộ đọc
   // từ URL params — active prop chỉ là gợi ý khi URL chưa gắn ?tf/?from/?to.
-  _props: { active?: TimeframeInput } = {},
+  //
+  // FIX-D (2026-08-07) · `showCompare`: mặc định true (dashboard v1 tiêu thụ ?cmp
+  // qua fetchDashboardData(..., compare)). Analytics-hub tabs + strategy-matrix
+  // chưa nối 8 call site, tick sẽ đổi URL nhưng không đổi số → truyền
+  // `showCompare={false}` để KHÔNG render khối checkbox tránh hứa hẹn dối.
+  // Phase E gỡ `showCompare={false}` ở TimeframePillShared sau khi wire 8 call
+  // site + render delta ở hero của analytics-hub tabs.
+  props: { active?: TimeframeInput; showCompare?: boolean } = {},
 ) {
+  const showCompare = props.showCompare !== false;
   const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams();
@@ -149,6 +157,7 @@ export default function TimeframeControl(
         active={active}
         cmpOn={cmpOn}
         pending={pending}
+        showCompare={showCompare}
         onPickPreset={selectPreset}
         onPickQuarter={selectQuarter}
         onApplyCustom={applyCustom}
@@ -208,6 +217,7 @@ function PanelButton({
   active,
   cmpOn,
   pending,
+  showCompare,
   onPickPreset,
   onPickQuarter,
   onApplyCustom,
@@ -219,6 +229,7 @@ function PanelButton({
   active: ReturnType<typeof detectActive>;
   cmpOn: boolean;
   pending: boolean;
+  showCompare: boolean;
   onPickPreset: (p: TimeframePreset) => void;
   onPickQuarter: (q: TimeframePreset, year: number) => void;
   onApplyCustom: (from: string, to: string) => void;
@@ -293,6 +304,7 @@ function PanelButton({
             <PanelBody
               active={active}
               cmpOn={cmpOn}
+              showCompare={showCompare}
               onPickPreset={onPickPreset}
               onPickQuarter={onPickQuarter}
               onApplyCustom={onApplyCustom}
@@ -325,6 +337,7 @@ function PanelHeader({ onClose }: { onClose: () => void }) {
 function PanelBody({
   active,
   cmpOn,
+  showCompare,
   onPickPreset,
   onPickQuarter,
   onApplyCustom,
@@ -333,6 +346,7 @@ function PanelBody({
 }: {
   active: ReturnType<typeof detectActive>;
   cmpOn: boolean;
+  showCompare: boolean;
   onPickPreset: (p: TimeframePreset) => void;
   onPickQuarter: (q: TimeframePreset, y: number) => void;
   onApplyCustom: (from: string, to: string) => void;
@@ -391,17 +405,22 @@ function PanelBody({
           activeQuarter={active.kind === 'preset' && QUARTERS.includes(active.preset!) ? active.preset : undefined}
         />
 
-        {/* Compare toggle — Phase D (2026-08-07) · đã nối 4 mắt hạ nguồn.
-             URL ?cmp=1 → payload.compare = { range, money } → hero hiện Δ. */}
-        <label className="flex items-center gap-2 text-sm text-dash-ink cursor-pointer">
-          <input
-            type="checkbox"
-            checked={cmpOn}
-            onChange={(e) => onToggleCompare(e.target.checked)}
-            className="w-4 h-4 accent-dash-accent"
-          />
-          <span>So với kỳ trước (cùng độ dài, kết thúc trước kỳ hiện tại)</span>
-        </label>
+        {/* Compare toggle — Phase D (2026-08-07) · đã nối 4 mắt hạ nguồn cho
+             /dashboard + /api/dashboard/v1. FIX-D (2026-08-07): CHỈ hiển thị ở
+             nơi tiêu thụ ?cmp (showCompare=true). Analytics-hub + strategy-matrix
+             truyền showCompare={false} qua TimeframePillShared → khối này không
+             render, không chừa chỗ trống. Phase E gỡ khi 8 call site nối xong. */}
+        {showCompare ? (
+          <label className="flex items-center gap-2 text-sm text-dash-ink cursor-pointer">
+            <input
+              type="checkbox"
+              checked={cmpOn}
+              onChange={(e) => onToggleCompare(e.target.checked)}
+              className="w-4 h-4 accent-dash-accent"
+            />
+            <span>So với kỳ trước (cùng độ dài, kết thúc trước kỳ hiện tại)</span>
+          </label>
+        ) : null}
 
         {/* Actions */}
         <div className="flex justify-end gap-2 pt-2 border-t border-dash-border">
