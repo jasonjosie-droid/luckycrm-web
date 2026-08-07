@@ -269,4 +269,148 @@ if (/existing[\s\S]{0,200}crawlJob\.findFirst[\s\S]{0,200}already-running/s.test
   ok('nhánh crawler trong tickJobs GIỮ chốt CrawlJob findFirst → already-running');
 else bad('nhánh crawler mất chốt already-running');
 
+// ─────────────────────────────────────────────────────────────────
+// M6-b (2026-08-07) — schedule-health + hướng dẫn crontab đúng.
+// ─────────────────────────────────────────────────────────────────
+
+const healthSrc = readFileSync(resolve(cwd, 'src/lib/cron/schedule-health.ts'), 'utf8');
+
+// ─── [14] schedule-health.ts · biên ngưỡng ──────────────────
+console.log('\n▪ [14] schedule-health.ts · hằng ngưỡng');
+if (/DAILY_STALE_MS\s*=\s*48\s*\*\s*60\s*\*\s*60\s*\*\s*1000/.test(healthSrc))
+  ok('DAILY_STALE_MS = 48h');
+else bad('DAILY_STALE_MS != 48h');
+if (/WEEKLY_STALE_MS\s*=\s*14\s*\*\s*24\s*\*\s*60\s*\*\s*60\s*\*\s*1000/.test(healthSrc))
+  ok('WEEKLY_STALE_MS = 14d');
+else bad('WEEKLY_STALE_MS != 14d');
+
+// ─── [15] scheduleHealth mirror · trạng thái ───────────────
+console.log('\n▪ [15] scheduleHealth mirror · states');
+const DAILY_MS = 48 * 60 * 60 * 1000;
+const WEEKLY_MS = 14 * 24 * 60 * 60 * 1000;
+function scheduleHealthMirror(row, now = new Date()) {
+  if (!row.enabled) return null;
+  if (row.cadence === 'manual') return null;
+  if (row.lastRunAt == null) return { level: 'error', label: 'Chưa từng chạy — kiểm cron' };
+  const lastTs = row.lastRunAt instanceof Date ? row.lastRunAt.getTime() : new Date(row.lastRunAt).getTime();
+  if (!Number.isFinite(lastTs)) return { level: 'error', label: 'Chưa từng chạy — kiểm cron' };
+  const age = now.getTime() - lastTs;
+  if (row.cadence === 'daily' && age > DAILY_MS) return { level: 'warn', label: 'Lịch có vẻ không chạy' };
+  if (row.cadence === 'weekly' && age > WEEKLY_MS) return { level: 'warn', label: 'Lịch có vẻ không chạy' };
+  return null;
+}
+
+const NOW = new Date(Date.UTC(2026, 7, 7, 12, 0, 0));
+
+// enabled + lastRunAt null → 'never-ran' (error)
+{
+  const r = scheduleHealthMirror({ enabled: true, cadence: 'daily', lastRunAt: null }, NOW);
+  eq(r, { level: 'error', label: 'Chưa từng chạy — kiểm cron' }, 'enabled + lastRunAt null → error');
+}
+
+// enabled + lastRunAt 49h + daily → 'stale' (warn)
+{
+  const last = new Date(NOW.getTime() - 49 * 60 * 60 * 1000);
+  const r = scheduleHealthMirror({ enabled: true, cadence: 'daily', lastRunAt: last }, NOW);
+  eq(r, { level: 'warn', label: 'Lịch có vẻ không chạy' }, 'daily + 49h → warn');
+}
+
+// enabled + lastRunAt 47h + daily → null (dưới ngưỡng)
+{
+  const last = new Date(NOW.getTime() - 47 * 60 * 60 * 1000);
+  const r = scheduleHealthMirror({ enabled: true, cadence: 'daily', lastRunAt: last }, NOW);
+  eq(r, null, 'daily + 47h → null');
+}
+
+// enabled + lastRunAt biên chính xác 48h + daily → null (dùng `>`, không `>=`)
+{
+  const last = new Date(NOW.getTime() - DAILY_MS);
+  const r = scheduleHealthMirror({ enabled: true, cadence: 'daily', lastRunAt: last }, NOW);
+  eq(r, null, 'daily + biên 48h chính xác → null (dùng `>` không `>=`)');
+}
+
+// enabled + weekly + 15 ngày → 'stale' (warn)
+{
+  const last = new Date(NOW.getTime() - 15 * 24 * 60 * 60 * 1000);
+  const r = scheduleHealthMirror({ enabled: true, cadence: 'weekly', lastRunAt: last }, NOW);
+  eq(r, { level: 'warn', label: 'Lịch có vẻ không chạy' }, 'weekly + 15d → warn');
+}
+
+// enabled + weekly + 13 ngày → null
+{
+  const last = new Date(NOW.getTime() - 13 * 24 * 60 * 60 * 1000);
+  const r = scheduleHealthMirror({ enabled: true, cadence: 'weekly', lastRunAt: last }, NOW);
+  eq(r, null, 'weekly + 13d → null');
+}
+
+// disabled → luôn null dù lastRunAt null
+{
+  const r = scheduleHealthMirror({ enabled: false, cadence: 'daily', lastRunAt: null }, NOW);
+  eq(r, null, 'disabled + lastRunAt null → null');
+}
+
+// cadence 'manual' → luôn null dù enabled + lastRunAt null
+{
+  const r = scheduleHealthMirror({ enabled: true, cadence: 'manual', lastRunAt: null }, NOW);
+  eq(r, null, `enabled + cadence='manual' → null (không có kỳ vọng chạy tự động)`);
+}
+
+// Chuỗi ISO cũng chấp nhận (JSON payload từ API)
+{
+  const isoOld = new Date(NOW.getTime() - 50 * 60 * 60 * 1000).toISOString();
+  const r = scheduleHealthMirror({ enabled: true, cadence: 'daily', lastRunAt: isoOld }, NOW);
+  eq(r, { level: 'warn', label: 'Lịch có vẻ không chạy' }, 'daily + lastRunAt là chuỗi ISO cũ → warn');
+}
+
+// ─── [16] ScheduleForm.tsx · hướng dẫn crontab MỚI, KHÔNG dạy sai ─
+console.log('\n▪ [16] ScheduleForm.tsx · hướng dẫn crontab an toàn');
+const scheduleFormNew = readFileSync(resolve(cwd, 'src/app/(dash)/settings/discovery-schedule/ScheduleForm.tsx'), 'utf8');
+
+// Dạng cũ CẤM: `Bearer $CRON_TOKEN` trực tiếp trong crontab
+if (!/Bearer \$CRON_TOKEN/.test(scheduleFormNew))
+  ok('KHÔNG còn `Bearer $CRON_TOKEN` (dòng crontab cũ dạy sai)');
+else bad('VẪN CÓ `Bearer $CRON_TOKEN` — hướng dẫn dạy sai chưa gỡ');
+
+// Dạng cũ CẤM: `>/dev/null 2>&1` nuốt lỗi (redirect stdout+stderr đen)
+if (!/>\/dev\/null 2>&1/.test(scheduleFormNew))
+  ok('KHÔNG còn `>/dev/null 2>&1` nuốt lỗi trong hướng dẫn');
+else bad('VẪN CÓ `>/dev/null 2>&1` — hỏng-âm-thầm chưa gỡ');
+
+// Có script Bước 1 đọc token qua docker exec
+if (/docker exec luckycrm_web printenv CRON_TOKEN/.test(scheduleFormNew))
+  ok('Bước 1 đọc token qua `docker exec luckycrm_web printenv CRON_TOKEN`');
+else bad('Bước 1 KHÔNG đọc token qua docker exec');
+
+// Có localhost:3000 (không phải aff.luckycrm.net)
+if (/http:\/\/localhost:3000\/api\/cron\/tick/.test(scheduleFormNew))
+  ok('curl gọi endpoint nội bộ `http://localhost:3000/api/cron/tick`');
+else bad('curl không gọi localhost:3000');
+if (!/https:\/\/aff\.luckycrm\.net\/api\/cron\/tick/.test(scheduleFormNew))
+  ok('KHÔNG còn https://aff.luckycrm.net cho cron (đi qua Caddy+CF là thừa)');
+else bad('VẪN gọi qua domain công khai');
+
+// Log vào file để không mất output
+if (/\/var\/log\/luckycrm-cron-tick\.log/.test(scheduleFormNew))
+  ok('crontab redirect vào /var/log/luckycrm-cron-tick.log (thấy được lỗi)');
+else bad('crontab KHÔNG redirect vào log file');
+
+// Có cảnh báo tường minh
+if (/crontab KHÔNG kế thừa biến môi trường/.test(scheduleFormNew))
+  ok('có câu cảnh báo "crontab KHÔNG kế thừa biến môi trường"');
+else bad('THIẾU câu cảnh báo về biến môi trường');
+
+// Có cảnh báo xoá dòng /api/cron/discovery cũ
+if (/\/api\/cron\/discovery.*XOÁ|XOÁ.*\/api\/cron\/discovery/s.test(scheduleFormNew))
+  ok('có nhắc XOÁ dòng /api/cron/discovery cũ nếu còn');
+else bad('THIẾU nhắc xoá /api/cron/discovery cũ');
+
+// ─── [17] ScheduleForm import scheduleHealth ─────────────
+console.log('\n▪ [17] ScheduleForm import scheduleHealth');
+if (/import\s*\{\s*scheduleHealth\s*\}\s*from\s*['"]@\/lib\/cron\/schedule-health['"]/.test(scheduleFormNew))
+  ok('import scheduleHealth từ @/lib/cron/schedule-health');
+else bad('KHÔNG import scheduleHealth');
+if (/scheduleHealth\(\{[^}]*enabled/.test(scheduleFormNew))
+  ok('gọi scheduleHealth({enabled, cadence, lastRunAt})');
+else bad('KHÔNG gọi scheduleHealth');
+
 console.log(`\n→ cron-job-registry.test: ${pass} pass, ${fail} fail`);

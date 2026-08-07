@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { scheduleHealth } from '@/lib/cron/schedule-health';
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -102,7 +103,29 @@ export default function ScheduleForm({ jobs }: { jobs: JobDef[] }) {
                 <td style={{ padding: 10 }}>
                   <input type="checkbox" checked={enabled} onChange={(e) => save(j.jobKey, { enabled: e.target.checked })} disabled={saving === j.jobKey} />
                 </td>
-                <td style={{ padding: 10, fontSize: 12, color: '#666' }}>{s?.lastRunAt ? new Date(s.lastRunAt).toLocaleString() : '—'}</td>
+                <td style={{ padding: 10, fontSize: 12, color: '#666' }}>
+                  {s?.lastRunAt ? new Date(s.lastRunAt).toLocaleString() : '—'}
+                  {(() => {
+                    // M6-b F2 · chip cảnh báo lịch câm (schedule-health.ts).
+                    // Chỉ hiển thị khi enabled + cadence != 'manual'. Không thêm cột riêng.
+                    const health = s
+                      ? scheduleHealth({ enabled: s.enabled, cadence: s.cadence, lastRunAt: s.lastRunAt })
+                      : null;
+                    if (!health) return null;
+                    const bg = health.level === 'error' ? '#fee2e2' : '#fef3c7';
+                    const fg = health.level === 'error' ? '#991b1b' : '#854d0e';
+                    const border = health.level === 'error' ? '#fca5a5' : '#fcd34d';
+                    return (
+                      <span style={{
+                        marginLeft: 6, padding: '2px 6px', borderRadius: 4,
+                        background: bg, color: fg, border: `1px solid ${border}`,
+                        fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap',
+                      }}>
+                        {health.label}
+                      </span>
+                    );
+                  })()}
+                </td>
                 <td style={{ padding: 10, fontSize: 12, color: '#666' }}>{s?.nextRunAt ? new Date(s.nextRunAt).toLocaleString() : '—'}</td>
                 <td style={{ padding: 10 }}>
                   {j.kind === 'crawler' ? (
@@ -118,8 +141,36 @@ export default function ScheduleForm({ jobs }: { jobs: JobDef[] }) {
       </table>
 
       <div style={{ marginTop: 24, padding: 12, background: '#fff8e1', border: '1px solid #ffb300', fontSize: 13 }}>
-        <b>Setup cron trên droplet</b> (crontab -e) — MỘT dòng duy nhất, mọi job đi qua registry:<br />
-        <code>*/5 * * * * curl -sf -H &quot;Authorization: Bearer $CRON_TOKEN&quot; https://aff.luckycrm.net/api/cron/tick {'>'}/dev/null 2{'>'}&amp;1</code>
+        <b>Setup cron trên droplet</b> — 2 bước, chạy 1 lần rồi lịch tự động qua registry (M6 · D13).
+
+        <div style={{ marginTop: 10 }}>
+          <b>Bước 1</b> — tạo <code>/opt/luckycrm/cron-tick.sh</code> (đọc token từ container LÚC CHẠY):
+          <pre style={{ background: '#1f2937', color: '#f9fafb', padding: 10, marginTop: 6, borderRadius: 4, fontSize: 12, overflowX: 'auto' }}>{`#!/bin/sh
+TOKEN=$(docker exec luckycrm_web printenv CRON_TOKEN 2>/dev/null)
+[ -z "$TOKEN" ] && { echo "$(date -Is) ERROR: khong doc duoc CRON_TOKEN"; exit 1; }
+echo "$(date -Is) tick:"
+curl -sS -m 60 -H "Authorization: Bearer $TOKEN" http://localhost:3000/api/cron/tick
+echo ""`}</pre>
+          Rồi <code>chmod +x /opt/luckycrm/cron-tick.sh</code>.
+        </div>
+
+        <div style={{ marginTop: 10 }}>
+          <b>Bước 2</b> — <code>crontab -e</code>, MỘT dòng duy nhất:
+          <pre style={{ background: '#1f2937', color: '#f9fafb', padding: 10, marginTop: 6, borderRadius: 4, fontSize: 12, overflowX: 'auto' }}>{`*/5 * * * * /opt/luckycrm/cron-tick.sh >> /var/log/luckycrm-cron-tick.log 2>&1`}</pre>
+        </div>
+
+        <div style={{ marginTop: 12, padding: 8, background: '#fef2f2', border: '1px solid #fca5a5', color: '#991b1b', fontSize: 12 }}>
+          🟥 <b>Cảnh báo:</b> crontab KHÔNG kế thừa biến môi trường của shell — đừng dùng
+          <code style={{ margin: '0 4px' }}>$CRON_TOKEN</code>
+          trực tiếp trong dòng crontab. Nếu dán vậy sẽ expand thành rỗng → 401 → không job nào chạy,
+          bao giờ. Script Bước 1 đọc token qua <code>docker exec</code> ngay lúc chạy nên tránh bẫy đó.
+        </div>
+
+        <div style={{ marginTop: 8, padding: 8, background: '#fefce8', border: '1px solid #fde047', color: '#854d0e', fontSize: 12 }}>
+          Nếu <code>crontab -l</code> đã có dòng gọi <code>/api/cron/discovery</code> thì XOÁ —
+          <code style={{ margin: '0 4px' }}>tickJobs</code> đã bao nhóm crawler, để cả hai sẽ tranh
+          nhau dispatch job crawler.
+        </div>
       </div>
     </div>
   );

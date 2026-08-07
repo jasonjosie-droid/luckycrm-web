@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-06T23:42:35+07:00",
-  "gitSha": "4c0ff82",
+  "generatedAt": "2026-08-07T00:34:39+07:00",
+  "gitSha": "f2dce9e",
   "counts": {
     "pages": 67,
     "apiRoutes": 174,
     "models": 86,
-    "libs": 151,
+    "libs": 152,
     "navItems": 52,
     "lppFiles": 111,
     "lppBackground": 26,
@@ -2990,6 +2990,11 @@
       "path": "src/lib/cron/job-registry.ts",
       "loc": 89,
       "hash": "9e827d2a"
+    },
+    {
+      "path": "src/lib/cron/schedule-health.ts",
+      "loc": 64,
+      "hash": "e4a77d99"
     },
     {
       "path": "src/lib/cron/secret.ts",
