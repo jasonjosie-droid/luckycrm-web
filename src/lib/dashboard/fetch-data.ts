@@ -17,7 +17,16 @@ import { visibleAccountsFilter, visibleEmployeesFilter } from '../access';
 import { computeBudgetTerms, computeRoiTerms, aggregateByGateway, num } from './compute-metrics';
 import { moneyRisk } from '../money-risk';
 import { withTimeoutFallback } from './query-timeout';
-import { resolveTimeframe, previousRange, ymdVN, type Timeframe, type TimeframeRange } from './timeframe';
+import {
+  resolveTimeframe,
+  previousRange,
+  ymdVN,
+  timeframeCacheKey,
+  granularityOf,
+  type Timeframe,
+  type TimeframeRange,
+  type TimeframeGranularity,
+} from './timeframe';
 // L-4 (2026-08-05, N2/N4) · earned-month accounting axis + PENDING/RECEIVED split.
 import {
   earnedMonthOf,
@@ -76,6 +85,7 @@ type Ctx = {
   timeframe: Timeframe;
   range: TimeframeRange;
   prev: TimeframeRange;
+  granularity: TimeframeGranularity;
   tpMode: TopProjectsMode;
 };
 
@@ -138,25 +148,32 @@ async function buildContext(
 
   const range = resolveTimeframe(timeframe);
   const prev = previousRange(range);
+  const granularity = granularityOf(timeframe);
 
   return {
     userId: session.sub,
     role, moneyVisible, viewMode, activeWs, workspaceIds,
     accountsFilter, employeesFilter,
-    timeframe, range, prev, tpMode,
+    timeframe, range, prev, granularity, tpMode,
   };
 }
 
 function buildCacheKey(ctx: Ctx): string[] {
   return [
     'dash-v1',
-    'c4', // CANON §4 · bumped 2026-08-06 (money hotfix C1 · netCost cộng adjustmentTotal · nhãn Nợ chưa trả · unpaidEstimatedRows chỉ đếm hàng đóng góp >0).
+    // c5 (2026-08-07 · timeframe v2) — thêm custom range (tfC:<from>_<to>) +
+    // granularity vào payload. Bump từ c4 để invalidate cache cũ (đang cache
+    // dưới `tf<preset>` không phân biệt custom).
+    'c5',
     `u${ctx.userId}`,
     `r${ctx.role}`,
     `mv${ctx.moneyVisible ? 1 : 0}`, // L-2b · isolate MEMBER vs LEADER cache buckets
     `w${ctx.activeWs ?? 0}`,
     `vm${ctx.viewMode}`,
-    `tf${ctx.timeframe}`,
+    // Custom range dùng key `tfC:<from>_<to>` (bounded ≤ 366×366 buckets/user);
+    // preset dùng `tf<preset>`. Naive `tf${ctx.timeframe}` với object → '[object Object]'.
+    timeframeCacheKey(ctx.timeframe),
+    `g${ctx.granularity}`, // DAY/PERIOD tách bucket (badge granularity ảnh hưởng payload)
     `tp${ctx.tpMode}`,
   ];
 }
@@ -984,6 +1001,7 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     workspaceName,
     timeframe: ctx.timeframe,
     timeframeRange: ctx.range,
+    granularity: ctx.granularity,
     role: ctx.role,
     viewMode: ctx.viewMode,
     currencyMode: 'usd',

@@ -8,17 +8,27 @@ import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { TIMEFRAME_PRESETS, type Timeframe } from '@/lib/dashboard/timeframe';
 import { useTransition } from 'react';
 
+// Timeframe v2 (2026-08-07) · Timeframe union widened lên 11 preset v2 +
+// 5 legacy. Phase A chỉ thêm 6 label placeholder để TS pass; UI render vẫn
+// theo `TIMEFRAME_PRESETS` cũ (10 preset legacy). Phase B đổi component
+// sang `TIMEFRAME_PRESETS_V2` + panel Tuỳ chọn, không dùng file này.
 const LABEL: Record<Timeframe, string> = {
-  Today:    'Today',
-  Y:        'Yesterday',
-  '7D':     '7D',
-  '4W':     '4W',
-  MTD:      'MTD',
-  QTD:      'QTD',
-  YTD:      'YTD',
-  Prev4W:   'Prev 4W',
-  Prev12W:  'Prev 12W',
-  Prev12M:  'Prev 12M',
+  Today:     'Today',
+  Y:         'Yesterday',
+  '7D':      '7D',
+  '30D':     '30D',
+  '4W':      '4W',
+  MTD:       'MTD',
+  PrevMonth: 'Prev month',
+  QTD:       'QTD',
+  YTD:       'YTD',
+  Q1:        'Q1',
+  Q2:        'Q2',
+  Q3:        'Q3',
+  Q4:        'Q4',
+  Prev4W:    'Prev 4W',
+  Prev12W:   'Prev 12W',
+  Prev12M:   'Prev 12M',
 };
 
 export default function TimeframePillW1({ active }: { active: Timeframe }) {

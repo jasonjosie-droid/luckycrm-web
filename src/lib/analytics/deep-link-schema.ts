@@ -10,7 +10,10 @@
 // consume it. Server pages call parseDeepLink() before hitting Prisma;
 // invalid values fall back to the "Default" column of the plan tables.
 
-import { isTimeframe, type Timeframe } from '@/lib/dashboard/timeframe';
+import {
+  parseTimeframeParam,
+  type TimeframeInput,
+} from '@/lib/dashboard/timeframe';
 
 export type TabSlug =
   | 'commission'
@@ -75,7 +78,11 @@ export const DEFAULT_SORT: Record<TabSlug, { col: string; order: Order }> = {
 
 // --- Parsed slice types per tab -------------------------------------------
 
-export type ParsedTimeframe = { tf: Timeframe };
+// Timeframe v2 (2026-08-07) · tf mở rộng lên `TimeframeInput` để dung nạp
+// custom range `{kind:'custom',from,to}`. 12 consumer cũ dùng `isTimeframe(parsed.tf)`
+// vẫn narrow OK: custom object → false → fallback '4W' (behavior giữ nguyên
+// cho Phase A; Phase B sẽ handle custom rõ ràng).
+export type ParsedTimeframe = { tf: TimeframeInput };
 export type ParsedPagination = { page: number; pageSize: PageSize };
 export type ParsedSort<S extends TabSlug> = { sort: string; order: Order; _tab: S };
 
@@ -152,8 +159,13 @@ export type ParseResult<S extends TabSlug> =
 
 // --- Coercion primitives --------------------------------------------------
 
-function coerceTimeframe(raw: string | null): Timeframe {
-  return isTimeframe(raw) ? raw : '4W';
+// Timeframe v2 (2026-08-07 · plans/20260807-timeframe-v2 §5.3) — hỗ trợ:
+//   ?tf=<preset|alias|custom>   (?tf thắng ?from/?to khi mâu thuẫn — G6)
+//   ?from=YYYY-MM-DD&?to=YYYY-MM-DD   (custom range, chuẩn hoá 5 bước D6)
+//   ?tfy=YYYY   (chọn năm cho Q1..Q4)
+// Fallback an toàn: URL trống hoặc invalid → '30D'.
+function coerceTimeframe(sp: URLSearchParams): TimeframeInput {
+  return parseTimeframeParam(sp).timeframe;
 }
 
 function coerceOrder(raw: string | null): Order {
@@ -187,7 +199,7 @@ export function getTabSchema(tab: TabSlug): { sortCols: readonly string[]; defau
 }
 
 export function parseDeepLink<S extends TabSlug>(tab: S, sp: URLSearchParams): ParseResult<S> {
-  const tf = coerceTimeframe(sp.get('tf'));
+  const tf = coerceTimeframe(sp);
   const page = coercePage(sp.get('page'));
   const pageSize = coercePageSize(sp.get('pageSize'));
   const order = coerceOrder(sp.get('order'));

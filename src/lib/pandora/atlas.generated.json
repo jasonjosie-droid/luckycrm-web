@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-07T13:50:10+07:00",
-  "gitSha": "d150594",
+  "generatedAt": "2026-08-07T14:05:51+07:00",
+  "gitSha": "530981d",
   "counts": {
     "pages": 67,
     "apiRoutes": 174,
@@ -2733,8 +2733,8 @@
     },
     {
       "path": "src/lib/analytics/deep-link-schema.ts",
-      "loc": 298,
-      "hash": "67303513"
+      "loc": 310,
+      "hash": "8ad16b22"
     },
     {
       "path": "src/lib/analytics/earned-month.ts",
@@ -3023,8 +3023,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1092,
-      "hash": "1aa94ccb"
+      "loc": 1110,
+      "hash": "a28a69c6"
     },
     {
       "path": "src/lib/dashboard/query-timeout.ts",
@@ -3038,13 +3038,13 @@
     },
     {
       "path": "src/lib/dashboard/timeframe.ts",
-      "loc": 135,
-      "hash": "d6bd7e35"
+      "loc": 477,
+      "hash": "5ea7c08e"
     },
     {
       "path": "src/lib/dashboard/types.ts",
-      "loc": 259,
-      "hash": "ca817cc4"
+      "loc": 263,
+      "hash": "5ca8114f"
     },
     {
       "path": "src/lib/db.ts",

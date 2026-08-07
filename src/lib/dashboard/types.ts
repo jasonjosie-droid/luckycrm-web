@@ -3,7 +3,7 @@
 // · side(tasks,cidRisk,newProjects,teamActivity) · w10_gateway · w15_alerts
 // · w11_topProjects · w17_strategyMatrix. See mockup_M11_v2.html for layout.
 
-import type { Timeframe, TimeframeRange } from './timeframe';
+import type { Timeframe, TimeframeRange, TimeframeGranularity } from './timeframe';
 import type { ViewMode } from '../view-mode';
 
 export type DashboardRole = 'SYSTEM' | 'FOUNDER' | 'LEADER' | 'MEMBER';
@@ -220,6 +220,10 @@ export type DashboardV1Payload = {
   workspaceName: string;
   timeframe: Timeframe;
   timeframeRange: TimeframeRange;
+  // Timeframe v2 · CANON §B9 · 'DAY' = kỳ theo ngày (chỉ tin cột chi tiêu),
+  // 'PERIOD' = kỳ theo tháng/quý (mở khoá hoa hồng + P&L). UI dùng để hiện
+  // badge "kỳ theo ngày — hoa hồng/P&L tính theo tháng, xem ở kỳ Tháng/Quý".
+  granularity: TimeframeGranularity;
   role: DashboardRole;
   viewMode: ViewMode;
   currencyMode: DashboardCurrencyMode;
