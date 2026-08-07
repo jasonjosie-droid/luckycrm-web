@@ -141,36 +141,9 @@ export default function ScheduleForm({ jobs }: { jobs: JobDef[] }) {
       </table>
 
       <div style={{ marginTop: 24, padding: 12, background: '#fff8e1', border: '1px solid #ffb300', fontSize: 13 }}>
-        <b>Setup cron trên droplet</b> — 2 bước, chạy 1 lần rồi lịch tự động qua registry (M6 · D13).
-
-        <div style={{ marginTop: 10 }}>
-          <b>Bước 1</b> — tạo <code>/opt/luckycrm/cron-tick.sh</code> (đọc token từ container LÚC CHẠY):
-          <pre style={{ background: '#1f2937', color: '#f9fafb', padding: 10, marginTop: 6, borderRadius: 4, fontSize: 12, overflowX: 'auto' }}>{`#!/bin/sh
-TOKEN=$(docker exec luckycrm_web printenv CRON_TOKEN 2>/dev/null)
-[ -z "$TOKEN" ] && { echo "$(date -Is) ERROR: khong doc duoc CRON_TOKEN"; exit 1; }
-echo "$(date -Is) tick:"
-curl -sS -m 60 -H "Authorization: Bearer $TOKEN" http://localhost:3000/api/cron/tick
-echo ""`}</pre>
-          Rồi <code>chmod +x /opt/luckycrm/cron-tick.sh</code>.
-        </div>
-
-        <div style={{ marginTop: 10 }}>
-          <b>Bước 2</b> — <code>crontab -e</code>, MỘT dòng duy nhất:
-          <pre style={{ background: '#1f2937', color: '#f9fafb', padding: 10, marginTop: 6, borderRadius: 4, fontSize: 12, overflowX: 'auto' }}>{`*/5 * * * * /opt/luckycrm/cron-tick.sh >> /var/log/luckycrm-cron-tick.log 2>&1`}</pre>
-        </div>
-
-        <div style={{ marginTop: 12, padding: 8, background: '#fef2f2', border: '1px solid #fca5a5', color: '#991b1b', fontSize: 12 }}>
-          🟥 <b>Cảnh báo:</b> crontab KHÔNG kế thừa biến môi trường của shell — đừng dùng
-          <code style={{ margin: '0 4px' }}>$CRON_TOKEN</code>
-          trực tiếp trong dòng crontab. Nếu dán vậy sẽ expand thành rỗng → 401 → không job nào chạy,
-          bao giờ. Script Bước 1 đọc token qua <code>docker exec</code> ngay lúc chạy nên tránh bẫy đó.
-        </div>
-
-        <div style={{ marginTop: 8, padding: 8, background: '#fefce8', border: '1px solid #fde047', color: '#854d0e', fontSize: 12 }}>
-          Nếu <code>crontab -l</code> đã có dòng gọi <code>/api/cron/discovery</code> thì XOÁ —
-          <code style={{ margin: '0 4px' }}>tickJobs</code> đã bao nhóm crawler, để cả hai sẽ tranh
-          nhau dispatch job crawler.
-        </div>
+        <b>Lịch chạy tự động</b> — bên trong ứng dụng (M8 · 2026-08-07). Không cần cấu hình gì thêm trên droplet.
+        Chỉ cần bật job ở bảng phía trên là hệ thống tự tick theo <code>SCHEDULER_INTERVAL_MS</code> (mặc định 60s).
+        Muốn tắt toàn bộ scheduler thì đặt biến môi trường <code>SCHEDULER_DISABLED=1</code> rồi restart container.
       </div>
     </div>
   );

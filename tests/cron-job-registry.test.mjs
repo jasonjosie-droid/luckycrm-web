@@ -362,47 +362,42 @@ const NOW = new Date(Date.UTC(2026, 7, 7, 12, 0, 0));
   eq(r, { level: 'warn', label: 'Lịch có vẻ không chạy' }, 'daily + lastRunAt là chuỗi ISO cũ → warn');
 }
 
-// ─── [16] ScheduleForm.tsx · hướng dẫn crontab MỚI, KHÔNG dạy sai ─
-console.log('\n▪ [16] ScheduleForm.tsx · hướng dẫn crontab an toàn');
+// ─── [16] ScheduleForm.tsx · M8 đã BỎ HOÀN TOÀN khối crontab ────
+// M6-b từng viết hướng dẫn crontab an toàn (docker exec, log file, cảnh báo
+// env). M8 (2026-08-07) chuyển scheduler INTO PROCESS (src/instrumentation.ts)
+// → toàn bộ khối UI dạy crontab bị bỏ. Test giữ lại để chặn regression:
+// nếu ai đó khôi phục dạy crontab trong ScheduleForm, các assert cấm bên dưới
+// sẽ đỏ ngay.
+console.log('\n▪ [16] ScheduleForm.tsx · KHÔNG còn dạy crontab (M8 chuyển in-process)');
 const scheduleFormNew = readFileSync(resolve(cwd, 'src/app/(dash)/settings/discovery-schedule/ScheduleForm.tsx'), 'utf8');
 
-// Dạng cũ CẤM: `Bearer $CRON_TOKEN` trực tiếp trong crontab
+// Cấm dạng cũ trong ScheduleForm — mọi thứ crontab đều đã dời sang instrumentation.
 if (!/Bearer \$CRON_TOKEN/.test(scheduleFormNew))
-  ok('KHÔNG còn `Bearer $CRON_TOKEN` (dòng crontab cũ dạy sai)');
-else bad('VẪN CÓ `Bearer $CRON_TOKEN` — hướng dẫn dạy sai chưa gỡ');
-
-// Dạng cũ CẤM: `>/dev/null 2>&1` nuốt lỗi (redirect stdout+stderr đen)
+  ok('KHÔNG có `Bearer $CRON_TOKEN` (crontab đã bỏ)');
+else bad('VẪN CÓ `Bearer $CRON_TOKEN`');
 if (!/>\/dev\/null 2>&1/.test(scheduleFormNew))
-  ok('KHÔNG còn `>/dev/null 2>&1` nuốt lỗi trong hướng dẫn');
-else bad('VẪN CÓ `>/dev/null 2>&1` — hỏng-âm-thầm chưa gỡ');
+  ok('KHÔNG có `>/dev/null 2>&1`');
+else bad('VẪN CÓ `>/dev/null 2>&1`');
+if (!/docker exec luckycrm_web printenv CRON_TOKEN/.test(scheduleFormNew))
+  ok('KHÔNG có `docker exec … printenv CRON_TOKEN` (khối crontab dời hết)');
+else bad('VẪN dạy docker exec printenv trong UI');
+if (!/http:\/\/localhost:3000\/api\/cron\/tick/.test(scheduleFormNew))
+  ok('KHÔNG có `http://localhost:3000/api/cron/tick` (crontab bỏ)');
+else bad('VẪN chỉ localhost:3000 curl trong UI');
+if (!/\/var\/log\/luckycrm-cron-tick\.log/.test(scheduleFormNew))
+  ok('KHÔNG có `/var/log/luckycrm-cron-tick.log` (khối crontab bỏ)');
+else bad('VẪN dẫn file log crontab');
+if (!/crontab KHÔNG kế thừa biến môi trường/.test(scheduleFormNew))
+  ok('KHÔNG có câu cảnh báo crontab-env-inheritance (crontab bỏ)');
+else bad('VẪN có câu cảnh báo crontab-env');
+if (!/crontab/i.test(scheduleFormNew))
+  ok('KHÔNG còn xuất hiện chuỗi "crontab" (case-insensitive) trong ScheduleForm');
+else bad('VẪN xuất hiện "crontab" — M8 chưa gỡ sạch');
 
-// Có script Bước 1 đọc token qua docker exec
-if (/docker exec luckycrm_web printenv CRON_TOKEN/.test(scheduleFormNew))
-  ok('Bước 1 đọc token qua `docker exec luckycrm_web printenv CRON_TOKEN`');
-else bad('Bước 1 KHÔNG đọc token qua docker exec');
-
-// Có localhost:3000 (không phải aff.luckycrm.net)
-if (/http:\/\/localhost:3000\/api\/cron\/tick/.test(scheduleFormNew))
-  ok('curl gọi endpoint nội bộ `http://localhost:3000/api/cron/tick`');
-else bad('curl không gọi localhost:3000');
-if (!/https:\/\/aff\.luckycrm\.net\/api\/cron\/tick/.test(scheduleFormNew))
-  ok('KHÔNG còn https://aff.luckycrm.net cho cron (đi qua Caddy+CF là thừa)');
-else bad('VẪN gọi qua domain công khai');
-
-// Log vào file để không mất output
-if (/\/var\/log\/luckycrm-cron-tick\.log/.test(scheduleFormNew))
-  ok('crontab redirect vào /var/log/luckycrm-cron-tick.log (thấy được lỗi)');
-else bad('crontab KHÔNG redirect vào log file');
-
-// Có cảnh báo tường minh
-if (/crontab KHÔNG kế thừa biến môi trường/.test(scheduleFormNew))
-  ok('có câu cảnh báo "crontab KHÔNG kế thừa biến môi trường"');
-else bad('THIẾU câu cảnh báo về biến môi trường');
-
-// Có cảnh báo xoá dòng /api/cron/discovery cũ
-if (/\/api\/cron\/discovery.*XOÁ|XOÁ.*\/api\/cron\/discovery/s.test(scheduleFormNew))
-  ok('có nhắc XOÁ dòng /api/cron/discovery cũ nếu còn');
-else bad('THIẾU nhắc xoá /api/cron/discovery cũ');
+// M8 nhắc SCHEDULER_DISABLED làm cách tắt (thay thế đường crontab cũ).
+if (/SCHEDULER_DISABLED/.test(scheduleFormNew))
+  ok('có nhắc SCHEDULER_DISABLED (M8 · cách tắt scheduler in-process)');
+else bad('THIẾU nhắc SCHEDULER_DISABLED — người dùng không biết cách tắt');
 
 // ─── [17] ScheduleForm import scheduleHealth ─────────────
 console.log('\n▪ [17] ScheduleForm import scheduleHealth');
