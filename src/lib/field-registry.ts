@@ -71,6 +71,13 @@ export const FIELD_REGISTRY: FieldMeta[] = [
   { key: 'timezoneLocalized',   label: 'Timezone (local)',   category: 'identity', render: 'text',  hint: 'Tên timezone đã localize theo browser' },
   { key: 'addressLines',        label: 'Address',            category: 'identity', render: 'chip-list' },
   { key: 'status',              label: 'Status',             category: 'identity', render: 'text' },
+  // M7 (2026-08-07) — snapshot trạng thái TRƯỚC transition, ext ghi tại
+  // lucky-player-ext/src/lib/account-store.js:36 khi list refresh:
+  //   prevStatus: prev.status && prev.status !== a.status ? prev.status : (prev.prevStatus ?? prev.status ?? null)
+  // Rotate chỉ khi status thay đổi ⇒ close-book-detector.js:34 so
+  // (prev==='ACTIVE' && curr!=='ACTIVE') KHÔNG miss tick trung gian. LKCRM
+  // không có typed column — chỉ đọc từ extRaw để hiện lịch sử chuyển trạng.
+  { key: 'prevStatus',          label: 'Previous status',    category: 'identity', render: 'text',  hint: 'Snapshot status TRƯỚC lần transition gần nhất (ext ghi tại account-store.js:36 khi list refresh). Dùng để detect close-book (ACTIVE → non-ACTIVE) mà không miss tick trung gian.' },
   { key: 'isManager',           label: 'Manager (MCC)',      category: 'identity', render: 'bool',  typedColumn: 'isManager' },
   { key: 'euid',                label: 'Google user ID',     category: 'identity', render: 'mono',  hint: 'Google numeric user ID, dùng link gmail identity' },
   { key: 'customerIdInternal',  label: 'Internal CID',       category: 'identity', render: 'mono',  hint: 'Google internal customer_id (khác với CID hiển thị)' },
@@ -121,6 +128,12 @@ export const FIELD_REGISTRY: FieldMeta[] = [
   { key: 'lastTx',              label: 'Last transaction',   category: 'billing',  render: 'lastTx', hint: '{ date, amount, type }' },
   { key: 'lastPayment',         label: 'Last successful payment', category: 'billing', render: 'lastTx', hint: 'v1.0.119 — derived từ transactions[] (filter success + payment type)' },
   { key: 'feesBreakdown',       label: 'Fees breakdown',     category: 'billing',  render: 'array-count', hint: 'v1.0.118 tách VAT / Regulatory / DST từ root[14]' },
+  // M7 (2026-08-07) — CANON §2c. root[9] parser sinh tại
+  // lucky-player-ext/src/lib/parsers/transactions-details.js:94 (microsToUnit),
+  // sync-client wire tại sync-client.js:150 → envelope billingAccounting.otherCost.
+  // GỘP vào Total Ads (không tách UI). CID 462 kỳ 2025-10 spend=0 nhưng
+  // otherCost=39.6tr ₫ — B15 bug đã fix. Typed column đã sẵn (schema:415).
+  { key: 'otherCost',           label: 'Other cost',         category: 'billing',  render: 'money', typedColumn: 'otherCost', usdCounterpart: 'otherCostUsd', hint: 'CANON §2c · root[9] parser transactions-details.js:94. GỘP vào Total Ads (spendTotal + otherCost). Chi phí ngoài spend nhưng vẫn tính vào tổng chi.' },
 
   // ── Meta / timestamps ──────────────────────────────────────
   { key: 'createdMs',           label: 'Account created',    category: 'meta',     render: 'ms-date',typedColumn: 'createdMs' },

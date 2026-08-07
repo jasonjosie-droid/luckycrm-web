@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from './db';
 import { normalizeCid, computeAccountStatus } from './cid';
 import { evaluateAccount } from './alerts/engine';
@@ -467,10 +468,16 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         }
       }
       // feesBreakdownJson = mảng nguyên [{label, amount, description}] để audit.
-      const m3FeesBreakdownJson =
+      // M7 (2026-08-07): Prisma với Json? + JS `null` ⇒ ghi `'null'::jsonb`
+      // (JSON null, KHÔNG phải SQL NULL). Hệ quả: `WHERE feesBreakdownJson
+      // IS NOT NULL` đếm nhầm rỗng thành có, và `jsonb_array_length()` báo
+      // lỗi khi gặp giá trị null-jsonb. Phải dùng `Prisma.DbNull` để ghi
+      // đúng SQL NULL. Đo prod 2026-08-07: 39 dòng jsonb_typeof = 'null'
+      // (đang tăng nhanh — cần backfill sau khi ship).
+      const m3FeesBreakdownJson: Prisma.InputJsonValue | Prisma.NullTypes.DbNull =
         rawFeesBreakdown && rawFeesBreakdown.length > 0
-          ? (rawFeesBreakdown as unknown as object)
-          : null;
+          ? (rawFeesBreakdown as Prisma.InputJsonValue)
+          : Prisma.DbNull;
       // Threshold: đọc `acc.paymentThresholdAmount` (đã ghi ở line 499 bên dưới
       // — LPP transactions-details.extractThreshold() → account-list.js:140 →
       // asRow.threshold → sync-client.js:141 → acc.paymentThresholdAmount, tuyến

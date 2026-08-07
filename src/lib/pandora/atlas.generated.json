@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-07T00:34:39+07:00",
-  "gitSha": "f2dce9e",
+  "generatedAt": "2026-08-07T11:05:25+07:00",
+  "gitSha": "653c078",
   "counts": {
     "pages": 67,
     "apiRoutes": 174,
@@ -3113,8 +3113,8 @@
     },
     {
       "path": "src/lib/field-registry.ts",
-      "loc": 188,
-      "hash": "dca75015"
+      "loc": 201,
+      "hash": "d3a95678"
     },
     {
       "path": "src/lib/format.ts",
@@ -3293,8 +3293,8 @@
     },
     {
       "path": "src/lib/sync-upsert.ts",
-      "loc": 1127,
-      "hash": "8d1a7e7e"
+      "loc": 1134,
+      "hash": "868ad32c"
     },
     {
       "path": "src/lib/telegram.ts",
