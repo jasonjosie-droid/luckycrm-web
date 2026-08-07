@@ -79,17 +79,22 @@ export default function DashboardV1Client({
             L-2c · both hero cards hidden when !moneyVisible. Layer 2 UI defense:
             once every revenue signal in W6 is nulled (commissionUsd, roi1Avg,
             delta30dPct, byGateway), the card carries zero meaning to a MEMBER.
-            Phase D · truyền comparePrev khi payload.compare có mặt (?cmp=1). */}
+            Phase E (2026-08-07 · dọn Δ · A) · truyền `prevAbs` = giá trị tuyệt
+            đối kỳ trước CÙNG HỆ với `delta30dPct/Usd`:
+              w6 → hero.w6.prevCommissionUsd (commissionPrevUsd all-status)
+              w5 → hero.w5.prevNetProfitUsd  (netProfitPrev legacy)
+            Phase D dùng compare.money.pnlAccrual/commissionEarnedUsd (Accrual)
+            = LỆCH HỆ. Đã đổi. */}
         {data.moneyVisible ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 mb-3.5">
             <HeroBigW6
               w6={data.hero.w6}
               dataHealth={data.dataHealth}
-              comparePrev={data.compare?.money.commissionEarnedUsd}
+              prevAbs={data.hero.w6.prevCommissionUsd}
             />
             <HeroBigW5
               w5={data.hero.w5}
-              comparePrev={data.compare?.money.pnlAccrual}
+              prevAbs={data.hero.w5.prevNetProfitUsd}
             />
           </div>
         ) : null}

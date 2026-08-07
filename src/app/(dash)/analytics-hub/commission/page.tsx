@@ -154,7 +154,7 @@ export default async function CommissionPage({ searchParams }: PgProps) {
         <div className="mt-1 text-sm text-dash-muted">
           {/* L-2c · w6.roi1Avg + w6.delta30dPct nullable at payload boundary; this
                page is LEADER-gated (L-2) so values are numeric here, coalesce for TS. */}
-          ROI-1 avg {((w6.roi1Avg ?? 0) * 100).toFixed(2)}% · Δ30d {(w6.delta30dPct ?? 0).toFixed(2)}%
+          ROI-1 avg {((w6.roi1Avg ?? 0) * 100).toFixed(2)}% · Δ vs kỳ trước {(w6.delta30dPct ?? 0).toFixed(2)}%
         </div>
         {/* L-4 N4 · Two revenue totals for the current earnedMonth window.
             Đã nhận = RECEIVED chỉ. Gồm dự kiến = RECEIVED+PENDING+APPROVED.

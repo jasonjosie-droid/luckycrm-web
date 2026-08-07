@@ -86,7 +86,7 @@ export default async function TotalAdsPage({ searchParams }: PgProps) {
       <section className="rounded-xl border border-dash-border bg-dash-panel p-5">
         <div className="text-xs text-dash-muted uppercase tracking-wide">Total Ads · Hero (USD, aggregate)</div>
         <div className="mt-2 text-3xl font-semibold tabular-nums text-dash-ink-strong">{fmtUsd(w2.totalAdsUsd)}</div>
-        <div className="mt-1 text-sm text-dash-muted">Active CID {w2.activeCid} · Δ30d {w2.delta30dPct.toFixed(2)}%</div>
+        <div className="mt-1 text-sm text-dash-muted">Active CID {w2.activeCid} · Δ vs kỳ trước {w2.delta30dPct == null ? '—' : `${w2.delta30dPct.toFixed(2)}%`}</div>
       </section>
 
       <section className="rounded-xl border border-dash-border bg-dash-panel p-4 overflow-x-auto">

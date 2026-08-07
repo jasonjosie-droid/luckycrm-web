@@ -253,7 +253,7 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
               {fmtUsd(w5.netProfitUsd)}
             </div>
             <div className="mt-1 text-sm text-dash-muted">
-              Margin {fmtPctSigned(w5.marginPct)} · Δ30d {fmtDeltaUsd(w5.delta30dUsd)}
+              Margin {fmtPctSigned(w5.marginPct)} · Δ vs kỳ trước {fmtDeltaUsd(w5.delta30dUsd)}
             </div>
           </div>
         </div>

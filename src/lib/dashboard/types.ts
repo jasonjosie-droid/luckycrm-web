@@ -23,8 +23,18 @@ export type HeroW6 = {
   // Consumers render '—' via fmtUsd/fmtPctSigned (both already null-safe).
   commissionUsd: number | null;
   roi1Avg: number | null;
+  // Phase E (2026-08-07) · CƯƠNG di sản: tên field mang "30d" nhưng ngữ nghĩa
+  // thật là "so với previousRange(kỳ đang chọn)" — cùng độ dài kỳ ĐANG chọn,
+  // KHÔNG cố định 30 ngày. Nhãn UI đã sửa "vs kỳ trước". Đổi TÊN field thuộc
+  // đợt breaking sau (PLAN §6 R3 chỉ THÊM).
   delta30dPct: number | null;
   byGateway: Record<GatewayBucket, number> | null;
+  // Phase E (2026-08-07 · A) · giá trị tuyệt đối `commissionPrevUsd` (all-status)
+  // — CÙNG HỆ với delta30dPct :933 (fetch-data.ts). Chỉ điền khi ctx.compare
+  // (?cmp=1) VÀ mv (moneyVisible). Ngược lại null/vắng. UI (HeroBigW6) nối
+  // vào dòng Δ gốc: "+X% vs kỳ trước ($Z)". KHÔNG dùng compare.money.commissionEarnedUsd
+  // (hệ dồn tích, non-DECLINED) — khác hệ với Δ hero → ghép = vi phạm CANON §5.
+  prevCommissionUsd?: number | null;
 };
 
 // Empty-state signal for widgets that render USD aggregates. When these
@@ -49,6 +59,9 @@ export type HeroW5 = {
   //     on commissionUsd. totalPayUsd/opCostUsd remain (MEMBER cost side).
   netProfitUsd: number | null;
   marginPct: number | null;
+  // Phase E (2026-08-07) · CƯƠNG di sản: cùng lý do HeroW6.delta30dPct. Ngữ
+  // nghĩa thật là "so với previousRange(kỳ đang chọn)". Đổi TÊN field thuộc
+  // đợt breaking sau.
   delta30dUsd: number | null;
   breakdown: {
     commissionUsd: number | null;
@@ -56,13 +69,29 @@ export type HeroW5 = {
     gatewayFeeUsd: number | null;
     opCostUsd: number;
   };
+  // Phase E (2026-08-07 · A) · giá trị tuyệt đối `netProfitPrev` (fetch-data.ts:942)
+  // — CÙNG HỆ legacy với delta30dUsd (:944 = netProfitUsd − netProfitPrev). Chỉ
+  // điền khi ctx.compare VÀ mv. Ngược lại null/vắng. UI (HeroBigW5) nối vào
+  // dòng Δ: "−$40k vs kỳ trước ($12k)". KHÔNG dùng compare.money.pnlAccrual
+  // (hệ Accrual: commissionEarnedPrev − netCost − ..., khác 3 chỗ với legacy).
+  prevNetProfitUsd?: number | null;
 };
 
 export type SubTiles = {
   // L-2b · w5 mini tile mirrors HeroW5 → both nullable together.
   w5: { netProfitUsd: number | null; marginPct: number | null };
-  w3: { totalPayUsd: number; delta30dPct: number; source: 'PO_CARDS' | 'INVOICE' | 'MIXED' };
-  w2: { totalAdsUsd: number; delta30dPct: number; activeCid: number };
+  // Phase E (2026-08-07 · dọn Δ) — `delta30dPct` NỚI `number → number | null`.
+  // NGOẠI LỆ R3 CÓ CHỦ Ý (ghi PLAN §6 · Phase E · dọn Δ): trước Phase E, cả
+  // w2 và w3 đều hard-code `delta30dPct: 0` ở fetch-data.ts:1111-1112 vì
+  // nguồn spendTotalUsd/paymentsTotalUsd là snapshot luỹ kế trên
+  // GoogleAdsAccount, KHÔNG có bảng lịch sử theo kỳ. UI tô XANH (>=0) mọi
+  // lần render ⇒ khẳng định "không đổi vs kỳ trước, ổn định" trong khi
+  // chưa hề tính. Vi phạm L-2c (null cả số suy ra được). Nới lên `null` =
+  // nói thật "không suy ra được". Hình dạng `number | null` đã tồn tại
+  // sẵn ở `hero.w6.delta30dPct` (:26) — không đẻ khái niệm mới. Consumer
+  // ngoài đọc `w2/w3.delta30dPct` cần guard `?? 0` hoặc render '—'.
+  w3: { totalPayUsd: number; delta30dPct: number | null; source: 'PO_CARDS' | 'INVOICE' | 'MIXED' };
+  w2: { totalAdsUsd: number; delta30dPct: number | null; activeCid: number };
   w9: {
     budgetEffPct: number;
     optBudgetUsd: number;

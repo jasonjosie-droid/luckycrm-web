@@ -91,7 +91,7 @@ export default async function TotalPayPage({ searchParams }: PgProps) {
       <section className="rounded-xl border border-dash-border bg-dash-panel p-5">
         <div className="text-xs text-dash-muted uppercase tracking-wide">Total Pay · Hero (USD, aggregate)</div>
         <div className="mt-2 text-3xl font-semibold tabular-nums text-dash-ink-strong">{fmtUsd(w3.totalPayUsd)}</div>
-        <div className="mt-1 text-sm text-dash-muted">Source {w3.source} · Δ30d {w3.delta30dPct.toFixed(2)}%</div>
+        <div className="mt-1 text-sm text-dash-muted">Source {w3.source} · Δ vs kỳ trước {w3.delta30dPct == null ? '—' : `${w3.delta30dPct.toFixed(2)}%`}</div>
       </section>
 
       <section className="rounded-xl border border-dash-border bg-dash-panel p-4 overflow-x-auto">

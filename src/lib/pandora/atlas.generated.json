@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-07T18:15:14+07:00",
-  "gitSha": "70b7d46",
+  "generatedAt": "2026-08-07T18:47:18+07:00",
+  "gitSha": "0b2b8cc",
   "counts": {
     "pages": 67,
     "apiRoutes": 174,
@@ -64,7 +64,7 @@
     {
       "href": "/analytics-hub/commission",
       "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
-      "hash": "11852c12"
+      "hash": "ac1d9ace"
     },
     {
       "href": "/analytics-hub/expense",
@@ -74,7 +74,7 @@
     {
       "href": "/analytics-hub/net-profit",
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "hash": "f361bd42"
+      "hash": "03f7cd50"
     },
     {
       "href": "/analytics-hub/top-projects",
@@ -84,12 +84,12 @@
     {
       "href": "/analytics-hub/total-ads",
       "file": "src/app/(dash)/analytics-hub/total-ads/page.tsx",
-      "hash": "11fbd4ed"
+      "hash": "8887e704"
     },
     {
       "href": "/analytics-hub/total-pay",
       "file": "src/app/(dash)/analytics-hub/total-pay/page.tsx",
-      "hash": "c948ad1c"
+      "hash": "905b8a81"
     },
     {
       "href": "/anomalies",
@@ -3023,8 +3023,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1192,
-      "hash": "c428a55c"
+      "loc": 1212,
+      "hash": "e8192ed5"
     },
     {
       "path": "src/lib/dashboard/query-timeout.ts",
@@ -3043,8 +3043,8 @@
     },
     {
       "path": "src/lib/dashboard/types.ts",
-      "loc": 318,
-      "hash": "b6b687e8"
+      "loc": 347,
+      "hash": "430ec09d"
     },
     {
       "path": "src/lib/db.ts",

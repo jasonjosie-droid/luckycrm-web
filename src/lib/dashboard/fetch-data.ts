@@ -994,6 +994,17 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
   const w5_delta30dUsd: number | null = mv ? netProfitDeltaUsd : null;      // L-2c · absolute profit
   const w5_breakdown_commissionUsd: number | null = mv ? commissionUsd : null;
   const w5_breakdown_gatewayFeeUsd: number | null = mv ? gatewayFeeSum : null; // L-2c · revenue-side fee
+  // Phase E (2026-08-07 · dọn Δ · A) · giá trị tuyệt đối kỳ trước CÙNG HỆ với
+  // Δ hero (delta30dPct/Usd — di sản tên, thực ra "vs previousRange"). Chỉ điền
+  // khi user tick ?cmp (ctx.compare=true) VÀ mv. Ngược lại null → payload không
+  // phình, UI không nối "($Z)" vào dòng Δ.
+  //   • w6_prevCommissionUsd = commissionPrevUsd (:899, all-status)
+  //   • w5_prevNetProfitUsd  = netProfitPrev (:942, legacy công thức)
+  // KHÔNG dùng compare.money.commissionEarnedUsd/pnlAccrual (hệ Accrual dồn tích)
+  // để nối vào Δ hero — khác hệ = vi phạm CANON §5 (số nhìn thấy không nhất quán
+  // với công thức nội bộ).
+  const w6_prevCommissionUsd: number | null = ctx.compare && mv ? commissionPrevUsd : null;
+  const w5_prevNetProfitUsd: number | null = ctx.compare && mv ? netProfitPrev : null;
   const monthlyMasked = mv ? monthly : monthly.map((m) => ({
     ...m, netProfitUsd: null, commissionUsd: null,
   }));
@@ -1093,6 +1104,7 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
         roi1Avg: w6_roi1Avg,
         delta30dPct: w6_delta30dPct,
         byGateway: w6_byGateway,
+        prevCommissionUsd: w6_prevCommissionUsd,
       },
       w5: {
         netProfitUsd: w5_netProfitUsd,
@@ -1104,12 +1116,20 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
           gatewayFeeUsd: w5_breakdown_gatewayFeeUsd,
           opCostUsd,
         },
+        prevNetProfitUsd: w5_prevNetProfitUsd,
       },
     },
     sub: {
       w5: { netProfitUsd: w5_netProfitUsd, marginPct: w5_marginPct },
-      w3: { totalPayUsd: budget.totalPayUsd, delta30dPct: 0, source: 'MIXED' },
-      w2: { totalAdsUsd, delta30dPct: 0, activeCid: accounts.filter((a) => (a.computedStatus || a.status) === 'ACTIVE').length },
+      // Phase E (2026-08-07 · dọn Δ · S3) — trước Phase E hard-code `delta30dPct: 0`
+      // với UI SubTileW2/W3 tô XANH mọi lần render (>=0 = good). Nguồn
+      // spendTotalUsd/paymentsTotalUsd trên GoogleAdsAccount là snapshot luỹ kế,
+      // không có bảng lịch sử theo kỳ ⇒ khẳng định "không đổi vs kỳ trước" là bịa.
+      // null = nói thật "không suy ra được". UI đổi sang render '—' + màu trung tính.
+      // Types.ts SubTiles.w2/w3.delta30dPct đã nới `number → number | null`
+      // (NGOẠI LỆ R3 CÓ CHỦ Ý — ghi PLAN §6 Phase E).
+      w3: { totalPayUsd: budget.totalPayUsd, delta30dPct: null, source: 'MIXED' },
+      w2: { totalAdsUsd, delta30dPct: null, activeCid: accounts.filter((a) => (a.computedStatus || a.status) === 'ACTIVE').length },
       w9: {
         budgetEffPct: budget.budgetEfficiencyPct,
         optBudgetUsd: budget.optimizedBudgetUsd,
