@@ -260,6 +260,23 @@ export type DashboardV1Payload = {
   sub: SubTiles;
   // CANON §4 · canonical money block. See MoneyBlock JSDoc above.
   money: MoneyBlock;
+  // Phase D (2026-08-07 · timeframe v2) — field MỚI, chỉ xuất khi user tick
+  // "So với kỳ trước" (URL ?cmp=1 → ctx.compare = true). Vắng mặt khi tắt để
+  // payload không phình cho consumer không xin.
+  //
+  // `compare.range` = `ctx.prev` (previousRange giữ đúng độ dài kỳ hiện tại,
+  // đúng cả cho custom range).
+  // `compare.money` = MoneyBlock của kỳ trước (cùng hình dạng với `money`).
+  //
+  // CANON §B9: nếu granularity = 'DAY', các số hoa hồng/P&L trong compare.money
+  // vẫn có thể lệch cùng lý do như kỳ hiện tại — badge granularity đã cảnh báo.
+  //
+  // KHÔNG đổi ý nghĩa `hero.w5.delta30dUsd` / `hero.w6.delta30dPct` — đó là
+  // delta CỐ ĐỊNH kỳ trước cùng độ dài (đã ship từ Phase A, có consumer).
+  compare?: {
+    range: TimeframeRange;
+    money: MoneyBlock;
+  };
   w8_monthlyPL: MonthlyPLRow[];
   w13_expense: ExpenseBlock;
   side: SideBlock;

@@ -9,7 +9,9 @@
 // RULE-5/R15: no touch to sibling routes. Layout scoped to /analytics-hub only.
 
 import { requireSession } from '@/lib/auth';
-import { isTimeframe, type Timeframe } from '@/lib/dashboard/timeframe';
+// Phase D · gỡ `isTimeframe` (không còn call site sau Phase C). Giữ Timeframe
+// cho annotation `defaultTf: Timeframe = '30D'` bên dưới.
+import type { Timeframe } from '@/lib/dashboard/timeframe';
 import TabBar from './_components/TabBar';
 import TimeframePillShared from './_components/TimeframePillShared';
 import ExportButton from './_components/ExportButton';

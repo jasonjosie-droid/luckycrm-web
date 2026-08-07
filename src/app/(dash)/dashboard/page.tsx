@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic';
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tf?: string; tp_mode?: string; from?: string; to?: string; tfy?: string }>;
+  searchParams: Promise<{ tf?: string; tp_mode?: string; from?: string; to?: string; tfy?: string; cmp?: string }>;
 }) {
   const session = await requireSession();
   const params = await searchParams;
@@ -30,10 +30,12 @@ export default async function DashboardPage({
   if (params.tfy)  sp.set('tfy', params.tfy);
   const { timeframe: tf } = parseTimeframeParam(sp);
   const tp: TopProjectsMode = params.tp_mode === 'detail' ? 'DETAIL_REF' : 'AGGREGATE_DOMAIN';
+  // Phase D (2026-08-07) — cờ so-sánh kỳ trước.
+  const compare = params.cmp === '1';
 
   let data;
   try {
-    data = await fetchDashboardData(session, tf, tp);
+    data = await fetchDashboardData(session, tf, tp, compare);
   } catch (e) {
     if (e instanceof MembershipInactiveError) redirect('/limbo');
     throw e;

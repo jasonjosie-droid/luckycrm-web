@@ -78,11 +78,19 @@ export default function DashboardV1Client({
         {/* Row 1 · Hero W6 + W5
             L-2c · both hero cards hidden when !moneyVisible. Layer 2 UI defense:
             once every revenue signal in W6 is nulled (commissionUsd, roi1Avg,
-            delta30dPct, byGateway), the card carries zero meaning to a MEMBER. */}
+            delta30dPct, byGateway), the card carries zero meaning to a MEMBER.
+            Phase D · truyền comparePrev khi payload.compare có mặt (?cmp=1). */}
         {data.moneyVisible ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 mb-3.5">
-            <HeroBigW6 w6={data.hero.w6} dataHealth={data.dataHealth} />
-            <HeroBigW5 w5={data.hero.w5} />
+            <HeroBigW6
+              w6={data.hero.w6}
+              dataHealth={data.dataHealth}
+              comparePrev={data.compare?.money.commissionEarnedUsd}
+            />
+            <HeroBigW5
+              w5={data.hero.w5}
+              comparePrev={data.compare?.money.pnlAccrual}
+            />
           </div>
         ) : null}
 

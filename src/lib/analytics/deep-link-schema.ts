@@ -79,10 +79,11 @@ export const DEFAULT_SORT: Record<TabSlug, { col: string; order: Order }> = {
 // --- Parsed slice types per tab -------------------------------------------
 
 // Timeframe v2 (2026-08-07) · tf mở rộng lên `TimeframeInput` để dung nạp
-// custom range `{kind:'custom',from,to}`. 12 consumer cũ dùng `isTimeframe(parsed.tf)`
-// vẫn narrow OK: custom object → false → fallback '4W' (behavior giữ nguyên
-// cho Phase A; Phase B sẽ handle custom rõ ràng).
-export type ParsedTimeframe = { tf: TimeframeInput };
+// custom range `{kind:'custom',from,to}`. Phase C đã đổi 12 consumer sang
+// `const tf = parsed.tf` (không narrow).
+// Phase D thêm `compare: boolean` — cờ user tick "So với kỳ trước" (URL ?cmp=1).
+// Chỉ nhận '1' làm true; mọi giá trị khác (kể cả '0', 'true', 'abc') → false.
+export type ParsedTimeframe = { tf: TimeframeInput; compare: boolean };
 export type ParsedPagination = { page: number; pageSize: PageSize };
 export type ParsedSort<S extends TabSlug> = { sort: string; order: Order; _tab: S };
 
@@ -168,6 +169,12 @@ function coerceTimeframe(sp: URLSearchParams): TimeframeInput {
   return parseTimeframeParam(sp).timeframe;
 }
 
+// Phase D · CHỈ chấp nhận '1'. '0'/'true'/'yes'/rác đều → false.
+// Strict để URL bookmark có ?cmp=X không mong muốn không bật compare ngầm.
+function coerceCompare(raw: string | null): boolean {
+  return raw === '1';
+}
+
 function coerceOrder(raw: string | null): Order {
   return raw === 'asc' || raw === 'desc' ? raw : 'desc';
 }
@@ -200,6 +207,7 @@ export function getTabSchema(tab: TabSlug): { sortCols: readonly string[]; defau
 
 export function parseDeepLink<S extends TabSlug>(tab: S, sp: URLSearchParams): ParseResult<S> {
   const tf = coerceTimeframe(sp);
+  const compare = coerceCompare(sp.get('cmp'));
   const page = coercePage(sp.get('page'));
   const pageSize = coercePageSize(sp.get('pageSize'));
   const order = coerceOrder(sp.get('order'));
@@ -208,7 +216,7 @@ export function parseDeepLink<S extends TabSlug>(tab: S, sp: URLSearchParams): P
   switch (tab) {
     case 'commission': {
       const v: CommissionParams = {
-        tf, page, pageSize, sort, order, _tab: 'commission',
+        tf, compare, page, pageSize, sort, order, _tab: 'commission',
         gateway: inList(sp.get('gateway'), GATEWAYS),
         cid: sp.get('cid') ?? undefined,
         refCode: sp.get('refCode') ?? undefined,
@@ -218,7 +226,7 @@ export function parseDeepLink<S extends TabSlug>(tab: S, sp: URLSearchParams): P
     }
     case 'net-profit': {
       const v: NetProfitParams = {
-        tf,
+        tf, compare,
         domain: sp.get('domain') ?? undefined,
         refCode: sp.get('refCode') ?? undefined,
       };
@@ -226,14 +234,14 @@ export function parseDeepLink<S extends TabSlug>(tab: S, sp: URLSearchParams): P
     }
     case 'total-pay': {
       const v: TotalPayParams = {
-        tf, page, pageSize, sort, order, _tab: 'total-pay',
+        tf, compare, page, pageSize, sort, order, _tab: 'total-pay',
         cid: sp.get('cid') ?? undefined,
       };
       return v as ParseResult<S>;
     }
     case 'total-ads': {
       const v: TotalAdsParams = {
-        tf, page, pageSize, sort, order, _tab: 'total-ads',
+        tf, compare, page, pageSize, sort, order, _tab: 'total-ads',
         cid: sp.get('cid') ?? undefined,
       };
       return v as ParseResult<S>;
@@ -241,14 +249,14 @@ export function parseDeepLink<S extends TabSlug>(tab: S, sp: URLSearchParams): P
     case 'budget-ring': {
       const bOrder: Order = sp.get('order') === 'desc' ? 'desc' : 'asc';
       const v: BudgetRingParams = {
-        tf, sort, order: bOrder, _tab: 'budget-ring',
+        tf, compare, sort, order: bOrder, _tab: 'budget-ring',
         cid: sp.get('cid') ?? undefined,
       };
       return v as ParseResult<S>;
     }
     case 'expense': {
       const v: ExpenseParams = {
-        tf, page, pageSize, sort, order, _tab: 'expense',
+        tf, compare, page, pageSize, sort, order, _tab: 'expense',
         category: sp.get('category') ?? undefined,
         employee: sp.get('employee') ?? undefined,
       };
@@ -257,7 +265,7 @@ export function parseDeepLink<S extends TabSlug>(tab: S, sp: URLSearchParams): P
     case 'top-projects': {
       const mode = inList(sp.get('tp_mode'), TP_MODE) ?? 'agg';
       const v: TopProjectsParams = {
-        tf, page, pageSize, sort, order, _tab: 'top-projects',
+        tf, compare, page, pageSize, sort, order, _tab: 'top-projects',
         tp_mode: mode,
         domain: sp.get('domain') ?? undefined,
       };
@@ -265,7 +273,7 @@ export function parseDeepLink<S extends TabSlug>(tab: S, sp: URLSearchParams): P
     }
     case 'strategy-matrix': {
       const v: StrategyMatrixParams = {
-        tf,
+        tf, compare,
         strategy: sp.get('strategy') ?? undefined,
         audience: sp.get('audience') ?? undefined,
       };

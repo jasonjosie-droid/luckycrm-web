@@ -89,6 +89,11 @@ type Ctx = {
   range: TimeframeRange;
   prev: TimeframeRange;
   granularity: TimeframeGranularity;
+  // Phase D · cờ user tick "So với kỳ trước" (URL ?cmp=1). Khi true, assemble()
+  // xuất field `compare` trong payload; khi false, field vắng mặt hoàn toàn.
+  // ĐÃ vào cache key (buildCacheKey · segment `cmp<0/1>` + bump c5→c6) để 2 chế
+  // độ có bucket riêng — nếu bỏ qua sẽ payload lẫn nhau (đúng lớp lỗi 4 vòng ở money).
+  compare: boolean;
   tpMode: TopProjectsMode;
 };
 
@@ -119,6 +124,7 @@ async function buildContext(
   session: Session,
   timeframe: TimeframeInput,
   tpMode: TopProjectsMode,
+  compare: boolean,
 ): Promise<Ctx> {
   // RULE-12 · membership gate. `access.ts::workspaceScopeFilter` already blocks
   // downstream reads for revoked users but we want an explicit 403 rather than
@@ -157,17 +163,18 @@ async function buildContext(
     userId: session.sub,
     role, moneyVisible, viewMode, activeWs, workspaceIds,
     accountsFilter, employeesFilter,
-    timeframe, range, prev, granularity, tpMode,
+    timeframe, range, prev, granularity, compare, tpMode,
   };
 }
 
 function buildCacheKey(ctx: Ctx): string[] {
   return [
     'dash-v1',
-    // c5 (2026-08-07 · timeframe v2) — thêm custom range (tfC:<from>_<to>) +
-    // granularity vào payload. Bump từ c4 để invalidate cache cũ (đang cache
-    // dưới `tf<preset>` không phân biệt custom).
-    'c5',
+    // c6 (2026-08-07 · timeframe v2 Phase D) — thêm segment cmp<0/1>. Bump từ
+    // c5 để invalidate cache cũ (chưa phân biệt compare bật/tắt). Nếu bỏ qua
+    // bump: user bật cmp lần đầu sẽ ghi bucket có `compare`, sau đó tắt cmp
+    // cache HIT trả nguyên payload có compare → phình + UI hiện delta không xin.
+    'c6',
     `u${ctx.userId}`,
     `r${ctx.role}`,
     `mv${ctx.moneyVisible ? 1 : 0}`, // L-2b · isolate MEMBER vs LEADER cache buckets
@@ -177,6 +184,7 @@ function buildCacheKey(ctx: Ctx): string[] {
     // preset dùng `tf<preset>`. Naive `tf${ctx.timeframe}` với object → '[object Object]'.
     timeframeCacheKey(ctx.timeframe),
     `g${ctx.granularity}`, // DAY/PERIOD tách bucket (badge granularity ảnh hưởng payload)
+    `cmp${ctx.compare ? 1 : 0}`, // Phase D · tách bucket theo cờ so-sánh
     `tp${ctx.tpMode}`,
   ];
 }
@@ -1012,6 +1020,49 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     ? { from: tf.from, to: tf.to }
     : undefined;
 
+  // Phase D · compare block · chỉ compute khi ctx.compare === true.
+  // Cumulative fields (Ads/Pay/tax/fee/netCost/unpaid) là snapshot-frozen
+  // hiện tại — không có "kỳ trước" ở account-level → echo giá trị hiện tại
+  // để giữ hình dạng MoneyBlock. Time-scoped fields (commission/ROI/pnl)
+  // compute từ commissionPrev + expensePrev + budget.
+  let compareBlock: DashboardV1Payload['compare'];
+  if (ctx.compare) {
+    const expensePrev = await queryExpenseTotals(ctx, ctx.prev);
+    const commissionEarnedPrevUsd = commissionPrev.reduce((s, r) => s + commissionRowUsdPending(r), 0);
+    const commissionReceivedPrevUsd = commissionPrev.reduce((s, r) => s + commissionRowUsdReceived(r), 0);
+    const gatewayFeePrevUsd = commissionPrev.reduce((s, r) => s + gatewayFeeUsd(r), 0);
+    const opCostPrevUsd = expensePrev.reduce((s, r) => s + expenseRowUsd(r), 0);
+    const roiPrev = computeRoiTerms({
+      commissionUsd: commissionPrevUsd,
+      totalPayUsd: budget.totalPayUsd,       // cumulative (§4b), không đổi theo kỳ
+      gatewayFeeUsd: gatewayFeePrevUsd,
+      opCostUsd: opCostPrevUsd,
+      commissionEarnedUsd: commissionEarnedPrevUsd,
+      commissionReceivedUsd: commissionReceivedPrevUsd,
+      netCostUsd: budget.netCostUsd,          // cumulative
+    });
+    compareBlock = {
+      range: ctx.prev,
+      money: {
+        // Cumulative — echo hiện tại (frozen snapshot, không lịch sử).
+        totalAdsUsd,
+        totalPayUsd: budget.totalPayUsd,
+        taxFeeUsd: budget.taxFeeUsd,
+        netCostUsd: budget.netCostUsd,
+        unpaidUsd: budget.unpaidUsd,
+        unpaidRatioPct: budget.unpaidRatioPct,
+        unpaidEstimatedRows,
+        // Time-scoped — mv guard giống money hiện tại.
+        commissionEarnedUsd: mv ? commissionEarnedPrevUsd : null,
+        commissionReceivedUsd: mv ? commissionReceivedPrevUsd : null,
+        roiAccrual: mv ? roiPrev.roiAccrual : null,
+        roiCash: mv ? roiPrev.roiCash : null,
+        pnlAccrual: mv ? roiPrev.pnlAccrual : null,
+        pnlCash: mv ? roiPrev.pnlCash : null,
+      },
+    };
+  }
+
   return {
     workspaceId: ctx.activeWs,
     workspaceName,
@@ -1076,6 +1127,9 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
       pnlAccrual: mv ? roi.pnlAccrual : null,
       pnlCash: mv ? roi.pnlCash : null,
     },
+    // Phase D · vắng khi compare=false (ctx.compare === false) ⇒ payload
+    // không phình cho consumer không xin.
+    ...(compareBlock ? { compare: compareBlock } : {}),
     w8_monthlyPL: monthlyMasked,
     w13_expense: {
       totalUsd: expenseTotal,
@@ -1114,8 +1168,9 @@ export async function fetchDashboardData(
   session: Session,
   timeframe: TimeframeInput,
   tpMode: TopProjectsMode = 'AGGREGATE_DOMAIN',
+  compare: boolean = false, // Phase D · default false ⇒ 13 consumer cũ KHÔNG phải sửa
 ): Promise<DashboardV1Payload> {
-  const ctx = await buildContext(session, timeframe, tpMode); // throws MembershipInactiveError → 403
+  const ctx = await buildContext(session, timeframe, tpMode, compare); // throws MembershipInactiveError → 403
   const key = buildCacheKey(ctx);
   const cached = unstable_cache(
     () => fetchUncached(ctx),

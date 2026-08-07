@@ -40,9 +40,12 @@ export async function GET(req: Request) {
   // signature nhận cả 2 (Ctx.timeframe: TimeframeInput). Fallback '30D' khi trống.
   const { timeframe } = parseTimeframeParam(url.searchParams);
   const tpMode: TopProjectsMode = tpRaw === 'detail' ? 'DETAIL_REF' : 'AGGREGATE_DOMAIN';
+  // Phase D (2026-08-07) — cờ so-sánh kỳ trước. CHỈ '1' → true; mọi giá trị
+  // khác (kể cả '0'/'true'/'yes'/rác) → false. Deep-link-schema dùng cùng luật.
+  const compare = url.searchParams.get('cmp') === '1';
 
   try {
-    const data = await fetchDashboardData(session, timeframe, tpMode);
+    const data = await fetchDashboardData(session, timeframe, tpMode, compare);
     return NextResponse.json({ ok: true, data });
   } catch (err) {
     if (err instanceof MembershipInactiveError) {

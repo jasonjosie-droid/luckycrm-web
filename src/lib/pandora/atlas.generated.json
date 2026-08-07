@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-07T17:18:16+07:00",
-  "gitSha": "8dd2817",
+  "generatedAt": "2026-08-07T17:51:01+07:00",
+  "gitSha": "06e7538",
   "counts": {
     "pages": 67,
     "apiRoutes": 174,
@@ -144,7 +144,7 @@
     {
       "href": "/dashboard",
       "file": "src/app/(dash)/dashboard/page.tsx",
-      "hash": "631d255d"
+      "hash": "03491008"
     },
     {
       "href": "/departments",
@@ -953,7 +953,7 @@
     {
       "path": "/api/dashboard/v1",
       "file": "src/app/api/dashboard/v1/route.ts",
-      "hash": "ab63b67d",
+      "hash": "57c76546",
       "methods": [
         "GET"
       ]
@@ -2733,8 +2733,8 @@
     },
     {
       "path": "src/lib/analytics/deep-link-schema.ts",
-      "loc": 310,
-      "hash": "8ad16b22"
+      "loc": 318,
+      "hash": "ff046d09"
     },
     {
       "path": "src/lib/analytics/earned-month.ts",
@@ -3023,8 +3023,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1127,
-      "hash": "3e93fe64"
+      "loc": 1182,
+      "hash": "16b7632c"
     },
     {
       "path": "src/lib/dashboard/query-timeout.ts",
@@ -3043,8 +3043,8 @@
     },
     {
       "path": "src/lib/dashboard/types.ts",
-      "loc": 272,
-      "hash": "e89e0abc"
+      "loc": 289,
+      "hash": "a8d1aeaa"
     },
     {
       "path": "src/lib/db.ts",
