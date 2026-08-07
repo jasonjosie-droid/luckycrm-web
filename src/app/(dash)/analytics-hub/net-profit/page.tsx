@@ -11,7 +11,8 @@ import {
   fetchDashboardData,
   MembershipInactiveError,
 } from '@/lib/dashboard/fetch-data';
-import { isTimeframe, type Timeframe, resolveTimeframe, ymdVN } from '@/lib/dashboard/timeframe';
+// Timeframe v2 · Phase C — `parsed.tf` là TimeframeInput; dùng thẳng.
+import { resolveTimeframe, ymdVN } from '@/lib/dashboard/timeframe';
 import { redirect, notFound } from 'next/navigation';
 import { visibleAccountsFilter } from '@/lib/access';
 import { prisma } from '@/lib/db';
@@ -52,7 +53,7 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
     if (typeof v === 'string') sp.set(k, v);
   }
   const parsed = parseDeepLink('net-profit', sp);
-  const tf: Timeframe = isTimeframe(parsed.tf) ? parsed.tf : '4W';
+  const tf = parsed.tf; // TimeframeInput (preset | custom)
 
   // Header KPI from dashboard payload (RULE-9 · verbatim reuse).
   let payload;

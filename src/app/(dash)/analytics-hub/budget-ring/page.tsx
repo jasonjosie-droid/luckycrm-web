@@ -4,7 +4,10 @@
 
 import { requireSession } from '@/lib/auth';
 import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
-import { isTimeframe, type Timeframe } from '@/lib/dashboard/timeframe';
+// Timeframe v2 · Phase C — nhận `parsed.tf` (TimeframeInput) thẳng vào
+// fetchDashboardData. Trước Phase C, pattern narrow-về-preset-hoặc-fallback
+// thu hẹp mất custom range `{kind:'custom',...}` → URL `?from=&to=` không
+// tới tầng dữ liệu.
 import { redirect } from 'next/navigation';
 import { visibleAccountsFilter } from '@/lib/access';
 import { prisma } from '@/lib/db';
@@ -24,7 +27,7 @@ export default async function BudgetRingPage({ searchParams }: PgProps) {
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(spRaw)) if (typeof v === 'string') sp.set(k, v);
   const parsed = parseDeepLink('budget-ring', sp);
-  const tf: Timeframe = isTimeframe(parsed.tf) ? parsed.tf : '4W';
+  const tf = parsed.tf; // TimeframeInput (preset | custom)
 
   let payload;
   try { payload = await fetchDashboardData(session, tf, 'AGGREGATE_DOMAIN'); }

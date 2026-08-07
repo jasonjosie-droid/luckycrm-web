@@ -5,7 +5,9 @@
 import { requireSession, getEffectiveRole, hasAtLeast } from '@/lib/auth';
 import { recordProbe } from '@/lib/access-alert';
 import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
-import { isTimeframe, type Timeframe } from '@/lib/dashboard/timeframe';
+// Timeframe v2 · Phase C — `parsed.tf` là TimeframeInput; dùng thẳng.
+// (Không import gì từ timeframe.ts vì file này chỉ chuyển tf xuống
+// fetchDashboardData, không compute range trực tiếp.)
 import type { TopProjectsMode } from '@/lib/dashboard/types';
 import { redirect, notFound } from 'next/navigation';
 import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
@@ -31,7 +33,7 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(spRaw)) if (typeof v === 'string') sp.set(k, v);
   const parsed = parseDeepLink('top-projects', sp);
-  const tf: Timeframe = isTimeframe(parsed.tf) ? parsed.tf : '4W';
+  const tf = parsed.tf; // TimeframeInput (preset | custom)
   const tp: TopProjectsMode = parsed.tp_mode === 'detail' ? 'DETAIL_REF' : 'AGGREGATE_DOMAIN';
 
   let payload;

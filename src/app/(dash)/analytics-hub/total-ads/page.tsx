@@ -3,7 +3,8 @@
 
 import { requireSession } from '@/lib/auth';
 import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
-import { isTimeframe, type Timeframe, resolveTimeframe } from '@/lib/dashboard/timeframe';
+// Timeframe v2 · Phase C — `parsed.tf` là TimeframeInput; dùng thẳng.
+import { resolveTimeframe } from '@/lib/dashboard/timeframe';
 import { redirect } from 'next/navigation';
 import { visibleAccountsFilter } from '@/lib/access';
 import { prisma } from '@/lib/db';
@@ -24,7 +25,7 @@ export default async function TotalAdsPage({ searchParams }: PgProps) {
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(spRaw)) if (typeof v === 'string') sp.set(k, v);
   const parsed = parseDeepLink('total-ads', sp);
-  const tf: Timeframe = isTimeframe(parsed.tf) ? parsed.tf : '4W';
+  const tf = parsed.tf; // TimeframeInput (preset | custom)
 
   let payload;
   try { payload = await fetchDashboardData(session, tf, 'AGGREGATE_DOMAIN'); }

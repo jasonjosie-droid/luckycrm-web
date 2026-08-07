@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-07T17:06:22+07:00",
-  "gitSha": "c5f7eb1",
+  "generatedAt": "2026-08-07T17:18:16+07:00",
+  "gitSha": "8dd2817",
   "counts": {
     "pages": 67,
     "apiRoutes": 174,
@@ -59,37 +59,37 @@
     {
       "href": "/analytics-hub/budget-ring",
       "file": "src/app/(dash)/analytics-hub/budget-ring/page.tsx",
-      "hash": "add1920f"
+      "hash": "e3795495"
     },
     {
       "href": "/analytics-hub/commission",
       "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
-      "hash": "2367ebd7"
+      "hash": "11852c12"
     },
     {
       "href": "/analytics-hub/expense",
       "file": "src/app/(dash)/analytics-hub/expense/page.tsx",
-      "hash": "31360a64"
+      "hash": "1a6b2cd9"
     },
     {
       "href": "/analytics-hub/net-profit",
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "hash": "1e7f913b"
+      "hash": "f361bd42"
     },
     {
       "href": "/analytics-hub/top-projects",
       "file": "src/app/(dash)/analytics-hub/top-projects/page.tsx",
-      "hash": "91e7d484"
+      "hash": "5f5b24b9"
     },
     {
       "href": "/analytics-hub/total-ads",
       "file": "src/app/(dash)/analytics-hub/total-ads/page.tsx",
-      "hash": "ba64d7dd"
+      "hash": "11fbd4ed"
     },
     {
       "href": "/analytics-hub/total-pay",
       "file": "src/app/(dash)/analytics-hub/total-pay/page.tsx",
-      "hash": "553207c4"
+      "hash": "c948ad1c"
     },
     {
       "href": "/anomalies",
@@ -309,7 +309,7 @@
     {
       "href": "/strategy-matrix",
       "file": "src/app/(dash)/strategy-matrix/page.tsx",
-      "hash": "9e4f2fee"
+      "hash": "b88749a3"
     },
     {
       "href": "/tasks",
@@ -563,7 +563,7 @@
     {
       "path": "/api/analytics-hub/export",
       "file": "src/app/api/analytics-hub/export/route.ts",
-      "hash": "b25debcf",
+      "hash": "281ba4a4",
       "methods": [
         "GET",
         "POST"

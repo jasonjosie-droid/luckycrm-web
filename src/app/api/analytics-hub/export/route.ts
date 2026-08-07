@@ -12,7 +12,10 @@ import { prisma } from '@/lib/db';
 import { rateLimitCheck, ipFromHeaders } from '@/lib/rate-limit';
 import { visibleAccountsFilter, visibleCidList } from '@/lib/access';
 import { readWorkspaceCookie } from '@/lib/workspace';
-import { isTimeframe, type Timeframe, resolveTimeframe } from '@/lib/dashboard/timeframe';
+// Timeframe v2 · Phase C — `parsed.tf` là TimeframeInput; dùng thẳng cho
+// cả 2 case (commission + expense). resolveTimeframe(tf) tự map custom
+// range → range.from/to (ISO string) ăn thẳng vào Prisma gte/lte.
+import { resolveTimeframe } from '@/lib/dashboard/timeframe';
 import { parseDeepLink, type TabSlug } from '@/lib/analytics/deep-link-schema';
 import {
   EXPORT_RATE_LIMIT, EXPORT_ROW_HARD_CAP,
@@ -138,7 +141,7 @@ async function fetchRowsForTab(
   switch (tab) {
     case 'commission': {
       const parsed = parseDeepLink('commission', sp);
-      const tf: Timeframe = isTimeframe(parsed.tf) ? parsed.tf : '4W';
+      const tf = parsed.tf; // TimeframeInput (preset | custom)
       const range = resolveTimeframe(tf);
       const rows = await prisma.commissionEntry.findMany({
         where: {
@@ -208,7 +211,7 @@ async function fetchRowsForTab(
 
     case 'expense': {
       const parsed = parseDeepLink('expense', sp);
-      const tf: Timeframe = isTimeframe(parsed.tf) ? parsed.tf : '4W';
+      const tf = parsed.tf; // TimeframeInput (preset | custom)
       const range = resolveTimeframe(tf);
       const rows = await prisma.expense.findMany({
         where: {

@@ -4,7 +4,8 @@
 import { requireSession, getEffectiveRole, hasAtLeast } from '@/lib/auth';
 import { recordProbe } from '@/lib/access-alert';
 import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
-import { isTimeframe, type Timeframe, resolveTimeframe } from '@/lib/dashboard/timeframe';
+// Timeframe v2 · Phase C — `parsed.tf` là TimeframeInput; dùng thẳng.
+import { resolveTimeframe } from '@/lib/dashboard/timeframe';
 import { redirect, notFound } from 'next/navigation';
 import { readWorkspaceCookie } from '@/lib/workspace';
 import { prisma } from '@/lib/db';
@@ -32,7 +33,7 @@ export default async function ExpensePage({ searchParams }: PgProps) {
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(spRaw)) if (typeof v === 'string') sp.set(k, v);
   const parsed = parseDeepLink('expense', sp);
-  const tf: Timeframe = isTimeframe(parsed.tf) ? parsed.tf : '4W';
+  const tf = parsed.tf; // TimeframeInput (preset | custom)
 
   let payload;
   try { payload = await fetchDashboardData(session, tf, 'AGGREGATE_DOMAIN'); }

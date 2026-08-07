@@ -11,7 +11,9 @@ import { redirect } from 'next/navigation';
 import { getEffectiveRole, requireSession, hasAtLeast, type Role } from '@/lib/auth';
 import { recordRoleEscalation } from '@/lib/access-alert';
 import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
-import { isTimeframe, resolveTimeframe, type Timeframe } from '@/lib/dashboard/timeframe';
+// Timeframe v2 · Phase C — `parsed.tf` là TimeframeInput; dùng thẳng
+// và truyền vào TimeframePillShared (prop cũng đã nới lên TimeframeInput).
+import { resolveTimeframe } from '@/lib/dashboard/timeframe';
 import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
 import TrackPageView from '../analytics-hub/_components/TrackPageView';
 import TimeframePillShared from '../analytics-hub/_components/TimeframePillShared';
@@ -67,7 +69,7 @@ export default async function StrategyMatrixPage({ searchParams }: PgProps) {
     if (typeof v === 'string') sp.set(k, v);
   }
   const parsed = parseDeepLink('strategy-matrix', sp);
-  const tf: Timeframe = isTimeframe(parsed.tf) ? parsed.tf : '4W';
+  const tf = parsed.tf; // TimeframeInput (preset | custom)
 
   let payload;
   try {
