@@ -14,7 +14,16 @@
 //   preset click → ?tf=<preset>            (xoá from/to/tfy)
 //   custom apply → ?from=YYYY-MM-DD&to=... (xoá tf/tfy)
 //   Q select     → ?tf=Q1..Q4 & ?tfy=YYYY (xoá from/to)
-//   compare      → ?cmp=1                  (D4, dùng chung mọi preset)
+//
+// ❗ D4 "So với kỳ trước" (?cmp=1): UI có mặt nhưng VÔ HIỆU HOÁ đến hết
+//    Phase B. Mắt còn thiếu ở Phase C:
+//      • src/app/api/dashboard/v1/route.ts       — chưa đọc ?cmp
+//      • src/lib/dashboard/fetch-data.ts (Ctx)   — chưa mang compare vào query
+//      • src/lib/dashboard/types.ts (payload)    — chưa có delta compare field
+//      • src/lib/analytics/deep-link-schema.ts   — chưa parse ?cmp cho 7 tab
+//    Nếu bật sớm: tick ô → URL đổi → số không đổi → user nghĩ hỏng + URL
+//    bookmark bị lưu `?cmp=1` mồ côi. Phase C: gỡ `disabled` + khôi phục 2
+//    dòng ghi `p.set('cmp')` bên dưới (đã comment sẵn) sau khi nối 4 mắt.
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
@@ -120,11 +129,14 @@ export default function TimeframeControl(
     setOpen(false);
   }
 
-  function toggleCompare(next: boolean) {
-    pushParams((p) => {
-      if (next) p.set('cmp', '1');
-      else p.delete('cmp');
-    });
+  function toggleCompare(_next: boolean) {
+    // Phase B-b (2026-08-07 · FIX-B) — ĐÃ VÔ HIỆU HOÁ đến khi Phase C nối
+    // 4 mắt (route/fetch-data/payload/deep-link). Giữ chữ ký + no-op để
+    // input onChange không throw. KHÔNG ghi URL — tránh bookmark mồ côi
+    // `?cmp=1` không có consumer. Phase C: khôi phục 2 dòng dưới:
+    //   pushParams((p) => {
+    //     if (_next) p.set('cmp', '1'); else p.delete('cmp');
+    //   });
   }
 
   return (
@@ -383,15 +395,21 @@ function PanelBody({
           activeQuarter={active.kind === 'preset' && QUARTERS.includes(active.preset!) ? active.preset : undefined}
         />
 
-        {/* Compare toggle */}
-        <label className="flex items-center gap-2 text-sm text-dash-ink cursor-pointer">
+        {/* Compare toggle — FIX-B (2026-08-07) · disabled cho tới Phase C.
+             GIỮ `cmpOn` đọc từ URL để URL cũ vẫn hiển thị đúng trạng thái tick
+             (không xoá state). Phase C: gỡ `disabled` + `title` + nhãn "(sắp có)"
+             + khôi phục 2 dòng ghi URL trong toggleCompare. */}
+        <label className="flex items-center gap-2 text-sm text-dash-muted cursor-not-allowed" title="Sắp có — sẽ bật ở Phase C">
           <input
             type="checkbox"
             checked={cmpOn}
             onChange={(e) => onToggleCompare(e.target.checked)}
+            disabled
+            aria-disabled="true"
             className="w-4 h-4 accent-dash-accent"
           />
           <span>So với kỳ trước (cùng độ dài, kết thúc trước kỳ hiện tại)</span>
+          <span className="text-[11px] text-dash-muted-2 italic">(sắp có)</span>
         </label>
 
         {/* Actions */}

@@ -201,5 +201,60 @@ console.log('\n▶ [4] payload TRƯỚC/SAU cho 1 preset và 1 custom (dán vào
   truthy('granularity' in after_custom, 'granularity field (Phase A)');
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// FIX-B (2026-08-07 · Phase B-b) — ô "☑ So với kỳ trước" vô hiệu hoá
+// đến khi Phase C nối delta. Test source-level bảo đảm:
+//   (a) input cmp có `disabled` — user không click được.
+//   (b) không còn `p.set('cmp'` — không sinh bookmark mồ côi `?cmp=1`.
+//   (c) regression: các preset/custom vẫn ghi URL đúng — không vạ lây.
+console.log('\n▶ [5] FIX-B · source-level guard TimeframeControl.tsx');
+{
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const src = fs.readFileSync(
+    path.join(process.cwd(), 'src/app/(dash)/dashboard/widgets/TimeframeControl.tsx'),
+    'utf8',
+  );
+
+  // (a) input cmp có disabled — bắt block <input ...checked={cmpOn}.../>
+  //     bằng regex dotAll bao trọn tự-đóng `/>` (không có `>` giữa).
+  const cmpInputMatch = src.match(/<input\s[\s\S]*?checked=\{cmpOn\}[\s\S]*?\/>/);
+  truthy(cmpInputMatch, 'tìm được <input checked={cmpOn} ... />');
+  if (cmpInputMatch) {
+    truthy(/\sdisabled\b/.test(cmpInputMatch[0]),
+      'input cmp có thuộc tính disabled');
+    truthy(/aria-disabled="true"/.test(cmpInputMatch[0]),
+      'input cmp có aria-disabled="true"');
+  }
+  // (a2) label có title="Sắp có" + nhãn phụ "(sắp có)"
+  truthy(/title="Sắp có[^"]*Phase C"/.test(src),
+    'label có title="Sắp có — sẽ bật ở Phase C"');
+  truthy(/\(sắp có\)/.test(src),
+    'nhãn phụ "(sắp có)" hiện cạnh chữ');
+
+  // (b) KHÔNG còn ghi ?cmp vào URL — 2 dòng `p.set('cmp'...)` phải rời khỏi
+  //     code path đang chạy. Cho phép nằm trong comment (Phase C khôi phục
+  //     dựa vào đó) — kiểm bằng "không có dòng active nào chứa p.set('cmp'".
+  const activeLines = src.split('\n')
+    .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line));
+  const activeCmpWrite = activeLines.some((l) => /p\.set\(['"]cmp['"]/.test(l));
+  truthy(!activeCmpWrite, "KHÔNG có dòng active nào ghi p.set('cmp' ...)");
+
+  // (c) regression: preset/custom/quarter vẫn ghi URL đúng.
+  truthy(/p\.set\(['"]tf['"], preset\)/.test(src),
+    'selectPreset vẫn ghi p.set("tf", preset)');
+  truthy(/p\.set\(['"]from['"], from\)/.test(src),
+    'applyCustom vẫn ghi p.set("from", from)');
+  truthy(/p\.set\(['"]to['"], to\)/.test(src),
+    'applyCustom vẫn ghi p.set("to", to)');
+  truthy(/p\.set\(['"]tfy['"], String\(year\)\)/.test(src),
+    'selectQuarter vẫn ghi p.set("tfy", year)');
+
+  // (d) `cmpOn` vẫn ĐỌC từ URL (để URL cũ giữ trạng thái tick, Phase C bật
+  //     lại không mất data).
+  truthy(/const cmpOn = search\.get\(['"]cmp['"]\) === ['"]1['"]/.test(src),
+    'cmpOn vẫn đọc từ URL search.get("cmp")');
+}
+
 console.log(`\n═══ ${pass} pass · ${fail} fail ═══\n`);
 process.exit(fail > 0 ? 1 : 0);
