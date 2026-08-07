@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { rateLimitCheck, ipFromHeaders } from '@/lib/rate-limit';
 import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
-import { isTimeframe } from '@/lib/dashboard/timeframe';
+import { parseTimeframeParam } from '@/lib/dashboard/timeframe';
 import type { TopProjectsMode } from '@/lib/dashboard/types';
 
 export const runtime = 'nodejs';
@@ -34,9 +34,11 @@ export async function GET(req: Request) {
   }
 
   const url = new URL(req.url);
-  const tfRaw = url.searchParams.get('tf') || '4W';
   const tpRaw = url.searchParams.get('tp_mode') || 'agg';
-  const timeframe = isTimeframe(tfRaw) ? tfRaw : '4W';
+  // B0.1 (2026-08-07 · timeframe v2) — parseTimeframeParam hiểu ?tf/?from/?to/?tfy,
+  // trả TimeframeInput (preset hoặc custom object). fetchDashboardData nới
+  // signature nhận cả 2 (Ctx.timeframe: TimeframeInput). Fallback '30D' khi trống.
+  const { timeframe } = parseTimeframeParam(url.searchParams);
   const tpMode: TopProjectsMode = tpRaw === 'detail' ? 'DETAIL_REF' : 'AGGREGATE_DOMAIN';
 
   try {

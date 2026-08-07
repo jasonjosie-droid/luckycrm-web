@@ -7,9 +7,10 @@
 // render — no client-side aggregate (RULE-9).
 
 import type { DashboardV1Payload, TopProjectsMode } from '@/lib/dashboard/types';
-import type { Timeframe } from '@/lib/dashboard/timeframe';
+import type { TimeframeInput } from '@/lib/dashboard/timeframe';
 
-import TimeframePillW1 from './widgets/TimeframePillW1';
+import TimeframeControl from './widgets/TimeframeControl';
+import GranularityBadge from './widgets/GranularityBadge';
 import AlertStripW15 from './widgets/AlertStripW15';
 import HeroBigW6 from './widgets/HeroBigW6';
 import HeroBigW5 from './widgets/HeroBigW5';
@@ -37,7 +38,7 @@ export default function DashboardV1Client({
   tpMode,
 }: {
   data: DashboardV1Payload;
-  timeframe: Timeframe;
+  timeframe: TimeframeInput;
   tpMode: TopProjectsMode;
 }) {
   const showSystemBanner = data.role === 'SYSTEM' && data.viewMode === 'all';
@@ -64,9 +65,13 @@ export default function DashboardV1Client({
           </div>
           <div className="flex items-center gap-2">
             <ExplainButton topic="billing-canon" />
-            <TimeframePillW1 active={timeframe} />
+            <TimeframeControl active={timeframe} />
           </div>
         </header>
+
+        {/* Timeframe v2 · Phase B · badge granularity DAY (CANON §B9).
+            KHÔNG ẩn widget — chỉ giải thích vì sao hoa hồng/P&L có thể lệch. */}
+        <GranularityBadge granularity={data.granularity} />
 
         <AlertStripW15 alerts={data.w15_alerts} />
 

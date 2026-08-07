@@ -1,21 +1,22 @@
 'use client';
 
-// Analytics Hub · Phase A · shared timeframe pill.
-// D15 · single instance drives ?tf sync across 7 tabs. Reuses the Phase C
-// TimeframePillW1 component directly — no re-implementation to keep the
-// canonical URL contract (Timeframe enum + tf query param) in ONE place.
-//
-// The wrapper reads ?tf from URL (client-side) and passes the current
-// value to the inner pill. Falls back to `defaultActive` prop when the
-// query is absent or invalid (defensive; usually 4W from server layout).
+// Analytics Hub · shared timeframe control.
+// Timeframe v2 · Phase B — dùng TimeframeControl (7 nút + panel tuỳ chọn +
+// dual-month calendar + quý + so kỳ trước). Trước Phase B: TimeframePillW1
+// (10 pill). TimeframePillW1 giờ là re-export shim của TimeframeControl,
+// nhưng trỏ trực tiếp để rõ điểm dùng.
 
 import { useSearchParams } from 'next/navigation';
-import TimeframePillW1 from '@/app/(dash)/dashboard/widgets/TimeframePillW1';
-import { isTimeframe, type Timeframe } from '@/lib/dashboard/timeframe';
+import TimeframeControl from '@/app/(dash)/dashboard/widgets/TimeframeControl';
+import type { Timeframe, TimeframeInput } from '@/lib/dashboard/timeframe';
+import { parseTimeframeParam } from '@/lib/dashboard/timeframe';
 
 export default function TimeframePillShared({ defaultActive }: { defaultActive: Timeframe }) {
   const search = useSearchParams();
-  const raw = search.get('tf');
-  const active: Timeframe = isTimeframe(raw) ? raw : defaultActive;
-  return <TimeframePillW1 active={active} />;
+  const parsed = parseTimeframeParam(search);
+  // Nếu URL không đưa ra kết quả rõ (parseTimeframeParam mặc định '30D' khi
+  // trống), dùng defaultActive prop của layout để tab đầu tiên không nhảy.
+  const hasHint = search.get('tf') || search.get('from') || search.get('to');
+  const active: TimeframeInput = hasHint ? parsed.timeframe : defaultActive;
+  return <TimeframeControl active={active} />;
 }

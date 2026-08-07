@@ -23,7 +23,7 @@ import {
   ymdVN,
   timeframeCacheKey,
   granularityOf,
-  type Timeframe,
+  type TimeframeInput,
   type TimeframeRange,
   type TimeframeGranularity,
 } from './timeframe';
@@ -82,7 +82,10 @@ type Ctx = {
   workspaceIds: number[]; // for workspace-owned tables (Commission/Expense/Offer/Program)
   accountsFilter: Prisma.GoogleAdsAccountWhereInput; // pre-resolved · RULE-1
   employeesFilter: Prisma.EmployeeWhereInput;        // pre-resolved
-  timeframe: Timeframe;
+  // B0.1 (2026-08-07 · timeframe v2) — TimeframeInput bao gồm cả custom
+  // object; parseTimeframeParam trả TimeframeInput nên phải giữ nguyên đến
+  // đây, không thu hẹp về string preset (mất range custom).
+  timeframe: TimeframeInput;
   range: TimeframeRange;
   prev: TimeframeRange;
   granularity: TimeframeGranularity;
@@ -114,7 +117,7 @@ function wsFilter(ctx: Ctx): { workspaceId: { in: number[] } } | Record<string, 
 
 async function buildContext(
   session: Session,
-  timeframe: Timeframe,
+  timeframe: TimeframeInput,
   tpMode: TopProjectsMode,
 ): Promise<Ctx> {
   // RULE-12 · membership gate. `access.ts::workspaceScopeFilter` already blocks
@@ -996,10 +999,24 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     })),
   };
 
+  // B0.2 · payload contract (PLAN §6 R3 chỉ THÊM):
+  //   preset → giữ NGUYÊN hình dạng cũ "MTD"/"30D"/... (không breaking).
+  //   custom → "tfC:2026-08-01_2026-08-15" (giá trị MỚI, consumer cũ chưa
+  //           gặp bao giờ vì chưa có custom trước Phase B).
+  //   `timeframeCustom?` field MỚI — set khi custom để consumer đọc
+  //           from/to không cần parse chuỗi "tfC:".
+  // Narrow qua typeof + discriminant `kind` (TS tự narrow, không cast).
+  const tf = ctx.timeframe;
+  const tfSerialized: string = typeof tf === 'string' ? tf : timeframeCacheKey(tf);
+  const timeframeCustom = typeof tf === 'object' && tf.kind === 'custom'
+    ? { from: tf.from, to: tf.to }
+    : undefined;
+
   return {
     workspaceId: ctx.activeWs,
     workspaceName,
-    timeframe: ctx.timeframe,
+    timeframe: tfSerialized,
+    timeframeCustom,
     timeframeRange: ctx.range,
     granularity: ctx.granularity,
     role: ctx.role,
@@ -1095,7 +1112,7 @@ async function fetchUncached(ctx: Ctx): Promise<DashboardV1Payload> {
 
 export async function fetchDashboardData(
   session: Session,
-  timeframe: Timeframe,
+  timeframe: TimeframeInput,
   tpMode: TopProjectsMode = 'AGGREGATE_DOMAIN',
 ): Promise<DashboardV1Payload> {
   const ctx = await buildContext(session, timeframe, tpMode); // throws MembershipInactiveError → 403

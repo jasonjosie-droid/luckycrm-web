@@ -6,7 +6,7 @@
 
 import { requireSession } from '@/lib/auth';
 import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
-import { isTimeframe, type Timeframe } from '@/lib/dashboard/timeframe';
+import { parseTimeframeParam } from '@/lib/dashboard/timeframe';
 import type { TopProjectsMode } from '@/lib/dashboard/types';
 import { redirect } from 'next/navigation';
 import DashboardV1Client from './DashboardV1Client';
@@ -16,12 +16,19 @@ export const dynamic = 'force-dynamic';
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tf?: string; tp_mode?: string }>;
+  searchParams: Promise<{ tf?: string; tp_mode?: string; from?: string; to?: string; tfy?: string }>;
 }) {
   const session = await requireSession();
   const params = await searchParams;
 
-  const tf: Timeframe = isTimeframe(params.tf) ? params.tf : '4W';
+  // Timeframe v2 · Phase B B0.1 — dùng parseTimeframeParam để nhận cả
+  // preset (?tf) lẫn custom range (?from + ?to) và ?tfy cho Q1..Q4.
+  const sp = new URLSearchParams();
+  if (params.tf)   sp.set('tf', params.tf);
+  if (params.from) sp.set('from', params.from);
+  if (params.to)   sp.set('to', params.to);
+  if (params.tfy)  sp.set('tfy', params.tfy);
+  const { timeframe: tf } = parseTimeframeParam(sp);
   const tp: TopProjectsMode = params.tp_mode === 'detail' ? 'DETAIL_REF' : 'AGGREGATE_DOMAIN';
 
   let data;

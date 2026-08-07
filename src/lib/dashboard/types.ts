@@ -3,7 +3,7 @@
 // · side(tasks,cidRisk,newProjects,teamActivity) · w10_gateway · w15_alerts
 // · w11_topProjects · w17_strategyMatrix. See mockup_M11_v2.html for layout.
 
-import type { Timeframe, TimeframeRange, TimeframeGranularity } from './timeframe';
+import type { TimeframeRange, TimeframeGranularity } from './timeframe';
 import type { ViewMode } from '../view-mode';
 
 export type DashboardRole = 'SYSTEM' | 'FOUNDER' | 'LEADER' | 'MEMBER';
@@ -218,7 +218,16 @@ export type MoneyBlock = {
 export type DashboardV1Payload = {
   workspaceId: number | null;
   workspaceName: string;
-  timeframe: Timeframe;
+  // B0.2 (2026-08-07 · timeframe v2) — HỢP ĐỒNG CÔNG KHAI (PLAN §6 R3).
+  // Phase A: `timeframe: Timeframe` union preset. Phase B nới thành `string`
+  // (widen) để mang cả custom range serialized theo `timeframeCacheKey`:
+  //   preset → "MTD", custom → "tfC:2026-08-01_2026-08-15".
+  // KHÔNG đổi type object — chỉ nới string set. Consumer cũ đọc `.timeframe`
+  // vẫn hoạt động (grep 2026-08-07: 0 consumer switch `payload.timeframe`).
+  // `timeframeCustom?` là field MỚI (thêm, không xoá cũ) để consumer mới đọc
+  // rõ ràng, không phải parse chuỗi "tfC:".
+  timeframe: string;
+  timeframeCustom?: { from: string; to: string };
   timeframeRange: TimeframeRange;
   // Timeframe v2 · CANON §B9 · 'DAY' = kỳ theo ngày (chỉ tin cột chi tiêu),
   // 'PERIOD' = kỳ theo tháng/quý (mở khoá hoa hồng + P&L). UI dùng để hiện
