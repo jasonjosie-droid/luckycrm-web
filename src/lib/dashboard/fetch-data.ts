@@ -10,7 +10,7 @@ import { unstable_cache } from 'next/cache';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../db';
 import { getEffectiveRole, type Session } from '../auth';
-import { readWorkspaceCookie } from '../workspace';
+import { resolveActiveWorkspace } from '../workspace';
 import { getViewMode, type ViewMode } from '../view-mode';
 import { getSystemRootWorkspaceId } from '../lpp-auth';
 import { visibleAccountsFilter, visibleEmployeesFilter } from '../access';
@@ -64,7 +64,7 @@ export class MembershipInactiveError extends Error {
 
 // Pre-resolved context passed into unstable_cache. Every field must be a
 // serializable pure value — helpers that touch cookies (visibleAccountsFilter,
-// visibleEmployeesFilter, getViewMode, readWorkspaceCookie) run BEFORE the
+// visibleEmployeesFilter, getViewMode, resolveActiveWorkspace) run BEFORE the
 // cached callback and their outputs are frozen into this Ctx. Reason: Next.js
 // forbids `cookies()` inside `unstable_cache(...)` scope; violating that throws
 // at runtime, not build time.
@@ -129,15 +129,17 @@ async function buildContext(
   // RULE-12 · membership gate. `access.ts::workspaceScopeFilter` already blocks
   // downstream reads for revoked users but we want an explicit 403 rather than
   // an all-zeros dashboard.
-  const activeWs = session.isSystem ? null : await readWorkspaceCookie();
-  if (!session.isSystem) {
-    if (!activeWs) throw new MembershipInactiveError();
-    const membership = await prisma.membership.findUnique({
-      where: { userId_workspaceId: { userId: session.sub, workspaceId: activeWs } },
-      select: { id: true },
-    });
-    if (!membership) throw new MembershipInactiveError();
-  }
+  //
+  // FIX 2026-08-09 · redirect loop `/dashboard` ↔ `/limbo`. Trước fix, hàm
+  // này đọc cookie thô và throw khi thiếu; layout dùng resolveActiveWorkspace
+  // (fallback default membership) — bất đối xứng ⇒ dashboard đá /limbo ⇒
+  // limbo thấy memberships>0 đá về /dashboard ⇒ vô hạn. Nguồn chân lý DUY
+  // NHẤT giờ là resolveActiveWorkspace: chỉ trả null khi user thực sự không
+  // có membership nào (đúng ý đồ gốc "403 tường minh khi bị thu hồi quyền").
+  // Xem tests/workspace-resolution-parity.test.mjs — parity guard §5.
+  const active = session.isSystem ? null : await resolveActiveWorkspace(session);
+  if (!session.isSystem && !active) throw new MembershipInactiveError();
+  const activeWs = active?.id ?? null;
 
   const { wsRole } = await getEffectiveRole(session);
   const role = coerceRole(wsRole);

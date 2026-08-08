@@ -1,14 +1,20 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { requireSession } from '@/lib/auth';
-import { listMemberships } from '@/lib/workspace';
+import { resolveActiveWorkspace } from '@/lib/workspace';
 
 export const dynamic = 'force-dynamic';
 
 export default async function LimboPage() {
   const session = await requireSession();
-  const memberships = await listMemberships(session.sub);
-  if (memberships.length > 0 || session.isSystem) redirect('/dashboard');
+  // FIX 2026-08-09 · trước dùng `listMemberships > 0` — cùng "có membership"
+  // nhưng KHÔNG cùng luật với dashboard/layout ⇒ nếu dashboard từ chối
+  // (thiếu cookie / cookie stale), limbo vẫn đá về ⇒ ping-pong. Phòng thủ:
+  // dùng resolveActiveWorkspace — cùng nguồn chân lý — chỉ đá về dashboard
+  // khi có workspace giải được thật. SYSTEM luôn qua.
+  if (session.isSystem) redirect('/dashboard');
+  const active = await resolveActiveWorkspace(session);
+  if (active) redirect('/dashboard');
 
   return (
     <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--surface)' }}>
