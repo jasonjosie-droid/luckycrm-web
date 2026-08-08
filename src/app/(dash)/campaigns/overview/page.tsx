@@ -11,11 +11,22 @@ const DAYHOUR_PATTERN: number[][] = [
   [0,0,0,0,0,1,2,3,4,5,6,6,6,5,5,5,6,7,7,6,5,4,2,0],
   [0,0,0,0,0,0,1,2,3,3,4,4,4,4,3,3,4,5,5,4,3,2,1,0],
 ];
-const HEAT_PALETTE = ['#f8f9fa','#f1f8fe','#e8f0fe','#d2e3fc','#aecbfa','#8ab4f8','#669df6','#4285f4','#1a73e8','#1765cc'];
+// FIX-R2 §3 G3 (2026-08-08) · 10-slot heatmap → chart-density-0..9 direct-index.
+// Slot 0 = surface-page (value=0 "no activity"), slot 1..9 = data-heat-1..9.
+const HEAT_PALETTE = [
+  'var(--chart-density-0)','var(--chart-density-1)','var(--chart-density-2)',
+  'var(--chart-density-3)','var(--chart-density-4)','var(--chart-density-5)',
+  'var(--chart-density-6)','var(--chart-density-7)','var(--chart-density-8)',
+  'var(--chart-density-9)',
+];
 
+// FIX-R2 §3 H3 (2026-08-08) · 8 unique cells → density-0..7 rank-based (giữ ô nhạt
+// nhất = surface, không phải density-1 xanh). Preserve visual density gradient
+// khi thang cell luminance (0.183-0.930) không overlap thang heat (0.011-0.256).
+// Rank map (sáng→tối): f1f8fe→0 · e8f0fe→1 · d2e3fc→2 · c6dafc→3 · aecbfa→4 · 669df6→5 · 4285f4→6 · 1a73e8→7.
 const DEMOGRAPHICS_CELLS: string[][] = [
-  ['#f1f8fe','#c6dafc','#669df6','#1a73e8','#4285f4','#e8f0fe'],
-  ['#e8f0fe','#aecbfa','#4285f4','#c6dafc','#e8f0fe','#f1f8fe'],
+  ['var(--chart-density-0)','var(--chart-density-3)','var(--chart-density-5)','var(--chart-density-7)','var(--chart-density-6)','var(--chart-density-1)'],
+  ['var(--chart-density-1)','var(--chart-density-4)','var(--chart-density-6)','var(--chart-density-3)','var(--chart-density-1)','var(--chart-density-0)'],
 ];
 
 const KEYWORDS_ROWS = [
@@ -215,14 +226,14 @@ export default function CampaignsOverviewPage() {
           <span className="aw-chart-axis-label aw-chart-y-right" style={{ top: '48%' }}>30</span>
           <span className="aw-chart-axis-label aw-chart-y-right" style={{ bottom: -4 }}>0</span>
           <svg viewBox="0 0 1000 240" preserveAspectRatio="none">
-            <g stroke="#e8eaed" strokeWidth={1}>
+            <g stroke="var(--surface-sunken)" strokeWidth={1}>
               <line x1="0" y1="4" x2="1000" y2="4" />
               <line x1="0" y1="120" x2="1000" y2="120" />
               <line x1="0" y1="236" x2="1000" y2="236" />
             </g>
-            <polyline fill="none" stroke="#ea4335" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round"
+            <polyline fill="none" stroke="var(--chart-series-1)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round"
               points="0,236 60,236 120,236 180,236 240,236 300,236 360,236 420,236 480,236 500,20 520,236 580,236 640,236 700,236 760,236 820,236 880,236 940,236 1000,236" />
-            <polyline fill="none" stroke="#4285f4" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" opacity={0.9}
+            <polyline fill="none" stroke="var(--chart-series-2)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" opacity={0.9}
               points="0,236 60,236 120,236 180,236 240,236 300,236 360,236 420,236 480,236 500,24 520,236 580,236 640,236 700,236 760,236 820,236 880,236 940,236 1000,236" />
           </svg>
           <span className="aw-chart-axis-label aw-chart-x" style={{ left: 0 }}>Feb 2, 2026</span>
@@ -271,8 +282,8 @@ export default function CampaignsOverviewPage() {
             <button className="aw-card-menu"><IconMenu /></button>
           </div>
           <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', paddingTop: 8 }}>
-            <div style={{ width: 52, height: 52, background: '#e8f0fe', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="12" rx="1.5" stroke="#1a73e8" strokeWidth={1.8}/><path d="M8 10h8M8 14h5" stroke="#1a73e8" strokeWidth={1.8} strokeLinecap="round"/></svg>
+            <div style={{ width: 52, height: 52, background: 'var(--action-quiet-bg)', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="12" rx="1.5" stroke="var(--action-primary-bg)" strokeWidth={1.8}/><path d="M8 10h8M8 14h5" stroke="var(--action-primary-bg)" strokeWidth={1.8} strokeLinecap="round"/></svg>
             </div>
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 500, fontSize: 14, color: 'var(--aw-text)' }}>Add callouts to your ads</div>
@@ -637,14 +648,14 @@ export default function CampaignsOverviewPage() {
               <div className="aw-expert-text">Google Ads will contact you via phone or messaging app with customized help &amp; performance suggestions.</div>
             </div>
             <svg className="aw-expert-illust" viewBox="0 0 100 80" fill="none">
-              <rect x="10" y="30" width="35" height="24" rx="2" fill="#e8f0fe" stroke="#4285f4" strokeWidth={1.5}/>
-              <rect x="14" y="34" width="27" height="16" fill="#fff" stroke="#4285f4" strokeWidth={1}/>
-              <circle cx="20" cy="20" r="6" fill="#fbbc04"/>
-              <path d="M12 34c0-6 4-10 8-10s8 4 8 10" stroke="#5f6368" strokeWidth={1.5} fill="none"/>
-              <circle cx="75" cy="20" r="6" fill="#34a853"/>
-              <path d="M67 34c0-6 4-10 8-10s8 4 8 10" stroke="#5f6368" strokeWidth={1.5} fill="none"/>
-              <path d="M55 40h30v14H55z" fill="#e6f4ea" stroke="#34a853" strokeWidth={1.5}/>
-              <path d="M60 45h20M60 50h15" stroke="#34a853" strokeWidth={1}/>
+              <rect x="10" y="30" width="35" height="24" rx="2" fill="var(--action-quiet-bg)" stroke="var(--icon-stroke)" strokeWidth={1.5}/>
+              <rect x="14" y="34" width="27" height="16" fill="var(--surface-panel)" stroke="var(--icon-stroke)" strokeWidth={1}/>
+              <circle cx="20" cy="20" r="6" fill="var(--chart-series-3)"/>
+              <path d="M12 34c0-6 4-10 8-10s8 4 8 10" stroke="var(--text-secondary)" strokeWidth={1.5} fill="none"/>
+              <circle cx="75" cy="20" r="6" fill="var(--chart-series-4)"/>
+              <path d="M67 34c0-6 4-10 8-10s8 4 8 10" stroke="var(--text-secondary)" strokeWidth={1.5} fill="none"/>
+              <path d="M55 40h30v14H55z" fill="var(--status-good-bg)" stroke="var(--status-good-border)" strokeWidth={1.5}/>
+              <path d="M60 45h20M60 50h15" stroke="var(--status-good-border)" strokeWidth={1}/>
             </svg>
           </div>
           <div className="aw-expert-form">
@@ -694,17 +705,17 @@ export default function CampaignsOverviewPage() {
           <div className="aw-card-sub">This account&apos;s funding sources</div>
           <div className="lp-donut-wrap">
             <svg width="120" height="120" viewBox="0 0 42 42">
-              <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="#dadce0" strokeWidth={6}/>
-              <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="#1a73e8" strokeWidth={6} strokeDasharray="55 45" strokeDashoffset={25} transform="rotate(-90 21 21)"/>
-              <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="#34a853" strokeWidth={6} strokeDasharray="30 70" strokeDashoffset={-30} transform="rotate(-90 21 21)"/>
-              <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="#fbbc04" strokeWidth={6} strokeDasharray="15 85" strokeDashoffset={-60} transform="rotate(-90 21 21)"/>
-              <text x="21" y="20" textAnchor="middle" fontSize="6" fontFamily="Roboto" fill="#202124" fontWeight="500">₴28,450</text>
-              <text x="21" y="25" textAnchor="middle" fontSize="3.2" fontFamily="Roboto" fill="#5f6368">Total</text>
+              <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="var(--border-decorative)" strokeWidth={6}/>
+              <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="var(--chart-series-2)" strokeWidth={6} strokeDasharray="55 45" strokeDashoffset={25} transform="rotate(-90 21 21)"/>
+              <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="var(--chart-series-4)" strokeWidth={6} strokeDasharray="30 70" strokeDashoffset={-30} transform="rotate(-90 21 21)"/>
+              <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="var(--chart-series-3)" strokeWidth={6} strokeDasharray="15 85" strokeDashoffset={-60} transform="rotate(-90 21 21)"/>
+              <text x="21" y="20" textAnchor="middle" fontSize="6" fontFamily="Roboto" fill="var(--text-primary)" fontWeight="500">₴28,450</text>
+              <text x="21" y="25" textAnchor="middle" fontSize="3.2" fontFamily="Roboto" fill="var(--text-secondary)">Total</text>
             </svg>
             <div className="lp-donut-legend">
-              <div className="lp-donut-legend-row"><span className="sw" style={{ background: '#1a73e8' }} /><span className="lbl">Main Fund</span><span className="val">55%</span></div>
-              <div className="lp-donut-legend-row"><span className="sw" style={{ background: '#34a853' }} /><span className="lbl">Emergency Reserve</span><span className="val">30%</span></div>
-              <div className="lp-donut-legend-row"><span className="sw" style={{ background: '#fbbc04' }} /><span className="lbl">Test Budget</span><span className="val">15%</span></div>
+              <div className="lp-donut-legend-row"><span className="sw" style={{ background: 'var(--chart-series-2)' }} /><span className="lbl">Main Fund</span><span className="val">55%</span></div>
+              <div className="lp-donut-legend-row"><span className="sw" style={{ background: 'var(--chart-series-4)' }} /><span className="lbl">Emergency Reserve</span><span className="val">30%</span></div>
+              <div className="lp-donut-legend-row"><span className="sw" style={{ background: 'var(--chart-series-3)' }} /><span className="lbl">Test Budget</span><span className="val">15%</span></div>
             </div>
           </div>
           <div className="aw-card-footer">

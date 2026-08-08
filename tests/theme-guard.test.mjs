@@ -565,9 +565,10 @@ for (const file of files) {
 // Component chỉ được dùng Tier 2 (vai trò có hợp đồng). Chạm Tier 1 =
 // bypass hệ. globals.css là NƠI KHAI, được phép; tailwind.config.ts là
 // NƠI ÁNH XẠ, được phép.
-// FIX-R2 §2: mở rộng để bao gồm --data-cat-* / --data-seq-* / --data-div-*.
+// FIX-R2 §2 + §3 H1: mở rộng để bao gồm --data-cat/seq/heat/div-* + --console-*.
 // Component chart chỉ được dùng --chart-* (Tier 2), không chạm thẳng thang dữ liệu.
-const TIER1_RE = /var\(\s*(--(?:n|accent|good|bad|warn|info)-[0-9]+[a-z0-9-]*|--data-(?:cat|seq|div-neg|div-pos|div-neu)[0-9a-z-]*)\s*\)/g;
+// H1 (2026-08-08): +heat (10-bậc heatmap), +--console-{bg,fg} (dark UI scale).
+const TIER1_RE = /var\(\s*(--(?:n|accent|good|bad|warn|info)-[0-9]+[a-z0-9-]*|--data-(?:cat|seq|heat|div-neg|div-pos|div-neu)[0-9a-z-]*|--console-(?:bg|fg))\s*\)/g;
 const tier1Violations = [];
 const GLOBALS_REL = relative(ROOT, GLOBALS_CSS_PATH).replace(/\\/g, '/');
 const TAILWIND_CFG_REL = relative(ROOT, CONFIG_PATH).replace(/\\/g, '/');
@@ -843,7 +844,7 @@ if (process.env.DUMP_CHA_CON === '1') {
   console.log(`\n${TAG} DUMP cha-con pairs (${chaConDump.length}):`);
   for (const s of chaConDump) console.log(`  ${s}`);
 }
-console.log(`${TAG} rule §1c: cấm component chạm Tier 1 var(--n|accent|good|bad|warn|info)-N | --data-cat|seq|div-*)`);
+console.log(`${TAG} rule §1c: cấm component chạm Tier 1 var(--n|accent|good|bad|warn|info)-N | --data-cat|seq|heat|div-* | --console-bg|fg)`);
 console.log(`${TAG} rule contrast (§1d CSS): kiểm cặp bg+color CÙNG MỘT BLOCK trong .css. Lượt hai theo TIỀN TỐ selector.`);
 console.log(`${TAG}   same-block:  checked ${cssSameBlockChecked} · skipped-only-color ${cssSkippedOnlyColor} · skipped-only-bg ${cssSkippedOnlyBg}`);
 console.log(`${TAG}   prefix-pair: checked ${cssPrefixChecked} · skipped-no-prefix ${cssPrefixSkipped}`);

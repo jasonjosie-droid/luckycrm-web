@@ -641,15 +641,15 @@ export default function BulkGenerator() {
         )}
       </div>
 
-      {parsing && <ProgressBar label="Đang parse site..." done={parseProgress.done} total={parseProgress.total} color="#f59e0b" />}
-      {generating && <ProgressBar label="🤖 Đang tạo content AI..." done={genProgress.done} total={genProgress.total} color="#188038" />}
+      {parsing && <ProgressBar label="Đang parse site..." done={parseProgress.done} total={parseProgress.total} color="var(--badge-warn-bg)" />}
+      {generating && <ProgressBar label="🤖 Đang tạo content AI..." done={genProgress.done} total={genProgress.total} color="var(--action-primary-bg)" />}
 
       <div style={panel}>
         <div style={sectionTitle}>Danh sách domain ({rows.length})</div>
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, minWidth: 1200 }}>
             <thead>
-              <tr style={{ background: '#f5f7fb' }}>
+              <tr style={{ background: 'var(--surface-page)' }}>
                 <th style={th}><input type="checkbox" checked={rows.length > 0 && selectedCount === rows.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
                 <th style={th}>DOMAIN</th>
                 <th style={th}>LOẠI</th>
@@ -663,7 +663,7 @@ export default function BulkGenerator() {
             </thead>
             <tbody>
               {rows.length === 0 && (
-                <tr><td colSpan={9} style={{ padding: 20, textAlign: 'center', color: '#666' }}>Chưa có domain nào. Nhập ở ô trên và bấm &quot;+ Thêm domain&quot;.</td></tr>
+                <tr><td colSpan={9} style={{ padding: 20, textAlign: 'center', color: 'var(--text-secondary)' }}>Chưa có domain nào. Nhập ở ô trên và bấm &quot;+ Thêm domain&quot;.</td></tr>
               )}
               {rows.map((r) => (
                 <DomainRowLine
@@ -687,8 +687,8 @@ export default function BulkGenerator() {
 
       <div style={panel}>
         <div style={sectionTitle}>Log</div>
-        <div style={{ background: '#0b1120', color: '#7ee6a1', padding: 12, fontFamily: 'monospace', fontSize: 11, height: 260, overflow: 'auto', borderRadius: 6 }}>
-          {logs.length === 0 && <div style={{ color: '#4a5568' }}>Chưa có log.</div>}
+        <div style={{ background: 'var(--surface-console)', color: 'var(--text-on-console)', padding: 12, fontFamily: 'monospace', fontSize: 11, height: 260, overflow: 'auto', borderRadius: 6 }}>
+          {logs.length === 0 && <div style={{ color: 'var(--text-secondary)' }}>Chưa có log.</div>}
           {logs.map((l, i) => <div key={i}>{l}</div>)}
         </div>
       </div>
@@ -716,7 +716,7 @@ export default function BulkGenerator() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>{label}</span>
+      <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' }}>{label}</span>
       {children}
     </label>
   );
@@ -730,7 +730,7 @@ function ProgressBar({ label, done, total, color }: { label: string; done: numbe
         <strong>{label}</strong>
         <span style={muted}>{done}/{total} · {pct}%</span>
       </div>
-      <div style={{ height: 8, background: '#eee', borderRadius: 4, overflow: 'hidden' }}>
+      <div style={{ height: 8, background: 'var(--surface-raised)', borderRadius: 4, overflow: 'hidden' }}>
         <div style={{ height: '100%', width: `${pct}%`, background: color, transition: 'width 0.2s' }} />
       </div>
     </div>
@@ -739,12 +739,12 @@ function ProgressBar({ label, done, total, color }: { label: string; done: numbe
 
 function StatusBadge({ status, error }: { status: RowStatus; error?: string }) {
   const map: Record<RowStatus, { label: string; bg: string; fg: string }> = {
-    idle: { label: 'Chờ', bg: '#eef', fg: '#334' },
-    parsing: { label: '🔍 Parsing', bg: '#fef3c7', fg: '#92400e' },
-    parsed: { label: '📄 Parsed', bg: '#dcfce7', fg: '#166534' },
-    generating: { label: '🤖 Generating', bg: '#dbeafe', fg: '#1e40af' },
-    done: { label: '✅ Done', bg: '#e6f4ea', fg: '#0d5b2b' },
-    error: { label: '❌ Error', bg: '#fee2e2', fg: '#991b1b' },
+    idle: { label: 'Chờ', bg: 'var(--surface-raised)', fg: 'var(--text-primary)' },
+    parsing: { label: '🔍 Parsing', bg: 'var(--status-warn-bg)', fg: 'var(--status-warn-fg)' },
+    parsed: { label: '📄 Parsed', bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)' },
+    generating: { label: '🤖 Generating', bg: 'var(--action-quiet-bg)', fg: 'var(--action-quiet-fg)' },
+    done: { label: '✅ Done', bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)' },
+    error: { label: '❌ Error', bg: 'var(--status-bad-bg)', fg: 'var(--status-bad-fg)' },
   };
   const s = map[status];
   return <span title={error} style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{s.label}</span>;
@@ -799,23 +799,23 @@ function DomainRowLine({
     devices: !!(row.override.devicesMode && row.override.devicesMode !== 'default'),
   };
   return (
-    <tr style={{ borderBottom: '1px solid #eee', background: row.status === 'error' ? '#fef2f2' : 'transparent' }}>
+    <tr style={{ borderBottom: '1px solid var(--border-decorative)', background: row.status === 'error' ? 'var(--status-bad-bg)' : 'transparent' }}>
       <td style={td}><input type="checkbox" checked={row.selected} onChange={onToggle} /></td>
       <td style={{ ...td, fontWeight: 600 }}>
         <div>{row.domain}</div>
-        {row.site?.brand && <div style={{ fontSize: 11, color: '#0d5b2b', fontWeight: 500 }}>{row.site.brand}</div>}
+        {row.site?.brand && <div style={{ fontSize: 11, color: 'var(--status-good-fg)', fontWeight: 500 }}>{row.site.brand}</div>}
       </td>
       <td style={td}>
-        <select value={row.override.type || ''} onChange={(e) => onTypeChange(e.target.value)} style={{ padding: '4px 6px', border: '1px solid #d1d5db', borderRadius: 4, fontSize: 12, background: 'white' }}>
+        <select value={row.override.type || ''} onChange={(e) => onTypeChange(e.target.value)} style={{ padding: '4px 6px', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 12, background: 'var(--surface-panel)' }}>
           <option value="">— default —</option>
           {Object.entries(TYPE_SHORT_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </td>
       <td style={td}>
-        <div style={{ fontSize: 11, color: '#374151', fontFamily: 'monospace', maxWidth: 240, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={ref.full}>
+        <div style={{ fontSize: 11, color: 'var(--text-primary)', fontFamily: 'monospace', maxWidth: 240, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={ref.full}>
           {ref.full}
         </div>
-        <div style={{ marginTop: 3, display: 'inline-block', padding: '2px 6px', background: '#e6f4ea', color: '#0d5b2b', fontSize: 10, borderRadius: 3, fontFamily: 'monospace', border: '1px dashed #34a853' }} title={ref.short}>
+        <div style={{ marginTop: 3, display: 'inline-block', padding: '2px 6px', background: 'var(--status-good-bg)', color: 'var(--status-good-fg)', fontSize: 10, borderRadius: 3, fontFamily: 'monospace', border: '1px dashed var(--status-good-border)' }} title={ref.short}>
           {ref.short.length > 32 ? ref.short.slice(0, 32) + '…' : ref.short}
         </div>
       </td>
@@ -825,14 +825,14 @@ function DomainRowLine({
           <OverrideBadge letter="L" active={hasOverride.location} title={`Location: ${row.override.location || '(default)'}`} />
           <OverrideBadge letter="E" active={hasOverride.exclusion} title={`Exclusion: ${row.override.exclusion || '(default)'}`} />
           <OverrideBadge letter="D" active={hasOverride.devices} title={`Devices: ${row.override.devicesMode || 'default'}`} />
-          <button type="button" onClick={onEdit} style={{ marginLeft: 4, background: 'transparent', border: 0, color: '#188038', textDecoration: 'underline', cursor: 'pointer', fontSize: 12, padding: 0 }}>sửa</button>
+          <button type="button" onClick={onEdit} style={{ marginLeft: 4, background: 'transparent', border: 0, color: 'var(--link-fg)', textDecoration: 'underline', cursor: 'pointer', fontSize: 12, padding: 0 }}>sửa</button>
         </div>
       </td>
       <td style={td}>
         {sitelinksCount === null ? (
-          <span style={{ color: '#9ca3af', fontSize: 12 }}>—</span>
+          <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>—</span>
         ) : (
-          <span style={{ color: sitelinksCount >= sitelinksMax ? '#0d5b2b' : '#92400e', fontWeight: 600, fontSize: 12 }}>
+          <span style={{ color: sitelinksCount >= sitelinksMax ? 'var(--status-good-fg)' : 'var(--status-warn-fg)', fontWeight: 600, fontSize: 12 }}>
             {sitelinksCount}/{sitelinksMax} live
           </span>
         )}
@@ -840,17 +840,17 @@ function DomainRowLine({
       <td style={td}>
         {counts ? (
           <div style={{ display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: 12, color: '#374151' }}>
+            <span style={{ fontSize: 12, color: 'var(--text-primary)' }}>
               <strong>{counts.headlines}</strong>H · <strong>{counts.descriptions}</strong>D · <strong>{counts.callouts}</strong>C · <strong>{counts.keywords}</strong>K
             </span>
             {warningCount > 0 && (
-              <span title={row.warnings?.join('\n')} style={{ padding: '1px 6px', background: '#fef3c7', color: '#92400e', borderRadius: 3, fontSize: 10, fontWeight: 700 }}>
+              <span title={row.warnings?.join('\n')} style={{ padding: '1px 6px', background: 'var(--status-warn-bg)', color: 'var(--status-warn-fg)', borderRadius: 3, fontSize: 10, fontWeight: 700 }}>
                 ⚠ {warningCount}
               </span>
             )}
           </div>
         ) : (
-          <span style={{ color: '#9ca3af', fontSize: 12 }}>—</span>
+          <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>—</span>
         )}
       </td>
       <td style={td}><StatusBadge status={row.status} error={row.error} /></td>
@@ -869,9 +869,9 @@ function OverrideBadge({ letter, active, title }: { letter: string; active: bool
     <span title={title} style={{
       display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
       width: 20, height: 20, borderRadius: 3, fontSize: 11, fontWeight: 700,
-      background: active ? '#188038' : '#f3f4f6',
-      color: active ? 'white' : '#9ca3af',
-      border: active ? '1px solid #0d5b2b' : '1px solid #e5e7eb',
+      background: active ? 'var(--action-primary-bg)' : 'var(--surface-raised)',
+      color: active ? 'var(--action-primary-fg)' : 'var(--text-secondary)',
+      border: active ? '1px solid var(--action-primary-bg-hover)' : '1px solid var(--border-decorative)',
     }}>{letter}</span>
   );
 }
@@ -908,7 +908,7 @@ function EditModal({ row, onClose, onSaveOverride }: { row: DomainRow; onClose: 
                 </ul>
               </div>
               <div><strong>Keywords ({row.site.keywords?.length || 0}):</strong>
-                <div style={{ fontSize: 12, color: '#374151', marginTop: 4 }}>{row.site.keywords?.join(', ')}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-primary)', marginTop: 4 }}>{row.site.keywords?.join(', ')}</div>
               </div>
               {row.site.callouts && row.site.callouts.length > 0 && (
                 <div><strong>Callouts:</strong> {row.site.callouts.join(' · ')}</div>
@@ -937,7 +937,7 @@ function EditModal({ row, onClose, onSaveOverride }: { row: DomainRow; onClose: 
             </div>
           </>
         )}
-        {row.error && <div style={{ color: '#c00', marginTop: 12 }}>Error: {row.error}</div>}
+        {row.error && <div style={{ color: 'var(--status-bad-fg)', marginTop: 12 }}>Error: {row.error}</div>}
         {!row.site && !row.generated && !row.error && <div style={muted}>Chưa parse. Bấm Parse ở row để lấy site info.</div>}
 
         <div style={sectionTitle}>Config override cho row này</div>
@@ -1012,10 +1012,10 @@ function SamplesModal({
           <button type="button" onClick={onClose} style={btnSm}>✕</button>
         </div>
         <div style={{ display: 'flex', gap: 4, marginBottom: 12 }}>
-          <button type="button" onClick={() => setTab('physical')} style={{ ...btn, background: tab === 'physical' ? '#188038' : '#eee', color: tab === 'physical' ? 'white' : '#333' }}>PHYSICAL PRODUCT</button>
-          <button type="button" onClick={() => setTab('saas')} style={{ ...btn, background: tab === 'saas' ? '#188038' : '#eee', color: tab === 'saas' ? 'white' : '#333' }}>AI SAAS DIGITAL PRODUCT</button>
+          <button type="button" onClick={() => setTab('physical')} style={{ ...btn, background: tab === 'physical' ? 'var(--action-primary-bg)' : 'var(--surface-raised)', color: tab === 'physical' ? 'var(--action-primary-fg)' : 'var(--text-primary)' }}>PHYSICAL PRODUCT</button>
+          <button type="button" onClick={() => setTab('saas')} style={{ ...btn, background: tab === 'saas' ? 'var(--action-primary-bg)' : 'var(--surface-raised)', color: tab === 'saas' ? 'var(--action-primary-fg)' : 'var(--text-primary)' }}>AI SAAS DIGITAL PRODUCT</button>
         </div>
-        <div style={{ fontSize: 12, marginBottom: 6, color: '#374151' }}>Mỗi dòng 1 headline · dùng <strong>XXXX</strong> làm chỗ thay brand · mỗi dòng ≤ 30 ký tự</div>
+        <div style={{ fontSize: 12, marginBottom: 6, color: 'var(--text-primary)' }}>Mỗi dòng 1 headline · dùng <strong>XXXX</strong> làm chỗ thay brand · mỗi dòng ≤ 30 ký tự</div>
         <textarea
           value={currentText}
           onChange={(e) => setLocal({ ...local, [tab]: e.target.value })}
@@ -1024,7 +1024,7 @@ function SamplesModal({
           style={{ ...inp, fontFamily: 'monospace', fontSize: 13 }}
         />
         {invalid.length > 0 && (
-          <div style={{ background: '#fef2f2', color: '#991b1b', padding: 8, borderRadius: 4, marginTop: 8, fontSize: 12 }}>
+          <div style={{ background: 'var(--status-bad-bg)', color: 'var(--status-bad-fg)', padding: 8, borderRadius: 4, marginTop: 8, fontSize: 12 }}>
             ⚠ {invalid.length} dòng vượt 30 ký tự — sẽ bị cắt khi gen.
           </div>
         )}
@@ -1039,22 +1039,25 @@ function SamplesModal({
 
 const pageWrap: React.CSSProperties = { padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 };
 const topRow: React.CSSProperties = { display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' };
-const panel: React.CSSProperties = { background: 'white', border: '1px solid #e5e7eb', borderRadius: 8, padding: 16 };
-const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 700, marginBottom: 10, color: '#0d5b2b', textTransform: 'uppercase', letterSpacing: 0.5 };
+const panel: React.CSSProperties = { background: 'var(--surface-panel)', border: '1px solid var(--border-decorative)', borderRadius: 8, padding: 16 };
+const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 700, marginBottom: 10, color: 'var(--action-quiet-fg)', textTransform: 'uppercase', letterSpacing: 0.5 };
 const configGrid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 };
-const inp: React.CSSProperties = { padding: '6px 8px', border: '1px solid #d1d5db', borderRadius: 4, fontSize: 13, width: '100%' };
-const btn: React.CSSProperties = { padding: '8px 14px', background: '#f3f4f6', color: '#111', border: '1px solid #d1d5db', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500 };
-const btnPrimary: React.CSSProperties = { ...btn, background: '#188038', color: 'white', border: '1px solid #0d5b2b' };
-const btnDanger: React.CSSProperties = { ...btn, background: '#dc2626', color: 'white', border: '1px solid #991b1b' };
+// FIX-R2 §3 apply (2026-08-08) · style constants → Tier 2 role tokens.
+// G1: btnPrimary/miniBtnPrimary bg=action-primary-bg, border=action-primary-bg-hover.
+// G4: miniBtnWarn border=badge-warn-bg-hover.
+const inp: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 13, width: '100%' };
+const btn: React.CSSProperties = { padding: '8px 14px', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500 };
+const btnPrimary: React.CSSProperties = { ...btn, background: 'var(--action-primary-bg)', color: 'var(--action-primary-fg)', border: '1px solid var(--action-primary-bg-hover)' };
+const btnDanger: React.CSSProperties = { ...btn, background: 'var(--badge-bad-bg)', color: 'var(--badge-fg)', border: '1px solid var(--badge-bad-bg-hover)' };
 const btnSm: React.CSSProperties = { ...btn, padding: '4px 8px', fontSize: 12 };
-const btnLink: React.CSSProperties = { background: 'transparent', border: 0, color: '#188038', textDecoration: 'underline', padding: 4 };
-const muted: React.CSSProperties = { color: '#6b7280', fontSize: 12 };
+const btnLink: React.CSSProperties = { background: 'transparent', border: 0, color: 'var(--link-fg)', textDecoration: 'underline', padding: 4 };
+const muted: React.CSSProperties = { color: 'var(--text-secondary)', fontSize: 12 };
 const checkLabel: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer' };
-const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: '#374151' };
+const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' };
 const td: React.CSSProperties = { padding: '6px', verticalAlign: 'middle' };
 const modalOverlay: React.CSSProperties = { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 };
-const modalBox: React.CSSProperties = { background: 'white', borderRadius: 8, padding: 20, maxWidth: 640, width: '100%', maxHeight: '85vh', overflow: 'auto' };
-const miniBtn: React.CSSProperties = { padding: '3px 8px', margin: '0 2px', background: '#f3f4f6', color: '#111', border: '1px solid #d1d5db', borderRadius: 3, cursor: 'pointer', fontSize: 11, fontWeight: 600 };
-const miniBtnPrimary: React.CSSProperties = { ...miniBtn, background: '#188038', color: 'white', border: '1px solid #0d5b2b' };
-const miniBtnWarn: React.CSSProperties = { ...miniBtn, background: '#f59e0b', color: 'white', border: '1px solid #b45309' };
-const miniBtnDanger: React.CSSProperties = { ...miniBtn, background: '#dc2626', color: 'white', border: '1px solid #991b1b' };
+const modalBox: React.CSSProperties = { background: 'var(--surface-panel)', borderRadius: 8, padding: 20, maxWidth: 640, width: '100%', maxHeight: '85vh', overflow: 'auto' };
+const miniBtn: React.CSSProperties = { padding: '3px 8px', margin: '0 2px', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 3, cursor: 'pointer', fontSize: 11, fontWeight: 600 };
+const miniBtnPrimary: React.CSSProperties = { ...miniBtn, background: 'var(--action-primary-bg)', color: 'var(--action-primary-fg)', border: '1px solid var(--action-primary-bg-hover)' };
+const miniBtnWarn: React.CSSProperties = { ...miniBtn, background: 'var(--badge-warn-bg)', color: 'var(--badge-fg)', border: '1px solid var(--badge-warn-bg-hover)' };
+const miniBtnDanger: React.CSSProperties = { ...miniBtn, background: 'var(--badge-bad-bg)', color: 'var(--badge-fg)', border: '1px solid var(--badge-bad-bg-hover)' };
