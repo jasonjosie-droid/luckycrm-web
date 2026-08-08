@@ -808,7 +808,7 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
   const visibleCids = cids.length ? cids : null;
   const [
     commissionCur, commissionPrev,
-    expenseCur,
+    expenseCur, expensePrev,
     monthly,
     topProjects,
     alerts,
@@ -818,6 +818,11 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     queryCommissionForPeriod(ctx, ctx.range, visibleCids),
     queryCommissionForPeriod(ctx, ctx.prev, visibleCids),
     queryExpenseTotals(ctx, ctx.range),
+    // FIX-E-d (2026-08-08) · hoist expensePrev vô điều kiện. Trước FIX-E-d:
+    // await lẻ trong `if (ctx.compare)` ⇒ +1 round-trip DB (~50-100ms) khi
+    // ?cmp=1. Song song hoá = wall-clock không tăng. Nguồn duy nhất cho
+    // opCostPrevUsd → dùng ở netProfitPrev (:945 sau đổi) + compareBlock.
+    queryExpenseTotals(ctx, ctx.prev),
     queryMonthlyPL(ctx, visibleCids),
     queryTopProjects(ctx),
     queryAlertsSummary(visibleCids),
@@ -896,6 +901,11 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
   const commissionReceivedUsd = commissionCur.reduce((s, r) => s + commissionRowUsdReceived(r), 0);
   const gatewayFeeSum = commissionCur.reduce((s, r) => s + gatewayFeeUsd(r), 0);
   const opCostUsd = expenseCur.reduce((s, r) => s + expenseRowUsd(r), 0);
+  // FIX-E-d (2026-08-08) · compute vô điều kiện. Trước FIX-E-d: chỉ compute
+  // trong compareBlock (:1058) ⇒ netProfitPrev không có `opCostPrev` để trừ ⇒
+  // opCost triệt tiêu (cùng số 2 vế) ⇒ Δ bỏ qua ΔopCost. Sau: dùng ở
+  // netProfitPrev + compareBlock — 1 nguồn duy nhất (wiring-guard).
+  const opCostPrevUsd = expensePrev.reduce((s, r) => s + expenseRowUsd(r), 0);
   const commissionPrevUsd = commissionPrev.reduce((s, r) => s + commissionRowUsd(r), 0);
 
   const dataHealth: DataHealth = {
@@ -939,10 +949,24 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
   // Ads and Pay became independent sources (PLAN §3 BUG-2).
   const roi1Avg = budget.totalPayUsd > 0 ? commissionUsd / budget.totalPayUsd : 0;
 
+  // FIX-E-d (2026-08-08) · netProfitPrev dùng opCostPrevUsd (đã compute vô
+  // điều kiện ở :898-b). Trạng thái Δ delta30dUsd SAU FIX-E-d:
+  //   Δ = netProfitUsd − netProfitPrev
+  //     = (commUsd − commPrev) − (gwFeeCur − gwFeePrev) − (opCostCur − opCostPrev)
+  //     = Δcomm − ΔgwFee − ΔopCost
+  // ⇒ Δ giờ phản ánh cả 3 biến động THEO KỲ (commission, gateway fee, opCost).
+  //
+  // `budget.totalPayUsd` VẪN xuất hiện ở cả 2 vế cùng số → triệt tiêu. Đây là
+  // XẤP XỈ CÓ CHỦ Ý: nguồn `GoogleAdsAccount.paymentsTotalUsd` (:838) là
+  // snapshot LUỸ KẾ frozen — không có `totalPayPrev`. Δ ngầm giả định
+  // ΔtotalPay = 0. Gỡ được khi có bảng lịch sử tiền (cockpit project).
+  //
+  // 🟥 KHÔNG đổi `- budget.totalPayUsd` thành `- totalPayPrevUsd` mà không có
+  // nguồn thật → sẽ pha một số hạng không định nghĩa được vào Δ (vi phạm §5).
   const netProfitPrev = commissionPrevUsd
     - commissionPrev.reduce((s, r) => s + gatewayFeeUsd(r), 0)
     - budget.totalPayUsd
-    - opCostUsd;
+    - opCostPrevUsd;
   const netProfitDeltaUsd = roi.netProfitUsd - netProfitPrev;
 
   // W13 expense breakdown
@@ -1051,11 +1075,12 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
   // compute từ commissionPrev + expensePrev + budget.
   let compareBlock: DashboardV1Payload['compare'];
   if (ctx.compare) {
-    const expensePrev = await queryExpenseTotals(ctx, ctx.prev);
+    // FIX-E-d (2026-08-08) · expensePrev + opCostPrevUsd đã hoist lên Promise.all
+    // (:812) + compute vô điều kiện (:898-b). Dùng lại — KHÔNG await/compute
+    // trùng (wiring-guard: 1 nguồn duy nhất, 2 nguồn cùng nghĩa sẽ drift).
     const commissionEarnedPrevUsd = commissionPrev.reduce((s, r) => s + commissionRowUsdPending(r), 0);
     const commissionReceivedPrevUsd = commissionPrev.reduce((s, r) => s + commissionRowUsdReceived(r), 0);
     const gatewayFeePrevUsd = commissionPrev.reduce((s, r) => s + gatewayFeeUsd(r), 0);
-    const opCostPrevUsd = expensePrev.reduce((s, r) => s + expenseRowUsd(r), 0);
     // FIX-D (2026-08-07): mẫu số roiPrev vẫn dùng netCost/totalPay LUỸ KẾ
     // (cumulative frozen — không có prev-snapshot), giống mẫu số của kỳ hiện
     // tại. Δ giữa compare.roi* và money.roi* phản ánh Δ TỬ SỐ (commission kỳ

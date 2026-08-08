@@ -33,14 +33,16 @@ function buildPayload(ctx) {
     netProfit,               // roi.netProfitUsd
     gatewayFeePrev,
     totalPay,                // budget.totalPayUsd cumulative
-    opCost,                  // opCostUsd kỳ hiện tại (bug legacy giữ)
+    opCost,                  // opCostUsd kỳ hiện tại
+    opCostPrev,              // FIX-E-d · opCostPrevUsd (mặc định = opCost để test cũ không vỡ)
     activeCid,
     totalAdsUsd,
     compare,                 // ctx.compare
   } = ctx;
+  const opCostPrevResolved = opCostPrev !== undefined ? opCostPrev : opCost;
 
-  // fetch-data.ts:942
-  const netProfitPrev = commissionPrevUsd - gatewayFeePrev - totalPay - opCost;
+  // fetch-data.ts:942-945 SAU FIX-E-d · dùng opCostPrev thay opCost
+  const netProfitPrev = commissionPrevUsd - gatewayFeePrev - totalPay - opCostPrevResolved;
   // :944
   const netProfitDeltaUsd = netProfit - netProfitPrev;
   // :933
@@ -170,55 +172,74 @@ console.log('\n▶ [7] FIX-E · W5 prevNetProfitUsd LUÔN null (kể cả compar
 {
   const p = buildPayload({ ...baseCtx, compare: true });
   eq(p.hero.w5.prevNetProfitUsd, null,
-    'prevNetProfitUsd = null cả khi compare=true (netProfitPrev trộn 3 hệ, cấm phơi tuyệt đối)');
-  // Δ hero vẫn phải đúng (delta30dUsd không phụ thuộc prev field UI)
-  const netProfitPrev = 700 - 10 - 800 - 20; // = -130 (số học nội bộ, không xuất ra UI)
+    'prevNetProfitUsd = null cả khi compare=true (netProfitPrev vẫn trộn totalPay LUỸ KẾ, cấm phơi)');
+  // Δ hero vẫn compute đúng (baseCtx opCostPrev vắng → default = opCost 20)
+  const netProfitPrev = 700 - 10 - 800 - 20; // opCostPrev = opCost = 20 → −130
   const expectedDelta = 200 - netProfitPrev; // = 330
   eq(p.hero.w5.delta30dUsd, expectedDelta,
-    'delta30dUsd vẫn compute đúng (không đụng công thức)');
+    'delta30dUsd compute đúng khi opCostPrev = opCostCur (baseCtx default)');
 }
 
-console.log('\n▶ [7b] FIX-E · CANON §5 · đại số triệt tiêu (kiểm trên MIRROR)');
+console.log('\n▶ [7b] FIX-E-d · CANON §5 · totalPay triệt tiêu; opCost KHÔNG (đã vào Δ)');
 {
-  // 🟥 CHÚ Ý (FIX-E-b): [7b] canh đại số trên MIRROR buildPayload trong file
-  //   này — KHÔNG canh được source thực ở fetch-data.ts. Nếu phiên sau sửa
-  //   fetch-data.ts:945 `opCostUsd → opCostPrevUsd` thì mirror không đổi ⇒
-  //   [7b] vẫn xanh giả. Pin nguồn code THẬT ở [7c] (netProfitPrev) và [7d]
-  //   (compute-metrics netProfitUsd) mới là chốt chặn thật.
+  // 🟥 CHÚ Ý: [7b] canh đại số trên MIRROR buildPayload — KHÔNG canh source
+  //   thực fetch-data.ts. Pin nguồn code thật ở [7c] (netProfitPrev) và [7d]
+  //   (compute-metrics netProfitUsd).
   //
-  // 2 kịch bản CÙNG commission/gwFee (cur + prev) nhưng KHÁC totalPay và
-  // opCost ⇒ delta30dUsd PHẢI BẰNG NHAU. Xác nhận đại số triệt tiêu đúng
-  // với mock công thức trong file test.
+  // Sau FIX-E-d, công thức mirror khớp source:
+  //   netProfitPrev = commissionPrev − gwFeePrev − totalPay(cumul) − opCostPrev
+  //   Δ = (commUsd − commPrev) − (gwFeeCur − gwFeePrev) − (opCostCur − opCostPrev)
+  //     = Δcomm − ΔgwFee − ΔopCost
+  //
+  // Ca A (totalPay TRIỆT TIÊU) — 2 kịch bản khác totalPay nhưng cùng comm/
+  // gwFee/opCostCur/opCostPrev ⇒ Δ BẰNG NHAU (chứng minh totalPay ra khỏi Δ).
   const gwFeeCur = 15;
-  const s1 = buildPayload({
+  const A1 = buildPayload({
     ...baseCtx, compare: true,
     commissionUsd: 1000, commissionPrevUsd: 700, gatewayFeePrev: 10,
-    totalPay: 800, opCost: 20,
+    totalPay: 800, opCost: 20, opCostPrev: 20,
     netProfit: 1000 - 800 - gwFeeCur - 20, // = 165
   });
-  const s2 = buildPayload({
+  const A2 = buildPayload({
     ...baseCtx, compare: true,
     commissionUsd: 1000, commissionPrevUsd: 700, gatewayFeePrev: 10,
-    totalPay: 12345, opCost: 9876,
-    netProfit: 1000 - 12345 - gwFeeCur - 9876, // = -21236
+    totalPay: 12345, opCost: 20, opCostPrev: 20,        // ← khác totalPay, giữ opCost
+    netProfit: 1000 - 12345 - gwFeeCur - 20, // = -11380
   });
-  // netProfitPrev cùng công thức mirror: commissionPrev - gwFeePrev - totalPay - opCost
-  // s1: 700 - 10 - 800 - 20 = -130 ⇒ Δ = 165 - (-130) = 295
-  // s2: 700 - 10 - 12345 - 9876 = -21531 ⇒ Δ = -21236 - (-21531) = 295
-  // ⇒ totalPay + opCost triệt tiêu, Δ bằng nhau bất chấp
-  eq(s1.hero.w5.delta30dUsd, s2.hero.w5.delta30dUsd,
-    `Δ triệt tiêu: totalPay+opCost khác nhau (s1:800,20 vs s2:12345,9876) → delta30dUsd giữ nguyên = ${s1.hero.w5.delta30dUsd}`);
-  // Sanity: Δ = (commissionUsd - gwFeeCur) - (commissionPrev - gwFeePrev)
-  //       = (1000 - 15) - (700 - 10) = 985 - 690 = 295
-  eq(s1.hero.w5.delta30dUsd, 295,
-    'Δ = (commissionUsd − gwFeeCur) − (commissionPrev − gwFeePrev) = 985 − 690 = 295');
+  eq(A1.hero.w5.delta30dUsd, A2.hero.w5.delta30dUsd,
+    `Ca A · totalPay triệt tiêu (800 vs 12345, cùng opCost) → Δ giữ nguyên = ${A1.hero.w5.delta30dUsd}`);
+  // Sanity: Δ = (1000−15) − (700−10) − (20−20) = 985 − 690 − 0 = 295
+  eq(A1.hero.w5.delta30dUsd, 295, 'Ca A · Δ = Δcomm − ΔgwFee − ΔopCost = 985 − 690 − 0 = 295');
+
+  // Ca B (opCost KHÔNG triệt tiêu — chứng minh ΔopCost đã vào Δ) — 2 kịch bản
+  // CÙNG comm/gwFee/totalPay nhưng KHÁC opCost/opCostPrev ⇒ Δ PHẢI KHÁC NHAU.
+  const B1 = buildPayload({
+    ...baseCtx, compare: true,
+    commissionUsd: 1000, commissionPrevUsd: 700, gatewayFeePrev: 10,
+    totalPay: 800, opCost: 20, opCostPrev: 20,           // ΔopCost = 0
+    netProfit: 1000 - 800 - gwFeeCur - 20, // = 165
+  });
+  const B2 = buildPayload({
+    ...baseCtx, compare: true,
+    commissionUsd: 1000, commissionPrevUsd: 700, gatewayFeePrev: 10,
+    totalPay: 800, opCost: 50, opCostPrev: 20,           // ΔopCost = 30
+    netProfit: 1000 - 800 - gwFeeCur - 50, // = 135
+  });
+  // B1: netProfitPrev = 700−10−800−20 = −130; Δ = 165 − (−130) = 295
+  // B2: netProfitPrev = 700−10−800−20 = −130; Δ = 135 − (−130) = 265
+  truthy(B1.hero.w5.delta30dUsd !== B2.hero.w5.delta30dUsd,
+    `Ca B · opCost KHÔNG triệt tiêu (opCostCur 20→50, opCostPrev cùng 20) → Δ khác nhau: ${B1.hero.w5.delta30dUsd} vs ${B2.hero.w5.delta30dUsd}`);
+  eq(B2.hero.w5.delta30dUsd, B1.hero.w5.delta30dUsd - 30,
+    'Ca B · Δ(B2) = Δ(B1) − ΔopCost = 295 − 30 = 265 (ΔopCost đã vào Δ đúng dấu)');
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-// FIX-E-b (2026-08-08) · pin nguồn code THẬT. [7b] chạy trên mirror ⇒ không
-// bắt được đổi ở fetch-data.ts. [7c] đọc biểu thức netProfitPrev tại nguồn
-// và assert 3 điều kiện triệt tiêu; đổi 1 số hạng = fail có thông điệp dẫn.
-console.log('\n▶ [7c] FIX-E-b · pin nguồn netProfitPrev (fetch-data.ts) chống phá triệt tiêu Δ');
+// FIX-E-d (2026-08-08) · pin nguồn code THẬT sau khi nối ΔopCost vào Δ.
+// Đảo assertion so với FIX-E-b: netProfitPrev PHẢI dùng `opCostPrevUsd`
+// (không phải `opCostUsd`). Reviewer FIX-E-b defer nhầm cả opCost lẫn
+// totalPay — sửa lại: opCost đã có dữ liệu (Expense.date), totalPay còn
+// defer vì cần bảng lịch sử tiền (cockpit).
+console.log('\n▶ [7c] FIX-E-d · pin nguồn netProfitPrev — totalPay triệt tiêu, opCostPrev đã vào Δ');
 {
   const fs = await import('node:fs');
   const path = await import('node:path');
@@ -228,9 +249,13 @@ console.log('\n▶ [7c] FIX-E-b · pin nguồn netProfitPrev (fetch-data.ts) ch�
   );
   // Bắt nguyên khối `const netProfitPrev = ... ;` cross-line (đến `;` đầu tiên).
   const block = src.match(/const\s+netProfitPrev\s*=\s*([\s\S]*?);/);
-  const gate = 'netProfitPrev đổi số hạng. Δ delta30dUsd dựa vào totalPayUsd/opCostUsd '
-    + 'TRIỆT TIÊU cùng số ở 2 vế. Sửa lẻ 1 trong 2 = PHÁ Δ đang đúng. '
-    + 'Xem PLAN §8.4b trước khi đổi.';
+  const gate = 'netProfitPrev đổi số hạng. '
+    + '• `budget.totalPayUsd` PHẢI giữ ở cả 2 vế — nó là snapshot LUỸ KẾ, '
+    + 'không có totalPayPrev. Bỏ/đổi lẻ ⇒ vỡ triệt tiêu ⇒ Δ vô nghĩa. Chỉ '
+    + 'gỡ được khi có bảng lịch sử tiền (project-cockpit). '
+    + '• `opCostPrevUsd` PHẢI giữ — quay về opCostUsd sẽ làm Δ bỏ qua biến '
+    + 'động chi phí vận hành (lỗi đã sửa ở FIX-E-d). '
+    + 'Xem PLAN §8.4b.';
   if (!block) {
     bad(`không tìm thấy khối netProfitPrev trong fetch-data.ts — ${gate}`);
   } else {
@@ -239,17 +264,19 @@ console.log('\n▶ [7c] FIX-E-b · pin nguồn netProfitPrev (fetch-data.ts) ch�
     const startsWithCommissionPrev = /^\s*commissionPrevUsd\b/.test(expr);
     truthy(startsWithCommissionPrev,
       `netProfitPrev bắt đầu bằng commissionPrevUsd — ${startsWithCommissionPrev ? 'OK' : gate}`);
-    // (2) có `- budget.totalPayUsd`
+    // (2) có `- budget.totalPayUsd` — VẪN triệt tiêu vì không có totalPayPrev
     const hasTotalPay = /-\s*budget\.totalPayUsd\b/.test(expr);
     truthy(hasTotalPay,
-      `netProfitPrev có "- budget.totalPayUsd" — ${hasTotalPay ? 'OK' : gate}`);
-    // (3) có `- opCostUsd` và KHÔNG có `opCostPrevUsd` trong CÙNG biểu thức
-    const hasOpCostCur = /-\s*opCostUsd\b/.test(expr);
-    const hasOpCostPrev = /opCostPrevUsd/.test(expr);
-    truthy(hasOpCostCur,
-      `netProfitPrev có "- opCostUsd" (kỳ hiện tại) — ${hasOpCostCur ? 'OK' : gate}`);
-    truthy(!hasOpCostPrev,
-      `netProfitPrev KHÔNG chứa opCostPrevUsd — ${!hasOpCostPrev ? 'OK' : gate}`);
+      `netProfitPrev có "- budget.totalPayUsd" (LUỸ KẾ · triệt tiêu) — ${hasTotalPay ? 'OK' : gate}`);
+    // (3) FIX-E-d ĐẢO: PHẢI có `- opCostPrevUsd`, KHÔNG được có `- opCostUsd`
+    //     đứng độc lập (word-boundary). `opCostPrevUsd` chứa substring
+    //     "opCostUsd" ⇒ regex chống nhầm dùng negative-lookahead \s|$.
+    const hasOpCostPrev = /-\s*opCostPrevUsd\b/.test(expr);
+    const hasOpCostCurStandalone = /-\s*opCostUsd\b(?!\w)/.test(expr) && !/opCostPrevUsd/.test(expr);
+    truthy(hasOpCostPrev,
+      `netProfitPrev có "- opCostPrevUsd" (FIX-E-d · ΔopCost vào Δ) — ${hasOpCostPrev ? 'OK' : gate}`);
+    truthy(!hasOpCostCurStandalone,
+      `netProfitPrev KHÔNG dùng "- opCostUsd" độc lập (đảo FIX-E-b · pin sai đã sửa) — ${!hasOpCostCurStandalone ? 'OK' : gate}`);
   }
 }
 
