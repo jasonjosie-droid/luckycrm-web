@@ -50,13 +50,13 @@ function WaterfallBlock({ title, steps }: { title: string; steps: readonly Step[
   const scale = (midY - 20) / maxAbs;
 
   return (
-    <div className="rounded-xl border border-dash-border bg-dash-panel p-4 overflow-x-auto">
-      <div className="text-sm font-semibold text-dash-ink-strong mb-2">{title}</div>
+    <div className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
+      <div className="text-sm font-semibold text-primary mb-2">{title}</div>
       <div className="min-w-[480px]">
         <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${title} waterfall chart`} className="w-full h-auto">
           <title>{title}</title>
           <desc>Waterfall chart broken down into commission and subtractions.</desc>
-          <line x1={0} x2={w} y1={midY} y2={midY} stroke="currentColor" className="text-dash-border" strokeDasharray="2,2" />
+          <line x1={0} x2={w} y1={midY} y2={midY} stroke="currentColor" className="text-decorative" strokeDasharray="2,2" />
           {steps.map((s, i) => {
             const x = gap + i * (barW + gap);
             const barH = Math.abs(s.delta) * scale;
@@ -74,7 +74,7 @@ function WaterfallBlock({ title, steps }: { title: string; steps: readonly Step[
                   x={x + barW / 2}
                   y={h - 6}
                   textAnchor="middle"
-                  className="fill-dash-muted"
+                  className="fill-secondary"
                   fontSize={10}
                 >
                   {s.label}
@@ -83,7 +83,7 @@ function WaterfallBlock({ title, steps }: { title: string; steps: readonly Step[
                   x={x + barW / 2}
                   y={s.delta >= 0 ? y - 4 : y + barH + 12}
                   textAnchor="middle"
-                  className="fill-dash-ink-strong"
+                  className="fill-primary"
                   fontSize={10}
                   fontWeight={600}
                 >

@@ -59,7 +59,7 @@ export default function CurrencyCell({ native, usd, currency, serverMode }: Prop
     return (
       <>
         <td className="tabular-nums text-right px-2 py-1.5">{fmtNative(native ?? null, currency)}</td>
-        <td className="tabular-nums text-right px-2 py-1.5 text-dash-muted">{fmtUsd(usd ?? null)}</td>
+        <td className="tabular-nums text-right px-2 py-1.5 text-secondary">{fmtUsd(usd ?? null)}</td>
       </>
     );
   }

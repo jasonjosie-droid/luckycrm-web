@@ -90,7 +90,7 @@ export default function ProfileReviewClient({ items, allProfiles }: { items: Ite
           </div>
           <div className="space-y-2">
             {item.candidates.map((c) => (
-              <div key={c.linkId} className="flex items-center gap-3 p-2 rounded" style={{ background: 'var(--bg-alt, #fafafa)' }}>
+              <div key={c.linkId} className="flex items-center gap-3 p-2 rounded" style={{ background: 'var(--bg-alt, var(--surface-raised))' }}>
                 <div className="flex-1">
                   <div className="font-medium">{c.profileName}</div>
                   <div className="muted text-xs">

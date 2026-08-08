@@ -23,13 +23,13 @@ export default function DataHealthBanner({ staleCount }: { staleCount: number })
       <div className="flex items-center gap-2 text-status-warn-fg">
         <span aria-hidden>⚠</span>
         <span>
-          <strong className="text-dash-ink-strong">{staleCount}</strong>{' '}
+          <strong className="text-primary">{staleCount}</strong>{' '}
           CID chưa close-book &gt; 7 ngày · số liệu có thể lệch.
         </span>
       </div>
       <Link
         href="/accounts?filter=stale"
-        className="text-dash-accent hover:text-dash-accent-2 underline underline-offset-2 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent rounded"
+        className="text-link hover:text-action-primary-hover underline underline-offset-2 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded"
       >
         Xem chi tiết →
       </Link>

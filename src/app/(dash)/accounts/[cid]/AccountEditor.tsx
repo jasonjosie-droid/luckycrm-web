@@ -67,7 +67,7 @@ export default function AccountEditor({
       {canWrite && (
         <div className="flex items-center gap-3 mt-4">
           <button className="lp-btn lp-btn-primary" onClick={save} disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu'}</button>
-          {msg && <span className="text-xs" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</span>}
+          {msg && <span className="text-xs" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</span>}
         </div>
       )}
     </div>

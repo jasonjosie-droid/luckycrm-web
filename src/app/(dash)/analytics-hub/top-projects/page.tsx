@@ -60,20 +60,20 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
     <div className="space-y-4">
       <TrackPageView action="analytics-hub.top-projects.view" />
 
-      <section className="rounded-xl border border-dash-border bg-dash-panel p-5">
-        <div className="text-xs text-dash-muted uppercase tracking-wide">
+      <section className="rounded-xl border border-decorative bg-surface-panel p-5">
+        <div className="text-xs text-secondary uppercase tracking-wide">
           Top Projects · Mode {w11.mode === 'DETAIL_REF' ? 'DETAIL (per-ref)' : 'AGGREGATE (per-domain)'}
         </div>
-        <div className="mt-2 text-sm text-dash-muted">
+        <div className="mt-2 text-sm text-secondary">
           Toggle mode qua URL: <code>?tp_mode=agg</code> hoặc <code>?tp_mode=detail</code>.
           Aggregate luôn USD (H2).
         </div>
       </section>
 
-      <section className="rounded-xl border border-dash-border bg-dash-panel p-4 overflow-x-auto">
+      <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="border-b border-dash-border text-dash-muted text-xs uppercase tracking-wide">
+            <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               <th className="text-left px-2 py-2">Domain</th>
               <th className="text-left px-2 py-2">RefCodes</th>
               <th className="text-right px-2 py-2">Commission (USD)</th>
@@ -85,22 +85,22 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
           </thead>
           <tbody>
             {paged.map((r) => (
-              <tr key={r.key} className="border-b border-dash-border last:border-0">
+              <tr key={r.key} className="border-b border-decorative last:border-0">
                 <td className="text-left px-2 py-1.5">{r.landingDomain}</td>
-                <td className="text-left px-2 py-1.5 text-[11px] text-dash-muted">{r.refCodes.slice(0, 3).join(', ')}{r.refCodes.length > 3 ? ` +${r.refCodes.length - 3}` : ''}</td>
+                <td className="text-left px-2 py-1.5 text-[11px] text-secondary">{r.refCodes.slice(0, 3).join(', ')}{r.refCodes.length > 3 ? ` +${r.refCodes.length - 3}` : ''}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.commissionUsd)}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.totalPayUsd)}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.totalAdsUsd)}</td>
                 {/* L-2c · r.roi1 + r.pnlUsd nullable at payload boundary; page
                      is LEADER-gated so values are numeric here, coalesce for TS. */}
                 <td className="text-right px-2 py-1.5 tabular-nums">{((r.roi1 ?? 0) * 100).toFixed(2)}%</td>
-                <td className={`text-right px-2 py-1.5 tabular-nums font-semibold ${(r.pnlUsd ?? 0) >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                <td className={`text-right px-2 py-1.5 tabular-nums font-semibold ${(r.pnlUsd ?? 0) >= 0 ? 'text-status-good-line' : 'text-status-bad-line'}`}>
                   {fmtUsd(r.pnlUsd)}
                 </td>
               </tr>
             ))}
             {paged.length === 0 ? (
-              <tr><td colSpan={7} className="text-center px-2 py-6 text-dash-muted italic">Chưa có project trong scope.</td></tr>
+              <tr><td colSpan={7} className="text-center px-2 py-6 text-secondary italic">Chưa có project trong scope.</td></tr>
             ) : null}
           </tbody>
         </table>

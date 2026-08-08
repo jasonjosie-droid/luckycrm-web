@@ -58,7 +58,7 @@ export default function DepartmentsClient({ initial, canWrite }: { initial: Dept
           </div>
           <div className="flex items-center gap-3 mt-3">
             <button className="lp-btn lp-btn-primary" onClick={add}>Thêm</button>
-            {msg && <span className="text-xs" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</span>}
+            {msg && <span className="text-xs" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</span>}
           </div>
         </div>
       )}
@@ -80,7 +80,7 @@ export default function DepartmentsClient({ initial, canWrite }: { initial: Dept
                   ) : d.roleDefault}
                 </td>
                 <td className="text-center">{d._count.employees}</td>
-                <td><span className="text-xs font-semibold" style={{ color: d.status === 'ACTIVE' ? '#16a34a' : '#dc2626' }}>{d.status}</span></td>
+                <td><span className="text-xs font-semibold" style={{ color: d.status === 'ACTIVE' ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{d.status}</span></td>
                 {canWrite && (
                   <td>
                     <div className="flex gap-1">
@@ -88,7 +88,7 @@ export default function DepartmentsClient({ initial, canWrite }: { initial: Dept
                         onClick={() => update(d, { status: d.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE' })}>
                         {d.status === 'ACTIVE' ? 'Disable' : 'Active'}
                       </button>
-                      <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => del(d)}>Xoá</button>
+                      <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => del(d)}>Xoá</button>
                     </div>
                   </td>
                 )}

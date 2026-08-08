@@ -11,10 +11,10 @@ type Notif = {
 };
 
 const SEV_COLORS: Record<string, { bg: string; fg: string }> = {
-  INFO:   { bg: '#f4f4f5', fg: '#6b7280' },
-  WATCH:  { bg: '#fff7ed', fg: '#9a3412' },
-  ACTION: { bg: '#fee2e2', fg: '#dc2626' },
-  URGENT: { bg: '#fee2e2', fg: '#991b1b' },
+  INFO:   { bg: 'var(--surface-raised)', fg: 'var(--text-secondary)' },
+  WATCH:  { bg: 'var(--status-warn-bg)', fg: 'var(--status-warn-fg)' },
+  ACTION: { bg: 'var(--status-bad-bg)', fg: 'var(--badge-bad-bg)' },
+  URGENT: { bg: 'var(--status-bad-bg)', fg: 'var(--status-bad-fg)' },
 };
 
 const KIND_ICONS: Record<string, string> = { ALERT: '🚨', MENTION: '💬', REPORT: '📊', SYSTEM: 'ℹ️' };
@@ -81,7 +81,7 @@ export default function NotificationsClient({ initial, email, emailNotifications
         <div className="flex-1" />
         <button className="lp-btn" onClick={markAllRead} disabled={busy || unreadCount === 0}>Mark all read</button>
         <button className="lp-btn" onClick={sendTest} disabled={busy}>Send test</button>
-        {msg && <span className="text-xs" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</span>}
+        {msg && <span className="text-xs" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</span>}
       </div>
 
       <div className="card p-4 mb-4 flex items-center gap-3 flex-wrap text-sm">
@@ -112,7 +112,7 @@ export default function NotificationsClient({ initial, email, emailNotifications
                 <div className="flex gap-2 mt-2">
                   {n.link && <a href={n.link} className="text-xs hover:underline" style={{ color: c.fg }}>Mở →</a>}
                   {!n.isRead && <button className="text-xs muted hover:underline" onClick={() => markRead(n.id)}>Đánh dấu đã đọc</button>}
-                  <button className="text-xs muted hover:underline" onClick={() => del(n.id)} style={{ color: '#dc2626' }}>Xoá</button>
+                  <button className="text-xs muted hover:underline" onClick={() => del(n.id)} style={{ color: 'var(--data-neg)' }}>Xoá</button>
                 </div>
               </div>
             </div>

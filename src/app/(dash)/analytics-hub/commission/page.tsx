@@ -148,10 +148,10 @@ export default async function CommissionPage({ searchParams }: PgProps) {
     <div className="space-y-4">
       <TrackPageView action="analytics-hub.commission.view" />
 
-      <section className="rounded-xl border border-dash-border bg-dash-panel p-5">
-        <div className="text-xs text-dash-muted uppercase tracking-wide">Commission · Hero (USD)</div>
-        <div className="mt-2 text-3xl font-semibold tabular-nums text-dash-ink-strong">{fmtUsd(w6.commissionUsd)}</div>
-        <div className="mt-1 text-sm text-dash-muted">
+      <section className="rounded-xl border border-decorative bg-surface-panel p-5">
+        <div className="text-xs text-secondary uppercase tracking-wide">Commission · Hero (USD)</div>
+        <div className="mt-2 text-3xl font-semibold tabular-nums text-primary">{fmtUsd(w6.commissionUsd)}</div>
+        <div className="mt-1 text-sm text-secondary">
           {/* L-2c · w6.roi1Avg + w6.delta30dPct nullable at payload boundary; this
                page is LEADER-gated (L-2) so values are numeric here, coalesce for TS. */}
           ROI-1 avg {((w6.roi1Avg ?? 0) * 100).toFixed(2)}% · Δ vs kỳ trước {(w6.delta30dPct ?? 0).toFixed(2)}%
@@ -160,29 +160,29 @@ export default async function CommissionPage({ searchParams }: PgProps) {
             Đã nhận = RECEIVED chỉ. Gồm dự kiến = RECEIVED+PENDING+APPROVED.
             Chia tiền Founder CHỈ dùng cột "đã nhận". */}
         <div className="mt-3 flex gap-4 flex-wrap text-sm">
-          <div className="px-3 py-2 rounded bg-green-50 border border-green-200">
-            <div className="text-xs text-dash-muted">Lãi (đã nhận · RECEIVED)</div>
+          <div className="px-3 py-2 rounded bg-status-good-bg border border-status-good-line">
+            <div className="text-xs text-secondary">Lãi (đã nhận · RECEIVED)</div>
             <div className="font-semibold tabular-nums">{receivedTotal.toLocaleString()}</div>
           </div>
-          <div className="px-3 py-2 rounded bg-amber-50 border border-amber-200">
-            <div className="text-xs text-dash-muted">Lãi (gồm dự kiến · +PENDING/APPROVED)</div>
+          <div className="px-3 py-2 rounded bg-status-warn-bg border border-status-warn-line">
+            <div className="text-xs text-secondary">Lãi (gồm dự kiến · +PENDING/APPROVED)</div>
             <div className="font-semibold tabular-nums">{pendingTotal.toLocaleString()}</div>
             {pendingTotal > receivedTotal && (
-              <div className="text-xs text-dash-muted">
+              <div className="text-xs text-secondary">
                 +{(pendingTotal - receivedTotal).toLocaleString()} chưa nhận
               </div>
             )}
           </div>
         </div>
-        <div className="mt-2 text-xs text-dash-muted italic">
+        <div className="mt-2 text-xs text-secondary italic">
           Trục kỳ = <code>earnedMonth</code> (N2 · kỳ phát sinh). Chia tiền dùng cột đã nhận (N4).
         </div>
       </section>
 
-      <section className="rounded-xl border border-dash-border bg-dash-panel p-4 overflow-x-auto">
+      <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="border-b border-dash-border text-dash-muted text-xs uppercase tracking-wide">
+            <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               {/* L-4 N2 · earnedMonth = KỲ PHÁT SINH (accounting axis). */}
               <th className="text-left px-2 py-2" title="Kỳ phát sinh — trục kế toán N2">Kỳ</th>
               <th className="text-left px-2 py-2">Date</th>
@@ -196,12 +196,12 @@ export default async function CommissionPage({ searchParams }: PgProps) {
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} className="border-b border-dash-border last:border-0">
+              <tr key={r.id} className="border-b border-decorative last:border-0">
                 <td className="text-left px-2 py-1.5 tabular-nums">
                   {r.earnedMonth ?? '—'}
                   {r.backfilled && (
                     <span
-                      className="ml-1 text-[10px] text-dash-muted"
+                      className="ml-1 text-[10px] text-secondary"
                       title="Suy diễn từ entryDate (net-30). Sửa tay nếu sai."
                     >
                       ~
@@ -209,17 +209,17 @@ export default async function CommissionPage({ searchParams }: PgProps) {
                   )}
                 </td>
                 <td className="text-left px-2 py-1.5 tabular-nums">{fmtDate(r.entryDate)}</td>
-                <td className="text-left px-2 py-1.5 tabular-nums text-xs text-dash-muted">
+                <td className="text-left px-2 py-1.5 tabular-nums text-xs text-secondary">
                   {r.receivedAt ? r.receivedAt.toISOString().slice(0, 10) : '—'}
                 </td>
                 <td className="text-left px-2 py-1.5">
                   <span
                     className={`text-[11px] px-1.5 py-0.5 rounded ${
-                      r.status === 'RECEIVED' ? 'bg-green-100 text-green-800' :
-                      r.status === 'PENDING'  ? 'bg-yellow-100 text-yellow-800' :
-                      r.status === 'APPROVED' ? 'bg-blue-100 text-blue-800' :
-                      r.status === 'DECLINED' ? 'bg-red-100 text-red-800' :
-                      'text-dash-muted'
+                      r.status === 'RECEIVED' ? 'bg-status-good-bg text-status-good-fg' :
+                      r.status === 'PENDING'  ? 'bg-status-warn-bg text-status-warn-fg' :
+                      r.status === 'APPROVED' ? 'bg-status-info-bg text-status-info-fg' :
+                      r.status === 'DECLINED' ? 'bg-status-bad-bg text-status-bad-fg' :
+                      'text-secondary'
                     }`}
                   >
                     {r.status}
@@ -227,8 +227,8 @@ export default async function CommissionPage({ searchParams }: PgProps) {
                 </td>
                 <td className="text-left px-2 py-1.5">{r.gatewayType ?? '—'}</td>
                 <td className="text-left px-2 py-1.5">
-                  <div className="text-dash-ink">{r.offer?.offerName ?? '—'}</div>
-                  <div className="text-[11px] text-dash-muted">
+                  <div className="text-primary">{r.offer?.offerName ?? '—'}</div>
+                  <div className="text-[11px] text-secondary">
                     {r.offer?.refCode ?? '—'} · {r.offer?.landingDomain ?? '—'}
                   </div>
                 </td>
@@ -241,7 +241,7 @@ export default async function CommissionPage({ searchParams }: PgProps) {
               </tr>
             ))}
             {rows.length === 0 ? (
-              <tr><td colSpan={8} className="text-center px-2 py-6 text-dash-muted italic">Không có entry khớp filter.</td></tr>
+              <tr><td colSpan={8} className="text-center px-2 py-6 text-secondary italic">Không có entry khớp filter.</td></tr>
             ) : null}
           </tbody>
         </table>

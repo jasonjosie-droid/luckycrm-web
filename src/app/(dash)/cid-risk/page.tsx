@@ -162,28 +162,28 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
   }
 
   return (
-    <div className="max-w-[1400px] mx-auto px-3 md:px-5 py-5 bg-dash-bg min-h-full space-y-4">
+    <div className="max-w-[1400px] mx-auto px-3 md:px-5 py-5 bg-surface-page min-h-full space-y-4">
       <TrackPageView action="accounts.cid-risk.view" />
 
       <header className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-2xl font-semibold text-dash-ink-strong">CID Risk</h1>
-          <div className="text-xs text-dash-muted mt-1">
+          <h1 className="text-2xl font-semibold text-primary">CID Risk</h1>
+          <div className="text-xs text-secondary mt-1">
             Danh sách CID cần chú ý · balance thấp, status bất thường, gần close. Click CID để mở account chi tiết.
           </div>
         </div>
-        <div className="rounded-lg border border-dash-border bg-dash-panel px-3 py-1.5 text-xs text-dash-muted">
-          Hero: <span className="font-semibold text-dash-ink-strong">{headerCount}</span> CID nổi cờ (payload snapshot)
+        <div className="rounded-lg border border-decorative bg-surface-panel px-3 py-1.5 text-xs text-secondary">
+          Hero: <span className="font-semibold text-primary">{headerCount}</span> CID nổi cờ (payload snapshot)
         </div>
       </header>
 
       {/* Filters row */}
       <FiltersRow status={parsed.status ?? 'risk'} currency={parsed.currency ?? ''} />
 
-      <section className="rounded-xl border border-dash-border bg-dash-panel overflow-x-auto">
+      <section className="rounded-xl border border-decorative bg-surface-panel overflow-x-auto">
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="border-b border-dash-border text-dash-muted text-xs uppercase tracking-wide">
+            <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               <th scope="col" className="text-left px-3 py-2">CID</th>
               <th scope="col" className="text-left px-3 py-2">Email login</th>
               <th scope="col" className="text-left px-3 py-2">Status</th>
@@ -198,7 +198,7 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={9} className="text-center text-dash-muted py-8">
+                <td colSpan={9} className="text-center text-secondary py-8">
                   Không có CID nào khớp filter — bộ CID trong scope đang lành mạnh.
                 </td>
               </tr>
@@ -212,16 +212,16 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
                   ? r.paymentThresholdAmount == null ? null : Number(r.paymentThresholdAmount)
                   : Number(r.currentThresholdAmount);
                 return (
-                  <tr key={r.id} className="border-b border-dash-border last:border-0">
+                  <tr key={r.id} className="border-b border-decorative last:border-0">
                     <td className="text-left px-3 py-2">
                       <Link
                         href={`/accounts/${r.cid}`}
-                        className="text-dash-accent font-semibold hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent"
+                        className="text-link font-semibold hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                       >
                         {r.cid}
                       </Link>
                     </td>
-                    <td className="text-left px-3 py-2 text-dash-ink">
+                    <td className="text-left px-3 py-2 text-primary">
                       {maskEmailForRole(r.loginEmail?.loginEmail ?? null, isMember)}
                     </td>
                     <td className="text-left px-3 py-2">
@@ -231,30 +231,30 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
                       {balNative == null
                         ? '—'
                         : balNative < 0
-                          ? <span className="text-emerald-700">còn dư {fmtNative(Math.abs(balNative), currency)}</span>
+                          ? <span className="text-data-pos">còn dư {fmtNative(Math.abs(balNative), currency)}</span>
                           : balNative > 0
-                            ? <span className="text-rose-700">nợ {fmtNative(balNative, currency)}</span>
+                            ? <span className="text-data-neg">nợ {fmtNative(balNative, currency)}</span>
                             : fmtNative(0, currency)}
                     </td>
                     <td className="text-right px-3 py-2 tabular-nums">
                       {balUsd == null
                         ? '—'
                         : balUsd < 0
-                          ? <span className="text-emerald-700">còn dư {fmtUsd(Math.abs(balUsd))}</span>
+                          ? <span className="text-data-pos">còn dư {fmtUsd(Math.abs(balUsd))}</span>
                           : balUsd > 0
-                            ? <span className="text-rose-700">nợ {fmtUsd(balUsd)}</span>
+                            ? <span className="text-data-neg">nợ {fmtUsd(balUsd)}</span>
                             : fmtUsd(0)}
                     </td>
-                    <td className="text-right px-3 py-2 tabular-nums text-dash-muted">
+                    <td className="text-right px-3 py-2 tabular-nums text-secondary">
                       {thresholdNative == null ? '—' : fmtNative(thresholdNative, currency)}
                     </td>
-                    <td className="text-left px-3 py-2 text-dash-muted">
+                    <td className="text-left px-3 py-2 text-secondary">
                       {r.lastPaymentDate ?? '—'}
                     </td>
-                    <td className="text-left px-3 py-2 text-dash-muted">
+                    <td className="text-left px-3 py-2 text-secondary">
                       {r.closedAt ? fmtDate(r.closedAt) : '—'}
                     </td>
-                    <td className="text-left px-3 py-2 text-dash-muted">
+                    <td className="text-left px-3 py-2 text-secondary">
                       {riskReason(status, balUsd)}
                     </td>
                   </tr>
@@ -274,12 +274,16 @@ function StatusChip({ status }: { status: string }) {
   const s = status.toUpperCase();
   // M2-b (2026-08-07 · FIX-M2): PAYMENT_ISSUE cùng nhóm đỏ với SUSPENDED — cả
   // hai đều là "tài khoản có sự cố cần can thiệp" (severity CRITICAL từ rules.ts).
-  const cls = s === 'SUSPENDED' || s === 'PAYMENT_ISSUE' ? 'border-rose-300 bg-rose-50 text-rose-800'
-    : s === 'CANCELLED' ? 'border-fuchsia-300 bg-fuchsia-50 text-fuchsia-800'
-    : s === 'LIMITED' || s === 'PAUSED' ? 'border-amber-300 bg-amber-50 text-amber-800'
-    : s === 'LOW_BAL' ? 'border-orange-300 bg-orange-50 text-orange-800'
-    : s === 'DEACTIVE' ? 'border-zinc-300 bg-zinc-100 text-zinc-700'
-    : 'border-emerald-300 bg-emerald-50 text-emerald-800';
+  const cls = s === 'SUSPENDED' || s === 'PAYMENT_ISSUE' ? 'border-status-bad-line bg-status-bad-bg text-status-bad-fg'
+    /* L2 fix: CANCELLED = final/inactive. Dùng utility Tier 2 (border-decorative /
+       bg-surface-raised / text-secondary) thay alias legacy — text-secondary = n-600
+       (giữ kỷ luật 2 bậc chữ Phase A-R, không mượn n-700 làm bậc thứ 3). */
+    : s === 'CANCELLED' ? 'border-decorative bg-surface-raised text-secondary'
+    : s === 'LIMITED' || s === 'PAUSED' ? 'border-status-warn-line bg-status-warn-bg text-status-warn-fg'
+    /* K2: LOW_BAL merge với warn semantic (needs action tương tự PAUSED). */
+    : s === 'LOW_BAL' ? 'border-status-warn-line bg-status-warn-bg text-status-warn-fg'
+    : s === 'DEACTIVE' ? 'border-decorative bg-surface-raised text-secondary'
+    : 'border-status-good-line bg-status-good-bg text-status-good-fg';
   return (
     <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${cls}`}>
       {s}
@@ -293,7 +297,7 @@ function FiltersRow({ status, currency }: { status: string; currency: string }) 
   const STATUSES = ['risk', 'LIMITED', 'SUSPENDED', 'PAYMENT_ISSUE', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'ACTIVE'];
   return (
     <div className="flex items-center gap-2 flex-wrap text-xs">
-      <span className="text-dash-muted">Status:</span>
+      <span className="text-secondary">Status:</span>
       {STATUSES.map((s) => {
         const active = s === status;
         return (
@@ -302,8 +306,8 @@ function FiltersRow({ status, currency }: { status: string; currency: string }) 
             href={`/cid-risk?status=${encodeURIComponent(s)}${currency ? `&currency=${encodeURIComponent(currency)}` : ''}`}
             className={
               active
-                ? 'min-h-[32px] px-3 py-1 rounded-md bg-dash-accent text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent'
-                : 'min-h-[32px] px-3 py-1 rounded-md border border-dash-border bg-dash-panel text-dash-ink hover:bg-dash-panel-alt flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent'
+                ? 'min-h-[32px] px-3 py-1 rounded-md bg-action-primary text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+                : 'min-h-[32px] px-3 py-1 rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
             }
           >
             {s}

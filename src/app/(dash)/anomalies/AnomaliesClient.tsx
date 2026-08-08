@@ -9,7 +9,7 @@ type Detection = { id: number; cid: string; metric: string; kind: string; observ
 type Baseline = { id: number; accountId: number; metric: string; windowDays: number; mean: number; stddev: number; sampleCount: number; minValue: number; maxValue: number; computedAt: string };
 type BaselineGroup = { account: { id: number; cid: string; accountName: string | null }; baselines: Baseline[] };
 
-const SEV_COLOR: Record<string, string> = { URGENT: '#991b1b', ACTION: '#dc2626', WATCH: '#9a3412' };
+const SEV_COLOR: Record<string, string> = { URGENT: 'var(--status-bad-fg)', ACTION: 'var(--badge-bad-bg)', WATCH: 'var(--status-warn-fg)' };
 const KIND_ICON: Record<string, string> = { COST_SPIKE: '📈', COST_DROP: '📉', CLICKS_DROP: '↘', CTR_DROP: '↘', ZERO_ACTIVITY: '⊘' };
 
 export default function AnomaliesClient({ recent, baselineGroups }: { recent: Detection[]; baselineGroups: BaselineGroup[] }) {
@@ -56,10 +56,10 @@ export default function AnomaliesClient({ recent, baselineGroups }: { recent: De
                     <td><Link href={`/accounts/${d.cid}`} className="font-mono text-xs hover:underline">{d.cid}</Link></td>
                     <td><span className="text-sm">{KIND_ICON[d.kind] || '?'} {d.kind.replace(/_/g, ' ')}</span></td>
                     <td className="text-xs font-mono">{d.metric}</td>
-                    <td className="font-mono text-xs" style={{ color: d.kind.includes('SPIKE') ? '#dc2626' : '#111' }}>{d.observedValue.toFixed(2)}</td>
+                    <td className="font-mono text-xs" style={{ color: d.kind.includes('SPIKE') ? 'var(--badge-bad-bg)' : '#111' }}>{d.observedValue.toFixed(2)}</td>
                     <td className="font-mono text-xs muted">μ={d.baselineMean.toFixed(2)}<br />σ={d.baselineStddev.toFixed(2)}</td>
-                    <td className="font-mono text-xs font-bold" style={{ color: Math.abs(d.zScore) >= 3 ? '#dc2626' : '#9a3412' }}>{d.zScore > 900 ? '+∞' : d.zScore < -900 ? '-∞' : d.zScore.toFixed(2)}</td>
-                    <td><span className="text-xs font-bold" style={{ color: SEV_COLOR[d.severity] || '#6b7280' }}>{d.severity}</span></td>
+                    <td className="font-mono text-xs font-bold" style={{ color: Math.abs(d.zScore) >= 3 ? 'var(--badge-bad-bg)' : 'var(--status-warn-fg)' }}>{d.zScore > 900 ? '+∞' : d.zScore < -900 ? '-∞' : d.zScore.toFixed(2)}</td>
+                    <td><span className="text-xs font-bold" style={{ color: SEV_COLOR[d.severity] || 'var(--text-secondary)' }}>{d.severity}</span></td>
                     <td>{d.alertId && <Link href="/alerts" className="text-xs hover:underline muted">#{d.alertId}</Link>}</td>
                   </tr>
                 ))}

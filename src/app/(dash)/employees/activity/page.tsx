@@ -135,7 +135,7 @@ export default async function EmployeesActivityPage({ searchParams }: PgProps) {
       <TrackPageView action="hr.employees.activity.view" />
 
       <div className="mb-4">
-        <h1 className="text-2xl font-bold text-dash-ink-strong mb-1">Activity</h1>
+        <h1 className="text-2xl font-bold text-primary mb-1">Activity</h1>
         <p className="muted text-sm">
           Nhật ký hành động (audit) + sync log gần đây.
           {isMember && (
@@ -144,10 +144,10 @@ export default async function EmployeesActivityPage({ searchParams }: PgProps) {
         </p>
       </div>
 
-      <section className="rounded-xl border border-dash-border bg-dash-panel overflow-x-auto">
+      <section className="rounded-xl border border-decorative bg-surface-panel overflow-x-auto">
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="border-b border-dash-border text-dash-muted text-xs uppercase tracking-wide">
+            <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               <th scope="col" className="text-left px-3 py-2">Time</th>
               <th scope="col" className="text-left px-3 py-2">Actor</th>
               <th scope="col" className="text-left px-3 py-2">Action</th>
@@ -158,21 +158,21 @@ export default async function EmployeesActivityPage({ searchParams }: PgProps) {
           <tbody>
             {paged.length === 0 ? (
               <tr>
-                <td colSpan={5} className="text-center text-dash-muted py-8">
+                <td colSpan={5} className="text-center text-secondary py-8">
                   Chưa có event nào khớp filter.
                 </td>
               </tr>
             ) : (
               paged.map((f) => (
-                <tr key={f.id} className="border-b border-dash-border last:border-0">
-                  <td className="text-left px-3 py-2 text-dash-muted tabular-nums">
+                <tr key={f.id} className="border-b border-decorative last:border-0">
+                  <td className="text-left px-3 py-2 text-secondary tabular-nums">
                     {f.at.toISOString().slice(0, 19).replace('T', ' ')}
                   </td>
-                  <td className="text-left px-3 py-2 text-dash-ink">{f.actorLabel}</td>
+                  <td className="text-left px-3 py-2 text-primary">{f.actorLabel}</td>
                   <td className="text-left px-3 py-2">
-                    <code className="text-xs text-dash-ink">{f.action}</code>
+                    <code className="text-xs text-primary">{f.action}</code>
                   </td>
-                  <td className="text-left px-3 py-2 text-dash-muted">{f.target}</td>
+                  <td className="text-left px-3 py-2 text-secondary">{f.target}</td>
                   <td className="text-left px-3 py-2">
                     <SourceChip source={f.source} />
                   </td>
@@ -190,8 +190,8 @@ export default async function EmployeesActivityPage({ searchParams }: PgProps) {
 
 function SourceChip({ source }: { source: 'audit' | 'sync' }) {
   const cls = source === 'audit'
-    ? 'border-sky-300 bg-sky-50 text-sky-800'
-    : 'border-emerald-300 bg-emerald-50 text-emerald-800';
+    ? 'border-status-info-line bg-status-info-bg text-status-info-fg'
+    : 'border-status-good-line bg-status-good-bg text-status-good-fg';
   return (
     <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${cls}`}>
       {source}

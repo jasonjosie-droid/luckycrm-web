@@ -222,11 +222,11 @@ export default function AccountsTableClient({
 
           <button className="lp-btn" disabled={busy} onClick={bulkNote}>Set note</button>
           <button className="lp-btn" disabled={busy} onClick={() => bulk('recompute-status')}>Recompute status</button>
-          {canDelete && <button className="lp-btn" disabled={busy} style={{ color: '#dc2626' }} onClick={bulkDelete}>Xoá</button>}
+          {canDelete && <button className="lp-btn" disabled={busy} style={{ color: 'var(--data-neg)' }} onClick={bulkDelete}>Xoá</button>}
 
           <div className="flex-1" />
           <button className="lp-btn" onClick={() => setSelected(new Set())} disabled={busy}>Huỷ chọn</button>
-          {msg && <span className="text-xs" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</span>}
+          {msg && <span className="text-xs" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</span>}
         </div>
       )}
 
@@ -305,7 +305,7 @@ export default function AccountsTableClient({
                 <td><Badge status={a.computedStatus} /></td>
                 <td className="font-mono text-xs"><Link href={`/accounts/${a.cid}`} className="hover:underline">{a.cid}</Link></td>
                 {isExpert && (
-                  <td>{a.isManager ? <span className="text-xs" style={{ background: '#7c3aed', color: '#fff', padding: '1px 6px', borderRadius: 4 }}>MCC</span> : <span className="muted text-xs">—</span>}</td>
+                  <td>{a.isManager ? <span className="text-xs" style={{ background: 'var(--chart-series-8)', color: '#fff', padding: '1px 6px', borderRadius: 4 }}>MCC</span> : <span className="muted text-xs">—</span>}</td>
                 )}
                 <td className="font-medium">{a.accountName || '—'}</td>
                 {isExpert && <td className="text-xs muted">{a.businessName || '—'}</td>}
@@ -318,7 +318,7 @@ export default function AccountsTableClient({
                 {/* AU3 (2026-08-02) — money cells swap native/USD via pickMoney per global mode. */}
                 {(() => {
                   const bal = pickMoney(currencyMode, a.balanceAmount, a.balanceAmountUsd, a.currency);
-                  return <td className="font-mono" style={{ color: (bal.value || 0) > 0 ? '#16a34a' : '#dc2626', opacity: bal.muted ? 0.55 : 1 }} title={bal.muted ? 'USD unavailable (Wise fail) — showing native fallback' : undefined}>{fmtMoney(bal.value, bal.currency)}</td>;
+                  return <td className="font-mono" style={{ color: (bal.value || 0) > 0 ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)', opacity: bal.muted ? 0.55 : 1 }} title={bal.muted ? 'USD unavailable (Wise fail) — showing native fallback' : undefined}>{fmtMoney(bal.value, bal.currency)}</td>;
                 })()}
                 <td className="font-mono">{fmtMoney(a.currentThresholdAmount, a.currency)}</td>
                 {(() => {
@@ -347,7 +347,7 @@ export default function AccountsTableClient({
                 {isExpert && (
                   <td className="text-center">
                     {a.alertsTotal ? (
-                      <span className="text-xs" style={{ background: (a.alertsTotal || 0) > 0 ? '#dc2626' : 'transparent', color: (a.alertsTotal || 0) > 0 ? '#fff' : 'inherit', padding: '1px 6px', borderRadius: 4, fontFamily: 'monospace' }}>
+                      <span className="text-xs" style={{ background: (a.alertsTotal || 0) > 0 ? 'var(--badge-bad-bg)' : 'transparent', color: (a.alertsTotal || 0) > 0 ? '#fff' : 'inherit', padding: '1px 6px', borderRadius: 4, fontFamily: 'monospace' }}>
                         {a.alertsTotal}
                       </span>
                     ) : <span className="muted text-xs">0</span>}

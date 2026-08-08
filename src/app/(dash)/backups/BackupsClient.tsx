@@ -73,7 +73,7 @@ export default function BackupsClient({ initial, dbKind, canManage }: { initial:
         {!canManage && <span className="text-xs muted">Chỉ OWNER mới trigger được backup thủ công.</span>}
       </div>
 
-      {msg && <div className="card-soft p-3 text-sm mb-3" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</div>}
+      {msg && <div className="card-soft p-3 text-sm mb-3" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</div>}
 
       <div className="card overflow-hidden">
         <div className="lp-table-wrap">
@@ -83,14 +83,14 @@ export default function BackupsClient({ initial, dbKind, canManage }: { initial:
               {items.map((f) => (
                 <tr key={f.name}>
                   <td className="font-mono text-xs">{f.name}</td>
-                  <td><span className="text-xs" style={{ color: f.kind === 'manual' ? '#0369a1' : '#6b7280' }}>{f.kind}</span></td>
+                  <td><span className="text-xs" style={{ color: f.kind === 'manual' ? 'var(--action-primary-bg)' : 'var(--text-secondary)' }}>{f.kind}</span></td>
                   <td className="font-mono text-xs">{fmtSize(f.size)}</td>
                   <td className="text-xs muted">{relTime(f.createdAt)}<br /><span style={{ fontSize: 10 }}>{new Date(f.createdAt).toLocaleString('vi-VN')}</span></td>
                   <td>
                     <div className="flex gap-1">
                       <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => download(f.name)}>⬇ Download</button>
                       {canManage && <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => showRestore(f.name)}>Restore hint</button>}
-                      {canManage && <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => del(f.name)}>Xoá</button>}
+                      {canManage && <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => del(f.name)}>Xoá</button>}
                     </div>
                   </td>
                 </tr>
@@ -108,7 +108,7 @@ export default function BackupsClient({ initial, dbKind, canManage }: { initial:
             <div className="p-5" style={{ borderBottom: '1px solid var(--border)' }}>
               <div className="flex justify-between items-start">
                 <div>
-                  <div className="font-semibold" style={{ color: '#dc2626' }}>⚠ Restore từ {restoreHint.name}</div>
+                  <div className="font-semibold" style={{ color: 'var(--data-neg)' }}>⚠ Restore từ {restoreHint.name}</div>
                   <div className="text-xs muted mt-1">{restoreHint.note}</div>
                 </div>
                 <button className="lp-btn" style={{ height: 28, padding: '0 10px', fontSize: 12 }} onClick={() => setRestoreHint(null)}>✕</button>

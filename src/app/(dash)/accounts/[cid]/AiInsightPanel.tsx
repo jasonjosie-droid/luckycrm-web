@@ -75,7 +75,7 @@ export default function AiInsightPanel({ cid, canWrite }: { cid: string; canWrit
         )}
       </div>
 
-      {err && <div className="card-soft p-3 text-xs mb-3" style={{ color: '#dc2626' }}>{err}</div>}
+      {err && <div className="card-soft p-3 text-xs mb-3" style={{ color: 'var(--data-neg)' }}>{err}</div>}
 
       {insights.length === 0 && (
         <div className="text-xs muted py-4 text-center">Chưa có insight. Bấm 1 kind ở trên để generate.</div>
@@ -90,7 +90,7 @@ export default function AiInsightPanel({ cid, canWrite }: { cid: string; canWrit
             <span className="text-xs muted font-mono">{it.provider}·{it.model.split('-')[1]}</span>
             <span className="text-xs muted">{relTime(it.createdAt)}</span>
             {canWrite && (
-              <button className="lp-btn" style={{ height: 22, padding: '0 6px', fontSize: 10, color: '#dc2626' }} onClick={() => del(it.id)}>×</button>
+              <button className="lp-btn" style={{ height: 22, padding: '0 6px', fontSize: 10, color: 'var(--data-neg)' }} onClick={() => del(it.id)}>×</button>
             )}
           </div>
           <div className="text-sm">{it.summary}</div>

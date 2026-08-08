@@ -145,18 +145,18 @@ console.log('\n▶ [4] E3 · w3.delta30dPct = null');
 // ═══════════════════════════════════════════════════════════════════════
 console.log('\n▶ [5] UI mirror · null ⇒ render "—", không dùng class good/bad');
 {
-  // Mirror logic SubTileW2/W3
+  // Mirror logic SubTileW2/W3 (FIX-R2 §5 rewrite dash-* → utility Tier 2)
   function deltaClass(d) {
-    if (d == null) return 'text-dash-muted';
-    return d >= 0 ? 'text-dash-good' : 'text-dash-bad';
+    if (d == null) return 'text-secondary';
+    return d >= 0 ? 'text-data-pos' : 'text-data-neg';
   }
   function deltaText(d) {
     return d == null ? '—' : `${d >= 0 ? '+' : ''}${d.toFixed(2)}%`;
   }
-  eq(deltaClass(null), 'text-dash-muted', 'null → text-dash-muted');
+  eq(deltaClass(null), 'text-secondary', 'null → text-secondary');
   eq(deltaText(null), '—', 'null → "—"');
-  eq(deltaClass(5), 'text-dash-good', '+5 → good');
-  eq(deltaClass(-3), 'text-dash-bad', '−3 → bad');
+  eq(deltaClass(5), 'text-data-pos', '+5 → data-pos');
+  eq(deltaClass(-3), 'text-data-neg', '−3 → data-neg');
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -414,11 +414,11 @@ console.log('\n▶ [15] source-level · SubTileW2/W3 prop nới number | null');
   const w3 = fs.readFileSync(path.join(process.cwd(), 'src/app/(dash)/dashboard/widgets/SubTileW3.tsx'), 'utf8');
   truthy(/delta30dPct:\s*number\s*\|\s*null/.test(w2), 'SubTileW2 prop delta30dPct: number | null');
   truthy(/delta30dPct:\s*number\s*\|\s*null/.test(w3), 'SubTileW3 prop delta30dPct: number | null');
-  // Guard: có nhánh `== null ? text-dash-muted`
-  truthy(/text-dash-muted/.test(w2) && /delta30dPct == null/.test(w2),
-    'SubTileW2 null → text-dash-muted');
-  truthy(/text-dash-muted/.test(w3) && /delta30dPct == null/.test(w3),
-    'SubTileW3 null → text-dash-muted');
+  // Guard: có nhánh `== null ? text-secondary` (FIX-R2 §5 rewrite)
+  truthy(/text-secondary/.test(w2) && /delta30dPct == null/.test(w2),
+    'SubTileW2 null → text-secondary');
+  truthy(/text-secondary/.test(w3) && /delta30dPct == null/.test(w3),
+    'SubTileW3 null → text-secondary');
 }
 
 // ═══════════════════════════════════════════════════════════════════════

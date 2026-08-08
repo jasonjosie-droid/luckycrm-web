@@ -93,10 +93,10 @@ export default function WorkspacesClient({
   }
 
   function inviteStatus(inv: Invite): { label: string; color: string } {
-    if (inv.revokedAt) return { label: 'REVOKED', color: '#dc2626' };
-    if (new Date(inv.expiresAt) < new Date()) return { label: 'EXPIRED', color: '#6b7280' };
-    if (inv.usedCount >= inv.maxUses) return { label: 'EXHAUSTED', color: '#6b7280' };
-    return { label: 'ACTIVE', color: '#16a34a' };
+    if (inv.revokedAt) return { label: 'REVOKED', color: 'var(--data-neg)' };
+    if (new Date(inv.expiresAt) < new Date()) return { label: 'EXPIRED', color: 'var(--text-secondary)' };
+    if (inv.usedCount >= inv.maxUses) return { label: 'EXHAUSTED', color: 'var(--text-secondary)' };
+    return { label: 'ACTIVE', color: 'var(--data-pos)' };
   }
 
   async function loadLppTokens(id: number) {
@@ -201,7 +201,7 @@ export default function WorkspacesClient({
             <tbody>
               {memberships.map((m) => (
                 <tr key={m.workspace.id} onClick={() => setSelected(m.workspace.id)} style={{ cursor: 'pointer', background: selected === m.workspace.id ? 'var(--surface)' : undefined }}>
-                  <td><span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 999, background: m.workspace.id === activeId ? '#16a34a' : 'var(--border)' }} /></td>
+                  <td><span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 999, background: m.workspace.id === activeId ? 'var(--badge-good-bg)' : 'var(--border)' }} /></td>
                   <td className="font-medium">{m.workspace.name}<div className="text-xs muted">{m.workspace.slug}</div></td>
                   <td className="text-xs">{m.role}{m.isDefault && ' · default'}</td>
                   <td>{m.workspace.id !== activeId && <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={(e) => { e.stopPropagation(); switchTo(m.workspace.id); }} disabled={busy}>Switch</button>}</td>
@@ -287,7 +287,7 @@ export default function WorkspacesClient({
                         )}
                       </td>
                       <td className="text-xs muted">{m.user.status}</td>
-                      <td>{canManage && m.user.id !== currentUserId && <button className="lp-btn" style={{ height: 24, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => removeMember(m.user.id)}>Xoá</button>}</td>
+                      <td>{canManage && m.user.id !== currentUserId && <button className="lp-btn" style={{ height: 24, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => removeMember(m.user.id)}>Xoá</button>}</td>
                     </tr>
                   );
                 })}
@@ -324,8 +324,8 @@ export default function WorkspacesClient({
                 <button className="lp-btn lp-btn-primary" onClick={createLppToken} disabled={busy}>Tạo token</button>
               </div>
               {newlyCreatedToken && (
-                <div className="mt-3 p-3" style={{ background: '#fef3c7', border: '1px solid #fbbf24', borderRadius: 6 }}>
-                  <div className="text-xs font-semibold mb-1" style={{ color: '#78350f' }}>⚠️ Token plaintext — SHOW 1 LẦN, copy ngay:</div>
+                <div className="mt-3 p-3" style={{ background: 'var(--status-warn-bg)', border: '1px solid var(--badge-warn-bg)', borderRadius: 6 }}>
+                  <div className="text-xs font-semibold mb-1" style={{ color: 'var(--status-warn-fg)' }}>⚠️ Token plaintext — SHOW 1 LẦN, copy ngay:</div>
                   <code className="text-xs font-mono block break-all" style={{ background: '#fff', padding: 8, borderRadius: 4 }}>{newlyCreatedToken}</code>
                   <div className="flex gap-2 mt-2">
                     <button className="lp-btn" style={{ height: 26, fontSize: 11 }} onClick={() => copyToken(newlyCreatedToken)}>Copy</button>
@@ -345,8 +345,8 @@ export default function WorkspacesClient({
                       <td className="text-xs">{t.label || <span className="muted">—</span>}</td>
                       <td className="text-xs muted">{t.lastUsedAt ? new Date(t.lastUsedAt).toLocaleString('vi-VN') : 'never'}</td>
                       <td className="text-xs">{t.usageCount}</td>
-                      <td className="text-xs font-semibold" style={{ color: revoked ? '#dc2626' : '#16a34a' }}>{revoked ? 'REVOKED' : 'ACTIVE'}</td>
-                      <td>{!revoked && <button className="lp-btn" style={{ height: 24, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => revokeLppToken(t.id)}>Revoke</button>}</td>
+                      <td className="text-xs font-semibold" style={{ color: revoked ? 'var(--badge-bad-bg)' : 'var(--badge-good-bg)' }}>{revoked ? 'REVOKED' : 'ACTIVE'}</td>
+                      <td>{!revoked && <button className="lp-btn" style={{ height: 24, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => revokeLppToken(t.id)}>Revoke</button>}</td>
                     </tr>
                   );
                 })}
@@ -392,7 +392,7 @@ export default function WorkspacesClient({
                         {st.label === 'ACTIVE' && (
                           <>
                             <button className="lp-btn mr-1" style={{ height: 24, padding: '0 8px', fontSize: 11 }} onClick={() => copyInviteLink(inv.code)}>Copy link</button>
-                            <button className="lp-btn" style={{ height: 24, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => revokeInvite(inv.code)}>Revoke</button>
+                            <button className="lp-btn" style={{ height: 24, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => revokeInvite(inv.code)}>Revoke</button>
                           </>
                         )}
                       </td>
@@ -406,7 +406,7 @@ export default function WorkspacesClient({
         )}
       </div>
 
-      {msg && <div className="lg:col-span-2 card-soft p-3 text-sm" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</div>}
+      {msg && <div className="lg:col-span-2 card-soft p-3 text-sm" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</div>}
     </div>
   );
 }

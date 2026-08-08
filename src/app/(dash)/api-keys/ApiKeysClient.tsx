@@ -45,8 +45,8 @@ export default function ApiKeysClient({ initial }: { initial: KeyRow[] }) {
   return (
     <>
       {reveal && (
-        <div className="card p-5 mb-4" style={{ borderColor: '#16a34a', background: '#f0fdf4' }}>
-          <div className="font-semibold text-sm mb-1" style={{ color: '#16a34a' }}>✓ Key mới tạo — copy ngay, hệ thống KHÔNG hiện lại</div>
+        <div className="card p-5 mb-4" style={{ borderColor: 'var(--badge-good-bg)', background: 'var(--status-good-bg)' }}>
+          <div className="font-semibold text-sm mb-1" style={{ color: 'var(--data-pos)' }}>✓ Key mới tạo — copy ngay, hệ thống KHÔNG hiện lại</div>
           <div className="font-mono text-xs muted mb-2">{reveal.prefix}…</div>
           <div className="flex gap-2 items-center">
             <input readOnly value={reveal.key} className="lp-input font-mono" style={{ fontSize: 12 }} onFocus={(e) => e.currentTarget.select()} />
@@ -72,7 +72,7 @@ export default function ApiKeysClient({ initial }: { initial: KeyRow[] }) {
             </label>
           ))}
         </div>
-        {msg && <div className="text-xs mt-2" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</div>}
+        {msg && <div className="text-xs mt-2" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</div>}
       </div>
 
       <div className="card overflow-hidden">
@@ -86,12 +86,12 @@ export default function ApiKeysClient({ initial }: { initial: KeyRow[] }) {
                   <td className="font-medium">{k.name}</td>
                   <td className="font-mono text-xs">{k.prefix}…</td>
                   <td className="text-xs">{scopes.join(' · ')}</td>
-                  <td><span className="text-xs font-semibold" style={{ color: k.status === 'ACTIVE' ? '#16a34a' : '#dc2626' }}>{k.status}</span></td>
+                  <td><span className="text-xs font-semibold" style={{ color: k.status === 'ACTIVE' ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{k.status}</span></td>
                   <td className="text-xs muted">{k.lastUsedAt ? `${relTime(k.lastUsedAt)}${k.lastUsedIp ? ' · ' + k.lastUsedIp : ''}` : 'never'}</td>
                   <td className="text-xs">{k.expiresAt ? new Date(k.expiresAt).toLocaleDateString('vi-VN') : 'never'}</td>
                   <td className="text-xs muted">{new Date(k.createdAt).toLocaleDateString('vi-VN')}</td>
                   <td>
-                    {k.status === 'ACTIVE' && <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => revoke(k.id)}>Revoke</button>}
+                    {k.status === 'ACTIVE' && <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => revoke(k.id)}>Revoke</button>}
                   </td>
                 </tr>
               );

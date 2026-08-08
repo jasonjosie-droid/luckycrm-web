@@ -7,14 +7,14 @@ function Skel({ hClass, className = '' }: { hClass: string; className?: string }
   return (
     <div
       aria-hidden
-      className={`animate-pulse rounded-lg bg-dash-border-soft ${hClass} ${className}`}
+      className={`animate-pulse rounded-lg bg-surface-sunken ${hClass} ${className}`}
     />
   );
 }
 
 export default function DashboardLoading() {
   return (
-    <div className="max-w-[1400px] mx-auto px-3 md:px-5 py-5 bg-dash-bg min-h-full">
+    <div className="max-w-[1400px] mx-auto px-3 md:px-5 py-5 bg-surface-page min-h-full">
       <Skel hClass="h-[34px]" className="mb-4 w-48" />
       <Skel hClass="h-[42px]" className="mb-4" />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">

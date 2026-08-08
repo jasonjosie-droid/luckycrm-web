@@ -44,16 +44,16 @@ export default async function StrategyMatrixPage({ searchParams }: PgProps) {
 
     return (
       <div className="max-w-2xl mx-auto py-16 px-4">
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-8 text-center">
+        <div className="rounded-xl border border-status-bad-line bg-status-bad-bg p-8 text-center">
           <div className="text-4xl mb-3">🔒</div>
-          <div className="text-lg font-semibold text-rose-800 mb-1">403 · Không đủ quyền</div>
-          <p className="text-sm text-rose-700">
+          <div className="text-lg font-semibold text-status-bad-fg mb-1">403 · Không đủ quyền</div>
+          <p className="text-sm text-data-neg">
             Strategy Matrix chỉ dành cho LEADER trở lên. Nếu cần quyền, liên hệ Owner workspace.
           </p>
           <div className="mt-6">
             <Link
               href="/dashboard"
-              className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-md border border-rose-300 bg-white text-rose-700 font-semibold hover:bg-rose-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+              className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-md border border-status-bad-line bg-white text-data-neg font-semibold hover:bg-status-bad-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
             >
               ← Dashboard
             </Link>
@@ -83,12 +83,12 @@ export default async function StrategyMatrixPage({ searchParams }: PgProps) {
   const range = resolveTimeframe(tf);
 
   return (
-    <div className="max-w-[1400px] mx-auto px-3 md:px-5 py-5 bg-dash-bg min-h-full space-y-4">
+    <div className="max-w-[1400px] mx-auto px-3 md:px-5 py-5 bg-surface-page min-h-full space-y-4">
       <TrackPageView action="campaigns.strategy-matrix.view" />
       <header className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-2xl font-semibold text-dash-ink-strong">Strategy Matrix</h1>
-          <div className="text-xs text-dash-muted mt-1">
+          <h1 className="text-2xl font-semibold text-primary">Strategy Matrix</h1>
+          <div className="text-xs text-secondary mt-1">
             Heatmap ROI trung bình theo bidStrategy × audience · click ô để mở list campaign.
           </div>
         </div>
@@ -98,7 +98,7 @@ export default async function StrategyMatrixPage({ searchParams }: PgProps) {
       </header>
 
       {matrix === null || matrix.dataAvailability.lowDataWarning ? (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="rounded-xl border border-status-warn-line bg-status-warn-bg px-4 py-3 text-sm text-status-warn-fg">
           Chưa đủ mẫu để render heatmap ổn định (cần ≥ 3 sample per cell + ≥ 30 total).
           Bật thêm setupProfile trong AffiliateOffer để mở khoá.
         </div>
@@ -109,7 +109,7 @@ export default async function StrategyMatrixPage({ searchParams }: PgProps) {
           {matrix ? (
             <MatrixGrid matrix={matrix} />
           ) : (
-            <div className="rounded-xl border border-dash-border bg-dash-panel p-8 text-center text-sm text-dash-muted">
+            <div className="rounded-xl border border-decorative bg-surface-panel p-8 text-center text-sm text-secondary">
               Không có dữ liệu heatmap cho scope hiện tại.
             </div>
           )}

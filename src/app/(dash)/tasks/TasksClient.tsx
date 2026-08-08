@@ -18,15 +18,15 @@ const PRIORITY = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'];
 const STATUS_LABEL: Record<string, string> = { TODO: 'TODO', IN_PROGRESS: 'In progress', DONE: 'Done', CANCELED: 'Canceled' };
 
 function statusColor(s: string) {
-  if (s === 'DONE') return { bg: '#dcfce7', fg: '#16a34a' };
-  if (s === 'CANCELED') return { bg: '#f4f4f5', fg: '#6b7280' };
+  if (s === 'DONE') return { bg: 'var(--status-good-bg)', fg: 'var(--badge-good-bg)' };
+  if (s === 'CANCELED') return { bg: 'var(--surface-raised)', fg: 'var(--text-secondary)' };
   if (s === 'IN_PROGRESS') return { bg: '#fff', fg: '#111' };
-  return { bg: '#fee2e2', fg: '#dc2626' };
+  return { bg: 'var(--status-bad-bg)', fg: 'var(--badge-bad-bg)' };
 }
 function priorityColor(p: string) {
-  if (p === 'URGENT' || p === 'HIGH') return '#dc2626';
+  if (p === 'URGENT' || p === 'HIGH') return 'var(--badge-bad-bg)';
   if (p === 'MEDIUM') return '#111';
-  return '#6b7280';
+  return 'var(--text-secondary)';
 }
 
 export default function TasksClient({ initial, employees, canWrite, isAdmin, countMap, sp }: {
@@ -128,7 +128,7 @@ export default function TasksClient({ initial, employees, canWrite, isAdmin, cou
             <input className="lp-input" placeholder="CID liên quan (vd 348-992-7562)" value={form.relatedCid} onChange={(e) => setForm({ ...form, relatedCid: e.target.value })} />
             <div className="flex gap-2 items-center">
               <button className="lp-btn lp-btn-primary" onClick={add}>Tạo task</button>
-              {msg && <span className="text-xs" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</span>}
+              {msg && <span className="text-xs" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</span>}
             </div>
           </div>
         </div>
@@ -169,7 +169,7 @@ export default function TasksClient({ initial, employees, canWrite, isAdmin, cou
                   <td className="text-xs muted">{t.completedAt ? new Date(t.completedAt).toLocaleDateString('vi-VN') : '—'}</td>
                   {canWrite && (
                     <td>
-                      {isAdmin && <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => del(t)}>Xoá</button>}
+                      {isAdmin && <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => del(t)}>Xoá</button>}
                     </td>
                   )}
                 </tr>

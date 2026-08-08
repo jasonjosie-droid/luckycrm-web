@@ -134,6 +134,8 @@
   --badge-bad-bg-hover:  var(--bad-800);   /* 8.98:1 với text-on-solid trắng */
   /* FIX-R2 §3 G4 · hover cho miniBtnWarn border (BulkGenerator.tsx:1059) */
   --badge-warn-bg-hover: var(--warn-800);  /* CR trắng 9.07:1 */
+  /* FIX-R2 §5 · gradient hero-good stop 2 (HeroBigW6 `to-` stop) — solid deeper */
+  --badge-good-bg-hover: var(--good-800);  /* CR trắng 8.44:1 · gradient max-lum stop tại đây */
 
   /* số liệu */
   --data-pos: var(--good-700);  /* 5.58:1 trên panel */
@@ -357,11 +359,15 @@ button.lp-btn-primary:hover { opacity: 0.92; }
 .gag-menu-btn:hover { background: var(--gag-hover); color: var(--gag-ink); }
 .gag-brand { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
 .gag-brand-logo {
+  /* FIX-R2 §4.4 (2026-08-08): Option (a) — đổi gradient Google Green sang M11 accent.
+     3 stops accent-900 → accent-800 → accent-700 (bậc solid). Max-lum stop
+     accent-700 #905300 CR trắng = 6.05 ≥ 4.5 ✓. Gỡ allowlist entry (LKCRM brand
+     = M11 accent, không cần WCAG exemption vì contrast pass mọi stop). */
   width: 24px; height: 24px;
-  background: linear-gradient(135deg, #0d5b2b 0%, #188038 50%, #81c995 100%);
+  background: linear-gradient(135deg, var(--accent-900) 0%, var(--accent-800) 50%, var(--accent-700) 100%);
   border-radius: 50%;
   display: grid; place-items: center;
-  color: #fff; font-weight: 700; font-size: 12px;
+  color: var(--n-0); font-weight: 700; font-size: 12px;
 }
 .gag-brand-text { font-size: 18px; color: var(--gag-ink-2); font-weight: 400; letter-spacing: -0.01em; }
 .gag-brand-text b { color: var(--gag-ink); font-weight: 500; }

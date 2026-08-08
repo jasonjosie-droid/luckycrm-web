@@ -182,7 +182,7 @@ function QuickRow({
     <div
       role="tablist"
       aria-label="Timeframe nhanh"
-      className="flex gap-0.5 bg-dash-pill-bg p-0.5 rounded-lg overflow-x-auto max-w-full md:max-w-none"
+      className="flex gap-0.5 bg-nav-active p-0.5 rounded-lg overflow-x-auto max-w-full md:max-w-none"
     >
       {QUICK.map((q) => {
         const on = active.kind === 'preset' && active.preset === q.key;
@@ -196,8 +196,8 @@ function QuickRow({
             onClick={() => onPick(q.key)}
             className={
               on
-                ? 'min-h-[32px] px-3 text-xs rounded-md bg-white text-dash-accent font-semibold whitespace-nowrap'
-                : 'min-h-[32px] px-3 text-xs rounded-md text-dash-muted hover:bg-white/40 whitespace-nowrap'
+                ? 'min-h-[32px] px-3 text-xs rounded-md bg-white text-link font-semibold whitespace-nowrap'
+                : 'min-h-[32px] px-3 text-xs rounded-md text-secondary hover:bg-white/40 whitespace-nowrap'
             }
           >
             {q.label}
@@ -281,8 +281,8 @@ function PanelButton({
         aria-expanded={open}
         className={
           isCustomActive
-            ? 'min-h-[32px] px-3 text-xs rounded-md bg-dash-accent text-white font-semibold whitespace-nowrap'
-            : 'min-h-[32px] px-3 text-xs rounded-md border border-dash-border bg-dash-panel text-dash-ink hover:bg-dash-panel-alt whitespace-nowrap'
+            ? 'min-h-[32px] px-3 text-xs rounded-md bg-action-primary text-white font-semibold whitespace-nowrap'
+            : 'min-h-[32px] px-3 text-xs rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised whitespace-nowrap'
         }
       >
         {btnLabel} ▾
@@ -298,7 +298,7 @@ function PanelButton({
           <div
             ref={dialogRef}
             tabIndex={-1}
-            className="w-full h-full md:h-auto md:max-w-[720px] md:w-full md:max-h-[90vh] overflow-y-auto rounded-none md:rounded-xl border border-dash-border bg-dash-panel shadow-xl focus:outline-none"
+            className="w-full h-full md:h-auto md:max-w-[720px] md:w-full md:max-h-[90vh] overflow-y-auto rounded-none md:rounded-xl border border-decorative bg-surface-panel shadow-xl focus:outline-none"
           >
             <PanelHeader onClose={onClose} />
             <PanelBody
@@ -320,13 +320,13 @@ function PanelButton({
 
 function PanelHeader({ onClose }: { onClose: () => void }) {
   return (
-    <div className="sticky top-0 flex items-center justify-between gap-3 border-b border-dash-border bg-dash-panel px-5 py-3">
-      <h2 id="tf-panel-title" className="text-base font-semibold text-dash-ink-strong">Chọn kỳ</h2>
+    <div className="sticky top-0 flex items-center justify-between gap-3 border-b border-decorative bg-surface-panel px-5 py-3">
+      <h2 id="tf-panel-title" className="text-base font-semibold text-primary">Chọn kỳ</h2>
       <button
         type="button"
         onClick={onClose}
         aria-label="Đóng"
-        className="min-w-[36px] min-h-[36px] rounded-md text-dash-muted hover:text-dash-ink-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent"
+        className="min-w-[36px] min-h-[36px] rounded-md text-secondary hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
         ✕
       </button>
@@ -411,30 +411,30 @@ function PanelBody({
              truyền showCompare={false} qua TimeframePillShared → khối này không
              render, không chừa chỗ trống. Phase E gỡ khi 8 call site nối xong. */}
         {showCompare ? (
-          <label className="flex items-center gap-2 text-sm text-dash-ink cursor-pointer">
+          <label className="flex items-center gap-2 text-sm text-primary cursor-pointer">
             <input
               type="checkbox"
               checked={cmpOn}
               onChange={(e) => onToggleCompare(e.target.checked)}
-              className="w-4 h-4 accent-dash-accent"
+              className="w-4 h-4 accent-action-primary"
             />
             <span>So với kỳ trước (cùng độ dài, kết thúc trước kỳ hiện tại)</span>
           </label>
         ) : null}
 
         {/* Actions */}
-        <div className="flex justify-end gap-2 pt-2 border-t border-dash-border">
+        <div className="flex justify-end gap-2 pt-2 border-t border-decorative">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[36px] px-4 text-sm rounded-md border border-dash-border bg-dash-panel text-dash-ink hover:bg-dash-panel-alt"
+            className="min-h-[36px] px-4 text-sm rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised"
           >
             Đóng
           </button>
           <button
             type="button"
             onClick={() => onApplyCustom(fromInput, toInput)}
-            className="min-h-[36px] px-4 text-sm rounded-md bg-dash-accent text-white font-semibold hover:bg-dash-accent-2"
+            className="min-h-[36px] px-4 text-sm rounded-md bg-action-primary text-white font-semibold hover:bg-action-primary-hover"
           >
             Áp dụng
           </button>
@@ -452,7 +452,7 @@ function PresetColumn({
   onPick: (p: TimeframePreset) => void;
 }) {
   return (
-    <nav aria-label="Preset kỳ" className="flex flex-row md:flex-col gap-1 overflow-x-auto md:overflow-visible border-b md:border-b-0 md:border-r border-dash-border pb-2 md:pb-0 md:pr-3">
+    <nav aria-label="Preset kỳ" className="flex flex-row md:flex-col gap-1 overflow-x-auto md:overflow-visible border-b md:border-b-0 md:border-r border-decorative pb-2 md:pb-0 md:pr-3">
       {PANEL_PRESETS.map((p) => {
         const on = active.kind === 'preset' && active.preset === p.key;
         return (
@@ -462,8 +462,8 @@ function PresetColumn({
             onClick={() => onPick(p.key)}
             className={
               on
-                ? 'text-left px-3 py-1.5 text-sm rounded-md bg-dash-accent/10 text-dash-accent font-semibold whitespace-nowrap'
-                : 'text-left px-3 py-1.5 text-sm rounded-md text-dash-ink hover:bg-dash-panel-alt whitespace-nowrap'
+                ? 'text-left px-3 py-1.5 text-sm rounded-md bg-action-quiet-bg text-link font-semibold whitespace-nowrap'
+                : 'text-left px-3 py-1.5 text-sm rounded-md text-primary hover:bg-surface-raised whitespace-nowrap'
             }
           >
             {p.label}
@@ -504,18 +504,18 @@ function DualMonthCalendar({
           type="button"
           onClick={() => shift(-1)}
           aria-label="Tháng trước"
-          className="min-w-[28px] min-h-[28px] rounded-md border border-dash-border bg-dash-panel hover:bg-dash-panel-alt"
+          className="min-w-[28px] min-h-[28px] rounded-md border border-decorative bg-surface-panel hover:bg-surface-raised"
         >
           ‹
         </button>
-        <div className="flex-1 text-center text-dash-muted">
+        <div className="flex-1 text-center text-secondary">
           {monthTitle(anchor.y, anchor.m)} · {monthTitle(secondY, secondMonth)}
         </div>
         <button
           type="button"
           onClick={() => shift(1)}
           aria-label="Tháng sau"
-          className="min-w-[28px] min-h-[28px] rounded-md border border-dash-border bg-dash-panel hover:bg-dash-panel-alt"
+          className="min-w-[28px] min-h-[28px] rounded-md border border-decorative bg-surface-panel hover:bg-surface-raised"
         >
           ›
         </button>
@@ -550,7 +550,7 @@ function MonthGrid({
 
   return (
     <div className="text-[11px]">
-      <div className="grid grid-cols-7 gap-0.5 text-center text-dash-muted mb-1">
+      <div className="grid grid-cols-7 gap-0.5 text-center text-secondary mb-1">
         {['T2','T3','T4','T5','T6','T7','CN'].map((d) => <div key={d} className="py-1">{d}</div>)}
       </div>
       <div className="grid grid-cols-7 gap-0.5">
@@ -567,10 +567,10 @@ function MonthGrid({
               aria-label={cellStr}
               className={
                 isEdge
-                  ? 'min-h-[28px] rounded-md bg-dash-accent text-white font-semibold'
+                  ? 'min-h-[28px] rounded-md bg-action-primary text-white font-semibold'
                   : inRange
-                    ? 'min-h-[28px] rounded-md bg-dash-accent/15 text-dash-ink'
-                    : 'min-h-[28px] rounded-md text-dash-ink hover:bg-dash-panel-alt'
+                    ? 'min-h-[28px] rounded-md bg-action-quiet-bg text-primary'
+                    : 'min-h-[28px] rounded-md text-primary hover:bg-surface-raised'
               }
             >
               {d}
@@ -590,22 +590,22 @@ function FromToInputs({
 }) {
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      <label className="flex items-center gap-1 text-xs text-dash-muted">
+      <label className="flex items-center gap-1 text-xs text-secondary">
         Từ
         <input
           type="date"
           value={from}
           onChange={(e) => setFrom(e.target.value)}
-          className="min-h-[32px] px-2 text-xs rounded-md border border-dash-border bg-dash-panel text-dash-ink"
+          className="min-h-[32px] px-2 text-xs rounded-md border border-decorative bg-surface-panel text-primary"
         />
       </label>
-      <label className="flex items-center gap-1 text-xs text-dash-muted">
+      <label className="flex items-center gap-1 text-xs text-secondary">
         Đến
         <input
           type="date"
           value={to}
           onChange={(e) => setTo(e.target.value)}
-          className="min-h-[32px] px-2 text-xs rounded-md border border-dash-border bg-dash-panel text-dash-ink"
+          className="min-h-[32px] px-2 text-xs rounded-md border border-decorative bg-surface-panel text-primary"
         />
       </label>
     </div>
@@ -623,8 +623,8 @@ function QuarterPicker({
   const years: number[] = [];
   for (let y = now.y - 2; y <= now.y + 1; y++) years.push(y);
   return (
-    <div className="flex items-center gap-2 flex-wrap border-t border-dash-border pt-3">
-      <span className="text-xs text-dash-muted">Quý</span>
+    <div className="flex items-center gap-2 flex-wrap border-t border-decorative pt-3">
+      <span className="text-xs text-secondary">Quý</span>
       {QUARTERS.map((q) => {
         const on = activeQuarter === q && year === now.y;
         return (
@@ -634,20 +634,20 @@ function QuarterPicker({
             onClick={() => onPick(q)}
             className={
               on
-                ? 'min-h-[32px] px-3 text-xs rounded-md bg-dash-accent text-white font-semibold'
-                : 'min-h-[32px] px-3 text-xs rounded-md border border-dash-border bg-dash-panel text-dash-ink hover:bg-dash-panel-alt'
+                ? 'min-h-[32px] px-3 text-xs rounded-md bg-action-primary text-white font-semibold'
+                : 'min-h-[32px] px-3 text-xs rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised'
             }
           >
             {q}
           </button>
         );
       })}
-      <label className="flex items-center gap-1 text-xs text-dash-muted ml-2">
+      <label className="flex items-center gap-1 text-xs text-secondary ml-2">
         Năm
         <select
           value={year}
           onChange={(e) => setYear(Number(e.target.value))}
-          className="min-h-[32px] px-2 text-xs rounded-md border border-dash-border bg-dash-panel text-dash-ink"
+          className="min-h-[32px] px-2 text-xs rounded-md border border-decorative bg-surface-panel text-primary"
         >
           {years.map((y) => <option key={y} value={y}>{y}</option>)}
         </select>

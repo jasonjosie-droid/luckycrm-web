@@ -31,7 +31,7 @@ export default function SystemLensBanner({ workspaceCount }: { workspaceCount: n
     <div
       role="alert"
       aria-live="polite"
-      className="bg-red-50 border-b border-red-200 text-red-800 text-xs px-4 py-1.5 flex flex-wrap items-center gap-2"
+      className="bg-status-bad-bg border-b border-status-bad-line text-status-bad-fg text-xs px-4 py-1.5 flex flex-wrap items-center gap-2"
     >
       <span aria-hidden>🔴</span>
       <span className="font-semibold uppercase tracking-wide">Cross-workspace lens</span>

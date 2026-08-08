@@ -61,8 +61,8 @@ export default function WebhooksClient({ initial, recentDeliveries }: { initial:
   return (
     <>
       {revealSecret && (
-        <div className="card p-5 mb-4" style={{ borderColor: '#16a34a', background: '#f0fdf4' }}>
-          <div className="font-semibold text-sm mb-2" style={{ color: '#16a34a' }}>✓ Webhook secret (dùng để verify HMAC ở server của bạn)</div>
+        <div className="card p-5 mb-4" style={{ borderColor: 'var(--badge-good-bg)', background: 'var(--status-good-bg)' }}>
+          <div className="font-semibold text-sm mb-2" style={{ color: 'var(--data-pos)' }}>✓ Webhook secret (dùng để verify HMAC ở server của bạn)</div>
           <div className="flex gap-2">
             <input readOnly value={revealSecret.secret} className="lp-input font-mono" style={{ fontSize: 12 }} onFocus={(e) => e.currentTarget.select()} />
             <button className="lp-btn lp-btn-primary" onClick={() => copy(revealSecret.secret)}>Copy</button>
@@ -87,7 +87,7 @@ export default function WebhooksClient({ initial, recentDeliveries }: { initial:
           ))}
         </div>
         <button className="lp-btn lp-btn-primary" onClick={create} disabled={busy}>Tạo webhook</button>
-        {msg && <span className="text-xs ml-3" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</span>}
+        {msg && <span className="text-xs ml-3" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</span>}
       </div>
 
       <div className="card overflow-hidden mb-4">
@@ -101,15 +101,15 @@ export default function WebhooksClient({ initial, recentDeliveries }: { initial:
                   <td className="font-medium">{w.name}</td>
                   <td className="font-mono text-xs muted" style={{ maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{w.url}</td>
                   <td className="text-xs">{events.join(' · ')}</td>
-                  <td><span className="text-xs font-semibold" style={{ color: w.active ? '#16a34a' : '#6b7280' }}>{w.active ? 'ON' : 'OFF'}</span></td>
+                  <td><span className="text-xs font-semibold" style={{ color: w.active ? 'var(--badge-good-bg)' : 'var(--text-secondary)' }}>{w.active ? 'ON' : 'OFF'}</span></td>
                   <td className="font-mono text-xs">{w.totalSent}</td>
-                  <td className="font-mono text-xs" style={{ color: w.totalFailed > 0 ? '#dc2626' : undefined }}>{w.totalFailed}</td>
+                  <td className="font-mono text-xs" style={{ color: w.totalFailed > 0 ? 'var(--badge-bad-bg)' : undefined }}>{w.totalFailed}</td>
                   <td className="text-xs muted">{w.lastDeliveryAt ? `${relTime(w.lastDeliveryAt)}${w.lastStatus ? ' · ' + w.lastStatus : ''}` : '—'}</td>
                   <td>
                     <div className="flex gap-1">
                       <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => test(w)} disabled={busy}>Test</button>
                       <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => toggle(w)}>{w.active ? 'Disable' : 'Enable'}</button>
-                      <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => del(w)}>Xoá</button>
+                      <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => del(w)}>Xoá</button>
                     </div>
                   </td>
                 </tr>
@@ -130,7 +130,7 @@ export default function WebhooksClient({ initial, recentDeliveries }: { initial:
                 <td className="text-xs muted">{relTime(d.deliveredAt)}</td>
                 <td className="font-medium">{d.webhook.name}</td>
                 <td className="font-mono text-xs">{d.event}</td>
-                <td><span className="text-xs font-bold" style={{ color: d.status === 'OK' ? '#16a34a' : '#dc2626' }}>{d.status}</span></td>
+                <td><span className="text-xs font-bold" style={{ color: d.status === 'OK' ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{d.status}</span></td>
                 <td className="font-mono text-xs">{d.httpStatus || '—'}</td>
                 <td className="text-center font-mono text-xs">{d.attempts}</td>
                 <td className="text-xs muted" style={{ maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.errorMessage || d.responseBody || '—'}</td>

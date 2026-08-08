@@ -22,14 +22,14 @@ export default function SubTileW3({
 }) {
   const deltaClass =
     delta30dPct == null
-      ? 'text-dash-muted'
-      : delta30dPct >= 0 ? 'text-dash-good' : 'text-dash-bad';
+      ? 'text-secondary'
+      : delta30dPct >= 0 ? 'text-data-pos' : 'text-data-neg';
   return (
-    <article className="bg-dash-panel border border-dash-border rounded-xl p-4 min-h-[110px] flex flex-col gap-1.5">
-      <div className="text-[11px] uppercase tracking-wide text-dash-muted flex items-center gap-1.5">
+    <article className="bg-surface-panel border border-decorative rounded-xl p-4 min-h-[110px] flex flex-col gap-1.5">
+      <div className="text-[11px] uppercase tracking-wide text-secondary flex items-center gap-1.5">
         <span aria-hidden>💳</span> Total Pay
       </div>
-      <div className="text-[22px] font-semibold text-dash-ink-strong tabular-nums">{fmtUsd(totalPayUsd)}</div>
+      <div className="text-[22px] font-semibold text-primary tabular-nums">{fmtUsd(totalPayUsd)}</div>
       <div className={`text-[11px] ${deltaClass}`}>
         {delta30dPct == null ? '—' : fmtPctSigned(delta30dPct)} vs kỳ trước · {SOURCE_LABEL[source] ?? source}
       </div>

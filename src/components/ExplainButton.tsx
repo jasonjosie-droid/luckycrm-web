@@ -62,7 +62,7 @@ export default function ExplainButton({ topic = 'billing-canon' }: { topic?: Top
         onClick={() => setOpen(true)}
         aria-label={title}
         title={title}
-        className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] rounded-full border border-dash-border bg-dash-panel text-dash-ink hover:bg-dash-panel-alt focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent"
+        className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] rounded-full border border-decorative bg-surface-panel text-primary hover:bg-surface-raised focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
         ?
       </button>
@@ -77,20 +77,20 @@ export default function ExplainButton({ topic = 'billing-canon' }: { topic?: Top
           <div
             ref={dialogRef}
             tabIndex={-1}
-            className="max-w-2xl w-full max-h-[85vh] overflow-y-auto rounded-xl border border-dash-border bg-dash-panel shadow-xl focus:outline-none"
+            className="max-w-2xl w-full max-h-[85vh] overflow-y-auto rounded-xl border border-decorative bg-surface-panel shadow-xl focus:outline-none"
           >
-            <div className="sticky top-0 flex items-center justify-between gap-3 border-b border-dash-border bg-dash-panel px-5 py-3">
-              <h2 id="explain-title" className="text-base font-semibold text-dash-ink-strong">{title}</h2>
+            <div className="sticky top-0 flex items-center justify-between gap-3 border-b border-decorative bg-surface-panel px-5 py-3">
+              <h2 id="explain-title" className="text-base font-semibold text-primary">{title}</h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Đóng"
-                className="min-w-[36px] min-h-[36px] rounded-md text-dash-muted hover:text-dash-ink-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent"
+                className="min-w-[36px] min-h-[36px] rounded-md text-secondary hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 ✕
               </button>
             </div>
-            <div className="prose prose-sm max-w-none px-5 py-4 text-dash-ink">
+            <div className="prose prose-sm max-w-none px-5 py-4 text-primary">
               <Component />
             </div>
           </div>

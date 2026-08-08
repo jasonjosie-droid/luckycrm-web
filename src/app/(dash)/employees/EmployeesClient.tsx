@@ -84,7 +84,7 @@ export default function EmployeesClient({ initial, departments, canWrite, canDel
           </div>
           <div className="flex items-center gap-3 mt-3">
             <button className="lp-btn lp-btn-primary" onClick={add}>Thêm</button>
-            {msg && <span className="text-xs" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</span>}
+            {msg && <span className="text-xs" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</span>}
           </div>
         </div>
       )}
@@ -114,16 +114,16 @@ export default function EmployeesClient({ initial, departments, canWrite, canDel
                     </select>
                   ) : e.role}
                 </td>
-                <td><span className="text-xs font-semibold" style={{ color: e.status === 'ACTIVE' ? '#16a34a' : '#dc2626' }}>{e.status}</span></td>
+                <td><span className="text-xs font-semibold" style={{ color: e.status === 'ACTIVE' ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{e.status}</span></td>
                 <td className="text-center">{e._count.loginEmails}</td>
                 <td className="text-center">{e._count.accounts}</td>
                 {canWrite && (
                   <td>
                     <div className="flex gap-1">
                       {canDelete && e.status === 'ACTIVE' &&
-                        <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => disable(e)}>Disable</button>}
+                        <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => disable(e)}>Disable</button>}
                       {e.status !== 'ACTIVE' &&
-                        <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: '#16a34a' }} onClick={() => update(e, { status: 'ACTIVE' })}>Active</button>}
+                        <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-pos)' }} onClick={() => update(e, { status: 'ACTIVE' })}>Active</button>}
                     </div>
                   </td>
                 )}

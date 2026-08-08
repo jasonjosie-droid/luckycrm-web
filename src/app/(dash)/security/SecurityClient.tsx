@@ -74,7 +74,7 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
             <h2 className="font-semibold mb-1">Two-factor authentication (TOTP)</h2>
             {props.totpEnabled ? (
               <div className="text-sm">
-                <span className="font-semibold" style={{ color: '#16a34a' }}>✓ Đã bật</span>
+                <span className="font-semibold" style={{ color: 'var(--data-pos)' }}>✓ Đã bật</span>
                 <span className="muted"> · từ {props.totpEnabledAt ? new Date(props.totpEnabledAt).toLocaleString('vi-VN') : '?'}</span>
                 <div className="text-xs muted mt-1">Backup codes còn lại: <span className="font-mono font-semibold">{props.backupRemaining}/10</span></div>
               </div>
@@ -87,7 +87,7 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
             {props.totpEnabled && (
               <>
                 <button className="lp-btn" onClick={() => { setStep(step === 'regen' ? 'idle' : 'regen'); setMsg(null); }}>Regen backup codes</button>
-                <button className="lp-btn" style={{ color: '#dc2626' }} onClick={() => { setStep(step === 'disable' ? 'idle' : 'disable'); setMsg(null); }}>Tắt 2FA</button>
+                <button className="lp-btn" style={{ color: 'var(--data-neg)' }} onClick={() => { setStep(step === 'disable' ? 'idle' : 'disable'); setMsg(null); }}>Tắt 2FA</button>
               </>
             )}
           </div>
@@ -116,7 +116,7 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
 
         {step === 'backup' && backupCodes.length > 0 && (
           <div className="mt-5 pt-5" style={{ borderTop: '1px solid var(--border)' }}>
-            <div className="font-semibold text-sm mb-1" style={{ color: '#16a34a' }}>✓ Backup codes — copy ngay, mỗi code chỉ dùng 1 lần</div>
+            <div className="font-semibold text-sm mb-1" style={{ color: 'var(--data-pos)' }}>✓ Backup codes — copy ngay, mỗi code chỉ dùng 1 lần</div>
             <div className="text-xs muted mb-3">Dùng khi mất điện thoại. Khi hết → phải Regen (sẽ vô hiệu bộ cũ).</div>
             <div className="grid grid-cols-2 gap-2 mb-3">
               {backupCodes.map((c, i) => (
@@ -132,10 +132,10 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
 
         {step === 'disable' && (
           <div className="mt-5 pt-5" style={{ borderTop: '1px solid var(--border)' }}>
-            <div className="text-sm mb-2" style={{ color: '#dc2626' }}>⚠ Tắt 2FA sẽ giảm bảo mật. Nhập password để xác nhận:</div>
+            <div className="text-sm mb-2" style={{ color: 'var(--data-neg)' }}>⚠ Tắt 2FA sẽ giảm bảo mật. Nhập password để xác nhận:</div>
             <div className="flex gap-2">
               <input className="lp-input" type="password" placeholder="Password hiện tại" value={password} onChange={(e) => setPassword(e.target.value)} />
-              <button className="lp-btn" style={{ color: '#dc2626' }} onClick={confirmDisable} disabled={busy}>Tắt 2FA</button>
+              <button className="lp-btn" style={{ color: 'var(--data-neg)' }} onClick={confirmDisable} disabled={busy}>Tắt 2FA</button>
               <button className="lp-btn" onClick={() => { setStep('idle'); setPassword(''); }}>Huỷ</button>
             </div>
           </div>
@@ -152,7 +152,7 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
           </div>
         )}
 
-        {msg && <div className="text-xs mt-3" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</div>}
+        {msg && <div className="text-xs mt-3" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</div>}
       </div>
 
       <div className="card overflow-hidden">
@@ -163,7 +163,7 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
             {props.loginHistory.map((h) => (
               <tr key={h.id}>
                 <td className="text-xs muted">{relTime(h.createdAt)}</td>
-                <td><span className="text-xs font-bold" style={{ color: h.success ? '#16a34a' : '#dc2626' }}>{h.success ? 'OK' : 'FAIL'}</span></td>
+                <td><span className="text-xs font-bold" style={{ color: h.success ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{h.success ? 'OK' : 'FAIL'}</span></td>
                 <td className="text-xs font-mono">{h.reason}</td>
                 <td className="text-xs">{h.ip || '—'}</td>
                 <td className="text-xs muted" style={{ maxWidth: 320, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h.userAgent || '—'}</td>

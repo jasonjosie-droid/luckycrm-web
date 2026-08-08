@@ -88,10 +88,10 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
         <h1 className="text-2xl font-bold">{account.accountName || '(no name)'}</h1>
         <Badge status={account.computedStatus} />
         {account.isManager && (
-          <span className="text-xs" style={{ background: '#7c3aed', color: '#fff', padding: '2px 8px', borderRadius: 4 }}>MCC · Manager</span>
+          <span className="text-xs" style={{ background: 'var(--chart-series-8)', color: '#fff', padding: '2px 8px', borderRadius: 4 }}>MCC · Manager</span>
         )}
         {(account.alertsTotal || 0) > 0 && (
-          <span className="text-xs" style={{ background: '#dc2626', color: '#fff', padding: '2px 8px', borderRadius: 4 }}>
+          <span className="text-xs" style={{ background: 'var(--badge-bad-bg)', color: '#fff', padding: '2px 8px', borderRadius: 4 }}>
             {account.alertsTotal} alert{(account.alertsTotal || 0) > 1 ? 's' : ''}
           </span>
         )}
@@ -210,7 +210,7 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
 }
 
 function Stat({ label, value, sub, accent }: { label: string; value: string; sub?: string; accent?: 'green' | 'red' }) {
-  const color = accent === 'green' ? '#16a34a' : accent === 'red' ? '#dc2626' : undefined;
+  const color = accent === 'green' ? 'var(--badge-good-bg)' : accent === 'red' ? 'var(--badge-bad-bg)' : undefined;
   return (
     <div className="card px-4 py-3">
       <div className="muted text-xs uppercase tracking-wide">{label}</div>

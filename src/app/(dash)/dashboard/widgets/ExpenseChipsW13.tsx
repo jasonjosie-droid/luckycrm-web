@@ -10,10 +10,11 @@ function chipClass(cat: string): string {
   let h = 0;
   for (let i = 0; i < cat.length; i++) h = (h * 31 + cat.charCodeAt(i)) >>> 0;
   const palette = [
-    'bg-amber-100 text-amber-800',
-    'bg-sky-100 text-sky-800',
-    'bg-emerald-100 text-emerald-800',
-    'bg-stone-200 text-stone-700',
+    'bg-status-warn-bg text-status-warn-fg',
+    'bg-status-info-bg text-status-info-fg',
+    'bg-status-good-bg text-status-good-fg',
+    /* L2 fix: fallback muted 5th slot — utility Tier 2, giữ 2 bậc chữ. */
+    'bg-surface-raised text-secondary',
   ];
   return palette[h % palette.length];
 }
@@ -29,23 +30,23 @@ export default function ExpenseChipsW13({
   return (
     <section
       aria-labelledby="w13-title"
-      className="bg-dash-panel border border-dash-border rounded-xl p-4 mb-4"
+      className="bg-surface-panel border border-decorative rounded-xl p-4 mb-4"
     >
       <header className="flex justify-between items-center gap-2 flex-wrap mb-2">
-        <h2 id="w13-title" className="text-sm font-semibold text-dash-ink-strong">
+        <h2 id="w13-title" className="text-sm font-semibold text-primary">
           <span aria-hidden>💸</span> Chi phí vận hành
         </h2>
-        <span className="text-[11px] text-dash-muted">
+        <span className="text-[11px] text-secondary">
           Nguồn Treasury · {expense.periodStart.slice(0, 10)} → {expense.periodEnd.slice(0, 10)}
         </span>
       </header>
-      <div className="text-[13px] text-dash-muted mb-2">
-        Tổng: <b className="text-dash-ink-strong tabular-nums">{fmtUsd(expense.totalUsd)}</b>
+      <div className="text-[13px] text-secondary mb-2">
+        Tổng: <b className="text-primary tabular-nums">{fmtUsd(expense.totalUsd)}</b>
       </div>
       {expense.byCategory.length === 0 ? (
-        <div className="text-sm text-dash-muted italic">
+        <div className="text-sm text-secondary italic">
           Chưa có khoản chi trong kỳ.{' '}
-          <a href="/treasury" className="text-dash-accent hover:underline">Thêm chi phí →</a>
+          <a href="/treasury" className="text-link hover:underline">Thêm chi phí →</a>
         </div>
       ) : (
         <ul className="flex flex-wrap gap-1.5 list-none">
@@ -67,8 +68,8 @@ export default function ExpenseChipsW13({
           href="/treasury"
         />
       )}
-      <div className="mt-3 text-[11px] text-dash-muted">
-        <a href="/treasury" className="text-dash-accent hover:underline">Quản lý danh mục →</a>
+      <div className="mt-3 text-[11px] text-secondary">
+        <a href="/treasury" className="text-link hover:underline">Quản lý danh mục →</a>
       </div>
     </section>
   );

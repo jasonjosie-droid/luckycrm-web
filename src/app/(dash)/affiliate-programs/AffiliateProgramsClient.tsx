@@ -219,14 +219,14 @@ export default function AffiliateProgramsClient() {
         <span style={muted}>Rewardful + GoAffPro + UpPromote discovery · Port LuckyAds affiliateModule</span>
       </div>
 
-      <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid #e5e7eb' }}>
+      <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border-decorative)' }}>
         {PLATFORMS.map((p) => (
           <button key={p.key} type="button" onClick={() => setPlatform(p.key)} style={{
             padding: '10px 16px',
             background: platform === p.key ? 'white' : 'transparent',
             border: 0,
-            borderBottom: platform === p.key ? '2px solid #188038' : '2px solid transparent',
-            color: platform === p.key ? '#0d5b2b' : '#6b7280',
+            borderBottom: platform === p.key ? '2px solid var(--badge-good-bg)' : '2px solid transparent',
+            color: platform === p.key ? 'var(--status-good-fg)' : 'var(--text-secondary)',
             fontWeight: platform === p.key ? 700 : 500,
             cursor: 'pointer', fontSize: 13,
           }}>{p.label} <span style={{ opacity: 0.7 }}>({counts[p.key] || 0})</span></button>
@@ -236,7 +236,7 @@ export default function AffiliateProgramsClient() {
       <div style={panel}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 12 }}>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: '#0d5b2b' }}>{platform.toUpperCase()} CRAWLER</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--status-good-fg)' }}>{platform.toUpperCase()} CRAWLER</div>
             <div style={muted}>{currentPlatform?.hint}</div>
           </div>
           <button type="button" onClick={startCrawl} disabled={crawling} style={btnPrimary}>▶ START CRAWL</button>
@@ -265,8 +265,8 @@ export default function AffiliateProgramsClient() {
         </div>
 
         {currentPlatform?.supportsSources && (
-          <details style={{ marginTop: 12, borderTop: '1px solid #e5e7eb', paddingTop: 10 }}>
-            <summary style={{ fontWeight: 600, fontSize: 12, cursor: 'pointer', color: '#0d5b2b' }}>REWARDFUL DISCOVERY SOURCES / IMPORT</summary>
+          <details style={{ marginTop: 12, borderTop: '1px solid var(--border-decorative)', paddingTop: 10 }}>
+            <summary style={{ fontWeight: 600, fontSize: 12, cursor: 'pointer', color: 'var(--status-good-fg)' }}>REWARDFUL DISCOVERY SOURCES / IMPORT</summary>
             <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8 }}>
               {DISCOVERY_SOURCES.map((s) => (
                 <label key={s.v} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, cursor: 'pointer' }} title={s.hint}>
@@ -292,17 +292,17 @@ export default function AffiliateProgramsClient() {
           </div>
           {progress.total > 0 && (
             <div style={{ height: 8, background: '#eee', borderRadius: 4, overflow: 'hidden', marginBottom: 8 }}>
-              <div style={{ height: '100%', width: `${(progress.done / progress.total * 100)}%`, background: '#188038', transition: 'width 0.2s' }} />
+              <div style={{ height: '100%', width: `${(progress.done / progress.total * 100)}%`, background: 'var(--badge-good-bg)', transition: 'width 0.2s' }} />
             </div>
           )}
-          <div style={{ background: '#0b1120', color: '#7ee6a1', padding: 10, fontFamily: 'monospace', fontSize: 11, height: 200, overflow: 'auto', borderRadius: 6 }}>
+          <div style={{ background: 'var(--surface-console)', color: 'var(--text-on-console)', padding: 10, fontFamily: 'monospace', fontSize: 11, height: 200, overflow: 'auto', borderRadius: 6 }}>
             {logs.map((l, i) => <div key={i}>{l}</div>)}
           </div>
         </div>
       )}
 
       <div style={{ ...panel }}>
-        <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid #e5e7eb', marginBottom: 12 }}>
+        <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border-decorative)', marginBottom: 12 }}>
           <TabBtn active={view === 'programs'} onClick={() => setView('programs')}>PROGRAMS</TabBtn>
           <TabBtn active={view === 'history'} onClick={() => setView('history')}>CRAWL HISTORY</TabBtn>
         </div>
@@ -342,7 +342,7 @@ export default function AffiliateProgramsClient() {
                         // noreferrer" does NOT neutralize javascript:/data: URIs.
                         const url = safeHttpUrl(p.signupUrl);
                         return url
-                          ? <a href={url} target="_blank" rel="noopener noreferrer" style={{ color: '#188038' }}>{p.name} ↗</a>
+                          ? <a href={url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--data-pos)' }}>{p.name} ↗</a>
                           : p.name;
                       })()}
                     </td>
@@ -351,13 +351,13 @@ export default function AffiliateProgramsClient() {
                     <td style={td}>{p.cookieDuration || '—'}</td>
                     <td style={td}>{p.network || '—'}</td>
                     <td style={td}><StatusBadge status={p.status} /></td>
-                    <td style={{ ...td, fontSize: 12, color: '#6b7280' }}>{new Date(p.crawledAt).toLocaleDateString('vi-VN')}</td>
+                    <td style={{ ...td, fontSize: 12, color: 'var(--text-secondary)' }}>{new Date(p.crawledAt).toLocaleDateString('vi-VN')}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, borderTop: '1px solid #e5e7eb', paddingTop: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, borderTop: '1px solid var(--border-decorative)', paddingTop: 12 }}>
               <span style={muted}>Trang {page}/{totalPages} · {items.length} loaded</span>
               <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                 <button type="button" onClick={() => setPage(Math.max(1, page - 1))} disabled={page <= 1} style={btnSm}>PREV</button>
@@ -391,9 +391,9 @@ export default function AffiliateProgramsClient() {
                     <td style={td}>{j.triggerType}</td>
                     <td style={td}><JobStatusBadge status={j.status} /></td>
                     <td style={{ ...td, textAlign: 'right' }}>{j.totalFound}</td>
-                    <td style={{ ...td, textAlign: 'right', color: '#0d5b2b' }}>+{j.totalNew}</td>
-                    <td style={{ ...td, textAlign: 'right', color: '#1e40af' }}>{j.totalUpdated}</td>
-                    <td style={{ ...td, textAlign: 'right', color: '#991b1b' }}>−{j.totalDead}</td>
+                    <td style={{ ...td, textAlign: 'right', color: 'var(--status-good-fg)' }}>+{j.totalNew}</td>
+                    <td style={{ ...td, textAlign: 'right', color: 'var(--action-primary-bg-hover)' }}>{j.totalUpdated}</td>
+                    <td style={{ ...td, textAlign: 'right', color: 'var(--status-bad-fg)' }}>−{j.totalDead}</td>
                     <td style={{ ...td, fontSize: 12 }}>{new Date(j.startedAt).toLocaleString('vi-VN')}</td>
                     <td style={{ ...td, fontSize: 12 }}>{dur !== null ? `${dur}s` : (j.status === 'running' ? 'running...' : '—')}</td>
                   </tr>
@@ -416,45 +416,45 @@ export default function AffiliateProgramsClient() {
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>{label}</span>{children}</label>;
+  return <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' }}>{label}</span>{children}</label>;
 }
 function TabBtn({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return <button type="button" onClick={onClick} style={{
-    padding: '8px 14px', background: active ? '#188038' : 'transparent', color: active ? 'white' : '#374151',
-    border: 0, borderBottom: active ? '2px solid #188038' : '2px solid transparent',
+    padding: '8px 14px', background: active ? 'var(--badge-good-bg)' : 'transparent', color: active ? 'white' : 'var(--text-primary)',
+    border: 0, borderBottom: active ? '2px solid var(--badge-good-bg)' : '2px solid transparent',
     fontWeight: active ? 700 : 500, cursor: 'pointer', fontSize: 13, borderRadius: 4,
   }}>{children}</button>;
 }
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { bg: string; fg: string }> = {
-    active: { bg: '#e6f4ea', fg: '#0d5b2b' }, candidate: { bg: '#dbeafe', fg: '#1e40af' },
-    confirmed: { bg: '#dcfce7', fg: '#166534' }, unverified: { bg: '#fef3c7', fg: '#92400e' },
-    inactive: { bg: '#fee2e2', fg: '#991b1b' }, unknown: { bg: '#eee', fg: '#333' },
-    new: { bg: '#e0e7ff', fg: '#3730a3' }, changed: { bg: '#fce7f3', fg: '#9d174d' },
+    active: { bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)' }, candidate: { bg: 'var(--action-quiet-bg)', fg: 'var(--action-primary-bg-hover)' },
+    confirmed: { bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)' }, unverified: { bg: 'var(--status-warn-bg)', fg: 'var(--status-warn-fg)' },
+    inactive: { bg: 'var(--status-bad-bg)', fg: 'var(--status-bad-fg)' }, unknown: { bg: '#eee', fg: '#333' },
+    new: { bg: 'var(--action-quiet-bg)', fg: 'var(--action-primary-bg-hover)' }, changed: { bg: 'var(--status-warn-bg)', fg: 'var(--chart-series-6)' },
   };
   const s = map[status] || { bg: '#eee', fg: '#333' };
   return <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{status}</span>;
 }
 function JobStatusBadge({ status }: { status: string }) {
   const map: Record<string, { bg: string; fg: string }> = {
-    running: { bg: '#dbeafe', fg: '#1e40af' }, completed: { bg: '#e6f4ea', fg: '#0d5b2b' },
-    cancelled: { bg: '#fef3c7', fg: '#92400e' }, failed: { bg: '#fee2e2', fg: '#991b1b' },
-    queued: { bg: '#eee', fg: '#374151' },
+    running: { bg: 'var(--action-quiet-bg)', fg: 'var(--action-primary-bg-hover)' }, completed: { bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)' },
+    cancelled: { bg: 'var(--status-warn-bg)', fg: 'var(--status-warn-fg)' }, failed: { bg: 'var(--status-bad-bg)', fg: 'var(--status-bad-fg)' },
+    queued: { bg: '#eee', fg: 'var(--text-primary)' },
   };
   const s = map[status] || { bg: '#eee', fg: '#333' };
   return <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{status}</span>;
 }
 
-const panel: React.CSSProperties = { background: 'white', border: '1px solid #e5e7eb', borderRadius: 8, padding: 16 };
-const inp: React.CSSProperties = { padding: '6px 8px', border: '1px solid #d1d5db', borderRadius: 4, fontSize: 13 };
-const btn: React.CSSProperties = { padding: '8px 14px', background: '#f3f4f6', color: '#111', border: '1px solid #d1d5db', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
-const btnPrimary: React.CSSProperties = { ...btn, background: '#188038', color: 'white', border: '1px solid #0d5b2b' };
-const btnDanger: React.CSSProperties = { ...btn, background: '#dc2626', color: 'white', border: '1px solid #991b1b' };
-const btnDisabled: React.CSSProperties = { ...btn, background: '#e5e7eb', color: '#9ca3af', cursor: 'not-allowed', pointerEvents: 'none' };
+const panel: React.CSSProperties = { background: 'white', border: '1px solid var(--border-decorative)', borderRadius: 8, padding: 16 };
+const inp: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 13 };
+const btn: React.CSSProperties = { padding: '8px 14px', background: 'var(--surface-raised)', color: '#111', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
+const btnPrimary: React.CSSProperties = { ...btn, background: 'var(--badge-good-bg)', color: 'white', border: '1px solid var(--status-good-fg)' };
+const btnDanger: React.CSSProperties = { ...btn, background: 'var(--badge-bad-bg)', color: 'white', border: '1px solid var(--status-bad-fg)' };
+const btnDisabled: React.CSSProperties = { ...btn, background: 'var(--border-decorative)', color: 'var(--text-secondary)', cursor: 'not-allowed', pointerEvents: 'none' };
 const btnSm: React.CSSProperties = { ...btn, padding: '5px 10px', fontSize: 12 };
-const muted: React.CSSProperties = { color: '#6b7280', fontSize: 12 };
-const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: '#374151' };
+const muted: React.CSSProperties = { color: 'var(--text-secondary)', fontSize: 12 };
+const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' };
 const td: React.CSSProperties = { padding: '6px', verticalAlign: 'middle' };
 const tableStyle: React.CSSProperties = { width: '100%', borderCollapse: 'collapse', fontSize: 13 };
-const tableHead: React.CSSProperties = { background: '#f5f7fb' };
+const tableHead: React.CSSProperties = { background: 'var(--surface-page)' };
 const emptyRow: React.CSSProperties = { padding: 20, textAlign: 'center', color: '#666' };

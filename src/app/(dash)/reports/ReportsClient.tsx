@@ -97,7 +97,7 @@ export default function ReportsClient({ reports, users, telegramConfigs, recentR
         ))}
         <div className="flex-1" />
         <a href="/api/reports/preview?kind=DAILY_SUMMARY&name=Preview&format=html" target="_blank" rel="noreferrer" className="lp-btn">👁 Preview daily HTML</a>
-        {msg && <span className="text-xs self-center" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</span>}
+        {msg && <span className="text-xs self-center" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</span>}
       </div>
 
       {tab === 'list' && (
@@ -115,12 +115,12 @@ export default function ReportsClient({ reports, users, telegramConfigs, recentR
                     <td className="text-xs">{channels.join(' · ')}</td>
                     <td className="text-xs muted">{r.lastRunAt ? `${relTime(r.lastRunAt)} (${r.lastRunStatus || '?'})` : '—'}</td>
                     <td className="text-xs muted">{r.nextDueAt ? fmtDateTime(r.nextDueAt) : '—'}</td>
-                    <td><span className="text-xs font-semibold" style={{ color: r.enabled ? '#16a34a' : '#6b7280' }}>{r.enabled ? 'ENABLED' : 'DISABLED'}</span></td>
+                    <td><span className="text-xs font-semibold" style={{ color: r.enabled ? 'var(--badge-good-bg)' : 'var(--text-secondary)' }}>{r.enabled ? 'ENABLED' : 'DISABLED'}</span></td>
                     <td>
                       <div className="flex gap-1">
                         <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => runNow(r)} disabled={busy}>Run now</button>
                         <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => toggle(r)}>{r.enabled ? 'Disable' : 'Enable'}</button>
-                        <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => del(r)}>Xoá</button>
+                        <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => del(r)}>Xoá</button>
                       </div>
                     </td>
                   </tr>
@@ -202,7 +202,7 @@ export default function ReportsClient({ reports, users, telegramConfigs, recentR
                 <tr key={r.id}>
                   <td className="text-xs muted">{fmtDateTime(r.createdAt)}</td>
                   <td className="font-medium">{r.reportName}</td>
-                  <td><span className="text-xs font-bold" style={{ color: r.status === 'OK' ? '#16a34a' : '#dc2626' }}>{r.status}</span></td>
+                  <td><span className="text-xs font-bold" style={{ color: r.status === 'OK' ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{r.status}</span></td>
                   <td className="text-xs muted font-mono">{r.durationMs}ms</td>
                   <td className="text-xs font-mono">📧 {r.emailsSent} · ✈ {r.telegramSent} · 🔔 {r.inappSent}</td>
                   <td className="text-xs muted" style={{ maxWidth: 300 }}>{r.errorMessage || '—'}</td>

@@ -15,18 +15,18 @@ export default function DashboardError({
   }, [error]);
 
   return (
-    <div className="max-w-[1400px] mx-auto px-4 py-10 bg-dash-bg min-h-full">
-      <div className="rounded-xl border border-dash-border bg-dash-panel p-8 text-center">
+    <div className="max-w-[1400px] mx-auto px-4 py-10 bg-surface-page min-h-full">
+      <div className="rounded-xl border border-decorative bg-surface-panel p-8 text-center">
         <div className="text-4xl mb-3">⚠</div>
-        <div className="text-lg font-semibold text-dash-ink-strong mb-2">Dashboard tạm không tải được</div>
-        <div className="text-sm text-dash-muted mb-6">
+        <div className="text-lg font-semibold text-primary mb-2">Dashboard tạm không tải được</div>
+        <div className="text-sm text-secondary mb-6">
           Có lỗi khi tổng hợp số liệu. Thử lại — nếu vẫn lỗi báo team.
           {error.digest && <> · <code className="text-xs">{error.digest}</code></>}
         </div>
         <button
           type="button"
           onClick={reset}
-          className="min-h-[44px] px-5 rounded-md bg-dash-accent text-white font-semibold hover:bg-dash-accent-2 transition-colors"
+          className="min-h-[44px] px-5 rounded-md bg-action-primary text-white font-semibold hover:bg-action-primary-hover transition-colors"
         >
           Thử lại
         </button>

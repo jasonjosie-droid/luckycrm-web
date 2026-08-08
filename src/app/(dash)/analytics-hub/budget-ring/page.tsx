@@ -86,10 +86,10 @@ export default async function BudgetRingPage({ searchParams }: PgProps) {
     <div className="space-y-4">
       <TrackPageView action="analytics-hub.budget-ring.view" />
 
-      <section className="rounded-xl border border-dash-border bg-dash-panel p-5 flex items-center gap-5 flex-wrap">
+      <section className="rounded-xl border border-decorative bg-surface-panel p-5 flex items-center gap-5 flex-wrap">
         <svg viewBox="0 0 160 160" role="img" aria-label={`Nợ chưa trả ${clamped.toFixed(1)}%`} className="w-32 h-32">
           <title>Vòng tròn tỷ lệ nợ chưa trả (cao = xấu)</title>
-          <circle cx={80} cy={80} r={R} fill="none" strokeWidth={14} className="stroke-dash-border" />
+          <circle cx={80} cy={80} r={R} fill="none" strokeWidth={14} className="stroke-decorative" />
           <circle
             cx={80} cy={80} r={R} fill="none" strokeWidth={14}
             className={strokeClass}
@@ -97,26 +97,26 @@ export default async function BudgetRingPage({ searchParams }: PgProps) {
             strokeDashoffset={C * 0.25}
             transform="rotate(-90 80 80)"
           />
-          <text x={80} y={86} textAnchor="middle" fontSize={22} fontWeight={600} className="fill-dash-ink-strong">
+          <text x={80} y={86} textAnchor="middle" fontSize={22} fontWeight={600} className="fill-primary">
             {clamped.toFixed(0)}%
           </text>
         </svg>
         <div className="flex-1">
           <div className="flex items-start justify-between gap-2 flex-wrap">
-            <div className="text-xs text-dash-muted uppercase tracking-wide">Nợ chưa trả · Hero (USD, aggregate)</div>
+            <div className="text-xs text-secondary uppercase tracking-wide">Nợ chưa trả · Hero (USD, aggregate)</div>
             <ExplainButton topic="billing-canon" />
           </div>
-          <div className="mt-2 text-3xl font-semibold tabular-nums text-dash-ink-strong">{clamped.toFixed(2)}%</div>
-          <div className="mt-1 text-sm text-dash-muted">
+          <div className="mt-2 text-3xl font-semibold tabular-nums text-primary">{clamped.toFixed(2)}%</div>
+          <div className="mt-1 text-sm text-secondary">
             Nợ chưa trả {fmtUsd(w9.optBudgetUsd)} · Total Ads {fmtUsd(w9.totalAdsUsd)}
           </div>
         </div>
       </section>
 
-      <section className="rounded-xl border border-dash-border bg-dash-panel p-4 overflow-x-auto">
+      <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="border-b border-dash-border text-dash-muted text-xs uppercase tracking-wide">
+            <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               <th className="text-left px-2 py-2">CID</th>
               <th className="text-right px-2 py-2">Total Ads (USD)</th>
               <th className="text-right px-2 py-2">Total Pay (USD)</th>
@@ -126,21 +126,21 @@ export default async function BudgetRingPage({ searchParams }: PgProps) {
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} className="border-b border-dash-border last:border-0">
+              <tr key={r.id} className="border-b border-decorative last:border-0">
                 <td className="text-left px-2 py-1.5 tabular-nums">{r.cid}</td>
-                <td className="text-right px-2 py-1.5 tabular-nums text-dash-muted">{fmtUsd(r.totalAds)}</td>
-                <td className="text-right px-2 py-1.5 tabular-nums text-dash-muted">{fmtUsd(r.pay)}</td>
+                <td className="text-right px-2 py-1.5 tabular-nums text-secondary">{fmtUsd(r.totalAds)}</td>
+                <td className="text-right px-2 py-1.5 tabular-nums text-secondary">{fmtUsd(r.pay)}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">
                   {fmtUsd(r.unpaid)}
-                  {r.estimated ? <span className="ml-1 text-[10px] text-dash-muted italic">ước tính</span> : null}
+                  {r.estimated ? <span className="ml-1 text-[10px] text-secondary italic">ước tính</span> : null}
                 </td>
-                <td className={`text-right px-2 py-1.5 tabular-nums font-semibold ${r.pct >= 70 ? 'text-rose-600' : r.pct >= 30 ? 'text-amber-600' : 'text-emerald-600'}`}>
+                <td className={`text-right px-2 py-1.5 tabular-nums font-semibold ${r.pct >= 70 ? 'text-status-bad-line' : r.pct >= 30 ? 'text-status-warn-line' : 'text-status-good-line'}`}>
                   {r.pct.toFixed(2)}%
                 </td>
               </tr>
             ))}
             {rows.length === 0 ? (
-              <tr><td colSpan={5} className="text-center px-2 py-6 text-dash-muted italic">Không có CID trong scope.</td></tr>
+              <tr><td colSpan={5} className="text-center px-2 py-6 text-secondary italic">Không có CID trong scope.</td></tr>
             ) : null}
           </tbody>
         </table>

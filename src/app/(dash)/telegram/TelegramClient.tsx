@@ -82,7 +82,7 @@ export default function TelegramClient({ initial, projects, envConfigured }: { i
         </div>
         <div className="flex items-center gap-3 mt-3">
           <button className="lp-btn lp-btn-primary" onClick={add}>Thêm</button>
-          {msg && <span className="text-xs" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</span>}
+          {msg && <span className="text-xs" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</span>}
         </div>
       </div>
 
@@ -102,7 +102,7 @@ export default function TelegramClient({ initial, projects, envConfigured }: { i
                   <div className="flex gap-1">
                     <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => test(c)}>Test</button>
                     <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => toggle(c)}>{c.enabled ? 'Disable' : 'Enable'}</button>
-                    <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => del(c.id)}>Xoá</button>
+                    <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => del(c.id)}>Xoá</button>
                   </div>
                 </td>
               </tr>

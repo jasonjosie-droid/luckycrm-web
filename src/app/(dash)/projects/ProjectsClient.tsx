@@ -59,7 +59,7 @@ export default function ProjectsClient({ initial, employees, canWrite, canDelete
           </div>
           <div className="flex items-center gap-3 mt-3">
             <button className="lp-btn lp-btn-primary" onClick={add}>Thêm</button>
-            {msg && <span className="text-xs" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</span>}
+            {msg && <span className="text-xs" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</span>}
           </div>
         </div>
       )}
@@ -82,14 +82,14 @@ export default function ProjectsClient({ initial, employees, canWrite, canDelete
                   ) : p.ownerEmployee?.name || '—'}
                 </td>
                 <td className="text-center">{p._count.accounts}</td>
-                <td><span className="text-xs font-semibold" style={{ color: p.status === 'ACTIVE' ? '#16a34a' : '#dc2626' }}>{p.status}</span></td>
+                <td><span className="text-xs font-semibold" style={{ color: p.status === 'ACTIVE' ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{p.status}</span></td>
                 {canWrite && (
                   <td>
                     <div className="flex gap-1">
                       {canDelete && p.status === 'ACTIVE' &&
-                        <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => disable(p)}>Disable</button>}
+                        <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => disable(p)}>Disable</button>}
                       {p.status !== 'ACTIVE' &&
-                        <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: '#16a34a' }} onClick={() => update(p, { status: 'ACTIVE' })}>Active</button>}
+                        <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-pos)' }} onClick={() => update(p, { status: 'ACTIVE' })}>Active</button>}
                     </div>
                   </td>
                 )}

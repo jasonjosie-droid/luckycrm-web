@@ -5,10 +5,10 @@
 import type { StrategyMatrixBlock } from '@/lib/dashboard/types';
 
 function cellClass(roi: number): string {
-  if (roi >= 2.5) return 'bg-emerald-200 text-emerald-900 font-bold';
-  if (roi >= 1.5) return 'bg-emerald-50 text-emerald-800';
-  if (roi >= 1)   return 'bg-amber-50 text-amber-800';
-  return 'bg-rose-100 text-rose-800';
+  if (roi >= 2.5) return 'bg-status-good-bg text-status-good-fg font-bold';
+  if (roi >= 1.5) return 'bg-status-good-bg text-status-good-fg';
+  if (roi >= 1)   return 'bg-status-warn-bg text-status-warn-fg';
+  return 'bg-status-bad-bg text-status-bad-fg';
 }
 
 export default function StrategyMatrixW17({ matrix }: { matrix: StrategyMatrixBlock }) {
@@ -18,12 +18,12 @@ export default function StrategyMatrixW17({ matrix }: { matrix: StrategyMatrixBl
     return (
       <section
         aria-labelledby="w17-title"
-        className="bg-dash-panel border border-dash-border rounded-xl p-4 mb-4"
+        className="bg-surface-panel border border-decorative rounded-xl p-4 mb-4"
       >
-        <h2 id="w17-title" className="text-sm font-semibold text-dash-ink-strong mb-2">
+        <h2 id="w17-title" className="text-sm font-semibold text-primary mb-2">
           <span aria-hidden>🎯</span> Scale-Ngang · Strategy Winners
         </h2>
-        <div className="text-sm text-dash-muted italic">
+        <div className="text-sm text-secondary italic">
           Chưa đủ dữ liệu để dựng heatmap ({matrix.dataAvailability.totalCampaignsWithProfile} offer có setupProfile).
           Cần ≥30 campaign trải rộng strategy × audience để win-signal đáng tin.
         </div>
@@ -34,15 +34,15 @@ export default function StrategyMatrixW17({ matrix }: { matrix: StrategyMatrixBl
   return (
     <section
       aria-labelledby="w17-title"
-      className="bg-dash-panel border border-dash-border rounded-xl p-4 mb-4"
+      className="bg-surface-panel border border-decorative rounded-xl p-4 mb-4"
     >
       <header className="flex justify-between items-center gap-2 flex-wrap mb-3">
-        <h2 id="w17-title" className="text-sm font-semibold text-dash-ink-strong">
+        <h2 id="w17-title" className="text-sm font-semibold text-primary">
           <span aria-hidden>🎯</span> Scale-Ngang · Strategy Winners
         </h2>
-        <span className="text-[11px] text-dash-muted">bidStrategy × audience → ROI-1 heatmap</span>
+        <span className="text-[11px] text-secondary">bidStrategy × audience → ROI-1 heatmap</span>
       </header>
-      <div className="mb-3 p-3 bg-dash-highlight rounded-md text-xs text-dash-muted-2">
+      <div className="mb-3 p-3 bg-surface-raised rounded-md text-xs text-secondary">
         <b>💡 Cách đọc:</b> Ô xanh đậm = ROI cao. Clone setup combo win cho ref tiếp theo, giảm test mù.
       </div>
       <div className="overflow-x-auto">
@@ -50,11 +50,11 @@ export default function StrategyMatrixW17({ matrix }: { matrix: StrategyMatrixBl
           <caption className="sr-only">Strategy × audience ROI heatmap</caption>
           <thead>
             <tr>
-              <th scope="col" className="bg-dash-highlight p-2.5 text-dash-muted-2 font-semibold border border-dash-border text-left">
+              <th scope="col" className="bg-surface-raised p-2.5 text-secondary font-semibold border border-decorative text-left">
                 Strategy ↓ · Audience →
               </th>
               {matrix.cols.map((c) => (
-                <th key={c} scope="col" className="bg-dash-highlight p-2.5 text-dash-muted-2 font-semibold border border-dash-border text-center">
+                <th key={c} scope="col" className="bg-surface-raised p-2.5 text-secondary font-semibold border border-decorative text-center">
                   {c}
                 </th>
               ))}
@@ -63,13 +63,13 @@ export default function StrategyMatrixW17({ matrix }: { matrix: StrategyMatrixBl
           <tbody>
             {matrix.rows.map((rowStrat, ri) => (
               <tr key={rowStrat}>
-                <th scope="row" className="p-2.5 border border-dash-border text-left font-medium bg-dash-highlight text-dash-ink-strong">
+                <th scope="row" className="p-2.5 border border-decorative text-left font-medium bg-surface-raised text-primary">
                   {rowStrat}
                 </th>
                 {matrix.cols.map((colAud, ci) => {
                   const roi = matrix.cells[ri]?.[ci] ?? 0;
                   return (
-                    <td key={colAud} className={`p-2.5 border border-dash-border text-center tabular-nums ${cellClass(roi)}`}>
+                    <td key={colAud} className={`p-2.5 border border-decorative text-center tabular-nums ${cellClass(roi)}`}>
                       {roi > 0 ? `${roi.toFixed(2)}x` : '—'}
                     </td>
                   );
@@ -80,12 +80,12 @@ export default function StrategyMatrixW17({ matrix }: { matrix: StrategyMatrixBl
         </table>
       </div>
       {matrix.winners.length > 0 && (
-        <div className="mt-3 text-xs text-dash-muted-2 bg-dash-highlight p-3 rounded-md">
+        <div className="mt-3 text-xs text-secondary bg-surface-raised p-3 rounded-md">
           {matrix.winners.map((w, i) => (
             <span key={`${w.strategy}-${w.audience}`}>
               {i > 0 && <span aria-hidden> · </span>}
               {w.rank === 1 ? '🥇' : w.rank === 2 ? '🥈' : '🥉'}{' '}
-              <b className="text-dash-good-2">{w.strategy} × {w.audience}</b>{' '}
+              <b className="text-status-good-fg">{w.strategy} × {w.audience}</b>{' '}
               <span className="tabular-nums">({w.roi.toFixed(2)}x)</span>
             </span>
           ))}

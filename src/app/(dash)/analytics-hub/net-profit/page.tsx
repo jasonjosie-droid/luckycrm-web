@@ -242,17 +242,17 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
       <TrackPageView action="analytics-hub.net-profit.view" />
 
       {/* Header KPI + Explain */}
-      <section className="rounded-xl border border-dash-border bg-dash-panel p-5">
+      <section className="rounded-xl border border-decorative bg-surface-panel p-5">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <div className="text-xs text-dash-muted uppercase tracking-wide flex items-center gap-2">
+            <div className="text-xs text-secondary uppercase tracking-wide flex items-center gap-2">
               Net Profit · Hero (USD, aggregate)
               <ExplainButton topic="net-profit" />
             </div>
-            <div className="mt-2 text-3xl font-semibold tabular-nums text-dash-ink-strong">
+            <div className="mt-2 text-3xl font-semibold tabular-nums text-primary">
               {fmtUsd(w5.netProfitUsd)}
             </div>
-            <div className="mt-1 text-sm text-dash-muted">
+            <div className="mt-1 text-sm text-secondary">
               Margin {fmtPctSigned(w5.marginPct)} · Δ vs kỳ trước {fmtDeltaUsd(w5.delta30dUsd)}
             </div>
           </div>
@@ -281,11 +281,11 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
       />
 
       {/* Monthly P&L breakdown (from payload) */}
-      <section className="rounded-xl border border-dash-border bg-dash-panel p-4 overflow-x-auto">
-        <div className="text-sm font-semibold text-dash-ink-strong mb-3">Monthly P&L (7 tháng gần nhất)</div>
+      <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
+        <div className="text-sm font-semibold text-primary mb-3">Monthly P&L (7 tháng gần nhất)</div>
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="border-b border-dash-border text-dash-muted text-xs uppercase tracking-wide">
+            <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               <th className="text-left px-2 py-2">Month</th>
               <th className="text-right px-2 py-2">Commission</th>
               <th className="text-right px-2 py-2">Total Pay</th>
@@ -299,12 +299,12 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
               // page is LEADER-gated so values are numeric here — coalesce for TS.
               const np = m.netProfitUsd ?? 0;
               return (
-              <tr key={m.month} className="border-b border-dash-border last:border-0">
+              <tr key={m.month} className="border-b border-decorative last:border-0">
                 <td className="text-left px-2 py-1.5 tabular-nums">{m.month}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(m.commissionUsd)}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(m.totalPayUsd)}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(m.opCostUsd)}</td>
-                <td className={`text-right px-2 py-1.5 tabular-nums font-semibold ${np >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                <td className={`text-right px-2 py-1.5 tabular-nums font-semibold ${np >= 0 ? 'text-status-good-line' : 'text-status-bad-line'}`}>
                   {fmtUsd(m.netProfitUsd)}
                 </td>
               </tr>

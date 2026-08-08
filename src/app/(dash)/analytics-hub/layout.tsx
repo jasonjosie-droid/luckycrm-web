@@ -34,11 +34,11 @@ export default async function AnalyticsHubLayout({
   const defaultTf: Timeframe = '30D';
 
   return (
-    <div className="max-w-[1400px] mx-auto px-3 md:px-5 py-5 bg-dash-bg min-h-full">
+    <div className="max-w-[1400px] mx-auto px-3 md:px-5 py-5 bg-surface-page min-h-full">
       <header className="mb-4 flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-2xl font-semibold text-dash-ink-strong">Analytics Hub</h1>
-          <div className="text-xs text-dash-muted mt-1">
+          <h1 className="text-2xl font-semibold text-primary">Analytics Hub</h1>
+          <div className="text-xs text-secondary mt-1">
             Drill-down 17 widget về data granular per-entry, per-CID, per-refCode, per-category.
           </div>
         </div>

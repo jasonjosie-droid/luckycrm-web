@@ -89,7 +89,7 @@ export default function FounderPowersClient() {
               <tr>
                 <th style={{ borderBottom: '1px solid var(--border)' }}></th>
                 {grouped.flatMap(([, list]) => list).map((p) => (
-                  <th key={p.key} className="p-2 text-xs font-medium" style={{ borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap', color: p.danger ? '#dc2626' : undefined }} title={p.key}>
+                  <th key={p.key} className="p-2 text-xs font-medium" style={{ borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap', color: p.danger ? 'var(--badge-bad-bg)' : undefined }} title={p.key}>
                     {p.label}
                   </th>
                 ))}
@@ -112,7 +112,7 @@ export default function FounderPowersClient() {
                           checked={on}
                           disabled={pending.has(cellId)}
                           onChange={(e) => toggle(ws, p.key, e.target.checked, p.danger)}
-                          style={{ width: 16, height: 16, cursor: 'pointer', accentColor: p.danger ? '#dc2626' : undefined }}
+                          style={{ width: 16, height: 16, cursor: 'pointer', accentColor: p.danger ? 'var(--badge-bad-bg)' : undefined }}
                         />
                       </td>
                     );

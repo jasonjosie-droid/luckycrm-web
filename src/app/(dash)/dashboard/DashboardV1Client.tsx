@@ -48,15 +48,15 @@ export default function DashboardV1Client({
       <TrackPageView action="dashboard.view" />
       {showSystemBanner && <SystemLensBanner workspaceCount={data.visibleCidCount} />}
 
-      <div className="max-w-[1400px] mx-auto px-3 md:px-5 py-5 bg-dash-bg min-h-full text-dash-ink">
+      <div className="max-w-[1400px] mx-auto px-3 md:px-5 py-5 bg-surface-page min-h-full text-primary">
         {/* Header · title + role tag + timeframe pill */}
         <header className="flex justify-between items-start gap-4 flex-wrap mb-4">
           <div>
-            <h1 className="text-[22px] font-semibold text-dash-ink-strong leading-tight">Dashboard</h1>
-            <div className="text-xs text-dash-muted mt-0.5 flex items-center gap-1.5 flex-wrap">
+            <h1 className="text-[22px] font-semibold text-primary leading-tight">Dashboard</h1>
+            <div className="text-xs text-secondary mt-0.5 flex items-center gap-1.5 flex-wrap">
               <span>Executive · {data.workspaceName || 'Workspace'}</span>
               <span aria-hidden>·</span>
-              <span className="bg-dash-pill-bg text-dash-muted-2 text-[11px] px-2.5 py-0.5 rounded-full font-semibold uppercase tracking-wide">
+              <span className="bg-nav-active text-nav-active-fg text-[11px] px-2.5 py-0.5 rounded-full font-semibold uppercase tracking-wide">
                 {data.role}
               </span>
               <span aria-hidden>·</span>
@@ -138,7 +138,7 @@ export default function DashboardV1Client({
         <StrategyMatrixW17 matrix={data.w17_strategyMatrix} />
 
         {/* Footer meta · cached-at + cache key debug */}
-        <footer className="text-[10px] text-dash-muted text-right mt-6 opacity-70">
+        <footer className="text-[10px] text-secondary text-right mt-6 opacity-70">
           Cached {new Date(data.cachedAt).toLocaleTimeString('vi-VN')} · {data.cacheKey}
         </footer>
       </div>

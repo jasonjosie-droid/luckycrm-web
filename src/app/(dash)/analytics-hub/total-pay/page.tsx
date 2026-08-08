@@ -88,16 +88,16 @@ export default async function TotalPayPage({ searchParams }: PgProps) {
     <div className="space-y-4">
       <TrackPageView action="analytics-hub.total-pay.view" />
 
-      <section className="rounded-xl border border-dash-border bg-dash-panel p-5">
-        <div className="text-xs text-dash-muted uppercase tracking-wide">Total Pay · Hero (USD, aggregate)</div>
-        <div className="mt-2 text-3xl font-semibold tabular-nums text-dash-ink-strong">{fmtUsd(w3.totalPayUsd)}</div>
-        <div className="mt-1 text-sm text-dash-muted">Source {w3.source} · Δ vs kỳ trước {w3.delta30dPct == null ? '—' : `${w3.delta30dPct.toFixed(2)}%`}</div>
+      <section className="rounded-xl border border-decorative bg-surface-panel p-5">
+        <div className="text-xs text-secondary uppercase tracking-wide">Total Pay · Hero (USD, aggregate)</div>
+        <div className="mt-2 text-3xl font-semibold tabular-nums text-primary">{fmtUsd(w3.totalPayUsd)}</div>
+        <div className="mt-1 text-sm text-secondary">Source {w3.source} · Δ vs kỳ trước {w3.delta30dPct == null ? '—' : `${w3.delta30dPct.toFixed(2)}%`}</div>
       </section>
 
-      <section className="rounded-xl border border-dash-border bg-dash-panel p-4 overflow-x-auto">
+      <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="border-b border-dash-border text-dash-muted text-xs uppercase tracking-wide">
+            <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               <th className="text-left px-2 py-2">CID</th>
               <th className="text-right px-2 py-2">Period Pay (USD)</th>
               <th className="text-right px-2 py-2">Lifetime Pay (USD)</th>
@@ -108,23 +108,23 @@ export default async function TotalPayPage({ searchParams }: PgProps) {
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} className="border-b border-dash-border last:border-0">
+              <tr key={r.id} className="border-b border-decorative last:border-0">
                 <td className="text-left px-2 py-1.5 tabular-nums">{r.cid}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums font-semibold">{fmtUsd(r.periodPayUsd)}</td>
-                <td className="text-right px-2 py-1.5 tabular-nums text-dash-muted">{fmtUsd(r.currUsd)}</td>
+                <td className="text-right px-2 py-1.5 tabular-nums text-secondary">{fmtUsd(r.currUsd)}</td>
                 <CurrencyCell
                   native={r.balanceAmount == null ? null : Number(r.balanceAmount)}
                   usd={r.balanceAmountUsd == null ? null : Number(r.balanceAmountUsd)}
                   currency={r.currency ?? ''}
                 />
                 <td className="text-left px-2 py-1.5">{fmtDate(r.lastPaymentDate)}</td>
-                <td className="text-right px-2 py-1.5 tabular-nums text-dash-muted">
+                <td className="text-right px-2 py-1.5 tabular-nums text-secondary">
                   {r.paymentThresholdAmount == null ? '—' : Number(r.paymentThresholdAmount).toLocaleString()}
                 </td>
               </tr>
             ))}
             {rows.length === 0 ? (
-              <tr><td colSpan={6} className="text-center px-2 py-6 text-dash-muted italic">Không có CID trong scope.</td></tr>
+              <tr><td colSpan={6} className="text-center px-2 py-6 text-secondary italic">Không có CID trong scope.</td></tr>
             ) : null}
           </tbody>
         </table>

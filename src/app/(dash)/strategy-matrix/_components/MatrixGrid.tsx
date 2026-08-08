@@ -19,18 +19,18 @@ type Props = {
 };
 
 // Green scale for ROI ≥ 1 (profitable), rose scale for < 1 (unprofitable).
-// Interpolate lightness so hot cells stay legible against dash-panel bg.
+// Interpolate lightness so hot cells stay legible against surface-panel bg.
 function cellFill(roi: number): { bg: string; fg: string } {
-  if (!Number.isFinite(roi) || roi <= 0) return { bg: '#f4f4f5', fg: '#71717a' };
+  if (!Number.isFinite(roi) || roi <= 0) return { bg: 'var(--surface-raised)', fg: 'var(--text-secondary)' };
   if (roi >= 1) {
     const t = Math.min(1, (roi - 1) / 1.5); // 1 → light, 2.5+ → deep
     const l = 82 - 32 * t;
-    return { bg: `hsl(152 60% ${l}%)`, fg: l < 60 ? '#ffffff' : '#052e1f' };
+    return { bg: `hsl(152 60% ${l}%)`, fg: l < 60 ? 'var(--surface-panel)' : 'var(--status-good-fg)' };
   }
   // 0..1 → rose
   const t = 1 - roi;
   const l = 88 - 24 * t;
-  return { bg: `hsl(0 70% ${l}%)`, fg: l < 65 ? '#ffffff' : '#4a0d13' };
+  return { bg: `hsl(0 70% ${l}%)`, fg: l < 65 ? 'var(--surface-panel)' : 'var(--status-bad-fg)' };
 }
 
 function fmtRoi(v: number | null | undefined): string {
@@ -43,7 +43,7 @@ export default function MatrixGrid({ matrix }: Props) {
   const cols = matrix.cols;
   if (rows.length === 0 || cols.length === 0) {
     return (
-      <div className="rounded-xl border border-dash-border bg-dash-panel p-8 text-center text-sm text-dash-muted">
+      <div className="rounded-xl border border-decorative bg-surface-panel p-8 text-center text-sm text-secondary">
         Chưa có combination bidStrategy × audience nào đủ 3 sample. Bật thêm setupProfile trong campaign để mở heatmap.
       </div>
     );
@@ -55,7 +55,7 @@ export default function MatrixGrid({ matrix }: Props) {
   const winnerKey = new Set(matrix.winners.map((w) => `${w.strategy}||${w.audience}`));
 
   return (
-    <div className="rounded-xl border border-dash-border bg-dash-panel p-4 overflow-x-auto">
+    <div className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
       <svg
         role="img"
         aria-label={`Strategy heatmap · ${rows.length} bid strategies × ${cols.length} audiences`}
@@ -79,7 +79,7 @@ export default function MatrixGrid({ matrix }: Props) {
             textAnchor="middle"
             fontSize="11"
             fontWeight="600"
-            fill="#52525b"
+            fill='var(--text-secondary)'
           >
             {col.length > 14 ? col.slice(0, 12) + '…' : col}
           </text>
@@ -93,7 +93,7 @@ export default function MatrixGrid({ matrix }: Props) {
               y={PAD + COL_LABEL_H + ri * CELL_H + CELL_H / 2 + 4}
               fontSize="12"
               fontWeight="600"
-              fill="#52525b"
+              fill='var(--text-secondary)'
             >
               {row.length > 22 ? row.slice(0, 20) + '…' : row}
             </text>
@@ -119,7 +119,7 @@ export default function MatrixGrid({ matrix }: Props) {
                       height={CELL_H - 4}
                       rx={6}
                       fill={bg}
-                      stroke={winner ? '#f59e0b' : 'transparent'}
+                      stroke={winner ? 'var(--badge-warn-bg)' : 'transparent'}
                       strokeWidth={winner ? 2 : 0}
                     />
                     <text
@@ -142,11 +142,11 @@ export default function MatrixGrid({ matrix }: Props) {
 
       {matrix.winners.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2 text-xs">
-          <span className="text-dash-muted">Top:</span>
+          <span className="text-secondary">Top:</span>
           {matrix.winners.map((w) => (
             <span
               key={`${w.strategy}-${w.audience}-${w.rank}`}
-              className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-amber-800"
+              className="inline-flex items-center gap-1 rounded-md border border-status-warn-line bg-status-warn-bg px-2 py-0.5 text-status-warn-fg"
             >
               #{w.rank} · {w.strategy} × {w.audience} · {fmtRoi(w.roi)}
             </span>

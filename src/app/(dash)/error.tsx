@@ -7,7 +7,7 @@ export default function DashError({ error, reset }: { error: Error & { digest?: 
 
   return (
     <div className="card p-6 max-w-3xl">
-      <h1 className="text-lg font-semibold" style={{ color: '#dc2626' }}>Failed to load page</h1>
+      <h1 className="text-lg font-semibold" style={{ color: 'var(--data-neg)' }}>Failed to load page</h1>
       <p className="muted text-sm mt-1">Lỗi server-side. Paste block dưới gửi dev nếu lặp lại.</p>
       <div className="card-soft p-3 mt-4 font-mono text-xs">
         <div className="font-semibold mb-1">{error.message}</div>

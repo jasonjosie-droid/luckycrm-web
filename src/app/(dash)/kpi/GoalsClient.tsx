@@ -62,7 +62,7 @@ export default function GoalsClient({ employees, period }: { employees: Employee
         <input className="lp-input" placeholder="Unit (USD/VND/%)" value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} />
         <div className="flex gap-2 items-center">
           <button className="lp-btn lp-btn-primary" onClick={save}>Lưu</button>
-          {msg && <span className="text-xs" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</span>}
+          {msg && <span className="text-xs" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</span>}
         </div>
       </div>
 
@@ -76,7 +76,7 @@ export default function GoalsClient({ employees, period }: { employees: Employee
                 <td className="font-mono text-xs">{g.type}</td>
                 <td className="font-mono">{g.targetValue}</td>
                 <td className="text-xs muted">{g.unit || '—'}</td>
-                <td><button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => del(g.id)}>Xoá</button></td>
+                <td><button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => del(g.id)}>Xoá</button></td>
               </tr>
             ))}
           </tbody>

@@ -338,7 +338,7 @@
 .aw-root .aw-bar-row .seg { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #fff; font-weight: 500; min-width: 3px; }
 .aw-root .aw-bar-row .seg.blue   { background: var(--aw-blue-bar); }
 .aw-root .aw-bar-row .seg.red    { background: var(--aw-red-bar); }
-.aw-root .aw-bar-row .seg.yellow { background: var(--aw-yellow-bar); /* FIX-R2 §3: xóa color: #202124 — sau remap bg sand-olive #7c6a1a dark, chữ trắng inherit từ .seg (dòng 338) đủ 5.26:1 */ }
+.aw-root .aw-bar-row .seg.yellow { background: var(--aw-yellow-bar); /* FIX-R2 §3: xóa color override — bg sand-olive dark sau remap, chữ trắng inherit từ .seg (dòng 338) đủ 5.26:1 */ }
 .aw-root .aw-bar-row .metric-right { color: var(--aw-text); font-size: 13px; min-width: 70px; display: inline-flex; align-items: center; gap: 4px; justify-content: flex-end; }
 
 .aw-root .aw-demo-tabs {
@@ -365,11 +365,11 @@
 .aw-root .aw-ad-head { display: inline-flex; align-items: center; gap: 6px; }
 .aw-root .aw-ad-preview { border: 1px solid var(--aw-border); border-radius: var(--aw-radius-card); padding: 14px 16px; }
 .aw-root .aw-ad-badge { display: inline-block; padding: 0 6px; font-size: 12px; border: 1px solid var(--aw-green); color: var(--aw-green); border-radius: 3px; font-weight: 500; margin-right: 6px; vertical-align: middle; line-height: 16px; height: 18px; }
-.aw-root .aw-ad-title { color: #1a0dab; font-size: 18px; font-weight: 400; margin-bottom: 4px; line-height: 1.3; cursor: pointer; }
+.aw-root .aw-ad-title { color: var(--link-fg); font-size: 18px; font-weight: 400; margin-bottom: 4px; line-height: 1.3; cursor: pointer; }
 .aw-root .aw-ad-title:hover { text-decoration: underline; }
 .aw-root .aw-ad-url { color: var(--aw-green); font-size: 13px; margin-bottom: 8px; display: inline-flex; align-items: center; gap: 4px; }
-.aw-root .aw-ad-body { color: #4d5156; font-size: 13px; line-height: 1.5; margin-bottom: 10px; }
-.aw-root .aw-ad-sitelinks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; font-size: 13px; color: var(--aw-link); padding-top: 8px; border-top: 1px solid #f1f3f4; }
+.aw-root .aw-ad-body { color: var(--text-primary); font-size: 13px; line-height: 1.5; margin-bottom: 10px; }
+.aw-root .aw-ad-sitelinks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; font-size: 13px; color: var(--aw-link); padding-top: 8px; border-top: 1px solid var(--surface-raised); }
 .aw-root .aw-ad-sitelinks a { padding: 2px 0; }
 .aw-root .aw-ad-stats { display: grid; grid-template-columns: 1.4fr .8fr 1fr 1fr 1fr; gap: 8px; padding: 16px 0 0; font-size: 12px; border-top: 1px solid var(--aw-border); margin-top: 16px; }
 .aw-root .aw-ad-stats > div { min-width: 0; }

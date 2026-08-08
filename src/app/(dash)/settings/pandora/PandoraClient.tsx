@@ -30,11 +30,11 @@ export default function PandoraClient({
         <TabButton active={tab === 'card'} onClick={() => setTab('card')}>
           Card <span className="ml-1 text-xs muted">({atlas.counts.cards})</span>
           {drafts.length > 0 && (
-            <span className="ml-1 text-xs" style={{ color: '#e0a020' }}>·{drafts.length} nháp</span>
+            <span className="ml-1 text-xs" style={{ color: 'var(--status-warn-fg)' }}>·{drafts.length} nháp</span>
           )}
         </TabButton>
         <TabButton active={tab === 'drift'} onClick={() => setTab('drift')}>
-          Drift <span className="ml-1 text-xs" style={{ color: 'var(--fire, #d94f4a)' }}>({atlas.counts.drift})</span>
+          Drift <span className="ml-1 text-xs" style={{ color: 'var(--fire, var(--badge-bad-bg))' }}>({atlas.counts.drift})</span>
         </TabButton>
       </div>
 
@@ -53,7 +53,7 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
       onClick={onClick}
       className="px-3 py-2 text-sm font-medium border-b-2 transition-colors"
       style={{
-        borderColor: active ? 'var(--fire, #d94f4a)' : 'transparent',
+        borderColor: active ? 'var(--fire, var(--badge-bad-bg))' : 'transparent',
         color: active ? 'var(--fg)' : 'var(--fg-muted)',
       }}
     >
@@ -322,7 +322,7 @@ function CardTab({
                 {it.draft && (
                   <span
                     className="ml-1 text-[10px]"
-                    style={{ color: it.draft.stale ? 'var(--fire, #d94f4a)' : '#e0a020' }}
+                    style={{ color: it.draft.stale ? 'var(--fire, var(--badge-bad-bg))' : 'var(--badge-warn-bg)' }}
                   >●</span>
                 )}
                 {!it.hasCard && <span className="ml-1 text-[10px] muted">(chỉ nháp)</span>}
@@ -370,7 +370,7 @@ function CardTab({
                       onClick={deleteDraft}
                       disabled={busy}
                       className="text-xs px-2 py-1 rounded border"
-                      style={{ borderColor: 'var(--fire, #d94f4a)', color: 'var(--fire, #d94f4a)' }}
+                      style={{ borderColor: 'var(--fire, var(--badge-bad-bg))', color: 'var(--fire, var(--badge-bad-bg))' }}
                     >
                       Xoá nháp
                     </button>
@@ -410,7 +410,7 @@ function DraftBadge({ draft }: { draft: DraftPreview }) {
       className="text-xs px-2 py-1 rounded inline-block"
       style={{
         background: stale ? 'rgba(217,79,74,0.1)' : 'rgba(224,160,32,0.15)',
-        color: stale ? 'var(--fire, #d94f4a)' : '#a67c00',
+        color: stale ? 'var(--fire, var(--badge-bad-bg))' : 'var(--status-warn-fg)',
       }}
     >
       {stale ? '⚠ BẢN NHÁP QUÁ 7 NGÀY' : 'BẢN NHÁP'} · sửa {hh}:{mm} · chưa commit
@@ -503,7 +503,7 @@ function Editor({
           onClick={onSave}
           disabled={busy}
           className="text-xs px-3 py-1 rounded border font-semibold"
-          style={{ borderColor: 'var(--fire, #d94f4a)', background: 'var(--fire, #d94f4a)', color: 'white' }}
+          style={{ borderColor: 'var(--fire, var(--badge-bad-bg))', background: 'var(--fire, var(--badge-bad-bg))', color: 'white' }}
         >
           {busy ? '…' : 'Lưu nháp'}
         </button>
@@ -554,7 +554,7 @@ function DriftTab({ drift }: { drift: PandoraDrift[] }) {
             <li
               key={i}
               className="border-l-2 pl-3 py-1"
-              style={{ borderColor: d.severity === 'red' ? 'var(--fire, #d94f4a)' : '#e0a020' }}
+              style={{ borderColor: d.severity === 'red' ? 'var(--fire, var(--badge-bad-bg))' : 'var(--badge-warn-bg)' }}
             >
               <span className="text-xs uppercase font-mono mr-2" style={{ color: 'var(--fg-muted)' }}>
                 {d.type}
@@ -575,7 +575,7 @@ function FilterChip({ active, onClick, label, count }: { active: boolean; onClic
       onClick={onClick}
       className="text-xs px-2 py-1 rounded border transition-colors"
       style={{
-        borderColor: active ? 'var(--fire, #d94f4a)' : 'var(--border-subtle)',
+        borderColor: active ? 'var(--fire, var(--badge-bad-bg))' : 'var(--border-subtle)',
         background: active ? 'var(--surface-2)' : 'transparent',
       }}
     >

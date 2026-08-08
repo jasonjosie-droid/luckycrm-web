@@ -55,7 +55,7 @@ export default function ExportButton() {
   return (
     <div className="flex items-center gap-2">
       {error ? (
-        <span className="text-xs text-rose-600" role="alert">
+        <span className="text-xs text-status-bad-line" role="alert">
           {error === 'rate_limit' ? 'Đã đạt 10 export/giờ' : error === 'too_many_rows' ? '> 10k rows · narrow filter' : `Lỗi: ${error}`}
         </span>
       ) : null}
@@ -64,7 +64,7 @@ export default function ExportButton() {
         onClick={onClick}
         disabled={pending}
         aria-label={`Export ${tabSlug} to XLSX`}
-        className="min-h-[44px] md:min-h-[36px] px-3 md:px-4 py-2 text-xs md:text-sm rounded-md border border-dash-border bg-dash-panel text-dash-ink-strong hover:bg-dash-panel-alt focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent disabled:opacity-60"
+        className="min-h-[44px] md:min-h-[36px] px-3 md:px-4 py-2 text-xs md:text-sm rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-60"
       >
         {pending ? 'Đang xuất…' : 'Xuất XLSX'}
       </button>

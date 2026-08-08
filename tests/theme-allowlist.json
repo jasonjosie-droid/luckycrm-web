@@ -1,12 +1,8 @@
 {
   "$schema": "guard v4 (FIX-R2 §1b): mỗi entry 5 trường bắt buộc — file, line, snippet, reason, threshold. 'snippet' là CHÂN LÝ (chuỗi con duy nhất trong file), 'line' chỉ là gợi ý (drift ⇒ WARN, không FAIL). Guard in toàn bộ list mỗi lần chạy — cửa thoát phải hiện hình. Entry snippet biến mất khỏi file ⇒ FAIL (mất neo thật). Entry hits=0 ⇒ WARN (thừa, nên gỡ). threshold 0 = tắt hoàn toàn rule ratio cho dòng đó; N > 0 = PASS nếu ratio >= N.",
-  "entries": [
-    {
-      "file": "src/app/globals.css",
-      "line": 359,
-      "snippet": ".gag-brand-logo {",
-      "reason": "LKCRM brand logotype — WCAG 1.4.3 Note: 'Text that is part of a logo or brand name has no minimum contrast requirement.' Gradient 3-stop #0d5b2b→#81c995 với chữ 'L' trắng (điểm sáng nhất #81c995 vs #fff = 1.96:1). Khối 4 §4.4 quyết cuối: (a) đổi gradient sang accent M11 và gỡ entry; (b) giữ + entry này. Hiện giữ entry vì brand mark exempt WCAG Note.",
-      "threshold": 0
-    }
-  ]
+  "$notes": [
+    "FIX-R2 §4.4 (2026-08-08): Entry .gag-brand-logo gỡ hẳn — chọn Option (a) đổi gradient Google Green → M11 accent. LKCRM brand identity = M11 accent (không phải Google Green legacy). Không cần WCAG 1.4.3 exemption vì contrast pass (chữ 'L' trắng trên gradient max-lum accent-600 = 5.94:1 ≥ 4.5).",
+    "Allowlist rỗng entries sau §4 là TRẠNG THÁI ĐÚNG (mục tiêu R2). Cơ chế snippet + hit-tracking giữ nguyên trong guard để dùng về sau khi thật sự cần opt-out (logotype third-party, non-text đặc thù)."
+  ],
+  "entries": []
 }

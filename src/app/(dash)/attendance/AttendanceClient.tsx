@@ -14,10 +14,10 @@ type Employee = { id: number; name: string };
 const STATUS = ['PRESENT', 'LATE', 'ABSENT', 'HALF_DAY', 'LEAVE', 'HOLIDAY'];
 
 function statusColor(s: string) {
-  if (s === 'PRESENT') return '#16a34a';
+  if (s === 'PRESENT') return 'var(--badge-good-bg)';
   if (s === 'LATE' || s === 'HALF_DAY') return '#111';
-  if (s === 'ABSENT') return '#dc2626';
-  return '#6b7280';
+  if (s === 'ABSENT') return 'var(--badge-bad-bg)';
+  return 'var(--text-secondary)';
 }
 
 function fmtTime(d: string | Date | null) {
@@ -93,10 +93,10 @@ export default function AttendanceClient({
               <div className="text-base font-semibold mt-1">
                 {!myToday?.checkInAt && <span className="muted">Chưa check-in</span>}
                 {myToday?.checkInAt && !myToday?.checkOutAt && (
-                  <span style={{ color: '#16a34a' }}>Đã check-in lúc {fmtTime(myToday.checkInAt)}</span>
+                  <span style={{ color: 'var(--data-pos)' }}>Đã check-in lúc {fmtTime(myToday.checkInAt)}</span>
                 )}
                 {myToday?.checkInAt && myToday?.checkOutAt && (
-                  <span style={{ color: '#16a34a' }}>Đã check-out · {myToday.hoursWorked}h</span>
+                  <span style={{ color: 'var(--data-pos)' }}>Đã check-out · {myToday.hoursWorked}h</span>
                 )}
               </div>
             </div>
@@ -107,7 +107,7 @@ export default function AttendanceClient({
             {stillIn && (
               <button className="lp-btn lp-btn-primary" style={{ height: 44, padding: '0 24px', fontSize: 14 }} onClick={() => check('checkout')} disabled={busy}>Check-out</button>
             )}
-            {msg && <span className="text-xs" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</span>}
+            {msg && <span className="text-xs" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</span>}
           </div>
         </div>
       )}
@@ -175,7 +175,7 @@ export default function AttendanceClient({
                 <td className="text-xs font-mono">{fmtTime(r.checkOutAt)}</td>
                 <td className="font-mono">{r.hoursWorked.toFixed(2)}</td>
                 <td className="text-xs muted">{r.note || '—'}</td>
-                {isManager && <td><button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => del(r)}>Xoá</button></td>}
+                {isManager && <td><button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => del(r)}>Xoá</button></td>}
               </tr>
             ))}
             {records.length === 0 && <tr><td colSpan={isManager ? 8 : 7} className="text-center muted py-8">Không có record.</td></tr>}

@@ -11,7 +11,7 @@ type Standing = {
 type Badge = { id: number; key: string; name: string; description: string | null; icon: string | null; points: number; rarity: string; autoRule: string | null };
 type Employee = { id: number; name: string };
 
-const RARITY_COLORS: Record<string, string> = { COMMON: '#6b7280', RARE: '#111111', EPIC: '#dc2626', LEGENDARY: '#16a34a' };
+const RARITY_COLORS: Record<string, string> = { COMMON: 'var(--text-secondary)', RARE: 'var(--text-primary)', EPIC: 'var(--badge-bad-bg)', LEGENDARY: 'var(--badge-good-bg)' };
 
 export default function GamificationClient({ board, badges, employees, canManage, canAdmin }: {
   board: Standing[]; badges: Badge[]; employees: Employee[]; canManage: boolean; canAdmin: boolean;
@@ -49,7 +49,7 @@ export default function GamificationClient({ board, badges, employees, canManage
         {canAdmin && tab === 'badges' && (
           <button className="lp-btn" onClick={seed} style={{ marginLeft: 'auto' }}>Seed 8 default badges</button>
         )}
-        {msg && <span className="text-xs" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</span>}
+        {msg && <span className="text-xs" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</span>}
       </div>
 
       {tab === 'leaderboard' && (
@@ -61,13 +61,13 @@ export default function GamificationClient({ board, badges, employees, canManage
                 <tr key={s.employeeId}>
                   <td className="font-mono text-center">{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td>
                   <td className="font-medium">{s.name}</td>
-                  <td><span className="font-mono text-sm font-bold" style={{ color: s.level >= 5 ? '#16a34a' : s.level >= 3 ? '#111111' : '#6b7280' }}>Lv {s.level}</span></td>
+                  <td><span className="font-mono text-sm font-bold" style={{ color: s.level >= 5 ? 'var(--badge-good-bg)' : s.level >= 3 ? 'var(--text-primary)' : 'var(--text-secondary)' }}>Lv {s.level}</span></td>
                   <td className="font-mono font-semibold">{s.xp.toLocaleString()}</td>
                   <td style={{ minWidth: 140 }}>
                     {s.nextLevelXp ? (
                       <>
-                        <div style={{ height: 6, background: '#e4e4e7', borderRadius: 3, overflow: 'hidden' }}>
-                          <div style={{ width: s.progress + '%', height: '100%', background: '#16a34a' }} />
+                        <div style={{ height: 6, background: 'var(--border-decorative)', borderRadius: 3, overflow: 'hidden' }}>
+                          <div style={{ width: s.progress + '%', height: '100%', background: 'var(--badge-good-bg)' }} />
                         </div>
                         <div className="text-xs muted mt-0.5">{s.xp} / {s.nextLevelXp}</div>
                       </>
@@ -77,7 +77,7 @@ export default function GamificationClient({ board, badges, employees, canManage
                     <div className="flex flex-wrap gap-1">
                       {s.badges.slice(0, 6).map((b) => (
                         <span key={b.key} title={b.name} className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs"
-                          style={{ background: '#f4f4f5', color: RARITY_COLORS[b.rarity] }}>
+                          style={{ background: 'var(--surface-raised)', color: RARITY_COLORS[b.rarity] }}>
                           {b.icon || '★'}
                         </span>
                       ))}
@@ -109,7 +109,7 @@ export default function GamificationClient({ board, badges, employees, canManage
               </div>
               {b.autoRule && <div className="text-xs muted mt-1">Auto rule: <code>{b.autoRule}</code></div>}
               {canAdmin && (
-                <button className="lp-btn mt-3" style={{ height: 26, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={() => deleteBadge(b.id)}>Xoá</button>
+                <button className="lp-btn mt-3" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => deleteBadge(b.id)}>Xoá</button>
               )}
             </div>
           ))}
@@ -195,7 +195,7 @@ function AwardForm({ badges, employees }: { badges: Badge[]; employees: Employee
         </div>
       </div>
 
-      {msg && <div className="col-span-full text-sm" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</div>}
+      {msg && <div className="col-span-full text-sm" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</div>}
     </div>
   );
 }

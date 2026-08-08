@@ -46,7 +46,7 @@ export default function TokensForm() {
       <h1 style={{ fontSize: 24, marginBottom: 8 }}>🔐 Crawler Tokens</h1>
       <p style={{ color: '#666', marginBottom: 24 }}>SYSTEM+OWNER thêm token authentication cho platform crawler cần auth (UpPromote Bearer). Encrypted AES-256-GCM at rest.</p>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '150px 1fr 200px 100px', gap: 8, alignItems: 'end', padding: 12, background: '#f9f9f9', marginBottom: 20 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '150px 1fr 200px 100px', gap: 8, alignItems: 'end', padding: 12, background: 'var(--surface-raised)', marginBottom: 20 }}>
         <label>Platform
           <select value={platform} onChange={(e) => setPlatform(e.target.value)} style={{ width: '100%', padding: 6 }}>
             {PLATFORMS.map((p) => <option key={p}>{p}</option>)}
@@ -58,12 +58,12 @@ export default function TokensForm() {
         <label>Label
           <input value={label} onChange={(e) => setLabel(e.target.value)} style={{ width: '100%', padding: 6 }} placeholder="Ví dụ: Session Jason 08/2026" />
         </label>
-        <button onClick={add} disabled={!token.trim()} style={{ padding: 8, background: '#0070f3', color: 'white', border: 0, cursor: 'pointer' }}>+ Add</button>
+        <button onClick={add} disabled={!token.trim()} style={{ padding: 8, background: 'var(--action-primary-bg)', color: 'white', border: 0, cursor: 'pointer' }}>+ Add</button>
       </div>
 
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
         <thead>
-          <tr style={{ background: '#f5f5f5' }}>
+          <tr style={{ background: 'var(--surface-raised)' }}>
             <th style={{ padding: 10, textAlign: 'left' }}>Platform</th>
             <th style={{ padding: 10, textAlign: 'left' }}>Preview</th>
             <th style={{ padding: 10, textAlign: 'left' }}>Label</th>
@@ -91,7 +91,7 @@ export default function TokensForm() {
         </tbody>
       </table>
 
-      <div style={{ marginTop: 24, padding: 12, background: '#e3f2fd', border: '1px solid #1976d2', fontSize: 13 }}>
+      <div style={{ marginTop: 24, padding: 12, background: 'var(--action-quiet-bg)', border: '1px solid var(--action-primary-bg-hover)', fontSize: 13 }}>
         <b>Lấy UpPromote token:</b> mở <code>marketplace.uppromote.com</code> → F12 → Network → find request có header <code>Authorization: Bearer eyJ…</code> → paste vào ô trên.
       </div>
     </div>

@@ -58,7 +58,7 @@ export default function ScheduleForm({ jobs }: { jobs: JobDef[] }) {
 
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
         <thead>
-          <tr style={{ background: '#f5f5f5' }}>
+          <tr style={{ background: 'var(--surface-raised)' }}>
             <th style={{ padding: 10, textAlign: 'left' }}>Job Key</th>
             <th style={{ padding: 10, textAlign: 'left' }}>Label</th>
             <th style={{ padding: 10, textAlign: 'left' }}>Cadence</th>
@@ -112,9 +112,9 @@ export default function ScheduleForm({ jobs }: { jobs: JobDef[] }) {
                       ? scheduleHealth({ enabled: s.enabled, cadence: s.cadence, lastRunAt: s.lastRunAt })
                       : null;
                     if (!health) return null;
-                    const bg = health.level === 'error' ? '#fee2e2' : '#fef3c7';
-                    const fg = health.level === 'error' ? '#991b1b' : '#854d0e';
-                    const border = health.level === 'error' ? '#fca5a5' : '#fcd34d';
+                    const bg = health.level === 'error' ? 'var(--status-bad-bg)' : 'var(--status-warn-bg)';
+                    const fg = health.level === 'error' ? 'var(--status-bad-fg)' : 'var(--status-warn-fg)';
+                    const border = health.level === 'error' ? 'var(--status-bad-bg)' : 'var(--badge-warn-bg)';
                     return (
                       <span style={{
                         marginLeft: 6, padding: '2px 6px', borderRadius: 4,
@@ -129,7 +129,7 @@ export default function ScheduleForm({ jobs }: { jobs: JobDef[] }) {
                 <td style={{ padding: 10, fontSize: 12, color: '#666' }}>{s?.nextRunAt ? new Date(s.nextRunAt).toLocaleString() : '—'}</td>
                 <td style={{ padding: 10 }}>
                   {j.kind === 'crawler' ? (
-                    <button onClick={() => trigger(j.jobKey)} style={{ padding: '4px 10px', background: '#0070f3', color: 'white', border: 0, cursor: 'pointer' }}>🚀 Trigger</button>
+                    <button onClick={() => trigger(j.jobKey)} style={{ padding: '4px 10px', background: 'var(--action-primary-bg)', color: 'white', border: 0, cursor: 'pointer' }}>🚀 Trigger</button>
                   ) : (
                     <span style={{ color: '#999', fontSize: 12 }}>system job</span>
                   )}
@@ -140,7 +140,7 @@ export default function ScheduleForm({ jobs }: { jobs: JobDef[] }) {
         </tbody>
       </table>
 
-      <div style={{ marginTop: 24, padding: 12, background: '#fff8e1', border: '1px solid #ffb300', fontSize: 13 }}>
+      <div style={{ marginTop: 24, padding: 12, background: 'var(--status-warn-bg)', border: '1px solid var(--badge-warn-bg)', fontSize: 13 }}>
         <b>Lịch chạy tự động</b> — bên trong ứng dụng (M8 · 2026-08-07). Không cần cấu hình gì thêm trên droplet.
         Chỉ cần bật job ở bảng phía trên là hệ thống tự tick theo <code>SCHEDULER_INTERVAL_MS</code> (mặc định 60s).
         Muốn tắt toàn bộ scheduler thì đặt biến môi trường <code>SCHEDULER_DISABLED=1</code> rồi restart container.

@@ -36,6 +36,7 @@ const config: Config = {
       colors: {
         // Phase A-R (2026-08-08): trỏ thẳng TIER 1. Không còn hex rời rạc,
         // không còn bậc nào rơi vào vùng 300–600 khi có chữ đè.
+        // Legacy top-level base — giữ cho .card/.lp-btn/.lp-table cũ + sidebar.
         ink:      m11('--n-900'),
         muted:    m11('--n-600'),
         soft:     m11('--n-600'),   // hệ chỉ có 2 bậc chữ — n-500 không đủ (3.90:1)
@@ -43,35 +44,51 @@ const config: Config = {
         surface:  m11('--n-50'),
         good:     m11('--good-700'),
         bad:      m11('--bad-700'),
-        // Giữ tên dash-* để không vỡ 152 file; giá trị nâng lên bậc solid.
-        // dash-accent → accent-700 (không phải 500): an toàn CẢ HAI chiều với
-        // trắng, nên mọi lượt text-dash-accent / bg-dash-accent đều tự đạt.
-        'dash-bg':           m11('--n-25'),
-        'dash-ink':          m11('--n-900'),
-        'dash-ink-strong':   m11('--n-900'),
-        'dash-muted':        m11('--n-600'),
-        'dash-muted-2':      m11('--n-700'),
-        'dash-border':       m11('--n-200'),
-        'dash-border-soft':  m11('--n-100'),
-        'dash-panel':        m11('--n-0'),
-        'dash-panel-alt':    m11('--n-50'),
-        'dash-accent':       m11('--accent-700'),
-        'dash-accent-2':     m11('--accent-800'),
-        'dash-accent-3':     m11('--accent-800'),
-        'dash-good':         m11('--good-700'),
-        'dash-good-2':       m11('--good-800'),
-        'dash-bad':          m11('--bad-700'),
-        'dash-bad-2':        m11('--bad-800'),
-        'dash-warn':         m11('--warn-700'),
-        'dash-info':         m11('--info-700'),
-        'dash-highlight':    m11('--n-50'),
-        'dash-pill-bg':      m11('--accent-100'),
         // TIER 2 · vai trò trạng thái. Dùng bộ ba bg/fg/line thay cho việc mỗi
         // component tự chế tint bằng alpha modifier hoặc color-mix.
         'status-good-bg': m11('--good-100'), 'status-good-fg': m11('--good-800'), 'status-good-line': m11('--good-600'),
         'status-bad-bg':  m11('--bad-100'),  'status-bad-fg':  m11('--bad-800'),  'status-bad-line':  m11('--bad-600'),
         'status-warn-bg': m11('--warn-100'), 'status-warn-fg': m11('--warn-800'), 'status-warn-line': m11('--warn-600'),
         'status-info-bg': m11('--info-100'), 'status-info-fg': m11('--info-800'), 'status-info-line': m11('--info-600'),
+        // FIX-R2 §5 (2026-08-08): rút hết dash-* alias, mở đủ bộ utility vai trò
+        // Tier 2. Class đọc thành lời (`bg-surface-panel`, `text-primary`,
+        // `bg-badge-good`, `ring-focus`), không còn tên "dash-*" phải giải mã.
+        // Guard §1f chặn typo — khoá không có trong theme.colors ⇒ FAIL.
+        //
+        // Surface (nền, không chữ đè trực tiếp — pair với text-primary/on-solid).
+        'surface-page':        m11('--surface-page'),        // n-25
+        'surface-panel':       m11('--surface-panel'),       // n-0
+        'surface-raised':      m11('--surface-raised'),      // n-50 (thay dash-panel-alt / dash-highlight)
+        'surface-sunken':      m11('--surface-sunken'),      // n-100
+        // Text roles (chỉ 2 bậc: primary n-900 · secondary n-600 · on-solid n-0).
+        'primary':             m11('--text-primary'),        // thay dash-ink / dash-ink-strong / dash-muted-2 (mượn vai trò)
+        'secondary':           m11('--text-secondary'),      // n-600 (đã có, giữ)
+        'on-solid':            m11('--text-on-solid'),       // n-0 (chữ trên badge/hero solid, alias cho text-white)
+        // Action roles (button primary + accent-quiet chip).
+        'action-primary':      m11('--action-primary-bg'),        // accent-700 (thay bg-dash-accent)
+        'action-primary-hover':m11('--action-primary-bg-hover'),  // accent-800 (thay bg-dash-accent-2 hover)
+        'action-quiet-bg':     m11('--action-quiet-bg'),     // accent-100 (đã có)
+        'action-quiet-fg':     m11('--action-quiet-fg'),     // accent-800 (đã có)
+        // Nav roles (rail/drawer/pill container).
+        'nav-active':          m11('--nav-active-bg'),       // accent-100 (thay bg-dash-pill-bg)
+        'nav-active-fg':       m11('--nav-active-fg'),       // accent-800
+        // Link + focus.
+        'link':                m11('--link-fg'),             // accent-700 (thay text-dash-accent)
+        'focus':               m11('--focus-ring'),          // accent-600 (thay ring-dash-accent)
+        // Badge (solid nền + chữ trắng).
+        'badge-good':          m11('--badge-good-bg'),       // good-700 (thay bg-dash-good)
+        'badge-good-hover':    m11('--badge-good-bg-hover'), // good-800 (thay to-dash-good-2 gradient stop)
+        'badge-bad':           m11('--badge-bad-bg'),        // bad-700  (thay bg-dash-bad)
+        'badge-warn':          m11('--badge-warn-bg'),       // warn-700 (thay bg-dash-warn)
+        'badge-info':          m11('--badge-info-bg'),       // info-700 (thay bg-dash-info)
+        // Data (chữ số dương/âm trên panel).
+        'data-pos':            m11('--data-pos'),            // good-700 (thay text-dash-good)
+        'data-neg':            m11('--data-neg'),            // bad-700  (thay text-dash-bad)
+        // Border roles.
+        'decorative':          m11('--border-decorative'),   // n-200 (đã có, thay border-dash-border)
+        'subtle':              m11('--border-subtle'),       // n-100 (thay border-dash-border-soft)
+        'strong':              m11('--border-strong'),       // n-300
+        'input':               m11('--border-input'),        // n-500
       },
       fontFamily: {
         sans: ['Google Sans Text', 'Google Sans', 'Product Sans', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],

@@ -14,9 +14,9 @@ type Payroll = {
 };
 
 function statusColor(s: string) {
-  if (s === 'PAID') return '#16a34a';
+  if (s === 'PAID') return 'var(--badge-good-bg)';
   if (s === 'APPROVED') return '#111';
-  return '#6b7280';
+  return 'var(--text-secondary)';
 }
 
 function fmtMoney(n: number, currency: string) {
@@ -67,7 +67,7 @@ export default function PayrollClient({ initial, period, isManager, isAdmin }: {
             {busy ? 'Đang compute…' : 'Compute payroll ' + period}
           </button>
         )}
-        {msg && <span className="text-xs" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</span>}
+        {msg && <span className="text-xs" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</span>}
       </form>
 
       <div className="grid grid-cols-4 gap-2 mb-4">

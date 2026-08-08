@@ -17,7 +17,7 @@ const KINDS = [
 ];
 
 const STATUS_COLOR: Record<string, string> = {
-  PENDING: '#9a3412', DELIVERED: '#0369a1', ACK: '#16a34a', FAILED: '#dc2626', EXPIRED: '#6b7280',
+  PENDING: 'var(--status-warn-fg)', DELIVERED: 'var(--action-primary-bg)', ACK: 'var(--badge-good-bg)', FAILED: 'var(--badge-bad-bg)', EXPIRED: 'var(--text-secondary)',
 };
 
 function isOnline(lastSeenAt: string | null): boolean {
@@ -66,7 +66,7 @@ export default function DevicesClient({ devices, recentCommands }: { devices: De
                   const isSelected = selected === d.deviceId;
                   return (
                     <tr key={d.id} onClick={() => setSelected(d.deviceId)} style={{ cursor: 'pointer', background: isSelected ? 'var(--surface)' : undefined }}>
-                      <td><span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 999, background: online ? '#16a34a' : '#6b7280' }} /></td>
+                      <td><span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 999, background: online ? 'var(--badge-good-bg)' : 'var(--text-secondary)' }} /></td>
                       <td className="font-mono text-xs">{d.deviceId.slice(0, 12)}…</td>
                       <td className="text-xs">{d.extensionVersion || '—'}</td>
                       <td className="text-xs">{d.gpmProfileName || '—'}</td>
@@ -100,7 +100,7 @@ export default function DevicesClient({ devices, recentCommands }: { devices: De
             </>
           )}
           <button className="lp-btn lp-btn-primary w-full" onClick={sendCommand} disabled={!selected || busy}>{busy ? 'Sending…' : 'Send command'}</button>
-          {msg && <div className="text-xs mt-2" style={{ color: msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</div>}
+          {msg && <div className="text-xs mt-2" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</div>}
         </div>
       </div>
 
@@ -115,7 +115,7 @@ export default function DevicesClient({ devices, recentCommands }: { devices: De
                   <td className="text-xs muted">{relTime(c.issuedAt)}</td>
                   <td className="font-mono text-xs">{c.deviceId.slice(0, 12)}…</td>
                   <td className="text-xs font-mono">{c.kind}</td>
-                  <td><span className="text-xs font-bold" style={{ color: STATUS_COLOR[c.status] || '#6b7280' }}>{c.status}</span></td>
+                  <td><span className="text-xs font-bold" style={{ color: STATUS_COLOR[c.status] || 'var(--text-secondary)' }}>{c.status}</span></td>
                   <td className="text-xs muted">{c.deliveredAt ? relTime(c.deliveredAt) : '—'}</td>
                   <td className="text-xs muted">{c.ackedAt ? relTime(c.ackedAt) : '—'}</td>
                   <td className="text-xs font-mono muted" style={{ maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.result || c.payload || '—'}</td>

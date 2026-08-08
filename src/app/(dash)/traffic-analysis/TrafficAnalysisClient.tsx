@@ -341,8 +341,8 @@ export default function TrafficAnalysisClient() {
               }}
               style={{
                 marginTop: 10, display: 'block', padding: 20, textAlign: 'center',
-                border: dragOver ? '2px dashed #188038' : '2px dashed #d1d5db',
-                background: dragOver ? '#e6f4ea' : '#f9fafb',
+                border: dragOver ? '2px dashed var(--badge-good-bg)' : '2px dashed var(--border-decorative)',
+                background: dragOver ? 'var(--status-good-bg)' : 'var(--surface-raised)',
                 borderRadius: 6, cursor: 'pointer',
               }}>
               <strong style={{ fontSize: 13 }}>Thả Excel/CSV vào đây hoặc bấm để chọn file</strong>
@@ -358,9 +358,9 @@ export default function TrafficAnalysisClient() {
                 <span style={muted}>{progress.done}/{progress.total}</span>
               </div>
               <div style={{ height: 8, background: '#eee', borderRadius: 4, overflow: 'hidden', marginBottom: 8 }}>
-                <div style={{ height: '100%', width: `${progress.total ? (progress.done / progress.total * 100) : 0}%`, background: '#188038', transition: 'width 0.2s' }} />
+                <div style={{ height: '100%', width: `${progress.total ? (progress.done / progress.total * 100) : 0}%`, background: 'var(--badge-good-bg)', transition: 'width 0.2s' }} />
               </div>
-              <div style={{ background: '#0b1120', color: '#7ee6a1', padding: 10, fontFamily: 'monospace', fontSize: 11, height: 160, overflow: 'auto', borderRadius: 6 }}>
+              <div style={{ background: 'var(--surface-console)', color: 'var(--text-on-console)', padding: 10, fontFamily: 'monospace', fontSize: 11, height: 160, overflow: 'auto', borderRadius: 6 }}>
                 {logs.map((l, i) => <div key={i}>{l}</div>)}
               </div>
             </div>
@@ -415,14 +415,14 @@ export default function TrafficAnalysisClient() {
                           {m?.firstShown && m?.lastShown ? `${new Date(m.firstShown).toLocaleDateString('vi-VN')} → ${new Date(m.lastShown).toLocaleDateString('vi-VN')}` : '—'}
                         </td>
                         <td style={{ ...td, fontSize: 11 }}>{m?.advertisers?.slice(0, 2).join(' · ') || '—'}{m && m.advertisers.length > 2 ? ` +${m.advertisers.length - 2}` : ''}</td>
-                        <td style={{ ...td, fontSize: 11, color: '#6b7280' }}>{it.snapshot ? new Date(it.snapshot.fetchedAt).toLocaleString('vi-VN') : '—'}</td>
+                        <td style={{ ...td, fontSize: 11, color: 'var(--text-secondary)' }}>{it.snapshot ? new Date(it.snapshot.fetchedAt).toLocaleString('vi-VN') : '—'}</td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, borderTop: '1px solid #e5e7eb', paddingTop: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, borderTop: '1px solid var(--border-decorative)', paddingTop: 12 }}>
               <span style={muted}>Trang {page}/{totalPages} · {filtered.length} filtered</span>
               <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                 <button type="button" onClick={() => setPage(Math.max(1, page - 1))} disabled={page <= 1} style={btnSm}>Trước</button>
@@ -437,7 +437,7 @@ export default function TrafficAnalysisClient() {
       )}
 
       {!activeBatchId && (
-        <div style={{ ...panel, textAlign: 'center', color: '#6b7280', padding: 40 }}>
+        <div style={{ ...panel, textAlign: 'center', color: 'var(--text-secondary)', padding: 40 }}>
           Chưa có batch nào. Bấm <strong>+ Batch mới</strong> hoặc gửi domain từ SpyHub / Ads Scanner.
         </div>
       )}
@@ -462,9 +462,9 @@ function downloadBlob(blob: Blob, filename: string) {
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { bg: string; fg: string; label: string }> = {
     pending: { bg: '#eee', fg: '#333', label: 'Pending' },
-    success: { bg: '#e6f4ea', fg: '#0d5b2b', label: 'Success' },
-    empty: { bg: '#fef3c7', fg: '#92400e', label: 'Empty' },
-    error: { bg: '#fee2e2', fg: '#991b1b', label: 'Error' },
+    success: { bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)', label: 'Success' },
+    empty: { bg: 'var(--status-warn-bg)', fg: 'var(--status-warn-fg)', label: 'Empty' },
+    error: { bg: 'var(--status-bad-bg)', fg: 'var(--status-bad-fg)', label: 'Error' },
   };
   const s = map[status] || { bg: '#eee', fg: '#333', label: status };
   return <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{s.label}</span>;
@@ -472,26 +472,26 @@ function StatusBadge({ status }: { status: string }) {
 function TrendBadge({ trend }: { trend: string | null }) {
   if (!trend) return <span>—</span>;
   const map: Record<string, { bg: string; fg: string; icon: string }> = {
-    Uptrend: { bg: '#e6f4ea', fg: '#0d5b2b', icon: '↗' },
-    Downtrend: { bg: '#fee2e2', fg: '#991b1b', icon: '↘' },
-    Neutral: { bg: '#eee', fg: '#374151', icon: '→' },
-    Insufficient: { bg: '#fef3c7', fg: '#92400e', icon: '?' },
+    Uptrend: { bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)', icon: '↗' },
+    Downtrend: { bg: 'var(--status-bad-bg)', fg: 'var(--status-bad-fg)', icon: '↘' },
+    Neutral: { bg: '#eee', fg: 'var(--text-primary)', icon: '→' },
+    Insufficient: { bg: 'var(--status-warn-bg)', fg: 'var(--status-warn-fg)', icon: '?' },
   };
   const s = map[trend] || { bg: '#eee', fg: '#333', icon: '?' };
   return <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{s.icon} {trend}</span>;
 }
 
-const panel: React.CSSProperties = { background: 'white', border: '1px solid #e5e7eb', borderRadius: 8, padding: 16 };
-const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 700, marginBottom: 10, color: '#0d5b2b', textTransform: 'uppercase', letterSpacing: 0.5 };
-const inp: React.CSSProperties = { padding: '6px 8px', border: '1px solid #d1d5db', borderRadius: 4, fontSize: 13 };
-const btn: React.CSSProperties = { padding: '8px 14px', background: '#f3f4f6', color: '#111', border: '1px solid #d1d5db', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
-const btnPrimary: React.CSSProperties = { ...btn, background: '#188038', color: 'white', border: '1px solid #0d5b2b' };
-const btnDanger: React.CSSProperties = { ...btn, background: '#dc2626', color: 'white', border: '1px solid #991b1b' };
-const btnDisabled: React.CSSProperties = { ...btn, background: '#e5e7eb', color: '#9ca3af', cursor: 'not-allowed', pointerEvents: 'none' };
+const panel: React.CSSProperties = { background: 'white', border: '1px solid var(--border-decorative)', borderRadius: 8, padding: 16 };
+const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 700, marginBottom: 10, color: 'var(--status-good-fg)', textTransform: 'uppercase', letterSpacing: 0.5 };
+const inp: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 13 };
+const btn: React.CSSProperties = { padding: '8px 14px', background: 'var(--surface-raised)', color: '#111', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
+const btnPrimary: React.CSSProperties = { ...btn, background: 'var(--badge-good-bg)', color: 'white', border: '1px solid var(--status-good-fg)' };
+const btnDanger: React.CSSProperties = { ...btn, background: 'var(--badge-bad-bg)', color: 'white', border: '1px solid var(--status-bad-fg)' };
+const btnDisabled: React.CSSProperties = { ...btn, background: 'var(--border-decorative)', color: 'var(--text-secondary)', cursor: 'not-allowed', pointerEvents: 'none' };
 const btnSm: React.CSSProperties = { ...btn, padding: '5px 10px', fontSize: 12 };
-const muted: React.CSSProperties = { color: '#6b7280', fontSize: 12 };
-const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: '#374151' };
+const muted: React.CSSProperties = { color: 'var(--text-secondary)', fontSize: 12 };
+const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' };
 const td: React.CSSProperties = { padding: '6px', verticalAlign: 'middle' };
 const tableStyle: React.CSSProperties = { width: '100%', borderCollapse: 'collapse', fontSize: 13 };
-const tableHead: React.CSSProperties = { background: '#f5f7fb' };
+const tableHead: React.CSSProperties = { background: 'var(--surface-page)' };
 const emptyRow: React.CSSProperties = { padding: 20, textAlign: 'center', color: '#666' };

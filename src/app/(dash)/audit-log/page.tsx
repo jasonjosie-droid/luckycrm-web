@@ -35,7 +35,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
               <tr key={l.id}>
                 <td className="text-xs muted">{fmtDateTime(l.createdAt)}</td>
                 <td className="font-mono text-xs">{l.userEmail || <span className="muted">(anon)</span>}</td>
-                <td><code className="text-xs" style={{ color: l.action.startsWith('AUTH.LOGIN_FAIL') ? '#dc2626' : undefined }}>{l.action}</code></td>
+                <td><code className="text-xs" style={{ color: l.action.startsWith('AUTH.LOGIN_FAIL') ? 'var(--badge-bad-bg)' : undefined }}>{l.action}</code></td>
                 <td className="text-xs">{l.target ? `${l.target}#${l.targetId || ''}` : '—'}</td>
                 <td className="font-mono text-xs muted">{l.ipAddress || '—'}</td>
                 <td className="font-mono text-xs muted" style={{ maxWidth: 400 }}><pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', margin: 0 }}>{l.metaJson || ''}</pre></td>

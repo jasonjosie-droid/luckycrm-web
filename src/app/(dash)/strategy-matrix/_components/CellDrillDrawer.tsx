@@ -43,11 +43,11 @@ export default async function CellDrillDrawer({ session, strategy, audience, fro
   const accountIds = visibleAccounts.map((a) => a.id);
   if (accountIds.length === 0) {
     return (
-      <aside className="rounded-xl border border-dash-border bg-dash-panel p-4">
-        <div className="text-sm font-semibold text-dash-ink-strong">
+      <aside className="rounded-xl border border-decorative bg-surface-panel p-4">
+        <div className="text-sm font-semibold text-primary">
           {strategy} × {audience}
         </div>
-        <div className="text-xs text-dash-muted mt-2">Không có CID nào trong scope hiện tại.</div>
+        <div className="text-xs text-secondary mt-2">Không có CID nào trong scope hiện tại.</div>
       </aside>
     );
   }
@@ -117,19 +117,19 @@ export default async function CellDrillDrawer({ session, strategy, audience, fro
   }));
 
   return (
-    <aside className="rounded-xl border border-dash-border bg-dash-panel p-4 space-y-3">
+    <aside className="rounded-xl border border-decorative bg-surface-panel p-4 space-y-3">
       <TrackPageView action="campaigns.strategy-matrix.cell_drill" />
       <div>
-        <div className="text-xs uppercase tracking-wide text-dash-muted">Ô đã chọn</div>
-        <div className="mt-0.5 text-sm font-semibold text-dash-ink-strong">
+        <div className="text-xs uppercase tracking-wide text-secondary">Ô đã chọn</div>
+        <div className="mt-0.5 text-sm font-semibold text-primary">
           {strategy} × {audience}
         </div>
-        <div className="text-xs text-dash-muted mt-1">{campaigns.length} campaign trong scope</div>
+        <div className="text-xs text-secondary mt-1">{campaigns.length} campaign trong scope</div>
       </div>
       <div className="overflow-x-auto">
         <table className="min-w-full text-xs">
           <thead>
-            <tr className="border-b border-dash-border text-dash-muted uppercase tracking-wide">
+            <tr className="border-b border-decorative text-secondary uppercase tracking-wide">
               <th scope="col" className="text-left px-2 py-1.5">Campaign</th>
               <th scope="col" className="text-left px-2 py-1.5">CID</th>
               <th scope="col" className="text-left px-2 py-1.5">Domain / Ref</th>
@@ -141,25 +141,25 @@ export default async function CellDrillDrawer({ session, strategy, audience, fro
           <tbody>
             {campaigns.length === 0 ? (
               <tr>
-                <td colSpan={6} className="text-center text-dash-muted py-4">
+                <td colSpan={6} className="text-center text-secondary py-4">
                   Không có campaign nào khớp trong scope.
                 </td>
               </tr>
             ) : (
               campaigns.map((c) => (
-                <tr key={c.id} className="border-b border-dash-border last:border-0">
+                <tr key={c.id} className="border-b border-decorative last:border-0">
                   <td className="text-left px-2 py-1.5">
-                    <span className="text-dash-ink">{c.name}</span>
+                    <span className="text-primary">{c.name}</span>
                   </td>
                   <td className="text-left px-2 py-1.5">
                     <Link
                       href={`/accounts/${c.cid}`}
-                      className="text-dash-accent hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent"
+                      className="text-link hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
                       {c.cid}
                     </Link>
                   </td>
-                  <td className="text-left px-2 py-1.5 text-dash-muted">
+                  <td className="text-left px-2 py-1.5 text-secondary">
                     {c.landingDomain ?? '—'}{c.refCode ? ` · ${c.refCode}` : ''}
                   </td>
                   <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(c.adsUsd)}</td>
@@ -176,7 +176,7 @@ export default async function CellDrillDrawer({ session, strategy, audience, fro
       <div>
         <Link
           href="/strategy-matrix"
-          className="text-xs text-dash-muted hover:text-dash-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent"
+          className="text-xs text-secondary hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           ← Đóng ô
         </Link>

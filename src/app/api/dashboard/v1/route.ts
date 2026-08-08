@@ -24,7 +24,7 @@ export async function GET(req: Request) {
   }
 
   const ip = ipFromHeaders(req);
-  const rl = rateLimitCheck(`dash-v1|${session.sub}|${ip}`, { windowMs: WINDOW_MS, limit: LIMIT });
+  const rl = rateLimitCheck(`dashboard-v1|${session.sub}|${ip}`, { windowMs: WINDOW_MS, limit: LIMIT });
   if (!rl.ok) {
     const retrySec = Math.ceil(rl.resetIn / 1000);
     return NextResponse.json(

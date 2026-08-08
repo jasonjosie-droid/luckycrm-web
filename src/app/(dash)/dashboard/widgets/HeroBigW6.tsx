@@ -30,7 +30,7 @@ export default function HeroBigW6({
   return (
     <article
       aria-labelledby="w6-label"
-      className="rounded-xl p-5 min-h-[150px] text-white bg-gradient-to-br from-dash-good to-dash-good-2 flex flex-col"
+      className="rounded-xl p-5 min-h-[150px] text-white bg-gradient-to-br from-badge-good to-badge-good-hover flex flex-col"
     >
       <div id="w6-label" className="text-[11px] uppercase tracking-wider text-white/90 mb-2">
         <span aria-hidden>🎁</span> Commission thu về (USD)

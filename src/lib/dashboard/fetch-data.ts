@@ -169,7 +169,7 @@ async function buildContext(
 
 function buildCacheKey(ctx: Ctx): string[] {
   return [
-    'dash-v1',
+    'dashboard-v1',
     // c6 (2026-08-07 · timeframe v2 Phase D) — thêm segment cmp<0/1>. Bump từ
     // c5 để invalidate cache cũ (chưa phân biệt compare bật/tắt). Nếu bỏ qua
     // bump: user bật cmp lần đầu sẽ ghi bucket có `compare`, sau đó tắt cmp

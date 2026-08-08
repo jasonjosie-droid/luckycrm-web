@@ -24,18 +24,18 @@ const ACTIONS: Array<{ key: string; label: string; show: (s: string) => boolean 
 ];
 
 function sevColor(s: string) {
-  if (s === 'CRITICAL') return '#dc2626';
-  if (s === 'HIGH') return '#dc2626';
-  if (s === 'MEDIUM') return '#111111';
-  return '#6b7280';
+  if (s === 'CRITICAL') return 'var(--badge-bad-bg)';
+  if (s === 'HIGH') return 'var(--badge-bad-bg)';
+  if (s === 'MEDIUM') return 'var(--text-primary)';
+  return 'var(--text-secondary)';
 }
 
 function statusBadge(s: string) {
   const colors: Record<string, { bg: string; fg: string }> = {
-    OPEN: { bg: '#fee2e2', fg: '#dc2626' },
-    ACKNOWLEDGED: { bg: '#f4f4f5', fg: '#6b7280' },
-    RESOLVED: { bg: '#dcfce7', fg: '#16a34a' },
-    IGNORED: { bg: '#f4f4f5', fg: '#6b7280' },
+    OPEN: { bg: 'var(--status-bad-bg)', fg: 'var(--badge-bad-bg)' },
+    ACKNOWLEDGED: { bg: 'var(--surface-raised)', fg: 'var(--text-secondary)' },
+    RESOLVED: { bg: 'var(--status-good-bg)', fg: 'var(--badge-good-bg)' },
+    IGNORED: { bg: 'var(--surface-raised)', fg: 'var(--text-secondary)' },
   };
   const c = colors[s] || colors.OPEN;
   return <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold" style={{ background: c.bg, color: c.fg }}>{s}</span>;

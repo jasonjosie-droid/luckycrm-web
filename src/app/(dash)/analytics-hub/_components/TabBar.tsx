@@ -55,7 +55,7 @@ export default function TabBar({ leaderOrAbove: _leaderOrAbove = false }: { lead
       role="tablist"
       aria-label="Analytics Hub tabs"
       onKeyDown={onKeyDown}
-      className="flex flex-wrap gap-0.5 bg-dash-pill-bg p-0.5 rounded-lg w-fit overflow-x-auto"
+      className="flex flex-wrap gap-0.5 bg-nav-active p-0.5 rounded-lg w-fit overflow-x-auto"
     >
       {TABS.map((t, i) => {
         const on = i === currentIdx;
@@ -68,8 +68,8 @@ export default function TabBar({ leaderOrAbove: _leaderOrAbove = false }: { lead
             tabIndex={on ? 0 : -1}
             className={
               on
-                ? 'min-h-[44px] md:min-h-[32px] px-3 md:px-4 py-2 text-xs md:text-sm rounded-md bg-white text-dash-accent font-semibold whitespace-nowrap flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent'
-                : 'min-h-[44px] md:min-h-[32px] px-3 md:px-4 py-2 text-xs md:text-sm rounded-md text-dash-muted hover:bg-white/40 whitespace-nowrap flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent'
+                ? 'min-h-[44px] md:min-h-[32px] px-3 md:px-4 py-2 text-xs md:text-sm rounded-md bg-white text-link font-semibold whitespace-nowrap flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+                : 'min-h-[44px] md:min-h-[32px] px-3 md:px-4 py-2 text-xs md:text-sm rounded-md text-secondary hover:bg-white/40 whitespace-nowrap flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
             }
           >
             {t.label}

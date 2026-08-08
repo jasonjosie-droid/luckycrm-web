@@ -202,7 +202,7 @@ export default function AffiliateDashboard({
                   <td className="font-mono text-right">{o.commission.toLocaleString()}</td>
                   <td className="font-mono text-right">{fmtNumber(o.clicks)}</td>
                   <td className="font-mono text-right">{o.epc != null ? `$${o.epc.toFixed(3)}` : '—'}</td>
-                  <td className="font-mono text-right" style={{ color: o.roi != null && o.roi > 1 ? '#16a34a' : o.roi != null && o.roi < 1 ? '#dc2626' : undefined }}>
+                  <td className="font-mono text-right" style={{ color: o.roi != null && o.roi > 1 ? 'var(--badge-good-bg)' : o.roi != null && o.roi < 1 ? 'var(--badge-bad-bg)' : undefined }}>
                     {o.roi != null ? `${o.roi.toFixed(2)}x` : '—'}
                   </td>
                   <td className="text-center text-xs">{o.profitable ? '✓' : '—'}</td>

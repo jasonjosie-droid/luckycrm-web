@@ -13,7 +13,7 @@ export default function DataHealthChip({
 }) {
   const label = entity === 'commission' ? 'khoản thu' : 'khoản chi';
   return (
-    <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] bg-white/85 text-dash-warn px-2 py-0.5 rounded-full">
+    <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] bg-white/85 text-status-warn-fg px-2 py-0.5 rounded-full">
       <span aria-hidden>⚠</span>
       <span>{nonUsdCount} {label} non-USD chưa convert</span>
       <a href={href} className="underline hover:no-underline">chi tiết</a>

@@ -345,16 +345,16 @@ export default function AdsScannerClient() {
             <span style={muted}>{batchProgress.done}/{batchProgress.total} target</span>
           </div>
           <div style={{ height: 8, background: '#eee', borderRadius: 4, overflow: 'hidden', marginBottom: 8 }}>
-            <div style={{ height: '100%', width: `${batchProgress.total ? (batchProgress.done / batchProgress.total * 100) : 0}%`, background: '#188038', transition: 'width 0.2s' }} />
+            <div style={{ height: '100%', width: `${batchProgress.total ? (batchProgress.done / batchProgress.total * 100) : 0}%`, background: 'var(--badge-good-bg)', transition: 'width 0.2s' }} />
           </div>
-          <div style={{ background: '#0b1120', color: '#7ee6a1', padding: 10, fontFamily: 'monospace', fontSize: 11, height: 200, overflow: 'auto', borderRadius: 6 }}>
+          <div style={{ background: 'var(--surface-console)', color: 'var(--text-on-console)', padding: 10, fontFamily: 'monospace', fontSize: 11, height: 200, overflow: 'auto', borderRadius: 6 }}>
             {logs.map((l, i) => <div key={i}>{l}</div>)}
           </div>
         </div>
       )}
 
       <div style={panel}>
-        <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid #e5e7eb', marginBottom: 12 }}>
+        <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border-decorative)', marginBottom: 12 }}>
           <TabBtn active={view === 'ads'} onClick={() => setView('ads')}>Ads</TabBtn>
           <TabBtn active={view === 'domains'} onClick={() => setView('domains')}>Domains</TabBtn>
           <TabBtn active={view === 'advertisers'} onClick={() => setView('advertisers')}>Advertisers</TabBtn>
@@ -368,9 +368,9 @@ export default function AdsScannerClient() {
                 <button key={s.v} type="button" onClick={() => setStatusMode(s.v)} title={s.hint}
                   style={{
                     padding: '5px 12px', fontSize: 12,
-                    background: statusMode === s.v ? '#e6f4ea' : '#f3f4f6',
-                    color: statusMode === s.v ? '#0d5b2b' : '#374151',
-                    border: statusMode === s.v ? '1px solid #34a853' : '1px solid #d1d5db',
+                    background: statusMode === s.v ? 'var(--status-good-bg)' : 'var(--surface-raised)',
+                    color: statusMode === s.v ? 'var(--status-good-fg)' : 'var(--text-primary)',
+                    border: statusMode === s.v ? '1px solid var(--status-good-border)' : '1px solid var(--border-decorative)',
                     borderRadius: 4, cursor: 'pointer', fontWeight: statusMode === s.v ? 700 : 500,
                   }}>{s.l}</button>
               ))}
@@ -539,7 +539,7 @@ export default function AdsScannerClient() {
         )}
 
         {view !== 'sessions' && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, borderTop: '1px solid #e5e7eb', paddingTop: 12 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, borderTop: '1px solid var(--border-decorative)', paddingTop: 12 }}>
             <span style={muted}>Trang {page}/{totalPages} · {total} record</span>
             <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
               <button type="button" onClick={() => setPage(Math.max(1, page - 1))} disabled={page <= 1} style={btnSm}>Trước</button>
@@ -580,43 +580,43 @@ function downloadBlob(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>{label}</span>{children}</label>;
+  return <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' }}>{label}</span>{children}</label>;
 }
 function TabBtn({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return <button type="button" onClick={onClick} style={{
-    padding: '8px 14px', background: active ? '#188038' : 'transparent', color: active ? 'white' : '#374151',
-    border: 0, borderBottom: active ? '2px solid #188038' : '2px solid transparent',
+    padding: '8px 14px', background: active ? 'var(--badge-good-bg)' : 'transparent', color: active ? 'white' : 'var(--text-primary)',
+    border: 0, borderBottom: active ? '2px solid var(--badge-good-bg)' : '2px solid transparent',
     fontWeight: active ? 700 : 500, cursor: 'pointer', fontSize: 13, borderRadius: 4,
   }}>{children}</button>;
 }
 function FormatBadge({ f }: { f: string }) {
-  const map: Record<string, string> = { text: '#dbeafe', image: '#fce7f3', video: '#fef3c7' };
-  const fg: Record<string, string> = { text: '#1e40af', image: '#9d174d', video: '#92400e' };
+  const map: Record<string, string> = { text: 'var(--action-quiet-bg)', image: 'var(--status-warn-bg)', video: 'var(--status-warn-bg)' };
+  const fg: Record<string, string> = { text: 'var(--action-primary-bg-hover)', image: 'var(--chart-series-6)', video: 'var(--status-warn-fg)' };
   return <span style={{ padding: '2px 6px', borderRadius: 4, background: map[f] || '#eee', color: fg[f] || '#333', fontSize: 10, fontWeight: 600 }}>{f?.toUpperCase()}</span>;
 }
 function SessionStatusBadge({ status }: { status: string }) {
   const map: Record<string, { bg: string; fg: string }> = {
-    running: { bg: '#dbeafe', fg: '#1e40af' }, done: { bg: '#e6f4ea', fg: '#0d5b2b' },
-    cancelled: { bg: '#fef3c7', fg: '#92400e' }, error: { bg: '#fee2e2', fg: '#991b1b' },
-    paused: { bg: '#eee', fg: '#374151' },
+    running: { bg: 'var(--action-quiet-bg)', fg: 'var(--action-primary-bg-hover)' }, done: { bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)' },
+    cancelled: { bg: 'var(--status-warn-bg)', fg: 'var(--status-warn-fg)' }, error: { bg: 'var(--status-bad-bg)', fg: 'var(--status-bad-fg)' },
+    paused: { bg: '#eee', fg: 'var(--text-primary)' },
   };
   const s = map[status] || { bg: '#eee', fg: '#333' };
   return <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{status}</span>;
 }
 
-const panel: React.CSSProperties = { background: 'white', border: '1px solid #e5e7eb', borderRadius: 8, padding: 16 };
-const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 700, marginBottom: 10, color: '#0d5b2b', textTransform: 'uppercase', letterSpacing: 0.5 };
-const inp: React.CSSProperties = { padding: '6px 8px', border: '1px solid #d1d5db', borderRadius: 4, fontSize: 13 };
-const btn: React.CSSProperties = { padding: '8px 14px', background: '#f3f4f6', color: '#111', border: '1px solid #d1d5db', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
-const btnPrimary: React.CSSProperties = { ...btn, background: '#188038', color: 'white', border: '1px solid #0d5b2b' };
-const btnDanger: React.CSSProperties = { ...btn, background: '#dc2626', color: 'white', border: '1px solid #991b1b' };
-const btnDisabled: React.CSSProperties = { ...btn, background: '#e5e7eb', color: '#9ca3af', cursor: 'not-allowed', pointerEvents: 'none' };
+const panel: React.CSSProperties = { background: 'white', border: '1px solid var(--border-decorative)', borderRadius: 8, padding: 16 };
+const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 700, marginBottom: 10, color: 'var(--status-good-fg)', textTransform: 'uppercase', letterSpacing: 0.5 };
+const inp: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 13 };
+const btn: React.CSSProperties = { padding: '8px 14px', background: 'var(--surface-raised)', color: '#111', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
+const btnPrimary: React.CSSProperties = { ...btn, background: 'var(--badge-good-bg)', color: 'white', border: '1px solid var(--status-good-fg)' };
+const btnDanger: React.CSSProperties = { ...btn, background: 'var(--badge-bad-bg)', color: 'white', border: '1px solid var(--status-bad-fg)' };
+const btnDisabled: React.CSSProperties = { ...btn, background: 'var(--border-decorative)', color: 'var(--text-secondary)', cursor: 'not-allowed', pointerEvents: 'none' };
 const btnSm: React.CSSProperties = { ...btn, padding: '5px 10px', fontSize: 12 };
-const muted: React.CSSProperties = { color: '#6b7280', fontSize: 12 };
-const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: '#374151' };
+const muted: React.CSSProperties = { color: 'var(--text-secondary)', fontSize: 12 };
+const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' };
 const td: React.CSSProperties = { padding: '6px', verticalAlign: 'middle' };
 const tableStyle: React.CSSProperties = { width: '100%', borderCollapse: 'collapse', fontSize: 13 };
-const tableHead: React.CSSProperties = { background: '#f5f7fb' };
+const tableHead: React.CSSProperties = { background: 'var(--surface-page)' };
 const emptyRow: React.CSSProperties = { padding: 20, textAlign: 'center', color: '#666' };
-const chip: React.CSSProperties = { padding: '2px 8px', fontSize: 11, background: '#f3f4f6', border: '1px solid #d1d5db', borderRadius: 12, cursor: 'pointer', color: '#374151' };
-const chipActive: React.CSSProperties = { ...chip, background: '#188038', color: 'white', border: '1px solid #0d5b2b' };
+const chip: React.CSSProperties = { padding: '2px 8px', fontSize: 11, background: 'var(--surface-raised)', border: '1px solid var(--border-decorative)', borderRadius: 12, cursor: 'pointer', color: 'var(--text-primary)' };
+const chipActive: React.CSSProperties = { ...chip, background: 'var(--badge-good-bg)', color: 'white', border: '1px solid var(--status-good-fg)' };

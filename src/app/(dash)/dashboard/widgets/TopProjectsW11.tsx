@@ -34,13 +34,13 @@ export default function TopProjectsW11({
   return (
     <section
       aria-labelledby="w11-title"
-      className="bg-dash-panel border border-dash-border rounded-xl mb-4 overflow-hidden"
+      className="bg-surface-panel border border-decorative rounded-xl mb-4 overflow-hidden"
     >
       <div className="p-4 flex justify-between items-center gap-3 flex-wrap">
-        <h2 id="w11-title" className="text-sm font-semibold text-dash-ink-strong">
+        <h2 id="w11-title" className="text-sm font-semibold text-primary">
           <span aria-hidden>🏆</span> Top dự án
         </h2>
-        <div role="tablist" aria-label="Aggregate mode" className="bg-dash-pill-bg p-0.5 rounded-md inline-flex gap-0.5">
+        <div role="tablist" aria-label="Aggregate mode" className="bg-nav-active p-0.5 rounded-md inline-flex gap-0.5">
           <button
             type="button"
             role="tab"
@@ -49,8 +49,8 @@ export default function TopProjectsW11({
             onClick={() => switchMode('AGGREGATE_DOMAIN')}
             className={
               activeMode === 'AGGREGATE_DOMAIN'
-                ? 'min-h-[28px] px-2.5 text-[11px] rounded bg-white text-dash-accent font-semibold'
-                : 'min-h-[28px] px-2.5 text-[11px] rounded text-dash-muted hover:bg-white/40'
+                ? 'min-h-[28px] px-2.5 text-[11px] rounded bg-white text-link font-semibold'
+                : 'min-h-[28px] px-2.5 text-[11px] rounded text-secondary hover:bg-white/40'
             }
           >
             Aggregate Domain
@@ -63,8 +63,8 @@ export default function TopProjectsW11({
             onClick={() => switchMode('DETAIL_REF')}
             className={
               activeMode === 'DETAIL_REF'
-                ? 'min-h-[28px] px-2.5 text-[11px] rounded bg-white text-dash-accent font-semibold'
-                : 'min-h-[28px] px-2.5 text-[11px] rounded text-dash-muted hover:bg-white/40'
+                ? 'min-h-[28px] px-2.5 text-[11px] rounded bg-white text-link font-semibold'
+                : 'min-h-[28px] px-2.5 text-[11px] rounded text-secondary hover:bg-white/40'
             }
           >
             Detail Ref
@@ -72,7 +72,7 @@ export default function TopProjectsW11({
         </div>
       </div>
       {block.rows.length === 0 ? (
-        <div className="p-6 text-center text-sm text-dash-muted italic border-t border-dash-border-soft">
+        <div className="p-6 text-center text-sm text-secondary italic border-t border-subtle">
           Chưa có dữ liệu offer trong kỳ. Rollup cron cần chạy tối thiểu 1 chu kỳ.
         </div>
       ) : (
@@ -82,16 +82,16 @@ export default function TopProjectsW11({
               Top projects sorted by ads spend, {block.mode === 'AGGREGATE_DOMAIN' ? 'aggregate by domain' : 'detail per ref code'}
             </caption>
             <thead>
-              <tr className="bg-dash-highlight">
-                <th scope="col" className="text-left px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-dash-muted font-medium border-b border-dash-border">Domain</th>
-                <th scope="col" className="text-left px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-dash-muted font-medium border-b border-dash-border">Refs</th>
-                <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-dash-muted font-medium border-b border-dash-border">Pay</th>
-                <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-dash-muted font-medium border-b border-dash-border">Ads</th>
+              <tr className="bg-surface-raised">
+                <th scope="col" className="text-left px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Domain</th>
+                <th scope="col" className="text-left px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Refs</th>
+                <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Pay</th>
+                <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Ads</th>
                 {moneyVisible ? (
                   <>
-                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-dash-muted font-medium border-b border-dash-border">Comm</th>
-                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-dash-muted font-medium border-b border-dash-border">ROI-1</th>
-                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-dash-muted font-medium border-b border-dash-border">Lãi/Lỗ</th>
+                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Comm</th>
+                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">ROI-1</th>
+                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Lãi/Lỗ</th>
                   </>
                 ) : null}
               </tr>
@@ -102,22 +102,22 @@ export default function TopProjectsW11({
                 // header + column gating above already hide them for !moneyVisible.
                 const roi = r.roi1 ?? 0;
                 const pnl = r.pnlUsd ?? 0;
-                const roiCls = roi >= 1 ? 'text-dash-good font-medium' : 'text-dash-bad font-medium';
-                const pnlCls = pnl >= 0 ? 'text-dash-good font-medium' : 'text-dash-bad font-medium';
+                const roiCls = roi >= 1 ? 'text-data-pos font-medium' : 'text-data-neg font-medium';
+                const pnlCls = pnl >= 0 ? 'text-data-pos font-medium' : 'text-data-neg font-medium';
                 return (
-                  <tr key={r.key} className="border-b border-dash-border-soft last:border-b-0">
+                  <tr key={r.key} className="border-b border-subtle last:border-b-0">
                     <td className="px-3.5 py-3">
-                      <b className="text-dash-ink-strong">{r.landingDomain}</b>
-                      <div className="text-[10px] text-dash-muted mt-0.5">{r.refCodes.length} ref{r.refCodes.length === 1 ? '' : 's'}</div>
+                      <b className="text-primary">{r.landingDomain}</b>
+                      <div className="text-[10px] text-secondary mt-0.5">{r.refCodes.length} ref{r.refCodes.length === 1 ? '' : 's'}</div>
                     </td>
-                    <td className="px-3.5 py-3 text-dash-muted-2 text-[11px] max-w-[240px] truncate" title={r.refCodes.join(' · ')}>
+                    <td className="px-3.5 py-3 text-secondary text-[11px] max-w-[240px] truncate" title={r.refCodes.join(' · ')}>
                       {block.mode === 'DETAIL_REF' && r.refCode ? `?${r.refCode}` : r.refCodes.map((c) => `?${c}`).join(' · ')}
                     </td>
-                    <td className="px-3.5 py-3 text-right tabular-nums text-dash-ink">{fmtUsd(r.totalPayUsd)}</td>
-                    <td className="px-3.5 py-3 text-right tabular-nums text-dash-ink">{fmtUsd(r.totalAdsUsd)}</td>
+                    <td className="px-3.5 py-3 text-right tabular-nums text-primary">{fmtUsd(r.totalPayUsd)}</td>
+                    <td className="px-3.5 py-3 text-right tabular-nums text-primary">{fmtUsd(r.totalAdsUsd)}</td>
                     {moneyVisible ? (
                       <>
-                        <td className="px-3.5 py-3 text-right tabular-nums text-dash-ink">{fmtUsd(r.commissionUsd)}</td>
+                        <td className="px-3.5 py-3 text-right tabular-nums text-primary">{fmtUsd(r.commissionUsd)}</td>
                         <td className={`px-3.5 py-3 text-right tabular-nums ${roiCls}`}>{roi.toFixed(2)}x</td>
                         <td className={`px-3.5 py-3 text-right tabular-nums ${pnlCls}`}>{pnl >= 0 ? '+' : '−'}{fmtUsd(Math.abs(pnl)).replace('-', '')}</td>
                       </>

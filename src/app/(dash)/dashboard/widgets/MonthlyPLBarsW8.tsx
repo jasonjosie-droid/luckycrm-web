@@ -25,16 +25,16 @@ export default function MonthlyPLBarsW8({ rows }: { rows: MonthlyPLRow[] }) {
   return (
     <section
       aria-labelledby="w8-title"
-      className="bg-dash-panel border border-dash-border rounded-xl p-4 mb-4"
+      className="bg-surface-panel border border-decorative rounded-xl p-4 mb-4"
     >
       <header className="flex justify-between items-center gap-2 flex-wrap mb-3">
-        <h2 id="w8-title" className="text-sm font-semibold text-dash-ink-strong">
+        <h2 id="w8-title" className="text-sm font-semibold text-primary">
           <span aria-hidden>📈</span> Monthly P&amp;L trend
         </h2>
-        <span className="text-[11px] text-dash-muted">Commission − Pay − Fee − OpCost · USD</span>
+        <span className="text-[11px] text-secondary">Commission − Pay − Fee − OpCost · USD</span>
       </header>
       {rows.length === 0 ? (
-        <div className="h-[220px] flex items-center justify-center text-sm text-dash-muted">
+        <div className="h-[220px] flex items-center justify-center text-sm text-secondary">
           Chưa có dữ liệu tháng — rollup cron cần chạy tối thiểu 1 chu kỳ.
         </div>
       ) : (
@@ -50,16 +50,16 @@ export default function MonthlyPLBarsW8({ rows }: { rows: MonthlyPLRow[] }) {
               <title id="w8-svg-title">Net profit trend across 7 months</title>
               <defs>
                 <linearGradient id="w8-pos" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#c8811c" />
-                  <stop offset="100%" stopColor="#e2a54f" />
+                  <stop offset="0%" stopColor="var(--action-primary-bg)" />
+                  <stop offset="100%" stopColor="var(--badge-warn-bg)" />
                 </linearGradient>
                 <linearGradient id="w8-neg" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#c53030" />
-                  <stop offset="100%" stopColor="#e04f5f" />
+                  <stop offset="0%" stopColor="var(--badge-bad-bg)" />
+                  <stop offset="100%" stopColor="var(--badge-bad-bg)" />
                 </linearGradient>
               </defs>
               {/* Zero line */}
-              <line x1="0" x2={W} y1={zeroY * H} y2={zeroY * H} stroke="#eadfc4" strokeWidth="0.5" />
+              <line x1="0" x2={W} y1={zeroY * H} y2={zeroY * H} stroke='var(--surface-sunken)' strokeWidth="0.5" />
               {rows.map((r, i) => {
                 const np = r.netProfitUsd ?? 0;
                 const x = i * (barW + gap);
@@ -87,14 +87,14 @@ export default function MonthlyPLBarsW8({ rows }: { rows: MonthlyPLRow[] }) {
                 return (
                   <li
                     key={`v-${r.month}`}
-                    className={`flex-1 text-center ${np >= 0 ? 'text-dash-good' : 'text-dash-bad'}`}
+                    className={`flex-1 text-center ${np >= 0 ? 'text-data-pos' : 'text-data-neg'}`}
                   >
                     {np >= 0 ? '+' : '−'}${Math.abs(Math.round(np)).toLocaleString('en-US')}
                   </li>
                 );
               })}
             </ul>
-            <ul className="flex justify-between text-[11px] text-dash-muted list-none">
+            <ul className="flex justify-between text-[11px] text-secondary list-none">
               {rows.map((r) => (
                 <li key={`l-${r.month}`} className="flex-1 text-center">{fmtMonthShort(r.month)}</li>
               ))}

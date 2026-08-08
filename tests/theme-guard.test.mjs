@@ -29,6 +29,17 @@
 //        chỉ-bg có selector TIỀN TỐ dài nhất khớp (`.gag-drawer` bg ↔ `.gag-drawer-item`
 //        color) — semantic parent-child qua naming convention. Ca không chắc ⇒ skipped.
 //        In đủ: skipped-only-color · skipped-only-bg · skipped-no-resolve · skipped-color-mix.
+//   §1e — Rule contrast trong INLINE JSX style object (FIX-R2 §4). Scan `.tsx`
+//        cho `style={{ ... }}` object. Extract background/background-color/color
+//        literal string 'X' hoặc "X" (bỏ qua conditional/spread — skipped). Resolve
+//        hex hoặc var(Tier 2). Same-object bg+color pair → contrast check.
+//        In đủ: skipped-only-color · skipped-only-bg · skipped-no-resolve · skipped-non-literal.
+//   §1f — Class Tailwind color-prefix (FIX-R2 §5, 2026-08-08). Scan `.tsx/.ts`
+//        cho mọi class có prefix ∈ {bg,text,border,ring,divide,from,to,via,fill,
+//        stroke,outline,shadow,accent,caret,decoration,placeholder}. Nếu selector
+//        `.class` KHÔNG có trong selectorSetUnescaped (JIT compile output) ⇒ FAIL.
+//        Vá bug im lặng `bg-nav-active-bg` (khoá thiếu → utility không sinh →
+//        chip không có nền). §1a/§1a-2 filter theo colorKeys.has(key) nên miss.
 //
 // v3 body giữ nguyên (N1-N5); v4 thêm block đầu file + patches ở allowlist load,
 // contrast pair check, và report.
@@ -808,6 +819,199 @@ for (const file of cssFiles) {
   }
 }
 
+// ─── §1e · Rule contrast trong INLINE JSX style object (FIX-R2 §4) ──────
+// Scan .tsx: `style={{ ... }}` inline objects. Extract literal string values
+// cho background/background-color/color/fill/borderColor. Resolve hex/var(Tier2).
+// Same-object bg+color pair → contrast check ≥4.5.
+// Non-literal (conditional, spread, template với ${var}) ⇒ skipped-non-literal.
+// Chỉ 1 side (only bg hoặc only color) ⇒ skipped-only-*.
+
+const inlineStyleFail = [];
+let inlineChecked = 0;
+let inlineSkippedOnlyColor = 0;
+let inlineSkippedOnlyBg = 0;
+let inlineSkippedNoResolve = 0;
+let inlineSkippedNonLiteral = 0;
+
+// Extract style={{...}} objects with balanced-braces (respect {} nested).
+function extractStyleObjects(src) {
+  const out = [];
+  const re = /style\s*=\s*\{\{/g;
+  let m;
+  while ((m = re.exec(src)) !== null) {
+    const start = m.index + m[0].length;
+    let depth = 2;   // just entered {{ so we're at depth 2 relative to style=
+    let i = start;
+    while (i < src.length && depth > 0) {
+      const c = src[i];
+      if (c === '{') depth++;
+      else if (c === '}') depth--;
+      if (depth === 0) break;
+      i++;
+    }
+    if (depth === 0) {
+      // src[start..i-1] is inner between {{ and }}
+      // Determine line number of match
+      const before = src.slice(0, m.index);
+      const line = before.split('\n').length;
+      out.push({ inner: src.slice(start, i - 1), line });
+    }
+  }
+  return out;
+}
+
+// Parse key: value pairs in style object. Chỉ chấp nhận LITERAL string value.
+// Return { bgHex, colorHex, hasNonLiteral, hasUnresolved }.
+function parseStyleObj(inner) {
+  const result = { bgHex: null, colorHex: null, hasNonLiteral: false, hasUnresolved: false };
+  // Match: KEY: 'literal' or KEY: "literal"
+  // Keys: background, backgroundColor, color, fill, borderColor
+  // Value: 'string' or "string" — allow only quoted literal.
+  const KEY_VAL_RE = /(background(?:Color)?|color|fill|borderColor)\s*:\s*(?:'([^']*)'|"([^"]*)")/g;
+  let m;
+  while ((m = KEY_VAL_RE.exec(inner)) !== null) {
+    const key = m[1];
+    const val = (m[2] ?? m[3]).trim();
+    let hex = null;
+    if (val === 'transparent' || val === 'inherit' || val === 'currentColor' || val === 'none' || val === 'unset') continue;
+    if (/^var\(\s*--[a-z0-9-]+\s*\)/.test(val)) {
+      const nm = val.match(/var\(\s*(--[a-z0-9-]+)\s*\)/);
+      if (nm) hex = deref(nm[1]);
+      if (!hex) result.hasUnresolved = true;
+    } else if (/^#[0-9a-fA-F]{3,8}$/.test(val)) {
+      let h = val.toLowerCase();
+      if (h.length === 4) h = '#' + h.slice(1).split('').map(c => c+c).join('');
+      hex = h.slice(0, 7);
+    } else if (val === 'white') hex = '#ffffff';
+    else if (val === 'black') hex = '#000000';
+    else {
+      // rgba(), keyword unknown, linear-gradient(), etc — non-literal for our purposes
+      result.hasUnresolved = true;
+      continue;
+    }
+    if (!hex) continue;
+    if (key === 'background' || key === 'backgroundColor') result.bgHex = hex;
+    else if (key === 'color' || key === 'fill') result.colorHex = hex;
+    // borderColor not counted as fg (border is decorative)
+  }
+  // Detect non-literal (conditional ? :, spread ..., template ${})
+  if (/\?\s*['"]/.test(inner) || /\.\.\./.test(inner) || /\$\{/.test(inner)) {
+    result.hasNonLiteral = true;
+  }
+  return result;
+}
+
+for (const file of files.filter(f => f.endsWith('.tsx'))) {
+  const src = fs.readFileSync(file, 'utf8');
+  const relFile = relative(ROOT, file).replace(/\\/g, '/');
+  const objects = extractStyleObjects(src);
+  for (const { inner, line } of objects) {
+    const p = parseStyleObj(inner);
+    if (p.bgHex && p.colorHex) {
+      inlineChecked++;
+      const cr = contrast(p.colorHex, p.bgHex);
+      const allow = inAllowlist(relFile, line);
+      const threshold = allow ? allow.threshold : 4.5;
+      if (cr < threshold) {
+        inlineStyleFail.push({
+          file: relFile, line,
+          bg: p.bgHex, color: p.colorHex,
+          ratio: cr.toFixed(2), threshold, rule: '§1e inline-style',
+        });
+      }
+    } else if (p.bgHex && !p.colorHex) {
+      inlineSkippedOnlyBg++;
+    } else if (!p.bgHex && p.colorHex) {
+      inlineSkippedOnlyColor++;
+    } else if (p.hasNonLiteral) {
+      inlineSkippedNonLiteral++;
+    } else if (p.hasUnresolved) {
+      inlineSkippedNoResolve++;
+    }
+  }
+}
+
+// ─── §1f · Class Tailwind color-prefix dùng nhưng CHƯA compile ⇒ FAIL ────
+// (FIX-R2 §5 · 2026-08-08). Bug đẻ ra rule: `bg-nav-active-bg` không có key
+// `nav-active-bg` trong theme.colors ⇒ JIT không sinh utility ⇒ chip không có
+// nền ⇒ bug im lặng vì §1a/§1a-2 filter theo colorKeys.has(key) → key không
+// tồn tại thì skip, không FAIL. §1f không filter, check trực tiếp: class body
+// (bỏ variant) có compile ra CSS không.
+//
+// SCOPE:
+//  - CHỈ `.tsx` (attribute className). `.ts` (email/reports) chứa CSS property
+//    names dạng chuỗi trong template literal, không phải class → false-positive.
+//  - Prefix color-relevant (đã liệt trong PREFIXES).
+//  - Class arbitrary (`bg-[#123]`, `text-[10px]`) hoặc template `${var}` bị
+//    regex bỏ qua tự nhiên.
+//  - Variant prefix (`hover:`, `focus-visible:`, `sm:`, ...): strip khỏi cả
+//    class-typed và selector-generated, so class body. Vì Tailwind gen
+//    `.focus-visible\:X:focus-visible` — pseudo suffix + variant prefix — cần
+//    normalize hai chiều.
+//
+// Nghiệm thu:
+//  - Thêm `bg-khong-ton-tai` vào 1 file .tsx ⇒ FAIL (key không có → utility
+//    không compile → class body không có trong generatedClassBodies).
+//  - `bg-surface-raised` (utility Tier 2 đã có key surface-raised) ⇒ PASS.
+
+// Chuỗi pseudo-classes bám đuôi selector; danh sách bao phủ CSS3 + Tailwind gen.
+const PSEUDO_TAIL_RE = /(?::hover|:focus|:focus-visible|:focus-within|:active|:disabled|:checked|:placeholder-shown|:target|:first-child|:last-child|:only-child|:first-of-type|:last-of-type|:only-of-type|:nth-child\([^)]*\)|:nth-of-type\([^)]*\)|:nth-last-child\([^)]*\)|:nth-last-of-type\([^)]*\)|:not\([^)]*\)|:is\([^)]*\)|:where\([^)]*\)|:has\([^)]*\)|:empty|:before|:after|:required|:optional|:read-only|:read-write|:enabled|:default|:in-range|:out-of-range|:valid|:invalid|:link|:visited|:any-link)+$/;
+const VARIANT_LEAD_RE = /^(?:[a-z][a-z0-9-]*:)+/;
+
+function stripToClassBody(rawSelector) {
+  if (!rawSelector.startsWith('.')) return null;
+  let s = rawSelector.slice(1);
+  s = s.replace(PSEUDO_TAIL_RE, '');   // strip trailing pseudo
+  s = s.replace(VARIANT_LEAD_RE, '');  // strip leading variants
+  return s;
+}
+const generatedClassBodies = new Set();
+for (const sel of selectorSetUnescaped) {
+  // Handle compound selectors (space-separated for dark: prefix `.dark .dark:X`).
+  for (const part of sel.split(/\s+/)) {
+    const body = stripToClassBody(part);
+    if (body) generatedClassBodies.add(body);
+  }
+}
+
+const missingClassSelectors = [];
+const CLASS_F_RE = /(?:^|[\s'"`{(])((?:[a-z][a-z0-9-]*:)*(bg|text|border|ring|divide|from|to|via|fill|stroke|outline|shadow|accent|caret|decoration|placeholder)-[a-z][a-z0-9-]*(?:\/(?:\d+|\[[^\]]+\]))?)(?![\w[])/g;
+for (const file of files) {
+  if (!file.endsWith('.tsx')) continue;   // scope: JSX className only
+  const lines = fs.readFileSync(file, 'utf8').split('\n');
+  let inBlockComment = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    // Bỏ qua line-comment / block-comment nội dung — nơi hay có SVG attribute
+    // name (`stroke-width`, `stroke-dasharray`) match regex nhưng KHÔNG phải
+    // class name. Không dùng AST vì tốn; heuristic đủ với convention repo.
+    if (inBlockComment) {
+      if (line.includes('*/')) inBlockComment = false;
+      continue;
+    }
+    const trimmed = line.trim();
+    if (trimmed.startsWith('//')) continue;
+    if (trimmed.startsWith('*')) continue;
+    if (trimmed.startsWith('/*')) {
+      if (!trimmed.includes('*/')) inBlockComment = true;
+      continue;
+    }
+    let mm;
+    CLASS_F_RE.lastIndex = 0;
+    while ((mm = CLASS_F_RE.exec(line)) !== null) {
+      const fullClass = mm[1];   // ví dụ: focus-visible:ring-dash-accent
+      const bodyOnly = fullClass.replace(VARIANT_LEAD_RE, '');
+      if (!generatedClassBodies.has(bodyOnly)) {
+        missingClassSelectors.push({
+          file: relative(ROOT, file).replace(/\\/g, '/'),
+          line: i + 1,
+          cls: fullClass,
+        });
+      }
+    }
+  }
+}
+
 // ─── Report ─────────────────────────────────────────────────────────────
 const TAG = '[theme-guard v4]';
 console.log(`${TAG} content: ${normalizedContent.length} entries · ${normalizedContent[0]}${normalizedContent.length > 1 ? ' +' + (normalizedContent.length - 1) : ''}`);
@@ -849,6 +1053,9 @@ console.log(`${TAG} rule contrast (§1d CSS): kiểm cặp bg+color CÙNG MỘT 
 console.log(`${TAG}   same-block:  checked ${cssSameBlockChecked} · skipped-only-color ${cssSkippedOnlyColor} · skipped-only-bg ${cssSkippedOnlyBg}`);
 console.log(`${TAG}   prefix-pair: checked ${cssPrefixChecked} · skipped-no-prefix ${cssPrefixSkipped}`);
 console.log(`${TAG}   skipped-no-resolve ${cssSkippedNoResolve} · skipped-color-mix ${cssSkippedColorMix} (compute-fail)`);
+console.log(`${TAG} rule contrast (§1e inline JSX style): kiểm cặp bg+color trong CÙNG MỘT style={{...}} object literal.`);
+console.log(`${TAG}   checked ${inlineChecked} · skipped-only-color ${inlineSkippedOnlyColor} · skipped-only-bg ${inlineSkippedOnlyBg} · skipped-no-resolve ${inlineSkippedNoResolve} · skipped-non-literal ${inlineSkippedNonLiteral}`);
+console.log(`${TAG} rule §1f: class Tailwind color-prefix (bg/text/border/ring/from/to/via/fill/stroke/outline/shadow/accent/caret/decoration/placeholder) dùng nhưng KHÔNG có selector compile ⇒ FAIL (bug im lặng: khoá sai tên → JIT không sinh utility).`);
 for (const [f, p] of Object.entries(cssPerFile)) {
   console.log(`${TAG}   ${f.padEnd(50)} same=${p.sameBlock} onlyC=${p.onlyColor} onlyB=${p.onlyBg} prefix=${p.prefix} pfSkip=${p.prefixSkip} nRes=${p.noResolve} cMix=${p.colorMix}`);
 }
@@ -962,6 +1169,32 @@ ${TAG} Ca FALSE POSITIVE (prefix-pair semantic sai, cha con thật không dùng 
 `);
 }
 
+if (inlineStyleFail.length > 0) {
+  ok = false;
+  console.error(`\n${TAG} FAIL · ${inlineStyleFail.length} cặp bg+color trong INLINE JSX style (§1e) dưới ngưỡng contrast:`);
+  for (const h of inlineStyleFail) {
+    console.error(`  ${h.file}:${h.line}  bg ${h.bg} / color ${h.color} = ${h.ratio}:1 (cần ≥ ${h.threshold})`);
+  }
+  console.error(`
+${TAG} CẤM: style={{ background: 'X', color: 'Y' }} với contrast < 4.5. Ca FALSE POSITIVE
+              (bg và color không thực sự đè nhau — ví dụ bg là swatch nhỏ) ⇒ BÁO CÁO để
+              thu hẹp rule, KHÔNG cho vào allowlist.
+`);
+}
+
+if (missingClassSelectors.length > 0) {
+  ok = false;
+  console.error(`\n${TAG} FAIL · ${missingClassSelectors.length} class Tailwind color-prefix (§1f) KHÔNG được JIT compile:`);
+  for (const h of missingClassSelectors) console.error(`  ${h.file}:${h.line}  ${h.cls}  → selector .${h.cls} không có trong CSS output`);
+  console.error(`
+${TAG} CẤM: gõ class như \`bg-nav-active-bg\` khi theme.colors KHÔNG có khoá \`nav-active-bg\`
+              (đúng khoá là \`nav-active\`). JIT không sinh utility → element không có nền
+              → bug im lặng. §1a/§1a-2 filter theo colorKeys.has(key) nên miss ca này.
+${TAG} Cách sửa: đổi tên class về khoá đúng đã khai trong tailwind.config.ts theme.colors,
+              HOẶC khai vai trò mới ở Tier 2 (globals.css) + expose Tailwind key.
+`);
+}
+
 // §1b unused-entry WARN — hit=0 ⇒ entry không chặn FAIL nào, nên gỡ
 const unusedEntries = allowlist.filter((e) => e.hits === 0);
 if (unusedEntries.length > 0) {
@@ -972,7 +1205,7 @@ if (unusedEntries.length > 0) {
 }
 
 if (ok) {
-  console.log(`\n${TAG} PASS · 0 utility mất · 0 legacy · 0 selector regression · 0 contrast fail · 0 tier1 violation · 0 allowlist mục nát · 0 css contrast fail`);
+  console.log(`\n${TAG} PASS · 0 utility mất · 0 legacy · 0 selector regression · 0 contrast fail · 0 tier1 violation · 0 allowlist mục nát · 0 css contrast fail · 0 inline-style fail · 0 missing-class-selector`);
   process.exit(0);
 }
 process.exit(1);

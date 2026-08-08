@@ -77,7 +77,7 @@ export default function IdentityRevealClient({ elevated, elevExp }: Props) {
         <div className="card p-4 mb-4">
           <div className="text-sm font-semibold mb-2">First-time setup</div>
           <p className="text-xs muted mb-2">Add this secret to your authenticator app (separate from login 2FA), then enter the current code to confirm.</p>
-          <div className="font-mono text-xs break-all mb-2 p-2" style={{ background: 'var(--bg-soft, #f4f4f5)', borderRadius: 6 }}>{secret}</div>
+          <div className="font-mono text-xs break-all mb-2 p-2" style={{ background: 'var(--bg-soft, var(--surface-raised))', borderRadius: 6 }}>{secret}</div>
           <div className="font-mono text-[10px] break-all muted mb-1">{otpauth}</div>
         </div>
       )}

@@ -93,7 +93,7 @@ export default async function EmployeesTasksPage({ searchParams }: PgProps) {
 
       <div className="flex items-start justify-between gap-3 flex-wrap mb-4">
         <div>
-          <h1 className="text-2xl font-bold text-dash-ink-strong mb-1">Tasks</h1>
+          <h1 className="text-2xl font-bold text-primary mb-1">Tasks</h1>
           <p className="muted text-sm">
             {isMember
               ? 'Nhiệm vụ được giao cho bạn. LEADER+ mở rộng ra toàn team.'
@@ -110,10 +110,10 @@ export default async function EmployeesTasksPage({ searchParams }: PgProps) {
         emps={visibleEmps}
       />
 
-      <section className="rounded-xl border border-dash-border bg-dash-panel overflow-x-auto mt-3">
+      <section className="rounded-xl border border-decorative bg-surface-panel overflow-x-auto mt-3">
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="border-b border-dash-border text-dash-muted text-xs uppercase tracking-wide">
+            <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               <th scope="col" className="text-left px-3 py-2">Task</th>
               <th scope="col" className="text-left px-3 py-2">Assignee</th>
               <th scope="col" className="text-left px-3 py-2">Priority</th>
@@ -125,7 +125,7 @@ export default async function EmployeesTasksPage({ searchParams }: PgProps) {
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={6} className="text-center text-dash-muted py-8">
+                <td colSpan={6} className="text-center text-secondary py-8">
                   {isMember
                     ? 'Chưa có task nào được giao cho bạn.'
                     : 'Không có task nào khớp filter.'}
@@ -136,25 +136,25 @@ export default async function EmployeesTasksPage({ searchParams }: PgProps) {
                 const emp = t.assignedEmployeeId ? idToEmp.get(t.assignedEmployeeId) : null;
                 const empName = emp?.name ?? (t.assignedEmployeeId ? DELETED_EMP_LABEL : '—');
                 return (
-                  <tr key={t.id} className="border-b border-dash-border last:border-0">
-                    <td className="text-left px-3 py-2 text-dash-ink">{t.title}</td>
-                    <td className="text-left px-3 py-2 text-dash-ink">
+                  <tr key={t.id} className="border-b border-decorative last:border-0">
+                    <td className="text-left px-3 py-2 text-primary">{t.title}</td>
+                    <td className="text-left px-3 py-2 text-primary">
                       {empName}
                     </td>
                     <td className="text-left px-3 py-2">
                       <PriorityChip priority={t.priority} />
                     </td>
-                    <td className="text-left px-3 py-2 text-dash-muted tabular-nums">
+                    <td className="text-left px-3 py-2 text-secondary tabular-nums">
                       {t.dueDate ?? '—'}
                     </td>
                     <td className="text-left px-3 py-2">
                       <StatusChip status={t.status} />
                     </td>
-                    <td className="text-left px-3 py-2 text-dash-muted">
+                    <td className="text-left px-3 py-2 text-secondary">
                       {t.relatedCid ? (
                         <Link
                           href={`/accounts/${t.relatedCid}`}
-                          className="text-dash-accent hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent"
+                          className="text-link hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
                           {t.relatedCid}
                         </Link>
@@ -175,9 +175,9 @@ export default async function EmployeesTasksPage({ searchParams }: PgProps) {
 
 function PriorityChip({ priority }: { priority: string }) {
   const p = priority.toUpperCase();
-  const cls = p === 'HIGH' ? 'border-rose-300 bg-rose-50 text-rose-800'
-    : p === 'LOW' ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-    : 'border-amber-300 bg-amber-50 text-amber-800';
+  const cls = p === 'HIGH' ? 'border-status-bad-line bg-status-bad-bg text-status-bad-fg'
+    : p === 'LOW' ? 'border-status-good-line bg-status-good-bg text-status-good-fg'
+    : 'border-status-warn-line bg-status-warn-bg text-status-warn-fg';
   const label = p === 'MEDIUM' ? 'MED' : p;
   return (
     <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${cls}`}>
@@ -188,9 +188,9 @@ function PriorityChip({ priority }: { priority: string }) {
 
 function StatusChip({ status }: { status: string }) {
   const s = status.toUpperCase();
-  const cls = s === 'DONE' ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-    : s === 'IN_PROGRESS' ? 'border-sky-300 bg-sky-50 text-sky-800'
-    : 'border-zinc-300 bg-zinc-100 text-zinc-700';
+  const cls = s === 'DONE' ? 'border-status-good-line bg-status-good-bg text-status-good-fg'
+    : s === 'IN_PROGRESS' ? 'border-status-info-line bg-status-info-bg text-status-info-fg'
+    : 'border-decorative bg-surface-raised text-secondary';
   return (
     <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${cls}`}>
       {s}
@@ -229,7 +229,7 @@ function FiltersRow({
   return (
     <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 text-xs">
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-dash-muted">Priority:</span>
+        <span className="text-secondary">Priority:</span>
         {PRIORITIES.map((p) => {
           const active = p === priority;
           return (
@@ -238,8 +238,8 @@ function FiltersRow({
               href={build({ priority: p })}
               className={
                 active
-                  ? 'min-h-[32px] px-3 py-1 rounded-md bg-dash-accent text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent'
-                  : 'min-h-[32px] px-3 py-1 rounded-md border border-dash-border bg-dash-panel text-dash-ink hover:bg-dash-panel-alt flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent'
+                  ? 'min-h-[32px] px-3 py-1 rounded-md bg-action-primary text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+                  : 'min-h-[32px] px-3 py-1 rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
               }
             >
               {p || 'All'}
@@ -249,7 +249,7 @@ function FiltersRow({
       </div>
 
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-dash-muted">Status:</span>
+        <span className="text-secondary">Status:</span>
         {DONE_LABELS.map((d) => {
           const active = d.value === doneStr;
           return (
@@ -258,8 +258,8 @@ function FiltersRow({
               href={build({ done: d.value })}
               className={
                 active
-                  ? 'min-h-[32px] px-3 py-1 rounded-md bg-dash-accent text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent'
-                  : 'min-h-[32px] px-3 py-1 rounded-md border border-dash-border bg-dash-panel text-dash-ink hover:bg-dash-panel-alt flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent'
+                  ? 'min-h-[32px] px-3 py-1 rounded-md bg-action-primary text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+                  : 'min-h-[32px] px-3 py-1 rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
               }
             >
               {d.label}
@@ -270,13 +270,13 @@ function FiltersRow({
 
       {!isMember && emps.length > 0 ? (
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-dash-muted">Assignee:</span>
+          <span className="text-secondary">Assignee:</span>
           <Link
             href={build({ assignee: '' })}
             className={
               !assignee
-                ? 'min-h-[32px] px-3 py-1 rounded-md bg-dash-accent text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent'
-                : 'min-h-[32px] px-3 py-1 rounded-md border border-dash-border bg-dash-panel text-dash-ink hover:bg-dash-panel-alt flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent'
+                ? 'min-h-[32px] px-3 py-1 rounded-md bg-action-primary text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+                : 'min-h-[32px] px-3 py-1 rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
             }
           >
             All
@@ -289,8 +289,8 @@ function FiltersRow({
                 href={build({ assignee: String(e.id) })}
                 className={
                   active
-                    ? 'min-h-[32px] px-3 py-1 rounded-md bg-dash-accent text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent'
-                    : 'min-h-[32px] px-3 py-1 rounded-md border border-dash-border bg-dash-panel text-dash-ink hover:bg-dash-panel-alt flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent'
+                    ? 'min-h-[32px] px-3 py-1 rounded-md bg-action-primary text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+                    : 'min-h-[32px] px-3 py-1 rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
                 }
               >
                 {e.name}

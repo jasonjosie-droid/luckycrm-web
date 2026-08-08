@@ -75,30 +75,30 @@ export default async function ExpensePage({ searchParams }: PgProps) {
     <div className="space-y-4">
       <TrackPageView action="analytics-hub.expense.view" />
 
-      <section className="rounded-xl border border-dash-border bg-dash-panel p-5">
-        <div className="text-xs text-dash-muted uppercase tracking-wide">Expense · Hero (USD, aggregate)</div>
-        <div className="mt-2 text-3xl font-semibold tabular-nums text-dash-ink-strong">{fmtUsd(w13.totalUsd)}</div>
+      <section className="rounded-xl border border-decorative bg-surface-panel p-5">
+        <div className="text-xs text-secondary uppercase tracking-wide">Expense · Hero (USD, aggregate)</div>
+        <div className="mt-2 text-3xl font-semibold tabular-nums text-primary">{fmtUsd(w13.totalUsd)}</div>
         <div className="mt-3 flex flex-wrap gap-2">
           {w13.byCategory.length === 0 ? (
-            <span className="text-sm text-dash-muted italic">Chưa có expense entry.</span>
+            <span className="text-sm text-secondary italic">Chưa có expense entry.</span>
           ) : w13.byCategory.map((c) => (
             <span
               key={c.category}
-              className="inline-flex items-center gap-2 rounded-full border border-dash-border bg-dash-panel-alt px-3 py-1 text-xs"
+              className="inline-flex items-center gap-2 rounded-full border border-decorative bg-surface-raised px-3 py-1 text-xs"
             >
-              <span className="text-dash-muted">{c.category}</span>
-              <span className="text-dash-ink-strong font-medium tabular-nums">{fmtUsd(c.usd)}</span>
-              <span className="text-dash-muted">·</span>
-              <span className="text-dash-muted tabular-nums">{(c.ratio * 100).toFixed(0)}%</span>
+              <span className="text-secondary">{c.category}</span>
+              <span className="text-primary font-medium tabular-nums">{fmtUsd(c.usd)}</span>
+              <span className="text-secondary">·</span>
+              <span className="text-secondary tabular-nums">{(c.ratio * 100).toFixed(0)}%</span>
             </span>
           ))}
         </div>
       </section>
 
-      <section className="rounded-xl border border-dash-border bg-dash-panel p-4 overflow-x-auto">
+      <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="border-b border-dash-border text-dash-muted text-xs uppercase tracking-wide">
+            <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               <th className="text-left px-2 py-2">Date</th>
               <th className="text-left px-2 py-2">Category</th>
               <th className="text-left px-2 py-2">Description</th>
@@ -108,7 +108,7 @@ export default async function ExpensePage({ searchParams }: PgProps) {
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} className="border-b border-dash-border last:border-0">
+              <tr key={r.id} className="border-b border-decorative last:border-0">
                 <td className="text-left px-2 py-1.5 tabular-nums">{fmtDate(r.date)}</td>
                 <td className="text-left px-2 py-1.5">{r.category}</td>
                 <td className="text-left px-2 py-1.5">{r.description}</td>
@@ -121,7 +121,7 @@ export default async function ExpensePage({ searchParams }: PgProps) {
               </tr>
             ))}
             {rows.length === 0 ? (
-              <tr><td colSpan={5} className="text-center px-2 py-6 text-dash-muted italic">Không có expense entry khớp filter.</td></tr>
+              <tr><td colSpan={5} className="text-center px-2 py-6 text-secondary italic">Không có expense entry khớp filter.</td></tr>
             ) : null}
           </tbody>
         </table>

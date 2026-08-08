@@ -159,7 +159,7 @@ export default function MailResourcesWorkspace(props: Props) {
         </div>
       </div>
 
-      {msg && <div className="card p-3 mb-3" style={{ background: '#fef9c3' }}>{msg}</div>}
+      {msg && <div className="card p-3 mb-3" style={{ background: 'var(--status-warn-bg)' }}>{msg}</div>}
 
       <div className="ag-theme-quartz" style={{ height: 'calc(100vh - 200px)', width: '100%' }}>
         <AgGridReact
@@ -256,12 +256,12 @@ function Totp2FATester({ mailResourceId, secret }: { mailResourceId: number; sec
     return () => { cancel = true; clearInterval(id); };
   }, [secret, mailResourceId]);
 
-  if (!secret) return <div style={{ padding: 8, background: '#fafafa', borderRadius: 4, fontSize: 12, color: '#888' }}>Chưa có totpSecret</div>;
+  if (!secret) return <div style={{ padding: 8, background: 'var(--surface-raised)', borderRadius: 4, fontSize: 12, color: 'var(--text-secondary)' }}>Chưa có totpSecret</div>;
 
   const copySecret = () => navigator.clipboard.writeText(secret.replace(/\s/g, '')).then(() => alert('Đã copy secret (không space) — paste vào 2fa.live'));
 
   return (
-    <div style={{ padding: 10, background: '#f0f8ff', borderRadius: 4, border: '1px solid #cde', fontSize: 12 }}>
+    <div style={{ padding: 10, background: 'var(--action-quiet-bg)', borderRadius: 4, border: '1px solid #cde', fontSize: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <div>
           <div style={{ opacity: 0.7, marginBottom: 2 }}>Code (server-computed, NTP-synced):</div>
@@ -575,7 +575,7 @@ function ImportWizard({ users, departments, sessionRole, onClose, onDone }: {
             <div className="muted text-xs" style={{ marginTop: 4 }}>Sample: {parsedRows[0].email} · profile={parsedRows[0].profileName || '—'} · totpSecret={parsedRows[0].totpSecret ? 'có' : '—'}</div>
           )}
           {xlsxDebug && (
-            <pre style={{ marginTop: 6, fontSize: 10, padding: 6, background: '#f5f5f5', borderRadius: 4, whiteSpace: 'pre-wrap', maxHeight: 120, overflow: 'auto' }}>{xlsxDebug}</pre>
+            <pre style={{ marginTop: 6, fontSize: 10, padding: 6, background: 'var(--surface-raised)', borderRadius: 4, whiteSpace: 'pre-wrap', maxHeight: 120, overflow: 'auto' }}>{xlsxDebug}</pre>
           )}
         </div>
 

@@ -83,16 +83,16 @@ export default async function TotalAdsPage({ searchParams }: PgProps) {
     <div className="space-y-4">
       <TrackPageView action="analytics-hub.total-ads.view" />
 
-      <section className="rounded-xl border border-dash-border bg-dash-panel p-5">
-        <div className="text-xs text-dash-muted uppercase tracking-wide">Total Ads · Hero (USD, aggregate)</div>
-        <div className="mt-2 text-3xl font-semibold tabular-nums text-dash-ink-strong">{fmtUsd(w2.totalAdsUsd)}</div>
-        <div className="mt-1 text-sm text-dash-muted">Active CID {w2.activeCid} · Δ vs kỳ trước {w2.delta30dPct == null ? '—' : `${w2.delta30dPct.toFixed(2)}%`}</div>
+      <section className="rounded-xl border border-decorative bg-surface-panel p-5">
+        <div className="text-xs text-secondary uppercase tracking-wide">Total Ads · Hero (USD, aggregate)</div>
+        <div className="mt-2 text-3xl font-semibold tabular-nums text-primary">{fmtUsd(w2.totalAdsUsd)}</div>
+        <div className="mt-1 text-sm text-secondary">Active CID {w2.activeCid} · Δ vs kỳ trước {w2.delta30dPct == null ? '—' : `${w2.delta30dPct.toFixed(2)}%`}</div>
       </section>
 
-      <section className="rounded-xl border border-dash-border bg-dash-panel p-4 overflow-x-auto">
+      <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="border-b border-dash-border text-dash-muted text-xs uppercase tracking-wide">
+            <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               <th className="text-left px-2 py-2">CID</th>
               <th className="text-right px-2 py-2">Period Ads (USD)</th>
               <th className="text-right px-2 py-2">Lifetime Ads (USD)</th>
@@ -103,10 +103,10 @@ export default async function TotalAdsPage({ searchParams }: PgProps) {
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} className="border-b border-dash-border last:border-0">
+              <tr key={r.id} className="border-b border-decorative last:border-0">
                 <td className="text-left px-2 py-1.5 tabular-nums">{r.cid}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums font-semibold">{fmtUsd(r.periodAdsUsd)}</td>
-                <td className="text-right px-2 py-1.5 tabular-nums text-dash-muted">{fmtUsd(r.currUsd)}</td>
+                <td className="text-right px-2 py-1.5 tabular-nums text-secondary">{fmtUsd(r.currUsd)}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">
                   {r.campaignsAvgCpc == null ? '—' : Number(r.campaignsAvgCpc).toFixed(2)}
                 </td>
@@ -117,7 +117,7 @@ export default async function TotalAdsPage({ searchParams }: PgProps) {
               </tr>
             ))}
             {rows.length === 0 ? (
-              <tr><td colSpan={6} className="text-center px-2 py-6 text-dash-muted italic">Không có CID trong scope.</td></tr>
+              <tr><td colSpan={6} className="text-center px-2 py-6 text-secondary italic">Không có CID trong scope.</td></tr>
             ) : null}
           </tbody>
         </table>

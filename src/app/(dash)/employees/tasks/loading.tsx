@@ -1,5 +1,5 @@
 function Skel({ hClass, className = '' }: { hClass: string; className?: string }) {
-  return <div aria-hidden className={`animate-pulse rounded-lg bg-dash-border-soft ${hClass} ${className}`} />;
+  return <div aria-hidden className={`animate-pulse rounded-lg bg-surface-sunken ${hClass} ${className}`} />;
 }
 
 export default function EmployeesTasksLoading() {

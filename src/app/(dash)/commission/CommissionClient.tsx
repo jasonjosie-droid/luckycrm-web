@@ -225,7 +225,7 @@ export default function CommissionClient({
         </div>
 
         {preview && (
-          <div className="mt-4 p-3 rounded" style={{ background: 'var(--bg-alt, #fafafa)', border: '1px solid var(--border, #ddd)' }}>
+          <div className="mt-4 p-3 rounded" style={{ background: 'var(--bg-alt, var(--surface-raised))', border: '1px solid var(--border, #ddd)' }}>
             {preview.ok ? (
               <>
                 {preview.dryRun ? (
@@ -357,7 +357,7 @@ export default function CommissionClient({
           </button>
           {entryResult && (
             entryResult.ok
-              ? <span className="text-sm text-green-700">✓ Đã lưu (id={entryResult.entryId})</span>
+              ? <span className="text-sm text-data-pos">✓ Đã lưu (id={entryResult.entryId})</span>
               : <span className="text-sm" style={{ color: '#c33' }}>Lỗi: {entryResult.error}</span>
           )}
         </div>
@@ -404,7 +404,7 @@ export default function CommissionClient({
           </button>
         </div>
         {sheetResult && (
-          <div className="mt-4 p-3 rounded" style={{ background: 'var(--bg-alt, #fafafa)', border: '1px solid var(--border, #ddd)' }}>
+          <div className="mt-4 p-3 rounded" style={{ background: 'var(--bg-alt, var(--surface-raised))', border: '1px solid var(--border, #ddd)' }}>
             {sheetResult.ok ? (
               <div className="text-sm">
                 {sheetResult.dryRun ? (
@@ -527,10 +527,10 @@ export default function CommissionClient({
                   <td>
                     <span
                       className={`text-xs px-1.5 py-0.5 rounded ${
-                        r.status === 'RECEIVED' ? 'bg-green-100 text-green-800' :
-                        r.status === 'PENDING'  ? 'bg-yellow-100 text-yellow-800' :
-                        r.status === 'APPROVED' ? 'bg-blue-100 text-blue-800' :
-                        r.status === 'DECLINED' ? 'bg-red-100 text-red-800' :
+                        r.status === 'RECEIVED' ? 'bg-status-good-bg text-status-good-fg' :
+                        r.status === 'PENDING'  ? 'bg-status-warn-bg text-status-warn-fg' :
+                        r.status === 'APPROVED' ? 'bg-status-info-bg text-status-info-fg' :
+                        r.status === 'DECLINED' ? 'bg-status-bad-bg text-status-bad-fg' :
                         'muted'
                       }`}
                     >
