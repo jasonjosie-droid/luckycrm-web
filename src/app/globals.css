@@ -45,6 +45,31 @@
   --info-50:#e9faff;  --info-100:#d6f1ff; --info-200:#bae5ff; --info-300:#95d0f4;
   --info-400:#6db8e3; --info-500:#4a9ecb; --info-600:#3185b0; --info-700:#1a6b92;
   --info-800:#055274; --info-900:#003a55;
+
+  /* ─── DATA · thang dữ liệu (FIX-R2 §2 · 2026-08-08) ──────────────────
+     Bảng số + kiểm mù màu (Machado-Oliveira 2009): plans/20260807-theme-m11v2/FIX_R2_data_scale.md
+     Categorical (Tol muted darkened): 8 màu, ≥3:1 vs panel, CVD min ΔE 5-15 (borderline).
+     ⚠ CVD MITIGATION: component dùng >3 series nên bổ trợ (direct label / shape / pattern)
+     — CVD-strict quá 6 màu không giải được với constraint contrast panel ≥3:1. */
+  --data-cat-1:#8b2c3c;  --data-cat-2:#005a8c;  --data-cat-3:#7c6a1a;  --data-cat-4:#1f6708;
+  --data-cat-5:#0c6b8a;  --data-cat-6:#6b1b40;  --data-cat-7:#2f8a7f;  --data-cat-8:#7c2f7c;
+
+  /* Sequential (đơn hue blue H=230°): 7 bậc L=0.62→0.20, monotone giảm, ≥3:1 vs panel */
+  --data-seq-1:#3991b7;  --data-seq-2:#007aab;  --data-seq-3:#00639a;  --data-seq-4:#005187;
+  --data-seq-5:#003d6e;  --data-seq-6:#002952;  --data-seq-7:#001a3a;
+
+  /* Diverging RdBu (D1 fix 2026-08-08: âm=đỏ H=25° / trung tính=n-100 / dương=XANH DƯƠNG H=250°).
+     Vì sao đổi từ H=140° (lục) → H=250° (xanh dương): đỏ-lục là cặp tệ nhất cho
+     deuteranopia (~5% male). Đo thật cặp đối xứng neg-k↔pos-k trước sửa:
+       bình thường 65-83 · deuter 4.6-6.4 (sụp 93%) · proton 15-30.
+     Sau đổi H=250° (chuẩn RdBu):
+       bình thường 38-40 · deuter 38-42 ✓ · proton 31-34 ✓ · tritan 46-49 ✓.
+     Trade-off: nhánh dương lệch semantic --good-* (lục). Chấp nhận vì --data-div-*
+     dùng cho THANG NHIỆT KHÔNG có dấu (hue là tín hiệu duy nhất — CVD sụp là chết).
+     Số có dấu +/- vẫn dùng --data-pos/-neg (lục/đỏ, dấu là backup). */
+  --data-div-neg-3:#680000;  --data-div-neg-2:#892122;  --data-div-neg-1:#a85550;
+  --data-div-neu:  var(--n-100);
+  --data-div-pos-1:#3a75af;  --data-div-pos-2:#004e95;  --data-div-pos-3:#002779;
 }
 
 /* ─── TIER 2 · vai trò (component CHỈ dùng tầng này) ─────────────── */
@@ -64,7 +89,10 @@
   --action-primary-bg-hover: var(--accent-800);  /* 8.68:1 */
   --action-primary-fg:       var(--n-0);
   --action-quiet-bg:         var(--accent-100);
-  --action-quiet-fg:         var(--accent-800);  /* 7.41:1 */
+  --action-quiet-bg-strong:  var(--accent-200);  /* FIX-R2 §3 · highlight tint (cell hi, chip strong).
+                                                    ⚠ Nếu ĐI VỚI CHỮ, buộc dùng --action-quiet-fg (accent-800, 6.48:1)
+                                                    KHÔNG --action-primary-bg (accent-700, 4.51:1 borderline). */
+  --action-quiet-fg:         var(--accent-800);  /* 7.41:1 với action-quiet-bg */
 
   /* điều hướng — phương án A (Jason chốt 2026-08-08): nền accent-100, ΔE76 19.1 */
   --nav-active-bg:     var(--accent-100);
@@ -88,6 +116,8 @@
   --badge-good-bg: var(--good-700); --badge-bad-bg: var(--bad-700);
   --badge-warn-bg: var(--warn-700); --badge-info-bg: var(--info-700);
   --badge-fg:      var(--n-0);
+  /* FIX-R2 §3 · hover cho button-bad (aw-btn-red:hover) — solid deeper */
+  --badge-bad-bg-hover:  var(--bad-800);   /* 8.98:1 với text-on-solid trắng */
 
   /* số liệu */
   --data-pos: var(--good-700);  /* 5.58:1 trên panel */
@@ -106,6 +136,40 @@
   --font-sans: 'Google Sans Text', 'Google Sans', 'Product Sans',
                -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
                'Helvetica Neue', Arial, sans-serif;
+
+  /* ─── CHART · vai trò dữ liệu (FIX-R2 §2) ─────────────────────────
+     Component chart chỉ dùng tầng này. Series 1..8 map thẳng data-cat-*.
+     Sequential/diverging component tự chọn scale (data-seq-* / data-div-*) —
+     không cần vai trò riêng vì thang là chuỗi có thứ tự. */
+  --chart-grid:      var(--n-100);          /* viền lưới nhẹ, không đọc */
+  --chart-axis:      var(--n-500);          /* trục, 3.90:1 non-text OK */
+  --chart-label:     var(--text-secondary); /* nhãn chữ trục, 5.94:1 */
+  --chart-series-1:  var(--data-cat-1);
+  --chart-series-2:  var(--data-cat-2);
+  --chart-series-3:  var(--data-cat-3);
+  --chart-series-4:  var(--data-cat-4);
+  --chart-series-5:  var(--data-cat-5);
+  --chart-series-6:  var(--data-cat-6);
+  --chart-series-7:  var(--data-cat-7);
+  --chart-series-8:  var(--data-cat-8);
+  /* FIX-R2 §3 apply · vai trò chart-density (heatmap seq) + chart-delta (diverging).
+     Component .tsx bị §1c cấm dùng --data-seq/--data-div trực tiếp; khai vai trò
+     Tier 2 để inline var() được. Bậc 0 = surface (điểm rỗng), 1..7 = data-seq. */
+  --chart-density-0: var(--surface-page);   /* value=0, near-white */
+  --chart-density-1: var(--data-seq-1);
+  --chart-density-2: var(--data-seq-2);
+  --chart-density-3: var(--data-seq-3);
+  --chart-density-4: var(--data-seq-4);
+  --chart-density-5: var(--data-seq-5);
+  --chart-density-6: var(--data-seq-6);
+  --chart-density-7: var(--data-seq-7);
+  --chart-delta-neg-3: var(--data-div-neg-3);
+  --chart-delta-neg-2: var(--data-div-neg-2);
+  --chart-delta-neg-1: var(--data-div-neg-1);
+  --chart-delta-neu:   var(--data-div-neu);
+  --chart-delta-pos-1: var(--data-div-pos-1);
+  --chart-delta-pos-2: var(--data-div-pos-2);
+  --chart-delta-pos-3: var(--data-div-pos-3);
 }
 
 /* ─── LEGACY · ba hệ cũ hạ cấp thành alias mỏng ──────────────────────

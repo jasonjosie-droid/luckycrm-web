@@ -20,9 +20,15 @@
 //        dòng đó). Không khớp ⇒ FAIL. Bổ sung hit-tracking: entry không chặn
 //        FAIL nào ⇒ WARN "allowlist entry không có tác dụng".
 //   §1c — quét src/**/*.tsx và mọi .css NGOÀI globals.css: nếu dùng trực tiếp
-//        var(--(n|accent|good|bad|warn|info)-N) ⇒ FAIL với thông điệp
-//        "Tier 1 là thang màu, không phải vai trò. Khai vai trò ở Tier 2."
+//        var(--(n|accent|good|bad|warn|info)-N) hoặc var(--data-cat|seq|div-*) ⇒ FAIL.
+//        Component chỉ được dùng vai trò Tier 2 (--surface-*, --text-*, --chart-*, ...).
 //        KHÔNG CẤM: globals.css (nơi khai báo), tailwind.config.ts (nơi ánh xạ).
+//   §1d — Rule contrast trong CSS files (FIX-R2 §3). Parse postcss AST, với mỗi
+//        rule extract background+color same-block. Resolve var()/color-mix()/gradient.
+//        FAIL nếu contrast < 4.5. Lượt hai (ĐK-1b): ghép rule chỉ-color với rule
+//        chỉ-bg có selector TIỀN TỐ dài nhất khớp (`.gag-drawer` bg ↔ `.gag-drawer-item`
+//        color) — semantic parent-child qua naming convention. Ca không chắc ⇒ skipped.
+//        In đủ: skipped-only-color · skipped-only-bg · skipped-no-resolve · skipped-color-mix.
 //
 // v3 body giữ nguyên (N1-N5); v4 thêm block đầu file + patches ở allowlist load,
 // contrast pair check, và report.
@@ -258,18 +264,22 @@ if (!existsSync(SNAPSHOT_FILE)) {
 
 // ─── N5 · Guard-hoá contrast ────────────────────────────────────────────
 // Resolve hex cho token key: theme.colors[key] cho Tailwind (function/string),
-// fallback --m11-* trong globals.css cho function output.
-// Phase A-R: hệ token 2 tầng. Tier 1 là hex, Tier 2 là var() trỏ Tier 1.
-// Đọc MỌI custom property có giá trị hex, và resolve var() lồng nhau tối đa
-// 6 tầng — để guard không mù khi ai đó thêm một tầng alias mới.
-const globalsCss = fs.readFileSync(GLOBALS_CSS_PATH, 'utf8');
+// fallback var(--*) cho function output.
+// FIX-R2 §3 E1: thu thập custom property từ MỌI file CSS được scan (không chỉ
+// globals.css) — vì --aw-* khai LOCAL trong .aw-root của aw-overview.css.
+// Nếu chỉ đọc globals, guard chỉ chấm 2/18 cặp same-block trong aw-overview,
+// che vùng mù bởi skipped-no-resolve. File-local wins nếu trùng tên (namespace
+// riêng --aw-*/--m11-*/--th-*/--n-* nên không xung đột thực tế).
 const hexMap = {};   // --x → #hex
 const refMap = {};   // --x → --y  (alias)
-for (const [, name, hex] of globalsCss.matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,8})\s*;/g)) {
-  hexMap[name] = hex.toLowerCase();
-}
-for (const [, name, ref] of globalsCss.matchAll(/(--[a-z0-9-]+)\s*:\s*var\((--[a-z0-9-]+)\)\s*;/g)) {
-  refMap[name] = ref;
+for (const cssFile of files.filter(f => f.endsWith('.css'))) {
+  const src = fs.readFileSync(cssFile, 'utf8');
+  for (const [, name, hex] of src.matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,8})\s*[;}]/g)) {
+    hexMap[name] = hex.toLowerCase();
+  }
+  for (const [, name, ref] of src.matchAll(/(--[a-z0-9-]+)\s*:\s*var\(\s*(--[a-z0-9-]+)\s*\)\s*[;}]/g)) {
+    refMap[name] = ref;
+  }
 }
 function deref(varName) {
   let cur = varName;
@@ -555,7 +565,9 @@ for (const file of files) {
 // Component chỉ được dùng Tier 2 (vai trò có hợp đồng). Chạm Tier 1 =
 // bypass hệ. globals.css là NƠI KHAI, được phép; tailwind.config.ts là
 // NƠI ÁNH XẠ, được phép.
-const TIER1_RE = /var\(\s*(--(?:n|accent|good|bad|warn|info)-[0-9]+[a-z0-9-]*)\s*\)/g;
+// FIX-R2 §2: mở rộng để bao gồm --data-cat-* / --data-seq-* / --data-div-*.
+// Component chart chỉ được dùng --chart-* (Tier 2), không chạm thẳng thang dữ liệu.
+const TIER1_RE = /var\(\s*(--(?:n|accent|good|bad|warn|info)-[0-9]+[a-z0-9-]*|--data-(?:cat|seq|div-neg|div-pos|div-neu)[0-9a-z-]*)\s*\)/g;
 const tier1Violations = [];
 const GLOBALS_REL = relative(ROOT, GLOBALS_CSS_PATH).replace(/\\/g, '/');
 const TAILWIND_CFG_REL = relative(ROOT, CONFIG_PATH).replace(/\\/g, '/');
@@ -571,6 +583,226 @@ for (const file of files) {
     TIER1_RE.lastIndex = 0;
     while ((mm = TIER1_RE.exec(lines[i])) !== null) {
       tier1Violations.push({ file: rel, line: i + 1, token: mm[1], snippet: lines[i].trim().slice(0, 100) });
+    }
+  }
+}
+
+// ─── §1d · Rule contrast trong CSS files (FIX-R2 §3) ────────────────────
+// Parse postcss AST. Với mỗi rule: extract background/background-color + color +
+// gradient stops. Resolve var()/color-mix()/hex/keyword. FAIL nếu bg+color same-block
+// contrast <4.5. Lượt hai (ĐK-1b): ghép rule chỉ-color với rule chỉ-bg có selector
+// là TIỀN TỐ dài nhất khớp — semantic parent-child qua naming convention.
+
+const cssContrastFail = [];
+let cssSameBlockChecked = 0;
+let cssSkippedOnlyColor = 0;
+let cssSkippedOnlyBg = 0;
+let cssSkippedNoResolve = 0;
+let cssSkippedColorMix = 0;
+let cssPrefixChecked = 0;
+let cssPrefixSkipped = 0;
+
+// Resolve 1 giá trị CSS raw (không phải Tailwind key) → hex.
+// Hỗ trợ: #hex, var(--X) (deref sẵn), keywords (white/black/transparent/currentColor).
+function resolveCssColor(value) {
+  const v = value.trim();
+  if (v === 'transparent' || v === 'currentColor' || v === 'inherit' || v === 'unset') return null;
+  if (v === 'white') return '#ffffff';
+  if (v === 'black') return '#000000';
+  const hexMatch = v.match(/#[0-9a-fA-F]{3,8}/);
+  if (hexMatch) {
+    let h = hexMatch[0].toLowerCase();
+    if (h.length === 4) h = '#' + h.slice(1).split('').map(c => c+c).join('');
+    return h.slice(0, 7);  // strip alpha nếu #RRGGBBAA
+  }
+  const varMatch = v.match(/var\(\s*(--[a-z0-9-]+)\s*\)/);
+  if (varMatch) return deref(varMatch[1]);
+  return null;
+}
+
+// color-mix(in srgb, ARG1 [P%], ARG2 [P%]) — lerp sRGB. ĐK-2 + E5 fix.
+// Split arg tôn trọng parens lồng — regex `[^,]+` cũ nuốt nhầm khi ARG chứa
+// `var(--x)` (parens trong). E5: cấu trúc parse balanced-parens.
+function computeColorMix(value) {
+  const startIdx = value.indexOf('color-mix(');
+  if (startIdx === -1) return null;
+  let d = 1, i = startIdx + 'color-mix('.length;
+  while (i < value.length && d > 0) {
+    if (value[i] === '(') d++;
+    else if (value[i] === ')') d--;
+    if (d === 0) break;
+    i++;
+  }
+  if (d !== 0) return null;
+  const inner = value.slice(startIdx + 'color-mix('.length, i);
+  // Split inner theo top-level comma
+  const args = [];
+  let cur = '', dd = 0;
+  for (const c of inner) {
+    if (c === '(') dd++;
+    else if (c === ')') dd--;
+    if (c === ',' && dd === 0) { args.push(cur.trim()); cur = ''; }
+    else cur += c;
+  }
+  if (cur.trim()) args.push(cur.trim());
+  if (args.length < 3) return null;   // cần "in srgb", arg1, arg2
+  // args[0] phải là "in srgb" hoặc similar color space — chỉ hỗ trợ srgb.
+  if (!/^in\s+srgb/i.test(args[0])) return null;
+  const parseArg = (raw) => {
+    // Format: "COLOR [P%]" hoặc "[P%] COLOR" hoặc chỉ "COLOR" (auto 50%).
+    // COLOR: hex / var() / keyword.
+    const percMatch = raw.match(/(\d+(?:\.\d+)?)\s*%/);
+    const perc = percMatch ? Number(percMatch[1]) / 100 : null;
+    const color = raw.replace(/\d+(?:\.\d+)?\s*%/g, '').trim();
+    if (color === 'transparent') return { transparent: true, perc };
+    const hex = resolveCssColor(color);
+    return hex ? { hex, perc } : null;
+  };
+  const p1 = parseArg(args[1]), p2 = parseArg(args[2]);
+  if (!p1 || !p2) return null;
+  if (p1.transparent || p2.transparent) return null;   // alpha depends parent, skip
+  let w1;
+  if (p1.perc !== null && p2.perc !== null) {
+    const total = p1.perc + p2.perc;
+    w1 = p1.perc / total;
+  } else if (p1.perc !== null) w1 = p1.perc;
+  else if (p2.perc !== null) w1 = 1 - p2.perc;
+  else w1 = 0.5;
+  const w2 = 1 - w1;
+  const [r1,g1,b1] = [1,3,5].map(i => parseInt(p1.hex.slice(i, i+2), 16));
+  const [r2,g2,b2] = [1,3,5].map(i => parseInt(p2.hex.slice(i, i+2), 16));
+  const toHex = (v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
+  return '#' + toHex(r1*w1 + r2*w2) + toHex(g1*w1 + g2*w2) + toHex(b1*w1 + b2*w2);
+}
+
+// Extract stops từ gradient(). Return điểm dừng có luminance CAO NHẤT.
+function gradientMaxLum(value) {
+  const gradMatch = value.match(/(linear|radial|conic)-gradient\((.+)\)$/i);
+  if (!gradMatch) return null;
+  const inner = gradMatch[2];
+  // Split CSV respect nested parens (var(--x), rgb(...), color-mix(...))
+  const stops = [];
+  let depth = 0, cur = '';
+  for (const c of inner) {
+    if (c === '(') depth++;
+    else if (c === ')') depth--;
+    if (c === ',' && depth === 0) { stops.push(cur); cur = ''; }
+    else cur += c;
+  }
+  if (cur) stops.push(cur);
+  let maxL = null;
+  for (const stop of stops) {
+    const s = stop.trim();
+    // Skip direction (e.g. "135deg", "to right")
+    if (/^\d/.test(s) && /(deg|rad|turn|%|px)$/.test(s)) continue;
+    if (/^to\s+/i.test(s)) continue;
+    // Extract first color-like token in stop
+    const colorMatch = s.match(/#[0-9a-fA-F]{3,8}|var\(\s*--[a-z0-9-]+\s*\)|color-mix\([^)]+\)|[a-zA-Z]+/);
+    if (!colorMatch) continue;
+    let hex = null;
+    if (colorMatch[0].startsWith('color-mix')) hex = computeColorMix(colorMatch[0]);
+    else hex = resolveCssColor(colorMatch[0]);
+    if (!hex) continue;
+    const lum = ((h) => { const [r,g,b] = [1,3,5].map(i => parseInt(h.slice(i,i+2),16)/255).map(s => s<=0.03928?s/12.92:Math.pow((s+0.055)/1.055,2.4)); return 0.2126*r+0.7152*g+0.0722*b; })(hex);
+    if (maxL === null || lum > maxL.lum) maxL = { hex, lum };
+  }
+  return maxL ? maxL.hex : null;
+}
+
+// Walk mọi .css file — bao gồm globals.css (khối 3 target 3 file có .gag/.lp/.aw/.m11).
+const cssPerFile = {};   // DEBUG per-file counters
+const cssFiles = files.filter(f => f.endsWith('.css'));
+for (const file of cssFiles) {
+  const rules = [];
+  const perFile = { sameBlock: 0, onlyColor: 0, onlyBg: 0, noResolve: 0, colorMix: 0, prefix: 0, prefixSkip: 0 };
+  cssPerFile[relative(ROOT, file).replace(/\\/g, '/')] = perFile;
+  const root = postcss.parse(fs.readFileSync(file, 'utf8'));
+  const relFile = relative(ROOT, file).replace(/\\/g, '/');
+  root.walkRules((rule) => {
+    let bgHex = null, colorHex = null, isGradient = false, localCM = 0, localNR = 0;
+    for (const decl of rule.nodes.filter(n => n.type === 'decl')) {
+      const prop = decl.prop, val = decl.value;
+      if (prop === 'background' || prop === 'background-color') {
+        if (/gradient\(/.test(val)) {
+          const gm = gradientMaxLum(val);
+          if (gm) { bgHex = gm; isGradient = true; }
+          else localNR++;
+        } else if (val.includes('color-mix')) {
+          const cm = computeColorMix(val);
+          if (cm) bgHex = cm; else localCM++;
+        } else {
+          const hex = resolveCssColor(val);
+          if (hex) bgHex = hex;
+          else if (val.trim() !== 'transparent' && val.trim() !== 'none' && val.trim() !== 'inherit') localNR++;
+        }
+      } else if (prop === 'color') {
+        if (val.includes('color-mix')) {
+          const cm = computeColorMix(val);
+          if (cm) colorHex = cm; else localCM++;
+        } else {
+          const hex = resolveCssColor(val);
+          if (hex) colorHex = hex;
+          else if (val.trim() !== 'inherit' && val.trim() !== 'currentColor') localNR++;
+        }
+      }
+    }
+    cssSkippedColorMix += localCM;
+    cssSkippedNoResolve += localNR;
+    perFile.colorMix += localCM;
+    perFile.noResolve += localNR;
+    if (bgHex !== null || colorHex !== null) {
+      for (const sel of rule.selectors) {
+        rules.push({ file: relFile, sel: sel.trim(), bgHex, colorHex, isGradient, line: rule.source.start.line });
+      }
+    }
+  });
+
+  // Pass 1: same-block
+  for (const r of rules) {
+    if (r.bgHex !== null && r.colorHex !== null) {
+      cssSameBlockChecked++; perFile.sameBlock++;
+      const cr = contrast(r.colorHex, r.bgHex);
+      const allow = inAllowlist(r.file, r.line);
+      const threshold = allow ? allow.threshold : 4.5;
+      if (cr < threshold) {
+        cssContrastFail.push({
+          file: r.file, line: r.line, sel: r.sel,
+          bg: r.isGradient ? `${r.bgHex} (gradient max-lum stop)` : r.bgHex,
+          color: r.colorHex, ratio: cr.toFixed(2), threshold, rule: '§1d same-block',
+        });
+      }
+    } else if (r.bgHex === null && r.colorHex !== null) {
+      cssSkippedOnlyColor++; perFile.onlyColor++;
+    } else if (r.bgHex !== null && r.colorHex === null) {
+      cssSkippedOnlyBg++; perFile.onlyBg++;
+    }
+  }
+
+  // Pass 2 (ĐK-1b): prefix pairing.
+  // Rule chỉ-color: tìm rule chỉ-bg có selector TIỀN TỐ dài nhất, next char ∈ {-, ., :, ' '}.
+  const onlyBg = rules.filter(r => r.bgHex !== null && r.colorHex === null);
+  const onlyColor = rules.filter(r => r.bgHex === null && r.colorHex !== null);
+  for (const cr of onlyColor) {
+    const candidates = onlyBg.filter(br => {
+      if (br.sel === cr.sel) return false;
+      if (!cr.sel.startsWith(br.sel)) return false;
+      const nextChar = cr.sel[br.sel.length];
+      return nextChar === '-' || nextChar === '.' || nextChar === ':' || nextChar === ' ' || nextChar === '>';
+    });
+    if (candidates.length === 0) { cssPrefixSkipped++; perFile.prefixSkip++; continue; }
+    candidates.sort((a, b) => b.sel.length - a.sel.length);
+    const parent = candidates[0];
+    cssPrefixChecked++; perFile.prefix++;
+    const ratio = contrast(cr.colorHex, parent.bgHex);
+    const allow = inAllowlist(cr.file, cr.line);
+    const threshold = allow ? allow.threshold : 4.5;
+    if (ratio < threshold) {
+      cssContrastFail.push({
+        file: cr.file, line: cr.line,
+        sel: `${cr.sel} (color) đè ${parent.sel} (bg @${parent.line})`,
+        bg: parent.bgHex, color: cr.colorHex,
+        ratio: ratio.toFixed(2), threshold, rule: '§1d prefix-pair',
+      });
     }
   }
 }
@@ -611,7 +843,14 @@ if (process.env.DUMP_CHA_CON === '1') {
   console.log(`\n${TAG} DUMP cha-con pairs (${chaConDump.length}):`);
   for (const s of chaConDump) console.log(`  ${s}`);
 }
-console.log(`${TAG} rule §1c: cấm component chạm Tier 1 var(--n|accent|good|bad|warn|info)-N)`);
+console.log(`${TAG} rule §1c: cấm component chạm Tier 1 var(--n|accent|good|bad|warn|info)-N | --data-cat|seq|div-*)`);
+console.log(`${TAG} rule contrast (§1d CSS): kiểm cặp bg+color CÙNG MỘT BLOCK trong .css. Lượt hai theo TIỀN TỐ selector.`);
+console.log(`${TAG}   same-block:  checked ${cssSameBlockChecked} · skipped-only-color ${cssSkippedOnlyColor} · skipped-only-bg ${cssSkippedOnlyBg}`);
+console.log(`${TAG}   prefix-pair: checked ${cssPrefixChecked} · skipped-no-prefix ${cssPrefixSkipped}`);
+console.log(`${TAG}   skipped-no-resolve ${cssSkippedNoResolve} · skipped-color-mix ${cssSkippedColorMix} (compute-fail)`);
+for (const [f, p] of Object.entries(cssPerFile)) {
+  console.log(`${TAG}   ${f.padEnd(50)} same=${p.sameBlock} onlyC=${p.onlyColor} onlyB=${p.onlyBg} prefix=${p.prefix} pfSkip=${p.prefixSkip} nRes=${p.noResolve} cMix=${p.colorMix}`);
+}
 
 let ok = true;
 
@@ -707,6 +946,21 @@ ${TAG} Tier 1 là thang màu, không phải vai trò. Khai một vai trò ở Ti
 `);
 }
 
+if (cssContrastFail.length > 0) {
+  ok = false;
+  console.error(`\n${TAG} FAIL · ${cssContrastFail.length} cặp bg+color trong CSS (§1d) dưới ngưỡng contrast:`);
+  for (const h of cssContrastFail) {
+    console.error(`  ${h.file}:${h.line}  [${h.rule}]  ${h.sel}`);
+    console.error(`    bg ${h.bg} / color ${h.color} = ${h.ratio}:1 (cần ≥ ${h.threshold})`);
+  }
+  console.error(`
+${TAG} CẤM: rule CSS có cặp bg+color same-block, hoặc cha (bg) + con-theo-tiền-tố (color)
+              với contrast < 4.5. Gradient tính theo điểm dừng SÁNG NHẤT.
+${TAG} Ca FALSE POSITIVE (prefix-pair semantic sai, cha con thật không dùng cùng nhau)
+              ⇒ BÁO CÁO để thu hẹp rule, KHÔNG cho vào allowlist.
+`);
+}
+
 // §1b unused-entry WARN — hit=0 ⇒ entry không chặn FAIL nào, nên gỡ
 const unusedEntries = allowlist.filter((e) => e.hits === 0);
 if (unusedEntries.length > 0) {
@@ -717,7 +971,7 @@ if (unusedEntries.length > 0) {
 }
 
 if (ok) {
-  console.log(`\n${TAG} PASS · 0 utility mất · 0 legacy · 0 selector regression · 0 contrast fail · 0 tier1 violation · 0 allowlist mục nát`);
+  console.log(`\n${TAG} PASS · 0 utility mất · 0 legacy · 0 selector regression · 0 contrast fail · 0 tier1 violation · 0 allowlist mục nát · 0 css contrast fail`);
   process.exit(0);
 }
 process.exit(1);

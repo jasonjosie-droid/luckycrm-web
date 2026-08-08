@@ -1,36 +1,45 @@
+/* FIX-R2 §3 apply (2026-08-08) · Redefine --aw-* → Tier 2 role tokens.
+ * D4: giữ LAYOUT Google Ads (--aw-radius-*, --aw-shadow-*, geometry), ĐỔI MÀU.
+ * ĐK-3: token tên = ROLE, không phải "bg" hay "ink". Mỗi token phục vụ 1-2 vai trò
+ *       — comment tại chỗ chỉ rõ call-site và role. Ví dụ --aw-blue map action-primary-bg
+ *       nhưng cũng dùng làm color: ở link/text/border chart-line.
+ * 174 lượt var(--aw-*) ở dưới KHÔNG đổi (namespace preserve).
+ */
 .aw-root {
-  --aw-blue: #1a73e8;
-  --aw-blue-hover: #1765cc;
-  --aw-blue-bg: #e8f0fe;
-  --aw-blue-bg-strong: #d2e3fc;
-  --aw-red: #d93025;
-  --aw-red-hover: #b1271b;
-  --aw-red-bg: #fce8e6;
-  --aw-red-chart: #ea4335;
-  --aw-green: #188038;
-  --aw-green-dot: #137333;
-  --aw-green-bg: #e6f4ea;
-  --aw-yellow-bar: #f9ab00;
-  --aw-blue-bar: #4285f4;
-  --aw-red-bar: #ea4335;
-  --aw-border: #dadce0;
-  --aw-border-strong: #bdc1c6;
-  --aw-text: #202124;
-  --aw-text-2ndy: #5f6368;
-  --aw-text-hint: #80868b;
-  --aw-link: #1a73e8;
-  --aw-surface: #f8f9fa;
-  --aw-card: #ffffff;
-  --aw-hover: #f1f3f4;
-  --aw-hover-strong: #e8eaed;
+  --aw-blue:          var(--action-primary-bg);      /* accent-700 · 6.05:1 trắng · dùng: bg .aw-btn-primary + color: .aw-link/tag/chart-line + border */
+  --aw-blue-hover:    var(--action-primary-bg-hover);/* accent-800 · 8.68:1 · dùng: bg .aw-btn-primary:hover */
+  --aw-blue-bg:       var(--action-quiet-bg);        /* accent-100 · dùng: bg tint cho .aw-diag-pill.active / .aw-demo-tabs .active / .lp-widget-tag / kpi-tile.selected-blue */
+  --aw-blue-bg-strong:var(--action-quiet-bg-strong); /* accent-200 · dùng: bg .aw-mini-table td.hi (highlighted cell) — chữ inherit n-900 (17:1) */
+  --aw-red:           var(--badge-bad-bg);           /* bad-700 · 5.16:1 trắng · dùng: bg .aw-alert-icon/.aw-btn-red + color: .kpi-tile.selected-red text */
+  --aw-red-hover:     var(--badge-bad-bg-hover);     /* bad-800 · 8.98:1 trắng · dùng: bg .aw-btn-red:hover */
+  --aw-red-bg:        var(--status-bad-bg);          /* bad-100 · dùng: bg tint cho .aw-alert / .kpi-tile.selected-red */
+  /* --aw-red-chart: unused sau audit apply (0 call-sites), drop token */
+  --aw-green:         var(--badge-good-bg);          /* good-700 · 5.11:1 trắng · dùng: bg .aw-draft-icon + color: .aw-check text */
+  --aw-green-dot:     var(--status-good-border);     /* good-600 · non-text 3:1 · dùng: bg .aw-diag-dot (indicator 8px, aria-hidden ok non-text) */
+  --aw-green-bg:      var(--status-good-bg);         /* good-100 · dùng: bg tint cho .aw-draft-item hoặc similar */
+  --aw-yellow-bar:    var(--chart-series-3);         /* sand-olive · dùng: bg .aw-check.yellow + .aw-bar-row .seg.yellow (chart bar) — Tier 2 role, KHÔNG data-cat-3 direct */
+  --aw-blue-bar:      var(--chart-series-2);         /* blue · dùng: bg .aw-check.blue + .aw-bar-row .seg.blue */
+  --aw-red-bar:       var(--chart-series-1);         /* rose · dùng: bg .aw-check.red + .aw-bar-row .seg.red */
+  --aw-border:        var(--border-decorative);      /* n-200 · viền card decorative */
+  --aw-border-strong: var(--border-strong);          /* n-300 · viền input/select */
+  --aw-text:          var(--text-primary);           /* n-900 · 17.15:1 trên panel · chữ body */
+  --aw-text-2ndy:     var(--text-secondary);         /* n-600 · 5.94:1 trên panel · chữ phụ */
+  --aw-text-hint:     var(--text-secondary);         /* E3: n-600 5.94:1 (KHÔNG n-500 — hint không exempt WCAG) */
+  --aw-link:          var(--link-fg);                /* accent-700 · dùng: color: .aw-link */
+  --aw-surface:       var(--surface-page);           /* n-25 · bg page */
+  --aw-card:          var(--surface-panel);          /* n-0 · bg card */
+  --aw-hover:         var(--surface-raised);         /* n-50 · bg hover */
+  --aw-hover-strong:  var(--surface-sunken);         /* n-100 · bg pressed */
+  /* Layout tokens — D4 GIỮ NGUYÊN */
   --aw-shadow-card: 0 1px 2px 0 rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15);
   --aw-shadow-btn: 0 1px 2px 0 rgba(60,64,67,.3);
   --aw-radius-card: 8px;
   --aw-radius-pill: 999px;
   --aw-radius-btn: 4px;
-  --aw-font: "Google Sans Text","Google Sans",Roboto,Arial,sans-serif;
-  --aw-font-display: "Google Sans","Google Sans Text",Roboto,Arial,sans-serif;
-  --aw-font-num: "Roboto","Arial",sans-serif;
+  /* Font — FIX-R2 §3 việc 4: --aw-font → var(--font-sans) */
+  --aw-font:         var(--font-sans);
+  --aw-font-display: var(--font-sans);
+  --aw-font-num:     "Roboto","Arial",sans-serif;   /* giữ Roboto cho font-variant-numeric (tabular) */
 
   font-family: var(--aw-font);
   color: var(--aw-text);
@@ -329,7 +338,7 @@
 .aw-root .aw-bar-row .seg { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #fff; font-weight: 500; min-width: 3px; }
 .aw-root .aw-bar-row .seg.blue   { background: var(--aw-blue-bar); }
 .aw-root .aw-bar-row .seg.red    { background: var(--aw-red-bar); }
-.aw-root .aw-bar-row .seg.yellow { background: var(--aw-yellow-bar); color: #202124; }
+.aw-root .aw-bar-row .seg.yellow { background: var(--aw-yellow-bar); /* FIX-R2 §3: xóa color: #202124 — sau remap bg sand-olive #7c6a1a dark, chữ trắng inherit từ .seg (dòng 338) đủ 5.26:1 */ }
 .aw-root .aw-bar-row .metric-right { color: var(--aw-text); font-size: 13px; min-width: 70px; display: inline-flex; align-items: center; gap: 4px; justify-content: flex-end; }
 
 .aw-root .aw-demo-tabs {
@@ -380,10 +389,13 @@
 .aw-root .aw-expert-example { font-size: 12px; color: var(--aw-text-2ndy); padding-top: 6px; }
 
 .aw-root .lp-widget-tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: var(--aw-blue-bg); color: var(--aw-blue); font-size: 10px; font-weight: 700; letter-spacing: .3px; vertical-align: middle; }
-.aw-root .lp-lead-avatar { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #4285f4, #1a73e8); color: #fff; font-size: 11px; font-weight: 600; margin-right: 8px; vertical-align: middle; }
-.aw-root .lp-lead-avatar.b { background: linear-gradient(135deg, #ea4335, #c5221f); }
-.aw-root .lp-lead-avatar.c { background: linear-gradient(135deg, #34a853, #188038); }
-.aw-root .lp-lead-avatar.d { background: linear-gradient(135deg, #fbbc04, #f9ab00); }
+/* FIX-R2 §3 E2 (2026-08-08): avatar KHÔNG phải logotype ⇒ WCAG 1.4.3 Note không áp.
+   D4 = giữ LAYOUT, ĐỔI MÀU (không phải giữ màu Google). 4 gradient → --badge-*-bg solid.
+   Contrast chữ trắng: info 5.66 · bad 5.16 · good 5.11 · warn 6.58 — cả 4 ≥ 4.5:1 ✓. */
+.aw-root .lp-lead-avatar { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--badge-info-bg); color: #fff; font-size: 11px; font-weight: 600; margin-right: 8px; vertical-align: middle; }
+.aw-root .lp-lead-avatar.b { background: var(--badge-bad-bg); }
+.aw-root .lp-lead-avatar.c { background: var(--badge-good-bg); }
+.aw-root .lp-lead-avatar.d { background: var(--badge-warn-bg); }
 
 .aw-root .lp-donut-wrap { display: flex; align-items: center; gap: 24px; padding-top: 6px; }
 .aw-root .lp-donut-wrap svg { flex-shrink: 0; }
