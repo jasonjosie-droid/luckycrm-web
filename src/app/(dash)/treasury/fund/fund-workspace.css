@@ -1,13 +1,10 @@
-/* FundWorkspace — Treasury Fund UI. Uses --th-* tokens (Solar Warm / Focus Paper).
-   Google Sans Text font for entire workspace. */
+/* FundWorkspace — Treasury Fund UI. Dùng token M11 v2 (globals.css :root).
+   Ánh xạ 1-1 xem plans/20260807-theme-m11v2/ship-report-A.md §Mapping. */
 
 .th-workspace {
-  --font-th: 'Google Sans Text', 'Google Sans', 'Product Sans',
-             -apple-system, BlinkMacSystemFont, 'Segoe UI',
-             'Helvetica Neue', Arial, sans-serif;
-  font-family: var(--font-th);
-  background: var(--th-app-bg);
-  color: var(--th-app-fg);
+  font-family: var(--m11-font);
+  background: var(--m11-bg);
+  color: var(--m11-ink);
   min-height: 100%;
   padding: 16px;
   margin: -16px;
@@ -20,7 +17,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 12px 16px 16px;
-  border-bottom: 1px solid var(--th-divider);
+  border-bottom: 1px solid var(--m11-border);
   margin-bottom: 16px;
   flex-wrap: wrap;
 }
@@ -29,16 +26,16 @@
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.015em;
-  color: var(--th-app-fg);
+  color: var(--m11-ink);
 }
 .th-title-accent {
-  color: var(--th-header-accent);
+  color: var(--m11-accent-2);
   padding: 0 3px;
-  border-bottom: 2px solid var(--th-header-accent);
+  border-bottom: 2px solid var(--m11-accent);
 }
 .th-breadcrumb {
   font-size: 11px;
-  color: var(--th-neutral-num);
+  color: var(--m11-muted);
   margin-top: 3px;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -59,15 +56,15 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--th-neutral-num);
+  color: var(--m11-muted);
 }
 .th-stat-val {
-  font-family: var(--font-th);
+  font-family: var(--m11-font);
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
   font-size: 20px;
   font-weight: 700;
-  color: var(--th-app-fg);
+  color: var(--m11-ink);
   letter-spacing: -0.02em;
 }
 
@@ -87,24 +84,24 @@
 .th-zone-rut { grid-area: rut; }
 
 .th-panel {
-  background: var(--th-panel-bg);
-  border: 1px solid var(--th-panel-border);
+  background: var(--m11-panel);
+  border: 1px solid var(--m11-border);
   border-radius: 6px;
-  box-shadow: var(--th-panel-shadow);
+  box-shadow: 0 1px 2px rgba(42, 38, 32, 0.06);
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
 .th-panel-title {
-  background: var(--th-zone-title-bg);
-  color: var(--th-zone-title-fg);
+  background: var(--m11-panel-alt);
+  color: var(--m11-ink);
   padding: 11px 14px 9px;
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  border-bottom: 1px solid var(--th-zone-title-border);
+  border-bottom: 1px solid var(--m11-accent);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -128,52 +125,52 @@
   font-size: 11px;
   font-weight: 500;
   border-radius: 4px;
-  border: 1px solid var(--th-panel-border);
+  border: 1px solid var(--m11-border);
   background: transparent;
-  color: var(--th-app-fg);
+  color: var(--m11-ink);
   cursor: pointer;
   transition: all 0.15s ease;
-  font-family: var(--font-th);
+  font-family: var(--m11-font);
 }
 .th-btn-mini:hover {
-  background: var(--th-btn-ghost-hover);
-  border-color: var(--th-focus-ring);
+  background: var(--m11-panel-alt);
+  border-color: var(--m11-accent);
 }
 .th-btn-mini:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 .th-btn-primary {
-  background: var(--th-btn-primary-bg);
-  color: var(--th-btn-primary-fg);
-  border-color: var(--th-btn-primary-bg);
+  background: var(--m11-accent-2);
+  color: var(--m11-panel);
+  border-color: var(--m11-accent-2);
 }
 .th-btn-primary:hover {
-  background: var(--th-btn-primary-hover);
-  border-color: var(--th-btn-primary-hover);
+  background: color-mix(in srgb, var(--m11-accent-2) 88%, black);
+  border-color: color-mix(in srgb, var(--m11-accent-2) 88%, black);
 }
 
 /* AG Grid theme override — scoped to .th-grid only */
 .th-grid.ag-theme-quartz {
-  --ag-background-color: var(--th-panel-bg);
-  --ag-foreground-color: var(--th-app-fg);
-  --ag-header-background-color: var(--th-grid-header-bg);
-  --ag-header-foreground-color: var(--th-grid-header-fg);
-  --ag-border-color: var(--th-grid-border);
-  --ag-row-hover-color: var(--th-grid-row-hover);
-  --ag-selected-row-background-color: var(--th-grid-row-selected);
+  --ag-background-color: var(--m11-panel);
+  --ag-foreground-color: var(--m11-ink);
+  --ag-header-background-color: var(--m11-panel-alt);
+  --ag-header-foreground-color: var(--m11-muted-2);
+  --ag-border-color: var(--m11-border-soft);
+  --ag-row-hover-color: var(--m11-panel-alt);
+  --ag-selected-row-background-color: var(--m11-pill);
   --ag-odd-row-background-color: transparent;
-  --ag-header-column-separator-color: var(--th-grid-border);
-  --ag-font-family: var(--font-th);
+  --ag-header-column-separator-color: var(--m11-border-soft);
+  --ag-font-family: var(--m11-font);
   --ag-font-size: 12px;
   --ag-header-height: 32px;
   --ag-row-height: 30px;
   --ag-list-item-height: 24px;
   --ag-cell-horizontal-padding: 10px;
-  --ag-input-focus-border-color: var(--th-focus-ring);
+  --ag-input-focus-border-color: var(--m11-accent);
 }
 .th-grid .ag-header-cell-text {
-  font-family: var(--font-th);
+  font-family: var(--m11-font);
   font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
@@ -181,21 +178,21 @@
 }
 .th-grid .ag-cell,
 .th-grid .ag-cell-value {
-  font-family: var(--font-th);
+  font-family: var(--m11-font);
   display: flex;
   align-items: center;
 }
 .th-grid .ag-row {
-  border-bottom-color: var(--th-grid-border);
+  border-bottom-color: var(--m11-border-soft);
 }
 .th-grid .ag-cell-focus:not(.ag-cell-range-selected) {
-  border: 1px solid var(--th-focus-ring) !important;
+  border: 1px solid var(--m11-accent) !important;
   outline: none;
 }
 
 /* Cell renderer classes */
 .th-num {
-  font-family: var(--font-th);
+  font-family: var(--m11-font);
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
   text-align: right;
@@ -203,9 +200,9 @@
   font-size: 12px;
   letter-spacing: 0;
 }
-.th-num.pos { color: var(--th-positive); font-weight: 600; }
-.th-num.neg { color: var(--th-negative); font-weight: 600; }
-.th-num.zero { color: var(--th-neutral-num); opacity: 0.5; }
+.th-num.pos { color: var(--m11-good); font-weight: 600; }
+.th-num.neg { color: var(--m11-bad); font-weight: 600; }
+.th-num.zero { color: var(--m11-muted); opacity: 0.5; }
 
 .th-pill {
   display: inline-block;
@@ -217,9 +214,9 @@
   text-transform: uppercase;
   line-height: 1.5;
 }
-.th-pill.ok { background: var(--th-pill-ok-bg); color: var(--th-pill-ok-fg); }
-.th-pill.warn { background: var(--th-pill-warn-bg); color: var(--th-pill-warn-fg); }
-.th-pill.fail { background: var(--th-pill-fail-bg); color: var(--th-pill-fail-fg); }
+.th-pill.ok   { background: color-mix(in srgb, var(--m11-good) 15%, var(--m11-panel)); color: var(--m11-good-2); }
+.th-pill.warn { background: color-mix(in srgb, var(--m11-warn) 18%, var(--m11-panel)); color: var(--m11-accent-2); }
+.th-pill.fail { background: color-mix(in srgb, var(--m11-bad)  15%, var(--m11-panel)); color: var(--m11-bad); }
 
 .th-badge {
   display: inline-block;
@@ -228,9 +225,9 @@
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.03em;
-  background: var(--th-badge-bg);
-  color: var(--th-badge-fg);
-  font-family: var(--font-th);
+  background: var(--m11-pill);
+  color: var(--m11-muted-2);
+  font-family: var(--m11-font);
 }
 
 .th-user-tag {
@@ -238,8 +235,8 @@
   align-items: center;
   gap: 6px;
   padding: 2px 8px 2px 3px;
-  background: var(--th-badge-bg);
-  color: var(--th-badge-fg);
+  background: var(--m11-pill);
+  color: var(--m11-muted-2);
   border-radius: 999px;
   font-size: 11px;
   font-weight: 500;
@@ -250,22 +247,22 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--th-header-accent);
-  color: var(--th-panel-bg);
+  background: var(--m11-accent-2);
+  color: var(--m11-panel);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0;
-  font-family: var(--font-th);
+  font-family: var(--m11-font);
 }
 
 .th-summary-bar {
   padding: 10px 14px;
-  background: var(--th-footer-bg);
-  color: var(--th-footer-fg);
-  border-top: 1px solid var(--th-divider);
+  background: var(--m11-panel-alt);
+  color: var(--m11-ink);
+  border-top: 1px solid var(--m11-border);
   display: flex;
   align-items: center;
   gap: 20px;
@@ -286,7 +283,7 @@
   letter-spacing: 0.08em;
 }
 .th-stat-inline .th-val {
-  font-family: var(--font-th);
+  font-family: var(--m11-font);
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
   font-size: 13px;
