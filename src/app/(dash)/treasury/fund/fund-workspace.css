@@ -87,7 +87,7 @@
   background: var(--m11-panel);
   border: 1px solid var(--m11-border);
   border-radius: 6px;
-  box-shadow: 0 1px 2px rgba(42, 38, 32, 0.06);
+  box-shadow: var(--m11-shadow-panel);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -214,9 +214,9 @@
   text-transform: uppercase;
   line-height: 1.5;
 }
-.th-pill.ok   { background: color-mix(in srgb, var(--m11-good) 15%, var(--m11-panel)); color: var(--m11-good-2); }
-.th-pill.warn { background: color-mix(in srgb, var(--m11-warn) 18%, var(--m11-panel)); color: var(--m11-accent-2); }
-.th-pill.fail { background: color-mix(in srgb, var(--m11-bad)  15%, var(--m11-panel)); color: var(--m11-bad); }
+.th-pill.ok   { background: color-mix(in srgb, var(--m11-good) 15%, var(--m11-panel)); color: var(--m11-good-2); } /* 6.77:1 */
+.th-pill.warn { background: color-mix(in srgb, var(--m11-warn) 18%, var(--m11-panel)); color: var(--m11-muted-2); } /* FIX-A4: 7.06:1 */
+.th-pill.fail { background: color-mix(in srgb, var(--m11-bad)  15%, var(--m11-panel)); color: var(--m11-bad-2); } /* FIX-A4: 8.27:1 (fg tối hơn) */
 
 .th-badge {
   display: inline-block;

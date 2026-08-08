@@ -462,7 +462,7 @@ function PresetColumn({
             onClick={() => onPick(p.key)}
             className={
               on
-                ? 'text-left px-3 py-1.5 text-sm rounded-md bg-dash-accent/10 text-dash-accent font-semibold whitespace-nowrap'
+                ? 'text-left px-3 py-1.5 text-sm rounded-md bg-dash-accent/10 text-dash-accent-3 font-semibold whitespace-nowrap'
                 : 'text-left px-3 py-1.5 text-sm rounded-md text-dash-ink hover:bg-dash-panel-alt whitespace-nowrap'
             }
           >

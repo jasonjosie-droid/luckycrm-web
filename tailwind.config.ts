@@ -1,5 +1,23 @@
 import type { Config } from 'tailwindcss';
 
+// FIX-A1 (2026-08-08): Tailwind 3.x không parse được chuỗi 'var(--x)' thô khi
+// gặp alpha modifier `/N` → bỏ hẳn utility, im lặng. Bọc bằng color function:
+// - không modifier ⇒ ra `var(--m11-*)` y hệt hex/string cũ
+// - có modifier ⇒ ra `color-mix(in srgb, var(--m11-*) N%, transparent)`
+// Guard: tests/theme-guard.test.mjs chặn ai đó tái phát bằng cách viết var() thô mới.
+//
+// Return type `any`: Tailwind runtime chấp nhận function form cho color value
+// (documented — opacityValue callback), nhưng Config['theme']['extend']['colors']
+// TypeScript type chỉ khai báo `string | RecursiveKeyValuePair<string,string>`.
+// `any` cast là đường sạch nhất; tránh phải cast từng dòng colors bên dưới.
+type OpacityArg = { opacityValue?: string } | undefined;
+const m11 = (v: string): any => (arg: OpacityArg = {}) => {
+  const o = arg?.opacityValue;
+  return o === undefined || String(o).includes('--tw-')
+    ? `var(${v})`
+    : `color-mix(in srgb, var(${v}) calc(${o} * 100%), transparent)`;
+};
+
 const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
@@ -16,33 +34,34 @@ const config: Config = {
     },
     extend: {
       colors: {
-        ink: 'var(--m11-ink)',
-        muted: 'var(--m11-muted)',
-        soft: 'var(--m11-muted)',
-        line: 'var(--m11-border)',
-        surface: 'var(--m11-panel-alt)',
-        good: 'var(--m11-good)',
-        bad: 'var(--m11-bad)',
-        // Dashboard V1 M11 v2 palette — nay alias vào --m11-* (globals.css :root).
+        ink:      m11('--m11-ink'),
+        muted:    m11('--m11-muted'),
+        soft:     m11('--m11-muted'),
+        line:     m11('--m11-border'),
+        surface:  m11('--m11-panel-alt'),
+        good:     m11('--m11-good'),
+        bad:      m11('--m11-bad'),
+        // Dashboard V1 M11 v2 palette — alias vào --m11-* (globals.css :root).
         // Giữ nguyên tên dash-* để không vỡ dashboard/analytics-hub.
-        'dash-bg':           'var(--m11-bg)',
-        'dash-ink':          'var(--m11-ink)',
-        'dash-ink-strong':   'var(--m11-ink-strong)',
-        'dash-muted':        'var(--m11-muted)',
-        'dash-muted-2':      'var(--m11-muted-2)',
-        'dash-border':       'var(--m11-border)',
-        'dash-border-soft':  'var(--m11-border-soft)',
-        'dash-panel':        'var(--m11-panel)',
-        'dash-panel-alt':    'var(--m11-panel-alt)',
-        'dash-accent':       'var(--m11-accent)',
-        'dash-accent-2':     'var(--m11-accent-2)',
-        'dash-good':         'var(--m11-good)',
-        'dash-good-2':       'var(--m11-good-2)',
-        'dash-bad':          'var(--m11-bad)',
-        'dash-warn':         'var(--m11-warn)',
-        'dash-info':         'var(--m11-info)',
-        'dash-highlight':    'var(--m11-panel-alt)',
-        'dash-pill-bg':      'var(--m11-pill)',
+        'dash-bg':           m11('--m11-bg'),
+        'dash-ink':          m11('--m11-ink'),
+        'dash-ink-strong':   m11('--m11-ink-strong'),
+        'dash-muted':        m11('--m11-muted'),
+        'dash-muted-2':      m11('--m11-muted-2'),
+        'dash-border':       m11('--m11-border'),
+        'dash-border-soft':  m11('--m11-border-soft'),
+        'dash-panel':        m11('--m11-panel'),
+        'dash-panel-alt':    m11('--m11-panel-alt'),
+        'dash-accent':       m11('--m11-accent'),
+        'dash-accent-2':     m11('--m11-accent-2'),
+        'dash-accent-3':     m11('--m11-accent-3'),
+        'dash-good':         m11('--m11-good'),
+        'dash-good-2':       m11('--m11-good-2'),
+        'dash-bad':          m11('--m11-bad'),
+        'dash-warn':         m11('--m11-warn'),
+        'dash-info':         m11('--m11-info'),
+        'dash-highlight':    m11('--m11-panel-alt'),
+        'dash-pill-bg':      m11('--m11-pill'),
       },
       fontFamily: {
         sans: ['Google Sans Text', 'Google Sans', 'Product Sans', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],

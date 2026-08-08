@@ -20,12 +20,15 @@
   --m11-panel-alt:    #fbf7ea;
   --m11-accent:       #c8811c;
   --m11-accent-2:     #a86612;
+  --m11-accent-3:     #86520e;  /* FIX-A3: chữ trên nền nhạt (drawer active, chip accent tint) */
   --m11-good:         #0f7b3f;
   --m11-good-2:       #0a5a2c;
   --m11-bad:          #c22b2b;
+  --m11-bad-2:        #7a1b1b;  /* FIX-A4: chữ .th-pill.fail để rời mép 4.50:1 */
   --m11-warn:         #c17c00;
   --m11-info:         #0b6e99;
   --m11-pill:         #e8ddc1;
+  --m11-shadow-panel: 0 1px 2px rgba(42, 38, 32, 0.06);  /* FIX-A5: RGB = --m11-ink */
   --m11-font: 'Google Sans Text', 'Google Sans', 'Product Sans',
               -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
               'Helvetica Neue', Arial, sans-serif;
@@ -123,10 +126,10 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   --gag-border:      var(--m11-border);
   --gag-border-soft: var(--m11-border-soft);
   --gag-hover:       color-mix(in srgb, var(--m11-ink) 8%, transparent);
-  --gag-accent:      var(--m11-accent);
-  --gag-accent-hover: color-mix(in srgb, var(--m11-accent) 88%, black);
-  --gag-accent-soft: var(--m11-panel-alt);
-  --gag-accent-ink:  var(--m11-accent-2);
+  --gag-accent:      var(--m11-accent-2);                                      /* FIX-A2: chữ trắng cần AA (4.59:1) */
+  --gag-accent-hover: color-mix(in srgb, var(--m11-accent-2) 88%, black);       /* FIX-A2: 5.63:1 */
+  --gag-accent-soft: var(--m11-pill);                                           /* FIX-A3 (option 1 · ΔE cao): pill kem đậm nổi trên rail trắng */
+  --gag-accent-ink:  var(--m11-accent-3);                                       /* FIX-A3: 4.82:1 trên --m11-pill / 6.51:1 trên trắng */
   --gag-accent-fg:   var(--m11-panel);
   --gag-pos:         var(--m11-good);
   --gag-neg:         var(--m11-bad);
@@ -182,7 +185,7 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   width: 32px; height: 32px; border-radius: 50%;
   background: var(--gag-accent); color: var(--gag-accent-fg);
   display: grid; place-items: center;
-  font-family: 'Google Sans', var(--font-body); font-weight: 500; font-size: 14px;
+  font-weight: 500; font-size: 14px;
   margin-left: 4px; border: 0; cursor: pointer;
   transition: transform 0.15s, box-shadow 0.15s;
 }
