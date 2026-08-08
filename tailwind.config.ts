@@ -58,6 +58,7 @@ const config: Config = {
         'dash-good':         m11('--m11-good'),
         'dash-good-2':       m11('--m11-good-2'),
         'dash-bad':          m11('--m11-bad'),
+        'dash-bad-2':        m11('--m11-bad-2'),         // M7 (2026-08-08): đối xứng --m11-bad-2 (FIX-A4)
         'dash-warn':         m11('--m11-warn'),
         'dash-info':         m11('--m11-info'),
         'dash-highlight':    m11('--m11-panel-alt'),

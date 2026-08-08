@@ -281,7 +281,7 @@ function PanelButton({
         aria-expanded={open}
         className={
           isCustomActive
-            ? 'min-h-[32px] px-3 text-xs rounded-md bg-dash-accent text-white font-semibold whitespace-nowrap'
+            ? 'min-h-[32px] px-3 text-xs rounded-md bg-dash-accent-2 text-white font-semibold whitespace-nowrap'
             : 'min-h-[32px] px-3 text-xs rounded-md border border-dash-border bg-dash-panel text-dash-ink hover:bg-dash-panel-alt whitespace-nowrap'
         }
       >
@@ -434,7 +434,7 @@ function PanelBody({
           <button
             type="button"
             onClick={() => onApplyCustom(fromInput, toInput)}
-            className="min-h-[36px] px-4 text-sm rounded-md bg-dash-accent text-white font-semibold hover:bg-dash-accent-2"
+            className="min-h-[36px] px-4 text-sm rounded-md bg-dash-accent-2 text-white font-semibold hover:bg-dash-accent-3"
           >
             Áp dụng
           </button>
@@ -567,7 +567,7 @@ function MonthGrid({
               aria-label={cellStr}
               className={
                 isEdge
-                  ? 'min-h-[28px] rounded-md bg-dash-accent text-white font-semibold'
+                  ? 'min-h-[28px] rounded-md bg-dash-accent-2 text-white font-semibold'
                   : inRange
                     ? 'min-h-[28px] rounded-md bg-dash-accent/15 text-dash-ink'
                     : 'min-h-[28px] rounded-md text-dash-ink hover:bg-dash-panel-alt'
@@ -634,7 +634,7 @@ function QuarterPicker({
             onClick={() => onPick(q)}
             className={
               on
-                ? 'min-h-[32px] px-3 text-xs rounded-md bg-dash-accent text-white font-semibold'
+                ? 'min-h-[32px] px-3 text-xs rounded-md bg-dash-accent-2 text-white font-semibold'
                 : 'min-h-[32px] px-3 text-xs rounded-md border border-dash-border bg-dash-panel text-dash-ink hover:bg-dash-panel-alt'
             }
           >
