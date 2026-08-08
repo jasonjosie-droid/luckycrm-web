@@ -819,9 +819,10 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     queryCommissionForPeriod(ctx, ctx.prev, visibleCids),
     queryExpenseTotals(ctx, ctx.range),
     // FIX-E-d (2026-08-08) · hoist expensePrev vô điều kiện. Trước FIX-E-d:
-    // await lẻ trong `if (ctx.compare)` ⇒ +1 round-trip DB (~50-100ms) khi
-    // ?cmp=1. Song song hoá = wall-clock không tăng. Nguồn duy nhất cho
-    // opCostPrevUsd → dùng ở netProfitPrev (:945 sau đổi) + compareBlock.
+    // await lẻ trong `if (ctx.compare)` ⇒ query này TUẦN TỰ sau batch khi
+    // ?cmp=1; nay chạy song song trong cùng Promise.all (độ trễ thực chưa đo
+    // — RULE-1, không ghi số ước lượng). Nguồn DUY NHẤT cho opCostPrevUsd →
+    // dùng ở netProfitPrev (:969) + compareBlock (:1093).
     queryExpenseTotals(ctx, ctx.prev),
     queryMonthlyPL(ctx, visibleCids),
     queryTopProjects(ctx),
