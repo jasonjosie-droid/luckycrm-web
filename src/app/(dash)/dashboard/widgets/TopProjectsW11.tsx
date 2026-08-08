@@ -49,7 +49,7 @@ export default function TopProjectsW11({
             onClick={() => switchMode('AGGREGATE_DOMAIN')}
             className={
               activeMode === 'AGGREGATE_DOMAIN'
-                ? 'min-h-[28px] px-2.5 text-[11px] rounded bg-white text-dash-accent font-semibold'
+                ? 'min-h-[28px] px-2.5 text-[11px] rounded bg-white text-dash-accent-3 font-semibold'
                 : 'min-h-[28px] px-2.5 text-[11px] rounded text-dash-muted hover:bg-white/40'
             }
           >
@@ -63,7 +63,7 @@ export default function TopProjectsW11({
             onClick={() => switchMode('DETAIL_REF')}
             className={
               activeMode === 'DETAIL_REF'
-                ? 'min-h-[28px] px-2.5 text-[11px] rounded bg-white text-dash-accent font-semibold'
+                ? 'min-h-[28px] px-2.5 text-[11px] rounded bg-white text-dash-accent-3 font-semibold'
                 : 'min-h-[28px] px-2.5 text-[11px] rounded text-dash-muted hover:bg-white/40'
             }
           >

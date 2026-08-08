@@ -196,7 +196,7 @@ function QuickRow({
             onClick={() => onPick(q.key)}
             className={
               on
-                ? 'min-h-[32px] px-3 text-xs rounded-md bg-white text-dash-accent font-semibold whitespace-nowrap'
+                ? 'min-h-[32px] px-3 text-xs rounded-md bg-white text-dash-accent-3 font-semibold whitespace-nowrap'
                 : 'min-h-[32px] px-3 text-xs rounded-md text-dash-muted hover:bg-white/40 whitespace-nowrap'
             }
           >

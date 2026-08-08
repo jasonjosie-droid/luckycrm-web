@@ -1,0 +1,17 @@
+{
+  "$schema": "N5 · mỗi mục 4 trường: file, line, reason, threshold. Guard in toàn bộ list mỗi lần chạy (kể cả PASS) — cửa thoát phải hiện hình. Mục trỏ file:dòng không còn khớp nội dung → FAIL (chống allowlist mục nát).",
+  "entries": [
+    {
+      "file": "src/app/globals.css",
+      "line": 163,
+      "reason": "Brand logotype '.gag-brand-logo' — WCAG 1.4.3 Note: 'Text that is part of a logo or brand name has no minimum contrast requirement.' D2 quyết định 'GIỮ nguyên toàn bộ icon' (PLAN §1). Chữ 'L' đè trên gradient 3-stop; điểm sáng nhất #81c995 vs trắng = 1.96:1 (fail nếu áp WCAG chung, exempt theo Note).",
+      "threshold": 0
+    },
+    {
+      "file": "src/app/(dash)/dashboard/widgets/side/CidRiskW12.tsx",
+      "line": 61,
+      "reason": "Dot 2×2 aria-hidden ('bg-dash-warn') — non-text UI element, WCAG 2.1 SC 1.4.11 ngưỡng 3.0. #c17c00 trên panel #ffffff = 3.41:1 pass 3.0.",
+      "threshold": 3.0
+    }
+  ]
+}

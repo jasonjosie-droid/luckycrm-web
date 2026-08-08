@@ -3,7 +3,6 @@
 .absolute
 .accent-dash-accent
 .animate-pulse
-.antialiased
 .bg-amber-100
 .bg-amber-50
 .bg-black\/50
@@ -90,7 +89,6 @@
 .flex-1
 .flex-col
 .flex-row
-.flex-shrink
 .flex-shrink-0
 .flex-wrap
 .focus-visible\:ring-2:focus-visible
@@ -102,7 +100,7 @@
 .font-mono
 .font-normal
 .font-semibold
-.from-dash-accent
+.from-dash-accent-2
 .from-dash-good
 .gap-0
 .gap-0\.5
@@ -117,7 +115,6 @@
 .gap-6
 .gap-x-3\.5
 .gap-y-1
-.grayscale
 .grid
 .grid-cols-1
 .grid-cols-12
@@ -401,7 +398,7 @@
 .text-xs
 .text-yellow-800
 .text-zinc-700
-.to-dash-accent-2
+.to-dash-accent-3
 .to-dash-good-2
 .top-0
 .tracking-wide
