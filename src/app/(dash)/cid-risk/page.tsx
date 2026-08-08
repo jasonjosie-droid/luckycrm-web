@@ -302,7 +302,7 @@ function FiltersRow({ status, currency }: { status: string; currency: string }) 
             href={`/cid-risk?status=${encodeURIComponent(s)}${currency ? `&currency=${encodeURIComponent(currency)}` : ''}`}
             className={
               active
-                ? 'min-h-[32px] px-3 py-1 rounded-md bg-dash-accent-2 text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent'
+                ? 'min-h-[32px] px-3 py-1 rounded-md bg-dash-accent text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent'
                 : 'min-h-[32px] px-3 py-1 rounded-md border border-dash-border bg-dash-panel text-dash-ink hover:bg-dash-panel-alt flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent'
             }
           >

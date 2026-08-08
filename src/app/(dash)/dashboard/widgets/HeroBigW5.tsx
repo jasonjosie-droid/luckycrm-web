@@ -22,7 +22,7 @@ export default function HeroBigW5({ w5 }: { w5: HeroW5 }) {
   return (
     <article
       aria-labelledby="w5-label"
-      className="rounded-xl p-5 min-h-[150px] text-white bg-gradient-to-br from-dash-accent-2 to-dash-accent-3 flex flex-col"
+      className="rounded-xl p-5 min-h-[150px] text-white bg-gradient-to-br from-dash-accent to-dash-accent-2 flex flex-col"
     >
       <div id="w5-label" className="text-[11px] uppercase tracking-wider text-white/90 mb-2">
         <span aria-hidden>📈</span> Net Profit · Business (ROI-3)

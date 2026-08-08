@@ -3,44 +3,144 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════════════════════
-   M11 v2 — nguồn duy nhất của mọi màu + font toàn hệ thống.
-   --bg/--surface/--border/--ink/--muted, --gag-*, --dash-*, --aw-*
-   đều alias vào đây. Xem plans/20260807-theme-m11v2/PLAN.md §3.
+   M11 v2 · HỆ TOKEN 2 TẦNG  (Phase A-R · 2026-08-08)
+   Thay hệ 19 hex rời rạc bằng thang màu + vai trò có hợp đồng.
+
+   TIER 1 — thang màu. Sinh bằng OKLCH, bước nhảy đều về cảm nhận.
+            🟥 COMPONENT KHÔNG ĐƯỢC DÙNG TRỰC TIẾP TIER 1.
+            50–200 = nền tint · 300–600 = chỉ non-text · ≥700 = "solid",
+            đạt ≥4.5:1 với trắng nên dùng được CẢ HAI chiều.
+
+   TIER 2 — vai trò. Nền và chữ đi theo CẶP, khai một lần, kiểm một lần.
+            Component chỉ được dùng tầng này.
+
+   Bảng hợp đồng 25 cặp + lý do từng ngưỡng: theme-lab (Phase A-R).
    ═══════════════════════════════════════════════════════════════════ */
+
+/* ─── TIER 1 · thang màu ─────────────────────────────────────────── */
 :root {
   color-scheme: light;
-  --m11-bg:           #fdfaf3;
-  --m11-ink:          #2a2620;
-  --m11-ink-strong:   #1c1811;
-  --m11-muted:        #7a6c50;
-  --m11-muted-2:      #5a4a20;
-  --m11-border:       #eadfc4;
-  --m11-border-soft:  #f4ede0;
-  --m11-panel:        #ffffff;
-  --m11-panel-alt:    #fbf7ea;
-  --m11-accent:       #c8811c;
-  --m11-accent-2:     #a86612;
-  --m11-accent-3:     #86520e;  /* FIX-A3: chữ trên nền nhạt (drawer active, chip accent tint) */
-  --m11-good:         #0f7b3f;
-  --m11-good-2:       #0a5a2c;
-  --m11-bad:          #c22b2b;
-  --m11-bad-2:        #7a1b1b;  /* FIX-A4: chữ .th-pill.fail để rời mép 4.50:1 */
-  --m11-warn:         #c17c00;
-  --m11-info:         #0b6e99;
-  --m11-pill:         #e8ddc1;
-  --m11-shadow-panel: 0 1px 2px rgba(42, 38, 32, 0.06);  /* FIX-A5: RGB = --m11-ink */
-  --m11-font: 'Google Sans Text', 'Google Sans', 'Product Sans',
-              -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-              'Helvetica Neue', Arial, sans-serif;
+
+  /* trung tính — lệch ấm 70°, cùng gia đình với accent (chọn, không phải xám mặc định) */
+  --n-0:#fffdfb;   --n-25:#fff9f3;  --n-50:#fdf4eb;  --n-100:#f6ebdf;
+  --n-200:#e9dccd; --n-300:#cfc2b2; --n-400:#aa9c8c; --n-500:#8b7e6e;
+  --n-600:#6d6153; --n-700:#50463a; --n-800:#342c23; --n-900:#1f1913;
+
+  --accent-50:#fff4e2;  --accent-100:#ffe8cb; --accent-200:#ffd6a9; --accent-300:#f3bb7d;
+  --accent-400:#e19e4d; --accent-500:#c9821e; --accent-600:#ae6a00; --accent-700:#905300;
+  --accent-800:#723d00; --accent-900:#532a00;
+
+  --good-50:#e9fdee;  --good-100:#d7f6de; --good-200:#bcecc7; --good-300:#97daa8;
+  --good-400:#70c488; --good-500:#4caa6b; --good-600:#339155; --good-700:#1b763f;
+  --good-800:#065b2d; --good-900:#00421d;
+
+  --bad-50:#ffede8;  --bad-100:#ffddd6; --bad-200:#ffc4ba; --bad-300:#ffa296;
+  --bad-400:#ff7c72; --bad-500:#f15a52; --bad-600:#d3413c; --bad-700:#b02928;
+  --bad-800:#8d1518; --bad-900:#68070c;
+
+  --warn-50:#fff4e1;  --warn-100:#ffe8ca; --warn-200:#ffd6a7; --warn-300:#f2bc7a;
+  --warn-400:#e09f49; --warn-500:#c88314; --warn-600:#ad6b00; --warn-700:#8f5300;
+  --warn-800:#713e00; --warn-900:#522a00;
+
+  --info-50:#e9faff;  --info-100:#d6f1ff; --info-200:#bae5ff; --info-300:#95d0f4;
+  --info-400:#6db8e3; --info-500:#4a9ecb; --info-600:#3185b0; --info-700:#1a6b92;
+  --info-800:#055274; --info-900:#003a55;
 }
 
+/* ─── TIER 2 · vai trò (component CHỈ dùng tầng này) ─────────────── */
 :root {
-  --bg:      var(--m11-panel);
-  --surface: var(--m11-panel-alt);
-  --border:  var(--m11-border);
-  --ink:     var(--m11-ink);
-  --muted:   var(--m11-muted);
-  --soft:    var(--m11-muted);
+  /* bề mặt + chữ — hệ chỉ có HAI bậc chữ. Bậc thứ ba không tồn tại:
+     --n-500 chỉ đạt 3.90:1, không đủ làm chữ; nó được giao việc viền input. */
+  --surface-page:      var(--n-25);
+  --surface-panel:     var(--n-0);
+  --surface-raised:    var(--n-50);
+  --surface-sunken:    var(--n-100);
+  --text-primary:      var(--n-900);   /* 17.15:1 trên panel */
+  --text-secondary:    var(--n-600);   /*  5.94:1 trên panel */
+  --text-on-solid:     var(--n-0);
+
+  /* hành động */
+  --action-primary-bg:       var(--accent-700);  /* 6.05:1 với text-on-solid */
+  --action-primary-bg-hover: var(--accent-800);  /* 8.68:1 */
+  --action-primary-fg:       var(--n-0);
+  --action-quiet-bg:         var(--accent-100);
+  --action-quiet-fg:         var(--accent-800);  /* 7.41:1 */
+
+  /* điều hướng — phương án A (Jason chốt 2026-08-08): nền accent-100, ΔE76 19.1 */
+  --nav-active-bg:     var(--accent-100);
+  --nav-active-fg:     var(--accent-800);        /* 7.41:1 */
+  --nav-idle-fg:       var(--text-secondary);
+  --nav-hover-bg:      var(--surface-raised);
+
+  --link-fg:           var(--accent-700);        /* 6.05:1 panel · 5.64:1 raised */
+
+  /* trạng thái — tint (nền hue-100 + chữ hue-800) */
+  --status-good-bg: var(--good-100); --status-good-fg: var(--good-800);
+  --status-bad-bg:  var(--bad-100);  --status-bad-fg:  var(--bad-800);
+  --status-warn-bg: var(--warn-100); --status-warn-fg: var(--warn-800);
+  --status-info-bg: var(--info-100); --status-info-fg: var(--info-800);
+  --status-good-border: var(--good-600);
+  --status-bad-border:  var(--bad-600);
+  --status-warn-border: var(--warn-600);
+  --status-info-border: var(--info-600);
+
+  /* trạng thái — solid (nền hue-700 + chữ trắng) */
+  --badge-good-bg: var(--good-700); --badge-bad-bg: var(--bad-700);
+  --badge-warn-bg: var(--warn-700); --badge-info-bg: var(--info-700);
+  --badge-fg:      var(--n-0);
+
+  /* số liệu */
+  --data-pos: var(--good-700);  /* 5.58:1 trên panel */
+  --data-neg: var(--bad-700);   /* 6.48:1 trên panel */
+
+  /* viền — TÁCH trang trí khỏi định danh.
+     decorative: card đã phân biệt bằng nền + bóng ⇒ WCAG 1.4.11 KHÔNG áp.
+     input:      viền là ranh giới DUY NHẤT ⇒ bắt buộc ≥3:1. */
+  --border-decorative: var(--n-200);
+  --border-subtle:     var(--n-100);
+  --border-strong:     var(--n-300);
+  --border-input:      var(--n-500);   /* 3.90:1 */
+  --focus-ring:        var(--accent-600); /* 4.26:1 */
+
+  --shadow-panel: 0 1px 2px rgba(31, 25, 19, 0.06);
+  --font-sans: 'Google Sans Text', 'Google Sans', 'Product Sans',
+               -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+               'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ─── LEGACY · ba hệ cũ hạ cấp thành alias mỏng ──────────────────────
+   Không file component nào phải sửa ở bước này. Rút dần ở Phase B/C.
+   --m11-accent → accent-700 (không phải 500): bậc solid, an toàn cả hai
+   chiều, nên mọi nơi từng đặt chữ lên nó đều tự đạt ngưỡng. */
+:root {
+  --m11-bg:           var(--surface-page);
+  --m11-ink:          var(--text-primary);
+  --m11-ink-strong:   var(--text-primary);
+  --m11-muted:        var(--text-secondary);
+  --m11-muted-2:      var(--n-700);
+  --m11-border:       var(--border-decorative);
+  --m11-border-soft:  var(--border-subtle);
+  --m11-panel:        var(--surface-panel);
+  --m11-panel-alt:    var(--surface-raised);
+  --m11-accent:       var(--accent-700);
+  --m11-accent-2:     var(--accent-800);
+  --m11-accent-3:     var(--accent-800);
+  --m11-good:         var(--good-700);
+  --m11-good-2:       var(--good-800);
+  --m11-bad:          var(--bad-700);
+  --m11-bad-2:        var(--bad-800);
+  --m11-warn:         var(--warn-700);
+  --m11-info:         var(--info-700);
+  --m11-pill:         var(--accent-100);
+  --m11-shadow-panel: var(--shadow-panel);
+  --m11-font:         var(--font-sans);
+
+  --bg:      var(--surface-panel);
+  --surface: var(--surface-raised);
+  --border:  var(--border-decorative);
+  --ink:     var(--text-primary);
+  --muted:   var(--text-secondary);
+  --soft:    var(--text-secondary);   /* hệ chỉ có 2 bậc chữ — xem TIER 2 */
 }
 
 html, body { background: var(--bg); color: var(--ink); }
@@ -114,27 +214,29 @@ button.lp-btn-primary:hover { opacity: 0.92; }
    AppBar + Rail + Drawer + Main components.
    ═══════════════════════════════════════════════════════════════════ */
 :root {
-  --gag-ground:      var(--m11-bg);
-  --gag-surface:     var(--m11-panel);
-  --gag-rail-bg:     var(--m11-panel);
-  --gag-drawer-bg:   var(--m11-panel);
-  --gag-appbar-bg:   var(--m11-panel);
-  --gag-ink:         var(--m11-ink);
-  --gag-ink-2:       var(--m11-muted-2);
-  --gag-muted:       var(--m11-muted);
-  --gag-soft:        var(--m11-muted);
-  --gag-border:      var(--m11-border);
-  --gag-border-soft: var(--m11-border-soft);
-  --gag-hover:       color-mix(in srgb, var(--m11-ink) 8%, transparent);
-  --gag-accent:      var(--m11-accent-2);                                      /* FIX-A2: chữ trắng cần AA (4.59:1) */
-  --gag-accent-hover: color-mix(in srgb, var(--m11-accent-2) 88%, black);       /* FIX-A2: 5.63:1 */
-  --gag-accent-soft: var(--m11-pill);                                           /* FIX-A3 (option 1 · ΔE cao): pill kem đậm nổi trên rail trắng */
-  --gag-accent-ink:  var(--m11-accent-3);                                       /* FIX-A3: 4.82:1 trên --m11-pill / 6.51:1 trên trắng */
-  --gag-accent-fg:   var(--m11-panel);
-  --gag-pos:         var(--m11-good);
-  --gag-neg:         var(--m11-bad);
-  --gag-info:        var(--m11-info);
-  --gag-info-bg:     color-mix(in srgb, var(--m11-info) 12%, var(--m11-panel));
+  --gag-ground:      var(--surface-page);
+  --gag-surface:     var(--surface-panel);
+  --gag-rail-bg:     var(--surface-panel);
+  --gag-drawer-bg:   var(--surface-panel);
+  --gag-appbar-bg:   var(--surface-panel);
+  --gag-ink:         var(--text-primary);
+  --gag-ink-2:       var(--n-700);
+  --gag-muted:       var(--text-secondary);
+  --gag-soft:        var(--text-secondary);
+  --gag-border:      var(--border-decorative);
+  --gag-border-soft: var(--border-subtle);
+  --gag-hover:       color-mix(in srgb, var(--n-900) 8%, transparent);
+  /* Phase A-R: trỏ thẳng vai trò. Nút Workspace + avatar là action.primary
+     (nền + chữ trắng), rail/drawer active là nav.active (nền tint + chữ đậm). */
+  --gag-accent:       var(--action-primary-bg);        /* 6.05:1 với --gag-accent-fg */
+  --gag-accent-hover: var(--action-primary-bg-hover);  /* 8.68:1 */
+  --gag-accent-fg:    var(--action-primary-fg);
+  --gag-accent-soft:  var(--nav-active-bg);            /* phương án A */
+  --gag-accent-ink:   var(--nav-active-fg);            /* 7.41:1 trên nav-active-bg */
+  --gag-pos:         var(--data-pos);
+  --gag-neg:         var(--data-neg);
+  --gag-info:        var(--info-700);
+  --gag-info-bg:     var(--status-info-bg);
 }
 /* SVG icon sharpness — apply chỉ trong shell scope */
 .gag-appbar svg, .gag-rail svg, .gag-drawer svg, .gag-main svg { shape-rendering: geometricPrecision; }

@@ -7,7 +7,7 @@
 .bg-amber-50
 .bg-black\/50
 .bg-blue-100
-.bg-dash-accent-2
+.bg-dash-accent
 .bg-dash-accent\/10
 .bg-dash-accent\/15
 .bg-dash-bad
@@ -35,6 +35,7 @@
 .bg-rose-50
 .bg-sky-100
 .bg-sky-50
+.bg-status-warn-bg
 .bg-stone-200
 .bg-white
 .bg-white\/85
@@ -51,7 +52,6 @@
 .border-collapse
 .border-dash-border
 .border-dash-border-soft
-.border-dash-warn\/40
 .border-emerald-100
 .border-emerald-300
 .border-fuchsia-300
@@ -63,6 +63,7 @@
 .border-rose-200
 .border-rose-300
 .border-sky-300
+.border-status-warn-line
 .border-t
 .border-zinc-300
 .break-all
@@ -100,7 +101,7 @@
 .font-mono
 .font-normal
 .font-semibold
-.from-dash-accent-2
+.from-dash-accent
 .from-dash-good
 .gap-0
 .gap-0\.5
@@ -146,7 +147,7 @@
 .h-full
 .hidden
 .hover\:bg-black\/5:hover
-.hover\:bg-dash-accent-3:hover
+.hover\:bg-dash-accent-2:hover
 .hover\:bg-dash-panel-alt:hover
 .hover\:bg-rose-100:hover
 .hover\:bg-white\/40:hover
@@ -360,7 +361,6 @@
 .text-blue-800
 .text-center
 .text-dash-accent
-.text-dash-accent-3
 .text-dash-bad
 .text-dash-border
 .text-dash-good
@@ -389,6 +389,7 @@
 .text-rose-800
 .text-sky-800
 .text-sm
+.text-status-warn-fg
 .text-stone-700
 .text-white
 .text-white\/80
@@ -398,7 +399,7 @@
 .text-xs
 .text-yellow-800
 .text-zinc-700
-.to-dash-accent-3
+.to-dash-accent-2
 .to-dash-good-2
 .top-0
 .tracking-wide

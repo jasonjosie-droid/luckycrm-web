@@ -26,7 +26,7 @@ export default function AnalyticsHubError({
         <button
           type="button"
           onClick={reset}
-          className="min-h-[44px] px-5 rounded-md bg-dash-accent-2 text-white font-semibold hover:bg-dash-accent-3 transition-colors"
+          className="min-h-[44px] px-5 rounded-md bg-dash-accent text-white font-semibold hover:bg-dash-accent-2 transition-colors"
         >
           Thử lại
         </button>

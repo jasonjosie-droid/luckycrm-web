@@ -5,7 +5,7 @@ import { fmtRel } from '../../format';
 
 const PRIO_CLASS: Record<SideTask['priority'], string> = {
   HIGH: 'bg-dash-bad text-white',
-  MED:  'bg-dash-warn text-dash-ink-strong',
+  MED:  'bg-dash-warn text-white',
   LOW:  'bg-dash-info text-white',
 };
 

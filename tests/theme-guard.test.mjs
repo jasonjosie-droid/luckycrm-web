@@ -250,22 +250,35 @@ if (!existsSync(SNAPSHOT_FILE)) {
 // ─── N5 · Guard-hoá contrast ────────────────────────────────────────────
 // Resolve hex cho token key: theme.colors[key] cho Tailwind (function/string),
 // fallback --m11-* trong globals.css cho function output.
+// Phase A-R: hệ token 2 tầng. Tier 1 là hex, Tier 2 là var() trỏ Tier 1.
+// Đọc MỌI custom property có giá trị hex, và resolve var() lồng nhau tối đa
+// 6 tầng — để guard không mù khi ai đó thêm một tầng alias mới.
 const globalsCss = fs.readFileSync(GLOBALS_CSS_PATH, 'utf8');
-const m11Map = {};
-for (const [, name, hex] of globalsCss.matchAll(/(--m11-[a-z0-9-]+):\s*(#[0-9a-fA-F]{3,6})/g)) {
-  m11Map[name] = hex.toLowerCase();
+const hexMap = {};   // --x → #hex
+const refMap = {};   // --x → --y  (alias)
+for (const [, name, hex] of globalsCss.matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,8})\s*;/g)) {
+  hexMap[name] = hex.toLowerCase();
+}
+for (const [, name, ref] of globalsCss.matchAll(/(--[a-z0-9-]+)\s*:\s*var\((--[a-z0-9-]+)\)\s*;/g)) {
+  refMap[name] = ref;
+}
+function deref(varName) {
+  let cur = varName;
+  for (let i = 0; i < 6; i++) {
+    if (hexMap[cur]) return hexMap[cur];
+    if (!refMap[cur]) return null;
+    cur = refMap[cur];
+  }
+  return null;
 }
 function resolveKeyToHex(key) {
-  // key có thể là 'white'/'black'/'dash-accent'/etc.
   if (key === 'white') return '#ffffff';
   if (key === 'black') return '#000000';
   const val = resolved.theme.colors[key];
   if (typeof val === 'string' && /^#[0-9a-fA-F]{3,6}$/.test(val)) return val.toLowerCase();
   if (typeof val === 'function') {
-    // Gọi không alpha → var(--m11-*) → resolve hex
-    const out = String(val());
-    const m = out.match(/var\((--m11-[a-z0-9-]+)\)/);
-    if (m && m11Map[m[1]]) return m11Map[m[1]];
+    const m = String(val()).match(/var\((--[a-z0-9-]+)\)/);
+    if (m) return deref(m[1]);
   }
   return null;
 }

@@ -18,9 +18,9 @@ export default function DataHealthBanner({ staleCount }: { staleCount: number })
     <div
       role="status"
       aria-live="polite"
-      className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-dash-warn/40 bg-dash-highlight px-4 py-2 text-sm"
+      className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-status-warn-line bg-status-warn-bg px-4 py-2 text-sm"
     >
-      <div className="flex items-center gap-2 text-dash-muted-2">
+      <div className="flex items-center gap-2 text-status-warn-fg">
         <span aria-hidden>⚠</span>
         <span>
           <strong className="text-dash-ink-strong">{staleCount}</strong>{' '}
