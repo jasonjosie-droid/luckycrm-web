@@ -63,6 +63,23 @@ ALTER TABLE "AccountStatementPeriod" ADD COLUMN IF NOT EXISTS "campaigns" JSONB;
 -- EXCEPTION → migration DỪNG. Người vận hành xử tay, KHÔNG tự xoá dữ liệu
 -- (DATA_CONTRACT §7 · R7 · rule feedback_ask_before_touching_permissions_security).
 -- Pattern: giống m1_composite_unique_email_code guard.
+--
+-- 🟥 LUẬT ĐỒNG BỘ GUARD ↔ INDEX (fix Jason 09/08):
+--   Cả GUARD và INDEX ĐỀU dùng biểu thức + điều kiện GIỐNG HỆT NHAU:
+--     - biểu thức key: LOWER("landingDomain")   (chuẩn hoá case-insensitive theo DATA_CONTRACT §2)
+--     - điều kiện WHERE: parentOfferId IS NULL AND "landingDomain" <> ''
+--   Bằng chứng ép LOẠI TRỪ '':
+--     - 20260804150000_dashv1_prep/migration.sql:25-26 xác nhận có 8 GoAffPro
+--       seed offer sharing ws=1 + empty landingDomain (đã lộ trên prod).
+--     - parentOfferId (dòng 15 migration cũ) thêm mà KHÔNG backfill ⇒ 8 hàng
+--       đó hiện đều parentOfferId IS NULL.
+--     - commission-import.ts:245 + api/commission/manual/route.ts:130 vẫn còn
+--       đẻ hàng landingDomain='' mới ⇒ để '' nằm ngoài ràng buộc là cố ý;
+--       muốn khoá nữa thì luồng riêng, không phải khối A này.
+--   Bản trước fix: GUARD loại '' (dòng 73) nhưng INDEX thì không (dòng 85).
+--   Guard đếm ra 0 rồi báo an toàn — index vỡ ngay dòng sau trên đúng 8 hàng
+--   GoAffPro ws=1 landingDomain=''. Hai luật khác nhau = guard cấp giấy chứng
+--   nhận giả. FIX: cả hai cùng LOWER() + cùng loại ''.
 DO $$
 DECLARE dup_count INTEGER;
 BEGIN
@@ -75,14 +92,16 @@ BEGIN
     HAVING COUNT(*) > 1
   ) t;
   IF dup_count > 0 THEN
-    RAISE EXCEPTION 'project-cockpit A: % (workspaceId, landingDomain) đang trùng ở hàng cha (parentOfferId IS NULL). DỪNG migration. Xử tay trước khi rerun — KHÔNG tự xoá dữ liệu.', dup_count;
+    RAISE EXCEPTION 'project-cockpit A: % (workspaceId, LOWER(landingDomain)) đang trùng ở hàng cha (parentOfferId IS NULL, landingDomain <> ''''). DỪNG migration. Xử tay trước khi rerun — KHÔNG tự xoá dữ liệu.', dup_count;
   END IF;
 END $$;
 
 -- Partial unique — Prisma không có cú pháp, viết SQL trực tiếp.
+-- CỐ Ý bỏ qua hàng cha landingDomain='' (offer sinh từ commission-import /
+-- manual, chưa buộc phải có domain). Muốn khoá thêm '' → luồng riêng.
 CREATE UNIQUE INDEX IF NOT EXISTS "AffiliateOffer_workspaceId_landingDomain_parent_key"
-  ON "AffiliateOffer" ("workspaceId", "landingDomain")
-  WHERE "parentOfferId" IS NULL;
+  ON "AffiliateOffer" ("workspaceId", LOWER("landingDomain"))
+  WHERE "parentOfferId" IS NULL AND "landingDomain" <> '';
 
 -- ═══ 5. Indexes phụ trợ cho query cockpit ═══════════════════════════════
 CREATE INDEX IF NOT EXISTS "GoogleAdsAccount_workspaceId_affiliateOfferId_idx"

@@ -1219,9 +1219,12 @@ model AffiliateOffer {
   assignedAccounts GoogleAdsAccount[] @relation("GoogleAdsAccountAffiliateOffer")
 
   @@unique([workspaceId, landingDomain, refCode])
-  // NOTE: partial unique `(workspaceId, landingDomain) WHERE parentOfferId IS
-  // NULL` sống trong migration SQL — Prisma không có cú pháp partial unique
-  // (theo pattern m1_composite_unique_email_code). Xem migration.sql.
+  // NOTE: partial unique `(workspaceId, LOWER(landingDomain)) WHERE parentOfferId
+  // IS NULL AND landingDomain <> ''` sống trong migration SQL — Prisma không
+  // có cú pháp partial unique / expression index (theo pattern
+  // m1_composite_unique_email_code). Xem
+  // 20260809000000_cockpit_a_project_schema/migration.sql §4 để biết vì sao
+  // guard + index cùng loại '' (8 GoAffPro seed offers ws=1 landingDomain='').
   @@index([landingDomain])
   @@index([parentOfferId])
   @@index([workspaceId, assignedEmployeeId])

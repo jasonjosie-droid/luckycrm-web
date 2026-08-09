@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-09T00:52:42+07:00",
-  "gitSha": "15ec53c",
+  "generatedAt": "2026-08-09T11:56:06+07:00",
+  "gitSha": "a1c0f17",
   "counts": {
     "pages": 67,
     "apiRoutes": 174,
@@ -1831,7 +1831,7 @@
     {
       "name": "AccountDevice",
       "fields": 12,
-      "line": 1980
+      "line": 1983
     },
     {
       "name": "AccountStatementPeriod",
@@ -1841,22 +1841,22 @@
     {
       "name": "AdCreative",
       "fields": 15,
-      "line": 1640
+      "line": 1643
     },
     {
       "name": "AdGroupEntity",
       "fields": 13,
-      "line": 1843
+      "line": 1846
     },
     {
       "name": "AdInventoryItem",
       "fields": 14,
-      "line": 1883
+      "line": 1886
     },
     {
       "name": "AdsScanSession",
       "fields": 16,
-      "line": 1776
+      "line": 1779
     },
     {
       "name": "AffiliateOffer",
@@ -1866,7 +1866,7 @@
     {
       "name": "AffiliateProgram",
       "fields": 24,
-      "line": 1571
+      "line": 1574
     },
     {
       "name": "AiInsight",
@@ -1876,17 +1876,17 @@
     {
       "name": "AiKey",
       "fields": 13,
-      "line": 1342
+      "line": 1345
     },
     {
       "name": "AiKeyGrant",
       "fields": 10,
-      "line": 1361
+      "line": 1364
     },
     {
       "name": "AiKeyUsage",
       "fields": 12,
-      "line": 1379
+      "line": 1382
     },
     {
       "name": "Alert",
@@ -1911,7 +1911,7 @@
     {
       "name": "AssetItem",
       "fields": 12,
-      "line": 1903
+      "line": 1906
     },
     {
       "name": "AttendanceRecord",
@@ -1921,7 +1921,7 @@
     {
       "name": "AudienceItem",
       "fields": 13,
-      "line": 1921
+      "line": 1924
     },
     {
       "name": "AuditLog",
@@ -1946,7 +1946,7 @@
     {
       "name": "CampaignBatchJob",
       "fields": 13,
-      "line": 1813
+      "line": 1816
     },
     {
       "name": "CampaignDailyMetric",
@@ -1956,52 +1956,52 @@
     {
       "name": "CampaignOfferMap",
       "fields": 9,
-      "line": 1283
+      "line": 1286
     },
     {
       "name": "CampaignTopup",
       "fields": 20,
-      "line": 1446
+      "line": 1449
     },
     {
       "name": "CardAssignment",
       "fields": 8,
-      "line": 1496
+      "line": 1499
     },
     {
       "name": "CommissionEntry",
       "fields": 21,
-      "line": 1231
+      "line": 1234
     },
     {
       "name": "CrawlerToken",
       "fields": 8,
-      "line": 1728
+      "line": 1731
     },
     {
       "name": "CrawlJob",
       "fields": 14,
-      "line": 1604
+      "line": 1607
     },
     {
       "name": "CrawlSchedule",
       "fields": 10,
-      "line": 1680
+      "line": 1683
     },
     {
       "name": "CrawlSnapshot",
       "fields": 7,
-      "line": 1625
+      "line": 1628
     },
     {
       "name": "DailyRollup",
       "fields": 16,
-      "line": 1297
+      "line": 1300
     },
     {
       "name": "DailyRollupByOffer",
       "fields": 12,
-      "line": 1319
+      "line": 1322
     },
     {
       "name": "Department",
@@ -2016,7 +2016,7 @@
     {
       "name": "DunsRecord",
       "fields": 8,
-      "line": 1712
+      "line": 1715
     },
     {
       "name": "EmailOtp",
@@ -2036,7 +2036,7 @@
     {
       "name": "Expense",
       "fields": 16,
-      "line": 1423
+      "line": 1426
     },
     {
       "name": "ExtensionDevice",
@@ -2056,7 +2056,7 @@
     {
       "name": "FundContribution",
       "fields": 12,
-      "line": 1405
+      "line": 1408
     },
     {
       "name": "GmailAccountAccess",
@@ -2096,12 +2096,12 @@
     {
       "name": "KeywordEntity",
       "fields": 14,
-      "line": 1862
+      "line": 1865
     },
     {
       "name": "LocationTarget",
       "fields": 13,
-      "line": 1940
+      "line": 1943
     },
     {
       "name": "LoginAttempt",
@@ -2121,12 +2121,12 @@
     {
       "name": "MailResource",
       "fields": 17,
-      "line": 1514
+      "line": 1517
     },
     {
       "name": "MailResourceAssignment",
       "fields": 11,
-      "line": 1545
+      "line": 1548
     },
     {
       "name": "Membership",
@@ -2141,17 +2141,17 @@
     {
       "name": "PandoraDraft",
       "fields": 7,
-      "line": 2025
+      "line": 2028
     },
     {
       "name": "PandoraSealed",
       "fields": 8,
-      "line": 2037
+      "line": 2040
     },
     {
       "name": "PaymentMethodEntity",
       "fields": 16,
-      "line": 1998
+      "line": 2001
     },
     {
       "name": "Payroll",
@@ -2161,12 +2161,12 @@
     {
       "name": "PolicyIssue",
       "fields": 15,
-      "line": 1959
+      "line": 1962
     },
     {
       "name": "PrepaidCard",
       "fields": 16,
-      "line": 1474
+      "line": 1477
     },
     {
       "name": "Project",
@@ -2176,7 +2176,7 @@
     {
       "name": "ProxyPool",
       "fields": 10,
-      "line": 1664
+      "line": 1667
     },
     {
       "name": "ReportRun",
@@ -2196,12 +2196,12 @@
     {
       "name": "SpyAdvertiser",
       "fields": 9,
-      "line": 1759
+      "line": 1762
     },
     {
       "name": "SpyDomain",
       "fields": 8,
-      "line": 1743
+      "line": 1746
     },
     {
       "name": "SyncLog",
@@ -2226,12 +2226,12 @@
     {
       "name": "TrafficBatch",
       "fields": 6,
-      "line": 1801
+      "line": 1804
     },
     {
       "name": "TrafficSnapshot",
       "fields": 11,
-      "line": 1694
+      "line": 1697
     },
     {
       "name": "User",
