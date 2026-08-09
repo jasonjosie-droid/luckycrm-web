@@ -200,47 +200,49 @@ model Department {
 }
 
 model Employee {
-  id               Int                @id @default(autoincrement())
+  id                      Int                @id @default(autoincrement())
   // P2.C (2026-08-03): NOT NULL after backfill. Ownership per-workspace HR.
-  workspaceId      Int
-  workspace        Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  name             String
+  workspaceId             Int
+  workspace               Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  name                    String
   // M1 fix (2026-08-03): email is now per-workspace unique, not global.
   // See @@unique below; migration 20260803200000_m1_composite_unique_email_code
   // drops the old Employee_email_key global constraint + adds the partial
   // composite index (WHERE email IS NOT NULL so multiple rows can still have
   // no email).
-  email            String?
-  phone            String?
-  telegramUserId   String?
-  role             String             @default("MEDIA_BUYER")
-  status           String             @default("ACTIVE")
-  startDate        DateTime?
-  salaryType       String             @default("MONTHLY")
-  baseSalary       Decimal            @default(0) @db.Decimal(18, 6)
-  hourlyRate       Decimal            @default(0) @db.Decimal(18, 6)
-  currency         String             @default("VND")
-  note             String?
-  department       Department?        @relation(fields: [departmentId], references: [id])
-  departmentId     Int?
-  createdAt        DateTime           @default(now())
-  updatedAt        DateTime           @updatedAt
-  loginEmails      LoginEmail[]
-  accounts         GoogleAdsAccount[]
-  projects         Project[]          @relation("ProjectOwner")
-  tasks            Task[]
-  goals            Goal[]
-  attendance       AttendanceRecord[]
-  payrolls         Payroll[]
-  badges           EmployeeBadge[]
-  xpLogs           XpLog[]
+  email                   String?
+  phone                   String?
+  telegramUserId          String?
+  role                    String             @default("MEDIA_BUYER")
+  status                  String             @default("ACTIVE")
+  startDate               DateTime?
+  salaryType              String             @default("MONTHLY")
+  baseSalary              Decimal            @default(0) @db.Decimal(18, 6)
+  hourlyRate              Decimal            @default(0) @db.Decimal(18, 6)
+  currency                String             @default("VND")
+  note                    String?
+  department              Department?        @relation(fields: [departmentId], references: [id])
+  departmentId            Int?
+  createdAt               DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
+  loginEmails             LoginEmail[]
+  accounts                GoogleAdsAccount[]
+  projects                Project[]          @relation("ProjectOwner")
+  tasks                   Task[]
+  goals                   Goal[]
+  attendance              AttendanceRecord[]
+  payrolls                Payroll[]
+  badges                  EmployeeBadge[]
+  xpLogs                  XpLog[]
   // go-live-3f X1c (2026-08-03): FK to User (owner side). Nullable — some
   // employees exist as HR-only rows without a login. @@unique([workspaceId, userId])
   // guarantees a user has at most one Employee per workspace.
-  userId           Int?
-  user             User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
-  cardAssignments  CardAssignment[] // P6 Treasury (2026-07-30)
-  gpmProfilesOwned GpmProfile[]       @relation("GpmProfileOwner")
+  userId                  Int?
+  user                    User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  cardAssignments         CardAssignment[] // P6 Treasury (2026-07-30)
+  gpmProfilesOwned        GpmProfile[]       @relation("GpmProfileOwner")
+  // project-cockpit Phase A (2026-08-09) · D9 · "ai chạy" ref-level (AffiliateOffer con).
+  assignedAffiliateOffers AffiliateOffer[]   @relation("AffiliateOfferAssignedEmployee")
 
   @@unique([workspaceId, userId])
   // M1 fix (2026-08-03): email per-workspace unique, not global. Partial index
@@ -289,74 +291,81 @@ model LoginEmail {
 }
 
 model GoogleAdsAccount {
-  id                     Int         @id @default(autoincrement())
+  id                        Int             @id @default(autoincrement())
   // P2 (2026-08-02): workspaceId NOT NULL after backfill migration.
   // Data-layer tagging for multi-tenant isolation. Preserved on update
   // (upsertEnvelope sets on CREATE only — opaque sync of known CID
   // doesn't move it to SYSTEM_ROOT).
-  workspaceId            Int
-  workspace              Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  cid                    String      @unique
-  loginEmail             LoginEmail? @relation(fields: [loginEmailId], references: [id])
-  loginEmailId           Int?
-  project                Project?    @relation(fields: [projectId], references: [id])
-  projectId              Int?
-  assignedEmployee       Employee?   @relation(fields: [assignedEmployeeId], references: [id])
-  assignedEmployeeId     Int?
+  workspaceId               Int
+  workspace                 Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  cid                       String          @unique
+  loginEmail                LoginEmail?     @relation(fields: [loginEmailId], references: [id])
+  loginEmailId              Int?
+  project                   Project?        @relation(fields: [projectId], references: [id])
+  projectId                 Int?
+  assignedEmployee          Employee?       @relation(fields: [assignedEmployeeId], references: [id])
+  assignedEmployeeId        Int?
+  // project-cockpit Phase A (2026-08-09 · DATA_CONTRACT §1 · INV-1). Denormalized
+  // FK về AffiliateOffer cấp REF (parentOfferId IS NOT NULL). Cho phép join
+  // per-ref bằng 1 hop thay vì đi vòng qua Campaign.derivedRefCode. Backfill
+  // trong migration ở bước 6; CID có >1 refCode ⇒ BỎ QUA + xuất báo cáo (INV-1
+  // vi phạm là vấn đề vận hành, không phải bài toán làm tròn — cấm pro-rata).
+  affiliateOffer            AffiliateOffer? @relation("GoogleAdsAccountAffiliateOffer", fields: [affiliateOfferId], references: [id], onDelete: SetNull)
+  affiliateOfferId          Int?
   // P-R3 (2026-08-02): user who first synced this account (LPP token owner).
   // Set on CREATE only (upsertEnvelope) — re-sync never steals ownership.
   // Used by access.ts for MEMBER "own data" scope (ownerUserId OR assignedEmployee).
-  ownerUserId            Int?
+  ownerUserId               Int?
   // Phase A (2026-08-03) — reveal set for LPP sync visibility gating.
   // Sync ALWAYS tags workspaceId to SYSTEM_ROOT (or original creator ws) — never
   // moves. Regular ws visibility opens by array_append into sharedWorkspaces on
   // authenticated close-book. access.ts::workspaceScopeFilter OR-joins on `has`.
   // closedAt/closedByUserId are single-write via COALESCE (first close wins).
-  sharedWorkspaces       Int[]       @default([])
-  closedAt               DateTime?
-  closedByUserId         Int?
-  accountName            String?
-  currency               String?
-  timezone               String?
-  status                 String?
-  permissionLevel        String?
-  accountType            String?
-  limitText              String?
-  hiddenLimitAmount      Decimal?    @db.Decimal(18, 6)
-  currentThresholdAmount Decimal?    @db.Decimal(18, 6)
-  balanceAmount          Decimal?    @db.Decimal(18, 6)
-  totalSpendAmount       Decimal?    @db.Decimal(18, 6)
-  accountCreatedDate     String?
-  billingDate            String?
-  billingRemainingDays   Int?
-  paymentMethodType      String?
-  paymentMethodLast4     String?
-  paymentStatus          String?
-  paymentThresholdAmount Decimal?    @db.Decimal(18, 6)
+  sharedWorkspaces          Int[]           @default([])
+  closedAt                  DateTime?
+  closedByUserId            Int?
+  accountName               String?
+  currency                  String?
+  timezone                  String?
+  status                    String?
+  permissionLevel           String?
+  accountType               String?
+  limitText                 String?
+  hiddenLimitAmount         Decimal?        @db.Decimal(18, 6)
+  currentThresholdAmount    Decimal?        @db.Decimal(18, 6)
+  balanceAmount             Decimal?        @db.Decimal(18, 6)
+  totalSpendAmount          Decimal?        @db.Decimal(18, 6)
+  accountCreatedDate        String?
+  billingDate               String?
+  billingRemainingDays      Int?
+  paymentMethodType         String?
+  paymentMethodLast4        String?
+  paymentStatus             String?
+  paymentThresholdAmount    Decimal?        @db.Decimal(18, 6)
   // money-backlog · M3-b (2026-08-07) — USD counterpart cho paymentThresholdAmount
   // đã có sẵn. Frozen tại sync time cùng cơ chế với spendTotalUsd/feesTotalUsd
   // (nhân convRateUsd trong computeUsdFrozen). KHÔNG rename cột native — giữ
   // backward-compat cho reader hiện tại.
-  paymentThresholdAmountUsd Decimal? @db.Decimal(18, 6)
-  nextPaymentDate        String?
-  lastPaymentDate        String?
-  lastPaymentAmount      Decimal?    @db.Decimal(18, 6)
-  lastPaymentType        String?
-  paymentDeclinedAt      String?
-  paymentWarning         String?
-  currentMonthNetCost    Decimal?    @db.Decimal(18, 6)
-  overdueBalanceAmount   Decimal?    @db.Decimal(18, 6)
-  adsRunningStatus       String?
-  campaignsClicks        Int?
-  campaignsImpressions   Int?
-  campaignsCtr           Decimal?    @db.Decimal(10, 6)
-  campaignsAvgCpc        Decimal?    @db.Decimal(18, 6)
-  campaignsCost          Decimal?    @db.Decimal(18, 6)
-  advertisingDomains     String?
-  computedStatus         String?
-  lastSyncAt             DateTime?
-  lastSeenAt             DateTime?
-  note                   String?
+  paymentThresholdAmountUsd Decimal?        @db.Decimal(18, 6)
+  nextPaymentDate           String?
+  lastPaymentDate           String?
+  lastPaymentAmount         Decimal?        @db.Decimal(18, 6)
+  lastPaymentType           String?
+  paymentDeclinedAt         String?
+  paymentWarning            String?
+  currentMonthNetCost       Decimal?        @db.Decimal(18, 6)
+  overdueBalanceAmount      Decimal?        @db.Decimal(18, 6)
+  adsRunningStatus          String?
+  campaignsClicks           Int?
+  campaignsImpressions      Int?
+  campaignsCtr              Decimal?        @db.Decimal(10, 6)
+  campaignsAvgCpc           Decimal?        @db.Decimal(18, 6)
+  campaignsCost             Decimal?        @db.Decimal(18, 6)
+  advertisingDomains        String?
+  computedStatus            String?
+  lastSyncAt                DateTime?
+  lastSeenAt                DateTime?
+  note                      String?
 
   // v1 P1 extensions (2026-07-29):
   primaryGpmProfile   GpmProfile? @relation(fields: [primaryGpmProfileId], references: [id])
@@ -466,6 +475,7 @@ model GoogleAdsAccount {
   @@index([workspaceId, primaryGpmProfileId])
   @@index([workspaceId, assignedEmployeeId])
   @@index([workspaceId, ownerUserId])
+  @@index([workspaceId, affiliateOfferId])
   @@index([sharedWorkspaces], type: Gin)
   @@index([platform])
 }
@@ -572,12 +582,12 @@ model AccountStatementPeriod {
   year        Int
   month       Int
 
-  startingBalance Decimal? @db.Decimal(18, 6)
-  spendTotal      Decimal? @db.Decimal(18, 6)
-  adjustmentTotal Decimal? @db.Decimal(18, 6)
-  feesTotal       Decimal? @db.Decimal(18, 6)
-  paymentsTotal   Decimal? @db.Decimal(18, 6)
-  endingBalance   Decimal? @db.Decimal(18, 6)
+  startingBalance  Decimal? @db.Decimal(18, 6)
+  spendTotal       Decimal? @db.Decimal(18, 6)
+  adjustmentTotal  Decimal? @db.Decimal(18, 6)
+  feesTotal        Decimal? @db.Decimal(18, 6)
+  paymentsTotal    Decimal? @db.Decimal(18, 6)
+  endingBalance    Decimal? @db.Decimal(18, 6)
   // money/B2 (2026-08-06 · CANON §2c/§4c · B15/B13) — cùng bộ với GoogleAdsAccount.
   // Nullable/additive; ext bản cũ hoặc backfill cũ vẫn upsert OK.
   otherCost        Decimal? @db.Decimal(18, 6)
@@ -590,6 +600,14 @@ model AccountStatementPeriod {
   spendTotalUsd Decimal?  @db.Decimal(18, 6)
 
   transactions Json?
+  // project-cockpit Phase A (2026-08-09 · DATA_CONTRACT §6b). Chi tiêu từng
+  // campaign do Google chốt trong kỳ, từ RPC root[6]. Shape:
+  //   [{id: string, name: string, cost: number}]
+  // Bất biến kiểm tra: Σ campaigns[].cost + Σ otherCost = spendTotal + otherCost
+  // (sai số ≤ 0.01). Ghi ở Phase B của cockpit (sync-upsert.ts). Nullable —
+  // ext bản cũ không gửi → null, không side-effect. N3: closedAt != null →
+  // KHÔNG ghi đè.
+  campaigns    Json?
   // N3 · Non-null closedAt = period locked. rollup.ts + sync-upsert.ts MUST NOT overwrite.
   closedAt     DateTime?
   lastSyncAt   DateTime  @default(now())
@@ -1169,9 +1187,45 @@ model AffiliateOffer {
   parentOffer      AffiliateOffer?    @relation("AffiliateOfferParent", fields: [parentOfferId], references: [id], onDelete: SetNull)
   childOffers      AffiliateOffer[]   @relation("AffiliateOfferParent")
 
+  // project-cockpit Phase A (2026-08-09 · DATA_CONTRACT §2). 14 cột theo sheet
+  // "6. Research" + 2 cột ownership. TẤT CẢ nullable / có default → additive
+  // thuần, rollback = drop cột. Bỏ cột P (chính sách key thương hiệu) + cột V
+  // (Đã lên camp) theo Jason 2026-08-06.
+  searchedAt         DateTime? // B · Ngày search
+  projectCode        String?   @db.VarChar(8) // C · Mã dự án (BI, LI, SC…)
+  niche              String?   @db.VarChar(64) // F · Ngách
+  trafficMonthly     Int? // G · Traffic ("620k" → 620000 lúc import)
+  commissionPct      Decimal?  @db.Decimal(8, 4) // H · Hoa hồng · định dạng % (0.05 → 5%)
+  minPay             Decimal?  @db.Decimal(18, 6) // I · Min Pay
+  payoutTerms        String?   @db.VarChar(32) // K · Thời gian thanh toán (Net 30…)
+  tc1Nqc             Boolean   @default(false) // L · TC1 NQC — ≥2 nhà quảng cáo đã chạy qua kỳ thanh toán
+  tc2Trend           Boolean   @default(false) // M · TC2 Trend — traffic tăng dần
+  tc3Lifetime        Boolean   @default(false) // N · TC3 Lifetime — recurring/lifetime/sỉ
+  tc4Enterprise      Boolean   @default(false) // O · TC4 DN — có gói doanh nghiệp
+  regStatus          String?   @db.VarChar(16) // R · Reg dự án (Approved | Rejected | Pending)
+  stage              String?   @db.VarChar(32) // S · Giai đoạn (Dừng Test | Đang Test | Scale)
+  researchMeta       Json? // T (dashboardName) + U (linkRefRaw)
+  // Ownership tracking (§2 rows 15-16). D9: "ai chạy" ref = assignedEmployeeId,
+  // KHÔNG dùng ownerUserId (CREATE-only, sai khi bàn giao CID). createdById là
+  // soft FK — no @relation — theo tiền lệ CommissionEntry.createdById line 1218
+  // (accounting integrity: User deletion không cascade money rows).
+  assignedEmployee   Employee? @relation("AffiliateOfferAssignedEmployee", fields: [assignedEmployeeId], references: [id])
+  assignedEmployeeId Int?
+  createdById        Int?
+
+  // INV-1 · 1 CID phục vụ đúng 1 refCode (Jason chốt 06/08). GoogleAdsAccount
+  // trỏ về AffiliateOffer cấp REF (parentOfferId IS NOT NULL). Back-relation
+  // để join per-ref không phải đi vòng qua Campaign.
+  assignedAccounts GoogleAdsAccount[] @relation("GoogleAdsAccountAffiliateOffer")
+
   @@unique([workspaceId, landingDomain, refCode])
+  // NOTE: partial unique `(workspaceId, landingDomain) WHERE parentOfferId IS
+  // NULL` sống trong migration SQL — Prisma không có cú pháp partial unique
+  // (theo pattern m1_composite_unique_email_code). Xem migration.sql.
   @@index([landingDomain])
   @@index([parentOfferId])
+  @@index([workspaceId, assignedEmployeeId])
+  @@index([createdById])
 }
 
 model CommissionEntry {
