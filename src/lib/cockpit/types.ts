@@ -1,0 +1,122 @@
+// project-cockpit · Phase C bước 10 (2026-08-10) — payload types.
+//
+// 🟥 Payload là hợp đồng SERVER→CLIENT. Không thêm số suy diễn được doanh thu
+// vào type MEMBER; nếu MEMBER null EPC nhưng payload còn Comm là rò cả bảng
+// (bài học L-2c).
+//
+// 🟥 Mask ở SERVER trước khi trả — xem mask.ts. Client không được nhận số
+// rồi tự null (F12: che UI là rò qua Network tab).
+
+import type { TimeframeInput, TimeframeRange } from '../dashboard/timeframe';
+import type { DashboardRole } from '../dashboard/types';
+
+/** Vai trò rút gọn (dashboard đã có coerceRole ánh xạ OWNER→FOUNDER…). */
+export type CockpitRole = DashboardRole;
+
+/** Chế độ xem — "project" tổng theo cha, "ref" đào sâu 1 ref của cha đó. */
+export type CockpitViewMode = 'project' | 'ref';
+
+/** Scope của payload — client dùng để đối chiếu URL / breadcrumb. */
+export type CockpitScope = {
+  projectId: number | null;
+  refId: number | null;
+  viewMode: CockpitViewMode;
+  timeframe: TimeframeInput;
+  range: TimeframeRange;
+  role: CockpitRole;
+  /**
+   * L-2b · MEMBER = false → mask tại server. Bật lên payload để client biết
+   * VÌ SAO các field money của mình là null (không phải bug), không phải để
+   * client có quyền mở khoá.
+   */
+  moneyVisible: boolean;
+};
+
+/**
+ * Chỉ số tài chính đã rút gọn cho 1 hàng (project HOẶC ref).
+ * Field bị mask MEMBER = null (khác 0). 🟥 Consumer phải phân biệt.
+ */
+export type CockpitMoneyRow = {
+  // Nhóm 1 · chi phí + hoạt động — MỌI vai trò xem được (DATA_CONTRACT §5)
+  totalAdsUsd: number;
+  totalPayUsd: number;
+  netCostUsd: number;
+  clicks: number;
+  impressions: number;
+  ctr: number | null;                   // Clicks/Impressions × 100 · null khi Imp=0
+  cpcAdsUsd: number | null;             // Total Ads / Clicks · null khi Clicks=0
+  cpcPayUsd: number | null;             // Total Pay / Clicks · null khi Clicks=0
+
+  // Nhóm 2 · doanh thu + suy diễn — MASK cho MEMBER (null)
+  commAccrualUsd: number | null;        // Σ CommissionEntry.grossUsd earnedMonth∈kỳ
+  commCashUsd: number | null;           // + status='RECEIVED'
+  epcUsd: number | null;                // Comm kỳ / Clicks — chứa Comm
+  marginPerClickAccrualUsd: number | null;
+  marginPerClickCashUsd: number | null;
+  roiAccrual: number | null;
+  roiCash: number | null;
+  accrualPLUsd: number | null;
+  cashPLUsd: number | null;
+  unpaidUsd: number | null;             // Σ max(0, balanceAmount) — thuộc nhóm nợ
+};
+
+/** Hàng ref (con). Có thêm refCode + parent info. */
+export type CockpitRefRow = CockpitMoneyRow & {
+  refId: number;
+  refCode: string | null;
+  landingDomain: string | null;
+  offerName: string;
+  /** Số CID trực thuộc ref này (đã lọc INV-1 vi phạm ra ngoài). */
+  cidCount: number;
+};
+
+/** Hàng CID. Có sức khoẻ tài khoản (không mask). */
+export type CockpitCidRow = CockpitMoneyRow & {
+  cid: string;
+  currency: string | null;
+  computedStatus: string | null;
+  status: string | null;
+  /** Login email đã mask cho MEMBER (D17 pattern) — server-side. */
+  loginEmailMasked: string;
+  /**
+   * Có nằm ngoài tầng ref hay không (INV-1 vi phạm HOẶC không topAds).
+   * true ⇒ băng đỏ trên UI (DATA_CONTRACT §1 · CẤM pro-rata).
+   */
+  unresolvedRef: boolean;
+};
+
+/** Cờ INV-1 kèm chi tiết — Phase D dựng băng đỏ theo mảng này. */
+export type CockpitInv1Flag = {
+  violated: boolean;
+  /** CID có ≥2 refCode trong topAds — DATA_CONTRACT §1 CẤM pro-rata. */
+  violatingCids: string[];
+  /** CID chưa gán affiliateOfferId (topAds có URL nhưng chưa map). */
+  unresolvedCids: string[];
+  /** Σ chi phí của tất cả CID chưa vào tầng ref (violating + unresolved). */
+  unresolvedUsd: number;
+};
+
+/** Dữ liệu tổng theo hàng cha (project). Rỗng khi viewMode='ref'. */
+export type CockpitProjectHeader = {
+  projectId: number;
+  offerName: string;
+  landingDomain: string | null;
+  projectCode: string | null;
+  niche: string | null;
+  stage: string | null;
+  regStatus: string | null;
+  refCount: number;
+  cidCount: number;
+} & CockpitMoneyRow;
+
+export type CockpitPayload = {
+  scope: CockpitScope;
+  /** Header tổng — project khi viewMode='project', ref khi viewMode='ref'. */
+  header: CockpitProjectHeader | CockpitRefRow;
+  /** Danh sách ref của project (chỉ có khi viewMode='project'). */
+  refs?: CockpitRefRow[];
+  /** Danh sách CID trực thuộc header (project → mọi ref; ref → riêng ref đó). */
+  cids: CockpitCidRow[];
+  /** INV-1 guard. Băng đỏ Phase D dùng field này. */
+  inv1: CockpitInv1Flag;
+};

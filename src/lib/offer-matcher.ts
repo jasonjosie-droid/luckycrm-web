@@ -1,4 +1,9 @@
 import { prisma } from './db';
+// project-cockpit · Phase C bước 14b — MỘT nguồn chuẩn hoá domain. Trước đây
+// có 2 bản (offer-matcher::normalizeDomain + import-research-sheet::normDomain
+// + topads-ref::normDomain) — nợ kỹ thuật D7 đã ghi lại. Đường ghi thứ 4 quên
+// strip là lọt lưới partial unique index.
+import { normalizeDomain } from './domain-normalize.mjs';
 
 // Auto-match Campaign → AffiliateOffer.
 //
@@ -16,11 +21,6 @@ export type MatchResult = {
   skipped: number;
   errors: string[];
 };
-
-function normalizeDomain(d: string | null): string | null {
-  if (!d) return null;
-  return d.toLowerCase().replace(/^www\./, '').trim();
-}
 
 export async function matchAllCampaigns(opts: { workspaceId?: number | null; rematchAll?: boolean } = {}): Promise<MatchResult> {
   const result: MatchResult = { scanned: 0, matched: 0, autoCreated: 0, skipped: 0, errors: [] };

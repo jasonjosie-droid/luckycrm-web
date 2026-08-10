@@ -37,6 +37,11 @@ import { PrismaClient } from '@prisma/client';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as XLSX from 'xlsx';
+// project-cockpit · Phase C bước 14b — MỘT nguồn chuẩn hoá domain.
+// Trước gộp: script này có hàm `normDomain` riêng khác với offer-matcher và
+// topads-ref (nợ kỹ thuật D7). Import từ canonical để đường ghi 4 (import
+// sheet) cùng luật với 3 đường ghi kia.
+import { normalizeDomain } from '../src/lib/domain-normalize.mjs';
 
 const prisma = new PrismaClient();
 
@@ -86,18 +91,9 @@ console.log(`  rows data : ${dataRows.length}`);
 console.log('');
 
 // ─── Chuẩn hoá helpers ─────────────────────────────────────────────────
-function normDomain(input) {
-  if (!input || typeof input !== 'string') return null;
-  let s = input.trim().toLowerCase();
-  if (!s) return null;
-  // Bỏ protocol nếu có
-  s = s.replace(/^https?:\/\//, '');
-  // Bỏ www.
-  s = s.replace(/^www\./, '');
-  // Bỏ path/query/fragment
-  s = s.split(/[\/\?#]/)[0];
-  return s || null;
-}
+// normDomain đã chuyển sang src/lib/domain-normalize.mjs (Phase C · bước 14b).
+// Giữ alias cùng tên trong file để giảm blast radius sửa 20+ call site.
+const normDomain = normalizeDomain;
 
 function parseTraffic(input) {
   if (input == null || input === '') return null;

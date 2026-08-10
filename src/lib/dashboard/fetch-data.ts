@@ -634,6 +634,42 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
   );
   const offerMap = new Map(offers.map((o) => [o.id, o]));
 
+  // project-cockpit · Phase C bước 11 (2026-08-10). Trước C: dòng
+  //   totalPayUsd = r.totalAdsUsd (xoá dưới) là XẤP XỈ có chú thích lịch sử
+  //   thuộc L-5 backlog (per-ref pay chưa tách được vì chưa có affiliateOfferId).
+  // Sau A2-2 push prod 10/08 (85/155 CID gán affiliateOfferId), decomposition
+  // đã có thật: cộng paymentsTotalUsd của mọi GoogleAdsAccount trỏ về
+  // affiliateOfferId đó. INV-1 (1 CID = 1 refCode) đảm bảo tuyệt đối không
+  // phân bổ (DATA_CONTRACT §4.2 · Jason chốt 06/08).
+  //
+  // 🟥 Trục thời gian của Total Pay là SNAPSHOT (paymentsTotalUsd cấp CID
+  // là "kỳ mới nhất đã sync"), khác trục ngày của Total Ads (DailyRollupByOffer).
+  // Chấp nhận hem này để không im lặng bằng số bịa; L-5 sẽ mở AccountStatementPeriod
+  // trục kỳ đối chiếu chéo.
+  const payAccounts = await withTimeoutFallback(
+    (tx) => tx.googleAdsAccount.findMany({
+      where: {
+        ...ctx.accountsFilter,
+        affiliateOfferId: { in: offerIds },
+      },
+      select: { affiliateOfferId: true, paymentsTotalUsd: true },
+      take: 5000,
+    }),
+    [] as Array<{ affiliateOfferId: number | null; paymentsTotalUsd: unknown }>,
+  );
+  const payByOfferId = new Map<number, number>();
+  const payByDomain = new Map<string, number>();
+  for (const a of payAccounts) {
+    if (a.affiliateOfferId == null) continue;
+    const p = num(a.paymentsTotalUsd);
+    payByOfferId.set(a.affiliateOfferId, (payByOfferId.get(a.affiliateOfferId) ?? 0) + p);
+    const o = offerMap.get(a.affiliateOfferId);
+    if (o) {
+      const dom = o.landingDomain || 'unknown';
+      payByDomain.set(dom, (payByDomain.get(dom) ?? 0) + p);
+    }
+  }
+
   type Agg = { landingDomain: string; refCodes: Set<string>; ads: number; comm: number };
   const byDomain = new Map<string, Agg>();
   const byRef = new Map<string, TopProjectRow>();
@@ -677,16 +713,27 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
   const roi1 = (comm: number, pay: number) => (pay > 0 ? comm / pay : 0);
 
   if (ctx.tpMode === 'DETAIL_REF') {
+    // 🟥 Phase C bước 11 · pay decomposition per-ref SỐ THẬT (không còn xấp xỉ
+    // = totalAds). refIds trong byRef map ánh xạ qua offerMap → payByOfferId
+    // (đã cộng ở trên). CID chưa gán ref (affiliateOfferId=NULL) rơi vào
+    // "chưa vào dự án nào" — băng đỏ workspace, không chảy vào ref nào.
     const rows = Array.from(byRef.values())
       .sort((a, b) => b.totalAdsUsd - a.totalAdsUsd)
       .slice(0, 20)
       .map<TopProjectRow>((r) => {
         const comm = r.commissionUsd ?? 0; // interior always numeric pre-mask
+        // Tìm lại offerId của (domain, ref) — có duy nhất trong offerMap.
+        let payForRef = 0;
+        for (const [id, o] of offerMap) {
+          if ((o.landingDomain ?? 'unknown') === r.landingDomain && (o.refCode ?? 'primary') === r.refCode) {
+            payForRef += payByOfferId.get(id) ?? 0;
+          }
+        }
         return {
           ...r,
-          totalPayUsd: r.totalAdsUsd, // no per-ref pay decomposition available yet
-          roi1: roi1(comm, r.totalAdsUsd),
-          pnlUsd: comm - r.totalAdsUsd,
+          totalPayUsd: payForRef,
+          roi1: roi1(comm, payForRef),
+          pnlUsd: comm - payForRef,
         };
       });
     return { mode: 'DETAIL_REF', rows };
@@ -696,7 +743,10 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
     .sort((a, b) => b.ads - a.ads)
     .slice(0, 10)
     .map<TopProjectRow>((d) => {
-      const pay = d.ads; // pay=ads until per-domain paymentsTotal join lands (Dashboard v1.5)
+      // 🟥 Phase C bước 11 · pay per-domain cũng lấy số thật từ payByDomain
+      // (aggregate của payByOfferId qua offerMap). Trước: pay = ads là placeholder
+      // "until per-domain paymentsTotal join lands" — chính là bug B6 canon §7.
+      const pay = payByDomain.get(d.landingDomain) ?? 0;
       return {
         key: d.landingDomain,
         landingDomain: d.landingDomain,

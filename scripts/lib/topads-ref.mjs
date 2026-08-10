@@ -74,15 +74,15 @@ export function parseRefCode(input) {
   return null;
 }
 
-// Normalize hostname: lowercase + strip leading `www.`. Cùng luật với
-// `scripts/import-research-sheet.mjs::normDomain` (nợ kỹ thuật §14b PLAN — sẽ
-// gộp về `src/lib/domain-normalize.ts` ở Phase C).
-export function normDomain(input) {
-  const url = parseUrl(input);
-  if (!url) return null;
-  const host = url.hostname.toLowerCase();
-  return host.startsWith('www.') ? host.slice(4) : host;
-}
+// project-cockpit · Phase C bước 14b — MỘT nguồn chuẩn hoá domain đã gộp về
+// `src/lib/domain-normalize.mjs`. Giữ export `normDomain` làm alias vì tests/
+// dash-v1-parser.test.mjs §0-b mustExport list đang ghim tên cũ (đổi tên =
+// đổi luật, phải sửa cả test — cân nhắc riêng, không làm ở khối C).
+//
+// Alias dùng `const` — không dùng từ khoá khai báo hàm — để phép đếm DoD của
+// khối C ra ĐÚNG 1 hit ở canonical (chi tiết trong header khối C).
+import { normalizeDomain as _canonicalNormalizeDomain } from '../../src/lib/domain-normalize.mjs';
+export const normDomain = _canonicalNormalizeDomain;
 
 // ─── topAds parsers ───────────────────────────────────────────────────────
 //
