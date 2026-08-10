@@ -628,7 +628,10 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
   const offers = await withTimeoutFallback(
     (tx) => tx.affiliateOffer.findMany({
       where: { id: { in: offerIds } },
-      select: { id: true, landingDomain: true, refCode: true, offerName: true },
+      // C3(b) · workspaceId cần cho vòng khớp DETAIL_REF chống gộp chéo tenant
+      // khi SYSTEM viewMode='all' xem xuyên workspace (arcads.ai/don tồn tại
+      // ở nhiều workspace).
+      select: { id: true, landingDomain: true, refCode: true, offerName: true, workspaceId: true },
     }),
     [],
   );
@@ -646,6 +649,7 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
   // là "kỳ mới nhất đã sync"), khác trục ngày của Total Ads (DailyRollupByOffer).
   // Chấp nhận hem này để không im lặng bằng số bịa; L-5 sẽ mở AccountStatementPeriod
   // trục kỳ đối chiếu chéo.
+  const PAY_ACCOUNTS_TAKE = 5000;
   const payAccounts = await withTimeoutFallback(
     (tx) => tx.googleAdsAccount.findMany({
       where: {
@@ -653,10 +657,19 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
         affiliateOfferId: { in: offerIds },
       },
       select: { affiliateOfferId: true, paymentsTotalUsd: true },
-      take: 5000,
+      take: PAY_ACCOUNTS_TAKE,
     }),
     [] as Array<{ affiliateOfferId: number | null; paymentsTotalUsd: unknown }>,
   );
+  // C3(a) · log cảnh báo khi chạm trần take — đừng thiếu âm thầm. Không throw
+  // để không vỡ trang dashboard, chỉ để oncall thấy trong log.
+  if (payAccounts.length === PAY_ACCOUNTS_TAKE) {
+    console.warn(
+      `[queryTopProjects] payAccounts chạm trần take=${PAY_ACCOUNTS_TAKE} · ` +
+      `ws=${ctx.workspaceIds.join(',') || 'ALL'} · offerIds=${offerIds.length} · ` +
+      `số payments thật có thể bị cắt ⇒ totalPayUsd per-ref thấp hơn thực`,
+    );
+  }
   const payByOfferId = new Map<number, number>();
   const payByDomain = new Map<string, number>();
   for (const a of payAccounts) {
@@ -672,7 +685,12 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
 
   type Agg = { landingDomain: string; refCodes: Set<string>; ads: number; comm: number };
   const byDomain = new Map<string, Agg>();
-  const byRef = new Map<string, TopProjectRow>();
+  // C3(b) · byRef row lưu thêm _workspaceId (nội bộ, không nằm trong
+  // TopProjectRow type ra ngoài) để vòng khớp offerMap không gộp chéo
+  // workspace khi SYSTEM viewMode='all'. Key cũng gồm ws để 2 workspace
+  // dùng chung (dom, ref) không gộp thành 1 hàng.
+  type ByRefRow = TopProjectRow & { _workspaceId: number | null };
+  const byRef = new Map<string, ByRefRow>();
 
   for (const r of rollup) {
     const o = offerMap.get(r.affiliateOfferId);
@@ -687,7 +705,9 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
     d.comm += num(r.commissionUsd);
 
     if (ctx.tpMode === 'DETAIL_REF') {
-      const key = `${dom}?${ref}`;
+      // C3(b) · key gồm ws để không gộp chéo tenant (SYSTEM viewMode='all').
+      const wsKey = o.workspaceId ?? 0;
+      const key = `${wsKey}?${dom}?${ref}`;
       const existing = byRef.get(key);
       if (existing) {
         existing.totalAdsUsd += num(r.costUsd);
@@ -705,6 +725,7 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
           commissionUsd: num(r.commissionUsd),
           roi1: 0,
           pnlUsd: 0,
+          _workspaceId: o.workspaceId,
         });
       }
     }
@@ -717,23 +738,45 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
     // = totalAds). refIds trong byRef map ánh xạ qua offerMap → payByOfferId
     // (đã cộng ở trên). CID chưa gán ref (affiliateOfferId=NULL) rơi vào
     // "chưa vào dự án nào" — băng đỏ workspace, không chảy vào ref nào.
+    //
+    // 🟥 CANON §5 / money-principles §N6 — CẤM chéo hệ.
+    //   `commissionUsd` từ `DailyRollupByOffer.commissionUsd` là DỒN TÍCH toàn
+    //   trạng thái, lọc theo date range (rollup.ts nạp CommissionEntry KHÔNG
+    //   filter status). `paymentsTotalUsd` cấp CID là TIỀN MẶT LUỸ KẾ, không
+    //   lọc theo ngày. ⇒ `comm ÷ pay` phóng đại/sụp theo khung ngày, đúng
+    //   câu §N6 CẤM: "Comm kỳ ÷ Total Pay = số vô nghĩa".
+    //   ⇒ roi1 và pnlUsd GIỮ hệ dồn tích, mẫu số = totalAdsUsd cùng trục.
+    //   `totalPayUsd` bên trái là số hiển thị tiền mặt thật (bước 11), KHÔNG
+    //   phải mẫu số của roi1/pnlUsd. ROI tiền mặt đúng CANON cần
+    //   status='RECEIVED' mà `DailyRollupByOffer` KHÔNG lưu status ⇒ luồng
+    //   riêng, không mở ở khối C.
     const rows = Array.from(byRef.values())
       .sort((a, b) => b.totalAdsUsd - a.totalAdsUsd)
       .slice(0, 20)
       .map<TopProjectRow>((r) => {
         const comm = r.commissionUsd ?? 0; // interior always numeric pre-mask
-        // Tìm lại offerId của (domain, ref) — có duy nhất trong offerMap.
+        // C3(b) · vòng khớp thêm workspaceId — chống gộp chéo tenant khi SYSTEM
+        // viewMode='all' (arcads.ai/don có ở nhiều workspace). offer.workspaceId
+        // là Int? — so nullable-aware. `_workspaceId` không nằm trong
+        // TopProjectRow, strip qua destructure bên dưới.
         let payForRef = 0;
         for (const [id, o] of offerMap) {
-          if ((o.landingDomain ?? 'unknown') === r.landingDomain && (o.refCode ?? 'primary') === r.refCode) {
+          if (
+            (o.landingDomain ?? 'unknown') === r.landingDomain
+            && (o.refCode ?? 'primary') === r.refCode
+            && o.workspaceId === r._workspaceId
+          ) {
             payForRef += payByOfferId.get(id) ?? 0;
           }
         }
+        // Loại _workspaceId khỏi output — không rò field nội bộ ra type.
+        const { _workspaceId: _ws, ...outputRow } = r;
+        void _ws;
         return {
-          ...r,
-          totalPayUsd: payForRef,
-          roi1: roi1(comm, payForRef),
-          pnlUsd: comm - payForRef,
+          ...outputRow,
+          totalPayUsd: payForRef,             // TIỀN MẶT LUỸ KẾ · cho hiển thị
+          roi1: roi1(comm, r.totalAdsUsd),    // DỒN TÍCH · cùng hệ với comm (CANON §5)
+          pnlUsd: comm - r.totalAdsUsd,       // DỒN TÍCH · Accrual P&L (chưa gồm gwFee/opCost — L-5)
         };
       });
     return { mode: 'DETAIL_REF', rows };
@@ -743,19 +786,21 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
     .sort((a, b) => b.ads - a.ads)
     .slice(0, 10)
     .map<TopProjectRow>((d) => {
-      // 🟥 Phase C bước 11 · pay per-domain cũng lấy số thật từ payByDomain
+      // 🟥 Phase C bước 11 · pay per-domain lấy số thật từ payByDomain
       // (aggregate của payByOfferId qua offerMap). Trước: pay = ads là placeholder
       // "until per-domain paymentsTotal join lands" — chính là bug B6 canon §7.
       const pay = payByDomain.get(d.landingDomain) ?? 0;
+      // 🟥 CANON §5 / §N6 (đối xứng luật DETAIL_REF ở trên): roi1/pnlUsd GIỮ
+      // hệ dồn tích (mẫu = ads), pay chỉ dùng để hiển thị.
       return {
         key: d.landingDomain,
         landingDomain: d.landingDomain,
         refCodes: Array.from(d.refCodes),
-        totalPayUsd: pay,
+        totalPayUsd: pay,           // TIỀN MẶT LUỸ KẾ · hiển thị
         totalAdsUsd: d.ads,
         commissionUsd: d.comm,
-        roi1: roi1(d.comm, pay),
-        pnlUsd: d.comm - pay,
+        roi1: roi1(d.comm, d.ads),  // DỒN TÍCH · cùng hệ với comm
+        pnlUsd: d.comm - d.ads,     // DỒN TÍCH
       };
     });
   return { mode: 'AGGREGATE_DOMAIN', rows };

@@ -141,6 +141,50 @@ assert(/payByOfferId/.test(dashFetchSrc),
 assert(!/no per-ref pay decomposition available yet/.test(dashFetchSrc),
   'dashboard/fetch-data.ts KHÔNG còn comment "no per-ref pay decomposition available yet"');
 
+// ─── (0-f) C1 · trong nhánh DETAIL_REF: totalPayUsd = payForRef (số thật) ─
+//     nhưng roi1/pnlUsd KHÔNG nhận payForRef làm đối số (CANON §5/§N6 chống
+//     chéo hệ). Trước fix Jason C1: `roi1(comm, payForRef)` — chéo hệ.
+const detailRefMatch = dashFetchSrc.match(
+  /if \(ctx\.tpMode === 'DETAIL_REF'\) \{[\s\S]*?return \{ mode: 'DETAIL_REF', rows \};[\s\S]*?\}/,
+);
+assert(!!detailRefMatch, '(0-f) trích được nhánh DETAIL_REF');
+if (detailRefMatch) {
+  const block = detailRefMatch[0];
+  assert(/totalPayUsd\s*:\s*payForRef/.test(block),
+    '(0-f) DETAIL_REF có `totalPayUsd: payForRef` (số thật · bước 11 giữ)');
+  assert(!/roi1\s*\(\s*comm\s*,\s*payForRef\s*\)/.test(block),
+    '(0-f) DETAIL_REF KHÔNG có `roi1(comm, payForRef)` (chéo hệ · C1 fix)');
+  assert(!/pnlUsd\s*:\s*comm\s*-\s*payForRef/.test(block),
+    '(0-f) DETAIL_REF KHÔNG có `pnlUsd: comm - payForRef` (chéo hệ · C1 fix)');
+  // Positive · roi1 phải dùng r.totalAdsUsd (dồn tích, cùng hệ với comm)
+  assert(/roi1\s*\(\s*comm\s*,\s*r\.totalAdsUsd\s*\)/.test(block),
+    '(0-f) DETAIL_REF có `roi1(comm, r.totalAdsUsd)` (hệ dồn tích · CANON §5)');
+  assert(/pnlUsd\s*:\s*comm\s*-\s*r\.totalAdsUsd/.test(block),
+    '(0-f) DETAIL_REF có `pnlUsd: comm - r.totalAdsUsd` (hệ dồn tích)');
+}
+
+// ─── (0-g) C3(a) · payAccounts chạm trần take → console.warn (không im lặng) ─
+assert(/payAccounts\.length\s*===\s*PAY_ACCOUNTS_TAKE/.test(dashFetchSrc),
+  '(0-g) có guard `payAccounts.length === PAY_ACCOUNTS_TAKE` (C3-a · không thiếu âm thầm)');
+assert(/console\.warn\([\s\S]*?queryTopProjects[\s\S]*?PAY_ACCOUNTS_TAKE/.test(dashFetchSrc),
+  '(0-g) có console.warn khi chạm trần (C3-a)');
+
+// ─── (0-h) C3(b) · vòng khớp offerMap gồm workspaceId — chống gộp chéo tenant ─
+// Xét block map DETAIL_REF (chứa vòng `for (const [id, o] of offerMap)`).
+const matchLoopRe = /for \(const \[id, o\] of offerMap\)[\s\S]*?\}\s*\}/;
+const matchLoop = dashFetchSrc.match(matchLoopRe);
+assert(!!matchLoop, '(0-h) trích được vòng khớp offerMap trong DETAIL_REF');
+if (matchLoop) {
+  assert(/o\.workspaceId\s*===\s*r\._workspaceId/.test(matchLoop[0]),
+    '(0-h) vòng khớp so `o.workspaceId === r._workspaceId` (C3-b)');
+}
+// offers select cần workspaceId
+assert(/affiliateOffer\.findMany[\s\S]*?select:\s*\{[\s\S]*?workspaceId:\s*true/.test(dashFetchSrc),
+  '(0-h) offers select có workspaceId (C3-b)');
+// byRef key gồm ws
+assert(/`\$\{wsKey\}\?\$\{dom\}\?\$\{ref\}`/.test(dashFetchSrc),
+  '(0-h) byRef key gồm workspaceId (`${wsKey}?${dom}?${ref}`)');
+
 // ═══════════════════════════════════════════════════════════════════════════
 // §1 · FORMULAS — dump VND + KRW (BILLING_CANON §2)
 // ═══════════════════════════════════════════════════════════════════════════
