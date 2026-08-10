@@ -749,20 +749,34 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         // JSON round-trip: `jsonStr` returns a string; Prisma Json column needs a value.
         const periodTxJson = periodTx != null ? JSON.parse(periodTx) : null;
 
-        // project-cockpit Phase B (2026-08-10 · DATA_CONTRACT §6b · root[6]).
-        // campaigns[] chi tiêu campaign/kỳ · cards[] thẻ quan sát/kỳ (D14 hướng a).
-        // Ext bản CŨ không gửi 2 field này → null → không side-effect. N3 (closedAt)
-        // đã bảo vệ ở nhánh `if (existingPeriod?.closedAt != null)` phía trên.
+        // project-cockpit Phase B (2026-08-10 · DATA_CONTRACT §6b · root[6] · D14 (a)).
+        // ═══════════════════════════════════════════════════════════════════
+        // 🟥 N1 · null-omit UPDATE (fix 2026-08-10 sau Jason review khối B):
+        //   Ext v1.0.214 (chưa reload) gửi billingAccounting KHÔNG có `campaigns`
+        //   / `cards`. Nếu UPDATE ghi `Prisma.DbNull` → XOÁ dữ liệu mà v1.0.215
+        //   vừa ghi. Suốt rollout, mỗi profile chưa reload là một lượt xoá →
+        //   triệt tiêu lý do chọn D14 (a) vì dữ liệu KHÔNG backfill được.
+        //   Fix: UPDATE dùng spread null-omit; CREATE giữ DbNull (row mới,
+        //   không có prior data để bảo toàn). Tiền lệ: account-store.js:44-51
+        //   saveDetail null-omit vì lý do y hệt.
+        //
+        // 🟨 N3 · `[]` (kỳ rỗng thật) vs undefined (ext cũ) — CỐ Ý phân biệt:
+        //   - `undefined` → key vắng khỏi periodJsonUpdate → UPDATE giữ nguyên
+        //   - `[]`        → key có mặt với `[]` → UPDATE ghi đè cột về `[]`
+        //   Parser LPP trả `[]` khi Google trả 0 campaign (kỳ mới, chưa spend),
+        //   khác undefined (ext cũ không có field). billingAccounting object
+        //   chỉ được build khi `startingBalance != null || spendTotal != null`
+        //   ⇒ nếu ba tới server thì parser đã chạy xong, `[]` là số THẬT.
+        // ═══════════════════════════════════════════════════════════════════
         const rawPeriodCampaigns = (ba as { campaigns?: unknown }).campaigns;
-        const periodCampaigns: Prisma.InputJsonValue | null =
-          Array.isArray(rawPeriodCampaigns) && rawPeriodCampaigns.length > 0
-            ? (rawPeriodCampaigns as Prisma.InputJsonValue)
-            : null;
         const rawPeriodCards = (ba as { cards?: unknown }).cards;
-        const periodCards: Prisma.InputJsonValue | null =
-          Array.isArray(rawPeriodCards) && rawPeriodCards.length > 0
-            ? (rawPeriodCards as Prisma.InputJsonValue)
-            : null;
+        const periodJsonUpdate: { campaigns?: Prisma.InputJsonValue; cards?: Prisma.InputJsonValue } = {};
+        if (Array.isArray(rawPeriodCampaigns)) {
+          periodJsonUpdate.campaigns = rawPeriodCampaigns as Prisma.InputJsonValue;
+        }
+        if (Array.isArray(rawPeriodCards)) {
+          periodJsonUpdate.cards = rawPeriodCards as Prisma.InputJsonValue;
+        }
 
         const existingPeriod = await prisma.accountStatementPeriod.findUnique({
           where: { cid_year_month: { cid, year: periodYear, month: periodMonth } },
@@ -797,11 +811,9 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
               otherCost: periodOtherCost,
               paymentsGross: periodPaymentsGross,
               paymentsRefunded: periodPaymentsRefunded,
-              // project-cockpit Phase B (2026-08-10 · DATA_CONTRACT §6b · D14).
-              // Absent/rỗng → null (Prisma Json? nhận JS null = SQL NULL đúng khi
-              // giá trị tại đây là JS `null`, khác với case JSON `null` literal).
-              campaigns: periodCampaigns ?? Prisma.DbNull,
-              cards:     periodCards ?? Prisma.DbNull,
+              // 🟥 N1 · null-omit (xem block chuẩn bị ở trên). Spread only when
+              // field present — ext v1.0.214 vắng key ⇒ cột giữ dữ liệu cũ.
+              ...periodJsonUpdate,
               convRateUsd: periodRate,
               convRateAt: periodRateAt,
               spendTotalUsd: periodSpendUsd,
@@ -823,8 +835,14 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
               otherCost: periodOtherCost,
               paymentsGross: periodPaymentsGross,
               paymentsRefunded: periodPaymentsRefunded,
-              campaigns: periodCampaigns ?? Prisma.DbNull,
-              cards:     periodCards ?? Prisma.DbNull,
+              // CREATE: row mới, không có prior data ⇒ vắng field = SQL NULL
+              // (Prisma.DbNull). `[]` từ parser vẫn ghi thành `[]`.
+              campaigns: Array.isArray(rawPeriodCampaigns)
+                ? (rawPeriodCampaigns as Prisma.InputJsonValue)
+                : Prisma.DbNull,
+              cards: Array.isArray(rawPeriodCards)
+                ? (rawPeriodCards as Prisma.InputJsonValue)
+                : Prisma.DbNull,
               convRateUsd: periodRate,
               convRateAt: periodRateAt,
               spendTotalUsd: periodSpendUsd,
@@ -837,7 +855,8 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
           // INV-cockpit-B · Σ campaigns[].cost === spendTotal (±0.01).
           // Lệch → SyncLog cảnh báo, VẪN LƯU (không chặn sync — bài học INV-B/INV-C).
           // Chỉ chạy khi có periodCampaigns thật (mảng không rỗng) + spendTotal có mặt.
-          if (periodCampaigns != null && periodSpend != null && Array.isArray(rawPeriodCampaigns)) {
+          // Kỳ rỗng thật (`[]`, length=0) skip: không có cost để sum, không cần so.
+          if (Array.isArray(rawPeriodCampaigns) && rawPeriodCampaigns.length > 0 && periodSpend != null) {
             let sumCost = 0;
             let hasCost = false;
             for (const c of rawPeriodCampaigns) {
