@@ -165,6 +165,9 @@ export type EnvelopeItem = {
     otherCostItems?: unknown;
     paymentsGross?: unknown;
     paymentsRefunded?: unknown;
+    // project-cockpit Phase B (2026-08-10 · DATA_CONTRACT §6b · root[6]).
+    // Chi tiêu campaign do Google chốt trong kỳ. Shape [{id,name,cost}].
+    campaigns?: unknown;
   } | null;
   businessName?: string | null;
   addressLines?: string[] | null;
@@ -746,6 +749,21 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         // JSON round-trip: `jsonStr` returns a string; Prisma Json column needs a value.
         const periodTxJson = periodTx != null ? JSON.parse(periodTx) : null;
 
+        // project-cockpit Phase B (2026-08-10 · DATA_CONTRACT §6b · root[6]).
+        // campaigns[] chi tiêu campaign/kỳ · cards[] thẻ quan sát/kỳ (D14 hướng a).
+        // Ext bản CŨ không gửi 2 field này → null → không side-effect. N3 (closedAt)
+        // đã bảo vệ ở nhánh `if (existingPeriod?.closedAt != null)` phía trên.
+        const rawPeriodCampaigns = (ba as { campaigns?: unknown }).campaigns;
+        const periodCampaigns: Prisma.InputJsonValue | null =
+          Array.isArray(rawPeriodCampaigns) && rawPeriodCampaigns.length > 0
+            ? (rawPeriodCampaigns as Prisma.InputJsonValue)
+            : null;
+        const rawPeriodCards = (ba as { cards?: unknown }).cards;
+        const periodCards: Prisma.InputJsonValue | null =
+          Array.isArray(rawPeriodCards) && rawPeriodCards.length > 0
+            ? (rawPeriodCards as Prisma.InputJsonValue)
+            : null;
+
         const existingPeriod = await prisma.accountStatementPeriod.findUnique({
           where: { cid_year_month: { cid, year: periodYear, month: periodMonth } },
           select: { id: true, closedAt: true },
@@ -779,6 +797,11 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
               otherCost: periodOtherCost,
               paymentsGross: periodPaymentsGross,
               paymentsRefunded: periodPaymentsRefunded,
+              // project-cockpit Phase B (2026-08-10 · DATA_CONTRACT §6b · D14).
+              // Absent/rỗng → null (Prisma Json? nhận JS null = SQL NULL đúng khi
+              // giá trị tại đây là JS `null`, khác với case JSON `null` literal).
+              campaigns: periodCampaigns ?? Prisma.DbNull,
+              cards:     periodCards ?? Prisma.DbNull,
               convRateUsd: periodRate,
               convRateAt: periodRateAt,
               spendTotalUsd: periodSpendUsd,
@@ -800,6 +823,8 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
               otherCost: periodOtherCost,
               paymentsGross: periodPaymentsGross,
               paymentsRefunded: periodPaymentsRefunded,
+              campaigns: periodCampaigns ?? Prisma.DbNull,
+              cards:     periodCards ?? Prisma.DbNull,
               convRateUsd: periodRate,
               convRateAt: periodRateAt,
               spendTotalUsd: periodSpendUsd,
@@ -807,6 +832,36 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
               lastSyncAt: new Date(),
             },
           });
+
+          // project-cockpit Phase B (2026-08-10 · DATA_CONTRACT §4.3 · root[6]).
+          // INV-cockpit-B · Σ campaigns[].cost === spendTotal (±0.01).
+          // Lệch → SyncLog cảnh báo, VẪN LƯU (không chặn sync — bài học INV-B/INV-C).
+          // Chỉ chạy khi có periodCampaigns thật (mảng không rỗng) + spendTotal có mặt.
+          if (periodCampaigns != null && periodSpend != null && Array.isArray(rawPeriodCampaigns)) {
+            let sumCost = 0;
+            let hasCost = false;
+            for (const c of rawPeriodCampaigns) {
+              if (!c || typeof c !== 'object') continue;
+              const costRaw = (c as { cost?: unknown }).cost;
+              const cost = num(costRaw);
+              if (cost != null) { sumCost += cost; hasCost = true; }
+            }
+            if (hasCost) {
+              const delta = Math.abs(sumCost - Number(periodSpend));
+              if (delta > 0.01) {
+                await prisma.syncLog.create({
+                  data: {
+                    source: 'cockpit-b-inv-campaigns-sum',
+                    deviceId: `cid-${cid}-period-${periodYear}-${periodMonth}`,
+                    cid,
+                    status: 'warning',
+                    errorMessage: `INV cockpit-B lệch tại (${cid},${periodYear}-${periodMonth}): Σ campaigns[].cost=${sumCost} ≠ spendTotal=${periodSpend} (delta=${delta.toFixed(6)}). Sync vẫn lưu — kiểm parser root[6] hoặc dữ liệu Google trả.`,
+                    recordsReceived: 0,
+                  },
+                }).catch(() => {});
+              }
+            }
+          }
         }
 
         // CANON §4c B13 · INV-B: |paymentsGross − paymentsRefunded| === |paymentsTotal|

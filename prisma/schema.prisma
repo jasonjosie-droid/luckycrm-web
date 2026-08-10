@@ -608,6 +608,16 @@ model AccountStatementPeriod {
   // ext bản cũ không gửi → null, không side-effect. N3: closedAt != null →
   // KHÔNG ghi đè.
   campaigns    Json?
+  // project-cockpit Phase B (2026-08-10 · DATA_CONTRACT §4.4 · D14 hướng (a)).
+  // Thẻ thanh toán quan sát được TRONG KỲ (không phải "thẻ hiện hành"). Shape:
+  //   [{brand: string, last4: string, lastSeen: string|null}]
+  // Nguồn: parser transactions-details.js:201 dedupe theo brand·last4, sort
+  // lastSeen desc. Đặt ở đây (KHÔNG ở GoogleAdsAccount) vì dữ liệu theo kỳ và
+  // phải sống sót qua mỗi lần sync (F-7). Khoá nối cho L-5 đối soát VCC:
+  // join (brand,last4) với PrepaidCard.brand/last4. Không backfill được —
+  // Google chỉ hiện thẻ trong mô tả giao dịch của kỳ đang xem. N3: closedAt
+  // != null → KHÔNG ghi đè. Nullable — ext bản cũ không gửi thì null.
+  cards        Json?
   // N3 · Non-null closedAt = period locked. rollup.ts + sync-upsert.ts MUST NOT overwrite.
   closedAt     DateTime?
   lastSyncAt   DateTime  @default(now())
