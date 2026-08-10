@@ -698,6 +698,11 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
     const dom = o.landingDomain || 'unknown';
     const ref = o.refCode || 'primary';
 
+    // 🟥 byDomain CỐ Ý gộp xuyên workspace (key = dom, không có ws) — khác
+    // byRef vốn khoá theo (workspaceId, domain, refCode) bên dưới (C3-b). Với
+    // SYSTEM viewMode='all': DETAIL_REF tách hàng theo ws (mỗi ref rõ tenant),
+    // còn AGGREGATE_DOMAIN gộp lên mức domain (bức tranh toàn hệ) — đúng mục
+    // đích từng mode, đừng "đồng bộ hoá" thêm ws vào byDomain.
     let d = byDomain.get(dom);
     if (!d) { d = { landingDomain: dom, refCodes: new Set(), ads: 0, comm: 0 }; byDomain.set(dom, d); }
     d.refCodes.add(ref);

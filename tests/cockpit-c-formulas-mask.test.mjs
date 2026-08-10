@@ -163,6 +163,29 @@ if (detailRefMatch) {
     '(0-f) DETAIL_REF có `pnlUsd: comm - r.totalAdsUsd` (hệ dồn tích)');
 }
 
+// ─── (0-i) C1-đối-xứng · nhánh AGGREGATE_DOMAIN cũng phải giữ hệ dồn tích ─
+//     Reviewer đột biến: đổi CẢ HAI dòng của AGGREGATE_DOMAIN sang `pay`
+//     (`roi1(d.comm, pay)` · `pnlUsd: d.comm - pay`) → tái lập chính xác bug
+//     C1 mà 12 assertion (0-f) không thấy (chỉ canh DETAIL_REF). ⇒ Đối xứng:
+const aggMatch = dashFetchSrc.match(
+  /const rows = Array\.from\(byDomain\.values\(\)\)[\s\S]*?return \{ mode: 'AGGREGATE_DOMAIN', rows \};/,
+);
+assert(!!aggMatch, '(0-i) trích được block AGGREGATE_DOMAIN');
+if (aggMatch) {
+  const block = aggMatch[0];
+  assert(/totalPayUsd\s*:\s*pay/.test(block),
+    '(0-i) AGGREGATE_DOMAIN có `totalPayUsd: pay` (số thật · bước 11 giữ)');
+  assert(!/roi1\s*\(\s*d\.comm\s*,\s*pay\s*\)/.test(block),
+    '(0-i) AGGREGATE_DOMAIN KHÔNG có `roi1(d.comm, pay)` (chéo hệ · C1 đối xứng)');
+  assert(!/pnlUsd\s*:\s*d\.comm\s*-\s*pay\b/.test(block),
+    '(0-i) AGGREGATE_DOMAIN KHÔNG có `pnlUsd: d.comm - pay` (chéo hệ · C1 đối xứng)');
+  // Positive · phải dùng d.ads (dồn tích, cùng hệ với d.comm)
+  assert(/roi1\s*\(\s*d\.comm\s*,\s*d\.ads\s*\)/.test(block),
+    '(0-i) AGGREGATE_DOMAIN có `roi1(d.comm, d.ads)` (hệ dồn tích · CANON §5)');
+  assert(/pnlUsd\s*:\s*d\.comm\s*-\s*d\.ads/.test(block),
+    '(0-i) AGGREGATE_DOMAIN có `pnlUsd: d.comm - d.ads` (hệ dồn tích)');
+}
+
 // ─── (0-g) C3(a) · payAccounts chạm trần take → console.warn (không im lặng) ─
 assert(/payAccounts\.length\s*===\s*PAY_ACCOUNTS_TAKE/.test(dashFetchSrc),
   '(0-g) có guard `payAccounts.length === PAY_ACCOUNTS_TAKE` (C3-a · không thiếu âm thầm)');
