@@ -1,229 +1,146 @@
-// Dashboard v1 Phase A (2026-08-04) · One-shot backfill Campaign.derivedRefCode.
-// project-cockpit Phase A (2026-08-09) — mở rộng theo DATA_CONTRACT §3:
-//   - 10 tên param (thêm via/sca_ref/fpr/ps_partner_key/irclickid)
-//   - Heuristic hạng 3: nếu URL không match hạng 1-2, dò param LẠ trùng với
-//     refCode đã biết của CHÍNH DOMAIN đó (từ AffiliateOffer.refCode).
+// project-cockpit Phase A2 (2026-08-10 · v3) — REPORT-ONLY, không ghi.
 //
-// Parse finalUrls for every Campaign where derivedRefCode IS NULL AND finalUrls
-// IS NOT NULL. Idempotent — safe to re-run.
+// 🟥 Bản v2 đề xuất `updateMany(Campaign SET derivedRefCode = <ref>)` cho mọi
+//    campaign của CID. Jason review 10/08 CHẶN — 2 lý do:
 //
-// Usage on droplet:
+//    1. GUARD INV-1 CỦA DATA_CONTRACT §1 THÀNH VÔ HIỆU.
+//       Guard đó so `c.derivedRefCode <> o.refCode` (Campaign so với ref của
+//       CID chứa nó). Nếu ta ghi derivedRefCode = ref cấp CID (từ topAds),
+//       hai vế bằng nhau THEO KIẾN TRÚC (cùng nguồn) ⇒ guard KHÔNG BAO GIỜ
+//       kêu, kể cả khi thực tế có "campaign lạc ref". Bàn thờ giả.
+//
+//    2. KHÔNG AI ĐỌC CỘT ĐÓ HIỆN TẠI:
+//       grep -rn derivedRefCode src/ = 0 hit. `queryTopProjects` dùng
+//       `DailyRollupByOffer.refCode` (đã pre-aggregate). Ghi để làm gì?
+//
+//    ⇒ Script này giữ chế độ BÁO CÁO: in bảng CID → ref (từ topAds), đối
+//      chiếu với refCode ở AffiliateOffer (nếu có), KHÔNG update Campaign.
+//      Nếu tương lai có nhu cầu ghi, phải thiết kế guard INV-1 CHÉO NGUỒN
+//      (ví dụ so topAds vs finalUrls thực khi CampaignService.List sửa để
+//      trả URL), Jason chốt riêng — script này KHÔNG tự quyết.
+//
+// 🟥 Tên vẫn là `backfill-refcode.mjs` — giữ để tương thích docs (memory
+//    project_cockpit_a_shipped nhắc tên này). Nhưng HÀNH VI ĐÃ ĐỔI. Banner
+//    khi chạy nói rõ REPORT-ONLY để người vận hành không nhầm.
+//
+// Usage (mọi mode đều CHỈ ĐỌC — --dry-run là redundant nhưng vẫn nhận):
 //   docker exec luckycrm_web node scripts/backfill-refcode.mjs
 //   docker exec luckycrm_web node scripts/backfill-refcode.mjs --dry-run
-//
-// Also runnable locally against dev DB:
-//   node scripts/backfill-refcode.mjs
-//
-// Post-run summary: { scanned, matched, matchedHeuristic, updated, skipped }
-// và bảng TRƯỚC/SAU (candidate NULL → còn NULL) theo DATA_CONTRACT §3.
 
 import { PrismaClient } from '@prisma/client';
+import { extractPairsFromTopAds } from './lib/topads-ref.mjs';
 
 const prisma = new PrismaClient();
-const args = process.argv.slice(2);
-const DRY_RUN = args.includes('--dry-run');
-const BATCH_SIZE = 500;
 
-// ─── Inline mirror of src/lib/dashboard/scale-ngang.ts parseRefCode ────
-// Scripts are .mjs (Node ESM) — importing TS source would require a build
-// step. Mirror keeps the script self-contained + testable in isolation.
-// 🟥 Nếu chỉnh danh sách tham số bên TS thì PHẢI đồng bộ ở đây — có test
-// `tests/dash-v1-parser.test.mjs` bám danh sách này (đang mirror cùng nội dung).
-
-const REF_PARAM_KEYS = [
-  'ref',
-  'refCode',
-  'aff',
-  'a_aid',
-  'via',
-  'sca_ref',
-  'fpr',
-  'ps_partner_key',
-  'irclickid',
-  'utm_source',
-];
-const REF_PARAM_KEYS_LOWER = new Set(REF_PARAM_KEYS.map((k) => k.toLowerCase()));
-const PATH_PATTERNS = [/\/ref\/([^\/\?#]+)/i, /\/r\/([^\/\?#]+)/i];
-const REF_CODE_MAX_LENGTH = 64;
-
-function parseUrl(input) {
-  if (!input || typeof input !== 'string') return null;
-  const trimmed = input.trim();
-  if (!trimmed) return null;
-  try { return new URL(trimmed); } catch { return null; }
+function pad(s, n) {
+  const t = String(s ?? '');
+  return t.length >= n ? t.slice(0, n) : t + ' '.repeat(n - t.length);
 }
-
-function parseRefCodeFromUrl(url) {
-  const paramLower = new Map();
-  for (const [k, v] of url.searchParams) paramLower.set(k.toLowerCase(), v);
-  for (const key of REF_PARAM_KEYS) {
-    const v = paramLower.get(key.toLowerCase());
-    if (v && v.trim()) return truncate(v.trim());
-  }
-  for (const re of PATH_PATTERNS) {
-    const m = url.pathname.match(re);
-    if (m && m[1] && m[1].trim()) return truncate(m[1].trim());
-  }
-  return null;
-}
-
-function parseRefCode(input) {
-  const url = parseUrl(input);
-  return url ? parseRefCodeFromUrl(url) : null;
-}
-
-function parseRefCodeWithHeuristic(input, knownLower) {
-  const url = parseUrl(input);
-  if (!url) return null;
-  const direct = parseRefCodeFromUrl(url);
-  if (direct) return direct;
-  if (!knownLower || knownLower.size === 0) return null;
-  for (const [k, v] of url.searchParams) {
-    if (!v) continue;
-    if (REF_PARAM_KEYS_LOWER.has(k.toLowerCase())) continue;
-    const trimmed = v.trim();
-    if (!trimmed) continue;
-    if (knownLower.has(trimmed.toLowerCase())) return truncate(trimmed);
-  }
-  return null;
-}
-
-function truncate(v) {
-  return v.length > REF_CODE_MAX_LENGTH ? v.slice(0, REF_CODE_MAX_LENGTH) : v;
-}
-
-// URL → normalized domain (lowercase, no `www.`). Đồng nhất với luật chuẩn hoá
-// domain ở DATA_CONTRACT §2 (E · Website).
-function domainOfUrl(input) {
-  const url = parseUrl(input);
-  if (!url) return null;
-  const host = url.hostname.toLowerCase();
-  return host.startsWith('www.') ? host.slice(4) : host;
-}
-
-// Cache Set of known refCodes per domain (workspace-scoped join).
-// Domain lookup: SELECT refCode FROM AffiliateOffer WHERE LOWER(landingDomain)
-// khớp domain của URL (bỏ www.), refCode NOT NULL, dedup case-insensitive.
-async function loadKnownRefsByDomain() {
-  const rows = await prisma.affiliateOffer.findMany({
-    where: { refCode: { not: null }, landingDomain: { not: '' } },
-    select: { landingDomain: true, refCode: true },
-  });
-  const map = new Map();
-  for (const r of rows) {
-    if (!r.landingDomain || !r.refCode) continue;
-    const dom = r.landingDomain.toLowerCase().replace(/^www\./, '');
-    if (!map.has(dom)) map.set(dom, new Set());
-    map.get(dom).add(r.refCode.toLowerCase());
-  }
-  return map;
-}
-
-// ─── Main ──────────────────────────────────────────────────────────────
 
 async function main() {
   const startMs = Date.now();
-  console.log(`Dashboard v1 · backfill-refcode ${DRY_RUN ? '[DRY RUN]' : '[LIVE]'}\n`);
+  console.log(`project-cockpit A2 · backfill-refcode v3 [REPORT-ONLY · KHÔNG GHI]\n`);
 
-  // ─── Bảng TRƯỚC ────────────────────────────────────────────────────
-  const beforeCandidate = await prisma.campaign.count({
-    where: { derivedRefCode: null, finalUrls: { not: null } },
-  });
+  // ─── State hiện tại của Campaign.derivedRefCode ────────────────────
   const beforeTotal = await prisma.campaign.count();
   const beforeNull = await prisma.campaign.count({ where: { derivedRefCode: null } });
-  console.log('─── TRƯỚC ─────────────────────────────────');
+  console.log('─── Campaign.derivedRefCode (hiện trạng, chỉ đọc) ─');
   console.log(`  tổng Campaign         : ${beforeTotal}`);
   console.log(`  derivedRefCode = NULL : ${beforeNull}`);
-  console.log(`  candidate (NULL + finalUrls) : ${beforeCandidate}`);
   console.log('');
 
-  if (beforeCandidate === 0) {
-    console.log('Không có candidate để backfill.');
-    return;
-  }
-
-  // Chuẩn bị heuristic map (chỉ load 1 lần).
-  console.log('Đang nạp knownRefsByDomain cho heuristic hạng 3…');
-  const knownRefsByDomain = await loadKnownRefsByDomain();
-  console.log(`  domains có refCode đã biết: ${knownRefsByDomain.size}\n`);
-
-  let scanned = 0;
-  let matched = 0;
-  let matchedDirect = 0;
-  let matchedHeuristic = 0;
-  let updated = 0;
-  let skipped = 0;
-
-  // Cursor pagination via id to avoid OFFSET-drift.
-  let cursorId = 0;
-  while (true) {
-    const batch = await prisma.campaign.findMany({
-      where: {
-        id: { gt: cursorId },
-        derivedRefCode: null,
-        finalUrls: { not: null },
-      },
-      select: { id: true, finalUrls: true },
-      orderBy: { id: 'asc' },
-      take: BATCH_SIZE,
-    });
-    if (batch.length === 0) break;
-
-    for (const row of batch) {
-      scanned++;
-      let rc = parseRefCode(row.finalUrls);
-      let viaHeuristic = false;
-      if (!rc) {
-        const dom = domainOfUrl(row.finalUrls);
-        const known = dom ? knownRefsByDomain.get(dom) : null;
-        if (known && known.size > 0) {
-          rc = parseRefCodeWithHeuristic(row.finalUrls, known);
-          if (rc) viaHeuristic = true;
-        }
-      }
-      if (!rc) {
-        skipped++;
-        continue;
-      }
-      matched++;
-      if (viaHeuristic) matchedHeuristic++; else matchedDirect++;
-      if (!DRY_RUN) {
-        await prisma.campaign.update({
-          where: { id: row.id },
-          data: { derivedRefCode: rc },
-        });
-        updated++;
-      }
-    }
-    cursorId = batch[batch.length - 1].id;
-    process.stdout.write(
-      `  scanned=${scanned}  matched=${matched} (direct=${matchedDirect} heuristic=${matchedHeuristic})  updated=${updated}  skipped=${skipped}\r`,
-    );
-  }
-
-  // ─── Bảng SAU ──────────────────────────────────────────────────────
-  const afterCandidate = await prisma.campaign.count({
-    where: { derivedRefCode: null, finalUrls: { not: null } },
+  // ─── Aggregate ref per CID từ topAds ───────────────────────────────
+  const accounts = await prisma.googleAdsAccount.findMany({
+    where: { topAds: { not: null } },
+    select: { id: true, cid: true, workspaceId: true, topAds: true },
+    orderBy: { id: 'asc' },
   });
-  const afterNull = await prisma.campaign.count({ where: { derivedRefCode: null } });
+  console.log(`Đọc ${accounts.length} CID có topAds NOT NULL.\n`);
+
+  const singleRef = []; // { cid, ws, domain, refCode, accountId }
+  const violations = [];
+  let noPair = 0;
+
+  for (const acc of accounts) {
+    const { pairs } = extractPairsFromTopAds(acc.topAds);
+    if (pairs.length === 0) { noPair++; continue; }
+    if (pairs.length > 1) {
+      violations.push({ cid: acc.cid, ws: acc.workspaceId, pairs });
+      continue;
+    }
+    singleRef.push({
+      cid: acc.cid,
+      ws: acc.workspaceId,
+      domain: pairs[0].domain,
+      refCode: pairs[0].refCode,
+      accountId: acc.id,
+    });
+  }
+
+  // ─── Bảng CID → ref (đầu 60) ───────────────────────────────────────
+  console.log('─── CID có ĐÚNG 1 ref (mẫu, sort theo cid) ───────────────');
+  console.log(`${pad('CID', 16)}${pad('ws', 4)}${pad('domain', 26)}refCode`);
+  for (const r of singleRef.slice(0, 60)) {
+    console.log(pad(r.cid, 16) + pad(r.ws, 4) + pad(r.domain, 26) + r.refCode);
+  }
+  if (singleRef.length > 60) console.log(`  … còn ${singleRef.length - 60} dòng`);
+
+  // ─── D3 vi phạm ────────────────────────────────────────────────────
+  console.log('\n─── 🟥 D3 · CID có ≥2 (domain, refCode) ──────────────────');
+  if (violations.length === 0) console.log('  (không thấy)');
+  for (const v of violations) {
+    console.log(`  ${v.cid}  ws=${v.ws}  pairs=[${v.pairs.map((p) => p.domain + '|' + p.refCode).join(' ; ')}]`);
+  }
+
+  // ─── Đối chiếu với AffiliateOffer con (nếu có) ────────────────────
+  // Cho từng CID single-ref, kiểm xem con `(ws, domain, refCode)` đã có
+  // chưa. Chỉ báo cáo, không ghi.
+  let alreadyResolvable = 0;
+  let missingChild = 0;
+  let missingParent = 0;
+  for (const r of singleRef) {
+    const child = await prisma.affiliateOffer.findFirst({
+      where: {
+        workspaceId: r.ws,
+        landingDomain: { equals: r.domain, mode: 'insensitive' },
+        refCode: r.refCode,
+        parentOfferId: { not: null },
+      },
+      select: { id: true },
+    });
+    if (child) { alreadyResolvable++; continue; }
+    const parent = await prisma.affiliateOffer.findFirst({
+      where: {
+        workspaceId: r.ws,
+        landingDomain: { equals: r.domain, mode: 'insensitive' },
+        parentOfferId: null,
+      },
+      select: { id: true },
+    });
+    if (parent) missingChild++;
+    else missingParent++;
+  }
+
+  // ─── Tổng kết ─────────────────────────────────────────────────────
   const elapsed = ((Date.now() - startMs) / 1000).toFixed(1);
-  console.log(`\n\nDone in ${elapsed}s`);
-  console.log('─── SAU ───────────────────────────────────');
-  console.log(`  derivedRefCode = NULL : ${afterNull}  (Δ ${afterNull - beforeNull})`);
-  console.log(`  candidate còn NULL    : ${afterCandidate}  (Δ ${afterCandidate - beforeCandidate})`);
-  console.log('─── SUMMARY ───────────────────────────────');
-  console.log(`  scanned          : ${scanned}`);
-  console.log(`  matched (total)  : ${matched}`);
-  console.log(`    ├─ direct      : ${matchedDirect}  (query param / path)`);
-  console.log(`    └─ heuristic   : ${matchedHeuristic}  (param lạ, giá trị trùng ref biết)`);
-  console.log(`  updated          : ${updated}  ${DRY_RUN ? '(skipped — dry run)' : ''}`);
-  console.log(`  skipped          : ${skipped}  (finalUrls present nhưng không match)`);
+  console.log(`\nDone in ${elapsed}s\n`);
+  console.log('─── SUMMARY (CID breakdown) ───────────────');
+  console.log(`  CID có ĐÚNG 1 pair                   : ${singleRef.length}`);
+  console.log(`    ├─ đã có con AffiliateOffer        : ${alreadyResolvable}   ← backfill-affiliate-offer-id resolve được`);
+  console.log(`    ├─ có cha, thiếu con               : ${missingChild}   ← backfill-affiliate-offer-id tự tạo con`);
+  console.log(`    └─ thiếu cha (MISSING_PARENT)      : ${missingParent}   ← Jason vào UI /affiliate thêm`);
+  console.log(`  CID D3 vi phạm (>1 pair)             : ${violations.length}`);
+  console.log(`  CID 0 pair (topAds không ra ref)     : ${noPair}`);
+  console.log('');
+  console.log('─── ⚠ SCRIPT NÀY KHÔNG GHI ─────────────────');
+  console.log('  Nếu muốn set affiliateOfferId cho CID → chạy backfill-affiliate-offer-id.mjs.');
+  console.log('  Campaign.derivedRefCode CỐ Ý KHÔNG được ghi ở A2 — xem docstring đầu file.');
 }
 
 main()
   .then(async () => { await prisma.$disconnect(); })
   .catch(async (err) => {
-    console.error('BACKFILL FAILED:', err);
+    console.error('REPORT FAILED:', err);
     await prisma.$disconnect();
     process.exit(1);
   });

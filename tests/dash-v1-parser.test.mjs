@@ -105,27 +105,163 @@ console.log('\n▶ 0. SOURCE AUTHENTICITY · so mirror với src/lib/dashboard/s
       bad('source thiếu `export function parseRefCodeWithHeuristic(` — hạng 3 chưa ship');
     else ok('source có `parseRefCodeWithHeuristic` (hạng 3)');
 
-    // ─── §0-b · MÁY NỐI cho mirror trong scripts/ (thêm 2026-08-10) ────────
-    // `scripts/backfill-refcode.mjs:33` có bản chép tay REF_PARAM_KEYS. Trước
-    // 10/08 bản đó KHÔNG có test nào ghim ⇒ mirror không guard, drift âm thầm.
-    // Nó không phải chuyện nội bộ của một script: Dockerfile runner KHÔNG copy
-    // `src/` (chỉ .next/public/node_modules/package.json/prisma/scripts), nên
-    // TRONG CONTAINER đó là nơi DUY NHẤT còn REF_PARAM_KEYS dạng text —
-    // `scripts/recon-ref-from-topads.mjs` đọc chính nó khi chạy trên prod.
-    // ⇒ Lệch ở đây = script trinh sát dùng danh sách sai mà không ai biết.
-    // Luật: feedback_second_copy_always_drifts — 2 bản thì PHẢI có máy nối.
-    const mirrorPath = resolve(__dirname, '..', 'scripts', 'backfill-refcode.mjs');
-    let mirrorSrc;
-    try { mirrorSrc = readFileSync(mirrorPath, 'utf8'); }
-    catch (e) { bad(`§0-b không đọc được ${mirrorPath} — ${e.message}`); }
-    if (mirrorSrc) {
-      const mm = mirrorSrc.match(/const REF_PARAM_KEYS\s*=\s*\[([\s\S]*?)\];/);
-      if (!mm) bad('§0-b không trích được REF_PARAM_KEYS trong scripts/backfill-refcode.mjs');
+    // ─── §0-b · MỘT MIRROR DUY NHẤT · scripts/lib/topads-ref.mjs ───────────
+    // Bản 10/08 (v2) mirror inline REF_PARAM_KEYS + parser + urls extract
+    // trong 3 script — recon + 2 backfill. Jason review 10/08: mirror lệch
+    // thật ở phần urlsFromTopAds (recon nới `finalUrls`/`final_urls`/
+    // `finalUrl`/`final_url`; backfill chỉ nới `finalUrls`) — đúng lớp lỗi
+    // [[feedback_second_copy_always_drifts]] — REF_PARAM_KEYS được ghim
+    // (§0-b cũ) nhưng phần trích URL KHÔNG được ghim, trôi âm thầm.
+    // ⇒ v3 (10/08 chiều): rút về 1 file `scripts/lib/topads-ref.mjs`, 3
+    //   script IMPORT. §0-b bây giờ ghim TS source ↔ 1 lib mirror duy nhất.
+    const libPath = resolve(__dirname, '..', 'scripts', 'lib', 'topads-ref.mjs');
+    let libSrc;
+    try { libSrc = readFileSync(libPath, 'utf8'); }
+    catch (e) { bad(`§0-b không đọc được ${libPath} — ${e.message} (mất lib)`); }
+    if (libSrc) {
+      const mm = libSrc.match(/export const REF_PARAM_KEYS\s*=\s*\[([\s\S]*?)\];/);
+      if (!mm) bad('§0-b không trích được REF_PARAM_KEYS từ scripts/lib/topads-ref.mjs');
       else {
-        const mirrorKeys = Array.from(mm[1].matchAll(/'([^']+)'/g)).map((x) => x[1]);
-        eq(JSON.stringify(mirrorKeys), JSON.stringify(REF_PARAM_KEYS),
-           '§0-b scripts/backfill-refcode.mjs REF_PARAM_KEYS khớp source (đúng thứ tự)');
+        const libKeys = Array.from(mm[1].matchAll(/'([^']+)'/g)).map((x) => x[1]);
+        eq(JSON.stringify(libKeys), JSON.stringify(REF_PARAM_KEYS),
+           '§0-b scripts/lib/topads-ref.mjs REF_PARAM_KEYS khớp source (đúng thứ tự)');
       }
+      // Lib phải export cả bộ hàm mà 3 script dựa vào.
+      const mustExport = ['REF_PARAM_KEYS', 'parseRefCode', 'normDomain', 'urlsFromTopAds', 'extractPairsFromTopAds'];
+      for (const name of mustExport) {
+        const re = new RegExp(`export\\s+(function|const)\\s+${name}\\b`);
+        if (!re.test(libSrc)) bad(`§0-b lib THIẾU export \`${name}\` — 3 script sẽ đứt import`);
+        else ok(`§0-b lib có export \`${name}\``);
+      }
+      // Lib PHẢI nới cả 4 form: finalUrls/final_urls (array) + finalUrl/final_url (single).
+      // Nếu ai đó "gọn lại" bỏ 3 form thì recon/backfill sẽ hẹp hơn A2-0.
+      // 🟥 Regex CHẶT: yêu cầu `= ad.finalUrls ?? ad.final_urls` (có `=`) —
+      //    docstring "recon: ad.finalUrls ?? ad.final_urls" không có `=` nên
+      //    không rơi vào false-positive. Ca thật: đột biến B (10/08 v3).
+      if (!/=\s*ad\.finalUrls\s*\?\?\s*ad\.final_urls/.test(libSrc))
+        bad('§0-b lib THIẾU `= ad.finalUrls ?? ad.final_urls` trong code (nới array)');
+      else ok('§0-b lib có `= ad.finalUrls ?? ad.final_urls` (nới array)');
+      if (!/=\s*ad\.finalUrl\s*\?\?\s*ad\.final_url/.test(libSrc))
+        bad('§0-b lib THIẾU `= ad.finalUrl ?? ad.final_url` trong code (nới single)');
+      else ok('§0-b lib có `= ad.finalUrl ?? ad.final_url` (nới single)');
+    }
+
+    // ─── §0-b-2 · 3 script IMPORT từ lib · KHÔNG mirror inline ────────────
+    // Nếu có 1 script chép REF_PARAM_KEYS lại inline (bằng bất kỳ hình thức
+    // `const REF_PARAM_KEYS = [ ... ];`) hoặc quên `import ... from './lib/
+    // topads-ref.mjs'` → luật máy nối vỡ, quay lại kịch bản drift âm thầm.
+    const consumers = [
+      'scripts/recon-ref-from-topads.mjs',
+      'scripts/backfill-refcode.mjs',
+      'scripts/backfill-affiliate-offer-id.mjs',
+    ];
+    for (const rel of consumers) {
+      const p = resolve(__dirname, '..', ...rel.split('/'));
+      let src2;
+      try { src2 = readFileSync(p, 'utf8'); }
+      catch (e) { bad(`§0-b-2 không đọc được ${p} — ${e.message}`); continue; }
+      // (i) PHẢI import từ ./lib/topads-ref.mjs
+      if (!/from\s+['"]\.\/lib\/topads-ref\.mjs['"]/.test(src2))
+        bad(`§0-b-2 ${rel} KHÔNG import từ './lib/topads-ref.mjs' — bị drift lại inline?`);
+      else ok(`§0-b-2 ${rel} import từ './lib/topads-ref.mjs'`);
+      // (ii) CẤM mirror inline `const REF_PARAM_KEYS = [ ... ];` hoặc export.
+      if (/(?:^|\n)\s*(?:export\s+)?const\s+REF_PARAM_KEYS\s*=\s*\[/.test(src2))
+        bad(`§0-b-2 ${rel} còn mirror inline REF_PARAM_KEYS — vi phạm luật MỘT NGUỒN`);
+      else ok(`§0-b-2 ${rel} KHÔNG mirror inline REF_PARAM_KEYS`);
+      // (iii) CẤM khai lại `function parseRefCode(` (phải dùng của lib).
+      if (/(?:^|\n)\s*function\s+parseRefCode\s*\(/.test(src2))
+        bad(`§0-b-2 ${rel} khai lại \`function parseRefCode(\` — phải import từ lib`);
+      else ok(`§0-b-2 ${rel} KHÔNG khai lại function parseRefCode`);
+    }
+
+    // ─── §0-c · offer-id · ràng buộc riêng ────────────────────────────────
+    // A2 (2026-08-10) đã sửa 2 lớp lỗi:
+    //   (i) v1 đọc `Campaign.finalUrls` (rỗng theo thiết kế CampaignService.
+    //       List) thay vì `GoogleAdsAccount.topAds`.
+    //   (ii) v1 resolve `(workspaceId, refCode)` — thiếu `landingDomain`.
+    // Guard này bắt drift NGƯỢC.
+    const offerIdPath = resolve(__dirname, '..', 'scripts', 'backfill-affiliate-offer-id.mjs');
+    let offerIdSrc;
+    try { offerIdSrc = readFileSync(offerIdPath, 'utf8'); }
+    catch (e) { bad(`§0-c không đọc được ${offerIdPath} — ${e.message}`); }
+    if (offerIdSrc) {
+      // (i) PHẢI đọc topAds trong WHERE của googleAdsAccount.findMany — ghim CHẶT.
+      if (!/googleAdsAccount\.findMany\s*\(\s*\{\s*where:\s*\{\s*topAds:\s*\{\s*not:\s*null\s*\}/.test(offerIdSrc))
+        bad('§0-c offer-id KHÔNG có `googleAdsAccount.findMany({where:{topAds:{not:null}}})` — nguồn SAI');
+      else ok('§0-c offer-id: findMany WHERE topAds NOT NULL (nguồn ĐÚNG)');
+      // Cấm findMany với WHERE finalUrls (nguồn v1 rỗng, hoặc cột phái sinh).
+      if (/findMany\s*\(\s*\{\s*where:\s*\{\s*finalUrls:/.test(offerIdSrc))
+        bad('§0-c offer-id có findMany WHERE finalUrls — nguồn SAI (v1 drift)');
+      else ok('§0-c offer-id KHÔNG có findMany WHERE finalUrls');
+
+      // (ii) PHẢI resolve triple (workspaceId, landingDomain, refCode).
+      const childFind = offerIdSrc.match(
+        /affiliateOffer\.findFirst[\s\S]{0,400}?parentOfferId:\s*\{\s*not:\s*null\s*\}/,
+      );
+      if (!childFind) bad('§0-c không tìm thấy child findFirst với parentOfferId NOT NULL');
+      else {
+        const block = childFind[0];
+        if (!/workspaceId:/.test(block)) bad('§0-c child lookup THIẾU workspaceId');
+        else if (!/landingDomain:/.test(block)) bad('§0-c child lookup THIẾU landingDomain (khoá triple hỏng)');
+        else if (!/refCode:/.test(block)) bad('§0-c child lookup THIẾU refCode');
+        else ok('§0-c child lookup có đủ triple (workspaceId, landingDomain, refCode)');
+      }
+
+      // Cấm tự tạo cha (Jason chốt A2 câu 1). Cha chỉ được LOOKUP.
+      const createBlocks = [...offerIdSrc.matchAll(/affiliateOffer\.create\s*\(\s*\{[\s\S]{0,600}?\}\s*\)/g)];
+      let parentCreateFound = false;
+      for (const b of createBlocks) {
+        if (/parentOfferId:\s*(null|undefined)/.test(b[0]) && !/parentOfferId:\s*parent\.id/.test(b[0])) {
+          parentCreateFound = true;
+          break;
+        }
+      }
+      if (parentCreateFound) bad('§0-c offer-id TỰ TẠO CHA (parentOfferId: null) — vi phạm A2 câu 1');
+      else ok('§0-c offer-id KHÔNG tạo cha (chỉ CREATE con với parentOfferId: parent.id)');
+    }
+
+    // ─── §0-c-2 · refcode · REPORT-ONLY, KHÔNG ghi ─────────────────────────
+    // Jason review 10/08 C1: v2 đề xuất updateMany(Campaign SET derivedRefCode
+    // = ref) sẽ làm guard INV-1 của DATA_CONTRACT §1 vô hiệu (cùng nguồn
+    // topAds cho cả 2 vế). ⇒ v3 GIỮ chế độ báo cáo. Guard bắt drift ngược:
+    // ai đó thêm lại updateMany/update với derivedRefCode → ĐỎ.
+    const refcodePath = resolve(__dirname, '..', 'scripts', 'backfill-refcode.mjs');
+    let refcodeSrc;
+    try { refcodeSrc = readFileSync(refcodePath, 'utf8'); }
+    catch (e) { bad(`§0-c-2 không đọc được ${refcodePath} — ${e.message}`); }
+    if (refcodeSrc) {
+      // Cấm mọi write vào Campaign.derivedRefCode.
+      if (/campaign\.updateMany\s*\(\s*\{[\s\S]{0,500}?derivedRefCode/.test(refcodeSrc))
+        bad('§0-c-2 refcode có `campaign.updateMany(... derivedRefCode ...)` — GHI CẤM (C1)');
+      else ok('§0-c-2 refcode KHÔNG có updateMany derivedRefCode');
+      if (/campaign\.update\s*\(\s*\{[\s\S]{0,500}?data:[\s\S]{0,300}?derivedRefCode/.test(refcodeSrc))
+        bad('§0-c-2 refcode có `campaign.update(... data.derivedRefCode ...)` — GHI CẤM (C1)');
+      else ok('§0-c-2 refcode KHÔNG có update.data.derivedRefCode');
+      if (/data:\s*\{[\s\S]{0,300}?derivedRefCode:/.test(refcodeSrc))
+        bad('§0-c-2 refcode có `data: {... derivedRefCode: ...}` — GHI CẤM (C1)');
+      else ok('§0-c-2 refcode KHÔNG có data.derivedRefCode');
+      // Cấm cả recon-only script đụng vào derivedRefCode dạng ghi. Chỉ SELECT/
+      // READ được phép. Read gián tiếp qua `select: { derivedRefCode: true }`
+      // là hiếm ở đây và không nguy hiểm — nhưng để chắc, ghim thêm rằng
+      // KHÔNG có `derivedRefCode:` bên ngoài select block. Skip vì read benign.
+
+      // Report path phải hiện thị REPORT-ONLY để người vận hành không nhầm.
+      if (!/REPORT-ONLY|KHÔNG GHI|report[-_ ]only/i.test(refcodeSrc))
+        bad('§0-c-2 refcode script không tự tuyên `REPORT-ONLY` trong banner/docstring');
+      else ok('§0-c-2 refcode tự tuyên REPORT-ONLY');
+    }
+
+    // ─── §0-c-3 · recon · giữ CHỈ ĐỌC + không mirror ───────────────────────
+    const reconPath = resolve(__dirname, '..', 'scripts', 'recon-ref-from-topads.mjs');
+    let reconSrc;
+    try { reconSrc = readFileSync(reconPath, 'utf8'); }
+    catch (e) { bad(`§0-c-3 không đọc được ${reconPath} — ${e.message}`); }
+    if (reconSrc) {
+      // Recon phải KHÔNG có bất kỳ write nào — chỉ SELECT/findMany.
+      if (/\.(create|update|updateMany|upsert|delete|deleteMany)\s*\(/.test(reconSrc))
+        bad('§0-c-3 recon có lệnh WRITE (create/update/upsert/delete) — vi phạm CHỈ ĐỌC');
+      else ok('§0-c-3 recon KHÔNG có lệnh write (chỉ đọc)');
+      // Recon phải import từ lib (đã check ở §0-b-2, ghi lại tường minh ở đây).
     }
   }
 }

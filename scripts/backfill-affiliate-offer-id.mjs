@@ -1,33 +1,49 @@
-// project-cockpit Phase A (2026-08-09) · One-shot backfill
-// GoogleAdsAccount.affiliateOfferId theo INV-1 (1 CID = 1 refCode).
+// project-cockpit Phase A2 (2026-08-10 · v3) — nguồn TOPADS, import từ lib.
 //
-// DATA_CONTRACT §7 bước 6:
-//   Với mỗi CID, lấy refCode từ campaign của nó (Campaign.derivedRefCode).
-//   - CID có >1 refCode DISTINCT → BỎ QUA + ghi vào file báo cáo
-//     (vi phạm INV-1, người vận hành xử tay, KHÔNG tự pro-rata).
-//   - CID không có ref → để null.
-//   - CID có đúng 1 ref → resolve về AffiliateOffer con (parentOfferId IS NOT
-//     NULL) khớp (workspaceId, refCode) — nếu không tìm thấy hàng con thì cũng
-//     ghi vào báo cáo và bỏ qua (không tạo mới).
+// 🟥 v1 (2026-08-09) đọc `Campaign.derivedRefCode` — SAI CỘT NGUỒN.
+//    `Campaign.finalUrls` rỗng theo thiết kế CampaignService.List; URL thật
+//    ở `GoogleAdsAccount.topAds`. PLAN §Phase C 10/08 chốt điều này.
+// 🟥 v1 cũng resolve `(workspaceId, refCode)` — SAI KHOÁ. Số đo A2-0
+//    chứng minh `floridaagent` xuất hiện ở everbee.io + vozo.ai,
+//    `DONMCCLISH` ở keychron.com + colisnpai.com ⇒ 21 CID sẽ rơi vào
+//    `multiple_domains_same_ref`. Khoá đúng = triple `(workspaceId,
+//    landingDomain, refCode)` — Jason chốt 10/08.
+// 🟥 v2 mirror inline REF_PARAM_KEYS + parser + normDomain + extractPairs.
+//    Bản v3 (10/08) tách về `scripts/lib/topads-ref.mjs` — 1 nguồn, 3 script
+//    import, chấm dứt drift âm thầm (bug C2 Jason review 10/08: recon nới
+//    `final_urls`/`finalUrl`/`final_url` mà backfill KHÔNG nới).
 //
-// Điều kiện tiên quyết:
+// Logic v3:
+//   1) Với mỗi CID có topAds NOT NULL:
+//        - extractPairsFromTopAds(topAds) → distinct [{domain, refCode}]
+//   2) Case A · CID 0 pair → skip, KHÔNG report
+//   3) Case B · CID có ĐÚNG 1 pair (domain, refCode):
+//        a) Cha `(ws, domain) parentOfferId IS NULL` KHÔNG có →
+//             skip + report `MISSING_PARENT_PROJECT` (Jason vào UI /affiliate
+//             thêm dự án cha, chạy lại backfill sẽ auto resolve)
+//        b) Cha có, con `(ws, domain, refCode) parentOfferId IS NOT NULL`
+//           KHÔNG có → CREATE con (tự sinh, Jason chốt A2 câu 1) +
+//           UPDATE CID.affiliateOfferId = con.id
+//        c) Cha + con có → UPDATE CID.affiliateOfferId = con.id
+//   4) Case C · CID có >1 pair (INV-1 vi phạm, D3):
+//        → skip + report `INV1_VIOLATION`, CID.affiliateOfferId = NULL
+//        (KHÔNG tự pro-rata; DATA_CONTRACT §1 + PLAN R1)
+//
+// Tiên quyết:
 //   - Migration 20260809000000_cockpit_a_project_schema đã apply.
-//   - Backfill refCode (scripts/backfill-refcode.mjs) chạy TRƯỚC — vì script
-//     này chỉ đọc Campaign.derivedRefCode, không tự parse (đảm bảo thứ tự
-//     5 → 6 theo DATA_CONTRACT §7).
 //
 // Usage:
 //   docker exec luckycrm_web node scripts/backfill-affiliate-offer-id.mjs --dry-run
 //   docker exec luckycrm_web node scripts/backfill-affiliate-offer-id.mjs
 //
-// Output báo cáo:
-//   scripts/reports/inv1-violations-<timestamp>.csv
-//   (mỗi dòng: cid, workspaceId, so_ref, refCodes)
+// Report: scripts/reports/inv1-violations-<timestamp>.csv
+//   kind, cid, workspaceId, domain, refCode, so_pair, pairs, reason
 
-import { PrismaClient, Prisma } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { extractPairsFromTopAds } from './lib/topads-ref.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -35,142 +51,171 @@ const prisma = new PrismaClient();
 const args = process.argv.slice(2);
 const DRY_RUN = args.includes('--dry-run');
 
-// Report directory (tách khỏi src/, không nằm trong repo tracked mặc định).
 const REPORT_DIR = resolve(__dirname, 'reports');
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const REPORT_PATH = resolve(REPORT_DIR, `inv1-violations-${stamp}.csv`);
 
 async function main() {
-  console.log(`project-cockpit A · backfill affiliateOfferId ${DRY_RUN ? '[DRY RUN]' : '[LIVE]'}\n`);
+  console.log(`project-cockpit A2 · backfill affiliateOfferId v3 ${DRY_RUN ? '[DRY RUN]' : '[LIVE]'}\n`);
 
-  // ─── Bảng TRƯỚC ────────────────────────────────────────────────────
+  // ─── TRƯỚC ─────────────────────────────────────────────────────────
   const totalCids = await prisma.googleAdsAccount.count();
   const beforeSet = await prisma.googleAdsAccount.count({ where: { affiliateOfferId: { not: null } } });
   const beforeNull = totalCids - beforeSet;
+  const totalOffers = await prisma.affiliateOffer.count();
+  const totalParents = await prisma.affiliateOffer.count({ where: { parentOfferId: null } });
+  const totalChildren = totalOffers - totalParents;
   console.log('─── TRƯỚC ─────────────────────────────────');
   console.log(`  tổng CID                  : ${totalCids}`);
   console.log(`  affiliateOfferId đã set   : ${beforeSet}`);
   console.log(`  affiliateOfferId = NULL   : ${beforeNull}`);
+  console.log(`  AffiliateOffer tổng       : ${totalOffers} (cha ${totalParents} + con ${totalChildren})`);
   console.log('');
 
-  // ─── Aggregate refCode từ Campaign theo CID ────────────────────────
-  // Chỉ xét CID có ít nhất một campaign có derivedRefCode NOT NULL.
-  // Cấu trúc: raw SQL để lấy Set(refCodes) per (accountId, workspaceId).
-  const rows = await prisma.$queryRaw`
-    SELECT a."id"          AS "accountId",
-           a."cid"         AS cid,
-           a."workspaceId" AS "workspaceId",
-           ARRAY_AGG(DISTINCT c."derivedRefCode") AS "refCodes"
-    FROM "GoogleAdsAccount" a
-    JOIN "Campaign" c ON c."accountId" = a."id"
-    WHERE c."derivedRefCode" IS NOT NULL
-    GROUP BY a."id", a."cid", a."workspaceId"
-  `;
+  // ─── Đọc topAds cho MỌI CID ────────────────────────────────────────
+  const accounts = await prisma.googleAdsAccount.findMany({
+    where: { topAds: { not: null } },
+    select: { id: true, cid: true, workspaceId: true, topAds: true },
+  });
+  console.log(`Đọc ${accounts.length} CID có topAds NOT NULL. (${totalCids - accounts.length} CID không có topAds — sẽ giữ affiliateOfferId=NULL, không report.)\n`);
 
-  const violations = []; // [{cid, workspaceId, so_ref, refCodes}]
-  const singleRefRows = []; // [{accountId, workspaceId, refCode}]
-  const unresolvedRows = []; // [{cid, workspaceId, refCode, reason}]
+  const violations = []; // Case C · D3
+  const missingParent = []; // Case B-a
+  const willResolve = []; // Case B-b/c → sẽ ghi
+  let noPair = 0;
 
-  for (const r of rows) {
-    const refs = (r.refCodes || []).filter((x) => x != null);
-    if (refs.length === 0) continue;
-    if (refs.length > 1) {
+  for (const acc of accounts) {
+    const { pairs } = extractPairsFromTopAds(acc.topAds);
+    if (pairs.length === 0) { noPair++; continue; }
+    if (pairs.length > 1) {
       violations.push({
-        cid: r.cid,
-        workspaceId: r.workspaceId,
-        so_ref: refs.length,
-        refCodes: refs.join('|'),
+        cid: acc.cid,
+        workspaceId: acc.workspaceId,
+        so_pair: pairs.length,
+        pairs: pairs.map((p) => `${p.domain}|${p.refCode}`).join(' ; '),
       });
       continue;
     }
-    singleRefRows.push({ accountId: r.accountId, cid: r.cid, workspaceId: r.workspaceId, refCode: refs[0] });
+    willResolve.push({ accountId: acc.id, cid: acc.cid, workspaceId: acc.workspaceId, domain: pairs[0].domain, refCode: pairs[0].refCode });
   }
 
-  console.log(`Aggregate xong: ${rows.length} CID có ít nhất 1 campaign có refCode`);
-  console.log(`  đúng 1 ref  : ${singleRefRows.length}`);
-  console.log(`  >1 ref (INV-1 vi phạm) : ${violations.length}`);
+  console.log(`Aggregate xong:`);
+  console.log(`  đúng 1 pair (chờ resolve): ${willResolve.length}`);
+  console.log(`  >1 pair (INV-1 vi phạm)  : ${violations.length}`);
+  console.log(`  0 pair (topAds không ref): ${noPair}`);
   console.log('');
 
-  // ─── Resolve refCode → AffiliateOffer (con) id ─────────────────────
-  // Ref-level = AffiliateOffer có parentOfferId IS NOT NULL, khớp
-  // (workspaceId, refCode). Nếu có nhiều hàng khớp — không thể xảy ra do
-  // @@unique([workspaceId, landingDomain, refCode]) — nhưng thủ vẫn phòng.
+  // ─── Resolve từng CID theo triple (ws, domain, refCode) ───────────
   let updated = 0;
-  let unresolved = 0;
-  for (const row of singleRefRows) {
-    const candidates = await prisma.affiliateOffer.findMany({
+  let childCreated = 0;
+  for (const row of willResolve) {
+    // Cha: (ws, LOWER(domain)) WHERE parentOfferId IS NULL (partial unique · 10/08).
+    // Dùng insensitive match để phòng cha có case khác (dù import đã lowercase).
+    const parent = await prisma.affiliateOffer.findFirst({
       where: {
         workspaceId: row.workspaceId,
+        landingDomain: { equals: row.domain, mode: 'insensitive' },
+        parentOfferId: null,
+      },
+      select: { id: true, offerName: true, landingDomain: true, payoutModel: true, defaultCurrency: true },
+    });
+    if (!parent) {
+      missingParent.push({
+        cid: row.cid,
+        workspaceId: row.workspaceId,
+        domain: row.domain,
+        refCode: row.refCode,
+      });
+      continue;
+    }
+
+    // Con: (ws, LOWER(domain), refCode) WHERE parentOfferId IS NOT NULL.
+    let child = await prisma.affiliateOffer.findFirst({
+      where: {
+        workspaceId: row.workspaceId,
+        landingDomain: { equals: row.domain, mode: 'insensitive' },
         refCode: row.refCode,
         parentOfferId: { not: null },
       },
-      select: { id: true, landingDomain: true },
+      select: { id: true },
     });
-    if (candidates.length === 0) {
-      unresolved++;
-      unresolvedRows.push({
-        cid: row.cid,
-        workspaceId: row.workspaceId,
-        refCode: row.refCode,
-        reason: 'no_ref_row_for_workspace',
-      });
-      continue;
+
+    if (!child) {
+      // Tự sinh con — Jason chốt A2 câu 1 (2026-08-10). Con giữ cùng
+      // landingDomain + payoutModel + defaultCurrency với cha; refCode
+      // và parentOfferId là mới. Các cột nghiên cứu (searchedAt/niche/…)
+      // NULL — nếu app cần thì đi qua cha (parentOfferId join).
+      if (!DRY_RUN) {
+        child = await prisma.affiliateOffer.create({
+          data: {
+            workspaceId: row.workspaceId,
+            offerName: `${parent.offerName} · ref: ${row.refCode}`,
+            landingDomain: parent.landingDomain,
+            refCode: row.refCode,
+            parentOfferId: parent.id,
+            payoutModel: parent.payoutModel,
+            defaultCurrency: parent.defaultCurrency,
+          },
+          select: { id: true },
+        });
+        childCreated++;
+      } else {
+        child = { id: 0 }; // dry-run placeholder — không update thật
+        childCreated++;
+      }
     }
-    if (candidates.length > 1) {
-      // Nhiều domain cùng refCode trong 1 workspace — cần xử tay.
-      unresolved++;
-      unresolvedRows.push({
-        cid: row.cid,
-        workspaceId: row.workspaceId,
-        refCode: row.refCode,
-        reason: `multiple_domains_same_ref:${candidates.map((c) => c.landingDomain).join('|')}`,
-      });
-      continue;
-    }
-    if (!DRY_RUN) {
+
+    if (!DRY_RUN && child.id > 0) {
       await prisma.googleAdsAccount.update({
         where: { id: row.accountId },
-        data: { affiliateOfferId: candidates[0].id },
+        data: { affiliateOfferId: child.id },
       });
+      updated++;
+    } else if (DRY_RUN) {
+      updated++; // đếm dry-run
     }
-    updated++;
   }
 
-  // ─── Bảng SAU ──────────────────────────────────────────────────────
+  // ─── SAU ───────────────────────────────────────────────────────────
   const afterSet = await prisma.googleAdsAccount.count({ where: { affiliateOfferId: { not: null } } });
   const afterNull = totalCids - afterSet;
+  const afterChildren = await prisma.affiliateOffer.count({ where: { parentOfferId: { not: null } } });
   console.log('─── SAU ───────────────────────────────────');
   console.log(`  affiliateOfferId đã set   : ${afterSet}  (Δ ${afterSet - beforeSet})`);
   console.log(`  affiliateOfferId = NULL   : ${afterNull}  (Δ ${afterNull - beforeNull})`);
+  console.log(`  AffiliateOffer con        : ${afterChildren}  (Δ ${afterChildren - totalChildren})`);
   console.log('─── SUMMARY ───────────────────────────────');
-  console.log(`  updated (đúng 1 ref, resolve OK)     : ${updated}  ${DRY_RUN ? '(dry-run, không ghi)' : ''}`);
-  console.log(`  unresolved (không match AffiliateOffer con) : ${unresolved}`);
-  console.log(`  INV-1 vi phạm (bỏ qua)               : ${violations.length}`);
+  console.log(`  resolved (updated CID)              : ${updated}  ${DRY_RUN ? '(dry-run, không ghi)' : ''}`);
+  console.log(`  child rows created                  : ${childCreated}  ${DRY_RUN ? '(dry-run)' : ''}`);
+  console.log(`  missing parent (Jason cần thêm cha) : ${missingParent.length}`);
+  console.log(`  INV-1 violation (D3, bỏ qua)        : ${violations.length}`);
+  console.log(`  0 pair (skip, không report)         : ${noPair}`);
   console.log('');
 
-  // ─── Xuất báo cáo ──────────────────────────────────────────────────
-  if (violations.length > 0 || unresolvedRows.length > 0) {
+  // ─── Xuất báo cáo ─────────────────────────────────────────────────
+  if (violations.length > 0 || missingParent.length > 0) {
     if (!existsSync(REPORT_DIR)) mkdirSync(REPORT_DIR, { recursive: true });
     const lines = [];
-    lines.push('kind,cid,workspaceId,so_ref,refCodes,reason');
+    lines.push('kind,cid,workspaceId,domain,refCode,so_pair,pairs,reason');
     for (const v of violations) {
-      lines.push(`INV1_VIOLATION,${csv(v.cid)},${v.workspaceId},${v.so_ref},${csv(v.refCodes)},`);
+      lines.push(`INV1_VIOLATION,${csv(v.cid)},${v.workspaceId},,,${v.so_pair},${csv(v.pairs)},D3 · 1 CID nhiều (domain|refCode)`);
     }
-    for (const u of unresolvedRows) {
-      lines.push(`UNRESOLVED,${csv(u.cid)},${u.workspaceId},1,${csv(u.refCode)},${csv(u.reason)}`);
+    for (const m of missingParent) {
+      lines.push(`MISSING_PARENT_PROJECT,${csv(m.cid)},${m.workspaceId},${csv(m.domain)},${csv(m.refCode)},1,,cha chưa có · UI /affiliate thêm dự án`);
     }
     writeFileSync(REPORT_PATH, lines.join('\n') + '\n', 'utf8');
     console.log(`📄 báo cáo → ${REPORT_PATH}`);
-  } else {
-    console.log('✅ không có vi phạm INV-1 và không có ref không resolve được — kỳ vọng D3.');
+    console.log('   → Jason vào UI /affiliate thêm dự án cha cho các domain MISSING_PARENT_PROJECT, chạy lại backfill.');
+    console.log('   → 3 CID INV1_VIOLATION cần xử tay (KHÔNG tự pro-rata).');
+  } else if (accounts.length > 0) {
+    console.log('✅ Không có MISSING_PARENT / INV-1 violation.');
   }
 
-  // ─── Guard theo DATA_CONTRACT (Jason): vi phạm INV-1 → DỪNG báo cáo ──
-  // Script không tự abort process (idempotent) nhưng exit code khác 0 để
-  // CI/deploy chặn. Test tay có thể inspect file report.
+  // Exit code khác 0 khi có INV1 violation — chặn CI.
+  // MISSING_PARENT KHÔNG chặn (đó là trạng thái đang chờ Jason).
   if (violations.length > 0) {
     console.log('');
-    console.log('🟥 CÓ VI PHẠM INV-1 — chờ Jason quyết. Xem báo cáo. KHÔNG tự pro-rata.');
+    console.log('🟥 CÓ INV-1 VIOLATION — chờ Jason quyết. CẤM pro-rata.');
     process.exitCode = 2;
   }
 }

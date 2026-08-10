@@ -9,7 +9,6 @@
 //   GoogleAdsAccount.topAds         91/155 có nội dung
 //                                   88/155 chứa tham số ref   ← URL THẬT Ở ĐÂY
 //   Mẫu: "finalUrls": ["https://www.everbee.io/?via=floridaagent"]
-//   ⇒ `backfill-refcode.mjs` đang đọc NHẦM CỘT (Campaign.finalUrls).
 //   ⇒ INV-1 = "1 CID phục vụ đúng 1 refCode"; topAds vốn theo TỪNG CID nên nối
 //     thẳng CID → ref được, không cần đi vòng qua Campaign.derivedRefCode.
 //
@@ -17,6 +16,10 @@
 //   1. INV-1 có đứng vững trên dữ liệu THẬT không? (lần backfill trước "0 vi phạm"
 //      là trên tập RỖNG — 0 CID có refCode — nên không chứng minh được gì)
 //   2. Có những cặp (domain, refCode) nào? → đối chiếu cột U "Link Ref" của sheet.
+//
+// 🟥 v3 (2026-08-10) — import từ scripts/lib/topads-ref.mjs. Không còn mirror
+//    inline REF_PARAM_KEYS + parser. Lệch với lib là không tồn tại về mặt
+//    logic — [[feedback_second_copy_always_drifts]].
 //
 // 🟥 GIỚI HẠN PHẢI ĐỌC CÙNG KẾT QUẢ:
 //   `sync-upsert.ts:545` ghi `topAds: jsonStr(item.topAds, 20)` ⇒ CẮT Ở 20 AD/CID.
@@ -31,144 +34,16 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { PrismaClient } from '@prisma/client';
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import {
+  REF_PARAM_KEYS,
+  parseRefCode,
+  normDomain,
+  urlsFromTopAds,
+} from './lib/topads-ref.mjs';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
 const prisma = new PrismaClient();
 const args = process.argv.slice(2);
 const SHOW_ALL = args.includes('--all');
-
-// ─── REF_PARAM_KEYS đọc từ FILE lúc chạy — KHÔNG chép tay ───────────────────
-// Script này CỐ Ý không có bản chép tay của REF_PARAM_KEYS (luật
-// feedback_second_copy_always_drifts). Nó đọc từ file thật, theo thứ tự ưu tiên:
-//
-//   1. src/lib/dashboard/scale-ngang.ts   ← nguồn CHUẨN (chạy local / builder)
-//   2. scripts/backfill-refcode.mjs       ← mirror sẵn có (chạy TRONG CONTAINER)
-//
-// 🟥 Vì sao cần bậc 2: Dockerfile runner KHÔNG copy `src/` (chỉ .next, public,
-//    node_modules, package.json, prisma, scripts, next.config.mjs — dòng 36-42).
-//    Trong container, nơi DUY NHẤT còn REF_PARAM_KEYS dạng text là mirror ở
-//    backfill-refcode.mjs:33.
-// 🟥 Mirror đó được GHIM vào TS source bởi tests/dash-v1-parser.test.mjs §0-b
-//    (thêm 2026-08-10 cùng lúc với script này). Lệch ⇒ CI ĐỎ. Đó là "máy nối"
-//    mà luật đòi khi buộc phải có 2 bản.
-// Không đọc được cả hai ⇒ DỪNG, KHÔNG đoán.
-function loadRefParamKeys() {
-  const candidates = [
-    {
-      path: resolve(__dirname, '..', 'src', 'lib', 'dashboard', 'scale-ngang.ts'),
-      re: /export const REF_PARAM_KEYS\s*=\s*\[([\s\S]*?)\]\s*as const;/,
-      label: 'TS source · src/lib/dashboard/scale-ngang.ts',
-    },
-    {
-      path: resolve(__dirname, 'backfill-refcode.mjs'),
-      re: /const REF_PARAM_KEYS\s*=\s*\[([\s\S]*?)\];/,
-      label: 'mirror · scripts/backfill-refcode.mjs (container không có src/)',
-    },
-  ];
-
-  const tried = [];
-  for (const c of candidates) {
-    let txt;
-    try {
-      txt = readFileSync(c.path, 'utf8');
-    } catch {
-      tried.push(`${c.path} — không đọc được`);
-      continue;
-    }
-    const m = txt.match(c.re);
-    if (!m) {
-      tried.push(`${c.path} — đọc được nhưng KHÔNG trích được REF_PARAM_KEYS (file đổi hình dạng)`);
-      continue;
-    }
-    const keys = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
-    if (keys.length === 0) {
-      tried.push(`${c.path} — trích ra RỖNG`);
-      continue;
-    }
-    return { keys, from: c.label };
-  }
-
-  console.error('\n🟥 KHÔNG lấy được REF_PARAM_KEYS từ bất kỳ nguồn nào.');
-  for (const t of tried) console.error(`   · ${t}`);
-  console.error('   Script này CỐ Ý không có bản chép tay ⇒ DỪNG, không đoán.\n');
-  throw new Error('REF_PARAM_KEYS unavailable');
-}
-
-const { keys: REF_PARAM_KEYS, from: REF_KEYS_SOURCE } = loadRefParamKeys();
-const REF_PARAM_LOWER = new Set(REF_PARAM_KEYS.map((k) => k.toLowerCase()));
-
-// Path patterns — pinned bởi tests/dash-v1-parser.test.mjs §0 (cùng nội dung
-// với scale-ngang.ts PATH_PATTERNS). Chỉ 2 mẫu, ít drift hơn danh sách param.
-const PATH_PATTERNS = [/\/ref\/([^/?#]+)/i, /\/r\/([^/?#]+)/i];
-const REF_CODE_MAX = 64;
-
-function cleanRef(v) {
-  if (typeof v !== 'string') return null;
-  const s = v.trim();
-  if (!s || s.length > REF_CODE_MAX) return null;
-  return s;
-}
-
-function parseRefCodeFromUrl(rawUrl) {
-  if (typeof rawUrl !== 'string' || !rawUrl) return null;
-  let u;
-  try {
-    u = new URL(rawUrl);
-  } catch {
-    return null;
-  }
-  for (const [k, v] of u.searchParams.entries()) {
-    if (REF_PARAM_LOWER.has(k.toLowerCase())) {
-      const rc = cleanRef(v);
-      if (rc) return rc;
-    }
-  }
-  for (const re of PATH_PATTERNS) {
-    const m = u.pathname.match(re);
-    if (m) {
-      const rc = cleanRef(m[1]);
-      if (rc) return rc;
-    }
-  }
-  return null;
-}
-
-function domainOfUrl(rawUrl) {
-  try {
-    return new URL(rawUrl).hostname.toLowerCase().replace(/^www\./, '');
-  } catch {
-    return null;
-  }
-}
-
-// ─── Trích mọi URL trong topAds ────────────────────────────────────────────
-// topAds là String? chứa JSON (sync-upsert.ts:545 jsonStr(item.topAds, 20)).
-// Shape mỗi ad theo parsers/ad.js: { ..., finalUrls: [...] }. Có fallback
-// finalUrl/final_url ở một số bản parser cũ nên gom cả hai.
-function urlsFromTopAds(topAdsRaw) {
-  if (typeof topAdsRaw !== 'string' || !topAdsRaw) return { urls: [], adCount: 0, parseError: null };
-  let parsed;
-  try {
-    parsed = JSON.parse(topAdsRaw);
-  } catch (e) {
-    return { urls: [], adCount: 0, parseError: e.message };
-  }
-  const ads = Array.isArray(parsed) ? parsed : [];
-  const urls = [];
-  for (const ad of ads) {
-    if (!ad || typeof ad !== 'object') continue;
-    const fu = ad.finalUrls ?? ad.final_urls;
-    if (Array.isArray(fu)) {
-      for (const u of fu) if (typeof u === 'string' && u) urls.push(u);
-    }
-    const single = ad.finalUrl ?? ad.final_url;
-    if (typeof single === 'string' && single) urls.push(single);
-  }
-  return { urls, adCount: ads.length, parseError: null };
-}
 
 function pad(s, n) {
   const t = String(s ?? '');
@@ -177,7 +52,7 @@ function pad(s, n) {
 
 async function main() {
   console.log('\nproject-cockpit · A2-0 · TRINH SÁT refCode từ topAds  [CHỈ ĐỌC]');
-  console.log(`REF_PARAM_KEYS lấy từ: ${REF_KEYS_SOURCE}`);
+  console.log(`REF_PARAM_KEYS lấy từ: scripts/lib/topads-ref.mjs`);
   console.log(`  ${REF_PARAM_KEYS.length} khoá — ${REF_PARAM_KEYS.join(', ')}\n`);
 
   const accounts = await prisma.googleAdsAccount.findMany({
@@ -198,9 +73,9 @@ async function main() {
 
     const refs = new Map(); // refCode -> Set(domain)
     for (const u of urls) {
-      const rc = parseRefCodeFromUrl(u);
+      const rc = parseRefCode(u);
       if (!rc) continue;
-      const dom = domainOfUrl(u) || '(?)';
+      const dom = normDomain(u) || '(?)';
       if (!refs.has(rc)) refs.set(rc, new Set());
       refs.get(rc).add(dom);
     }
