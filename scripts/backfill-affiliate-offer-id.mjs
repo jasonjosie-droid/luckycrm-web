@@ -13,6 +13,17 @@
 //    import, chấm dứt drift âm thầm (bug C2 Jason review 10/08: recon nới
 //    `final_urls`/`finalUrl`/`final_url` mà backfill KHÔNG nới).
 //
+// 🟥 A2-3 việc 2 (10/08) — DỌN THÔNG ĐIỆP DỐI:
+//    Bản trước in `✅ Không có MISSING_PARENT / INV-1 violation.` dưới điều
+//    kiện `else if (accounts.length > 0)`. `accounts.length` = số CID lấy về
+//    (155) — KHÔNG phải số CID được đánh giá cho INV-1. Kịch bản 0-CID-có-ref
+//    (mọi CID đều pairs.length===0) VẪN thoả 155 > 0 ⇒ VẪN in ✅ trên tập
+//    RỖNG. Đó là giấy chứng nhận giả — chính xác cái đã lừa 1 vòng cook.
+//    v3.1 canh bằng ĐẠI LƯỢNG ĐÚNG: cỡ mẫu = `willResolve.length +
+//    violations.length` = CID có ≥1 pair. Mẫu=0 → ⚠, không ✅.
+//    Đột biến chứng minh: chạy `node scripts/backfill-affiliate-offer-id.mjs
+//    --self-test` — dán output cả 2 chiều (mẫu=0 → ⚠ · mẫu=85 sạch → ✅ 0/85).
+//
 // Logic v3:
 //   1) Với mỗi CID có topAds NOT NULL:
 //        - extractPairsFromTopAds(topAds) → distinct [{domain, refCode}]
@@ -47,13 +58,91 @@ import { extractPairsFromTopAds } from './lib/topads-ref.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-const prisma = new PrismaClient();
 const args = process.argv.slice(2);
 const DRY_RUN = args.includes('--dry-run');
+const SELF_TEST = args.includes('--self-test');
 
 const REPORT_DIR = resolve(__dirname, 'reports');
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const REPORT_PATH = resolve(REPORT_DIR, `inv1-violations-${stamp}.csv`);
+
+// ─── PURE · evaluateInv1Status ────────────────────────────────────────────
+// Trả về { kind, lines } — không side effect, không đụng DB, chạy được ở
+// --self-test. Luật (A2-3 việc 2, 10/08):
+//   violationsCount>0  || missingParentCount>0 → 'ISSUES' (kèm bullet 2 loại)
+//   sampleSize === 0                            → 'WARN'   (mẫu rỗng, KHÔNG ✅)
+//   sampleSize > 0 && cả 2 = 0                  → 'OK'     (`✅ 0/N vi phạm`)
+// `sampleSize` = số CID có ≥1 pair (được đánh giá cho INV-1), KHÔNG phải
+// số CID lấy về từ DB.
+function evaluateInv1Status({ sampleSize, violationsCount, missingParentCount }) {
+  if (violationsCount > 0 || missingParentCount > 0) {
+    const lines = [];
+    if (missingParentCount > 0) {
+      lines.push(`   → ${missingParentCount} MISSING_PARENT_PROJECT · Jason vào UI /affiliate thêm dự án cha, chạy lại backfill.`);
+    }
+    if (violationsCount > 0) {
+      lines.push(`   → ${violationsCount} CID INV1_VIOLATION cần xử tay (KHÔNG tự pro-rata).`);
+    }
+    return { kind: 'ISSUES', lines };
+  }
+  if (sampleSize === 0) {
+    return {
+      kind: 'WARN',
+      lines: [
+        '⚠ KHÔNG ĐỦ DỮ LIỆU ĐỂ KIỂM (0 CID có refCode được đánh giá cho INV-1)',
+        '  · Kịch bản: topAds trống ở mọi CID, HOẶC topAds có URL nhưng thiếu tham số ref quen thuộc.',
+        '  · Đây KHÔNG phải "đèn xanh" — chưa có đầu vào để kiểm. Xem A2-0 (recon) để chẩn đoán.',
+      ],
+    };
+  }
+  return {
+    kind: 'OK',
+    lines: [`✅ 0/${sampleSize} vi phạm INV-1 · 0 MISSING_PARENT (cỡ mẫu = CID có ≥1 pair).`],
+  };
+}
+
+// ─── --self-test · đột biến chứng minh phép đo BIẾT KÊU ──────────────────
+// Không đụng DB. Chạy: `node scripts/backfill-affiliate-offer-id.mjs --self-test`
+if (SELF_TEST) {
+  console.log('─── SELF-TEST evaluateInv1Status — không đụng DB ────────────');
+  const scenarios = [
+    { name: 'CHIỀU A · mẫu = 0 (đột biến ép mẫu về 0)                       ',
+      input: { sampleSize: 0, violationsCount: 0, missingParentCount: 0 },
+      expectKind: 'WARN' },
+    { name: 'CHIỀU B · mẫu = 85, 0 vi phạm, 0 missing (kỳ vọng ✅ cỡ mẫu)   ',
+      input: { sampleSize: 85, violationsCount: 0, missingParentCount: 0 },
+      expectKind: 'OK' },
+    { name: 'CHIỀU C · mẫu = 85, 3 vi phạm INV-1, 0 missing (kỳ vọng ISSUES)',
+      input: { sampleSize: 85, violationsCount: 3, missingParentCount: 0 },
+      expectKind: 'ISSUES' },
+  ];
+  let fail = 0;
+  for (const sc of scenarios) {
+    const r = evaluateInv1Status(sc.input);
+    const ok = r.kind === sc.expectKind;
+    console.log('');
+    console.log(`${ok ? '✓' : '✗'} ${sc.name}`);
+    console.log(`  input  = ${JSON.stringify(sc.input)}`);
+    console.log(`  kind   = ${r.kind}   (kỳ vọng ${sc.expectKind})`);
+    for (const ln of r.lines) console.log(`  ${ln}`);
+    if (!ok) fail++;
+  }
+  console.log('');
+  // 🟥 Guard chốt: chiều A CẤM ra 'OK' (đó là bug A2-3 việc 2 gốc).
+  const a = evaluateInv1Status({ sampleSize: 0, violationsCount: 0, missingParentCount: 0 });
+  if (a.kind === 'OK') {
+    console.error('🟥 SELF-TEST FAIL — chiều A ra OK (dương giả, bug A2-3 việc 2 quay lại)');
+    process.exit(2);
+  }
+  if (fail > 0) {
+    console.error(`🟥 SELF-TEST FAIL — ${fail}/${scenarios.length} chiều sai kỳ vọng`);
+    process.exit(2);
+  }
+  console.log('✅ SELF-TEST PASS — mẫu=0 ra WARN (không OK), mẫu>0 sạch ra OK có cỡ mẫu.');
+  process.exit(0);
+}
+
+const prisma = new PrismaClient();
 
 async function main() {
   console.log(`project-cockpit A2 · backfill affiliateOfferId v3 ${DRY_RUN ? '[DRY RUN]' : '[LIVE]'}\n`);
@@ -192,7 +281,11 @@ async function main() {
   console.log(`  0 pair (skip, không report)         : ${noPair}`);
   console.log('');
 
-  // ─── Xuất báo cáo ─────────────────────────────────────────────────
+  // ─── Xuất báo cáo + thông điệp trạng thái ─────────────────────────
+  // Cỡ mẫu = CID được đánh giá cho INV-1 = CID có ≥1 pair. accounts.length
+  // (số CID lấy về) là ĐẠI LƯỢNG SAI cho câu "có đầu vào để kiểm không".
+  const sampleSize = willResolve.length + violations.length;
+
   if (violations.length > 0 || missingParent.length > 0) {
     if (!existsSync(REPORT_DIR)) mkdirSync(REPORT_DIR, { recursive: true });
     const lines = [];
@@ -205,10 +298,19 @@ async function main() {
     }
     writeFileSync(REPORT_PATH, lines.join('\n') + '\n', 'utf8');
     console.log(`📄 báo cáo → ${REPORT_PATH}`);
-    console.log('   → Jason vào UI /affiliate thêm dự án cha cho các domain MISSING_PARENT_PROJECT, chạy lại backfill.');
-    console.log('   → 3 CID INV1_VIOLATION cần xử tay (KHÔNG tự pro-rata).');
-  } else if (accounts.length > 0) {
-    console.log('✅ Không có MISSING_PARENT / INV-1 violation.');
+    const status = evaluateInv1Status({
+      sampleSize,
+      violationsCount: violations.length,
+      missingParentCount: missingParent.length,
+    });
+    for (const ln of status.lines) console.log(ln);
+  } else {
+    const status = evaluateInv1Status({
+      sampleSize,
+      violationsCount: 0,
+      missingParentCount: 0,
+    });
+    for (const ln of status.lines) console.log(ln);
   }
 
   // Exit code khác 0 khi có INV1 violation — chặn CI.
