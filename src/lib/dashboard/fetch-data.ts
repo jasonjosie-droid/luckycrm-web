@@ -32,9 +32,16 @@ import {
   earnedMonthOf,
   widenEntryDateRange,
   filterByEarnedMonth,
-  isPendingLikeStatus,
-  isReceivedStatus,
 } from '../analytics/earned-month';
+// R1 (2026-08-10) · commission → USD helpers tách ra module chung để rollup.ts
+// cùng import. Trước R1: hàm inline ở đây, rollup.ts hard-code commissionUsd=0
+// (mắt 4 đường ống rollup). Xem [[project-rollup-pipeline-broken]] +
+// [[second-copy-always-drifts]] (lý do phải tách chứ không chép sang rollup).
+import {
+  commissionRowUsd,
+  commissionRowUsdReceived,
+  commissionRowUsdPending,
+} from '../analytics/commission-usd';
 import {
   DASHBOARD_V1_BROAD_TAG,
   dashboardV1UserTag,
@@ -280,28 +287,16 @@ async function queryCommissionForPeriod(ctx: Ctx, range: TimeframeRange, visible
 
 type CommissionRow = Awaited<ReturnType<typeof queryCommissionForPeriod>>[number];
 
-// Convert commission grossAmount → USD. Only rows with currency='USD' are
-// counted directly; non-USD entries default to 0 for the aggregate because
-// CommissionEntry has no per-row rate column. Doc gap tracked in ship report.
-function commissionRowUsd(r: CommissionRow): number {
-  if ((r.currency || '').toUpperCase() === 'USD') return num(r.grossAmount);
-  return 0;
-}
+// R1 (2026-08-10) · commissionRowUsd/Received/Pending đã CHUYỂN sang
+// `../analytics/commission-usd` (module chung với rollup.ts). KHÔNG khai lại
+// ở đây — luật [[second-copy-always-drifts]]. Import ở đầu file.
 
-// N4 · Two-column revenue helpers.
-//   commissionRowUsdReceived  = row counted only if status = RECEIVED.
-//   commissionRowUsdPending   = row counted if status IN (RECEIVED, PENDING, APPROVED).
-// DECLINED never counted in either.
-function commissionRowUsdReceived(r: CommissionRow): number {
-  return isReceivedStatus(r) ? commissionRowUsd(r) : 0;
-}
-function commissionRowUsdPending(r: CommissionRow): number {
-  return isPendingLikeStatus(r) ? commissionRowUsd(r) : 0;
-}
 // Data-health signal (DR6 · 2026-08-04): row counts as "non-USD unconverted"
 // when it has no gatewayFeeUsd counterpart AND currency is not USD — i.e.
 // its grossAmount contributes 0 to commissionUsd. UI uses this to render
 // an empty-state chip instead of a bare "$0" that reads like a bug.
+// Giữ trong file này (dashboard-specific, rollup không cần) — không mở rộng
+// module commission-usd trước khi có consumer thứ hai.
 function isCommissionNonUsd(r: CommissionRow): boolean {
   return (r.currency || '').toUpperCase() !== 'USD' && r.gatewayFeeUsd == null;
 }

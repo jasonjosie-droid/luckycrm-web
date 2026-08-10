@@ -1,6 +1,7 @@
 import { prisma } from './db';
-import { num } from './format';
+import { num, type Numeric } from './format';
 import { paybackRatio } from './affiliate-kpi';
+import { commissionRowUsdReceived } from './analytics/commission-usd';
 
 // Nightly rollup — pre-aggregate CampaignDailyMetric + CommissionEntry
 // into DailyRollup + DailyRollupByOffer. Speeds up report queries 10-50x.
@@ -19,7 +20,29 @@ export type RollupResult = {
   dailyRollupRows: number;
   offerRollupRows: number;
   errors: string[];
+  // R5 (2026-08-10) — số row bị TÍNH costUsd = 0 do convRateUsd NULL nhưng cost > 0.
+  // Không im lặng cắt: nếu > 0 thì có CID chi tiêu thật đang bị bỏ khỏi tổng USD.
+  // Xem [[project-rollup-pipeline-broken]] mắt 5. Ca C3(a) đã lập luật "đừng cắt
+  // âm thầm" nhưng chỉ áp 1 chỗ — đây là chỗ thứ hai cùng luật.
+  zeroRateSkips: number;
 };
+
+// R5 helper · quy đổi cost sang USD, nhận biết trường hợp convRateUsd NULL/0.
+// Trả 0 usd + increment skip khi rate không có mà cost > 0.
+// TẦNG DƯỚI 1 chỗ (2 vòng bucket dailyBuckets + offerBuckets cùng gọi) — chống
+// mirror console.warn ra nhiều bản (luật [[second-copy-always-drifts]]).
+function convertCostToUsd(cost: number, convRateUsd: unknown, result: RollupResult, ctx: string): number {
+  const rate = num(convRateUsd as Numeric);
+  if (rate > 0) return cost * rate;
+  if (cost > 0) {
+    result.zeroRateSkips++;
+    console.warn(
+      `[rollup] convRateUsd NULL nhưng cost=${cost} > 0 (${ctx}) — costUsd cộng 0. ` +
+      `Nếu skips lớn, chạy backfill convRateUsd hoặc kiểm sync-upsert.`,
+    );
+  }
+  return 0;
+}
 
 function daysAgo(n: number): string {
   return new Date(Date.now() - n * 86400 * 1000).toISOString().slice(0, 10);
@@ -75,7 +98,7 @@ function isClosedDate(dateStr: string, closedYm: Set<string>): boolean {
 
 // Recompute DailyRollup for date range [dateFrom, dateTo].
 export async function rollupDaily(dateFrom: string, dateTo: string): Promise<RollupResult> {
-  const result: RollupResult = { daysProcessed: 0, dailyRollupRows: 0, offerRollupRows: 0, errors: [] };
+  const result: RollupResult = { daysProcessed: 0, dailyRollupRows: 0, offerRollupRows: 0, errors: [], zeroRateSkips: 0 };
 
   const closedYm = await loadClosedYearMonths();
 
@@ -113,6 +136,10 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
         entryDate: true,
         grossAmount: true,
         currency: true,
+        // R1 (2026-08-10) — status cần cho commissionRowUsdReceived (Jason chốt
+        // 2026-08-06 phương án B: DailyRollup*.commissionUsd = RECEIVED-only,
+        // khớp Cash system §5 vì W11 chia commissionUsd cho paymentsTotalUsd).
+        status: true,
         affiliateOfferId: true,
         workspaceId: true,
       },
@@ -160,23 +187,31 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
     b.impressions += Math.round(num(m.impressions));
     const cost = num(m.cost);
     b.cost += cost;
-    b.costUsd += cost * (num(acc.convRateUsd) || 0);
+    b.costUsd += convertCostToUsd(cost, acc.convRateUsd, result, `daily ws=${workspaceId} date=${m.date} cur=${currency}`);
     if (m.campaign.status !== 'PAUSED' && m.campaign.status !== 'REMOVED') {
       b.activeCampaigns.add(m.campaign.id);
     }
   }
 
-  // Fold commissions into daily buckets — group by workspace + date + currency (no profile/employee attribution)
-  const commissionsByDate = new Map<string, { workspaceId: number; date: string; currency: string; amount: number }>();
+  // R1 (2026-08-10) · Aggregate commission → USD theo (workspaceId, date).
+  // Chỉ RECEIVED (Jason chốt phương án B, §4 BILLING_CANON). commissionRowUsdReceived
+  // trả 0 cho non-USD (gap: CommissionEntry không có cột tỷ giá per-row).
+  // Insert bucket riêng "no attribution" (gpmProfileId=null, employeeId=null,
+  // currency='USD') sau vòng insert dailyBuckets — không merge vào ads bucket
+  // vì commission không attribute được employee/profile, gộp vào 1 employee cụ
+  // thể sẽ đếm sai leaderboard.
+  const commissionUsdByWsDate = new Map<string, { workspaceId: number; date: string; commissionUsd: number }>();
   for (const c of commissions) {
+    const usd = commissionRowUsdReceived(c);
+    if (usd === 0) continue;
     const workspaceId = c.workspaceId ?? 0;
-    const key = `${workspaceId}|${c.entryDate}|${c.currency}`;
-    let b = commissionsByDate.get(key);
+    const key = `${workspaceId}|${c.entryDate}`;
+    let b = commissionUsdByWsDate.get(key);
     if (!b) {
-      b = { workspaceId, date: c.entryDate, currency: c.currency, amount: 0 };
-      commissionsByDate.set(key, b);
+      b = { workspaceId, date: c.entryDate, commissionUsd: 0 };
+      commissionUsdByWsDate.set(key, b);
     }
-    b.amount += num(c.grossAmount);
+    b.commissionUsd += usd;
   }
 
   // L-4 F-6 (2026-08-05, N3) · deleteMany was ranged wholesale. Closed periods
@@ -214,6 +249,9 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
           costUsd: b.costUsd,
           activeCampaigns: b.activeCampaigns.size,
           activeAlerts: 0,
+          // commissionAmount + commissionUsd chỉ có trong "commission bucket"
+          // riêng bên dưới (không attribute theo employee/profile). Ads bucket
+          // hard-code 0 để không đếm nhầm ở bucket có employeeId.
           commissionAmount: 0,
           commissionUsd: 0,
         },
@@ -221,6 +259,36 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
       result.dailyRollupRows++;
     } catch (err) {
       result.errors.push(`daily ${b.date} ${b.workspaceId}: ${(err as Error).message}`);
+    }
+  }
+
+  // R1 (2026-08-10) · Insert commission-only DailyRollup bucket (no attribution).
+  // Một hàng per (workspaceId, date) với gpmProfileId=null, employeeId=null,
+  // currency='USD'. commissionUsd = RECEIVED-only theo helper commissionRowUsdReceived.
+  // Trước R1: hard-code 0 (mắt 4 đường ống rollup — xem [[project-rollup-pipeline-broken]]).
+  for (const b of commissionUsdByWsDate.values()) {
+    if (isClosedDate(b.date, closedYm)) continue;
+    try {
+      await prisma.dailyRollup.create({
+        data: {
+          workspaceId: b.workspaceId,
+          date: b.date,
+          gpmProfileId: null,
+          employeeId: null,
+          currency: 'USD',
+          clicks: 0,
+          impressions: 0,
+          cost: 0,
+          costUsd: 0,
+          activeCampaigns: 0,
+          activeAlerts: 0,
+          commissionAmount: 0, // native aggregate không xác định do multi-currency; giữ 0 để không lừa.
+          commissionUsd: b.commissionUsd,
+        },
+      });
+      result.dailyRollupRows++;
+    } catch (err) {
+      result.errors.push(`daily-comm ${b.date} ${b.workspaceId}: ${(err as Error).message}`);
     }
   }
 
@@ -252,7 +320,7 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
     b.clicks += Math.round(num(m.clicks));
     const cost = num(m.cost);
     b.cost += cost;
-    b.costUsd += cost * (num(acc.convRateUsd) || 0);
+    b.costUsd += convertCostToUsd(cost, acc.convRateUsd, result, `offer ws=${workspaceId} date=${m.date} oid=${oid}`);
   }
 
   for (const c of commissions) {
@@ -263,7 +331,13 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
       b = { workspaceId, date: c.entryDate, affiliateOfferId: c.affiliateOfferId, currency: c.currency, clicks: 0, cost: 0, costUsd: 0, commissionAmount: 0, commissionUsd: 0 };
       offerBuckets.set(key, b);
     }
+    // commissionAmount native — mọi status (behavior gốc, không đổi để không phá
+    // consumer strategy-matrix đọc `roi = paybackRatio(commissionAmount, cost)`).
     b.commissionAmount += num(c.grossAmount);
+    // R1 (2026-08-10) · commissionUsd RECEIVED-only theo Jason chốt phương án B
+    // (2026-08-06 §4 BILLING_CANON). Khớp Cash system §5 vì W11 chia commissionUsd
+    // cho paymentsTotalUsd (cash). Trước R1: hard-code 0 — mắt 4 đứt.
+    b.commissionUsd += commissionRowUsdReceived(c);
   }
 
   for (const b of offerBuckets.values()) {
@@ -301,12 +375,25 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
 // so overlapping cron ticks or manual triggers can't race on DELETE+INSERT.
 // Returns a sentinel { skipped: true } when another instance holds the lock.
 export async function rollupRecent(days = ROLLUP_WINDOW_DAYS): Promise<RollupResult | { skipped: true; reason: string }> {
+  return withRollupLock(() => rollupDaily(daysAgo(days), today()));
+}
+
+// R2 (2026-08-10) · Rollup with explicit date range — same lock, same
+// idempotence, chỉ khác cửa sổ. Dùng cho backfill khoảng ngày cụ thể (ví dụ
+// mắt 3 mất 29/07→02/08 vì cron mặc định chỉ phủ 7 ngày gần nhất).
+// Caller phải validate `dateFrom` `dateTo` format YYYY-MM-DD và from ≤ to.
+export async function rollupRange(dateFrom: string, dateTo: string): Promise<RollupResult | { skipped: true; reason: string }> {
+  return withRollupLock(() => rollupDaily(dateFrom, dateTo));
+}
+
+// Internal — acquire lock, run fn, release. Trả sentinel skipped nếu lock bận.
+async function withRollupLock<T>(fn: () => Promise<T>): Promise<T | { skipped: true; reason: string }> {
   const locked = await tryAcquireRollupLock();
   if (!locked) {
     return { skipped: true, reason: 'another rollup instance holds the advisory lock' };
   }
   try {
-    return await rollupDaily(daysAgo(days), today());
+    return await fn();
   } finally {
     await releaseRollupLock();
   }
