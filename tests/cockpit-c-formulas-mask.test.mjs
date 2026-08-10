@@ -144,6 +144,10 @@ assert(!/no per-ref pay decomposition available yet/.test(dashFetchSrc),
 // ─── (0-f) C1 · trong nhánh DETAIL_REF: totalPayUsd = payForRef (số thật) ─
 //     nhưng roi1/pnlUsd KHÔNG nhận payForRef làm đối số (CANON §5/§N6 chống
 //     chéo hệ). Trước fix Jason C1: `roi1(comm, payForRef)` — chéo hệ.
+//     🟥 R vòng SỬA (2026-08-11) — TỬ SỐ đổi tên từ `comm` (RECEIVED-only, vòng
+//     đầu R đặt sai — cash÷accrual) sang `commAccrual` (accrual, cùng hệ mẫu
+//     `r.totalAdsUsd`). Guard cũ ghim `comm` là ghim LUẬT SAI (L4 "guard sai
+//     nguy hiểm hơn không guard"). Update ghim tên đúng.
 const detailRefMatch = dashFetchSrc.match(
   /if \(ctx\.tpMode === 'DETAIL_REF'\) \{[\s\S]*?return \{ mode: 'DETAIL_REF', rows \};[\s\S]*?\}/,
 );
@@ -152,21 +156,25 @@ if (detailRefMatch) {
   const block = detailRefMatch[0];
   assert(/totalPayUsd\s*:\s*payForRef/.test(block),
     '(0-f) DETAIL_REF có `totalPayUsd: payForRef` (số thật · bước 11 giữ)');
-  assert(!/roi1\s*\(\s*comm\s*,\s*payForRef\s*\)/.test(block),
-    '(0-f) DETAIL_REF KHÔNG có `roi1(comm, payForRef)` (chéo hệ · C1 fix)');
-  assert(!/pnlUsd\s*:\s*comm\s*-\s*payForRef/.test(block),
-    '(0-f) DETAIL_REF KHÔNG có `pnlUsd: comm - payForRef` (chéo hệ · C1 fix)');
-  // Positive · roi1 phải dùng r.totalAdsUsd (dồn tích, cùng hệ với comm)
-  assert(/roi1\s*\(\s*comm\s*,\s*r\.totalAdsUsd\s*\)/.test(block),
-    '(0-f) DETAIL_REF có `roi1(comm, r.totalAdsUsd)` (hệ dồn tích · CANON §5)');
-  assert(/pnlUsd\s*:\s*comm\s*-\s*r\.totalAdsUsd/.test(block),
-    '(0-f) DETAIL_REF có `pnlUsd: comm - r.totalAdsUsd` (hệ dồn tích)');
+  // Chéo hệ dạng cũ: mẫu = payForRef (cash). Cấm với BẤT KỲ tử số nào.
+  assert(!/roi1\s*\(\s*\w+\s*,\s*payForRef\s*\)/.test(block),
+    '(0-f) DETAIL_REF KHÔNG có `roi1(<tử>, payForRef)` (chéo hệ · C1 fix)');
+  assert(!/pnlUsd\s*:\s*\w+\s*-\s*payForRef/.test(block),
+    '(0-f) DETAIL_REF KHÔNG có `pnlUsd: <tử> - payForRef` (chéo hệ · C1 fix)');
+  // Positive · roi1/pnl dùng r.totalAdsUsd (accrual, mẫu). Tử phải là commAccrual
+  // — biến accrual sau vòng SỬA R (11/08). Bất biến neo tên biến accrual chính xác.
+  assert(/roi1\s*\(\s*commAccrual\s*,\s*r\.totalAdsUsd\s*\)/.test(block),
+    '(0-f) DETAIL_REF có `roi1(commAccrual, r.totalAdsUsd)` (hệ dồn tích · CANON §5)');
+  assert(/pnlUsd\s*:\s*commAccrual\s*-\s*r\.totalAdsUsd/.test(block),
+    '(0-f) DETAIL_REF có `pnlUsd: commAccrual - r.totalAdsUsd` (hệ dồn tích)');
 }
 
 // ─── (0-i) C1-đối-xứng · nhánh AGGREGATE_DOMAIN cũng phải giữ hệ dồn tích ─
 //     Reviewer đột biến: đổi CẢ HAI dòng của AGGREGATE_DOMAIN sang `pay`
 //     (`roi1(d.comm, pay)` · `pnlUsd: d.comm - pay`) → tái lập chính xác bug
-//     C1 mà 12 assertion (0-f) không thấy (chỉ canh DETAIL_REF). ⇒ Đối xứng:
+//     C1 mà 12 assertion (0-f) không thấy (chỉ canh DETAIL_REF). ⇒ Đối xứng.
+//     🟥 R vòng SỬA: tử số nay là `d.commAccrual` (accrual, không phải `d.comm`
+//     RECEIVED-only).
 const aggMatch = dashFetchSrc.match(
   /const rows = Array\.from\(byDomain\.values\(\)\)[\s\S]*?return \{ mode: 'AGGREGATE_DOMAIN', rows \};/,
 );
@@ -175,15 +183,15 @@ if (aggMatch) {
   const block = aggMatch[0];
   assert(/totalPayUsd\s*:\s*pay/.test(block),
     '(0-i) AGGREGATE_DOMAIN có `totalPayUsd: pay` (số thật · bước 11 giữ)');
-  assert(!/roi1\s*\(\s*d\.comm\s*,\s*pay\s*\)/.test(block),
-    '(0-i) AGGREGATE_DOMAIN KHÔNG có `roi1(d.comm, pay)` (chéo hệ · C1 đối xứng)');
-  assert(!/pnlUsd\s*:\s*d\.comm\s*-\s*pay\b/.test(block),
-    '(0-i) AGGREGATE_DOMAIN KHÔNG có `pnlUsd: d.comm - pay` (chéo hệ · C1 đối xứng)');
-  // Positive · phải dùng d.ads (dồn tích, cùng hệ với d.comm)
-  assert(/roi1\s*\(\s*d\.comm\s*,\s*d\.ads\s*\)/.test(block),
-    '(0-i) AGGREGATE_DOMAIN có `roi1(d.comm, d.ads)` (hệ dồn tích · CANON §5)');
-  assert(/pnlUsd\s*:\s*d\.comm\s*-\s*d\.ads/.test(block),
-    '(0-i) AGGREGATE_DOMAIN có `pnlUsd: d.comm - d.ads` (hệ dồn tích)');
+  assert(!/roi1\s*\(\s*[\w.]+\s*,\s*pay\s*\)/.test(block),
+    '(0-i) AGGREGATE_DOMAIN KHÔNG có `roi1(<tử>, pay)` (chéo hệ · C1 đối xứng)');
+  assert(!/pnlUsd\s*:\s*[\w.]+\s*-\s*pay\b/.test(block),
+    '(0-i) AGGREGATE_DOMAIN KHÔNG có `pnlUsd: <tử> - pay` (chéo hệ · C1 đối xứng)');
+  // Positive · dùng d.ads (accrual, mẫu). Tử là d.commAccrual (accrual sau R11).
+  assert(/roi1\s*\(\s*d\.commAccrual\s*,\s*d\.ads\s*\)/.test(block),
+    '(0-i) AGGREGATE_DOMAIN có `roi1(d.commAccrual, d.ads)` (hệ dồn tích · CANON §5)');
+  assert(/pnlUsd\s*:\s*d\.commAccrual\s*-\s*d\.ads/.test(block),
+    '(0-i) AGGREGATE_DOMAIN có `pnlUsd: d.commAccrual - d.ads` (hệ dồn tích)');
 }
 
 // ─── (0-g) C3(a) · payAccounts chạm trần take → console.warn (không im lặng) ─

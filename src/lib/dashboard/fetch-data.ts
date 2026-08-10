@@ -610,8 +610,11 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
   const rollup = await withTimeoutFallback(
     (tx) => tx.dailyRollupByOffer.findMany({
       where: { ...wsFilter(ctx), date: { gte: startYmd, lte: endYmd } },
+      // R vòng SỬA (2026-08-11) · đọc CẢ HAI cột commission:
+      //   commissionUsd        = cash (RECEIVED) — hiển thị cột "Đã về"
+      //   commissionUsdAccrual = accrual — dùng làm tử số roi1/pnlUsd cùng hệ totalAdsUsd
       select: {
-        affiliateOfferId: true, costUsd: true, commissionUsd: true, roi: true,
+        affiliateOfferId: true, costUsd: true, commissionUsd: true, commissionUsdAccrual: true, roi: true,
       },
       take: 5000,
     }),
@@ -678,13 +681,17 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
     }
   }
 
-  type Agg = { landingDomain: string; refCodes: Set<string>; ads: number; comm: number };
+  // R vòng SỬA (2026-08-11) · `commAccrual` là tử số CÙNG HỆ với `ads` (accrual);
+  // `comm` (RECEIVED) đi ra payload để UI hiện cột "Đã về" cạnh cột lãi/ROI.
+  type Agg = { landingDomain: string; refCodes: Set<string>; ads: number; comm: number; commAccrual: number };
   const byDomain = new Map<string, Agg>();
   // C3(b) · byRef row lưu thêm _workspaceId (nội bộ, không nằm trong
   // TopProjectRow type ra ngoài) để vòng khớp offerMap không gộp chéo
   // workspace khi SYSTEM viewMode='all'. Key cũng gồm ws để 2 workspace
   // dùng chung (dom, ref) không gộp thành 1 hàng.
-  type ByRefRow = TopProjectRow & { _workspaceId: number | null };
+  // R vòng SỬA · `_commissionUsdAccrual` cũng nội bộ — dùng để tính roi1/pnl
+  // (accrual) rồi strip khỏi output (TopProjectRow chỉ có `commissionUsd` cash).
+  type ByRefRow = TopProjectRow & { _workspaceId: number | null; _commissionUsdAccrual: number };
   const byRef = new Map<string, ByRefRow>();
 
   for (const r of rollup) {
@@ -699,10 +706,11 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
     // còn AGGREGATE_DOMAIN gộp lên mức domain (bức tranh toàn hệ) — đúng mục
     // đích từng mode, đừng "đồng bộ hoá" thêm ws vào byDomain.
     let d = byDomain.get(dom);
-    if (!d) { d = { landingDomain: dom, refCodes: new Set(), ads: 0, comm: 0 }; byDomain.set(dom, d); }
+    if (!d) { d = { landingDomain: dom, refCodes: new Set(), ads: 0, comm: 0, commAccrual: 0 }; byDomain.set(dom, d); }
     d.refCodes.add(ref);
     d.ads += num(r.costUsd);
-    d.comm += num(r.commissionUsd);
+    d.comm += num(r.commissionUsd);                 // RECEIVED · hiển thị cột "Đã về"
+    d.commAccrual += num(r.commissionUsdAccrual);   // accrual · tử số roi1/pnl (cùng hệ ads)
 
     if (ctx.tpMode === 'DETAIL_REF') {
       // C3(b) · key gồm ws để không gộp chéo tenant (SYSTEM viewMode='all').
@@ -714,6 +722,7 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
         // commissionUsd is `number | null` on the shared TopProjectRow type (L-2b)
         // but interior values built here are always numeric before mask apply.
         existing.commissionUsd = (existing.commissionUsd ?? 0) + num(r.commissionUsd);
+        existing._commissionUsdAccrual += num(r.commissionUsdAccrual);
       } else {
         byRef.set(key, {
           key,
@@ -722,10 +731,11 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
           refCode: ref,
           totalPayUsd: 0,
           totalAdsUsd: num(r.costUsd),
-          commissionUsd: num(r.commissionUsd),
+          commissionUsd: num(r.commissionUsd),                     // RECEIVED
           roi1: 0,
           pnlUsd: 0,
           _workspaceId: o.workspaceId,
+          _commissionUsdAccrual: num(r.commissionUsdAccrual),      // accrual (nội bộ)
         });
       }
     }
@@ -740,21 +750,22 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
     // "chưa vào dự án nào" — băng đỏ workspace, không chảy vào ref nào.
     //
     // 🟥 CANON §5 / money-principles §N6 — CẤM chéo hệ.
-    //   `commissionUsd` từ `DailyRollupByOffer.commissionUsd` là DỒN TÍCH toàn
-    //   trạng thái, lọc theo date range (rollup.ts nạp CommissionEntry KHÔNG
-    //   filter status). `paymentsTotalUsd` cấp CID là TIỀN MẶT LUỸ KẾ, không
-    //   lọc theo ngày. ⇒ `comm ÷ pay` phóng đại/sụp theo khung ngày, đúng
-    //   câu §N6 CẤM: "Comm kỳ ÷ Total Pay = số vô nghĩa".
-    //   ⇒ roi1 và pnlUsd GIỮ hệ dồn tích, mẫu số = totalAdsUsd cùng trục.
-    //   `totalPayUsd` bên trái là số hiển thị tiền mặt thật (bước 11), KHÔNG
-    //   phải mẫu số của roi1/pnlUsd. ROI tiền mặt đúng CANON cần
-    //   status='RECEIVED' mà `DailyRollupByOffer` KHÔNG lưu status ⇒ luồng
-    //   riêng, không mở ở khối C.
+    //   `DailyRollupByOffer` có HAI cột commission (R vòng SỬA 11/08):
+    //     `commissionUsd`        = RECEIVED-only            → hệ TIỀN MẶT
+    //     `commissionUsdAccrual` = RECEIVED+APPROVED+PENDING → hệ DỒN TÍCH
+    //   `paymentsTotalUsd` cấp CID là TIỀN MẶT LUỸ KẾ (SNAPSHOT, không lọc theo ngày).
+    //   `totalAdsUsd` = `costUsd` từ rollup theo ngày = DỒN TÍCH cùng trục ngày.
+    //
+    //   ⇒ roi1/pnlUsd dùng `commAccrual` (accrual) và mẫu `totalAdsUsd` (accrual) → CÙNG HỆ.
+    //   ⇒ `commissionUsd` (RECEIVED) đi ra payload để UI hiện cột "Đã về" cạnh 2 cột trên.
+    //   ⇒ `totalPayUsd` bên trái là số HIỂN THỊ tiền mặt luỹ kế (bước 11 Phase C),
+    //      KHÔNG phải mẫu số. ROI tiền mặt (comm RECEIVED / Total Pay theo kỳ)
+    //      cần cursor kỳ CID — luồng L-5, không mở ở đây.
     const rows = Array.from(byRef.values())
       .sort((a, b) => b.totalAdsUsd - a.totalAdsUsd)
       .slice(0, 20)
       .map<TopProjectRow>((r) => {
-        const comm = r.commissionUsd ?? 0; // interior always numeric pre-mask
+        const commAccrual = r._commissionUsdAccrual; // accrual · tử số cùng hệ totalAdsUsd
         // C3(b) · vòng khớp thêm workspaceId — chống gộp chéo tenant khi SYSTEM
         // viewMode='all' (arcads.ai/don có ở nhiều workspace). offer.workspaceId
         // là Int? — so nullable-aware. `_workspaceId` không nằm trong
@@ -769,14 +780,15 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
             payForRef += payByOfferId.get(id) ?? 0;
           }
         }
-        // Loại _workspaceId khỏi output — không rò field nội bộ ra type.
-        const { _workspaceId: _ws, ...outputRow } = r;
+        // Loại field nội bộ khỏi output — không rò `_workspaceId`, `_commissionUsdAccrual`.
+        const { _workspaceId: _ws, _commissionUsdAccrual: _ca, ...outputRow } = r;
         void _ws;
+        void _ca;
         return {
           ...outputRow,
-          totalPayUsd: payForRef,             // TIỀN MẶT LUỸ KẾ · cho hiển thị
-          roi1: roi1(comm, r.totalAdsUsd),    // DỒN TÍCH · cùng hệ với comm (CANON §5)
-          pnlUsd: comm - r.totalAdsUsd,       // DỒN TÍCH · Accrual P&L (chưa gồm gwFee/opCost — L-5)
+          totalPayUsd: payForRef,                     // TIỀN MẶT LUỸ KẾ · cho hiển thị
+          roi1: roi1(commAccrual, r.totalAdsUsd),     // DỒN TÍCH · commAccrual/ads cùng hệ (CANON §5)
+          pnlUsd: commAccrual - r.totalAdsUsd,        // DỒN TÍCH · Accrual P&L (chưa gồm gwFee/opCost — L-5)
         };
       });
     return { mode: 'DETAIL_REF', rows };
@@ -790,17 +802,19 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
       // (aggregate của payByOfferId qua offerMap). Trước: pay = ads là placeholder
       // "until per-domain paymentsTotal join lands" — chính là bug B6 canon §7.
       const pay = payByDomain.get(d.landingDomain) ?? 0;
-      // 🟥 CANON §5 / §N6 (đối xứng luật DETAIL_REF ở trên): roi1/pnlUsd GIỮ
-      // hệ dồn tích (mẫu = ads), pay chỉ dùng để hiển thị.
+      // 🟥 CANON §5 / §N6 (ĐỐI XỨNG luật DETAIL_REF ở trên — L6 "sửa N chỗ thì
+      // canh N chỗ"): roi1/pnlUsd dùng `d.commAccrual` (dồn tích, cùng hệ mẫu
+      // `d.ads` accrual). `commissionUsd` output là `d.comm` (RECEIVED, cash) —
+      // cho UI hiển thị cột "Đã về".
       return {
         key: d.landingDomain,
         landingDomain: d.landingDomain,
         refCodes: Array.from(d.refCodes),
-        totalPayUsd: pay,           // TIỀN MẶT LUỸ KẾ · hiển thị
+        totalPayUsd: pay,                       // TIỀN MẶT LUỸ KẾ · hiển thị
         totalAdsUsd: d.ads,
-        commissionUsd: d.comm,
-        roi1: roi1(d.comm, d.ads),  // DỒN TÍCH · cùng hệ với comm
-        pnlUsd: d.comm - d.ads,     // DỒN TÍCH
+        commissionUsd: d.comm,                  // RECEIVED · cash
+        roi1: roi1(d.commAccrual, d.ads),       // DỒN TÍCH · commAccrual/ads cùng hệ
+        pnlUsd: d.commAccrual - d.ads,          // DỒN TÍCH
       };
     });
   return { mode: 'AGGREGATE_DOMAIN', rows };

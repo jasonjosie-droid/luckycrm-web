@@ -1,7 +1,10 @@
 import { prisma } from './db';
 import { num, type Numeric } from './format';
 import { paybackRatio } from './affiliate-kpi';
-import { commissionRowUsdReceived } from './analytics/commission-usd';
+import {
+  commissionRowUsdReceived,
+  commissionRowUsdPending,
+} from './analytics/commission-usd';
 
 // Nightly rollup — pre-aggregate CampaignDailyMetric + CommissionEntry
 // into DailyRollup + DailyRollupByOffer. Speeds up report queries 10-50x.
@@ -136,9 +139,12 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
         entryDate: true,
         grossAmount: true,
         currency: true,
-        // R1 (2026-08-10) — status cần cho commissionRowUsdReceived (Jason chốt
-        // 2026-08-06 phương án B: DailyRollup*.commissionUsd = RECEIVED-only,
-        // khớp Cash system §5 vì W11 chia commissionUsd cho paymentsTotalUsd).
+        // R vòng SỬA (2026-08-11) — status cần cho CẢ HAI helper:
+        //   commissionRowUsdReceived → commissionUsd (cash · RECEIVED-only)
+        //   commissionRowUsdPending  → commissionUsdAccrual (accrual · RECEIVED+APPROVED+PENDING)
+        // Vòng đầu (405bf9f) chỉ gọi Received; comment cũ viện dẫn "W11 chia cho
+        // paymentsTotalUsd" — code đã đổi ở 034d1f9, W11 chia cho totalAdsUsd
+        // (accrual) ⇒ Cash ÷ Accrual chéo hệ §5. Nay HAI CỘT khớp N4 hai cột lãi.
         status: true,
         affiliateOfferId: true,
         workspaceId: true,
@@ -193,26 +199,17 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
     }
   }
 
-  // R1 (2026-08-10) · Aggregate commission → USD theo (workspaceId, date).
-  // Chỉ RECEIVED (Jason chốt phương án B, §4 BILLING_CANON). commissionRowUsdReceived
-  // trả 0 cho non-USD (gap: CommissionEntry không có cột tỷ giá per-row).
-  // Insert bucket riêng "no attribution" (gpmProfileId=null, employeeId=null,
-  // currency='USD') sau vòng insert dailyBuckets — không merge vào ads bucket
-  // vì commission không attribute được employee/profile, gộp vào 1 employee cụ
-  // thể sẽ đếm sai leaderboard.
-  const commissionUsdByWsDate = new Map<string, { workspaceId: number; date: string; commissionUsd: number }>();
-  for (const c of commissions) {
-    const usd = commissionRowUsdReceived(c);
-    if (usd === 0) continue;
-    const workspaceId = c.workspaceId ?? 0;
-    const key = `${workspaceId}|${c.entryDate}`;
-    let b = commissionUsdByWsDate.get(key);
-    if (!b) {
-      b = { workspaceId, date: c.entryDate, commissionUsd: 0 };
-      commissionUsdByWsDate.set(key, b);
-    }
-    b.commissionUsd += usd;
-  }
+  // F4 (2026-08-11 · vòng SỬA khối R) — GỠ "commission bucket cho DailyRollup".
+  // Vòng đầu R (405bf9f) thêm map `commissionUsdByWsDate` + insert bucket riêng
+  // (gpmProfileId=null, employeeId=null, currency='USD') vào DailyRollup. Đo lại
+  // consumer: W8 `queryMonthlyPL` select `commissionUsd` nhưng KHÔNG dùng
+  // (vòng gộp chỉ đọc `costUsd`); comm của W8 lấy từ CommissionEntry trực tiếp
+  // (fetch-data.ts:583-589). ⇒ bucket đó không consumer nào đọc = hàng DB rác.
+  // Rủi ro kèm theo: `@@unique([workspaceId,date,gpmProfileId,employeeId,currency])`
+  // với NULL≠NULL ⇒ trùng key logic với ads bucket khi account không có profile/
+  // employee và currency USD. Gỡ nay để dọn nợ trước khi khối D dựng UI trên
+  // tầng dữ liệu này. Bucket per-offer commission (DailyRollupByOffer) VẪN GIỮ —
+  // đó là nơi W11 đọc thật.
 
   // L-4 F-6 (2026-08-05, N3) · deleteMany was ranged wholesale. Closed periods
   // are frozen — narrow the delete to OPEN dates only so cron re-runs after
@@ -233,6 +230,11 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
   }
 
   // Insert DailyRollup — skip buckets whose date is in a closed period.
+  // 🟥 DailyRollup KHÔNG chứa commission (F4 vòng SỬA R gỡ commission bucket).
+  // `commissionAmount`/`commissionUsd` = 0 CỐ Ý: cột còn trong schema để tương
+  // thích nhưng KHÔNG có consumer nào đọc chúng từ đây. Commission ở tầng offer
+  // (DailyRollupByOffer.commissionUsd + .commissionUsdAccrual) và W8 đọc trực
+  // tiếp CommissionEntry (fetch-data.ts:583-589).
   for (const b of dailyBuckets.values()) {
     if (isClosedDate(b.date, closedYm)) continue;
     try {
@@ -249,9 +251,6 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
           costUsd: b.costUsd,
           activeCampaigns: b.activeCampaigns.size,
           activeAlerts: 0,
-          // commissionAmount + commissionUsd chỉ có trong "commission bucket"
-          // riêng bên dưới (không attribute theo employee/profile). Ads bucket
-          // hard-code 0 để không đếm nhầm ở bucket có employeeId.
           commissionAmount: 0,
           commissionUsd: 0,
         },
@@ -259,36 +258,6 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
       result.dailyRollupRows++;
     } catch (err) {
       result.errors.push(`daily ${b.date} ${b.workspaceId}: ${(err as Error).message}`);
-    }
-  }
-
-  // R1 (2026-08-10) · Insert commission-only DailyRollup bucket (no attribution).
-  // Một hàng per (workspaceId, date) với gpmProfileId=null, employeeId=null,
-  // currency='USD'. commissionUsd = RECEIVED-only theo helper commissionRowUsdReceived.
-  // Trước R1: hard-code 0 (mắt 4 đường ống rollup — xem [[project-rollup-pipeline-broken]]).
-  for (const b of commissionUsdByWsDate.values()) {
-    if (isClosedDate(b.date, closedYm)) continue;
-    try {
-      await prisma.dailyRollup.create({
-        data: {
-          workspaceId: b.workspaceId,
-          date: b.date,
-          gpmProfileId: null,
-          employeeId: null,
-          currency: 'USD',
-          clicks: 0,
-          impressions: 0,
-          cost: 0,
-          costUsd: 0,
-          activeCampaigns: 0,
-          activeAlerts: 0,
-          commissionAmount: 0, // native aggregate không xác định do multi-currency; giữ 0 để không lừa.
-          commissionUsd: b.commissionUsd,
-        },
-      });
-      result.dailyRollupRows++;
-    } catch (err) {
-      result.errors.push(`daily-comm ${b.date} ${b.workspaceId}: ${(err as Error).message}`);
     }
   }
 
@@ -303,6 +272,7 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
     costUsd: number;
     commissionAmount: number;
     commissionUsd: number;
+    commissionUsdAccrual: number;
   }>();
 
   for (const m of metrics) {
@@ -314,7 +284,7 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
     const key = `${workspaceId}|${m.date}|${oid}|${currency}`;
     let b = offerBuckets.get(key);
     if (!b) {
-      b = { workspaceId, date: m.date, affiliateOfferId: oid, currency, clicks: 0, cost: 0, costUsd: 0, commissionAmount: 0, commissionUsd: 0 };
+      b = { workspaceId, date: m.date, affiliateOfferId: oid, currency, clicks: 0, cost: 0, costUsd: 0, commissionAmount: 0, commissionUsd: 0, commissionUsdAccrual: 0 };
       offerBuckets.set(key, b);
     }
     b.clicks += Math.round(num(m.clicks));
@@ -328,16 +298,20 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
     const key = `${workspaceId}|${c.entryDate}|${c.affiliateOfferId}|${c.currency}`;
     let b = offerBuckets.get(key);
     if (!b) {
-      b = { workspaceId, date: c.entryDate, affiliateOfferId: c.affiliateOfferId, currency: c.currency, clicks: 0, cost: 0, costUsd: 0, commissionAmount: 0, commissionUsd: 0 };
+      b = { workspaceId, date: c.entryDate, affiliateOfferId: c.affiliateOfferId, currency: c.currency, clicks: 0, cost: 0, costUsd: 0, commissionAmount: 0, commissionUsd: 0, commissionUsdAccrual: 0 };
       offerBuckets.set(key, b);
     }
     // commissionAmount native — mọi status (behavior gốc, không đổi để không phá
     // consumer strategy-matrix đọc `roi = paybackRatio(commissionAmount, cost)`).
     b.commissionAmount += num(c.grossAmount);
-    // R1 (2026-08-10) · commissionUsd RECEIVED-only theo Jason chốt phương án B
-    // (2026-08-06 §4 BILLING_CANON). Khớp Cash system §5 vì W11 chia commissionUsd
-    // cho paymentsTotalUsd (cash). Trước R1: hard-code 0 — mắt 4 đứt.
-    b.commissionUsd += commissionRowUsdReceived(c);
+    // R vòng SỬA (2026-08-11) · HAI CỘT commission — Jason chốt Option C.
+    //   commissionUsd        = RECEIVED-only           → hệ TIỀN MẶT (BILLING_CANON §5)
+    //   commissionUsdAccrual = RECEIVED+APPROVED+PENDING → hệ DỒN TÍCH (§5)
+    // DECLINED không đếm ở cả 2 (helper commissionRowUsdPending loại DECLINED
+    // qua isPendingLikeStatus). W11 dùng cột accrual làm tử số vì mẫu số là
+    // totalAdsUsd (accrual, DailyRollupByOffer.costUsd) — CÙNG HỆ với tử.
+    b.commissionUsd        += commissionRowUsdReceived(c);
+    b.commissionUsdAccrual += commissionRowUsdPending(c);
   }
 
   for (const b of offerBuckets.values()) {
@@ -355,6 +329,7 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
           costUsd: b.costUsd,
           commissionAmount: b.commissionAmount,
           commissionUsd: b.commissionUsd,
+          commissionUsdAccrual: b.commissionUsdAccrual,
           roi: roi != null && Number.isFinite(roi) ? roi : null,
         },
       });

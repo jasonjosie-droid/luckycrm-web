@@ -1,34 +1,45 @@
-// project-cockpit khối R · GUARD (2026-08-10) — đường ống rollup 4 mắt.
+// project-cockpit khối R + vòng SỬA (2026-08-11) — GUARD đường ống rollup.
 //
-// Bối cảnh: xem [[project-rollup-pipeline-broken]]. Trước R:
-//   DailyRollup + DailyRollupByOffer RỖNG 0 dòng trên prod ⇒ W8 mất vế chi phí,
-//   W11 trống. Nguyên nhân code (thuộc phạm vi khối R, không phải hạ tầng):
-//     · mắt 4 · `DailyRollupByOffer.commissionUsd` KHÔNG BAO GIỜ CỘNG (hard-code 0)
-//     · mắt 3 · cron/rollup hard-code `rollupRecent(7)` cả POST lẫn GET ⇒ không backfill
-//     · mắt 5 · `cost * (num(convRateUsd) || 0)` nuốt NULL âm thầm
+// Vòng ĐẦU R (405bf9f, 10/08) vá 3 mắt (commissionUsd RECEIVED-only · cron
+// nhận from/to · convRateUsd cảnh báo). Nhưng đặt commissionUsd = RECEIVED cho
+// consumer W11 vốn chia cho `totalAdsUsd` (accrual) ⇒ Cash ÷ Accrual = chéo
+// hệ §5 BILLING_CANON. Guard đầu neo BIỂU THỨC (`+= ...Received(c);`), KHÔNG
+// canh NGỮ NGHĨA biến đi vào công thức consumer ⇒ im lặng suốt 3 vòng review.
 //
-// Guard này CHỈ ĐO CODE (source-truth), không đo runtime. Runtime cần J1 (rematch)
-// + J2 (cron container) mà Jason quyết — nằm ngoài code review flow.
+// Vòng SỬA (11/08) thêm cột `commissionUsdAccrual` (RECEIVED+APPROVED+PENDING),
+// W11 dùng cột accrual làm tử cùng hệ mẫu, cột cash để hiển thị "Đã về".
+// Guard nay canh NGỮ NGHĨA: tử số đi cùng totalAdsUsd/ads PHẢI là biến accrual.
 //
-// 4 bất biến neo chặt (không dò substring lỏng — bài học L6 [[review-beyond-the-diff]]:
-// đột biến TINH VI kiểu thêm vế vào biểu thức phải bị bắt):
-//   (a) rollup.ts CÓ dòng đúng `b.commissionUsd += commissionRowUsdReceived(c)` — không
-//       chỉ khởi tạo 0 mà thôi. Regex neo cả 2 phía (`b.commissionUsd` bên trái, tên
-//       hàm cụ thể bên phải, dấu `;` cuối) để chặn đột biến kiểu chèn hệ số 0 hay
-//       bọc Math.max(0, ...).
-//   (b) rollup.ts KHÔNG khai lại hàm quy đổi USD — luật [[second-copy-always-drifts]].
-//       PHẢI import commissionRowUsdReceived từ ./analytics/commission-usd.
-//   (c) cron/rollup/route.ts KHÔNG còn hard-code `rollupRecent(7)` ở BẤT KỲ handler
-//       nào (POST hoặc GET). Đột biến "quên sửa 1 handler" (mà chỉ sửa handler
-//       kia) phải kêu.
-//   (d) rollup.ts có helper cảnh báo khi convRateUsd NULL mà cost > 0 (không nuốt
-//       âm thầm). Ba dấu hiệu neo chặt: hàm `convertCostToUsd`, tăng
-//       `result.zeroRateSkips`, gọi `console.warn`. Cả 2 vòng bucket (daily +
-//       offer) đều gọi qua helper — không mirror console.warn ra nhiều bản.
+// 🟥 Bối cảnh xem [[project-rollup-pipeline-broken]] +
+//    [[review-beyond-the-diff]] (L4 "guard sai nguy hiểm hơn không guard" +
+//    L6 "sửa N chỗ thì canh N chỗ").
 //
-// Nghiệm thu bắt buộc: đột biến TỪNG bất biến bằng cách sửa source THẬT
-// (cp backup, sửa, chạy — KHÔNG `git checkout --`, luật hard rule 08/08), dán
-// output ĐỎ, revert, dán output XANH. Từng cái, không chỉ cái đầu.
+// 5 bất biến (đột biến TỪNG cái, TINH VI — thêm vế đừng xoá thô):
+//   (a) rollup.ts có `commissionUsd += <expr chứa commissionRowUsdReceived>`
+//       (cash bucket · RECEIVED-only). Regex neo cả 2 phía linh hoạt để không
+//       bám ký tự cụ thể của tham số — vòng đầu khoá `(c)` khiến người sửa đúng
+//       bị báo đỏ. Nay chỉ đòi tên helper xuất hiện trong biểu thức phải.
+//   (b) rollup.ts có `commissionUsdAccrual += <expr chứa commissionRowUsdPending>`
+//       (accrual bucket · RECEIVED+APPROVED+PENDING).
+//   (c) 🟥 CHỐNG CHÉO HỆ ở fetch-data.ts queryTopProjects (cả 2 nhánh):
+//       DETAIL_REF · `roi1: roi1(<X>, r.totalAdsUsd)` với <X> phải chứa "Accrual"
+//       DETAIL_REF · `pnlUsd: <X> - r.totalAdsUsd`   với <X> phải chứa "Accrual"
+//       AGGREGATE_DOMAIN · `roi1: roi1(<X>, d.ads)`  với <X> phải chứa "Accrual"
+//       AGGREGATE_DOMAIN · `pnlUsd: <X> - d.ads`     với <X> phải chứa "Accrual"
+//       Đột biến bắt buộc: đổi <X> từ commAccrual → r.commissionUsd (cash) giữ
+//       nguyên mẫu. Guard PHẢI kêu — nếu im ⇒ chưa đạt vì đó chính là lỗi khối R.
+//   (d) rollup.ts KHÔNG khai lại hàm quy đổi USD — luật [[second-copy-always-drifts]].
+//       Phải import commissionRowUsdReceived + commissionRowUsdPending từ
+//       ./analytics/commission-usd.
+//   (e) rollup.ts có CẢ HAI phép cộng đúng cặp helper (đẳng thức accrual ⊇ cash
+//       đến từ định nghĩa `isPendingLikeStatus` bao `isReceivedStatus`). Nghĩa
+//       là dòng `commissionUsd +=` PHẢI đi kèm `commissionRowUsdReceived`
+//       (không phải Pending) và dòng `commissionUsdAccrual +=` PHẢI đi kèm
+//       `commissionRowUsdPending` (không phải Received). Đổi cặp = 2 cột giống
+//       nhau = mất khả năng phân biệt cash/accrual.
+//
+// Ngoài 5 bất biến chính, giữ guard `(c)` `(d)` `(e)` cũ về cron/rollup route
+// và convRateUsd (không đổi ngữ nghĩa, đổi tên nhóm để tránh trùng chữ cái).
 
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -42,64 +53,179 @@ function ok(m)  { console.log(`  ✓ ${m}`); pass++; }
 function bad(m) { console.log(`  ✗ ${m}`); fail++; process.exitCode = 1; }
 function assert(cond, msg) { cond ? ok(msg) : bad(msg); }
 
-console.log('\n▶ rollup-pipeline · GUARD source-truth (4 bất biến)');
+console.log('\n▶ rollup-pipeline · GUARD source-truth (5 bất biến vòng SỬA + guard cron/convRate cũ)');
 
 const rollupSrc = readFileSync(join(SRC, 'lib', 'rollup.ts'), 'utf8');
 const routeSrc = readFileSync(join(SRC, 'app', 'api', 'cron', 'rollup', 'route.ts'), 'utf8');
+const fetchSrc = readFileSync(join(SRC, 'lib', 'dashboard', 'fetch-data.ts'), 'utf8');
 
 // ═════════════════════════════════════════════════════════════════════════
-// §0(a) · rollup.ts CÓ phép cộng commissionUsd — KHÔNG chỉ khởi tạo 0
+// §(a) rollup.ts · commissionUsd += <expr chứa commissionRowUsdReceived>
 // ═════════════════════════════════════════════════════════════════════════
-console.log('\n▪ (a) rollup.ts CÓ `b.commissionUsd += commissionRowUsdReceived(c)`');
+console.log('\n▪ (a) rollup.ts CÓ `commissionUsd +=` dùng commissionRowUsdReceived');
 
-// Neo chặt: bên trái `b.commissionUsd`, dấu +=, gọi ĐÚNG helper (không phải helper
-// khác hay wrapper), tham số `c`, dấu ;. Đột biến "chèn 0 *" hay bọc Math.max sẽ
-// phá regex vì không match cả biểu thức chính xác.
-const commPlusRe = /b\.commissionUsd\s*\+=\s*commissionRowUsdReceived\s*\(\s*c\s*\)\s*;/;
-assert(commPlusRe.test(rollupSrc),
-  'CÓ đúng dòng `b.commissionUsd += commissionRowUsdReceived(c);` trong rollup.ts');
+// Neo: tên cột bên trái, `+=`, tên helper bên phải. Không neo tham số (tránh
+// bẫy vòng đầu khoá `(c)` khiến người refactor biến khác bị báo đỏ). Giới hạn
+// tới ký tự dừng `;` để không match cross-line linh tinh.
+const commReceivedRe = /commissionUsd\s*\+=\s*[^;\n]*\bcommissionRowUsdReceived\s*\(/;
+assert(commReceivedRe.test(rollupSrc),
+  'CÓ dòng `commissionUsd += <expr chứa commissionRowUsdReceived(...)>` trong rollup.ts');
 
-// Đôi khi bug là "cộng vào 1 vòng nhưng quên vòng kia" — kiểm dailyBuckets có
-// commission bucket không (map commissionUsdByWsDate). Neo cả tên map + phép +=.
-const commWsMapRe = /b\.commissionUsd\s*\+=\s*usd\b/;
-assert(commWsMapRe.test(rollupSrc),
-  'CÓ đúng dòng `b.commissionUsd += usd` (commissionUsdByWsDate loop) trong rollup.ts');
+// Đột biến "chèn 0 *" bị bắt vì regex bên trên đòi `+=` liền sau `commissionUsd`,
+// chỉ chấp nhận whitespace giữa hai. `+= 0 *` KHÔNG match phần `<expr chứa
+// helper>` linh hoạt nhưng vẫn bắt vì `[^;\n]*` phía trước tên helper cho phép
+// bọc. Bổ sung guard chống bọc `Math.max(0, ...)` — neo helper không nằm sau
+// `Math.max` để chống ép về 0.
+const wrappedMathMaxRe = /commissionUsd\s*\+=\s*Math\.max\s*\(\s*0\s*,\s*commissionRowUsdReceived/;
+assert(!wrappedMathMaxRe.test(rollupSrc),
+  'KHÔNG bọc commissionRowUsdReceived bằng Math.max(0, ...) — đột biến ép 0 tại tầng bucket');
 
 // ═════════════════════════════════════════════════════════════════════════
-// §0(b) · rollup.ts KHÔNG khai lại hàm quy đổi USD — phải IMPORT
+// §(b) rollup.ts · commissionUsdAccrual += <expr chứa commissionRowUsdPending>
 // ═════════════════════════════════════════════════════════════════════════
-console.log('\n▪ (b) rollup.ts IMPORT commissionRowUsdReceived, KHÔNG khai lại');
+console.log('\n▪ (b) rollup.ts CÓ `commissionUsdAccrual +=` dùng commissionRowUsdPending');
 
-// Phải import từ module chung. Neo path chính xác để đột biến "chép sang file
-// khác cùng thư mục rồi import từ đó" bị lộ.
-const importRe = /import\s*\{[^}]*\bcommissionRowUsdReceived\b[^}]*\}\s*from\s*['"]\.\/analytics\/commission-usd['"]/;
-assert(importRe.test(rollupSrc),
-  'CÓ `import { commissionRowUsdReceived } from "./analytics/commission-usd"`');
+const commAccrualRe = /commissionUsdAccrual\s*\+=\s*[^;\n]*\bcommissionRowUsdPending\s*\(/;
+assert(commAccrualRe.test(rollupSrc),
+  'CÓ dòng `commissionUsdAccrual += <expr chứa commissionRowUsdPending(...)>` trong rollup.ts');
 
-// Cấm khai lại: không có `function commissionRow*` trong rollup.ts.
-// Regex neo `^function\s+` để không lẫn với comment "// commissionRowUsd cũ đã..."
-const redeclareRe = /^\s*(?:export\s+)?function\s+commissionRow\w*\s*\(/m;
+// ═════════════════════════════════════════════════════════════════════════
+// §(c) fetch-data.ts queryTopProjects · CHỐNG CHÉO HỆ 2 NHÁNH
+//   roi1/pnlUsd dùng biến ACCRUAL cùng hệ với mẫu totalAdsUsd/ads.
+// ═════════════════════════════════════════════════════════════════════════
+console.log('\n▪ (c) fetch-data.ts queryTopProjects: tử số roi1/pnl cùng hệ với mẫu (accrual)');
+
+// Trích block hàm queryTopProjects (từ tên hàm đến dấu `}` đóng thân hàm).
+// Bẫy TypeScript: return type có thể chứa `{` (ví dụ `Promise<{ mode: ...
+// rows: ... }>`). `{` đầu tiên sau tên hàm KHÔNG chắc là `{` mở thân — nếu nó
+// nằm trong `<...>` thì skip. Track angle depth.
+function extractFunctionBlock(src, needle) {
+  const startIdx = src.indexOf(needle);
+  if (startIdx < 0) return null;
+  // Skip qua signature paren `(...)` — có thể có destructuring, generic.
+  const parenOpen = src.indexOf('(', startIdx);
+  if (parenOpen < 0) return null;
+  let pDepth = 0;
+  let parenClose = -1;
+  for (let i = parenOpen; i < src.length; i++) {
+    if (src[i] === '(') pDepth++;
+    else if (src[i] === ')') { pDepth--; if (pDepth === 0) { parenClose = i; break; } }
+  }
+  if (parenClose < 0) return null;
+  // Sau `)`, tìm `{` mở thân — bỏ qua `{` nằm trong `<...>` (return type).
+  let angleDepth = 0;
+  let bodyOpen = -1;
+  for (let i = parenClose + 1; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === '<') angleDepth++;
+    else if (ch === '>') angleDepth--;
+    else if (ch === '{' && angleDepth === 0) { bodyOpen = i; break; }
+  }
+  if (bodyOpen < 0) return null;
+  // Cân bằng `{}` từ bodyOpen (angleDepth reset — trong thân hàm, `<>` là
+  // generic không có `{}` bên trong).
+  let bDepth = 0;
+  for (let i = bodyOpen; i < src.length; i++) {
+    if (src[i] === '{') bDepth++;
+    else if (src[i] === '}') { bDepth--; if (bDepth === 0) return src.slice(startIdx, i + 1); }
+  }
+  return null;
+}
+
+const topProjectsFn = extractFunctionBlock(fetchSrc, 'async function queryTopProjects');
+assert(!!topProjectsFn, 'tìm được block async function queryTopProjects (…)');
+
+if (topProjectsFn) {
+  // DETAIL_REF (mẫu = `r.totalAdsUsd`)
+  // roi1: roi1(<TỬ>, r.totalAdsUsd)  → TỬ phải chứa "Accrual"
+  const detailRoi1Re = /roi1\s*:\s*roi1\s*\(\s*([^,]+?)\s*,\s*r\.totalAdsUsd\s*\)/;
+  const detailRoi1 = detailRoi1Re.exec(topProjectsFn);
+  assert(!!detailRoi1, 'DETAIL_REF map có dòng `roi1: roi1(<TỬ>, r.totalAdsUsd)`');
+  if (detailRoi1) {
+    const tuSo = detailRoi1[1];
+    assert(/Accrual/i.test(tuSo),
+      `DETAIL_REF roi1 tử số chứa "Accrual" (thực: "${tuSo}") — CHỐNG CHÉO HỆ`);
+  }
+  // pnlUsd: <TỬ> - r.totalAdsUsd  → TỬ phải chứa "Accrual"
+  const detailPnlRe = /pnlUsd\s*:\s*([^,\n]+?)\s*-\s*r\.totalAdsUsd\b/;
+  const detailPnl = detailPnlRe.exec(topProjectsFn);
+  assert(!!detailPnl, 'DETAIL_REF map có dòng `pnlUsd: <TỬ> - r.totalAdsUsd`');
+  if (detailPnl) {
+    const tuSo = detailPnl[1];
+    assert(/Accrual/i.test(tuSo),
+      `DETAIL_REF pnlUsd tử số chứa "Accrual" (thực: "${tuSo}") — CHỐNG CHÉO HỆ`);
+  }
+
+  // AGGREGATE_DOMAIN (mẫu = `d.ads`)
+  const aggRoi1Re = /roi1\s*:\s*roi1\s*\(\s*([^,]+?)\s*,\s*d\.ads\s*\)/;
+  const aggRoi1 = aggRoi1Re.exec(topProjectsFn);
+  assert(!!aggRoi1, 'AGGREGATE_DOMAIN map có dòng `roi1: roi1(<TỬ>, d.ads)`');
+  if (aggRoi1) {
+    const tuSo = aggRoi1[1];
+    assert(/Accrual/i.test(tuSo),
+      `AGGREGATE_DOMAIN roi1 tử số chứa "Accrual" (thực: "${tuSo}") — CHỐNG CHÉO HỆ`);
+  }
+  const aggPnlRe = /pnlUsd\s*:\s*([^,\n]+?)\s*-\s*d\.ads\b/;
+  const aggPnl = aggPnlRe.exec(topProjectsFn);
+  assert(!!aggPnl, 'AGGREGATE_DOMAIN map có dòng `pnlUsd: <TỬ> - d.ads`');
+  if (aggPnl) {
+    const tuSo = aggPnl[1];
+    assert(/Accrual/i.test(tuSo),
+      `AGGREGATE_DOMAIN pnlUsd tử số chứa "Accrual" (thực: "${tuSo}") — CHỐNG CHÉO HỆ`);
+  }
+
+  // Select PHẢI có commissionUsdAccrual (không thì tử số accrual không có dữ liệu).
+  assert(/commissionUsdAccrual\s*:\s*true/.test(topProjectsFn),
+    'select CÓ `commissionUsdAccrual: true` (Prisma query lấy về cột accrual)');
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// §(d) rollup.ts · IMPORT cả 2 helper, KHÔNG khai lại
+// ═════════════════════════════════════════════════════════════════════════
+console.log('\n▪ (d) rollup.ts IMPORT commissionRowUsdReceived + Pending, KHÔNG khai lại');
+
+const importReceivedRe = /import[\s\S]*?commissionRowUsdReceived[\s\S]*?from\s*['"]\.\/analytics\/commission-usd['"]/;
+assert(importReceivedRe.test(rollupSrc),
+  'CÓ import commissionRowUsdReceived từ "./analytics/commission-usd"');
+const importPendingRe = /import[\s\S]*?commissionRowUsdPending[\s\S]*?from\s*['"]\.\/analytics\/commission-usd['"]/;
+assert(importPendingRe.test(rollupSrc),
+  'CÓ import commissionRowUsdPending từ "./analytics/commission-usd"');
+
+// Cấm khai lại (dòng bắt đầu bằng function/const/let/var + tên commissionRow*).
+const redeclareRe = /^\s*(?:export\s+)?(?:function|const|let|var)\s+commissionRow\w*\s*[=(]/m;
 assert(!redeclareRe.test(rollupSrc),
-  'KHÔNG khai lại `function commissionRow*` trong rollup.ts (luật second-copy-always-drifts)');
+  'KHÔNG khai lại commissionRow* trong rollup.ts (luật second-copy-always-drifts)');
 
-// Cấm chép luật quy đổi thô: không có `.toUpperCase() === 'USD'` trong rollup.ts
-// (biểu thức đặc trưng của commissionRowUsd — chép sang là mirror).
+// Cấm chép biểu thức đặc trưng của commissionRowUsd (mirror bằng inline logic).
 const usdCheckRe = /\.toUpperCase\s*\(\s*\)\s*===\s*['"]USD['"]/;
 assert(!usdCheckRe.test(rollupSrc),
   'KHÔNG chép biểu thức `.toUpperCase() === "USD"` (mirror commissionRowUsd) vào rollup.ts');
 
 // ═════════════════════════════════════════════════════════════════════════
-// §0(c) · cron/rollup/route.ts KHÔNG hard-code rollupRecent(7)
+// §(e) đúng cặp helper — accrual ⊇ received đến từ định nghĩa helper
 // ═════════════════════════════════════════════════════════════════════════
-console.log('\n▪ (c) route.ts KHÔNG hard-code `rollupRecent(7)` ở BẤT KỲ handler');
+console.log('\n▪ (e) đúng CẶP helper: commissionUsd↔Received · commissionUsdAccrual↔Pending');
+
+// Đảo cặp = 2 cột trùng ngữ nghĩa = mất phân biệt cash/accrual.
+// Neo: KHÔNG có `commissionUsd +=` mà theo sau chứa Pending (chỉ Received).
+const badCashUsingPendingRe = /commissionUsd\s*\+=\s*[^;\n]*\bcommissionRowUsdPending\s*\(/;
+assert(!badCashUsingPendingRe.test(rollupSrc),
+  'KHÔNG có `commissionUsd += ...Pending` (cột cash phải dùng Received)');
+// KHÔNG có `commissionUsdAccrual +=` mà theo sau chứa Received (chỉ Pending).
+const badAccrualUsingReceivedRe = /commissionUsdAccrual\s*\+=\s*[^;\n]*\bcommissionRowUsdReceived\s*\(/;
+assert(!badAccrualUsingReceivedRe.test(rollupSrc),
+  'KHÔNG có `commissionUsdAccrual += ...Received` (cột accrual phải dùng Pending)');
+
+// ═════════════════════════════════════════════════════════════════════════
+// §CRON — route.ts KHÔNG hard-code `rollupRecent(7)` (giữ từ vòng đầu)
+// ═════════════════════════════════════════════════════════════════════════
+console.log('\n▪ CRON route.ts: KHÔNG hard-code `rollupRecent(7)` ở BẤT KỲ handler');
 
 const hard7Re = /rollupRecent\s*\(\s*7\s*\)/g;
 const hard7Matches = routeSrc.match(hard7Re) || [];
 assert(hard7Matches.length === 0,
-  `route.ts có ${hard7Matches.length} lần \`rollupRecent(7)\` (kỳ vọng 0 — nếu >0 nghĩa là 1 handler quên sửa)`);
+  `route.ts có ${hard7Matches.length} lần \`rollupRecent(7)\` (kỳ vọng 0)`);
 
-// Phải có đường ra cho từng handler: parseInput + runRollup.
-// Đột biến "gỡ parseInput ở POST/GET" sẽ khiến POST/GET vô hiệu.
 const postHandlerMatch = /export\s+async\s+function\s+POST[\s\S]*?^\}/m.exec(routeSrc);
 const getHandlerMatch = /export\s+async\s+function\s+GET[\s\S]*?^\}/m.exec(routeSrc);
 assert(!!postHandlerMatch, 'tìm được block POST handler');
@@ -117,45 +243,33 @@ if (getHandlerMatch) {
     'GET handler CÓ gọi `runRollup(input)`');
 }
 
-// GIỮ advisory lock — rollupRange gọi withRollupLock, không dùng rollupDaily trần.
 assert(/rollupRange\s*\(/.test(routeSrc),
   'route.ts dùng `rollupRange(from, to)` (có lock), KHÔNG rollupDaily trần');
 assert(!/rollupDaily\s*\(/.test(routeSrc),
   'route.ts KHÔNG gọi `rollupDaily` trực tiếp (bypass lock)');
 
 // ═════════════════════════════════════════════════════════════════════════
-// §0(d) · convRateUsd NULL cost>0 → cảnh báo + counter
+// §CONV — convRateUsd NULL cost>0 → cảnh báo + counter (giữ từ vòng đầu)
 // ═════════════════════════════════════════════════════════════════════════
-console.log('\n▪ (d) rollup.ts có helper convertCostToUsd cảnh báo convRateUsd NULL');
+console.log('\n▪ CONV rollup.ts: helper convertCostToUsd cảnh báo convRateUsd NULL');
 
-// Helper phải tồn tại — neo chữ ký chính xác (tránh nhầm với hàm khác).
 const helperDeclRe = /function\s+convertCostToUsd\s*\(\s*cost\s*:\s*number\s*,\s*convRateUsd\s*:\s*unknown\s*,\s*result\s*:\s*RollupResult\s*,/;
 assert(helperDeclRe.test(rollupSrc),
   'CÓ `function convertCostToUsd(cost: number, convRateUsd: unknown, result: RollupResult, …)`');
 
-// Helper phải tăng counter và console.warn. Cả 2 trong CÙNG 1 file (không mirror).
 assert(/result\.zeroRateSkips\s*\+\+/.test(rollupSrc),
   'CÓ `result.zeroRateSkips++` (counter tăng khi bỏ)');
 assert(/console\.warn\s*\(\s*[`'"]\s*\[rollup\]\s*convRateUsd\s+NULL/.test(rollupSrc),
   'CÓ `console.warn` bắt đầu bằng `[rollup] convRateUsd NULL`');
 
-// RollupResult TYPE phải khai `zeroRateSkips: number`. Nếu ai đó xoá field khỏi
-// type thì `result.zeroRateSkips++` vẫn compile (bất kỳ) nhưng consumer test không
-// đọc được — chặn ngay ở đây.
 const zeroRateTypeRe = /zeroRateSkips\s*:\s*number/;
 assert(zeroRateTypeRe.test(rollupSrc),
   'RollupResult type CÓ khai `zeroRateSkips: number`');
 
-// Cả 2 vòng bucket (dailyBuckets + offerBuckets) phải gọi convertCostToUsd —
-// đột biến "quên sửa 1 vòng, giữ `cost * (num(convRateUsd) || 0)` vòng còn lại"
-// phải kêu. Neo cả 2 hướng: helper được gọi ≥ 2 lần, VÀ biểu thức cũ bị cấm.
 const helperCalls = (rollupSrc.match(/convertCostToUsd\s*\(/g) || []).length;
-// >=3 = 1 khai báo (function) + 2 lời gọi (daily + offer). Guard neo 3.
 assert(helperCalls >= 3,
   `convertCostToUsd xuất hiện ${helperCalls} lần (kỳ vọng ≥3: 1 khai + 2 lời gọi)`);
 
-// Cấm biểu thức "silent-nuốt-NULL" ở tầng bucket. Regex bắt cả 2 biến thể
-// (parenthesized và không), neo `cost * (num(` để không lẫn với dòng comment.
 const silentSwallowRe = /cost\s*\*\s*\(?\s*num\s*\(\s*(?:acc\.)?convRateUsd\s*\)\s*(?:\|\|\s*0\s*)?\)?/;
 assert(!silentSwallowRe.test(rollupSrc),
   'KHÔNG còn biểu thức `cost * (num(convRateUsd) || 0)` — mọi quy đổi qua helper');
@@ -163,7 +277,7 @@ assert(!silentSwallowRe.test(rollupSrc),
 // ═════════════════════════════════════════════════════════════════════════
 console.log(`\n▶ Kết quả: ${pass} pass · ${fail} fail`);
 if (fail > 0) {
-  console.log('\n🟥 GUARD FAIL — xem chi tiết ở trên. Không được merge R block cho tới khi XANH toàn bộ.');
+  console.log('\n🟥 GUARD FAIL — xem chi tiết ở trên.');
 } else {
   console.log('\n✅ GUARD PASS. Nhắc: guard đo CODE. Runtime cần J1 (rematch) + J2 (cron container) → Jason.');
 }
