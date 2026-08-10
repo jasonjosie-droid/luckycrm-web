@@ -100,13 +100,43 @@ assert(createHasDbNullCards,     'CREATE có `cards: Array.isArray(...) ? ... : 
 const builderStart = src.indexOf('const periodJsonUpdate');
 assert(builderStart > 0, 'tìm được `const periodJsonUpdate`');
 // Trích từ `const periodJsonUpdate` tới `.accountStatementPeriod.upsert(` để
-// bao đủ cả 2 if-block Array.isArray của campaigns và cards.
+// bao đủ 3 if-block Array.isArray của campaigns, cards và transactions.
 const builderEnd = src.indexOf('prisma.accountStatementPeriod.upsert', builderStart);
 const builderBlock = src.slice(builderStart, builderEnd);
 const hasLengthCheck = /\.length\s*>\s*0/.test(builderBlock);
 assert(!hasLengthCheck, 'periodJsonUpdate builder KHÔNG check `.length > 0` (N3: `[]` khác undefined)');
 assert(/Array\.isArray\s*\(\s*rawPeriodCampaigns\s*\)/.test(builderBlock), 'builder có `Array.isArray(rawPeriodCampaigns)`');
 assert(/Array\.isArray\s*\(\s*rawPeriodCards\s*\)/.test(builderBlock),     'builder có `Array.isArray(rawPeriodCards)`');
+
+// ─── N1-tx · UPDATE nhánh: KHÔNG được có `transactions: <X>` trực tiếp ─
+// Trước fix vòng nhỏ 2026-08-10, UPDATE ghi `transactions: periodTxJson`
+// (periodTxJson = null khi ext không gửi tx) ⇒ Prisma Json? + JS null ⇒ ghi
+// `'null'::jsonb` HOẶC SQL NULL (tuỳ Prisma) ⇒ XOÁ dữ liệu lịch sử.
+// Fix: transactions đi qua `...periodJsonUpdate` spread; UPDATE KHÔNG còn key
+// `transactions:` trực tiếp trong nhánh update.
+const hasDirectTxInUpdate = /^\s*transactions\s*:/m.test(updateBlock);
+assert(!hasDirectTxInUpdate,
+  'UPDATE KHÔNG có `transactions:` trực tiếp (N1-tx: đi qua `...periodJsonUpdate` null-omit)');
+
+// ─── N1-tx · CREATE nhánh: transactions cùng shape với campaigns/cards ─
+const createHasDbNullTx = /transactions\s*:\s*Array\.isArray\([^)]+\)[\s\S]*?Prisma\.DbNull/.test(createBlock);
+assert(createHasDbNullTx,
+  'CREATE có `transactions: Array.isArray(...) ? ... : Prisma.DbNull` (N1-tx)');
+
+// ─── N1-tx · builder có Array.isArray(rawPeriodTransactions) ─
+assert(/Array\.isArray\s*\(\s*rawPeriodTransactions\s*\)/.test(builderBlock),
+  'builder có `Array.isArray(rawPeriodTransactions)` (N1-tx)');
+
+// ─── N1-tx · builder giữ cap 100 (parity jsonStr cũ) ─
+assert(/rawPeriodTransactions\.slice\s*\(\s*0\s*,\s*100\s*\)/.test(builderBlock),
+  'builder cap `rawPeriodTransactions.slice(0, 100)` (parity với jsonStr(item.transactions, 100) cũ)');
+
+// ─── N1-tx · KHÔNG còn `const periodTx` / `const periodTxJson` cũ ─
+// jsonStr + JSON.parse round-trip đã đi vào lịch sử — thay bằng slice trực tiếp.
+assert(!/const\s+periodTx\b/.test(src),
+  'KHÔNG còn `const periodTx = jsonStr(item.transactions, 100)` (thay bằng builder null-omit)');
+assert(!/const\s+periodTxJson\b/.test(src),
+  'KHÔNG còn `const periodTxJson = ... JSON.parse(...)` (thay bằng builder null-omit)');
 
 // ═════════════════════════════════════════════════════════════════════════
 // §1 · SIMULATION MIRROR — mô phỏng 2 lượt upsert · BAD vs GOOD
@@ -198,6 +228,94 @@ const payloadEmpty = { campaigns: [], cards: [] };             // ext v1.0.215 k
   const row = new MockRow();
   row.upsert(good_buildUpdate(payloadOld), good_buildCreate(payloadOld));
   assert(row.data.campaigns === DB_NULL, 'GOOD · CREATE (ext cũ): DbNull đúng (row mới không có prior data)');
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// §1b · MIRROR N1-tx — transactions null-omit (vòng nhỏ 2026-08-10)
+// ═════════════════════════════════════════════════════════════════════════
+// 🟨 PHÒNG NGỪA · đo prod 2026-08-10: mat_tx=0/58. Bug chưa từng nổ ⇒ mirror
+//   §1b KHÔNG phải bằng chứng, chỉ là tài liệu sống + guard hồi quy. Bằng chứng
+//   chính nằm ở §0 đọc source thật.
+//
+// Path payload transactions KHÁC campaigns/cards:
+//   - LPP sync-client.js:334 · `transactions: acc.transactions ?? null` gửi
+//     ở top-level payload (NGOÀI billingAccounting), khác `campaigns/cards`
+//     (trong billingAccounting).
+//   - LPP defense tại sync-client.js:217 (`.length` guard) đảm bảo
+//     `payload.transactions` = null HOẶC mảng THẬT (không có [] leak).
+//   - Server sink cần đối xử cả 2: null ⇒ null-omit UPDATE, mảng ⇒ ghi.
+console.log('\n▪ §1b · mô phỏng 2 lượt upsert · transactions · BAD vs GOOD');
+
+function bad_tx_buildUpdate(payload) {
+  // BAD pre-fix (thực tế cũ): jsonStr(item.transactions, 100) + JSON.parse round-trip
+  // ⇒ ra null khi payload.transactions == null ⇒ ghi thẳng vào UPDATE.
+  const raw = payload.transactions;
+  const tx = Array.isArray(raw) ? raw.slice(0, 100) : null;
+  return { transactions: tx ?? DB_NULL };
+}
+function bad_tx_buildCreate(payload) { return bad_tx_buildUpdate(payload); }
+
+function good_tx_buildUpdate(payload) {
+  // GOOD post-fix: null-omit spread. Chỉ Array.isArray mới nhét key vào object.
+  const out = {};
+  const raw = payload.transactions;
+  if (Array.isArray(raw)) out.transactions = raw.slice(0, 100);
+  return out;
+}
+function good_tx_buildCreate(payload) {
+  const raw = payload.transactions;
+  return {
+    transactions: Array.isArray(raw) ? raw.slice(0, 100) : DB_NULL,
+  };
+}
+
+// 40 giao dịch mẫu (dưới cap 100 nên KHÔNG bị cắt — assert giữ nguyên 40).
+const TX_40 = Array.from({ length: 40 }, (_, i) => ({
+  text: `tx${i}`, amount: -10, date: '2026-08-01', type: 'Automatic payment', success: true,
+}));
+const payloadTxNew = { transactions: TX_40 };  // ext v1.0.215 tốt
+const payloadTxOld = {};                         // ext v1.0.214 HOẶC RPC tx-fail (LPP filter [] tại :217)
+
+// ─── BAD (bug tái hiện): R1 CREATE 40 tx · R2 UPDATE ext cũ → cột XOÁ ─
+{
+  const row = new MockRow();
+  row.upsert(bad_tx_buildUpdate(payloadTxNew), bad_tx_buildCreate(payloadTxNew));
+  assert(Array.isArray(row.data.transactions) && row.data.transactions.length === 40,
+    'BAD · R1 CREATE (ext mới): cột transactions có 40 tx');
+  row.upsert(bad_tx_buildUpdate(payloadTxOld), bad_tx_buildCreate(payloadTxOld));
+  assert(row.data.transactions === DB_NULL,
+    'BAD · R2 UPDATE (ext cũ): cột transactions XOÁ về DbNull (bug tái hiện — chính là cái N1-tx phòng ngừa)');
+}
+
+// ─── GOOD (post-fix): R1 CREATE 40 tx · R2 UPDATE ext cũ → cột GIỮ 40 tx ─
+{
+  const row = new MockRow();
+  row.upsert(good_tx_buildUpdate(payloadTxNew), good_tx_buildCreate(payloadTxNew));
+  assert(Array.isArray(row.data.transactions) && row.data.transactions.length === 40,
+    'GOOD · R1 CREATE: cột transactions có 40 tx');
+  row.upsert(good_tx_buildUpdate(payloadTxOld), good_tx_buildCreate(payloadTxOld));
+  assert(Array.isArray(row.data.transactions) && row.data.transactions.length === 40,
+    'GOOD · R2 UPDATE (ext cũ): cột transactions GIỮ NGUYÊN 40 (fix N1-tx)');
+}
+
+// ─── GOOD · CREATE với ext cũ: DbNull đúng (row mới, không có prior data) ─
+{
+  const row = new MockRow();
+  row.upsert(good_tx_buildUpdate(payloadTxOld), good_tx_buildCreate(payloadTxOld));
+  assert(row.data.transactions === DB_NULL,
+    'GOOD · CREATE (ext cũ): transactions DbNull (row mới không có prior data)');
+}
+
+// ─── GOOD · cap 100 · payload gửi 150 tx ⇒ cột chỉ lưu 100 (parity jsonStr cũ) ─
+{
+  const TX_150 = Array.from({ length: 150 }, (_, i) => ({ text: `tx${i}`, amount: -1 }));
+  const row = new MockRow();
+  row.upsert(
+    good_tx_buildUpdate({ transactions: TX_150 }),
+    good_tx_buildCreate({ transactions: TX_150 }),
+  );
+  assert(Array.isArray(row.data.transactions) && row.data.transactions.length === 100,
+    'GOOD · CREATE cap 100: 150 tx ⇒ lưu 100 (parity với jsonStr(item.transactions, 100))');
 }
 
 console.log(`\n→ cockpit-b-period-null-omit.test: ${pass} pass, ${fail} fail`);

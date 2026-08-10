@@ -745,10 +745,6 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         const periodSpendUsd = periodSpend != null && periodRate != null
           ? Number((periodSpend * periodRate).toFixed(6))
           : null;
-        const periodTx = jsonStr(item.transactions, 100);
-        // JSON round-trip: `jsonStr` returns a string; Prisma Json column needs a value.
-        const periodTxJson = periodTx != null ? JSON.parse(periodTx) : null;
-
         // project-cockpit Phase B (2026-08-10 · DATA_CONTRACT §6b · root[6] · D14 (a)).
         // ═══════════════════════════════════════════════════════════════════
         // 🟥 N1 · null-omit UPDATE (fix 2026-08-10 sau Jason review khối B):
@@ -767,15 +763,45 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         //   khác undefined (ext cũ không có field). billingAccounting object
         //   chỉ được build khi `startingBalance != null || spendTotal != null`
         //   ⇒ nếu ba tới server thì parser đã chạy xong, `[]` là số THẬT.
+        //
+        // 🟨 N1-tx · vòng nhỏ 2026-08-10 · `transactions` cùng CƠ CHẾ, khác
+        //   PREDICATE với campaigns/cards. Lý do bất đối xứng:
+        //     · `transactions` là dữ liệu LỊCH SỬ (mỗi tx là 1 điểm sự kiện),
+        //       không có bất biến canh như campaigns (Σcost === spendTotal).
+        //       Ghi đè NULL/[] = xoá vĩnh viễn nếu kỳ đã trôi khỏi cửa sổ ~6
+        //       tháng của Google (không backfill được).
+        //     · LPP KHÔNG phân biệt được "kỳ rỗng thật" (0 tx cho kỳ chưa
+        //       spend) với "RPC-hỏng trả []" (parser transactions-details.js:119
+        //       fallback `[]` khi `root['16']` không phải array). LPP tự vệ ở
+        //       sync-client.js:217 bằng `.length` guard — chỉ set
+        //       `acc.transactions` khi mảng KHÔNG rỗng. Ngược lại campaigns/cards
+        //       LPP bỏ `.length` (line 352-353) vì `[]` là số thật cho chúng.
+        //     · Server nhận `payload.transactions = null` (ext cũ HOẶC RPC fail
+        //       sau LPP defense) hoặc mảng thật. Chọn "thà không ghi còn hơn
+        //       ghi đè nhầm": UPDATE null-omit, CREATE Prisma.DbNull. Cùng
+        //       cơ chế N1 nhưng predicate `Array.isArray(...)` vẫn ok — nếu `[]`
+        //       lỡ lọt qua LPP defense thì sẽ ghi `[]`, đối xứng với campaigns/cards.
+        //   Mức độ thật: đo prod 2026-08-10 mat_tx=0/58 — bug CHƯA NỔ. Tự phục
+        //   hồi ở sync kế tiếp chừng nào kỳ còn trong cửa sổ; mất VĨNH VIỄN chỉ
+        //   khi lần xoá trùng lúc kỳ trôi khỏi cửa sổ 6 tháng.
         // ═══════════════════════════════════════════════════════════════════
         const rawPeriodCampaigns = (ba as { campaigns?: unknown }).campaigns;
         const rawPeriodCards = (ba as { cards?: unknown }).cards;
-        const periodJsonUpdate: { campaigns?: Prisma.InputJsonValue; cards?: Prisma.InputJsonValue } = {};
+        const rawPeriodTransactions = item.transactions;
+        const periodJsonUpdate: {
+          campaigns?: Prisma.InputJsonValue;
+          cards?: Prisma.InputJsonValue;
+          transactions?: Prisma.InputJsonValue;
+        } = {};
         if (Array.isArray(rawPeriodCampaigns)) {
           periodJsonUpdate.campaigns = rawPeriodCampaigns as Prisma.InputJsonValue;
         }
         if (Array.isArray(rawPeriodCards)) {
           periodJsonUpdate.cards = rawPeriodCards as Prisma.InputJsonValue;
+        }
+        if (Array.isArray(rawPeriodTransactions)) {
+          // Giữ cap 100 (parity với jsonStr(item.transactions, 100) cũ).
+          periodJsonUpdate.transactions = rawPeriodTransactions.slice(0, 100) as Prisma.InputJsonValue;
         }
 
         const existingPeriod = await prisma.accountStatementPeriod.findUnique({
@@ -811,13 +837,13 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
               otherCost: periodOtherCost,
               paymentsGross: periodPaymentsGross,
               paymentsRefunded: periodPaymentsRefunded,
-              // 🟥 N1 · null-omit (xem block chuẩn bị ở trên). Spread only when
+              // 🟥 N1 + N1-tx · null-omit (xem block chuẩn bị ở trên). Spread only when
               // field present — ext v1.0.214 vắng key ⇒ cột giữ dữ liệu cũ.
+              // `transactions` đã nằm trong spread, KHÔNG ghi trực tiếp bên dưới nữa.
               ...periodJsonUpdate,
               convRateUsd: periodRate,
               convRateAt: periodRateAt,
               spendTotalUsd: periodSpendUsd,
-              transactions: periodTxJson,
               lastSyncAt: new Date(),
             },
             create: {
@@ -843,10 +869,14 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
               cards: Array.isArray(rawPeriodCards)
                 ? (rawPeriodCards as Prisma.InputJsonValue)
                 : Prisma.DbNull,
+              // N1-tx · vòng nhỏ 2026-08-10 (xem block bất đối xứng ở trên).
+              // Cùng shape với campaigns/cards ở CREATE; cap 100 parity với UPDATE spread.
+              transactions: Array.isArray(rawPeriodTransactions)
+                ? (rawPeriodTransactions.slice(0, 100) as Prisma.InputJsonValue)
+                : Prisma.DbNull,
               convRateUsd: periodRate,
               convRateAt: periodRateAt,
               spendTotalUsd: periodSpendUsd,
-              transactions: periodTxJson,
               lastSyncAt: new Date(),
             },
           });
