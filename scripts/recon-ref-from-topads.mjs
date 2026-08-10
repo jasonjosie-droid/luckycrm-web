@@ -40,32 +40,64 @@ const prisma = new PrismaClient();
 const args = process.argv.slice(2);
 const SHOW_ALL = args.includes('--all');
 
-// ─── REF_PARAM_KEYS đọc THẲNG TỪ TS SOURCE lúc chạy ────────────────────────
-// KHÔNG mirror. `backfill-refcode.mjs` có bản chép tay riêng (dòng 33) — đó là
-// bản thứ hai đã tồn tại, script này CỐ Ý không tạo bản thứ ba.
-// Luật: feedback_second_copy_always_drifts — "buộc phải có 2 bản ⇒ phải có máy nối".
-// Ở đây máy nối = đọc source trực tiếp, nên không có gì để drift.
-function loadRefParamKeysFromSource() {
-  const srcPath = resolve(__dirname, '..', 'src', 'lib', 'dashboard', 'scale-ngang.ts');
-  let src;
-  try {
-    src = readFileSync(srcPath, 'utf8');
-  } catch (e) {
-    console.error(`\n🟥 KHÔNG đọc được source ${srcPath}`);
-    console.error('   Script này CỐ Ý không có bản chép tay của REF_PARAM_KEYS.');
-    console.error('   Không đọc được source ⇒ DỪNG, không đoán.\n');
-    throw e;
+// ─── REF_PARAM_KEYS đọc từ FILE lúc chạy — KHÔNG chép tay ───────────────────
+// Script này CỐ Ý không có bản chép tay của REF_PARAM_KEYS (luật
+// feedback_second_copy_always_drifts). Nó đọc từ file thật, theo thứ tự ưu tiên:
+//
+//   1. src/lib/dashboard/scale-ngang.ts   ← nguồn CHUẨN (chạy local / builder)
+//   2. scripts/backfill-refcode.mjs       ← mirror sẵn có (chạy TRONG CONTAINER)
+//
+// 🟥 Vì sao cần bậc 2: Dockerfile runner KHÔNG copy `src/` (chỉ .next, public,
+//    node_modules, package.json, prisma, scripts, next.config.mjs — dòng 36-42).
+//    Trong container, nơi DUY NHẤT còn REF_PARAM_KEYS dạng text là mirror ở
+//    backfill-refcode.mjs:33.
+// 🟥 Mirror đó được GHIM vào TS source bởi tests/dash-v1-parser.test.mjs §0-b
+//    (thêm 2026-08-10 cùng lúc với script này). Lệch ⇒ CI ĐỎ. Đó là "máy nối"
+//    mà luật đòi khi buộc phải có 2 bản.
+// Không đọc được cả hai ⇒ DỪNG, KHÔNG đoán.
+function loadRefParamKeys() {
+  const candidates = [
+    {
+      path: resolve(__dirname, '..', 'src', 'lib', 'dashboard', 'scale-ngang.ts'),
+      re: /export const REF_PARAM_KEYS\s*=\s*\[([\s\S]*?)\]\s*as const;/,
+      label: 'TS source · src/lib/dashboard/scale-ngang.ts',
+    },
+    {
+      path: resolve(__dirname, 'backfill-refcode.mjs'),
+      re: /const REF_PARAM_KEYS\s*=\s*\[([\s\S]*?)\];/,
+      label: 'mirror · scripts/backfill-refcode.mjs (container không có src/)',
+    },
+  ];
+
+  const tried = [];
+  for (const c of candidates) {
+    let txt;
+    try {
+      txt = readFileSync(c.path, 'utf8');
+    } catch {
+      tried.push(`${c.path} — không đọc được`);
+      continue;
+    }
+    const m = txt.match(c.re);
+    if (!m) {
+      tried.push(`${c.path} — đọc được nhưng KHÔNG trích được REF_PARAM_KEYS (file đổi hình dạng)`);
+      continue;
+    }
+    const keys = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
+    if (keys.length === 0) {
+      tried.push(`${c.path} — trích ra RỖNG`);
+      continue;
+    }
+    return { keys, from: c.label };
   }
-  const m = src.match(/export const REF_PARAM_KEYS\s*=\s*\[([\s\S]*?)\]\s*as const;/);
-  if (!m) {
-    throw new Error('Không trích được REF_PARAM_KEYS từ scale-ngang.ts — source đã đổi hình dạng, sửa regex trước khi tin kết quả.');
-  }
-  const keys = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
-  if (keys.length === 0) throw new Error('REF_PARAM_KEYS trích ra RỖNG — dừng.');
-  return keys;
+
+  console.error('\n🟥 KHÔNG lấy được REF_PARAM_KEYS từ bất kỳ nguồn nào.');
+  for (const t of tried) console.error(`   · ${t}`);
+  console.error('   Script này CỐ Ý không có bản chép tay ⇒ DỪNG, không đoán.\n');
+  throw new Error('REF_PARAM_KEYS unavailable');
 }
 
-const REF_PARAM_KEYS = loadRefParamKeysFromSource();
+const { keys: REF_PARAM_KEYS, from: REF_KEYS_SOURCE } = loadRefParamKeys();
 const REF_PARAM_LOWER = new Set(REF_PARAM_KEYS.map((k) => k.toLowerCase()));
 
 // Path patterns — pinned bởi tests/dash-v1-parser.test.mjs §0 (cùng nội dung
@@ -145,7 +177,8 @@ function pad(s, n) {
 
 async function main() {
   console.log('\nproject-cockpit · A2-0 · TRINH SÁT refCode từ topAds  [CHỈ ĐỌC]');
-  console.log(`REF_PARAM_KEYS đọc từ scale-ngang.ts: ${REF_PARAM_KEYS.length} khoá — ${REF_PARAM_KEYS.join(', ')}\n`);
+  console.log(`REF_PARAM_KEYS lấy từ: ${REF_KEYS_SOURCE}`);
+  console.log(`  ${REF_PARAM_KEYS.length} khoá — ${REF_PARAM_KEYS.join(', ')}\n`);
 
   const accounts = await prisma.googleAdsAccount.findMany({
     select: { id: true, cid: true, workspaceId: true, topAds: true },

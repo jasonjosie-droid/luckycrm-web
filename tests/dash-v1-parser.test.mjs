@@ -104,6 +104,29 @@ console.log('\n▶ 0. SOURCE AUTHENTICITY · so mirror với src/lib/dashboard/s
     if (!/export function parseRefCodeWithHeuristic\s*\(/.test(src))
       bad('source thiếu `export function parseRefCodeWithHeuristic(` — hạng 3 chưa ship');
     else ok('source có `parseRefCodeWithHeuristic` (hạng 3)');
+
+    // ─── §0-b · MÁY NỐI cho mirror trong scripts/ (thêm 2026-08-10) ────────
+    // `scripts/backfill-refcode.mjs:33` có bản chép tay REF_PARAM_KEYS. Trước
+    // 10/08 bản đó KHÔNG có test nào ghim ⇒ mirror không guard, drift âm thầm.
+    // Nó không phải chuyện nội bộ của một script: Dockerfile runner KHÔNG copy
+    // `src/` (chỉ .next/public/node_modules/package.json/prisma/scripts), nên
+    // TRONG CONTAINER đó là nơi DUY NHẤT còn REF_PARAM_KEYS dạng text —
+    // `scripts/recon-ref-from-topads.mjs` đọc chính nó khi chạy trên prod.
+    // ⇒ Lệch ở đây = script trinh sát dùng danh sách sai mà không ai biết.
+    // Luật: feedback_second_copy_always_drifts — 2 bản thì PHẢI có máy nối.
+    const mirrorPath = resolve(__dirname, '..', 'scripts', 'backfill-refcode.mjs');
+    let mirrorSrc;
+    try { mirrorSrc = readFileSync(mirrorPath, 'utf8'); }
+    catch (e) { bad(`§0-b không đọc được ${mirrorPath} — ${e.message}`); }
+    if (mirrorSrc) {
+      const mm = mirrorSrc.match(/const REF_PARAM_KEYS\s*=\s*\[([\s\S]*?)\];/);
+      if (!mm) bad('§0-b không trích được REF_PARAM_KEYS trong scripts/backfill-refcode.mjs');
+      else {
+        const mirrorKeys = Array.from(mm[1].matchAll(/'([^']+)'/g)).map((x) => x[1]);
+        eq(JSON.stringify(mirrorKeys), JSON.stringify(REF_PARAM_KEYS),
+           '§0-b scripts/backfill-refcode.mjs REF_PARAM_KEYS khớp source (đúng thứ tự)');
+      }
+    }
   }
 }
 
