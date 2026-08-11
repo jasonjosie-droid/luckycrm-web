@@ -59,6 +59,13 @@ export type CockpitMoneyRow = {
   totalAdsUsd: number;
   totalPayUsd: number;
   netCostUsd: number;
+  // 🟥 Vòng SỬA 2026-08-11 (Jason CHỐT lại): feesTotalUsd + adjustmentTotalUsd
+  // là CẤU PHẦN CHI PHÍ (netCost = Ads + otherCost + adj + fees), cùng bản chất
+  // netCostUsd/totalAdsUsd. L-2c nói về DOANH THU và số SUY DIỄN ra doanh thu,
+  // KHÔNG phải mọi field mang đơn vị tiền. Mask 2 field này = mask nửa vời (vì
+  // MEMBER thấy netCost + Ads ⇒ suy ra fees+adj) + làm UI khó hiểu. Không mask.
+  feesTotalUsd: number;                 // VAT + DST + Reg + phí — cấu phần netCost
+  adjustmentTotalUsd: number;           // điều chỉnh Google (rebate/promo) — cấu phần netCost
   clicks: number;
   impressions: number;
   ctr: number | null;                   // Clicks/Impressions × 100 · null khi Imp=0
@@ -76,16 +83,6 @@ export type CockpitMoneyRow = {
   accrualPLUsd: number | null;
   cashPLUsd: number | null;
   unpaidUsd: number | null;             // Σ max(0, balanceAmount) — thuộc nhóm nợ
-
-  // Nhóm 3 · thành phần chi phí bổ sung — MASK cho MEMBER (null) 2026-08-11.
-  // 🟥 Vì sao MASK dù là chi phí: Jason chốt 11/08 sau UI live bắt W18 hiện số
-  // bịa. Áp dụng cùng luật L-2c cho MỌI field TIỀN không thuộc nhóm 1 (chi phí
-  // tổng đã hiển thị: totalAds/Pay/netCost). Trước đây các field này chỉ nội
-  // bộ trong aggregateAccounts; giờ phơi ra payload cho W18 hiện số THẬT thay
-  // vì biểu thức tự chế. Guard tests/cockpit-c-formulas-mask.test.mjs §0-b
-  // ghim CẢ HAI vào MEMBER_MASKED_KEYS (12 keys total).
-  feesTotalUsd: number | null;          // VAT + DST + Reg + phí — cấu phần netCost
-  adjustmentTotalUsd: number | null;    // điều chỉnh Google (rebate/promo) — cấu phần netCost
 };
 
 /** Hàng ref (con). Có thêm refCode + parent info. */

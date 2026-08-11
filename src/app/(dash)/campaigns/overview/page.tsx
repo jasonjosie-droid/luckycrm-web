@@ -1106,10 +1106,10 @@ export default async function ProjectCockpitPage({ searchParams }: PageProps) {
           <>
             <span aria-hidden="true" className="text-data-neg font-bold">⚠</span>
             <b className="text-primary">
-              INV-1 · {inv1.unresolvedCids.length} CID chưa gán ref · {fmtUsd(inv1.unresolvedUsd)} chưa vào dự án nào
+              INV-1 · {inv1.unresolvedCids.length} CID chưa gán ref trong workspace này · {fmtUsd(inv1.unresolvedUsd)} chưa vào dự án nào
             </b>
             <span className="text-secondary">
-              (backfill để affiliateOfferId NULL — xem scripts/reports/inv1-violations-*.csv)
+              (backfill để affiliateOfferId NULL — xem scripts/reports/inv1-violations-*.csv · SYSTEM viewMode=&apos;all&apos; sẽ thấy tổng toàn hệ khác số này)
             </span>
             <span aria-hidden="true" className="font-mono text-[11px] bg-surface-sunken text-secondary px-1.5 py-0.5 rounded ml-auto">
               W09
@@ -1118,8 +1118,8 @@ export default async function ProjectCockpitPage({ searchParams }: PageProps) {
         ) : (
           <>
             <span aria-hidden="true" className="text-data-pos">✓</span>
-            <b className="text-primary">Không có CID chưa gán ref trong scope</b>
-            <span className="text-secondary">(<code>unresolvedCids</code> rỗng · tổng theo ref = tổng workspace)</span>
+            <b className="text-primary">Không có CID chưa gán ref trong workspace này</b>
+            <span className="text-secondary">(<code>unresolvedCids</code> rỗng · tổng theo ref = tổng workspace này)</span>
             <span aria-hidden="true" className="font-mono text-[11px] bg-surface-sunken text-secondary px-1.5 py-0.5 rounded ml-auto">
               W09
             </span>

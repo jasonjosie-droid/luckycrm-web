@@ -72,10 +72,15 @@ for (const name of mustExport) {
   assert(re.test(formulasSrc), `formulas.mjs export function ${name}`);
 }
 
-// (0-b) mask.ts MEMBER_MASKED_KEYS phải chứa đủ 12 khoá — 10 khoá suy diễn được
-// doanh thu + 2 cấu phần chi phí phơi ra ở W18 (fix 2026-08-11 · Jason chốt).
-// Nếu ai thêm field TIỀN mới vào CockpitMoneyRow mà quên mask ⇒ MEMBER nhận
-// số qua Network tab ⇒ rò (L-2c). Guard này bắt lỗi cùng luật, mở rộng phạm vi.
+// (0-b) mask.ts MEMBER_MASKED_KEYS phải chứa ĐÚNG 10 khoá suy diễn được doanh thu.
+//
+// 🟥 Vòng SỬA 2026-08-11 (Jason chốt lại · vòng trước sai): mask từng bị mở
+// rộng thành 12 keys (thêm feesTotalUsd + adjustmentTotalUsd). Đảo lại: chúng
+// là cấu phần chi phí, cùng bản chất netCost/totalAds — L-2c chỉ áp cho DOANH
+// THU và số SUY DIỄN ra doanh thu. Guard này CHẶN CẢ HAI CHIỀU:
+//   · bớt key doanh thu (như epcUsd, unpaidUsd)     → §(0-b) requiredMaskKeys ĐỎ
+//   · thêm key chi phí thừa (như feesTotalUsd, netCost) → §(0-b) forbiddenInMask ĐỎ
+//                                                        · §2 count === 10 ĐỎ
 const requiredMaskKeys = [
   'commAccrualUsd', 'commCashUsd',
   'epcUsd',
@@ -83,14 +88,19 @@ const requiredMaskKeys = [
   'roiAccrual', 'roiCash',
   'accrualPLUsd', 'cashPLUsd',
   'unpaidUsd',
-  'feesTotalUsd', 'adjustmentTotalUsd',
 ];
 for (const k of requiredMaskKeys) {
   const re = new RegExp(`['"]${k}['"]`);
   assert(re.test(maskSrc), `mask.ts MEMBER_MASKED_KEYS chứa '${k}'`);
 }
 // 🟥 MEMBER_MASKED_KEYS KHÔNG được chứa các khoá chi phí — check whitelist ngược.
-const forbiddenInMask = ['totalAdsUsd', 'totalPayUsd', 'netCostUsd', 'clicks', 'impressions'];
+// Sau vòng SỬA 11/08 thêm cả feesTotalUsd + adjustmentTotalUsd để bảo vệ khỏi
+// tái phát ca "TÔI đưa nhầm 2 cấu phần chi phí vào mask ở vòng trước".
+const forbiddenInMask = [
+  'totalAdsUsd', 'totalPayUsd', 'netCostUsd',
+  'feesTotalUsd', 'adjustmentTotalUsd',
+  'clicks', 'impressions',
+];
 for (const k of forbiddenInMask) {
   const idx = maskSrc.indexOf(`MEMBER_MASKED_KEYS`);
   const arr = maskSrc.slice(idx, maskSrc.indexOf(']', idx));
@@ -347,8 +357,8 @@ const memberMaskedKeysMatch = maskSrc.match(/MEMBER_MASKED_KEYS\s*=\s*\[([\s\S]*
 const memberMaskedKeys = memberMaskedKeysMatch
   ? [...memberMaskedKeysMatch[1].matchAll(/'([^']+)'/g)].map((m) => m[1])
   : [];
-assert(memberMaskedKeys.length === 12,
-  `§2 mask.ts có ĐÚNG 12 khoá MASK (đọc thật) — thấy ${memberMaskedKeys.length}: ${memberMaskedKeys.join(',')}`);
+assert(memberMaskedKeys.length === 10,
+  `§2 mask.ts có ĐÚNG 10 khoá MASK (đọc thật) — thấy ${memberMaskedKeys.length}: ${memberMaskedKeys.join(',')}`);
 
 function maskMoneyRowMirror(row, moneyVisible) {
   if (moneyVisible) return row;

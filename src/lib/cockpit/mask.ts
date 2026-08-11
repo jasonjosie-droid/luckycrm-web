@@ -8,12 +8,19 @@
 //   - roiAccrual · roiCash                     (= Comm/netCost hoặc /Pay — biết ROI+mẫu ⇒ Comm)
 //   - accrualPLUsd · cashPLUsd                 (= Comm − chi phí — biết P&L + chi phí ⇒ Comm)
 //   - unpaidUsd                                 (§5 xếp cùng nhóm "nợ" ⇒ MEMBER mask)
-//   - feesTotalUsd · adjustmentTotalUsd        (Jason chốt 11/08 · W18 phơi payload
-//                                               ⇒ mask cùng luật · [[project-cockpit-d-shipped]])
 //
-// KHÔNG MASK cho MEMBER: totalAdsUsd · totalPayUsd · netCostUsd · clicks ·
-// impressions · ctr · cpcAdsUsd · cpcPayUsd · sức khoẻ CID · loginEmail (mask
-// riêng theo pattern D17). Không công thức nào từ nhóm này tái tạo được Comm.
+// KHÔNG MASK cho MEMBER: totalAdsUsd · totalPayUsd · netCostUsd · feesTotalUsd ·
+// adjustmentTotalUsd · clicks · impressions · ctr · cpcAdsUsd · cpcPayUsd · sức
+// khoẻ CID · loginEmail (mask riêng theo pattern D17). Không công thức nào từ
+// nhóm này tái tạo được Comm.
+//
+// 🟥 Vòng SỬA 2026-08-11: feesTotalUsd + adjustmentTotalUsd bị TÔI (reviewer) đưa
+// nhầm vào mask ở vòng trước (12 keys). Jason đảo lại: chúng là CẤU PHẦN CHI PHÍ,
+// cùng bản chất netCost/totalAds vốn không mask. Mask 2 field này là:
+//   (i) mask nửa vời vì MEMBER suy ra được fees+adj = netCost - Ads - otherCost;
+//   (ii) L-2c chỉ áp cho DOANH THU + số suy diễn ra doanh thu, KHÔNG áp mọi
+//        field mang đơn vị tiền.
+// Về 10 keys, KHÔNG có key chi phí nào trong đây.
 //
 // 🟥 Mask ở đây, KHÔNG mask ở client. F12 (analytics): che UI là rò qua
 // Network tab. Test "rò suy diễn" đảm bảo payload MEMBER thực sự không chứa
@@ -39,8 +46,6 @@ export const MEMBER_MASKED_KEYS = [
   'accrualPLUsd',
   'cashPLUsd',
   'unpaidUsd',
-  'feesTotalUsd',           // W18 fix 2026-08-11 — cấu phần chi phí, mask cùng luật
-  'adjustmentTotalUsd',     // W18 fix 2026-08-11 — cấu phần chi phí, mask cùng luật
 ] as const satisfies ReadonlyArray<keyof CockpitMoneyRow>;
 
 export type MemberMaskedKey = (typeof MEMBER_MASKED_KEYS)[number];
