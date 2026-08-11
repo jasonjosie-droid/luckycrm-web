@@ -5,27 +5,38 @@
 //   (xem [[campaign-daily-metric-is-snapshot]]). Mọi SUM chéo ngày trực tiếp
 //   trên bảng này = NHÂN số lần sync. Đúng: latest-per-campaign trước khi cộng.
 //
-// PHẠM VI 4 CALL-SITE PHẢI ĐI QUA HELPER:
-//   1. src/lib/rollup.ts               — bucket dailyBuckets + offerBuckets
-//   2. src/lib/reports.ts              — snapshot cost/clicks/impressions
-//   3. src/lib/reports.ts              — prevMetrics cost
-//   4. src/lib/widget-data.ts          — stat-spend-today
+// PHẠM VI 5 CALL-SITE PHẢI ĐI QUA HELPER (cập nhật 2026-08-11 · khối D):
+//   1. src/lib/rollup.ts                              — bucket dailyBuckets + offerBuckets
+//   2. src/lib/reports.ts                             — snapshot cost/clicks/impressions
+//   3. src/lib/reports.ts                             — prevMetrics cost
+//   4. src/lib/widget-data.ts                         — stat-spend-today
+//   5. src/app/(dash)/campaigns/overview/page.tsx     — W22 cockpit chi tiêu campaign
+//
+// 🟥 L6 lý do thêm: khối S đếm 4 call-site, khối D tạo call-site thứ 5
+// (page.tsx W22 loadCampaignsForProject) mà guard không bao ⇒ đổi
+// latestMetricPerCampaign → _sum ở đó sẽ phóng đại tiền 5.6× nhưng CI xanh.
+// Cùng ca guard-canh-đúng-N-chỗ nhưng sửa N+1 chỗ đã dính ở Phase C
+// (§AGGREGATE_DOMAIN thiếu 1 nhánh) — [[review-beyond-the-diff]] L6.
 //
 // 6 NƠI KHÁC (ai/analyze · timeseries · report-engine · anomaly · alerts/engine
 // · widget-data:chart-spend-7d) là NỢ CÓ ĐỊA CHỈ, mỗi nơi 1 comment `🟡 NỢ ...
-// khối S ...` trỏ về `[[campaign-daily-metric-is-snapshot]]`. Guard §(c) đếm
+// khối S ...` trỏ về `[[campaign-daily-metric-is-snapshot]]`. Guard §(d) đếm
 // đủ 6 comment "🟡 NỢ" — thiếu = ai đó xoá comment nợ mà không xử = ĐỎ.
 //
 // LUẬT MẸ ÁP DỤNG: [[second-copy-always-drifts]] — helper tồn tại 1 bản, tất
-// cả IMPORT. §(b) cấm khai lại logic ở 4 file consumer.
+// cả IMPORT. §(b) cấm khai lại logic ở 5 file consumer.
 //
 // ĐỘT BIẾN 2 CHIỀU (theo [[review-beyond-the-diff]] L7):
 //   SAI (phải ĐỎ): trả rollup.ts về `for (const m of metricsRaw)` (bypass helper)
 //                  hoặc reports.ts về `.aggregate({ _sum: { cost }})`
-//   ĐÚNG-VIẾT-KHÁC (phải XANH): đổi tên biến trung gian `metrics` trong rollup
-//                  → `metricsFiltered`; đổi callback `(m) => m.campaign.id`
-//                  → `(row) => row.campaign.id`; đổi thứ tự reduce (impressions
-//                  trước cost) — bản chất giữ nguyên.
+//                  hoặc page.tsx bỏ helper, dùng `_sum: { cost }` inline
+//                  hoặc page.tsx đổi `inv1.unresolvedCids` → `inv1.violated`
+//                  hoặc page.tsx xoá nhánh `scope.moneyAxis === 'cumulative'`
+//                  → hard-code banner "luỹ kế toàn thời" bất kể trục
+//   ĐÚNG-VIẾT-KHÁC (phải XANH): đổi tên biến trung gian `latest`/`byCampaign`
+//                  → `snap`/`byId`; đổi callback `(m) => m.campaignId`
+//                  → `(r) => r.campaignId`; đổi `===` sang `!==` phủ định
+//                  tương đương — bản chất giữ nguyên.
 
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -41,19 +52,24 @@ function assert(cond, msg) { cond ? ok(msg) : bad(msg); }
 
 console.log('\n▶ campaign-daily-snapshot · GUARD source-truth (khối S)');
 
-const HELPER_PATH_RE = /['"]\.\/analytics\/campaign-metric-latest['"]/;
+// Helper path chấp nhận CẢ HAI: `./analytics/...` (rollup/reports/widget-data
+// trong src/lib) VÀ `@/lib/analytics/...` (page.tsx trong src/app). Không mở
+// rộng lỏng lẻo — chỉ đúng 2 dạng đường dẫn hợp lệ trong dự án.
+const HELPER_PATH_RE = /['"](?:\.\/|@\/lib\/)analytics\/campaign-metric-latest['"]/;
 
-const rollupSrc     = readFileSync(join(SRC, 'lib', 'rollup.ts'), 'utf8');
-const reportsSrc    = readFileSync(join(SRC, 'lib', 'reports.ts'), 'utf8');
-const widgetDataSrc = readFileSync(join(SRC, 'lib', 'widget-data.ts'), 'utf8');
-const helperSrc     = readFileSync(join(SRC, 'lib', 'analytics', 'campaign-metric-latest.ts'), 'utf8');
+const rollupSrc       = readFileSync(join(SRC, 'lib', 'rollup.ts'), 'utf8');
+const reportsSrc      = readFileSync(join(SRC, 'lib', 'reports.ts'), 'utf8');
+const widgetDataSrc   = readFileSync(join(SRC, 'lib', 'widget-data.ts'), 'utf8');
+const helperSrc       = readFileSync(join(SRC, 'lib', 'analytics', 'campaign-metric-latest.ts'), 'utf8');
+// khối D · call-site thứ 5 · W22 cockpit chi tiêu campaign
+const cockpitPageSrc  = readFileSync(join(SRC, 'app', '(dash)', 'campaigns', 'overview', 'page.tsx'), 'utf8');
 
 // ═════════════════════════════════════════════════════════════════════════
 // §(a) 4 CALL-SITE KHÔNG còn `_sum: { cost` trực tiếp trên campaignDailyMetric
 //   Đây là chữ ký cũ của bug (aggregate + _sum cost / clicks / impressions).
 //   Nếu quay lại pattern này ⇒ rollup phóng đại quay lại.
 // ═════════════════════════════════════════════════════════════════════════
-console.log('\n▪ (a) 4 file KHÔNG dùng `campaignDailyMetric.aggregate({ _sum: {`');
+console.log('\n▪ (a) 5 file KHÔNG dùng `campaignDailyMetric.aggregate({ _sum: {`');
 
 // Neo: bảng cụ thể + `.aggregate(` + `_sum:` + `cost` — pattern đặc trưng của bug.
 // KHÔNG neo tới file cụ thể; neo tới đường ống Prisma.
@@ -63,6 +79,7 @@ for (const [name, src] of [
   ['rollup.ts', rollupSrc],
   ['reports.ts', reportsSrc],
   ['widget-data.ts', widgetDataSrc],
+  ['campaigns/overview/page.tsx', cockpitPageSrc],
 ]) {
   assert(!aggregateSumCostRe.test(src),
     `(a) ${name} KHÔNG có \`campaignDailyMetric.aggregate({ _sum: { cost ... } })\` (pattern gây phóng đại)`);
@@ -76,31 +93,32 @@ assert(!rollupBypassRe.test(rollupSrc),
   '(a) rollup.ts KHÔNG có `for (const … of metricsRaw)` — bucket loop PHẢI dùng metrics đã lọc latest-per-campaign');
 
 // ═════════════════════════════════════════════════════════════════════════
-// §(b) 3 FILE consumer đều IMPORT helper từ 1 module, KHÔNG khai lại
+// §(b) 4 FILE consumer đều IMPORT helper từ 1 module, KHÔNG khai lại
 //   Luật mẹ [[second-copy-always-drifts]] · helper là source of truth duy nhất.
 // ═════════════════════════════════════════════════════════════════════════
-console.log('\n▪ (b) 3 file consumer IMPORT latestMetricPerCampaign từ analytics/campaign-metric-latest');
+console.log('\n▪ (b) 4 file consumer IMPORT latestMetricPerCampaign từ analytics/campaign-metric-latest');
 
-for (const [name, src] of [
+const consumerFiles = [
   ['rollup.ts', rollupSrc],
   ['reports.ts', reportsSrc],
   ['widget-data.ts', widgetDataSrc],
-]) {
+  ['campaigns/overview/page.tsx', cockpitPageSrc],
+];
+
+for (const [name, src] of consumerFiles) {
   const importRe = new RegExp(
     `import[\\s\\S]*?\\blatestMetricPerCampaign\\b[\\s\\S]*?from\\s*${HELPER_PATH_RE.source}`,
   );
   assert(importRe.test(src),
-    `(b) ${name} CÓ import latestMetricPerCampaign từ "./analytics/campaign-metric-latest"`);
+    `(b) ${name} CÓ import latestMetricPerCampaign từ "(./|@/lib/)analytics/campaign-metric-latest"`);
 }
 
 // Cấm khai lại (mirror inline). Không được có `function latestMetricPerCampaign`
 // hoặc `const latestMetricPerCampaign =` trong bất kỳ file consumer nào.
-const redeclareRe = /^\s*(?:export\s+)?(?:function|const|let|var)\s+latestMetricPerCampaign\s*[=(]/m;
-for (const [name, src] of [
-  ['rollup.ts', rollupSrc],
-  ['reports.ts', reportsSrc],
-  ['widget-data.ts', widgetDataSrc],
-]) {
+// (Cho phép `<T...>` generic sau tên hàm — vì kiểu redeclare tinh vi hay giữ
+// signature generic của helper để trông "giống thật" hơn.)
+const redeclareRe = /^\s*(?:export\s+)?(?:function|const|let|var)\s+latestMetricPerCampaign\s*(?:<[^>]*>\s*)?[=(]/m;
+for (const [name, src] of consumerFiles) {
   assert(!redeclareRe.test(src),
     `(b) ${name} KHÔNG khai lại latestMetricPerCampaign (luật second-copy-always-drifts)`);
 }
@@ -154,6 +172,66 @@ for (const [name, path] of yellowDebtPaths) {
   assert(debtCommentRe.test(src),
     `(d) ${name} CÓ comment "🟡 NỢ ... [[campaign-daily-metric-is-snapshot]]"`);
 }
+
+// ═════════════════════════════════════════════════════════════════════════
+// §(e) COCKPIT page.tsx · Băng đỏ W09 phải đọc `inv1.unresolvedCids/Usd`
+//   KHÔNG được đọc `inv1.violated`/`inv1.violatingCids`.
+//
+// Bối cảnh (F2 · [[project-cockpit-f-shipped]]): `violated`/`violatingCids`
+// RỖNG THEO CẤU TRÚC trên dữ liệu hiện tại (INNER JOIN đòi affiliateOfferId
+// NOT NULL mà backfill để kẻ vi phạm ở NULL; `Campaign.derivedRefCode` = 0/85).
+// Ai dựng băng đỏ đọc `violated` sẽ tạo cảnh báo KHÔNG BAO GIỜ kêu — chính là
+// bẫy L4 "guard sai nguy hiểm hơn không guard". Nguồn đo được là `unresolvedCids`/
+// `unresolvedUsd` (prod 11/08: 6 CID · $13.87).
+// ═════════════════════════════════════════════════════════════════════════
+console.log('\n▪ (e) cockpit page.tsx: băng đỏ đọc inv1.unresolvedCids/Usd (đo được), CẤM đọc violated (rỗng theo cấu trúc)');
+
+// e1 · Có đọc unresolvedCids (positive — banner logic tồn tại).
+// Neo tới `inv1.unresolvedCids` — dấu chấm giữa để không nhầm với var đồng tên.
+const readUnresolvedCidsRe = /\binv1\s*\.\s*unresolvedCids\b/;
+assert(readUnresolvedCidsRe.test(cockpitPageSrc),
+  '(e) page.tsx CÓ đọc `inv1.unresolvedCids` (banner W09 dựa trên phép đo được)');
+
+// e2 · Có đọc unresolvedUsd (positive — hiện thành số tiền).
+const readUnresolvedUsdRe = /\binv1\s*\.\s*unresolvedUsd\b/;
+assert(readUnresolvedUsdRe.test(cockpitPageSrc),
+  '(e) page.tsx CÓ đọc `inv1.unresolvedUsd` (băng đỏ nói THÀNH SỐ · DATA_CONTRACT §1)');
+
+// e3 · KHÔNG đọc `inv1.violated` — dùng nó = banner chết vì phép đo cấu trúc
+// không-thể-khác-0 (F2). Neo tới `.violated` chứ không `violated` chung để
+// tránh nhầm với text `!violated` trong comment/prose.
+const readViolatedRe = /\binv1\s*\.\s*violated\b/;
+assert(!readViolatedRe.test(cockpitPageSrc),
+  '(e) page.tsx KHÔNG đọc `inv1.violated` (rỗng theo cấu trúc → banner chết)');
+
+// e4 · KHÔNG đọc `inv1.violatingCids` — cùng lý do.
+const readViolatingCidsRe = /\binv1\s*\.\s*violatingCids\b/;
+assert(!readViolatingCidsRe.test(cockpitPageSrc),
+  '(e) page.tsx KHÔNG đọc `inv1.violatingCids` (rỗng theo cấu trúc → banner chết)');
+
+// ═════════════════════════════════════════════════════════════════════════
+// §(f) COCKPIT page.tsx · Rẽ nhánh theo `scope.moneyAxis`, KHÔNG hard-code
+//   chuỗi trục tiền.
+//
+// Bối cảnh (F1 · [[project-cockpit-f-shipped]]): comm được kéo về LUỸ KẾ toàn
+// thời để 7 chỉ số suy diễn không trộn hai trục. Payload phơi `moneyAxis:
+// 'cumulative' | 'period'`. Khi mở lại theo kỳ (AccountStatementPeriod.
+// campaigns có dữ liệu), server đổi field sang `'period'` — UI phải rẽ theo
+// field, KHÔNG hard-code banner "luỹ kế toàn thời" bất kể trục.
+// ═════════════════════════════════════════════════════════════════════════
+console.log('\n▪ (f) cockpit page.tsx: rẽ nhánh theo scope.moneyAxis (không hard-code chuỗi trục)');
+
+// f1 · Có đọc `scope.moneyAxis` (positive — field được sử dụng).
+const readMoneyAxisRe = /\bscope\s*\.\s*moneyAxis\b/;
+assert(readMoneyAxisRe.test(cockpitPageSrc),
+  '(f) page.tsx CÓ đọc `scope.moneyAxis` (dùng field để rẽ nhánh)');
+
+// f2 · Có ít nhất 1 so sánh `moneyAxis` với 'cumulative' HOẶC 'period'
+// (rẽ nhánh thực sự — không chỉ đọc trơ để log). Chấp nhận `===`, `!==`,
+// hoặc chuỗi bên trái/phải; đây là ĐÚNG-VIẾT-KHÁC hợp lệ.
+const moneyAxisBranchRe = /moneyAxis\s*(?:===|!==)\s*['"](?:cumulative|period)['"]|['"](?:cumulative|period)['"]\s*(?:===|!==)\s*[a-zA-Z_.$]*moneyAxis/;
+assert(moneyAxisBranchRe.test(cockpitPageSrc),
+  '(f) page.tsx có so sánh `moneyAxis === \'cumulative\'|\'period\'` (rẽ nhánh, không hard-code)');
 
 // ═════════════════════════════════════════════════════════════════════════
 console.log(`\n▶ Kết quả: ${pass} pass · ${fail} fail`);
