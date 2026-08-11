@@ -1,741 +1,1122 @@
-import './aw-overview.css';
+// Project Cockpit · Phase D bước 15-19 (2026-08-11 · L01-mix).
+//
+// 🟥 XOÁ toàn bộ mock Google Ads cũ (DAYHOUR_PATTERN · KEYWORDS_ROWS · TEAM_ROWS · số hardcode).
+// 🟥 7 widget Google Ads (Devices · Demographics · Day&hour · Searches · Keyword · Recommendation · Expert Help)
+//    → PLAN §3 NGOÀI phạm vi vì KHÔNG có nguồn dữ liệu trong LKCRM (parser LPP không kéo).
+// 🟥 Dùng VAI TRÒ Tier 2 (PLAN §2 mục 7) — CẤM class Tier 1, CẤM hex trong file này.
+//
+// Kiến trúc:
+//   - RSC (file này): session · workspace · Prisma query cho W22/W14 cards/W16 comm-by-period + W15 team ·
+//     gọi fetchCockpitData (đã maskPayload) → nhận payload cockpit
+//   - Client widgets: TimeframeControl (đã có · timeframe-v2) · ExplainButton (topic=billing-canon · MDX)
+//
+// Xem: PLAN.md §4-PhaseD · DATA_CONTRACT.md §4/§5/§5b · BILLING_CANON.md.
+// Layout: plans/20260805-campaigns-cockpit/mockups/COCKPIT_FINAL_L01mix.html.
+
+import { redirect } from 'next/navigation';
+import { requireSession } from '@/lib/auth';
+import { resolveActiveWorkspace } from '@/lib/workspace';
+import { getSystemRootWorkspaceId } from '@/lib/lpp-auth';
+import { getViewMode } from '@/lib/view-mode';
+import { visibleAccountsFilter } from '@/lib/access';
+import { getEffectiveRole } from '@/lib/auth';
+import { prisma } from '@/lib/db';
+import { fetchCockpitData, MembershipInactiveError } from '@/lib/cockpit/fetch-data';
+import { parseTimeframeParam } from '@/lib/dashboard/timeframe';
+import { latestMetricPerCampaign } from '@/lib/analytics/campaign-metric-latest';
+import { earnedMonthOf } from '@/lib/analytics/earned-month';
+import { num } from '@/lib/dashboard/compute-metrics';
+import TimeframeControl from '../../dashboard/widgets/TimeframeControl';
+import ExplainButton from '@/components/ExplainButton';
+import type { CockpitPayload } from '@/lib/cockpit/types';
 
 export const dynamic = 'force-dynamic';
 
-const DAYHOUR_PATTERN: number[][] = [
-  [0,0,0,0,0,0,1,2,3,4,5,5,4,4,3,3,4,5,4,3,2,1,0,0],
-  [0,0,0,0,0,1,2,3,4,5,6,6,5,5,4,5,6,7,6,5,4,3,1,0],
-  [0,0,0,0,0,1,2,3,5,7,8,8,7,6,5,6,7,8,7,6,4,3,1,0],
-  [0,0,0,0,0,1,2,4,6,8,9,9,8,7,6,7,8,9,8,7,5,4,2,0],
-  [0,0,0,0,0,1,2,3,5,7,8,8,7,7,6,6,7,8,7,6,5,3,1,0],
-  [0,0,0,0,0,1,2,3,4,5,6,6,6,5,5,5,6,7,7,6,5,4,2,0],
-  [0,0,0,0,0,0,1,2,3,3,4,4,4,4,3,3,4,5,5,4,3,2,1,0],
-];
-// FIX-R2 §3 G3 (2026-08-08) · 10-slot heatmap → chart-density-0..9 direct-index.
-// Slot 0 = surface-page (value=0 "no activity"), slot 1..9 = data-heat-1..9.
-const HEAT_PALETTE = [
-  'var(--chart-density-0)','var(--chart-density-1)','var(--chart-density-2)',
-  'var(--chart-density-3)','var(--chart-density-4)','var(--chart-density-5)',
-  'var(--chart-density-6)','var(--chart-density-7)','var(--chart-density-8)',
-  'var(--chart-density-9)',
-];
+// ─── URL helpers ────────────────────────────────────────────────────────────
 
-// FIX-R2 §3 H3 (2026-08-08) · 8 unique cells → density-0..7 rank-based (giữ ô nhạt
-// nhất = surface, không phải density-1 xanh). Preserve visual density gradient
-// khi thang cell luminance (0.183-0.930) không overlap thang heat (0.011-0.256).
-// Rank map (sáng→tối): f1f8fe→0 · e8f0fe→1 · d2e3fc→2 · c6dafc→3 · aecbfa→4 · 669df6→5 · 4285f4→6 · 1a73e8→7.
-const DEMOGRAPHICS_CELLS: string[][] = [
-  ['var(--chart-density-0)','var(--chart-density-3)','var(--chart-density-5)','var(--chart-density-7)','var(--chart-density-6)','var(--chart-density-1)'],
-  ['var(--chart-density-1)','var(--chart-density-4)','var(--chart-density-6)','var(--chart-density-3)','var(--chart-density-1)','var(--chart-density-0)'],
-];
+type PageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
-const KEYWORDS_ROWS = [
-  { kw: '"everbee"',         cost: 'UAH498.69', clicks: '9', ctr: '17.31%',  hi: true },
-  { kw: '[everbee pricing]', cost: 'UAH83.11',  clicks: '1', ctr: '50.00%',  hi: false },
-  { kw: '[everbee etsy]',    cost: 'UAH35.54',  clicks: '1', ctr: '100.00%', hi: false },
-  { kw: '[everbee]',         cost: 'UAH0.00',   clicks: '0', ctr: '0.00%',   hi: false },
-  { kw: '[ever bee]',        cost: 'UAH0.00',   clicks: '0', ctr: '0.00%',   hi: false },
-];
-
-const SEARCH_CHIPS = [
-  'everbee login','everbee promo code 2026','everbee promo code','everbee affiliate program',
-  'everbee alternative','everbee discount code','everbee extension','everbee free trial',
-  'everbee keyword score','everbee price','everbee pricing','everbee store','how to use everbee for etsy',
-];
-
-const TEAM_ROWS = [
-  { initials: 'TL', name: 'Thùy Linh',  spend: '₴12,480', ctr: '3.8%', good: true,  bad: false, cls: '' },
-  { initials: 'MH', name: 'Minh Hùng',  spend: '₴9,215',  ctr: '3.2%', good: true,  bad: false, cls: 'b' },
-  { initials: 'QT', name: 'Quốc Tuấn',  spend: '₴7,830',  ctr: '2.4%', good: false, bad: false, cls: 'c' },
-  { initials: 'NL', name: 'Ngọc Lan',   spend: '₴4,120',  ctr: '1.1%', good: false, bad: true,  cls: 'd' },
-];
-
-function IconMenu() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/>
-    </svg>
-  );
-}
-function IconChevronDown({ size = 14 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth={2} strokeLinecap="round"/>
-    </svg>
-  );
-}
-function IconCheck({ size = 12, width = 3 }: { size?: number; width?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="m5 12 5 5L20 7" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>
-  );
-}
-function IconInfo({ size = 14 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ verticalAlign: '-2px' }}>
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth={1.6}/>
-      <path d="M12 8v.5M11 12h1v4h1" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round"/>
-    </svg>
-  );
+function firstParam(sp: Record<string, string | string[] | undefined>, key: string): string | null {
+  const v = sp[key];
+  if (Array.isArray(v)) return v[0] ?? null;
+  return v ?? null;
 }
 
-export default function CampaignsOverviewPage() {
+function paramsSourceOf(sp: Record<string, string | string[] | undefined>) {
+  return {
+    get(key: string) {
+      return firstParam(sp, key);
+    },
+  };
+}
+
+function fmtUsd(n: number | null | undefined): string {
+  if (n == null || !Number.isFinite(n)) return '—';
+  const sign = n < 0 ? '−' : '';
+  const abs = Math.abs(n);
+  if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(2)}M`;
+  if (abs >= 1_000) return `${sign}$${abs.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+  return `${sign}$${abs.toFixed(2)}`;
+}
+
+function fmtCount(n: number | null | undefined): string {
+  if (n == null || !Number.isFinite(n)) return '—';
+  return n.toLocaleString('en-US');
+}
+
+function fmtPct(n: number | null | undefined, digits = 2): string {
+  if (n == null || !Number.isFinite(n)) return '—';
+  return `${n.toFixed(digits)}%`;
+}
+
+function fmtRoi(n: number | null | undefined): string {
+  if (n == null || !Number.isFinite(n)) return '—';
+  return `${n.toFixed(2)}x`;
+}
+
+// ─── W22 · Campaigns theo project/ref (latest-per-campaign) ─────────────────
+//
+// 🟥 CANH: KHÔNG SUM(CampaignDailyMetric.cost) — cột đó là snapshot lặp (khối
+// S · [[campaign-daily-metric-is-snapshot]]). Dùng latestMetricPerCampaign().
+// Đã dùng latest-per-campaign thì cột không còn là "chi tiêu theo ngày" — nói
+// đúng nhãn "Chi tiêu (luỹ kế)" hoặc bỏ; TUYỆT ĐỐI không giữ nhãn cũ cho số
+// khác nghĩa.
+//
+// 🟥 KHÔNG hiện hoa hồng ở cấp campaign (Jason chốt 11/08 · D block):
+// CommissionEntry chỉ có affiliateOfferId + matchedCid, KHÔNG có campaignId →
+// muốn xuống campaign phải pro-rata, mà INV-1/DATA_CONTRACT §1 CẤM pro-rata.
+
+type CampaignRow = {
+  id: number;
+  campaignName: string;
+  status: string | null;
+  biddingStrategyType: string | null;
+  currency: string | null;
+  costCumulative: number;   // native currency luỹ kế (latest snapshot)
+  clicks: number;
+  impressions: number;
+  cpcNative: number | null; // native cost/clicks (chưa quy USD — cột minh hoạ)
+};
+
+async function loadCampaignsForProject(
+  accountIds: number[],
+): Promise<CampaignRow[]> {
+  if (accountIds.length === 0) return [];
+  // 🟥 latestMetricPerCampaign — MỘT NGUỒN cho luật S1, KHÔNG chép logic inline
+  // ([[second-copy-always-drifts]] · [[campaign-daily-metric-is-snapshot]]).
+  // Query FLAT rồi gộp bằng helper (cùng pattern rollup.ts:173 · reports.ts:62 ·
+  // widget-data.ts). Nếu inline orderBy + [0] ở đây, guard hiện tại (4 call-site
+  // ghim) không kêu — nhưng phiên sau mở rộng sẽ dựng bản thứ 3, đó chính là ca
+  // luật mẹ định chặn.
+  const [campaigns, metricRowsRaw] = await Promise.all([
+    prisma.campaign.findMany({
+      where: { accountId: { in: accountIds } },
+      select: {
+        id: true,
+        campaignName: true,
+        status: true,
+        biddingStrategyType: true,
+        currency: true,
+      },
+      take: 500,
+    }),
+    prisma.campaignDailyMetric.findMany({
+      where: { campaign: { accountId: { in: accountIds } } },
+      select: { campaignId: true, date: true, cost: true, clicks: true, impressions: true },
+      take: 20_000,
+    }),
+  ]);
+  const latest = latestMetricPerCampaign(metricRowsRaw, (r) => r.campaignId);
+  const byCampaign = new Map<number, (typeof latest)[number]>();
+  for (const m of latest) byCampaign.set(m.campaignId, m);
+  const out: CampaignRow[] = campaigns.map((c) => {
+    const m = byCampaign.get(c.id);
+    const costCumulative = m ? num(m.cost) : 0;
+    const clicks = m?.clicks ?? 0;
+    const impressions = m?.impressions ?? 0;
+    return {
+      id: c.id,
+      campaignName: c.campaignName,
+      status: c.status,
+      biddingStrategyType: c.biddingStrategyType,
+      currency: c.currency,
+      costCumulative,
+      clicks,
+      impressions,
+      cpcNative: clicks > 0 ? costCumulative / clicks : null,
+    };
+  });
+  // Sort desc theo chi phí luỹ kế native (native mixed currency là sự thật;
+  // W22 chỉ để so tương đối trong ngữ cảnh 1 CID/ref, không cộng cross-currency).
+  out.sort((a, b) => b.costCumulative - a.costCumulative);
+  return out.slice(0, 30);
+}
+
+// ─── W14 · Cards theo kỳ MỚI NHẤT của từng CID ──────────────────────────────
+//
+// 🟥 D15 · Jason CHỐT 2026-08-10: MỌI vai trò thấy cards (SYSTEM · FOUNDER ·
+// LEADER · MEMBER). KHÔNG gác moneyVisible, KHÔNG mask ở đây. Xem DATA_CONTRACT §5b.
+
+type CardEntry = { brand: string; last4: string; lastSeen: string | null };
+type CidCards = { cid: string; cards: CardEntry[]; lastPeriod: string | null };
+
+async function loadCidCards(
+  accountIds: number[],
+  workspaceIds: number[],
+): Promise<Map<string, CidCards>> {
+  if (accountIds.length === 0) return new Map();
+  // Đơn giản: lấy tất cả period của các account, group theo CID + chọn kỳ mới nhất.
+  const rows = await prisma.accountStatementPeriod.findMany({
+    where: {
+      accountId: { in: accountIds },
+      ...(workspaceIds.length ? { workspaceId: { in: workspaceIds } } : {}),
+    },
+    select: { cid: true, year: true, month: true, cards: true },
+    orderBy: [{ year: 'desc' }, { month: 'desc' }],
+    take: 500,
+  });
+  const map = new Map<string, CidCards>();
+  for (const r of rows) {
+    if (map.has(r.cid)) continue; // kỳ đầu tiên gặp = mới nhất (order desc)
+    const cards: CardEntry[] = Array.isArray(r.cards)
+      ? (r.cards as unknown as CardEntry[]).filter(
+          (c) => c && typeof c === 'object' && typeof c.brand === 'string' && typeof c.last4 === 'string',
+        )
+      : [];
+    map.set(r.cid, {
+      cid: r.cid,
+      cards,
+      lastPeriod: `${r.year}-${String(r.month).padStart(2, '0')}`,
+    });
+  }
+  return map;
+}
+
+// ─── W16 · Dòng hoa hồng theo kỳ (grouped by earnedMonth × status) ──────────
+
+type CommByPeriod = {
+  earnedMonth: string;
+  status: string;
+  grossUsd: number;
+  count: number;
+  lastReceivedAt: Date | null;
+};
+
+async function loadCommissionByPeriod(offerIds: number[]): Promise<CommByPeriod[]> {
+  if (offerIds.length === 0) return [];
+  const rows = await prisma.commissionEntry.findMany({
+    where: { affiliateOfferId: { in: offerIds } },
+    select: {
+      earnedMonth: true,
+      entryDate: true,
+      status: true,
+      grossAmount: true,
+      currency: true,
+      receivedAt: true,
+    },
+    take: 2000,
+  });
+  const map = new Map<string, CommByPeriod>();
+  for (const r of rows) {
+    if ((r.currency || '').toUpperCase() !== 'USD') continue;
+    const em = earnedMonthOf({ earnedMonth: r.earnedMonth, entryDate: r.entryDate });
+    const key = `${em}|${r.status}`;
+    const prev = map.get(key);
+    const gross = num(r.grossAmount);
+    if (!prev) {
+      map.set(key, {
+        earnedMonth: em,
+        status: r.status,
+        grossUsd: gross,
+        count: 1,
+        lastReceivedAt: r.receivedAt,
+      });
+    } else {
+      prev.grossUsd += gross;
+      prev.count += 1;
+      if (r.receivedAt && (!prev.lastReceivedAt || r.receivedAt > prev.lastReceivedAt)) {
+        prev.lastReceivedAt = r.receivedAt;
+      }
+    }
+  }
+  const out = [...map.values()];
+  // Sort: earnedMonth desc, status stable
+  out.sort((a, b) => (a.earnedMonth < b.earnedMonth ? 1 : a.earnedMonth > b.earnedMonth ? -1 : a.status.localeCompare(b.status)));
+  return out.slice(0, 20);
+}
+
+// ─── W15 · Team leaderboard (LEADER+) ───────────────────────────────────────
+
+type TeamRow = {
+  employeeId: number;
+  name: string;
+  refCount: number;
+  cidCount: number;
+};
+
+async function loadTeamLeaderboard(
+  refIds: number[],
+): Promise<TeamRow[]> {
+  if (refIds.length === 0) return [];
+  const refs = await prisma.affiliateOffer.findMany({
+    where: { id: { in: refIds }, assignedEmployeeId: { not: null } },
+    select: {
+      assignedEmployeeId: true,
+      assignedEmployee: { select: { id: true, name: true } },
+      assignedAccounts: { select: { id: true } },
+    },
+  });
+  const byEmp = new Map<number, TeamRow>();
+  for (const r of refs) {
+    if (!r.assignedEmployee || r.assignedEmployeeId == null) continue;
+    const key = r.assignedEmployeeId;
+    const prev = byEmp.get(key);
+    const cidCount = r.assignedAccounts.length;
+    if (!prev) {
+      byEmp.set(key, {
+        employeeId: key,
+        name: r.assignedEmployee.name,
+        refCount: 1,
+        cidCount,
+      });
+    } else {
+      prev.refCount += 1;
+      prev.cidCount += cidCount;
+    }
+  }
+  return [...byEmp.values()].sort((a, b) => b.cidCount - a.cidCount);
+}
+
+// ─── Landing (chưa chọn project) ─────────────────────────────────────────────
+//
+// 🟥 D4 · ô tìm kiếm khớp `projectCode` LẪN `landingDomain` (case-insensitive).
+
+type ProjectPick = {
+  id: number;
+  offerName: string;
+  landingDomain: string;
+  projectCode: string | null;
+  niche: string | null;
+  stage: string | null;
+  regStatus: string | null;
+  refCount: number;
+};
+
+async function loadProjectsForLanding(
+  workspaceIds: number[],
+  query: string | null,
+): Promise<ProjectPick[]> {
+  const where: import('@prisma/client').Prisma.AffiliateOfferWhereInput = {
+    parentOfferId: null,
+    ...(workspaceIds.length ? { workspaceId: { in: workspaceIds } } : {}),
+  };
+  if (query && query.trim()) {
+    const q = query.trim();
+    where.OR = [
+      { projectCode: { contains: q, mode: 'insensitive' } },
+      { landingDomain: { contains: q, mode: 'insensitive' } },
+      { offerName: { contains: q, mode: 'insensitive' } },
+    ];
+  }
+  const rows = await prisma.affiliateOffer.findMany({
+    where,
+    select: {
+      id: true,
+      offerName: true,
+      landingDomain: true,
+      projectCode: true,
+      niche: true,
+      stage: true,
+      regStatus: true,
+      _count: { select: { childOffers: true } },
+    },
+    orderBy: [{ offerName: 'asc' }],
+    take: 100,
+  });
+  return rows.map((r) => ({
+    id: r.id,
+    offerName: r.offerName,
+    landingDomain: r.landingDomain,
+    projectCode: r.projectCode,
+    niche: r.niche,
+    stage: r.stage,
+    regStatus: r.regStatus,
+    refCount: r._count.childOffers,
+  }));
+}
+
+// ─── Reusable little cells (Server components — không dùng hooks) ───────────
+
+function Tag({ children, tone = 'neutral' }: { children: React.ReactNode; tone?: 'good' | 'bad' | 'warn' | 'info' | 'neutral' }) {
+  // Tone → cặp bg+fg (theme-guard §1b hợp đồng cặp)
+  const cls =
+    tone === 'good' ? 'bg-status-good-bg text-status-good-fg'
+    : tone === 'bad' ? 'bg-status-bad-bg text-status-bad-fg'
+    : tone === 'warn' ? 'bg-status-warn-bg text-status-warn-fg'
+    : tone === 'info' ? 'bg-status-info-bg text-status-info-fg'
+    : 'bg-surface-sunken text-secondary';
   return (
-    <div className="aw-root">
-      {/* Alert banner */}
-      <div className="aw-alert" role="alert">
-        <div className="aw-alert-pager">
-          <button aria-label="Previous">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m15 6-6 6 6 6" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"/></svg>
-          </button>
-          <span>1 / 2</span>
-          <button aria-label="Next">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"/></svg>
-          </button>
+    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium ${cls}`}>{children}</span>
+  );
+}
+
+function Card({ children, wt, className = '' }: { children: React.ReactNode; wt?: string; className?: string }) {
+  return (
+    <div className={`relative bg-surface-panel border border-decorative rounded-xl ${className}`}>
+      {wt && (
+        <span
+          aria-hidden="true"
+          className="absolute -top-2 right-2 bg-badge-good text-on-solid text-[9px] font-mono px-1.5 py-px rounded z-10"
+        >
+          {wt}
+        </span>
+      )}
+      {children}
+    </div>
+  );
+}
+
+function CardHead({ title, sub, right }: { title: React.ReactNode; sub?: React.ReactNode; right?: React.ReactNode }) {
+  return (
+    <div className="px-3.5 py-2.5 border-b border-decorative flex justify-between items-center gap-2 flex-wrap text-[13px] font-semibold text-primary">
+      <span className="flex items-center gap-2 flex-wrap">
+        {title}
+        {sub && <span className="text-[11px] font-normal text-secondary">{sub}</span>}
+      </span>
+      {right}
+    </div>
+  );
+}
+
+// KPI tile — 5 màu (4 dùng vai trò status/badge có nghĩa, 1 dùng chart-series
+// cho tile "độ tươi dữ liệu" — không mang nghĩa tốt/xấu).
+function KpiTile({
+  wt,
+  label,
+  value,
+  sub,
+  splits,
+  tone,
+}: {
+  wt: string;
+  label: string;
+  value: React.ReactNode;
+  sub?: React.ReactNode;
+  splits?: React.ReactNode[];
+  tone: 'action' | 'info' | 'good' | 'bad' | 'neutral';
+}) {
+  // Nền + chữ đi theo cặp Tier 2 đã kiểm sẵn (theme-guard §1b).
+  const bgFg =
+    tone === 'action' ? 'bg-action-primary text-on-solid'
+    : tone === 'info' ? 'bg-badge-info text-on-solid'
+    : tone === 'good' ? 'bg-badge-good text-on-solid'
+    : tone === 'bad' ? 'bg-badge-bad text-on-solid'
+    : 'bg-surface-sunken text-primary';
+  const subCls = tone === 'neutral' ? 'text-secondary' : 'text-on-solid/85';
+  return (
+    <div className={`relative rounded-xl p-4 min-h-[132px] flex flex-col ${bgFg}`}>
+      <span
+        aria-hidden="true"
+        className="absolute -top-2 right-2 bg-badge-good text-on-solid text-[9px] font-mono px-1.5 py-px rounded z-10"
+      >
+        {wt}
+      </span>
+      <div className={`text-[11px] uppercase tracking-wide mb-1.5 ${subCls}`}>{label}</div>
+      <div className="text-[29px] font-semibold leading-tight tabular-nums">{value}</div>
+      {sub && <div className={`text-[11.5px] mt-1 ${subCls}`}>{sub}</div>}
+      {splits && splits.length > 0 && (
+        <div className={`flex gap-2.5 mt-auto pt-2 text-[10.5px] flex-wrap border-t ${tone === 'neutral' ? 'border-decorative' : 'border-white/20'} ${subCls}`}>
+          {splits.map((s, i) => (
+            <span key={i}>{s}</span>
+          ))}
         </div>
-        <span className="aw-alert-icon">!</span>
-        <div className="aw-alert-msg"><b>Your ads aren&apos;t running</b> - Make a payment towards your overdue account balance</div>
-        <div className="aw-alert-actions">
-          <a className="hide">Hide</a>
-          <a>
-            Learn more
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" style={{ verticalAlign: '-1px', marginLeft: 2 }}>
-              <path d="M14 4h6v6M20 4 10 14M20 14v6H4V4h6" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"/>
+      )}
+    </div>
+  );
+}
+
+// ─── Main page ──────────────────────────────────────────────────────────────
+
+export default async function ProjectCockpitPage({ searchParams }: PageProps) {
+  const sp = await searchParams;
+  const session = await requireSession();
+
+  // Workspace (PLAN §2 mục 8 · dùng resolveActiveWorkspace, KHÔNG readWorkspaceCookie thô).
+  let workspaceIds: number[] = [];
+  if (session.isSystem) {
+    const root = await getSystemRootWorkspaceId();
+    const vm = await getViewMode(session);
+    if (vm !== 'all' && root) workspaceIds = [root];
+  } else {
+    try {
+      const ws = await resolveActiveWorkspace(session);
+      if (ws) workspaceIds = [ws.id];
+    } catch {
+      redirect('/limbo');
+    }
+  }
+
+  const projectIdRaw = firstParam(sp, 'p');
+  const projectId = projectIdRaw ? Number(projectIdRaw) : null;
+  const validProjectId = projectId != null && Number.isFinite(projectId) && projectId > 0 ? projectId : null;
+
+  // ── Landing view: chưa chọn project ──
+  if (validProjectId == null) {
+    const q = firstParam(sp, 'q');
+    const projects = await loadProjectsForLanding(workspaceIds, q);
+    return (
+      <div className="mx-auto max-w-[1560px] px-5 py-4 pb-16 text-primary">
+        <div className="mb-4">
+          <h1 className="text-[22px] font-semibold text-primary">Project Cockpit</h1>
+          <p className="text-[13px] text-secondary mt-1">
+            Chọn dự án để mở bảng điều khiển L01-mix (W02 · 5 KPI hero · W12-bridge · W13 · W22 · W14/15/18 · W09).
+          </p>
+        </div>
+        <form action="/campaigns/overview" method="get" className="mb-4 flex gap-2 items-center max-w-xl">
+          <input
+            type="text"
+            name="q"
+            defaultValue={q ?? ''}
+            placeholder="Tìm theo mã dự án (SC, BI…) hoặc domain (scispace.com)"
+            className="flex-1 px-3 py-2 border border-input rounded-lg text-sm bg-surface-panel text-primary focus:outline-none focus:ring-2 focus:ring-focus"
+          />
+          <button
+            type="submit"
+            className="px-4 py-2 bg-action-primary text-on-solid rounded-lg text-sm font-medium hover:bg-action-primary-hover"
+          >
+            Tìm
+          </button>
+        </form>
+
+        {projects.length === 0 ? (
+          <Card className="p-6 text-center text-secondary text-sm">
+            Không có dự án nào khớp <b className="text-primary">{q ?? '(trống)'}</b>. Kiểm mã dự án hoặc domain.
+          </Card>
+        ) : (
+          <Card>
+            <div className="overflow-x-auto">
+              <table className="w-full text-[13px]">
+                <thead>
+                  <tr className="bg-surface-raised text-[11px] uppercase tracking-wide text-secondary">
+                    <th className="text-left px-3 py-2 font-medium border-b border-decorative">Mã</th>
+                    <th className="text-left px-3 py-2 font-medium border-b border-decorative">Tên</th>
+                    <th className="text-left px-3 py-2 font-medium border-b border-decorative">Domain</th>
+                    <th className="text-left px-3 py-2 font-medium border-b border-decorative">Ngách</th>
+                    <th className="text-left px-3 py-2 font-medium border-b border-decorative">Giai đoạn</th>
+                    <th className="text-right px-3 py-2 font-medium border-b border-decorative">Ref</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {projects.map((p) => (
+                    <tr key={p.id} className="hover:bg-surface-raised">
+                      <td className="px-3 py-2 border-b border-subtle font-mono text-[12px]">{p.projectCode ?? '—'}</td>
+                      <td className="px-3 py-2 border-b border-subtle">
+                        <a href={`/campaigns/overview?p=${p.id}`} className="text-link hover:underline font-medium">
+                          {p.offerName}
+                        </a>
+                      </td>
+                      <td className="px-3 py-2 border-b border-subtle text-secondary">{p.landingDomain || '—'}</td>
+                      <td className="px-3 py-2 border-b border-subtle text-secondary">{p.niche ?? '—'}</td>
+                      <td className="px-3 py-2 border-b border-subtle">
+                        {p.stage ? <Tag tone={p.stage === 'Scale' ? 'good' : 'info'}>{p.stage}</Tag> : <span className="text-secondary">—</span>}
+                      </td>
+                      <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{p.refCount}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        )}
+      </div>
+    );
+  }
+
+  // ── Cockpit view: đã chọn project ──
+  const refIdRaw = firstParam(sp, 'r');
+  const refId = refIdRaw && Number.isFinite(Number(refIdRaw)) && Number(refIdRaw) > 0 ? Number(refIdRaw) : null;
+  const { timeframe } = parseTimeframeParam(paramsSourceOf(sp));
+
+  let payload: CockpitPayload;
+  try {
+    payload = await fetchCockpitData(session, { projectId: validProjectId, refId, timeframe });
+  } catch (err) {
+    if (err instanceof MembershipInactiveError) redirect('/limbo');
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.startsWith('COCKPIT_PROJECT_NOT_FOUND') || msg.startsWith('COCKPIT_REF_NOT_IN_PROJECT')) {
+      redirect('/campaigns/overview');
+    }
+    throw err;
+  }
+
+  const { header, refs, cids, inv1, scope } = payload;
+  const isRefView = 'refId' in header;
+  const projectHeader = !isRefView ? (header as import('@/lib/cockpit/types').CockpitProjectHeader) : null;
+
+  // Load thêm data cho W22/W14/W16/W15 song song (không nằm trong CockpitPayload).
+  // W22: campaigns thuộc CID trong scope hiện tại (dùng accountsFilter đã có).
+  const accs = await prisma.googleAdsAccount.findMany({
+    where: {
+      ...(await visibleAccountsFilter(session)),
+      cid: { in: cids.map((c) => c.cid) },
+    },
+    select: { id: true, cid: true, affiliateOfferId: true },
+  });
+  const accountIds = accs.map((a) => a.id);
+
+  // Fetch team + team-visibility (LEADER+ theo D8).
+  const { wsRole } = await getEffectiveRole(session);
+  const canSeeTeam = wsRole === 'SYSTEM' || wsRole === 'FOUNDER' || wsRole === 'OWNER' || wsRole === 'LEADER' || wsRole === 'ADMIN' || wsRole === 'MANAGER';
+
+  const refIdsForData = isRefView ? [(header as import('@/lib/cockpit/types').CockpitRefRow).refId] : (refs?.map((r) => r.refId) ?? []);
+  const offerIdsForComm = [validProjectId, ...refIdsForData];
+
+  const [campaigns, cidCards, commByPeriod, team] = await Promise.all([
+    loadCampaignsForProject(accountIds),
+    loadCidCards(accountIds, workspaceIds),
+    loadCommissionByPeriod(offerIdsForComm),
+    canSeeTeam ? loadTeamLeaderboard(refIdsForData) : Promise.resolve([] as TeamRow[]),
+  ]);
+
+  // ── Derived visuals ──
+  const totalCommAccrual = header.commAccrualUsd;
+  const totalCommCash = header.commCashUsd;
+  const cashPL = header.cashPLUsd;
+  const accrualPL = header.accrualPLUsd;
+  const pnlTone: 'bad' | 'good' = accrualPL != null && accrualPL < 0 ? 'bad' : 'good';
+  const cidCount = isRefView ? (header as import('@/lib/cockpit/types').CockpitRefRow).cidCount : projectHeader?.cidCount ?? 0;
+  const refCount = isRefView ? 1 : projectHeader?.refCount ?? 0;
+
+  // Data freshness — kỳ mới nhất trong cidCards.
+  let latestPeriodStr: string | null = null;
+  for (const c of cidCards.values()) {
+    if (c.lastPeriod && (!latestPeriodStr || c.lastPeriod > latestPeriodStr)) latestPeriodStr = c.lastPeriod;
+  }
+
+  const moneyAxisNote =
+    scope.moneyAxis === 'cumulative'
+      ? 'Luỹ kế toàn thời — KHÔNG đổi theo khung thời gian'
+      : 'Theo kỳ đã chọn';
+
+  return (
+    <div className="mx-auto max-w-[1560px] px-5 py-4 pb-16 text-primary">
+      {/* Thanh trên: search + ref switcher + timeframe */}
+      <div className="flex justify-between mb-3 gap-3 flex-wrap items-center">
+        <form action="/campaigns/overview" method="get" className="flex items-center gap-2 bg-surface-panel border border-decorative rounded-full px-4 py-2 min-w-[280px] flex-1 max-w-[460px]">
+          <span aria-hidden="true" className="text-secondary">🔎</span>
+          <input
+            type="text"
+            name="q"
+            defaultValue=""
+            placeholder="Đổi dự án — mã hoặc domain"
+            className="flex-1 bg-transparent border-0 outline-none text-[13px] text-primary"
+          />
+          <span className="font-mono text-[11px] bg-surface-sunken text-secondary px-1.5 py-0.5 rounded">W01</span>
+        </form>
+        <div className="flex items-center gap-3 flex-wrap">
+          {/* Ref switcher (W13 head) — link-based, no client state */}
+          {!isRefView && refs && refs.length > 0 && (
+            <div className="inline-flex border border-decorative rounded-lg overflow-hidden text-[12px] bg-surface-panel">
+              <a
+                href={`/campaigns/overview?p=${validProjectId}`}
+                className={
+                  refId == null
+                    ? 'px-3 py-1.5 bg-action-primary text-on-solid font-semibold'
+                    : 'px-3 py-1.5 text-secondary hover:bg-surface-raised'
+                }
+              >
+                Tổng {refs.length} ref
+              </a>
+              {refs.slice(0, 6).map((r) => (
+                <a
+                  key={r.refId}
+                  href={`/campaigns/overview?p=${validProjectId}&r=${r.refId}`}
+                  className="px-3 py-1.5 text-secondary hover:bg-surface-raised border-l border-decorative"
+                >
+                  {r.refCode ? `?via=${r.refCode}` : `ref#${r.refId}`}
+                </a>
+              ))}
+              {refs.length > 6 && <span className="px-3 py-1.5 text-secondary border-l border-decorative">+{refs.length - 6}</span>}
+            </div>
+          )}
+          {isRefView && (
+            <a
+              href={`/campaigns/overview?p=${validProjectId}`}
+              className="text-[12px] text-link hover:underline"
+            >
+              ← Quay lại tổng ref
+            </a>
+          )}
+          <TimeframeControl showCompare={false} />
+          <ExplainButton topic="billing-canon" />
+          <span className="font-mono text-[11px] bg-surface-sunken text-secondary px-1.5 py-0.5 rounded">W10</span>
+        </div>
+      </div>
+
+      {/* HÀNG 1: W02 (identity) + W07 (EPC gauge) */}
+      <div className="grid gap-3 mb-3 lg:grid-cols-[1fr_400px]">
+        {/* W02 · Identity */}
+        <Card className="p-4.5 pl-5 border-l-4 border-l-action-primary" wt="W02">
+          <h2 className="text-[30px] font-semibold text-primary flex items-center gap-2.5 flex-wrap leading-tight">
+            {isRefView
+              ? (header as import('@/lib/cockpit/types').CockpitRefRow).offerName
+              : projectHeader?.offerName}
+            {projectHeader?.projectCode && (
+              <span className="font-mono text-[15px] bg-surface-sunken text-secondary px-2.5 py-0.5 rounded">{projectHeader.projectCode}</span>
+            )}
+            {projectHeader?.regStatus && (
+              <Tag tone={projectHeader.regStatus === 'Approved' ? 'good' : projectHeader.regStatus === 'Rejected' ? 'bad' : 'warn'}>{projectHeader.regStatus}</Tag>
+            )}
+            {projectHeader?.stage && <Tag tone={projectHeader.stage === 'Scale' ? 'warn' : 'info'}>{projectHeader.stage}</Tag>}
+          </h2>
+          <div className="text-secondary text-[17px] mt-2.5 flex gap-2.5 flex-wrap items-center leading-relaxed">
+            {projectHeader?.niche && <span>Ngách <b className="text-primary">{projectHeader.niche}</b></span>}
+            {projectHeader?.landingDomain && (
+              <>
+                <span aria-hidden="true" className="text-decorative">·</span>
+                <span>Domain <b className="text-primary">{projectHeader.landingDomain}</b></span>
+              </>
+            )}
+            <span aria-hidden="true" className="text-decorative">·</span>
+            <span><b className="text-primary">{refCount}</b> ref</span>
+            <span aria-hidden="true" className="text-decorative">·</span>
+            <span><b className="text-primary">{cidCount}</b> CID</span>
+          </div>
+        </Card>
+
+        {/* W07 · EPC gauge vs 2 CPC */}
+        <Card wt="W07">
+          <CardHead title="Biên trên mỗi click" sub="EPC vs 2 loại CPC" />
+          <div className="p-3.5 flex gap-3.5 items-center">
+            <svg viewBox="0 0 100 100" className="w-[88px] h-[88px] flex-shrink-0" aria-hidden="true">
+              <circle cx="50" cy="50" r="40" fill="none" stroke="var(--surface-sunken)" strokeWidth={11} />
+              {header.epcUsd != null && header.cpcAdsUsd != null && header.cpcAdsUsd > 0 && (
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="40"
+                  fill="none"
+                  stroke={header.epcUsd >= header.cpcAdsUsd ? 'var(--data-pos)' : 'var(--data-neg)'}
+                  strokeWidth={11}
+                  strokeDasharray={`${Math.min(1, Math.abs(header.epcUsd / header.cpcAdsUsd)) * 251} 251`}
+                  transform="rotate(-90 50 50)"
+                  strokeLinecap="round"
+                />
+              )}
+              <text x="50" y="47" textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--text-primary)">
+                {header.epcUsd != null ? `$${header.epcUsd.toFixed(2)}` : '—'}
+              </text>
+              <text x="50" y="62" textAnchor="middle" fontSize="7" fill="var(--text-secondary)">
+                EPC
+              </text>
             </svg>
-          </a>
-          <button className="aw-btn-red">Fix it</button>
-        </div>
-      </div>
-
-      {/* Filter bar */}
-      <div className="aw-filter-bar">
-        <div className="aw-filter-row">
-          <button className="aw-view-btn">
-            <span className="aw-view-btn-label">View (2 filters)</span>
-            <span className="aw-view-btn-value">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 12 12 3l9 9M5 10v10h5v-6h4v6h5V10" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round"/></svg>
-              All campaigns
-              <span className="chev"><IconChevronDown size={16} /></span>
-            </span>
-          </button>
-          <button className="aw-camp-btn">
-            <span className="aw-camp-btn-label">Campaigns (3)</span>
-            <span className="aw-camp-btn-value">
-              Select a campaign
-              <span className="chev"><IconChevronDown size={16} /></span>
-            </span>
-          </button>
-          <div className="aw-filter-spacer" />
-          <button className="aw-icon-btn" aria-label="Save view">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 3h11l5 5v13H5V3ZM8 3v6h8V3M8 21v-8h8v8" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round"/></svg>
-          </button>
-        </div>
-        <div className="aw-filter-row" style={{ paddingTop: 0 }}>
-          <span className="aw-filter-label">Filters</span>
-          <span className="aw-chip">Campaign status: Enabled, Paused <span className="x">×</span></span>
-          <span className="aw-chip">Ad group status: Enabled, Paused <span className="x">×</span></span>
-          <button className="aw-btn-text">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth={2} strokeLinecap="round"/></svg>
-            Add filter
-          </button>
-        </div>
-      </div>
-
-      {/* Page header */}
-      <div className="aw-page-header">
-        <h1 className="aw-page-title">Overview</h1>
-        <div className="aw-date-range">
-          <span>All time</span>
-          <div className="aw-date-picker">
-            Feb 7 – Jul 31, 2026
-            <span className="chev"><IconChevronDown size={16} /></span>
-          </div>
-          <button className="aw-icon-btn sm" aria-label="Previous period">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m15 6-6 6 6 6" stroke="currentColor" strokeWidth={2} strokeLinecap="round"/></svg>
-          </button>
-          <button className="aw-icon-btn sm" aria-label="Next period">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth={2} strokeLinecap="round"/></svg>
-          </button>
-          <a href="#" style={{ fontSize: 13 }}>Show last 30 days</a>
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="aw-tabs">
-        <button className="aw-tab active">Home</button>
-        <button className="aw-tab plus">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth={2} strokeLinecap="round"/></svg>
-          Add custom view
-        </button>
-        <button className="aw-tab" style={{ padding: '12px 8px' }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth={1.8}/><path d="M12 8v.5M11 12h1v4h1" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"/></svg>
-        </button>
-      </div>
-
-      {/* Action row */}
-      <div className="aw-action-row">
-        <button className="aw-btn-primary">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round"/></svg>
-          New campaign
-        </button>
-        <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
-          <button className="aw-btn-icon-text">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4v12m0 0-5-5m5 5 5-5M4 20h16" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/></svg>
-            Download
-          </button>
-          <button className="aw-btn-icon-text">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v12H8l-4 4V4Z" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round"/></svg>
-            Feedback
-          </button>
-        </div>
-      </div>
-
-      {/* KPI tile row */}
-      <div className="aw-kpi-wrap">
-        <div className="aw-kpi-row">
-          <button className="aw-kpi-tile selected-blue">
-            <span className="aw-kpi-metric">Clicks <IconChevronDown /></span>
-            <div className="aw-kpi-value">11</div>
-          </button>
-          <button className="aw-kpi-tile selected-red">
-            <span className="aw-kpi-metric">Impressions <IconChevronDown /></span>
-            <div className="aw-kpi-value">55</div>
-          </button>
-          <button className="aw-kpi-tile">
-            <span className="aw-kpi-metric">Avg. CPC</span>
-            <div className="aw-kpi-value">₴56.12</div>
-          </button>
-          <button className="aw-kpi-tile">
-            <span className="aw-kpi-metric">Cost</span>
-            <div className="aw-kpi-value">₴617</div>
-          </button>
-        </div>
-        <div className="aw-kpi-menu">
-          <button className="aw-card-menu"><IconMenu /></button>
-        </div>
-      </div>
-
-      {/* Chart card */}
-      <div className="aw-chart-card">
-        <div className="aw-chart-wrap">
-          <span className="aw-chart-axis-label aw-chart-y-left" style={{ top: -4 }}>12</span>
-          <span className="aw-chart-axis-label aw-chart-y-left" style={{ top: '48%' }}>6</span>
-          <span className="aw-chart-axis-label aw-chart-y-left" style={{ bottom: -4 }}>0</span>
-          <span className="aw-chart-axis-label aw-chart-y-right" style={{ top: -4 }}>60</span>
-          <span className="aw-chart-axis-label aw-chart-y-right" style={{ top: '48%' }}>30</span>
-          <span className="aw-chart-axis-label aw-chart-y-right" style={{ bottom: -4 }}>0</span>
-          <svg viewBox="0 0 1000 240" preserveAspectRatio="none">
-            <g stroke="var(--surface-sunken)" strokeWidth={1}>
-              <line x1="0" y1="4" x2="1000" y2="4" />
-              <line x1="0" y1="120" x2="1000" y2="120" />
-              <line x1="0" y1="236" x2="1000" y2="236" />
-            </g>
-            <polyline fill="none" stroke="var(--chart-series-1)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round"
-              points="0,236 60,236 120,236 180,236 240,236 300,236 360,236 420,236 480,236 500,20 520,236 580,236 640,236 700,236 760,236 820,236 880,236 940,236 1000,236" />
-            <polyline fill="none" stroke="var(--chart-series-2)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" opacity={0.9}
-              points="0,236 60,236 120,236 180,236 240,236 300,236 360,236 420,236 480,236 500,24 520,236 580,236 640,236 700,236 760,236 820,236 880,236 940,236 1000,236" />
-          </svg>
-          <span className="aw-chart-axis-label aw-chart-x" style={{ left: 0 }}>Feb 2, 2026</span>
-          <span className="aw-chart-axis-label aw-chart-x" style={{ right: 0 }}>Jul 27, 2026</span>
-        </div>
-      </div>
-
-      {/* Diagnostics */}
-      <div className="aw-diag-card">
-        <div className="aw-diag-head">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6" stroke="currentColor" strokeWidth={1.8}/><path d="m20 20-4-4" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"/></svg>
-          Account diagnostics
-          <div style={{ flex: 1 }} />
-          <button className="aw-card-menu"><IconMenu /></button>
-          <button className="aw-card-menu" aria-label="Collapse">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m6 15 6-6 6 6" stroke="currentColor" strokeWidth={2} strokeLinecap="round"/></svg>
-          </button>
-        </div>
-        <div className="aw-diag-body">
-          <div className="aw-diag-title">Account has issues and campaigns that needs attention</div>
-          <div className="aw-diag-sub">Review account issues and campaigns that need attention</div>
-          <div className="aw-diag-pills">
-            <button className="aw-diag-pill active">
-              <span className="check"><IconCheck size={14} width={2.4} /></span>
-              Top account issues
-            </button>
-            <button className="aw-diag-pill">Campaigns need attention</button>
-          </div>
-          <div className="aw-diag-issue">
-            <span className="aw-alert-icon">!</span>
-            <span className="msg">Account balance is overdue</span>
-            <a>View details</a>
-            <button className="aw-btn-red">Fix it</button>
-          </div>
-        </div>
-      </div>
-
-      {/* Widget grid */}
-      <div className="aw-grid">
-
-        {/* R1C1 Recommendation */}
-        <div className="aw-card">
-          <div className="aw-card-header">
-            <svg className="aw-card-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 21h6M9 18h6M7 12a5 5 0 1 1 10 0c0 2.5-2 4-2.5 6h-5C9 16 7 14.5 7 12Z" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round"/></svg>
-            <span className="aw-card-title">Recommendation</span>
-            <button className="aw-card-menu"><IconMenu /></button>
-          </div>
-          <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', paddingTop: 8 }}>
-            <div style={{ width: 52, height: 52, background: 'var(--action-quiet-bg)', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="12" rx="1.5" stroke="var(--action-primary-bg)" strokeWidth={1.8}/><path d="M8 10h8M8 14h5" stroke="var(--action-primary-bg)" strokeWidth={1.8} strokeLinecap="round"/></svg>
-            </div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 500, fontSize: 14, color: 'var(--aw-text)' }}>Add callouts to your ads</div>
-              <div style={{ color: 'var(--aw-text)', fontSize: 13, marginTop: 10, lineHeight: 1.5 }}>
-                <b>Callouts are missing from 1 campaign</b>
-                <div style={{ color: 'var(--aw-text-2ndy)', marginTop: 4 }}>Recommended because callouts can improve your CTR <IconInfo /></div>
+            <div className="flex-1 text-[12.5px]">
+              <div className="flex justify-between border-b border-dashed border-subtle py-1.5">
+                <span>CPC theo <b>chi tiêu</b></span>
+                <b className="tabular-nums text-primary">{header.cpcAdsUsd != null ? fmtUsd(header.cpcAdsUsd) : '—'}</b>
+              </div>
+              <div className="flex justify-between border-b border-dashed border-subtle py-1.5">
+                <span>→ biên/click phát sinh</span>
+                <b className={`tabular-nums ${(header.marginPerClickAccrualUsd ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg'}`}>
+                  {header.marginPerClickAccrualUsd != null ? fmtUsd(header.marginPerClickAccrualUsd) : '—'}
+                </b>
+              </div>
+              <div className="flex justify-between border-b border-dashed border-subtle py-1.5">
+                <span>CPC theo <b>tiền đã trả</b></span>
+                <b className="tabular-nums text-primary">{header.cpcPayUsd != null ? fmtUsd(header.cpcPayUsd) : '—'}</b>
+              </div>
+              <div className="flex justify-between py-1.5">
+                <span>→ biên/click tiền mặt</span>
+                <b className={`tabular-nums ${(header.marginPerClickCashUsd ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg'}`}>
+                  {header.marginPerClickCashUsd != null ? fmtUsd(header.marginPerClickCashUsd) : '—'}
+                </b>
               </div>
             </div>
           </div>
-          <div className="aw-card-footer">
-            <a href="#" style={{ fontWeight: 500 }}>View</a>
-          </div>
-        </div>
+          {header.epcUsd == null && header.cpcAdsUsd == null && (
+            <div className="mx-3.5 mb-3 p-2.5 bg-status-warn-bg text-status-warn-fg text-[11.5px] rounded">
+              Chưa có dữ liệu clicks cho ref/dự án này — không đo được EPC/CPC. Không phải bug (CANON §4b): dấu — nghĩa là "không đo được", khác 0.
+            </div>
+          )}
+        </Card>
+      </div>
 
-        {/* R1C2 Campaigns */}
-        <div className="aw-card">
-          <div className="aw-card-header">
-            <svg className="aw-card-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 20V8M10 20V4M16 20v-9M4 20h18" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"/></svg>
-            <span className="aw-card-title">Campaigns</span>
-            <button className="aw-card-menu"><IconMenu /></button>
+      {/* HÀNG 2: 5 KPI hero */}
+      <div className="grid gap-3 mb-5 sm:grid-cols-2 xl:grid-cols-5">
+        <KpiTile
+          wt="W03"
+          tone="action"
+          label="💰 Total Ads · chi tiêu CID"
+          value={fmtUsd(header.totalAdsUsd)}
+          sub={<>Nợ chưa trả <b>{fmtUsd(header.unpaidUsd)}</b></>}
+          splits={[<span key="c">{fmtCount(cidCount)} CID</span>, <span key="cpc">CPC {header.cpcAdsUsd != null ? fmtUsd(header.cpcAdsUsd) : '—'}</span>]}
+        />
+        <KpiTile
+          wt="W04"
+          tone="info"
+          label="💳 Total Pay · đã settled"
+          value={fmtUsd(header.totalPayUsd)}
+          sub={<>Chênh dồn tích {fmtUsd((header.totalAdsUsd) - (header.totalPayUsd))}</>}
+          splits={[<span key="cpc">CPC {header.cpcPayUsd != null ? fmtUsd(header.cpcPayUsd) : '—'}</span>]}
+        />
+        <KpiTile
+          wt="W05"
+          tone="good"
+          label="🎁 Hoa hồng · gồm dự kiến"
+          value={totalCommAccrual != null ? fmtUsd(totalCommAccrual) : '—'}
+          sub={
+            totalCommAccrual != null && totalCommCash != null
+              ? <>đã nhận <b>{fmtUsd(totalCommCash)}</b> · chờ <b>{fmtUsd(totalCommAccrual - totalCommCash)}</b></>
+              : 'MEMBER · ẩn theo phân quyền'
+          }
+          splits={[
+            <span key="epc">EPC {header.epcUsd != null ? fmtUsd(header.epcUsd) : '—'}</span>,
+            <span key="clk">{fmtCount(header.clicks)} click</span>,
+          ]}
+        />
+        <KpiTile
+          wt="W06"
+          tone={pnlTone}
+          label="📉 Lãi ròng · dồn tích"
+          value={accrualPL != null ? fmtUsd(accrualPL) : '—'}
+          sub={cashPL != null ? <>tiền mặt <b>{fmtUsd(cashPL)}</b></> : 'MEMBER · ẩn'}
+          splits={[
+            <span key="roi-a">ROI dồn {fmtRoi(header.roiAccrual)}</span>,
+            <span key="roi-c">ROI cash {fmtRoi(header.roiCash)}</span>,
+          ]}
+        />
+        <KpiTile
+          wt="W19"
+          tone="neutral"
+          label="🔄 Kỳ dữ liệu mới nhất"
+          value={latestPeriodStr ?? '—'}
+          sub={`${cidCards.size}/${cidCount} CID có kỳ sao kê`}
+          splits={[
+            <span key="ax">
+              Trục tiền: <b>{scope.moneyAxis === 'cumulative' ? 'luỹ kế' : 'theo kỳ'}</b>
+            </span>,
+          ]}
+        />
+      </div>
+
+      {/* Nhãn trục tiền — bắt buộc khi cumulative (§3i F1) */}
+      {scope.moneyAxis === 'cumulative' && (
+        <div className="mb-3 px-3.5 py-2 bg-status-info-bg text-status-info-fg text-[12px] rounded-lg border border-decorative">
+          <b>ℹ Trục tiền · </b>{moneyAxisNote}. Áp dụng cho EPC · biên/click × 2 · ROI × 2 · Lãi × 2 vì money (spend/pay) là luỹ kế toàn thời — kéo comm về cùng trục để 7 chỉ số suy diễn có nghĩa. Khi AccountStatementPeriod.campaigns có dữ liệu, sẽ mở lại theo kỳ.
+        </div>
+      )}
+
+      {/* HÀNG 3: W12-bridge + W16 */}
+      <div className="grid gap-3 mb-3 lg:grid-cols-[1.55fr_1fr]">
+        {/* W12-bridge · Cash ↔ Accrual */}
+        <Card wt="W12-bridge">
+          <CardHead title="Cầu nối Cash ↔ Accrual" sub="hai hệ song song · N1/N2" />
+          <div className="overflow-x-auto">
+            <table className="w-full text-[12.5px]">
+              <thead>
+                <tr className="bg-surface-raised text-secondary text-[11px] uppercase tracking-wide">
+                  <th className="text-left px-3 py-2 font-medium border-b border-decorative">Khoản mục</th>
+                  <th className="text-right px-3 py-2 font-medium border-b border-decorative">Cash (thật vào/ra)</th>
+                  <th className="text-right px-3 py-2 font-medium border-b border-decorative">Accrual (kỳ phát sinh)</th>
+                  <th className="text-right px-3 py-2 font-medium border-b border-decorative">Chênh</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="hover:bg-surface-raised">
+                  <td className="px-3 py-2 border-b border-subtle">Hoa hồng</td>
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{totalCommCash != null ? fmtUsd(totalCommCash) : '—'}</td>
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{totalCommAccrual != null ? fmtUsd(totalCommAccrual) : '—'}</td>
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums text-data-pos">
+                    {totalCommAccrual != null && totalCommCash != null ? fmtUsd(totalCommAccrual - totalCommCash) : '—'}
+                  </td>
+                </tr>
+                <tr className="hover:bg-surface-raised">
+                  <td className="px-3 py-2 border-b border-subtle">Chi phí quảng cáo</td>
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtUsd(header.totalPayUsd)}</td>
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtUsd(header.totalAdsUsd)}</td>
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums text-data-neg">
+                    +{fmtUsd((header.totalAdsUsd) - (header.totalPayUsd))}
+                  </td>
+                </tr>
+                <tr className="bg-surface-raised font-semibold">
+                  <td className="px-3 py-2">Lãi</td>
+                  <td className={`px-3 py-2 text-right tabular-nums ${(cashPL ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg'}`}>
+                    {cashPL != null ? fmtUsd(cashPL) : '—'}
+                  </td>
+                  <td className={`px-3 py-2 text-right tabular-nums ${(accrualPL ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg'}`}>
+                    {accrualPL != null ? fmtUsd(accrualPL) : '—'}
+                  </td>
+                  <td className="px-3 py-2 text-right tabular-nums text-secondary">—</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <div className="aw-card-sub">Summary of how your campaigns are performing</div>
-          <table className="aw-mini-table">
+          <div className="p-3.5 pt-2.5">
+            <div className="p-2.5 bg-status-warn-bg text-status-warn-fg text-[11.5px] rounded">
+              🚨 <b>Đọc kỹ trước khi chia tiền:</b> Chênh Cash↔Accrual chủ yếu vì <b>tiền quảng cáo đã tiêu nhưng chưa tới ngưỡng Google charge</b>. Chỉ phần CID chết/khoá vĩnh viễn mới thành lãi thật. Xem CANON §5.
+            </div>
+          </div>
+        </Card>
+
+        {/* W16 · Dòng hoa hồng theo kỳ */}
+        <Card wt="W16">
+          <CardHead title="Dòng hoa hồng theo kỳ" sub="kỳ phát sinh → trạng thái" />
+          <div className="max-h-[300px] overflow-y-auto">
+            {commByPeriod.length === 0 ? (
+              <div className="px-3.5 py-6 text-center text-secondary text-[12px]">
+                Không có CommissionEntry (USD) cho dự án/ref này.
+              </div>
+            ) : (
+              commByPeriod.map((c) => (
+                <div key={`${c.earnedMonth}|${c.status}`} className="px-3.5 py-2.5 border-b border-subtle text-[12.5px]">
+                  <div className="flex justify-between items-center gap-2 flex-wrap">
+                    <span>
+                      Kỳ <b>{c.earnedMonth}</b> · <b>{fmtUsd(c.grossUsd)}</b>
+                    </span>
+                    <Tag tone={c.status === 'RECEIVED' ? 'good' : c.status === 'APPROVED' ? 'warn' : c.status === 'PENDING' ? 'info' : 'bad'}>
+                      {c.status}
+                    </Tag>
+                  </div>
+                  <div className="text-secondary text-[10.5px] mt-0.5">
+                    {c.count} dòng
+                    {c.lastReceivedAt && ` · nhận cuối ${c.lastReceivedAt.toISOString().slice(0, 10)}`}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </Card>
+      </div>
+
+      {/* HÀNG 4: W13 · Bảng ref */}
+      <Card className="mb-3" wt="W13">
+        <CardHead
+          title={<>Bảng link ref · bấm dòng để mở ref riêng</>}
+          sub={isRefView ? '(đang xem 1 ref)' : `${refs?.length ?? 0} ref`}
+        />
+        <div className="overflow-x-auto">
+          <table className="w-full text-[12.5px]">
             <thead>
-              <tr>
-                <th />
-                <th className="num">Cost <IconChevronDown size={12} /></th>
-                <th className="num">Clicks</th>
-                <th className="num">CTR <IconChevronDown size={12} /></th>
+              <tr className="bg-surface-raised text-secondary text-[11px] uppercase tracking-wide">
+                <th className="text-left px-3 py-2 font-medium border-b border-decorative">Link ref</th>
+                <th className="text-right px-3 py-2 font-medium border-b border-decorative">CID</th>
+                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Impr</th>
+                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Clicks</th>
+                <th className="text-right px-3 py-2 font-medium border-b border-decorative">CTR</th>
+                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Total Ads</th>
+                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Total Pay</th>
+                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Nợ chưa trả</th>
+                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Comm (đã nhận)</th>
+                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Comm (gồm dự kiến)</th>
+                <th className="text-right px-3 py-2 font-medium border-b border-decorative">EPC</th>
+                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Lãi dồn</th>
+                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Lãi cash</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td><span className="dot-green" />R1-EverBee</td>
-                <td className="num hi">UAH617.34</td>
-                <td className="num">11</td>
-                <td className="num">20.00%</td>
-              </tr>
-              <tr>
-                <td>
-                  <span className="dot-green" />L1 | FITCAMX.COM |<br />
-                  <span style={{ color: 'var(--aw-text-2ndy)', fontSize: 11, marginLeft: 16 }}>30-07-2026 | 970-566-...</span>
-                </td>
-                <td className="num">UAH0.00</td>
-                <td className="num">0</td>
-                <td className="num">0.00%</td>
-              </tr>
-            </tbody>
-          </table>
-          <div className="aw-card-footer">
-            <a href="#" style={{ fontWeight: 500 }}>All campaigns</a>
-            <div className="aw-pager"><button>‹</button><span>1 / 1</span><button>›</button></div>
-          </div>
-        </div>
-
-        {/* R1C3 Devices */}
-        <div className="aw-card">
-          <div className="aw-card-header">
-            <svg className="aw-card-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="10" height="14" rx="1.5" stroke="currentColor" strokeWidth={1.6}/><rect x="14" y="4" width="8" height="10" rx="1" stroke="currentColor" strokeWidth={1.6}/><path d="M16 18h4v2h-4z" stroke="currentColor" strokeWidth={1.6}/></svg>
-            <span className="aw-card-title">Devices</span>
-            <button className="aw-card-menu"><IconMenu /></button>
-          </div>
-          <div className="aw-card-sub">Ad performance across devices</div>
-          <div className="aw-devices-legend">
-            <span className="aw-devices-legend-item">
-              <span className="aw-check blue"><IconCheck /></span>
-              <svg className="icon" width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="6" y="2" width="12" height="20" rx="2" stroke="currentColor" strokeWidth={1.6}/><path d="M11 19h2" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round"/></svg>
-              Mobile phones
-            </span>
-            <span className="aw-devices-legend-item">
-              <span className="aw-check red"><IconCheck /></span>
-              <svg className="icon" width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="14" rx="2" stroke="currentColor" strokeWidth={1.6}/><path d="M11 21h2" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round"/></svg>
-              Tablets
-            </span>
-            <span className="aw-devices-legend-item">
-              <span className="aw-check yellow"><IconCheck /></span>
-              <svg className="icon" width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="2" y="4" width="20" height="12" rx="1.5" stroke="currentColor" strokeWidth={1.6}/><path d="M8 20h8M12 16v4" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round"/></svg>
-              Computers
-            </span>
-          </div>
-          <div style={{ paddingTop: 16 }}>
-            <div className="aw-bar-row">
-              <div className="track" style={{ gridColumn: '1 / 3' }}>
-                <div className="seg blue"   style={{ flex: 4.5 }} />
-                <div className="seg red"    style={{ flex: 0.1 }} />
-                <div className="seg yellow" style={{ flex: 95.5 }} />
-              </div>
-              <div className="metric-right">Cost <IconChevronDown size={12} /></div>
-            </div>
-            <div className="aw-bar-row" style={{ fontSize: 11, color: 'var(--aw-text-2ndy)', gridTemplateColumns: '1fr auto', padding: '0 0 4px' }}>
-              <span>4.5%</span>
-              <span style={{ textAlign: 'right' }}>0.0%{'  '}95.5%</span>
-            </div>
-            <div className="aw-bar-row">
-              <div className="track" style={{ gridColumn: '1 / 3' }}>
-                <div className="seg blue"   style={{ flex: 5.5 }} />
-                <div className="seg red"    style={{ flex: 0.1 }} />
-                <div className="seg yellow" style={{ flex: 94.5 }} />
-              </div>
-              <div className="metric-right">Impressions <IconChevronDown size={12} /></div>
-            </div>
-            <div className="aw-bar-row" style={{ fontSize: 11, color: 'var(--aw-text-2ndy)', gridTemplateColumns: '1fr auto', padding: '0 0 4px' }}>
-              <span>5.5%</span>
-              <span style={{ textAlign: 'right' }}>0.0%{'  '}94.5%</span>
-            </div>
-            <div className="aw-bar-row">
-              <div className="track" style={{ gridColumn: '1 / 3' }}>
-                <div className="seg blue"   style={{ flex: 9.1 }} />
-                <div className="seg red"    style={{ flex: 0.1 }} />
-                <div className="seg yellow" style={{ flex: 90.9 }} />
-              </div>
-              <div className="metric-right">Clicks <IconChevronDown size={12} /></div>
-            </div>
-            <div className="aw-bar-row" style={{ fontSize: 11, color: 'var(--aw-text-2ndy)', gridTemplateColumns: '1fr auto', padding: '0 0 4px' }}>
-              <span>9.1%</span>
-              <span style={{ textAlign: 'right' }}>0.0%{'  '}90.9%</span>
-            </div>
-          </div>
-          <div className="aw-card-footer">
-            <a href="#" style={{ fontWeight: 500 }}>Devices</a>
-          </div>
-        </div>
-
-        {/* R2C1 Demographics */}
-        <div className="aw-card">
-          <div className="aw-card-header">
-            <svg className="aw-card-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth={1.6}/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round"/></svg>
-            <span className="aw-card-title">Demographics</span>
-            <span style={{ color: 'var(--aw-text-2ndy)', fontSize: 12 }}>Impressions <IconChevronDown size={12} /></span>
-            <button className="aw-card-menu"><IconMenu /></button>
-          </div>
-          <div className="aw-card-sub">Summary of the demographic groups your ads are reaching by age and gender</div>
-          <div className="aw-demo-tabs">
-            <button>Gender</button>
-            <button className="active">Gender &amp; Age</button>
-            <button>Age</button>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '56px 1fr', gap: 8 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-around', fontSize: 11, color: 'var(--aw-text-2ndy)', padding: '0 8px 20px 0', textAlign: 'right' }}>
-              <span>Male</span>
-              <span>Female</span>
-            </div>
-            <div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6,1fr)', gap: 3 }}>
-                {DEMOGRAPHICS_CELLS.flat().map((color, i) => (
-                  <div key={i} className="aw-heat-cell" style={{ background: color }} />
-                ))}
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6,1fr)', gap: 3, paddingTop: 6, fontSize: 10, color: 'var(--aw-text-2ndy)', textAlign: 'center' }}>
-                <span>18-24</span><span>25-34</span><span>35-44</span><span>45-54</span><span>55-64</span><span>65+</span>
-              </div>
-            </div>
-          </div>
-          <div className="aw-heat-h-note">Based on the 64% of your impressions with known gender and age. <IconInfo /></div>
-          <div className="aw-card-footer">
-            <a href="#" style={{ fontWeight: 500 }}>Gender &amp; Age</a>
-          </div>
-        </div>
-
-        {/* R2C2 Day & hour */}
-        <div className="aw-card">
-          <div className="aw-card-header">
-            <svg className="aw-card-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth={1.6}/><path d="M12 7v5l3 2" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round"/></svg>
-            <span className="aw-card-title">Day &amp; hour</span>
-            <span style={{ color: 'var(--aw-text-2ndy)', fontSize: 12 }}>Impressions <IconChevronDown size={12} /></span>
-            <button className="aw-card-menu"><IconMenu /></button>
-          </div>
-          <div className="aw-card-sub">Your performance by day of week and time of day</div>
-          <div className="aw-demo-tabs">
-            <button>Day</button>
-            <button className="active">Day &amp; Hour</button>
-            <button>Hour</button>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '16px 1fr', gap: 6 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-around', fontSize: 10, color: 'var(--aw-text-2ndy)', paddingBottom: 20 }}>
-              <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
-            </div>
-            <div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(24,1fr)', gridTemplateRows: 'repeat(7,14px)', gap: 2 }}>
-                {DAYHOUR_PATTERN.flat().map((v, i) => (
-                  <div key={i} style={{ background: HEAT_PALETTE[v] || HEAT_PALETTE[0], borderRadius: 1 }} />
-                ))}
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', paddingTop: 6, fontSize: 10, color: 'var(--aw-text-2ndy)' }}>
-                <span>12AM</span><span style={{ textAlign: 'center' }}>6AM</span><span style={{ textAlign: 'center' }}>12PM</span><span style={{ textAlign: 'center' }}>6PM</span><span style={{ textAlign: 'right' }}>12AM</span>
-              </div>
-            </div>
-          </div>
-          <div className="aw-card-footer">
-            <a href="#" style={{ fontWeight: 500 }}>Ad schedule</a>
-          </div>
-        </div>
-
-        {/* R2C3 Draft campaigns */}
-        <div className="aw-card">
-          <div className="aw-card-header">
-            <svg className="aw-card-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M14 3h5v18H5V3h5" stroke="currentColor" strokeWidth={1.6}/><rect x="9" y="1" width="6" height="4" rx="1" stroke="currentColor" strokeWidth={1.6}/></svg>
-            <span className="aw-card-title">Draft campaigns</span>
-            <button className="aw-card-menu"><IconMenu /></button>
-          </div>
-          <div className="aw-card-sub">Continue creating your campaigns</div>
-          <div>
-            {[0,1,2,3].map(i => (
-              <div key={i} className="aw-draft-item">
-                <span className="aw-draft-icon">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6" stroke="currentColor" strokeWidth={2.4}/><path d="m20 20-4-4" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round"/></svg>
-                </span>
-                <div className="body"><div className="name">L1 | Arcads.ai | 31-07-2026</div></div>
-                <a href="#" className="resume">Resume draft</a>
-              </div>
-            ))}
-          </div>
-          <div className="aw-card-footer">
-            <a href="#" style={{ fontWeight: 500 }}>See all drafts</a>
-            <div className="aw-pager"><button>‹</button><span>1 / 4</span><button>›</button></div>
-          </div>
-        </div>
-
-        {/* R3C1 Keywords */}
-        <div className="aw-card">
-          <div className="aw-card-header">
-            <svg className="aw-card-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm3 0 4 4-2 2 2 2 6-6-8-8" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round"/></svg>
-            <span className="aw-card-title">Keywords</span>
-            <button className="aw-card-head-btn">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth={2} strokeLinecap="round"/></svg>
-              Add keyword
-            </button>
-            <button className="aw-card-menu"><IconMenu /></button>
-          </div>
-          <div className="aw-card-sub">Summary of how your keywords are performing</div>
-          <table className="aw-mini-table">
-            <thead>
-              <tr>
-                <th />
-                <th className="num">Cost <IconChevronDown size={12} /></th>
-                <th className="num">Clicks <IconChevronDown size={12} /></th>
-                <th className="num">CTR <IconChevronDown size={12} /></th>
-              </tr>
-            </thead>
-            <tbody>
-              {KEYWORDS_ROWS.map((r, i) => (
-                <tr key={i}>
-                  <td><span className="dot-green" />{r.kw}</td>
-                  <td className={r.hi ? 'num hi' : 'num'}>{r.cost}</td>
-                  <td className="num">{r.clicks}</td>
-                  <td className="num">{r.ctr}</td>
+              {(isRefView
+                ? [header as import('@/lib/cockpit/types').CockpitRefRow]
+                : refs ?? []
+              ).map((r) => (
+                <tr key={r.refId} className="hover:bg-surface-raised">
+                  <td className="px-3 py-2 border-b border-subtle">
+                    <a
+                      href={`/campaigns/overview?p=${validProjectId}&r=${r.refId}`}
+                      className="text-link hover:underline font-semibold"
+                    >
+                      {r.refCode ? `?via=${r.refCode}` : `ref#${r.refId}`}
+                    </a>
+                    {r.landingDomain && <div className="text-secondary text-[11px]">{r.landingDomain}</div>}
+                  </td>
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.cidCount}</td>
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtCount(r.impressions)}</td>
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtCount(r.clicks)}</td>
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtPct(r.ctr)}</td>
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtUsd(r.totalAdsUsd)}</td>
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtUsd(r.totalPayUsd)}</td>
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.unpaidUsd != null ? fmtUsd(r.unpaidUsd) : '—'}</td>
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.commCashUsd != null ? fmtUsd(r.commCashUsd) : '—'}</td>
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.commAccrualUsd != null ? fmtUsd(r.commAccrualUsd) : '—'}</td>
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.epcUsd != null ? fmtUsd(r.epcUsd) : '—'}</td>
+                  <td className={`px-3 py-2 border-b border-subtle text-right tabular-nums ${(r.accrualPLUsd ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg'}`}>
+                    {r.accrualPLUsd != null ? fmtUsd(r.accrualPLUsd) : '—'}
+                  </td>
+                  <td className={`px-3 py-2 border-b border-subtle text-right tabular-nums ${(r.cashPLUsd ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg'}`}>
+                    {r.cashPLUsd != null ? fmtUsd(r.cashPLUsd) : '—'}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <div className="aw-card-footer">
-            <span><a href="#" style={{ fontWeight: 500 }}>Keywords</a>{'  '}<a href="#" style={{ fontWeight: 500 }}>Negative keywords</a></span>
-            <div className="aw-pager"><button>‹</button><span>1 / 2</span><button>›</button></div>
-          </div>
         </div>
+      </Card>
 
-        {/* R3C2 Searches */}
-        <div className="aw-card">
-          <div className="aw-card-header">
-            <svg className="aw-card-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth={1.6}/><path d="m20 20-3.5-3.5" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round"/></svg>
-            <span className="aw-card-title">Searches</span>
-            <span style={{ color: 'var(--aw-text-2ndy)', fontSize: 12 }}>Sort by: Impressions <IconChevronDown size={12} /></span>
-            <button className="aw-card-menu"><IconMenu /></button>
-          </div>
-          <div style={{ color: 'var(--aw-text)', fontSize: 14, fontWeight: 400, padding: '4px 0' }}>Top searches and words within searches where people saw your ads</div>
-          <div style={{ borderBottom: '1px solid var(--aw-border)', display: 'flex', gap: 32, padding: '8px 0 0' }}>
-            <button style={{ padding: '8px 0', fontSize: 13, color: 'var(--aw-blue)', borderBottom: '2px solid var(--aw-blue)', fontWeight: 500, background: 'none' }}>Searches</button>
-            <button style={{ padding: '8px 0', fontSize: 13, color: 'var(--aw-text-2ndy)', fontWeight: 500, background: 'none' }}>Words</button>
-          </div>
-          <div className="aw-chips-cloud">
-            {SEARCH_CHIPS.map(s => <span key={s} className="aw-chip-ghost">{s}</span>)}
-          </div>
-          <div className="aw-card-footer">
-            <a href="#" style={{ fontWeight: 500 }}>All searches</a>
-            <div className="aw-pager"><button>‹</button><span>1 / 2</span><button>›</button></div>
-          </div>
-        </div>
-
-        {/* R3C3 Billing */}
-        <div className="aw-card">
-          <div className="aw-card-header">
-            <svg className="aw-card-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="2" stroke="currentColor" strokeWidth={1.6}/><path d="M3 10h18M8 15h4" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round"/></svg>
-            <span className="aw-card-title">Billing</span>
-            <button className="aw-card-menu"><IconMenu /></button>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, paddingTop: 8 }}>
-            <div>
-              <div className="aw-bill-label">Balance as of Jul 31, 2026</div>
-              <div className="aw-bill-big" style={{ paddingTop: 6 }}>UAH 679.07</div>
-            </div>
-            <div>
-              <div className="aw-bill-label">Next automatic payment <IconInfo size={12} /></div>
-              <div style={{ fontSize: 13, paddingTop: 8, color: 'var(--aw-text)' }}>You have no upcoming payments</div>
-            </div>
-          </div>
-          <div style={{ paddingTop: 20 }}>
-            <div className="aw-bill-label">Payment methods</div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8, fontSize: 13, color: 'var(--aw-text)' }}>
-              <span>Primary{'  '}Visa •••• 7049</span>
-              <span style={{ color: 'var(--aw-text-2ndy)' }}>Backup{'  '}<a href="#">Add a backup</a></span>
-            </div>
-            <div className="aw-bill-warn">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m12 3 10 18H2L12 3Z" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round"/><path d="M12 10v4M12 17v.5" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round"/></svg>
-              <span>Your ads aren&apos;t running</span>
-              <a href="#" style={{ fontWeight: 500, marginLeft: 4 }}>Fix it</a>
-            </div>
-          </div>
-          <div className="aw-card-footer">
-            <span><a href="#" style={{ fontWeight: 500 }}>View billing</a>{'  '}<a href="#" style={{ fontWeight: 500 }}>View statements and tax documents</a></span>
-          </div>
-        </div>
-
-        {/* R4 Most-shown ads (span 2) */}
-        <div className="aw-card" style={{ gridColumn: 'span 2' }}>
-          <div className="aw-card-header">
-            <svg className="aw-card-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 6h16v10H4zM10 20h4M8 20h8" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/></svg>
-            <span className="aw-card-title">Most-shown ads</span>
-            <button className="aw-card-menu"><IconMenu /></button>
-          </div>
-          <div className="aw-ad-heads">
-            <span className="aw-ad-head"><span className="dot-green" />R1-EverBee</span>
-            <span style={{ color: 'var(--aw-text-hint)' }}>›</span>
-            <span className="aw-ad-head"><span className="dot-green" />R1-EverBee_ADG</span>
-          </div>
-          <div className="aw-ad-preview">
-            <div className="aw-ad-title">EverBee™ Etsy Automation Tool | EverBee™ : #1 Etsy Tool | Ever...</div>
-            <div className="aw-ad-url"><span className="aw-ad-badge">Ad</span>www.everbee.io/official/platform</div>
-            <div className="aw-ad-body">
-              EverBee™ | Best products to sell on Etsy. Find the best-selling items on Etsy easily.<br />
-              For Etsy Sellers, Find Trending Products on Etsy. EverBee™ Product Analytics.
-            </div>
-            <div className="aw-ad-sitelinks">
-              <a>EverBee™ Etsy Shop Plan</a>
-              <a>Sign Up for Free</a>
-              <a>EverBee™ Store Plan</a>
-              <a>EverBee™ Etsy Research</a>
-            </div>
-          </div>
-          <div className="aw-ad-stats">
-            <div><div className="h">Ad</div><div className="v" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13 }}><span className="dot-green" />Enabled</div></div>
-            <div><div className="h">Status</div><div className="v" style={{ fontSize: 13, color: 'var(--aw-text-2ndy)' }}>Eligible</div></div>
-            <div><div className="h">Impressions</div><div className="v">55</div></div>
-            <div><div className="h">Clicks <IconChevronDown size={12} /></div><div className="v">11</div></div>
-            <div><div className="h">CTR <IconChevronDown size={12} /></div><div className="v">20.00%</div></div>
-          </div>
-          <div className="aw-card-footer">
-            <span><a href="#" style={{ fontWeight: 500 }}>All ads</a>{'  '}<a href="#" style={{ fontWeight: 500 }}>All assets</a></span>
-            <div className="aw-pager"><button>‹</button><span>1 / 2</span><button>›</button></div>
-          </div>
-        </div>
-
-        {/* R4C3 Expert Help */}
-        <div className="aw-card">
-          <div className="aw-card-header">
-            <svg className="aw-card-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round"/></svg>
-            <span className="aw-card-title">Expert Help</span>
-            <button className="aw-card-menu"><IconMenu /></button>
-          </div>
-          <div className="aw-expert-body">
-            <div>
-              <div className="aw-expert-title">Get personalized, no-cost guidance from your dedicated Google Ads expert</div>
-              <div className="aw-expert-text">Google Ads will contact you via phone or messaging app with customized help &amp; performance suggestions.</div>
-            </div>
-            <svg className="aw-expert-illust" viewBox="0 0 100 80" fill="none">
-              <rect x="10" y="30" width="35" height="24" rx="2" fill="var(--action-quiet-bg)" stroke="var(--icon-stroke)" strokeWidth={1.5}/>
-              <rect x="14" y="34" width="27" height="16" fill="var(--surface-panel)" stroke="var(--icon-stroke)" strokeWidth={1}/>
-              <circle cx="20" cy="20" r="6" fill="var(--chart-series-3)"/>
-              <path d="M12 34c0-6 4-10 8-10s8 4 8 10" stroke="var(--text-secondary)" strokeWidth={1.5} fill="none"/>
-              <circle cx="75" cy="20" r="6" fill="var(--chart-series-4)"/>
-              <path d="M67 34c0-6 4-10 8-10s8 4 8 10" stroke="var(--text-secondary)" strokeWidth={1.5} fill="none"/>
-              <path d="M55 40h30v14H55z" fill="var(--status-good-bg)" stroke="var(--status-good-border)" strokeWidth={1.5}/>
-              <path d="M60 45h20M60 50h15" stroke="var(--status-good-border)" strokeWidth={1}/>
-            </svg>
-          </div>
-          <div className="aw-expert-form">
-            <div className="aw-input select">United States <span className="chev"><IconChevronDown size={14} /></span></div>
-            <input className="aw-input" placeholder="Enter phone number" />
-            <a href="#" className="aw-expert-submit">Submit</a>
-          </div>
-          <div className="aw-expert-example">Example: (201) 555-0123</div>
-          <div className="aw-card-footer" />
-        </div>
-
-        {/* LKCRM widget: Team Leaderboard */}
-        <div className="aw-card">
-          <div className="aw-card-header">
-            <svg className="aw-card-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="9" r="4" stroke="currentColor" strokeWidth={1.6}/><path d="M17 11a3 3 0 1 0 0-6 M3 20c1-3.5 3-5 6-5s5 1.5 6 5M15 20c.5-3 2-4 4.5-4S23 17 23.5 20" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round"/></svg>
-            <span className="aw-card-title">Team Leaderboard<span className="lp-widget-tag">LKCRM</span></span>
-            <button className="aw-card-menu"><IconMenu /></button>
-          </div>
-          <div className="aw-card-sub">Top performers by ad spend &amp; CTR (this month)</div>
-          <table className="aw-mini-table">
-            <thead>
-              <tr><th>Employee</th><th className="num">Spend</th><th className="num">CTR</th></tr>
-            </thead>
-            <tbody>
-              {TEAM_ROWS.map((r, i) => (
-                <tr key={i}>
-                  <td><span className={`lp-lead-avatar${r.cls ? ' ' + r.cls : ''}`}>{r.initials}</span>{r.name}</td>
-                  <td className="num">{r.spend}</td>
-                  <td className="num" style={{ color: r.good ? 'var(--aw-green)' : r.bad ? 'var(--aw-red)' : undefined }}>{r.ctr}</td>
+      {/* HÀNG 5: W22 (campaigns) + W14 (CID sức khoẻ + cards) + W15 (Team) + W18 (Fees) */}
+      <div className="grid gap-3 mb-3 lg:grid-cols-4">
+        {/* W22 · Campaign (KHÔNG comm — Jason chốt 11/08) */}
+        <Card wt="W22">
+          <CardHead
+            title="Campaign"
+            sub={`${campaigns.length} · latest-per-campaign`}
+          />
+          <div className="max-h-[300px] overflow-y-auto">
+            <table className="w-full text-[12px]">
+              <thead>
+                <tr className="bg-surface-raised text-secondary text-[11px] uppercase tracking-wide">
+                  <th className="text-left px-2.5 py-1.5 font-medium border-b border-decorative">Campaign</th>
+                  <th className="text-right px-2.5 py-1.5 font-medium border-b border-decorative">Chi tiêu (luỹ kế)</th>
+                  <th className="text-right px-2.5 py-1.5 font-medium border-b border-decorative">Clicks</th>
+                  <th className="text-right px-2.5 py-1.5 font-medium border-b border-decorative">CPC</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <div className="aw-card-footer">
-            <a href="#" style={{ fontWeight: 500 }}>View team</a>
-            <div className="aw-pager"><button>‹</button><span>1 / 3</span><button>›</button></div>
+              </thead>
+              <tbody>
+                {campaigns.length === 0 ? (
+                  <tr><td colSpan={4} className="px-2.5 py-4 text-center text-secondary">Không có campaign trong scope.</td></tr>
+                ) : campaigns.map((c) => (
+                  <tr key={c.id} className="hover:bg-surface-raised">
+                    <td className="px-2.5 py-1.5 border-b border-subtle">
+                      <div className="font-medium">{c.campaignName}</div>
+                      <div className="text-secondary text-[10.5px]">{c.biddingStrategyType ?? '—'}{c.status ? ` · ${c.status}` : ''}</div>
+                    </td>
+                    <td className="px-2.5 py-1.5 border-b border-subtle text-right tabular-nums">
+                      {c.currency ? `${c.currency} ` : ''}{c.costCumulative.toLocaleString('en-US', { maximumFractionDigits: 2 })}
+                    </td>
+                    <td className="px-2.5 py-1.5 border-b border-subtle text-right tabular-nums">{fmtCount(c.clicks)}</td>
+                    <td className="px-2.5 py-1.5 border-b border-subtle text-right tabular-nums">
+                      {c.cpcNative != null ? c.cpcNative.toFixed(2) : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
+          <div className="px-3.5 py-2 border-t border-decorative text-[10.5px] text-secondary">
+            🟥 Cột "Chi tiêu (luỹ kế)" đọc <code>latestMetricPerCampaign</code> (khối S) vì <code>CampaignDailyMetric.cost</code> là snapshot lặp — SUM chéo ngày = nhân số lần sync. KHÔNG hiện hoa hồng ở cấp campaign (Jason chốt 11/08 · CommissionEntry không có <code>campaignId</code>).
+          </div>
+        </Card>
 
-        {/* LKCRM widget: Fund allocation */}
-        <div className="aw-card">
-          <div className="aw-card-header">
-            <svg className="aw-card-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="2" stroke="currentColor" strokeWidth={1.6}/><circle cx="12" cy="12.5" r="2.5" stroke="currentColor" strokeWidth={1.6}/></svg>
-            <span className="aw-card-title">Fund allocation<span className="lp-widget-tag">LKCRM</span></span>
-            <button className="aw-card-menu"><IconMenu /></button>
+        {/* W14 · Sức khoẻ CID + thẻ */}
+        <Card wt="W14">
+          <CardHead title="Sức khoẻ CID + Thẻ" sub={`${cids.length} CID`} />
+          <div className="max-h-[300px] overflow-y-auto">
+            {cids.length === 0 ? (
+              <div className="px-3.5 py-6 text-center text-secondary text-[12px]">Không có CID trong scope.</div>
+            ) : cids.slice(0, 20).map((c) => {
+              const cardData = cidCards.get(c.cid);
+              const tone: 'good' | 'bad' | 'warn' | 'neutral' =
+                c.computedStatus === 'LIMITED' || c.computedStatus === 'SUSPENDED' ? 'bad'
+                : c.computedStatus === 'WARNING' ? 'warn'
+                : c.computedStatus === 'ACTIVE' ? 'good' : 'neutral';
+              return (
+                <div key={c.cid} className="px-3.5 py-2.5 border-b border-subtle text-[12.5px]">
+                  <div className="flex justify-between items-center flex-wrap gap-2">
+                    <b className="font-mono">{c.cid}</b>
+                    <Tag tone={tone}>{c.computedStatus ?? c.status ?? '—'}</Tag>
+                  </div>
+                  <div className="text-secondary text-[10.5px] mt-0.5">{c.loginEmailMasked}{c.currency ? ` · ${c.currency}` : ''}</div>
+                  {cardData && cardData.cards.length > 0 && (
+                    <div className="mt-1 flex flex-wrap gap-1">
+                      {cardData.cards.slice(0, 3).map((cd, i) => (
+                        <span key={i} className="inline-block bg-surface-sunken text-secondary px-1.5 py-0.5 rounded text-[10.5px] font-mono">
+                          {cd.brand} ••{cd.last4}
+                        </span>
+                      ))}
+                      <span className="text-[10.5px] text-secondary">kỳ {cardData.lastPeriod}</span>
+                    </div>
+                  )}
+                  {c.unresolvedRef && (
+                    <div className="mt-1 text-[10.5px] text-data-neg">⚠ chưa gán ref (nằm ngoài tầng)</div>
+                  )}
+                </div>
+              );
+            })}
           </div>
-          <div className="aw-card-sub">This account&apos;s funding sources</div>
-          <div className="lp-donut-wrap">
-            <svg width="120" height="120" viewBox="0 0 42 42">
-              <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="var(--border-decorative)" strokeWidth={6}/>
-              <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="var(--chart-series-2)" strokeWidth={6} strokeDasharray="55 45" strokeDashoffset={25} transform="rotate(-90 21 21)"/>
-              <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="var(--chart-series-4)" strokeWidth={6} strokeDasharray="30 70" strokeDashoffset={-30} transform="rotate(-90 21 21)"/>
-              <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="var(--chart-series-3)" strokeWidth={6} strokeDasharray="15 85" strokeDashoffset={-60} transform="rotate(-90 21 21)"/>
-              <text x="21" y="20" textAnchor="middle" fontSize="6" fontFamily="Roboto" fill="var(--text-primary)" fontWeight="500">₴28,450</text>
-              <text x="21" y="25" textAnchor="middle" fontSize="3.2" fontFamily="Roboto" fill="var(--text-secondary)">Total</text>
-            </svg>
-            <div className="lp-donut-legend">
-              <div className="lp-donut-legend-row"><span className="sw" style={{ background: 'var(--chart-series-2)' }} /><span className="lbl">Main Fund</span><span className="val">55%</span></div>
-              <div className="lp-donut-legend-row"><span className="sw" style={{ background: 'var(--chart-series-4)' }} /><span className="lbl">Emergency Reserve</span><span className="val">30%</span></div>
-              <div className="lp-donut-legend-row"><span className="sw" style={{ background: 'var(--chart-series-3)' }} /><span className="lbl">Test Budget</span><span className="val">15%</span></div>
+        </Card>
+
+        {/* W15 · Team (LEADER+) */}
+        <Card wt="W15">
+          <CardHead
+            title="Team trong dự án"
+            right={canSeeTeam ? <Tag tone="info">LEADER+</Tag> : <Tag>ẩn</Tag>}
+          />
+          {!canSeeTeam ? (
+            <div className="px-3.5 py-6 text-center text-secondary text-[12px]">
+              Cần vai trò LEADER trở lên để xem xếp hạng team.
+            </div>
+          ) : team.length === 0 ? (
+            <div className="px-3.5 py-6 text-center text-secondary text-[12px]">
+              Chưa có ref nào có <code>assignedEmployeeId</code> — dùng hộp thoại giao ref để gán.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-[12px]">
+                <thead>
+                  <tr className="bg-surface-raised text-secondary text-[11px] uppercase tracking-wide">
+                    <th className="text-left px-2.5 py-1.5 font-medium border-b border-decorative">Người</th>
+                    <th className="text-right px-2.5 py-1.5 font-medium border-b border-decorative">Ref</th>
+                    <th className="text-right px-2.5 py-1.5 font-medium border-b border-decorative">CID</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {team.map((t) => (
+                    <tr key={t.employeeId} className="hover:bg-surface-raised">
+                      <td className="px-2.5 py-1.5 border-b border-subtle">{t.name}</td>
+                      <td className="px-2.5 py-1.5 border-b border-subtle text-right tabular-nums">{t.refCount}</td>
+                      <td className="px-2.5 py-1.5 border-b border-subtle text-right tabular-nums">{t.cidCount}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+
+        {/* W18 · Tax + Fees */}
+        <Card wt="W18">
+          <CardHead title="Tax · Fee (tổng)" sub="feesTotalUsd + adjustment" />
+          <div className="p-3.5">
+            <div className="flex justify-between border-b border-dashed border-subtle py-1.5 text-[12.5px]">
+              <span>Tổng phí (feesTotalUsd)</span>
+              <b className="text-primary tabular-nums">{fmtUsd(header.netCostUsd - header.totalAdsUsd - (header.totalPayUsd - header.totalAdsUsd < 0 ? header.totalPayUsd - header.totalAdsUsd : 0))}</b>
+            </div>
+            <div className="flex justify-between border-b border-dashed border-subtle py-1.5 text-[12.5px]">
+              <span>netCost (Ads + adj + fees)</span>
+              <b className="text-primary tabular-nums">{fmtUsd(header.netCostUsd)}</b>
+            </div>
+            <div className="mt-2 text-[10.5px] text-secondary">
+              Phân bổ chi tiết VAT/DST/Fee theo từng loại chưa tách ra — chờ luồng L-5 đối soát VCC + parser phí chi tiết. Xem CANON §4c.
             </div>
           </div>
-          <div className="aw-card-footer">
-            <a href="#" style={{ fontWeight: 500 }}>Manage funds</a>
-          </div>
-        </div>
-
-        {/* Placeholder LKCRM slot */}
-        <div className="aw-card" style={{ justifyContent: 'center', alignItems: 'center', textAlign: 'center', color: 'var(--aw-text-hint)', fontSize: 13, background: 'transparent', border: '1px dashed var(--aw-border)' }}>
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round"/></svg>
-          <div style={{ paddingTop: 8 }}>Add custom widget</div>
-          <div style={{ paddingTop: 4, fontSize: 11 }}>(LKCRM slot)</div>
-        </div>
-
+        </Card>
       </div>
 
-      <div style={{ padding: '24px 0', fontSize: 12, color: 'var(--aw-text-2ndy)' }}>
-        <a href="#" style={{ color: 'var(--aw-link)' }}>Reporting is not real-time.</a> Time zone for all dates and times: (GMT-07:00) Pacific Time. <a href="#" style={{ color: 'var(--aw-link)' }}>Learn more</a><br />
-        Some inventory may be provided through third party intermediaries.<br />
-        You&apos;ll see Media Rating Council (MRC) accreditation noted in the column header&apos;s hover text for accredited metrics.
+      {/* ĐÁY: W09 · Băng cảnh báo đỏ (đọc unresolvedCids/Usd — KHÔNG đọc violated) */}
+      <div className="rounded-lg border p-3.5 flex gap-2.5 items-center flex-wrap text-[12.5px]">
+        {inv1.unresolvedCids.length > 0 ? (
+          <>
+            <span aria-hidden="true" className="text-data-neg font-bold">⚠</span>
+            <b className="text-primary">
+              INV-1 · {inv1.unresolvedCids.length} CID chưa gán ref · {fmtUsd(inv1.unresolvedUsd)} chưa vào dự án nào
+            </b>
+            <span className="text-secondary">
+              (backfill để affiliateOfferId NULL — xem scripts/reports/inv1-violations-*.csv)
+            </span>
+            <span aria-hidden="true" className="font-mono text-[11px] bg-surface-sunken text-secondary px-1.5 py-0.5 rounded ml-auto">
+              W09
+            </span>
+          </>
+        ) : (
+          <>
+            <span aria-hidden="true" className="text-data-pos">✓</span>
+            <b className="text-primary">Không có CID chưa gán ref trong scope</b>
+            <span className="text-secondary">(<code>unresolvedCids</code> rỗng · tổng theo ref = tổng workspace)</span>
+            <span aria-hidden="true" className="font-mono text-[11px] bg-surface-sunken text-secondary px-1.5 py-0.5 rounded ml-auto">
+              W09
+            </span>
+          </>
+        )}
       </div>
     </div>
   );
