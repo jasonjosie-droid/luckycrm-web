@@ -56,6 +56,13 @@ async function fetchMetricRows(filters: ReportFilters) {
   if (Object.keys(accountWhere).length > 0) campaignWhere.account = accountWhere;
   if (Object.keys(campaignWhere).length > 0) where.campaign = campaignWhere;
 
+  // 🟡 NỢ (2026-08-11 khối S) — `CampaignDailyMetric.cost/clicks/impressions`
+  // là SNAPSHOT LUỸ KẾ ghi LẶP (xem [[campaign-daily-metric-is-snapshot]]).
+  // Hệ quả CỤ THỂ ở đây: report-engine gộp/nhóm theo NGÀY để phơi ra XLSX/JSON;
+  // consumer dùng ma trận ngày × ref/domain/employee sẽ thấy giá trị REPEAT
+  // giống nhau khắp các ngày trong cùng CID (không nhân N vì consumer thường
+  // không SUM cross-ngày — nhưng nhìn "spend flat" là báo sai). Chưa vá — chờ
+  // consumer đầu tiên yêu cầu số theo ngày thật thì cắt sang nguồn khác.
   return prisma.campaignDailyMetric.findMany({
     where,
     select: {

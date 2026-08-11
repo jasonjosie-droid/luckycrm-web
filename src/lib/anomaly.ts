@@ -49,6 +49,13 @@ export async function runAnomalyScan(now: Date = new Date()): Promise<ScanResult
 
   for (const account of accounts) {
     result.accountsScanned++;
+    // 🟡 NỢ (2026-08-11 khối S) — `CampaignDailyMetric.cost/clicks/impressions`
+    // là SNAPSHOT LUỸ KẾ ghi LẶP (xem [[campaign-daily-metric-is-snapshot]]).
+    // Hệ quả CỤ THỂ ở đây: `runAnomalyScan` dò bất thường trên `byDate[d]` —
+    // nhưng `byDate[d]` toàn số giống nhau (mọi ngày = tổng luỹ kế) ⇒ z-score
+    // ≈ 0 ⇒ **KHÔNG BAO GIỜ báo bất thường**. Đó là lý do khối anomaly hiện im
+    // lặng dù prod có nhiều dao động thực. Chưa vá — cần nguồn spend theo ngày
+    // (delta luỹ kế giữa 2 lần sync liên tiếp là hướng khả thi khi cần).
     const metrics = await prisma.campaignDailyMetric.findMany({
       where: {
         date: { gte: windowStartStr, lte: today },

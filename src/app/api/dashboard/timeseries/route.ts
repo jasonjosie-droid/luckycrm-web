@@ -8,6 +8,12 @@ export const runtime = 'nodejs';
 export async function GET() {
   const session = await requireSession();
   const accFilter = await visibleAccountsFilter(session);
+  // 🟡 NỢ (2026-08-11 khối S) — `CampaignDailyMetric.cost/clicks/impressions`
+  // là SNAPSHOT LUỸ KẾ ghi LẶP (xem [[campaign-daily-metric-is-snapshot]]).
+  // Hệ quả CỤ THỂ ở đây: `/api/dashboard/timeseries` là endpoint chung cho các
+  // widget vẽ chuỗi thời gian — mỗi ngày sẽ là tổng luỹ kế đến ngày đó, không
+  // phải chi trong ngày ⇒ chuỗi PHẲNG theo thời gian (bậc thang khi sync mới).
+  // Chưa vá — cần đường B từ AccountStatementPeriod cho trục kỳ tháng.
   const metrics = await prisma.campaignDailyMetric.findMany({
     where: { campaign: { account: accFilter } },
     orderBy: { date: 'asc' },

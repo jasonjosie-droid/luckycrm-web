@@ -5,6 +5,7 @@ import {
   commissionRowUsdReceived,
   commissionRowUsdPending,
 } from './analytics/commission-usd';
+import { latestMetricPerCampaign } from './analytics/campaign-metric-latest';
 
 // Nightly rollup — pre-aggregate CampaignDailyMetric + CommissionEntry
 // into DailyRollup + DailyRollupByOffer. Speeds up report queries 10-50x.
@@ -105,7 +106,7 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
 
   const closedYm = await loadClosedYearMonths();
 
-  const [metrics, commissions] = await Promise.all([
+  const [metricsRaw, commissions] = await Promise.all([
     prisma.campaignDailyMetric.findMany({
       where: { date: { gte: dateFrom, lte: dateTo } },
       select: {
@@ -159,6 +160,17 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
       },
     }),
   ]);
+
+  // 🟥 KHỐI S (2026-08-11) — GIẢM tập metrics về latest-per-campaign TRƯỚC KHI
+  // fold vào bucket. `CampaignDailyMetric` là SNAPSHOT LUỸ KẾ ghi LẶP dưới nhiều
+  // `date` khác nhau (xem [[campaign-daily-metric-is-snapshot]]) ⇒ nếu iterate
+  // toàn bộ `metricsRaw`, cả 2 bucket sẽ CỘNG cùng một tổng luỹ kế N lần (N =
+  // số lần sync trong khoảng, khác theo CID). Prod 11/08 đo được rollup = 5.6×
+  // snapshot toàn thời — chính là hiệu ứng này. Helper trả 1 dòng/campaign =
+  // dòng có `date` mới nhất — SUM ra tổng luỹ kế thật của tập campaign trong
+  // khoảng. `clicks`/`impressions` cùng bệnh (schema field snapshot lặp), nên
+  // dùng chung `metrics` filtered cho CẢ 2 vòng bucket bên dưới.
+  const metrics = latestMetricPerCampaign(metricsRaw, (m) => m.campaign.id);
 
   // Fold metrics into buckets keyed by (workspaceId, date, gpmProfileId?, employeeId?, currency)
   const dailyBuckets = new Map<string, {

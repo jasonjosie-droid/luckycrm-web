@@ -2,6 +2,7 @@ import { prisma } from './db';
 import type { Session } from './auth';
 import { visibleAccountsFilter, visibleCidList } from './access';
 import { getActiveEmployeeId } from './employee-context';
+import { latestMetricPerCampaign } from './analytics/campaign-metric-latest';
 
 // P2.b (2026-08-02): all widgets now scope by workspace via visibleAccountsFilter
 // (respects SYSTEM bypass). Sentinel `{ id: -1 }` returned by filter for
@@ -31,13 +32,22 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
       return { total: grouped.reduce((s, g) => s + g._count._all, 0), bySeverity };
     }
     case 'stat-spend-today': {
+      // 🟥 KHỐI S (2026-08-11) — `CampaignDailyMetric.cost/clicks/impressions`
+      // là SNAPSHOT LUỸ KẾ ghi LẶP (xem [[campaign-daily-metric-is-snapshot]]).
+      // Ca hôm nay `date: today` chỉ 1 dòng/campaign nên helper là no-op ở
+      // hiện tại — nhưng ghim latest-per-campaign để nếu tương lai đổi thành
+      // multi-day range (ví dụ "spend 24h") không rơi vào bẫy nhân N lần sync.
       const today = new Date().toISOString().slice(0, 10);
       const accFilter = await visibleAccountsFilter(session);
-      const agg = await prisma.campaignDailyMetric.aggregate({
+      const rows = await prisma.campaignDailyMetric.findMany({
         where: { AND: [{ date: today }, { campaign: { account: accFilter } }] },
-        _sum: { cost: true, clicks: true, impressions: true },
+        select: { campaignId: true, date: true, cost: true, clicks: true, impressions: true },
       });
-      return { cost: agg._sum.cost || 0, clicks: agg._sum.clicks || 0, impressions: agg._sum.impressions || 0 };
+      const latest = latestMetricPerCampaign(rows, (r) => r.campaignId);
+      const cost = latest.reduce((s, r) => s + Number(r.cost ?? 0), 0);
+      const clicks = latest.reduce((s, r) => s + Number(r.clicks ?? 0), 0);
+      const impressions = latest.reduce((s, r) => s + Number(r.impressions ?? 0), 0);
+      return { cost, clicks, impressions };
     }
     case 'stat-active-campaigns': {
       const accFilter = await visibleAccountsFilter(session);
@@ -58,6 +68,13 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
       return { total, active };
     }
     case 'chart-spend-7d': {
+      // 🟡 NỢ (2026-08-11 khối S) — `CampaignDailyMetric.cost/clicks` là SNAPSHOT
+      // LUỸ KẾ ghi LẶP (xem [[campaign-daily-metric-is-snapshot]]). Hệ quả CỤ THỂ
+      // ở đây: biểu đồ 7 ngày hiện chi tiêu PHẲNG TUYỆT ĐỐI (mỗi ngày = tổng luỹ
+      // kế = giống hệt ngày trước — không phản ánh biến thiên trong ngày). Chưa
+      // vá vì cần nguồn "chi phí theo ngày" thực (không có). Nhu cầu Jason 11/08:
+      // KHÔNG cần chi tiêu theo từng ngày để scale ⇒ widget này sẽ bị thay thế
+      // hoặc chuyển sang trục KỲ THÁNG (AccountStatementPeriod.campaigns[]).
       const dates: string[] = [];
       const now = new Date();
       for (let i = 6; i >= 0; i--) {

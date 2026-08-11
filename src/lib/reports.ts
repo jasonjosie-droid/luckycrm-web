@@ -3,6 +3,7 @@ import { sendEmail, emailConfigured } from './email';
 import { dispatchAlertTelegram } from './telegram';
 import { notifyUser } from './notifications';
 import { log } from './logger';
+import { latestMetricPerCampaign } from './analytics/campaign-metric-latest';
 
 export type ReportKind = 'DAILY_SUMMARY' | 'WEEKLY_SUMMARY' | 'MONTHLY_SUMMARY';
 
@@ -39,11 +40,16 @@ export async function buildSnapshot(kind: ReportKind): Promise<Snapshot> {
   const prevFromStr = prevFrom.toISOString().slice(0, 10);
   const prevToStr = prevTo.toISOString().slice(0, 10);
 
-  const [accounts, alerts, metrics, prevMetrics, campaignsStats, topAlerts, overdueTasks] = await Promise.all([
+  // 🟥 KHỐI S (2026-08-11) — `CampaignDailyMetric.cost/clicks/impressions` là
+  // SNAPSHOT LUỸ KẾ ghi LẶP (xem [[campaign-daily-metric-is-snapshot]]).
+  // Thay `_sum` bằng findMany + latest-per-campaign helper, rồi reduce ở JS.
+  // Cùng khoảng ngày: mỗi campaign chỉ đóng góp 1 dòng cuối (tổng luỹ kế thật),
+  // KHÔNG nhân số lần sync như bản _sum trực tiếp.
+  const [accounts, alerts, metricRowsRaw, prevMetricRowsRaw, campaignsStats, topAlerts, overdueTasks] = await Promise.all([
     prisma.googleAdsAccount.findMany({ select: { cid: true, accountName: true, computedStatus: true, currency: true, totalSpendAmount: true, spendTotalUsd: true } }),
     prisma.alert.findMany({ where: { OR: [{ status: 'OPEN' }, { resolvedAt: { gte: from, lte: to } }] }, select: { status: true, type: true, severity: true, title: true, relatedCid: true } }),
-    prisma.campaignDailyMetric.aggregate({ where: { date: { gte: fromStr, lte: toStr } }, _sum: { cost: true, clicks: true, impressions: true } }),
-    prisma.campaignDailyMetric.aggregate({ where: { date: { gte: prevFromStr, lte: prevToStr } }, _sum: { cost: true } }),
+    prisma.campaignDailyMetric.findMany({ where: { date: { gte: fromStr, lte: toStr } }, select: { campaignId: true, date: true, cost: true, clicks: true, impressions: true } }),
+    prisma.campaignDailyMetric.findMany({ where: { date: { gte: prevFromStr, lte: prevToStr } }, select: { campaignId: true, date: true, cost: true } }),
     prisma.campaign.groupBy({ by: ['status'], _count: true }),
     prisma.alert.findMany({ where: { status: 'OPEN' }, orderBy: [{ severity: 'desc' }, { firstSeenAt: 'desc' }], take: 5, select: { type: true, severity: true, title: true, relatedCid: true } }),
     prisma.task.findMany({
@@ -53,6 +59,16 @@ export async function buildSnapshot(kind: ReportKind): Promise<Snapshot> {
       take: 10,
     }),
   ]);
+  const metricRows = latestMetricPerCampaign(metricRowsRaw, (r) => r.campaignId);
+  const prevMetricRows = latestMetricPerCampaign(prevMetricRowsRaw, (r) => r.campaignId);
+  const metrics = {
+    cost: metricRows.reduce((s, r) => s + Number(r.cost ?? 0), 0),
+    clicks: metricRows.reduce((s, r) => s + Number(r.clicks ?? 0), 0),
+    impressions: metricRows.reduce((s, r) => s + Number(r.impressions ?? 0), 0),
+  };
+  const prevMetrics = {
+    cost: prevMetricRows.reduce((s, r) => s + Number(r.cost ?? 0), 0),
+  };
 
   const statusBuckets = accounts.reduce(
     (m, a) => {
@@ -69,8 +85,8 @@ export async function buildSnapshot(kind: ReportKind): Promise<Snapshot> {
     { ok: 0, warning: 0, issue: 0, suspended: 0 },
   );
 
-  const totalSpend = Number(metrics._sum.cost ?? 0);
-  const prevSpend = Number(prevMetrics._sum.cost ?? 0);
+  const totalSpend = Number(metrics.cost ?? 0);
+  const prevSpend = Number(prevMetrics.cost ?? 0);
   const vsPrev = prevSpend > 0 ? ((totalSpend - prevSpend) / prevSpend) * 100 : 0;
 
   // AU2 (2026-08-02) — sort by USD (cross-currency safe). Native display kept per row.

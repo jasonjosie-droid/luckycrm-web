@@ -30,6 +30,13 @@ export async function buildAccountContext(cid: string): Promise<AccountContext |
   const since = new Date();
   since.setDate(since.getDate() - 14);
   const sinceStr = since.toISOString().slice(0, 10);
+  // 🟡 NỢ (2026-08-11 khối S) — `CampaignDailyMetric.cost/clicks/impressions`
+  // là SNAPSHOT LUỸ KẾ ghi LẶP (xem [[campaign-daily-metric-is-snapshot]]).
+  // Hệ quả CỤ THỂ ở đây: chuỗi 14 ngày `byDate[d]` = tổng luỹ kế đến `d` (không
+  // phải chi trong ngày `d`), nên AI reasoning nhìn thấy "spend flat 14 ngày"
+  // hoặc "jump lớn khi campaign mới sync" — chẩn đoán sẽ lệch. Chưa vá vì cần
+  // nguồn "spend theo ngày" thực. Khi ai/analyze chuyển sang đọc statement kỳ
+  // (AccountStatementPeriod), xoá nợ ở đây cùng lúc.
   const metrics = serialize(await prisma.campaignDailyMetric.findMany({
     where: { date: { gte: sinceStr }, campaign: { accountId: account.id } },
     orderBy: { date: 'asc' },

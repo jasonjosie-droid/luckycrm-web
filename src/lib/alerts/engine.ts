@@ -47,6 +47,12 @@ export async function evaluateAccount(accountId: number, ctx: EvalContext) {
     push(candidates, rules.ruleCampaignNoSpend(c, account.cid));
     if (ctx.newCampaignIds.has(c.id)) candidates.push(rules.ruleNewCampaign(c, account.cid));
 
+    // 🟡 NỢ (2026-08-11 khối S) — `CampaignDailyMetric.cost/clicks/impressions`
+    // là SNAPSHOT LUỸ KẾ ghi LẶP (xem [[campaign-daily-metric-is-snapshot]]).
+    // Hệ quả CỤ THỂ ở đây: `avg(last3.cost)` = tổng luỹ kế của 3 lần sync gần
+    // nhất chia 3 ≈ tổng luỹ kế (3 số giống nhau); so với `c.cost` hôm nay
+    // (cũng tổng luỹ kế) ⇒ luôn "phẳng" ⇒ `ruleCampaignSpendSpike` KHÔNG bao
+    // giờ đỏ. Cùng lớp lỗi với `anomaly.ts`. Chưa vá cùng lý do.
     const last3 = serialize(await prisma.campaignDailyMetric.findMany({
       where: { campaignId: c.id, date: { not: today } },
       orderBy: { date: 'desc' }, take: 3,
