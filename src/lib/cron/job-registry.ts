@@ -63,6 +63,29 @@ const SYSTEM_JOB_ENTRIES: Array<[string, JobDefinition]> = [
       return { staleCreated: created.length, eventExpired };
     },
   }],
+  // F5 (2026-08-11) · rollup pipeline — trước 11/08 chỉ chạy khi ai đó bấm tay
+  // /api/cron/rollup. Kiến trúc M6 D13 phương án B: KHÔNG thêm crontab/container,
+  // ĐĂNG KÝ TẠI ĐÂY để tickJobs dispatch định kỳ. Cửa sổ mặc định 7 ngày (khớp
+  // rollupRecent), backfill khoảng ngày cụ thể vẫn qua /api/cron/rollup?from=&to=.
+  // Xem [[project-rollup-pipeline-broken]] mắt 3.
+  ['rollup', {
+    label: 'Rollup nightly (DailyRollup + DailyRollupByOffer)',
+    kind: 'system',
+    run: async () => {
+      // Dynamic import theo đúng pattern 'alerts' — bundle nhẹ cho UI schedule.
+      // rollupRecent BÊN TRONG đã bọc pg_advisory_lock ⇒ không cần runAsSystem
+      // ở tầng gọi (rollup buckets cross-workspace bằng thiết kế, không đọc
+      // wsCtx). Nhưng /api/cron/rollup dùng runAsSystem để đồng nhất scope
+      // với các cron khác — bám theo để nếu tương lai rollupDaily join user-
+      // scoped model, cả 2 đường (tick + manual) khớp nhau.
+      const [{ rollupRecent }, { runAsSystem }] = await Promise.all([
+        import('../rollup'),
+        import('../ws-context'),
+      ]);
+      const result = await runAsSystem(() => rollupRecent());
+      return result as unknown as JobRunResult;
+    },
+  }],
 ];
 
 export const JOB_REGISTRY: Record<string, JobDefinition> = Object.fromEntries([

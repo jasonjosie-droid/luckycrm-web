@@ -23,8 +23,8 @@ const scheduleRoute = readFileSync(resolve(cwd, 'src/app/api/schedule/route.ts')
 const settingsPage  = readFileSync(resolve(cwd, 'src/app/(dash)/settings/discovery-schedule/page.tsx'), 'utf8');
 const scheduleForm  = readFileSync(resolve(cwd, 'src/app/(dash)/settings/discovery-schedule/ScheduleForm.tsx'), 'utf8');
 
-// ─── [1] JOB_REGISTRY chứa 'alerts' + toàn bộ CRAWLER_PLATFORMS ─
-console.log('\n▪ [1] JOB_REGISTRY chứa alerts + crawler nhóm');
+// ─── [1] JOB_REGISTRY chứa 'alerts' + 'rollup' + toàn bộ CRAWLER_PLATFORMS ─
+console.log('\n▪ [1] JOB_REGISTRY chứa alerts + rollup + crawler nhóm');
 // Chấp nhận 2 dạng: `'alerts': { ... }` (object literal) hoặc `['alerts', { ... }]` (tuple entries).
 if (/'alerts':\s*\{/.test(registrySrc) || /\[\s*'alerts'\s*,\s*\{/.test(registrySrc))
   ok(`registry chứa 'alerts'`);
@@ -35,6 +35,21 @@ else bad(`registry THIẾU 'alerts'`);
   const chunk = registrySrc.slice(idx, idx + 400);
   if (/kind:\s*'system'/.test(chunk)) ok(`alerts kind='system'`);
   else bad(`alerts kind sai (kỳ vọng 'system')`);
+}
+// F5 (2026-08-11) · 'rollup' — kiến trúc M6 D13 phương án B: thêm job qua
+// registry, KHÔNG thêm crontab. Ghim entry để chặn regression bỏ khỏi tick.
+if (/'rollup':\s*\{/.test(registrySrc) || /\[\s*'rollup'\s*,\s*\{/.test(registrySrc))
+  ok(`registry chứa 'rollup'`);
+else bad(`registry THIẾU 'rollup'`);
+{
+  const idx = registrySrc.indexOf(`'rollup',`);
+  const chunk = registrySrc.slice(idx, idx + 800);
+  if (/kind:\s*'system'/.test(chunk)) ok(`rollup kind='system'`);
+  else bad(`rollup kind sai (kỳ vọng 'system')`);
+  if (/rollupRecent/.test(chunk)) ok(`rollup handler gọi rollupRecent`);
+  else bad(`rollup handler THIẾU rollupRecent`);
+  if (/runAsSystem\(/.test(chunk)) ok(`rollup handler bọc runAsSystem`);
+  else bad(`rollup handler THIẾU runAsSystem (cross-workspace)`);
 }
 if (/CRAWLER_JOB_ENTRIES.*CRAWLER_PLATFORMS/s.test(registrySrc)) ok('nhóm crawler bê từ CRAWLER_PLATFORMS');
 else bad('nhóm crawler KHÔNG bê từ CRAWLER_PLATFORMS');

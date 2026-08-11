@@ -126,6 +126,14 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
                 assignedEmployeeId: true,
                 currency: true,
                 convRateUsd: true,
+                // F5 (2026-08-11) · FALLBACK cho mắt 2 — CampaignOfferMap = 0 vì
+                // `matchAllCampaigns` cần `Campaign.primaryDomain` mà Google
+                // CampaignService.List trả `finalUrls = "[]"` (thiết kế Google —
+                // xem [[project-cockpit-a2-v3-shipped]]). A2-2 đã backfill
+                // GoogleAdsAccount.affiliateOfferId từ topAds ⇒ dùng làm nguồn
+                // ref-code cho rollup. INV-1 (1 CID = 1 ref) đảm bảo mọi campaign
+                // của CID đó thuộc đúng ref đó — KHÔNG pro-rata, KHÔNG suy diễn.
+                affiliateOfferId: true,
               },
             },
             offerMap: { select: { affiliateOfferId: true } },
@@ -276,7 +284,12 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
   }>();
 
   for (const m of metrics) {
-    const oid = m.campaign.offerMap?.affiliateOfferId;
+    // F5 (2026-08-11) · Ưu tiên KHÔNG được đảo:
+    //   1. `offerMap.affiliateOfferId` — manual override (ghi bởi manualMatchCampaign)
+    //   2. `account.affiliateOfferId`   — fallback từ topAds (A2-2 backfill)
+    // Đảo thứ tự = vô hiệu hoá manual override. `??` chỉ nhảy fallback khi
+    // priority 1 là null/undefined (giữ đúng bán chất "override thắng").
+    const oid = m.campaign.offerMap?.affiliateOfferId ?? m.campaign.account.affiliateOfferId;
     if (oid == null) continue;
     const acc = m.campaign.account;
     const workspaceId = acc.workspaceId ?? 0;

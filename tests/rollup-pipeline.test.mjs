@@ -378,8 +378,36 @@ const readsAccrualDerived = readsRoi1 || readsPnl;
 //   thành `/r\.commissionAccrualUsd/` — mất luôn hàng rào chống ca reviewer.
 //   fmtUsd() là wrapper duy nhất cho USD trong widget (grep xác nhận); nếu
 //   tương lai widget dùng wrapper khác, cập nhật cả pattern tại đây.
-const renderAsCellContent = (fieldPath) =>
-  new RegExp(`>\\s*\\{\\s*fmtUsd\\(\\s*${fieldPath.replace(/\./g, '\\.')}\\s*\\)\\s*\\}`);
+//
+// 🟥 K4 (11/08 vòng SỬA · nợ §3f) — CHẤP NHẬN biến trung gian.
+//   Ca refactor HỢP LỆ: `const commAcc = r.commissionAccrualUsd; …
+//   <td>{fmtUsd(commAcc)}</td>` — pattern gốc bám tên field cứng nên ĐỎ OAN.
+//   Kịch bản L4 [[review-beyond-the-diff]] (guard sai > không guard): CI đỏ
+//   với thông điệp không khớp việc mình làm ⇒ nguy cơ gỡ guard.
+//   Cách vá GIỮ CẢ 2 CHIỀU L7 (đột biến TINH VI):
+//     (1) Trực tiếp:  `>{fmtUsd(r.commissionAccrualUsd)}`      → PASS (H-i cũ)
+//     (2) Qua alias:  `const X = r.commissionAccrualUsd; >{fmtUsd(X)}` → PASS
+//     (3) M1 gốc:     `title={String(r.commissionAccrualUsd)}` → FAIL đúng
+//     (4) M1 tinh vi: `const X = r.commissionAccrualUsd;
+//                      title={String(X)}` rồi cash trần         → FAIL đúng
+//     (5) M2:         xoá accrual hẳn                           → FAIL đúng
+//   Neo `\b` cuối chặn `const X = r.commissionAccrualUsd.foo` (dẫn xuất khác).
+const renderAsCellContent = (fieldPath) => ({
+  test(source) {
+    const escaped = fieldPath.replace(/\./g, '\\.');
+    // (1) Render trực tiếp — dấu `>` liền trước `{`.
+    const directRe = new RegExp(`>\\s*\\{\\s*fmtUsd\\(\\s*${escaped}\\s*\\)\\s*\\}`);
+    if (directRe.test(source)) return true;
+    // (2) Qua biến trung gian — bắt tên alias rồi kiểm alias có render as content.
+    //     `\\b` cuối field neo tới ranh giới token, chặn dẫn xuất `.foo`/`?.foo`.
+    const aliasRe = new RegExp(`\\bconst\\s+(\\w+)\\s*=\\s*${escaped}\\b`);
+    const aliasMatch = aliasRe.exec(source);
+    if (!aliasMatch) return false;
+    const alias = aliasMatch[1];
+    const aliasRenderRe = new RegExp(`>\\s*\\{\\s*fmtUsd\\(\\s*${alias}\\s*\\)\\s*\\}`);
+    return aliasRenderRe.test(source);
+  },
+});
 
 const cashRenderedAsContent    = renderAsCellContent('r.commissionUsd').test(widgetCode);
 const accrualRenderedAsContent = renderAsCellContent('r.commissionAccrualUsd').test(widgetCode);
@@ -422,6 +450,42 @@ if (readsAccrualDerived) {
 if (/text-data-(pos|neg)/.test(widgetCode)) {
   console.log('  ℹ widget CÓ tô màu data-pos/data-neg — luật (g) đặc biệt quan trọng.');
 }
+
+// ═════════════════════════════════════════════════════════════════════════
+// §(h) rollup.ts · offer bucket THỨ TỰ ƯU TIÊN fallback (P1 · 11/08)
+//   Mắt 2 [[project-rollup-pipeline-broken]]: `CampaignOfferMap = 0` vì
+//   matcher cần `Campaign.primaryDomain` mà Google trả `finalUrls = "[]"`
+//   (thiết kế). A2-2 backfill `GoogleAdsAccount.affiliateOfferId` từ topAds
+//   ⇒ dùng làm fallback. INV-1 (1 CID = 1 ref) đảm bảo TÍNH ĐÚNG khi ánh xạ
+//   campaign→offer qua account.
+//
+//   Ưu tiên KHÔNG được đảo:
+//     (1) `offerMap.affiliateOfferId`  — manual override (manualMatchCampaign)
+//     (2) `account.affiliateOfferId`   — fallback từ topAds
+//   Đảo = vô hiệu hoá manual override. `??` chỉ nhảy fallback khi (1) null/
+//   undefined — giữ đúng bán chất "override thắng". Đột biến L7 hai chiều:
+//     - Đảo `account ?? offerMap`                              → ĐỎ đây
+//     - Xoá `?? account.affiliateOfferId` (chỉ đọc offerMap)   → ĐỎ đây
+//     - Bỏ `affiliateOfferId: true` khỏi account select        → ĐỎ dưới
+// ═════════════════════════════════════════════════════════════════════════
+console.log('\n▪ (h) rollup.ts offer bucket · offerMap ?? account (thứ tự ưu tiên)');
+
+// Neo cả 2 vế + toán tử `??` giữa — chèn thứ 3 hay đảo vị trí đều fail.
+const priorityRe = /m\.campaign\.offerMap\?\.affiliateOfferId\s*\?\?\s*m\.campaign\.account\.affiliateOfferId/;
+assert(priorityRe.test(rollupSrc),
+  '(h) rollup.ts CÓ `m.campaign.offerMap?.affiliateOfferId ?? m.campaign.account.affiliateOfferId` — manual override ĐỨNG TRƯỚC fallback');
+
+// Chống đột biến đảo — regex đối xứng.
+const swappedRe = /m\.campaign\.account\.affiliateOfferId\s*\?\?\s*m\.campaign\.offerMap\?\.affiliateOfferId/;
+assert(!swappedRe.test(rollupSrc),
+  '(h) rollup.ts KHÔNG được đảo `account ?? offerMap` — mất manual override');
+
+// Account select PHẢI có `affiliateOfferId: true` — nếu quên, oid=undefined ⇒
+// fallback rỗng và guard trên vẫn xanh về syntax. Neo trong context account
+// select block (đa dòng).
+const accountAffOfferSelectRe = /account:\s*\{\s*select:\s*\{[^{}]*\baffiliateOfferId:\s*true/s;
+assert(accountAffOfferSelectRe.test(rollupSrc),
+  '(h) account select CÓ `affiliateOfferId: true` (Prisma lấy về cột fallback)');
 
 // ═════════════════════════════════════════════════════════════════════════
 // §CRON — route.ts KHÔNG hard-code `rollupRecent(7)` (giữ từ vòng đầu)
