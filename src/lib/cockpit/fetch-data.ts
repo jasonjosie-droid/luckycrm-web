@@ -476,6 +476,11 @@ function aggregateAccounts(
     accrualPLUsd: derived.accrualPLUsd,
     cashPLUsd: derived.cashPLUsd,
     unpaidUsd: derived.unpaidUsd,
+    // 🟥 W18 fix (2026-08-11) — phơi 2 cấu phần chi phí ra payload để UI hiện
+    // số THẬT thay biểu thức tự chế. Cùng maskPayload/MEMBER_MASKED_KEYS — xem
+    // mask.ts + types.ts nhóm 3.
+    feesTotalUsd,
+    adjustmentTotalUsd,
   };
 }
 

@@ -234,6 +234,61 @@ assert(moneyAxisBranchRe.test(cockpitPageSrc),
   '(f) page.tsx có so sánh `moneyAxis === \'cumulative\'|\'period\'` (rẽ nhánh, không hard-code)');
 
 // ═════════════════════════════════════════════════════════════════════════
+// §(g) COCKPIT page.tsx · W18 KHÔNG chứa biểu thức số học tự chế
+//   Reviewer bắt trên UI live 2026-08-11 (arcads.ai · everbee.io):
+//     `netCostUsd - totalAdsUsd - (totalPayUsd - totalAdsUsd < 0 ? totalPayUsd - totalAdsUsd : 0)`
+//   → arcads.ai ra 369.73 = ĐÚNG BẰNG "Nợ chưa trả" (số bịa)
+//   → everbee.io rút gọn thành netCostUsd → 3 ô cùng 1 số (số bịa)
+//
+// Luật (money-principles): số tiền phải đến TỪ FIELD payload, KHÔNG phải từ
+// phép tính giữa các field khác. Nhãn cụ thể ("Tổng phí (feesTotalUsd)") mà
+// giá trị không đến từ field đúng tên = dối tuyệt đối.
+//
+// Đo: trong khối W18 (từ `wt="W18"` đến `</Card>` gần nhất), mọi call `fmtUsd(...)`
+// KHÔNG chứa toán tử số học `+`/`-`/`*`/`/` giữa 2 định danh. Cho phép:
+//   fmtUsd(header.feesTotalUsd)         ← 1 định danh đơn ✅
+//   fmtUsd(header.netCostUsd)           ← 1 định danh đơn ✅
+// Cấm:
+//   fmtUsd(header.X - header.Y)         ← biểu thức trừ ❌
+//   fmtUsd(header.X - (header.Y - ...)) ← biểu thức phức tạp ❌
+// ═════════════════════════════════════════════════════════════════════════
+console.log('\n▪ (g) cockpit page.tsx W18: fmtUsd(...) chỉ nhận 1 định danh — KHÔNG biểu thức tự chế');
+
+// Extract block W18 — từ marker `wt="W18"` (bên trong Card) tới `</Card>` đầu tiên sau đó.
+const w18Match = cockpitPageSrc.match(/wt="W18"[\s\S]*?<\/Card>/);
+assert(!!w18Match, '(g) tìm được khối W18 trong page.tsx');
+
+if (w18Match) {
+  const w18 = w18Match[0];
+  // Tìm mọi call fmtUsd(...) trong W18. Argument capture non-greedy tới `)` cân bằng
+  // đơn giản: dừng ở dấu `)` đầu tiên KHÔNG phải nested. Vì W18 dùng
+  // fmtUsd(header.<name>) hoặc fmtUsd(<biểu thức>), regex chỉ đọc CẤP 1 (không
+  // nested paren) — đủ bắt case xấu, giữ được ĐÚNG-VIẾT-KHÁC hợp lệ.
+  const fmtUsdCallRe = /\bfmtUsd\s*\(\s*([^()]+?)\s*\)/g;
+  const arithRe = /[+\-*/](?!\s*[.,\d])/; // toán tử số học (không phải dấu chấm/phẩy trong số)
+  let match;
+  let violations = 0;
+  const violationSamples = [];
+  while ((match = fmtUsdCallRe.exec(w18)) !== null) {
+    const arg = match[1];
+    // Chấp nhận 1 định danh đơn (a.b.c), hoặc null/số literal
+    // (ít dùng trong W18 nhưng không cấm).
+    if (arithRe.test(arg)) {
+      violations++;
+      if (violationSamples.length < 3) violationSamples.push(arg.slice(0, 80));
+    }
+  }
+  assert(violations === 0,
+    `(g) W18 KHÔNG có fmtUsd(<biểu thức số học>) — thấy ${violations} ${violationSamples.length ? `vd: ${violationSamples.join(' | ')}` : ''}`);
+  // Positive: phải có ít nhất 2 field money được đọc trực tiếp (fees + adjustment
+  // — hoặc netCost + fees — tối thiểu 2 để không thoái hoá thành card 1 ô).
+  const directFieldRe = /\bfmtUsd\s*\(\s*header\.\w+\s*\)/g;
+  const directFieldCount = (w18.match(directFieldRe) || []).length;
+  assert(directFieldCount >= 2,
+    `(g) W18 có ít nhất 2 fmtUsd(header.<field>) đọc trực tiếp — thấy ${directFieldCount}`);
+}
+
+// ═════════════════════════════════════════════════════════════════════════
 console.log(`\n▶ Kết quả: ${pass} pass · ${fail} fail`);
 if (fail > 0) {
   console.log('\n🟥 GUARD FAIL — xem chi tiết ở trên.');

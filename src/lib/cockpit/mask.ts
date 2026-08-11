@@ -8,6 +8,8 @@
 //   - roiAccrual · roiCash                     (= Comm/netCost hoặc /Pay — biết ROI+mẫu ⇒ Comm)
 //   - accrualPLUsd · cashPLUsd                 (= Comm − chi phí — biết P&L + chi phí ⇒ Comm)
 //   - unpaidUsd                                 (§5 xếp cùng nhóm "nợ" ⇒ MEMBER mask)
+//   - feesTotalUsd · adjustmentTotalUsd        (Jason chốt 11/08 · W18 phơi payload
+//                                               ⇒ mask cùng luật · [[project-cockpit-d-shipped]])
 //
 // KHÔNG MASK cho MEMBER: totalAdsUsd · totalPayUsd · netCostUsd · clicks ·
 // impressions · ctr · cpcAdsUsd · cpcPayUsd · sức khoẻ CID · loginEmail (mask
@@ -37,6 +39,8 @@ export const MEMBER_MASKED_KEYS = [
   'accrualPLUsd',
   'cashPLUsd',
   'unpaidUsd',
+  'feesTotalUsd',           // W18 fix 2026-08-11 — cấu phần chi phí, mask cùng luật
+  'adjustmentTotalUsd',     // W18 fix 2026-08-11 — cấu phần chi phí, mask cùng luật
 ] as const satisfies ReadonlyArray<keyof CockpitMoneyRow>;
 
 export type MemberMaskedKey = (typeof MEMBER_MASKED_KEYS)[number];

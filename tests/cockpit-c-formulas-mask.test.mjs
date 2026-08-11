@@ -72,7 +72,10 @@ for (const name of mustExport) {
   assert(re.test(formulasSrc), `formulas.mjs export function ${name}`);
 }
 
-// (0-b) mask.ts MEMBER_MASKED_KEYS phải chứa đủ 10 khoá suy diễn được doanh thu.
+// (0-b) mask.ts MEMBER_MASKED_KEYS phải chứa đủ 12 khoá — 10 khoá suy diễn được
+// doanh thu + 2 cấu phần chi phí phơi ra ở W18 (fix 2026-08-11 · Jason chốt).
+// Nếu ai thêm field TIỀN mới vào CockpitMoneyRow mà quên mask ⇒ MEMBER nhận
+// số qua Network tab ⇒ rò (L-2c). Guard này bắt lỗi cùng luật, mở rộng phạm vi.
 const requiredMaskKeys = [
   'commAccrualUsd', 'commCashUsd',
   'epcUsd',
@@ -80,6 +83,7 @@ const requiredMaskKeys = [
   'roiAccrual', 'roiCash',
   'accrualPLUsd', 'cashPLUsd',
   'unpaidUsd',
+  'feesTotalUsd', 'adjustmentTotalUsd',
 ];
 for (const k of requiredMaskKeys) {
   const re = new RegExp(`['"]${k}['"]`);
@@ -343,8 +347,8 @@ const memberMaskedKeysMatch = maskSrc.match(/MEMBER_MASKED_KEYS\s*=\s*\[([\s\S]*
 const memberMaskedKeys = memberMaskedKeysMatch
   ? [...memberMaskedKeysMatch[1].matchAll(/'([^']+)'/g)].map((m) => m[1])
   : [];
-assert(memberMaskedKeys.length === 10,
-  `§2 mask.ts có ĐÚNG 10 khoá MASK (đọc thật) — thấy ${memberMaskedKeys.length}: ${memberMaskedKeys.join(',')}`);
+assert(memberMaskedKeys.length === 12,
+  `§2 mask.ts có ĐÚNG 12 khoá MASK (đọc thật) — thấy ${memberMaskedKeys.length}: ${memberMaskedKeys.join(',')}`);
 
 function maskMoneyRowMirror(row, moneyVisible) {
   if (moneyVisible) return row;

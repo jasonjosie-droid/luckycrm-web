@@ -94,10 +94,10 @@ type CampaignRow = {
   status: string | null;
   biddingStrategyType: string | null;
   currency: string | null;
-  costCumulative: number;   // native currency luỹ kế (latest snapshot)
-  clicks: number;
-  impressions: number;
-  cpcNative: number | null; // native cost/clicks (chưa quy USD — cột minh hoạ)
+  costCumulative: number | null;   // native currency luỹ kế (latest snapshot) · null khi không có metric
+  clicks: number | null;           // null = "không có dữ liệu"; 0 = "đo được và bằng 0" (CANON §4b)
+  impressions: number | null;
+  cpcNative: number | null;        // native cost/clicks — null khi clicks null/0
 };
 
 async function loadCampaignsForProject(
@@ -133,9 +133,11 @@ async function loadCampaignsForProject(
   for (const m of latest) byCampaign.set(m.campaignId, m);
   const out: CampaignRow[] = campaigns.map((c) => {
     const m = byCampaign.get(c.id);
-    const costCumulative = m ? num(m.cost) : 0;
-    const clicks = m?.clicks ?? 0;
-    const impressions = m?.impressions ?? 0;
+    // 🟥 null-preserving (CANON §4b · 2026-08-11): không có metric ⇒ null,
+    // KHÔNG coerce về 0. UI hiện "—" cho null, "0" chỉ khi thật sự đo được 0.
+    const costCumulative = m ? num(m.cost) : null;
+    const clicks = m?.clicks ?? null;
+    const impressions = m?.impressions ?? null;
     return {
       id: c.id,
       campaignName: c.campaignName,
@@ -145,12 +147,12 @@ async function loadCampaignsForProject(
       costCumulative,
       clicks,
       impressions,
-      cpcNative: clicks > 0 ? costCumulative / clicks : null,
+      cpcNative: clicks != null && clicks > 0 && costCumulative != null ? costCumulative / clicks : null,
     };
   });
   // Sort desc theo chi phí luỹ kế native (native mixed currency là sự thật;
   // W22 chỉ để so tương đối trong ngữ cảnh 1 CID/ref, không cộng cross-currency).
-  out.sort((a, b) => b.costCumulative - a.costCumulative);
+  out.sort((a, b) => (b.costCumulative ?? 0) - (a.costCumulative ?? 0));
   return out.slice(0, 30);
 }
 
@@ -981,7 +983,9 @@ export default async function ProjectCockpitPage({ searchParams }: PageProps) {
                       <div className="text-secondary text-[10.5px]">{c.biddingStrategyType ?? '—'}{c.status ? ` · ${c.status}` : ''}</div>
                     </td>
                     <td className="px-2.5 py-1.5 border-b border-subtle text-right tabular-nums">
-                      {c.currency ? `${c.currency} ` : ''}{c.costCumulative.toLocaleString('en-US', { maximumFractionDigits: 2 })}
+                      {c.costCumulative != null
+                        ? `${c.currency ? c.currency + ' ' : ''}${c.costCumulative.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
+                        : '—'}
                     </td>
                     <td className="px-2.5 py-1.5 border-b border-subtle text-right tabular-nums">{fmtCount(c.clicks)}</td>
                     <td className="px-2.5 py-1.5 border-b border-subtle text-right tabular-nums">
@@ -1073,20 +1077,24 @@ export default async function ProjectCockpitPage({ searchParams }: PageProps) {
           )}
         </Card>
 
-        {/* W18 · Tax + Fees */}
+        {/* W18 · Tax + Fees + Adjustment (số thật từ payload, KHÔNG biểu thức tự chế) */}
         <Card wt="W18">
-          <CardHead title="Tax · Fee (tổng)" sub="feesTotalUsd + adjustment" />
+          <CardHead title="Tax · Fee · Adjustment" sub="cấu phần chi phí phụ" />
           <div className="p-3.5">
             <div className="flex justify-between border-b border-dashed border-subtle py-1.5 text-[12.5px]">
               <span>Tổng phí (feesTotalUsd)</span>
-              <b className="text-primary tabular-nums">{fmtUsd(header.netCostUsd - header.totalAdsUsd - (header.totalPayUsd - header.totalAdsUsd < 0 ? header.totalPayUsd - header.totalAdsUsd : 0))}</b>
+              <b className="text-primary tabular-nums">{fmtUsd(header.feesTotalUsd)}</b>
             </div>
             <div className="flex justify-between border-b border-dashed border-subtle py-1.5 text-[12.5px]">
-              <span>netCost (Ads + adj + fees)</span>
+              <span>Điều chỉnh (adjustmentTotalUsd)</span>
+              <b className="text-primary tabular-nums">{fmtUsd(header.adjustmentTotalUsd)}</b>
+            </div>
+            <div className="flex justify-between border-b border-dashed border-subtle py-1.5 text-[12.5px]">
+              <span>netCost (Ads + otherCost + adj + fees)</span>
               <b className="text-primary tabular-nums">{fmtUsd(header.netCostUsd)}</b>
             </div>
             <div className="mt-2 text-[10.5px] text-secondary">
-              Phân bổ chi tiết VAT/DST/Fee theo từng loại chưa tách ra — chờ luồng L-5 đối soát VCC + parser phí chi tiết. Xem CANON §4c.
+              Phân bổ chi tiết VAT/DST/Reg theo từng loại chưa tách ra — chờ luồng L-5 đối soát VCC + parser phí chi tiết. Xem CANON §4c.
             </div>
           </div>
         </Card>
