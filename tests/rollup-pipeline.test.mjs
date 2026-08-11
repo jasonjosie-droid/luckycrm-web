@@ -315,9 +315,33 @@ if (maskBlockMatch) {
 //   widget CÓ TÔ MÀU (data-pos/data-neg) ⇒ "số bịa được tô màu quyết đoán
 //   nguy hiểm hơn ô trống".
 //   LUẬT (không LIỆT KÊ tên cột): nếu widget đọc `r.roi1` hoặc `r.pnlUsd`
-//   (dồn tích) mà chỉ có `r.commissionUsd` (cash), KHÔNG có
-//   `r.commissionAccrualUsd` ⇒ chéo hệ ⇒ ĐỎ. Ca H-i (hiện cả 2 cột) —
-//   guard IM vì có `r.commissionAccrualUsd`.
+//   (dồn tích) thì commission phải được RENDER LÀM NỘI DUNG cột ở hệ ACCRUAL
+//   (không chỉ xuất hiện trong file).
+//
+//   🟥 K1+K2+K3 (11/08) · SIẾT NEO VỊ TRÍ RENDER, không phải substring presence.
+//     Ca cook §3e vòng đầu chỉ hỏi "chuỗi `r.commissionAccrualUsd` có trong
+//     file?". Đột biến qua cửa (reviewer bắt được):
+//       - <td>{fmtUsd(r.commissionAccrualUsd)}</td>
+//       + <td title={String(r.commissionAccrualUsd)}>{fmtUsd(r.commissionUsd)}</td>
+//     → 2 cột đều CASH, ROI/PnL vẫn accrual = chéo hệ quay lại. Guard cũ pass
+//     vì chuỗi accrual vẫn còn (trong attribute title). Đúng L6 [[review-beyond-
+//     the-diff]] "đột biến TINH VI · giữ nguyên chuỗi cũ thêm vế".
+//
+//   Neo mới hỏi 2 câu độc lập:
+//     (g-1) accrual xuất hiện làm NỘI DUNG element — pattern `>\s*{...\s+fmtUsd\(
+//           \s*r\.commissionAccrualUsd\s*\)\s*}` — dấu `>` liền trước `{` là
+//           đặc trưng JSX element content (không phải attribute value dạng
+//           `title={...}`).
+//     (g-2) đối xứng: nếu cash được render làm nội dung cột, accrual cũng phải
+//           render làm nội dung cột. Cấm trạng thái "chỉ cash được render"
+//           (chống ca reviewer + ca cook cũ cùng lúc).
+//
+//   Hình thức hợp lệ:
+//     H-ii: chỉ 1 cột accrual (không cash) — (g-1) PASS · (g-2) PASS (no-op)
+//     H-i:  cả 2 cột đều render nội dung — (g-1) PASS · (g-2) PASS
+//   Hình thức bị chặn:
+//     M1:   cash làm nội dung, accrual chuyển vào attribute — (g-1) FAIL
+//     M2:   chỉ cash làm nội dung, accrual biến mất — (g-1) FAIL + (g-2) FAIL
 // ═════════════════════════════════════════════════════════════════════════
 console.log('\n▪ (g) W11 widget: commission cùng hệ với ROI-1/Lãi-Lỗ (accrual)');
 
@@ -347,22 +371,49 @@ const readsRoi1  = /\br\.roi1\b/.test(widgetCode);
 const readsPnl   = /\br\.pnlUsd\b/.test(widgetCode);
 const readsAccrualDerived = readsRoi1 || readsPnl;
 
-// Detect cột commission: `r.commissionUsd` (cash) và `r.commissionAccrualUsd` (accrual).
-const rendersCash    = /\br\.commissionUsd\b/.test(widgetCode);
-const rendersAccrual = /\br\.commissionAccrualUsd\b/.test(widgetCode);
+// K1 · Neo tới VỊ TRÍ RENDER, KHÔNG phải substring presence.
+//   Pattern `>\s*{...}` — dấu `>` LIỀN TRƯỚC `{` (bỏ qua whitespace) là đặc
+//   trưng JSX element content. Attribute value dạng `title={...}` có dấu `=`
+//   trước `{` → KHÔNG match. Đây là chỗ NEO của luật, ĐỪNG "dọn cho gọn"
+//   thành `/r\.commissionAccrualUsd/` — mất luôn hàng rào chống ca reviewer.
+//   fmtUsd() là wrapper duy nhất cho USD trong widget (grep xác nhận); nếu
+//   tương lai widget dùng wrapper khác, cập nhật cả pattern tại đây.
+const renderAsCellContent = (fieldPath) =>
+  new RegExp(`>\\s*\\{\\s*fmtUsd\\(\\s*${fieldPath.replace(/\./g, '\\.')}\\s*\\)\\s*\\}`);
+
+const cashRenderedAsContent    = renderAsCellContent('r.commissionUsd').test(widgetCode);
+const accrualRenderedAsContent = renderAsCellContent('r.commissionAccrualUsd').test(widgetCode);
+
+// Substring presence — chỉ để log context, KHÔNG dùng làm assertion (đó chính
+// là lỗ hổng M1). Giữ để in trong error message giúp chẩn đoán ca "có chuỗi
+// nhưng không render".
+const cashSubstringPresent    = /\br\.commissionUsd\b/.test(widgetCode);
+const accrualSubstringPresent = /\br\.commissionAccrualUsd\b/.test(widgetCode);
 
 assert(readsAccrualDerived,
   '(g) widget đọc `r.roi1`/`r.pnlUsd` (biến dồn tích — bối cảnh cho luật cùng hệ)');
 
-// LUẬT: nếu render biến accrual-derived (ROI/PnL), commission phải CÓ accrual.
-// (a) H-ii: chỉ commissionAccrualUsd (cash mất trên widget này) — hợp lệ.
-// (b) H-i:  cả commissionUsd + commissionAccrualUsd — hợp lệ (đã tách rõ hệ).
-// (c) SAI: chỉ commissionUsd, không commissionAccrualUsd — chéo hệ ⇒ ĐỎ.
 if (readsAccrualDerived) {
-  const okSameSystem = rendersAccrual;   // luật đủ: có accrual → cùng hệ (H-i hoặc H-ii)
-  assert(okSameSystem,
-    `(g) widget render biến accrual-derived (roi1/pnl) mà KHÔNG có r.commissionAccrualUsd ` +
-    `⇒ chéo hệ (chỉ có r.commissionUsd=${rendersCash}, r.commissionAccrualUsd=${rendersAccrual})`);
+  // (g-1) · LUẬT NEO: nếu render biến accrual-derived, accrual phải xuất hiện
+  //   làm NỘI DUNG cột (không chỉ trong attribute/comment). Cả H-i và H-ii đều
+  //   PASS ca này; M1 (accrual→attribute) FAIL đây.
+  assert(accrualRenderedAsContent,
+    `(g-1) widget render biến accrual-derived (roi1/pnl) mà accrual KHÔNG xuất ` +
+    `hiện làm NỘI DUNG cột (chỉ substring? ${accrualSubstringPresent} · ` +
+    `render as content? ${accrualRenderedAsContent}) — ` +
+    `ca đột biến: đưa accrual vào attribute (title={...}) rồi cột hiện cash trần ⇒ chéo hệ`);
+
+  // (g-2) · LUẬT ĐỐI XỨNG: nếu cash được render làm nội dung cột thì accrual
+  //   cũng phải render làm nội dung cột (không được "chỉ cash mới render").
+  //   H-ii (không có cash content) PASS vô điều kiện — implication vacuously true.
+  //   Ca đột biến "chỉ cash content, accrual xoá hẳn" FAIL đây (và cả g-1).
+  if (cashRenderedAsContent) {
+    assert(accrualRenderedAsContent,
+      `(g-2) widget render cash làm nội dung cột (r.commissionUsd) mà KHÔNG ` +
+      `render accrual làm nội dung cột — cấm trạng thái "chỉ cash được render" ` +
+      `(chống ca reviewer + ca cook cũ). ` +
+      `cash content=${cashRenderedAsContent} · accrual content=${accrualRenderedAsContent}`);
+  }
 }
 
 // Bonus · tô màu accrual-derived tồn tại (data-pos/data-neg) — không failing
