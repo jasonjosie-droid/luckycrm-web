@@ -14,7 +14,7 @@
 //    [[review-beyond-the-diff]] (L4 "guard sai nguy hiểm hơn không guard" +
 //    L6 "sửa N chỗ thì canh N chỗ").
 //
-// 6 bất biến (đột biến TỪNG cái, TINH VI — thêm vế đừng xoá thô):
+// 7 bất biến (đột biến TỪNG cái, TINH VI — thêm vế đừng xoá thô):
 //   (a) rollup.ts có `commissionUsd += <expr chứa commissionRowUsdReceived>`
 //       (cash bucket · RECEIVED-only). Regex neo cả 2 phía linh hoạt để không
 //       bám ký tự cụ thể của tham số — vòng đầu khoá `(c)` khiến người sửa đúng
@@ -37,6 +37,12 @@
 //       (không phải Pending) và dòng `commissionUsdAccrual +=` PHẢI đi kèm
 //       `commissionRowUsdPending` (không phải Received). Đổi cặp = 2 cột giống
 //       nhau = mất khả năng phân biệt cash/accrual.
+//   (g) 🟥 W11 WIDGET CÙNG HỆ (11/08): consumer thứ 2 của w11_topProjects
+//       (TopProjectsW11.tsx trên /dashboard). Nếu widget đọc `r.roi1` hoặc
+//       `r.pnlUsd` (accrual) mà chỉ có `r.commissionUsd` (cash) — không có
+//       `r.commissionAccrualUsd` — ⇒ chéo hệ ⇒ ĐỎ. Ghim LUẬT "cùng hệ hoặc
+//       ghi rõ", không ghim tên cột. Ca H-i (hiện cả 2 cột) → guard IM
+//       vì có `r.commissionAccrualUsd`.
 //   (f) 🟥 MASK-DOANH-THU LUẬT (G3 · 11/08): mọi field doanh thu khai trên
 //       TopProjectRow (types.ts) PHẢI có mặt ở dòng `topProjectsMasked` (nhánh
 //       MEMBER · fetch-data.ts). Guard ĐỌC SOURCE của TopProjectRow, tách các
@@ -299,6 +305,71 @@ if (maskBlockMatch) {
     assert(nullRe.test(maskBlock),
       `(f) topProjectsMasked có \`${field}: null\` (LUẬT: field doanh thu = null ở nhánh MEMBER)`);
   }
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// §(g) W11 WIDGET · cột commission phải cùng hệ với cột nuôi roi1/pnlUsd
+//   Consumer thứ 2 của payload.w11_topProjects: TopProjectsW11.tsx (widget
+//   trên /dashboard). Bài học 979ecb1: consumer thứ 1 (analytics-hub page)
+//   đã sửa 2 cột, nhưng widget này CHƯA — 4 số cùng hàng vẫn khác hệ, và
+//   widget CÓ TÔ MÀU (data-pos/data-neg) ⇒ "số bịa được tô màu quyết đoán
+//   nguy hiểm hơn ô trống".
+//   LUẬT (không LIỆT KÊ tên cột): nếu widget đọc `r.roi1` hoặc `r.pnlUsd`
+//   (dồn tích) mà chỉ có `r.commissionUsd` (cash), KHÔNG có
+//   `r.commissionAccrualUsd` ⇒ chéo hệ ⇒ ĐỎ. Ca H-i (hiện cả 2 cột) —
+//   guard IM vì có `r.commissionAccrualUsd`.
+// ═════════════════════════════════════════════════════════════════════════
+console.log('\n▪ (g) W11 widget: commission cùng hệ với ROI-1/Lãi-Lỗ (accrual)');
+
+const w11WidgetSrc = readFileSync(
+  join(SRC, 'app', '(dash)', 'dashboard', 'widgets', 'TopProjectsW11.tsx'),
+  'utf8',
+);
+
+// Bỏ comment (JSX + JS) để không ăn từ khoá trong text giải thích.
+function stripAllComments(src) {
+  // Bỏ block /* ... */ (đa dòng, non-greedy).
+  let s = src.replace(/\/\*[\s\S]*?\*\//g, '');
+  // Bỏ JSX comment {/* ... */}.
+  s = s.replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+  // Bỏ line comment // ... (theo dòng).
+  s = s.split('\n').map((line) => {
+    const i = line.indexOf('//');
+    return i >= 0 ? line.slice(0, i) : line;
+  }).join('\n');
+  return s;
+}
+
+const widgetCode = stripAllComments(w11WidgetSrc);
+
+// Detect dồn tích consumer: đọc r.roi1 hoặc r.pnlUsd (biến accrual).
+const readsRoi1  = /\br\.roi1\b/.test(widgetCode);
+const readsPnl   = /\br\.pnlUsd\b/.test(widgetCode);
+const readsAccrualDerived = readsRoi1 || readsPnl;
+
+// Detect cột commission: `r.commissionUsd` (cash) và `r.commissionAccrualUsd` (accrual).
+const rendersCash    = /\br\.commissionUsd\b/.test(widgetCode);
+const rendersAccrual = /\br\.commissionAccrualUsd\b/.test(widgetCode);
+
+assert(readsAccrualDerived,
+  '(g) widget đọc `r.roi1`/`r.pnlUsd` (biến dồn tích — bối cảnh cho luật cùng hệ)');
+
+// LUẬT: nếu render biến accrual-derived (ROI/PnL), commission phải CÓ accrual.
+// (a) H-ii: chỉ commissionAccrualUsd (cash mất trên widget này) — hợp lệ.
+// (b) H-i:  cả commissionUsd + commissionAccrualUsd — hợp lệ (đã tách rõ hệ).
+// (c) SAI: chỉ commissionUsd, không commissionAccrualUsd — chéo hệ ⇒ ĐỎ.
+if (readsAccrualDerived) {
+  const okSameSystem = rendersAccrual;   // luật đủ: có accrual → cùng hệ (H-i hoặc H-ii)
+  assert(okSameSystem,
+    `(g) widget render biến accrual-derived (roi1/pnl) mà KHÔNG có r.commissionAccrualUsd ` +
+    `⇒ chéo hệ (chỉ có r.commissionUsd=${rendersCash}, r.commissionAccrualUsd=${rendersAccrual})`);
+}
+
+// Bonus · tô màu accrual-derived tồn tại (data-pos/data-neg) — không failing
+// assert, chỉ ghi context vào output để review sau này thấy cảnh báo "nếu bỏ
+// cột accrual ra khỏi header, tô màu vẫn còn ⇒ số bịa được tô quyết đoán".
+if (/text-data-(pos|neg)/.test(widgetCode)) {
+  console.log('  ℹ widget CÓ tô màu data-pos/data-neg — luật (g) đặc biệt quan trọng.');
 }
 
 // ═════════════════════════════════════════════════════════════════════════

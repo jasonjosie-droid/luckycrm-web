@@ -15,8 +15,9 @@ export default function TopProjectsW11({
 }: {
   block: TopProjectsBlock;
   activeMode: TopProjectsMode;
-  // L-2c · when false, hide revenue-derived cols (Comm / ROI-1 / Lãi-Lỗ).
+  // L-2c · when false, hide revenue-derived cols (Comm×2 / ROI-1 / Lãi-Lỗ).
   // Spend cols (Pay / Ads) still render — MEMBER may view cost side (W1.3).
+  // H-i (11/08): Comm split thành 2 cột — cash (đã nhận) + accrual (dự kiến).
   moneyVisible: boolean;
 }) {
   const router = useRouter();
@@ -89,9 +90,27 @@ export default function TopProjectsW11({
                 <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Ads</th>
                 {moneyVisible ? (
                   <>
-                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Comm</th>
-                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">ROI-1</th>
-                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Lãi/Lỗ</th>
+                    {/* 🟥 H-i (11/08) · HAI cột hoa hồng — N4 hai cột lãi 05/08.
+                        Overflow-x-auto ở div :79 bảo vệ khỏi tràn ngang màn hẹp.
+                        ROI-1 và Lãi/Lỗ TÍNH TRÊN cột "dự kiến" (accrual, cùng
+                        hệ với Ads). Title tooltip nói rõ hệ của TỪNG cột — không
+                        để người đọc tự đoán (bài học W11 chéo hệ vòng 8fdf159). */}
+                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
+                        title="Hoa hồng đã nhận về ví (RECEIVED-only) — hệ TIỀN MẶT. KHÔNG tham gia phép tính ROI-1/Lãi-Lỗ trên bảng.">
+                      Comm (đã nhận)
+                    </th>
+                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
+                        title="Hoa hồng gồm PENDING + APPROVED + RECEIVED — hệ DỒN TÍCH. ROI-1 và Lãi/Lỗ tính TRÊN cột này (cùng hệ Ads).">
+                      Comm (dự kiến)
+                    </th>
+                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
+                        title="Tính trên cột Comm (dự kiến) / Ads — dồn tích.">
+                      ROI-1
+                    </th>
+                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
+                        title="Tính trên cột Comm (dự kiến) − Ads — dồn tích. Chưa gồm gwFee/opCost (thuộc L-5).">
+                      Lãi/Lỗ
+                    </th>
                   </>
                 ) : null}
               </tr>
@@ -118,6 +137,7 @@ export default function TopProjectsW11({
                     {moneyVisible ? (
                       <>
                         <td className="px-3.5 py-3 text-right tabular-nums text-primary">{fmtUsd(r.commissionUsd)}</td>
+                        <td className="px-3.5 py-3 text-right tabular-nums text-primary">{fmtUsd(r.commissionAccrualUsd)}</td>
                         <td className={`px-3.5 py-3 text-right tabular-nums ${roiCls}`}>{roi.toFixed(2)}x</td>
                         <td className={`px-3.5 py-3 text-right tabular-nums ${pnlCls}`}>{pnl >= 0 ? '+' : '−'}{fmtUsd(Math.abs(pnl)).replace('-', '')}</td>
                       </>
