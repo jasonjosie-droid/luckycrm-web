@@ -16,6 +16,9 @@ export type CockpitRole = DashboardRole;
 /** Chế độ xem — "project" tổng theo cha, "ref" đào sâu 1 ref của cha đó. */
 export type CockpitViewMode = 'project' | 'ref';
 
+/** Trục thời gian của các số tiền trong payload (F1 · 2026-08-11). */
+export type CockpitMoneyAxis = 'cumulative' | 'period';
+
 /** Scope của payload — client dùng để đối chiếu URL / breadcrumb. */
 export type CockpitScope = {
   projectId: number | null;
@@ -30,6 +33,21 @@ export type CockpitScope = {
    * client có quyền mở khoá.
    */
   moneyVisible: boolean;
+  /**
+   * 🟥 F1 (2026-08-11) — trục thời gian của toàn bộ số tiền + 7 chỉ số suy
+   * diễn (epc · marginPerClickAccrual · marginPerClickCash · roiAccrual ·
+   * roiCash · accrualPLUsd · cashPLUsd).
+   *
+   * `'cumulative'` = luỹ kế TOÀN THỜI, KHÔNG đổi theo `timeframe`. Client
+   * BẮT BUỘC hiện nhãn "luỹ kế toàn thời — không đổi theo khung ngày" cạnh
+   * nhóm chỉ số đó (nếu không, người dùng đổi khung thấy số đứng im sẽ
+   * tưởng UI hỏng).
+   *
+   * `'period'` = đo theo `range` — sẽ mở khi `AccountStatementPeriod.campaigns[]`
+   * có dữ liệu (đo prod 11/08 = rỗng cả 3 kỳ). Xem
+   * [[campaign-daily-metric-is-snapshot]] và §N6b của money-principles.
+   */
+  moneyAxis: CockpitMoneyAxis;
 };
 
 /**
@@ -85,10 +103,26 @@ export type CockpitCidRow = CockpitMoneyRow & {
   unresolvedRef: boolean;
 };
 
-/** Cờ INV-1 kèm chi tiết — Phase D dựng băng đỏ theo mảng này. */
+/** Cờ INV-1 kèm chi tiết — Phase D dựng băng đỏ theo `unresolvedCids/Usd`. */
 export type CockpitInv1Flag = {
   violated: boolean;
-  /** CID có ≥2 refCode trong topAds — DATA_CONTRACT §1 CẤM pro-rata. */
+  /**
+   * CID có `Campaign.derivedRefCode` khác `refCode` của ref đã gán (JOIN
+   * `affiliateOfferId`).
+   *
+   * 🟥 F2 (2026-08-11) TRUNG THỰC HOÁ — phép đo này RỖNG THEO CẤU TRÚC
+   * trên dữ liệu hiện tại: (i) INNER JOIN đòi `affiliateOfferId NOT NULL`
+   * mà backfill để CID vi phạm INV-1 ở NULL (`scripts/backfill-affiliate-offer-id.mjs`
+   * :39-41); (ii) `Campaign.derivedRefCode` = 0/85 trên prod (đo 11/08 ·
+   * theo thiết kế `CampaignService.List`). Field GIỮ để tương lai backfill
+   * `derivedRefCode` sẽ bắt ngay không cần code mới.
+   *
+   * 🟥 Khối D KHÔNG được dựng băng đỏ "0 vi phạm" trên phép đo cấu trúc
+   * không-thể-khác-0. Dùng `unresolvedCids`/`unresolvedUsd` (đo được).
+   *
+   * Nguồn thật INV-1 hiện tại: `scripts/backfill-affiliate-offer-id.mjs` →
+   * `scripts/reports/inv1-violations-*.csv`, KHÔNG phải payload này.
+   */
   violatingCids: string[];
   /** CID chưa gán affiliateOfferId (topAds có URL nhưng chưa map). */
   unresolvedCids: string[];

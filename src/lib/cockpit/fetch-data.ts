@@ -23,7 +23,7 @@
 // readWorkspaceCookie() thô. Guard workspace-resolution-parity ghi lại luật.
 
 import { unstable_cache } from 'next/cache';
-import type { Prisma } from '@prisma/client';
+import type { Prisma, PrismaClient } from '@prisma/client';
 import { prisma } from '../db';
 import { getEffectiveRole, type Session } from '../auth';
 import { resolveActiveWorkspace } from '../workspace';
@@ -35,11 +35,9 @@ import { withTimeoutFallback } from '../dashboard/query-timeout';
 import {
   resolveTimeframe,
   timeframeCacheKey,
-  ymdVN,
   type TimeframeInput,
   type TimeframeRange,
 } from '../dashboard/timeframe';
-import { earnedMonthOf, widenEntryDateRange } from '../analytics/earned-month';
 import {
   DASHBOARD_V1_BROAD_TAG,
   dashboardV1UserTag,
@@ -149,12 +147,13 @@ async function buildContext(session: Session, opts: CockpitFetchOptions): Promis
 }
 
 // 🟥 Bước 14 · CACHE KEY = 7 thành phần theo PLAN §4-PhaseC + prefix versioning.
-//   Bump segment `c1` khi thêm chiều dữ liệu vào payload (nếu bỏ qua ⇒ 2 chế
-//   độ payload lẫn nhau ⇒ bug đúng lớp lỗi 4 vòng ở dashboard).
+//   Bump segment `c<N>` khi thêm chiều dữ liệu vào payload (nếu bỏ qua ⇒ 2
+//   chế độ payload lẫn nhau ⇒ bug đúng lớp lỗi 4 vòng ở dashboard).
+//   c1 → c2 (2026-08-11 · F1): thêm `moneyAxis` vào CockpitScope.
 function buildCacheKey(ctx: Ctx): string[] {
   return [
     'cockpit-c',
-    'c1',
+    'c2',
     `u${ctx.userId}`,
     `p${ctx.projectId}`,                             // (1) projectId
     `r${ctx.refId ?? 0}`,                            // (2) refId
@@ -164,6 +163,48 @@ function buildCacheKey(ctx: Ctx): string[] {
     `w${ctx.activeWs ?? 0}`,                          // (6) workspace
     `vm${ctx.viewMode}-${ctx.viewModeCockpit}`,      // (7) viewMode (SYSTEM all/active + cockpit project/ref)
   ];
+}
+
+// ─── take-limit helper (F3 · 2026-08-11) ─────────────────────────────────
+//
+// 🟥 Trước F3, ba call-site đều `take: <literal>` mà KHÔNG cảnh báo khi chạm
+// trần → cắt âm thầm (ca `take: 500` là câu đếm $13.87 mà DoD Cockpit A2
+// đối chiếu ⇒ nếu chạm trần thì con số verify sai lệch không ai biết).
+// Commit `034d1f9` từng lập luật "chạm trần thì console.warn" nhưng chỉ áp
+// 1 chỗ ở `dashboard/queryTopProjects` — chép sang đây thành 3 bản là mở
+// cửa cho drift ([[second-copy-always-drifts]]). Helper ép 1 nguồn.
+//
+// Constants ở đây là NGUỒN DUY NHẤT — Prisma `take:` và guard cùng đọc.
+
+const LIMIT_CIDS_OF_REFS = 5000;
+const LIMIT_COMMISSION = 10_000;
+const LIMIT_INV1_UNRESOLVED = 500;
+
+type TxClient = Omit<
+  PrismaClient,
+  '$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'
+>;
+
+/**
+ * Chạy findMany với timeout + cảnh báo khi kết quả CHẠM TRẦN `take`.
+ *
+ * 🟥 So sánh `rows.length >= limit` (không `===`) — Prisma đôi khi trả về
+ * đúng `take` items khi có sẵn đúng số đó, nhưng nếu >= thì chắc chắn đã
+ * cắt. Cảnh báo là dấu hiệu "cần tăng `take` hoặc paginate", KHÔNG phải
+ * lỗi runtime — nên `console.warn`, không throw (giữ dashboard render).
+ */
+async function takeWithWarn<T>(
+  label: string,
+  limit: number,
+  fetch: (tx: TxClient) => Promise<T[]>,
+): Promise<T[]> {
+  const rows = await withTimeoutFallback(fetch, [] as T[]);
+  if (rows.length >= limit) {
+    console.warn(
+      `[cockpit/${label}] rows.length=${rows.length} >= take limit ${limit} — có thể cắt âm thầm, cân nhắc tăng take hoặc paginate`,
+    );
+  }
+  return rows;
 }
 
 // ─── Query slices ────────────────────────────────────────────────────────
@@ -243,16 +284,15 @@ async function loadRefsOfProject(ctx: Ctx, projectId: number) {
 
 async function loadCidsOfRefs(ctx: Ctx, refIds: number[]): Promise<AccountRow[]> {
   if (refIds.length === 0) return [];
-  return withTimeoutFallback(
-    (tx) => tx.googleAdsAccount.findMany({
+  return takeWithWarn<AccountRow>('loadCidsOfRefs', LIMIT_CIDS_OF_REFS, (tx) =>
+    tx.googleAdsAccount.findMany({
       where: {
         ...ctx.accountsFilter,
         affiliateOfferId: { in: refIds },
       },
       select: ACCOUNT_SELECT,
-      take: 5000,
+      take: LIMIT_CIDS_OF_REFS,
     }),
-    [] as AccountRow[],
   );
 }
 
@@ -261,42 +301,44 @@ async function loadCommissionForOffers(
   offerIds: number[],
 ): Promise<{ commAccrualUsd: number; commCashUsd: number }> {
   if (offerIds.length === 0) return { commAccrualUsd: 0, commCashUsd: 0 };
-  const startYmd = ymdVN(new Date(ctx.range.from));
-  const endYmd = ymdVN(new Date(ctx.range.to));
-  const wide = widenEntryDateRange(startYmd, endYmd);
-  const fromYm = startYmd.slice(0, 7);
-  const toYm = endYmd.slice(0, 7);
-  const rows = await withTimeoutFallback(
-    (tx) => tx.commissionEntry.findMany({
+  // 🟥 F1 (2026-08-11) — comm KÉO VỀ CÙNG TRỤC LUỸ KẾ với money.
+  //
+  // Bối cảnh: `GoogleAdsAccount.spendTotalUsd / paymentsTotalUsd / …` là
+  // LUỸ KẾ TOÀN THỜI (khối S 35f2d2d chứng minh `CampaignDailyMetric` là
+  // snapshot lặp ⇒ không có chiều ngày). Nếu comm lọc theo `ctx.range` thì
+  // tử co theo khung, mẫu đứng im ⇒ 7 chỉ số trộn hai trục thời gian:
+  // epc · marginPerClickAccrual · marginPerClickCash · roiAccrual · roiCash
+  // · accrualPLUsd · cashPLUsd. Đúng ca §N6b — chọn "Hôm nay" ROI sụp,
+  // "YTD" ROI phình.
+  //
+  // Không có preset "toàn thời" (timeframe.ts:7-28) ⇒ money LUÔN chéo với
+  // comm-theo-kỳ. Cách trung thực nhất: kéo comm về luỹ kế toàn thời,
+  // PHƠI `moneyAxis: 'cumulative'` ra `CockpitScope` để UI hiện nhãn
+  // "luỹ kế toàn thời — không đổi theo khung ngày" cạnh nhóm chỉ số đó.
+  //
+  // 🟥 Nợ có địa chỉ: khi `AccountStatementPeriod.campaigns[]` có dữ liệu
+  // (đo prod 11/08 = rỗng cả 3 kỳ, tháng 8 = 0.00), mở lại theo kỳ TẠI
+  // ĐÂY và đổi `moneyAxis` sang 'period' — xem [[campaign-daily-metric-is-snapshot]].
+  const rows = await takeWithWarn<{
+    status: string;
+    grossAmount: unknown;
+    currency: string;
+  }>('loadCommissionForOffers', LIMIT_COMMISSION, (tx) =>
+    tx.commissionEntry.findMany({
       where: {
         affiliateOfferId: { in: offerIds },
-        entryDate: { gte: wide.from, lte: wide.to },
       },
       select: {
-        entryDate: true,
-        earnedMonth: true,
         status: true,
         grossAmount: true,
         currency: true,
       },
-      take: 10_000,
+      take: LIMIT_COMMISSION,
     }),
-    [] as Array<{
-      entryDate: string;
-      earnedMonth: string | null;
-      status: string;
-      grossAmount: unknown;
-      currency: string;
-    }>,
   );
   let commAccrualUsd = 0;
   let commCashUsd = 0;
   for (const r of rows) {
-    // Post-filter theo earnedMonth (N2 axis — widenEntryDateRange nới WHERE).
-    // earnedMonthOf nhận cả row (fallback derive từ entryDate) — giữ đối xứng
-    // với dashboard/fetch-data.ts::filterByEarnedMonth.
-    const em = earnedMonthOf(r);
-    if (em == null || em < fromYm || em > toYm) continue;
     // CommissionEntry không có per-row USD rate — chỉ đếm currency=USD
     // (đối xứng với dashboard::commissionRowUsd; doc-gap chung).
     if ((r.currency || '').toUpperCase() !== 'USD') continue;
@@ -309,11 +351,18 @@ async function loadCommissionForOffers(
 
 /** Bước 12 · Guard INV-1 → cờ trong payload. */
 async function computeInv1Flag(ctx: Ctx): Promise<CockpitInv1Flag> {
-  // Guard SQL đúng theo DATA_CONTRACT §1: campaign có refCode khác refCode
-  // của CID chứa nó. Hiện Campaign.derivedRefCode rỗng 85/85 trên prod (theo
-  // thiết kế CampaignService.List) ⇒ guard này 0 hit. Kept vì tương lai
-  // topAds recon có thể backfill derivedRefCode; nếu lệch với ref của CID
-  // thì cờ này bắt ngay, không cần code mới.
+  // 🟥 F2 (2026-08-11) — `violatingCids` RỖNG THEO CẤU TRÚC hiện tại:
+  //   (i)  INNER JOIN `ao.id = a."affiliateOfferId"` đòi affiliateOfferId
+  //        NOT NULL — nhưng backfill (`scripts/backfill-affiliate-offer-id.mjs`
+  //        :39-41) để CID vi phạm INV-1 ở NULL ⇒ kẻ vi phạm KHÔNG lọt vào
+  //        tập được xét.
+  //   (ii) `Campaign.derivedRefCode` = 0/85 trên prod (đo 11/08 · theo
+  //        thiết kế CampaignService.List — xem [[project-cockpit-a2-v3-shipped]]).
+  // GIỮ field vì tương lai topAds recon có thể backfill derivedRefCode; khi
+  // đó guard bắt ngay không cần code mới. Nhưng khối D BẮT BUỘC dùng
+  // `unresolvedCids`/`unresolvedUsd` cho băng đỏ, KHÔNG dùng `violatingCids`
+  // (số 0 ở đây là 0-cấu-trúc, không phải 0-thật). Nguồn thật INV-1 hiện
+  // tại: `scripts/backfill-affiliate-offer-id.mjs` → `scripts/reports/inv1-violations-*.csv`.
   type Hit = { cid: string };
   const wsClause = ctx.workspaceIds.length
     ? `AND ao."workspaceId" IN (${ctx.workspaceIds.join(',')})`
@@ -334,17 +383,20 @@ async function computeInv1Flag(ctx: Ctx): Promise<CockpitInv1Flag> {
 
   // Unresolved = CID có topAds NOT NULL nhưng affiliateOfferId IS NULL.
   // (topAds NULL ⇒ CID chưa sync deep-billing ⇒ không tính là "chưa gán").
-  const unresolved = await withTimeoutFallback(
-    (tx) => tx.googleAdsAccount.findMany({
+  const unresolved = await takeWithWarn<{
+    cid: string;
+    spendTotalUsd: unknown;
+    otherCostUsd: unknown;
+  }>('computeInv1Flag.unresolved', LIMIT_INV1_UNRESOLVED, (tx) =>
+    tx.googleAdsAccount.findMany({
       where: {
         ...ctx.accountsFilter,
         affiliateOfferId: null,
         topAds: { not: null },
       },
       select: { cid: true, spendTotalUsd: true, otherCostUsd: true },
-      take: 500,
+      take: LIMIT_INV1_UNRESOLVED,
     }),
-    [] as Array<{ cid: string; spendTotalUsd: unknown; otherCostUsd: unknown }>,
   );
   const unresolvedCids = unresolved.map((u) => u.cid);
   const unresolvedUsd = unresolved.reduce(
@@ -460,6 +512,11 @@ async function assemble(ctx: Ctx): Promise<CockpitPayload> {
     range: ctx.range,
     role: ctx.role,
     moneyVisible: ctx.moneyVisible,
+    // 🟥 F1 · comm hiện kéo về LUỸ KẾ TOÀN THỜI (loadCommissionForOffers
+    // không lọc theo `ctx.range`) ⇒ money + 7 chỉ số suy diễn không đổi
+    // theo `timeframe`. Client MUST hiện nhãn giải thích. Khi mở lại theo
+    // kỳ (AccountStatementPeriod.campaigns có dữ liệu), đổi sang 'period'.
+    moneyAxis: 'cumulative',
   };
 
   // Ref-level rows — cần thiết cho panel drill-down của Phase D.
