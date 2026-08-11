@@ -14,7 +14,7 @@
 //    [[review-beyond-the-diff]] (L4 "guard sai nguy hiểm hơn không guard" +
 //    L6 "sửa N chỗ thì canh N chỗ").
 //
-// 5 bất biến (đột biến TỪNG cái, TINH VI — thêm vế đừng xoá thô):
+// 6 bất biến (đột biến TỪNG cái, TINH VI — thêm vế đừng xoá thô):
 //   (a) rollup.ts có `commissionUsd += <expr chứa commissionRowUsdReceived>`
 //       (cash bucket · RECEIVED-only). Regex neo cả 2 phía linh hoạt để không
 //       bám ký tự cụ thể của tham số — vòng đầu khoá `(c)` khiến người sửa đúng
@@ -37,6 +37,15 @@
 //       (không phải Pending) và dòng `commissionUsdAccrual +=` PHẢI đi kèm
 //       `commissionRowUsdPending` (không phải Received). Đổi cặp = 2 cột giống
 //       nhau = mất khả năng phân biệt cash/accrual.
+//   (f) 🟥 MASK-DOANH-THU LUẬT (G3 · 11/08): mọi field doanh thu khai trên
+//       TopProjectRow (types.ts) PHẢI có mặt ở dòng `topProjectsMasked` (nhánh
+//       MEMBER · fetch-data.ts). Guard ĐỌC SOURCE của TopProjectRow, tách các
+//       field DOANH THU (whitelist ngữ nghĩa: commission* · roi* · pnl* · net*Profit*)
+//       rồi khẳng định TỪNG field có dòng `<field>: null` trong mask.
+//       Đây là LUẬT không chỉ danh sách — thêm field thứ 3 mai sau vào
+//       TopProjectRow mà quên mask ⇒ ĐỎ TỰ ĐỘNG. L-2c bài học rò MEMBER
+//       (accrual ⊇ cash ⇒ lộ accrual = lộ cash lower-bound). Đột biến bắt
+//       buộc: xoá `commissionAccrualUsd: null` khỏi dòng mask → guard PHẢI kêu.
 //
 // Ngoài 5 bất biến chính, giữ guard `(c)` `(d)` `(e)` cũ về cron/rollup route
 // và convRateUsd (không đổi ngữ nghĩa, đổi tên nhóm để tránh trùng chữ cái).
@@ -215,6 +224,82 @@ assert(!badCashUsingPendingRe.test(rollupSrc),
 const badAccrualUsingReceivedRe = /commissionUsdAccrual\s*\+=\s*[^;\n]*\bcommissionRowUsdReceived\s*\(/;
 assert(!badAccrualUsingReceivedRe.test(rollupSrc),
   'KHÔNG có `commissionUsdAccrual += ...Received` (cột accrual phải dùng Pending)');
+
+// ═════════════════════════════════════════════════════════════════════════
+// §(f) MASK-DOANH-THU LUẬT · TopProjectRow revenue fields ↔ mask MEMBER
+//   Đọc SOURCE của TopProjectRow (types.ts) → tách field doanh thu theo LUẬT
+//   ngữ nghĩa (whitelist tên) → khẳng định TỪNG field có dòng `<field>: null`
+//   trong dòng `topProjectsMasked` (fetch-data.ts). Thêm field mới doanh thu
+//   vào TopProjectRow mà quên mask ⇒ ĐỎ tự động (L-2c "derivable pair").
+// ═════════════════════════════════════════════════════════════════════════
+console.log('\n▪ (f) mask MEMBER · MỌI field doanh thu trên TopProjectRow phải null-mask');
+
+const typesSrc = readFileSync(join(SRC, 'lib', 'dashboard', 'types.ts'), 'utf8');
+
+// Trích block `export type TopProjectRow = { ... };` (cân bằng { }).
+function extractTypeBlock(src, typeName) {
+  const startRe = new RegExp(`export\\s+type\\s+${typeName}\\s*=\\s*\\{`);
+  const m = startRe.exec(src);
+  if (!m) return null;
+  const bodyOpen = m.index + m[0].length - 1;   // vị trí `{`
+  let depth = 0;
+  for (let i = bodyOpen; i < src.length; i++) {
+    if (src[i] === '{') depth++;
+    else if (src[i] === '}') {
+      depth--;
+      if (depth === 0) return src.slice(bodyOpen, i + 1);
+    }
+  }
+  return null;
+}
+
+const topProjectRowBlock = extractTypeBlock(typesSrc, 'TopProjectRow');
+assert(!!topProjectRowBlock, '(f) trích được block `export type TopProjectRow`');
+
+// Whitelist NGỮ NGHĨA field doanh thu (không phải liệt kê tên cụ thể — LUẬT):
+//   commission* · roi* · pnl* · netProfit*  → 4 nhóm suy diễn được doanh thu.
+// Field không match luật (totalPayUsd, totalAdsUsd, key, landingDomain, refCode*)
+// là chi phí/định danh — MEMBER được xem, KHÔNG mask.
+const revenueRe = /^(commission|roi|pnl|netProfit)\w*$/i;
+
+let revenueFields = [];
+if (topProjectRowBlock) {
+  // Bóc từng dòng field: `  <name>: <type>;` — bỏ comment/blank/lines không có `:`.
+  const bodyLines = topProjectRowBlock.split('\n');
+  const stripComments = (line) => {
+    const idx = line.indexOf('//');
+    return idx >= 0 ? line.slice(0, idx) : line;
+  };
+  for (const raw of bodyLines) {
+    const line = stripComments(raw).trim();
+    if (!line || line === '{' || line === '};' || line === '}') continue;
+    // Field syntax: `name: type;` hoặc `name?: type;`
+    const fieldMatch = /^(\w+)\??\s*:/.exec(line);
+    if (!fieldMatch) continue;
+    const name = fieldMatch[1];
+    if (revenueRe.test(name)) revenueFields.push(name);
+  }
+}
+
+assert(revenueFields.length >= 3,
+  `(f) tách được ≥3 field doanh thu từ TopProjectRow (thực: ${revenueFields.length} — ${revenueFields.join(',')})`);
+
+// Trích block `topProjectsMasked` — object literal của nhánh MEMBER trong fetch-data.ts.
+// Neo `const topProjectsMasked = mv ? topProjects : { ... };` — bóc đối tượng sau `:`.
+const maskBlockRe = /topProjectsMasked\s*=\s*mv\s*\?\s*topProjects\s*:\s*(\{[\s\S]*?\})\s*;/;
+const maskBlockMatch = maskBlockRe.exec(fetchSrc);
+assert(!!maskBlockMatch, '(f) trích được literal object topProjectsMasked (nhánh MEMBER)');
+
+if (maskBlockMatch) {
+  const maskBlock = maskBlockMatch[1];
+  for (const field of revenueFields) {
+    // Neo: `<field>: null` (cho phép whitespace, KHÔNG chấp nhận `<field>: 0`
+    // hoặc bất kỳ giá trị khác — L-2c cấm "derive dối").
+    const nullRe = new RegExp(`\\b${field}\\s*:\\s*null\\b`);
+    assert(nullRe.test(maskBlock),
+      `(f) topProjectsMasked có \`${field}: null\` (LUẬT: field doanh thu = null ở nhánh MEMBER)`);
+  }
+}
 
 // ═════════════════════════════════════════════════════════════════════════
 // §CRON — route.ts KHÔNG hard-code `rollupRecent(7)` (giữ từ vòng đầu)

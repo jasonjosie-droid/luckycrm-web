@@ -190,11 +190,21 @@ export type TopProjectRow = {
   refCode?: string;
   totalPayUsd: number;
   totalAdsUsd: number;
-  // L-2b + L-2c · commissionUsd + roi1 + pnlUsd nullable.
+  // 🟥 CANON §5 · HAI cột hoa hồng — hệ TIỀN MẶT vs hệ DỒN TÍCH (R vòng SỬA 11/08).
+  //   commissionUsd        = RECEIVED-only            → CASH (đã về ví). UI cột "Đã về".
+  //   commissionAccrualUsd = RECEIVED+APPROVED+PENDING → ACCRUAL (gồm dự kiến).
+  //     ROI-1 và Lãi/Lỗ TÍNH TRÊN CỘT ACCRUAL này (cùng hệ mẫu totalAdsUsd theo ngày).
+  //     Xem fetch-data.ts queryTopProjects — cả 2 nhánh DETAIL_REF + AGGREGATE_DOMAIN.
+  // Nghiệp vụ: Jason nhập hoa hồng PENDING trong tháng để theo dõi campaign/dự án/ref
+  // (khớp N4 hai cột lãi 05/08). Gộp 1 cột là mất khả năng đó.
+  //
+  // L-2b + L-2c · commissionUsd + commissionAccrualUsd + roi1 + pnlUsd nullable.
   // L-2c closed the residual leak: MEMBER sees totalPayUsd, so
   //   commission = pnlUsd + totalPayUsd = roi1 × totalPayUsd
-  // — the derivable pair had to be masked too.
+  // — the derivable pair had to be masked too. commissionAccrualUsd ≥ commissionUsd
+  // (superset) ⇒ lộ nó là lộ cả cash lower-bound ⇒ mask cùng nhóm.
   commissionUsd: number | null;
+  commissionAccrualUsd: number | null;
   roi1: number | null;
   pnlUsd: number | null;
 };
@@ -302,7 +312,7 @@ export type DashboardV1Payload = {
   //   HeroW6.{commissionUsd,roi1Avg,delta30dPct,byGateway}
   //   MonthlyPLRow.{netProfitUsd,commissionUsd}
   //   GatewaySplitRow.{grossUsd,feeUsd,netUsd}
-  //   TopProjectRow.{commissionUsd,roi1,pnlUsd}
+  //   TopProjectRow.{commissionUsd,commissionAccrualUsd,roi1,pnlUsd}
   // UI hides HeroBigW5/HeroBigW6/GatewaySplitW10/MonthlyPLBarsW8/SubTileW5 +
   // "Lãi/Lỗ" and "ROI-1" columns of TopProjectsW11.
   // L-3 will migrate this predicate to hasGrant(session,'money.profit.view').

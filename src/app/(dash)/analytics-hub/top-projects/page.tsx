@@ -76,11 +76,23 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               <th className="text-left px-2 py-2">Domain</th>
               <th className="text-left px-2 py-2">RefCodes</th>
-              <th className="text-right px-2 py-2">Commission (USD)</th>
+              {/* 🟥 G4 (11/08) · HAI cột hoa hồng (N4 hai cột lãi). ROI-1 và
+                  Net Profit TÍNH TRÊN cột "gồm dự kiến" (accrual) — không phải
+                  cột "đã nhận" (cash). Header ghi rõ để người xem không phải đoán. */}
+              <th className="text-right px-2 py-2" title="Hoa hồng đã nhận về ví (RECEIVED-only) — hệ tiền mặt">
+                Hoa hồng (đã nhận)
+              </th>
+              <th className="text-right px-2 py-2" title="Hoa hồng gồm PENDING + APPROVED (accrual) — dùng làm tử số ROI-1/Net Profit">
+                Hoa hồng (gồm dự kiến)
+              </th>
               <th className="text-right px-2 py-2">Total Pay (USD)</th>
               <th className="text-right px-2 py-2">Total Ads (USD)</th>
-              <th className="text-right px-2 py-2">ROI-1</th>
-              <th className="text-right px-2 py-2">Net Profit (USD)</th>
+              <th className="text-right px-2 py-2" title="Tính trên cột hoa hồng GỒM DỰ KIẾN (accrual) / Total Ads">
+                ROI-1
+              </th>
+              <th className="text-right px-2 py-2" title="Tính trên cột hoa hồng GỒM DỰ KIẾN (accrual) − Total Ads">
+                Net Profit (USD)
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -89,6 +101,7 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
                 <td className="text-left px-2 py-1.5">{r.landingDomain}</td>
                 <td className="text-left px-2 py-1.5 text-[11px] text-secondary">{r.refCodes.slice(0, 3).join(', ')}{r.refCodes.length > 3 ? ` +${r.refCodes.length - 3}` : ''}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.commissionUsd)}</td>
+                <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.commissionAccrualUsd)}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.totalPayUsd)}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.totalAdsUsd)}</td>
                 {/* L-2c · r.roi1 + r.pnlUsd nullable at payload boundary; page
@@ -100,7 +113,7 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
               </tr>
             ))}
             {paged.length === 0 ? (
-              <tr><td colSpan={7} className="text-center px-2 py-6 text-secondary italic">Chưa có project trong scope.</td></tr>
+              <tr><td colSpan={8} className="text-center px-2 py-6 text-secondary italic">Chưa có project trong scope.</td></tr>
             ) : null}
           </tbody>
         </table>
@@ -111,15 +124,24 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
 }
 
 function getSortValue(
-  // L-2b + L-2c · commissionUsd + roi1 + pnlUsd nullable at payload boundary;
-  // page is LEADER-gated so rows have numeric values here — coalesce for TS.
-  r: { pnlUsd: number | null; totalPayUsd: number; totalAdsUsd: number; commissionUsd: number | null; roi1: number | null },
+  // L-2b + L-2c · commissionUsd + commissionAccrualUsd + roi1 + pnlUsd nullable
+  // at payload boundary; page is LEADER-gated so rows have numeric values here
+  // — coalesce for TS.
+  r: {
+    pnlUsd: number | null;
+    totalPayUsd: number;
+    totalAdsUsd: number;
+    commissionUsd: number | null;
+    commissionAccrualUsd: number | null;
+    roi1: number | null;
+  },
   col: string,
 ): number {
   switch (col) {
     case 'totalPayUsd': return r.totalPayUsd;
     case 'totalAdsUsd': return r.totalAdsUsd;
     case 'commissionUsd': return r.commissionUsd ?? 0;
+    case 'commissionAccrualUsd': return r.commissionAccrualUsd ?? 0;
     case 'roi1': return r.roi1 ?? 0;
     default: return r.pnlUsd ?? 0;
   }

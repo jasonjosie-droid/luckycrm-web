@@ -689,9 +689,9 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
   // TopProjectRow type ra ngoài) để vòng khớp offerMap không gộp chéo
   // workspace khi SYSTEM viewMode='all'. Key cũng gồm ws để 2 workspace
   // dùng chung (dom, ref) không gộp thành 1 hàng.
-  // R vòng SỬA · `_commissionUsdAccrual` cũng nội bộ — dùng để tính roi1/pnl
-  // (accrual) rồi strip khỏi output (TopProjectRow chỉ có `commissionUsd` cash).
-  type ByRefRow = TopProjectRow & { _workspaceId: number | null; _commissionUsdAccrual: number };
+  // R vòng SỬA · GIỜ `commissionAccrualUsd` NẰM TRONG TopProjectRow — không còn
+  // strip. Chỉ `_workspaceId` còn là field nội bộ cần loại khỏi output.
+  type ByRefRow = TopProjectRow & { _workspaceId: number | null };
   const byRef = new Map<string, ByRefRow>();
 
   for (const r of rollup) {
@@ -719,10 +719,10 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
       const existing = byRef.get(key);
       if (existing) {
         existing.totalAdsUsd += num(r.costUsd);
-        // commissionUsd is `number | null` on the shared TopProjectRow type (L-2b)
-        // but interior values built here are always numeric before mask apply.
+        // commissionUsd/commissionAccrualUsd `number | null` trên TopProjectRow (L-2b/2c)
+        // nhưng giá trị nội bộ ở đây luôn numeric trước khi mask áp dụng ở dưới.
         existing.commissionUsd = (existing.commissionUsd ?? 0) + num(r.commissionUsd);
-        existing._commissionUsdAccrual += num(r.commissionUsdAccrual);
+        existing.commissionAccrualUsd = (existing.commissionAccrualUsd ?? 0) + num(r.commissionUsdAccrual);
       } else {
         byRef.set(key, {
           key,
@@ -731,11 +731,11 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
           refCode: ref,
           totalPayUsd: 0,
           totalAdsUsd: num(r.costUsd),
-          commissionUsd: num(r.commissionUsd),                     // RECEIVED
+          commissionUsd: num(r.commissionUsd),                     // RECEIVED · cash
+          commissionAccrualUsd: num(r.commissionUsdAccrual),       // accrual · gồm dự kiến
           roi1: 0,
           pnlUsd: 0,
           _workspaceId: o.workspaceId,
-          _commissionUsdAccrual: num(r.commissionUsdAccrual),      // accrual (nội bộ)
         });
       }
     }
@@ -765,7 +765,12 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
       .sort((a, b) => b.totalAdsUsd - a.totalAdsUsd)
       .slice(0, 20)
       .map<TopProjectRow>((r) => {
-        const commAccrual = r._commissionUsdAccrual; // accrual · tử số cùng hệ totalAdsUsd
+        // G2 (2026-08-11) · `commissionAccrualUsd` giờ NẰM TRONG TopProjectRow —
+        // trả thẳng ra payload để UI có cột "Hoa hồng (gồm dự kiến)". Trước vòng
+        // này bị strip qua `_commissionUsdAccrual` ⇒ W11 hiện Comm=CASH nhưng
+        // ROI/Lãi tính trên ACCRUAL trong nội bộ ⇒ 4 số cùng hàng không cộng được
+        // với nhau (yêu cầu Jason Option C — HAI cột).
+        const commAccrual = r.commissionAccrualUsd ?? 0; // accrual · tử số cùng hệ totalAdsUsd
         // C3(b) · vòng khớp thêm workspaceId — chống gộp chéo tenant khi SYSTEM
         // viewMode='all' (arcads.ai/don có ở nhiều workspace). offer.workspaceId
         // là Int? — so nullable-aware. `_workspaceId` không nằm trong
@@ -780,10 +785,9 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
             payForRef += payByOfferId.get(id) ?? 0;
           }
         }
-        // Loại field nội bộ khỏi output — không rò `_workspaceId`, `_commissionUsdAccrual`.
-        const { _workspaceId: _ws, _commissionUsdAccrual: _ca, ...outputRow } = r;
+        // Loại field nội bộ khỏi output — chỉ còn `_workspaceId` (accrual đã ra field công khai).
+        const { _workspaceId: _ws, ...outputRow } = r;
         void _ws;
-        void _ca;
         return {
           ...outputRow,
           totalPayUsd: payForRef,                     // TIỀN MẶT LUỸ KẾ · cho hiển thị
@@ -813,6 +817,7 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
         totalPayUsd: pay,                       // TIỀN MẶT LUỸ KẾ · hiển thị
         totalAdsUsd: d.ads,
         commissionUsd: d.comm,                  // RECEIVED · cash
+        commissionAccrualUsd: d.commAccrual,    // ACCRUAL · gồm dự kiến (G2 · 11/08)
         roi1: roi1(d.commAccrual, d.ads),       // DỒN TÍCH · commAccrual/ads cùng hệ
         pnlUsd: d.commAccrual - d.ads,          // DỒN TÍCH
       };
@@ -1163,7 +1168,20 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
   const topProjectsMasked = mv ? topProjects : {
     ...topProjects,
     rows: topProjects.rows.map((r) => ({
-      ...r, commissionUsd: null, roi1: null, pnlUsd: null,                 // L-2c · roi1/pnl derivable
+      // 🟥 L-2c · LUẬT: mọi field DOANH THU trên TopProjectRow phải null ở nhánh
+      // MEMBER (payload không được suy diễn được commission qua bất kỳ ±×÷ nào).
+      // Field mới doanh thu → THÊM VÀO ĐÂY. Guard test/`topprojects-mask-guard`
+      // đọc TopProjectRow source-truth + so với dòng này; thiếu = ĐỎ.
+      //
+      // Cash (commissionUsd = RECEIVED) và Accrual (commissionAccrualUsd =
+      // RECEIVED+APPROVED+PENDING) đều là doanh thu; accrual ⊇ cash ⇒ lộ accrual
+      // = lộ cash lower-bound. roi1/pnlUsd suy ra được commAccrual từ totalAdsUsd
+      // MEMBER thấy → cùng nhóm mask (L-2c "derivable pair").
+      ...r,
+      commissionUsd: null,
+      commissionAccrualUsd: null,
+      roi1: null,
+      pnlUsd: null,
     })),
   };
 
