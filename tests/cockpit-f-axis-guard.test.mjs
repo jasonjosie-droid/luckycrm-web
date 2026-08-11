@@ -158,11 +158,14 @@ const helperMatch = fetchCode.match(
 assert(!!helperMatch, '(F3-a) trích được async function takeWithWarn<T>(…) { … }');
 if (helperMatch) {
   const body = helperMatch[0];
-  // 🟥 `rows.length` — neo cú pháp property access, không neo tên vế phải.
-  // Chấp nhận `>= limit`, `>= cap`, `>= n`,… Cấm `>` (miss chạm chính xác
-  // trần) và `===` (miss ca vượt).
-  assert(/\brows\.length\s*>=\s*[A-Za-z_$][\w$]*\b/.test(body),
-    '(F3-a) takeWithWarn so `rows.length >= <identifier>` (bắt chạm/vượt trần)');
+  // 🟥 `rows.length` — neo cú pháp property access + neo tới `)` đóng
+  // biểu thức so sánh.  `\w+` giữ được ca rename (limit→cap vẫn XANH); `)`
+  // chặn ca thêm vế biến điều kiện thành KHÔNG BAO GIỜ true — ví dụ đột
+  // biến reviewer `>= limit + 1` (rows.length ≤ limit theo Prisma take ⇒
+  // >= limit+1 chết im). Tiền lệ neo `)` là vòng 3 review Cockpit C.
+  // Cấm `>` (miss chạm chính xác trần) và `===` (miss ca vượt).
+  assert(/rows\.length\s*>=\s*\w+\s*\)/.test(body),
+    '(F3-a) takeWithWarn so `rows.length >= <ident>)` — neo `)` chặn ca `>= limit + 1`');
   assert(!/\brows\.length\s*(?:>[^=]|===)/.test(body),
     '(F3-a) takeWithWarn KHÔNG dùng `rows.length >` hay `===` (miss ca chạm/vượt)');
   assert(/\bconsole\.warn\s*\(/.test(body),
