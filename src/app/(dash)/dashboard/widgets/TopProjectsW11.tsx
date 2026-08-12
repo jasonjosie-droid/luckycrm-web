@@ -39,7 +39,7 @@ export default function TopProjectsW11({
     >
       <div className="p-4 flex justify-between items-center gap-3 flex-wrap">
         <h2 id="w11-title" className="text-sm font-semibold text-primary">
-          <span aria-hidden>🏆</span> Top dự án
+          <span aria-hidden>🏆</span> Top Offers
         </h2>
         <div role="tablist" aria-label="Aggregate mode" className="bg-nav-active p-0.5 rounded-md inline-flex gap-0.5">
           <button

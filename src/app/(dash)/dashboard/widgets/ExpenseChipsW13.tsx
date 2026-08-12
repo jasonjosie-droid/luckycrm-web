@@ -1,6 +1,10 @@
 // W13-detail · Expense category chips. Uses hash-based color bucketing so
 // chips look consistent per category without inline style.
 
+// IA/N5 (2026-08-12 · vòng rà 7 · PLAN §4.5i): bỏ 3 link tới Treasury root
+// (route KHÔNG có page.tsx — 404 hôm nay). Chip thành phần tử không bấm được,
+// giữ nguyên số + nhãn + màu hash-bucket. KHÔNG trỏ sang route khác.
+
 import type { ExpenseBlock, DataHealth } from '@/lib/dashboard/types';
 import { fmtUsd } from '../format';
 import DataHealthChip from './DataHealthChip';
@@ -45,8 +49,7 @@ export default function ExpenseChipsW13({
       </div>
       {expense.byCategory.length === 0 ? (
         <div className="text-sm text-secondary italic">
-          Chưa có khoản chi trong kỳ.{' '}
-          <a href="/treasury" className="text-link hover:underline">Thêm chi phí →</a>
+          Chưa có khoản chi trong kỳ.
         </div>
       ) : (
         <ul className="flex flex-wrap gap-1.5 list-none">
@@ -65,12 +68,9 @@ export default function ExpenseChipsW13({
         <DataHealthChip
           nonUsdCount={dataHealth.expenseEntriesNonUsd}
           entity="expense"
-          href="/treasury"
+          href={null}
         />
       )}
-      <div className="mt-3 text-[11px] text-secondary">
-        <a href="/treasury" className="text-link hover:underline">Quản lý danh mục →</a>
-      </div>
     </section>
   );
 }

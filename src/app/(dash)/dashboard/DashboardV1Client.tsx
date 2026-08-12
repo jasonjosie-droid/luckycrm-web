@@ -1,10 +1,16 @@
 'use client';
 
-// Dashboard V1 · Phase C · client shell composing 17 widgets per M11 v2.
+// Dashboard V1 · Phase C · client shell.
+// IA/N5 (2026-08-12 · D13): bỏ render W10 (GatewaySplitW10) + W17 (StrategyMatrixW17).
+// Payload fetch-data.ts GIỮ NGUYÊN: w17 nuôi /strategy-matrix (route sống D4,
+// leaderOnly — strategy-matrix/page.tsx:81 đọc payload.w17_strategyMatrix);
+// w10 không còn consumer sau khối này (đo bằng grep trong report), khối kế
+// tiếp có thể xoá khỏi fetch-data. Đây là khối UI THUẦN — không đụng fetch-data.
+//
 // Marked 'use client' so children can use hooks (useCurrencyMode, useRouter).
 // Payload comes from Phase B fetchDashboardData — already USD-frozen, filtered,
-// role-scoped (W17 null for MEMBER, W12 loginEmail pre-masked). Widgets only
-// render — no client-side aggregate (RULE-9).
+// role-scoped (W12 loginEmail pre-masked). Widgets only render — no
+// client-side aggregate (RULE-9).
 
 import type { DashboardV1Payload, TopProjectsMode } from '@/lib/dashboard/types';
 import type { TimeframeInput } from '@/lib/dashboard/timeframe';
@@ -24,9 +30,7 @@ import TasksCard from './widgets/side/TasksCard';
 import CidRiskW12 from './widgets/side/CidRiskW12';
 import NewProjectsW18 from './widgets/side/NewProjectsW18';
 import TeamActivityCard from './widgets/side/TeamActivityCard';
-import GatewaySplitW10 from './widgets/GatewaySplitW10';
 import TopProjectsW11 from './widgets/TopProjectsW11';
-import StrategyMatrixW17 from './widgets/StrategyMatrixW17';
 
 import SystemLensBanner from './SystemLensBanner';
 import TrackPageView from './TrackPageView';
@@ -116,26 +120,21 @@ export default function DashboardV1Client({
         {/* W13 expense chips */}
         <ExpenseChipsW13 expense={data.w13_expense} dataHealth={data.dataHealth} />
 
-        {/* Side row · 4 col ≥xl · 2 col md · 1 col mobile */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
-          <TasksCard tasks={data.side.tasks} />
-          <CidRiskW12 rows={data.side.cidRisk} />
-          <NewProjectsW18 projects={data.side.newProjects} />
-          <TeamActivityCard rows={data.side.teamActivity} />
-        </div>
-
-        {/* W10 gateway split — L-2c · hidden when !moneyVisible (whole card
-             is revenue-by-gateway; nothing meaningful survives the mask). */}
-        {data.moneyVisible ? (
-          <GatewaySplitW10 rows={data.w10_gateway} dataHealth={data.dataHealth} />
-        ) : null}
+        {/* IA/N5 (D13) · sau W13 Expense → TopProjectsW11 (đổi label "Top Offers")
+             → cụm 2×2 [Tasks · TeamActivity / CidRiskW12 · NewProjectsW18].
+             W10 (GatewaySplit) và W17 (StrategyMatrix) đã bỏ render (D13). */}
 
         {/* W11 top projects with W16 aggregate/detail toggle — moneyVisible drops
              "Comm / ROI-1 / Lãi-Lỗ" columns for MEMBER; spend cols still show. */}
         <TopProjectsW11 block={data.w11_topProjects} activeMode={tpMode} moneyVisible={data.moneyVisible} />
 
-        {/* W17 strategy matrix — null-guard for MEMBER role inside component */}
-        <StrategyMatrixW17 matrix={data.w17_strategyMatrix} />
+        {/* Cụm 2×2 · min-height 500px (chiều cao ×3 so trước, DEMO_NOTES §2:149). */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+          <TasksCard tasks={data.side.tasks} />
+          <TeamActivityCard rows={data.side.teamActivity} />
+          <CidRiskW12 rows={data.side.cidRisk} />
+          <NewProjectsW18 projects={data.side.newProjects} />
+        </div>
 
         {/* Footer meta · cached-at + cache key debug */}
         <footer className="text-[10px] text-secondary text-right mt-6 opacity-70">

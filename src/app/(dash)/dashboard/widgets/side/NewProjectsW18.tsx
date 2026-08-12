@@ -25,7 +25,7 @@ export default function NewProjectsW18({ projects }: { projects: NewProjectRow[]
     >
       <header className="px-4 py-3 border-b border-decorative flex justify-between items-center gap-2">
         <h2 id="w18-title" className="text-sm font-semibold text-primary">
-          <span aria-hidden>🆕</span> Dự án mới 24h
+          <span aria-hidden>🆕</span> New Offers · last 24h
         </h2>
         <span className="text-[11px] text-secondary">{projects.length}</span>
       </header>

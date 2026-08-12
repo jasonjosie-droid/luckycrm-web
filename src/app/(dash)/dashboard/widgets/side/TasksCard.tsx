@@ -17,9 +17,9 @@ export default function TasksCard({ tasks }: { tasks: SideTask[] }) {
     >
       <header className="px-4 py-3 border-b border-decorative flex justify-between items-center gap-2">
         <h2 id="tasks-title" className="text-sm font-semibold text-primary">
-          <span aria-hidden>📋</span> Nhiệm vụ ({tasks.length})
+          <span aria-hidden>📋</span> Tasks ({tasks.length})
         </h2>
-        <a href="/tasks" className="text-[11px] text-link hover:underline min-h-[24px] inline-flex items-center">Tất cả →</a>
+        <a href="/employees/tasks" className="text-[11px] text-link hover:underline min-h-[24px] inline-flex items-center">Tất cả →</a>
       </header>
       <ul className="flex-1 overflow-y-auto max-h-[460px] list-none">
         {tasks.length === 0 ? (
