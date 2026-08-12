@@ -1,16 +1,24 @@
-// Analytics Hub · Phase A · features.ts gate lock (R5 · FIX-R5).
-// LOCK: 3 new slugs (/analytics-hub, /strategy-matrix, /cid-risk) MUST
-// NOT appear in GATED_HREFS. If a future patch adds them there, Analytics
-// Hub disappears from every non-system nav — Jason will assume "gone".
+// Analytics Hub · features.ts gate lock — cập nhật cho IA v2 nav v4 (N2a).
+// LOCK 5 gated slug (`GATED_FEATURES` Feature-Access console) + 3 slug ĐẶC BIỆT
+// non-gated (`/analytics-hub`, `/strategy-matrix`, `/cid-risk`) — nếu 1 trong 3
+// bị move vào `GATED_HREFS`, Analytics Hub biến khỏi nav mọi vai trò non-system.
 //
-// This test parses src/lib/features.ts as text (avoids TS runtime), asserts
-// the 5-slug gated list is unchanged and the 3 new slugs are absent.
+// Nav-v4 sync (N2a 2026-08-12):
+//   · GỠ assertion "NEW badge" cho 3 slug — nav v4 không dùng badge NEW cho
+//     bộ item này (Jason chốt danh sách 7 section English, không có nhãn NEW
+//     nào trong PLAN-IA §3).
+//   · GỠ assertion "/strategy-matrix có leaderOnly" — item RỜI NAV theo D4
+//     (hạ khỏi cấp 1). Route giữ `leaderOnly` ở tầng route; nav-data.ts KHÔNG
+//     còn advertise item này.
+//   · GIỮ nav-data.ts phải có `/analytics-hub` + `/cid-risk` (2/3 slug ở lại
+//     nav v4 — Finance/Ads section). `/strategy-matrix` KHÔNG kiểm nav.
+//   · GIỮ `/analytics-hub` phải có `leaderOnly: true` (PLAN-IA §3 GATE NAV).
 
 let pass = 0, fail = 0;
 function ok(m)  { console.log(`  ✓ ${m}`); pass++; }
 function bad(m) { console.log(`  ✗ ${m}`); fail++; process.exitCode = 1; }
 
-console.log('\n▶ analytics-features-gate lock (R5)');
+console.log('\n▶ analytics-features-gate lock (R5 · nav-v4 sync)');
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -31,7 +39,7 @@ for (const slug of MUST_GATE) {
   else bad(`baseline gated slug missing: ${slug} — Feature-Access console breaks`);
 }
 
-// Slugs that MUST NOT be gated (Analytics Hub Phase A additions).
+// Slugs that MUST NOT be gated (Analytics Hub Phase A additions — non-gated).
 const MUST_NOT_GATE = [
   '/analytics-hub',
   '/strategy-matrix',
@@ -43,28 +51,23 @@ for (const slug of MUST_NOT_GATE) {
   else ok(`R5 preserved: ${slug} absent from GATED_HREFS`);
 }
 
-// Also check nav-data.ts has the 3 entries (positive assertion for A.1).
+// Nav-data.ts assertion — 2/3 slug ở lại nav v4 (Finance/Ads). `/strategy-matrix`
+// KHÔNG kiểm nav vì đã rời nav theo D4.
 const nav = readFileSync(resolve(process.cwd(), 'src/components/shell/nav-data.ts'), 'utf8');
-for (const slug of MUST_NOT_GATE) {
-  if (nav.includes(`'${slug}'`)) ok(`nav-data.ts advertises ${slug}`);
-  else bad(`nav-data.ts missing ${slug} — Phase A patch incomplete`);
+const NAV_MUST_ADVERTISE = ['/analytics-hub', '/cid-risk'];
+for (const slug of NAV_MUST_ADVERTISE) {
+  if (nav.includes(`'${slug}'`)) ok(`nav-data.ts advertises ${slug} (nav v4)`);
+  else bad(`nav-data.ts missing ${slug} — nav v4 patch incomplete`);
 }
 
-// NEW badge assertion — Jason requires badge on all 3 additions (A.1).
+// `/analytics-hub` phải giữ `leaderOnly: true` (PLAN-IA §3 GATE NAV — chỉ mình
+// slug này còn leaderOnly, `/strategy-matrix` đã rời nav).
 {
-  const hasNewBadgeForHub = /\{\s*href:\s*'\/analytics-hub',[^}]*badge:\s*'NEW'/.test(nav);
-  const hasNewBadgeForMatrix = /\{\s*href:\s*'\/strategy-matrix',[^}]*badge:\s*'NEW'/.test(nav);
-  const hasNewBadgeForRisk = /\{\s*href:\s*'\/cid-risk',[^}]*badge:\s*'NEW'/.test(nav);
-  hasNewBadgeForHub ? ok('/analytics-hub carries NEW badge') : bad('/analytics-hub missing NEW badge');
-  hasNewBadgeForMatrix ? ok('/strategy-matrix carries NEW badge') : bad('/strategy-matrix missing NEW badge');
-  hasNewBadgeForRisk ? ok('/cid-risk carries NEW badge') : bad('/cid-risk missing NEW badge');
-}
-
-// leaderOnly assertion for /strategy-matrix (per PLAN §5.A.1 · MEMBER hidden).
-{
-  const hasLeaderOnly = /\{\s*href:\s*'\/strategy-matrix',[^}]*leaderOnly:\s*true/.test(nav);
-  hasLeaderOnly ? ok('/strategy-matrix carries leaderOnly gate (MEMBER hidden from nav)')
-                : bad('/strategy-matrix missing leaderOnly gate — MEMBER would see it in nav');
+  const hasLeaderOnlyForHub =
+    /\{\s*href:\s*'\/analytics-hub',[^}]*leaderOnly:\s*true/.test(nav);
+  hasLeaderOnlyForHub
+    ? ok('/analytics-hub carries leaderOnly gate (nav v4 · MEMBER hidden)')
+    : bad('/analytics-hub missing leaderOnly gate — MEMBER would see Analytics Hub');
 }
 
 console.log(`\n→ features-gate.test: ${pass} pass, ${fail} fail`);
