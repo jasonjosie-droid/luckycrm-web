@@ -5,6 +5,7 @@
 // cùng release; sẽ dọn ở release tới cùng deprecated aliases.
 
 import { fmtUsd } from '../format';
+import { Icon } from '@/components/shell/icons';
 
 export default function BudgetRingW9({
   budgetEffPct,
@@ -24,7 +25,7 @@ export default function BudgetRingW9({
   return (
     <article className="bg-surface-panel border border-decorative rounded-xl p-3 min-h-[110px] flex flex-col items-center gap-1.5">
       <div className="text-[11px] uppercase tracking-wide text-secondary flex items-center gap-1.5 self-start">
-        <span aria-hidden>⚠</span> Nợ chưa trả
+        <Icon name="warning" size={12} /> Nợ chưa trả
       </div>
       <svg
         role="img"

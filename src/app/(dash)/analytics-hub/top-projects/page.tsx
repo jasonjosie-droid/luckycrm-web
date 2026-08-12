@@ -76,7 +76,7 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               <th className="text-left px-2 py-2">Domain</th>
               <th className="text-left px-2 py-2">RefCodes</th>
-              {/* 🟥 G4 (11/08) · HAI cột hoa hồng (N4 hai cột lãi). ROI-1 và
+              {/* [HARD] G4 (11/08) · HAI cột hoa hồng (N4 hai cột lãi). ROI-1 và
                   Net Profit TÍNH TRÊN cột "gồm dự kiến" (accrual) — không phải
                   cột "đã nhận" (cash). Header ghi rõ để người xem không phải đoán. */}
               <th className="text-right px-2 py-2" title="Hoa hồng đã nhận về ví (RECEIVED-only) — hệ tiền mặt">

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { Icon } from '@/components/shell/icons';
 
 type SiteData = {
   brand?: string;
@@ -299,9 +300,9 @@ export default function BulkGenerator() {
     setParsing(true);
     setParseProgress({ done: 0, total: targets.length });
     abortRef.current = new AbortController();
-    addLog(`🔍 Parse ${targets.length} domain...`);
+    addLog(`[run] Parse ${targets.length} domain...`);
     for (let i = 0; i < targets.length; i++) {
-      if (abortRef.current.signal.aborted) { addLog('⏹ Đã dừng parse.'); break; }
+      if (abortRef.current.signal.aborted) { addLog('[stop] Đã dừng parse.'); break; }
       const t = targets[i];
       setRows((p) => p.map((r) => (r.id === t.id ? { ...r, status: 'parsing' as RowStatus } : r)));
       try {
@@ -320,10 +321,10 @@ export default function BulkGenerator() {
             refLink: data.site?.refLink,
             finalUrl: data.site?.finalUrl || data.site?.url,
           } : r)));
-          addLog(`✅ ${t.domain} — brand=${data.site?.brand || '?'}, sitelinks=${data.site?.sitelinks?.length ?? 0}`);
+          addLog(`[ok] ${t.domain} — brand=${data.site?.brand || '?'}, sitelinks=${data.site?.sitelinks?.length ?? 0}`);
         } else {
           setRows((p) => p.map((r) => (r.id === t.id ? { ...r, status: 'error' as RowStatus, error: data.error } : r)));
-          addLog(`❌ ${t.domain}: ${data.error}`);
+          addLog(`[err] ${t.domain}: ${data.error}`);
         }
       } catch (err) {
         const msg = (err as Error).message;
@@ -346,7 +347,7 @@ export default function BulkGenerator() {
     setDownloadUrl(null);
     abortRef.current = new AbortController();
     setRows((p) => p.map((r) => (targets.some((t) => t.id === r.id) ? { ...r, status: 'generating' as RowStatus, error: undefined } : r)));
-    addLog(`🤖 Generate ${targets.length} domain qua ${model}...`);
+    addLog(`[run] Generate ${targets.length} domain qua ${model}...`);
 
     // Build per-domain override map từ row.override
     const perDomainOverride: Record<string, RowOverride & { devices?: string }> = {};
@@ -434,11 +435,11 @@ export default function BulkGenerator() {
         refLink: typeof ev.refLink === 'string' ? ev.refLink : r.refLink,
         finalUrl: typeof ev.finalUrl === 'string' ? ev.finalUrl : r.finalUrl,
       } : r)));
-      addLog(`✅ ${ev.filename} (${(Number(ev.size) / 1024).toFixed(1)} KB) — ${evCounts?.headlines || 0}H · ${evCounts?.descriptions || 0}D · ${evCounts?.callouts || 0}C · ${evCounts?.keywords || 0}K`);
+      addLog(`[ok] ${ev.filename} (${(Number(ev.size) / 1024).toFixed(1)} KB) — ${evCounts?.headlines || 0}H · ${evCounts?.descriptions || 0}D · ${evCounts?.callouts || 0}C · ${evCounts?.keywords || 0}K`);
     } else if (ev.type === 'failed') {
       const domain = String(ev.domain || '');
       setRows((p) => p.map((r) => (r.domain === domain ? { ...r, status: 'error', error: String(ev.error || '') } : r)));
-      addLog(`❌ ${ev.domain}: ${ev.error}`);
+      addLog(`[err] ${ev.domain}: ${ev.error}`);
     } else if (ev.type === 'done') {
       addLog(`Done. Zipped: ${ev.zipped}${ev.zipError ? ` (${ev.zipError})` : ''}`);
       if (ev.zipped && typeof ev.zipBase64 === 'string' && typeof ev.zipName === 'string') {
@@ -456,7 +457,7 @@ export default function BulkGenerator() {
     abortRef.current?.abort();
     setParsing(false);
     setGenerating(false);
-    addLog('⏹ Đã dừng.');
+    addLog('[stop] Đã dừng.');
   }
 
   function regenerateErrors() {
@@ -489,7 +490,7 @@ export default function BulkGenerator() {
           refLink: data.site?.refLink,
           finalUrl: data.site?.finalUrl || data.site?.url,
         } : r)));
-        addLog(`✅ Parse ${t.domain}: brand=${data.site?.brand || '?'}`);
+        addLog(`[ok] Parse ${t.domain}: brand=${data.site?.brand || '?'}`);
       } else {
         setRows((p) => p.map((r) => (r.id === rowId ? { ...r, status: 'error' as RowStatus, error: data.error } : r)));
       }
@@ -520,7 +521,7 @@ export default function BulkGenerator() {
   return (
     <div style={pageWrap}>
       <div style={topRow}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>🎯 Bulk Campaign Generator</h1>
+        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8 }}><Icon name="target" size={22} /> Bulk Campaign Generator</h1>
         <span style={muted}>Port từ LuckyAds — 5 template × 29 currency × AI · Yêu cầu Gemini/OpenAI key (Settings → AI Keys)</span>
       </div>
 
@@ -571,7 +572,7 @@ export default function BulkGenerator() {
           <Field label={`Budget (trống → ${currency} ${suggestedBudget})`}>
             <div style={{ display: 'flex', gap: 6 }}>
               <input value={budget} onChange={(e) => setBudget(e.target.value)} placeholder={suggestedBudget} style={{ ...inp, flex: 1 }} />
-              <button type="button" onClick={applyCurrencyBudget} style={btnSm} title="Lấy budget mặc định theo currency">↻</button>
+              <button type="button" onClick={applyCurrencyBudget} style={btnSm} title="Lấy budget mặc định theo currency"><Icon name="refresh" size={14} /></button>
             </div>
           </Field>
         </div>
@@ -608,7 +609,7 @@ export default function BulkGenerator() {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 12 }}>
           <label style={checkLabel}><input type="checkbox" checked={includeHeadlinePositions} onChange={(e) => setIncludeHeadlinePositions(e.target.checked)} /> Thêm 3 cột Headline Position 1/2/3</label>
           <label style={checkLabel}><input type="checkbox" checked={includeSamples} onChange={(e) => setIncludeSamples(e.target.checked)} /> Kèm 3–5 headlines mẫu</label>
-          <button type="button" onClick={() => setSamplesOpen(true)} style={{ ...btnSm, ...btnLink }}>✎ Sửa mẫu (Physical/SaaS)</button>
+          <button type="button" onClick={() => setSamplesOpen(true)} style={{ ...btnSm, ...btnLink, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="edit" size={12} /> Sửa mẫu (Physical/SaaS)</button>
           <label style={checkLabel}><input type="checkbox" checked={negatives} onChange={(e) => setNegatives(e.target.checked)} /> Kèm Negative keywords</label>
           <label style={checkLabel}><input type="checkbox" checked={autoDownload} onChange={(e) => setAutoDownload(e.target.checked)} /> Tự tải zip khi xong</label>
         </div>
@@ -629,20 +630,24 @@ export default function BulkGenerator() {
       </div>
 
       <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-        <span style={muted}>{selectedCount} / {rows.length} domain đã chọn · ✅ {doneCount} · ❌ {errorCount}</span>
+        <span style={{ ...muted, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          {selectedCount} / {rows.length} domain đã chọn ·
+          <Icon name="check_circle" size={14} /> {doneCount} ·
+          <Icon name="cancel" size={14} /> {errorCount}
+        </span>
         <span style={{ flex: 1 }} />
-        <button type="button" onClick={parseSelected} disabled={parsing || generating || !selectedCount} style={btn}>🔍 Parse site</button>
-        <button type="button" onClick={() => generateSelected()} disabled={parsing || generating || !selectedCount} style={btnPrimary}>🤖 Tạo content AI</button>
-        {(parsing || generating) && <button type="button" onClick={cancel} style={btnDanger}>⏹ Dừng</button>}
-        <button type="button" onClick={regenerateErrors} disabled={parsing || generating || !errorCount} style={btn}>↻ Tạo lại lỗi ({errorCount})</button>
+        <button type="button" onClick={parseSelected} disabled={parsing || generating || !selectedCount} style={btnInline(btn)}><Icon name="search" size={14} /> Parse site</button>
+        <button type="button" onClick={() => generateSelected()} disabled={parsing || generating || !selectedCount} style={btnInline(btnPrimary)}><Icon name="smart_toy" size={14} /> Tạo content AI</button>
+        {(parsing || generating) && <button type="button" onClick={cancel} style={btnInline(btnDanger)}><Icon name="stop" size={14} /> Dừng</button>}
+        <button type="button" onClick={regenerateErrors} disabled={parsing || generating || !errorCount} style={btnInline(btn)}><Icon name="refresh" size={14} /> Tạo lại lỗi ({errorCount})</button>
         <button type="button" onClick={removeSelected} disabled={!selectedCount} style={btnDanger}>Xóa đã chọn</button>
         {downloadUrl && (
-          <a ref={autoDownloadRef} href={downloadUrl} download={downloadName} style={{ ...btnPrimary, textDecoration: 'none' }}>📦 Tải zip ({downloadName})</a>
+          <a ref={autoDownloadRef} href={downloadUrl} download={downloadName} style={{ ...btnPrimary, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="download" size={14} /> Tải zip ({downloadName})</a>
         )}
       </div>
 
       {parsing && <ProgressBar label="Đang parse site..." done={parseProgress.done} total={parseProgress.total} color="var(--badge-warn-bg)" />}
-      {generating && <ProgressBar label="🤖 Đang tạo content AI..." done={genProgress.done} total={genProgress.total} color="var(--action-primary-bg)" />}
+      {generating && <ProgressBar label="Đang tạo content AI..." done={genProgress.done} total={genProgress.total} color="var(--action-primary-bg)" iconName="smart_toy" />}
 
       <div style={panel}>
         <div style={sectionTitle}>Danh sách domain ({rows.length})</div>
@@ -722,12 +727,12 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function ProgressBar({ label, done, total, color }: { label: string; done: number; total: number; color: string }) {
+function ProgressBar({ label, done, total, color, iconName }: { label: string; done: number; total: number; color: string; iconName?: 'smart_toy' | 'search' }) {
   const pct = total ? Math.round((done / total) * 100) : 0;
   return (
     <div style={panel}>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
-        <strong>{label}</strong>
+        <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>{iconName && <Icon name={iconName} size={14} />}{label}</strong>
         <span style={muted}>{done}/{total} · {pct}%</span>
       </div>
       <div style={{ height: 8, background: 'var(--surface-raised)', borderRadius: 4, overflow: 'hidden' }}>
@@ -737,17 +742,22 @@ function ProgressBar({ label, done, total, color }: { label: string; done: numbe
   );
 }
 
+type StatusIcon = 'search' | 'article' | 'smart_toy' | 'check_circle' | 'cancel' | null;
 function StatusBadge({ status, error }: { status: RowStatus; error?: string }) {
-  const map: Record<RowStatus, { label: string; bg: string; fg: string }> = {
-    idle: { label: 'Chờ', bg: 'var(--surface-raised)', fg: 'var(--text-primary)' },
-    parsing: { label: '🔍 Parsing', bg: 'var(--status-warn-bg)', fg: 'var(--status-warn-fg)' },
-    parsed: { label: '📄 Parsed', bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)' },
-    generating: { label: '🤖 Generating', bg: 'var(--action-quiet-bg)', fg: 'var(--action-quiet-fg)' },
-    done: { label: '✅ Done', bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)' },
-    error: { label: '❌ Error', bg: 'var(--status-bad-bg)', fg: 'var(--status-bad-fg)' },
+  const map: Record<RowStatus, { label: string; bg: string; fg: string; icon: StatusIcon }> = {
+    idle:       { label: 'Chờ',        bg: 'var(--surface-raised)',   fg: 'var(--text-primary)',      icon: null },
+    parsing:    { label: 'Parsing',    bg: 'var(--status-warn-bg)',   fg: 'var(--status-warn-fg)',    icon: 'search' },
+    parsed:     { label: 'Parsed',     bg: 'var(--status-good-bg)',   fg: 'var(--status-good-fg)',    icon: 'article' },
+    generating: { label: 'Generating', bg: 'var(--action-quiet-bg)',  fg: 'var(--action-quiet-fg)',   icon: 'smart_toy' },
+    done:       { label: 'Done',       bg: 'var(--status-good-bg)',   fg: 'var(--status-good-fg)',    icon: 'check_circle' },
+    error:      { label: 'Error',      bg: 'var(--status-bad-bg)',    fg: 'var(--status-bad-fg)',     icon: 'cancel' },
   };
   const s = map[status];
-  return <span title={error} style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{s.label}</span>;
+  return (
+    <span title={error} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>
+      {s.icon && <Icon name={s.icon} size={12} />} {s.label}
+    </span>
+  );
 }
 
 const TYPE_SHORT_LABEL: Record<string, string> = {
@@ -844,8 +854,8 @@ function DomainRowLine({
               <strong>{counts.headlines}</strong>H · <strong>{counts.descriptions}</strong>D · <strong>{counts.callouts}</strong>C · <strong>{counts.keywords}</strong>K
             </span>
             {warningCount > 0 && (
-              <span title={row.warnings?.join('\n')} style={{ padding: '1px 6px', background: 'var(--status-warn-bg)', color: 'var(--status-warn-fg)', borderRadius: 3, fontSize: 10, fontWeight: 700 }}>
-                ⚠ {warningCount}
+              <span title={row.warnings?.join('\n')} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, padding: '1px 6px', background: 'var(--status-warn-bg)', color: 'var(--status-warn-fg)', borderRadius: 3, fontSize: 10, fontWeight: 700 }}>
+                <Icon name="warning" size={10} /> {warningCount}
               </span>
             )}
           </div>
@@ -858,7 +868,7 @@ function DomainRowLine({
         <button type="button" onClick={onParse} title="Parse site (this row)" style={miniBtn}>Parse</button>
         <button type="button" onClick={onGenerate} title="Tạo AI (this row)" style={miniBtnPrimary}>AI</button>
         <button type="button" onClick={onRegen} disabled={row.status !== 'error'} title="Retry lỗi" style={miniBtnWarn}>!</button>
-        <button type="button" onClick={onDelete} title="Xóa" style={miniBtnDanger}>✕</button>
+        <button type="button" onClick={onDelete} title="Xóa" style={miniBtnDanger}><Icon name="close" size={11} /></button>
       </td>
     </tr>
   );
@@ -892,7 +902,7 @@ function EditModal({ row, onClose, onSaveOverride }: { row: DomainRow; onClose: 
       <div style={modalBox} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
           <h3 style={{ margin: 0 }}>{row.domain}</h3>
-          <button type="button" onClick={onClose} style={btnSm}>✕</button>
+          <button type="button" onClick={onClose} style={btnSm}><Icon name="close" size={12} /></button>
         </div>
         {row.site && (
           <>
@@ -983,7 +993,7 @@ function EditModal({ row, onClose, onSaveOverride }: { row: DomainRow; onClose: 
         </div>
         <div style={{ display: 'flex', gap: 8, marginTop: 14, justifyContent: 'flex-end' }}>
           <button type="button" onClick={reset} style={btn}>Reset overrides</button>
-          <button type="button" onClick={save} disabled={!dirty} style={dirty ? btnPrimary : { ...btnPrimary, opacity: 0.5, cursor: 'not-allowed' }}>💾 Lưu override</button>
+          <button type="button" onClick={save} disabled={!dirty} style={{ ...(dirty ? btnPrimary : { ...btnPrimary, opacity: 0.5, cursor: 'not-allowed' }), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="save" size={14} /> Lưu override</button>
         </div>
       </div>
     </div>
@@ -1009,7 +1019,7 @@ function SamplesModal({
       <div style={{ ...modalBox, maxWidth: 720 }} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
           <h3 style={{ margin: 0 }}>Sample headlines</h3>
-          <button type="button" onClick={onClose} style={btnSm}>✕</button>
+          <button type="button" onClick={onClose} style={btnSm}><Icon name="close" size={12} /></button>
         </div>
         <div style={{ display: 'flex', gap: 4, marginBottom: 12 }}>
           <button type="button" onClick={() => setTab('physical')} style={{ ...btn, background: tab === 'physical' ? 'var(--action-primary-bg)' : 'var(--surface-raised)', color: tab === 'physical' ? 'var(--action-primary-fg)' : 'var(--text-primary)' }}>PHYSICAL PRODUCT</button>
@@ -1024,19 +1034,20 @@ function SamplesModal({
           style={{ ...inp, fontFamily: 'monospace', fontSize: 13 }}
         />
         {invalid.length > 0 && (
-          <div style={{ background: 'var(--status-bad-bg)', color: 'var(--status-bad-fg)', padding: 8, borderRadius: 4, marginTop: 8, fontSize: 12 }}>
-            ⚠ {invalid.length} dòng vượt 30 ký tự — sẽ bị cắt khi gen.
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--status-bad-bg)', color: 'var(--status-bad-fg)', padding: 8, borderRadius: 4, marginTop: 8, fontSize: 12 }}>
+            <Icon name="warning" size={14} /> {invalid.length} dòng vượt 30 ký tự — sẽ bị cắt khi gen.
           </div>
         )}
         <div style={{ display: 'flex', gap: 8, marginTop: 12, justifyContent: 'flex-end' }}>
           <button type="button" onClick={() => setLocal(DEFAULT_SAMPLES)} style={btn}>Khôi phục mặc định</button>
-          <button type="button" onClick={() => onSave(local)} style={btnPrimary}>💾 Lưu</button>
+          <button type="button" onClick={() => onSave(local)} style={{ ...btnPrimary, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="save" size={14} /> Lưu</button>
         </div>
       </div>
     </div>
   );
 }
 
+const btnInline = (base: React.CSSProperties): React.CSSProperties => ({ ...base, display: 'inline-flex', alignItems: 'center', gap: 4 });
 const pageWrap: React.CSSProperties = { padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 };
 const topRow: React.CSSProperties = { display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' };
 const panel: React.CSSProperties = { background: 'var(--surface-panel)', border: '1px solid var(--border-decorative)', borderRadius: 8, padding: 16 };

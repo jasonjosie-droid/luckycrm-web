@@ -1,6 +1,6 @@
 // IA/N1b-2 (2026-08-12) · Tab 1 · Cockpit
 //
-// 🟥 Ràng buộc §4.5b:
+// [HARD] Ràng buộc §4.5b:
 //   · Nhúng CÙNG <OfferCockpitView> mà /campaigns/overview dùng (KHÔNG chép).
 //   · showBadgeWt=FALSE ⇒ 0 badge W** trên UI (guard b canh — KHÔNG có literal
 //     `wt=` trong file này). Luật 20 + 25 (mã widget là meta-text kỹ thuật).
@@ -32,7 +32,7 @@ export async function CockpitTab({
   workspaceIds,
   searchParamsSource,
 }: CockpitTabProps) {
-  // 🟥 EMPTY-STATE — điều kiện DỮ LIỆU: offer có 0 CID gán (§4.5b + §4.1 tab
+  // [HARD] EMPTY-STATE — điều kiện DỮ LIỆU: offer có 0 CID gán (§4.5b + §4.1 tab
   // "Nghiên cứu"). Đếm SQL: COUNT(GoogleAdsAccount WHERE affiliateOfferId IN
   // (offer + con của offer)) = 0. Guard (d) canh: mutation dùng
   // `offer.status === 'RUNNING'` phải ĐỎ.

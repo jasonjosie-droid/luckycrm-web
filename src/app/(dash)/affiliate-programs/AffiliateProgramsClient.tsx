@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { safeHttpUrl } from '@/lib/url-safety';
+import { Icon } from '@/components/shell/icons';
 
 type Platform = 'rewardful' | 'goaffpro' | 'uppromote';
 type View = 'programs' | 'candidates' | 'history';
@@ -115,7 +116,7 @@ export default function AffiliateProgramsClient() {
     setProgress({ done: 0, total: 0 });
     setLogs([]);
     abortRef.current = new AbortController();
-    addLog(`▶ Trigger crawl ${platform} (mode=${mode})...`);
+    addLog(`[run] Trigger crawl ${platform} (mode=${mode})...`);
     try {
       const p = new URLSearchParams();
       p.set('limit', limit);
@@ -129,7 +130,7 @@ export default function AffiliateProgramsClient() {
       }
       const res = await fetch(`/api/crawl/${platform}?${p}`, { signal: abortRef.current.signal });
       if (!res.ok || !res.body) {
-        if (res.status === 409) { addLog('❌ Đang có job chạy — chờ hoặc cancel job hiện tại.'); }
+        if (res.status === 409) { addLog('[err] Đang có job chạy — chờ hoặc cancel job hiện tại.'); }
         else addLog(`HTTP ${res.status}`);
         setCrawling(false); return;
       }
@@ -149,7 +150,7 @@ export default function AffiliateProgramsClient() {
             if (ev.type === 'status') addLog(String(ev.message));
             else if (ev.type === 'progress') setProgress({ done: Number(ev.done) || 0, total: Number(ev.total) || 0 });
             else if (ev.type === 'program') addLog(`+ ${ev.name}`);
-            else if (ev.type === 'done') addLog(`✅ Done. Found=${ev.total} · New=${ev.created} · Updated=${ev.updated} · Dead=${ev.dead}`);
+            else if (ev.type === 'done') addLog(`[ok] Done. Found=${ev.total} · New=${ev.created} · Updated=${ev.updated} · Dead=${ev.dead}`);
             else if (ev.type === 'error') addLog(`ERROR: ${ev.message}`);
           } catch { /* skip */ }
         }
@@ -184,7 +185,7 @@ export default function AffiliateProgramsClient() {
       body: JSON.stringify({ domains, source: 'affiliate' }),
     });
     const data = await res.json();
-    alert(data.ok ? `✅ ${data.created.length} sang SpyHub (${data.skipped.length} skipped).` : `Error: ${data.error}`);
+    alert(data.ok ? `${data.created.length} sang SpyHub (${data.skipped.length} skipped).` : `Error: ${data.error}`);
   }
 
   async function deletePlatform() {
@@ -192,7 +193,7 @@ export default function AffiliateProgramsClient() {
     if (!confirm(`Chắc chắn xoá ${counts[platform] || 0} programs?`)) return;
     const res = await fetch(`/api/affiliate-programs?platform=${platform}`, { method: 'DELETE' });
     const data = await res.json();
-    alert(`✅ Deleted ${data.deleted} programs của ${platform}.`);
+    alert(`Deleted ${data.deleted} programs của ${platform}.`);
     loadPrograms();
   }
   async function deleteAll() {
@@ -200,7 +201,7 @@ export default function AffiliateProgramsClient() {
     if (!confirm('Chắc chắn? Không thể hoàn tác.')) return;
     const res = await fetch('/api/affiliate-programs?all=1', { method: 'DELETE' });
     const data = await res.json();
-    alert(`✅ Deleted ${data.deleted} programs.`);
+    alert(`Deleted ${data.deleted} programs.`);
     loadPrograms();
   }
 
@@ -218,7 +219,7 @@ export default function AffiliateProgramsClient() {
   return (
     <div style={{ padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>🤝 Affiliate Programs</h1>
+        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8 }}><Icon name="handshake" size={22} /> Affiliate Programs</h1>
         <span style={muted}>Rewardful + GoAffPro + UpPromote discovery · Port LuckyAds affiliateModule</span>
       </div>
 
@@ -242,8 +243,8 @@ export default function AffiliateProgramsClient() {
             <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--status-good-fg)' }}>{platform.toUpperCase()} CRAWLER</div>
             <div style={muted}>{currentPlatform?.hint}</div>
           </div>
-          <button type="button" onClick={startCrawl} disabled={crawling} style={btnPrimary}>▶ START CRAWL</button>
-          {crawling && <button type="button" onClick={cancel} style={btnDanger}>⏹ STOP</button>}
+          <button type="button" onClick={startCrawl} disabled={crawling} style={{ ...btnPrimary, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="play_arrow" size={14} /> START CRAWL</button>
+          {crawling && <button type="button" onClick={cancel} style={{ ...btnDanger, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="stop" size={14} /> STOP</button>}
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
           <Field label="Mode">
@@ -319,10 +320,10 @@ export default function AffiliateProgramsClient() {
               </select>
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search programs..." style={{ ...inp, flex: 1, minWidth: 200 }} />
               <span style={{ flex: 1 }} />
-              <button type="button" onClick={sendToSpyHub} disabled={!selected.size} style={btn}>📌 SpyHub ({selected.size})</button>
-              <Link href={trafficHref} style={selected.size ? btnPrimary : btnDisabled}>📊 Traffic</Link>
-              <Link href={bulkCampaignHref} style={selected.size ? btnPrimary : btnDisabled}>🚀 Bulk Campaign</Link>
-              <Link href={createProjectHref} style={selected.size ? btnPrimary : btnDisabled}>＋ Tạo dự án</Link>
+              <button type="button" onClick={sendToSpyHub} disabled={!selected.size} style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="push_pin" size={13} /> SpyHub ({selected.size})</button>
+              <Link href={trafficHref} style={{ ...(selected.size ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="trending_up" size={13} /> Traffic</Link>
+              <Link href={bulkCampaignHref} style={{ ...(selected.size ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="rocket_launch" size={13} /> Bulk Campaign</Link>
+              <Link href={createProjectHref} style={{ ...(selected.size ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="add_circle" size={13} /> Tạo dự án</Link>
             </div>
 
             <table style={tableStyle}>

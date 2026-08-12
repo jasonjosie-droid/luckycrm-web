@@ -7,7 +7,7 @@
 //   · Bảng campaign của CID thuộc offer — luật §4.4:
 //     - dùng latestMetricPerCampaign (CẤM SUM chéo ngày)
 //     - GIỮ đủ 12 cột (guard f canh)
-//     - Nút "⬇ Export CSV" → /api/export/campaigns (luật 22 — bê nguyên nút
+//     - Nút "Export CSV" → /api/export/campaigns (luật 22 — bê nguyên nút
 //       không mất entry-point)
 //     - KHÔNG hiện hoa hồng · per-click null → '—' KHÔNG '0'
 
@@ -17,6 +17,7 @@ import { visibleAccountsFilter } from '@/lib/access';
 import { latestMetricPerCampaign } from '@/lib/analytics/campaign-metric-latest';
 import { num } from '@/lib/dashboard/compute-metrics';
 import { fmtCount } from '@/components/cockpit/CockpitPrimitives';
+import { Icon } from '@/components/shell/icons';
 
 export type AdsTabProps = {
   offerId: number;
@@ -68,7 +69,7 @@ async function loadCampaignsFull(
   if (accountIds.length === 0) return [];
 
   // Song song: Campaign metadata + latest-per-campaign metric.
-  // 🟥 §4.4: dùng latestMetricPerCampaign (CẤM SUM chéo ngày —
+  // [HARD] §4.4: dùng latestMetricPerCampaign (CẤM SUM chéo ngày —
   // campaign-daily-metric-is-snapshot).
   const [campaigns, metricRowsRaw] = await Promise.all([
     prisma.campaign.findMany({
@@ -98,7 +99,7 @@ async function loadCampaignsFull(
   return campaigns.map((c) => {
     const acc = accById.get(c.accountId);
     const m = byCampaign.get(c.id);
-    // 🟥 null-preserving (CANON §4b): "—" khi không có metric, KHÔNG bịa 0.
+    // [HARD] null-preserving (CANON §4b): "—" khi không có metric, KHÔNG bịa 0.
     const clicks = m?.clicks ?? null;
     const impressions = m?.impressions ?? null;
     const costCumulative = m ? num(m.cost) : null;
@@ -231,13 +232,13 @@ export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session }: 
               Chi tiêu đọc <code>latestMetricPerCampaign</code> · KHÔNG SUM chéo ngày · KHÔNG hoa hồng ở cấp campaign.
             </div>
           </div>
-          {/* 🟥 luật 22 · Export CSV bê nguyên từ /campaigns/page.tsx:25 */}
+          {/* [HARD] luật 22 · Export CSV bê nguyên từ /campaigns/page.tsx:25 */}
           <a
             href="/api/export/campaigns"
             className="lp-btn"
-            style={{ padding: '4px 10px', fontSize: 12 }}
+            style={{ padding: '4px 10px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4 }}
           >
-            ⬇ Export CSV
+            <Icon name="download" size={12} /> Export CSV
           </a>
         </header>
         <div className="overflow-x-auto">

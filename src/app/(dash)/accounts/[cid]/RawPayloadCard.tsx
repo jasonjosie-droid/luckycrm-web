@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { Icon } from '@/components/shell/icons';
 
 // v1.0.113 — Raw payload viewer for the extRaw JSONB column.
 // Purpose: debug field mismatches + expose fields ext sent that aren't
@@ -60,7 +61,7 @@ export default function RawPayloadCard({
           {extRawVersion && <span className="text-xs font-mono muted">v {extRawVersion}</span>}
           {extRawAt && <span className="text-xs muted">· sync {new Date(extRawAt).toLocaleString('vi-VN')}</span>}
         </div>
-        <span className="text-xs muted">{open ? '▾' : '▸'}</span>
+        <span className="text-xs muted inline-flex"><Icon name={open ? 'expand_more' : 'chevron_right'} size={11} /></span>
       </button>
       {open && (
         <div className="p-4">

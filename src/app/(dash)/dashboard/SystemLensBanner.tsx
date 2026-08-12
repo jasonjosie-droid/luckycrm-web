@@ -33,7 +33,7 @@ export default function SystemLensBanner({ workspaceCount }: { workspaceCount: n
       aria-live="polite"
       className="bg-status-bad-bg border-b border-status-bad-line text-status-bad-fg text-xs px-4 py-1.5 flex flex-wrap items-center gap-2"
     >
-      <span aria-hidden>🔴</span>
+      <span aria-hidden className="inline-block w-2 h-2 rounded-full bg-badge-bad" />
       <span className="font-semibold uppercase tracking-wide">Cross-workspace lens</span>
       <span className="opacity-80">· {workspaceCount} CID across workspaces · session logged</span>
       <button

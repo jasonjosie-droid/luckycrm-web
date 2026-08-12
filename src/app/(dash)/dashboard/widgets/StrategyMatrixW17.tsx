@@ -3,6 +3,7 @@
 // hides itself in that case.
 
 import type { StrategyMatrixBlock } from '@/lib/dashboard/types';
+import { Icon } from '@/components/shell/icons';
 
 function cellClass(roi: number): string {
   if (roi >= 2.5) return 'bg-status-good-bg text-status-good-fg font-bold';
@@ -21,7 +22,7 @@ export default function StrategyMatrixW17({ matrix }: { matrix: StrategyMatrixBl
         className="bg-surface-panel border border-decorative rounded-xl p-4 mb-4"
       >
         <h2 id="w17-title" className="text-sm font-semibold text-primary mb-2">
-          <span aria-hidden>🎯</span> Scale-Ngang · Strategy Winners
+          <Icon name="target" size={14} className="inline-block mr-1.5 align-[-2px]" /> Scale-Ngang · Strategy Winners
         </h2>
         <div className="text-sm text-secondary italic">
           Chưa đủ dữ liệu để dựng heatmap ({matrix.dataAvailability.totalCampaignsWithProfile} offer có setupProfile).
@@ -38,12 +39,12 @@ export default function StrategyMatrixW17({ matrix }: { matrix: StrategyMatrixBl
     >
       <header className="flex justify-between items-center gap-2 flex-wrap mb-3">
         <h2 id="w17-title" className="text-sm font-semibold text-primary">
-          <span aria-hidden>🎯</span> Scale-Ngang · Strategy Winners
+          <Icon name="target" size={14} className="inline-block mr-1.5 align-[-2px]" /> Scale-Ngang · Strategy Winners
         </h2>
         <span className="text-[11px] text-secondary">bidStrategy × audience → ROI-1 heatmap</span>
       </header>
       <div className="mb-3 p-3 bg-surface-raised rounded-md text-xs text-secondary">
-        <b>💡 Cách đọc:</b> Ô xanh đậm = ROI cao. Clone setup combo win cho ref tiếp theo, giảm test mù.
+        <span className="inline-flex items-center gap-1"><Icon name="lightbulb" size={12} /><b>Cách đọc:</b></span> Ô xanh đậm = ROI cao. Clone setup combo win cho ref tiếp theo, giảm test mù.
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-xs border-collapse min-w-[600px]">
@@ -84,7 +85,7 @@ export default function StrategyMatrixW17({ matrix }: { matrix: StrategyMatrixBl
           {matrix.winners.map((w, i) => (
             <span key={`${w.strategy}-${w.audience}`}>
               {i > 0 && <span aria-hidden> · </span>}
-              {w.rank === 1 ? '🥇' : w.rank === 2 ? '🥈' : '🥉'}{' '}
+              <span className="font-mono text-status-good-fg">#{w.rank}</span>{' '}
               <b className="text-status-good-fg">{w.strategy} × {w.audience}</b>{' '}
               <span className="tabular-nums">({w.roi.toFixed(2)}x)</span>
             </span>

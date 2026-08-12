@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Icon } from '@/components/shell/icons';
 import { useRouter } from 'next/navigation';
 
 // L2 fix (2026-08-03): basic a11y — aria-haspopup/expanded + Escape close.
@@ -42,7 +43,7 @@ export default function WorkspaceSwitcher({ activeId, activeName }: { activeId: 
   if (!activeId) {
     return (
       <button className="lp-btn" style={{ height: 28, padding: '0 10px', fontSize: 11 }} onClick={() => router.push('/workspaces')}>
-        ⚡ Setup workspace
+        Setup workspace
       </button>
     );
   }
@@ -59,7 +60,7 @@ export default function WorkspaceSwitcher({ activeId, activeName }: { activeId: 
       >
         <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: 999, background: '#16a34a' }} />
         <span style={{ maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{activeName}</span>
-        <span style={{ fontSize: 9, opacity: 0.6 }}>▾</span>
+        <span style={{ opacity: 0.6, display: "inline-flex" }}><Icon name="expand_more" size={10} /></span>
       </button>
       {open && (
         <>

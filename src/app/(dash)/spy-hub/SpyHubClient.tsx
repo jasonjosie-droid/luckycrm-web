@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Icon } from '@/components/shell/icons';
 
 type Tab = 'domains' | 'advertisers';
 type SortDir = 'asc' | 'desc';
@@ -140,7 +141,7 @@ export default function SpyHubClient() {
   return (
     <div style={{ padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>📌 SpyHub</h1>
+        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8 }}><Icon name="push_pin" size={22} /> SpyHub</h1>
         <span style={muted}>Central library — cross-link Ads Scanner ↔ Traffic ↔ Affiliate ↔ Bulk Campaign · Port LuckyAds libraryModule</span>
       </div>
 
@@ -179,9 +180,9 @@ export default function SpyHubClient() {
           <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
             <span style={muted}>{selectedIds.size} / {domains.length} selected · {total} total {sourceFilter !== 'all' ? `(source: ${sourceFilter})` : ''}</span>
             <span style={{ flex: 1 }} />
-            <Link href={trafficHref} style={selectedDomains.length ? btnPrimary : btnDisabled}>📊 Traffic ({selectedIds.size})</Link>
-            <Link href={bulkCampaignHref} style={selectedDomains.length ? btnPrimary : btnDisabled}>🚀 Bulk Campaign</Link>
-            <Link href={createProjectHref} style={selectedDomains.length ? btnPrimary : btnDisabled}>＋ Tạo dự án</Link>
+            <Link href={trafficHref} style={{ ...(selectedDomains.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="trending_up" size={13} /> Traffic ({selectedIds.size})</Link>
+            <Link href={bulkCampaignHref} style={{ ...(selectedDomains.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="rocket_launch" size={13} /> Bulk Campaign</Link>
+            <Link href={createProjectHref} style={{ ...(selectedDomains.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="add_circle" size={13} /> Tạo dự án</Link>
             <button type="button" onClick={deleteSelected} disabled={!selectedIds.size} style={btnDanger}>Xoá đã chọn</button>
             {sourceFilter !== 'all' && <button type="button" onClick={clearBySource} style={btnDanger}>Xoá source {sourceFilter}</button>}
             <button type="button" onClick={() => clearAll('domains')} disabled={!domains.length} style={btnDanger}>Xoá tất cả</button>
@@ -211,7 +212,7 @@ export default function SpyHubClient() {
                     <td style={td}><SourceBadge source={d.source} /></td>
                     <td style={{ ...td, fontSize: 12, color: 'var(--text-secondary)' }}>{d.notes || '—'}</td>
                     <td style={{ ...td, fontSize: 12, color: 'var(--text-secondary)' }}>{new Date(d.createdAt).toLocaleString('vi-VN')}</td>
-                    <td style={td}><button type="button" onClick={async () => { if (confirm('Xoá?')) { await fetch(`/api/spy-hub/domains?id=${d.id}`, { method: 'DELETE' }); loadDomains(); } }} style={btnSm}>✕</button></td>
+                    <td style={td}><button type="button" onClick={async () => { if (confirm('Xoá?')) { await fetch(`/api/spy-hub/domains?id=${d.id}`, { method: 'DELETE' }); loadDomains(); } }} style={btnSm}><Icon name="close" size={11} /></button></td>
                   </tr>
                 ))}
               </tbody>
@@ -226,7 +227,7 @@ export default function SpyHubClient() {
           <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
             <span style={muted}>{selectedIds.size} / {advertisers.length} selected · {total} total · Nhận từ Ads Scanner tab Advertisers</span>
             <span style={{ flex: 1 }} />
-            <Link href={rescanHref} style={selectedAdvertiserIds.length ? btnPrimary : btnDisabled}>🔁 Rescan ({selectedIds.size})</Link>
+            <Link href={rescanHref} style={{ ...(selectedAdvertiserIds.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="refresh" size={13} /> Rescan ({selectedIds.size})</Link>
             <button type="button" onClick={deleteSelected} disabled={!selectedIds.size} style={btnDanger}>Xoá đã chọn</button>
             <button type="button" onClick={() => clearAll('advertisers')} disabled={!advertisers.length} style={btnDanger}>Xoá tất cả</button>
           </div>
@@ -255,7 +256,7 @@ export default function SpyHubClient() {
                     <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{a.advertiserId}</td>
                     <td style={td}>{a.country || '—'}</td>
                     <td style={{ ...td, fontSize: 12, color: 'var(--text-secondary)' }}>{new Date(a.createdAt).toLocaleString('vi-VN')}</td>
-                    <td style={td}><button type="button" onClick={async () => { if (confirm('Xoá?')) { await fetch(`/api/spy-hub/advertisers?id=${a.id}`, { method: 'DELETE' }); loadAdvertisers(); } }} style={btnSm}>✕</button></td>
+                    <td style={td}><button type="button" onClick={async () => { if (confirm('Xoá?')) { await fetch(`/api/spy-hub/advertisers?id=${a.id}`, { method: 'DELETE' }); loadAdvertisers(); } }} style={btnSm}><Icon name="close" size={11} /></button></td>
                   </tr>
                 ))}
               </tbody>

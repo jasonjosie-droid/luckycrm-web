@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Icon } from '@/components/shell/icons';
 
 type Token = { id: string; platform: string; label: string | null; active: boolean; preview: string; createdAt: string };
 
@@ -43,7 +44,7 @@ export default function TokensForm() {
 
   return (
     <div style={{ padding: 24, maxWidth: 900, margin: '0 auto', fontFamily: 'system-ui, sans-serif' }}>
-      <h1 style={{ fontSize: 24, marginBottom: 8 }}>🔐 Crawler Tokens</h1>
+      <h1 style={{ fontSize: 24, marginBottom: 8, display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name="lock" size={20} /> Crawler Tokens</h1>
       <p style={{ color: '#666', marginBottom: 24 }}>SYSTEM+OWNER thêm token authentication cho platform crawler cần auth (UpPromote Bearer). Encrypted AES-256-GCM at rest.</p>
 
       <div style={{ display: 'grid', gridTemplateColumns: '150px 1fr 200px 100px', gap: 8, alignItems: 'end', padding: 12, background: 'var(--surface-raised)', marginBottom: 20 }}>
@@ -83,7 +84,7 @@ export default function TokensForm() {
               </td>
               <td style={{ padding: 10, fontSize: 12, color: '#666' }}>{new Date(t.createdAt).toLocaleString()}</td>
               <td style={{ padding: 10 }}>
-                <button onClick={() => del(t.id)} style={{ background: '#c00', color: 'white', border: 0, padding: '4px 8px', cursor: 'pointer' }}>🗑</button>
+                <button onClick={() => del(t.id)} style={{ background: '#c00', color: 'white', border: 0, padding: '4px 8px', cursor: 'pointer' }}><Icon name="delete" size={12} /></button>
               </td>
             </tr>
           ))}

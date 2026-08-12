@@ -7,6 +7,7 @@
 // Cell drill via URL ?strategy=… & ?audience=… → CellDrillDrawer RSC.
 
 import Link from 'next/link';
+import { Icon } from '@/components/shell/icons';
 import { redirect } from 'next/navigation';
 import { getEffectiveRole, requireSession, hasAtLeast, type Role } from '@/lib/auth';
 import { recordRoleEscalation } from '@/lib/access-alert';
@@ -45,7 +46,7 @@ export default async function StrategyMatrixPage({ searchParams }: PgProps) {
     return (
       <div className="max-w-2xl mx-auto py-16 px-4">
         <div className="rounded-xl border border-status-bad-line bg-status-bad-bg p-8 text-center">
-          <div className="text-4xl mb-3">🔒</div>
+          <div className="flex justify-center mb-3 text-secondary"><Icon name="lock" size={36} /></div>
           <div className="text-lg font-semibold text-status-bad-fg mb-1">403 · Không đủ quyền</div>
           <p className="text-sm text-data-neg">
             Strategy Matrix chỉ dành cho LEADER trở lên. Nếu cần quyền, liên hệ Owner workspace.

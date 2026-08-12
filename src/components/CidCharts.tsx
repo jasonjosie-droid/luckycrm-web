@@ -1,6 +1,7 @@
 'use client';
 
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, BarChart, Bar, Legend, AreaChart, Area } from 'recharts';
+import { Icon } from '@/components/shell/icons';
 import { useCurrencyMode } from '@/lib/currency-mode';
 
 type DailyMetric = { date: string; clicks: number; impressions: number; cost: number };
@@ -89,7 +90,7 @@ export function BillingHistoryChart({ data }: { data: BillingSnap[] }) {
     <div style={{ width: '100%', height: 240 }}>
       {usd && usdMissing > 0 && (
         <div className="text-xs muted mb-1" style={{ color: '#dc2626' }}>
-          ⚠ {usdMissing}/{data.length} snapshots không có USD (pre-AU4 hoặc Wise fail) — sẽ hiện 0.
+          <Icon name="warning" size={13} className="inline-block align-[-2px] mr-1" /> {usdMissing}/{data.length} snapshots không có USD (pre-AU4 hoặc Wise fail) — sẽ hiện 0.
         </div>
       )}
       <ResponsiveContainer>

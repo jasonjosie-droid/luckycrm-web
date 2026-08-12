@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Icon } from '@/components/shell/icons';
 import { useRouter } from 'next/navigation';
 
 type Cfg = {
@@ -57,7 +58,7 @@ export default function TelegramClient({ initial, envConfigured }: { initial: Cf
     <>
       {envConfigured && (
         <div className="card-soft px-4 py-3 mb-4 text-sm">
-          ℹ️ Phát hiện <code>TELEGRAM_BOT_TOKEN</code> + <code>TELEGRAM_DEFAULT_CHAT_ID</code> trong env — config DEFAULT từ env sẽ luôn nhận alert song song với config DB bên dưới.
+          <Icon name="info" size={13} className="inline-block align-[-2px] mr-1" /> Phát hiện <code>TELEGRAM_BOT_TOKEN</code> + <code>TELEGRAM_DEFAULT_CHAT_ID</code> trong env — config DEFAULT từ env sẽ luôn nhận alert song song với config DB bên dưới.
         </div>
       )}
 
@@ -88,7 +89,7 @@ export default function TelegramClient({ initial, envConfigured }: { initial: Cf
                 <td>{c.kind}</td>
                 <td className="font-mono text-xs">{c.chatId}</td>
                 <td className="font-mono text-xs muted">{c.botTokenPreview}</td>
-                <td>{c.enabled ? '✓' : '—'}</td>
+                <td>{c.enabled ? <Icon name="check" size={12} /> : '—'}</td>
                 <td>
                   <div className="flex gap-1">
                     <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => test(c)}>Test</button>

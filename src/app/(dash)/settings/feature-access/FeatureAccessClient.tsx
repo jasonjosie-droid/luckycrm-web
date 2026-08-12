@@ -39,7 +39,7 @@ export default function FeatureAccessClient() {
     }).then((r) => r.json()).catch(() => ({ ok: false, error: 'network' }));
     setPending((p) => { const n = new Set(p); n.delete(cellId); return n; });
     if (!res.ok) {
-      setMsg('✗ ' + (res.error || 'failed'));
+      setMsg('Fail: ' + (res.error || 'failed'));
       // revert
       setWorkspaces((list) => list.map((w) => w.id !== ws.id ? w : {
         ...w,

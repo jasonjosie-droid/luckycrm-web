@@ -28,7 +28,24 @@ export type IconName =
   | 'webhook' | 'backup' | 'notifications' | 'settings' | 'extension'
   | 'send' | 'vpn_key' | 'lock' | 'devices' | 'inventory_2' | 'bug_report'
   // AppBar / DrawerNav / RailNav utility
-  | 'help' | 'menu' | 'search' | 'expand_more' | 'chevron_left' | 'chevron_right';
+  | 'help' | 'menu' | 'search' | 'expand_more' | 'chevron_left' | 'chevron_right'
+  // ── N6 sweep additions (D10) — DEMO_NOTES §1 + call-site derived ──────
+  // Tool body actions (Jason chốt 12/08 · DEMO_NOTES §1 Tool body)
+  | 'play_arrow' | 'stop' | 'save' | 'folder_open' | 'refresh' | 'delete'
+  | 'rocket_launch' | 'push_pin' | 'auto_awesome' | 'edit' | 'close'
+  | 'check_circle' | 'cancel' | 'filter_list' | 'check'
+  // Status / notification / emphasis
+  | 'warning' | 'info' | 'add_circle' | 'checklist' | 'do_not_disturb_on'
+  | 'arrow_forward' | 'expand_less' | 'sync' | 'celebration' | 'lightbulb'
+  | 'hourglass_top' | 'bolt' | 'power_settings_new' | 'verified_user'
+  | 'confirmation_number'
+  // Finance / money surface (cockpit + widget)
+  | 'attach_money' | 'credit_card' | 'card_giftcard' | 'trending_down'
+  // Data widgets / lists / files
+  | 'article' | 'folder' | 'person' | 'group_add' | 'science' | 'explore'
+  | 'favorite' | 'receipt' | 'smart_toy' | 'business' | 'access_time'
+  | 'download' | 'upload' | 'notification_important' | 'chat'
+  | 'insights' | 'flight' | 'wave' | 'money';
 
 const P: Record<IconName, React.ReactElement> = {
   // ── Section rails ──────────────────────────────────────────────────────
@@ -99,6 +116,68 @@ const P: Record<IconName, React.ReactElement> = {
   expand_more: <path d="m6 9 6 6 6-6"/>,
   chevron_left: <path d="m15 18-6-6 6-6"/>,
   chevron_right: <path d="m9 18 6-6-6-6"/>,
+
+  // ── N6 sweep additions (D10) ────────────────────────────────────────────
+  // Tool body actions
+  play_arrow: <path d="M8 5v14l11-7z"/>,
+  stop: <rect x="6" y="6" width="12" height="12" rx="1"/>,
+  save: (<><path d="M5 5h11l3 3v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 5v5h7V5"/><rect x="8" y="14" width="8" height="5"/></>),
+  folder_open: (<><path d="M3 6a1 1 0 0 1 1-1h5l2 3h9v2H3z"/><path d="M3 10h18l-2 9H5z"/></>),
+  refresh: (<><path d="M4 12a8 8 0 0 1 14-5.3"/><polyline points="18 3 18 8 13 8"/><path d="M20 12a8 8 0 0 1-14 5.3"/><polyline points="6 21 6 16 11 16"/></>),
+  delete: (<><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></>),
+  rocket_launch: (<><path d="M14 4c4 0 6 2 6 6l-3 3-6-6z"/><path d="M14 10c-3 3-6 5-8 5l-1 4 4-1c0-2 2-5 5-8z"/><circle cx="15" cy="9" r="1.3" fill="currentColor" stroke="none"/></>),
+  push_pin: (<><path d="M14 3 9 8H5l4 4-5 5 1 1 5-5 4 4v-4l5-5z"/></>),
+  auto_awesome: (<><path d="m12 3 1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></>),
+  edit: (<><path d="M4 20h4L20 8l-4-4L4 16z"/><path d="m14 6 4 4"/></>),
+  close: <path d="M6 6l12 12M18 6L6 18"/>,
+  check: <polyline points="4 12 10 18 20 6"/>,
+  check_circle: (<><circle cx="12" cy="12" r="9"/><polyline points="8 12 11 15 16 9"/></>),
+  cancel: (<><circle cx="12" cy="12" r="9"/><path d="m8 8 8 8M16 8l-8 8"/></>),
+  filter_list: <path d="M4 6h16M7 12h10M10 18h4"/>,
+
+  // Status / notification / emphasis
+  warning: (<><path d="M12 3 2 20h20z"/><line x1="12" y1="10" x2="12" y2="14"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></>),
+  info: (<><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></>),
+  add_circle: (<><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></>),
+  checklist: (<><polyline points="4 6 6 8 10 4"/><polyline points="4 13 6 15 10 11"/><polyline points="4 20 6 22 10 18"/><line x1="13" y1="6" x2="20" y2="6"/><line x1="13" y1="13" x2="20" y2="13"/><line x1="13" y1="20" x2="20" y2="20"/></>),
+  do_not_disturb_on: (<><circle cx="12" cy="12" r="9"/><line x1="7" y1="12" x2="17" y2="12"/></>),
+  arrow_forward: (<><line x1="4" y1="12" x2="20" y2="12"/><polyline points="14 6 20 12 14 18"/></>),
+  expand_less: <path d="m6 15 6-6 6 6"/>,
+  sync: (<><path d="M4 12a8 8 0 0 1 13-6"/><polyline points="17 3 17 7 13 7"/><path d="M20 12a8 8 0 0 1-13 6"/><polyline points="7 21 7 17 11 17"/></>),
+  celebration: (<><path d="m3 21 4-12 10 10z"/><path d="M13 3v3M18 5l-2 2M21 10h-3M18 15l-2-2"/></>),
+  lightbulb: (<><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 1 4 10c-1 1-1.5 2-1.5 3h-5c0-1-.5-2-1.5-3a6 6 0 0 1 4-10z"/></>),
+  hourglass_top: (<><path d="M6 3h12v3l-6 6 6 6v3H6v-3l6-6-6-6z"/><path d="M8 5h8v1L12 10 8 6z" fill="currentColor" stroke="none"/></>),
+  bolt: <path d="M13 3 4 14h6l-2 7 9-11h-6z"/>,
+  power_settings_new: (<><path d="M12 3v9"/><path d="M8 6a7 7 0 1 0 8 0"/></>),
+  verified_user: (<><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><polyline points="8 12 11 15 16 9"/></>),
+  confirmation_number: (<><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><line x1="10" y1="10" x2="10" y2="14"/><line x1="14" y1="10" x2="14" y2="14"/></>),
+
+  // Finance / money surface
+  attach_money: (<><line x1="12" y1="3" x2="12" y2="21"/><path d="M16 7h-5.5a2.5 2.5 0 0 0 0 5h3a2.5 2.5 0 0 1 0 5H8"/></>),
+  credit_card: (<><rect x="3" y="6" width="18" height="12" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="7" y1="15" x2="11" y2="15"/></>),
+  card_giftcard: (<><rect x="3" y="8" width="18" height="12" rx="1"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="12" y1="8" x2="12" y2="20"/><path d="M8 8c0-3 4-4 4-1 0-3 4-2 4 1"/></>),
+  trending_down: (<><polyline points="3 7 9 13 13 9 21 17"/><polyline points="15 17 21 17 21 11"/></>),
+
+  // Data / lists / files
+  article: (<><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="17" y2="13"/><line x1="7" y1="17" x2="13" y2="17"/></>),
+  folder: (<><path d="M3 6a1 1 0 0 1 1-1h5l2 3h9v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></>),
+  person: (<><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></>),
+  group_add: (<><circle cx="9" cy="9" r="3.5"/><path d="M2 20c0-3 3-5 7-5s7 2 7 5"/><line x1="18" y1="7" x2="18" y2="13"/><line x1="15" y1="10" x2="21" y2="10"/></>),
+  science: (<><path d="M9 3v6l-5 10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1L15 9V3"/><line x1="8" y1="3" x2="16" y2="3"/><line x1="6" y1="15" x2="18" y2="15"/></>),
+  explore: (<><circle cx="12" cy="12" r="9"/><path d="m8 16 3-6 5-2-3 6z"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></>),
+  favorite: <path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/>,
+  receipt: (<><path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5z"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></>),
+  smart_toy: (<><rect x="4" y="8" width="16" height="11" rx="2"/><path d="M12 4v4"/><circle cx="9" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1" fill="currentColor" stroke="none"/><line x1="9" y1="17" x2="15" y2="17"/></>),
+  business: (<><rect x="3" y="10" width="8" height="11"/><rect x="11" y="4" width="10" height="17"/><line x1="14" y1="8" x2="14" y2="8.01"/><line x1="18" y1="8" x2="18" y2="8.01"/><line x1="14" y1="13" x2="14" y2="13.01"/><line x1="18" y1="13" x2="18" y2="13.01"/></>),
+  access_time: (<><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></>),
+  download: (<><line x1="12" y1="4" x2="12" y2="16"/><polyline points="7 11 12 16 17 11"/><line x1="5" y1="20" x2="19" y2="20"/></>),
+  upload: (<><line x1="12" y1="20" x2="12" y2="8"/><polyline points="7 13 12 8 17 13"/><line x1="5" y1="4" x2="19" y2="4"/></>),
+  notification_important: (<><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="14.5" r="1" fill="currentColor" stroke="none"/></>),
+  chat: (<><path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4z"/></>),
+  insights: (<><polyline points="4 17 10 11 13 14 20 7"/><circle cx="4" cy="17" r="1.5" fill="currentColor" stroke="none"/><circle cx="10" cy="11" r="1.5" fill="currentColor" stroke="none"/><circle cx="13" cy="14" r="1.5" fill="currentColor" stroke="none"/><circle cx="20" cy="7" r="1.5" fill="currentColor" stroke="none"/></>),
+  flight: <path d="M3 12 12 3l2 2-4 5h5l3-3 2 2-3 3v5l-5-4-5 4-2-2 3-3z"/>,
+  wave: (<><path d="M3 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/><path d="M3 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/></>),
+  money: (<><rect x="3" y="7" width="18" height="10" rx="1"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v.01M18 14v.01"/></>),
 };
 
 export function Icon({ name, size = 20, ...rest }: { name: IconName; size?: number } & Omit<SVGProps<SVGSVGElement>, 'name'>) {

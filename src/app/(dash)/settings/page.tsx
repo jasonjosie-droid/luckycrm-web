@@ -1,67 +1,68 @@
 import Link from 'next/link';
 import { requireSession, hasAtLeast, getEffectiveRole } from '@/lib/auth';
+import { Icon, type IconName } from '@/components/shell/icons';
 
 export const dynamic = 'force-dynamic';
 
-type Card = { href: string; icon: string; label: string; description: string; minRole?: 'MANAGER' | 'ADMIN' | 'OWNER'; systemOnly?: boolean };
+type Card = { href: string; icon: IconName; label: string; description: string; minRole?: 'MANAGER' | 'ADMIN' | 'OWNER'; systemOnly?: boolean };
 
 const GROUPS: Array<{ title: string; cards: Card[] }> = [
   {
     title: 'Tổ chức',
     cards: [
-      { href: '/employees',   icon: '👥', label: 'Employees',   description: 'Tạo/sửa nhân sự + role + salary' },
-      { href: '/departments', icon: '🏢', label: 'Departments', description: 'Bộ phận + role default' },
-      { href: '/projects',    icon: '📦', label: 'Affiliate Offers', description: 'Vòng đời offer + ref + gán CID + hoa hồng' },
+      { href: '/employees',   icon: 'group',       label: 'Employees',   description: 'Tạo/sửa nhân sự + role + salary' },
+      { href: '/departments', icon: 'business',    label: 'Departments', description: 'Bộ phận + role default' },
+      { href: '/projects',    icon: 'handshake',   label: 'Affiliate Offers', description: 'Vòng đời offer + ref + gán CID + hoa hồng' },
     ],
   },
   {
     title: 'Quyền & user',
     cards: [
-      { href: '/users',       icon: '🔑', label: 'User accounts', description: 'Tài khoản đăng nhập + role', minRole: 'ADMIN' },
+      { href: '/users',       icon: 'admin_panel_settings', label: 'User accounts', description: 'Tài khoản đăng nhập + role', minRole: 'ADMIN' },
     ],
   },
   {
     title: 'Workflow',
     cards: [
-      { href: '/attendance',    icon: '🕐', label: 'Attendance',  description: 'Check-in/out + monthly grid' },
-      { href: '/payroll',       icon: '💰', label: 'Payroll',     description: 'Compute lương + approve + paid' },
-      { href: '/kpi',           icon: '🎯', label: 'KPI & goals', description: 'Performance + manager target' },
-      { href: '/gamification',  icon: '🏆', label: 'Gamification', description: 'XP, level, badge leaderboard' },
+      { href: '/attendance',    icon: 'event_available',          label: 'Attendance',  description: 'Check-in/out + monthly grid' },
+      { href: '/payroll',       icon: 'account_balance_wallet',   label: 'Payroll',     description: 'Compute lương + approve + paid' },
+      { href: '/kpi',           icon: 'target',                   label: 'KPI & goals', description: 'Performance + manager target' },
+      { href: '/gamification',  icon: 'emoji_events',             label: 'Gamification', description: 'XP, level, badge leaderboard' },
     ],
   },
   {
     title: 'Quan sát',
     cards: [
-      { href: '/dashboard',  icon: '📊', label: 'Dashboard',   description: 'Tổng quan + period comparison' },
-      { href: '/accounts',   icon: '📁', label: 'Accounts',    description: 'CID + filter + bulk + export' },
-      { href: '/alerts',     icon: '🚨', label: 'Alerts',      description: 'Engine 9 rule + Ack/Resolve' },
+      { href: '/dashboard',  icon: 'donut_small',            label: 'Dashboard',   description: 'Tổng quan + period comparison' },
+      { href: '/accounts',   icon: 'badge',                  label: 'Accounts',    description: 'CID + filter + bulk + export' },
+      { href: '/alerts',     icon: 'notification_important', label: 'Alerts',      description: 'Engine 9 rule + Ack/Resolve' },
     ],
   },
   {
     title: 'Tích hợp & dữ liệu',
     cards: [
-      { href: '/telegram',        icon: '✈️', label: 'Telegram',    description: 'Bot config + test', minRole: 'ADMIN' },
-      { href: '/import',          icon: '⬆️', label: 'Import JSON',  description: 'Manual import envelope' },
-      { href: '/extension-guide', icon: '🧩', label: 'Extension',    description: 'Hướng dẫn cài Lucky Player' },
+      { href: '/telegram',        icon: 'send',        label: 'Telegram',    description: 'Bot config + test', minRole: 'ADMIN' },
+      { href: '/import',          icon: 'file_upload', label: 'Import JSON',  description: 'Manual import envelope' },
+      { href: '/extension-guide', icon: 'extension',   label: 'Extension',    description: 'Hướng dẫn cài Lucky Player' },
     ],
   },
   {
     title: 'Audit & vận hành',
     cards: [
-      { href: '/audit-log', icon: '📜', label: 'Audit log',   description: 'Tracking mọi hành động', systemOnly: true },
-      { href: '/api/health', icon: '❤️', label: 'Healthcheck', description: 'DB + provider status (JSON)' },
+      { href: '/audit-log',  icon: 'description', label: 'Audit log',   description: 'Tracking mọi hành động', systemOnly: true },
+      { href: '/api/health', icon: 'favorite',    label: 'Healthcheck', description: 'DB + provider status (JSON)' },
     ],
   },
   {
     title: 'Tài nguyên chung',
     cards: [
-      { href: '/settings/mail-resources', icon: '📧', label: 'Mail Resources', description: 'Gmail + 2FA + label RBAC. Mọi role import được — view cascade upward theo dept.' },
+      { href: '/settings/mail-resources', icon: 'mail', label: 'Mail Resources', description: 'Gmail + 2FA + label RBAC. Mọi role import được — view cascade upward theo dept.' },
     ],
   },
   {
     title: 'SYSTEM',
     cards: [
-      { href: '/settings/debug-playbook', icon: '🧪', label: 'Debug Playbook', description: 'Full-flow fix/upgrade/debug mọi panel — KISS scope narrow', systemOnly: true },
+      { href: '/settings/debug-playbook', icon: 'science', label: 'Debug Playbook', description: 'Full-flow fix/upgrade/debug mọi panel — KISS scope narrow', systemOnly: true },
     ],
   },
 ];
@@ -84,7 +85,7 @@ export default async function SettingsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {g.cards.map((c) => (
               <Link key={c.href} href={c.href} className="card p-5 hover:opacity-95 flex items-start gap-4">
-                <div style={{ fontSize: 32, lineHeight: 1 }}>{c.icon}</div>
+                <div style={{ color: 'var(--text-secondary)' }}><Icon name={c.icon} size={28} /></div>
                 <div>
                   <div className="font-semibold">{c.label}</div>
                   <div className="text-xs muted mt-1">{c.description}</div>

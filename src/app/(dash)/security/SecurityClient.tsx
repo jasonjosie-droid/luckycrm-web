@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { relTime } from '@/lib/format';
+import { Icon } from '@/components/shell/icons';
 
 type Attempt = { id: number; ip: string | null; userAgent: string | null; success: boolean; reason: string | null; createdAt: string };
 
@@ -74,7 +75,7 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
             <h2 className="font-semibold mb-1">Two-factor authentication (TOTP)</h2>
             {props.totpEnabled ? (
               <div className="text-sm">
-                <span className="font-semibold" style={{ color: 'var(--data-pos)' }}>✓ Đã bật</span>
+                <span className="font-semibold inline-flex items-center gap-1" style={{ color: 'var(--data-pos)' }}><Icon name="check" size={13} /> Đã bật</span>
                 <span className="muted"> · từ {props.totpEnabledAt ? new Date(props.totpEnabledAt).toLocaleString('vi-VN') : '?'}</span>
                 <div className="text-xs muted mt-1">Backup codes còn lại: <span className="font-mono font-semibold">{props.backupRemaining}/10</span></div>
               </div>
@@ -116,7 +117,7 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
 
         {step === 'backup' && backupCodes.length > 0 && (
           <div className="mt-5 pt-5" style={{ borderTop: '1px solid var(--border)' }}>
-            <div className="font-semibold text-sm mb-1" style={{ color: 'var(--data-pos)' }}>✓ Backup codes — copy ngay, mỗi code chỉ dùng 1 lần</div>
+            <div className="font-semibold text-sm mb-1 inline-flex items-center gap-1" style={{ color: 'var(--data-pos)' }}><Icon name="check" size={13} /> Backup codes — copy ngay, mỗi code chỉ dùng 1 lần</div>
             <div className="text-xs muted mb-3">Dùng khi mất điện thoại. Khi hết → phải Regen (sẽ vô hiệu bộ cũ).</div>
             <div className="grid grid-cols-2 gap-2 mb-3">
               {backupCodes.map((c, i) => (
@@ -132,7 +133,7 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
 
         {step === 'disable' && (
           <div className="mt-5 pt-5" style={{ borderTop: '1px solid var(--border)' }}>
-            <div className="text-sm mb-2" style={{ color: 'var(--data-neg)' }}>⚠ Tắt 2FA sẽ giảm bảo mật. Nhập password để xác nhận:</div>
+            <div className="text-sm mb-2 inline-flex items-center gap-1" style={{ color: 'var(--data-neg)' }}><Icon name="warning" size={13} /> Tắt 2FA sẽ giảm bảo mật. Nhập password để xác nhận:</div>
             <div className="flex gap-2">
               <input className="lp-input" type="password" placeholder="Password hiện tại" value={password} onChange={(e) => setPassword(e.target.value)} />
               <button className="lp-btn" style={{ color: 'var(--data-neg)' }} onClick={confirmDisable} disabled={busy}>Tắt 2FA</button>

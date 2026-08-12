@@ -2,6 +2,7 @@
 
 import type { SideTask } from '@/lib/dashboard/types';
 import { fmtRel } from '../../format';
+import { Icon } from '@/components/shell/icons';
 
 const PRIO_CLASS: Record<SideTask['priority'], string> = {
   HIGH: 'bg-badge-bad text-white',
@@ -16,8 +17,8 @@ export default function TasksCard({ tasks }: { tasks: SideTask[] }) {
       className="bg-surface-panel border border-decorative rounded-xl flex flex-col min-h-[500px] xl:min-h-[500px] md:min-h-[420px] max-md:min-h-[340px]"
     >
       <header className="px-4 py-3 border-b border-decorative flex justify-between items-center gap-2">
-        <h2 id="tasks-title" className="text-sm font-semibold text-primary">
-          <span aria-hidden>📋</span> Tasks ({tasks.length})
+        <h2 id="tasks-title" className="text-sm font-semibold text-primary inline-flex items-center gap-1.5">
+          <Icon name="checklist" size={14} /> Tasks ({tasks.length})
         </h2>
         <a href="/employees/tasks" className="text-[11px] text-link hover:underline min-h-[24px] inline-flex items-center">Tất cả →</a>
       </header>

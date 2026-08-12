@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { relTime } from '@/lib/format';
+import { Icon, type IconName } from '@/components/shell/icons';
 
 type Notif = {
   id: number; kind: string; severity: string; title: string; body: string | null;
@@ -17,7 +18,7 @@ const SEV_COLORS: Record<string, { bg: string; fg: string }> = {
   URGENT: { bg: 'var(--status-bad-bg)', fg: 'var(--status-bad-fg)' },
 };
 
-const KIND_ICONS: Record<string, string> = { ALERT: '🚨', MENTION: '💬', REPORT: '📊', SYSTEM: 'ℹ️' };
+const KIND_ICONS: Record<string, IconName> = { ALERT: 'notification_important', MENTION: 'chat', REPORT: 'insights', SYSTEM: 'info' };
 
 export default function NotificationsClient({ initial, email, emailNotifications }: { initial: Notif[]; email: string; emailNotifications: boolean }) {
   const router = useRouter();
@@ -91,7 +92,7 @@ export default function NotificationsClient({ initial, email, emailNotifications
       </div>
 
       {filtered.length === 0 && (
-        <div className="card p-8 text-center muted">{filter === 'unread' ? 'Không có notification chưa đọc 🎉' : 'Chưa có notification'}</div>
+        <div className="card p-8 text-center muted">{filter === 'unread' ? 'Không có notification chưa đọc' : 'Chưa có notification'}</div>
       )}
 
       <div className="space-y-2">
@@ -99,12 +100,12 @@ export default function NotificationsClient({ initial, email, emailNotifications
           const c = SEV_COLORS[n.severity] || SEV_COLORS.INFO;
           return (
             <div key={n.id} className="card p-4 flex items-start gap-3" style={n.isRead ? { opacity: 0.6 } : { borderColor: c.fg }}>
-              <div style={{ fontSize: 24, lineHeight: 1 }}>{KIND_ICONS[n.kind] || '•'}</div>
+              <div style={{ lineHeight: 1, display: 'inline-flex' }}>{KIND_ICONS[n.kind] ? <Icon name={KIND_ICONS[n.kind]} size={22} /> : <span>•</span>}</div>
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: c.bg, color: c.fg }}>{n.severity}</span>
                   <span className="font-mono text-xs muted">{n.kind}</span>
-                  {n.emailSent && <span className="text-xs muted">📧</span>}
+                  {n.emailSent && <span className="text-xs muted inline-flex"><Icon name="mail" size={11} /></span>}
                   <span className="text-xs muted ml-auto">{relTime(n.createdAt)}</span>
                 </div>
                 <div className="font-medium">{n.title}</div>

@@ -4,6 +4,7 @@
 .\!visible
 .absolute
 .accent-action-primary
+.align-\[-2px\]
 .animate-pulse
 .bg-action-primary
 .bg-action-quiet-bg
@@ -252,6 +253,7 @@
 .ml-5
 .ml-auto
 .mr-1
+.mr-1\.5
 .mr-2
 .mt-0\.5
 .mt-1
@@ -262,6 +264,7 @@
 .mt-4
 .mt-5
 .mt-6
+.mt-\[1px\]
 .mt-auto
 .mx-1
 .mx-1\.5
@@ -290,6 +293,7 @@
 .pl-3
 .pl-5
 .pr-3
+.pt-12
 .pt-2
 .pt-2\.5
 .pt-3
@@ -305,6 +309,7 @@
 .py-0\.5
 .py-1
 .py-10
+.py-12
 .py-16
 .py-1\.5
 .py-2
@@ -348,7 +353,6 @@
 .tabular-nums
 .text-2xl
 .text-3xl
-.text-4xl
 .text-\[10\.5px\]
 .text-\[10px\]
 .text-\[11\.5px\]

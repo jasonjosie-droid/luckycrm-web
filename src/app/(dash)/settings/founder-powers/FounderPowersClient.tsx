@@ -54,7 +54,7 @@ export default function FounderPowersClient() {
     }).then((r) => r.json()).catch(() => ({ ok: false, error: 'network' }));
     setPending((p) => { const n = new Set(p); n.delete(cellId); return n; });
     if (!res.ok) {
-      setMsg('✗ ' + (res.error || 'failed'));
+      setMsg('Fail: ' + (res.error || 'failed'));
       setWorkspaces((list) => list.map((w) => w.id !== ws.id ? w : {
         ...w,
         grants: granted ? w.grants.filter((g) => g !== powerKey) : [...new Set([...w.grants, powerKey])],

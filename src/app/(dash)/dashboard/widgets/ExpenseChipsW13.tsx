@@ -8,6 +8,7 @@
 import type { ExpenseBlock, DataHealth } from '@/lib/dashboard/types';
 import { fmtUsd } from '../format';
 import DataHealthChip from './DataHealthChip';
+import { Icon } from '@/components/shell/icons';
 
 // Deterministic pastel bucket from category name → 4 palette classes.
 function chipClass(cat: string): string {
@@ -37,8 +38,8 @@ export default function ExpenseChipsW13({
       className="bg-surface-panel border border-decorative rounded-xl p-4 mb-4"
     >
       <header className="flex justify-between items-center gap-2 flex-wrap mb-2">
-        <h2 id="w13-title" className="text-sm font-semibold text-primary">
-          <span aria-hidden>💸</span> Chi phí vận hành
+        <h2 id="w13-title" className="text-sm font-semibold text-primary inline-flex items-center gap-1.5">
+          <Icon name="receipt_long" size={14} /> Chi phí vận hành
         </h2>
         <span className="text-[11px] text-secondary">
           Nguồn Treasury · {expense.periodStart.slice(0, 10)} → {expense.periodEnd.slice(0, 10)}

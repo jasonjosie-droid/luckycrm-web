@@ -29,7 +29,7 @@ type OfferSummaryRow = {
  *   · totalReceived = SUM(grossAmount) khi status='RECEIVED' (chia tiền dùng cột này)
  *   · totalPending  = SUM(grossAmount) khi status IN (RECEIVED, PENDING, APPROVED)
  *
- * 🟥 CẤM viết công thức thứ hai — cùng formula với khối Offers ở /commission,
+ * [HARD] CẤM viết công thức thứ hai — cùng formula với khối Offers ở /commission,
  * chỉ scope theo 1 offerId thay vì toàn workspace.
  */
 async function loadOfferCommissionSummary(offerId: number): Promise<OfferSummaryRow[]> {
@@ -137,7 +137,7 @@ export async function CommissionTab({ offerId, offerName, canManualEntry }: Comm
               Offer <b className="text-primary">{offerName}</b> · offerId cố định (server ưu tiên id hơn name)
             </div>
           </div>
-          {/* 🟥 guard (e) canh: PHẢI import CommissionEntryForm từ path chuẩn.
+          {/* [HARD] guard (e) canh: PHẢI import CommissionEntryForm từ path chuẩn.
               KHÔNG dán lại <input placeholder="Kỳ"> ⇒ đó là đẻ bản thứ hai
               (§4.5g chốt 3 · luật mẹ [[second-copy-always-drifts]]). */}
           <CommissionEntryForm pinnedOffer={{ offerId, offerName }} />

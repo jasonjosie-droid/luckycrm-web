@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import Badge from '@/components/Badge';
 import { fmtMoney, relTime } from '@/lib/format';
 import { useCurrencyMode } from '@/lib/currency-mode';
+import { Icon } from '@/components/shell/icons';
 
 type Row = {
   id: number; cid: string; accountName: string | null; currency: string | null;
@@ -150,7 +151,7 @@ export default function AccountsTableClient({
         title="Click để sort"
       >
         {label}
-        {active && <span style={{ marginLeft: 4, fontSize: 10 }}>{sortDir === 'asc' ? '▲' : '▼'}</span>}
+        {active && <span style={{ marginLeft: 4, display: 'inline-flex' }}><Icon name={sortDir === 'asc' ? 'expand_less' : 'expand_more'} size={10} /></span>}
       </th>
     );
   }
@@ -252,8 +253,8 @@ export default function AccountsTableClient({
               title="+ Country, Manager, Business, Domain, Spend/Payments, Alerts. Scroll ngang."
             >Expert</button>
           </div>
-          <a href={exportUrl} className="lp-btn" style={{ height: 30, padding: '0 12px', fontSize: 12 }}>
-            ⬇ Export CSV{queryString && ' (theo filter)'}
+          <a href={exportUrl} className="lp-btn" style={{ height: 30, padding: '0 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <Icon name="download" size={12} /> Export CSV{queryString && ' (theo filter)'}
           </a>
         </div>
       </div>

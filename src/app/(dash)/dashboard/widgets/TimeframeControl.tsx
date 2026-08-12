@@ -2,9 +2,9 @@
 
 // Timeframe v2 · Phase B · TimeframeControl (thay TimeframePillW1).
 // PLAN §5.5 · plans/20260807-timeframe-v2/PLAN.md
-//   Hàng nhanh 7 nút (D1) · nút "Tuỳ chọn ▾" mở panel (D2)
+//   Hàng nhanh 7 nút (D1) · nút "Tuỳ chọn ..." mở panel (D2)
 //   Panel: cột preset dọc · dual-month calendar · 2 ô from/to · Quý+năm (D3)
-//          · ☑ So với kỳ trước (D4) · Đóng / Áp dụng
+//          · [checkbox] So với kỳ trước (D4) · Đóng / Áp dụng
 // a11y: hàng nhanh role="tablist"; panel role="dialog" aria-modal + focus
 //       trap + Escape + return focus (bê pattern từ components/ExplainButton).
 // Mobile <768px: hàng nhanh scroll ngang; panel fixed inset-0.
@@ -26,6 +26,7 @@
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import type { TimeframeInput, TimeframePreset } from '@/lib/dashboard/timeframe';
+import { Icon } from '@/components/shell/icons';
 
 const QUICK: { key: TimeframePreset; label: string }[] = [
   { key: 'Today',     label: 'Hôm nay' },
@@ -208,7 +209,7 @@ function QuickRow({
   );
 }
 
-// ─── Nút Tuỳ chọn ▾ + Panel ───────────────────────────────────────────
+// ─── Nút Tuỳ chọn v + Panel ───────────────────────────────────────────
 
 function PanelButton({
   open,
@@ -285,7 +286,7 @@ function PanelButton({
             : 'min-h-[32px] px-3 text-xs rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised whitespace-nowrap'
         }
       >
-        {btnLabel} ▾
+        <span className="inline-flex items-center gap-1">{btnLabel} <Icon name="expand_more" size={12} /></span>
       </button>
       {open ? (
         <div
@@ -326,9 +327,9 @@ function PanelHeader({ onClose }: { onClose: () => void }) {
         type="button"
         onClick={onClose}
         aria-label="Đóng"
-        className="min-w-[36px] min-h-[36px] rounded-md text-secondary hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        className="min-w-[36px] min-h-[36px] rounded-md text-secondary hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus inline-flex items-center justify-center"
       >
-        ✕
+        <Icon name="close" size={16} />
       </button>
     </div>
   );

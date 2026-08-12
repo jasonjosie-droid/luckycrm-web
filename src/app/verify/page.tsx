@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
+import { Icon } from '@/components/shell/icons';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 
@@ -94,7 +95,7 @@ function VerifyInner() {
           <div className="muted text-xs">Nhập mã 6 chữ số đã gửi qua email.</div>
           {inviteCode && (
             <div className="text-xs mt-3 p-2" style={{ background: 'var(--surface)', borderRadius: 6 }}>
-              🎟️ Sau khi xác thực, sẽ tự add vào workspace theo invite.
+              <Icon name="confirmation_number" size={13} className="inline-block align-[-2px] mr-1" /> Sau khi xác thực, sẽ tự add vào workspace theo invite.
             </div>
           )}
         </div>

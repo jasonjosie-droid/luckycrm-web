@@ -5,6 +5,8 @@
 // IA/N5 (2026-08-12 · vòng rà 7): href null-safe. ExpenseChipsW13 truyền href=null
 // vì /treasury 404 (PLAN §4.5i — "chip thành phần tử không bấm được").
 
+import { Icon } from '@/components/shell/icons';
+
 export default function DataHealthChip({
   nonUsdCount,
   entity,
@@ -17,7 +19,7 @@ export default function DataHealthChip({
   const label = entity === 'commission' ? 'khoản thu' : 'khoản chi';
   return (
     <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] bg-white/85 text-status-warn-fg px-2 py-0.5 rounded-full">
-      <span aria-hidden>⚠</span>
+      <Icon name="warning" size={10} />
       <span>{nonUsdCount} {label} non-USD chưa convert</span>
       {href ? <a href={href} className="underline hover:no-underline">chi tiết</a> : null}
     </div>

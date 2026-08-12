@@ -174,7 +174,7 @@ export default function CommissionClient({
                   </div>
                 ) : (
                   <div className="text-sm">
-                    ✓ Imported <b>{preview.imported}</b> · Skipped {preview.skipped} · Total rows {preview.totalRows}
+                    Imported <b>{preview.imported}</b> · Skipped {preview.skipped} · Total rows {preview.totalRows}
                     {preview.offersCreated && preview.offersCreated.length > 0 && (
                       <div className="mt-1 muted text-xs">New offers: {preview.offersCreated.join(', ')}</div>
                     )}
@@ -266,7 +266,7 @@ export default function CommissionClient({
                   </div>
                 ) : (
                   <div>
-                    ✓ Imported <b>{sheetResult.imported}</b> · Skipped {sheetResult.skipped} · Parsed {sheetResult.parsedRows}
+                    Imported <b>{sheetResult.imported}</b> · Skipped {sheetResult.skipped} · Parsed {sheetResult.parsedRows}
                     {sheetResult.offersCreated && sheetResult.offersCreated.length > 0 && (
                       <div className="mt-1 muted text-xs">New offers: {sheetResult.offersCreated.join(', ')}</div>
                     )}

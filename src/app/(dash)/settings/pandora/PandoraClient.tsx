@@ -8,6 +8,7 @@
 import { useMemo, useState } from 'react';
 import type { PandoraAtlas, PandoraDrift, PandoraCard } from '@/lib/pandora/types';
 import type { DraftPreview } from '@/lib/pandora/drafts';
+import { Icon } from '@/components/shell/icons';
 
 type Tab = 'atlas' | 'card' | 'drift';
 
@@ -124,9 +125,9 @@ function AtlasTab({ atlas }: { atlas: PandoraAtlas }) {
               <tr key={c.key}>
                 <td className="pr-3 py-1 font-mono">{c.key}</td>
                 <td className="pr-3 py-1">{c.title}</td>
-                <td className="pr-3 py-1">{c.inStandard ? '✓' : '—'}</td>
-                <td className="pr-3 py-1">{c.inExpert ? '✓' : '—'}</td>
-                <td className="pr-3 py-1">{c.conditional ? '✓ (guard)' : '—'}</td>
+                <td className="pr-3 py-1">{c.inStandard ? <Icon name="check" size={12} /> : '—'}</td>
+                <td className="pr-3 py-1">{c.inExpert ? <Icon name="check" size={12} /> : '—'}</td>
+                <td className="pr-3 py-1">{c.conditional ? <span className="inline-flex items-center gap-1"><Icon name="check" size={12} /> (guard)</span> : '—'}</td>
               </tr>
             ))}
           </tbody>
@@ -322,8 +323,7 @@ function CardTab({
                 {it.draft && (
                   <span
                     className="ml-1 text-[10px]"
-                    style={{ color: it.draft.stale ? 'var(--fire, var(--badge-bad-bg))' : 'var(--badge-warn-bg)' }}
-                  >●</span>
+                    style={{ color: it.draft.stale ? 'var(--fire, var(--badge-bad-bg))' : 'var(--badge-warn-bg)' }}                  ><span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: 999, background: 'currentColor' }} /></span>
                 )}
                 {!it.hasCard && <span className="ml-1 text-[10px] muted">(chỉ nháp)</span>}
               </button>
@@ -413,7 +413,7 @@ function DraftBadge({ draft }: { draft: DraftPreview }) {
         color: stale ? 'var(--fire, var(--badge-bad-bg))' : 'var(--status-warn-fg)',
       }}
     >
-      {stale ? '⚠ BẢN NHÁP QUÁ 7 NGÀY' : 'BẢN NHÁP'} · sửa {hh}:{mm} · chưa commit
+      <span className="inline-flex items-center gap-1">{stale && <Icon name="warning" size={11} />}{stale ? 'BẢN NHÁP QUÁ 7 NGÀY' : 'BẢN NHÁP'}</span> · sửa {hh}:{mm} · chưa commit
     </div>
   );
 }

@@ -12,6 +12,7 @@
 import type { HeroW6, DataHealth } from '@/lib/dashboard/types';
 import { fmtUsd, fmtPctSigned } from '../format';
 import DataHealthChip from './DataHealthChip';
+import { Icon } from '@/components/shell/icons';
 
 export default function HeroBigW6({
   w6,
@@ -32,8 +33,8 @@ export default function HeroBigW6({
       aria-labelledby="w6-label"
       className="rounded-xl p-5 min-h-[150px] text-white bg-gradient-to-br from-badge-good to-badge-good-hover flex flex-col"
     >
-      <div id="w6-label" className="text-[11px] uppercase tracking-wider text-white/90 mb-2">
-        <span aria-hidden>🎁</span> Commission thu về (USD)
+      <div id="w6-label" className="text-[11px] uppercase tracking-wider text-white/90 mb-2 flex items-center gap-1.5">
+        <Icon name="card_giftcard" size={12} /> Commission thu về (USD)
       </div>
       <div className="text-[34px] leading-tight font-semibold tabular-nums">{fmtUsd(w6.commissionUsd)}</div>
       <div className="text-xs text-white/85 mt-1.5">

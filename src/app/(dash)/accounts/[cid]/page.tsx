@@ -267,7 +267,7 @@ function PaymentsBreakdownSection({
           />
           <Stat
             label="Refund due (≥15 ngày)"
-            value={refundDue ? '🔴 quá hạn' : (isRefundStatus && (chờHoànUsd ?? 0) > 0 ? '⏳ đang chờ' : '—')}
+            value={refundDue ? 'quá hạn' : (isRefundStatus && (chờHoànUsd ?? 0) > 0 ? 'đang chờ' : '—')}
             sub={refundDue ? 'vào Google Ads kiểm tra thủ công' : 'chưa quá ngưỡng'}
             accent={refundDue ? 'red' : undefined}
           />

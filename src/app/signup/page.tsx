@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useState } from 'react';
+import { Icon } from '@/components/shell/icons';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 
@@ -19,7 +20,7 @@ function SignupInner() {
       <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--surface)' }}>
         <div className="card p-8" style={{ width: 420 }}>
           <div className="text-xs muted uppercase tracking-wide">Lucky CRM</div>
-          <div className="font-bold text-lg mt-1 mb-3">🔒 Cần invite code</div>
+          <div className="font-bold text-lg mt-1 mb-3" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name="lock" size={18} /> Cần invite code</div>
           <div className="text-sm mb-4">
             Đăng ký Lucky CRM chỉ khả dụng qua invite link. Liên hệ FOUNDER của team để nhận link mời.
           </div>
@@ -77,7 +78,7 @@ function SignupInner() {
           <div className="muted text-xs">Quản lý Google Ads đa workspace</div>
           {invite && (
             <div className="text-xs mt-3 p-2" style={{ background: 'var(--surface)', borderRadius: 6 }}>
-              🎟️ Bạn đang dùng invite <code className="font-mono">{invite.slice(0, 8)}…</code>. Workspace sẽ tự add sau khi xác thực email.
+              <Icon name="confirmation_number" size={13} className="inline-block align-[-2px] mr-1" /> Bạn đang dùng invite <code className="font-mono">{invite.slice(0, 8)}…</code>. Workspace sẽ tự add sau khi xác thực email.
             </div>
           )}
         </div>

@@ -6,7 +6,7 @@
 //     `inv1.unresolvedCids/Usd` + <ExplainButton topic="billing-canon" />
 //     + nút "Xem chi tiết →" → /cid-risk?status=unresolved.
 //
-// 🟥 Ràng buộc:
+// [HARD] Ràng buộc:
 //   · Băng đỏ ĐỌC `inv1.unresolvedCids/Usd`, CẤM `violatingCids` (rỗng theo
 //     cấu trúc — memory `project_cockpit_d_shipped` ràng buộc #1).
 //   · Nút "Xem chi tiết →", CẤM nhãn "Resolve →" (§4.5e).
@@ -18,6 +18,7 @@ import { listOffers, type OfferTab, type OfferListItem } from '@/lib/offers/list
 import { fetchWorkspaceSummary } from '@/lib/cockpit/fetch-data';
 import { fmtDate, fmtMoney } from '@/lib/format';
 import ExplainButton from '@/components/ExplainButton';
+import { Icon } from '@/components/shell/icons';
 
 export const dynamic = 'force-dynamic';
 
@@ -195,14 +196,14 @@ function SummaryStrip({
         <ExplainButton topic="billing-canon" />
       </div>
 
-      {/* 🟥 Băng đỏ INV-1 — đọc unresolvedCids/Usd, CẤM violatingCids */}
+      {/* [HARD] Băng đỏ INV-1 — đọc unresolvedCids/Usd, CẤM violatingCids */}
       {hasUnresolved && (
         <div className="rounded-md border border-status-bad-line bg-status-bad-bg text-status-bad-fg px-3 py-2 flex items-center justify-between flex-wrap gap-2">
-          <div className="text-sm font-medium">
-            🟥 <span className="tabular-nums">{unresolvedCount}</span> CID chưa gán ref ·{' '}
+          <div className="text-sm font-medium inline-flex items-center gap-1.5">
+            <Icon name="warning" size={14} /> <span className="tabular-nums">{unresolvedCount}</span> CID chưa gán ref ·{' '}
             <span className="tabular-nums">{fmtMoney(summary.unresolvedUsd, 'USD')}</span> chưa vào dự án nào
           </div>
-          {/* 🟥 §4.5e · Nhãn "Xem chi tiết →" — CẤM "Resolve →" (không có UI gán tay) */}
+          {/* [HARD] §4.5e · Nhãn "Xem chi tiết →" — CẤM "Resolve →" (không có UI gán tay) */}
           <Link
             href="/cid-risk?status=unresolved"
             className="text-sm font-semibold underline hover:no-underline"

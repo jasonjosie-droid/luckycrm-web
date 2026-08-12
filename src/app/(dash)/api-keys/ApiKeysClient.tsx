@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { relTime } from '@/lib/format';
+import { Icon } from '@/components/shell/icons';
 
 type KeyRow = { id: number; name: string; prefix: string; scopes: string; status: string; lastUsedAt: string | Date | null; lastUsedIp: string | null; expiresAt: string | Date | null; createdAt: string | Date };
 
@@ -46,7 +47,7 @@ export default function ApiKeysClient({ initial }: { initial: KeyRow[] }) {
     <>
       {reveal && (
         <div className="card p-5 mb-4" style={{ borderColor: 'var(--badge-good-bg)', background: 'var(--status-good-bg)' }}>
-          <div className="font-semibold text-sm mb-1" style={{ color: 'var(--data-pos)' }}>✓ Key mới tạo — copy ngay, hệ thống KHÔNG hiện lại</div>
+          <div className="font-semibold text-sm mb-1" style={{ color: 'var(--data-pos)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="check" size={13} /> Key mới tạo — copy ngay, hệ thống KHÔNG hiện lại</div>
           <div className="font-mono text-xs muted mb-2">{reveal.prefix}…</div>
           <div className="flex gap-2 items-center">
             <input readOnly value={reveal.key} className="lp-input font-mono" style={{ fontSize: 12 }} onFocus={(e) => e.currentTarget.select()} />

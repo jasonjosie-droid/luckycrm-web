@@ -31,8 +31,8 @@ export default function IdentityRevealClient({ elevated, elevExp }: Props) {
       body: JSON.stringify({ code: code.trim(), ...(enrolled ? {} : { secret }) }),
     }).then((r) => r.json()).catch(() => ({ ok: false, error: 'network' }));
     setBusy(false);
-    if (res.ok) { setMsg('✓ Unlocked'); setTimeout(() => location.reload(), 800); }
-    else { setMsg('✗ ' + (res.error || 'failed')); }
+    if (res.ok) { setMsg('Unlocked'); setTimeout(() => location.reload(), 800); }
+    else { setMsg('Fail: ' + (res.error || 'failed')); }
   }
 
   async function lock() {
@@ -40,8 +40,8 @@ export default function IdentityRevealClient({ elevated, elevExp }: Props) {
     const res = await fetch('/api/settings/identity-reveal', { method: 'DELETE' })
       .then((r) => r.json()).catch(() => ({ ok: false, error: 'network' }));
     setBusy(false);
-    if (res.ok) { setMsg('✓ Locked'); setTimeout(() => location.reload(), 500); }
-    else { setMsg('✗ ' + (res.error || 'failed')); }
+    if (res.ok) { setMsg('Locked'); setTimeout(() => location.reload(), 500); }
+    else { setMsg('Fail: ' + (res.error || 'failed')); }
   }
 
   const remaining = elevExp ? Math.max(0, Math.round((elevExp - Date.now()) / 60000)) : null;
@@ -55,7 +55,7 @@ export default function IdentityRevealClient({ elevated, elevExp }: Props) {
         <div className="card p-4 mb-4" style={{ borderColor: 'var(--ink)' }}>
           <div className="flex items-center justify-between gap-3">
             <div>
-              <div className="text-sm font-semibold">● Active session</div>
+              <div className="text-sm font-semibold inline-flex items-center gap-1.5"><span style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--data-pos)', display: 'inline-block' }} /> Active session</div>
               {remaining != null && <div className="text-xs muted mt-1">~{remaining} min remaining</div>}
             </div>
             <button

@@ -4,6 +4,7 @@
 
 import type { MonthlyPLRow } from '@/lib/dashboard/types';
 import { fmtUsd, fmtMonthShort } from '../format';
+import { Icon } from '@/components/shell/icons';
 
 export default function MonthlyPLBarsW8({ rows }: { rows: MonthlyPLRow[] }) {
   // L-2b · netProfitUsd nullable when caller lacks money visibility (widget is
@@ -28,8 +29,8 @@ export default function MonthlyPLBarsW8({ rows }: { rows: MonthlyPLRow[] }) {
       className="bg-surface-panel border border-decorative rounded-xl p-4 mb-4"
     >
       <header className="flex justify-between items-center gap-2 flex-wrap mb-3">
-        <h2 id="w8-title" className="text-sm font-semibold text-primary">
-          <span aria-hidden>📈</span> Monthly P&amp;L trend
+        <h2 id="w8-title" className="text-sm font-semibold text-primary inline-flex items-center gap-1.5">
+          <Icon name="trending_up" size={14} /> Monthly P&amp;L trend
         </h2>
         <span className="text-[11px] text-secondary">Commission − Pay − Fee − OpCost · USD</span>
       </header>

@@ -7,6 +7,7 @@ import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useTransition } from 'react';
 import type { TopProjectsBlock, TopProjectsMode } from '@/lib/dashboard/types';
 import { fmtUsd } from '../format';
+import { Icon } from '@/components/shell/icons';
 
 export default function TopProjectsW11({
   block,
@@ -38,8 +39,8 @@ export default function TopProjectsW11({
       className="bg-surface-panel border border-decorative rounded-xl mb-4 overflow-hidden"
     >
       <div className="p-4 flex justify-between items-center gap-3 flex-wrap">
-        <h2 id="w11-title" className="text-sm font-semibold text-primary">
-          <span aria-hidden>🏆</span> Top Offers
+        <h2 id="w11-title" className="text-sm font-semibold text-primary inline-flex items-center gap-1.5">
+          <Icon name="emoji_events" size={14} /> Top Offers
         </h2>
         <div role="tablist" aria-label="Aggregate mode" className="bg-nav-active p-0.5 rounded-md inline-flex gap-0.5">
           <button
@@ -90,7 +91,7 @@ export default function TopProjectsW11({
                 <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Ads</th>
                 {moneyVisible ? (
                   <>
-                    {/* 🟥 H-i (11/08) · HAI cột hoa hồng — N4 hai cột lãi 05/08.
+                    {/* [HARD] H-i (11/08) · HAI cột hoa hồng — N4 hai cột lãi 05/08.
                         Overflow-x-auto ở div :79 bảo vệ khỏi tràn ngang màn hẹp.
                         ROI-1 và Lãi/Lỗ TÍNH TRÊN cột "dự kiến" (accrual, cùng
                         hệ với Ads). Title tooltip nói rõ hệ của TỪNG cột — không

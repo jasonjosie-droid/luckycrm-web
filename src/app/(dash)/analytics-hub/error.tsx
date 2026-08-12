@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { Icon } from '@/components/shell/icons';
 
 export default function AnalyticsHubError({
   error,
@@ -17,7 +18,7 @@ export default function AnalyticsHubError({
   return (
     <div className="max-w-[1400px] mx-auto px-4 py-10 bg-surface-page min-h-full">
       <div className="rounded-xl border border-decorative bg-surface-panel p-8 text-center">
-        <div className="text-4xl mb-3">⚠</div>
+        <div className="flex justify-center mb-3 text-status-warn-fg"><Icon name="warning" size={36} /></div>
         <div className="text-lg font-semibold text-primary mb-2">Analytics Hub tạm không tải được</div>
         <div className="text-sm text-secondary mb-6">
           Có lỗi khi tổng hợp số liệu. Thử lại — nếu vẫn lỗi báo team.

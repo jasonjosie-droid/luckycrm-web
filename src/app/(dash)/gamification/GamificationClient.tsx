@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Icon } from '@/components/shell/icons';
 
 type Standing = {
   employeeId: number; name: string; xp: number; level: number; nextLevelXp: number | null; progress: number;
@@ -59,7 +60,7 @@ export default function GamificationClient({ board, badges, employees, canManage
             <tbody>
               {board.map((s, i) => (
                 <tr key={s.employeeId}>
-                  <td className="font-mono text-center">{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td>
+                  <td className="font-mono text-center">{i < 3 ? <span className="inline-flex items-center gap-1 text-status-good-fg font-bold">#{i + 1}</span> : i + 1}</td>
                   <td className="font-medium">{s.name}</td>
                   <td><span className="font-mono text-sm font-bold" style={{ color: s.level >= 5 ? 'var(--badge-good-bg)' : s.level >= 3 ? 'var(--text-primary)' : 'var(--text-secondary)' }}>Lv {s.level}</span></td>
                   <td className="font-mono font-semibold">{s.xp.toLocaleString()}</td>
@@ -78,7 +79,7 @@ export default function GamificationClient({ board, badges, employees, canManage
                       {s.badges.slice(0, 6).map((b) => (
                         <span key={b.key} title={b.name} className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs"
                           style={{ background: 'var(--surface-raised)', color: RARITY_COLORS[b.rarity] }}>
-                          {b.icon || '★'}
+                          {b.icon || <Icon name="star" size={11} />}
                         </span>
                       ))}
                       {s.badges.length > 6 && <span className="text-xs muted">+{s.badges.length - 6}</span>}
@@ -98,7 +99,7 @@ export default function GamificationClient({ board, badges, employees, canManage
           {badges.map((b) => (
             <div key={b.id} className="card p-4">
               <div className="flex items-start justify-between mb-2">
-                <div className="text-3xl">{b.icon || '★'}</div>
+                <div className="text-3xl">{b.icon || <Icon name="star" size={28} />}</div>
                 <span className="text-xs font-bold" style={{ color: RARITY_COLORS[b.rarity] }}>{b.rarity}</span>
               </div>
               <div className="font-semibold mb-1">{b.name}</div>

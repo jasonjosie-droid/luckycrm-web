@@ -36,7 +36,7 @@ import { HistoryTab } from './_components/HistoryTab';
 
 export const dynamic = 'force-dynamic';
 
-// 🟥 WHITELIST 6 TAB SLUG — guard (a) canh mảng này y hệt luật. Đổi/xoá 1 slug
+// [HARD] WHITELIST 6 TAB SLUG — guard (a) canh mảng này y hệt luật. Đổi/xoá 1 slug
 // ⇒ guard ĐỎ. Thêm slug ⇒ cũng ĐỎ (mảng cố định).
 const TABS = ['cockpit', 'profile', 'ads', 'commission', 'cashflow', 'history'] as const;
 type Tab = typeof TABS[number];

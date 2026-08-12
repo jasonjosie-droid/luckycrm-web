@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { relTime } from '@/lib/format';
+import { Icon } from '@/components/shell/icons';
 
 type Backup = { name: string; size: number; createdAt: string; kind: string };
 
@@ -26,7 +27,7 @@ export default function BackupsClient({ initial, dbKind, canManage }: { initial:
     const res = await fetch('/api/backups', { method: 'POST' });
     setBusy(false);
     const j = await res.json();
-    if (res.ok) { setMsg({ text: `✓ Backup tạo xong: ${j.file}`, ok: true }); router.refresh(); }
+    if (res.ok) { setMsg({ text: `Backup tạo xong: ${j.file}`, ok: true }); router.refresh(); }
     else setMsg({ text: `Fail: ${j.error}`, ok: false });
   }
 
@@ -67,7 +68,7 @@ export default function BackupsClient({ initial, dbKind, canManage }: { initial:
         </div>
         {canManage && (
           <button className="lp-btn lp-btn-primary" onClick={triggerBackup} disabled={busy}>
-            {busy ? 'Đang backup…' : '📦 Backup ngay'}
+            {busy ? 'Đang backup…' : (<span className="inline-flex items-center gap-1"><Icon name="backup" size={14} /> Backup ngay</span>)}
           </button>
         )}
         {!canManage && <span className="text-xs muted">Chỉ OWNER mới trigger được backup thủ công.</span>}
@@ -88,7 +89,7 @@ export default function BackupsClient({ initial, dbKind, canManage }: { initial:
                   <td className="text-xs muted">{relTime(f.createdAt)}<br /><span style={{ fontSize: 10 }}>{new Date(f.createdAt).toLocaleString('vi-VN')}</span></td>
                   <td>
                     <div className="flex gap-1">
-                      <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => download(f.name)}>⬇ Download</button>
+                      <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 3 }} onClick={() => download(f.name)}><Icon name="download" size={12} /> Download</button>
                       {canManage && <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => showRestore(f.name)}>Restore hint</button>}
                       {canManage && <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => del(f.name)}>Xoá</button>}
                     </div>
@@ -108,10 +109,10 @@ export default function BackupsClient({ initial, dbKind, canManage }: { initial:
             <div className="p-5" style={{ borderBottom: '1px solid var(--border)' }}>
               <div className="flex justify-between items-start">
                 <div>
-                  <div className="font-semibold" style={{ color: 'var(--data-neg)' }}>⚠ Restore từ {restoreHint.name}</div>
+                  <div className="font-semibold inline-flex items-center gap-1" style={{ color: 'var(--data-neg)' }}><Icon name="warning" size={13} /> Restore từ {restoreHint.name}</div>
                   <div className="text-xs muted mt-1">{restoreHint.note}</div>
                 </div>
-                <button className="lp-btn" style={{ height: 28, padding: '0 10px', fontSize: 12 }} onClick={() => setRestoreHint(null)}>✕</button>
+                <button className="lp-btn" style={{ height: 28, padding: '0 10px', fontSize: 12 }} onClick={() => setRestoreHint(null)}><Icon name="close" size={12} /></button>
               </div>
             </div>
             <div className="p-5">

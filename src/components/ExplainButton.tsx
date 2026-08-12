@@ -4,16 +4,17 @@
 // Bê pattern focus-trap/Escape/return-focus từ analytics-hub/net-profit/_components/
 // ExplainButton.tsx — KHÔNG viết lại logic a11y, chỉ mở rộng để nhận topic.
 //
-// 🟥 File này `'use client'` (dòng đầu) vì @mdx-js/react runtime dùng
+// [HARD] File này `'use client'` (dòng đầu) vì @mdx-js/react runtime dùng
 //    createContext — import .mdx từ RSC boundary sẽ throw `createContext is not
 //    a function` khi prod build (case Analytics Hub Phase B FD7 hotfix cb7c381).
-// 🟥 STATIC import map — KHÔNG `await import()`. tsc không bắt được lỗi dynamic
+// [HARD] STATIC import map — KHÔNG `await import()`. tsc không bắt được lỗi dynamic
 //    import runtime; static giữ bundle tự trace được (dù LKCRM đã gỡ standalone
 //    2026-08-06, luật này vẫn giữ để phòng bật lại + phòng SW MV3 rule).
 
 import { useEffect, useRef, useState } from 'react';
 import BillingCanonContent from '@/content/explain/billing-canon.mdx';
 import NetProfitContent from '@/content/explain/net-profit.mdx';
+import { Icon } from '@/components/shell/icons';
 
 type Topic = 'billing-canon' | 'net-profit';
 
@@ -85,9 +86,9 @@ export default function ExplainButton({ topic = 'billing-canon' }: { topic?: Top
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Đóng"
-                className="min-w-[36px] min-h-[36px] rounded-md text-secondary hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                className="min-w-[36px] min-h-[36px] rounded-md text-secondary hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus inline-flex items-center justify-center"
               >
-                ✕
+                <Icon name="close" size={16} />
               </button>
             </div>
             <div className="prose prose-sm max-w-none px-5 py-4 text-primary">

@@ -4,6 +4,7 @@
 
 import { fmtUsd } from '../../_components/format';
 import type { ProjectHealthMatrixResult, ThresholdAdvantageResult } from '@/lib/analytics/four-tile';
+import { Icon } from '@/components/shell/icons';
 
 type Props = {
   cashPnlUsd: number;
@@ -61,7 +62,7 @@ function AdvantageTile({ advantage }: { advantage: ThresholdAdvantageResult }) {
             className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase text-data-neg bg-status-bad-bg border border-status-bad-line rounded-sm px-1.5 py-0.5"
             aria-label="Cảnh báo vượt 80% Total Pay"
           >
-            ⚠ Vượt 80%
+            <Icon name="warning" size={10} /> Vượt 80%
           </span>
         ) : null}
       </div>

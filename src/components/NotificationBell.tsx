@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Icon } from '@/components/shell/icons';
 import Link from 'next/link';
 import { useEventStream } from './useEventStream';
 
@@ -47,7 +48,7 @@ export default function NotificationBell() {
   return (
     <div style={{ position: 'relative' }}>
       <button onClick={() => setOpen(!open)} className="lp-btn" style={{ height: 32, padding: '0 10px', position: 'relative', transform: pulse ? 'scale(1.15)' : 'scale(1)', transition: 'transform 200ms ease' }} aria-label="Notifications">
-        <span style={{ fontSize: 14 }}>🔔</span>
+        <Icon name="notifications" size={14} />
         {unread > 0 && (
           <span style={{ position: 'absolute', top: -4, right: -4, background: '#dc2626', color: '#fff', fontSize: 10, fontWeight: 700, borderRadius: 999, minWidth: 16, height: 16, padding: '0 4px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
             {unread > 99 ? '99+' : unread}
@@ -70,7 +71,7 @@ export default function NotificationBell() {
             </div>
             <div style={{ overflowY: 'auto', flex: 1 }}>
               {items.length === 0 ? (
-                <div style={{ padding: 32, textAlign: 'center' }} className="muted text-sm">Không có notification chưa đọc 🎉</div>
+                <div style={{ padding: 32, textAlign: 'center' }} className="muted text-sm">Không có notification chưa đọc</div>
               ) : items.map((n) => (
                 <div key={n.id} style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)' }}>
                   <div className="flex items-start gap-2">

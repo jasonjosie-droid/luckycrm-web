@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Icon, type IconName } from '@/components/shell/icons';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -8,7 +9,7 @@ type Hit = { id: string; type: string; title: string; sub: string; href: string;
 type Result = { ok: true; query: string; tokens: string[]; total: number; facets: Record<string, number>; hits: Hit[]; tookMs: number };
 type HistoryItem = { query: string; category: string | null; hitCount: number; createdAt: string };
 
-const TYPE_ICON: Record<string, string> = { account: '📁', campaign: '📈', employee: '👤', task: '✓', alert: '🚨', page: '›' };
+const TYPE_ICON: Record<string, IconName> = { account: 'folder', campaign: 'campaign', employee: 'person', task: 'check', alert: 'notification_important', page: 'article' };
 const TYPE_LABEL: Record<string, string> = { account: 'Accounts', campaign: 'Campaigns', employee: 'Employees', task: 'Tasks', alert: 'Alerts', page: 'Pages' };
 const CATEGORIES = ['all', 'accounts', 'campaigns', 'employees', 'tasks', 'alerts', 'pages'];
 
@@ -72,7 +73,7 @@ export default function SearchClient({ initialQ, initialCategory, initialResult,
             <ul className="text-sm space-y-1.5">
               {history.map((h, i) => (
                 <li key={i}>
-                  <button className="hover:underline" onClick={() => { setQ(h.query); if (h.category) setCategory(h.category); }}>⏱ {h.query}</button>
+                  <button className="hover:underline" onClick={() => { setQ(h.query); if (h.category) setCategory(h.category); }}><Icon name="access_time" size={12} className="inline-block align-[-2px] mr-1" /> {h.query}</button>
                   <span className="text-xs muted ml-2">{h.hitCount} hits · {new Date(h.createdAt).toLocaleDateString('vi-VN')}{h.category && ' · ' + h.category}</span>
                 </li>
               ))}

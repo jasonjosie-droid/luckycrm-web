@@ -39,7 +39,7 @@ export default function ProfileReviewClient({ items, allProfiles }: { items: Ite
       });
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || 'unknown');
-      setMsg(`✓ Confirmed CID ${data.cid} → profile ${gpmProfileId}`);
+      setMsg(`Confirmed CID ${data.cid} → profile ${gpmProfileId}`);
       router.refresh();
     } catch (err) {
       setMsg('Lỗi: ' + String((err as Error).message));
@@ -61,7 +61,7 @@ export default function ProfileReviewClient({ items, allProfiles }: { items: Ite
       });
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || 'unknown');
-      setMsg(`✓ Override CID ${data.cid} → profile ${newGpmProfileId}`);
+      setMsg(`Override CID ${data.cid} → profile ${newGpmProfileId}`);
       router.refresh();
     } catch (err) {
       setMsg('Lỗi: ' + String((err as Error).message));

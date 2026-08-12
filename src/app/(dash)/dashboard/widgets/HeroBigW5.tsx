@@ -17,6 +17,7 @@
 
 import type { HeroW5 } from '@/lib/dashboard/types';
 import { fmtUsd, fmtDeltaUsd } from '../format';
+import { Icon } from '@/components/shell/icons';
 
 export default function HeroBigW5({ w5 }: { w5: HeroW5 }) {
   return (
@@ -24,8 +25,8 @@ export default function HeroBigW5({ w5 }: { w5: HeroW5 }) {
       aria-labelledby="w5-label"
       className="rounded-xl p-5 min-h-[150px] text-white bg-gradient-to-br from-action-primary to-action-primary-hover flex flex-col"
     >
-      <div id="w5-label" className="text-[11px] uppercase tracking-wider text-white/90 mb-2">
-        <span aria-hidden>📈</span> Net Profit · Business (ROI-3)
+      <div id="w5-label" className="text-[11px] uppercase tracking-wider text-white/90 mb-2 flex items-center gap-1.5">
+        <Icon name="trending_up" size={12} /> Net Profit · Business (ROI-3)
       </div>
       <div className="text-[34px] leading-tight font-semibold tabular-nums">{fmtUsd(w5.netProfitUsd)}</div>
       <div className="text-xs text-white/85 mt-1.5">

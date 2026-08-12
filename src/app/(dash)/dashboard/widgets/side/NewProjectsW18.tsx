@@ -2,6 +2,7 @@
 
 import type { NewProjectRow } from '@/lib/dashboard/types';
 import { fmtRel } from '../../format';
+import { Icon } from '@/components/shell/icons';
 
 const SOURCE_CLASS: Record<string, string> = {
   UPPROMOTE: 'bg-status-info-bg text-status-info-fg',
@@ -24,8 +25,8 @@ export default function NewProjectsW18({ projects }: { projects: NewProjectRow[]
       className="bg-surface-panel border border-decorative rounded-xl flex flex-col min-h-[500px] xl:min-h-[500px] md:min-h-[420px] max-md:min-h-[340px]"
     >
       <header className="px-4 py-3 border-b border-decorative flex justify-between items-center gap-2">
-        <h2 id="w18-title" className="text-sm font-semibold text-primary">
-          <span aria-hidden>🆕</span> New Offers · last 24h
+        <h2 id="w18-title" className="text-sm font-semibold text-primary inline-flex items-center gap-1.5">
+          <Icon name="add_circle" size={14} /> New Offers · last 24h
         </h2>
         <span className="text-[11px] text-secondary">{projects.length}</span>
       </header>

@@ -4,6 +4,7 @@
 import type { GatewaySplitRow, DataHealth } from '@/lib/dashboard/types';
 import { fmtUsd } from '../format';
 import DataHealthChip from './DataHealthChip';
+import { Icon } from '@/components/shell/icons';
 
 const GATEWAY_COLOR: Record<GatewaySplitRow['gateway'], string> = {
   PAYPAL:   'var(--chart-series-2)',
@@ -30,8 +31,8 @@ export default function GatewaySplitW10({
       className="bg-surface-panel border border-decorative rounded-xl p-4 mb-4"
     >
       <header className="flex justify-between items-center gap-2 mb-3 flex-wrap">
-        <h2 id="w10-title" className="text-sm font-semibold text-primary">
-          <span aria-hidden>💰</span> Commission by Gateway
+        <h2 id="w10-title" className="text-sm font-semibold text-primary inline-flex items-center gap-1.5">
+          <Icon name="attach_money" size={14} /> Commission by Gateway
         </h2>
         <span className="text-[11px] text-secondary">Nguồn thu theo cổng thanh toán</span>
       </header>

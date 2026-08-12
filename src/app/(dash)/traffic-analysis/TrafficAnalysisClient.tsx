@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import * as XLSX from 'xlsx';
+import { Icon } from '@/components/shell/icons';
 
 type Batch = { id: string; name: string; domains: string[]; createdAt: string; updatedAt: string };
 type Snapshot = {
@@ -71,7 +72,7 @@ export default function TrafficAnalysisClient() {
     if (!activeBatchId) return;
     const res = await fetch(`/api/traffic-batches/${activeBatchId}/matching`);
     const data = await res.json();
-    if (data.ok) { setMatches(data.matches); addLog(`🔗 Matched ${Object.values(data.matches as Record<string, Match>).filter((m) => m.creatives > 0).length} domain có ad data`); }
+    if (data.ok) { setMatches(data.matches); addLog(`[ok] Matched ${Object.values(data.matches as Record<string, Match>).filter((m) => m.creatives > 0).length} domain có ad data`); }
   }
 
   useEffect(() => { loadBatches(); /* eslint-disable-next-line */ }, []);
@@ -91,7 +92,7 @@ export default function TrafficAnalysisClient() {
       if (data.ok) {
         setActiveBatchId(data.batch.id);
         loadBatches();
-        addLog(`✅ Tạo batch "${name}" với ${lines.length} domain`);
+        addLog(`[ok] Tạo batch "${name}" với ${lines.length} domain`);
         window.history.replaceState({}, '', '/traffic-analysis');
       }
     })();
@@ -171,8 +172,8 @@ export default function TrafficAnalysisClient() {
             const ev = JSON.parse(part.slice(5).trim()) as { type?: string; [k: string]: unknown };
             if (ev.type === 'status') addLog(String(ev.message));
             else if (ev.type === 'progress') setProgress({ done: Number(ev.done), total: Number(ev.total) });
-            else if (ev.type === 'enriched') addLog(`✅ ${ev.domain}: ${ev.monthlyVisits ?? '?'} visits (${ev.trend})`);
-            else if (ev.type === 'failed') addLog(`❌ ${ev.domain}: ${ev.error}`);
+            else if (ev.type === 'enriched') addLog(`[ok] ${ev.domain}: ${ev.monthlyVisits ?? '?'} visits (${ev.trend})`);
+            else if (ev.type === 'failed') addLog(`[err] ${ev.domain}: ${ev.error}`);
           } catch { /* skip */ }
         }
       }
@@ -197,7 +198,7 @@ export default function TrafficAnalysisClient() {
   // File dropzone handler
   async function handleFile(file: File) {
     if (!activeBatchId) { alert('Chọn hoặc tạo batch trước khi import.'); return; }
-    addLog(`📂 Reading ${file.name}...`);
+    addLog(`[run] Reading ${file.name}...`);
     try {
       const buf = await file.arrayBuffer();
       const wb = XLSX.read(buf, { type: 'array' });
@@ -220,7 +221,7 @@ export default function TrafficAnalysisClient() {
       });
       const data = await res.json();
       if (data.ok) {
-        addLog(`✅ +${uniq.length} domain từ ${file.name}`);
+        addLog(`[ok] +${uniq.length} domain từ ${file.name}`);
         loadBatch(activeBatchId);
       }
     } catch (err) {
@@ -255,7 +256,7 @@ export default function TrafficAnalysisClient() {
     const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
     const blob = new Blob([buf], { type: 'application/octet-stream' });
     downloadBlob(blob, `traffic-batch-${Date.now()}.xlsx`);
-    addLog(`📋 Exported ${rows.length} domain to xlsx (F→Q format)`);
+    addLog(`[ok] Exported ${rows.length} domain to xlsx (F→Q format)`);
   }
 
   function exportCsv() {
@@ -299,13 +300,13 @@ export default function TrafficAnalysisClient() {
       body: JSON.stringify({ domains: selectedList, source: 'traffic' }),
     });
     const data = await res.json();
-    alert(data.ok ? `✅ ${data.created.length} sang SpyHub (${data.skipped.length} skipped).` : `Error: ${data.error}`);
+    alert(data.ok ? `${data.created.length} sang SpyHub (${data.skipped.length} skipped).` : `Error: ${data.error}`);
   }
 
   return (
     <div style={{ padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>📊 Traffic Analysis</h1>
+        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8 }}><Icon name="trending_up" size={22} /> Traffic Analysis</h1>
         <span style={muted}>SimilarWeb + trend detection · Port LuckyAds researchModule</span>
       </div>
 
@@ -317,10 +318,10 @@ export default function TrafficAnalysisClient() {
         <button type="button" onClick={createBatch} style={btn}>+ Batch mới</button>
         <button type="button" onClick={deleteBatch} disabled={!activeBatchId} style={btnDanger}>Xóa batch</button>
         <span style={{ flex: 1 }} />
-        <button type="button" onClick={loadMatching} disabled={!activeBatchId || !items.length} style={btn}>🔗 Matching record</button>
-        <button type="button" onClick={() => enrichAll(true)} disabled={enriching || !items.length} style={btn}>↻ Retry failed</button>
-        <button type="button" onClick={() => enrichAll(false)} disabled={enriching || !items.length} style={btnPrimary}>🚀 Enrich all ({items.length})</button>
-        {enriching && <button type="button" onClick={cancel} style={btnDanger}>⏹ Dừng</button>}
+        <button type="button" onClick={loadMatching} disabled={!activeBatchId || !items.length} style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="link" size={14} /> Matching record</button>
+        <button type="button" onClick={() => enrichAll(true)} disabled={enriching || !items.length} style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="refresh" size={14} /> Retry failed</button>
+        <button type="button" onClick={() => enrichAll(false)} disabled={enriching || !items.length} style={{ ...btnPrimary, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="rocket_launch" size={14} /> Enrich all ({items.length})</button>
+        {enriching && <button type="button" onClick={cancel} style={{ ...btnDanger, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="stop" size={14} /> Dừng</button>}
       </div>
 
       {activeBatchId && (
@@ -379,12 +380,12 @@ export default function TrafficAnalysisClient() {
             </select>
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm domain..." style={{ ...inp, flex: 1, minWidth: 200 }} />
             <span style={{ flex: 1 }} />
-            <button type="button" onClick={sendToSpyHub} disabled={!selected.size} style={btn}>📌 SpyHub ({selected.size})</button>
-            <Link href={adsScannerHref} style={selected.size ? btnPrimary : btnDisabled}>🎯 Quét Affiliate</Link>
-            <Link href={bulkCampaignHref} style={selected.size ? btnPrimary : btnDisabled}>🚀 Bulk Campaign</Link>
-            <Link href={createProjectHref} style={selected.size ? btnPrimary : btnDisabled}>＋ Tạo dự án</Link>
+            <button type="button" onClick={sendToSpyHub} disabled={!selected.size} style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="push_pin" size={13} /> SpyHub ({selected.size})</button>
+            <Link href={adsScannerHref} style={{ ...(selected.size ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="radar" size={13} /> Quét Affiliate</Link>
+            <Link href={bulkCampaignHref} style={{ ...(selected.size ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="rocket_launch" size={13} /> Bulk Campaign</Link>
+            <Link href={createProjectHref} style={{ ...(selected.size ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="add_circle" size={13} /> Tạo dự án</Link>
             <button type="button" onClick={exportCsv} disabled={!items.length} style={btnSm}>CSV</button>
-            <button type="button" onClick={exportGoogleSheet} disabled={!items.length} style={btnSm}>📋 XLSX (F→Q)</button>
+            <button type="button" onClick={exportGoogleSheet} disabled={!items.length} style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="description" size={12} /> XLSX (F→Q)</button>
             <button type="button" onClick={removeSelected} disabled={!selected.size} style={btnDanger}>Xóa đã chọn</button>
           </div>
 

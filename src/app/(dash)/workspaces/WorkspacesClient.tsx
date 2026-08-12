@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { Icon } from '@/components/shell/icons';
 
 type Membership = { role: string; isDefault: boolean; workspace: { id: number; slug: string; name: string } };
 type Member = { id: number; role: string; canViewTeam: boolean; user: { id: number; email: string; name: string; role: string; status: string } };
@@ -71,7 +72,7 @@ export default function WorkspacesClient({
     setBusy(false);
     const j = await res.json();
     if (res.ok) {
-      setMsg({ text: '✓ Đã tạo invite. Copy link ở dưới.', ok: true });
+      setMsg({ text: 'Đã tạo invite. Copy link ở dưới.', ok: true });
       loadInvites(selected);
     } else {
       setMsg({ text: j.error || 'Fail', ok: false });
@@ -83,13 +84,13 @@ export default function WorkspacesClient({
     setBusy(true);
     const res = await fetch(`/api/invites/${code}`, { method: 'DELETE' });
     setBusy(false);
-    if (res.ok) { loadInvites(selected); setMsg({ text: '✓ Đã thu hồi.', ok: true }); }
+    if (res.ok) { loadInvites(selected); setMsg({ text: 'Đã thu hồi.', ok: true }); }
     else { const j = await res.json(); setMsg({ text: j.error || 'Fail', ok: false }); }
   }
 
   function copyInviteLink(code: string) {
     const url = `${window.location.origin}/invite/${code}`;
-    navigator.clipboard.writeText(url).then(() => setMsg({ text: `✓ Đã copy: ${url}`, ok: true }));
+    navigator.clipboard.writeText(url).then(() => setMsg({ text: `Đã copy: ${url}`, ok: true }));
   }
 
   function inviteStatus(inv: Invite): { label: string; color: string } {
@@ -129,12 +130,12 @@ export default function WorkspacesClient({
     setBusy(true);
     const res = await fetch(`/api/lpp-tokens/${tokenId}`, { method: 'DELETE' });
     setBusy(false);
-    if (res.ok && selected) { loadLppTokens(selected); setMsg({ text: '✓ Đã revoke.', ok: true }); }
+    if (res.ok && selected) { loadLppTokens(selected); setMsg({ text: 'Đã revoke.', ok: true }); }
     else { const j = await res.json(); setMsg({ text: j.error || 'Fail', ok: false }); }
   }
 
   function copyToken(t: string) {
-    navigator.clipboard.writeText(t).then(() => setMsg({ text: '✓ Đã copy token vào clipboard.', ok: true }));
+    navigator.clipboard.writeText(t).then(() => setMsg({ text: 'Đã copy token vào clipboard.', ok: true }));
   }
 
   async function create() {
@@ -143,7 +144,7 @@ export default function WorkspacesClient({
     const res = await fetch('/api/workspaces', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
     setBusy(false);
     const j = await res.json();
-    if (res.ok) { setMsg({ text: `✓ Đã tạo "${j.workspace.name}"`, ok: true }); setName(''); router.refresh(); }
+    if (res.ok) { setMsg({ text: `Đã tạo "${j.workspace.name}"`, ok: true }); setName(''); router.refresh(); }
     else setMsg({ text: j.error || 'Fail', ok: false });
   }
 
@@ -163,7 +164,7 @@ export default function WorkspacesClient({
     });
     setBusy(false);
     const j = await res.json();
-    if (res.ok) { setMsg({ text: `✓ Đã invite ${inviteEmail}`, ok: true }); setInviteEmail(''); loadMembers(selected); }
+    if (res.ok) { setMsg({ text: `Đã invite ${inviteEmail}`, ok: true }); setInviteEmail(''); loadMembers(selected); }
     else setMsg({ text: j.error || 'Fail', ok: false });
   }
 
@@ -225,8 +226,8 @@ export default function WorkspacesClient({
 
         {isSystem && allWorkspaces.length > 0 && (
           <div className="card overflow-hidden mt-4">
-            <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface)' }}>
-              🛡️ All workspaces (SYSTEM view) — {allWorkspaces.length}
+            <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Icon name="verified_user" size={14} /> All workspaces (SYSTEM view) — {allWorkspaces.length}
             </div>
             <table className="lp-table">
               <thead><tr><th>Name</th><th>Slug</th><th>Members</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
@@ -276,7 +277,7 @@ export default function WorkspacesClient({
                       <td className="text-xs font-mono">{m.role}</td>
                       <td className="text-xs">
                         {isFounderOrLeader ? (
-                          <span className="muted">auto ✓</span>
+                          <span className="muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>auto <Icon name="check" size={11} /></span>
                         ) : canManage ? (
                           <label style={{ cursor: 'pointer' }}>
                             <input type="checkbox" checked={!!m.canViewTeam} onChange={(e) => toggleCanViewTeam(m.user.id, e.target.checked)} disabled={busy} />
@@ -314,8 +315,8 @@ export default function WorkspacesClient({
 
         {selected && (
           <div className="card overflow-hidden mt-4">
-            <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)' }}>
-              🔑 LPP tokens của tôi ({lppTokens.filter((t) => !t.revokedAt).length} active)
+            <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Icon name="key" size={14} /> LPP tokens của tôi ({lppTokens.filter((t) => !t.revokedAt).length} active)
             </div>
             <div style={{ padding: 12, borderBottom: '1px solid var(--border)' }}>
               <div className="text-xs muted mb-2">Tạo token mới để paste vào <code className="font-mono">config.js</code> của LPP Extension:</div>
@@ -325,7 +326,7 @@ export default function WorkspacesClient({
               </div>
               {newlyCreatedToken && (
                 <div className="mt-3 p-3" style={{ background: 'var(--status-warn-bg)', border: '1px solid var(--badge-warn-bg)', borderRadius: 6 }}>
-                  <div className="text-xs font-semibold mb-1" style={{ color: 'var(--status-warn-fg)' }}>⚠️ Token plaintext — SHOW 1 LẦN, copy ngay:</div>
+                  <div className="text-xs font-semibold mb-1" style={{ color: 'var(--status-warn-fg)', display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="warning" size={12} /> Token plaintext — SHOW 1 LẦN, copy ngay:</div>
                   <code className="text-xs font-mono block break-all" style={{ background: '#fff', padding: 8, borderRadius: 4 }}>{newlyCreatedToken}</code>
                   <div className="flex gap-2 mt-2">
                     <button className="lp-btn" style={{ height: 26, fontSize: 11 }} onClick={() => copyToken(newlyCreatedToken)}>Copy</button>

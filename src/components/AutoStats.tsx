@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { Icon } from '@/components/shell/icons';
 import {
   FIELD_REGISTRY, REGISTRY_BY_KEY, CATEGORY_ORDER, CATEGORY_LABEL,
   partitionExtRawKeys, serverOnlyPresent, type FieldCategory, type FieldMeta,
@@ -233,7 +234,7 @@ export default function AutoStats({
                 <div key={meta.key} className="px-4 py-3" style={{ borderRight: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
                   <div className="muted text-xs uppercase tracking-wide flex items-center gap-1" title={meta.hint || undefined}>
                     <span>{meta.label}</span>
-                    {meta.typedColumn && <span title="Typed column" style={{ color: 'var(--muted)', fontSize: 9 }}>◆</span>}
+                    {meta.typedColumn && <span title="Typed column" style={{ color: 'var(--muted)', fontSize: 9 }}><Icon name="star" size={9} /></span>}
                   </div>
                   <div className="mt-1 text-sm">
                     {renderValue(meta, value, currency)}
@@ -253,7 +254,7 @@ export default function AutoStats({
               --surface + red-tinted --ink to match the existing red-accent status
               badges elsewhere; both themes respect the token. */}
           <div className="px-4 py-2 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--danger, #dc2626)' }}>
-            ⚠ Unknown fields ({grouped.unknown.length}) — chưa có trong Field Registry
+            <Icon name="warning" size={13} className="inline-block align-[-2px] mr-1" /> Unknown fields ({grouped.unknown.length}) — chưa có trong Field Registry
           </div>
           <div className="p-3 text-xs">
             <div className="muted mb-2">Ext gửi các field này nhưng registry chưa mô tả — cần add row vào <code>src/lib/field-registry.ts</code>:</div>

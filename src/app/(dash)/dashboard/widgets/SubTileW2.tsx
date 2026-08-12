@@ -8,6 +8,7 @@
 // khi null (không có chiều dấu để tô); màu trung tính, render '—'.
 
 import { fmtUsd, fmtPctSigned } from '../format';
+import { Icon } from '@/components/shell/icons';
 
 export default function SubTileW2({
   totalAdsUsd,
@@ -25,7 +26,7 @@ export default function SubTileW2({
   return (
     <article className="bg-surface-panel border border-decorative rounded-xl p-4 min-h-[110px] flex flex-col gap-1.5">
       <div className="text-[11px] uppercase tracking-wide text-secondary flex items-center gap-1.5">
-        <span aria-hidden>💰</span> Total Ads
+        <Icon name="attach_money" size={12} /> Total Ads
       </div>
       <div className="text-[22px] font-semibold text-primary tabular-nums">{fmtUsd(totalAdsUsd)}</div>
       <div className={`text-[11px] ${deltaClass}`}>

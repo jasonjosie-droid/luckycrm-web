@@ -80,16 +80,16 @@ export default function AppBar({
                   <div className="muted text-xs">{session.role}</div>
                 </div>
                 <Link href="/settings" role="menuitem" onClick={() => setMenuOpen(false)}
-                  style={{ display: 'block', padding: '10px 14px', color: 'var(--ink)', textDecoration: 'none', fontSize: 13 }}>
-                  ⚙ Settings
+                  style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', color: 'var(--ink)', textDecoration: 'none', fontSize: 13 }}>
+                  <Icon name="settings" size={16} /> Settings
                 </Link>
                 <button
                   type="button"
                   role="menuitem"
                   onClick={() => { setMenuOpen(false); logout(); }}
-                  style={{ width: '100%', textAlign: 'left', padding: '10px 14px', border: 0, background: 'transparent', color: 'var(--ink)', cursor: 'pointer', fontSize: 13, borderTop: '1px solid var(--border)' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', padding: '10px 14px', border: 0, background: 'transparent', color: 'var(--ink)', cursor: 'pointer', fontSize: 13, borderTop: '1px solid var(--border)' }}
                 >
-                  ⏻ Đăng xuất
+                  <Icon name="power_settings_new" size={16} /> Đăng xuất
                 </button>
               </div>
             </>

@@ -6,6 +6,7 @@ import { AllCommunityModule, ModuleRegistry, ColDef } from 'ag-grid-community';
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-quartz.css';
 import * as XLSX from 'xlsx';
+import { Icon } from '@/components/shell/icons';
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 type Assignment = {
@@ -149,11 +150,11 @@ export default function MailResourcesWorkspace(props: Props) {
           {props.canWrite ? '' : ' · read-only'}
         </span>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
-          <button className="btn" onClick={refresh}>🔄 Reload</button>
+          <button className="btn" onClick={refresh} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="refresh" size={14} /> Reload</button>
           {props.canWrite && (
             <>
               <button className="btn" onClick={() => setShowCreate(true)}>+ Tạo mới</button>
-              <button className="btn btn-primary" onClick={() => setShowImport(true)}>⬆️ Import CSV / XLSX</button>
+              <button className="btn btn-primary" onClick={() => setShowImport(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="upload" size={14} /> Import CSV / XLSX</button>
             </>
           )}
         </div>
@@ -180,15 +181,15 @@ export default function MailResourcesWorkspace(props: Props) {
           departments={props.departments}
           canWrite={props.canWrite}
           onClose={() => setSelectedRow(null)}
-          onSaved={async () => { await refresh(); setSelectedRow(null); setMsg('✓ Đã lưu'); setTimeout(() => setMsg(null), 2000); }}
-          onDeleted={async () => { await refresh(); setSelectedRow(null); setMsg('✓ Đã xoá'); setTimeout(() => setMsg(null), 2000); }}
+          onSaved={async () => { await refresh(); setSelectedRow(null); setMsg('Đã lưu'); setTimeout(() => setMsg(null), 2000); }}
+          onDeleted={async () => { await refresh(); setSelectedRow(null); setMsg('Đã xoá'); setTimeout(() => setMsg(null), 2000); }}
         />
       )}
 
       {showCreate && (
         <RowCreate
           onClose={() => setShowCreate(false)}
-          onSaved={async () => { await refresh(); setShowCreate(false); setMsg('✓ Đã tạo'); setTimeout(() => setMsg(null), 2000); }}
+          onSaved={async () => { await refresh(); setShowCreate(false); setMsg('Đã tạo'); setTimeout(() => setMsg(null), 2000); }}
         />
       )}
 
@@ -200,7 +201,7 @@ export default function MailResourcesWorkspace(props: Props) {
           onClose={() => setShowImport(false)}
           onDone={async (stats) => {
             setShowImport(false);
-            setMsg(`✓ Import xong: +${stats.inserted} mới · ⟳${stats.updated} update · ⛳${stats.assignmentsCreated} labels · lỗi ${stats.errorCount}. Reload để refresh grid…`);
+            setMsg(`Import xong: +${stats.inserted} mới · ${stats.updated} update · ${stats.assignmentsCreated} labels · lỗi ${stats.errorCount}. Reload để refresh grid…`);
             // Hard reload để guarantee grid load fresh data (tránh state stale hoặc filter cache).
             setTimeout(() => window.location.reload(), 1500);
           }}
@@ -265,7 +266,7 @@ function Totp2FATester({ mailResourceId, secret }: { mailResourceId: number; sec
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <div>
           <div style={{ opacity: 0.7, marginBottom: 2 }}>Code (server-computed, NTP-synced):</div>
-          <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 28, fontWeight: 700, letterSpacing: 4, color: err ? '#c00' : '#036' }}>{err ? '⚠️ ' + err : code}</div>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'JetBrains Mono, monospace', fontSize: 28, fontWeight: 700, letterSpacing: 4, color: err ? '#c00' : '#036' }}>{err ? (<><Icon name="warning" size={24} /> {err}</>) : code}</div>
         </div>
         <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
           <div style={{ opacity: 0.7 }}>Còn {remaining}s</div>
@@ -276,9 +277,9 @@ function Totp2FATester({ mailResourceId, secret }: { mailResourceId: number; sec
       </div>
       <div style={{ marginTop: 8, opacity: 0.6 }}>{nowStr}{source ? ' · match=' + source : ''}</div>
       <div style={{ marginTop: 6, display: 'flex', gap: 6 }}>
-        <button className="btn btn-sm" onClick={copySecret}>📋 Copy secret</button>
-        <a href="https://2fa.live" target="_blank" rel="noreferrer" className="btn btn-sm">🔗 Open 2fa.live</a>
-        <a href="https://totp.danhersam.com/" target="_blank" rel="noreferrer" className="btn btn-sm">🔗 Open totp.danhersam</a>
+        <button className="btn btn-sm" onClick={copySecret} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="description" size={12} /> Copy secret</button>
+        <a href="https://2fa.live" target="_blank" rel="noreferrer" className="btn btn-sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="link" size={12} /> Open 2fa.live</a>
+        <a href="https://totp.danhersam.com/" target="_blank" rel="noreferrer" className="btn btn-sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="link" size={12} /> Open totp.danhersam</a>
       </div>
       <div style={{ marginTop: 6, opacity: 0.7 }}>
         Code trên = code LPP fill (cùng server compute). Nếu KHÁC 2fa.live/Google Auth → bug data hoặc secret có ký tự lạ.
@@ -359,7 +360,7 @@ function RowEditor({ row, users, departments, canWrite, onClose, onSaved, onDele
         </div>
 
         <hr style={{ margin: '16px 0' }} />
-        <h3 style={{ marginBottom: 8 }}>🔐 TOTP Live Tester</h3>
+        <h3 style={{ marginBottom: 8, display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="lock" size={16} /> TOTP Live Tester</h3>
         <Totp2FATester mailResourceId={row.id} secret={form.totpSecret} />
 
         <hr style={{ margin: '16px 0' }} />
@@ -373,7 +374,7 @@ function RowEditor({ row, users, departments, canWrite, onClose, onSaved, onDele
                 <td>{labelForRole(a.assignedRole)}</td>
                 <td>{a.targetType}</td>
                 <td>{a.user?.name || a.department?.name || '?'}</td>
-                {canWrite && <td><button className="btn btn-sm" onClick={() => delAssign(a.id)}>✕</button></td>}
+                {canWrite && <td><button className="btn btn-sm" onClick={() => delAssign(a.id)}><Icon name="close" size={11} /></button></td>}
               </tr>
             ))}
           </tbody>
@@ -403,9 +404,9 @@ function RowEditor({ row, users, departments, canWrite, onClose, onSaved, onDele
         )}
 
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          {canWrite && <button className="btn" onClick={del} style={{ color: '#c00' }}>🗑 Xoá</button>}
+          {canWrite && <button className="btn" onClick={del} style={{ color: '#c00', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="delete" size={14} /> Xoá</button>}
           <button className="btn" onClick={onClose}>Đóng</button>
-          {canWrite && <button className="btn btn-primary" onClick={save} disabled={saving}>{saving ? '…' : '💾 Lưu'}</button>}
+          {canWrite && <button className="btn btn-primary" onClick={save} disabled={saving} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>{saving ? '…' : (<><Icon name="save" size={14} /> Lưu</>)}</button>}
         </div>
       </div>
     </div>
@@ -446,7 +447,7 @@ function RowCreate({ onClose, onSaved }: { onClose: () => void; onSaved: () => v
         </div>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 }}>
           <button className="btn" onClick={onClose}>Huỷ</button>
-          <button className="btn btn-primary" onClick={save} disabled={saving}>{saving ? '…' : '💾 Tạo'}</button>
+          <button className="btn btn-primary" onClick={save} disabled={saving} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>{saving ? '…' : (<><Icon name="save" size={14} /> Tạo</>)}</button>
         </div>
       </div>
     </div>
@@ -565,7 +566,7 @@ function ImportWizard({ users, departments, sessionRole, onClose, onDone }: {
             <textarea value={csvText} onChange={(e) => setCsvText(e.target.value)}
               placeholder="Paste CSV/TSV (row 1 = headers)..."
               style={{ width: '100%', height: 120, fontFamily: 'JetBrains Mono, monospace', fontSize: 11, padding: 6 }} />
-            <button className="btn btn-sm" onClick={preview} style={{ marginTop: 4 }}>👁 Parse preview</button>
+            <button className="btn btn-sm" onClick={preview} style={{ marginTop: 4, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="visibility" size={12} /> Parse preview</button>
           </div>
         )}
 
@@ -601,16 +602,17 @@ function ImportWizard({ users, departments, sessionRole, onClose, onDone }: {
         </div>
 
         {sessionRole !== 'SYSTEM' && parsedRows.length > 0 && (
-          <div style={{ background: '#eef', color: '#036', padding: 10, borderRadius: 4, marginBottom: 12, fontSize: 12 }}>
-            ℹ️ Auto-assign: creator (bạn) tự động được gán vào MỌI row import → luôn thấy được trong grid.
-            Default labels (nếu chọn) áp thêm cho cấp trên/dưới. Cascade upward: cấp trên trong cùng dept cũng thấy được.
+          <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start', background: '#eef', color: '#036', padding: 10, borderRadius: 4, marginBottom: 12, fontSize: 12 }}>
+            <Icon name="info" size={14} />
+            <span>Auto-assign: creator (bạn) tự động được gán vào MỌI row import → luôn thấy được trong grid.
+            Default labels (nếu chọn) áp thêm cho cấp trên/dưới. Cascade upward: cấp trên trong cùng dept cũng thấy được.</span>
           </div>
         )}
 
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <button className="btn" onClick={onClose}>Huỷ</button>
-          <button className="btn btn-primary" onClick={run} disabled={importing || !parsedRows.length}>
-            {importing ? '⏳ Importing…' : `⬆️ Import ${parsedRows.length} rows`}
+          <button className="btn btn-primary" onClick={run} disabled={importing || !parsedRows.length} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            {importing ? (<><Icon name="hourglass_top" size={14} /> Importing…</>) : (<><Icon name="upload" size={14} /> Import {parsedRows.length} rows</>)}
           </button>
         </div>
       </div>

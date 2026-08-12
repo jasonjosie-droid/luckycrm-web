@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Icon } from '@/components/shell/icons';
 import { useRouter } from 'next/navigation';
 import { relTime } from '@/lib/format';
 
@@ -62,7 +63,7 @@ export default function WebhooksClient({ initial, recentDeliveries }: { initial:
     <>
       {revealSecret && (
         <div className="card p-5 mb-4" style={{ borderColor: 'var(--badge-good-bg)', background: 'var(--status-good-bg)' }}>
-          <div className="font-semibold text-sm mb-2" style={{ color: 'var(--data-pos)' }}>✓ Webhook secret (dùng để verify HMAC ở server của bạn)</div>
+          <div className="font-semibold text-sm mb-2" style={{ color: 'var(--data-pos)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="check" size={13} /> Webhook secret (dùng để verify HMAC ở server của bạn)</div>
           <div className="flex gap-2">
             <input readOnly value={revealSecret.secret} className="lp-input font-mono" style={{ fontSize: 12 }} onFocus={(e) => e.currentTarget.select()} />
             <button className="lp-btn lp-btn-primary" onClick={() => copy(revealSecret.secret)}>Copy</button>

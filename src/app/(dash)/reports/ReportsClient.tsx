@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Icon } from '@/components/shell/icons';
 import { useRouter } from 'next/navigation';
 import { fmtDateTime, relTime } from '@/lib/format';
 
@@ -96,7 +97,7 @@ export default function ReportsClient({ reports, users, telegramConfigs, recentR
           </button>
         ))}
         <div className="flex-1" />
-        <a href="/api/reports/preview?kind=DAILY_SUMMARY&name=Preview&format=html" target="_blank" rel="noreferrer" className="lp-btn">👁 Preview daily HTML</a>
+        <a href="/api/reports/preview?kind=DAILY_SUMMARY&name=Preview&format=html" target="_blank" rel="noreferrer" className="lp-btn" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><Icon name="visibility" size={13} /> Preview daily HTML</a>
         {msg && <span className="text-xs self-center" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</span>}
       </div>
 
@@ -204,7 +205,7 @@ export default function ReportsClient({ reports, users, telegramConfigs, recentR
                   <td className="font-medium">{r.reportName}</td>
                   <td><span className="text-xs font-bold" style={{ color: r.status === 'OK' ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{r.status}</span></td>
                   <td className="text-xs muted font-mono">{r.durationMs}ms</td>
-                  <td className="text-xs font-mono">📧 {r.emailsSent} · ✈ {r.telegramSent} · 🔔 {r.inappSent}</td>
+                  <td className="text-xs font-mono">{r.emailsSent} email · {r.telegramSent} tg · {r.inappSent} bell</td>
                   <td className="text-xs muted" style={{ maxWidth: 300 }}>{r.errorMessage || '—'}</td>
                 </tr>
               ))}

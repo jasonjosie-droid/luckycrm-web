@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { fmtMoney, fmtNumber, relTime } from '@/lib/format';
+import { Icon } from '@/components/shell/icons';
 
 const SEV_COLOR: Record<string, string> = {
   CRITICAL: '#991b1b', URGENT: '#991b1b', HIGH: '#dc2626', ACTION: '#dc2626',
@@ -20,7 +21,7 @@ export function WidgetShell({ title, editing, onRemove, onUp, onDown, children }
           <div className="flex gap-1">
             <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 12 }} onClick={onUp} title="Lên">↑</button>
             <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 12 }} onClick={onDown} title="Xuống">↓</button>
-            <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={onRemove} title="Xoá">✕</button>
+            <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={onRemove} title="Xoá"><Icon name="close" size={11} /></button>
           </div>
         )}
       </div>
@@ -132,7 +133,7 @@ export function ListTopSpenders({ d }: { d: { items: { cid: string; name: string
 }
 
 export function ListRecentAlerts({ d }: { d: { items: { id: number; title: string; severity: string; relatedCid: string | null; firstSeenAt: string }[] } }) {
-  if (d.items.length === 0) return <div className="text-xs muted py-4 text-center">🎉 Không có alert.</div>;
+  if (d.items.length === 0) return <div className="text-xs muted py-4 text-center inline-flex items-center justify-center gap-1"><Icon name="check_circle" size={12} /> Không có alert.</div>;
   return (
     <ul className="text-sm space-y-1.5">
       {d.items.map((a) => (
@@ -164,7 +165,7 @@ export function ListMyTasks({ d }: { d: { items: { id: number; title: string; st
 }
 
 export function ListOverdueTasks({ d }: { d: { items: { id: number; title: string; priority: string; dueDate: string | null; assignee: string | null }[] } }) {
-  if (d.items.length === 0) return <div className="text-xs muted py-4 text-center">🎉 Không có task quá hạn.</div>;
+  if (d.items.length === 0) return <div className="text-xs muted py-4 text-center inline-flex items-center justify-center gap-1"><Icon name="check_circle" size={12} /> Không có task quá hạn.</div>;
   return (
     <ul className="text-sm space-y-1.5">
       {d.items.map((t) => (

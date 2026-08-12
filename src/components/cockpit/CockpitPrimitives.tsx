@@ -58,7 +58,7 @@ export function Tag({
 
 // ─── Card ───────────────────────────────────────────────────────────────────
 //
-// 🟥 IA/N1b-2 · Badge `wt` render chỉ khi prop `wt` được truyền. Tab Cockpit
+// [HARD] IA/N1b-2 · Badge `wt` render chỉ khi prop `wt` được truyền. Tab Cockpit
 // của /projects/[id] KHÔNG truyền wt ⇒ 0 badge W** (§4.5b mục 3 · §0 luật 20+25
 // — badge là meta-text kỹ thuật cho dev, không dành cho UI người dùng cuối, và
 // mã widget là namespace riêng per-trang nên mang sang chỗ mới càng loạn nghĩa).
@@ -121,7 +121,7 @@ export function KpiTile({
   tone,
 }: {
   wt?: string;
-  label: string;
+  label: ReactNode;
   value: ReactNode;
   sub?: ReactNode;
   splits?: ReactNode[];

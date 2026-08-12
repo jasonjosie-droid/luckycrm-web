@@ -6,7 +6,7 @@
 // Trước tách: campaigns/overview/page.tsx (:607-1130) ~525 dòng render inline.
 // Sau tách: cùng render, hai chỗ gọi, không second-copy [[second-copy-always-drifts]].
 //
-// 🟥 6 ràng buộc UI cockpit-D (project_cockpit_d_shipped) giữ nguyên vì UI
+// [HARD] 6 ràng buộc UI cockpit-D (project_cockpit_d_shipped) giữ nguyên vì UI
 // cùng file. Prop `showBadgeWt` chỉ bật/tắt <span wt="W**"> — badge, không
 // đổi số/logic. `basePath` chỉ đổi target của ref switcher.
 //
@@ -22,6 +22,7 @@ import type { CockpitPayload } from '@/lib/cockpit/types';
 import { parseTimeframeParam } from '@/lib/dashboard/timeframe';
 import TimeframeControl from '@/app/(dash)/dashboard/widgets/TimeframeControl';
 import ExplainButton from '@/components/ExplainButton';
+import { Icon } from '@/components/shell/icons';
 import {
   loadCampaignsForProject,
   loadCidCards,
@@ -276,7 +277,7 @@ export async function OfferCockpitView({
         <KpiTile
           wt={wt('W03')}
           tone="action"
-          label="💰 Total Ads · chi tiêu CID"
+          label={<span className="inline-flex items-center gap-1"><Icon name="attach_money" size={14} /> Total Ads · chi tiêu CID</span>}
           value={fmtUsd(header.totalAdsUsd)}
           sub={<>Nợ chưa trả <b>{fmtUsd(header.unpaidUsd)}</b></>}
           splits={[<span key="c">{fmtCount(cidCount)} CID</span>, <span key="cpc">CPC {header.cpcAdsUsd != null ? fmtUsd(header.cpcAdsUsd) : '—'}</span>]}
@@ -284,7 +285,7 @@ export async function OfferCockpitView({
         <KpiTile
           wt={wt('W04')}
           tone="info"
-          label="💳 Total Pay · đã settled"
+          label={<span className="inline-flex items-center gap-1"><Icon name="credit_card" size={14} /> Total Pay · đã settled</span>}
           value={fmtUsd(header.totalPayUsd)}
           sub={<>Chênh dồn tích {fmtUsd((header.totalAdsUsd) - (header.totalPayUsd))}</>}
           splits={[<span key="cpc">CPC {header.cpcPayUsd != null ? fmtUsd(header.cpcPayUsd) : '—'}</span>]}
@@ -292,7 +293,7 @@ export async function OfferCockpitView({
         <KpiTile
           wt={wt('W05')}
           tone="good"
-          label="🎁 Hoa hồng · gồm dự kiến"
+          label={<span className="inline-flex items-center gap-1"><Icon name="card_giftcard" size={14} /> Hoa hồng · gồm dự kiến</span>}
           value={totalCommAccrual != null ? fmtUsd(totalCommAccrual) : '—'}
           sub={
             totalCommAccrual != null && totalCommCash != null
@@ -307,7 +308,7 @@ export async function OfferCockpitView({
         <KpiTile
           wt={wt('W06')}
           tone={pnlTone}
-          label="📉 Lãi ròng · dồn tích"
+          label={<span className="inline-flex items-center gap-1"><Icon name="trending_down" size={14} /> Lãi ròng · dồn tích</span>}
           value={accrualPL != null ? fmtUsd(accrualPL) : '—'}
           sub={cashPL != null ? <>tiền mặt <b>{fmtUsd(cashPL)}</b></> : 'MEMBER · ẩn'}
           splits={[
@@ -318,7 +319,7 @@ export async function OfferCockpitView({
         <KpiTile
           wt={wt('W19')}
           tone="neutral"
-          label="🔄 Kỳ dữ liệu mới nhất"
+          label={<span className="inline-flex items-center gap-1"><Icon name="sync" size={14} /> Kỳ dữ liệu mới nhất</span>}
           value={latestPeriodStr ?? '—'}
           sub={`${cidCards.size}/${cidCount} CID có kỳ sao kê`}
           splits={[
@@ -332,7 +333,7 @@ export async function OfferCockpitView({
       {/* Nhãn trục tiền — bắt buộc khi cumulative (§3i F1 · ràng buộc cockpit-D #2) */}
       {scope.moneyAxis === 'cumulative' && (
         <div className="mb-3 px-3.5 py-2 bg-status-info-bg text-status-info-fg text-[12px] rounded-lg border border-decorative">
-          <b>ℹ Trục tiền · </b>{moneyAxisNote}. Áp dụng cho EPC · biên/click × 2 · ROI × 2 · Lãi × 2 vì money (spend/pay) là luỹ kế toàn thời — kéo comm về cùng trục để 7 chỉ số suy diễn có nghĩa. Khi AccountStatementPeriod.campaigns có dữ liệu, sẽ mở lại theo kỳ.
+          <span className="inline-flex items-center gap-1"><Icon name="info" size={12} /><b>Trục tiền · </b></span>{moneyAxisNote}. Áp dụng cho EPC · biên/click × 2 · ROI × 2 · Lãi × 2 vì money (spend/pay) là luỹ kế toàn thời — kéo comm về cùng trục để 7 chỉ số suy diễn có nghĩa. Khi AccountStatementPeriod.campaigns có dữ liệu, sẽ mở lại theo kỳ.
         </div>
       )}
 
@@ -382,8 +383,9 @@ export async function OfferCockpitView({
             </table>
           </div>
           <div className="p-3.5 pt-2.5">
-            <div className="p-2.5 bg-status-warn-bg text-status-warn-fg text-[11.5px] rounded">
-              🚨 <b>Đọc kỹ trước khi chia tiền:</b> Chênh Cash↔Accrual chủ yếu vì <b>tiền quảng cáo đã tiêu nhưng chưa tới ngưỡng Google charge</b>. Chỉ phần CID chết/khoá vĩnh viễn mới thành lãi thật. Xem CANON §5.
+            <div className="p-2.5 bg-status-warn-bg text-status-warn-fg text-[11.5px] rounded flex items-start gap-2">
+              <Icon name="notification_important" size={14} />
+              <span><b>Đọc kỹ trước khi chia tiền:</b> Chênh Cash↔Accrual chủ yếu vì <b>tiền quảng cáo đã tiêu nhưng chưa tới ngưỡng Google charge</b>. Chỉ phần CID chết/khoá vĩnh viễn mới thành lãi thật. Xem CANON §5.</span>
             </div>
           </div>
         </Card>
@@ -519,8 +521,9 @@ export async function OfferCockpitView({
               </tbody>
             </table>
           </div>
-          <div className="px-3.5 py-2 border-t border-decorative text-[10.5px] text-secondary">
-            🟥 Cột &quot;Chi tiêu (luỹ kế)&quot; đọc <code>latestMetricPerCampaign</code> (khối S) vì <code>CampaignDailyMetric.cost</code> là snapshot lặp — SUM chéo ngày = nhân số lần sync. KHÔNG hiện hoa hồng ở cấp campaign (Jason chốt 11/08 · CommissionEntry không có <code>campaignId</code>).
+          <div className="px-3.5 py-2 border-t border-decorative text-[10.5px] text-secondary flex items-start gap-1.5">
+            <Icon name="warning" size={11} className="mt-[1px] text-status-warn-fg" />
+            <span>Cột &quot;Chi tiêu (luỹ kế)&quot; đọc <code>latestMetricPerCampaign</code> (khối S) vì <code>CampaignDailyMetric.cost</code> là snapshot lặp — SUM chéo ngày = nhân số lần sync. KHÔNG hiện hoa hồng ở cấp campaign (Jason chốt 11/08 · CommissionEntry không có <code>campaignId</code>).</span>
           </div>
         </Card>
 
@@ -554,7 +557,7 @@ export async function OfferCockpitView({
                     </div>
                   )}
                   {c.unresolvedRef && (
-                    <div className="mt-1 text-[10.5px] text-data-neg">⚠ chưa gán ref (nằm ngoài tầng)</div>
+                    <div className="mt-1 text-[10.5px] text-data-neg flex items-center gap-1"><Icon name="warning" size={10} /> chưa gán ref (nằm ngoài tầng)</div>
                   )}
                 </div>
               );
@@ -631,7 +634,7 @@ export async function OfferCockpitView({
         <div className="rounded-lg border p-3.5 flex gap-2.5 items-center flex-wrap text-[12.5px]">
           {inv1.unresolvedCids.length > 0 ? (
             <>
-              <span aria-hidden="true" className="text-data-neg font-bold">⚠</span>
+              <span aria-hidden="true" className="text-data-neg font-bold"><Icon name="warning" size={14} /></span>
               <b className="text-primary">
                 INV-1 · {inv1.unresolvedCids.length} CID chưa gán ref trong workspace này · {fmtUsd(inv1.unresolvedUsd)} chưa vào dự án nào
               </b>
@@ -644,7 +647,7 @@ export async function OfferCockpitView({
             </>
           ) : (
             <>
-              <span aria-hidden="true" className="text-data-pos">✓</span>
+              <span aria-hidden="true" className="text-data-pos"><Icon name="check" size={14} /></span>
               <b className="text-primary">Không có CID chưa gán ref trong workspace này</b>
               <span className="text-secondary">(<code>unresolvedCids</code> rỗng · tổng theo ref = tổng workspace này)</span>
               <span aria-hidden="true" className="font-mono text-[11px] bg-surface-sunken text-secondary px-1.5 py-0.5 rounded ml-auto">

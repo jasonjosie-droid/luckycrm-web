@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Icon } from '@/components/shell/icons';
 import { scheduleHealth } from '@/lib/cron/schedule-health';
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -53,7 +54,7 @@ export default function ScheduleForm({ jobs }: { jobs: JobDef[] }) {
 
   return (
     <div style={{ padding: 24, maxWidth: 1000, margin: '0 auto', fontFamily: 'system-ui, sans-serif' }}>
-      <h1 style={{ fontSize: 24, marginBottom: 8 }}>⏰ Job Schedule</h1>
+      <h1 style={{ fontSize: 24, marginBottom: 8, display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name="access_time" size={20} /> Job Schedule</h1>
       <p style={{ color: '#666', marginBottom: 24 }}>SYSTEM + OWNER cấu hình cadence per jobKey (crawler hoặc system job). Cron chạy `/api/cron/tick` mỗi 5min sẽ dispatch job theo lịch qua registry (M6 · D13).</p>
 
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
@@ -129,7 +130,7 @@ export default function ScheduleForm({ jobs }: { jobs: JobDef[] }) {
                 <td style={{ padding: 10, fontSize: 12, color: '#666' }}>{s?.nextRunAt ? new Date(s.nextRunAt).toLocaleString() : '—'}</td>
                 <td style={{ padding: 10 }}>
                   {j.kind === 'crawler' ? (
-                    <button onClick={() => trigger(j.jobKey)} style={{ padding: '4px 10px', background: 'var(--action-primary-bg)', color: 'white', border: 0, cursor: 'pointer' }}>🚀 Trigger</button>
+                    <button onClick={() => trigger(j.jobKey)} style={{ padding: '4px 10px', background: 'var(--action-primary-bg)', color: 'white', border: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icon name="rocket_launch" size={12} /> Trigger</button>
                   ) : (
                     <span style={{ color: '#999', fontSize: 12 }}>system job</span>
                   )}

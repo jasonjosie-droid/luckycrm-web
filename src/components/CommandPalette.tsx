@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Icon, type IconName } from '@/components/shell/icons';
 
 type Hit = { id: string; type: string; title: string; sub: string; href: string; score: number; snippet?: string };
 type HistoryItem = { query: string; category: string | null; hitCount: number; createdAt: string };
 
-const TYPE_ICON: Record<string, string> = {
-  account: '📁', campaign: '📈', employee: '👤', task: '✓', alert: '🚨', page: '›',
+const TYPE_ICON: Record<string, IconName> = {
+  account: 'folder', campaign: 'campaign', employee: 'person', task: 'check', alert: 'notification_important', page: 'article',
 };
 const TYPE_LABEL: Record<string, string> = {
   account: 'Accounts', campaign: 'Campaigns', employee: 'Employees', task: 'Tasks', alert: 'Alerts', page: 'Pages',
@@ -77,7 +78,7 @@ export default function CommandPalette() {
 
   if (!open) return (
     <button className="lp-btn" style={{ height: 28, padding: '0 10px', fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 6 }} onClick={() => setOpen(true)}>
-      <span>🔍</span> Search
+      <Icon name="search" size={12} /> Search
       <kbd style={{ fontSize: 9, padding: '1px 4px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--surface)' }}>Ctrl</kbd>
       <kbd style={{ fontSize: 9, padding: '1px 4px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--surface)' }}>K</kbd>
     </button>
@@ -102,7 +103,7 @@ export default function CommandPalette() {
       <div style={{ position: 'fixed', top: '8vh', left: '50%', transform: 'translateX(-50%)', width: 'calc(100vw - 16px)', maxWidth: 680, zIndex: 101 }}>
         <div className="card" style={{ boxShadow: '0 24px 48px rgba(0,0,0,.2)', overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '75vh' }}>
           <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ fontSize: 18 }}>🔍</span>
+            <Icon name="search" size={18} />
             <input
               ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onInputKey}
               placeholder="Search accounts / campaigns / employees / alerts / tasks…"
@@ -136,7 +137,7 @@ export default function CommandPalette() {
                   <div style={{ padding: '24px 16px' }} className="text-sm muted">Bắt đầu gõ để tìm. Ctrl+K bất kỳ đâu. ↑↓ điều hướng, Enter chọn.</div>
                 ) : history.map((h, i) => (
                   <button key={i} onClick={() => goHistory(h)} style={{ width: '100%', textAlign: 'left', padding: '8px 14px', border: 0, background: 'transparent', color: 'var(--ink)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10, fontSize: 13 }}>
-                    <span style={{ opacity: 0.5 }}>⏱</span>
+                    <span style={{ opacity: 0.5, display: 'inline-flex' }}><Icon name="access_time" size={12} /></span>
                     <span className="flex-1">{h.query}</span>
                     <span className="text-xs muted">{h.hitCount} hits · {new Date(h.createdAt).toLocaleDateString('vi-VN')}</span>
                   </button>
@@ -155,7 +156,7 @@ export default function CommandPalette() {
                   return (
                     <button key={h.id} onMouseEnter={() => setActive(idx)} onClick={() => go(h)}
                       style={{ width: '100%', textAlign: 'left', padding: '10px 14px', border: 0, background: isActive ? 'var(--surface)' : 'transparent', color: 'var(--ink)', cursor: 'pointer', display: 'flex', alignItems: 'flex-start', gap: 12, fontSize: 13 }}>
-                      <span style={{ fontSize: 16, opacity: 0.7, marginTop: 1 }}>{TYPE_ICON[h.type] || '·'}</span>
+                      <span style={{ opacity: 0.7, marginTop: 1, display: 'inline-flex' }}>{TYPE_ICON[h.type] ? <Icon name={TYPE_ICON[h.type]} size={16} /> : <span>·</span>}</span>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h.title}</div>
                         <div className="muted" style={{ fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h.sub}</div>
@@ -170,8 +171,8 @@ export default function CommandPalette() {
           </div>
 
           <div style={{ padding: '8px 14px', borderTop: '1px solid var(--border)', fontSize: 10, color: 'var(--muted)', display: 'flex', gap: 12 }}>
-            <span><kbd style={{ padding: '1px 4px', border: '1px solid var(--border)', borderRadius: 3 }}>↑↓</kbd> điều hướng</span>
-            <span><kbd style={{ padding: '1px 4px', border: '1px solid var(--border)', borderRadius: 3 }}>↵</kbd> chọn</span>
+            <span><kbd style={{ padding: '1px 4px', border: '1px solid var(--border)', borderRadius: 3 }}>Up/Down</kbd> điều hướng</span>
+            <span><kbd style={{ padding: '1px 4px', border: '1px solid var(--border)', borderRadius: 3 }}>Enter</kbd> chọn</span>
             <span><kbd style={{ padding: '1px 4px', border: '1px solid var(--border)', borderRadius: 3 }}>ESC</kbd> đóng</span>
             {q.trim() && <span style={{ marginLeft: 'auto' }}>{hits.length} hits · {tookMs}ms</span>}
           </div>

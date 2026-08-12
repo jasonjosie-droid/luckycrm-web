@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { Icon, type IconName } from '@/components/shell/icons';
 
 type Mode = 'domain' | 'advertiser';
 type View = 'ads' | 'domains' | 'advertisers' | 'sessions';
@@ -32,12 +33,12 @@ const COUNTRIES = [
   { v: 'AU', l: 'AU · Australia' }, { v: 'CA', l: 'CA · Canada' },
 ];
 
-const STATUS_TABS: Array<{ v: StatusMode; l: string; hint: string }> = [
-  { v: 'all', l: 'Tất cả', hint: 'Không filter' },
+const STATUS_TABS: Array<{ v: StatusMode; l: string; icon?: IconName; hint: string }> = [
+  { v: 'all',    l: 'Tất cả',   hint: 'Không filter' },
   { v: 'active', l: 'Đang chạy', hint: 'Last shown trong X ngày' },
-  { v: 'new', l: 'Mới Nhú', hint: 'First shown trong Y ngày' },
-  { v: 'winner', l: '🚀 Winner', hint: 'Days running ≥ N' },
-  { v: 'vip', l: '⭐ VIP', hint: 'Advertiser có ≥N creative & ≥M ngày (chỉ view Advertisers)' },
+  { v: 'new',    l: 'Mới Nhú',  hint: 'First shown trong Y ngày' },
+  { v: 'winner', l: 'Winner',   icon: 'rocket_launch', hint: 'Days running ≥ N' },
+  { v: 'vip',    l: 'VIP',      icon: 'star',          hint: 'Advertiser có ≥N creative & ≥M ngày (chỉ view Advertisers)' },
 ];
 
 const LS_SCAN_CONFIG = 'lkcrm-ads-scanner-config';
@@ -178,31 +179,31 @@ export default function AdsScannerClient() {
   }
 
   function handleSse(ev: { type?: string; [k: string]: unknown }) {
-    if (ev.type === 'session') { setPhase(`session ${String(ev.sessionId).slice(0, 8)}`); addLog(`▶ Session ${ev.sessionId}`); }
-    else if (ev.type === 'target-start') { setPhase(`Scanning ${ev.target}`); addLog(`🔍 ${ev.target}`); }
-    else if (ev.type === 'target-done') { addLog(`✅ ${ev.target}: ${ev.creatives} creatives, ${ev.owners} owners`); }
-    else if (ev.type === 'target-error') { addLog(`❌ ${ev.target}: ${ev.error}`); }
+    if (ev.type === 'session') { setPhase(`session ${String(ev.sessionId).slice(0, 8)}`); addLog(`[run] Session ${ev.sessionId}`); }
+    else if (ev.type === 'target-start') { setPhase(`Scanning ${ev.target}`); addLog(`[run] ${ev.target}`); }
+    else if (ev.type === 'target-done') { addLog(`[ok] ${ev.target}: ${ev.creatives} creatives, ${ev.owners} owners`); }
+    else if (ev.type === 'target-error') { addLog(`[err] ${ev.target}: ${ev.error}`); }
     else if (ev.type === 'progress') { setBatchProgress({ done: Number(ev.done) || 0, total: Number(ev.total) || 0 }); }
     else if (ev.type === 'status') { addLog(String(ev.message || '')); }
-    else if (ev.type === 'done') { addLog(`✅ Done. Total ${ev.totalCreatives} creatives across ${ev.doneTargets} targets.`); }
+    else if (ev.type === 'done') { addLog(`[ok] Done. Total ${ev.totalCreatives} creatives across ${ev.doneTargets} targets.`); }
     else if (ev.type === 'error') { addLog(`ERROR: ${ev.message}`); }
   }
 
-  function cancel() { abortRef.current?.abort(); addLog('⏹ Đã dừng.'); }
+  function cancel() { abortRef.current?.abort(); addLog('[stop] Đã dừng.'); }
 
   function savePreset() {
     const name = prompt('Tên preset:');
     if (!name?.trim()) return;
     const next = { ...presets, [name]: { mode, format, limit, country, startDate, endDate } };
     setPresets(next); saveScanPresets(next);
-    addLog(`💾 Saved preset "${name}"`);
+    addLog(`[ok] Saved preset "${name}"`);
   }
   function loadPreset(name: string) {
     const c = presets[name];
     if (!c) return;
     setMode(c.mode); setFormat(c.format); setLimit(c.limit);
     setCountry(c.country); setStartDate(c.startDate); setEndDate(c.endDate);
-    addLog(`📂 Loaded preset "${name}"`);
+    addLog(`[ok] Loaded preset "${name}"`);
   }
   function deletePreset(name: string) {
     if (!confirm(`Xoá preset "${name}"?`)) return;
@@ -233,7 +234,7 @@ export default function AdsScannerClient() {
         body: JSON.stringify({ domains, source: 'ads_scanner' }),
       });
       const data = await res.json();
-      alert(data.ok ? `✅ ${data.created.length} sang SpyHub (${data.skipped.length} skipped).` : `Error: ${data.error}`);
+      alert(data.ok ? `${data.created.length} sang SpyHub (${data.skipped.length} skipped).` : `Error: ${data.error}`);
     } else {
       const items = advertisersAgg.filter((a) => selected.has(a.advertiserId)).map((a) => ({
         advertiserId: a.advertiserId, advertiserName: a.advertiserName,
@@ -244,7 +245,7 @@ export default function AdsScannerClient() {
         body: JSON.stringify({ items, source: 'ads_scanner' }),
       });
       const data = await res.json();
-      alert(data.ok ? `✅ ${data.created.length} advertiser sang SpyHub.` : `Error: ${data.error}`);
+      alert(data.ok ? `${data.created.length} advertiser sang SpyHub.` : `Error: ${data.error}`);
     }
   }
 
@@ -302,7 +303,7 @@ export default function AdsScannerClient() {
   return (
     <div style={{ padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>🔍 Ads Scanner</h1>
+        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8 }}><Icon name="radar" size={22} /> Ads Scanner</h1>
         <span style={muted}>Google Ads Transparency scanner · Port LuckyAds trackerModule</span>
       </div>
 
@@ -325,16 +326,16 @@ export default function AdsScannerClient() {
         {mode === 'advertiser' && <div style={{ ...muted, marginTop: 6 }}>Advertiser scan luôn lấy toàn bộ; Format/date/country chỉ áp dụng Domain.</div>}
         <div style={{ display: 'flex', gap: 8, marginTop: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <button type="button" onClick={startScan} disabled={scanning || !targetsInput.trim()} style={btnPrimary}>Scan tất cả</button>
-          {scanning && <button type="button" onClick={cancel} style={btnDanger}>⏹ STOP</button>}
+          {scanning && <button type="button" onClick={cancel} style={{ ...btnDanger, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="stop" size={14} /> STOP</button>}
           <span style={{ flex: 1, minWidth: 20 }} />
-          <button type="button" onClick={savePreset} style={btnSm}>💾 Lưu preset</button>
+          <button type="button" onClick={savePreset} style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="save" size={12} /> Lưu preset</button>
           <select onChange={(e) => e.target.value && loadPreset(e.target.value)} value="" style={inp}>
-            <option value="">📂 Load preset...</option>
+            <option value="">Load preset...</option>
             {Object.keys(presets).map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
           {Object.keys(presets).length > 0 && (
             <select onChange={(e) => e.target.value && deletePreset(e.target.value)} value="" style={inp}>
-              <option value="">🗑 Xoá preset...</option>
+              <option value="">Xoá preset...</option>
               {Object.keys(presets).map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           )}
@@ -371,12 +372,13 @@ export default function AdsScannerClient() {
               {STATUS_TABS.map((s) => (
                 <button key={s.v} type="button" onClick={() => setStatusMode(s.v)} title={s.hint}
                   style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 4,
                     padding: '5px 12px', fontSize: 12,
                     background: statusMode === s.v ? 'var(--status-good-bg)' : 'var(--surface-raised)',
                     color: statusMode === s.v ? 'var(--status-good-fg)' : 'var(--text-primary)',
                     border: statusMode === s.v ? '1px solid var(--status-good-border)' : '1px solid var(--border-decorative)',
                     borderRadius: 4, cursor: 'pointer', fontWeight: statusMode === s.v ? 700 : 500,
-                  }}>{s.l}</button>
+                  }}>{s.icon && <Icon name={s.icon} size={12} />}{s.l}</button>
               ))}
             </div>
 
@@ -394,18 +396,18 @@ export default function AdsScannerClient() {
             )}
             {statusMode === 'winner' && (
               <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
-                <label style={{ fontSize: 12, fontWeight: 600, alignSelf: 'center' }}>🚀 Days running ≥:</label>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600, alignSelf: 'center' }}><Icon name="rocket_launch" size={12} /> Days running ≥:</label>
                 <input value={winnerDays} onChange={(e) => setWinnerDays(e.target.value)} type="number" min={1} style={{ ...inp, width: 100 }} />
               </div>
             )}
             {statusMode === 'vip' && (
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <span style={{ fontSize: 12, fontWeight: 600 }}>⭐ Số creative ≥</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600 }}><Icon name="star" size={12} /> Số creative ≥</span>
                   <input value={vipAds} onChange={(e) => setVipAds(e.target.value)} type="number" min={1} style={inp} />
                 </label>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <span style={{ fontSize: 12, fontWeight: 600 }}>⭐ Last shown ≤ ngày</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600 }}><Icon name="star" size={12} /> Last shown ≤ ngày</span>
                   <input value={vipDays} onChange={(e) => setVipDays(e.target.value)} type="number" min={1} style={inp} />
                 </label>
               </div>
@@ -420,14 +422,14 @@ export default function AdsScannerClient() {
               <span style={{ flex: 1 }} />
               {(view === 'ads' || view === 'domains') && (
                 <>
-                  <button type="button" onClick={() => sendSelectedToSpyHub('domains')} disabled={!selected.size} style={btn}>📌 SpyHub ({selected.size})</button>
-                  <Link href={trafficHref} style={selectedDomainsForCampaign.length ? btnPrimary : btnDisabled}>📊 Traffic</Link>
-                  <Link href={bulkCampaignHref} style={selectedDomainsForCampaign.length ? btnPrimary : btnDisabled}>🚀 Bulk Campaign</Link>
-                  <Link href={createProjectHref} style={selectedDomainsForCampaign.length ? btnPrimary : btnDisabled}>＋ Tạo dự án</Link>
+                  <button type="button" onClick={() => sendSelectedToSpyHub('domains')} disabled={!selected.size} style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="push_pin" size={13} /> SpyHub ({selected.size})</button>
+                  <Link href={trafficHref} style={{ ...(selectedDomainsForCampaign.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="trending_up" size={13} /> Traffic</Link>
+                  <Link href={bulkCampaignHref} style={{ ...(selectedDomainsForCampaign.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="rocket_launch" size={13} /> Bulk Campaign</Link>
+                  <Link href={createProjectHref} style={{ ...(selectedDomainsForCampaign.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="add_circle" size={13} /> Tạo dự án</Link>
                 </>
               )}
               {view === 'advertisers' && (
-                <button type="button" onClick={() => sendSelectedToSpyHub('advertisers')} disabled={!selected.size} style={btnPrimary}>📌 Gửi {selected.size} advertiser sang SpyHub</button>
+                <button type="button" onClick={() => sendSelectedToSpyHub('advertisers')} disabled={!selected.size} style={{ ...btnPrimary, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="push_pin" size={13} /> Gửi {selected.size} advertiser sang SpyHub</button>
               )}
               <button type="button" onClick={exportCsv} disabled={!getViewData(view, ads, domainsAgg, advertisersAgg).length} style={btnSm}>CSV</button>
               <button type="button" onClick={exportJson} disabled={!getViewData(view, ads, domainsAgg, advertisersAgg).length} style={btnSm}>JSON</button>
@@ -465,7 +467,7 @@ export default function AdsScannerClient() {
                   <td style={{ ...td, fontSize: 12 }}>{a.firstShown ? new Date(a.firstShown).toLocaleDateString('vi-VN') : '—'}</td>
                   <td style={{ ...td, fontSize: 12 }}>{a.lastShown ? new Date(a.lastShown).toLocaleDateString('vi-VN') : '—'}</td>
                   <td style={{ ...td, textAlign: 'right' }}>{a.daysRunning ?? '—'}</td>
-                  <td style={td}>{a.isOwner ? '✅' : '—'}</td>
+                  <td style={td}>{a.isOwner ? <Icon name="check_circle" size={14} /> : '—'}</td>
                 </tr>
               ))}
             </tbody>

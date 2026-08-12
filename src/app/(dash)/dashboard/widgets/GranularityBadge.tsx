@@ -5,6 +5,7 @@
 // Chip xám ổn định, không thay đổi layout khi granularity = PERIOD.
 
 import type { TimeframeGranularity } from '@/lib/dashboard/timeframe';
+import { Icon } from '@/components/shell/icons';
 
 export default function GranularityBadge({ granularity }: { granularity: TimeframeGranularity }) {
   if (granularity !== 'DAY') return null;
@@ -14,7 +15,7 @@ export default function GranularityBadge({ granularity }: { granularity: Timefra
       aria-label="Ghi chú granularity"
       className="mb-3 inline-flex items-center gap-2 text-[11px] px-2.5 py-1 rounded-full bg-nav-active text-nav-active-fg border border-decorative"
     >
-      <span aria-hidden>ⓘ</span>
+      <Icon name="info" size={11} />
       <span>Kỳ theo ngày — chỉ số hoa hồng/lợi nhuận tính theo tháng, xem ở kỳ Tháng/Quý.</span>
     </div>
   );

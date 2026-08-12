@@ -89,7 +89,7 @@ export default function ImportClient() {
 
       {result && (
         <div className="card p-4 mt-4">
-          <div className="font-semibold mb-2" style={{ color: result.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{result.ok ? '✓ Import thành công' : '✗ Lỗi'}</div>
+          <div className="font-semibold mb-2" style={{ color: result.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{result.ok ? 'Import thành công' : 'Fail'}</div>
           <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', margin: 0, fontFamily: 'ui-monospace, "SF Mono", Consolas, monospace', fontSize: 12 }}>
             {JSON.stringify(result.body, null, 2)}
           </pre>

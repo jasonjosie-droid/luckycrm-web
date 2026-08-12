@@ -2,6 +2,7 @@ import { requireSystem } from '@/lib/auth';
 import { readAtlasWithDrafts } from '@/lib/pandora/atlas-runtime';
 import { listAllDrafts, draftsToPreview } from '@/lib/pandora/drafts';
 import PandoraClient from './PandoraClient';
+import { Icon } from '@/components/shell/icons';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +17,7 @@ export default async function PandoraPage() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <h1 className="text-2xl font-bold mb-1">🧭 Pandora — bản đồ + máy dò lệch</h1>
+      <h1 className="text-2xl font-bold mb-1 inline-flex items-center gap-2"><Icon name="explore" size={22} /> Pandora — bản đồ + máy dò lệch</h1>
       <p className="muted text-sm mb-4">
         Sinh bởi <code>scripts/pandora-atlas.mjs</code> lúc build. Không sửa tay.
         Trang gần trống lúc này = <strong>chủ ý</strong>: chỉ có inventory + drift đỏ.

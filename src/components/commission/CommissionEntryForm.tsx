@@ -216,7 +216,7 @@ export default function CommissionEntryForm({ pinnedOffer }: CommissionEntryForm
         </button>
         {entryResult && (
           entryResult.ok
-            ? <span className="text-sm text-data-pos">✓ Đã lưu (id={entryResult.entryId})</span>
+            ? <span className="text-sm text-data-pos">Đã lưu (id={entryResult.entryId})</span>
             : <span className="text-sm" style={{ color: '#c33' }}>Lỗi: {entryResult.error}</span>
         )}
       </div>

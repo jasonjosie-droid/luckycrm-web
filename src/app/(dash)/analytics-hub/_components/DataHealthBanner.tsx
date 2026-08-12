@@ -10,6 +10,7 @@
 // consumed by server pages that already resolve visibleAccountsFilter.
 
 import Link from 'next/link';
+import { Icon } from '@/components/shell/icons';
 
 export default function DataHealthBanner({ staleCount }: { staleCount: number }) {
   if (!Number.isFinite(staleCount) || staleCount <= 0) return null;
@@ -21,7 +22,7 @@ export default function DataHealthBanner({ staleCount }: { staleCount: number })
       className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-status-warn-line bg-status-warn-bg px-4 py-2 text-sm"
     >
       <div className="flex items-center gap-2 text-status-warn-fg">
-        <span aria-hidden>⚠</span>
+        <Icon name="warning" size={14} />
         <span>
           <strong className="text-primary">{staleCount}</strong>{' '}
           CID chưa close-book &gt; 7 ngày · số liệu có thể lệch.

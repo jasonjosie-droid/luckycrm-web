@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import StatCard from '@/components/StatCard';
 import AffiliateTrend from '@/components/AffiliateTrend';
 import { fmtMoney, fmtNumber, fmtPct } from '@/lib/format';
+import { Icon } from '@/components/shell/icons';
 
 type ReportRow = {
   key: string;
@@ -205,7 +206,7 @@ export default function AffiliateDashboard({
                   <td className="font-mono text-right" style={{ color: o.roi != null && o.roi > 1 ? 'var(--badge-good-bg)' : o.roi != null && o.roi < 1 ? 'var(--badge-bad-bg)' : undefined }}>
                     {o.roi != null ? `${o.roi.toFixed(2)}x` : '—'}
                   </td>
-                  <td className="text-center text-xs">{o.profitable ? '✓' : '—'}</td>
+                  <td className="text-center text-xs">{o.profitable ? <Icon name="check" size={12} /> : '—'}</td>
                 </tr>
               ))}
             </tbody>
