@@ -42,6 +42,9 @@ import * as XLSX from 'xlsx';
 // topads-ref (nợ kỹ thuật D7). Import từ canonical để đường ghi 4 (import
 // sheet) cùng luật với 3 đường ghi kia.
 import { normalizeDomain } from '../src/lib/domain-normalize.mjs';
+// IA/N1a (2026-08-12) · V3 SKIP→UPDATE. PARENT_NOTE hằng số chia sẻ với
+// scripts/build-offer-tree-from-topads.mjs (A2-1) — chép chuỗi là drift.
+import { PARENT_NOTE } from '../src/lib/offers/parent-note.mjs';
 
 const prisma = new PrismaClient();
 
@@ -162,8 +165,31 @@ function parsePayoutModel(input) {
 }
 
 // ─── Preview + apply ───────────────────────────────────────────────────
-const preview = [];
-const skipped = [];
+//
+// 🟥 IA/N1a (2026-08-12) — SKIP→UPDATE (nợ cockpit_c treo #2).
+// Trước: bất kỳ hàng cha trùng (ws, landingDomain) đều SKIP toàn bộ metadata
+//        ⇒ 15 hàng cha do A2-1 đẻ (offerName=domain, metadata NULL) mãi không
+//        nạp được từ sheet.
+// Sau  : UPDATE metadata khi hàng cha đang mang `notes = PARENT_NOTE` (auto
+//        A2-1, chưa ai sửa tay) HOẶC cột đích đang NULL (partial update
+//        không đè giá trị tay — MANUAL-WINS same rule as enrich-apply).
+//
+// 3 bảng: `toCreate` (mới) · `toUpdate` (nạp/vá) · `skippedManual` (giữ tay).
+
+const toCreate = [];
+const toUpdate = [];
+const skippedManual = [];
+
+// Field metadata sẽ ghi cả CREATE lẫn UPDATE (loại workspaceId + landingDomain
+// vì đã là khoá check). tc1-tc4 là Boolean @default(false) — không phân biệt
+// null với false ⇒ chỉ ghi khi CREATE hoặc PARENT_NOTE (auto row); MANUAL row
+// KHÔNG đụng.
+const META_FIELDS = [
+  'offerName', 'searchedAt', 'projectCode', 'niche', 'trafficMonthly',
+  'commissionPct', 'minPay', 'payoutModel', 'payoutTerms',
+  'affiliateNetwork', 'regStatus', 'stage', 'researchMeta',
+  'tc1Nqc', 'tc2Trend', 'tc3Lifetime', 'tc4Enterprise',
+];
 
 for (const r of dataRows) {
   const landingDomain = normDomain(r.E);
@@ -171,6 +197,7 @@ for (const r of dataRows) {
   if (!landingDomain && !offerName) continue;
 
   // Chống trùng dự án theo (workspaceId, landingDomain) — check ở hàng cha.
+  // Đọc thêm 16 field metadata + notes để so MANUAL-WINS.
   const existing = landingDomain
     ? await prisma.affiliateOffer.findFirst({
         where: {
@@ -178,21 +205,27 @@ for (const r of dataRows) {
           landingDomain,
           parentOfferId: null,
         },
-        select: { id: true, offerName: true, createdById: true, createdAt: true },
+        select: {
+          id: true, offerName: true, notes: true,
+          createdById: true, createdAt: true,
+          searchedAt: true, projectCode: true, niche: true,
+          trafficMonthly: true, commissionPct: true, minPay: true,
+          payoutModel: true, payoutTerms: true, affiliateNetwork: true,
+          regStatus: true, stage: true, researchMeta: true,
+          tc1Nqc: true, tc2Trend: true, tc3Lifetime: true, tc4Enterprise: true,
+        },
       })
     : null;
 
   const parsed = {
-    workspaceId: WORKSPACE_ID,
     offerName: offerName ?? '(chưa đặt tên)',
-    landingDomain: landingDomain ?? '',
     searchedAt:     parseSearchedAt(r.B),
     projectCode:    r.C ? String(r.C).trim().slice(0, 8) : null,
     niche:          r.F ? String(r.F).trim().slice(0, 64) : null,
     trafficMonthly: parseTraffic(r.G),
     commissionPct:  parseCommissionPct(r.H),
     minPay:         parseDecimal(r.I),
-    payoutModel:    parsePayoutModel(r.J) ?? undefined, // undefined = giữ default CPA
+    payoutModel:    parsePayoutModel(r.J) ?? undefined,
     payoutTerms:    r.K ? String(r.K).trim().slice(0, 32) : null,
     tc1Nqc:         parseBool(r.L),
     tc2Trend:       parseBool(r.M),
@@ -207,24 +240,69 @@ for (const r of dataRows) {
     } : null,
   };
 
-  if (existing) {
-    skipped.push({
-      landingDomain,
-      offerName: existing.offerName,
-      existingId: existing.id,
-      createdById: existing.createdById,
-      createdAt: existing.createdAt,
+  if (!existing) {
+    toCreate.push({
+      workspaceId: WORKSPACE_ID,
+      landingDomain: landingDomain ?? '',
+      ...parsed,
     });
     continue;
   }
-  preview.push(parsed);
+
+  // 🟥 SKIP→UPDATE decision:
+  //   isAutoParent = notes === PARENT_NOTE (do A2-1 đẻ, chưa ai sửa tay)
+  //   → nạp full metadata (auto row là giấy trắng)
+  //   Ngược lại → chỉ ghi field cột đích đang NULL (MANUAL-WINS partial update)
+  const isAutoParent = existing.notes === PARENT_NOTE;
+  const updateData = {};
+  const skippedFields = [];
+  for (const f of META_FIELDS) {
+    const newVal = parsed[f];
+    // Không có giá trị mới ⇒ bỏ (đừng ghi null vào cột đang có giá trị)
+    if (newVal === undefined || newVal === null) continue;
+    // Bool tc1-tc4 với @default(false): coi false như "chưa xác nhận"
+    // nhưng KHI IMPORT toàn tập (auto parent), người dùng ép giá trị theo
+    // sheet ⇒ ghi cả false. Còn manual row: bỏ nếu newVal=false (giữ tay).
+    if (typeof newVal === 'boolean' && !newVal && !isAutoParent) continue;
+    const currentVal = existing[f];
+    // Auto parent: ghi tất cả field có giá trị mới (giấy trắng).
+    // Manual row: chỉ ghi khi cột hiện tại NULL/undefined.
+    if (isAutoParent || currentVal == null) {
+      updateData[f] = newVal;
+    } else {
+      skippedFields.push(f);
+    }
+  }
+
+  if (Object.keys(updateData).length === 0) {
+    // Không có gì để cập nhật — hàng manual đã đủ + không có field auto để đè.
+    skippedManual.push({
+      id: existing.id,
+      landingDomain,
+      existingOfferName: existing.offerName,
+      notesTag: isAutoParent ? 'AUTO_A2-1' : 'MANUAL',
+      createdById: existing.createdById,
+      createdAt: existing.createdAt,
+      skippedFieldsCount: skippedFields.length,
+    });
+    continue;
+  }
+  toUpdate.push({
+    id: existing.id,
+    landingDomain,
+    isAutoParent,
+    data: updateData,
+    skippedFieldsCount: skippedFields.length,
+    existingOfferName: existing.offerName,
+    createdById: existing.createdById,
+  });
 }
 
-// ─── In bảng preview ───────────────────────────────────────────────────
-console.log(`─── PREVIEW (sẽ ${DRY_RUN ? 'KHÔNG' : ''} tạo mới ${preview.length} dự án) ──`);
-if (preview.length > 0) {
+// ─── In 3 bảng ─────────────────────────────────────────────────────────
+console.log(`─── CREATE  (sẽ ${DRY_RUN ? 'KHÔNG' : ''} tạo mới ${toCreate.length} dự án) ──`);
+if (toCreate.length > 0) {
   console.table(
-    preview.slice(0, 20).map((p) => ({
+    toCreate.slice(0, 20).map((p) => ({
       landingDomain: p.landingDomain,
       offerName: (p.offerName || '').slice(0, 24),
       projectCode: p.projectCode,
@@ -237,26 +315,43 @@ if (preview.length > 0) {
       TC: `${p.tc1Nqc?'1':' '}${p.tc2Trend?'2':' '}${p.tc3Lifetime?'3':' '}${p.tc4Enterprise?'4':' '}`,
     })),
   );
-  if (preview.length > 20) console.log(`  … (còn ${preview.length - 20} dòng nữa)`);
+  if (toCreate.length > 20) console.log(`  … (còn ${toCreate.length - 20} dòng nữa)`);
 }
 console.log('');
-console.log(`─── SKIPPED (đã tồn tại theo workspaceId + landingDomain) ──`);
-if (skipped.length > 0) {
-  console.table(skipped.slice(0, 20).map((s) => ({
+
+console.log(`─── UPDATE  (sẽ ${DRY_RUN ? 'KHÔNG' : ''} update ${toUpdate.length} hàng cha đã có) ──`);
+if (toUpdate.length > 0) {
+  console.table(toUpdate.slice(0, 20).map((u) => ({
+    id: u.id,
+    landingDomain: u.landingDomain,
+    kind: u.isAutoParent ? 'AUTO_A2-1' : 'MANUAL-fill-null',
+    existingOfferName: (u.existingOfferName || '').slice(0, 24),
+    willWriteFields: Object.keys(u.data).length,
+    skippedFields: u.skippedFieldsCount,
+  })));
+  if (toUpdate.length > 20) console.log(`  … (còn ${toUpdate.length - 20} dòng nữa)`);
+}
+console.log('');
+
+console.log(`─── SKIPPED-MANUAL (hàng đã có giá trị tay, không đụng) ──`);
+if (skippedManual.length > 0) {
+  console.table(skippedManual.slice(0, 20).map((s) => ({
+    id: s.id,
     landingDomain: s.landingDomain,
-    existingOfferName: (s.offerName || '').slice(0, 24),
-    existingId: s.existingId,
+    kind: s.notesTag,
+    existingOfferName: (s.existingOfferName || '').slice(0, 24),
     createdById: s.createdById,
     createdAt: s.createdAt?.toISOString?.().slice(0, 10),
+    skippedFields: s.skippedFieldsCount,
   })));
-  if (skipped.length > 20) console.log(`  … (còn ${skipped.length - 20} dòng nữa)`);
+  if (skippedManual.length > 20) console.log(`  … (còn ${skippedManual.length - 20} dòng nữa)`);
 }
 console.log('');
 
 // ─── Apply ─────────────────────────────────────────────────────────────
-if (APPLY && preview.length > 0) {
-  let created = 0;
-  for (const p of preview) {
+if (APPLY) {
+  let created = 0, updated = 0;
+  for (const p of toCreate) {
     try {
       await prisma.affiliateOffer.create({ data: p });
       created++;
@@ -264,9 +359,18 @@ if (APPLY && preview.length > 0) {
       console.error(`  ✗ create failed for ${p.landingDomain}: ${e.message}`);
     }
   }
-  console.log(`✅ đã tạo ${created} / ${preview.length} dự án.`);
-} else if (APPLY) {
-  console.log('Không có dòng nào để ghi.');
+  for (const u of toUpdate) {
+    try {
+      await prisma.affiliateOffer.update({
+        where: { id: u.id },
+        data: u.data,
+      });
+      updated++;
+    } catch (e) {
+      console.error(`  ✗ update failed for id=${u.id} (${u.landingDomain}): ${e.message}`);
+    }
+  }
+  console.log(`✅ đã tạo ${created} / ${toCreate.length} dự án · update ${updated} / ${toUpdate.length}.`);
 } else {
   console.log('DRY-RUN — không ghi. Thêm --apply để commit.');
 }

@@ -50,7 +50,10 @@ function argVal(name) {
 }
 const WORKSPACE_ID = argVal('workspaceId') ? parseInt(argVal('workspaceId'), 10) : null;
 
-const PARENT_NOTE = 'auto A2-1 từ topAds — chờ sheet làm giàu';
+// IA/N1a (2026-08-12) — PARENT_NOTE gom về 1 nguồn cùng import-research-sheet
+// (V3 SKIP→UPDATE dùng chính chuỗi này để phân biệt hàng A2-1 auto vs tay).
+// Trước gộp: literal chép ở 2 nơi — feedback-second-copy-always-drifts.
+import { PARENT_NOTE } from '../src/lib/offers/parent-note.mjs';
 
 function pad(s, n) {
   const t = String(s ?? '');

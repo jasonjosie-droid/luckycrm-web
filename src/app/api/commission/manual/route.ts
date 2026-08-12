@@ -27,6 +27,11 @@ export const dynamic = 'force-dynamic';
 const VALID_STATUSES = new Set(['PENDING', 'APPROVED', 'DECLINED', 'RECEIVED']);
 
 type ManualBody = {
+  // IA/N1a (2026-08-12) — offerId? mới: có ⇒ dùng thẳng, KHÔNG find-or-create
+  // theo tên (chặn vòi đẻ offer rác với landingDomain=''). offerName GIỮ để
+  // tương thích ngược cho consumer chưa bump (v1 picker + commission-import
+  // XLSX — Jason chốt 12/08 không chặn file đối tác).
+  offerId?: number;
   offerName?: string;
   network?: string | null;
   grossAmount?: number;
@@ -65,6 +70,9 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as ManualBody | null;
   if (!body) return NextResponse.json({ ok: false, error: 'invalid-json' }, { status: 400 });
 
+  const offerIdInput = typeof body.offerId === 'number' && Number.isFinite(body.offerId) && body.offerId > 0
+    ? body.offerId
+    : null;
   const offerName = String(body.offerName || '').trim();
   const network = body.network ? String(body.network).trim() : null;
   const grossAmount = Number(body.grossAmount);
@@ -75,7 +83,11 @@ export async function POST(req: Request) {
   const receivedAt = String(body.receivedAt || '').trim();
   const status = String(body.status || 'RECEIVED').trim().toUpperCase();
 
-  if (!offerName) return NextResponse.json({ ok: false, error: 'missing-offerName' }, { status: 400 });
+  // IA/N1a (2026-08-12) — offerId? có ⇒ bỏ qua yêu cầu offerName; không thì
+  // giữ nhánh cũ (offerName bắt buộc, find-or-create). Tương thích ngược.
+  if (offerIdInput == null && !offerName) {
+    return NextResponse.json({ ok: false, error: 'missing-offerId-or-offerName' }, { status: 400 });
+  }
   if (!Number.isFinite(grossAmount) || grossAmount === 0) {
     return NextResponse.json({ ok: false, error: 'invalid-grossAmount' }, { status: 400 });
   }
@@ -122,23 +134,43 @@ export async function POST(req: Request) {
     }
   }
 
-  // Find-or-create offer by (workspaceId, offerName).
-  let offer = await prisma.affiliateOffer.findFirst({
-    where: { workspaceId, offerName },
-  });
-  if (!offer) {
-    offer = await prisma.affiliateOffer.create({
-      data: {
-        workspaceId,
-        offerName,
-        affiliateNetwork: network,
-        landingDomain: '',
-        refCode: null,
-        defaultCurrency: currency,
-        payoutModel: 'CPA',
-        status: 'ACTIVE',
-      },
+  // IA/N1a (2026-08-12) — 2 nhánh resolve offer:
+  //   (a) offerId có ⇒ verify thuộc workspace (IDOR guard) → dùng thẳng.
+  //       Không đẻ mới ⇒ chặn vòi "landingDomain=''" khi UI mới (V1b picker) gọi.
+  //   (b) offerId vắng ⇒ giữ nhánh find-or-create theo offerName (tương thích
+  //       ngược cho CommissionClient cũ + commission-import XLSX).
+  let offer: { id: number } | null;
+  if (offerIdInput != null) {
+    offer = await prisma.affiliateOffer.findFirst({
+      where: { id: offerIdInput, workspaceId },
+      select: { id: true },
     });
+    if (!offer) {
+      return NextResponse.json(
+        { ok: false, error: 'offer-not-visible' },
+        { status: 400 },
+      );
+    }
+  } else {
+    offer = await prisma.affiliateOffer.findFirst({
+      where: { workspaceId, offerName },
+      select: { id: true },
+    });
+    if (!offer) {
+      offer = await prisma.affiliateOffer.create({
+        data: {
+          workspaceId,
+          offerName,
+          affiliateNetwork: network,
+          landingDomain: '',
+          refCode: null,
+          defaultCurrency: currency,
+          payoutModel: 'CPA',
+          status: 'ACTIVE',
+        },
+        select: { id: true },
+      });
+    }
   }
 
   // Batch id + row hash — allows same-second dedup but not aggressive.

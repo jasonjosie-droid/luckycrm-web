@@ -1,0 +1,146 @@
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/db';
+import { requireSession, hasWsRole } from '@/lib/auth';
+import { scopeWorkspaceId } from '@/lib/ws-scope';
+import { visibleEmployeesFilter } from '@/lib/access';
+import { audit, ipFromRequest } from '@/lib/audit';
+import { isOfferStatus } from '@/lib/offers/constants';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+// IA/N1a (2026-08-12) — PATCH metadata offer (nhóm "tay thuần" PLAN-IA §4.2)
+// + assignedEmployeeId (validate visible per api/accounts/[cid]:17-27 pattern)
+// + status (validate ∈ OFFER_STATUSES).
+//
+// 🟥 `projectCode` SET-ONCE (PLAN-IA §4.5): chỉ ghi khi cột đang NULL. Đã có
+// giá trị ⇒ 409 (người dùng không được đổi mã sau khi tạo).
+// 🟥 KHÔNG PATCH: refCode, parentOfferId, landingDomain, workspaceId — các
+// field ràng buộc unique/relationship, sửa cần luồng riêng.
+
+const EDITABLE_TAY_THUAN = [
+  'offerName',
+  'niche',
+  'stage',
+  'regStatus',
+  'tc1Nqc',
+  'tc2Trend',
+  'tc3Lifetime',
+  'tc4Enterprise',
+  'notes',
+  'payoutTerms',
+  'payoutModel',
+  'affiliateNetwork',
+  'defaultCurrency',
+] as const;
+
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await requireSession();
+  if (!await hasWsRole(session, 'LEADER')) {
+    return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  }
+  const { id } = await params;
+  const offerId = Number(id);
+  if (!Number.isFinite(offerId) || offerId <= 0) {
+    return NextResponse.json({ ok: false, error: 'bad-id' }, { status: 400 });
+  }
+
+  // Visibility: offer phải thuộc workspace hiện tại (SYSTEM bypass).
+  const ws = session.isSystem ? undefined : await scopeWorkspaceId(session);
+  const wsClause = ws === undefined
+    ? {}
+    : { workspaceId: ws === -1 ? -1 : ws };
+  const existing = await prisma.affiliateOffer.findFirst({
+    where: { AND: [{ id: offerId }, wsClause] },
+    select: {
+      id: true,
+      workspaceId: true,
+      projectCode: true,
+    },
+  });
+  if (!existing) {
+    return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  }
+
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== 'object') {
+    return NextResponse.json({ ok: false, error: 'invalid-json' }, { status: 400 });
+  }
+  const data: Record<string, unknown> = {};
+
+  for (const k of EDITABLE_TAY_THUAN) {
+    if ((body as Record<string, unknown>)[k] !== undefined) {
+      data[k] = (body as Record<string, unknown>)[k];
+    }
+  }
+
+  // 🟥 projectCode SET-ONCE — chỉ ghi khi existing.projectCode == null.
+  if ((body as { projectCode?: unknown }).projectCode !== undefined) {
+    const raw = (body as { projectCode?: unknown }).projectCode;
+    const val = raw == null ? null : String(raw).trim().slice(0, 8);
+    if (existing.projectCode != null && val !== existing.projectCode) {
+      return NextResponse.json(
+        { ok: false, error: 'project-code-locked', message: 'Mã dự án cố định sau khi tạo' },
+        { status: 409 },
+      );
+    }
+    if (existing.projectCode == null) data.projectCode = val;
+  }
+
+  // assignedEmployeeId — pattern api/accounts/[cid]:17-27 (visible-in-ws).
+  if ((body as { assignedEmployeeId?: unknown }).assignedEmployeeId !== undefined) {
+    const raw = (body as { assignedEmployeeId?: unknown }).assignedEmployeeId;
+    if (raw === null) {
+      data.assignedEmployeeId = null;
+    } else {
+      const empFilter = await visibleEmployeesFilter(session);
+      const emp = await prisma.employee.findFirst({
+        where: { AND: [{ id: Number(raw) }, empFilter] },
+        select: { id: true },
+      });
+      if (!emp) {
+        return NextResponse.json(
+          { ok: false, error: 'employee-not-visible' },
+          { status: 400 },
+        );
+      }
+      data.assignedEmployeeId = emp.id;
+    }
+  }
+
+  // status — validate ∈ OFFER_STATUSES.
+  if ((body as { status?: unknown }).status !== undefined) {
+    const raw = (body as { status?: unknown }).status;
+    if (!isOfferStatus(raw)) {
+      return NextResponse.json(
+        { ok: false, error: 'invalid-status' },
+        { status: 400 },
+      );
+    }
+    data.status = raw;
+  }
+
+  if (Object.keys(data).length === 0) {
+    return NextResponse.json({ ok: false, error: 'no-change' }, { status: 400 });
+  }
+
+  try {
+    const updated = await prisma.affiliateOffer.update({
+      where: { id: offerId },
+      data,
+    });
+    await audit(session, {
+      action: 'OFFER.UPDATE',
+      target: 'offer',
+      targetId: updated.id,
+      meta: { changed: Object.keys(data) },
+      ip: ipFromRequest(req),
+    });
+    return NextResponse.json({ ok: true, offer: updated });
+  } catch (err) {
+    return NextResponse.json(
+      { ok: false, error: String((err as Error).message) },
+      { status: 400 },
+    );
+  }
+}
