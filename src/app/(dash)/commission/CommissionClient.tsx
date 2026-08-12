@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import CommissionEntryForm from '@/components/commission/CommissionEntryForm';
 
 type Recent = {
   id: number;
@@ -52,18 +53,6 @@ type PreviewResult = {
   error?: string;
 };
 
-// L-4 v9 (2026-08-05) · Compute default earnedMonth for the manual-entry form.
-// Defaults to previous month relative to today VN — matches net-30 assumption.
-// User can override via the month picker.
-function defaultEarnedMonthNow(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = now.getMonth() + 1; // 1..12
-  const py = m === 1 ? y - 1 : y;
-  const pm = m === 1 ? 12 : m - 1;
-  return `${py}-${String(pm).padStart(2, '0')}`;
-}
-
 export default function CommissionClient({
   recent,
   offerSummary,
@@ -91,60 +80,6 @@ export default function CommissionClient({
     offersCreated?: string[]; errors?: Array<{ row: number; error: string }>;
     summary?: { total: number; byCurrency: Record<string, number>; byOffer: Record<string, number> };
   } | null>(null);
-
-  // L-4 v9 (2026-08-05) · Manual-entry form state. Used for one-off commission
-  // rows that don't fit XLSX pipeline (net-7 partner, correction, testing).
-  // earnedMonth defaults to priorMonthOf(receivedAt) but is user-editable —
-  // this is Jason's "chỗ xử lý đối tác net-7 mà không cần đụng code".
-  const [entryReceivedAt, setEntryReceivedAt] = useState<string>(() => new Date().toISOString().slice(0, 10));
-  const [entryEarnedMonth, setEntryEarnedMonth] = useState<string>(() => defaultEarnedMonthNow());
-  const [entryStatus, setEntryStatus] = useState<'RECEIVED' | 'PENDING' | 'APPROVED' | 'DECLINED'>('RECEIVED');
-  const [entryOfferName, setEntryOfferName] = useState('');
-  const [entryNetwork, setEntryNetwork] = useState('');
-  const [entryAmount, setEntryAmount] = useState<string>('');
-  const [entryCurrency, setEntryCurrency] = useState<string>('USD');
-  const [entryMatchedCid, setEntryMatchedCid] = useState<string>('');
-  const [entryNotes, setEntryNotes] = useState<string>('');
-  const [entryBusy, setEntryBusy] = useState(false);
-  const [entryResult, setEntryResult] = useState<{ ok: boolean; error?: string; entryId?: number } | null>(null);
-
-  async function submitManualEntry() {
-    if (!entryOfferName.trim()) { setEntryResult({ ok: false, error: 'missing-offer-name' }); return; }
-    const gross = Number(entryAmount);
-    if (!Number.isFinite(gross) || gross === 0) { setEntryResult({ ok: false, error: 'invalid-amount' }); return; }
-    setEntryBusy(true);
-    setEntryResult(null);
-    try {
-      const res = await fetch('/api/commission/manual', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          offerName: entryOfferName.trim(),
-          network: entryNetwork.trim() || null,
-          grossAmount: gross,
-          currency: entryCurrency.trim().toUpperCase() || 'USD',
-          matchedCid: entryMatchedCid.trim() || null,
-          notes: entryNotes.trim() || null,
-          earnedMonth: entryEarnedMonth,
-          receivedAt: entryReceivedAt,
-          status: entryStatus,
-        }),
-      });
-      const data = await res.json();
-      setEntryResult(data);
-      if (data.ok) {
-        setEntryOfferName('');
-        setEntryAmount('');
-        setEntryMatchedCid('');
-        setEntryNotes('');
-        setTimeout(() => router.refresh(), 500);
-      }
-    } catch (err) {
-      setEntryResult({ ok: false, error: String((err as Error).message) });
-    } finally {
-      setEntryBusy(false);
-    }
-  }
 
   async function upload(dryRun: boolean) {
     if (!selectedFile) return;
@@ -264,12 +199,9 @@ export default function CommissionClient({
       </div>
 
       {/* L-4 v9 (2026-08-05) · Manual commission entry form.
-          3 date-related inputs match N2/N4:
-            - Kỳ (earnedMonth): month picker, defaults priorMonthOf(receivedAt).
-              User MUST override for net-7 partners (Jason chốt: "chỗ xử lý
-              không cần đụng code").
-            - Nhận (receivedAt): calendar picker, defaults today.
-            - Trạng thái: dropdown PENDING | APPROVED | DECLINED | RECEIVED.
+          IA/N1b-2 V0 (2026-08-12): form tách sang @/components/commission/CommissionEntryForm
+          để tab Commission ở /projects/[id] tái dùng cùng component (§4.5g chốt 3
+          — luật mẹ [[second-copy-always-drifts]]).
           MED-1 (2026-08-05) · LEADER+ only. Server 403s otherwise; hide UI too. */}
       {canManualEntry && (
       <div className="card p-4">
@@ -278,89 +210,7 @@ export default function CommissionClient({
           Dùng khi XLSX chưa có dòng đó, hoặc cần chỉnh 1 dòng lẻ (đối tác net-7,
           truy thu kỳ cũ, correction). Nhập tay = <code>importSource: MANUAL</code>.
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <label className="text-xs">
-            Offer name *
-            <input className="lp-input w-full mt-1" value={entryOfferName}
-              onChange={(e) => setEntryOfferName(e.target.value)}
-              placeholder="VD: Booking.com Nov 2026" />
-          </label>
-          <label className="text-xs">
-            Network
-            <input className="lp-input w-full mt-1" value={entryNetwork}
-              onChange={(e) => setEntryNetwork(e.target.value)}
-              placeholder="VD: Awin / CJ" />
-          </label>
-          <label className="text-xs">
-            Gross amount *
-            <input className="lp-input w-full mt-1 font-mono" value={entryAmount}
-              onChange={(e) => setEntryAmount(e.target.value)}
-              inputMode="decimal" placeholder="1500.00" />
-          </label>
-          <label className="text-xs">
-            Currency
-            <input className="lp-input w-full mt-1 font-mono" value={entryCurrency}
-              onChange={(e) => setEntryCurrency(e.target.value)}
-              maxLength={3} />
-          </label>
-          <label className="text-xs" title="Kỳ phát sinh — trục kế toán N2. Mặc định = tháng trước ngày nhận. Đổi tay cho đối tác net-7.">
-            Kỳ (earnedMonth) *
-            <input className="lp-input w-full mt-1 font-mono" type="month"
-              value={entryEarnedMonth}
-              onChange={(e) => setEntryEarnedMonth(e.target.value)} />
-          </label>
-          <label className="text-xs" title="Ngày thực nhận tiền (payout date từ đối tác).">
-            Ngày nhận (receivedAt)
-            <input className="lp-input w-full mt-1 font-mono" type="date"
-              value={entryReceivedAt}
-              onChange={(e) => {
-                setEntryReceivedAt(e.target.value);
-                // Auto-update earnedMonth to priorMonth of new receivedAt (net-30 default).
-                // User override sticks — this only fires when receivedAt changes.
-                const m = /^(\d{4})-(\d{2})/.exec(e.target.value);
-                if (m) {
-                  const y = Number(m[1]);
-                  const mo = Number(m[2]);
-                  const py = mo === 1 ? y - 1 : y;
-                  const pm = mo === 1 ? 12 : mo - 1;
-                  setEntryEarnedMonth(`${py}-${String(pm).padStart(2, '0')}`);
-                }
-              }} />
-          </label>
-          <label className="text-xs" title="RECEIVED = chia tiền dùng cột này. PENDING/APPROVED = dự kiến. DECLINED = loại.">
-            Trạng thái *
-            <select className="lp-input w-full mt-1 font-mono" value={entryStatus}
-              onChange={(e) => setEntryStatus(e.target.value as typeof entryStatus)}>
-              <option value="RECEIVED">RECEIVED (đã nhận)</option>
-              <option value="PENDING">PENDING (chờ duyệt)</option>
-              <option value="APPROVED">APPROVED (đã duyệt, chờ trả)</option>
-              <option value="DECLINED">DECLINED (bị từ chối)</option>
-            </select>
-          </label>
-          <label className="text-xs">
-            Matched CID
-            <input className="lp-input w-full mt-1 font-mono" value={entryMatchedCid}
-              onChange={(e) => setEntryMatchedCid(e.target.value)}
-              placeholder="123-456-7890" />
-          </label>
-          <label className="text-xs col-span-full md:col-span-4">
-            Notes
-            <input className="lp-input w-full mt-1" value={entryNotes}
-              onChange={(e) => setEntryNotes(e.target.value)}
-              placeholder="ghi chú tự do" />
-          </label>
-        </div>
-        <div className="flex items-center gap-3 mt-3">
-          <button className="lp-btn lp-btn-primary" onClick={submitManualEntry}
-            disabled={entryBusy || !entryOfferName || !entryAmount}>
-            {entryBusy ? 'Đang lưu…' : 'Thêm dòng'}
-          </button>
-          {entryResult && (
-            entryResult.ok
-              ? <span className="text-sm text-data-pos">✓ Đã lưu (id={entryResult.entryId})</span>
-              : <span className="text-sm" style={{ color: '#c33' }}>Lỗi: {entryResult.error}</span>
-          )}
-        </div>
+        <CommissionEntryForm />
       </div>
       )}
 

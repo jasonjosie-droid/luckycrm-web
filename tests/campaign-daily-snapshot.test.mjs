@@ -10,7 +10,10 @@
 //   2. src/lib/reports.ts                             — snapshot cost/clicks/impressions
 //   3. src/lib/reports.ts                             — prevMetrics cost
 //   4. src/lib/widget-data.ts                         — stat-spend-today
-//   5. src/app/(dash)/campaigns/overview/page.tsx     — W22 cockpit chi tiêu campaign
+//   5. src/lib/cockpit/tab-view-loaders.ts            — W22 cockpit chi tiêu campaign
+//      (dời từ campaigns/overview/page.tsx bởi IA/N1b-2 12/08 — luật mẹ
+//      [[second-copy-always-drifts]]: shared component /projects/[id]?tab=cockpit
+//      + /campaigns/overview đều dùng chung loader này).
 //
 // 🟥 L6 lý do thêm: khối S đếm 4 call-site, khối D tạo call-site thứ 5
 // (page.tsx W22 loadCampaignsForProject) mà guard không bao ⇒ đổi
@@ -61,8 +64,13 @@ const rollupSrc       = readFileSync(join(SRC, 'lib', 'rollup.ts'), 'utf8');
 const reportsSrc      = readFileSync(join(SRC, 'lib', 'reports.ts'), 'utf8');
 const widgetDataSrc   = readFileSync(join(SRC, 'lib', 'widget-data.ts'), 'utf8');
 const helperSrc       = readFileSync(join(SRC, 'lib', 'analytics', 'campaign-metric-latest.ts'), 'utf8');
-// khối D · call-site thứ 5 · W22 cockpit chi tiêu campaign
-const cockpitPageSrc  = readFileSync(join(SRC, 'app', '(dash)', 'campaigns', 'overview', 'page.tsx'), 'utf8');
+// khối D · call-site thứ 5 · W22 cockpit chi tiêu campaign — dời sang loader
+// module bởi IA/N1b-2 (12/08): shared bởi tab Cockpit của /projects/[id] và
+// /campaigns/overview thông qua <OfferCockpitView>.
+const tabLoadersSrc   = readFileSync(join(SRC, 'lib', 'cockpit', 'tab-view-loaders.ts'), 'utf8');
+// UI invariants của cockpit (E · F · G · băng đỏ INV-1 · scope.moneyAxis · W18)
+// nằm trong OfferCockpitView.tsx (dời từ campaigns/overview/page.tsx cùng lượt).
+const cockpitViewSrc  = readFileSync(join(SRC, 'components', 'cockpit', 'OfferCockpitView.tsx'), 'utf8');
 
 // ═════════════════════════════════════════════════════════════════════════
 // §(a) 4 CALL-SITE KHÔNG còn `_sum: { cost` trực tiếp trên campaignDailyMetric
@@ -79,7 +87,7 @@ for (const [name, src] of [
   ['rollup.ts', rollupSrc],
   ['reports.ts', reportsSrc],
   ['widget-data.ts', widgetDataSrc],
-  ['campaigns/overview/page.tsx', cockpitPageSrc],
+  ['lib/cockpit/tab-view-loaders.ts', tabLoadersSrc],
 ]) {
   assert(!aggregateSumCostRe.test(src),
     `(a) ${name} KHÔNG có \`campaignDailyMetric.aggregate({ _sum: { cost ... } })\` (pattern gây phóng đại)`);
@@ -102,7 +110,7 @@ const consumerFiles = [
   ['rollup.ts', rollupSrc],
   ['reports.ts', reportsSrc],
   ['widget-data.ts', widgetDataSrc],
-  ['campaigns/overview/page.tsx', cockpitPageSrc],
+  ['lib/cockpit/tab-view-loaders.ts', tabLoadersSrc],
 ];
 
 for (const [name, src] of consumerFiles) {
@@ -189,24 +197,24 @@ console.log('\n▪ (e) cockpit page.tsx: băng đỏ đọc inv1.unresolvedCids/
 // e1 · Có đọc unresolvedCids (positive — banner logic tồn tại).
 // Neo tới `inv1.unresolvedCids` — dấu chấm giữa để không nhầm với var đồng tên.
 const readUnresolvedCidsRe = /\binv1\s*\.\s*unresolvedCids\b/;
-assert(readUnresolvedCidsRe.test(cockpitPageSrc),
+assert(readUnresolvedCidsRe.test(cockpitViewSrc),
   '(e) page.tsx CÓ đọc `inv1.unresolvedCids` (banner W09 dựa trên phép đo được)');
 
 // e2 · Có đọc unresolvedUsd (positive — hiện thành số tiền).
 const readUnresolvedUsdRe = /\binv1\s*\.\s*unresolvedUsd\b/;
-assert(readUnresolvedUsdRe.test(cockpitPageSrc),
+assert(readUnresolvedUsdRe.test(cockpitViewSrc),
   '(e) page.tsx CÓ đọc `inv1.unresolvedUsd` (băng đỏ nói THÀNH SỐ · DATA_CONTRACT §1)');
 
 // e3 · KHÔNG đọc `inv1.violated` — dùng nó = banner chết vì phép đo cấu trúc
 // không-thể-khác-0 (F2). Neo tới `.violated` chứ không `violated` chung để
 // tránh nhầm với text `!violated` trong comment/prose.
 const readViolatedRe = /\binv1\s*\.\s*violated\b/;
-assert(!readViolatedRe.test(cockpitPageSrc),
+assert(!readViolatedRe.test(cockpitViewSrc),
   '(e) page.tsx KHÔNG đọc `inv1.violated` (rỗng theo cấu trúc → banner chết)');
 
 // e4 · KHÔNG đọc `inv1.violatingCids` — cùng lý do.
 const readViolatingCidsRe = /\binv1\s*\.\s*violatingCids\b/;
-assert(!readViolatingCidsRe.test(cockpitPageSrc),
+assert(!readViolatingCidsRe.test(cockpitViewSrc),
   '(e) page.tsx KHÔNG đọc `inv1.violatingCids` (rỗng theo cấu trúc → banner chết)');
 
 // ═════════════════════════════════════════════════════════════════════════
@@ -223,14 +231,14 @@ console.log('\n▪ (f) cockpit page.tsx: rẽ nhánh theo scope.moneyAxis (khôn
 
 // f1 · Có đọc `scope.moneyAxis` (positive — field được sử dụng).
 const readMoneyAxisRe = /\bscope\s*\.\s*moneyAxis\b/;
-assert(readMoneyAxisRe.test(cockpitPageSrc),
+assert(readMoneyAxisRe.test(cockpitViewSrc),
   '(f) page.tsx CÓ đọc `scope.moneyAxis` (dùng field để rẽ nhánh)');
 
 // f2 · Có ít nhất 1 so sánh `moneyAxis` với 'cumulative' HOẶC 'period'
 // (rẽ nhánh thực sự — không chỉ đọc trơ để log). Chấp nhận `===`, `!==`,
 // hoặc chuỗi bên trái/phải; đây là ĐÚNG-VIẾT-KHÁC hợp lệ.
 const moneyAxisBranchRe = /moneyAxis\s*(?:===|!==)\s*['"](?:cumulative|period)['"]|['"](?:cumulative|period)['"]\s*(?:===|!==)\s*[a-zA-Z_.$]*moneyAxis/;
-assert(moneyAxisBranchRe.test(cockpitPageSrc),
+assert(moneyAxisBranchRe.test(cockpitViewSrc),
   '(f) page.tsx có so sánh `moneyAxis === \'cumulative\'|\'period\'` (rẽ nhánh, không hard-code)');
 
 // ═════════════════════════════════════════════════════════════════════════
@@ -261,9 +269,10 @@ assert(moneyAxisBranchRe.test(cockpitPageSrc),
 // ═════════════════════════════════════════════════════════════════════════
 console.log('\n▪ (g) cockpit page.tsx W18: argument fmtUsd PHẢI là ĐÚNG `header.<ident>` (không toán tử/||/??/hàm bọc)');
 
-// Extract block W18 — từ marker `wt="W18"` (bên trong Card) tới `</Card>` đầu tiên sau đó.
-const w18Match = cockpitPageSrc.match(/wt="W18"[\s\S]*?<\/Card>/);
-assert(!!w18Match, '(g) tìm được khối W18 trong page.tsx');
+// Extract block W18 — anchor: `wt="W18"` (legacy literal) hoặc `wt('W18')`
+// (helper call · IA/N1b-2 refactor: showBadgeWt gated). Đến `</Card>` đầu tiên.
+const w18Match = cockpitViewSrc.match(/wt\s*(?:=\s*['"]W18['"]|\(\s*['"]W18['"]\s*\))[\s\S]*?<\/Card>/);
+assert(!!w18Match, '(g) tìm được khối W18 trong OfferCockpitView.tsx (marker wt="W18" hoặc wt(\'W18\'))');
 
 if (w18Match) {
   const w18 = w18Match[0];

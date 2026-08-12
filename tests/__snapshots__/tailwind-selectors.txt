@@ -1,3 +1,4 @@
+.-mb-px
 .-top-2
 .\!filter
 .\!visible
@@ -22,13 +23,12 @@
 .bg-surface-panel
 .bg-surface-raised
 .bg-surface-sunken
-.bg-transparent
 .bg-white
 .bg-white\/85
 .block
 .border
-.border-0
 .border-\[1\.5px\]
+.border-action-primary
 .border-b
 .border-b-2
 .border-collapse
@@ -45,6 +45,7 @@
 .border-status-warn-line
 .border-subtle
 .border-t
+.border-transparent
 .border-white\/20
 .break-all
 .col-span-1
@@ -58,6 +59,8 @@
 .disabled\:opacity-40:disabled
 .disabled\:opacity-50:disabled
 .disabled\:opacity-60:disabled
+.divide-decorative > :not([hidden]) ~ :not([hidden])
+.divide-y > :not([hidden]) ~ :not([hidden])
 .fill-emerald-600
 .fill-primary
 .fill-rose-600
@@ -181,11 +184,12 @@
 .max-w-6xl
 .max-w-\[1400px\]
 .max-w-\[1560px\]
+.max-w-\[1600px\]
 .max-w-\[240px\]
-.max-w-\[460px\]
 .max-w-\[60\%\]
 .max-w-\[900px\]
 .max-w-full
+.max-w-md
 .max-w-none
 .max-w-xl
 .mb-1
@@ -239,7 +243,6 @@
 .min-h-full
 .min-h-screen
 .min-w-0
-.min-w-\[280px\]
 .min-w-\[28px\]
 .min-w-\[36px\]
 .min-w-\[480px\]
@@ -264,12 +267,13 @@
 .mt-6
 .mt-auto
 .mx-1
+.mx-1\.5
 .mx-3\.5
 .mx-auto
+.not-italic
 .opacity-70
 .opacity-80
 .outline
-.outline-none
 .overflow-auto
 .overflow-hidden
 .overflow-x-auto
