@@ -60,7 +60,13 @@ export default function NotificationBell() {
           <div className="card" style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', width: 'min(360px, calc(100vw - 20px))', zIndex: 51, boxShadow: '0 8px 24px rgba(0,0,0,.1)', maxHeight: 480, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
             <div style={{ padding: '12px 14px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div className="font-semibold text-sm">Notifications {unread > 0 && <span className="muted">({unread} chưa đọc)</span>}</div>
-              <Link href="/notifications" onClick={() => setOpen(false)} className="text-xs hover:underline muted">Xem tất cả →</Link>
+              <div className="flex items-center gap-3">
+                {/* IA v2 · N2b (2026-08-12) · D16 — bell là entry-point tới Alerts v2
+                    (item /alerts đã rời nav). Alerts v2 do luồng riêng dựng; đây chỉ
+                    wire 1 link để /alerts không còn mồ côi. */}
+                <Link href="/alerts" onClick={() => setOpen(false)} className="text-xs hover:underline muted">Alerts →</Link>
+                <Link href="/notifications" onClick={() => setOpen(false)} className="text-xs hover:underline muted">Xem tất cả →</Link>
+              </div>
             </div>
             <div style={{ overflowY: 'auto', flex: 1 }}>
               {items.length === 0 ? (

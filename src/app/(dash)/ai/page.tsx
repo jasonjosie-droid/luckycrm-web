@@ -1,3 +1,7 @@
+// IA v2 · N2b (2026-08-12) — /ai GIỮ NGUYÊN nội dung, rời nav (N2a).
+// D14 chốt /ai thành tab thứ 8 của Analytics Hub — tab do khối N8 dựng.
+// Redirect sang /analytics-hub/ai đặt CUỐI khối N8 (khi tab sống).
+// Ở N2b: KHÔNG redirect (luật 22 — không lặp lời hứa treo W15).
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import { requireSession } from '@/lib/auth';
