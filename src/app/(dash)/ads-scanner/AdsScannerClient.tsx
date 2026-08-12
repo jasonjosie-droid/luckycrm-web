@@ -291,6 +291,10 @@ export default function AdsScannerClient() {
   const trafficHref = selectedDomainsForCampaign.length
     ? `/traffic-analysis?domains=${encodeURIComponent(selectedDomainsForCampaign.join(','))}`
     : '/traffic-analysis';
+  // IA/N1b-1 · §3a V5 · nút "+ Tạo dự án" — domain đầu tiên (form thật N1b-2).
+  const createProjectHref = selectedDomainsForCampaign.length
+    ? `/projects/new?domain=${encodeURIComponent(selectedDomainsForCampaign[0])}`
+    : '/projects/new';
 
   const advertiserChips = view === 'ads' ? [...new Map(ads.filter((a) => a.advertiserName).map((a) => [a.advertiserId, a.advertiserName])).entries()].slice(0, 20) : [];
   const totalPages = pageSize === 'all' ? 1 : Math.max(1, Math.ceil(total / Number(pageSize)));
@@ -419,6 +423,7 @@ export default function AdsScannerClient() {
                   <button type="button" onClick={() => sendSelectedToSpyHub('domains')} disabled={!selected.size} style={btn}>📌 SpyHub ({selected.size})</button>
                   <Link href={trafficHref} style={selectedDomainsForCampaign.length ? btnPrimary : btnDisabled}>📊 Traffic</Link>
                   <Link href={bulkCampaignHref} style={selectedDomainsForCampaign.length ? btnPrimary : btnDisabled}>🚀 Bulk Campaign</Link>
+                  <Link href={createProjectHref} style={selectedDomainsForCampaign.length ? btnPrimary : btnDisabled}>＋ Tạo dự án</Link>
                 </>
               )}
               {view === 'advertisers' && (

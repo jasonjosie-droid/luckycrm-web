@@ -207,6 +207,9 @@ export default function AffiliateProgramsClient() {
   const selectedDomains = items.filter((i) => selected.has(i.id) && i.domain).map((i) => i.domain!);
   const trafficHref = selectedDomains.length ? `/traffic-analysis?domains=${encodeURIComponent(selectedDomains.join(','))}` : '/traffic-analysis';
   const bulkCampaignHref = selectedDomains.length ? `/campaigns/bulk-generator?domains=${encodeURIComponent(selectedDomains.join('\n'))}` : '/campaigns/bulk-generator';
+  // IA/N1b-1 (2026-08-12) · §3a V5 · nút "+ Tạo dự án" — 1 domain đầu tiên
+  // (route /projects/new nhận domain qua query, form thật ở N1b-2).
+  const createProjectHref = selectedDomains.length ? `/projects/new?domain=${encodeURIComponent(selectedDomains[0])}` : '/projects/new';
 
   const currentPlatform = PLATFORMS.find((p) => p.key === platform);
   const totalPages = pageSize === 'all' ? 1 : Math.max(1, Math.ceil(total / Number(pageSize)));
@@ -319,6 +322,7 @@ export default function AffiliateProgramsClient() {
               <button type="button" onClick={sendToSpyHub} disabled={!selected.size} style={btn}>📌 SpyHub ({selected.size})</button>
               <Link href={trafficHref} style={selected.size ? btnPrimary : btnDisabled}>📊 Traffic</Link>
               <Link href={bulkCampaignHref} style={selected.size ? btnPrimary : btnDisabled}>🚀 Bulk Campaign</Link>
+              <Link href={createProjectHref} style={selected.size ? btnPrimary : btnDisabled}>＋ Tạo dự án</Link>
             </div>
 
             <table style={tableStyle}>

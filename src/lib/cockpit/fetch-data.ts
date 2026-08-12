@@ -299,11 +299,9 @@ async function loadCidsOfRefs(ctx: Ctx, refIds: number[]): Promise<AccountRow[]>
   );
 }
 
-async function loadCommissionForOffers(
-  ctx: Ctx,
-  offerIds: number[],
+async function loadCommission(
+  where: Prisma.CommissionEntryWhereInput,
 ): Promise<{ commAccrualUsd: number; commCashUsd: number }> {
-  if (offerIds.length === 0) return { commAccrualUsd: 0, commCashUsd: 0 };
   // 🟥 F1 (2026-08-11) — comm KÉO VỀ CÙNG TRỤC LUỸ KẾ với money.
   //
   // Bối cảnh: `GoogleAdsAccount.spendTotalUsd / paymentsTotalUsd / …` là
@@ -326,11 +324,9 @@ async function loadCommissionForOffers(
     status: string;
     grossAmount: unknown;
     currency: string;
-  }>('loadCommissionForOffers', LIMIT_COMMISSION, (tx) =>
+  }>('loadCommission', LIMIT_COMMISSION, (tx) =>
     tx.commissionEntry.findMany({
-      where: {
-        affiliateOfferId: { in: offerIds },
-      },
+      where,
       select: {
         status: true,
         grossAmount: true,
@@ -352,8 +348,13 @@ async function loadCommissionForOffers(
   return { commAccrualUsd, commCashUsd };
 }
 
+// IA/N1b-1 (2026-08-12): scope subset — dùng chung cho cockpit (per-offer)
+// và fetchWorkspaceSummary (per-workspace, không cần offerId). Cockpit pass
+// `ctx` đầy đủ (satisfies pattern), summary pass object chỉ 2 field.
+type Inv1Scope = { workspaceIds: number[]; accountsFilter: Prisma.GoogleAdsAccountWhereInput };
+
 /** Bước 12 · Guard INV-1 → cờ trong payload. */
-async function computeInv1Flag(ctx: Ctx): Promise<CockpitInv1Flag> {
+async function computeInv1Flag(scope: Inv1Scope): Promise<CockpitInv1Flag> {
   // 🟥 F2 (2026-08-11) — `violatingCids` RỖNG THEO CẤU TRÚC hiện tại:
   //   (i)  INNER JOIN `ao.id = a."affiliateOfferId"` đòi affiliateOfferId
   //        NOT NULL — nhưng backfill (`scripts/backfill-affiliate-offer-id.mjs`
@@ -367,8 +368,8 @@ async function computeInv1Flag(ctx: Ctx): Promise<CockpitInv1Flag> {
   // (số 0 ở đây là 0-cấu-trúc, không phải 0-thật). Nguồn thật INV-1 hiện
   // tại: `scripts/backfill-affiliate-offer-id.mjs` → `scripts/reports/inv1-violations-*.csv`.
   type Hit = { cid: string };
-  const wsClause = ctx.workspaceIds.length
-    ? `AND ao."workspaceId" IN (${ctx.workspaceIds.join(',')})`
+  const wsClause = scope.workspaceIds.length
+    ? `AND ao."workspaceId" IN (${scope.workspaceIds.join(',')})`
     : '';
   const hits = await withTimeoutFallback<Hit[]>(
     (tx) => tx.$queryRawUnsafe<Hit[]>(`
@@ -393,7 +394,7 @@ async function computeInv1Flag(ctx: Ctx): Promise<CockpitInv1Flag> {
   }>('computeInv1Flag.unresolved', LIMIT_INV1_UNRESOLVED, (tx) =>
     tx.googleAdsAccount.findMany({
       where: {
-        ...ctx.accountsFilter,
+        ...scope.accountsFilter,
         affiliateOfferId: null,
         topAds: { not: null },
       },
@@ -510,7 +511,9 @@ async function assemble(ctx: Ctx): Promise<CockpitPayload> {
   // ref-level, không phải project. Lấy union offerIds = refs + project (project
   // rất có thể không có CommissionEntry nào — safety).
   const commIds = ctx.refId != null ? [ctx.refId] : [project.id, ...refIds];
-  const comm = await loadCommissionForOffers(ctx, commIds);
+  const comm = commIds.length === 0
+    ? { commAccrualUsd: 0, commCashUsd: 0 }
+    : await loadCommission({ affiliateOfferId: { in: commIds } });
 
   const scope: CockpitScope = {
     offerId: project.id,
@@ -632,6 +635,128 @@ export async function fetchCockpitData(
     {
       revalidate: 300,
       tags: [DASHBOARD_V1_BROAD_TAG, dashboardV1UserTag(ctx.userId)],
+    },
+  );
+  return cached();
+}
+
+// ─── IA/N1b-1 · Workspace summary ────────────────────────────────────────
+//
+// Dùng cho summary strip đầu `/projects` (D19). Đọc cùng nguồn INV-1 với
+// cockpit (computeInv1Flag) — chống lệch số. Aggregate TOÀN CID thấy được
+// trong workspace, comm gộp mọi offer trong workspace.
+//
+// 🟥 KHÔNG tái dùng buildContext/fetchCockpitData vì chúng đòi offerId cụ thể
+// (assemble throw COCKPIT_PROJECT_NOT_FOUND). Ở đây resolve subset context.
+
+export type WorkspaceSummary = {
+  moneyVisible: boolean;
+  totalAdsUsd: number;
+  totalPayUsd: number;
+  netCostUsd: number;
+  commAccrualUsd: number;
+  commCashUsd: number;
+  unresolvedCids: string[];
+  unresolvedUsd: number;
+};
+
+async function buildSummaryScope(session: Session): Promise<{
+  userId: number;
+  role: CockpitRole;
+  moneyVisible: boolean;
+  workspaceIds: number[];
+  accountsFilter: Prisma.GoogleAdsAccountWhereInput;
+}> {
+  const active = session.isSystem ? null : await resolveActiveWorkspace(session);
+  if (!session.isSystem && !active) {
+    const { MembershipInactiveError } = await import('../dashboard/fetch-data');
+    throw new MembershipInactiveError();
+  }
+  const activeWs = active?.id ?? null;
+  const { wsRole } = await getEffectiveRole(session);
+  const role = coerceRole(wsRole);
+  const moneyVisible = role !== 'MEMBER';
+  const viewMode = await getViewMode(session);
+  const workspaceIds = await resolveWorkspaceIds(session, viewMode, activeWs);
+  const accountsFilter = await visibleAccountsFilter(session);
+  return { userId: session.sub, role, moneyVisible, workspaceIds, accountsFilter };
+}
+
+async function fetchWorkspaceSummaryUncached(scope: {
+  moneyVisible: boolean;
+  workspaceIds: number[];
+  accountsFilter: Prisma.GoogleAdsAccountWhereInput;
+}): Promise<WorkspaceSummary> {
+  // Load tất cả CID thấy được trong workspace scope (đã bao workspace + role
+  // filter qua visibleAccountsFilter). Không dùng LIMIT_CIDS_OF_REFS vì
+  // ở đây không lọc theo ref — dùng cùng trần LIMIT_INV1_UNRESOLVED tăng lên.
+  const accs = await takeWithWarn<AccountRow>('workspaceSummary.cids', LIMIT_CIDS_OF_REFS, (tx) =>
+    tx.googleAdsAccount.findMany({
+      where: scope.accountsFilter,
+      select: ACCOUNT_SELECT,
+      take: LIMIT_CIDS_OF_REFS,
+    }),
+  );
+
+  // Comm gộp mọi offer trong workspace (không lọc theo offerId).
+  // 🟥 Relation name là `offer` (không phải `affiliateOffer`) — schema.prisma:1233.
+  const comm = scope.workspaceIds.length === 0
+    ? { commAccrualUsd: 0, commCashUsd: 0 }
+    : await loadCommission({
+        offer: { workspaceId: { in: scope.workspaceIds } },
+      });
+
+  const money = aggregateAccounts(accs, comm);
+
+  const inv1 = await computeInv1Flag({
+    workspaceIds: scope.workspaceIds,
+    accountsFilter: scope.accountsFilter,
+  });
+
+  const summary: WorkspaceSummary = {
+    moneyVisible: scope.moneyVisible,
+    totalAdsUsd: money.totalAdsUsd,
+    totalPayUsd: money.totalPayUsd,
+    netCostUsd: money.netCostUsd,
+    commAccrualUsd: money.commAccrualUsd ?? 0,
+    commCashUsd: money.commCashUsd ?? 0,
+    unresolvedCids: inv1.unresolvedCids,
+    unresolvedUsd: inv1.unresolvedUsd,
+  };
+
+  // Mask cột doanh thu cho MEMBER (L-2c) — cùng luật với cockpit, ở đây
+  // mask thủ công vì WorkspaceSummary không đi qua maskPayload.
+  if (!scope.moneyVisible) {
+    return {
+      ...summary,
+      totalPayUsd: 0,
+      commAccrualUsd: 0,
+      commCashUsd: 0,
+    };
+  }
+  return summary;
+}
+
+export async function fetchWorkspaceSummary(session: Session): Promise<WorkspaceSummary> {
+  const scope = await buildSummaryScope(session);
+  const key = [
+    'workspace-summary',
+    's1',
+    `u${scope.userId}`,
+    `w${scope.workspaceIds.join('-') || '0'}`,
+    `role${scope.role}`,
+    `mv${scope.moneyVisible ? 1 : 0}`,
+  ];
+  const cached = unstable_cache(
+    () => fetchWorkspaceSummaryUncached({
+      moneyVisible: scope.moneyVisible,
+      workspaceIds: scope.workspaceIds,
+      accountsFilter: scope.accountsFilter,
+    }),
+    key,
+    {
+      revalidate: 300,
+      tags: [DASHBOARD_V1_BROAD_TAG, dashboardV1UserTag(scope.userId)],
     },
   );
   return cached();

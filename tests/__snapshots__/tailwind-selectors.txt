@@ -184,6 +184,7 @@
 .max-w-\[240px\]
 .max-w-\[460px\]
 .max-w-\[60\%\]
+.max-w-\[900px\]
 .max-w-full
 .max-w-none
 .max-w-xl

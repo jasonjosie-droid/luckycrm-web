@@ -11,7 +11,7 @@ const GROUPS: Array<{ title: string; cards: Card[] }> = [
     cards: [
       { href: '/employees',   icon: '👥', label: 'Employees',   description: 'Tạo/sửa nhân sự + role + salary' },
       { href: '/departments', icon: '🏢', label: 'Departments', description: 'Bộ phận + role default' },
-      { href: '/projects',    icon: '📦', label: 'Projects',    description: 'Nhóm CID/campaign theo project' },
+      { href: '/projects',    icon: '📦', label: 'Affiliate Offers', description: 'Vòng đời offer + ref + gán CID + hoa hồng' },
     ],
   },
   {

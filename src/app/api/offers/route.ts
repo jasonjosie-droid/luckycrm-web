@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, hasWsRole } from '@/lib/auth';
-import { writeWorkspaceId, scopeWorkspaceId } from '@/lib/ws-scope';
+import { writeWorkspaceId } from '@/lib/ws-scope';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { normalizeDomain } from '@/lib/domain-normalize.mjs';
-import { maskOfferForMember } from '@/lib/offers/mask';
+import { listOffers, type OfferTab, OFFER_SELECT_FULL } from '@/lib/offers/list';
+import { scopeWorkspaceId } from '@/lib/ws-scope';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -18,118 +19,28 @@ export const dynamic = 'force-dynamic';
 // RBAC-3 default (PLAN-IA §6.2 · chờ Jason chốt): FOUNDER/LEADER cho POST;
 // MEMBER GET được nhưng mask cột tiền server-side (maskOfferForMember).
 
-// ─── SHARED ──────────────────────────────────────────────────────────────
-
-function selectFieldsFull() {
-  return {
-    id: true,
-    workspaceId: true,
-    offerName: true,
-    landingDomain: true,
-    refCode: true,
-    parentOfferId: true,
-    projectCode: true,
-    niche: true,
-    stage: true,
-    regStatus: true,
-    status: true,
-    trafficMonthly: true,
-    commissionPct: true,
-    minPay: true,
-    payoutAmount: true,
-    payoutPct: true,
-    payoutTerms: true,
-    payoutModel: true,
-    affiliateNetwork: true,
-    defaultCurrency: true,
-    tc1Nqc: true,
-    tc2Trend: true,
-    tc3Lifetime: true,
-    tc4Enterprise: true,
-    assignedEmployeeId: true,
-    createdById: true,
-    searchedAt: true,
-    notes: true,
-    createdAt: true,
-    updatedAt: true,
-    _count: { select: { assignedAccounts: true, childOffers: true, commissions: true } },
-  } as const;
-}
-
 // ─── GET · list ─────────────────────────────────────────────────────────
+//
+// 🟥 Logic list đã tách sang `src/lib/offers/list.ts` (IA/N1b-1) để RSC
+// `/projects/page.tsx` gọi trực tiếp cùng nguồn — luật mẹ second-copy.
 
 export async function GET(req: Request) {
   const session = await requireSession();
   const { searchParams } = new URL(req.url);
-  const tab = (searchParams.get('tab') || 'all').toLowerCase();
+  const tab = (searchParams.get('tab') || 'all').toLowerCase() as OfferTab;
   const q = (searchParams.get('q') || '').trim();
   const forPicker = searchParams.get('forPicker') === '1';
 
-  // Workspace scope: SYSTEM sees active-ws (tạm đơn giản; view-mode=all bổ sung sau).
-  // Non-SYSTEM: scopeWorkspaceId + fallback -1 (block) nếu không có active ws.
-  const ws = session.isSystem ? undefined : await scopeWorkspaceId(session);
-  const wsClause: Record<string, unknown> = ws === undefined
-    ? {}
-    : { workspaceId: ws === -1 ? -1 : ws };
-
-  // Base filter: hàng CHA (parentOfferId IS NULL) — hàng con là ref, không hiện ở list dự án.
-  const parentOnly = { parentOfferId: null };
-
-  // Tab conditions per PLAN-IA §4.1 (SQL đo được).
-  // 🟥 3 tab vòng đời lọc `landingDomain <> ''` để loại rác GoAffPro + rác từ
-  // commission-import/manual (đang là 2 đường ghi sống). Tab `all` HIỆN chúng
-  // + set cờ `hasEmptyDomain: true` để N1b gắn badge (§4.5g).
-  const emptyDomainExcluded = { landingDomain: { not: '' } };
-  let tabClause: Record<string, unknown> = {};
-  if (tab === 'research') {
-    // Chưa lên camp: status=ACTIVE + 0 CID gán qua offer HOẶC con của offer
-    tabClause = {
-      AND: [
-        emptyDomainExcluded,
-        { status: 'ACTIVE' },
-        {
-          assignedAccounts: { none: {} },
-          childOffers: { none: { assignedAccounts: { some: {} } } },
-        },
-      ],
-    };
-  } else if (tab === 'running') {
-    // ≥1 CID gán qua offer hoặc offer con
-    tabClause = {
-      AND: [
-        emptyDomainExcluded,
-        {
-          OR: [
-            { assignedAccounts: { some: {} } },
-            { childOffers: { some: { assignedAccounts: { some: {} } } } },
-          ],
-        },
-      ],
-    };
-  } else if (tab === 'blacklist') {
-    // N4a sẽ thêm status='BLACKLISTED'. Hiện chưa có value đó ⇒ 0 rows (đúng).
-    tabClause = { AND: [emptyDomainExcluded, { status: 'BLACKLISTED' }] };
-  }
-  // 'all' hoặc unknown ⇒ không lọc thêm (bao gồm landingDomain='').
-
-  const qClause = q
-    ? {
-        OR: [
-          { projectCode: { contains: q } },
-          { landingDomain: { contains: q.toLowerCase() } },
-          { offerName: { contains: q } },
-        ],
-      }
-    : {};
-
-  const where = {
-    AND: [wsClause, parentOnly, tabClause, qClause].filter((c) => Object.keys(c).length > 0),
-  };
-
-  // Picker mode: gọn 3 field, không mask (mọi vai trò cần chọn offer khi nhập commission).
+  // Picker mode: gọn 3 field cho combobox (không mask — mọi vai trò cần chọn
+  // offer khi nhập commission). Không chia sẻ logic với listOffers vì shape
+  // khác + không cần 4 tab.
   if (forPicker) {
+    const ws = session.isSystem ? undefined : await scopeWorkspaceId(session);
+    const wsClause: Record<string, unknown> = ws === undefined
+      ? {}
+      : { workspaceId: ws === -1 ? -1 : ws };
     const items = await prisma.affiliateOffer.findMany({
-      where,
+      where: { AND: [wsClause, { parentOfferId: null }] },
       select: { id: true, offerName: true, landingDomain: true },
       orderBy: { offerName: 'asc' },
       take: 500,
@@ -137,21 +48,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: true, items });
   }
 
-  const rows = await prisma.affiliateOffer.findMany({
-    where,
-    select: selectFieldsFull(),
-    orderBy: { updatedAt: 'desc' },
-    take: 500,
-  });
-
-  // Mask MEMBER (server-side) — showMoney = true khi FOUNDER/LEADER trở lên.
-  const showMoney = await hasWsRole(session, 'LEADER');
-  const items = rows.map((r) => ({
-    ...maskOfferForMember(r, showMoney),
-    // Cờ 'hasEmptyDomain' — client UI (N1b) gắn badge "thiếu domain" ở tab 'all'.
-    hasEmptyDomain: r.landingDomain === '',
-  }));
-
+  const { items } = await listOffers(session, { tab, q });
   return NextResponse.json({ ok: true, tab, count: items.length, items });
 }
 
@@ -193,7 +90,7 @@ export async function POST(req: Request) {
         searchedAt: new Date(),
         createdById: session.sub,
       },
-      select: selectFieldsFull(),
+      select: OFFER_SELECT_FULL,
     });
     await audit(session, {
       action: 'OFFER.CREATE',

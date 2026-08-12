@@ -289,6 +289,8 @@ export default function TrafficAnalysisClient() {
   const selectedList = [...selected];
   const bulkCampaignHref = selectedList.length ? `/campaigns/bulk-generator?domains=${encodeURIComponent(selectedList.join('\n'))}` : '/campaigns/bulk-generator';
   const adsScannerHref = selectedList.length ? `/ads-scanner?domains=${encodeURIComponent(selectedList.join(','))}` : '/ads-scanner';
+  // IA/N1b-1 · §3a V5 · nút "+ Tạo dự án" — domain đầu tiên (form thật N1b-2).
+  const createProjectHref = selectedList.length ? `/projects/new?domain=${encodeURIComponent(selectedList[0])}` : '/projects/new';
 
   async function sendToSpyHub() {
     if (!selectedList.length) { alert('Chọn domain trước.'); return; }
@@ -380,6 +382,7 @@ export default function TrafficAnalysisClient() {
             <button type="button" onClick={sendToSpyHub} disabled={!selected.size} style={btn}>📌 SpyHub ({selected.size})</button>
             <Link href={adsScannerHref} style={selected.size ? btnPrimary : btnDisabled}>🎯 Quét Affiliate</Link>
             <Link href={bulkCampaignHref} style={selected.size ? btnPrimary : btnDisabled}>🚀 Bulk Campaign</Link>
+            <Link href={createProjectHref} style={selected.size ? btnPrimary : btnDisabled}>＋ Tạo dự án</Link>
             <button type="button" onClick={exportCsv} disabled={!items.length} style={btnSm}>CSV</button>
             <button type="button" onClick={exportGoogleSheet} disabled={!items.length} style={btnSm}>📋 XLSX (F→Q)</button>
             <button type="button" onClick={removeSelected} disabled={!selected.size} style={btnDanger}>Xóa đã chọn</button>

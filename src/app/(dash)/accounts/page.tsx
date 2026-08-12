@@ -40,7 +40,14 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
   const [accounts, employees, statusCounts, countryRows] = await withWorkspaceScope(session, () => Promise.all([
     prisma.googleAdsAccount.findMany({
       where, orderBy: { updatedAt: 'desc' },
-      include: { loginEmail: { select: { loginEmail: true } }, assignedEmployee: { select: { name: true } }, _count: { select: { campaigns: true } } },
+      include: {
+        loginEmail: { select: { loginEmail: true } },
+        assignedEmployee: { select: { name: true } },
+        // IA/N1b-1 (2026-08-12): cột Offer (§4.5c) — trả lại vị trí cột `Project`
+        // mà N0 gỡ cùng model Project. Chỉ hiển thị, không bulk gán (§4.5d).
+        affiliateOffer: { select: { id: true, offerName: true } },
+        _count: { select: { campaigns: true } },
+      },
     }),
     prisma.employee.findMany({ where: { AND: [empFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
     prisma.googleAdsAccount.groupBy({ by: ['computedStatus'], _count: true, where: baseWhere }),

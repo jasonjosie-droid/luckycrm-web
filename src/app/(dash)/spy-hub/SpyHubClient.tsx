@@ -131,6 +131,8 @@ export default function SpyHubClient() {
 
   const bulkCampaignHref = selectedDomains.length ? `/campaigns/bulk-generator?domains=${encodeURIComponent(selectedDomains.join('\n'))}` : '/campaigns/bulk-generator';
   const trafficHref = selectedDomains.length ? `/traffic-analysis?domains=${encodeURIComponent(selectedDomains.join(','))}` : '/traffic-analysis';
+  // IA/N1b-1 · §3a V5 · nút "+ Tạo dự án" — domain đầu tiên (form thật N1b-2).
+  const createProjectHref = selectedDomains.length ? `/projects/new?domain=${encodeURIComponent(selectedDomains[0])}` : '/projects/new';
   const rescanHref = selectedAdvertiserIds.length ? `/ads-scanner?advertisers=${encodeURIComponent(selectedAdvertiserIds.join(','))}` : '/ads-scanner';
 
   const totalPages = pageSize === 'all' ? 1 : Math.max(1, Math.ceil(total / Number(pageSize)));
@@ -179,6 +181,7 @@ export default function SpyHubClient() {
             <span style={{ flex: 1 }} />
             <Link href={trafficHref} style={selectedDomains.length ? btnPrimary : btnDisabled}>📊 Traffic ({selectedIds.size})</Link>
             <Link href={bulkCampaignHref} style={selectedDomains.length ? btnPrimary : btnDisabled}>🚀 Bulk Campaign</Link>
+            <Link href={createProjectHref} style={selectedDomains.length ? btnPrimary : btnDisabled}>＋ Tạo dự án</Link>
             <button type="button" onClick={deleteSelected} disabled={!selectedIds.size} style={btnDanger}>Xoá đã chọn</button>
             {sourceFilter !== 'all' && <button type="button" onClick={clearBySource} style={btnDanger}>Xoá source {sourceFilter}</button>}
             <button type="button" onClick={() => clearAll('domains')} disabled={!domains.length} style={btnDanger}>Xoá tất cả</button>

@@ -3,7 +3,7 @@
 // 🟥 KHỐI F canh 3 lỗi cấu trúc trong `src/lib/cockpit/fetch-data.ts`:
 //   F1 · comm phải LUỸ KẾ TOÀN THỜI (cùng trục với money) — 7 chỉ số suy
 //        diễn (EPC/ROI/biên/PL cash+accrual) trước đó chéo trục vì
-//        `loadCommissionForOffers` lọc theo `ctx.range` trong khi money là
+//        `loadCommission` lọc theo `ctx.range` trong khi money là
 //        luỹ kế. Xem `feedback_lkcrm_money_principles_v1.md` §N6b.
 //   F2 · `CockpitScope` PHẢI phơi `moneyAxis` — không có nhãn thì UI dựng
 //        băng cạnh chỉ số accrual/cash sẽ nói dối "theo khung ngày".
@@ -44,15 +44,15 @@ const fetchCode = stripLineComments(fetchSrc);
 // ═══════════════════════════════════════════════════════════════════════════
 // §F1 · comm về LUỸ KẾ TOÀN THỜI + moneyAxis phơi ra CockpitScope
 // ═══════════════════════════════════════════════════════════════════════════
-console.log('\n▪ §F1 · loadCommissionForOffers KHÔNG lọc theo ctx.range/entryDate');
+console.log('\n▪ §F1 · loadCommission KHÔNG lọc theo ctx.range/entryDate');
 
-// (F1-a) Trích thân function `loadCommissionForOffers` (từ signature đến
+// (F1-a) Trích thân function `loadCommission` (từ signature đến
 // dấu `}` cuối cùng của function — dùng phương pháp balance-brace không
 // khả dụng trong regex, thay bằng lấy đến trước function kế tiếp).
 const commFnMatch = fetchCode.match(
-  /async function loadCommissionForOffers\([\s\S]*?\n\}\n/,
+  /async function loadCommission\([\s\S]*?\n\}\n/,
 );
-assert(!!commFnMatch, '(F1-a) trích được thân loadCommissionForOffers');
+assert(!!commFnMatch, '(F1-a) trích được thân loadCommission');
 
 if (commFnMatch) {
   const body = commFnMatch[0];
@@ -69,13 +69,13 @@ if (commFnMatch) {
   ];
   for (const { pat, label } of forbiddenDateSignals) {
     assert(!pat.test(body),
-      `(F1-a) loadCommissionForOffers KHÔNG chứa '${label}' (comm phải LUỸ KẾ)`);
+      `(F1-a) loadCommission KHÔNG chứa '${label}' (comm phải LUỸ KẾ)`);
   }
 
   // 🟥 Positive: hàm PHẢI vẫn giữ chống trục USD (currency filter) — không
   // được vô tình bỏ luôn khi dọn code date-filter.
   assert(/\.currency\s*\|\|\s*['"]{2}\s*\)\.toUpperCase\(\)\s*!==\s*['"]USD['"]/.test(body),
-    '(F1-a) loadCommissionForOffers vẫn giữ filter currency === USD');
+    '(F1-a) loadCommission vẫn giữ filter currency === USD');
 }
 
 // (F1-b) `CockpitScope` PHẢI có field `moneyAxis` (type khai báo).
@@ -197,21 +197,24 @@ for (const name of ['LIMIT_CIDS_OF_REFS', 'LIMIT_COMMISSION', 'LIMIT_INV1_UNRESO
     `(F3-b) có \`take: ${name}\` trong 1 findMany call`);
 }
 
-// (F3-c) 3 call-site PHẢI đi qua `takeWithWarn` (không `withTimeoutFallback`
+// (F3-c) 4 call-site PHẢI đi qua `takeWithWarn` (không `withTimeoutFallback`
 // trực tiếp cho findMany). Đếm callers = tổng occurrences trừ 1 khai báo.
+// IA/N1b-1 (2026-08-12): bump 3→4 vì thêm caller `workspaceSummary.cids`
+// (fetchWorkspaceSummary — nguồn cho summary strip /projects). Nếu bump
+// lại, đồng bộ cả expectedLabels dưới.
 const totalTakeWithWarn = (fetchCode.match(/\btakeWithWarn\s*</g) || []).length;
 const defTakeWithWarn = (fetchCode.match(/\bfunction\s+takeWithWarn\s*</g) || []).length;
 const takeWithWarnCallers = totalTakeWithWarn - defTakeWithWarn;
 assert(defTakeWithWarn === 1,
   `(F3-c) đúng 1 khai báo \`function takeWithWarn<…>\` — thấy ${defTakeWithWarn}`);
-assert(takeWithWarnCallers === 3,
-  `(F3-c) đúng 3 chỗ GỌI takeWithWarn<…>(…) — thấy ${takeWithWarnCallers}`);
+assert(takeWithWarnCallers === 4,
+  `(F3-c) đúng 4 chỗ GỌI takeWithWarn<…>(…) — thấy ${takeWithWarnCallers}`);
 
 // (F3-d) Mỗi label PHẢI có đúng 1 caller (đối xứng debug log). Chấp nhận
 // dấu `.` trong label như `computeInv1Flag.unresolved`.
 const labelPattern = /takeWithWarn<[^>]+>\(\s*['"]([\w.]+)['"]\s*,/g;
 const labels = [...fetchCode.matchAll(labelPattern)].map((m) => m[1]);
-const expectedLabels = ['loadCidsOfRefs', 'loadCommissionForOffers', 'computeInv1Flag.unresolved'];
+const expectedLabels = ['loadCidsOfRefs', 'loadCommission', 'computeInv1Flag.unresolved', 'workspaceSummary.cids'];
 for (const lbl of expectedLabels) {
   const n = labels.filter((l) => l === lbl).length;
   assert(n === 1, `(F3-d) có đúng 1 caller takeWithWarn label='${lbl}' — thấy ${n}`);

@@ -16,6 +16,8 @@ type Row = {
   lastSyncAt: string | Date | null;
   loginEmail: { loginEmail: string } | null;
   assignedEmployee: { name: string } | null;
+  // IA/N1b-1 (2026-08-12) · cột Offer (§4.5c) — chỉ hiển thị, không bulk gán.
+  affiliateOffer: { id: number; offerName: string } | null;
   _count: { campaigns: number };
   // v1.0.108 Expert fields:
   country?: string | null;
@@ -198,7 +200,10 @@ export default function AccountsTableClient({
   const exportUrl = `/api/export/accounts${queryString ? '?' + queryString : ''}`;
   const isExpert = viewMode === 'expert';
   // IA/N0 (2026-08-12): Project column removed → 14→13 base cols (canWrite 15→14).
-  const colSpan = (canWrite ? 14 : 13) + (isExpert ? 7 : 0);
+  // IA/N1b-1 (2026-08-12): cột Offer thêm lại (§4.5c) → 13→14 base cols
+  // (canWrite 14→15). KHÔNG phải bê cột Project cũ (Project model gỡ) —
+  // đây là cột mới đọc GoogleAdsAccount.affiliateOffer.
+  const colSpan = (canWrite ? 15 : 14) + (isExpert ? 7 : 0);
 
   return (
     <>
@@ -268,6 +273,8 @@ export default function AccountsTableClient({
               <SortableTh label="Account" sortId="accountName" />
               {isExpert && <SortableTh label="Business" sortId="businessName" />}
               <th>Login email</th>
+              {/* IA/N1b-1 · cột Offer §4.5c — giữa Login email và Employee */}
+              <th>Offer</th>
               <th>Employee</th>
               {isExpert && <SortableTh label="Country" sortId="country" />}
               <SortableTh label="Currency" sortId="currency" />
@@ -301,6 +308,11 @@ export default function AccountsTableClient({
                 <td className="font-medium">{a.accountName || '—'}</td>
                 {isExpert && <td className="text-xs muted">{a.businessName || '—'}</td>}
                 <td className="font-mono text-xs muted">{a.loginEmail?.loginEmail || '—'}</td>
+                <td className="text-xs">
+                  {a.affiliateOffer
+                    ? <Link href={`/projects/${a.affiliateOffer.id}`} className="hover:underline">{a.affiliateOffer.offerName}</Link>
+                    : <span className="muted">—</span>}
+                </td>
                 <td>{a.assignedEmployee?.name || '—'}</td>
                 {isExpert && <td className="text-xs">{a.country || '—'}</td>}
                 <td>{a.currency || '—'}</td>

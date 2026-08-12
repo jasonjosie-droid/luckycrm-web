@@ -15,6 +15,7 @@ import { visibleAccountsFilter } from '@/lib/access';
 import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
 import { moneyRisk, NGUONG_NO_CAO_USD, NGUONG_DU_THAP_USD } from '@/lib/money-risk';
 import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
+import { fetchUnresolvedCidsDetail, type UnresolvedCidDetail } from '@/lib/cockpit/unresolved-detail';
 import { fmtUsd, fmtDate, fmtNative } from '../analytics-hub/_components/format';
 import PaginationControl from '../analytics-hub/_components/PaginationControl';
 import TrackPageView from '../analytics-hub/_components/TrackPageView';
@@ -52,6 +53,13 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
     if (typeof v === 'string') sp.set(k, v);
   }
   const parsed = parseDeepLink('cid-risk', sp);
+
+  // IA/N1b-1 (2026-08-12) · BRANCH bucket 'unresolved' — băng đỏ /projects
+  // strip trỏ vào (`?status=unresolved`). ĐỌC cùng nguồn với inv1 (chống
+  // lệch số §4.5e ràng buộc). Header count = số CID unresolved.
+  if (parsed.status === 'unresolved') {
+    return <UnresolvedView session={session} />;
+  }
 
   // Header count via dashboard payload (RULE-9 reuse).
   let headerCount = 0;
@@ -291,10 +299,99 @@ function StatusChip({ status }: { status: string }) {
   );
 }
 
+// IA/N1b-1 (2026-08-12) · UnresolvedView — render 3 lý do §4.5e cho CID chưa
+// gán offer. Cùng cấu trúc header/filter với view risk chính, bảng đọc
+// fetchUnresolvedCidsDetail (chống lệch số §4.5e — CẤM query suy lại).
+async function UnresolvedView({ session }: { session: Awaited<ReturnType<typeof requireSession>> }) {
+  let details: UnresolvedCidDetail[];
+  try {
+    details = await fetchUnresolvedCidsDetail(session);
+  } catch (e) {
+    if (e instanceof MembershipInactiveError) redirect('/limbo');
+    throw e;
+  }
+  return (
+    <div className="max-w-[1400px] mx-auto px-3 md:px-5 py-5 bg-surface-page min-h-full space-y-4">
+      <TrackPageView action="accounts.cid-risk.view" />
+
+      <header className="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <h1 className="text-2xl font-semibold text-primary">CID Risk · Unresolved</h1>
+          <div className="text-xs text-secondary mt-1">
+            CID có <span className="font-mono">topAds</span> nhưng chưa gán offer nào.
+            Ba lý do đo được — người dùng xử lý NGOÀI hệ (chạy ad · sửa landing URL · tạo dự án).
+          </div>
+        </div>
+        <div className="rounded-lg border border-decorative bg-surface-panel px-3 py-1.5 text-xs text-secondary">
+          Unresolved: <span className="font-semibold text-primary">{details.length}</span> CID
+        </div>
+      </header>
+
+      <FiltersRow status="unresolved" currency="" />
+
+      <section className="rounded-xl border border-decorative bg-surface-panel overflow-x-auto">
+        <table className="min-w-full text-sm">
+          <thead>
+            <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
+              <th scope="col" className="text-left px-3 py-2">CID</th>
+              <th scope="col" className="text-left px-3 py-2">Landing domain</th>
+              <th scope="col" className="text-left px-3 py-2">Lý do chưa gán</th>
+            </tr>
+          </thead>
+          <tbody>
+            {details.length === 0 ? (
+              <tr>
+                <td colSpan={3} className="text-center text-secondary py-8">
+                  Không có CID unresolved — mọi CID có <span className="font-mono">topAds</span> đều đã gán offer.
+                </td>
+              </tr>
+            ) : (
+              details.map((d) => (
+                <tr key={d.cid} className="border-b border-decorative last:border-0">
+                  <td className="text-left px-3 py-2">
+                    <Link
+                      href={`/accounts/${d.cid}`}
+                      className="text-link font-semibold hover:underline"
+                    >
+                      {d.cid}
+                    </Link>
+                  </td>
+                  <td className="text-left px-3 py-2 text-secondary font-mono text-xs">
+                    {d.landingDomain || '—'}
+                  </td>
+                  <td className="text-left px-3 py-2 text-primary text-sm">
+                    <UnresolvedReasonChip reason={d.reason} />
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  );
+}
+
+function UnresolvedReasonChip({ reason }: { reason: UnresolvedCidDetail['reason'] }) {
+  // 3 lý do PLAN-IA §4.5e + 1 fallback '(chưa có URL)'.
+  const cls = reason === 'Vi phạm INV-1'
+    ? 'border-status-bad-line bg-status-bad-bg text-status-bad-fg'
+    : reason === 'Domain chưa có dự án'
+    ? 'border-status-warn-line bg-status-warn-bg text-status-warn-fg'
+    : 'border-decorative bg-surface-raised text-secondary';
+  return (
+    <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${cls}`}>
+      {reason}
+    </span>
+  );
+}
+
 function FiltersRow({ status, currency }: { status: string; currency: string }) {
   // M2-b (2026-08-07 · FIX-M2): PAYMENT_ISSUE đặt CẠNH SUSPENDED (cùng nhóm
   // đỏ CRITICAL) — Jason chốt vị trí này.
-  const STATUSES = ['risk', 'LIMITED', 'SUSPENDED', 'PAYMENT_ISSUE', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'ACTIVE'];
+  // IA/N1b-1 (2026-08-12): thêm 'unresolved' vào ĐẦU — bucket §4.5e cho CID
+  // chưa gán offer (topAds NOT NULL, affiliateOfferId NULL).
+  const STATUSES = ['unresolved', 'risk', 'LIMITED', 'SUSPENDED', 'PAYMENT_ISSUE', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'ACTIVE'];
   return (
     <div className="flex items-center gap-2 flex-wrap text-xs">
       <span className="text-secondary">Status:</span>

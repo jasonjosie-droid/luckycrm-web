@@ -35,7 +35,10 @@ const GATEWAYS = ['PAYPAL', 'WISE', 'PAYONEER', 'CRYPTO', 'UNKNOWN'] as const;
 // (fetch-data.ts) + RISK_STATUSES + STATUSES (cid-risk/page.tsx). Trước fix:
 // `?status=PAYMENT_ISSUE` bị parseDeepLink coerce về 'risk' → nút filter không
 // làm gì được, hàng đợi quản lý mất CID có alert CRITICAL.
-const CID_RISK_STATUS = ['ACTIVE', 'LIMITED', 'SUSPENDED', 'PAYMENT_ISSUE', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'risk'] as const;
+// IA/N1b-1 (2026-08-12): thêm 'unresolved' — bucket §4.5e, băng đỏ strip
+// /projects trỏ vào (`?status=unresolved`). Bảng chuyển sang đọc
+// fetchUnresolvedCidsDetail thay riskBucket khi active.
+const CID_RISK_STATUS = ['ACTIVE', 'LIMITED', 'SUSPENDED', 'PAYMENT_ISSUE', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'risk', 'unresolved'] as const;
 const PRIORITY = ['HIGH', 'MED', 'LOW'] as const;
 const TP_MODE = ['agg', 'detail'] as const;
 const ORDER = ['asc', 'desc'] as const;
