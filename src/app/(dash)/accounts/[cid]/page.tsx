@@ -10,7 +10,7 @@ import BillingSnapshotTable from './BillingSnapshotTable';
 import { SpendTrendChart, ClicksImpressionsChart, BillingHistoryChart, CampaignCostBarChart } from '@/components/CidCharts';
 import { fmtMoney, fmtNumber, fmtPct, relTime } from '@/lib/format';
 import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
-import { visibleAccountsFilter, visibleEmployeesFilter, visibleProjectsFilter } from '@/lib/access';
+import { visibleAccountsFilter, visibleEmployeesFilter } from '@/lib/access';
 import { serialize } from '@/lib/prisma-serialized';
 import { recordProbe } from '@/lib/access-alert';
 import ExplainButton from '@/components/ExplainButton';
@@ -24,22 +24,20 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
   // membership + role + ownership). Not-visible → notFound(), preventing CID
   // enumeration + the cookie-spoof hole in the old raw-cookie check. SYSTEM
   // filter resolves to {} → sees any cid.
-  const [accFilter, projFilter, empFilter] = await Promise.all([
+  const [accFilter, empFilter] = await Promise.all([
     visibleAccountsFilter(session),
-    visibleProjectsFilter(session),
     visibleEmployeesFilter(session),
   ]);
-  const [account, projects, employees] = await Promise.all([
+  const [account, employees] = await Promise.all([
     prisma.googleAdsAccount.findFirst({
       where: { AND: [{ cid }, accFilter] },
       include: {
-        loginEmail: true, project: true, assignedEmployee: true,
+        loginEmail: true, assignedEmployee: true,
         campaigns: { orderBy: { lastUpdatedAt: 'desc' } },
         billingSnapshots: { orderBy: { capturedAt: 'desc' }, take: 24 },
       },
     }),
-    // go-live-3f X4: scope dropdown project/employee to active workspace (leak fix).
-    prisma.project.findMany({ where: { AND: [projFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true, code: true }, orderBy: { code: 'asc' } }),
+    // go-live-3f X4: scope employee dropdown to active workspace (leak fix).
     prisma.employee.findMany({ where: { AND: [empFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
   ]);
   if (!account) {
@@ -118,7 +116,6 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
         <Stat label="Billing date"           value={account.billingDate || '—'} sub={account.billingRemainingDays != null ? `${account.billingRemainingDays} ngày nữa` : 'typed only'} />
         <Stat label="Payment status"         value={account.paymentStatus || '—'} accent={account.paymentStatus === 'PAYMENT_ISSUE' ? 'red' : 'green'} sub="typed only" />
         <Stat label="Permission"             value={account.permissionLevel || '—'} sub="typed only" />
-        <Stat label="Project"                value={account.project?.name || '—'} sub="LKCRM assign" />
         <Stat label="Employee"               value={account.assignedEmployee?.name || '—'} sub="LKCRM assign" />
       </div>
 
@@ -187,10 +184,8 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
 
       <AccountEditor
         cid={account.cid}
-        initialProjectId={account.projectId}
         initialEmployeeId={account.assignedEmployeeId}
         initialNote={account.note}
-        projects={projects}
         employees={employees}
         canWrite={canWrite}
       />

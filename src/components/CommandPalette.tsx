@@ -7,10 +7,10 @@ type Hit = { id: string; type: string; title: string; sub: string; href: string;
 type HistoryItem = { query: string; category: string | null; hitCount: number; createdAt: string };
 
 const TYPE_ICON: Record<string, string> = {
-  account: '📁', campaign: '📈', employee: '👤', project: '📦', task: '✓', alert: '🚨', page: '›',
+  account: '📁', campaign: '📈', employee: '👤', task: '✓', alert: '🚨', page: '›',
 };
 const TYPE_LABEL: Record<string, string> = {
-  account: 'Accounts', campaign: 'Campaigns', employee: 'Employees', project: 'Projects', task: 'Tasks', alert: 'Alerts', page: 'Pages',
+  account: 'Accounts', campaign: 'Campaigns', employee: 'Employees', task: 'Tasks', alert: 'Alerts', page: 'Pages',
 };
 
 export default function CommandPalette() {

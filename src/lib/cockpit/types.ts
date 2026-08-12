@@ -21,7 +21,10 @@ export type CockpitMoneyAxis = 'cumulative' | 'period';
 
 /** Scope của payload — client dùng để đối chiếu URL / breadcrumb. */
 export type CockpitScope = {
-  projectId: number | null;
+  // IA/N0 (2026-08-12): rename định danh — giá trị là AffiliateOffer.id (cha),
+  // không phải model Project (đã gỡ). Query param công khai `?p=` giữ nguyên
+  // (deep-link đã chia sẻ). Cache prefix bumped `c2 → c3` cùng lượt.
+  offerId: number | null;
   refId: number | null;
   viewMode: CockpitViewMode;
   timeframe: TimeframeInput;
@@ -139,7 +142,9 @@ export type CockpitInv1Flag = {
 
 /** Dữ liệu tổng theo hàng cha (project). Rỗng khi viewMode='ref'. */
 export type CockpitProjectHeader = {
-  projectId: number;
+  // IA/N0 (2026-08-12): tương tự CockpitScope — giá trị là AffiliateOffer.id
+  // (cha), model Project đã gỡ.
+  offerId: number;
   offerName: string;
   landingDomain: string | null;
   projectCode: string | null;

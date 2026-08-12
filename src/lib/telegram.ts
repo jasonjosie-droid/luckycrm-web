@@ -18,7 +18,9 @@ export function readTelegramBotToken(row: { botTokenEnc?: string | null; botToke
   return row.botToken;
 }
 
-export const ALLOWED_TELEGRAM_KINDS = ['DEFAULT', 'PROJECT', 'SECURITY'] as const;
+// IA/N0 (2026-08-12): PROJECT kind removed with the Project model. Alerts are
+// now scoped by workspaceId (DEFAULT) or platform-wide (SECURITY, SYSTEM only).
+export const ALLOWED_TELEGRAM_KINDS = ['DEFAULT', 'SECURITY'] as const;
 export type TelegramKind = typeof ALLOWED_TELEGRAM_KINDS[number];
 export function isTelegramKind(k: unknown): k is TelegramKind {
   return typeof k === 'string' && (ALLOWED_TELEGRAM_KINDS as readonly string[]).includes(k);
@@ -64,17 +66,12 @@ export async function sendTelegram(botToken: string, chatId: string, text: strin
   return json;
 }
 
-// Resolve the workspace an alert belongs to via (projectId → Project.workspaceId)
-// or (alert.relatedCid → GoogleAdsAccount.workspaceId). Returns null when there is
-// no ws hint — SYSTEM configs (workspaceId=null) still fire; tenant configs never
+// Resolve the workspace an alert belongs to via alert.relatedCid →
+// GoogleAdsAccount.workspaceId. Returns null when there is no ws hint —
+// SYSTEM configs (workspaceId=null) still fire; tenant configs never
 // receive a cross-tenant broadcast this way. Same pattern as webhooks.ts.
-async function resolveAlertWorkspaceId(alert: AlertLike, projectId: number | null): Promise<number | null> {
-  if (projectId != null) {
-    const proj = await prisma.project.findUnique({
-      where: { id: projectId }, select: { workspaceId: true },
-    }).catch(() => null);
-    if (proj) return proj.workspaceId;
-  }
+// IA/N0 (2026-08-12): projectId branch removed with the Project model.
+async function resolveAlertWorkspaceId(alert: AlertLike): Promise<number | null> {
   if (alert.relatedCid) {
     const acc = await prisma.googleAdsAccount.findFirst({
       where: { cid: alert.relatedCid }, select: { workspaceId: true },
@@ -84,23 +81,21 @@ async function resolveAlertWorkspaceId(alert: AlertLike, projectId: number | nul
   return null;
 }
 
-export async function dispatchAlertTelegram(alert: AlertLike, projectId?: number | null): Promise<void> {
+export async function dispatchAlertTelegram(alert: AlertLike): Promise<void> {
   const targets: Array<{ botToken: string; chatId: string }> = [];
 
   if (ENV_TOKEN && ENV_CHAT) targets.push({ botToken: ENV_TOKEN, chatId: ENV_CHAT });
 
-  const wsId = await resolveAlertWorkspaceId(alert, projectId ?? null);
+  const wsId = await resolveAlertWorkspaceId(alert);
 
   try {
     // SYSTEM (workspaceId=null) DEFAULT configs always fire (platform broadcast).
     // Tenant configs fire only when the alert resolves to their workspace.
-    // PROJECT configs additionally require the alert's projectId to match.
     const orClauses: Array<Record<string, unknown>> = [
       { kind: 'DEFAULT', workspaceId: null },
     ];
     if (wsId != null) {
       orClauses.push({ kind: 'DEFAULT', workspaceId: wsId });
-      if (projectId != null) orClauses.push({ kind: 'PROJECT', projectId, workspaceId: wsId });
     }
     const configs = await prisma.telegramConfig.findMany({
       where: { enabled: true, OR: orClauses },

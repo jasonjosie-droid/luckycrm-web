@@ -6,18 +6,15 @@ import { useRouter } from 'next/navigation';
 type Option = { id: number; name: string; code?: string };
 
 export default function AccountEditor({
-  cid, initialProjectId, initialEmployeeId, initialNote, projects, employees, canWrite,
+  cid, initialEmployeeId, initialNote, employees, canWrite,
 }: {
   cid: string;
-  initialProjectId: number | null;
   initialEmployeeId: number | null;
   initialNote: string | null;
-  projects: Option[];
   employees: Option[];
   canWrite: boolean;
 }) {
   const router = useRouter();
-  const [projectId, setProjectId] = useState(initialProjectId == null ? '' : String(initialProjectId));
   const [employeeId, setEmployeeId] = useState(initialEmployeeId == null ? '' : String(initialEmployeeId));
   const [note, setNote] = useState(initialNote || '');
   const [busy, setBusy] = useState(false);
@@ -28,7 +25,6 @@ export default function AccountEditor({
     const res = await fetch(`/api/accounts/${cid}`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        projectId: projectId === '' ? null : Number(projectId),
         assignedEmployeeId: employeeId === '' ? null : Number(employeeId),
         note,
       }),
@@ -43,15 +39,8 @@ export default function AccountEditor({
 
   return (
     <div className="card p-5 mt-6">
-      <h2 className="font-semibold mb-3">Gán project / employee / ghi chú</h2>
-      <div className="grid grid-cols-2 gap-3">
-        <label className="block">
-          <span className="muted text-xs">Project</span>
-          <select className="lp-input mt-1" value={projectId} onChange={(e) => setProjectId(e.target.value)} disabled={!canWrite}>
-            <option value="">— (không gán)</option>
-            {projects.map((p) => <option key={p.id} value={p.id}>{p.code ? `${p.code} · ` : ''}{p.name}</option>)}
-          </select>
-        </label>
+      <h2 className="font-semibold mb-3">Gán employee / ghi chú</h2>
+      <div className="grid grid-cols-1 gap-3">
         <label className="block">
           <span className="muted text-xs">Assigned employee</span>
           <select className="lp-input mt-1" value={employeeId} onChange={(e) => setEmployeeId(e.target.value)} disabled={!canWrite}>

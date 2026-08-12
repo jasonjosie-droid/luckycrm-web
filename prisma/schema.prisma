@@ -28,7 +28,7 @@ model Workspace {
   lppTokens         LppToken[]
   googleAdsAccounts GoogleAdsAccount[]
   employees         Employee[]
-  projects          Project[]
+  // IA/N0 (2026-08-12): `projects Project[]` gỡ cùng model Project.
   apiKeys           ApiKey[]
   featureGrants     FeatureGrant[]
   mailResources     MailResource[]
@@ -227,7 +227,7 @@ model Employee {
   updatedAt               DateTime           @updatedAt
   loginEmails             LoginEmail[]
   accounts                GoogleAdsAccount[]
-  projects                Project[]          @relation("ProjectOwner")
+  // IA/N0 (2026-08-12): `projects Project[] @relation("ProjectOwner")` gỡ cùng model Project.
   tasks                   Task[]
   goals                   Goal[]
   attendance              AttendanceRecord[]
@@ -252,24 +252,9 @@ model Employee {
   @@index([userId])
 }
 
-model Project {
-  id              Int                @id @default(autoincrement())
-  // P2.C (2026-08-03): NOT NULL after backfill.
-  workspaceId     Int
-  workspace       Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  name            String
-  // M1 fix (2026-08-03): code per-workspace unique via @@unique below.
-  code            String
-  status          String             @default("ACTIVE")
-  note            String?
-  ownerEmployee   Employee?          @relation("ProjectOwner", fields: [ownerEmployeeId], references: [id])
-  ownerEmployeeId Int?
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt
-  accounts        GoogleAdsAccount[]
-
-  @@unique([workspaceId, code], name: "Project_workspaceId_code_key")
-}
+// IA/N0 (2026-08-12): `model Project { … }` gỡ. Vai trò dự án chuyển sang
+// `AffiliateOffer` (parent tier = "project" trong Cockpit A→D). Migration
+// 20260812000000_n0_drop_project apply có guard cùng luật.
 
 model LoginEmail {
   id                Int                   @id @default(autoincrement())
@@ -301,8 +286,7 @@ model GoogleAdsAccount {
   cid                       String          @unique
   loginEmail                LoginEmail?     @relation(fields: [loginEmailId], references: [id])
   loginEmailId              Int?
-  project                   Project?        @relation(fields: [projectId], references: [id])
-  projectId                 Int?
+  // IA/N0 (2026-08-12): `project`/`projectId` gỡ cùng model Project.
   assignedEmployee          Employee?       @relation(fields: [assignedEmployeeId], references: [id])
   assignedEmployeeId        Int?
   // project-cockpit Phase A (2026-08-09 · DATA_CONTRACT §1 · INV-1). Denormalized
@@ -681,7 +665,8 @@ model TelegramConfig {
   botToken    String
   botTokenEnc String?
   chatId      String
-  projectId   Int?
+  // IA/N0 (2026-08-12): `projectId` gỡ cùng model Project (kind='PROJECT'
+  // scope biến mất — scope alerts giờ chỉ theo workspaceId).
   enabled     Boolean    @default(true)
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt

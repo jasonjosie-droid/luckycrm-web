@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, hasWsRole } from '@/lib/auth';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
-import { visibleProjectsFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { isTelegramKind, maskTelegramRow, encryptTelegramBotToken } from '@/lib/telegram';
 
@@ -31,33 +30,21 @@ export async function POST(req: Request) {
   const session = await requireSession();
   if (!await hasWsRole(session, 'ADMIN')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const body = await req.json().catch(() => ({}));
-  const { name, kind = 'DEFAULT', botToken, chatId, projectId, enabled } = body || {};
+  const { name, kind = 'DEFAULT', botToken, chatId, enabled } = body || {};
   if (!name || !botToken || !chatId) return NextResponse.json({ ok: false, error: 'missing' }, { status: 400 });
   // Kind is a bounded enum, never a free-form string. SECURITY is a SYSTEM-only
   // channel — non-SYSTEM callers cannot self-provision into the platform-wide
   // access-probe telemetry (fix for C1: tenant ADMIN Telegram SECURITY spoofing).
+  // IA/N0 (2026-08-12): PROJECT kind removed with the Project model.
   if (!isTelegramKind(kind)) return NextResponse.json({ ok: false, error: 'invalid-kind' }, { status: 400 });
   if (kind === 'SECURITY' && !session.isSystem) {
     return NextResponse.json({ ok: false, error: 'security-kind-system-only' }, { status: 403 });
   }
 
   // Determine workspaceId: SYSTEM can create null (global); non-SYSTEM = active ws.
-  let workspaceId: number | null;
-  if (session.isSystem && (body.workspaceId === null || body.workspaceId === undefined && projectId == null)) {
-    // SYSTEM creating global DEFAULT/SECURITY config
-    workspaceId = body.workspaceId === null ? null : (projectId == null ? null : await writeWorkspaceId(session));
-  } else {
-    workspaceId = await writeWorkspaceId(session);
-  }
-
-  // Verify projectId (if given) belongs to caller's workspace.
-  if (projectId != null) {
-    const projFilter = await visibleProjectsFilter(session);
-    const proj = await prisma.project.findFirst({ where: { AND: [{ id: Number(projectId) }, projFilter] }, select: { id: true, workspaceId: true } });
-    if (!proj) return NextResponse.json({ ok: false, error: 'project-not-visible' }, { status: 400 });
-    // Auto-sync workspaceId to project's ws for consistency.
-    workspaceId = proj.workspaceId;
-  }
+  const workspaceId: number | null = session.isSystem && body.workspaceId === null
+    ? null
+    : await writeWorkspaceId(session);
 
   // H5: encrypt botToken. Plaintext also stored during rollout; dropped in a
   // later migration once backfill script has processed legacy rows.
@@ -66,7 +53,7 @@ export async function POST(req: Request) {
       workspaceId, name, kind,
       botToken,
       botTokenEnc: encryptTelegramBotToken(botToken),
-      chatId, projectId: projectId ?? null, enabled: enabled !== false,
+      chatId, enabled: enabled !== false,
     },
   });
   await audit(session, { action: 'TELEGRAM.CREATE', target: 'telegram', targetId: created.id, meta: { name, kind, chatId, workspaceId }, ip: ipFromRequest(req) });

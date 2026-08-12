@@ -460,12 +460,14 @@ export default async function ProjectCockpitPage({ searchParams }: PageProps) {
     }
   }
 
-  const projectIdRaw = firstParam(sp, 'p');
-  const projectId = projectIdRaw ? Number(projectIdRaw) : null;
-  const validProjectId = projectId != null && Number.isFinite(projectId) && projectId > 0 ? projectId : null;
+  // IA/N0 (2026-08-12): local var `projectId*` → `offerId*`. Query param `p=`
+  // (URL contract) giữ nguyên deep-link đã chia sẻ.
+  const offerIdRaw = firstParam(sp, 'p');
+  const offerIdNum = offerIdRaw ? Number(offerIdRaw) : null;
+  const validOfferId = offerIdNum != null && Number.isFinite(offerIdNum) && offerIdNum > 0 ? offerIdNum : null;
 
   // ── Landing view: chưa chọn project ──
-  if (validProjectId == null) {
+  if (validOfferId == null) {
     const q = firstParam(sp, 'q');
     const projects = await loadProjectsForLanding(workspaceIds, q);
     return (
@@ -543,7 +545,7 @@ export default async function ProjectCockpitPage({ searchParams }: PageProps) {
 
   let payload: CockpitPayload;
   try {
-    payload = await fetchCockpitData(session, { projectId: validProjectId, refId, timeframe });
+    payload = await fetchCockpitData(session, { offerId: validOfferId, refId, timeframe });
   } catch (err) {
     if (err instanceof MembershipInactiveError) redirect('/limbo');
     const msg = err instanceof Error ? err.message : String(err);
@@ -573,7 +575,7 @@ export default async function ProjectCockpitPage({ searchParams }: PageProps) {
   const canSeeTeam = wsRole === 'SYSTEM' || wsRole === 'FOUNDER' || wsRole === 'OWNER' || wsRole === 'LEADER' || wsRole === 'ADMIN' || wsRole === 'MANAGER';
 
   const refIdsForData = isRefView ? [(header as import('@/lib/cockpit/types').CockpitRefRow).refId] : (refs?.map((r) => r.refId) ?? []);
-  const offerIdsForComm = [validProjectId, ...refIdsForData];
+  const offerIdsForComm = [validOfferId, ...refIdsForData];
 
   const [campaigns, cidCards, commByPeriod, team] = await Promise.all([
     loadCampaignsForProject(accountIds),
@@ -622,7 +624,7 @@ export default async function ProjectCockpitPage({ searchParams }: PageProps) {
           {!isRefView && refs && refs.length > 0 && (
             <div className="inline-flex border border-decorative rounded-lg overflow-hidden text-[12px] bg-surface-panel">
               <a
-                href={`/campaigns/overview?p=${validProjectId}`}
+                href={`/campaigns/overview?p=${validOfferId}`}
                 className={
                   refId == null
                     ? 'px-3 py-1.5 bg-action-primary text-on-solid font-semibold'
@@ -634,7 +636,7 @@ export default async function ProjectCockpitPage({ searchParams }: PageProps) {
               {refs.slice(0, 6).map((r) => (
                 <a
                   key={r.refId}
-                  href={`/campaigns/overview?p=${validProjectId}&r=${r.refId}`}
+                  href={`/campaigns/overview?p=${validOfferId}&r=${r.refId}`}
                   className="px-3 py-1.5 text-secondary hover:bg-surface-raised border-l border-decorative"
                 >
                   {r.refCode ? `?via=${r.refCode}` : `ref#${r.refId}`}
@@ -645,7 +647,7 @@ export default async function ProjectCockpitPage({ searchParams }: PageProps) {
           )}
           {isRefView && (
             <a
-              href={`/campaigns/overview?p=${validProjectId}`}
+              href={`/campaigns/overview?p=${validOfferId}`}
               className="text-[12px] text-link hover:underline"
             >
               ← Quay lại tổng ref
@@ -925,7 +927,7 @@ export default async function ProjectCockpitPage({ searchParams }: PageProps) {
                 <tr key={r.refId} className="hover:bg-surface-raised">
                   <td className="px-3 py-2 border-b border-subtle">
                     <a
-                      href={`/campaigns/overview?p=${validProjectId}&r=${r.refId}`}
+                      href={`/campaigns/overview?p=${validOfferId}&r=${r.refId}`}
                       className="text-link hover:underline font-semibold"
                     >
                       {r.refCode ? `?via=${r.refCode}` : `ref#${r.refId}`}

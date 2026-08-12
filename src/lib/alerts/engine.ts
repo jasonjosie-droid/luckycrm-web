@@ -68,7 +68,7 @@ export async function evaluateAccount(accountId: number, ctx: EvalContext) {
   }
 
   await Promise.allSettled(
-    candidates.map((cand) => upsertAndDispatch(cand, account.projectId)),
+    candidates.map((cand) => upsertAndDispatch(cand)),
   );
 
   // money-backlog · M1 (2026-08-07) — auto-resolve alert TRẠNG THÁI đã hết điều kiện.
@@ -94,7 +94,7 @@ export async function evaluateAccount(accountId: number, ctx: EvalContext) {
 
 export async function evaluateAllAccountsForStaleness() {
   const accounts = await prisma.googleAdsAccount.findMany({
-    select: { id: true, cid: true, lastSyncAt: true, projectId: true, computedStatus: true },
+    select: { id: true, cid: true, lastSyncAt: true, computedStatus: true },
   });
   const created: rules.AlertCandidate[] = [];
   for (const a of accounts) {
@@ -105,13 +105,13 @@ export async function evaluateAllAccountsForStaleness() {
     const cand = rules.ruleAccountNotSynced({ cid: a.cid, lastSyncAt: a.lastSyncAt, computedStatus: a.computedStatus });
     if (cand) {
       created.push(cand);
-      await upsertAndDispatch(cand, a.projectId);
+      await upsertAndDispatch(cand);
     }
   }
   return created;
 }
 
-async function upsertAndDispatch(candidate: rules.AlertCandidate, projectId: number | null) {
+async function upsertAndDispatch(candidate: rules.AlertCandidate) {
   const existing = await prisma.alert.findFirst({
     where: {
       type: candidate.type,
@@ -150,7 +150,7 @@ async function upsertAndDispatch(candidate: rules.AlertCandidate, projectId: num
   // Alert vẫn được lưu + hiện trong /alerts, chỉ không đánh thức.
   if (!SILENT_TYPES.has(created.type)) {
     await Promise.allSettled([
-      dispatchAlertTelegram(created, projectId),
+      dispatchAlertTelegram(created),
       notifyAlertCreated(created).catch(() => undefined),
     ]);
   }

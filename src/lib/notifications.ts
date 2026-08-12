@@ -73,12 +73,14 @@ export async function notifyAlertCreated(alert: { id: number; type: string; seve
   const candidates = new Set<number>();
 
   if (alert.relatedCid) {
+    // IA/N0 (2026-08-12): Project owner candidate removed with the Project model.
+    // Only the CID's assigned employee is now consulted; if empty, escalates to
+    // admins via the fallback below.
     const account = await prisma.googleAdsAccount.findUnique({
       where: { cid: alert.relatedCid },
-      include: { assignedEmployee: { include: { user: { select: { id: true } } } }, project: { include: { ownerEmployee: { include: { user: { select: { id: true } } } } } } },
+      include: { assignedEmployee: { include: { user: { select: { id: true } } } } },
     });
     if (account?.assignedEmployee?.user?.id) candidates.add(account.assignedEmployee.user.id);
-    if (account?.project?.ownerEmployee?.user?.id) candidates.add(account.project.ownerEmployee.user.id);
   }
 
   if (severity === 'URGENT' || candidates.size === 0) {

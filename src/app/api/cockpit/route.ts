@@ -9,8 +9,9 @@ export const dynamic = 'force-dynamic';
 
 // Project cockpit · JSON payload endpoint (PLAN §4-PhaseD bước 15b).
 // URL params:
-//   ?p=<projectId>        → BẮT BUỘC (AffiliateOffer cha)
-//   ?r=<refId>            → tuỳ chọn (AffiliateOffer con thuộc cha) — vắng = tổng project
+//   ?p=<offerId>          → BẮT BUỘC (AffiliateOffer cha) — tên param `p` giữ nguyên
+//                            deep-link đã chia sẻ.
+//   ?r=<refId>            → tuỳ chọn (AffiliateOffer con thuộc cha) — vắng = tổng offer
 //   ?tf/?from/?to/?tfy    → dùng parseTimeframeParam của timeframe-v2
 //
 // Rate limit: cùng luật với /api/dashboard/v1 (60 req/hour/user+ip).
@@ -39,8 +40,11 @@ export async function GET(req: Request) {
 
   const url = new URL(req.url);
   const rawP = url.searchParams.get('p');
-  const projectId = rawP ? Number(rawP) : NaN;
-  if (!Number.isFinite(projectId) || projectId <= 0) {
+  // IA/N0 (2026-08-12): local var `projectId` → `offerId`. Query param `p=`
+  // (URL contract) GIỮ NGUYÊN; error token `bad_project_id` GIỮ NGUYÊN
+  // (đã có consumer bên client dựa `.startsWith(...)`).
+  const offerId = rawP ? Number(rawP) : NaN;
+  if (!Number.isFinite(offerId) || offerId <= 0) {
     return NextResponse.json({ ok: false, error: 'bad_project_id' }, { status: 400 });
   }
   const rawR = url.searchParams.get('r');
@@ -55,7 +59,7 @@ export async function GET(req: Request) {
   const { timeframe } = parseTimeframeParam(url.searchParams);
 
   try {
-    const data = await fetchCockpitData(session, { projectId, refId, timeframe });
+    const data = await fetchCockpitData(session, { offerId, refId, timeframe });
     return NextResponse.json({ ok: true, data });
   } catch (err) {
     if (err instanceof MembershipInactiveError) {

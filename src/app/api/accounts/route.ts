@@ -22,7 +22,6 @@ export async function GET(req: Request) {
     },
     include: {
       loginEmail: { select: { loginEmail: true } },
-      project: { select: { name: true, code: true } },
       assignedEmployee: { select: { name: true } },
       _count: { select: { campaigns: true } },
     },

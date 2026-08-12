@@ -25,7 +25,6 @@ export async function GET(req: Request) {
     AND: [
       wsFilter,
       searchParams.get('status') ? { computedStatus: searchParams.get('status')! } : {},
-      searchParams.get('project') ? { projectId: Number(searchParams.get('project')) } : {},
     ],
   };
   const [items, total] = await Promise.all([
@@ -33,7 +32,7 @@ export async function GET(req: Request) {
       where,
       take: limit, skip,
       orderBy: { updatedAt: 'desc' },
-      include: { loginEmail: { select: { loginEmail: true } }, project: { select: { name: true, code: true } }, assignedEmployee: { select: { name: true } } },
+      include: { loginEmail: { select: { loginEmail: true } }, assignedEmployee: { select: { name: true } } },
     }),
     prisma.googleAdsAccount.count({ where }),
   ]);
@@ -48,7 +47,6 @@ function mapAccount(a: {
   paymentMethodType: string | null; paymentMethodLast4: string | null; paymentStatus: string | null;
   lastSyncAt: Date | null;
   loginEmail: { loginEmail: string } | null;
-  project: { name: string; code: string } | null;
   assignedEmployee: { name: string } | null;
   // AU2 (2026-08-02) — USD-frozen columns:
   spendTotalUsd?: unknown;
@@ -74,7 +72,6 @@ function mapAccount(a: {
     paymentStatus: a.paymentStatus,
     lastSyncAt: a.lastSyncAt,
     loginEmail: a.loginEmail?.loginEmail || null,
-    project: a.project,
     assignedEmployee: a.assignedEmployee?.name || null,
   };
 }

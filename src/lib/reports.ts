@@ -246,7 +246,7 @@ export async function runReport(reportId: number): Promise<{ ok: boolean; result
       : await prisma.telegramConfig.findMany({ where: { enabled: true, kind: 'DEFAULT' } });
     for (const c of configs) {
       try {
-        await dispatchAlertTelegram({ id: -1, type: kind, severity: 'INFO', title: subj, message: tgText, relatedCid: null }, null);
+        await dispatchAlertTelegram({ id: -1, type: kind, severity: 'INFO', title: subj, message: tgText, relatedCid: null });
         result.telegramSent++;
       } catch (err) {
         result.errors.push(`telegram ${c.chatId}: ${(err as Error).message}`);

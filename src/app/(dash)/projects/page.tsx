@@ -1,26 +1,19 @@
-import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
-import { visibleProjectsFilter, visibleEmployeesFilter } from '@/lib/access';
-import ProjectsClient from './ProjectsClient';
+import { requireSession } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
+// IA/N0 (2026-08-12): model Project + trang cũ đã gỡ. Trang mới (Affiliate Offers)
+// dựng ở N1b — file này là stub RSC giữ route sống, tránh 500 giữa N0 và N1b.
+// KHÔNG prisma call, KHÔNG mock số.
 export default async function ProjectsPage() {
-  const session = await requireSession();
-  const [projFilter, empFilter] = await Promise.all([visibleProjectsFilter(session), visibleEmployeesFilter(session)]);
-  const [projects, employees] = await Promise.all([
-    prisma.project.findMany({
-      where: projFilter,
-      include: { ownerEmployee: { select: { name: true } }, _count: { select: { accounts: true } } },
-      orderBy: { createdAt: 'asc' },
-    }),
-    prisma.employee.findMany({ where: { AND: [empFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true } }),
-  ]);
+  await requireSession();
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Projects</h1>
-      <p className="muted text-sm mb-6">Gom CID/campaign theo project. MANAGER+ tạo/sửa, ADMIN+ disable.</p>
-      <ProjectsClient initial={projects} employees={employees} canWrite={await hasWsRole(session, 'MANAGER')} canDelete={await hasWsRole(session, 'ADMIN')} />
+      <h1 className="text-2xl font-bold mb-1">Affiliate Offers</h1>
+      <p className="muted text-sm mb-6">Trang dự án đang được dựng lại (N1b).</p>
+      <div className="card p-8 text-center muted">
+        Trang quản lý dự án Affiliate Offers đang được dựng — quay lại khi khối N1b lên.
+      </div>
     </div>
   );
 }

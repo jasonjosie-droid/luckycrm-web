@@ -15,7 +15,7 @@
 // 🟥 MASK: gọi maskPayload() TRƯỚC khi trả ra ngoài. Nếu quên, MEMBER nhận
 // nguyên payload ⇒ rò (bài học L-2c).
 //
-// 🟥 CACHE KEY (bước 14): projectId · refId · timeframe · role · moneyVisible ·
+// 🟥 CACHE KEY (bước 14): offerId · refId · timeframe · role · moneyVisible ·
 // workspace · viewMode. Bump `c1` khi thêm chiều dữ liệu (theo pattern c5/c6
 // của dashboard).
 //
@@ -61,8 +61,10 @@ export { MembershipInactiveError } from '../dashboard/fetch-data';
 
 // ─── Options + context ──────────────────────────────────────────────────
 
+// IA/N0 (2026-08-12): opts/Ctx dùng offerId — giá trị là AffiliateOffer.id
+// (cha, không phải model Project đã gỡ). Query param công khai `?p=` giữ nguyên.
 export type CockpitFetchOptions = {
-  projectId: number;
+  offerId: number;
   /** null = xem project (cộng tất cả ref con). Có id = xem 1 ref. */
   refId: number | null;
   timeframe: TimeframeInput;
@@ -76,7 +78,7 @@ type Ctx = {
   activeWs: number | null;
   workspaceIds: number[];
   accountsFilter: Prisma.GoogleAdsAccountWhereInput;
-  projectId: number;
+  offerId: number;
   refId: number | null;
   viewModeCockpit: CockpitViewMode;
   timeframe: TimeframeInput;
@@ -138,7 +140,7 @@ async function buildContext(session: Session, opts: CockpitFetchOptions): Promis
     activeWs,
     workspaceIds,
     accountsFilter,
-    projectId: opts.projectId,
+    offerId: opts.offerId,
     refId: opts.refId,
     viewModeCockpit,
     timeframe: opts.timeframe,
@@ -150,12 +152,13 @@ async function buildContext(session: Session, opts: CockpitFetchOptions): Promis
 //   Bump segment `c<N>` khi thêm chiều dữ liệu vào payload (nếu bỏ qua ⇒ 2
 //   chế độ payload lẫn nhau ⇒ bug đúng lớp lỗi 4 vòng ở dashboard).
 //   c1 → c2 (2026-08-11 · F1): thêm `moneyAxis` vào CockpitScope.
+//   c2 → c3 (2026-08-12 · IA/N0): rename payload field header id → offerId.
 function buildCacheKey(ctx: Ctx): string[] {
   return [
     'cockpit-c',
-    'c2',
+    'c3',
     `u${ctx.userId}`,
-    `p${ctx.projectId}`,                             // (1) projectId
+    `p${ctx.offerId}`,                               // (1) offerId (AffiliateOffer.id)
     `r${ctx.refId ?? 0}`,                            // (2) refId
     timeframeCacheKey(ctx.timeframe),                // (3) timeframe (chuỗi bounded)
     `role${ctx.role}`,                                // (4) role
@@ -252,7 +255,7 @@ const ACCOUNT_SELECT = {
 async function loadProject(ctx: Ctx) {
   return prisma.affiliateOffer.findFirst({
     where: {
-      id: ctx.projectId,
+      id: ctx.offerId,
       parentOfferId: null,
       ...wsFilter(ctx),
     },
@@ -269,9 +272,9 @@ async function loadProject(ctx: Ctx) {
   });
 }
 
-async function loadRefsOfProject(ctx: Ctx, projectId: number) {
+async function loadRefsOfProject(ctx: Ctx, offerId: number) {
   return prisma.affiliateOffer.findMany({
-    where: { parentOfferId: projectId },
+    where: { parentOfferId: offerId },
     select: {
       id: true,
       offerName: true,
@@ -489,7 +492,7 @@ function aggregateAccounts(
 async function assemble(ctx: Ctx): Promise<CockpitPayload> {
   const project = await loadProject(ctx);
   if (!project) {
-    throw new Error(`COCKPIT_PROJECT_NOT_FOUND: id=${ctx.projectId}`);
+    throw new Error(`COCKPIT_PROJECT_NOT_FOUND: id=${ctx.offerId}`);
   }
 
   const refs = await loadRefsOfProject(ctx, project.id);
@@ -498,7 +501,7 @@ async function assemble(ctx: Ctx): Promise<CockpitPayload> {
   // Nếu refId cụ thể, lọc còn 1 ref; nếu không, giữ toàn bộ ref của project.
   const targetRefIds = ctx.refId != null ? refIds.filter((id) => id === ctx.refId) : refIds;
   if (ctx.refId != null && targetRefIds.length === 0) {
-    throw new Error(`COCKPIT_REF_NOT_IN_PROJECT: refId=${ctx.refId} projectId=${ctx.projectId}`);
+    throw new Error(`COCKPIT_REF_NOT_IN_PROJECT: refId=${ctx.refId} offerId=${ctx.offerId}`);
   }
 
   const accountsAll = await loadCidsOfRefs(ctx, targetRefIds);
@@ -510,7 +513,7 @@ async function assemble(ctx: Ctx): Promise<CockpitPayload> {
   const comm = await loadCommissionForOffers(ctx, commIds);
 
   const scope: CockpitScope = {
-    projectId: project.id,
+    offerId: project.id,
     refId: ctx.refId,
     viewMode: ctx.viewModeCockpit,
     timeframe: ctx.timeframe,
@@ -583,7 +586,7 @@ async function assemble(ctx: Ctx): Promise<CockpitPayload> {
     // Header là project — cộng tất cả CIDs của mọi ref con + comm gộp.
     const money = aggregateAccounts(accountsAll, comm);
     header = {
-      projectId: project.id,
+      offerId: project.id,
       offerName: project.offerName,
       landingDomain: project.landingDomain,
       projectCode: project.projectCode,

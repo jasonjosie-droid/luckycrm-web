@@ -104,21 +104,6 @@ export async function visibleEmployeesFilter(session: Session): Promise<Prisma.E
   return { workspaceId: activeWs };
 }
 
-export async function visibleProjectsFilter(session: Session): Promise<Prisma.ProjectWhereInput> {
-  if (session.isSystem) {
-    const view = await getViewMode(session);
-    return view === 'all' ? {} : { workspaceId: await getSystemRootWorkspaceId() };
-  }
-  const activeWs = await readWorkspaceCookie();
-  if (!activeWs) return { id: { equals: -1 } };
-  const membership = await prisma.membership.findUnique({
-    where: { userId_workspaceId: { userId: session.sub, workspaceId: activeWs } },
-    select: { id: true },
-  });
-  if (!membership) return { id: { equals: -1 } };
-  return { workspaceId: activeWs };
-}
-
 // go-live-3f X1b (2026-08-03): Department scoped per-workspace.
 export async function visibleDepartmentsFilter(session: Session): Promise<Prisma.DepartmentWhereInput> {
   if (session.isSystem) {

@@ -102,7 +102,8 @@ export function maskPayload(p: CockpitPayload): CockpitPayload {
   return {
     ...p,
     header:
-      'projectId' in p.header
+      // IA/N0 (2026-08-12): discriminator field renamed to offerId (was id-of-project).
+      'offerId' in p.header
         ? maskProjectHeader(p.header, mv)
         : maskRefRow(p.header, mv),
     refs: p.refs ? p.refs.map((r) => maskRefRow(r, mv)) : undefined,

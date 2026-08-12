@@ -129,9 +129,11 @@ const cacheKeyMatch = cockpitFetchSrc.match(/function buildCacheKey[\s\S]*?retur
 assert(!!cacheKeyMatch, 'fetch-data.ts cockpit có function buildCacheKey');
 if (cacheKeyMatch) {
   const cacheKeyBody = cacheKeyMatch[1];
-  const dims = ['projectId', 'refId', 'timeframe', 'role', 'moneyVisible', 'workspace', 'viewMode'];
+  // IA/N0 (2026-08-12): cache dim renamed projectId → offerId (payload field
+  // rename + prefix bump c2→c3). Prefix `p` giữ vì URL contract `?p=` giữ nguyên.
+  const dims = ['offerId', 'refId', 'timeframe', 'role', 'moneyVisible', 'workspace', 'viewMode'];
   const marks = {
-    projectId: /`p\$/,
+    offerId: /`p\$/,
     refId: /`r\$/,
     timeframe: /timeframeCacheKey/,
     role: /`role\$/,

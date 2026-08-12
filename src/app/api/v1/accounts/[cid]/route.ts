@@ -14,7 +14,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ cid: str
     include: {
       campaigns: { orderBy: { cost: 'desc' }, take: 50 },
       billingSnapshots: { orderBy: { capturedAt: 'desc' }, take: 12 },
-      project: true, assignedEmployee: { select: { name: true } }, loginEmail: { select: { loginEmail: true } },
+      assignedEmployee: { select: { name: true } }, loginEmail: { select: { loginEmail: true } },
     },
   });
   if (!account) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });

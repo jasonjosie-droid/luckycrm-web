@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
-import { visibleAccountsFilter, visibleEmployeesFilter, visibleProjectsFilter, visibleCidList } from '@/lib/access';
+import { visibleAccountsFilter, visibleEmployeesFilter, visibleCidList } from '@/lib/access';
 import { getActiveEmployeeId } from '@/lib/employee-context';
 
 export const runtime = 'nodejs';
@@ -15,7 +15,6 @@ const PAGES = [
   { label: 'AI insights', href: '/ai', hint: 'ai claude gemini' },
   { label: 'Employees', href: '/employees', hint: 'nhân sự employee' },
   { label: 'Departments', href: '/departments', hint: 'bộ phận department' },
-  { label: 'Projects', href: '/projects', hint: 'project' },
   { label: 'Tasks', href: '/tasks', hint: 'task việc' },
   { label: 'Attendance', href: '/attendance', hint: 'chấm công attendance' },
   { label: 'Payroll', href: '/payroll', hint: 'payroll lương' },
@@ -36,16 +35,15 @@ export async function GET(req: Request) {
   const q = (searchParams.get('q') || '').trim().toLowerCase();
   if (!q) return NextResponse.json({ ok: true, groups: [] });
 
-  const [accWhere, empFilter, projFilter, alertCids] = await Promise.all([
+  const [accWhere, empFilter, alertCids] = await Promise.all([
     visibleAccountsFilter(session),
     visibleEmployeesFilter(session),
-    visibleProjectsFilter(session),
     visibleCidList(session),
   ]);
   const isMgr = await hasWsRole(session, 'MANAGER');
   const taskScopeEmpId = isMgr ? null : await getActiveEmployeeId(session);
 
-  const [accounts, campaigns, employees, projects, tasks, alerts] = await Promise.all([
+  const [accounts, campaigns, employees, tasks, alerts] = await Promise.all([
     prisma.googleAdsAccount.findMany({
       where: { AND: [accWhere, { OR: [{ cid: { contains: q } }, { accountName: { contains: q } }] }] },
       take: 8, select: { cid: true, accountName: true, computedStatus: true },
@@ -54,11 +52,10 @@ export async function GET(req: Request) {
       where: { campaignName: { contains: q }, ...(Object.keys(accWhere).length ? { account: accWhere } : {}) },
       take: 6, select: { id: true, campaignName: true, status: true, account: { select: { cid: true } } },
     }),
-    // go-live-3f X4: search scope employee/project by workspace (leak fix).
+    // go-live-3f X4: search scope employee by workspace (leak fix).
     isMgr
       ? prisma.employee.findMany({ where: { AND: [empFilter, { OR: [{ name: { contains: q } }, { email: { contains: q } }] }] }, take: 6, select: { id: true, name: true, email: true, role: true } })
       : Promise.resolve([]),
-    prisma.project.findMany({ where: { AND: [projFilter, { OR: [{ name: { contains: q } }, { code: { contains: q } }] }] }, take: 4, select: { id: true, name: true, code: true } }),
     // audit-wave-2 F-26: MANAGER task search now scoped via employee.workspace.
     prisma.task.findMany({
       where: {
@@ -88,7 +85,6 @@ export async function GET(req: Request) {
       { key: 'accounts', label: 'Accounts', items: accounts.map((a) => ({ label: a.accountName || a.cid, sub: a.cid + ' · ' + (a.computedStatus || '?'), href: `/accounts/${a.cid}`, icon: '📁' })) },
       { key: 'campaigns', label: 'Campaigns', items: campaigns.map((c) => ({ label: c.campaignName, sub: c.account.cid + ' · ' + (c.status || '?'), href: `/accounts/${c.account.cid}`, icon: '📈' })) },
       { key: 'employees', label: 'Employees', items: employees.map((e) => ({ label: e.name, sub: e.email + ' · ' + e.role, href: '/employees', icon: '👤' })) },
-      { key: 'projects', label: 'Projects', items: projects.map((p) => ({ label: p.name, sub: p.code, href: '/projects', icon: '📦' })) },
       { key: 'tasks', label: 'Tasks', items: tasks.map((t) => ({ label: t.title, sub: t.status, href: '/tasks', icon: '✓' })) },
       { key: 'alerts', label: 'Alerts', items: alerts.map((a) => ({ label: a.title, sub: a.severity + (a.relatedCid ? ' · ' + a.relatedCid : ''), href: a.relatedCid ? `/accounts/${a.relatedCid}` : '/alerts', icon: '🚨' })) },
     ].filter((g) => g.items.length > 0),

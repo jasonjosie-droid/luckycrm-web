@@ -13,13 +13,12 @@ type Row = {
   budgetAmount: number | null; currency: string | null;
   clicks: number | null; impressions: number | null; ctr: number | null; avgCpc: number | null; cost: number | null;
   lastUpdatedAt: Date | null;
-  account: { cid: string; accountName: string | null; assignedEmployee: { name: string } | null; project: { name: string } | null };
+  account: { cid: string; accountName: string | null; assignedEmployee: { name: string } | null };
 };
 
 const COLUMNS: CsvColumn<Row>[] = [
   { header: 'CID',          value: (r) => r.account.cid },
   { header: 'Account',      value: (r) => r.account.accountName },
-  { header: 'Project',      value: (r) => r.account.project?.name },
   { header: 'Employee',     value: (r) => r.account.assignedEmployee?.name },
   { header: 'Campaign ID',  value: (r) => r.campaignId },
   { header: 'Campaign name',value: (r) => r.campaignName },
@@ -45,7 +44,7 @@ export async function GET(req: Request) {
   const rows = await prisma.campaign.findMany({
     where: Object.keys(accFilter).length ? { account: accFilter } : {},
     orderBy: { lastUpdatedAt: 'desc' },
-    include: { account: { select: { cid: true, accountName: true, assignedEmployee: { select: { name: true } }, project: { select: { name: true } } } } },
+    include: { account: { select: { cid: true, accountName: true, assignedEmployee: { select: { name: true } } } } },
   });
   await audit(session, { action: 'EXPORT.CAMPAIGNS', meta: { count: rows.length }, ip: ipFromRequest(req) });
   return csvResponse('campaigns', buildCsv(rows as Row[], COLUMNS));

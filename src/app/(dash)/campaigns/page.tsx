@@ -16,7 +16,7 @@ export default async function CampaignsPage() {
   const campaigns = await withWorkspaceScope(session, () => prisma.campaign.findMany({
     where: Object.keys(accFilter).length ? { account: accFilter } : {},
     orderBy: { lastUpdatedAt: 'desc' },
-    include: { account: { select: { cid: true, accountName: true, currency: true, assignedEmployee: { select: { name: true } }, project: { select: { name: true } } } } },
+    include: { account: { select: { cid: true, accountName: true, currency: true, assignedEmployee: { select: { name: true } } } } },
   }));
   return (
     <div>
@@ -28,7 +28,7 @@ export default async function CampaignsPage() {
       <div className="card overflow-hidden">
         <table className="lp-table">
           <thead>
-            <tr><th>Status</th><th>Campaign</th><th>CID</th><th>Account</th><th>Budget</th><th>Clicks</th><th>Impr.</th><th>CTR</th><th>CPC</th><th>Cost</th><th>Project</th><th>Employee</th><th>Updated</th></tr>
+            <tr><th>Status</th><th>Campaign</th><th>CID</th><th>Account</th><th>Budget</th><th>Clicks</th><th>Impr.</th><th>CTR</th><th>CPC</th><th>Cost</th><th>Employee</th><th>Updated</th></tr>
           </thead>
           <tbody>
             {campaigns.map((c) => (
@@ -43,12 +43,11 @@ export default async function CampaignsPage() {
                 <td className="font-mono">{fmtPct(c.ctr)}</td>
                 <td className="font-mono">{fmtMoney(c.avgCpc, c.currency)}</td>
                 <td className="font-mono">{fmtMoney(c.cost, c.currency)}</td>
-                <td>{c.account.project?.name || '—'}</td>
                 <td>{c.account.assignedEmployee?.name || '—'}</td>
                 <td className="text-xs muted">{relTime(c.lastUpdatedAt)}</td>
               </tr>
             ))}
-            {campaigns.length === 0 && <tr><td colSpan={13} className="text-center muted py-8">Chưa có campaign.</td></tr>}
+            {campaigns.length === 0 && <tr><td colSpan={12} className="text-center muted py-8">Chưa có campaign.</td></tr>}
           </tbody>
         </table>
       </div>

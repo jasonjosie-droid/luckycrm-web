@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
-import { visibleAccountsFilter, visibleEmployeesFilter, visibleProjectsFilter } from '@/lib/access';
+import { visibleAccountsFilter, visibleEmployeesFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { computeAccountStatus } from '@/lib/cid';
 
 export const runtime = 'nodejs';
 
-const ACTIONS = ['assign-project', 'assign-employee', 'set-note', 'recompute-status', 'delete'] as const;
+// IA/N0 (2026-08-12): assign-project action removed with the Project model.
+const ACTIONS = ['assign-employee', 'set-note', 'recompute-status', 'delete'] as const;
 type Action = typeof ACTIONS[number];
 
 export async function POST(req: Request) {
@@ -29,16 +30,7 @@ export async function POST(req: Request) {
   if (allowedCids.length === 0) return NextResponse.json({ ok: false, error: 'no-visible-cids', skipped }, { status: 403 });
 
   let affected = 0;
-  if (action === 'assign-project') {
-    const projectId = value === null ? null : Number(value);
-    // audit-wave-1 F-10: verify target project belongs to caller's workspace.
-    if (projectId !== null) {
-      const projFilter = await visibleProjectsFilter(session);
-      const proj = await prisma.project.findFirst({ where: { AND: [{ id: projectId }, projFilter] }, select: { id: true } });
-      if (!proj) return NextResponse.json({ ok: false, error: 'project-not-visible' }, { status: 400 });
-    }
-    affected = (await prisma.googleAdsAccount.updateMany({ where: { cid: { in: allowedCids } }, data: { projectId } })).count;
-  } else if (action === 'assign-employee') {
+  if (action === 'assign-employee') {
     const assignedEmployeeId = value === null ? null : Number(value);
     // audit-wave-1 F-10: verify target employee belongs to caller's workspace.
     if (assignedEmployeeId !== null) {

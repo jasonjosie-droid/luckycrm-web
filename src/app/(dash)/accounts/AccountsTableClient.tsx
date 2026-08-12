@@ -15,7 +15,6 @@ type Row = {
   paymentMethodType: string | null; paymentMethodLast4: string | null;
   lastSyncAt: string | Date | null;
   loginEmail: { loginEmail: string } | null;
-  project: { name: string } | null;
   assignedEmployee: { name: string } | null;
   _count: { campaigns: number };
   // v1.0.108 Expert fields:
@@ -73,16 +72,15 @@ function parseDomains(raw: string | null | undefined): string[] {
 type Option = { id: number; name: string; code?: string };
 
 export default function AccountsTableClient({
-  rows, projects, employees, canWrite, canDelete, queryString,
+  rows, employees, canWrite, canDelete, queryString,
 }: {
-  rows: Row[]; projects: Option[]; employees: Option[]; canWrite: boolean; canDelete: boolean; queryString: string;
+  rows: Row[]; employees: Option[]; canWrite: boolean; canDelete: boolean; queryString: string;
 }) {
   const router = useRouter();
   const { mode: currencyMode } = useCurrencyMode();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; ok?: boolean } | null>(null);
-  const [pickProject, setPickProject] = useState('');
   const [pickEmployee, setPickEmployee] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('standard');
   const [sortKey, setSortKey] = useState<string | null>(null);
@@ -181,7 +179,7 @@ export default function AccountsTableClient({
     if (res.ok) {
       setMsg({ text: `Đã update ${j.affected} CID${j.skipped?.length ? ` (skip ${j.skipped.length})` : ''}`, ok: true });
       setSelected(new Set());
-      setPickProject(''); setPickEmployee('');
+      setPickEmployee('');
       router.refresh();
     } else setMsg({ text: j.error || 'Lỗi', ok: false });
   }
@@ -199,20 +197,14 @@ export default function AccountsTableClient({
 
   const exportUrl = `/api/export/accounts${queryString ? '?' + queryString : ''}`;
   const isExpert = viewMode === 'expert';
-  const colSpan = (canWrite ? 15 : 14) + (isExpert ? 7 : 0);
+  // IA/N0 (2026-08-12): Project column removed → 14→13 base cols (canWrite 15→14).
+  const colSpan = (canWrite ? 14 : 13) + (isExpert ? 7 : 0);
 
   return (
     <>
       {selected.size > 0 && canWrite && (
         <div className="card p-3 mb-3 flex items-center gap-2 flex-wrap" style={{ borderColor: 'var(--ink)' }}>
           <span className="text-sm font-semibold">{selected.size} đã chọn</span>
-          <select className="lp-input" value={pickProject} onChange={(e) => setPickProject(e.target.value)} style={{ height: 32, width: 180 }} disabled={busy}>
-            <option value="">— Project —</option>
-            <option value="null">(bỏ gán)</option>
-            {projects.map((p) => <option key={p.id} value={p.id}>{p.code ? `${p.code} · ` : ''}{p.name}</option>)}
-          </select>
-          <button className="lp-btn" disabled={busy || !pickProject} onClick={() => bulk('assign-project', pickProject === 'null' ? null : Number(pickProject))}>Áp dụng project</button>
-
           <select className="lp-input" value={pickEmployee} onChange={(e) => setPickEmployee(e.target.value)} style={{ height: 32, width: 180 }} disabled={busy}>
             <option value="">— Employee —</option>
             <option value="null">(bỏ gán)</option>
@@ -276,7 +268,6 @@ export default function AccountsTableClient({
               <SortableTh label="Account" sortId="accountName" />
               {isExpert && <SortableTh label="Business" sortId="businessName" />}
               <th>Login email</th>
-              <th>Project</th>
               <th>Employee</th>
               {isExpert && <SortableTh label="Country" sortId="country" />}
               <SortableTh label="Currency" sortId="currency" />
@@ -310,7 +301,6 @@ export default function AccountsTableClient({
                 <td className="font-medium">{a.accountName || '—'}</td>
                 {isExpert && <td className="text-xs muted">{a.businessName || '—'}</td>}
                 <td className="font-mono text-xs muted">{a.loginEmail?.loginEmail || '—'}</td>
-                <td>{a.project?.name || '—'}</td>
                 <td>{a.assignedEmployee?.name || '—'}</td>
                 {isExpert && <td className="text-xs">{a.country || '—'}</td>}
                 <td>{a.currency || '—'}</td>

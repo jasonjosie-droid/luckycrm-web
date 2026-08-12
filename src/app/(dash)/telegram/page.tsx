@@ -1,6 +1,5 @@
 import { prisma } from '@/lib/db';
 import { requireSession, canBypassWorkspace } from '@/lib/auth';
-import { visibleProjectsFilter } from '@/lib/access';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { maskTelegramRow } from '@/lib/telegram';
 import TelegramClient from './TelegramClient';
@@ -10,12 +9,9 @@ export const dynamic = 'force-dynamic';
 // audit-batch-2 B2.b: TelegramConfig now has direct workspaceId column.
 // SYSTEM sees all + workspaceId=null (global DEFAULT/SECURITY).
 // Non-SYSTEM sees own workspace configs only.
+// IA/N0 (2026-08-12): PROJECT kind + project picker removed with the Project model.
 export default async function TelegramPage() {
   const session = await requireSession();
-  const projFilter = await visibleProjectsFilter(session);
-  const visibleProjects = canBypassWorkspace(session)
-    ? await prisma.project.findMany({ select: { id: true, name: true, code: true } })
-    : await prisma.project.findMany({ where: projFilter, select: { id: true, name: true, code: true } });
   let configsWhere: { workspaceId?: number } = {};
   if (!canBypassWorkspace(session)) {
     const ws = await scopeWorkspaceId(session);
@@ -29,8 +25,8 @@ export default async function TelegramPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold mb-1">Telegram</h1>
-      <p className="muted text-sm mb-6">Cấu hình bot + chat ID. Mỗi alert sẽ gửi tới mọi config DEFAULT đang enabled và config PROJECT khớp project của tài khoản.</p>
-      <TelegramClient initial={configs} projects={visibleProjects} envConfigured={envConfigured} />
+      <p className="muted text-sm mb-6">Cấu hình bot + chat ID. Mỗi alert sẽ gửi tới mọi config DEFAULT đang enabled cho workspace tương ứng.</p>
+      <TelegramClient initial={configs} envConfigured={envConfigured} />
     </div>
   );
 }

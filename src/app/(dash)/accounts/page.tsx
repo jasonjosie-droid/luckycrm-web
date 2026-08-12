@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
-import { visibleAccountsFilter, visibleEmployeesFilter, visibleProjectsFilter } from '@/lib/access';
+import { visibleAccountsFilter, visibleEmployeesFilter } from '@/lib/access';
 import { withWorkspaceScope } from '@/lib/ws-scope';
 import { serialize } from '@/lib/prisma-serialized';
 import AccountsFilter from './AccountsFilter';
@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 
 const STATUS_OPTIONS = ['OK', 'PAYMENT_DUE_SOON', 'PAYMENT_ISSUE', 'SUSPENDED', 'CANCELLED', 'LIMITED', 'NO_DATA', 'SYNC_ERROR'];
 
-export default async function AccountsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; project?: string; employee?: string; country?: string; type?: string; hideZero?: string }> }) {
+export default async function AccountsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; employee?: string; country?: string; type?: string; hideZero?: string }> }) {
   const session = await requireSession();
   const sp = await searchParams;
   const baseWhere = await visibleAccountsFilter(session);
@@ -20,7 +20,6 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
     ...baseWhere,
     ...(sp.q ? { OR: [{ cid: { contains: sp.q } }, { accountName: { contains: sp.q } }] } : {}),
     ...(sp.status ? { computedStatus: sp.status } : {}),
-    ...(sp.project ? { projectId: Number(sp.project) } : {}),
     ...(sp.employee ? { assignedEmployeeId: Number(sp.employee) } : {}),
     ...(sp.country ? { country: sp.country } : {}),
     ...(sp.type === 'mcc' ? { isManager: true } : sp.type === 'standard' ? { isManager: false } : {}),
@@ -36,14 +35,13 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
   };
 
   // go-live-3f X4: explicit filter (ALS extension unreliable across Next.js prod bundles,
-  // per P-B.3 lesson). Dropdowns project/employee scope by active workspace.
-  const [projFilter, empFilter] = await Promise.all([visibleProjectsFilter(session), visibleEmployeesFilter(session)]);
-  const [accounts, projects, employees, statusCounts, countryRows] = await withWorkspaceScope(session, () => Promise.all([
+  // per P-B.3 lesson). Employee dropdown scopes by active workspace.
+  const empFilter = await visibleEmployeesFilter(session);
+  const [accounts, employees, statusCounts, countryRows] = await withWorkspaceScope(session, () => Promise.all([
     prisma.googleAdsAccount.findMany({
       where, orderBy: { updatedAt: 'desc' },
-      include: { loginEmail: { select: { loginEmail: true } }, project: { select: { name: true } }, assignedEmployee: { select: { name: true } }, _count: { select: { campaigns: true } } },
+      include: { loginEmail: { select: { loginEmail: true } }, assignedEmployee: { select: { name: true } }, _count: { select: { campaigns: true } } },
     }),
-    prisma.project.findMany({ where: { AND: [projFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true, code: true }, orderBy: { code: 'asc' } }),
     prisma.employee.findMany({ where: { AND: [empFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
     prisma.googleAdsAccount.groupBy({ by: ['computedStatus'], _count: true, where: baseWhere }),
     prisma.googleAdsAccount.groupBy({ by: ['country'], _count: true, where: { ...baseWhere, country: { not: null } }, orderBy: { _count: { country: 'desc' } } }),
@@ -69,7 +67,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
         ))}
       </div>
 
-      <AccountsFilter projects={projects} employees={employees} countries={countries} sp={sp} />
+      <AccountsFilter employees={employees} countries={countries} sp={sp} />
 
       <div className="mt-4">
         <AccountsTableClient
@@ -77,7 +75,6 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
             ...a,
             lastSyncAt: a.lastSyncAt ? a.lastSyncAt.toISOString() : null,
           })))}
-          projects={projects}
           employees={employees}
           canWrite={await hasWsRole(session, 'MEMBER')}
           canDelete={await hasWsRole(session, 'ADMIN')}

@@ -1,12 +1,12 @@
 import { prisma } from './db';
 import type { Session } from './auth';
 import { hasAtLeast, getEffectiveRole } from './auth';
-import { visibleAccountsFilter, visibleCidList, visibleEmployeesFilter, visibleProjectsFilter } from './access';
+import { visibleAccountsFilter, visibleCidList, visibleEmployeesFilter } from './access';
 import { getActiveEmployeeId } from './employee-context';
 
 export type SearchHit = {
   id: string;
-  type: 'account' | 'campaign' | 'employee' | 'project' | 'task' | 'alert' | 'page';
+  type: 'account' | 'campaign' | 'employee' | 'task' | 'alert' | 'page';
   title: string;
   sub: string;
   href: string;
@@ -72,7 +72,6 @@ const PAGES: Array<{ label: string; href: string; hint: string; role?: string }>
   { label: 'AI insights', href: '/ai', hint: 'claude gemini insight' },
   { label: 'Employees', href: '/employees', hint: 'nhân sự' },
   { label: 'Departments', href: '/departments', hint: 'phòng ban' },
-  { label: 'Projects', href: '/projects', hint: 'dự án' },
   { label: 'Tasks', href: '/tasks', hint: 'công việc' },
   { label: 'Attendance', href: '/attendance', hint: 'chấm công' },
   { label: 'KPI', href: '/kpi', hint: 'goal mục tiêu' },
@@ -112,7 +111,6 @@ export async function searchAll(query: string, session: Session, opts: { categor
   const runAccounts = category === 'all' || category === 'accounts';
   const runCampaigns = category === 'all' || category === 'campaigns';
   const runEmployees = (category === 'all' || category === 'employees') && isMgr;
-  const runProjects = category === 'all' || category === 'projects';
   const runTasks = category === 'all' || category === 'tasks';
   const runAlerts = category === 'all' || category === 'alerts';
 
@@ -123,13 +121,10 @@ export async function searchAll(query: string, session: Session, opts: { categor
   // go-live-3f X1d: resolve active-workspace Employee id (per-ws HR).
   const activeEmpId = isMgr || !runTasks ? null : await getActiveEmployeeId(session);
 
-  // go-live-3f X4: employee/project search scope by active workspace (leak fix).
-  const [empFilter, projFilter] = await Promise.all([
-    runEmployees ? visibleEmployeesFilter(session) : Promise.resolve({}),
-    runProjects ? visibleProjectsFilter(session) : Promise.resolve({}),
-  ]);
+  // go-live-3f X4: employee search scope by active workspace (leak fix).
+  const empFilter = runEmployees ? await visibleEmployeesFilter(session) : {};
 
-  const [accounts, campaigns, employees, projects, tasks, alerts] = await Promise.all([
+  const [accounts, campaigns, employees, tasks, alerts] = await Promise.all([
     runAccounts ? prisma.googleAdsAccount.findMany({
       where: { AND: [accWhere, orClause(['cid', 'accountName', 'note'])] },
       take: 40,
@@ -143,10 +138,6 @@ export async function searchAll(query: string, session: Session, opts: { categor
     runEmployees ? prisma.employee.findMany({
       where: { AND: [empFilter, orClause(['name', 'email'])] },
       take: 30, select: { id: true, name: true, email: true, role: true, status: true },
-    }) : Promise.resolve([]),
-    runProjects ? prisma.project.findMany({
-      where: { AND: [projFilter, orClause(['name', 'code'])] },
-      take: 20, select: { id: true, name: true, code: true, status: true },
     }) : Promise.resolve([]),
     runTasks ? prisma.task.findMany({
       where: { AND: [orClause(['title', 'description']), isMgr ? {} : { assignedEmployeeId: activeEmpId ?? -1 }] },
@@ -171,10 +162,6 @@ export async function searchAll(query: string, session: Session, opts: { categor
   for (const e of employees) {
     const score = scoreText(e.name, tokens, 1.0) + scoreText(e.email, tokens, 0.7);
     if (score > 0) hits.push({ id: `employee:${e.id}`, type: 'employee', title: e.name, sub: `${e.email} · ${e.role}`, href: '/employees', score });
-  }
-  for (const p of projects) {
-    const score = scoreText(p.name, tokens, 1.0) + scoreText(p.code, tokens, 1.2);
-    if (score > 0) hits.push({ id: `project:${p.id}`, type: 'project', title: p.name, sub: p.code + (p.status ? ' · ' + p.status : ''), href: '/projects', score });
   }
   for (const t of tasks) {
     const score = scoreText(t.title, tokens, 1.0) + scoreText(t.description, tokens, 0.4);

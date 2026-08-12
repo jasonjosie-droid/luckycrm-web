@@ -8,19 +8,15 @@ const STATUS_LABEL: Record<string, string> = {
   SUSPENDED: 'Bị khoá', CANCELLED: 'Đã huỷ · chờ hoàn', LIMITED: 'Giới hạn', NO_DATA: 'Chưa sync', SYNC_ERROR: 'Sync lỗi',
 };
 
-export default function AccountsFilter({ projects, employees, countries, sp }: {
-  projects: Option[]; employees: Option[]; countries: string[];
-  sp: { q?: string; status?: string; project?: string; employee?: string; country?: string; type?: string; hideZero?: string };
+export default function AccountsFilter({ employees, countries, sp }: {
+  employees: Option[]; countries: string[];
+  sp: { q?: string; status?: string; employee?: string; country?: string; type?: string; hideZero?: string };
 }) {
   return (
     <form method="GET" className="card p-3 flex gap-2 flex-wrap items-center">
       <input name="q" defaultValue={sp.q || ''} placeholder="Search CID hoặc tên account…" className="lp-input flex-1" style={{ minWidth: 240 }} />
       <select name="status" defaultValue={sp.status || ''} className="lp-input" style={{ width: 160 }}>
         {STATUS.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-      </select>
-      <select name="project" defaultValue={sp.project || ''} className="lp-input" style={{ width: 160 }}>
-        <option value="">All projects</option>
-        {projects.map((p) => <option key={p.id} value={p.id}>{p.code ? `${p.code} · ` : ''}{p.name}</option>)}
       </select>
       <select name="employee" defaultValue={sp.employee || ''} className="lp-input" style={{ width: 160 }}>
         <option value="">All employees</option>

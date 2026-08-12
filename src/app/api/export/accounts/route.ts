@@ -18,7 +18,6 @@ type Row = {
   paymentMethodType: string | null; paymentMethodLast4: string | null; paymentStatus: string | null;
   lastSyncAt: Date | null;
   loginEmail: { loginEmail: string } | null;
-  project: { name: string; code: string } | null;
   assignedEmployee: { name: string } | null;
   _count: { campaigns: number };
 };
@@ -27,7 +26,6 @@ const COLUMNS: CsvColumn<Row>[] = [
   { header: 'CID',            value: (r) => r.cid },
   { header: 'Account name',   value: (r) => r.accountName },
   { header: 'Login email',    value: (r) => r.loginEmail?.loginEmail },
-  { header: 'Project',        value: (r) => r.project?.name },
   { header: 'Employee',       value: (r) => r.assignedEmployee?.name },
   { header: 'Currency',       value: (r) => r.currency },
   { header: 'Status',         value: (r) => r.status },
@@ -60,12 +58,11 @@ export async function GET(req: Request) {
     ...baseWhere,
     ...(searchParams.get('q') ? { OR: [{ cid: { contains: searchParams.get('q')! } }, { accountName: { contains: searchParams.get('q')! } }] } : {}),
     ...(searchParams.get('status') ? { computedStatus: searchParams.get('status')! } : {}),
-    ...(searchParams.get('project') ? { projectId: Number(searchParams.get('project')) } : {}),
     ...(searchParams.get('employee') ? { assignedEmployeeId: Number(searchParams.get('employee')) } : {}),
   };
   const rows = await prisma.googleAdsAccount.findMany({
     where, orderBy: { updatedAt: 'desc' },
-    include: { loginEmail: { select: { loginEmail: true } }, project: { select: { name: true, code: true } }, assignedEmployee: { select: { name: true } }, _count: { select: { campaigns: true } } },
+    include: { loginEmail: { select: { loginEmail: true } }, assignedEmployee: { select: { name: true } }, _count: { select: { campaigns: true } } },
   });
   await audit(session, { action: 'EXPORT.ACCOUNTS', meta: { count: rows.length, filters: Object.fromEntries(searchParams) }, ip: ipFromRequest(req) });
   return csvResponse('accounts', buildCsv(rows as Row[], COLUMNS));

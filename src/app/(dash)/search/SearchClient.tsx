@@ -8,9 +8,9 @@ type Hit = { id: string; type: string; title: string; sub: string; href: string;
 type Result = { ok: true; query: string; tokens: string[]; total: number; facets: Record<string, number>; hits: Hit[]; tookMs: number };
 type HistoryItem = { query: string; category: string | null; hitCount: number; createdAt: string };
 
-const TYPE_ICON: Record<string, string> = { account: '📁', campaign: '📈', employee: '👤', project: '📦', task: '✓', alert: '🚨', page: '›' };
-const TYPE_LABEL: Record<string, string> = { account: 'Accounts', campaign: 'Campaigns', employee: 'Employees', project: 'Projects', task: 'Tasks', alert: 'Alerts', page: 'Pages' };
-const CATEGORIES = ['all', 'accounts', 'campaigns', 'employees', 'projects', 'tasks', 'alerts', 'pages'];
+const TYPE_ICON: Record<string, string> = { account: '📁', campaign: '📈', employee: '👤', task: '✓', alert: '🚨', page: '›' };
+const TYPE_LABEL: Record<string, string> = { account: 'Accounts', campaign: 'Campaigns', employee: 'Employees', task: 'Tasks', alert: 'Alerts', page: 'Pages' };
+const CATEGORIES = ['all', 'accounts', 'campaigns', 'employees', 'tasks', 'alerts', 'pages'];
 
 export default function SearchClient({ initialQ, initialCategory, initialResult, history }: { initialQ: string; initialCategory: string; initialResult: Result | null; history: HistoryItem[] }) {
   const router = useRouter();
