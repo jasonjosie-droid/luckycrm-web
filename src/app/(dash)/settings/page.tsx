@@ -23,7 +23,6 @@ const GROUPS: Array<{ title: string; cards: Card[] }> = [
   {
     title: 'Workflow',
     cards: [
-      { href: '/tasks',         icon: '✓',  label: 'Tasks',       description: 'TODO / IN_PROGRESS / DONE + assign' },
       { href: '/attendance',    icon: '🕐', label: 'Attendance',  description: 'Check-in/out + monthly grid' },
       { href: '/payroll',       icon: '💰', label: 'Payroll',     description: 'Compute lương + approve + paid' },
       { href: '/kpi',           icon: '🎯', label: 'KPI & goals', description: 'Performance + manager target' },
@@ -35,9 +34,7 @@ const GROUPS: Array<{ title: string; cards: Card[] }> = [
     cards: [
       { href: '/dashboard',  icon: '📊', label: 'Dashboard',   description: 'Tổng quan + period comparison' },
       { href: '/accounts',   icon: '📁', label: 'Accounts',    description: 'CID + filter + bulk + export' },
-      { href: '/campaigns',  icon: '📈', label: 'Campaigns',   description: 'Performance per campaign' },
       { href: '/alerts',     icon: '🚨', label: 'Alerts',      description: 'Engine 9 rule + Ack/Resolve' },
-      { href: '/ai',         icon: '🤖', label: 'AI insights', description: 'Claude / Gemini analysis' },
     ],
   },
   {

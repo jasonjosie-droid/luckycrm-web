@@ -3,31 +3,14 @@ import { prisma } from '@/lib/db';
 import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleAccountsFilter, visibleEmployeesFilter, visibleCidList } from '@/lib/access';
 import { getActiveEmployeeId } from '@/lib/employee-context';
+import { PAGES } from '@/lib/nav/pages';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const PAGES = [
-  { label: 'Dashboard', href: '/dashboard', hint: 'dashboard tổng quan overview' },
-  { label: 'Accounts', href: '/accounts', hint: 'cid tài khoản account' },
-  { label: 'Campaigns', href: '/campaigns', hint: 'campaign chiến dịch' },
-  { label: 'Alerts', href: '/alerts', hint: 'alert cảnh báo' },
-  { label: 'AI insights', href: '/ai', hint: 'ai claude gemini' },
-  { label: 'Employees', href: '/employees', hint: 'nhân sự employee' },
-  { label: 'Departments', href: '/departments', hint: 'bộ phận department' },
-  { label: 'Tasks', href: '/tasks', hint: 'task việc' },
-  { label: 'Attendance', href: '/attendance', hint: 'chấm công attendance' },
-  { label: 'Payroll', href: '/payroll', hint: 'payroll lương' },
-  { label: 'KPI', href: '/kpi', hint: 'kpi goal' },
-  { label: 'Gamification', href: '/gamification', hint: 'gamification level badge xp' },
-  { label: 'Notifications', href: '/notifications', hint: 'notifications' },
-  { label: 'Scheduled reports', href: '/reports', hint: 'reports scheduled cron' },
-  { label: 'Telegram', href: '/telegram', hint: 'telegram bot' },
-  { label: 'Users', href: '/users', hint: 'users' },
-  { label: 'Settings hub', href: '/settings', hint: 'settings cấu hình' },
-  { label: 'Audit log', href: '/audit-log', hint: 'audit log' },
-  { label: 'Import JSON', href: '/import', hint: 'import json' },
-];
+// N2c: PAGES gom về '@/lib/nav/pages' (chống drift 7 chỗ vs lib/search.ts —
+// PLAN-IA §4.5j-A, luật mẹ second-copy-always-drifts). Bản gõ tay 19 entry
+// cũ đã xoá.
 
 export async function GET(req: Request) {
   const session = await requireSession();

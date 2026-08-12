@@ -2,8 +2,8 @@
 // D15: UI riêng gỡ, năng lực dò bất thường gộp vào Alerts v2 (D16).
 // KHÔNG dùng notFound() vì 404 câm không nói ai người có bookmark cũ đi đâu
 // (DEMO_PLAN.md §2 mục 11: "thể hiện quyết định thay vì 404 câm").
-// Lib src/lib/anomaly.ts + cron GIỮ NGUYÊN, chỉ UI đổi. AnomaliesClient.tsx
-// nằm cạnh file này thành dead code — không dọn ở N2b, chỉ khối UI đổi.
+// Lib src/lib/anomaly.ts + cron GIỮ NGUYÊN, chỉ UI đổi.
+// Client component cũ (dead code do bia mộ tạo ra) đã xoá ở N2c V3.5.
 import Link from 'next/link';
 
 export default function AnomaliesTombstone() {

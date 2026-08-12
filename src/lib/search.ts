@@ -3,6 +3,7 @@ import type { Session } from './auth';
 import { hasAtLeast, getEffectiveRole } from './auth';
 import { visibleAccountsFilter, visibleCidList, visibleEmployeesFilter } from './access';
 import { getActiveEmployeeId } from './employee-context';
+import { PAGES } from './nav/pages';
 
 export type SearchHit = {
   id: string;
@@ -63,32 +64,8 @@ function snippet(text: string | null | undefined, tokens: string[], maxLen = 120
   return text.length > maxLen ? text.slice(0, maxLen) + '…' : text;
 }
 
-const PAGES: Array<{ label: string; href: string; hint: string; role?: string }> = [
-  { label: 'Dashboard', href: '/dashboard', hint: 'overview home' },
-  { label: 'Accounts', href: '/accounts', hint: 'cid tài khoản' },
-  { label: 'Campaigns', href: '/campaigns', hint: 'chiến dịch' },
-  { label: 'Alerts', href: '/alerts', hint: 'cảnh báo' },
-  { label: 'Anomaly detection', href: '/anomalies', hint: 'z-score spike drop' },
-  { label: 'AI insights', href: '/ai', hint: 'claude gemini insight' },
-  { label: 'Employees', href: '/employees', hint: 'nhân sự' },
-  { label: 'Departments', href: '/departments', hint: 'phòng ban' },
-  { label: 'Tasks', href: '/tasks', hint: 'công việc' },
-  { label: 'Attendance', href: '/attendance', hint: 'chấm công' },
-  { label: 'KPI', href: '/kpi', hint: 'goal mục tiêu' },
-  { label: 'Payroll', href: '/payroll', hint: 'lương' },
-  { label: 'Gamification', href: '/gamification', hint: 'badge xp level' },
-  { label: 'Notifications', href: '/notifications', hint: 'thông báo' },
-  { label: 'Scheduled reports', href: '/reports', hint: 'báo cáo tự động' },
-  { label: 'API keys', href: '/api-keys', hint: 'token integration', role: 'ADMIN' },
-  { label: 'Webhooks', href: '/webhooks', hint: 'outgoing hook', role: 'ADMIN' },
-  { label: 'Devices', href: '/devices', hint: 'extension command channel', role: 'ADMIN' },
-  { label: 'Users', href: '/users', hint: 'quản lý user', role: 'ADMIN' },
-  { label: 'Audit log', href: '/audit-log', hint: 'lịch sử hoạt động', role: 'ADMIN' },
-  { label: 'Settings hub', href: '/settings', hint: 'cấu hình', role: 'ADMIN' },
-  { label: 'Bảo mật (2FA)', href: '/security', hint: 'totp two-factor' },
-  { label: 'Extension guide', href: '/extension-guide', hint: 'cài đặt extension' },
-  { label: 'Import JSON', href: '/import', hint: 'nhập dữ liệu' },
-];
+// N2c: PAGES gom về `./nav/pages` (chống drift — PLAN-IA §4.5j-A, luật mẹ
+// second-copy-always-drifts). Bản gõ tay 24 entry cũ đã xoá.
 
 export async function searchAll(query: string, session: Session, opts: { category?: string; limit?: number } = {}): Promise<SearchResponse> {
   const startedAt = Date.now();
