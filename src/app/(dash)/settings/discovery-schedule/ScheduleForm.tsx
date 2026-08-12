@@ -53,9 +53,9 @@ export default function ScheduleForm({ jobs }: { jobs: JobDef[] }) {
   }
 
   return (
-    <div style={{ padding: 24, maxWidth: 1000, margin: '0 auto', fontFamily: 'system-ui, sans-serif' }}>
-      <h1 style={{ fontSize: 24, marginBottom: 8, display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name="access_time" size={20} /> Job Schedule</h1>
-      <p style={{ color: '#666', marginBottom: 24 }}>SYSTEM + OWNER cấu hình cadence per jobKey (crawler hoặc system job). Cron chạy `/api/cron/tick` mỗi 5min sẽ dispatch job theo lịch qua registry (M6 · D13).</p>
+    <div style={{ padding: 24, maxWidth: 1000, margin: '0 auto' }}>
+      <h1 className="text-2xl font-bold mb-2 inline-flex items-center gap-1.5"><Icon name="schedule" size={20} /> Job Schedule</h1>
+      <p className="muted text-sm mb-6">SYSTEM + OWNER cấu hình cadence per jobKey (crawler hoặc system job). Cron chạy `/api/cron/tick` mỗi 5min sẽ dispatch job theo lịch qua registry (M6 · D13).</p>
 
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
         <thead>
@@ -79,9 +79,9 @@ export default function ScheduleForm({ jobs }: { jobs: JobDef[] }) {
             const dayOfWeek = s?.dayOfWeek ?? 1;
             const enabled = s?.enabled ?? true;
             return (
-              <tr key={j.jobKey} style={{ borderBottom: '1px solid #eee' }}>
+              <tr key={j.jobKey} style={{ borderBottom: '1px solid var(--border)' }}>
                 <td style={{ padding: 10, fontWeight: 600 }}>{j.jobKey}</td>
-                <td style={{ padding: 10, color: '#555', fontSize: 13 }}>{j.label}</td>
+                <td className="muted" style={{ padding: 10, fontSize: 13 }}>{j.label}</td>
                 <td style={{ padding: 10 }}>
                   <select value={cadence} onChange={(e) => save(j.jobKey, { cadence: e.target.value as Schedule['cadence'] })} disabled={saving === j.jobKey}>
                     <option value="manual">Manual</option>
@@ -104,7 +104,7 @@ export default function ScheduleForm({ jobs }: { jobs: JobDef[] }) {
                 <td style={{ padding: 10 }}>
                   <input type="checkbox" checked={enabled} onChange={(e) => save(j.jobKey, { enabled: e.target.checked })} disabled={saving === j.jobKey} />
                 </td>
-                <td style={{ padding: 10, fontSize: 12, color: '#666' }}>
+                <td className="muted" style={{ padding: 10, fontSize: 12 }}>
                   {s?.lastRunAt ? new Date(s.lastRunAt).toLocaleString() : '—'}
                   {(() => {
                     // M6-b F2 · chip cảnh báo lịch câm (schedule-health.ts).
@@ -127,12 +127,12 @@ export default function ScheduleForm({ jobs }: { jobs: JobDef[] }) {
                     );
                   })()}
                 </td>
-                <td style={{ padding: 10, fontSize: 12, color: '#666' }}>{s?.nextRunAt ? new Date(s.nextRunAt).toLocaleString() : '—'}</td>
+                <td className="muted" style={{ padding: 10, fontSize: 12 }}>{s?.nextRunAt ? new Date(s.nextRunAt).toLocaleString() : '—'}</td>
                 <td style={{ padding: 10 }}>
                   {j.kind === 'crawler' ? (
-                    <button onClick={() => trigger(j.jobKey)} style={{ padding: '4px 10px', background: 'var(--action-primary-bg)', color: 'white', border: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icon name="rocket_launch" size={12} /> Trigger</button>
+                    <button onClick={() => trigger(j.jobKey)} className="inline-flex items-center gap-1" style={{ padding: '4px 10px', background: 'var(--action-primary-bg)', color: 'var(--action-primary-fg)', border: 0, borderRadius: 4, cursor: 'pointer', fontSize: 12 }}><Icon name="rocket_launch" size={12} /> Trigger</button>
                   ) : (
-                    <span style={{ color: '#999', fontSize: 12 }}>system job</span>
+                    <span className="muted" style={{ fontSize: 12 }}>system job</span>
                   )}
                 </td>
               </tr>
