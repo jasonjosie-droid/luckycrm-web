@@ -140,9 +140,9 @@ export default function SpyHubClient() {
 
   return (
     <div style={{ padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8 }}><Icon name="push_pin" size={22} /> SpyHub</h1>
-        <span style={muted}>Central library — cross-link Ads Scanner ↔ Traffic ↔ Affiliate ↔ Bulk Campaign · Port LuckyAds libraryModule</span>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+        <h1 className="text-2xl font-bold inline-flex items-center gap-2" style={{ margin: 0 }}><Icon name="visibility" size={20} /> SpyHub</h1>
+        <span className="muted text-sm">Central library — cross-link Ads Scanner ↔ Traffic ↔ Affiliate ↔ Bulk Campaign · Port LuckyAds libraryModule</span>
       </div>
 
       <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border-decorative)' }}>
@@ -201,12 +201,12 @@ export default function SpyHubClient() {
                 </tr>
               </thead>
               <tbody>
-                {loading && <tr><td colSpan={6} style={{ padding: 20, textAlign: 'center', color: '#666' }}>Đang tải...</td></tr>}
+                {loading && <tr><td colSpan={6} className="muted" style={{ padding: 20, textAlign: 'center' }}>Đang tải...</td></tr>}
                 {!loading && domains.length === 0 && (
-                  <tr><td colSpan={6} style={{ padding: 20, textAlign: 'center', color: '#666' }}>Chưa có domain. Thêm ở ô trên, hoặc gửi từ Ads Scanner / Traffic / Affiliate.</td></tr>
+                  <tr><td colSpan={6} className="muted" style={{ padding: 20, textAlign: 'center' }}>Chưa có domain. Thêm ở ô trên, hoặc gửi từ Ads Scanner / Traffic / Affiliate.</td></tr>
                 )}
                 {domains.map((d) => (
-                  <tr key={d.id} style={{ borderBottom: '1px solid #eee' }}>
+                  <tr key={d.id} style={{ borderBottom: '1px solid var(--border)' }}>
                     <td style={td}><input type="checkbox" checked={selectedIds.has(d.id)} onChange={() => toggle(d.id)} /></td>
                     <td style={{ ...td, fontFamily: 'monospace' }}>{d.domain}</td>
                     <td style={td}><SourceBadge source={d.source} /></td>
@@ -245,12 +245,12 @@ export default function SpyHubClient() {
                 </tr>
               </thead>
               <tbody>
-                {loading && <tr><td colSpan={6} style={{ padding: 20, textAlign: 'center', color: '#666' }}>Đang tải...</td></tr>}
+                {loading && <tr><td colSpan={6} className="muted" style={{ padding: 20, textAlign: 'center' }}>Đang tải...</td></tr>}
                 {!loading && advertisers.length === 0 && (
-                  <tr><td colSpan={6} style={{ padding: 20, textAlign: 'center', color: '#666' }}>Chưa có advertiser. Gửi từ Ads Scanner.</td></tr>
+                  <tr><td colSpan={6} className="muted" style={{ padding: 20, textAlign: 'center' }}>Chưa có advertiser. Gửi từ Ads Scanner.</td></tr>
                 )}
                 {advertisers.map((a) => (
-                  <tr key={a.id} style={{ borderBottom: '1px solid #eee' }}>
+                  <tr key={a.id} style={{ borderBottom: '1px solid var(--border)' }}>
                     <td style={td}><input type="checkbox" checked={selectedIds.has(a.id)} onChange={() => toggle(a.id)} /></td>
                     <td style={{ ...td, fontWeight: 600 }}>{a.advertiserName}</td>
                     <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{a.advertiserId}</td>
@@ -329,13 +329,13 @@ function SourceBadge({ source }: { source: string }) {
     traffic: { bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)', label: 'Traffic' },
     affiliate: { bg: 'var(--status-warn-bg)', fg: 'var(--chart-series-6)', label: 'Affiliate' },
   };
-  const s = map[source] || { bg: '#eee', fg: '#333', label: source };
+  const s = map[source] || { bg: 'var(--surface-raised)', fg: 'var(--text-primary)', label: source };
   return <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{s.label}</span>;
 }
 
 const panel: React.CSSProperties = { background: 'white', border: '1px solid var(--border-decorative)', borderRadius: 8, padding: 16 };
 const inp: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 13 };
-const btn: React.CSSProperties = { padding: '8px 14px', background: 'var(--surface-raised)', color: '#111', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
+const btn: React.CSSProperties = { padding: '8px 14px', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
 const btnPrimary: React.CSSProperties = { ...btn, background: 'var(--badge-good-bg)', color: 'white', border: '1px solid var(--status-good-fg)' };
 const btnDanger: React.CSSProperties = { ...btn, background: 'var(--badge-bad-bg)', color: 'white', border: '1px solid var(--status-bad-fg)' };
 const btnDisabled: React.CSSProperties = { ...btn, background: 'var(--border-decorative)', color: 'var(--text-secondary)', cursor: 'not-allowed', pointerEvents: 'none' };

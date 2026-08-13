@@ -61,15 +61,17 @@ export async function GET(req: Request) {
 
   const pageMatches = PAGES.filter((p) => p.label.toLowerCase().includes(q) || p.hint.toLowerCase().includes(q)).slice(0, 5);
 
+  // IA/Nt-2 V2d: gỡ field `icon` khỏi response — CommandPalette dùng `/api/v2/search`
+  // với TYPE_ICON map local (không đọc icon từ response). Legacy dead field từ trước N6.
   return NextResponse.json({
     ok: true,
     groups: [
-      { key: 'pages', label: 'Pages', items: pageMatches.map((p) => ({ label: p.label, sub: p.href, href: p.href, icon: '›' })) },
-      { key: 'accounts', label: 'Accounts', items: accounts.map((a) => ({ label: a.accountName || a.cid, sub: a.cid + ' · ' + (a.computedStatus || '?'), href: `/accounts/${a.cid}`, icon: '📁' })) },
-      { key: 'campaigns', label: 'Campaigns', items: campaigns.map((c) => ({ label: c.campaignName, sub: c.account.cid + ' · ' + (c.status || '?'), href: `/accounts/${c.account.cid}`, icon: '📈' })) },
-      { key: 'employees', label: 'Employees', items: employees.map((e) => ({ label: e.name, sub: e.email + ' · ' + e.role, href: '/employees', icon: '👤' })) },
-      { key: 'tasks', label: 'Tasks', items: tasks.map((t) => ({ label: t.title, sub: t.status, href: '/tasks', icon: '✓' })) },
-      { key: 'alerts', label: 'Alerts', items: alerts.map((a) => ({ label: a.title, sub: a.severity + (a.relatedCid ? ' · ' + a.relatedCid : ''), href: a.relatedCid ? `/accounts/${a.relatedCid}` : '/alerts', icon: '🚨' })) },
+      { key: 'pages', label: 'Pages', items: pageMatches.map((p) => ({ label: p.label, sub: p.href, href: p.href })) },
+      { key: 'accounts', label: 'Accounts', items: accounts.map((a) => ({ label: a.accountName || a.cid, sub: a.cid + ' · ' + (a.computedStatus || '?'), href: `/accounts/${a.cid}` })) },
+      { key: 'campaigns', label: 'Campaigns', items: campaigns.map((c) => ({ label: c.campaignName, sub: c.account.cid + ' · ' + (c.status || '?'), href: `/accounts/${c.account.cid}` })) },
+      { key: 'employees', label: 'Employees', items: employees.map((e) => ({ label: e.name, sub: e.email + ' · ' + e.role, href: '/employees' })) },
+      { key: 'tasks', label: 'Tasks', items: tasks.map((t) => ({ label: t.title, sub: t.status, href: '/tasks' })) },
+      { key: 'alerts', label: 'Alerts', items: alerts.map((a) => ({ label: a.title, sub: a.severity + (a.relatedCid ? ' · ' + a.relatedCid : ''), href: a.relatedCid ? `/accounts/${a.relatedCid}` : '/alerts' })) },
     ].filter((g) => g.items.length > 0),
   });
 }

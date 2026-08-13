@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import * as XLSX from 'xlsx';
-import { Icon } from '@/components/shell/icons';
+import { Icon, type IconName } from '@/components/shell/icons';
 
 type Batch = { id: string; name: string; domains: string[]; createdAt: string; updatedAt: string };
 type Snapshot = {
@@ -23,6 +23,12 @@ type Match = {
   lastShown: string | null;
   maxDaysRunning: number;
   formats: string[];
+};
+
+type LogLevel = 'ok' | 'err' | 'run' | 'stop';
+type LogEntry = { level: LogLevel; text: string; ts?: number };
+const LEVEL_SLUG: Record<LogLevel, IconName> = {
+  ok: 'check', err: 'close', run: 'play_arrow', stop: 'stop',
 };
 
 const PAGE_SIZES = ['100', '200', '300', '400', '500', 'all'];
@@ -44,11 +50,11 @@ export default function TrafficAnalysisClient() {
 
   const [enriching, setEnriching] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
-  const [logs, setLogs] = useState<string[]>([]);
+  const [logs, setLogs] = useState<LogEntry[]>([]);
   const abortRef = useRef<AbortController | null>(null);
   const [dragOver, setDragOver] = useState(false);
 
-  const addLog = (m: string) => setLogs((p) => [...p.slice(-199), `${new Date().toLocaleTimeString()} ${m}`]);
+  const addLog = (level: LogLevel, text: string) => setLogs((p) => [...p.slice(-199), { level, text, ts: Date.now() }]);
 
   async function loadBatches() {
     const res = await fetch('/api/traffic-batches');
@@ -72,7 +78,7 @@ export default function TrafficAnalysisClient() {
     if (!activeBatchId) return;
     const res = await fetch(`/api/traffic-batches/${activeBatchId}/matching`);
     const data = await res.json();
-    if (data.ok) { setMatches(data.matches); addLog(`[ok] Matched ${Object.values(data.matches as Record<string, Match>).filter((m) => m.creatives > 0).length} domain có ad data`); }
+    if (data.ok) { setMatches(data.matches); addLog('ok', `Matched ${Object.values(data.matches as Record<string, Match>).filter((m) => m.creatives > 0).length} domain có ad data`); }
   }
 
   useEffect(() => { loadBatches(); /* eslint-disable-next-line */ }, []);
@@ -92,7 +98,7 @@ export default function TrafficAnalysisClient() {
       if (data.ok) {
         setActiveBatchId(data.batch.id);
         loadBatches();
-        addLog(`[ok] Tạo batch "${name}" với ${lines.length} domain`);
+        addLog('ok', `Tạo batch "${name}" với ${lines.length} domain`);
         window.history.replaceState({}, '', '/traffic-analysis');
       }
     })();
@@ -127,7 +133,7 @@ export default function TrafficAnalysisClient() {
     });
     setManualInput('');
     loadBatch(activeBatchId);
-    addLog(`+${lines.length} domain`);
+    addLog('ok', `+${lines.length} domain`);
   }
 
   async function removeSelected() {
@@ -156,7 +162,7 @@ export default function TrafficAnalysisClient() {
         body: JSON.stringify(onlyDomains ? { onlyDomains } : {}),
         signal: abortRef.current.signal,
       });
-      if (!res.ok || !res.body) { addLog(`HTTP ${res.status}`); setEnriching(false); return; }
+      if (!res.ok || !res.body) { addLog('err', `HTTP ${res.status}`); setEnriching(false); return; }
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
@@ -170,17 +176,17 @@ export default function TrafficAnalysisClient() {
           if (!part.startsWith('data:')) continue;
           try {
             const ev = JSON.parse(part.slice(5).trim()) as { type?: string; [k: string]: unknown };
-            if (ev.type === 'status') addLog(String(ev.message));
+            if (ev.type === 'status') addLog('run', String(ev.message));
             else if (ev.type === 'progress') setProgress({ done: Number(ev.done), total: Number(ev.total) });
-            else if (ev.type === 'enriched') addLog(`[ok] ${ev.domain}: ${ev.monthlyVisits ?? '?'} visits (${ev.trend})`);
-            else if (ev.type === 'failed') addLog(`[err] ${ev.domain}: ${ev.error}`);
+            else if (ev.type === 'enriched') addLog('ok', `${ev.domain}: ${ev.monthlyVisits ?? '?'} visits (${ev.trend})`);
+            else if (ev.type === 'failed') addLog('err', `${ev.domain}: ${ev.error}`);
           } catch { /* skip */ }
         }
       }
       loadBatch(activeBatchId);
     } catch (err) {
       const msg = (err as Error).message;
-      if (msg !== 'The operation was aborted.') addLog(`Error: ${msg}`);
+      if (msg !== 'The operation was aborted.') addLog('err', `Error: ${msg}`);
     } finally { setEnriching(false); }
   }
 
@@ -198,7 +204,7 @@ export default function TrafficAnalysisClient() {
   // File dropzone handler
   async function handleFile(file: File) {
     if (!activeBatchId) { alert('Chọn hoặc tạo batch trước khi import.'); return; }
-    addLog(`[run] Reading ${file.name}...`);
+    addLog('run', `Reading ${file.name}...`);
     try {
       const buf = await file.arrayBuffer();
       const wb = XLSX.read(buf, { type: 'array' });
@@ -209,7 +215,7 @@ export default function TrafficAnalysisClient() {
       const firstRow = rows[0];
       const keys = Object.keys(firstRow);
       const domainKey = keys.find((k) => /^(domain|url|website|host)$/i.test(k.trim())) || keys[0];
-      addLog(`Column detected: "${domainKey}" (${rows.length} rows)`);
+      addLog('run', `Column detected: "${domainKey}" (${rows.length} rows)`);
       const domains = rows.map((r) => {
         const v = String(r[domainKey] || '').trim().toLowerCase();
         return v.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
@@ -221,11 +227,11 @@ export default function TrafficAnalysisClient() {
       });
       const data = await res.json();
       if (data.ok) {
-        addLog(`[ok] +${uniq.length} domain từ ${file.name}`);
+        addLog('ok', `+${uniq.length} domain từ ${file.name}`);
         loadBatch(activeBatchId);
       }
     } catch (err) {
-      addLog(`Error import: ${(err as Error).message}`);
+      addLog('err', `Error import: ${(err as Error).message}`);
     }
   }
 
@@ -256,7 +262,7 @@ export default function TrafficAnalysisClient() {
     const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
     const blob = new Blob([buf], { type: 'application/octet-stream' });
     downloadBlob(blob, `traffic-batch-${Date.now()}.xlsx`);
-    addLog(`[ok] Exported ${rows.length} domain to xlsx (F→Q format)`);
+    addLog('ok', `Exported ${rows.length} domain to xlsx (F→Q format)`);
   }
 
   function exportCsv() {
@@ -305,9 +311,9 @@ export default function TrafficAnalysisClient() {
 
   return (
     <div style={{ padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8 }}><Icon name="trending_up" size={22} /> Traffic Analysis</h1>
-        <span style={muted}>SimilarWeb + trend detection · Port LuckyAds researchModule</span>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+        <h1 className="text-2xl font-bold inline-flex items-center gap-2" style={{ margin: 0 }}><Icon name="trending_up" size={20} /> Traffic Analysis</h1>
+        <span className="muted text-sm">SimilarWeb + trend detection · Port LuckyAds researchModule</span>
       </div>
 
       <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
@@ -360,11 +366,17 @@ export default function TrafficAnalysisClient() {
                 <strong>Enrich progress</strong>
                 <span style={muted}>{progress.done}/{progress.total}</span>
               </div>
-              <div style={{ height: 8, background: '#eee', borderRadius: 4, overflow: 'hidden', marginBottom: 8 }}>
+              <div style={{ height: 8, background: 'var(--border)', borderRadius: 4, overflow: 'hidden', marginBottom: 8 }}>
                 <div style={{ height: '100%', width: `${progress.total ? (progress.done / progress.total * 100) : 0}%`, background: 'var(--badge-good-bg)', transition: 'width 0.2s' }} />
               </div>
               <div style={{ background: 'var(--surface-console)', color: 'var(--text-on-console)', padding: 10, fontFamily: 'monospace', fontSize: 11, height: 160, overflow: 'auto', borderRadius: 6 }}>
-                {logs.map((l, i) => <div key={i}>{l}</div>)}
+                {logs.map((l, i) => (
+                  <div key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, width: '100%' }}>
+                    <Icon name={LEVEL_SLUG[l.level]} size={11} />
+                    <span style={{ opacity: 0.6 }}>{l.ts ? new Date(l.ts).toLocaleTimeString() : ''}</span>
+                    <span>{l.text}</span>
+                  </div>
+                ))}
               </div>
             </div>
           )}
@@ -406,7 +418,7 @@ export default function TrafficAnalysisClient() {
                   {paged.map((it) => {
                     const m = matches[it.domain];
                     return (
-                      <tr key={it.domain} style={{ borderBottom: '1px solid #eee' }}>
+                      <tr key={it.domain} style={{ borderBottom: '1px solid var(--border)' }}>
                         <td style={td}><input type="checkbox" checked={selected.has(it.domain)} onChange={() => toggle(it.domain)} /></td>
                         <td style={{ ...td, fontFamily: 'monospace' }}>{it.domain}</td>
                         <td style={td}><StatusBadge status={it.snapshot?.status || 'pending'} /></td>
@@ -465,30 +477,38 @@ function downloadBlob(blob: Blob, filename: string) {
 }
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { bg: string; fg: string; label: string }> = {
-    pending: { bg: '#eee', fg: '#333', label: 'Pending' },
+    pending: { bg: 'var(--surface-raised)', fg: 'var(--text-primary)', label: 'Pending' },
     success: { bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)', label: 'Success' },
     empty: { bg: 'var(--status-warn-bg)', fg: 'var(--status-warn-fg)', label: 'Empty' },
     error: { bg: 'var(--status-bad-bg)', fg: 'var(--status-bad-fg)', label: 'Error' },
   };
-  const s = map[status] || { bg: '#eee', fg: '#333', label: status };
+  const s = map[status] || { bg: 'var(--surface-raised)', fg: 'var(--text-primary)', label: status };
   return <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{s.label}</span>;
 }
 function TrendBadge({ trend }: { trend: string | null }) {
   if (!trend) return <span>—</span>;
-  const map: Record<string, { bg: string; fg: string; icon: string }> = {
-    Uptrend: { bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)', icon: '↗' },
-    Downtrend: { bg: 'var(--status-bad-bg)', fg: 'var(--status-bad-fg)', icon: '↘' },
-    Neutral: { bg: '#eee', fg: 'var(--text-primary)', icon: '→' },
-    Insufficient: { bg: 'var(--status-warn-bg)', fg: 'var(--status-warn-fg)', icon: '?' },
+  const meta: Record<string, { bg: string; fg: string }> = {
+    Uptrend: { bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)' },
+    Downtrend: { bg: 'var(--status-bad-bg)', fg: 'var(--status-bad-fg)' },
+    Neutral: { bg: 'var(--surface-raised)', fg: 'var(--text-primary)' },
+    Insufficient: { bg: 'var(--status-warn-bg)', fg: 'var(--status-warn-fg)' },
   };
-  const s = map[trend] || { bg: '#eee', fg: '#333', icon: '?' };
-  return <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{s.icon} {trend}</span>;
+  const s = meta[trend] || { bg: 'var(--surface-raised)', fg: 'var(--text-primary)' };
+  return (
+    <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+      {trend === 'Uptrend' ? <Icon name="trending_up" size={11} />
+        : trend === 'Downtrend' ? <Icon name="trending_down" size={11} />
+        : trend === 'Neutral' ? <Icon name="trending_flat" size={11} />
+        : <Icon name="help_outline" size={11} />}
+      {trend}
+    </span>
+  );
 }
 
 const panel: React.CSSProperties = { background: 'white', border: '1px solid var(--border-decorative)', borderRadius: 8, padding: 16 };
 const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 700, marginBottom: 10, color: 'var(--status-good-fg)', textTransform: 'uppercase', letterSpacing: 0.5 };
 const inp: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 13 };
-const btn: React.CSSProperties = { padding: '8px 14px', background: 'var(--surface-raised)', color: '#111', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
+const btn: React.CSSProperties = { padding: '8px 14px', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
 const btnPrimary: React.CSSProperties = { ...btn, background: 'var(--badge-good-bg)', color: 'white', border: '1px solid var(--status-good-fg)' };
 const btnDanger: React.CSSProperties = { ...btn, background: 'var(--badge-bad-bg)', color: 'white', border: '1px solid var(--status-bad-fg)' };
 const btnDisabled: React.CSSProperties = { ...btn, background: 'var(--border-decorative)', color: 'var(--text-secondary)', cursor: 'not-allowed', pointerEvents: 'none' };
@@ -498,4 +518,4 @@ const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSiz
 const td: React.CSSProperties = { padding: '6px', verticalAlign: 'middle' };
 const tableStyle: React.CSSProperties = { width: '100%', borderCollapse: 'collapse', fontSize: 13 };
 const tableHead: React.CSSProperties = { background: 'var(--surface-page)' };
-const emptyRow: React.CSSProperties = { padding: 20, textAlign: 'center', color: '#666' };
+const emptyRow: React.CSSProperties = { padding: 20, textAlign: 'center', color: 'var(--muted)' };

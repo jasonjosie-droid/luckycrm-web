@@ -40,7 +40,7 @@ export type IconName =
   | 'hourglass_top' | 'bolt' | 'power_settings_new' | 'verified_user'
   | 'confirmation_number'
   // Finance / money surface (cockpit + widget)
-  | 'attach_money' | 'credit_card' | 'card_giftcard' | 'trending_down'
+  | 'attach_money' | 'credit_card' | 'card_giftcard' | 'trending_down' | 'trending_flat' | 'help_outline'
   // Data widgets / lists / files
   | 'article' | 'folder' | 'person' | 'group_add' | 'science' | 'explore'
   | 'favorite' | 'receipt' | 'smart_toy' | 'business' | 'access_time'
@@ -157,6 +157,8 @@ const P: Record<IconName, React.ReactElement> = {
   credit_card: (<><rect x="3" y="6" width="18" height="12" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="7" y1="15" x2="11" y2="15"/></>),
   card_giftcard: (<><rect x="3" y="8" width="18" height="12" rx="1"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="12" y1="8" x2="12" y2="20"/><path d="M8 8c0-3 4-4 4-1 0-3 4-2 4 1"/></>),
   trending_down: (<><polyline points="3 7 9 13 13 9 21 17"/><polyline points="15 17 21 17 21 11"/></>),
+  trending_flat: (<><polyline points="3 12 18 12"/><polyline points="15 8 21 12 15 16"/></>),
+  help_outline: (<><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.5-1 1.9-2 2.6-.5.4-.5 1-.5 1.4"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></>),
 
   // Data / lists / files
   article: (<><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="17" y2="13"/><line x1="7" y1="17" x2="13" y2="17"/></>),
