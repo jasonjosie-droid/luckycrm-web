@@ -6,6 +6,7 @@ import { AllCommunityModule, ModuleRegistry, ColDef, ICellRendererParams } from 
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-quartz.css';
 import './fund-workspace.css';
+import ExplainButton from '@/components/ExplainButton';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -240,7 +241,10 @@ export default function FundWorkspace({
     <div className="th-workspace">
       <div className="th-header">
         <div>
-          <h1 className="th-title">Treasury · <span className="th-title-accent">Tổng Quỹ</span></h1>
+          <div className="flex items-center gap-2">
+            <h1 className="th-title">Treasury · <span className="th-title-accent">Tổng Quỹ</span></h1>
+            <ExplainButton topic="billing-canon" />
+          </div>
           <div className="th-breadcrumb">Dashboard › Treasury › Fund · Live data from Postgres</div>
         </div>
         <div className="th-header-stats">

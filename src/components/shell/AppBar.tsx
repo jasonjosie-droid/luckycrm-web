@@ -55,9 +55,9 @@ export default function AppBar({
       <div className="gag-appbar-actions">
         <CurrencyToggle />
         <LiveIndicator />
-        <button type="button" title="Trợ giúp" className="gag-appbar-btn">
+        <Link href="/help/money" title="Trợ giúp" className="gag-appbar-btn">
           <Icon name="help" size={20} />
-        </button>
+        </Link>
         <NotificationBell />
         <div style={{ position: 'relative' }}>
           <button

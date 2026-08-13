@@ -270,6 +270,7 @@
 .mx-1\.5
 .mx-3\.5
 .mx-auto
+.my-10
 .not-italic
 .opacity-70
 .opacity-80
@@ -331,6 +332,7 @@
 .rounded-none
 .rounded-sm
 .rounded-xl
+.scroll-mt-24
 .self-center
 .self-start
 .shadow-xl

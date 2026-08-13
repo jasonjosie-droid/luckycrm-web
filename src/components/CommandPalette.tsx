@@ -76,11 +76,33 @@ export default function CommandPalette() {
     setHistory([]);
   }
 
+  // IA/N7 (2026-08-13) · Trigger đóng dạng "input rộng" theo demo R2 §2 mục 12
+  // (dòng 624-627). Đây CHỈ là trigger — click cũng gọi setOpen(true) như nút cũ.
+  // [HARD] KHÔNG render kết quả inline (chặn 2 nguồn search — luật
+  //    second-copy-always-drifts). Guard N7 (e) canh: hits.map <= 1 nhánh.
+  // Placeholder + chip: tiếng Anh theo D11.
   if (!open) return (
-    <button className="lp-btn" style={{ height: 28, padding: '0 10px', fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 6 }} onClick={() => setOpen(true)}>
-      <Icon name="search" size={12} /> Search
-      <kbd style={{ fontSize: 9, padding: '1px 4px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--surface)' }}>Ctrl</kbd>
-      <kbd style={{ fontSize: 9, padding: '1px 4px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--surface)' }}>K</kbd>
+    <button
+      type="button"
+      onClick={() => setOpen(true)}
+      aria-label="Open search"
+      style={{
+        display: 'flex', alignItems: 'center', gap: 8,
+        width: '100%', maxWidth: 360, minWidth: 0,
+        height: 34, padding: '0 10px',
+        border: '1px solid var(--border)', borderRadius: 8,
+        background: 'var(--surface)', color: 'var(--muted)',
+        fontSize: 13, textAlign: 'left', cursor: 'pointer',
+      }}
+    >
+      <Icon name="search" size={16} />
+      <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        Search offers, CIDs, employees…
+      </span>
+      <span style={{ display: 'inline-flex', gap: 2, flexShrink: 0 }}>
+        <kbd style={{ fontSize: 10, padding: '1px 5px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--bg)', color: 'var(--muted)' }}>Ctrl</kbd>
+        <kbd style={{ fontSize: 10, padding: '1px 5px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--bg)', color: 'var(--muted)' }}>K</kbd>
+      </span>
     </button>
   );
 
