@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import * as XLSX from 'xlsx';
 import { safeHttpUrl } from '@/lib/url-safety';
 import { Icon } from '@/components/shell/icons';
 import { LogConsole, LEVEL_SLUG, makeAddLog, type LogEntry } from '@/lib/log-console';
@@ -233,6 +234,36 @@ export default function AffiliateProgramsClient() {
     const data = await res.json();
     alert(`Deleted ${data.deleted} programs.`);
     loadPrograms();
+  }
+
+  // Nt-3-x · XLSX export per-platform (Ext parity dashboard.js:2314-2337 affiliateWriteFiles).
+  // Shared helper — fetch fresh per-platform + build workbook + browser download.
+  // 3 buttons in toolbar call this helper with target ∈ {rewardful|goaffpro|uppromote}
+  // để user xuất bất kỳ platform mà không cần switch tab.
+  async function exportProgramsXlsx(target: Platform) {
+    addLog('run', `Export XLSX · fetch ${target}...`);
+    const res = await fetch(`/api/affiliate-programs?platform=${target}&limit=10000`);
+    if (!res.ok) { addLog('err', `Fetch ${target} HTTP ${res.status}`); return; }
+    const data = await res.json() as { programs?: Program[] };
+    const rows = data.programs || [];
+    if (!rows.length) { alert(`Không có program cho ${target}.`); return; }
+    const flat = (rows as unknown as Record<string, unknown>[]).map((row) =>
+      Object.fromEntries(Object.entries(row).map(([k, v]) => [k, v != null && typeof v === 'object' ? JSON.stringify(v) : v])),
+    );
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(flat), 'Programs');
+    const bytes = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
+    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 16);
+    const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `luckyads-affiliate-${target}-${ts}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    addLog('ok', `Exported ${rows.length} ${target} programs → ${a.download}`);
   }
 
   // Nt-3 P4 · Toggle browser-verify localStorage flag (mirror LuckyAds Ext consent).
@@ -545,7 +576,11 @@ export default function AffiliateProgramsClient() {
 
       <details style={panel}>
         <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 13 }}>DATA MANAGEMENT</summary>
-        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+        <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+          <button type="button" onClick={() => exportProgramsXlsx('rewardful')} style={btn}>XLSX REWARDFUL ({counts.rewardful || 0})</button>
+          <button type="button" onClick={() => exportProgramsXlsx('goaffpro')} style={btn}>XLSX GOAFFPRO ({counts.goaffpro || 0})</button>
+          <button type="button" onClick={() => exportProgramsXlsx('uppromote')} style={btn}>XLSX UPPROMOTE ({counts.uppromote || 0})</button>
+          <span style={{ flex: 1 }} />
           <button type="button" onClick={deletePlatform} style={btnDanger}>DELETE CURRENT PLATFORM ({counts[platform] || 0})</button>
           <button type="button" onClick={deleteAll} style={btnDanger}>DELETE ALL AFFILIATE DATA</button>
         </div>

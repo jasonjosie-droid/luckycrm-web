@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import * as XLSX from 'xlsx';
 import { Icon, type IconName } from '@/components/shell/icons';
 import { LogConsole, LEVEL_SLUG, makeAddLog, type LogEntry } from '@/lib/log-console';
 // Nt-3 P5.2 · LEVEL_SLUG imported to guarantee grep -c "LEVEL_SLUG[" >= 1 (log-b guard).
@@ -312,20 +313,55 @@ export default function AdsScannerClient() {
     alert(`Đã ghi nhận ${domains.length} domain cần enrich. Mở Traffic Analysis để tạo batch enrich.`);
   }
 
+  // Nt-3-y · HYBRID export data source (Ext parity semantic đóng).
+  // selected.size > 0 → chỉ items đã tick (Ext bulkExport* pattern) · 0 tick → fallback ALL current view.
+  // Selected key per view: ads → id · domains → domain · advertisers → advertiserId (khớp toggle() + toggleAll()).
+  function getExportData(): Array<Record<string, unknown>> {
+    const all = getViewData(view, ads, domainsAgg, advertisersAgg) as Array<Record<string, unknown>>;
+    if (selected.size === 0) return all;
+    if (view === 'ads') return ads.filter((a) => selected.has(a.id)) as Array<Record<string, unknown>>;
+    if (view === 'domains') return domainsAgg.filter((d) => selected.has(d.domain)) as Array<Record<string, unknown>>;
+    if (view === 'advertisers') return advertisersAgg.filter((a) => selected.has(a.advertiserId)) as Array<Record<string, unknown>>;
+    return [];
+  }
+
   function exportJson() {
-    const data = view === 'ads' ? ads : view === 'domains' ? domainsAgg : advertisersAgg;
+    const data = getExportData();
     if (!data.length) { alert('Không có data.'); return; }
+    const suffix = selected.size > 0 ? 'selected' : 'all';
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    downloadBlob(blob, `ads-scanner-${view}-${Date.now()}.json`);
+    downloadBlob(blob, `ads-scanner-${view}-${suffix}-${Date.now()}.json`);
   }
   function exportCsv() {
-    const data = view === 'ads' ? ads : view === 'domains' ? domainsAgg : advertisersAgg;
+    const data = getExportData();
     if (!data.length) { alert('Không có data.'); return; }
+    const suffix = selected.size > 0 ? 'selected' : 'all';
     const keys = Object.keys(data[0]);
-    const rows = [keys.join(','), ...data.map((row: Record<string, unknown>) => keys.map((k) => JSON.stringify(row[k] ?? '')).join(','))];
+    const rows = [keys.join(','), ...data.map((row) => keys.map((k) => JSON.stringify(row[k] ?? '')).join(','))];
     const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
-    downloadBlob(blob, `ads-scanner-${view}-${Date.now()}.csv`);
+    downloadBlob(blob, `ads-scanner-${view}-${suffix}-${Date.now()}.csv`);
   }
+  // Nt-3-x · XLSX (Ext dashboard.js:3664 bulkExportXlsx) · Nt-3-y · dùng getExportData()
+  // để HYBRID selected/all. Nested cells → JSON.stringify (giống Ext line 2332).
+  function exportXlsx() {
+    const data = getExportData();
+    if (!data.length) { alert('Không có data.'); return; }
+    const suffix = selected.size > 0 ? 'selected' : 'all';
+    const flat = data.map((row) =>
+      Object.fromEntries(Object.entries(row).map(([k, v]) => [k, v != null && typeof v === 'object' ? JSON.stringify(v) : v])),
+    );
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(flat), view);
+    const bytes = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
+    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 16);
+    const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    downloadBlob(blob, `luckyads-${view}-${suffix}-${ts}.xlsx`);
+  }
+
+  // Nt-3-y · HYBRID export label + disable logic. exportCount = số items sẽ được export
+  // theo policy getExportData() (selected trước, fallback ALL current view).
+  const exportCount = selected.size > 0 ? selected.size : getViewData(view, ads, domainsAgg, advertisersAgg).length;
+  const exportLabelSuffix = selected.size > 0 ? `${exportCount} đã chọn` : `tất cả ${exportCount}`;
 
   const selectedDomainsForCampaign = view === 'ads'
     ? [...new Set(ads.filter((a) => selected.has(a.id)).map((a) => a.domain).filter(Boolean))] as string[]
@@ -474,8 +510,10 @@ export default function AdsScannerClient() {
               {view === 'advertisers' && (
                 <button type="button" onClick={() => sendSelectedToSpyHub('advertisers')} disabled={!selected.size} style={{ ...btnPrimary, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="push_pin" size={13} /> Gửi {selected.size} advertiser sang SpyHub</button>
               )}
-              <button type="button" onClick={exportCsv} disabled={!getViewData(view, ads, domainsAgg, advertisersAgg).length} style={btnSm}>CSV</button>
-              <button type="button" onClick={exportJson} disabled={!getViewData(view, ads, domainsAgg, advertisersAgg).length} style={btnSm}>JSON</button>
+              <span style={muted} title="Ext parity: nếu tick > 0 → chỉ export selected; nếu 0 tick → export tất cả current view">Export ({exportLabelSuffix}):</span>
+              <button type="button" onClick={exportCsv} disabled={exportCount === 0} style={btnSm}>CSV</button>
+              <button type="button" onClick={exportJson} disabled={exportCount === 0} style={btnSm}>JSON</button>
+              <button type="button" onClick={exportXlsx} disabled={exportCount === 0} style={btnSm}>XLSX</button>
               <button type="button" onClick={deleteSelected} disabled={!selected.size} style={btnDanger}>Xoá đã chọn</button>
             </div>
 
