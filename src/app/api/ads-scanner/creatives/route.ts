@@ -58,11 +58,34 @@ export async function GET(req: NextRequest) {
   }
 
   if (view === 'ads') {
+    const sortParam = p.get('sort') || 'lastShown';
+    const sortDir = (p.get('dir') === 'asc' ? 'asc' : 'desc') as 'asc' | 'desc';
+    const orderBy = sortParam === 'firstShown' ? { firstShown: sortDir }
+      : sortParam === 'daysRunning' ? { daysRunning: sortDir }
+      : { lastShown: sortDir };
     const [items, total] = await Promise.all([
-      prisma.adCreative.findMany({ where, orderBy: { lastShown: 'desc' }, take: limit, skip }),
+      prisma.adCreative.findMany({ where, orderBy, take: limit, skip }),
       prisma.adCreative.count({ where }),
     ]);
-    return NextResponse.json({ ok: true, items, total, page, limit });
+    // Nt-3 P2.1 · Join TrafficSnapshot.monthlyVisits per unique domain for Traffic/mo column.
+    // Only reads cached snapshots (expiresAt > now); domains without cache get monthlyVisits: null.
+    const domains = [...new Set(items.map((i) => i.domain).filter((d): d is string => Boolean(d)))];
+    const trafficByDomain = new Map<string, number | null>();
+    if (domains.length > 0) {
+      const snaps = await prisma.trafficSnapshot.findMany({
+        where: { domain: { in: domains }, expiresAt: { gt: new Date() }, status: 'success' },
+        select: { domain: true, metrics: true },
+      });
+      for (const s of snaps) {
+        const m = (s.metrics as { monthlyVisits?: number } | null)?.monthlyVisits;
+        trafficByDomain.set(s.domain, typeof m === 'number' ? m : null);
+      }
+    }
+    const enriched = items.map((it) => ({
+      ...it,
+      monthlyVisits: it.domain ? (trafficByDomain.get(it.domain) ?? null) : null,
+    }));
+    return NextResponse.json({ ok: true, items: enriched, total, page, limit });
   }
 
   if (view === 'domains') {

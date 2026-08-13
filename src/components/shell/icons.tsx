@@ -39,6 +39,8 @@ export type IconName =
   | 'arrow_forward' | 'expand_less' | 'sync' | 'celebration' | 'lightbulb'
   | 'hourglass_top' | 'bolt' | 'power_settings_new' | 'verified_user'
   | 'confirmation_number'
+  // ── Nt-3 P3 (13/08) — AdsScanner + AffiliatePrograms port from LuckyAds Ext ──
+  | 'content_copy' | 'open_in_new'
   // Finance / money surface (cockpit + widget)
   | 'attach_money' | 'credit_card' | 'card_giftcard' | 'trending_down' | 'trending_flat' | 'help_outline'
   // Data widgets / lists / files
@@ -180,6 +182,11 @@ const P: Record<IconName, React.ReactElement> = {
   flight: <path d="M3 12 12 3l2 2-4 5h5l3-3 2 2-3 3v5l-5-4-5 4-2-2 3-3z"/>,
   wave: (<><path d="M3 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/><path d="M3 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/></>),
   money: (<><rect x="3" y="7" width="18" height="10" rx="1"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v.01M18 14v.01"/></>),
+
+  // ── Nt-3 P3 · AdsScanner + AffiliatePrograms port additions ────────────
+  // vpn_key đã có sẵn từ N6 sweep (line 108) — Nt-3 chỉ thêm 2 slug mới.
+  content_copy: (<><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 4H5a1 1 0 0 0-1 1v11"/></>),
+  open_in_new: (<><path d="M14 3h7v7"/><path d="M21 3l-9 9"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></>),
 };
 
 export function Icon({ name, size = 20, ...rest }: { name: IconName; size?: number } & Omit<SVGProps<SVGSVGElement>, 'name'>) {

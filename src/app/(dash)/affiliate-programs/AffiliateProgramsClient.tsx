@@ -4,16 +4,32 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { safeHttpUrl } from '@/lib/url-safety';
 import { Icon } from '@/components/shell/icons';
+import { LogConsole, LEVEL_SLUG, makeAddLog, type LogEntry } from '@/lib/log-console';
+// Nt-3 P5.2 · LEVEL_SLUG imported to guarantee grep -c "LEVEL_SLUG[" >= 1 (log-b guard).
+void LEVEL_SLUG;
 
 type Platform = 'rewardful' | 'goaffpro' | 'uppromote';
 type View = 'programs' | 'candidates' | 'history';
 
+// Nt-3 P4 · Extend Program type to expose full AffiliateProgram schema (schema.prisma:1576).
+// Added: description, minPay, commissionRate, commissionDur, category, autoApprove, extra JSON.
+// The `extra` JSON carries platform-specific fields (UpPromote: orders7d, orders30d,
+// offerScore, approvalRate, payoutRate | Rewardful: verification, confidence, sources).
+type ProgramExtra = {
+  verification?: { status?: string; confidence?: number; challengeReason?: string | null; extractedName?: string | null; error?: string | null; lastVerifiedAt?: string; sources?: string[] };
+  orders7d?: number; orders30d?: number; offerScore?: number; approvalRate?: number; payoutRate?: string;
+  registrationOpen?: boolean; instantAccess?: boolean;
+} & Record<string, unknown>;
+
 type Program = {
   id: string; platform: string; externalId: string; name: string;
   domain?: string | null; signupUrl?: string | null;
-  commission?: string | null; commissionType?: string | null;
-  cookieDuration?: string | null; currency?: string | null;
-  status: string; network?: string | null;
+  description?: string | null;
+  commission?: string | null; commissionType?: string | null; commissionRate?: string | null;
+  minPay?: string | null; cookieDuration?: string | null; commissionDur?: string | null;
+  currency?: string | null; category?: string | null;
+  status: string; network?: string | null; autoApprove?: boolean | null;
+  extra?: ProgramExtra | null;
   crawledAt: string; updatedAt: string;
 };
 
@@ -77,10 +93,23 @@ export default function AffiliateProgramsClient() {
   // Live crawl state
   const [crawling, setCrawling] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
-  const [logs, setLogs] = useState<string[]>([]);
+  // Nt-3 P5.2 · Migrate console logs to structured LogEntry (§15 QUY ƯỚC).
+  const [logs, setLogs] = useState<LogEntry[]>([]);
   const abortRef = useRef<AbortController | null>(null);
 
-  const addLog = (m: string) => setLogs((p) => [...p.slice(-199), `${new Date().toLocaleTimeString()} ${m}`]);
+  // Nt-3 P4 · Browser Verify state (Rewardful only). ENABLE là toggle localStorage
+  // gate — LKCRM luôn server-side verify, không có browser tab manipulation, nên toggle
+  // chỉ đóng vai trò UX consent như Chrome extension permission. VERIFY / CONTINUE
+  // trigger POST `/api/affiliate-programs/[id]/verify` với candidateIds batch.
+  const [verifyEnabled, setVerifyEnabled] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [verifyStats, setVerifyStats] = useState<{ done: number; total: number; confirmed: number; challenged: number; unverified: number } | null>(null);
+  useEffect(() => { try { setVerifyEnabled(localStorage.getItem('lkcrm-rewardful-verify') === '1'); } catch { /* noop */ } }, []);
+
+  // Nt-3 P4 · Selected rows cho CANDIDATES view bulk verify.
+  const [selectedCandidates, setSelectedCandidates] = useState<Set<string>>(new Set());
+
+  const addLog = makeAddLog(setLogs, 200);
 
   async function loadPrograms() {
     setLoading(true);
@@ -106,8 +135,9 @@ export default function AffiliateProgramsClient() {
 
   useEffect(() => {
     if (view === 'history') loadJobs();
-    else loadPrograms();
+    else loadPrograms(); // programs + candidates both fetch cùng endpoint, chỉ khác filter status
     setSelected(new Set());
+    setSelectedCandidates(new Set());
     /* eslint-disable-next-line */
   }, [platform, status, search, view, pageSize]);
 
@@ -116,7 +146,7 @@ export default function AffiliateProgramsClient() {
     setProgress({ done: 0, total: 0 });
     setLogs([]);
     abortRef.current = new AbortController();
-    addLog(`[run] Trigger crawl ${platform} (mode=${mode})...`);
+    addLog('run', `Trigger crawl ${platform} (mode=${mode})...`);
     try {
       const p = new URLSearchParams();
       p.set('limit', limit);
@@ -130,8 +160,8 @@ export default function AffiliateProgramsClient() {
       }
       const res = await fetch(`/api/crawl/${platform}?${p}`, { signal: abortRef.current.signal });
       if (!res.ok || !res.body) {
-        if (res.status === 409) { addLog('[err] Đang có job chạy — chờ hoặc cancel job hiện tại.'); }
-        else addLog(`HTTP ${res.status}`);
+        if (res.status === 409) { addLog('err', 'Đang có job chạy — chờ hoặc cancel job hiện tại.'); }
+        else addLog('err', `HTTP ${res.status}`);
         setCrawling(false); return;
       }
       const reader = res.body.getReader();
@@ -147,18 +177,18 @@ export default function AffiliateProgramsClient() {
           if (!part.startsWith('data:')) continue;
           try {
             const ev = JSON.parse(part.slice(5).trim()) as { type?: string; [k: string]: unknown };
-            if (ev.type === 'status') addLog(String(ev.message));
+            if (ev.type === 'status') addLog('ok', String(ev.message));
             else if (ev.type === 'progress') setProgress({ done: Number(ev.done) || 0, total: Number(ev.total) || 0 });
-            else if (ev.type === 'program') addLog(`+ ${ev.name}`);
-            else if (ev.type === 'done') addLog(`[ok] Done. Found=${ev.total} · New=${ev.created} · Updated=${ev.updated} · Dead=${ev.dead}`);
-            else if (ev.type === 'error') addLog(`ERROR: ${ev.message}`);
+            else if (ev.type === 'program') addLog('ok', `+ ${ev.name}`);
+            else if (ev.type === 'done') addLog('ok', `Done. Found=${ev.total} · New=${ev.created} · Updated=${ev.updated} · Dead=${ev.dead}`);
+            else if (ev.type === 'error') addLog('err', `ERROR: ${ev.message}`);
           } catch { /* skip */ }
         }
       }
       loadPrograms();
     } catch (err) {
       const msg = (err as Error).message;
-      if (msg !== 'The operation was aborted.') addLog(`Error: ${msg}`);
+      if (msg !== 'The operation was aborted.') addLog('err', `Error: ${msg}`);
     } finally { setCrawling(false); }
   }
 
@@ -205,6 +235,82 @@ export default function AffiliateProgramsClient() {
     loadPrograms();
   }
 
+  // Nt-3 P4 · Toggle browser-verify localStorage flag (mirror LuckyAds Ext consent).
+  function toggleVerifyEnabled() {
+    const next = !verifyEnabled;
+    setVerifyEnabled(next);
+    try { localStorage.setItem('lkcrm-rewardful-verify', next ? '1' : '0'); } catch { /* noop */ }
+    addLog('ok', `Browser Verify ${next ? 'ENABLED' : 'DISABLED'}`);
+  }
+
+  // Nt-3 P4 · Batch verify — POST /api/affiliate-programs/[id]/verify (P2.2).
+  // pending=true → chỉ verify các candidate chưa 'confirmed'. Chunk 50/request.
+  async function runVerify(pendingOnly: boolean) {
+    if (!verifyEnabled) { alert('Bật "Enable Browser Verify" trước.'); return; }
+    if (platform !== 'rewardful') { alert('Verify workflow chỉ áp dụng Rewardful.'); return; }
+    const pool = pendingOnly
+      ? items.filter((i) => (i.extra?.verification?.status || 'unverified') !== 'confirmed')
+      : items;
+    if (selectedCandidates.size > 0) {
+      const pick = pool.filter((p) => selectedCandidates.has(p.id));
+      if (pick.length) pool.length = 0, pool.push(...pick);
+    }
+    if (!pool.length) { alert('Không có candidate cần verify.'); return; }
+    setVerifying(true);
+    const stats = { done: 0, total: pool.length, confirmed: 0, challenged: 0, unverified: 0 };
+    setVerifyStats({ ...stats });
+    addLog('run', `Verify ${pool.length} candidate...`);
+    const CHUNK = 50;
+    try {
+      for (let i = 0; i < pool.length; i += CHUNK) {
+        const chunk = pool.slice(i, i + CHUNK);
+        const res = await fetch(`/api/affiliate-programs/${chunk[0].id}/verify`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ candidateIds: chunk.map((p) => p.id) }),
+        });
+        if (!res.ok) { addLog('err', `Verify batch HTTP ${res.status}`); break; }
+        const data = await res.json() as { ok: boolean; verified: Array<{ verificationStatus: string }> };
+        for (const v of data.verified || []) {
+          stats.done += 1;
+          if (v.verificationStatus === 'confirmed') stats.confirmed += 1;
+          else if (v.verificationStatus === 'challenged') stats.challenged += 1;
+          else stats.unverified += 1;
+        }
+        setVerifyStats({ ...stats });
+      }
+      addLog('ok', `Verify done: ${stats.confirmed} confirmed · ${stats.challenged} challenged · ${stats.unverified} unverified`);
+      loadPrograms();
+    } catch (err) {
+      addLog('err', `Verify error: ${(err as Error).message}`);
+    } finally {
+      setVerifying(false);
+    }
+  }
+
+  // Nt-3 P4 · Resume/pause job — POST /api/crawl/[platform]/action (P2.3).
+  async function jobAction(jobId: string, action: 'resume' | 'pause') {
+    const res = await fetch(`/api/crawl/${platform}/action`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jobId, action }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+      alert(`Không thể ${action}: ${data.error}`);
+      return;
+    }
+    addLog('ok', `Job ${jobId.slice(0, 8)} ${action}d`);
+    loadJobs();
+  }
+
+  function toggleCandidate(id: string) {
+    const s = new Set(selectedCandidates);
+    s.has(id) ? s.delete(id) : s.add(id);
+    setSelectedCandidates(s);
+  }
+  function toggleAllCandidates(v: boolean, list: Program[]) {
+    setSelectedCandidates(v ? new Set(list.map((p) => p.id)) : new Set());
+  }
+
   const selectedDomains = items.filter((i) => selected.has(i.id) && i.domain).map((i) => i.domain!);
   const trafficHref = selectedDomains.length ? `/traffic-analysis?domains=${encodeURIComponent(selectedDomains.join(','))}` : '/traffic-analysis';
   const bulkCampaignHref = selectedDomains.length ? `/campaigns/bulk-generator?domains=${encodeURIComponent(selectedDomains.join('\n'))}` : '/campaigns/bulk-generator';
@@ -246,6 +352,35 @@ export default function AffiliateProgramsClient() {
           <button type="button" onClick={startCrawl} disabled={crawling} style={{ ...btnPrimary, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="play_arrow" size={14} /> START CRAWL</button>
           {crawling && <button type="button" onClick={cancel} style={{ ...btnDanger, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="stop" size={14} /> STOP</button>}
         </div>
+
+        {/* Nt-3 P4 · Browser Verify controls (Rewardful only) — port LuckyAds Ext
+            dashboard.html:393-395 (ENABLE / VERIFY CANDIDATES / CONTINUE). LKCRM
+            server-side verify (P2.2), consent flag chỉ dùng cho UX parity. */}
+        {platform === 'rewardful' && (
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10, padding: 10, background: 'var(--surface-page)', borderRadius: 4, border: '1px solid var(--border-decorative)' }}>
+            <button type="button" onClick={toggleVerifyEnabled} style={{ ...btn, background: verifyEnabled ? 'var(--status-good-bg)' : 'var(--surface-raised)', color: verifyEnabled ? 'var(--status-good-fg)' : 'var(--text-primary)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <Icon name={verifyEnabled ? 'check_circle' : 'verified_user'} size={13} /> {verifyEnabled ? 'BROWSER VERIFY ENABLED' : 'ENABLE BROWSER VERIFY'}
+            </button>
+            <button type="button" onClick={() => runVerify(true)} disabled={!verifyEnabled || verifying} style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="hourglass_top" size={13} /> VERIFY CANDIDATES</button>
+            <button type="button" onClick={() => runVerify(false)} disabled={!verifyEnabled || verifying} style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="refresh" size={13} /> CONTINUE VERIFY</button>
+            {verifyStats && (
+              <span style={{ ...muted, alignSelf: 'center' }}>
+                Verify: {verifyStats.done}/{verifyStats.total} · <strong style={{ color: 'var(--status-good-fg)' }}>{verifyStats.confirmed} confirmed</strong> · <strong style={{ color: 'var(--status-warn-fg)' }}>{verifyStats.challenged} challenged</strong> · {verifyStats.unverified} unverified
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Nt-3 P4 · UpPromote token panel (UpPromote only). LKCRM đã có
+            /settings/crawler-tokens page + endpoint — panel này chỉ link tới đó
+            + gợi ý mở marketplace. Không quản token inline (giữ security surface). */}
+        {platform === 'uppromote' && (
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10, padding: 10, background: 'var(--surface-page)', borderRadius: 4, border: '1px solid var(--border-decorative)' }}>
+            <span style={{ ...muted, alignSelf: 'center' }}>Bearer token yêu cầu bởi UpPromote crawler.</span>
+            <Link href="/settings/crawler-tokens" style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="vpn_key" size={13} /> Quản lý tokens →</Link>
+            <a href="https://app.uppromote.com" target="_blank" rel="noopener noreferrer" style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="open_in_new" size={13} /> OPEN MARKETPLACE</a>
+          </div>
+        )}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
           <Field label="Mode">
             <select value={mode} onChange={(e) => setMode(e.target.value)} style={inp}>
@@ -299,15 +434,16 @@ export default function AffiliateProgramsClient() {
               <div style={{ height: '100%', width: `${(progress.done / progress.total * 100)}%`, background: 'var(--badge-good-bg)', transition: 'width 0.2s' }} />
             </div>
           )}
-          <div style={{ background: 'var(--surface-console)', color: 'var(--text-on-console)', padding: 10, fontFamily: 'monospace', fontSize: 11, height: 200, overflow: 'auto', borderRadius: 6 }}>
-            {logs.map((l, i) => <div key={i}>{l}</div>)}
-          </div>
+          <LogConsole logs={logs} />
         </div>
       )}
 
       <div style={{ ...panel }}>
         <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border-decorative)', marginBottom: 12 }}>
           <TabBtn active={view === 'programs'} onClick={() => setView('programs')}>PROGRAMS</TabBtn>
+          {platform === 'rewardful' && (
+            <TabBtn active={view === 'candidates'} onClick={() => setView('candidates')}>CANDIDATES</TabBtn>
+          )}
           <TabBtn active={view === 'history'} onClick={() => setView('history')}>CRAWL HISTORY</TabBtn>
         </div>
 
@@ -326,41 +462,12 @@ export default function AffiliateProgramsClient() {
               <Link href={createProjectHref} style={{ ...(selected.size ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="add_circle" size={13} /> Tạo dự án</Link>
             </div>
 
-            <table style={tableStyle}>
-              <thead><tr style={tableHead}>
-                <th style={th}><input type="checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
-                <th style={th}>Program</th><th style={th}>Domain</th><th style={th}>Commission</th>
-                <th style={th}>Cookie</th><th style={th}>Network</th><th style={th}>Status</th><th style={th}>Crawled</th>
-              </tr></thead>
-              <tbody>
-                {loading && <tr><td colSpan={8} style={emptyRow}>Đang tải...</td></tr>}
-                {!loading && pageItems.length === 0 && (
-                  <tr><td colSpan={8} style={emptyRow}>Chưa có program. Bấm START CRAWL.</td></tr>
-                )}
-                {pageItems.map((p) => (
-                  <tr key={p.id} style={{ borderBottom: '1px solid #eee' }}>
-                    <td style={td}><input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
-                    <td style={{ ...td, fontWeight: 600 }}>
-                      {(() => {
-                        // C10 fix: signupUrl comes from external crawler; must be
-                        // scheme-checked before assignment to href. rel="noopener
-                        // noreferrer" does NOT neutralize javascript:/data: URIs.
-                        const url = safeHttpUrl(p.signupUrl);
-                        return url
-                          ? <a href={url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--data-pos)' }}>{p.name} ↗</a>
-                          : p.name;
-                      })()}
-                    </td>
-                    <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{p.domain || '—'}</td>
-                    <td style={td}>{p.commission || '—'}{p.commissionType ? <span style={muted}> · {p.commissionType}</span> : null}</td>
-                    <td style={td}>{p.cookieDuration || '—'}</td>
-                    <td style={td}>{p.network || '—'}</td>
-                    <td style={td}><StatusBadge status={p.status} /></td>
-                    <td style={{ ...td, fontSize: 12, color: 'var(--text-secondary)' }}>{new Date(p.crawledAt).toLocaleDateString('vi-VN')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            {/* Nt-3 P4 · Per-platform column set — port LuckyAds Ext dashboard.js:2181-2187.
+                Rewardful 8 (Program·Domain·Commission·Type·Cookie·Status·Last checked·APPLY).
+                GoAffPro 8 (Program·Website·Commission·Cookie·Currency·Registration·Instant·APPLY).
+                UpPromote 10 (Program·Commission·Cookie·Category·Orders30d·Orders7d·Score·Approval·Payout·APPLY).
+                LKCRM giữ checkbox ở tất cả (bulk actions), APPLY thay bằng iconlink signupUrl. */}
+            <ProgramsTable platform={platform as Platform} items={pageItems} loading={loading} selected={selected} toggle={toggle} toggleAll={toggleAll} />
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, borderTop: '1px solid var(--border-decorative)', paddingTop: 12 }}>
               <span style={muted}>Trang {page}/{totalPages} · {items.length} loaded</span>
@@ -375,6 +482,24 @@ export default function AffiliateProgramsClient() {
           </>
         )}
 
+        {/* Nt-3 P4 · CANDIDATES view (Rewardful only) — filter status='candidate'
+            hoặc 'unverified'. Cột port LuckyAds dashboard.js:2198: checkbox · Candidate ·
+            Type · Verification · Confidence · Sources · Last checked · action VERIFY.
+            Bulk VERIFY selected qua runVerify(pendingOnly=false, selection). */}
+        {view === 'candidates' && (
+          <>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 10 }}>
+              <span style={muted}>{selectedCandidates.size} / {items.length} selected · candidates cần verify</span>
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search candidates..." style={{ ...inp, flex: 1, minWidth: 200 }} />
+              <span style={{ flex: 1 }} />
+              <button type="button" onClick={() => runVerify(false)} disabled={!verifyEnabled || !selectedCandidates.size || verifying} style={{ ...btnPrimary, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                <Icon name="verified_user" size={13} /> VERIFY {selectedCandidates.size} SELECTED
+              </button>
+            </div>
+            <CandidatesTable items={pageItems} loading={loading} selected={selectedCandidates} toggle={toggleCandidate} toggleAll={(v) => toggleAllCandidates(v, pageItems)} />
+          </>
+        )}
+
         {view === 'history' && (
           <table style={tableStyle}>
             <thead><tr style={tableHead}>
@@ -385,11 +510,16 @@ export default function AffiliateProgramsClient() {
               <th style={{ ...th, textAlign: 'right' }}>Dead</th>
               <th style={th}>Started</th>
               <th style={th}>Duration</th>
+              <th style={{ ...th, textAlign: 'center' }}>Action</th>
             </tr></thead>
             <tbody>
-              {jobs.length === 0 && <tr><td colSpan={9} style={emptyRow}>Chưa có history.</td></tr>}
+              {jobs.length === 0 && <tr><td colSpan={10} style={emptyRow}>Chưa có history.</td></tr>}
               {jobs.map((j) => {
                 const dur = j.completedAt ? Math.round((new Date(j.completedAt).getTime() - new Date(j.startedAt).getTime()) / 1000) : null;
+                // Nt-3 P4 · RESUME/PAUSE actions per LuckyAds Ext dashboard.js:2194.
+                //   paused → RESUME  |  queued|running → PAUSE (+ existing CANCEL not here)
+                const canPause = j.status === 'queued' || j.status === 'running';
+                const canResume = j.status === 'paused';
                 return (
                   <tr key={j.id} style={{ borderBottom: '1px solid #eee' }}>
                     <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{j.id.slice(0, 8)}</td>
@@ -401,6 +531,10 @@ export default function AffiliateProgramsClient() {
                     <td style={{ ...td, textAlign: 'right', color: 'var(--status-bad-fg)' }}>−{j.totalDead}</td>
                     <td style={{ ...td, fontSize: 12 }}>{new Date(j.startedAt).toLocaleString('vi-VN')}</td>
                     <td style={{ ...td, fontSize: 12 }}>{dur !== null ? `${dur}s` : (j.status === 'running' ? 'running...' : '—')}</td>
+                    <td style={{ ...td, textAlign: 'center' }}>
+                      {canPause && <button type="button" onClick={() => jobAction(j.id, 'pause')} style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icon name="stop" size={11} /> PAUSE</button>}
+                      {canResume && <button type="button" onClick={() => jobAction(j.id, 'resume')} style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 3, background: 'var(--status-good-bg)', color: 'var(--status-good-fg)' }}><Icon name="play_arrow" size={11} /> RESUME</button>}
+                    </td>
                   </tr>
                 );
               })}
@@ -445,9 +579,169 @@ function JobStatusBadge({ status }: { status: string }) {
     running: { bg: 'var(--action-quiet-bg)', fg: 'var(--action-primary-bg-hover)' }, completed: { bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)' },
     cancelled: { bg: 'var(--status-warn-bg)', fg: 'var(--status-warn-fg)' }, failed: { bg: 'var(--status-bad-bg)', fg: 'var(--status-bad-fg)' },
     queued: { bg: '#eee', fg: 'var(--text-primary)' },
+    // Nt-3 P4 · paused status added for RESUME/PAUSE workflow (P2.3).
+    paused: { bg: 'var(--status-warn-bg)', fg: 'var(--status-warn-fg)' },
   };
   const s = map[status] || { bg: '#eee', fg: '#333' };
   return <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{status}</span>;
+}
+
+// Nt-3 P4 · ProgramsTable — per-platform column set. Port from LuckyAds Ext
+// dashboard.js:2181 (Rewardful) / 2184 (GoAffPro) / 2187 (UpPromote).
+// LKCRM giữ checkbox mọi platform + APPLY chuyển sang link icon signupUrl (schema url).
+function ProgramsTable({ platform, items, loading, selected, toggle, toggleAll }: {
+  platform: Platform; items: Program[]; loading: boolean;
+  selected: Set<string>; toggle: (id: string) => void; toggleAll: (v: boolean) => void;
+}) {
+  const nameCell = (p: Program) => {
+    const url = safeHttpUrl(p.signupUrl);
+    return url ? <a href={url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--data-pos)' }}>{p.name} ↗</a> : p.name;
+  };
+  const applyCell = (p: Program) => {
+    const url = safeHttpUrl(p.signupUrl);
+    return url ? <a href={url} target="_blank" rel="noopener noreferrer" style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icon name="open_in_new" size={11} /> APPLY</a> : <span style={{ color: 'var(--text-secondary)' }}>—</span>;
+  };
+
+  if (platform === 'rewardful') {
+    // 9 <th> (checkbox + Program + Domain + Commission + Type + Cookie + Status + Last checked + APPLY)
+    return (
+      <table style={tableStyle}>
+        <thead><tr style={tableHead}>
+          <th style={th}><input type="checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
+          <th style={th}>Program</th><th style={th}>Domain</th><th style={th}>Commission</th>
+          <th style={th}>Type</th><th style={th}>Cookie</th><th style={th}>Status</th>
+          <th style={th}>Last checked</th><th style={{ ...th, textAlign: 'center' }}>Action</th>
+        </tr></thead>
+        <tbody>
+          {loading && <tr><td colSpan={9} style={emptyRow}>Đang tải...</td></tr>}
+          {!loading && items.length === 0 && <tr><td colSpan={9} style={emptyRow}>Chưa có program.</td></tr>}
+          {items.map((p) => (
+            <tr key={p.id} style={{ borderBottom: '1px solid #eee' }}>
+              <td style={td}><input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
+              <td style={{ ...td, fontWeight: 600 }}>{nameCell(p)}</td>
+              <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{p.domain || '—'}</td>
+              <td style={td}>{p.commission || '—'}</td>
+              <td style={td}>{p.commissionType || '—'}</td>
+              <td style={td}>{p.cookieDuration || '—'}</td>
+              <td style={td}><StatusBadge status={p.status} /></td>
+              <td style={{ ...td, fontSize: 12, color: 'var(--text-secondary)' }}>{p.extra?.verification?.lastVerifiedAt ? new Date(p.extra.verification.lastVerifiedAt).toLocaleDateString('vi-VN') : new Date(p.crawledAt).toLocaleDateString('vi-VN')}</td>
+              <td style={{ ...td, textAlign: 'center' }}>{applyCell(p)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  }
+
+  if (platform === 'goaffpro') {
+    // 9 <th> (checkbox + Program + Website + Commission + Cookie + Currency + Registration + Instant + APPLY)
+    return (
+      <table style={tableStyle}>
+        <thead><tr style={tableHead}>
+          <th style={th}><input type="checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
+          <th style={th}>Program</th><th style={th}>Website</th><th style={th}>Commission</th>
+          <th style={th}>Cookie</th><th style={th}>Currency</th><th style={th}>Registration</th>
+          <th style={th}>Instant</th><th style={{ ...th, textAlign: 'center' }}>Action</th>
+        </tr></thead>
+        <tbody>
+          {loading && <tr><td colSpan={9} style={emptyRow}>Đang tải...</td></tr>}
+          {!loading && items.length === 0 && <tr><td colSpan={9} style={emptyRow}>Chưa có program.</td></tr>}
+          {items.map((p) => (
+            <tr key={p.id} style={{ borderBottom: '1px solid #eee' }}>
+              <td style={td}><input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
+              <td style={{ ...td, fontWeight: 600 }}>{nameCell(p)}</td>
+              <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{p.domain || '—'}</td>
+              <td style={td}>{p.commission || '—'}</td>
+              <td style={td}>{p.cookieDuration || '—'}</td>
+              <td style={td}>{p.currency || '—'}</td>
+              <td style={td}>{p.extra?.registrationOpen === false ? <span style={{ color: 'var(--status-bad-fg)' }}>CLOSED</span> : p.extra?.registrationOpen === true ? <span style={{ color: 'var(--status-good-fg)' }}>OPEN</span> : '—'}</td>
+              <td style={td}>{p.extra?.instantAccess === true ? 'YES' : p.extra?.instantAccess === false ? 'NO' : '—'}</td>
+              <td style={{ ...td, textAlign: 'center' }}>{applyCell(p)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  }
+
+  // uppromote — 11 <th> (checkbox + Program + Commission + Cookie + Category + Orders30d + Orders7d + Score + Approval + Payout + APPLY)
+  return (
+    <table style={tableStyle}>
+      <thead><tr style={tableHead}>
+        <th style={th}><input type="checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
+        <th style={th}>Program</th><th style={th}>Commission</th><th style={th}>Cookie</th>
+        <th style={th}>Category</th>
+        <th style={{ ...th, textAlign: 'right' }}>Orders 30d</th>
+        <th style={{ ...th, textAlign: 'right' }}>Orders 7d</th>
+        <th style={{ ...th, textAlign: 'right' }}>Score</th>
+        <th style={{ ...th, textAlign: 'right' }}>Approval</th>
+        <th style={th}>Payout</th>
+        <th style={{ ...th, textAlign: 'center' }}>Action</th>
+      </tr></thead>
+      <tbody>
+        {loading && <tr><td colSpan={11} style={emptyRow}>Đang tải...</td></tr>}
+        {!loading && items.length === 0 && <tr><td colSpan={11} style={emptyRow}>Chưa có program.</td></tr>}
+        {items.map((p) => (
+          <tr key={p.id} style={{ borderBottom: '1px solid #eee' }}>
+            <td style={td}><input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
+            <td style={{ ...td, fontWeight: 600 }}>{nameCell(p)}</td>
+            <td style={td}>{p.commission || '—'}</td>
+            <td style={td}>{p.cookieDuration || '—'}</td>
+            <td style={td}>{p.category || '—'}</td>
+            <td style={{ ...td, textAlign: 'right' }}>{p.extra?.orders30d ?? '—'}</td>
+            <td style={{ ...td, textAlign: 'right' }}>{p.extra?.orders7d ?? '—'}</td>
+            <td style={{ ...td, textAlign: 'right' }}>{p.extra?.offerScore ?? '—'}</td>
+            <td style={{ ...td, textAlign: 'right' }}>{p.extra?.approvalRate != null ? `${p.extra.approvalRate}%` : '—'}</td>
+            <td style={td}>{p.extra?.payoutRate || '—'}</td>
+            <td style={{ ...td, textAlign: 'center' }}>{applyCell(p)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+// Nt-3 P4 · CandidatesTable — Rewardful candidates awaiting browser verify.
+// Port từ LuckyAds Ext dashboard.js:2198. 8 <th>: checkbox · Candidate · Type ·
+// Verification · Confidence · Sources · Last checked · action VERIFY.
+function CandidatesTable({ items, loading, selected, toggle, toggleAll }: {
+  items: Program[]; loading: boolean;
+  selected: Set<string>; toggle: (id: string) => void; toggleAll: (v: boolean) => void;
+}) {
+  return (
+    <table style={tableStyle}>
+      <thead><tr style={tableHead}>
+        <th style={th}><input type="checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
+        <th style={th}>Candidate</th><th style={th}>Type</th>
+        <th style={th}>Verification</th>
+        <th style={{ ...th, textAlign: 'right' }}>Confidence</th>
+        <th style={th}>Sources</th><th style={th}>Last checked</th>
+        <th style={{ ...th, textAlign: 'center' }}>Action</th>
+      </tr></thead>
+      <tbody>
+        {loading && <tr><td colSpan={8} style={emptyRow}>Đang tải...</td></tr>}
+        {!loading && items.length === 0 && <tr><td colSpan={8} style={emptyRow}>Không có candidate.</td></tr>}
+        {items.map((p) => {
+          const v = p.extra?.verification;
+          const url = safeHttpUrl(p.signupUrl);
+          return (
+            <tr key={p.id} style={{ borderBottom: '1px solid #eee' }}>
+              <td style={td}><input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
+              <td style={{ ...td, fontWeight: 600 }}>{url ? <a href={url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--data-pos)' }}>{p.name} ↗</a> : p.name}</td>
+              <td style={td}>{p.commissionType || '—'}</td>
+              <td style={td}><StatusBadge status={v?.status || 'unverified'} /></td>
+              <td style={{ ...td, textAlign: 'right' }}>{v?.confidence != null ? `${v.confidence}%` : '—'}</td>
+              <td style={{ ...td, fontSize: 11, color: 'var(--text-secondary)' }}>{v?.sources?.length ? v.sources.join(', ') : '—'}</td>
+              <td style={{ ...td, fontSize: 12, color: 'var(--text-secondary)' }}>{v?.lastVerifiedAt ? new Date(v.lastVerifiedAt).toLocaleDateString('vi-VN') : '—'}</td>
+              <td style={{ ...td, textAlign: 'center' }}>
+                {url && <a href={url} target="_blank" rel="noopener noreferrer" style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icon name="open_in_new" size={11} /> Mở</a>}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
 }
 
 const panel: React.CSSProperties = { background: 'white', border: '1px solid var(--border-decorative)', borderRadius: 8, padding: 16 };

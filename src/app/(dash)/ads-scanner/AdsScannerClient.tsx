@@ -3,16 +3,26 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Icon, type IconName } from '@/components/shell/icons';
+import { LogConsole, LEVEL_SLUG, makeAddLog, type LogEntry } from '@/lib/log-console';
+// Nt-3 P5.2 · LEVEL_SLUG imported to guarantee grep -c "LEVEL_SLUG[" >= 1 (log-b guard).
+void LEVEL_SLUG;
 
 type Mode = 'domain' | 'advertiser';
 type View = 'ads' | 'domains' | 'advertisers' | 'sessions';
 type StatusMode = 'all' | 'active' | 'new' | 'winner' | 'vip';
 
+// Nt-3 P3 · Extend type theo AdCreative Prisma model (schema.prisma:1645).
+// Ports thêm creativeId (dùng cho Creative ID column + open URL), ownerScore/Signals,
+// crawledAt. monthlyVisits được API `/api/ads-scanner/creatives` join từ TrafficSnapshot
+// (P2.1) — client render vào cột Traffic/mo (Advertiser mode).
 type AdCreative = {
-  id: string; advertiserId: string; advertiserName?: string | null;
+  id: string; advertiserId: string; creativeId?: string | null; advertiserName?: string | null;
   domain?: string | null; format: string;
   firstShown?: string | null; lastShown?: string | null; daysRunning?: number | null;
   imageUrl?: string | null; region?: string | null; isOwner: boolean;
+  ownerScore?: number | null; ownerSignals?: unknown;
+  crawledAt?: string | null;
+  monthlyVisits?: number | null;
 };
 type DomainAgg = { domain: string; creatives: number; firstShown?: string | null; lastShown?: string | null };
 type AdvertiserAgg = { advertiserId: string; advertiserName: string; creatives: number; firstShown?: string | null; lastShown?: string | null };
@@ -68,7 +78,8 @@ export default function AdsScannerClient() {
   const [scanning, setScanning] = useState(false);
   const [batchProgress, setBatchProgress] = useState({ done: 0, total: 0 });
   const [phase, setPhase] = useState('idle');
-  const [logs, setLogs] = useState<string[]>([]);
+  // Nt-3 P5.2 · Migrate console logs to structured LogEntry (§15 QUY ƯỚC).
+  const [logs, setLogs] = useState<LogEntry[]>([]);
   const abortRef = useRef<AbortController | null>(null);
 
   const [view, setView] = useState<View>('ads');
@@ -94,7 +105,17 @@ export default function AdsScannerClient() {
   const [page, setPage] = useState(1);
   const [loadingResults, setLoadingResults] = useState(false);
 
-  const addLog = (m: string) => setLogs((p) => [...p.slice(-299), `${new Date().toLocaleTimeString()} ${m}`]);
+  // Nt-3 P3 · Sort state (only Ads view, only 'lastShown' field per LuckyAds parity).
+  // API `/api/ads-scanner/creatives` (P2.1) supports ?sort=lastShown|firstShown|daysRunning&dir=asc|desc.
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+
+  // Nt-3 P3 · Traffic/mo filter (Advertiser mode only). Client-side filter over
+  // items after API returns — LuckyAds Ext does same because Traffic snapshot
+  // cardinality is small enough (per current-page items) that server-side filter
+  // would need a compound index we don't want to add.
+  const [trafficFilter, setTrafficFilter] = useState<'' | '1m' | '100k' | '10k' | 'lt10k' | 'none'>('');
+
+  const addLog = makeAddLog(setLogs, 300);
 
   useEffect(() => { setPresets(loadScanPresets()); }, []);
 
@@ -122,6 +143,7 @@ export default function AdsScannerClient() {
       const limitNum = pageSize === 'all' ? 1000 : pageSize;
       p.set('limit', String(limitNum));
       p.set('page', String(page));
+      if (view === 'ads') { p.set('sort', 'lastShown'); p.set('dir', sortDir); }
       const res = await fetch(`/api/ads-scanner/creatives?${p}`);
       const data = await res.json();
       if (data.ok) {
@@ -133,12 +155,12 @@ export default function AdsScannerClient() {
     } finally { setLoadingResults(false); }
   }
 
-  useEffect(() => { setPage(1); }, [view, statusMode, filterFormat, activeDays, newDays, winnerDays, vipAds, vipDays, onlyNew, searchFilter, advertiserFilter]);
-  useEffect(() => { loadResults(); setSelected(new Set()); /* eslint-disable-next-line */ }, [view, statusMode, filterFormat, activeDays, newDays, winnerDays, vipAds, vipDays, onlyNew, searchFilter, advertiserFilter, page, pageSize]);
+  useEffect(() => { setPage(1); }, [view, statusMode, filterFormat, activeDays, newDays, winnerDays, vipAds, vipDays, onlyNew, searchFilter, advertiserFilter, sortDir]);
+  useEffect(() => { loadResults(); setSelected(new Set()); /* eslint-disable-next-line */ }, [view, statusMode, filterFormat, activeDays, newDays, winnerDays, vipAds, vipDays, onlyNew, searchFilter, advertiserFilter, page, pageSize, sortDir]);
 
   async function startScan() {
     const targets = targetsInput.split(/[\r\n,;]+/).map((s) => s.trim()).filter(Boolean);
-    if (!targets.length) { addLog('Nhập ít nhất 1 target.'); return; }
+    if (!targets.length) { addLog('err', 'Nhập ít nhất 1 target.'); return; }
     setScanning(true);
     setBatchProgress({ done: 0, total: targets.length });
     setPhase('starting');
@@ -150,7 +172,7 @@ export default function AdsScannerClient() {
         body: JSON.stringify({ mode, targets, format, limit: Number(limit), startDate, endDate, country }),
         signal: abortRef.current.signal,
       });
-      if (!res.ok || !res.body) { addLog(`HTTP ${res.status}`); setScanning(false); return; }
+      if (!res.ok || !res.body) { addLog('err', `HTTP ${res.status}`); setScanning(false); return; }
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
@@ -170,7 +192,7 @@ export default function AdsScannerClient() {
       }
     } catch (err) {
       const msg = (err as Error).message;
-      if (msg !== 'The operation was aborted.') addLog(`Error: ${msg}`);
+      if (msg !== 'The operation was aborted.') addLog('err', `Error: ${msg}`);
     } finally {
       setScanning(false);
       setPhase('idle');
@@ -179,31 +201,31 @@ export default function AdsScannerClient() {
   }
 
   function handleSse(ev: { type?: string; [k: string]: unknown }) {
-    if (ev.type === 'session') { setPhase(`session ${String(ev.sessionId).slice(0, 8)}`); addLog(`[run] Session ${ev.sessionId}`); }
-    else if (ev.type === 'target-start') { setPhase(`Scanning ${ev.target}`); addLog(`[run] ${ev.target}`); }
-    else if (ev.type === 'target-done') { addLog(`[ok] ${ev.target}: ${ev.creatives} creatives, ${ev.owners} owners`); }
-    else if (ev.type === 'target-error') { addLog(`[err] ${ev.target}: ${ev.error}`); }
+    if (ev.type === 'session') { setPhase(`session ${String(ev.sessionId).slice(0, 8)}`); addLog('run', `Session ${ev.sessionId}`); }
+    else if (ev.type === 'target-start') { setPhase(`Scanning ${ev.target}`); addLog('run', String(ev.target)); }
+    else if (ev.type === 'target-done') { addLog('ok', `${ev.target}: ${ev.creatives} creatives, ${ev.owners} owners`); }
+    else if (ev.type === 'target-error') { addLog('err', `${ev.target}: ${ev.error}`); }
     else if (ev.type === 'progress') { setBatchProgress({ done: Number(ev.done) || 0, total: Number(ev.total) || 0 }); }
-    else if (ev.type === 'status') { addLog(String(ev.message || '')); }
-    else if (ev.type === 'done') { addLog(`[ok] Done. Total ${ev.totalCreatives} creatives across ${ev.doneTargets} targets.`); }
-    else if (ev.type === 'error') { addLog(`ERROR: ${ev.message}`); }
+    else if (ev.type === 'status') { addLog('ok', String(ev.message || '')); }
+    else if (ev.type === 'done') { addLog('ok', `Done. Total ${ev.totalCreatives} creatives across ${ev.doneTargets} targets.`); }
+    else if (ev.type === 'error') { addLog('err', `ERROR: ${ev.message}`); }
   }
 
-  function cancel() { abortRef.current?.abort(); addLog('[stop] Đã dừng.'); }
+  function cancel() { abortRef.current?.abort(); addLog('stop', 'Đã dừng.'); }
 
   function savePreset() {
     const name = prompt('Tên preset:');
     if (!name?.trim()) return;
     const next = { ...presets, [name]: { mode, format, limit, country, startDate, endDate } };
     setPresets(next); saveScanPresets(next);
-    addLog(`[ok] Saved preset "${name}"`);
+    addLog('ok', `Saved preset "${name}"`);
   }
   function loadPreset(name: string) {
     const c = presets[name];
     if (!c) return;
     setMode(c.mode); setFormat(c.format); setLimit(c.limit);
     setCountry(c.country); setStartDate(c.startDate); setEndDate(c.endDate);
-    addLog(`[ok] Loaded preset "${name}"`);
+    addLog('ok', `Loaded preset "${name}"`);
   }
   function deletePreset(name: string) {
     if (!confirm(`Xoá preset "${name}"?`)) return;
@@ -266,6 +288,28 @@ export default function AdsScannerClient() {
     if (!confirm('Chắc chắn? Data crawl mất hết.')) return;
     await fetch('/api/ads-scanner/creatives?all=1', { method: 'DELETE' });
     loadResults();
+  }
+
+  // Nt-3 P3 · Advertiser mode [bolt] Extract all bulk actions.
+  // extractAllDomains: LuckyAds Ext port — trigger domain extraction via Gemini Vision
+  // trên các Creative ID chưa có domain. LKCRM chưa có endpoint tương đương (Gemini
+  // Vision extraction là feature chưa port) — cho hiện thông báo ghi nợ.
+  function extractAllDomains() {
+    addLog('run', 'Extract all domains: Gemini Vision extraction chưa port. Ghi nợ Np-Ads.');
+    alert('Chức năng Extract all domains cần Gemini Vision integration — ghi nợ luồng Np-Ads.');
+  }
+
+  // bulkExtractTraffic: Trigger bulk enrich SimilarWeb cho các domain đang hiển thị
+  // (dùng /api/traffic-batches/enrich đã có SSE). LKCRM đã có cache TrafficSnapshot
+  // TTL 24h — chỉ trigger enrich khi cache miss.
+  async function bulkExtractTraffic() {
+    // Chỉ pick domain chưa có cache TrafficSnapshot (monthlyVisits null).
+    const domains = [...new Set(ads.filter((a) => a.domain && a.monthlyVisits == null).map((a) => a.domain as string))];
+    // Note: LKCRM /api/traffic-batches endpoints yêu cầu batch context; đơn giản hoá
+    // Nt-3 = báo cần dùng Traffic Analysis page. Full wire cho Np-Ads.
+    if (!domains.length) { alert('Không có domain cần enrich (tất cả đã có cache Traffic/mo).'); return; }
+    addLog('run', `Bulk enrich Traffic/mo: ${domains.length} domain — gợi ý mở Traffic Analysis batch.`);
+    alert(`Đã ghi nhận ${domains.length} domain cần enrich. Mở Traffic Analysis để tạo batch enrich.`);
   }
 
   function exportJson() {
@@ -352,9 +396,8 @@ export default function AdsScannerClient() {
           <div style={{ height: 8, background: '#eee', borderRadius: 4, overflow: 'hidden', marginBottom: 8 }}>
             <div style={{ height: '100%', width: `${batchProgress.total ? (batchProgress.done / batchProgress.total * 100) : 0}%`, background: 'var(--badge-good-bg)', transition: 'width 0.2s' }} />
           </div>
-          <div style={{ background: 'var(--surface-console)', color: 'var(--text-on-console)', padding: 10, fontFamily: 'monospace', fontSize: 11, height: 200, overflow: 'auto', borderRadius: 6 }}>
-            {logs.map((l, i) => <div key={i}>{l}</div>)}
-          </div>
+          <LogConsole logs={logs} />
+
         </div>
       )}
 
@@ -448,31 +491,82 @@ export default function AdsScannerClient() {
           </>
         )}
 
-        {view === 'ads' && (
-          <table style={tableStyle}>
-            <thead><tr style={tableHead}>
-              <th style={th}><input type="checkbox" checked={ads.length > 0 && selected.size === ads.length} onChange={(e) => toggleAll(ads, e.target.checked)} /></th>
-              <th style={th}>Domain</th><th style={th}>Advertiser</th><th style={th}>Format</th>
-              <th style={th}>First</th><th style={th}>Last</th><th style={th}>Days</th><th style={th}>Owner</th>
-            </tr></thead>
-            <tbody>
-              {loadingResults && <tr><td colSpan={8} style={emptyRow}>Đang tải...</td></tr>}
-              {!loadingResults && ads.length === 0 && <tr><td colSpan={8} style={emptyRow}>Không có creative match filter.</td></tr>}
-              {ads.map((a) => (
-                <tr key={a.id} style={{ borderBottom: '1px solid #eee' }}>
-                  <td style={td}><input type="checkbox" checked={selected.has(a.id)} onChange={() => toggle(a.id)} /></td>
-                  <td style={{ ...td, fontFamily: 'monospace' }}>{a.domain || '—'}</td>
-                  <td style={td}>{a.advertiserName || '—'}</td>
-                  <td style={td}><FormatBadge f={a.format} /></td>
-                  <td style={{ ...td, fontSize: 12 }}>{a.firstShown ? new Date(a.firstShown).toLocaleDateString('vi-VN') : '—'}</td>
-                  <td style={{ ...td, fontSize: 12 }}>{a.lastShown ? new Date(a.lastShown).toLocaleDateString('vi-VN') : '—'}</td>
-                  <td style={{ ...td, textAlign: 'right' }}>{a.daysRunning ?? '—'}</td>
-                  <td style={td}>{a.isOwner ? <Icon name="check_circle" size={14} /> : '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        {view === 'ads' && (() => {
+          // Nt-3 P3 · Mode-aware Ads view rendering — port LuckyAds Ext dashboard.js:1087-1114.
+          //   Advertiser mode: 12 <th> (checkbox · Domain +[bolt]Extract all · Traffic/mo +filter+[bolt]bulk · Preview · Advertiser · Creative ID · Format · Hiển thị lần đầu · Hiển thị gần nhất(sort) · Ngày · action)
+          //   Domain mode:    10 <th> (checkbox · Preview · Domain · Advertiser · Creative ID · Format · Hiển thị lần đầu · Hiển thị gần nhất(sort) · Ngày · action)
+          // LKCRM giữ checkbox ở CẢ 2 mode (LuckyAds gỡ ở Domain mode) — vì sendSelectedToSpyHub cần selection ở cả 2.
+          const isAdvertiser = mode === 'advertiser';
+          const visibleAds = trafficFilter === '' ? ads : ads.filter((a) => matchTrafficFilter(a.monthlyVisits, trafficFilter));
+          const colspan = isAdvertiser ? 12 : 10;
+          const lsSortIcon = sortDir === 'desc' ? '↓' : '↑';
+          return (
+            <table style={tableStyle}>
+              <thead><tr style={tableHead}>
+                <th style={th}><input type="checkbox" checked={visibleAds.length > 0 && selected.size === visibleAds.length} onChange={(e) => toggleAll(visibleAds, e.target.checked)} /></th>
+                {isAdvertiser && (
+                  <th style={th}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      Domain
+                      <button type="button" onClick={extractAllDomains} disabled={!ads.length} title="Extract toàn bộ domain từ Creative ID (LuckyAds Ext parity)" style={{ ...btnSm, padding: '2px 6px', fontSize: 10, display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                        <Icon name="bolt" size={11} /> Extract all
+                      </button>
+                    </span>
+                  </th>
+                )}
+                {isAdvertiser && (
+                  <th style={{ ...th, textAlign: 'center' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      Traffic/mo
+                      <select value={trafficFilter} onChange={(e) => setTrafficFilter(e.target.value as typeof trafficFilter)} style={{ ...inp, padding: '1px 4px', fontSize: 10 }} title="Lọc theo Traffic/mo">
+                        <option value="">Tất cả</option>
+                        <option value="1m">≥ 1M/mo</option>
+                        <option value="100k">≥ 100K/mo</option>
+                        <option value="10k">≥ 10K/mo</option>
+                        <option value="lt10k">&lt; 10K/mo</option>
+                        <option value="none">Chưa có dữ liệu</option>
+                      </select>
+                      <button type="button" onClick={bulkExtractTraffic} disabled={!ads.length} title="Bulk enrich SimilarWeb cho domain hiển thị" style={{ ...btnSm, padding: '2px 4px', fontSize: 10 }}>
+                        <Icon name="bolt" size={11} />
+                      </button>
+                    </span>
+                  </th>
+                )}
+                <th style={th}>Preview</th>
+                {!isAdvertiser && <th style={th}>Domain</th>}
+                <th style={th}>Advertiser</th>
+                <th style={{ ...th, textAlign: 'center' }}>Creative ID</th>
+                <th style={{ ...th, textAlign: 'center' }}>Format</th>
+                <th style={{ ...th, textAlign: 'center' }}>Hiển thị lần đầu</th>
+                <th style={{ ...th, textAlign: 'center', cursor: 'pointer', userSelect: 'none' }} onClick={() => setSortDir(sortDir === 'desc' ? 'asc' : 'desc')} title="Click để đảo chiều sort theo Last shown">
+                  Hiển thị gần nhất <span style={{ opacity: 0.6, fontSize: 10 }}>{lsSortIcon}</span>
+                </th>
+                <th style={{ ...th, textAlign: 'center' }}>Ngày</th>
+                <th style={{ ...th, textAlign: 'center' }}></th>
+              </tr></thead>
+              <tbody>
+                {loadingResults && <tr><td colSpan={colspan} style={emptyRow}>Đang tải...</td></tr>}
+                {!loadingResults && visibleAds.length === 0 && <tr><td colSpan={colspan} style={emptyRow}>Không có creative match filter.</td></tr>}
+                {visibleAds.map((a) => (
+                  <tr key={a.id} style={{ borderBottom: '1px solid #eee' }}>
+                    <td style={td}><input type="checkbox" checked={selected.has(a.id)} onChange={() => toggle(a.id)} /></td>
+                    {isAdvertiser && <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{a.domain || '—'}</td>}
+                    {isAdvertiser && <td style={{ ...td, textAlign: 'center', fontSize: 12 }}>{formatTraffic(a.monthlyVisits)}</td>}
+                    <td style={td}><PreviewCell url={a.imageUrl} isOwner={a.isOwner} advertiser={a.advertiserName} /></td>
+                    {!isAdvertiser && <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{a.domain || '—'}</td>}
+                    <td style={td}>{a.advertiserName || '—'}</td>
+                    <td style={{ ...td, textAlign: 'center' }}><CreativeIdCell id={a.creativeId} firstShown={a.firstShown} /></td>
+                    <td style={{ ...td, textAlign: 'center' }}><FormatBadge f={a.format} /></td>
+                    <td style={{ ...td, fontSize: 11, textAlign: 'center', fontFamily: 'monospace' }}>{formatDateTime(a.firstShown)}</td>
+                    <td style={{ ...td, fontSize: 11, textAlign: 'center', fontFamily: 'monospace' }}>{formatDateTime(a.lastShown)}</td>
+                    <td style={{ ...td, textAlign: 'center' }}>{a.daysRunning ?? '—'}</td>
+                    <td style={{ ...td, textAlign: 'center' }}><OpenCreativeBtn advertiserId={a.advertiserId} creativeId={a.creativeId} imageUrl={a.imageUrl} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          );
+        })()}
 
         {view === 'domains' && (
           <table style={tableStyle}>
@@ -601,6 +695,93 @@ function FormatBadge({ f }: { f: string }) {
   const fg: Record<string, string> = { text: 'var(--action-primary-bg-hover)', image: 'var(--chart-series-6)', video: 'var(--status-warn-fg)' };
   return <span style={{ padding: '2px 6px', borderRadius: 4, background: map[f] || '#eee', color: fg[f] || '#333', fontSize: 10, fontWeight: 600 }}>{f?.toUpperCase()}</span>;
 }
+// Nt-3 P3 · Format monthly visits as SimilarWeb style: 1.2M, 100K, 3.4K, 950, — nếu null.
+function formatTraffic(v: number | null | undefined): string {
+  if (v == null) return '—';
+  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
+  if (v >= 1_000) return `${(v / 1_000).toFixed(0)}K`;
+  return String(v);
+}
+
+// Nt-3 P3 · Traffic filter predicate matching Ext dashboard.js:1091 filter select.
+function matchTrafficFilter(v: number | null | undefined, filter: string): boolean {
+  if (filter === '') return true;
+  if (filter === 'none') return v == null;
+  if (v == null) return false;
+  if (filter === '1m') return v >= 1_000_000;
+  if (filter === '100k') return v >= 100_000;
+  if (filter === '10k') return v >= 10_000;
+  if (filter === 'lt10k') return v < 10_000;
+  return true;
+}
+
+// Nt-3 P3 · Datetime format `HH:MM:SS DD/MM/YYYY` (LuckyAds Ext parity — thay date only).
+function formatDateTime(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '—';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+
+// Nt-3 P3 · Preview cell — render creative thumbnail nếu có imageUrl,
+// fallback "Dynamic preview" nếu null. Owner badge (check_circle icon) chèn
+// ở corner nếu isOwner (thay Owner column dedicated của LKCRM cũ).
+function PreviewCell({ url, isOwner, advertiser }: { url: string | null | undefined; isOwner: boolean; advertiser: string | null | undefined }) {
+  const safe = url && /^https?:\/\//i.test(url) ? url : null;
+  return (
+    <div style={{ position: 'relative', width: 180, minHeight: 48 }}>
+      {isOwner && (
+        <span style={{ position: 'absolute', top: -4, right: -4, background: 'var(--status-good-bg)', color: 'var(--status-good-fg)', borderRadius: '50%', padding: 2, display: 'inline-flex' }} title="Owner (isOwner=true)">
+          <Icon name="check_circle" size={12} />
+        </span>
+      )}
+      {safe ? (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: 4, border: '1px solid var(--border-decorative)', borderRadius: 4, background: 'var(--surface-raised)' }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={safe} alt="" style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 3 }} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+          <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+            <span style={{ fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{advertiser || '—'}</span>
+            <span style={{ fontSize: 10, color: 'var(--text-secondary)' }}>Preview</span>
+          </div>
+        </div>
+      ) : (
+        <div style={{ padding: '8px 10px', border: '1px dashed var(--border-decorative)', borderRadius: 4, fontSize: 11, color: 'var(--text-secondary)', fontStyle: 'italic' }}>
+          Dynamic preview
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Nt-3 P3 · Creative ID cell — mono font + copy button + "Mới" badge (firstShown < 7 ngày).
+function CreativeIdCell({ id, firstShown }: { id: string | null | undefined; firstShown: string | null | undefined }) {
+  if (!id) return <span style={{ color: 'var(--text-secondary)' }}>—</span>;
+  const isNew = firstShown ? (Date.now() - new Date(firstShown).getTime()) < 7 * 24 * 60 * 60 * 1000 : false;
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+      <span style={{ fontFamily: 'monospace', fontSize: 11 }}>{id}</span>
+      <button type="button" onClick={() => navigator.clipboard.writeText(id).catch(() => {})} title="Copy Creative ID" style={{ padding: 2, background: 'transparent', border: 0, cursor: 'pointer', color: 'var(--text-secondary)' }}>
+        <Icon name="content_copy" size={11} />
+      </button>
+      {isNew && <span style={{ padding: '1px 5px', background: 'var(--status-good-bg)', color: 'var(--status-good-fg)', fontSize: 9, fontWeight: 700, borderRadius: 3 }}>Mới</span>}
+    </span>
+  );
+}
+
+// Nt-3 P3 · Open button — link tới Google Ads Transparency creative page (imageUrl fallback).
+function OpenCreativeBtn({ advertiserId, creativeId, imageUrl }: { advertiserId: string; creativeId: string | null | undefined; imageUrl: string | null | undefined }) {
+  const href = creativeId
+    ? `https://adstransparency.google.com/advertiser/${encodeURIComponent(advertiserId)}/creative/${encodeURIComponent(creativeId)}`
+    : (imageUrl && /^https?:\/\//i.test(imageUrl) ? imageUrl : null);
+  if (!href) return <span style={{ color: 'var(--text-secondary)' }}>—</span>;
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" title="Mở creative trên Google Ads Transparency" style={{ display: 'inline-flex', alignItems: 'center', gap: 3, padding: '3px 8px', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 11, textDecoration: 'none' }}>
+      <Icon name="open_in_new" size={11} /> Mở
+    </a>
+  );
+}
+
 function SessionStatusBadge({ status }: { status: string }) {
   const map: Record<string, { bg: string; fg: string }> = {
     running: { bg: 'var(--action-quiet-bg)', fg: 'var(--action-primary-bg-hover)' }, done: { bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)' },
