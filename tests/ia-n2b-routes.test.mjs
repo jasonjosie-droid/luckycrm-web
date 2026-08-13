@@ -8,8 +8,12 @@
 //         không /dashboard). Đột biến 2 chiều mẫu trong docstring EXECUTOR.
 //   (b) /anomalies/page.tsx render "Removed in IA v2" + nút Open Alerts trỏ /alerts
 //       — KHÔNG là 404 câm · KHÔNG throw notFound()
-//   (c) /ai/page.tsx KHÔNG là redirect (tab AI do N8 dựng — luật 22 cấm redirect
-//       trước khi đích sống)
+//   (c) /ai/page.tsx là REDIRECT tới /analytics-hub/ai — CẬP NHẬT SAU N8 SHIP
+//       (13/08). Nội dung "chờ N8 dựng" của N2b đã đóng vòng ở N8 V3 (khối N8
+//       cook /analytics-hub/ai/page.tsx trước, rồi redirect /ai ở cuối). Guard
+//       này chuyển sang kiểm redirect đúng đích; chi tiết đầy đủ ở
+//       tests/ia-n8-finance-surface.test.mjs (f). Giữ ở đây một assertion tối
+//       thiểu để N2b không kêu oan trên hành vi mới của cùng file.
 //   (d) 5 dead-link (§2.1b-a) KHÔNG có page.tsx thật (control: /dashboard tồn tại)
 //   (e) route trong danh sách "GIỮ" đều còn page.tsx
 //       (/tasks · /alerts · /search · /treasury/fund)
@@ -119,26 +123,22 @@ assert(
   '/anomalies KHÔNG còn prisma.anomaly* (UI đã đổi, lib giữ nguyên)',
 );
 
-// ─── (c) /ai/page.tsx KHÔNG là redirect ───────────────────────────────────
-console.log('\n▪ (c) /ai/page.tsx KHÔNG là redirect (chờ N8)');
+// ─── (c) /ai/page.tsx là REDIRECT tới /analytics-hub/ai (SAU N8) ─────────
+console.log('\n▪ (c) /ai/page.tsx redirect tới /analytics-hub/ai (chuyển giao N8 V3)');
 
 const aiSrc = readFileSync(AI_PAGE, 'utf8');
 const aiCode = stripComments(aiSrc);
 
-// KHÔNG có redirect call (đột biến ca SAI: `redirect('/analytics-hub')` → ĐỎ)
+// Đích duy nhất chấp nhận: '/analytics-hub/ai' (D14). Đột biến đổi đích khác →
+// N8 guard (f) bắt chính xác; đây chỉ giữ contract tối thiểu cho N2b.
 assert(
-  !/\bredirect\s*\(/.test(aiCode),
-  '/ai/page.tsx KHÔNG gọi redirect() (tab AI do N8 dựng — luật 22)',
+  /redirect\(\s*['"]\/analytics-hub\/ai['"]\s*\)/.test(aiCode),
+  "/ai/page.tsx gọi redirect('/analytics-hub/ai') — D14 tab AI thứ 8",
 );
-// KHÔNG import redirect từ next/navigation
+// KHÔNG còn prisma query (nội dung đã bê sang analytics-hub/ai/ ở N8 V2)
 assert(
-  !/import\s*\{[^}]*\bredirect\b[^}]*\}\s*from\s*['"]next\/navigation['"]/.test(aiCode),
-  '/ai/page.tsx KHÔNG import redirect từ next/navigation',
-);
-// Vẫn có nội dung cũ (AiInsight query) — chứng minh file KHÔNG bị rút gọn
-assert(
-  /prisma\.aiInsight/.test(aiCode),
-  '/ai/page.tsx giữ nội dung cũ (prisma.aiInsight.findMany còn nguyên)',
+  !/prisma\./.test(aiCode),
+  '/ai/page.tsx KHÔNG còn prisma query (nội dung ở /analytics-hub/ai/)',
 );
 
 // ─── (d) 5 dead-link không có page.tsx thật ──────────────────────────────

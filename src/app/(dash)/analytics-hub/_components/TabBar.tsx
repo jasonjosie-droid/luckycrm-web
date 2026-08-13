@@ -24,6 +24,7 @@ const TABS: readonly Tab[] = [
   { slug: 'budget-ring',  href: '/analytics-hub/budget-ring',  label: 'Budget Ring' },
   { slug: 'expense',      href: '/analytics-hub/expense',      label: 'Expense' },
   { slug: 'top-projects', href: '/analytics-hub/top-projects', label: 'Top Projects' },
+  { slug: 'ai',           href: '/analytics-hub/ai',           label: 'AI' },
 ] as const;
 
 export default function TabBar({ leaderOrAbove: _leaderOrAbove = false }: { leaderOrAbove?: boolean }) {
