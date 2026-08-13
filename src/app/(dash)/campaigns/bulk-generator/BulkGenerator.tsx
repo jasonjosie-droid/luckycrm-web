@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Icon } from '@/components/shell/icons';
+import { LogConsole, LEVEL_SLUG, makeAddLog, type LogEntry } from '@/lib/log-console';
 
 type SiteData = {
   brand?: string;
@@ -194,7 +196,7 @@ export default function BulkGenerator() {
   const [generating, setGenerating] = useState(false);
   const [parseProgress, setParseProgress] = useState({ done: 0, total: 0 });
   const [genProgress, setGenProgress] = useState({ done: 0, total: 0 });
-  const [logs, setLogs] = useState<string[]>([]);
+  const [logs, setLogs] = useState<LogEntry[]>([]);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [downloadName, setDownloadName] = useState<string>('bulkCampaign.zip');
 
@@ -205,6 +207,34 @@ export default function BulkGenerator() {
 
   const abortRef = useRef<AbortController | null>(null);
   const autoDownloadRef = useRef<HTMLAnchorElement | null>(null);
+  const paramConsumedRef = useRef(false);
+
+  const searchParams = useSearchParams();
+
+  // V5 · Nt-4 · Cross-link ?domains= handling. 4 caller (AdsScanner/AffiliatePrograms/SpyHub/
+  // TrafficAnalysis) gửi ?domains=<newline-joined> khi user click Bulk Campaign — trước Nt-4
+  // BulkGenerator không đọc, gãy handoff. Auto-add rows on mount, không cần user paste lại.
+  useEffect(() => {
+    if (paramConsumedRef.current) return;
+    const raw = searchParams?.get('domains');
+    if (!raw) return;
+    paramConsumedRef.current = true;
+    const lines = raw.split(/[\r\n,;]+/).map((s) => s.trim()).filter(Boolean);
+    if (!lines.length) return;
+    setRows((prev) => {
+      const existing = new Set(prev.map((r) => r.domain));
+      const newRows = lines
+        .filter((d) => !existing.has(d))
+        .map<DomainRow>((d) => ({
+          id: Math.random().toString(36).slice(2, 10),
+          domain: d,
+          status: 'idle',
+          selected: true,
+          override: {},
+        }));
+      return [...prev, ...newRows];
+    });
+  }, [searchParams]);
 
   useEffect(() => {
     const cfg = loadConfig<Record<string, unknown>>();
@@ -255,7 +285,7 @@ export default function BulkGenerator() {
     }
   }, [downloadUrl, autoDownload]);
 
-  const addLog = (m: string) => setLogs((p) => [...p.slice(-199), `${new Date().toLocaleTimeString()} ${m}`]);
+  const addLog = makeAddLog(setLogs, 200);
 
   const selectedCount = rows.filter((r) => r.selected).length;
   const errorCount = rows.filter((r) => r.status === 'error').length;
@@ -296,13 +326,13 @@ export default function BulkGenerator() {
 
   async function parseSelected() {
     const targets = rows.filter((r) => r.selected);
-    if (!targets.length) { addLog('Chưa chọn domain nào để parse.'); return; }
+    if (!targets.length) { addLog('run', 'Chưa chọn domain nào để parse.'); return; }
     setParsing(true);
     setParseProgress({ done: 0, total: targets.length });
     abortRef.current = new AbortController();
-    addLog(`[run] Parse ${targets.length} domain...`);
+    addLog('run', `Parse ${targets.length} domain...`);
     for (let i = 0; i < targets.length; i++) {
-      if (abortRef.current.signal.aborted) { addLog('[stop] Đã dừng parse.'); break; }
+      if (abortRef.current.signal.aborted) { addLog('stop', 'Đã dừng parse.'); break; }
       const t = targets[i];
       setRows((p) => p.map((r) => (r.id === t.id ? { ...r, status: 'parsing' as RowStatus } : r)));
       try {
@@ -321,10 +351,10 @@ export default function BulkGenerator() {
             refLink: data.site?.refLink,
             finalUrl: data.site?.finalUrl || data.site?.url,
           } : r)));
-          addLog(`[ok] ${t.domain} — brand=${data.site?.brand || '?'}, sitelinks=${data.site?.sitelinks?.length ?? 0}`);
+          addLog('ok', `${t.domain} — brand=${data.site?.brand || '?'}, sitelinks=${data.site?.sitelinks?.length ?? 0}`);
         } else {
           setRows((p) => p.map((r) => (r.id === t.id ? { ...r, status: 'error' as RowStatus, error: data.error } : r)));
-          addLog(`[err] ${t.domain}: ${data.error}`);
+          addLog('err', `${t.domain}: ${data.error}`);
         }
       } catch (err) {
         const msg = (err as Error).message;
@@ -341,13 +371,13 @@ export default function BulkGenerator() {
     const targets = overrideIds
       ? rows.filter((r) => overrideIds.includes(r.id))
       : rows.filter((r) => r.selected);
-    if (!targets.length) { addLog('Chưa chọn domain nào để generate.'); return; }
+    if (!targets.length) { addLog('run', 'Chưa chọn domain nào để generate.'); return; }
     setGenerating(true);
     setGenProgress({ done: 0, total: targets.length });
     setDownloadUrl(null);
     abortRef.current = new AbortController();
     setRows((p) => p.map((r) => (targets.some((t) => t.id === r.id) ? { ...r, status: 'generating' as RowStatus, error: undefined } : r)));
-    addLog(`[run] Generate ${targets.length} domain qua ${model}...`);
+    addLog('run', `Generate ${targets.length} domain qua ${model}...`);
 
     // Build per-domain override map từ row.override
     const perDomainOverride: Record<string, RowOverride & { devices?: string }> = {};
@@ -396,7 +426,25 @@ export default function BulkGenerator() {
         }),
         signal: abortRef.current.signal,
       });
-      if (!res.ok || !res.body) { addLog(`HTTP ${res.status}`); setGenerating(false); return; }
+      if (res.status === 409) {
+        let body: { offerName?: string; reason?: string; blockedDomains?: string[] } = {};
+        try { body = await res.json(); } catch { /* body malformed — fall back to whole batch */ }
+        const offerName = body.offerName ?? 'unknown offer';
+        const reason = body.reason ?? 'blacklisted';
+        const blockedList = Array.isArray(body.blockedDomains) && body.blockedDomains.length
+          ? body.blockedDomains
+          : targets.map((t) => t.domain);
+        const blockedSet = new Set(blockedList.map((d) => d.toLowerCase()));
+        setRows((p) => p.map((row) => (
+          blockedSet.has(row.domain.toLowerCase())
+            ? { ...row, status: 'error' as RowStatus, error: `Domain belongs to blacklisted offer: ${offerName} · reason: ${reason}` }
+            : row
+        )));
+        addLog('err', `409 · ${blockedList.length} domain blocked by blacklisted offer "${offerName}"`);
+        setGenerating(false);
+        return;
+      }
+      if (!res.ok || !res.body) { addLog('err', `HTTP ${res.status}`); setGenerating(false); return; }
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
@@ -413,14 +461,14 @@ export default function BulkGenerator() {
       }
     } catch (err) {
       const msg = (err as Error).message;
-      if (msg !== 'The operation was aborted.') addLog(`Error: ${msg}`);
+      if (msg !== 'The operation was aborted.') addLog('err', `Error: ${msg}`);
     } finally {
       setGenerating(false);
     }
   }
 
   function handleSseEvent(ev: { type: string; [k: string]: unknown }) {
-    if (ev.type === 'status') addLog(String(ev.message || ''));
+    if (ev.type === 'status') addLog('run', String(ev.message || ''));
     else if (ev.type === 'progress') setGenProgress({ done: Number(ev.done) || 0, total: Number(ev.total) || 0 });
     else if (ev.type === 'generated') {
       const domain = String(ev.domain || '');
@@ -435,13 +483,13 @@ export default function BulkGenerator() {
         refLink: typeof ev.refLink === 'string' ? ev.refLink : r.refLink,
         finalUrl: typeof ev.finalUrl === 'string' ? ev.finalUrl : r.finalUrl,
       } : r)));
-      addLog(`[ok] ${ev.filename} (${(Number(ev.size) / 1024).toFixed(1)} KB) — ${evCounts?.headlines || 0}H · ${evCounts?.descriptions || 0}D · ${evCounts?.callouts || 0}C · ${evCounts?.keywords || 0}K`);
+      addLog('ok', `${ev.filename} (${(Number(ev.size) / 1024).toFixed(1)} KB) — ${evCounts?.headlines || 0}H · ${evCounts?.descriptions || 0}D · ${evCounts?.callouts || 0}C · ${evCounts?.keywords || 0}K`);
     } else if (ev.type === 'failed') {
       const domain = String(ev.domain || '');
       setRows((p) => p.map((r) => (r.domain === domain ? { ...r, status: 'error', error: String(ev.error || '') } : r)));
-      addLog(`[err] ${ev.domain}: ${ev.error}`);
+      addLog('err', `${ev.domain}: ${ev.error}`);
     } else if (ev.type === 'done') {
-      addLog(`Done. Zipped: ${ev.zipped}${ev.zipError ? ` (${ev.zipError})` : ''}`);
+      addLog('ok', `Done. Zipped: ${ev.zipped}${ev.zipError ? ` (${ev.zipError})` : ''}`);
       if (ev.zipped && typeof ev.zipBase64 === 'string' && typeof ev.zipName === 'string') {
         const bin = atob(ev.zipBase64);
         const bytes = new Uint8Array(bin.length);
@@ -450,19 +498,19 @@ export default function BulkGenerator() {
         setDownloadUrl(url);
         setDownloadName(ev.zipName);
       }
-    } else if (ev.type === 'error') addLog(`ERROR: ${ev.message}`);
+    } else if (ev.type === 'error') addLog('err', `ERROR: ${ev.message}`);
   }
 
   function cancel() {
     abortRef.current?.abort();
     setParsing(false);
     setGenerating(false);
-    addLog('[stop] Đã dừng.');
+    addLog('stop', 'Đã dừng.');
   }
 
   function regenerateErrors() {
     const errorIds = rows.filter((r) => r.status === 'error').map((r) => r.id);
-    if (!errorIds.length) { addLog('Không có domain lỗi để retry.'); return; }
+    if (!errorIds.length) { addLog('run', 'Không có domain lỗi để retry.'); return; }
     void generateSelected(errorIds);
   }
 
@@ -490,7 +538,7 @@ export default function BulkGenerator() {
           refLink: data.site?.refLink,
           finalUrl: data.site?.finalUrl || data.site?.url,
         } : r)));
-        addLog(`[ok] Parse ${t.domain}: brand=${data.site?.brand || '?'}`);
+        addLog('ok', `Parse ${t.domain}: brand=${data.site?.brand || '?'}`);
       } else {
         setRows((p) => p.map((r) => (r.id === rowId ? { ...r, status: 'error' as RowStatus, error: data.error } : r)));
       }
@@ -521,8 +569,8 @@ export default function BulkGenerator() {
   return (
     <div style={pageWrap}>
       <div style={topRow}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8 }}><Icon name="target" size={22} /> Bulk Campaign Generator</h1>
-        <span style={muted}>Port từ LuckyAds — 5 template × 29 currency × AI · Yêu cầu Gemini/OpenAI key (Settings → AI Keys)</span>
+        <h1 className="text-2xl font-bold inline-flex items-center gap-2" style={{ margin: 0 }}><Icon name="layers" size={22} /> Bulk Campaign Generator</h1>
+        <span className="muted text-sm">Port từ LuckyAds — 5 template × 29 currency × AI · Yêu cầu Gemini/OpenAI key (Settings → AI Keys)</span>
       </div>
 
       <div style={panel}>
@@ -637,17 +685,17 @@ export default function BulkGenerator() {
         </span>
         <span style={{ flex: 1 }} />
         <button type="button" onClick={parseSelected} disabled={parsing || generating || !selectedCount} style={btnInline(btn)}><Icon name="search" size={14} /> Parse site</button>
-        <button type="button" onClick={() => generateSelected()} disabled={parsing || generating || !selectedCount} style={btnInline(btnPrimary)}><Icon name="smart_toy" size={14} /> Tạo content AI</button>
+        <button type="button" onClick={() => generateSelected()} disabled={parsing || generating || !selectedCount} style={btnInline(btnPrimary)}><Icon name="auto_awesome" size={14} /> Tạo content AI</button>
         {(parsing || generating) && <button type="button" onClick={cancel} style={btnInline(btnDanger)}><Icon name="stop" size={14} /> Dừng</button>}
         <button type="button" onClick={regenerateErrors} disabled={parsing || generating || !errorCount} style={btnInline(btn)}><Icon name="refresh" size={14} /> Tạo lại lỗi ({errorCount})</button>
         <button type="button" onClick={removeSelected} disabled={!selectedCount} style={btnDanger}>Xóa đã chọn</button>
         {downloadUrl && (
-          <a ref={autoDownloadRef} href={downloadUrl} download={downloadName} style={{ ...btnPrimary, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="download" size={14} /> Tải zip ({downloadName})</a>
+          <a ref={autoDownloadRef} href={downloadUrl} download={downloadName} style={{ ...btnPrimary, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="inventory_2" size={14} /> Tải zip ({downloadName})</a>
         )}
       </div>
 
       {parsing && <ProgressBar label="Đang parse site..." done={parseProgress.done} total={parseProgress.total} color="var(--badge-warn-bg)" />}
-      {generating && <ProgressBar label="Đang tạo content AI..." done={genProgress.done} total={genProgress.total} color="var(--action-primary-bg)" iconName="smart_toy" />}
+      {generating && <ProgressBar label="Đang tạo content AI..." done={genProgress.done} total={genProgress.total} color="var(--action-primary-bg)" iconName="auto_awesome" />}
 
       <div style={panel}>
         <div style={sectionTitle}>Danh sách domain ({rows.length})</div>
@@ -692,10 +740,7 @@ export default function BulkGenerator() {
 
       <div style={panel}>
         <div style={sectionTitle}>Log</div>
-        <div style={{ background: 'var(--surface-console)', color: 'var(--text-on-console)', padding: 12, fontFamily: 'monospace', fontSize: 11, height: 260, overflow: 'auto', borderRadius: 6 }}>
-          {logs.length === 0 && <div style={{ color: 'var(--text-secondary)' }}>Chưa có log.</div>}
-          {logs.map((l, i) => <div key={i}>{l}</div>)}
-        </div>
+        <LogConsole logs={logs} height={260} />
       </div>
 
       {editingRow && (
@@ -727,7 +772,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function ProgressBar({ label, done, total, color, iconName }: { label: string; done: number; total: number; color: string; iconName?: 'smart_toy' | 'search' }) {
+function ProgressBar({ label, done, total, color, iconName }: { label: string; done: number; total: number; color: string; iconName?: 'auto_awesome' | 'search' }) {
   const pct = total ? Math.round((done / total) * 100) : 0;
   return (
     <div style={panel}>
@@ -742,13 +787,13 @@ function ProgressBar({ label, done, total, color, iconName }: { label: string; d
   );
 }
 
-type StatusIcon = 'search' | 'article' | 'smart_toy' | 'check_circle' | 'cancel' | null;
+type StatusIcon = 'search' | 'article' | 'auto_awesome' | 'check_circle' | 'cancel' | null;
 function StatusBadge({ status, error }: { status: RowStatus; error?: string }) {
   const map: Record<RowStatus, { label: string; bg: string; fg: string; icon: StatusIcon }> = {
     idle:       { label: 'Chờ',        bg: 'var(--surface-raised)',   fg: 'var(--text-primary)',      icon: null },
     parsing:    { label: 'Parsing',    bg: 'var(--status-warn-bg)',   fg: 'var(--status-warn-fg)',    icon: 'search' },
     parsed:     { label: 'Parsed',     bg: 'var(--status-good-bg)',   fg: 'var(--status-good-fg)',    icon: 'article' },
-    generating: { label: 'Generating', bg: 'var(--action-quiet-bg)',  fg: 'var(--action-quiet-fg)',   icon: 'smart_toy' },
+    generating: { label: 'Generating', bg: 'var(--action-quiet-bg)',  fg: 'var(--action-quiet-fg)',   icon: 'auto_awesome' },
     done:       { label: 'Done',       bg: 'var(--status-good-bg)',   fg: 'var(--status-good-fg)',    icon: 'check_circle' },
     error:      { label: 'Error',      bg: 'var(--status-bad-bg)',    fg: 'var(--status-bad-fg)',     icon: 'cancel' },
   };
