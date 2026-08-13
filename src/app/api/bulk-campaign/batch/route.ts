@@ -11,6 +11,7 @@ import { submitGeminiBatch, pollGeminiBatch, geminiBatchItem } from '@/lib/ai/ba
 import { buildCampaignPrompt } from '@/lib/bulk-campaign/prompts';
 import { normalizeCampaignType, FORMAT_LIMITS, TYPE_DEFAULTS, type CampaignFormat } from '@/lib/bulk-campaign/templates';
 import { parseSite } from '@/lib/bulk-campaign/site-parser';
+import { checkBlacklistedDomains } from '@/lib/offers/blacklist-check';
 import { prisma } from '@/lib/db';
 import { Prisma } from '@prisma/client';
 
@@ -34,6 +35,27 @@ export async function POST(req: Request) {
   const body = await req.json();
   const domains: string[] = Array.isArray(body?.domains) ? body.domains : [];
   if (!domains.length) return NextResponse.json({ ok: false, error: 'missing domains' }, { status: 400 });
+
+  // IA/N4a · CHẶN blacklist TRƯỚC khi parse + submit Gemini batch (tránh
+  // upstream cost). Cùng shape 409 với parse-site + generate — client Nt-4 mock
+  // đã đọc `offerName + reason + blockedDomains`. Session không null vì
+  // checkCrawlApiRole đã pass.
+  if (session) {
+    const hits = await checkBlacklistedDomains(session, domains);
+    if (hits.length) {
+      const first = hits[0];
+      return NextResponse.json(
+        {
+          ok: false,
+          error: 'blacklisted',
+          offerName: first.offerName,
+          reason: first.reason,
+          blockedDomains: hits.map((h) => h.domain),
+        },
+        { status: 409 },
+      );
+    }
+  }
 
   const model = body.model || 'gemini-2.5-flash';
   const apiKey = body.geminiApiKey || process.env.GEMINI_API_KEY;

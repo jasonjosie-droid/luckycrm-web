@@ -33,6 +33,7 @@ import { AdsTab } from './_components/AdsTab';
 import { CommissionTab } from './_components/CommissionTab';
 import { CashflowTab } from './_components/CashflowTab';
 import { HistoryTab } from './_components/HistoryTab';
+import { BlacklistButton } from './_components/BlacklistButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -110,8 +111,14 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
   });
   if (!offerRaw) notFound();
 
-  // Mask MEMBER (dùng CÙNG helper N1a — 1 nguồn).
-  const showMoney = await hasWsRole(session, 'LEADER');
+  // IA/N4a · TÁCH ý định (feedback-role-borrowing-antipattern): showMoney =
+  // che tiền cho MEMBER; canManageOffer = quyền hành động nghiệp vụ trên offer
+  // (blacklist/un-blacklist). LKCRM hiện đồng nhất cả 2 ở role LEADER — 1 lần
+  // gọi `hasWsRole`, 2 alias intent riêng để không "mượn vai trò" nếu ngày mai
+  // Permission Console v2 tách granularity per-metric vs per-action.
+  const isLeader = await hasWsRole(session, 'LEADER');
+  const showMoney = isLeader;         // che tiền (mask MEMBER · dùng CÙNG helper N1a)
+  const canManageOffer = isLeader;    // quyền hành động nghiệp vụ (blacklist v1)
   const offer = maskOfferForMember(offerRaw, showMoney);
 
   // Ref filter (dùng cho tab cockpit).
@@ -150,6 +157,14 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
             )}
           </div>
         </div>
+        {/* IA/N4a · Nút blacklist gate `canManageOffer` (KHÔNG mượn showMoney). */}
+        {canManageOffer && (
+          <BlacklistButton
+            offerId={offerId}
+            currentStatus={offer.status || 'ACTIVE'}
+            offerName={offer.offerName || `Offer #${offerId}`}
+          />
+        )}
       </header>
 
       {/* TAB BAR — thứ tự phải KHỚP mảng TABS whitelist */}

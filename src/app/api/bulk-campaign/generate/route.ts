@@ -7,6 +7,7 @@ import { checkFeatureApi } from '@/lib/entitlements';
 import { checkCrawlApiRole } from '@/lib/access/crawler-gate';
 import { sseResponse } from '@/lib/sse';
 import { generateForDomain, type GenerateDomainOpts } from '@/lib/bulk-campaign/generator';
+import { checkBlacklistedDomains } from '@/lib/offers/blacklist-check';
 import JSZip from 'jszip';
 
 export const runtime = 'nodejs';
@@ -23,6 +24,27 @@ export async function POST(req: Request) {
   const body = await req.json();
   const domains: string[] = Array.isArray(body?.domains) ? body.domains : [];
   if (!domains.length) return new Response(JSON.stringify({ ok: false, error: 'missing domains' }), { status: 400 });
+
+  // IA/N4a · CHẶN blacklist TRƯỚC khi mở SSE stream — nếu 1 domain trong batch
+  // thuộc offer BLACKLISTED workspace, trả 409 luôn với offerName + reason của
+  // hit ĐẦU + blockedDomains (client dùng để đánh dấu per-row). Không silent
+  // skip. Session không null vì checkCrawlApiRole đã pass.
+  if (session) {
+    const hits = await checkBlacklistedDomains(session, domains);
+    if (hits.length) {
+      const first = hits[0];
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          error: 'blacklisted',
+          offerName: first.offerName,
+          reason: first.reason,
+          blockedDomains: hits.map((h) => h.domain),
+        }),
+        { status: 409, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+  }
 
   const perDomainOverride = (body.perDomainOverride && typeof body.perDomainOverride === 'object')
     ? body.perDomainOverride as Record<string, { type?: string; budget?: string; location?: string; exclusion?: string; devices?: string }>

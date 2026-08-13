@@ -10,17 +10,25 @@
 export { PARENT_NOTE } from './parent-note.mjs';
 
 /**
- * Trạng thái AffiliateOffer hiện được PATCH chấp nhận. N4a sẽ mở rộng thêm
- * 'BLACKLISTED'; hiện chỉ chấp nhận giá trị đang có trong DB.
+ * Trạng thái AffiliateOffer hiện được PATCH chấp nhận. IA/N4a (2026-08-14) thêm
+ * 'BLACKLISTED' — offer bị dừng vĩnh viễn vì lý do nghiệp vụ (fraud domain,
+ * chargeback, vi phạm chính sách affiliate…). Bulk-generator chặn không cho
+ * tạo campaign trên domain thuộc offer BLACKLISTED (server-side, 409).
  *
- * Không dùng enum Postgres — schema.prisma:1165 khai `status String @default("ACTIVE")`
+ * Không dùng enum Postgres — schema.prisma khai `status String @default("ACTIVE")`
  * để giữ cửa cho backfill/legacy value. Validate ở tầng API.
  */
-export const OFFER_STATUSES = ['ACTIVE', 'PAUSED', 'DISABLED'] as const;
+export const OFFER_STATUSES = ['ACTIVE', 'PAUSED', 'DISABLED', 'BLACKLISTED'] as const;
 export type OfferStatus = (typeof OFFER_STATUSES)[number];
 export function isOfferStatus(v: unknown): v is OfferStatus {
   return typeof v === 'string' && (OFFER_STATUSES as readonly string[]).includes(v);
 }
+
+// IA/N4a: chuyển status → 'BLACKLISTED' yêu cầu `reason` (ghi vào notes có
+// timestamp, không cột mới — spec §6 V1). Un-blacklist (BLACKLISTED → khác)
+// KHÔNG yêu cầu reason (rollback thao tác quản trị).
+export const BLACKLIST_REASON_MIN_LEN = 3;
+export const BLACKLIST_REASON_MAX_LEN = 200;
 
 /**
  * Field TIỀN của AffiliateOffer bị mask cho MEMBER (RBAC-3 default per

@@ -4,7 +4,12 @@ import { requireSession, hasWsRole } from '@/lib/auth';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { visibleEmployeesFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
-import { isOfferStatus } from '@/lib/offers/constants';
+import {
+  isOfferStatus,
+  BLACKLIST_REASON_MIN_LEN,
+  BLACKLIST_REASON_MAX_LEN,
+} from '@/lib/offers/constants';
+import { dispatchAlertTelegram } from '@/lib/telegram';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -56,6 +61,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       id: true,
       workspaceId: true,
       projectCode: true,
+      offerName: true,
+      landingDomain: true,
+      status: true,
+      notes: true,
     },
   });
   if (!existing) {
@@ -108,7 +117,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     }
   }
 
-  // status — validate ∈ OFFER_STATUSES.
+  // status — validate ∈ OFFER_STATUSES. IA/N4a: 'BLACKLISTED' yêu cầu `reason`
+  // (min 3 · max 200 ký tự). Reason ghép vào `notes` có timestamp — không cột
+  // mới (spec §6 V1). Un-blacklist KHÔNG yêu cầu reason.
+  let blacklistTransition: { reason: string } | null = null;
   if ((body as { status?: unknown }).status !== undefined) {
     const raw = (body as { status?: unknown }).status;
     if (!isOfferStatus(raw)) {
@@ -116,6 +128,22 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         { ok: false, error: 'invalid-status' },
         { status: 400 },
       );
+    }
+    const goingToBlacklist = raw === 'BLACKLISTED' && existing.status !== 'BLACKLISTED';
+    if (goingToBlacklist) {
+      const rawReason = (body as { reason?: unknown }).reason;
+      const reason = typeof rawReason === 'string' ? rawReason.trim() : '';
+      if (reason.length < BLACKLIST_REASON_MIN_LEN || reason.length > BLACKLIST_REASON_MAX_LEN) {
+        return NextResponse.json(
+          { ok: false, error: 'blacklist-reason-required', message: `Cần lý do ${BLACKLIST_REASON_MIN_LEN}-${BLACKLIST_REASON_MAX_LEN} ký tự` },
+          { status: 400 },
+        );
+      }
+      blacklistTransition = { reason };
+      // Ghép reason vào notes có timestamp — pattern append, KHÔNG đè.
+      const stamp = new Date().toISOString().slice(0, 10);
+      const line = `[${stamp}] BLACKLIST: ${reason}`;
+      data.notes = existing.notes ? `${existing.notes}\n${line}` : line;
     }
     data.status = raw;
   }
@@ -133,9 +161,22 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       action: 'OFFER.UPDATE',
       target: 'offer',
       targetId: updated.id,
-      meta: { changed: Object.keys(data) },
+      meta: { changed: Object.keys(data), ...(blacklistTransition ? { blacklistReason: blacklistTransition.reason } : {}) },
       ip: ipFromRequest(req),
     });
+
+    // IA/N4a V4 · Alert khi chuyển sang BLACKLISTED — kênh business DEFAULT
+    // (KHÔNG SECURITY: kênh SECURITY dành cho tripwire access probe, xem
+    // memory project_access_tripwire_shipped). Không throw nếu Telegram fail.
+    if (blacklistTransition) {
+      dispatchAlertTelegram({
+        type: 'OFFER.BLACKLISTED',
+        severity: 'HIGH',
+        title: `Offer blacklisted [workspace #${existing.workspaceId}]`,
+        message: `${existing.offerName || `#${existing.id}`}${existing.landingDomain ? ` · ${existing.landingDomain}` : ''}\nLý do: ${blacklistTransition.reason}`,
+      }).catch(() => { /* Telegram failure không chặn PATCH — audit đã ghi */ });
+    }
+
     return NextResponse.json({ ok: true, offer: updated });
   } catch (err) {
     return NextResponse.json(
