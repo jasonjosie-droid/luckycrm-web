@@ -150,44 +150,51 @@
   border-color: color-mix(in srgb, var(--m11-accent-2) 88%, black);
 }
 
-/* AG Grid theme override — scoped to .th-grid only */
-.th-grid.ag-theme-quartz {
-  --ag-background-color: var(--m11-panel);
-  --ag-foreground-color: var(--m11-ink);
-  --ag-header-background-color: var(--m11-panel-alt);
-  --ag-header-foreground-color: var(--m11-muted-2);
-  --ag-border-color: var(--m11-border-soft);
-  --ag-row-hover-color: var(--m11-panel-alt);
-  --ag-selected-row-background-color: var(--m11-pill);
-  --ag-odd-row-background-color: transparent;
-  --ag-header-column-separator-color: var(--m11-border-soft);
-  --ag-font-family: var(--m11-font);
-  --ag-font-size: 12px;
-  --ag-header-height: 32px;
-  --ag-row-height: 30px;
-  --ag-list-item-height: 24px;
-  --ag-cell-horizontal-padding: 10px;
-  --ag-input-focus-border-color: var(--m11-accent);
+/* Plain table styling — scoped to .th-grid + .th-plain-table.
+   Thay AG Grid theme quartz sau khi gỡ AG Grid ở N9 (14/08). */
+.th-grid {
+  background: var(--m11-panel);
+  color: var(--m11-ink);
+  overflow: auto;
 }
-.th-grid .ag-header-cell-text {
+.th-plain-table-wrap {
+  height: 100%;
+  overflow: auto;
+}
+.th-plain-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: max-content;
+  min-width: 100%;
+  font-family: var(--m11-font);
+  font-size: 12px;
+  color: var(--m11-ink);
+}
+.th-plain-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--m11-panel-alt);
+  color: var(--m11-muted-2);
   font-family: var(--m11-font);
   font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  padding: 6px 10px;
+  height: 32px;
+  border-bottom: 1px solid var(--m11-border-soft);
+  z-index: 1;
+  text-align: left;
+  white-space: nowrap;
 }
-.th-grid .ag-cell,
-.th-grid .ag-cell-value {
-  font-family: var(--m11-font);
-  display: flex;
-  align-items: center;
+.th-plain-table tbody td {
+  padding: 4px 10px;
+  height: 30px;
+  border-bottom: 1px solid var(--m11-border-soft);
+  vertical-align: middle;
 }
-.th-grid .ag-row {
-  border-bottom-color: var(--m11-border-soft);
-}
-.th-grid .ag-cell-focus:not(.ag-cell-range-selected) {
-  border: 1px solid var(--m11-accent) !important;
-  outline: none;
+.th-plain-table tbody tr:hover {
+  background: var(--m11-panel-alt);
 }
 
 /* Cell renderer classes */

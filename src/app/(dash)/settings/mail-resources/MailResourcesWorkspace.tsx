@@ -1,13 +1,9 @@
 'use client';
 
 import { useMemo, useState, useCallback, useEffect } from 'react';
-import { AgGridReact } from 'ag-grid-react';
-import { AllCommunityModule, ModuleRegistry, ColDef } from 'ag-grid-community';
-import 'ag-grid-community/styles/ag-grid.css';
-import 'ag-grid-community/styles/ag-theme-quartz.css';
 import * as XLSX from 'xlsx';
 import { Icon } from '@/components/shell/icons';
-ModuleRegistry.registerModules([AllCommunityModule]);
+import SortableTh from '@/components/table/SortableTh';
 
 type Assignment = {
   id: number;
@@ -98,48 +94,66 @@ export default function MailResourcesWorkspace(props: Props) {
     if (j?.ok) setItems(j.items);
   }, []);
 
-  const columnDefs = useMemo<ColDef<MailResource>[]>(() => [
-    { headerName: 'ID', field: 'id', width: 70, pinned: 'left' },
-    { headerName: 'Seller', field: 'seller', width: 130 },
-    { headerName: 'Người Dùng', field: 'ownerName', width: 110 },
-    { headerName: 'Profile', field: 'profileName', width: 100 },
-    { headerName: 'Created Day', field: 'createdDay', width: 110 },
-    { headerName: 'Email', field: 'email', width: 240, pinned: 'left', cellStyle: { fontFamily: 'JetBrains Mono, monospace', fontSize: 12 } },
-    { headerName: 'Password', field: 'password', width: 130, cellStyle: { fontFamily: 'JetBrains Mono, monospace', fontSize: 12 } },
+  const [sortKey, setSortKey] = useState<string | null>(null);
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+  function toggleSort(key: string) {
+    if (sortKey === key) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    else { setSortKey(key); setSortDir('desc'); }
+  }
+
+  type ColSpec = {
+    label: string;
+    sortId?: string;
+    width: number;
+    render: (r: MailResource) => React.ReactNode;
+    getValue?: (r: MailResource) => string | number | null;
+    pinned?: boolean;
+    className?: string;
+  };
+  const monoStyle: React.CSSProperties = { fontFamily: 'JetBrains Mono, monospace', fontSize: 12 };
+  const monoSecretStyle: React.CSSProperties = { fontFamily: 'JetBrains Mono, monospace', fontSize: 11 };
+  const cols = useMemo<ColSpec[]>(() => [
+    { label: 'ID', sortId: 'id', width: 70, pinned: true, render: (r) => r.id, getValue: (r) => r.id },
+    { label: 'Seller', sortId: 'seller', width: 130, render: (r) => r.seller ?? '', getValue: (r) => r.seller },
+    { label: 'Người Dùng', sortId: 'ownerName', width: 110, render: (r) => r.ownerName ?? '', getValue: (r) => r.ownerName },
+    { label: 'Profile', sortId: 'profileName', width: 100, render: (r) => r.profileName ?? '', getValue: (r) => r.profileName },
+    { label: 'Created Day', sortId: 'createdDay', width: 110, render: (r) => r.createdDay ?? '', getValue: (r) => r.createdDay },
+    { label: 'Email', sortId: 'email', width: 240, pinned: true, render: (r) => <span style={monoStyle}>{r.email}</span>, getValue: (r) => r.email },
+    { label: 'Password', sortId: 'password', width: 130, render: (r) => <span style={monoStyle}>{r.password ?? ''}</span>, getValue: (r) => r.password },
     {
-      headerName: '2FA Secret', field: 'totpSecret', width: 260,
-      cellStyle: (p) => {
-        const base: Record<string, string | number> = { fontFamily: 'JetBrains Mono, monospace', fontSize: 11 };
-        if (p.value) { base.opacity = 0.85; } else { base.color = '#c66'; }
-        return base;
-      },
-      valueFormatter: (p) => p.value ? String(p.value) : '—',
+      label: '2FA Secret', sortId: 'totpSecret', width: 260,
+      render: (r) => (
+        <span style={{ ...monoSecretStyle, ...(r.totpSecret ? { opacity: 0.85 } : { color: '#c66' }) }}>
+          {r.totpSecret ? String(r.totpSecret) : '—'}
+        </span>
+      ),
+      getValue: (r) => r.totpSecret,
     },
-    { headerName: 'Recovery Email', field: 'recoveryEmail', width: 220, cellStyle: { fontFamily: 'JetBrains Mono, monospace', fontSize: 12 } },
-    { headerName: 'hello_', field: 'helloAlias', width: 130 },
-    { headerName: 'Progress', field: 'progress', width: 220 },
-    { headerName: 'NOTE', field: 'note', width: 180 },
-    {
-      headerName: 'Label Owner', width: 130,
-      valueGetter: (p) => p.data ? assignNamesForRole(p.data, 'OWNER') : '',
-    },
-    {
-      headerName: 'Label Leader', width: 130,
-      valueGetter: (p) => p.data ? assignNamesForRole(p.data, 'LEADER') : '',
-    },
-    {
-      headerName: 'Label Staff', width: 130,
-      valueGetter: (p) => p.data ? assignNamesForRole(p.data, 'STAFF') : '',
-    },
-    {
-      headerName: 'Label Dept', width: 130,
-      valueGetter: (p) => p.data ? assignNamesForRole(p.data, 'DEPT') : '',
-    },
+    { label: 'Recovery Email', sortId: 'recoveryEmail', width: 220, render: (r) => <span style={monoStyle}>{r.recoveryEmail ?? ''}</span>, getValue: (r) => r.recoveryEmail },
+    { label: 'hello_', sortId: 'helloAlias', width: 130, render: (r) => r.helloAlias ?? '', getValue: (r) => r.helloAlias },
+    { label: 'Progress', sortId: 'progress', width: 220, render: (r) => r.progress ?? '', getValue: (r) => r.progress },
+    { label: 'NOTE', sortId: 'note', width: 180, render: (r) => r.note ?? '', getValue: (r) => r.note },
+    { label: 'Label Owner', width: 130, render: (r) => assignNamesForRole(r, 'OWNER'), getValue: (r) => assignNamesForRole(r, 'OWNER') },
+    { label: 'Label Leader', width: 130, render: (r) => assignNamesForRole(r, 'LEADER'), getValue: (r) => assignNamesForRole(r, 'LEADER') },
+    { label: 'Label Staff', width: 130, render: (r) => assignNamesForRole(r, 'STAFF'), getValue: (r) => assignNamesForRole(r, 'STAFF') },
+    { label: 'Label Dept', width: 130, render: (r) => assignNamesForRole(r, 'DEPT'), getValue: (r) => assignNamesForRole(r, 'DEPT') },
   ], []);
 
-  const defaultColDef = useMemo<ColDef>(() => ({
-    sortable: true, filter: true, resizable: true,
-  }), []);
+  const sortedItems = useMemo(() => {
+    if (!sortKey) return items;
+    const spec = cols.find((c) => c.sortId === sortKey);
+    if (!spec?.getValue) return items;
+    const dir = sortDir === 'asc' ? 1 : -1;
+    return [...items].sort((a, b) => {
+      const va = spec.getValue!(a);
+      const vb = spec.getValue!(b);
+      if (va == null && vb == null) return 0;
+      if (va == null) return 1;
+      if (vb == null) return -1;
+      if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
+      return String(va).localeCompare(String(vb)) * dir;
+    });
+  }, [items, sortKey, sortDir, cols]);
 
   return (
     <div>
@@ -162,16 +176,39 @@ export default function MailResourcesWorkspace(props: Props) {
 
       {msg && <div className="card p-3 mb-3" style={{ background: 'var(--status-warn-bg)' }}>{msg}</div>}
 
-      <div className="ag-theme-quartz" style={{ height: 'calc(100vh - 200px)', width: '100%' }}>
-        <AgGridReact
-          rowData={items}
-          columnDefs={columnDefs}
-          defaultColDef={defaultColDef}
-          onRowClicked={(e) => e.data && setSelectedRow(e.data as MailResource)}
-          animateRows
-          rowHeight={30}
-          headerHeight={32}
-        />
+      <div className="th-plain-table-wrap" style={{ height: 'calc(100vh - 200px)', width: '100%', overflow: 'auto', border: '1px solid var(--border-decorative)', borderRadius: 4 }}>
+        <table className="th-plain-table" style={{ borderCollapse: 'separate', borderSpacing: 0, tableLayout: 'auto', width: 'max-content', minWidth: '100%' }}>
+          <thead>
+            <tr>
+              {cols.map((c, i) => (
+                c.sortId ? (
+                  <SortableTh
+                    key={c.label}
+                    label={c.label}
+                    sortId={c.sortId}
+                    activeKey={sortKey}
+                    activeDir={sortDir}
+                    onToggle={toggleSort}
+                    className={c.pinned ? 'th-pinned-left' : undefined}
+                  />
+                ) : (
+                  <th key={c.label} className={c.pinned ? 'th-pinned-left' : undefined} style={{ minWidth: c.width }}>{c.label}</th>
+                )
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {sortedItems.map((r) => (
+              <tr key={r.id} onClick={() => setSelectedRow(r)} style={{ cursor: 'pointer' }}>
+                {cols.map((c) => (
+                  <td key={c.label} className={c.pinned ? 'th-pinned-left' : undefined} style={{ minWidth: c.width, padding: '4px 10px', fontSize: 12 }}>
+                    {c.render(r)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       {selectedRow && (

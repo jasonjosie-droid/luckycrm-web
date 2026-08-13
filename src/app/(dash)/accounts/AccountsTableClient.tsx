@@ -7,6 +7,7 @@ import Badge from '@/components/Badge';
 import { fmtMoney, relTime } from '@/lib/format';
 import { useCurrencyMode } from '@/lib/currency-mode';
 import { Icon } from '@/components/shell/icons';
+import SharedSortableTh from '@/components/table/SortableTh';
 
 type Row = {
   id: number; cid: string; accountName: string | null; currency: string | null;
@@ -142,17 +143,15 @@ export default function AccountsTableClient({
   }, [rows, sortKey, sortDir, currencyMode]);
 
   function SortableTh({ label, sortId, className }: { label: string; sortId: string; className?: string }) {
-    const active = sortKey === sortId;
     return (
-      <th
-        onClick={() => toggleSort(sortId)}
+      <SharedSortableTh
+        label={label}
+        sortId={sortId}
         className={className}
-        style={{ cursor: 'pointer', userSelect: 'none' }}
-        title="Click để sort"
-      >
-        {label}
-        {active && <span style={{ marginLeft: 4, display: 'inline-flex' }}><Icon name={sortDir === 'asc' ? 'expand_less' : 'expand_more'} size={10} /></span>}
-      </th>
+        activeKey={sortKey}
+        activeDir={sortDir}
+        onToggle={toggleSort}
+      />
     );
   }
 
