@@ -5,7 +5,7 @@
 // khác — có icon/description/groups) — nội dung href chốt qua guard đối chứng
 // (tests/ia-n2c-search-sync.test.mjs), KHÔNG import từ đây.
 //
-// Danh sách khớp nav v4 (7 section · 42 item · N2a `cce3d83`) —
+// Danh sách khớp nav v4 (7 section · 43 item · N2a `cce3d83` + K2a +Alerts) —
 // src/components/shell/nav-data.ts SECTIONS.
 
 export type SearchPage = {
@@ -16,8 +16,9 @@ export type SearchPage = {
 };
 
 export const PAGES: SearchPage[] = [
-  // Overview (1)
+  // Overview (2 · K2a · D49 +Alerts)
   { label: 'Dashboard', href: '/dashboard', hint: 'overview home tổng quan' },
+  { label: 'Alerts', href: '/alerts', hint: 'alerts cảnh báo alert engine cid threshold' },
 
   // Operations (3)
   { label: 'Affiliate Offers', href: '/projects', hint: 'affiliate offer dự án ref commission hoa hồng' },

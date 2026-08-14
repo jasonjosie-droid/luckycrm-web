@@ -4,7 +4,7 @@
 // second-copy-always-drifts). Bất biến kiểm 5 điều (EXECUTOR §4a V4):
 //
 //   (a) 7 key section đúng (whitelist danh sách + đúng THỨ TỰ)
-//   (b) 42 item tổng (đếm từ SECTIONS)
+//   (b) 43 item tổng (đếm từ SECTIONS) — K2a (2026-08-14 · D49) +Alerts.
 //   (c) mỗi item có icon và tên icon tồn tại trong registry icons.tsx
 //   (d) label ASCII in được /^[\x20-\x7E]+$/ (chặn tiếng Việt/emoji — D11)
 //   (e) MỌI href trong SECTIONS có page.tsx thật (luật 24 — mốc: 5 dead-link
@@ -14,7 +14,7 @@
 // Nghiệm thu ĐỎ→XANH bằng đột biến 2 chiều (EXECUTOR §4a V4 mẫu):
 //   • SAI: đổi 1 key section (finance → money) → ĐỎ (a) ·
 //     ĐÚNG-VIẾT-KHÁC: đổi thứ tự 2 item trong 1 section → XANH.
-//   • SAI: xoá 1 item (còn 41) → ĐỎ (b) ·
+//   • SAI: xoá 1 item (còn 42) → ĐỎ (b) ·
 //     ĐÚNG-VIẾT-KHÁC: đổi label English (Users → Team members) → XANH.
 //   • SAI: dùng icon không tồn tại (nonexistent) → ĐỎ (c) ·
 //     ĐÚNG-VIẾT-KHÁC: thêm icon MỚI vào registry rồi map → XANH.
@@ -67,14 +67,14 @@ assert(
   `key theo thứ tự [${EXPECTED_KEYS.join(' · ')}] (thực: [${keyMatches.join(' · ')}])`,
 );
 
-// ─── (b) 42 item tổng ─────────────────────────────────────────────────────
-console.log('\n▪ (b) 42 item tổng đếm từ SECTIONS');
+// ─── (b) 43 item tổng ─────────────────────────────────────────────────────
+console.log('\n▪ (b) 43 item tổng đếm từ SECTIONS (K2a · D49 · +Alerts)');
 
 // Đếm href occurrence trong SECTIONS (mỗi item có 1 href).
 const hrefMatches = [...navCode.matchAll(/href:\s*'([^']+)'/g)].map((m) => m[1]);
 assert(
-  hrefMatches.length === 42,
-  `Tổng item = 42 (đếm được ${hrefMatches.length})`,
+  hrefMatches.length === 43,
+  `Tổng item = 43 (đếm được ${hrefMatches.length})`,
 );
 // Đối chứng: KHÔNG có href trùng lặp (luật 22 — mỗi item chỉ ở 1 nơi)
 {
@@ -95,10 +95,10 @@ console.log('\n▪ (c) mỗi item có icon và tên icon tồn tại trong regis
 
 // Đếm icon occurrence trong SECTIONS (mỗi item có icon: 'xxx').
 const iconRefs = [...navCode.matchAll(/icon:\s*'([a-z_0-9]+)'/g)].map((m) => m[1]);
-// Số icon ref = 42 (items) + 7 (section rails) = 49
+// Số icon ref = 43 (items) + 7 (section rails) = 50
 assert(
-  iconRefs.length === 42 + 7,
-  `Số icon references = 49 (42 item + 7 rail; đếm được ${iconRefs.length})`,
+  iconRefs.length === 43 + 7,
+  `Số icon references = 50 (43 item + 7 rail; đếm được ${iconRefs.length})`,
 );
 
 // Parse tên icon từ IconName union trong icons.tsx
@@ -117,20 +117,20 @@ assert(
   `MỌI icon trong nav-data.ts có định nghĩa registry (thiếu ${missingIcons.length}${missingIcons.length ? ': ' + [...new Set(missingIcons)].join(' · ') : ''})`,
 );
 
-// Đối chứng: registry KHÔNG khai type union rỗng (>= 49 slug)
+// Đối chứng: registry KHÔNG khai type union rỗng (>= 50 slug)
 assert(
-  registrySlugs.size >= 49,
-  `registry có >= 49 slug (đếm được ${registrySlugs.size})`,
+  registrySlugs.size >= 50,
+  `registry có >= 50 slug (đếm được ${registrySlugs.size})`,
 );
 
 // ─── (d) label ASCII in được ──────────────────────────────────────────────
 console.log('\n▪ (d) label ASCII in được /^[\\x20-\\x7E]+$/ (D11 English)');
 
 const labelMatches = [...navCode.matchAll(/label:\s*'([^']+)'/g)].map((m) => m[1]);
-// nav v4 có 42 item + 7 section = 49 label
+// nav v4 có 43 item + 7 section = 50 label (K2a · D49 · +Alerts)
 assert(
-  labelMatches.length === 42 + 7,
-  `Số label = 49 (42 item + 7 section; đếm được ${labelMatches.length})`,
+  labelMatches.length === 43 + 7,
+  `Số label = 50 (43 item + 7 section; đếm được ${labelMatches.length})`,
 );
 
 const ASCII_PRINTABLE = /^[\x20-\x7E]+$/;

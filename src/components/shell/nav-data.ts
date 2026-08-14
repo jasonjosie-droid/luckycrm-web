@@ -1,7 +1,8 @@
-// IA v2 (2026-08-12 · N2a) — nav v4: 7 section · 42 item · English (D11).
+// IA v2 (2026-08-12 · N2a) — nav v4: 7 section · 43 item · English (D11).
 // Source of truth: plans/20260811-ia-brainstorm/PLAN.md §3 (BẢN CHUẨN).
 // 2-tier layout (RailNav + DrawerNav) GIỮ NGUYÊN — luật 15 chỉ đổi data.
 // Gates giữ y nguyên bộ đang có (§3 khối "GATE NAV" · luật 16 · O-20 chưa chốt).
+// KT K2a (2026-08-14 · D49): +Alerts trong Overview → 43 item.
 
 import type { IconName } from './icons';
 import { GATED_HREFS } from '@/lib/features';
@@ -23,13 +24,14 @@ export type NavSection = {
   adminOnly?: boolean;    // SYSTEM + OWNER + ADMIN only
 };
 
-// 7 section · 42 item = 1+3+6+4+4+6+18. Đếm KHÔNG bao gồm Leaderboard (nested
+// 7 section · 43 item = 2+3+6+4+4+6+18. Đếm KHÔNG bao gồm Leaderboard (nested
 // tab của /employees — N3) và Permission Console (backlog D20 — chưa bật).
 export const SECTIONS: NavSection[] = [
   {
     key: 'overview', icon: 'view_apps', label: 'Overview',
     items: [
       { href: '/dashboard', label: 'Dashboard', icon: 'donut_small' },
+      { href: '/alerts', label: 'Alerts', icon: 'notification_important' },
     ],
   },
   {
