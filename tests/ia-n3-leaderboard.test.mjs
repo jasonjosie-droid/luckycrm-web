@@ -199,15 +199,18 @@ assert(
 // ═════════════════════════════════════════════════════════════════════════
 console.log('\n▪ (f) page · gate leaderOnly · CẤM showMoney (role-borrowing)');
 
-// POSITIVE: có biểu thức `hasAtLeast(wsRole, LEADER_MIN)` hoặc `hasAtLeast(wsRole, 'LEADER')`
+// K1 (2026-08-14) REBASE: biểu thức gate rời vào helper @/lib/rbac-gate — page
+// không còn khai `hasAtLeast(wsRole, …)` trực tiếp (RULE-3 · chống bản-thứ-hai
+// khi K1 mở thêm 2 page dùng cùng gate). Bất biến giờ: page IMPORT helper +
+// GỌI evaluateWsRole(session, …). Sổ ĐỎ→XANH của biểu thức nội dung nằm ở
+// tests/kt-k1-rbac-surface.test.mjs (siết đúng phạm vi helper).
 assert(
-  /hasAtLeast\s*\(\s*wsRole\s*,\s*(LEADER_MIN|['"]LEADER['"])\s*\)/.test(pageSrc),
-  `(f-1) gate dùng hasAtLeast(wsRole, LEADER_MIN | 'LEADER')`,
+  /import\s*\{[^}]*\bevaluateWsRole\b[^}]*\}\s*from\s*['"]@\/lib\/rbac-gate['"]/.test(pageSrc),
+  `(f-1) page IMPORT { evaluateWsRole } từ @/lib/rbac-gate (K1 refactor V2)`,
 );
-// Có `session.isSystem` bypass ở cùng biểu thức
 assert(
-  /session\.isSystem\s*\|\|\s*[\(!\w]/.test(pageSrc),
-  `(f-2) gate có nhánh session.isSystem bypass`,
+  /\bevaluateWsRole\s*\(\s*session\s*,/.test(pageSrc),
+  `(f-2) page gọi evaluateWsRole(session, …) — helper chứa session.isSystem + hasAtLeast`,
 );
 // NEGATIVE: file KHÔNG chứa `showMoney` (dù đọc hay gate).
 assert(

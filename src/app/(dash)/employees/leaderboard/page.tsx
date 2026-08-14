@@ -14,7 +14,8 @@
 
 import Link from 'next/link';
 import { Icon } from '@/components/shell/icons';
-import { requireSession, getEffectiveRole, hasAtLeast, type Role } from '@/lib/auth';
+import { requireSession, type Role } from '@/lib/auth';
+import { evaluateWsRole } from '@/lib/rbac-gate';
 import { recordRoleEscalation } from '@/lib/access-alert';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import ExplainButton from '@/components/ExplainButton';
@@ -27,12 +28,10 @@ const LEADER_MIN: Role = 'LEADER';
 
 export default async function LeaderboardPage() {
   const session = await requireSession();
-  const { wsRole } = await getEffectiveRole(session);
-  const leaderOnly =
-    session.isSystem
-    || (!!wsRole && hasAtLeast(wsRole, LEADER_MIN));
+  // K1 (2026-08-14) — biểu thức gate import từ @/lib/rbac-gate (RULE-3 · chống bản-thứ-hai).
+  const { allowed, wsRole } = await evaluateWsRole(session, LEADER_MIN);
 
-  if (!leaderOnly) {
+  if (!allowed) {
     await recordRoleEscalation(session, {
       target: '/employees/leaderboard',
       requiredRole: LEADER_MIN,

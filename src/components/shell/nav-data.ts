@@ -64,9 +64,9 @@ export const SECTIONS: NavSection[] = [
     key: 'finance', icon: 'finance_mode', label: 'Finance',
     items: [
       { href: '/analytics-hub', label: 'Analytics Hub', icon: 'bar_chart_4_bars', leaderOnly: true },
-      { href: '/treasury/fund', label: 'Fund', icon: 'garage_money' },
-      { href: '/revenue-expense', label: 'Revenue & Expense', icon: 'checkbook' },
-      { href: '/reports', label: 'Scheduled Reports', icon: 'assessment' },
+      { href: '/treasury/fund', label: 'Fund', icon: 'garage_money', leaderOnly: true },
+      { href: '/revenue-expense', label: 'Revenue & Expense', icon: 'checkbook', leaderOnly: true },
+      { href: '/reports', label: 'Scheduled Reports', icon: 'assessment', leaderOnly: true },
     ],
   },
   {
@@ -75,9 +75,9 @@ export const SECTIONS: NavSection[] = [
       { href: '/employees', label: 'Employees', icon: 'group' },
       { href: '/kpi', label: 'KPI', icon: 'target' },
       { href: '/attendance', label: 'Attendance', icon: 'event_available' },
-      { href: '/payroll', label: 'Payroll', icon: 'account_balance_wallet' },
+      { href: '/payroll', label: 'Payroll', icon: 'account_balance_wallet', leaderOnly: true },
       { href: '/gamification', label: 'Gamification', icon: 'emoji_events' },
-      { href: '/departments', label: 'Departments', icon: 'account_tree' },
+      { href: '/departments', label: 'Departments', icon: 'account_tree', leaderOnly: true },
     ],
   },
   {

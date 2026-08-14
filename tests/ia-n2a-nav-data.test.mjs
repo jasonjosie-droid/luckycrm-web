@@ -182,15 +182,17 @@ assert(
 // ─── PHỤ: gate assertion cùng bảng (PLAN-IA §3 GATE NAV) ─────────────────
 console.log('\n▪ phụ: gate y nguyên (GATE NAV — CẤM thêm/bớt gate O-20 chưa chốt)');
 
-// leaderOnly = chỉ 1 item (/analytics-hub); /strategy-matrix rời nav.
+// leaderOnly = 6 (nâng từ 1 · K1 · 2026-08-14 · D28-REV — nav 6 mục nhạy cảm bậc
+// LEADER+). Danh sách 6 mục + đối chứng hierarchy đã có ở tests/kt-k1-rbac-surface;
+// đây chỉ giữ tổng số + control /analytics-hub (thành viên đầu tiên từ N2a).
 const leaderOnlyMatches = [...navCode.matchAll(/leaderOnly:\s*true/g)];
 assert(
-  leaderOnlyMatches.length === 1,
-  `Số item leaderOnly = 1 (chỉ /analytics-hub · đếm được ${leaderOnlyMatches.length})`,
+  leaderOnlyMatches.length === 6,
+  `Số item leaderOnly = 6 (K1 nâng · D28-REV · đếm được ${leaderOnlyMatches.length})`,
 );
 assert(
   /\{\s*href:\s*'\/analytics-hub',[^}]*leaderOnly:\s*true/.test(navCode),
-  '/analytics-hub carries leaderOnly (nav v4 GATE NAV)',
+  '/analytics-hub carries leaderOnly (nav v4 GATE NAV — control giữ từ N2a)',
 );
 
 // systemOnly = 7 (6 cũ + /settings/debug-playbook mới)
