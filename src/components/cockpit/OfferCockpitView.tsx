@@ -1,7 +1,8 @@
 // IA/N1b-2 (2026-08-12) · OfferCockpitView — full cockpit render, ONE source
+// KT/K2b (2026-08-14) — đổi tên route con sang /affiliate-offers (D64).
 // dùng cho:
 //   · /campaigns/overview  (legacy · showBadgeWt=true · basePath=/campaigns/overview)
-//   · /projects/[id]?tab=cockpit (mới · showBadgeWt=false · basePath=/projects/<id>)
+//   · /affiliate-offers/[id]?tab=cockpit (mới · showBadgeWt=false · basePath=/affiliate-offers/<id>)
 //
 // Trước tách: campaigns/overview/page.tsx (:607-1130) ~525 dòng render inline.
 // Sau tách: cùng render, hai chỗ gọi, không second-copy [[second-copy-always-drifts]].
@@ -48,18 +49,18 @@ export type OfferCockpitViewProps = {
   workspaceIds: number[];
   searchParamsSource: { get(k: string): string | null };
   /** Bật badge W** góc phải Card (legacy /campaigns/overview). Tab cockpit ở
-   *  /projects/[id] để FALSE — 0 badge trên UI (§4.5b mục 3 · luật 20+25). */
+   *  /affiliate-offers/[id] để FALSE — 0 badge trên UI (§4.5b mục 3 · luật 20+25). */
   showBadgeWt: boolean;
   /** Base path cho ref switcher — `/campaigns/overview` (giữ `?p=`) hoặc
-   *  `/projects/<offerId>` (offerId tan vào path segment, `?r=` giữ). */
+   *  `/affiliate-offers/<offerId>` (offerId tan vào path segment, `?r=` giữ). */
   basePath: string;
   /** Cách build URL "tổng ref" (bỏ ref filter). campaigns dùng `?p=<id>`,
-   *  projects dùng basePath thuần. */
+   *  affiliate-offers dùng basePath thuần. */
   totalRefHref: string;
   /** Cách build URL 1 ref cụ thể. */
   buildRefHref: (refId: number) => string;
   /** URL để redirect khi offer/ref không tồn tại. Khác cho /campaigns/overview
-   *  vs /projects/[id]. Try/catch quanh JSX server component KHÔNG bắt được
+   *  vs /affiliate-offers/[id]. Try/catch quanh JSX server component KHÔNG bắt được
    *  async throw, nên xử lý redirect trong chính component. */
   notFoundHref: string;
 };
@@ -627,9 +628,9 @@ export async function OfferCockpitView({
       </div>
 
       {/* ĐÁY: W09-tương-đương băng cảnh báo đỏ CHỈ hiển thị ở /campaigns/overview
-          (showBadgeWt=true). Trong tab Cockpit /projects/[id], băng này đã lên
-          Summary strip của list `/projects` (D19 · N1b-1). §4.5b: "BỎ đúng 2:
-          W01 + W09". */}
+          (showBadgeWt=true). Trong tab Cockpit /affiliate-offers/[id], băng này đã lên
+          Summary strip của list `/affiliate-offers` (D19 · N1b-1 · KT/K2b đổi tên).
+          §4.5b: "BỎ đúng 2: W01 + W09". */}
       {showBadgeWt && (
         <div className="rounded-lg border p-3.5 flex gap-2.5 items-center flex-wrap text-[12.5px]">
           {inv1.unresolvedCids.length > 0 ? (

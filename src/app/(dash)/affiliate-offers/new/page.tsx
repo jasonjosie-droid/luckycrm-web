@@ -31,7 +31,7 @@ export default async function ProjectNewPage({ searchParams }: PgProps) {
         <div className="text-secondary text-sm">
           Trang tạo dự án đầy đủ (form + Suggest code + enrich) sẽ có ở N1b-2.
         </div>
-        <Link href="/projects" className="lp-btn inline-block" style={{ padding: '6px 14px', fontSize: 13 }}>
+        <Link href="/affiliate-offers" className="lp-btn inline-block" style={{ padding: '6px 14px', fontSize: 13 }}>
           ← Quay về danh sách
         </Link>
       </div>

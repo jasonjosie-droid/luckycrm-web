@@ -53,7 +53,7 @@ const EXPECTED_CALL_SITES = [
   'src/app/(dash)/analytics-hub/budget-ring/page.tsx',
   'src/app/(dash)/analytics-hub/net-profit/page.tsx',
   'src/app/(dash)/dashboard/DashboardV1Client.tsx',
-  'src/app/(dash)/projects/page.tsx',
+  'src/app/(dash)/affiliate-offers/page.tsx',    // KT/K2b · D64 · đổi tên từ /projects
   'src/app/(dash)/treasury/fund/FundWorkspace.tsx',   // N7 V5
   'src/components/cockpit/OfferCockpitView.tsx',
 ];

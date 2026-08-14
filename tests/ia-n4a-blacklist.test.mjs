@@ -245,7 +245,7 @@ assert(
 // ═════════════════════════════════════════════════════════════════════════
 console.log('\n▪ (f) BlacklistButton · component + tích hợp page.tsx');
 
-const btnPath = join(SRC, 'app', '(dash)', 'projects', '[id]', '_components', 'BlacklistButton.tsx');
+const btnPath = join(SRC, 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'BlacklistButton.tsx');
 const btnRaw = readFileSync(btnPath, 'utf8');
 const btnSrc = stripComments(btnRaw);
 
@@ -262,7 +262,7 @@ assert(
   '(f-3) BlacklistButton PATCH /api/offers/${offerId}',
 );
 // Nhúng vào page.tsx.
-const detailPagePath = join(SRC, 'app', '(dash)', 'projects', '[id]', 'page.tsx');
+const detailPagePath = join(SRC, 'app', '(dash)', 'affiliate-offers', '[id]', 'page.tsx');
 const detailPageRaw = readFileSync(detailPagePath, 'utf8');
 const detailPageSrc = stripComments(detailPageRaw);
 assert(

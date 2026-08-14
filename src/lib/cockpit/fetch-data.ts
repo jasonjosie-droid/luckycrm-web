@@ -642,7 +642,7 @@ export async function fetchCockpitData(
 
 // ─── IA/N1b-1 · Workspace summary ────────────────────────────────────────
 //
-// Dùng cho summary strip đầu `/projects` (D19). Đọc cùng nguồn INV-1 với
+// Dùng cho summary strip đầu `/affiliate-offers` (D19 · KT/K2b đổi tên). Đọc cùng nguồn INV-1 với
 // cockpit (computeInv1Flag) — chống lệch số. Aggregate TOÀN CID thấy được
 // trong workspace, comm gộp mọi offer trong workspace.
 //

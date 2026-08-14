@@ -1,30 +1,30 @@
 {
-  "generatedAt": "2026-08-09T11:56:06+07:00",
-  "gitSha": "a1c0f17",
+  "generatedAt": "2026-08-14T20:57:25+07:00",
+  "gitSha": "ee8a2fe",
   "counts": {
-    "pages": 67,
-    "apiRoutes": 174,
-    "models": 86,
-    "libs": 152,
-    "navItems": 52,
+    "pages": 72,
+    "apiRoutes": 179,
+    "models": 85,
+    "libs": 169,
+    "navItems": 43,
     "lppFiles": 111,
     "lppBackground": 26,
     "lppLibs": 53,
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 1,
-    "drift": 253
+    "drift": 258
   },
   "pages": [
     {
       "href": "/accounts",
       "file": "src/app/(dash)/accounts/page.tsx",
-      "hash": "6dfa4ed5"
+      "hash": "aa5ad23d"
     },
     {
       "href": "/accounts/[cid]",
       "file": "src/app/(dash)/accounts/[cid]/page.tsx",
-      "hash": "5e3a9751"
+      "hash": "07760550"
     },
     {
       "href": "/ads-scanner",
@@ -32,9 +32,19 @@
       "hash": "721245e7"
     },
     {
-      "href": "/affiliate",
-      "file": "src/app/(dash)/affiliate/page.tsx",
-      "hash": "5e6b4f77"
+      "href": "/affiliate-offers",
+      "file": "src/app/(dash)/affiliate-offers/page.tsx",
+      "hash": "f218c032"
+    },
+    {
+      "href": "/affiliate-offers/[id]",
+      "file": "src/app/(dash)/affiliate-offers/[id]/page.tsx",
+      "hash": "3bbfbff6"
+    },
+    {
+      "href": "/affiliate-offers/new",
+      "file": "src/app/(dash)/affiliate-offers/new/page.tsx",
+      "hash": "03a9b597"
     },
     {
       "href": "/affiliate-programs",
@@ -44,7 +54,7 @@
     {
       "href": "/ai",
       "file": "src/app/(dash)/ai/page.tsx",
-      "hash": "a3fc9c3b"
+      "hash": "da7d8405"
     },
     {
       "href": "/alerts",
@@ -55,6 +65,11 @@
       "href": "/analytics-hub",
       "file": "src/app/(dash)/analytics-hub/page.tsx",
       "hash": "762d996c"
+    },
+    {
+      "href": "/analytics-hub/ai",
+      "file": "src/app/(dash)/analytics-hub/ai/page.tsx",
+      "hash": "a12b5e3f"
     },
     {
       "href": "/analytics-hub/budget-ring",
@@ -79,7 +94,7 @@
     {
       "href": "/analytics-hub/top-projects",
       "file": "src/app/(dash)/analytics-hub/top-projects/page.tsx",
-      "hash": "e95ea485"
+      "hash": "b68bd958"
     },
     {
       "href": "/analytics-hub/total-ads",
@@ -94,7 +109,7 @@
     {
       "href": "/anomalies",
       "file": "src/app/(dash)/anomalies/page.tsx",
-      "hash": "99c5d7b7"
+      "hash": "3142948c"
     },
     {
       "href": "/api-keys",
@@ -119,7 +134,7 @@
     {
       "href": "/campaigns",
       "file": "src/app/(dash)/campaigns/page.tsx",
-      "hash": "9a7398d3"
+      "hash": "51b00c27"
     },
     {
       "href": "/campaigns/bulk-generator",
@@ -129,12 +144,12 @@
     {
       "href": "/campaigns/overview",
       "file": "src/app/(dash)/campaigns/overview/page.tsx",
-      "hash": "455b5cf0"
+      "hash": "e44ce0be"
     },
     {
       "href": "/cid-risk",
       "file": "src/app/(dash)/cid-risk/page.tsx",
-      "hash": "dc068d3c"
+      "hash": "1eb1e5de"
     },
     {
       "href": "/commission",
@@ -167,6 +182,11 @@
       "hash": "66f40cff"
     },
     {
+      "href": "/employees/leaderboard",
+      "file": "src/app/(dash)/employees/leaderboard/page.tsx",
+      "hash": "e3d51d0f"
+    },
+    {
       "href": "/employees/tasks",
       "file": "src/app/(dash)/employees/tasks/page.tsx",
       "hash": "19297be4"
@@ -180,6 +200,11 @@
       "href": "/gamification",
       "file": "src/app/(dash)/gamification/page.tsx",
       "hash": "cc8d5787"
+    },
+    {
+      "href": "/help/money",
+      "file": "src/app/(dash)/help/money/page.tsx",
+      "hash": "835cc79c"
     },
     {
       "href": "/import",
@@ -199,7 +224,7 @@
     {
       "href": "/limbo",
       "file": "src/app/limbo/page.tsx",
-      "hash": "5dab4cae"
+      "hash": "793cf806"
     },
     {
       "href": "/login",
@@ -232,14 +257,14 @@
       "hash": "276470a6"
     },
     {
-      "href": "/projects",
-      "file": "src/app/(dash)/projects/page.tsx",
-      "hash": "371f89a8"
-    },
-    {
       "href": "/reports",
       "file": "src/app/(dash)/reports/page.tsx",
       "hash": "52960a1a"
+    },
+    {
+      "href": "/revenue-expense",
+      "file": "src/app/(dash)/revenue-expense/page.tsx",
+      "hash": "5e468930"
     },
     {
       "href": "/search",
@@ -254,7 +279,7 @@
     {
       "href": "/settings",
       "file": "src/app/(dash)/settings/page.tsx",
-      "hash": "b759bcea"
+      "hash": "6717fe2e"
     },
     {
       "href": "/settings/crawler-tokens",
@@ -294,12 +319,12 @@
     {
       "href": "/settings/pandora",
       "file": "src/app/(dash)/settings/pandora/page.tsx",
-      "hash": "bc1b1bf5"
+      "hash": "3b3b994d"
     },
     {
       "href": "/signup",
       "file": "src/app/signup/page.tsx",
-      "hash": "28054c4f"
+      "hash": "b23b67cc"
     },
     {
       "href": "/spy-hub",
@@ -309,17 +334,17 @@
     {
       "href": "/strategy-matrix",
       "file": "src/app/(dash)/strategy-matrix/page.tsx",
-      "hash": "a1c45be9"
+      "hash": "e9900d2d"
     },
     {
       "href": "/tasks",
       "file": "src/app/(dash)/tasks/page.tsx",
-      "hash": "600c9909"
+      "hash": "c7c7bb28"
     },
     {
       "href": "/telegram",
       "file": "src/app/(dash)/telegram/page.tsx",
-      "hash": "46ea486e"
+      "hash": "44788676"
     },
     {
       "href": "/traffic-analysis",
@@ -329,7 +354,7 @@
     {
       "href": "/treasury/fund",
       "file": "src/app/(dash)/treasury/fund/page.tsx",
-      "hash": "c8c66371"
+      "hash": "9c39a7fc"
     },
     {
       "href": "/users",
@@ -339,7 +364,7 @@
     {
       "href": "/verify",
       "file": "src/app/verify/page.tsx",
-      "hash": "01af69c8"
+      "hash": "dc928811"
     },
     {
       "href": "/webhooks",
@@ -396,7 +421,7 @@
     {
       "path": "/api/accounts",
       "file": "src/app/api/accounts/route.ts",
-      "hash": "189c0442",
+      "hash": "d5c77ff1",
       "methods": [
         "GET"
       ]
@@ -404,7 +429,7 @@
     {
       "path": "/api/accounts/[cid]",
       "file": "src/app/api/accounts/[cid]/route.ts",
-      "hash": "3332675d",
+      "hash": "fbb73317",
       "methods": [
         "PUT"
       ]
@@ -412,7 +437,7 @@
     {
       "path": "/api/accounts/bulk",
       "file": "src/app/api/accounts/bulk/route.ts",
-      "hash": "d82fd41f",
+      "hash": "634cc91c",
       "methods": [
         "POST"
       ]
@@ -446,7 +471,7 @@
     {
       "path": "/api/ads-scanner/creatives",
       "file": "src/app/api/ads-scanner/creatives/route.ts",
-      "hash": "b2f7b668",
+      "hash": "6095dfa1",
       "methods": [
         "GET",
         "DELETE"
@@ -475,6 +500,14 @@
       "methods": [
         "GET",
         "DELETE"
+      ]
+    },
+    {
+      "path": "/api/affiliate-programs/[id]/verify",
+      "file": "src/app/api/affiliate-programs/[id]/verify/route.ts",
+      "hash": "f006a308",
+      "methods": [
+        "POST"
       ]
     },
     {
@@ -738,7 +771,7 @@
     {
       "path": "/api/bulk-campaign/batch",
       "file": "src/app/api/bulk-campaign/batch/route.ts",
-      "hash": "a3d6c7eb",
+      "hash": "4e94a62b",
       "methods": [
         "GET",
         "POST"
@@ -747,7 +780,7 @@
     {
       "path": "/api/bulk-campaign/generate",
       "file": "src/app/api/bulk-campaign/generate/route.ts",
-      "hash": "bdb1daac",
+      "hash": "1353ffe0",
       "methods": [
         "POST"
       ]
@@ -755,9 +788,17 @@
     {
       "path": "/api/bulk-campaign/parse-site",
       "file": "src/app/api/bulk-campaign/parse-site/route.ts",
-      "hash": "6234ae24",
+      "hash": "89580226",
       "methods": [
         "POST"
+      ]
+    },
+    {
+      "path": "/api/cockpit",
+      "file": "src/app/api/cockpit/route.ts",
+      "hash": "c0837c40",
+      "methods": [
+        "GET"
       ]
     },
     {
@@ -771,7 +812,7 @@
     {
       "path": "/api/commission/manual",
       "file": "src/app/api/commission/manual/route.ts",
-      "hash": "f84551b9",
+      "hash": "2b3c3bcd",
       "methods": [
         "POST"
       ]
@@ -806,6 +847,14 @@
       "hash": "1eb58fd9",
       "methods": [
         "GET"
+      ]
+    },
+    {
+      "path": "/api/crawl/[platform]/action",
+      "file": "src/app/api/crawl/[platform]/action/route.ts",
+      "hash": "1fba28d3",
+      "methods": [
+        "POST"
       ]
     },
     {
@@ -912,7 +961,7 @@
     {
       "path": "/api/cron/rollup",
       "file": "src/app/api/cron/rollup/route.ts",
-      "hash": "5ea23c6c",
+      "hash": "355f9c06",
       "methods": [
         "GET",
         "POST"
@@ -945,7 +994,7 @@
     {
       "path": "/api/dashboard/timeseries",
       "file": "src/app/api/dashboard/timeseries/route.ts",
-      "hash": "1a45a37a",
+      "hash": "93cec6df",
       "methods": [
         "GET"
       ]
@@ -1045,7 +1094,7 @@
     {
       "path": "/api/export/accounts",
       "file": "src/app/api/export/accounts/route.ts",
-      "hash": "be029c58",
+      "hash": "6b07627a",
       "methods": [
         "GET"
       ]
@@ -1069,7 +1118,7 @@
     {
       "path": "/api/export/campaigns",
       "file": "src/app/api/export/campaigns/route.ts",
-      "hash": "2a65e935",
+      "hash": "777a8810",
       "methods": [
         "GET"
       ]
@@ -1310,6 +1359,39 @@
       ]
     },
     {
+      "path": "/api/offers",
+      "file": "src/app/api/offers/route.ts",
+      "hash": "585af6cf",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/offers/[id]",
+      "file": "src/app/api/offers/[id]/route.ts",
+      "hash": "171c68d1",
+      "methods": [
+        "PATCH"
+      ]
+    },
+    {
+      "path": "/api/offers/[id]/enrich",
+      "file": "src/app/api/offers/[id]/enrich/route.ts",
+      "hash": "db3bc4a8",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/offers/[id]/enrich-apply",
+      "file": "src/app/api/offers/[id]/enrich-apply/route.ts",
+      "hash": "dd99bfa8",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
       "path": "/api/offers/rematch",
       "file": "src/app/api/offers/rematch/route.ts",
       "hash": "61b1d0be",
@@ -1375,24 +1457,6 @@
       "hash": "e89fb520",
       "methods": [
         "GET"
-      ]
-    },
-    {
-      "path": "/api/projects",
-      "file": "src/app/api/projects/route.ts",
-      "hash": "5df94c16",
-      "methods": [
-        "GET",
-        "POST"
-      ]
-    },
-    {
-      "path": "/api/projects/[id]",
-      "file": "src/app/api/projects/[id]/route.ts",
-      "hash": "34084943",
-      "methods": [
-        "PUT",
-        "DELETE"
       ]
     },
     {
@@ -1468,7 +1532,7 @@
     {
       "path": "/api/search",
       "file": "src/app/api/search/route.ts",
-      "hash": "dbf1cb5b",
+      "hash": "a7a3e686",
       "methods": [
         "GET"
       ]
@@ -1556,7 +1620,7 @@
     {
       "path": "/api/telegram",
       "file": "src/app/api/telegram/route.ts",
-      "hash": "6b34a090",
+      "hash": "fc7dea1b",
       "methods": [
         "GET",
         "POST"
@@ -1565,7 +1629,7 @@
     {
       "path": "/api/telegram/[id]",
       "file": "src/app/api/telegram/[id]/route.ts",
-      "hash": "6623e070",
+      "hash": "58ed27f5",
       "methods": [
         "PUT",
         "DELETE"
@@ -1698,7 +1762,7 @@
     {
       "path": "/api/v1/accounts",
       "file": "src/app/api/v1/accounts/route.ts",
-      "hash": "5749b2ee",
+      "hash": "2be8f958",
       "methods": [
         "GET"
       ]
@@ -1706,7 +1770,7 @@
     {
       "path": "/api/v1/accounts/[cid]",
       "file": "src/app/api/v1/accounts/[cid]/route.ts",
-      "hash": "78572555",
+      "hash": "cea61edf",
       "methods": [
         "GET"
       ]
@@ -1831,177 +1895,177 @@
     {
       "name": "AccountDevice",
       "fields": 12,
-      "line": 1983
+      "line": 1985
     },
     {
       "name": "AccountStatementPeriod",
-      "fields": 23,
-      "line": 576
+      "fields": 24,
+      "line": 560
     },
     {
       "name": "AdCreative",
       "fields": 15,
-      "line": 1643
+      "line": 1645
     },
     {
       "name": "AdGroupEntity",
       "fields": 13,
-      "line": 1846
+      "line": 1848
     },
     {
       "name": "AdInventoryItem",
       "fields": 14,
-      "line": 1886
+      "line": 1888
     },
     {
       "name": "AdsScanSession",
       "fields": 16,
-      "line": 1779
+      "line": 1781
     },
     {
       "name": "AffiliateOffer",
       "fields": 41,
-      "line": 1160
+      "line": 1155
     },
     {
       "name": "AffiliateProgram",
       "fields": 24,
-      "line": 1574
+      "line": 1576
     },
     {
       "name": "AiInsight",
       "fields": 15,
-      "line": 1023
+      "line": 1018
     },
     {
       "name": "AiKey",
       "fields": 13,
-      "line": 1345
+      "line": 1347
     },
     {
       "name": "AiKeyGrant",
       "fields": 10,
-      "line": 1364
+      "line": 1366
     },
     {
       "name": "AiKeyUsage",
       "fields": 12,
-      "line": 1382
+      "line": 1384
     },
     {
       "name": "Alert",
       "fields": 17,
-      "line": 620
+      "line": 614
     },
     {
       "name": "AnomalyBaseline",
       "fields": 11,
-      "line": 951
+      "line": 946
     },
     {
       "name": "AnomalyDetection",
       "fields": 14,
-      "line": 983
+      "line": 978
     },
     {
       "name": "ApiKey",
       "fields": 13,
-      "line": 811
+      "line": 806
     },
     {
       "name": "AssetItem",
       "fields": 12,
-      "line": 1906
+      "line": 1908
     },
     {
       "name": "AttendanceRecord",
       "fields": 11,
-      "line": 728
+      "line": 723
     },
     {
       "name": "AudienceItem",
       "fields": 13,
-      "line": 1924
+      "line": 1926
     },
     {
       "name": "AuditLog",
       "fields": 9,
-      "line": 1045
+      "line": 1040
     },
     {
       "name": "Badge",
       "fields": 10,
-      "line": 771
+      "line": 766
     },
     {
       "name": "BillingSnapshot",
       "fields": 16,
-      "line": 546
+      "line": 530
     },
     {
       "name": "Campaign",
       "fields": 29,
-      "line": 483
+      "line": 467
     },
     {
       "name": "CampaignBatchJob",
       "fields": 13,
-      "line": 1816
+      "line": 1818
     },
     {
       "name": "CampaignDailyMetric",
       "fields": 13,
-      "line": 527
+      "line": 511
     },
     {
       "name": "CampaignOfferMap",
       "fields": 9,
-      "line": 1286
+      "line": 1281
     },
     {
       "name": "CampaignTopup",
       "fields": 20,
-      "line": 1449
+      "line": 1451
     },
     {
       "name": "CardAssignment",
       "fields": 8,
-      "line": 1499
+      "line": 1501
     },
     {
       "name": "CommissionEntry",
       "fields": 21,
-      "line": 1234
+      "line": 1229
     },
     {
       "name": "CrawlerToken",
       "fields": 8,
-      "line": 1731
+      "line": 1733
     },
     {
       "name": "CrawlJob",
       "fields": 14,
-      "line": 1607
+      "line": 1609
     },
     {
       "name": "CrawlSchedule",
       "fields": 10,
-      "line": 1683
+      "line": 1685
     },
     {
       "name": "CrawlSnapshot",
       "fields": 7,
-      "line": 1628
+      "line": 1630
     },
     {
       "name": "DailyRollup",
       "fields": 16,
-      "line": 1300
+      "line": 1295
     },
     {
       "name": "DailyRollupByOffer",
-      "fields": 12,
-      "line": 1322
+      "fields": 13,
+      "line": 1317
     },
     {
       "name": "Department",
@@ -2011,12 +2075,12 @@
     {
       "name": "DeviceCommand",
       "fields": 11,
-      "line": 934
+      "line": 929
     },
     {
       "name": "DunsRecord",
       "fields": 8,
-      "line": 1715
+      "line": 1717
     },
     {
       "name": "EmailOtp",
@@ -2025,23 +2089,23 @@
     },
     {
       "name": "Employee",
-      "fields": 33,
+      "fields": 32,
       "line": 202
     },
     {
       "name": "EmployeeBadge",
       "fields": 8,
-      "line": 784
+      "line": 779
     },
     {
       "name": "Expense",
       "fields": 16,
-      "line": 1426
+      "line": 1428
     },
     {
       "name": "ExtensionDevice",
       "fields": 10,
-      "line": 641
+      "line": 635
     },
     {
       "name": "FeatureGrant",
@@ -2056,37 +2120,37 @@
     {
       "name": "FundContribution",
       "fields": 12,
-      "line": 1408
+      "line": 1410
     },
     {
       "name": "GmailAccountAccess",
       "fields": 12,
-      "line": 1141
+      "line": 1136
     },
     {
       "name": "Goal",
       "fields": 10,
-      "line": 712
+      "line": 707
     },
     {
       "name": "GoogleAdsAccount",
-      "fields": 119,
-      "line": 293
+      "fields": 117,
+      "line": 278
     },
     {
       "name": "GpmProfile",
       "fields": 15,
-      "line": 1078
+      "line": 1073
     },
     {
       "name": "GpmProfileAccountLink",
       "fields": 11,
-      "line": 1099
+      "line": 1094
     },
     {
       "name": "GpmProfileGmailLink",
       "fields": 10,
-      "line": 1125
+      "line": 1120
     },
     {
       "name": "Invite",
@@ -2096,22 +2160,22 @@
     {
       "name": "KeywordEntity",
       "fields": 14,
-      "line": 1865
+      "line": 1867
     },
     {
       "name": "LocationTarget",
       "fields": 13,
-      "line": 1943
+      "line": 1945
     },
     {
       "name": "LoginAttempt",
       "fields": 7,
-      "line": 921
+      "line": 916
     },
     {
       "name": "LoginEmail",
       "fields": 16,
-      "line": 274
+      "line": 259
     },
     {
       "name": "LppToken",
@@ -2121,12 +2185,12 @@
     {
       "name": "MailResource",
       "fields": 17,
-      "line": 1517
+      "line": 1519
     },
     {
       "name": "MailResourceAssignment",
       "fields": 11,
-      "line": 1548
+      "line": 1550
     },
     {
       "name": "Membership",
@@ -2136,102 +2200,97 @@
     {
       "name": "Notification",
       "fields": 13,
-      "line": 1004
+      "line": 999
     },
     {
       "name": "PandoraDraft",
       "fields": 7,
-      "line": 2028
+      "line": 2030
     },
     {
       "name": "PandoraSealed",
       "fields": 8,
-      "line": 2040
+      "line": 2042
     },
     {
       "name": "PaymentMethodEntity",
       "fields": 16,
-      "line": 2001
+      "line": 2003
     },
     {
       "name": "Payroll",
       "fields": 19,
-      "line": 745
+      "line": 740
     },
     {
       "name": "PolicyIssue",
       "fields": 15,
-      "line": 1962
+      "line": 1964
     },
     {
       "name": "PrepaidCard",
       "fields": 16,
-      "line": 1477
-    },
-    {
-      "name": "Project",
-      "fields": 12,
-      "line": 255
+      "line": 1479
     },
     {
       "name": "ProxyPool",
       "fields": 10,
-      "line": 1667
+      "line": 1669
     },
     {
       "name": "ReportRun",
       "fields": 12,
-      "line": 904
+      "line": 899
     },
     {
       "name": "ScheduledReport",
       "fields": 17,
-      "line": 878
+      "line": 873
     },
     {
       "name": "SearchHistory",
       "fields": 6,
-      "line": 972
+      "line": 967
     },
     {
       "name": "SpyAdvertiser",
       "fields": 9,
-      "line": 1762
+      "line": 1764
     },
     {
       "name": "SpyDomain",
       "fields": 8,
-      "line": 1746
+      "line": 1748
     },
     {
       "name": "SyncLog",
       "fields": 10,
-      "line": 1061
+      "line": 1056
     },
     {
       "name": "Task",
       "fields": 14,
-      "line": 691
+      "line": 686
     },
     {
       "name": "TelegramConfig",
-      "fields": 12,
-      "line": 660
+      "fields": 11,
+      "line": 654
     },
     {
       "name": "TelegramMessageLog",
       "fields": 6,
-      "line": 682
+      "line": 677
     },
     {
       "name": "TrafficBatch",
       "fields": 6,
-      "line": 1804
+      "line": 1806
     },
     {
       "name": "TrafficSnapshot",
       "fields": 11,
-      "line": 1697
+      "line": 1699
     },
     {
       "name": "User",
@@ -2241,42 +2300,28 @@
     {
       "name": "Webhook",
       "fields": 17,
-      "line": 833
+      "line": 828
     },
     {
       "name": "WebhookDelivery",
       "fields": 11,
-      "line": 862
+      "line": 857
     },
     {
       "name": "Workspace",
-      "fields": 22,
+      "fields": 21,
       "line": 17
     },
     {
       "name": "XpLog",
       "fields": 8,
-      "line": 798
+      "line": 793
     }
   ],
   "navItems": [
     {
       "href": "/dashboard",
       "label": "Dashboard",
-      "section": "overview",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/analytics-hub",
-      "label": "Analytics Hub",
-      "section": "overview",
-      "systemOnly": false,
-      "leaderOnly": true
-    },
-    {
-      "href": "/ai",
-      "label": "AI insights",
       "section": "overview",
       "systemOnly": false,
       "leaderOnly": false
@@ -2289,338 +2334,289 @@
       "leaderOnly": false
     },
     {
-      "href": "/anomalies",
-      "label": "Anomaly detection",
-      "section": "overview",
+      "href": "/affiliate-offers",
+      "label": "Affiliate Offers",
+      "section": "operations",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
-      "href": "/campaigns/overview",
-      "label": "Overview",
-      "section": "campaigns",
+      "href": "/commission",
+      "label": "Commissions",
+      "section": "operations",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
-      "href": "/campaigns",
-      "label": "Campaigns list",
-      "section": "campaigns",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/campaigns/bulk-generator",
-      "label": "Bulk generator",
-      "section": "campaigns",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/strategy-matrix",
-      "label": "Strategy Matrix",
-      "section": "campaigns",
-      "systemOnly": false,
-      "leaderOnly": true
-    },
-    {
-      "href": "/projects",
-      "label": "Projects",
-      "section": "campaigns",
+      "href": "/settings/mail-resources",
+      "label": "Mail Resources",
+      "section": "operations",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/ads-scanner",
       "label": "Ads Scanner",
-      "section": "metaspy",
+      "section": "tools",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/traffic-analysis",
       "label": "Traffic Analysis",
-      "section": "metaspy",
+      "section": "tools",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/affiliate-programs",
       "label": "Affiliate Programs",
-      "section": "metaspy",
+      "section": "tools",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/spy-hub",
       "label": "SpyHub",
-      "section": "metaspy",
+      "section": "tools",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
-      "href": "/affiliate",
-      "label": "Affiliate dashboard",
-      "section": "affiliate",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/commission",
-      "label": "Commission",
-      "section": "affiliate",
+      "href": "/campaigns/bulk-generator",
+      "label": "Bulk Campaign",
+      "section": "tools",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/settings/discovery-schedule",
-      "label": "Discovery schedule",
-      "section": "affiliate",
+      "label": "Discovery Schedule",
+      "section": "tools",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/accounts",
       "label": "Accounts",
-      "section": "accounts",
+      "section": "ads",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/cid-risk",
       "label": "CID Risk",
-      "section": "accounts",
+      "section": "ads",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/profile-review",
-      "label": "Profile review",
-      "section": "accounts",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/employees",
-      "label": "Employees",
-      "section": "hr",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/departments",
-      "label": "Departments",
-      "section": "hr",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/tasks",
-      "label": "Tasks",
-      "section": "hr",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/attendance",
-      "label": "Attendance",
-      "section": "hr",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/kpi",
-      "label": "KPI",
-      "section": "hr",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/payroll",
-      "label": "Payroll",
-      "section": "hr",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/gamification",
-      "label": "Gamification",
-      "section": "hr",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/treasury/fund",
-      "label": "Fund · Tổng Quỹ",
-      "section": "finance",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/treasury",
-      "label": "Treasury",
-      "section": "finance",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/reports",
-      "label": "Scheduled reports",
-      "section": "finance",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/search",
-      "label": "Search",
-      "section": "tools",
+      "label": "Profile Review",
+      "section": "ads",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/import",
       "label": "Import JSON",
-      "section": "tools",
+      "section": "ads",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
-      "href": "/extension-guide",
-      "label": "Extension guide",
-      "section": "tools",
+      "href": "/analytics-hub",
+      "label": "Analytics Hub",
+      "section": "finance",
+      "systemOnly": false,
+      "leaderOnly": true
+    },
+    {
+      "href": "/treasury/fund",
+      "label": "Fund",
+      "section": "finance",
+      "systemOnly": false,
+      "leaderOnly": true
+    },
+    {
+      "href": "/revenue-expense",
+      "label": "Revenue & Expense",
+      "section": "finance",
+      "systemOnly": false,
+      "leaderOnly": true
+    },
+    {
+      "href": "/reports",
+      "label": "Scheduled Reports",
+      "section": "finance",
+      "systemOnly": false,
+      "leaderOnly": true
+    },
+    {
+      "href": "/employees",
+      "label": "Employees",
+      "section": "management",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
-      "href": "/tools/currency",
-      "label": "Currency (Wise)",
-      "section": "tools",
+      "href": "/kpi",
+      "label": "KPI",
+      "section": "management",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
-      "href": "/tools/duns",
-      "label": "DUNS lookup",
-      "section": "tools",
+      "href": "/attendance",
+      "label": "Attendance",
+      "section": "management",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
-      "href": "/settings/storage",
-      "label": "Storage manager",
-      "section": "tools",
+      "href": "/payroll",
+      "label": "Payroll",
+      "section": "management",
+      "systemOnly": false,
+      "leaderOnly": true
+    },
+    {
+      "href": "/gamification",
+      "label": "Gamification",
+      "section": "management",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
-      "href": "/settings",
-      "label": "Settings hub",
-      "section": "admin",
+      "href": "/departments",
+      "label": "Departments",
+      "section": "management",
+      "systemOnly": false,
+      "leaderOnly": true
+    },
+    {
+      "href": "/users",
+      "label": "Users",
+      "section": "system",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
-      "href": "/telegram",
-      "label": "Telegram",
-      "section": "admin",
+      "href": "/workspaces",
+      "label": "Workspaces",
+      "section": "system",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
-      "href": "/notifications",
-      "label": "Notifications",
-      "section": "admin",
-      "systemOnly": false,
+      "href": "/settings/feature-access",
+      "label": "Feature Access",
+      "section": "system",
+      "systemOnly": true,
+      "leaderOnly": false
+    },
+    {
+      "href": "/audit-log",
+      "label": "Audit Log",
+      "section": "system",
+      "systemOnly": true,
       "leaderOnly": false
     },
     {
       "href": "/api-keys",
-      "label": "API keys",
-      "section": "admin",
+      "label": "API Keys",
+      "section": "system",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/webhooks",
       "label": "Webhooks",
-      "section": "admin",
+      "section": "system",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/backups",
+      "label": "Backups",
+      "section": "system",
+      "systemOnly": true,
+      "leaderOnly": false
+    },
+    {
+      "href": "/notifications",
+      "label": "Notifications",
+      "section": "system",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/settings",
+      "label": "Settings",
+      "section": "system",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/extension-guide",
+      "label": "Extension Guide",
+      "section": "system",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/telegram",
+      "label": "Telegram",
+      "section": "system",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/settings/crawler-tokens",
-      "label": "Crawler tokens",
-      "section": "admin",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/settings/proxy-pool",
-      "label": "Proxy pool",
-      "section": "admin",
+      "label": "Crawler Tokens",
+      "section": "system",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/security",
-      "label": "Security (2FA)",
-      "section": "admin",
+      "label": "Security",
+      "section": "system",
       "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/users",
-      "label": "Users",
-      "section": "admin",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/audit-log",
-      "label": "Audit log",
-      "section": "admin",
-      "systemOnly": true,
       "leaderOnly": false
     },
     {
       "href": "/devices",
       "label": "Devices",
-      "section": "admin",
-      "systemOnly": true,
-      "leaderOnly": false
-    },
-    {
-      "href": "/backups",
-      "label": "DB backups",
-      "section": "admin",
-      "systemOnly": true,
-      "leaderOnly": false
-    },
-    {
-      "href": "/settings/feature-access",
-      "label": "Feature access",
-      "section": "admin",
+      "section": "system",
       "systemOnly": true,
       "leaderOnly": false
     },
     {
       "href": "/settings/founder-powers",
-      "label": "Founder powers",
-      "section": "admin",
+      "label": "Founder Powers",
+      "section": "system",
       "systemOnly": true,
       "leaderOnly": false
     },
     {
       "href": "/settings/pandora",
       "label": "Pandora",
-      "section": "admin",
+      "section": "system",
       "systemOnly": true,
       "leaderOnly": false
     },
     {
-      "href": "/workspaces",
-      "label": "Workspaces",
-      "section": "admin",
+      "href": "/settings/debug-playbook",
+      "label": "Debug Playbook",
+      "section": "system",
+      "systemOnly": true,
+      "leaderOnly": false
+    },
+    {
+      "href": "/help/money",
+      "label": "Money Guide",
+      "section": "system",
       "systemOnly": false,
       "leaderOnly": false
     }
@@ -2633,8 +2629,8 @@
     },
     {
       "path": "src/lib/access.ts",
-      "loc": 137,
-      "hash": "46d5f7fb"
+      "loc": 122,
+      "hash": "1ffa2825"
     },
     {
       "path": "src/lib/access/crawler-gate.ts",
@@ -2648,8 +2644,8 @@
     },
     {
       "path": "src/lib/ai/analyze.ts",
-      "loc": 153,
-      "hash": "7d112b54"
+      "loc": 160,
+      "hash": "37299654"
     },
     {
       "path": "src/lib/ai/batch.ts",
@@ -2713,8 +2709,8 @@
     },
     {
       "path": "src/lib/alerts/engine.ts",
-      "loc": 160,
-      "hash": "c6bc09f3"
+      "loc": 166,
+      "hash": "306f18ff"
     },
     {
       "path": "src/lib/alerts/lifecycle.ts",
@@ -2732,9 +2728,19 @@
       "hash": "54091700"
     },
     {
+      "path": "src/lib/analytics/campaign-metric-latest.ts",
+      "loc": 67,
+      "hash": "42975892"
+    },
+    {
+      "path": "src/lib/analytics/commission-usd.ts",
+      "loc": 53,
+      "hash": "044c51f5"
+    },
+    {
       "path": "src/lib/analytics/deep-link-schema.ts",
-      "loc": 318,
-      "hash": "ff046d09"
+      "loc": 321,
+      "hash": "c21bdb8f"
     },
     {
       "path": "src/lib/analytics/earned-month.ts",
@@ -2763,8 +2769,8 @@
     },
     {
       "path": "src/lib/anomaly.ts",
-      "loc": 174,
-      "hash": "6f96e79b"
+      "loc": 181,
+      "hash": "e2242675"
     },
     {
       "path": "src/lib/api-auth.ts",
@@ -2845,6 +2851,31 @@
       "path": "src/lib/cid.ts",
       "loc": 29,
       "hash": "4757a566"
+    },
+    {
+      "path": "src/lib/cockpit/fetch-data.ts",
+      "loc": 764,
+      "hash": "fb0b0c8c"
+    },
+    {
+      "path": "src/lib/cockpit/mask.ts",
+      "loc": 113,
+      "hash": "ca523b12"
+    },
+    {
+      "path": "src/lib/cockpit/tab-view-loaders.ts",
+      "loc": 207,
+      "hash": "4319d900"
+    },
+    {
+      "path": "src/lib/cockpit/types.ts",
+      "loc": 169,
+      "hash": "dbbd22e8"
+    },
+    {
+      "path": "src/lib/cockpit/unresolved-detail.ts",
+      "loc": 123,
+      "hash": "438a28cd"
     },
     {
       "path": "src/lib/commission-import.ts",
@@ -2988,8 +3019,8 @@
     },
     {
       "path": "src/lib/cron/job-registry.ts",
-      "loc": 89,
-      "hash": "9e827d2a"
+      "loc": 112,
+      "hash": "1c777545"
     },
     {
       "path": "src/lib/cron/schedule-health.ts",
@@ -3023,8 +3054,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1253,
-      "hash": "6f47e7dc"
+      "loc": 1380,
+      "hash": "da423cba"
     },
     {
       "path": "src/lib/dashboard/query-timeout.ts",
@@ -3043,8 +3074,8 @@
     },
     {
       "path": "src/lib/dashboard/types.ts",
-      "loc": 347,
-      "hash": "430ec09d"
+      "loc": 357,
+      "hash": "3f008e9b"
     },
     {
       "path": "src/lib/db.ts",
@@ -3147,6 +3178,11 @@
       "hash": "18e4ea9a"
     },
     {
+      "path": "src/lib/log-console.tsx",
+      "loc": 67,
+      "hash": "b44b7dd2"
+    },
+    {
       "path": "src/lib/logger.ts",
       "loc": 7,
       "hash": "dd501bff"
@@ -3182,14 +3218,49 @@
       "hash": "89800ef4"
     },
     {
+      "path": "src/lib/nav/pages.ts",
+      "loc": 76,
+      "hash": "c8c6905f"
+    },
+    {
       "path": "src/lib/notifications.ts",
-      "loc": 128,
-      "hash": "19ec6b22"
+      "loc": 130,
+      "hash": "5e7838bb"
     },
     {
       "path": "src/lib/offer-matcher.ts",
       "loc": 169,
-      "hash": "240d2f1b"
+      "hash": "4f554c69"
+    },
+    {
+      "path": "src/lib/offers/blacklist-check.ts",
+      "loc": 107,
+      "hash": "2d228aad"
+    },
+    {
+      "path": "src/lib/offers/constants.ts",
+      "loc": 51,
+      "hash": "ca894734"
+    },
+    {
+      "path": "src/lib/offers/enrich.ts",
+      "loc": 202,
+      "hash": "994c369e"
+    },
+    {
+      "path": "src/lib/offers/list.ts",
+      "loc": 157,
+      "hash": "bcc61c96"
+    },
+    {
+      "path": "src/lib/offers/mask.ts",
+      "loc": 27,
+      "hash": "4e87d4dc"
+    },
+    {
+      "path": "src/lib/offers/project-code.ts",
+      "loc": 34,
+      "hash": "5cc2e23f"
     },
     {
       "path": "src/lib/otp.ts",
@@ -3262,24 +3333,29 @@
       "hash": "409bfc2e"
     },
     {
+      "path": "src/lib/rbac-gate.ts",
+      "loc": 24,
+      "hash": "9137b90f"
+    },
+    {
       "path": "src/lib/report-engine.ts",
-      "loc": 379,
-      "hash": "cf9dc1ae"
+      "loc": 386,
+      "hash": "7a0c6877"
     },
     {
       "path": "src/lib/reports.ts",
-      "loc": 314,
-      "hash": "150f6d1c"
+      "loc": 330,
+      "hash": "1f07d870"
     },
     {
       "path": "src/lib/rollup.ts",
-      "loc": 327,
-      "hash": "081d935c"
+      "loc": 414,
+      "hash": "a26a6652"
     },
     {
       "path": "src/lib/search.ts",
-      "loc": 223,
-      "hash": "5dbe91c1"
+      "loc": 187,
+      "hash": "61eac782"
     },
     {
       "path": "src/lib/sheets-sync.ts",
@@ -3293,13 +3369,18 @@
     },
     {
       "path": "src/lib/sync-upsert.ts",
-      "loc": 1134,
-      "hash": "868ad32c"
+      "loc": 1238,
+      "hash": "b1ca5cc1"
+    },
+    {
+      "path": "src/lib/team/leaderboard.ts",
+      "loc": 248,
+      "hash": "c6a183ec"
     },
     {
       "path": "src/lib/telegram.ts",
-      "loc": 147,
-      "hash": "9fa62c31"
+      "loc": 142,
+      "hash": "16efbcc2"
     },
     {
       "path": "src/lib/totp-mini.ts",
@@ -3363,8 +3444,8 @@
     },
     {
       "path": "src/lib/widget-data.ts",
-      "loc": 157,
-      "hash": "770a2448"
+      "loc": 174,
+      "hash": "0510a269"
     },
     {
       "path": "src/lib/widgets.ts",
@@ -3840,8 +3921,8 @@
     },
     {
       "path": "src/lib/sync-client.js",
-      "loc": 566,
-      "hash": "44004f0c"
+      "loc": 568,
+      "hash": "b92cd696"
     },
     {
       "path": "src/lib/tier2-mode.js",
@@ -4155,36 +4236,6 @@
   ],
   "drift": [
     {
-      "type": "DEAD_LINK",
-      "severity": "red",
-      "subject": "/treasury",
-      "detail": "nav-data.ts (section=finance) trỏ tới route không có page.tsx"
-    },
-    {
-      "type": "DEAD_LINK",
-      "severity": "red",
-      "subject": "/tools/currency",
-      "detail": "nav-data.ts (section=tools) trỏ tới route không có page.tsx"
-    },
-    {
-      "type": "DEAD_LINK",
-      "severity": "red",
-      "subject": "/tools/duns",
-      "detail": "nav-data.ts (section=tools) trỏ tới route không có page.tsx"
-    },
-    {
-      "type": "DEAD_LINK",
-      "severity": "red",
-      "subject": "/settings/storage",
-      "detail": "nav-data.ts (section=tools) trỏ tới route không có page.tsx"
-    },
-    {
-      "type": "DEAD_LINK",
-      "severity": "red",
-      "subject": "/settings/proxy-pool",
-      "detail": "nav-data.ts (section=admin) trỏ tới route không có page.tsx"
-    },
-    {
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/accounts",
@@ -4205,7 +4256,19 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
-      "subject": "/affiliate",
+      "subject": "/affiliate-offers",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/affiliate-offers/[id]",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/affiliate-offers/new",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -4230,6 +4293,12 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/analytics-hub",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/analytics-hub/ai",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -4367,6 +4436,12 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/employees/leaderboard",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/employees/tasks",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
@@ -4380,6 +4455,12 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/gamification",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/help/money",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -4445,13 +4526,13 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
-      "subject": "/projects",
+      "subject": "/reports",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
     {
       "type": "MISSING_CARD",
       "severity": "red",
-      "subject": "/reports",
+      "subject": "/revenue-expense",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -4673,6 +4754,12 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/api/affiliate-programs/[id]/verify",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/api/ai/analyze/[cid]",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
@@ -4877,6 +4964,12 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/api/cockpit",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/api/commission/import",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
@@ -4908,6 +5001,12 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/crawl/[platform]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/crawl/[platform]/action",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -5273,6 +5372,30 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/api/offers",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/offers/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/offers/[id]/enrich",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/offers/[id]/enrich-apply",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/api/offers/rematch",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
@@ -5316,18 +5439,6 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/ping",
-      "detail": "api route có trong Atlas, không card nào owns_routes cover"
-    },
-    {
-      "type": "MISSING_CARD",
-      "severity": "red",
-      "subject": "/api/projects",
-      "detail": "api route có trong Atlas, không card nào owns_routes cover"
-    },
-    {
-      "type": "MISSING_CARD",
-      "severity": "red",
-      "subject": "/api/projects/[id]",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {

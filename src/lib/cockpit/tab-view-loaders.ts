@@ -1,6 +1,7 @@
 // IA/N1b-2 (2026-08-12) · Cockpit tab-view loaders — TÁCH khỏi
-// campaigns/overview/page.tsx (:103-292) để tab Cockpit ở /projects/[id] gọi
-// CÙNG các hàm — chống second-copy [[second-copy-always-drifts]].
+// campaigns/overview/page.tsx (:103-292) để tab Cockpit ở /affiliate-offers/[id]
+// gọi CÙNG các hàm — chống second-copy [[second-copy-always-drifts]].
+// KT/K2b (2026-08-14) — đổi tên route sang /affiliate-offers (D64).
 //
 // 4 loader:
 //   · loadCampaignsForProject → W22 (KHÔNG SUM chéo ngày — dùng

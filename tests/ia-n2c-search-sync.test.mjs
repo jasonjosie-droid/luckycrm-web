@@ -29,7 +29,7 @@
 //         ĐÚNG-VIẾT-KHÁC: rename biến `href` local trong pages.ts → XANH.
 //   • (d) SAI: chèn `/anomalies` vào 1 trong 3 nguồn → ĐỎ (d) ·
 //         ĐÚNG-VIẾT-KHÁC: đổi label entry (nội dung, không phải href) → XANH.
-//   • (e) SAI: đổi mô tả /projects về "Nhóm CID/campaign theo project" → ĐỎ (e) ·
+//   • (e) SAI: đổi mô tả /affiliate-offers về "Nhóm CID/campaign theo project" → ĐỎ (e) ·
 //         ĐÚNG-VIẾT-KHÁC: đổi mô tả sang "Affiliate Offers — dự án" → XANH.
 //   • (f) SAI: touch lại src/app/(dash)/anomalies/AnomaliesClient.tsx (rỗng) → ĐỎ (f) ·
 //         ĐÚNG-VIẾT-KHÁC: touch file cùng tên ở path khác (VD scratchpad) → XANH
@@ -249,11 +249,11 @@ assert(
   !/Nhóm CID\/campaign theo project/.test(settingsCode),
   'settings/page.tsx KHÔNG chứa "Nhóm CID/campaign theo project" (mô tả đã đổi sau N0)',
 );
-// Đối chứng dương: entry /projects mang label 'Affiliate Offers' cùng dòng — không
-// chỉ đơn thuần xoá mô tả cũ mà không thay bằng bản đúng.
+// Đối chứng dương: entry /affiliate-offers mang label 'Affiliate Offers' cùng dòng —
+// không chỉ đơn thuần xoá mô tả cũ mà không thay bằng bản đúng (KT/K2b · D64).
 assert(
-  /href:\s*'\/projects',[^}]*label:\s*'Affiliate Offers'/.test(settingsCode),
-  '[settings/page.tsx] entry /projects mang label "Affiliate Offers" (khớp nav v4)',
+  /href:\s*'\/affiliate-offers',[^}]*label:\s*'Affiliate Offers'/.test(settingsCode),
+  '[settings/page.tsx] entry /affiliate-offers mang label "Affiliate Offers" (khớp nav v4)',
 );
 
 // ─── (f) src/app/(dash)/anomalies/AnomaliesClient.tsx KHÔNG tồn tại ──────

@@ -1,10 +1,11 @@
 // IA/N2b (2026-08-12) · SOURCE-TRUTH GUARD cho hành vi route.
+// KT/K2b (2026-08-14) · V5 rebase: đích /projects → /affiliate-offers (D64).
 //
 // Đọc source thật bằng readFileSync (KHÔNG mirror hằng số — luật mẹ
 // second-copy-always-drifts). Bất biến kiểm 5 điều (EXECUTOR §4b V8):
 //
-//   (a) /campaigns/page.tsx là redirect('/projects')
-//       — whitelist target: chỉ chấp nhận đích '/projects' (không /projects/new,
+//   (a) /campaigns/page.tsx là redirect('/affiliate-offers')
+//       — whitelist target: chỉ chấp nhận đích '/affiliate-offers' (không /affiliate-offers/new,
 //         không /dashboard). Đột biến 2 chiều mẫu trong docstring EXECUTOR.
 //   (b) /anomalies/page.tsx render "Removed in IA v2" + nút Open Alerts trỏ /alerts
 //       — KHÔNG là 404 câm · KHÔNG throw notFound()
@@ -16,11 +17,11 @@
 //       thiểu để N2b không kêu oan trên hành vi mới của cùng file.
 //   (d) 5 dead-link (§2.1b-a) KHÔNG có page.tsx thật (control: /dashboard tồn tại)
 //   (e) route trong danh sách "GIỮ" đều còn page.tsx
-//       (/tasks · /alerts · /search · /treasury/fund)
+//       (/tasks · /alerts · /search · /treasury/fund · /operations · /affiliate-offers)
 //
-// Nghiệm thu ĐỎ→XANH bằng đột biến 2 chiều (EXECUTOR §4b V8 mẫu):
-//   • SAI: đổi redirect /campaigns → '/projects/new' → ĐỎ (a) ·
-//     ĐÚNG-VIẾT-KHÁC: đổi biến trung gian `const target = '/projects'` → XANH.
+// Nghiệm thu ĐỎ→XANH bằng đột biến 2 chiều:
+//   • SAI: đổi redirect /campaigns → '/affiliate-offers/new' → ĐỎ (a) ·
+//     ĐÚNG-VIẾT-KHÁC: đổi biến trung gian `const target = '/affiliate-offers'` → XANH.
 //   • SAI: /anomalies render notFound() → ĐỎ (b) ·
 //     ĐÚNG-VIẾT-KHÁC: đổi tên component RemovedPage → LegacyRedirectStub → XANH.
 //   • SAI: /ai/page.tsx thêm redirect('/analytics-hub') → ĐỎ (c) ·
@@ -55,8 +56,8 @@ function stripComments(src) {
   return out;
 }
 
-// ─── (a) /campaigns/page.tsx là redirect('/projects') ─────────────────────
-console.log('\n▪ (a) /campaigns/page.tsx là redirect(\'/projects\')');
+// ─── (a) /campaigns/page.tsx là redirect('/affiliate-offers') ────────────
+console.log('\n▪ (a) /campaigns/page.tsx là redirect(\'/affiliate-offers\')');
 
 const campSrc = readFileSync(CAMPAIGNS_PAGE, 'utf8');
 const campCode = stripComments(campSrc);
@@ -66,22 +67,23 @@ assert(
   /import\s*\{[^}]*\bredirect\b[^}]*\}\s*from\s*['"]next\/navigation['"]/.test(campCode),
   '/campaigns import { redirect } from next/navigation',
 );
-// Gọi redirect với đúng đích '/projects'. Chấp CẢ 2 pattern (PLAN đột biến 2 chiều):
-//   · trực tiếp: `redirect('/projects')`
-//   · biến trung gian: `const target = '/projects'; redirect(target)`
-// Positive: có string literal '/projects' + có gọi redirect(). Negative: KHÔNG có
-// string literal đích SAI (`/projects/new`, `/projects/…`, `/dashboard`, …).
+// Gọi redirect với đúng đích '/affiliate-offers' (KT/K2b · D64). Chấp CẢ 2 pattern
+// (PLAN đột biến 2 chiều):
+//   · trực tiếp: `redirect('/affiliate-offers')`
+//   · biến trung gian: `const target = '/affiliate-offers'; redirect(target)`
+// Positive: có string literal '/affiliate-offers' + có gọi redirect(). Negative:
+// KHÔNG có string literal đích SAI (`/affiliate-offers/new`, `/dashboard`, `/projects`, …).
 assert(
   /redirect\s*\(/.test(campCode),
   '/campaigns có gọi redirect()',
 );
 assert(
-  /['"]\/projects['"]/.test(campCode),
-  '/campaigns có string literal \'/projects\' (đích redirect, trực tiếp hoặc biến trung gian)',
+  /['"]\/affiliate-offers['"]/.test(campCode),
+  '/campaigns có string literal \'/affiliate-offers\' (đích redirect, trực tiếp hoặc biến trung gian)',
 );
-// Chặn đích SAI: bất kỳ `/projects/<subpath>` hoặc `/dashboard` xuất hiện dưới dạng
-// string literal (SAI-op: redirect('/projects/new') hay redirect('/dashboard'))
-const wrongTargets = [...campCode.matchAll(/['"](\/projects\/[a-z-]+|\/dashboard|\/analytics-hub)['"]/g)].map((m) => m[1]);
+// Chặn đích SAI: bất kỳ `/affiliate-offers/<subpath>` hoặc `/dashboard` xuất hiện
+// dưới dạng string literal. Cũng chặn `/projects` (tên cũ đã xoá — D64).
+const wrongTargets = [...campCode.matchAll(/['"](\/affiliate-offers\/[a-z-]+|\/dashboard|\/analytics-hub|\/projects[a-z\/-]*)['"]/g)].map((m) => m[1]);
 assert(
   wrongTargets.length === 0,
   `/campaigns KHÔNG có đích SAI trong string literal (vi phạm ${wrongTargets.length}${wrongTargets.length ? ': ' + wrongTargets.join(' · ') : ''})`,
@@ -89,7 +91,7 @@ assert(
 // Chặn ca vẫn còn prisma query (bằng chứng file chưa được thay thế)
 assert(
   !/prisma\.campaign\./.test(campCode),
-  '/campaigns KHÔNG còn prisma.campaign.* (list phẳng đã dồn về /projects)',
+  '/campaigns KHÔNG còn prisma.campaign.* (list phẳng đã dồn về /affiliate-offers)',
 );
 
 // ─── (b) /anomalies/page.tsx là trang bia mộ ──────────────────────────────
@@ -170,10 +172,12 @@ assert(
 console.log('\n▪ (e) route trong danh sách "GIỮ" đều còn page.tsx');
 
 const KEEP = [
-  '/tasks',           // rời nav (dashboard TasksCard vẫn deep-link) · route giữ
-  '/alerts',          // rời nav · bell AppBar link đến · route giữ
-  '/search',          // rời nav · CommandPalette Ctrl+K vẫn mở · route giữ
-  '/treasury/fund',   // Finance section · route sống (khác /treasury)
+  '/tasks',            // rời nav (dashboard TasksCard vẫn deep-link) · route giữ
+  '/alerts',           // rời nav · bell AppBar link đến · route giữ
+  '/search',           // rời nav · CommandPalette Ctrl+K vẫn mở · route giữ
+  '/treasury/fund',    // Finance section · route sống (khác /treasury)
+  '/operations',       // KT/K2b · D64 · redirect fallback cho nhãn section Operations
+  '/affiliate-offers', // KT/K2b · D64 · đổi tên từ /projects
 ];
 for (const keep of KEEP) {
   const trimmed = keep.startsWith('/') ? keep.slice(1) : keep;

@@ -1,12 +1,13 @@
 // IA/N1b-3 (2026-08-12) · Redirect route — cockpit đã bê sang tab 1 của
-// /projects/[id] (D19). File này giữ ROUTE để deep-link đã chia sẻ không rơi
-// vào 404 câm; body cockpit view sống ở
+// /affiliate-offers/[id] (D19). File này giữ ROUTE để deep-link đã chia sẻ
+// không rơi vào 404 câm; body cockpit view sống ở
 // src/components/cockpit/OfferCockpitView.tsx (tách ở N1b-2).
+// KT/K2b (2026-08-14) — route đích đổi tên sang /affiliate-offers (D64).
 //
-// Bảng map (PLAN-IA §3 chốt 12/08 — 3 nhánh):
-//   /campaigns/overview                    → /projects
-//   /campaigns/overview?p=<offerId>        → /projects/<offerId>
-//   /campaigns/overview?p=<offerId>&r=<r>  → /projects/<offerId>?r=<r>
+// Bảng map (PLAN-IA §3 chốt 12/08 — 3 nhánh · KT/K2b cập nhật đích):
+//   /campaigns/overview                    → /affiliate-offers
+//   /campaigns/overview?p=<offerId>        → /affiliate-offers/<offerId>
+//   /campaigns/overview?p=<offerId>&r=<r>  → /affiliate-offers/<offerId>?r=<r>
 //
 // `p` tan vào path segment (offer id lên trục nav mới). `r` giữ nguyên tên vì
 // ref switcher vẫn ở tab Cockpit (§4.5b mục 1) — cùng một view, cùng một
@@ -33,16 +34,16 @@ export default async function LegacyCockpitRedirect({ searchParams }: PageProps)
 
   // Nhánh 1: không có offer id hợp lệ → về list dự án.
   if (offerId == null) {
-    redirect('/projects');
+    redirect('/affiliate-offers');
   }
 
   const rRaw = firstParam(sp, 'r');
 
   // Nhánh 3: có ref → giữ nguyên tên tham số `r`.
   if (rRaw && rRaw.length > 0) {
-    redirect(`/projects/${offerId}?r=${encodeURIComponent(rRaw)}`);
+    redirect(`/affiliate-offers/${offerId}?r=${encodeURIComponent(rRaw)}`);
   }
 
-  // Nhánh 2: chỉ có offer → tab Cockpit là mặc định của /projects/[id].
-  redirect(`/projects/${offerId}`);
+  // Nhánh 2: chỉ có offer → tab Cockpit là mặc định của /affiliate-offers/[id].
+  redirect(`/affiliate-offers/${offerId}`);
 }

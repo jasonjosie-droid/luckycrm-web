@@ -21,7 +21,7 @@ export const PAGES: SearchPage[] = [
   { label: 'Alerts', href: '/alerts', hint: 'alerts cảnh báo alert engine cid threshold' },
 
   // Operations (3)
-  { label: 'Affiliate Offers', href: '/projects', hint: 'affiliate offer dự án ref commission hoa hồng' },
+  { label: 'Affiliate Offers', href: '/affiliate-offers', hint: 'affiliate offer dự án ref commission hoa hồng' },
   { label: 'Commissions', href: '/commission', hint: 'commission hoa hồng entry netpayout' },
   { label: 'Mail Resources', href: '/settings/mail-resources', hint: 'gmail 2fa mail resource label' },
 

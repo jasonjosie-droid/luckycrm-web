@@ -36,7 +36,7 @@ const GATEWAYS = ['PAYPAL', 'WISE', 'PAYONEER', 'CRYPTO', 'UNKNOWN'] as const;
 // `?status=PAYMENT_ISSUE` bị parseDeepLink coerce về 'risk' → nút filter không
 // làm gì được, hàng đợi quản lý mất CID có alert CRITICAL.
 // IA/N1b-1 (2026-08-12): thêm 'unresolved' — bucket §4.5e, băng đỏ strip
-// /projects trỏ vào (`?status=unresolved`). Bảng chuyển sang đọc
+// /affiliate-offers trỏ vào (`?status=unresolved`) · KT/K2b đổi tên route. Bảng chuyển sang đọc
 // fetchUnresolvedCidsDetail thay riskBucket khi active.
 const CID_RISK_STATUS = ['ACTIVE', 'LIMITED', 'SUSPENDED', 'PAYMENT_ISSUE', 'CANCELLED', 'PAUSED', 'LOW_BAL', 'DEACTIVE', 'risk', 'unresolved'] as const;
 const PRIORITY = ['HIGH', 'MED', 'LOW'] as const;

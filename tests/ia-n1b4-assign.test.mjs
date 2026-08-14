@@ -47,7 +47,7 @@ console.log('\n▶ ia/N1b-4 · giao offer cho nhân viên source-truth guard');
 // ═════════════════════════════════════════════════════════════════════════
 console.log('\n▪ (a) AssignEmployeeButton · client + PATCH + null branch');
 
-const btnPath = join(SRC, 'app', '(dash)', 'projects', '[id]', '_components', 'AssignEmployeeButton.tsx');
+const btnPath = join(SRC, 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'AssignEmployeeButton.tsx');
 const btnRaw = readFileSync(btnPath, 'utf8');
 const btnSrc = stripComments(btnRaw);
 
@@ -86,7 +86,7 @@ assert(
 // ═════════════════════════════════════════════════════════════════════════
 console.log('\n▪ (b) AdsTab · Giao ref bật · ＋ Thêm ref giữ disabled');
 
-const adsTabPath = join(SRC, 'app', '(dash)', 'projects', '[id]', '_components', 'AdsTab.tsx');
+const adsTabPath = join(SRC, 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'AdsTab.tsx');
 const adsTabRaw = readFileSync(adsTabPath, 'utf8');
 const adsTabSrc = stripComments(adsTabRaw);
 
@@ -180,7 +180,7 @@ assert(
 // ═════════════════════════════════════════════════════════════════════════
 console.log('\n▪ (e) page.tsx · <AssignEmployeeButton> gate canManageOffer (KHÔNG showMoney)');
 
-const pagePath = join(SRC, 'app', '(dash)', 'projects', '[id]', 'page.tsx');
+const pagePath = join(SRC, 'app', '(dash)', 'affiliate-offers', '[id]', 'page.tsx');
 const pageRaw = readFileSync(pagePath, 'utf8');
 const pageSrc = stripComments(pageRaw);
 

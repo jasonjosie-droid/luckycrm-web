@@ -133,7 +133,7 @@ export default function SpyHubClient() {
   const bulkCampaignHref = selectedDomains.length ? `/campaigns/bulk-generator?domains=${encodeURIComponent(selectedDomains.join('\n'))}` : '/campaigns/bulk-generator';
   const trafficHref = selectedDomains.length ? `/traffic-analysis?domains=${encodeURIComponent(selectedDomains.join(','))}` : '/traffic-analysis';
   // IA/N1b-1 · §3a V5 · nút "+ Tạo dự án" — domain đầu tiên (form thật N1b-2).
-  const createProjectHref = selectedDomains.length ? `/projects/new?domain=${encodeURIComponent(selectedDomains[0])}` : '/projects/new';
+  const createProjectHref = selectedDomains.length ? `/affiliate-offers/new?domain=${encodeURIComponent(selectedDomains[0])}` : '/affiliate-offers/new';
   const rescanHref = selectedAdvertiserIds.length ? `/ads-scanner?advertisers=${encodeURIComponent(selectedAdvertiserIds.join(','))}` : '/ads-scanner';
 
   const totalPages = pageSize === 'all' ? 1 : Math.max(1, Math.ceil(total / Number(pageSize)));

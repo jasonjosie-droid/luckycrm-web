@@ -3,6 +3,9 @@
 // 2-tier layout (RailNav + DrawerNav) GIỮ NGUYÊN — luật 15 chỉ đổi data.
 // Gates giữ y nguyên bộ đang có (§3 khối "GATE NAV" · luật 16 · O-20 chưa chốt).
 // KT K2a (2026-08-14 · D49): +Alerts trong Overview → 43 item.
+// KT K2b (2026-08-14 · D64): đổi tên item Operations sang /affiliate-offers.
+//   RailNav click section = router.push(items[0].href) ⇒ Operations click đã tới
+//   /affiliate-offers. /operations page.tsx = redirect fallback cho deep-link ngoài.
 
 import type { IconName } from './icons';
 import { GATED_HREFS } from '@/lib/features';
@@ -37,7 +40,7 @@ export const SECTIONS: NavSection[] = [
   {
     key: 'operations', icon: 'business_chip', label: 'Operations',
     items: [
-      { href: '/projects', label: 'Affiliate Offers', icon: 'handshake' },
+      { href: '/affiliate-offers', label: 'Affiliate Offers', icon: 'handshake' },
       { href: '/commission', label: 'Commissions', icon: 'receipt_long' },
       { href: '/settings/mail-resources', label: 'Mail Resources', icon: 'mail' },
     ],

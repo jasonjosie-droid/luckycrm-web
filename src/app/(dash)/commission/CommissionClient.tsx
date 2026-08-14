@@ -200,8 +200,8 @@ export default function CommissionClient({
 
       {/* L-4 v9 (2026-08-05) · Manual commission entry form.
           IA/N1b-2 V0 (2026-08-12): form tách sang @/components/commission/CommissionEntryForm
-          để tab Commission ở /projects/[id] tái dùng cùng component (§4.5g chốt 3
-          — luật mẹ [[second-copy-always-drifts]]).
+          để tab Commission ở /affiliate-offers/[id] tái dùng cùng component (§4.5g chốt 3
+          — luật mẹ [[second-copy-always-drifts]] · KT/K2b đổi tên route).
           MED-1 (2026-08-05) · LEADER+ only. Server 403s otherwise; hide UI too. */}
       {canManualEntry && (
       <div className="card p-4">

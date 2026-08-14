@@ -1,6 +1,6 @@
 // IA/N1b-1 (2026-08-12) — helper `listOffers` dùng chung cho:
 //   · GET /api/offers (route.ts) — public endpoint
-//   · /projects RSC (page.tsx) — server component gọi trực tiếp
+//   · /affiliate-offers RSC (page.tsx) — server component gọi trực tiếp (KT/K2b đổi tên)
 // 🟥 Luật mẹ second-copy: cùng logic 4 tab + landingDomain filter + workspace
 // scope + mask MEMBER PHẢI ở 1 chỗ. Bản thứ 2 = drift ở lần sửa đầu tiên.
 

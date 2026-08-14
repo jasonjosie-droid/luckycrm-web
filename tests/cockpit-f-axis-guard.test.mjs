@@ -200,7 +200,7 @@ for (const name of ['LIMIT_CIDS_OF_REFS', 'LIMIT_COMMISSION', 'LIMIT_INV1_UNRESO
 // (F3-c) 4 call-site PHẢI đi qua `takeWithWarn` (không `withTimeoutFallback`
 // trực tiếp cho findMany). Đếm callers = tổng occurrences trừ 1 khai báo.
 // IA/N1b-1 (2026-08-12): bump 3→4 vì thêm caller `workspaceSummary.cids`
-// (fetchWorkspaceSummary — nguồn cho summary strip /projects). Nếu bump
+// (fetchWorkspaceSummary — nguồn cho summary strip /affiliate-offers). Nếu bump
 // lại, đồng bộ cả expectedLabels dưới.
 const totalTakeWithWarn = (fetchCode.match(/\btakeWithWarn\s*</g) || []).length;
 const defTakeWithWarn = (fetchCode.match(/\bfunction\s+takeWithWarn\s*</g) || []).length;

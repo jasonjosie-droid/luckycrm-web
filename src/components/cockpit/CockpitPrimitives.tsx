@@ -1,6 +1,6 @@
 // IA/N1b-2 (2026-08-12) · Cockpit view primitives — TÁCH khỏi
-// campaigns/overview/page.tsx để tab Cockpit của /projects/[id] tái dùng ĐÚNG
-// components (luật mẹ [[second-copy-always-drifts]]). Nguồn cũ: `Tag`
+// campaigns/overview/page.tsx để tab Cockpit của /affiliate-offers/[id] tái dùng ĐÚNG
+// components (luật mẹ [[second-copy-always-drifts]] · KT/K2b đổi tên route). Nguồn cũ: `Tag`
 // (:354-365) · `Card` (:367-381) · `CardHead` (:383-393) · `KpiTile`
 // (:397-440) · fmt helpers (:55-77).
 //
@@ -59,7 +59,7 @@ export function Tag({
 // ─── Card ───────────────────────────────────────────────────────────────────
 //
 // [HARD] IA/N1b-2 · Badge `wt` render chỉ khi prop `wt` được truyền. Tab Cockpit
-// của /projects/[id] KHÔNG truyền wt ⇒ 0 badge W** (§4.5b mục 3 · §0 luật 20+25
+// của /affiliate-offers/[id] KHÔNG truyền wt ⇒ 0 badge W** (§4.5b mục 3 · §0 luật 20+25
 // — badge là meta-text kỹ thuật cho dev, không dành cho UI người dùng cuối, và
 // mã widget là namespace riêng per-trang nên mang sang chỗ mới càng loạn nghĩa).
 

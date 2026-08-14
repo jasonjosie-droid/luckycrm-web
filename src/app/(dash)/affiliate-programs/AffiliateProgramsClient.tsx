@@ -346,8 +346,8 @@ export default function AffiliateProgramsClient() {
   const trafficHref = selectedDomains.length ? `/traffic-analysis?domains=${encodeURIComponent(selectedDomains.join(','))}` : '/traffic-analysis';
   const bulkCampaignHref = selectedDomains.length ? `/campaigns/bulk-generator?domains=${encodeURIComponent(selectedDomains.join('\n'))}` : '/campaigns/bulk-generator';
   // IA/N1b-1 (2026-08-12) · §3a V5 · nút "+ Tạo dự án" — 1 domain đầu tiên
-  // (route /projects/new nhận domain qua query, form thật ở N1b-2).
-  const createProjectHref = selectedDomains.length ? `/projects/new?domain=${encodeURIComponent(selectedDomains[0])}` : '/projects/new';
+  // (route /affiliate-offers/new nhận domain qua query, form thật ở N1b-2 · KT/K2b đổi tên).
+  const createProjectHref = selectedDomains.length ? `/affiliate-offers/new?domain=${encodeURIComponent(selectedDomains[0])}` : '/affiliate-offers/new';
 
   const currentPlatform = PLATFORMS.find((p) => p.key === platform);
   const totalPages = pageSize === 'all' ? 1 : Math.max(1, Math.ceil(total / Number(pageSize)));

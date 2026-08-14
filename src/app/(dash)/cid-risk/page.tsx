@@ -54,9 +54,9 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
   }
   const parsed = parseDeepLink('cid-risk', sp);
 
-  // IA/N1b-1 (2026-08-12) · BRANCH bucket 'unresolved' — băng đỏ /projects
+  // IA/N1b-1 (2026-08-12) · BRANCH bucket 'unresolved' — băng đỏ /affiliate-offers
   // strip trỏ vào (`?status=unresolved`). ĐỌC cùng nguồn với inv1 (chống
-  // lệch số §4.5e ràng buộc). Header count = số CID unresolved.
+  // lệch số §4.5e ràng buộc). Header count = số CID unresolved. (KT/K2b đổi tên.)
   if (parsed.status === 'unresolved') {
     return <UnresolvedView session={session} />;
   }

@@ -1,4 +1,5 @@
-// IA/N1b-2 (2026-08-12) · SOURCE-TRUTH GUARD cho trang /projects/[id] 6 tabs.
+// IA/N1b-2 (2026-08-12) · SOURCE-TRUTH GUARD cho trang /affiliate-offers/[id] 6 tabs.
+// KT/K2b (2026-08-14) · V5 rebase: đổi tên route /projects → /affiliate-offers (D64).
 //
 // Đọc source thật bằng readFileSync (KHÔNG mirror hằng số — luật mẹ
 // second-copy-always-drifts). Bất biến kiểm 6 điều (EXECUTOR §3b V2):
@@ -39,13 +40,13 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 
-const PAGE_PATH = join(ROOT, 'src', 'app', '(dash)', 'projects', '[id]', 'page.tsx');
-const COCKPIT_TAB = join(ROOT, 'src', 'app', '(dash)', 'projects', '[id]', '_components', 'CockpitTab.tsx');
-const PROFILE_TAB = join(ROOT, 'src', 'app', '(dash)', 'projects', '[id]', '_components', 'ProfileTab.tsx');
-const ADS_TAB = join(ROOT, 'src', 'app', '(dash)', 'projects', '[id]', '_components', 'AdsTab.tsx');
-const COMMISSION_TAB = join(ROOT, 'src', 'app', '(dash)', 'projects', '[id]', '_components', 'CommissionTab.tsx');
-const CASHFLOW_TAB = join(ROOT, 'src', 'app', '(dash)', 'projects', '[id]', '_components', 'CashflowTab.tsx');
-const HISTORY_TAB = join(ROOT, 'src', 'app', '(dash)', 'projects', '[id]', '_components', 'HistoryTab.tsx');
+const PAGE_PATH = join(ROOT, 'src', 'app', '(dash)', 'affiliate-offers', '[id]', 'page.tsx');
+const COCKPIT_TAB = join(ROOT, 'src', 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'CockpitTab.tsx');
+const PROFILE_TAB = join(ROOT, 'src', 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'ProfileTab.tsx');
+const ADS_TAB = join(ROOT, 'src', 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'AdsTab.tsx');
+const COMMISSION_TAB = join(ROOT, 'src', 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'CommissionTab.tsx');
+const CASHFLOW_TAB = join(ROOT, 'src', 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'CashflowTab.tsx');
+const HISTORY_TAB = join(ROOT, 'src', 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'HistoryTab.tsx');
 const OFFER_VIEW = join(ROOT, 'src', 'components', 'cockpit', 'OfferCockpitView.tsx');
 
 let pass = 0, fail = 0;
@@ -144,7 +145,7 @@ assert(
   'OfferCockpitView có link "Quay lại tổng ref" khi isRefView',
 );
 // (sanity control) CockpitTab TRUYỀN buildRefHref có `r=` để đảm bảo base
-// path mới của /projects/[id] mang `?r=`.
+// path mới của /affiliate-offers/[id] mang `?r=` (KT/K2b · D64).
 const REF_HREF_R_EQ_RE = /buildRefHref[\s\S]*?[?&]r=\$\{r\}/;
 assert(
   REF_HREF_R_EQ_RE.test(cockpitTabSrc),

@@ -22,7 +22,8 @@ export const dynamic = 'force-dynamic';
 // ─── GET · list ─────────────────────────────────────────────────────────
 //
 // 🟥 Logic list đã tách sang `src/lib/offers/list.ts` (IA/N1b-1) để RSC
-// `/projects/page.tsx` gọi trực tiếp cùng nguồn — luật mẹ second-copy.
+// `/affiliate-offers/page.tsx` gọi trực tiếp cùng nguồn — luật mẹ second-copy.
+// KT/K2b (2026-08-14) — đổi tên route sang /affiliate-offers (D64).
 
 export async function GET(req: Request) {
   const session = await requireSession();

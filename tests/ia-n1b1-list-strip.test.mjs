@@ -1,8 +1,9 @@
 // IA/N1b-1 (2026-08-12) — SOURCE-TRUTH GUARD cho khối N1b-1.
+// KT/K2b (2026-08-14) · V5 rebase: /projects → /affiliate-offers (D64).
 //
 // 7 bất biến (đọc file thật bằng readFileSync — feedback-test-guard-reads-source):
 //
-//   (a) list `/projects` còn đủ 4 tab: research/running/blacklist/all
+//   (a) list `/affiliate-offers` còn đủ 4 tab: research/running/blacklist/all
 //       (whitelist enum).
 //   (b) SummaryStrip đọc `inv1.unresolvedCids`/`unresolvedUsd` từ
 //       fetchWorkspaceSummary — CẤM đọc `violatingCids`/`violated`
@@ -51,14 +52,14 @@ function stripComments(src) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-// (a) list /projects: 4 tab enum
+// (a) list /affiliate-offers: 4 tab enum
 // ═══════════════════════════════════════════════════════════════════════
-console.log('\n▪ (a) /projects · 4 tab enum');
+console.log('\n▪ (a) /affiliate-offers · 4 tab enum');
 {
-  const src = read('src/app/(dash)/projects/page.tsx');
+  const src = read('src/app/(dash)/affiliate-offers/page.tsx');
   // Phải có TABS array chứa cả 4 key (regex neo cú pháp tránh substring giả)
   const tabsMatch = src.match(/TABS[^=]*=\s*\[([\s\S]*?)\]/);
-  assert(tabsMatch, 'projects/page.tsx có TABS array');
+  assert(tabsMatch, 'affiliate-offers/page.tsx có TABS array');
   if (tabsMatch) {
     const body = tabsMatch[1];
     for (const key of ['research', 'running', 'blacklist', 'all']) {
@@ -74,7 +75,7 @@ console.log('\n▪ (a) /projects · 4 tab enum');
 // ═══════════════════════════════════════════════════════════════════════
 console.log('\n▪ (b) SummaryStrip nguồn INV-1 đúng (unresolved*, cấm violat*)');
 {
-  const src = stripComments(read('src/app/(dash)/projects/page.tsx'));
+  const src = stripComments(read('src/app/(dash)/affiliate-offers/page.tsx'));
   assert(/summary\.unresolvedCids/.test(src), 'strip đọc summary.unresolvedCids');
   assert(/summary\.unresolvedUsd/.test(src), 'strip đọc summary.unresolvedUsd');
   assert(!/violatingCids/.test(src), 'strip KHÔNG đọc violatingCids (code, không tính comment)');
@@ -86,7 +87,7 @@ console.log('\n▪ (b) SummaryStrip nguồn INV-1 đúng (unresolved*, cấm vio
 // ═══════════════════════════════════════════════════════════════════════
 console.log('\n▪ (c) ExplainButton topic="billing-canon" tồn tại');
 {
-  const src = read('src/app/(dash)/projects/page.tsx');
+  const src = read('src/app/(dash)/affiliate-offers/page.tsx');
   // Neo cả 2: import ExplainButton + gắn topic="billing-canon" (JSX)
   assert(/from ['"]@\/components\/ExplainButton['"]/.test(src),
     'import ExplainButton từ @/components/ExplainButton');
@@ -99,7 +100,7 @@ console.log('\n▪ (c) ExplainButton topic="billing-canon" tồn tại');
 // ═══════════════════════════════════════════════════════════════════════
 console.log('\n▪ (d) nhãn nút "Xem chi tiết →" · CẤM "Resolve →"');
 {
-  const src = stripComments(read('src/app/(dash)/projects/page.tsx'));
+  const src = stripComments(read('src/app/(dash)/affiliate-offers/page.tsx'));
   assert(/Xem chi tiết →/.test(src), 'nhãn "Xem chi tiết →" có mặt');
   assert(!/Resolve →/.test(src), 'nhãn "Resolve →" KHÔNG có (code, không tính comment)');
   // Neo đích: link phải trỏ /cid-risk?status=unresolved
@@ -118,10 +119,10 @@ console.log('\n▪ (e) /accounts · cột Offer giữa Login email và Employee'
   // Không dùng multiline flag; JSX của 3 <th> nằm cùng thead.
   const re = /<th>Login email<\/th>[\s\S]{0,200}<th>Offer<\/th>[\s\S]{0,200}<th>Employee<\/th>/;
   assert(re.test(src), 'thứ tự <th>Login email → Offer → Employee đúng vị trí');
-  // Cell tương ứng: link tới /projects/<id>
-  assert(/\/projects\/\$\{a\.affiliateOffer\.id\}/.test(src) ||
-         /`\/projects\/\$\{a\.affiliateOffer\.id\}`/.test(src),
-    'cell Offer link tới /projects/<id>');
+  // Cell tương ứng: link tới /affiliate-offers/<id>  (KT/K2b · D64)
+  assert(/\/affiliate-offers\/\$\{a\.affiliateOffer\.id\}/.test(src) ||
+         /`\/affiliate-offers\/\$\{a\.affiliateOffer\.id\}`/.test(src),
+    'cell Offer link tới /affiliate-offers/<id>');
 }
 
 // ═══════════════════════════════════════════════════════════════════════

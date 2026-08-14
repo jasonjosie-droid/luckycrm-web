@@ -12,7 +12,7 @@ const GROUPS: Array<{ title: string; cards: Card[] }> = [
     cards: [
       { href: '/employees',   icon: 'group',       label: 'Employees',   description: 'Tạo/sửa nhân sự + role + salary' },
       { href: '/departments', icon: 'business',    label: 'Departments', description: 'Bộ phận + role default' },
-      { href: '/projects',    icon: 'handshake',   label: 'Affiliate Offers', description: 'Vòng đời offer + ref + gán CID + hoa hồng' },
+      { href: '/affiliate-offers', icon: 'handshake', label: 'Affiliate Offers', description: 'Vòng đời offer + ref + gán CID + hoa hồng' },
     ],
   },
   {

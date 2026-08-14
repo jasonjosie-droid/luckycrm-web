@@ -297,7 +297,7 @@ export default function TrafficAnalysisClient() {
   const bulkCampaignHref = selectedList.length ? `/campaigns/bulk-generator?domains=${encodeURIComponent(selectedList.join('\n'))}` : '/campaigns/bulk-generator';
   const adsScannerHref = selectedList.length ? `/ads-scanner?domains=${encodeURIComponent(selectedList.join(','))}` : '/ads-scanner';
   // IA/N1b-1 · §3a V5 · nút "+ Tạo dự án" — domain đầu tiên (form thật N1b-2).
-  const createProjectHref = selectedList.length ? `/projects/new?domain=${encodeURIComponent(selectedList[0])}` : '/projects/new';
+  const createProjectHref = selectedList.length ? `/affiliate-offers/new?domain=${encodeURIComponent(selectedList[0])}` : '/affiliate-offers/new';
 
   async function sendToSpyHub() {
     if (!selectedList.length) { alert('Chọn domain trước.'); return; }

@@ -1,7 +1,8 @@
-// IA/N1b-2 (2026-08-12) — Trang chi tiết `/projects/[id]` · 6 TABS (§4.5 D19+D23).
+// IA/N1b-2 (2026-08-12) — Trang chi tiết `/affiliate-offers/[id]` · 6 TABS (§4.5 D19+D23).
+// KT/K2b (2026-08-14) — route đổi tên sang /affiliate-offers (D64).
 //
 // Chuỗi tab (§4.5 hàng 1, thứ tự bắt buộc — guard (a) canh):
-//   1. cockpit   — nhúng OfferCockpitView (showBadgeWt=false, basePath=/projects/<id>)
+//   1. cockpit   — nhúng OfferCockpitView (showBadgeWt=false, basePath=/affiliate-offers/<id>)
 //   2. profile   — gộp Research + form (D23)
 //   3. ads       — ref list + campaign table 12 cột + Export CSV + Assign ref
 //   4. commission— Offers rollup + CommissionEntryForm (V0 tách sẵn)
@@ -13,7 +14,7 @@
 // Slug cũ `?tab=research` → redirect về `?tab=profile` (D23).
 //
 // KHÔNG làm ở khối này (§0):
-//   · redirect /campaigns/overview → /projects (N1b-3)
+//   · redirect /campaigns/overview → danh sách offer (N1b-3, KT/K2b)
 //   · UI gán tay CID→offer (§4.5d)
 //   · sửa /accounts (N1b-1)
 
@@ -98,7 +99,7 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
   // Tab dispatch — D23 gộp Research vào Profile ⇒ redirect legacy slug.
   const rawTab = firstParam(sp, 'tab');
   if (rawTab === 'research') {
-    redirect(`/projects/${offerId}?tab=profile`);
+    redirect(`/affiliate-offers/${offerId}?tab=profile`);
   }
   const tab: Tab = (TABS as readonly string[]).includes(rawTab ?? '') ? (rawTab as Tab) : 'cockpit';
 
@@ -144,7 +145,7 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
       <header className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <div className="text-xs text-secondary mb-1">
-            <Link href="/projects" className="hover:underline">Affiliate Offers</Link>
+            <Link href="/affiliate-offers" className="hover:underline">Affiliate Offers</Link>
             <span className="mx-1.5">›</span>
             <span className="text-primary">{offer.offerName || `Offer #${offerId}`}</span>
           </div>
@@ -196,7 +197,7 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
       <nav className="flex items-center gap-1 flex-wrap border-b border-decorative -mb-px">
         {TABS.map((slug) => {
           const active = slug === tab;
-          const href = `/projects/${offerId}?tab=${slug}`;
+          const href = `/affiliate-offers/${offerId}?tab=${slug}`;
           return (
             <Link
               key={slug}

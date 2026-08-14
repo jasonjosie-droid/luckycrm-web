@@ -310,7 +310,7 @@ export default function AccountsTableClient({
                 <td className="font-mono text-xs muted">{a.loginEmail?.loginEmail || '—'}</td>
                 <td className="text-xs">
                   {a.affiliateOffer
-                    ? <Link href={`/projects/${a.affiliateOffer.id}`} className="hover:underline">{a.affiliateOffer.offerName}</Link>
+                    ? <Link href={`/affiliate-offers/${a.affiliateOffer.id}`} className="hover:underline">{a.affiliateOffer.offerName}</Link>
                     : <span className="muted">—</span>}
                 </td>
                 <td>{a.assignedEmployee?.name || '—'}</td>

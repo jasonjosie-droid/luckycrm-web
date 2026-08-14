@@ -374,8 +374,8 @@ export default function AdsScannerClient() {
     : '/traffic-analysis';
   // IA/N1b-1 · §3a V5 · nút "+ Tạo dự án" — domain đầu tiên (form thật N1b-2).
   const createProjectHref = selectedDomainsForCampaign.length
-    ? `/projects/new?domain=${encodeURIComponent(selectedDomainsForCampaign[0])}`
-    : '/projects/new';
+    ? `/affiliate-offers/new?domain=${encodeURIComponent(selectedDomainsForCampaign[0])}`
+    : '/affiliate-offers/new';
 
   const advertiserChips = view === 'ads' ? [...new Map(ads.filter((a) => a.advertiserName).map((a) => [a.advertiserId, a.advertiserName])).entries()].slice(0, 20) : [];
   const totalPages = pageSize === 'all' ? 1 : Math.max(1, Math.ceil(total / Number(pageSize)));

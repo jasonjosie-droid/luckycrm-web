@@ -1,7 +1,7 @@
 // K2a · ROUTE-CLEANUP (2026-08-14) — source-truth guard 4 nhóm bất biến.
 //
 // Bối cảnh: chuỗi IA v2 để lại 3 route sống ngoài ý muốn. K1 (1b00906) bịt lỗ
-// quyền; K2a dọn rác — CHƯA đổi tên /projects (việc đó K2b).
+// quyền; K2a dọn rác — CHƯA đổi tên (việc đổi /projects → /affiliate-offers ở K2b).
 //
 // Bất biến kiểm 4 nhóm:
 //   (a) tasks/page.tsx: có redirect() (từ next/navigation) TỚI /employees/tasks;

@@ -12,7 +12,7 @@
 //   4. src/lib/widget-data.ts                         — stat-spend-today
 //   5. src/lib/cockpit/tab-view-loaders.ts            — W22 cockpit chi tiêu campaign
 //      (dời từ campaigns/overview/page.tsx bởi IA/N1b-2 12/08 — luật mẹ
-//      [[second-copy-always-drifts]]: shared component /projects/[id]?tab=cockpit
+//      [[second-copy-always-drifts]]: shared component /affiliate-offers/[id]?tab=cockpit
 //      + /campaigns/overview đều dùng chung loader này).
 //
 // 🟥 L6 lý do thêm: khối S đếm 4 call-site, khối D tạo call-site thứ 5
@@ -65,7 +65,7 @@ const reportsSrc      = readFileSync(join(SRC, 'lib', 'reports.ts'), 'utf8');
 const widgetDataSrc   = readFileSync(join(SRC, 'lib', 'widget-data.ts'), 'utf8');
 const helperSrc       = readFileSync(join(SRC, 'lib', 'analytics', 'campaign-metric-latest.ts'), 'utf8');
 // khối D · call-site thứ 5 · W22 cockpit chi tiêu campaign — dời sang loader
-// module bởi IA/N1b-2 (12/08): shared bởi tab Cockpit của /projects/[id] và
+// module bởi IA/N1b-2 (12/08): shared bởi tab Cockpit của /affiliate-offers/[id] và
 // /campaigns/overview thông qua <OfferCockpitView>.
 const tabLoadersSrc   = readFileSync(join(SRC, 'lib', 'cockpit', 'tab-view-loaders.ts'), 'utf8');
 // UI invariants của cockpit (E · F · G · băng đỏ INV-1 · scope.moneyAxis · W18)

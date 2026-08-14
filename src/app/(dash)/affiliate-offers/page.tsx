@@ -70,7 +70,7 @@ export default async function ProjectsPage({ searchParams }: PgProps) {
           </p>
         </div>
         <Link
-          href="/projects/new"
+          href="/affiliate-offers/new"
           className="lp-btn"
           style={{ height: 32, padding: '0 14px', fontSize: 13 }}
         >
@@ -85,7 +85,7 @@ export default async function ProjectsPage({ searchParams }: PgProps) {
       <div className="flex items-center gap-2 flex-wrap text-xs">
         {TABS.map(({ key, label }) => {
           const active = key === tab;
-          const href = `/projects?tab=${key}${preserveSuffix ? '&' + preserveSuffix : ''}`;
+          const href = `/affiliate-offers?tab=${key}${preserveSuffix ? '&' + preserveSuffix : ''}`;
           return (
             <Link
               key={key}
@@ -133,7 +133,7 @@ export default async function ProjectsPage({ searchParams }: PgProps) {
         </button>
         {(q || stage) && (
           <Link
-            href={`/projects?tab=${tab}`}
+            href={`/affiliate-offers?tab=${tab}`}
             className="text-secondary hover:underline"
           >
             Xoá filter
@@ -271,7 +271,7 @@ function OffersTable({
                 <td className="text-left px-3 py-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     <Link
-                      href={`/projects/${r.id}`}
+                      href={`/affiliate-offers/${r.id}`}
                       className="text-link font-semibold hover:underline"
                     >
                       {r.offerName || '—'}

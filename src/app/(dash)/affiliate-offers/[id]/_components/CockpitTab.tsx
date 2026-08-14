@@ -1,16 +1,17 @@
 // IA/N1b-2 (2026-08-12) · Tab 1 · Cockpit
+// KT/K2b (2026-08-14) — đổi tên route sang /affiliate-offers (D64).
 //
 // [HARD] Ràng buộc §4.5b:
 //   · Nhúng CÙNG <OfferCockpitView> mà /campaigns/overview dùng (KHÔNG chép).
 //   · showBadgeWt=FALSE ⇒ 0 badge W** trên UI (guard b canh — KHÔNG có literal
 //     `wt=` trong file này). Luật 20 + 25 (mã widget là meta-text kỹ thuật).
-//   · basePath="/projects/<id>" ⇒ ref switcher URL đổi (`?p=` tan vào path
+//   · basePath="/affiliate-offers/<id>" ⇒ ref switcher URL đổi (`?p=` tan vào path
 //     segment, `?r=` giữ nguyên tên — §3 bảng deep-link).
 //   · Empty-state theo COUNT CID gán, KHÔNG theo status (guard d — DEMO_NOTES
 //     ghi status ≠ RUNNING SAI, PLAN thắng luật 21). status là cột nhập tay ⇒
 //     offer có số thật vẫn bị giấu nếu ai quên đổi status.
 //
-// notFoundHref → về danh sách /projects khi offer/ref không hợp lệ.
+// notFoundHref → về danh sách /affiliate-offers khi offer/ref không hợp lệ.
 
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
@@ -55,14 +56,14 @@ export async function CockpitTab({
         </div>
         <div className="flex justify-center gap-2 flex-wrap pt-2">
           <Link
-            href={`/projects/${offerId}?tab=profile`}
+            href={`/affiliate-offers/${offerId}?tab=profile`}
             className="lp-btn"
             style={{ padding: '6px 14px', fontSize: 13 }}
           >
             → Hoàn thiện Profile
           </Link>
           <Link
-            href={`/projects/${offerId}?tab=ads`}
+            href={`/affiliate-offers/${offerId}?tab=ads`}
             className="lp-btn"
             style={{ padding: '6px 14px', fontSize: 13 }}
           >
@@ -81,10 +82,10 @@ export async function CockpitTab({
       workspaceIds={workspaceIds}
       searchParamsSource={searchParamsSource}
       showBadgeWt={false}
-      basePath={`/projects/${offerId}`}
-      totalRefHref={`/projects/${offerId}?tab=cockpit`}
-      buildRefHref={(r) => `/projects/${offerId}?tab=cockpit&r=${r}`}
-      notFoundHref={`/projects/${offerId}?tab=profile`}
+      basePath={`/affiliate-offers/${offerId}`}
+      totalRefHref={`/affiliate-offers/${offerId}?tab=cockpit`}
+      buildRefHref={(r) => `/affiliate-offers/${offerId}?tab=cockpit&r=${r}`}
+      notFoundHref={`/affiliate-offers/${offerId}?tab=profile`}
     />
   );
 }
