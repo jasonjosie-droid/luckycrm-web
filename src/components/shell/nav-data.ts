@@ -11,6 +11,11 @@
 //   Công cụ gated: gác 2 LỚP — (a) workspace phải được cấp (nhóm THẮNG - D73) VÀ
 //   (b) role ≥ FOUNDER (D67). MEMBER/LEADER chỉ thấy công cụ khi được tick per-user
 //   ở K6 (PC v2).
+// KT K1c (2026-08-14 · D78): /audit-log chuyển systemOnly → founderOnly (Founder
+//   cần xem để quản người). 6 mục còn lại (feature-access · founder-powers · pandora
+//   · debug-playbook · backups · devices) GIỮ systemOnly. Nhật ký Mastermind tách
+//   sang bảng riêng `SystemAuditLog` (D61), page.tsx đọc bảng chung + nhánh riêng
+//   khi session.isSystem — Founder không bao giờ thấy dấu vết Mastermind.
 
 import type { IconName } from './icons';
 import { GATED_HREFS } from '@/lib/features';
@@ -99,7 +104,7 @@ export const SECTIONS: NavSection[] = [
       { href: '/users', label: 'Users', icon: 'admin_panel_settings', founderOnly: true },
       { href: '/workspaces', label: 'Workspaces', icon: 'workspaces', founderOnly: true },
       { href: '/settings/feature-access', label: 'Feature Access', icon: 'star', systemOnly: true },
-      { href: '/audit-log', label: 'Audit Log', icon: 'description', systemOnly: true },
+      { href: '/audit-log', label: 'Audit Log', icon: 'description', founderOnly: true },
       { href: '/api-keys', label: 'API Keys', icon: 'key', founderOnly: true },
       { href: '/webhooks', label: 'Webhooks', icon: 'webhook', founderOnly: true },
       { href: '/backups', label: 'Backups', icon: 'backup', systemOnly: true },

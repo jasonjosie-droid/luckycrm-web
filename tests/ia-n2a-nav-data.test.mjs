@@ -195,11 +195,13 @@ assert(
   '/analytics-hub carries leaderOnly (nav v4 GATE NAV — control giữ từ N2a)',
 );
 
-// systemOnly = 7 (6 cũ + /settings/debug-playbook mới)
+// systemOnly = 6 (KT K1c · D78 · 14/08 · /audit-log rời sang founderOnly)
+// Baseline N2a chốt 7 = 6 cũ + /settings/debug-playbook mới; K1c gỡ /audit-log
+// ⇒ còn 6 mục Mastermind-only theo D78.
 const systemOnlyMatches = [...navCode.matchAll(/systemOnly:\s*true/g)];
 assert(
-  systemOnlyMatches.length === 7,
-  `Số item systemOnly = 7 (6 cũ + debug-playbook · đếm được ${systemOnlyMatches.length})`,
+  systemOnlyMatches.length === 6,
+  `Số item systemOnly = 6 (K1c gỡ /audit-log · D78 · đếm được ${systemOnlyMatches.length})`,
 );
 
 // adminOnly = 1 section (system)

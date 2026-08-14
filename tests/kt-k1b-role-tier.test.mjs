@@ -74,8 +74,11 @@ assert(
   'nhánh founderOnly đặt TRƯỚC nhánh leaderOnly (bậc cao lọc trước — neo index trong chuỗi nguồn)',
 );
 
-// ─── (b) Đúng 6 mục founderOnly, khớp danh sách ──────────────────────────────
-console.log('\n▪ (b) 6 mục founderOnly · khớp đúng danh sách 6 href');
+// ─── (b) founderOnly danh sách · siết theo K1c ───────────────────────────────
+// K1c (2026-08-14 · D78): /audit-log chuyển sang founderOnly ⇒ danh sách +1 =
+// 7 href (T6: sửa test cũ theo hướng SIẾT CHẶT — bổ sung /audit-log vào set
+// chốt, cùng cập nhật count 6→7).
+console.log('\n▪ (b) 7 mục founderOnly · khớp đúng danh sách 7 href (K1b 6 + K1c +/audit-log)');
 
 // Regex duyệt object 1 dòng (nav-data.ts convention · giống K1 pattern).
 // Bỏ qua section objects (chứa `items: [`, nested braces).
@@ -89,6 +92,7 @@ const founderOnlyHrefs = items
 
 const expectedFounderOnly = [
   '/api-keys',
+  '/audit-log',
   '/security',
   '/settings/crawler-tokens',
   '/users',
@@ -97,12 +101,12 @@ const expectedFounderOnly = [
 ].sort();
 
 assert(
-  founderOnlyHrefs.length === 6,
-  `nav-data.ts có ĐÚNG 6 mục founderOnly (thấy ${founderOnlyHrefs.length}: ${JSON.stringify(founderOnlyHrefs)})`,
+  founderOnlyHrefs.length === 7,
+  `nav-data.ts có ĐÚNG 7 mục founderOnly (thấy ${founderOnlyHrefs.length}: ${JSON.stringify(founderOnlyHrefs)})`,
 );
 assert(
   JSON.stringify(founderOnlyHrefs) === JSON.stringify(expectedFounderOnly),
-  `6 href founderOnly khớp danh sách chốt: ${JSON.stringify(expectedFounderOnly)}`,
+  `7 href founderOnly khớp danh sách chốt: ${JSON.stringify(expectedFounderOnly)}`,
 );
 
 // ─── (c) GATED_FEATURES = 6 · discovery-schedule trong GATED_HREFS ───────────
@@ -167,11 +171,11 @@ assert(
   '(e2) isAdmin vẫn = isLeaderOrAbove (nếu siết sang isSystem/isFounderOrAbove thì D27 vỡ)',
 );
 
-// (e3) systemOnly vẫn 7 mục (không đổi khối existing)
+// (e3) systemOnly count = 6 sau K1c (T6: /audit-log rời sang founderOnly · D78)
 const systemOnlyCount = [...navCode.matchAll(/\bsystemOnly:\s*true\b/g)].length;
 assert(
-  systemOnlyCount === 7,
-  `(e3) systemOnly vẫn 7 mục (không đổi từ baseline — thấy ${systemOnlyCount})`,
+  systemOnlyCount === 6,
+  `(e3) systemOnly = 6 sau K1c (từ 7 baseline K1b · D78 rời /audit-log · thấy ${systemOnlyCount})`,
 );
 
 console.log('');
