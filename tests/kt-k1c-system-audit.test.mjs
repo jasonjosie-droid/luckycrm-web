@@ -25,7 +25,6 @@
 // report. Revert bằng `cp` từ scratchpad NGOÀI lucky-crm/ — CẤM `git checkout --`.
 
 import { readFileSync, readdirSync } from 'node:fs';
-import { execSync } from 'node:child_process';
 import { dirname, join, join as joinPath } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -82,20 +81,69 @@ if (sysModelMatch) {
   assert(idxCount === 3, `(a3) SystemAuditLog có 3 @@index (thấy ${idxCount})`);
 }
 
-// (a4) AuditLog KHÔNG đổi khi so với parent commit (git show HEAD~:prisma/schema.prisma)
-// Extract khối `model AuditLog { … }` từ cả 2 phiên bản, so nguyên khối.
-function extractModel(src, name) {
-  const m = src.match(new RegExp(`model\\s+${name}\\s*\\{[\\s\\S]*?\\n\\}`));
-  return m ? m[0] : null;
-}
-try {
-  const parentSchema = execSync('git show HEAD~:prisma/schema.prisma', { cwd: ROOT, encoding: 'utf8' });
-  const curAudit    = extractModel(schemaRaw, 'AuditLog');
-  const parentAudit = extractModel(parentSchema, 'AuditLog');
-  assert(!!parentAudit && !!curAudit, '(a4a) tìm được khối `model AuditLog` ở cả HEAD~ và HEAD');
-  assert(parentAudit === curAudit, '(a4b) khối `model AuditLog { … }` KHÔNG đổi giữa HEAD~ và HEAD (byte-equal)');
-} catch (e) {
-  bad(`(a4) không đọc được HEAD~:prisma/schema.prisma — ${String(e).slice(0, 200)}`);
+// (a4) AuditLog KHÔNG đổi — WHITELIST TUYỆT ĐỐI 9 field + 3 index.
+// K1c-FIX-2 (14/08): bản trước dùng git show với parent revision để so byte-equal
+// — LOCAL XANH (full clone) nhưng CI ĐỎ vì actions/checkout@v4 shallow-clone
+// (fetch-depth=1), parent revision unreachable. Chuyển sang whitelist tuyệt đối:
+// encode NGUYÊN VĂN 9 field (name + type — bắt cả nullable `?`) và 3 index vào
+// test. Bất kỳ ai thêm/xoá/đổi type field hoặc thêm/xoá index ⇒ ĐỎ. Không còn
+// dependency vào git history — cùng lệnh chạy được ở mọi môi trường clone.
+const AUDITLOG_FIELDS_WHITELIST = [
+  { name: 'id',        type: 'Int' },
+  { name: 'userId',    type: 'Int?' },
+  { name: 'userEmail', type: 'String?' },
+  { name: 'action',    type: 'String' },
+  { name: 'target',    type: 'String?' },
+  { name: 'targetId',  type: 'String?' },
+  { name: 'metaJson',  type: 'String?' },
+  { name: 'ipAddress', type: 'String?' },
+  { name: 'createdAt', type: 'DateTime' },
+];
+const AUDITLOG_INDEXES_WHITELIST = ['action', 'createdAt', 'userId'].sort();
+
+const auditModelMatch = schemaRaw.match(/model\s+AuditLog\s*\{([\s\S]*?)\n\}/);
+assert(!!auditModelMatch, '(a4a) tìm thấy khối `model AuditLog { … }` trong schema');
+
+if (auditModelMatch) {
+  const body = auditModelMatch[1];
+  // Field lines: `<name>  <type>  <attrs?>` — bỏ dòng directive `@@…` và dòng rỗng.
+  // 🟥 Dùng [ \t] thay \s trong trailing attr group — nếu dùng `\s+.*` thì `\s+`
+  // eat luôn `\n` (newline là whitespace) rồi `.*` gộp dòng kế ⇒ regex nhảy cách.
+  const fieldRe = /^[ \t]*(\w+)[ \t]+(\S+)(?:[ \t]+.*)?$/gm;
+  const foundFields = [];
+  for (const m of body.matchAll(fieldRe)) {
+    const [, name, type] = m;
+    if (name.startsWith('@')) continue;
+    foundFields.push({ name, type });
+  }
+
+  assert(
+    foundFields.length === AUDITLOG_FIELDS_WHITELIST.length,
+    `(a4b) AuditLog có đúng ${AUDITLOG_FIELDS_WHITELIST.length} field (thấy ${foundFields.length}: ${JSON.stringify(foundFields.map((f) => f.name))})`,
+  );
+
+  // Match TỪNG field theo tên + type (bắt cả nullable ?).
+  for (const expected of AUDITLOG_FIELDS_WHITELIST) {
+    const actual = foundFields.find((f) => f.name === expected.name);
+    assert(
+      !!actual && actual.type === expected.type,
+      `(a4c) AuditLog.${expected.name} type = ${expected.type} (thấy ${actual ? actual.type : '(MISSING)'})`,
+    );
+  }
+  // Không cho phép field lạ (chống ai thêm cột bí mật vào AuditLog)
+  for (const actual of foundFields) {
+    assert(
+      AUDITLOG_FIELDS_WHITELIST.some((f) => f.name === actual.name),
+      `(a4d) AuditLog KHÔNG có field ngoài whitelist (thấy '${actual.name}')`,
+    );
+  }
+
+  // 3 @@index theo whitelist
+  const foundIndexes = [...body.matchAll(/@@index\(\s*\[\s*(\w+)\s*\]\s*\)/g)].map((m) => m[1]).sort();
+  assert(
+    JSON.stringify(foundIndexes) === JSON.stringify(AUDITLOG_INDEXES_WHITELIST),
+    `(a4e) AuditLog có đúng 3 @@index ${JSON.stringify(AUDITLOG_INDEXES_WHITELIST)} (thấy ${JSON.stringify(foundIndexes)})`,
+  );
 }
 
 // ─── (b) audit.ts định tuyến đủ 2 điều kiện ──────────────────────────────────
