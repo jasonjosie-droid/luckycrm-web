@@ -27,6 +27,7 @@ import { prisma } from '@/lib/db';
 import { OFFER_SELECT_FULL } from '@/lib/offers/list';
 import { maskOfferForMember } from '@/lib/offers/mask';
 import { hasWsRole } from '@/lib/auth';
+import { visibleEmployeesFilter } from '@/lib/access';
 import { CockpitTab } from './_components/CockpitTab';
 import { ProfileTab } from './_components/ProfileTab';
 import { AdsTab } from './_components/AdsTab';
@@ -34,6 +35,7 @@ import { CommissionTab } from './_components/CommissionTab';
 import { CashflowTab } from './_components/CashflowTab';
 import { HistoryTab } from './_components/HistoryTab';
 import { BlacklistButton } from './_components/BlacklistButton';
+import { AssignEmployeeButton } from './_components/AssignEmployeeButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -118,8 +120,19 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
   // Permission Console v2 tách granularity per-metric vs per-action.
   const isLeader = await hasWsRole(session, 'LEADER');
   const showMoney = isLeader;         // che tiền (mask MEMBER · dùng CÙNG helper N1a)
-  const canManageOffer = isLeader;    // quyền hành động nghiệp vụ (blacklist v1)
+  const canManageOffer = isLeader;    // quyền hành động nghiệp vụ (blacklist v1 · giao offer N1b-4)
   const offer = maskOfferForMember(offerRaw, showMoney);
+
+  // IA/N1b-4 · nạp employees 1 lần cho <AssignEmployeeButton> ở header (offer
+  // cha). AdsTab tự nạp riêng cho ref con — 2 khối UI độc lập, guard (d) canh
+  // riêng `visibleEmployeesFilter` xuất hiện trong AdsTab.
+  const assignableEmployees = canManageOffer
+    ? await prisma.employee.findMany({
+        where: await visibleEmployeesFilter(session),
+        select: { id: true, name: true },
+        orderBy: { name: 'asc' },
+      })
+    : [];
 
   // Ref filter (dùng cho tab cockpit).
   const refIdRaw = firstParam(sp, 'r');
@@ -157,14 +170,26 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
             )}
           </div>
         </div>
-        {/* IA/N4a · Nút blacklist gate `canManageOffer` (KHÔNG mượn showMoney). */}
-        {canManageOffer && (
-          <BlacklistButton
-            offerId={offerId}
-            currentStatus={offer.status || 'ACTIVE'}
-            offerName={offer.offerName || `Offer #${offerId}`}
-          />
-        )}
+        {/* IA/N4a + N1b-4 · action cluster · gate `canManageOffer` (KHÔNG mượn
+            showMoney — feedback-role-borrowing-antipattern R3). */}
+        <div className="flex items-center gap-3 flex-wrap">
+          {canManageOffer ? (
+            <AssignEmployeeButton
+              offerId={offerId}
+              currentEmployeeId={offer.assignedEmployee?.id ?? null}
+              currentEmployeeName={offer.assignedEmployee?.name}
+              employees={assignableEmployees}
+              label="Giao offer:"
+            />
+          ) : null}
+          {canManageOffer && (
+            <BlacklistButton
+              offerId={offerId}
+              currentStatus={offer.status || 'ACTIVE'}
+              offerName={offer.offerName || `Offer #${offerId}`}
+            />
+          )}
+        </div>
       </header>
 
       {/* TAB BAR — thứ tự phải KHỚP mảng TABS whitelist */}
@@ -201,7 +226,12 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
         )}
         {tab === 'profile' && <ProfileTab offer={offer} showMoney={showMoney} />}
         {tab === 'ads' && (
-          <AdsTab offerId={offerId} workspaceIds={workspaceIds} session={session} />
+          <AdsTab
+            offerId={offerId}
+            workspaceIds={workspaceIds}
+            session={session}
+            canManageOffer={canManageOffer}
+          />
         )}
         {tab === 'commission' && (
           <CommissionTab

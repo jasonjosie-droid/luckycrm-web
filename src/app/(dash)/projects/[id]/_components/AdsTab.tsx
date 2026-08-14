@@ -13,16 +13,18 @@
 
 import { prisma } from '@/lib/db';
 import type { Session } from '@/lib/auth';
-import { visibleAccountsFilter } from '@/lib/access';
+import { visibleAccountsFilter, visibleEmployeesFilter } from '@/lib/access';
 import { latestMetricPerCampaign } from '@/lib/analytics/campaign-metric-latest';
 import { num } from '@/lib/dashboard/compute-metrics';
 import { fmtCount } from '@/components/cockpit/CockpitPrimitives';
 import { Icon } from '@/components/shell/icons';
+import { AssignEmployeeButton } from './AssignEmployeeButton';
 
 export type AdsTabProps = {
   offerId: number;
   workspaceIds: number[];
   session: Session;
+  canManageOffer: boolean;
 };
 
 type CampaignRowFull = {
@@ -144,7 +146,7 @@ function fmtDateRel(d: Date | null): string {
   return d.toISOString().slice(0, 10);
 }
 
-export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session }: AdsTabProps) {
+export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session, canManageOffer }: AdsTabProps) {
   void _workspaceIds;
 
   // Khối ref con (child offers).
@@ -154,11 +156,23 @@ export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session }: 
       id: true,
       refCode: true,
       landingDomain: true,
+      assignedEmployeeId: true,
       assignedEmployee: { select: { name: true } },
       _count: { select: { assignedAccounts: true } },
     },
     orderBy: { refCode: 'asc' },
   });
+
+  // [HARD] IA/N1b-4 · nạp employees 1 LẦN ngoài vòng map (CẤM N+1 trong
+  // refs.map). AssignEmployeeButton client nhận qua PROPS, không tự query.
+  // Gate `canManageOffer` — MEMBER không dựng nút, KHÔNG tốn query.
+  const employees = canManageOffer
+    ? await prisma.employee.findMany({
+        where: await visibleEmployeesFilter(session),
+        select: { id: true, name: true },
+        orderBy: { name: 'asc' },
+      })
+    : [];
 
   const campaigns = await loadCampaignsFull(offerId, session);
 
@@ -198,22 +212,22 @@ export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session }: 
                   <b className="text-primary">{r._count.assignedAccounts}</b> CID
                 </span>
                 <span className="ml-auto flex items-center gap-2">
-                  <span className="text-xs text-secondary">
-                    {r.assignedEmployee?.name ? (
-                      <>Giao <b className="text-primary">{r.assignedEmployee.name}</b></>
-                    ) : (
-                      'chưa giao'
-                    )}
-                  </span>
-                  <button
-                    type="button"
-                    className="lp-btn"
-                    style={{ padding: '2px 8px', fontSize: 11 }}
-                    disabled
-                    title="Hộp thoại giao ref — vá lời hứa treo campaigns/overview/page.tsx:1054 (N1a V1b-b)"
-                  >
-                    Giao ref
-                  </button>
+                  {canManageOffer ? (
+                    <AssignEmployeeButton
+                      offerId={r.id}
+                      currentEmployeeId={r.assignedEmployeeId}
+                      currentEmployeeName={r.assignedEmployee?.name}
+                      employees={employees}
+                    />
+                  ) : (
+                    <span className="text-xs text-secondary">
+                      {r.assignedEmployee?.name ? (
+                        <>Giao <b className="text-primary">{r.assignedEmployee.name}</b></>
+                      ) : (
+                        'chưa giao'
+                      )}
+                    </span>
+                  )}
                 </span>
               </li>
             ))}
