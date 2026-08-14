@@ -6,6 +6,11 @@
 // KT K2b (2026-08-14 · D64): đổi tên item Operations sang /affiliate-offers.
 //   RailNav click section = router.push(items[0].href) ⇒ Operations click đã tới
 //   /affiliate-offers. /operations page.tsx = redirect fallback cho deep-link ngoài.
+// KT K1b (2026-08-14 · D45+D71+D73): bậc `founderOnly` cho 6 mục admin nhạy cảm
+//   trong section System (Users/Workspaces/API Keys/Webhooks/Security/Crawler Tokens).
+//   Công cụ gated: gác 2 LỚP — (a) workspace phải được cấp (nhóm THẮNG - D73) VÀ
+//   (b) role ≥ FOUNDER (D67). MEMBER/LEADER chỉ thấy công cụ khi được tick per-user
+//   ở K6 (PC v2).
 
 import type { IconName } from './icons';
 import { GATED_HREFS } from '@/lib/features';
@@ -15,8 +20,9 @@ export type NavItem = {
   label: string;
   icon: IconName;
   badge?: 'NEW' | 'dot';
-  systemOnly?: boolean;  // filtered out unless isSystem (respects elevation)
-  leaderOnly?: boolean;  // SYSTEM/FOUNDER/LEADER (+ legacy OWNER/ADMIN/MANAGER) only
+  systemOnly?: boolean;   // filtered out unless isSystem (respects elevation)
+  founderOnly?: boolean;  // KT K1b (D45): SYSTEM/FOUNDER (+ legacy OWNER) only
+  leaderOnly?: boolean;   // SYSTEM/FOUNDER/LEADER (+ legacy OWNER/ADMIN/MANAGER) only
 };
 
 export type NavSection = {
@@ -90,20 +96,20 @@ export const SECTIONS: NavSection[] = [
     adminOnly: true,
     items: [
       // 10 item demo có route thật (thứ tự demo R2)
-      { href: '/users', label: 'Users', icon: 'admin_panel_settings' },
-      { href: '/workspaces', label: 'Workspaces', icon: 'workspaces' },
+      { href: '/users', label: 'Users', icon: 'admin_panel_settings', founderOnly: true },
+      { href: '/workspaces', label: 'Workspaces', icon: 'workspaces', founderOnly: true },
       { href: '/settings/feature-access', label: 'Feature Access', icon: 'star', systemOnly: true },
       { href: '/audit-log', label: 'Audit Log', icon: 'description', systemOnly: true },
-      { href: '/api-keys', label: 'API Keys', icon: 'key' },
-      { href: '/webhooks', label: 'Webhooks', icon: 'webhook' },
+      { href: '/api-keys', label: 'API Keys', icon: 'key', founderOnly: true },
+      { href: '/webhooks', label: 'Webhooks', icon: 'webhook', founderOnly: true },
       { href: '/backups', label: 'Backups', icon: 'backup', systemOnly: true },
       { href: '/notifications', label: 'Notifications', icon: 'notifications' },
       { href: '/settings', label: 'Settings', icon: 'settings' },
       { href: '/extension-guide', label: 'Extension Guide', icon: 'extension' },
       // 8 item nối tiếp
       { href: '/telegram', label: 'Telegram', icon: 'send' },
-      { href: '/settings/crawler-tokens', label: 'Crawler Tokens', icon: 'vpn_key' },
-      { href: '/security', label: 'Security', icon: 'lock' },
+      { href: '/settings/crawler-tokens', label: 'Crawler Tokens', icon: 'vpn_key', founderOnly: true },
+      { href: '/security', label: 'Security', icon: 'lock', founderOnly: true },
       { href: '/devices', label: 'Devices', icon: 'devices', systemOnly: true },
       { href: '/settings/founder-powers', label: 'Founder Powers', icon: 'admin_panel_settings', systemOnly: true },
       { href: '/settings/pandora', label: 'Pandora', icon: 'inventory_2', systemOnly: true },
@@ -115,12 +121,21 @@ export const SECTIONS: NavSection[] = [
 
 // Role gate: SYSTEM/FOUNDER/LEADER (or legacy OWNER/ADMIN/MANAGER during migration).
 // systemOnly items are filtered out unless isSystem (respects elevation).
-// Gated feature hrefs (GATED_HREFS) are hidden unless the workspace was granted them
-// (grantedHrefs) or the session is the system identity. isSystem shortcut ensures a
-// missing/empty grant list never hides a route from the system identity.
+// founderOnly items (KT K1b · D45) are hidden from LEADER-tier; only SYSTEM/FOUNDER
+// (+ legacy OWNER) see them. LEADER retains section-level visibility (adminOnly, D27).
+// Gated feature hrefs (GATED_HREFS) are hidden by TWO layers (KT K1b · D71+D73):
+//   (a) workspace must be granted the tool (nhóm THẮNG — D73: not granted ⇒ hidden
+//       even from Founder), AND
+//   (b) session role must be ≥ FOUNDER (D67: MEMBER/LEADER only see gated tools
+//       when ticked per-user in PC v2 — K6, chưa dựng).
+// isSystem shortcut ensures a missing/empty grant list never hides a route from the
+// system identity. NB: role string lists kept inline — auth.ts::hasAtLeast cannot be
+// imported here (auth.ts pulls next/headers/prisma/jose which breaks client bundle);
+// FOUNDER tier declared as a new inline branch per prompt escape hatch.
 export function visibleSectionsForRole(role: string, isSystem = false, grantedHrefs: string[] = []): NavSection[] {
   const isLeaderOrAbove = role === 'SYSTEM' || role === 'FOUNDER' || role === 'LEADER'
     || role === 'OWNER' || role === 'ADMIN' || role === 'MANAGER';
+  const isFounderOrAbove = role === 'SYSTEM' || role === 'FOUNDER' || role === 'OWNER';
   const isAdmin = isLeaderOrAbove;
   const granted = new Set(grantedHrefs);
   const gated = new Set(GATED_HREFS);
@@ -130,8 +145,10 @@ export function visibleSectionsForRole(role: string, isSystem = false, grantedHr
       ...s,
       items: s.items.filter((it) => {
         if (it.systemOnly && !isSystem) return false;
+        if (it.founderOnly && !isFounderOrAbove) return false;
         if (it.leaderOnly && !isLeaderOrAbove) return false;
         if (gated.has(it.href) && !isSystem && !granted.has(it.href)) return false;
+        if (gated.has(it.href) && !isSystem && !isFounderOrAbove) return false;
         return true;
       }),
     }))
