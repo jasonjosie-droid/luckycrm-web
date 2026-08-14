@@ -3,15 +3,30 @@
 // R15/H14 · Does NOT touch existing /employees page.tsx content — this
 // layout wraps ALL sub-routes under /employees, and delegates the tab
 // content to the matching page.tsx.
+//
+// IA v2 · N3 FIX B2 (14/08) · Async server component để tính
+// `canSeeLeaderboard` từ session, pass xuống TabBar để ẨN tab Leaderboard
+// với MEMBER (RBAC-1). Biểu thức HỆT leaderboard/page.tsx:31-33 —
+// [[feedback_second_copy_always_drifts]] cấm 2 bản sao lệch nhau.
+// CẤM gate bằng showMoney ([[feedback_role_borrowing_antipattern]]).
 
+import { requireSession, getEffectiveRole, hasAtLeast, type Role } from '@/lib/auth';
 import EmployeesTabBar from './_components/EmployeesTabBar';
 
 export const dynamic = 'force-dynamic';
 
-export default function EmployeesLayout({ children }: { children: React.ReactNode }) {
+const LEADER_MIN: Role = 'LEADER';
+
+export default async function EmployeesLayout({ children }: { children: React.ReactNode }) {
+  const session = await requireSession();
+  const { wsRole } = await getEffectiveRole(session);
+  const canSeeLeaderboard =
+    session.isSystem
+    || (!!wsRole && hasAtLeast(wsRole, LEADER_MIN));
+
   return (
     <div>
-      <EmployeesTabBar />
+      <EmployeesTabBar canSeeLeaderboard={canSeeLeaderboard} />
       {children}
     </div>
   );

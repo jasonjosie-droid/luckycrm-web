@@ -1,35 +1,46 @@
 'use client';
 
 // Analytics Hub · Phase C · Employees section tab bar.
-// D25 · nested route Tabs `Employees | Tasks | Activity` (not modal, not
-// in-page tabs). Mirrors analytics-hub/TabBar a11y contract (role="tablist"
-// + Arrow keys + FIX-W7 44px min tap target).
+// D25 · nested route Tabs `Employees | Tasks | Activity | Leaderboard`.
+// Mirrors analytics-hub/TabBar a11y contract (role="tablist" + Arrow keys +
+// FIX-W7 44px min tap target).
+//
+// IA v2 · N3 FIX B2 (14/08) · Tab `leaderboard` có `leaderOnly: true`.
+// Prop `canSeeLeaderboard` từ layout.tsx (async server, session-aware) —
+// filter TABS trước khi render. MEMBER KHÔNG THẤY tab (RBAC-1 DoD §5).
+// Server-side gate (page.tsx 403 + recordRoleEscalation) vẫn giữ nguyên —
+// ẩn tab là UX, KHÔNG thay thế chặn server.
 //
 // Active tab derived from usePathname. Bar renders in layout.tsx so it
 // persists across sub-route transitions.
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useRef, type KeyboardEvent } from 'react';
+import { useMemo, useRef, type KeyboardEvent } from 'react';
 
-type Tab = { slug: string; href: string; label: string };
+type Tab = { slug: string; href: string; label: string; leaderOnly?: boolean };
 
 const TABS: readonly Tab[] = [
-  { slug: 'employees', href: '/employees',          label: 'Employees' },
-  { slug: 'tasks',     href: '/employees/tasks',    label: 'Tasks' },
-  { slug: 'activity',  href: '/employees/activity', label: 'Activity' },
+  { slug: 'employees',   href: '/employees',             label: 'Employees' },
+  { slug: 'tasks',       href: '/employees/tasks',       label: 'Tasks' },
+  { slug: 'activity',    href: '/employees/activity',    label: 'Activity' },
+  { slug: 'leaderboard', href: '/employees/leaderboard', label: 'Leaderboard', leaderOnly: true },
 ] as const;
 
-export default function EmployeesTabBar() {
+export default function EmployeesTabBar({ canSeeLeaderboard }: { canSeeLeaderboard: boolean }) {
   const pathname = usePathname();
   const listRef = useRef<HTMLDivElement>(null);
 
+  const visibleTabs = useMemo(
+    () => TABS.filter((t) => !t.leaderOnly || canSeeLeaderboard),
+    [canSeeLeaderboard],
+  );
+
   // Order matters: `/employees/tasks` should match tasks (longest prefix wins),
-  // so iterate longest first to pick the deepest match. TABS list is small (3)
-  // — simple sort at read time.
-  const sorted = TABS.slice().sort((a, b) => b.href.length - a.href.length);
+  // so iterate longest first to pick the deepest match.
+  const sorted = visibleTabs.slice().sort((a, b) => b.href.length - a.href.length);
   const active = sorted.find((t) => pathname === t.href || pathname.startsWith(t.href + '/'));
-  const currentIdx = TABS.findIndex((t) => t.slug === active?.slug);
+  const currentIdx = visibleTabs.findIndex((t) => t.slug === active?.slug);
   const activeIdx = currentIdx >= 0 ? currentIdx : 0;
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
@@ -54,7 +65,7 @@ export default function EmployeesTabBar() {
       onKeyDown={onKeyDown}
       className="flex flex-wrap gap-0.5 bg-nav-active p-0.5 rounded-lg w-fit overflow-x-auto mb-4"
     >
-      {TABS.map((t, i) => {
+      {visibleTabs.map((t, i) => {
         const on = i === activeIdx;
         return (
           <Link
