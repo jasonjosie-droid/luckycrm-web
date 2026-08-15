@@ -80,9 +80,14 @@ export default function WorkspaceSwitcher({ activeId, activeName }: { activeId: 
                   </div>
                 </button>
               ))}
+              {items.length === 0 && (
+                <div role="status" style={{ padding: '14px 14px', fontSize: 12, color: 'var(--muted)' }}>
+                  Bạn chưa là member workspace nào. Bấm <strong>Setup workspace</strong> ở dưới để tạo mới, hoặc liên hệ Founder để nhận invite.
+                </div>
+              )}
             </div>
             <div style={{ padding: '8px 14px', borderTop: '1px solid var(--border)' }}>
-              <button className="text-xs hover:underline muted" onClick={() => { setOpen(false); router.push('/workspaces'); }}>Manage workspaces →</button>
+              <button className="text-xs hover:underline muted" onClick={() => { setOpen(false); router.push('/workspaces'); }}>{items.length === 0 ? 'Setup workspace →' : 'Manage workspaces →'}</button>
             </div>
           </div>
         </>

@@ -6,6 +6,7 @@ import { emitEvent } from './event-bus';
 import { fetchWiseRate } from './util/wise-currency';
 import { invalidateDashboardBroad } from './dashboard/cache-invalidator';
 import { classifyFee, isKnownLabel } from './fees-taxonomy';
+import { SYSTEM_ROOT_SLUG } from './lpp-token';
 
 // billings-usd (2026-08-02) · Historical USD lock helper.
 // Called from sync-upsert per-account. Priority:
@@ -633,7 +634,7 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
       } else {
         // Fallback: attempt to look up SYSTEM_ROOT id at runtime.
         // This branch executes only when caller forgets to pass workspaceId.
-        const root = await prisma.workspace.findUnique({ where: { slug: 'system-root' }, select: { id: true } });
+        const root = await prisma.workspace.findUnique({ where: { slug: SYSTEM_ROOT_SLUG }, select: { id: true } });
         if (!root) throw new Error('workspaceId required and SYSTEM_ROOT not seeded');
         createData.workspaceId = root.id;
       }

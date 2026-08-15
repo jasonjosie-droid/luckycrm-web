@@ -1,6 +1,8 @@
 import { cookies } from 'next/headers';
 import { prisma } from './db';
 import type { Session } from './auth';
+import { SYSTEM_ROOT_SLUG } from './lpp-token';
+import { filterVisibleWorkspaces } from './workspace-visibility.mjs';
 
 const WORKSPACE_COOKIE = 'lucky_workspace';
 
@@ -42,7 +44,17 @@ export async function listMemberships(userId: number): Promise<Array<{ workspace
 }
 
 export async function resolveActiveWorkspace(session: Session): Promise<WorkspaceContext | null> {
-  const memberships = await listMemberships(session.sub);
+  const raw = await listMemberships(session.sub);
+  // K12 · D97 (2026-08-16): chế độ Founder KHÔNG được kẹt trong `system-root`.
+  // Lọc TRƯỚC khi match/preferred ⇒ khi user tụt SYSTEM, membership của
+  // system-root biến khỏi bảng chọn ⇒ fallback về workspace thật đầu tiên.
+  // Không có ⇒ null ⇒ layout đá về /limbo. Không tạo vòng lặp vì limbo cũng
+  // dùng cùng hàm này (chống ping-pong · [[project_workspace_redirect_loop_shipped]]).
+  const memberships = filterVisibleWorkspaces(
+    raw,
+    (m) => m.workspace.slug,
+    { isSystem: !!session.isSystem, hiddenSlug: SYSTEM_ROOT_SLUG },
+  );
   const cookieId = await readWorkspaceCookie();
 
   if (cookieId) {

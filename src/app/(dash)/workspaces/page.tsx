@@ -1,18 +1,26 @@
 import { requireSession, canBypassWorkspace } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { listMemberships, resolveActiveWorkspace } from '@/lib/workspace';
+import { SYSTEM_ROOT_SLUG } from '@/lib/lpp-token';
+import { filterVisibleWorkspaces } from '@/lib/workspace-visibility.mjs';
 import WorkspacesClient from './WorkspacesClient';
 
 export const dynamic = 'force-dynamic';
 
 export default async function WorkspacesPage() {
   const session = await requireSession();
-  const [memberships, active] = await Promise.all([
+  const [raw, active] = await Promise.all([
     listMemberships(session.sub),
     resolveActiveWorkspace(session),
   ]);
 
   const isSystem = canBypassWorkspace(session);
+  // K12 · D97 (2026-08-16): giấu `system-root` khỏi Founder ở SERVER.
+  const memberships = filterVisibleWorkspaces(
+    raw,
+    (m) => m.workspace.slug,
+    { isSystem, hiddenSlug: SYSTEM_ROOT_SLUG },
+  );
   const allWorkspaces = isSystem
     ? await prisma.workspace.findMany({
         orderBy: { createdAt: 'asc' },
