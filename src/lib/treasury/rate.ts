@@ -1,10 +1,12 @@
-// K3a-v2 · V3 · Wrapper async cho rate.mjs — đọc Prisma, chuyển aggregate cho hàm thuần.
-// Ranh giới (ACK v2 · điểm D): I/O ở đây; công thức + fallback ở rate.mjs (test hàng thật được).
+// K3a-v2 · V3 · Wrapper async cho rate-math.mjs — đọc Prisma, chuyển aggregate cho hàm thuần.
+// Ranh giới (ACK v2 · điểm D): I/O ở đây; công thức + fallback ở rate-math.mjs (test hàng thật được).
 // V-FIX-1 (D90): AccountType là chuỗi mở — nguồn ở bảng `Taxonomy` (kind='ACCOUNT_TYPE'),
 // KHÔNG hằng union trong code, KHÔNG CHECK constraint DB.
+// V-HF-1: đổi tên .mjs → rate-math.mjs (§0.2 số 8e) — trước là `rate.mjs` cùng tên gốc với `rate.ts`,
+// webpack phân giải `./rate` → `.mjs` (không có `computeRateMatrix`) ⇒ trang Fund chết trên prod.
 
 import { prisma } from '@/lib/db';
-import { ratesByMonth, pickRateWithFallback, type RateInputRow } from './rate.mjs';
+import { ratesByMonth, pickRateWithFallback, type RateInputRow } from './rate-math.mjs';
 
 export type AccountType = string;   // Taxonomy-driven (Invoice·Ngưỡng·Thường·MCC·…) — D90
 
@@ -117,25 +119,14 @@ export type RateMatrixRow = {
   rate: number | null;
 };
 
+// V-HF-4: gộp truy vấn — trước là 3 vòng lồng nhau `M × A × C × 2 query` (~240 lượt/mở Fund).
+// Sau: **3 truy vấn** song song lấy toàn cửa sổ tháng, gom theo (accountType, currencyId)
+// trong RAM, dùng lại `ratesByMonth` + `pickRateWithFallback` (hàm thuần vốn nhận cả mảng).
+// KHÔNG await trong vòng lặp, KHÔNG viết hàm gộp mới.
 export async function computeRateMatrix(
   workspaceId: number | null,
   monthsBack: number = 6,
 ): Promise<RateMatrixRow[]> {
-  const currencies = await prisma.currency.findMany({
-    where: { active: true, code: { not: 'VND' } },   // đơn vị dùng cho nạp ads; VND không mua ads
-    select: { code: true },
-    orderBy: { order: 'asc' },
-  });
-  // V-FIX-1: accountTypes từ Taxonomy — không hằng (D90).
-  const accountTypeRows = await prisma.taxonomy.findMany({
-    where: {
-      kind: 'ACCOUNT_TYPE',
-      active: true,
-      OR: [{ workspaceId: null }, ...(workspaceId != null ? [{ workspaceId }] : [])],
-    },
-    select: { value: true },
-    orderBy: { order: 'asc' },
-  });
   const today = new Date();
   const months: string[] = [];
   for (let i = 0; i < monthsBack; i++) {
@@ -144,12 +135,63 @@ export async function computeRateMatrix(
     const mm = String(d.getMonth() + 1).padStart(2, '0');
     months.push(`${yyyy}-${mm}`);
   }
+  const latestMonth = months[0]; // "YYYY-MM" mới nhất; date filter đến cuối tháng đó, bao phủ fallback lùi vô hạn.
+
+  const [currencies, accountTypeRows, topups] = await Promise.all([
+    prisma.currency.findMany({
+      where: { active: true, code: { not: 'VND' } }, // đơn vị dùng cho nạp ads; VND không mua ads
+      select: { id: true, code: true },
+      orderBy: { order: 'asc' },
+    }),
+    // V-FIX-1: accountTypes từ Taxonomy — không hằng (D90).
+    prisma.taxonomy.findMany({
+      where: {
+        kind: 'ACCOUNT_TYPE',
+        active: true,
+        OR: [{ workspaceId: null }, ...(workspaceId != null ? [{ workspaceId }] : [])],
+      },
+      select: { value: true },
+      orderBy: { order: 'asc' },
+    }),
+    prisma.campaignTopup.findMany({
+      where: {
+        ...(workspaceId != null ? { workspaceId } : {}),
+        amountSource: { not: null },
+        rateVndPerUnit: { not: null },
+        currencyId: { not: null },
+        // Cuối tháng mới nhất — bao phủ mọi tháng target + fallback lùi vô hạn.
+        date: { lte: `${latestMonth}-31` },
+      },
+      select: { accountType: true, currencyId: true, date: true, amount: true, amountSource: true, rateVndPerUnit: true },
+    }),
+  ]);
+
+  // Gom theo scope (accountType, currencyId) trong RAM — mỗi scope một mảng RateInputRow thuần.
+  const scopeKey = (at: string, cId: number) => `${at}||${cId}`;
+  const scopeRows = new Map<string, RateInputRow[]>();
+  for (const t of topups) {
+    if (t.currencyId == null || t.amountSource == null || t.rateVndPerUnit == null) continue;
+    const key = scopeKey(t.accountType, t.currencyId);
+    let arr = scopeRows.get(key);
+    if (!arr) { arr = []; scopeRows.set(key, arr); }
+    arr.push({
+      monthKey: t.date.slice(0, 7),
+      ttVnd: Number(t.amountSource) * Number(t.rateVndPerUnit),
+      dest: Number(t.amount),
+    });
+  }
+  // Suy ra Map<monthKey, rate> cho từng scope một lần — dùng hàm thuần `ratesByMonth`.
+  const scopeMonthRates = new Map<string, Map<string, number>>();
+  for (const [key, rows] of scopeRows) {
+    scopeMonthRates.set(key, ratesByMonth(rows));
+  }
 
   const out: RateMatrixRow[] = [];
   for (const m of months) {
     for (const at of accountTypeRows) {
       for (const c of currencies) {
-        const rate = await rateOfMonth(m, at.value, c.code, workspaceId);
+        const map = scopeMonthRates.get(scopeKey(at.value, c.id));
+        const rate = map ? pickRateWithFallback(map, m) : null;
         out.push({ monthKey: m, accountType: at.value, currencyCode: c.code, rate });
       }
     }

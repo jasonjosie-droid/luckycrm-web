@@ -33,7 +33,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 
 const SCHEMA_PATH    = join(ROOT, 'prisma/schema.prisma');
-const RATE_MJS_PATH  = join(ROOT, 'src/lib/treasury/rate.mjs');
+const RATE_MJS_PATH  = join(ROOT, 'src/lib/treasury/rate-math.mjs');
 const REPO_PATH      = join(ROOT, 'src/lib/treasury/repo.ts');
 const TOPUP_API_PATH = join(ROOT, 'src/app/api/treasury/topup/route.ts');
 const SRC_ROOT       = join(ROOT, 'src');
@@ -321,10 +321,31 @@ assert(
   '(h3-DƯƠNG) topup POST validate qua prisma.taxonomy.findMany({kind:"ACCOUNT_TYPE",…}) (V-FIX-1)',
 );
 
-// ─── 5 TEST HÀNH VI TRÊN rate.mjs THUẦN (luật 8d) ──────────────────────
-console.log('\n▪ 5 test hành vi trên rate.mjs thuần (import hàng thật · luật 8d)');
+// ─── (i) V-HF-3 · Không cặp .mjs/.ts trùng tên gốc trong src/ ──────────
+// Ca gốc HOTFIX-1: `rate.mjs` + `rate.ts` cùng tên gốc → webpack phân giải `./rate`
+// sang `.mjs` (namespace thiếu `computeRateMatrix` chỉ có ở `.ts`) → trang Fund
+// dùng `force-dynamic` không được next build gọi thử → build xanh, deploy xanh,
+// vỡ khi Jason mở /treasury/fund. Luật mới §0.2 số 8e.
+console.log('\n▪ (i) V-HF-3 · KHÔNG cặp .mjs/.ts trùng tên gốc trong src/ (§0.2 số 8e)');
 
-const { ratesByMonth, pickRateWithFallback, aggregateRateForMonth } = await import('../src/lib/treasury/rate.mjs');
+const mjsFiles = allSrc.filter((p) => p.endsWith('.mjs'));
+const collisions = [];
+for (const mjs of mjsFiles) {
+  const base = mjs.slice(0, -4); // bỏ '.mjs'
+  const twinTs = base + '.ts';
+  try { statSync(twinTs); collisions.push({ mjs: relative(ROOT, mjs).replace(/\\/g, '/'), ts: relative(ROOT, twinTs).replace(/\\/g, '/') }); }
+  catch { /* không có .ts anh em → OK */ }
+}
+assert(
+  collisions.length === 0,
+  `(i1) ÂM · KHÔNG cặp .mjs/.ts trùng tên gốc (${collisions.length} vi phạm · §0.2 số 8e)` +
+    (collisions.length ? '\n    ' + collisions.map((c) => `${c.mjs} ↔ ${c.ts}`).join('\n    ') : ''),
+);
+
+// ─── 5 TEST HÀNH VI TRÊN rate-math.mjs THUẦN (luật 8d) ─────────────────
+console.log('\n▪ 5 test hành vi trên rate-math.mjs thuần (import hàng thật · luật 8d)');
+
+const { ratesByMonth, pickRateWithFallback, aggregateRateForMonth } = await import('../src/lib/treasury/rate-math.mjs');
 
 {
   const rows = [
