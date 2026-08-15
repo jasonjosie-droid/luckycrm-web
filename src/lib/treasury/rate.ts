@@ -6,7 +6,7 @@
 // webpack phân giải `./rate` → `.mjs` (không có `computeRateMatrix`) ⇒ trang Fund chết trên prod.
 
 import { prisma } from '@/lib/db';
-import { ratesByMonth, pickRateWithFallback, type RateInputRow } from './rate-math.mjs';
+import { ratesByMonth, pickRateWithFallback, pickRateWithSource, type RateInputRow } from './rate-math.mjs';
 
 export type AccountType = string;   // Taxonomy-driven (Invoice·Ngưỡng·Thường·MCC·…) — D90
 
@@ -112,11 +112,14 @@ export async function adsCostVnd(
 
 // Rate matrix cho UI Fund: N tháng gần nhất × (mỗi accountType từ Taxonomy) × mỗi mã Currency.
 // Trống ⇒ rate = null (fallback tháng trước đã được ứng dụng bên trong).
+// V-F2-2: `sourceMonth` phân biệt rate của CHÍNH tháng vs FALLBACK từ tháng trước —
+// UI phải hiện nhãn để người đọc biết số nào là thật, số nào kéo lại (ngữ nghĩa · D30a).
 export type RateMatrixRow = {
   monthKey: string;
   accountType: string;
   currencyCode: string;
   rate: number | null;
+  sourceMonth: string | null;   // === monthKey ⇒ own; < monthKey ⇒ fallback; null ⇒ chưa có dữ liệu
 };
 
 // V-HF-4: gộp truy vấn — trước là 3 vòng lồng nhau `M × A × C × 2 query` (~240 lượt/mở Fund).
@@ -191,8 +194,10 @@ export async function computeRateMatrix(
     for (const at of accountTypeRows) {
       for (const c of currencies) {
         const map = scopeMonthRates.get(scopeKey(at.value, c.id));
-        const rate = map ? pickRateWithFallback(map, m) : null;
-        out.push({ monthKey: m, accountType: at.value, currencyCode: c.code, rate });
+        const { rate, sourceMonth } = map
+          ? pickRateWithSource(map, m)
+          : { rate: null, sourceMonth: null };
+        out.push({ monthKey: m, accountType: at.value, currencyCode: c.code, rate, sourceMonth });
       }
     }
   }

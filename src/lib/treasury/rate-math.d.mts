@@ -20,3 +20,9 @@ export declare function aggregateRateForMonth(
   rows: ReadonlyArray<RateInputRow>,
   targetMonth: string,
 ): number | null;
+
+// K3a-v2-FIX-2 · V-F2-2: rate + sourceMonth (phân biệt own-month vs fallback).
+export declare function pickRateWithSource(
+  ratesByMonthMap: Map<string, number>,
+  targetMonth: string,
+): { rate: number | null; sourceMonth: string | null };

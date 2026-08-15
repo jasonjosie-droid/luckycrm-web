@@ -69,3 +69,29 @@ export function pickRateWithFallback(ratesByMonthMap, targetMonth) {
 export function aggregateRateForMonth(rows, targetMonth) {
   return pickRateWithFallback(ratesByMonth(rows), targetMonth);
 }
+
+/**
+ * K3a-v2-FIX-2 · V-F2-2: rate KÈM sourceMonth để UI phân biệt "rate của chính tháng"
+ * và "rate kế thừa từ tháng trước". Ngữ nghĩa, không trang trí — người đọc cần biết
+ * số nào là thật, số nào kéo lại.
+ *
+ * @param {Map<string, number>} ratesByMonthMap
+ * @param {string} targetMonth
+ * @returns {{ rate: number | null; sourceMonth: string | null }}
+ *   - `sourceMonth === targetMonth` ⇒ rate của CHÍNH THÁNG (số thật).
+ *   - `sourceMonth < targetMonth`   ⇒ FALLBACK từ tháng đó.
+ *   - cả hai null                    ⇒ chưa có dữ liệu (chưa suy ra được).
+ */
+export function pickRateWithSource(ratesByMonthMap, targetMonth) {
+  const own = ratesByMonthMap.get(targetMonth);
+  if (own != null) return { rate: own, sourceMonth: targetMonth };
+  let latest = null;
+  for (const m of ratesByMonthMap.keys()) {
+    if (m < targetMonth && (latest == null || m > latest)) latest = m;
+  }
+  if (latest != null) {
+    const r = ratesByMonthMap.get(latest);
+    if (r != null) return { rate: r, sourceMonth: latest };
+  }
+  return { rate: null, sourceMonth: null };
+}

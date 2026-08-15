@@ -21,3 +21,30 @@ export async function evaluateWsRole(
   const allowed = session.isSystem || (!!wsRole && hasAtLeast(wsRole, min));
   return { allowed, wsRole };
 }
+
+// ─── K3a-v2-FIX-2 · V-F2-4 · D92a · Sàn quyền ghi quỹ khai MỘT chỗ ─────
+//
+// Trước FIX-2: page `/treasury/fund` gác LEADER (page.tsx), nhưng 2 route ghi tiền
+// `POST /api/treasury/fund` + `POST /api/treasury/topup` chỉ gác MEMBER — nhân viên
+// không mở được trang vẫn ghi được dòng tiền. Nặng vì `rateOfMonth` suy giá vốn
+// TỪ CHÍNH BẢNG ĐỢT NẠP. Jason chốt D92a (15/08): sàn quyền ghi quỹ = LEADER.
+//
+// Khai NGUỒN Ở ĐÂY (một chỗ duy nhất — CẤM gõ 'LEADER' vào từng route).
+// Cùng khuôn Currency (D89) / Taxonomy (D90): gọi TÊN VIỆC trước, đổi NGUỒN sau.
+// K6 sẽ đổi nguồn của tên này từ HẰNG sang bảng `Permission` (M11) — call-site
+// KHÔNG phải sửa lần hai. Chỉ 1 module này (rbac-gate.ts) đổi.
+//
+// Route ghi quỹ dùng như sau:
+//   import { requireTreasuryWrite } from '@/lib/rbac-gate';
+//   const gate = await requireTreasuryWrite(session);
+//   if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: 403 });
+
+const TREASURY_WRITE_MIN: Role = 'LEADER';   // D92a — K6 sẽ đổi nguồn sang Permission table
+
+export async function requireTreasuryWrite(
+  session: Session,
+): Promise<{ allowed: true } | { allowed: false; error: string }> {
+  const { allowed } = await evaluateWsRole(session, TREASURY_WRITE_MIN);
+  if (!allowed) return { allowed: false, error: `${TREASURY_WRITE_MIN}+ required to write treasury (D92a)` };
+  return { allowed: true };
+}

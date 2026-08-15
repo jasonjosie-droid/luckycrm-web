@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { requireSession, hasWsRole } from '@/lib/auth';
+import { requireSession } from '@/lib/auth';
+import { requireTreasuryWrite } from '@/lib/rbac-gate';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { topupRepo } from '@/lib/treasury';
 import { TOPUP_STATUSES } from '@/lib/context-library';
@@ -43,7 +44,8 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'MEMBER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const gate = await requireTreasuryWrite(session);
+  if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   if (!body?.date || body?.amount == null || !body?.affiliateOfferId) {
     return NextResponse.json({ ok: false, error: 'date+amount+affiliateOfferId required' }, { status: 400 });

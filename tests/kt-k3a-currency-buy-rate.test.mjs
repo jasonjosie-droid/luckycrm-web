@@ -342,10 +342,136 @@ assert(
     (collisions.length ? '\n    ' + collisions.map((c) => `${c.mjs} ↔ ${c.ts}`).join('\n    ') : ''),
 );
 
+// ─── (j) K3a-v2-FIX-2 · V-F2-3 + V-F2-4 + V-F2-5 · Form/quyền/prompt ──
+// (j1) DƯƠNG: FundWorkspace giao diện có gọi POST /api/treasury/topup (5 mắt xích khép).
+// (j2) ÂM · form KHÔNG có ô nhập cho phí / TT VNĐ (chúng là số suy ra · D86).
+// (j3) ÂM · dropdown loại TK + đơn vị KHÔNG đọc từ hằng trong code — lấy từ prop truyền
+//        (page.tsx server-side fetch từ Currency + Taxonomy runtime).
+// (j4) DƯƠNG · RateMatrixZone lọc tổ hợp rỗng + có chỗ hiện số tổ hợp bị lọc.
+// (j5) V-F2-5 · FundWorkspace 0 lần gọi `prompt(` (đã thay bằng modal · D92b).
+// (j6) V-F2-4 · Sàn quyền TREASURY_WRITE khai MỘT chỗ (rbac-gate.ts), 2 route import từ đó,
+//        KHÔNG route treasury nào (fund + topup) còn chuỗi 'MEMBER' cho cửa GHI.
+console.log('\n▪ (j) K3a-v2-FIX-2 · Form/quyền/prompt (V-F2-1 · V-F2-3 · V-F2-4 · V-F2-5)');
+
+const TOPUP_FORM_PATH   = join(ROOT, 'src/app/(dash)/treasury/fund/_components/TopupFormModal.tsx');
+const CONTRIB_FORM_PATH = join(ROOT, 'src/app/(dash)/treasury/fund/_components/ContribFormModal.tsx');
+const RATE_ZONE_PATH    = join(ROOT, 'src/app/(dash)/treasury/fund/_components/RateMatrixZone.tsx');
+const FUND_WS_PATH      = join(ROOT, 'src/app/(dash)/treasury/fund/FundWorkspace.tsx');
+const RBAC_GATE_PATH    = join(ROOT, 'src/lib/rbac-gate.ts');
+const TREASURY_FUND_ROUTE  = join(ROOT, 'src/app/api/treasury/fund/route.ts');
+const TREASURY_TOPUP_ROUTE = join(ROOT, 'src/app/api/treasury/topup/route.ts');
+
+const topupFormSrc   = stripComments(readFileSync(TOPUP_FORM_PATH, 'utf8'));
+const contribFormSrc = stripComments(readFileSync(CONTRIB_FORM_PATH, 'utf8'));
+const rateZoneSrc    = stripComments(readFileSync(RATE_ZONE_PATH, 'utf8'));
+const fundWsSrcRaw   = readFileSync(FUND_WS_PATH, 'utf8');
+const fundWsSrc      = stripComments(fundWsSrcRaw);
+const rbacGateSrc    = stripComments(readFileSync(RBAC_GATE_PATH, 'utf8'));
+const fundRouteSrc   = stripComments(readFileSync(TREASURY_FUND_ROUTE, 'utf8'));
+const topupRouteSrc  = stripComments(readFileSync(TREASURY_TOPUP_ROUTE, 'utf8'));
+
+// (j1) DƯƠNG · giao diện Fund gọi POST /api/treasury/topup (khép mắt "form" trước rỗng).
+assert(
+  /fetch\s*\(\s*['"]\/api\/treasury\/topup['"]/.test(topupFormSrc),
+  '(j1) TopupFormModal gọi POST /api/treasury/topup (5 mắt xích khép · V-F2-1)',
+);
+assert(
+  /TopupFormModal/.test(fundWsSrc) && /showTopupForm/.test(fundWsSrc),
+  '(j1b) FundWorkspace mount TopupFormModal khi showTopupForm=true',
+);
+
+// (j2) ÂM · form KHÔNG có ô nhập cho phí / TT VNĐ (chúng là số suy ra).
+// Detect: <input ... value={feeAmount}> hoặc setFeeAmount / useState feeAmount
+assert(
+  !/useState\s*\([^)]*\)\s*[.;]?\s*(?:\/\/[^\n]*\s*)*const\s+\[\s*feeAmount|setFeeAmount|value=\{feeAmount|value=\{ttVnd/.test(topupFormSrc),
+  '(j2a-ÂM) TopupFormModal KHÔNG state/binding cho `feeAmount` hoặc `ttVnd` (chúng là số suy ra · D86)',
+);
+// Cách chặt hơn — tìm cụ thể `<input ... value={feeAmount` hoặc setter tên đó
+assert(
+  !/set\s*[FT]ee\s*[A-Z]/.test(topupFormSrc.replace(/feeDerived|ttVndDerived/g, '')) &&
+    !/set\s*Tt[VN]?nd/i.test(topupFormSrc.replace(/feeDerived|ttVndDerived/g, '')),
+  '(j2b-ÂM) TopupFormModal KHÔNG setter setFee* / setTtVnd (2 số suy ra, chỉ *Derived readonly)',
+);
+
+// (j3) ÂM · dropdown loại TK + đơn vị KHÔNG đọc hằng trong code — lấy từ prop.
+// Assert: TopupFormModal nhận `accountTypes` + `currencies` từ props (không hằng inline).
+assert(
+  /accountTypes\s*:\s*string\[\]/.test(topupFormSrc) && /currencies\s*:\s*CurrencyOpt\[\]/.test(topupFormSrc),
+  '(j3a) TopupFormModal Props có accountTypes[] + currencies[] (từ Currency + Taxonomy runtime)',
+);
+// Guard đã có (b1) chặn hằng đơn vị trong toàn src — nếu ai đưa lại `['USD','USDT']` vào form
+// thì (b1) đã bắt. Nhóm (j3) chỉ khẳng định POSITIVE contract của form.
+
+// (j4) DƯƠNG · RateMatrixZone lọc tổ hợp rỗng + có chỗ hiện số tổ hợp bị lọc.
+assert(
+  /activeCurrencies\s*=\s*allCurrencies\.filter/.test(rateZoneSrc),
+  '(j4a) RateMatrixZone lọc `activeCurrencies` (bỏ đơn vị toàn null · V-F2-2)',
+);
+assert(
+  /emptyComboCount/.test(rateZoneSrc) && /tổ hợp.*chưa có dữ liệu/i.test(rateZoneSrc),
+  '(j4b) RateMatrixZone hiện dòng "N tổ hợp chưa có dữ liệu" khi có lọc (data_gate: không im lặng)',
+);
+assert(
+  /sourceMonth\s*!==?\s*m/.test(rateZoneSrc) || /isFallback/.test(rateZoneSrc),
+  '(j4c) RateMatrixZone phân biệt rate own-month vs fallback (V-F2-2 · ngữ nghĩa D30a)',
+);
+
+// (j5) V-F2-5 · FundWorkspace + 2 form KHÔNG dùng `prompt(` nữa (D92b).
+// Đo trên source đã strip comment (docstring nhắc "prompt()" là tài liệu, không phải call thật).
+const fundWsPromptCount = (fundWsSrc.match(/\bprompt\s*\(/g) || []).length;
+assert(fundWsPromptCount === 0, `(j5a-ÂM) FundWorkspace.tsx 0 lần gọi prompt( (D92b · thay bằng modal), thấy ${fundWsPromptCount}`);
+assert(
+  !/\bprompt\s*\(/.test(topupFormSrc) && !/\bprompt\s*\(/.test(contribFormSrc),
+  '(j5b-ÂM) TopupFormModal + ContribFormModal KHÔNG dùng prompt( (đo trên source đã strip comment)',
+);
+
+// (j6) V-F2-4 · Sàn quyền TREASURY_WRITE khai MỘT chỗ + 2 route import.
+assert(
+  /TREASURY_WRITE_MIN\s*:\s*Role\s*=\s*['"]LEADER['"]/.test(rbacGateSrc) &&
+    /export\s+async\s+function\s+requireTreasuryWrite/.test(rbacGateSrc),
+  '(j6a-DƯƠNG) rbac-gate.ts khai `TREASURY_WRITE_MIN = LEADER` + export `requireTreasuryWrite` (D92a · 1 nơi)',
+);
+assert(
+  /import\s*\{[^}]*requireTreasuryWrite[^}]*\}\s*from\s*['"]@\/lib\/rbac-gate['"]/.test(fundRouteSrc) &&
+    /requireTreasuryWrite\s*\(\s*session\s*\)/.test(fundRouteSrc),
+  '(j6b-DƯƠNG) /api/treasury/fund POST import + gọi requireTreasuryWrite',
+);
+assert(
+  /import\s*\{[^}]*requireTreasuryWrite[^}]*\}\s*from\s*['"]@\/lib\/rbac-gate['"]/.test(topupRouteSrc) &&
+    /requireTreasuryWrite\s*\(\s*session\s*\)/.test(topupRouteSrc),
+  '(j6c-DƯƠNG) /api/treasury/topup POST import + gọi requireTreasuryWrite',
+);
+// ÂM: 2 route treasury (fund + topup) KHÔNG còn chuỗi 'MEMBER' cho cửa ghi.
+assert(
+  !/hasWsRole\s*\([^)]*['"]MEMBER['"]/.test(fundRouteSrc),
+  '(j6d-ÂM) /api/treasury/fund route.ts KHÔNG còn hasWsRole(...,"MEMBER") cho cửa ghi',
+);
+assert(
+  !/hasWsRole\s*\([^)]*['"]MEMBER['"]/.test(topupRouteSrc),
+  '(j6e-ÂM) /api/treasury/topup route.ts KHÔNG còn hasWsRole(...,"MEMBER") cho cửa ghi',
+);
+// ÂM: bậc quyền treasury_write khai đúng MỘT nơi (chỉ ở rbac-gate.ts).
+const treasuryMinDefs = [];
+for (const p of allSrc) {
+  const rel = relative(ROOT, p).replace(/\\/g, '/');
+  if (rel.startsWith('tests/')) continue;
+  const src = stripComments(readFileSync(p, 'utf8'));
+  if (/TREASURY_WRITE_MIN\s*:\s*Role\s*=/.test(src)) treasuryMinDefs.push(rel);
+}
+assert(
+  treasuryMinDefs.length === 1 && treasuryMinDefs[0] === 'src/lib/rbac-gate.ts',
+  `(j6f-ÂM) TREASURY_WRITE_MIN khai đúng 1 nơi (rbac-gate.ts) · thấy ${treasuryMinDefs.length}: ${treasuryMinDefs.join(', ')}`,
+);
+// Contrib form cũng gọi API fund (V-F2-5 thay prompt() bằng modal — vẫn cùng endpoint).
+assert(
+  /fetch\s*\(\s*['"]\/api\/treasury\/fund['"]/.test(contribFormSrc),
+  '(j6g-DƯƠNG) ContribFormModal gọi POST /api/treasury/fund (V-F2-5 · thay prompt() flow)',
+);
+
 // ─── 5 TEST HÀNH VI TRÊN rate-math.mjs THUẦN (luật 8d) ─────────────────
 console.log('\n▪ 5 test hành vi trên rate-math.mjs thuần (import hàng thật · luật 8d)');
 
-const { ratesByMonth, pickRateWithFallback, aggregateRateForMonth } = await import('../src/lib/treasury/rate-math.mjs');
+const { ratesByMonth, pickRateWithFallback, aggregateRateForMonth, pickRateWithSource } = await import('../src/lib/treasury/rate-math.mjs');
 
 {
   const rows = [
@@ -383,6 +509,23 @@ const { ratesByMonth, pickRateWithFallback, aggregateRateForMonth } = await impo
   ];
   const rate = aggregateRateForMonth(rows, '2026-08');
   assert(rate === 25000, `(bh5) dest=0 → skip · fallback tháng trước · expected 25000, got ${rate}`);
+}
+
+// K3a-v2-FIX-2 · V-F2-2 test hành vi cho `pickRateWithSource` (phân biệt own vs fallback).
+{
+  const rows = [
+    { monthKey: '2026-05', ttVnd: 1_000_000, dest: 40 },  // rate 25000
+    { monthKey: '2026-07', ttVnd: 500_000,   dest: 20 },  // rate 25000
+  ];
+  const map = ratesByMonth(rows);
+  const own = pickRateWithSource(map, '2026-07');
+  assert(own.rate === 25000 && own.sourceMonth === '2026-07', `(bh6a) own-month · sourceMonth === '2026-07', got ${own.sourceMonth}`);
+  const fb = pickRateWithSource(map, '2026-08');   // 2026-08 rỗng → fallback từ 2026-07
+  assert(fb.rate === 25000 && fb.sourceMonth === '2026-07', `(bh6b) fallback · sourceMonth === '2026-07' (kéo từ tháng trước), got ${fb.sourceMonth}`);
+  const skip = pickRateWithSource(map, '2026-06'); // 2026-06 rỗng → fallback từ 2026-05
+  assert(skip.rate === 25000 && skip.sourceMonth === '2026-05', `(bh6c) fallback nhiều tháng · sourceMonth === '2026-05', got ${skip.sourceMonth}`);
+  const empty = pickRateWithSource(map, '2026-01'); // trước tất cả → cả hai null
+  assert(empty.rate === null && empty.sourceMonth === null, `(bh6d) chưa có dữ liệu · cả rate + sourceMonth null`);
 }
 
 // ─── Kết luận ──────────────────────────────────────────────────────────

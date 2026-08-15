@@ -10,6 +10,7 @@ import { evaluateWsRole } from '@/lib/rbac-gate';
 import { recordRoleEscalation } from '@/lib/access-alert';
 import { fundRepo, expenseRepo, topupRepo, cashFlowSummary, computeRateMatrix } from '@/lib/treasury';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
+import { prisma } from '@/lib/db';
 import FundWorkspace from './FundWorkspace';
 
 export const dynamic = 'force-dynamic';
@@ -53,12 +54,27 @@ export default async function FundPage() {
   // owner sees only their workspace; SYSTEM (undefined) sees all. This includes
   // the summary/"data tổng" via cashFlowSummary({ workspaceId }).
   const ws = await scopeWorkspaceId(session);
-  const [contributions, topups, withdrawals, summary, rateMatrix] = await Promise.all([
+  const [contributions, topups, withdrawals, summary, rateMatrix, currencies, accountTypes, affiliateOffers] = await Promise.all([
     fundRepo.list({ workspaceId: ws }),
     topupRepo.list({ workspaceId: ws }),
     expenseRepo.list({ category: 'Rút quỹ', workspaceId: ws }),
     cashFlowSummary({ workspaceId: ws }),
     computeRateMatrix(ws ?? null, 6),   // K3a-v2 · V4 · GIÁ MUA per tháng × loạiTK × đơn vị
+    // K3a-v2-FIX-2 · V-F2-1 · dropdown Currency (D89 · dùng chung toàn hệ, không scope ws)
+    prisma.currency.findMany({ where: { active: true }, select: { id: true, code: true, name: true, decimals: true }, orderBy: [{ order: 'asc' }, { code: 'asc' }] }),
+    // K3a-v2-FIX-2 · V-F2-1 · dropdown Loại TK (D90 · Taxonomy, global + per-ws)
+    prisma.taxonomy.findMany({
+      where: { kind: 'ACCOUNT_TYPE', active: true, OR: [{ workspaceId: null }, ...(ws != null ? [{ workspaceId: ws }] : [])] },
+      select: { value: true },
+      orderBy: { order: 'asc' },
+    }),
+    // K3a-v2-FIX-2 · V-F2-1 · dropdown Project (tuỳ chọn field affiliateOfferId — required in schema)
+    prisma.affiliateOffer.findMany({
+      where: { ...(ws != null ? { workspaceId: ws } : {}) },
+      select: { id: true, offerName: true },
+      orderBy: { offerName: 'asc' },
+      take: 500,
+    }),
   ]);
 
   const serialize = (rows: unknown[]) =>
@@ -71,6 +87,9 @@ export default async function FundPage() {
       initialWithdrawals={serialize(withdrawals)}
       initialSummary={JSON.parse(JSON.stringify(summary))}
       initialRateMatrix={rateMatrix}
+      currencies={currencies}
+      accountTypes={accountTypes.map((t) => t.value)}
+      affiliateOffers={affiliateOffers}
       sessionRole={session.role}
     />
   );
