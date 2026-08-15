@@ -6,7 +6,7 @@
 import Link from 'next/link';
 import { Icon } from '@/components/shell/icons';
 import { requireSession, type Role } from '@/lib/auth';
-import { evaluateWsRole } from '@/lib/rbac-gate';
+import { evaluateWsRole, requireTreasuryWrite } from '@/lib/rbac-gate';
 import { recordRoleEscalation } from '@/lib/access-alert';
 import { fundRepo, expenseRepo, topupRepo, cashFlowSummary, computeRateMatrix } from '@/lib/treasury';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
@@ -50,6 +50,14 @@ export default async function FundPage() {
     );
   }
 
+  // K3a-v2-HOTFIX-2 · V-H2-1 · D94: canWrite tính Ở MÁY CHỦ qua CÙNG `TREASURY_WRITE`
+  // mà 2 route /api/treasury/{fund,topup} POST đang dùng (rbac-gate.ts:42). Cổng trang ·
+  // nút bấm · cửa API đọc MỘT nguồn — K6 đổi nguồn sang `Permission` (M11) thì cả ba
+  // đi theo, call-site không phải sửa lần hai (cùng khuôn Currency D89 / Taxonomy D90).
+  // Trước hotfix này: FundWorkspace tự tính `canWrite = ['SYSTEM','OWNER','ADMIN','MANAGER','LEADER'].includes(sessionRole)` — danh sách vai TRƯỚC P8 (auth.ts:28), THIẾU `FOUNDER`
+  // ⇒ tài khoản FOUNDER thấy trang nhưng không có nút nào để nhập (4 nút ẩn + 2 nút khoá).
+  const canWrite = (await requireTreasuryWrite(session)).allowed;
+
   // P-B.3 fix: EXPLICIT workspace filter (reliable, no ALS dependency). A regular
   // owner sees only their workspace; SYSTEM (undefined) sees all. This includes
   // the summary/"data tổng" via cashFlowSummary({ workspaceId }).
@@ -90,7 +98,7 @@ export default async function FundPage() {
       currencies={currencies}
       accountTypes={accountTypes.map((t) => t.value)}
       affiliateOffers={affiliateOffers}
-      sessionRole={session.role}
+      canWrite={canWrite}
     />
   );
 }

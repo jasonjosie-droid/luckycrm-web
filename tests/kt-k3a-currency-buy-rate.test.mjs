@@ -468,6 +468,65 @@ assert(
   '(j6g-DƯƠNG) ContribFormModal gọi POST /api/treasury/fund (V-F2-5 · thay prompt() flow)',
 );
 
+// ─── (k) K3a-v2-HOTFIX-2 · V-H2-2 · canWrite dùng TREASURY_WRITE (HẸP · chỉ fund/) ──
+// Ca gốc: mảng ['SYSTEM','OWNER','ADMIN','MANAGER','LEADER'] ở FundWorkspace:253 —
+// danh sách vai TRƯỚC P8, THIẾU `FOUNDER` ⇒ tài khoản FOUNDER thấy trang nhưng 0 nút
+// nhập. D94: hotfix HẸP một chỗ, không dựng guard cả-lớp (K11 dọn tổng).
+// (k1) ÂM: FundWorkspace KHÔNG khai mảng tên vai nào (chống bản chép lệch lịch P8).
+// (k2) DƯƠNG: canWrite đến từ PROP + fund/page.tsx tính qua requireTreasuryWrite.
+// (k3) ÂM: fund/page.tsx KHÔNG có mảng vai (không san bằng canWrite bằng tay).
+console.log('\n▪ (k) HOTFIX-2 · canWrite qua TREASURY_WRITE (HẸP · fund/ only)');
+
+const FUND_PAGE_PATH = join(ROOT, 'src/app/(dash)/treasury/fund/page.tsx');
+const fundPageSrc = stripComments(readFileSync(FUND_PAGE_PATH, 'utf8'));
+
+// (k1) ÂM · FundWorkspace.tsx không khai mảng chứa ≥2 tên vai chuẩn.
+// Tên vai: SYSTEM · FOUNDER · LEADER · MEMBER · OWNER · ADMIN · MANAGER · MEDIA_BUYER · VIEWER.
+const ROLE_TOKENS = ['SYSTEM', 'FOUNDER', 'LEADER', 'MEMBER', 'OWNER', 'ADMIN', 'MANAGER', 'MEDIA_BUYER', 'VIEWER'];
+const roleArrayRe = /(?:\[|new\s+Set\s*\(\s*\[)\s*(['"])([A-Z_]{4,16})\1(?:\s*,\s*(['"])([A-Z_]{4,16})\3){1,}/g;
+const roleHits = [];
+let mRole;
+while ((mRole = roleArrayRe.exec(fundWsSrc)) !== null) {
+  const tokens = [...mRole[0].matchAll(/['"]([A-Z_]{4,16})['"]/g)].map((x) => x[1]);
+  const roleCount = tokens.filter((t) => ROLE_TOKENS.includes(t)).length;
+  if (roleCount >= 2) roleHits.push({ raw: mRole[0].slice(0, 100), tokens });
+}
+assert(
+  roleHits.length === 0,
+  `(k1-ÂM) FundWorkspace.tsx KHÔNG khai mảng tên vai (${roleHits.length} vi phạm · D94 HOTFIX-2)` +
+    (roleHits.length ? '\n    ' + roleHits.slice(0, 3).map((h) => `${h.raw} [${h.tokens.join(',')}]`).join('\n    ') : ''),
+);
+
+// (k2a) DƯƠNG · fund/page.tsx tính giá trị này qua `requireTreasuryWrite` cùng nguồn với 2 route.
+// Loose theo tên biến (dòng `const \w+ = (await requireTreasuryWrite(session)).allowed`) — đổi tên biến prop
+// vẫn XANH nếu ý nghĩa giữ (semantic: 1 boolean tính từ TREASURY_WRITE, truyền xuống Client).
+assert(
+  /import\s*\{[^}]*requireTreasuryWrite[^}]*\}\s*from\s*['"]@\/lib\/rbac-gate['"]/.test(fundPageSrc),
+  '(k2a-DƯƠNG) fund/page.tsx import `requireTreasuryWrite` từ rbac-gate (cùng nguồn với 2 route)',
+);
+assert(
+  /const\s+\w+\s*=\s*\(await\s+requireTreasuryWrite\s*\(\s*session\s*\)\)\.allowed/.test(fundPageSrc),
+  '(k2b-DƯƠNG) fund/page.tsx: `const <name> = (await requireTreasuryWrite(session)).allowed` (loose theo tên)',
+);
+// (k2c) ÂM · sessionRole prop đã bị bỏ (không còn ở page.tsx pass-down cũng không còn ở FundWorkspace Props).
+assert(
+  !/sessionRole\s*=/.test(fundPageSrc) && !/sessionRole\s*:\s*string/.test(fundWsSrc),
+  '(k2c-ÂM) sessionRole prop đã bị bỏ khỏi page.tsx + FundWorkspace Props (P8 lệch lịch không còn cửa vào)',
+);
+
+// (k3) ÂM · fund/page.tsx cũng KHÔNG khai mảng vai (canWrite chỉ đến từ TREASURY_WRITE).
+const pageRoleHits = [];
+roleArrayRe.lastIndex = 0;
+while ((mRole = roleArrayRe.exec(fundPageSrc)) !== null) {
+  const tokens = [...mRole[0].matchAll(/['"]([A-Z_]{4,16})['"]/g)].map((x) => x[1]);
+  if (tokens.filter((t) => ROLE_TOKENS.includes(t)).length >= 2) pageRoleHits.push({ raw: mRole[0].slice(0, 100), tokens });
+}
+assert(
+  pageRoleHits.length === 0,
+  `(k3-ÂM) fund/page.tsx KHÔNG khai mảng tên vai (${pageRoleHits.length} vi phạm)` +
+    (pageRoleHits.length ? '\n    ' + pageRoleHits.slice(0, 3).map((h) => `${h.raw}`).join('\n    ') : ''),
+);
+
 // ─── 5 TEST HÀNH VI TRÊN rate-math.mjs THUẦN (luật 8d) ─────────────────
 console.log('\n▪ 5 test hành vi trên rate-math.mjs thuần (import hàng thật · luật 8d)');
 
