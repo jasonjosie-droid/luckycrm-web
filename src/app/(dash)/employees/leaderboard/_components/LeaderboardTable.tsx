@@ -1,10 +1,15 @@
 'use client';
 
-// IA v2 · N3 (2026-08-14) — Bảng Leaderboard 3 nhóm cột, mỗi nhóm 1 nhãn trục.
+// IA v2 · N3 (2026-08-14) → K8b · D34 (2026-08-15) — Bảng Leaderboard 2 TRỤC.
 //
 // SortableTh từ @/components/table/SortableTh (bảng chung N9). CẤM ag-grid
-// (đã gỡ ở N9 `1c1c0bb`). Default sort = thresholdAdvantageUsd desc (D6 tạm
-// chốt (ii) · 12/08 · DEMO_NOTES §5). Highlight cột active bằng bg nhẹ.
+// (đã gỡ ở N9 `1c1c0bb`). Default sort = commReceivedUsd desc (N4: "chia
+// tiền chỉ dùng cột đã nhận"). Highlight cột active bằng bg nhẹ.
+//
+// K8b · D34 bỏ trục Pay/Ads và trục Threshold (thresholdCredit + unpaid) —
+// sau D31 · D31b, cột (ii) Advantage và cột (iii) legacy-debt CÙNG SỐ và
+// đều là **Total Bonus** (khuyến mãi Google). Giữ 1 cột duy nhất, gọi đúng
+// bản chất. Pay/Ads visibility cho Founder sẽ do K6 (PC v2) tick lại nếu cần.
 //
 // Bảng CHỈ SORT — không edit ô, không server round-trip. Server đã trả sẵn
 // mọi cột dưới USD frozen; UI chỉ trình bày.
@@ -27,13 +32,13 @@ function fmtInt(v: number): string {
 type SortKey =
   | 'name'
   | 'commReceivedUsd' | 'commAccrualUsd'
-  | 'totalPayUsd' | 'totalAdsUsd'
-  | 'thresholdCreditUsd' | 'thresholdAdvantageUsd' | 'unpaidUsd'
+  | 'totalBonusUsd'
   | 'foundCount' | 'assignedCidCount';
 
 export default function LeaderboardTable({ rows }: { rows: LeaderboardRow[] }) {
-  // Default sort = (ii) thresholdAdvantageUsd desc — D6 tạm chốt 12/08.
-  const [sortKey, setSortKey] = useState<SortKey>('thresholdAdvantageUsd');
+  // Default sort = commReceivedUsd desc — K8b D34: "Total Commissions
+  // (MẶC ĐỊNH sắp xếp)"; N4: chia tiền chỉ dùng cột đã nhận.
+  const [sortKey, setSortKey] = useState<SortKey>('commReceivedUsd');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
 
   function onToggle(key: string) {
@@ -63,12 +68,11 @@ export default function LeaderboardTable({ rows }: { rows: LeaderboardRow[] }) {
     <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
       <table className="min-w-full text-sm">
         <thead>
-          {/* Header dòng 1 · NHÃN TRỤC cho từng nhóm cột */}
+          {/* Header dòng 1 · NHÃN TRỤC cho từng nhóm cột (K8b · D34 · 2 trục) */}
           <tr className="border-b border-decorative text-secondary text-[11px] uppercase tracking-wide">
             <th className="text-left px-2 py-1"></th>
-            <th className="text-center px-2 py-1" colSpan={2}>Commission · theo kỳ (earnedMonth)</th>
-            <th className="text-center px-2 py-1" colSpan={2}>Pay / Ads · luỹ kế snapshot</th>
-            <th className="text-center px-2 py-1" colSpan={3}>Threshold · D6 tạm chốt (ii)</th>
+            <th className="text-center px-2 py-1" colSpan={2}>Commissions · theo kỳ (earnedMonth)</th>
+            <th className="text-center px-2 py-1" colSpan={1}>Total Bonus · K8b · D34</th>
             <th className="text-center px-2 py-1" colSpan={2}>Found / CID</th>
           </tr>
           {/* Header dòng 2 · tên cột dùng SortableTh */}
@@ -76,11 +80,7 @@ export default function LeaderboardTable({ rows }: { rows: LeaderboardRow[] }) {
             <SortableTh label="Employee"       sortId="name"                  activeKey={sortKey} activeDir={sortDir} onToggle={onToggle} className="text-left px-2 py-2" />
             <SortableTh label="Received (USD)" sortId="commReceivedUsd"       activeKey={sortKey} activeDir={sortDir} onToggle={onToggle} className={cellCls('commReceivedUsd')} />
             <SortableTh label="Accrual (USD)"  sortId="commAccrualUsd"        activeKey={sortKey} activeDir={sortDir} onToggle={onToggle} className={cellCls('commAccrualUsd')} />
-            <SortableTh label="Total Pay"      sortId="totalPayUsd"           activeKey={sortKey} activeDir={sortDir} onToggle={onToggle} className={cellCls('totalPayUsd')} />
-            <SortableTh label="Total Ads"      sortId="totalAdsUsd"           activeKey={sortKey} activeDir={sortDir} onToggle={onToggle} className={cellCls('totalAdsUsd')} />
-            <SortableTh label="(i) Credit"     sortId="thresholdCreditUsd"    activeKey={sortKey} activeDir={sortDir} onToggle={onToggle} className={cellCls('thresholdCreditUsd')} />
-            <SortableTh label="(ii) Advantage" sortId="thresholdAdvantageUsd" activeKey={sortKey} activeDir={sortDir} onToggle={onToggle} className={cellCls('thresholdAdvantageUsd')} />
-            <SortableTh label="(iii) Unpaid"   sortId="unpaidUsd"             activeKey={sortKey} activeDir={sortDir} onToggle={onToggle} className={cellCls('unpaidUsd')} />
+            <SortableTh label="Total Bonus"    sortId="totalBonusUsd"         activeKey={sortKey} activeDir={sortDir} onToggle={onToggle} className={cellCls('totalBonusUsd')} />
             <SortableTh label="Found"          sortId="foundCount"            activeKey={sortKey} activeDir={sortDir} onToggle={onToggle} className={cellCls('foundCount')} />
             <SortableTh label="CIDs"           sortId="assignedCidCount"      activeKey={sortKey} activeDir={sortDir} onToggle={onToggle} className={cellCls('assignedCidCount')} />
           </tr>
@@ -94,18 +94,14 @@ export default function LeaderboardTable({ rows }: { rows: LeaderboardRow[] }) {
               </td>
               <td className={cellCls('commReceivedUsd')}>{fmtUsd(r.commReceivedUsd)}</td>
               <td className={cellCls('commAccrualUsd')}>{fmtUsd(r.commAccrualUsd)}</td>
-              <td className={cellCls('totalPayUsd')}>{fmtUsd(r.totalPayUsd)}</td>
-              <td className={cellCls('totalAdsUsd')}>{fmtUsd(r.totalAdsUsd)}</td>
-              <td className={cellCls('thresholdCreditUsd')}>{fmtUsd(r.thresholdCreditUsd)}</td>
-              <td className={cellCls('thresholdAdvantageUsd')}>{fmtUsd(r.thresholdAdvantageUsd)}</td>
-              <td className={cellCls('unpaidUsd')}>{fmtUsd(r.unpaidUsd)}</td>
+              <td className={cellCls('totalBonusUsd')}>{fmtUsd(r.totalBonusUsd)}</td>
               <td className={cellCls('foundCount')}>{fmtInt(r.foundCount)}</td>
               <td className={cellCls('assignedCidCount')}>{fmtInt(r.assignedCidCount)}</td>
             </tr>
           ))}
           {sorted.length === 0 && (
             <tr>
-              <td colSpan={10} className="text-center px-2 py-6 text-secondary italic">
+              <td colSpan={6} className="text-center px-2 py-6 text-secondary italic">
                 Chưa có nhân viên nào — cổng dữ liệu chưa mở.
               </td>
             </tr>

@@ -969,7 +969,7 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
   // fee>0) vẫn rơi vào nhánh đầu vì `t + f > 0`. Giữ điều kiện đó.
   let taxUsd = 0;
   let feeUsd = 0;
-  // CANON §4b + REVIEW FIX-3 (2026-08-06) · "Nợ chưa trả" đọc balanceAmountUsd,
+  // CANON §4b + REVIEW FIX-3 (2026-08-06) · "Total Bonus" đọc balanceAmountUsd,
   // KHÔNG tự tính từ netCost − pay. Ba lý do (BILLING_CANON §4b + §7 B14):
   //   1. Kỳ hiện tại im lặng → netCost−pay = 0 trong khi nợ carry-forward vẫn còn
   //   2. Triệt tiêu chéo — CID còn dư che CID đang nợ khi max(0,·) áp cấp tổng

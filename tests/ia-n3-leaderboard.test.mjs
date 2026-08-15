@@ -1,13 +1,17 @@
-// IA/N3 (2026-08-14) · SOURCE-TRUTH GUARD Leaderboard 3 trục.
+// IA/N3 (2026-08-14) → K8b · D34 (2026-08-15) · SOURCE-TRUTH GUARD 2 TRỤC.
 //
 // Đọc source thật bằng readFileSync (feedback_test_guard_reads_source).
-// 6 bất biến (EXECUTOR §5 V3):
+// K8b · D34 REBASE (T6 · siết chặt): bảng đã CHUYỂN từ 3 trục → 2 trục
+// (Commissions + Total Bonus). Bỏ trục Pay/Ads + Threshold; whitelist
+// LeaderboardRow bỏ 5 field cũ, thêm `totalBonusUsd`.
+//
+// 6 bất biến (EXECUTOR §5 V3 → K8b V6):
 //
 //   (a) Query src/lib/team/leaderboard.ts KHÔNG chứa biểu thức cộng/trừ
-//       giữa biến trục comm* và pay/ads/threshold* (whitelist: chỉ trong
-//       object literal trả về). Chống bệnh "score = commReceivedUsd + …".
-//   (b) Trang leaderboard/page.tsx render 3 nhãn trục ở header (Commission,
-//       Pay/Ads, Threshold) — thiếu nhãn nào ⇒ ĐỎ.
+//       giữa biến trục comm* và totalBonusUsd (whitelist: chỉ trong object
+//       literal trả về). Chống bệnh "score = commReceivedUsd + totalBonus".
+//   (b) Trang render 2 nhãn trục ở header (Commissions, Total Bonus) —
+//       thiếu nhãn nào ⇒ ĐỎ.
 //   (c) Query IMPORT helper USD từ @/lib/analytics/commission-usd; KHÔNG
 //       khai lại commissionRow* (luật [[second-copy-always-drifts]]).
 //   (d) UI IMPORT SortableTh từ @/components/table/SortableTh; KHÔNG chứa
@@ -25,11 +29,11 @@
 //        server gate + 403 (f-1..f-4) vẫn giữ.
 //
 // Nghiệm thu ĐỎ→XANH bằng 5 cặp đột biến 2 chiều:
-//   • SAI: thêm `score = commReceivedUsd + thresholdAdvantageUsd` vào query
+//   • SAI: thêm `score = commReceivedUsd + totalBonusUsd` vào query
 //     ⇒ ĐỎ (a). ĐÚNG-VIẾT-KHÁC: rename biến local `commReceivedByEmp` →
 //     `commRecvByEmp` (giữ nguyên cấu trúc) → XANH.
-//   • SAI: xoá nhãn 'Commission · theo kỳ' khỏi header ⇒ ĐỎ (b).
-//     ĐÚNG-VIẾT-KHÁC: đổi thứ tự 3 nhóm cột (Pay/Ads lên trước) → XANH.
+//   • SAI: xoá nhãn 'Commissions · theo kỳ' khỏi header ⇒ ĐỎ (b).
+//     ĐÚNG-VIẾT-KHÁC: đổi thứ tự 2 nhóm cột (Total Bonus lên trước) → XANH.
 //   • SAI: xoá `<ExplainButton topic="billing-canon" />` ⇒ ĐỎ (e).
 //     ĐÚNG-VIẾT-KHÁC: đổi `topic="billing-canon"` → `topic={'billing-canon'}`
 //     → XANH (regex chấp cả 2 form).
@@ -76,17 +80,18 @@ const QUERY_FILE = join(SRC, 'lib', 'team', 'leaderboard.ts');
 const queryRaw = readFileSync(QUERY_FILE, 'utf8');
 const querySrc = stripComments(queryRaw);
 
-// (a-1) Bare biến trục cộng/trừ biến trục khác — cả 2 chiều.
-// Cover cả biến Map-accessor bằng cách kết hợp: `commX*` hoặc `commX*ByEmp\.get`
-// đứng cạnh (± ≤120 char) một biểu thức chứa `totalPay|totalAds|threshold*|unpaid`.
+// (a-1) Bare biến trục cộng/trừ biến trục khác — cả 2 chiều. K8b · D34 rebase:
+// trục còn lại là `totalBonusUsd` (Commissions vs Total Bonus). Vẫn cover
+// legacy names (totalPay|totalAds|threshold*|unpaid) để bắt trường hợp ai đó
+// re-add cột cũ mà quên gate.
 const COMPOSITE_PATTERNS = [
-  /\bcommReceivedUsd\s*[+\-]\s*(totalPayUsd|totalAdsUsd|threshold\w+|unpaidUsd)/,
-  /\bcommAccrualUsd\s*[+\-]\s*(totalPayUsd|totalAdsUsd|threshold\w+|unpaidUsd)/,
-  /(totalPayUsd|totalAdsUsd|threshold\w+|unpaidUsd)\s*[+\-]\s*commReceivedUsd\b/,
-  /(totalPayUsd|totalAdsUsd|threshold\w+|unpaidUsd)\s*[+\-]\s*commAccrualUsd\b/,
-  // Map accessor form: (commXByEmp.get(...) ?? 0) + (totalAdsUsd - totalPayUsd)
-  /comm\w*ByEmp\.get\([^)]*\)[^;\n]{0,20}[+\-][^;\n]{0,120}(totalPayUsd|totalAdsUsd|threshold\w+|unpaidUsd)/,
-  /(totalPayUsd|totalAdsUsd|threshold\w+|unpaidUsd)[^;\n]{0,120}[+\-][^;\n]{0,20}comm\w*ByEmp\.get\(/,
+  /\bcommReceivedUsd\s*[+\-]\s*(totalBonusUsd|totalPayUsd|totalAdsUsd|threshold\w+|unpaidUsd)/,
+  /\bcommAccrualUsd\s*[+\-]\s*(totalBonusUsd|totalPayUsd|totalAdsUsd|threshold\w+|unpaidUsd)/,
+  /(totalBonusUsd|totalPayUsd|totalAdsUsd|threshold\w+|unpaidUsd)\s*[+\-]\s*commReceivedUsd\b/,
+  /(totalBonusUsd|totalPayUsd|totalAdsUsd|threshold\w+|unpaidUsd)\s*[+\-]\s*commAccrualUsd\b/,
+  // Map accessor form: (commXByEmp.get(...) ?? 0) + (totalBonusUsd - …)
+  /comm\w*ByEmp\.get\([^)]*\)[^;\n]{0,20}[+\-][^;\n]{0,120}(totalBonusUsd|totalPayUsd|totalAdsUsd|threshold\w+|unpaidUsd)/,
+  /(totalBonusUsd|totalPayUsd|totalAdsUsd|threshold\w+|unpaidUsd)[^;\n]{0,120}[+\-][^;\n]{0,20}comm\w*ByEmp\.get\(/,
 ];
 const composites = COMPOSITE_PATTERNS.filter((re) => re.test(querySrc));
 assert(composites.length === 0, `(a-1) query KHÔNG có biểu thức trộn comm* (raw + Map.get) với pay/ads/threshold (hit: ${composites.length})`);
@@ -109,11 +114,13 @@ assert(!!rowMatch, `(a-3-0) tìm được type LeaderboardRow`);
 if (rowMatch) {
   const body = rowMatch[1];
   const keys = Array.from(body.matchAll(/^\s*(\w+)\s*:/gm)).map((m) => m[1]);
+  // K8b · D34 · 2 trục: Commissions (Received + Accrual) + Total Bonus.
+  // Bỏ 5 field cũ (totalPay/totalAds/thresholdCredit/thresholdAdvantage/
+  // unpaid) — sau D31 thresholdAdvantage ≡ unpaid ≡ Total Bonus (1 cột).
   const WHITELIST = new Set([
     'employeeId', 'name', 'role', 'status',
     'commReceivedUsd', 'commAccrualUsd',
-    'totalPayUsd', 'totalAdsUsd',
-    'thresholdCreditUsd', 'thresholdAdvantageUsd', 'unpaidUsd',
+    'totalBonusUsd',
     'foundCount', 'assignedCidCount',
   ]);
   const extras = keys.filter((k) => !WHITELIST.has(k));
@@ -121,27 +128,36 @@ if (rowMatch) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════
-// §b · 3 nhãn trục ở header UI
+// §b · 2 nhãn trục ở header UI (K8b · D34)
 // ═════════════════════════════════════════════════════════════════════════
-console.log('\n▪ (b) UI · 3 nhãn trục có mặt trong header');
+console.log('\n▪ (b) UI · 2 nhãn trục có mặt trong header (K8b · D34)');
 
 const TABLE_FILE = join(SRC, 'app', '(dash)', 'employees', 'leaderboard', '_components', 'LeaderboardTable.tsx');
 const tableRaw = readFileSync(TABLE_FILE, 'utf8');
 const tableSrc = stripComments(tableRaw);
 
-// Neo bằng chuỗi cột đủ đặc trưng (không "Commission" trần vì có thể trùng
-// tên biến). Neo cả cụm nhãn trục.
+// Neo cụm nhãn trục — 2 trục sau K8b D34.
 assert(
-  /Commission.{0,3}·.{0,3}theo\s+k[ỳỳ]\s*\(earnedMonth\)/.test(tableSrc),
-  `(b-1) header có nhãn trục 'Commission · theo kỳ (earnedMonth)'`,
+  /Commissions.{0,3}·.{0,3}theo\s+k[ỳỳ]\s*\(earnedMonth\)/.test(tableSrc),
+  `(b-1) header có nhãn trục 'Commissions · theo kỳ (earnedMonth)'`,
 );
 assert(
-  /Pay\s*\/\s*Ads.{0,3}·.{0,3}lu[ỹỹ]\s+k[ếế]\s+snapshot/.test(tableSrc),
-  `(b-2) header có nhãn trục 'Pay / Ads · luỹ kế snapshot'`,
+  /Total\s+Bonus.{0,3}·.{0,3}K8b.{0,3}·.{0,3}D34/.test(tableSrc),
+  `(b-2) header có nhãn trục 'Total Bonus · K8b · D34'`,
+);
+// (b-3) ÂM: KHÔNG còn nhãn Pay/Ads và Threshold (chống hồi quy về 3 trục).
+assert(
+  !/Pay\s*\/\s*Ads.{0,3}·.{0,3}lu[ỹỹ]\s+k[ếế]\s+snapshot/.test(tableSrc),
+  `(b-3-ÂM) header KHÔNG còn 'Pay / Ads · luỹ kế snapshot' (K8b bỏ)`,
 );
 assert(
-  /Threshold.{0,3}·.{0,3}D6\s+t[ạạ]m\s+ch[ốố]t\s*\(ii\)/.test(tableSrc),
-  `(b-3) header có nhãn trục 'Threshold · D6 tạm chốt (ii)'`,
+  !/Threshold.{0,3}·.{0,3}D6\s+t[ạạ]m\s+ch[ốố]t/.test(tableSrc),
+  `(b-4-ÂM) header KHÔNG còn 'Threshold · D6 tạm chốt' (K8b bỏ)`,
+);
+// (b-5) K8b · Default sort = commReceivedUsd (Total Commissions mặc định · N4).
+assert(
+  /useState<SortKey>\s*\(\s*['"]commReceivedUsd['"]\s*\)/.test(tableSrc),
+  `(b-5) K8b · default sort = 'commReceivedUsd' (Total Commissions · N4 chỉ dùng cột đã nhận)`,
 );
 
 // ═════════════════════════════════════════════════════════════════════════

@@ -10,7 +10,7 @@
 //   tax + fee   = feesTotal breakdown (VAT + DST + Regulatory…), fallback feesTotalUsd
 // The two amounts are INDEPENDENT — payment is NOT derived from spend.
 //
-// REVIEW FIX-3 (2026-08-06) · unpaidUsdOverride: authoritative "Nợ chưa trả"
+// REVIEW FIX-3 (2026-08-06) · unpaidUsdOverride: authoritative "Total Bonus"
 // computed per-row from balanceAmountUsd (CANON §4b). When passed, replaces
 // the fallback `max(0, netCost − totalPay)` used by unit tests / legacy
 // callers that only aggregate totals. Denominator for unpaidRatioPct stays
@@ -38,7 +38,7 @@ export type BudgetTermsOutput = {
   // CANON §2 · netCost = totalAds + adjustment + taxFee. Nghĩa vụ phải trả kỳ này.
   // Trước C1: thiếu adjustment → netCost lệch đúng bằng adjustment.
   netCostUsd: number;
-  // CANON §4 · "Nợ chưa trả" — bản chất trick ngưỡng. Positive = còn nợ
+  // CANON §4 · "Total Bonus" — bản chất trick ngưỡng. Positive = còn nợ
   // Google; 0 = trả đủ hoặc dư. Nguồn: khi có unpaidUsdOverride (fetch-data
   // per-row từ balanceAmountUsd — CANON §4b), dùng override; nếu không, tự
   // tính max(0, netCost − totalPay).
@@ -53,7 +53,7 @@ export type BudgetTermsOutput = {
   /**
    * @deprecated CANON §4/§7 B6. NGHĨA ĐÃ ĐỔI (REVIEW FIX-1, 2026-08-06):
    * legacy name kept but value now mirrors `unpaidUsd` **positive** — i.e. it
-   * reports "Nợ chưa trả" (số DƯƠNG) rather than the old "money saved" sign
+   * reports "Total Bonus" (số DƯƠNG) rather than the old "money saved" sign
    * inversion. New code MUST read `unpaidUsd` directly; UI callers still
    * referencing `optBudgetUsd` will display an unsigned USD amount that reads
    * as owed money, not credit.
@@ -135,10 +135,10 @@ function safeDiv(numer: number, denom: number): number {
   return Number.isFinite(r) ? r : 0;
 }
 
-// ─── Budget / Nợ chưa trả (CANON §4) ──────────────────────────────────
+// ─── Budget / Total Bonus (CANON §4) ──────────────────────────────────
 
 /**
- * Compute "Nợ chưa trả" (unpaid) breakdown.
+ * Compute "Total Bonus" (unpaid) breakdown.
  *
  * CANON §4:
  *   netCost   = totalAds + tax + fee     (nghĩa vụ phải trả kỳ này)

@@ -280,7 +280,7 @@ export async function OfferCockpitView({
           tone="action"
           label={<span className="inline-flex items-center gap-1"><Icon name="attach_money" size={14} /> Total Ads · chi tiêu CID</span>}
           value={fmtUsd(header.totalAdsUsd)}
-          sub={<>Nợ chưa trả <b>{fmtUsd(header.unpaidUsd)}</b></>}
+          sub={<>Total Bonus <b>{fmtUsd(header.unpaidUsd)}</b></>}
           splits={[<span key="c">{fmtCount(cidCount)} CID</span>, <span key="cpc">CPC {header.cpcAdsUsd != null ? fmtUsd(header.cpcAdsUsd) : '—'}</span>]}
         />
         <KpiTile
@@ -438,7 +438,7 @@ export async function OfferCockpitView({
                 <th className="text-right px-3 py-2 font-medium border-b border-decorative">CTR</th>
                 <th className="text-right px-3 py-2 font-medium border-b border-decorative">Total Ads</th>
                 <th className="text-right px-3 py-2 font-medium border-b border-decorative">Total Pay</th>
-                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Nợ chưa trả</th>
+                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Total Bonus</th>
                 <th className="text-right px-3 py-2 font-medium border-b border-decorative">Comm (đã nhận)</th>
                 <th className="text-right px-3 py-2 font-medium border-b border-decorative">Comm (gồm dự kiến)</th>
                 <th className="text-right px-3 py-2 font-medium border-b border-decorative">EPC</th>

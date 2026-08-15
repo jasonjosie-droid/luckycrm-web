@@ -54,10 +54,10 @@ export function totalPay(m) {
   return m.paymentsTotalUsd;
 }
 
-// ─── §3 · Nợ chưa trả (CANON §4b · cách A · 3 bằng chứng bộ 4 CID) ──────────
+// ─── §3 · Total Bonus (CANON §4b · cách A · 3 bằng chứng bộ 4 CID) ──────────
 
 /**
- * Nợ chưa trả = Σ max(0, balanceAmountUsd) CỘNG THEO TỪNG CID (cách A).
+ * Total Bonus = Σ max(0, balanceAmountUsd) CỘNG THEO TỪNG CID (cách A).
  *
  * 🟥 CANON §4b cách A · Jason chốt 06/08 · 3 bằng chứng độc lập:
  *   1. Kỳ im lặng: netCost=pay=0 nhưng balance=109,936₩ ⇒ cách B ra 0 (mất

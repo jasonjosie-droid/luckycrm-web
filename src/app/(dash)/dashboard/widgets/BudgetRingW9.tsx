@@ -1,5 +1,17 @@
-// W9 · "Nợ chưa trả" ring. SVG donut với stroke-dasharray driven từ pct nợ.
-// C3 (2026-08-06 · CANON §4b): NHÃN + MÀU đảo — pct cao = xấu (đang nợ nhiều).
+// W9 · "Total Bonus" ring. SVG donut với stroke-dasharray driven từ pct.
+// K8b · D31b (2026-08-14) → K8b-FIX-1 (2026-08-15) — Thang màu ĐẢO đúng
+// bản chất D31b: Total Bonus = khuyến mãi Google đã xác nhận, không tồn
+// tại mức "xấu". Chọn thang 1 CHIỀU 2 mức (không phải 3-tier warn):
+//   • ≥30% → good (khuyến mãi đáng kể — Google cấp credit rõ rệt)
+//   • <30% → neutral (chưa được cấp nhiều — không cảnh báo, chỉ là bình
+//                     thường; ngưỡng conservative để không tô noise của
+//                     CID mới có <10% bonus)
+// KHÔNG dùng 3-tier good/warn/bad: mức giữa (30-70%) trong design system
+// thường tone = "warn" (amber) — semantic đây không có "cần cảnh báo" khi
+// ở mức 50% khuyến mãi. Dùng 2 tier tránh mislead thang màu warning.
+// Biểu tượng đổi `warning` → `card_giftcard` (Material Symbols · slot
+// "Finance / money surface" trong icons.tsx) — semantic khớp bản chất.
+//
 // Props giữ tên legacy (`budgetEffPct`, `optBudgetUsd`) — sau FIX-1 giá trị
 // đã là unpaidRatioPct/unpaidUsd (DƯƠNG). Không rename để tránh phá call site
 // cùng release; sẽ dọn ở release tới cùng deprecated aliases.
@@ -20,12 +32,12 @@ export default function BudgetRingW9({
   const clamped = Math.max(0, Math.min(100, budgetEffPct));
   const dash = (CIRC * clamped) / 100;
   const rem = CIRC - dash;
-  // C3 · màu theo mức nợ: <30% xanh (ít nợ) · 30-70% amber (chú ý) · ≥70% rose (xấu).
-  const ringStroke = clamped >= 70 ? 'var(--badge-bad-bg)' : clamped >= 30 ? 'var(--badge-warn-bg)' : 'var(--badge-good-bg)';
+  // K8b-FIX-1 · thang 1 chiều 2 mức: ≥30% good (có credit đáng kể) · <30% neutral (chưa nhiều).
+  const ringStroke = clamped >= 30 ? 'var(--badge-good-bg)' : 'var(--surface-sunken)';
   return (
     <article className="bg-surface-panel border border-decorative rounded-xl p-3 min-h-[110px] flex flex-col items-center gap-1.5">
       <div className="text-[11px] uppercase tracking-wide text-secondary flex items-center gap-1.5 self-start">
-        <Icon name="warning" size={12} /> Nợ chưa trả
+        <Icon name="card_giftcard" size={12} /> Total Bonus
       </div>
       <svg
         role="img"
@@ -33,7 +45,7 @@ export default function BudgetRingW9({
         viewBox="0 0 100 100"
         className="w-[80px] h-[80px]"
       >
-        <title id="w9-donut-title">Nợ chưa trả {clamped.toFixed(1)}% (cao = xấu)</title>
+        <title id="w9-donut-title">Total Bonus {clamped.toFixed(1)}%</title>
         <circle cx="50" cy="50" r="40" fill="none" stroke='var(--surface-sunken)' strokeWidth="10" />
         <circle
           cx="50"
@@ -49,7 +61,8 @@ export default function BudgetRingW9({
         <text x="50" y="52" textAnchor="middle" fontSize="17" fill="var(--text-primary)" fontWeight="700">
           {clamped.toFixed(1)}%
         </text>
-        <text x="50" y="66" textAnchor="middle" fontSize="6.5" fill="var(--text-secondary)">nợ</text>
+        <text x="50" y="66" textAnchor="middle" fontSize="6.5" fill="var(--text-secondary)">bonus</text>
+        {/* K8b-FIX-1: giữ text nhãn "bonus" (không phải "nợ"), thang màu đảo. */}
       </svg>
       <div className="text-[11px] text-secondary text-center tabular-nums">
         {fmtUsd(optBudgetUsd)} / {fmtUsd(totalAdsUsd)}

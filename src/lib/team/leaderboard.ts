@@ -1,22 +1,24 @@
-// IA v2 · N3 (2026-08-14) — Leaderboard 3 trục cho /employees/leaderboard.
+// IA v2 · N3 (2026-08-14) → K8b · D34 (2026-08-15) — Leaderboard 2 TRỤC.
 //
-// [HARD] BA TRỤC KHÁC HỆ — CẤM cộng thành một điểm tổng (BILLING_CANON §5):
-//   · Commission : CommissionEntry JOIN AffiliateOffer.assignedEmployeeId.
-//                  Trục = earnedMonth (kỳ phát sinh, N2 accrual).
-//                  Cash = RECEIVED · Accrual = PENDING+APPROVED+RECEIVED (N4).
-//                  Helper USD IMPORT từ analytics/commission-usd — CẤM chép
-//                  thân hàm (luật [[second-copy-always-drifts]]).
-//   · Total Pay/Ads : aggregate GoogleAdsAccount theo assignedEmployeeId.
-//                  Trục = luỹ kế snapshot (GoogleAdsAccount là ảnh chụp
-//                  kỳ mới nhất — CANON §6).
-//                  totalAds = Σ(spendTotalUsd + otherCostUsd)   (CANON §4).
-//                  totalPay = Σ paymentsTotalUsd                (CANON §4).
-//   · Threshold (D6) : 3 candidate PLAN §6.1 — hiện render CẢ 3 song song,
-//                  default sort = (ii) "totalAds − totalPay" (D6 tạm chốt
-//                  12/08 · DEMO_NOTES §5). CẤM tự tính "nợ" bằng
-//                  netCost−totalPay (BILLING_CANON §7 bẫy B14 + §4b).
-//                  (iii) "Nợ chưa trả" = Σ max(0, balanceAmountUsd) THEO
-//                  TỪNG CID — cộng nợ per-row rồi mới tổng.
+// [HARD] HAI TRỤC KHÁC HỆ — CẤM cộng thành một điểm tổng (BILLING_CANON §5):
+//   · Commissions : CommissionEntry JOIN AffiliateOffer.assignedEmployeeId.
+//                   Trục = earnedMonth (kỳ phát sinh, N2 accrual).
+//                   Cash = RECEIVED · Accrual = PENDING+APPROVED+RECEIVED (N4).
+//                   Helper USD IMPORT từ analytics/commission-usd — CẤM chép
+//                   thân hàm (luật [[second-copy-always-drifts]]).
+//                   MẶC ĐỊNH SORT = commReceivedUsd (N4: "chia tiền chỉ
+//                   dùng cột đã nhận").
+//   · Total Bonus : Total Ads − Total Pay = **KHUYẾN MÃI Google đã xác nhận**
+//                   (D31 · D31b · K8a · L19 · L21). Nguồn 2 vế cùng hệ:
+//                   Total Ads = Σ GoogleAdsAccount.netCostUsd (D31 · lõi K8a).
+//                   Total Pay = Σ GoogleAdsAccount.paymentsTotalUsd.
+//                   🟥 KHÔNG phải nợ, KHÔNG cộng vào doanh thu/P&L (double
+//                   count — lãi đã trừ Total Pay nên khuyến mãi đã phản ánh).
+//
+// K8b · D34 · BỎ trục "hạn mức Google cấp" (thresholdCreditUsd) và cột
+// unpaidUsd (Σ max(0, balanceAmount) — sau D31 CÙNG SỐ với Total Bonus).
+// Trục Pay/Ads cũ bỏ khỏi bảng — quá tải cột cho vai Leader; K6 (PC v2) sẽ
+// tick lại nếu Founder cần visibility per-employee.
 //
 // [HARD · R7] Offer BLACKLISTED KHÔNG bị lọc — comm/pay/ads đã phát sinh
 // là có thật; blacklist là trạng thái HIỆN TẠI (N4a) chứ không xoá lịch sử.
@@ -27,8 +29,8 @@
 // employee → userId có filter Not-null trước khi query offer.
 //
 // Trục thời gian cho comm được caller quyết định qua tham số `period`
-// (fromYm/toYm YYYY-MM inclusive). Pay/Ads/Threshold không có tham số vì
-// nguồn là snapshot luỹ kế theo cột USD frozen tại sync (§6 CANON).
+// (fromYm/toYm YYYY-MM inclusive). Total Bonus không có tham số vì nguồn
+// là snapshot luỹ kế theo cột USD frozen tại sync (§6 CANON).
 
 import { prisma } from '@/lib/db';
 import { num, type Numeric } from '@/lib/format';
@@ -48,19 +50,14 @@ export type LeaderboardRow = {
   name: string;
   role: string;
   status: string;
-  // Trục A · Commission (theo kỳ earnedMonth)
+  // Trục A · Commissions (theo kỳ earnedMonth) — MẶC ĐỊNH SORT = Received (N4).
   commReceivedUsd: number; // N4 Cash — RECEIVED only
   commAccrualUsd: number;  // N4 Accrual — PENDING+APPROVED+RECEIVED
-  // Trục B · Pay/Ads (luỹ kế snapshot)
-  totalPayUsd: number;
-  totalAdsUsd: number;
-  // Trục C · Threshold (D6 · 3 candidate song song)
-  thresholdCreditUsd: number;    // (i) Σ paymentThresholdAmountUsd (fallback currentThresholdAmount)
-  thresholdAdvantageUsd: number; // (ii) totalAds − totalPay — DEFAULT SORT
-  unpaidUsd: number;             // (iii) Σ max(0, balanceAmountUsd) PER CID
-  // Người tìm (created)
+  // Trục B · Total Bonus = Total Ads − Total Pay (D31 · D31b — Google KHUYẾN MÃI).
+  // 2 vế cùng hệ luỹ kế snapshot: netCostUsd − paymentsTotalUsd (K8a lõi).
+  totalBonusUsd: number;
+  // Tham chiếu (không phải trục đo)
   foundCount: number;
-  // Số CID người này đang quản (tham chiếu để đối chiếu tay)
   assignedCidCount: number;
 };
 
@@ -139,10 +136,12 @@ export async function fetchLeaderboard(
     commAccrualByEmp.set(empId, (commAccrualByEmp.get(empId) ?? 0) + commissionRowUsdPending(r));
   }
 
-  // ── Trục B · Pay/Ads snapshot + Trục C candidate (i)(iii) ─────────────
+  // ── Trục B · Total Bonus (D31 · D34 · K8b) ────────────────────────────
   // GoogleAdsAccount là ảnh chụp kỳ mới nhất (CANON §6). Cộng theo
-  // assignedEmployeeId. `unpaidUsd` = Σ max(0, balanceAmountUsd) THEO TỪNG
-  // CID (§4b bằng chứng 2 — CẤM lấy max(0, Σnet − Σpay) ở cấp danh mục).
+  // assignedEmployeeId. Total Bonus = Σ netCostUsd − Σ paymentsTotalUsd
+  // (2 vế cùng hệ luỹ kế · K8a D31). K8b bỏ balanceAmountUsd/threshold*
+  // — sau D31, cột legacy-debt (Σ max(0, balanceAmount)) và Advantage
+  // (netCost − pay) CÙNG SỐ ⇒ giữ 1 cột duy nhất, gọi tên đúng bản chất.
   const accounts = await prisma.googleAdsAccount.findMany({
     where: {
       ...wsWhere,
@@ -150,20 +149,14 @@ export async function fetchLeaderboard(
     },
     select: {
       assignedEmployeeId: true,
-      spendTotalUsd: true,
-      otherCostUsd: true,
+      netCostUsd: true,
       paymentsTotalUsd: true,
-      balanceAmountUsd: true,
-      paymentThresholdAmountUsd: true,
-      currentThresholdAmount: true,
     },
   });
 
   type AccBucket = {
+    netCostUsd: number;
     totalPayUsd: number;
-    totalAdsUsd: number;
-    unpaidUsd: number;
-    thresholdCreditUsd: number;
     cidCount: number;
   };
   const accBy = new Map<number, AccBucket>();
@@ -172,18 +165,11 @@ export async function fetchLeaderboard(
     if (empId == null) continue;
     let b = accBy.get(empId);
     if (!b) {
-      b = { totalPayUsd: 0, totalAdsUsd: 0, unpaidUsd: 0, thresholdCreditUsd: 0, cidCount: 0 };
+      b = { netCostUsd: 0, totalPayUsd: 0, cidCount: 0 };
       accBy.set(empId, b);
     }
-    b.totalAdsUsd += num(a.spendTotalUsd as Numeric) + num(a.otherCostUsd as Numeric);
+    b.netCostUsd += num(a.netCostUsd as Numeric);
     b.totalPayUsd += num(a.paymentsTotalUsd as Numeric);
-    const bal = a.balanceAmountUsd == null ? null : num(a.balanceAmountUsd as Numeric);
-    if (bal != null) b.unpaidUsd += Math.max(0, bal);
-    // (i) Ngưỡng Google cấp — fallback currentThresholdAmount khi USD chưa frozen.
-    const cred = a.paymentThresholdAmountUsd != null
-      ? num(a.paymentThresholdAmountUsd as Numeric)
-      : num(a.currentThresholdAmount as Numeric);
-    b.thresholdCreditUsd += cred;
     b.cidCount += 1;
   }
 
@@ -204,8 +190,8 @@ export async function fetchLeaderboard(
 
   const rows: LeaderboardRow[] = employees.map((e) => {
     const acc = accBy.get(e.id);
+    const netCostUsd = acc?.netCostUsd ?? 0;
     const totalPayUsd = acc?.totalPayUsd ?? 0;
-    const totalAdsUsd = acc?.totalAdsUsd ?? 0;
     const uid = userIdByEmpId.get(e.id);
     return {
       employeeId: e.id,
@@ -214,11 +200,8 @@ export async function fetchLeaderboard(
       status: e.status,
       commReceivedUsd: commReceivedByEmp.get(e.id) ?? 0,
       commAccrualUsd: commAccrualByEmp.get(e.id) ?? 0,
-      totalPayUsd,
-      totalAdsUsd,
-      thresholdCreditUsd: acc?.thresholdCreditUsd ?? 0,
-      thresholdAdvantageUsd: totalAdsUsd - totalPayUsd,
-      unpaidUsd: acc?.unpaidUsd ?? 0,
+      // D31 · D34: Total Bonus = Total Ads (netCost) − Total Pay. Cùng hệ 2 vế.
+      totalBonusUsd: netCostUsd - totalPayUsd,
       foundCount: uid != null ? (foundByUserId.get(uid) ?? 0) : 0,
       assignedCidCount: acc?.cidCount ?? 0,
     };

@@ -77,18 +77,19 @@ export default async function BudgetRingPage({ searchParams }: PgProps) {
   const clamped = Math.max(0, Math.min(100, w9.budgetEffPct));
   const ringPct = clamped / 100;
   const R = 60, C = 2 * Math.PI * R;
-  // C3 · màu ring theo mức nợ (đảo màu — cao = xấu).
-  const strokeClass = clamped >= 70 ? 'stroke-rose-500'
-                    : clamped >= 30 ? 'stroke-amber-500'
-                    : 'stroke-emerald-500';
+  // K8b-FIX-1 · thang 1 chiều 2 mức (D31b: Total Bonus = khuyến mãi Google,
+  // không có mức "xấu"): ≥30% emerald (credit đáng kể) · <30% decorative
+  // (bình thường, không cảnh báo). Không dùng amber/rose — semantic sai.
+  const strokeClass = clamped >= 30 ? 'stroke-emerald-500' : 'stroke-decorative';
 
   return (
     <div className="space-y-4">
       <TrackPageView action="analytics-hub.budget-ring.view" />
 
       <section className="rounded-xl border border-decorative bg-surface-panel p-5 flex items-center gap-5 flex-wrap">
-        <svg viewBox="0 0 160 160" role="img" aria-label={`Nợ chưa trả ${clamped.toFixed(1)}%`} className="w-32 h-32">
-          <title>Vòng tròn tỷ lệ nợ chưa trả (cao = xấu)</title>
+        {/* K8b-FIX-1: aria + title bỏ hàm ý "cao=xấu" (thang đã đảo). */}
+        <svg viewBox="0 0 160 160" role="img" aria-label={`Total Bonus ${clamped.toFixed(1)}% (Google khuyến mãi)`} className="w-32 h-32">
+          <title>Vòng tròn tỷ lệ Total Bonus — Google khuyến mãi trên tổng chi tiêu (cao là tốt)</title>
           <circle cx={80} cy={80} r={R} fill="none" strokeWidth={14} className="stroke-decorative" />
           <circle
             cx={80} cy={80} r={R} fill="none" strokeWidth={14}
@@ -103,12 +104,12 @@ export default async function BudgetRingPage({ searchParams }: PgProps) {
         </svg>
         <div className="flex-1">
           <div className="flex items-start justify-between gap-2 flex-wrap">
-            <div className="text-xs text-secondary uppercase tracking-wide">Nợ chưa trả · Hero (USD, aggregate)</div>
+            <div className="text-xs text-secondary uppercase tracking-wide">Total Bonus · Hero (USD, aggregate)</div>
             <ExplainButton topic="billing-canon" />
           </div>
           <div className="mt-2 text-3xl font-semibold tabular-nums text-primary">{clamped.toFixed(2)}%</div>
           <div className="mt-1 text-sm text-secondary">
-            Nợ chưa trả {fmtUsd(w9.optBudgetUsd)} · Total Ads {fmtUsd(w9.totalAdsUsd)}
+            Total Bonus {fmtUsd(w9.optBudgetUsd)} · Total Ads {fmtUsd(w9.totalAdsUsd)}
           </div>
         </div>
       </section>
@@ -120,8 +121,8 @@ export default async function BudgetRingPage({ searchParams }: PgProps) {
               <th className="text-left px-2 py-2">CID</th>
               <th className="text-right px-2 py-2">Total Ads (USD)</th>
               <th className="text-right px-2 py-2">Total Pay (USD)</th>
-              <th className="text-right px-2 py-2">Nợ chưa trả (USD)</th>
-              <th className="text-right px-2 py-2">Nợ %</th>
+              <th className="text-right px-2 py-2">Total Bonus (USD)</th>
+              <th className="text-right px-2 py-2">Bonus %</th>
             </tr>
           </thead>
           <tbody>
@@ -134,7 +135,8 @@ export default async function BudgetRingPage({ searchParams }: PgProps) {
                   {fmtUsd(r.unpaid)}
                   {r.estimated ? <span className="ml-1 text-[10px] text-secondary italic">ước tính</span> : null}
                 </td>
-                <td className={`text-right px-2 py-1.5 tabular-nums font-semibold ${r.pct >= 70 ? 'text-status-bad-line' : r.pct >= 30 ? 'text-status-warn-line' : 'text-status-good-line'}`}>
+                {/* K8b-FIX-1 · thang 1 chiều 2 mức cùng luật với ring header. */}
+                <td className={`text-right px-2 py-1.5 tabular-nums font-semibold ${r.pct >= 30 ? 'text-status-good-line' : 'text-secondary'}`}>
                   {r.pct.toFixed(2)}%
                 </td>
               </tr>

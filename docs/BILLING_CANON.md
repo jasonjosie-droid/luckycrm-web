@@ -1,8 +1,15 @@
 # BILLING CANON — Chuẩn khái niệm tiền & số liệu LKCRM
 
 > **Mức độ:** ngang `DEPLOY.md`. Mọi tính năng đụng tiền **BẮT BUỘC** đọc file này trước khi viết dòng code đầu tiên.
-> **Phiên bản:** v1.0 · 2026-08-06 · Jason chốt.
+> **Phiên bản:** **v2.0 · 2026-08-15 · Jason chốt (D31 · D31b · D34 · K8a · K8b).**
+>   *Trước đó: v1.0 · 2026-08-06.*
 > **Nguồn sự thật:** 2 dump RPC thật đã giải mã và đối chiếu đẳng thức (§2). Không suy diễn, không phỏng đoán.
+>
+> 🟥 **Khác biệt v2 vs v1** (đọc §9 changelog để rõ):
+> - **Total Ads ≡ NetCost** (1 tên, 1 số) — cột `netCostUsd` là canonical, LPP ghi thẳng từ Billing Details Google.
+> - **Total Bonus** thay **Nợ chưa trả** — bản chất **khuyến mãi Google đã xác nhận**, KHÔNG phải nợ. Công thức: `Total Ads − Total Pay` (2 vế cùng hệ). Cấm nhãn "chưa bị charge / sẽ phải trả".
+> - **§5 CẢNH BÁO CHIA TIỀN v1 hết hiệu lực** — Total Bonus dương KHÔNG có nghĩa "còn nợ, chưa lãi thật". Nó là khuyến mãi Google đã cho, không thu lại.
+> - **Bảng Leaderboard 2 trục** (D34): bỏ trục hạn mức Google cấp; bỏ cột `unpaidUsd` (sau D31 ≡ Total Bonus, 1 cột duy nhất).
 
 ---
 
@@ -303,11 +310,11 @@ root[3][] = khối kế toán mỗi kỳ, DÙNG ĐÚNG BỘ KHOÁ CỦA GetDetai
 
 | Tên hiển thị | Định nghĩa | Công thức | Cột DB |
 |---|---|---|---|
-| **Total Ads** | Chi tiêu quảng cáo tính trên CID. **KHÔNG** phải tiền nạp thẻ. | 🟥 `spendTotal(7) + otherCost(9)` — **GỘP** (Jason chốt 2026-08-06). Google gộp cả hai vào mục `Campaigns` trên UI. Bỏ `root[9]` ra thì CID 462 hiện `Total Ads = 0` trong khi `netCost = 41.9 triệu ₫`. | `spendTotalUsd + otherCostUsd` |
+| **Total Ads** | 🟥 **v2 · K8a (D31 · 2026-08-14 · Jason L19)** — **≡ NetCost** trong billing details Google Ads. 1 tên, 1 số. | `netCost = spend(7) + otherCost(9) + adjustment(11) + fees(15)` — **giữ đủ 4 vế trong phép cộng**, chỉ bỏ Tax & Fee khỏi *bề mặt* hiển thị. | `netCostUsd` (canonical). Cột `spendTotalUsd + otherCostUsd` vẫn ghi nhưng KHÔNG dùng làm nguồn Total Ads. |
 | **Tax & Fee** | VAT + DST + Regulatory… | `feesTotal` | `feesTotalUsd`; tách VAT → `taxAmount`, còn lại → `feeAmount` |
 | **Nghĩa vụ phải trả** (netCost) | Tổng phải trả Google kỳ này | 🟥 `spend + otherCost + adjustment + fees` (đủ 4 vế §2 · C1 chốt 2026-08-06). Trước C1 code bỏ `adjustment` → lệch đúng bằng `adjustment` (thường ÂM: Overdelivery ⇒ netCost bị đẩy CAO hơn thực + ROI dồn tích thấp hơn thực). | `netCostUsd` (raw column KHÔNG được dashboard đọc — dashboard tự tính lại từ `totalAds + adjustmentTotalUsd + tax + fee` để đảm bảo cùng công thức 4 vế) |
 | **Total Pay** | Tổng payment **đã settled** (tiền THẬT đã trả) | `abs(paymentsTotal)` | `paymentsTotalUsd` — **nguồn độc lập, KHÔNG suy ra từ Total Ads** |
-| **Nợ chưa trả** | Đã tiêu chưa bị charge — bản chất "trick ngưỡng" | 🟥 `Σ max(0, balanceAmountUsd)` **cộng theo TỪNG CID** — xem §4b | `balanceAmountUsd` |
+| **Total Bonus** 🟥 **v2** | **v2 · K8b (D31b · 2026-08-14 · Jason L7)** — Google **KHUYẾN MÃI** đã xác nhận. KHÔNG phải nợ, KHÔNG cần trích lập. | `Total Ads − Total Pay` — 2 vế cùng hệ luỹ kế. Trước v2 gọi "Nợ chưa trả" tính bằng `Σ max(0, balanceAmountUsd)` per CID — vẫn cho CÙNG SỐ (§4b bằng chứng đại số) nhưng bản chất khác hoàn toàn. | tính · nguồn 2 cột: `netCostUsd − paymentsTotalUsd` |
 | **Nạp thẻ VCC** | Deposit vào nền tảng VCC. **KHÔNG** phải Total Ads. | — | chưa có; thuộc **L-5 đối soát VCC** |
 | **CPC (Ads)** | Giá thật mỗi click | `Total Ads ÷ Clicks` | tính |
 | **CPC (Pay)** | Giá tiền mặt mỗi click | `Total Pay ÷ Clicks` | tính |
@@ -426,9 +433,13 @@ Ví dụ vi phạm điển hình: `Hoa hồng kỳ ÷ Total Pay`. Với dump KRW
 
 Khi nợ chưa trả lớn, Cash P&L có thể **dương** trong khi Accrual P&L **âm**. Đây không phải bug — đây là bản chất trick ngưỡng.
 
-🟥 **Cảnh báo chia tiền (bắt buộc hiển thị):** Cash P&L dương khi còn nợ **không phải lãi thật** — CID sống tiếp thì khoản nợ sẽ bị thu. Chỉ phần CID chết/khoá vĩnh viễn mới hoá thành lãi.
+🟥 **v1 · CẢNH BÁO CHIA TIỀN HẾT HIỆU LỰC ở v2** — bỏ chú thích "còn nợ ⇒ chưa lãi thật".
+Nguyên nhân: **D31b · K8b · 2026-08-14** — chênh `Total Ads − Total Pay` là **Total Bonus** = khuyến mãi Google đã xác nhận, KHÔNG phải khoản còn phải trả. Cash P&L dương KHÔNG bị "ngậm nợ ẩn"; không cần trích lập; không cần hiện Total Bonus cạnh Cash P&L như "cảnh báo".
 
-**Chốt 2026-08-06:** **không trích lập** (0%). Chỉ hiển thị cảnh báo + số "Nợ chưa trả" ngay cạnh Cash P&L ở mọi màn chia tiền. Công thức P&L **không đổi**.
+Giữ đoạn dưới để tra lịch sử:
+> ~~🟥 **Cảnh báo chia tiền (bắt buộc hiển thị):** Cash P&L dương khi còn nợ **không phải lãi thật** — CID sống tiếp thì khoản nợ sẽ bị thu. Chỉ phần CID chết/khoá vĩnh viễn mới hoá thành lãi.~~
+>
+> ~~**Chốt 2026-08-06:** **không trích lập** (0%). Chỉ hiển thị cảnh báo + số "Nợ chưa trả" ngay cạnh Cash P&L ở mọi màn chia tiền. Công thức P&L **không đổi**.~~
 
 ---
 
@@ -508,6 +519,11 @@ Khi nợ chưa trả lớn, Cash P&L có thể **dương** trong khi Accrual P&L
 | 2026-08-06 | 🔴 **`netCost` phải cộng `root[9]`** — canon v1.0 và parser LPP đều thiếu. 34/34 kỳ xác nhận + `GetSummaries.netCost` đối chứng độc lập (§2c/§2d) | dữ liệu quyết định |
 | 2026-08-06 | **`Total Ads` = `spendTotal(7) + otherCost(9)`** — gộp | **Jason** |
 | 2026-08-06 | §2e hai loại tài khoản (prepay/postpay) · §2f nội dung transaction · B15 · B16 | dữ liệu quyết định |
+| **2026-08-14** | 🟥 **D31 · Total Ads ≡ NetCost** — 1 tên 1 số, cột `netCostUsd` canonical (LPP ghi thẳng từ Billing Details). Bỏ Tax & Fee khỏi bề mặt nhưng GIỮ trong phép cộng. | **Jason (L5)** |
+| **2026-08-14** | 🟥 **D31b · "Nợ chưa trả" ĐỔI thành "Total Bonus"** — bản chất là **khuyến mãi Google đã xác nhận**. Cấm nhãn "chưa bị charge / sẽ phải trả". Cấm cộng vào doanh thu/P&L (double-count). | **Jason (L7)** |
+| **2026-08-14** | 🟥 **D34 · Leaderboard 2 trục** — Total Commissions (mặc định sort) + Total Bonus. Bỏ trục hạn mức Google cấp; bỏ cột `unpaidUsd` (sau D31 ≡ Total Bonus). | **Jason (L11)** |
+| **2026-08-15** | K8a lõi shipped (`20d5b53`) — schema `BillingSnapshot.netCostUsd`, writer sync-upsert, period-diff pathway D31, formulas `totalAds()≡netCost()`. Migration APPLIED prod. | ship K8a |
+| **2026-08-15** | K8b bề mặt shipped — quét 21 hit "Nợ chưa trả" → "Total Bonus"; rename `thresholdAdvantageUsd → totalBonusUsd`; leaderboard 3→2 trục; chuyển 2 consumer accrual (net-profit + total-ads) sang đường D31; §5 cảnh báo chia tiền v1 hết hiệu lực; MDX + memory `money_principles` mark hết hiệu lực. `total-pay` **KHÔNG đụng** — trộn hệ, xếp khối K10 riêng vì cần schema `BillingSnapshot.paymentsTotalUsd`. | ship K8b |
 
 ---
 

@@ -1,4 +1,6 @@
-# Giải thích chỉ số tiền
+# Giải thích chỉ số tiền (v2)
+
+> **v2 · K8b · 2026-08-15** — CANON v2 (D31 · D31b): **Total Ads ≡ NetCost**, và **Total Bonus = Total Ads − Total Pay** là **KHUYẾN MÃI Google đã xác nhận**, KHÔNG phải nợ. Nhãn v1 mang nghĩa nợ đã bỏ hoàn toàn.
 
 Đọc trước khi phản biện một con số. Trang đầy đủ: [Money Guide](/help/money).
 
@@ -6,28 +8,38 @@
 
 Ba con số **độc lập**. Đừng bắc cầu.
 
-- **Total Ads** = chi tiêu quảng cáo tính trên CID (`spendTotal + otherCost`).
-- **Total Pay** = payment **đã settled** (tiền THẬT đã trả Google, số ròng đã trừ hoàn tiền).
+- **Total Ads** = **NetCost** trong billing details Google Ads (gồm cả `spend + otherCost + adjustment + fees`). Cột DB: `netCostUsd`. 1 tên, 1 số.
+- **Total Pay** = payment **đã settled** (tiền THẬT đã trả Google, số ròng đã trừ hoàn tiền). Cột DB: `paymentsTotalUsd`.
 - **Nạp thẻ VCC** = deposit vào nền tảng VCC, KHÔNG phải Total Ads. Sẽ có ở phần đối soát VCC (chưa ship).
 
 Đọc "Ads" mà đoán "Pay" (hoặc ngược lại) sẽ luôn lệch — Google thu ngưỡng/theo tháng, không thu ngay.
 
-## 2 · Nợ chưa trả — đọc `balanceAmount`, cấm tự tính
+## 2 · Total Bonus = khuyến mãi Google đã xác nhận
 
-Vòng tròn "Nợ chưa trả" trên dashboard lấy từ `balanceAmount` của Google (`root[3]` trong billing dump), cộng `max(0, ·)` theo TỪNG CID.
+**Định nghĩa (D31 · D31b · L7):**
 
-Không dùng `max(0, Σ netCost − Σ totalPay)` — CID còn dư sẽ triệt tiêu CID đang nợ, và kỳ im lặng (không sync mới) mất luôn nợ mang sang. Bằng chứng: CID 708 kỳ T7/2026 `netCost=0, pay=0, balance=109,936 ₩` — cách tự tính ra 0 ₩, đọc balance ra 109,936 ₩.
+```
+Total Bonus = Total Ads − Total Pay
+```
 
-**Tỷ lệ nợ %** = `unpaid / (unpaid + totalPay)`. Không chia netCost — stock chia flow là lệch hệ.
+Đây là phần Google **đã cho phép chi tiêu mà chưa thu tiền** — trong tài liệu vận hành Google gọi là *"promotional credit"* / *"threshold buffer"*. Sau khi Jason làm việc với Google Agency, phần chênh này được xác nhận là **khuyến mãi** cho CK Team, không phải khoản còn phải trả.
+
+**Hệ quả kế toán:**
+
+- 🟥 **Không cộng vào doanh thu / P&L / chia lãi.** Cash P&L đã trừ Total Pay nên khuyến mãi đã phản ánh vào lãi — cộng thêm là **double-count**.
+- 🟥 **Không cần trích lập.** Không có nghĩa vụ trả về sau.
+- ✅ Hiển thị cạnh Total Ads / Total Pay để thấy độ "hào phóng" của Google với từng CID.
+
+**Cột hiển thị dashboard (K8a · lõi):** dùng cột `netCostUsd` (LPP ghi thẳng từ Billing Details Google), 2 vế cùng hệ. Không tự cộng 4 vế (`spend + other + adj + fees`) — dựng bản thứ hai của phép tính Google đã cho sẵn là sai khi Google đổi cách gộp.
 
 ## 3 · Hai cột lãi — cột nào chia tiền?
 
 | Cột | Công thức | Dùng để |
 |---|---|---|
-| **Accrual P&L** (dồn tích) | `Hoa hồng kỳ − netCost − gatewayFee − opCost` | đo hiệu quả kỳ phát sinh |
+| **Accrual P&L** (dồn tích) | `Hoa hồng kỳ − Total Ads − gatewayFee − opCost` | đo hiệu quả kỳ phát sinh |
 | **Cash P&L** (tiền mặt) | `Hoa hồng đã nhận − Total Pay − gatewayFee − opCost` | **chia tiền Founder — N4** |
 
-Chia tiền phải theo Cash. Chưa cầm tiền không được ghi lãi rồi chia.
+Chia tiền phải theo Cash. Chưa cầm tiền không được ghi lãi rồi chia. Total Bonus **không** vào cả hai vế của bất kỳ P&L nào.
 
 ## 4 · Vì sao `/treasury` lệch `/analytics-hub`?
 
@@ -44,13 +56,13 @@ Hoa hồng phát sinh T7 nhưng Google thanh toán T8 → sẽ hiện ở Analyt
 - **CPC (Ads)** = `Total Ads ÷ Clicks` — giá thật mỗi click, dùng cho quyết định **scale**.
 - **CPC (Pay)** = `Total Pay ÷ Clicks` — giá tiền mặt mỗi click, dùng cho quyết định **dòng tiền**.
 
-Nhìn 2 CPC lệch nhau nhiều = Google đang giữ tiền của mình (trick ngưỡng). Xem cột "Nợ chưa trả" là ra.
+Nhìn 2 CPC lệch nhau nhiều = Google đang **khuyến mãi lớn** cho CID này (Total Bonus cao). Xem thẳng cột Total Bonus.
 
 ## 6 · Hoàn tiền — đọc `Chờ hoàn (ước tính)` thế nào
 
 CID trạng thái `CANCELLED`/`DEACTIVE` mà `balanceAmount` âm ⇒ **đã trả nhiều hơn đã tiêu, Google chưa hoàn**.
 
-**Chờ hoàn (ước tính)** = `max(0, −balanceAmount)`. Là **ước tính** vì Google có thể còn 1 khoản `final charge` sau huỷ. Không ghi vào P&L, không chia Founder.
+**Chờ hoàn (ước tính)** = `max(0, −balanceAmount)`. Là **ước tính** vì Google có thể còn 1 khoản `final charge` sau huỷ. Không ghi vào P&L, không chia Founder. Đây là dòng tiền refund riêng — **khác hoàn toàn** Total Bonus (khuyến mãi cho CID sống).
 
 **Refund due**: cùng trạng thái + chờ hoàn > 0 + **≥15 ngày** kể từ ghi nhận huỷ → vào Google Ads kiểm tra thủ công. (Mẫu quan sát 2/2 ca: 8 ngày; 15 ngày ≈ gấp đôi để bớt báo động giả.)
 

@@ -15,6 +15,7 @@
 .bg-black\/50
 .bg-gradient-to-br
 .bg-nav-active
+.bg-nav-active\/40
 .bg-secondary
 .bg-status-bad-bg
 .bg-status-good-bg
@@ -35,6 +36,7 @@
 .border-collapse
 .border-dashed
 .border-decorative
+.border-decorative\/60
 .border-l
 .border-l-2
 .border-l-4
@@ -132,6 +134,7 @@
 .hidden
 .hover\:bg-action-primary-hover:hover
 .hover\:bg-black\/5:hover
+.hover\:bg-nav-active\/20:hover
 .hover\:bg-status-bad-bg:hover
 .hover\:bg-surface-raised:hover
 .hover\:bg-white\/40:hover
@@ -150,6 +153,7 @@
 .italic
 .items-baseline
 .items-center
+.items-end
 .items-start
 .justify-between
 .justify-center
@@ -241,6 +245,7 @@
 .min-h-full
 .min-h-screen
 .min-w-0
+.min-w-\[280px\]
 .min-w-\[28px\]
 .min-w-\[36px\]
 .min-w-\[480px\]
@@ -264,6 +269,7 @@
 .mt-4
 .mt-5
 .mt-6
+.mt-8
 .mt-\[1px\]
 .mt-auto
 .mx-1
@@ -346,10 +352,8 @@
 .sr-only
 .static
 .sticky
-.stroke-amber-500
 .stroke-decorative
 .stroke-emerald-500
-.stroke-rose-500
 .table
 .tabular-nums
 .text-2xl

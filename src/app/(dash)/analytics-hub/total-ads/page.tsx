@@ -10,7 +10,7 @@ import { visibleAccountsFilter } from '@/lib/access';
 import { prisma } from '@/lib/db';
 import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
 import { resolveSort } from '@/lib/analytics/whitelist-sort';
-import { pickPrevBaseline } from '@/lib/analytics/period-diff';
+import { pickPrevNetCostBaseline } from '@/lib/analytics/period-diff';
 import { fmtUsd } from '../_components/format';
 import PaginationControl from '../_components/PaginationControl';
 import TrackPageView from '../_components/TrackPageView';
@@ -40,16 +40,24 @@ export default async function TotalAdsPage({ searchParams }: PgProps) {
   }
   const { col, order } = resolveSort('total-ads', parsed.sort, parsed.order);
 
+  // K8b · D31 · L19 — Total Ads ≡ NetCost. Cả 2 vế (curr + prev) dùng
+  // netCostUsd (GoogleAdsAccount.netCostUsd + BillingSnapshot.netCostUsd).
+  // Giữ spendTotalUsd trong select CHỈ để `orderBy` (khi user chọn cột đó);
+  // biểu thức period-diff KHÔNG động vào spend. Snapshot cũ netCostUsd=NULL
+  // ⇒ pickPrevNetCostBaseline trả null ⇒ base=0 (D79). [HARD] CẤM fallback
+  // vế prev sang totalSpendAmountUsd (trộn hệ · §N6).
   const where = { AND: [filter, parsed.cid ? { cid: parsed.cid } : {}] };
   const [rowsBase, totalRows] = await Promise.all([
     prisma.googleAdsAccount.findMany({
       where,
       select: {
         id: true, cid: true, currency: true,
-        spendTotalUsd: true, campaignsAvgCpc: true, campaignsImpressions: true, campaignsCtr: true,
+        netCostUsd: true,
+        spendTotalUsd: true,
+        campaignsAvgCpc: true, campaignsImpressions: true, campaignsCtr: true,
         minSpendBudget: true,
       },
-      orderBy: col === 'cid' ? { cid: order } : col === 'avgCpc' ? { campaignsAvgCpc: order } : col === 'impressions' ? { campaignsImpressions: order } : col === 'ctr' ? { campaignsCtr: order } : { spendTotalUsd: order },
+      orderBy: col === 'cid' ? { cid: order } : col === 'avgCpc' ? { campaignsAvgCpc: order } : col === 'impressions' ? { campaignsImpressions: order } : col === 'ctr' ? { campaignsCtr: order } : { netCostUsd: order },
       take: parsed.pageSize,
       skip: (parsed.page - 1) * parsed.pageSize,
     }),
@@ -60,19 +68,19 @@ export default async function TotalAdsPage({ searchParams }: PgProps) {
   const prevSnaps = accIds.length
     ? await prisma.billingSnapshot.findMany({
         where: { accountId: { in: accIds }, capturedAt: { lte: fromDate } },
-        select: { accountId: true, capturedAt: true, totalSpendAmountUsd: true },
+        select: { accountId: true, capturedAt: true, netCostUsd: true },
       })
     : [];
-  const prevByAcc = new Map<number, { capturedAt: Date; totalSpendAmountUsd: number | null }[]>();
+  const prevByAcc = new Map<number, { capturedAt: Date; netCostUsd: number | null }[]>();
   for (const s of prevSnaps) {
     const list = prevByAcc.get(s.accountId) ?? [];
-    list.push({ capturedAt: s.capturedAt, totalSpendAmountUsd: s.totalSpendAmountUsd == null ? null : Number(s.totalSpendAmountUsd) });
+    list.push({ capturedAt: s.capturedAt, netCostUsd: s.netCostUsd == null ? null : Number(s.netCostUsd) });
     prevByAcc.set(s.accountId, list);
   }
 
   const rows = rowsBase.map((r) => {
-    const curr = r.spendTotalUsd == null ? 0 : Number(r.spendTotalUsd);
-    const prev = pickPrevBaseline(prevByAcc.get(r.id) ?? [], fromDate) ?? 0;
+    const curr = r.netCostUsd == null ? 0 : Number(r.netCostUsd);
+    const prev = pickPrevNetCostBaseline(prevByAcc.get(r.id) ?? [], fromDate) ?? 0;
     const periodAdsUsd = Math.max(0, curr - prev);
     return { ...r, periodAdsUsd, currUsd: curr };
   });
