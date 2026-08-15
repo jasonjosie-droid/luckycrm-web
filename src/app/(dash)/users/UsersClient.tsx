@@ -1,17 +1,20 @@
 'use client';
 
 import { useState } from 'react';
+// K11 (V4): danh sách vai dẫn xuất từ role-rank.mjs — không chép tay, không ràng tên cũ.
+import { ROLES_LADDER } from '@/lib/role-rank.mjs';
 
 type User = { id: number; email: string; name: string; role: string; status: string; lastLoginAt: string | Date | null; employeeId: number | null };
 type Employee = { id: number; name: string; email: string | null };
 
-const ROLES = ['OWNER', 'ADMIN', 'MANAGER', 'MEDIA_BUYER', 'VIEWER'];
+// K11 (V4): thang 3 bậc FOUNDER/LEADER/STAFF từ sidecar thuần.
+const ROLES = ROLES_LADDER;
 
 export default function UsersClient({ initial, employees, sessionRole, sessionUserId }: { initial: User[]; employees: Employee[]; sessionRole: string; sessionUserId: number }) {
   const [users, setUsers] = useState(initial);
   const [msg, setMsg] = useState<{ text: string; ok?: boolean } | null>(null);
-  const [form, setForm] = useState({ email: '', name: '', password: '', role: 'MEDIA_BUYER', employeeId: '' });
-  const isOwner = sessionRole === 'OWNER';
+  const [form, setForm] = useState({ email: '', name: '', password: '', role: 'STAFF', employeeId: '' });
+  const isFounder = sessionRole === 'FOUNDER';
 
   async function add() {
     if (!form.email || !form.password || !form.name) { setMsg({ text: 'Thiếu trường', ok: false }); return; }
@@ -22,7 +25,7 @@ export default function UsersClient({ initial, employees, sessionRole, sessionUs
     const json = await res.json();
     if (res.ok) {
       setUsers([...users, { ...json.user, status: 'ACTIVE', lastLoginAt: null, employeeId: form.employeeId ? Number(form.employeeId) : null }]);
-      setForm({ email: '', name: '', password: '', role: 'MEDIA_BUYER', employeeId: '' });
+      setForm({ email: '', name: '', password: '', role: 'STAFF', employeeId: '' });
       setMsg({ text: 'Đã tạo', ok: true });
     } else setMsg({ text: json.error || 'Lỗi', ok: false });
   }
@@ -56,7 +59,7 @@ export default function UsersClient({ initial, employees, sessionRole, sessionUs
           <input className="lp-input" placeholder="Tên" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <input className="lp-input" placeholder="Mật khẩu" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
           <select className="lp-input" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-            {ROLES.filter((r) => isOwner || r !== 'OWNER').map((r) => <option key={r} value={r}>{r}</option>)}
+            {ROLES.filter((r) => isFounder || r !== 'FOUNDER').map((r) => <option key={r} value={r}>{r}</option>)}
           </select>
           <select className="lp-input" value={form.employeeId} onChange={(e) => setForm({ ...form, employeeId: e.target.value })}>
             <option value="">(Không gán employee)</option>
@@ -75,8 +78,8 @@ export default function UsersClient({ initial, employees, sessionRole, sessionUs
           <tbody>
             {users.map((u) => {
               const isSelf = u.id === sessionUserId;
-              const isOwnerTarget = u.role === 'OWNER';
-              const editable = !isOwnerTarget || isOwner;
+              const isFounderTarget = u.role === 'FOUNDER';
+              const editable = !isFounderTarget || isFounder;
               return (
                 <tr key={u.id}>
                   <td className="font-mono text-xs">{u.email}</td>
@@ -85,7 +88,7 @@ export default function UsersClient({ initial, employees, sessionRole, sessionUs
                     <select className="lp-input" style={{ height: 28, padding: '0 8px', fontSize: 12 }}
                       value={u.role} disabled={!editable || isSelf}
                       onChange={(e) => update(u, { role: e.target.value })}>
-                      {ROLES.filter((r) => isOwner || r !== 'OWNER').map((r) => <option key={r} value={r}>{r}</option>)}
+                      {ROLES.filter((r) => isFounder || r !== 'FOUNDER').map((r) => <option key={r} value={r}>{r}</option>)}
                     </select>
                   </td>
                   <td>

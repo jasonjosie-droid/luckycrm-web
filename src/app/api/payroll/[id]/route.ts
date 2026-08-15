@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
+import { requireSession, hasWsRole } from '@/lib/auth';
 import { visibleEmployeesFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
 
@@ -10,7 +10,7 @@ const ALLOWED_STATUS = ['DRAFT', 'APPROVED', 'PAID'];
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'MANAGER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'LEADER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const { id } = await params;
   const payrollId = Number(id);
   const body = await req.json().catch(() => ({}));
@@ -33,7 +33,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   if (body.note !== undefined) data.note = body.note;
   if (body.status !== undefined) {
     if (!ALLOWED_STATUS.includes(body.status)) return NextResponse.json({ ok: false, error: 'bad-status' }, { status: 400 });
-    if (body.status === 'PAID' && !await hasWsRole(session, 'ADMIN')) return NextResponse.json({ ok: false, error: 'only-admin-marks-paid' }, { status: 403 });
+    if (body.status === 'PAID' && !await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'only-founder-marks-paid' }, { status: 403 });
     data.status = body.status;
     if (body.status === 'APPROVED' && !existing.approvedBy) data.approvedBy = session.email;
     if (body.status === 'PAID' && !existing.paidAt) { data.paidAt = new Date(); data.paidBy = session.email; }

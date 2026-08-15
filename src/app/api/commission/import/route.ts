@@ -13,7 +13,7 @@ export const maxDuration = 60;
 //   - dryRun: '1' → preview only (no DB write)
 //   - workspaceId?: number (optional, uses session)
 export async function POST(req: Request) {
-  const s = await checkApiRole('MEDIA_BUYER');
+  const s = await checkApiRole('STAFF');
   if (s instanceof Response) return s;
 
   const form = await req.formData().catch(() => null);

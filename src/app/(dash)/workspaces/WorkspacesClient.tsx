@@ -35,8 +35,8 @@ export default function WorkspacesClient({
   const [invites, setInvites] = useState<Invite[]>([]);
   const [canManage, setCanManage] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
-  const [inviteRole, setInviteRole] = useState('MEMBER');
-  const [newInviteRole, setNewInviteRole] = useState('MEMBER');
+  const [inviteRole, setInviteRole] = useState('STAFF');
+  const [newInviteRole, setNewInviteRole] = useState('STAFF');
   const [newInviteMaxUses, setNewInviteMaxUses] = useState(1);
   const [newInviteTtlDays, setNewInviteTtlDays] = useState(14);
   const [lppTokens, setLppTokens] = useState<LppToken[]>([]);
@@ -269,7 +269,7 @@ export default function WorkspacesClient({
               <thead><tr><th>Email</th><th>Name</th><th>Role</th><th>View team</th><th>Status</th><th>Actions</th></tr></thead>
               <tbody>
                 {members.map((m) => {
-                  const isFounderOrLeader = m.role === 'FOUNDER' || m.role === 'LEADER' || m.role === 'OWNER' || m.role === 'ADMIN';
+                  const isFounderOrLeader = m.role === 'FOUNDER' || m.role === 'LEADER';
                   return (
                     <tr key={m.id}>
                       <td className="text-xs">{m.user.email}</td>
@@ -300,7 +300,7 @@ export default function WorkspacesClient({
                 <div className="flex gap-2">
                   <input className="lp-input flex-1" placeholder="user@example.com" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} />
                   <select className="lp-input" style={{ width: 130 }} value={inviteRole} onChange={(e) => setInviteRole(e.target.value)}>
-                    <option value="MEMBER">MEMBER</option>
+                    <option value="STAFF">STAFF</option>
                     <option value="LEADER">LEADER</option>
                     <option value="FOUNDER">FOUNDER</option>
                   </select>
@@ -367,7 +367,7 @@ export default function WorkspacesClient({
               <div className="text-xs muted mb-2">Tạo invite link mới (share cho người chưa có account):</div>
               <div className="flex gap-2 flex-wrap">
                 <select className="lp-input" style={{ width: 110 }} value={newInviteRole} onChange={(e) => setNewInviteRole(e.target.value)}>
-                  <option value="MEMBER">MEMBER</option>
+                  <option value="STAFF">STAFF</option>
                   <option value="LEADER">LEADER</option>
                   <option value="FOUNDER">FOUNDER</option>
                 </select>

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession } from '@/lib/auth';
+import { requireSession, hasAtLeast } from '@/lib/auth';
 import { checkFounderPowerApi } from '@/lib/founder-powers-server';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { generateInviteCode, INVITE_DEFAULT_TTL_DAYS, INVITE_MAX_TTL_DAYS, isValidInviteRole } from '@/lib/invite';
@@ -10,7 +10,7 @@ export const runtime = 'nodejs';
 async function canManage(userId: number, workspaceId: number, isSystem: boolean | undefined) {
   if (isSystem) return true;
   const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId, workspaceId } } });
-  return m?.role === 'FOUNDER' || m?.role === 'LEADER' || m?.role === 'OWNER' || m?.role === 'ADMIN';
+  return !!m && hasAtLeast(m.role, 'LEADER');
 }
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -36,15 +36,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
   const body = await req.json().catch(() => ({}));
-  const invitedRole = isValidInviteRole(body.invitedRole) ? body.invitedRole : 'MEMBER';
+  const invitedRole = isValidInviteRole(body.invitedRole) ? body.invitedRole : 'STAFF';
   // go-live-3f X2c: FounderPowerGrant gate. FOUNDER-role invite = SYSTEM only
   // (không có power cho phép Founder tự mời FOUNDER tier). Non-SYSTEM caller
-  // needs member.invite.leader | member.invite.member power for the target role.
+  // needs member.invite.leader | member.invite.staff power for the target role.
   if (!session.isSystem) {
-    if (invitedRole === 'FOUNDER' || invitedRole === 'OWNER') {
+    if (invitedRole === 'FOUNDER') {
       return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
     }
-    const powerKey = invitedRole === 'LEADER' ? 'member.invite.leader' as const : 'member.invite.member' as const;
+    const powerKey = invitedRole === 'LEADER' ? 'member.invite.leader' as const : 'member.invite.staff' as const;
     const gate = await checkFounderPowerApi(powerKey);
     if (gate instanceof Response) return gate;
   }

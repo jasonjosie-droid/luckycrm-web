@@ -7,7 +7,7 @@ import UsersClient from './UsersClient';
 export const dynamic = 'force-dynamic';
 
 export default async function UsersPage() {
-  const session = await requireRole('ADMIN');
+  const session = await requireRole('FOUNDER');
   // go-live-3f X1c: users = global identity. Scope via Employee 1:N (active ws) + Membership.
   const [empFilter, activeWs] = await Promise.all([visibleEmployeesFilter(session), readWorkspaceCookie()]);
   const usersWhere = session.isSystem
@@ -40,7 +40,7 @@ export default async function UsersPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold mb-1">Users & Roles</h1>
-      <p className="muted text-sm mb-6">OWNER + ADMIN có thể quản lý user. OWNER chỉ tạo/đổi bởi OWNER khác.</p>
+      <p className="muted text-sm mb-6">FOUNDER quản lý user. Chỉ FOUNDER tạo/đổi được vai FOUNDER khác.</p>
       <UsersClient initial={users} employees={employees} sessionRole={session.role} sessionUserId={session.sub} />
     </div>
   );

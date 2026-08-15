@@ -5,7 +5,7 @@
 // JOIN CampaignOfferMap JOIN AffiliateOffer + rollup ROI).
 //
 // Reveal-aware: joins GoogleAdsAccount through visibleAccountsFilter so
-// MEMBER never sees a CID outside their scope even if URL forged.
+// STAFF never sees a CID outside their scope even if URL forged.
 
 import Link from 'next/link';
 import { prisma } from '@/lib/db';

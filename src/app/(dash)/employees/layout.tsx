@@ -6,7 +6,7 @@
 //
 // IA v2 · N3 FIX B2 (14/08) · Async server component để tính
 // `canSeeLeaderboard` từ session, pass xuống TabBar để ẨN tab Leaderboard
-// với MEMBER (RBAC-1). Biểu thức HỆT leaderboard/page.tsx:31-33 —
+// với STAFF (RBAC-1). Biểu thức HỆT leaderboard/page.tsx:31-33 —
 // [[feedback_second_copy_always_drifts]] cấm 2 bản sao lệch nhau.
 // CẤM gate bằng showMoney ([[feedback_role_borrowing_antipattern]]).
 

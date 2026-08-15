@@ -8,11 +8,11 @@ import { generateSecret, AVAILABLE_EVENTS, maskWebhookRow, encryptWebhookSecret 
 export const runtime = 'nodejs';
 
 // audit-batch-2 B2.a: Webhook per-tenant. Revert F-14 interim SYSTEM-only.
-// ADMIN (LEADER+) of a workspace manages own tenant's webhooks.
+// FOUNDER of a workspace manages own tenant's webhooks.
 
 export async function GET() {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'ADMIN')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const ws = await scopeWorkspaceId(session);
   const items = await prisma.webhook.findMany({
     where: ws === undefined ? {} : { workspaceId: ws },
@@ -24,7 +24,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'ADMIN')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   const { name, url, events } = body || {};
   if (!name || !url) return NextResponse.json({ ok: false, error: 'name-and-url-required' }, { status: 400 });

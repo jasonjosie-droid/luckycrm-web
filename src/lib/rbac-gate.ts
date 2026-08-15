@@ -25,7 +25,7 @@ export async function evaluateWsRole(
 // ─── K3a-v2-FIX-2 · V-F2-4 · D92a · Sàn quyền ghi quỹ khai MỘT chỗ ─────
 //
 // Trước FIX-2: page `/treasury/fund` gác LEADER (page.tsx), nhưng 2 route ghi tiền
-// `POST /api/treasury/fund` + `POST /api/treasury/topup` chỉ gác MEMBER — nhân viên
+// `POST /api/treasury/fund` + `POST /api/treasury/topup` chỉ gác STAFF — nhân viên
 // không mở được trang vẫn ghi được dòng tiền. Nặng vì `rateOfMonth` suy giá vốn
 // TỪ CHÍNH BẢNG ĐỢT NẠP. Jason chốt D92a (15/08): sàn quyền ghi quỹ = LEADER.
 //

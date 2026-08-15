@@ -24,7 +24,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'MANAGER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'LEADER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   const { employeeId, period, type, targetValue, unit, note } = body || {};
   if (!employeeId || !period || !type || targetValue == null) return NextResponse.json({ ok: false, error: 'missing' }, { status: 400 });

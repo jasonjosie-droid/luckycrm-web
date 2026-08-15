@@ -26,7 +26,7 @@ export default async function FundPage() {
     await recordRoleEscalation(session, {
       target: '/treasury/fund',
       requiredRole: LEADER_MIN,
-      actualRole: wsRole ?? session.role ?? 'MEMBER',
+      actualRole: wsRole ?? session.role ?? 'STAFF',
     }).catch(() => {});
 
     return (
@@ -54,7 +54,7 @@ export default async function FundPage() {
   // mà 2 route /api/treasury/{fund,topup} POST đang dùng (rbac-gate.ts:42). Cổng trang ·
   // nút bấm · cửa API đọc MỘT nguồn — K6 đổi nguồn sang `Permission` (M11) thì cả ba
   // đi theo, call-site không phải sửa lần hai (cùng khuôn Currency D89 / Taxonomy D90).
-  // Trước hotfix này: FundWorkspace tự tính `canWrite = ['SYSTEM','OWNER','ADMIN','MANAGER','LEADER'].includes(sessionRole)` — danh sách vai TRƯỚC P8 (auth.ts:28), THIẾU `FOUNDER`
+  // K11 (D95): canWrite qua TREASURY_WRITE — server đọc thang 3 bậc từ role-rank.mjs.
   // ⇒ tài khoản FOUNDER thấy trang nhưng không có nút nào để nhập (4 nút ẩn + 2 nút khoá).
   const canWrite = (await requireTreasuryWrite(session)).allowed;
 

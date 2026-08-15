@@ -76,8 +76,8 @@ export async function searchAll(query: string, session: Session, opts: { categor
   const limit = Math.min(200, opts.limit || 40);
   const category = opts.category || 'all';
   const wsRole = (await getEffectiveRole(session)).wsRole ?? '';
-  const isMgr = hasAtLeast(wsRole, 'MANAGER');
-  const isAdmin = hasAtLeast(wsRole, 'ADMIN');
+  const isMgr = hasAtLeast(wsRole, 'LEADER');
+  const isAdmin = hasAtLeast(wsRole, 'LEADER');
   const accWhere = await visibleAccountsFilter(session);
 
   const likeOr = tokens.map((t) => `%${t}%`);
@@ -151,7 +151,7 @@ export async function searchAll(query: string, session: Session, opts: { categor
 
   if (category === 'all' || category === 'pages') {
     for (const p of PAGES) {
-      if (p.role === 'ADMIN' && !isAdmin) continue;
+      if (p.role === 'LEADER' && !isAdmin) continue;
       const score = scoreText(p.label, tokens, 1.0) + scoreText(p.hint, tokens, 0.4);
       if (score > 0) hits.push({ id: `page:${p.href}`, type: 'page', title: p.label, sub: p.href, href: p.href, score });
     }

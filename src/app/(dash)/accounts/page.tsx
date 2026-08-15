@@ -83,8 +83,8 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
             lastSyncAt: a.lastSyncAt ? a.lastSyncAt.toISOString() : null,
           })))}
           employees={employees}
-          canWrite={await hasWsRole(session, 'MEMBER')}
-          canDelete={await hasWsRole(session, 'ADMIN')}
+          canWrite={await hasWsRole(session, 'STAFF')}
+          canDelete={await hasWsRole(session, 'LEADER')}
           queryString={qs}
         />
       </div>

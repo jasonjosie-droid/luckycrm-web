@@ -25,14 +25,14 @@ async function findVisibleTask(session: Session, id: number) {
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'MEMBER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'STAFF')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const { id } = await params;
   const taskId = Number(id);
   const body = await req.json().catch(() => ({}));
 
   const existing = await findVisibleTask(session, taskId);
   if (!existing) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
-  if (!await hasWsRole(session, 'MANAGER')) {
+  if (!await hasWsRole(session, 'LEADER')) {
     const empId = await getActiveEmployeeId(session);
     if (existing.assignedEmployeeId !== empId) {
       return NextResponse.json({ ok: false, error: 'not-your-task' }, { status: 403 });
@@ -68,7 +68,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'MANAGER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'LEADER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const { id } = await params;
   const taskId = Number(id);
   const existing = await findVisibleTask(session, taskId);

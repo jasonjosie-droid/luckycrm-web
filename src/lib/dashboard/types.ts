@@ -6,7 +6,8 @@
 import type { TimeframeRange, TimeframeGranularity } from './timeframe';
 import type { ViewMode } from '../view-mode';
 
-export type DashboardRole = 'SYSTEM' | 'FOUNDER' | 'LEADER' | 'MEMBER';
+// K11 (D95): thang 3 bậc quyền + SYSTEM (trạng thái đặc cách).
+export type DashboardRole = 'SYSTEM' | 'FOUNDER' | 'LEADER' | 'STAFF';
 export type DashboardCurrencyMode = 'native' | 'usd';
 
 export type GatewayBucket = 'PAYPAL' | 'WISE' | 'PAYONEER' | 'CRYPTO' | 'UNKNOWN';
@@ -18,7 +19,7 @@ export type HeroW6 = {
   // L-2b + L-2c · revenue fields nullable → null when caller lacks money
   // visibility. L-2c widened the mask past name-grep to cover semantic leaks:
   //   • byGateway  — sum of 4 buckets = commissionUsd
-  //   • roi1Avg    — ratio × totalPay = commission (MEMBER sees totalPay)
+  //   • roi1Avg    — ratio × totalPay = commission (STAFF sees totalPay)
   //   • delta30dPct — reveals revenue trend/velocity
   // Consumers render '—' via fmtUsd/fmtPctSigned (both already null-safe).
   commissionUsd: number | null;
@@ -56,7 +57,7 @@ export type HeroW5 = {
   //   • delta30dUsd            — absolute USD net-profit delta
   //   • breakdown.gatewayFeeUsd — payment-gateway fee is a REVENUE-side cost
   //     (fee levied on commission withdrawn); leaking it hands a lower-bound
-  //     on commissionUsd. totalPayUsd/opCostUsd remain (MEMBER cost side).
+  //     on commissionUsd. totalPayUsd/opCostUsd remain (STAFF cost side).
   netProfitUsd: number | null;
   marginPct: number | null;
   // Phase E (2026-08-07) · CƯƠNG di sản: cùng lý do HeroW6.delta30dPct. Ngữ
@@ -199,7 +200,7 @@ export type TopProjectRow = {
   // (khớp N4 hai cột lãi 05/08). Gộp 1 cột là mất khả năng đó.
   //
   // L-2b + L-2c · commissionUsd + commissionAccrualUsd + roi1 + pnlUsd nullable.
-  // L-2c closed the residual leak: MEMBER sees totalPayUsd, so
+  // L-2c closed the residual leak: STAFF sees totalPayUsd, so
   //   commission = pnlUsd + totalPayUsd = roi1 × totalPayUsd
   // — the derivable pair had to be masked too. commissionAccrualUsd ≥ commissionUsd
   // (superset) ⇒ lộ nó là lộ cả cash lower-bound ⇒ mask cùng nhóm.
@@ -224,7 +225,7 @@ export type StrategyMatrixBlock = {
     profileFilledRatio: number;
     lowDataWarning: boolean;
   };
-} | null; // null when MEMBER role (D17) — widget hidden
+} | null; // null when STAFF role (D17) — widget hidden
 
 // CANON §4 · canonical money block (2026-08-06 money hotfix).
 // New consumers should read from `money.*`; legacy sub.w9 / hero.w5 keep
@@ -232,7 +233,7 @@ export type StrategyMatrixBlock = {
 // Revenue-side fields (commissionEarned/Received, roiAccrual/roiCash,
 // pnlAccrual/pnlCash) are null-masked when moneyVisible = false — same L-2b
 // pattern as HeroW5/HeroW6. Cost-side (Ads/Pay/tax/fee/netCost/unpaid) are
-// visible to MEMBER because payroll/gate systems already expose them.
+// visible to STAFF because payroll/gate systems already expose them.
 export type MoneyBlock = {
   totalAdsUsd: number;         // spendTotalUsd (CANON §4)
   totalPayUsd: number;         // paymentsTotalUsd (independent source)
@@ -305,7 +306,7 @@ export type DashboardV1Payload = {
   cachedAt: string;
   cacheKey: string;
   // L-2b + L-2c · true when caller role permits revenue/profit visibility
-  // (SYSTEM/FOUNDER/LEADER; false for MEMBER). When false, ALL derivable
+  // (SYSTEM/FOUNDER/LEADER; false for STAFF). When false, ALL derivable
   // revenue signals below are null:
   //   HeroW5.{netProfitUsd,marginPct,delta30dUsd,breakdown.commissionUsd,
   //           breakdown.gatewayFeeUsd}

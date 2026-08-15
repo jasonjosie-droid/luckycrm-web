@@ -17,9 +17,9 @@ export async function GET(req: Request) {
   const employee = searchParams.get('employee') || undefined;
   const cid = searchParams.get('cid') || undefined;
 
-  // audit-wave-1 F-03: MANAGER path was unscoped → cross-tenant leak.
+  // audit-wave-1 F-03: LEADER path was unscoped → cross-tenant leak.
   // Scope tasks via assignedEmployee.workspace (mirror SSR /tasks/page.tsx).
-  const isMgr = await hasWsRole(session, 'MANAGER');
+  const isMgr = await hasWsRole(session, 'LEADER');
   const empFilter = await visibleEmployeesFilter(session);
   const workspaceTaskFilter = { assignedEmployee: empFilter };
   const roleScope = isMgr
@@ -42,7 +42,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'MEMBER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'STAFF')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   const { title, description, priority, assignedEmployeeId, relatedCid, relatedCampaignId, dueDate } = body || {};
   if (!title) return NextResponse.json({ ok: false, error: 'title-required' }, { status: 400 });

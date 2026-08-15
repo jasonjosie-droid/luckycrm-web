@@ -2,7 +2,7 @@
 //   · GET /api/offers (route.ts) — public endpoint
 //   · /affiliate-offers RSC (page.tsx) — server component gọi trực tiếp (KT/K2b đổi tên)
 // 🟥 Luật mẹ second-copy: cùng logic 4 tab + landingDomain filter + workspace
-// scope + mask MEMBER PHẢI ở 1 chỗ. Bản thứ 2 = drift ở lần sửa đầu tiên.
+// scope + mask STAFF PHẢI ở 1 chỗ. Bản thứ 2 = drift ở lần sửa đầu tiên.
 
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../db';
@@ -64,7 +64,7 @@ async function listOffersRaw(where: Prisma.AffiliateOfferWhereInput, take: numbe
 
 /**
  * List offer cha (parentOfferId=null) theo tab vòng đời + search.
- * Trả về items đã mask theo role (MEMBER null cột tiền) + cờ `hasEmptyDomain`.
+ * Trả về items đã mask theo role (STAFF null cột tiền) + cờ `hasEmptyDomain`.
  *
  * Điều kiện SQL từng tab (PLAN-IA §4.1):
  *   research  · status=ACTIVE · landingDomain<>'' · 0 CID gán

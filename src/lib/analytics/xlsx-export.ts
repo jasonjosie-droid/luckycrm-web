@@ -11,22 +11,23 @@ export const EXPORT_RATE_LIMIT = { windowMs: 60 * 60 * 1000, limit: 10 } as cons
 export const EXPORT_ROW_HARD_CAP = 10_000;
 
 /**
- * Role classes used by column mask (FIX-G1). Broader classes than the
- * DB role enum because the mask logic collapses OWNER/ADMIN → LEADER
- * bucket (both see loginEmail) while SYSTEM/FOUNDER get the full sheet.
+ * K11 (D95): 4 bucket phản chiếu thang bậc — refactor 1-1 sang STAFF/LEADER/FOUNDER/SYSTEM.
+ * ⚠️ HỆ QUẢ NỚI QUYỀN: người trước đây có `role='ADMIN'` DB (mask class LEADER, che
+ * `hiddenLimitAmount`) sau migration V8 thành `role='FOUNDER'` (bucket FOUNDER = full
+ * sheet). Đây là NỚI, đúng ánh xạ D95 — ghi ra để không lặng lẽ xảy ra.
  */
-export type ExportRoleClass = 'MEMBER' | 'LEADER' | 'ADMIN' | 'SYSTEM';
+export type ExportRoleClass = 'STAFF' | 'LEADER' | 'FOUNDER' | 'SYSTEM';
 
 /**
  * Columns each role class MUST NOT see. Callers apply the mask by
  * dropping matching keys from the row objects before serializing.
  *
- * SYSTEM/OWNER/FOUNDER = full sheet (empty mask).
+ * SYSTEM/FOUNDER = full sheet (empty mask).
  */
 export const EXPORT_COLUMN_MASK: Record<ExportRoleClass, readonly string[]> = {
-  MEMBER: ['loginEmail', 'paymentMethodLast4', 'hiddenLimitAmount'],
+  STAFF: ['loginEmail', 'paymentMethodLast4', 'hiddenLimitAmount'],
   LEADER: ['hiddenLimitAmount'],
-  ADMIN: [],
+  FOUNDER: [],
   SYSTEM: [],
 };
 
@@ -41,12 +42,12 @@ export function maskRowForRole<R extends Record<string, unknown>>(row: R, roleCl
   return out as Partial<R>;
 }
 
-/** Coerce DB role string → export mask class. Unknowns fall back to MEMBER (most restrictive). */
+/** Coerce DB role string → export mask class. Unknowns fall back to STAFF (most restrictive). */
 export function roleClassFromDb(role: string, isSystem: boolean): ExportRoleClass {
   if (isSystem || role === 'SYSTEM') return 'SYSTEM';
-  if (role === 'FOUNDER' || role === 'OWNER') return 'ADMIN';
-  if (role === 'ADMIN' || role === 'LEADER' || role === 'MANAGER') return 'LEADER';
-  return 'MEMBER';
+  if (role === 'FOUNDER') return 'FOUNDER';
+  if (role === 'LEADER') return 'LEADER';
+  return 'STAFF';
 }
 
 export type ExportRequest = {

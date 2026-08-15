@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 // GET /api/ai/providers — list which AI providers are configured (API key present).
 // Used by dashboard AI panel to hide unavailable providers.
 export async function GET() {
-  const s = await checkApiRole('MEDIA_BUYER');
+  const s = await checkApiRole('STAFF');
   if (s instanceof Response) return s;
 
   const available = availableProviders();

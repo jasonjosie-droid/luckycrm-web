@@ -17,7 +17,7 @@ export default function TopProjectsW11({
   block: TopProjectsBlock;
   activeMode: TopProjectsMode;
   // L-2c · when false, hide revenue-derived cols (Comm×2 / ROI-1 / Lãi-Lỗ).
-  // Spend cols (Pay / Ads) still render — MEMBER may view cost side (W1.3).
+  // Spend cols (Pay / Ads) still render — STAFF may view cost side (W1.3).
   // H-i (11/08): Comm split thành 2 cột — cash (đã nhận) + accrual (dự kiến).
   moneyVisible: boolean;
 }) {

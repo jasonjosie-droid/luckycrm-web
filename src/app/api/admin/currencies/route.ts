@@ -10,7 +10,7 @@ export const runtime = 'nodejs';
 
 export async function GET() {
   const session = await requireSession();
-  if (!(await hasWsRole(session, 'MEMBER'))) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!(await hasWsRole(session, 'STAFF'))) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   // Read: mọi member đọc được (dropdown chọn đơn vị khi tạo topup)
   const rows = await prisma.currency.findMany({ orderBy: [{ order: 'asc' }, { code: 'asc' }] });
   return NextResponse.json({ ok: true, rows });

@@ -10,8 +10,8 @@ export async function GET(req: Request) {
   const session = await requireSession();
   const { searchParams } = new URL(req.url);
   const period = searchParams.get('period') || new Date().toISOString().slice(0, 7);
-  // audit-wave-1 F-05: MANAGER path was unfiltered by workspace. Scope via employee.
-  const isMgr = await hasWsRole(session, 'MANAGER');
+  // audit-wave-1 F-05: LEADER path was unfiltered by workspace. Scope via employee.
+  const isMgr = await hasWsRole(session, 'LEADER');
   const empFilter = await visibleEmployeesFilter(session);
   const where = isMgr
     ? { period, employee: empFilter }

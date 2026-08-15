@@ -1,5 +1,5 @@
 // Analytics Hub · Phase C · Strategy Matrix (LEADER+ only, D2).
-// FIX-F1 · MEMBER hits direct URL → 403 + audit `role.escalation.attempt`
+// FIX-F1 · STAFF hits direct URL → 403 + audit `role.escalation.attempt`
 // + Telegram SECURITY (via recordRoleEscalation). Never 404: the route
 // visibly exists (Dashboard widget W17 hints), just role-gated.
 //
@@ -40,7 +40,7 @@ export default async function StrategyMatrixPage({ searchParams }: PgProps) {
     await recordRoleEscalation(session, {
       target: '/strategy-matrix',
       requiredRole: LEADER_MIN,
-      actualRole: wsRole ?? session.role ?? 'MEMBER',
+      actualRole: wsRole ?? session.role ?? 'STAFF',
     }).catch(() => {});
 
     return (

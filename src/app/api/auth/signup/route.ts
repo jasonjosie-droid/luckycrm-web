@@ -53,7 +53,7 @@ export async function POST(req: Request) {
       email,
       passwordHash,
       name,
-      role: 'MEMBER',
+      role: 'STAFF',
       emailVerified: false,
       status: 'ACTIVE',
       emailOtps: { create: { otpHash, purpose: 'signup', expiresAt } },

@@ -24,8 +24,8 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'MEMBER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
-  // audit-wave-2 F-16: LEADER+ auto-pass; MEMBER needs treasury.expense.create power.
+  if (!await hasWsRole(session, 'STAFF')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  // audit-wave-2 F-16: LEADER+ auto-pass; STAFF needs treasury.expense.create power.
   if (!session.isSystem && !await hasWsRole(session, 'LEADER')) {
     const gate = await checkFounderPowerApi('treasury.expense.create');
     if (gate instanceof Response) return gate;

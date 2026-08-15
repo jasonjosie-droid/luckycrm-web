@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
+import { requireSession, hasWsRole } from '@/lib/auth';
 import { visibleEmployeesFilter } from '@/lib/access';
 import { getActiveEmployeeId } from '@/lib/employee-context';
 import { serialize } from '@/lib/prisma-serialized';
@@ -16,12 +16,13 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
   const session = await requireSession();
   const sp = await searchParams;
   const period = sp.period && /^\d{4}-\d{2}$/.test(sp.period) ? sp.period : currentPeriod();
-  const isManager = await hasWsRole(session, 'MANAGER');
-  const isAdmin = await hasWsRole(session, 'ADMIN');
+  // K11 (D96 nới 6 dòng payroll): gác 2 tầng — LEADER compute/approve, FOUNDER mark paid.
+  const isLeader = await hasWsRole(session, 'LEADER');
+  const isFounder = await hasWsRole(session, 'FOUNDER');
 
-  // audit-wave-1 F-05: MANAGER path was unfiltered by workspace.
+  // audit-wave-1 F-05: LEADER path was unfiltered by workspace.
   const empFilter = await visibleEmployeesFilter(session);
-  const where = isManager
+  const where = isLeader
     ? { period, employee: empFilter }
     : { period, employeeId: (await getActiveEmployeeId(session)) ?? -1 };
   const payrolls = await prisma.payroll.findMany({
@@ -32,8 +33,8 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
   return (
     <div>
       <h1 className="text-2xl font-bold mb-1">Payroll</h1>
-      <p className="muted text-sm mb-4">Tính lương theo tháng. MANAGER+ compute + approve, ADMIN+ mark paid.</p>
-      <PayrollClient initial={serialize(payrolls)} period={period} isManager={isManager} isAdmin={isAdmin} />
+      <p className="muted text-sm mb-4">Tính lương theo tháng. LEADER+ compute + approve, FOUNDER+ mark paid.</p>
+      <PayrollClient initial={serialize(payrolls)} period={period} isManager={isLeader} isAdmin={isFounder} />
     </div>
   );
 }

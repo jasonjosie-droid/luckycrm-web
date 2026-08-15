@@ -71,7 +71,7 @@ export default function BackupsClient({ initial, dbKind, canManage }: { initial:
             {busy ? 'Đang backup…' : (<span className="inline-flex items-center gap-1"><Icon name="backup" size={14} /> Backup ngay</span>)}
           </button>
         )}
-        {!canManage && <span className="text-xs muted">Chỉ OWNER mới trigger được backup thủ công.</span>}
+        {!canManage && <span className="text-xs muted">Chỉ FOUNDER mới trigger được backup thủ công.</span>}
       </div>
 
       {msg && <div className="card-soft p-3 text-sm mb-3" style={{ color: msg.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{msg.text}</div>}

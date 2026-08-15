@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { getSession } from '@/lib/auth';
+import { getSession, hasAtLeast } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -41,7 +41,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ code:
 
   if (!session.isSystem) {
     const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId: session.sub, workspaceId: invite.workspaceId } } });
-    const canManage = m?.role === 'FOUNDER' || m?.role === 'LEADER' || m?.role === 'OWNER' || m?.role === 'ADMIN';
+    const canManage = !!m && hasAtLeast(m.role, 'LEADER');
     if (!canManage) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
 

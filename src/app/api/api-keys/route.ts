@@ -9,7 +9,7 @@ import { checkFounderPowerApi } from '@/lib/founder-powers-server';
 export const runtime = 'nodejs';
 
 export async function GET() {
-  const session = await requireRole('ADMIN');
+  const session = await requireRole('FOUNDER');
   // audit-batch-1 F-A1: apikey.manage FounderPower gate for non-SYSTEM.
   if (!session.isSystem) {
     const gate = await checkFounderPowerApi('apikey.manage');
@@ -26,7 +26,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const session = await requireRole('ADMIN');
+  const session = await requireRole('FOUNDER');
   // audit-batch-1 F-A1: apikey.manage FounderPower gate for non-SYSTEM.
   if (!session.isSystem) {
     const gate = await checkFounderPowerApi('apikey.manage');

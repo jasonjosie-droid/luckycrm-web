@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function ImportPage() {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'MEMBER')) redirect('/dashboard');
+  if (!await hasWsRole(session, 'STAFF')) redirect('/dashboard');
   return (
     <div className="max-w-4xl">
       <h1 className="text-2xl font-bold mb-1">Manual JSON Import</h1>

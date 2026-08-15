@@ -24,8 +24,9 @@ export default async function GamificationPage() {
         board={board}
         badges={badges}
         employees={employees}
-        canManage={await hasWsRole(session, 'MANAGER')}
-        canAdmin={await hasWsRole(session, 'ADMIN')}
+        canManage={await hasWsRole(session, 'LEADER')}
+        canAdmin={await hasWsRole(session, 'LEADER')}
+        /* K11 (D95): cả 2 quyền cùng bậc LEADER trong thang 3 bậc. */
       />
     </div>
   );

@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'MANAGER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'LEADER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const { id } = await params;
   // audit-wave-1 F-06: verify goal's employee thuộc active workspace.
   const empFilter = await visibleEmployeesFilter(session);

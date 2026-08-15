@@ -80,7 +80,7 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
                 <div className="text-xs muted mt-1">Backup codes còn lại: <span className="font-mono font-semibold">{props.backupRemaining}/10</span></div>
               </div>
             ) : (
-              <div className="text-sm muted">Chưa bật. Bật 2FA để tăng bảo mật (khuyến nghị cho ADMIN/OWNER).</div>
+              <div className="text-sm muted">Chưa bật. Bật 2FA để tăng bảo mật (khuyến nghị cho FOUNDER).</div>
             )}
           </div>
           <div className="flex gap-2">

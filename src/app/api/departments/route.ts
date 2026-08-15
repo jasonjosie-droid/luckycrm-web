@@ -20,14 +20,14 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'ADMIN')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'LEADER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   const { name, code, description, roleDefault } = body || {};
   if (!name || !code) return NextResponse.json({ ok: false, error: 'name-and-code-required' }, { status: 400 });
   try {
     const workspaceId = await writeWorkspaceId(session);
     const dept = await prisma.department.create({
-      data: { workspaceId, name, code, description: description || null, roleDefault: roleDefault || 'MEDIA_BUYER' },
+      data: { workspaceId, name, code, description: description || null, roleDefault: roleDefault || 'STAFF' },
     });
     await audit(session, { action: 'DEPARTMENT.CREATE', target: 'department', targetId: dept.id, meta: { name, code }, ip: ipFromRequest(req) });
     return NextResponse.json({ ok: true, department: dept });

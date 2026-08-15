@@ -26,8 +26,8 @@ export default async function EmployeesPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold mb-1">Employees</h1>
-      <p className="muted text-sm mb-6">Nhân sự, role, gán CID/project/dept. MANAGER+ tạo/sửa, ADMIN+ vô hiệu hoá.</p>
-      <EmployeesClient initial={serialize(employees)} departments={departments} canWrite={await hasWsRole(session, 'MANAGER')} canDelete={await hasWsRole(session, 'ADMIN')} />
+      <p className="muted text-sm mb-6">Nhân sự, role, gán CID/project/dept. LEADER+ tạo/sửa/vô hiệu hoá.</p>
+      <EmployeesClient initial={serialize(employees)} departments={departments} canWrite={await hasWsRole(session, 'LEADER')} canDelete={await hasWsRole(session, 'LEADER')} />
     </div>
   );
 }

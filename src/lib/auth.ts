@@ -25,23 +25,18 @@ export function elevatedSession(session: Session): Session {
   return { ...session, isSystem: true, _elevExp: Date.now() + ELEVATION_MS };
 }
 
-// P8 2026-08-02: role migration OWNER→FOUNDER, ADMIN/MANAGER→LEADER, others→MEMBER.
-// Legacy names kept in ROLE_RANK for backward compat with existing hasAtLeast('ADMIN') calls.
-export const ROLES = ['FOUNDER', 'LEADER', 'MEMBER', 'OWNER', 'ADMIN', 'MANAGER', 'MEDIA_BUYER', 'VIEWER'] as const;
-export type Role = (typeof ROLES)[number];
+// K11 (D93·D95): thang 3 bậc + SYSTEM là trạng thái. Nguồn thuần ở role-rank.mjs
+// (client-safe · không I/O) — auth.ts wrap để giữ type Role + hasAtLeast hỏng-đóng.
+import { ROLES_LADDER, ROLE_RANK, hasAtLeastRank } from './role-rank.mjs';
+export { ROLE_RANK };
+export const ROLES = ROLES_LADDER;
+export type Role = (typeof ROLES_LADDER)[number];
 
-const ROLE_RANK: Record<string, number> = {
-  SYSTEM: 9,
-  FOUNDER: 5, OWNER: 5,
-  LEADER: 3, ADMIN: 3, MANAGER: 3,
-  MEMBER: 1, MEDIA_BUYER: 1, VIEWER: 1,
-};
-
-export function canWrite(role: string) { return (ROLE_RANK[role] || 0) >= ROLE_RANK.MEMBER; }
-export function canManageUsers(role: string) { return (ROLE_RANK[role] || 0) >= ROLE_RANK.LEADER; }
-export function canViewAudit(role: string) { return (ROLE_RANK[role] || 0) >= ROLE_RANK.LEADER; }
-export function isOwner(role: string) { return role === 'FOUNDER' || role === 'OWNER'; }
-export function hasAtLeast(role: string, min: Role) { return (ROLE_RANK[role] || 0) >= (ROLE_RANK[min] || 0); }
+export function canWrite(role: string) { return hasAtLeastRank(role, 'STAFF'); }
+export function canManageUsers(role: string) { return hasAtLeastRank(role, 'LEADER'); }
+export function canViewAudit(role: string) { return hasAtLeastRank(role, 'LEADER'); }
+export function isFounder(role: string) { return role === 'FOUNDER'; }
+export function hasAtLeast(role: string, min: Role | 'SYSTEM') { return hasAtLeastRank(role, min); }
 export function canBypassWorkspace(session: Pick<Session, 'isSystem'>) { return !!session.isSystem; }
 
 // ── P-R1 (2026-08-02): effective workspace role ─────────────────────────────

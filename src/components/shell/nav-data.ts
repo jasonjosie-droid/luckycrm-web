@@ -9,7 +9,7 @@
 // KT K1b (2026-08-14 · D45+D71+D73): bậc `founderOnly` cho 6 mục admin nhạy cảm
 //   trong section System (Users/Workspaces/API Keys/Webhooks/Security/Crawler Tokens).
 //   Công cụ gated: gác 2 LỚP — (a) workspace phải được cấp (nhóm THẮNG - D73) VÀ
-//   (b) role ≥ FOUNDER (D67). MEMBER/LEADER chỉ thấy công cụ khi được tick per-user
+//   (b) role ≥ FOUNDER (D67). STAFF/LEADER chỉ thấy công cụ khi được tick per-user
 //   ở K6 (PC v2).
 // KT K1c (2026-08-14 · D78): /audit-log chuyển systemOnly → founderOnly (Founder
 //   cần xem để quản người). 6 mục còn lại (feature-access · founder-powers · pandora
@@ -19,6 +19,9 @@
 
 import type { IconName } from './icons';
 import { GATED_HREFS } from '@/lib/features';
+// K11 (D95): dẫn xuất từ helper thuần — nav-data.ts là client-reachable, KHÔNG import
+// auth.ts (kéo theo prisma/cookies/jose). role-rank.mjs sidecar chỉ toán học, bundle được.
+import { hasAtLeastRank } from '@/lib/role-rank.mjs';
 
 export type NavItem = {
   href: string;
@@ -26,8 +29,8 @@ export type NavItem = {
   icon: IconName;
   badge?: 'NEW' | 'dot';
   systemOnly?: boolean;   // filtered out unless isSystem (respects elevation)
-  founderOnly?: boolean;  // KT K1b (D45): SYSTEM/FOUNDER (+ legacy OWNER) only
-  leaderOnly?: boolean;   // SYSTEM/FOUNDER/LEADER (+ legacy OWNER/ADMIN/MANAGER) only
+  founderOnly?: boolean;  // KT K1b (D45): SYSTEM/FOUNDER only
+  leaderOnly?: boolean;   // SYSTEM/FOUNDER/LEADER only
 };
 
 export type NavSection = {
@@ -35,7 +38,7 @@ export type NavSection = {
   icon: IconName;
   label: string;
   items: NavItem[];
-  adminOnly?: boolean;    // SYSTEM + OWNER + ADMIN only
+  adminOnly?: boolean;    // K11: SYSTEM + LEADER+ only (nhãn cờ giữ nguyên, ngưỡng = LEADER)
 };
 
 // 7 section · 43 item = 2+3+6+4+4+6+18. Đếm KHÔNG bao gồm Leaderboard (nested
@@ -124,23 +127,19 @@ export const SECTIONS: NavSection[] = [
   },
 ];
 
-// Role gate: SYSTEM/FOUNDER/LEADER (or legacy OWNER/ADMIN/MANAGER during migration).
+// K11 (D95): thang 3 bậc — FOUNDER > LEADER > STAFF. SYSTEM là trạng thái (bypass).
 // systemOnly items are filtered out unless isSystem (respects elevation).
-// founderOnly items (KT K1b · D45) are hidden from LEADER-tier; only SYSTEM/FOUNDER
-// (+ legacy OWNER) see them. LEADER retains section-level visibility (adminOnly, D27).
-// Gated feature hrefs (GATED_HREFS) are hidden by TWO layers (KT K1b · D71+D73):
+// founderOnly items (KT K1b · D45) hidden from LEADER-tier; only SYSTEM/FOUNDER see them.
+// LEADER retains section-level visibility (adminOnly, D27).
+// Gated feature hrefs (GATED_HREFS) hidden by TWO layers (KT K1b · D71+D73):
 //   (a) workspace must be granted the tool (nhóm THẮNG — D73: not granted ⇒ hidden
 //       even from Founder), AND
-//   (b) session role must be ≥ FOUNDER (D67: MEMBER/LEADER only see gated tools
-//       when ticked per-user in PC v2 — K6, chưa dựng).
+//   (b) session role must be ≥ FOUNDER (D67).
 // isSystem shortcut ensures a missing/empty grant list never hides a route from the
-// system identity. NB: role string lists kept inline — auth.ts::hasAtLeast cannot be
-// imported here (auth.ts pulls next/headers/prisma/jose which breaks client bundle);
-// FOUNDER tier declared as a new inline branch per prompt escape hatch.
+// system identity. Dẫn xuất bậc từ role-rank.mjs (client-safe, không I/O).
 export function visibleSectionsForRole(role: string, isSystem = false, grantedHrefs: string[] = []): NavSection[] {
-  const isLeaderOrAbove = role === 'SYSTEM' || role === 'FOUNDER' || role === 'LEADER'
-    || role === 'OWNER' || role === 'ADMIN' || role === 'MANAGER';
-  const isFounderOrAbove = role === 'SYSTEM' || role === 'FOUNDER' || role === 'OWNER';
+  const isLeaderOrAbove = isSystem || hasAtLeastRank(role, 'LEADER');
+  const isFounderOrAbove = isSystem || hasAtLeastRank(role, 'FOUNDER');
   const isAdmin = isLeaderOrAbove;
   const granted = new Set(grantedHrefs);
   const gated = new Set(GATED_HREFS);

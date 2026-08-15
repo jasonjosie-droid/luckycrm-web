@@ -1,5 +1,5 @@
 // W17 · Scale strategy heatmap · bidStrategy × audience → ROI-1 avg.
-// Null payload = MEMBER role per Phase B fetch-data.ts:557 (D17). Widget
+// Null payload = STAFF role per Phase B fetch-data.ts:557 (D17). Widget
 // hides itself in that case.
 
 import type { StrategyMatrixBlock } from '@/lib/dashboard/types';
@@ -13,7 +13,7 @@ function cellClass(roi: number): string {
 }
 
 export default function StrategyMatrixW17({ matrix }: { matrix: StrategyMatrixBlock }) {
-  if (matrix === null) return null; // MEMBER role → hidden per D17
+  if (matrix === null) return null; // STAFF role → hidden per D17
 
   if (matrix.dataAvailability.lowDataWarning || matrix.rows.length === 0) {
     return (

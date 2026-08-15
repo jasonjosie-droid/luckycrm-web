@@ -18,8 +18,8 @@ export default async function AlertsPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold mb-1">Alerts</h1>
-      <p className="muted text-sm mb-6">Cảnh báo từ Alert engine. {await hasWsRole(session, 'MEMBER') ? 'Bấm Ack / Resolve / Ignore để xử lý.' : 'Read-only.'}</p>
-      <AlertsClient initial={alerts} canWrite={await hasWsRole(session, 'MEMBER')} />
+      <p className="muted text-sm mb-6">Cảnh báo từ Alert engine. {await hasWsRole(session, 'STAFF') ? 'Bấm Ack / Resolve / Ignore để xử lý.' : 'Read-only.'}</p>
+      <AlertsClient initial={alerts} canWrite={await hasWsRole(session, 'STAFF')} />
     </div>
   );
 }

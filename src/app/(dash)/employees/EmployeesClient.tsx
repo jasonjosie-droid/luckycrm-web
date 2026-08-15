@@ -13,11 +13,13 @@ type Employee = {
 
 type Department = { id: number; name: string; code: string };
 
-const ROLES = ['OWNER', 'ADMIN', 'MANAGER', 'MEDIA_BUYER', 'VIEWER'];
+// K11 (V4): danh sách vai dẫn xuất từ role-rank.mjs.
+import { ROLES_LADDER } from '@/lib/role-rank.mjs';
+const ROLES = ROLES_LADDER;
 
 export default function EmployeesClient({ initial, departments, canWrite, canDelete }: { initial: Employee[]; departments: Department[]; canWrite: boolean; canDelete: boolean }) {
   const [employees, setEmployees] = useState(initial);
-  const [form, setForm] = useState({ name: '', email: '', phone: '', telegramUserId: '', role: 'MEDIA_BUYER', salaryType: 'MONTHLY', baseSalary: '0', hourlyRate: '0', currency: 'VND', departmentId: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', telegramUserId: '', role: 'STAFF', salaryType: 'MONTHLY', baseSalary: '0', hourlyRate: '0', currency: 'VND', departmentId: '' });
   const [msg, setMsg] = useState<{ text: string; ok?: boolean } | null>(null);
 
   async function add() {
@@ -35,7 +37,7 @@ export default function EmployeesClient({ initial, departments, canWrite, canDel
     if (res.ok) {
       const dept = departments.find((d) => d.id === Number(form.departmentId));
       setEmployees([...employees, { ...json.employee, _count: { accounts: 0, loginEmails: 0 }, department: dept ? { name: dept.name, code: dept.code } : null }]);
-      setForm({ name: '', email: '', phone: '', telegramUserId: '', role: 'MEDIA_BUYER', salaryType: 'MONTHLY', baseSalary: '0', hourlyRate: '0', currency: 'VND', departmentId: '' });
+      setForm({ name: '', email: '', phone: '', telegramUserId: '', role: 'STAFF', salaryType: 'MONTHLY', baseSalary: '0', hourlyRate: '0', currency: 'VND', departmentId: '' });
       setMsg({ text: 'Đã tạo', ok: true });
     } else setMsg({ text: json.error || 'Lỗi', ok: false });
   }

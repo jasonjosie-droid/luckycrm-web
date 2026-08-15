@@ -1,15 +1,15 @@
-// project-cockpit · Phase C bước 13 (2026-08-10) — MASK MEMBER server-side.
+// project-cockpit · Phase C bước 13 (2026-08-10) — MASK STAFF server-side.
 //
-// 🟥 DATA_CONTRACT §5 + bài học L-2c: MEMBER phải null CẢ SỐ SUY DIỄN được ra
+// 🟥 DATA_CONTRACT §5 + bài học L-2c: STAFF phải null CẢ SỐ SUY DIỄN được ra
 // doanh thu, không chỉ Comm. Kể ra:
 //   - commAccrualUsd · commCashUsd            (trực tiếp là doanh thu)
 //   - epcUsd                                   (= Comm/Clicks — biết EPC + Clicks ⇒ Comm)
 //   - marginPerClickAccrualUsd · Cash          (= EPC − CPC ⇒ EPC ⇒ Comm)
 //   - roiAccrual · roiCash                     (= Comm/netCost hoặc /Pay — biết ROI+mẫu ⇒ Comm)
 //   - accrualPLUsd · cashPLUsd                 (= Comm − chi phí — biết P&L + chi phí ⇒ Comm)
-//   - unpaidUsd                                 (§5 xếp cùng nhóm "nợ" ⇒ MEMBER mask)
+//   - unpaidUsd                                 (§5 xếp cùng nhóm "nợ" ⇒ STAFF mask)
 //
-// KHÔNG MASK cho MEMBER: totalAdsUsd · totalPayUsd · netCostUsd · feesTotalUsd ·
+// KHÔNG MASK cho STAFF: totalAdsUsd · totalPayUsd · netCostUsd · feesTotalUsd ·
 // adjustmentTotalUsd · clicks · impressions · ctr · cpcAdsUsd · cpcPayUsd · sức
 // khoẻ CID · loginEmail (mask riêng theo pattern D17). Không công thức nào từ
 // nhóm này tái tạo được Comm.
@@ -17,13 +17,13 @@
 // 🟥 Vòng SỬA 2026-08-11: feesTotalUsd + adjustmentTotalUsd bị TÔI (reviewer) đưa
 // nhầm vào mask ở vòng trước (12 keys). Jason đảo lại: chúng là CẤU PHẦN CHI PHÍ,
 // cùng bản chất netCost/totalAds vốn không mask. Mask 2 field này là:
-//   (i) mask nửa vời vì MEMBER suy ra được fees+adj = netCost - Ads - otherCost;
+//   (i) mask nửa vời vì STAFF suy ra được fees+adj = netCost - Ads - otherCost;
 //   (ii) L-2c chỉ áp cho DOANH THU + số suy diễn ra doanh thu, KHÔNG áp mọi
 //        field mang đơn vị tiền.
 // Về 10 keys, KHÔNG có key chi phí nào trong đây.
 //
 // 🟥 Mask ở đây, KHÔNG mask ở client. F12 (analytics): che UI là rò qua
-// Network tab. Test "rò suy diễn" đảm bảo payload MEMBER thực sự không chứa
+// Network tab. Test "rò suy diễn" đảm bảo payload STAFF thực sự không chứa
 // bất kỳ số nào có thể tái tạo doanh thu bằng phép toán trên các trường khác.
 
 import type {
@@ -34,8 +34,8 @@ import type {
   CockpitRefRow,
 } from './types';
 
-/** Field bị mask cho MEMBER — audit ở test/mask.test.mjs. */
-export const MEMBER_MASKED_KEYS = [
+/** Field bị mask cho STAFF — audit ở test/mask.test.mjs. */
+export const STAFF_MASKED_KEYS = [
   'commAccrualUsd',
   'commCashUsd',
   'epcUsd',
@@ -48,18 +48,18 @@ export const MEMBER_MASKED_KEYS = [
   'unpaidUsd',
 ] as const satisfies ReadonlyArray<keyof CockpitMoneyRow>;
 
-export type MemberMaskedKey = (typeof MEMBER_MASKED_KEYS)[number];
+export type MemberMaskedKey = (typeof STAFF_MASKED_KEYS)[number];
 
 /**
  * Mask 1 hàng money. `moneyVisible=true` ⇒ trả nguyên. `false` ⇒ null các
- * khoá trong MEMBER_MASKED_KEYS.
+ * khoá trong STAFF_MASKED_KEYS.
  *
  * Immutable — trả object mới, không mutate input (payload cache-able).
  */
 export function maskMoneyRow<T extends CockpitMoneyRow>(row: T, moneyVisible: boolean): T {
   if (moneyVisible) return row;
   const out = { ...row } as T;
-  for (const k of MEMBER_MASKED_KEYS) {
+  for (const k of STAFF_MASKED_KEYS) {
     (out as unknown as Record<string, unknown>)[k] = null;
   }
   return out;
@@ -80,7 +80,7 @@ export function maskCidRow(r: CockpitCidRow, moneyVisible: boolean): CockpitCidR
 /**
  * Mask email theo pattern D17 (dashboard/fetch-data.ts::maskEmail).
  * `s*****01@gmail.com` — giữ 1 chữ đầu username + 2 chữ cuối (trước `@`).
- * MEMBER only — role khác trả nguyên.
+ * STAFF only — role khác trả nguyên.
  */
 export function maskLoginEmail(email: string | null | undefined, mask: boolean): string {
   if (!email) return '';
@@ -94,7 +94,7 @@ export function maskLoginEmail(email: string | null | undefined, mask: boolean):
 
 /**
  * Mask cả payload trong 1 chỗ — CALLER phải gọi hàm này trước khi trả
- * fetchDashboardData/cache. Nếu quên gọi, MEMBER nhận nguyên số ⇒ rò.
+ * fetchDashboardData/cache. Nếu quên gọi, STAFF nhận nguyên số ⇒ rò.
  */
 export function maskPayload(p: CockpitPayload): CockpitPayload {
   const mv = p.scope.moneyVisible;

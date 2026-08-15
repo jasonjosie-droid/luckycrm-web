@@ -20,9 +20,9 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  // Restrict card creation to ADMIN+ (sensitive data).
-  if (!await hasWsRole(session, 'ADMIN')) {
-    return NextResponse.json({ ok: false, error: 'forbidden — need ADMIN role' }, { status: 403 });
+  // Restrict card creation to FOUNDER+ (sensitive data).
+  if (!await hasWsRole(session, 'FOUNDER')) {
+    return NextResponse.json({ ok: false, error: 'forbidden — need FOUNDER role' }, { status: 403 });
   }
   const body = await req.json().catch(() => ({}));
   if (!body?.label) {

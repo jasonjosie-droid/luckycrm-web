@@ -1,7 +1,7 @@
 // project-cockpit · Phase C bước 10 (2026-08-10) — payload types.
 //
 // 🟥 Payload là hợp đồng SERVER→CLIENT. Không thêm số suy diễn được doanh thu
-// vào type MEMBER; nếu MEMBER null EPC nhưng payload còn Comm là rò cả bảng
+// vào type STAFF; nếu STAFF null EPC nhưng payload còn Comm là rò cả bảng
 // (bài học L-2c).
 //
 // 🟥 Mask ở SERVER trước khi trả — xem mask.ts. Client không được nhận số
@@ -10,7 +10,7 @@
 import type { TimeframeInput, TimeframeRange } from '../dashboard/timeframe';
 import type { DashboardRole } from '../dashboard/types';
 
-/** Vai trò rút gọn (dashboard đã có coerceRole ánh xạ OWNER→FOUNDER…). */
+/** Vai trò rút gọn — K11 (D95): thang 3 bậc + SYSTEM (dashboard coerceRole hợp thức). */
 export type CockpitRole = DashboardRole;
 
 /** Chế độ xem — "project" tổng theo cha, "ref" đào sâu 1 ref của cha đó. */
@@ -31,7 +31,7 @@ export type CockpitScope = {
   range: TimeframeRange;
   role: CockpitRole;
   /**
-   * L-2b · MEMBER = false → mask tại server. Bật lên payload để client biết
+   * L-2b · STAFF = false → mask tại server. Bật lên payload để client biết
    * VÌ SAO các field money của mình là null (không phải bug), không phải để
    * client có quyền mở khoá.
    */
@@ -55,7 +55,7 @@ export type CockpitScope = {
 
 /**
  * Chỉ số tài chính đã rút gọn cho 1 hàng (project HOẶC ref).
- * Field bị mask MEMBER = null (khác 0). 🟥 Consumer phải phân biệt.
+ * Field bị mask STAFF = null (khác 0). 🟥 Consumer phải phân biệt.
  */
 export type CockpitMoneyRow = {
   // Nhóm 1 · chi phí + hoạt động — MỌI vai trò xem được (DATA_CONTRACT §5)
@@ -66,7 +66,7 @@ export type CockpitMoneyRow = {
   // là CẤU PHẦN CHI PHÍ (netCost = Ads + otherCost + adj + fees), cùng bản chất
   // netCostUsd/totalAdsUsd. L-2c nói về DOANH THU và số SUY DIỄN ra doanh thu,
   // KHÔNG phải mọi field mang đơn vị tiền. Mask 2 field này = mask nửa vời (vì
-  // MEMBER thấy netCost + Ads ⇒ suy ra fees+adj) + làm UI khó hiểu. Không mask.
+  // STAFF thấy netCost + Ads ⇒ suy ra fees+adj) + làm UI khó hiểu. Không mask.
   feesTotalUsd: number;                 // VAT + DST + Reg + phí — cấu phần netCost
   adjustmentTotalUsd: number;           // điều chỉnh Google (rebate/promo) — cấu phần netCost
   clicks: number;
@@ -75,7 +75,7 @@ export type CockpitMoneyRow = {
   cpcAdsUsd: number | null;             // Total Ads / Clicks · null khi Clicks=0
   cpcPayUsd: number | null;             // Total Pay / Clicks · null khi Clicks=0
 
-  // Nhóm 2 · doanh thu + suy diễn — MASK cho MEMBER (null)
+  // Nhóm 2 · doanh thu + suy diễn — MASK cho STAFF (null)
   commAccrualUsd: number | null;        // Σ CommissionEntry.grossUsd earnedMonth∈kỳ
   commCashUsd: number | null;           // + status='RECEIVED'
   epcUsd: number | null;                // Comm kỳ / Clicks — chứa Comm
@@ -104,7 +104,7 @@ export type CockpitCidRow = CockpitMoneyRow & {
   currency: string | null;
   computedStatus: string | null;
   status: string | null;
-  /** Login email đã mask cho MEMBER (D17 pattern) — server-side. */
+  /** Login email đã mask cho STAFF (D17 pattern) — server-side. */
   loginEmailMasked: string;
   /**
    * Có nằm ngoài tầng ref hay không (INV-1 vi phạm HOẶC không topAds).

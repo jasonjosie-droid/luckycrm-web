@@ -8,11 +8,13 @@ type Dept = {
   _count: { employees: number };
 };
 
-const ROLES = ['OWNER', 'ADMIN', 'MANAGER', 'MEDIA_BUYER', 'VIEWER'];
+// K11 (V4): danh sách vai dẫn xuất từ role-rank.mjs.
+import { ROLES_LADDER } from '@/lib/role-rank.mjs';
+const ROLES = ROLES_LADDER;
 
 export default function DepartmentsClient({ initial, canWrite }: { initial: Dept[]; canWrite: boolean }) {
   const [departments, setDepartments] = useState(initial);
-  const [form, setForm] = useState({ code: '', name: '', description: '', roleDefault: 'MEDIA_BUYER' });
+  const [form, setForm] = useState({ code: '', name: '', description: '', roleDefault: 'STAFF' });
   const [msg, setMsg] = useState<{ text: string; ok?: boolean } | null>(null);
 
   async function add() {
@@ -24,7 +26,7 @@ export default function DepartmentsClient({ initial, canWrite }: { initial: Dept
     const json = await res.json();
     if (res.ok) {
       setDepartments([...departments, { ...json.department, _count: { employees: 0 } }]);
-      setForm({ code: '', name: '', description: '', roleDefault: 'MEDIA_BUYER' });
+      setForm({ code: '', name: '', description: '', roleDefault: 'STAFF' });
       setMsg({ text: 'Đã tạo', ok: true });
     } else setMsg({ text: json.error || 'Lỗi', ok: false });
   }

@@ -1,5 +1,5 @@
 // K3a-v2 · V1 — Màn quản lý đơn vị (D89 · Currency dùng chung toàn hệ · FOUNDER+).
-// Chỉ FOUNDER+ mới thấy trang này; MEMBER/LEADER dùng qua dropdown ở form nạp topup.
+// Chỉ FOUNDER+ mới thấy trang này; STAFF/LEADER dùng qua dropdown ở form nạp topup.
 
 import Link from 'next/link';
 import { Icon } from '@/components/shell/icons';

@@ -1,10 +1,10 @@
-// Analytics Hub · Phase C · CID Risk (all roles, MEMBER masks loginEmail).
+// Analytics Hub · Phase C · CID Risk (all roles, STAFF masks loginEmail).
 // D3 · flat root Accounts section slug.
 // Data: Prisma direct + visibleAccountsFilter. Header count reuses
 // payload.side.cidRisk length (RULE-9). Row click → /accounts/[cid].
 //
 // FIX-P5 · TrackPageView audit `accounts.cid-risk.view` on mount.
-// FIX-G1 role mask · MEMBER never sees full loginEmail.
+// FIX-G1 role mask · STAFF never sees full loginEmail.
 
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -24,7 +24,7 @@ export const dynamic = 'force-dynamic';
 
 type PgProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-// Local mask (MEMBER only) — mirrors fetch-data.ts::maskEmail w/o pulling the
+// Local mask (STAFF only) — mirrors fetch-data.ts::maskEmail w/o pulling the
 // Dashboard payload helper graph into this route bundle.
 function maskEmailForRole(email: string | null | undefined, isMember: boolean): string {
   if (!email) return '—';

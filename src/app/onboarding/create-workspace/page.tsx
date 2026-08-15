@@ -9,7 +9,7 @@ export default async function CreateWorkspaceOnboardingPage() {
   const session = await requireSession();
   if (!session.isSystem) {
     const founderMembership = await prisma.membership.findFirst({
-      where: { userId: session.sub, role: { in: ['FOUNDER', 'OWNER'] } },
+      where: { userId: session.sub, role: 'FOUNDER' },
       select: { id: true },
     });
     if (!founderMembership) redirect('/limbo');

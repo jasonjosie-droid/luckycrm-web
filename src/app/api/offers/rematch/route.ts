@@ -12,7 +12,7 @@ export const maxDuration = 60;
 // Runs auto-match across all campaigns. Preserves manual matches unless rematchAll.
 // audit-wave-1 F-08: workspaceId derived from session, NEVER from body (was leak).
 export async function POST(req: Request) {
-  const s = await checkApiRole('MANAGER');
+  const s = await checkApiRole('LEADER');
   if (s instanceof Response) return s;
 
   const body = await req.json().catch(() => ({}));

@@ -18,7 +18,7 @@ function parseList(v: string | null): string[] {
 // GET /api/reports/blended-roi
 // Same query params as /summary but always groups by offer.
 export async function GET(req: Request) {
-  const s = await checkApiRole('MEDIA_BUYER');
+  const s = await checkApiRole('STAFF');
   if (s instanceof Response) return s;
 
   const url = new URL(req.url);

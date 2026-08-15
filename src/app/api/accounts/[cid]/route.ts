@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 
 export async function PUT(req: Request, { params }: { params: Promise<{ cid: string }> }) {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'MEMBER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'STAFF')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const { cid } = await params;
   // P-C: reject writes to a CID outside the caller's visibility (cross-workspace IDOR).
   if (!(await isCidVisible(session, cid))) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });

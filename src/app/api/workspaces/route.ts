@@ -22,10 +22,10 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  // Only users with FOUNDER (or legacy OWNER) membership in ANY workspace, or SYSTEM, can create workspaces.
+  // K11 (D95): chỉ FOUNDER (hoặc SYSTEM) tạo được workspace mới — thang 3 bậc.
   if (!session.isSystem) {
     const founderMembership = await prisma.membership.findFirst({
-      where: { userId: session.sub, role: { in: ['FOUNDER', 'OWNER'] } },
+      where: { userId: session.sub, role: 'FOUNDER' },
       select: { id: true },
     });
     if (!founderMembership) {

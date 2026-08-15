@@ -27,7 +27,7 @@ export default async function WorkspacesPage() {
   const founderMembership = isSystem
     ? true
     : Boolean(await prisma.membership.findFirst({
-        where: { userId: session.sub, role: { in: ['FOUNDER', 'OWNER'] } },
+        where: { userId: session.sub, role: 'FOUNDER' },
         select: { id: true },
       }));
 
@@ -36,7 +36,7 @@ export default async function WorkspacesPage() {
       <h1 className="text-2xl font-bold mb-1">Workspaces</h1>
       <p className="muted text-sm mb-4">
         Mỗi workspace là 1 tenant riêng biệt — accounts / projects / employees scoped độc lập.
-        Bạn có thể là <strong>member</strong> nhiều workspace với role khác nhau (FOUNDER / LEADER / MEMBER).
+        Bạn có thể là <strong>member</strong> nhiều workspace với role khác nhau (FOUNDER / LEADER / STAFF).
       </p>
       <WorkspacesClient
         activeId={active?.id || null}

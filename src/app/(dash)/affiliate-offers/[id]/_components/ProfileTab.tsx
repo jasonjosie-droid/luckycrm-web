@@ -146,7 +146,7 @@ export function ProfileTab({ offer, showMoney }: ProfileTabProps) {
                 <input
                   className="lp-input w-full font-mono text-sm"
                   defaultValue=""
-                  placeholder="ẩn với vai trò MEMBER"
+                  placeholder="ẩn với vai trò STAFF"
                   readOnly
                 />
               ) : (

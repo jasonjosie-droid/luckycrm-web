@@ -1,14 +1,14 @@
 // go-live-3f X2a (2026-08-03): PURE registry of per-workspace Founder powers.
 // Zero server imports so this is safe to import in client components / nav data.
 // Absence of a FounderPowerGrant row for (workspaceId, powerKey) = DENY (default OFF).
-// isSystem bypass; LEADER/MEMBER never checked here (their tier caps earlier).
+// K11 (D95): thang 3 bậc — isSystem bypass; LEADER/STAFF never checked here.
 
 export const FOUNDER_POWERS = {
   // Membership management
-  'member.invite.leader':    { label: 'Mời role LEADER', danger: false, group: 'MEMBER' },
-  'member.invite.member':    { label: 'Mời role MEMBER', danger: false, group: 'MEMBER' },
-  'member.remove':           { label: 'Xoá thành viên', danger: true,  group: 'MEMBER' },
-  'member.role.promote':     { label: 'Promote LEADER → FOUNDER', danger: true, group: 'MEMBER' },
+  'member.invite.leader':    { label: 'Mời role LEADER', danger: false, group: 'MEMBERSHIP' },
+  'member.invite.staff':     { label: 'Mời role STAFF', danger: false, group: 'MEMBERSHIP' },
+  'member.remove':           { label: 'Xoá thành viên', danger: true,  group: 'MEMBERSHIP' },
+  'member.role.promote':     { label: 'Promote LEADER → FOUNDER', danger: true, group: 'MEMBERSHIP' },
 
   // Workspace lifecycle
   'workspace.rename':        { label: 'Đổi tên workspace', danger: false, group: 'WORKSPACE' },

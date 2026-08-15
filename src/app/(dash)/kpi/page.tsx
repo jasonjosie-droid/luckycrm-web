@@ -17,7 +17,7 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
   const session = await requireSession();
   const sp = await searchParams;
   const period = sp.period && /^\d{4}-\d{2}$/.test(sp.period) ? sp.period : currentPeriod();
-  const isManager = await hasWsRole(session, 'MANAGER');
+  const isManager = await hasWsRole(session, 'LEADER');
 
   const empFilter = await visibleEmployeesFilter(session);
   const [kpis, employees] = await Promise.all([

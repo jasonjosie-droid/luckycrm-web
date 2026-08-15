@@ -12,7 +12,7 @@
 //   nhưng chưa map) — tổng $13.87 (1.4%) chưa vào dự án nào. Băng đỏ UI phải
 //   nói THÀNH SỐ (Phase D).
 //
-// 🟥 MASK: gọi maskPayload() TRƯỚC khi trả ra ngoài. Nếu quên, MEMBER nhận
+// 🟥 MASK: gọi maskPayload() TRƯỚC khi trả ra ngoài. Nếu quên, STAFF nhận
 // nguyên payload ⇒ rò (bài học L-2c).
 //
 // 🟥 CACHE KEY (bước 14): offerId · refId · timeframe · role · moneyVisible ·
@@ -85,11 +85,11 @@ type Ctx = {
   range: TimeframeRange;
 };
 
+// K11 (D95): thang 3 bậc — dữ liệu prod đã UPDATE qua migration V8; coerceRole
+// giờ chỉ hợp thức 4 giá trị hợp lệ + fallback STAFF cho lạ.
 function coerceRole(raw: string | null): CockpitRole {
-  if (raw === 'SYSTEM' || raw === 'FOUNDER' || raw === 'LEADER' || raw === 'MEMBER') return raw;
-  if (raw === 'OWNER') return 'FOUNDER';
-  if (raw === 'ADMIN' || raw === 'MANAGER') return 'LEADER';
-  return 'MEMBER';
+  if (raw === 'SYSTEM' || raw === 'FOUNDER' || raw === 'LEADER' || raw === 'STAFF') return raw;
+  return 'STAFF';
 }
 
 async function resolveWorkspaceIds(
@@ -123,9 +123,9 @@ async function buildContext(session: Session, opts: CockpitFetchOptions): Promis
 
   const { wsRole } = await getEffectiveRole(session);
   const role = coerceRole(wsRole);
-  // L-2b · MEMBER = false → mask money. L-3 sẽ đổi predicate sang
+  // L-2b · STAFF = false → mask money. L-3 sẽ đổi predicate sang
   // hasGrant(session, 'money.profit.view') — thay đúng 1 dòng ở đây.
-  const moneyVisible = role !== 'MEMBER';
+  const moneyVisible = role !== 'STAFF';
   const viewMode = await getViewMode(session);
   const workspaceIds = await resolveWorkspaceIds(session, viewMode, activeWs);
   const accountsFilter = await visibleAccountsFilter(session);
@@ -481,7 +481,7 @@ function aggregateAccounts(
     cashPLUsd: derived.cashPLUsd,
     unpaidUsd: derived.unpaidUsd,
     // 🟥 W18 fix (2026-08-11) — phơi 2 cấu phần chi phí ra payload để UI hiện
-    // số THẬT thay biểu thức tự chế. Cùng maskPayload/MEMBER_MASKED_KEYS — xem
+    // số THẬT thay biểu thức tự chế. Cùng maskPayload/STAFF_MASKED_KEYS — xem
     // mask.ts + types.ts nhóm 3.
     feesTotalUsd,
     adjustmentTotalUsd,
@@ -563,7 +563,7 @@ async function assemble(ctx: Ctx): Promise<CockpitPayload> {
       status: a.status,
       loginEmailMasked: maskLoginEmail(
         a.loginEmail?.loginEmail ?? null,
-        ctx.role === 'MEMBER',
+        ctx.role === 'STAFF',
       ),
       unresolvedRef: a.affiliateOfferId == null,
       ...money,
@@ -613,7 +613,7 @@ async function assemble(ctx: Ctx): Promise<CockpitPayload> {
   };
 
   // 🟥 MASK ở đây — sau khi build đầy đủ, trước khi cache/return. Nếu bỏ qua,
-  // MEMBER nhận nguyên payload ⇒ tái tạo doanh thu bằng phép toán.
+  // STAFF nhận nguyên payload ⇒ tái tạo doanh thu bằng phép toán.
   return maskPayload(payload);
 }
 
@@ -675,7 +675,7 @@ async function buildSummaryScope(session: Session): Promise<{
   const activeWs = active?.id ?? null;
   const { wsRole } = await getEffectiveRole(session);
   const role = coerceRole(wsRole);
-  const moneyVisible = role !== 'MEMBER';
+  const moneyVisible = role !== 'STAFF';
   const viewMode = await getViewMode(session);
   const workspaceIds = await resolveWorkspaceIds(session, viewMode, activeWs);
   const accountsFilter = await visibleAccountsFilter(session);
@@ -724,7 +724,7 @@ async function fetchWorkspaceSummaryUncached(scope: {
     unresolvedUsd: inv1.unresolvedUsd,
   };
 
-  // Mask cột doanh thu cho MEMBER (L-2c) — cùng luật với cockpit, ở đây
+  // Mask cột doanh thu cho STAFF (L-2c) — cùng luật với cockpit, ở đây
   // mask thủ công vì WorkspaceSummary không đi qua maskPayload.
   if (!scope.moneyVisible) {
     return {

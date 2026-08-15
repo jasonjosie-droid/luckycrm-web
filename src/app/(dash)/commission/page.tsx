@@ -7,12 +7,12 @@ import CommissionClient from './CommissionClient';
 export const dynamic = 'force-dynamic';
 
 export default async function CommissionPage() {
-  const session = await requireRole('MEDIA_BUYER');
+  const session = await requireRole('STAFF');
 
   // L-4 MED-1 (2026-08-05) · Manual entry form is LEADER+ only (server enforces
   // 403 at /api/commission/manual). Compute here and pass down so non-LEADER
   // simply doesn't see the section — cleaner than showing a form that always
-  // 403s on submit. XLSX/Sheets sync remain MEDIA_BUYER-visible.
+  // 403s on submit. XLSX/Sheets sync remain STAFF-visible.
   const { wsRole } = await getEffectiveRole(session);
   const canManualEntry = session.isSystem || (!!wsRole && hasAtLeast(wsRole, 'LEADER'));
   // K3b V3 · D85 · Bulk-sell (tick N dòng → điền tỷ giá + ngày bán) = FOUNDER+.

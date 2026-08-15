@@ -1,26 +1,26 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/db';
-import { requireRole, ROLES, isOwner , hasWsRole } from '@/lib/auth';
+import { requireRole, ROLES, hasWsRole } from '@/lib/auth';
 import { readWorkspaceCookie } from '@/lib/workspace';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireRole('ADMIN');
+  const session = await requireRole('FOUNDER');
   const { id } = await params;
   const userId = Number(id);
   const body = await req.json().catch(() => ({}));
   const target = await prisma.user.findUnique({ where: { id: userId } });
   if (!target) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   // audit-wave-1 F-09: SYSTEM identity user (isSystem=true) chỉ SYSTEM caller
-  // được sửa. Bảo vệ Khoa khỏi ADMIN takeover qua PATCH passwordHash.
+  // được sửa. Bảo vệ Mastermind khỏi FOUNDER takeover qua PATCH passwordHash.
   if (target.isSystem && !session.isSystem) {
     return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   }
-  if (target.role === 'OWNER' && !await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'cannot-modify-owner' }, { status: 403 });
-  // F-09: cross-workspace ADMIN không được sửa user ngoài membership set của mình.
+  if (target.role === 'FOUNDER' && !await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'cannot-modify-founder' }, { status: 403 });
+  // F-09: cross-workspace FOUNDER không được sửa user ngoài membership set của mình.
   // SYSTEM bypass. Verify target có Membership ở active workspace.
   if (!session.isSystem) {
     const activeWs = await readWorkspaceCookie();
@@ -54,7 +54,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   if (body.status !== undefined) data.status = body.status;
   if (body.role !== undefined) {
     if (!ROLES.includes(body.role)) return NextResponse.json({ ok: false, error: 'bad-role' }, { status: 400 });
-    if (body.role === 'OWNER' && !await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'only-owner-promotes-to-owner' }, { status: 403 });
+    if (body.role === 'FOUNDER' && !await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'only-founder-promotes-to-founder' }, { status: 403 });
     data.role = body.role;
   }
   if (body.password !== undefined) {
@@ -67,7 +67,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireRole('ADMIN');
+  const session = await requireRole('FOUNDER');
   const { id } = await params;
   const userId = Number(id);
   const target = await prisma.user.findUnique({ where: { id: userId } });
@@ -76,7 +76,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   if (target.isSystem && !session.isSystem) {
     return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   }
-  if (target.role === 'OWNER') return NextResponse.json({ ok: false, error: 'cannot-delete-owner' }, { status: 403 });
+  if (target.role === 'FOUNDER') return NextResponse.json({ ok: false, error: 'cannot-delete-founder' }, { status: 403 });
   if (target.id === session.sub) return NextResponse.json({ ok: false, error: 'cannot-delete-self' }, { status: 400 });
   // F-09: cross-workspace guard.
   if (!session.isSystem) {

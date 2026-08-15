@@ -1,4 +1,4 @@
-// GET  /api/proxy-pool                — list (view: SYSTEM+OWNER only per approval)
+// GET  /api/proxy-pool                — list (view: SYSTEM+FOUNDER only per approval)
 // POST /api/proxy-pool                — add single {url, label} OR bulk {lines: string[]}
 // PATCH /api/proxy-pool                — toggle {id, active}
 // DELETE /api/proxy-pool?id=xxx       — remove
@@ -14,8 +14,8 @@ async function requireAdmin(): Promise<Response | { sub: number }> {
   const s = await getSession();
   if (!s) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
   const isSystem = s.isSystem;
-  if (!isSystem && !await hasWsRole(s, 'OWNER')) {
-    return NextResponse.json({ ok: false, error: 'forbidden', need: 'SYSTEM|OWNER' }, { status: 403 });
+  if (!isSystem && !await hasWsRole(s, 'FOUNDER')) {
+    return NextResponse.json({ ok: false, error: 'forbidden', need: 'SYSTEM|FOUNDER' }, { status: 403 });
   }
   return { sub: s.sub };
 }

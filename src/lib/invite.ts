@@ -11,7 +11,8 @@ export function generateInviteCode(len = 24): string {
 
 export const INVITE_DEFAULT_TTL_DAYS = 14;
 export const INVITE_MAX_TTL_DAYS = 90;
-export const INVITE_ALLOWED_ROLES = ['FOUNDER', 'LEADER', 'MEMBER'] as const;
+// K11 (D95): thang 3 bậc — thang mở đủ.
+export const INVITE_ALLOWED_ROLES = ['FOUNDER', 'LEADER', 'STAFF'] as const;
 export type InviteRole = (typeof INVITE_ALLOWED_ROLES)[number];
 
 export function isValidInviteRole(role: unknown): role is InviteRole {

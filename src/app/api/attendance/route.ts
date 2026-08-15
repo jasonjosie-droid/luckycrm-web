@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   const month = searchParams.get('month') || new Date().toISOString().slice(0, 7);
   const employeeParam = searchParams.get('employee');
 
-  const isMgr = await hasWsRole(session, 'MANAGER');
+  const isMgr = await hasWsRole(session, 'LEADER');
   const employeeId = isMgr
     ? (employeeParam ? Number(employeeParam) : undefined)
     : (await getActiveEmployeeId(session) ?? -1);
@@ -23,7 +23,7 @@ export async function GET(req: Request) {
   const start = `${month}-01`;
   const end = `${month}-32`;
 
-  // audit-wave-1 F-04: scope by workspace via employee.workspace (MANAGER path
+  // audit-wave-1 F-04: scope by workspace via employee.workspace (LEADER path
   // previously trusted untrusted employeeId param).
   const empFilter = await visibleEmployeesFilter(session);
   const records = await prisma.attendanceRecord.findMany({
@@ -42,7 +42,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'MANAGER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'LEADER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   const { employeeId, date, status, hoursWorked, note } = body || {};
   if (!employeeId || !date) return NextResponse.json({ ok: false, error: 'missing' }, { status: 400 });

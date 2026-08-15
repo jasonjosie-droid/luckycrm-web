@@ -1,7 +1,7 @@
 // Dashboard v1 Phase B · main aggregator (PLAN §6.B.1).
 // Reveal-aware (RULE-1) · viewmode-aware (RULE-4) · membership-gated (RULE-12)
 // · cached with per-user tag (RULE-8 · F4) · timeframe TZ VN (RULE-11)
-// · per-query timeout wrapper (patch P15) · MEMBER v1 scope (D17).
+// · per-query timeout wrapper (patch P15) · STAFF v1 scope (D17).
 //
 // All aggregate compute stays server-side (RULE-9). USD frozen (RULE-2) —
 // dashboard reads `*Usd` fields, never fetches Wise live.
@@ -66,7 +66,7 @@ import type {
 
 export class MembershipInactiveError extends Error {
   constructor() {
-    super('MEMBERSHIP_INACTIVE');
+    super('STAFFSHIP_INACTIVE');
     this.name = 'MembershipInactiveError';
   }
 }
@@ -81,8 +81,8 @@ type Ctx = {
   userId: number;         // session.sub — needed for cache key + audit
   role: DashboardRole;
   // L-2b · money-visibility predicate resolved outside cache boundary from role.
-  // MEMBER = false; SYSTEM/FOUNDER/LEADER = true. Cache key incorporates this so
-  // MEMBER and LEADER cannot cross-hit each other's cache entry (defense in depth —
+  // STAFF = false; SYSTEM/FOUNDER/LEADER = true. Cache key incorporates this so
+  // STAFF and LEADER cannot cross-hit each other's cache entry (defense in depth —
   // `role` already varies by DashboardRole, but keeping mv explicit makes L-3's
   // grant migration a one-line predicate change without cache-key surgery).
   moneyVisible: boolean;
@@ -106,11 +106,11 @@ type Ctx = {
   tpMode: TopProjectsMode;
 };
 
+// K11 (D95): thang 3 bậc — dữ liệu prod đã UPDATE qua migration V8; coerceRole
+// giờ chỉ hợp thức 4 giá trị hợp lệ + fallback STAFF cho lạ.
 function coerceRole(raw: string | null): DashboardRole {
-  if (raw === 'SYSTEM' || raw === 'FOUNDER' || raw === 'LEADER' || raw === 'MEMBER') return raw;
-  if (raw === 'OWNER') return 'FOUNDER';
-  if (raw === 'ADMIN' || raw === 'MANAGER') return 'LEADER';
-  return 'MEMBER';
+  if (raw === 'SYSTEM' || raw === 'FOUNDER' || raw === 'LEADER' || raw === 'STAFF') return raw;
+  return 'STAFF';
 }
 
 async function resolveWorkspaceIds(session: Session, viewMode: ViewMode, activeWs: number | null): Promise<number[]> {
@@ -152,10 +152,10 @@ async function buildContext(
 
   const { wsRole } = await getEffectiveRole(session);
   const role = coerceRole(wsRole);
-  // L-2b · money-visibility predicate. MEMBER hides revenue/profit at the
+  // L-2b · money-visibility predicate. STAFF hides revenue/profit at the
   // data layer (page + API both consume this payload). L-3 will replace this
   // with hasGrant(session,'money.profit.view') — single-line change here.
-  const moneyVisible = role !== 'MEMBER';
+  const moneyVisible = role !== 'STAFF';
   const viewMode = await getViewMode(session);
   const workspaceIds = await resolveWorkspaceIds(session, viewMode, activeWs);
 
@@ -188,7 +188,7 @@ function buildCacheKey(ctx: Ctx): string[] {
     'c6',
     `u${ctx.userId}`,
     `r${ctx.role}`,
-    `mv${ctx.moneyVisible ? 1 : 0}`, // L-2b · isolate MEMBER vs LEADER cache buckets
+    `mv${ctx.moneyVisible ? 1 : 0}`, // L-2b · isolate STAFF vs LEADER cache buckets
     `w${ctx.activeWs ?? 0}`,
     `vm${ctx.viewMode}`,
     // Custom range dùng key `tfC:<from>_<to>` (bounded ≤ 366×366 buckets/user);
@@ -397,8 +397,8 @@ async function querySideTasks(ctx: Ctx) {
 
 function maskEmail(email: string | null | undefined, role: DashboardRole): string {
   if (!email) return '';
-  if (role !== 'MEMBER') return email;
-  // D17 · MEMBER sees loginEmail masked (`s*****01@gmail.com`)
+  if (role !== 'STAFF') return email;
+  // D17 · STAFF sees loginEmail masked (`s*****01@gmail.com`)
   const [local, domain] = email.split('@');
   if (!domain) return '••••••';
   const head = local.slice(0, 1);
@@ -838,7 +838,7 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
 }
 
 async function queryStrategyMatrix(ctx: Ctx): Promise<StrategyMatrixBlock> {
-  if (ctx.role === 'MEMBER') return null; // D17
+  if (ctx.role === 'STAFF') return null; // D17
 
   const startYmd = ymdVN(new Date(ctx.range.from));
   const endYmd = ymdVN(new Date(ctx.range.to));
@@ -1154,12 +1154,12 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     )
     : ctx.viewMode === 'all' ? 'All workspaces' : '';
 
-  // L-2b + L-2c · money-visibility mask. When caller lacks visibility (MEMBER),
+  // L-2b + L-2c · money-visibility mask. When caller lacks visibility (STAFF),
   // every revenue/profit signal — including SEMANTIC leaks (sum / diff / ratio
-  // / delta of things the MEMBER may see) — is nulled BEFORE return so both
+  // / delta of things the STAFF may see) — is nulled BEFORE return so both
   // /dashboard and /api/dashboard/v1 consumers receive the masked shape.
   // Cache key discriminates by moneyVisible (buildCacheKey) so LEADER and
-  // MEMBER never cross-hit. See §2 rule 11: name-grep alone misses these.
+  // STAFF never cross-hit. See §2 rule 11: name-grep alone misses these.
   const mv = ctx.moneyVisible;
   const w6_commissionUsd: number | null = mv ? commissionUsd : null;
   const w6_roi1Avg: number | null = mv ? roi1Avg : null;                    // L-2c · ratio → commission via totalPay
@@ -1204,14 +1204,14 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     ...topProjects,
     rows: topProjects.rows.map((r) => ({
       // 🟥 L-2c · LUẬT: mọi field DOANH THU trên TopProjectRow phải null ở nhánh
-      // MEMBER (payload không được suy diễn được commission qua bất kỳ ±×÷ nào).
+      // STAFF (payload không được suy diễn được commission qua bất kỳ ±×÷ nào).
       // Field mới doanh thu → THÊM VÀO ĐÂY. Guard test/`topprojects-mask-guard`
       // đọc TopProjectRow source-truth + so với dòng này; thiếu = ĐỎ.
       //
       // Cash (commissionUsd = RECEIVED) và Accrual (commissionAccrualUsd =
       // RECEIVED+APPROVED+PENDING) đều là doanh thu; accrual ⊇ cash ⇒ lộ accrual
       // = lộ cash lower-bound. roi1/pnlUsd suy ra được commAccrual từ totalAdsUsd
-      // MEMBER thấy → cùng nhóm mask (L-2c "derivable pair").
+      // STAFF thấy → cùng nhóm mask (L-2c "derivable pair").
       ...r,
       commissionUsd: null,
       commissionAccrualUsd: null,

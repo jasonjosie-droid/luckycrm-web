@@ -16,7 +16,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
   const session = await requireSession();
   const sp = await searchParams;
   const month = sp.month && /^\d{4}-\d{2}$/.test(sp.month) ? sp.month : currentMonth();
-  const isManager = await hasWsRole(session, 'MANAGER');
+  const isManager = await hasWsRole(session, 'LEADER');
 
   const today = new Date().toISOString().slice(0, 10);
   const myEmployeeId = await getActiveEmployeeId(session);

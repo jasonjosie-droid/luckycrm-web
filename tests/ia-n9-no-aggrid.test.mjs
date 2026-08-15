@@ -146,7 +146,7 @@ const MAIL_LABELS = {
   'hello_': 1,
   'Progress': 1,
   'NOTE': 1,
-  'Label Owner': 1,
+  'Label Founder': 1,
   'Label Leader': 1,
   'Label Staff': 1,
   'Label Dept': 1,

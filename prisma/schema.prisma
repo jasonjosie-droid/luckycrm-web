@@ -75,7 +75,12 @@ model Membership {
   userId      Int
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   workspaceId Int
-  role        String    @default("MEMBER")
+  // K11 (D93·D95): thang 3 bậc STAFF < LEADER < FOUNDER (SYSTEM là trạng thái, không lưu).
+  role        String    @default("STAFF")
+  // K11 (D95): chức vụ per-membership — Leader/Media Buyer ở nhóm A, Leader/Accountant
+  // ở nhóm B là hợp lệ. Nullable — không bắt buộc. Nguồn: Taxonomy kind='JOB_TITLE'.
+  jobTitleId  Int?
+  jobTitle    Taxonomy? @relation("MembershipJobTitle", fields: [jobTitleId], references: [id])
   canViewTeam Boolean   @default(false)
   invitedBy   Int?
   isDefault   Boolean   @default(false)
@@ -83,6 +88,7 @@ model Membership {
 
   @@unique([userId, workspaceId])
   @@index([workspaceId])
+  @@index([jobTitleId])
 }
 
 model User {
@@ -90,7 +96,8 @@ model User {
   email              String                   @unique
   passwordHash       String
   name               String
-  role               String                   @default("MEMBER")
+  // K11 (D95): thang 3 bậc — mặc định STAFF, đăng ký mới không tự có quyền cao.
+  role               String                   @default("STAFF")
   emailVerified      Boolean                  @default(false)
   isSystem           Boolean                  @default(false) @map("isMastermind")
   systemRoleActive   Boolean                  @default(false)
@@ -144,7 +151,8 @@ model Invite {
   code        String    @id
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   workspaceId Int
-  invitedRole String    @default("MEMBER")
+  // K11 (D95): mặc định STAFF cho mã mời — thang 3 bậc.
+  invitedRole String    @default("STAFF")
   invitedById Int
   invitedBy   User      @relation("InviteCreator", fields: [invitedById], references: [id])
   maxUses     Int       @default(1)
@@ -187,7 +195,8 @@ model Department {
   name            String
   code            String
   description     String?
-  roleDefault     String                   @default("MEDIA_BUYER")
+  // K11 (D95): mặc định STAFF; chức vụ Media Buyer lưu ở Membership.jobTitleId.
+  roleDefault     String                   @default("STAFF")
   status          String                   @default("ACTIVE")
   createdAt       DateTime                 @default(now())
   updatedAt       DateTime                 @updatedAt
@@ -213,7 +222,8 @@ model Employee {
   email                   String?
   phone                   String?
   telegramUserId          String?
-  role                    String             @default("MEDIA_BUYER")
+  // K11 (D95): Employee.role = thang 3 bậc; chức vụ "Media Buyer" lưu ở Membership.jobTitleId.
+  role                    String             @default("STAFF")
   status                  String             @default("ACTIVE")
   startDate               DateTime?
   salaryType              String             @default("MONTHLY")
@@ -1541,13 +1551,16 @@ model CampaignTopup {
 model Taxonomy {
   id          Int      @id @default(autoincrement())
   workspaceId Int? // null = global (dùng chung mọi workspace); có giá trị = per-tenant
-  kind        String   @db.VarChar(32) // 'ACCOUNT_TYPE' | (K7a: NICHE_MAJOR · NICHE_MINOR · STAGE · …)
+  kind        String   @db.VarChar(32) // 'ACCOUNT_TYPE' | 'JOB_TITLE' (K11) | (K7a: NICHE_MAJOR · NICHE_MINOR · STAGE · …)
   value       String
   parentValue String? // 2-bậc cho K7a (Ngách Nhỏ, Tiêu chí — theo nhánh cha)
   order       Int      @default(100)
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  // K11 (D95): back-relation cho Membership.jobTitleId — chức vụ áp mọi bậc.
+  memberships Membership[] @relation("MembershipJobTitle")
 
   @@index([kind, active, order])
   @@index([workspaceId, kind])
@@ -1651,7 +1664,9 @@ model MailResourceAssignment {
   user           User?        @relation("MailAssignUser", fields: [userId], references: [id], onDelete: Cascade)
   departmentId   Int?
   department     Department?  @relation("MailAssignDept", fields: [departmentId], references: [id], onDelete: Cascade)
-  assignedRole   String // 'OWNER' | 'LEADER' | 'STAFF' | 'DEPT'
+  // K11 (D95 · V7): nhãn assignment — không phải thang bậc quyền.
+  // 3 nhãn (chủ/cấp trên/nhân viên) đồng bộ tên với thang mới, cộng DEPT (chiều khác).
+  assignedRole   String // 'FOUNDER' | 'LEADER' | 'STAFF' | 'DEPT'
   assignedBy     Int?
   assignedAt     DateTime     @default(now())
 

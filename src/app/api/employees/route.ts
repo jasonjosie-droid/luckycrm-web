@@ -21,7 +21,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'MANAGER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'LEADER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   const { name, email, phone, telegramUserId, role, status, note, salaryType, baseSalary, hourlyRate, currency, departmentId } = body || {};
   if (!name) return NextResponse.json({ ok: false, error: 'name-required' }, { status: 400 });
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
       data: {
         workspaceId,
         name, email: email || null, phone: phone || null, telegramUserId: telegramUserId || null,
-        role: role || 'MEDIA_BUYER', status: status || 'ACTIVE', note: note || null,
+        role: role || 'STAFF', status: status || 'ACTIVE', note: note || null,
         salaryType: salaryType || 'MONTHLY',
         baseSalary: Number(baseSalary) || 0,
         hourlyRate: Number(hourlyRate) || 0,

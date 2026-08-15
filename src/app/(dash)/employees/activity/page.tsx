@@ -1,6 +1,6 @@
 // Analytics Hub · Phase C · Employees · Activity (D25 nested route).
 // Union feed AuditLog + SyncLog · scoped by workspace membership +
-// visible CID (SyncLog). FIX-F10 · MEMBER masks actor name (except self).
+// visible CID (SyncLog). FIX-F10 · STAFF masks actor name (except self).
 // FIX-G2 · deleted actor → "Người dùng đã xoá" placeholder.
 //
 // DATA_CONTRACT §7.8 · sort by `at` DESC, paginate 25/50/100.
@@ -139,7 +139,7 @@ export default async function EmployeesActivityPage({ searchParams }: PgProps) {
         <p className="muted text-sm">
           Nhật ký hành động (audit) + sync log gần đây.
           {isMember && (
-            <span> Bạn đang xem ở vai trò MEMBER — tên đồng nghiệp được ẩn.</span>
+            <span> Bạn đang xem ở vai trò STAFF — tên đồng nghiệp được ẩn.</span>
           )}
         </p>
       </div>

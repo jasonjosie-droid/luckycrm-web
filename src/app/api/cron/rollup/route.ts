@@ -88,7 +88,7 @@ export async function POST(req: Request) {
 // GET — manual trigger for admin (auth via session). Same input shape as POST.
 export async function GET(req: Request) {
   const { checkApiRole } = await import('@/lib/auth');
-  const s = await checkApiRole('ADMIN');
+  const s = await checkApiRole('FOUNDER');
   if (s instanceof Response) return s;
 
   const input = parseInput(req);

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
+import { requireSession, hasWsRole } from '@/lib/auth';
 import { visibleAccountsFilter, visibleEmployeesFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { computeAccountStatus } from '@/lib/cid';
@@ -13,12 +13,12 @@ type Action = typeof ACTIONS[number];
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'MEMBER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'STAFF')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   const { cids, action, value } = body as { cids?: string[]; action?: Action; value?: unknown };
   if (!Array.isArray(cids) || cids.length === 0) return NextResponse.json({ ok: false, error: 'no-cids' }, { status: 400 });
   if (!action || !ACTIONS.includes(action)) return NextResponse.json({ ok: false, error: 'bad-action' }, { status: 400 });
-  if (action === 'delete' && !await hasWsRole(session, 'ADMIN')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (action === 'delete' && !await hasWsRole(session, 'LEADER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
 
   const baseWhere = await visibleAccountsFilter(session);
   const visibleCids = await prisma.googleAdsAccount.findMany({

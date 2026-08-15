@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic';
 // POST /api/offers  — create offer (chỉ landingDomain bắt buộc; offerName mặc định = domain)
 //
 // RBAC-3 default (PLAN-IA §6.2 · chờ Jason chốt): FOUNDER/LEADER cho POST;
-// MEMBER GET được nhưng mask cột tiền server-side (maskOfferForMember).
+// STAFF GET được nhưng mask cột tiền server-side (maskOfferForMember).
 
 // ─── GET · list ─────────────────────────────────────────────────────────
 //

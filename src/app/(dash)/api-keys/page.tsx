@@ -6,7 +6,7 @@ import ApiKeysClient from './ApiKeysClient';
 export const dynamic = 'force-dynamic';
 
 export default async function ApiKeysPage() {
-  const session = await requireRole('ADMIN');
+  const session = await requireRole('FOUNDER');
   // P-B.3 fix: explicit workspace filter (no ALS dependency). Was fully unscoped.
   const ws = await scopeWorkspaceId(session);
   const keys = await prisma.apiKey.findMany({

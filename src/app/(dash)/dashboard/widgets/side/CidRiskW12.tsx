@@ -2,7 +2,7 @@
 
 // W12 · CID Risk list. Only widget that uses useCurrencyMode swap: balance
 // display flips between native (VND ₫120K) and USD ($5.20 frozen). Login
-// email already masked by Phase B for MEMBER role — client renders as-is.
+// email already masked by Phase B for STAFF role — client renders as-is.
 
 import { useCurrencyMode } from '@/lib/currency-mode';
 import type { CidRiskRow } from '@/lib/dashboard/types';

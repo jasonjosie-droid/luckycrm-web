@@ -254,8 +254,8 @@ export default function FundWorkspace({
   const [showContribForm, setShowContribForm] = useState(false);
 
   // K3a-v2-HOTFIX-2 · V-H2-1: `canWrite` đến từ PROP (page.tsx tính qua `TREASURY_WRITE`).
-  // XOÁ mảng `['SYSTEM','OWNER','ADMIN','MANAGER','LEADER']` cũ ở đây — danh sách TRƯỚC P8
-  // (auth.ts:28 role migration OWNER→FOUNDER, ADMIN/MANAGER→LEADER). FOUNDER bị KHOÁ ẩn
+  // K11 (D95): thang 3 bậc — canWrite dùng TREASURY_WRITE (khai một chỗ) qua server,
+  // không chép mảng tên vai. Hotfix K3a-hotfix2 (b692d43) đã gỡ mảng vai cũ. FOUNDER bị KHOÁ ẩn
   // hoàn toàn 4 nút + 2 nút bảng. Guard hẹp (nhóm k) chặn tái phát bằng chính bản chép cứng đó.
 
   const contribSort = useSort();

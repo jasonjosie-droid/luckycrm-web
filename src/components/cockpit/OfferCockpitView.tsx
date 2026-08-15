@@ -15,7 +15,7 @@
 
 import { redirect } from 'next/navigation';
 import type { Session } from '@/lib/auth';
-import { getEffectiveRole } from '@/lib/auth';
+import { getEffectiveRole, hasAtLeast } from '@/lib/auth';
 import { visibleAccountsFilter } from '@/lib/access';
 import { prisma } from '@/lib/db';
 import { fetchCockpitData, MembershipInactiveError } from '@/lib/cockpit/fetch-data';
@@ -108,7 +108,8 @@ export async function OfferCockpitView({
   const accountIds = accs.map((a) => a.id);
 
   const { wsRole } = await getEffectiveRole(session);
-  const canSeeTeam = wsRole === 'SYSTEM' || wsRole === 'FOUNDER' || wsRole === 'OWNER' || wsRole === 'LEADER' || wsRole === 'ADMIN' || wsRole === 'MANAGER';
+  // K11 (D95): dẫn xuất từ thang — LEADER+ (SYSTEM bypass) mới thấy team panel.
+  const canSeeTeam = !!session.isSystem || wsRole === 'SYSTEM' || hasAtLeast(wsRole ?? '', 'LEADER');
 
   const refIdsForData = isRefView ? [(header as import('@/lib/cockpit/types').CockpitRefRow).refId] : (refs?.map((r) => r.refId) ?? []);
   const offerIdsForComm = [offerId, ...refIdsForData];
@@ -299,7 +300,7 @@ export async function OfferCockpitView({
           sub={
             totalCommAccrual != null && totalCommCash != null
               ? <>đã nhận <b>{fmtUsd(totalCommCash)}</b> · chờ <b>{fmtUsd(totalCommAccrual - totalCommCash)}</b></>
-              : 'MEMBER · ẩn theo phân quyền'
+              : 'STAFF · ẩn theo phân quyền'
           }
           splits={[
             <span key="epc">EPC {header.epcUsd != null ? fmtUsd(header.epcUsd) : '—'}</span>,
@@ -311,7 +312,7 @@ export async function OfferCockpitView({
           tone={pnlTone}
           label={<span className="inline-flex items-center gap-1"><Icon name="trending_down" size={14} /> Lãi ròng · dồn tích</span>}
           value={accrualPL != null ? fmtUsd(accrualPL) : '—'}
-          sub={cashPL != null ? <>tiền mặt <b>{fmtUsd(cashPL)}</b></> : 'MEMBER · ẩn'}
+          sub={cashPL != null ? <>tiền mặt <b>{fmtUsd(cashPL)}</b></> : 'STAFF · ẩn'}
           splits={[
             <span key="roi-a">ROI dồn {fmtRoi(header.roiAccrual)}</span>,
             <span key="roi-c">ROI cash {fmtRoi(header.roiCash)}</span>,

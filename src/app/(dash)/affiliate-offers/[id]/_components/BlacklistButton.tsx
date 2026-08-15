@@ -3,7 +3,7 @@
 // IA/N4a (2026-08-14) · Nút "Đưa vào blacklist" / "Bỏ blacklist" trên trang
 // chi tiết offer. Confirm + reason input inline (không dựng modal riêng).
 //
-// Gate: chỉ LEADER+ (canWrite = showMoney trong page.tsx). MEMBER không thấy nút.
+// Gate: chỉ LEADER+ (canWrite = showMoney trong page.tsx). STAFF không thấy nút.
 // PATCH `/api/offers/[id]` với `{ status: 'BLACKLISTED', reason }` (V1 API).
 
 import { useState, useTransition } from 'react';

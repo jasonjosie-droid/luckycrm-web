@@ -12,7 +12,9 @@ export type SearchPage = {
   label: string;
   href: string;
   hint: string;
-  role?: 'ADMIN';        // lib/search.ts filter role === 'ADMIN' khi !isAdmin
+  // K11 (D95): thang mới — trang System-only gán 'LEADER' để search filter khi caller
+  // không đủ LEADER (nav-data.ts SECTIONS[6].adminOnly = true ⇒ LEADER+ mới thấy).
+  role?: 'LEADER';
 };
 
 export const PAGES: SearchPage[] = [
@@ -53,23 +55,23 @@ export const PAGES: SearchPage[] = [
   { label: 'Gamification', href: '/gamification', hint: 'gamification badge xp level leaderboard' },
   { label: 'Departments', href: '/departments', hint: 'departments phòng ban bộ phận role default' },
 
-  // System (18) — nav-data.ts SECTIONS[6].adminOnly = true ⇒ role: 'ADMIN'
-  { label: 'Users', href: '/users', hint: 'users user account đăng nhập role', role: 'ADMIN' },
-  { label: 'Workspaces', href: '/workspaces', hint: 'workspaces workspace tenant multi', role: 'ADMIN' },
-  { label: 'Feature Access', href: '/settings/feature-access', hint: 'feature access grant entitlement', role: 'ADMIN' },
-  { label: 'Audit Log', href: '/audit-log', hint: 'audit log lịch sử hoạt động', role: 'ADMIN' },
-  { label: 'API Keys', href: '/api-keys', hint: 'api keys token integration', role: 'ADMIN' },
-  { label: 'Webhooks', href: '/webhooks', hint: 'webhooks outgoing hook', role: 'ADMIN' },
-  { label: 'Backups', href: '/backups', hint: 'backups backup restore', role: 'ADMIN' },
-  { label: 'Notifications', href: '/notifications', hint: 'notifications thông báo', role: 'ADMIN' },
-  { label: 'Settings', href: '/settings', hint: 'settings cấu hình hub', role: 'ADMIN' },
-  { label: 'Extension Guide', href: '/extension-guide', hint: 'extension guide cài đặt lucky player', role: 'ADMIN' },
-  { label: 'Telegram', href: '/telegram', hint: 'telegram bot config test', role: 'ADMIN' },
-  { label: 'Crawler Tokens', href: '/settings/crawler-tokens', hint: 'crawler tokens key vpn', role: 'ADMIN' },
-  { label: 'Security', href: '/security', hint: 'security bảo mật totp two-factor 2fa', role: 'ADMIN' },
-  { label: 'Devices', href: '/devices', hint: 'devices device extension command channel', role: 'ADMIN' },
-  { label: 'Founder Powers', href: '/settings/founder-powers', hint: 'founder powers admin panel', role: 'ADMIN' },
-  { label: 'Pandora', href: '/settings/pandora', hint: 'pandora inventory backlog', role: 'ADMIN' },
-  { label: 'Debug Playbook', href: '/settings/debug-playbook', hint: 'debug playbook fix upgrade panel', role: 'ADMIN' },
-  { label: 'Money Guide', href: '/help/money', hint: 'help money billing canon explain guide', role: 'ADMIN' },
+  // System (18) — nav-data.ts SECTIONS[6].adminOnly = true ⇒ role: 'LEADER'
+  { label: 'Users', href: '/users', hint: 'users user account đăng nhập role', role: 'LEADER' },
+  { label: 'Workspaces', href: '/workspaces', hint: 'workspaces workspace tenant multi', role: 'LEADER' },
+  { label: 'Feature Access', href: '/settings/feature-access', hint: 'feature access grant entitlement', role: 'LEADER' },
+  { label: 'Audit Log', href: '/audit-log', hint: 'audit log lịch sử hoạt động', role: 'LEADER' },
+  { label: 'API Keys', href: '/api-keys', hint: 'api keys token integration', role: 'LEADER' },
+  { label: 'Webhooks', href: '/webhooks', hint: 'webhooks outgoing hook', role: 'LEADER' },
+  { label: 'Backups', href: '/backups', hint: 'backups backup restore', role: 'LEADER' },
+  { label: 'Notifications', href: '/notifications', hint: 'notifications thông báo', role: 'LEADER' },
+  { label: 'Settings', href: '/settings', hint: 'settings cấu hình hub', role: 'LEADER' },
+  { label: 'Extension Guide', href: '/extension-guide', hint: 'extension guide cài đặt lucky player', role: 'LEADER' },
+  { label: 'Telegram', href: '/telegram', hint: 'telegram bot config test', role: 'LEADER' },
+  { label: 'Crawler Tokens', href: '/settings/crawler-tokens', hint: 'crawler tokens key vpn', role: 'LEADER' },
+  { label: 'Security', href: '/security', hint: 'security bảo mật totp two-factor 2fa', role: 'LEADER' },
+  { label: 'Devices', href: '/devices', hint: 'devices device extension command channel', role: 'LEADER' },
+  { label: 'Founder Powers', href: '/settings/founder-powers', hint: 'founder powers admin panel', role: 'LEADER' },
+  { label: 'Pandora', href: '/settings/pandora', hint: 'pandora inventory backlog', role: 'LEADER' },
+  { label: 'Debug Playbook', href: '/settings/debug-playbook', hint: 'debug playbook fix upgrade panel', role: 'LEADER' },
+  { label: 'Money Guide', href: '/help/money', hint: 'help money billing canon explain guide', role: 'LEADER' },
 ];

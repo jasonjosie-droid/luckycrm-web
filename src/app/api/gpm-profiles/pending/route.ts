@@ -7,7 +7,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const s = await checkApiRole('MEDIA_BUYER');
+  const s = await checkApiRole('STAFF');
   if (s instanceof Response) return s;
 
   // audit-wave-1 F-12: scope by visible accounts (link.account.workspaceId).

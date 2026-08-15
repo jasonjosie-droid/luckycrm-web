@@ -10,7 +10,7 @@
 //   · Băng đỏ ĐỌC `inv1.unresolvedCids/Usd`, CẤM `violatingCids` (rỗng theo
 //     cấu trúc — memory `project_cockpit_d_shipped` ràng buộc #1).
 //   · Nút "Xem chi tiết →", CẤM nhãn "Resolve →" (§4.5e).
-//   · MEMBER: mask cột `commissionPct` + strip Pay/Comm (đã null server-side).
+//   · STAFF: mask cột `commissionPct` + strip Pay/Comm (đã null server-side).
 
 import Link from 'next/link';
 import { requireSession } from '@/lib/auth';
@@ -189,7 +189,7 @@ function SummaryStrip({
               </div>
             </>
           ) : (
-            <div className="text-xs text-secondary italic">Pay/Commission ẩn với vai trò MEMBER</div>
+            <div className="text-xs text-secondary italic">Pay/Commission ẩn với vai trò STAFF</div>
           )}
         </div>
         {/* D24 · 1/4 bề mặt tiền mới — nút Explain topic billing-canon */}

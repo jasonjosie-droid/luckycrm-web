@@ -13,7 +13,7 @@ const ALLOWED: InsightKind[] = ['HEALTH', 'BUDGET', 'ANOMALY', 'SUMMARY'];
 
 export async function POST(req: Request, { params }: { params: Promise<{ cid: string }> }) {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'MEMBER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'STAFF')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const { cid } = await params;
   // P-C: only analyze a CID the caller can actually see (cross-workspace IDOR guard).
   if (!(await isCidVisible(session, cid))) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });

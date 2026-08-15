@@ -5,9 +5,9 @@ import WebhooksClient from './WebhooksClient';
 
 export const dynamic = 'force-dynamic';
 
-// audit-batch-2 B2.a: Webhook per-tenant. ADMIN of each ws manages own webhooks.
+// audit-batch-2 B2.a: Webhook per-tenant. FOUNDER of each ws manages own webhooks.
 export default async function WebhooksPage() {
-  const session = await requireRole('ADMIN');
+  const session = await requireRole('FOUNDER');
   const ws = await scopeWorkspaceId(session);
   const webhookWhere = ws === undefined ? {} : { workspaceId: ws };
   const [webhooks, recentDeliveries] = await Promise.all([

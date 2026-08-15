@@ -1,9 +1,9 @@
 // N1 AI Key Resolver — walk the delegation chain to find an usable key for a user + provider.
 //
-// Ma trận cấp phát (memory [[project_lkcrm_ai_key_governance_v1]]):
-//   SYSTEM: personal key only, không cấp, không thừa hưởng.
-//   OWNER/ADMIN/MANAGER (LEADER): personal + có thể cấp xuống.
-//   MEDIA_BUYER/VIEWER/STAFF: chỉ dùng key được cấp (enabled=true).
+// K11 (D95): thang 3 bậc — matrix:
+//   SYSTEM: personal key only · KHÔNG cấp · không thừa hưởng (bất biến cách ly).
+//   FOUNDER/LEADER: personal + có thể cấp xuống.
+//   STAFF: chỉ dùng key được cấp (enabled=true).
 //
 // Resolution order for a non-SYSTEM user:
 //   1. Personal AiKey (not revoked) for the provider → use directly.
@@ -16,6 +16,10 @@
 import { prisma } from '@/lib/db';
 import { decryptKey } from './key-encryptor';
 import type { AiProvider } from './providers';
+// K11 · policy sidecar — 2 hàm THUẦN, test hành vi chạy được trên hàng thật.
+// TS import xuyên `.mjs` OK dù tsconfig `allowJs: false` (nhờ .d.mts sidecar).
+import { canOwnAiKey, canGrantAiKey } from './key-resolver-policy.mjs';
+export { canOwnAiKey, canGrantAiKey };
 
 export type KeyResolution = {
   key: string;                     // decrypted plaintext
@@ -24,18 +28,6 @@ export type KeyResolution = {
   ownerUserId: number | null;      // null when env
   provider: AiProvider;
 };
-
-const OWNERS = new Set(['SYSTEM', 'FOUNDER', 'OWNER', 'ADMIN', 'MANAGER', 'LEADER']);
-// Note: LEADER not yet in existing role enum, but include forward-compat.
-
-export function canOwnAiKey(role: string): boolean {
-  return OWNERS.has(role);
-}
-
-export function canGrantAiKey(role: string): boolean {
-  // SYSTEM is isolated — cannot grant.
-  return role === 'FOUNDER' || role === 'OWNER' || role === 'ADMIN' || role === 'MANAGER' || role === 'LEADER';
-}
 
 function envKeyFor(provider: AiProvider): string | null {
   if (provider === 'claude') return process.env.ANTHROPIC_API_KEY || null;

@@ -8,7 +8,7 @@ import { audit, ipFromRequest } from '@/lib/audit';
 export const runtime = 'nodejs';
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireRole('ADMIN');
+  const session = await requireRole('FOUNDER');
   const { id } = await params;
   const keyId = Number(id);
   // audit-batch-1 F-A2: verify key thuộc caller's workspace (IDOR fix).

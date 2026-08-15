@@ -4,7 +4,8 @@ import { Icon, type IconName } from '@/components/shell/icons';
 
 export const dynamic = 'force-dynamic';
 
-type Card = { href: string; icon: IconName; label: string; description: string; minRole?: 'MANAGER' | 'ADMIN' | 'OWNER'; systemOnly?: boolean };
+// K11 (D95): thang 3 bậc — minRole nhận LEADER | FOUNDER (SYSTEM là trạng thái, không minRole).
+type Card = { href: string; icon: IconName; label: string; description: string; minRole?: 'LEADER' | 'FOUNDER'; systemOnly?: boolean };
 
 const GROUPS: Array<{ title: string; cards: Card[] }> = [
   {
@@ -18,7 +19,7 @@ const GROUPS: Array<{ title: string; cards: Card[] }> = [
   {
     title: 'Quyền & user',
     cards: [
-      { href: '/users',       icon: 'admin_panel_settings', label: 'User accounts', description: 'Tài khoản đăng nhập + role', minRole: 'ADMIN' },
+      { href: '/users',       icon: 'admin_panel_settings', label: 'User accounts', description: 'Tài khoản đăng nhập + role', minRole: 'FOUNDER' },
     ],
   },
   {
@@ -41,7 +42,7 @@ const GROUPS: Array<{ title: string; cards: Card[] }> = [
   {
     title: 'Tích hợp & dữ liệu',
     cards: [
-      { href: '/telegram',        icon: 'send',        label: 'Telegram',    description: 'Bot config + test', minRole: 'ADMIN' },
+      { href: '/telegram',        icon: 'send',        label: 'Telegram',    description: 'Bot config + test', minRole: 'FOUNDER' },
       { href: '/import',          icon: 'file_upload', label: 'Import JSON',  description: 'Manual import envelope' },
       { href: '/extension-guide', icon: 'extension',   label: 'Extension',    description: 'Hướng dẫn cài Lucky Player' },
     ],

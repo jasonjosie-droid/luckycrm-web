@@ -8,7 +8,7 @@ import SortableTh from '@/components/table/SortableTh';
 type Assignment = {
   id: number;
   targetType: 'USER' | 'DEPT';
-  assignedRole: 'OWNER' | 'LEADER' | 'STAFF' | 'DEPT';
+  assignedRole: 'FOUNDER' | 'LEADER' | 'STAFF' | 'DEPT';
   userId: number | null;
   departmentId: number | null;
   user: { id: number; name: string; email: string; role: string } | null;
@@ -70,11 +70,11 @@ function mapHeaderToField(h: string): keyof MailResource | string {
   return XLSX_COL_MAP[norm] || norm;
 }
 
-function labelForRole(role: 'OWNER' | 'LEADER' | 'STAFF' | 'DEPT'): string {
-  return { OWNER: 'Owner', LEADER: 'Leader', STAFF: 'Staff', DEPT: 'Dept' }[role];
+function labelForRole(role: 'FOUNDER' | 'LEADER' | 'STAFF' | 'DEPT'): string {
+  return { FOUNDER: 'Founder', LEADER: 'Leader', STAFF: 'Staff', DEPT: 'Dept' }[role];
 }
 
-function assignNamesForRole(item: MailResource, role: 'OWNER' | 'LEADER' | 'STAFF' | 'DEPT'): string {
+function assignNamesForRole(item: MailResource, role: 'FOUNDER' | 'LEADER' | 'STAFF' | 'DEPT'): string {
   return item.assignments
     .filter((a) => a.assignedRole === role)
     .map((a) => a.user?.name || a.department?.name || '?')
@@ -133,7 +133,7 @@ export default function MailResourcesWorkspace(props: Props) {
     { label: 'hello_', sortId: 'helloAlias', width: 130, render: (r) => r.helloAlias ?? '', getValue: (r) => r.helloAlias },
     { label: 'Progress', sortId: 'progress', width: 220, render: (r) => r.progress ?? '', getValue: (r) => r.progress },
     { label: 'NOTE', sortId: 'note', width: 180, render: (r) => r.note ?? '', getValue: (r) => r.note },
-    { label: 'Label Owner', width: 130, render: (r) => assignNamesForRole(r, 'OWNER'), getValue: (r) => assignNamesForRole(r, 'OWNER') },
+    { label: 'Label Founder', width: 130, render: (r) => assignNamesForRole(r, 'FOUNDER'), getValue: (r) => assignNamesForRole(r, 'FOUNDER') },
     { label: 'Label Leader', width: 130, render: (r) => assignNamesForRole(r, 'LEADER'), getValue: (r) => assignNamesForRole(r, 'LEADER') },
     { label: 'Label Staff', width: 130, render: (r) => assignNamesForRole(r, 'STAFF'), getValue: (r) => assignNamesForRole(r, 'STAFF') },
     { label: 'Label Dept', width: 130, render: (r) => assignNamesForRole(r, 'DEPT'), getValue: (r) => assignNamesForRole(r, 'DEPT') },
@@ -336,7 +336,7 @@ function RowEditor({ row, users, departments, canWrite, onClose, onSaved, onDele
   const [form, setForm] = useState(row);
   const [saving, setSaving] = useState(false);
   const [assignments, setAssignments] = useState<Assignment[]>(row.assignments);
-  const [newAssignRole, setNewAssignRole] = useState<'OWNER' | 'LEADER' | 'STAFF' | 'DEPT'>('LEADER');
+  const [newAssignRole, setNewAssignRole] = useState<'FOUNDER' | 'LEADER' | 'STAFF' | 'DEPT'>('LEADER');
   const [newAssignUserId, setNewAssignUserId] = useState<number | null>(null);
   const [newAssignDeptId, setNewAssignDeptId] = useState<number | null>(null);
 
@@ -419,8 +419,8 @@ function RowEditor({ row, users, departments, canWrite, onClose, onSaved, onDele
 
         {canWrite && (
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 16 }}>
-            <select value={newAssignRole} onChange={(e) => setNewAssignRole(e.target.value as 'OWNER' | 'LEADER' | 'STAFF' | 'DEPT')}>
-              <option value="OWNER">Owner</option>
+            <select value={newAssignRole} onChange={(e) => setNewAssignRole(e.target.value as 'FOUNDER' | 'LEADER' | 'STAFF' | 'DEPT')}>
+              <option value="FOUNDER">Founder</option>
               <option value="LEADER">Leader</option>
               <option value="STAFF">Staff</option>
               <option value="DEPT">Dept</option>

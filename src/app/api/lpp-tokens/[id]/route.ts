@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession } from '@/lib/auth';
+import { requireSession, hasAtLeast } from '@/lib/auth';
 import { checkFounderPowerApi } from '@/lib/founder-powers-server';
 import { audit, ipFromRequest } from '@/lib/audit';
 
@@ -19,7 +19,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     // audit-batch-1 F-A4: cross-user revoke requires FOUNDER/LEADER role AND
     // lpp_token.rotate_others FounderPower (was: role only).
     const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId: session.sub, workspaceId: token.workspaceId } } });
-    const hasRole = m?.role === 'FOUNDER' || m?.role === 'LEADER' || m?.role === 'OWNER' || m?.role === 'ADMIN';
+    const hasRole = !!m && hasAtLeast(m.role, 'LEADER');
     if (!hasRole) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
     const gate = await checkFounderPowerApi('lpp_token.rotate_others');
     if (gate instanceof Response) return gate;

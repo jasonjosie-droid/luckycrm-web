@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 // - Delete OTHER links for the same CID (user confirmed this is THE profile)
 // - Update GoogleAdsAccount.primaryGpmProfileId
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const s = await checkApiRole('MEDIA_BUYER');
+  const s = await checkApiRole('STAFF');
   if (s instanceof Response) return s;
 
   const params = await ctx.params;

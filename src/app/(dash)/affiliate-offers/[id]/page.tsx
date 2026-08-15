@@ -115,12 +115,12 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
   if (!offerRaw) notFound();
 
   // IA/N4a · TÁCH ý định (feedback-role-borrowing-antipattern): showMoney =
-  // che tiền cho MEMBER; canManageOffer = quyền hành động nghiệp vụ trên offer
+  // che tiền cho STAFF; canManageOffer = quyền hành động nghiệp vụ trên offer
   // (blacklist/un-blacklist). LKCRM hiện đồng nhất cả 2 ở role LEADER — 1 lần
   // gọi `hasWsRole`, 2 alias intent riêng để không "mượn vai trò" nếu ngày mai
   // Permission Console v2 tách granularity per-metric vs per-action.
   const isLeader = await hasWsRole(session, 'LEADER');
-  const showMoney = isLeader;         // che tiền (mask MEMBER · dùng CÙNG helper N1a)
+  const showMoney = isLeader;         // che tiền (mask STAFF · dùng CÙNG helper N1a)
   const canManageOffer = isLeader;    // quyền hành động nghiệp vụ (blacklist v1 · giao offer N1b-4)
   const offer = maskOfferForMember(offerRaw, showMoney);
 

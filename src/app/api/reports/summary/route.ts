@@ -21,7 +21,7 @@ function parseList(v: string | null): string[] {
 //   groupBy: day|week|month|offer|domain|profile|employee|currency
 //   workspaceId?, gpmProfileIds?, employeeIds?, cids?, primaryDomains?, currencies?, offerIds?
 export async function GET(req: Request) {
-  const s = await checkApiRole('MEDIA_BUYER');
+  const s = await checkApiRole('STAFF');
   if (s instanceof Response) return s;
 
   const url = new URL(req.url);

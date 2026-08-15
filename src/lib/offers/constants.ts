@@ -31,7 +31,7 @@ export const BLACKLIST_REASON_MIN_LEN = 3;
 export const BLACKLIST_REASON_MAX_LEN = 200;
 
 /**
- * Field TIỀN của AffiliateOffer bị mask cho MEMBER (RBAC-3 default per
+ * Field TIỀN của AffiliateOffer bị mask cho STAFF (RBAC-3 default per
  * PLAN-IA §6.2). Server-side mask — client KHÔNG được nhận số rồi tự null
  * (F12 pattern: che UI = rò qua Network tab, xem cockpit §0 luật 5).
  *
@@ -41,10 +41,10 @@ export const BLACKLIST_REASON_MAX_LEN = 200;
  * Không mask: `payoutTerms` (Net 30 — không phải số tiền), `defaultCurrency`,
  * `commission*` khác không có ở AffiliateOffer level (chỉ ở CommissionEntry).
  */
-export const MEMBER_MASKED_OFFER_FIELDS = [
+export const STAFF_MASKED_OFFER_FIELDS = [
   'commissionPct',
   'minPay',
   'payoutAmount',
   'payoutPct',
 ] as const;
-export type MemberMaskedOfferField = (typeof MEMBER_MASKED_OFFER_FIELDS)[number];
+export type MemberMaskedOfferField = (typeof STAFF_MASKED_OFFER_FIELDS)[number];

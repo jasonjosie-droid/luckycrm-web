@@ -1,10 +1,10 @@
-// GET  /api/crawler-tokens[?platform=xxx]     — list (SYSTEM+OWNER)
+// GET  /api/crawler-tokens[?platform=xxx]     — list (SYSTEM+FOUNDER)
 // POST /api/crawler-tokens { platform, token, label } — add
 // PATCH { id, active } — toggle
 // DELETE ?id=xxx — remove
 
 import { NextResponse } from 'next/server';
-import { getSession, hasAtLeast , hasWsRole } from '@/lib/auth';
+import { getSession, hasWsRole } from '@/lib/auth';
 import { addToken, listTokens, toggleToken, deleteToken } from '@/lib/crawlers/tokens/token-store';
 
 export const runtime = 'nodejs';
@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 async function guard() {
   const s = await getSession();
   if (!s) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
-  if (!s.isSystem && !await hasWsRole(s, 'OWNER')) {
+  if (!s.isSystem && !await hasWsRole(s, 'FOUNDER')) {
     return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
   return { sub: s.sub };

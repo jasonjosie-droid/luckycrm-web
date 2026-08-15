@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 // - Reassigns CID → newGpmProfileId (creates new link, deletes old links)
 // - Marks new link as HIGH + confirmedAt
 export async function POST(req: Request, ctx: { params: Promise<{ linkId: string }> }) {
-  const s = await checkApiRole('MANAGER');
+  const s = await checkApiRole('LEADER');
   if (s instanceof Response) return s;
 
   const params = await ctx.params;

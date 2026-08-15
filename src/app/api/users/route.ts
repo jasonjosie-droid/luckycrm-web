@@ -9,7 +9,7 @@ import { audit, ipFromRequest } from '@/lib/audit';
 export const runtime = 'nodejs';
 
 export async function GET() {
-  const session = await requireRole('ADMIN');
+  const session = await requireRole('FOUNDER');
   const activeWs = await readWorkspaceCookie();
   // audit-wave-3 F-33: mirror SSR /users page — scope by workspace membership.
   // Non-SYSTEM: only users linked to an employee in active ws + workspace members.
@@ -42,12 +42,12 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const session = await requireRole('ADMIN');
+  const session = await requireRole('FOUNDER');
   const body = await req.json().catch(() => ({}));
   const { email, password, name, role, employeeId } = body || {};
   if (!email || !password || !name || !role) return NextResponse.json({ ok: false, error: 'missing' }, { status: 400 });
   if (!ROLES.includes(role)) return NextResponse.json({ ok: false, error: 'bad-role' }, { status: 400 });
-  if (role === 'OWNER' && !(await hasWsRole(session, 'FOUNDER'))) return NextResponse.json({ ok: false, error: 'only-owner-can-create-owner' }, { status: 403 });
+  if (role === 'FOUNDER' && !(await hasWsRole(session, 'FOUNDER'))) return NextResponse.json({ ok: false, error: 'only-founder-can-create-founder' }, { status: 403 });
   if (password.length < 6) return NextResponse.json({ ok: false, error: 'password-too-short' }, { status: 400 });
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) return NextResponse.json({ ok: false, error: 'email-exists' }, { status: 400 });

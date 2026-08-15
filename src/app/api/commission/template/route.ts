@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 // GET /api/commission/template — returns XLSX template with sample rows.
 export async function GET() {
-  const s = await checkApiRole('MEDIA_BUYER');
+  const s = await checkApiRole('STAFF');
   if (s instanceof Response) return s;
 
   const sample = [

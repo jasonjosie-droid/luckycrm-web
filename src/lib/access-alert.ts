@@ -31,7 +31,7 @@ export async function dispatchSecurityAlert(text: string): Promise<void> {
     // SECURITY is a SYSTEM-only channel (workspaceId IS NULL per schema comment on
     // TelegramConfig). This filter is the enforcement point: any tenant-owned row
     // with kind='SECURITY' (should be rejected on write by the route, but defense
-    // in depth here) does not receive probe alerts. Prevents a tenant ADMIN from
+    // in depth here) does not receive probe alerts. Prevents a tenant FOUNDER from
     // self-provisioning into the platform-wide access-probe telemetry.
     const configs = await prisma.telegramConfig.findMany({ where: { enabled: true, kind: 'SECURITY', workspaceId: null } });
     // H5: decrypt via helper.
@@ -75,7 +75,7 @@ export async function recordProbe(
   await dispatchSecurityAlert(text).catch(() => {});
 }
 
-// Analytics Hub Phase C · FIX-F1 · role-escalation attempt (MEMBER hits a
+// Analytics Hub Phase C · FIX-F1 · role-escalation attempt (STAFF hits a
 // LEADER+ route like /strategy-matrix). Distinct from RESTRICTED_ROUTE because
 // the route IS visible to the user (they can see it in nav via other means,
 // screenshots, deep-links) — the failure mode is role-not-role-of-route, not

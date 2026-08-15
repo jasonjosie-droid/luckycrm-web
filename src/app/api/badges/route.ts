@@ -23,7 +23,7 @@ export async function POST(req: Request) {
     await audit(session, { action: 'BADGE.SEED', meta: { inserted }, ip: ipFromRequest(req) });
     return NextResponse.json({ ok: true, inserted });
   }
-  if (!await hasWsRole(session, 'ADMIN')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'LEADER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const { key, name, description, icon, points, rarity, autoRule } = body || {};
   if (!key || !name) return NextResponse.json({ ok: false, error: 'key-and-name-required' }, { status: 400 });
   try {

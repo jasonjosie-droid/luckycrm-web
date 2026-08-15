@@ -48,7 +48,7 @@ export default async function ExpensePage({ searchParams }: PgProps) {
     ...(activeWs ? { workspaceId: activeWs } : {}),
     ...(parsed.category ? { category: parsed.category } : {}),
     // FIX-P2 IDOR guard: employee param filters via createdById; not workspace-cross safe
-    // for MEMBER — but Expense schema has no assignee, only createdById; keep as filter.
+    // for STAFF — but Expense schema has no assignee, only createdById; keep as filter.
     ...(parsed.employee ? { createdById: Number(parsed.employee) } : {}),
   };
 

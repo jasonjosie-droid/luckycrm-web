@@ -6,7 +6,7 @@
 //       import path) — CẤM khai lại hàm chuẩn hoá inline trong route.
 //   (b) POST /api/offers/[id]/enrich-apply CÓ nhánh kiểm NULL server-side
 //       (MANUAL-WINS gate), neo tới ranh giới cú pháp.
-//   (c) MEMBER_MASKED_OFFER_FIELDS ghim LUẬT: mọi field TIỀN mới thêm vào
+//   (c) STAFF_MASKED_OFFER_FIELDS ghim LUẬT: mọi field TIỀN mới thêm vào
 //       schema AffiliateOffer PHẢI có mặt trong list (pattern G3 cockpit
 //       — ref plans/20260808-project-cockpit/EXECUTOR_PROMPTS.md:846).
 //   (d) scripts/import-research-sheet.mjs KHÔNG còn nhánh skip-vô-điều-kiện
@@ -86,9 +86,9 @@ assert(
 );
 
 // ═════════════════════════════════════════════════════════════════════════
-// §c · MEMBER_MASKED_OFFER_FIELDS ghim LUẬT (pattern G3 cockpit)
+// §c · STAFF_MASKED_OFFER_FIELDS ghim LUẬT (pattern G3 cockpit)
 // ═════════════════════════════════════════════════════════════════════════
-console.log('\n▪ (c) MEMBER_MASKED_OFFER_FIELDS ghim LUẬT — field tiền phải có mặt');
+console.log('\n▪ (c) STAFF_MASKED_OFFER_FIELDS ghim LUẬT — field tiền phải có mặt');
 
 const offersConstants = readFileSync(join(SRC, 'lib', 'offers', 'constants.ts'), 'utf8');
 // LUẬT chốt danh sách: 4 field tiền TỐI THIỂU bắt buộc mask cho MEMBER
@@ -96,15 +96,15 @@ const offersConstants = readFileSync(join(SRC, 'lib', 'offers', 'constants.ts'),
 //   • Xoá bất kỳ 1 trong 4 field ⇒ bất biến này fail
 //   • Thêm field tiền mới vào schema nhưng KHÔNG bổ sung vào list ⇒ fail §c-2
 const MASK_LIST_MATCH = offersConstants.match(
-  /MEMBER_MASKED_OFFER_FIELDS\s*=\s*\[([\s\S]*?)\]\s*as\s+const/,
+  /STAFF_MASKED_OFFER_FIELDS\s*=\s*\[([\s\S]*?)\]\s*as\s+const/,
 );
-assert(!!MASK_LIST_MATCH, '(c-0) trích được MEMBER_MASKED_OFFER_FIELDS array');
+assert(!!MASK_LIST_MATCH, '(c-0) trích được STAFF_MASKED_OFFER_FIELDS array');
 if (MASK_LIST_MATCH) {
   const body = MASK_LIST_MATCH[1];
   for (const f of ['commissionPct', 'minPay', 'payoutAmount', 'payoutPct']) {
     assert(
       new RegExp(`['"]${f}['"]`).test(body),
-      `(c-1) MEMBER_MASKED_OFFER_FIELDS chứa '${f}'`,
+      `(c-1) STAFF_MASKED_OFFER_FIELDS chứa '${f}'`,
     );
   }
 }
@@ -137,7 +137,7 @@ if (modelMatch && MASK_LIST_MATCH) {
   const missing = suspects.filter((f) => !new RegExp(`['"]${f}['"]`).test(maskBody));
   assert(
     missing.length === 0,
-    `(c-2) mọi field tiền của AffiliateOffer đã có trong MEMBER_MASKED_OFFER_FIELDS (thiếu: ${missing.join(', ') || '—'})`,
+    `(c-2) mọi field tiền của AffiliateOffer đã có trong STAFF_MASKED_OFFER_FIELDS (thiếu: ${missing.join(', ') || '—'})`,
   );
 }
 

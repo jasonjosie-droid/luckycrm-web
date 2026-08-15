@@ -8,7 +8,7 @@
 //
 // RULE-5/R15: no touch to sibling routes. Layout scoped to /analytics-hub only.
 
-import { requireSession } from '@/lib/auth';
+import { requireSession, hasAtLeast } from '@/lib/auth';
 // Phase D · gỡ `isTimeframe` (không còn call site sau Phase C). Giữ Timeframe
 // cho annotation `defaultTf: Timeframe = '30D'` bên dưới.
 import type { Timeframe } from '@/lib/dashboard/timeframe';
@@ -48,15 +48,9 @@ export default async function AnalyticsHubLayout({
         </div>
       </header>
 
-      <TabBar leaderOrAbove={isLeaderOrAbove(session.role, !!session.isSystem)} />
+      <TabBar leaderOrAbove={!!session.isSystem || hasAtLeast(session.role, 'LEADER')} />
 
       <main className="mt-4">{children}</main>
     </div>
   );
-}
-
-function isLeaderOrAbove(role: string, isSystem: boolean): boolean {
-  if (isSystem) return true;
-  return role === 'SYSTEM' || role === 'FOUNDER' || role === 'LEADER'
-    || role === 'OWNER' || role === 'ADMIN' || role === 'MANAGER';
 }

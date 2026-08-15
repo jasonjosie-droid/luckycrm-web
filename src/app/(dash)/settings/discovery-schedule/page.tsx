@@ -5,7 +5,7 @@ import ScheduleForm from './ScheduleForm';
 export const dynamic = 'force-dynamic';
 
 export default async function Page() {
-  await requireRole('OWNER');   // SYSTEM + OWNER only
+  await requireRole('FOUNDER');   // SYSTEM + FOUNDER only
   // money-backlog · M6 (2026-08-07) — nguồn jobs lấy từ registry, không hardcode
   // PLATFORMS trong ScheduleForm. Server-side lookup để tránh dynamic import
   // trong client bundle.

@@ -24,9 +24,9 @@ export async function POST(req: Request) {
   const defaults = body?.defaults || {};
   if (!rows.length) return NextResponse.json({ ok: false, error: 'no-rows' }, { status: 400 });
 
-  const labelPairs: Array<{ role: 'OWNER'|'LEADER'|'STAFF'|'DEPT'; targetType: 'USER'|'DEPT'; id: number }> = [];
+  const labelPairs: Array<{ role: 'FOUNDER'|'LEADER'|'STAFF'|'DEPT'; targetType: 'USER'|'DEPT'; id: number }> = [];
   for (const [k, roleName, tt] of [
-    ['labelOwnerUserId', 'OWNER', 'USER'],
+    ['labelOwnerUserId', 'FOUNDER', 'USER'],
     ['labelLeaderUserId', 'LEADER', 'USER'],
     ['labelStaffUserId', 'STAFF', 'USER'],
     ['labelDeptId', 'DEPT', 'DEPT'],

@@ -7,7 +7,7 @@
 //
 // IA v2 · N3 FIX B2 (14/08) · Tab `leaderboard` có `leaderOnly: true`.
 // Prop `canSeeLeaderboard` từ layout.tsx (async server, session-aware) —
-// filter TABS trước khi render. MEMBER KHÔNG THẤY tab (RBAC-1 DoD §5).
+// filter TABS trước khi render. STAFF KHÔNG THẤY tab (RBAC-1 DoD §5).
 // Server-side gate (page.tsx 403 + recordRoleEscalation) vẫn giữ nguyên —
 // ẩn tab là UX, KHÔNG thay thế chặn server.
 //

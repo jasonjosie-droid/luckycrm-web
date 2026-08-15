@@ -1,7 +1,7 @@
 // IA v2 · N3 (2026-08-14) — Leaderboard 3 trục · nested tab /employees/leaderboard.
 //
 // [HARD] Trang gate leaderOnly (RBAC-1 mặc định bảo thủ, DEMO_NOTES §5).
-// MEMBER hit trực tiếp URL → 403 audit + Telegram SECURITY (recordRoleEscalation).
+// STAFF hit trực tiếp URL → 403 audit + Telegram SECURITY (recordRoleEscalation).
 // KHÔNG dùng `showMoney` để gate (luật [[feedback_role_borrowing_antipattern]]).
 //
 // 3 nhóm cột · 3 nhãn trục hiển thị ngay header (BILLING_CANON §5 luật ghép hệ):
@@ -35,7 +35,7 @@ export default async function LeaderboardPage() {
     await recordRoleEscalation(session, {
       target: '/employees/leaderboard',
       requiredRole: LEADER_MIN,
-      actualRole: wsRole ?? session.role ?? 'MEMBER',
+      actualRole: wsRole ?? session.role ?? 'STAFF',
     }).catch(() => {});
 
     return (

@@ -45,7 +45,7 @@ export default function TokensForm() {
   return (
     <div style={{ padding: 24, maxWidth: 900, margin: '0 auto', fontFamily: 'system-ui, sans-serif' }}>
       <h1 style={{ fontSize: 24, marginBottom: 8, display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name="lock" size={20} /> Crawler Tokens</h1>
-      <p style={{ color: '#666', marginBottom: 24 }}>SYSTEM+OWNER thêm token authentication cho platform crawler cần auth (UpPromote Bearer). Encrypted AES-256-GCM at rest.</p>
+      <p style={{ color: '#666', marginBottom: 24 }}>SYSTEM+FOUNDER thêm token authentication cho platform crawler cần auth (UpPromote Bearer). Encrypted AES-256-GCM at rest.</p>
 
       <div style={{ display: 'grid', gridTemplateColumns: '150px 1fr 200px 100px', gap: 8, alignItems: 'end', padding: 12, background: 'var(--surface-raised)', marginBottom: 20 }}>
         <label>Platform

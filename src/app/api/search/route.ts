@@ -23,7 +23,7 @@ export async function GET(req: Request) {
     visibleEmployeesFilter(session),
     visibleCidList(session),
   ]);
-  const isMgr = await hasWsRole(session, 'MANAGER');
+  const isMgr = await hasWsRole(session, 'LEADER');
   const taskScopeEmpId = isMgr ? null : await getActiveEmployeeId(session);
 
   const [accounts, campaigns, employees, tasks, alerts] = await Promise.all([
@@ -39,7 +39,7 @@ export async function GET(req: Request) {
     isMgr
       ? prisma.employee.findMany({ where: { AND: [empFilter, { OR: [{ name: { contains: q } }, { email: { contains: q } }] }] }, take: 6, select: { id: true, name: true, email: true, role: true } })
       : Promise.resolve([]),
-    // audit-wave-2 F-26: MANAGER task search now scoped via employee.workspace.
+    // audit-wave-2 F-26: LEADER task search now scoped via employee.workspace.
     prisma.task.findMany({
       where: {
         title: { contains: q },

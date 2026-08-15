@@ -70,7 +70,7 @@ export default async function RevenueExpensePage() {
     await recordRoleEscalation(session, {
       target: '/revenue-expense',
       requiredRole: LEADER_MIN,
-      actualRole: wsRole ?? session.role ?? 'MEMBER',
+      actualRole: wsRole ?? session.role ?? 'STAFF',
     }).catch(() => {});
 
     return (

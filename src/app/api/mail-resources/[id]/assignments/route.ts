@@ -17,11 +17,11 @@ async function findVisibleResource(session: Session, id: number) {
 }
 
 // POST /api/mail-resources/[id]/assignments — add label.
-// Body: { targetType: 'USER'|'DEPT', userId?, departmentId?, assignedRole: 'OWNER'|'LEADER'|'STAFF'|'DEPT' }
+// Body: { targetType: 'USER'|'DEPT', userId?, departmentId?, assignedRole: 'FOUNDER'|'LEADER'|'STAFF'|'DEPT' }
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
   if (!(await canManageMailResources(session))) {
-    return NextResponse.json({ ok: false, error: 'forbidden', need: 'OWNER or SYSTEM' }, { status: 403 });
+    return NextResponse.json({ ok: false, error: 'forbidden', need: 'FOUNDER or SYSTEM' }, { status: 403 });
   }
   const { id } = await ctx.params;
   const idNum = Number(id);
@@ -36,7 +36,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (!['USER', 'DEPT'].includes(targetType)) {
     return NextResponse.json({ ok: false, error: 'invalid-targetType' }, { status: 400 });
   }
-  if (!['OWNER', 'LEADER', 'STAFF', 'DEPT'].includes(assignedRole)) {
+  if (!['FOUNDER', 'LEADER', 'STAFF', 'DEPT'].includes(assignedRole)) {
     return NextResponse.json({ ok: false, error: 'invalid-assignedRole' }, { status: 400 });
   }
   const userId = targetType === 'USER' ? Number(body?.userId) : null;
@@ -89,7 +89,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
 export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
   if (!(await canManageMailResources(session))) {
-    return NextResponse.json({ ok: false, error: 'forbidden', need: 'OWNER or SYSTEM' }, { status: 403 });
+    return NextResponse.json({ ok: false, error: 'forbidden', need: 'FOUNDER or SYSTEM' }, { status: 403 });
   }
   const { id } = await ctx.params;
   const idNum = Number(id);

@@ -35,7 +35,7 @@ const COLUMNS: CsvColumn<Row>[] = [
 
 export async function GET(req: Request) {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'MANAGER')) return new Response('forbidden', { status: 403 });
+  if (!await hasWsRole(session, 'LEADER')) return new Response('forbidden', { status: 403 });
   // audit-wave-2 F-17: export.bulk power gate.
   if (!session.isSystem) {
     const gate = await checkFounderPowerApi('export.bulk');

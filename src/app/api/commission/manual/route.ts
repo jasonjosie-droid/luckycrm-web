@@ -45,8 +45,8 @@ type ManualBody = {
 
 export async function POST(req: Request) {
   // L-4 MED-1 (2026-08-05) · Manual commission entry writes money numbers +
-  // sets createdById audit — restrict to LEADER+. MEDIA_BUYER/MEMBER can still
-  // import XLSX (that path stays checkApiRole('MEDIA_BUYER')) but not fabricate
+  // sets createdById audit — restrict to LEADER+. STAFF can still
+  // import XLSX (that path stays checkApiRole('STAFF')) but not fabricate
   // one-off rows. See CommissionClient.tsx canManualEntry prop for UI hide.
   const s = await checkApiRole('LEADER');
   if (s instanceof Response) return s;

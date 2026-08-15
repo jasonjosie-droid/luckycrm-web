@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
-  // Chỉ LEADER+ thấy suggestion (RBAC-3 default) — MEMBER không apply được nên
+  // Chỉ LEADER+ thấy suggestion (RBAC-3 default) — STAFF không apply được nên
   // xem cũng vô nghĩa.
   if (!await hasWsRole(session, 'LEADER')) {
     return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });

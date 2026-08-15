@@ -5,7 +5,7 @@ import ReportsClient from './ReportsClient';
 export const dynamic = 'force-dynamic';
 
 export default async function ReportsPage() {
-  await requireRole('ADMIN');
+  await requireRole('FOUNDER');
   const [reports, users, telegramConfigs, recentRuns] = await Promise.all([
     prisma.scheduledReport.findMany({ orderBy: { createdAt: 'asc' } }),
     prisma.user.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true, email: true } }),

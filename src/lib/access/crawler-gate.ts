@@ -1,8 +1,7 @@
 // Role gate cho Crawler module (P0.6).
 // APPROVED 2026-08-01 by user:
-//   TRIGGER (crawl / spy scan / bulk campaign gen): SYSTEM + OWNER + ADMIN + MANAGER (=LEADER concept)
+//   TRIGGER (crawl / spy scan / bulk campaign gen): SYSTEM + FOUNDER + LEADER
 //   VIEW    (danh sách / detail):                    tất cả role có session
-// STAFF không có trong ROLES enum (chỉ MailResourceAssignment) — mặc định = VIEWER.
 //
 // C6 fix (2026-08-03): previously read session.role (the global User.role JWT
 // claim, deprecated per RBAC decision R-D3). Now goes through hasWsRole which
@@ -23,9 +22,9 @@ export async function checkCrawlApiRole(action: CrawlerAction, session: Session 
     });
   }
   if (action === 'view') return session; // mọi session view được
-  // TRIGGER: SYSTEM bypass or workspace MANAGER+ (hasWsRole handles SYSTEM internally).
-  if (!(await hasWsRole(session, 'MANAGER'))) {
-    return new Response(JSON.stringify({ ok: false, error: 'forbidden', need: 'SYSTEM|OWNER|ADMIN|MANAGER' }), {
+  // TRIGGER: SYSTEM bypass or workspace LEADER+ (hasWsRole handles SYSTEM internally).
+  if (!(await hasWsRole(session, 'LEADER'))) {
+    return new Response(JSON.stringify({ ok: false, error: 'forbidden', need: 'SYSTEM|FOUNDER|LEADER' }), {
       status: 403, headers: { 'Content-Type': 'application/json' },
     });
   }

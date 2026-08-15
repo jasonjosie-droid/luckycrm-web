@@ -11,7 +11,7 @@ export const maxDuration = 60;
 // POST /api/commission/sheets/sync
 // body: { sheetIdOrUrl: string, range?: 'A:G', dryRun?: boolean, workspaceId?: number }
 export async function POST(req: Request) {
-  const s = await checkApiRole('MANAGER');
+  const s = await checkApiRole('LEADER');
   if (s instanceof Response) return s;
 
   const body = await req.json().catch(() => ({}));

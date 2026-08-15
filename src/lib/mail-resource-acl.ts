@@ -1,9 +1,11 @@
 // Mail Resource ACL helpers (2026-07-31 P2 → 2026-08-01 P2.7 cascade upward).
 // - SYSTEM: see all.
 // - Others: rows có assignment userId=self OR user in same dept OR dept=self.dept.
-//   (Cascade upward: leader in same dept thấy staff assignment; owner thấy toàn dept.)
+//   (Cascade upward: leader in same dept thấy staff assignment; founder thấy toàn dept.)
 // - Import + Create: allowed cho MỌI role. Auto-assign creator (userId=self, role mapped).
-// - Update/Delete: chỉ SYSTEM + OWNER (change management).
+// - Update/Delete: chỉ SYSTEM + FOUNDER (change management).
+// K11 (V7): assignedRole là hệ NHÃN 4 giá trị (FOUNDER|LEADER|STAFF|DEPT) đồng bộ
+// tên với thang bậc quyền, nhưng không phải bậc — DEPT giữ nguyên (chiều khác).
 import { prisma } from '@/lib/db';
 import { getEffectiveRole, hasAtLeast, type Session } from '@/lib/auth';
 import { getActiveEmployeeId } from '@/lib/employee-context';
@@ -29,13 +31,14 @@ export function canImportMailResources(_session: Session): boolean {
 }
 
 // Map effective workspace role → MailResourceAssignment.assignedRole (auto-assign creator).
-export async function creatorAssignedRole(session: Session): Promise<'OWNER' | 'LEADER' | 'STAFF'> {
-  if (session.isSystem) return 'OWNER';
+// K11 (V7): 3 nhãn assignment đồng bộ tên với thang bậc — FOUNDER/LEADER/STAFF.
+export async function creatorAssignedRole(session: Session): Promise<'FOUNDER' | 'LEADER' | 'STAFF'> {
+  if (session.isSystem) return 'FOUNDER';
   const { wsRole } = await getEffectiveRole(session);
   const r = wsRole ?? '';
-  if (r === 'FOUNDER' || r === 'OWNER') return 'OWNER';
-  if (r === 'LEADER' || r === 'ADMIN' || r === 'MANAGER') return 'LEADER';
-  return 'STAFF';  // MEMBER / unknown → STAFF
+  if (r === 'FOUNDER') return 'FOUNDER';
+  if (r === 'LEADER') return 'LEADER';
+  return 'STAFF';
 }
 
 // Trả về where clause để filter MailResource theo session.

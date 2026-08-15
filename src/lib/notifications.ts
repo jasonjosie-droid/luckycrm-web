@@ -64,7 +64,7 @@ export async function notifyUser(userId: number, input: NotifyInput) {
 }
 
 export async function notifyAdmins(input: NotifyInput) {
-  const admins = await prisma.user.findMany({ where: { status: 'ACTIVE', role: { in: ['OWNER', 'ADMIN'] } }, select: { id: true } });
+  const admins = await prisma.user.findMany({ where: { status: 'ACTIVE', role: 'FOUNDER' }, select: { id: true } });
   await Promise.allSettled(admins.map((u) => notifyUser(u.id, input)));
 }
 
@@ -84,7 +84,7 @@ export async function notifyAlertCreated(alert: { id: number; type: string; seve
   }
 
   if (severity === 'URGENT' || candidates.size === 0) {
-    const admins = await prisma.user.findMany({ where: { status: 'ACTIVE', role: { in: ['OWNER', 'ADMIN'] } }, select: { id: true } });
+    const admins = await prisma.user.findMany({ where: { status: 'ACTIVE', role: 'FOUNDER' }, select: { id: true } });
     admins.forEach((a) => candidates.add(a.id));
   }
 

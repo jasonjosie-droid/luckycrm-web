@@ -1,5 +1,5 @@
 // Analytics Hub · Phase C · Employees · Tasks (D25 nested route).
-// FIX-F10 · MEMBER sees ONLY tasks assigned to self (getActiveEmployeeId).
+// FIX-F10 · STAFF sees ONLY tasks assigned to self (getActiveEmployeeId).
 // LEADER+ · full team tasks scoped to visible workspaces.
 // FIX-G2 · deleted assigned employee → "Người dùng đã xoá" placeholder.
 //
@@ -34,7 +34,7 @@ export default async function EmployeesTasksPage({ searchParams }: PgProps) {
   }
   const parsed = parseDeepLink('employees-tasks', sp);
 
-  // Visible employee IDs — LEADER+ see the full workspace pool; MEMBER is
+  // Visible employee IDs — LEADER+ see the full workspace pool; STAFF is
   // trimmed to their own Employee row (FIX-F10 own-only) below.
   const empFilter = await visibleEmployeesFilter(session);
   const visibleEmps = await prisma.employee.findMany({

@@ -82,7 +82,7 @@ export default function DashboardV1Client({
         {/* Row 1 · Hero W6 + W5
             L-2c · both hero cards hidden when !moneyVisible. Layer 2 UI defense:
             once every revenue signal in W6 is nulled (commissionUsd, roi1Avg,
-            delta30dPct, byGateway), the card carries zero meaning to a MEMBER.
+            delta30dPct, byGateway), the card carries zero meaning to a STAFF.
             Phase E (2026-08-07 · dọn Δ · A) · W6 truyền `prevAbs = commissionPrevUsd`
             (all-status, cùng hệ delta30dPct). FIX-E: W5 KHÔNG truyền prevAbs
             vì `netProfitPrev` trộn 3 hệ (commissionPrev/gwFeePrev theo kỳ +
@@ -125,7 +125,7 @@ export default function DashboardV1Client({
              W10 (GatewaySplit) và W17 (StrategyMatrix) đã bỏ render (D13). */}
 
         {/* W11 top projects with W16 aggregate/detail toggle — moneyVisible drops
-             "Comm / ROI-1 / Lãi-Lỗ" columns for MEMBER; spend cols still show. */}
+             "Comm / ROI-1 / Lãi-Lỗ" columns for STAFF; spend cols still show. */}
         <TopProjectsW11 block={data.w11_topProjects} activeMode={tpMode} moneyVisible={data.moneyVisible} />
 
         {/* Cụm 2×2 · min-height 500px (chiều cao ×3 so trước, DEMO_NOTES §2:149). */}

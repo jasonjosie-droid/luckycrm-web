@@ -28,13 +28,13 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  if (!await hasWsRole(session, 'ADMIN')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   const { name, kind = 'DEFAULT', botToken, chatId, enabled } = body || {};
   if (!name || !botToken || !chatId) return NextResponse.json({ ok: false, error: 'missing' }, { status: 400 });
   // Kind is a bounded enum, never a free-form string. SECURITY is a SYSTEM-only
   // channel — non-SYSTEM callers cannot self-provision into the platform-wide
-  // access-probe telemetry (fix for C1: tenant ADMIN Telegram SECURITY spoofing).
+  // access-probe telemetry (fix for C1: tenant FOUNDER Telegram SECURITY spoofing).
   // IA/N0 (2026-08-12): PROJECT kind removed with the Project model.
   if (!isTelegramKind(kind)) return NextResponse.json({ ok: false, error: 'invalid-kind' }, { status: 400 });
   if (kind === 'SECURITY' && !session.isSystem) {

@@ -1,6 +1,6 @@
 // K3a-v2 · V-FIX-1 · API CRUD `Taxonomy` — FOUNDER+ (D89 · khuôn màn `/api/admin/currencies`).
 // Query bằng `?kind=ACCOUNT_TYPE` (M5 · K3a chỉ dùng 1 kind, K7a mở rộng nốt 21 cột sheet Database).
-// Scope: rows chia hai họ — GLOBAL (workspaceId=NULL) + PER-WS. Read cho MEMBER+, write FOUNDER+.
+// Scope: rows chia hai họ — GLOBAL (workspaceId=NULL) + PER-WS. Read cho STAFF+, write FOUNDER+.
 // Partial unique (migration SQL raw): trùng (kind, value) trong CÙNG phạm vi ⇒ 409.
 
 import { NextResponse } from 'next/server';
@@ -20,7 +20,7 @@ function needKind(url: URL): string | null {
 
 export async function GET(req: Request) {
   const session = await requireSession();
-  if (!(await hasWsRole(session, 'MEMBER'))) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  if (!(await hasWsRole(session, 'STAFF'))) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const url = new URL(req.url);
   const kind = needKind(url);
   if (!kind) return NextResponse.json({ ok: false, error: 'kind required (?kind=ACCOUNT_TYPE)' }, { status: 400 });

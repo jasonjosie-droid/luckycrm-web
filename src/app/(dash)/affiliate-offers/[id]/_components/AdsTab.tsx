@@ -165,7 +165,7 @@ export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session, ca
 
   // [HARD] IA/N1b-4 · nạp employees 1 LẦN ngoài vòng map (CẤM N+1 trong
   // refs.map). AssignEmployeeButton client nhận qua PROPS, không tự query.
-  // Gate `canManageOffer` — MEMBER không dựng nút, KHÔNG tốn query.
+  // Gate `canManageOffer` — STAFF không dựng nút, KHÔNG tốn query.
   const employees = canManageOffer
     ? await prisma.employee.findMany({
         where: await visibleEmployeesFilter(session),

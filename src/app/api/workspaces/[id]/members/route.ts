@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession } from '@/lib/auth';
+import { requireSession, hasAtLeast } from '@/lib/auth';
 import { checkFounderPowerApi } from '@/lib/founder-powers-server';
 import { audit, ipFromRequest } from '@/lib/audit';
 
@@ -9,7 +9,7 @@ export const runtime = 'nodejs';
 async function assertCanManageWorkspace(userId: number, workspaceId: number, isSystem: boolean | undefined): Promise<boolean> {
   if (isSystem) return true;
   const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId, workspaceId } } });
-  return m?.role === 'FOUNDER' || m?.role === 'LEADER' || m?.role === 'OWNER' || m?.role === 'ADMIN';
+  return !!m && hasAtLeast(m.role, 'LEADER');
 }
 
 // C5 fix: any authenticated user was reading every workspace's roster via GET.
@@ -19,7 +19,7 @@ async function assertCanViewMembers(userId: number, workspaceId: number, isSyste
   if (isSystem) return true;
   const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId, workspaceId } } });
   if (!m) return false;
-  if (m.role === 'FOUNDER' || m.role === 'LEADER' || m.role === 'OWNER' || m.role === 'ADMIN') return true;
+  if (hasAtLeast(m.role, 'LEADER')) return true;
   return Boolean(m.canViewTeam);
 }
 
@@ -47,12 +47,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const body = await req.json().catch(() => ({}));
   const { email, role } = body || {};
   // go-live-3f X2c: FounderPowerGrant gate. FOUNDER-role add = SYSTEM only.
-  const targetRole = (role || 'MEMBER') as string;
+  const targetRole = (role || 'STAFF') as string;
   if (!session.isSystem) {
-    if (targetRole === 'FOUNDER' || targetRole === 'OWNER') {
+    if (targetRole === 'FOUNDER') {
       return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
     }
-    const powerKey = targetRole === 'LEADER' ? 'member.invite.leader' as const : 'member.invite.member' as const;
+    const powerKey = targetRole === 'LEADER' ? 'member.invite.leader' as const : 'member.invite.staff' as const;
     const gate = await checkFounderPowerApi(powerKey);
     if (gate instanceof Response) return gate;
   }
@@ -64,9 +64,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (existing) return NextResponse.json({ ok: false, error: 'already-member' }, { status: 409 });
 
   const m = await prisma.membership.create({
-    data: { userId: user.id, workspaceId, role: role || 'MEMBER', invitedBy: session.sub },
+    data: { userId: user.id, workspaceId, role: role || 'STAFF', invitedBy: session.sub },
   });
-  await audit(session, { action: 'WORKSPACE.MEMBER_ADD', target: 'workspace', targetId: workspaceId, meta: { email, role: role || 'MEMBER' }, ip: ipFromRequest(req) });
+  await audit(session, { action: 'WORKSPACE.MEMBER_ADD', target: 'workspace', targetId: workspaceId, meta: { email, role: role || 'STAFF' }, ip: ipFromRequest(req) });
   return NextResponse.json({ ok: true, membership: m });
 }
 
@@ -99,7 +99,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const data: { canViewTeam?: boolean; role?: string } = {};
   if (typeof canViewTeam === 'boolean') data.canViewTeam = canViewTeam;
-  if (role && ['FOUNDER', 'LEADER', 'MEMBER'].includes(role)) data.role = role;
+  if (role && ['FOUNDER', 'LEADER', 'STAFF'].includes(role)) data.role = role;
   if (Object.keys(data).length === 0) return NextResponse.json({ ok: false, error: 'no-fields' }, { status: 400 });
   // go-live-3f X2c: promoting to FOUNDER tier requires member.role.promote power
   // (or SYSTEM). Demote/canViewTeam toggle stays free for canManage callers.

@@ -64,7 +64,7 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
   // L1 fix (2026-08-03): hoist canWrite — was previously awaited twice inline
   // in JSX (once for AccountEditor, once for AiInsightPanel), issuing 2 identical
   // membership queries per page render.
-  const canWrite = await hasWsRole(session, 'MEMBER');
+  const canWrite = await hasWsRole(session, 'STAFF');
   const billingSeries = account.billingSnapshots
     .slice()
     .reverse()

@@ -6,7 +6,7 @@ import ProfileReviewClient from './ProfileReviewClient';
 export const dynamic = 'force-dynamic';
 
 export default async function ProfileReviewPage() {
-  const session = await requireRole('MEDIA_BUYER');
+  const session = await requireRole('STAFF');
 
   // P2.b.3 hotfix: scope LOW-confidence links by account.workspaceId.
   // GpmProfile itself is cross-workspace metadata (allProfiles unchanged).

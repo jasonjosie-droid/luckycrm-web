@@ -5,8 +5,8 @@
 //                        assert exports + keys (bằng chứng chính).
 //   §1 · FORMULAS · dump VND (CID 7007082921 · 2026-05) + KRW (CID 8313974796
 //                    2026-06) đối chiếu BILLING_CANON §2 tuyệt đối.
-//   §2 · MASK · 2 case MEMBER (LEADER giữ nguyên · MEMBER null cả EPC/ROI/…)
-//   §3 · RÒ SUY DIỄN · payload MEMBER — mọi phép ±×÷ giữa các trường còn lại
+//   §2 · MASK · 2 case STAFF (LEADER giữ nguyên · STAFF null cả EPC/ROI/…)
+//   §3 · RÒ SUY DIỄN · payload STAFF — mọi phép ±×÷ giữa các trường còn lại
 //                       KHÔNG tái tạo được doanh thu.
 //   §4 · GUARD INV-1 · SQL guard shape + cờ payload structure.
 //   §5 · DOMAIN-NORMALIZE · 1 nguồn duy nhất + 10 case chuẩn hoá.
@@ -72,7 +72,7 @@ for (const name of mustExport) {
   assert(re.test(formulasSrc), `formulas.mjs export function ${name}`);
 }
 
-// (0-b) mask.ts MEMBER_MASKED_KEYS phải chứa ĐÚNG 10 khoá suy diễn được doanh thu.
+// (0-b) mask.ts STAFF_MASKED_KEYS phải chứa ĐÚNG 10 khoá suy diễn được doanh thu.
 //
 // 🟥 Vòng SỬA 2026-08-11 (Jason chốt lại · vòng trước sai): mask từng bị mở
 // rộng thành 12 keys (thêm feesTotalUsd + adjustmentTotalUsd). Đảo lại: chúng
@@ -91,9 +91,9 @@ const requiredMaskKeys = [
 ];
 for (const k of requiredMaskKeys) {
   const re = new RegExp(`['"]${k}['"]`);
-  assert(re.test(maskSrc), `mask.ts MEMBER_MASKED_KEYS chứa '${k}'`);
+  assert(re.test(maskSrc), `mask.ts STAFF_MASKED_KEYS chứa '${k}'`);
 }
-// 🟥 MEMBER_MASKED_KEYS KHÔNG được chứa các khoá chi phí — check whitelist ngược.
+// 🟥 STAFF_MASKED_KEYS KHÔNG được chứa các khoá chi phí — check whitelist ngược.
 // Sau vòng SỬA 11/08 thêm cả feesTotalUsd + adjustmentTotalUsd để bảo vệ khỏi
 // tái phát ca "TÔI đưa nhầm 2 cấu phần chi phí vào mask ở vòng trước".
 const forbiddenInMask = [
@@ -102,9 +102,9 @@ const forbiddenInMask = [
   'clicks', 'impressions',
 ];
 for (const k of forbiddenInMask) {
-  const idx = maskSrc.indexOf(`MEMBER_MASKED_KEYS`);
+  const idx = maskSrc.indexOf(`STAFF_MASKED_KEYS`);
   const arr = maskSrc.slice(idx, maskSrc.indexOf(']', idx));
-  assert(!arr.includes(`'${k}'`), `mask.ts MEMBER_MASKED_KEYS KHÔNG chứa '${k}' (nhóm chi phí — MEMBER được xem)`);
+  assert(!arr.includes(`'${k}'`), `mask.ts STAFF_MASKED_KEYS KHÔNG chứa '${k}' (nhóm chi phí — STAFF được xem)`);
 }
 
 // (0-c) fetch-data.ts cockpit gọi maskPayload trước khi trả assemble.
@@ -351,14 +351,14 @@ console.log('\n▪ §1 · công thức đối chiếu 2 dump thật (BILLING_CAN
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// §2 · MASK — 2 case (LEADER giữ nguyên · MEMBER null cả nhóm suy diễn)
+// §2 · MASK — 2 case (LEADER giữ nguyên · STAFF null cả nhóm suy diễn)
 // ═══════════════════════════════════════════════════════════════════════════
-console.log('\n▪ §2 · mask MEMBER (2 case đối xứng)');
+console.log('\n▪ §2 · mask STAFF (2 case đối xứng)');
 
 // Import mask function bằng regex-mirror. Vì mask.ts là TS thuần, tests không
 // import trực tiếp được. Ta mirror LOGIC MASK BẰNG DANH SÁCH KEYS thật đọc
 // từ mask.ts (§0 đã ghim keys).
-const memberMaskedKeysMatch = maskSrc.match(/MEMBER_MASKED_KEYS\s*=\s*\[([\s\S]*?)\]/);
+const memberMaskedKeysMatch = maskSrc.match(/STAFF_MASKED_KEYS\s*=\s*\[([\s\S]*?)\]/);
 const memberMaskedKeys = memberMaskedKeysMatch
   ? [...memberMaskedKeysMatch[1].matchAll(/'([^']+)'/g)].map((m) => m[1])
   : [];
@@ -388,7 +388,7 @@ function maskMoneyRowMirror(row, moneyVisible) {
   eq(out.totalAdsUsd, 100, '§2.LEADER totalAds giữ 100');
 }
 
-// (2-b) MEMBER (moneyVisible=false) → null cả nhóm suy diễn, giữ chi phí
+// (2-b) STAFF (moneyVisible=false) → null cả nhóm suy diễn, giữ chi phí
 {
   const row = {
     totalAdsUsd: 100, totalPayUsd: 60, netCostUsd: 120, clicks: 200, impressions: 5000,
@@ -399,28 +399,28 @@ function maskMoneyRowMirror(row, moneyVisible) {
     accrualPLUsd: 180, cashPLUsd: 90, unpaidUsd: 60,
   };
   const out = maskMoneyRowMirror(row, false);
-  eq(out.commAccrualUsd, null, '§2.MEMBER commAccrual = null (mask)');
-  eq(out.commCashUsd, null, '§2.MEMBER commCash = null (mask)');
-  eq(out.epcUsd, null, '§2.MEMBER EPC = null (mask · L-2c)');
-  eq(out.marginPerClickAccrualUsd, null, '§2.MEMBER biên/click accrual = null');
-  eq(out.marginPerClickCashUsd, null, '§2.MEMBER biên/click cash = null');
-  eq(out.roiAccrual, null, '§2.MEMBER ROI accrual = null');
-  eq(out.roiCash, null, '§2.MEMBER ROI cash = null');
-  eq(out.accrualPLUsd, null, '§2.MEMBER accrual P&L = null');
-  eq(out.cashPLUsd, null, '§2.MEMBER cash P&L = null');
-  eq(out.unpaidUsd, null, '§2.MEMBER nợ = null');
-  // Chi phí giữ nguyên (MEMBER được xem)
-  eq(out.totalAdsUsd, 100, '§2.MEMBER Total Ads giữ 100 (chi phí — mọi vai trò xem)');
-  eq(out.totalPayUsd, 60, '§2.MEMBER Total Pay giữ 60');
-  eq(out.netCostUsd, 120, '§2.MEMBER netCost giữ 120');
-  eq(out.clicks, 200, '§2.MEMBER clicks giữ 200');
-  eq(out.ctr, 4.0, '§2.MEMBER CTR giữ 4.0');
-  eq(out.cpcAdsUsd, 0.5, '§2.MEMBER CPC(Ads) giữ 0.5');
-  eq(out.cpcPayUsd, 0.3, '§2.MEMBER CPC(Pay) giữ 0.3');
+  eq(out.commAccrualUsd, null, '§2.STAFF commAccrual = null (mask)');
+  eq(out.commCashUsd, null, '§2.STAFF commCash = null (mask)');
+  eq(out.epcUsd, null, '§2.STAFF EPC = null (mask · L-2c)');
+  eq(out.marginPerClickAccrualUsd, null, '§2.STAFF biên/click accrual = null');
+  eq(out.marginPerClickCashUsd, null, '§2.STAFF biên/click cash = null');
+  eq(out.roiAccrual, null, '§2.STAFF ROI accrual = null');
+  eq(out.roiCash, null, '§2.STAFF ROI cash = null');
+  eq(out.accrualPLUsd, null, '§2.STAFF accrual P&L = null');
+  eq(out.cashPLUsd, null, '§2.STAFF cash P&L = null');
+  eq(out.unpaidUsd, null, '§2.STAFF nợ = null');
+  // Chi phí giữ nguyên (STAFF được xem)
+  eq(out.totalAdsUsd, 100, '§2.STAFF Total Ads giữ 100 (chi phí — mọi vai trò xem)');
+  eq(out.totalPayUsd, 60, '§2.STAFF Total Pay giữ 60');
+  eq(out.netCostUsd, 120, '§2.STAFF netCost giữ 120');
+  eq(out.clicks, 200, '§2.STAFF clicks giữ 200');
+  eq(out.ctr, 4.0, '§2.STAFF CTR giữ 4.0');
+  eq(out.cpcAdsUsd, 0.5, '§2.STAFF CPC(Ads) giữ 0.5');
+  eq(out.cpcPayUsd, 0.3, '§2.STAFF CPC(Pay) giữ 0.3');
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// §3 · RÒ SUY DIỄN — từ payload MEMBER, KHÔNG tái tạo được commAccrual
+// §3 · RÒ SUY DIỄN — từ payload STAFF, KHÔNG tái tạo được commAccrual
 // ═══════════════════════════════════════════════════════════════════════════
 console.log('\n▪ §3 · rò suy diễn · brute-force mọi phép ±×÷ trên payload MEMBER');
 
@@ -475,7 +475,7 @@ console.log('\n▪ §3 · rò suy diễn · brute-force mọi phép ±×÷ trên
     if (leakFound) break;
   }
   assert(leakFound == null,
-    `§3.RÒ 2-số: KHÔNG tái tạo REAL_COMM ${REAL_COMM} từ payload MEMBER${leakFound ? ' — LỘ QUA: ' + leakFound : ''}`);
+    `§3.RÒ 2-số: KHÔNG tái tạo REAL_COMM ${REAL_COMM} từ payload STAFF${leakFound ? ' — LỘ QUA: ' + leakFound : ''}`);
 
   // 3-số: ((a op b) op c). Chỉ chạy với payload trên — mở rộng brute-force.
   let leak3 = null;
