@@ -198,19 +198,20 @@ assert(
   `(d-3b-ÂM) total-ads: KHÔNG còn 'totalSpendAmountUsd' (trộn hệ D31)`,
 );
 
-// (d-4) ÂM · CHỐNG DRIFT SCOPE: total-pay CÒN NGUYÊN paymentsTotalUsd +
-// pickPrevBaseline (khối K10 riêng, K8b CẤM đụng).
+// (d-4) K10 landed (2026-08-15 · D83): total-pay chuyển vế cash sang
+// `pickPrevPaymentsBaseline` (cùng hệ với `curr = r.paymentsTotalUsd`).
+// Guard cũ ("K10 territory") rebase → giờ chốt K10 đã áp đúng picker.
 assert(
   /const\s+curr\s*=\s*r\.paymentsTotalUsd\s*==\s*null/.test(tpSrc),
-  `(d-4a) total-pay: CÒN NGUYÊN 'curr = r.paymentsTotalUsd' (K10 territory)`,
+  `(d-4a) total-pay: 'curr = r.paymentsTotalUsd' (không đổi K8b→K10)`,
 );
 assert(
-  /const\s+prev\s*=\s*pickPrevBaseline\s*\(/.test(tpSrc),
-  `(d-4b) total-pay: CÒN NGUYÊN 'prev = pickPrevBaseline(...)' (K10 territory)`,
+  /const\s+prev\s*=\s*pickPrevPaymentsBaseline\s*\(/.test(tpSrc),
+  `(d-4b) total-pay: 'prev = pickPrevPaymentsBaseline(...)' (K10 landed · cùng hệ cash)`,
 );
 assert(
   !/pickPrevNetCostBaseline/.test(tpSrc),
-  `(d-4c-ÂM) total-pay: KHÔNG có pickPrevNetCostBaseline (chống drift scope · K10 riêng)`,
+  `(d-4c-ÂM) total-pay: KHÔNG có pickPrevNetCostBaseline (chống trộn hệ · cash≠accrual)`,
 );
 
 // ═════════════════════════════════════════════════════════════════════════

@@ -22,7 +22,7 @@ import {
   computeThresholdAdvantage,
   computeProjectHealthMatrix,
 } from '@/lib/analytics/four-tile';
-import { sumPeriodDiff, pickPrevBaseline, pickPrevNetCostBaseline, type PeriodDiffAccount } from '@/lib/analytics/period-diff';
+import { sumPeriodDiff, pickPrevPaymentsBaseline, pickPrevNetCostBaseline, type PeriodDiffAccount } from '@/lib/analytics/period-diff';
 import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
 import { widenEntryDateRange, filterByEarnedMonth } from '@/lib/analytics/earned-month';
 import { fmtUsd, fmtPctSigned, fmtDeltaUsd } from '../_components/format';
@@ -102,8 +102,9 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
   const accountIds = accounts.map((a) => a.id);
 
   // (B) Fetch prev baseline snapshots for the visible CIDs (capturedAt <= from).
-  // K8b · D31 · L19 — select `netCostUsd` cho vế "prev" accrual; giữ
-  // `totalSpendAmountUsd` để cash-side vẫn cùng nguồn (schema-gap 2026-08-05).
+  // K8b · D31 · L19 — select `netCostUsd` cho vế "prev" ACCRUAL.
+  // K10 · D31 · D83 · L22 — select `paymentsTotalUsd` cho vế "prev" CASH
+  // (bịt khe hở schema 2026-08-05; đối xứng netCostUsd K8a).
   const prevSnapshots = accountIds.length > 0
     ? await prisma.billingSnapshot.findMany({
         where: {
@@ -113,35 +114,39 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
         select: {
           accountId: true,
           capturedAt: true,
-          totalSpendAmountUsd: true,
           netCostUsd: true,
+          paymentsTotalUsd: true,
         },
       })
     : [];
 
-  type PrevRow = { capturedAt: Date; totalSpendAmountUsd: number | null; netCostUsd: number | null };
+  type PrevRow = { capturedAt: Date; netCostUsd: number | null; paymentsTotalUsd: number | null };
   const prevByAcc = new Map<number, PrevRow[]>();
   for (const s of prevSnapshots) {
     const list = prevByAcc.get(s.accountId) ?? [];
     list.push({
       capturedAt: s.capturedAt,
-      totalSpendAmountUsd: s.totalSpendAmountUsd == null ? null : Number(s.totalSpendAmountUsd),
       netCostUsd: s.netCostUsd == null ? null : Number(s.netCostUsd),
+      paymentsTotalUsd: s.paymentsTotalUsd == null ? null : Number(s.paymentsTotalUsd),
     });
     prevByAcc.set(s.accountId, list);
   }
 
-  // K8b · D31 pathway ACTIVE — populate cả 2 field D31 cho sumPeriodDiff dùng
-  // đường netCost−netCost (cùng hệ). Snapshot cũ có netCostUsd=NULL ⇒
-  // pickPrevNetCostBaseline trả null ⇒ base=0 (D79: chưa golive, chấp nhận).
-  // [HARD] CẤM fallback vế prev sang totalSpendAmountUsd (trộn hệ · §N6).
+  // K8b · D31 pathway ACTIVE (accrual): populate 2 field D31 cho sumPeriodDiff
+  // dùng đường netCost−netCost (cùng hệ).
+  // K10 · D31 pathway ACTIVE (cash): `prevBaselineUsd` giờ đọc `paymentsTotalUsd`
+  // qua `pickPrevPaymentsBaseline` — cùng hệ với `currCashUsd` (paymentsTotalUsd).
+  // Snapshot cũ có netCostUsd/paymentsTotalUsd=NULL ⇒ picker trả null ⇒ base=0
+  // (D79: chưa golive, chấp nhận). [HARD] CẤM fallback vế nào sang
+  // totalSpendAmountUsd (trộn hệ · §N6).
+  // [HARD] KHÔNG LẪN 2 VẾ: `prevBaselineUsd` = CASH (payments) · `prevAdsNetCostBaselineUsd` = ACCRUAL (netCost).
   const diffRows: PeriodDiffAccount[] = accounts.map((a) => {
     const snaps = prevByAcc.get(a.id) ?? [];
     return {
       accountId: a.id,
       currCashUsd: a.paymentsTotalUsd == null ? 0 : Number(a.paymentsTotalUsd),
       currAdsUsd: a.spendTotalUsd == null ? 0 : Number(a.spendTotalUsd),
-      prevBaselineUsd: pickPrevBaseline(snaps, fromDate),
+      prevBaselineUsd: pickPrevPaymentsBaseline(snaps, fromDate),
       currAdsNetCostUsd: a.netCostUsd == null ? 0 : Number(a.netCostUsd),
       prevAdsNetCostBaselineUsd: pickPrevNetCostBaseline(snaps, fromDate),
     };

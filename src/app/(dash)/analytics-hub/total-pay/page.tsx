@@ -10,7 +10,7 @@ import { visibleAccountsFilter } from '@/lib/access';
 import { prisma } from '@/lib/db';
 import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
 import { resolveSort } from '@/lib/analytics/whitelist-sort';
-import { pickPrevBaseline } from '@/lib/analytics/period-diff';
+import { pickPrevPaymentsBaseline } from '@/lib/analytics/period-diff';
 import { fmtUsd, fmtDate } from '../_components/format';
 import CurrencyCell from '../_components/CurrencyCell';
 import PaginationControl from '../_components/PaginationControl';
@@ -61,23 +61,28 @@ export default async function TotalPayPage({ searchParams }: PgProps) {
   ]);
 
   // Fetch prev baselines for these CIDs.
+  // K10 · D31 · D83 · L22 — vế "prev" cash dùng paymentsTotalUsd (cùng hệ với
+  // vế "curr" là ga.paymentsTotalUsd). Snapshot cũ (trước 15/08) có
+  // paymentsTotalUsd=NULL ⇒ pickPrevPaymentsBaseline trả null ⇒ base=0
+  // (D79 chấp nhận mất lịch sử; chưa golive). [HARD] CẤM totalSpendAmountUsd
+  // (§N6 luật ghép hệ · pre-K10 khe hở schema đã bịt).
   const accIds = rowsBase.map((r) => r.id);
   const prevSnaps = accIds.length
     ? await prisma.billingSnapshot.findMany({
         where: { accountId: { in: accIds }, capturedAt: { lte: fromDate } },
-        select: { accountId: true, capturedAt: true, totalSpendAmountUsd: true },
+        select: { accountId: true, capturedAt: true, paymentsTotalUsd: true },
       })
     : [];
-  const prevByAcc = new Map<number, { capturedAt: Date; totalSpendAmountUsd: number | null }[]>();
+  const prevByAcc = new Map<number, { capturedAt: Date; paymentsTotalUsd: number | null }[]>();
   for (const s of prevSnaps) {
     const list = prevByAcc.get(s.accountId) ?? [];
-    list.push({ capturedAt: s.capturedAt, totalSpendAmountUsd: s.totalSpendAmountUsd == null ? null : Number(s.totalSpendAmountUsd) });
+    list.push({ capturedAt: s.capturedAt, paymentsTotalUsd: s.paymentsTotalUsd == null ? null : Number(s.paymentsTotalUsd) });
     prevByAcc.set(s.accountId, list);
   }
 
   const rows = rowsBase.map((r) => {
     const curr = r.paymentsTotalUsd == null ? 0 : Number(r.paymentsTotalUsd);
-    const prev = pickPrevBaseline(prevByAcc.get(r.id) ?? [], fromDate) ?? 0;
+    const prev = pickPrevPaymentsBaseline(prevByAcc.get(r.id) ?? [], fromDate) ?? 0;
     const periodPayUsd = Math.max(0, curr - prev);
     return { ...r, periodPayUsd, currUsd: curr };
   });

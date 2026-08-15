@@ -3,25 +3,27 @@
 // K8a · CANON v2 · D31 (Jason chốt 14/08 · L19) — accrual side dùng netCost
 // TRÊN CẢ 2 VẾ, đúng bản chất "Total Ads ≡ NetCost" trong billing details của
 // Google Ads.
+// K10 · D31 · D83 (Jason chốt 15/08 · L22) — CASH side cũng cùng hệ 2 vế:
+// bịt khe hở schema 2026-08-05 (BillingSnapshot thiếu cột payments) khiến
+// picker cash phải mượn totalSpendAmountUsd — tái phạm §N6.
+// K10-FIX-1 (2026-08-15) — 2 wrapper picker (netCost · payments) gọi thẳng
+// `pickLatestBefore` ở `./pick-prev.mjs` (1 thân, khác đúng `read`). Trước
+// FIX là 3 bản sao thân vòng lặp — vi phạm RULE-3 ·
+// [[feedback_second_copy_always_drifts]]. `pickPrevBaseline` v1 (spend) đã
+// xoá vì 0 caller runtime sau K10.
 //
-// Semantics (bản D31):
-//   cashPay_period_usd    = Σ_cids ( curr.paymentsTotalUsd  − prev_bs.totalSpendAmountUsd )
-//   accrualAds_period_usd = Σ_cids ( curr.netCostUsd        − prev_bs.netCostUsd          )
+// Semantics (bản D31 · sau K10):
+//   cashPay_period_usd    = Σ_cids ( curr.paymentsTotalUsd  − prev_bs.paymentsTotalUsd )
+//   accrualAds_period_usd = Σ_cids ( curr.netCostUsd        − prev_bs.netCostUsd       )
 //   prev_bs = latest BillingSnapshot before or at :from (per CID)
-//   Nếu không có prev snapshot netCost → baseline = 0. 🟥 CẤM fallback sang
-//   totalSpendAmountUsd (trộn hệ · tái phạm §N6). D79 (chưa golive): snapshot
-//   cũ với netCostUsd=NULL coi như "không có mốc", chấp nhận mất lịch sử.
-//
-// Bridge tương thích: callers cũ tiếp tục dùng `currAdsUsd` (=spendTotalUsd)
-// + `prevBaselineUsd` (=totalSpendAmountUsd) → sumPeriodDiff giữ nguyên phép
-// trừ cũ. Callers migrate D31 bằng cách populate 2 field mới
-// `currAdsNetCostUsd` + `prevAdsNetCostBaselineUsd` — khi cả 2 có mặt,
-// sumPeriodDiff dùng đường netCost 2 vế cùng hệ. Migration consumer → K8b.
-//
-// Cash side vẫn dùng totalSpendAmountUsd làm mốc (schema gap gốc từ Option A
-// 2026-08-05 — không thuộc K8a scope).
+//   Nếu không có prev snapshot → baseline = 0. 🟥 CẤM fallback sang
+//   totalSpendAmountUsd cho VẾ NÀO (trộn hệ · tái phạm §N6). D79 (chưa golive):
+//   snapshot cũ với netCostUsd/paymentsTotalUsd=NULL coi như "không có mốc",
+//   chấp nhận mất lịch sử.
 //
 // Kept PURE — caller feeds pre-fetched snapshot rows.
+
+import { pickLatestBefore } from './pick-prev.mjs';
 
 export type PeriodDiffAccount = {
   accountId: number;
@@ -34,10 +36,16 @@ export type PeriodDiffAccount = {
    */
   currAdsUsd: number;
   /**
-   * Latest snapshot totalSpendAmountUsd where capturedAt <= from; null if none.
-   * Cash-side baseline (schema-gap · noted feature-debt 2026-08-05).
-   * Cũng là fallback vế "prev" cho accrual của callers legacy chưa populate
-   * `prevAdsNetCostBaselineUsd`.
+   * K10 · D31 · D83 (2026-08-15) — cash-side baseline: latest snapshot
+   * `paymentsTotalUsd` where capturedAt <= from; null if none. Bịt khe hở
+   * schema 2026-08-05 khiến field này phải mượn `totalSpendAmountUsd`
+   * (trộn hệ · §N6). Populate qua `pickPrevPaymentsBaseline`.
+   * 🟥 CẤM populate bằng `totalSpendAmountUsd` (đối xứng K8a vế accrual).
+   *
+   * Legacy note: nhánh accrual fallback trong `sumPeriodDiff` (khi caller
+   * KHÔNG populate D31 fields) đọc field này — sẽ dùng giá trị cash cho
+   * accrual = trộn hệ. Sau K10 mọi caller thật đều d31Active=true nên nhánh
+   * fallback là dead code; nếu caller mới xuất hiện phải populate D31.
    */
   prevBaselineUsd: number | null;
   /**
@@ -93,47 +101,31 @@ export function sumPeriodDiff(rows: readonly PeriodDiffAccount[]): PeriodDiffRes
 }
 
 /**
- * Choose the latest BillingSnapshot BEFORE OR AT the period start.
- * Snapshots ordered by capturedAt DESC — first hit wins.
- * LEGACY: reads `totalSpendAmountUsd` (cash-side + accrual-legacy baseline).
- */
-export function pickPrevBaseline(
-  snapshots: readonly { capturedAt: Date; totalSpendAmountUsd: number | null }[],
-  from: Date,
-): number | null {
-  const fromMs = from.getTime();
-  let best: number | null = null;
-  let bestT = -Infinity;
-  for (const s of snapshots) {
-    const t = s.capturedAt.getTime();
-    if (t <= fromMs && t > bestT && s.totalSpendAmountUsd != null) {
-      bestT = t;
-      best = s.totalSpendAmountUsd;
-    }
-  }
-  return best;
-}
-
-/**
  * K8a · D31 · NEW — Choose the latest BillingSnapshot netCostUsd BEFORE OR AT
  * the period start. Dùng cho vế "prev" của accrual (Total Ads ≡ NetCost).
  * Snapshot cũ (netCostUsd=NULL) coi như không có mốc — trả null, caller set
  * `prevAdsNetCostBaselineUsd = null` ⇒ sumPeriodDiff dùng base=0 (D79).
  * 🟥 CẤM fallback sang totalSpendAmountUsd — trộn hệ tái phạm §N6.
+ * K10-FIX-1: wrapper mỏng gọi thẳng `pickLatestBefore` (1 thân · RULE-3).
  */
 export function pickPrevNetCostBaseline(
   snapshots: readonly { capturedAt: Date; netCostUsd: number | null }[],
   from: Date,
 ): number | null {
-  const fromMs = from.getTime();
-  let best: number | null = null;
-  let bestT = -Infinity;
-  for (const s of snapshots) {
-    const t = s.capturedAt.getTime();
-    if (t <= fromMs && t > bestT && s.netCostUsd != null) {
-      bestT = t;
-      best = s.netCostUsd;
-    }
-  }
-  return best;
+  return pickLatestBefore(snapshots, from, (s) => s.netCostUsd);
+}
+
+/**
+ * K10 · D31 · D83 · NEW — Choose the latest BillingSnapshot paymentsTotalUsd
+ * BEFORE OR AT the period start. Dùng cho vế "prev" của CASH (Total Pay
+ * settled). Snapshot cũ (paymentsTotalUsd=NULL, trước 15/08) coi như không có
+ * mốc — trả null; caller dùng `?? 0` ⇒ base=0 (D79 chấp nhận mất lịch sử).
+ * 🟥 CẤM fallback sang totalSpendAmountUsd — trộn hệ tái phạm §N6 (đối xứng K8a).
+ * K10-FIX-1: wrapper mỏng gọi thẳng `pickLatestBefore` (1 thân · RULE-3).
+ */
+export function pickPrevPaymentsBaseline(
+  snapshots: readonly { capturedAt: Date; paymentsTotalUsd: number | null }[],
+  from: Date,
+): number | null {
+  return pickLatestBefore(snapshots, from, (s) => s.paymentsTotalUsd);
 }
