@@ -30,7 +30,14 @@ const LPP_ROOT = process.env.LPP_ROOT
 // Rule 13: card sống TRONG lucky-crm/ (không ở gốc repo — gốc ngoài Docker context).
 const DOCS_DIR = join(ROOT, 'docs', 'pandora');
 // Rule 12: BẮT BUỘC ghi vào src/lib/pandora/ (bundle qua webpack), KHÔNG vào public/.
-const OUT = join(ROOT, 'src', 'lib', 'pandora', 'atlas.generated.json');
+// PANDORA_ATLAS_OUT env: cho phép ghi vào đường khác (dùng bởi
+// `tests/pandora-atlas-fresh.test.mjs` — sinh vào tmp để so, KHÔNG ghi đè file
+// commit khi guard chạy).
+const OUT = process.env.PANDORA_ATLAS_OUT
+  ? (process.env.PANDORA_ATLAS_OUT.startsWith('/') || /^[a-zA-Z]:/.test(process.env.PANDORA_ATLAS_OUT)
+      ? process.env.PANDORA_ATLAS_OUT
+      : join(ROOT, process.env.PANDORA_ATLAS_OUT))
+  : join(ROOT, 'src', 'lib', 'pandora', 'atlas.generated.json');
 
 const ALLOW_MISSING = process.argv.includes('--allow-missing');
 

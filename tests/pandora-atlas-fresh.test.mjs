@@ -1,0 +1,140 @@
+// HF-ATLAS · pandora atlas freshness guard (2026-08-16).
+//
+// 🟥 VÌ SAO CÓ GUARD NÀY (Jason L35 · 16/08 · [[feedback_rule_violated_twice_becomes_a_guard]]):
+// `§0.2` luật 8b viết rõ *"đổi/thêm/xoá route ⇒ chạy lại pandora:atlas"* —
+// vẫn bị vi phạm 3 lần, atlas trôi **11 commit** im lặng từ `fc49114`
+// (K1d) tới `8fbcdcf` (K12). Thí nghiệm đối chứng có sẵn trong repo:
+//   - theme-guard.test.mjs (snapshot `__snapshots__/tailwind-selectors.txt`)
+//     bắt MỌI lần trôi → không lần nào lọt.
+//   - atlas.generated.json chỉ có "một dòng luật" → trôi 11 commit.
+// ⇒ Codify luật 8b thành guard, khuôn theo `theme-guard.test.mjs::N2`.
+//
+// Cơ chế:
+//   1. Chạy `scripts/pandora-atlas.mjs` với PANDORA_ATLAS_OUT trỏ vào tmp
+//      ⇒ KHÔNG ghi đè file commit khi test chạy (BẪY 2 · V3 của prompt).
+//   2. So bit-for-bit với `src/lib/pandora/atlas.generated.json`.
+//   3. Khớp ⇒ XANH. Lệch ⇒ ĐỎ, thông điệp chỉ rõ `npm run pandora:atlas` +
+//      commit; hoặc `UPDATE_ATLAS_SNAPSHOT=1 npm test` để ghi đè có chủ đích.
+//
+// 🟥 Phụ thuộc tính TẤT ĐỊNH của lệnh sinh: script có `commitTime()` = last
+// commit HEAD time (không phải wall clock), và mọi sort() dùng localeCompare —
+// cùng commit ⇒ cùng bytes. Nếu determinism gãy trong cùng commit thì phải
+// sửa script, đừng nới guard — `§0.2` 8c: guard xanh vô nghĩa còn tệ hơn
+// không có guard.
+//
+// 🟥 **Vì sao V2 (chạy 2 lần cùng HEAD, DIFF_EXIT=0) KHÔNG đủ:** hai trường
+// `generatedAt` + `gitSha` **cố tình** chốt theo `HEAD` **tại thời điểm regen**.
+// Cùng HEAD ⇒ giống hệt (V2 xanh). Nhưng ở commit N+1 (chính commit của
+// guard), HEAD đổi ⇒ regen lại cho ra `gitSha` mới ⇒ file đã commit lệch 2
+// trường đó ⇒ guard ĐỎ ngay lần chạy đầu sau commit. Đây là **hồi quy vô
+// hạn**: mỗi lần amend đổi HEAD hash, atlas phải cập nhật, lại đổi HEAD,
+// lại cập nhật… Giải pháp: guard so nội dung **loại 2 trường xuất xứ** khỏi
+// phép so, nhưng **GIỮ nguyên** hai trường trong file để `/settings/pandora`
+// còn dấu mốc "atlas này chốt ở commit nào, lúc nào". Nghiệm thu đúng =
+// **`git commit --amend` TRƯỚC, rồi `npm test`** — xanh trước commit không
+// chứng minh gì cho trạng thái sau commit.
+
+import { readFileSync, existsSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(__dirname, '..');
+const COMMITTED = join(ROOT, 'src', 'lib', 'pandora', 'atlas.generated.json');
+const SCRIPT = join(ROOT, 'scripts', 'pandora-atlas.mjs');
+const UPDATE = process.env.UPDATE_ATLAS_SNAPSHOT === '1';
+const TAG = '[pandora-atlas-fresh]';
+
+let pass = 0, fail = 0;
+function ok(m) { console.log(`  ✓ ${m}`); pass++; }
+function bad(m) { console.log(`  ✗ ${m}`); fail++; process.exitCode = 1; }
+function assert(cond, msg) { cond ? ok(msg) : bad(msg); }
+
+console.log('\n▶ HF-ATLAS · pandora atlas freshness');
+
+if (!existsSync(COMMITTED)) {
+  bad(`atlas commit KHÔNG tồn tại tại ${COMMITTED}`);
+  process.exit(1);
+}
+if (!existsSync(SCRIPT)) {
+  bad(`script sinh KHÔNG tồn tại tại ${SCRIPT}`);
+  process.exit(1);
+}
+
+const tmpDir = mkdtempSync(join(tmpdir(), 'pandora-atlas-'));
+const tmpOut = join(tmpDir, 'atlas.generated.json');
+
+try {
+  const res = spawnSync(process.execPath, [SCRIPT], {
+    cwd: ROOT,
+    env: { ...process.env, PANDORA_ATLAS_OUT: tmpOut },
+    encoding: 'utf8',
+  });
+  if (res.status !== 0) {
+    bad(`sinh atlas lỗi (exit ${res.status})\nstdout: ${res.stdout}\nstderr: ${res.stderr}`);
+    process.exit(1);
+  }
+  if (!existsSync(tmpOut)) {
+    bad(`script không tạo được file output ở ${tmpOut}`);
+    process.exit(1);
+  }
+
+  const fresh = readFileSync(tmpOut, 'utf8');
+  const committed = readFileSync(COMMITTED, 'utf8');
+
+  // So nội dung LOẠI 2 trường xuất xứ (`generatedAt` + `gitSha`) — xem header.
+  // Chuẩn hoá: parse → xoá 2 trường → JSON.stringify khuôn 2-space (khớp
+  // scripts/pandora-atlas.mjs cuối file). Không đụng file thật của cả hai
+  // phía, chỉ so ở tầng bộ nhớ.
+  const freshJson = JSON.parse(fresh);
+  const commitJson = JSON.parse(committed);
+  function stripOrigin(a) {
+    const { generatedAt: _1, gitSha: _2, ...rest } = a;
+    return JSON.stringify(rest, null, 2);
+  }
+  const match = stripOrigin(freshJson) === stripOrigin(commitJson);
+
+  if (!match && UPDATE) {
+    writeFileSync(COMMITTED, fresh);
+    ok(`atlas UPDATED (UPDATE_ATLAS_SNAPSHOT=1) — ${fresh.length} bytes ghi vào ${COMMITTED.replace(ROOT + '/', '')}`);
+  } else if (!match) {
+    const freshPages = new Set(freshJson.pages.map((p) => p.href));
+    const commitPages = new Set(commitJson.pages.map((p) => p.href));
+    const freshApi = new Set(freshJson.apiRoutes.map((p) => p.path));
+    const commitApi = new Set(commitJson.apiRoutes.map((p) => p.path));
+    const pageAdd = [...freshPages].filter((x) => !commitPages.has(x));
+    const pageDel = [...commitPages].filter((x) => !freshPages.has(x));
+    const apiAdd = [...freshApi].filter((x) => !commitApi.has(x));
+    const apiDel = [...commitApi].filter((x) => !freshApi.has(x));
+    const pageHashChg = freshJson.pages.filter((p) => {
+      const prev = commitJson.pages.find((q) => q.href === p.href);
+      return prev && prev.hash !== p.hash;
+    }).length;
+    const apiHashChg = freshJson.apiRoutes.filter((p) => {
+      const prev = commitJson.apiRoutes.find((q) => q.path === p.path);
+      return prev && prev.hash !== p.hash;
+    }).length;
+
+    bad('atlas.generated.json LỆCH so với source (nợ regen)');
+    console.error(`\n${TAG} phân loại delta:`);
+    if (pageAdd.length) console.error(`  pages thêm  (${pageAdd.length}): ${pageAdd.slice(0, 8).join(' · ')}${pageAdd.length > 8 ? ' …' : ''}`);
+    if (pageDel.length) console.error(`  pages xoá   (${pageDel.length}): ${pageDel.slice(0, 8).join(' · ')}${pageDel.length > 8 ? ' …' : ''}`);
+    if (apiAdd.length)  console.error(`  api thêm    (${apiAdd.length}): ${apiAdd.slice(0, 8).join(' · ')}${apiAdd.length > 8 ? ' …' : ''}`);
+    if (apiDel.length)  console.error(`  api xoá     (${apiDel.length}): ${apiDel.slice(0, 8).join(' · ')}${apiDel.length > 8 ? ' …' : ''}`);
+    if (pageHashChg)    console.error(`  pages đổi hash: ${pageHashChg} file (sửa nội dung tại chỗ)`);
+    if (apiHashChg)     console.error(`  api đổi hash:   ${apiHashChg} file (sửa nội dung tại chỗ)`);
+    console.error(`\n${TAG} sửa: npm run pandora:atlas ; git add src/lib/pandora/atlas.generated.json`);
+    console.error(`${TAG} hoặc chấp nhận có chủ đích: UPDATE_ATLAS_SNAPSHOT=1 npm test`);
+  } else {
+    ok(`atlas commit KHỚP source (${fresh.length} bytes) — không nợ regen`);
+  }
+} finally {
+  try { rmSync(tmpDir, { recursive: true, force: true }); } catch {}
+}
+
+console.log('');
+console.log('==================================');
+console.log(`  ${pass} pass · ${fail} fail`);
+if (fail > 0) process.exit(1);

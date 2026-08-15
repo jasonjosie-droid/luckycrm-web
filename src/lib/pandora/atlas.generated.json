@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-15T09:02:43+07:00",
-  "gitSha": "20d5b53",
+  "generatedAt": "2026-08-16T02:13:11+07:00",
+  "gitSha": "8fbcdcf",
   "counts": {
-    "pages": 73,
-    "apiRoutes": 179,
-    "models": 86,
-    "libs": 169,
+    "pages": 75,
+    "apiRoutes": 183,
+    "models": 88,
+    "libs": 171,
     "navItems": 43,
     "lppFiles": 111,
     "lppBackground": 26,
@@ -13,18 +13,18 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 1,
-    "drift": 259
+    "drift": 265
   },
   "pages": [
     {
       "href": "/accounts",
       "file": "src/app/(dash)/accounts/page.tsx",
-      "hash": "aa5ad23d"
+      "hash": "94c347c1"
     },
     {
       "href": "/accounts/[cid]",
       "file": "src/app/(dash)/accounts/[cid]/page.tsx",
-      "hash": "07760550"
+      "hash": "e05c36a7"
     },
     {
       "href": "/ads-scanner",
@@ -34,12 +34,12 @@
     {
       "href": "/affiliate-offers",
       "file": "src/app/(dash)/affiliate-offers/page.tsx",
-      "hash": "f218c032"
+      "hash": "46177d16"
     },
     {
       "href": "/affiliate-offers/[id]",
       "file": "src/app/(dash)/affiliate-offers/[id]/page.tsx",
-      "hash": "3bbfbff6"
+      "hash": "8e2bff33"
     },
     {
       "href": "/affiliate-offers/new",
@@ -59,7 +59,7 @@
     {
       "href": "/alerts",
       "file": "src/app/(dash)/alerts/page.tsx",
-      "hash": "8465c718"
+      "hash": "dfb7e1f2"
     },
     {
       "href": "/analytics-hub",
@@ -74,7 +74,7 @@
     {
       "href": "/analytics-hub/budget-ring",
       "file": "src/app/(dash)/analytics-hub/budget-ring/page.tsx",
-      "hash": "6edaac15"
+      "hash": "bd5246d0"
     },
     {
       "href": "/analytics-hub/commission",
@@ -84,12 +84,12 @@
     {
       "href": "/analytics-hub/expense",
       "file": "src/app/(dash)/analytics-hub/expense/page.tsx",
-      "hash": "40f01b1f"
+      "hash": "9daec13b"
     },
     {
       "href": "/analytics-hub/net-profit",
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "hash": "b9a3326c"
+      "hash": "0f2c1c24"
     },
     {
       "href": "/analytics-hub/top-projects",
@@ -99,12 +99,12 @@
     {
       "href": "/analytics-hub/total-ads",
       "file": "src/app/(dash)/analytics-hub/total-ads/page.tsx",
-      "hash": "b1906458"
+      "hash": "af9114da"
     },
     {
       "href": "/analytics-hub/total-pay",
       "file": "src/app/(dash)/analytics-hub/total-pay/page.tsx",
-      "hash": "0235da54"
+      "hash": "eb9119d0"
     },
     {
       "href": "/anomalies",
@@ -114,12 +114,12 @@
     {
       "href": "/api-keys",
       "file": "src/app/(dash)/api-keys/page.tsx",
-      "hash": "8877470e"
+      "hash": "f6a290ee"
     },
     {
       "href": "/attendance",
       "file": "src/app/(dash)/attendance/page.tsx",
-      "hash": "59f4282f"
+      "hash": "db8a4db8"
     },
     {
       "href": "/audit-log",
@@ -149,12 +149,12 @@
     {
       "href": "/cid-risk",
       "file": "src/app/(dash)/cid-risk/page.tsx",
-      "hash": "1eb1e5de"
+      "hash": "52be1c27"
     },
     {
       "href": "/commission",
       "file": "src/app/(dash)/commission/page.tsx",
-      "hash": "caf5d88b"
+      "hash": "0c1498dd"
     },
     {
       "href": "/dashboard",
@@ -164,7 +164,7 @@
     {
       "href": "/departments",
       "file": "src/app/(dash)/departments/page.tsx",
-      "hash": "9b26f33b"
+      "hash": "122a09e4"
     },
     {
       "href": "/devices",
@@ -174,22 +174,22 @@
     {
       "href": "/employees",
       "file": "src/app/(dash)/employees/page.tsx",
-      "hash": "b5ab41ca"
+      "hash": "02805d9b"
     },
     {
       "href": "/employees/activity",
       "file": "src/app/(dash)/employees/activity/page.tsx",
-      "hash": "66f40cff"
+      "hash": "33f623bd"
     },
     {
       "href": "/employees/leaderboard",
       "file": "src/app/(dash)/employees/leaderboard/page.tsx",
-      "hash": "e3d51d0f"
+      "hash": "379e945f"
     },
     {
       "href": "/employees/tasks",
       "file": "src/app/(dash)/employees/tasks/page.tsx",
-      "hash": "19297be4"
+      "hash": "6a54bbb6"
     },
     {
       "href": "/extension-guide",
@@ -199,7 +199,7 @@
     {
       "href": "/gamification",
       "file": "src/app/(dash)/gamification/page.tsx",
-      "hash": "cc8d5787"
+      "hash": "551620e6"
     },
     {
       "href": "/help/money",
@@ -209,7 +209,7 @@
     {
       "href": "/import",
       "file": "src/app/(dash)/import/page.tsx",
-      "hash": "7e14f1a6"
+      "hash": "1254dc14"
     },
     {
       "href": "/invite/[code]",
@@ -219,7 +219,7 @@
     {
       "href": "/kpi",
       "file": "src/app/(dash)/kpi/page.tsx",
-      "hash": "a5f8ba9c"
+      "hash": "a3d449e1"
     },
     {
       "href": "/limbo",
@@ -239,7 +239,7 @@
     {
       "href": "/onboarding/create-workspace",
       "file": "src/app/onboarding/create-workspace/page.tsx",
-      "hash": "53360cb6"
+      "hash": "37ab7b87"
     },
     {
       "href": "/operations",
@@ -254,22 +254,22 @@
     {
       "href": "/payroll",
       "file": "src/app/(dash)/payroll/page.tsx",
-      "hash": "3c941855"
+      "hash": "b9f7a826"
     },
     {
       "href": "/profile-review",
       "file": "src/app/(dash)/profile-review/page.tsx",
-      "hash": "276470a6"
+      "hash": "5a85dfa9"
     },
     {
       "href": "/reports",
       "file": "src/app/(dash)/reports/page.tsx",
-      "hash": "52960a1a"
+      "hash": "b47d6a0d"
     },
     {
       "href": "/revenue-expense",
       "file": "src/app/(dash)/revenue-expense/page.tsx",
-      "hash": "5e468930"
+      "hash": "99d2f86b"
     },
     {
       "href": "/search",
@@ -284,12 +284,22 @@
     {
       "href": "/settings",
       "file": "src/app/(dash)/settings/page.tsx",
-      "hash": "6717fe2e"
+      "hash": "e637dfcf"
+    },
+    {
+      "href": "/settings/account-types",
+      "file": "src/app/(dash)/settings/account-types/page.tsx",
+      "hash": "c33fb804"
     },
     {
       "href": "/settings/crawler-tokens",
       "file": "src/app/(dash)/settings/crawler-tokens/page.tsx",
-      "hash": "2f9c8871"
+      "hash": "4a6e44b7"
+    },
+    {
+      "href": "/settings/currencies",
+      "file": "src/app/(dash)/settings/currencies/page.tsx",
+      "hash": "9b824f84"
     },
     {
       "href": "/settings/debug-playbook",
@@ -299,7 +309,7 @@
     {
       "href": "/settings/discovery-schedule",
       "file": "src/app/(dash)/settings/discovery-schedule/page.tsx",
-      "hash": "36f0815e"
+      "hash": "8d3998be"
     },
     {
       "href": "/settings/feature-access",
@@ -319,7 +329,7 @@
     {
       "href": "/settings/mail-resources",
       "file": "src/app/(dash)/settings/mail-resources/page.tsx",
-      "hash": "bbc542d0"
+      "hash": "a8554846"
     },
     {
       "href": "/settings/pandora",
@@ -339,7 +349,7 @@
     {
       "href": "/strategy-matrix",
       "file": "src/app/(dash)/strategy-matrix/page.tsx",
-      "hash": "e9900d2d"
+      "hash": "9d02e4ed"
     },
     {
       "href": "/tasks",
@@ -359,12 +369,12 @@
     {
       "href": "/treasury/fund",
       "file": "src/app/(dash)/treasury/fund/page.tsx",
-      "hash": "9c39a7fc"
+      "hash": "18dfdaf8"
     },
     {
       "href": "/users",
       "file": "src/app/(dash)/users/page.tsx",
-      "hash": "9e72cb2e"
+      "hash": "a1fea02b"
     },
     {
       "href": "/verify",
@@ -374,12 +384,12 @@
     {
       "href": "/webhooks",
       "file": "src/app/(dash)/webhooks/page.tsx",
-      "hash": "a5c0e776"
+      "hash": "97f74d38"
     },
     {
       "href": "/workspaces",
       "file": "src/app/(dash)/workspaces/page.tsx",
-      "hash": "14edbbb0"
+      "hash": "a77522b5"
     }
   ],
   "apiRoutes": [
@@ -434,7 +444,7 @@
     {
       "path": "/api/accounts/[cid]",
       "file": "src/app/api/accounts/[cid]/route.ts",
-      "hash": "fbb73317",
+      "hash": "c612fae5",
       "methods": [
         "PUT"
       ]
@@ -442,7 +452,7 @@
     {
       "path": "/api/accounts/bulk",
       "file": "src/app/api/accounts/bulk/route.ts",
-      "hash": "634cc91c",
+      "hash": "da411d47",
       "methods": [
         "POST"
       ]
@@ -453,6 +463,17 @@
       "hash": "577ce252",
       "methods": [
         "POST"
+      ]
+    },
+    {
+      "path": "/api/admin/currencies",
+      "file": "src/app/api/admin/currencies/route.ts",
+      "hash": "0df37883",
+      "methods": [
+        "GET",
+        "POST",
+        "PATCH",
+        "DELETE"
       ]
     },
     {
@@ -471,6 +492,17 @@
       "methods": [
         "GET",
         "POST"
+      ]
+    },
+    {
+      "path": "/api/admin/taxonomy",
+      "file": "src/app/api/admin/taxonomy/route.ts",
+      "hash": "2f374eb6",
+      "methods": [
+        "GET",
+        "POST",
+        "PATCH",
+        "DELETE"
       ]
     },
     {
@@ -518,7 +550,7 @@
     {
       "path": "/api/ai/analyze/[cid]",
       "file": "src/app/api/ai/analyze/[cid]/route.ts",
-      "hash": "e42c88c3",
+      "hash": "3ae34bef",
       "methods": [
         "POST"
       ]
@@ -552,7 +584,7 @@
     {
       "path": "/api/ai/insights/[id]",
       "file": "src/app/api/ai/insights/[id]/route.ts",
-      "hash": "ecaf9362",
+      "hash": "0b7154c8",
       "methods": [
         "DELETE"
       ]
@@ -577,7 +609,7 @@
     {
       "path": "/api/ai/providers",
       "file": "src/app/api/ai/providers/route.ts",
-      "hash": "160e6549",
+      "hash": "b29f80f1",
       "methods": [
         "GET"
       ]
@@ -585,7 +617,7 @@
     {
       "path": "/api/alerts/[id]/action",
       "file": "src/app/api/alerts/[id]/action/route.ts",
-      "hash": "c502d65c",
+      "hash": "ffc44267",
       "methods": [
         "POST"
       ]
@@ -610,7 +642,7 @@
     {
       "path": "/api/anomaly-scan",
       "file": "src/app/api/anomaly-scan/route.ts",
-      "hash": "f47d54b0",
+      "hash": "333b3750",
       "methods": [
         "POST"
       ]
@@ -618,7 +650,7 @@
     {
       "path": "/api/api-keys",
       "file": "src/app/api/api-keys/route.ts",
-      "hash": "39781320",
+      "hash": "4402463b",
       "methods": [
         "GET",
         "POST"
@@ -627,7 +659,7 @@
     {
       "path": "/api/api-keys/[id]",
       "file": "src/app/api/api-keys/[id]/route.ts",
-      "hash": "0632038a",
+      "hash": "be05aeba",
       "methods": [
         "DELETE"
       ]
@@ -635,7 +667,7 @@
     {
       "path": "/api/attendance",
       "file": "src/app/api/attendance/route.ts",
-      "hash": "2d75428f",
+      "hash": "3ec9f16f",
       "methods": [
         "GET",
         "POST"
@@ -644,7 +676,7 @@
     {
       "path": "/api/attendance/[id]",
       "file": "src/app/api/attendance/[id]/route.ts",
-      "hash": "ce817567",
+      "hash": "e9f358bf",
       "methods": [
         "PUT",
         "DELETE"
@@ -709,7 +741,7 @@
     {
       "path": "/api/auth/signup",
       "file": "src/app/api/auth/signup/route.ts",
-      "hash": "b8db97ad",
+      "hash": "622fff60",
       "methods": [
         "POST"
       ]
@@ -759,7 +791,7 @@
     {
       "path": "/api/badges",
       "file": "src/app/api/badges/route.ts",
-      "hash": "734c67ed",
+      "hash": "c6c0a132",
       "methods": [
         "GET",
         "POST"
@@ -768,7 +800,7 @@
     {
       "path": "/api/badges/[id]",
       "file": "src/app/api/badges/[id]/route.ts",
-      "hash": "1073bb04",
+      "hash": "916b3a85",
       "methods": [
         "DELETE"
       ]
@@ -807,9 +839,25 @@
       ]
     },
     {
+      "path": "/api/commission/bulk-sell",
+      "file": "src/app/api/commission/bulk-sell/route.ts",
+      "hash": "e2aa616d",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/commission/edit-sale",
+      "file": "src/app/api/commission/edit-sale/route.ts",
+      "hash": "1296b058",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
       "path": "/api/commission/import",
       "file": "src/app/api/commission/import/route.ts",
-      "hash": "c1d5137f",
+      "hash": "a3e7196c",
       "methods": [
         "POST"
       ]
@@ -817,7 +865,7 @@
     {
       "path": "/api/commission/manual",
       "file": "src/app/api/commission/manual/route.ts",
-      "hash": "2b3c3bcd",
+      "hash": "35d1b849",
       "methods": [
         "POST"
       ]
@@ -825,7 +873,7 @@
     {
       "path": "/api/commission/sheets/sync",
       "file": "src/app/api/commission/sheets/sync/route.ts",
-      "hash": "f4c5839e",
+      "hash": "412fda62",
       "methods": [
         "POST"
       ]
@@ -833,7 +881,7 @@
     {
       "path": "/api/commission/template",
       "file": "src/app/api/commission/template/route.ts",
-      "hash": "549d79a7",
+      "hash": "82a08bc2",
       "methods": [
         "GET"
       ]
@@ -849,7 +897,7 @@
     {
       "path": "/api/crawl/[platform]",
       "file": "src/app/api/crawl/[platform]/route.ts",
-      "hash": "1eb58fd9",
+      "hash": "d619800b",
       "methods": [
         "GET"
       ]
@@ -897,7 +945,7 @@
     {
       "path": "/api/crawler-tokens",
       "file": "src/app/api/crawler-tokens/route.ts",
-      "hash": "70e41e06",
+      "hash": "9be97376",
       "methods": [
         "GET",
         "POST",
@@ -966,7 +1014,7 @@
     {
       "path": "/api/cron/rollup",
       "file": "src/app/api/cron/rollup/route.ts",
-      "hash": "355f9c06",
+      "hash": "aaa401a0",
       "methods": [
         "GET",
         "POST"
@@ -1015,7 +1063,7 @@
     {
       "path": "/api/departments",
       "file": "src/app/api/departments/route.ts",
-      "hash": "daee5906",
+      "hash": "86324c3b",
       "methods": [
         "GET",
         "POST"
@@ -1024,7 +1072,7 @@
     {
       "path": "/api/departments/[id]",
       "file": "src/app/api/departments/[id]/route.ts",
-      "hash": "35594e99",
+      "hash": "6d074894",
       "methods": [
         "PUT",
         "DELETE"
@@ -1057,7 +1105,7 @@
     {
       "path": "/api/employees",
       "file": "src/app/api/employees/route.ts",
-      "hash": "19cb884d",
+      "hash": "483fab97",
       "methods": [
         "GET",
         "POST"
@@ -1066,7 +1114,7 @@
     {
       "path": "/api/employees/[id]",
       "file": "src/app/api/employees/[id]/route.ts",
-      "hash": "de4bc780",
+      "hash": "35b705d5",
       "methods": [
         "PUT",
         "DELETE"
@@ -1131,7 +1179,7 @@
     {
       "path": "/api/export/employees",
       "file": "src/app/api/export/employees/route.ts",
-      "hash": "0f676a9c",
+      "hash": "32b98b3e",
       "methods": [
         "GET"
       ]
@@ -1139,7 +1187,7 @@
     {
       "path": "/api/gamification/award",
       "file": "src/app/api/gamification/award/route.ts",
-      "hash": "50d148ef",
+      "hash": "603339ad",
       "methods": [
         "POST"
       ]
@@ -1155,7 +1203,7 @@
     {
       "path": "/api/gamification/xp",
       "file": "src/app/api/gamification/xp/route.ts",
-      "hash": "37593c87",
+      "hash": "ecfb8363",
       "methods": [
         "POST"
       ]
@@ -1163,7 +1211,7 @@
     {
       "path": "/api/goals",
       "file": "src/app/api/goals/route.ts",
-      "hash": "2882a9cf",
+      "hash": "26783140",
       "methods": [
         "GET",
         "POST"
@@ -1172,7 +1220,7 @@
     {
       "path": "/api/goals/[id]",
       "file": "src/app/api/goals/[id]/route.ts",
-      "hash": "5bd3e286",
+      "hash": "202924e2",
       "methods": [
         "DELETE"
       ]
@@ -1180,7 +1228,7 @@
     {
       "path": "/api/gpm-profiles/[id]/confirm",
       "file": "src/app/api/gpm-profiles/[id]/confirm/route.ts",
-      "hash": "fdefcaaa",
+      "hash": "b15426be",
       "methods": [
         "POST"
       ]
@@ -1188,7 +1236,7 @@
     {
       "path": "/api/gpm-profiles/link/[linkId]/override",
       "file": "src/app/api/gpm-profiles/link/[linkId]/override/route.ts",
-      "hash": "a155ab1d",
+      "hash": "7faa42c0",
       "methods": [
         "POST"
       ]
@@ -1196,7 +1244,7 @@
     {
       "path": "/api/gpm-profiles/pending",
       "file": "src/app/api/gpm-profiles/pending/route.ts",
-      "hash": "070d4501",
+      "hash": "6838ecd2",
       "methods": [
         "GET"
       ]
@@ -1212,7 +1260,7 @@
     {
       "path": "/api/import/json",
       "file": "src/app/api/import/json/route.ts",
-      "hash": "46451ed6",
+      "hash": "f4e2e475",
       "methods": [
         "POST"
       ]
@@ -1220,7 +1268,7 @@
     {
       "path": "/api/invites/[code]",
       "file": "src/app/api/invites/[code]/route.ts",
-      "hash": "7af67b80",
+      "hash": "f99ffe7c",
       "methods": [
         "GET",
         "DELETE"
@@ -1237,7 +1285,7 @@
     {
       "path": "/api/lpp-tokens/[id]",
       "file": "src/app/api/lpp-tokens/[id]/route.ts",
-      "hash": "049638f0",
+      "hash": "fcdb8929",
       "methods": [
         "DELETE"
       ]
@@ -1306,7 +1354,7 @@
     {
       "path": "/api/mail-resources/[id]",
       "file": "src/app/api/mail-resources/[id]/route.ts",
-      "hash": "754c902a",
+      "hash": "3384aa73",
       "methods": [
         "GET",
         "PATCH",
@@ -1316,7 +1364,7 @@
     {
       "path": "/api/mail-resources/[id]/assignments",
       "file": "src/app/api/mail-resources/[id]/assignments/route.ts",
-      "hash": "e8fe5d3c",
+      "hash": "2df79f8c",
       "methods": [
         "POST",
         "DELETE"
@@ -1325,7 +1373,7 @@
     {
       "path": "/api/mail-resources/import",
       "file": "src/app/api/mail-resources/import/route.ts",
-      "hash": "cdae9c16",
+      "hash": "7357567a",
       "methods": [
         "POST"
       ]
@@ -1366,7 +1414,7 @@
     {
       "path": "/api/offers",
       "file": "src/app/api/offers/route.ts",
-      "hash": "585af6cf",
+      "hash": "13aab164",
       "methods": [
         "GET",
         "POST"
@@ -1383,7 +1431,7 @@
     {
       "path": "/api/offers/[id]/enrich",
       "file": "src/app/api/offers/[id]/enrich/route.ts",
-      "hash": "db3bc4a8",
+      "hash": "5f25eacf",
       "methods": [
         "GET"
       ]
@@ -1399,7 +1447,7 @@
     {
       "path": "/api/offers/rematch",
       "file": "src/app/api/offers/rematch/route.ts",
-      "hash": "61b1d0be",
+      "hash": "50d431a6",
       "methods": [
         "POST"
       ]
@@ -1435,7 +1483,7 @@
     {
       "path": "/api/payroll",
       "file": "src/app/api/payroll/route.ts",
-      "hash": "f07c8912",
+      "hash": "c19c224b",
       "methods": [
         "GET"
       ]
@@ -1443,7 +1491,7 @@
     {
       "path": "/api/payroll/[id]",
       "file": "src/app/api/payroll/[id]/route.ts",
-      "hash": "4875b484",
+      "hash": "b129c316",
       "methods": [
         "PUT"
       ]
@@ -1451,7 +1499,7 @@
     {
       "path": "/api/payroll/compute",
       "file": "src/app/api/payroll/compute/route.ts",
-      "hash": "1d3ce6f3",
+      "hash": "206e9f5f",
       "methods": [
         "POST"
       ]
@@ -1467,7 +1515,7 @@
     {
       "path": "/api/proxy-pool",
       "file": "src/app/api/proxy-pool/route.ts",
-      "hash": "69c94460",
+      "hash": "3725f129",
       "methods": [
         "GET",
         "POST",
@@ -1478,7 +1526,7 @@
     {
       "path": "/api/reports",
       "file": "src/app/api/reports/route.ts",
-      "hash": "965b12ef",
+      "hash": "9680c810",
       "methods": [
         "GET",
         "POST"
@@ -1487,7 +1535,7 @@
     {
       "path": "/api/reports/[id]",
       "file": "src/app/api/reports/[id]/route.ts",
-      "hash": "d96a3e7e",
+      "hash": "49bd2b6c",
       "methods": [
         "PUT",
         "DELETE"
@@ -1496,7 +1544,7 @@
     {
       "path": "/api/reports/[id]/run",
       "file": "src/app/api/reports/[id]/run/route.ts",
-      "hash": "1340d6ae",
+      "hash": "28fc664a",
       "methods": [
         "POST"
       ]
@@ -1504,7 +1552,7 @@
     {
       "path": "/api/reports/blended-roi",
       "file": "src/app/api/reports/blended-roi/route.ts",
-      "hash": "ed65cd61",
+      "hash": "81f85ff7",
       "methods": [
         "GET"
       ]
@@ -1520,7 +1568,7 @@
     {
       "path": "/api/reports/summary",
       "file": "src/app/api/reports/summary/route.ts",
-      "hash": "e2802fa6",
+      "hash": "7b3c7544",
       "methods": [
         "GET"
       ]
@@ -1528,7 +1576,7 @@
     {
       "path": "/api/schedule",
       "file": "src/app/api/schedule/route.ts",
-      "hash": "95baccd3",
+      "hash": "dde2a746",
       "methods": [
         "GET",
         "POST"
@@ -1537,7 +1585,7 @@
     {
       "path": "/api/search",
       "file": "src/app/api/search/route.ts",
-      "hash": "a7a3e686",
+      "hash": "c0f28461",
       "methods": [
         "GET"
       ]
@@ -1607,7 +1655,7 @@
     {
       "path": "/api/tasks",
       "file": "src/app/api/tasks/route.ts",
-      "hash": "fa212888",
+      "hash": "3d42cd5c",
       "methods": [
         "GET",
         "POST"
@@ -1616,7 +1664,7 @@
     {
       "path": "/api/tasks/[id]",
       "file": "src/app/api/tasks/[id]/route.ts",
-      "hash": "82822b4d",
+      "hash": "67beef97",
       "methods": [
         "PUT",
         "DELETE"
@@ -1625,7 +1673,7 @@
     {
       "path": "/api/telegram",
       "file": "src/app/api/telegram/route.ts",
-      "hash": "fc7dea1b",
+      "hash": "4e8b4536",
       "methods": [
         "GET",
         "POST"
@@ -1634,7 +1682,7 @@
     {
       "path": "/api/telegram/[id]",
       "file": "src/app/api/telegram/[id]/route.ts",
-      "hash": "58ed27f5",
+      "hash": "1d87a8b1",
       "methods": [
         "PUT",
         "DELETE"
@@ -1686,7 +1734,7 @@
     {
       "path": "/api/treasury/assignments",
       "file": "src/app/api/treasury/assignments/route.ts",
-      "hash": "232e24ee",
+      "hash": "25969e11",
       "methods": [
         "GET",
         "POST"
@@ -1695,7 +1743,7 @@
     {
       "path": "/api/treasury/cards",
       "file": "src/app/api/treasury/cards/route.ts",
-      "hash": "d2815924",
+      "hash": "bd48fba0",
       "methods": [
         "GET",
         "POST"
@@ -1704,7 +1752,7 @@
     {
       "path": "/api/treasury/expense",
       "file": "src/app/api/treasury/expense/route.ts",
-      "hash": "1de78c76",
+      "hash": "8c14f53b",
       "methods": [
         "GET",
         "POST"
@@ -1713,7 +1761,7 @@
     {
       "path": "/api/treasury/fund",
       "file": "src/app/api/treasury/fund/route.ts",
-      "hash": "4ea4432a",
+      "hash": "8a177e55",
       "methods": [
         "GET",
         "POST"
@@ -1730,7 +1778,7 @@
     {
       "path": "/api/treasury/topup",
       "file": "src/app/api/treasury/topup/route.ts",
-      "hash": "566171d6",
+      "hash": "0e3e754e",
       "methods": [
         "GET",
         "POST"
@@ -1749,7 +1797,7 @@
     {
       "path": "/api/users",
       "file": "src/app/api/users/route.ts",
-      "hash": "3349df7a",
+      "hash": "9307b830",
       "methods": [
         "GET",
         "POST"
@@ -1758,7 +1806,7 @@
     {
       "path": "/api/users/[id]",
       "file": "src/app/api/users/[id]/route.ts",
-      "hash": "9cf05c6b",
+      "hash": "dd2dcf8a",
       "methods": [
         "PUT",
         "DELETE"
@@ -1825,7 +1873,7 @@
     {
       "path": "/api/webhooks",
       "file": "src/app/api/webhooks/route.ts",
-      "hash": "1fced4d4",
+      "hash": "0f9037c8",
       "methods": [
         "GET",
         "POST"
@@ -1834,7 +1882,7 @@
     {
       "path": "/api/webhooks/[id]",
       "file": "src/app/api/webhooks/[id]/route.ts",
-      "hash": "4b2ef3f2",
+      "hash": "50bf6087",
       "methods": [
         "GET",
         "PUT",
@@ -1844,7 +1892,7 @@
     {
       "path": "/api/webhooks/[id]/test",
       "file": "src/app/api/webhooks/[id]/test/route.ts",
-      "hash": "e32fca8b",
+      "hash": "208cb548",
       "methods": [
         "POST"
       ]
@@ -1852,7 +1900,7 @@
     {
       "path": "/api/workspaces",
       "file": "src/app/api/workspaces/route.ts",
-      "hash": "b99b94ab",
+      "hash": "35746aec",
       "methods": [
         "GET",
         "POST"
@@ -1861,7 +1909,7 @@
     {
       "path": "/api/workspaces/[id]/invites",
       "file": "src/app/api/workspaces/[id]/invites/route.ts",
-      "hash": "4ac0b274",
+      "hash": "ac9c7721",
       "methods": [
         "GET",
         "POST"
@@ -1879,7 +1927,7 @@
     {
       "path": "/api/workspaces/[id]/members",
       "file": "src/app/api/workspaces/[id]/members/route.ts",
-      "hash": "a3ea6ba5",
+      "hash": "93f848b4",
       "methods": [
         "GET",
         "POST",
@@ -1890,7 +1938,7 @@
     {
       "path": "/api/workspaces/switch",
       "file": "src/app/api/workspaces/switch/route.ts",
-      "hash": "3e7873bb",
+      "hash": "38f4c075",
       "methods": [
         "POST"
       ]
@@ -1900,217 +1948,222 @@
     {
       "name": "AccountDevice",
       "fields": 12,
-      "line": 2010
+      "line": 2095
     },
     {
       "name": "AccountStatementPeriod",
       "fields": 24,
-      "line": 565
+      "line": 582
     },
     {
       "name": "AdCreative",
       "fields": 15,
-      "line": 1670
+      "line": 1755
     },
     {
       "name": "AdGroupEntity",
       "fields": 13,
-      "line": 1873
+      "line": 1958
     },
     {
       "name": "AdInventoryItem",
       "fields": 14,
-      "line": 1913
+      "line": 1998
     },
     {
       "name": "AdsScanSession",
       "fields": 16,
-      "line": 1806
+      "line": 1891
     },
     {
       "name": "AffiliateOffer",
       "fields": 41,
-      "line": 1180
+      "line": 1197
     },
     {
       "name": "AffiliateProgram",
       "fields": 24,
-      "line": 1601
+      "line": 1686
     },
     {
       "name": "AiInsight",
       "fields": 15,
-      "line": 1023
+      "line": 1040
     },
     {
       "name": "AiKey",
       "fields": 13,
-      "line": 1372
+      "line": 1404
     },
     {
       "name": "AiKeyGrant",
       "fields": 10,
-      "line": 1391
+      "line": 1423
     },
     {
       "name": "AiKeyUsage",
       "fields": 12,
-      "line": 1409
+      "line": 1441
     },
     {
       "name": "Alert",
       "fields": 17,
-      "line": 619
+      "line": 636
     },
     {
       "name": "AnomalyBaseline",
       "fields": 11,
-      "line": 951
+      "line": 968
     },
     {
       "name": "AnomalyDetection",
       "fields": 14,
-      "line": 983
+      "line": 1000
     },
     {
       "name": "ApiKey",
       "fields": 13,
-      "line": 811
+      "line": 828
     },
     {
       "name": "AssetItem",
       "fields": 12,
-      "line": 1933
+      "line": 2018
     },
     {
       "name": "AttendanceRecord",
       "fields": 11,
-      "line": 728
+      "line": 745
     },
     {
       "name": "AudienceItem",
       "fields": 13,
-      "line": 1951
+      "line": 2036
     },
     {
       "name": "AuditLog",
       "fields": 9,
-      "line": 1045
+      "line": 1062
     },
     {
       "name": "Badge",
       "fields": 10,
-      "line": 771
+      "line": 788
     },
     {
       "name": "BillingSnapshot",
-      "fields": 17,
-      "line": 530
+      "fields": 18,
+      "line": 540
     },
     {
       "name": "Campaign",
       "fields": 29,
-      "line": 467
+      "line": 477
     },
     {
       "name": "CampaignBatchJob",
       "fields": 13,
-      "line": 1843
+      "line": 1928
     },
     {
       "name": "CampaignDailyMetric",
       "fields": 13,
-      "line": 511
+      "line": 521
     },
     {
       "name": "CampaignOfferMap",
       "fields": 9,
-      "line": 1306
+      "line": 1338
     },
     {
       "name": "CampaignTopup",
-      "fields": 20,
-      "line": 1476
+      "fields": 21,
+      "line": 1516
     },
     {
       "name": "CardAssignment",
       "fields": 8,
-      "line": 1526
+      "line": 1609
     },
     {
       "name": "CommissionEntry",
-      "fields": 21,
-      "line": 1254
+      "fields": 25,
+      "line": 1281
     },
     {
       "name": "CrawlerToken",
       "fields": 8,
-      "line": 1758
+      "line": 1843
     },
     {
       "name": "CrawlJob",
       "fields": 14,
-      "line": 1634
+      "line": 1719
     },
     {
       "name": "CrawlSchedule",
       "fields": 10,
-      "line": 1710
+      "line": 1795
     },
     {
       "name": "CrawlSnapshot",
       "fields": 7,
-      "line": 1655
+      "line": 1740
+    },
+    {
+      "name": "Currency",
+      "fields": 10,
+      "line": 1573
     },
     {
       "name": "DailyRollup",
       "fields": 16,
-      "line": 1320
+      "line": 1352
     },
     {
       "name": "DailyRollupByOffer",
       "fields": 13,
-      "line": 1342
+      "line": 1374
     },
     {
       "name": "Department",
       "fields": 12,
-      "line": 180
+      "line": 188
     },
     {
       "name": "DeviceCommand",
       "fields": 11,
-      "line": 934
+      "line": 951
     },
     {
       "name": "DunsRecord",
       "fields": 8,
-      "line": 1742
+      "line": 1827
     },
     {
       "name": "EmailOtp",
       "fields": 8,
-      "line": 128
+      "line": 135
     },
     {
       "name": "Employee",
       "fields": 32,
-      "line": 202
+      "line": 211
     },
     {
       "name": "EmployeeBadge",
       "fields": 8,
-      "line": 784
+      "line": 801
     },
     {
       "name": "Expense",
       "fields": 16,
-      "line": 1453
+      "line": 1485
     },
     {
       "name": "ExtensionDevice",
       "fields": 10,
-      "line": 640
+      "line": 657
     },
     {
       "name": "FeatureGrant",
@@ -2125,197 +2178,202 @@
     {
       "name": "FundContribution",
       "fields": 12,
-      "line": 1435
+      "line": 1467
     },
     {
       "name": "GmailAccountAccess",
       "fields": 12,
-      "line": 1161
+      "line": 1178
     },
     {
       "name": "Goal",
       "fields": 10,
-      "line": 712
+      "line": 729
     },
     {
       "name": "GoogleAdsAccount",
       "fields": 117,
-      "line": 278
+      "line": 288
     },
     {
       "name": "GpmProfile",
       "fields": 15,
-      "line": 1098
+      "line": 1115
     },
     {
       "name": "GpmProfileAccountLink",
       "fields": 11,
-      "line": 1119
+      "line": 1136
     },
     {
       "name": "GpmProfileGmailLink",
       "fields": 10,
-      "line": 1145
+      "line": 1162
     },
     {
       "name": "Invite",
       "fields": 11,
-      "line": 143
+      "line": 150
     },
     {
       "name": "KeywordEntity",
       "fields": 14,
-      "line": 1892
+      "line": 1977
     },
     {
       "name": "LocationTarget",
       "fields": 13,
-      "line": 1970
+      "line": 2055
     },
     {
       "name": "LoginAttempt",
       "fields": 7,
-      "line": 921
+      "line": 938
     },
     {
       "name": "LoginEmail",
       "fields": 16,
-      "line": 259
+      "line": 269
     },
     {
       "name": "LppToken",
       "fields": 13,
-      "line": 161
+      "line": 169
     },
     {
       "name": "MailResource",
       "fields": 17,
-      "line": 1544
+      "line": 1627
     },
     {
       "name": "MailResourceAssignment",
       "fields": 11,
-      "line": 1575
+      "line": 1658
     },
     {
       "name": "Membership",
-      "fields": 10,
+      "fields": 12,
       "line": 72
     },
     {
       "name": "Notification",
       "fields": 13,
-      "line": 1004
+      "line": 1021
     },
     {
       "name": "PandoraDraft",
       "fields": 7,
-      "line": 2055
+      "line": 2140
     },
     {
       "name": "PandoraSealed",
       "fields": 8,
-      "line": 2067
+      "line": 2152
     },
     {
       "name": "PaymentMethodEntity",
       "fields": 16,
-      "line": 2028
+      "line": 2113
     },
     {
       "name": "Payroll",
       "fields": 19,
-      "line": 745
+      "line": 762
     },
     {
       "name": "PolicyIssue",
       "fields": 15,
-      "line": 1989
+      "line": 2074
     },
     {
       "name": "PrepaidCard",
       "fields": 16,
-      "line": 1504
+      "line": 1587
     },
     {
       "name": "ProxyPool",
       "fields": 10,
-      "line": 1694
+      "line": 1779
     },
     {
       "name": "ReportRun",
       "fields": 12,
-      "line": 904
+      "line": 921
     },
     {
       "name": "ScheduledReport",
       "fields": 17,
-      "line": 878
+      "line": 895
     },
     {
       "name": "SearchHistory",
       "fields": 6,
-      "line": 972
+      "line": 989
     },
     {
       "name": "SpyAdvertiser",
       "fields": 9,
-      "line": 1789
+      "line": 1874
     },
     {
       "name": "SpyDomain",
       "fields": 8,
-      "line": 1773
+      "line": 1858
     },
     {
       "name": "SyncLog",
       "fields": 10,
-      "line": 1081
+      "line": 1098
     },
     {
       "name": "SystemAuditLog",
       "fields": 9,
-      "line": 1065
+      "line": 1082
     },
     {
       "name": "Task",
       "fields": 14,
-      "line": 691
+      "line": 708
+    },
+    {
+      "name": "Taxonomy",
+      "fields": 10,
+      "line": 1551
     },
     {
       "name": "TelegramConfig",
       "fields": 11,
-      "line": 659
+      "line": 676
     },
     {
       "name": "TelegramMessageLog",
       "fields": 6,
-      "line": 682
+      "line": 699
     },
     {
       "name": "TrafficBatch",
       "fields": 6,
-      "line": 1831
+      "line": 1916
     },
     {
       "name": "TrafficSnapshot",
       "fields": 11,
-      "line": 1724
+      "line": 1809
     },
     {
       "name": "User",
       "fields": 29,
-      "line": 88
+      "line": 94
     },
     {
       "name": "Webhook",
       "fields": 17,
-      "line": 833
+      "line": 850
     },
     {
       "name": "WebhookDelivery",
       "fields": 11,
-      "line": 862
+      "line": 879
     },
     {
       "name": "Workspace",
@@ -2325,7 +2383,7 @@
     {
       "name": "XpLog",
       "fields": 8,
-      "line": 798
+      "line": 815
     }
   ],
   "navItems": [
@@ -2635,7 +2693,7 @@
     {
       "path": "src/lib/access-alert.ts",
       "loc": 110,
-      "hash": "7ec8dbfe"
+      "hash": "cdb7e99d"
     },
     {
       "path": "src/lib/access.ts",
@@ -2644,8 +2702,8 @@
     },
     {
       "path": "src/lib/access/crawler-gate.ts",
-      "loc": 34,
-      "hash": "9fb3da24"
+      "loc": 33,
+      "hash": "6425c5ce"
     },
     {
       "path": "src/lib/affiliate-kpi.ts",
@@ -2684,8 +2742,8 @@
     },
     {
       "path": "src/lib/ai/key-resolver.ts",
-      "loc": 165,
-      "hash": "b4a7f871"
+      "loc": 157,
+      "hash": "d15087d6"
     },
     {
       "path": "src/lib/ai/openai.ts",
@@ -2714,8 +2772,8 @@
     },
     {
       "path": "src/lib/alerts/crawl-events.ts",
-      "loc": 46,
-      "hash": "4f6b38bc"
+      "loc": 53,
+      "hash": "a4f5156e"
     },
     {
       "path": "src/lib/alerts/engine.ts",
@@ -2743,9 +2801,14 @@
       "hash": "42975892"
     },
     {
+      "path": "src/lib/analytics/commission-usd-context.ts",
+      "loc": 111,
+      "hash": "434628a9"
+    },
+    {
       "path": "src/lib/analytics/commission-usd.ts",
-      "loc": 53,
-      "hash": "044c51f5"
+      "loc": 98,
+      "hash": "75887b4e"
     },
     {
       "path": "src/lib/analytics/deep-link-schema.ts",
@@ -2764,8 +2827,8 @@
     },
     {
       "path": "src/lib/analytics/period-diff.ts",
-      "loc": 140,
-      "hash": "5860c371"
+      "loc": 132,
+      "hash": "f8db57ea"
     },
     {
       "path": "src/lib/analytics/whitelist-sort.ts",
@@ -2774,8 +2837,8 @@
     },
     {
       "path": "src/lib/analytics/xlsx-export.ts",
-      "loc": 86,
-      "hash": "f2023310"
+      "loc": 87,
+      "hash": "74a9d7e3"
     },
     {
       "path": "src/lib/anomaly.ts",
@@ -2794,8 +2857,8 @@
     },
     {
       "path": "src/lib/audit.ts",
-      "loc": 59,
-      "hash": "70a90f2a"
+      "loc": 78,
+      "hash": "d9163c75"
     },
     {
       "path": "src/lib/audit/mastermind-events.ts",
@@ -2804,8 +2867,8 @@
     },
     {
       "path": "src/lib/auth.ts",
-      "loc": 220,
-      "hash": "fa310da1"
+      "loc": 215,
+      "hash": "c5382a11"
     },
     {
       "path": "src/lib/backup.ts",
@@ -2865,12 +2928,12 @@
     {
       "path": "src/lib/cockpit/fetch-data.ts",
       "loc": 764,
-      "hash": "c18e2b8c"
+      "hash": "6b149714"
     },
     {
       "path": "src/lib/cockpit/mask.ts",
       "loc": 113,
-      "hash": "ca523b12"
+      "hash": "e08f9050"
     },
     {
       "path": "src/lib/cockpit/tab-view-loaders.ts",
@@ -2880,7 +2943,7 @@
     {
       "path": "src/lib/cockpit/types.ts",
       "loc": 169,
-      "hash": "dbbd22e8"
+      "hash": "f3bb4e35"
     },
     {
       "path": "src/lib/cockpit/unresolved-detail.ts",
@@ -2889,8 +2952,8 @@
     },
     {
       "path": "src/lib/commission-import.ts",
-      "loc": 300,
-      "hash": "6ec7ea99"
+      "loc": 321,
+      "hash": "ced6b8e0"
     },
     {
       "path": "src/lib/context-library/encryptor.ts",
@@ -2904,8 +2967,8 @@
     },
     {
       "path": "src/lib/context-library/entities/campaign-topup.entity.ts",
-      "loc": 105,
-      "hash": "90acdb9b"
+      "loc": 125,
+      "hash": "39774976"
     },
     {
       "path": "src/lib/context-library/entities/card-assignment.entity.ts",
@@ -2930,7 +2993,7 @@
     {
       "path": "src/lib/context-library/index.ts",
       "loc": 33,
-      "hash": "94ff1f8d"
+      "hash": "8c069ce1"
     },
     {
       "path": "src/lib/context-library/registry.ts",
@@ -3060,12 +3123,12 @@
     {
       "path": "src/lib/dashboard/compute-metrics.ts",
       "loc": 299,
-      "hash": "0d6be07a"
+      "hash": "9ab6a02f"
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1387,
-      "hash": "ae1bb288"
+      "loc": 1415,
+      "hash": "de4351a1"
     },
     {
       "path": "src/lib/dashboard/query-timeout.ts",
@@ -3084,8 +3147,8 @@
     },
     {
       "path": "src/lib/dashboard/types.ts",
-      "loc": 357,
-      "hash": "3f008e9b"
+      "loc": 358,
+      "hash": "4d2a26bc"
     },
     {
       "path": "src/lib/db.ts",
@@ -3165,12 +3228,12 @@
     {
       "path": "src/lib/founder-powers-server.ts",
       "loc": 68,
-      "hash": "fe864e30"
+      "hash": "3258f4f5"
     },
     {
       "path": "src/lib/founder-powers.ts",
       "loc": 39,
-      "hash": "e2cc6ba4"
+      "hash": "6d7932dd"
     },
     {
       "path": "src/lib/gamification.ts",
@@ -3179,8 +3242,8 @@
     },
     {
       "path": "src/lib/invite.ts",
-      "loc": 20,
-      "hash": "d984a824"
+      "loc": 21,
+      "hash": "07719045"
     },
     {
       "path": "src/lib/kpi.ts",
@@ -3214,8 +3277,8 @@
     },
     {
       "path": "src/lib/mail-resource-acl.ts",
-      "loc": 76,
-      "hash": "e7c71591"
+      "loc": 79,
+      "hash": "113e8075"
     },
     {
       "path": "src/lib/money-risk.ts",
@@ -3229,13 +3292,13 @@
     },
     {
       "path": "src/lib/nav/pages.ts",
-      "loc": 76,
-      "hash": "c8c6905f"
+      "loc": 78,
+      "hash": "bdf3e513"
     },
     {
       "path": "src/lib/notifications.ts",
       "loc": 130,
-      "hash": "5e7838bb"
+      "hash": "f1efcc6e"
     },
     {
       "path": "src/lib/offer-matcher.ts",
@@ -3250,7 +3313,7 @@
     {
       "path": "src/lib/offers/constants.ts",
       "loc": 51,
-      "hash": "ca894734"
+      "hash": "1ba79750"
     },
     {
       "path": "src/lib/offers/enrich.ts",
@@ -3260,12 +3323,12 @@
     {
       "path": "src/lib/offers/list.ts",
       "loc": 157,
-      "hash": "bcc61c96"
+      "hash": "054aeb84"
     },
     {
       "path": "src/lib/offers/mask.ts",
       "loc": 27,
-      "hash": "4e87d4dc"
+      "hash": "5eb6cf37"
     },
     {
       "path": "src/lib/offers/project-code.ts",
@@ -3344,8 +3407,8 @@
     },
     {
       "path": "src/lib/rbac-gate.ts",
-      "loc": 24,
-      "hash": "9137b90f"
+      "loc": 51,
+      "hash": "cfd2c884"
     },
     {
       "path": "src/lib/report-engine.ts",
@@ -3359,18 +3422,18 @@
     },
     {
       "path": "src/lib/rollup.ts",
-      "loc": 414,
-      "hash": "a26a6652"
+      "loc": 429,
+      "hash": "f74fc622"
     },
     {
       "path": "src/lib/search.ts",
       "loc": 187,
-      "hash": "61eac782"
+      "hash": "4b1f9d19"
     },
     {
       "path": "src/lib/sheets-sync.ts",
-      "loc": 265,
-      "hash": "adac244e"
+      "loc": 266,
+      "hash": "d9420610"
     },
     {
       "path": "src/lib/sse.ts",
@@ -3379,13 +3442,13 @@
     },
     {
       "path": "src/lib/sync-upsert.ts",
-      "loc": 1244,
-      "hash": "fc256be7"
+      "loc": 1251,
+      "hash": "5e3250ce"
     },
     {
       "path": "src/lib/team/leaderboard.ts",
-      "loc": 248,
-      "hash": "c6a183ec"
+      "loc": 239,
+      "hash": "82bd1d23"
     },
     {
       "path": "src/lib/telegram.ts",
@@ -3404,23 +3467,28 @@
     },
     {
       "path": "src/lib/treasury/index.ts",
-      "loc": 7,
-      "hash": "7e3fd6f0"
+      "loc": 8,
+      "hash": "c21b37fe"
+    },
+    {
+      "path": "src/lib/treasury/rate.ts",
+      "loc": 206,
+      "hash": "0fa3d54e"
     },
     {
       "path": "src/lib/treasury/repo.ts",
-      "loc": 196,
-      "hash": "5db3839f"
+      "loc": 204,
+      "hash": "e8df622b"
     },
     {
       "path": "src/lib/treasury/service.ts",
-      "loc": 143,
-      "hash": "60c1da6b"
+      "loc": 160,
+      "hash": "441d0378"
     },
     {
       "path": "src/lib/treasury/types.ts",
-      "loc": 88,
-      "hash": "624a2199"
+      "loc": 99,
+      "hash": "23253465"
     },
     {
       "path": "src/lib/url-safety.ts",
@@ -3464,8 +3532,8 @@
     },
     {
       "path": "src/lib/workspace.ts",
-      "loc": 66,
-      "hash": "ae1dbe18"
+      "loc": 78,
+      "hash": "75bd3646"
     },
     {
       "path": "src/lib/ws-context.ts",
@@ -4572,7 +4640,19 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/settings/account-types",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/settings/crawler-tokens",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/settings/currencies",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -4734,6 +4814,12 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/api/admin/currencies",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/api/admin/feature-grants",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
@@ -4741,6 +4827,12 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/admin/founder-powers",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/admin/taxonomy",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -4981,6 +5073,18 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/cockpit",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/commission/bulk-sell",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/commission/edit-sale",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {
