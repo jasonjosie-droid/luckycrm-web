@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { requireSession, canBypassWorkspace } from '@/lib/auth';
 import { listMemberships, writeWorkspaceCookie } from '@/lib/workspace';
 import { audit, ipFromRequest } from '@/lib/audit';
+import { FEATURE_KEYS } from '@/lib/features';
 
 export const runtime = 'nodejs';
 
@@ -44,11 +45,21 @@ export async function POST(req: Request) {
   const hasAnyMembership = await prisma.membership.count({ where: { userId: session.sub } });
   const isFirstWorkspace = hasAnyMembership === 0;
 
-  const ws = await prisma.workspace.create({
-    data: {
-      slug, name, planTier: body.planTier || 'STANDARD', createdBy: session.sub,
-      memberships: { create: { userId: session.sub, role: 'FOUNDER', canViewTeam: true, isDefault: isFirstWorkspace } },
-    },
+  // KT K1d (D82): nhóm mới tự cấp toàn bộ FEATURE_KEYS ngay khi tạo — 6 công cụ là
+  // đồ dùng nội bộ (D63), không phải hàng bán, opt-in per-workspace là ma sát vô ích.
+  // Mastermind vẫn thu lại được qua /settings/feature-access. Cùng transaction để
+  // không tạo được nhóm nửa vời (có workspace nhưng không có grant).
+  const ws = await prisma.$transaction(async (tx) => {
+    const created = await tx.workspace.create({
+      data: {
+        slug, name, planTier: body.planTier || 'STANDARD', createdBy: session.sub,
+        memberships: { create: { userId: session.sub, role: 'FOUNDER', canViewTeam: true, isDefault: isFirstWorkspace } },
+      },
+    });
+    await tx.featureGrant.createMany({
+      data: FEATURE_KEYS.map((featureKey) => ({ workspaceId: created.id, featureKey, grantedBy: session.sub })),
+    });
+    return created;
   });
   if (isFirstWorkspace) await writeWorkspaceCookie(ws.id);
   await audit(session, { action: 'WORKSPACE.CREATE', target: 'workspace', targetId: ws.id, meta: { name, slug, firstWorkspace: isFirstWorkspace }, ip: ipFromRequest(req) });

@@ -36,8 +36,13 @@ const SAMPLE_CAMPAIGNS_PER_CID = (cidName, currency, domains) => [
 ];
 
 async function main() {
+  // Giá trị chuẩn duy nhất — phải khớp docker-compose.yml + .env.example.
+  // Lệch email giữa các tài liệu là đẻ tài khoản quản trị thừa (sự cố 29/07 · KT K1d).
   const email = process.env.SEED_ADMIN_EMAIL || 'owner@luckycrm.local';
-  const password = process.env.SEED_ADMIN_PASSWORD || 'lucky123';
+  const password = process.env.SEED_ADMIN_PASSWORD;
+  if (!password) {
+    throw new Error('SEED_ADMIN_PASSWORD phải được đặt trước khi seed — không có mặc định. Chạy lại: SEED_ADMIN_PASSWORD=<mật khẩu> npx prisma db seed');
+  }
   const passwordHash = await bcrypt.hash(password, 10);
 
   const owner = await prisma.employee.upsert({
@@ -266,7 +271,7 @@ async function main() {
     }
   }
 
-  console.log(`Seed v2 done. Login: ${email} / ${password}`);
+  console.log(`Seed v2 done. Login: ${email} (dùng SEED_ADMIN_PASSWORD của bạn)`);
   console.log(`Employees: ${employees.length} · Projects: ${projects.length} · Gmails: ${gmails.length} · Profiles: ${profiles.length} · CIDs: ${SAMPLE_CIDS.length}`);
 }
 

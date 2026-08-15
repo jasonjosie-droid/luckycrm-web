@@ -63,7 +63,7 @@ npm run seed          # seed Owner + 3 employees + 3 projects + 5 CID mẫu
 
 Bạn sẽ thấy:
 ```
-Seed done. Login: owner@luckycrm.local / lucky123
+Seed done. Login: owner@luckycrm.local / <SEED_ADMIN_PASSWORD bạn tự đặt>
 Extension device token: <giá trị EXTENSION_DEVICE_TOKEN>
 ```
 
@@ -73,7 +73,7 @@ Extension device token: <giá trị EXTENSION_DEVICE_TOKEN>
 npm run dev
 ```
 
-Mở http://localhost:3000 → tự redirect `/login` → đăng nhập **`owner@luckycrm.local / lucky123`**.
+Mở http://localhost:3000 → tự redirect `/login` → đăng nhập **`owner@luckycrm.local`** + `SEED_ADMIN_PASSWORD` bạn đã đặt trong `.env`.
 
 **Verify nhanh:**
 - `/dashboard` thấy 5 account + chart timeseries (giả lập).

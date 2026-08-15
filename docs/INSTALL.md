@@ -128,7 +128,7 @@ npm run seed
 ```
 **Kỳ vọng:**
 ```
-Seed done. Login: owner@luckycrm.local / lucky123
+Seed done. Login: owner@luckycrm.local / <SEED_ADMIN_PASSWORD bạn tự đặt>
 Extension device token: lp-dev-token-xyz123
 ```
 
@@ -158,9 +158,9 @@ Mở Chrome → vào http://localhost:3000
 
 Tự redirect sang `/login`. Đăng nhập:
 - **Email:** `owner@luckycrm.local`
-- **Password:** `lucky123`
+- **Password:** `<SEED_ADMIN_PASSWORD bạn tự đặt trong .env>`
 
-(Đã điền sẵn — chỉ cần bấm **Đăng nhập**)
+(Đăng nhập bằng cặp email + password bạn cấu hình trong `.env`)
 
 **Kỳ vọng:** vào trang `/dashboard` với 7 card chỉ số + biểu đồ line + bảng campaign monitoring.
 

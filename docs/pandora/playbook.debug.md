@@ -96,7 +96,7 @@ Default seed credentials:
 
 ```
 email: owner@luckycrm.local
-password: lucky123
+password: <SEED_ADMIN_PASSWORD bạn tự đặt trong .env>
 role: OWNER (= SYSTEM functionally, ROLES enum chưa thêm SYSTEM riêng)
 ```
 

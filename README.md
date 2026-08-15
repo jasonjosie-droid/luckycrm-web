@@ -21,9 +21,9 @@ npm run seed               # tạo owner + 3 employees + 3 projects + 5 CIDs v�
 npm run dev                # http://localhost:3000
 ```
 
-Login mặc định (sửa trong `.env`):
+Login mặc định (cấu hình trong `.env`):
 - email: `owner@luckycrm.local`
-- password: `lucky123`
+- password: `<SEED_ADMIN_PASSWORD bạn tự đặt>`
 
 Extension device token (Bearer): từ `.env` `EXTENSION_DEVICE_TOKEN`.
 

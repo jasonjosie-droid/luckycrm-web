@@ -56,7 +56,8 @@ JWT_SECRET=<openssl rand -base64 48>
 AUTH_SECRET=<openssl rand -base64 48>
 EXTENSION_DEVICE_TOKEN=<openssl rand -base64 32>
 CRON_TOKEN=<openssl rand -base64 32>
-SEED_ADMIN_EMAIL=owner@luckycrm.net
+# Giá trị phải khớp docker-compose.yml — lệch là đẻ tài khoản quản trị thừa (sự cố 29/07 · KT K1d).
+SEED_ADMIN_EMAIL=owner@luckycrm.local
 SEED_ADMIN_PASSWORD=<mật khẩu mạnh>
 ANTHROPIC_API_KEY=sk-ant-...
 GEMINI_API_KEY=...

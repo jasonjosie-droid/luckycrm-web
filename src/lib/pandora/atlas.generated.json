@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-08-14T20:57:25+07:00",
-  "gitSha": "ee8a2fe",
+  "generatedAt": "2026-08-15T09:02:43+07:00",
+  "gitSha": "20d5b53",
   "counts": {
-    "pages": 72,
+    "pages": 73,
     "apiRoutes": 179,
-    "models": 85,
+    "models": 86,
     "libs": 169,
     "navItems": 43,
     "lppFiles": 111,
@@ -13,7 +13,7 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 1,
-    "drift": 258
+    "drift": 259
   },
   "pages": [
     {
@@ -124,7 +124,7 @@
     {
       "href": "/audit-log",
       "file": "src/app/(dash)/audit-log/page.tsx",
-      "hash": "6d8bec61"
+      "hash": "7da511c4"
     },
     {
       "href": "/backups",
@@ -240,6 +240,11 @@
       "href": "/onboarding/create-workspace",
       "file": "src/app/onboarding/create-workspace/page.tsx",
       "hash": "53360cb6"
+    },
+    {
+      "href": "/operations",
+      "file": "src/app/(dash)/operations/page.tsx",
+      "hash": "47422aad"
     },
     {
       "href": "/page.tsx",
@@ -1895,111 +1900,111 @@
     {
       "name": "AccountDevice",
       "fields": 12,
-      "line": 1985
+      "line": 2010
     },
     {
       "name": "AccountStatementPeriod",
       "fields": 24,
-      "line": 560
+      "line": 565
     },
     {
       "name": "AdCreative",
       "fields": 15,
-      "line": 1645
+      "line": 1670
     },
     {
       "name": "AdGroupEntity",
       "fields": 13,
-      "line": 1848
+      "line": 1873
     },
     {
       "name": "AdInventoryItem",
       "fields": 14,
-      "line": 1888
+      "line": 1913
     },
     {
       "name": "AdsScanSession",
       "fields": 16,
-      "line": 1781
+      "line": 1806
     },
     {
       "name": "AffiliateOffer",
       "fields": 41,
-      "line": 1155
+      "line": 1180
     },
     {
       "name": "AffiliateProgram",
       "fields": 24,
-      "line": 1576
+      "line": 1601
     },
     {
       "name": "AiInsight",
       "fields": 15,
-      "line": 1018
+      "line": 1023
     },
     {
       "name": "AiKey",
       "fields": 13,
-      "line": 1347
+      "line": 1372
     },
     {
       "name": "AiKeyGrant",
       "fields": 10,
-      "line": 1366
+      "line": 1391
     },
     {
       "name": "AiKeyUsage",
       "fields": 12,
-      "line": 1384
+      "line": 1409
     },
     {
       "name": "Alert",
       "fields": 17,
-      "line": 614
+      "line": 619
     },
     {
       "name": "AnomalyBaseline",
       "fields": 11,
-      "line": 946
+      "line": 951
     },
     {
       "name": "AnomalyDetection",
       "fields": 14,
-      "line": 978
+      "line": 983
     },
     {
       "name": "ApiKey",
       "fields": 13,
-      "line": 806
+      "line": 811
     },
     {
       "name": "AssetItem",
       "fields": 12,
-      "line": 1908
+      "line": 1933
     },
     {
       "name": "AttendanceRecord",
       "fields": 11,
-      "line": 723
+      "line": 728
     },
     {
       "name": "AudienceItem",
       "fields": 13,
-      "line": 1926
+      "line": 1951
     },
     {
       "name": "AuditLog",
       "fields": 9,
-      "line": 1040
+      "line": 1045
     },
     {
       "name": "Badge",
       "fields": 10,
-      "line": 766
+      "line": 771
     },
     {
       "name": "BillingSnapshot",
-      "fields": 16,
+      "fields": 17,
       "line": 530
     },
     {
@@ -2010,7 +2015,7 @@
     {
       "name": "CampaignBatchJob",
       "fields": 13,
-      "line": 1818
+      "line": 1843
     },
     {
       "name": "CampaignDailyMetric",
@@ -2020,52 +2025,52 @@
     {
       "name": "CampaignOfferMap",
       "fields": 9,
-      "line": 1281
+      "line": 1306
     },
     {
       "name": "CampaignTopup",
       "fields": 20,
-      "line": 1451
+      "line": 1476
     },
     {
       "name": "CardAssignment",
       "fields": 8,
-      "line": 1501
+      "line": 1526
     },
     {
       "name": "CommissionEntry",
       "fields": 21,
-      "line": 1229
+      "line": 1254
     },
     {
       "name": "CrawlerToken",
       "fields": 8,
-      "line": 1733
+      "line": 1758
     },
     {
       "name": "CrawlJob",
       "fields": 14,
-      "line": 1609
+      "line": 1634
     },
     {
       "name": "CrawlSchedule",
       "fields": 10,
-      "line": 1685
+      "line": 1710
     },
     {
       "name": "CrawlSnapshot",
       "fields": 7,
-      "line": 1630
+      "line": 1655
     },
     {
       "name": "DailyRollup",
       "fields": 16,
-      "line": 1295
+      "line": 1320
     },
     {
       "name": "DailyRollupByOffer",
       "fields": 13,
-      "line": 1317
+      "line": 1342
     },
     {
       "name": "Department",
@@ -2075,12 +2080,12 @@
     {
       "name": "DeviceCommand",
       "fields": 11,
-      "line": 929
+      "line": 934
     },
     {
       "name": "DunsRecord",
       "fields": 8,
-      "line": 1717
+      "line": 1742
     },
     {
       "name": "EmailOtp",
@@ -2095,17 +2100,17 @@
     {
       "name": "EmployeeBadge",
       "fields": 8,
-      "line": 779
+      "line": 784
     },
     {
       "name": "Expense",
       "fields": 16,
-      "line": 1428
+      "line": 1453
     },
     {
       "name": "ExtensionDevice",
       "fields": 10,
-      "line": 635
+      "line": 640
     },
     {
       "name": "FeatureGrant",
@@ -2120,17 +2125,17 @@
     {
       "name": "FundContribution",
       "fields": 12,
-      "line": 1410
+      "line": 1435
     },
     {
       "name": "GmailAccountAccess",
       "fields": 12,
-      "line": 1136
+      "line": 1161
     },
     {
       "name": "Goal",
       "fields": 10,
-      "line": 707
+      "line": 712
     },
     {
       "name": "GoogleAdsAccount",
@@ -2140,17 +2145,17 @@
     {
       "name": "GpmProfile",
       "fields": 15,
-      "line": 1073
+      "line": 1098
     },
     {
       "name": "GpmProfileAccountLink",
       "fields": 11,
-      "line": 1094
+      "line": 1119
     },
     {
       "name": "GpmProfileGmailLink",
       "fields": 10,
-      "line": 1120
+      "line": 1145
     },
     {
       "name": "Invite",
@@ -2160,17 +2165,17 @@
     {
       "name": "KeywordEntity",
       "fields": 14,
-      "line": 1867
+      "line": 1892
     },
     {
       "name": "LocationTarget",
       "fields": 13,
-      "line": 1945
+      "line": 1970
     },
     {
       "name": "LoginAttempt",
       "fields": 7,
-      "line": 916
+      "line": 921
     },
     {
       "name": "LoginEmail",
@@ -2185,12 +2190,12 @@
     {
       "name": "MailResource",
       "fields": 17,
-      "line": 1519
+      "line": 1544
     },
     {
       "name": "MailResourceAssignment",
       "fields": 11,
-      "line": 1550
+      "line": 1575
     },
     {
       "name": "Membership",
@@ -2200,97 +2205,102 @@
     {
       "name": "Notification",
       "fields": 13,
-      "line": 999
+      "line": 1004
     },
     {
       "name": "PandoraDraft",
       "fields": 7,
-      "line": 2030
+      "line": 2055
     },
     {
       "name": "PandoraSealed",
       "fields": 8,
-      "line": 2042
+      "line": 2067
     },
     {
       "name": "PaymentMethodEntity",
       "fields": 16,
-      "line": 2003
+      "line": 2028
     },
     {
       "name": "Payroll",
       "fields": 19,
-      "line": 740
+      "line": 745
     },
     {
       "name": "PolicyIssue",
       "fields": 15,
-      "line": 1964
+      "line": 1989
     },
     {
       "name": "PrepaidCard",
       "fields": 16,
-      "line": 1479
+      "line": 1504
     },
     {
       "name": "ProxyPool",
       "fields": 10,
-      "line": 1669
+      "line": 1694
     },
     {
       "name": "ReportRun",
       "fields": 12,
-      "line": 899
+      "line": 904
     },
     {
       "name": "ScheduledReport",
       "fields": 17,
-      "line": 873
+      "line": 878
     },
     {
       "name": "SearchHistory",
       "fields": 6,
-      "line": 967
+      "line": 972
     },
     {
       "name": "SpyAdvertiser",
       "fields": 9,
-      "line": 1764
+      "line": 1789
     },
     {
       "name": "SpyDomain",
       "fields": 8,
-      "line": 1748
+      "line": 1773
     },
     {
       "name": "SyncLog",
       "fields": 10,
-      "line": 1056
+      "line": 1081
+    },
+    {
+      "name": "SystemAuditLog",
+      "fields": 9,
+      "line": 1065
     },
     {
       "name": "Task",
       "fields": 14,
-      "line": 686
+      "line": 691
     },
     {
       "name": "TelegramConfig",
       "fields": 11,
-      "line": 654
+      "line": 659
     },
     {
       "name": "TelegramMessageLog",
       "fields": 6,
-      "line": 677
+      "line": 682
     },
     {
       "name": "TrafficBatch",
       "fields": 6,
-      "line": 1806
+      "line": 1831
     },
     {
       "name": "TrafficSnapshot",
       "fields": 11,
-      "line": 1699
+      "line": 1724
     },
     {
       "name": "User",
@@ -2300,12 +2310,12 @@
     {
       "name": "Webhook",
       "fields": 17,
-      "line": 828
+      "line": 833
     },
     {
       "name": "WebhookDelivery",
       "fields": 11,
-      "line": 857
+      "line": 862
     },
     {
       "name": "Workspace",
@@ -2315,7 +2325,7 @@
     {
       "name": "XpLog",
       "fields": 8,
-      "line": 793
+      "line": 798
     }
   ],
   "navItems": [
@@ -2519,7 +2529,7 @@
       "href": "/audit-log",
       "label": "Audit Log",
       "section": "system",
-      "systemOnly": true,
+      "systemOnly": false,
       "leaderOnly": false
     },
     {
@@ -2740,7 +2750,7 @@
     {
       "path": "src/lib/analytics/deep-link-schema.ts",
       "loc": 321,
-      "hash": "c21bdb8f"
+      "hash": "9ba96115"
     },
     {
       "path": "src/lib/analytics/earned-month.ts",
@@ -2754,8 +2764,8 @@
     },
     {
       "path": "src/lib/analytics/period-diff.ts",
-      "loc": 72,
-      "hash": "519e6063"
+      "loc": 140,
+      "hash": "5860c371"
     },
     {
       "path": "src/lib/analytics/whitelist-sort.ts",
@@ -2784,8 +2794,8 @@
     },
     {
       "path": "src/lib/audit.ts",
-      "loc": 43,
-      "hash": "ac068753"
+      "loc": 59,
+      "hash": "70a90f2a"
     },
     {
       "path": "src/lib/audit/mastermind-events.ts",
@@ -2855,7 +2865,7 @@
     {
       "path": "src/lib/cockpit/fetch-data.ts",
       "loc": 764,
-      "hash": "fb0b0c8c"
+      "hash": "c18e2b8c"
     },
     {
       "path": "src/lib/cockpit/mask.ts",
@@ -3054,8 +3064,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1380,
-      "hash": "da423cba"
+      "loc": 1387,
+      "hash": "ae1bb288"
     },
     {
       "path": "src/lib/dashboard/query-timeout.ts",
@@ -3134,8 +3144,8 @@
     },
     {
       "path": "src/lib/features.ts",
-      "loc": 28,
-      "hash": "33a79fc9"
+      "loc": 34,
+      "hash": "f91f2238"
     },
     {
       "path": "src/lib/fees-taxonomy.ts",
@@ -3369,8 +3379,8 @@
     },
     {
       "path": "src/lib/sync-upsert.ts",
-      "loc": 1238,
-      "hash": "b1ca5cc1"
+      "loc": 1244,
+      "hash": "fc256be7"
     },
     {
       "path": "src/lib/team/leaderboard.ts",
@@ -4229,9 +4239,9 @@
         "playbook.google-material"
       ],
       "title": "Debug Playbook — SYSTEM",
-      "updatedAt": "2026-08-05T05:29:04.551Z",
-      "bodyHash": "57fc0c8d",
-      "body": "Full-flow bước-từng-bước để fix / upgrade / debug mọi chức năng & panel trong LPP + LKCRM. Áp dụng nguyên tắc KISS + scope hẹp. Chỉ SYSTEM (Jason) thấy nội dung này.\n\n## 🔒 7 nguyên tắc bất di bất dịch\n\n1. **Scope hẹp một block** — user nói \"sửa X\" → chỉ đụng block X. KHÔNG refactor hàng xóm, KHÔNG rename cleanup.\n2. **Khóa cơ chế khi user OK** — user confirm \"ổn\" cho scope A → treat như CONTRACT, cấm sửa A tới khi cho phép.\n3. **Xin dump trước khi code** — không suy đoán DOM. Bảo user dump HTML element + trạng thái trước/sau tương tác.\n4. **Restore cơ chế cũ + thêm fallback**, KHÔNG viết lại. Guard: `if (!selectorCũ) → fallback`.\n5. **Version bump + steps log rõ ràng** — mỗi fix = 1 version. Board log ghi step name cụ thể (VD `focus:picked-clicks`).\n6. **Ship xong → hỏi 5 câu phụ** (2026-07-31) — edge case / retry / follow-up / bảo mật / UX — TRƯỚC khi khóa scope.\n7. **Regression = so 2 HTML dump** (2026-08-01) — user báo \"trước chạy được giờ không\", PHẢI so cũ vs mới. Angular ID suffix rotate ≠ bug. Structure change mới là bug.\n\n## ⚙️ Cross-window popup dismiss pattern (2026-08-01)\n\nGoogle reauth / OAuth popup mở tab/window mới — click retry PHẢI:\n\n1. **Wait ≥3s sau click** (Google dismiss animation + cross-window mở chậm)\n2. **Dual signal check**: popup gone HOẶC new tab appeared cross-window\n3. **Max attempts 6** — không spam infinite\n4. **Pre-check**: nếu tab cross-window đã open → skip click hoàn toàn\n5. **Log attempts + signals** để debug nếu fail\n\nCase study: Confirm-you popup v1.0.187→189. Single signal + 700ms = spam 6 clicks. Dual + 3s = ok 1 click.\n\n## 🔄 Workflow chuẩn cho mỗi bug report\n\n1. **Xác định scope** — user report \"X không được\" → xác nhận X = block/function nào cụ thể.\n2. **Xin dump nếu chưa có** — HTML element bug, DOM state trước/sau tương tác.\n3. **Đọc code hiện tại của scope** — tìm exact line bug.\n4. **Fix minimum** — patch chỗ đó thôi, giữ mọi thứ khác.\n5. **Version bump + log** — user biết đang test bản nào, fix gì.\n6. **Chờ user confirm \"ổn\"** — mới khoá scope + qua bug tiếp.\n\n## 🎯 Selector Tier System (Google Ads DOM)\n\n| Tier | Anchor | Stability |\n|---|---|---|\n| 1a | URL currentStep param (e.g. `currentStep=keywords_and_ads`) | ★★★★★ Google Angular router |\n| 1b | Custom element tag (`<languages>`, `<sitelink-asset-editor>`, `<callout-panel>`) | ★★★★★ semantic contract |\n| 2a | Stable class prefix (`.location-suggest-popup`, `.path1-rsa`) | ★★★★ hiếm đổi |\n| 2b | `material-button.class-name` (`.add-button`, `.btn-yes`, `.close-button`) | ★★★★ stable component API |\n| 3a | `aria-label` exact match (Location options, Callouts, Sitelink text) | ★★★ có thể i18n |\n| 3b | Text content match (button text 'Save', 'Create', 'Apply') | ★★ i18n changes text |\n| 4 | ID hash (`aB6BC048E-...`) | ★ đổi mỗi render |\n\n**Luôn ưu tiên Tier 1 → 3.** Tier 4 chỉ dùng trong 1 session (aria-labelledby lookup ngay lập tức).\n\n## ⚠️ Common Traps (Google Material Angular)\n\n- **material-icon text prefix** — `material-icon` render `<i>add</i>` font ligature → textContent của `material-button` = 'add' + label thật. Regex phải cover: `/^(?:\\+|add|add_circle)?\\s*headline/i`.\n- **material-radio textContent dính icon** — textContent của `<material-radio>` = 'radio_button_unchecked' + label. Query `.content div` child trực tiếp thay vì textContent.\n- **norm() collapse `\\s+` → 1 space** — Regex `/^X$/im` mất line boundary. Không dùng regex trên body.innerText đã norm — dùng URL guard hoặc heading role query.\n- **Enter KHÔNG commit trong autocomplete** — Google Location picker: Enter không select. Phải click `material-button.add` DOM trực tiếp.\n- **Angular ng-if content** — Collapsed panel (`.main.hidden`) KHÔNG có form fields trong DOM. Phải expand trước khi query input.\n- **InputEvent vs Event** — Angular ngModel listens `InputEvent(inputType,data)`. Fire cả 3: focus → setter + InputEvent → blur. Xem `setInputValue` helper.\n- **MV3 ISOLATED CSP block eval** — `chrome.scripting.executeScript func` phải standalone. Không import, không closure. Inline helpers vào mỗi page fn.\n\n## 📋 Full flow: fix bug 1 panel step-by-step\n\n1. **User report bug** — VD: \"Panel X, nút Y không click được\" → xác nhận X = scope nào? Y = element cụ thể?\n2. **Xin dump** — HTML element Y + parent container (nếu có collapse/modal).\n3. **Locate code** — `Grep pattern='X.*Y' path='src/'` → tìm block hiện tại xử lý Y.\n4. **Phân tích lỗi** — Selector đổi? Text i18n? Timing race? Event type sai? Fill 4 category trap trên.\n5. **Fix minimum** — Chỉ đổi 1 block, dùng Tier 1-2 selector. Không đụng helper shared, không refactor.\n6. **Bump manifest.json version** — Format: `1.0.NNN-panel-scope-what-fix`.\n7. **Push steps log rõ ràng** — Log `scope:action-result` mỗi bước quan trọng.\n8. **User reload → test → confirm \"ổn\"** — Nếu fail → dump lại + iterate. Nếu OK → khóa scope + qua bug tiếp.\n9. **Commit khi feature complete** — Rule `feedback_ship_online_first`. Message format `feat(scope): summary (v1.0.NNN)`.\n\n## 🧩 Per-panel debug entry points\n\n| Panel | File chính | Guard anchor | Test mode |\n|---|---|---|---|\n| $CAMP wizard M1-M8 | `src/background/actions-camp.js` | URL `currentStep` param (search-max, keywords_and_ads, review, budget, ...) | 🧪 Test mode toggle — stop sau Callouts trước wait-10s + Done |\n| Verify docs | `src/background/actions-verify.js` | URL `/aw/documentupload` + h1/h2 anchor | Debug modal manual step-by-step |\n| Account List | `src/background/actions-accounts.js` + `service-worker.js` | RPC whitelist 5 endpoint `/aw/_/rpc/` | Legacy 🐢 vs Parallel ⚡ Quick Refresh |\n| LKCRM web (settings) | `src/app/(dash)/settings/*` | `requireSession()` + `hasAtLeast(role, min)` | Login as OWNER (system) → localhost:3000 |\n\n## 🔑 Login as SYSTEM\n\nDefault seed credentials:\n\n```\nemail: owner@luckycrm.local\npassword: lucky123\nrole: OWNER (= SYSTEM functionally, ROLES enum chưa thêm SYSTEM riêng)\n```\n\n**Nếu prod seed dùng env khác:** SSH droplet SGP1 (178.128.62.210) → `psql` vào db → check bảng `User` → reset password bằng bcrypt hoặc chạy lại `SEED_ADMIN_PASSWORD=xxx npx prisma db seed`.\n\n**2FA:** nếu prod bật 2FA nhưng chưa scan QR → login lần đầu sẽ được request setup. Nếu đã bật mà mất device → cần backup code (đã save khi enable) hoặc reset qua db.\n\n## 💾 Memory reference\n\n- `feedback_debug_scope_narrow_kiss` — 5 nguyên tắc cứng + workflow\n- `feedback_google_material_selectors` — 6 trap Google Material\n- `feedback_ui_upgrade_playbook` — 10 section UI upgrade\n- `feedback_ship_online_first` — commit + push khi feature complete\n- `project_panel_camp_iter_final` — case study v1.0.138→175\n- `project_verify_master_playbook` — Verify panel architecture\n- `project_account_list_v1` + `v2_expansion` — Account List roadmap\n"
+      "updatedAt": "2026-08-15T03:01:12.805Z",
+      "bodyHash": "91629b52",
+      "body": "Full-flow bước-từng-bước để fix / upgrade / debug mọi chức năng & panel trong LPP + LKCRM. Áp dụng nguyên tắc KISS + scope hẹp. Chỉ SYSTEM (Jason) thấy nội dung này.\n\n## 🔒 7 nguyên tắc bất di bất dịch\n\n1. **Scope hẹp một block** — user nói \"sửa X\" → chỉ đụng block X. KHÔNG refactor hàng xóm, KHÔNG rename cleanup.\n2. **Khóa cơ chế khi user OK** — user confirm \"ổn\" cho scope A → treat như CONTRACT, cấm sửa A tới khi cho phép.\n3. **Xin dump trước khi code** — không suy đoán DOM. Bảo user dump HTML element + trạng thái trước/sau tương tác.\n4. **Restore cơ chế cũ + thêm fallback**, KHÔNG viết lại. Guard: `if (!selectorCũ) → fallback`.\n5. **Version bump + steps log rõ ràng** — mỗi fix = 1 version. Board log ghi step name cụ thể (VD `focus:picked-clicks`).\n6. **Ship xong → hỏi 5 câu phụ** (2026-07-31) — edge case / retry / follow-up / bảo mật / UX — TRƯỚC khi khóa scope.\n7. **Regression = so 2 HTML dump** (2026-08-01) — user báo \"trước chạy được giờ không\", PHẢI so cũ vs mới. Angular ID suffix rotate ≠ bug. Structure change mới là bug.\n\n## ⚙️ Cross-window popup dismiss pattern (2026-08-01)\n\nGoogle reauth / OAuth popup mở tab/window mới — click retry PHẢI:\n\n1. **Wait ≥3s sau click** (Google dismiss animation + cross-window mở chậm)\n2. **Dual signal check**: popup gone HOẶC new tab appeared cross-window\n3. **Max attempts 6** — không spam infinite\n4. **Pre-check**: nếu tab cross-window đã open → skip click hoàn toàn\n5. **Log attempts + signals** để debug nếu fail\n\nCase study: Confirm-you popup v1.0.187→189. Single signal + 700ms = spam 6 clicks. Dual + 3s = ok 1 click.\n\n## 🔄 Workflow chuẩn cho mỗi bug report\n\n1. **Xác định scope** — user report \"X không được\" → xác nhận X = block/function nào cụ thể.\n2. **Xin dump nếu chưa có** — HTML element bug, DOM state trước/sau tương tác.\n3. **Đọc code hiện tại của scope** — tìm exact line bug.\n4. **Fix minimum** — patch chỗ đó thôi, giữ mọi thứ khác.\n5. **Version bump + log** — user biết đang test bản nào, fix gì.\n6. **Chờ user confirm \"ổn\"** — mới khoá scope + qua bug tiếp.\n\n## 🎯 Selector Tier System (Google Ads DOM)\n\n| Tier | Anchor | Stability |\n|---|---|---|\n| 1a | URL currentStep param (e.g. `currentStep=keywords_and_ads`) | ★★★★★ Google Angular router |\n| 1b | Custom element tag (`<languages>`, `<sitelink-asset-editor>`, `<callout-panel>`) | ★★★★★ semantic contract |\n| 2a | Stable class prefix (`.location-suggest-popup`, `.path1-rsa`) | ★★★★ hiếm đổi |\n| 2b | `material-button.class-name` (`.add-button`, `.btn-yes`, `.close-button`) | ★★★★ stable component API |\n| 3a | `aria-label` exact match (Location options, Callouts, Sitelink text) | ★★★ có thể i18n |\n| 3b | Text content match (button text 'Save', 'Create', 'Apply') | ★★ i18n changes text |\n| 4 | ID hash (`aB6BC048E-...`) | ★ đổi mỗi render |\n\n**Luôn ưu tiên Tier 1 → 3.** Tier 4 chỉ dùng trong 1 session (aria-labelledby lookup ngay lập tức).\n\n## ⚠️ Common Traps (Google Material Angular)\n\n- **material-icon text prefix** — `material-icon` render `<i>add</i>` font ligature → textContent của `material-button` = 'add' + label thật. Regex phải cover: `/^(?:\\+|add|add_circle)?\\s*headline/i`.\n- **material-radio textContent dính icon** — textContent của `<material-radio>` = 'radio_button_unchecked' + label. Query `.content div` child trực tiếp thay vì textContent.\n- **norm() collapse `\\s+` → 1 space** — Regex `/^X$/im` mất line boundary. Không dùng regex trên body.innerText đã norm — dùng URL guard hoặc heading role query.\n- **Enter KHÔNG commit trong autocomplete** — Google Location picker: Enter không select. Phải click `material-button.add` DOM trực tiếp.\n- **Angular ng-if content** — Collapsed panel (`.main.hidden`) KHÔNG có form fields trong DOM. Phải expand trước khi query input.\n- **InputEvent vs Event** — Angular ngModel listens `InputEvent(inputType,data)`. Fire cả 3: focus → setter + InputEvent → blur. Xem `setInputValue` helper.\n- **MV3 ISOLATED CSP block eval** — `chrome.scripting.executeScript func` phải standalone. Không import, không closure. Inline helpers vào mỗi page fn.\n\n## 📋 Full flow: fix bug 1 panel step-by-step\n\n1. **User report bug** — VD: \"Panel X, nút Y không click được\" → xác nhận X = scope nào? Y = element cụ thể?\n2. **Xin dump** — HTML element Y + parent container (nếu có collapse/modal).\n3. **Locate code** — `Grep pattern='X.*Y' path='src/'` → tìm block hiện tại xử lý Y.\n4. **Phân tích lỗi** — Selector đổi? Text i18n? Timing race? Event type sai? Fill 4 category trap trên.\n5. **Fix minimum** — Chỉ đổi 1 block, dùng Tier 1-2 selector. Không đụng helper shared, không refactor.\n6. **Bump manifest.json version** — Format: `1.0.NNN-panel-scope-what-fix`.\n7. **Push steps log rõ ràng** — Log `scope:action-result` mỗi bước quan trọng.\n8. **User reload → test → confirm \"ổn\"** — Nếu fail → dump lại + iterate. Nếu OK → khóa scope + qua bug tiếp.\n9. **Commit khi feature complete** — Rule `feedback_ship_online_first`. Message format `feat(scope): summary (v1.0.NNN)`.\n\n## 🧩 Per-panel debug entry points\n\n| Panel | File chính | Guard anchor | Test mode |\n|---|---|---|---|\n| $CAMP wizard M1-M8 | `src/background/actions-camp.js` | URL `currentStep` param (search-max, keywords_and_ads, review, budget, ...) | 🧪 Test mode toggle — stop sau Callouts trước wait-10s + Done |\n| Verify docs | `src/background/actions-verify.js` | URL `/aw/documentupload` + h1/h2 anchor | Debug modal manual step-by-step |\n| Account List | `src/background/actions-accounts.js` + `service-worker.js` | RPC whitelist 5 endpoint `/aw/_/rpc/` | Legacy 🐢 vs Parallel ⚡ Quick Refresh |\n| LKCRM web (settings) | `src/app/(dash)/settings/*` | `requireSession()` + `hasAtLeast(role, min)` | Login as OWNER (system) → localhost:3000 |\n\n## 🔑 Login as SYSTEM\n\nDefault seed credentials:\n\n```\nemail: owner@luckycrm.local\npassword: <SEED_ADMIN_PASSWORD bạn tự đặt trong .env>\nrole: OWNER (= SYSTEM functionally, ROLES enum chưa thêm SYSTEM riêng)\n```\n\n**Nếu prod seed dùng env khác:** SSH droplet SGP1 (178.128.62.210) → `psql` vào db → check bảng `User` → reset password bằng bcrypt hoặc chạy lại `SEED_ADMIN_PASSWORD=xxx npx prisma db seed`.\n\n**2FA:** nếu prod bật 2FA nhưng chưa scan QR → login lần đầu sẽ được request setup. Nếu đã bật mà mất device → cần backup code (đã save khi enable) hoặc reset qua db.\n\n## 💾 Memory reference\n\n- `feedback_debug_scope_narrow_kiss` — 5 nguyên tắc cứng + workflow\n- `feedback_google_material_selectors` — 6 trap Google Material\n- `feedback_ui_upgrade_playbook` — 10 section UI upgrade\n- `feedback_ship_online_first` — commit + push khi feature complete\n- `project_panel_camp_iter_final` — case study v1.0.138→175\n- `project_verify_master_playbook` — Verify panel architecture\n- `project_account_list_v1` + `v2_expansion` — Account List roadmap\n"
     }
   ],
   "drift": [
@@ -4503,6 +4513,12 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/onboarding/create-workspace",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/operations",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
     {
