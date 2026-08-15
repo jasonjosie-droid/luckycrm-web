@@ -1,0 +1,369 @@
+// K3a-v2 · ĐƠN VỊ + GIÁ MUA (2026-08-15) — source-truth guard 8 nhóm + 5 test hành vi.
+//
+// D86 (huỷ K3a bản cũ · E8/E9/E10) · D88 (PIN/PO thuộc chiều NƠI GIỮ · K9b) ·
+// D89 (Currency dùng chung toàn hệ — không workspaceId) · D90 (Loại TK DANH SÁCH MỞ · Taxonomy) ·
+// D30a (nhãn hệ giá mua ≠ Wise-frozen) · SHEET §1 công thức rate tháng.
+//
+// V-FIX-1 · V-FIX-2 · V-FIX-3 (MASTER phán quyết 15/08):
+//   • accountType KHÔNG hằng, KHÔNG CHECK — SoT ở bảng Taxonomy(kind='ACCOUNT_TYPE').
+//   • startsWith('USD') bị bắt · E8 quay lại qua cửa sau — guard mới bắt mọi biến thể suy ra
+//     đơn vị từ tên mã (array/Set/startsWith/includes/regex/switch-case ≥2).
+//
+// 8 nhóm cấu trúc (regex trên source đọc thật — luật §0.2 số 8d):
+//   (a) Currency: `code UNIQUE` · KHÔNG parity/is1to1/usdEquivalent · KHÔNG workspaceId (D89)
+//   (b) ÂM · KHÔNG suy ra đơn vị từ tên mã (E8 · V-FIX-3): array/Set/startsWith/includes/regex/switch
+//   (c) CampaignTopup 5 vế · ÂM: feeAmount/amountUsd/rateUsd KHÔNG phải cột lưu
+//   (d) rateOfMonth chia cho lượng ĐÍCH · ÂM: KHÔNG chia cho source
+//   (e) ÂM · KHÔNG nơi nào nhân Bonus với tỷ giá (D31b · D86)
+//   (f) topupRepo scope workspaceId (RULE-2)
+//   (g) V-FIX-1 · Taxonomy tồn tại + migration seed 4 hàng ACCOUNT_TYPE + partial unique index
+//   (h) V-FIX-1 · ÂM: KHÔNG CHECK constraint accountType · DƯƠNG: route validate qua truy vấn Taxonomy
+//
+// 5 test hành vi trên rate.mjs THUẦN (import hàng thật, không mock).
+//
+// Nghiệm thu ĐỎ→XANH bằng ≥4 cặp đột biến — RAW dán trong ship report.
+// Backup TRONG scratchpad NGOÀI `lucky-crm/` (feedback_backup_outside_tsc_scope_and_pipe_exit_trap).
+// Restore bằng `cp` (feedback_never_git_checkout_uncommitted).
+
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(__dirname, '..');
+
+const SCHEMA_PATH    = join(ROOT, 'prisma/schema.prisma');
+const RATE_MJS_PATH  = join(ROOT, 'src/lib/treasury/rate.mjs');
+const REPO_PATH      = join(ROOT, 'src/lib/treasury/repo.ts');
+const TOPUP_API_PATH = join(ROOT, 'src/app/api/treasury/topup/route.ts');
+const SRC_ROOT       = join(ROOT, 'src');
+
+let pass = 0, fail = 0;
+function ok(m)  { console.log(`  ✓ ${m}`); pass++; }
+function bad(m) { console.log(`  ✗ ${m}`); fail++; process.exitCode = 1; }
+function assert(cond, msg) { cond ? ok(msg) : bad(msg); }
+
+console.log('\n▶ kt/K3a-v2 · ĐƠN VỊ + GIÁ MUA · guard');
+
+function stripComments(src) {
+  let out = src.replace(/\/\*[\s\S]*?\*\//g, (m) => ' '.repeat(m.length));
+  out = out.replace(/(^|[^:])\/\/[^\n]*/g, (m, p) => p + ' '.repeat(m.length - p.length));
+  return out;
+}
+
+const schemaCode = readFileSync(SCHEMA_PATH, 'utf8');  // raw — Prisma keep
+
+const CURRENCY_TOKENS = ['USD', 'USDT', 'USDC', 'EUR', 'GBP', 'VND'];
+
+// ─── (a) Currency table structure ───────────────────────────────────────
+console.log('\n▪ (a) Currency: code UNIQUE · KHÔNG parity/is1to1/usdEquivalent · KHÔNG workspaceId (D89)');
+
+const curBlockMatch = schemaCode.match(/model\s+Currency\s*\{([\s\S]*?)\n\}/);
+assert(curBlockMatch !== null, '(a1) schema.prisma · tìm thấy block model Currency');
+const curBlock = curBlockMatch ? curBlockMatch[1] : '';
+assert(/\bcode\s+String\s+@unique/.test(curBlock), '(a2) Currency.code String @unique');
+assert(
+  !/\b(parity|is1to1|usdEquivalent|usdRateDefault)\b/i.test(curBlock),
+  '(a3) ÂM · KHÔNG cột parity/is1to1/usdEquivalent (D86 · E8)',
+);
+assert(
+  !/\bworkspaceId\b/.test(curBlock),
+  '(a4) ÂM · KHÔNG cột workspaceId trong Currency (D89 · ngoại lệ RULE-2)',
+);
+
+// ─── (b) ÂM · KHÔNG suy ra đơn vị từ tên mã (V-FIX-3 · cửa sau) ────────
+console.log('\n▪ (b) ÂM · KHÔNG suy ra đơn vị từ tên mã: array/Set/startsWith/includes/regex/switch (E8 · V-FIX-3)');
+
+// Allowlist: boundary API ngoài / parser tài liệu ngoài — không phải danh mục domain LKCRM.
+// Không phải "suy ra đơn vị" trong logic vận hành, mà là ràng buộc do API/text ngoài đặt.
+const CURRENCY_LIST_ALLOWLIST = [
+  'src/lib/util/wise-currency.ts',        // boundary Wise API (danh sách hỗ trợ của Wise)
+  'src/lib/parsers/affiliate-policy.ts',  // parser text policy ngoài — trích số tiền có kèm currency code
+];
+
+// Heuristic: JSX text/attribute values chứa dấu '/' thường (VD "USD/VND", "Số dư / Nợ (USD)")
+// làm regex-on-code false positive. Áp dụng regex-literal detection CHỈ cho .ts/.mjs/.js;
+// còn .tsx vẫn kiểm mọi cửa sau khác (startsWith/includes/switch/array).
+function scanBackdoors(rel, src) {
+  const stripped = stripComments(src);
+  const isTsx = rel.endsWith('.tsx');
+  const hits = [];
+
+  // 1. Array/Set literal với ≥2 mã đơn vị: ['USD','USDT'] | new Set(['USD','USDT']) …
+  const arrayRegex = /(?:\[|new\s+Set\s*\(\s*\[)\s*(['"])([A-Z]{3,6})\1(?:\s*,\s*(['"])([A-Z]{3,6})\3){1,}/g;
+  let m;
+  while ((m = arrayRegex.exec(stripped)) !== null) {
+    const tokens = [...m[0].matchAll(/['"]([A-Z]{3,6})['"]/g)].map((x) => x[1]);
+    if (tokens.filter((t) => CURRENCY_TOKENS.includes(t)).length >= 2) {
+      hits.push({ kind: 'array/set-literal', snippet: m[0].slice(0, 80) });
+    }
+  }
+
+  // 2. .startsWith('USD'|…) — bắt E8 cửa sau như MASTER dùng để bắt bug ở lần v1.
+  const startsRe = /\.startsWith\s*\(\s*(['"])([A-Z]{3,6})\1/g;
+  while ((m = startsRe.exec(stripped)) !== null) {
+    if (CURRENCY_TOKENS.includes(m[2])) hits.push({ kind: 'startsWith', snippet: m[0] });
+  }
+
+  // 3. .includes('USD'|…) trên mã đơn vị.
+  const includesRe = /\.includes\s*\(\s*(['"])([A-Z]{3,6})\1/g;
+  while ((m = includesRe.exec(stripped)) !== null) {
+    if (CURRENCY_TOKENS.includes(m[2])) hits.push({ kind: 'includes', snippet: m[0] });
+  }
+
+  // 4. Regex literal chứa mã đơn vị: /USD/ /^USDT/ /USD[A-Z]?/ …
+  //    CHỈ cho .ts/.mjs/.js — .tsx dễ false positive vì JSX text có dấu '/' (VD "USD/VND").
+  if (!isTsx) {
+    const regexPatRe = /\/[^\/\n]{0,200}\b(USD|USDT|USDC|EUR|GBP|VND)\b[^\/\n]{0,200}\/[gimsuy]*/g;
+    while ((m = regexPatRe.exec(stripped)) !== null) {
+      hits.push({ kind: 'regex-on-code', snippet: m[0].slice(0, 100) });
+    }
+  }
+
+  // 5. switch/case: ≥2 case labels là mã đơn vị trong CÙNG file (1 case đơn = so sánh
+  //    thường; 2+ case labels = xây lookup theo tên mã ⇒ CẤM).
+  const caseRe = /case\s+(['"])([A-Z]{3,6})\1\s*:/g;
+  const caseHits = [];
+  while ((m = caseRe.exec(stripped)) !== null) {
+    if (CURRENCY_TOKENS.includes(m[2])) caseHits.push(m[0]);
+  }
+  if (caseHits.length >= 2) {
+    for (const s of caseHits) hits.push({ kind: 'switch-case', snippet: s });
+  }
+
+  return hits;
+}
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    const st = statSync(p);
+    if (st.isDirectory()) {
+      if (name === 'node_modules' || name === '.next' || name === '__snapshots__') continue;
+      walk(p, out);
+    } else if (/\.(ts|tsx|mjs|js)$/.test(name)) {
+      out.push(p);
+    }
+  }
+  return out;
+}
+
+const allSrc = walk(SRC_ROOT);
+const violations = [];
+for (const p of allSrc) {
+  const rel = relative(ROOT, p).replace(/\\/g, '/');
+  if (rel.startsWith('tests/')) continue;
+  if (CURRENCY_LIST_ALLOWLIST.includes(rel)) continue;
+  const hits = scanBackdoors(rel, readFileSync(p, 'utf8'));
+  for (const h of hits) violations.push({ rel, ...h });
+}
+assert(
+  violations.length === 0,
+  `(b1) ÂM · KHÔNG file src/ nào suy ra đơn vị từ tên mã (${violations.length} vi phạm)` +
+    (violations.length
+      ? '\n    ' + violations.slice(0, 8).map((v) => `${v.rel} [${v.kind}]: ${v.snippet}`).join('\n    ')
+      : ''),
+);
+
+// ─── (c) CampaignTopup 5 vế + ÂM cột lưu cũ ─────────────────────────────
+console.log('\n▪ (c) CampaignTopup: 5 vế đủ · ÂM: feeAmount/amountUsd/rateUsd KHÔNG phải cột lưu');
+
+const topupBlockMatch = schemaCode.match(/model\s+CampaignTopup\s*\{([\s\S]*?)\n\}/);
+assert(topupBlockMatch !== null, '(c1) schema.prisma · tìm thấy block model CampaignTopup');
+const topupBlock = topupBlockMatch ? topupBlockMatch[1] : '';
+
+assert(/\bamount\s+Decimal\b/.test(topupBlock),           '(c2) amount Decimal — lượng ĐÍCH (Quỹ Ads)');
+assert(/\bamountSource\s+Decimal\?/.test(topupBlock),     '(c3) amountSource Decimal? — lượng NGUỒN (Tiền Chuyển)');
+assert(/\bcurrencyId\s+Int\?/.test(topupBlock),           '(c4) currencyId Int? — FK Currency (SoT · D89)');
+assert(/\brateVndPerUnit\s+Decimal\?/.test(topupBlock),   '(c5) rateVndPerUnit Decimal? — ₫/1 đơn vị');
+assert(!/\bfeeAmount\s+Decimal/.test(topupBlock),         '(c6-ÂM) feeAmount KHÔNG phải cột (phí=source−dest)');
+assert(!/\bamountUsd\s+Decimal/.test(topupBlock),         '(c7-ÂM) amountUsd KHÔNG phải cột (bug A · D86)');
+assert(!/\brateUsd\s+Decimal/.test(topupBlock),           '(c8-ÂM) rateUsd KHÔNG phải cột (đổi tên → rateVndPerUnit)');
+
+// ─── (d) rateOfMonth chia lượng ĐÍCH ────────────────────────────────────
+console.log('\n▪ (d) rate.mjs: rateOfMonth chia lượng ĐÍCH (dest) · ÂM: KHÔNG chia source');
+
+const rateMjs = readFileSync(RATE_MJS_PATH, 'utf8');
+const rateMjsStripped = stripComments(rateMjs);
+assert(
+  /\bsumVnd\s*\/\s*[\w.]*sumDest/.test(rateMjsStripped),
+  '(d1) rate.mjs: chia `sumVnd / sumDest` (SHEET §1 dòng 28)',
+);
+assert(
+  !/\/\s*sumSource\b/i.test(rateMjsStripped),
+  '(d2-ÂM) rate.mjs: KHÔNG chia sumVnd/sumSource (SHEET §6 điều 6)',
+);
+assert(
+  /sumVnd\s*:\s*0[\s\S]*sumDest\s*:\s*0/.test(rateMjsStripped),
+  '(d3) rate.mjs: bucket khởi tạo {sumVnd:0, sumDest:0}',
+);
+assert(/pickRateWithFallback/.test(rateMjsStripped), '(d4) rate.mjs: có pickRateWithFallback (V3)');
+
+// ─── (e) ÂM · KHÔNG nhân Bonus với tỷ giá ──────────────────────────────
+console.log('\n▪ (e) ÂM · KHÔNG nơi nào nhân Bonus với tỷ giá (D31b · D86 · SHEET §2 dòng 63)');
+
+const bonusRateHits = [];
+const BONUS_RATE_REGEX = /\b(totalBonus\w*|bonus\w*|thresholdAdvantage\w*)\s*[*×]\s*(rate\w*|fx\w*|convRate\w*)/gi;
+const RATE_BONUS_REGEX = /\b(rate\w*|fx\w*|convRate\w*)\s*[*×]\s*(totalBonus\w*|bonus\w*|thresholdAdvantage\w*)/gi;
+for (const p of allSrc) {
+  const rel = relative(ROOT, p).replace(/\\/g, '/');
+  if (rel.startsWith('tests/')) continue;
+  const stripped = stripComments(readFileSync(p, 'utf8'));
+  let m;
+  BONUS_RATE_REGEX.lastIndex = 0;
+  while ((m = BONUS_RATE_REGEX.exec(stripped)) !== null) bonusRateHits.push({ rel, snippet: m[0] });
+  RATE_BONUS_REGEX.lastIndex = 0;
+  while ((m = RATE_BONUS_REGEX.exec(stripped)) !== null) bonusRateHits.push({ rel, snippet: m[0] });
+}
+assert(
+  bonusRateHits.length === 0,
+  `(e1) ÂM · KHÔNG nhân Bonus với rate/fx (${bonusRateHits.length} vi phạm)` +
+    (bonusRateHits.length ? '\n    ' + bonusRateHits.slice(0, 5).map((h) => `${h.rel}: ${h.snippet}`).join('\n    ') : ''),
+);
+
+// ─── (f) topupRepo scope workspaceId ────────────────────────────────────
+console.log('\n▪ (f) topupRepo query có workspaceId scope (RULE-2)');
+
+const repoStripped = stripComments(readFileSync(REPO_PATH, 'utf8'));
+const topupListMatch = repoStripped.match(/topupRepo[\s\S]*?list[\s\S]*?campaignTopup\.findMany[\s\S]*?where\s*:\s*\{([\s\S]*?)\},\s*[\s\S]*?orderBy/);
+assert(topupListMatch !== null, '(f1) topupRepo.list … prisma.campaignTopup.findMany');
+const listWhere = topupListMatch ? topupListMatch[1] : '';
+assert(/workspaceId/.test(listWhere), '(f2) topupRepo.list where có workspaceId (RULE-2)');
+const topupCreateMatch = repoStripped.match(/topupRepo[\s\S]*?create[\s\S]*?campaignTopup\.create[\s\S]*?data\s*:\s*\{([\s\S]*?)\},\s*\}\)/);
+assert(topupCreateMatch !== null, '(f3) topupRepo.create … prisma.campaignTopup.create');
+const createData = topupCreateMatch ? topupCreateMatch[1] : '';
+assert(/workspaceId/.test(createData), '(f4) topupRepo.create data có workspaceId (RULE-2)');
+
+// ─── (g) V-FIX-1 · Taxonomy schema + migration seed + partial unique ───
+console.log('\n▪ (g) V-FIX-1 · Taxonomy tồn tại · migration seed 4 hàng ACCOUNT_TYPE · partial unique index');
+
+const taxBlockMatch = schemaCode.match(/model\s+Taxonomy\s*\{([\s\S]*?)\n\}/);
+assert(taxBlockMatch !== null, '(g1) schema.prisma · tìm thấy block model Taxonomy (M5 kéo lên sớm · D90)');
+const taxBlock = taxBlockMatch ? taxBlockMatch[1] : '';
+assert(/\bkind\s+String\b/.test(taxBlock),         '(g2) Taxonomy.kind String — cho 1 kind hoặc nhiều kind (K7a)');
+assert(/\bvalue\s+String\b/.test(taxBlock),        '(g3) Taxonomy.value String — giá trị nhãn');
+assert(/\bworkspaceId\s+Int\?/.test(taxBlock),     '(g4) Taxonomy.workspaceId Int? — nullable cho global vs per-ws');
+assert(/\bparentValue\s+String\?/.test(taxBlock),  '(g5) Taxonomy.parentValue String? — 2 bậc cho K7a');
+assert(/\bactive\s+Boolean\b/.test(taxBlock),      '(g6) Taxonomy.active Boolean — soft-delete');
+
+const MIG_ROOT = join(ROOT, 'prisma/migrations');
+const migFolders = readdirSync(MIG_ROOT).filter((n) => /^\d{14}_kt_k3a/.test(n));
+assert(migFolders.length === 1, `(g7) migration K3a-v2 tồn tại đúng 1 folder (found ${migFolders.length})`);
+const migSql = migFolders.length === 1 ? readFileSync(join(MIG_ROOT, migFolders[0], 'migration.sql'), 'utf8') : '';
+
+assert(/CREATE\s+TABLE\s+"Currency"/.test(migSql), '(g8) migration CREATE TABLE Currency');
+const currencySeedTokens = ['VND', 'USD', 'USDT', 'USDC', 'EUR', 'GBP'];
+const curInsertMatch = migSql.match(/INSERT\s+INTO\s+"Currency"[\s\S]*?VALUES([\s\S]*?);/);
+const curInsertBlock = curInsertMatch ? curInsertMatch[1] : '';
+for (const t of currencySeedTokens) {
+  assert(new RegExp(`'${t}'`).test(curInsertBlock), `(g9·${t}) migration seed Currency "${t}"`);
+}
+
+assert(/CREATE\s+TABLE\s+"Taxonomy"/.test(migSql), '(g10) migration CREATE TABLE Taxonomy (V-FIX-1)');
+const taxSeedValues = ['Invoice', 'Ngưỡng', 'Thường', 'MCC'];
+const taxInsertMatch = migSql.match(/INSERT\s+INTO\s+"Taxonomy"[\s\S]*?VALUES([\s\S]*?);/);
+const taxInsertBlock = taxInsertMatch ? taxInsertMatch[1] : '';
+for (const t of taxSeedValues) {
+  assert(new RegExp(`'${t}'`).test(taxInsertBlock), `(g11·${t}) migration seed Taxonomy(ACCOUNT_TYPE) "${t}" (D90 · 4 hàng đầu)`);
+}
+// 🟥 Partial unique index — bẫy `@@unique` với NULL (feedback_sql_guard_index_same_law)
+assert(
+  /CREATE\s+UNIQUE\s+INDEX\s+"Taxonomy_kind_value_global_key"[\s\S]*?WHERE\s+"workspaceId"\s+IS\s+NULL/i.test(migSql),
+  '(g12) partial unique index (kind,value) WHERE workspaceId IS NULL (global · V-FIX-1)',
+);
+assert(
+  /CREATE\s+UNIQUE\s+INDEX\s+"Taxonomy_workspaceId_kind_value_key"[\s\S]*?WHERE\s+"workspaceId"\s+IS\s+NOT\s+NULL/i.test(migSql),
+  '(g13) partial unique index (workspaceId,kind,value) WHERE workspaceId IS NOT NULL (per-ws · V-FIX-1)',
+);
+
+// ─── (h) V-FIX-1 · ÂM CHECK accountType · DƯƠNG route dùng Taxonomy ────
+console.log('\n▪ (h) V-FIX-1 · ÂM: không CHECK accountType · DƯƠNG: route validate qua Taxonomy');
+
+// (h1-ÂM) KHÔNG có CHECK constraint accountType trong bất kỳ migration nào
+const allMigrations = readdirSync(MIG_ROOT)
+  .filter((n) => !n.endsWith('.toml'))
+  .map((n) => join(MIG_ROOT, n, 'migration.sql'))
+  .filter((p) => {
+    try { statSync(p); return true; } catch { return false; }
+  });
+const checkAccountTypeHits = [];
+for (const p of allMigrations) {
+  const sql = readFileSync(p, 'utf8');
+  // Match `CHECK ("accountType" IN (...))` or similar
+  if (/CHECK\s*\(\s*"?accountType"?\s+IN\s*\(/i.test(sql)) {
+    checkAccountTypeHits.push(relative(ROOT, p).replace(/\\/g, '/'));
+  }
+}
+assert(
+  checkAccountTypeHits.length === 0,
+  `(h1-ÂM) KHÔNG migration nào có CHECK accountType (${checkAccountTypeHits.length} vi phạm · V-FIX-1)` +
+    (checkAccountTypeHits.length ? '\n    ' + checkAccountTypeHits.join('\n    ') : ''),
+);
+
+// (h2-ÂM) hằng TOPUP_ACCOUNT_TYPES đã gỡ khỏi mọi file src/
+const topupHardcodeHits = [];
+for (const p of allSrc) {
+  const rel = relative(ROOT, p).replace(/\\/g, '/');
+  if (rel.startsWith('tests/')) continue;
+  const src = readFileSync(p, 'utf8');
+  if (/\bTOPUP_ACCOUNT_TYPES\b/.test(src)) topupHardcodeHits.push(rel);
+}
+assert(
+  topupHardcodeHits.length === 0,
+  `(h2-ÂM) KHÔNG file src/ nào còn ref TOPUP_ACCOUNT_TYPES (${topupHardcodeHits.length})` +
+    (topupHardcodeHits.length ? '\n    ' + topupHardcodeHits.join('\n    ') : ''),
+);
+
+// (h3-DƯƠNG) API topup route validate qua truy vấn Taxonomy(kind='ACCOUNT_TYPE')
+const topupApiSrc = stripComments(readFileSync(TOPUP_API_PATH, 'utf8'));
+assert(
+  /prisma\.taxonomy\.findMany\s*\([\s\S]*?kind\s*:\s*['"]ACCOUNT_TYPE['"]/.test(topupApiSrc),
+  '(h3-DƯƠNG) topup POST validate qua prisma.taxonomy.findMany({kind:"ACCOUNT_TYPE",…}) (V-FIX-1)',
+);
+
+// ─── 5 TEST HÀNH VI TRÊN rate.mjs THUẦN (luật 8d) ──────────────────────
+console.log('\n▪ 5 test hành vi trên rate.mjs thuần (import hàng thật · luật 8d)');
+
+const { ratesByMonth, pickRateWithFallback, aggregateRateForMonth } = await import('../src/lib/treasury/rate.mjs');
+
+{
+  const rows = [
+    { monthKey: '2026-07', ttVnd: 100 * 24000, dest: 95 },
+    { monthKey: '2026-07', ttVnd: 100 * 25000, dest: 90 },
+  ];
+  const rate = aggregateRateForMonth(rows, '2026-07');
+  const expected = (100 * 24000 + 100 * 25000) / (95 + 90);
+  assert(Math.abs(rate - expected) < 0.01, `(bh1) rate = Σ VNĐ ÷ Σ dest = ${expected.toFixed(2)}`);
+  assert(rate > 24000 && rate > 25000, '(bh1b) rate CAO HƠN cả hai rate lẻ (phí nuốt vào giá vốn)');
+}
+{
+  const rows = [{ monthKey: '2026-06', ttVnd: 1_000_000, dest: 40 }];
+  const rate = aggregateRateForMonth(rows, '2026-07');
+  assert(rate === 25000, `(bh2) tháng rỗng → fallback tháng liền trước · expected 25000, got ${rate}`);
+}
+{
+  const rows = [{ monthKey: '2026-01', ttVnd: 500_000, dest: 20 }];
+  const rate = aggregateRateForMonth(rows, '2026-07');
+  assert(rate === 25000, `(bh3) rỗng 6 tháng liên tiếp → lùi vô hạn · expected 25000, got ${rate}`);
+}
+{
+  const rowsBefore = [{ monthKey: '2026-05', ttVnd: 1_000_000, dest: 40 }];
+  const rowsAfter = [...rowsBefore, { monthKey: '2026-05', ttVnd: 500_000, dest: 25 }];
+  const rateBefore = aggregateRateForMonth(rowsBefore, '2026-05');
+  const rateAfter = aggregateRateForMonth(rowsAfter, '2026-05');
+  assert(rateBefore === 25000, `(bh4a) rate trước hồi tố = 25000, got ${rateBefore}`);
+  assert(Math.abs(rateAfter - 1_500_000 / 65) < 0.01, `(bh4b) rate SAU hồi tố = 1,500,000/65, got ${rateAfter}`);
+  assert(rateAfter !== rateBefore, '(bh4c) hồi tố → số VNĐ tháng cũ ĐỔI theo (V3)');
+}
+{
+  const rows = [
+    { monthKey: '2026-08', ttVnd: 1_000_000, dest: 0 },
+    { monthKey: '2026-07', ttVnd: 250_000, dest: 10 },
+  ];
+  const rate = aggregateRateForMonth(rows, '2026-08');
+  assert(rate === 25000, `(bh5) dest=0 → skip · fallback tháng trước · expected 25000, got ${rate}`);
+}
+
+// ─── Kết luận ──────────────────────────────────────────────────────────
+console.log(`\n▶ kt/K3a-v2 · guard: ${pass} pass, ${fail} fail`);
+if (fail > 0) process.exitCode = 1;

@@ -4,7 +4,8 @@
 import { registry } from '../registry';
 import type { EntityDescriptor, FieldDescriptor } from '../types';
 
-export const TOPUP_ACCOUNT_TYPES = ['Ngưỡng', 'Invoice', 'PIN', 'PO'] as const;
+// K3a-v2 · V-FIX-1 · D90: Loại TK là DANH SÁCH MỞ — nguồn duy nhất là bảng `Taxonomy`
+// với `kind='ACCOUNT_TYPE'`. CẤM hằng danh sách ở đây; API topup validate qua truy vấn Taxonomy.
 export const TOPUP_STATUSES = ['PENDING', 'COMPLETED', 'FAILED', 'REFUNDED'] as const;
 
 const fields: readonly FieldDescriptor[] = [
@@ -19,17 +20,21 @@ const fields: readonly FieldDescriptor[] = [
     hint: 'Optional — nếu topup gán vào 1 Google Ads account.' },
   { key: 'accountType', label: 'Loại TK', category: 'meta', render: 'text', pii: 'none', encryption: 'none', nullable: false,
     storage: { boundary: 'lkcrm', typedColumn: 'accountType' },
-    hint: 'Ngưỡng | Invoice | PIN | PO' },
-  { key: 'amount', label: 'Số tiền', category: 'money', render: 'money', pii: 'financial', encryption: 'none', nullable: false,
-    storage: { boundary: 'lkcrm', typedColumn: 'amount' } },
-  { key: 'currency', label: 'Tiền tệ', category: 'money', render: 'text', pii: 'none', encryption: 'none', nullable: false,
+    hint: 'Invoice | Ngưỡng (D88)' },
+  { key: 'amount', label: 'Quỹ Ads', category: 'money', render: 'money', pii: 'financial', encryption: 'none', nullable: false,
+    storage: { boundary: 'lkcrm', typedColumn: 'amount' },
+    hint: 'Lượng ĐÍCH — số đơn vị landed vào Ads account (SHEET §1 C)' },
+  { key: 'amountSource', label: 'Tiền Chuyển', category: 'money', render: 'money', pii: 'financial', encryption: 'none', nullable: true,
+    storage: { boundary: 'lkcrm', typedColumn: 'amountSource' },
+    hint: 'Lượng NGUỒN — số đơn vị charged/sent (SHEET §1 D). Phí = source − đích.' },
+  { key: 'currency', label: 'Đơn vị (code)', category: 'money', render: 'text', pii: 'none', encryption: 'none', nullable: false,
     storage: { boundary: 'lkcrm', typedColumn: 'currency' } },
-  { key: 'amountUsd', label: 'Số tiền (USD)', category: 'money', render: 'money', pii: 'financial', encryption: 'none', nullable: true,
-    storage: { boundary: 'lkcrm', typedColumn: 'amountUsd' } },
-  { key: 'rateUsd', label: 'Rate USD (snapshot)', category: 'money', render: 'number', pii: 'internal', encryption: 'none', nullable: true,
-    storage: { boundary: 'lkcrm', typedColumn: 'rateUsd' } },
-  { key: 'feeAmount', label: 'Phí chuyển', category: 'money', render: 'money', pii: 'financial', encryption: 'none', nullable: true,
-    storage: { boundary: 'lkcrm', typedColumn: 'feeAmount' } },
+  { key: 'currencyId', label: 'Currency (FK)', category: 'lineage', render: 'number', pii: 'internal', encryption: 'none', nullable: true,
+    storage: { boundary: 'lkcrm', typedColumn: 'currencyId' },
+    hint: 'FK Currency — SoT đơn vị (D89 dùng chung toàn hệ).' },
+  { key: 'rateVndPerUnit', label: 'Rate (₫/đơn vị)', category: 'money', render: 'number', pii: 'internal', encryption: 'none', nullable: true,
+    storage: { boundary: 'lkcrm', typedColumn: 'rateVndPerUnit' },
+    hint: 'GIÁ MUA — ₫ per 1 đơn vị (nhập tay từng đợt, SHEET §1 F)' },
   { key: 'status', label: 'Trạng thái', category: 'meta', render: 'text', pii: 'none', encryption: 'none', nullable: false,
     storage: { boundary: 'lkcrm', typedColumn: 'status' },
     hint: 'PENDING | COMPLETED | FAILED | REFUNDED' },
@@ -47,25 +52,38 @@ export class CampaignTopup {
   get id(): number { return this.raw.id as number; }
   get date(): string { return this.raw.date as string; }
   get affiliateOfferId(): number { return this.raw.affiliateOfferId as number; }
-  get amount(): number { return Number(this.raw.amount); }
+  get amount(): number { return Number(this.raw.amount); }         // lượng ĐÍCH (Quỹ Ads)
   get currency(): string { return this.raw.currency as string; }
   get accountType(): string { return this.raw.accountType as string; }
   get status(): string { return this.raw.status as string; }
 
-  amountUsd(): number | null {
-    if (this.raw.amountUsd != null) return Number(this.raw.amountUsd);
-    if (this.currency === 'USD') return this.amount;
-    const rate = this.raw.rateUsd == null ? null : Number(this.raw.rateUsd);
-    return rate ? this.amount / rate : null;
+  // K3a-v2 · lượng NGUỒN (Tiền Chuyển sent — includes phí)
+  amountSource(): number | null {
+    return this.raw.amountSource == null ? null : Number(this.raw.amountSource);
+  }
+
+  // K3a-v2 · ₫ per 1 đơn vị (nhập tay từng đợt)
+  rateVndPerUnit(): number | null {
+    return this.raw.rateVndPerUnit == null ? null : Number(this.raw.rateVndPerUnit);
+  }
+
+  // Suy ra: phí = source − đích (in native currency)
+  fee(): number | null {
+    const src = this.amountSource();
+    if (src == null) return null;
+    return src - this.amount;
+  }
+
+  // Suy ra: TT VNĐ = rateVndPerUnit × source (SHEET §1 G = F×D — fix bug A)
+  transferVnd(): number | null {
+    const src = this.amountSource();
+    const rate = this.rateVndPerUnit();
+    if (src == null || rate == null) return null;
+    return rate * src;
   }
 
   isCompleted(): boolean { return this.status === 'COMPLETED'; }
   isPending(): boolean { return this.status === 'PENDING'; }
-
-  totalWithFee(): number {
-    const fee = this.raw.feeAmount == null ? 0 : Number(this.raw.feeAmount);
-    return this.amount + fee;
-  }
 
   toJSON() {
     return {
@@ -75,10 +93,12 @@ export class CampaignTopup {
       cid: this.raw.cid,
       accountType: this.accountType,
       amount: this.amount,
+      amountSource: this.amountSource(),
       currency: this.currency,
-      amountUsd: this.amountUsd(),
-      rateUsd: this.raw.rateUsd,
-      feeAmount: this.raw.feeAmount,
+      currencyId: this.raw.currencyId,
+      rateVndPerUnit: this.rateVndPerUnit(),
+      fee: this.fee(),
+      transferVnd: this.transferVnd(),
       status: this.status,
       fundContributionId: this.raw.fundContributionId,
       paidBy: this.raw.paidBy,

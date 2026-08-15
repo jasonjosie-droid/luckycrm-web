@@ -97,20 +97,28 @@ export const topupRepo = {
       orderBy: { date: 'desc' },
     });
   },
+  // K3a-v2: 4 input, 2 vế suy ra không lưu (phí = source − dest, TT VNĐ = rate × source).
+  // currencyId resolve from currency code nếu không đưa trực tiếp — bảng Currency là SoT (D89).
   async create(input: CampaignTopupInput) {
-    const amountUsd = input.amountUsd ?? (input.currency === 'USD' ? input.amount : (input.rateUsd ? input.amount / input.rateUsd : null));
+    const accountType: string = input.accountType ?? 'Ngưỡng';   // Taxonomy-driven · D90
+    let currencyId = input.currencyId ?? null;
+    const currencyCode = input.currency ?? 'VND';
+    if (currencyId == null) {
+      const cur = await prisma.currency.findUnique({ where: { code: currencyCode } });
+      currencyId = cur?.id ?? null;
+    }
     return prisma.campaignTopup.create({
       data: {
         workspaceId: input.workspaceId ?? null,
         date: input.date,
         affiliateOfferId: input.affiliateOfferId,
         cid: input.cid ?? null,
-        accountType: input.accountType ?? 'Ngưỡng',
-        amount: input.amount,
-        currency: input.currency ?? 'VND',
-        amountUsd,
-        rateUsd: input.rateUsd ?? null,
-        feeAmount: input.feeAmount ?? null,
+        accountType,
+        amount: input.amount,                                 // lượng ĐÍCH (Quỹ Ads)
+        amountSource: input.amountSource ?? null,             // lượng NGUỒN (Tiền Chuyển)
+        currency: currencyCode,                               // denorm display code
+        currencyId,                                           // FK SoT (D89)
+        rateVndPerUnit: input.rateVndPerUnit ?? null,         // ₫ / 1 đơn vị (nhập tay)
         status: input.status ?? 'PENDING',
         fundContributionId: input.fundContributionId ?? null,
         paidBy: input.paidBy ?? null,

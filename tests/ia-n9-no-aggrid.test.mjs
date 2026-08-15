@@ -94,7 +94,11 @@ group('(b) package.json không có ag-grid-*', () => {
 
 // ---------------- (c) Whitelist số cột 6 bảng ----------------
 
-// FUND (5 lưới · 28 cột) — thứ tự khớp file FundWorkspace.tsx (Z1→Z2→Z3→Z4→Z5)
+// FUND (5 lưới ColSpec · 30 cột) — thứ tự khớp file FundWorkspace.tsx (Z1→Z2→Z3→Z4→Z5).
+// K3a-v2 (2026-08-15) đổi grid Topups từ 10 → 12 cột: (Chuyển, Phí, Rate) →
+// (Đơn vị, Tiền Chuyển, Phí suy ra, Rate ₫/đơn vị · giá mua, TT VNĐ suy ra · giá mua) —
+// bù đắp Quỹ Ads đổi ý nghĩa lượng ĐÍCH (SHEET §1 · D86 · V2). Zone 6 rate matrix là
+// raw <table>, không phải ColSpec ⇒ không đếm ở đây.
 // Multiset: label → số lần xuất hiện trong file (một số label lặp: '#' 2, 'Ngày' 2).
 const FUND_LABELS = {
   '#': 2,
@@ -111,10 +115,12 @@ const FUND_LABELS = {
   'Ngày': 2,
   'CID': 1,
   'TK': 1,
+  'Đơn vị': 1,
   'Quỹ Ads': 1,
-  'Chuyển': 1,
-  'Phí': 1,
-  'Rate': 1,
+  'Tiền Chuyển': 1,
+  'Phí (suy ra)': 1,
+  'Rate (₫/đơn vị · giá mua)': 1,
+  'TT VNĐ (suy ra · giá mua)': 1,
   'Status': 1,
   'Pay': 1,
   'Note': 1,
@@ -124,7 +130,7 @@ const FUND_LABELS = {
   'Số tiền': 1,
   'Lý do': 1,
 };
-const FUND_EXPECTED_TOTAL = Object.values(FUND_LABELS).reduce((a, b) => a + b, 0); // 28
+const FUND_EXPECTED_TOTAL = Object.values(FUND_LABELS).reduce((a, b) => a + b, 0); // 30
 
 // MAIL RESOURCES (1 lưới · 16 cột)
 const MAIL_LABELS = {
@@ -162,7 +168,7 @@ function extractLabels(src) {
   return out;
 }
 
-group('(c) Fund có đủ 28 label (5 lưới · 6+5+10+2+5)', () => {
+group('(c) Fund có đủ 30 label (5 lưới · 6+5+12+2+5) — K3a-v2', () => {
   const src = readFileSync(FUND_FILE, 'utf8');
   const labels = extractLabels(src);
   assert(

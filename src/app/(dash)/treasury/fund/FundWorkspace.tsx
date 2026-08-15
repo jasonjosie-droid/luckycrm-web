@@ -20,17 +20,18 @@ type Contribution = {
   createdAt: string;
 };
 
+// K3a-v2 · 5 vế đợt nạp (SHEET §1). Phí + TT VNĐ suy ra client-side, không lưu.
 type Topup = {
   id: number;
   date: string;
   affiliateOfferId: number;
   cid: string | null;
-  accountType: string;
-  amount: string;
-  currency: string;
-  amountUsd: string | null;
-  rateUsd: string | null;
-  feeAmount: string | null;
+  accountType: string;               // 'Invoice' | 'Ngưỡng' (DB CHECK)
+  amount: string;                    // lượng ĐÍCH (Quỹ Ads) in `currency`
+  amountSource: string | null;       // lượng NGUỒN (Tiền Chuyển) in `currency`
+  currency: string;                  // display code
+  currencyId: number | null;         // FK Currency SoT (D89)
+  rateVndPerUnit: string | null;     // ₫ per 1 đơn vị (nhập tay từng đợt) — GIÁ MUA
   status: string;
   paidBy: string | null;
   note: string | null;
@@ -54,6 +55,16 @@ type Summary = {
   netBalanceUsd: number;
   byMonth: Array<{ month: string; contributionsUsd: number; expensesUsd: number; topupsUsd: number }>;
   currencyBreakdown: Record<string, { contributions: number; expenses: number; topups: number }>;
+  topupsNonUsdByCurrency?: Record<string, number>;
+};
+
+// K3a-v2 · V4 · RateMatrixRow (mirror of @/lib/treasury type — client can't import server module).
+// V-FIX-1: accountType là DANH SÁCH MỞ từ Taxonomy (D90) — union type sai, dùng string.
+type RateMatrixRow = {
+  monthKey: string;
+  accountType: string;
+  currencyCode: string;
+  rate: number | null;
 };
 
 type Props = {
@@ -61,6 +72,7 @@ type Props = {
   initialTopups: Topup[];
   initialWithdrawals: Withdrawal[];
   initialSummary: Summary;
+  initialRateMatrix: RateMatrixRow[];
   sessionRole: string;
 };
 
@@ -209,12 +221,14 @@ export default function FundWorkspace({
   initialTopups,
   initialWithdrawals,
   initialSummary,
+  initialRateMatrix,
   sessionRole,
 }: Props) {
   const [contributions, setContributions] = useState(initialContributions);
   const [topups, setTopups] = useState(initialTopups);
   const [withdrawals] = useState(initialWithdrawals);
   const [summary] = useState(initialSummary);
+  const [rateMatrix] = useState(initialRateMatrix);
   const [saving, setSaving] = useState(false);
 
   const canWrite = ['SYSTEM', 'OWNER', 'ADMIN', 'MANAGER', 'LEADER'].includes(sessionRole);
@@ -290,14 +304,33 @@ export default function FundWorkspace({
 
   // ---- Zone 3: Topups ----
 
+  // K3a-v2 · 5 vế đợt nạp (SHEET §1). Cột Phí + TT VNĐ suy ra client-side, không lưu.
+  //   phí       = amountSource − amount          (in native currency)
+  //   TT VNĐ    = rateVndPerUnit × amountSource  (fix bug A — nhân với NGUỒN, không phải ĐÍCH)
+  // Rate = GIÁ MUA (hệ tỷ giá D30a) — khác Wise-frozen. Nhãn ở tooltip.
   const topupCols = useMemo<ColSpec<Topup>[]>(() => [
     { label: 'Ngày', sortId: 'date', width: 100, render: (r) => (r.date ? String(r.date).slice(0, 10) : ''), getValue: (r) => r.date },
     { label: 'CID', sortId: 'cid', width: 110, render: (r) => <BadgeCell value={r.cid} />, getValue: (r) => r.cid },
     { label: 'TK', sortId: 'accountType', width: 70, render: (r) => <BadgeCell value={r.accountType} />, getValue: (r) => r.accountType },
-    { label: 'Quỹ Ads', sortId: 'amountUsd', width: 100, align: 'right', render: (r) => <NumCell value={r.amountUsd} fmt={fmtUsd} />, getValue: (r) => (r.amountUsd == null ? null : Number(r.amountUsd)) },
-    { label: 'Chuyển', sortId: 'amount', width: 100, align: 'right', render: (r) => <NumCell value={r.amount} fmt={fmtUsd} />, getValue: (r) => Number(r.amount) },
-    { label: 'Phí', sortId: 'feeAmount', width: 80, align: 'right', render: (r) => <NumCell value={r.feeAmount} fmt={fmtUsd} />, getValue: (r) => (r.feeAmount == null ? null : Number(r.feeAmount)) },
-    { label: 'Rate', sortId: 'rateUsd', width: 90, align: 'right', render: (r) => <NumCell value={r.rateUsd} fmt={fmtRate} />, getValue: (r) => (r.rateUsd == null ? null : Number(r.rateUsd)) },
+    { label: 'Đơn vị', sortId: 'currency', width: 70, render: (r) => <BadgeCell value={r.currency} />, getValue: (r) => r.currency },
+    { label: 'Quỹ Ads', sortId: 'amount', width: 110, align: 'right', render: (r) => <NumCell value={r.amount} fmt={(v) => (v == null ? '' : Number(v).toLocaleString('en-US'))} />, getValue: (r) => Number(r.amount) },
+    { label: 'Tiền Chuyển', sortId: 'amountSource', width: 120, align: 'right', render: (r) => <NumCell value={r.amountSource} fmt={(v) => (v == null ? '' : Number(v).toLocaleString('en-US'))} />, getValue: (r) => (r.amountSource == null ? null : Number(r.amountSource)) },
+    { label: 'Phí (suy ra)', sortId: 'fee', width: 100, align: 'right', render: (r) => {
+        const src = r.amountSource == null ? null : Number(r.amountSource);
+        if (src == null) return <span className="th-num zero">—</span>;
+        return <NumCell value={src - Number(r.amount)} fmt={(v) => (v == null ? '' : Number(v).toLocaleString('en-US'))} />;
+      }, getValue: (r) => (r.amountSource == null ? null : Number(r.amountSource) - Number(r.amount)) },
+    { label: 'Rate (₫/đơn vị · giá mua)', sortId: 'rateVndPerUnit', width: 170, align: 'right', render: (r) => <NumCell value={r.rateVndPerUnit} fmt={fmtRate} />, getValue: (r) => (r.rateVndPerUnit == null ? null : Number(r.rateVndPerUnit)) },
+    { label: 'TT VNĐ (suy ra · giá mua)', sortId: 'ttVnd', width: 180, align: 'right', render: (r) => {
+        const src = r.amountSource == null ? null : Number(r.amountSource);
+        const rate = r.rateVndPerUnit == null ? null : Number(r.rateVndPerUnit);
+        if (src == null || rate == null) return <span className="th-num zero">—</span>;
+        return <NumCell value={rate * src} fmt={fmtVnd} />;
+      }, getValue: (r) => {
+        const src = r.amountSource == null ? null : Number(r.amountSource);
+        const rate = r.rateVndPerUnit == null ? null : Number(r.rateVndPerUnit);
+        return src != null && rate != null ? rate * src : null;
+      } },
     { label: 'Status', sortId: 'status', width: 100, render: (r) => <PillCell value={r.status} />, getValue: (r) => r.status },
     { label: 'Pay', sortId: 'paidBy', width: 110, render: (r) => <UserCell value={r.paidBy} />, getValue: (r) => r.paidBy },
     {
@@ -529,6 +562,47 @@ export default function FundWorkspace({
                 toggleSort={rutSort.toggleSort}
                 height="100%"
               />
+            </div>
+          </div>
+        </section>
+
+        {/* Zone 6 · K3a-v2 · Rate Tháng · GIÁ MUA (D30a nhãn hệ · V4/V5) */}
+        <section className="th-zone">
+          <div className="th-panel">
+            <div className="th-panel-title">
+              <span>
+                Rate Tháng · <span className="th-panel-subtitle">GIÁ MUA (₫/1 đơn vị, suy ra từ Σ TT VNĐ ÷ Σ Quỹ Ads · hồi tố · fallback tháng liền trước) — khác Wise-frozen</span>
+              </span>
+            </div>
+            <div style={{ padding: '0.5rem', overflowX: 'auto' }}>
+              {rateMatrix.length === 0 ? (
+                <div className="th-num zero" style={{ padding: '0.5rem' }}>
+                  Chưa có đợt nạp nào — chưa suy ra được rate.
+                </div>
+              ) : (
+                <table className="th-plain" style={{ minWidth: 500 }}>
+                  <thead>
+                    <tr>
+                      <th style={{ textAlign: 'left', padding: '0.35rem 0.6rem' }}>Tháng</th>
+                      <th style={{ textAlign: 'left', padding: '0.35rem 0.6rem' }}>Loại TK</th>
+                      <th style={{ textAlign: 'left', padding: '0.35rem 0.6rem' }}>Đơn vị</th>
+                      <th style={{ textAlign: 'right', padding: '0.35rem 0.6rem' }}>Rate (₫/đơn vị · giá mua)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rateMatrix.map((r) => (
+                      <tr key={`${r.monthKey}|${r.accountType}|${r.currencyCode}`}>
+                        <td style={{ padding: '0.35rem 0.6rem' }}>{r.monthKey}</td>
+                        <td style={{ padding: '0.35rem 0.6rem' }}>{r.accountType}</td>
+                        <td style={{ padding: '0.35rem 0.6rem' }}>{r.currencyCode}</td>
+                        <td style={{ padding: '0.35rem 0.6rem', textAlign: 'right' }}>
+                          <NumCell value={r.rate} fmt={fmtRate} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </div>
           </div>
         </section>

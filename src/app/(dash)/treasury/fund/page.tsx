@@ -8,7 +8,7 @@ import { Icon } from '@/components/shell/icons';
 import { requireSession, type Role } from '@/lib/auth';
 import { evaluateWsRole } from '@/lib/rbac-gate';
 import { recordRoleEscalation } from '@/lib/access-alert';
-import { fundRepo, expenseRepo, topupRepo, cashFlowSummary } from '@/lib/treasury';
+import { fundRepo, expenseRepo, topupRepo, cashFlowSummary, computeRateMatrix } from '@/lib/treasury';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import FundWorkspace from './FundWorkspace';
 
@@ -53,11 +53,12 @@ export default async function FundPage() {
   // owner sees only their workspace; SYSTEM (undefined) sees all. This includes
   // the summary/"data tổng" via cashFlowSummary({ workspaceId }).
   const ws = await scopeWorkspaceId(session);
-  const [contributions, topups, withdrawals, summary] = await Promise.all([
+  const [contributions, topups, withdrawals, summary, rateMatrix] = await Promise.all([
     fundRepo.list({ workspaceId: ws }),
     topupRepo.list({ workspaceId: ws }),
     expenseRepo.list({ category: 'Rút quỹ', workspaceId: ws }),
     cashFlowSummary({ workspaceId: ws }),
+    computeRateMatrix(ws ?? null, 6),   // K3a-v2 · V4 · GIÁ MUA per tháng × loạiTK × đơn vị
   ]);
 
   const serialize = (rows: unknown[]) =>
@@ -69,6 +70,7 @@ export default async function FundPage() {
       initialTopups={serialize(topups)}
       initialWithdrawals={serialize(withdrawals)}
       initialSummary={JSON.parse(JSON.stringify(summary))}
+      initialRateMatrix={rateMatrix}
       sessionRole={session.role}
     />
   );

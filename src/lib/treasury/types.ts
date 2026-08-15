@@ -34,16 +34,23 @@ export type ExpenseInput = {
   createdById?: number | null;
 };
 
+// K3a-v2 · 5 vế đợt nạp (SHEET §1). Writer nhận 4 input, 2 vế suy ra (không lưu).
+//   amount        = lượng ĐÍCH (Quỹ Ads landed), in `currency`
+//   amountSource  = lượng NGUỒN (Tiền Chuyển sent — includes phí), in `currency`
+//   currencyId    = FK Currency (khoá SoT)
+//   currency      = code (denorm — resolved từ currencyId ở writer)
+//   rateVndPerUnit = ₫ per 1 đơn vị (nhập tay từng đợt)
+// accountType whitelist DB CHECK: 'Invoice' | 'Ngưỡng' (D88)
 export type CampaignTopupInput = {
   date: string;
   affiliateOfferId: number;
   cid?: string | null;
-  accountType?: string;
+  accountType?: string; // Taxonomy kind='ACCOUNT_TYPE' — validate ở writer/API (D90 · V-FIX-1)
   amount: number;
+  amountSource?: number | null;
   currency?: string;
-  amountUsd?: number | null;
-  rateUsd?: number | null;
-  feeAmount?: number | null;
+  currencyId?: number | null;
+  rateVndPerUnit?: number | null;
   status?: string;
   fundContributionId?: number | null;
   paidBy?: string | null;
@@ -84,4 +91,8 @@ export type CashFlowSummary = {
   // because Wise rate lookup failed. Non-empty → UI should surface a warning so
   // users know some commission income is missing from totalCommissionsUsd.
   commissionRatesMissing: string[];
+  // K3a-v2 · V-FIX-2: topup có currency ≠ 'USD' được bỏ ngoài totalTopupsUsd
+  // (không suy đoán USDT/USDC/EUR/GBP ~ USD 1:1 — E8 đã cấm). UI hiện cảnh báo để
+  // người dùng biết phải dùng `rateOfMonth` cho vế VNĐ chính xác.
+  topupsNonUsdByCurrency: Record<string, number>;
 };

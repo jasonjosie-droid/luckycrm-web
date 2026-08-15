@@ -1347,25 +1347,25 @@ model DailyRollup {
 }
 
 model DailyRollupByOffer {
-  id               Int      @id @default(autoincrement())
-  workspaceId      Int
-  date             String
-  affiliateOfferId Int
-  currency         String
-  cost             Decimal  @default(0) @db.Decimal(18, 6)
-  costUsd          Decimal  @default(0) @db.Decimal(18, 6)
-  clicks           Int      @default(0)
-  commissionAmount Decimal  @default(0) @db.Decimal(18, 6)
+  id                   Int      @id @default(autoincrement())
+  workspaceId          Int
+  date                 String
+  affiliateOfferId     Int
+  currency             String
+  cost                 Decimal  @default(0) @db.Decimal(18, 6)
+  costUsd              Decimal  @default(0) @db.Decimal(18, 6)
+  clicks               Int      @default(0)
+  commissionAmount     Decimal  @default(0) @db.Decimal(18, 6)
   // BILLING_CANON §5 — HAI HỆ commission, HAI CỘT (không gộp):
   //   commissionUsd        · status='RECEIVED'                         · TIỀN MẶT
   //   commissionUsdAccrual · status IN (RECEIVED, APPROVED, PENDING)   · DỒN TÍCH
   // W11 chia cho `totalAdsUsd` (accrual) ⇒ dùng cột accrual làm tử (cùng hệ với mẫu).
   // W11 hiển thị cột "Đã về" dùng `commissionUsd` (cash).
   // DECLINED không đếm ở CẢ HAI cột. Jason chốt 2026-08-11 (Option C, vòng SỬA khối R).
-  commissionUsd        Decimal @default(0) @db.Decimal(18, 6)
-  commissionUsdAccrual Decimal @default(0) @db.Decimal(18, 6)
-  roi              Decimal? @db.Decimal(12, 6)
-  createdAt        DateTime @default(now())
+  commissionUsd        Decimal  @default(0) @db.Decimal(18, 6)
+  commissionUsdAccrual Decimal  @default(0) @db.Decimal(18, 6)
+  roi                  Decimal? @db.Decimal(12, 6)
+  createdAt            DateTime @default(now())
 
   @@unique([workspaceId, date, affiliateOfferId, currency])
   @@index([affiliateOfferId, date])
@@ -1480,6 +1480,14 @@ model Expense {
   @@index([affiliateOfferId])
 }
 
+// K3a-v2 · 5 vế đợt nạp (SHEET_ANALYSIS §1 + D86 + D88 + D89):
+//   amount         = LƯỢNG ĐÍCH (Quỹ Ads — số đơn vị đích landed), in `currency`
+//   amountSource   = LƯỢNG NGUỒN (Tiền Chuyển — số đơn vị đích charged), in `currency`
+//   currencyId     = FK Currency (đơn vị của cả amount và amountSource) — bảng dữ liệu, D41·D89
+//   rateVndPerUnit = ₫ per 1 đơn vị — nhập tay từng đợt (SHEET §1 F cột)
+//   → suy ra: phí = amountSource − amount (in currency)
+//   → suy ra: TT VNĐ = rateVndPerUnit × amountSource (fix bug A)
+// accountType: CHECK constraint 'Invoice' | 'Ngưỡng' (PIN/PO thuộc chiều nơi giữ · D88 · K9b)
 model CampaignTopup {
   id                 Int               @id @default(autoincrement())
   workspaceId        Int?
@@ -1487,12 +1495,13 @@ model CampaignTopup {
   affiliateOfferId   Int
   affiliateOffer     AffiliateOffer    @relation(fields: [affiliateOfferId], references: [id])
   cid                String? // optional CID nếu topup gán vào 1 Google Ads account cụ thể
-  accountType        String            @default("Ngưỡng") // "Ngưỡng" | "Invoice" | "PIN" | "PO" | ...
-  amount             Decimal           @db.Decimal(18, 6)
-  currency           String            @default("VND")
-  amountUsd          Decimal?          @db.Decimal(18, 6)
-  rateUsd            Decimal?          @db.Decimal(14, 8)
-  feeAmount          Decimal?          @db.Decimal(18, 6) // fee tiền chuyển (VD Wise fee)
+  accountType        String            @default("Ngưỡng") // CHECK: Invoice | Ngưỡng (D88)
+  amount             Decimal           @db.Decimal(18, 6) // lượng ĐÍCH (Quỹ Ads landed)
+  amountSource       Decimal?          @db.Decimal(18, 6) // lượng NGUỒN (Tiền Chuyển sent — includes phí)
+  currency           String            @default("VND") // display code (denorm from currencyRef.code)
+  currencyId         Int? // FK Currency — new SoT for unit
+  currencyRef        Currency?         @relation(fields: [currencyId], references: [id])
+  rateVndPerUnit     Decimal?          @db.Decimal(18, 8) // ₫ per 1 đơn vị (widen for VND/USDT ~25000+)
   status             String            @default("PENDING") // "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED"
   fundContributionId Int? // optional trace về contribution nguồn
   fundContribution   FundContribution? @relation(fields: [fundContributionId], references: [id])
@@ -1506,6 +1515,44 @@ model CampaignTopup {
   @@index([affiliateOfferId, date])
   @@index([cid])
   @@index([status])
+  @@index([currencyId, accountType, date]) // rateOfMonth aggregation key
+}
+
+// K3a-v2 · V-FIX-1 · Taxonomy (M5) kéo lên sớm cho `kind='ACCOUNT_TYPE'` (D90).
+// Loại TK là DANH SÁCH MỞ (Invoice · Ngưỡng · Thường · MCC · …), phải thêm/sửa/xoá được.
+// CẤM: hằng trong code + CẤM: CHECK constraint (D90 · PLAN M3) — buộc sửa code/migration để thêm loại.
+// K7a mở rộng nốt 21 cột sheet `Database` + 2 bậc parentValue + luật hợp nhất D70/D74.
+// Partial unique index (SQL raw trong migration) — không thể khai qua @@unique với NULL semantic (Postgres).
+model Taxonomy {
+  id          Int      @id @default(autoincrement())
+  workspaceId Int? // null = global (dùng chung mọi workspace); có giá trị = per-tenant
+  kind        String   @db.VarChar(32) // 'ACCOUNT_TYPE' | (K7a: NICHE_MAJOR · NICHE_MINOR · STAGE · …)
+  value       String
+  parentValue String? // 2-bậc cho K7a (Ngách Nhỏ, Tiêu chí — theo nhánh cha)
+  order       Int      @default(100)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([kind, active, order])
+  @@index([workspaceId, kind])
+}
+
+// K3a-v2 · V1 — đơn vị giá trị là DỮ LIỆU, không phải hằng trong code (D41·D37·D70·L24).
+// Dùng chung mọi workspace (D89: ngoại lệ RULE-2 — bảng chiều tham chiếu, không chứa số tiền).
+// KHÔNG có cột "neo 1:1" — mọi quy đổi qua tỷ giá thật (D86 · E8).
+// Quyền thêm/sửa/xoá: FOUNDER+ (D89, gác ở /api/admin/currencies).
+model Currency {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique @db.VarChar(16) // 'VND' | 'USD' | 'USDT' | 'USDC' | 'EUR' | 'GBP' | ...
+  name      String
+  decimals  Int      @default(2)
+  active    Boolean  @default(true)
+  order     Int      @default(100)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  topups CampaignTopup[]
 }
 
 model PrepaidCard {

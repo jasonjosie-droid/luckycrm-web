@@ -5,10 +5,14 @@ import { prisma } from '@/lib/db';
 import { fetchWiseRate } from '@/lib/util/wise-currency';
 import type { CashFlowSummary } from './types';
 
+// V-FIX-2 (D86 · E8): CẤM suy đoán USDT/USDC neo 1:1 với USD. Không có tỷ giá thật ⇒ 0.
+// Precise VND accounting for CampaignTopup dùng `rateOfMonth` (V3) — không đi qua path này.
+// Contribs/Expenses/FundContribution vẫn giữ đường quy đổi cũ qua `rateUsd` (VND/USD) do
+// caller nhập tay — legacy accounting path, không thuộc scope K3a.
 function amountToUsd(amount: number, currency: string, rateUsd: number | null): number {
-  if (currency === 'USD') return amount;
-  if (!rateUsd || rateUsd === 0) return 0;   // graceful fallback — 0 signals missing rate for downstream tally
-  return amount / rateUsd;
+  if (currency === 'USD') return amount;                        // đơn vị duy nhất được phép 1:1 với USD
+  if (!rateUsd || rateUsd === 0) return 0;                      // đếm ở caller · KHÔNG suy đoán từ tên mã
+  return amount / rateUsd;                                      // rate=VND/USD, amount(VND)/rate=USD
 }
 
 // Cash-flow summary xuyên toàn workspace hoặc theo range date.
@@ -43,7 +47,8 @@ export async function cashFlowSummary(opts: {
         ...(opts.workspaceId !== undefined ? { workspaceId: opts.workspaceId } : {}),
         ...(dateFilter ? { date: dateFilter } : {}),
       },
-      select: { date: true, amount: true, currency: true, amountUsd: true, rateUsd: true },
+      // K3a-v2: amountUsd/feeAmount dropped; rateUsd renamed. amount now = lượng ĐÍCH (Quỹ Ads).
+      select: { date: true, amount: true, currency: true, rateVndPerUnit: true, amountSource: true },
     }),
     prisma.commissionEntry.findMany({
       where: {
@@ -65,6 +70,10 @@ export async function cashFlowSummary(opts: {
   let totalExpensesUsd = 0;
   let totalTopupsUsd = 0;
   let totalCommissionsUsd = 0;
+  // V-FIX-2 · đếm dòng topup KHÔNG quy được về USD (currency ≠ 'USD' + không có rate USD giá vốn).
+  // Trước đây bí mật neo USDT/USDC = USD 1:1 (E8 cửa sau) → nay hiện lên để người dùng biết
+  // có bao nhiêu USDT/EUR/GBP … chưa được đưa vào totalTopupsUsd.
+  const topupsNonUsdByCurrency: Record<string, number> = {};
 
   for (const c of contribs) {
     const usd = amountToUsd(Number(c.amount), c.currency, c.rateUsd ? Number(c.rateUsd) : null);
@@ -77,8 +86,15 @@ export async function cashFlowSummary(opts: {
     bump(e.currency, 'expenses', Number(e.amount));
   }
   for (const t of topups) {
-    const usd = t.amountUsd != null ? Number(t.amountUsd) : amountToUsd(Number(t.amount), t.currency, t.rateUsd ? Number(t.rateUsd) : null);
+    // K3a-v2 · V-FIX-2: t.amount = lượng ĐÍCH (Quỹ Ads) trong đơn vị `currency`.
+    // Chỉ cộng khi currency='USD' (paymentsTotal Google đo bằng USD).
+    // USDT/USDC/EUR/GBP/… ⇒ 0 + đếm vào topupsNonUsdByCurrency (không suy đoán).
+    // Precise VND cost accounting → `rateOfMonth` (V3), đi qua đường khác.
+    const usd = amountToUsd(Number(t.amount), t.currency, null);
     totalTopupsUsd += usd;
+    if (t.currency !== 'USD') {
+      topupsNonUsdByCurrency[t.currency] = (topupsNonUsdByCurrency[t.currency] ?? 0) + Number(t.amount);
+    }
     bump(t.currency, 'topups', Number(t.amount));
   }
   // H3 fix: non-USD commission was silently counted as $0, so real income
@@ -122,7 +138,7 @@ export async function cashFlowSummary(opts: {
   for (const t of topups) {
     const m = monthKey(t.date);
     const cur = monthMap.get(m) || { contributionsUsd: 0, expensesUsd: 0, topupsUsd: 0 };
-    cur.topupsUsd += t.amountUsd != null ? Number(t.amountUsd) : amountToUsd(Number(t.amount), t.currency, t.rateUsd ? Number(t.rateUsd) : null);
+    cur.topupsUsd += amountToUsd(Number(t.amount), t.currency, null);
     monthMap.set(m, cur);
   }
   const byMonth = [...monthMap.entries()]
@@ -138,5 +154,6 @@ export async function cashFlowSummary(opts: {
     byMonth,
     currencyBreakdown,
     commissionRatesMissing,
+    topupsNonUsdByCurrency,   // V-FIX-2 · dòng topup không quy được về USD (cần rateOfMonth ở tầng cao hơn)
   };
 }
