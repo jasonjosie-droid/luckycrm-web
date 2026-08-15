@@ -33,6 +33,20 @@
 // còn dấu mốc "atlas này chốt ở commit nào, lúc nào". Nghiệm thu đúng =
 // **`git commit --amend` TRƯỚC, rồi `npm test`** — xanh trước commit không
 // chứng minh gì cho trạng thái sau commit.
+//
+// 🟥 **FIX-2 · CI test không có `../lucky-player-ext` sibling.** Script
+// pandora-atlas fail-loud khi thiếu LPP repo (Rule 13 trong script). test.yml
+// dùng `actions/checkout@v4` chỉ lấy lucky-crm; ext repo tách riêng ở
+// `jasonjosie-droid/luckyplayer-ext` (private, cần `EXT_REPO_PAT` mà secret
+// chưa set — cùng lý do deploy.yml WARN "Skipped atlas freshness check").
+//
+// Cách xử: guard **tự phát hiện LPP**. Có ⇒ full check (chỉ strip 2 origin
+// fields). Thiếu ⇒ chạy script với `--allow-missing`, và strip THÊM các
+// section chỉ có ở LPP (`lppFiles`, `lppColumns`, `cards`, `drift` +
+// `counts.{lpp*, cards, drift}`) — vẫn bắt drift lucky-crm (100% drift
+// trong kỳ này đến giờ đều ở lucky-crm), chỉ mù với drift bên LPP repo.
+// Guard mù một phần **tốt hơn nhiều** guard không chạy được (SKIP hoàn toàn
+// như deploy hiện tại).
 
 import { readFileSync, existsSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -46,6 +60,14 @@ const COMMITTED = join(ROOT, 'src', 'lib', 'pandora', 'atlas.generated.json');
 const SCRIPT = join(ROOT, 'scripts', 'pandora-atlas.mjs');
 const UPDATE = process.env.UPDATE_ATLAS_SNAPSHOT === '1';
 const TAG = '[pandora-atlas-fresh]';
+
+// FIX-2: khớp cách script phát hiện LPP_ROOT (scripts/pandora-atlas.mjs:22-29).
+// LPP_ROOT env override được phép; mặc định `../lucky-player-ext` sibling.
+const LPP_ROOT_ENV = process.env.LPP_ROOT;
+const LPP_ROOT = LPP_ROOT_ENV
+  ? (LPP_ROOT_ENV.startsWith('/') || /^[a-zA-Z]:/.test(LPP_ROOT_ENV) ? LPP_ROOT_ENV : join(ROOT, LPP_ROOT_ENV))
+  : join(ROOT, '..', 'lucky-player-ext');
+const LPP_PRESENT = existsSync(LPP_ROOT);
 
 let pass = 0, fail = 0;
 function ok(m) { console.log(`  ✓ ${m}`); pass++; }
@@ -66,8 +88,11 @@ if (!existsSync(SCRIPT)) {
 const tmpDir = mkdtempSync(join(tmpdir(), 'pandora-atlas-'));
 const tmpOut = join(tmpDir, 'atlas.generated.json');
 
+console.log(`${TAG} mode: ${LPP_PRESENT ? 'FULL (LPP present)' : 'PARTIAL (LPP missing — CI test job)'} · LPP_ROOT=${LPP_ROOT}`);
+
 try {
-  const res = spawnSync(process.execPath, [SCRIPT], {
+  const scriptArgs = LPP_PRESENT ? [SCRIPT] : [SCRIPT, '--allow-missing'];
+  const res = spawnSync(process.execPath, scriptArgs, {
     cwd: ROOT,
     env: { ...process.env, PANDORA_ATLAS_OUT: tmpOut },
     encoding: 'utf8',
@@ -84,17 +109,31 @@ try {
   const fresh = readFileSync(tmpOut, 'utf8');
   const committed = readFileSync(COMMITTED, 'utf8');
 
-  // So nội dung LOẠI 2 trường xuất xứ (`generatedAt` + `gitSha`) — xem header.
-  // Chuẩn hoá: parse → xoá 2 trường → JSON.stringify khuôn 2-space (khớp
-  // scripts/pandora-atlas.mjs cuối file). Không đụng file thật của cả hai
-  // phía, chỉ so ở tầng bộ nhớ.
+  // So nội dung LOẠI trường xuất xứ + (nếu LPP thiếu) LOẠI luôn section LPP.
+  // Chuẩn hoá: parse → xoá field → JSON.stringify khuôn 2-space (khớp
+  // scripts/pandora-atlas.mjs cuối file). Không đụng file thật, chỉ so tầng
+  // bộ nhớ.
   const freshJson = JSON.parse(fresh);
   const commitJson = JSON.parse(committed);
-  function stripOrigin(a) {
+  function normalize(a) {
     const { generatedAt: _1, gitSha: _2, ...rest } = a;
+    if (!LPP_PRESENT) {
+      // FIX-2: --allow-missing sinh LPP section rỗng; phải strip cả 2 phía
+      // để so, không lệch giả. Cả top-level lẫn trong counts.
+      delete rest.lppFiles;
+      delete rest.lppColumns;
+      delete rest.cards;
+      delete rest.drift;
+      if (rest.counts) {
+        const c = { ...rest.counts };
+        delete c.lppFiles; delete c.lppBackground; delete c.lppLibs;
+        delete c.lppParsers; delete c.lppColumns; delete c.cards; delete c.drift;
+        rest.counts = c;
+      }
+    }
     return JSON.stringify(rest, null, 2);
   }
-  const match = stripOrigin(freshJson) === stripOrigin(commitJson);
+  const match = normalize(freshJson) === normalize(commitJson);
 
   if (!match && UPDATE) {
     writeFileSync(COMMITTED, fresh);
