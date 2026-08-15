@@ -35,9 +35,10 @@
 import { prisma } from '@/lib/db';
 import { num, type Numeric } from '@/lib/format';
 import {
-  commissionRowUsdReceived,
-  commissionRowUsdPending,
+  commissionRowUsdReceivedWithCtx,
+  commissionRowUsdPendingWithCtx,
 } from '@/lib/analytics/commission-usd';
+import { getCommissionUsdContext } from '@/lib/analytics/commission-usd-context';
 import { filterByEarnedMonth, widenEntryDateRange } from '@/lib/analytics/earned-month';
 
 export type LeaderboardPeriod = {
@@ -122,18 +123,25 @@ export async function fetchLeaderboard(
       status: true,
       grossAmount: true,
       currency: true,
+      // K3b V5 · 3 field mới cho ctx-path.
+      currencyId: true,
+      saleRateVnd: true,
+      soldAt: true,
       offer: { select: { assignedEmployeeId: true } },
     },
   });
   const commFiltered = filterByEarnedMonth(commRows, period.fromYm, period.toYm);
+
+  // K3b V5 · Xây saleRateMap 1 lần — cùng scope wsWhere với findMany bên trên.
+  const usdCtx = await getCommissionUsdContext(wsWhere);
 
   const commReceivedByEmp = new Map<number, number>();
   const commAccrualByEmp = new Map<number, number>();
   for (const r of commFiltered) {
     const empId = r.offer?.assignedEmployeeId;
     if (empId == null) continue;
-    commReceivedByEmp.set(empId, (commReceivedByEmp.get(empId) ?? 0) + commissionRowUsdReceived(r));
-    commAccrualByEmp.set(empId, (commAccrualByEmp.get(empId) ?? 0) + commissionRowUsdPending(r));
+    commReceivedByEmp.set(empId, (commReceivedByEmp.get(empId) ?? 0) + commissionRowUsdReceivedWithCtx(r, usdCtx));
+    commAccrualByEmp.set(empId, (commAccrualByEmp.get(empId) ?? 0) + commissionRowUsdPendingWithCtx(r, usdCtx));
   }
 
   // ── Trục B · Total Bonus (D31 · D34 · K8b) ────────────────────────────

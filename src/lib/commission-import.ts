@@ -87,10 +87,13 @@ function normalizeCid(v: unknown): string | null {
   return `${raw.slice(0, 3)}-${raw.slice(3, 6)}-${raw.slice(6)}`;
 }
 
+// K3b V2 · D89 · Bỏ `.slice(0, 3)` và bỏ ép về `USD` (giả mạo · mất phân biệt USDT ↔ USD).
+// Trả về mã đơn vị TRIM+UPPER nguyên vẹn; caller (ingestCommissionRows) tra `Currency` (SoT).
+// Rỗng ⇒ trả '' — dòng vẫn insert với `currencyId=null`, đếm trong `unresolvedCurrencies`
+// (D-gate `feedback_data_gate_needs_a_writer`: sheet/file KHÔNG từ chối, ĐẾM + hiện).
 function normalizeCurrency(v: unknown): string {
-  if (v == null) return 'USD';
-  const s = String(v).trim().toUpperCase().slice(0, 3);
-  return /^[A-Z]{3}$/.test(s) ? s : 'USD';
+  if (v == null) return '';
+  return String(v).trim().toUpperCase();
 }
 
 // L-4 v9 · Normalize XLSX earnedMonth cell. Accepts "YYYY-MM", "YYYY/MM",
@@ -195,12 +198,23 @@ export function parseXlsxBuffer(buf: Buffer): { rows: ImportRow[]; errors: Array
 // Ingest normalized rows into DB. Idempotent by (importSource, importBatchId, dedup key).
 // - Auto-creates AffiliateOffer per unique offerName.
 // - Skips rows already imported (matched by importBatchId).
+// - K3b V2: resolve currencyId per row via `Currency` (SoT · D89). Không có trong bảng
+//   ⇒ vẫn insert (float legacy) + đếm `unresolvedCurrencies` — D-gate cho UI hiện.
 export async function ingestCommissionRows(
   rows: ImportRow[],
   opts: { workspaceId?: number | null; importSource: 'XLSX' | 'SHEETS' | 'MANUAL' | 'API'; batchId?: string },
-): Promise<{ imported: number; skipped: number; offersCreated: string[] }> {
+): Promise<{ imported: number; skipped: number; offersCreated: string[]; unresolvedCurrencies: Record<string, number> }> {
   const batchId = opts.batchId || `${opts.importSource}-${Date.now()}`;
   const workspaceId = opts.workspaceId || null;
+
+  // K3b V2 · D89 · Pre-load Currency table (active) một lần — resolve per row bằng Map.
+  // Sheet/import ⇒ KHÔNG từ chối mã lạ, đếm để hiện lên UI (D-gate `feedback_data_gate_needs_a_writer`).
+  const currencyRows = await prisma.currency.findMany({
+    where: { active: true },
+    select: { id: true, code: true },
+  });
+  const currencyByCode = new Map(currencyRows.map((c) => [c.code, c.id]));
+  const unresolvedCurrencies: Record<string, number> = {};
 
   // Dedup keys existing in DB for this workspace + source (last 90 days)
   const cutoff = new Date(Date.now() - 90 * 86400 * 1000);
@@ -260,6 +274,12 @@ export async function ingestCommissionRows(
       offersByName.set(row.offerName, offerId);
     }
 
+    // K3b V2 · Resolve currencyId qua Currency table; không có ⇒ null (float legacy) + đếm.
+    const currencyId = row.currency ? (currencyByCode.get(row.currency) ?? null) : null;
+    if (row.currency && currencyId == null) {
+      unresolvedCurrencies[row.currency] = (unresolvedCurrencies[row.currency] || 0) + 1;
+    }
+
     await prisma.commissionEntry.create({
       data: {
         workspaceId,
@@ -267,6 +287,7 @@ export async function ingestCommissionRows(
         entryDate: row.date,
         grossAmount: row.grossAmount,
         currency: row.currency,
+        currencyId, // K3b V1 · SoT — null nếu mã không có trong Currency (đã đếm ở trên)
         matchedCid: row.matchedCid,
         importSource: opts.importSource,
         importBatchId: rowKey,
@@ -283,7 +304,7 @@ export async function ingestCommissionRows(
     imported++;
   }
 
-  return { imported, skipped, offersCreated };
+  return { imported, skipped, offersCreated, unresolvedCurrencies };
 }
 
 // Preview parse without touching DB — for UI dry-run.

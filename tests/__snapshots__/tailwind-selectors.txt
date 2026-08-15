@@ -5,6 +5,7 @@
 .absolute
 .accent-action-primary
 .align-\[-2px\]
+.align-middle
 .animate-pulse
 .bg-action-primary
 .bg-action-quiet-bg
@@ -207,6 +208,7 @@
 .md\:border-b-0
 .md\:border-r
 .md\:col-span-2
+.md\:col-span-3
 .md\:col-span-4
 .md\:flex-col
 .md\:flex-row
@@ -276,6 +278,7 @@
 .mx-1
 .mx-1\.5
 .mx-3\.5
+.mx-4
 .mx-auto
 .my-10
 .not-italic
@@ -300,6 +303,7 @@
 .pb-16
 .pb-2
 .pl-3
+.pl-4
 .pl-5
 .pr-3
 .pt-12

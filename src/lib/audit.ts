@@ -21,7 +21,18 @@ export type AuditEntry = {
 //     để quản người). Cả hai action này không tự thân lộ Mastermind.
 //
 // Payload 2 bảng giống hệt shape (schema.prisma) ⇒ chỉ đổi bảng đích, không đổi data.
-export async function audit(session: Session | null | undefined, entry: AuditEntry) {
+//
+// K3b V7d · Chấp nhận optional `tx` (Prisma tx client) — cho callers cần ghi audit
+// TRONG cùng $transaction với lệnh sửa (D91: "sửa được mà mất dấu là tệ hơn không cho sửa").
+// Kiểu `unknown` vì Prisma extension type (typeof prisma) và TransactionClient type có
+// khác nhau ở tầng InternalArgs; runtime hai loại đều expose auditLog/systemAuditLog.create.
+// Caller nào truyền `tx` đều cast an toàn (async (tx) => audit(s, e, tx) trong $transaction).
+// Backward-compat với 40+ caller cũ (tx=undefined ⇒ prisma root).
+export async function audit(
+  session: Session | null | undefined,
+  entry: AuditEntry,
+  tx?: unknown,
+) {
   try {
     const data = {
       userId: session?.sub ?? null,
@@ -32,13 +43,21 @@ export async function audit(session: Session | null | undefined, entry: AuditEnt
       metaJson: entry.meta ? safeJson(entry.meta) : null,
       ipAddress: entry.ip ?? null,
     };
+    const client = (tx ?? prisma) as unknown as {
+      auditLog: { create: (args: { data: typeof data }) => Promise<unknown> };
+      systemAuditLog: { create: (args: { data: typeof data }) => Promise<unknown> };
+    };
     const goSystem = session?.isSystem === true || entry.action === 'ACCESS.RESTRICTED_ROUTE';
     if (goSystem) {
-      await prisma.systemAuditLog.create({ data });
+      await client.systemAuditLog.create({ data });
     } else {
-      await prisma.auditLog.create({ data });
+      await client.auditLog.create({ data });
     }
   } catch (err) {
+    // K3b V7d · Ghi audit trong $transaction: nếu ném lỗi, tx rollback theo — không
+    // phải nuốt lỗi im lặng ở đó. Nhưng path cũ (tx=undefined) vẫn giữ hành vi log
+    // + tiếp — không phá 40+ caller hiện tại.
+    if (tx) throw err;
     console.error('[audit] failed', err);
   }
 }

@@ -25,7 +25,8 @@ import { evaluateWsRole } from '@/lib/rbac-gate';
 import { recordRoleEscalation } from '@/lib/access-alert';
 import { prisma } from '@/lib/db';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
-import { commissionRowUsd } from '@/lib/analytics/commission-usd';
+import { commissionRowUsdWithCtx } from '@/lib/analytics/commission-usd';
+import { getCommissionUsdContext } from '@/lib/analytics/commission-usd-context';
 import { num } from '@/lib/format';
 import ExplainButton from '@/components/ExplainButton';
 
@@ -117,8 +118,13 @@ export default async function RevenueExpensePage() {
       earnedMonth: { in: months },
       ...(ws !== undefined ? { workspaceId: ws } : {}),
     },
-    select: { earnedMonth: true, grossAmount: true, currency: true },
+    // K3b V5 · select 4 field mới cần cho ctx-path: currencyId + saleRateVnd + soldAt.
+    select: { earnedMonth: true, grossAmount: true, currency: true, currencyId: true, saleRateVnd: true, soldAt: true },
   });
+
+  // K3b V5 · Xây saleRateMap 1 lần per query — I/O layer, pass cho reducer thuần.
+  // wsWhere phải KHỚP với where của findMany bên trên để saleRateMap suy từ CÙNG scope.
+  const usdCtx = await getCommissionUsdContext(ws !== undefined ? { workspaceId: ws } : {});
 
   type Bucket = { expUsd: number; expVnd: number; commUsd: number; commVnd: number };
   const bucket: Record<string, Bucket> = Object.fromEntries(
@@ -134,7 +140,8 @@ export default async function RevenueExpensePage() {
   for (const c of commissions) {
     const m = c.earnedMonth || '';
     if (!bucket[m]) continue;
-    bucket[m].commUsd += commissionRowUsd(c);
+    // K3b V5 · ctx-path: non-USD đã bán quy được, chưa bán/no-rate ⇒ 0 (không rớt USD-native).
+    bucket[m].commUsd += commissionRowUsdWithCtx(c, usdCtx).usd;
     if ((c.currency || '').toUpperCase() === 'VND') bucket[m].commVnd += num(c.grossAmount);
   }
 

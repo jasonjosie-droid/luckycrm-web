@@ -219,10 +219,11 @@ function normalizeCid(v: unknown): string | null {
   return `${raw.slice(0, 3)}-${raw.slice(3, 6)}-${raw.slice(6)}`;
 }
 
+// K3b V2 · D89 · Bỏ `.slice(0, 3)` và bỏ ép về `USD` (giả mạo · mất phân biệt USDT ↔ USD).
+// Cùng luật như commission-import.normalizeCurrency — sheet KHÔNG từ chối, ingest ĐẾM.
 function normalizeCurrency(v: unknown): string {
-  if (v == null || v === '') return 'USD';
-  const s = String(v).trim().toUpperCase().slice(0, 3);
-  return /^[A-Z]{3}$/.test(s) ? s : 'USD';
+  if (v == null || v === '') return '';
+  return String(v).trim().toUpperCase();
 }
 
 export async function previewSheet(sheetId: string, range?: string) {

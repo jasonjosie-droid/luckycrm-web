@@ -1258,6 +1258,16 @@ model AffiliateOffer {
   @@index([createdById])
 }
 
+// K3b · GIÁ BÁN hoa hồng (2026-08-15) — D84 · D86 · D87 · M16.
+// SHEET §3 khối A: `Rate bán` + `Ngày bán` là **cột của DÒNG** (E9, cấm dựng thực thể `FxSale`).
+// Ngữ nghĩa 2 trạng thái tách bạch:
+//   • **Đã bán** (soldAt IS NOT NULL AND saleRateVnd IS NOT NULL):
+//        VNĐ đã thực hiện = grossAmount × saleRateVnd — nhãn hệ **"giá bán"** (D30a).
+//        Mỗi dòng nhân tỷ giá CỦA CHÍNH NÓ (E9 — cấm tỷ giá trung bình).
+//   • **Chưa bán** (soldAt IS NULL): **float** của chuỗi ký quỹ (D32 · D84 H1) —
+//        CẤM quy ra VNĐ, CẤM gộp 2 cột thành một số.
+// `currency String` (legacy) giữ song song `currencyId` (SoT · FK Currency K3a-v2) — cùng khuôn `CampaignTopup`.
+// D79 (chưa golive): 3 cột chỉ THÊM, KHÔNG backfill.
 model CommissionEntry {
   id                Int            @id @default(autoincrement())
   workspaceId       Int?
@@ -1265,7 +1275,11 @@ model CommissionEntry {
   offer             AffiliateOffer @relation(fields: [affiliateOfferId], references: [id])
   entryDate         String
   grossAmount       Decimal        @db.Decimal(18, 6)
-  currency          String
+  currency          String // legacy display code (denorm từ currencyRef.code)
+  currencyId        Int? // K3b · FK Currency (SoT · D89) — song song `currency`, cùng khuôn CampaignTopup
+  currencyRef       Currency?      @relation(fields: [currencyId], references: [id])
+  saleRateVnd       Decimal?       @db.Decimal(18, 6) // K3b · ₫ per 1 đơn vị lúc BÁN — của dòng (E9)
+  soldAt            DateTime? // K3b · thời điểm bán USD/USDT/… ra VNĐ; NULL = chưa bán (float)
   matchedCid        String?
   matchedCampaignId Int?
   importSource      String
@@ -1308,6 +1322,7 @@ model CommissionEntry {
   @@index([workspaceId, earnedMonth])
   @@index([status])
   @@index([createdById])
+  @@index([workspaceId, currencyId, soldAt]) // K3b · V5 buildSaleRateMap aggregation + counter unresolved
 }
 
 model CampaignOfferMap {
@@ -1552,7 +1567,8 @@ model Currency {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  topups CampaignTopup[]
+  topups      CampaignTopup[]
+  commissions CommissionEntry[] // K3b · FK từ CommissionEntry.currencyId
 }
 
 model PrepaidCard {

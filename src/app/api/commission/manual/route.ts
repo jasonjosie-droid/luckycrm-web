@@ -76,7 +76,10 @@ export async function POST(req: Request) {
   const offerName = String(body.offerName || '').trim();
   const network = body.network ? String(body.network).trim() : null;
   const grossAmount = Number(body.grossAmount);
-  const currency = String(body.currency || 'USD').trim().toUpperCase().slice(0, 3);
+  // K3b V2 · D89 · Bỏ `.slice(0, 3)` — đơn vị = dữ liệu, không hằng regex.
+  // `USDT` bị cắt còn `USD` là giả mạo — mất phân biệt nơi giữ (Payoneer ↔ ví crypto).
+  // Validate qua bảng `Currency` (SoT), 400 nếu không có (V2: "nhập tay ⇒ từ chối").
+  const currency = String(body.currency || 'USD').trim().toUpperCase();
   const matchedCid = body.matchedCid ? String(body.matchedCid).trim() : null;
   const notes = body.notes ? String(body.notes).trim() : null;
   const earnedMonth = String(body.earnedMonth || '').trim();
@@ -91,8 +94,20 @@ export async function POST(req: Request) {
   if (!Number.isFinite(grossAmount) || grossAmount === 0) {
     return NextResponse.json({ ok: false, error: 'invalid-grossAmount' }, { status: 400 });
   }
-  if (!/^[A-Z]{3}$/.test(currency)) {
-    return NextResponse.json({ ok: false, error: 'invalid-currency' }, { status: 400 });
+  // K3b V2 · Currency SoT = bảng, KHÔNG regex `[A-Z]{3}` (E8 · loại đơn vị 4-6 ký tự
+  // như USDT/USDC bị lọt). Chấp nhận mã trong Currency table + active.
+  if (!currency) {
+    return NextResponse.json({ ok: false, error: 'missing-currency' }, { status: 400 });
+  }
+  const currencyRow = await prisma.currency.findFirst({
+    where: { code: currency, active: true },
+    select: { id: true, code: true },
+  });
+  if (!currencyRow) {
+    return NextResponse.json({
+      ok: false,
+      error: `invalid-currency (không có trong bảng Currency: ${currency})`,
+    }, { status: 400 });
   }
   if (!/^\d{4}-\d{2}$/.test(earnedMonth)) {
     return NextResponse.json({ ok: false, error: 'earnedMonth must be YYYY-MM' }, { status: 400 });
@@ -189,6 +204,8 @@ export async function POST(req: Request) {
         entryDate: receivedAt,
         grossAmount,
         currency,
+        // K3b V1 · currencyId = SoT (song song `currency` legacy) — cùng khuôn CampaignTopup.
+        currencyId: currencyRow.id,
         matchedCid,
         importSource: 'MANUAL',
         importBatchId: rowKey,

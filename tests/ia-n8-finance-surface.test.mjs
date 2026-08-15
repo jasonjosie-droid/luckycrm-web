@@ -108,10 +108,12 @@ assert(!ADS_ZERO_RE.test(revExpSrc), 'KHÔNG khai biến ads* = 0 (per-click "�
 // ─── (c) USD helper là IMPORT, không chép thân hàm ─────────────────────
 console.log('\n▪ (c) commissionRowUsd IMPORT từ @/lib/analytics/commission-usd (cấm chép thân hàm)');
 
-const IMPORT_HELPER_RE = /import\s*\{[^}]*\bcommissionRowUsd\b[^}]*\}\s*from\s*['"]@\/lib\/analytics\/commission-usd['"]/;
+// K3b V5 (2026-08-15) · rewrite commissionRowUsd → WithCtx variant (chấp nhận ctx).
+// Guard giữ cùng invariant "1 nguồn USD chung" nhưng nới name để chấp nhận cả 2 alias.
+const IMPORT_HELPER_RE = /import\s*\{[^}]*\bcommissionRowUsd(?:WithCtx)?\b[^}]*\}\s*from\s*['"]@\/lib\/analytics\/commission-usd['"]/;
 assert(
   IMPORT_HELPER_RE.test(revExpSrc),
-  'import { commissionRowUsd } từ @/lib/analytics/commission-usd (1 nguồn USD chung)',
+  'import { commissionRowUsd | commissionRowUsdWithCtx } từ @/lib/analytics/commission-usd (1 nguồn USD chung · K3b V5)',
 );
 
 const REDEFINE_HELPER_RE = /function\s+commissionRowUsd\s*\(/;

@@ -82,27 +82,31 @@ console.log('\n▪ (a) rollup.ts CÓ `commissionUsd +=` dùng commissionRowUsdRe
 // Neo: tên cột bên trái, `+=`, tên helper bên phải. Không neo tham số (tránh
 // bẫy vòng đầu khoá `(c)` khiến người refactor biến khác bị báo đỏ). Giới hạn
 // tới ký tự dừng `;` để không match cross-line linh tinh.
-const commReceivedRe = /commissionUsd\s*\+=\s*[^;\n]*\bcommissionRowUsdReceived\s*\(/;
+// K3b V5 (2026-08-15) · rewrite commissionRowUsdReceived → commissionRowUsdReceivedWithCtx
+// (chấp nhận ctx cho non-USD conversion · MASTER carve-out §K3b-V5 Q5). Nới regex chấp nhận
+// cả 2 alias — invariant "helper name cho cột tương ứng" vẫn được bảo vệ.
+const commReceivedRe = /commissionUsd\s*\+=\s*[^;\n]*\bcommissionRowUsdReceived(?:WithCtx)?\s*\(/;
 assert(commReceivedRe.test(rollupSrc),
-  'CÓ dòng `commissionUsd += <expr chứa commissionRowUsdReceived(...)>` trong rollup.ts');
+  'CÓ dòng `commissionUsd += <expr chứa commissionRowUsdReceived(WithCtx)?(...)>` trong rollup.ts (K3b V5)');
 
 // Đột biến "chèn 0 *" bị bắt vì regex bên trên đòi `+=` liền sau `commissionUsd`,
 // chỉ chấp nhận whitespace giữa hai. `+= 0 *` KHÔNG match phần `<expr chứa
 // helper>` linh hoạt nhưng vẫn bắt vì `[^;\n]*` phía trước tên helper cho phép
 // bọc. Bổ sung guard chống bọc `Math.max(0, ...)` — neo helper không nằm sau
 // `Math.max` để chống ép về 0.
-const wrappedMathMaxRe = /commissionUsd\s*\+=\s*Math\.max\s*\(\s*0\s*,\s*commissionRowUsdReceived/;
+const wrappedMathMaxRe = /commissionUsd\s*\+=\s*Math\.max\s*\(\s*0\s*,\s*commissionRowUsdReceived(?:WithCtx)?/;
 assert(!wrappedMathMaxRe.test(rollupSrc),
-  'KHÔNG bọc commissionRowUsdReceived bằng Math.max(0, ...) — đột biến ép 0 tại tầng bucket');
+  'KHÔNG bọc commissionRowUsdReceived(WithCtx)? bằng Math.max(0, ...) — đột biến ép 0 tại tầng bucket');
 
 // ═════════════════════════════════════════════════════════════════════════
 // §(b) rollup.ts · commissionUsdAccrual += <expr chứa commissionRowUsdPending>
 // ═════════════════════════════════════════════════════════════════════════
 console.log('\n▪ (b) rollup.ts CÓ `commissionUsdAccrual +=` dùng commissionRowUsdPending');
 
-const commAccrualRe = /commissionUsdAccrual\s*\+=\s*[^;\n]*\bcommissionRowUsdPending\s*\(/;
+// K3b V5 · nới nhận cả commissionRowUsdPendingWithCtx (rewrite chấp nhận ctx).
+const commAccrualRe = /commissionUsdAccrual\s*\+=\s*[^;\n]*\bcommissionRowUsdPending(?:WithCtx)?\s*\(/;
 assert(commAccrualRe.test(rollupSrc),
-  'CÓ dòng `commissionUsdAccrual += <expr chứa commissionRowUsdPending(...)>` trong rollup.ts');
+  'CÓ dòng `commissionUsdAccrual += <expr chứa commissionRowUsdPending(WithCtx)?(...)>` trong rollup.ts (K3b V5)');
 
 // ═════════════════════════════════════════════════════════════════════════
 // §(c) fetch-data.ts queryTopProjects · CHỐNG CHÉO HỆ 2 NHÁNH
@@ -199,12 +203,13 @@ if (topProjectsFn) {
 // ═════════════════════════════════════════════════════════════════════════
 console.log('\n▪ (d) rollup.ts IMPORT commissionRowUsdReceived + Pending, KHÔNG khai lại');
 
-const importReceivedRe = /import[\s\S]*?commissionRowUsdReceived[\s\S]*?from\s*['"]\.\/analytics\/commission-usd['"]/;
+// K3b V5 · rewrite tên helper thêm hậu tố `WithCtx` — nới cả 2 alias.
+const importReceivedRe = /import[\s\S]*?commissionRowUsdReceived(?:WithCtx)?[\s\S]*?from\s*['"]\.\/analytics\/commission-usd['"]/;
 assert(importReceivedRe.test(rollupSrc),
-  'CÓ import commissionRowUsdReceived từ "./analytics/commission-usd"');
-const importPendingRe = /import[\s\S]*?commissionRowUsdPending[\s\S]*?from\s*['"]\.\/analytics\/commission-usd['"]/;
+  'CÓ import commissionRowUsdReceived(WithCtx)? từ "./analytics/commission-usd" (K3b V5)');
+const importPendingRe = /import[\s\S]*?commissionRowUsdPending(?:WithCtx)?[\s\S]*?from\s*['"]\.\/analytics\/commission-usd['"]/;
 assert(importPendingRe.test(rollupSrc),
-  'CÓ import commissionRowUsdPending từ "./analytics/commission-usd"');
+  'CÓ import commissionRowUsdPending(WithCtx)? từ "./analytics/commission-usd" (K3b V5)');
 
 // Cấm khai lại (dòng bắt đầu bằng function/const/let/var + tên commissionRow*).
 const redeclareRe = /^\s*(?:export\s+)?(?:function|const|let|var)\s+commissionRow\w*\s*[=(]/m;
@@ -223,13 +228,14 @@ console.log('\n▪ (e) đúng CẶP helper: commissionUsd↔Received · commissi
 
 // Đảo cặp = 2 cột trùng ngữ nghĩa = mất phân biệt cash/accrual.
 // Neo: KHÔNG có `commissionUsd +=` mà theo sau chứa Pending (chỉ Received).
-const badCashUsingPendingRe = /commissionUsd\s*\+=\s*[^;\n]*\bcommissionRowUsdPending\s*\(/;
+// K3b V5 · nới nhận WithCtx variant.
+const badCashUsingPendingRe = /commissionUsd\s*\+=\s*[^;\n]*\bcommissionRowUsdPending(?:WithCtx)?\s*\(/;
 assert(!badCashUsingPendingRe.test(rollupSrc),
-  'KHÔNG có `commissionUsd += ...Pending` (cột cash phải dùng Received)');
+  'KHÔNG có `commissionUsd += ...Pending(WithCtx)?` (cột cash phải dùng Received)');
 // KHÔNG có `commissionUsdAccrual +=` mà theo sau chứa Received (chỉ Pending).
-const badAccrualUsingReceivedRe = /commissionUsdAccrual\s*\+=\s*[^;\n]*\bcommissionRowUsdReceived\s*\(/;
+const badAccrualUsingReceivedRe = /commissionUsdAccrual\s*\+=\s*[^;\n]*\bcommissionRowUsdReceived(?:WithCtx)?\s*\(/;
 assert(!badAccrualUsingReceivedRe.test(rollupSrc),
-  'KHÔNG có `commissionUsdAccrual += ...Received` (cột accrual phải dùng Pending)');
+  'KHÔNG có `commissionUsdAccrual += ...Received(WithCtx)?` (cột accrual phải dùng Pending)');
 
 // ═════════════════════════════════════════════════════════════════════════
 // §(f) MASK-DOANH-THU LUẬT · TopProjectRow revenue fields ↔ mask MEMBER

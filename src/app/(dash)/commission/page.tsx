@@ -15,6 +15,9 @@ export default async function CommissionPage() {
   // 403s on submit. XLSX/Sheets sync remain MEDIA_BUYER-visible.
   const { wsRole } = await getEffectiveRole(session);
   const canManualEntry = session.isSystem || (!!wsRole && hasAtLeast(wsRole, 'LEADER'));
+  // K3b V3 · D85 · Bulk-sell (tick N dòng → điền tỷ giá + ngày bán) = FOUNDER+.
+  // Server 403s at /api/commission/bulk-sell; UI cũng ẩn cho gọn.
+  const canBulkSell = session.isSystem || (!!wsRole && hasAtLeast(wsRole, 'FOUNDER'));
 
   // P-B.3b: scope every commission read to the active workspace. undefined = system
   // 'all' lens (no filter); a number scopes; -1 (no active ws) blocks all — fail-safe.
@@ -30,7 +33,14 @@ export default async function CommissionPage() {
     take: 100,
     include: {
       offer: { select: { offerName: true, affiliateNetwork: true, landingDomain: true } },
+      currencyRef: { select: { code: true } }, // K3b V4 · SoT đơn vị (song song `currency` legacy)
     },
+  });
+
+  // K3b V6-f · D-gate `feedback_data_gate_needs_a_writer` · người ĐỌC counter unresolved.
+  // Đếm dòng chưa gán `currencyId` (nhập trước K3b hoặc mã ngoài Currency table).
+  const unresolvedCount = await prisma.commissionEntry.count({
+    where: { ...wsWhere, currencyId: null },
   });
 
   // L-4 N4 · Offer summary now splits totalGross into two columns:
@@ -88,6 +98,8 @@ export default async function CommissionPage() {
       </p>
       <CommissionClient
         canManualEntry={canManualEntry}
+        canBulkSell={canBulkSell}
+        unresolvedCount={unresolvedCount}
         recent={recent.map((r) => ({
           id: r.id,
           entryDate: r.entryDate,
@@ -101,6 +113,11 @@ export default async function CommissionPage() {
           landingDomain: r.offer.landingDomain,
           grossAmount: Number(r.grossAmount),
           currency: r.currency,
+          // K3b V1/V4 · currencyId + saleRateVnd + soldAt — 3 cột SoT của K3b.
+          currencyId: r.currencyId,
+          currencyCode: r.currencyRef?.code ?? null,
+          saleRateVnd: r.saleRateVnd != null ? Number(r.saleRateVnd) : null,
+          soldAt: r.soldAt ? r.soldAt.toISOString() : null,
           matchedCid: r.matchedCid,
           importSource: r.importSource,
           createdAt: r.createdAt.toISOString(),

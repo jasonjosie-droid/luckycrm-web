@@ -66,6 +66,8 @@ export async function POST(req: Request) {
       imported: result.imported,
       skipped: result.skipped,
       offersCreated: result.offersCreated,
+      // K3b V2 · D-gate: mã đơn vị không có trong Currency (SoT · D89) — đếm để UI hiện.
+      unresolvedCurrencies: result.unresolvedCurrencies,
       errorCount: errors.length,
       errors: errors.slice(0, 20),
     });

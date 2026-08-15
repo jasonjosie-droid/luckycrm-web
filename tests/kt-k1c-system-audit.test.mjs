@@ -168,14 +168,18 @@ assert(
   '(b3) hai điều kiện nối bằng `||` (chấp nhận cả 2 thứ tự vế)',
 );
 
-// (b4) writer gọi cả 2 bảng — chứng minh có phân nhánh
+// (b4) writer gọi cả 2 bảng — chứng minh có phân nhánh.
+// K3b V7d (2026-08-15): audit.ts chấp nhận optional `tx?` (Prisma tx client) → cho phép
+// ghi TRONG cùng $transaction với lệnh sửa (D91). Client giờ là `tx ?? prisma`, gọi qua
+// `client.systemAuditLog.create` (thay vì `prisma.systemAuditLog.create` cứng).
+// Guard nới nhận cả `prisma.` lẫn `client.` — cùng invariant "có 2 nhánh gọi 2 bảng".
 assert(
-  /prisma\.systemAuditLog\.create/.test(auditCode),
-  '(b4a) audit.ts gọi `prisma.systemAuditLog.create`',
+  /(?:prisma|client)\.systemAuditLog\.create/.test(auditCode),
+  '(b4a) audit.ts gọi `<client>.systemAuditLog.create` (tx-aware · K3b V7d)',
 );
 assert(
-  /prisma\.auditLog\.create/.test(auditCode),
-  '(b4b) audit.ts vẫn gọi `prisma.auditLog.create` (giữ nhật ký chung)',
+  /(?:prisma|client)\.auditLog\.create/.test(auditCode),
+  '(b4b) audit.ts gọi `<client>.auditLog.create` (giữ nhật ký chung · tx-aware · K3b V7d)',
 );
 
 // (b5) 🟥 KT K1c-FIX-1 (2026-08-14): whitelist writer `prisma.auditLog.create`
@@ -198,8 +202,11 @@ function scanAuditWriters(dir) {
       if (ent.isDirectory()) walk(full);
       else if (ent.isFile() && /\.(ts|tsx|mjs|cjs|js)$/.test(ent.name)) {
         const raw = readFileSync(full, 'utf8');
-        // stripComments để không bắt ví dụ trong khối comment/JSDoc
-        if (/prisma\.auditLog\.create\s*\(/.test(stripComments(raw))) {
+        // stripComments để không bắt ví dụ trong khối comment/JSDoc.
+        // K3b V7d (2026-08-15): audit.ts đã đổi `prisma.auditLog.create` → `client.auditLog.create`
+        // (client = tx ?? prisma). Guard scan cả 2 pattern để duy trì invariant "chỉ 3 writer whitelist".
+        const stripped = stripComments(raw);
+        if (/prisma\.auditLog\.create\s*\(/.test(stripped) || /client\.auditLog\.create\s*\(/.test(stripped)) {
           // Chuẩn hoá path: relative to lucky-crm/ + POSIX separator
           const rel = full.slice(ROOT.length + 1).split(/[\\/]/).join('/');
           found.add(rel);

@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import CommissionEntryForm from '@/components/commission/CommissionEntryForm';
+import { Icon } from '@/components/shell/icons';
 
 type Recent = {
   id: number;
@@ -19,6 +20,11 @@ type Recent = {
   landingDomain: string;
   grossAmount: number;
   currency: string;
+  // K3b V1/V4 · 3 cột SoT — currencyId (FK Currency K3a), saleRateVnd + soldAt.
+  currencyId: number | null;
+  currencyCode: string | null;
+  saleRateVnd: number | null;
+  soldAt: string | null;
   matchedCid: string | null;
   importSource: string;
   createdAt: string;
@@ -59,10 +65,17 @@ export default function CommissionClient({
   // L-4 MED-1 · true for LEADER/FOUNDER/SYSTEM. false → hide manual entry form
   // (backend already 403s at /api/commission/manual; this just cleans the UX).
   canManualEntry,
+  // K3b V3 · D85 · true cho FOUNDER+/SYSTEM. Ẩn tick + nút "Bán N dòng" nếu false;
+  // server vẫn 403 ở /api/commission/bulk-sell.
+  canBulkSell,
+  // K3b V6-f · D-gate: số dòng có `currencyId=NULL` — hiện banner cảnh báo.
+  unresolvedCount,
 }: {
   recent: Recent[];
   offerSummary: OfferSummary[];
   canManualEntry: boolean;
+  canBulkSell: boolean;
+  unresolvedCount: number;
 }) {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -80,6 +93,127 @@ export default function CommissionClient({
     offersCreated?: string[]; errors?: Array<{ row: number; error: string }>;
     summary?: { total: number; byCurrency: Record<string, number>; byOffer: Record<string, number> };
   } | null>(null);
+
+  // K3b V3/V4 · Bulk-sell state — tick N dòng CÙNG MỘT ĐƠN VỊ + form ngày bán + tỷ giá.
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [sellSoldAt, setSellSoldAt] = useState('');
+  const [sellRateVnd, setSellRateVnd] = useState('');
+  const [sellBusy, setSellBusy] = useState(false);
+  const [sellError, setSellError] = useState<string | null>(null);
+
+  // K3b V7c · D91 · Cửa sửa RIÊNG · 2 bước · retype tỷ giá (không OK-lần-hai).
+  const [editRow, setEditRow] = useState<Recent | null>(null);
+  const [editStep, setEditStep] = useState<1 | 2>(1);
+  const [editSoldAt, setEditSoldAt] = useState('');
+  const [editRate, setEditRate] = useState('');
+  const [editConfirmRate, setEditConfirmRate] = useState(''); // V7c · gõ lại RATE MỚI (không OK)
+  const [editBusy, setEditBusy] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+
+  function openEdit(r: Recent) {
+    setEditRow(r);
+    setEditStep(1);
+    setEditSoldAt((r.soldAt || '').slice(0, 10));
+    setEditRate(r.saleRateVnd != null ? String(r.saleRateVnd) : '');
+    setEditConfirmRate('');
+    setEditError(null);
+  }
+  function closeEdit() {
+    setEditRow(null);
+    setEditStep(1);
+    setEditSoldAt('');
+    setEditRate('');
+    setEditConfirmRate('');
+    setEditError(null);
+  }
+
+  async function submitEdit() {
+    if (!editRow) return;
+    setEditError(null);
+    const rate = Number(editRate);
+    const confirm = Number(editConfirmRate);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(editSoldAt)) { setEditError('Ngày bán YYYY-MM-DD'); return; }
+    if (!Number.isFinite(rate) || rate <= 0) { setEditError('Tỷ giá mới phải > 0'); return; }
+    if (!Number.isFinite(confirm) || confirm !== rate) { setEditError('V7c · phải gõ LẠI đúng tỷ giá mới ở ô xác nhận'); return; }
+    setEditBusy(true);
+    try {
+      const res = await fetch('/api/commission/edit-sale', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          entryId: editRow.id,
+          soldAt: editSoldAt,
+          saleRateVnd: rate,
+          confirmRate: confirm,
+        }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        setEditError(String(data.error || 'unknown'));
+      } else {
+        closeEdit();
+        setTimeout(() => router.refresh(), 400);
+      }
+    } catch (err) {
+      setEditError(String((err as Error).message));
+    } finally {
+      setEditBusy(false);
+    }
+  }
+
+  function toggleSelect(id: number) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  // E9 (client-side hint) · Chặn CHÍNH ở server, nhưng UI báo sớm để đỡ round-trip.
+  const selectedRows = recent.filter((r) => selectedIds.has(r.id));
+  const selectedCurrencyIds = new Set(selectedRows.map((r) => r.currencyId));
+  const selectedCurrencyMixed = selectedCurrencyIds.size > 1;
+  const selectedHasNull = selectedCurrencyIds.has(null);
+  const selectedCurrencyCode =
+    selectedRows.length > 0 && !selectedCurrencyMixed && !selectedHasNull
+      ? (selectedRows[0].currencyCode ?? selectedRows[0].currency)
+      : null;
+
+  async function submitBulkSell() {
+    setSellError(null);
+    if (selectedIds.size === 0) { setSellError('Chưa tick dòng nào'); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(sellSoldAt)) { setSellError('Ngày bán YYYY-MM-DD'); return; }
+    const rate = Number(sellRateVnd);
+    if (!Number.isFinite(rate) || rate <= 0) { setSellError('Tỷ giá phải > 0'); return; }
+    if (selectedHasNull) { setSellError('Có dòng chưa gán đơn vị (currencyId=NULL) — không bán được'); return; }
+    if (selectedCurrencyMixed) { setSellError('E9 · Tick chứa nhiều đơn vị — chỉ bán được các dòng CÙNG MỘT đơn vị/lần'); return; }
+    setSellBusy(true);
+    try {
+      const res = await fetch('/api/commission/bulk-sell', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          entryIds: [...selectedIds],
+          soldAt: sellSoldAt,
+          saleRateVnd: rate,
+        }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        setSellError(String(data.error || 'unknown'));
+      } else {
+        setSelectedIds(new Set());
+        setSellSoldAt('');
+        setSellRateVnd('');
+        setTimeout(() => router.refresh(), 400);
+      }
+    } catch (err) {
+      setSellError(String((err as Error).message));
+    } finally {
+      setSellBusy(false);
+    }
+  }
 
   async function upload(dryRun: boolean) {
     if (!selectedFile) return;
@@ -334,15 +468,91 @@ export default function CommissionClient({
         )}
       </div>
 
-      {/* Recent entries */}
+      {/* Recent entries — K3b V4: hai trạng thái tách bạch (đã bán / chưa bán · float) */}
       <div className="card p-4">
         <h2 className="text-lg font-semibold mb-3">Recent entries (100)</h2>
+
+        {/* K3b V6-f · D-gate người ĐỌC counter unresolved — dòng chưa gán đơn vị hoặc mã lạ. */}
+        {unresolvedCount > 0 && (
+          <div
+            className="mb-3 p-2 rounded text-xs"
+            style={{ background: 'var(--status-warn-bg, #fff3cd)', color: 'var(--status-warn-fg, #664d03)', border: '1px solid var(--status-warn-fg, #664d03)' }}
+            title="Dòng có currencyId=NULL (nhập trước K3b hoặc mã đơn vị nằm ngoài bảng Currency). Không quy đổi được, không bán được."
+          >
+            <Icon name="warning" size={12} /> <b>{unresolvedCount.toLocaleString()}</b> dòng hoa hồng chưa gán đơn vị (currencyId=NULL) —
+            không quy đổi được, không bán được (D89 · V6-f)
+          </div>
+        )}
+
+        {/* K3b V3/V4 · Bulk-sell action bar — chỉ FOUNDER+ thấy. */}
+        {canBulkSell && selectedIds.size > 0 && (
+          <div
+            className="mb-3 p-3 rounded flex items-center gap-2 flex-wrap"
+            style={{ background: 'var(--surface-raised, #f5f5f5)', border: '1px solid var(--border, #ddd)' }}
+          >
+            <div className="text-sm font-medium">
+              Bán {selectedIds.size} dòng
+              {selectedCurrencyCode && (
+                <span className="ml-1 font-mono text-xs muted">({selectedCurrencyCode})</span>
+              )}
+            </div>
+            <input
+              type="date"
+              value={sellSoldAt}
+              onChange={(e) => setSellSoldAt(e.target.value)}
+              className="lp-input"
+              style={{ maxWidth: 150 }}
+              placeholder="Ngày bán"
+            />
+            <input
+              type="number"
+              step="0.000001"
+              value={sellRateVnd}
+              onChange={(e) => setSellRateVnd(e.target.value)}
+              className="lp-input"
+              style={{ maxWidth: 180 }}
+              placeholder={`Rate ₫/${selectedCurrencyCode || 'đơn vị'}`}
+            />
+            <button
+              className="lp-btn lp-btn-primary"
+              onClick={submitBulkSell}
+              disabled={sellBusy || selectedCurrencyMixed || selectedHasNull}
+              title={
+                selectedCurrencyMixed
+                  ? 'E9 · Tick chứa nhiều đơn vị — chỉ bán được cùng một đơn vị/lần'
+                  : selectedHasNull
+                  ? 'Có dòng chưa gán đơn vị (currencyId=NULL)'
+                  : 'Bán các dòng đã tick'
+              }
+            >
+              {sellBusy ? '…' : 'Bán'}
+            </button>
+            <button
+              className="lp-btn"
+              onClick={() => setSelectedIds(new Set())}
+              disabled={sellBusy}
+            >
+              Bỏ tick
+            </button>
+            {(selectedCurrencyMixed || selectedHasNull || sellError) && (
+              <div className="text-xs w-full" style={{ color: 'var(--status-bad-fg, #c33)' }}>
+                {selectedHasNull
+                  ? 'Có dòng chưa gán đơn vị — không bán được (nhập lại đơn vị trước · D79)'
+                  : selectedCurrencyMixed
+                  ? `E9 · Tick chứa ${selectedCurrencyIds.size} đơn vị khác nhau — CHỈ bán được các dòng CÙNG MỘT đơn vị`
+                  : sellError}
+              </div>
+            )}
+          </div>
+        )}
+
         {recent.length === 0 ? (
           <div className="muted text-sm">Chưa có commission entry nào.</div>
         ) : (
           <table className="lp-table">
             <thead>
               <tr>
+                {canBulkSell && <th style={{ width: 30 }}></th>}
                 {/* L-4 N2 · Earned month = KỲ PHÁT SINH. Date column keeps entryDate for reference. */}
                 <th title="Kỳ phát sinh — trục kế toán N2">Kỳ (earnedMonth)</th>
                 <th>Date (entry)</th>
@@ -350,55 +560,234 @@ export default function CommissionClient({
                 <th>Trạng thái</th>
                 <th>Offer</th>
                 <th className="text-right">Amount</th>
-                <th>Currency</th>
+                <th>Đơn vị</th>
+                {/* K3b V4 · 2 trạng thái tách bạch: đã bán ↔ chưa bán. CẤM gộp thành 1 số. */}
+                <th title="Ngày bán USD/USDT/… ra VNĐ. NULL = float chưa bán (D32)">Ngày bán</th>
+                <th className="text-right" title="Nhãn hệ 'giá bán' (D30a). VNĐ = amount × rate của DÒNG (E9). NULL = float">
+                  VNĐ đã bán
+                </th>
                 <th>CID</th>
                 <th>Source</th>
                 <th>Notes</th>
               </tr>
             </thead>
             <tbody>
-              {recent.map((r) => (
-                <tr key={r.id}>
-                  <td className="font-mono">
-                    {r.earnedMonth}
-                    {r.backfilled && (
-                      <span
-                        className="ml-1 text-xs muted"
-                        title="Suy diễn: tháng trước entryDate (net-30 assumption). Sửa tay nếu sai."
-                      >
-                        ~
-                      </span>
+              {recent.map((r) => {
+                const sold = r.soldAt != null && r.saleRateVnd != null;
+                // K3b V4 · CẤM quy VNĐ chưa bán; CẤM tỷ giá trung bình — mỗi dòng nhân rate của nó.
+                const vndSold = sold ? r.grossAmount * (r.saleRateVnd as number) : null;
+                return (
+                  <tr key={r.id}>
+                    {canBulkSell && (
+                      <td>
+                        {/* K3b V7a · D91 · dòng đã bán KHÔNG tick được ở luồng thường.
+                            Sửa tỷ giá ⇒ nút "Sửa bán" (cột cuối) — cửa RIÊNG, ma sát 2 bước. */}
+                        {sold ? (
+                          <button
+                            type="button"
+                            className="lp-btn lp-btn-xs"
+                            onClick={() => openEdit(r)}
+                            title="Đã bán = khoá (D91). Bấm để mở cửa SỬA riêng — 2 bước, retype tỷ giá, có audit."
+                          >
+                            Sửa
+                          </button>
+                        ) : (
+                          <input
+                            type="checkbox"
+                            checked={selectedIds.has(r.id)}
+                            onChange={() => toggleSelect(r.id)}
+                            disabled={r.currencyId == null}
+                            title={r.currencyId == null ? 'Chưa gán đơn vị — không bán được' : 'Tick để bán'}
+                          />
+                        )}
+                      </td>
                     )}
-                  </td>
-                  <td>{r.entryDate}</td>
-                  <td className="text-xs muted">
-                    {r.receivedAt ? r.receivedAt.slice(0, 10) : '—'}
-                  </td>
-                  <td>
-                    <span
-                      className={`text-xs px-1.5 py-0.5 rounded ${
-                        r.status === 'RECEIVED' ? 'bg-status-good-bg text-status-good-fg' :
-                        r.status === 'PENDING'  ? 'bg-status-warn-bg text-status-warn-fg' :
-                        r.status === 'APPROVED' ? 'bg-status-info-bg text-status-info-fg' :
-                        r.status === 'DECLINED' ? 'bg-status-bad-bg text-status-bad-fg' :
-                        'muted'
-                      }`}
-                    >
-                      {r.status}
-                    </span>
-                  </td>
-                  <td className="font-medium">{r.offerName}</td>
-                  <td className="font-mono text-right">{r.grossAmount.toLocaleString()}</td>
-                  <td className="font-mono">{r.currency}</td>
-                  <td className="font-mono text-xs">{r.matchedCid || '—'}</td>
-                  <td className="text-xs muted">{r.importSource}</td>
-                  <td className="text-xs muted">{r.notes || '—'}</td>
-                </tr>
-              ))}
+                    <td className="font-mono">
+                      {r.earnedMonth}
+                      {r.backfilled && (
+                        <span
+                          className="ml-1 text-xs muted"
+                          title="Suy diễn: tháng trước entryDate (net-30 assumption). Sửa tay nếu sai."
+                        >
+                          ~
+                        </span>
+                      )}
+                    </td>
+                    <td>{r.entryDate}</td>
+                    <td className="text-xs muted">
+                      {r.receivedAt ? r.receivedAt.slice(0, 10) : '—'}
+                    </td>
+                    <td>
+                      <span
+                        className={`text-xs px-1.5 py-0.5 rounded ${
+                          r.status === 'RECEIVED' ? 'bg-status-good-bg text-status-good-fg' :
+                          r.status === 'PENDING'  ? 'bg-status-warn-bg text-status-warn-fg' :
+                          r.status === 'APPROVED' ? 'bg-status-info-bg text-status-info-fg' :
+                          r.status === 'DECLINED' ? 'bg-status-bad-bg text-status-bad-fg' :
+                          'muted'
+                        }`}
+                      >
+                        {r.status}
+                      </span>
+                    </td>
+                    <td className="font-medium">{r.offerName}</td>
+                    <td className="font-mono text-right">{r.grossAmount.toLocaleString()}</td>
+                    <td className="font-mono">
+                      {r.currencyCode ?? r.currency}
+                      {r.currencyId == null && (
+                        <span className="ml-1 inline-flex align-middle" style={{ color: 'var(--status-warn-fg, #664d03)' }} title="currencyId=NULL — chưa gán trong bảng Currency"><Icon name="warning" size={11} /></span>
+                      )}
+                    </td>
+                    <td className="text-xs">
+                      {sold ? (
+                        (r.soldAt as string).slice(0, 10)
+                      ) : (
+                        <span className="text-xs muted" title="Chưa bán — float của chuỗi ký quỹ (§3.2)">float</span>
+                      )}
+                    </td>
+                    <td className="font-mono text-right">
+                      {sold && vndSold != null ? (
+                        <span title={`giá bán (D30a) · rate ${(r.saleRateVnd as number).toLocaleString()} ₫/${r.currencyCode ?? r.currency}`}>
+                          {Math.round(vndSold).toLocaleString()}
+                        </span>
+                      ) : (
+                        <span className="text-xs muted" title="Chưa bán · CẤM quy VNĐ (D84 H1)">—</span>
+                      )}
+                    </td>
+                    <td className="font-mono text-xs">{r.matchedCid || '—'}</td>
+                    <td className="text-xs muted">{r.importSource}</td>
+                    <td className="text-xs muted">{r.notes || '—'}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         )}
       </div>
+
+      {/* K3b V7c · D91 · Modal SỬA BÁN 2 bước — ma sát cao, retype tỷ giá mới, không OK-lần-hai.
+          Modal CHỈ mở qua openEdit() được gọi từ dòng `sold` (soldAt+saleRateVnd non-null),
+          nên trích `oldRate` non-null ở top; không dùng `?? 0` để phá pattern guard (d1). */}
+      {editRow && editRow.saleRateVnd != null && editRow.soldAt != null && (() => {
+        const oldRate = Number(editRow.saleRateVnd);
+        const oldVnd  = editRow.grossAmount * oldRate;
+        const newRateNum = Number(editRate);
+        const newVndPreview = Number.isFinite(newRateNum) && newRateNum > 0 ? editRow.grossAmount * newRateNum : null;
+        return (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          style={{ background: 'rgba(0,0,0,0.5)' }}
+          onClick={closeEdit}
+        >
+          <div
+            className="card p-5 w-full mx-4"
+            style={{ maxWidth: 560, background: 'var(--surface, #fff)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2 mb-3">
+              <Icon name="warning" size={14} />
+              <h3 className="text-lg font-semibold">Sửa tỷ giá bán · {editRow.offerName}</h3>
+            </div>
+            <div className="text-xs muted mb-4">
+              <b>Đã bán = khoá (D91)</b>. Sửa được, nhưng có dấu vết vĩnh viễn (audit).
+              Bấm nhầm không được phép dẫn tới sửa số tiền đã chốt.
+            </div>
+
+            {editStep === 1 ? (
+              <>
+                <div className="p-3 mb-3 rounded text-sm" style={{ background: 'var(--surface-raised, #f5f5f5)', border: '1px solid var(--border, #ddd)' }}>
+                  <div className="mb-1"><b>Đơn vị:</b> <span className="font-mono">{editRow.currencyCode ?? editRow.currency}</span></div>
+                  <div className="mb-1"><b>Lượng:</b> <span className="font-mono">{editRow.grossAmount.toLocaleString()}</span></div>
+                  <div className="mb-1"><b>Tỷ giá cũ:</b> <span className="font-mono">{oldRate.toLocaleString()}</span> ₫/{editRow.currencyCode ?? editRow.currency}</div>
+                  <div className="mb-1"><b>VNĐ đã bán CŨ:</b> <span className="font-mono">{Math.round(oldVnd).toLocaleString()}</span> ₫</div>
+                  <div><b>Ngày bán cũ:</b> {(editRow.soldAt || '').slice(0, 10)}</div>
+                </div>
+                <div className="mb-3">
+                  <label className="text-xs muted block mb-1">Ngày bán MỚI</label>
+                  <input
+                    type="date"
+                    value={editSoldAt}
+                    onChange={(e) => setEditSoldAt(e.target.value)}
+                    className="lp-input w-full"
+                  />
+                </div>
+                <div className="mb-3">
+                  <label className="text-xs muted block mb-1">Tỷ giá bán MỚI (₫/{editRow.currencyCode ?? editRow.currency})</label>
+                  <input
+                    type="number"
+                    step="0.000001"
+                    value={editRate}
+                    onChange={(e) => setEditRate(e.target.value)}
+                    className="lp-input w-full"
+                  />
+                </div>
+                <div className="p-3 mb-3 rounded text-sm" style={{ background: 'var(--status-warn-bg, #fff3cd)', color: 'var(--status-warn-fg, #664d03)' }}>
+                  <div className="mb-1"><b>VNĐ đã bán MỚI (dự kiến):</b> <span className="font-mono">{
+                    newVndPreview != null ? Math.round(newVndPreview).toLocaleString() : '—'
+                  }</span> ₫</div>
+                  <div className="text-xs">Δ = {
+                    newVndPreview != null
+                      ? Math.round(newVndPreview - oldVnd).toLocaleString()
+                      : '—'
+                  } ₫</div>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button className="lp-btn" onClick={closeEdit}>Huỷ</button>
+                  <button
+                    className="lp-btn lp-btn-primary"
+                    onClick={() => {
+                      const rate = Number(editRate);
+                      if (!/^\d{4}-\d{2}-\d{2}$/.test(editSoldAt)) { setEditError('Ngày bán YYYY-MM-DD'); return; }
+                      if (!Number.isFinite(rate) || rate <= 0) { setEditError('Tỷ giá mới phải > 0'); return; }
+                      setEditError(null);
+                      setEditConfirmRate('');
+                      setEditStep(2);
+                    }}
+                  >
+                    Tiếp → xác nhận
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="p-3 mb-3 rounded text-sm" style={{ background: 'var(--status-bad-bg, #f8d7da)', color: 'var(--status-bad-fg, #842029)' }}>
+                  <div className="mb-2"><b>Xác nhận (V7c · gõ LẠI đúng tỷ giá mới)</b></div>
+                  <div className="mb-1">Bạn sắp ghi đè bản ghi <b>đã bán</b>. Hành động này ghi vào audit vĩnh viễn.</div>
+                  <div className="mb-1"><b>Tỷ giá:</b> {oldRate.toLocaleString()} → <b>{Number(editRate).toLocaleString()}</b> ₫/{editRow.currencyCode ?? editRow.currency}</div>
+                  <div><b>VNĐ:</b> {Math.round(oldVnd).toLocaleString()} → <b>{Math.round(editRow.grossAmount * Number(editRate)).toLocaleString()}</b> ₫</div>
+                </div>
+                <div className="mb-3">
+                  <label className="text-xs muted block mb-1">Gõ LẠI tỷ giá mới ({Number(editRate).toLocaleString()}) để xác nhận</label>
+                  <input
+                    type="number"
+                    step="0.000001"
+                    value={editConfirmRate}
+                    onChange={(e) => setEditConfirmRate(e.target.value)}
+                    className="lp-input w-full"
+                    placeholder={`Gõ đúng ${editRate}`}
+                    autoFocus
+                  />
+                </div>
+                {editError && (
+                  <div className="text-xs mb-2" style={{ color: 'var(--status-bad-fg, #842029)' }}>{editError}</div>
+                )}
+                <div className="flex justify-end gap-2">
+                  <button className="lp-btn" onClick={() => setEditStep(1)} disabled={editBusy}>← Quay lại</button>
+                  <button
+                    className="lp-btn lp-btn-primary"
+                    onClick={submitEdit}
+                    disabled={editBusy || Number(editConfirmRate) !== Number(editRate)}
+                    title={Number(editConfirmRate) !== Number(editRate) ? 'Phải gõ đúng tỷ giá mới' : 'Ghi vào audit'}
+                  >
+                    {editBusy ? '…' : 'Ghi đè · lưu audit'}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+        );
+      })()}
     </div>
   );
 }

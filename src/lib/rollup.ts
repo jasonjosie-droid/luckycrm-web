@@ -2,9 +2,10 @@ import { prisma } from './db';
 import { num, type Numeric } from './format';
 import { paybackRatio } from './affiliate-kpi';
 import {
-  commissionRowUsdReceived,
-  commissionRowUsdPending,
+  commissionRowUsdReceivedWithCtx,
+  commissionRowUsdPendingWithCtx,
 } from './analytics/commission-usd';
+import { getCommissionUsdContextByWorkspace, emptyUsdCtx } from './analytics/commission-usd-context';
 import { latestMetricPerCampaign } from './analytics/campaign-metric-latest';
 
 // Nightly rollup — pre-aggregate CampaignDailyMetric + CommissionEntry
@@ -106,6 +107,12 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
 
   const closedYm = await loadClosedYearMonths();
 
+  // K3b V5 · saleRateMap PER workspace — tránh leak rate chéo tenant (RULE-2).
+  // rollup chạy toàn cục; consumer khác (single-ws) dùng `getCommissionUsdContext(wsWhere)`.
+  const usdCtxByWs = await getCommissionUsdContextByWorkspace();
+  const anyUsdId = usdCtxByWs.values().next().value?.usdCurrencyId ?? null;
+  const noSaleCtx = emptyUsdCtx(anyUsdId);
+
   const [metricsRaw, commissions] = await Promise.all([
     prisma.campaignDailyMetric.findMany({
       where: { date: { gte: dateFrom, lte: dateTo } },
@@ -157,6 +164,10 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
         status: true,
         affiliateOfferId: true,
         workspaceId: true,
+        // K3b V5 · 3 field mới cho ctx-path — non-USD sang được USD qua saleRateMap.
+        currencyId: true,
+        saleRateVnd: true,
+        soldAt: true,
       },
     }),
   ]);
@@ -335,8 +346,12 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
     // DECLINED không đếm ở cả 2 (helper commissionRowUsdPending loại DECLINED
     // qua isPendingLikeStatus). W11 dùng cột accrual làm tử số vì mẫu số là
     // totalAdsUsd (accrual, DailyRollupByOffer.costUsd) — CÙNG HỆ với tử.
-    b.commissionUsd        += commissionRowUsdReceived(c);
-    b.commissionUsdAccrual += commissionRowUsdPending(c);
+    // K3b V5 · ctx PER workspace của row (khoá 0 = workspaceId IS NULL).
+    // Không có ctx (workspace chưa có bán USD nào) ⇒ noSaleCtx: USD native vẫn quy được,
+    // non-USD không quy được ⇒ 0 (thà thiếu số còn hơn bịa cross-rate · Q2).
+    const wsCtx = usdCtxByWs.get(c.workspaceId ?? 0) ?? noSaleCtx;
+    b.commissionUsd        += commissionRowUsdReceivedWithCtx(c, wsCtx);
+    b.commissionUsdAccrual += commissionRowUsdPendingWithCtx(c, wsCtx);
   }
 
   for (const b of offerBuckets.values()) {

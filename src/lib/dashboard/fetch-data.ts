@@ -38,10 +38,12 @@ import {
 // (mắt 4 đường ống rollup). Xem [[project-rollup-pipeline-broken]] +
 // [[second-copy-always-drifts]] (lý do phải tách chứ không chép sang rollup).
 import {
-  commissionRowUsd,
-  commissionRowUsdReceived,
-  commissionRowUsdPending,
+  commissionRowUsdWithCtx,
+  commissionRowUsdReceivedWithCtx,
+  commissionRowUsdPendingWithCtx,
 } from '../analytics/commission-usd';
+import { getCommissionUsdContext } from '../analytics/commission-usd-context';
+import type { CommissionUsdCtx } from '../analytics/commission-usd-context-math.d.mts';
 import {
   DASHBOARD_V1_BROAD_TAG,
   dashboardV1UserTag,
@@ -268,6 +270,8 @@ async function queryCommissionForPeriod(ctx: Ctx, range: TimeframeRange, visible
       select: {
         entryDate: true, earnedMonth: true, status: true,
         grossAmount: true, currency: true, gatewayType: true, gatewayFee: true, gatewayFeeUsd: true,
+        // K3b V5 · 3 field mới cho ctx-path — không rớt dòng non-USD.
+        currencyId: true, saleRateVnd: true, soldAt: true,
       },
       take: 10_000,
     }),
@@ -280,6 +284,9 @@ async function queryCommissionForPeriod(ctx: Ctx, range: TimeframeRange, visible
       gatewayType: string | null;
       gatewayFee: unknown;
       gatewayFeeUsd: unknown;
+      currencyId: number | null;
+      saleRateVnd: unknown;
+      soldAt: Date | null;
     }>,
   );
   return filterByEarnedMonth(rows, fromYm, toYm);
@@ -557,6 +564,8 @@ async function queryMonthlyPL(ctx: Ctx, visibleCids: string[] | null): Promise<M
         select: {
           entryDate: true, earnedMonth: true, status: true,
           grossAmount: true, currency: true, gatewayType: true, gatewayFee: true, gatewayFeeUsd: true,
+          // K3b V5 · 3 field mới cho ctx-path.
+          currencyId: true, saleRateVnd: true, soldAt: true,
         },
         take: 10_000,
       }),
@@ -578,13 +587,16 @@ async function queryMonthlyPL(ctx: Ctx, visibleCids: string[] | null): Promise<M
     const m = monthOf(e.date);
     if (acc[m]) acc[m].op += expenseRowUsd(e);
   }
+  // K3b V5 · Xây saleRateMap 1 lần per query — cùng scope wsFilter với findMany bên trên.
+  const usdCtx = await getCommissionUsdContext(wsFilter(ctx));
+
   // N2 · bucket by earnedMonth (fallback: monthOf(entryDate) - 1). N4 · split RECEIVED
   // vs PENDING+RECEIVED so widget can render "Lãi (đã nhận)" and "Lãi (gồm dự kiến)".
   for (const c of commission) {
     const m = earnedMonthOf(c);
     if (acc[m]) {
-      acc[m].comm += commissionRowUsdReceived(c);
-      acc[m].commPending += commissionRowUsdPending(c);
+      acc[m].comm += commissionRowUsdReceivedWithCtx(c, usdCtx);
+      acc[m].commPending += commissionRowUsdPendingWithCtx(c, usdCtx);
     }
   }
 
@@ -930,6 +942,7 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     alerts,
     tasks, newProjects, teamActivity,
     matrix,
+    usdCtx, // K3b V5 · saleRateMap 1 lần per query — cùng scope wsFilter với commissionCur/Prev.
   ] = await Promise.all([
     queryCommissionForPeriod(ctx, ctx.range, visibleCids),
     queryCommissionForPeriod(ctx, ctx.prev, visibleCids),
@@ -947,7 +960,21 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     queryNewProjects(ctx),
     queryTeamActivity(ctx, visibleCids),
     queryStrategyMatrix(ctx),
-  ]);
+    getCommissionUsdContext(wsFilter(ctx)),
+  ]) as [
+    Awaited<ReturnType<typeof queryCommissionForPeriod>>,
+    Awaited<ReturnType<typeof queryCommissionForPeriod>>,
+    Awaited<ReturnType<typeof queryExpenseTotals>>,
+    Awaited<ReturnType<typeof queryExpenseTotals>>,
+    Awaited<ReturnType<typeof queryMonthlyPL>>,
+    Awaited<ReturnType<typeof queryTopProjects>>,
+    Awaited<ReturnType<typeof queryAlertsSummary>>,
+    Awaited<ReturnType<typeof querySideTasks>>,
+    Awaited<ReturnType<typeof queryNewProjects>>,
+    Awaited<ReturnType<typeof queryTeamActivity>>,
+    Awaited<ReturnType<typeof queryStrategyMatrix>>,
+    CommissionUsdCtx,
+  ];
 
   // CANON v2 · D31 (K8a · Jason chốt 14/08 · L19) — Total Ads ≡ NetCost.
   // Nguồn DUY NHẤT là cột `netCostUsd` LPP đã ghi từ Billing Details của
@@ -1020,9 +1047,10 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
   //                              don't shift meaning during the transition)
   //   commissionEarnedUsd (N2) = mọi status ≠ DECLINED — dùng cho dồn tích
   //   commissionReceivedUsd    = RECEIVED only — dùng cho tiền mặt (CANON §5)
-  const commissionUsd = commissionCur.reduce((s, r) => s + commissionRowUsd(r), 0);
-  const commissionEarnedUsd = commissionCur.reduce((s, r) => s + commissionRowUsdPending(r), 0);
-  const commissionReceivedUsd = commissionCur.reduce((s, r) => s + commissionRowUsdReceived(r), 0);
+  // K3b V5 · ctx-path: quy non-USD qua saleRateMap; unsold-non-usd/no-rate ⇒ 0.
+  const commissionUsd = commissionCur.reduce((s, r) => s + commissionRowUsdWithCtx(r, usdCtx).usd, 0);
+  const commissionEarnedUsd = commissionCur.reduce((s, r) => s + commissionRowUsdPendingWithCtx(r, usdCtx), 0);
+  const commissionReceivedUsd = commissionCur.reduce((s, r) => s + commissionRowUsdReceivedWithCtx(r, usdCtx), 0);
   const gatewayFeeSum = commissionCur.reduce((s, r) => s + gatewayFeeUsd(r), 0);
   const opCostUsd = expenseCur.reduce((s, r) => s + expenseRowUsd(r), 0);
   // FIX-E-d (2026-08-08) · compute vô điều kiện. Trước FIX-E-d: chỉ compute
@@ -1030,7 +1058,7 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
   // opCost triệt tiêu (cùng số 2 vế) ⇒ Δ bỏ qua ΔopCost. Sau: dùng ở
   // netProfitPrev + compareBlock — 1 nguồn duy nhất (wiring-guard).
   const opCostPrevUsd = expensePrev.reduce((s, r) => s + expenseRowUsd(r), 0);
-  const commissionPrevUsd = commissionPrev.reduce((s, r) => s + commissionRowUsd(r), 0);
+  const commissionPrevUsd = commissionPrev.reduce((s, r) => s + commissionRowUsdWithCtx(r, usdCtx).usd, 0);
 
   const dataHealth: DataHealth = {
     commissionEntriesTotal: commissionCur.length,
@@ -1053,7 +1081,7 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
 
   const gatewayRows = aggregateByGateway(
     commissionCur.map((r) => ({
-      grossUsd: commissionRowUsd(r),
+      grossUsd: commissionRowUsdWithCtx(r, usdCtx).usd,
       feeUsd: gatewayFeeUsd(r),
       gatewayType: r.gatewayType,
     })),
@@ -1215,8 +1243,8 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     // FIX-E-d (2026-08-08) · expensePrev + opCostPrevUsd đã hoist lên Promise.all
     // (:812) + compute vô điều kiện (:898-b). Dùng lại — KHÔNG await/compute
     // trùng (wiring-guard: 1 nguồn duy nhất, 2 nguồn cùng nghĩa sẽ drift).
-    const commissionEarnedPrevUsd = commissionPrev.reduce((s, r) => s + commissionRowUsdPending(r), 0);
-    const commissionReceivedPrevUsd = commissionPrev.reduce((s, r) => s + commissionRowUsdReceived(r), 0);
+    const commissionEarnedPrevUsd = commissionPrev.reduce((s, r) => s + commissionRowUsdPendingWithCtx(r, usdCtx), 0);
+    const commissionReceivedPrevUsd = commissionPrev.reduce((s, r) => s + commissionRowUsdReceivedWithCtx(r, usdCtx), 0);
     const gatewayFeePrevUsd = commissionPrev.reduce((s, r) => s + gatewayFeeUsd(r), 0);
     // FIX-D (2026-08-07): mẫu số roiPrev vẫn dùng netCost/totalPay LUỸ KẾ
     // (cumulative frozen — không có prev-snapshot), giống mẫu số của kỳ hiện
