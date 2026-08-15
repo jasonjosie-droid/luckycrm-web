@@ -549,6 +549,11 @@ model BillingSnapshot {
   convRateAt             DateTime?
   balanceAmountUsd       Decimal?         @db.Decimal(18, 6)
   totalSpendAmountUsd    Decimal?         @db.Decimal(18, 6)
+  // K8a · D31 (Jason chốt 14/08 · L19) — snapshot netCost để period-diff accrual
+  // cùng hệ 2 vế (curr.netCostUsd − prev_bs.netCostUsd). Snapshot cũ = NULL ⇒
+  // period-diff coi như không có mốc, KHÔNG fallback sang totalSpendAmountUsd
+  // (fallback = trộn hệ, tái phạm §N6). D79: chưa golive, mất lịch sử OK.
+  netCostUsd             Decimal?         @db.Decimal(18, 6)
 }
 
 // L-4 accrual (2026-08-05) — per-period statement archive from Google Ads Transactions.

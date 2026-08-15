@@ -252,7 +252,10 @@ console.log('\n▪ §1 · công thức đối chiếu 2 dump thật (BILLING_CAN
     unpaidUsd: 0, // -3,541 < 0 ⇒ còn dư ⇒ max(0, -3,541) = 0 theo cách A
   };
   close(netCost(money), 496_717.00, 0.01, '§1.VND netCost = 496,717 (spend + otherCost + adj + fees)');
-  close(totalAds(money), 459_680.65, 0.01, '§1.VND Total Ads = spend + otherCost');
+  // K8a · D31 (Jason chốt 14/08 · L19) — Total Ads ≡ NetCost. Hợp nhất 1 số,
+  // 1 nguồn (Google billing details). Fees + adjustment bỏ khỏi bề mặt nhưng
+  // vẫn trong phép cộng ⇒ Total Ads = 496,717 (không còn 459,680.65 spend+other).
+  close(totalAds(money), 496_717.00, 0.01, '§1.VND Total Ads ≡ NetCost (D31) = 496,717');
   close(totalPay(money), 500_000, 0.01, '§1.VND Total Pay = |paymentsTotal| (đã dương)');
   eq(unpaid(money), 0, '§1.VND Nợ chưa trả = 0 (còn dư)');
 }

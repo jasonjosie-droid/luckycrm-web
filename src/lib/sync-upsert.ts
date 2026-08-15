@@ -1102,6 +1102,11 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         const totalSpendAmountUsd = (rate != null && nativeTotalSpend != null)
           ? Number((nativeTotalSpend * rate).toFixed(6))
           : null;
+        // K8a · D31 (Jason 14/08 · L19) — snap netCostUsd đồng thời để
+        // period-diff accrual cùng hệ 2 vế. Lấy từ chính `accountData.netCostUsd`
+        // đã tính ở computeUsdFrozen (sync-upsert:109 = mul(netCost 4-vế)).
+        // NULL propagates: netCost null → netCostUsd null (đối xứng col chính).
+        const netCostUsdSnap = accountData.netCostUsd as number | null;
         await prisma.billingSnapshot.create({
           data: {
             accountId: account.id,
@@ -1118,6 +1123,7 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
             convRateAt:          accountData.convRateAt as Date | null,
             balanceAmountUsd:    accountData.balanceAmountUsd as number | null,
             totalSpendAmountUsd: totalSpendAmountUsd,
+            netCostUsd:          netCostUsdSnap,
           },
         });
       }

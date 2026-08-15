@@ -949,14 +949,14 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     queryStrategyMatrix(ctx),
   ]);
 
-  // CANON §4 · Total Ads = spendTotal + otherCost (GỘP · Jason chốt 2026-08-06).
-  // Google gộp cả hai vào mục `Campaigns` trên UI. Bỏ root[9] ra thì CID 462
-  // hiện Total Ads = 0 trong khi netCost = 41.9tr ₫ (B15).
-  // Total Pay = paymentsTotal SETTLED (tiền THẬT). Nguồn ĐỘC LẬP — never derive
-  // Pay from Ads (BILLING_CANON §7 B6, else optimizedBudget ≡ 0).
-  // netCost = Total Ads + tax + fee — TUYỆT ĐỐI KHÔNG cộng otherCost lần hai.
-  const totalAdsUsd = sumUsdBucket(accounts, 'spendTotalUsd')
-                    + sumUsdBucket(accounts, 'otherCostUsd');
+  // CANON v2 · D31 (K8a · Jason chốt 14/08 · L19) — Total Ads ≡ NetCost.
+  // Nguồn DUY NHẤT là cột `netCostUsd` LPP đã ghi từ Billing Details của
+  // Google (sync-upsert.ts:109). CẤM tự cộng 4 vế `spend+other+adj+fees` —
+  // đó là dựng bản thứ hai của phép tính Google đã cho sẵn, lệch ngay khi
+  // Google đổi cách gộp (RULE-3). Downstream `budget.netCostUsd` đã cùng số
+  // ⇒ zero-out adj/tax/fee ở computeBudgetTerms call bên dưới để tránh cộng
+  // lần 2. Total Pay = paymentsTotal SETTLED (tiền THẬT), nguồn ĐỘC LẬP.
+  const totalAdsUsd = accounts.reduce((s, a) => s + num(a.netCostUsd), 0);
   const totalPayUsd = sumUsdBucket(accounts, 'paymentsTotalUsd');
   // C1 (2026-08-06 · CANON §2) — adjustment cộng vào netCost hạ nguồn. Dấu
   // gốc thường ÂM (Overdelivery/Overrun ở Google Ads) — cộng nguyên dấu.
@@ -1003,8 +1003,15 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
       }
     }
   }
+  // K8a D31 — totalAdsUsd giờ là `Σ netCostUsd` (đã gồm adj + tax + fee).
+  // Pass 0 cho 3 vế đó để computeBudgetTerms KHÔNG cộng lần 2 khi tính
+  // `netCostUsd = totalAdsUsd + adj + taxFee` (compute-metrics.ts:163).
+  // Loop `taxUsd/feeUsd/adjustmentUsd` phía trên vẫn giữ vì `rowNet` fallback
+  // của unpaid cần biết per-row (guard e âm neo `feesTotalUsd`+`adjustmentTotalUsd`
+  // trong phép cộng).
   const budget = computeBudgetTerms({
-    totalAdsUsd, totalPayUsd, adjustmentUsd, taxUsd, feeUsd,
+    totalAdsUsd, totalPayUsd,
+    adjustmentUsd: 0, taxUsd: 0, feeUsd: 0,
     unpaidUsdOverride: unpaidUsd,
   });
 

@@ -31,11 +31,16 @@ export function netCost(m) {
   return m.spendTotalUsd + m.otherCostUsd + m.adjustmentTotalUsd + m.feesTotalUsd;
 }
 
-// ─── §2 · Total Ads / Total Pay (CANON §4 · Jason 06/08) ────────────────────
+// ─── §2 · Total Ads / Total Pay (CANON v2 · D31 · Jason chốt 14/08) ──────────
 
-/** Total Ads = spendTotalUsd + otherCostUsd (GỘP · CANON §4 hàng 1). */
+/**
+ * Total Ads ≡ NetCost (billing details của Google Ads). D31 hợp nhất Total
+ * Ads với netCost — một tên, một số. Tax & Fee bỏ khỏi bề mặt nhưng VẪN nằm
+ * trong phép cộng qua netCost (D31 nguyên văn: "bỏ khỏi bề mặt — đã nằm
+ * trong Total Ads"). RULE-3: gọi thẳng `netCost`, KHÔNG chép thân.
+ */
 export function totalAds(m) {
-  return m.spendTotalUsd + m.otherCostUsd;
+  return netCost(m);
 }
 
 /**
