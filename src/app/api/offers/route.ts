@@ -6,15 +6,19 @@ import { audit, ipFromRequest } from '@/lib/audit';
 import { normalizeDomain } from '@/lib/domain-normalize.mjs';
 import { listOffers, type OfferTab, OFFER_SELECT_FULL } from '@/lib/offers/list';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
+import { validateProjectCode } from '@/lib/offers/project-code-rules.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 // IA/N1a (2026-08-12) — API dự án AffiliateOffer.
+// KT/K7d (2026-08-17 · D112) — POST nhận thêm `projectCode` (optional) validate
+// qua hàm thuần `project-code-rules.mjs` (RULE-3, chung với V3 code-check).
 //
 // GET  /api/offers?tab=research|running|blacklist|all&q=<projectCode|domain>
 //      forPicker=1 → dạng gọn cho combobox (V1b: commission/manual nuôi picker)
-// POST /api/offers  — create offer (chỉ landingDomain bắt buộc; offerName mặc định = domain)
+// POST /api/offers  — create offer (landingDomain bắt buộc; offerName mặc định
+//      = domain; projectCode optional — nếu có phải qua 3 luật D112)
 //
 // RBAC-3 default (PLAN-IA §6.2 · chờ Jason chốt): FOUNDER/LEADER cho POST;
 // STAFF GET được nhưng mask cột tiền server-side (maskOfferForMember).
@@ -66,6 +70,7 @@ export async function POST(req: Request) {
   }
   const rawDomain = (body as { landingDomain?: unknown }).landingDomain;
   const rawName = (body as { offerName?: unknown }).offerName;
+  const rawCode = (body as { projectCode?: unknown }).projectCode;
 
   const landingDomain = normalizeDomain(rawDomain);
   if (!landingDomain) {
@@ -76,6 +81,47 @@ export async function POST(req: Request) {
     : landingDomain;
 
   const workspaceId = await writeWorkspaceId(session);
+
+  // K7d · V5 (2026-08-17 · D112): projectCode optional; nếu có, validate qua
+  // HÀM THUẦN project-code-rules.mjs (RULE-3 · dùng chung với V3 code-check).
+  // Bỏ trống ⇒ tạo với projectCode=null (như hành vi cũ). Có mà lệch luật ⇒
+  // 400 (format) hoặc 409 (duplicate/family_hijack) trước khi động vào DB.
+  const rawCodeStr = typeof rawCode === 'string' ? rawCode.trim() : '';
+  let normalizedCode: string | null = null;
+  if (rawCodeStr.length > 0) {
+    const existingRows = await prisma.affiliateOffer.findMany({
+      where: { workspaceId, projectCode: { not: null } },
+      select: { projectCode: true, offerName: true, id: true },
+    });
+    const existingCodes: string[] = [];
+    for (const r of existingRows) {
+      if (typeof r.projectCode === 'string' && r.projectCode.length > 0) {
+        existingCodes.push(r.projectCode);
+      }
+    }
+    const v = validateProjectCode(rawCodeStr, { existingCodes });
+    if (!v.ok) {
+      let conflictName: string | undefined;
+      if ('conflict' in v && v.conflict) {
+        const upper = v.conflict.toUpperCase();
+        const conflictOffer = existingRows.find(
+          (r) => (r.projectCode ?? '').toUpperCase() === upper,
+        );
+        conflictName = conflictOffer?.offerName;
+      }
+      return NextResponse.json(
+        {
+          ok: false,
+          error: v.reason === 'format' ? 'invalid-projectCode' : 'duplicate-projectCode',
+          reason: v.reason,
+          conflict: 'conflict' in v ? v.conflict : undefined,
+          conflictName,
+        },
+        { status: v.reason === 'format' ? 400 : 409 },
+      );
+    }
+    normalizedCode = rawCodeStr.toUpperCase();
+  }
 
   try {
     const created = await prisma.affiliateOffer.create({
@@ -90,6 +136,7 @@ export async function POST(req: Request) {
         defaultCurrency: 'USD',
         searchedAt: new Date(),
         createdById: session.sub,
+        projectCode: normalizedCode,
       },
       select: OFFER_SELECT_FULL,
     });
@@ -97,7 +144,7 @@ export async function POST(req: Request) {
       action: 'OFFER.CREATE',
       target: 'offer',
       targetId: created.id,
-      meta: { landingDomain, offerName },
+      meta: { landingDomain, offerName, projectCode: normalizedCode },
       ip: ipFromRequest(req),
     });
     return NextResponse.json({ ok: true, offer: created }, { status: 201 });

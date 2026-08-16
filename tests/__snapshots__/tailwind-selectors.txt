@@ -19,11 +19,13 @@
 .bg-nav-active
 .bg-nav-active\/40
 .bg-primary
+.bg-red-500\/5
 .bg-secondary
 .bg-status-bad-bg
 .bg-status-good-bg
 .bg-status-info-bg
 .bg-status-warn-bg
+.bg-surface
 .bg-surface-page
 .bg-surface-panel
 .bg-surface-raised
@@ -40,11 +42,13 @@
 .border-dashed
 .border-decorative
 .border-decorative\/60
+.border-input
 .border-l
 .border-l-2
 .border-l-4
 .border-l-action-primary
 .border-primary
+.border-red-500\/40
 .border-status-bad-line
 .border-status-good-line
 .border-status-info-line
@@ -140,6 +144,7 @@
 .hover\:bg-black\/5:hover
 .hover\:bg-nav-active\/20:hover
 .hover\:bg-status-bad-bg:hover
+.hover\:bg-surface-panel:hover
 .hover\:bg-surface-raised:hover
 .hover\:bg-white\/40:hover
 .hover\:no-underline:hover
@@ -193,7 +198,7 @@
 .max-w-\[1600px\]
 .max-w-\[240px\]
 .max-w-\[60\%\]
-.max-w-\[900px\]
+.max-w-\[720px\]
 .max-w-full
 .max-w-md
 .max-w-none
@@ -251,6 +256,7 @@
 .min-h-full
 .min-h-screen
 .min-w-0
+.min-w-\[120px\]
 .min-w-\[280px\]
 .min-w-\[28px\]
 .min-w-\[36px\]
@@ -315,6 +321,7 @@
 .pt-3
 .pt-4
 .pt-5
+.px-1
 .px-1\.5
 .px-2
 .px-2\.5
@@ -337,6 +344,7 @@
 .py-px
 .relative
 .resize
+.right-0
 .right-2
 .ring
 .rounded
@@ -349,6 +357,7 @@
 .scroll-mt-24
 .self-center
 .self-start
+.shadow-lg
 .shadow-xl
 .sm\:grid-cols-2
 .space-y-0\.5 > :not([hidden]) ~ :not([hidden])
@@ -388,6 +397,7 @@
 .text-data-neg
 .text-data-pos
 .text-decorative
+.text-green-500
 .text-left
 .text-lg
 .text-link
@@ -395,6 +405,7 @@
 .text-on-solid
 .text-on-solid\/85
 .text-primary
+.text-red-500
 .text-right
 .text-secondary
 .text-sm
@@ -414,6 +425,7 @@
 .to-action-primary-hover
 .to-badge-good-hover
 .top-0
+.top-full
 .tracking-wide
 .tracking-wider
 .transform
@@ -424,6 +436,7 @@
 .underline-offset-2
 .uppercase
 .visible
+.w-14
 .w-2
 .w-24
 .w-32

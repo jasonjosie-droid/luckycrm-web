@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-16T17:26:41+07:00",
-  "gitSha": "61de44a",
+  "generatedAt": "2026-08-16T18:38:55+07:00",
+  "gitSha": "14a6b5e",
   "counts": {
     "pages": 74,
-    "apiRoutes": 185,
+    "apiRoutes": 186,
     "models": 89,
-    "libs": 174,
+    "libs": 173,
     "navItems": 44,
     "lppFiles": 111,
     "lppBackground": 26,
@@ -13,7 +13,7 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 1,
-    "drift": 266
+    "drift": 267
   },
   "pages": [
     {
@@ -44,7 +44,7 @@
     {
       "href": "/affiliate-offers/new",
       "file": "src/app/(dash)/affiliate-offers/new/page.tsx",
-      "hash": "03a9b597"
+      "hash": "7eef0e26"
     },
     {
       "href": "/affiliate-programs",
@@ -1409,7 +1409,7 @@
     {
       "path": "/api/offers",
       "file": "src/app/api/offers/route.ts",
-      "hash": "13aab164",
+      "hash": "64e9c908",
       "methods": [
         "GET",
         "POST"
@@ -1455,6 +1455,14 @@
       "hash": "fe1c8016",
       "methods": [
         "POST"
+      ]
+    },
+    {
+      "path": "/api/offers/code-check",
+      "file": "src/app/api/offers/code-check/route.ts",
+      "hash": "a2d31f20",
+      "methods": [
+        "GET"
       ]
     },
     {
@@ -3369,11 +3377,6 @@
       "path": "src/lib/offers/mask.ts",
       "loc": 27,
       "hash": "5eb6cf37"
-    },
-    {
-      "path": "src/lib/offers/project-code.ts",
-      "loc": 34,
-      "hash": "5cc2e23f"
     },
     {
       "path": "src/lib/otp.ts",
@@ -5557,6 +5560,12 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/offers/[id]/reveal-password",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/offers/code-check",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {
