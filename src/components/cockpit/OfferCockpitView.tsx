@@ -200,7 +200,15 @@ export async function OfferCockpitView({
             {projectHeader?.regStatus && (
               <Tag tone={projectHeader.regStatus === 'Approved' ? 'good' : projectHeader.regStatus === 'Rejected' ? 'bad' : 'warn'}>{projectHeader.regStatus}</Tag>
             )}
-            {projectHeader?.stage && <Tag tone={projectHeader.stage === 'Scale' ? 'warn' : 'info'}>{projectHeader.stage}</Tag>}
+            {/* K7b (2026-08-17 · D55): bộ stage mới 7 giá trị — 'Vít' là stage "đang bung mạnh"
+                (thay 'Scale' cũ) ⇒ tone warn để nổi bật; 'Dừng'/'Từ chối'/'Scam' = bad; còn lại = info. */}
+            {projectHeader?.stage && (
+              <Tag tone={
+                projectHeader.stage === 'Vít' ? 'warn' :
+                (projectHeader.stage === 'Dừng' || projectHeader.stage === 'Từ chối' || projectHeader.stage === 'Scam') ? 'bad' :
+                'info'
+              }>{projectHeader.stage}</Tag>
+            )}
           </h2>
           <div className="text-secondary text-[17px] mt-2.5 flex gap-2.5 flex-wrap items-center leading-relaxed">
             {projectHeader?.niche && <span>Ngách <b className="text-primary">{projectHeader.niche}</b></span>}

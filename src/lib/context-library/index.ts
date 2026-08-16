@@ -23,6 +23,8 @@ import './entities/expense.entity';
 import './entities/campaign-topup.entity';
 import './entities/prepaid-card.entity';
 import './entities/card-assignment.entity';
+// K7b V4 (2026-08-17 · D51·D104): AffiliateOffer với regPasswordEnc mã hoá AES-256-GCM.
+import './entities/affiliate-offer.entity';
 
 export { AiKey, AiKeyEntity } from './entities/ai-key.entity';
 export { FundContribution, FundContributionEntity } from './entities/fund-contribution.entity';

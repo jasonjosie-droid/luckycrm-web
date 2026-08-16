@@ -3,7 +3,8 @@
 // UI hiện diff preview; enrich-apply mới ghi + kiểm NULL server-side (MANUAL-WINS).
 //
 // Nguồn:
-//   TrafficSnapshot  (metrics.monthlyVisits · trend)        → trafficMonthly · tc2Trend
+//   TrafficSnapshot  (metrics.monthlyVisits · trend)        → trafficMonthly
+//     · trend='Uptrend' ⇒ tick CRITERIA/Trend theo nhánh offer (K7b V3, chưa dựng)
 //   AffiliateProgram (match .domain)                        → affiliateNetwork · commissionPct
 //                                                             · payoutModel · minPay · payoutTerms
 //   AdCreative       (aggregate per domain)                 → adCount · maxDaysRunning
@@ -11,6 +12,10 @@
 //
 // 🟥 domain-normalize 1 nguồn (feedback-second-copy-always-drifts): import từ
 // canonical `@/lib/domain-normalize.mjs`. KHÔNG khai lại inline.
+//
+// K7b (2026-08-17): tc2Trend đã bỏ khỏi AffiliateOffer (D79 · prod 0 tick).
+// Đường ghi Trend chuyển sang bảng nối AffiliateOfferCriterion ở V3 —
+// hiện tại tạm KHÔNG suggest gì cho Trend cho tới khi V3 wire xong.
 
 import { prisma } from '../db';
 import { normalizeDomain } from '../domain-normalize.mjs';
@@ -43,7 +48,7 @@ export async function suggestEnrichment(offerId: number): Promise<{
       id: true,
       landingDomain: true,
       trafficMonthly: true,
-      tc2Trend: true,
+      nicheMajor: true, // K7b V3: cần biết nhánh để tick CRITERIA/Trend đúng cha
       affiliateNetwork: true,
       commissionPct: true,
       payoutModel: true,
@@ -107,13 +112,15 @@ export async function suggestEnrichment(offerId: number): Promise<{
     }
   }
 
-  // tc2Trend ← trend='Uptrend' → true (PLAN-IA §2.5 · TC2)
-  if (traffic?.trend != null) {
-    const suggested = traffic.trend === 'Uptrend';
+  // K7b V3 (2026-08-17 · D52): TrafficSnapshot.trend='Uptrend' ⇒ suggest tick
+  // CRITERIA/Trend theo nhánh offer. Field='criteria' (không phải cột schema —
+  // enrich-apply xử lý riêng, gọi helper tickCriterionForOffer).
+  // Offer chưa có nicheMajor ⇒ vẫn suggest, enrich-apply skip với reason 'no-niche-major'.
+  if (traffic?.trend === 'Uptrend') {
     suggestions.push({
-      field: 'tc2Trend',
-      current: offer.tc2Trend,
-      suggested,
+      field: 'criteria',
+      current: null,
+      suggested: 'Trend',
       source: 'TrafficSnapshot',
       writable: true,
     });

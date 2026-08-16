@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-16T03:05:08+07:00",
-  "gitSha": "3e268d8",
+  "generatedAt": "2026-08-16T14:54:47+07:00",
+  "gitSha": "07ac6b2",
   "counts": {
     "pages": 74,
-    "apiRoutes": 183,
-    "models": 88,
-    "libs": 171,
+    "apiRoutes": 185,
+    "models": 89,
+    "libs": 173,
     "navItems": 44,
     "lppFiles": 111,
     "lppBackground": 26,
@@ -13,7 +13,7 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 1,
-    "drift": 264
+    "drift": 266
   },
   "pages": [
     {
@@ -34,12 +34,12 @@
     {
       "href": "/affiliate-offers",
       "file": "src/app/(dash)/affiliate-offers/page.tsx",
-      "hash": "46177d16"
+      "hash": "b0824572"
     },
     {
       "href": "/affiliate-offers/[id]",
       "file": "src/app/(dash)/affiliate-offers/[id]/page.tsx",
-      "hash": "8e2bff33"
+      "hash": "a4be2e7a"
     },
     {
       "href": "/affiliate-offers/new",
@@ -1418,9 +1418,19 @@
     {
       "path": "/api/offers/[id]",
       "file": "src/app/api/offers/[id]/route.ts",
-      "hash": "171c68d1",
+      "hash": "22166e90",
       "methods": [
         "PATCH"
+      ]
+    },
+    {
+      "path": "/api/offers/[id]/criteria",
+      "file": "src/app/api/offers/[id]/criteria/route.ts",
+      "hash": "b81bc646",
+      "methods": [
+        "GET",
+        "POST",
+        "DELETE"
       ]
     },
     {
@@ -1434,7 +1444,15 @@
     {
       "path": "/api/offers/[id]/enrich-apply",
       "file": "src/app/api/offers/[id]/enrich-apply/route.ts",
-      "hash": "dd99bfa8",
+      "hash": "27462f2c",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/offers/[id]/reveal-password",
+      "file": "src/app/api/offers/[id]/reveal-password/route.ts",
+      "hash": "fe1c8016",
       "methods": [
         "POST"
       ]
@@ -1943,7 +1961,7 @@
     {
       "name": "AccountDevice",
       "fields": 12,
-      "line": 2095
+      "line": 2131
     },
     {
       "name": "AccountStatementPeriod",
@@ -1953,32 +1971,37 @@
     {
       "name": "AdCreative",
       "fields": 15,
-      "line": 1755
+      "line": 1791
     },
     {
       "name": "AdGroupEntity",
       "fields": 13,
-      "line": 1958
+      "line": 1994
     },
     {
       "name": "AdInventoryItem",
       "fields": 14,
-      "line": 1998
+      "line": 2034
     },
     {
       "name": "AdsScanSession",
       "fields": 16,
-      "line": 1891
+      "line": 1927
     },
     {
       "name": "AffiliateOffer",
-      "fields": 41,
+      "fields": 50,
       "line": 1197
+    },
+    {
+      "name": "AffiliateOfferCriterion",
+      "fields": 6,
+      "line": 1293
     },
     {
       "name": "AffiliateProgram",
       "fields": 24,
-      "line": 1686
+      "line": 1722
     },
     {
       "name": "AiInsight",
@@ -1988,17 +2011,17 @@
     {
       "name": "AiKey",
       "fields": 13,
-      "line": 1404
+      "line": 1438
     },
     {
       "name": "AiKeyGrant",
       "fields": 10,
-      "line": 1423
+      "line": 1457
     },
     {
       "name": "AiKeyUsage",
       "fields": 12,
-      "line": 1441
+      "line": 1475
     },
     {
       "name": "Alert",
@@ -2023,7 +2046,7 @@
     {
       "name": "AssetItem",
       "fields": 12,
-      "line": 2018
+      "line": 2054
     },
     {
       "name": "AttendanceRecord",
@@ -2033,7 +2056,7 @@
     {
       "name": "AudienceItem",
       "fields": 13,
-      "line": 2036
+      "line": 2072
     },
     {
       "name": "AuditLog",
@@ -2058,7 +2081,7 @@
     {
       "name": "CampaignBatchJob",
       "fields": 13,
-      "line": 1928
+      "line": 1964
     },
     {
       "name": "CampaignDailyMetric",
@@ -2068,57 +2091,57 @@
     {
       "name": "CampaignOfferMap",
       "fields": 9,
-      "line": 1338
+      "line": 1372
     },
     {
       "name": "CampaignTopup",
       "fields": 21,
-      "line": 1516
+      "line": 1550
     },
     {
       "name": "CardAssignment",
       "fields": 8,
-      "line": 1609
+      "line": 1645
     },
     {
       "name": "CommissionEntry",
       "fields": 25,
-      "line": 1281
+      "line": 1315
     },
     {
       "name": "CrawlerToken",
       "fields": 8,
-      "line": 1843
+      "line": 1879
     },
     {
       "name": "CrawlJob",
       "fields": 14,
-      "line": 1719
+      "line": 1755
     },
     {
       "name": "CrawlSchedule",
       "fields": 10,
-      "line": 1795
+      "line": 1831
     },
     {
       "name": "CrawlSnapshot",
       "fields": 7,
-      "line": 1740
+      "line": 1776
     },
     {
       "name": "Currency",
       "fields": 10,
-      "line": 1573
+      "line": 1609
     },
     {
       "name": "DailyRollup",
       "fields": 16,
-      "line": 1352
+      "line": 1386
     },
     {
       "name": "DailyRollupByOffer",
       "fields": 13,
-      "line": 1374
+      "line": 1408
     },
     {
       "name": "Department",
@@ -2133,7 +2156,7 @@
     {
       "name": "DunsRecord",
       "fields": 8,
-      "line": 1827
+      "line": 1863
     },
     {
       "name": "EmailOtp",
@@ -2153,7 +2176,7 @@
     {
       "name": "Expense",
       "fields": 16,
-      "line": 1485
+      "line": 1519
     },
     {
       "name": "ExtensionDevice",
@@ -2173,7 +2196,7 @@
     {
       "name": "FundContribution",
       "fields": 12,
-      "line": 1467
+      "line": 1501
     },
     {
       "name": "GmailAccountAccess",
@@ -2213,12 +2236,12 @@
     {
       "name": "KeywordEntity",
       "fields": 14,
-      "line": 1977
+      "line": 2013
     },
     {
       "name": "LocationTarget",
       "fields": 13,
-      "line": 2055
+      "line": 2091
     },
     {
       "name": "LoginAttempt",
@@ -2238,12 +2261,12 @@
     {
       "name": "MailResource",
       "fields": 17,
-      "line": 1627
+      "line": 1663
     },
     {
       "name": "MailResourceAssignment",
       "fields": 11,
-      "line": 1658
+      "line": 1694
     },
     {
       "name": "Membership",
@@ -2258,17 +2281,17 @@
     {
       "name": "PandoraDraft",
       "fields": 7,
-      "line": 2140
+      "line": 2176
     },
     {
       "name": "PandoraSealed",
       "fields": 8,
-      "line": 2152
+      "line": 2188
     },
     {
       "name": "PaymentMethodEntity",
       "fields": 16,
-      "line": 2113
+      "line": 2149
     },
     {
       "name": "Payroll",
@@ -2278,17 +2301,17 @@
     {
       "name": "PolicyIssue",
       "fields": 15,
-      "line": 2074
+      "line": 2110
     },
     {
       "name": "PrepaidCard",
       "fields": 16,
-      "line": 1587
+      "line": 1623
     },
     {
       "name": "ProxyPool",
       "fields": 10,
-      "line": 1779
+      "line": 1815
     },
     {
       "name": "ReportRun",
@@ -2308,12 +2331,12 @@
     {
       "name": "SpyAdvertiser",
       "fields": 9,
-      "line": 1874
+      "line": 1910
     },
     {
       "name": "SpyDomain",
       "fields": 8,
-      "line": 1858
+      "line": 1894
     },
     {
       "name": "SyncLog",
@@ -2332,8 +2355,8 @@
     },
     {
       "name": "Taxonomy",
-      "fields": 10,
-      "line": 1551
+      "fields": 11,
+      "line": 1585
     },
     {
       "name": "TelegramConfig",
@@ -2348,12 +2371,12 @@
     {
       "name": "TrafficBatch",
       "fields": 6,
-      "line": 1916
+      "line": 1952
     },
     {
       "name": "TrafficSnapshot",
       "fields": 11,
-      "line": 1809
+      "line": 1845
     },
     {
       "name": "User",
@@ -2963,6 +2986,11 @@
       "hash": "1e309552"
     },
     {
+      "path": "src/lib/context-library/entities/affiliate-offer.entity.ts",
+      "loc": 90,
+      "hash": "64830a62"
+    },
+    {
       "path": "src/lib/context-library/entities/ai-key.entity.ts",
       "loc": 88,
       "hash": "df562c8b"
@@ -2994,8 +3022,8 @@
     },
     {
       "path": "src/lib/context-library/index.ts",
-      "loc": 33,
-      "hash": "8c069ce1"
+      "loc": 35,
+      "hash": "79bc4d11"
     },
     {
       "path": "src/lib/context-library/registry.ts",
@@ -3318,14 +3346,19 @@
       "hash": "1ba79750"
     },
     {
+      "path": "src/lib/offers/criteria.ts",
+      "loc": 84,
+      "hash": "4abd3bed"
+    },
+    {
       "path": "src/lib/offers/enrich.ts",
-      "loc": 202,
-      "hash": "994c369e"
+      "loc": 209,
+      "hash": "80da0ce4"
     },
     {
       "path": "src/lib/offers/list.ts",
-      "loc": 157,
-      "hash": "054aeb84"
+      "loc": 169,
+      "hash": "0d2fb183"
     },
     {
       "path": "src/lib/offers/mask.ts",
@@ -5500,6 +5533,12 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/api/offers/[id]/criteria",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/api/offers/[id]/enrich",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
@@ -5507,6 +5546,12 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/offers/[id]/enrich-apply",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/offers/[id]/reveal-password",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {

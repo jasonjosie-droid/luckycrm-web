@@ -40,10 +40,22 @@ export const OFFER_SELECT_FULL = {
     payoutModel: true,
     affiliateNetwork: true,
     defaultCurrency: true,
-    tc1Nqc: true,
-    tc2Trend: true,
-    tc3Lifetime: true,
-    tc4Enterprise: true,
+    // K7b (2026-08-17): tc1..tc4 đã bỏ (D79 · prod 0 tick khi đo) — thay bằng bảng
+    // nối AffiliateOfferCriterion (dropdown tiêu chí theo nhánh · V3).
+    // K7b V1 · 6 cột hồ sơ:
+    startedAt: true,
+    stoppedAt: true,
+    ppcStatus: true,
+    nicheMajor: true,
+    supportEmail: true,
+    rating: true,
+    // K7b V4 · 5 cột tài khoản (KHÔNG select regPasswordEnc — bí mật, đường đọc
+    // riêng có gate FOUNDER+ server-side; list view chỉ cần biết `hasRegPassword`).
+    regEmail: true,
+    kycName: true,
+    walletType: true,
+    walletAddress: true,
+    registeredAt: true,
     assignedEmployee: { select: { id: true, name: true } },
     createdById: true,
     searchedAt: true,

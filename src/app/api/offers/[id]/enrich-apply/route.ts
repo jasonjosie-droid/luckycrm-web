@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { requireSession, hasWsRole } from '@/lib/auth';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { audit, ipFromRequest } from '@/lib/audit';
+import { tickCriterionForOffer } from '@/lib/offers/criteria';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,13 +18,16 @@ export const dynamic = 'force-dynamic';
 //   { apply: [{ field: 'trafficMonthly', value: 620000 }, ...] }
 // Field allowed: writable=true trong suggestEnrichment. Field ngoài whitelist ⇒ bỏ qua.
 
+// K7b V3 (2026-08-17 · D52): 'criteria' là field ĐẶC BIỆT — không update cột offer, mà
+// tick vào bảng nối AffiliateOfferCriterion qua helper tickCriterionForOffer.
+// 5 field còn lại là cột trực tiếp (khuôn N1a).
 const ALLOWED_FIELDS = new Set([
   'trafficMonthly',
-  'tc2Trend',
   'affiliateNetwork',
   'commissionPct',
   'payoutTerms',
   'minPay',
+  'criteria', // K7b V3 — bảng nối (KHÔNG phải cột offer)
 ]);
 
 type ApplyItem = { field: string; value: unknown };
@@ -56,11 +60,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     select: {
       id: true,
       trafficMonthly: true,
-      tc2Trend: true,
       affiliateNetwork: true,
       commissionPct: true,
       payoutTerms: true,
       minPay: true,
+      nicheMajor: true, // K7b V3: cần biết nhánh để tick CRITERIA đúng cha
     },
   });
   if (!existing) {
@@ -85,13 +89,21 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       skipped.push({ field: item.field, reason: 'null-suggested' });
       continue;
     }
+    // K7b V3 · 'criteria' — bảng nối, xử lý ngoài `data` (không phải update cột).
+    if (item.field === 'criteria') {
+      const result = await tickCriterionForOffer(offerId, existing.nicheMajor, String(item.value));
+      if (result.ok) {
+        applied.push(`criteria:${item.value}`);
+      } else {
+        skipped.push({ field: item.field, reason: result.skippedReason });
+      }
+      continue;
+    }
     // 🟥 MANUAL-WINS: chỉ ghi khi cột đang NULL.
-    // tc2Trend là Boolean với @default(false) — schema không cho null; treat
-    // false như "chưa xác nhận tay" (an toàn — client chỉ apply khi source có
-    // đủ tín hiệu). Nếu Jason muốn strict thì đổi sang tri-state sau.
+    // K7b (2026-08-17): sau khi bỏ tc2Trend, 5 field cột đều nullable — kiểm `== null`
+    // là đủ, không cần treat `false` như empty.
     const currentValue = (existing as Record<string, unknown>)[item.field];
-    const isCurrentEmpty = currentValue == null || currentValue === false;
-    if (!isCurrentEmpty) {
+    if (!(currentValue == null)) {
       skipped.push({ field: item.field, reason: 'has-value-manual-wins' });
       continue;
     }
@@ -109,10 +121,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   try {
-    await prisma.affiliateOffer.update({
-      where: { id: offerId },
-      data,
-    });
+    // K7b V3: chỉ update cột khi có ít nhất 1 field cột (không phải chỉ tick criteria).
+    if (Object.keys(data).length > 0) {
+      await prisma.affiliateOffer.update({
+        where: { id: offerId },
+        data,
+      });
+    }
     await audit(session, {
       action: 'OFFER.ENRICH_APPLY',
       target: 'offer',

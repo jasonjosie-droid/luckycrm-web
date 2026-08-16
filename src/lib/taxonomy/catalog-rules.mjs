@@ -30,6 +30,10 @@ export const PARENT_KIND = Object.freeze({
 export const REFERENCED_BY = Object.freeze({
   ACCOUNT_TYPE: Object.freeze([Object.freeze({ model: 'campaignTopup', column: 'accountType', byValue: true })]),
   JOB_TITLE:    Object.freeze([Object.freeze({ model: 'membership',    column: 'jobTitleId',  byValue: false })]),
+  // K7b (2026-08-17 · V3 · D52) — tiêu chí động qua bảng nối AffiliateOfferCriterion.
+  // byValue:false vì trỏ Taxonomy bằng ID (cột `taxonomyId`), không phải chuỗi.
+  // Xoá 1 tiêu chí đang được offer tick ⇒ decideDelete trả softDelete=true.
+  CRITERIA:     Object.freeze([Object.freeze({ model: 'affiliateOfferCriterion', column: 'taxonomyId', byValue: false })]),
 });
 
 // ── HELPERS ───────────────────────────────────────────────────────────────────

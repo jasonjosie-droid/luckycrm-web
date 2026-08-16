@@ -225,7 +225,7 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
             searchParamsSource={paramsSourceOf(sp)}
           />
         )}
-        {tab === 'profile' && <ProfileTab offer={offer} showMoney={showMoney} />}
+        {tab === 'profile' && <ProfileTab offer={offer} showMoney={showMoney} session={session} />}
         {tab === 'ads' && (
           <AdsTab
             offerId={offerId}

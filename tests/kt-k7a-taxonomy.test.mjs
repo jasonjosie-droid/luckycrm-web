@@ -1,11 +1,18 @@
 // K7a-v2 · V9 · GUARD KHỐI · 9 nhóm + ≥7 test hành vi trên catalog-rules.mjs.
+// K7b · V5 · MASTER cho phép SỬA GUARD CÓ CHỦ ĐÍCH (D108b · 2026-08-17):
+//   · SINGLE_LEVEL_KINDS 9 → 11  (thêm TRAFFIC_TIER + MIN_PAY_TIER)
+//   · (e5) công thức 9+1+2n → 11+1+2n
+//   · (e6) SHEET_COLUMNS=24 giữ nguyên · SKIPPED_COLUMNS 8 → 6 (Traffic + MinPay chuyển từ "loại" sang "nạp")
+//   · Đọc GỘP 2 migration (K7a-v2 + K7b) để `seeded[]` đủ 2 kind mới
+//   · EXPECTED thêm 2 dòng
+// Mỗi thay đổi có đột biến chứng minh vẫn ĐỎ được (cấm sửa lén cho xanh · E13).
 //
 // Đọc source THẬT (readFileSync + regex + hàm thuần import). Guard tuyệt đối (luật 8c) —
 // không so HEAD~, không phụ thuộc git history. CI shallow-clone vẫn chạy.
 //
 // V9 (a) đếm INSERT ... VALUES trong migration SQL vs xlsx (dán vào assertion message).
-// V9 (e)+(i) neo CÔNG THỨC `9 + 1 + 2×(số nhánh NICHE_MAJOR active)`, KHÔNG neo hằng 16
-//         — thêm nhánh thứ tư qua CRUD ⇒ tự thành 18, guard vẫn XANH.
+// V9 (e)+(i) neo CÔNG THỨC `11 + 1 + 2×(số nhánh NICHE_MAJOR active)`, KHÔNG neo hằng 18
+//         — thêm nhánh thứ tư qua CRUD ⇒ tự thành 20, guard vẫn XANH.
 // V9 (g) SQL ↔ ứng dụng cùng luật (feedback_sql_guard_index_same_law): COALESCE("parentValue", '').
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -35,17 +42,19 @@ const CWD = process.cwd();
 
 console.log('\n▶ K7a-v2 · V9 · guard khối (9 nhóm)');
 
-// ── Đọc migration SQL ────────────────────────────────────────────────────────
-const MIG_PATH = resolve(
-  CWD,
+// ── Đọc migration SQL (K7a-v2 + K7b) ─────────────────────────────────────────
+// K7b V5 (D108b): 2 kind mới (TRAFFIC_TIER, MIN_PAY_TIER) nạp trong migration K7b —
+// gộp seeded[] từ 2 file để EXPECTED phản ánh đủ.
+const MIG_PATHS = [
   'prisma/migrations/20260816000000_kt_k7a_v2_taxonomy_seed_and_gate/migration.sql',
-);
-const MIG = readFileSync(MIG_PATH, 'utf8');
+  'prisma/migrations/20260817000000_kt_k7b_offer_v2/migration.sql',
+];
 
 // Parse INSERT tuples (NULL, 'KIND', 'value', <parent>, ...)
 // Cover both parentValue=NULL và parentValue='...'.
 const insertRe = /\(\s*NULL\s*,\s*'([A-Z_]+)'\s*,\s*'((?:[^']|'')*)'\s*,\s*(NULL|'((?:[^']|'')*)')\s*,/g;
 const seeded = []; // { kind, value, parentValue }
+const MIG = MIG_PATHS.map((p) => readFileSync(resolve(CWD, p), 'utf8')).join('\n');
 for (const m of MIG.matchAll(insertRe)) {
   const kind = m[1];
   const value = m[2].replace(/''/g, "'");
@@ -72,6 +81,9 @@ const EXPECTED = /** @type {const} */ ({
   'TOPUP_KIND:':       2,
   'FUND_STATUS:':      2,
   'EXPENSE_CATEGORY:': 5, // 5 nhãn phổ thông global (V7 bước 1)
+  // K7b · V5 (D108b · 2026-08-17) — 2 kind mới nạp trong migration K7b:
+  'TRAFFIC_TIER:':     8,  // <10K · 10K-50K · 50K-100K · 100K-500K · 500K-1M · 1M-5M · 5M-10M · 10M+
+  'MIN_PAY_TIER:':     9,  // $0 · $10 · $25 · $50 · $100 · $200 · $500 · $1000 · Other
 });
 const counts = {};
 for (const r of seeded) {
@@ -84,7 +96,7 @@ for (const [k, want] of Object.entries(EXPECTED)) {
     badLog(`(a) count ${k} = ${got}, kỳ vọng ${want} (đo từ xlsx CK Team NEWEST 1508.xlsx)`);
   }
 }
-if (fail === 0) okLog(`(a) 16 bộ (kind, parentValue) khớp xlsx (tổng ${seeded.length} dòng seed)`);
+if (fail === 0) okLog(`(a) 18 bộ (kind, parentValue) khớp xlsx+D108b (tổng ${seeded.length} dòng seed, gộp K7a-v2+K7b)`);
 
 // ── (b) 0 mồ côi: mọi parentValue trỏ tới value tồn tại trong kind cha ─────
 const valuesByKind = {};
@@ -208,24 +220,26 @@ for (const key of ['label:', 'scope:', 'minRole:']) {
 if (!/scopeLabel\(/.test(catalogClient)) badLog(`(e) CatalogClient.tsx phải render scopeLabel(...) — nhãn phạm vi bắt buộc (D102)`);
 if (!/Phạm vi:/.test(catalogClient)) badLog(`(e) CatalogClient.tsx phải hiển thị label "Phạm vi:" trên mỗi tab`);
 
-// e4) SINGLE_LEVEL_KINDS phải có ĐÚNG 9 mục (F5 · ngưỡng khớp thông điệp).
-if (SINGLE_LEVEL_KINDS.length !== 9) {
-  badLog(`(e4) SINGLE_LEVEL_KINDS phải có ĐÚNG 9 mục, đọc từ database-items.mjs thấy ${SINGLE_LEVEL_KINDS.length}`);
+// e4) SINGLE_LEVEL_KINDS phải có ĐÚNG 11 mục (K7b V5 · D108b — thêm 2 tier).
+//     Đột biến CHỨNG MINH VẪN ĐỎ: xoá 1 kind khỏi SINGLE_LEVEL_KINDS ⇒ length=10 ⇒ (e4) ĐỎ.
+if (SINGLE_LEVEL_KINDS.length !== 11) {
+  badLog(`(e4) SINGLE_LEVEL_KINDS phải có ĐÚNG 11 mục, đọc từ database-items.mjs thấy ${SINGLE_LEVEL_KINDS.length}`);
 } else {
-  okLog(`(e4) SINGLE_LEVEL_KINDS = 9 mục`);
+  okLog(`(e4) SINGLE_LEVEL_KINDS = 11 mục (9 kind K7a-v2 + 2 tier K7b/D108b)`);
 }
 
 // e5) 🟥 ASSERTION THẬT trên buildDatabaseItems HÀNG THẬT (F3):
-//     buildDatabaseItems(<nhánh từ migration>).length === 9 + 1 + 2 × n.
+//     buildDatabaseItems(<nhánh từ migration>).length === 11 + 1 + 2 × n.
+//     K7b V5 (D108b): công thức đổi 9 → 11 vì thêm TRAFFIC_TIER + MIN_PAY_TIER.
 //     Đột biến F6.1 (`for (const b of [])`) ⇒ items thiếu 2n dòng ⇒ ĐỎ.
 const nicheMajors = seeded.filter((r) => r.kind === 'NICHE_MAJOR').map((r) => r.value);
 {
   const items = buildDatabaseItems(nicheMajors);
-  const expected = 9 + 1 + 2 * nicheMajors.length;
+  const expected = 11 + 1 + 2 * nicheMajors.length;
   if (items.length !== expected) {
-    badLog(`(e5) buildDatabaseItems(${nicheMajors.length} nhánh).length = ${items.length}, kỳ vọng 9+1+2×${nicheMajors.length} = ${expected}`);
+    badLog(`(e5) buildDatabaseItems(${nicheMajors.length} nhánh).length = ${items.length}, kỳ vọng 11+1+2×${nicheMajors.length} = ${expected}`);
   } else {
-    okLog(`(e5) buildDatabaseItems(${nicheMajors.length} nhánh) = ${items.length} mục (công thức 9+1+2×n · không neo hằng)`);
+    okLog(`(e5) buildDatabaseItems(${nicheMajors.length} nhánh) = ${items.length} mục (công thức 11+1+2×n · không neo hằng)`);
   }
   // ÂM: id phải duy nhất
   const ids = items.map((it) => it.id);
@@ -255,17 +269,20 @@ if (/for\s*\(\s*const\s+\w+\s+of\s+SINGLE_LEVEL_KINDS/.test(dbItems)) {
   badLog(`(e5) database-items.ts (adapter) không được có logic build — sổ + buildDatabaseItems nằm ở .mjs`);
 }
 
-// e6) 16 + 8 = 24 cột sheet (F4): LOADED dẫn từ EXPECTED (đã khoá ở a) trừ EXPENSE_CATEGORY,
-//     cộng ACCOUNT_TYPE = 16. 8 là hằng có tài liệu (Traffic·MinPay·Email·Password·KYC·
-//     WalletAddr·LoạiTiền·TeamXài). Chuỗi khoá: migration → (a) → EXPECTED → e6.
+// e6) 18 + 6 = 24 cột sheet (F4 · K7b V5 · D108b): LOADED dẫn từ EXPECTED (đã khoá ở a)
+//     trừ EXPENSE_CATEGORY (không từ sheet), cộng ACCOUNT_TYPE = 18. TRAFFIC_TIER/MIN_PAY_TIER
+//     KHÔNG loại — chúng NẠP cột Traffic(F)/MinPay(I) dưới dạng thang (D108b). SKIPPED giảm
+//     từ 8 → 6 (còn: Email·Password·KYC·WalletAddr·LoạiTiền·TeamXài).
+//     Chuỗi khoá: migration → (a) → EXPECTED → e6.
+//     Đột biến CHỨNG MINH VẪN ĐỎ: đổi SKIPPED_COLUMNS về 8 ⇒ 18+8=26 ≠ 24 ⇒ (e6) ĐỎ.
 const SHEET_COLUMNS = 24;
-const SKIPPED_COLUMNS = 8;
+const SKIPPED_COLUMNS = 6;
 const expectedKeysFromSheet = Object.keys(EXPECTED).filter((k) => !k.startsWith('EXPENSE_CATEGORY'));
 const LOADED_FROM_SHEET_PLUS_ACCOUNT_TYPE = expectedKeysFromSheet.length + 1; // +ACCOUNT_TYPE (K3a)
 if (LOADED_FROM_SHEET_PLUS_ACCOUNT_TYPE + SKIPPED_COLUMNS !== SHEET_COLUMNS) {
   badLog(`(e6) ${LOADED_FROM_SHEET_PLUS_ACCOUNT_TYPE} nạp + ${SKIPPED_COLUMNS} loại = ${LOADED_FROM_SHEET_PLUS_ACCOUNT_TYPE + SKIPPED_COLUMNS} ≠ ${SHEET_COLUMNS} cột sheet — bảng EXPECTED lệch (thêm/bớt kind cần điều chỉnh SKIPPED_COLUMNS có tài liệu)`);
 } else {
-  okLog(`(e6) ${LOADED_FROM_SHEET_PLUS_ACCOUNT_TYPE} nạp (dẫn từ EXPECTED) + ${SKIPPED_COLUMNS} loại = 24 cột sheet Database (D101a)`);
+  okLog(`(e6) ${LOADED_FROM_SHEET_PLUS_ACCOUNT_TYPE} nạp (dẫn từ EXPECTED) + ${SKIPPED_COLUMNS} loại = 24 cột sheet Database (D101a·D108b)`);
 }
 
 // e7) ÂM: 2 route cũ đã xoá (D79)
@@ -511,25 +528,25 @@ if (d10.ok && d10.softDelete === false) {
 // ── F2 · TEST HÀNH VI trên database-items.mjs thật (luật 8d) ────────────────
 console.log('\n▶ K7a-v2 · FIX-1 · F2 · test hành vi buildDatabaseItems (≥4 ca)');
 
-// D1: 3 nhánh ⇒ 16 mục
+// D1: 3 nhánh ⇒ 18 mục (K7b V5: 11+1+2×3)
 {
   const items = buildDatabaseItems(['B1', 'B2', 'B3']);
-  if (items.length === 16) okLog('D1: buildDatabaseItems(3 nhánh) = 16 mục');
-  else badLog(`D1: 3 nhánh phải cho 16 mục, got ${items.length}`);
+  if (items.length === 18) okLog('D1: buildDatabaseItems(3 nhánh) = 18 mục (11+1+2×3)');
+  else badLog(`D1: 3 nhánh phải cho 18 mục, got ${items.length}`);
 }
 
-// D2: 4 nhánh ⇒ 18 mục (chứng minh guard biết đo, không neo hằng)
+// D2: 4 nhánh ⇒ 20 mục (chứng minh guard biết đo, không neo hằng)
 {
   const items = buildDatabaseItems(['B1', 'B2', 'B3', 'B4']);
-  if (items.length === 18) okLog('D2: buildDatabaseItems(4 nhánh) = 18 mục — thêm nhánh không sửa code');
-  else badLog(`D2: 4 nhánh phải cho 18 mục, got ${items.length}`);
+  if (items.length === 20) okLog('D2: buildDatabaseItems(4 nhánh) = 20 mục — thêm nhánh không sửa code (11+1+2×4)');
+  else badLog(`D2: 4 nhánh phải cho 20 mục, got ${items.length}`);
 }
 
-// D3: 0 nhánh ⇒ 10 mục (9 single + ACCOUNT_TYPE)
+// D3: 0 nhánh ⇒ 12 mục (11 single + ACCOUNT_TYPE)
 {
   const items = buildDatabaseItems([]);
-  if (items.length === 10) okLog('D3: buildDatabaseItems(0 nhánh) = 10 mục (9 single + ACCOUNT_TYPE)');
-  else badLog(`D3: 0 nhánh phải cho 10 mục, got ${items.length}`);
+  if (items.length === 12) okLog('D3: buildDatabaseItems(0 nhánh) = 12 mục (11 single + ACCOUNT_TYPE)');
+  else badLog(`D3: 0 nhánh phải cho 12 mục, got ${items.length}`);
 }
 
 // D4: id duy nhất + mọi mục nhánh mang parentValue khớp input

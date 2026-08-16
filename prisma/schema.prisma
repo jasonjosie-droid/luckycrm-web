@@ -1229,24 +1229,40 @@ model AffiliateOffer {
   // thuần, rollback = drop cột. Bỏ cột P (chính sách key thương hiệu) + cột V
   // (Đã lên camp) theo Jason 2026-08-06.
   searchedAt         DateTime? // B · Ngày search
-  projectCode        String?   @db.VarChar(8) // C · Mã dự án (BI, LI, SC…)
-  niche              String?   @db.VarChar(64) // F · Ngách
+  projectCode        String?                   @db.VarChar(8) // C · Mã dự án (BI, LI, SC…)
+  niche              String?                   @db.VarChar(64) // F · Ngách
   trafficMonthly     Int? // G · Traffic ("620k" → 620000 lúc import)
-  commissionPct      Decimal?  @db.Decimal(8, 4) // H · Hoa hồng · định dạng % (0.05 → 5%)
-  minPay             Decimal?  @db.Decimal(18, 6) // I · Min Pay
-  payoutTerms        String?   @db.VarChar(32) // K · Thời gian thanh toán (Net 30…)
-  tc1Nqc             Boolean   @default(false) // L · TC1 NQC — ≥2 nhà quảng cáo đã chạy qua kỳ thanh toán
-  tc2Trend           Boolean   @default(false) // M · TC2 Trend — traffic tăng dần
-  tc3Lifetime        Boolean   @default(false) // N · TC3 Lifetime — recurring/lifetime/sỉ
-  tc4Enterprise      Boolean   @default(false) // O · TC4 DN — có gói doanh nghiệp
-  regStatus          String?   @db.VarChar(16) // R · Reg dự án (Approved | Rejected | Pending)
-  stage              String?   @db.VarChar(32) // S · Giai đoạn (Dừng Test | Đang Test | Scale)
+  commissionPct      Decimal?                  @db.Decimal(8, 4) // H · Hoa hồng · định dạng % (0.05 → 5%)
+  minPay             Decimal?                  @db.Decimal(18, 6) // I · Min Pay — SỐ THẬT (D56); MIN_PAY_TIER chỉ để bấm nhanh
+  payoutTerms        String?                   @db.VarChar(32) // K · Thời gian thanh toán (dropdown PAY_TERM · K7a-v2)
+  regStatus          String?                   @db.VarChar(16) // R · Reg dự án (Approved | Rejected | Pending)
+  stage              String?                   @db.VarChar(32) // S · Giai đoạn — dropdown STAGE 7 giá trị (D55 · K7a-v2 seed)
   researchMeta       Json? // T (dashboardName) + U (linkRefRaw)
+  // K7b · HỒ SƠ DỰ ÁN v2 (2026-08-17 · D51·D52·D54·D55·D56·D79·D90·D93·D101a·D104·D108)
+  // 6 cột hồ sơ (V1 · M6) — 4 cột dropdown đọc Taxonomy, 2 cột free-text/number
+  startedAt          DateTime? // Ngày chạy
+  stoppedAt          DateTime? // Ngày dừng
+  ppcStatus          String?                   @db.VarChar(32) // dropdown PPC_STATUS (K7a-v2)
+  nicheMajor         String?                   @db.VarChar(32) // dropdown NICHE_MAJOR (D54) — CHA của niche (NICHE_MINOR)
+  supportEmail       String?                   @db.VarChar(255)
+  rating             Int? // Đánh giá (thang do UI định, không CHECK constraint)
+  // 6 cột tài khoản affiliate (V4 · D51·D104) — mật khẩu MÃ HOÁ AES-256-GCM
+  // (`Encryptor` · `context-library/encryptor.ts`); XEM BẢN RÕ chỉ FOUNDER+, GÁC SERVER.
+  // walletType KHÁC TreasuryAccount (K9b): đây là nhãn "mạng affiliate trả hoa hồng vào loại ví nào".
+  walletType         String?                   @db.VarChar(32) // dropdown WALLET_TYPE (K7a-v2)
+  regEmail           String?                   @db.VarChar(255)
+  regPasswordEnc     String? // AES-256-GCM ciphertext (iv:ct:tag base64); TEXT vì độ dài biến thiên
+  kycName            String?                   @db.VarChar(255)
+  walletAddress      String?                   @db.VarChar(255)
+  registeredAt       DateTime?
+  // V3 · TIÊU CHÍ ĐỘNG — bảng nối thay 4 cột tc1..tc4 (D79 · prod 0 tick khi đo)
+  // Trỏ Taxonomy(kind='CRITERIA') bằng ID — đổi tên tiêu chí không cascade dữ liệu offer.
+  criteria           AffiliateOfferCriterion[]
   // Ownership tracking (§2 rows 15-16). D9: "ai chạy" ref = assignedEmployeeId,
   // KHÔNG dùng ownerUserId (CREATE-only, sai khi bàn giao CID). createdById là
   // soft FK — no @relation — theo tiền lệ CommissionEntry.createdById line 1218
   // (accounting integrity: User deletion không cascade money rows).
-  assignedEmployee   Employee? @relation("AffiliateOfferAssignedEmployee", fields: [assignedEmployeeId], references: [id])
+  assignedEmployee   Employee?                 @relation("AffiliateOfferAssignedEmployee", fields: [assignedEmployeeId], references: [id])
   assignedEmployeeId Int?
   createdById        Int?
 
@@ -1266,6 +1282,24 @@ model AffiliateOffer {
   @@index([parentOfferId])
   @@index([workspaceId, assignedEmployeeId])
   @@index([createdById])
+}
+
+// K7b · TIÊU CHÍ ĐỘNG (2026-08-17 · D52·D54 · V3).
+// Thay 4 cột cố định tc1Nqc·tc2Trend·tc3Lifetime·tc4Enterprise (D79 chưa golive · prod 0 tick).
+// Trỏ Taxonomy bằng ID — đổi tên tiêu chí ở /settings/catalog KHÔNG cascade dữ liệu offer.
+// Xoá tiêu chí đang được tham chiếu: cỗ máy REFERENCED_BY (K7a-v2 catalog-rules.mjs) ép soft-delete
+// ở CỬA GHI; FK Restrict ở đây là hàng rào cuối.
+// K7b V3 thêm dòng vào REFERENCED_BY: CRITERIA → { model:'affiliateOfferCriterion', column:'taxonomyId', byValue:false }
+model AffiliateOfferCriterion {
+  id         Int            @id @default(autoincrement())
+  offerId    Int
+  taxonomyId Int
+  createdAt  DateTime       @default(now())
+  offer      AffiliateOffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  taxonomy   Taxonomy       @relation(fields: [taxonomyId], references: [id], onDelete: Restrict)
+
+  @@unique([offerId, taxonomyId])
+  @@index([taxonomyId])
 }
 
 // K3b · GIÁ BÁN hoa hồng (2026-08-15) — D84 · D86 · D87 · M16.
@@ -1560,7 +1594,9 @@ model Taxonomy {
   updatedAt   DateTime @updatedAt
 
   // K11 (D95): back-relation cho Membership.jobTitleId — chức vụ áp mọi bậc.
-  memberships Membership[] @relation("MembershipJobTitle")
+  memberships   Membership[]              @relation("MembershipJobTitle")
+  // K7b (D52): back-relation cho AffiliateOfferCriterion.taxonomyId — tiêu chí động theo nhánh.
+  offerCriteria AffiliateOfferCriterion[]
 
   @@index([kind, active, order])
   @@index([workspaceId, kind])

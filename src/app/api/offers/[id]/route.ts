@@ -10,6 +10,8 @@ import {
   BLACKLIST_REASON_MAX_LEN,
 } from '@/lib/offers/constants';
 import { dispatchAlertTelegram } from '@/lib/telegram';
+import { Encryptor } from '@/lib/context-library/encryptor';
+import { parentKindOf } from '@/lib/taxonomy/catalog-rules.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -23,20 +25,33 @@ export const dynamic = 'force-dynamic';
 // 🟥 KHÔNG PATCH: refCode, parentOfferId, landingDomain, workspaceId — các
 // field ràng buộc unique/relationship, sửa cần luồng riêng.
 
+// K7b (2026-08-17): tc1..tc4 bỏ (D79) — tiêu chí động qua bảng nối
+// AffiliateOfferCriterion (V3, đường ghi riêng, KHÔNG qua PATCH này).
+// Thêm 12 cột mới của K7b V1+V4. `regPasswordEnc` KHÔNG nằm trong danh sách
+// này — có đường ghi riêng ở V4 (encrypt server-side qua Encryptor + gác FOUNDER+).
 const EDITABLE_TAY_THUAN = [
   'offerName',
   'niche',
   'stage',
   'regStatus',
-  'tc1Nqc',
-  'tc2Trend',
-  'tc3Lifetime',
-  'tc4Enterprise',
   'notes',
   'payoutTerms',
   'payoutModel',
   'affiliateNetwork',
   'defaultCurrency',
+  // K7b V1 · 6 cột hồ sơ
+  'startedAt',
+  'stoppedAt',
+  'ppcStatus',
+  'nicheMajor',
+  'supportEmail',
+  'rating',
+  // K7b V4 · 5 cột tài khoản (mật khẩu ở đường ghi riêng)
+  'regEmail',
+  'kycName',
+  'walletType',
+  'walletAddress',
+  'registeredAt',
 ] as const;
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -79,7 +94,77 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   for (const k of EDITABLE_TAY_THUAN) {
     if ((body as Record<string, unknown>)[k] !== undefined) {
-      data[k] = (body as Record<string, unknown>)[k];
+      const raw = (body as Record<string, unknown>)[k];
+      // Chuẩn hoá date-only string → Date cho các cột DateTime? (Prisma yêu cầu Date object).
+      if ((k === 'startedAt' || k === 'stoppedAt' || k === 'registeredAt') && typeof raw === 'string' && raw.length > 0) {
+        data[k] = new Date(raw);
+      } else if (k === 'rating' && typeof raw === 'string' && raw !== '') {
+        data[k] = Number(raw);
+      } else {
+        data[k] = raw;
+      }
+    }
+  }
+
+  // 🟥 V2 · IMPORT parentKindOf từ catalog-rules.mjs (RULE-3 · cấm khai lại luật cha-con).
+  // Đổi `niche` mà nhánh không khớp `nicheMajor` ⇒ TỪ CHỐI (giữ nhất quán 2 bậc ở TẦNG GHI).
+  // Đổi `nicheMajor` mà `niche` cũ không thuộc nhánh mới ⇒ tự trống `niche`.
+  const nichePatch = data.niche !== undefined;
+  const nicheMajorPatch = data.nicheMajor !== undefined;
+  if (nichePatch || nicheMajorPatch) {
+    if (parentKindOf('NICHE_MINOR') !== 'NICHE_MAJOR') {
+      // Luật cha đổi ⇒ vỡ giả định code này. Không bao giờ xảy ra nhưng fail-fast.
+      return NextResponse.json({ ok: false, error: 'parent-kind-drift' }, { status: 500 });
+    }
+    // Đầy đủ đọc từ existing (Prisma select ở đầu handler không có 2 cột này).
+    const existingBranches = await prisma.affiliateOffer.findUnique({
+      where: { id: offerId },
+      select: { nicheMajor: true, niche: true },
+    });
+    const nextNicheMajor = nicheMajorPatch ? (data.nicheMajor as string | null) : existingBranches?.nicheMajor ?? null;
+    const nextNiche = nichePatch ? (data.niche as string | null) : existingBranches?.niche ?? null;
+    if (nextNiche != null && nextNiche !== '') {
+      if (nextNicheMajor == null) {
+        return NextResponse.json({ ok: false, error: 'niche-without-major', message: 'Không thể đặt Ngách nhỏ khi Ngách lớn trống' }, { status: 400 });
+      }
+      // Kiểm nextNiche thuộc nextNicheMajor
+      const tx = await prisma.taxonomy.findFirst({
+        where: { kind: 'NICHE_MINOR', value: nextNiche, parentValue: nextNicheMajor, active: true, workspaceId: null },
+        select: { id: true },
+      });
+      if (!tx) {
+        return NextResponse.json({ ok: false, error: 'niche-not-in-branch', message: `Ngách nhỏ '${nextNiche}' không thuộc nhánh '${nextNicheMajor}'` }, { status: 400 });
+      }
+    }
+    // Đổi nicheMajor mà quên trống niche cũ ⇒ tự trống ở server (giữ nhất quán).
+    if (nicheMajorPatch && !nichePatch && existingBranches?.niche) {
+      const stillValid = nextNicheMajor
+        ? await prisma.taxonomy.findFirst({
+            where: { kind: 'NICHE_MINOR', value: existingBranches.niche, parentValue: nextNicheMajor, active: true, workspaceId: null },
+            select: { id: true },
+          })
+        : null;
+      if (!stillValid) data.niche = null;
+    }
+  }
+
+  // 🟥 V4 · MẬT KHẨU AFFILIATE (D51 · D104 · L21) — encrypt SERVER, KHÔNG log bản rõ.
+  // `regPassword` không nằm trong EDITABLE_TAY_THUAN vì cần transform. Empty string ⇒
+  // rõ ý "xoá mật khẩu" nhưng để tránh tai nạn, YÊU CẦU LEADER truyền chuỗi có nội dung
+  // (xoá dùng đường riêng nếu cần sau này).
+  if ((body as { regPassword?: unknown }).regPassword !== undefined) {
+    const raw = (body as { regPassword?: unknown }).regPassword;
+    if (typeof raw !== 'string' || raw.length === 0) {
+      return NextResponse.json({ ok: false, error: 'invalid-password' }, { status: 400 });
+    }
+    try {
+      // Encryptor tự throw khi thiếu LP_AI_KEY_ENC_SECRET (bài học L21).
+      data.regPasswordEnc = Encryptor.encrypt('aes-256-gcm', raw);
+    } catch (err) {
+      return NextResponse.json(
+        { ok: false, error: 'encrypt-failed', message: String((err as Error).message) },
+        { status: 500 },
+      );
     }
   }
 

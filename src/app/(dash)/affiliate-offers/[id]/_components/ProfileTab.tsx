@@ -1,19 +1,18 @@
 // IA/N1b-2 (2026-08-12) · Tab 2 · Profile (GỘP Research — D23)
+// K7b (2026-08-17 · V2·V4·V5): server component fetch taxonomies từ DB rồi render
+// <ProfileForm> client với Save flow đầy đủ. Bỏ stub 16-input v1.
 //
-// Body ghép theo THỨ TỰ BẮT BUỘC (§4.5 hàng 2 + D23):
-//   (TRÊN) khối Research — enrich từ Tools:
-//     · info-bar nguồn intel (TrafficSnapshot · AffiliateProgram · AdCreative · SpyDomain)
-//     · 2 card side-by-side: Current values + Enrichment proposals · diff
-//     · nút Preview all + Apply (tooltip null-omit)
-//   (DƯỚI) form §4.2 đủ 16 trường + nút "Suggest code" + projectCode readonly.
-//
-// v1 stub: enrich diff + Apply là mock (toast) — N1a chưa ship
-// `suggestEnrichment`/`suggestProjectCode` full flow. Form fields hiển thị
-// current value, có thể sửa (nhưng chưa POST — chờ N1a V1 API mở khoá luồng
-// Save). Guard tests không canh Profile tab, nên stub OK cho v1.
+// Dropdown 9 cột đọc từ Taxonomy (D52·D54·D55 · CẤM mảng cứng — guard K7a-v2 (d)/(i))
+// + 2 kind thang bấm nhanh MIN_PAY_TIER (9) · TRAFFIC_TIER (8 · D108b).
+// Section "Tiêu chí" gọi API riêng /api/offers/[id]/criteria (bảng nối V3).
+// Section "Tài khoản" có ô password (V4 · D51·D104): FOUNDER+ mới xem bản rõ.
 
 import type { Prisma } from '@prisma/client';
 import { OFFER_SELECT_FULL } from '@/lib/offers/list';
+import { prisma } from '@/lib/db';
+import { hasWsRole, type Session } from '@/lib/auth';
+import { scopeWorkspaceId } from '@/lib/ws-scope';
+import { ProfileForm, type TaxonomyMap, type OfferProfileInitial } from './ProfileForm';
 
 // ProfileTab nhận raw offer (masked) — không cần thêm hasEmptyDomain /
 // createdByName (những field đó thuộc list view, không thuộc detail).
@@ -22,7 +21,15 @@ type OfferShape = Prisma.AffiliateOfferGetPayload<{ select: typeof OFFER_SELECT_
 export type ProfileTabProps = {
   offer: OfferShape;
   showMoney: boolean;
+  session: Session;
 };
+
+// 9 dropdown kind (V2) + 2 tier kind (V5). CẤM mảng cứng — guard K7a-v2 bắt.
+const DROPDOWN_KINDS = [
+  'STAGE', 'NICHE_MAJOR', 'NICHE_MINOR', 'CRITERIA', 'COMMISSION_TYPE',
+  'PAY_TERM', 'PPC_STATUS', 'NETWORK', 'WALLET_TYPE',
+  'MIN_PAY_TIER', 'TRAFFIC_TIER',
+] as const;
 
 const RESEARCH_SOURCES = [
   'TrafficSnapshot',
@@ -31,41 +38,80 @@ const RESEARCH_SOURCES = [
   'SpyDomain',
 ];
 
-export function ProfileTab({ offer, showMoney }: ProfileTabProps) {
-  // Format Decimal / boolean → string cho input display.
-  const decStr = (v: unknown): string | null => (v == null ? null : String(v));
-  const boolStr = (v: unknown): string | null => (v == null ? null : (v ? 'true' : 'false'));
+export async function ProfileTab({ offer, showMoney, session }: ProfileTabProps) {
+  // FOUNDER+ mới thấy password bản rõ (D51 · gác server, không CSS).
+  // Kiểm ở SERVER — bản rõ không bao giờ rời server nếu vai không đủ.
+  const canSeeSecret = await hasWsRole(session, 'FOUNDER');
+  const ws = session.isSystem ? undefined : await scopeWorkspaceId(session);
 
-  // Field registry v1 — 16 trường (§4.2 + Field Registry v1).
-  const fields: Array<{
-    key: string;
-    label: string;
-    value: string | number | null | undefined;
-    hint?: string;
-    readonly?: boolean;
-    masked?: boolean;
-  }> = [
-    { key: 'landingDomain', label: 'Landing domain *', value: offer.landingDomain, hint: 'Bắt buộc lúc tạo', readonly: true },
-    { key: 'offerName', label: 'Offer name *', value: offer.offerName, hint: 'Bắt buộc lúc tạo' },
-    { key: 'projectCode', label: 'Project code', value: offer.projectCode, hint: 'set-once — cố định sau tạo', readonly: true },
-    { key: 'stage', label: 'Stage', value: offer.stage, hint: 'Dừng Test / Đang Test / Scale' },
-    { key: 'regStatus', label: 'Reg status', value: offer.regStatus, hint: 'Approved / Pending / Rejected' },
-    { key: 'niche', label: 'Niche', value: offer.niche },
-    { key: 'affiliateNetwork', label: 'Affiliate network', value: offer.affiliateNetwork, hint: 'Enrich từ AffiliateProgram (null-omit)' },
-    { key: 'commissionPct', label: 'Commission %', value: decStr(offer.commissionPct), masked: !showMoney },
-    { key: 'payoutModel', label: 'Payout model', value: offer.payoutModel },
-    { key: 'minPay', label: 'Min pay', value: decStr(offer.minPay), masked: !showMoney },
-    { key: 'payoutTerms', label: 'Payout terms', value: offer.payoutTerms },
-    { key: 'trafficMonthly', label: 'Traffic/mo', value: offer.trafficMonthly, hint: 'Enrich từ TrafficSnapshot (null-omit)' },
-    { key: 'tc1Nqc', label: 'TC1 NQC', value: boolStr(offer.tc1Nqc) },
-    { key: 'tc2Trend', label: 'TC2 Trend', value: boolStr(offer.tc2Trend), hint: 'Enrich từ TrafficSnapshot' },
-    { key: 'tc3Lifetime', label: 'TC3 Lifetime', value: boolStr(offer.tc3Lifetime) },
-    { key: 'tc4Enterprise', label: 'TC4 Enterprise', value: boolStr(offer.tc4Enterprise) },
-  ];
+  // Kiểm `hasRegPassword` bằng cách select cột (bit thông tin, không phải bản mã).
+  // regPasswordEnc KHÔNG rời server ở bất kỳ đường nào — client chỉ biết bool.
+  const secretMeta = await prisma.affiliateOffer.findFirst({
+    where: {
+      AND: [
+        { id: offer.id },
+        ws === undefined ? {} : { workspaceId: ws === -1 ? -1 : ws },
+      ],
+    },
+    select: { regPasswordEnc: true },
+  });
+  const hasRegPassword = !!secretMeta?.regPasswordEnc;
+
+  // Fetch taxonomies cho 11 kind — global (workspaceId=NULL), active, order asc.
+  const taxonomyRows = await prisma.taxonomy.findMany({
+    where: {
+      workspaceId: null,
+      active: true,
+      kind: { in: [...DROPDOWN_KINDS] },
+    },
+    orderBy: [{ kind: 'asc' }, { order: 'asc' }],
+    select: { kind: true, value: true, parentValue: true },
+  });
+  const taxonomies: TaxonomyMap = {};
+  for (const r of taxonomyRows) {
+    if (!taxonomies[r.kind]) taxonomies[r.kind] = [];
+    taxonomies[r.kind].push({ value: r.value, parentValue: r.parentValue });
+  }
+
+  // Chuẩn hoá initial: Decimal → string · Date → 'YYYY-MM-DD' (input type=date)
+  const decStr = (v: unknown): string | null => (v == null ? null : String(v));
+  const dateStr = (v: unknown): string | null => {
+    if (v == null) return null;
+    if (v instanceof Date) return v.toISOString().slice(0, 10);
+    return String(v).slice(0, 10);
+  };
+
+  const initial: OfferProfileInitial = {
+    id: offer.id,
+    landingDomain: offer.landingDomain,
+    offerName: offer.offerName,
+    projectCode: offer.projectCode,
+    stage: offer.stage,
+    regStatus: offer.regStatus,
+    nicheMajor: offer.nicheMajor,
+    niche: offer.niche,
+    affiliateNetwork: offer.affiliateNetwork,
+    commissionPct: decStr(offer.commissionPct),
+    payoutModel: offer.payoutModel,
+    minPay: decStr(offer.minPay),
+    payoutTerms: offer.payoutTerms,
+    ppcStatus: offer.ppcStatus,
+    trafficMonthly: offer.trafficMonthly,
+    startedAt: dateStr(offer.startedAt),
+    stoppedAt: dateStr(offer.stoppedAt),
+    supportEmail: offer.supportEmail,
+    rating: offer.rating,
+    regEmail: offer.regEmail,
+    kycName: offer.kycName,
+    walletType: offer.walletType,
+    walletAddress: offer.walletAddress,
+    registeredAt: dateStr(offer.registeredAt),
+    hasRegPassword,
+  };
 
   return (
     <div className="space-y-4">
-      {/* (TRÊN) · Khối Research — enrich từ Tools intel */}
+      {/* (TRÊN) · Khối Research — enrich từ Tools intel (stub, N1a chưa full) */}
       <section className="rounded-xl border border-decorative bg-surface-panel">
         <header className="px-4 py-3 border-b border-decorative">
           <h2 className="text-sm font-semibold text-primary">Research · enrichment từ Tools intel</h2>
@@ -74,12 +120,10 @@ export function ProfileTab({ offer, showMoney }: ProfileTabProps) {
           </div>
         </header>
         <div className="p-4 grid gap-4 md:grid-cols-2">
-          {/* Card A · Current values */}
           <div className="rounded-lg border border-decorative bg-surface-raised p-3">
             <div className="text-xs uppercase tracking-wide text-secondary mb-2">Current values</div>
             <dl className="space-y-1.5 text-sm">
               <ProfileRow label="Traffic monthly" value={offer.trafficMonthly != null ? offer.trafficMonthly.toLocaleString('en-US') : '—'} />
-              <ProfileRow label="TC2 Trend" value={offer.tc2Trend ? 'true' : '—'} />
               <ProfileRow label="Network" value={offer.affiliateNetwork ?? '—'} />
               <ProfileRow
                 label="Commission %"
@@ -88,7 +132,6 @@ export function ProfileTab({ offer, showMoney }: ProfileTabProps) {
               <ProfileRow label="Payout terms" value={offer.payoutTerms ?? '—'} />
             </dl>
           </div>
-          {/* Card B · Enrichment proposals · diff (preview only) */}
           <div className="rounded-lg border border-decorative bg-surface-raised p-3">
             <div className="text-xs uppercase tracking-wide text-secondary mb-2">Enrichment proposals · diff</div>
             <div className="text-sm text-secondary italic py-4 text-center">
@@ -97,84 +140,24 @@ export function ProfileTab({ offer, showMoney }: ProfileTabProps) {
           </div>
         </div>
         <footer className="px-4 py-3 border-t border-decorative flex items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            className="lp-btn"
-            style={{ padding: '6px 14px', fontSize: 13 }}
-            title="Truy vấn TrafficSnapshot/AffiliateProgram/AdCreative theo landingDomain"
-          >
+          <button type="button" className="lp-btn" style={{ padding: '6px 14px', fontSize: 13 }} title="Truy vấn TrafficSnapshot/AffiliateProgram/AdCreative theo landingDomain">
             Fetch from Tools
           </button>
-          <button
-            type="button"
-            className="lp-btn lp-btn-primary"
-            style={{ padding: '6px 14px', fontSize: 13 }}
-            title="Chỉ ghi vào ô đang NULL — không đè giá trị nhập tay"
-            disabled
-          >
+          <button type="button" className="lp-btn lp-btn-primary" style={{ padding: '6px 14px', fontSize: 13 }} title="Chỉ ghi vào ô đang NULL — không đè giá trị nhập tay" disabled>
             Apply
           </button>
-          <span className="text-xs text-secondary">
-            Chỉ ghi vào ô đang NULL — không đè giá trị nhập tay
-          </span>
+          <span className="text-xs text-secondary">Chỉ ghi vào ô đang NULL — không đè giá trị nhập tay</span>
         </footer>
       </section>
 
-      {/* (DƯỚI) · Form Profile 16 field */}
-      <section className="rounded-xl border border-decorative bg-surface-panel">
-        <header className="px-4 py-3 border-b border-decorative flex items-center justify-between gap-2 flex-wrap">
-          <h2 className="text-sm font-semibold text-primary">Profile · 16 field (Field Registry v1)</h2>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              className="lp-btn"
-              style={{ padding: '4px 10px', fontSize: 12 }}
-              title="Gợi ý projectCode từ landingDomain"
-            >
-              Suggest code
-            </button>
-          </div>
-        </header>
-        <div className="p-4 grid gap-3 md:grid-cols-2 lg:grid-cols-3 text-sm">
-          {fields.map((f) => (
-            <label key={f.key} className="block">
-              <div className="text-xs text-secondary mb-1">
-                {f.label}
-                {f.hint && <span className="ml-1 italic">· {f.hint}</span>}
-              </div>
-              {f.masked ? (
-                <input
-                  className="lp-input w-full font-mono text-sm"
-                  defaultValue=""
-                  placeholder="ẩn với vai trò STAFF"
-                  readOnly
-                />
-              ) : (
-                <input
-                  className="lp-input w-full text-sm"
-                  defaultValue={f.value == null ? '' : String(f.value)}
-                  readOnly={f.readonly}
-                  placeholder={f.readonly ? f.hint ?? '' : ''}
-                />
-              )}
-            </label>
-          ))}
-        </div>
-        <footer className="px-4 py-3 border-t border-decorative flex items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            className="lp-btn lp-btn-primary"
-            style={{ padding: '6px 14px', fontSize: 13 }}
-            title="Chỉ ghi vào ô đang NULL — không đè giá trị nhập tay"
-            disabled
-          >
-            Save
-          </button>
-          <span className="text-xs text-secondary">
-            projectCode set-once sau tạo · Save chỉ ghi vào ô đang trống
-          </span>
-        </footer>
-      </section>
+      {/* (DƯỚI) · ProfileForm — Save flow đầy đủ, K7b V1+V2+V4+V5 */}
+      <ProfileForm
+        offerId={offer.id}
+        initial={initial}
+        taxonomies={taxonomies}
+        showMoney={showMoney}
+        canSeeSecret={canSeeSecret}
+      />
     </div>
   );
 }

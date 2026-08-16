@@ -1,14 +1,17 @@
-// K7a-v2 · FIX-1 · F1 — Hàm THUẦN + sổ dữ liệu 16 mục tab Database.
+// K7a-v2 · FIX-1 · F1 — Hàm THUẦN + sổ dữ liệu tab Database.
+// K7b · V5 (2026-08-17 · D108b) — thêm TRAFFIC_TIER + MIN_PAY_TIER · SINGLE_LEVEL_KINDS 9→11.
 //
 // Chuyển từ .ts sang .mjs + .d.mts (khuôn `role-rank.mjs`/`formulas.mjs`):
 // tests ESM import HÀNG THẬT, không mirror inline (luật 8d).
 //
-// Công thức bất biến: 9 kind một-bậc + 1 (ACCOUNT_TYPE) + 2 × (số nhánh NICHE_MAJOR active).
-// Thêm nhánh thứ tư qua CRUD Taxonomy ⇒ tự thành 18 mục, không sửa code (E12a · D99 vế 2).
+// Công thức bất biến: N kind một-bậc + 1 (ACCOUNT_TYPE) + 2 × (số nhánh NICHE_MAJOR active).
+//   K7a-v2 (2026-08-16): N = 9  → 9+1+2×3 = 16
+//   K7b    (2026-08-17): N = 11 → 11+1+2×3 = 18 (thêm 2 tier từ D108b)
+// Thêm nhánh thứ tư qua CRUD Taxonomy ⇒ tự thành 20 mục, không sửa code (E12a · D99 vế 2).
 //
 // Luật 8e: file này ở `src/lib/taxonomy/`; CẤM đặt `database-items.ts` cùng thư mục.
 
-/** 9 kind một-bậc — thứ tự cố định theo cột sheet Database (A→V). */
+/** 11 kind một-bậc — thứ tự cố định theo cột sheet Database (A→V) + 2 tier K7b (F·I). */
 export const SINGLE_LEVEL_KINDS = Object.freeze([
   Object.freeze({ kind: 'STAGE',           label: 'Giai đoạn' }),
   Object.freeze({ kind: 'NICHE_MAJOR',     label: 'Ngách Lớn' }),
@@ -27,6 +30,18 @@ export const SINGLE_LEVEL_KINDS = Object.freeze([
     warningNote: 'Chỉ là nhãn phân loại dòng nạp. CẤM dùng làm nguồn Total Bonus (D31: Bonus = SUY RA)',
   }),
   Object.freeze({ kind: 'FUND_STATUS',     label: 'Trạng Thái Funds' }),
+  // K7b · V5 (D108b): thang bậc cho offer form — giá trị lưu VẪN LÀ SỐ THẬT trên
+  // AffiliateOffer.trafficMonthly/minPay; thang chỉ để bấm nhanh (D56 nguyên vẹn).
+  Object.freeze({
+    kind: 'TRAFFIC_TIER',
+    label: 'Traffic (bậc)',
+    warningNote: 'Thang bậc để bấm nhanh — offer vẫn lưu SỐ THẬT ở trafficMonthly (D56)',
+  }),
+  Object.freeze({
+    kind: 'MIN_PAY_TIER',
+    label: 'Min Pay (bậc)',
+    warningNote: 'Thang bậc để bấm nhanh — offer vẫn lưu SỐ THẬT ở minPay (D56). Mục "Other" ⇒ không điền',
+  }),
 ]);
 
 /** Đặc biệt: ACCOUNT_TYPE có sẵn từ K3a, nằm CHUNG tab Database (D101a). */

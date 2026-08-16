@@ -17,6 +17,7 @@ import { requireSession } from '@/lib/auth';
 import { listOffers, type OfferTab, type OfferListItem } from '@/lib/offers/list';
 import { fetchWorkspaceSummary } from '@/lib/cockpit/fetch-data';
 import { fmtDate, fmtMoney } from '@/lib/format';
+import { prisma } from '@/lib/db';
 import ExplainButton from '@/components/ExplainButton';
 import { Icon } from '@/components/shell/icons';
 
@@ -31,7 +32,9 @@ const TABS: Array<{ key: OfferTab; label: string }> = [
   { key: 'all', label: 'Tất cả' },
 ];
 
-const STAGE_OPTIONS = ['Dừng Test', 'Đang Test', 'Scale'];
+// K7b (2026-08-17 · V2): dropdown Stage ĐỌC `Taxonomy` kind='STAGE' — bỏ hằng
+// `['Dừng Test', 'Đang Test', 'Scale']` (bộ CŨ · D55 đã bỏ). Guard K7a-v2 (d)/(i)
+// sẽ ĐỎ nếu tái phát mảng cứng.
 
 function coerceTab(raw: string | undefined): OfferTab {
   if (raw === 'research' || raw === 'running' || raw === 'blacklist' || raw === 'all') return raw;
@@ -46,9 +49,14 @@ export default async function ProjectsPage({ searchParams }: PgProps) {
   const q = typeof sp.q === 'string' ? sp.q.trim() : '';
   const stage = typeof sp.stage === 'string' ? sp.stage : '';
 
-  const [{ items, showMoney }, summary] = await Promise.all([
+  const [{ items, showMoney }, summary, stageOptions] = await Promise.all([
     listOffers(session, { tab, q }),
     fetchWorkspaceSummary(session),
+    prisma.taxonomy.findMany({
+      where: { kind: 'STAGE', active: true, workspaceId: null },
+      orderBy: { order: 'asc' },
+      select: { value: true },
+    }),
   ]);
 
   // Stage filter làm client-side (bảng ≤500 hàng · trần listOffers). Tránh
@@ -120,8 +128,8 @@ export default async function ProjectsPage({ searchParams }: PgProps) {
           style={{ height: 32, padding: '0 8px' }}
         >
           <option value="">Stage: tất cả</option>
-          {STAGE_OPTIONS.map((s) => (
-            <option key={s} value={s}>{s}</option>
+          {stageOptions.map((s) => (
+            <option key={s.value} value={s.value}>{s.value}</option>
           ))}
         </select>
         <button
