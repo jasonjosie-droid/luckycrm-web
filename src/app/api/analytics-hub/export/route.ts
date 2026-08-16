@@ -11,7 +11,7 @@ import { recordProbe } from '@/lib/access-alert';
 import { prisma } from '@/lib/db';
 import { rateLimitCheck, ipFromHeaders } from '@/lib/rate-limit';
 import { visibleAccountsFilter, visibleCidList } from '@/lib/access';
-import { readWorkspaceCookie } from '@/lib/workspace';
+import { resolveEffectiveWorkspaceId } from '@/lib/effective-workspace-lookup';
 // Timeframe v2 · Phase C — `parsed.tf` là TimeframeInput; dùng thẳng cho
 // cả 2 case (commission + expense). resolveTimeframe(tf) tự map custom
 // range → range.from/to (ISO string) ăn thẳng vào Prisma gte/lte.
@@ -136,7 +136,8 @@ async function fetchRowsForTab(
 
   const filter = await visibleAccountsFilter(session);
   const visibleCids = await visibleCidList(session);
-  const activeWs = session.isSystem ? null : await readWorkspaceCookie();
+  // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
+  const activeWs = session.isSystem ? null : (await resolveEffectiveWorkspaceId(session)).wsId;
 
   switch (tab) {
     case 'commission': {

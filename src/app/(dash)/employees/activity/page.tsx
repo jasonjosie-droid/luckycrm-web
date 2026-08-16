@@ -9,7 +9,7 @@
 import { prisma } from '@/lib/db';
 import { requireSession, getEffectiveRole, hasAtLeast, type Session } from '@/lib/auth';
 import { visibleCidList } from '@/lib/access';
-import { readWorkspaceCookie } from '@/lib/workspace';
+import { resolveEffectiveWorkspaceId } from '@/lib/effective-workspace-lookup';
 import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
 import PaginationControl from '../../analytics-hub/_components/PaginationControl';
 import TrackPageView from '../../analytics-hub/_components/TrackPageView';
@@ -35,7 +35,8 @@ async function resolveWorkspaceUserIds(session: Session): Promise<number[] | nul
   // SYSTEM viewMode='all' → no scoping (null). Otherwise members of the active
   // (or SYSTEM_ROOT) workspace.
   if (session.isSystem) return null; // SYSTEM sees everything; keep null sentinel
-  const activeWs = await readWorkspaceCookie();
+  // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
+  const { wsId: activeWs } = await resolveEffectiveWorkspaceId(session);
   if (!activeWs) return [];
   const members = await prisma.membership.findMany({
     where: { workspaceId: activeWs },

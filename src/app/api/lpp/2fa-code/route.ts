@@ -7,7 +7,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getSession } from '@/lib/auth';
 import { resolveLppToken, touchLppTokenTelemetry } from '@/lib/lpp-auth';
-import { readWorkspaceCookie } from '@/lib/workspace';
+import { resolveEffectiveWorkspaceId } from '@/lib/effective-workspace-lookup';
 import { ipFromHeaders } from '@/lib/rate-limit';
 import { totpAt } from '@/lib/totp';
 
@@ -76,7 +76,7 @@ export async function POST(req: Request) {
     }
   } else if (session) {
     if (!session.isSystem) {
-      const activeWs = await readWorkspaceCookie();
+      const activeWs = (await resolveEffectiveWorkspaceId(session)).wsId;
       if (!activeWs || row.workspaceId !== activeWs) {
         return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
       }

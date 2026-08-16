@@ -8,10 +8,17 @@
 //                       the block-all sentinel in lib/access.ts).
 
 import type { Session } from './auth';
-import { getEffectiveRole } from './auth';
+import { resolveEffectiveWorkspaceId } from './effective-workspace-lookup';
 import { runWithWorkspace, runAsSystem } from './ws-context';
 import { getSystemRootWorkspaceId } from './lpp-auth';
 import { getViewMode } from './view-mode';
+
+// HF-WS-SOURCE (D109·D110 · 2026-08-17): 3 cửa dưới đây tiêu thụ workspace
+// hiệu dụng cho non-SYSTEM. Trước fix: đọc `getEffectiveRole` (không lọc
+// system-root). Sau fix: đi qua nguồn duy nhất `resolveEffectiveWorkspaceId`
+// (đã lọc). `writeWorkspaceId` fallback `?? getSystemRootWorkspaceId()`
+// GIỮ NGUYÊN — chủ đích Stealth Sync cho phiên KHÔNG có workspace, khác ca
+// two-source (Jason xác nhận D110b). Chỉ đổi phần ĐỌC hàm chung.
 
 export async function withWorkspaceScope<T>(session: Session, fn: () => Promise<T>): Promise<T> {
   if (session.isSystem) {
@@ -22,7 +29,7 @@ export async function withWorkspaceScope<T>(session: Session, fn: () => Promise<
     if (view === 'all') return runAsSystem(fn);
     return runWithWorkspace(await getSystemRootWorkspaceId(), fn);
   }
-  const { wsId } = await getEffectiveRole(session);
+  const { wsId } = await resolveEffectiveWorkspaceId(session);
   return runWithWorkspace(wsId ?? -1, fn);
 }
 
@@ -30,7 +37,7 @@ export async function withWorkspaceScope<T>(session: Session, fn: () => Promise<
 // The caller's active workspace, falling back to SYSTEM_ROOT for a system
 // with no active workspace. Never trust a client-supplied workspaceId.
 export async function writeWorkspaceId(session: Session): Promise<number> {
-  const { wsId } = await getEffectiveRole(session);
+  const { wsId } = await resolveEffectiveWorkspaceId(session);
   return wsId ?? (await getSystemRootWorkspaceId());
 }
 
@@ -44,6 +51,6 @@ export async function scopeWorkspaceId(session: Session): Promise<number | undef
     if (view === 'all') return undefined;              // all workspaces
     return await getSystemRootWorkspaceId();        // 'mine'/'pool' → root only
   }
-  const { wsId } = await getEffectiveRole(session);
+  const { wsId } = await resolveEffectiveWorkspaceId(session);
   return wsId ?? -1;
 }

@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/db';
 import { requireRole } from '@/lib/auth';
 import { visibleEmployeesFilter } from '@/lib/access';
-import { readWorkspaceCookie } from '@/lib/workspace';
+import { resolveEffectiveWorkspaceId } from '@/lib/effective-workspace-lookup';
 import UsersClient from './UsersClient';
 
 export const dynamic = 'force-dynamic';
@@ -9,7 +9,9 @@ export const dynamic = 'force-dynamic';
 export default async function UsersPage() {
   const session = await requireRole('FOUNDER');
   // go-live-3f X1c: users = global identity. Scope via Employee 1:N (active ws) + Membership.
-  const [empFilter, activeWs] = await Promise.all([visibleEmployeesFilter(session), readWorkspaceCookie()]);
+  // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
+  const [empFilter, effectiveWs] = await Promise.all([visibleEmployeesFilter(session), resolveEffectiveWorkspaceId(session)]);
+  const activeWs = effectiveWs.wsId;
   const usersWhere = session.isSystem
     ? {}
     : {

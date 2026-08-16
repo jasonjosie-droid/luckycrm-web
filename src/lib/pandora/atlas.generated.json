@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-16T14:54:47+07:00",
-  "gitSha": "07ac6b2",
+  "generatedAt": "2026-08-16T17:26:41+07:00",
+  "gitSha": "61de44a",
   "counts": {
     "pages": 74,
     "apiRoutes": 185,
     "models": 89,
-    "libs": 173,
+    "libs": 174,
     "navItems": 44,
     "lppFiles": 111,
     "lppBackground": 26,
@@ -84,7 +84,7 @@
     {
       "href": "/analytics-hub/expense",
       "file": "src/app/(dash)/analytics-hub/expense/page.tsx",
-      "hash": "9daec13b"
+      "hash": "ca6fa380"
     },
     {
       "href": "/analytics-hub/net-profit",
@@ -179,7 +179,7 @@
     {
       "href": "/employees/activity",
       "file": "src/app/(dash)/employees/activity/page.tsx",
-      "hash": "33f623bd"
+      "hash": "0f3fbf38"
     },
     {
       "href": "/employees/leaderboard",
@@ -369,7 +369,7 @@
     {
       "href": "/users",
       "file": "src/app/(dash)/users/page.tsx",
-      "hash": "a1fea02b"
+      "hash": "b2c66870"
     },
     {
       "href": "/verify",
@@ -628,7 +628,7 @@
     {
       "path": "/api/analytics-hub/export",
       "file": "src/app/api/analytics-hub/export/route.ts",
-      "hash": "281ba4a4",
+      "hash": "d5a92b8f",
       "methods": [
         "GET",
         "POST"
@@ -1288,7 +1288,7 @@
     {
       "path": "/api/lpp/2fa-code",
       "file": "src/app/api/lpp/2fa-code/route.ts",
-      "hash": "7c8edf93",
+      "hash": "6d3a543f",
       "methods": [
         "POST",
         "OPTIONS"
@@ -1810,7 +1810,7 @@
     {
       "path": "/api/users",
       "file": "src/app/api/users/route.ts",
-      "hash": "9307b830",
+      "hash": "35763140",
       "methods": [
         "GET",
         "POST"
@@ -1819,7 +1819,7 @@
     {
       "path": "/api/users/[id]",
       "file": "src/app/api/users/[id]/route.ts",
-      "hash": "dd2dcf8a",
+      "hash": "33a9840b",
       "methods": [
         "PUT",
         "DELETE"
@@ -2722,8 +2722,8 @@
     },
     {
       "path": "src/lib/access.ts",
-      "loc": 122,
-      "hash": "1ffa2825"
+      "loc": 128,
+      "hash": "8d36f550"
     },
     {
       "path": "src/lib/access/crawler-gate.ts",
@@ -2892,8 +2892,8 @@
     },
     {
       "path": "src/lib/auth.ts",
-      "loc": 215,
-      "hash": "c5382a11"
+      "loc": 187,
+      "hash": "02bc7b79"
     },
     {
       "path": "src/lib/backup.ts",
@@ -3201,14 +3201,19 @@
       "hash": "cae62ab8"
     },
     {
+      "path": "src/lib/effective-workspace-lookup.ts",
+      "loc": 66,
+      "hash": "7f001186"
+    },
+    {
       "path": "src/lib/email.ts",
       "loc": 83,
       "hash": "d3b5b2f5"
     },
     {
       "path": "src/lib/employee-context.ts",
-      "loc": 25,
-      "hash": "b3f59b04"
+      "loc": 27,
+      "hash": "ff9bfc0b"
     },
     {
       "path": "src/lib/enrich/pipeline.ts",
@@ -3577,8 +3582,8 @@
     },
     {
       "path": "src/lib/ws-scope.ts",
-      "loc": 50,
-      "hash": "69719809"
+      "loc": 57,
+      "hash": "a7b11499"
     }
   ],
   "lppFiles": [

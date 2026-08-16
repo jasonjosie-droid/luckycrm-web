@@ -7,7 +7,7 @@ import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fet
 // Timeframe v2 · Phase C — `parsed.tf` là TimeframeInput; dùng thẳng.
 import { resolveTimeframe } from '@/lib/dashboard/timeframe';
 import { redirect, notFound } from 'next/navigation';
-import { readWorkspaceCookie } from '@/lib/workspace';
+import { resolveEffectiveWorkspaceId } from '@/lib/effective-workspace-lookup';
 import { prisma } from '@/lib/db';
 import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
 import { resolveSort } from '@/lib/analytics/whitelist-sort';
@@ -40,7 +40,8 @@ export default async function ExpensePage({ searchParams }: PgProps) {
   catch (e) { if (e instanceof MembershipInactiveError) redirect('/limbo'); throw e; }
 
   const range = resolveTimeframe(tf);
-  const activeWs = session.isSystem ? null : await readWorkspaceCookie();
+  // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
+  const activeWs = session.isSystem ? null : (await resolveEffectiveWorkspaceId(session)).wsId;
 
   const { col, order } = resolveSort('expense', parsed.sort, parsed.order);
   const where = {

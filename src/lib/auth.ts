@@ -1,14 +1,11 @@
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { redirect, notFound } from 'next/navigation';
-import { prisma } from './db';
+import { resolveEffectiveWorkspaceId } from './effective-workspace-lookup';
 
 const SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'dev-secret-change-me-please-change-me-please');
 const COOKIE = 'lucky_session';
 const CHALLENGE_COOKIE = 'lucky_2fa';
-// P-R1 (2026-08-02): mirrors lib/workspace.ts WORKSPACE_COOKIE. Kept local here to
-// resolve effective workspace role without importing workspace.ts (avoids import cycle).
-const WORKSPACE_COOKIE = 'lucky_workspace';
 
 // go-live-3f X1d (2026-08-03): dropped `employeeId?` claim from Session.
 // One User → N Employee (per workspace). Callers use getActiveEmployeeId(session)
@@ -39,41 +36,16 @@ export function isFounder(role: string) { return role === 'FOUNDER'; }
 export function hasAtLeast(role: string, min: Role | 'SYSTEM') { return hasAtLeastRank(role, min); }
 export function canBypassWorkspace(session: Pick<Session, 'isSystem'>) { return !!session.isSystem; }
 
-// ── P-R1 (2026-08-02): effective workspace role ─────────────────────────────
+// ── P-R1 (2026-08-02) · HF-WS-SOURCE (D109·D110 · 2026-08-17): effective workspace role
 // RBAC source of truth = Membership.role for the ACTIVE workspace (decision R-D1).
 // User.role is NO LONGER used to gate workspace permissions (decision R-D3).
 // System-level super access = isSystem (decision R-D3), never the role string.
-
-async function readActiveWorkspaceId(): Promise<number | null> {
-  const c = await cookies();
-  const raw = c.get(WORKSPACE_COOKIE)?.value;
-  const n = Number(raw);
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
-
-// Resolve the role the user effectively holds in their active workspace.
-// isSystem → 'SYSTEM' (system bypass). No membership → null (deny).
+//
+// HF-WS-SOURCE: nguồn duy nhất giải mã workspace hiệu dụng là
+// `resolveEffectiveWorkspaceId` (`effective-workspace-lookup.ts`). Lọc
+// system-root cho non-SYSTEM ở tầng đó, không lặp ở đây (RULE-3).
 export async function getEffectiveRole(session: Session): Promise<{ wsId: number | null; wsRole: string | null }> {
-  const wsId = await readActiveWorkspaceId();
-  if (session.isSystem) return { wsId, wsRole: 'SYSTEM' };
-  try {
-    if (wsId) {
-      const m = await prisma.membership.findUnique({
-        where: { userId_workspaceId: { userId: session.sub, workspaceId: wsId } },
-        select: { role: true },
-      });
-      if (m) return { wsId, wsRole: m.role };
-    }
-    // No valid active-workspace cookie → fall back to the user's default membership.
-    const def = await prisma.membership.findFirst({
-      where: { userId: session.sub },
-      orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
-      select: { workspaceId: true, role: true },
-    });
-    return def ? { wsId: def.workspaceId, wsRole: def.role } : { wsId: null, wsRole: null };
-  } catch {
-    return { wsId: null, wsRole: null };
-  }
+  return resolveEffectiveWorkspaceId(session);
 }
 
 // Effective-role permission gate. Use this instead of hasAtLeast(session.role, …).

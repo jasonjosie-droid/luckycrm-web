@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/db';
 import { requireRole, ROLES , hasWsRole } from '@/lib/auth';
-import { readWorkspaceCookie } from '@/lib/workspace';
+import { resolveEffectiveWorkspaceId } from '@/lib/effective-workspace-lookup';
 import { visibleEmployeesFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
 
@@ -10,7 +10,8 @@ export const runtime = 'nodejs';
 
 export async function GET() {
   const session = await requireRole('FOUNDER');
-  const activeWs = await readWorkspaceCookie();
+  // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
+  const { wsId: activeWs } = await resolveEffectiveWorkspaceId(session);
   // audit-wave-3 F-33: mirror SSR /users page — scope by workspace membership.
   // Non-SYSTEM: only users linked to an employee in active ws + workspace members.
   const [empFilter] = await Promise.all([visibleEmployeesFilter(session)]);
@@ -57,7 +58,8 @@ export async function POST(req: Request) {
   });
   // Optional link: if caller provided employeeId, wire Employee.userId (must be in caller's ws).
   if (employeeId) {
-    const activeWs = await readWorkspaceCookie();
+    // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
+  const { wsId: activeWs } = await resolveEffectiveWorkspaceId(session);
     if (activeWs) {
       await prisma.employee.updateMany({
         where: { id: Number(employeeId), workspaceId: activeWs, userId: null },

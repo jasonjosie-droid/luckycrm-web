@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from './db';
 import type { Session } from './auth';
 import { hasAtLeast, getEffectiveRole } from './auth';
-import { readWorkspaceCookie } from './workspace';
+import { resolveEffectiveWorkspaceId } from './effective-workspace-lookup';
 import { getViewMode } from './view-mode';
 import { getSystemRootWorkspaceId } from './lpp-auth';
 import { getActiveEmployeeId } from './employee-context';
@@ -19,7 +19,11 @@ async function workspaceScopeFilter(session: Session): Promise<Prisma.GoogleAdsA
     const root = await getSystemRootWorkspaceId();
     return view === 'pool' ? { workspaceId: root, ownerUserId: null } : { workspaceId: root };
   }
-  const activeWs = await readWorkspaceCookie();
+  // HF-WS-SOURCE (D110b): CHỈ đổi nguồn wsId — thay `readWorkspaceCookie()`
+  // thô bằng `resolveEffectiveWorkspaceId(session)` (đã lọc system-root cho
+  // non-SYSTEM). Sentinel `-1` và bước tra membership GIỮ NGUYÊN (phạm vi
+  // khoá D110b: chỉ đổi bước lọc, không đổi gì khác).
+  const { wsId: activeWs } = await resolveEffectiveWorkspaceId(session);
   if (!activeWs) return { id: { equals: -1 } }; // no active ws = block all
   const membership = await prisma.membership.findUnique({
     where: { userId_workspaceId: { userId: session.sub, workspaceId: activeWs } },
@@ -89,12 +93,13 @@ export async function isCidVisible(session: Session, cid: string): Promise<boole
 
 // P2.C (2026-08-03): Employee/Project workspace filters. SYSTEM bypass = {}.
 // Non-SYSTEM: scope by active workspace cookie. No active ws → { id: -1 } sentinel.
+// HF-WS-SOURCE (D110b): CHỈ đổi nguồn wsId — sentinel -1 và tra membership GIỮ NGUYÊN.
 export async function visibleEmployeesFilter(session: Session): Promise<Prisma.EmployeeWhereInput> {
   if (session.isSystem) {
     const view = await getViewMode(session);
     return view === 'all' ? {} : { workspaceId: await getSystemRootWorkspaceId() };
   }
-  const activeWs = await readWorkspaceCookie();
+  const { wsId: activeWs } = await resolveEffectiveWorkspaceId(session);
   if (!activeWs) return { id: { equals: -1 } };
   const membership = await prisma.membership.findUnique({
     where: { userId_workspaceId: { userId: session.sub, workspaceId: activeWs } },
@@ -105,12 +110,13 @@ export async function visibleEmployeesFilter(session: Session): Promise<Prisma.E
 }
 
 // go-live-3f X1b (2026-08-03): Department scoped per-workspace.
+// HF-WS-SOURCE (D110b): CHỈ đổi nguồn wsId — sentinel -1 và tra membership GIỮ NGUYÊN.
 export async function visibleDepartmentsFilter(session: Session): Promise<Prisma.DepartmentWhereInput> {
   if (session.isSystem) {
     const view = await getViewMode(session);
     return view === 'all' ? {} : { workspaceId: await getSystemRootWorkspaceId() };
   }
-  const activeWs = await readWorkspaceCookie();
+  const { wsId: activeWs } = await resolveEffectiveWorkspaceId(session);
   if (!activeWs) return { id: { equals: -1 } };
   const membership = await prisma.membership.findUnique({
     where: { userId_workspaceId: { userId: session.sub, workspaceId: activeWs } },

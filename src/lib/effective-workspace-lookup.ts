@@ -1,0 +1,65 @@
+// Effective workspace I/O · HF-WS-SOURCE (D109·D110 · 2026-08-17).
+//
+// Hàm chung `resolveEffectiveWorkspaceId(session)` là NGUỒN DUY NHẤT trả
+// workspace hiệu dụng đã lọc cho mọi cửa. Trước fix có hai bộ giải mã:
+// resolveActiveWorkspace (LỌC) vs getEffectiveRole/scopeWorkspaceId/3 hàm
+// access.ts (KHÔNG lọc). Sau fix: mọi non-SYSTEM đi qua đây (RULE-3).
+//
+// Tên file `effective-workspace-lookup.ts` — KHÔNG trùng basename với
+// `effective-workspace.mjs` (luật 8e). Sidecar thuần `.mjs` giữ phần quyết
+// định (`pickEffectiveWorkspace`), file này chỉ nạp dữ liệu + gọi hàm thuần.
+//
+// KHÔNG import từ `./auth` (runtime) và KHÔNG import `./workspace` để tránh
+// vòng: `auth.ts` sẽ import file này cho `getEffectiveRole`. Chỉ dùng
+// `import type` cho `Session`.
+
+import { cookies } from 'next/headers';
+import { prisma } from './db';
+import type { Session } from './auth';
+import { SYSTEM_ROOT_SLUG } from './lpp-token';
+import { pickEffectiveWorkspace } from './effective-workspace.mjs';
+
+const WORKSPACE_COOKIE = 'lucky_workspace';
+
+export type EffectiveWorkspaceRole = {
+  wsId: number | null;
+  wsRole: string | null;
+};
+
+async function readCookieWsId(): Promise<number | null> {
+  const c = await cookies();
+  const raw = c.get(WORKSPACE_COOKIE)?.value;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+// D109·D110: NGUỒN DUY NHẤT giải mã workspace hiệu dụng.
+// - isSystem: giữ nguyên hành vi (cookie → wsId thô, wsRole = 'SYSTEM').
+// - non-SYSTEM: lọc SYSTEM_ROOT_SLUG cả hai nhánh (cookie-match + fallback).
+export async function resolveEffectiveWorkspaceId(session: Session): Promise<EffectiveWorkspaceRole> {
+  const cookieWsId = await readCookieWsId();
+  if (session.isSystem) {
+    // Không tra membership — nhất quán hành vi getEffectiveRole cũ ở
+    // nhánh isSystem (auth.ts trước fix).
+    return { wsId: cookieWsId, wsRole: 'SYSTEM' };
+  }
+  try {
+    const raw = await prisma.membership.findMany({
+      where: { userId: session.sub },
+      orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
+      select: {
+        role: true,
+        isDefault: true,
+        workspace: { select: { id: true, slug: true } },
+      },
+    });
+    return pickEffectiveWorkspace({
+      isSystem: false,
+      cookieWsId,
+      memberships: raw,
+      hiddenSlug: SYSTEM_ROOT_SLUG,
+    });
+  } catch {
+    return { wsId: null, wsRole: null };
+  }
+}

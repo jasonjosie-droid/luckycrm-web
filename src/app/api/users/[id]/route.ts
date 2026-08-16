@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/db';
 import { requireRole, ROLES, hasWsRole } from '@/lib/auth';
-import { readWorkspaceCookie } from '@/lib/workspace';
+import { resolveEffectiveWorkspaceId } from '@/lib/effective-workspace-lookup';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -23,7 +23,8 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   // F-09: cross-workspace FOUNDER không được sửa user ngoài membership set của mình.
   // SYSTEM bypass. Verify target có Membership ở active workspace.
   if (!session.isSystem) {
-    const activeWs = await readWorkspaceCookie();
+    // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
+    const { wsId: activeWs } = await resolveEffectiveWorkspaceId(session);
     const shared = activeWs ? await prisma.membership.findUnique({
       where: { userId_workspaceId: { userId, workspaceId: activeWs } },
       select: { id: true },
@@ -34,7 +35,8 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   }
 
   // go-live-3f X1c: employee link handled separately (Employee.userId), not on User row.
-  const activeWs = await readWorkspaceCookie();
+  // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
+  const { wsId: activeWs } = await resolveEffectiveWorkspaceId(session);
   if (body.employeeId !== undefined && activeWs) {
     // Unlink any prior Employee for this user in active ws, then re-link if new id given.
     await prisma.employee.updateMany({
@@ -80,7 +82,8 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   if (target.id === session.sub) return NextResponse.json({ ok: false, error: 'cannot-delete-self' }, { status: 400 });
   // F-09: cross-workspace guard.
   if (!session.isSystem) {
-    const activeWs = await readWorkspaceCookie();
+    // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
+    const { wsId: activeWs } = await resolveEffectiveWorkspaceId(session);
     const shared = activeWs ? await prisma.membership.findUnique({
       where: { userId_workspaceId: { userId, workspaceId: activeWs } },
       select: { id: true },
