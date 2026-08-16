@@ -25,6 +25,7 @@ export type WithdrawalRow = {
   currency: string;
   description: string;
   paidBy: string;
+  paidByUserId: number | null;   // K4c · D117 · ưu tiên khi có
   note: string | null;
   category: string;
   workspaceId: number | null;
@@ -49,12 +50,18 @@ const fmtVnd = (v: number | string | null | undefined) =>
 export default function WithdrawalLedger({ rows, founders, canAdd, canDelete, onChange }: Props) {
   const [adding, setAdding] = useState(false);
   const [date, setDate] = useState(todayVN());
-  const [paidBy, setPaidBy] = useState<string>('');
+  const [paidByUserIdStr, setPaidByUserIdStr] = useState<string>('');
   const [amount, setAmount] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const firstRef = useRef<HTMLInputElement | HTMLSelectElement | null>(null);
+
+  const namesByUid = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const f of founders) map.set(f.id, f.name);
+    return map;
+  }, [founders]);
 
   const totalVnd = useMemo(() => {
     let s = 0;
@@ -71,7 +78,7 @@ export default function WithdrawalLedger({ rows, founders, canAdd, canDelete, on
   function openAddRow() {
     if (!canAdd) return;
     setDate(todayVN());
-    setPaidBy('');
+    setPaidByUserIdStr('');
     setAmount('');
     setDescription('');
     setError(null);
@@ -86,11 +93,14 @@ export default function WithdrawalLedger({ rows, founders, canAdd, canDelete, on
   async function submitAddRow() {
     setError(null);
     if (!date) { setError('Ngày bắt buộc'); return; }
-    if (!paidBy) { setError('Chọn Người rút'); return; }
+    const uid = Number(paidByUserIdStr);
+    if (!Number.isFinite(uid) || uid <= 0) { setError('Chọn Người rút'); return; }
     const amountN = Number(String(amount).replace(/[,\s]/g, ''));
     if (!(amountN > 0)) { setError('Số tiền phải > 0'); return; }
     if (!description.trim()) { setError('Lý do rút bắt buộc'); return; }
 
+    // K4c · V3b · đường ghi MỚI luôn set paidByUserId. paidBy giữ text (fallback dòng cũ).
+    const paidByName = namesByUid.get(uid) ?? '';
     setBusy(true);
     try {
       const res = await fetch('/api/treasury/expense', {
@@ -98,14 +108,15 @@ export default function WithdrawalLedger({ rows, founders, canAdd, canDelete, on
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           date, amount: amountN, currency: 'VND', category: 'Rút quỹ',
-          description, paidBy, note: null,
+          description, paidBy: paidByName, paidByUserId: uid,
+          isPersonalAdvance: false, note: null,
         }),
       });
       const j = await res.json();
       if (!j.ok) { setError(j.error || 'Lỗi'); return; }
       onChange([j.row as WithdrawalRow, ...rows]);
       setAmount('');
-      setPaidBy('');
+      setPaidByUserIdStr('');
       setDescription('');
       queueMicrotask(() => firstRef.current?.focus());
     } catch (e) {
@@ -181,14 +192,14 @@ export default function WithdrawalLedger({ rows, founders, canAdd, canDelete, on
                 </td>
                 <td>
                   <select
-                    value={paidBy}
-                    onChange={(e) => setPaidBy(e.target.value)}
+                    value={paidByUserIdStr}
+                    onChange={(e) => setPaidByUserIdStr(e.target.value)}
                     className="lp-input w-full"
                     disabled={busy || noFounders}
                   >
                     <option value="">— Chọn —</option>
                     {founders.map((f) => (
-                      <option key={f.id} value={f.name}>{f.name}</option>
+                      <option key={f.id} value={f.id}>{f.name}</option>
                     ))}
                   </select>
                 </td>
@@ -216,11 +227,23 @@ export default function WithdrawalLedger({ rows, founders, canAdd, canDelete, on
                 </td>
                 <td>
                   <div className="th-ledger-actions">
-                    <button type="button" className="th-btn-mini th-btn-primary" onClick={submitAddRow} disabled={busy}>
-                      {busy ? '…' : 'Lưu (Enter)'}
+                    <button
+                      type="button"
+                      className="th-btn-mini th-btn-primary"
+                      onClick={submitAddRow}
+                      disabled={busy}
+                      title="Ctrl+Enter để lưu"
+                    >
+                      {busy ? '…' : 'Lưu'}
                     </button>
-                    <button type="button" className="th-btn-mini" onClick={cancelAddRow} disabled={busy}>
-                      Huỷ (Esc)
+                    <button
+                      type="button"
+                      className="th-btn-mini"
+                      onClick={cancelAddRow}
+                      disabled={busy}
+                      title="Esc để huỷ"
+                    >
+                      Huỷ
                     </button>
                   </div>
                 </td>
@@ -240,29 +263,35 @@ export default function WithdrawalLedger({ rows, founders, canAdd, canDelete, on
                 return (
                   <tr key={r.id} className="th-ledger-confirm-row">
                     <td colSpan={5}>
-                      <span className="th-ledger-confirm-msg">Xoá dòng này? ({r.date} · {r.paidBy} · {fmtVnd(r.amount)})</span>
-                      <div className="th-ledger-actions">
-                        <button
-                          type="button"
-                          className="th-btn-mini th-btn-danger"
-                          onClick={() => performDelete(r.id)}
-                          disabled={isDeleting}
-                        >{isDeleting ? '…' : 'Xoá'}</button>
-                        <button
-                          type="button"
-                          className="th-btn-mini"
-                          onClick={del.cancel}
-                          disabled={isDeleting}
-                        >Huỷ</button>
+                      <div className="th-ledger-confirm-inner">
+                        <span className="th-ledger-confirm-msg">Xoá dòng này? ({r.date} · {r.paidByUserId != null ? (namesByUid.get(r.paidByUserId) ?? `#${r.paidByUserId}`) : r.paidBy} · {fmtVnd(r.amount)})</span>
+                        <div className="th-ledger-actions">
+                          <button
+                            type="button"
+                            className="th-btn-mini th-btn-danger"
+                            onClick={() => performDelete(r.id)}
+                            disabled={isDeleting}
+                          >{isDeleting ? '…' : 'Xoá'}</button>
+                          <button
+                            type="button"
+                            className="th-btn-mini"
+                            onClick={del.cancel}
+                            disabled={isDeleting}
+                          >Huỷ</button>
+                        </div>
                       </div>
                     </td>
                   </tr>
                 );
               }
+              // V3b · ưu tiên đọc id — text chỉ là fallback dòng cũ.
+              const payerDisplay = r.paidByUserId != null
+                ? (namesByUid.get(r.paidByUserId) ?? `người dùng đã xoá (#${r.paidByUserId})`)
+                : (r.paidBy || '—');
               return (
                 <tr key={r.id}>
                   <td>{r.date ? String(r.date).slice(0, 10) : ''}</td>
-                  <td>{r.paidBy || '—'}</td>
+                  <td>{payerDisplay}</td>
                   <td style={{ textAlign: 'right' }}>{fmtVnd(r.amount)}</td>
                   <td>{r.description || ''}</td>
                   <td>

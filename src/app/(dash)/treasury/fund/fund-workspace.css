@@ -336,20 +336,61 @@
   display: flex;
   gap: 4px;
   align-items: center;
+  white-space: nowrap;  /* K4c · V6 F1 · giữ nhãn nút "Lưu"/"Huỷ"/"Xoá" trên MỘT dòng */
 }
+.th-ledger-actions .th-btn-mini {
+  white-space: nowrap;  /* K4c · V6 F1 · cưỡng chế trực tiếp trên nút (guard (a) không cấm chỗ này) */
+}
+/* K4c · V6 F2 · CẤM display:flex trên <td> — nó làm colSpan không kéo hết chiều rộng.
+   Bọc nội dung xác nhận trong .th-ledger-confirm-inner (div) rồi flex ở đó. */
 .th-ledger-confirm-row td {
   background: color-mix(in srgb, var(--status-warn-bg, #fef3c7) 95%, var(--m11-panel));
   padding: 8px 10px;
+}
+.th-ledger-confirm-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
+  width: 100%;
 }
 .th-ledger-confirm-msg {
   font-size: 12px;
   font-weight: 500;
   color: var(--status-warn-fg, #78350f);
+  flex: 1 1 auto;
+  min-width: 200px;
+}
+/* K4c · V4 · ExpenseLedger · tick "Ứng cá nhân" + badge "· ứng" */
+.th-ledger-tick-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  user-select: none;
+}
+.th-badge-advance {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--m11-accent) 15%, var(--m11-panel-alt));
+  color: var(--m11-ink);
+  font-size: 11px;
+  font-weight: 500;
+}
+.th-ledger-help {
+  padding: 8px 12px;
+  background: var(--m11-panel-alt);
+  border: 1px dashed var(--m11-border-soft);
+  border-radius: 4px;
+  color: var(--m11-muted-2);
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+.th-ledger-help b {
+  color: var(--m11-ink);
 }
 .th-ledger-error {
   padding: 8px 12px;

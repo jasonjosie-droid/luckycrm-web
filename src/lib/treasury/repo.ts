@@ -121,6 +121,8 @@ export const expenseRepo = {
         amountUsd,
         rateUsd: input.rateUsd ?? null,
         paidBy: input.paidBy,
+        paidByUserId: input.paidByUserId ?? null,
+        isPersonalAdvance: input.isPersonalAdvance ?? false,
         affiliateOfferId: input.affiliateOfferId ?? null,
         note: input.note ?? null,
         createdById: input.createdById ?? null,

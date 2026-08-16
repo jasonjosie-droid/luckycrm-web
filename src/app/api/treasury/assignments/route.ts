@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
+import { requireTreasuryRead } from '@/lib/rbac-gate';
 import { assignmentRepo } from '@/lib/treasury';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { visibleEmployeesFilter } from '@/lib/access';
@@ -9,6 +10,9 @@ export const runtime = 'nodejs';
 
 export async function GET(req: Request) {
   const session = await requireSession();
+  // K4c · D118 · sàn ĐỌC sổ quỹ = LEADER+.
+  const gate = await requireTreasuryRead(session);
+  if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: 403 });
   const url = new URL(req.url);
   // audit-wave-1 F-13: scope CardAssignment via card.workspaceId.
   const ws = await scopeWorkspaceId(session);

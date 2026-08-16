@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireSession } from '@/lib/auth';
-import { requireTreasuryWrite } from '@/lib/rbac-gate';
+import { requireTreasuryWrite, requireTreasuryRead } from '@/lib/rbac-gate';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { topupRepo } from '@/lib/treasury';
 import { TOPUP_STATUSES } from '@/lib/context-library';
@@ -28,6 +28,9 @@ async function loadAccountTypes(workspaceId: number | null): Promise<Set<string>
 
 export async function GET(req: Request) {
   const session = await requireSession();
+  // K4c · D118 · sàn ĐỌC sổ quỹ = LEADER+.
+  const gate = await requireTreasuryRead(session);
+  if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: 403 });
   const url = new URL(req.url);
   const ws = await scopeWorkspaceId(session);
   const rows = await topupRepo.list({

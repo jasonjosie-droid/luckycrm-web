@@ -1,10 +1,11 @@
 'use client';
 
-// K4b · Tầng 1 · "Quỹ & Người" — 5 cột giá trị · HAI khái niệm TÁCH BẠCH (D116).
+// K4b · Tầng 1 · "Quỹ & Người" — 6 cột giá trị · HAI khái niệm TÁCH BẠCH (D116).
 //
 // K4 (D69 · D114f) đã có `sumHoldingsByUser` → Quỹ Giữ. K4b thêm
 // `sumStillHoldingByUser` → thêm cột `Đã rút` + `Còn giữ` mà KHÔNG đè Quỹ Giữ.
-//   Quỹ Giữ(X) = Σ FundContribution + Σ ProfitSplit(toCapital=true)   ← D69 · D114f
+// K4c (D117) thêm vế `Σ Expense(isPersonalAdvance)` vào Quỹ Giữ + cột con "Ứng CN".
+//   Quỹ Giữ(X) = Σ FundContribution + Σ ProfitSplit(toCapital) + Σ Expense(isPersonalAdvance) ← D69 · D114f · D117
 //   Đã rút(X)  = Σ Expense(cat='Rút quỹ' · paidBy khớp X)             ← D115(1)
 //   Còn giữ(X) = Quỹ Giữ − Đã rút                                     ← D116 (mới)
 //
@@ -15,13 +16,14 @@
 
 import { useMemo } from 'react';
 import { sumStillHoldingByUser } from '@/lib/treasury/fund-still-holding.mjs';
-import type { ContributionRow, ProfitSplitRow, WithdrawalRow } from '@/lib/treasury';
+import type { ContributionRow, ProfitSplitRow, WithdrawalRow, PersonalAdvanceRow } from '@/lib/treasury';
 import type { FounderOption } from '../_client/ContributionLedger';
 
 type Props = {
   contributions: ContributionRow[];
   profitSplits: ProfitSplitRow[];
   withdrawals: WithdrawalRow[];
+  personalAdvances: PersonalAdvanceRow[];    // K4c · D117
   founders: FounderOption[];
 };
 
@@ -35,11 +37,11 @@ function fmtSigned(v: number): string {
   return rounded < 0 ? `−${s.replace('₫', '')} ₫` : s;
 }
 
-export default function HoldingsPanel({ contributions, profitSplits, withdrawals, founders }: Props) {
+export default function HoldingsPanel({ contributions, profitSplits, withdrawals, personalAdvances, founders }: Props) {
   const { rows, nonVndByCurrency, nonVndWithdrawnByCurrency, totals } = useMemo(() => {
     const founderRefs = founders.map((f) => ({ id: f.id, name: f.name }));
     const { byUser, nonVndByCurrency, nonVndWithdrawnByCurrency } = sumStillHoldingByUser({
-      contributions, profitSplits, withdrawals, founders: founderRefs,
+      contributions, profitSplits, personalAdvances, withdrawals, founders: founderRefs,
     });
 
     const seen = new Set<number | null>();
@@ -48,9 +50,10 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
       name: string;
       contribVnd: number;
       profitVnd: number;
-      quyGiuVnd: number;   // D69 · D114f — NGUYÊN VẸN
+      advanceVnd: number;   // K4c · D117 — MỚI
+      quyGiuVnd: number;    // D69 · D114f — NGUYÊN VẸN (nay gồm advanceVnd · D117)
       withdrawnVnd: number;
-      conGiuVnd: number;   // D116 — MỚI (Quỹ Giữ − Đã rút)
+      conGiuVnd: number;    // D116 — MỚI (Quỹ Giữ − Đã rút)
     }> = [];
 
     for (const f of founders) {
@@ -61,6 +64,7 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
         name: f.name,
         contribVnd: b?.contributionsVnd ?? 0,
         profitVnd: b?.profitCapitalVnd ?? 0,
+        advanceVnd: b?.personalAdvanceVnd ?? 0,
         quyGiuVnd: b?.quyGiuVnd ?? 0,
         withdrawnVnd: b?.withdrawnVnd ?? 0,
         conGiuVnd: b?.conGiuVnd ?? 0,
@@ -74,6 +78,7 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
         name: label,
         contribVnd: b.contributionsVnd,
         profitVnd: b.profitCapitalVnd,
+        advanceVnd: b.personalAdvanceVnd,
         quyGiuVnd: b.quyGiuVnd,
         withdrawnVnd: b.withdrawnVnd,
         conGiuVnd: b.conGiuVnd,
@@ -84,23 +89,25 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
       (acc, r) => ({
         contribVnd: acc.contribVnd + r.contribVnd,
         profitVnd: acc.profitVnd + r.profitVnd,
+        advanceVnd: acc.advanceVnd + r.advanceVnd,
         quyGiuVnd: acc.quyGiuVnd + r.quyGiuVnd,
         withdrawnVnd: acc.withdrawnVnd + r.withdrawnVnd,
         conGiuVnd: acc.conGiuVnd + r.conGiuVnd,
       }),
-      { contribVnd: 0, profitVnd: 0, quyGiuVnd: 0, withdrawnVnd: 0, conGiuVnd: 0 },
+      { contribVnd: 0, profitVnd: 0, advanceVnd: 0, quyGiuVnd: 0, withdrawnVnd: 0, conGiuVnd: 0 },
     );
 
     return { rows: list, nonVndByCurrency, nonVndWithdrawnByCurrency, totals };
-  }, [contributions, profitSplits, withdrawals, founders]);
+  }, [contributions, profitSplits, personalAdvances, withdrawals, founders]);
 
   return (
     <div className="th-holdings">
       <div className="th-holdings-help">
-        <b>Hai khái niệm TÁCH BẠCH (D116):</b>
-        <span> · <b>Quỹ Giữ</b> = Σ Góp + Σ Lãi (tick vốn góp) · <b>D69</b> — chỉ CỘNG</span>
-        <span> · <b>Còn giữ</b> = Quỹ Giữ − Đã rút · <b>D116</b> — khái niệm MỚI</span>
-        <span> · Người chưa góp chưa rút ⇒ <b>0</b> (không âm)</span>
+        <b>Ba nguồn CỘNG vào Quỹ Giữ (D69 · D114f · D117):</b>
+        <span> · <b>Đã góp</b> tiền mặt vào quỹ</span>
+        <span> · <b>Lãi vào vốn</b> (D72 tick từng lần)</span>
+        <span> · <b>Ứng CN</b> = chi cá nhân tick "Ứng cá nhân" (D117 · MỚI)</span>
+        <span> · <b>Còn giữ</b> = Quỹ Giữ − Đã rút (D116 · MỚI)</span>
         <span className="th-holdings-help-warn"> · KHÁC ô cùng tên trong Google Sheet (sheet tính công nợ tương đối, sai — D69 · RULE-4)</span>
       </div>
 
@@ -111,6 +118,7 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
               <th style={{ minWidth: 140 }}>Người</th>
               <th style={{ minWidth: 120, textAlign: 'right' }}>Đã Góp</th>
               <th style={{ minWidth: 120, textAlign: 'right' }}>Lãi vào vốn</th>
+              <th style={{ minWidth: 120, textAlign: 'right' }} title="D117 · chi cá nhân tick Ứng cá nhân — suy vào Quỹ Giữ">Ứng CN (D117)</th>
               <th style={{ minWidth: 140, textAlign: 'right', background: 'var(--m11-panel-alt)' }}>Quỹ Giữ (D69)</th>
               <th style={{ minWidth: 120, textAlign: 'right' }}>Đã rút</th>
               <th style={{ minWidth: 140, textAlign: 'right', background: 'var(--m11-panel-alt)' }}>Còn giữ (D116)</th>
@@ -120,6 +128,7 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
               <th>Tổng</th>
               <th style={{ textAlign: 'right' }}>{fmtVnd(totals.contribVnd)}</th>
               <th style={{ textAlign: 'right' }}>{fmtVnd(totals.profitVnd)}</th>
+              <th style={{ textAlign: 'right' }}>{fmtVnd(totals.advanceVnd)}</th>
               <th style={{ textAlign: 'right', fontWeight: 700 }}>{fmtVnd(totals.quyGiuVnd)}</th>
               <th style={{ textAlign: 'right' }}>{fmtVnd(totals.withdrawnVnd)}</th>
               <th style={{ textAlign: 'right', fontWeight: 700 }}>{fmtSigned(totals.conGiuVnd)}</th>
@@ -128,15 +137,16 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={6} className="th-ledger-empty">
+                <td colSpan={7} className="th-ledger-empty">
                   Chưa có FOUNDER nào trong workspace này (D114d).
                 </td>
               </tr>
             ) : rows.map((r) => (
               <tr key={String(r.userId)}>
                 <td>{r.name}</td>
-                <td style={{ textAlign: 'right' }}>{fmtVnd(r.contribVnd)}</td>
-                <td style={{ textAlign: 'right' }}>{fmtVnd(r.profitVnd)}</td>
+                <td style={{ textAlign: 'right' }} title="D69 · Đã góp tiền mặt vào quỹ">{fmtVnd(r.contribVnd)}</td>
+                <td style={{ textAlign: 'right' }} title="D72 · Lãi tick vào vốn góp">{fmtVnd(r.profitVnd)}</td>
+                <td style={{ textAlign: 'right' }} title="D117 · Chi cá nhân tick Ứng cá nhân — suy vào Quỹ Giữ">{fmtVnd(r.advanceVnd)}</td>
                 <td style={{ textAlign: 'right', fontWeight: 600 }}>{fmtVnd(r.quyGiuVnd)}</td>
                 <td style={{ textAlign: 'right' }}>{fmtVnd(r.withdrawnVnd)}</td>
                 <td style={{ textAlign: 'right', fontWeight: 700 }}>{fmtSigned(r.conGiuVnd)}</td>

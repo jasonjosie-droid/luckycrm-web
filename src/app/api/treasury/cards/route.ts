@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireSession, hasWsRole } from '@/lib/auth';
+import { requireTreasuryRead } from '@/lib/rbac-gate';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { cardRepo } from '@/lib/treasury';
 import { PrepaidCard, CARD_STATUSES } from '@/lib/context-library';
@@ -8,6 +9,9 @@ export const runtime = 'nodejs';
 
 export async function GET(req: Request) {
   const session = await requireSession();
+  // K4c · D118 · sàn ĐỌC sổ quỹ = LEADER+.
+  const gate = await requireTreasuryRead(session);
+  if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: 403 });
   const url = new URL(req.url);
   const rows = await cardRepo.list({
     workspaceId: await scopeWorkspaceId(session),

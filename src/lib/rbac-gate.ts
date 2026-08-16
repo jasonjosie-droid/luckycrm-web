@@ -48,3 +48,31 @@ export async function requireTreasuryWrite(
   if (!allowed) return { allowed: false, error: `${TREASURY_WRITE_MIN}+ required to write treasury (D92a)` };
   return { allowed: true };
 }
+
+// ─── K4c · D118 · Sàn quyền ĐỌC sổ quỹ khai MỘT chỗ (song sinh với write) ─
+//
+// Bối cảnh: D92 đã đóng lỗ "trang gác, API không gác" ở vế GHI. Không ai soi vế
+// ĐỌC. Đo 17/08: 6 GET treasury (fund · topup · expense · summary · assignments ·
+// cards) chỉ có requireSession() ⇒ trong cùng nhóm, bậc thấp gọi thẳng endpoint
+// là đọc được sổ quỹ dù không mở được trang. Cách ly nhóm vẫn nguyên (fail-safe
+// -1), lỗ nằm trong-nhóm không rò chéo.
+//
+// Sàn = LEADER (bằng đúng bậc của trang tiêu thụ dữ liệu: /treasury/fund +
+// /revenue-expense, cả hai LEADER+ từ K1). Khai MỘT tên việc, cửa chỉ nói "tôi
+// cần quyền đó" — K6 đổi nguồn từ hằng sang Permission table, call-site KHÔNG
+// phải sửa lần hai (khuôn D92a).
+//
+// 🟥 CẤM san phẳng nhân danh "nhất quán":
+//   - profit-split GIỮ FOUNDER+ (D40 · D85 · chia lãi = định giá & phân phối tiền)
+//   - expense POST GIỮ nguyên (STAFF + treasury.expense.create · audit-wave-2 F-16)
+// D118 CHỈ chạm vế ĐỌC.
+
+const TREASURY_READ_MIN: Role = 'LEADER';    // D118 — K6 sẽ đổi nguồn sang Permission table
+
+export async function requireTreasuryRead(
+  session: Session,
+): Promise<{ allowed: true } | { allowed: false; error: string }> {
+  const { allowed } = await evaluateWsRole(session, TREASURY_READ_MIN);
+  if (!allowed) return { allowed: false, error: `${TREASURY_READ_MIN}+ required to read treasury (D118)` };
+  return { allowed: true };
+}

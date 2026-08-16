@@ -28,7 +28,7 @@ import './entities/affiliate-offer.entity';
 
 export { AiKey, AiKeyEntity } from './entities/ai-key.entity';
 export { FundContribution, FundContributionEntity } from './entities/fund-contribution.entity';
-export { Expense, ExpenseEntity, EXPENSE_CATEGORIES } from './entities/expense.entity';
+export { Expense, ExpenseEntity } from './entities/expense.entity';
 export { CampaignTopup, CampaignTopupEntity, TOPUP_STATUSES } from './entities/campaign-topup.entity';
 export { PrepaidCard, PrepaidCardEntity, CARD_STATUSES } from './entities/prepaid-card.entity';
 export { CardAssignment, CardAssignmentEntity } from './entities/card-assignment.entity';

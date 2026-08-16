@@ -224,11 +224,23 @@ export default function ContributionLedger({ rows, founders, canAdd, canDelete, 
                 </td>
                 <td>
                   <div className="th-ledger-actions">
-                    <button type="button" className="th-btn-mini th-btn-primary" onClick={submitAddRow} disabled={busy}>
-                      {busy ? '…' : 'Lưu (Enter)'}
+                    <button
+                      type="button"
+                      className="th-btn-mini th-btn-primary"
+                      onClick={submitAddRow}
+                      disabled={busy}
+                      title="Ctrl+Enter để lưu"
+                    >
+                      {busy ? '…' : 'Lưu'}
                     </button>
-                    <button type="button" className="th-btn-mini" onClick={cancelAddRow} disabled={busy}>
-                      Huỷ (Esc)
+                    <button
+                      type="button"
+                      className="th-btn-mini"
+                      onClick={cancelAddRow}
+                      disabled={busy}
+                      title="Esc để huỷ"
+                    >
+                      Huỷ
                     </button>
                   </div>
                 </td>
@@ -248,20 +260,22 @@ export default function ContributionLedger({ rows, founders, canAdd, canDelete, 
                 return (
                   <tr key={r.id} className="th-ledger-confirm-row">
                     <td colSpan={5}>
-                      <span className="th-ledger-confirm-msg">Xoá dòng này? ({r.date} · {fmtVnd(r.amount)})</span>
-                      <div className="th-ledger-actions">
-                        <button
-                          type="button"
-                          className="th-btn-mini th-btn-danger"
-                          onClick={() => performDelete(r.id)}
-                          disabled={isDeleting}
-                        >{isDeleting ? '…' : 'Xoá'}</button>
-                        <button
-                          type="button"
-                          className="th-btn-mini"
-                          onClick={del.cancel}
-                          disabled={isDeleting}
-                        >Huỷ</button>
+                      <div className="th-ledger-confirm-inner">
+                        <span className="th-ledger-confirm-msg">Xoá dòng này? ({r.date} · {fmtVnd(r.amount)})</span>
+                        <div className="th-ledger-actions">
+                          <button
+                            type="button"
+                            className="th-btn-mini th-btn-danger"
+                            onClick={() => performDelete(r.id)}
+                            disabled={isDeleting}
+                          >{isDeleting ? '…' : 'Xoá'}</button>
+                          <button
+                            type="button"
+                            className="th-btn-mini"
+                            onClick={del.cancel}
+                            disabled={isDeleting}
+                          >Huỷ</button>
+                        </div>
                       </div>
                     </td>
                   </tr>

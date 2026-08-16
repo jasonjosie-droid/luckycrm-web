@@ -13,10 +13,19 @@ export type ProfitSplitRow = {
   toCapital: boolean;
 };
 
+// K4c · D117 · chiều thứ ba của dòng tiền.
+export type PersonalAdvanceRow = {
+  paidByUserId: number | null;
+  amount: string | number;
+  currency?: string;
+  isPersonalAdvance?: boolean;
+};
+
 export type HoldingBreakdown = {
   vnd: number;
   contributionsVnd: number;
   profitCapitalVnd: number;
+  personalAdvanceVnd: number;
 };
 
 export type HoldingsResult = {
@@ -27,9 +36,10 @@ export type HoldingsResult = {
 export function sumHoldingsByUser(input?: {
   contributions?: ContributionRow[];
   profitSplits?: ProfitSplitRow[];
+  personalAdvances?: PersonalAdvanceRow[];
 }): HoldingsResult;
 
 export function holdingVndForUser(
-  input: { contributions: ContributionRow[]; profitSplits: ProfitSplitRow[] },
+  input: { contributions: ContributionRow[]; profitSplits: ProfitSplitRow[]; personalAdvances?: PersonalAdvanceRow[] },
   userId: number | null,
 ): number;

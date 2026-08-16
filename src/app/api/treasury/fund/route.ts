@@ -9,7 +9,7 @@
 
 import { NextResponse } from 'next/server';
 import { requireSession, hasAtLeast, type Role } from '@/lib/auth';
-import { requireTreasuryWrite } from '@/lib/rbac-gate';
+import { requireTreasuryWrite, requireTreasuryRead } from '@/lib/rbac-gate';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { fundRepo } from '@/lib/treasury';
 import { positiveAmount } from '@/lib/money-safety';
@@ -21,6 +21,9 @@ const CONTRIB_MIN: Role = 'FOUNDER'; // D114 · người góp phải là FOUNDER
 
 export async function GET(req: Request) {
   const session = await requireSession();
+  // K4c · D118 · sàn ĐỌC sổ quỹ = LEADER+ (khai một chỗ ở rbac-gate.ts).
+  const gate = await requireTreasuryRead(session);
+  if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: 403 });
   const url = new URL(req.url);
   const contribParam = url.searchParams.get('contributorUserId');
   const contributorUserId = contribParam ? Number(contribParam) : undefined;

@@ -24,6 +24,7 @@ import HoldingsPanel from './_components/HoldingsPanel';
 import ProfitSplitPanel, { type ProfitSplitRow } from './_components/ProfitSplitPanel';
 import ContributionLedger, { type ContributionRow, type FounderOption } from './_client/ContributionLedger';
 import WithdrawalLedger, { type WithdrawalRow } from './_client/WithdrawalLedger';
+import ExpenseLedger, { type ExpenseRow } from './_client/ExpenseLedger';
 
 // K3a-v2 · 5 vế đợt nạp — giữ hình dạng cũ cho Tầng 3
 type Topup = {
@@ -68,6 +69,7 @@ type Props = {
   initialContributions: ContributionRow[];
   initialTopups: Topup[];
   initialWithdrawals: WithdrawalRow[];
+  initialExpenses: ExpenseRow[];      // K4c · V4 · Expense(category ≠ 'Rút quỹ')
   initialSummary: Summary;
   initialRateMatrix: RateMatrixRow[];
   initialProfitSplits: ProfitSplitRow[];
@@ -75,6 +77,7 @@ type Props = {
   canManageContrib: boolean;   // FOUNDER+ · gác ProfitSplit
   currencies: CurrencyOpt[];
   accountTypes: string[];
+  expenseCategories: string[]; // K4c · V4 · Taxonomy EXPENSE_CATEGORY
   affiliateOffers: OfferOpt[];
   canWrite: boolean;           // LEADER+ · TREASURY_WRITE (D92)
   currentUserId: number;       // K4b · D115c · localStorage key
@@ -99,6 +102,7 @@ export default function FundWorkspace({
   initialContributions,
   initialTopups,
   initialWithdrawals,
+  initialExpenses,
   initialSummary,
   initialRateMatrix,
   initialProfitSplits,
@@ -106,6 +110,7 @@ export default function FundWorkspace({
   canManageContrib,
   currencies,
   accountTypes,
+  expenseCategories,
   affiliateOffers,
   canWrite,
   currentUserId,
@@ -114,11 +119,12 @@ export default function FundWorkspace({
   const [contributions, setContributions] = useState(initialContributions);
   const [topups, setTopups] = useState(initialTopups);
   const [withdrawals, setWithdrawals] = useState<WithdrawalRow[]>(initialWithdrawals);
+  const [expenses, setExpenses] = useState<ExpenseRow[]>(initialExpenses);
   const [summary] = useState(initialSummary);
   const [rateMatrix] = useState(initialRateMatrix);
   const [profitSplits, setProfitSplits] = useState<ProfitSplitRow[]>(initialProfitSplits);
 
-  const [flowTab, setFlowTab] = useState<'contrib' | 'withdraw'>('contrib');
+  const [flowTab, setFlowTab] = useState<'contrib' | 'withdraw' | 'expense'>('contrib');
   const [showTopupForm, setShowTopupForm] = useState(false);
 
   const { collapsed, toggle, collapseAll, expandAll } = useCollapsedTiers(
@@ -128,10 +134,9 @@ export default function FundWorkspace({
   );
 
   // Tầng 0 KPI · "Còn giữ (của tôi)" = Quỹ Giữ(currentUser) − Đã rút(currentUser).
-  // Tính bằng cùng hàm thuần K4b — server không tính riêng cho user hiện tại.
+  // K4c · D117 · nay Quỹ Giữ cộng thêm Σ Expense(isPersonalAdvance, paidByUserId=me).
+  // KHÔNG dùng để hạch toán — chỉ hiện KPI. Bảng chi tiết ở Tầng 1.
   const conGiuOfMe = useMemo(() => {
-    // Client-side quick sum · match paidBy lỏng (case-insensitive + trim).
-    // KHÔNG dùng để hạch toán — chỉ hiện KPI. Bảng chi tiết ở Tầng 1.
     const meFounder = founders.find((f) => f.id === currentUserId);
     if (!meFounder) return null;
     const meContribVnd = contributions.reduce((s, c) => {
@@ -146,15 +151,27 @@ export default function FundWorkspace({
       const n = Number(p.amount);
       return Number.isFinite(n) ? s + n : s;
     }, 0);
+    const meAdvanceVnd = expenses.reduce((s, e) => {
+      if (!e.isPersonalAdvance) return s;
+      if (e.paidByUserId !== currentUserId) return s;
+      if ((e.currency || 'VND').toUpperCase() !== 'VND') return s;
+      const n = Number(e.amount);
+      return Number.isFinite(n) ? s + n : s;
+    }, 0);
+    // V3b · ưu tiên paidByUserId cho withdrawals; fallback nameKey cho dòng cũ.
     const nameKey = meFounder.name.trim().toLowerCase();
     const meWithdrawVnd = withdrawals.reduce((s, w) => {
       if ((w.currency || 'VND').toUpperCase() !== 'VND') return s;
-      if (String(w.paidBy || '').trim().toLowerCase() !== nameKey) return s;
+      const hasId = w.paidByUserId != null;
+      const matches = hasId
+        ? w.paidByUserId === currentUserId
+        : String(w.paidBy || '').trim().toLowerCase() === nameKey;
+      if (!matches) return s;
       const n = Number(w.amount);
       return Number.isFinite(n) ? s + n : s;
     }, 0);
-    return meContribVnd + meProfitVnd - meWithdrawVnd;
-  }, [contributions, profitSplits, withdrawals, founders, currentUserId]);
+    return meContribVnd + meProfitVnd + meAdvanceVnd - meWithdrawVnd;
+  }, [contributions, profitSplits, expenses, withdrawals, founders, currentUserId]);
 
   const totalWithdrawnVnd = useMemo(() => {
     let s = 0;
@@ -222,8 +239,15 @@ export default function FundWorkspace({
             amount: p.amount,
             toCapital: p.toCapital,
           }))}
+          personalAdvances={expenses.map((e) => ({
+            paidByUserId: e.paidByUserId,
+            amount: e.amount,
+            currency: e.currency,
+            isPersonalAdvance: e.isPersonalAdvance,
+          }))}
           withdrawals={withdrawals.map((w) => ({
             paidBy: w.paidBy,
+            paidByUserId: w.paidByUserId,
             amount: w.amount,
             currency: w.currency,
           }))}
@@ -242,7 +266,7 @@ export default function FundWorkspace({
         </div>
       </TierAccordion>
 
-      {/* Tầng 2 · Dòng tiền quỹ · 2 tab */}
+      {/* Tầng 2 · Dòng tiền quỹ · 3 tab (K4c · D117 thêm Chi phí) */}
       <TierAccordion tier={TIER_DEFS[2]} collapsed={collapsed[TIER_DEFS[2].id]} onToggle={toggle}>
         <div className="th-tabs" role="tablist" aria-label="Dòng tiền quỹ">
           <button
@@ -263,9 +287,19 @@ export default function FundWorkspace({
           >
             Rút tiền ({withdrawals.length})
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={flowTab === 'expense'}
+            className={`th-tab ${flowTab === 'expense' ? 'active' : ''}`}
+            onClick={() => setFlowTab('expense')}
+            title="D117 · chi phí thường + ứng cá nhân. Rút quỹ không hiện ở đây."
+          >
+            Chi phí ({expenses.length})
+          </button>
         </div>
 
-        {flowTab === 'contrib' ? (
+        {flowTab === 'contrib' && (
           <ContributionLedger
             rows={contributions}
             founders={founders}
@@ -273,7 +307,8 @@ export default function FundWorkspace({
             canDelete={canWrite}
             onChange={setContributions}
           />
-        ) : (
+        )}
+        {flowTab === 'withdraw' && (
           <WithdrawalLedger
             rows={withdrawals}
             founders={founders}
@@ -281,6 +316,23 @@ export default function FundWorkspace({
             canDelete={canWrite}
             onChange={setWithdrawals}
           />
+        )}
+        {flowTab === 'expense' && (
+          <>
+            <div className="th-ledger-help" title="D117d · MASTER giả định, có thể lật">
+              <b>?</b> Hoàn ứng cho ai đã ứng tiền cá nhân? ⇒ Ghi một dòng ở tab <b>Rút tiền</b>
+              (chọn đúng người). <i>Còn giữ</i> của người đó tự về 0; <i>Quỹ Giữ</i> không đổi.
+              Không dựng khái niệm "hoàn ứng" riêng.
+            </div>
+            <ExpenseLedger
+              rows={expenses}
+              categories={expenseCategories}
+              founders={founders}
+              canAdd={canWrite}
+              canDelete={canWrite}
+              onChange={setExpenses}
+            />
+          </>
         )}
       </TierAccordion>
 

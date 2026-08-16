@@ -1546,26 +1546,32 @@ model ProfitSplit {
 }
 
 model Expense {
-  id               Int             @id @default(autoincrement())
-  workspaceId      Int?
-  date             String // "YYYY-MM-DD"
-  category         String // "Nguyên liệu" | "Chi phí Ads" | "Chi phí khác" | "Commission" ...
-  description      String
-  amount           Decimal         @db.Decimal(18, 6)
-  currency         String          @default("VND")
-  amountUsd        Decimal?        @db.Decimal(18, 6) // derived at write-time via rateUsd
-  rateUsd          Decimal?        @db.Decimal(14, 8)
-  paidBy           String // "Quỹ CK" | "A. Châu" | "Khoa" | ... (mềm)
-  affiliateOfferId Int? // optional link nếu chi phí thuộc 1 project
-  affiliateOffer   AffiliateOffer? @relation(fields: [affiliateOfferId], references: [id])
-  note             String?
-  createdById      Int?
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
+  id                 Int             @id @default(autoincrement())
+  workspaceId        Int?
+  date               String // "YYYY-MM-DD"
+  category           String // Taxonomy kind='EXPENSE_CATEGORY' (K7a-v2)
+  description        String
+  amount             Decimal         @db.Decimal(18, 6)
+  currency           String          @default("VND")
+  amountUsd          Decimal?        @db.Decimal(18, 6) // derived at write-time via rateUsd
+  rateUsd            Decimal?        @db.Decimal(14, 8)
+  paidBy             String // legacy text mềm — dòng cũ đang dùng, D79 không backfill
+  // K4c · D117 · SOFT FK (không @relation — khuôn FundContribution.contributorUserId).
+  // Đường ghi MỚI luôn set paidByUserId; UI đọc id trước, rơi về paidBy khi null.
+  paidByUserId       Int?
+  // K4c · D117(a) · tick = tính Quỹ Giữ suy ra (KHÔNG đẻ FundContribution).
+  isPersonalAdvance  Boolean         @default(false)
+  affiliateOfferId   Int? // optional link nếu chi phí thuộc 1 project
+  affiliateOffer     AffiliateOffer? @relation(fields: [affiliateOfferId], references: [id])
+  note               String?
+  createdById        Int?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
 
   @@index([workspaceId, date])
   @@index([category])
   @@index([affiliateOfferId])
+  @@index([workspaceId, isPersonalAdvance])
 }
 
 // K3a-v2 · 5 vế đợt nạp (SHEET_ANALYSIS §1 + D86 + D88 + D89):

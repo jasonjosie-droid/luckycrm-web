@@ -14,11 +14,10 @@
 //     bất kỳ ai sửa "Còn giữ = ..." sẽ vô tình đổi luôn Quỹ Giữ (LUẬT MẸ).
 //   - K4 guard 28/28 vẫn giữ đúng; K4b thêm hàm mới ĐỨNG CẠNH.
 //
-// 🟥 Ánh xạ withdrawal → user qua TÊN (paidBy TEXT MỀM):
-//   Expense.paidBy trong schema là chuỗi tự do ("Quỹ CK" | "A. Châu" | "Khoa"...);
-//   thêm cột contributorUserId cho Expense = MIGRATION = DoD 15 chặn.
-//   Chấp nhận: nhập bằng form "+ Thêm" ở K4b LUÔN đặt paidBy = tên founder đã chọn
-//   ⇒ khớp exact. Dòng cũ có drift text ⇒ vào nhóm "unmatched" (uid=null).
+// 🟥 K4c · D117 GỠ CHẶN: Expense.paidByUserId (SOFT FK) nay có sẵn.
+//   Ưu tiên đọc paidByUserId (ĐỊNH ĐANH THẬT — đổi tên hiển thị không sai số).
+//   Fallback nameKey(paidBy) CHỈ khi paidByUserId = null (dòng cũ trước K4c).
+//   Dòng có CẢ HAI ⇒ paidByUserId THẮNG (bất biến V3b số 3).
 //   Non-VND withdrawal bỏ ngoài (không có tỷ giá thật cùng kỳ · §N6 · D30a).
 //
 // 🟥 Luật 8e: file này CẤM trùng tên gốc với `.ts` cùng thư mục. Kiểm:
@@ -28,7 +27,8 @@ import { sumHoldingsByUser } from './fund-holdings.mjs';
 
 /**
  * @typedef {Object} WithdrawalRow
- * @property {string} paidBy       tên founder (text mềm) · MUST match name để tính vào X
+ * @property {string} paidBy       tên founder (text mềm · legacy fallback)
+ * @property {number|null} [paidByUserId]  K4c · D117 · SOFT FK · ƯU TIÊN khi có
  * @property {string|number} amount  Decimal serialized
  * @property {string} [currency]   mặc định 'VND' · non-VND bỏ ngoài
  */
@@ -67,22 +67,24 @@ function nameKey(s) {
 }
 
 /**
- * Tính Còn giữ per người theo D116.
+ * Tính Còn giữ per người theo D116 · D117.
  *
  * @param {Object} input
  * @param {import('./fund-holdings.mjs').ContributionRow[]} [input.contributions]
  * @param {import('./fund-holdings.mjs').ProfitSplitRow[]} [input.profitSplits]
+ * @param {import('./fund-holdings.mjs').PersonalAdvanceRow[]} [input.personalAdvances]  K4c · D117 · Expense(isPersonalAdvance)
  * @param {WithdrawalRow[]} [input.withdrawals]  Expense category='Rút quỹ'
- * @param {FounderRef[]} [input.founders]        để ánh xạ paidBy → userId
+ * @param {FounderRef[]} [input.founders]        để ánh xạ paidBy → userId (fallback dòng cũ)
  * @returns {StillHoldingResult}
  */
 export function sumStillHoldingByUser({
   contributions = [],
   profitSplits = [],
+  personalAdvances = [],
   withdrawals = [],
   founders = [],
 } = {}) {
-  const { byUser: holdingsByUser, nonVndByCurrency } = sumHoldingsByUser({ contributions, profitSplits });
+  const { byUser: holdingsByUser, nonVndByCurrency } = sumHoldingsByUser({ contributions, profitSplits, personalAdvances });
 
   const idByName = new Map();
   for (const f of founders) idByName.set(nameKey(f.name), f.id);
@@ -100,7 +102,13 @@ export function sumStillHoldingByUser({
       nonVndWithdrawnByCurrency[currency] = (nonVndWithdrawnByCurrency[currency] || 0) + amount;
       continue;
     }
-    const uid = idByName.get(nameKey(w.paidBy)) ?? null;
+    // K4c · V3b · MỘT NGUỒN CHO "AI": paidByUserId thắng · tên chỉ là fallback dòng cũ.
+    let uid;
+    if (w.paidByUserId != null && Number.isFinite(Number(w.paidByUserId))) {
+      uid = Number(w.paidByUserId);
+    } else {
+      uid = idByName.get(nameKey(w.paidBy)) ?? null;
+    }
     withdrawnByUser.set(uid, (withdrawnByUser.get(uid) ?? 0) + amount);
   }
 
@@ -112,11 +120,12 @@ export function sumStillHoldingByUser({
   /** @type {Map<number|null, StillHoldingBreakdown>} */
   const byUser = new Map();
   for (const uid of allUserIds) {
-    const h = holdingsByUser.get(uid) ?? { vnd: 0, contributionsVnd: 0, profitCapitalVnd: 0 };
+    const h = holdingsByUser.get(uid) ?? { vnd: 0, contributionsVnd: 0, profitCapitalVnd: 0, personalAdvanceVnd: 0 };
     const wVnd = withdrawnByUser.get(uid) ?? 0;
     byUser.set(uid, {
       contributionsVnd: h.contributionsVnd,
       profitCapitalVnd: h.profitCapitalVnd,
+      personalAdvanceVnd: h.personalAdvanceVnd,
       quyGiuVnd: h.vnd,
       withdrawnVnd: wVnd,
       conGiuVnd: h.vnd - wVnd,

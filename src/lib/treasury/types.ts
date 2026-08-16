@@ -44,6 +44,10 @@ export type ExpenseInput = {
   amountUsd?: number | null;
   rateUsd?: number | null;
   paidBy: string;
+  // K4c · D117 · SOFT FK · đường ghi MỚI luôn set.
+  paidByUserId?: number | null;
+  // K4c · D117(a) · true ⇒ Quỹ Giữ SUY RA cộng khoản này (không đẻ FundContribution).
+  isPersonalAdvance?: boolean;
   affiliateOfferId?: number | null;
   note?: string | null;
   workspaceId?: number | null;

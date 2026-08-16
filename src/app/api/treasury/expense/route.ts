@@ -2,8 +2,9 @@ import { NextResponse } from 'next/server';
 import { requireSession, hasWsRole } from '@/lib/auth';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { checkFounderPowerApi } from '@/lib/founder-powers-server';
+import { requireTreasuryRead } from '@/lib/rbac-gate';
 import { expenseRepo } from '@/lib/treasury';
-import { EXPENSE_CATEGORIES } from '@/lib/context-library';
+import { prisma } from '@/lib/db';
 import { positiveAmount } from '@/lib/money-safety';
 import { invalidateDashboardBroad } from '@/lib/dashboard/cache-invalidator';
 
@@ -11,6 +12,9 @@ export const runtime = 'nodejs';
 
 export async function GET(req: Request) {
   const session = await requireSession();
+  // K4c · D118 · sàn ĐỌC sổ quỹ = LEADER+ (khai một chỗ, cấm gõ 'LEADER' ở đây).
+  const gate = await requireTreasuryRead(session);
+  if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: 403 });
   const url = new URL(req.url);
   const rows = await expenseRepo.list({
     workspaceId: await scopeWorkspaceId(session),
@@ -19,7 +23,7 @@ export async function GET(req: Request) {
     category: url.searchParams.get('category') || undefined,
     affiliateOfferId: url.searchParams.get('affiliateOfferId') ? Number(url.searchParams.get('affiliateOfferId')) : undefined,
   });
-  return NextResponse.json({ ok: true, rows, categories: EXPENSE_CATEGORIES });
+  return NextResponse.json({ ok: true, rows });
 }
 
 export async function POST(req: Request) {
@@ -42,6 +46,27 @@ export async function POST(req: Request) {
   if (body.amountUsd != null && amountUsd === null) return NextResponse.json({ ok: false, error: 'amountUsd must be a positive finite number' }, { status: 400 });
   const rateUsd = body.rateUsd != null ? positiveAmount(body.rateUsd) : null;
   if (body.rateUsd != null && rateUsd === null) return NextResponse.json({ ok: false, error: 'rateUsd must be a positive finite number' }, { status: 400 });
+  // K4c · D117 · SOFT FK paidByUserId (khuôn D114 · fund route).
+  const paidByUserId = body.paidByUserId != null ? Number(body.paidByUserId) : null;
+  const isPersonalAdvance = Boolean(body.isPersonalAdvance);
+  const writeWsId = await writeWorkspaceId(session);
+  if (isPersonalAdvance) {
+    // D117(a) · tick ⇒ khoản này SUY vào Quỹ Giữ của paidByUserId. Bắt buộc có id.
+    if (!Number.isFinite(paidByUserId) || paidByUserId == null) {
+      return NextResponse.json({ ok: false, error: 'paidByUserId required when isPersonalAdvance=true (D117)' }, { status: 400 });
+    }
+    // D116(b) · ô chọn ai ứng chỉ liệt kê FOUNDER+; server kiểm lại (D99 vế 1 · khuôn fund route).
+    if (writeWsId == null) {
+      return NextResponse.json({ ok: false, error: 'workspace required to record personal advance' }, { status: 400 });
+    }
+    const founderCheck = await prisma.membership.findFirst({
+      where: { workspaceId: writeWsId, userId: paidByUserId, role: 'FOUNDER' },
+      select: { userId: true },
+    });
+    if (!founderCheck) {
+      return NextResponse.json({ ok: false, error: 'paidByUserId must be FOUNDER+ of this workspace (D117 · D114)' }, { status: 400 });
+    }
+  }
   const created = await expenseRepo.create({
     date: String(body.date),
     category: String(body.category),
@@ -51,9 +76,11 @@ export async function POST(req: Request) {
     amountUsd,
     rateUsd,
     paidBy: String(body.paidBy),
+    paidByUserId,
+    isPersonalAdvance,
     affiliateOfferId: body.affiliateOfferId ? Number(body.affiliateOfferId) : null,
     note: body.note ? String(body.note) : null,
-    workspaceId: await writeWorkspaceId(session),
+    workspaceId: writeWsId,
     createdById: session.sub,
   });
   // Dashboard v1 patch P13 · new expense changes W13 chips + W5 netProfit.

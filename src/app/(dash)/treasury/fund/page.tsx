@@ -77,16 +77,33 @@ export default async function FundPage() {
     : [];
   const founderOptions = founders.map((m) => ({ id: m.user.id, name: m.user.name, email: m.user.email }));
 
-  const [contributions, topups, withdrawals, summary, rateMatrix, profitSplits, currencies, accountTypes, affiliateOffers] = await Promise.all([
+  // K4c · V4 · TÁCH TRUY VẤN: withdrawals (Rút quỹ) ↔ expenses (khác) — một dòng
+  // Expense xuất hiện ở đúng MỘT tab. Vế "Đã rút" trong HoldingsPanel giữ nguyên
+  // bộ lọc category='Rút quỹ' (bất biến K4b · guard (k)).
+  const [contributions, topups, withdrawals, expenses, summary, rateMatrix, profitSplits, currencies, accountTypes, expenseCategories, affiliateOffers] = await Promise.all([
     fundRepo.list({ workspaceId: ws }),
     topupRepo.list({ workspaceId: ws }),
     expenseRepo.list({ category: 'Rút quỹ', workspaceId: ws }),
+    prisma.expense.findMany({
+      where: {
+        ...(ws !== undefined ? { workspaceId: ws } : {}),
+        NOT: { category: 'Rút quỹ' },
+      },
+      orderBy: { date: 'desc' },
+    }),
     cashFlowSummary({ workspaceId: ws }),
     computeRateMatrix(ws ?? null, 6),
     writeWsId != null ? profitSplitRepo.list({ workspaceId: writeWsId }) : Promise.resolve([]),
     prisma.currency.findMany({ where: { active: true }, select: { id: true, code: true, name: true, decimals: true }, orderBy: [{ order: 'asc' }, { code: 'asc' }] }),
     prisma.taxonomy.findMany({
       where: { kind: 'ACCOUNT_TYPE', active: true, OR: [{ workspaceId: null }, ...(ws != null ? [{ workspaceId: ws }] : [])] },
+      select: { value: true },
+      orderBy: { order: 'asc' },
+    }),
+    // K4c · D118 ruling: danh mục khoản chi ĐỌC từ Taxonomy (K7a-v2 nạp seed).
+    // CẤM hằng danh sách trong code (V6c · guard (m)).
+    prisma.taxonomy.findMany({
+      where: { kind: 'EXPENSE_CATEGORY', active: true, OR: [{ workspaceId: null }, ...(ws != null ? [{ workspaceId: ws }] : [])] },
       select: { value: true },
       orderBy: { order: 'asc' },
     }),
@@ -106,11 +123,13 @@ export default async function FundPage() {
       initialContributions={serialize(contributions)}
       initialTopups={serialize(topups)}
       initialWithdrawals={serialize(withdrawals)}
+      initialExpenses={serialize(expenses)}
       initialSummary={JSON.parse(JSON.stringify(summary))}
       initialRateMatrix={rateMatrix}
       initialProfitSplits={serialize(profitSplits)}
       currencies={currencies}
       accountTypes={accountTypes.map((t) => t.value)}
+      expenseCategories={expenseCategories.map((t) => t.value)}
       affiliateOffers={affiliateOffers}
       founders={founderOptions}
       canWrite={canWrite}
