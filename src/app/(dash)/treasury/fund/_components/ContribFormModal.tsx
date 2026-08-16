@@ -1,14 +1,18 @@
 'use client';
 
-// K3a-v2-FIX-2 · V-F2-5 · D92b — Form góp quỹ modal, thay 4 hộp `prompt()` liên tiếp.
-// Trước: `FundWorkspace.addContribution()` hỏi 4 hộp prompt(): ngày · số tiền · người · ghi chú.
-// Jason: "rất bất tiện và trải nghiệm người dùng rất kém".
-// Sau: cùng khuôn biểu mẫu với TopupFormModal (V-F2-1) — mọi ô nhìn thấy cùng lúc, sửa được
-// trước khi gửi, kiểm tra tại chỗ. Hai luồng nhập trong CÙNG một trang phải cùng ngôn ngữ thị giác.
+// K4 · FUND v2 (D114 · 17/08) — Người Góp = TÀI KHOẢN THẬT, chỉ FOUNDER+.
+//
+// Trước K4: input text tự do "Jason" cứng mặc định (dòng 27 cũ) — một lỗi chính
+// tả đẻ ra một "người mới" (A. Châu / Châu / a chau → 3 số dư khác nhau).
+// Sau K4: <select> nạp từ FOUNDER+ workspace hiện tại (props · server đã kiểm).
+// KHÔNG mặc định người nào — bắt chọn (D114b · client đỡ ma sát, server là cổng).
 
 import { useState } from 'react';
 
+export type FounderOption = { id: number; name: string; email: string };
+
 type Props = {
+  founders: FounderOption[];
   onCreated: (row: unknown) => void;
   onClose: () => void;
 };
@@ -21,27 +25,32 @@ function todayVN(): string {
   return `${yyyy}-${mm}-${dd}`;
 }
 
-export default function ContribFormModal({ onCreated, onClose }: Props) {
+export default function ContribFormModal({ founders, onCreated, onClose }: Props) {
   const [date, setDate] = useState(todayVN());
   const [amount, setAmount] = useState('5000000');
-  const [contributor, setContributor] = useState('Jason');
+  // D114b: KHÔNG mặc định — bắt chọn. Client rỗng ⇒ nút Lưu disabled.
+  const [contributorUserId, setContributorUserId] = useState<string>('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const noFounders = founders.length < 1;
+  const insufficient = founders.length < 2; // D114d cảnh báo vận hành (Châu/Giang chưa có tài khoản)
 
   async function submit() {
     setError(null);
     if (!date) return setError('Ngày bắt buộc');
     const amountN = Number(amount);
     if (!(amountN > 0)) return setError('Số tiền phải > 0');
-    if (!contributor.trim()) return setError('Người góp bắt buộc');
+    const uid = Number(contributorUserId);
+    if (!Number.isFinite(uid) || uid <= 0) return setError('Chọn Người góp');
 
     setBusy(true);
     try {
       const res = await fetch('/api/treasury/fund', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ date, amount: amountN, currency: 'VND', contributor: contributor.trim(), note: note || null }),
+        body: JSON.stringify({ date, amount: amountN, currency: 'VND', contributorUserId: uid, note: note || null }),
       });
       const j = await res.json();
       if (!j.ok) { setError(j.error || 'Lỗi'); return; }
@@ -69,6 +78,17 @@ export default function ContribFormModal({ onCreated, onClose }: Props) {
           <h3 className="text-lg font-semibold">+ Góp Quỹ</h3>
         </div>
 
+        {noFounders && (
+          <div className="text-xs mb-3 p-2 rounded" style={{ background: 'var(--status-bad-bg, #f8d7da)', color: 'var(--status-bad-fg, #842029)' }}>
+            <b>CẢNH BÁO:</b> Workspace này CHƯA có tài khoản FOUNDER — tạo tài khoản ở /users, sau đó gán Membership.role=FOUNDER ở /workspaces (D114d).
+          </div>
+        )}
+        {!noFounders && insufficient && (
+          <div className="text-xs mb-3 p-2 rounded" style={{ background: 'var(--status-warn-bg, #fff3cd)', color: 'var(--status-warn-fg, #664d03)' }}>
+            <b>Chú ý:</b> Chỉ có {founders.length} tài khoản FOUNDER — Châu/Giang chưa có tài khoản thì không ghi được khoản góp của họ (D114d).
+          </div>
+        )}
+
         <div className="grid grid-cols-1 gap-3 mb-3">
           <div>
             <label className="text-xs muted block mb-1">Ngày *</label>
@@ -79,8 +99,18 @@ export default function ContribFormModal({ onCreated, onClose }: Props) {
             <input type="number" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} className="lp-input w-full" />
           </div>
           <div>
-            <label className="text-xs muted block mb-1">Người góp *</label>
-            <input type="text" value={contributor} onChange={(e) => setContributor(e.target.value)} className="lp-input w-full" />
+            <label className="text-xs muted block mb-1">Người góp * <span className="muted">(FOUNDER+ workspace này)</span></label>
+            <select
+              value={contributorUserId}
+              onChange={(e) => setContributorUserId(e.target.value)}
+              className="lp-input w-full"
+              disabled={noFounders}
+            >
+              <option value="">— Chọn người góp —</option>
+              {founders.map((f) => (
+                <option key={f.id} value={f.id}>{f.name} ({f.email})</option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="text-xs muted block mb-1">Ghi chú</label>
@@ -94,7 +124,7 @@ export default function ContribFormModal({ onCreated, onClose }: Props) {
 
         <div className="flex justify-end gap-2">
           <button className="lp-btn" onClick={onClose} disabled={busy}>Huỷ</button>
-          <button className="lp-btn lp-btn-primary" onClick={submit} disabled={busy}>
+          <button className="lp-btn lp-btn-primary" onClick={submit} disabled={busy || noFounders || !contributorUserId}>
             {busy ? '…' : 'Lưu góp quỹ'}
           </button>
         </div>

@@ -2,14 +2,19 @@
 // TOÀN qua nav, hit trực tiếp URL → 403 + audit + Telegram SECURITY). Biểu thức
 // gate import từ @/lib/rbac-gate — CẤM khai lại (RULE-3). CẤM dùng showMoney để
 // gate — che tiền ≠ chặn trang ([[feedback_role_borrowing_antipattern]]).
+//
+// K4 · FUND v2 (D114 · 17/08) · thêm 2 nguồn dữ liệu:
+//   - founders: FOUNDER+ của workspace hiện tại (Membership.role) → dropdown Người Góp.
+//   - profitSplits: chia lãi tháng × người (D38 · D72) → panel M10.
+// Cả hai đọc Ở MÁY CHỦ, pass qua props (không mở API mới cho client).
 
 import Link from 'next/link';
 import { Icon } from '@/components/shell/icons';
 import { requireSession, type Role } from '@/lib/auth';
 import { evaluateWsRole, requireTreasuryWrite } from '@/lib/rbac-gate';
 import { recordRoleEscalation } from '@/lib/access-alert';
-import { fundRepo, expenseRepo, topupRepo, cashFlowSummary, computeRateMatrix } from '@/lib/treasury';
-import { scopeWorkspaceId } from '@/lib/ws-scope';
+import { fundRepo, expenseRepo, topupRepo, profitSplitRepo, cashFlowSummary, computeRateMatrix } from '@/lib/treasury';
+import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { prisma } from '@/lib/db';
 import FundWorkspace from './FundWorkspace';
 
@@ -58,16 +63,43 @@ export default async function FundPage() {
   // ⇒ tài khoản FOUNDER thấy trang nhưng không có nút nào để nhập (4 nút ẩn + 2 nút khoá).
   const canWrite = (await requireTreasuryWrite(session)).allowed;
 
+  // K4 · FUND v2 (D114): FOUNDER+ có quyền ghi vốn góp / chia lãi ProfitSplit.
+  // Kiểm ở MÁY CHỦ trên Membership.role của workspace ghi (writeWorkspaceId), không đọc User.role.
+  const writeWsId = await writeWorkspaceId(session);
+  const founderMembership = session.isSystem
+    ? null
+    : await prisma.membership.findFirst({
+        where: { workspaceId: writeWsId, userId: session.sub },
+        select: { role: true },
+      });
+  const canManageContrib = session.isSystem || (founderMembership?.role === 'FOUNDER');
+
   // P-B.3 fix: EXPLICIT workspace filter (reliable, no ALS dependency). A regular
   // owner sees only their workspace; SYSTEM (undefined) sees all. This includes
   // the summary/"data tổng" via cashFlowSummary({ workspaceId }).
   const ws = await scopeWorkspaceId(session);
-  const [contributions, topups, withdrawals, summary, rateMatrix, currencies, accountTypes, affiliateOffers] = await Promise.all([
+  // K4 · V1: danh sách người góp = FOUNDER+ của workspace ghi hiện tại (D114 · D45).
+  //   - Nguồn RBAC = Membership.role (KHÔNG đọc User.role — nợ hai nguồn K6).
+  //   - workspaceId của dropdown lấy từ writeWsId (workspace mà row sẽ được gắn vào).
+  //   - Nếu writeWsId null ⇒ không có founder ⇒ dropdown rỗng ⇒ UI hiện cảnh báo.
+  const founders = writeWsId != null
+    ? await prisma.membership.findMany({
+        where: { workspaceId: writeWsId, role: 'FOUNDER' },
+        include: { user: { select: { id: true, name: true, email: true } } },
+        orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
+      })
+    : [];
+  const founderOptions = founders.map((m) => ({ id: m.user.id, name: m.user.name, email: m.user.email }));
+
+  const [contributions, topups, withdrawals, summary, rateMatrix, profitSplits, currencies, accountTypes, affiliateOffers] = await Promise.all([
     fundRepo.list({ workspaceId: ws }),
     topupRepo.list({ workspaceId: ws }),
     expenseRepo.list({ category: 'Rút quỹ', workspaceId: ws }),
     cashFlowSummary({ workspaceId: ws }),
     computeRateMatrix(ws ?? null, 6),   // K3a-v2 · V4 · GIÁ MUA per tháng × loạiTK × đơn vị
+    // K4 · V2: chia lãi tháng × người (D38 · D72). Chỉ đọc trong writeWsId (đã kiểm quyền).
+    // Nếu session không có writeWsId (SYSTEM view=all) → list rỗng để UI không lộ leak.
+    writeWsId != null ? profitSplitRepo.list({ workspaceId: writeWsId }) : Promise.resolve([]),
     // K3a-v2-FIX-2 · V-F2-1 · dropdown Currency (D89 · dùng chung toàn hệ, không scope ws)
     prisma.currency.findMany({ where: { active: true }, select: { id: true, code: true, name: true, decimals: true }, orderBy: [{ order: 'asc' }, { code: 'asc' }] }),
     // K3a-v2-FIX-2 · V-F2-1 · dropdown Loại TK (D90 · Taxonomy, global + per-ws)
@@ -95,10 +127,13 @@ export default async function FundPage() {
       initialWithdrawals={serialize(withdrawals)}
       initialSummary={JSON.parse(JSON.stringify(summary))}
       initialRateMatrix={rateMatrix}
+      initialProfitSplits={serialize(profitSplits)}
       currencies={currencies}
       accountTypes={accountTypes.map((t) => t.value)}
       affiliateOffers={affiliateOffers}
+      founders={founderOptions}
       canWrite={canWrite}
+      canManageContrib={canManageContrib}
     />
   );
 }

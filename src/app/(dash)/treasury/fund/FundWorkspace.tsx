@@ -7,17 +7,21 @@ import SortableTh from '@/components/table/SortableTh';
 import EditableCell from '@/components/table/EditableCell';
 // K3a-v2-FIX-2: 3 form modal + rate matrix zone (V-F2-1 · V-F2-5 · V-F2-2)
 import TopupFormModal from './_components/TopupFormModal';
-import ContribFormModal from './_components/ContribFormModal';
+import ContribFormModal, { type FounderOption } from './_components/ContribFormModal';
 import RateMatrixZone from './_components/RateMatrixZone';
+// K4 · FUND v2 (D69 · D38 · D72 · D114)
+import HoldingsPanel from './_components/HoldingsPanel';
+import ProfitSplitPanel, { type ProfitSplitRow } from './_components/ProfitSplitPanel';
 
 // -------------- Types --------------
 
+// K4 · FUND v2 (D114): contributor text → contributorUserId (soft FK).
 type Contribution = {
   id: number;
   date: string;
   amount: string;      // Decimal serialized as string
   currency: string;
-  contributor: string;
+  contributorUserId: number | null;
   rateUsd: string | null;
   note: string | null;
   workspaceId: number | null;
@@ -83,6 +87,11 @@ type Props = {
   initialWithdrawals: Withdrawal[];
   initialSummary: Summary;
   initialRateMatrix: RateMatrixRow[];
+  // K4 · FUND v2 · props mới
+  initialProfitSplits: ProfitSplitRow[];
+  founders: FounderOption[];
+  canManageContrib: boolean;   // FOUNDER+ — gác ProfitSplit + đủ điều kiện thêm khoản góp
+  //
   currencies: CurrencyOpt[];
   accountTypes: string[];
   affiliateOffers: OfferOpt[];
@@ -238,6 +247,9 @@ export default function FundWorkspace({
   initialWithdrawals,
   initialSummary,
   initialRateMatrix,
+  initialProfitSplits,
+  founders,
+  canManageContrib,
   currencies,
   accountTypes,
   affiliateOffers,
@@ -248,6 +260,9 @@ export default function FundWorkspace({
   const [withdrawals] = useState(initialWithdrawals);
   const [summary] = useState(initialSummary);
   const [rateMatrix] = useState(initialRateMatrix);
+  // K4 · FUND v2 · state cho ProfitSplit + Quỹ Giữ (D69 · D38 · D72).
+  // ProfitSplit thay đổi ⇒ HoldingsPanel tự tính lại qua sumHoldingsByUser.
+  const [profitSplits, setProfitSplits] = useState<ProfitSplitRow[]>(initialProfitSplits);
   const [saving, setSaving] = useState(false);
   // K3a-v2-FIX-2 · state cho 2 form modal (V-F2-1 · V-F2-5)
   const [showTopupForm, setShowTopupForm] = useState(false);
@@ -285,7 +300,15 @@ export default function FundWorkspace({
       getValue: (r) => Number(r.amount),
     },
     { label: 'Tiền tệ', sortId: 'currency', width: 80, render: (r) => <BadgeCell value={r.currency} />, getValue: (r) => r.currency },
-    { label: 'Người Góp', sortId: 'contributor', width: 120, render: (r) => <UserCell value={r.contributor} />, getValue: (r) => r.contributor },
+    // K4 · FUND v2 (D114): resolve tên qua props `founders` (server đã load Membership.role='FOUNDER').
+    // Fallback "người dùng đã xoá (#id)" để giữ hiển thị khi User bị xoá (soft FK, không cascade).
+    { label: 'Người Góp', sortId: 'contributorUserId', width: 140,
+      render: (r) => {
+        if (r.contributorUserId == null) return <span className="th-num zero">—</span>;
+        const f = founders.find((x) => x.id === r.contributorUserId);
+        return <UserCell value={f ? f.name : `người dùng đã xoá (#${r.contributorUserId})`} />;
+      },
+      getValue: (r) => r.contributorUserId },
     {
       label: 'Ghi chú', sortId: 'note', width: 140,
       render: (r) => (
@@ -299,7 +322,7 @@ export default function FundWorkspace({
       ),
       getValue: (r) => r.note,
     },
-  ], [canWrite]);
+  ], [canWrite, founders]);
 
   const contribSorted = useMemo(() => sortRows(contributions, contribCols, contribSort.sortKey, contribSort.sortDir), [contributions, contribCols, contribSort.sortKey, contribSort.sortDir]);
 
@@ -456,7 +479,10 @@ export default function FundWorkspace({
         <section className="th-zone th-zone-gop">
           <div className="th-panel">
             <div className="th-panel-title">
-              <span>Số Tiền Góp Quỹ <span className="th-panel-subtitle">Fund contributions</span></span>
+              <span>Số Tiền Góp Quỹ <span className="th-panel-subtitle">Fund contributions · D114 người góp = FOUNDER+ workspace</span></span>
+              {/* K4 · FUND v2 (D114): thêm khoản góp yêu cầu FOUNDER+ (server BẮT BUỘC kiểm contributorUserId).
+                  canWrite (LEADER+) đủ để MỞ nút (đỡ ma sát UI), server sẽ 400 nếu contributorUserId
+                  không phải FOUNDER+ workspace hiện tại — client chỉ đỡ ma sát, KHÔNG phải cổng. */}
               {canWrite && (
                 <div className="th-panel-actions">
                   <button className="th-btn-mini th-btn-primary" onClick={() => setShowContribForm(true)}>
@@ -584,6 +610,33 @@ export default function FundWorkspace({
 
         {/* Zone 6 · K3a-v2-FIX-2 · V-F2-2 · Rate Tháng ma trận đọc được */}
         <RateMatrixZone rateMatrix={rateMatrix} />
+
+        {/* K4 · FUND v2 · Zone 7 · Quỹ Giữ per người (D69 · D39 · D114f) */}
+        <section className="th-zone th-zone-holdings">
+          <HoldingsPanel
+            contributions={contributions.map((c) => ({
+              contributorUserId: c.contributorUserId,
+              amount: c.amount,
+              currency: c.currency,
+            }))}
+            profitSplits={profitSplits.map((p) => ({
+              contributorUserId: p.contributorUserId,
+              amount: p.amount,
+              toCapital: p.toCapital,
+            }))}
+            founders={founders}
+          />
+        </section>
+
+        {/* K4 · FUND v2 · Zone 8 · ProfitSplit ledger (D38 · D72) */}
+        <section className="th-zone th-zone-profit-split">
+          <ProfitSplitPanel
+            initialRows={profitSplits}
+            founders={founders}
+            canManage={canManageContrib}
+            onRowsChange={setProfitSplits}
+          />
+        </section>
       </div>
 
       {/* K3a-v2-FIX-2 · V-F2-1 + V-F2-5 · form modal (chỉ mount khi mở) */}
@@ -598,6 +651,7 @@ export default function FundWorkspace({
       )}
       {showContribForm && (
         <ContribFormModal
+          founders={founders}
           onCreated={onContribCreated}
           onClose={() => setShowContribForm(false)}
         />

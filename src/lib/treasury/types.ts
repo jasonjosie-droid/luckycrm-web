@@ -8,14 +8,30 @@ export type Money = {
   rateUsd?: number | null;
 };
 
+// K4 · FUND v2 (D114 · 17/08): bỏ contributor text tự do → contributorUserId (soft FK).
+// Server BẮT BUỘC kiểm contributorUserId đúng là FOUNDER+ của workspace đang đứng
+// (Membership.role='FOUNDER'). Xem /api/treasury/fund POST.
 export type FundContributionInput = {
   date: string;                    // "YYYY-MM-DD"
   amount: number;
   currency?: string;               // default 'VND'
-  contributor: string;
+  contributorUserId: number | null;
   rateUsd?: number | null;
   note?: string | null;
   workspaceId?: number | null;
+  createdById?: number | null;
+};
+
+// K4 · FUND v2 · M10 · ProfitSplit input (D38 · D72 · D114f · 17/08).
+// amount = VNĐ (Jason chốt PASS ACK 5.3 · không currencyId).
+// toCapital=true ⇒ suy ra vào Quỹ Giữ; toCapital=false ⇒ chia về túi, chưa góp.
+export type ProfitSplitInput = {
+  workspaceId: number;
+  month: string;                   // "YYYY-MM"
+  contributorUserId: number;
+  amount: number;                  // VNĐ
+  toCapital: boolean;
+  note?: string | null;
   createdById?: number | null;
 };
 

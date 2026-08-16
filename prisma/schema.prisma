@@ -1498,22 +1498,51 @@ model AiKeyUsage {
 //   PrepaidCard + CardAssignment ← Sheet 10 (PO) card registry + CK1-30 slots
 // Reference: [[project_ckteam_xlsx_workflow_v1]]
 
+// K4 · FUND v2 (D114 · 17/08): bỏ `contributor` text tự do (một lỗi chính tả
+// đẻ ra một "người mới"). Thay bằng `contributorUserId` — SOFT FK vào User,
+// KHÔNG @relation, KHÔNG FOREIGN KEY constraint (khuôn CommissionEntry.createdById:
+// "xoá User không cascade dòng tiền"). UI hiện "người dùng đã xoá (#id)" khi user null.
+// Ô chọn nạp từ Membership.role='FOUNDER' của workspace đang đứng (kiểm SERVER).
 model FundContribution {
-  id          Int             @id @default(autoincrement())
-  workspaceId Int?
-  date        String // "YYYY-MM-DD" — cast VN calendar day (not TZ-dependent)
-  amount      Decimal         @db.Decimal(18, 6)
-  currency    String          @default("VND")
-  contributor String // Free text: "A. Châu", "Khoa", ... (đủ mềm với CK Team dùng)
-  rateUsd     Decimal?        @db.Decimal(14, 8) // rate at time of contribution (historical snapshot)
-  note        String?
-  createdById Int?
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
-  topups      CampaignTopup[]
+  id                Int             @id @default(autoincrement())
+  workspaceId       Int?
+  date              String // "YYYY-MM-DD" — cast VN calendar day (not TZ-dependent)
+  amount            Decimal         @db.Decimal(18, 6)
+  currency          String          @default("VND")
+  // SOFT FK — see comment header. NULL cho phép (dòng seed / import history).
+  contributorUserId Int?
+  rateUsd           Decimal?        @db.Decimal(14, 8) // rate at time of contribution (historical snapshot)
+  note              String?
+  createdById       Int?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  topups            CampaignTopup[]
 
   @@index([workspaceId, date])
-  @@index([contributor])
+  @@index([workspaceId, contributorUserId])
+}
+
+// K4 · FUND v2 · M10 (D38 · D72 · D114f · 17/08): chia lãi THÁNG × NGƯỜI.
+//   - amount: VNĐ (Jason chốt PASS ACK 5.3 · 17/08) — KHÔNG currencyId.
+//     Ngoại tệ đã kết ở CommissionEntry/CampaignTopup TRƯỚC khi tới đây.
+//   - toCapital: tick TỪNG LẦN (D72). true ⇒ vào Quỹ Giữ per công thức SUY RA:
+//     Quỹ Giữ(X) = Σ FundContribution(X) + Σ ProfitSplit(X, toCapital=true)
+//   - contributorUserId: SOFT FK, không @relation (giữ lịch sử chia lãi kể cả
+//     khi User bị xoá).
+//   - workspaceId NOT NULL: RULE-2 · mọi bảng tiền mới BẮT BUỘC có workspaceId.
+model ProfitSplit {
+  id                Int      @id @default(autoincrement())
+  workspaceId       Int
+  month             String   @db.VarChar(7) // "YYYY-MM"
+  contributorUserId Int
+  amount            Decimal  @db.Decimal(18, 6) // VNĐ
+  toCapital         Boolean  @default(false)
+  note              String?
+  createdById       Int?
+  createdAt         DateTime @default(now())
+
+  @@index([workspaceId, contributorUserId])
+  @@index([workspaceId, month])
 }
 
 model Expense {

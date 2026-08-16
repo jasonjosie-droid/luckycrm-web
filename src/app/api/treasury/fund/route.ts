@@ -1,21 +1,34 @@
+// K4 · FUND v2 (D114 · D69 · D114f · 17/08) — API góp quỹ.
+//
+// D114: contributor bỏ hẳn (text tự do đẻ lỗi chính tả). Nhận contributorUserId
+// (soft FK), server BẮT BUỘC kiểm user đó là FOUNDER+ của workspace đang đứng
+// (Membership.role='FOUNDER'). Client chỉ đỡ ma sát, KHÔNG phải cổng (D99 vế 1).
+//
+// D45: đọc Membership.role qua workspaceId hiệu dụng — KHÔNG đọc User.role
+// (K6 đang nợ gộp hai nguồn). Nguồn RBAC = Membership.
+
 import { NextResponse } from 'next/server';
-import { requireSession } from '@/lib/auth';
+import { requireSession, hasAtLeast, type Role } from '@/lib/auth';
 import { requireTreasuryWrite } from '@/lib/rbac-gate';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { fundRepo } from '@/lib/treasury';
 import { positiveAmount } from '@/lib/money-safety';
+import { prisma } from '@/lib/db';
 
 export const runtime = 'nodejs';
+
+const CONTRIB_MIN: Role = 'FOUNDER'; // D114 · người góp phải là FOUNDER+ workspace hiện tại
 
 export async function GET(req: Request) {
   const session = await requireSession();
   const url = new URL(req.url);
-  // P-B.3 fix: explicit workspace filter (client workspaceId param dropped).
+  const contribParam = url.searchParams.get('contributorUserId');
+  const contributorUserId = contribParam ? Number(contribParam) : undefined;
   const rows = await fundRepo.list({
     workspaceId: await scopeWorkspaceId(session),
     dateFrom: url.searchParams.get('from') || undefined,
     dateTo: url.searchParams.get('to') || undefined,
-    contributor: url.searchParams.get('contributor') || undefined,
+    contributorUserId: Number.isFinite(contributorUserId) ? contributorUserId : undefined,
   });
   return NextResponse.json({ ok: true, rows });
 }
@@ -25,23 +38,38 @@ export async function POST(req: Request) {
   const gate = await requireTreasuryWrite(session);
   if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: 403 });
   const body = await req.json().catch(() => ({}));
-  if (!body?.date || body?.amount == null || !body?.contributor) {
-    return NextResponse.json({ ok: false, error: 'date + amount + contributor required' }, { status: 400 });
+
+  // Bắt buộc: date + amount + contributorUserId
+  const rawUid = body?.contributorUserId;
+  const contributorUserId = rawUid == null ? null : Number(rawUid);
+  if (!body?.date || body?.amount == null || contributorUserId == null || !Number.isFinite(contributorUserId)) {
+    return NextResponse.json({ ok: false, error: 'date + amount + contributorUserId required' }, { status: 400 });
   }
-  // H1 fix: reject negative/NaN/Infinity amounts. Negative contribution would
-  // invert the netBalance sign in treasury/service.cashFlowSummary.
+
   const amount = positiveAmount(body.amount);
   if (amount === null) return NextResponse.json({ ok: false, error: 'amount must be a positive finite number' }, { status: 400 });
   const rateUsd = body.rateUsd != null ? positiveAmount(body.rateUsd) : null;
   if (body.rateUsd != null && rateUsd === null) return NextResponse.json({ ok: false, error: 'rateUsd must be a positive finite number' }, { status: 400 });
+
+  // D114 · kiểm SERVER: contributorUserId phải là FOUNDER+ của workspace đang ghi.
+  const workspaceId = await writeWorkspaceId(session);
+  if (workspaceId == null) return NextResponse.json({ ok: false, error: 'workspace resolution failed' }, { status: 400 });
+  const membership = await prisma.membership.findFirst({
+    where: { workspaceId, userId: contributorUserId },
+    select: { role: true },
+  });
+  if (!membership || !hasAtLeast(membership.role, CONTRIB_MIN)) {
+    return NextResponse.json({ ok: false, error: 'contributor must be FOUNDER+ of this workspace (D114)' }, { status: 400 });
+  }
+
   const created = await fundRepo.create({
     date: String(body.date),
     amount,
     currency: body.currency ? String(body.currency) : undefined,
-    contributor: String(body.contributor),
+    contributorUserId,
     rateUsd,
     note: body.note ? String(body.note) : null,
-    workspaceId: await writeWorkspaceId(session),
+    workspaceId,
     createdById: session.sub,
   });
   return NextResponse.json({ ok: true, row: created });

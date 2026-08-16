@@ -5,6 +5,7 @@ import { prisma } from '@/lib/db';
 import { Encryptor } from '@/lib/context-library/encryptor';
 import type {
   FundContributionInput,
+  ProfitSplitInput,
   ExpenseInput,
   CampaignTopupInput,
   PrepaidCardInput,
@@ -12,15 +13,16 @@ import type {
 } from './types';
 
 // ─── FundContribution ─────────────────────────────────────────────────
+// K4 · FUND v2 (D114): filter theo contributorUserId (soft FK) — NULL cho phép.
 export const fundRepo = {
-  async list(opts: { workspaceId?: number | null; dateFrom?: string; dateTo?: string; contributor?: string } = {}) {
+  async list(opts: { workspaceId?: number | null; dateFrom?: string; dateTo?: string; contributorUserId?: number } = {}) {
     return prisma.fundContribution.findMany({
       where: {
         ...(opts.workspaceId !== undefined ? { workspaceId: opts.workspaceId } : {}),
         ...(opts.dateFrom || opts.dateTo ? {
           date: { ...(opts.dateFrom ? { gte: opts.dateFrom } : {}), ...(opts.dateTo ? { lte: opts.dateTo } : {}) },
         } : {}),
-        ...(opts.contributor ? { contributor: opts.contributor } : {}),
+        ...(opts.contributorUserId != null ? { contributorUserId: opts.contributorUserId } : {}),
       },
       orderBy: { date: 'desc' },
     });
@@ -32,7 +34,7 @@ export const fundRepo = {
         date: input.date,
         amount: input.amount,
         currency: input.currency ?? 'VND',
-        contributor: input.contributor,
+        contributorUserId: input.contributorUserId,
         rateUsd: input.rateUsd ?? null,
         note: input.note ?? null,
         createdById: input.createdById ?? null,
@@ -41,6 +43,53 @@ export const fundRepo = {
   },
   async findById(id: number) {
     return prisma.fundContribution.findUnique({ where: { id } });
+  },
+};
+
+// ─── ProfitSplit (M10 · K4 · D38 · D72 · D114f) ────────────────────────
+// Chia lãi THÁNG × NGƯỜI. amount = VNĐ (không currencyId · Jason chốt 17/08).
+// toCapital tick từng lần: true ⇒ suy vào Quỹ Giữ; false ⇒ chia về túi.
+// Quyền tạo/sửa gác ở API route (FOUNDER+ · cùng bậc D40 · D85).
+export const profitSplitRepo = {
+  async list(opts: { workspaceId: number; month?: string; contributorUserId?: number } ) {
+    return prisma.profitSplit.findMany({
+      where: {
+        workspaceId: opts.workspaceId,
+        ...(opts.month ? { month: opts.month } : {}),
+        ...(opts.contributorUserId != null ? { contributorUserId: opts.contributorUserId } : {}),
+      },
+      orderBy: [{ month: 'desc' }, { createdAt: 'desc' }],
+    });
+  },
+  async create(input: ProfitSplitInput) {
+    return prisma.profitSplit.create({
+      data: {
+        workspaceId: input.workspaceId,
+        month: input.month,
+        contributorUserId: input.contributorUserId,
+        amount: input.amount,
+        toCapital: input.toCapital,
+        note: input.note ?? null,
+        createdById: input.createdById ?? null,
+      },
+    });
+  },
+  async update(id: number, patch: Partial<Pick<ProfitSplitInput, 'amount' | 'toCapital' | 'month' | 'note'>>) {
+    return prisma.profitSplit.update({
+      where: { id },
+      data: {
+        ...(patch.amount != null ? { amount: patch.amount } : {}),
+        ...(patch.toCapital != null ? { toCapital: patch.toCapital } : {}),
+        ...(patch.month != null ? { month: patch.month } : {}),
+        ...(patch.note !== undefined ? { note: patch.note } : {}),
+      },
+    });
+  },
+  async remove(id: number) {
+    return prisma.profitSplit.delete({ where: { id } });
+  },
+  async findById(id: number) {
+    return prisma.profitSplit.findUnique({ where: { id } });
   },
 };
 

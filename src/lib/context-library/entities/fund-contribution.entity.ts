@@ -1,5 +1,6 @@
 // P6 Treasury — FundContribution entity.
 // Source: xlsx CK Team Sheet 1 (Tổng Quỹ) — Stt/Ngày Góp/Số Tiền/Người Góp/Ghi chú.
+// K4 · FUND v2 (D114): "Người góp" chuyển từ text tự do sang soft FK vào User.
 
 import { registry } from '../registry';
 import type { EntityDescriptor, FieldDescriptor } from '../types';
@@ -16,8 +17,9 @@ const fields: readonly FieldDescriptor[] = [
     storage: { boundary: 'lkcrm', typedColumn: 'amount' } },
   { key: 'currency', label: 'Tiền tệ', category: 'money', render: 'text', pii: 'none', encryption: 'none', nullable: false,
     storage: { boundary: 'lkcrm', typedColumn: 'currency' } },
-  { key: 'contributor', label: 'Người góp', category: 'identity', render: 'text', pii: 'personal', encryption: 'none', nullable: false,
-    storage: { boundary: 'lkcrm', typedColumn: 'contributor' } },
+  { key: 'contributorUserId', label: 'Người góp (User)', category: 'identity', render: 'number', pii: 'internal', encryption: 'none', nullable: true,
+    storage: { boundary: 'lkcrm', typedColumn: 'contributorUserId' },
+    hint: 'Soft FK vào User (không cascade khi xoá — giữ lịch sử tiền, D114)' },
   { key: 'rateUsd', label: 'Rate USD (snapshot)', category: 'money', render: 'number', pii: 'internal', encryption: 'none', nullable: true,
     storage: { boundary: 'lkcrm', typedColumn: 'rateUsd' } },
   { key: 'note', label: 'Ghi chú', category: 'meta', render: 'text', pii: 'internal', encryption: 'none', nullable: true,
@@ -30,7 +32,7 @@ export class FundContribution {
   get date(): string { return this.raw.date as string; }
   get amount(): number { return Number(this.raw.amount); }
   get currency(): string { return this.raw.currency as string; }
-  get contributor(): string { return this.raw.contributor as string; }
+  get contributorUserId(): number | null { return this.raw.contributorUserId == null ? null : Number(this.raw.contributorUserId); }
   get note(): string | null { return (this.raw.note as string) || null; }
 
   amountUsd(): number | null {
@@ -46,7 +48,7 @@ export class FundContribution {
       date: this.date,
       amount: this.amount,
       currency: this.currency,
-      contributor: this.contributor,
+      contributorUserId: this.contributorUserId,
       rateUsd: this.raw.rateUsd,
       note: this.note,
       amountUsdDerived: this.amountUsd(),
