@@ -26,18 +26,23 @@
  *   - Proto only:   "https://arcads.ai"                → "arcads.ai"
  *   - Có port:      "example.com:8080"                 → "example.com"
  *   - Có creds:     "user:pass@example.com/x"          → "example.com"
+ *   - Directional isolate (U+2066/U+2069, copy từ Google Sheets):
+ *                   "⁦https://scispace.com⁩" → "scispace.com"
  *
  * Return null cho: undefined, null, non-string, empty-after-trim.
  *
  * Cấm: bản thứ 2 với cùng chữ ký. Cấm inline. Cấm chép sang script khác.
- * Thêm 1 case mới ⇒ thêm ở đây + tests/cockpit-c-domain-normalize.test.mjs.
+ * Thêm 1 case mới ⇒ thêm ở đây + `tests/cockpit-c-formulas-mask.test.mjs` §5.
  *
  * @param {unknown} input
  * @returns {string | null}
  */
 export function normalizeDomain(input) {
   if (typeof input !== 'string') return null;
-  let s = input.trim().toLowerCase();
+  // K7e (D113c) — strip directional isolate chars (U+2066 LRI, U+2069 PDI).
+  // Sheets copy link chèn 2 ký tự vô hình quanh URL; không strip ⇒ regex scheme
+  // không match ⇒ lộ scheme vào tên domain.
+  let s = input.replace(/[⁦⁩]/g, '').trim().toLowerCase();
   if (!s) return null;
   // Strip protocol scheme (http://, https://, ftp://, ...)
   s = s.replace(/^[a-z][a-z0-9+.-]*:\/\//, '');

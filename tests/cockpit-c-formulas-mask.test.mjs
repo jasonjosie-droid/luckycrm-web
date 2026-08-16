@@ -571,6 +571,9 @@ const cases = [
   [undefined, null, 'undefined → null'],
   ['', null, 'empty → null'],
   ['  ', null, 'whitespace only → null'],
+  // K7e (D113c) — Sheets copy URL kèm directional isolate chars U+2066/U+2069.
+  ['⁦https://scispace.com⁩', 'scispace.com', 'strip U+2066/U+2069 (Sheets copy)'],
+  ['⁦https://www.watt-cycle.com/a?b=1⁩', 'watt-cycle.com', 'strip directional isolate + URL đầy đủ'],
 ];
 for (const [input, want, label] of cases) {
   eq(normalizeDomain(input), want, `§5 normalizeDomain('${input}') → '${want}' · ${label}`);

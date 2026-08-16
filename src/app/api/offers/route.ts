@@ -149,15 +149,44 @@ export async function POST(req: Request) {
     });
     return NextResponse.json({ ok: true, offer: created }, { status: 201 });
   } catch (err) {
-    // 🟥 P2002 detection — partial unique KHÔNG khai trong schema.prisma
-    // (Prisma không hỗ trợ partial/expression unique). Prisma ném
-    // PrismaClientKnownRequestError với code='P2002' nhưng meta.target CÓ THỂ RỖNG.
-    // ⇒ Bắt bất kỳ P2002 nào TRONG lúc create → tra hàng cha trùng theo
-    //    (workspaceId, LOWER(landingDomain)) → trả 409 kèm tên người đã tạo trước
-    //    (D7 UX yêu cầu).
+    // 🟥 P2002 detection — cả partial unique landingDomain (cockpit_a_project_schema)
+    // lẫn partial unique projectCode (K7e · 20260817010000). Cả 2 đều là raw SQL
+    // (Prisma không hỗ trợ partial/expression unique) — `meta.target` là tên index
+    // hoặc CÓ THỂ RỖNG.
+    //
+    // Chiến lược phân biệt:
+    //   1. Nếu client có gửi projectCode → tra UPPER match trong workspace trước;
+    //      trúng ⇒ 409 duplicate-projectCode.
+    //   2. Còn lại là landingDomain (partial unique cũ) ⇒ 409 duplicate-domain.
+    // (Không dựa vào `meta.target` vì Prisma raw partial unique không đảm bảo
+    //  trả tên index — chỉ dùng làm hint khi có.)
     const isP2002 = err instanceof Error
       && 'code' in err && (err as { code?: unknown }).code === 'P2002';
     if (isP2002) {
+      // Nhánh (1): trùng projectCode (chỉ tra khi client gửi code)
+      if (normalizedCode) {
+        const codeConflict = await prisma.affiliateOffer.findFirst({
+          where: {
+            workspaceId,
+            projectCode: { equals: normalizedCode, mode: 'insensitive' },
+          },
+          select: { id: true, offerName: true, projectCode: true },
+        });
+        if (codeConflict) {
+          return NextResponse.json(
+            {
+              ok: false,
+              error: 'duplicate-projectCode',
+              reason: 'duplicate',
+              conflict: codeConflict.projectCode,
+              conflictName: codeConflict.offerName,
+              existingId: codeConflict.id,
+            },
+            { status: 409 },
+          );
+        }
+      }
+      // Nhánh (2): trùng landingDomain (hành vi cũ)
       const existing = await prisma.affiliateOffer.findFirst({
         where: {
           workspaceId,

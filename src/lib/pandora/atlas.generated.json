@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-16T18:38:55+07:00",
-  "gitSha": "14a6b5e",
+  "generatedAt": "2026-08-16T18:55:07+07:00",
+  "gitSha": "ccda48d",
   "counts": {
     "pages": 74,
     "apiRoutes": 186,
@@ -1409,7 +1409,7 @@
     {
       "path": "/api/offers",
       "file": "src/app/api/offers/route.ts",
-      "hash": "64e9c908",
+      "hash": "694ff286",
       "methods": [
         "GET",
         "POST"
