@@ -14,6 +14,7 @@
 .bg-badge-info
 .bg-badge-warn
 .bg-black\/50
+.bg-data-neg
 .bg-gradient-to-br
 .bg-nav-active
 .bg-nav-active\/40
@@ -43,6 +44,7 @@
 .border-l-2
 .border-l-4
 .border-l-action-primary
+.border-primary
 .border-status-bad-line
 .border-status-good-line
 .border-status-info-line
@@ -207,6 +209,7 @@
 .mb-8
 .md\:border-b-0
 .md\:border-r
+.md\:col-span-1
 .md\:col-span-2
 .md\:col-span-3
 .md\:col-span-4
@@ -348,6 +351,7 @@
 .self-start
 .shadow-xl
 .sm\:grid-cols-2
+.space-y-0\.5 > :not([hidden]) ~ :not([hidden])
 .space-y-1 > :not([hidden]) ~ :not([hidden])
 .space-y-1\.5 > :not([hidden]) ~ :not([hidden])
 .space-y-2 > :not([hidden]) ~ :not([hidden])

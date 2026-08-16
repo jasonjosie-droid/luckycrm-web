@@ -58,6 +58,7 @@ const GROUPS: Array<{ title: string; cards: Card[] }> = [
     title: 'Tài nguyên chung',
     cards: [
       { href: '/settings/mail-resources', icon: 'mail', label: 'Mail Resources', description: 'Gmail + 2FA + label RBAC. Mọi role import được — view cascade upward theo dept.' },
+      { href: '/settings/catalog', icon: 'layers', label: 'Catalog · Danh mục', description: 'Danh sách lựa chọn dùng chung: Database (16 mục) · Đơn vị tiền · Chức vụ · Khoản chi', minRole: 'FOUNDER' },
     ],
   },
   {

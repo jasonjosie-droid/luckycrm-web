@@ -90,10 +90,12 @@ const founderOnlyHrefs = items
   .map((it) => it.href)
   .sort();
 
+// K7a-v2 (2026-08-16 · D101a): +/settings/catalog founderOnly ⇒ danh sách +1 = 8.
 const expectedFounderOnly = [
   '/api-keys',
   '/audit-log',
   '/security',
+  '/settings/catalog',
   '/settings/crawler-tokens',
   '/users',
   '/webhooks',
@@ -101,12 +103,12 @@ const expectedFounderOnly = [
 ].sort();
 
 assert(
-  founderOnlyHrefs.length === 7,
-  `nav-data.ts có ĐÚNG 7 mục founderOnly (thấy ${founderOnlyHrefs.length}: ${JSON.stringify(founderOnlyHrefs)})`,
+  founderOnlyHrefs.length === 8,
+  `nav-data.ts có ĐÚNG 8 mục founderOnly (thấy ${founderOnlyHrefs.length}: ${JSON.stringify(founderOnlyHrefs)})`,
 );
 assert(
   JSON.stringify(founderOnlyHrefs) === JSON.stringify(expectedFounderOnly),
-  `7 href founderOnly khớp danh sách chốt: ${JSON.stringify(expectedFounderOnly)}`,
+  `8 href founderOnly khớp danh sách chốt: ${JSON.stringify(expectedFounderOnly)}`,
 );
 
 // ─── (c) GATED_FEATURES = 6 · discovery-schedule trong GATED_HREFS ───────────

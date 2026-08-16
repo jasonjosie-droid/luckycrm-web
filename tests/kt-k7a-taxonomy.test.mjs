@@ -1,0 +1,503 @@
+// K7a-v2 · V9 · GUARD KHỐI · 9 nhóm + ≥7 test hành vi trên catalog-rules.mjs.
+//
+// Đọc source THẬT (readFileSync + regex + hàm thuần import). Guard tuyệt đối (luật 8c) —
+// không so HEAD~, không phụ thuộc git history. CI shallow-clone vẫn chạy.
+//
+// V9 (a) đếm INSERT ... VALUES trong migration SQL vs xlsx (dán vào assertion message).
+// V9 (e)+(i) neo CÔNG THỨC `9 + 1 + 2×(số nhánh NICHE_MAJOR active)`, KHÔNG neo hằng 16
+//         — thêm nhánh thứ tư qua CRUD ⇒ tự thành 18, guard vẫn XANH.
+// V9 (g) SQL ↔ ứng dụng cùng luật (feedback_sql_guard_index_same_law): COALESCE("parentValue", '').
+
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { resolve, join } from 'node:path';
+import {
+  PARENT_KIND,
+  REFERENCED_BY,
+  parentKindOf,
+  childKindsOf,
+  decideCreate,
+  decideRenameValue,
+  decideDelete,
+} from '../src/lib/taxonomy/catalog-rules.mjs';
+import {
+  SINGLE_LEVEL_KINDS,
+  BRANCHED_KINDS,
+  ACCOUNT_TYPE_ITEM,
+  buildDatabaseItems,
+} from '../src/lib/taxonomy/database-items.mjs';
+
+let pass = 0, fail = 0;
+const okLog = (m) => { console.log(`  ✓ ${m}`); pass++; };
+const badLog = (m) => { console.log(`  ✗ ${m}`); fail++; process.exitCode = 1; };
+
+const CWD = process.cwd();
+
+console.log('\n▶ K7a-v2 · V9 · guard khối (9 nhóm)');
+
+// ── Đọc migration SQL ────────────────────────────────────────────────────────
+const MIG_PATH = resolve(
+  CWD,
+  'prisma/migrations/20260816000000_kt_k7a_v2_taxonomy_seed_and_gate/migration.sql',
+);
+const MIG = readFileSync(MIG_PATH, 'utf8');
+
+// Parse INSERT tuples (NULL, 'KIND', 'value', <parent>, ...)
+// Cover both parentValue=NULL và parentValue='...'.
+const insertRe = /\(\s*NULL\s*,\s*'([A-Z_]+)'\s*,\s*'((?:[^']|'')*)'\s*,\s*(NULL|'((?:[^']|'')*)')\s*,/g;
+const seeded = []; // { kind, value, parentValue }
+for (const m of MIG.matchAll(insertRe)) {
+  const kind = m[1];
+  const value = m[2].replace(/''/g, "'");
+  const parentValue = m[3] === 'NULL' ? null : m[4].replace(/''/g, "'");
+  seeded.push({ kind, value, parentValue });
+}
+
+// ── (a) Số dòng seed theo (kind, parentValue) khớp xlsx đã đo ───────────────
+// Bảng chuẩn đọc từ xlsx CK Team NEWEST 1508.xlsx lúc cook (V1 · V2):
+const EXPECTED = /** @type {const} */ ({
+  'STAGE:':            7,
+  'NICHE_MAJOR:':      3,
+  'NICHE_MINOR:Vật Lý': 18,
+  'NICHE_MINOR:Số':    18,
+  'NICHE_MINOR:Tài Chính': 8,
+  'COMMISSION_TYPE:':  7,
+  'PAY_TERM:':         8,
+  'PPC_STATUS:':       5,
+  'NETWORK:':          16,
+  'CRITERIA:Vật Lý':   4,
+  'CRITERIA:Số':       5,
+  'CRITERIA:Tài Chính': 3,
+  'WALLET_TYPE:':      11,
+  'TOPUP_KIND:':       2,
+  'FUND_STATUS:':      2,
+  'EXPENSE_CATEGORY:': 5, // 5 nhãn phổ thông global (V7 bước 1)
+});
+const counts = {};
+for (const r of seeded) {
+  const k = `${r.kind}:${r.parentValue ?? ''}`;
+  counts[k] = (counts[k] || 0) + 1;
+}
+for (const [k, want] of Object.entries(EXPECTED)) {
+  const got = counts[k] || 0;
+  if (got !== want) {
+    badLog(`(a) count ${k} = ${got}, kỳ vọng ${want} (đo từ xlsx CK Team NEWEST 1508.xlsx)`);
+  }
+}
+if (fail === 0) okLog(`(a) 16 bộ (kind, parentValue) khớp xlsx (tổng ${seeded.length} dòng seed)`);
+
+// ── (b) 0 mồ côi: mọi parentValue trỏ tới value tồn tại trong kind cha ─────
+const valuesByKind = {};
+for (const r of seeded) {
+  (valuesByKind[r.kind] = valuesByKind[r.kind] || new Set()).add(r.value);
+}
+let orphanCount = 0;
+for (const r of seeded) {
+  if (r.parentValue == null) continue;
+  const parentKind = PARENT_KIND[r.kind];
+  if (!parentKind) {
+    badLog(`(b) row ${r.kind}='${r.value}' có parentValue mà PARENT_KIND không khai — sổ dữ liệu lệch migration`);
+    orphanCount++;
+    continue;
+  }
+  if (!valuesByKind[parentKind]?.has(r.parentValue)) {
+    badLog(`(b) MỒ CÔI: ${r.kind}='${r.value}' parentValue='${r.parentValue}' — không có trong ${parentKind}`);
+    orphanCount++;
+  }
+}
+if (orphanCount === 0) okLog('(b) 0 dòng mồ côi (mọi parentValue có cha tồn tại trong kind cha)');
+
+// ── (c) Không nạp 6 nhóm bị loại · không nạp lại ACCOUNT_TYPE ──────────────
+const FORBIDDEN_KINDS_IN_MIGRATION = [
+  // 8 cột sheet bị loại (D40·D51·D56·D58) — không được thành taxonomy kind:
+  'TRAFFIC', 'MIN_PAY', 'EMAIL', 'PASSWORD', 'KYC_PERSON',
+  'WALLET_ADDRESS', 'CURRENCY_KIND', 'TEAM_MEMBER',
+  'ACCOUNT_TYPE', // đã seed ở K3a — CẤM seed lại (feedback_data_gate_needs_a_writer + E4)
+];
+for (const k of FORBIDDEN_KINDS_IN_MIGRATION) {
+  if (valuesByKind[k]) {
+    badLog(`(c) kind '${k}' xuất hiện trong migration K7a-v2 — vi phạm ranh giới D98/D58/D56 hoặc trùng K3a`);
+  }
+}
+okLog('(c) 6 nhóm loại · ACCOUNT_TYPE không seed lại');
+
+// ── (d) 0 hằng danh sách GIÁ TRỊ trong src/ ────────────────────────────────
+// Lấy tập value đã seed, khẳng định không file src/ nào chứa ≥3 giá trị đó
+// trong CÙNG một mảng (`[...]`). Bỏ qua thư mục taxonomy — chứa PARENT_KIND
+// và REFERENCED_BY (từ vựng cấu trúc, không phải danh sách lựa chọn).
+const SRC_DIR = resolve(CWD, 'src');
+const EXEMPT_PATTERNS = [
+  'src/lib/taxonomy/',          // sổ dữ liệu chuẩn (PARENT_KIND/REFERENCED_BY)
+  'src/lib/pandora/',           // file sinh (atlas.generated.json — không tính)
+  'src/app/api/admin/taxonomy/',// route chỉ có tên KIND, không có danh sách value
+  // Va trùng ngữ nghĩa (khác lĩnh vực) — đã kiểm tay 16/08:
+  'src/app/(dash)/reports/ReportsClient.tsx',
+  // ↑ Daily/Weekly/Monthly là NHÃN TẦN SUẤT LỊCH BÁO CÁO (cronHint 'DAILY_SUMMARY' …),
+  //   không phải PAY_TERM affiliate — trùng chuỗi tiếng Anh, khác lĩnh vực.
+];
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const abs = join(dir, name);
+    const st = statSync(abs);
+    if (st.isDirectory()) {
+      // skip build artifacts
+      if (name === 'node_modules' || name === '.next') continue;
+      walk(abs, out);
+    } else if (/\.(ts|tsx|mts|mjs|js)$/.test(name)) {
+      out.push(abs);
+    }
+  }
+  return out;
+}
+
+function relPath(abs) {
+  return abs.replace(CWD + '\\', '').replace(CWD + '/', '').replace(/\\/g, '/');
+}
+
+const srcFiles = walk(SRC_DIR);
+const SEEDED_VALUES = seeded.map((r) => r.value);
+// Loại token quá thông dụng (VD 'Other', 'Trend', 'Traffic') để tránh false positive khi grep
+// riêng lẻ. Với luật ≥3 giá trị TRONG MỘT MẢNG thì bản thân đã tự lọc noise.
+const arrayRe = /\[[\s\S]{0,500}?\]/g;
+let hardcodeHits = 0;
+for (const f of srcFiles) {
+  const rel = relPath(f);
+  if (EXEMPT_PATTERNS.some((p) => rel.includes(p))) continue;
+  const src = readFileSync(f, 'utf8');
+  for (const arrMatch of src.matchAll(arrayRe)) {
+    const arr = arrMatch[0];
+    const hits = new Set();
+    for (const v of SEEDED_VALUES) {
+      // Chuỗi literal có dấu " ' " hoặc backtick
+      if (arr.includes(`'${v}'`) || arr.includes(`"${v}"`) || arr.includes(`\`${v}\``)) {
+        hits.add(v);
+      }
+      if (hits.size >= 3) break;
+    }
+    if (hits.size >= 3) {
+      badLog(`(d) file ${rel} có mảng chứa ${hits.size} giá trị đã seed [${[...hits].slice(0, 3).join(', ')}…] — chuyển thành đọc DB (E12a · luật 11)`);
+      hardcodeHits++;
+      break;
+    }
+  }
+}
+if (hardcodeHits === 0) okLog(`(d) 0 mảng cứng ≥3 giá trị đã seed trong ${srcFiles.length} file src/`);
+
+// ── (e) Màn chung /settings/catalog ─────────────────────────────────────────
+const CATALOG_DIR = resolve(CWD, 'src/app/(dash)/settings/catalog');
+const catalogPage    = readFileSync(join(CATALOG_DIR, 'page.tsx'), 'utf8');
+const catalogClient  = readFileSync(join(CATALOG_DIR, 'CatalogClient.tsx'), 'utf8');
+const catalogTabs    = readFileSync(join(CATALOG_DIR, 'tabs.ts'), 'utf8');
+const dbItems        = readFileSync(join(CATALOG_DIR, 'database-items.ts'), 'utf8');
+
+// e1) FOUNDER+ gác server
+if (!/hasWsRole\(session,\s*'FOUNDER'\)/.test(catalogPage)) badLog(`(e) /settings/catalog page.tsx phải gác FOUNDER+ ở server`);
+
+// e2) tabs.ts khai 4 tab dạng dữ liệu (id · label · scope · minRole)
+const tabIdMatches = [...catalogTabs.matchAll(/id:\s*'([^']+)'/g)].map((m) => m[1]);
+const expectedTabs = ['database', 'currencies', 'job-titles', 'expense-categories'];
+if (tabIdMatches.length !== 4 || expectedTabs.some((t) => !tabIdMatches.includes(t))) {
+  badLog(`(e) tabs.ts phải khai đủ 4 tab id [${expectedTabs.join(', ')}] — đo thấy [${tabIdMatches.join(', ')}]`);
+}
+for (const key of ['label:', 'scope:', 'minRole:']) {
+  if (!catalogTabs.includes(key)) badLog(`(e) tabs.ts thiếu trường '${key}' — tab phải khai dạng DỮ LIỆU (D102)`);
+}
+
+// e3) Nhãn phạm vi (D102): CatalogClient render scopeLabel
+if (!/scopeLabel\(/.test(catalogClient)) badLog(`(e) CatalogClient.tsx phải render scopeLabel(...) — nhãn phạm vi bắt buộc (D102)`);
+if (!/Phạm vi:/.test(catalogClient)) badLog(`(e) CatalogClient.tsx phải hiển thị label "Phạm vi:" trên mỗi tab`);
+
+// e4) SINGLE_LEVEL_KINDS phải có ĐÚNG 9 mục (F5 · ngưỡng khớp thông điệp).
+if (SINGLE_LEVEL_KINDS.length !== 9) {
+  badLog(`(e4) SINGLE_LEVEL_KINDS phải có ĐÚNG 9 mục, đọc từ database-items.mjs thấy ${SINGLE_LEVEL_KINDS.length}`);
+} else {
+  okLog(`(e4) SINGLE_LEVEL_KINDS = 9 mục`);
+}
+
+// e5) 🟥 ASSERTION THẬT trên buildDatabaseItems HÀNG THẬT (F3):
+//     buildDatabaseItems(<nhánh từ migration>).length === 9 + 1 + 2 × n.
+//     Đột biến F6.1 (`for (const b of [])`) ⇒ items thiếu 2n dòng ⇒ ĐỎ.
+const nicheMajors = seeded.filter((r) => r.kind === 'NICHE_MAJOR').map((r) => r.value);
+{
+  const items = buildDatabaseItems(nicheMajors);
+  const expected = 9 + 1 + 2 * nicheMajors.length;
+  if (items.length !== expected) {
+    badLog(`(e5) buildDatabaseItems(${nicheMajors.length} nhánh).length = ${items.length}, kỳ vọng 9+1+2×${nicheMajors.length} = ${expected}`);
+  } else {
+    okLog(`(e5) buildDatabaseItems(${nicheMajors.length} nhánh) = ${items.length} mục (công thức 9+1+2×n · không neo hằng)`);
+  }
+  // ÂM: id phải duy nhất
+  const ids = items.map((it) => it.id);
+  if (new Set(ids).size !== ids.length) {
+    badLog(`(e5) id trùng lặp trong buildDatabaseItems: [${ids.filter((v, i, a) => a.indexOf(v) !== i).join(', ')}]`);
+  }
+  // ÂM: mọi mục nhánh mang đúng parentValue
+  const branchedItems = items.filter((it) => it.parentValue != null);
+  const wantBranchedCount = 2 * nicheMajors.length;
+  if (branchedItems.length !== wantBranchedCount) {
+    badLog(`(e5) mục nhánh (parentValue != null) = ${branchedItems.length}, kỳ vọng 2×${nicheMajors.length} = ${wantBranchedCount}`);
+  }
+  for (const it of branchedItems) {
+    if (!nicheMajors.includes(it.parentValue)) {
+      badLog(`(e5) mục ${it.id} có parentValue='${it.parentValue}' không nằm trong NICHE_MAJOR seed`);
+    }
+  }
+}
+
+// F3 ÂM: page.tsx + DatabaseTab.tsx phải DÙNG buildDatabaseItems; không file nào trong catalog/
+// tự dựng mảng mục riêng.
+const dbTab = readFileSync(join(CATALOG_DIR, 'DatabaseTab.tsx'), 'utf8');
+if (!/buildDatabaseItems\s*\(/.test(catalogPage)) badLog(`(e5) page.tsx PHẢI gọi buildDatabaseItems(...) — không có`);
+if (!/DatabaseItem/.test(dbTab)) badLog(`(e5) DatabaseTab.tsx PHẢI dùng type DatabaseItem — không có`);
+// dbItems (database-items.ts) chỉ được re-export + activeNicheMajorsQuery — không dựng mảng mục
+if (/for\s*\(\s*const\s+\w+\s+of\s+SINGLE_LEVEL_KINDS/.test(dbItems)) {
+  badLog(`(e5) database-items.ts (adapter) không được có logic build — sổ + buildDatabaseItems nằm ở .mjs`);
+}
+
+// e6) 16 + 8 = 24 cột sheet (F4): LOADED dẫn từ EXPECTED (đã khoá ở a) trừ EXPENSE_CATEGORY,
+//     cộng ACCOUNT_TYPE = 16. 8 là hằng có tài liệu (Traffic·MinPay·Email·Password·KYC·
+//     WalletAddr·LoạiTiền·TeamXài). Chuỗi khoá: migration → (a) → EXPECTED → e6.
+const SHEET_COLUMNS = 24;
+const SKIPPED_COLUMNS = 8;
+const expectedKeysFromSheet = Object.keys(EXPECTED).filter((k) => !k.startsWith('EXPENSE_CATEGORY'));
+const LOADED_FROM_SHEET_PLUS_ACCOUNT_TYPE = expectedKeysFromSheet.length + 1; // +ACCOUNT_TYPE (K3a)
+if (LOADED_FROM_SHEET_PLUS_ACCOUNT_TYPE + SKIPPED_COLUMNS !== SHEET_COLUMNS) {
+  badLog(`(e6) ${LOADED_FROM_SHEET_PLUS_ACCOUNT_TYPE} nạp + ${SKIPPED_COLUMNS} loại = ${LOADED_FROM_SHEET_PLUS_ACCOUNT_TYPE + SKIPPED_COLUMNS} ≠ ${SHEET_COLUMNS} cột sheet — bảng EXPECTED lệch (thêm/bớt kind cần điều chỉnh SKIPPED_COLUMNS có tài liệu)`);
+} else {
+  okLog(`(e6) ${LOADED_FROM_SHEET_PLUS_ACCOUNT_TYPE} nạp (dẫn từ EXPECTED) + ${SKIPPED_COLUMNS} loại = 24 cột sheet Database (D101a)`);
+}
+
+// e7) ÂM: 2 route cũ đã xoá (D79)
+for (const p of [
+  'src/app/(dash)/settings/account-types/page.tsx',
+  'src/app/(dash)/settings/currencies/page.tsx',
+]) {
+  try {
+    statSync(resolve(CWD, p));
+    badLog(`(e) ${p} phải bị XOÁ (V5 · D79) — vẫn còn`);
+  } catch { /* mong đợi: không tồn tại */ }
+}
+
+// e8) ÂM: không thêm ô chọn "Nhánh" — nhánh sinh từ dữ liệu (E12a)
+for (const [fname, src] of [['catalog/DatabaseTab.tsx', readFileSync(join(CATALOG_DIR, 'DatabaseTab.tsx'), 'utf8')]]) {
+  if (/label:\s*'Nhánh'|placeholder.*Nhánh/i.test(src)) {
+    badLog(`(e) ${fname} không được có ô chọn 'Nhánh' — nhánh phải sinh từ NICHE_MAJOR active`);
+  }
+}
+
+// e9) ÂM: không tab nào rỗng/vô hiệu hoá (tab thứ 5 chưa dựng)
+if (tabIdMatches.length > 4) {
+  badLog(`(e) tabs.ts đang khai ${tabIdMatches.length} tab — tab thứ 5 (OAuth Sheet · khối S) chưa được cook`);
+}
+
+okLog(`(e) tablist 4 tab · nhãn phạm vi · dữ liệu-hoá · dọn 2 route cũ · không tab rỗng`);
+
+// ── (f) 3 cửa POST/PATCH/DELETE cùng gọi hàm quyết định chung ──────────────
+const ROUTE = readFileSync(resolve(CWD, 'src/app/api/admin/taxonomy/route.ts'), 'utf8');
+if (!/import\s*\{[^}]*decideCreate[^}]*\}\s*from\s*'@\/lib\/taxonomy\/catalog-rules\.mjs'/.test(ROUTE)) {
+  badLog(`(f) route.ts phải import { decideCreate, decideRenameValue, decideDelete } từ catalog-rules.mjs`);
+}
+for (const [fn, name] of [
+  ['POST', 'decideCreate'],
+  ['PATCH', 'decideRenameValue'],
+  ['DELETE', 'decideDelete'],
+]) {
+  const scope = ROUTE.match(new RegExp(`export\\s+async\\s+function\\s+${fn}[\\s\\S]*?(?=export\\s+async\\s+function|$)`));
+  if (!scope || !scope[0].includes(name)) {
+    badLog(`(f) route ${fn} phải gọi ${name}() từ catalog-rules.mjs`);
+  }
+}
+okLog('(f) 3 cửa POST/PATCH/DELETE đều gọi hàm quyết định chung');
+
+// ── (g) SQL ↔ ứng dụng cùng luật ────────────────────────────────────────────
+// Migration có COALESCE trong cả HAI unique index; index cũ đã DROP.
+if (!/DROP INDEX (IF EXISTS )?"Taxonomy_kind_value_global_key"/.test(MIG)) {
+  badLog(`(g) migration phải DROP "Taxonomy_kind_value_global_key" (index cũ K3a)`);
+}
+if (!/DROP INDEX (IF EXISTS )?"Taxonomy_workspaceId_kind_value_key"/.test(MIG)) {
+  badLog(`(g) migration phải DROP "Taxonomy_workspaceId_kind_value_key" (index cũ K3a)`);
+}
+// Strip SQL comments (`-- …` đến hết dòng) trước khi đếm — comment ≠ SQL thi hành.
+const MIG_NO_COMMENTS = MIG.split('\n').map((l) => l.replace(/--.*$/, '')).join('\n');
+const coalesceMatches = MIG_NO_COMMENTS.match(/COALESCE\("parentValue",\s*''\)/g) || [];
+if (coalesceMatches.length < 2) {
+  badLog(`(g) migration phải có COALESCE("parentValue", '') trong CẢ 2 unique index — đo ${coalesceMatches.length}`);
+} else {
+  okLog(`(g) SQL ↔ ứng dụng cùng luật (2 index COALESCE + 2 DROP index cũ)`);
+}
+
+// ── (h) 0 biểu thức phân quyền nào đọc jobTitle (D95) ──────────────────────
+let jobTitleGateHits = 0;
+for (const f of srcFiles) {
+  const src = readFileSync(f, 'utf8');
+  // Bắt biểu thức GÁC: hasAtLeast / hasWsRole / requireRole / assertCan* / gate* / .role === liền kề jobTitle
+  const gateAndJobTitle = /(hasAtLeast|hasWsRole|requireRole|assertCan\w*|gate\w*|role\s*===).{0,120}jobTitle/;
+  if (gateAndJobTitle.test(src)) {
+    badLog(`(h) ${relPath(f)} — biểu thức phân quyền đọc jobTitle (D95 CẤM suy quyền từ chức vụ)`);
+    jobTitleGateHits++;
+  }
+}
+if (jobTitleGateHits === 0) okLog(`(h) 0 biểu thức gác đọc jobTitle (D95)`);
+
+// ── (i) Danh sách NICHE_MAJOR không viết cứng ──────────────────────────────
+let brokenI = 0;
+for (const f of srcFiles) {
+  const rel = relPath(f);
+  if (EXEMPT_PATTERNS.some((p) => rel.includes(p))) continue;
+  const src = readFileSync(f, 'utf8');
+  // Đếm số giá trị NICHE_MAJOR xuất hiện trong file (không cần cùng một mảng — chặt hơn)
+  const hits = new Set();
+  for (const m of nicheMajors) {
+    if (src.includes(`'${m}'`) || src.includes(`"${m}"`) || src.includes(`\`${m}\``)) hits.add(m);
+  }
+  if (hits.size >= 2) {
+    badLog(`(i) ${rel} chứa ≥2 giá trị NICHE_MAJOR [${[...hits].join(', ')}] — phải đọc từ DB (E12a · luật 11)`);
+    brokenI++;
+  }
+}
+if (brokenI === 0) okLog(`(i) 0 file src/ chứa ≥2 giá trị NICHE_MAJOR (nhánh sinh từ DB)`);
+
+// ── TEST HÀNH VI trên catalog-rules.mjs thật (luật 8d) ──────────────────────
+console.log('\n▶ K7a-v2 · V9 · test hành vi (≥7 ca trên catalog-rules.mjs thật)');
+
+// H1: parentKindOf hoạt động
+if (parentKindOf('NICHE_MINOR') === 'NICHE_MAJOR' && parentKindOf('CRITERIA') === 'NICHE_MAJOR' && parentKindOf('STAGE') === null) {
+  okLog('H1: parentKindOf trả đúng cho NICHE_MINOR/CRITERIA/STAGE');
+} else {
+  badLog('H1: parentKindOf sai');
+}
+
+// H2: childKindsOf('NICHE_MAJOR') = [NICHE_MINOR, CRITERIA]
+const children = childKindsOf('NICHE_MAJOR').sort();
+if (children.length === 2 && children[0] === 'CRITERIA' && children[1] === 'NICHE_MINOR') {
+  okLog('H2: childKindsOf(NICHE_MAJOR) = [CRITERIA, NICHE_MINOR]');
+} else {
+  badLog(`H2: childKindsOf sai — got ${JSON.stringify(children)}`);
+}
+
+// H3: Tạo con KHÔNG CHA ⇒ từ chối
+const d3 = decideCreate({ kind: 'NICHE_MINOR', parentValue: null, parentExists: false, parentActive: false });
+if (!d3.ok && /parentValue required/.test(d3.reason)) {
+  okLog('H3: tạo con NICHE_MINOR không cha ⇒ từ chối');
+} else {
+  badLog(`H3: NICHE_MINOR không cha phải từ chối — got ${JSON.stringify(d3)}`);
+}
+
+// H4: Tạo với cha không tồn tại ⇒ từ chối
+const d4 = decideCreate({ kind: 'NICHE_MINOR', parentValue: 'X', parentExists: false, parentActive: false });
+if (!d4.ok && /not found/.test(d4.reason)) {
+  okLog('H4: cha không tồn tại ⇒ từ chối');
+} else {
+  badLog(`H4: sai — got ${JSON.stringify(d4)}`);
+}
+
+// H5: Tạo với cha active=false ⇒ từ chối
+const d5 = decideCreate({ kind: 'CRITERIA', parentValue: 'X', parentExists: true, parentActive: false });
+if (!d5.ok && /inactive/.test(d5.reason)) {
+  okLog('H5: cha inactive ⇒ từ chối');
+} else {
+  badLog(`H5: sai — got ${JSON.stringify(d5)}`);
+}
+
+// H6: Tạo với kind không có bậc cha mà truyền parentValue ⇒ từ chối
+const d6 = decideCreate({ kind: 'STAGE', parentValue: 'Something', parentExists: true, parentActive: true });
+if (!d6.ok && /not allowed/.test(d6.reason)) {
+  okLog('H6: STAGE truyền parentValue ⇒ từ chối');
+} else {
+  badLog(`H6: sai — got ${JSON.stringify(d6)}`);
+}
+
+// H7: Đổi tên value có tham chiếu byValue > 0 ⇒ từ chối
+const d7 = decideRenameValue({ kind: 'ACCOUNT_TYPE', isParent: false, refCount: 3, childCount: 0, changed: true });
+if (!d7.ok && /in use/.test(d7.reason) && d7.referencedBy === 3) {
+  okLog('H7: đổi tên value đang có 3 tham chiếu byValue ⇒ từ chối, referencedBy=3');
+} else {
+  badLog(`H7: sai — got ${JSON.stringify(d7)}`);
+}
+
+// H8: Đổi tên CHA có con ⇒ cho phép cascade
+const d8 = decideRenameValue({ kind: 'NICHE_MAJOR', isParent: true, refCount: 0, childCount: 4, changed: true });
+if (d8.ok && d8.cascade && d8.childCount === 4) {
+  okLog('H8: đổi tên NICHE_MAJOR có 4 con ⇒ cascade');
+} else {
+  badLog(`H8: sai — got ${JSON.stringify(d8)}`);
+}
+
+// H9: Xoá dòng có refCount > 0 ⇒ soft-delete
+const d9 = decideDelete({ refCount: 2, childCount: 0 });
+if (d9.ok && d9.softDelete === true && d9.referencedBy === 2) {
+  okLog('H9: xoá dòng có refCount=2 ⇒ soft-delete');
+} else {
+  badLog(`H9: sai — got ${JSON.stringify(d9)}`);
+}
+
+// H10: Xoá dòng sạch ⇒ hard-delete
+const d10 = decideDelete({ refCount: 0, childCount: 0 });
+if (d10.ok && d10.softDelete === false) {
+  okLog('H10: xoá dòng sạch ⇒ hard-delete');
+} else {
+  badLog(`H10: sai — got ${JSON.stringify(d10)}`);
+}
+
+// ── F2 · TEST HÀNH VI trên database-items.mjs thật (luật 8d) ────────────────
+console.log('\n▶ K7a-v2 · FIX-1 · F2 · test hành vi buildDatabaseItems (≥4 ca)');
+
+// D1: 3 nhánh ⇒ 16 mục
+{
+  const items = buildDatabaseItems(['B1', 'B2', 'B3']);
+  if (items.length === 16) okLog('D1: buildDatabaseItems(3 nhánh) = 16 mục');
+  else badLog(`D1: 3 nhánh phải cho 16 mục, got ${items.length}`);
+}
+
+// D2: 4 nhánh ⇒ 18 mục (chứng minh guard biết đo, không neo hằng)
+{
+  const items = buildDatabaseItems(['B1', 'B2', 'B3', 'B4']);
+  if (items.length === 18) okLog('D2: buildDatabaseItems(4 nhánh) = 18 mục — thêm nhánh không sửa code');
+  else badLog(`D2: 4 nhánh phải cho 18 mục, got ${items.length}`);
+}
+
+// D3: 0 nhánh ⇒ 10 mục (9 single + ACCOUNT_TYPE)
+{
+  const items = buildDatabaseItems([]);
+  if (items.length === 10) okLog('D3: buildDatabaseItems(0 nhánh) = 10 mục (9 single + ACCOUNT_TYPE)');
+  else badLog(`D3: 0 nhánh phải cho 10 mục, got ${items.length}`);
+}
+
+// D4: id duy nhất + mọi mục nhánh mang parentValue khớp input
+{
+  const items = buildDatabaseItems(['Alpha', 'Beta']);
+  const ids = items.map((it) => it.id);
+  const uniq = new Set(ids);
+  if (uniq.size !== ids.length) {
+    badLog(`D4: id trùng lặp: ${ids.filter((v, i, a) => a.indexOf(v) !== i)}`);
+  } else {
+    okLog(`D4: ${ids.length} id duy nhất`);
+  }
+  // Mỗi kind trong BRANCHED_KINDS phải sinh 1 mục per nhánh, parentValue khớp
+  for (const b of BRANCHED_KINDS) {
+    for (const branch of ['Alpha', 'Beta']) {
+      const it = items.find((i) => i.id === `${b.kind}::${branch}`);
+      if (!it) { badLog(`D4: thiếu mục ${b.kind}::${branch}`); continue; }
+      if (it.kind !== b.kind || it.parentValue !== branch) {
+        badLog(`D4: mục ${it.id} sai kind/parentValue: ${JSON.stringify(it)}`);
+      }
+    }
+  }
+  okLog(`D4: mọi mục nhánh mang đúng kind + parentValue`);
+  // ACCOUNT_TYPE luôn có mặt (mục cuối cùng theo design)
+  if (!items.find((it) => it.id === ACCOUNT_TYPE_ITEM.kind)) {
+    badLog(`D4: thiếu ACCOUNT_TYPE trong output`);
+  }
+}
+
+// ── Bất biến sổ dữ liệu: mọi kind trong REFERENCED_BY phải có `byValue: boolean` ──
+for (const [k, arr] of Object.entries(REFERENCED_BY)) {
+  for (const r of arr) {
+    if (typeof r.byValue !== 'boolean' || typeof r.model !== 'string' || typeof r.column !== 'string') {
+      badLog(`REFERENCED_BY[${k}] thiếu field: ${JSON.stringify(r)}`);
+    }
+  }
+}
+okLog(`REFERENCED_BY: ${Object.keys(REFERENCED_BY).length} kind với đủ field (model/column/byValue)`);
+
+console.log(`\n▶ TỔNG: ${pass} pass · ${fail} fail`);

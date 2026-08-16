@@ -320,11 +320,11 @@ assert(
   `(d2) systemOnly count = 6 (từ 7 baseline K1b · thấy ${systemOnlyCount})`,
 );
 
-// (d3) founderOnly count = 7 (từ 6 ở K1b)
+// (d3) founderOnly count = 8 (từ 6 ở K1b · +/audit-log K1c · +/settings/catalog K7a-v2)
 const founderOnlyCount = [...navCode.matchAll(/\bfounderOnly:\s*true\b/g)].length;
 assert(
-  founderOnlyCount === 7,
-  `(d3) founderOnly count = 7 (từ 6 baseline K1b · thấy ${founderOnlyCount})`,
+  founderOnlyCount === 8,
+  `(d3) founderOnly count = 8 (K1b 6 + K1c /audit-log + K7a-v2 /settings/catalog · thấy ${founderOnlyCount})`,
 );
 
 // ─── (e) ÂM · chống hồi quy D78: 6 mục kia vẫn systemOnly ────────────────────

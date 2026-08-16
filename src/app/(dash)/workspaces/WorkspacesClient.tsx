@@ -5,7 +5,14 @@ import { useRouter } from 'next/navigation';
 import { Icon } from '@/components/shell/icons';
 
 type Membership = { role: string; isDefault: boolean; workspace: { id: number; slug: string; name: string } };
-type Member = { id: number; role: string; canViewTeam: boolean; user: { id: number; email: string; name: string; role: string; status: string } };
+type Member = {
+  id: number;
+  role: string;
+  canViewTeam: boolean;
+  jobTitleId: number | null; // K7a-v2 · V6 (D100b) — chức vụ đọc từ Taxonomy kind='JOB_TITLE'
+  user: { id: number; email: string; name: string; role: string; status: string };
+};
+type JobTitle = { id: number; value: string; workspaceId: number | null };
 type Invite = {
   code: string; invitedRole: string; maxUses: number; usedCount: number;
   expiresAt: string; revokedAt: string | null; createdAt: string;
@@ -44,8 +51,18 @@ export default function WorkspacesClient({
   const [newlyCreatedToken, setNewlyCreatedToken] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ text: string; ok?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  // K7a-v2 · V6 (D100b) — chức vụ dropdown (Taxonomy kind='JOB_TITLE').
+  const [jobTitles, setJobTitles] = useState<JobTitle[]>([]);
 
   useEffect(() => { if (selected) { loadMembers(selected); loadInvites(selected); loadLppTokens(selected); } }, [selected]);
+  useEffect(() => { loadJobTitles(); }, []);
+
+  async function loadJobTitles() {
+    const res = await fetch('/api/admin/taxonomy?kind=JOB_TITLE');
+    if (!res.ok) return;
+    const j = await res.json();
+    if (j.ok) setJobTitles((j.rows as Array<{ id: number; value: string; workspaceId: number | null; active: boolean }>).filter((r) => r.active));
+  }
 
   async function loadMembers(id: number) {
     const res = await fetch(`/api/workspaces/${id}/members`);
@@ -192,6 +209,19 @@ export default function WorkspacesClient({
     else { const j = await res.json(); setMsg({ text: j.error || 'Fail', ok: false }); }
   }
 
+  // K7a-v2 · V6 (D100b) — gán chức vụ (Taxonomy kind='JOB_TITLE'). Chấp nhận null để bỏ (D95).
+  async function changeJobTitle(userId: number, jobTitleId: number | null) {
+    if (!selected) return;
+    setBusy(true);
+    const res = await fetch(`/api/workspaces/${selected}/members`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, jobTitleId }),
+    });
+    setBusy(false);
+    if (res.ok) loadMembers(selected);
+    else { const j = await res.json(); setMsg({ text: j.error || 'Fail', ok: false }); }
+  }
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div>
@@ -266,7 +296,7 @@ export default function WorkspacesClient({
               Members ({members.length}) {canManage && <span className="text-xs muted font-normal">— bạn quản lý được workspace này</span>}
             </div>
             <table className="lp-table">
-              <thead><tr><th>Email</th><th>Name</th><th>Role</th><th>View team</th><th>Status</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Chức vụ</th><th>View team</th><th>Status</th><th>Actions</th></tr></thead>
               <tbody>
                 {members.map((m) => {
                   const isFounderOrLeader = m.role === 'FOUNDER' || m.role === 'LEADER';
@@ -275,6 +305,25 @@ export default function WorkspacesClient({
                       <td className="text-xs">{m.user.email}</td>
                       <td className="text-xs">{m.user.name}</td>
                       <td className="text-xs font-mono">{m.role}</td>
+                      <td className="text-xs">
+                        {canManage ? (
+                          <select
+                            className="lp-input"
+                            style={{ height: 24, padding: '0 4px', fontSize: 11, maxWidth: 160 }}
+                            value={m.jobTitleId ?? ''}
+                            onChange={(e) => changeJobTitle(m.user.id, e.target.value === '' ? null : Number(e.target.value))}
+                            disabled={busy}
+                            title="Chức vụ (D93·D95 · Taxonomy kind=JOB_TITLE · không quyết định quyền)"
+                          >
+                            <option value="">— (chưa gán) —</option>
+                            {jobTitles.map((jt) => (
+                              <option key={jt.id} value={jt.id}>{jt.value}</option>
+                            ))}
+                          </select>
+                        ) : (
+                          <span className="muted">{jobTitles.find((jt) => jt.id === m.jobTitleId)?.value ?? '—'}</span>
+                        )}
+                      </td>
                       <td className="text-xs">
                         {isFounderOrLeader ? (
                           <span className="muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>auto <Icon name="check" size={11} /></span>

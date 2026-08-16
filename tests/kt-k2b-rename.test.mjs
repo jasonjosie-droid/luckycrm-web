@@ -147,11 +147,11 @@ assert(
   NAV_HREF_LITERAL_RE.test(navCode),
   'nav-data.ts có `href: \'/affiliate-offers\'` (neo value literal, sau stripComments)',
 );
-// Tổng href = 43 (K2a baseline: 42 + Alerts = 43, K2b không thêm nav item).
+// Tổng href = 44 (K2a baseline 43 · K2b không thêm nav item · K7a-v2 D101a +/settings/catalog).
 const navHrefMatches = navCode.match(/href:\s*['"][^'"]+['"]/g) || [];
 assert(
-  navHrefMatches.length === 43,
-  `tổng href trong nav-data.ts = ${navHrefMatches.length} (kỳ vọng 43 · K2b không thêm nav item — /operations là redirect fallback)`,
+  navHrefMatches.length === 44,
+  `tổng href trong nav-data.ts = ${navHrefMatches.length} (kỳ vọng 44 · K2b không thêm nav item — /operations là redirect fallback)`,
 );
 // ÂM: KHÔNG được có href '/projects' trong nav.
 const NAV_LEGACY_RE = /href:\s*['"]\/projects['"]/;

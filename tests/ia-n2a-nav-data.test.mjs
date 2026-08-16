@@ -4,7 +4,7 @@
 // second-copy-always-drifts). Bất biến kiểm 5 điều (EXECUTOR §4a V4):
 //
 //   (a) 7 key section đúng (whitelist danh sách + đúng THỨ TỰ)
-//   (b) 43 item tổng (đếm từ SECTIONS) — K2a (2026-08-14 · D49) +Alerts.
+//   (b) 44 item tổng (đếm từ SECTIONS) — K2a (2026-08-14 · D49) +Alerts.
 //   (c) mỗi item có icon và tên icon tồn tại trong registry icons.tsx
 //   (d) label ASCII in được /^[\x20-\x7E]+$/ (chặn tiếng Việt/emoji — D11)
 //   (e) MỌI href trong SECTIONS có page.tsx thật (luật 24 — mốc: 5 dead-link
@@ -67,14 +67,14 @@ assert(
   `key theo thứ tự [${EXPECTED_KEYS.join(' · ')}] (thực: [${keyMatches.join(' · ')}])`,
 );
 
-// ─── (b) 43 item tổng ─────────────────────────────────────────────────────
-console.log('\n▪ (b) 43 item tổng đếm từ SECTIONS (K2a · D49 · +Alerts)');
+// ─── (b) 44 item tổng ─────────────────────────────────────────────────────
+console.log('\n▪ (b) 44 item tổng đếm từ SECTIONS (K2a · D49 · +Alerts)');
 
 // Đếm href occurrence trong SECTIONS (mỗi item có 1 href).
 const hrefMatches = [...navCode.matchAll(/href:\s*'([^']+)'/g)].map((m) => m[1]);
 assert(
-  hrefMatches.length === 43,
-  `Tổng item = 43 (đếm được ${hrefMatches.length})`,
+  hrefMatches.length === 44,
+  `Tổng item = 44 (đếm được ${hrefMatches.length})`,
 );
 // Đối chứng: KHÔNG có href trùng lặp (luật 22 — mỗi item chỉ ở 1 nơi)
 {
@@ -95,10 +95,10 @@ console.log('\n▪ (c) mỗi item có icon và tên icon tồn tại trong regis
 
 // Đếm icon occurrence trong SECTIONS (mỗi item có icon: 'xxx').
 const iconRefs = [...navCode.matchAll(/icon:\s*'([a-z_0-9]+)'/g)].map((m) => m[1]);
-// Số icon ref = 43 (items) + 7 (section rails) = 50
+// Số icon ref = 44 (items) + 7 (section rails) = 50
 assert(
-  iconRefs.length === 43 + 7,
-  `Số icon references = 50 (43 item + 7 rail; đếm được ${iconRefs.length})`,
+  iconRefs.length === 44 + 7 /* K7a-v2 (D101a): +1 /settings/catalog */,
+  `Số icon references = 50 (44 item + 7 rail; đếm được ${iconRefs.length})`,
 );
 
 // Parse tên icon từ IconName union trong icons.tsx
@@ -127,10 +127,10 @@ assert(
 console.log('\n▪ (d) label ASCII in được /^[\\x20-\\x7E]+$/ (D11 English)');
 
 const labelMatches = [...navCode.matchAll(/label:\s*'([^']+)'/g)].map((m) => m[1]);
-// nav v4 có 43 item + 7 section = 50 label (K2a · D49 · +Alerts)
+// nav v4 có 44 item + 7 section = 50 label (K2a · D49 · +Alerts)
 assert(
-  labelMatches.length === 43 + 7,
-  `Số label = 50 (43 item + 7 section; đếm được ${labelMatches.length})`,
+  labelMatches.length === 44 + 7 /* K7a-v2 (D101a): +1 /settings/catalog */,
+  `Số label = 50 (44 item + 7 section; đếm được ${labelMatches.length})`,
 );
 
 const ASCII_PRINTABLE = /^[\x20-\x7E]+$/;

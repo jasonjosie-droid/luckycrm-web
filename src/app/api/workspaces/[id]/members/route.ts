@@ -93,13 +93,26 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const session = await requireSession();
   const { id } = await params;
   const workspaceId = Number(id);
-  const { userId, canViewTeam, role } = await req.json().catch(() => ({}));
+  const { userId, canViewTeam, role, jobTitleId } = await req.json().catch(() => ({}));
   if (!userId) return NextResponse.json({ ok: false, error: 'userId-required' }, { status: 400 });
   if (!(await assertCanManageWorkspace(session.sub, workspaceId, session.isSystem))) return NextResponse.json({ ok: false, error: 'workspace-owner-required' }, { status: 403 });
 
-  const data: { canViewTeam?: boolean; role?: string } = {};
+  const data: { canViewTeam?: boolean; role?: string; jobTitleId?: number | null } = {};
   if (typeof canViewTeam === 'boolean') data.canViewTeam = canViewTeam;
   if (role && ['FOUNDER', 'LEADER', 'STAFF'].includes(role)) data.role = role;
+  // K7a-v2 · V6 · D100b: gán chức vụ vào Membership.jobTitleId.
+  // Chấp nhận null (bỏ chức vụ · D95: không bắt buộc) hoặc id thuộc kind='JOB_TITLE'.
+  if (jobTitleId === null) {
+    data.jobTitleId = null;
+  } else if (jobTitleId != null) {
+    const jt = Number(jobTitleId);
+    if (!Number.isInteger(jt) || jt <= 0) return NextResponse.json({ ok: false, error: 'jobTitleId invalid' }, { status: 400 });
+    const row = await prisma.taxonomy.findUnique({ where: { id: jt } });
+    if (!row || row.kind !== 'JOB_TITLE') {
+      return NextResponse.json({ ok: false, error: 'jobTitleId must reference kind=JOB_TITLE' }, { status: 400 });
+    }
+    data.jobTitleId = jt;
+  }
   if (Object.keys(data).length === 0) return NextResponse.json({ ok: false, error: 'no-fields' }, { status: 400 });
   // go-live-3f X2c: promoting to FOUNDER tier requires member.role.promote power
   // (or SYSTEM). Demote/canViewTeam toggle stays free for canManage callers.

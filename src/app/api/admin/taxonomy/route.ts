@@ -1,12 +1,23 @@
-// K3a-v2 · V-FIX-1 · API CRUD `Taxonomy` — FOUNDER+ (D89 · khuôn màn `/api/admin/currencies`).
-// Query bằng `?kind=ACCOUNT_TYPE` (M5 · K3a chỉ dùng 1 kind, K7a mở rộng nốt 21 cột sheet Database).
-// Scope: rows chia hai họ — GLOBAL (workspaceId=NULL) + PER-WS. Read cho STAFF+, write FOUNDER+.
-// Partial unique (migration SQL raw): trùng (kind, value) trong CÙNG phạm vi ⇒ 409.
+// K7a-v2 · V4 · API CRUD `Taxonomy` — cưỡng chế toàn vẹn ở CỬA GHI (D99 vế 1 · D100c).
+//
+// Ba cửa POST/PATCH/DELETE cùng gọi hàm quyết định thuần từ `@/lib/taxonomy/catalog-rules.mjs`.
+// Route đếm refCount/childCount rồi truyền số vào; hàm quyết định 0 I/O.
+//
+// K3a-v2 · V-FIX-1 (baseline): GET STAFF+, ghi FOUNDER+ (D89 · khuôn `/api/admin/currencies`).
+// K7a-v2 mở rộng: parentValue toàn vẹn 2 bậc · cascade rename cha · soft-delete khi có tham chiếu.
 
 import { NextResponse } from 'next/server';
 import { requireSession, hasWsRole } from '@/lib/auth';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { prisma } from '@/lib/db';
+import {
+  parentKindOf,
+  refConfigOf,
+  childKindsOf,
+  decideCreate,
+  decideRenameValue,
+  decideDelete,
+} from '@/lib/taxonomy/catalog-rules.mjs';
 
 export const runtime = 'nodejs';
 
@@ -16,6 +27,28 @@ function needKind(url: URL): string | null {
   const k = (url.searchParams.get('kind') || '').trim();
   if (!k || k.length > KIND_MAX) return null;
   return k;
+}
+
+// Đếm số bản ghi ngoài Taxonomy trỏ tới (kind, value|id).
+// Trả về 2 số:
+//   - byValueCount: cột trỏ BẰNG CHUỖI value → đổi tên value làm PHÁ tham chiếu
+//   - byIdCount   : cột trỏ BẰNG FK id      → đổi tên value KHÔNG phá, nhưng xoá VẪN phá
+async function countReferences(kind: string, id: number, value: string):
+  Promise<{ byValueCount: number; byIdCount: number; totalCount: number }> {
+  const refs = refConfigOf(kind);
+  let byValueCount = 0;
+  let byIdCount = 0;
+  for (const r of refs) {
+    // Prisma model truy cập theo tên camelCase; guard type qua bracket lookup.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const model = (prisma as any)[r.model];
+    if (!model || typeof model.count !== 'function') continue;
+    const where = r.byValue ? { [r.column]: value } : { [r.column]: id };
+    const n = await model.count({ where });
+    if (r.byValue) byValueCount += n;
+    else byIdCount += n;
+  }
+  return { byValueCount, byIdCount, totalCount: byValueCount + byIdCount };
 }
 
 export async function GET(req: Request) {
@@ -45,12 +78,36 @@ export async function POST(req: Request) {
   const value = String(body?.value ?? '').trim();
   if (!kind || !value) return NextResponse.json({ ok: false, error: 'kind + value required' }, { status: 400 });
   if (kind.length > KIND_MAX) return NextResponse.json({ ok: false, error: 'kind too long (max 32)' }, { status: 400 });
-  const parentValue = body?.parentValue != null ? String(body.parentValue).trim() : null;
+  const parentValue = body?.parentValue != null && String(body.parentValue).trim() !== ''
+    ? String(body.parentValue).trim()
+    : null;
   const order = body?.order != null ? Number(body.order) : 100;
   if (!Number.isFinite(order)) return NextResponse.json({ ok: false, error: 'order must be a number' }, { status: 400 });
-  // scope: nếu `global=true` → workspaceId=null (áp mọi workspace); ngược lại per-ws của người ghi.
   const globalFlag = body?.global === true;
   const ws = globalFlag ? null : (await writeWorkspaceId(session)) ?? null;
+
+  // Toàn vẹn 2 bậc: kiểm cha tồn tại + active nếu kind có cha.
+  const parentKind = parentKindOf(kind);
+  let parentExists = true;
+  let parentActive = true;
+  if (parentKind && parentValue) {
+    const parent = await prisma.taxonomy.findFirst({
+      where: {
+        kind: parentKind,
+        value: parentValue,
+        // Cha có thể ở global (workspaceId=NULL) hoặc cùng workspace.
+        OR: [{ workspaceId: null }, ...(ws != null ? [{ workspaceId: ws }] : [])],
+      },
+    });
+    parentExists = !!parent;
+    parentActive = !!parent?.active;
+  }
+
+  const decision = decideCreate({ kind, parentValue, parentExists, parentActive });
+  if (!decision.ok) {
+    return NextResponse.json({ ok: false, error: decision.reason, hint: decision.hint }, { status: 400 });
+  }
+
   try {
     const created = await prisma.taxonomy.create({
       data: { kind, value, parentValue, order, active: body?.active !== false, workspaceId: ws },
@@ -72,14 +129,76 @@ export async function PATCH(req: Request) {
   const body = await req.json().catch(() => ({}));
   const id = Number(body?.id);
   if (!Number.isInteger(id) || id <= 0) return NextResponse.json({ ok: false, error: 'id required' }, { status: 400 });
+
+  // kind + workspaceId là IDENTITY — cấm đổi.
+  const row = await prisma.taxonomy.findUnique({ where: { id } });
+  if (!row) return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
+
+  const newValue = body?.value != null ? String(body.value).trim() : row.value;
+  const changed = newValue !== row.value;
+
+  // Đếm refCount (byValue) + childCount (Taxonomy con dùng value hiện tại làm parentValue).
+  const { byValueCount } = changed ? await countReferences(row.kind, row.id, row.value) : { byValueCount: 0 };
+  // Xem row này có phải cha của kind con nào không (đọc từ nguồn thuần).
+  const childKinds = childKindsOf(row.kind);
+  const childCount = childKinds.length === 0
+    ? 0
+    : await prisma.taxonomy.count({
+        where: {
+          kind: { in: childKinds },
+          parentValue: row.value,
+          // Con cùng workspace hoặc global (khớp phạm vi cha).
+          OR: [{ workspaceId: null }, ...(row.workspaceId != null ? [{ workspaceId: row.workspaceId }] : [])],
+        },
+      });
+
+  const decision = decideRenameValue({
+    kind: row.kind,
+    isParent: childKinds.length > 0,
+    refCount: byValueCount,
+    childCount,
+    changed,
+  });
+  if (!decision.ok) {
+    return NextResponse.json(
+      { ok: false, error: decision.reason, hint: decision.hint, referencedBy: decision.referencedBy },
+      { status: 409 },
+    );
+  }
+
+  // Chuẩn bị data update — kind + workspaceId khoá cứng ở đây (identity).
   const data: Record<string, unknown> = {};
-  if (body?.value != null) data.value = String(body.value).trim();
-  if (body?.parentValue !== undefined) data.parentValue = body.parentValue == null ? null : String(body.parentValue).trim();
+  if (changed) data.value = newValue;
+  if (body?.parentValue !== undefined) {
+    data.parentValue = body.parentValue == null || String(body.parentValue).trim() === ''
+      ? null
+      : String(body.parentValue).trim();
+  }
   if (body?.order != null) data.order = Number(body.order);
   if (body?.active != null) data.active = Boolean(body.active);
-  // kind + workspaceId là identity — không cho đổi
-  const updated = await prisma.taxonomy.update({ where: { id }, data });
-  return NextResponse.json({ ok: true, row: updated });
+
+  // Cascade tên cha → con trong CÙNG $transaction — nửa chừng = mồ côi.
+  const updated = await prisma.$transaction(async (tx) => {
+    const u = await tx.taxonomy.update({ where: { id }, data });
+    if (decision.cascade && changed) {
+      await tx.taxonomy.updateMany({
+        where: {
+          kind: { in: childKinds },
+          parentValue: row.value,
+          OR: [{ workspaceId: null }, ...(row.workspaceId != null ? [{ workspaceId: row.workspaceId }] : [])],
+        },
+        data: { parentValue: newValue },
+      });
+    }
+    return u;
+  });
+
+  return NextResponse.json({
+    ok: true,
+    row: updated,
+    cascaded: decision.cascade === true,
+    childrenUpdated: decision.cascade ? childCount : 0,
+  });
 }
 
 export async function DELETE(req: Request) {
@@ -90,16 +209,32 @@ export async function DELETE(req: Request) {
   const url = new URL(req.url);
   const id = Number(url.searchParams.get('id'));
   if (!Number.isInteger(id) || id <= 0) return NextResponse.json({ ok: false, error: 'id required' }, { status: 400 });
-  // Kiểm dòng có đang được tham chiếu bởi CampaignTopup.accountType (chỉ kind='ACCOUNT_TYPE') —
-  // nếu có ⇒ soft-delete (active=false). Các kind khác hiện chưa có FK, cho phép hard-delete.
   const row = await prisma.taxonomy.findUnique({ where: { id } });
   if (!row) return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
-  if (row.kind === 'ACCOUNT_TYPE') {
-    const inUse = await prisma.campaignTopup.count({ where: { accountType: row.value } });
-    if (inUse > 0) {
-      const updated = await prisma.taxonomy.update({ where: { id }, data: { active: false } });
-      return NextResponse.json({ ok: true, row: updated, softDeleted: true, referencedBy: inUse });
-    }
+
+  const { totalCount } = await countReferences(row.kind, row.id, row.value);
+  const childKinds = childKindsOf(row.kind);
+  const childCount = childKinds.length === 0
+    ? 0
+    : await prisma.taxonomy.count({
+        where: {
+          kind: { in: childKinds },
+          parentValue: row.value,
+          OR: [{ workspaceId: null }, ...(row.workspaceId != null ? [{ workspaceId: row.workspaceId }] : [])],
+        },
+      });
+
+  const decision = decideDelete({ refCount: totalCount, childCount });
+  // decision.ok là true trong ca decideDelete — narrow rồi mới đọc softDelete.
+  if (decision.ok && decision.softDelete) {
+    const updated = await prisma.taxonomy.update({ where: { id }, data: { active: false } });
+    return NextResponse.json({
+      ok: true,
+      row: updated,
+      softDeleted: true,
+      referencedBy: totalCount,
+      childCount,
+    });
   }
   await prisma.taxonomy.delete({ where: { id } });
   return NextResponse.json({ ok: true, hardDeleted: true });

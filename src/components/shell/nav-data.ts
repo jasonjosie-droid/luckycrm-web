@@ -120,6 +120,7 @@ export const SECTIONS: NavSection[] = [
       { href: '/security', label: 'Security', icon: 'lock', founderOnly: true },
       { href: '/devices', label: 'Devices', icon: 'devices', systemOnly: true },
       { href: '/settings/founder-powers', label: 'Founder Powers', icon: 'admin_panel_settings', systemOnly: true },
+      { href: '/settings/catalog', label: 'Catalog', icon: 'layers', founderOnly: true },
       { href: '/settings/pandora', label: 'Pandora', icon: 'inventory_2', systemOnly: true },
       { href: '/settings/debug-playbook', label: 'Debug Playbook', icon: 'bug_report', systemOnly: true },
       { href: '/help/money', label: 'Money Guide', icon: 'help' },

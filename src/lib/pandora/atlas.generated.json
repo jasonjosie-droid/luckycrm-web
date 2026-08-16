@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-08-16T02:13:11+07:00",
-  "gitSha": "8fbcdcf",
+  "generatedAt": "2026-08-16T03:05:08+07:00",
+  "gitSha": "3e268d8",
   "counts": {
-    "pages": 75,
+    "pages": 74,
     "apiRoutes": 183,
     "models": 88,
     "libs": 171,
-    "navItems": 43,
+    "navItems": 44,
     "lppFiles": 111,
     "lppBackground": 26,
     "lppLibs": 53,
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 1,
-    "drift": 265
+    "drift": 264
   },
   "pages": [
     {
@@ -284,22 +284,17 @@
     {
       "href": "/settings",
       "file": "src/app/(dash)/settings/page.tsx",
-      "hash": "e637dfcf"
+      "hash": "a6813549"
     },
     {
-      "href": "/settings/account-types",
-      "file": "src/app/(dash)/settings/account-types/page.tsx",
-      "hash": "c33fb804"
+      "href": "/settings/catalog",
+      "file": "src/app/(dash)/settings/catalog/page.tsx",
+      "hash": "5d7962af"
     },
     {
       "href": "/settings/crawler-tokens",
       "file": "src/app/(dash)/settings/crawler-tokens/page.tsx",
       "hash": "4a6e44b7"
-    },
-    {
-      "href": "/settings/currencies",
-      "file": "src/app/(dash)/settings/currencies/page.tsx",
-      "hash": "9b824f84"
     },
     {
       "href": "/settings/debug-playbook",
@@ -497,7 +492,7 @@
     {
       "path": "/api/admin/taxonomy",
       "file": "src/app/api/admin/taxonomy/route.ts",
-      "hash": "2f374eb6",
+      "hash": "002df60f",
       "methods": [
         "GET",
         "POST",
@@ -1927,7 +1922,7 @@
     {
       "path": "/api/workspaces/[id]/members",
       "file": "src/app/api/workspaces/[id]/members/route.ts",
-      "hash": "93f848b4",
+      "hash": "862ef786",
       "methods": [
         "GET",
         "POST",
@@ -2668,6 +2663,13 @@
       "leaderOnly": false
     },
     {
+      "href": "/settings/catalog",
+      "label": "Catalog",
+      "section": "system",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
       "href": "/settings/pandora",
       "label": "Pandora",
       "section": "system",
@@ -3292,8 +3294,8 @@
     },
     {
       "path": "src/lib/nav/pages.ts",
-      "loc": 78,
-      "hash": "bdf3e513"
+      "loc": 79,
+      "hash": "da5d1d94"
     },
     {
       "path": "src/lib/notifications.ts",
@@ -4640,19 +4642,13 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
-      "subject": "/settings/account-types",
+      "subject": "/settings/catalog",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
     {
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/settings/crawler-tokens",
-      "detail": "route có trong Atlas, không card nào owns_routes cover"
-    },
-    {
-      "type": "MISSING_CARD",
-      "severity": "red",
-      "subject": "/settings/currencies",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
     {

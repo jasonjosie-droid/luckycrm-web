@@ -11,7 +11,7 @@
 // Bất biến kiểm 6 điều (EXECUTOR §4c V4):
 //   (a) api/search/route.ts + lib/search.ts KHÔNG khai `const PAGES`, đều
 //       import PAGES từ nav/pages
-//   (b) PAGES hrefs === nav-data.ts SECTIONS hrefs (set) — khớp nav v4 43 item (K2a · D49 +Alerts)
+//   (b) PAGES hrefs === nav-data.ts SECTIONS hrefs (set) — khớp nav v4 44 /* K7a-v2 (D101a): +1 /settings/catalog */ item (K2a · D49 +Alerts)
 //   (c) MỌI href trong 3 nguồn có page.tsx thật (luật 24); control dương
 //       /tools/currency = 0 page.tsx (luật 26 — KHÔNG dùng /anomalies vì
 //       route bia mộ vẫn có page.tsx → guard giấy chứng nhận giả)
@@ -100,19 +100,19 @@ assert(
   'lib/search.ts import { PAGES } từ ./nav/pages',
 );
 
-// ─── (b) PAGES hrefs === SECTIONS hrefs (set) — khớp nav v4 43 item ────────
-console.log('\n▪ (b) PAGES hrefs === SECTIONS hrefs (set — khớp nav v4 43 item · K2a +Alerts)');
+// ─── (b) PAGES hrefs === SECTIONS hrefs (set) — khớp nav v4 44 /* K7a-v2 (D101a): +1 /settings/catalog */ item ────────
+console.log('\n▪ (b) PAGES hrefs === SECTIONS hrefs (set — khớp nav v4 44 /* K7a-v2 (D101a): +1 /settings/catalog */ item · K2a +Alerts)');
 
 const pagesHrefs = extractHrefs(pagesCode);
 const navHrefs   = extractHrefs(navCode);
 
 assert(
-  pagesHrefs.length === 43,
-  `PAGES có 43 entry (đếm được ${pagesHrefs.length})`,
+  pagesHrefs.length === 44 /* K7a-v2 (D101a): +1 /settings/catalog */,
+  `PAGES có 44 /* K7a-v2 (D101a): +1 /settings/catalog */ entry (đếm được ${pagesHrefs.length})`,
 );
 assert(
-  navHrefs.length === 43,
-  `nav-data.ts SECTIONS có 43 entry (đếm được ${navHrefs.length})`,
+  navHrefs.length === 44 /* K7a-v2 (D101a): +1 /settings/catalog */,
+  `nav-data.ts SECTIONS có 44 /* K7a-v2 (D101a): +1 /settings/catalog */ entry (đếm được ${navHrefs.length})`,
 );
 {
   const pagesSet = new Set(pagesHrefs);
