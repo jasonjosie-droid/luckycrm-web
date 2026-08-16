@@ -1,0 +1,40 @@
+// K4b · D115b · DELETE FundContribution — nhập kiểu sổ (V5).
+//
+// Xoá tại chỗ (in-row confirm ở client · D92 cấm confirm() trình duyệt).
+// Quyền LEADER+ (cùng bậc POST · D92 sàn ghi quỹ = LEADER); ownership workspace.
+// KHÔNG PATCH ở khối này — inline edit deferred (K4b confess).
+//
+// Kiểu khớp `/api/treasury/profit-split/[id]/route.ts` (K4 · cùng dự án).
+
+import { NextResponse } from 'next/server';
+import { requireSession } from '@/lib/auth';
+import { requireTreasuryWrite } from '@/lib/rbac-gate';
+import { writeWorkspaceId } from '@/lib/ws-scope';
+import { fundRepo } from '@/lib/treasury';
+import { prisma } from '@/lib/db';
+
+export const runtime = 'nodejs';
+
+export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const session = await requireSession();
+  const gate = await requireTreasuryWrite(session);
+  if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: 403 });
+
+  const { id: rawId } = await ctx.params;
+  const id = Number(rawId);
+  if (!Number.isFinite(id)) return NextResponse.json({ ok: false, error: 'invalid id' }, { status: 400 });
+
+  const row = await fundRepo.findById(id);
+  if (!row) return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
+
+  // Ownership: SYSTEM đi thẳng; còn lại kiểm workspaceId khớp workspace ghi hiện tại.
+  if (!session.isSystem) {
+    const workspaceId = await writeWorkspaceId(session);
+    if (workspaceId == null || row.workspaceId !== workspaceId) {
+      return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
+    }
+  }
+
+  await prisma.fundContribution.delete({ where: { id } });
+  return NextResponse.json({ ok: true });
+}

@@ -17,7 +17,7 @@
 // (g) 🟥 ÂM · Total Bonus CẤM vào công thức lãi của ProfitSplit (D31b · §N6 double-count).
 //     Guard này do MASTER thêm vào PASS ACK 17/08 (câu 2 của WORKER phát hiện).
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { sumHoldingsByUser, holdingVndForUser } from '../src/lib/treasury/fund-holdings.mjs';
 
@@ -54,19 +54,28 @@ console.log('\n▶ K4 · FUND v2 · guard khối (6 nhóm) + test hành vi');
     }
   }
 
-  // ContribFormModal: KHÔNG mặc định 'Jason' (D114b · dòng gốc 27 cũ).
-  const modal = READ('src/app/(dash)/treasury/fund/_components/ContribFormModal.tsx');
-  // Neo cú pháp: useState('Jason') hoặc useState("Jason")
-  if (/useState\(\s*['"]Jason['"]\s*\)/.test(modal)) {
-    badLog("(a3) ContribFormModal CÒN mặc định 'Jason' — bỏ theo D114b");
+  // K4b · D115 · ContribFormModal ĐÃ ĐƯỢC THAY BỞI ContributionLedger (nhập kiểu sổ).
+  // Bất biến K4 (D114 · Người Góp = TÀI KHOẢN THẬT · <select> FOUNDER+) chuyển sang
+  // ContributionLedger.tsx. Guard cũ ĐỌC MODAL → siết CHẶT HƠN thành ĐỌC LEDGER
+  // (per PLAN §7 T6).
+  const modalPath = 'src/app/(dash)/treasury/fund/_components/ContribFormModal.tsx';
+  const ledgerPath = 'src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx';
+  if (existsSync(R(modalPath))) {
+    badLog('(a3) ContribFormModal VẪN TỒN TẠI — K4b đã xoá (LUẬT MẸ · guard K4b c)');
   } else {
-    okLog("(a3) ContribFormModal KHÔNG mặc định 'Jason'");
+    okLog('(a3) ContribFormModal đã xoá bởi K4b — 1 đường nhập duy nhất');
   }
-  // Phải có <select> nạp founders (thay vì <input type="text">).
-  if (!/<select[\s\S]*?founders\.map/.test(modal)) {
-    badLog('(a4) ContribFormModal phải render <select> với founders.map (D114a)');
+  const ledger = READ(ledgerPath);
+  // Neo D114b: KHÔNG hard-code mặc định 'Jason' cho contributorUserId — bắt chọn.
+  if (/useState\(\s*['"]Jason['"]\s*\)/.test(ledger)) {
+    badLog("(a3b) ContributionLedger CÒN mặc định 'Jason' — bỏ theo D114b");
   } else {
-    okLog('(a4) ContribFormModal render <select> founders (dropdown)');
+    okLog("(a3b) ContributionLedger KHÔNG mặc định 'Jason'");
+  }
+  if (!/<select[\s\S]*?founders\.map/.test(ledger)) {
+    badLog('(a4) ContributionLedger phải render <select> với founders.map (D114a)');
+  } else {
+    okLog('(a4) ContributionLedger render <select> founders (dropdown)');
   }
 }
 
@@ -318,6 +327,71 @@ const KHOA = 300;
   for (const [, b] of byUser) if (b.vnd < 0) { anyNegative = true; break; }
   if (anyNegative) badLog('ca 8 · RULE-4: KHÔNG được có Quỹ Giữ âm cho người có contribution ≥ 0');
   else okLog('ca 8 · RULE-4: 0 giá trị âm (KHÔNG dựng hiệu 2 người)');
+}
+
+// Ca 9 · K4b · V6 (D115d) · CHIỀU XANH cho cặp đột biến số 2 của K4 —
+// Viết lại công thức Quỹ Giữ bằng CÚ PHÁP KHÁC (reduce thay vòng for) ·
+// CÙNG KẾT QUẢ ⇒ guard XANH. Nếu ai đó đổi ĐÚNG MỘT trong hai impl,
+// ca này ĐỎ ⇒ chống drift (LUẬT MẸ · feedback_second_copy_always_drifts).
+{
+  // Impl đối chứng · reduce · không mutate map · trả cùng shape
+  function sumHoldingsReduce({ contributions = [], profitSplits = [] } = {}) {
+    const toNum = (v) => {
+      if (v == null) return 0;
+      const n = typeof v === 'string' ? Number(v) : v;
+      return Number.isFinite(n) ? n : 0;
+    };
+    const cVndByUser = contributions.reduce((acc, c) => {
+      const cur = String(c.currency || 'VND').toUpperCase();
+      if (cur !== 'VND') return acc;
+      const uid = c.contributorUserId == null ? null : Number(c.contributorUserId);
+      const prev = acc.get(uid) ?? 0;
+      acc.set(uid, prev + toNum(c.amount));
+      return acc;
+    }, new Map());
+    const pVndByUser = profitSplits.reduce((acc, p) => {
+      if (!p.toCapital) return acc;
+      const uid = Number(p.contributorUserId);
+      if (!Number.isFinite(uid)) return acc;
+      const prev = acc.get(uid) ?? 0;
+      acc.set(uid, prev + toNum(p.amount));
+      return acc;
+    }, new Map());
+    const keys = new Set([...cVndByUser.keys(), ...pVndByUser.keys()]);
+    const totalByUser = new Map();
+    for (const k of keys) {
+      totalByUser.set(k, (cVndByUser.get(k) ?? 0) + (pVndByUser.get(k) ?? 0));
+    }
+    return totalByUser;
+  }
+
+  const contribs = [
+    { contributorUserId: CHAU, amount: 442948917, currency: 'VND' },
+    { contributorUserId: GIANG, amount: 221474459, currency: 'VND' },
+    { contributorUserId: KHOA, amount: 100000000, currency: 'VND' },
+    { contributorUserId: null, amount: 30000000, currency: 'VND' }, // user đã xoá
+    { contributorUserId: CHAU, amount: 5000, currency: 'USDT' },   // non-VND bỏ qua
+  ];
+  const profits = [
+    { contributorUserId: CHAU, amount: 50000000, toCapital: true },
+    { contributorUserId: GIANG, amount: 30000000, toCapital: false }, // bỏ qua
+    { contributorUserId: KHOA, amount: 25000000, toCapital: true },
+  ];
+  const impl1 = sumHoldingsByUser({ contributions: contribs, profitSplits: profits });
+  const impl2 = sumHoldingsReduce({ contributions: contribs, profitSplits: profits });
+  // So từng key.
+  const keys = new Set([...impl1.byUser.keys(), ...impl2.keys()]);
+  let ok = true;
+  for (const k of keys) {
+    const a = impl1.byUser.get(k)?.vnd ?? 0;
+    const b = impl2.get(k) ?? 0;
+    if (a !== b) {
+      badLog(`ca 9 · V6 chiều xanh · impl loop (for) và impl reduce LỆCH ở user=${k}: for=${a}, reduce=${b}`);
+      ok = false;
+      break;
+    }
+  }
+  if (ok) okLog('ca 9 · V6 (D115d) · CHIỀU XANH — for vs reduce cho CÙNG kết quả (chống drift · LUẬT MẸ)');
 }
 
 console.log(`\n▶ K4 guard: ${pass} pass · ${fail} fail`);

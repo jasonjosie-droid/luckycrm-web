@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-08-16T20:26:34+07:00",
-  "gitSha": "ed6f62a",
+  "generatedAt": "2026-08-16T22:04:04+07:00",
+  "gitSha": "ec67260",
   "counts": {
     "pages": 74,
-    "apiRoutes": 188,
+    "apiRoutes": 190,
     "models": 90,
     "libs": 173,
     "navItems": 44,
@@ -13,7 +13,7 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 1,
-    "drift": 269
+    "drift": 271
   },
   "pages": [
     {
@@ -364,7 +364,7 @@
     {
       "href": "/treasury/fund",
       "file": "src/app/(dash)/treasury/fund/page.tsx",
-      "hash": "df11b170"
+      "hash": "701027c0"
     },
     {
       "href": "/users",
@@ -1780,12 +1780,28 @@
       ]
     },
     {
+      "path": "/api/treasury/expense/[id]",
+      "file": "src/app/api/treasury/expense/[id]/route.ts",
+      "hash": "94e325ee",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
       "path": "/api/treasury/fund",
       "file": "src/app/api/treasury/fund/route.ts",
       "hash": "ad7afba8",
       "methods": [
         "GET",
         "POST"
+      ]
+    },
+    {
+      "path": "/api/treasury/fund/[id]",
+      "file": "src/app/api/treasury/fund/[id]/route.ts",
+      "hash": "e43fd7d2",
+      "methods": [
+        "DELETE"
       ]
     },
     {
@@ -3533,8 +3549,8 @@
     },
     {
       "path": "src/lib/treasury/index.ts",
-      "loc": 11,
-      "hash": "a758833c"
+      "loc": 19,
+      "hash": "5dbcba8f"
     },
     {
       "path": "src/lib/treasury/rate.ts",
@@ -5810,7 +5826,19 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/api/treasury/expense/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/api/treasury/fund",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/treasury/fund/[id]",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {

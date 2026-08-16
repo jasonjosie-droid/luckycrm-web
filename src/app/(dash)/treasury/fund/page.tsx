@@ -3,10 +3,9 @@
 // gate import từ @/lib/rbac-gate — CẤM khai lại (RULE-3). CẤM dùng showMoney để
 // gate — che tiền ≠ chặn trang ([[feedback_role_borrowing_antipattern]]).
 //
-// K4 · FUND v2 (D114 · 17/08) · thêm 2 nguồn dữ liệu:
-//   - founders: FOUNDER+ của workspace hiện tại (Membership.role) → dropdown Người Góp.
-//   - profitSplits: chia lãi tháng × người (D38 · D72) → panel M10.
-// Cả hai đọc Ở MÁY CHỦ, pass qua props (không mở API mới cho client).
+// K4 · FUND v2 (D114 · 17/08) · 2 nguồn dữ liệu founders + profitSplits.
+// K4b · FUND UI/UX (D115 · D116 · 17/08) · thêm currentUserId + currentWorkspaceId
+// cho hook `useCollapsedTiers` (localStorage key theo (userId, workspaceId) · D115c).
 
 import Link from 'next/link';
 import { Icon } from '@/components/shell/icons';
@@ -55,16 +54,10 @@ export default async function FundPage() {
     );
   }
 
-  // K3a-v2-HOTFIX-2 · V-H2-1 · D94: canWrite tính Ở MÁY CHỦ qua CÙNG `TREASURY_WRITE`
-  // mà 2 route /api/treasury/{fund,topup} POST đang dùng (rbac-gate.ts:42). Cổng trang ·
-  // nút bấm · cửa API đọc MỘT nguồn — K6 đổi nguồn sang `Permission` (M11) thì cả ba
-  // đi theo, call-site không phải sửa lần hai (cùng khuôn Currency D89 / Taxonomy D90).
-  // K11 (D95): canWrite qua TREASURY_WRITE — server đọc thang 3 bậc từ role-rank.mjs.
-  // ⇒ tài khoản FOUNDER thấy trang nhưng không có nút nào để nhập (4 nút ẩn + 2 nút khoá).
+  // K4b · D116b · HAI LỚP QUYỀN — canWrite (LEADER+) mở CỬA THÊM.
   const canWrite = (await requireTreasuryWrite(session)).allowed;
 
-  // K4 · FUND v2 (D114): FOUNDER+ có quyền ghi vốn góp / chia lãi ProfitSplit.
-  // Kiểm ở MÁY CHỦ trên Membership.role của workspace ghi (writeWorkspaceId), không đọc User.role.
+  // K4 · D114 · canManageContrib (FOUNDER+) gác ProfitSplit ĐỊNH GIÁ TIỀN.
   const writeWsId = await writeWorkspaceId(session);
   const founderMembership = session.isSystem
     ? null
@@ -74,14 +67,7 @@ export default async function FundPage() {
       });
   const canManageContrib = session.isSystem || (founderMembership?.role === 'FOUNDER');
 
-  // P-B.3 fix: EXPLICIT workspace filter (reliable, no ALS dependency). A regular
-  // owner sees only their workspace; SYSTEM (undefined) sees all. This includes
-  // the summary/"data tổng" via cashFlowSummary({ workspaceId }).
   const ws = await scopeWorkspaceId(session);
-  // K4 · V1: danh sách người góp = FOUNDER+ của workspace ghi hiện tại (D114 · D45).
-  //   - Nguồn RBAC = Membership.role (KHÔNG đọc User.role — nợ hai nguồn K6).
-  //   - workspaceId của dropdown lấy từ writeWsId (workspace mà row sẽ được gắn vào).
-  //   - Nếu writeWsId null ⇒ không có founder ⇒ dropdown rỗng ⇒ UI hiện cảnh báo.
   const founders = writeWsId != null
     ? await prisma.membership.findMany({
         where: { workspaceId: writeWsId, role: 'FOUNDER' },
@@ -96,19 +82,14 @@ export default async function FundPage() {
     topupRepo.list({ workspaceId: ws }),
     expenseRepo.list({ category: 'Rút quỹ', workspaceId: ws }),
     cashFlowSummary({ workspaceId: ws }),
-    computeRateMatrix(ws ?? null, 6),   // K3a-v2 · V4 · GIÁ MUA per tháng × loạiTK × đơn vị
-    // K4 · V2: chia lãi tháng × người (D38 · D72). Chỉ đọc trong writeWsId (đã kiểm quyền).
-    // Nếu session không có writeWsId (SYSTEM view=all) → list rỗng để UI không lộ leak.
+    computeRateMatrix(ws ?? null, 6),
     writeWsId != null ? profitSplitRepo.list({ workspaceId: writeWsId }) : Promise.resolve([]),
-    // K3a-v2-FIX-2 · V-F2-1 · dropdown Currency (D89 · dùng chung toàn hệ, không scope ws)
     prisma.currency.findMany({ where: { active: true }, select: { id: true, code: true, name: true, decimals: true }, orderBy: [{ order: 'asc' }, { code: 'asc' }] }),
-    // K3a-v2-FIX-2 · V-F2-1 · dropdown Loại TK (D90 · Taxonomy, global + per-ws)
     prisma.taxonomy.findMany({
       where: { kind: 'ACCOUNT_TYPE', active: true, OR: [{ workspaceId: null }, ...(ws != null ? [{ workspaceId: ws }] : [])] },
       select: { value: true },
       orderBy: { order: 'asc' },
     }),
-    // K3a-v2-FIX-2 · V-F2-1 · dropdown Project (tuỳ chọn field affiliateOfferId — required in schema)
     prisma.affiliateOffer.findMany({
       where: { ...(ws != null ? { workspaceId: ws } : {}) },
       select: { id: true, offerName: true },
@@ -134,6 +115,8 @@ export default async function FundPage() {
       founders={founderOptions}
       canWrite={canWrite}
       canManageContrib={canManageContrib}
+      currentUserId={session.sub}
+      currentWorkspaceId={writeWsId ?? null}
     />
   );
 }

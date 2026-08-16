@@ -1,6 +1,7 @@
 'use client';
 
 // K4 · FUND v2 · M10 · ProfitSplit UI (D38 · D72 · D114f).
+// K4b · REFACTOR (D116) — chuyển sang nhập kiểu sổ · bỏ confirm() (D92 · D99).
 //
 // Chia lãi THÁNG × NGƯỜI (D38). Tick "chuyển thành vốn góp" từng lần (D72).
 //   - Có tick ⇒ phần lãi TÍNH VÀO Quỹ Giữ theo công thức SUY RA:
@@ -8,19 +9,21 @@
 //     (D114f · MASTER chọn suy ra thay vì tự đẻ dòng FundContribution — LUẬT MẸ)
 //   - Bỏ tick ⇒ Quỹ Giữ GIẢM ĐÚNG khoản đó (đối chứng test hành vi).
 //
-// Quyền tạo/sửa: FOUNDER+ (server kiểm) — panel này CHỈ hiện khi canManageContrib.
-// Ô người nhận nạp từ FOUNDER+ workspace hiện tại (props · server đã kiểm).
+// Quyền tạo/sửa/xoá: FOUNDER+ (server kiểm) — panel này CHỈ hiện đủ UI khi
+// canManage. Ô người nhận nạp từ FOUNDER+ workspace hiện tại (props · server đã kiểm).
+// K4b: xoá xác nhận TRONG HÀNG (khuôn LedgerRowInput), không `confirm()`.
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { LedgerRowInputTr, useInRowDeleteConfirm } from '../_client/LedgerRowInput';
 
 export type FounderOption = { id: number; name: string; email: string };
 
 export type ProfitSplitRow = {
   id: number;
   workspaceId: number;
-  month: string;              // YYYY-MM
+  month: string;
   contributorUserId: number;
-  amount: string;             // Decimal serialized (VNĐ)
+  amount: string;
   toCapital: boolean;
   note: string | null;
   createdAt: string;
@@ -43,14 +46,15 @@ function thisMonthKey(): string {
 
 export default function ProfitSplitPanel({ initialRows, founders, canManage, onRowsChange }: Props) {
   const [rows, setRows] = useState<ProfitSplitRow[]>(initialRows);
-  const [showForm, setShowForm] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [month, setMonth] = useState(thisMonthKey());
   const [contributorUserId, setContributorUserId] = useState('');
-  const [amount, setAmount] = useState('0');
+  const [amount, setAmount] = useState('');
   const [toCapital, setToCapital] = useState(true);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const firstRef = useRef<HTMLInputElement | HTMLSelectElement | null>(null);
 
   const namesByUid = useMemo(() => {
     const map = new Map<number, string>();
@@ -58,18 +62,44 @@ export default function ProfitSplitPanel({ initialRows, founders, canManage, onR
     return map;
   }, [founders]);
 
+  const totalCapitalVnd = useMemo(() => {
+    let s = 0;
+    for (const r of rows) {
+      if (!r.toCapital) continue;
+      const n = Number(r.amount);
+      if (Number.isFinite(n)) s += n;
+    }
+    return s;
+  }, [rows]);
+
   function updateRows(next: ProfitSplitRow[]) {
     setRows(next);
     onRowsChange?.(next);
   }
 
-  async function submit() {
+  function openAddRow() {
+    if (!canManage) return;
+    setMonth(thisMonthKey());
+    setContributorUserId('');
+    setAmount('');
+    setToCapital(true);
+    setNote('');
+    setError(null);
+    setAdding(true);
+  }
+
+  function cancelAddRow() {
+    setAdding(false);
+    setError(null);
+  }
+
+  async function submitAddRow() {
     setError(null);
     const uid = Number(contributorUserId);
-    const amt = Number(amount);
-    if (!/^\d{4}-\d{2}$/.test(month)) return setError('Tháng phải dạng YYYY-MM');
-    if (!Number.isFinite(uid) || uid <= 0) return setError('Chọn người nhận');
-    if (!(amt > 0)) return setError('Số tiền phải > 0');
+    const amt = Number(String(amount).replace(/[,\s]/g, ''));
+    if (!/^\d{4}-\d{2}$/.test(month)) { setError('Tháng phải YYYY-MM'); return; }
+    if (!Number.isFinite(uid) || uid <= 0) { setError('Chọn người nhận'); return; }
+    if (!(amt > 0)) { setError('Số tiền phải > 0'); return; }
     setBusy(true);
     try {
       const res = await fetch('/api/treasury/profit-split', {
@@ -80,9 +110,10 @@ export default function ProfitSplitPanel({ initialRows, founders, canManage, onR
       const j = await res.json();
       if (!j.ok) { setError(j.error || 'Lỗi'); return; }
       updateRows([j.row as ProfitSplitRow, ...rows]);
-      setShowForm(false);
-      setAmount('0');
+      setAmount('');
+      setContributorUserId('');
       setNote('');
+      queueMicrotask(() => firstRef.current?.focus());
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -110,118 +141,156 @@ export default function ProfitSplitPanel({ initialRows, founders, canManage, onR
     }
   }
 
-  async function removeRow(row: ProfitSplitRow) {
+  const del = useInRowDeleteConfirm();
+
+  async function performDelete(id: number) {
     if (!canManage) return;
-    if (!confirm(`Xoá lần chia lãi tháng ${row.month} · ${fmtVnd(row.amount)} ?`)) return;
-    setBusy(true);
-    try {
-      const res = await fetch(`/api/treasury/profit-split/${row.id}`, { method: 'DELETE' });
+    setError(null);
+    await del.doDelete(id, async () => {
+      const res = await fetch(`/api/treasury/profit-split/${id}`, { method: 'DELETE' });
       const j = await res.json();
-      if (!j.ok) { setError(j.error || 'Lỗi'); return; }
-      updateRows(rows.filter((r) => r.id !== row.id));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
+      if (!j.ok) throw new Error(j.error || 'Lỗi xoá');
+      updateRows(rows.filter((r) => r.id !== id));
+    }).catch((e) => setError(e instanceof Error ? e.message : String(e)));
   }
 
   return (
-    <div className="th-panel">
-      <div className="th-panel-title">
-        <span>
-          Chia Lãi Tháng × Người <span className="th-panel-subtitle">Profit split ledger · D38 · D72</span>
-        </span>
-        {canManage && (
-          <div className="th-panel-actions">
-            <button className="th-btn-mini th-btn-primary" onClick={() => setShowForm((v) => !v)}>
-              {showForm ? 'Huỷ' : '+ Chia lãi'}
-            </button>
-          </div>
+    <div className="th-ledger">
+      <div className="th-ledger-head">
+        <div className="th-ledger-summary">
+          <span className="th-ledger-summary-label">Vốn góp (tick)</span>
+          <span className="th-ledger-summary-val">{fmtVnd(totalCapitalVnd)}</span>
+          <span className="th-ledger-summary-count">{rows.length} lần chia</span>
+        </div>
+        {canManage && !adding && (
+          <button type="button" className="th-btn-mini th-btn-primary" onClick={openAddRow}>
+            + Chia lãi
+          </button>
         )}
       </div>
 
-      {showForm && canManage && (
-        <div className="p-3 border-b" style={{ borderColor: 'var(--border, #e5e7eb)' }}>
-          <div className="grid grid-cols-2 gap-3 mb-2">
-            <div>
-              <label className="text-xs muted block mb-1">Tháng * (YYYY-MM)</label>
-              <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="lp-input w-full" />
-            </div>
-            <div>
-              <label className="text-xs muted block mb-1">Người nhận * (FOUNDER+)</label>
-              <select value={contributorUserId} onChange={(e) => setContributorUserId(e.target.value)} className="lp-input w-full">
-                <option value="">— Chọn người —</option>
-                {founders.map((f) => (
-                  <option key={f.id} value={f.id}>{f.name}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="text-xs muted block mb-1">Số tiền (VNĐ) *</label>
-              <input type="number" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} className="lp-input w-full" />
-            </div>
-            <div className="flex items-end">
-              <label className="text-sm flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" checked={toCapital} onChange={(e) => setToCapital(e.target.checked)} />
-                <span>Chuyển thành vốn góp (D72)</span>
-              </label>
-            </div>
-            <div className="col-span-2">
-              <label className="text-xs muted block mb-1">Ghi chú</label>
-              <input type="text" value={note} onChange={(e) => setNote(e.target.value)} className="lp-input w-full" />
-            </div>
-          </div>
-          {error && <div className="text-xs mb-2" style={{ color: 'var(--status-bad-fg, #842029)' }}>{error}</div>}
-          <div className="flex justify-end gap-2">
-            <button className="lp-btn" onClick={() => setShowForm(false)} disabled={busy}>Huỷ</button>
-            <button className="lp-btn lp-btn-primary" onClick={submit} disabled={busy}>
-              {busy ? '…' : 'Lưu'}
-            </button>
-          </div>
-        </div>
-      )}
-
-      <div className="th-plain-table-wrap" style={{ maxHeight: 320, overflow: 'auto' }}>
-        <table className="th-plain-table" style={{ borderCollapse: 'separate', borderSpacing: 0, width: '100%' }}>
+      <div className="th-ledger-table-wrap">
+        <table className="th-ledger-table">
           <thead>
             <tr>
-              <th style={{ minWidth: 90 }}>Tháng</th>
-              <th style={{ minWidth: 140 }}>Người nhận</th>
-              <th style={{ minWidth: 130, textAlign: 'right' }}>Số tiền (VNĐ)</th>
-              <th style={{ minWidth: 150 }}>Chuyển vốn góp?</th>
-              <th style={{ minWidth: 140 }}>Ghi chú</th>
-              {canManage && <th style={{ minWidth: 60 }}></th>}
+              <th style={{ width: 110 }}>Tháng</th>
+              <th style={{ width: 160 }}>Người nhận</th>
+              <th style={{ width: 150, textAlign: 'right' }}>Số tiền (VNĐ)</th>
+              <th style={{ width: 150 }}>Chuyển vốn góp?</th>
+              <th>Ghi chú</th>
+              {canManage && <th style={{ width: 88 }}></th>}
             </tr>
           </thead>
           <tbody>
-            {rows.length === 0 ? (
-              <tr>
-                <td colSpan={canManage ? 6 : 5} style={{ padding: 16, textAlign: 'center', color: 'var(--text-muted, #6b7280)' }}>
-                  Chưa có lần chia lãi nào.
-                </td>
-              </tr>
-            ) : rows.map((r) => (
-              <tr key={r.id}>
-                <td>{r.month}</td>
-                <td>{namesByUid.get(r.contributorUserId) || `người dùng đã xoá (#${r.contributorUserId})`}</td>
-                <td style={{ textAlign: 'right' }}>{fmtVnd(r.amount)}</td>
+            {adding && canManage && (
+              <LedgerRowInputTr
+                colCount={canManage ? 6 : 5}
+                onSubmit={submitAddRow}
+                onCancel={cancelAddRow}
+                busy={busy}
+                error={error}
+                firstInputRef={firstRef}
+              >
                 <td>
-                  <label className="text-sm flex items-center gap-2" style={{ cursor: canManage ? 'pointer' : 'default' }}>
-                    <input type="checkbox" checked={r.toCapital} onChange={() => toggleCapital(r)} disabled={!canManage || busy} />
-                    <span>{r.toCapital ? 'Vốn góp' : 'Chia về túi'}</span>
+                  <input
+                    ref={firstRef as React.RefObject<HTMLInputElement>}
+                    type="month"
+                    value={month}
+                    onChange={(e) => setMonth(e.target.value)}
+                    className="lp-input w-full"
+                    disabled={busy}
+                  />
+                </td>
+                <td>
+                  <select value={contributorUserId} onChange={(e) => setContributorUserId(e.target.value)} className="lp-input w-full" disabled={busy}>
+                    <option value="">— Chọn —</option>
+                    {founders.map((f) => (
+                      <option key={f.id} value={f.id}>{f.name}</option>
+                    ))}
+                  </select>
+                </td>
+                <td>
+                  <input type="number" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} className="lp-input w-full" style={{ textAlign: 'right' }} placeholder="0" disabled={busy} />
+                </td>
+                <td>
+                  <label className="text-sm flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" checked={toCapital} onChange={(e) => setToCapital(e.target.checked)} disabled={busy} />
+                    <span>{toCapital ? 'Vốn góp (D72)' : 'Chia về túi'}</span>
                   </label>
                 </td>
-                <td>{r.note || ''}</td>
-                {canManage && (
-                  <td>
-                    <button className="th-btn-mini" onClick={() => removeRow(r)} disabled={busy}>Xoá</button>
-                  </td>
-                )}
+                <td>
+                  <input type="text" value={note} onChange={(e) => setNote(e.target.value)} className="lp-input w-full" placeholder="Ghi chú (tuỳ chọn)" disabled={busy} />
+                </td>
+                <td>
+                  <div className="th-ledger-actions">
+                    <button type="button" className="th-btn-mini th-btn-primary" onClick={submitAddRow} disabled={busy}>
+                      {busy ? '…' : 'Lưu (Enter)'}
+                    </button>
+                    <button type="button" className="th-btn-mini" onClick={cancelAddRow} disabled={busy}>
+                      Huỷ (Esc)
+                    </button>
+                  </div>
+                </td>
+              </LedgerRowInputTr>
+            )}
+
+            {rows.length === 0 && !adding && (
+              <tr>
+                <td colSpan={canManage ? 6 : 5} className="th-ledger-empty">Chưa có lần chia lãi nào.</td>
               </tr>
-            ))}
+            )}
+
+            {rows.map((r) => {
+              const isConfirming = del.confirmingId === r.id;
+              const isDeleting = del.deletingId === r.id;
+              if (isConfirming) {
+                return (
+                  <tr key={r.id} className="th-ledger-confirm-row">
+                    <td colSpan={canManage ? 6 : 5}>
+                      <span className="th-ledger-confirm-msg">Xoá lần chia lãi tháng {r.month} · {fmtVnd(r.amount)}?</span>
+                      <div className="th-ledger-actions">
+                        <button
+                          type="button"
+                          className="th-btn-mini th-btn-danger"
+                          onClick={() => performDelete(r.id)}
+                          disabled={isDeleting}
+                        >{isDeleting ? '…' : 'Xoá'}</button>
+                        <button
+                          type="button"
+                          className="th-btn-mini"
+                          onClick={del.cancel}
+                          disabled={isDeleting}
+                        >Huỷ</button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              }
+              return (
+                <tr key={r.id}>
+                  <td>{r.month}</td>
+                  <td>{namesByUid.get(r.contributorUserId) || `người dùng đã xoá (#${r.contributorUserId})`}</td>
+                  <td style={{ textAlign: 'right' }}>{fmtVnd(r.amount)}</td>
+                  <td>
+                    <label className="text-sm flex items-center gap-2" style={{ cursor: canManage ? 'pointer' : 'default' }}>
+                      <input type="checkbox" checked={r.toCapital} onChange={() => toggleCapital(r)} disabled={!canManage || busy} />
+                      <span>{r.toCapital ? 'Vốn góp' : 'Chia về túi'}</span>
+                    </label>
+                  </td>
+                  <td>{r.note || ''}</td>
+                  {canManage && (
+                    <td>
+                      <button type="button" className="th-btn-mini" onClick={() => del.askDelete(r.id)}>Xoá</button>
+                    </td>
+                  )}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
+        {error && !adding && (
+          <div className="th-ledger-error" role="alert">{error}</div>
+        )}
       </div>
     </div>
   );

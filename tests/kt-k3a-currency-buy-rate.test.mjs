@@ -354,7 +354,9 @@ assert(
 console.log('\n▪ (j) K3a-v2-FIX-2 · Form/quyền/prompt (V-F2-1 · V-F2-3 · V-F2-4 · V-F2-5)');
 
 const TOPUP_FORM_PATH   = join(ROOT, 'src/app/(dash)/treasury/fund/_components/TopupFormModal.tsx');
-const CONTRIB_FORM_PATH = join(ROOT, 'src/app/(dash)/treasury/fund/_components/ContribFormModal.tsx');
+// K4b · D115 · ContribFormModal đã xoá · thay bằng ContributionLedger (nhập kiểu sổ).
+// Bất biến "no prompt()" + "POST /api/treasury/fund" chuyển sang file mới.
+const CONTRIB_FORM_PATH = join(ROOT, 'src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx');
 const RATE_ZONE_PATH    = join(ROOT, 'src/app/(dash)/treasury/fund/_components/RateMatrixZone.tsx');
 const FUND_WS_PATH      = join(ROOT, 'src/app/(dash)/treasury/fund/FundWorkspace.tsx');
 const RBAC_GATE_PATH    = join(ROOT, 'src/lib/rbac-gate.ts');
@@ -422,7 +424,7 @@ const fundWsPromptCount = (fundWsSrc.match(/\bprompt\s*\(/g) || []).length;
 assert(fundWsPromptCount === 0, `(j5a-ÂM) FundWorkspace.tsx 0 lần gọi prompt( (D92b · thay bằng modal), thấy ${fundWsPromptCount}`);
 assert(
   !/\bprompt\s*\(/.test(topupFormSrc) && !/\bprompt\s*\(/.test(contribFormSrc),
-  '(j5b-ÂM) TopupFormModal + ContribFormModal KHÔNG dùng prompt( (đo trên source đã strip comment)',
+  '(j5b-ÂM) TopupFormModal + ContributionLedger (K4b thay ContribFormModal) KHÔNG dùng prompt(',
 );
 
 // (j6) V-F2-4 · Sàn quyền TREASURY_WRITE khai MỘT chỗ + 2 route import.
@@ -462,10 +464,10 @@ assert(
   treasuryMinDefs.length === 1 && treasuryMinDefs[0] === 'src/lib/rbac-gate.ts',
   `(j6f-ÂM) TREASURY_WRITE_MIN khai đúng 1 nơi (rbac-gate.ts) · thấy ${treasuryMinDefs.length}: ${treasuryMinDefs.join(', ')}`,
 );
-// Contrib form cũng gọi API fund (V-F2-5 thay prompt() bằng modal — vẫn cùng endpoint).
+// K4b · Ledger cũng gọi API fund (thay ContribFormModal · vẫn cùng endpoint).
 assert(
   /fetch\s*\(\s*['"]\/api\/treasury\/fund['"]/.test(contribFormSrc),
-  '(j6g-DƯƠNG) ContribFormModal gọi POST /api/treasury/fund (V-F2-5 · thay prompt() flow)',
+  '(j6g-DƯƠNG) ContributionLedger (K4b) gọi POST /api/treasury/fund',
 );
 
 // ─── (k) K3a-v2-HOTFIX-2 · V-H2-2 · canWrite dùng TREASURY_WRITE (HẸP · chỉ fund/) ──

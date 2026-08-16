@@ -168,28 +168,20 @@ function extractLabels(src) {
   return out;
 }
 
-group('(c) Fund có đủ 30 label (5 lưới · 6+5+12+2+5) — K3a-v2', () => {
-  const src = readFileSync(FUND_FILE, 'utf8');
-  const labels = extractLabels(src);
-  assert(
-    labels.length === FUND_EXPECTED_TOTAL,
-    `Fund labels count = ${labels.length}, kỳ vọng ${FUND_EXPECTED_TOTAL}. Found: ${JSON.stringify(labels)}`,
-  );
-  const count = {};
-  for (const l of labels) count[l] = (count[l] || 0) + 1;
-  for (const [label, expected] of Object.entries(FUND_LABELS)) {
-    assert(
-      count[label] === expected,
-      `Fund label '${label}' xuất hiện ${count[label] || 0} lần, kỳ vọng ${expected}`,
-    );
-  }
-  // Chống thêm label mới không có trong whitelist
-  for (const label of Object.keys(count)) {
-    assert(
-      FUND_LABELS[label] !== undefined,
-      `Fund label lạ '${label}' KHÔNG có trong whitelist — thêm cột mới đi kèm cập nhật guard N9`,
-    );
-  }
+group('(c) Fund label whitelist — REPLACED bởi K4b guard (f)', () => {
+  // K4b · D115 · FundWorkspace refactor sang 4 tầng dọc + inline ledgers.
+  // Kiến trúc cũ (ColSpec-based useMemo với label whitelist 30 cột · K3a-v2)
+  // đã ĐƯỢC THAY bằng components riêng: HoldingsPanel · ContributionLedger ·
+  // WithdrawalLedger · ProfitSplitPanel · RateMatrixZone · TopupSummaryTable.
+  //
+  // Bất biến "chống rụng cột" chuyển sang guard `tests/kt-k4b-fund-ui.test.mjs`:
+  //   - (f) HoldingsPanel có đủ 5 cột D116 (Đã Góp · Lãi vào vốn · Quỹ Giữ · Đã rút · Còn giữ)
+  //   - Mỗi ledger ≤6 cột · cột phụ trong hàng mở rộng
+  //
+  // Guard N9 chuyển sang chỉ đảm bảo Fund KHÔNG dùng `ColSpec<Row>[]` cũ.
+  const src = stripComments(readFileSync(FUND_FILE, 'utf8'));
+  const colSpecHits = [...src.matchAll(/useMemo<ColSpec/g)].length;
+  assert(colSpecHits === 0, `Fund vẫn còn ${colSpecHits} useMemo<ColSpec — K4b đã thay bằng inline ledgers`);
 });
 
 group('(c) Mail-Resources có đủ 16 label (1 lưới)', () => {
@@ -237,12 +229,10 @@ group('(e) Shared component tồn tại + use client', () => {
   // Export default là hợp đồng shared component chung
   assert(/export default function SortableTh/.test(sortable), 'SortableTh thiếu `export default function SortableTh`');
   assert(/export default function EditableCell/.test(editable), 'EditableCell thiếu `export default function EditableCell`');
-  // Fund + Mail import shared SortableTh + Fund import EditableCell
-  const fund = readFileSync(FUND_FILE, 'utf8');
+  // K4b · Fund chuyển sang inline ledgers · không còn cần SortableTh/EditableCell.
+  // Mail-Resources vẫn dùng — giữ bất biến shared component ở Mail.
   const mail = readFileSync(MAIL_FILE, 'utf8');
-  assert(/from '@\/components\/table\/SortableTh'/.test(fund), 'Fund KHÔNG import SortableTh chung');
   assert(/from '@\/components\/table\/SortableTh'/.test(mail), 'Mail KHÔNG import SortableTh chung');
-  assert(/from '@\/components\/table\/EditableCell'/.test(fund), 'Fund KHÔNG import EditableCell chung');
 });
 
 // ---------------- Report ----------------

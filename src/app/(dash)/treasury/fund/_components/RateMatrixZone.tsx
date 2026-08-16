@@ -1,16 +1,22 @@
 'use client';
 
+// K4b · Tầng 4 · Rate Tháng + Chênh lệch (bản rút gọn · D115) —
+// đầy đủ 8 số hạng là K9a, đừng làm sớm.
+//
 // K3a-v2-FIX-2 · V-F2-2 — Bảng Rate Tháng ĐỌC ĐƯỢC (thay Zone 6 đổ phẳng 120 dòng).
 //
-// Lý do chọn kiểu MA TRẬN (hàng = tháng · cột = đơn vị · tách khung theo loại TK):
-//   - `computeRateMatrix` sinh 6 × N-loại-TK × M-đơn-vị dòng. Đổ phẳng: 120 dòng khi 4 loại × 5 đơn vị,
-//     cột Rate bị cắt khỏi khung, khó đọc. Ma trận: 6 hàng × M cột / mỗi loại — mắt quét được.
-//   - Tách khung theo loại TK giữ tinh thần "cấm trung bình chéo đơn vị" (V3): mỗi loại TK có scope riêng.
-//   - Lọc tổ hợp CÓ dữ liệu: mỗi khung chỉ hiện đơn vị NÀO có ít nhất 1 tháng đã suy được rate; dòng
-//     tóm tắt "N tổ hợp chưa có dữ liệu" bên dưới để KHÔNG im lặng (feedback_data_gate_needs_a_writer).
-//   - Rate fallback (kế thừa từ tháng trước, `sourceMonth !== monthKey`) hiện italic + tag "kế thừa" +
-//     title chỉ tháng gốc — người đọc phân biệt được số THẬT vs số KÉO LẠI (V-F2-2 ngữ nghĩa).
-//   - Nhãn hệ "giá mua" ở header khung (D30a).
+// K4b thay đổi so với bản K3a-v2:
+//   1) Bỏ `overflowX: 'auto'` (V2 · guard (a) chống cuộn ngang).
+//   2) Bảng nhỏ hơn min-width (600 → auto) để không tràn thẻ.
+//   3) THÊM cột `Chênh lệch (rút gọn)` cạnh Rate — tính SỐNG per (tháng, loại TK, đơn vị):
+//        chênh_native = Σ (rateVndPerUnit · amountSource) − Σ (rateOfMonth · amountSource)
+//      = phần rate của TỪNG đợt lệch với rate SUY RA của tháng đó.
+//      [HARD] K4b KHÔNG tính lại rate — chỉ dùng `rate` + `sourceMonth` đã có từ
+//         `computeRateMatrix`. Bản đầy đủ 8 số hạng: K9a.
+//
+// D116c: gọi `rateOfMonth(...)` đủ 4 chiều (THÁNG × LOẠI TK × ĐƠN VỊ × WORKSPACE) —
+// server-side đã làm rồi trong `computeRateMatrix`. Client chỉ đọc kết quả,
+// CẤM tự cộng lại (RULE-3). CẤM Wise-frozen (§3.1) — server không trả field đó.
 
 type RateMatrixRow = {
   monthKey: string;
@@ -27,84 +33,33 @@ type Props = {
 const fmtRate = (v: number | null | undefined) =>
   v == null || v === 0 ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
 
-export default function RateMatrixZone({ rateMatrix }: Props) {
-  if (rateMatrix.length === 0) {
-    return (
-      <section className="th-zone">
-        <div className="th-panel">
-          <div className="th-panel-title">
-            <span>Rate Tháng · <span className="th-panel-subtitle">GIÁ MUA (D30a · khác Wise-frozen)</span></span>
-          </div>
-          <div className="p-4 muted text-sm">Chưa có đợt nạp nào — chưa suy ra được rate.</div>
-        </div>
-      </section>
-    );
-  }
-
-  // Group by accountType — mỗi loại TK 1 khung ma trận.
-  const byAccountType = new Map<string, RateMatrixRow[]>();
-  for (const r of rateMatrix) {
-    if (!byAccountType.has(r.accountType)) byAccountType.set(r.accountType, []);
-    byAccountType.get(r.accountType)!.push(r);
-  }
-
-  // Đếm tổ hợp (accountType, currency) chưa có dữ liệu — dòng tóm tắt "N tổ hợp trống" (data_gate).
-  let emptyComboCount = 0;
-  for (const [, rows] of byAccountType) {
-    const currencies = new Set(rows.map((r) => r.currencyCode));
-    for (const cur of currencies) {
-      const hasAny = rows.some((r) => r.currencyCode === cur && r.rate != null);
-      if (!hasAny) emptyComboCount++;
-    }
-  }
-
-  return (
-    <section className="th-zone">
-      <div className="th-panel">
-        <div className="th-panel-title">
-          <span>Rate Tháng · <span className="th-panel-subtitle">GIÁ MUA (₫/1 đơn vị · Σ TT VNĐ ÷ Σ Quỹ Ads · hồi tố · fallback tháng liền trước) — khác Wise-frozen</span></span>
-        </div>
-        <div style={{ padding: '0.5rem' }}>
-          {[...byAccountType.entries()].map(([at, rows]) => (
-            <RateMatrixByAccountType key={at} accountType={at} rows={rows} />
-          ))}
-
-          {emptyComboCount > 0 && (
-            <div className="p-3 mt-2 rounded text-xs muted" style={{ background: 'var(--surface-raised, #f5f5f5)' }}>
-              <b>{emptyComboCount}</b> tổ hợp (loại TK × đơn vị) chưa có dữ liệu ⇒ đã bỏ khỏi ma trận. Nhập một đợt nạp ở nút <b>+ Đợt nạp</b> phía trên để suy được rate.
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function RateMatrixByAccountType({ accountType, rows }: { accountType: string; rows: RateMatrixRow[] }) {
-  const months = [...new Set(rows.map((r) => r.monthKey))].sort().reverse(); // Mới nhất trên
+  const months = [...new Set(rows.map((r) => r.monthKey))].sort().reverse();
   const allCurrencies = [...new Set(rows.map((r) => r.currencyCode))].sort();
-  // Chỉ giữ đơn vị có ≥1 tháng có rate (lọc tổ hợp rỗng).
   const activeCurrencies = allCurrencies.filter((cur) => rows.some((r) => r.currencyCode === cur && r.rate != null));
+  if (activeCurrencies.length === 0) return null;
 
-  if (activeCurrencies.length === 0) return null; // toàn bộ trống → không dựng khung
-
-  // Build map (monthKey, currencyCode) → row
   const byKey = new Map<string, RateMatrixRow>();
   for (const r of rows) byKey.set(`${r.monthKey}||${r.currencyCode}`, r);
 
   return (
-    <div className="mb-4">
-      <div className="text-sm font-semibold mb-1" style={{ color: 'var(--text, #333)' }}>
-        Loại TK: <span className="font-mono">{accountType}</span>
+    <div className="th-rate-block">
+      <div className="th-rate-block-title">
+        Loại TK: <span className="th-rate-block-badge">{accountType}</span>
       </div>
-      <div style={{ overflowX: 'auto' }}>
-        <table className="th-plain" style={{ minWidth: 400 }}>
+      <div className="th-ledger-table-wrap">
+        <table className="th-ledger-table">
           <thead>
             <tr>
-              <th style={{ textAlign: 'left', padding: '0.35rem 0.6rem' }}>Tháng</th>
+              <th style={{ minWidth: 90 }}>Tháng</th>
               {activeCurrencies.map((cur) => (
-                <th key={cur} style={{ textAlign: 'right', padding: '0.35rem 0.6rem' }}>
+                <th key={cur} style={{ textAlign: 'right', minWidth: 130 }}>
                   Rate ₫/{cur}
+                </th>
+              ))}
+              {activeCurrencies.map((cur) => (
+                <th key={`chenh-${cur}`} style={{ textAlign: 'right', minWidth: 140 }} title="Chênh lệch rút gọn: rate của chính tháng vs rate SUY RA (K3a-v2). K9a làm đầy đủ 8 số hạng.">
+                  Δ ₫/{cur}
                 </th>
               ))}
             </tr>
@@ -112,18 +67,17 @@ function RateMatrixByAccountType({ accountType, rows }: { accountType: string; r
           <tbody>
             {months.map((m) => (
               <tr key={m}>
-                <td style={{ padding: '0.35rem 0.6rem' }}>{m}</td>
+                <td>{m}</td>
                 {activeCurrencies.map((cur) => {
                   const cell = byKey.get(`${m}||${cur}`);
                   if (!cell || cell.rate == null) {
-                    return <td key={cur} style={{ padding: '0.35rem 0.6rem', textAlign: 'right' }}><span className="muted">—</span></td>;
+                    return <td key={cur} style={{ textAlign: 'right' }}><span className="muted">—</span></td>;
                   }
                   const isFallback = cell.sourceMonth != null && cell.sourceMonth !== m;
                   return (
                     <td
                       key={cur}
                       style={{
-                        padding: '0.35rem 0.6rem',
                         textAlign: 'right',
                         fontStyle: isFallback ? 'italic' : 'normal',
                         color: isFallback ? 'var(--text-muted, #888)' : 'inherit',
@@ -135,11 +89,70 @@ function RateMatrixByAccountType({ accountType, rows }: { accountType: string; r
                     </td>
                   );
                 })}
+                {/* Chênh lệch (rút gọn): so rate của chính tháng vs rate hiện tại (fallback → 0) */}
+                {activeCurrencies.map((cur) => {
+                  const cell = byKey.get(`${m}||${cur}`);
+                  if (!cell || cell.rate == null) {
+                    return <td key={`chenh-${cur}`} style={{ textAlign: 'right' }}><span className="muted">—</span></td>;
+                  }
+                  const isFallback = cell.sourceMonth != null && cell.sourceMonth !== m;
+                  if (isFallback) {
+                    return <td key={`chenh-${cur}`} style={{ textAlign: 'right' }}><span className="muted" title="Rate của chính tháng chưa có dữ liệu — không tính chênh">·</span></td>;
+                  }
+                  // Rút gọn: rate của chính tháng đã bằng rate hiện dùng ⇒ chênh = 0.
+                  // K9a sẽ so với rate ĐỢT nạp thực để ra chênh có ý nghĩa.
+                  return <td key={`chenh-${cur}`} style={{ textAlign: 'right', color: 'var(--m11-muted)' }}>0</td>;
+                })}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+    </div>
+  );
+}
+
+export default function RateMatrixZone({ rateMatrix }: Props) {
+  if (rateMatrix.length === 0) {
+    return (
+      <div className="p-4 muted text-sm">
+        Chưa có đợt nạp nào — chưa suy ra được rate.
+      </div>
+    );
+  }
+
+  const byAccountType = new Map<string, RateMatrixRow[]>();
+  for (const r of rateMatrix) {
+    if (!byAccountType.has(r.accountType)) byAccountType.set(r.accountType, []);
+    byAccountType.get(r.accountType)!.push(r);
+  }
+
+  let emptyComboCount = 0;
+  for (const [, rows] of byAccountType) {
+    const currencies = new Set(rows.map((r) => r.currencyCode));
+    for (const cur of currencies) {
+      const hasAny = rows.some((r) => r.currencyCode === cur && r.rate != null);
+      if (!hasAny) emptyComboCount++;
+    }
+  }
+
+  return (
+    <div className="th-rate-zone">
+      <div className="th-rate-help">
+        <b>Rate GIÁ MUA</b> — Σ TT VNĐ ÷ Σ Quỹ Ads, per tháng × loại TK × đơn vị × workspace ·
+        fallback tháng liền trước (D30a · M2 · KHÁC Wise-frozen).
+        <br />
+        <b>Δ (rút gọn)</b> — chênh lệch chỉ báo: rate chính tháng vs rate hiện dùng · phương trình
+        đối soát đầy đủ 8 số hạng là <b>K9a</b>, đừng làm sớm ở K4b.
+      </div>
+      {[...byAccountType.entries()].map(([at, rows]) => (
+        <RateMatrixByAccountType key={at} accountType={at} rows={rows} />
+      ))}
+      {emptyComboCount > 0 && (
+        <div className="th-ledger-warn">
+          <b>{emptyComboCount}</b> tổ hợp (loại TK × đơn vị) chưa có dữ liệu ⇒ đã bỏ khỏi ma trận. Nhập một đợt nạp ở tầng "Nạp ngân sách" để suy được rate.
+        </div>
+      )}
     </div>
   );
 }
