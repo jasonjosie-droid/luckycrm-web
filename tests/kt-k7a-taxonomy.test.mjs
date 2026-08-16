@@ -25,6 +25,7 @@ import {
   ACCOUNT_TYPE_ITEM,
   buildDatabaseItems,
 } from '../src/lib/taxonomy/database-items.mjs';
+import { computeOrderForPosition } from '../src/lib/taxonomy/order-math.mjs';
 
 let pass = 0, fail = 0;
 const okLog = (m) => { console.log(`  ✓ ${m}`); pass++; };
@@ -357,6 +358,74 @@ for (const f of srcFiles) {
 }
 if (brokenI === 0) okLog(`(i) 0 file src/ chứa ≥2 giá trị NICHE_MAJOR (nhánh sinh từ DB)`);
 
+// ── (j) HOTFIX-1 · Rào HÀNH ĐỘNG (luật 11, lần thứ tư) ───────────────────────
+// Cho mỗi trường mà `PATCH /api/admin/taxonomy` chấp nhận, guard yêu cầu:
+//   - value/order/active → PHẢI có trigger UI trong `src/app/(dash)/settings/catalog/`
+//   - parentValue         → 🟥 ĐẢO CHIỀU: phải KHÔNG có (H4). Ai thêm nút là ĐỎ.
+// Danh sách trường lấy TỪ CHÍNH ROUTE (readFileSync + bắt `body?.<field>`), KHÔNG chép tay.
+{
+  const routeSrc = readFileSync(resolve(CWD, 'src/app/api/admin/taxonomy/route.ts'), 'utf8');
+  // Cắt riêng thân hàm PATCH (dừng ở `export async function DELETE`).
+  const patchScope = routeSrc.match(/export\s+async\s+function\s+PATCH[\s\S]*?(?=export\s+async\s+function\s+DELETE)/);
+  if (!patchScope) {
+    badLog(`(j) không tìm thấy hàm PATCH trong route.ts`);
+  } else {
+    const patchText = patchScope[0];
+    const bodyFields = new Set([...patchText.matchAll(/body\?\.\s*([a-zA-Z_][a-zA-Z_0-9]*)/g)].map((m) => m[1]));
+    // `id` là identity, luôn cần cho mọi PATCH — không tính vào ma trận trigger.
+    bodyFields.delete('id');
+    // Chuẩn: value/order/active phải có trigger; parentValue phải KHÔNG có.
+    const REQUIRED = new Set(['value', 'order', 'active']);
+    const FORBIDDEN = new Set(['parentValue']);
+
+    // Đọc mọi file .tsx trong catalog/ + gom text các call PATCH đến /api/admin/taxonomy.
+    const CATALOG_DIR_J = resolve(CWD, 'src/app/(dash)/settings/catalog');
+    const catalogFiles = readdirSync(CATALOG_DIR_J).filter((n) => n.endsWith('.tsx') || n.endsWith('.ts'));
+    // Bắt fetch tới /api/admin/taxonomy + method PATCH + body JSON.stringify({...}).
+    const patchCallRe = /fetch\s*\(\s*['"]\/api\/admin\/taxonomy['"][\s\S]{0,200}?method:\s*['"]PATCH['"][\s\S]{0,400}?body:\s*JSON\.stringify\s*\(\s*\{([^}]+)\}\s*\)/g;
+    const triggeredFields = new Set();
+    const triggerBySource = {}; // field → [file:...]
+    for (const f of catalogFiles) {
+      const abs = join(CATALOG_DIR_J, f);
+      const src = readFileSync(abs, 'utf8');
+      for (const m of src.matchAll(patchCallRe)) {
+        const body = m[1];
+        for (const fieldMatch of body.matchAll(/([a-zA-Z_][a-zA-Z_0-9]*)\s*:/g)) {
+          const fld = fieldMatch[1];
+          triggeredFields.add(fld);
+          (triggerBySource[fld] = triggerBySource[fld] || []).push(f);
+        }
+      }
+    }
+    triggeredFields.delete('id');
+
+    // REQUIRED: mọi field trong bodyFields ∩ REQUIRED phải xuất hiện ở triggeredFields.
+    for (const fld of bodyFields) {
+      if (REQUIRED.has(fld)) {
+        if (!triggeredFields.has(fld)) {
+          badLog(`(j) route.ts PATCH nhận '${fld}' mà catalog/ KHÔNG có trigger UI — mở cửa cho hành động (H3·H1)`);
+        } else {
+          okLog(`(j) '${fld}' có trigger UI (${[...new Set(triggerBySource[fld])].join(', ')})`);
+        }
+      }
+    }
+    // FORBIDDEN: mọi field trong FORBIDDEN có xuất hiện trong triggeredFields ⇒ ĐỎ (đảo chiều H4).
+    for (const fld of FORBIDDEN) {
+      if (triggeredFields.has(fld)) {
+        badLog(`(j) 🟥 ĐẢO CHIỀU: catalog/ có trigger UI cho '${fld}' (H4 · CẤM sửa parentValue — chuyển nhánh = xoá+tạo lại) — nguồn: ${[...new Set(triggerBySource[fld])].join(', ')}`);
+      } else {
+        okLog(`(j) '${fld}' KHÔNG có trigger UI (đúng · H4)`);
+      }
+    }
+    // Bổ trợ: nếu route mở nhận trường mới ngoài whitelist — báo để MASTER cập nhật ma trận.
+    for (const fld of bodyFields) {
+      if (!REQUIRED.has(fld) && !FORBIDDEN.has(fld)) {
+        badLog(`(j) route.ts nhận trường '${fld}' chưa có trong ma trận REQUIRED/FORBIDDEN — cập nhật guard`);
+      }
+    }
+  }
+}
+
 // ── TEST HÀNH VI trên catalog-rules.mjs thật (luật 8d) ──────────────────────
 console.log('\n▶ K7a-v2 · V9 · test hành vi (≥7 ca trên catalog-rules.mjs thật)');
 
@@ -487,6 +556,108 @@ console.log('\n▶ K7a-v2 · FIX-1 · F2 · test hành vi buildDatabaseItems (�
   // ACCOUNT_TYPE luôn có mặt (mục cuối cùng theo design)
   if (!items.find((it) => it.id === ACCOUNT_TYPE_ITEM.kind)) {
     badLog(`D4: thiếu ACCOUNT_TYPE trong output`);
+  }
+}
+
+// ── HOTFIX-1 · H2 · TEST HÀNH VI trên order-math.mjs thật (luật 8d) ─────────
+console.log('\n▶ K7a-v2 · HOTFIX-1 · H2 · test hành vi computeOrderForPosition');
+
+// Mẫu 5 dòng, order thưa bước 10.
+const sample = () => [
+  { id: 1, order: 10 },
+  { id: 2, order: 20 },
+  { id: 3, order: 30 },
+  { id: 4, order: 40 },
+  { id: 5, order: 50 },
+];
+
+// O1: về đầu — id=5 → pos=1
+{
+  const c = computeOrderForPosition(sample(), 5, 1);
+  if (c.mode === 'single' && c.id === 5 && c.order === 0) {
+    okLog('O1: id=5 về đầu ⇒ single, order=0 (chèn trước 10)');
+  } else {
+    badLog(`O1: sai — ${JSON.stringify(c)}`);
+  }
+}
+
+// O2: về cuối — id=1 → pos=5
+{
+  const c = computeOrderForPosition(sample(), 1, 5);
+  if (c.mode === 'single' && c.id === 1 && c.order === 60) {
+    okLog('O2: id=1 về cuối ⇒ single, order=60 (sau 50)');
+  } else {
+    badLog(`O2: sai — ${JSON.stringify(c)}`);
+  }
+}
+
+// O3: chèn giữa — id=1 → pos=3 (giữa 30 và 40)
+{
+  const c = computeOrderForPosition(sample(), 1, 3);
+  // targetList sau khi bỏ id=1 = [2,3,4,5]. Chèn id=1 vào vị trí 3 (0-index 2) ⇒
+  // [2,3,1,4,5]. Hàng xóm: before=id=3 (order=30), after=id=4 (order=40). mid = 35.
+  if (c.mode === 'single' && c.id === 1 && c.order === 35) {
+    okLog('O3: id=1 → pos=3 ⇒ single, order=35 (điểm giữa 30-40)');
+  } else {
+    badLog(`O3: sai — ${JSON.stringify(c)}`);
+  }
+}
+
+// O4: HẾT KHOẢNG ⇒ RENUMBER. Tạo mẫu order sát nhau (chênh 1) ⇒ midpoint = before ⇒ renumber.
+{
+  const tight = [
+    { id: 1, order: 10 },
+    { id: 2, order: 11 }, // chênh 1 với id=1
+    { id: 3, order: 12 },
+    { id: 4, order: 13 },
+  ];
+  const c = computeOrderForPosition(tight, 4, 2);
+  if (c.mode === 'renumber' && c.updates.length === 4) {
+    // Sau move id=4 vào pos=2: [1, 4, 2, 3] ⇒ orders 10, 20, 30, 40
+    const expected = [
+      { id: 1, order: 10 },
+      { id: 4, order: 20 },
+      { id: 2, order: 30 },
+      { id: 3, order: 40 },
+    ];
+    const same = JSON.stringify(c.updates) === JSON.stringify(expected);
+    if (same) okLog('O4: hết khoảng ⇒ renumber toàn nhóm theo bước 10');
+    else badLog(`O4: renumber ra sai thứ tự — got ${JSON.stringify(c.updates)}, want ${JSON.stringify(expected)}`);
+  } else {
+    badLog(`O4: sai mode — ${JSON.stringify(c)}`);
+  }
+}
+
+// O5: targetPosition ngoài 1..n ⇒ kẹp biên
+{
+  const c1 = computeOrderForPosition(sample(), 3, -5);
+  const c2 = computeOrderForPosition(sample(), 3, 999);
+  const okLo = c1.mode === 'single' && c1.order === 0;   // pos kẹp = 1
+  const okHi = c2.mode === 'single' && c2.order === 60;  // pos kẹp = 5
+  if (okLo && okHi) {
+    okLog('O5: targetPosition ngoài biên ⇒ kẹp về [1..n] đúng cách');
+  } else {
+    badLog(`O5: sai — lo=${JSON.stringify(c1)} hi=${JSON.stringify(c2)}`);
+  }
+}
+
+// O6: danh sách 1 phần tử
+{
+  const c = computeOrderForPosition([{ id: 42, order: 100 }], 42, 1);
+  if (c.mode === 'single' && c.id === 42 && c.order === 100) {
+    okLog('O6: n=1 ⇒ idempotent, giữ order');
+  } else {
+    badLog(`O6: sai — ${JSON.stringify(c)}`);
+  }
+}
+
+// O7: idempotent — di đúng chỗ mình đang đứng
+{
+  const c = computeOrderForPosition(sample(), 3, 3);
+  if (c.mode === 'single' && c.id === 3 && c.order === 30) {
+    okLog('O7: di đúng vị trí đang đứng ⇒ idempotent');
+  } else {
+    badLog(`O7: sai — ${JSON.stringify(c)}`);
   }
 }
 
