@@ -134,6 +134,17 @@ assert(
   'ExpensesClient import ExpenseLedger từ nguồn dùng chung',
 );
 
+// (a-explain) FIX-1 · Kế thừa từ N8 guard (e): trang có <ExplainButton
+// topic="billing-canon"> — 1 nút giải thích canon tiền cạnh tiêu đề. Guard
+// N8 cũ đã rút khi K5a restructure; nút vẫn nằm trong page.tsx (K5a giữ vì
+// billing canon áp cho MỌI bề mặt tiền). Neo lại ở đây để không lặng lẽ mất.
+const EXPLAIN_BUTTON_RE = /<ExplainButton\s+topic="billing-canon"/g;
+const explainHits = (expensesPageSrc.match(EXPLAIN_BUTTON_RE) ?? []).length;
+assert(
+  explainHits === 1,
+  `(a-explain) có đúng 1 <ExplainButton topic="billing-canon" trong /expenses/page.tsx (đo ${explainHits})`,
+);
+
 // ─── (b) 0 LEDGER THỨ HAI ───────────────────────────────────────────────
 console.log('\n▪ (b) 0 bản chép ExpenseLedger / LedgerRowInput ngoài @/components/treasury/ledger/');
 
@@ -373,9 +384,13 @@ assert(
   /decision\.cascadeByValue/.test(taxonomyRouteSrc),
   '[μ2a] PATCH route đọc decision.cascadeByValue (nhánh cascade byValue)',
 );
+// K5a-FIX-1 · neo TRỰC TIẾP vào cascade byValue block (không dùng lại regex
+// chung — vì `row.workspaceId != null` xuất hiện ở 3 chỗ khác của file cho
+// query đọc/cascade child). Neo cụ thể: nhánh workspace-scoped whereClause.
+const M2B_RE = /if\s*\(\s*row\.workspaceId\s*!=\s*null\s*\)\s*\{\s*whereClause\s*=\s*\{\s*workspaceId:\s*row\.workspaceId/;
 assert(
-  /row\.workspaceId\s*!=\s*null/.test(taxonomyRouteSrc),
-  '[μ2b] PATCH route có nhánh row.workspaceId != null (cascade cùng workspace)',
+  M2B_RE.test(taxonomyRouteSrc),
+  '[μ2b] PATCH route có nhánh `if (row.workspaceId != null) { whereClause = { workspaceId: row.workspaceId … } }` (cascade cùng workspace · ràng buộc ③)',
 );
 assert(
   /NOT:\s*\{\s*workspaceId:\s*\{\s*in:\s*excludeWs\s*\}\s*\}/.test(taxonomyRouteSrc) ||

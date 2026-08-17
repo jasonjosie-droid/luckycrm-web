@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-17T12:56:01+07:00",
-  "gitSha": "67d547f",
+  "generatedAt": "2026-08-17T14:53:02+07:00",
+  "gitSha": "1627ff8",
   "counts": {
     "pages": 74,
     "apiRoutes": 191,
@@ -2886,8 +2886,8 @@
     },
     {
       "path": "src/lib/analytics/commission-usd.ts",
-      "loc": 99,
-      "hash": "2213352e"
+      "loc": 98,
+      "hash": "75887b4e"
     },
     {
       "path": "src/lib/analytics/deep-link-schema.ts",
