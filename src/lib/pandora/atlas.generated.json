@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-17T10:51:13+07:00",
-  "gitSha": "caa3aec",
+  "generatedAt": "2026-08-17T11:14:14+07:00",
+  "gitSha": "cd9583e",
   "counts": {
     "pages": 74,
     "apiRoutes": 191,
@@ -3261,8 +3261,8 @@
     },
     {
       "path": "src/lib/email.ts",
-      "loc": 115,
-      "hash": "232f649d"
+      "loc": 205,
+      "hash": "cd74fc7c"
     },
     {
       "path": "src/lib/employee-context.ts",
@@ -3391,8 +3391,8 @@
     },
     {
       "path": "src/lib/notifications.ts",
-      "loc": 130,
-      "hash": "f1efcc6e"
+      "loc": 139,
+      "hash": "c0ab2d41"
     },
     {
       "path": "src/lib/offer-matcher.ts",
@@ -3511,8 +3511,8 @@
     },
     {
       "path": "src/lib/reports.ts",
-      "loc": 330,
-      "hash": "1f07d870"
+      "loc": 345,
+      "hash": "63fc7d86"
     },
     {
       "path": "src/lib/rollup.ts",

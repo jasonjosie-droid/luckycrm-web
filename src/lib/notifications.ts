@@ -1,5 +1,5 @@
 import { prisma } from './db';
-import { sendEmail, buildAlertEmail, emailConfigured } from './email';
+import { sendEmail, buildAlertEmail, emailConfigured, emailShell, EMAIL_PALETTE } from './email';
 import { log } from './logger';
 import { emitEvent } from './event-bus';
 
@@ -52,7 +52,16 @@ export async function notifyUser(userId: number, input: NotifyInput) {
     try {
       const user = await prisma.user.findUnique({ where: { id: userId } });
       if (user?.emailNotifications && user.email) {
-        const html = `<!doctype html><body style="font-family:sans-serif;padding:24px"><h2>${escape(input.title)}</h2>${input.body ? `<p>${escape(input.body)}</p>` : ''}${input.link ? `<p><a href="${process.env.APP_BASE_URL || ''}${input.link}">Mở trên Lucky CRM</a></p>` : ''}</body>`;
+        const P = EMAIL_PALETTE;
+        const link = input.link ? `${process.env.APP_BASE_URL || ''}${input.link}` : '';
+        const bodyHtml = `
+          ${input.body ? `<div>${escape(input.body)}</div>` : ''}
+          ${link ? `<div style="margin-top:22px"><a href="${escape(link)}" style="display:inline-block;padding:11px 20px;background:${P.accent};color:${P.surfacePanel};text-decoration:none;border-radius:6px;font-weight:600;font-size:13px">Mở trên Lucky CRM</a></div>` : ''}`;
+        const html = emailShell({
+          eyebrow: 'Lucky CRM · Thông báo',
+          heading: escape(input.title),
+          bodyHtml,
+        });
         const res = await sendEmail({ to: user.email, subject: `[Lucky CRM] ${input.title}`, html });
         if (res.ok) await prisma.notification.update({ where: { id: notif.id }, data: { emailSent: true } });
       }

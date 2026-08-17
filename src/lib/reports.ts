@@ -1,5 +1,5 @@
 import { prisma } from './db';
-import { sendEmail, emailConfigured } from './email';
+import { sendEmail, emailConfigured, emailShell, EMAIL_PALETTE } from './email';
 import { dispatchAlertTelegram } from './telegram';
 import { notifyUser } from './notifications';
 import { log } from './logger';
@@ -126,55 +126,70 @@ export async function buildSnapshot(kind: ReportKind): Promise<Snapshot> {
 function fmt(n: number): string { return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(n); }
 
 export function renderEmailHtml(s: Snapshot, name: string): string {
+  const P = EMAIL_PALETTE;
   const label = s.kind === 'DAILY_SUMMARY' ? 'Daily' : s.kind === 'WEEKLY_SUMMARY' ? 'Weekly' : 'Monthly';
   const trend = s.spend.vsPrev > 0 ? `↑ ${s.spend.vsPrev.toFixed(1)}%` : s.spend.vsPrev < 0 ? `↓ ${Math.abs(s.spend.vsPrev).toFixed(1)}%` : '→ 0%';
-  const trendColor = s.spend.vsPrev > 0 ? '#dc2626' : s.spend.vsPrev < 0 ? '#16a34a' : '#6b7280';
+  const trendColor = s.spend.vsPrev > 0 ? P.bad : s.spend.vsPrev < 0 ? P.accent : P.textSecondary;
+  const alertColor = s.alerts.open > 0 ? P.bad : P.accent;
   const base = process.env.APP_BASE_URL || 'http://localhost:3000';
-  return `
-<!doctype html><html><body style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#f7f7f8;padding:24px;margin:0;color:#111">
-<div style="max-width:640px;margin:0 auto;background:#fff;border:1px solid #e4e4e7;border-radius:10px;padding:28px">
-  <div style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px">${label} Summary · ${s.period.from} → ${s.period.to}</div>
-  <h1 style="font-size:22px;margin:8px 0 0">${name}</h1>
 
-  <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap">
-    <div style="flex:1;min-width:140px;padding:14px;background:#f7f7f8;border:1px solid #e4e4e7;border-radius:8px">
-      <div style="font-size:11px;color:#6b7280;text-transform:uppercase">Accounts</div>
-      <div style="font-size:24px;font-weight:700;font-family:ui-monospace,monospace">${s.accounts.total}</div>
-      <div style="font-size:11px;color:#6b7280;margin-top:4px">${s.accounts.ok} OK · ${s.accounts.issue} issue · ${s.accounts.suspended} suspended</div>
-    </div>
-    <div style="flex:1;min-width:140px;padding:14px;background:#f7f7f8;border:1px solid #e4e4e7;border-radius:8px">
-      <div style="font-size:11px;color:#6b7280;text-transform:uppercase">Spend (${label.toLowerCase()})</div>
-      <div style="font-size:24px;font-weight:700;font-family:ui-monospace,monospace">${fmt(s.spend.total)}</div>
-      <div style="font-size:11px;font-weight:600;color:${trendColor};margin-top:4px">${trend} vs trước</div>
-    </div>
-    <div style="flex:1;min-width:140px;padding:14px;background:#f7f7f8;border:1px solid #e4e4e7;border-radius:8px">
-      <div style="font-size:11px;color:#6b7280;text-transform:uppercase">Alerts</div>
-      <div style="font-size:24px;font-weight:700;font-family:ui-monospace,monospace;color:${s.alerts.open > 0 ? '#dc2626' : '#16a34a'}">${s.alerts.open}</div>
-      <div style="font-size:11px;color:#6b7280;margin-top:4px">open · ${s.alerts.resolved} resolved kỳ này</div>
-    </div>
-  </div>
+  // D123 (17/08) — 3 ô số liệu xếp bằng <table>, KHÔNG display:flex (Outlook Windows
+  // engine Word không hiểu flex/grid ⇒ vỡ bố cục).
+  const statCell = (heading: string, value: string, sub: string, valueColor: string) => `
+    <td style="width:33.33%;padding:6px;vertical-align:top">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${P.surfaceSunken};border:1px solid ${P.border};border-radius:8px">
+        <tr><td style="padding:14px">
+          <div style="font-size:11px;color:${P.textSecondary};text-transform:uppercase;letter-spacing:0.3px">${heading}</div>
+          <div style="font-size:24px;font-weight:700;font-family:ui-monospace,SFMono-Regular,monospace;color:${valueColor};margin-top:4px">${value}</div>
+          <div style="font-size:11px;color:${P.textSecondary};margin-top:4px">${sub}</div>
+        </td></tr>
+      </table>
+    </td>`;
 
-  ${s.topSpenders.length > 0 ? `
-  <h2 style="font-size:14px;text-transform:uppercase;color:#6b7280;letter-spacing:0.3px;margin-top:28px">Top 5 spenders</h2>
-  <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px">
-    ${s.topSpenders.map((t, i) => `<tr style="border-bottom:1px dashed #e4e4e7"><td style="padding:8px 0">${i + 1}. <a href="${base}/accounts/${t.cid}" style="color:#111;text-decoration:none;font-weight:500">${escape(t.name || t.cid)}</a><div style="font-size:11px;color:#6b7280;font-family:ui-monospace,monospace">${t.cid}</div></td><td style="text-align:right;font-family:ui-monospace,monospace;font-weight:600">${fmt(t.cost)} ${t.currency || ''}${t.costUsd != null ? `<div style="font-size:11px;color:#6b7280;font-weight:400">≈ ${fmt(t.costUsd)} USD</div>` : ''}</td></tr>`).join('')}
-  </table>` : ''}
+  const statTable = `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px -6px 0;border-collapse:separate">
+      <tr>
+        ${statCell('Accounts', String(s.accounts.total), `${s.accounts.ok} OK · ${s.accounts.issue} issue · ${s.accounts.suspended} suspended`, P.textPrimary)}
+        ${statCell(`Spend (${label.toLowerCase()})`, fmt(s.spend.total), `<span style="color:${trendColor};font-weight:600">${trend}</span> vs trước`, P.textPrimary)}
+        ${statCell('Alerts', String(s.alerts.open), `open · ${s.alerts.resolved} resolved kỳ này`, alertColor)}
+      </tr>
+    </table>`;
 
-  ${s.topAlerts.length > 0 ? `
-  <h2 style="font-size:14px;text-transform:uppercase;color:#6b7280;letter-spacing:0.3px;margin-top:28px">Open alerts gần nhất</h2>
-  <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px">
-    ${s.topAlerts.map((a) => `<tr style="border-bottom:1px dashed #e4e4e7"><td style="padding:8px 0"><span style="font-size:10px;font-weight:700;color:${a.severity === 'CRITICAL' || a.severity === 'HIGH' ? '#dc2626' : '#6b7280'}">${a.severity}</span> ${escape(a.title)}<div style="font-size:11px;color:#6b7280">${escape(a.type)}${a.cid ? ' · ' + escape(a.cid) : ''}</div></td></tr>`).join('')}
-  </table>` : ''}
+  const sectionTitle = (title: string, color: string) => `<div style="font-size:12px;text-transform:uppercase;color:${color};letter-spacing:0.3px;font-weight:700;margin-top:28px">${title}</div>`;
 
-  ${s.tasksOverdue.length > 0 ? `
-  <h2 style="font-size:14px;text-transform:uppercase;color:#dc2626;letter-spacing:0.3px;margin-top:28px">Task quá hạn</h2>
-  <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px">
-    ${s.tasksOverdue.map((t) => `<tr style="border-bottom:1px dashed #e4e4e7"><td style="padding:8px 0">${escape(t.title)}<div style="font-size:11px;color:#6b7280">${escape(t.employee || 'unassigned')} · due ${t.dueDate || '?'}</div></td></tr>`).join('')}
-  </table>` : ''}
+  const topSpendersHtml = s.topSpenders.length > 0 ? `
+    ${sectionTitle('Top 5 spenders', P.textSecondary)}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-size:13px;margin-top:8px">
+      ${s.topSpenders.map((t, i) => `<tr><td style="padding:8px 0;border-bottom:1px dashed ${P.border}">${i + 1}. <a href="${base}/accounts/${t.cid}" style="color:${P.textPrimary};text-decoration:none;font-weight:600">${escape(t.name || t.cid)}</a><div style="font-size:11px;color:${P.textSecondary};font-family:ui-monospace,SFMono-Regular,monospace">${t.cid}</div></td><td style="text-align:right;font-family:ui-monospace,SFMono-Regular,monospace;font-weight:600;border-bottom:1px dashed ${P.border};padding:8px 0;color:${P.textPrimary}">${fmt(t.cost)} ${t.currency || ''}${t.costUsd != null ? `<div style="font-size:11px;color:${P.textSecondary};font-weight:400">≈ ${fmt(t.costUsd)} USD</div>` : ''}</td></tr>`).join('')}
+    </table>` : '';
 
-  <a href="${base}/dashboard" style="display:inline-block;margin-top:28px;padding:10px 18px;background:#111;color:#fff;text-decoration:none;border-radius:6px;font-weight:500;font-size:13px">Mở Dashboard →</a>
-  <div style="font-size:11px;color:#9ca3af;margin-top:24px;padding-top:16px;border-top:1px solid #e4e4e7">Lucky CRM scheduled report · ${new Date().toISOString()}</div>
-</div></body></html>`.trim();
+  const topAlertsHtml = s.topAlerts.length > 0 ? `
+    ${sectionTitle('Open alerts gần nhất', P.textSecondary)}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-size:13px;margin-top:8px">
+      ${s.topAlerts.map((a) => `<tr><td style="padding:8px 0;border-bottom:1px dashed ${P.border}"><span style="font-size:10px;font-weight:700;color:${a.severity === 'CRITICAL' || a.severity === 'HIGH' ? P.bad : P.textSecondary};letter-spacing:0.3px">${a.severity}</span> <span style="color:${P.textPrimary}">${escape(a.title)}</span><div style="font-size:11px;color:${P.textSecondary}">${escape(a.type)}${a.cid ? ' · ' + escape(a.cid) : ''}</div></td></tr>`).join('')}
+    </table>` : '';
+
+  const tasksHtml = s.tasksOverdue.length > 0 ? `
+    ${sectionTitle('Task quá hạn', P.bad)}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-size:13px;margin-top:8px">
+      ${s.tasksOverdue.map((t) => `<tr><td style="padding:8px 0;border-bottom:1px dashed ${P.border}"><span style="color:${P.textPrimary}">${escape(t.title)}</span><div style="font-size:11px;color:${P.textSecondary}">${escape(t.employee || 'unassigned')} · due ${t.dueDate || '?'}</div></td></tr>`).join('')}
+    </table>` : '';
+
+  const bodyHtml = `
+    ${statTable}
+    ${topSpendersHtml}
+    ${topAlertsHtml}
+    ${tasksHtml}
+    <div style="margin-top:28px">
+      <a href="${escape(base)}/dashboard" style="display:inline-block;padding:11px 20px;background:${P.accent};color:${P.surfacePanel};text-decoration:none;border-radius:6px;font-weight:600;font-size:13px">Mở Dashboard</a>
+    </div>`;
+
+  return emailShell({
+    eyebrow: `${label} Summary · ${s.period.from} → ${s.period.to}`,
+    heading: escape(name),
+    bodyHtml,
+    footerHtml: `Lucky CRM scheduled report · ${new Date().toISOString()}`,
+  });
 }
 
 export function renderTelegramText(s: Snapshot, name: string): string {
