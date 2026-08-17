@@ -19,12 +19,13 @@ export type CatalogTab = {
 };
 
 export const CATALOG_TABS: ReadonlyArray<CatalogTab> = [
-  { id: 'database',           label: 'Database',      scope: 'global', minRole: 'FOUNDER' },
-  { id: 'currencies',         label: 'Đơn vị tiền',   scope: 'global', minRole: 'FOUNDER' },
-  { id: 'job-titles',         label: 'Chức vụ',       scope: 'global', minRole: 'FOUNDER' },
-  { id: 'expense-categories', label: 'Khoản chi',     scope: 'global', minRole: 'FOUNDER' },
-  // Tab thứ 5 (OAuth Sheet của khối `S`) sẽ được ĐẨY VÀO đây khi khối đó cook —
-  // KHÔNG dựng skeleton rỗng ở K7a-v2 (D28-REV: chưa có thì ẩn hẳn).
+  { id: 'database',           label: 'Database',      scope: 'global',         minRole: 'FOUNDER' },
+  { id: 'currencies',         label: 'Đơn vị tiền',   scope: 'global',         minRole: 'FOUNDER' },
+  { id: 'job-titles',         label: 'Chức vụ',       scope: 'global',         minRole: 'FOUNDER' },
+  { id: 'expense-categories', label: 'Khoản chi',     scope: 'global',         minRole: 'FOUNDER' },
+  // K7c-α · D102 · D128b · tab 5 gắn per-workspace, FOUNDER+ độc lập với 4 tab
+  // trên. Nếu về sau 4 tab đầu nới xuống LEADER, tab này VẪN FOUNDER+.
+  { id: 'aos-sheet',          label: 'AOS Sheet',     scope: 'per-workspace',  minRole: 'FOUNDER' },
 ];
 
 export function scopeLabel(scope: CatalogTabScope, workspaceName?: string | null): string {

@@ -206,11 +206,19 @@ const dbItems        = readFileSync(join(CATALOG_DIR, 'database-items.ts'), 'utf
 // e1) FOUNDER+ gác server
 if (!/hasWsRole\(session,\s*'FOUNDER'\)/.test(catalogPage)) badLog(`(e) /settings/catalog page.tsx phải gác FOUNDER+ ở server`);
 
-// e2) tabs.ts khai 4 tab dạng dữ liệu (id · label · scope · minRole)
+// e2) tabs.ts khai đủ 4 tab K7a-v2 (id · label · scope · minRole); K7c-α
+//     thêm tab thứ 5 'aos-sheet' — chấp nhận. Guard neo TỐI THIỂU 4 tab
+//     bắt buộc + tối đa 5 tab (tab 5 aos-sheet đã ship K7c-α).
 const tabIdMatches = [...catalogTabs.matchAll(/id:\s*'([^']+)'/g)].map((m) => m[1]);
 const expectedTabs = ['database', 'currencies', 'job-titles', 'expense-categories'];
-if (tabIdMatches.length !== 4 || expectedTabs.some((t) => !tabIdMatches.includes(t))) {
-  badLog(`(e) tabs.ts phải khai đủ 4 tab id [${expectedTabs.join(', ')}] — đo thấy [${tabIdMatches.join(', ')}]`);
+const allowedExtras = new Set(['aos-sheet']);
+const missingRequired = expectedTabs.filter((t) => !tabIdMatches.includes(t));
+const unexpectedExtras = tabIdMatches.filter((t) => !expectedTabs.includes(t) && !allowedExtras.has(t));
+if (missingRequired.length > 0) {
+  badLog(`(e) tabs.ts thiếu tab bắt buộc [${missingRequired.join(', ')}] — đo thấy [${tabIdMatches.join(', ')}]`);
+}
+if (unexpectedExtras.length > 0) {
+  badLog(`(e) tabs.ts có tab ngoài whitelist [${unexpectedExtras.join(', ')}] — cần D-decision cho khối tương ứng`);
 }
 for (const key of ['label:', 'scope:', 'minRole:']) {
   if (!catalogTabs.includes(key)) badLog(`(e) tabs.ts thiếu trường '${key}' — tab phải khai dạng DỮ LIỆU (D102)`);
@@ -303,12 +311,13 @@ for (const [fname, src] of [['catalog/DatabaseTab.tsx', readFileSync(join(CATALO
   }
 }
 
-// e9) ÂM: không tab nào rỗng/vô hiệu hoá (tab thứ 5 chưa dựng)
-if (tabIdMatches.length > 4) {
-  badLog(`(e) tabs.ts đang khai ${tabIdMatches.length} tab — tab thứ 5 (OAuth Sheet · khối S) chưa được cook`);
+// e9) ÂM: không tab nào ngoài whitelist (K7c-α đã ship tab 'aos-sheet').
+//     Chấp nhận 4 (K7a-v2) hoặc 5 (K7a-v2 + K7c-α tab aos-sheet).
+if (tabIdMatches.length > 5) {
+  badLog(`(e) tabs.ts đang khai ${tabIdMatches.length} tab — tab ngoài whitelist cần D-decision`);
 }
 
-okLog(`(e) tablist 4 tab · nhãn phạm vi · dữ liệu-hoá · dọn 2 route cũ · không tab rỗng`);
+okLog(`(e) tablist ${tabIdMatches.length} tab · nhãn phạm vi · dữ liệu-hoá · dọn 2 route cũ · không tab rỗng`);
 
 // ── (f) 3 cửa POST/PATCH/DELETE cùng gọi hàm quyết định chung ──────────────
 const ROUTE = readFileSync(resolve(CWD, 'src/app/api/admin/taxonomy/route.ts'), 'utf8');

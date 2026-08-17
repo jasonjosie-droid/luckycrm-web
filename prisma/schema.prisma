@@ -23,6 +23,17 @@ model Workspace {
   createdBy         Int?
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
+  // K7c (2026-08-18) · D107 lớp 3 · Sheet đối chiếu per-workspace (D89).
+  // sheetId  : `AffiliateOS.xlsx` copy này thuộc workspace nào. UNIQUE ⇒ hai
+  //            nhóm dán trùng file bị chặn lúc DÁN (không đợi lúc ghi đè).
+  //            Chuẩn hoá qua `extractSheetId(url)` trước khi lưu.
+  // sheetLinkChangedAt / sheetLinkAlertDismissedAt : V4b · D128c ·
+  //            cảnh báo ĐỎ khi đổi link. Cờ sống qua reload (thuộc workspace,
+  //            không phải state component/sessionStorage). Điều kiện hiện đỏ:
+  //            `changedAt && (!dismissedAt || dismissedAt < changedAt)`.
+  sheetId                     String?             @unique
+  sheetLinkChangedAt          DateTime?
+  sheetLinkAlertDismissedAt   DateTime?
   memberships       Membership[]
   invites           Invite[]
   lppTokens         LppToken[]

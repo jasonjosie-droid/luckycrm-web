@@ -53,7 +53,9 @@ export default async function Page() {
   const [nicheMajorRows, currencies, wsRow] = await Promise.all([
     prisma.taxonomy.findMany({ ...activeNicheMajorsQuery(ws), select: { value: true } }),
     prisma.currency.findMany({ orderBy: [{ order: 'asc' }, { code: 'asc' }] }),
-    ws != null ? prisma.workspace.findUnique({ where: { id: ws }, select: { name: true } }) : Promise.resolve(null),
+    ws != null
+      ? prisma.workspace.findUnique({ where: { id: ws }, select: { name: true, sheetId: true } })
+      : Promise.resolve(null),
   ]);
   const databaseItems = buildDatabaseItems(nicheMajorRows.map((r) => r.value));
 
@@ -62,6 +64,7 @@ export default async function Page() {
       databaseItems={databaseItems}
       currencies={JSON.parse(JSON.stringify(currencies))}
       workspaceName={wsRow?.name ?? null}
+      currentSheetId={wsRow?.sheetId ?? null}
     />
   );
 }

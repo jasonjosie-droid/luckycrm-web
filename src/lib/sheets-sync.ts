@@ -1,17 +1,12 @@
-import { google } from 'googleapis';
 import { ingestCommissionRows, type ImportRow } from './commission-import';
+import { getSheetsClient as getSheetsClientFactory, extractSheetId as extractSheetIdCore } from './aos-sheet/auth';
 
-// Google Sheets commission sync.
-//
-// Auth strategy for MVP:
-//   1) Service account JSON (env GOOGLE_SERVICE_ACCOUNT_JSON) — full read/write of shared sheets.
-//   2) API key (env GOOGLE_SHEETS_API_KEY) — read-only, works for PUBLIC sheets only.
-//   3) Neither → throws "no-sheets-auth".
+// Google Sheets commission sync — chỉ đường ĐỌC (import hoa hồng từ sheet công khai
+// hoặc sheet đã share cho service account). Factory + extractSheetId gộp về
+// `lib/aos-sheet/auth.ts` (RULE-3 · một nguồn cho cả đường đọc lẫn ghi K7c).
 //
 // Sheet expected shape (first row = header, tolerant to snake/camel/space):
 //   date | offer_name | gross_amount | currency | network? | matched_cid? | notes?
-//
-// Extract sheet ID from URL: https://docs.google.com/spreadsheets/d/<ID>/edit#gid=...
 
 const HEADER_ALIAS: Record<string, string> = {
   date: 'date',
@@ -40,35 +35,7 @@ function normalizeHeader(h: string): string {
   return HEADER_ALIAS[norm] || norm;
 }
 
-export function extractSheetId(input: string): string | null {
-  if (!input) return null;
-  const trimmed = input.trim();
-  const m = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-  if (m) return m[1];
-  if (/^[a-zA-Z0-9-_]{20,}$/.test(trimmed)) return trimmed;
-  return null;
-}
-
-function getSheetsClient() {
-  const saJson = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
-  if (saJson) {
-    try {
-      const creds = JSON.parse(saJson);
-      const auth = new google.auth.GoogleAuth({
-        credentials: creds,
-        scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
-      });
-      return google.sheets({ version: 'v4', auth });
-    } catch (err) {
-      throw new Error('bad-service-account-json: ' + (err as Error).message);
-    }
-  }
-  const apiKey = process.env.GOOGLE_SHEETS_API_KEY;
-  if (apiKey) {
-    return google.sheets({ version: 'v4', auth: apiKey });
-  }
-  throw new Error('no-sheets-auth');
-}
+export const extractSheetId = extractSheetIdCore;
 
 export async function fetchSheetRows({
   sheetId,
@@ -77,7 +44,7 @@ export async function fetchSheetRows({
   sheetId: string;
   range?: string;
 }): Promise<{ headers: string[]; rows: Record<string, unknown>[] }> {
-  const sheets = getSheetsClient();
+  const sheets = getSheetsClientFactory('read');
   const res = await sheets.spreadsheets.values.get({
     spreadsheetId: sheetId,
     range,

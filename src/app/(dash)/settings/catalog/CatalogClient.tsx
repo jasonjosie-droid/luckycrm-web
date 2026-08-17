@@ -13,6 +13,7 @@ import { CATALOG_TABS, scopeLabel } from './tabs';
 import DatabaseTab from './DatabaseTab';
 import CurrenciesPanel from './CurrenciesPanel';
 import KindPanel from './KindPanel';
+import AosSheetTab from './AosSheetTab';
 import type { DatabaseItem } from './database-items';
 
 type Currency = {
@@ -30,9 +31,10 @@ type Props = {
   databaseItems: DatabaseItem[];
   currencies: Currency[];
   workspaceName: string | null;
+  currentSheetId: string | null;
 };
 
-export default function CatalogClient({ databaseItems, currencies, workspaceName }: Props) {
+export default function CatalogClient({ databaseItems, currencies, workspaceName, currentSheetId }: Props) {
   const [activeId, setActiveId] = useState<string>(CATALOG_TABS[0]?.id ?? 'database');
   const active = CATALOG_TABS.find((t) => t.id === activeId) ?? CATALOG_TABS[0];
 
@@ -100,6 +102,9 @@ export default function CatalogClient({ databaseItems, currencies, workspaceName
             }
             allowGlobalDefault={false}
           />
+        )}
+        {active?.id === 'aos-sheet' && (
+          <AosSheetTab currentSheetId={currentSheetId} workspaceName={workspaceName} />
         )}
       </div>
     </div>

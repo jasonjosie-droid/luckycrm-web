@@ -6,6 +6,7 @@
 .accent-action-primary
 .align-\[-2px\]
 .align-middle
+.align-top
 .animate-pulse
 .bg-action-primary
 .bg-action-quiet-bg
@@ -19,6 +20,7 @@
 .bg-nav-active
 .bg-nav-active\/40
 .bg-primary
+.bg-primary\/5
 .bg-red-500\/5
 .bg-secondary
 .bg-status-bad-bg
@@ -30,9 +32,11 @@
 .bg-surface-panel
 .bg-surface-raised
 .bg-surface-sunken
+.bg-surface\/50
 .bg-white
 .bg-white\/85
 .block
+.blur
 .border
 .border-\[1\.5px\]
 .border-action-primary
@@ -43,6 +47,7 @@
 .border-decorative
 .border-decorative\/60
 .border-input
+.border-input\/50
 .border-l
 .border-l-2
 .border-l-4
@@ -293,6 +298,7 @@
 .not-italic
 .opacity-50
 .opacity-70
+.opacity-75
 .opacity-80
 .outline
 .overflow-auto
@@ -314,6 +320,7 @@
 .pl-3
 .pl-4
 .pl-5
+.pr-2
 .pr-3
 .pt-12
 .pt-2
