@@ -9,6 +9,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
   const invite = await prisma.invite.findUnique({
     where: { code },
     include: {
+      // K13 · V4 · workspace có thể null (chế độ 2 · D121c).
       workspace: { select: { id: true, name: true, slug: true } },
       invitedBy: { select: { name: true, email: true } },
     },
@@ -30,12 +31,14 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
       invite={
         invite && status === 'valid'
           ? {
-              workspaceName: invite.workspace.name,
+              // K13 · workspaceName null ⇒ chế độ "tự mở nhóm riêng".
+              workspaceName: invite.workspace?.name ?? null,
               invitedRole: invite.invitedRole,
               inviterName: invite.invitedBy.name,
               inviterEmail: invite.invitedBy.email,
               expiresAt: invite.expiresAt.toISOString(),
               remainingUses: invite.maxUses - invite.usedCount,
+              email: invite.email, // null = chế độ mã chuyển tay (giữ /signup cũ).
             }
           : null
       }

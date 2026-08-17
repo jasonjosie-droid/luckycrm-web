@@ -2,13 +2,15 @@
 // Zero server imports so this is safe to import in client components / nav data.
 // Absence of a FounderPowerGrant row for (workspaceId, powerKey) = DENY (default OFF).
 // K11 (D95): thang 3 bậc — isSystem bypass; LEADER/STAFF never checked here.
+//
+// K13 · V3 (D121d) — 3 công tắc `member.invite.leader/.staff/.role.promote` BỎ HẲN.
+// Quyền mời nay SUY TỪ VAI (invite-ladder.mjs), không tra bảng cấp. Vắng-dòng-là-cấm
+// đã sinh ra bệnh "bảng grant rỗng từ ngày đầu" (L20 · E19). Muốn thu quyền mời của
+// một nhóm về sau ⇒ dòng THU HỒI tường minh, CẤM đảo nghĩa của bảng này.
 
 export const FOUNDER_POWERS = {
   // Membership management
-  'member.invite.leader':    { label: 'Mời role LEADER', danger: false, group: 'MEMBERSHIP' },
-  'member.invite.staff':     { label: 'Mời role STAFF', danger: false, group: 'MEMBERSHIP' },
   'member.remove':           { label: 'Xoá thành viên', danger: true,  group: 'MEMBERSHIP' },
-  'member.role.promote':     { label: 'Promote LEADER → FOUNDER', danger: true, group: 'MEMBERSHIP' },
 
   // Workspace lifecycle
   'workspace.rename':        { label: 'Đổi tên workspace', danger: false, group: 'WORKSPACE' },

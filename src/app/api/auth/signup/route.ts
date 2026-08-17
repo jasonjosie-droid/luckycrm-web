@@ -5,6 +5,8 @@ import { emailConfigured, sendEmail, buildOtpEmail } from '@/lib/email';
 import { generateOtp, hashOtp, OTP_TTL_MS } from '@/lib/otp';
 import { auditAnon, ipFromRequest } from '@/lib/audit';
 import { rateLimitCheck, ipFromHeaders } from '@/lib/rate-limit';
+import { validateInviteCode, consumeInviteAtomic, inviteErrorHttpStatus } from '@/lib/invite-guard';
+import { PASSWORD_MIN_LENGTH, isPasswordAcceptable } from '@/lib/password-policy.mjs';
 
 export const runtime = 'nodejs';
 
@@ -22,16 +24,26 @@ export async function POST(req: Request) {
   const name = String(body?.name || '').trim();
   const inviteCode = String(body?.inviteCode || '').trim();
   if (!email || !password || !name) return NextResponse.json({ ok: false, error: 'missing-fields' }, { status: 400 });
+  // V9b (D122f · luật cũ Jason): người không có mã ⇒ 403. CẤM nới.
   if (!inviteCode) return NextResponse.json({ ok: false, error: 'invite-required', hint: 'Signup Lucky CRM cần invite code từ Founder.' }, { status: 403 });
   if (!EMAIL_RE.test(email)) return NextResponse.json({ ok: false, error: 'invalid-email' }, { status: 400 });
-  if (password.length < 8) return NextResponse.json({ ok: false, error: 'password-too-short', min: 8 }, { status: 400 });
+  // V9b (RULE-3): mật khẩu tối thiểu đọc từ password-policy.mjs — CẤM khai lại con số.
+  if (!isPasswordAcceptable(password)) return NextResponse.json({ ok: false, error: 'password-too-short', min: PASSWORD_MIN_LENGTH }, { status: 400 });
   if (name.length < 2 || name.length > 60) return NextResponse.json({ ok: false, error: 'invalid-name' }, { status: 400 });
 
-  const invite = await prisma.invite.findUnique({ where: { code: inviteCode } });
-  if (!invite) return NextResponse.json({ ok: false, error: 'invite-invalid' }, { status: 403 });
-  if (invite.revokedAt) return NextResponse.json({ ok: false, error: 'invite-revoked' }, { status: 410 });
-  if (invite.expiresAt < new Date()) return NextResponse.json({ ok: false, error: 'invite-expired' }, { status: 410 });
-  if (invite.usedCount >= invite.maxUses) return NextResponse.json({ ok: false, error: 'invite-exhausted' }, { status: 410 });
+  // V9b (RULE-3): luật kiểm mã DÙNG CHUNG với /accept qua invite-guard.ts.
+  const check = await validateInviteCode(inviteCode);
+  if (!check.ok) {
+    // Giữ nguyên shape lỗi cũ để không đổi contract (test/UI đang bám).
+    const legacyMap: Record<string, { error: string; status: number }> = {
+      'not-found': { error: 'invite-invalid', status: 403 },
+      'revoked': { error: 'invite-revoked', status: 410 },
+      'expired': { error: 'invite-expired', status: 410 },
+      'exhausted': { error: 'invite-exhausted', status: 410 },
+    };
+    const l = legacyMap[check.error] || { error: `invite-${check.error}`, status: inviteErrorHttpStatus(check.error) };
+    return NextResponse.json({ ok: false, error: l.error }, { status: l.status });
+  }
 
   const existing = await prisma.user.findUnique({ where: { email }, select: { id: true, emailVerified: true } });
   if (existing) {
@@ -48,22 +60,38 @@ export async function POST(req: Request) {
   const otpHash = await hashOtp(otp);
   const expiresAt = new Date(Date.now() + OTP_TTL_MS);
 
-  const user = await prisma.user.create({
-    data: {
-      email,
-      passwordHash,
-      name,
-      role: 'STAFF',
-      emailVerified: false,
-      status: 'ACTIVE',
-      emailOtps: { create: { otpHash, purpose: 'signup', expiresAt } },
-    },
-    select: { id: true },
-  });
+  // V9c (D122f) — tiêu mã NGUYÊN TỬ + tạo user trong một transaction.
+  // Trước đây signup kiểm nhưng KHÔNG tăng ⇒ một mã maxUses=1 đẻ được N tài khoản (⑮).
+  // Rollback: tạo user fail (email trùng race, DB down) ⇒ usedCount tự khôi phục.
+  const txResult = await prisma.$transaction(async (tx) => {
+    const consume = await consumeInviteAtomic(inviteCode, tx);
+    if (!consume.ok) throw new Error(`invite-${consume.error}`);
+    const user = await tx.user.create({
+      data: {
+        email,
+        passwordHash,
+        name,
+        role: 'STAFF',
+        emailVerified: false,
+        status: 'ACTIVE',
+        emailOtps: { create: { otpHash, purpose: 'signup', expiresAt } },
+      },
+      select: { id: true },
+    });
+    return { user };
+  }).catch((err: Error) => ({ error: err.message }));
+
+  if ('error' in txResult) {
+    if (txResult.error.startsWith('invite-')) {
+      return NextResponse.json({ ok: false, error: txResult.error }, { status: 410 });
+    }
+    return NextResponse.json({ ok: false, error: 'signup-failed', reason: txResult.error }, { status: 500 });
+  }
+  const user = txResult.user;
 
   const mail = buildOtpEmail({ otp, purpose: 'signup', ttlMinutes: 10 });
   const sent = await sendEmail({ to: email, subject: mail.subject, html: mail.html, text: mail.text });
-  await auditAnon('AUTH.SIGNUP', { email, userId: user.id, emailSent: sent.ok, emailError: sent.error }, ip);
+  await auditAnon('AUTH.SIGNUP', { email, userId: user.id, emailSent: sent.ok, emailError: sent.error, inviteCode }, ip);
 
   if (!sent.ok) {
     return NextResponse.json({ ok: false, error: 'email-send-failed', reason: sent.error, hint: 'User đã tạo nhưng OTP gửi thất bại. Dùng /resend-otp.' }, { status: 502 });

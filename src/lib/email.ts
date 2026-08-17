@@ -61,6 +61,38 @@ function escape(s: string): string {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
 }
 
+// K13 · V5 (D120) — mẫu email lời mời. Đặt CẠNH buildOtpEmail (RULE-3: dùng chung
+// `sendEmail` sẵn có, KHÔNG dựng lớp gửi mail thứ hai).
+export function buildInviteEmail(args: {
+  url: string;
+  invitedRole: string;
+  workspaceName: string | null; // null ⇒ chế độ 2 "tự mở nhóm riêng" (D121c)
+  ttlDays?: number;
+}) {
+  const { url, invitedRole, workspaceName, ttlDays = 14 } = args;
+  const ctx = workspaceName
+    ? `Bạn được mời vào workspace <strong>${escape(workspaceName)}</strong> với vai <strong>${escape(invitedRole)}</strong>.`
+    : `Bạn được mời làm <strong>${escape(invitedRole)}</strong> — sau khi nhận lời mời, bạn sẽ tự tạo workspace của riêng mình.`;
+  const html = `
+<!doctype html>
+<html><body style="font-family: -apple-system, Segoe UI, Roboto, sans-serif; background: #f7f7f8; padding: 24px; margin: 0;">
+  <div style="max-width: 480px; margin: 0 auto; background: #fff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 28px;">
+    <div style="font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.3px;">Lucky CRM · Lời mời</div>
+    <div style="font-size: 20px; font-weight: 700; margin-top: 8px; color: #111;">Bạn có lời mời tham gia</div>
+    <div style="font-size: 13px; color: #374151; margin-top: 12px; line-height: 1.5;">${ctx}</div>
+    <a href="${escape(url)}" style="display: inline-block; margin-top: 20px; padding: 12px 22px; background: #111; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 14px;">Nhận lời mời →</a>
+    <div style="font-size: 12px; color: #6b7280; margin-top: 16px; word-break: break-all;">Hoặc mở link: <span style="font-family: ui-monospace, SFMono-Regular, monospace;">${escape(url)}</span></div>
+    <div style="font-size: 12px; color: #9ca3af; margin-top: 24px; padding-top: 16px; border-top: 1px solid #e4e4e7;">Link mời hết hạn sau ${ttlDays} ngày và chỉ dùng được một lần. Nếu không đúng bạn, hãy bỏ qua email này.</div>
+  </div>
+</body></html>`.trim();
+  const wsLine = workspaceName ? `Workspace: ${workspaceName}\n` : 'Chế độ: tự mở workspace riêng\n';
+  const text = `Lucky CRM · Lời mời\n\n${wsLine}Vai: ${invitedRole}\n\nNhận lời mời: ${url}\n\nHết hạn sau ${ttlDays} ngày, dùng một lần.`;
+  const subject = workspaceName
+    ? `Lời mời vào ${workspaceName} — Lucky CRM`
+    : `Lời mời tham gia Lucky CRM`;
+  return { html, text, subject };
+}
+
 export function buildOtpEmail(args: { otp: string; purpose?: 'signup' | 'reset'; ttlMinutes?: number }) {
   const { otp, purpose = 'signup', ttlMinutes = 10 } = args;
   const heading = purpose === 'signup' ? 'Xác thực đăng ký Lucky CRM' : 'Đặt lại mật khẩu Lucky CRM';

@@ -1,10 +1,8 @@
 import { NextResponse } from 'next/server';
-import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/db';
-import { requireRole, ROLES , hasWsRole } from '@/lib/auth';
+import { requireRole } from '@/lib/auth';
 import { resolveEffectiveWorkspaceId } from '@/lib/effective-workspace-lookup';
 import { visibleEmployeesFilter } from '@/lib/access';
-import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
 
@@ -42,31 +40,8 @@ export async function GET() {
   return NextResponse.json({ ok: true, items });
 }
 
-export async function POST(req: Request) {
-  const session = await requireRole('FOUNDER');
-  const body = await req.json().catch(() => ({}));
-  const { email, password, name, role, employeeId } = body || {};
-  if (!email || !password || !name || !role) return NextResponse.json({ ok: false, error: 'missing' }, { status: 400 });
-  if (!ROLES.includes(role)) return NextResponse.json({ ok: false, error: 'bad-role' }, { status: 400 });
-  if (role === 'FOUNDER' && !(await hasWsRole(session, 'FOUNDER'))) return NextResponse.json({ ok: false, error: 'only-founder-can-create-founder' }, { status: 403 });
-  if (password.length < 6) return NextResponse.json({ ok: false, error: 'password-too-short' }, { status: 400 });
-  const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) return NextResponse.json({ ok: false, error: 'email-exists' }, { status: 400 });
-  const passwordHash = await bcrypt.hash(password, 10);
-  const user = await prisma.user.create({
-    data: { email, passwordHash, name, role, status: 'ACTIVE' },
-  });
-  // Optional link: if caller provided employeeId, wire Employee.userId (must be in caller's ws).
-  if (employeeId) {
-    // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
-  const { wsId: activeWs } = await resolveEffectiveWorkspaceId(session);
-    if (activeWs) {
-      await prisma.employee.updateMany({
-        where: { id: Number(employeeId), workspaceId: activeWs, userId: null },
-        data: { userId: user.id },
-      });
-    }
-  }
-  await audit(session, { action: 'USER.CREATE', target: 'user', targetId: user.id, meta: { email, role }, ip: ipFromRequest(req) });
-  return NextResponse.json({ ok: true, user: { id: user.id, email: user.email, name: user.name, role: user.role } });
-}
+// K13 · V8 (D122b · D99 vế 3 · LUẬT MẸ) — POST /api/users BỎ HẲN.
+// Cửa duy nhất để "cho người này vào làm" nay là /workspaces (tạo Invite có gắn email),
+// người nhận tự đặt mật khẩu qua /invite/[code] (D122c). Giữ POST ở đây = giữ đường
+// thứ hai đẻ tài khoản không qua Invite ⇒ hỏng V9c (bỏ được kiểm mã).
+// Test guard (h) đo: 0 route POST/PUT nào tạo User bên ngoài invite-guard/signup flow.

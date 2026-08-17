@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon } from '@/components/shell/icons';
+import { allowedInviteTargets } from '@/lib/invite-ladder.mjs';
 
 type Membership = { role: string; isDefault: boolean; workspace: { id: number; slug: string; name: string } };
 type Member = {
@@ -41,11 +42,16 @@ export default function WorkspacesClient({
   const [members, setMembers] = useState<Member[]>([]);
   const [invites, setInvites] = useState<Invite[]>([]);
   const [canManage, setCanManage] = useState(false);
+  // K13 · V6 — vai người đang xem trong workspace hiện tại (SYSTEM bypass = 'FOUNDER').
+  const [myRoleInWs, setMyRoleInWs] = useState<string | null>(null);
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('STAFF');
   const [newInviteRole, setNewInviteRole] = useState('STAFF');
   const [newInviteMaxUses, setNewInviteMaxUses] = useState(1);
   const [newInviteTtlDays, setNewInviteTtlDays] = useState(14);
+  // K13 · V5 · V9 — email cho invite (tuỳ chọn) + chế độ mời (V4).
+  const [newInviteEmail, setNewInviteEmail] = useState('');
+  const [newInviteWsMode, setNewInviteWsMode] = useState<'this-ws' | 'new-ws'>('this-ws');
   const [lppTokens, setLppTokens] = useState<LppToken[]>([]);
   const [newTokenLabel, setNewTokenLabel] = useState('');
   const [newlyCreatedToken, setNewlyCreatedToken] = useState<string | null>(null);
@@ -70,6 +76,7 @@ export default function WorkspacesClient({
     const j = await res.json();
     setMembers(j.items || []);
     setCanManage(!!j.canManage);
+    setMyRoleInWs(j.myRoleInWs || null); // K13 · V6
   }
 
   async function loadInvites(id: number) {
@@ -82,14 +89,29 @@ export default function WorkspacesClient({
   async function createInvite() {
     if (!selected) return;
     setBusy(true); setMsg(null);
+    const payload: Record<string, unknown> = {
+      invitedRole: newInviteRole,
+      maxUses: newInviteMaxUses,
+      ttlDays: newInviteTtlDays,
+    };
+    // K13 · V5 — email tuỳ chọn (rỗng ⇒ mã chuyển tay giữ hành vi cũ).
+    const em = newInviteEmail.trim();
+    if (em) payload.email = em;
+    // K13 · V4 — chế độ mời không gắn nhóm (chỉ hợp lệ khi bậc = FOUNDER).
+    if (newInviteWsMode === 'new-ws') payload.workspaceMode = 'new-ws';
     const res = await fetch(`/api/workspaces/${selected}/invites`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ invitedRole: newInviteRole, maxUses: newInviteMaxUses, ttlDays: newInviteTtlDays }),
+      body: JSON.stringify(payload),
     });
     setBusy(false);
     const j = await res.json();
     if (res.ok) {
-      setMsg({ text: 'Đã tạo invite. Copy link ở dưới.', ok: true });
+      // K13 · V5 — báo trạng thái gửi mail để user biết có phải copy link tay hay không.
+      const emailNote = em
+        ? (j.emailSent ? ` · đã gửi mail tới ${em}` : ` · CHƯA gửi được mail (${j.emailError || 'unknown'}) — copy link ở dưới`)
+        : '';
+      setMsg({ text: 'Đã tạo invite.' + emailNote, ok: true });
+      setNewInviteEmail('');
       loadInvites(selected);
     } else {
       setMsg({ text: j.error || 'Fail', ok: false });
@@ -343,15 +365,17 @@ export default function WorkspacesClient({
                 })}
               </tbody>
             </table>
-            {canManage && (
+            {/* K13 · V6 (D121a) — STAFF hoặc vai không hợp lệ ⇒ ẩn khu "Add trực tiếp". */}
+            {canManage && allowedInviteTargets(myRoleInWs || '').length > 0 && (
               <div style={{ borderTop: '1px solid var(--border)', padding: 12 }}>
                 <div className="text-xs muted mb-2">Add trực tiếp (user phải đã có account):</div>
                 <div className="flex gap-2">
                   <input className="lp-input flex-1" placeholder="user@example.com" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} />
                   <select className="lp-input" style={{ width: 130 }} value={inviteRole} onChange={(e) => setInviteRole(e.target.value)}>
-                    <option value="STAFF">STAFF</option>
-                    <option value="LEADER">LEADER</option>
-                    <option value="FOUNDER">FOUNDER</option>
+                    {/* K13 · V6 — lọc theo canInviteRole của vai đang xem, không hardcode. */}
+                    {allowedInviteTargets(myRoleInWs || '').map((r) => (
+                      <option key={r} value={r}>{r}</option>
+                    ))}
                   </select>
                   <button className="lp-btn" onClick={invite} disabled={busy}>Add</button>
                 </div>
@@ -407,24 +431,32 @@ export default function WorkspacesClient({
           </div>
         )}
 
-        {selected && canManage && (
+        {/* K13 · V6 (D121a) — STAFF không thấy khu vực mời. */}
+        {selected && canManage && allowedInviteTargets(myRoleInWs || '').length > 0 && (
           <div className="card overflow-hidden mt-4">
             <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)' }}>
               Invite links ({invites.length})
             </div>
             <div style={{ padding: 12, borderBottom: '1px solid var(--border)' }}>
-              <div className="text-xs muted mb-2">Tạo invite link mới (share cho người chưa có account):</div>
-              <div className="flex gap-2 flex-wrap">
+              <div className="text-xs muted mb-2">Tạo invite link mới. Nhập email → hệ thống gửi mail tự động; để trống → chỉ sinh mã copy tay.</div>
+              <div className="flex gap-2 flex-wrap items-center">
+                <input className="lp-input" style={{ flex: '1 1 200px', minWidth: 180 }} type="email" placeholder="Email (tuỳ chọn)" value={newInviteEmail} onChange={(e) => setNewInviteEmail(e.target.value)} />
                 <select className="lp-input" style={{ width: 110 }} value={newInviteRole} onChange={(e) => setNewInviteRole(e.target.value)}>
-                  <option value="STAFF">STAFF</option>
-                  <option value="LEADER">LEADER</option>
-                  <option value="FOUNDER">FOUNDER</option>
+                  {/* K13 · V6 — lọc theo canInviteRole. */}
+                  {allowedInviteTargets(myRoleInWs || '').map((r) => (
+                    <option key={r} value={r}>{r}</option>
+                  ))}
                 </select>
-                <input className="lp-input" style={{ width: 90 }} type="number" min={1} max={100} value={newInviteMaxUses} onChange={(e) => setNewInviteMaxUses(Number(e.target.value) || 1)} title="Số lượt dùng" />
-                <input className="lp-input" style={{ width: 90 }} type="number" min={1} max={90} value={newInviteTtlDays} onChange={(e) => setNewInviteTtlDays(Number(e.target.value) || 14)} title="Số ngày valid" />
+                {/* K13 · V4 (D121c) — chế độ mời không gắn nhóm chỉ hợp lệ khi role = FOUNDER. */}
+                <select className="lp-input" style={{ width: 170 }} value={newInviteWsMode} onChange={(e) => setNewInviteWsMode(e.target.value as 'this-ws' | 'new-ws')} disabled={newInviteRole !== 'FOUNDER'} title={newInviteRole !== 'FOUNDER' ? 'Chỉ mời FOUNDER mới cho tự mở nhóm' : ''}>
+                  <option value="this-ws">Vào nhóm này</option>
+                  <option value="new-ws">Tự mở nhóm riêng</option>
+                </select>
+                <input className="lp-input" style={{ width: 80 }} type="number" min={1} max={100} value={newInviteMaxUses} onChange={(e) => setNewInviteMaxUses(Number(e.target.value) || 1)} title="Số lượt dùng" />
+                <input className="lp-input" style={{ width: 80 }} type="number" min={1} max={90} value={newInviteTtlDays} onChange={(e) => setNewInviteTtlDays(Number(e.target.value) || 14)} title="Số ngày valid" />
                 <button className="lp-btn lp-btn-primary" onClick={createInvite} disabled={busy}>Tạo link</button>
               </div>
-              <div className="text-xs muted mt-1">Role · Max uses · TTL (ngày)</div>
+              <div className="text-xs muted mt-1">Email · Vai · Chế độ · Max uses · TTL (ngày)</div>
             </div>
             <table className="lp-table">
               <thead><tr><th>Code</th><th>Role</th><th>Uses</th><th>Expires</th><th>Status</th><th>Actions</th></tr></thead>

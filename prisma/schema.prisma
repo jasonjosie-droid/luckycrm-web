@@ -148,21 +148,27 @@ model EmailOtp {
 
 // P8 Workspace go-live (2026-08-02) — opaque invite codes with role pre-assignment
 model Invite {
-  code        String    @id
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  workspaceId Int
+  code        String     @id
+  // K13 · V4 (D121c) — workspaceId nay NULLABLE: chế độ 2 "mời FOUNDER tự mở nhóm riêng"
+  // sinh Invite không thuộc nhóm nào. D79 (chưa golive) cho migration phá huỷ.
+  workspace   Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId Int?
   // K11 (D95): mặc định STAFF cho mã mời — thang 3 bậc.
-  invitedRole String    @default("STAFF")
+  invitedRole String     @default("STAFF")
   invitedById Int
-  invitedBy   User      @relation("InviteCreator", fields: [invitedById], references: [id])
-  maxUses     Int       @default(1)
-  usedCount   Int       @default(0)
+  invitedBy   User       @relation("InviteCreator", fields: [invitedById], references: [id])
+  maxUses     Int        @default(1)
+  usedCount   Int        @default(0)
   expiresAt   DateTime
   revokedAt   DateTime?
-  createdAt   DateTime  @default(now())
+  createdAt   DateTime   @default(now())
+  // K13 · V9 (D122c) — email gắn với lời mời: cửa /invite/[code]/accept-with-password
+  // chỉ mở khi email != null; email = null ⇒ giữ đường cũ (đăng nhập rồi mới nhận).
+  email       String?
 
   @@index([workspaceId])
   @@index([expiresAt])
+  @@index([email])
 }
 
 // P8 Workspace go-live (2026-08-02) — per-user LPP token, 1 token = 1 workspace
