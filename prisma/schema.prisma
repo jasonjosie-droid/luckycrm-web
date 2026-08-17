@@ -165,10 +165,19 @@ model Invite {
   // K13 · V9 (D122c) — email gắn với lời mời: cửa /invite/[code]/accept-with-password
   // chỉ mở khi email != null; email = null ⇒ giữ đường cũ (đăng nhập rồi mới nhận).
   email       String?
+  // K13-FIX-1 (D121c) — dấu vết chế độ 2 "mời FOUNDER, tự mở nhóm riêng".
+  // acceptedByUserId  = user đầu tiên bấm nhận lời mời (SOFT FK, không @relation
+  //                     — nhất quán khuôn contributorUserId của K4).
+  // openedWorkspaceId = id workspace user đã tạo từ chính lời mời này. IS NULL ⇒
+  //                     chưa dùng ⇒ cổng POST /api/workspaces mở đúng MỘT lần.
+  // Chỉ có nghĩa khi workspaceId IS NULL (chế độ 2). Chế độ 1 (gắn nhóm): 2 field ignored.
+  acceptedByUserId  Int?
+  openedWorkspaceId Int?
 
   @@index([workspaceId])
   @@index([expiresAt])
   @@index([email])
+  @@index([acceptedByUserId, openedWorkspaceId])
 }
 
 // P8 Workspace go-live (2026-08-02) — per-user LPP token, 1 token = 1 workspace

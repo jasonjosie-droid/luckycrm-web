@@ -40,6 +40,8 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { canInviteRole, allowedInviteTargets, INVITE_LADDER_ROLES } from '../src/lib/invite-ladder.mjs';
+// K13-FIX-1 · helper cổng POST /api/workspaces — thuần, dễ test hành vi.
+import { canOpenOwnWorkspace } from '../src/lib/workspace-create-gate.mjs';
 
 let pass = 0, fail = 0;
 const okLog = (m) => { console.log(`  ✓ ${m}`); pass++; };
@@ -393,6 +395,84 @@ console.log('\n▶ K13 · Mời người theo thang vai + gửi email · guard k
     if (!/consumeInviteAtomic/.test(READ(f))) { badLog(`(k) ${f} không gọi consumeInviteAtomic`); bad++; }
   }
   if (bad === 0) okLog('(k) 3 đường (signup/accept/accept-with-password) đều gọi consumeInviteAtomic');
+}
+
+// ── (l) 🟥 FIX-1 ① · CỔNG TẠO WORKSPACE cho chế độ 2 (D121c) ──
+{
+  // Test HÀNH VI trên helper thuần — 4 ca gốc + ràng buộc "chỉ khi đã dùng lời mời chế độ 2".
+  const cases = [
+    // isSystem · hasFounderMembership · unopenedNewWsInviteId ⇒ ok?
+    [{ isSystem: false, hasFounderMembership: false, unopenedNewWsInviteId: null },        false, 'no-gate'],
+    [{ isSystem: false, hasFounderMembership: false, unopenedNewWsInviteId: 42 },          true,  'new-ws-invite'],   // FIX-1 ①: người 0 membership + có lời mời ⇒ mở
+    [{ isSystem: false, hasFounderMembership: true,  unopenedNewWsInviteId: null },        true,  'founder-membership'],
+    [{ isSystem: true,  hasFounderMembership: false, unopenedNewWsInviteId: null },        true,  'system'],
+    [{ isSystem: false, hasFounderMembership: false, unopenedNewWsInviteId: 0 },           false, 'no-gate'],         // id=0 không hợp lệ
+    [null,                                                                                 false, 'no-gate'],         // input null hỏng-đóng
+  ];
+  let bad = 0;
+  for (const [input, wantOk, wantReason] of cases) {
+    const got = canOpenOwnWorkspace(input);
+    const gotOk = got && typeof got === 'object' && got.ok === true;
+    if (gotOk !== wantOk) { badLog(`(l) canOpenOwnWorkspace(${JSON.stringify(input)}) ok=${gotOk}, want ${wantOk}`); bad++; continue; }
+    if (gotOk && got.reason !== wantReason) { badLog(`(l) reason=${got.reason}, want ${wantReason}`); bad++; }
+  }
+  if (bad === 0) okLog(`(l) canOpenOwnWorkspace đúng ${cases.length}/${cases.length} ca (D121c · chỉ mở đúng bằng ý)`);
+
+  // DƯƠNG · POST /api/workspaces phải gọi canOpenOwnWorkspace + query invite có 4 điều kiện chốt.
+  const wsRoute = READ('src/app/api/workspaces/route.ts');
+  if (!/canOpenOwnWorkspace/.test(wsRoute)) badLog('(l) POST /api/workspaces không gọi canOpenOwnWorkspace');
+  else okLog('(l) POST /api/workspaces · gọi canOpenOwnWorkspace (1 nguồn cổng)');
+  // Cả 4 điều kiện của invite chế độ 2 phải có mặt trong query — nếu bỏ một là mở cổng cho mọi người.
+  const needConds = ['workspaceId: null', 'acceptedByUserId: session.sub', 'openedWorkspaceId: null', 'revokedAt: null'];
+  const strippedWs = stripComments(wsRoute);
+  for (const c of needConds) {
+    if (!strippedWs.includes(c)) badLog(`(l) POST /api/workspaces thiếu điều kiện invite: "${c}"`);
+  }
+  if (needConds.every((c) => strippedWs.includes(c))) okLog(`(l) POST /api/workspaces · đủ 4 điều kiện invite chế độ 2 (D121c)`);
+  // Set openedWorkspaceId trong transaction — chống double-open.
+  if (!/openedWorkspaceId:\s*created\.id/.test(strippedWs)) badLog('(l) POST /api/workspaces không set openedWorkspaceId sau khi tạo — cổng không đóng lại');
+  else okLog('(l) POST /api/workspaces · set openedWorkspaceId=created.id trong transaction (cổng đóng lại)');
+
+  // Cả 2 route accept + accept-with-password phải set acceptedByUserId ở nhánh workspaceId==null.
+  const acc = READ('src/app/api/invites/[code]/accept/route.ts');
+  const accP = READ('src/app/api/invites/[code]/accept-with-password/route.ts');
+  if (!/acceptedByUserId:\s*session\.sub/.test(stripComments(acc))) badLog('(l) accept/route.ts không set acceptedByUserId');
+  else okLog('(l) accept/route.ts · set acceptedByUserId=session.sub (chế độ 2)');
+  if (!/acceptedByUserId:\s*user\.id/.test(stripComments(accP))) badLog('(l) accept-with-password/route.ts không set acceptedByUserId');
+  else okLog('(l) accept-with-password/route.ts · set acceptedByUserId=user.id (chế độ 2)');
+}
+
+// ── (m) 🟥 FIX-1 ② · PHANH cho cửa vô danh dưới api/invites/** + api/auth/** ──
+{
+  // Danh sách endpoint vô danh CHẤP NHẬN request KHÔNG cần session (auditAnon, không requireSession/getSession chặn).
+  const anonymousEndpoints = [
+    'src/app/api/auth/signup/route.ts',
+    'src/app/api/auth/login/route.ts',
+    'src/app/api/auth/resend-otp/route.ts',
+    'src/app/api/auth/verify-otp/route.ts',
+    'src/app/api/invites/[code]/accept-with-password/route.ts',
+  ];
+  // Chỉ kiểm nếu file tồn tại (không tất cả đều có).
+  let checked = 0, missing = 0;
+  for (const f of anonymousEndpoints) {
+    if (!EXISTS(f)) continue;
+    checked++;
+    const src = stripComments(READ(f));
+    // Xử: file phải có rateLimitCheck hoặc auditAnon với comment nêu lý do không rateLimit.
+    if (!/rateLimitCheck\(/.test(src)) {
+      badLog(`(m) cửa vô danh ${f} thiếu rateLimitCheck (FIX-1 ② · RULE-3)`);
+      missing++;
+    }
+  }
+  if (missing === 0) okLog(`(m) ${checked} cửa vô danh dưới api/auth/api/invites đều có rateLimitCheck`);
+
+  // ÂM · accept-with-password DÙNG LẠI rateLimitCheck từ @/lib/rate-limit (RULE-3 · khuôn signup).
+  const accP = READ('src/app/api/invites/[code]/accept-with-password/route.ts');
+  if (!/from ['"]@\/lib\/rate-limit['"]/.test(accP)) {
+    badLog('(m) accept-with-password không import @/lib/rate-limit (không dùng lại helper — RULE-3)');
+  } else {
+    okLog('(m) accept-with-password import @/lib/rate-limit (dùng LẠI helper, không dựng lớp thứ hai)');
+  }
 }
 
 console.log(`\n▶ K13 · ${pass} pass · ${fail} fail`);

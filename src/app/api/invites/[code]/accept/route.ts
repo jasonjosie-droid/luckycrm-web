@@ -34,7 +34,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
 
     // Chế độ 2 (D121c): invite không gắn nhóm ⇒ không tạo Membership, không set cookie.
     // Người nhận sẽ được điều hướng sang /workspaces để tự tạo (dùng LẠI đường có sẵn).
+    // K13-FIX-1 ①: đánh dấu acceptedByUserId ⇒ cổng POST /api/workspaces cho phép
+    // đúng người này mở ĐÚNG 1 workspace. Chỉ set nếu chưa được đặt (idempotent).
     if (invite.workspaceId == null) {
+      if (invite.acceptedByUserId == null) {
+        await tx.invite.update({
+          where: { code: invite.code },
+          data: { acceptedByUserId: session.sub },
+        });
+      }
       return { kind: 'no-workspace' as const, invite };
     }
 

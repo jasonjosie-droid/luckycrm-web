@@ -6,6 +6,7 @@ import { getSession, signSession, setSessionCookie } from '@/lib/auth';
 import { auditAnon, ipFromRequest } from '@/lib/audit';
 import { consumeInviteAtomic, validateInviteCode, inviteErrorHttpStatus } from '@/lib/invite-guard';
 import { PASSWORD_MIN_LENGTH, isPasswordAcceptable } from '@/lib/password-policy.mjs';
+import { rateLimitCheck, ipFromHeaders } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
@@ -18,6 +19,12 @@ export const runtime = 'nodejs';
 //   5. Invite KHÔNG gắn email (mã chuyển tay) → 400, giữ đường cũ (đăng nhập sẵn).
 // Luật kiểm mã DÙNG CHUNG với /signup (RULE-3) qua invite-guard.ts.
 export async function POST(req: Request, { params }: { params: Promise<{ code: string }> }) {
+  // K13-FIX-1 ② — cửa vô danh + tạo tài khoản ⇒ BẮT BUỘC có phanh (RULE-3, khuôn signup).
+  // Đây là endpoint duy nhất trong hệ có bộ ba "không cần đăng nhập + tạo được tài khoản
+  // + trả 3 mã lỗi phân biệt được" — không phanh = máy dò invite/email cho người ngoài.
+  const rl = rateLimitCheck(`invite-accept-pwd|${ipFromHeaders(req)}`, { limit: 10, windowMs: 15 * 60 * 1000 });
+  if (!rl.ok) return NextResponse.json({ ok: false, error: 'rate-limited', resetInSec: Math.ceil(rl.resetIn / 1000) }, { status: 429 });
+
   const { code } = await params;
   const body = await req.json().catch(() => ({}));
   const password = String(body?.password || '');
@@ -86,6 +93,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
         select: { workspaceId: true },
       });
       membership = m;
+    } else {
+      // K13-FIX-1 ① · chế độ 2: đánh dấu acceptedByUserId cho cổng POST /api/workspaces.
+      await tx.invite.update({
+        where: { code: fresh.code },
+        data: { acceptedByUserId: user.id },
+      });
     }
     return { user, invite: fresh, membership };
   }).catch((err: Error) => ({ error: err.message }));
