@@ -25,6 +25,10 @@ import ProfitSplitPanel, { type ProfitSplitRow } from './_components/ProfitSplit
 import ContributionLedger, { type ContributionRow, type FounderOption } from './_client/ContributionLedger';
 import WithdrawalLedger, { type WithdrawalRow } from './_client/WithdrawalLedger';
 import ExpenseLedger, { type ExpenseRow } from '@/components/treasury/ledger/ExpenseLedger';
+// K5b · V5 · Bộ chọn kỳ CHUNG — RULE-3 · DÙNG LẠI DateRangePicker của /expenses.
+// CẤM viết bản thứ hai (LUẬT MẸ). Component 'use client', pushRange URL, server
+// re-render mọi số theo kỳ.
+import DateRangePicker from '@/app/(dash)/expenses/_client/DateRangePicker';
 
 // K3a-v2 · 5 vế đợt nạp — giữ hình dạng cũ cho Tầng 3
 type Topup = {
@@ -65,6 +69,23 @@ type RateMatrixRow = {
 type CurrencyOpt = { id: number; code: string; name: string; decimals: number };
 type OfferOpt = { id: number; offerName: string };
 
+// K5b · V4 · P&L KỲ do server tính (widget Tầng 0). Bonus KHÔNG vào vế nào
+// (D31b · R9) — cả ba vế đều đã lọc Bonus tại nguồn.
+type PnlPayload = {
+  commissionsVnd: number;
+  adsCostVnd: number;
+  otherExpenseVnd: number;
+  netVnd: number;
+  hasAdsData: boolean;
+  warnings: {
+    commissionsUnsoldCount: number;
+    expenseNonVndCount: number;
+    expenseExcludedCount: number;
+    adsUnclassifiedCidCount: number;
+    adsMissingRateRowCount: number;
+  };
+};
+
 type Props = {
   initialContributions: ContributionRow[];
   initialTopups: Topup[];
@@ -82,6 +103,10 @@ type Props = {
   canWrite: boolean;           // LEADER+ · TREASURY_WRITE (D92)
   currentUserId: number;       // K4b · D115c · localStorage key
   currentWorkspaceId: number | null; // K4b · D115c · localStorage key
+  // K5b · V4 · V5 · props MỚI
+  period: { from: string; to: string };
+  contributionsInPeriod: ContributionRow[];   // D126b · subset TRONG KỲ
+  pnl: PnlPayload;
 };
 
 const fmtVnd = (v: number | null | undefined) =>
@@ -115,6 +140,9 @@ export default function FundWorkspace({
   canWrite,
   currentUserId,
   currentWorkspaceId,
+  period,
+  contributionsInPeriod,
+  pnl,
 }: Props) {
   const [contributions, setContributions] = useState(initialContributions);
   const [topups, setTopups] = useState(initialTopups);
@@ -183,6 +211,37 @@ export default function FundWorkspace({
     return s;
   }, [withdrawals]);
 
+  // K5b · V5 · D126 · CẮT KỲ ở CLIENT cho Tầng 2/3 — chỉ VIEW filter, KHÔNG đụng
+  // Holdings (D69 luỹ kế). Ledger nhập mới vẫn thêm được ngoài kỳ (default range
+  // 12 tháng bao trọn today) nhờ setContributions/setWithdrawals/setExpenses
+  // đồng bộ; view sẽ thấy dòng mới nếu date trong kỳ, không thấy nếu ngoài kỳ.
+  const inPeriodDate = (raw: string | Date | null | undefined): boolean => {
+    if (!raw) return false;
+    const s = typeof raw === 'string' ? raw : raw.toISOString();
+    const d = s.slice(0, 10);
+    return d >= period.from && d <= period.to;
+  };
+  const contributionsInPeriodView = useMemo(
+    () => contributions.filter((c) => inPeriodDate((c as { date?: string }).date ?? null)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [contributions, period.from, period.to],
+  );
+  const withdrawalsInPeriodView = useMemo(
+    () => withdrawals.filter((w) => inPeriodDate(w.date ?? null)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [withdrawals, period.from, period.to],
+  );
+  const expensesInPeriodView = useMemo(
+    () => expenses.filter((e) => inPeriodDate(e.date ?? null)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [expenses, period.from, period.to],
+  );
+  const topupsInPeriodView = useMemo(
+    () => topups.filter((t) => inPeriodDate(t.date ?? null)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [topups, period.from, period.to],
+  );
+
   function onTopupCreated(row: unknown) {
     setTopups((prev) => [row as Topup, ...prev]);
   }
@@ -200,8 +259,14 @@ export default function FundWorkspace({
         <TierToolbar onExpandAll={expandAll} onCollapseAll={collapseAll} />
       </div>
 
-      {/* Tầng 0 · KPI (không gập) */}
+      {/* K5b · V5 · D126c · NHÃN theo NHÓM (không tag từng số). Tầng 0 KPI có
+          BỐN ô luỹ kế + MỘT ô theo kỳ (Lãi/Lỗ kỳ). Nhãn dải giải thích ranh giới
+          ở phía trên; ô Lãi/Lỗ kỳ có badge nhỏ vì đứng lẫn giữa các ô luỹ kế
+          (D126c câu cuối · dấu riêng lẻ ở chỗ "mơ hồ thật"). */}
       <TierAccordion tier={TIER_DEFS[0]} collapsed={false} onToggle={toggle}>
+        <div className="text-xs text-secondary mb-2" style={{ fontStyle: 'italic' }}>
+          Bốn ô đầu: <b>từ đầu tới nay</b> (không cắt kỳ · D126 · D69). Ô cuối: <b>Lãi/Lỗ trong kỳ đã chọn</b>.
+        </div>
         <div className="th-kpi-row">
           <div className="th-stat">
             <div className="th-stat-label">Số dư ròng</div>
@@ -219,12 +284,43 @@ export default function FundWorkspace({
             <div className="th-stat-label">Còn giữ (của tôi)</div>
             <div className="th-stat-val">{conGiuOfMe == null ? '—' : fmtVnd(conGiuOfMe)}</div>
           </div>
-          <div className="th-stat">
-            <div className="th-stat-label">Lãi/Lỗ kỳ</div>
-            <div className="th-stat-val muted" title="K9a đầy đủ · K4b để trống">—</div>
+          {/* K5b · V4 · D125 · Lãi/Lỗ kỳ = Commission − Ads Cost − Chi phí khác.
+              Bonus × 0 (D31b): paymentsTotalUsd là settled ⇒ không chứa Bonus. */}
+          <div className="th-stat" title={`Kỳ ${period.from} → ${period.to} · CHỈ ô này theo kỳ`}>
+            <div className="th-stat-label">
+              Lãi/Lỗ kỳ <span style={{ fontSize: 10, padding: '0 4px', borderRadius: 3, background: 'var(--m11-panel-alt)' }}>trong kỳ</span>
+            </div>
+            <div className="th-stat-val" style={{ color: pnl.netVnd < 0 ? 'var(--data-neg)' : (pnl.netVnd > 0 ? 'var(--badge-good-bg)' : undefined) }}>
+              {pnl.hasAdsData || pnl.commissionsVnd !== 0 || pnl.otherExpenseVnd !== 0
+                ? fmtVnd(pnl.netVnd)
+                : <span className="muted" style={{ fontStyle: 'italic', fontSize: 12 }} title="Chưa có tỷ giá + chưa có Commission/Chi phí trong kỳ (D127b)">chưa đủ dữ liệu</span>}
+            </div>
           </div>
         </div>
+        {/* K5b · V4 · Chi tiết ba vế (hover-only badge inline · mặt DƯƠNG E17). */}
+        <div className="text-xs text-secondary mt-2" style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          <span>Commission: <b>{fmtVnd(pnl.commissionsVnd)}</b></span>
+          <span>− Ads Cost: <b>{pnl.hasAdsData ? fmtVnd(pnl.adsCostVnd) : <span className="muted italic">chưa có tỷ giá</span>}</b></span>
+          <span>− Chi phí khác: <b>{fmtVnd(pnl.otherExpenseVnd)}</b></span>
+          {pnl.warnings.commissionsUnsoldCount > 0 && <span style={{ color: 'var(--data-neg)' }}>· {pnl.warnings.commissionsUnsoldCount} commission chưa bán</span>}
+          {pnl.warnings.expenseNonVndCount > 0 && <span style={{ color: 'var(--data-neg)' }}>· {pnl.warnings.expenseNonVndCount} chi phí ngoài VNĐ</span>}
+          {pnl.warnings.expenseExcludedCount > 0 && <span title="D30b · cờ excludeFromFund — chỉ đầu tư tài sản">· {pnl.warnings.expenseExcludedCount} chi loại khỏi quỹ</span>}
+          {pnl.warnings.adsUnclassifiedCidCount > 0 && <span style={{ color: 'var(--data-neg)' }}>· {pnl.warnings.adsUnclassifiedCidCount} CID chưa gán Loại TK</span>}
+          {pnl.warnings.adsMissingRateRowCount > 0 && <span style={{ color: 'var(--data-neg)' }}>· {pnl.warnings.adsMissingRateRowCount} tháng thiếu tỷ giá</span>}
+        </div>
       </TierAccordion>
+
+      {/* K5b · V5 · D125f · D126c · BỘ CHỌN KỲ đặt NGAY TRONG VÙNG NÓ ĐIỀU KHIỂN
+          (giữa vùng luỹ kế Tầng 1 và vùng "chảy" Tầng 2/3/4). Vị trí tự nói phạm
+          vi — không tag từng số. DÙNG LẠI DateRangePicker của /expenses (RULE-3). */}
+      <section className="rounded-xl border border-decorative bg-surface-panel p-3">
+        <div className="text-xs text-secondary mb-2" style={{ fontStyle: 'italic' }}>
+          <b>Kỳ đang xem:</b> {period.from} → {period.to} · áp cho Tầng 2 (dòng chảy),
+          Tầng 3 (đợt nạp), Tầng 4 (tháng), <b>và</b> ô "Lãi/Lỗ kỳ" ở Tầng 0. Số
+          luỹ kế phía trên KHÔNG cắt (D126).
+        </div>
+        <DateRangePicker initialFrom={period.from} initialTo={period.to} />
+      </section>
 
       {/* Tầng 1 · Quỹ & Người */}
       <TierAccordion tier={TIER_DEFS[1]} collapsed={collapsed[TIER_DEFS[1].id]} onToggle={toggle}>
@@ -252,6 +348,12 @@ export default function FundWorkspace({
             currency: w.currency,
           }))}
           founders={founders}
+          contributionsInPeriod={contributionsInPeriod.map((c) => ({
+            contributorUserId: c.contributorUserId,
+            amount: c.amount,
+            currency: c.currency,
+          }))}
+          period={period}
         />
 
         {/* ProfitSplit đứng cạnh HoldingsPanel — cùng tầng "Quỹ & Người" */}
@@ -275,8 +377,9 @@ export default function FundWorkspace({
             aria-selected={flowTab === 'contrib'}
             className={`th-tab ${flowTab === 'contrib' ? 'active' : ''}`}
             onClick={() => setFlowTab('contrib')}
+            title={`Trong kỳ ${period.from} → ${period.to} (D126)`}
           >
-            Góp quỹ ({contributions.length})
+            Góp quỹ ({contributionsInPeriodView.length}{contributionsInPeriodView.length !== contributions.length ? `/${contributions.length}` : ''})
           </button>
           <button
             type="button"
@@ -284,8 +387,9 @@ export default function FundWorkspace({
             aria-selected={flowTab === 'withdraw'}
             className={`th-tab ${flowTab === 'withdraw' ? 'active' : ''}`}
             onClick={() => setFlowTab('withdraw')}
+            title={`Trong kỳ ${period.from} → ${period.to} (D126)`}
           >
-            Rút tiền ({withdrawals.length})
+            Rút tiền ({withdrawalsInPeriodView.length}{withdrawalsInPeriodView.length !== withdrawals.length ? `/${withdrawals.length}` : ''})
           </button>
           <button
             type="button"
@@ -293,15 +397,15 @@ export default function FundWorkspace({
             aria-selected={flowTab === 'expense'}
             className={`th-tab ${flowTab === 'expense' ? 'active' : ''}`}
             onClick={() => setFlowTab('expense')}
-            title="D117 · chi phí thường + ứng cá nhân. Rút quỹ không hiện ở đây."
+            title={`D117 · chi phí thường + ứng cá nhân. Rút quỹ không hiện ở đây. Trong kỳ ${period.from} → ${period.to}`}
           >
-            Chi phí ({expenses.length})
+            Chi phí ({expensesInPeriodView.length}{expensesInPeriodView.length !== expenses.length ? `/${expenses.length}` : ''})
           </button>
         </div>
 
         {flowTab === 'contrib' && (
           <ContributionLedger
-            rows={contributions}
+            rows={contributionsInPeriodView}
             founders={founders}
             canAdd={canWrite}
             canDelete={canWrite}
@@ -310,7 +414,7 @@ export default function FundWorkspace({
         )}
         {flowTab === 'withdraw' && (
           <WithdrawalLedger
-            rows={withdrawals}
+            rows={withdrawalsInPeriodView}
             founders={founders}
             canAdd={canWrite}
             canDelete={canWrite}
@@ -325,7 +429,7 @@ export default function FundWorkspace({
               Không dựng khái niệm "hoàn ứng" riêng.
             </div>
             <ExpenseLedger
-              rows={expenses}
+              rows={expensesInPeriodView}
               categories={expenseCategories}
               founders={founders}
               canAdd={canWrite}
@@ -336,13 +440,15 @@ export default function FundWorkspace({
         )}
       </TierAccordion>
 
-      {/* Tầng 3 · Nạp ngân sách */}
+      {/* Tầng 3 · Nạp ngân sách — kỳ (D126) */}
       <TierAccordion tier={TIER_DEFS[3]} collapsed={collapsed[TIER_DEFS[3].id]} onToggle={toggle}>
-        <TopupSummaryTable rows={topups} />
+        <TopupSummaryTable rows={topupsInPeriodView} />
         {canWrite && (
           <div className="th-ledger-head" style={{ marginTop: 12 }}>
             <div className="th-ledger-summary">
-              <span className="th-ledger-summary-count">{topups.length} đợt nạp · form modal (Topup 8 fields — giữ modal)</span>
+              <span className="th-ledger-summary-count">
+                {topupsInPeriodView.length}{topupsInPeriodView.length !== topups.length ? `/${topups.length}` : ''} đợt nạp trong kỳ · form modal (Topup 8 fields — giữ modal)
+              </span>
             </div>
             <button type="button" className="th-btn-mini th-btn-primary" onClick={() => setShowTopupForm(true)}>
               + Đợt nạp

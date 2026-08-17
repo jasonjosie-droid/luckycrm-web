@@ -11,6 +11,9 @@ import SharedSortableTh from '@/components/table/SortableTh';
 
 type Row = {
   id: number; cid: string; accountName: string | null; currency: string | null;
+  // K5b · V0 · D127a·c · Loại TK per-CID (Invoice · Ngưỡng · …) — khoá quy đổi
+  // tiền theo tháng (rate.ts). null ⇒ chưa gán ⇒ loại khỏi tổng VNĐ (D127b).
+  accountType: string | null;
   computedStatus: string | null;
   balanceAmount: number | null; currentThresholdAmount: number | null; totalSpendAmount: number | null;
   billingDate: string | null; billingRemainingDays: number | null;
@@ -76,9 +79,9 @@ function parseDomains(raw: string | null | undefined): string[] {
 type Option = { id: number; name: string; code?: string };
 
 export default function AccountsTableClient({
-  rows, employees, canWrite, canDelete, queryString,
+  rows, employees, accountTypes, canWrite, canDelete, canAssignAccountType, queryString,
 }: {
-  rows: Row[]; employees: Option[]; canWrite: boolean; canDelete: boolean; queryString: string;
+  rows: Row[]; employees: Option[]; accountTypes: string[]; canWrite: boolean; canDelete: boolean; canAssignAccountType: boolean; queryString: string;
 }) {
   const router = useRouter();
   const { mode: currencyMode } = useCurrencyMode();
@@ -86,6 +89,9 @@ export default function AccountsTableClient({
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; ok?: boolean } | null>(null);
   const [pickEmployee, setPickEmployee] = useState('');
+  // K5b · V0 · '' = chưa chọn; '__NULL__' = bỏ gán (map sang value=null khi POST);
+  // còn lại là value từ Taxonomy(ACCOUNT_TYPE) — CẤM hằng danh sách trong code.
+  const [pickAccountType, setPickAccountType] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('standard');
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
@@ -182,6 +188,7 @@ export default function AccountsTableClient({
       setMsg({ text: `Đã update ${j.affected} CID${j.skipped?.length ? ` (skip ${j.skipped.length})` : ''}`, ok: true });
       setSelected(new Set());
       setPickEmployee('');
+      setPickAccountType('');
       router.refresh();
     } else setMsg({ text: j.error || 'Lỗi', ok: false });
   }
@@ -203,7 +210,8 @@ export default function AccountsTableClient({
   // IA/N1b-1 (2026-08-12): cột Offer thêm lại (§4.5c) → 13→14 base cols
   // (canWrite 14→15). KHÔNG phải bê cột Project cũ (Project model gỡ) —
   // đây là cột mới đọc GoogleAdsAccount.affiliateOffer.
-  const colSpan = (canWrite ? 15 : 14) + (isExpert ? 7 : 0);
+  // K5b · V0 · +1 cột Loại TK cho MỌI vai → 15→16 base cols (canWrite 16→17).
+  const colSpan = (canWrite ? 16 : 15) + (isExpert ? 7 : 0);
 
   return (
     <>
@@ -219,6 +227,26 @@ export default function AccountsTableClient({
 
           <button className="lp-btn" disabled={busy} onClick={bulkNote}>Set note</button>
           <button className="lp-btn" disabled={busy} onClick={() => bulk('recompute-status')}>Recompute status</button>
+          {/* K5b · V0 · D127 · Gán Loại TK HÀNG LOẠT (FOUNDER+ · quyết định ở API).
+              Client cũng ẩn khi không có quyền để không dụ nhấn nhầm; server luôn
+              là bức tường thật (M3b · D124a). Giá trị từ Taxonomy MỞ (D90). */}
+          {canAssignAccountType && (
+            <>
+              <select className="lp-input" value={pickAccountType} onChange={(e) => setPickAccountType(e.target.value)} style={{ height: 32, width: 160 }} disabled={busy} title="Loại TK — khoá quy đổi tiền per-CID (rate.ts)">
+                <option value="">— Loại TK —</option>
+                <option value="__NULL__">(bỏ gán)</option>
+                {accountTypes.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+              <button
+                className="lp-btn"
+                disabled={busy || !pickAccountType}
+                onClick={() => bulk('assign-account-type', pickAccountType === '__NULL__' ? null : pickAccountType)}
+                title={pickAccountType ? `Gán ${pickAccountType === '__NULL__' ? '(bỏ gán)' : pickAccountType} cho ${selected.size} CID` : 'Chọn Loại TK trước'}
+              >
+                Áp dụng Loại TK
+              </button>
+            </>
+          )}
           {canDelete && <button className="lp-btn" disabled={busy} style={{ color: 'var(--data-neg)' }} onClick={bulkDelete}>Xoá</button>}
 
           <div className="flex-1" />
@@ -278,6 +306,9 @@ export default function AccountsTableClient({
               <th>Employee</th>
               {isExpert && <SortableTh label="Country" sortId="country" />}
               <SortableTh label="Currency" sortId="currency" />
+              {/* K5b · V0 · D127a·c · Cột Loại TK — luôn hiện cho mọi vai (đọc), gán
+                  chỉ FOUNDER+ ở thanh bulk. CID chưa gán hiện nhãn cảnh báo. */}
+              <th title="Loại TK — khoá quy đổi tiền per-CID (Taxonomy MỞ · D90)">Loại TK</th>
               {isExpert && <th>Timezone</th>}
               <SortableTh label="Balance" sortId="balance" />
               <SortableTh label="Threshold" sortId="threshold" />
@@ -316,6 +347,15 @@ export default function AccountsTableClient({
                 <td>{a.assignedEmployee?.name || '—'}</td>
                 {isExpert && <td className="text-xs">{a.country || '—'}</td>}
                 <td>{a.currency || '—'}</td>
+                {/* K5b · V0 · Cell Loại TK. Chưa gán ⇒ nhãn CẢNH BÁO (không phải '—')
+                    để phân biệt "thiếu dữ liệu bắt buộc" ↔ "không áp dụng". */}
+                <td className="text-xs">
+                  {a.accountType ? (
+                    a.accountType
+                  ) : (
+                    <span title="Chưa gán · CID này sẽ KHÔNG có Ads Cost VNĐ (D127b)" style={{ color: 'var(--data-neg)', fontStyle: 'italic' }}>chưa gán</span>
+                  )}
+                </td>
                 {isExpert && <td className="text-xs muted">{a.timezone || '—'}</td>}
                 {/* AU3 (2026-08-02) — money cells swap native/USD via pickMoney per global mode. */}
                 {(() => {

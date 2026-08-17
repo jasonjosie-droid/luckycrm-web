@@ -240,12 +240,18 @@ assert(
   'loader ĐỌC Taxonomy kind=EXPENSE_CATEGORY (không hằng)',
 );
 
-// ─── (f) RANH GIỚI K5b · KHÔNG đụng vế Ads / Total Pay / Lãi-Lỗ ────────
-console.log('\n▪ (f) K5a KHÔNG đụng vế Ads / Total Pay / Lãi-Lỗ (K5b)');
+// ─── (f) RANH GIỚI CANON · KHÔNG neo netCost/totalAds thay Total Pay ────
+// (K5b đã ship — /expenses HỢP PHÁP tiêu thụ adsCostForPeriod (orchestrator).
+//  Nới `adsCost`/`totalPay` khỏi cấm-token; giữ cấm `netCost`/`totalAds` để
+//  chống ai đó neo Ads Cost = netCost (findings §F2 · D31b). Guard đọc source
+//  thật — nếu ai viết `Ads Cost = totalAds × rate` thì đỏ.)
+// T6 (feedback_pipeline_wiring_guard): "test cũ đảo bit do khối mới ⇒ sửa
+// test cũ, siết chặt hơn" — không xoá, đổi PHẠM VI đúng ý bảo vệ ban đầu.
+console.log('\n▪ (f) K5a scope KHÔNG neo netCost/totalAds thay Total Pay (D31 · findings §F2)');
 
-const ADS_TOKENS = /\b(?:totalAds|totalPay|adsCost|netProfit|pnl|profitLoss)\b/i;
-assert(!ADS_TOKENS.test(expensesPageSrc), '/expenses/page.tsx KHÔNG khai biến Ads / Total Pay / P&L');
-assert(!ADS_TOKENS.test(expensesClientSrc), 'ExpensesClient KHÔNG khai biến Ads / Total Pay / P&L');
+const CANON_VIOLATION_TOKENS = /\b(?:totalAds|netCost|netProfit|profitLoss)\b/i;
+assert(!CANON_VIOLATION_TOKENS.test(expensesPageSrc), '/expenses/page.tsx KHÔNG khai biến netCost/totalAds/P&L (bảo vệ canon)');
+assert(!CANON_VIOLATION_TOKENS.test(expensesClientSrc), 'ExpensesClient KHÔNG khai biến netCost/totalAds/P&L (bảo vệ canon)');
 
 // ─── (g) ĐỔI SLUG TRỌN VẸN · 0 `/revenue-expense` trong src/ ────────────
 console.log('\n▪ (g) 0 hit /revenue-expense trong src/ (chống 404 im lặng · R2)');

@@ -36,6 +36,7 @@ import { recordRoleEscalation } from '@/lib/access-alert';
 import { prisma } from '@/lib/db';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { loadExpenseInputs } from '@/lib/treasury/expense-inputs';
+import { adsCostForPeriod } from '@/lib/treasury';
 import { num } from '@/lib/format';
 import ExplainButton from '@/components/ExplainButton';
 import DateRangePicker from './_client/DateRangePicker';
@@ -163,7 +164,13 @@ export default async function ExpensesPage(
   // canWrite MỞ CỬA `+ Thêm` (D116b · LEADER+).
   const canWriteP = requireTreasuryWrite(session).then((g) => g.allowed);
 
-  const [inputs, expenseRows, canWrite] = await Promise.all([inputsP, expensesP, canWriteP]);
+  // K5b · V2 + V3 (D125c · nhóm ① + ②) — Ads Cost theo kỳ, nuôi từ `adsCostForPeriod`.
+  // Đây là NHÀ THỨ HAI dùng chung hàm đó (nhà khác: widget P&L Fund · V4). Cấm
+  // chép cách tính — RULE-3. Bonus KHÔNG nhân tỷ giá vì nguồn paymentsTotalUsd
+  // là settled payments (không chứa Bonus).
+  const adsCostP = adsCostForPeriod(ws ?? null, from, to);
+
+  const [inputs, expenseRows, canWrite, adsCost] = await Promise.all([inputsP, expensesP, canWriteP, adsCostP]);
 
   // ─── PHÂN TÍCH ──────────────────────────────────────────────────────────
   // Theo DANH MỤC (VND · USD · count · trong đó exclude/advance).
@@ -280,6 +287,13 @@ export default async function ExpensesPage(
         </section>
       )}
 
+      {/* K5b · V3 · Ads Cost theo kỳ (D125c · nhóm ②) — Total Pay × rateOfMonth,
+          quy PER Loại TK rồi mới cộng. Bonus × 0 (D31b). Nguồn: adsCostForPeriod. */}
+      <AdsCostPeriodSummary adsCost={adsCost} from={from} to={to} />
+
+      {/* K5b · V2 · Ads Cost theo dòng (D125c · nhóm ①) — CID nào settled ngày nào. */}
+      <AdsCostPerCidTable adsCost={adsCost} />
+
       {/* Phân tích theo DANH MỤC */}
       <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
         <div className="flex items-center justify-between mb-2">
@@ -356,5 +370,167 @@ export default async function ExpensesPage(
         />
       </section>
     </div>
+  );
+}
+
+// K5b · V3 · Ads Cost theo kỳ (D125c · nhóm ② · SHEET §2) — nguồn `adsCostForPeriod`.
+// Trạng thái RỖNG là mặc định lúc ship (D127b): bảng đợt nạp trống ⇒ mọi tháng
+// không có rate ⇒ vế VNĐ chưa hiện được số nào. Vế USD sống bình thường.
+// CẤM: hiện `0` · để trống · lấy tỷ giá gần đúng · trung bình chéo Loại TK.
+type AdsCostPayload = {
+  period: {
+    totalVnd: number;
+    totalPaymentsUsd: number;
+    byMonth: Record<string, { paymentsUsd: number; vnd: number; unclassified: number; missingRate: number; covered: number }>;
+    byAccountType: Record<string, { paymentsUsd: number; vnd: number }>;
+    unclassifiedRowCount: number;
+    missingRateRowCount: number;
+    coveredRowCount: number;
+    unclassifiedAccountIds: number[];
+    rowsEnriched: Array<{ accountId: number; accountType: string | null; monthKey: string; paymentsUsd: number; rate: number | null; vnd: number | null; status: 'ok' | 'unclassified' | 'missing-rate' }>;
+  };
+  months: string[];
+  accountsById: Record<number, { cid: string; accountName: string | null; accountType: string | null }>;
+};
+
+function AdsCostPeriodSummary({ adsCost, from, to }: { adsCost: AdsCostPayload; from: string; to: string }) {
+  const { period } = adsCost;
+  const byAtEntries = Object.entries(period.byAccountType).sort((a, b) => b[1].vnd - a[1].vnd);
+  const hasAnyVnd = period.coveredRowCount > 0;
+  const hasAnyUsd = period.totalPaymentsUsd > 0;
+  const unclassifiedCidCount = period.unclassifiedAccountIds.length;
+
+  return (
+    <section className="rounded-xl border border-decorative bg-surface-panel p-4">
+      <div className="flex items-center justify-between mb-2">
+        <h2 className="font-semibold">Ads Cost theo kỳ · Total Pay × rate <span className="muted text-xs">(D125c nhóm ②)</span></h2>
+        <span className="text-xs text-secondary">kỳ {from} → {to}</span>
+      </div>
+
+      {/* K5b · V1b · TRẠNG THÁI RỖNG TƯỜNG MINH — D127b · CẤM số bịa (R4 · R9). */}
+      {!hasAnyVnd && (
+        <div className="rounded-lg border border-status-warn-line bg-status-warn-bg p-3 text-xs mb-3">
+          <b>Chưa có tỷ giá cho kỳ này.</b>{' '}
+          <span>Ads Cost VNĐ chỉ tính được khi có <b>đợt nạp</b> trong tháng (nguồn tỷ giá giá vốn · M2 · rate.ts).</span>{' '}
+          <Link href="/treasury/fund" className="hover:underline" style={{ color: 'var(--data-neg)' }}>
+            Nhập đợt nạp ở Fund → Tầng 3 · Nạp ngân sách →
+          </Link>
+        </div>
+      )}
+      {(period.unclassifiedRowCount > 0 || unclassifiedCidCount > 0) && (
+        <div className="rounded-lg border border-status-warn-line bg-status-warn-bg p-3 text-xs mb-3">
+          <b>{unclassifiedCidCount} tài khoản chưa gán Loại TK</b>{' '}
+          ({period.unclassifiedRowCount} bản ghi tháng bị loại khỏi tổng VNĐ).{' '}
+          <Link href="/accounts?at=null" className="hover:underline" style={{ color: 'var(--data-neg)' }}>
+            Gán Loại TK cho {unclassifiedCidCount} CID →
+          </Link>
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+        <div className="rounded-lg border border-decorative p-3">
+          <div className="text-xs text-secondary">Total Pay USD (kỳ)</div>
+          <div className="text-lg font-bold tabular-nums">{hasAnyUsd ? fmtUsd(period.totalPaymentsUsd) : '—'}</div>
+        </div>
+        <div className="rounded-lg border border-decorative p-3">
+          <div className="text-xs text-secondary">Ads Cost VNĐ (kỳ · giá vốn)</div>
+          <div className="text-lg font-bold tabular-nums">{hasAnyVnd ? fmtVnd(period.totalVnd) : <span className="muted italic">chưa có tỷ giá</span>}</div>
+        </div>
+        <div className="rounded-lg border border-decorative p-3">
+          <div className="text-xs text-secondary">Bản ghi có Ads Cost</div>
+          <div className="text-lg font-bold tabular-nums">{period.coveredRowCount}</div>
+        </div>
+        <div className="rounded-lg border border-decorative p-3">
+          <div className="text-xs text-secondary">Thiếu tỷ giá · thiếu Loại TK</div>
+          <div className="text-lg font-bold tabular-nums" style={{ color: (period.missingRateRowCount + period.unclassifiedRowCount) > 0 ? 'var(--data-neg)' : undefined }}>
+            {period.missingRateRowCount} · {period.unclassifiedRowCount}
+          </div>
+        </div>
+      </div>
+
+      <table className="min-w-full text-sm">
+        <thead>
+          <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
+            <th className="text-left px-2 py-2">Loại TK</th>
+            <th className="text-right px-2 py-2">Σ Total Pay USD</th>
+            <th className="text-right px-2 py-2">Σ Ads Cost VNĐ</th>
+          </tr>
+        </thead>
+        <tbody>
+          {byAtEntries.length === 0 ? (
+            <tr><td colSpan={3} className="text-center py-3 text-secondary">Chưa có Loại TK nào có tỷ giá đầy đủ trong kỳ.</td></tr>
+          ) : byAtEntries.map(([at, b]) => (
+            <tr key={at} className="border-b border-decorative last:border-0">
+              <td className="text-left px-2 py-1.5">{at}</td>
+              <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(b.paymentsUsd)}</td>
+              <td className="text-right px-2 py-1.5 tabular-nums">{fmtVnd(b.vnd)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="muted text-xs mt-2">
+        Quy đổi <b>PER Loại TK</b> rồi cộng (D90). Bonus × 0 (D31b · SHEET §2). Thiếu tỷ giá ⇒ loại + đếm, <b>KHÔNG bịa</b> (R4).
+      </p>
+    </section>
+  );
+}
+
+// K5b · V2 · Theo dòng (D125c · nhóm ①) — CID nào settled ngày nào (đơn vị tháng
+// vì paymentsTotalUsd = luỹ kế theo tháng · K10). Vế USD sống ngay; vế VNĐ chỉ
+// hiện khi có đủ (Loại TK + rate). Trạng thái được đánh dấu tường minh.
+function AdsCostPerCidTable({ adsCost }: { adsCost: AdsCostPayload }) {
+  const { period, accountsById } = adsCost;
+  const rows = period.rowsEnriched.slice().sort((a, b) => {
+    if (a.monthKey !== b.monthKey) return b.monthKey.localeCompare(a.monthKey);
+    return b.paymentsUsd - a.paymentsUsd;
+  });
+  return (
+    <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
+      <div className="flex items-center justify-between mb-2">
+        <h2 className="font-semibold">Ads Cost theo dòng · per CID × tháng <span className="muted text-xs">(D125c nhóm ①)</span></h2>
+        <span className="text-xs text-secondary">{rows.length} bản ghi</span>
+      </div>
+      <table className="min-w-full text-sm">
+        <thead>
+          <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
+            <th className="text-left px-2 py-2">Tháng</th>
+            <th className="text-left px-2 py-2">CID</th>
+            <th className="text-left px-2 py-2">Account</th>
+            <th className="text-left px-2 py-2">Loại TK</th>
+            <th className="text-right px-2 py-2">Total Pay USD</th>
+            <th className="text-right px-2 py-2">Rate ₫/USD</th>
+            <th className="text-right px-2 py-2">Ads Cost VNĐ</th>
+            <th className="text-left px-2 py-2">Trạng thái</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 ? (
+            <tr><td colSpan={8} className="text-center py-3 text-secondary">Chưa có settled payment nào trong kỳ.</td></tr>
+          ) : rows.map((r) => {
+            const acc = accountsById[r.accountId];
+            const cid = acc?.cid ?? String(r.accountId);
+            const name = acc?.accountName ?? '';
+            const statusLabel = r.status === 'ok' ? 'OK'
+              : r.status === 'unclassified' ? 'Chưa gán Loại TK'
+              : 'Thiếu tỷ giá tháng';
+            const statusColor = r.status === 'ok' ? undefined : 'var(--data-neg)';
+            return (
+              <tr key={`${r.accountId}-${r.monthKey}`} className="border-b border-decorative last:border-0">
+                <td className="text-left px-2 py-1.5 tabular-nums">{r.monthKey}</td>
+                <td className="text-left px-2 py-1.5 font-mono text-xs">
+                  <Link href={`/accounts/${cid}`} className="hover:underline">{cid}</Link>
+                </td>
+                <td className="text-left px-2 py-1.5">{name || '—'}</td>
+                <td className="text-left px-2 py-1.5">{r.accountType ?? <span className="italic muted">chưa gán</span>}</td>
+                <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.paymentsUsd)}</td>
+                <td className="text-right px-2 py-1.5 tabular-nums">{r.rate == null ? <span className="muted">—</span> : r.rate.toLocaleString('en-US')}</td>
+                <td className="text-right px-2 py-1.5 tabular-nums">{r.vnd == null ? <span className="italic muted">chưa có tỷ giá</span> : fmtVnd(r.vnd)}</td>
+                <td className="text-left px-2 py-1.5 text-xs" style={{ color: statusColor }}>{statusLabel}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
   );
 }

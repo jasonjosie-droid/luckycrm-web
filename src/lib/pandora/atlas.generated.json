@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-17T14:53:02+07:00",
-  "gitSha": "1627ff8",
+  "generatedAt": "2026-08-17T15:06:57+07:00",
+  "gitSha": "9cb4724",
   "counts": {
     "pages": 74,
     "apiRoutes": 191,
@@ -19,7 +19,7 @@
     {
       "href": "/accounts",
       "file": "src/app/(dash)/accounts/page.tsx",
-      "hash": "94c347c1"
+      "hash": "2003cd0c"
     },
     {
       "href": "/accounts/[cid]",
@@ -194,7 +194,7 @@
     {
       "href": "/expenses",
       "file": "src/app/(dash)/expenses/page.tsx",
-      "hash": "fbc22fb2"
+      "hash": "7ed69d46"
     },
     {
       "href": "/extension-guide",
@@ -364,7 +364,7 @@
     {
       "href": "/treasury/fund",
       "file": "src/app/(dash)/treasury/fund/page.tsx",
-      "hash": "3118dfb7"
+      "hash": "272237e7"
     },
     {
       "href": "/users",
@@ -447,7 +447,7 @@
     {
       "path": "/api/accounts/bulk",
       "file": "src/app/api/accounts/bulk/route.ts",
-      "hash": "da411d47",
+      "hash": "8b8cf36a",
       "methods": [
         "POST"
       ]
@@ -3566,13 +3566,13 @@
     },
     {
       "path": "src/lib/treasury/index.ts",
-      "loc": 19,
-      "hash": "9539bdc8"
+      "loc": 24,
+      "hash": "cf9e5990"
     },
     {
       "path": "src/lib/treasury/rate.ts",
-      "loc": 206,
-      "hash": "0fa3d54e"
+      "loc": 336,
+      "hash": "2a64a75d"
     },
     {
       "path": "src/lib/treasury/repo.ts",

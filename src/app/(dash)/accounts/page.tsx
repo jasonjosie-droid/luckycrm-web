@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleAccountsFilter, visibleEmployeesFilter } from '@/lib/access';
-import { withWorkspaceScope } from '@/lib/ws-scope';
+import { withWorkspaceScope, scopeWorkspaceId } from '@/lib/ws-scope';
 import { serialize } from '@/lib/prisma-serialized';
 import AccountsFilter from './AccountsFilter';
 import AccountsTableClient from './AccountsTableClient';
@@ -11,10 +11,22 @@ export const dynamic = 'force-dynamic';
 
 const STATUS_OPTIONS = ['OK', 'PAYMENT_DUE_SOON', 'PAYMENT_ISSUE', 'SUSPENDED', 'CANCELLED', 'LIMITED', 'NO_DATA', 'SYNC_ERROR'];
 
-export default async function AccountsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; employee?: string; country?: string; type?: string; hideZero?: string }> }) {
+// K5b · V0 · D127a·c · Loại TK theo Taxonomy MỞ (D90). Filter `at`:
+//   sp.at === ''      ⇒ tất cả
+//   sp.at === 'null'  ⇒ CID chưa phân loại (accountType IS NULL) — tường minh
+//   sp.at === '<val>' ⇒ CID mang đúng giá trị đó
+// Ngoài scope filter, page cũng ĐẾM ĐỘC LẬP CID chưa phân loại của cả WS để
+// hiện cảnh báo cần gán (D99 vế 3 · lối vào phải có).
+export default async function AccountsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; employee?: string; country?: string; type?: string; hideZero?: string; at?: string }> }) {
   const session = await requireSession();
   const sp = await searchParams;
   const baseWhere = await visibleAccountsFilter(session);
+
+  // K5b · V0 · filter accountType (Loại TK). 'null' là giá trị được duyệt riêng
+  // (không phải chuỗi 'null' của DB) — tường minh cho "chưa phân loại".
+  const atFilter =
+    sp.at === 'null' ? { accountType: null } :
+    (sp.at && sp.at.length > 0 ? { accountType: sp.at } : {});
 
   const where = {
     ...baseWhere,
@@ -23,6 +35,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
     ...(sp.employee ? { assignedEmployeeId: Number(sp.employee) } : {}),
     ...(sp.country ? { country: sp.country } : {}),
     ...(sp.type === 'mcc' ? { isManager: true } : sp.type === 'standard' ? { isManager: false } : {}),
+    ...atFilter,
     ...(sp.hideZero === '1' ? {
       NOT: {
         OR: [
@@ -37,7 +50,12 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
   // go-live-3f X4: explicit filter (ALS extension unreliable across Next.js prod bundles,
   // per P-B.3 lesson). Employee dropdown scopes by active workspace.
   const empFilter = await visibleEmployeesFilter(session);
-  const [accounts, employees, statusCounts, countryRows] = await withWorkspaceScope(session, () => Promise.all([
+  // K5b · V0 · WS scope cho Taxonomy đọc: cùng luật với loadExpenseInputs (RULE-3).
+  const wsForTax = await scopeWorkspaceId(session);
+  // K5b · V0 · FOUNDER+ cho hành động gán Loại TK — gác Ở MÁY CHỦ (M3b · D124a).
+  // Truyền xuống client CHỈ để ẩn cần gạt (client hint), quyết định vẫn ở API.
+  const canAssignAccountType = await hasWsRole(session, 'FOUNDER');
+  const [accounts, employees, statusCounts, countryRows, accountTypeRows, unclassifiedCount] = await withWorkspaceScope(session, () => Promise.all([
     prisma.googleAdsAccount.findMany({
       where, orderBy: { updatedAt: 'desc' },
       include: {
@@ -52,8 +70,22 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
     prisma.employee.findMany({ where: { AND: [empFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
     prisma.googleAdsAccount.groupBy({ by: ['computedStatus'], _count: true, where: baseWhere }),
     prisma.googleAdsAccount.groupBy({ by: ['country'], _count: true, where: { ...baseWhere, country: { not: null } }, orderBy: { _count: { country: 'desc' } } }),
+    // K5b · V0 · D127a·c · Taxonomy(ACCOUNT_TYPE) — cùng khuôn loadExpenseInputs.
+    prisma.taxonomy.findMany({
+      where: {
+        kind: 'ACCOUNT_TYPE',
+        active: true,
+        OR: [{ workspaceId: null }, ...(wsForTax != null ? [{ workspaceId: wsForTax }] : [])],
+      },
+      select: { value: true },
+      orderBy: { order: 'asc' },
+    }),
+    // K5b · V0 · ĐẾM ĐỘC LẬP CID chưa phân loại toàn WS (không lồng filter khác)
+    // để hiện cảnh báo + lối đi. baseWhere đã kèm workspace visibility.
+    prisma.googleAdsAccount.count({ where: { ...baseWhere, accountType: null } }),
   ]));
   const countries = countryRows.map((r) => r.country).filter((c): c is string => !!c);
+  const accountTypes = accountTypeRows.map((t) => t.value);
 
   const counts = Object.fromEntries(statusCounts.map((s) => [s.computedStatus || 'NO_DATA', s._count])) as Record<string, number>;
   const total = Object.values(counts).reduce((s, n) => s + n, 0);
@@ -74,7 +106,20 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
         ))}
       </div>
 
-      <AccountsFilter employees={employees} countries={countries} sp={sp} />
+      <AccountsFilter employees={employees} countries={countries} accountTypes={accountTypes} sp={sp} />
+
+      {/* K5b · V0 · D127a·c · Cảnh báo CID chưa phân loại (D99 vế 3 · lối đi tiếp).
+          Trạng thái RỖNG hôm nay là bình thường (155/155 rỗng, D127) — hiện tường
+          minh, KHÔNG bịa loại. FOUNDER+ thấy nút "Gán ngay"; vai thấp chỉ đọc. */}
+      {unclassifiedCount > 0 && (
+        <div className="card p-3 mt-3 flex items-center gap-3 flex-wrap" style={{ borderColor: 'var(--status-warn-line, #d97706)', background: 'var(--status-warn-bg, #fffbeb)' }}>
+          <div className="flex-1 text-sm">
+            <b>{unclassifiedCount} tài khoản chưa gán Loại TK.</b>{' '}
+            <span className="muted">Loại TK (Invoice · Ngưỡng · …) là khoá quy đổi tiền — CID chưa gán sẽ KHÔNG xuất hiện trong Ads Cost VNĐ, chỉ hiện ở phần USD (D127b).</span>
+          </div>
+          <Link href="/accounts?at=null" className="lp-btn" title="Lọc để chỉ hiện CID chưa phân loại">Xem {unclassifiedCount} CID</Link>
+        </div>
+      )}
 
       <div className="mt-4">
         <AccountsTableClient
@@ -83,8 +128,10 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
             lastSyncAt: a.lastSyncAt ? a.lastSyncAt.toISOString() : null,
           })))}
           employees={employees}
+          accountTypes={accountTypes}
           canWrite={await hasWsRole(session, 'STAFF')}
           canDelete={await hasWsRole(session, 'LEADER')}
+          canAssignAccountType={canAssignAccountType}
           queryString={qs}
         />
       </div>

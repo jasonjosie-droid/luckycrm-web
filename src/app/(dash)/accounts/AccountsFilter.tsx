@@ -8,9 +8,9 @@ const STATUS_LABEL: Record<string, string> = {
   SUSPENDED: 'Bị khoá', CANCELLED: 'Đã huỷ · chờ hoàn', LIMITED: 'Giới hạn', NO_DATA: 'Chưa sync', SYNC_ERROR: 'Sync lỗi',
 };
 
-export default function AccountsFilter({ employees, countries, sp }: {
-  employees: Option[]; countries: string[];
-  sp: { q?: string; status?: string; employee?: string; country?: string; type?: string; hideZero?: string };
+export default function AccountsFilter({ employees, countries, accountTypes, sp }: {
+  employees: Option[]; countries: string[]; accountTypes: string[];
+  sp: { q?: string; status?: string; employee?: string; country?: string; type?: string; hideZero?: string; at?: string };
 }) {
   return (
     <form method="GET" className="card p-3 flex gap-2 flex-wrap items-center">
@@ -32,6 +32,13 @@ export default function AccountsFilter({ employees, countries, sp }: {
         <option value="">All types</option>
         <option value="mcc">MCC (Manager)</option>
         <option value="standard">Standard</option>
+      </select>
+      {/* K5b · V0 · D127a·c · Filter Loại TK. 'null' = chưa phân loại (tường minh).
+          Danh sách MỞ đọc từ Taxonomy(ACCOUNT_TYPE) — CẤM hằng (D90 · guard K7a-v2). */}
+      <select name="at" defaultValue={sp.at || ''} className="lp-input" style={{ width: 160 }} title="Loại TK — Invoice · Ngưỡng · … (Taxonomy MỞ · D90)">
+        <option value="">All loại TK</option>
+        <option value="null">(Chưa phân loại)</option>
+        {accountTypes.map((t) => <option key={t} value={t}>{t}</option>)}
       </select>
       <label className="flex items-center gap-1 text-xs muted" title="Ẩn CID có spendTotal + campaignsCost + totalSpendAmount đều = 0 hoặc null">
         <input type="checkbox" name="hideZero" value="1" defaultChecked={sp.hideZero === '1'} />

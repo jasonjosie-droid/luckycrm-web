@@ -7,6 +7,7 @@
 
 import { prisma } from '@/lib/db';
 import { ratesByMonth, pickRateWithFallback, pickRateWithSource, type RateInputRow } from './rate-math.mjs';
+import { sumAdsCostForPeriod, monthsInRangeInclusive, type AdsCostPeriodResult } from './ads-cost-period.mjs';
 
 export type AccountType = string;   // Taxonomy-driven (Invoice·Ngưỡng·Thường·MCC·…) — D90
 
@@ -56,12 +57,13 @@ export async function rateOfMonth(
 }
 
 // ─── V4 · Ads Cost VNĐ (SHEET §2) ──────────────────────────────────────
-// Ads Cost VNĐ per CID/tháng = Tiền Pay × rateOfMonth(tháng, accountType, đơn vị)
-// 🟥 Tiền Bonus × 0 — không bao giờ nhân tỷ giá (D31b + D86 · SHEET §2 dòng 63).
-// Nguồn Tiền Pay = BillingSnapshot.paymentsTotalUsd (K10 · D83 · settled payments).
-// Đơn vị nạp thực (USDT/USD/…) là INPUT của caller — không suy đoán từ tên mã (V-FIX-2 · E8).
+// K5b · V1 (17/08) · ORCHESTRATOR THIN: đọc Prisma → gọi hàm thuần `sumAdsCostForPeriod`.
+// Trước K5b: hàm này TỰ tính (nhân tay `paymentsUsd * rate`). Nay: chỉ điều phối.
+// Bất biến: trong repo chỉ có MỘT chỗ biết công thức Ads Cost — `ads-cost-period.mjs`.
 //
-// Trả null nếu chưa đủ dữ liệu để suy ra (không đoán).
+// Signature ngoài GIỮ NGUYÊN để caller cũ không đổi:
+// - null return fields ⇒ chưa đủ dữ liệu (không đoán).
+// - Bonus × 0: nguồn `paymentsTotalUsd` là settled payments (không chứa Bonus).
 export async function adsCostVnd(
   accountId: number,
   monthKey: string,             // "YYYY-MM"
@@ -76,19 +78,25 @@ export async function adsCostVnd(
     where: { id: accountId },
     select: { accountType: true, workspaceId: true },
   });
-  if (!account?.accountType) return { paymentsUsd: 0, rateVndPerUnit: null, costVnd: null, accountType: null };
-  const at = account.accountType as string;
-  // Validate accountType tồn tại trong Taxonomy · active — không giả định danh sách nào (D90).
-  const taxRow = await prisma.taxonomy.findFirst({
-    where: {
-      kind: 'ACCOUNT_TYPE',
-      value: at,
-      active: true,
-      OR: [{ workspaceId: null }, ...(account.workspaceId != null ? [{ workspaceId: account.workspaceId }] : [])],
-    },
-    select: { id: true },
-  });
-  if (!taxRow) return { paymentsUsd: 0, rateVndPerUnit: null, costVnd: null, accountType: null };
+  if (!account) return { paymentsUsd: 0, rateVndPerUnit: null, costVnd: null, accountType: null };
+  const rawAt = account.accountType;
+
+  // Validate accountType (nếu có) tồn tại + active trong Taxonomy (D90 · MỞ).
+  // Nếu accountType không tồn tại trong Taxonomy ⇒ coi như CHƯA gán (unclassified)
+  // để hàm thuần loại nhất quán, không viết bản thứ hai của kiểm-validate.
+  let validAt: string | null = null;
+  if (rawAt && rawAt !== '') {
+    const taxRow = await prisma.taxonomy.findFirst({
+      where: {
+        kind: 'ACCOUNT_TYPE',
+        value: rawAt,
+        active: true,
+        OR: [{ workspaceId: null }, ...(account.workspaceId != null ? [{ workspaceId: account.workspaceId }] : [])],
+      },
+      select: { id: true },
+    });
+    if (taxRow) validAt = rawAt;
+  }
 
   // Cuối tháng target — pick snapshot mới nhất trong tháng (K10 khuôn: paymentsTotalUsd = luỹ kế).
   const monthEnd = `${monthKey}-31`;
@@ -100,14 +108,136 @@ export async function adsCostVnd(
   const paymentsUsd = snap?.paymentsTotalUsd == null ? 0 : Number(snap.paymentsTotalUsd);
 
   const ws = opts.workspaceId !== undefined ? opts.workspaceId : account.workspaceId;
-  const rate = await rateOfMonth(monthKey, at, opts.currencyCode ?? 'USD', ws);
+  const currencyCode = opts.currencyCode ?? 'USD';
+
+  // Rate + tổng đi qua HÀM THUẦN — orchestrator không tự nhân, không tự loại.
+  const rate = validAt != null ? await rateOfMonth(monthKey, validAt, currencyCode, ws) : null;
+  const rateGetter = (_m: string, at: string): number | null =>
+    (at === validAt ? rate : null);
+
+  const result = sumAdsCostForPeriod(
+    [{ accountId, accountType: validAt, monthKey, paymentsUsd }],
+    [monthKey],
+    rateGetter,
+  );
 
   return {
     paymentsUsd,
     rateVndPerUnit: rate,
-    costVnd: rate != null ? paymentsUsd * rate : null,
-    accountType: at,
+    // covered=1 ⇒ hàng vào tổng ⇒ có costVnd; else null (unclassified hoặc missingRate).
+    costVnd: result.coveredRowCount > 0 ? result.totalVnd : null,
+    accountType: validAt,
   };
+}
+
+// ─── K5b · V1 · V3 (D125c · nhóm ②) + V4 (widget P&L Fund) ──────────────
+// ORCHESTRATOR KỲ MULTI-MONTH MULTI-CID nuôi cả hai bề mặt:
+//   · /expenses nhóm ② — tổng Total Pay quy VNĐ theo kỳ.
+//   · /treasury/fund widget P&L — thay ô '—' Tầng 0 bằng Ads Cost thật.
+// Cả hai import từ ĐÂY, cấm bản thứ hai (LUẬT MẸ · RULE-3).
+//
+// Đọc:
+//   · GoogleAdsAccount trong workspace → map (id → accountType).
+//   · BillingSnapshot per CID per THÁNG → paymentsUsd (pick snapshot mới nhất trong tháng).
+//   · rateOfMonth × các (tháng × accountType) → rate cache (fallback tháng trước bên trong).
+// Ghép rows { accountId, accountType, monthKey, paymentsUsd } → gọi `sumAdsCostForPeriod`.
+export type AdsCostForPeriodResult = {
+  period: AdsCostPeriodResult;
+  months: string[];
+  // Meta để bề mặt "theo dòng" (V2 · D125c nhóm ①) join tên/CID không phải query
+  // lần hai. accountsById là đầy đủ scope (kể cả account không có snapshot trong kỳ).
+  accountsById: Record<number, { cid: string; accountName: string | null; accountType: string | null }>;
+};
+
+export async function adsCostForPeriod(
+  workspaceId: number | null,
+  fromISO: string,              // "YYYY-MM-DD"
+  toISO: string,                // "YYYY-MM-DD"
+  opts: { currencyCode?: string } = {},
+): Promise<AdsCostForPeriodResult> {
+  const currencyCode = opts.currencyCode ?? 'USD';
+  const months = monthsInRangeInclusive(fromISO, toISO);
+  const emptyPeriod: AdsCostPeriodResult = {
+    totalVnd: 0,
+    totalPaymentsUsd: 0,
+    byMonth: Object.fromEntries(months.map((m) => [m, { paymentsUsd: 0, vnd: 0, unclassified: 0, missingRate: 0, covered: 0 }])),
+    byAccountType: {},
+    unclassifiedRowCount: 0,
+    missingRateRowCount: 0,
+    coveredRowCount: 0,
+    unclassifiedAccountIds: [],
+    rowsEnriched: [],
+  };
+  if (months.length === 0) return { period: emptyPeriod, months, accountsById: {} };
+
+  // Rate cache — CHỈ hỏi rateGetter cho các (month, at) THẬT xuất hiện trong rows,
+  // hàm thuần không hỏi thừa. Precompute cho gọn: một pass qua rows để lấy các key
+  // cần hỏi, rồi await song song.
+
+  // Accounts + Snapshots theo phạm vi workspace.
+  const wsWhere = workspaceId != null ? { workspaceId } : {};
+  const accounts = await prisma.googleAdsAccount.findMany({
+    where: wsWhere,
+    select: { id: true, cid: true, accountName: true, accountType: true },
+  });
+  if (accounts.length === 0) return { period: emptyPeriod, months, accountsById: {} };
+  const accountsById: Record<number, { cid: string; accountName: string | null; accountType: string | null }> = {};
+  for (const a of accounts) {
+    accountsById[a.id] = { cid: a.cid, accountName: a.accountName, accountType: (a.accountType && a.accountType !== '') ? a.accountType : null };
+  }
+
+  const monthStart = `${months[0]}-01`;
+  const monthEnd = `${months[months.length - 1]}-31`;
+  const accountIds = accounts.map((a) => a.id);
+  const snaps = await prisma.billingSnapshot.findMany({
+    where: {
+      accountId: { in: accountIds },
+      billingDate: { gte: monthStart, lte: monthEnd },
+    },
+    select: { accountId: true, billingDate: true, capturedAt: true, paymentsTotalUsd: true },
+    orderBy: { capturedAt: 'desc' },
+  });
+
+  // Gộp snapshot: mỗi (accountId, monthKey) lấy dòng MỚI NHẤT theo capturedAt
+  // (khuôn adsCostVnd đơn / K10). Vì đã orderBy desc, first-seen là mới nhất.
+  const seen = new Set<string>();
+  const monthSet = new Set(months);
+  const atById = new Map(accounts.map((a) => [a.id, (a.accountType && a.accountType !== '') ? a.accountType : null]));
+  const rowsMap = new Map<string, { accountId: number; accountType: string | null; monthKey: string; paymentsUsd: number }>();
+  for (const s of snaps) {
+    if (!s.billingDate) continue;   // BillingSnapshot.billingDate là nullable
+    const mk = s.billingDate.slice(0, 7);
+    if (!monthSet.has(mk)) continue;
+    const key = `${s.accountId}||${mk}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const pu = s.paymentsTotalUsd == null ? 0 : Number(s.paymentsTotalUsd);
+    if (!Number.isFinite(pu)) continue;
+    rowsMap.set(key, {
+      accountId: s.accountId,
+      accountType: atById.get(s.accountId) ?? null,
+      monthKey: mk,
+      paymentsUsd: pu,
+    });
+  }
+  const rows = [...rowsMap.values()];
+
+  // Rate cache — thu tập (monthKey, accountType) cần rate.
+  const rateKeys = new Set<string>();
+  for (const r of rows) {
+    if (r.accountType != null) rateKeys.add(`${r.monthKey}||${r.accountType}`);
+  }
+  const rateMap = new Map<string, number | null>();
+  await Promise.all([...rateKeys].map(async (k) => {
+    const [mk, at] = k.split('||');
+    const rate = await rateOfMonth(mk, at, currencyCode, workspaceId);
+    rateMap.set(k, rate);
+  }));
+
+  const rateGetter = (monthKey: string, accountType: string): number | null =>
+    rateMap.get(`${monthKey}||${accountType}`) ?? null;
+
+  return { period: sumAdsCostForPeriod(rows, months, rateGetter), months, accountsById };
 }
 
 // Rate matrix cho UI Fund: N tháng gần nhất × (mỗi accountType từ Taxonomy) × mỗi mã Currency.

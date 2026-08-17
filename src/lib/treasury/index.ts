@@ -4,7 +4,12 @@
 export * from './types';
 export { fundRepo, profitSplitRepo, expenseRepo, topupRepo, cardRepo, assignmentRepo } from './repo';
 export { cashFlowSummary } from './service';
-export { rateOfMonth, adsCostVnd, computeRateMatrix, type AccountType, type RateMatrixRow } from './rate';
+export { rateOfMonth, adsCostVnd, adsCostForPeriod, computeRateMatrix, type AccountType, type RateMatrixRow } from './rate';
+// K5b · V1 · Hàm thuần Ads Cost theo kỳ (luật 8d · 8e). CẢ HAI bề mặt
+// (/expenses nhóm ② + widget P&L Fund) đi qua `adsCostForPeriod`, hàm này
+// tự gọi lớp thuần bên dưới — consumer chỉ tiêu thụ orchestrator, không tự nhân.
+export { sumAdsCostForPeriod, monthsInRangeInclusive } from './ads-cost-period.mjs';
+export type { CidMonthRow, AdsCostPeriodResult, PeriodMonthBucket, PeriodAccountTypeBucket } from './ads-cost-period.mjs';
 // K4 · FUND v2 helper thuần (luật 8d · 8e). UI + test import chung.
 export { sumHoldingsByUser, holdingVndForUser } from './fund-holdings.mjs';
 export type { ContributionRow, ProfitSplitRow, PersonalAdvanceRow, HoldingBreakdown, HoldingsResult } from './fund-holdings.mjs';
