@@ -9,9 +9,9 @@ type InviteData = {
   workspaceName: string | null;
   invitedRole: string;
   inviterName: string;
-  inviterEmail: string;
+  // D124c · CẮT inviterEmail: bề mặt vô danh không lộ email người mời (chạm D46).
   expiresAt: string;
-  remainingUses: number;
+  // D124c · CẮT remainingUses: "còn N lượt" là chi tiết cơ chế, khách không cần biết.
   email: string | null;
 };
 
@@ -126,7 +126,7 @@ export default function InviteClient({
           Bạn được mời {targetLabel}
         </div>
         <div className="text-sm mb-5">
-          <div><strong>{invite.inviterName}</strong> ({invite.inviterEmail}) mời bạn với vai <span className="font-mono text-xs" style={{ background: 'var(--surface)', padding: '2px 6px', borderRadius: 4 }}>{invite.invitedRole}</span>.</div>
+          <div><strong>{invite.inviterName}</strong> mời bạn với vai <span className="font-mono text-xs" style={{ background: 'var(--surface)', padding: '2px 6px', borderRadius: 4 }}>{invite.invitedRole}</span>.</div>
         </div>
 
         {isLoggedIn && (
@@ -184,7 +184,7 @@ export default function InviteClient({
         )}
 
         <div className="mt-6 pt-4 text-xs muted" style={{ borderTop: '1px solid var(--border)' }}>
-          Còn <strong>{invite.remainingUses}</strong> lượt dùng. Hết hạn: {new Date(invite.expiresAt).toLocaleString('vi-VN')}.
+          Hết hạn: {new Date(invite.expiresAt).toLocaleString('vi-VN')}.
         </div>
       </div>
     </div>

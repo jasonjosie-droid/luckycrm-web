@@ -82,7 +82,7 @@ export function emailShell(args: EmailShellArgs): string {
   return `
 <!doctype html>
 <html><body style="font-family:-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial,sans-serif;background:${P.surfacePage};padding:24px;margin:0;color:${P.textPrimary}">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;margin:0 auto;background:${P.surfacePanel};border:1px solid ${P.border};border-radius:10px;overflow:hidden">
+  <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background:${P.surfacePanel};border:1px solid ${P.border};border-radius:10px;overflow:hidden">
     <tr><td style="height:3px;background:${accentColor};font-size:0;line-height:0">&nbsp;</td></tr>
     <tr><td style="padding:28px">
       <div style="font-size:11px;color:${P.textSecondary};text-transform:uppercase;letter-spacing:0.3px">${args.eyebrow}</div>
@@ -113,9 +113,11 @@ export function buildAlertEmail(alert: { type: string; severity: string; title: 
     </div>
     <div style="font-size:13px;color:${P.textSecondary}">${escape(alert.type)}${alert.relatedCid ? ` · <span style="font-family:ui-monospace,SFMono-Regular,monospace;color:${P.textPrimary}">${escape(alert.relatedCid)}</span>` : ''}</div>
     ${alert.message ? `<div style="margin-top:14px;color:${P.textPrimary}">${escape(alert.message).replace(/\n/g, '<br/>')}</div>` : ''}
-    <div style="margin-top:22px">
-      <a href="${escape(link)}" style="display:inline-block;padding:11px 20px;background:${P.accent};color:${P.surfacePanel};text-decoration:none;border-radius:6px;font-weight:600;font-size:13px">Mở trên Lucky CRM</a>
-    </div>`;
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px">
+      <tr><td align="center">
+        <a href="${escape(link)}" style="display:inline-block;padding:11px 20px;background:${P.accent};color:${P.surfacePanel};text-decoration:none;border-radius:6px;font-weight:600;font-size:13px">Mở trên Lucky CRM</a>
+      </td></tr>
+    </table>`;
   const html = emailShell({
     eyebrow: 'Lucky CRM · Cảnh báo',
     heading: escape(alert.title),
@@ -163,9 +165,11 @@ export function buildInviteEmail(args: {
       ${rows.join('')}
     </table>
     <div style="margin-top:14px;color:${P.textSecondary};font-size:13px">Bạn sẽ tự đặt mật khẩu của mình — không ai đặt hộ.</div>
-    <div style="margin-top:22px">
-      <a href="${escape(url)}" style="display:inline-block;padding:12px 22px;background:${P.accent};color:${P.surfacePanel};text-decoration:none;border-radius:6px;font-weight:600;font-size:14px">Nhận lời mời</a>
-    </div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px">
+      <tr><td align="center">
+        <a href="${escape(url)}" style="display:inline-block;padding:12px 22px;background:${P.accent};color:${P.surfacePanel};text-decoration:none;border-radius:6px;font-weight:600;font-size:14px">Nhận lời mời</a>
+      </td></tr>
+    </table>
     <div style="margin-top:16px;font-size:12px;color:${P.textSecondary};word-break:break-all">Hoặc mở link: <span style="font-family:ui-monospace,SFMono-Regular,monospace;color:${P.textPrimary}">${escape(url)}</span></div>`;
   const html = emailShell({
     eyebrow: 'Lucky CRM · Lời mời',

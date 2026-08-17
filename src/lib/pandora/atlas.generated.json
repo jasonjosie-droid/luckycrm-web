@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-17T11:14:14+07:00",
-  "gitSha": "cd9583e",
+  "generatedAt": "2026-08-17T12:02:34+07:00",
+  "gitSha": "163c2d0",
   "counts": {
     "pages": 74,
     "apiRoutes": 191,
@@ -214,7 +214,7 @@
     {
       "href": "/invite/[code]",
       "file": "src/app/invite/[code]/page.tsx",
-      "hash": "966e61b1"
+      "hash": "9a3040c8"
     },
     {
       "href": "/kpi",
@@ -1263,7 +1263,7 @@
     {
       "path": "/api/invites/[code]",
       "file": "src/app/api/invites/[code]/route.ts",
-      "hash": "fc5c1136",
+      "hash": "8d4170fa",
       "methods": [
         "GET",
         "DELETE"
@@ -3261,8 +3261,8 @@
     },
     {
       "path": "src/lib/email.ts",
-      "loc": 205,
-      "hash": "cd74fc7c"
+      "loc": 209,
+      "hash": "385b0c24"
     },
     {
       "path": "src/lib/employee-context.ts",
@@ -3511,8 +3511,8 @@
     },
     {
       "path": "src/lib/reports.ts",
-      "loc": 345,
-      "hash": "63fc7d86"
+      "loc": 347,
+      "hash": "8dbe1cd1"
     },
     {
       "path": "src/lib/rollup.ts",

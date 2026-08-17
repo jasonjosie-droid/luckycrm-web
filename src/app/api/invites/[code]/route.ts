@@ -6,13 +6,16 @@ import { audit, ipFromRequest } from '@/lib/audit';
 export const runtime = 'nodejs';
 
 // Public read — used by /invite/[code] landing page to preview invite context.
+// D124 (17/08): cửa VÔ DANH ⇒ chỉ trả thứ người nhận BUỘC PHẢI BIẾT để hành động.
+// Cắt ở đây (không phải ẩn ở UI): email + id người mời KHÔNG rời DB · số lượt còn
+// lại KHÔNG lộ chi tiết cơ chế cho khách vô danh. Chạm D46 (Mastermind hidden).
 export async function GET(_req: Request, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const invite = await prisma.invite.findUnique({
     where: { code },
     include: {
       workspace: { select: { id: true, name: true, slug: true } },
-      invitedBy: { select: { id: true, name: true, email: true } },
+      invitedBy: { select: { name: true } }, // D124c · CẤM thêm email/id — vá giả nếu chỉ ẩn ở UI.
     },
   });
   if (!invite) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
@@ -25,10 +28,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ code: s
       code: invite.code,
       invitedRole: invite.invitedRole,
       expiresAt: invite.expiresAt,
-      remainingUses: invite.maxUses - invite.usedCount,
       workspace: invite.workspace, // K13 · null nếu chế độ 2 (V4)
-      email: invite.email,          // K13 · V9: null = chế độ mã chuyển tay
-      invitedBy: invite.invitedBy,
+      email: invite.email,          // K13 · V9: null = chế độ mã chuyển tay (email CỦA CHÍNH người nhận — không phải của người mời)
+      invitedBy: invite.invitedBy,  // D124c · CHỈ { name } — không id, không email.
     },
   });
 }

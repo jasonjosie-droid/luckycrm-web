@@ -11,7 +11,9 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
     include: {
       // K13 · V4 · workspace có thể null (chế độ 2 · D121c).
       workspace: { select: { id: true, name: true, slug: true } },
-      invitedBy: { select: { name: true, email: true } },
+      // D124c (17/08) · trang SSR chạy TRƯỚC login ⇒ vô danh ⇒ chỉ trả `name`,
+      // cắt `email` (chạm D46: Mastermind ẩn). Song hành cắt ở endpoint route.ts.
+      invitedBy: { select: { name: true } },
     },
   });
 
@@ -35,9 +37,9 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
               workspaceName: invite.workspace?.name ?? null,
               invitedRole: invite.invitedRole,
               inviterName: invite.invitedBy.name,
-              inviterEmail: invite.invitedBy.email,
+              // D124c · KHÔNG truyền inviterEmail xuống client (vô danh ⇒ chỉ tên).
+              // D124c · KHÔNG truyền remainingUses ("còn N lượt dùng" là chi tiết cơ chế, không cần cho hành động).
               expiresAt: invite.expiresAt.toISOString(),
-              remainingUses: invite.maxUses - invite.usedCount,
               email: invite.email, // null = chế độ mã chuyển tay (giữ /signup cũ).
             }
           : null

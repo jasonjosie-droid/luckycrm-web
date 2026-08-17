@@ -180,9 +180,11 @@ export function renderEmailHtml(s: Snapshot, name: string): string {
     ${topSpendersHtml}
     ${topAlertsHtml}
     ${tasksHtml}
-    <div style="margin-top:28px">
-      <a href="${escape(base)}/dashboard" style="display:inline-block;padding:11px 20px;background:${P.accent};color:${P.surfacePanel};text-decoration:none;border-radius:6px;font-weight:600;font-size:13px">Mở Dashboard</a>
-    </div>`;
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px">
+      <tr><td align="center">
+        <a href="${escape(base)}/dashboard" style="display:inline-block;padding:11px 20px;background:${P.accent};color:${P.surfacePanel};text-decoration:none;border-radius:6px;font-weight:600;font-size:13px">Mở Dashboard</a>
+      </td></tr>
+    </table>`;
 
   return emailShell({
     eyebrow: `${label} Summary · ${s.period.from} → ${s.period.to}`,
