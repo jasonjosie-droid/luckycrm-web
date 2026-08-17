@@ -7,7 +7,7 @@
 
 import { prisma } from '@/lib/db';
 import { ratesByMonth, pickRateWithFallback, pickRateWithSource, type RateInputRow } from './rate-math.mjs';
-import { sumAdsCostForPeriod, monthsInRangeInclusive, type AdsCostPeriodResult } from './ads-cost-period.mjs';
+import { sumAdsCostForPeriod, monthsInRangeInclusive, paymentsUsdInMonth, type AdsCostPeriodResult } from './ads-cost-period.mjs';
 
 export type AccountType = string;   // Taxonomy-driven (Invoice·Ngưỡng·Thường·MCC·…) — D90
 
@@ -186,41 +186,48 @@ export async function adsCostForPeriod(
     accountsById[a.id] = { cid: a.cid, accountName: a.accountName, accountType: (a.accountType && a.accountType !== '') ? a.accountType : null };
   }
 
-  const monthStart = `${months[0]}-01`;
-  const monthEnd = `${months[months.length - 1]}-31`;
+  // FIX-1 · `paymentsTotalUsd` là LUỸ KẾ trọn đời (schema.prisma:582-588 +
+  // period-diff.ts:16). Trước FIX: `snapshot mới nhất trong tháng` được gán
+  // trực tiếp làm `paymentsUsd` ⇒ SUM chéo tháng = nhân luỹ kế lên số tháng
+  // (họ ca gốc `project_campaign_daily_metric_is_snapshot`). Nay: đọc TOÀN
+  // BỘ snapshots trước hết-tháng-cuối-kỳ (KHÔNG filter dưới — cần mốc trước
+  // kỳ cho baseline), rồi gọi hàm thuần `paymentsUsdInMonth` cho mỗi
+  // (accountId, month) — nó tự chọn hai mốc luỹ kế bằng `pickLatestBefore`
+  // và trả HIỆU (clamp âm về 0). CẤM fallback sang `totalSpendAmountUsd`
+  // (đối xứng K8a · §N6).
+  const [lastY, lastM] = months[months.length - 1].split('-').map(Number);
+  const nextMonthStart = new Date(Date.UTC(lastY, lastM, 1, 0, 0, 0));   // đầu tháng SAU tháng cuối kỳ
   const accountIds = accounts.map((a) => a.id);
   const snaps = await prisma.billingSnapshot.findMany({
     where: {
       accountId: { in: accountIds },
-      billingDate: { gte: monthStart, lte: monthEnd },
+      capturedAt: { lt: nextMonthStart },   // toàn bộ trước hết-tháng-cuối; KHÔNG filter dưới (cần baseline)
     },
-    select: { accountId: true, billingDate: true, capturedAt: true, paymentsTotalUsd: true },
-    orderBy: { capturedAt: 'desc' },
+    select: { accountId: true, capturedAt: true, paymentsTotalUsd: true },
   });
 
-  // Gộp snapshot: mỗi (accountId, monthKey) lấy dòng MỚI NHẤT theo capturedAt
-  // (khuôn adsCostVnd đơn / K10). Vì đã orderBy desc, first-seen là mới nhất.
-  const seen = new Set<string>();
-  const monthSet = new Set(months);
+  // Group snapshots per CID — hàm thuần `paymentsUsdInMonth` sẽ chọn mốc
+  // đúng (latest before start + latest before end) cho từng tháng.
   const atById = new Map(accounts.map((a) => [a.id, (a.accountType && a.accountType !== '') ? a.accountType : null]));
-  const rowsMap = new Map<string, { accountId: number; accountType: string | null; monthKey: string; paymentsUsd: number }>();
+  const snapsByCid = new Map<number, Array<{ capturedAt: Date; paymentsTotalUsd: number | null }>>();
   for (const s of snaps) {
-    if (!s.billingDate) continue;   // BillingSnapshot.billingDate là nullable
-    const mk = s.billingDate.slice(0, 7);
-    if (!monthSet.has(mk)) continue;
-    const key = `${s.accountId}||${mk}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const pu = s.paymentsTotalUsd == null ? 0 : Number(s.paymentsTotalUsd);
-    if (!Number.isFinite(pu)) continue;
-    rowsMap.set(key, {
-      accountId: s.accountId,
-      accountType: atById.get(s.accountId) ?? null,
-      monthKey: mk,
-      paymentsUsd: pu,
+    let arr = snapsByCid.get(s.accountId);
+    if (!arr) { arr = []; snapsByCid.set(s.accountId, arr); }
+    arr.push({
+      capturedAt: s.capturedAt,
+      paymentsTotalUsd: s.paymentsTotalUsd == null ? null : Number(s.paymentsTotalUsd),
     });
   }
-  const rows = [...rowsMap.values()];
+
+  const rows: Array<{ accountId: number; accountType: string | null; monthKey: string; paymentsUsd: number }> = [];
+  for (const [accId, snapList] of snapsByCid) {
+    const at = atById.get(accId) ?? null;
+    for (const mk of months) {
+      const paymentsUsd = paymentsUsdInMonth(snapList, mk);
+      if (paymentsUsd === 0) continue;    // không phát sinh trong tháng ⇒ không cần row
+      rows.push({ accountId: accId, accountType: at, monthKey: mk, paymentsUsd });
+    }
+  }
 
   // Rate cache — thu tập (monthKey, accountType) cần rate.
   const rateKeys = new Set<string>();

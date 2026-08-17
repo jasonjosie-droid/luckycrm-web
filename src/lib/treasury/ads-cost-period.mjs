@@ -25,6 +25,16 @@
 //   · `/expenses` nhóm ② — tổng Total Pay quy VNĐ theo kỳ.
 //   · `/treasury/fund` widget P&L — Ads Cost trong công thức Lãi/Lỗ.
 // Tách ra là chắc chắn có hai cách tính rồi lệch nhau (RULE-3 · LUẬT MẸ).
+//
+// 🟥🟥 FIX-1 (17/08 · MASTER bắt · E20) — `BillingSnapshot.paymentsTotalUsd`
+// là LUỸ KẾ TRỌN ĐỜI, không phải số của tháng. `paymentsUsdInMonth` là hàm
+// thuần MỚI ép ngữ nghĩa đúng: **hiệu hai mốc luỹ kế per CID** (khuôn
+// `pickPrevPaymentsBaseline` · `sumPeriodDiff`). Bug trước FIX: orchestrator
+// lấy snapshot mới nhất trong tháng làm `paymentsUsd` ⇒ SUM chéo tháng
+// = nhân luỹ kế lên số tháng (họ ca gốc `project_campaign_daily_metric_is_snapshot`).
+// CẤM fallback sang `totalSpendAmountUsd` (trộn hệ · §N6 · đối xứng K8a).
+
+import { pickLatestBefore } from '../analytics/pick-prev.mjs';
 
 /**
  * Chuẩn hoá một hàng, trả `null` nếu không tính được (thiếu paymentsUsd hữu hạn).
@@ -134,6 +144,48 @@ export function sumAdsCostForPeriod(rows, months, rateGetter) {
     unclassifiedAccountIds: [...unclassifiedIds],
     rowsEnriched,
   };
+}
+
+/**
+ * Biên tháng UTC — start = 00:00 ngày 1, end = 00:00 ngày 1 tháng SAU (exclusive).
+ * Dùng với `pickLatestBefore` (t <= from): snapshot cuối tháng T lúc 23:59
+ * pass `<= start(T+1)` ⇒ inclusive; snapshot cuối tháng T-1 pass `<= start(T)`.
+ * @param {string} monthKey "YYYY-MM"
+ * @returns {{ start: Date, end: Date }}
+ */
+function monthBounds(monthKey) {
+  const [y, m] = monthKey.split('-').map(Number);
+  const start = new Date(Date.UTC(y, m - 1, 1, 0, 0, 0));
+  const end = new Date(Date.UTC(y, m, 1, 0, 0, 0));      // đầu tháng SAU (exclusive)
+  return { start, end };
+}
+
+/**
+ * K5b · FIX-1 · Tiền trả TRONG một tháng per CID = HIỆU HAI MỐC LUỸ KẾ.
+ * paymentsUsd(month) = latest(<= end)_paymentsTotalUsd − latest(<= start)_paymentsTotalUsd.
+ *
+ * Khuôn nhất quán với `pickPrevPaymentsBaseline` (period-diff.ts:126) và
+ * `sumPeriodDiff` (period-diff.ts:81) — cả hai đều dùng `pickLatestBefore`
+ * để chọn mốc, và clamp âm về 0 (refund/adjustment). CẤM fallback sang
+ * `totalSpendAmountUsd` — trộn hệ · §N6.
+ *
+ * Không có snapshot trước `start` ⇒ baseline = 0 (khuôn `?? 0`, D79 chấp
+ * nhận mất lịch sử · chưa golive).
+ * Không có snapshot trước `end` (chưa từng sync) ⇒ current = 0 ⇒ diff = 0.
+ * Luỹ kế đứng yên giữa hai mốc ⇒ diff = 0 (KHÔNG ra lại toàn bộ luỹ kế).
+ *
+ * @param {ReadonlyArray<{ capturedAt: Date, paymentsTotalUsd: number | null }>} snapshots
+ * @param {string} monthKey "YYYY-MM"
+ * @returns {number}
+ */
+export function paymentsUsdInMonth(snapshots, monthKey) {
+  const { start, end } = monthBounds(monthKey);
+  const currLifetime = pickLatestBefore(snapshots, end, (s) => s.paymentsTotalUsd);
+  const prevLifetime = pickLatestBefore(snapshots, start, (s) => s.paymentsTotalUsd);
+  const curr = currLifetime ?? 0;
+  const prev = prevLifetime ?? 0;
+  const diff = curr - prev;
+  return diff > 0 ? diff : 0;   // clamp âm về 0 (khuôn sumPeriodDiff)
 }
 
 /**

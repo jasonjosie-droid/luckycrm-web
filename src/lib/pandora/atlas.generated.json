@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-17T15:06:57+07:00",
-  "gitSha": "9cb4724",
+  "generatedAt": "2026-08-17T20:13:01+07:00",
+  "gitSha": "c5b08ac",
   "counts": {
     "pages": 74,
     "apiRoutes": 191,
@@ -3571,8 +3571,8 @@
     },
     {
       "path": "src/lib/treasury/rate.ts",
-      "loc": 336,
-      "hash": "2a64a75d"
+      "loc": 343,
+      "hash": "408b0e75"
     },
     {
       "path": "src/lib/treasury/repo.ts",

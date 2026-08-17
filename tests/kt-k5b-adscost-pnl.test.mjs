@@ -64,6 +64,7 @@ import { fileURLToPath } from 'node:url';
 import {
   sumAdsCostForPeriod,
   monthsInRangeInclusive,
+  paymentsUsdInMonth,
 } from '../src/lib/treasury/ads-cost-period.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -246,18 +247,35 @@ const RATE_TS_ADS_SCOPE = rateTsSrc.split(/export async function adsCostForPerio
 assert(!BONUS_TOKENS.test(RATE_TS_ADS_SCOPE), '(c) rate.ts scope adsCostForPeriod: 0 token bonus');
 assert(!NETCOST_TOKENS.test(RATE_TS_ADS_SCOPE), '(c) rate.ts scope adsCostForPeriod: 0 token netCost/totalAds');
 
-// ─── (d) period-diff.ts 0 DELTA (GỐC RỄ) ─────────────────────────────────
-console.log('\n▪ (d) period-diff.ts GỐC RỄ · chỉ import, 0 dòng K5b');
+// ─── (d) period-diff.ts 0 DELTA (GỐC RỄ) + DÙNG LẠI pickLatestBefore ─────
+console.log('\n▪ (d) period-diff.ts GỐC RỄ · pick-prev.mjs được TÁI SỬ DỤNG (không tự chọn mốc)');
 
-// Kiểm bất biến bằng: (i) 3 export cũ vẫn tồn tại tại HEAD (K10 shipped baseline);
-// (ii) không có sentinel mới thêm ở K5b (grep chuỗi "K5b" trong file này).
-assert(/export\s+function\s+sumPeriodDiff\b/.test(periodDiffRaw), '(d) period-diff.ts vẫn export sumPeriodDiff');
-assert(/export\s+function\s+pickPrevPaymentsBaseline\b/.test(periodDiffRaw), '(d) period-diff.ts vẫn export pickPrevPaymentsBaseline');
-assert(/export\s+function\s+pickPrevNetCostBaseline\b/.test(periodDiffRaw), '(d) period-diff.ts vẫn export pickPrevNetCostBaseline');
-assert(!/\bK5b\b/.test(periodDiffRaw), '(d) period-diff.ts KHÔNG có sentinel "K5b" nào (0 delta)');
-// Đọc là DƯƠNG: adsCostForPeriod KHÔNG import period-diff.ts.
-assert(!/from\s+['"]@\/lib\/analytics\/period-diff['"]|from\s+['"]\.\.\/analytics\/period-diff/.test(rateTsSrc),
-  '(d) rate.ts KHÔNG import period-diff.ts (không dùng, không đụng)');
+// (d.1) 3 export cũ vẫn tồn tại + 0 sentinel K5b (bảo vệ GỐC RỄ · E15 hành vi).
+assert(/export\s+function\s+sumPeriodDiff\b/.test(periodDiffRaw), '(d.1) period-diff.ts vẫn export sumPeriodDiff');
+assert(/export\s+function\s+pickPrevPaymentsBaseline\b/.test(periodDiffRaw), '(d.1) period-diff.ts vẫn export pickPrevPaymentsBaseline');
+assert(/export\s+function\s+pickPrevNetCostBaseline\b/.test(periodDiffRaw), '(d.1) period-diff.ts vẫn export pickPrevNetCostBaseline');
+assert(!/\bK5b\b/.test(periodDiffRaw), '(d.1) period-diff.ts KHÔNG có sentinel "K5b" nào (0 delta)');
+
+// (d.2) FIX-1 · POSITIVE — ads-cost-period.mjs PHẢI IMPORT pickLatestBefore
+// từ pick-prev.mjs (khuôn tương đương pickPrevPaymentsBaseline). "0 delta"
+// KHÔNG chứng minh "có dùng" — cần assertion có tham chiếu THẬT (E20).
+const PICK_LATEST_IMPORT_RE = /import\s*\{[^}]*\bpickLatestBefore\b[^}]*\}\s*from\s*['"]\.\.\/analytics\/pick-prev\.mjs['"]/;
+assert(PICK_LATEST_IMPORT_RE.test(adsMjsRaw),
+  '(d.2 · POSITIVE) ads-cost-period.mjs IMPORT pickLatestBefore từ ../analytics/pick-prev.mjs (dùng lại tầng đã có)');
+
+// (d.3) FIX-1 · POSITIVE — rate.ts orchestrator PHẢI gọi paymentsUsdInMonth
+// (không tự đọc snapshot mới nhất trong tháng làm số của tháng).
+assert(/\bpaymentsUsdInMonth\b/.test(rateTsRaw),
+  '(d.3 · POSITIVE) rate.ts có tham chiếu paymentsUsdInMonth (delta-per-month, không lấy thẳng snapshot)');
+assert(/import\s*\{[^}]*\bpaymentsUsdInMonth\b[^}]*\}\s*from\s*['"]\.\/ads-cost-period\.mjs['"]/.test(rateTsRaw),
+  '(d.3 · POSITIVE) rate.ts IMPORT paymentsUsdInMonth từ ./ads-cost-period.mjs (một nguồn)');
+
+// (d.4) NEGATIVE — orchestrator KHÔNG được lại gán trực tiếp
+// `paymentsUsd: (snapshot).paymentsTotalUsd` (bug trước FIX). Regex bắt cả
+// biến thể `Number(s.paymentsTotalUsd)` gán vào paymentsUsd key.
+const RAW_ASSIGN_RE = /paymentsUsd\s*:\s*(?:Number\()?[a-zA-Z_$]+\.paymentsTotalUsd/;
+assert(!RAW_ASSIGN_RE.test(rateTsSrc),
+  '(d.4 · NEGATIVE) rate.ts KHÔNG gán trực tiếp `paymentsUsd: s.paymentsTotalUsd` (bug LUỸ KẾ)');
 
 // ─── (e) EXCLUDE_FROM_FUND · Total Bonus 0 vế P&L ────────────────────────
 console.log('\n▪ (e) fund/page.tsx: P&L tôn trọng excludeFromFund · Total Bonus 0 vế');
@@ -416,6 +434,81 @@ assert(/\/treasury\/fund/.test(expensesPageSrc),
   const r = sumAdsCostForPeriod(rows, ['2026-06'], () => null);
   const miss = r.rowsEnriched.find((x) => x.status === 'missing-rate');
   assert(miss && miss.vnd === null, '(k) rowsEnriched missing-rate.vnd === null (không phải 0)');
+}
+
+// ─── (l) HÀNH VI CUMSUM · paymentsUsdInMonth trên hình dạng snapshot THẬT ─
+//
+// FIX-1 · E20 (mới) — test hành vi PHẢI mang ngữ nghĩa THẬT của nguồn
+// (`paymentsTotalUsd` LUỸ KẾ). Ca ĐỈNH kiểm chốt: luỹ kế đứng yên ⇒ tháng
+// sau = 0 (không ra lại toàn bộ luỹ kế · bug "SUM chéo tháng nhân số tháng").
+console.log('\n▪ (l) HÀNH VI CUMSUM · paymentsUsdInMonth (E20 — hình dạng snapshot thật)');
+
+const D = (iso) => new Date(iso);
+
+// l1 · Luỹ kế ĐỨNG YÊN 2 tháng ⇒ tháng sau = 0 (ca ĐỈNH của FIX-1).
+{
+  const snaps = [
+    { capturedAt: D('2026-06-30T22:00:00Z'), paymentsTotalUsd: 5000 },   // cuối T6
+    { capturedAt: D('2026-07-15T10:00:00Z'), paymentsTotalUsd: 5000 },   // giữa T7, không đổi
+    { capturedAt: D('2026-07-31T22:00:00Z'), paymentsTotalUsd: 5000 },   // cuối T7, vẫn 5000
+  ];
+  const july = paymentsUsdInMonth(snaps, '2026-07');
+  assert(july === 0, `(l1) luỹ kế đứng yên T6→T7 ⇒ T7 = 0 (đo ${july})`);
+  const june = paymentsUsdInMonth(snaps, '2026-06');
+  assert(june === 5000, `(l1) tháng đầu tiên có sync ⇒ full luỹ kế 5000 (đo ${june})`);
+}
+
+// l2 · Luỹ kế TĂNG DẦN 3 tháng ⇒ mỗi tháng ra ĐÚNG phần tăng;
+// tổng kỳ = tăng TRỌN kỳ, KHÔNG = tổng ba luỹ kế.
+{
+  const snaps = [
+    { capturedAt: D('2026-05-31T22:00:00Z'), paymentsTotalUsd: 1000 },
+    { capturedAt: D('2026-06-30T22:00:00Z'), paymentsTotalUsd: 3000 },   // +2000
+    { capturedAt: D('2026-07-31T22:00:00Z'), paymentsTotalUsd: 5000 },   // +2000
+    { capturedAt: D('2026-08-31T22:00:00Z'), paymentsTotalUsd: 8000 },   // +3000
+  ];
+  const jun = paymentsUsdInMonth(snaps, '2026-06');
+  const jul = paymentsUsdInMonth(snaps, '2026-07');
+  const aug = paymentsUsdInMonth(snaps, '2026-08');
+  assert(jun === 2000 && jul === 2000 && aug === 3000,
+    `(l2) delta per-month đúng phần tăng · T6=2000 T7=2000 T8=3000 (đo ${jun} ${jul} ${aug})`);
+  const kySum = jun + jul + aug;
+  const wrongCumSum = 3000 + 5000 + 8000;    // BUG cũ: cộng ba luỹ kế = 16000
+  assert(kySum === 7000, `(l2) tổng kỳ = tăng trọn kỳ = 7000 (đo ${kySum}) — KHÔNG = ${wrongCumSum} (bug SUM chéo)`);
+}
+
+// l3 · KHÔNG có snapshot trước kỳ ⇒ baseline = 0 (khuôn pickPrevPaymentsBaseline).
+{
+  const snaps = [
+    { capturedAt: D('2026-07-15T10:00:00Z'), paymentsTotalUsd: 4500 },
+    { capturedAt: D('2026-07-31T22:00:00Z'), paymentsTotalUsd: 6000 },
+  ];
+  const jul = paymentsUsdInMonth(snaps, '2026-07');
+  assert(jul === 6000, `(l3) không có snapshot trước T7 ⇒ baseline=0, T7 = full luỹ kế cuối tháng = 6000 (đo ${jul})`);
+  assert(Number.isFinite(jul) && jul >= 0, '(l3) không âm, không NaN');
+}
+
+// l4 · Snapshot cuối kỳ NULL ⇒ pick snapshot có value trước đó · giữ ngữ nghĩa.
+{
+  const snaps = [
+    { capturedAt: D('2026-07-01T10:00:00Z'), paymentsTotalUsd: 100 },
+    { capturedAt: D('2026-07-20T10:00:00Z'), paymentsTotalUsd: null },   // sync lỗi
+    { capturedAt: D('2026-07-31T22:00:00Z'), paymentsTotalUsd: 250 },
+  ];
+  const jul = paymentsUsdInMonth(snaps, '2026-07');
+  // start T7: snapshot có value trước 2026-07-01 = không có ⇒ prev = 0
+  // end T8 (start T8 = 2026-08-01): snapshot mới nhất có value = 250
+  assert(jul === 250, `(l4) NULL bị bỏ qua đúng cách; T7 = 250 (đo ${jul})`);
+}
+
+// l5 · Refund/adjustment (curr < prev) ⇒ clamp về 0, không âm (khuôn sumPeriodDiff).
+{
+  const snaps = [
+    { capturedAt: D('2026-06-30T22:00:00Z'), paymentsTotalUsd: 5000 },
+    { capturedAt: D('2026-07-31T22:00:00Z'), paymentsTotalUsd: 4700 },   // refund 300
+  ];
+  const jul = paymentsUsdInMonth(snaps, '2026-07');
+  assert(jul === 0, `(l5) refund (curr < prev) clamp về 0 (đo ${jul})`);
 }
 
 // ─── HELPER · monthsInRangeInclusive ─────────────────────────────────────

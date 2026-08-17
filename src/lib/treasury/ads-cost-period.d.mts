@@ -53,3 +53,11 @@ export declare function monthsInRangeInclusive(
   fromISO: string,
   toISO: string,
 ): string[];
+
+// K5b · FIX-1 · Tiền trả TRONG một tháng per CID = hiệu hai mốc luỹ kế
+// (`paymentsTotalUsd` là LUỸ KẾ TRỌN ĐỜI, không phải số của tháng).
+// Khuôn `pickPrevPaymentsBaseline` · `sumPeriodDiff`. Clamp âm về 0.
+export declare function paymentsUsdInMonth(
+  snapshots: ReadonlyArray<{ capturedAt: Date; paymentsTotalUsd: number | null }>,
+  monthKey: string,
+): number;
