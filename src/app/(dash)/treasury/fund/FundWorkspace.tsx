@@ -24,7 +24,7 @@ import HoldingsPanel from './_components/HoldingsPanel';
 import ProfitSplitPanel, { type ProfitSplitRow } from './_components/ProfitSplitPanel';
 import ContributionLedger, { type ContributionRow, type FounderOption } from './_client/ContributionLedger';
 import WithdrawalLedger, { type WithdrawalRow } from './_client/WithdrawalLedger';
-import ExpenseLedger, { type ExpenseRow } from './_client/ExpenseLedger';
+import ExpenseLedger, { type ExpenseRow } from '@/components/treasury/ledger/ExpenseLedger';
 
 // K3a-v2 · 5 vế đợt nạp — giữ hình dạng cũ cho Tầng 3
 type Topup = {

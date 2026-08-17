@@ -13,6 +13,7 @@ import { requireSession, type Role } from '@/lib/auth';
 import { evaluateWsRole, requireTreasuryWrite } from '@/lib/rbac-gate';
 import { recordRoleEscalation } from '@/lib/access-alert';
 import { fundRepo, expenseRepo, topupRepo, profitSplitRepo, cashFlowSummary, computeRateMatrix } from '@/lib/treasury';
+import { loadExpenseInputs } from '@/lib/treasury/expense-inputs';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { prisma } from '@/lib/db';
 import FundWorkspace from './FundWorkspace';
@@ -68,19 +69,16 @@ export default async function FundPage() {
   const canManageContrib = session.isSystem || (founderMembership?.role === 'FOUNDER');
 
   const ws = await scopeWorkspaceId(session);
-  const founders = writeWsId != null
-    ? await prisma.membership.findMany({
-        where: { workspaceId: writeWsId, role: 'FOUNDER' },
-        include: { user: { select: { id: true, name: true, email: true } } },
-        orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
-      })
-    : [];
-  const founderOptions = founders.map((m) => ({ id: m.user.id, name: m.user.name, email: m.user.email }));
+
+  // K5a · V4 · MỘT nguồn cho hai truy vấn dùng chung ở hai trang có ExpenseLedger.
+  // Danh mục EXPENSE_CATEGORY + FOUNDER options khai ở `@/lib/treasury/expense-inputs`,
+  // `/expenses` cùng import — chép where sang trang thứ hai = lệch nhau khi ai sửa.
+  const inputsP = loadExpenseInputs(ws, writeWsId);
 
   // K4c · V4 · TÁCH TRUY VẤN: withdrawals (Rút quỹ) ↔ expenses (khác) — một dòng
   // Expense xuất hiện ở đúng MỘT tab. Vế "Đã rút" trong HoldingsPanel giữ nguyên
   // bộ lọc category='Rút quỹ' (bất biến K4b · guard (k)).
-  const [contributions, topups, withdrawals, expenses, summary, rateMatrix, profitSplits, currencies, accountTypes, expenseCategories, affiliateOffers] = await Promise.all([
+  const [contributions, topups, withdrawals, expenses, summary, rateMatrix, profitSplits, currencies, accountTypes, inputs, affiliateOffers] = await Promise.all([
     fundRepo.list({ workspaceId: ws }),
     topupRepo.list({ workspaceId: ws }),
     expenseRepo.list({ category: 'Rút quỹ', workspaceId: ws }),
@@ -100,13 +98,7 @@ export default async function FundPage() {
       select: { value: true },
       orderBy: { order: 'asc' },
     }),
-    // K4c · D118 ruling: danh mục khoản chi ĐỌC từ Taxonomy (K7a-v2 nạp seed).
-    // CẤM hằng danh sách trong code (V6c · guard (m)).
-    prisma.taxonomy.findMany({
-      where: { kind: 'EXPENSE_CATEGORY', active: true, OR: [{ workspaceId: null }, ...(ws != null ? [{ workspaceId: ws }] : [])] },
-      select: { value: true },
-      orderBy: { order: 'asc' },
-    }),
+    inputsP,
     prisma.affiliateOffer.findMany({
       where: { ...(ws != null ? { workspaceId: ws } : {}) },
       select: { id: true, offerName: true },
@@ -114,6 +106,8 @@ export default async function FundPage() {
       take: 500,
     }),
   ]);
+  const founderOptions = inputs.founderOptions;
+  const expenseCategories = inputs.categories;
 
   const serialize = (rows: unknown[]) =>
     JSON.parse(JSON.stringify(rows, (_k, v) => (typeof v === 'bigint' ? String(v) : v)));
@@ -129,7 +123,7 @@ export default async function FundPage() {
       initialProfitSplits={serialize(profitSplits)}
       currencies={currencies}
       accountTypes={accountTypes.map((t) => t.value)}
-      expenseCategories={expenseCategories.map((t) => t.value)}
+      expenseCategories={expenseCategories}
       affiliateOffers={affiliateOffers}
       founders={founderOptions}
       canWrite={canWrite}

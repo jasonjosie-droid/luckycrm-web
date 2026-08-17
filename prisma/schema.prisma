@@ -1576,6 +1576,11 @@ model Expense {
   paidByUserId       Int?
   // K4c · D117(a) · tick = tính Quỹ Giữ suy ra (KHÔNG đẻ FundContribution).
   isPersonalAdvance  Boolean         @default(false)
+  // K5a · D30b · D117(c) · true ⇒ KHÔNG trừ vào lãi/lỗ quỹ chung. CHỈ cho ĐẦU
+  // TƯ TÀI SẢN (PC · cộng đồng…). Lương KHÔNG được tick (server chốt tại
+  // POST /api/treasury/expense · D30b). Cờ VUÔNG GÓC với isPersonalAdvance —
+  // hai cờ độc lập bật/tắt. CẤM gộp vào một biểu thức điều kiện.
+  excludeFromFund    Boolean         @default(false)
   affiliateOfferId   Int? // optional link nếu chi phí thuộc 1 project
   affiliateOffer     AffiliateOffer? @relation(fields: [affiliateOfferId], references: [id])
   note               String?
@@ -1587,6 +1592,7 @@ model Expense {
   @@index([category])
   @@index([affiliateOfferId])
   @@index([workspaceId, isPersonalAdvance])
+  @@index([workspaceId, excludeFromFund])
 }
 
 // K3a-v2 · 5 vế đợt nạp (SHEET_ANALYSIS §1 + D86 + D88 + D89):

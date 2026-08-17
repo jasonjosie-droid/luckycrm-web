@@ -90,7 +90,14 @@ console.log('\n▶ K4c · Chi từ tiền cá nhân = góp quỹ · guard khối
   }
 }
 
-// ── (b) ÂM · hai cờ vuông góc — K4c không thêm excludeFromFund ─────────────
+// ── (b) ÂM · hai cờ vuông góc — schema có cả hai · CẤM gộp biểu thức ─────
+// K5a · D125 (2026-08-17) · K5a đã THÊM excludeFromFund vào schema (đã có
+// trong scope K5a). Trước đó K4c ràng buộc "chưa được thêm" là để tách khối;
+// sau khi K5a bàn giao, ràng buộc chuyển thành: HAI cờ vuông góc PHẢI cùng
+// tồn tại trong schema · KHÔNG được gộp vào một biểu thức boolean.
+// Regex "trong 80 ký tự" từng cho false positive (property object literal,
+// state declaration liền nhau). Xiết còn: chỉ ĐỎ khi có toán tử &&/||/?
+// giữa hai token (guard kt-k5a-expense-home đã dùng khuôn này — copy chung).
 {
   const schemaSrc = READ('prisma/schema.prisma');
   const expenseBlock = schemaSrc.match(/model Expense \{[\s\S]*?\n\}/);
@@ -99,21 +106,22 @@ console.log('\n▶ K4c · Chi từ tiền cá nhân = góp quỹ · guard khối
   } else {
     const body = expenseBlock[0];
     if (!/isPersonalAdvance/.test(body)) badLog('(b) schema Expense thiếu isPersonalAdvance');
-    else if (/excludeFromFund/.test(body)) badLog('(b) K4c KHÔNG được thêm excludeFromFund (K5)');
-    else okLog('(b) schema Expense có isPersonalAdvance · KHÔNG có excludeFromFund');
+    else if (!/excludeFromFund/.test(body)) badLog('(b) schema Expense thiếu excludeFromFund (K5a đã thêm)');
+    else okLog('(b) schema Expense có cả isPersonalAdvance và excludeFromFund (K4c + K5a · vuông góc)');
   }
-  // ÂM · hai cờ không xuất hiện trong CÙNG một biểu thức điều kiện ở src/.
+  // ÂM · hai cờ không xuất hiện trong CÙNG một biểu thức boolean/ternary.
   const files = walkFiles('src', (p) => /\.(ts|tsx|mjs)$/.test(p));
+  const MIX_A = /isPersonalAdvance\s*(?:&&|\|\||\?)\s*[!(\w\s.]{0,20}excludeFromFund/;
+  const MIX_B = /excludeFromFund\s*(?:&&|\|\||\?)\s*[!(\w\s.]{0,20}isPersonalAdvance/;
   let conflict = 0;
   for (const f of files) {
     const src = stripComments(readFileSync(f, 'utf8'));
-    // regex tìm hai cờ cách nhau ≤80 ký tự trong cùng dòng (biểu thức bool ngắn).
-    if (/isPersonalAdvance[\s\S]{0,80}excludeFromFund|excludeFromFund[\s\S]{0,80}isPersonalAdvance/.test(src)) {
+    if (MIX_A.test(src) || MIX_B.test(src)) {
       conflict++;
-      badLog(`(b) hai cờ vuông góc gộp trong biểu thức · ${f.replace(CWD, '.')}`);
+      badLog(`(b) hai cờ vuông góc gộp qua &&/||/? · ${f.replace(CWD, '.')}`);
     }
   }
-  if (conflict === 0) okLog('(b) 0 biểu thức gộp isPersonalAdvance với excludeFromFund');
+  if (conflict === 0) okLog('(b) 0 biểu thức boolean/ternary gộp isPersonalAdvance với excludeFromFund');
 }
 
 // ── (c) Server bắt buộc paidByUserId + FOUNDER+ khi isPersonalAdvance=true ──
@@ -136,7 +144,7 @@ console.log('\n▶ K4c · Chi từ tiền cá nhân = góp quỹ · guard khối
 
 // ── (d) Tab Chi phí DÙNG LẠI LedgerRowInput · ÂM: 0 ledger thứ hai · 0 confirm( ──
 {
-  const expSrc = READ('src/app/(dash)/treasury/fund/_client/ExpenseLedger.tsx');
+  const expSrc = READ('src/components/treasury/ledger/ExpenseLedger.tsx');
   if (!/from ['"]\.\/LedgerRowInput['"]/.test(expSrc)) {
     badLog('(d) ExpenseLedger không import LedgerRowInput K4b');
   } else {
@@ -158,12 +166,19 @@ console.log('\n▶ K4c · Chi từ tiền cá nhân = góp quỹ · guard khối
 }
 
 // ── (e) Danh mục đọc Taxonomy EXPENSE_CATEGORY · ÂM: 0 hằng danh sách trong src/ ──
+// K5a · D125 (2026-08-17) · truy vấn EXPENSE_CATEGORY DỜI vào loader chung
+// `src/lib/treasury/expense-inputs.ts` (RULE-3 · 2 trang cùng dùng). Fund
+// page.tsx nay IMPORT loader, không khai lại `where`. Guard đọc TỪ NGUỒN
+// CHUNG — vẫn kiểm bản chất "danh mục đọc Taxonomy, không hằng".
 {
-  const pageSrc = READ('src/app/(dash)/treasury/fund/page.tsx');
-  if (!/kind:\s*['"]EXPENSE_CATEGORY['"]/.test(pageSrc)) {
-    badLog('(e) page.tsx chưa nạp Taxonomy EXPENSE_CATEGORY cho tab Chi phí');
+  const loaderSrc = READ('src/lib/treasury/expense-inputs.ts');
+  const fundPageSrc = READ('src/app/(dash)/treasury/fund/page.tsx');
+  if (!/kind:\s*['"]EXPENSE_CATEGORY['"]/.test(loaderSrc)) {
+    badLog('(e) loader expense-inputs.ts chưa nạp Taxonomy EXPENSE_CATEGORY');
+  } else if (!/loadExpenseInputs/.test(fundPageSrc)) {
+    badLog('(e) fund/page.tsx chưa import loadExpenseInputs (K5a · V4)');
   } else {
-    okLog('(e) page.tsx nạp Taxonomy EXPENSE_CATEGORY');
+    okLog('(e) loader nạp Taxonomy EXPENSE_CATEGORY · fund page.tsx cùng import (K5a · V4)');
   }
   // ÂM · 0 hằng EXPENSE_CATEGORIES trong src/ (V6c). Strip comments để không đỏ
   // vì mention trong header giải thích (V6c ruling giải thích lý do xoá).
@@ -195,7 +210,7 @@ console.log('\n▶ K4c · Chi từ tiền cá nhân = góp quỹ · guard khối
     // Đây là những chỗ có thể ghi ra body của POST /api/treasury/expense.
     const uiFiles = [
       'src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx',
-      'src/app/(dash)/treasury/fund/_client/ExpenseLedger.tsx',
+      'src/components/treasury/ledger/ExpenseLedger.tsx',
     ];
     // Tìm những field mà UI THẬT SỰ gửi trong body JSON.
     const uiSent = new Set();
@@ -263,7 +278,7 @@ console.log('\n▶ K4c · Chi từ tiền cá nhân = góp quỹ · guard khối
   // WithdrawalLedger + ExpenseLedger là 2 đường ghi mới cho expense — cả 2 phải gửi paidByUserId.
   const files = [
     'src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx',
-    'src/app/(dash)/treasury/fund/_client/ExpenseLedger.tsx',
+    'src/components/treasury/ledger/ExpenseLedger.tsx',
   ];
   for (const f of files) {
     const src = readFileSync(R(f), 'utf8');

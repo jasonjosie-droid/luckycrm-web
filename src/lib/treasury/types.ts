@@ -48,6 +48,11 @@ export type ExpenseInput = {
   paidByUserId?: number | null;
   // K4c · D117(a) · true ⇒ Quỹ Giữ SUY RA cộng khoản này (không đẻ FundContribution).
   isPersonalAdvance?: boolean;
+  // K5a · D30b · D117(c) · true ⇒ KHÔNG trừ vào lãi/lỗ quỹ chung — CHỈ cho đầu
+  // tư tài sản (PC · cộng đồng). Lương KHÔNG được tick (D30b: sheet xếp lương
+  // vào "không trừ quỹ" là ghi tạm, đã bị D30b đảo). Cờ VUÔNG GÓC với
+  // isPersonalAdvance — hai cờ độc lập bật/tắt. CẤM gộp vào một biểu thức.
+  excludeFromFund?: boolean;
   affiliateOfferId?: number | null;
   note?: string | null;
   workspaceId?: number | null;

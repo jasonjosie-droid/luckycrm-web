@@ -380,6 +380,18 @@
   font-size: 11px;
   font-weight: 500;
 }
+/* K5a · D30b · badge "loại khỏi quỹ" — cùng gia đình với advance nhưng tông
+   khác để mắt phân biệt hai cờ vuông góc (D117c). */
+.th-badge-exclude {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--m11-muted-2) 15%, var(--m11-panel-alt));
+  color: var(--m11-muted-2);
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px dashed var(--m11-border-soft);
+}
 .th-ledger-help {
   padding: 8px 12px;
   background: var(--m11-panel-alt);

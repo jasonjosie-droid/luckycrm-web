@@ -80,13 +80,24 @@ console.log('\n▶ K4 · FUND v2 · guard khối (6 nhóm) + test hành vi');
 }
 
 // ── (b) page.tsx đọc Membership.role='FOUNDER'; ÂM: KHÔNG đọc User.role ─────
+// K5a · D125 · V4 (2026-08-17) · truy vấn `Membership.role='FOUNDER'` cho ô
+// chọn "Người Góp" DỜI vào loader chung `src/lib/treasury/expense-inputs.ts`
+// (RULE-3 · 2 trang cùng dùng). Guard đọc TỪ NGUỒN CHUNG — bản chất bất
+// biến "Ô chọn Người Góp đọc Membership.role='FOUNDER'" GIỮ NGUYÊN, chỉ đổi
+// vị trí source-of-truth.
 {
   const page = READ('src/app/(dash)/treasury/fund/page.tsx');
-  // DƯƠNG: có `prisma.membership.findMany` với `role: 'FOUNDER'`
-  if (!/prisma\.membership\.findMany\([\s\S]*?role:\s*['"]FOUNDER['"]/m.test(page)) {
-    badLog("(b1) page.tsx phải query `prisma.membership.findMany({ role: 'FOUNDER' })` để nạp founders");
+  const loader = READ('src/lib/treasury/expense-inputs.ts');
+  // DƯƠNG: loader có `prisma.membership.findMany` với `role: 'FOUNDER'`,
+  // và page.tsx IMPORT loader (thay vì chép lại where).
+  const loaderQueriesFounder = /prisma\.membership\.findMany\([\s\S]*?role:\s*['"]FOUNDER['"]/m.test(loader);
+  const pageImportsLoader = /loadExpenseInputs/.test(page);
+  if (!loaderQueriesFounder) {
+    badLog("(b1) loader expense-inputs.ts phải query `prisma.membership.findMany({ role: 'FOUNDER' })` để nạp founders");
+  } else if (!pageImportsLoader) {
+    badLog("(b1) fund/page.tsx phải IMPORT loadExpenseInputs (K5a · V4 · RULE-3)");
   } else {
-    okLog("(b1) page.tsx query Membership.role='FOUNDER' cho dropdown");
+    okLog("(b1) loader query Membership.role='FOUNDER' cho dropdown · page IMPORT loader");
   }
   // ÂM: KHÔNG dùng `user.role` (chỉ được đọc `user: { select: ... }` trong include, không so role của User)
   // Neo: chuỗi `user.role` (kèm dấu `.`) không xuất hiện ở page.tsx.

@@ -14,7 +14,7 @@
 // Hàng tổng ĐẶT TRÊN dữ liệu (V3 · D115a①).
 
 import { useMemo, useRef, useState } from 'react';
-import { LedgerRowInputTr, useInRowDeleteConfirm } from './LedgerRowInput';
+import { LedgerRowInputTr, useInRowDeleteConfirm } from '@/components/treasury/ledger/LedgerRowInput';
 
 export type FounderOption = { id: number; name: string; email: string };
 

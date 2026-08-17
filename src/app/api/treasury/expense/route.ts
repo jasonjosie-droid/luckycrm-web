@@ -49,6 +49,13 @@ export async function POST(req: Request) {
   // K4c · D117 · SOFT FK paidByUserId (khuôn D114 · fund route).
   const paidByUserId = body.paidByUserId != null ? Number(body.paidByUserId) : null;
   const isPersonalAdvance = Boolean(body.isPersonalAdvance);
+  // K5a · D30b · D117(c) · cờ VUÔNG GÓC — server đọc RIÊNG, CẤM gộp vào biểu thức
+  // cùng isPersonalAdvance (một khoản ứng cá nhân có thể đồng thời là đầu tư tài sản).
+  const excludeFromFund = Boolean(body.excludeFromFund);
+  // D30b · Lương KHÔNG được loại trừ (server chốt — client đỡ ma sát).
+  if (excludeFromFund && String(body.category).trim().toLowerCase() === 'lương') {
+    return NextResponse.json({ ok: false, error: 'Lương KHÔNG được loại trừ khỏi quỹ (D30b)' }, { status: 400 });
+  }
   const writeWsId = await writeWorkspaceId(session);
   if (isPersonalAdvance) {
     // D117(a) · tick ⇒ khoản này SUY vào Quỹ Giữ của paidByUserId. Bắt buộc có id.
@@ -78,6 +85,7 @@ export async function POST(req: Request) {
     paidBy: String(body.paidBy),
     paidByUserId,
     isPersonalAdvance,
+    excludeFromFund,
     affiliateOfferId: body.affiliateOfferId ? Number(body.affiliateOfferId) : null,
     note: body.note ? String(body.note) : null,
     workspaceId: writeWsId,

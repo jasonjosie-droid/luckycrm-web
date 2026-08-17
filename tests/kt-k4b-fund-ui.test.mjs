@@ -48,6 +48,10 @@ const EXISTS = (p) => existsSync(R(p));
 console.log('\n▶ K4b · FUND UI/UX · guard khối (8 nhóm) + test hành vi');
 
 // Danh sách file client K4b — đường dẫn tuyệt đối trong test khi cần loop.
+// K5a · D119 (2026-08-17) · LedgerRowInput + ExpenseLedger CHUYỂN sang
+// `src/components/treasury/ledger/` để hai lối vào (`/treasury/fund` +
+// `/expenses`) cùng dùng (LUẬT MẸ). Danh sách này neo cả nguồn CHUNG để
+// guard (g) đọc được setter setExcludeFromFund/setIsPersonalAdvance ở đó.
 const FUND_CLIENT_FILES = [
   'src/app/(dash)/treasury/fund/FundWorkspace.tsx',
   'src/app/(dash)/treasury/fund/page.tsx',
@@ -58,9 +62,11 @@ const FUND_CLIENT_FILES = [
   'src/app/(dash)/treasury/fund/_components/TopupFormModal.tsx',
   'src/app/(dash)/treasury/fund/_client/useCollapsedTiers.ts',
   'src/app/(dash)/treasury/fund/_client/TierAccordion.tsx',
-  'src/app/(dash)/treasury/fund/_client/LedgerRowInput.tsx',
   'src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx',
   'src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx',
+  // K5a · D119 · nguồn chung dùng chung giữa /treasury/fund và /expenses.
+  'src/components/treasury/ledger/LedgerRowInput.tsx',
+  'src/components/treasury/ledger/ExpenseLedger.tsx',
 ];
 
 function stripComments(src) {

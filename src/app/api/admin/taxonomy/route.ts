@@ -14,6 +14,7 @@ import {
   parentKindOf,
   refConfigOf,
   childKindsOf,
+  byValueCascadeOf,
   decideCreate,
   decideRenameValue,
   decideDelete,
@@ -177,10 +178,26 @@ export async function PATCH(req: Request) {
   if (body?.order != null) data.order = Number(body.order);
   if (body?.active != null) data.active = Boolean(body.active);
 
-  // Cascade tên cha → con trong CÙNG $transaction — nửa chừng = mồ côi.
+  // K5a · D125a · Cascade trong CÙNG `$transaction` — nửa chừng = mồ côi.
+  // Hai vế độc lập, đọc từ decision (không đoán ở route — RULE-3):
+  //   · cascadeChild   → Taxonomy con dùng value cũ làm parentValue.
+  //   · cascadeByValue → cột value trên model ngoài (VD Expense.category),
+  //                      OPT-IN từng entry ở REFERENCED_BY.
+  //
+  // Ràng buộc ③ (D125a): cascade byValue PHẢI đúng phạm vi workspace.
+  //   - Cha (row) là workspace-scoped (row.workspaceId != null)
+  //       ⇒ chỉ cập nhật dòng CÙNG workspaceId đó.
+  //   - Cha là GLOBAL (row.workspaceId == null)
+  //       ⇒ cập nhật MỌI workspace TRỪ workspace có override local cùng value
+  //         (dòng của workspace đó thuộc override, không thuộc global).
+  const cascadeByValueRef = decision.ok && decision.cascadeByValue && changed
+    ? byValueCascadeOf(row.kind)
+    : null;
+
+  let byValueUpdatedCount = 0;
   const updated = await prisma.$transaction(async (tx) => {
     const u = await tx.taxonomy.update({ where: { id }, data });
-    if (decision.cascade && changed) {
+    if (decision.ok && decision.cascadeChild && changed) {
       await tx.taxonomy.updateMany({
         where: {
           kind: { in: childKinds },
@@ -190,14 +207,45 @@ export async function PATCH(req: Request) {
         data: { parentValue: newValue },
       });
     }
+    if (cascadeByValueRef) {
+      const { model, column } = cascadeByValueRef;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const modelClient = (tx as any)[model];
+      if (!modelClient || typeof modelClient.updateMany !== 'function') {
+        throw new Error(`cascade byValue: model '${model}' không tồn tại trên prisma`);
+      }
+      // Phạm vi workspace theo scope của cha (ràng buộc ③).
+      let whereClause: Record<string, unknown>;
+      if (row.workspaceId != null) {
+        whereClause = { workspaceId: row.workspaceId, [column]: row.value };
+      } else {
+        // GLOBAL — tìm workspace override để LOẠI TRỪ (dòng của họ thuộc value nội bộ).
+        const overriding = await tx.taxonomy.findMany({
+          where: { kind: row.kind, value: row.value, workspaceId: { not: null } },
+          select: { workspaceId: true },
+        });
+        const excludeWs = overriding.map((o) => o.workspaceId).filter((v): v is number => v != null);
+        whereClause = {
+          [column]: row.value,
+          ...(excludeWs.length ? { NOT: { workspaceId: { in: excludeWs } } } : {}),
+        };
+      }
+      const res = await modelClient.updateMany({ where: whereClause, data: { [column]: newValue } });
+      byValueUpdatedCount = typeof res?.count === 'number' ? res.count : 0;
+    }
     return u;
   });
 
+  const cascadedChild = decision.ok && decision.cascadeChild === true;
   return NextResponse.json({
     ok: true,
     row: updated,
-    cascaded: decision.cascade === true,
-    childrenUpdated: decision.cascade ? childCount : 0,
+    // Backward compat: cờ `cascaded` giữ nghĩa "đã cascade con Taxonomy" (KindPanel đọc).
+    cascaded: cascadedChild,
+    childrenUpdated: cascadedChild ? childCount : 0,
+    // K5a · D125a · thông tin cascade byValue (KindPanel có thể tận dụng).
+    cascadedByValue: cascadeByValueRef != null,
+    byValueUpdatedCount,
   });
 }
 

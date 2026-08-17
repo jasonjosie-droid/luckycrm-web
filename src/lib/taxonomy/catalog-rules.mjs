@@ -1,5 +1,16 @@
 // K7a-v2 · V4 · CƯỠNG CHẾ TOÀN VẸN Ở CỬA GHI (D99 vế 1 · D100c).
 //
+// K5a · D125a (2026-08-17) — MASTER PHÁN QUYẾT LỆCH V3b (worker ACK-1 bắt đúng):
+// mở rộng để `decideRenameValue` cascade byValue cho `EXPENSE_CATEGORY` (dòng
+// `Expense.category` cũ cập nhật theo tên mới trong CÙNG $transaction). Ba
+// ràng buộc không thương lượng — xem `REFERENCED_BY` phía dưới:
+//   ① `EXPENSE_CATEGORY` được đăng ký (bịt lỗ R8 đang mở: refCount=0 giả).
+//   ② `renameCascade: 'byValue'` là OPT-IN TỪNG ENTRY — `ACCOUNT_TYPE` GIỮ
+//      hành vi TỪ CHỐI (accountType là khoá gộp giá vốn `rateOfMonth`, đổi tên
+//      là âm thầm gộp lại tỷ giá cả tháng; danh mục chi chỉ là NHÃN).
+//   ③ Cascade PHẢI đúng phạm vi workspace (RULE-2) — bất biến này thi hành ở
+//      route PATCH (tx.expense.updateMany với filter `workspaceId` khớp cha).
+//
 // Hàm THUẦN (không I/O · không Prisma) — 3 cửa POST/PATCH/DELETE cùng gọi.
 // Cấm ba nhánh `if` rải rác (RULE-3). Cấm khai lại luật ở route.
 //
@@ -26,14 +37,41 @@ export const PARENT_KIND = Object.freeze({
  * - column: tên cột trong model
  * - byValue: true  → cột lưu chuỗi value (VD `CampaignTopup.accountType = "Ngưỡng"`)
  *            false → cột lưu FK id tới Taxonomy.id (VD `Membership.jobTitleId = 42`)
+ * - renameCascade?: 'byValue' → cho đổi tên · cascade `tx.<model>.updateMany`
+ *                   để cột value trên dòng cũ chuyển sang tên mới, KHÔNG mồ côi.
+ *                   OPT-IN TỪNG ENTRY — vắng mặt hoặc `'reject'` ⇒ TỪ CHỐI
+ *                   khi refCount>0 (hành vi mặc định, khuôn ACCOUNT_TYPE giữ nguyên).
+ *                   Chỉ áp cho `byValue:true` (byValue:false đã không có bài
+ *                   toán cascade — value đổi, FK id không đổi).
  */
 export const REFERENCED_BY = Object.freeze({
-  ACCOUNT_TYPE: Object.freeze([Object.freeze({ model: 'campaignTopup', column: 'accountType', byValue: true })]),
+  ACCOUNT_TYPE: Object.freeze([Object.freeze({
+    model: 'campaignTopup',
+    column: 'accountType',
+    byValue: true,
+    // 🟥 GIỮ hành vi TỪ CHỐI — không mở cascade. accountType là khoá gộp của
+    // giá vốn (`rateOfMonth` khoá theo THÁNG × LOẠI TK × ĐƠN VỊ × WS); đổi
+    // tên nó là âm thầm GỘP LẠI tỷ giá của cả tháng. Đây là chính sách khác
+    // với EXPENSE_CATEGORY — có lý do, không phải quên (K5a · D125a note ②).
+    renameCascade: 'reject',
+  })]),
   JOB_TITLE:    Object.freeze([Object.freeze({ model: 'membership',    column: 'jobTitleId',  byValue: false })]),
   // K7b (2026-08-17 · V3 · D52) — tiêu chí động qua bảng nối AffiliateOfferCriterion.
   // byValue:false vì trỏ Taxonomy bằng ID (cột `taxonomyId`), không phải chuỗi.
   // Xoá 1 tiêu chí đang được offer tick ⇒ decideDelete trả softDelete=true.
   CRITERIA:     Object.freeze([Object.freeze({ model: 'affiliateOfferCriterion', column: 'taxonomyId', byValue: false })]),
+  // K5a · D125a · Danh mục chi tham chiếu qua chuỗi ở `Expense.category`.
+  // renameCascade:'byValue' — đổi tên OK, dòng cũ cập nhật theo trong CÙNG
+  // $transaction (route PATCH). Không đăng ký ⇒ refCount luôn = 0 (R8), đổi
+  // tên là mồ côi dòng cũ; đăng ký + reject ⇒ đổi tên bị chặn cứng, không
+  // dùng được. Chọn cascade vì danh mục chi CHỈ là NHÃN — không phải khoá
+  // gộp phép tính nào (khác ACCOUNT_TYPE).
+  EXPENSE_CATEGORY: Object.freeze([Object.freeze({
+    model: 'expense',
+    column: 'category',
+    byValue: true,
+    renameCascade: 'byValue',
+  })]),
 });
 
 // ── HELPERS ───────────────────────────────────────────────────────────────────
@@ -55,6 +93,21 @@ export function childKindsOf(parentKind) {
     if (pk === parentKind) out.push(ck);
   }
   return out;
+}
+
+/**
+ * K5a · D125a · Ref byValue cascade config cho một kind — trả entry đầu tiên có
+ * `byValue:true` + `renameCascade:'byValue'`, HOẶC null nếu không có.
+ * Route PATCH đọc ra để quyết định có `tx.<model>.updateMany` hay không.
+ * (Nay chỉ một entry per kind là đủ; nếu về sau có 2+ ref cascade thì route
+ *  vòng lặp danh sách — sửa ở đây, không ở route.)
+ */
+export function byValueCascadeOf(kind) {
+  const refs = refConfigOf(kind);
+  for (const r of refs) {
+    if (r.byValue === true && r.renameCascade === 'byValue') return r;
+  }
+  return null;
 }
 
 // ── QUYẾT ĐỊNH ────────────────────────────────────────────────────────────────
@@ -85,22 +138,42 @@ export function decideCreate({ kind, parentValue, parentExists, parentActive }) 
 /**
  * ĐỔI TÊN value.
  * @param {{ kind:string, isParent:boolean, refCount:number, childCount:number, changed:boolean }} args
- * @returns { ok:true, cascade?:boolean } | { ok:false, reason, referencedBy?:number }
+ * @returns { ok:true, cascadeChild?:boolean, cascadeByValue?:boolean, refCount?:number, childCount?:number } | { ok:false, reason, referencedBy?:number }
+ *
+ * K5a · D125a · Ba nhánh:
+ *   1. Có dòng dữ liệu ngoài trỏ BẰNG CHUỖI + kind KHÔNG bật `renameCascade:'byValue'`
+ *      ⇒ TỪ CHỐI 409 (hành vi mặc định — ACCOUNT_TYPE).
+ *   2. Có dòng dữ liệu ngoài trỏ BẰNG CHUỖI + kind BẬT `renameCascade:'byValue'`
+ *      ⇒ CHO PHÉP, kèm cờ `cascadeByValue:true` để route gọi
+ *      `tx.<model>.updateMany` trong CÙNG $transaction (EXPENSE_CATEGORY).
+ *   3. Là cha, có con ⇒ CHO PHÉP + `cascadeChild:true` (Taxonomy children).
  */
 export function decideRenameValue({ kind, isParent, refCount, childCount, changed }) {
   if (!changed) return { ok: true };
-  // Có dòng dữ liệu ngoài trỏ BẰNG CHUỖI ⇒ đổi tên phá tham chiếu ⇒ TỪ CHỐI.
+  const byValueCascade = byValueCascadeOf(kind) != null;
+  // Có dòng dữ liệu ngoài trỏ BẰNG CHUỖI:
   if (refCount > 0) {
+    // Không bật cascade ⇒ TỪ CHỐI (mặc định · ACCOUNT_TYPE).
+    if (!byValueCascade) {
+      return {
+        ok: false,
+        reason: 'value in use',
+        referencedBy: refCount,
+        hint: `đang được ${refCount} bản ghi dùng — tạo giá trị mới rồi tắt giá trị này`,
+      };
+    }
+    // Có bật ⇒ CHO PHÉP + cascade byValue (EXPENSE_CATEGORY).
+    // (Có thể ĐỒNG THỜI là cha có con — trả cả hai cờ, route lo cả hai.)
     return {
-      ok: false,
-      reason: 'value in use',
-      referencedBy: refCount,
-      hint: `đang được ${refCount} bản ghi dùng — tạo giá trị mới rồi tắt giá trị này`,
+      ok: true,
+      cascadeByValue: true,
+      refCount,
+      ...(isParent && childCount > 0 ? { cascadeChild: true, childCount } : {}),
     };
   }
   // Là cha, có con ⇒ cho phép, kéo con theo (cascade parentValue) trong CÙNG transaction.
   if (isParent && childCount > 0) {
-    return { ok: true, cascade: true, childCount };
+    return { ok: true, cascadeChild: true, childCount };
   }
   return { ok: true };
 }

@@ -47,8 +47,10 @@ const MIG_ROOT_CONST     = join(ROOT, 'prisma/migrations');
 const SRC_ROOT           = join(ROOT, 'src');
 
 // K3b V5 · Consumer carve-out MASTER duyệt (§K3b-V5 Q5): 4 file được sửa để dùng ctx-path.
+// K5a · D125b (2026-08-17) · `/revenue-expense/page.tsx` rời danh sách — trang
+// đổi tên thành `/expenses` và **KHÔNG còn hiển thị Commission** (P&L dời sang
+// Fund widget · K5b; Commission ở lại dashboard/Analytics Hub). Còn 3 consumer.
 const V5_CONSUMERS = [
-  'src/app/(dash)/revenue-expense/page.tsx',
   'src/lib/dashboard/fetch-data.ts',
   'src/lib/rollup.ts',
   'src/lib/team/leaderboard.ts',

@@ -4,7 +4,7 @@
 // `recordRoleEscalation` (`wsRole`). Đóng RULE-3 [[feedback_second_copy_always_drifts]]:
 // biểu thức `session.isSystem || (!!wsRole && hasAtLeast(wsRole, min))` từng bị
 // khai inline ở `employees/leaderboard/page.tsx` (N3) — nếu K1 chép sang 2 trang
-// mới (`/revenue-expense` + `/treasury/fund`) thì thành 3 bản, bản thứ hai bao giờ
+// mới (`/expenses` + `/treasury/fund`) thì thành 3 bản, bản thứ hai bao giờ
 // cũng drift. Cook 2 trang mới + refactor leaderboard cùng import chỗ này.
 //
 // KHÔNG đặt cạnh `hasWsRole` (auth.ts) vì hasWsRole trả boolean — mất wsRole cần
@@ -58,7 +58,7 @@ export async function requireTreasuryWrite(
 // -1), lỗ nằm trong-nhóm không rò chéo.
 //
 // Sàn = LEADER (bằng đúng bậc của trang tiêu thụ dữ liệu: /treasury/fund +
-// /revenue-expense, cả hai LEADER+ từ K1). Khai MỘT tên việc, cửa chỉ nói "tôi
+// /expenses, cả hai LEADER+ từ K1). Khai MỘT tên việc, cửa chỉ nói "tôi
 // cần quyền đó" — K6 đổi nguồn từ hằng sang Permission table, call-site KHÔNG
 // phải sửa lần hai (khuôn D92a).
 //

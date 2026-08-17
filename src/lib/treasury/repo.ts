@@ -123,6 +123,8 @@ export const expenseRepo = {
         paidBy: input.paidBy,
         paidByUserId: input.paidByUserId ?? null,
         isPersonalAdvance: input.isPersonalAdvance ?? false,
+        // K5a · D30b · D117(c) · cờ VUÔNG GÓC — đi độc lập với isPersonalAdvance.
+        excludeFromFund: input.excludeFromFund ?? false,
         affiliateOfferId: input.affiliateOfferId ?? null,
         note: input.note ?? null,
         createdById: input.createdById ?? null,

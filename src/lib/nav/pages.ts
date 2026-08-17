@@ -44,7 +44,7 @@ export const PAGES: SearchPage[] = [
   // Finance (4)
   { label: 'Analytics Hub', href: '/analytics-hub', hint: 'analytics hub budget ring net profit four tile' },
   { label: 'Fund', href: '/treasury/fund', hint: 'fund treasury quỹ topup contribution p6' },
-  { label: 'Revenue & Expense', href: '/revenue-expense', hint: 'revenue expense thu chi tháng monthly' },
+  { label: 'Expenses', href: '/expenses', hint: 'expenses chi phí tháng monthly danh mục category exclude fund' },
   { label: 'Scheduled Reports', href: '/reports', hint: 'scheduled reports báo cáo tự động cron' },
 
   // Management (6)

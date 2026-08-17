@@ -1,6 +1,8 @@
 'use client';
 
 // K4b · D115b · Sổ ghi hằng ngày — hàng nhập NGAY TRONG BẢNG.
+// K5a · D119 · Chuyển vào src/components/treasury/ledger/ để hai lối vào cùng
+// dùng (LUẬT MẸ · D112). CẤM chép sang chỗ khác.
 //
 // Ergonomic ép buộc:
 //   - Enter = lưu · Esc = huỷ · Tab = ô kế (browser mặc định)

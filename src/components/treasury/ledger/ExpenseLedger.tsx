@@ -1,26 +1,36 @@
 'use client';
 
-// K4c · D117 · Tầng 2 tab "Chi phí" — sổ ghi Expense (mọi category ≠ 'Rút quỹ').
+// K4c · D117 · Sổ ghi Expense (mọi category ≠ 'Rút quỹ').
+// K5a · D119 · MỘT COMPONENT, HAI LỐI VÀO — `/expenses` (nhà chính) + tab
+// "Chi phí" trong `/treasury/fund` (lối vào phụ). LUẬT MẸ: 0 ledger thứ hai.
 //
 // Dùng lại nguyên bộ ledger K4b (LedgerRowInput · in-row delete confirm · Enter/Esc/
-// Tab · lưu xong mở hàng mới). LUẬT MẸ: KHÔNG dựng ledger thứ hai.
+// Tab · lưu xong mở hàng mới).
 //
 // D117(a) · tick "Ứng cá nhân" ⇒ hiện ô chọn AI ỨNG (FOUNDER+) · ⇒ khoản này
 // SUY vào Quỹ Giữ của người được chọn (không đẻ dòng FundContribution).
 //
-// D117(c) · HAI CỜ VUÔNG GÓC — K4c CHỈ đụng isPersonalAdvance. `excludeFromFund`
-// là câu hỏi KHÁC (M4 · K5 · trừ/không trừ vào lãi/lỗ quỹ chung).
+// K5a · D30b · D117(c) · HAI CỜ VUÔNG GÓC — tick "Loại khỏi lãi/lỗ quỹ" (M4):
+//   - CHỈ dành cho ĐẦU TƯ TÀI SẢN (PC · đóng cộng đồng…).
+//   - LƯƠNG KHÔNG được tick (D30b — sheet xếp lương vào "không trừ quỹ" là ghi tạm).
+//   - Vuông góc với `isPersonalAdvance`: một khoản ứng cá nhân có thể đồng thời
+//     là đầu tư tài sản — hai cờ độc lập bật/tắt. CẤM gộp vào một biểu thức.
 //
 // D116(b) · HAI LỚP QUYỀN:
 //   - Cửa + Thêm mở cho LEADER+ (canWrite = TREASURY_WRITE · D92)
 //   - Ô chọn "ai ứng" chỉ liệt kê FOUNDER+ (D114)
 //   Server kiểm lại: isPersonalAdvance=true ⇒ paidByUserId phải là FOUNDER+ workspace.
 //
-// V4 · TÁCH TRUY VẤN: tab này KHÔNG hiển thị dòng category='Rút quỹ' — chúng
-// thuộc WithdrawalLedger. Một dòng Expense chỉ xuất hiện ở đúng MỘT tab.
+// V4 · TÁCH TRUY VẤN: component này KHÔNG hiển thị dòng category='Rút quỹ' —
+// chúng thuộc WithdrawalLedger (chỉ ở `/treasury/fund`). Một dòng Expense chỉ
+// xuất hiện ở đúng MỘT sổ.
 
 import { useMemo, useRef, useState } from 'react';
 import { LedgerRowInputTr, useInRowDeleteConfirm } from './LedgerRowInput';
+// K5a · CSS ledger + badge sống trong fund-workspace.css (K4b) — component
+// dùng chung ⇒ import từ đây để cả `/treasury/fund` lẫn `/expenses` cùng có.
+// Next.js gộp CSS toàn cục theo class name, an toàn khi 2 nơi cùng import.
+import '@/app/(dash)/treasury/fund/fund-workspace.css';
 
 export type FounderOption = { id: number; name: string; email: string };
 
@@ -34,6 +44,7 @@ export type ExpenseRow = {
   paidBy: string;
   paidByUserId: number | null;
   isPersonalAdvance: boolean;
+  excludeFromFund: boolean;
   note: string | null;
   workspaceId: number | null;
 };
@@ -63,6 +74,7 @@ export default function ExpenseLedger({ rows, categories, founders, canAdd, canD
   const [amount, setAmount] = useState<string>('');
   const [isPersonalAdvance, setIsPersonalAdvance] = useState(false);
   const [paidByUserId, setPaidByUserId] = useState<string>('');
+  const [excludeFromFund, setExcludeFromFund] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const firstRef = useRef<HTMLInputElement | HTMLSelectElement | null>(null);
@@ -94,8 +106,23 @@ export default function ExpenseLedger({ rows, categories, founders, canAdd, canD
     return s;
   }, [rows]);
 
+  // D117(c) · CẤM gộp — đếm RIÊNG hai cờ, không cùng một biểu thức.
+  const excludeVnd = useMemo(() => {
+    let s = 0;
+    for (const r of rows) {
+      if (!r.excludeFromFund) continue;
+      if ((r.currency || 'VND').toUpperCase() !== 'VND') continue;
+      const n = Number(r.amount);
+      if (Number.isFinite(n)) s += n;
+    }
+    return s;
+  }, [rows]);
+
   const noFounders = founders.length < 1;
   const noCategories = categories.length < 1;
+
+  // D30b · Chỉ cho tick "Loại khỏi quỹ" khi danh mục KHÔNG PHẢI Lương.
+  const isSalary = category.trim().toLowerCase() === 'lương';
 
   function openAddRow() {
     if (!canAdd) return;
@@ -105,6 +132,7 @@ export default function ExpenseLedger({ rows, categories, founders, canAdd, canD
     setAmount('');
     setIsPersonalAdvance(false);
     setPaidByUserId('');
+    setExcludeFromFund(false);
     setError(null);
     setAdding(true);
   }
@@ -128,6 +156,11 @@ export default function ExpenseLedger({ rows, categories, founders, canAdd, canD
       setError('Tick "Ứng cá nhân" ⇒ chọn Người ứng');
       return;
     }
+    // D30b: Lương KHÔNG được loại trừ (server cũng chặn — client đỡ ma sát).
+    if (excludeFromFund && isSalary) {
+      setError('Lương KHÔNG được loại trừ khỏi quỹ (D30b)');
+      return;
+    }
     // paidBy text mềm: nếu ứng cá nhân, dùng tên founder đã chọn; nếu không, mặc định "Quỹ CK".
     const paidBy = isPersonalAdvance && uid != null ? (namesByUid.get(uid) ?? '') : 'Quỹ CK';
 
@@ -141,6 +174,7 @@ export default function ExpenseLedger({ rows, categories, founders, canAdd, canD
           category, description, paidBy,
           paidByUserId: uid,
           isPersonalAdvance,
+          excludeFromFund,
           note: null,
         }),
       });
@@ -151,6 +185,7 @@ export default function ExpenseLedger({ rows, categories, founders, canAdd, canD
       setDescription('');
       setIsPersonalAdvance(false);
       setPaidByUserId('');
+      setExcludeFromFund(false);
       queueMicrotask(() => firstRef.current?.focus());
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -183,6 +218,11 @@ export default function ExpenseLedger({ rows, categories, founders, canAdd, canD
               · trong đó ứng cá nhân {fmtVnd(advanceVnd)}
             </span>
           )}
+          {excludeVnd > 0 && (
+            <span className="th-ledger-summary-count" title="D30b · tick Loại khỏi quỹ — KHÔNG trừ vào lãi/lỗ quỹ chung">
+              · loại khỏi quỹ {fmtVnd(excludeVnd)}
+            </span>
+          )}
         </div>
         {canAdd && !adding && (
           <button
@@ -212,13 +252,14 @@ export default function ExpenseLedger({ rows, categories, founders, canAdd, canD
               <th>Diễn giải</th>
               <th style={{ width: 140, textAlign: 'right' }}>Số tiền (VNĐ)</th>
               <th style={{ width: 180 }}>Ai trả</th>
+              <th style={{ width: 140 }}>Loại khỏi quỹ?</th>
               <th style={{ width: 88 }}></th>
             </tr>
           </thead>
           <tbody>
             {adding && (
               <LedgerRowInputTr
-                colCount={6}
+                colCount={7}
                 onSubmit={submitAddRow}
                 onCancel={cancelAddRow}
                 busy={busy}
@@ -296,6 +337,22 @@ export default function ExpenseLedger({ rows, categories, founders, canAdd, canD
                   )}
                 </td>
                 <td>
+                  <label
+                    className="th-ledger-tick-inline"
+                    title={isSalary
+                      ? 'D30b · Lương KHÔNG được loại trừ khỏi quỹ (sheet xếp lương vào "không trừ quỹ" là ghi tạm, đã đảo).'
+                      : 'D30b · Tick = khoản này KHÔNG trừ vào lãi/lỗ quỹ chung. CHỈ cho đầu tư tài sản (PC, đóng cộng đồng…).'}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={excludeFromFund}
+                      onChange={(e) => setExcludeFromFund(e.target.checked)}
+                      disabled={busy || isSalary}
+                    />
+                    <span>Loại khỏi quỹ</span>
+                  </label>
+                </td>
+                <td>
                   <div className="th-ledger-actions">
                     <button
                       type="button"
@@ -322,7 +379,7 @@ export default function ExpenseLedger({ rows, categories, founders, canAdd, canD
 
             {rows.length === 0 && !adding && (
               <tr>
-                <td colSpan={6} className="th-ledger-empty">Chưa có khoản chi nào (ngoài Rút quỹ).</td>
+                <td colSpan={7} className="th-ledger-empty">Chưa có khoản chi nào (ngoài Rút quỹ).</td>
               </tr>
             )}
 
@@ -332,7 +389,7 @@ export default function ExpenseLedger({ rows, categories, founders, canAdd, canD
               if (isConfirming) {
                 return (
                   <tr key={r.id} className="th-ledger-confirm-row">
-                    <td colSpan={6}>
+                    <td colSpan={7}>
                       <div className="th-ledger-confirm-inner">
                         <span className="th-ledger-confirm-msg">Xoá dòng này? ({r.date} · {r.category} · {fmtVnd(r.amount)})</span>
                         <div className="th-ledger-actions">
@@ -371,6 +428,18 @@ export default function ExpenseLedger({ rows, categories, founders, canAdd, canD
                       </span>
                     ) : (
                       payerDisplay
+                    )}
+                  </td>
+                  <td>
+                    {r.excludeFromFund ? (
+                      <span
+                        className="th-badge-exclude"
+                        title="D30b · KHÔNG trừ vào lãi/lỗ quỹ chung"
+                      >
+                        loại khỏi quỹ
+                      </span>
+                    ) : (
+                      <span className="th-ledger-summary-count">—</span>
                     )}
                   </td>
                   <td>

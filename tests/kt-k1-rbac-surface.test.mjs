@@ -1,6 +1,6 @@
 // K1 · RBAC-SURFACE (2026-08-14) — source-truth guard 4 nhóm bất biến.
 //
-// Bối cảnh: chuỗi IA v2 đóng ở 01d4e91 đẻ ra `/revenue-expense` + `/treasury/fund`
+// Bối cảnh: chuỗi IA v2 đóng ở 01d4e91 đẻ ra `/expenses` + `/treasury/fund`
 // KHÔNG gác cửa vai trò. Nav chỉ khoá 1/6 mục lẽ ra leaderOnly. K1 bịt cả 3 lỗ.
 //
 // Bất biến kiểm 4 nhóm:
@@ -27,7 +27,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 
 const NAV_PATH       = join(ROOT, 'src/components/shell/nav-data.ts');
-const REV_EXP_PATH   = join(ROOT, 'src/app/(dash)/revenue-expense/page.tsx');
+const REV_EXP_PATH   = join(ROOT, 'src/app/(dash)/expenses/page.tsx');
 const FUND_PATH      = join(ROOT, 'src/app/(dash)/treasury/fund/page.tsx');
 const LEADERB_PATH   = join(ROOT, 'src/app/(dash)/employees/leaderboard/page.tsx');
 const RBAC_GATE_PATH = join(ROOT, 'src/lib/rbac-gate.ts');
@@ -71,7 +71,7 @@ const expected = [
   '/departments',
   '/payroll',
   '/reports',
-  '/revenue-expense',
+  '/expenses',
   '/treasury/fund',
 ].sort();
 
@@ -88,7 +88,7 @@ assert(
 console.log('\n▪ (b) 2 page có gate DƯƠNG · import helper + gọi + recordRoleEscalation target đúng');
 
 for (const [name, code, target] of [
-  ['revenue-expense', revExpCode, '/revenue-expense'],
+  ['expenses', revExpCode, '/expenses'],
   ['treasury/fund',   fundCode,   '/treasury/fund'],
 ]) {
   assert(
@@ -117,7 +117,7 @@ for (const [name, code, target] of [
 console.log('\n▪ (c) 2 page + leaderboard ÂM: KHÔNG khai showMoney (chống mượn vai — lần 7)');
 
 for (const [name, code] of [
-  ['revenue-expense', revExpCode],
+  ['expenses', revExpCode],
   ['treasury/fund',   fundCode],
   ['leaderboard',     leaderbCode],
 ]) {
@@ -138,7 +138,7 @@ assert(
 
 // (d2) 3 page KHÔNG khai lại hasAtLeast/getEffectiveRole — chống bản-thứ-hai.
 for (const [name, code] of [
-  ['revenue-expense', revExpCode],
+  ['expenses', revExpCode],
   ['treasury/fund',   fundCode],
   ['leaderboard',     leaderbCode],
 ]) {

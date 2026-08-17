@@ -14,7 +14,7 @@
 // K4b: xoá xác nhận TRONG HÀNG (khuôn LedgerRowInput), không `confirm()`.
 
 import { useMemo, useRef, useState } from 'react';
-import { LedgerRowInputTr, useInRowDeleteConfirm } from '../_client/LedgerRowInput';
+import { LedgerRowInputTr, useInRowDeleteConfirm } from '@/components/treasury/ledger/LedgerRowInput';
 
 export type FounderOption = { id: number; name: string; email: string };
 

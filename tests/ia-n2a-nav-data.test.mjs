@@ -9,7 +9,7 @@
 //   (d) label ASCII in được /^[\x20-\x7E]+$/ (chặn tiếng Việt/emoji — D11)
 //   (e) MỌI href trong SECTIONS có page.tsx thật (luật 24 — mốc: 5 dead-link
 //       hiện tại đã gỡ; đột biến thêm /tools/currency → ĐỎ; stub N2a cho
-//       /help/money (N7) + /revenue-expense (N8) tồn tại nên guard qua)
+//       /help/money (N7) + /expenses (N8 · K5a · D125b rename từ /revenue-expense) tồn tại nên guard qua)
 //
 // Nghiệm thu ĐỎ→XANH bằng đột biến 2 chiều (EXECUTOR §4a V4 mẫu):
 //   • SAI: đổi 1 key section (finance → money) → ĐỎ (a) ·

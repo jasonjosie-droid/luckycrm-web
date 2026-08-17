@@ -501,10 +501,10 @@ if (!d7.ok && /in use/.test(d7.reason) && d7.referencedBy === 3) {
   badLog(`H7: sai — got ${JSON.stringify(d7)}`);
 }
 
-// H8: Đổi tên CHA có con ⇒ cho phép cascade
+// H8: Đổi tên CHA có con ⇒ cho phép cascade (K5a · D125a đổi tên cờ: cascade → cascadeChild)
 const d8 = decideRenameValue({ kind: 'NICHE_MAJOR', isParent: true, refCount: 0, childCount: 4, changed: true });
-if (d8.ok && d8.cascade && d8.childCount === 4) {
-  okLog('H8: đổi tên NICHE_MAJOR có 4 con ⇒ cascade');
+if (d8.ok && d8.cascadeChild && d8.childCount === 4) {
+  okLog('H8: đổi tên NICHE_MAJOR có 4 con ⇒ cascadeChild');
 } else {
   badLog(`H8: sai — got ${JSON.stringify(d8)}`);
 }

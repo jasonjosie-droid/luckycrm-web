@@ -84,7 +84,7 @@ export const SECTIONS: NavSection[] = [
     items: [
       { href: '/analytics-hub', label: 'Analytics Hub', icon: 'bar_chart_4_bars', leaderOnly: true },
       { href: '/treasury/fund', label: 'Fund', icon: 'garage_money', leaderOnly: true },
-      { href: '/revenue-expense', label: 'Revenue & Expense', icon: 'checkbook', leaderOnly: true },
+      { href: '/expenses', label: 'Expenses', icon: 'checkbook', leaderOnly: true },
       { href: '/reports', label: 'Scheduled Reports', icon: 'assessment', leaderOnly: true },
     ],
   },
