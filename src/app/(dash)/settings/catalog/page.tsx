@@ -13,6 +13,9 @@ import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { prisma } from '@/lib/db';
 import { buildDatabaseItems, activeNicheMajorsQuery } from './database-items';
 import CatalogClient from './CatalogClient';
+// K7c-γ · V1 · SYNC_TARGET_META pass xuống client tab để render nút từ bảng
+// khai (§0.1e luật 2 · D133b · guard γ (h): số nút render == số meta).
+import { SYNC_TARGET_META } from '@/lib/aos-sheet/sync-targets';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -54,7 +57,17 @@ export default async function Page() {
     prisma.taxonomy.findMany({ ...activeNicheMajorsQuery(ws), select: { value: true } }),
     prisma.currency.findMany({ orderBy: [{ order: 'asc' }, { code: 'asc' }] }),
     ws != null
-      ? prisma.workspace.findUnique({ where: { id: ws }, select: { name: true, sheetId: true } })
+      ? prisma.workspace.findUnique({
+          where: { id: ws },
+          // K7c-γ · V2 · D128c — pass sheetLinkChangedAt + dismissedAt xuống
+          // client để render dải đỏ. Cờ SỐNG ở DB (không state/session).
+          select: {
+            name: true,
+            sheetId: true,
+            sheetLinkChangedAt: true,
+            sheetLinkAlertDismissedAt: true,
+          },
+        })
       : Promise.resolve(null),
   ]);
   const databaseItems = buildDatabaseItems(nicheMajorRows.map((r) => r.value));
@@ -65,6 +78,9 @@ export default async function Page() {
       currencies={JSON.parse(JSON.stringify(currencies))}
       workspaceName={wsRow?.name ?? null}
       currentSheetId={wsRow?.sheetId ?? null}
+      sheetLinkChangedAt={wsRow?.sheetLinkChangedAt?.toISOString() ?? null}
+      sheetLinkAlertDismissedAt={wsRow?.sheetLinkAlertDismissedAt?.toISOString() ?? null}
+      syncTargets={SYNC_TARGET_META}
     />
   );
 }

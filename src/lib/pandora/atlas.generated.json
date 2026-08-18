@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-18T15:55:37+07:00",
-  "gitSha": "2377db1",
+  "generatedAt": "2026-08-18T20:31:37+07:00",
+  "gitSha": "80e6c6f",
   "counts": {
     "pages": 75,
-    "apiRoutes": 196,
+    "apiRoutes": 197,
     "models": 91,
-    "libs": 183,
+    "libs": 186,
     "navItems": 44,
     "lppFiles": 111,
     "lppBackground": 26,
@@ -13,7 +13,7 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 1,
-    "drift": 278
+    "drift": 279
   },
   "pages": [
     {
@@ -289,7 +289,7 @@
     {
       "href": "/settings/catalog",
       "file": "src/app/(dash)/settings/catalog/page.tsx",
-      "hash": "50ede769"
+      "hash": "4197337e"
     },
     {
       "href": "/settings/crawler-tokens",
@@ -650,7 +650,15 @@
     {
       "path": "/api/aos-sheet/confirm",
       "file": "src/app/api/aos-sheet/confirm/route.ts",
-      "hash": "3df5c343",
+      "hash": "3026f16d",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/aos-sheet/dismiss-alert",
+      "file": "src/app/api/aos-sheet/dismiss-alert/route.ts",
+      "hash": "553ff951",
       "methods": [
         "POST"
       ]
@@ -658,15 +666,15 @@
     {
       "path": "/api/aos-sheet/preview",
       "file": "src/app/api/aos-sheet/preview/route.ts",
-      "hash": "71503fba",
+      "hash": "c6d936a4",
       "methods": [
         "POST"
       ]
     },
     {
-      "path": "/api/aos-sheet/sync-funds",
-      "file": "src/app/api/aos-sheet/sync-funds/route.ts",
-      "hash": "7a40b372",
+      "path": "/api/aos-sheet/sync/[target]",
+      "file": "src/app/api/aos-sheet/sync/[target]/route.ts",
+      "hash": "78ee6d10",
       "methods": [
         "POST"
       ]
@@ -2981,6 +2989,16 @@
       "hash": "b11ab927"
     },
     {
+      "path": "src/lib/aos-sheet/client.ts",
+      "loc": 131,
+      "hash": "73e4e2a6"
+    },
+    {
+      "path": "src/lib/aos-sheet/ensure-funds-months.ts",
+      "loc": 222,
+      "hash": "080d8b1d"
+    },
+    {
       "path": "src/lib/aos-sheet/fingerprint.ts",
       "loc": 120,
       "hash": "eae52486"
@@ -2989,6 +3007,11 @@
       "path": "src/lib/aos-sheet/preflight.ts",
       "loc": 500,
       "hash": "d0e55d24"
+    },
+    {
+      "path": "src/lib/aos-sheet/sync-targets.ts",
+      "loc": 101,
+      "hash": "6729e242"
     },
     {
       "path": "src/lib/aos-sheet/writer.ts",
@@ -3007,8 +3030,8 @@
     },
     {
       "path": "src/lib/aos-sheet/writers/funds.ts",
-      "loc": 310,
-      "hash": "23ae7060"
+      "loc": 328,
+      "hash": "ed97a95c"
     },
     {
       "path": "src/lib/aos-sheet/writers/project.ts",
@@ -5136,13 +5159,19 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/api/aos-sheet/dismiss-alert",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/api/aos-sheet/preview",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {
       "type": "MISSING_CARD",
       "severity": "red",
-      "subject": "/api/aos-sheet/sync-funds",
+      "subject": "/api/aos-sheet/sync/[target]",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {

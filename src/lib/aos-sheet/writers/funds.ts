@@ -38,6 +38,10 @@ import {
   FUNDS_DATA_START_ROW,
   FUNDS_HEADER,
 } from '../preflight';
+// K7c-γ · V5 · D135g · D147 — dòng tháng Funds!M:O độc lập với nhật ký A:K.
+// Ngoại lệ tường minh (§K7c-γ V5): file này ĐƯỢC sửa (α, không phải β) — CHỈ
+// phần bảng tháng M:O. KHÔNG đụng đường ghi A:D · F · H:K của α.
+import { ensureFundsMonthRows } from '../ensure-funds-months';
 
 type SheetRow = {
   rowNumber: number;
@@ -299,6 +303,20 @@ export function fundsHandler() {
     report.notes.push(
       `Funds: ghi ${fresh.length} dòng mới (R${nextRow}→R${nextRow + fresh.length - 1}) · idempotent theo (date, Loại TK, |Tiền Chuyển|, Rate, status)`,
     );
+
+    // ── (8) K7c-γ · V5 · D135g — đảm bảo dòng tháng M:O có cho MỌI tháng ──
+    // của topups vừa ghi. Cột rate H/I của Ads Cost đọc bảng tháng
+    // Funds!M/N/O bằng FILTER theo MONTH+YEAR; tháng thiếu ⇒ FILTER rỗng ⇒
+    // Total Ads VNĐ = 0 âm thầm (D147b). Tháng đã có ⇒ SKIP. Không có
+    // dòng nào để chép công thức N/O ⇒ WARNING (cấm tự dựng · D134).
+    const monthsFromTopups = new Set(
+      fresh
+        .map((t) => String(t.date).slice(0, 7))
+        .filter((s) => /^\d{4}-\d{2}$/.test(s)),
+    );
+    if (monthsFromTopups.size > 0) {
+      await ensureFundsMonthRows(sheets, spreadsheetId, monthsFromTopups, report);
+    }
 
     // Chống cảnh báo TypeScript: header, FUNDS_HEADER, FUNDS_HEADER_ROW
     // reference cho tương lai kiểm cross-check nếu cần.

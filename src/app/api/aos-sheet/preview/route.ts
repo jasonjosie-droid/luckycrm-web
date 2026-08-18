@@ -1,10 +1,14 @@
 // K7c-α · V4c · D131c · D107 lớp 1 · POST /api/aos-sheet/preview
+// K7c-γ · V3 · D129c — KIỂM ĐỦ 4 HỢP ĐỒNG, không chỉ 1
 //
 // Dán link ⇒ LKCRM ĐỌC TRƯỚC và HIỆN RA cái nó thấy:
 //   - Danh sách tên sheet
 //   - Đã có dấu vân tay của workspace này chưa · dấu vân tay của workspace khác
 //   - Có dấu hiệu ProjectOS đang dùng file này không (cảnh báo mạnh)
-//   - Kiểm header sheet Funds khớp không
+//   - 🟥 γ: kiểm header cho CẢ 4 hợp đồng (Funds · Project · CommissionA ·
+//     AdsCost) — trước γ chỉ kiểm Funds ⇒ ba writer kia ghi vào sheet chưa
+//     ai kiểm hình dạng, đúng cảnh D129c dựng ra để chặn ("ghi lương vào
+//     cột mật khẩu mà không ai biết").
 //
 // 🟥 Route này KHÔNG đóng dấu, KHÔNG lưu sheetId, KHÔNG bật ghi.
 // Bật ghi chỉ xảy ra khi Founder gọi `/api/aos-sheet/confirm` với xác nhận
@@ -15,7 +19,7 @@ import { checkApiRole } from '@/lib/auth';
 import { resolveEffectiveWorkspaceId } from '@/lib/effective-workspace-lookup';
 import { extractSheetId, getSheetsClient } from '@/lib/aos-sheet/auth';
 import { readFingerprint, detectProjectOsSignal } from '@/lib/aos-sheet/fingerprint';
-import { checkFundsHeader } from '@/lib/aos-sheet/preflight';
+import { checkSheetHeader, SHEET_CONTRACTS } from '@/lib/aos-sheet/preflight';
 import { prisma } from '@/lib/db';
 
 export const runtime = 'nodejs';
@@ -71,15 +75,52 @@ export async function POST(req: Request) {
       .map((s) => s.properties?.title ?? '')
       .filter(Boolean);
 
-    const [fp, projectOsSignal, fundsHeader] = await Promise.all([
+    // 🟥 γ · V3 · D129c — kiểm HEADER cho MỌI entry trong SHEET_CONTRACTS.
+    // Đọc bảng đó thay vì hardcode 4 hợp đồng ⇒ thêm sheet thứ 5 = thêm 1
+    // dòng vào SHEET_CONTRACTS, route này TỰ chấm (§0.1e luật 2).
+    // Sheet nào lệch ⇒ chặn ghi ĐÚNG sheet đó (không chặn cả 4 · E14).
+    const headerChecksEntries = Object.entries(SHEET_CONTRACTS);
+    const headerChecks = await Promise.all(
+      headerChecksEntries.map(async ([key, contract]) => {
+        try {
+          const res = await checkSheetHeader(sheets, sheetId, contract);
+          if (res.ok) {
+            return {
+              key,
+              sheet: contract.sheet,
+              ok: true as const,
+              headerRow: res.headerRow,
+            };
+          }
+          return {
+            key,
+            sheet: contract.sheet,
+            ok: false as const,
+            missing: res.missing,
+            found: res.found,
+            error: res.error,
+          };
+        } catch (err) {
+          const message = err instanceof Error ? err.message : String(err);
+          return {
+            key,
+            sheet: contract.sheet,
+            ok: false as const,
+            missing: [] as string[],
+            found: [] as string[],
+            error: `Header check failed: ${message}`,
+          };
+        }
+      }),
+    );
+
+    const [fp, projectOsSignal, currentWs] = await Promise.all([
       readFingerprint(sheets, sheetId, workspaceId),
       detectProjectOsSignal(sheets, sheetId),
-      checkFundsHeader(sheets, sheetId).catch((err: Error) => ({
-        ok: false as const,
-        error: `Funds header check failed: ${err.message}`,
-        missing: [],
-        found: [],
-      })),
+      prisma.workspace.findUnique({
+        where: { id: workspaceId },
+        select: { sheetId: true },
+      }),
     ]);
 
     return NextResponse.json({
@@ -89,11 +130,10 @@ export async function POST(req: Request) {
       sheetTitles,
       fingerprint: fp,
       projectOsSignal,
-      fundsHeader,
-      currentSheetId: (await prisma.workspace.findUnique({
-        where: { id: workspaceId },
-        select: { sheetId: true },
-      }))?.sheetId ?? null,
+      // 🟥 γ V3: MẢNG kết quả per sheet — client render từng dòng,
+      // chặn nút của sheet lỗi (không chặn cả 4).
+      headerChecks,
+      currentSheetId: currentWs?.sheetId ?? null,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);

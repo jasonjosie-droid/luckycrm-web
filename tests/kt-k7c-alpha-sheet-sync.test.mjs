@@ -39,7 +39,11 @@ const WRITER_FUNDS     = join(SRC, 'lib', 'aos-sheet', 'writers', 'funds.ts');
 const SHEETS_SYNC      = join(SRC, 'lib', 'sheets-sync.ts');
 const ROUTE_PREVIEW    = join(SRC, 'app', 'api', 'aos-sheet', 'preview', 'route.ts');
 const ROUTE_CONFIRM    = join(SRC, 'app', 'api', 'aos-sheet', 'confirm', 'route.ts');
-const ROUTE_SYNC_FUNDS = join(SRC, 'app', 'api', 'aos-sheet', 'sync-funds', 'route.ts');
+// K7c-γ · MỘT CỬA SYNC — route `sync-funds` bị thay bằng dynamic route
+// `sync/[target]` đọc bảng `SYNC_TARGETS` (D133b · §0.1e luật 2 · RULE-3).
+// Guard này vẫn kiểm cùng bất biến "route KHÔNG truyền sheetId từ ngoài
+// vào writeToSheet" — chỉ đổi đường dẫn nguồn.
+const ROUTE_SYNC_DYNAMIC = join(SRC, 'app', 'api', 'aos-sheet', 'sync', '[target]', 'route.ts');
 const CATALOG_TABS     = join(SRC, 'app', '(dash)', 'settings', 'catalog', 'tabs.ts');
 const CATALOG_CLIENT   = join(SRC, 'app', '(dash)', 'settings', 'catalog', 'CatalogClient.tsx');
 const AOS_SHEET_TAB    = join(SRC, 'app', '(dash)', 'settings', 'catalog', 'AosSheetTab.tsx');
@@ -62,7 +66,7 @@ console.log('\n▶ kt/K7c-α · AOS Sheet foundation + writer Funds · source-tr
 
 // Files sanity — tất cả phải tồn tại.
 for (const f of [AUTH, FINGERPRINT, PREFLIGHT, WRITER, WRITER_FUNDS, SHEETS_SYNC,
-                 ROUTE_PREVIEW, ROUTE_CONFIRM, ROUTE_SYNC_FUNDS,
+                 ROUTE_PREVIEW, ROUTE_CONFIRM, ROUTE_SYNC_DYNAMIC,
                  CATALOG_TABS, CATALOG_CLIENT, AOS_SHEET_TAB, MIGRATION_SQL, SCHEMA]) {
   assert(existsSync(f), `file tồn tại: ${f.replace(ROOT, '')}`);
 }
@@ -76,7 +80,7 @@ const writerFundsSrc   = stripComments(writerFundsRaw);
 const sheetsSyncSrc    = stripComments(readFileSync(SHEETS_SYNC, 'utf8'));
 const routePreviewSrc  = stripComments(readFileSync(ROUTE_PREVIEW, 'utf8'));
 const routeConfirmSrc  = stripComments(readFileSync(ROUTE_CONFIRM, 'utf8'));
-const routeSyncSrc     = stripComments(readFileSync(ROUTE_SYNC_FUNDS, 'utf8'));
+const routeSyncSrc     = stripComments(readFileSync(ROUTE_SYNC_DYNAMIC, 'utf8'));
 const catalogTabsSrc   = stripComments(readFileSync(CATALOG_TABS, 'utf8'));
 const catalogClientSrc = stripComments(readFileSync(CATALOG_CLIENT, 'utf8'));
 const aosSheetTabSrc   = stripComments(readFileSync(AOS_SHEET_TAB, 'utf8'));
@@ -126,7 +130,7 @@ console.log('\n(b) một-cửa-ghi nhận workspaceId · CẤM sheetId ngoài');
   }
   // routes gọi writeToSheet chỉ với workspaceId — KHÔNG tự truyền sheetId
   assert(!/writeToSheet\([^)]*sheetId/.test(routeSyncSrc),
-    'sync-funds route KHÔNG truyền sheetId vào writeToSheet');
+    'sync/[target] route KHÔNG truyền sheetId vào writeToSheet');
   // Cách LKCRM tra sheetId: từ Workspace.sheetId qua Prisma
   assert(/prisma\.workspace\.findUnique/.test(writerSrc),
     'writer.ts tra sheetId từ prisma.workspace (không nhận ngoài)');
@@ -333,9 +337,10 @@ console.log('\n(V4c) dán link KHÔNG tự bật ghi · confirm cần confirmed:
   const updateIdx = routeConfirmSrc.search(/\bprisma\.workspace\.update\s*\(/);
   assert(stampIdx > 0 && updateIdx > 0 && stampIdx < updateIdx,
     `confirm route stampFingerprint TRƯỚC prisma.workspace.update (stamp@${stampIdx} · update@${updateIdx})`);
-  // UI AosSheetTab: nút "Sync Funds" chỉ enable sau khi confirmed
-  assert(/confirmed[\s\S]{0,300}Sync/.test(aosSheetTabSrc),
-    'AosSheetTab hiển thị nút Sync sau khi confirmed');
+  // UI AosSheetTab: sau khi confirmed thì render các nút sync từ bảng khai
+  // (K7c-γ V1: từ 1 nút "Sync Funds" của α → N nút render từ SYNC_TARGET_META).
+  assert(/confirmed[\s\S]{0,700}syncTargets\.map/.test(aosSheetTabSrc),
+    'AosSheetTab render syncTargets.map sau khi confirmed (γ: từ bảng khai)');
 }
 
 console.log(`\n${pass} pass · ${fail} fail`);

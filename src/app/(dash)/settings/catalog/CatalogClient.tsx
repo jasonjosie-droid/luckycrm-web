@@ -15,6 +15,7 @@ import CurrenciesPanel from './CurrenciesPanel';
 import KindPanel from './KindPanel';
 import AosSheetTab from './AosSheetTab';
 import type { DatabaseItem } from './database-items';
+import type { SyncTargetMeta } from '@/lib/aos-sheet/sync-targets';
 
 type Currency = {
   id: number;
@@ -32,9 +33,22 @@ type Props = {
   currencies: Currency[];
   workspaceName: string | null;
   currentSheetId: string | null;
+  // K7c-γ · V2 · D128c — timestamps đổi link + dismiss (ISO strings từ server).
+  sheetLinkChangedAt: string | null;
+  sheetLinkAlertDismissedAt: string | null;
+  // K7c-γ · V1 · SYNC_TARGET_META từ bảng khai server — render nút từ dữ liệu.
+  syncTargets: readonly SyncTargetMeta[];
 };
 
-export default function CatalogClient({ databaseItems, currencies, workspaceName, currentSheetId }: Props) {
+export default function CatalogClient({
+  databaseItems,
+  currencies,
+  workspaceName,
+  currentSheetId,
+  sheetLinkChangedAt,
+  sheetLinkAlertDismissedAt,
+  syncTargets,
+}: Props) {
   const [activeId, setActiveId] = useState<string>(CATALOG_TABS[0]?.id ?? 'database');
   const active = CATALOG_TABS.find((t) => t.id === activeId) ?? CATALOG_TABS[0];
 
@@ -104,7 +118,13 @@ export default function CatalogClient({ databaseItems, currencies, workspaceName
           />
         )}
         {active?.id === 'aos-sheet' && (
-          <AosSheetTab currentSheetId={currentSheetId} workspaceName={workspaceName} />
+          <AosSheetTab
+            currentSheetId={currentSheetId}
+            workspaceName={workspaceName}
+            sheetLinkChangedAt={sheetLinkChangedAt}
+            sheetLinkAlertDismissedAt={sheetLinkAlertDismissedAt}
+            syncTargets={syncTargets}
+          />
         )}
       </div>
     </div>

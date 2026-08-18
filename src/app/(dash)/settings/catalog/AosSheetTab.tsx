@@ -1,70 +1,89 @@
 'use client';
 
-// K7c-α · V4 tối thiểu · D102 · D107 · D108 · D131c
+// K7c-α · V4 · D102 · D107 · D108 · D131c
+// K7c-γ · V1/V2/V3/V4 · D128c · D129c · D131b · D131c · D133b
+// K7c-γ-FIX-2 · D148 · vỏ mỏng, MỌI đường API đi qua @/lib/aos-sheet/client
 //
 // Tab thứ 5 của /settings/catalog — "AOS Sheet" (bản COPY per-workspace).
-// SCOPE α:
-//   ① dán link Google Sheet
-//   ② xem trước (LKCRM đọc và HIỆN RA cái nó thấy · D131c)
-//   ③ xác nhận tường minh "đây là bản COPY, cho LKCRM ghi vào"
-//   ④ đóng dấu vân tay + lưu sheetId
-//   ⑤ bấm "Sync Funds" ⇒ writer chạy · trả report "đã ghi gì"
+// γ THAY THẾ mọi chú thích "để γ" của α — α ĐÃ ship wizard 3-step + link
+// template + email robot + nút Chép + dán link (dòng 130-160). γ đóng nốt:
+//   ① MỘT CỬA SYNC — nút render TỪ BẢNG khai `SYNC_TARGET_META`, không gõ
+//      tay N nút (§0.1e luật 2). Sheet nào header lệch ⇒ nút mờ + nói lý
+//      do NGAY (E14 — hành động phản ánh trạng thái thật).
+//   ② DẢI ĐỎ ĐỔI LINK — cờ SỐNG trong DB (`Workspace.sheetLinkChangedAt` +
+//      `sheetLinkAlertDismissedAt`). CẤM useState/sessionStorage/localStorage/
+//      timer cho cờ này (D128c: "bấm X mới tắt" ⇒ phải sống qua tải lại
+//      trang · chỉ DB đáp ứng). Nút X gọi hàm `dismissLinkAlert` của client.ts.
+//   ③ PREVIEW 4/4 — kiểm header cho MỌI entry `SHEET_CONTRACTS`, render
+//      TỪNG DÒNG per sheet, chặn nút CHỈ của sheet lỗi (D129c · E14).
+//   ④ WIZARD 3 BƯỚC giữ NGUYÊN (α đã ship) — γ CẤM cook lại.
 //
-// KHÔNG cook ở α (để γ): wizard 3-step template + link + copy nút email · dải
-// cảnh báo ĐỎ khi đổi link (V4b). Ở α: tab hiển thị Sheet ID hiện tại + nút
-// "Đổi link" mở lại luồng ①-④, KHÔNG có banner đỏ (D128c ⇒ γ).
+// FIX-2 (D148 · nghĩa 2 "dễ điều chuyển"): file này KHÔNG chép đường dẫn
+// miền `aos-sheet` — mọi endpoint qua 4 hàm hành động của `client.ts`.
+// Consumer tương lai (`/affiliate-offers/{id}` v.v.) `import { syncTarget }
+// from '@/lib/aos-sheet/client'` là dùng được ngay, 0 chép JSX, 0 import
+// chéo route.
 
 import { useState } from 'react';
-
-type FingerprintStatus = 'match' | 'mismatch' | 'not-stamped';
-
-type PreviewResult = {
-  ok: true;
-  sheetId: string;
-  title: string;
-  sheetTitles: string[];
-  fingerprint: { status: FingerprintStatus; workspaceId?: number };
-  projectOsSignal: { hasSignal: boolean; sample: string | null };
-  fundsHeader:
-    | { ok: true; headerRow: number }
-    | { ok: false; error: string; missing: string[]; found: string[] };
-  currentSheetId: string | null;
-};
-
-type ApiError = { ok: false; error: string; message?: string };
-
-type WriteReport = {
-  sheet: string;
-  rowsInserted: number;
-  rowsUpdated: number;
-  cellsWritten: number;
-  warnings: string[];
-  notes: string[];
-};
+import type { SyncTargetMeta } from '@/lib/aos-sheet/sync-targets';
+import {
+  previewSheet,
+  confirmSheet,
+  dismissLinkAlert,
+  syncTarget,
+  type PreviewResult,
+  type WriteReport,
+  type HeaderCheckResult,
+} from '@/lib/aos-sheet/client';
 
 type Props = {
   currentSheetId: string | null;
   workspaceName: string | null;
+  sheetLinkChangedAt: string | null;
+  sheetLinkAlertDismissedAt: string | null;
+  syncTargets: readonly SyncTargetMeta[];
 };
 
 const TEMPLATE_ID = '1KDHLuJF3gu3H_d8YDq59gCYNppnFQE6P1oBUFHMiHl0';
 const ROBOT_EMAIL = 'googlesheet@luckycrm-net.iam.gserviceaccount.com';
 
-export default function AosSheetTab({ currentSheetId, workspaceName }: Props) {
+// D128c · điều kiện HIỆN DẢI ĐỎ: changedAt != null AND
+// (dismissedAt == null OR dismissedAt < changedAt).
+// !! Cờ ở DB — thuộc tính đọc từ prop (server component đã fetch), KHÔNG
+// tính lại ở client. Tải lại trang = server đọc lại DB = cờ đúng.
+function shouldShowLinkAlert(
+  changedAt: string | null,
+  dismissedAt: string | null,
+): boolean {
+  if (!changedAt) return false;
+  if (!dismissedAt) return true;
+  return new Date(dismissedAt).getTime() < new Date(changedAt).getTime();
+}
+
+export default function AosSheetTab({
+  currentSheetId,
+  workspaceName,
+  sheetLinkChangedAt: initialChangedAt,
+  sheetLinkAlertDismissedAt: initialDismissedAt,
+  syncTargets,
+}: Props) {
   const [url, setUrl] = useState('');
-  const [busy, setBusy] = useState<'preview' | 'confirm' | 'sync' | null>(null);
+  const [busy, setBusy] = useState<'preview' | 'confirm' | 'sync' | 'dismiss' | null>(null);
   const [preview, setPreview] = useState<PreviewResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<{ sheetId: string } | null>(null);
-  const [syncReport, setSyncReport] = useState<WriteReport | null>(null);
+  const [syncReports, setSyncReports] = useState<Record<string, WriteReport>>({});
+  // !! D128c: cờ dải đỏ SỐNG ở DB. Sau các thao tác thay đổi cờ (X, hoặc
+  // confirm đổi link) ta refetch từ server không đơn giản ở client-only;
+  // thay vào đó lưu bản chụp ban đầu + cập nhật ĐỊA PHƯƠNG khi biết chắc.
+  // Tải lại trang sẽ đọc lại server ⇒ chân lý ở DB.
+  const [changedAt, setChangedAt] = useState<string | null>(initialChangedAt);
+  const [dismissedAt, setDismissedAt] = useState<string | null>(initialDismissedAt);
 
-  async function callApi<T>(path: string, body: unknown): Promise<T | ApiError> {
-    const r = await fetch(path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    return r.json();
+  const showLinkAlert = shouldShowLinkAlert(changedAt, dismissedAt);
+
+  function pickErrorMessage(res: { error: string; message?: string }, fallback: string): string {
+    return res.message ?? res.error ?? fallback;
   }
 
   async function onPreview() {
@@ -72,13 +91,13 @@ export default function AosSheetTab({ currentSheetId, workspaceName }: Props) {
     setError(null);
     setPreview(null);
     setConfirmed(null);
-    setSyncReport(null);
-    const res = await callApi<PreviewResult>('/api/aos-sheet/preview', { url });
+    setSyncReports({});
+    const res = await previewSheet(url);
     setBusy(null);
-    if ('ok' in res && res.ok) {
+    if (res.ok) {
       setPreview(res);
     } else {
-      setError((res as ApiError).message ?? (res as ApiError).error ?? 'preview-failed');
+      setError(pickErrorMessage(res, 'preview-failed'));
     }
   }
 
@@ -86,37 +105,55 @@ export default function AosSheetTab({ currentSheetId, workspaceName }: Props) {
     if (!preview) return;
     setBusy('confirm');
     setError(null);
-    const res = await callApi<{ ok: true; sheetId: string }>('/api/aos-sheet/confirm', {
-      url,
-      confirmed: true,
-    });
+    const res = await confirmSheet(url);
     setBusy(null);
-    if ('ok' in res && res.ok) {
-      setConfirmed({ sheetId: (res as { sheetId: string }).sheetId });
+    if (res.ok) {
+      setConfirmed({ sheetId: res.sheetId });
+      // Nếu đây LÀ đổi link ⇒ server đã ghi sheetLinkChangedAt=now +
+      // reset dismissedAt. Cập nhật cờ địa phương ĐỒNG NHẤT với DB.
+      if (res.linkChanged) {
+        setChangedAt(new Date().toISOString());
+        setDismissedAt(null);
+      }
     } else {
-      setError((res as ApiError).message ?? (res as ApiError).error ?? 'confirm-failed');
+      setError(pickErrorMessage(res, 'confirm-failed'));
     }
   }
 
-  async function onSync() {
+  async function onDismissAlert() {
+    setBusy('dismiss');
+    const res = await dismissLinkAlert();
+    setBusy(null);
+    if (res.ok) {
+      setDismissedAt(new Date().toISOString());
+    } else {
+      setError(pickErrorMessage(res, 'dismiss-failed'));
+    }
+  }
+
+  async function onSync(targetKey: string) {
     setBusy('sync');
     setError(null);
-    setSyncReport(null);
-    const res = await callApi<{ ok: true; report: WriteReport }>('/api/aos-sheet/sync-funds', {});
+    const res = await syncTarget(targetKey);
     setBusy(null);
-    if ('ok' in res && res.ok) {
-      setSyncReport((res as { report: WriteReport }).report);
+    if (res.ok) {
+      setSyncReports((prev) => ({ ...prev, [targetKey]: res.report }));
     } else {
-      setError((res as ApiError).message ?? (res as ApiError).error ?? 'sync-failed');
+      setError(pickErrorMessage(res, 'sync-failed'));
     }
   }
 
   const isLinkedNow = currentSheetId != null || confirmed != null;
   const canConfirm =
-    preview &&
+    preview != null &&
     preview.fingerprint.status !== 'mismatch' &&
-    (preview.fundsHeader.ok || false) &&
     !preview.projectOsSignal.hasSignal;
+
+  // Map key → header check result (per-sheet gate cho nút sync).
+  const headerByKey = new Map<string, HeaderCheckResult>();
+  if (preview) {
+    for (const hc of preview.headerChecks) headerByKey.set(hc.key, hc);
+  }
 
   return (
     <div className="space-y-6">
@@ -126,6 +163,36 @@ export default function AosSheetTab({ currentSheetId, workspaceName }: Props) {
           LKCRM ghi số vào một <b>bản COPY</b> của Google Sheet mẫu để đối chiếu độ chính xác (D131). Sheet AOS thật vẫn do ProjectOS ghi — LKCRM tuyệt đối không đụng.
         </p>
       </div>
+
+      {/* K7c-γ · V2 · D128c — DẢI ĐỎ đổi link. Cờ ở DB, tải lại trang vẫn còn. */}
+      {showLinkAlert && (
+        <div
+          role="alert"
+          className="rounded-lg border-2 border-status-bad-line bg-status-bad-bg p-4 text-sm text-status-bad-fg"
+        >
+          <div className="flex items-start gap-3">
+            <div className="flex-1 space-y-2">
+              <div className="font-semibold">
+                CHÚ Ý: Link Sheet đã ĐỔI — bấm X để tắt cảnh báo này
+              </div>
+              <ul className="list-disc ml-5 space-y-1 text-xs">
+                <li>Sheet <b>cũ</b> đã <b>thôi được cập nhật</b> — LKCRM chỉ ghi vào sheet mới.</li>
+                <li>Sheet <b>mới</b> phải được <b>share cho robot</b> ({ROBOT_EMAIL}) với quyền Editor, không thì lần sync tới sẽ báo lỗi PERMISSION_DENIED.</li>
+                <li>LKCRM đã <b>đóng dấu vân tay mới</b> lên sheet này (developerMetadata cấp spreadsheet). Nếu đổi lần nữa, dải cảnh báo sẽ hiện lại.</li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              onClick={onDismissAlert}
+              disabled={busy === 'dismiss'}
+              aria-label="Tắt cảnh báo đổi link"
+              className="shrink-0 rounded-md border border-status-bad-line bg-white px-3 py-1 text-lg font-bold text-status-bad-fg hover:bg-status-bad-bg disabled:opacity-50"
+            >
+              {busy === 'dismiss' ? '…' : '×'}
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="rounded-lg border border-decorative bg-surface-panel p-4 space-y-3">
         <div className="text-sm font-semibold">Ba bước chuẩn bị bản COPY</div>
@@ -164,7 +231,7 @@ export default function AosSheetTab({ currentSheetId, workspaceName }: Props) {
           <div className="font-medium">Sheet hiện tại của workspace:</div>
           <code className="text-xs">{currentSheetId}</code>
           <div className="mt-1 text-secondary text-xs">
-            Dán link mới ở dưới và bấm Xem trước để đổi (dải cảnh báo ĐỎ đổi link sẽ có ở γ).
+            Dán link mới ở dưới và bấm Xem trước để đổi. Khi đổi, dải cảnh báo đỏ sẽ hiện ở trên cùng và chỉ tắt bằng nút <b>×</b>.
           </div>
         </div>
       )}
@@ -207,15 +274,29 @@ export default function AosSheetTab({ currentSheetId, workspaceName }: Props) {
             <b>Các sheet:</b> {preview.sheetTitles.join(' · ')}
           </div>
 
+          {/* K7c-γ · V3 · D129c — kiểm HEADER 4 hợp đồng, hiện TỪNG DÒNG per sheet */}
           <div className="text-sm">
-            <b>Kiểm header sheet Funds:</b>{' '}
-            {preview.fundsHeader.ok ? (
-              <span className="text-status-good-fg">OK (R{preview.fundsHeader.headerRow})</span>
-            ) : (
-              <span className="text-data-neg">
-                LỆCH — {preview.fundsHeader.error}
-              </span>
-            )}
+            <div className="font-semibold mb-1">Kiểm header hợp đồng ({preview.headerChecks.length} sheet):</div>
+            <ul className="space-y-1 list-none ml-0">
+              {preview.headerChecks.map((hc) => (
+                <li key={hc.key} className="text-xs">
+                  {hc.ok ? (
+                    <span>
+                      <span className="text-status-good-fg font-semibold">[OK]</span>{' '}
+                      <code>{hc.sheet}</code> — OK (R{hc.headerRow})
+                    </span>
+                  ) : (
+                    <span>
+                      <span className="text-data-neg font-semibold">[LỆCH]</span>{' '}
+                      <code>{hc.sheet}</code> —{' '}
+                      <span className="text-data-neg">
+                        thiếu cột [{hc.missing.join(', ') || '(không parse được)'}]
+                      </span>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="text-sm">
@@ -253,11 +334,6 @@ export default function AosSheetTab({ currentSheetId, workspaceName }: Props) {
                 ? 'Đang đóng dấu...'
                 : 'Xác nhận: đây là bản COPY, cho LKCRM ghi vào'}
             </button>
-            {!canConfirm && !preview.fundsHeader.ok && (
-              <div className="mt-2 text-xs text-data-neg">
-                Header không khớp ⇒ không thể ghi. Kiểm tra sheet Funds có đúng cột A-K không.
-              </div>
-            )}
             {!canConfirm && preview.projectOsSignal.hasSignal && (
               <div className="mt-2 text-xs text-data-neg">
                 Có dấu hiệu ProjectOS ⇒ mặc định KHÔNG cho bật (D131c) — nếu vẫn chắc chắn, hỏi Master.
@@ -267,47 +343,77 @@ export default function AosSheetTab({ currentSheetId, workspaceName }: Props) {
         </div>
       )}
 
-      {confirmed && (
+      {(confirmed || (currentSheetId && !preview)) && (
         <div className="rounded-lg border border-status-good-line bg-status-good-bg p-4 space-y-3">
           <div className="text-sm font-semibold text-status-good-fg">
-            Đã đóng dấu vân tay và lưu Sheet ID: <code>{confirmed.sheetId}</code>
+            {confirmed
+              ? `Đã đóng dấu vân tay và lưu Sheet ID: ${confirmed.sheetId}`
+              : 'Workspace đã liên kết với sheet — bấm nút bên dưới để đồng bộ theo sheet đích.'}
           </div>
 
-          <div>
-            <button
-              type="button"
-              onClick={onSync}
-              disabled={busy != null}
-              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-            >
-              {busy === 'sync' ? 'Đang ghi...' : 'Sync Funds ngay'}
-            </button>
+          {/* K7c-γ · V1 · MỘT CỬA SYNC — render N nút TỪ BẢNG khai, không gõ tay */}
+          <div className="flex flex-wrap gap-2">
+            {syncTargets.map((t) => {
+              const hc = headerByKey.get(t.key);
+              const headerLocked = hc != null && !hc.ok;
+              const disabled = busy != null || headerLocked;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => onSync(t.key)}
+                  disabled={disabled}
+                  title={
+                    headerLocked && !hc.ok
+                      ? `Header lệch — thiếu cột [${hc.missing.join(', ')}]`
+                      : t.description
+                  }
+                  className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {busy === 'sync' ? '…' : t.label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="text-xs text-secondary">
+            {syncTargets.length} target khai trong <code>SYNC_TARGET_META</code> — thêm sheet mới = thêm một dòng ở <code>src/lib/aos-sheet/sync-targets.ts</code>, không sửa UI.
           </div>
         </div>
       )}
 
-      {syncReport && (
-        <div className="rounded-lg border border-decorative bg-surface-panel p-4 space-y-2">
-          <div className="text-sm font-semibold">Kết quả sync {syncReport.sheet}</div>
+      {Object.entries(syncReports).map(([key, rpt]) => (
+        <div
+          key={key}
+          className="rounded-lg border border-decorative bg-surface-panel p-4 space-y-2"
+        >
+          <div className="text-sm font-semibold">Kết quả sync {rpt.sheet || key}</div>
           <div className="text-sm">
-            Đã thêm <b>{syncReport.rowsInserted}</b> dòng · ghi <b>{syncReport.cellsWritten}</b> ô
+            Thêm <b>{rpt.rowsInserted}</b> dòng · cập nhật <b>{rpt.rowsUpdated}</b> dòng · ghi <b>{rpt.cellsWritten}</b> ô
           </div>
-          {syncReport.notes.length > 0 && (
+          {rpt.notes.length > 0 && (
             <ul className="text-xs text-secondary space-y-1 list-disc ml-5">
-              {syncReport.notes.map((n, i) => (
+              {rpt.notes.map((n, i) => (
                 <li key={i}>{n}</li>
               ))}
             </ul>
           )}
-          {syncReport.warnings.length > 0 && (
+          {rpt.warnings.length > 0 && (
             <div className="rounded bg-status-bad-bg p-2 text-xs text-status-bad-fg space-y-1">
-              {syncReport.warnings.map((w, i) => (
+              {rpt.warnings.map((w, i) => (
                 <div key={i}>! {w}</div>
               ))}
             </div>
           )}
+          {rpt.counters && Object.keys(rpt.counters).length > 0 && (
+            <div className="text-xs text-secondary">
+              Counter tách nhãn:{' '}
+              {Object.entries(rpt.counters)
+                .map(([k, v]) => `${k}=${v}`)
+                .join(' · ')}
+            </div>
+          )}
         </div>
-      )}
+      ))}
     </div>
   );
 }

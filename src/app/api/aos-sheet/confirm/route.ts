@@ -83,10 +83,27 @@ export async function POST(req: Request) {
     );
   }
 
+  // K7c-γ · V2 · D128c — set cờ đổi link + reset dismissedAt trong CÙNG một
+  // update. Lần ĐẦU liên kết (currentSheetId == null) KHÔNG phải "đổi", KHÔNG
+  // bật cảnh báo — bật ở đây là dạy người dùng bỏ qua dải đỏ. Cùng liên kết
+  // sheetId cũ (dán lại chính link đang có) cũng KHÔNG bật.
+  const currentRow = await prisma.workspace.findUnique({
+    where: { id: workspaceId },
+    select: { sheetId: true },
+  });
+  const currentSheetId = currentRow?.sheetId ?? null;
+  const isLinkChange = currentSheetId != null && currentSheetId !== sheetId;
+
   await prisma.workspace.update({
     where: { id: workspaceId },
-    data: { sheetId },
+    data: isLinkChange
+      ? {
+          sheetId,
+          sheetLinkChangedAt: new Date(),
+          sheetLinkAlertDismissedAt: null,
+        }
+      : { sheetId },
   });
 
-  return NextResponse.json({ ok: true, sheetId, workspaceId });
+  return NextResponse.json({ ok: true, sheetId, workspaceId, linkChanged: isLinkChange });
 }
