@@ -45,6 +45,7 @@ import {
   sameBusinessValues,
   pickIncomingBusinessValues,
   chooseSnapshotsToKeep,
+  isMoneyBearing,
 } from '../src/lib/billing-snapshot/dedupe.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -299,6 +300,9 @@ function mkSnap(id, isoDate, values) {
     paymentMethodLast4: values.paymentMethodLast4 ?? null,
     paymentStatus: values.paymentStatus ?? null,
     billingDate: values.billingDate ?? null,
+    // D145 · Wise-frozen · dòng cũ có thể mang giá trị ở đây dù native NULL.
+    netCostUsd: values.netCostUsd ?? null,
+    paymentsTotalUsd: values.paymentsTotalUsd ?? null,
   };
 }
 
@@ -341,6 +345,73 @@ function mkSnap(id, isoDate, values) {
   const single = [mkSnap(1, '2026-07-01T00:00:00Z', { balanceAmount: 1 })];
   const keep1 = chooseSnapshotsToKeep(single);
   assert(keep1.size === 1 && keep1.has(1), 'chỉ 1 snapshot ⇒ giữ chính nó');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// (d2) D145 · DÒNG MANG TIỀN GIỮ VÔ ĐIỀU KIỆN (hình dạng THẬT của dòng cũ)
+// ─────────────────────────────────────────────────────────────────────────────
+console.log('\n(d2) D145 · vế "dòng mang tiền ⇒ giữ vô điều kiện"');
+
+// isMoneyBearing
+{
+  assert(isMoneyBearing({}) === false, 'isMoneyBearing({}) = false');
+  assert(isMoneyBearing({ netCostUsd: null, paymentsTotalUsd: null }) === false,
+    'isMoneyBearing(cả 2 NULL) = false');
+  assert(isMoneyBearing({ netCostUsd: 100, paymentsTotalUsd: null }) === true,
+    'isMoneyBearing(netCostUsd non-null) = true');
+  assert(isMoneyBearing({ netCostUsd: null, paymentsTotalUsd: 50 }) === true,
+    'isMoneyBearing(paymentsTotalUsd non-null) = true');
+  assert(isMoneyBearing({ netCostUsd: 0 }) === true,
+    'isMoneyBearing(netCostUsd=0) = true (0 khác NULL)');
+}
+
+// DƯƠNG hành vi (E20 · hình dạng THẬT của dòng cũ prod):
+// native đều NULL (D79 không backfill), *Usd có giá trị và ĐỔI giữa 2 dòng
+// liền kề — đây là chuyển động tiền của quá khứ. Cả hai dòng phải GIỮ.
+{
+  // Hình dạng dòng cũ trước FIX-2: native NULL 100%, *Usd có giá trị.
+  const rowsBefore = [
+    mkSnap(101, '2026-05-01T00:00:00Z', {
+      // native đều NULL
+      netCostUsd: 1000, paymentsTotalUsd: 800,
+    }),
+    mkSnap(102, '2026-05-02T00:00:00Z', {
+      // native vẫn NULL (LPP chưa gửi trường native cho snapshot cũ)
+      netCostUsd: 1050, paymentsTotalUsd: 850, // *Usd ĐỔI = tiền chuyển động
+    }),
+    mkSnap(103, '2026-05-03T00:00:00Z', {
+      netCostUsd: 1100, paymentsTotalUsd: 900,
+    }),
+  ];
+  const keep = chooseSnapshotsToKeep(rowsBefore);
+  // Trước FIX-2: (a)+(d)+(c) chỉ giữ 101 (initial+cuối T5) + 103 (latest) = 2;
+  // 102 bị coi là "trùng" (vì sameBusinessValues so bằng native, cả 3 dòng native NULL đều nhau) ⇒ XOÁ.
+  // Sau FIX-2: vế (e) giữ CẢ 3 vì cả 3 mang tiền ⇒ 0 dòng mang tiền bị xoá.
+  assert(keep.has(101) && keep.has(102) && keep.has(103),
+    `D145 · cả 3 dòng có netCostUsd non-null đều GIỮ (đo: keep=[${[...keep].sort().join(',')}])`);
+  // ÂM: 0 dòng mang tiền bị loại
+  const moneyBearingDeleted = rowsBefore.filter((r) => !keep.has(r.id) && isMoneyBearing(r));
+  assert(moneyBearingDeleted.length === 0,
+    `ÂM · 0 dòng mang tiền bị xoá (đo: ${moneyBearingDeleted.length})`);
+}
+
+// Ca hỗn hợp: chuỗi có dòng mang tiền và dòng không mang tiền
+{
+  const rows = [
+    mkSnap(201, '2026-06-01T00:00:00Z', { balanceAmount: 10 }),                   // không mang tiền (không native, không *Usd)
+    mkSnap(202, '2026-06-05T00:00:00Z', { balanceAmount: 10 }),                   // trùng, không mang tiền ⇒ XOÁ
+    mkSnap(203, '2026-06-10T00:00:00Z', { balanceAmount: 10, netCostUsd: 500 }),  // trùng native NHƯNG mang tiền ⇒ GIỮ (vế e)
+    mkSnap(204, '2026-06-15T00:00:00Z', { balanceAmount: 10 }),                   // trùng, không mang tiền ⇒ XOÁ
+    mkSnap(205, '2026-06-30T23:00:00Z', { balanceAmount: 10 }),                   // (c) cuối T6 + (d) latest
+  ];
+  const keep = chooseSnapshotsToKeep(rows);
+  const expected = new Set([201, 203, 205]);
+  const keepArr = [...keep].sort((a, b) => a - b);
+  assert(keep.size === expected.size && [...expected].every((e) => keep.has(e)),
+    `D145 · giữ [201, 203, 205] · 203 vì mang tiền · 202/204 xoá (đo: [${keepArr.join(',')}])`);
+  // ÂM: dòng 203 (mang tiền, trùng native với 201/202/204) VẪN nằm trong tập giữ
+  assert(keep.has(203),
+    'ÂM · dòng mang tiền GIỮ dù native trùng với dòng liền trước (vế e thắng vế b)');
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -410,6 +481,26 @@ console.log('\n(g) SCRIPT DỌN · dry-run mặc định · execute qua cờ tư
     'deleteMany nằm SAU nhánh `if (execute ...)` (dry-run KHÔNG xoá)');
   // Có in cả bảng per CID và TỔNG (đo bằng sự hiện diện chuỗi 'TỔNG')
   assert(/TỔNG/.test(src), 'script in dòng TỔNG (per-CID + tổng cộng · D141)');
+  // D145 · script phải in 3 con số kiểm và tự chặn --execute khi số ① ≠ 0
+  assert(/sumMoneyBearingDeleted/.test(src),
+    'D145 · script đếm sumMoneyBearingDeleted (con số ①)');
+  assert(/sumMonthEndpointsKept/.test(src) && /sumMonthPairsInData/.test(src),
+    'D145 · script đếm sumMonthEndpointsKept vs sumMonthPairsInData (con số ②)');
+  assert(/sumZeroKeepCids/.test(src),
+    'D145 · script đếm sumZeroKeepCids (con số ③)');
+  // 🟥 script TỰ CHẶN --execute khi money-bearing-deleted > 0 (D145 · người vận
+  // hành không phải người canh). Đo: có `process.exit` sau kiểm sumMoneyBearing.
+  const chanIdx = stripped.search(/if\s*\(\s*execute\s*&&\s*sumMoneyBearingDeleted\s*>\s*0\s*\)/);
+  assert(chanIdx >= 0,
+    'D145 · script TỰ CHẶN --execute khi sumMoneyBearingDeleted > 0');
+  // ÂM · nhánh chặn phải gọi process.exit BÊN TRONG cùng block. Đo bằng khoá:
+  // (a) `process.exit` xuất hiện sau `chanIdx`
+  // (b) xuất hiện TRƯỚC lời gọi `deleteMany` kế tiếp — nếu không thì delete
+  //     lọt qua cả khi money-bearing bị xoá
+  const exitAfterChan = stripped.indexOf('process.exit', chanIdx);
+  const deleteAfterChan = stripped.indexOf('deleteMany', chanIdx);
+  assert(exitAfterChan > chanIdx && exitAfterChan < deleteAfterChan,
+    `D145 · process.exit xuất hiện SAU chan block và TRƯỚC deleteMany kế (chan=${chanIdx} · exit=${exitAfterChan} · nextDelete=${deleteAfterChan})`);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -139,12 +139,43 @@ export function pickIncomingBusinessValues(accountData, netCostNative) {
 }
 
 /**
- * Luật GIỮ của script dọn (V3 · D140 luật 2 + 4 · D141 việc 3):
+ * Field WISE-FROZEN (`*Usd`) mà `period-diff` của K5b·K8a·K10 đọc. NULL cho
+ * dòng cũ vì cột này thêm ở AU4/K8a/K10 sau — nhưng ~0,66% dòng cũ CÓ giá trị
+ * (Jason đo prod 18/08: 6.264/951.477 · ~99,3% NULL). Dùng để KIỂM "dòng có
+ * mang thông tin period-diff không", KHÔNG dùng để so dedupe (③ D141).
+ */
+const MONEY_USD_FIELDS = ['netCostUsd', 'paymentsTotalUsd'];
+
+/**
+ * DƯƠNG · dòng có bất kỳ `netCostUsd`/`paymentsTotalUsd` != NULL ⇒ mang thông
+ * tin period-diff. Xoá là mất bản ghi duy nhất còn lại — KHÔNG hồi được (D79
+ * không backfill).
+ * @param {Record<string, unknown>} snapshot
+ * @returns {boolean}
+ */
+export function isMoneyBearing(snapshot) {
+  for (const f of MONEY_USD_FIELDS) {
+    const v = snapshot[f];
+    if (v != null) return true;
+  }
+  return false;
+}
+
+/**
+ * Luật GIỮ của script dọn (V3 · D140 luật 2+4 · D141 việc 3 · D145).
  *   (a) dòng đầu tiên (initial state per CID) — không có "trước" để so
  *   (b) dòng có business values ≠ dòng liền trước theo capturedAt ASC
  *   (c) dòng CUỐI mỗi tháng theo (year, month của capturedAt) — mốc
  *       pickLatestBefore của K5b/K8a/K10, sai luật này là hỏng mô hình tiền
  *   (d) dòng MỚI NHẤT per CID
+ *   (e) 🟥 dòng MANG TIỀN (`isMoneyBearing`) — GIỮ VÔ ĐIỀU KIỆN (D145).
+ *       Vế này KHÔNG phải dedupe theo giá trị. Nó là:
+ *       *"dòng nào là BẰNG CHỨNG DUY NHẤT còn lại thì không đụng vào."*
+ *       Hai cột native mới (`netCost`/`paymentsTotal`) NULL trên mọi dòng
+ *       cũ (D79 không backfill) ⇒ (b) mù với chuyển động tiền quá khứ; mà
+ *       `netCostUsd`/`paymentsTotalUsd` CÓ giá trị ở 0,66% dòng và chính là
+ *       cột period-diff. Xoá là mất mô hình tiền, không hồi được. Giá: ≤6.264
+ *       dòng — gần như miễn phí. Người sau ĐỪNG "tối ưu" vế này đi.
  * Trả set các `id` cần GIỮ. Input: mảng snapshot đã sắp `capturedAt ASC`,
  * cùng một CID.
  * @param {ReadonlyArray<{ id: number, capturedAt: Date } & Record<string, unknown>>} snapshotsAsc
@@ -171,5 +202,9 @@ export function chooseSnapshotsToKeep(snapshotsAsc) {
     lastOfMonth.set(key, s.id);
   }
   for (const id of lastOfMonth.values()) keep.add(id);
+  // (e) 🟥 D145 · dòng MANG TIỀN — GIỮ VÔ ĐIỀU KIỆN
+  for (const s of snapshotsAsc) {
+    if (isMoneyBearing(s)) keep.add(s.id);
+  }
   return keep;
 }

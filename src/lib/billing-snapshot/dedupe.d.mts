@@ -25,6 +25,8 @@ export function pickIncomingBusinessValues(
   netCostNative: number | null,
 ): Record<string, unknown>;
 
+export function isMoneyBearing(snapshot: Record<string, unknown>): boolean;
+
 export function chooseSnapshotsToKeep<
   S extends { id: number; capturedAt: Date } & Record<string, unknown>,
 >(snapshotsAsc: readonly S[]): Set<number>;
