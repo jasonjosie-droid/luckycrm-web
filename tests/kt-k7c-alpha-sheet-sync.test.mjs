@@ -135,11 +135,14 @@ console.log('\n(b) một-cửa-ghi nhận workspaceId · CẤM sheetId ngoài');
 // ── (c) · DẤU VÂN TAY ĐỌC-SO TRƯỚC GHI ──────────────────────────────────
 console.log('\n(c) dấu vân tay đọc-so TRƯỚC mỗi lần ghi');
 {
-  // writer.ts phải gọi readFingerprint TRƯỚC opts.handler
-  const readFpIdx = writerSrc.indexOf('readFingerprint(');
-  const handlerIdx = writerSrc.indexOf('opts.handler(');
+  // writer.ts phải gọi readFingerprint TRƯỚC opts.handler.
+  // FIX-2: neo cú pháp bằng \b (word boundary) — indexOf('name(') là SUBSTRING
+  // ⇒ đột biến prefix-rename (MUTATED_readFingerprint(...)) vẫn qua vì chứa
+  // readFingerprint( là substring. `.search(/\bname\s*\(/)` chống prefix-rename.
+  const readFpIdx = writerSrc.search(/\breadFingerprint\s*\(/);
+  const handlerIdx = writerSrc.search(/\bopts\.handler\s*\(/);
   assert(readFpIdx > 0 && handlerIdx > 0 && readFpIdx < handlerIdx,
-    'writer.ts gọi readFingerprint TRƯỚC opts.handler(ctx)');
+    'writer.ts gọi readFingerprint TRƯỚC opts.handler(ctx) — vị trí, không phải sự hiện diện');
   // Không match → throw, không tiếp tục
   assert(/fp\.status\s*!==\s*['"]match['"]/.test(writerSrc),
     'writer.ts throw nếu fingerprint không match');
@@ -210,17 +213,40 @@ console.log('\n(k) dấu vân tay qua developerMetadata (không ô/cột/sheet m
 // ── (o) · PREFLIGHT ĐỦ CHỖ (hai ngưỡng) ─────────────────────────────────
 console.log('\n(o) preflight kiểm ĐỦ CHỖ · hai ngưỡng D138a');
 {
-  assert(/measureFundsThresholds/.test(preflightSrc),
-    'preflight.ts export measureFundsThresholds');
+  // FIX-2: preflight.ts export TÊN CHÍNH XÁC (neo cú pháp \b + `export function`)
+  // chống prefix-rename. Nhãn 'export measureFundsThresholds' phải chứng minh
+  // được nó thực sự là export chứ không phải substring trong string literal khác.
+  assert(/\bexport\s+(async\s+)?function\s+measureFundsThresholds\s*\(/.test(preflightSrc),
+    'preflight.ts export function measureFundsThresholds (neo cú pháp \\b)');
   // ĐỌC formula ranges (E, G) — công thức phủ tới đâu
   assert(/formulaLastRow/.test(preflightSrc),
     'ThresholdReport có formulaLastRow');
   // ĐỌC hàng tổng range (SUM/SUBTOTAL)
   assert(/totalRangeLastRow/.test(preflightSrc),
     'ThresholdReport có totalRangeLastRow');
-  // Writer Funds phải GỌI measureFundsThresholds
-  assert(/measureFundsThresholds\(/.test(writerFundsSrc),
-    'writers/funds.ts gọi measureFundsThresholds trước khi ghi');
+  // FIX-2: Writer Funds phải GỌI measureFundsThresholds TRƯỚC lần ghi thật.
+  // Nhãn 'trước khi ghi' phải chứng minh bằng VỊ TRÍ (indexOf so với lần ghi
+  // đầu tiên), không phải sự hiện diện. Bê khuôn (c) :139-142.
+  // Neo cú pháp: `\bmeasureFundsThresholds\s*\(` chống prefix-rename
+  // (MUTATED_measureFundsThresholds( trước đây vẫn qua vì .test() thấy substring).
+  const measureIdx = writerFundsSrc.search(/\bmeasureFundsThresholds\s*\(/);
+  // Lần ghi đầu tiên vào SHEET: một trong hai —
+  //   sheets.spreadsheets.batchUpdate (copyPaste PASTE_FORMULA cho V5e nới công thức)
+  //   sheets.spreadsheets.values.batchUpdate (ghi giá trị dòng)
+  //   sheets.spreadsheets.values.update (ghi giá trị ô lẻ — không dùng ở α nhưng đề phòng)
+  const writePatterns = [
+    /\bsheets\.spreadsheets\.batchUpdate\s*\(/,
+    /\bsheets\.spreadsheets\.values\.batchUpdate\s*\(/,
+    /\bsheets\.spreadsheets\.values\.update\s*\(/,
+  ];
+  const writeIdxs = writePatterns
+    .map((re) => writerFundsSrc.search(re))
+    .filter((i) => i > 0);
+  const firstWriteIdx = writeIdxs.length > 0 ? Math.min(...writeIdxs) : -1;
+  assert(measureIdx > 0, 'writers/funds.ts có lời gọi measureFundsThresholds (neo cú pháp \\b)');
+  assert(firstWriteIdx > 0, 'writers/funds.ts có ít nhất một lần ghi vào sheet (batchUpdate / values.*)');
+  assert(measureIdx > 0 && firstWriteIdx > 0 && measureIdx < firstWriteIdx,
+    `writers/funds.ts gọi measureFundsThresholds TRƯỚC lần ghi đầu tiên (measure@${measureIdx} · write@${firstWriteIdx})`);
   // Không mở rộng được → DỪNG (throw), không ghi lén
   assert(/formulaLastRow\s*<\s*FUNDS_DATA_START_ROW/.test(writerFundsSrc),
     'writers/funds.ts DỪNG khi không có dòng nào có công thức để copy');
@@ -302,11 +328,11 @@ console.log('\n(V4c) dán link KHÔNG tự bật ghi · confirm cần confirmed:
   // confirm route yêu cầu confirmed === true
   assert(/body\.confirmed\s*!==\s*true/.test(routeConfirmSrc),
     'confirm route reject nếu confirmed !== true');
-  // confirm route stampFingerprint TRƯỚC khi update Workspace
-  const stampIdx = routeConfirmSrc.indexOf('stampFingerprint(');
-  const updateIdx = routeConfirmSrc.indexOf('workspace.update');
+  // confirm route stampFingerprint TRƯỚC khi update Workspace — FIX-2 neo cú pháp \b.
+  const stampIdx = routeConfirmSrc.search(/\bstampFingerprint\s*\(/);
+  const updateIdx = routeConfirmSrc.search(/\bprisma\.workspace\.update\s*\(/);
   assert(stampIdx > 0 && updateIdx > 0 && stampIdx < updateIdx,
-    'confirm route stampFingerprint TRƯỚC prisma.workspace.update (nếu Google từ chối, DB không kẹt link chết)');
+    `confirm route stampFingerprint TRƯỚC prisma.workspace.update (stamp@${stampIdx} · update@${updateIdx})`);
   // UI AosSheetTab: nút "Sync Funds" chỉ enable sau khi confirmed
   assert(/confirmed[\s\S]{0,300}Sync/.test(aosSheetTabSrc),
     'AosSheetTab hiển thị nút Sync sau khi confirmed');
