@@ -340,7 +340,9 @@ console.log('\n▶ K4c · Chi từ tiền cá nhân = góp quỹ · guard khối
   }
   // 🟥 EXPECTED_GET_ROUTES · whitelist ĐÓNG (D118 · K4c FIX-1).
   //   6 target D118 (fund · topup · expense · summary · assignments · cards)
-  // + profit-split (whitelist chặt hơn: FOUNDER+ có chủ đích).
+  // + profit-split (FOUNDER+ có chủ đích)
+  // + custody (K9a · D40 · GET dùng requireTreasuryRead sàn LEADER+ · POST/DELETE
+  //   siết FOUNDER+ qua requireCustodyWrite).
   // Thêm GET route mới ⇒ CẬP NHẬT tập này. Guard sẽ báo route lạ để cưỡng chế.
   const EXPECTED_GET_ROUTES = new Set([
     'src/app/api/treasury/fund/route.ts',
@@ -350,6 +352,7 @@ console.log('\n▶ K4c · Chi từ tiền cá nhân = góp quỹ · guard khối
     'src/app/api/treasury/assignments/route.ts',
     'src/app/api/treasury/cards/route.ts',
     'src/app/api/treasury/profit-split/route.ts',
+    'src/app/api/treasury/custody/route.ts',   // K9a · D40 · gate LEADER+ (read) · FOUNDER+ (write)
   ]);
 
   const foundGetRoutes = new Set();

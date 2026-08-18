@@ -1,6 +1,9 @@
 'use client';
 
 // K4b · FUND UI/UX (D115 · D116) — 4 tầng dọc, gập/mở nhớ trạng thái, nhập kiểu sổ.
+// K9a · V5 (D133b · §0.1e vế 3) — lối vào `/treasury/reconciliation` từ Tầng 3
+// (Nạp ngân sách · đúng nơi tiền rời quỹ). Nhãn user đọc là "Đối soát ký quỹ",
+// KHÔNG gõ đường dẫn vào nhãn (guard §0.1e neo điều này).
 //
 // Tầng 0 · KPI (không gập · D115)  → Số dư ròng · Đã góp · Đã rút · Còn giữ (của tôi) · Lãi/Lỗ kỳ
 // Tầng 1 · Quỹ & Người (D69 + D116 · 5 cột tách bạch)
@@ -528,18 +531,26 @@ export default function FundWorkspace({
       {/* Tầng 3 · Nạp ngân sách — kỳ (D126) */}
       <TierAccordion tier={TIER_DEFS[3]} collapsed={collapsed[TIER_DEFS[3].id]} onToggle={toggle}>
         <TopupSummaryTable rows={topupsInPeriodView} />
-        {canWrite && (
-          <div className="th-ledger-head" style={{ marginTop: 12 }}>
-            <div className="th-ledger-summary">
-              <span className="th-ledger-summary-count">
-                {topupsInPeriodView.length}{topupsInPeriodView.length !== topups.length ? `/${topups.length}` : ''} đợt nạp trong kỳ · form modal (Topup 8 fields — giữ modal)
-              </span>
-            </div>
-            <button type="button" className="th-btn-mini th-btn-primary" onClick={() => setShowTopupForm(true)}>
-              + Đợt nạp
-            </button>
+        <div className="th-ledger-head" style={{ marginTop: 12 }}>
+          <div className="th-ledger-summary">
+            <span className="th-ledger-summary-count">
+              {topupsInPeriodView.length}{topupsInPeriodView.length !== topups.length ? `/${topups.length}` : ''} đợt nạp trong kỳ · form modal (Topup 8 fields — giữ modal)
+            </span>
           </div>
-        )}
+          <div className="th-ledger-actions">
+            {/* K9a · V5 · Lối vào từ đúng NƠI TIỀN RỜI QUỸ (§K9a V3 · D99 vế 3).
+                CẤM thêm mục nav (IA v2 khoá). CẤM gõ đường dẫn vào nhãn — dùng
+                <Link href> chứ không phải chuỗi trong câu văn (§0.1e vế 3). */}
+            <a href="/treasury/reconciliation" className="th-btn-mini" title="Đối soát ký quỹ · phương trình đóng 8 số hạng (D32 · §K.2)">
+              → Đối soát ký quỹ
+            </a>
+            {canWrite && (
+              <button type="button" className="th-btn-mini th-btn-primary" onClick={() => setShowTopupForm(true)}>
+                + Đợt nạp
+              </button>
+            )}
+          </div>
+        </div>
       </TierAccordion>
 
       {/* Tầng 4 · Tổng hợp tháng — rate + chênh lệch (rút gọn) */}

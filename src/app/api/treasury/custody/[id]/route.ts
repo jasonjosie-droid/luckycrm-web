@@ -1,0 +1,35 @@
+// K9a · DELETE `/api/treasury/custody/[id]` (D40 · khuôn `fund/[id]/route.ts`)
+//
+// FOUNDER+ (khuôn `requireCustodyWrite` · cùng bậc POST). Kiểm workspace của
+// dòng khớp workspace đang ghi — SYSTEM đi thẳng.
+
+import { NextResponse } from 'next/server';
+import { requireSession } from '@/lib/auth';
+import { requireCustodyWrite } from '@/lib/rbac-gate';
+import { writeWorkspaceId } from '@/lib/ws-scope';
+import { prisma } from '@/lib/db';
+
+export const runtime = 'nodejs';
+
+export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const session = await requireSession();
+  const gate = await requireCustodyWrite(session);
+  if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: 403 });
+
+  const { id: rawId } = await ctx.params;
+  const id = Number(rawId);
+  if (!Number.isFinite(id)) return NextResponse.json({ ok: false, error: 'invalid id' }, { status: 400 });
+
+  const row = await prisma.custodyBalanceSnapshot.findUnique({ where: { id }, select: { workspaceId: true } });
+  if (!row) return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
+
+  if (!session.isSystem) {
+    const workspaceId = await writeWorkspaceId(session);
+    if (workspaceId == null || row.workspaceId !== workspaceId) {
+      return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
+    }
+  }
+
+  await prisma.custodyBalanceSnapshot.delete({ where: { id } });
+  return NextResponse.json({ ok: true });
+}

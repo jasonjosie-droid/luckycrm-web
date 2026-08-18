@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-08-18T13:59:35+07:00",
-  "gitSha": "570fa2e",
+  "generatedAt": "2026-08-18T15:55:37+07:00",
+  "gitSha": "2377db1",
   "counts": {
-    "pages": 74,
-    "apiRoutes": 194,
-    "models": 90,
+    "pages": 75,
+    "apiRoutes": 196,
+    "models": 91,
     "libs": 183,
     "navItems": 44,
     "lppFiles": 111,
@@ -13,7 +13,7 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 1,
-    "drift": 275
+    "drift": 278
   },
   "pages": [
     {
@@ -365,6 +365,11 @@
       "href": "/treasury/fund",
       "file": "src/app/(dash)/treasury/fund/page.tsx",
       "hash": "bae256f6"
+    },
+    {
+      "href": "/treasury/reconciliation",
+      "file": "src/app/(dash)/treasury/reconciliation/page.tsx",
+      "hash": "79ee4dcf"
     },
     {
       "href": "/users",
@@ -1803,6 +1808,23 @@
       ]
     },
     {
+      "path": "/api/treasury/custody",
+      "file": "src/app/api/treasury/custody/route.ts",
+      "hash": "4dc906a4",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/treasury/custody/[id]",
+      "file": "src/app/api/treasury/custody/[id]/route.ts",
+      "hash": "0d3a14e1",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
       "path": "/api/treasury/expense",
       "file": "src/app/api/treasury/expense/route.ts",
       "hash": "78927c7a",
@@ -2034,7 +2056,7 @@
     {
       "name": "AccountDevice",
       "fields": 12,
-      "line": 2206
+      "line": 2252
     },
     {
       "name": "AccountStatementPeriod",
@@ -2044,22 +2066,22 @@
     {
       "name": "AdCreative",
       "fields": 15,
-      "line": 1866
+      "line": 1912
     },
     {
       "name": "AdGroupEntity",
       "fields": 13,
-      "line": 2069
+      "line": 2115
     },
     {
       "name": "AdInventoryItem",
       "fields": 14,
-      "line": 2109
+      "line": 2155
     },
     {
       "name": "AdsScanSession",
       "fields": 16,
-      "line": 2002
+      "line": 2048
     },
     {
       "name": "AffiliateOffer",
@@ -2074,7 +2096,7 @@
     {
       "name": "AffiliateProgram",
       "fields": 24,
-      "line": 1797
+      "line": 1843
     },
     {
       "name": "AiInsight",
@@ -2119,7 +2141,7 @@
     {
       "name": "AssetItem",
       "fields": 12,
-      "line": 2129
+      "line": 2175
     },
     {
       "name": "AttendanceRecord",
@@ -2129,7 +2151,7 @@
     {
       "name": "AudienceItem",
       "fields": 13,
-      "line": 2147
+      "line": 2193
     },
     {
       "name": "AuditLog",
@@ -2154,7 +2176,7 @@
     {
       "name": "CampaignBatchJob",
       "fields": 13,
-      "line": 2039
+      "line": 2085
     },
     {
       "name": "CampaignDailyMetric",
@@ -2169,12 +2191,12 @@
     {
       "name": "CampaignTopup",
       "fields": 21,
-      "line": 1625
+      "line": 1670
     },
     {
       "name": "CardAssignment",
       "fields": 8,
-      "line": 1720
+      "line": 1766
     },
     {
       "name": "CommissionEntry",
@@ -2184,27 +2206,32 @@
     {
       "name": "CrawlerToken",
       "fields": 8,
-      "line": 1954
+      "line": 2000
     },
     {
       "name": "CrawlJob",
       "fields": 14,
-      "line": 1830
+      "line": 1876
     },
     {
       "name": "CrawlSchedule",
       "fields": 10,
-      "line": 1906
+      "line": 1952
     },
     {
       "name": "CrawlSnapshot",
       "fields": 7,
-      "line": 1851
+      "line": 1897
     },
     {
       "name": "Currency",
-      "fields": 10,
-      "line": 1684
+      "fields": 11,
+      "line": 1729
+    },
+    {
+      "name": "CustodyBalanceSnapshot",
+      "fields": 12,
+      "line": 1609
     },
     {
       "name": "DailyRollup",
@@ -2229,7 +2256,7 @@
     {
       "name": "DunsRecord",
       "fields": 8,
-      "line": 1938
+      "line": 1984
     },
     {
       "name": "EmailOtp",
@@ -2249,7 +2276,7 @@
     {
       "name": "Expense",
       "fields": 19,
-      "line": 1582
+      "line": 1627
     },
     {
       "name": "ExtensionDevice",
@@ -2309,12 +2336,12 @@
     {
       "name": "KeywordEntity",
       "fields": 14,
-      "line": 2088
+      "line": 2134
     },
     {
       "name": "LocationTarget",
       "fields": 13,
-      "line": 2166
+      "line": 2212
     },
     {
       "name": "LoginAttempt",
@@ -2334,12 +2361,12 @@
     {
       "name": "MailResource",
       "fields": 17,
-      "line": 1738
+      "line": 1784
     },
     {
       "name": "MailResourceAssignment",
       "fields": 11,
-      "line": 1769
+      "line": 1815
     },
     {
       "name": "Membership",
@@ -2354,17 +2381,17 @@
     {
       "name": "PandoraDraft",
       "fields": 7,
-      "line": 2251
+      "line": 2297
     },
     {
       "name": "PandoraSealed",
       "fields": 8,
-      "line": 2263
+      "line": 2309
     },
     {
       "name": "PaymentMethodEntity",
       "fields": 16,
-      "line": 2224
+      "line": 2270
     },
     {
       "name": "Payroll",
@@ -2374,12 +2401,12 @@
     {
       "name": "PolicyIssue",
       "fields": 15,
-      "line": 2185
+      "line": 2231
     },
     {
       "name": "PrepaidCard",
       "fields": 16,
-      "line": 1698
+      "line": 1744
     },
     {
       "name": "ProfitSplit",
@@ -2389,7 +2416,7 @@
     {
       "name": "ProxyPool",
       "fields": 10,
-      "line": 1890
+      "line": 1936
     },
     {
       "name": "ReportRun",
@@ -2409,12 +2436,12 @@
     {
       "name": "SpyAdvertiser",
       "fields": 9,
-      "line": 1985
+      "line": 2031
     },
     {
       "name": "SpyDomain",
       "fields": 8,
-      "line": 1969
+      "line": 2015
     },
     {
       "name": "SyncLog",
@@ -2434,7 +2461,7 @@
     {
       "name": "Taxonomy",
       "fields": 11,
-      "line": 1660
+      "line": 1705
     },
     {
       "name": "TelegramConfig",
@@ -2449,12 +2476,12 @@
     {
       "name": "TrafficBatch",
       "fields": 6,
-      "line": 2027
+      "line": 2073
     },
     {
       "name": "TrafficSnapshot",
       "fields": 11,
-      "line": 1920
+      "line": 1966
     },
     {
       "name": "User",
@@ -3565,8 +3592,8 @@
     },
     {
       "path": "src/lib/rbac-gate.ts",
-      "loc": 79,
-      "hash": "e6041943"
+      "loc": 100,
+      "hash": "836ec627"
     },
     {
       "path": "src/lib/report-engine.ts",
@@ -3630,8 +3657,8 @@
     },
     {
       "path": "src/lib/treasury/index.ts",
-      "loc": 27,
-      "hash": "a526fcef"
+      "loc": 30,
+      "hash": "f05a7840"
     },
     {
       "path": "src/lib/treasury/rate.ts",
@@ -4893,6 +4920,12 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/treasury/reconciliation",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/users",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
@@ -5920,6 +5953,18 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/treasury/cards",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/treasury/custody",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/treasury/custody/[id]",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {

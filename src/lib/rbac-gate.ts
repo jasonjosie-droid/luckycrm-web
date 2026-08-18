@@ -76,3 +76,24 @@ export async function requireTreasuryRead(
   if (!allowed) return { allowed: false, error: `${TREASURY_READ_MIN}+ required to read treasury (D118)` };
   return { allowed: true };
 }
+
+// ─── K9a · D40 · CustodyBalanceSnapshot write · FOUNDER+ ─────────────
+//
+// D40 (§4 sổ ý định): "Số dư đại lý / nền tảng thẻ = NHẬP TAY. Nguồn: dashboard
+// của họ. Quyền FOUNDER. Tần suất linh động." — số dư ba nơi giữ (a)(b)(c) của
+// phương trình 8 số hạng (§K.2) quyết định `(h) THẤT THOÁT` per workspace, đây
+// là ĐỊNH GIÁ TIỀN không phải hoạt động ghi hàng ngày ⇒ cùng bậc D85/D92
+// (FOUNDER+), CAO HƠN bậc ghi Fund/Expense (LEADER · D92a).
+//
+// Khai TÊN VIỆC ở đây — cùng khuôn requireTreasuryWrite/Read, K6 sẽ đổi nguồn
+// sang bảng Permission (M11) một chỗ, call-site không sửa lần hai.
+
+const CUSTODY_WRITE_MIN: Role = 'FOUNDER';   // D40 — K6 đổi nguồn sang Permission table
+
+export async function requireCustodyWrite(
+  session: Session,
+): Promise<{ allowed: true } | { allowed: false; error: string }> {
+  const { allowed } = await evaluateWsRole(session, CUSTODY_WRITE_MIN);
+  if (!allowed) return { allowed: false, error: `${CUSTODY_WRITE_MIN}+ required to write custody snapshot (D40)` };
+  return { allowed: true };
+}

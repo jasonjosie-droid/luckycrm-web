@@ -364,11 +364,18 @@ assert(!/chờ dữ liệu statement-period|chờ dữ liệu statement-period/.
 // ─── (i) ĐỘ PHỦ (khuôn (l) K4c-FIX-1) ────────────────────────────────────
 console.log('\n▪ (i) Độ phủ · mọi bề mặt hiển thị Ads Cost/P&L đều được chấm');
 
+// K9a chèn giữa β + γ (D139a) · bề mặt thứ BA của `adsCostForPeriod`:
+//   /treasury/reconciliation nuôi vế (e) TOTAL PAY VNĐ của phương trình đóng
+//   8 số hạng (§K.2). MỘT nguồn (`adsCostForPeriod`) — BA bề mặt (K5b `/expenses`
+//   + K5b Fund P&L + K9a Reconciliation) — RULE-3 nguyên vẹn. Guard này siết
+//   chặt hơn: tập consumer đóng cho tới khi có D-decision mới.
+const RECON_PAGE = join(SRC, 'app', '(dash)', 'treasury', 'reconciliation', 'page.tsx');
 const REFS_WHITELIST = new Set([
   RATE_TS.replace(ROOT, '').replace(/\\/g, '/'),               // định nghĩa
   TREASURY_INDEX.replace(ROOT, '').replace(/\\/g, '/'),        // re-export
-  EXPENSES_PAGE.replace(ROOT, '').replace(/\\/g, '/'),         // bề mặt 1
-  FUND_PAGE.replace(ROOT, '').replace(/\\/g, '/'),             // bề mặt 2
+  EXPENSES_PAGE.replace(ROOT, '').replace(/\\/g, '/'),         // bề mặt 1 · K5b `/expenses`
+  FUND_PAGE.replace(ROOT, '').replace(/\\/g, '/'),             // bề mặt 2 · K5b widget P&L Fund
+  RECON_PAGE.replace(ROOT, '').replace(/\\/g, '/'),            // bề mặt 3 · K9a vế (e) phương trình 8 số hạng
 ]);
 const refs = allTs.filter((p) => {
   const s = stripComments(readFileSync(p, 'utf8'));

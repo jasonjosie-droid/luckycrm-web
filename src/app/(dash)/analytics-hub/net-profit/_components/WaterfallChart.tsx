@@ -1,9 +1,15 @@
 // Analytics Hub · Phase B · Net Profit waterfall (server SVG).
 // commission → -totalPay/totalAds → -taxFee → -opCost → netProfit.
-// H2 · aggregate luôn USD (D13). Rendered inline SVG so no client bundle
-// cost, no external chart lib.
+// H2 · aggregate luôn USD (D13).
+//
+// K9a · V3-FIX-1 (D133b · §0.1e): `WaterfallBlock` + `Step` đã dời sang
+// `src/components/charts/WaterfallBlock.tsx` để `/treasury/reconciliation` tái
+// dùng mà KHÔNG import chéo private `_components/` của route này (CẤM · §0.1e
+// vế 3 — di dời được). File này giờ CHỈ khai `WaterfallChart` (Cash/Accrual P&L
+// riêng của Net Profit), tuỳ chọn fmtValue = fmtUsdCompact.
 
 import { fmtUsdCompact } from '../../_components/format';
+import { WaterfallBlock, type Step } from '@/components/charts/WaterfallBlock';
 
 type Props = {
   commissionUsd: number;
@@ -14,8 +20,6 @@ type Props = {
   cashPnlUsd: number;
   accrualPnlUsd: number;
 };
-
-type Step = { label: string; delta: number; kind: 'start' | 'sub' | 'end' };
 
 export default function WaterfallChart(props: Props) {
   const cash: Step[] = [
@@ -35,65 +39,8 @@ export default function WaterfallChart(props: Props) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-      <WaterfallBlock title="Cash P&L breakdown" steps={cash} />
-      <WaterfallBlock title="Accrual P&L breakdown" steps={accrual} />
-    </div>
-  );
-}
-
-function WaterfallBlock({ title, steps }: { title: string; steps: readonly Step[] }) {
-  const maxAbs = Math.max(1, ...steps.map((s) => Math.abs(s.delta)));
-  const w = 480, h = 200;
-  const gap = 8;
-  const barW = (w - gap * (steps.length + 1)) / steps.length;
-  const midY = h / 2;
-  const scale = (midY - 20) / maxAbs;
-
-  return (
-    <div className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
-      <div className="text-sm font-semibold text-primary mb-2">{title}</div>
-      <div className="min-w-[480px]">
-        <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${title} waterfall chart`} className="w-full h-auto">
-          <title>{title}</title>
-          <desc>Waterfall chart broken down into commission and subtractions.</desc>
-          <line x1={0} x2={w} y1={midY} y2={midY} stroke="currentColor" className="text-decorative" strokeDasharray="2,2" />
-          {steps.map((s, i) => {
-            const x = gap + i * (barW + gap);
-            const barH = Math.abs(s.delta) * scale;
-            const y = s.delta >= 0 ? midY - barH : midY;
-            const fillClass =
-              s.kind === 'end'
-                ? s.delta >= 0 ? 'fill-emerald-600' : 'fill-rose-600'
-                : s.kind === 'start'
-                ? 'fill-sky-600'
-                : 'fill-slate-400';
-            return (
-              <g key={s.label}>
-                <rect x={x} y={y} width={barW} height={Math.max(1, barH)} className={fillClass} rx={2} />
-                <text
-                  x={x + barW / 2}
-                  y={h - 6}
-                  textAnchor="middle"
-                  className="fill-secondary"
-                  fontSize={10}
-                >
-                  {s.label}
-                </text>
-                <text
-                  x={x + barW / 2}
-                  y={s.delta >= 0 ? y - 4 : y + barH + 12}
-                  textAnchor="middle"
-                  className="fill-primary"
-                  fontSize={10}
-                  fontWeight={600}
-                >
-                  {fmtUsdCompact(s.delta)}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
+      <WaterfallBlock title="Cash P&L breakdown" steps={cash} fmtValue={fmtUsdCompact} />
+      <WaterfallBlock title="Accrual P&L breakdown" steps={accrual} fmtValue={fmtUsdCompact} />
     </div>
   );
 }

@@ -24,3 +24,6 @@ export type {
 // D142 · HF-FUND-KPI-VND helper thuần (luật 8d · 8e).
 export { amountToVnd, topupSourceToVnd, computeFundKpiVnd } from './fund-kpi-vnd.mjs';
 export type { FundKpiVndInput, FundKpiVndResult } from './fund-kpi-vnd.mjs';
+// K9a · V2 · Phương trình đóng 8 số hạng (D32 · §K.2) — helper thuần.
+export { computeReconciliation, sumCustodyByKind, sumFeeVnd, pickLatestPerCustody } from './custody-reconciliation.mjs';
+export type { ReconciliationInput, ReconciliationResult, CustodyByKindResult, CustodyPickResult } from './custody-reconciliation.mjs';
