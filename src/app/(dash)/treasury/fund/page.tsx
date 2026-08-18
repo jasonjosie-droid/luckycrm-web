@@ -208,10 +208,18 @@ export default async function FundPage(
   }
   const adsCostVndInPeriod = adsCost.period.totalVnd;
   const netVnd = commissionsVnd - adsCostVndInPeriod - otherExpenseVnd;
-  // Widget CHỈ thật sự có nghĩa khi ba vế đủ tin cậy: nếu vế Ads Cost trống
-  // (chưa có tỷ giá bất cứ tháng nào) thì P&L phần lớn thiếu — vẫn hiện nhưng
-  // đánh dấu "chưa đủ dữ liệu". Không bịa số (D127b).
+  // D142 · V3 · Widget CHỈ ra số khi CẢ BA vế tính được đầy đủ (`hoặc` → `và`).
+  // Trước đây dùng `hoặc` ⇒ có 1 vế là in ra P&L bịa (ngầm coi vế thiếu = 0).
+  // Vi phạm D127b — số bịa ở đây chảy thẳng vào chia tiền.
+  //
+  // Mặt DƯƠNG (E17): đủ ba vế ⇒ VẪN ra số bình thường, không siết đến câm vĩnh viễn.
+  //   hasAdsData         = có row Ads Cost đã quy đổi được (≥1 tháng có tỷ giá)
+  //   hasCommissionData  = mọi commission trong kỳ đều tính được VNĐ (0 unsold non-VND)
+  //   hasOtherExpenseData= mọi chi phí khác trong kỳ đều tính được VNĐ (0 non-VND uncounted)
+  // Kỳ rỗng (0 commission / 0 expense) ⇒ mặc định hasData=true (0 là câu trả lời hợp lệ).
   const pnlHasAdsData = adsCost.period.coveredRowCount > 0;
+  const pnlHasCommissionData = commissionsUnsoldCount === 0;
+  const pnlHasOtherExpenseData = expenseNonVndCount === 0;
 
   const serialize = (rows: unknown[]) =>
     JSON.parse(JSON.stringify(rows, (_k, v) => (typeof v === 'bigint' ? String(v) : v)));
@@ -242,6 +250,8 @@ export default async function FundPage(
         otherExpenseVnd,
         netVnd,
         hasAdsData: pnlHasAdsData,
+        hasCommissionData: pnlHasCommissionData,     // D142 · V3
+        hasOtherExpenseData: pnlHasOtherExpenseData, // D142 · V3
         warnings: {
           commissionsUnsoldCount,
           expenseNonVndCount,

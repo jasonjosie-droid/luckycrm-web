@@ -110,6 +110,14 @@ export type CashFlowSummary = {
   totalTopupsUsd: number;
   totalCommissionsUsd: number;    // pulled from CommissionEntry
   netBalanceUsd: number;
+  // D142 · V1 · Tầng 0 KPI Fund dùng VNĐ (Jason mở màn: quỹ 22M VNĐ hiện $0).
+  // Công thức GIỮ NGUYÊN (④): netBalanceVnd = Σ góp − Σ chi − Σ TT VNĐ − Σ commission.
+  // Đường tính đi qua `fund-kpi-vnd.mjs` (KHÔNG qua `amountToUsd`).
+  totalContributionsVnd: number;
+  totalExpensesVnd: number;
+  totalTopupsVnd: number;          // Σ (amountSource × rateVndPerUnit) — TT VNĐ suy ra
+  totalCommissionsVnd: number;     // chỉ commission currency='VND' (non-VND ⇒ đếm ở dưới)
+  netBalanceVnd: number;
   byMonth: Array<{ month: string; contributionsUsd: number; expensesUsd: number; topupsUsd: number }>;
   currencyBreakdown: Record<string, { contributions: number; expenses: number; topups: number }>;
   // H3 (2026-08-03): currencies whose commission entries could not be converted
@@ -120,4 +128,13 @@ export type CashFlowSummary = {
   // (không suy đoán USDT/USDC/EUR/GBP ~ USD 1:1 — E8 đã cấm). UI hiện cảnh báo để
   // người dùng biết phải dùng `rateOfMonth` cho vế VNĐ chính xác.
   topupsNonUsdByCurrency: Record<string, number>;
+  // D142 · V2 · dùng lại KHUÔN topupsNonUsdByCurrency (RULE-3 · CẤM bộ đếm thứ
+  // hai) cho contrib/expense: null từ `amountToUsd` ⇒ cộng vào đây, KHÔNG `?? 0`.
+  contributionsNonUsdByCurrency: Record<string, number>;
+  expensesNonUsdByCurrency: Record<string, number>;
+  // D142 · V1 · VND side counters (cùng khuôn).
+  contributionsNonVndByCurrency: Record<string, number>;
+  expensesNonVndByCurrency: Record<string, number>;
+  topupsMissingVndRateCount: number;   // đợt nạp thiếu amountSource hoặc rateVndPerUnit
+  commissionsNonVndByCurrency: Record<string, number>;
 };

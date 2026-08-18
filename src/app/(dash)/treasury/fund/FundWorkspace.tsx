@@ -13,7 +13,7 @@
 // [HARD] V6 (D115d) · gộp nợ K4 · chiều XANH cho Quỹ Giữ ở test kt-k4-fund-v2.
 // [HARD] Chống cuộn ngang (V2) · hàng tổng TRÊN dữ liệu (V3) · nhập kiểu sổ (V5).
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import './fund-workspace.css';
 import ExplainButton from '@/components/ExplainButton';
 import { useCollapsedTiers, type TierDef } from './_client/useCollapsedTiers';
@@ -53,9 +53,20 @@ type Summary = {
   totalTopupsUsd: number;
   totalCommissionsUsd: number;
   netBalanceUsd: number;
+  // D142 · V1 · Tầng 0 KPI dùng VNĐ (Jason mở màn: 22M VNĐ hiện $0).
+  totalContributionsVnd: number;
+  totalExpensesVnd: number;
+  totalTopupsVnd: number;
+  totalCommissionsVnd: number;
+  netBalanceVnd: number;
   byMonth: Array<{ month: string; contributionsUsd: number; expensesUsd: number; topupsUsd: number }>;
   currencyBreakdown: Record<string, { contributions: number; expenses: number; topups: number }>;
   topupsNonUsdByCurrency?: Record<string, number>;
+  // D142 · V1 · counters cho các dòng KHÔNG quy được về VNĐ (badge cảnh báo · D127b).
+  contributionsNonVndByCurrency?: Record<string, number>;
+  expensesNonVndByCurrency?: Record<string, number>;
+  topupsMissingVndRateCount?: number;
+  commissionsNonVndByCurrency?: Record<string, number>;
 };
 
 type RateMatrixRow = {
@@ -71,12 +82,16 @@ type OfferOpt = { id: number; offerName: string };
 
 // K5b · V4 · P&L KỲ do server tính (widget Tầng 0). Bonus KHÔNG vào vế nào
 // (D31b · R9) — cả ba vế đều đã lọc Bonus tại nguồn.
+// D142 · V3 · thêm 2 cờ `hasCommissionData` + `hasOtherExpenseData` để Lãi/Lỗ
+// đòi ĐỦ 3 vế mới ra số (trước đây dùng `hoặc` ⇒ có 1 vế là in P&L bịa · D127b).
 type PnlPayload = {
   commissionsVnd: number;
   adsCostVnd: number;
   otherExpenseVnd: number;
   netVnd: number;
   hasAdsData: boolean;
+  hasCommissionData: boolean;      // D142 · V3 · 0 unsold non-VND
+  hasOtherExpenseData: boolean;    // D142 · V3 · 0 non-VND uncounted
   warnings: {
     commissionsUnsoldCount: number;
     expenseNonVndCount: number;
@@ -111,8 +126,9 @@ type Props = {
 
 const fmtVnd = (v: number | null | undefined) =>
   v == null ? '' : '₫' + Math.round(Number(v)).toLocaleString('en-US');
-const fmtUsd = (v: number | null | undefined) =>
-  v == null ? '' : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+// D142 · V1 · `fmtUsd` gỡ bỏ — Tầng 0 KPI Fund hiện toàn hệ VNĐ (D30a · CẤM
+// trộn hệ). USD summary vẫn giữ trong CashFlowSummary cho consumer khác (e.g.
+// /api/treasury/summary), nhưng KPI Tầng 0 không hiển thị USD.
 
 // K4b · Tầng khai DẠNG DỮ LIỆU (guard b1 · D115c)
 const TIER_DEFS: TierDef[] = [
@@ -121,6 +137,84 @@ const TIER_DEFS: TierDef[] = [
   { id: 'tier-2-flow',      label: 'Dòng tiền quỹ · Góp | Rút', defaultCollapsed: false },
   { id: 'tier-3-topup',     label: 'Nạp ngân sách (K3a-v2)',   defaultCollapsed: true },
   { id: 'tier-4-summary',   label: 'Tổng hợp tháng · Rate + Δ (K9a đầy đủ)', defaultCollapsed: true },
+];
+
+// D142 · V4 · KPI Tầng 0 khai BẰNG DỮ LIỆU (§0.1e · di dời được · D133b · Jason
+// yêu cầu L79). Thêm/bớt/đổi thứ tự ô = SỬA MỘT DÒNG. 5 ô cùng hệ VNĐ (V1 · fix
+// bệnh "$0 cho quỹ 22M VNĐ"). Nhãn hệ + nhãn kỳ là THUỘC TÍNH BẢNG KHAI, không
+// phải chữ rải trong JSX (D126c · nhãn đặt ở NHÓM, không ở từng số).
+// [HARD] CẤM: hardcode `/slug` trong render · CẤM gõ đường dẫn vào nhãn/tooltip.
+type KpiRenderCtx = {
+  summary: Summary;
+  totalWithdrawnVnd: number;
+  conGiuOfMe: number | null;
+  pnl: PnlPayload;
+  period: { from: string; to: string };
+};
+type KpiDef = {
+  id: string;
+  label: string;
+  system: 'vnd' | 'usd';               // D30a · nhãn hệ (nhóm nói · không tag từng số)
+  period: 'cumulative' | 'in-period';  // D126 · luỹ kế vs theo kỳ (kỳ KHÔNG cắt Quỹ Giữ)
+  render: (ctx: KpiRenderCtx) => ReactNode;
+};
+const KPI_DEFS: KpiDef[] = [
+  {
+    id: 'so-du-rong',
+    label: 'Số dư ròng',
+    system: 'vnd',
+    period: 'cumulative',
+    // D142 · V1 · công thức GIỮ NGUYÊN (④): netBalanceVnd đã tính ở server (fund-kpi-vnd.mjs).
+    render: (c) => fmtVnd(c.summary.netBalanceVnd),
+  },
+  {
+    id: 'da-gop',
+    label: 'Đã góp',
+    system: 'vnd',
+    period: 'cumulative',
+    render: (c) => fmtVnd(c.summary.totalContributionsVnd),
+  },
+  {
+    id: 'da-rut',
+    label: 'Đã rút',
+    system: 'vnd',
+    period: 'cumulative',
+    render: (c) => fmtVnd(c.totalWithdrawnVnd),
+  },
+  {
+    id: 'con-giu-cua-toi',
+    label: 'Còn giữ (của tôi)',
+    system: 'vnd',
+    period: 'cumulative',
+    render: (c) => (c.conGiuOfMe == null ? '—' : fmtVnd(c.conGiuOfMe)),
+  },
+  {
+    id: 'lai-lo-ky',
+    label: 'Lãi/Lỗ kỳ',
+    system: 'vnd',
+    period: 'in-period',
+    // D142 · V3 · ĐỦ 3 vế mới ra số (`hoặc` → `và`). Mặt DƯƠNG E17: đủ 3 ⇒ VẪN ra
+    // số bình thường. Thiếu vế nào ⇒ nêu TÊN vế thiếu (không phải chữ chung chung).
+    render: (c) => {
+      const missing: string[] = [];
+      if (!c.pnl.hasAdsData) missing.push('Ads Cost');
+      if (!c.pnl.hasCommissionData) missing.push('Commission');
+      if (!c.pnl.hasOtherExpenseData) missing.push('Chi phí khác');
+      if (missing.length > 0) {
+        return (
+          <span className="muted" style={{ fontStyle: 'italic', fontSize: 12 }} title={`D127b · thiếu vế: ${missing.join(' · ')}`}>
+            chưa đủ dữ liệu · thiếu: {missing.join(', ')}
+          </span>
+        );
+      }
+      const netVnd = c.pnl.netVnd;
+      return (
+        <span style={{ color: netVnd < 0 ? 'var(--data-neg)' : (netVnd > 0 ? 'var(--badge-good-bg)' : undefined) }}>
+          {fmtVnd(netVnd)}
+        </span>
+      );
+    },
+  },
 ];
 
 export default function FundWorkspace({
@@ -259,49 +353,40 @@ export default function FundWorkspace({
         <TierToolbar onExpandAll={expandAll} onCollapseAll={collapseAll} />
       </div>
 
-      {/* K5b · V5 · D126c · NHÃN theo NHÓM (không tag từng số). Tầng 0 KPI có
-          BỐN ô luỹ kế + MỘT ô theo kỳ (Lãi/Lỗ kỳ). Nhãn dải giải thích ranh giới
-          ở phía trên; ô Lãi/Lỗ kỳ có badge nhỏ vì đứng lẫn giữa các ô luỹ kế
-          (D126c câu cuối · dấu riêng lẻ ở chỗ "mơ hồ thật"). */}
+      {/* D142 · V4 · Tầng 0 KPI KHAI BẰNG DỮ LIỆU (§0.1e · di dời được).
+          5 ô cùng hệ VNĐ (V1 · fix bệnh "$0 cho quỹ 22M VNĐ"). Nhãn hệ + nhãn
+          kỳ là THUỘC TÍNH trong KPI_DEFS, không phải chữ rải trong JSX (D126c).
+          Nhãn dải NHÓM giải thích ranh giới; ô "trong kỳ" có badge nhỏ vì đứng
+          lẫn giữa các ô luỹ kế (D126c câu cuối · dấu riêng lẻ ở chỗ "mơ hồ thật"). */}
       <TierAccordion tier={TIER_DEFS[0]} collapsed={false} onToggle={toggle}>
         <div className="text-xs text-secondary mb-2" style={{ fontStyle: 'italic' }}>
-          Bốn ô đầu: <b>từ đầu tới nay</b> (không cắt kỳ · D126 · D69). Ô cuối: <b>Lãi/Lỗ trong kỳ đã chọn</b>.
+          5 ô cùng hệ <b>VNĐ</b> (D30a · nhãn hệ tường minh · không trộn hệ). 4 ô đầu <b>luỹ kế từ đầu tới nay</b> (không cắt kỳ · D126 · D69). Ô cuối <b>trong kỳ đã chọn</b>.
         </div>
         <div className="th-kpi-row">
-          <div className="th-stat">
-            <div className="th-stat-label">Số dư ròng</div>
-            <div className="th-stat-val">{fmtUsd(summary.netBalanceUsd)}</div>
-          </div>
-          <div className="th-stat">
-            <div className="th-stat-label">Đã góp</div>
-            <div className="th-stat-val">{fmtUsd(summary.totalContributionsUsd)}</div>
-          </div>
-          <div className="th-stat">
-            <div className="th-stat-label">Đã rút</div>
-            <div className="th-stat-val">{fmtVnd(totalWithdrawnVnd)}</div>
-          </div>
-          <div className="th-stat">
-            <div className="th-stat-label">Còn giữ (của tôi)</div>
-            <div className="th-stat-val">{conGiuOfMe == null ? '—' : fmtVnd(conGiuOfMe)}</div>
-          </div>
-          {/* K5b · V4 · D125 · Lãi/Lỗ kỳ = Commission − Ads Cost − Chi phí khác.
-              Bonus × 0 (D31b): paymentsTotalUsd là settled ⇒ không chứa Bonus. */}
-          <div className="th-stat" title={`Kỳ ${period.from} → ${period.to} · CHỈ ô này theo kỳ`}>
-            <div className="th-stat-label">
-              Lãi/Lỗ kỳ <span style={{ fontSize: 10, padding: '0 4px', borderRadius: 3, background: 'var(--m11-panel-alt)' }}>trong kỳ</span>
+          {KPI_DEFS.map((def) => (
+            <div
+              key={def.id}
+              className="th-stat"
+              title={def.period === 'in-period' ? `Kỳ ${period.from} → ${period.to} · CHỈ ô này theo kỳ` : undefined}
+            >
+              <div className="th-stat-label">
+                {def.label}
+                {def.period === 'in-period' && (
+                  <span style={{ fontSize: 10, padding: '0 4px', borderRadius: 3, background: 'var(--m11-panel-alt)', marginLeft: 4 }}>trong kỳ</span>
+                )}
+              </div>
+              <div className="th-stat-val">
+                {def.render({ summary, totalWithdrawnVnd, conGiuOfMe, pnl, period })}
+              </div>
             </div>
-            <div className="th-stat-val" style={{ color: pnl.netVnd < 0 ? 'var(--data-neg)' : (pnl.netVnd > 0 ? 'var(--badge-good-bg)' : undefined) }}>
-              {pnl.hasAdsData || pnl.commissionsVnd !== 0 || pnl.otherExpenseVnd !== 0
-                ? fmtVnd(pnl.netVnd)
-                : <span className="muted" style={{ fontStyle: 'italic', fontSize: 12 }} title="Chưa có tỷ giá + chưa có Commission/Chi phí trong kỳ (D127b)">chưa đủ dữ liệu</span>}
-            </div>
-          </div>
+          ))}
         </div>
-        {/* K5b · V4 · Chi tiết ba vế (hover-only badge inline · mặt DƯƠNG E17). */}
+        {/* D142 · V3 · Chi tiết ba vế · mặt DƯƠNG E17 (đủ 3 ⇒ vẫn ra số) · nhãn
+            "chưa tính được" nhất quán với ô Lãi/Lỗ để user thấy đúng vế nào thiếu. */}
         <div className="text-xs text-secondary mt-2" style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <span>Commission: <b>{fmtVnd(pnl.commissionsVnd)}</b></span>
+          <span>Commission: <b>{pnl.hasCommissionData ? fmtVnd(pnl.commissionsVnd) : <span className="muted italic">chưa tính được</span>}</b></span>
           <span>− Ads Cost: <b>{pnl.hasAdsData ? fmtVnd(pnl.adsCostVnd) : <span className="muted italic">chưa có tỷ giá</span>}</b></span>
-          <span>− Chi phí khác: <b>{fmtVnd(pnl.otherExpenseVnd)}</b></span>
+          <span>− Chi phí khác: <b>{pnl.hasOtherExpenseData ? fmtVnd(pnl.otherExpenseVnd) : <span className="muted italic">chưa tính được</span>}</b></span>
           {pnl.warnings.commissionsUnsoldCount > 0 && <span style={{ color: 'var(--data-neg)' }}>· {pnl.warnings.commissionsUnsoldCount} commission chưa bán</span>}
           {pnl.warnings.expenseNonVndCount > 0 && <span style={{ color: 'var(--data-neg)' }}>· {pnl.warnings.expenseNonVndCount} chi phí ngoài VNĐ</span>}
           {pnl.warnings.expenseExcludedCount > 0 && <span title="D30b · cờ excludeFromFund — chỉ đầu tư tài sản">· {pnl.warnings.expenseExcludedCount} chi loại khỏi quỹ</span>}

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-17T20:33:34+07:00",
-  "gitSha": "e1335d1",
+  "generatedAt": "2026-08-18T08:33:20+07:00",
+  "gitSha": "78dcf12",
   "counts": {
     "pages": 74,
     "apiRoutes": 194,
@@ -364,7 +364,7 @@
     {
       "href": "/treasury/fund",
       "file": "src/app/(dash)/treasury/fund/page.tsx",
-      "hash": "272237e7"
+      "hash": "bae256f6"
     },
     {
       "href": "/users",
@@ -3615,8 +3615,8 @@
     },
     {
       "path": "src/lib/treasury/index.ts",
-      "loc": 24,
-      "hash": "cf9e5990"
+      "loc": 27,
+      "hash": "a526fcef"
     },
     {
       "path": "src/lib/treasury/rate.ts",
@@ -3630,13 +3630,13 @@
     },
     {
       "path": "src/lib/treasury/service.ts",
-      "loc": 160,
-      "hash": "441d0378"
+      "loc": 232,
+      "hash": "024e9868"
     },
     {
       "path": "src/lib/treasury/types.ts",
-      "loc": 124,
-      "hash": "af2b5388"
+      "loc": 141,
+      "hash": "caaff567"
     },
     {
       "path": "src/lib/url-safety.ts",

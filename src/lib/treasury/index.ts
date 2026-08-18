@@ -21,3 +21,6 @@ export type {
   StillHoldingBreakdown,
   StillHoldingResult,
 } from './fund-still-holding.mjs';
+// D142 · HF-FUND-KPI-VND helper thuần (luật 8d · 8e).
+export { amountToVnd, topupSourceToVnd, computeFundKpiVnd } from './fund-kpi-vnd.mjs';
+export type { FundKpiVndInput, FundKpiVndResult } from './fund-kpi-vnd.mjs';
