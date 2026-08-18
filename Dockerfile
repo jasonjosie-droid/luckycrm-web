@@ -39,6 +39,13 @@ COPY --from=builder --chown=nextjs:nodejs /app/node_modules ./node_modules
 COPY --from=builder --chown=nextjs:nodejs /app/package.json ./package.json
 COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 COPY --from=builder --chown=nextjs:nodejs /app/scripts ./scripts
+# HF-SNAPSHOT-DEDUPE-FIX-1 (18/08 · L86 · luật 11) — script bảo trì
+# (dedupe, backfill, import) import helper thuần từ ../src/lib/*.mjs. `.next`
+# bundle KHÔNG có nguồn `.mjs` này ⇒ script chết ở runner với ERR_MODULE_NOT_FOUND.
+# Đo được 3 script cùng bệnh ⇒ đóng gói `src/lib` vào image (chỉ `lib` — CẤM
+# `src/app`, `src/components`, không script nào cần). Guard
+# `tests/kt-scripts-prod-imports` neo BẤT BIẾN này.
+COPY --from=builder --chown=nextjs:nodejs /app/src/lib ./src/lib
 COPY --from=builder --chown=nextjs:nodejs /app/next.config.mjs ./next.config.mjs
 
 USER nextjs
