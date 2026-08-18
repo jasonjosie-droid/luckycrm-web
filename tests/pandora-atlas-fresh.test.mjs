@@ -124,10 +124,17 @@ try {
       delete rest.lppColumns;
       delete rest.cards;
       delete rest.drift;
+      // K14-s1-hotfix (2026-08-19): V5b của K14-s1 thêm `unreadable[]` — khi
+      // LPP_ROOT thiếu, scanner ghi `LPP_ROOT_MISSING` + `accounts-ui.js ENOENT`
+      // vào unreadable (đúng ý §8.2 — CẤM continue im lặng). Local có LPP ⇒
+      // unreadable rỗng; CI thiếu LPP ⇒ unreadable = 2 mục. Cùng nhóm "LPP-
+      // dependent sections" nên PARTIAL cũng strip.
+      delete rest.unreadable;
       if (rest.counts) {
         const c = { ...rest.counts };
         delete c.lppFiles; delete c.lppBackground; delete c.lppLibs;
         delete c.lppParsers; delete c.lppColumns; delete c.cards; delete c.drift;
+        delete c.unreadable;
         rest.counts = c;
       }
     }
