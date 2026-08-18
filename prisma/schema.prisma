@@ -597,6 +597,14 @@ model BillingSnapshot {
   // pickPrevPaymentsBaseline trả null ⇒ base=0. 🟥 CẤM fallback sang
   // totalSpendAmountUsd (đối xứng K8a). D79: chưa golive, mất lịch sử OK.
   paymentsTotalUsd       Decimal?         @db.Decimal(18, 6)
+  // HF-SNAPSHOT-DEDUPE · D140·D141 (Jason chốt 18/08 · L77) — twin NATIVE cho
+  // netCost + paymentsTotal, điều kiện để dedupe ở cửa ghi so bằng "giá trị
+  // của TÀI KHOẢN", KHÔNG so bằng "giá trị của lần chụp" (cột *Usd đổi theo
+  // Wise-frozen mỗi sync ⇒ dùng chúng để dedupe ⇒ vô dụng). Nullable: dòng cũ
+  // (LPP chưa gửi lần đầu sau migration) sẽ có NULL → lần sync đầu sau khối
+  // này tạo MỘT dòng mới rồi mới ổn định. CẤM backfill (D79 · D141).
+  netCost                Decimal?         @db.Decimal(18, 6)
+  paymentsTotal          Decimal?         @db.Decimal(18, 6)
 }
 
 // L-4 accrual (2026-08-05) — per-period statement archive from Google Ads Transactions.

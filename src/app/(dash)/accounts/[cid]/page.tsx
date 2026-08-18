@@ -17,9 +17,23 @@ import ExplainButton from '@/components/ExplainButton';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AccountDetail({ params }: { params: Promise<{ cid: string }> }) {
+export default async function AccountDetail({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ cid: string }>;
+  searchParams?: Promise<{ snapshots?: string }>;
+}) {
   const session = await requireSession();
   const { cid } = await params;
+  // HF-SNAPSHOT-DEDUPE (D140 luật 3 · D141 việc 4) — bảng snapshot hiện
+  // 10 lần THAY ĐỔI gần nhất (không phải 10 lần sync — sync 169x/CID/phiên
+  // trước dedupe đẻ 169 dòng trùng, sau dedupe chỉ tạo dòng khi giá trị đổi).
+  // Query `?snapshots=all` bật xem tất cả (không paginate — 109 bộ giá trị
+  // thật per CID · giới hạn an toàn 500 dòng phòng CID nào có nhiều biến động).
+  const sp = (await searchParams) ?? {};
+  const showAllSnapshots = sp.snapshots === 'all';
+  const snapshotsTake = showAllSnapshots ? 500 : 10;
   // P-C (2026-08-02): fetch keyed by cid AND the full visibility filter (workspace
   // membership + role + ownership). Not-visible → notFound(), preventing CID
   // enumeration + the cookie-spoof hole in the old raw-cookie check. SYSTEM
@@ -34,7 +48,7 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
       include: {
         loginEmail: true, assignedEmployee: true,
         campaigns: { orderBy: { lastUpdatedAt: 'desc' } },
-        billingSnapshots: { orderBy: { capturedAt: 'desc' }, take: 24 },
+        billingSnapshots: { orderBy: { capturedAt: 'desc' }, take: snapshotsTake },
       },
     }),
     // go-live-3f X4: scope employee dropdown to active workspace (leak fix).
@@ -199,7 +213,13 @@ export default async function AccountDetail({ params }: { params: Promise<{ cid:
       />
 
       {/* AU4 (2026-08-02) — snapshot table respects currency mode via BillingSnapshotTable client. */}
-      <BillingSnapshotTable snapshots={account.billingSnapshots} nativeCurrency={account.currency} />
+      {/* HF-SNAPSHOT-DEDUPE (D140·D141) — hiện 10 lần THAY ĐỔI gần nhất; xem tất cả qua ?snapshots=all. */}
+      <BillingSnapshotTable
+        snapshots={account.billingSnapshots}
+        nativeCurrency={account.currency}
+        showingAll={showAllSnapshots}
+        cid={account.cid}
+      />
     </div>
   );
 }

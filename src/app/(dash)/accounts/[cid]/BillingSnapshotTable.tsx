@@ -43,17 +43,34 @@ export type SnapshotRow = {
 export default function BillingSnapshotTable({
   snapshots,
   nativeCurrency,
+  showingAll = false,
+  cid,
 }: {
   snapshots: SnapshotRow[];
   nativeCurrency: string | null;
+  // HF-SNAPSHOT-DEDUPE (D140·D141) — nhãn nói rõ đây là LẦN THAY ĐỔI, không
+  // phải lần sync (sync 169x/CID/phiên trước dedupe). `cid` để dựng URL
+  // "?snapshots=all" — tránh gõ đường dẫn vào câu văn (§0.1e luật 3).
+  showingAll?: boolean;
+  cid?: string;
 }) {
   const { mode } = useCurrencyMode();
 
   return (
     <div className="card overflow-hidden mt-6">
       <div className="px-5 py-4 font-semibold flex items-center justify-between" style={{ borderBottom: '1px solid var(--border)' }}>
-        <span>Billing snapshots gần nhất</span>
-        {mode === 'usd' && <span className="text-xs muted">USD frozen tại snapshot capture time</span>}
+        <span>
+          {showingAll ? 'Billing snapshots · tất cả lần thay đổi' : 'Billing snapshots · 10 lần thay đổi gần nhất'}
+        </span>
+        <span className="text-xs flex items-center gap-3">
+          {mode === 'usd' && <span className="muted">USD frozen tại snapshot capture time</span>}
+          {!showingAll && cid && (
+            <a href={`?snapshots=all`} className="underline hover:no-underline">Xem tất cả</a>
+          )}
+          {showingAll && cid && (
+            <a href={`?`} className="underline hover:no-underline">Thu gọn</a>
+          )}
+        </span>
       </div>
       <table className="lp-table">
         <thead>

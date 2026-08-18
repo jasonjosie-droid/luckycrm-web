@@ -7,6 +7,15 @@ import { fetchWiseRate } from './util/wise-currency';
 import { invalidateDashboardBroad } from './dashboard/cache-invalidator';
 import { classifyFee, isKnownLabel } from './fees-taxonomy';
 import { SYSTEM_ROOT_SLUG } from './lpp-token';
+// HF-SNAPSHOT-DEDUPE · D140 · D141 (18/08 · L77) — chống trùng ở cửa ghi
+// BillingSnapshot. Helper thuần `.mjs+.d.mts` (luật 8d), một nguồn cho writer
+// + guard + script dọn (RULE-3). computeNetCostNative thay chỗ tính `netCost`
+// inline dưới computeUsdFrozen.
+import {
+  computeNetCostNative,
+  pickIncomingBusinessValues,
+  sameBusinessValues,
+} from './billing-snapshot/dedupe.mjs';
 
 // billings-usd (2026-08-02) · Historical USD lock helper.
 // Called from sync-upsert per-account. Priority:
@@ -86,14 +95,9 @@ async function computeUsdFrozen(args: {
   // CANON §2 · netCost = spend + otherCost + adj + fees (parity với parser
   // transactions-details.js). root[9] TRƯỚC ĐÂY BỎ SÓT — CID 462 kỳ 2025-10:
   // spend=0 nhưng otherCost=39.6tr ₫ (B15, 2026-08-06).
-  const spend = native.spendTotal;
-  const other = native.otherCost ?? null;
-  const adj = native.adjustmentTotal;
-  const fees = native.feesTotal;
-  const parts = [spend, other, adj, fees];
-  const netCost = parts.some((x) => x != null)
-    ? parts.reduce((a, b) => (a as number) + (b as number || 0), 0)
-    : null;
+  // HF-SNAPSHOT-DEDUPE (18/08 · D140·D141) — công thức nay ở helper thuần
+  // `billing-snapshot/dedupe.mjs` (RULE-3), writer BillingSnapshot dùng chung.
+  const netCost = computeNetCostNative(native);
 
   const mul = (v: number | null): number | null =>
     (v != null && rate != null) ? Number((v * rate).toFixed(6)) : null;
@@ -101,17 +105,17 @@ async function computeUsdFrozen(args: {
   return {
     convRateUsd: rate,
     convRateAt,
-    spendTotalUsd:       mul(spend),
+    spendTotalUsd:       mul(native.spendTotal),
     balanceAmountUsd:    mul(native.balanceAmount),
     paymentsTotalUsd:    mul(native.paymentsTotal),
     startingBalanceUsd:  mul(native.startingBalance),
-    feesTotalUsd:        mul(fees),
-    adjustmentTotalUsd:  mul(adj),
+    feesTotalUsd:        mul(native.feesTotal),
+    adjustmentTotalUsd:  mul(native.adjustmentTotal),
     netCostUsd:          mul(netCost),
     // money/B2 — USD frozen cho 3 field mới. otherCost KHÔNG đổi dấu (chi phí
     // vốn dương). paymentsGross/paymentsRefunded đã trị-tuyệt-đối tại parser
     // + normalizePaymentsSign ở caller, mul giữ nguyên dấu dương.
-    otherCostUsd:        mul(other),
+    otherCostUsd:        mul(native.otherCost ?? null),
     paymentsGrossUsd:    mul(native.paymentsGross ?? null),
     paymentsRefundedUsd: mul(native.paymentsRefunded ?? null),
     // money-backlog · M3 (2026-08-07) — USD frozen cho tax/fee/threshold.
@@ -1113,26 +1117,68 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         // đã tính ở computeUsdFrozen (sync-upsert:105 = mul(native.paymentsTotal)).
         // NULL propagates: paymentsTotal null → paymentsTotalUsd null (đối xứng col chính).
         const paymentsTotalUsdSnap = accountData.paymentsTotalUsd as number | null;
-        await prisma.billingSnapshot.create({
-          data: {
-            accountId: account.id,
-            balanceAmount: accountData.balanceAmount as number | null,
-            currentThresholdAmount: accountData.currentThresholdAmount as number | null,
-            hiddenLimitAmount: accountData.hiddenLimitAmount as number | null,
-            totalSpendAmount: accountData.totalSpendAmount as number | null,
-            paymentMethodType: accountData.paymentMethodType as string | null,
-            paymentMethodLast4: accountData.paymentMethodLast4 as string | null,
-            paymentStatus: accountData.paymentStatus as string | null,
-            billingDate: accountData.billingDate as string | null,
-            // AU4 — frozen USD fields:
-            convRateUsd:         rate,
-            convRateAt:          accountData.convRateAt as Date | null,
-            balanceAmountUsd:    accountData.balanceAmountUsd as number | null,
-            totalSpendAmountUsd: totalSpendAmountUsd,
-            netCostUsd:          netCostUsdSnap,
-            paymentsTotalUsd:    paymentsTotalUsdSnap,
+        // HF-SNAPSHOT-DEDUPE (18/08 · L77 · D140·D141) — twin NATIVE cho
+        // netCost + paymentsTotal, điều kiện để so bằng "giá trị TÀI KHOẢN"
+        // (không phải "giá trị của lần chụp"). computeNetCostNative dùng
+        // chung với computeUsdFrozen (RULE-3, một thân).
+        const netCostSnap = computeNetCostNative({
+          spendTotal:      accountData.spendTotal as number | null,
+          otherCost:       accountData.otherCost as number | null | undefined,
+          adjustmentTotal: accountData.adjustmentTotal as number | null,
+          feesTotal:       accountData.feesTotal as number | null,
+        });
+        const paymentsTotalSnap = accountData.paymentsTotal as number | null;
+        // Cửa ghi so 10 field NGHIỆP VỤ với snapshot mới nhất cùng CID.
+        // Giống hệt ⇒ KHÔNG tạo dòng (169 lần sync/CID vô hại). Bỏ qua *Usd /
+        // rate / capturedAt (Wise-frozen mỗi sync ⇒ dùng để dedupe = vô dụng).
+        // Dòng cũ có `netCost`/`paymentsTotal` = NULL (do LPP chưa gửi lần đầu
+        // sau migration) ⇒ latest.netCost/paymentsTotal null, incoming.netCost
+        // có số ⇒ sameBusinessValues false ⇒ TẠO một dòng mới rồi mới ổn định.
+        // Hành vi ĐÚNG · CẤM backfill (D79 · D141).
+        const incoming = pickIncomingBusinessValues(accountData, netCostSnap);
+        const latest = await prisma.billingSnapshot.findFirst({
+          where: { accountId: account.id },
+          orderBy: { capturedAt: 'desc' },
+          select: {
+            balanceAmount: true,
+            currentThresholdAmount: true,
+            hiddenLimitAmount: true,
+            totalSpendAmount: true,
+            netCost: true,
+            paymentsTotal: true,
+            paymentMethodType: true,
+            paymentMethodLast4: true,
+            paymentStatus: true,
+            billingDate: true,
           },
         });
+        if (!latest || !sameBusinessValues(latest, incoming)) {
+          await prisma.billingSnapshot.create({
+            data: {
+              accountId: account.id,
+              // 10 field NGHIỆP VỤ — nguồn `pickIncomingBusinessValues` để
+              // writer và guard ĐỘ PHỦ đọc TỪ CÙNG một nơi (E13 · E21).
+              balanceAmount:          incoming.balanceAmount as number | null,
+              currentThresholdAmount: incoming.currentThresholdAmount as number | null,
+              hiddenLimitAmount:      incoming.hiddenLimitAmount as number | null,
+              totalSpendAmount:       incoming.totalSpendAmount as number | null,
+              netCost:                incoming.netCost as number | null,
+              paymentsTotal:          incoming.paymentsTotal as number | null,
+              paymentMethodType:      incoming.paymentMethodType as string | null,
+              paymentMethodLast4:     incoming.paymentMethodLast4 as string | null,
+              paymentStatus:          incoming.paymentStatus as string | null,
+              billingDate:            incoming.billingDate as string | null,
+              // AU4 — frozen USD fields (không thuộc BUSINESS_FIELDS · KHÔNG
+              // vào phép so, chỉ ghi kèm dòng mới):
+              convRateUsd:         rate,
+              convRateAt:          accountData.convRateAt as Date | null,
+              balanceAmountUsd:    accountData.balanceAmountUsd as number | null,
+              totalSpendAmountUsd: totalSpendAmountUsd,
+              netCostUsd:          netCostUsdSnap,
+              paymentsTotalUsd:    paymentsTotalUsdSnap,
+            },
+          });
+        }
       }
 
       const campaigns = Array.isArray(item.campaigns) ? item.campaigns : [];
