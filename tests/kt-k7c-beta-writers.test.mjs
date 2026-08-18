@@ -44,6 +44,8 @@ const W_PROJECT       = join(SRC, 'lib', 'aos-sheet', 'writers', 'project.ts');
 const W_COMM_A        = join(SRC, 'lib', 'aos-sheet', 'writers', 'commission-a.ts');
 const W_ADS_COST      = join(SRC, 'lib', 'aos-sheet', 'writers', 'ads-cost.ts');
 const SETTLED_LIB     = join(SRC, 'lib', 'aos-sheet', 'settled-payments.ts');
+// K7c-β-FIX-1: helper thuần cho phần CHỌN + XÂY công thức tổng (luật 8d).
+const TOTAL_FORMULA_LIB = join(SRC, 'lib', 'aos-sheet', 'sheet-total-formula.mjs');
 
 let pass = 0, fail = 0;
 function ok(m)  { console.log(`  ✓ ${m}`); pass++; }
@@ -59,7 +61,7 @@ function stripComments(src) {
 
 console.log('\n▶ kt/K7c-β · writers Project · Commission-A · Ads Cost + hợp đồng sheet · source-truth guard');
 
-for (const f of [PREFLIGHT, WRITER, W_FUNDS, W_PROJECT, W_COMM_A, W_ADS_COST, SETTLED_LIB]) {
+for (const f of [PREFLIGHT, WRITER, W_FUNDS, W_PROJECT, W_COMM_A, W_ADS_COST, SETTLED_LIB, TOTAL_FORMULA_LIB]) {
   assert(existsSync(f), `file tồn tại: ${f.replace(ROOT, '')}`);
 }
 
@@ -75,6 +77,7 @@ const commASrc         = stripComments(commARaw);
 const adsRaw           = readFileSync(W_ADS_COST, 'utf8');
 const adsSrc           = stripComments(adsRaw);
 const settledSrc       = stripComments(readFileSync(SETTLED_LIB, 'utf8'));
+const totalFormulaSrc  = stripComments(readFileSync(TOTAL_FORMULA_LIB, 'utf8'));
 
 // ── (r) HỢP ĐỒNG SHEET LÀ DỮ LIỆU ───────────────────────────────────────
 console.log('\n(r) hợp đồng sheet dạng dữ liệu · SHEET_CONTRACTS bảng khai');
@@ -137,10 +140,33 @@ console.log('\n(s) loại công thức tổng ĐỌC từ sheet · 0 chuỗi c�
   // FIX-2 tinh thần: neo cú pháp `\b` để chống prefix-rename.
   assert(/\bexpandTotalRanges\s*\(/.test(preflightSrc),
     'preflight.ts có định nghĩa expandTotalRanges (neo cú pháp \\b)');
-  assert(/=SUBTOTAL\(9,/.test(preflightSrc),
-    'preflight.ts (expandTotalRanges) có xây chuỗi =SUBTOTAL(9,) khi cần');
-  assert(/=SUM\(/.test(preflightSrc),
-    'preflight.ts (expandTotalRanges) có xây chuỗi =SUM() khi cần');
+  // 🟥 FIX-1 · phần XÂY chuỗi công thức tổng dời sang sheet-total-formula.mjs
+  // (luật 8d · testable qua kt-k7c-beta-total-formula.test.mjs).
+  assert(/=SUBTOTAL\(9,/.test(totalFormulaSrc),
+    'sheet-total-formula.mjs (buildTotalFormula) có xây chuỗi =SUBTOTAL(9,) khi cần (FIX-1 · luật 8d)');
+  assert(/=SUM\(/.test(totalFormulaSrc),
+    'sheet-total-formula.mjs (buildTotalFormula) có xây chuỗi =SUM() khi cần');
+  // ÂM · FIX-1: chuỗi cứng KHÔNG được đóng cứng ở preflight.ts (đã dời sang .mjs)
+  //   Chỉ 1 chỗ trong preflight = comment re-export "SUBTOTAL" tên hàm — bỏ qua.
+  //   Kiểm chặt: 0 chuỗi `=SUBTOTAL(9,` hoặc `=SUM(` trong body preflight sau stripComments.
+  const preflightSumLits = (preflightSrc.match(/=SUM\(/g) ?? []).length;
+  const preflightSubLits = (preflightSrc.match(/=SUBTOTAL\(9,/g) ?? []).length;
+  assert(preflightSumLits === 0,
+    `preflight.ts KHÔNG chứa chuỗi cứng =SUM( sau stripComments (đếm ${preflightSumLits}) — phần xây đã dời sang .mjs`);
+  assert(preflightSubLits === 0,
+    `preflight.ts KHÔNG chứa chuỗi cứng =SUBTOTAL(9, sau stripComments (đếm ${preflightSubLits})`);
+  // DƯƠNG · FIX-1: preflight IMPORT + GỌI buildTotalFormula (E20 · tham chiếu THẬT)
+  assert(/from\s+['"]\.\/sheet-total-formula\.mjs['"]/.test(preflightSrc),
+    'preflight.ts IMPORT từ ./sheet-total-formula.mjs (FIX-1 · luật 8d)');
+  assert(/\bbuildTotalFormula\s*\(/.test(preflightSrc),
+    'preflight.ts GỌI buildTotalFormula(...) — assert có tham chiếu THẬT (E20)');
+  assert(/\bdetectSumFunction\s*\(/.test(preflightSrc),
+    'preflight.ts GỌI detectSumFunction(...) — assert có tham chiếu THẬT (E20)');
+  // Kiểm nguồn thật của .mjs: export đúng 2 hàm với neo cú pháp \b (chống prefix-rename)
+  assert(/\bexport\s+function\s+detectSumFunction\s*\(/.test(totalFormulaSrc),
+    'sheet-total-formula.mjs export function detectSumFunction (neo \\b · chống prefix-rename)');
+  assert(/\bexport\s+function\s+buildTotalFormula\s*\(/.test(totalFormulaSrc),
+    'sheet-total-formula.mjs export function buildTotalFormula (neo \\b)');
   // DƯƠNG: mỗi writer GỌI expandTotalRanges hoặc dùng thin wrapper qua contract.
   for (const w of writers) {
     assert(/\bexpandTotalRanges\s*\(/.test(w.src),
@@ -290,15 +316,38 @@ console.log('\n(v) Ads Cost · khoá 3 vế · Bonus chỉ Ngưỡng · 0 H..L �
   // DƯƠNG: dùng affiliateOfferId FK
   assert(/affiliateOfferId/.test(adsSrc),
     'ads-cost.ts dùng affiliateOfferId (FK denormalized · D139b)');
-  // DƯƠNG: Bonus logic — CHỈ ghi cho Loại TK = Ngưỡng
-  // Check: có branch `accountType !== 'Ngưỡng'` (skip) hoặc `accountType === 'Ngưỡng'` (gate)
-  assert(/accountType\s*!==\s*['"]Ngưỡng['"]/.test(adsSrc)
-      || /accountType\s*===\s*['"]Ngưỡng['"]/.test(adsSrc)
-      || /p\.accountType\s*!==\s*['"]Ngưỡng['"]/.test(adsSrc),
-    'ads-cost.ts có branch gán Bonus dựa trên accountType === "Ngưỡng" (D140e)');
-  // DƯƠNG: detect Bonus dương ở CID không phải Ngưỡng (counter tách nhãn)
-  assert(/adsCostBonusPositiveAtNonNguong/.test(adsSrc),
-    'ads-cost.ts đếm bonus dương ở CID không phải Ngưỡng qua adsCostBonusPositiveAtNonNguong (D140e · signal gán sai loại)');
+  // 🟥 FIX-1 · RULE-5 · Bonus writing RÚT KHỎI lần ship này (MASTER T6).
+  //   Bản chuẩn Ads Cost R6 cho Bonus là DÒNG RIÊNG có ngày riêng (AB · 46179 ·
+  //   Pay TRỐNG · Bonus=80). LKCRM chỉ có Bonus theo kỳ ⇒ dữ kiện thiếu ⇒
+  //   D-decision Jason (RULE-5). Writer ghi Bonus = '' cho MỌI dòng, phát warning
+  //   nhất quán 1 lần/sync.
+  // ÂM: 0 branch gán Bonus theo accountType (đã rút cùng Bonus writing)
+  assert(!/accountType\s*!==\s*['"]Ngưỡng['"]/.test(adsSrc),
+    'ads-cost.ts KHÔNG có branch accountType !== "Ngưỡng" (Bonus writing đã rút · FIX-1 RULE-5)');
+  // ÂM: 0 counter adsCostBonusPositiveAtNonNguong (đã rút · counter đi cùng Bonus decision)
+  assert(!/adsCostBonusPositiveAtNonNguong/.test(adsSrc),
+    'ads-cost.ts KHÔNG có counter adsCostBonusPositiveAtNonNguong (Bonus detection đã rút · FIX-1)');
+  // ÂM: 0 tham chiếu perPeriodBonus, bonusKy, netCost computation
+  assert(!/perPeriodBonus/.test(adsSrc),
+    'ads-cost.ts KHÔNG có perPeriodBonus array (đã rút · FIX-1)');
+  assert(!/\bbonusKy\b/.test(adsSrc),
+    'ads-cost.ts KHÔNG tính bonusKy (netCost - paymentsGross đã rút · FIX-1)');
+  // DƯƠNG: warning "Bonus chưa ghi — chờ D-decision" push vào report.warnings
+  //   1 lần/sync, ĐẦU handler. Nội dung nói rõ RULE-5 + lý do (bản chuẩn dòng riêng).
+  assert(/Bonus.*ch[uư]a\s+ghi.*D-decision/i.test(adsSrc)
+      || /Bonus.*D-decision.*Jason/i.test(adsSrc),
+    'ads-cost.ts push warning "Bonus chưa ghi — chờ D-decision Jason" (FIX-1 · RULE-5 · không im lặng)');
+  assert(/report\.warnings\.push\([^)]*Bonus/.test(adsSrc),
+    'ads-cost.ts thực sự push warning về Bonus vào report.warnings (không chỉ comment)');
+  // DƯƠNG: Bonus col ghi '' literal ở values array (bản chuẩn CẤM · FIX-1)
+  //   Đọc RAW (comment không stripped) để bắt marker `// FIX-1 · Bonus col G`.
+  assert(/'',\s*\/\/\s*FIX-1[^\n]*Bonus\s+col\s+G/.test(adsRaw),
+    'ads-cost.ts ghi Bonus col G = "" (empty literal) với comment FIX-1 marker (RULE-5)');
+  // ÂM: 0 lần gán `g.bonus = ...` hay `.bonus =` (đã rút khỏi model)
+  assert(!/g\.bonus\s*=/.test(adsSrc),
+    'ads-cost.ts KHÔNG gán g.bonus (field đã rút khỏi DayGroup · FIX-1)');
+  assert(!/\.bonus:\s*number/.test(adsSrc),
+    'ads-cost.ts DayGroup KHÔNG có field bonus:number (đã rút · FIX-1)');
   // DƯƠNG (E20 · MASTER siết): tham chiếu THẬT tới lib settled-payments
   //   Không chỉ 0 delta — phải IMPORT + GỌI hàm. FIX-2 tinh thần \b + so vị trí.
   assert(/from\s+['"]\.\.\/settled-payments['"]/.test(adsSrc),

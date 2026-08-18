@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-18T09:20:02+07:00",
-  "gitSha": "5f411a5",
+  "generatedAt": "2026-08-18T11:24:11+07:00",
+  "gitSha": "b4dfd7e",
   "counts": {
     "pages": 74,
     "apiRoutes": 194,
@@ -2960,8 +2960,8 @@
     },
     {
       "path": "src/lib/aos-sheet/preflight.ts",
-      "loc": 502,
-      "hash": "ab35cf9e"
+      "loc": 500,
+      "hash": "d0e55d24"
     },
     {
       "path": "src/lib/aos-sheet/settled-payments.ts",
@@ -2975,8 +2975,8 @@
     },
     {
       "path": "src/lib/aos-sheet/writers/ads-cost.ts",
-      "loc": 392,
-      "hash": "d9b630fa"
+      "loc": 358,
+      "hash": "414111ae"
     },
     {
       "path": "src/lib/aos-sheet/writers/commission-a.ts",

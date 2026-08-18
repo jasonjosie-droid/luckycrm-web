@@ -1,5 +1,6 @@
 // K7c-β · V4 · WRITER `Ads Cost` — CHI PHÍ ADS PER SETTLED PAYMENT DAY
-//   (D132a · D134b/c · D137a · D139b · D140e · D141d)
+//   (D132a · D134b/c · D137a · D139b · D141d)
+//   🟥 FIX-1 · MASTER T6 rút phần ghi Bonus khỏi lần ship này (RULE-5).
 //
 // Ghi bản chuẩn `AffiliateOS.xlsx` sheet Ads Cost (12 cột A-L, HEADER R3,
 // TỔNG R1 — 🟥 landmine bố cục ngược · §10.1):
@@ -16,17 +17,20 @@
 // · D139b). 🟥 CẤM parse `?via=` lần thứ hai · INV-1 CẤM pro-rata (CID có >1
 // refCode ⇒ bỏ qua + báo cáo).
 //
-// Bonus (D140e): CHỈ ghi cho `Loại TK = Ngưỡng` VÀ tại DÒNG cuối cùng của kỳ
-// (max settled date). Loại khác ⇒ để TRỐNG (cấm ghi 0 giả). Bonus dương ở CID
-// KHÔNG phải Ngưỡng ⇒ ĐẾM + BÁO (tín hiệu gán sai loại).
+// 🟥 BONUS (col G) · CHƯA GHI · CHỜ D-DECISION JASON (RULE-5 · MASTER T6 FIX-1):
+//   Bản chuẩn AffiliateOS.xlsx R6 cho thấy Bonus là **DÒNG RIÊNG có ngày riêng**
+//   (VD: AB · 46179 · Ngưỡng · Pay TRỐNG · Bonus=80 · vs R4 AB · 46176 Pay=10).
+//   LKCRM hiện CHỈ CÓ Bonus THEO KỲ (`netCost - paymentsGross`), KHÔNG CÓ ngày
+//   event của Bonus. Ghép Bonus vào dòng cuối Pay là **bịa số** (D127b · CẤM).
+//   ⇒ Writer ghi Bonus = '' cho MỌI dòng cho tới khi Jason ra D-decision:
+//   (a) LPP mở rộng parser cấp ngày Bonus, hay (b) Bonus ghi ở cấp kỳ chỗ khác.
+//   Warning nhất quán push vào report.warnings mỗi lần sync (KHÔNG im lặng).
 //
 // BA CỔNG DỮ LIỆU — CID rơi ra phải ĐẾM + BÁO (RULE-3 tách nhãn):
 //   `adsCostSkippedByGate.noAccountType`       — chưa gán Loại TK · WARNING
 //   `adsCostSkippedByGate.noAffiliateOffer`    — chưa có FK offer · WARNING
 //   `adsCostSkippedByGate.noSettledTx`         — không có giao dịch settled kỳ ·
 //                                                INFO (bình thường, không phải cảnh báo)
-//   `adsCostBonusPositiveAtNonNguong.<type>`   — bonus > 0 ở CID không phải
-//                                                Ngưỡng · signal gán sai loại
 
 import type { sheets_v4 } from 'googleapis';
 import { prisma } from '@/lib/db';
@@ -66,7 +70,8 @@ type DayGroup = {
   dateStr: string;      // YYYY-MM-DD
   loaiTk: string;
   pay: number;
-  bonus: number | '';   // '' nếu chưa xác định (không phải Ngưỡng hoặc không phải last day)
+  // FIX-1: Bonus field TẠM XOÁ khỏi model. Writer ghi '' literal vào Bonus col
+  // (RULE-5 · chờ D-decision Jason). Xem block "Bonus chưa ghi" trong header.
 };
 
 function makeKey(offerCode: string, dateStr: string, loaiTk: string): RowKey {
@@ -154,15 +159,12 @@ export function adsCostHandler() {
     // "noSettledTx" là bình thường (không phải cảnh báo). "noAccountType" và
     // "noAffiliateOffer" là bất thường (cần Jason gán) — vào warnings.
     const groupMap = new Map<RowKey, DayGroup>();
-    const perPeriodBonus: {
-      accountId: number;
-      cid: string;
-      accountType: string;
-      offerCode: string;
-      offerName: string;
-      bonusKy: number;
-      maxSettledDate: string | null;
-    }[] = [];
+
+    // FIX-1 · RULE-5: Bonus (col G) chưa ghi — chờ D-decision Jason. Warning
+    // đưa vào report.warnings NGAY đầu (không im lặng), 1 lần/sync.
+    report.warnings.push(
+      'AdsCost: Bonus (col G) chưa ghi — bản chuẩn Ads Cost R6 cho Bonus là DÒNG RIÊNG có ngày riêng (VD: AB · 46179 · Pay TRỐNG · Bonus=80), LKCRM chỉ có Bonus theo kỳ (netCost - paymentsGross) KHÔNG có ngày event. Ghép Bonus vào dòng cuối Pay = bịa số (D127b). Chờ D-decision Jason: (a) LPP mở rộng parser cấp ngày Bonus, hoặc (b) Bonus ghi ở cấp kỳ chỗ khác. RULE-5 · MASTER T6 FIX-1.',
+    );
 
     for (const p of periods) {
       const acc = p.account;
@@ -199,18 +201,8 @@ export function adsCostHandler() {
         continue;
       }
 
-      // Bonus per kỳ = netCost - paymentsGross · dương ⇒ khuyến mãi Google
-      const netCost = [p.spendTotal, p.otherCost, p.adjustmentTotal, p.feesTotal]
-        .map((x) => x != null ? Number(x) : 0)
-        .reduce((a, b) => a + b, 0);
-      const paymentsGross = p.paymentsGross != null ? Number(p.paymentsGross) : 0;
-      const bonusKy = netCost - paymentsGross;
-
-      // Detection: bonus > 0 ở CID không phải Ngưỡng ⇒ ĐẾM (tín hiệu gán sai loại)
-      if (bonusKy > 0 && loaiTk !== 'Ngưỡng') {
-        const k = `adsCostBonusPositiveAtNonNguong.${loaiTk}`;
-        report.counters[k] = (report.counters[k] ?? 0) + 1;
-      }
+      // FIX-1: Bonus computation ĐÃ RÚT (RULE-5). Không tính bonusKy, không
+      // detect Bonus dương ở non-Ngưỡng, không gán vào day cuối kỳ.
 
       // Nhóm settled payments theo ngày
       const perDayPay = new Map<string, number>();
@@ -222,18 +214,6 @@ export function adsCostHandler() {
         perDayPay.set(d, (perDayPay.get(d) ?? 0) + amt);
       }
       if (perDayPay.size === 0) continue;
-
-      // Ghi nhớ per-period info để gán Bonus vào day cuối
-      const maxSettledDate = Array.from(perDayPay.keys()).sort().pop() ?? null;
-      perPeriodBonus.push({
-        accountId: acc.id,
-        cid,
-        accountType: loaiTk,
-        offerCode,
-        offerName,
-        bonusKy,
-        maxSettledDate,
-      });
 
       // Tạo/gộp DayGroup — cùng (offerCode × ngày × loaiTk) từ nhiều CID ⇒ Σ Pay
       for (const [dateStr, pay] of perDayPay.entries()) {
@@ -247,25 +227,11 @@ export function adsCostHandler() {
             dateStr,
             loaiTk,
             pay: 0,
-            bonus: '',
           };
           groupMap.set(key, g);
         }
         g.pay += pay;
       }
-    }
-
-    // ── (4) Gán Bonus vào DÒNG CUỐI KỲ cho CID Ngưỡng (D140e) ──
-    // Chỉ khi bonusKy > 0. Nhiều CID cùng offer/loại/ngày ⇒ Σ bonus.
-    for (const p of perPeriodBonus) {
-      if (p.accountType !== 'Ngưỡng') continue;   // Bonus CHỈ ghi cho Ngưỡng
-      if (p.bonusKy <= 0) continue;
-      if (!p.maxSettledDate) continue;
-      const key = makeKey(p.offerCode, p.maxSettledDate, p.accountType);
-      const g = groupMap.get(key);
-      if (!g) continue;                            // Không có row → skip (không tự tạo)
-      const currentBonus = typeof g.bonus === 'number' ? g.bonus : 0;
-      g.bonus = currentBonus + p.bonusKy;
     }
 
     if (groupMap.size === 0) {
@@ -332,7 +298,7 @@ export function adsCostHandler() {
             group.offerName,
             group.loaiTk,
             group.pay,
-            group.bonus,   // '' hoặc số dương
+            '',            // FIX-1 · Bonus col G · RULE-5 · CẤM ghi cho tới D-decision
           ]],
         });
         report.rowsUpdated += 1;
@@ -366,7 +332,7 @@ export function adsCostHandler() {
               g.offerName,
               g.loaiTk,
               g.pay,
-              g.bonus,
+              '',            // FIX-1 · Bonus col G · RULE-5 · CẤM ghi cho tới D-decision
             ]],
           },
         );

@@ -26,6 +26,10 @@
 //   bỏ dấu · Đ→D · hạ chữ · gộp ký tự lạ, giữ `$`.
 
 import type { sheets_v4 } from 'googleapis';
+// K7c-β-FIX-1 · helper thuần cho phần CHỌN + XÂY công thức tổng (luật 8d).
+// Test hành vi ở `tests/kt-k7c-beta-total-formula.test.mjs` chạy trên NGUỒN NÀY,
+// không mock Sheets API.
+import { detectSumFunction, buildTotalFormula } from './sheet-total-formula.mjs';
 
 // ── Chuẩn hoá tên cột ────────────────────────────────────────────────────
 export function normalizeHeader(v: string | null | undefined): string {
@@ -432,15 +436,13 @@ export async function expandTotalRanges(
       continue;
     }
     const fn = detectSumFunction(existingFormula);
-    if (!fn) {
+    const newFormula = buildTotalFormula(fn, tc.col, contract.dataStartRow, newLastRow);
+    if (newFormula == null) {
       warnings.push(
         `${sheetName}!${tc.cell}: công thức "${existingFormula.slice(0, 60)}" không phải SUM/SUBTOTAL — SKIP`,
       );
       continue;
     }
-    const newRange = `${tc.col}${contract.dataStartRow}:${tc.col}${newLastRow}`;
-    const newFormula =
-      fn === 'SUBTOTAL' ? `=SUBTOTAL(9,${newRange})` : `=SUM(${newRange})`;
     updates.push({
       range: `${sheetName}!${tc.cell}`,
       values: [[newFormula]],
@@ -479,14 +481,10 @@ function extractSumOrSubtotalEndRow(formula: string): number | null {
   return Number.isFinite(r) ? r : null;
 }
 
-// Bắt tên fn của công thức tổng: 'SUM' | 'SUBTOTAL' | null.
-// SUBTOTAL bắt buộc có arg 9 (SUM ignore hidden) — arg khác không phải "loại tổng".
-export function detectSumFunction(formula: string): 'SUM' | 'SUBTOTAL' | null {
-  const cleaned = formula.trim().replace(/^=/, '');
-  if (/^SUBTOTAL\s*\(\s*9\s*,/i.test(cleaned)) return 'SUBTOTAL';
-  if (/^SUM\s*\(/i.test(cleaned)) return 'SUM';
-  return null;
-}
+// `detectSumFunction` di dời sang `sheet-total-formula.mjs` (K7c-β-FIX-1 · luật
+// 8d · test hành vi ở kt-k7c-beta-total-formula.test.mjs). Re-export để guard α
+// (o) nếu có nhắc, và mọi call-site cũ vẫn hoạt động.
+export { detectSumFunction, buildTotalFormula } from './sheet-total-formula.mjs';
 
 // A→'A' · Z→'Z' · AA→'AA' · AI→'AI' — hỗ trợ tới cột AZ (Project 35 cột · AI).
 function colLetterFromIndex(idx: number): string {
