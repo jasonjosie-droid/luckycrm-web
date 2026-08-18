@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-18T08:33:20+07:00",
-  "gitSha": "78dcf12",
+  "generatedAt": "2026-08-18T09:20:02+07:00",
+  "gitSha": "5f411a5",
   "counts": {
     "pages": 74,
     "apiRoutes": 194,
     "models": 90,
-    "libs": 180,
+    "libs": 184,
     "navItems": 44,
     "lppFiles": 111,
     "lppBackground": 26,
@@ -2960,18 +2960,38 @@
     },
     {
       "path": "src/lib/aos-sheet/preflight.ts",
-      "loc": 175,
-      "hash": "f6d59b2f"
+      "loc": 502,
+      "hash": "ab35cf9e"
+    },
+    {
+      "path": "src/lib/aos-sheet/settled-payments.ts",
+      "loc": 83,
+      "hash": "3715e422"
     },
     {
       "path": "src/lib/aos-sheet/writer.ts",
-      "loc": 110,
-      "hash": "9670c9e3"
+      "loc": 121,
+      "hash": "a8fd6d42"
+    },
+    {
+      "path": "src/lib/aos-sheet/writers/ads-cost.ts",
+      "loc": 392,
+      "hash": "d9b630fa"
+    },
+    {
+      "path": "src/lib/aos-sheet/writers/commission-a.ts",
+      "loc": 394,
+      "hash": "a8afac9a"
     },
     {
       "path": "src/lib/aos-sheet/writers/funds.ts",
-      "loc": 306,
-      "hash": "4ff6dccc"
+      "loc": 310,
+      "hash": "23ae7060"
+    },
+    {
+      "path": "src/lib/aos-sheet/writers/project.ts",
+      "loc": 632,
+      "hash": "ffd418a2"
     },
     {
       "path": "src/lib/api-auth.ts",

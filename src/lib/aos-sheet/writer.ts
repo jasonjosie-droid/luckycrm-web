@@ -27,6 +27,16 @@ export type WriteReport = {
   cellsWritten: number;
   warnings: string[];
   notes: string[];
+  // K7c-β · V1 · Bộ đếm TÁCH NHÃN (RULE-3 · dùng khuôn topupsNonUsdByCurrency
+  // của service.ts, CẤM bộ đếm thứ hai). Key namespaced theo lý do rơi cổng —
+  // đọc/hiển thị riêng biệt để "không có giao dịch settled trong kỳ" (bình
+  // thường) không lẫn với "chưa gán accountType" (bất thường, cần Jason gán).
+  //   VD:
+  //     counters['adsCostSkippedByGate.noAccountType'] = 12
+  //     counters['adsCostSkippedByGate.noAffiliateOffer'] = 70
+  //     counters['adsCostSkippedByGate.noSettledTx'] = 45   (normal state)
+  //     counters['commissionSkippedByCurrency.EUR'] = 2
+  counters: Record<string, number>;
 };
 
 export type WriteContext = {
@@ -87,6 +97,7 @@ export async function writeToSheet(opts: WriteOptions): Promise<WriteReport> {
     cellsWritten: 0,
     warnings: [],
     notes: [],
+    counters: {},
   };
 
   // Advisory lock: 2 int32 từ hash `${spreadsheetId}::${target}`.

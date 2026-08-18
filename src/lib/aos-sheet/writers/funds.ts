@@ -32,6 +32,8 @@ import type { WriteContext } from '../writer';
 import {
   checkFundsHeader,
   measureFundsThresholds,
+  expandTotalRanges,
+  SHEET_CONTRACTS,
   FUNDS_HEADER_ROW,
   FUNDS_DATA_START_ROW,
   FUNDS_HEADER,
@@ -225,25 +227,27 @@ export function fundsHandler() {
     }
 
     if (needTotalRows > 0) {
-      // Nới phạm vi SUM ở R3 cho các cột C,D,E,G — đọc công thức hiện tại
-      // rồi thay số cuối. Sheets API không có "extend range" primitive, ta viết
-      // lại công thức đầy đủ.
+      // K7c-β V1 · CẤM đóng cứng chuỗi công thức tổng — ĐỌC LOẠI TỪ SHEET
+      // rồi nới đúng loại. `expandTotalRanges` xử: SUM ⇒ giữ SUM · SUBTOTAL(9,…)
+      // ⇒ giữ SUBTOTAL · không có formula ⇒ SKIP + warning.
+      // Rate tổng ở F3 = G3/C3 KHÔNG có trong `totalCells` của FUNDS_CONTRACT
+      // (không phụ thuộc phạm vi) — giữ nguyên tự động.
       const newLast = targetLastRow;
-      const totalUpdates: sheets_v4.Schema$ValueRange[] = [
-        { range: 'Funds!C3', values: [[`=SUM(C${FUNDS_DATA_START_ROW}:C${newLast})`]] },
-        { range: 'Funds!D3', values: [[`=SUM(D${FUNDS_DATA_START_ROW}:D${newLast})`]] },
-        { range: 'Funds!E3', values: [[`=SUM(E${FUNDS_DATA_START_ROW}:E${newLast})`]] },
-        { range: 'Funds!G3', values: [[`=SUM(G${FUNDS_DATA_START_ROW}:G${newLast})`]] },
-      ];
-      // Rate tổng ở F3 = G3/C3 — không phụ thuộc phạm vi, giữ nguyên.
-      await sheets.spreadsheets.values.batchUpdate({
-        spreadsheetId,
-        requestBody: {
-          data: totalUpdates,
-          valueInputOption: 'USER_ENTERED',
-        },
-      });
-      report.notes.push(`Funds: nới phạm vi hàng tổng (SUM) tới R${newLast}`);
+      const { updates: totalUpdates, warnings: totalWarnings } =
+        await expandTotalRanges(sheets, spreadsheetId, SHEET_CONTRACTS.Funds, newLast);
+      for (const w of totalWarnings) report.warnings.push(w);
+      if (totalUpdates.length > 0) {
+        await sheets.spreadsheets.values.batchUpdate({
+          spreadsheetId,
+          requestBody: {
+            data: totalUpdates,
+            valueInputOption: 'USER_ENTERED',
+          },
+        });
+        report.notes.push(
+          `Funds: nới phạm vi hàng tổng tới R${newLast} (${totalUpdates.length}/${SHEET_CONTRACTS.Funds.totalCells.length} cell — loại đọc từ sheet, không đóng cứng)`,
+        );
+      }
     }
 
     if (batchRequests.length > 0) {

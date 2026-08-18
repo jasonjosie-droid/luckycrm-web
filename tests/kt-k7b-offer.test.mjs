@@ -338,6 +338,12 @@ if (!editableMatch) {
   const PLAIN_READ_EXEMPT = new Set([
     R('src/app/api/offers/[id]/reveal-password/route.ts'),
     R('src/lib/context-library/entities/affiliate-offer.entity.ts'), // regPasswordPlain() method OOP
+    // K7c-β · D108a — Jason chốt: mật khẩu ra bản chuẩn `AffiliateOS.xlsx` bản
+    // RÕ (regPasswordEnc bảo vệ DATABASE, KHÔNG bảo vệ Sheet — ai xem được
+    // Sheet = xem được mật khẩu). Ghi bản rõ vào sheet là quyết định chốt của
+    // Jason, KHÔNG mở rộng sang trường bí mật nào khác. Writer gọi
+    // Encryptor.decrypt('aes-256-gcm') để dịch trước khi ghi cell V (Password).
+    R('src/lib/aos-sheet/writers/project.ts'),
   ]);
   for (const f of srcFiles) {
     if (PLAIN_READ_EXEMPT.has(f)) continue;
