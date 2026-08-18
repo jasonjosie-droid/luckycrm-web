@@ -200,6 +200,11 @@ console.log('\n(k) dấu vân tay qua developerMetadata (không ô/cột/sheet m
   // Fingerprint KHÔNG tạo sheet/column mới
   assert(!/insertSheet|addSheet|insertDimension.*COLUMNS/i.test(fingerprintSrc),
     'fingerprint.ts KHÔNG tạo sheet/column mới');
+  // Fingerprint KHÔNG ghi giá trị vào ô — không có values.update, values.append,
+  // hay values.batchUpdate. FIX-1 siết: đột biến "đóng dấu bằng ghi Funds!Z1"
+  // phải ĐỎ (μ8).
+  assert(!/values\.(update|append|batchUpdate)/.test(fingerprintSrc),
+    'fingerprint.ts KHÔNG dùng values.* (chỉ developerMetadata) — đóng dấu qua ô là vi phạm D107 lớp 1');
 }
 
 // ── (o) · PREFLIGHT ĐỦ CHỖ (hai ngưỡng) ─────────────────────────────────
@@ -242,11 +247,16 @@ console.log('\n(n-Funds) 0 đường ghi chạm Phí (E) · TT VNĐ (G) của Fu
     'writers/funds.ts ghi range A-D (không bao E)');
   assert(/Funds!H\$?\d+:K\$?\d+/.test(writerFundsSrc) || /Funds!H\$\{[^}]*\}:K\$\{[^}]*\}/.test(writerFundsSrc),
     'writers/funds.ts ghi range H-K (không bao G)');
-  // Nếu có Funds!G3 thì phải là SUM formula (nới phạm vi tổng), không phải giá trị
-  const g3Matches = writerFundsSrc.match(/Funds!G3['"`\s,]/g) ?? [];
-  if (g3Matches.length > 0) {
-    assert(/Funds!G3['"`,\s\S]{0,80}(=SUM|SUBTOTAL)/.test(writerFundsSrc),
-      'Nếu có ghi Funds!G3, phải là SUM formula (nới hàng tổng), không phải giá trị');
+  // Nếu có Funds!E3 hoặc Funds!G3 thì PHẢI là SUM/SUBTOTAL formula (nới phạm
+  // vi tổng), không phải giá trị. Đối xứng E3 ↔ G3 — FIX-1 siết lỗ E3.
+  for (const totalCell of ['E3', 'G3']) {
+    const re = new RegExp(`Funds!${totalCell}['"\`\\s,]`, 'g');
+    const matches = writerFundsSrc.match(re) ?? [];
+    if (matches.length > 0) {
+      const reFormula = new RegExp(`Funds!${totalCell}['"\`,\\s\\S]{0,80}(=SUM|SUBTOTAL)`);
+      assert(reFormula.test(writerFundsSrc),
+        `Nếu có ghi Funds!${totalCell}, PHẢI là SUM/SUBTOTAL formula (nới hàng tổng), không phải giá trị`);
+    }
   }
   // Chú thích rõ ràng CẤM cột E/G — đọc RAW vì stripComments xoá comment.
   assert(/D138b/.test(writerFundsRaw),
