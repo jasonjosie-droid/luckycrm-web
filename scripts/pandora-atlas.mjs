@@ -691,6 +691,12 @@ function scanGates() {
       gates.push({ node: rel, nodeType: 'server-action', file: rel, ...detectGateFromBody(body) });
     }
   }
+  // K14-s1-hotfix2: deterministic sort (cross-platform walk order fix).
+  gates.sort((a, b) => {
+    const ka = `${a.nodeType}|${a.node}|${a.file}`;
+    const kb = `${b.nodeType}|${b.node}|${b.file}`;
+    return ka.localeCompare(kb);
+  });
   return gates;
 }
 
@@ -841,6 +847,14 @@ function scanEdges(pages, apiRoutes, models) {
     seen.add(k);
     out.push(e);
   }
+  // K14-s1-hotfix2: deterministic sort so Windows walk order and Linux walk
+  // order produce identical JSON.stringify (was: CI PARTIAL diff even after
+  // stripping unreadable — walk order leak).
+  out.sort((a, b) => {
+    const ka = `${a.kind}|${a.from}|${a.fromType}|${a.to}|${a.toType}|${a.trigger || ''}|${a.typeOnly ? 1 : 0}`;
+    const kb = `${b.kind}|${b.from}|${b.fromType}|${b.to}|${b.toType}|${b.trigger || ''}|${b.typeOnly ? 1 : 0}`;
+    return ka.localeCompare(kb);
+  });
   return out;
 }
 
@@ -886,6 +900,9 @@ function scanExtraMapping() {
     if (!m) unmapped.push(rel);
     else results.push({ file: rel, ...m });
   }
+  // K14-s1-hotfix2: deterministic sort (cross-platform walk order fix).
+  results.sort((a, b) => a.file.localeCompare(b.file));
+  unmapped.sort((a, b) => a.localeCompare(b));
   return { mapping: results, unmappedSources: unmapped, scannedCount: scope.length };
 }
 
