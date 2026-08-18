@@ -43,7 +43,9 @@ const W_FUNDS         = join(SRC, 'lib', 'aos-sheet', 'writers', 'funds.ts');
 const W_PROJECT       = join(SRC, 'lib', 'aos-sheet', 'writers', 'project.ts');
 const W_COMM_A        = join(SRC, 'lib', 'aos-sheet', 'writers', 'commission-a.ts');
 const W_ADS_COST      = join(SRC, 'lib', 'aos-sheet', 'writers', 'ads-cost.ts');
-const SETTLED_LIB     = join(SRC, 'lib', 'aos-sheet', 'settled-payments.ts');
+// K7c-β-FIX-1-REV: settled-payments convert từ .ts sang .mjs + .d.mts (luật 8d)
+// để test hành vi `kt-k7c-beta-settled-net.test.mjs` chạy trực tiếp.
+const SETTLED_LIB     = join(SRC, 'lib', 'aos-sheet', 'settled-payments.mjs');
 // K7c-β-FIX-1: helper thuần cho phần CHỌN + XÂY công thức tổng (luật 8d).
 const TOTAL_FORMULA_LIB = join(SRC, 'lib', 'aos-sheet', 'sheet-total-formula.mjs');
 
@@ -316,42 +318,53 @@ console.log('\n(v) Ads Cost · khoá 3 vế · Bonus chỉ Ngưỡng · 0 H..L �
   // DƯƠNG: dùng affiliateOfferId FK
   assert(/affiliateOfferId/.test(adsSrc),
     'ads-cost.ts dùng affiliateOfferId (FK denormalized · D139b)');
-  // 🟥 FIX-1 · RULE-5 · Bonus writing RÚT KHỎI lần ship này (MASTER T6).
-  //   Bản chuẩn Ads Cost R6 cho Bonus là DÒNG RIÊNG có ngày riêng (AB · 46179 ·
-  //   Pay TRỐNG · Bonus=80). LKCRM chỉ có Bonus theo kỳ ⇒ dữ kiện thiếu ⇒
-  //   D-decision Jason (RULE-5). Writer ghi Bonus = '' cho MỌI dòng, phát warning
-  //   nhất quán 1 lần/sync.
-  // ÂM: 0 branch gán Bonus theo accountType (đã rút cùng Bonus writing)
-  assert(!/accountType\s*!==\s*['"]Ngưỡng['"]/.test(adsSrc),
-    'ads-cost.ts KHÔNG có branch accountType !== "Ngưỡng" (Bonus writing đã rút · FIX-1 RULE-5)');
-  // ÂM: 0 counter adsCostBonusPositiveAtNonNguong (đã rút · counter đi cùng Bonus decision)
-  assert(!/adsCostBonusPositiveAtNonNguong/.test(adsSrc),
-    'ads-cost.ts KHÔNG có counter adsCostBonusPositiveAtNonNguong (Bonus detection đã rút · FIX-1)');
-  // ÂM: 0 tham chiếu perPeriodBonus, bonusKy, netCost computation
-  assert(!/perPeriodBonus/.test(adsSrc),
-    'ads-cost.ts KHÔNG có perPeriodBonus array (đã rút · FIX-1)');
-  assert(!/\bbonusKy\b/.test(adsSrc),
-    'ads-cost.ts KHÔNG tính bonusKy (netCost - paymentsGross đã rút · FIX-1)');
-  // DƯƠNG: warning "Bonus chưa ghi — chờ D-decision" push vào report.warnings
-  //   1 lần/sync, ĐẦU handler. Nội dung nói rõ RULE-5 + lý do (bản chuẩn dòng riêng).
-  assert(/Bonus.*ch[uư]a\s+ghi.*D-decision/i.test(adsSrc)
-      || /Bonus.*D-decision.*Jason/i.test(adsSrc),
-    'ads-cost.ts push warning "Bonus chưa ghi — chờ D-decision Jason" (FIX-1 · RULE-5 · không im lặng)');
-  assert(/report\.warnings\.push\([^)]*Bonus/.test(adsSrc),
-    'ads-cost.ts thực sự push warning về Bonus vào report.warnings (không chỉ comment)');
-  // DƯƠNG: Bonus col ghi '' literal ở values array (bản chuẩn CẤM · FIX-1)
-  //   Đọc RAW (comment không stripped) để bắt marker `// FIX-1 · Bonus col G`.
-  assert(/'',\s*\/\/\s*FIX-1[^\n]*Bonus\s+col\s+G/.test(adsRaw),
-    'ads-cost.ts ghi Bonus col G = "" (empty literal) với comment FIX-1 marker (RULE-5)');
-  // ÂM: 0 lần gán `g.bonus = ...` hay `.bonus =` (đã rút khỏi model)
-  assert(!/g\.bonus\s*=/.test(adsSrc),
-    'ads-cost.ts KHÔNG gán g.bonus (field đã rút khỏi DayGroup · FIX-1)');
-  assert(!/\.bonus:\s*number/.test(adsSrc),
-    'ads-cost.ts DayGroup KHÔNG có field bonus:number (đã rút · FIX-1)');
+  // 🟥 FIX-1-REV · D143c · Bonus writing KHÔI PHỤC — MASTER RÚT yêu cầu bỏ.
+  //   Ngày Bonus = ngày CUỐI settled (D143a). Bonus = Total Ads − Total Pay
+  //   với Total Pay là CHÍNH con số Pay col F (MỘT NGUỒN — D143c LUẬT MẸ).
+  //   Bonus CHỈ ghi cho Ngưỡng (D140e), loại khác trống, bonus dương ở non-Ngưỡng
+  //   ⇒ counter tách nhãn.
+  // DƯƠNG: branch gán Bonus theo accountType === 'Ngưỡng'
+  assert(/loaiTk\s*===\s*['"]Ngưỡng['"]/.test(adsSrc),
+    'ads-cost.ts có branch loaiTk === "Ngưỡng" cho Bonus (D140e · D143 khôi phục)');
+  // DƯƠNG: counter tách nhãn adsCostBonusPositiveAtNonNguong (D140e detect gán sai loại)
+  assert(/adsCostBonusPositiveAtNonNguong/.test(adsSrc),
+    'ads-cost.ts đếm bonus dương ở CID không Ngưỡng qua adsCostBonusPositiveAtNonNguong (D140e signal)');
+  // DƯƠNG: perPeriodBonus[] để gán Bonus vào ngày CUỐI kỳ (D143a)
+  assert(/perPeriodBonus/.test(adsSrc),
+    'ads-cost.ts có perPeriodBonus[] — gán Bonus vào ngày cuối kỳ (D143a)');
+  assert(/\bbonusKy\b/.test(adsSrc),
+    'ads-cost.ts tính bonusKy = netCost − Total Pay (D143c)');
+  // 🟥 D143c · MỘT NGUỒN cho vế trừ: dùng sumSettledPaymentsNet (Σ payAmountOf),
+  //   CẤM p.paymentsGross (DB field · không trừ refund · trừ nhầm số)
+  assert(/sumSettledPaymentsNet\s*\(/.test(adsSrc),
+    'ads-cost.ts GỌI sumSettledPaymentsNet(...) — vế trừ dùng NET (D143c · MỘT NGUỒN)');
+  assert(/from\s+['"]\.\.\/settled-payments\.mjs['"]/.test(adsSrc),
+    'ads-cost.ts IMPORT từ ../settled-payments.mjs (chuyển .ts→.mjs · luật 8d)');
+  // ÂM · CRITICAL: 0 tham chiếu p.paymentsGross HAY paymentsGross trong đường
+  //   tính bonus (D143c · cấm trừ nhầm số). Loại trừ vế comment header (raw).
+  assert(!/p\.paymentsGross/.test(adsSrc),
+    'ads-cost.ts KHÔNG đọc p.paymentsGross (D143c · CẤM · trừ nhầm số, dùng sumSettledPaymentsNet)');
+  // ÂM: 0 nhánh ghi Bonus khi tập settled rỗng — vòng `settled.length === 0`
+  //   đã continue với counter noSettledTx TRƯỚC khi tính bonusKy.
+  //   Neo cú pháp: bonusKy tính SAU khi perDayPay.size > 0 check (thứ tự).
+  const noSettledIdx = adsSrc.search(/\bperDayPay\.size\s*===\s*0/);
+  const bonusKyIdx = adsSrc.search(/\bbonusKy\s*=/);
+  assert(noSettledIdx > 0 && bonusKyIdx > 0 && noSettledIdx < bonusKyIdx,
+    `ads-cost.ts kiểm perDayPay.size===0 TRƯỚC khi tính bonusKy (thứ tự · noSettled@${noSettledIdx} · bonusKy@${bonusKyIdx})`);
+  // DƯƠNG · D143a · Ngày Bonus = ngày CUỐI trong perDayPay (sorted, last)
+  assert(/sortedDates\s*=\s*Array\.from\(perDayPay\.keys\(\)\)\.sort\(\)/.test(adsSrc),
+    'ads-cost.ts ngày Bonus = ngày cuối tập settled (Array.from(perDayPay.keys()).sort() · D143a)');
+  // DƯƠNG · Bonus col G: ghi bonus khi > 0, trống khi <= 0 (D143 · D127b · cấm 0 giả)
+  //   Đọc RAW để bắt cả comment marker D143a
+  assert(/g\.bonus\s*>\s*0\s*\?\s*g\.bonus\s*:\s*''/.test(adsRaw)
+      || /group\.bonus\s*>\s*0\s*\?\s*group\.bonus\s*:\s*''/.test(adsRaw),
+    'ads-cost.ts ghi Bonus col G: `g.bonus > 0 ? g.bonus : ""` (D143a · cấm 0 giả)');
   // DƯƠNG (E20 · MASTER siết): tham chiếu THẬT tới lib settled-payments
   //   Không chỉ 0 delta — phải IMPORT + GỌI hàm. FIX-2 tinh thần \b + so vị trí.
-  assert(/from\s+['"]\.\.\/settled-payments['"]/.test(adsSrc),
-    'ads-cost.ts IMPORT từ ../settled-payments (E20 · assert có tham chiếu THẬT, không 0 delta)');
+  // FIX-1-REV · Đã kiểm ở dòng 341 (settled-payments.mjs). Dòng này giữ để
+  // duy trì count assertion — check exists (không loại trừ .mjs extension).
+  assert(/from\s+['"]\.\.\/settled-payments(?:\.mjs)?['"]/.test(adsSrc),
+    'ads-cost.ts IMPORT từ ../settled-payments (E20 · assert có tham chiếu THẬT · chấp nhận cả .mjs)');
   const filterCallIdx = adsSrc.search(/\bfilterSettledPayments\s*\(/);
   assert(filterCallIdx > 0,
     'ads-cost.ts GỌI filterSettledPayments(...) — assert có tham chiếu ĐI VÀO logic (không chỉ import cho có)');

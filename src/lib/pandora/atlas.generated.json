@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-18T11:24:11+07:00",
-  "gitSha": "b4dfd7e",
+  "generatedAt": "2026-08-18T11:46:09+07:00",
+  "gitSha": "4a8bd70",
   "counts": {
     "pages": 74,
     "apiRoutes": 194,
     "models": 90,
-    "libs": 184,
+    "libs": 183,
     "navItems": 44,
     "lppFiles": 111,
     "lppBackground": 26,
@@ -2964,19 +2964,14 @@
       "hash": "d0e55d24"
     },
     {
-      "path": "src/lib/aos-sheet/settled-payments.ts",
-      "loc": 83,
-      "hash": "3715e422"
-    },
-    {
       "path": "src/lib/aos-sheet/writer.ts",
       "loc": 121,
       "hash": "a8fd6d42"
     },
     {
       "path": "src/lib/aos-sheet/writers/ads-cost.ts",
-      "loc": 358,
-      "hash": "414111ae"
+      "loc": 413,
+      "hash": "7c63bec3"
     },
     {
       "path": "src/lib/aos-sheet/writers/commission-a.ts",
