@@ -1,0 +1,1601 @@
+{
+  "generatedAt": "2026-08-19T02:08:51+07:00",
+  "gitSha": "5971697",
+  "rules": [
+    "R-DUP-BLOCK@2026-08-19",
+    "R-DUP-SYMBOL@2026-08-20"
+  ],
+  "items": [
+    {
+      "id": "block:0287e0293091627d",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:0566aec118f784a3",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:07a617add66ff1ab",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:215e5b7418bb2d8b",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:26122796d37d1519",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:279444f5bf2f9f62",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:2906346b3fb18a3d",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:2b0a86566c5d72ad",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:2dc6a3ec6b307a70",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:2de1e0bbf410f75c",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:2e2ac341489b98f3",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:3184fde07ca12301",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:328e3bb45d941113",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:32bf719ef6726951",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:3399751090b570be",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:37b4173443e859f5",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:4567788341f294b5",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:476df765504ac19c",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:50620c6171360e8d",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:52bd2e73e3162b6e",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:55e2f0601cf858e3",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:5bb3451125906ce6",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:5dd906b96b79b403",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:6170227835a002cb",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:75e5b18c267591cf",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:7865b03c78db31c0",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:7d0cbf3c446d30c8",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:82318ebbf11b0c1e",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:85cbe0991ea60a84",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:88a3c590344b6848",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:990b26cd07643424",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:9c937cc612ef3acb",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:a03346e3150f03a2",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:a824221862924dc3",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:a8dcaa96267269bf",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:ac225fa9c1920228",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:ac298d05f468de16",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:ac75a7071e36a864",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:ba23dc10dee9f7c4",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:cc93de2c9d6e2938",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:cccaacf44759c7e4",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:d26a658101739fec",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:d366961d8324b70f",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:d55b2f7bc2c9c443",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:d60f44dc5e4f1ca2",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:d840ef19ea663cbb",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:d97431e630955ce7",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:dc1e5d70b8a9af98",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:e0c67439e1a0657f",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:e2286b80006168e0",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:e27bc0794d893332",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:e6053287f137442d",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:e6ae48d2fc92bbf4",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:e999f1fafce18a4a",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:e9ab189120e19d5c",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:f6308404537e9b8c",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:f8775d3ebf5b455d",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:fb231921b68c1422",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:fce87f7428579469",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:fd45e7ee9a44355e",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:fe4b18a8759baebc",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "symbol:__dirname",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:addDaysVN",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:addMonthsVN",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:ADS_FILE",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:adsRaw",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:adsSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:adsTabSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:AFF_FILE",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:affSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:aggregateByGateway",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:allSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:allTs",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:anchor",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:APP_DASH",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:APPLY",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:args",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:argVal",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:assemble",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:assert",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:assertClose",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:assertEq",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:assertVisible",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:ATLAS",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:bad",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:badLog",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:BASE",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:base32Decode",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:baseCtx",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:bsBlock",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:bsBlockMatch",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:btnPath",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:btnRaw",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:btnSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:buildCacheKey",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:buildContext",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:buildPayload",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:campaignKey",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:cases",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:CATALOG_CLIENT",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:catalogClientSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:checkRoute",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:clientCode",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:clientSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:close",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:COCKPIT_TAB",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:cockpitTabSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:cockpitTabSrcRaw",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:coerceCompare",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:coerceOrder",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:coercePage",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:coercePageSize",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:coerceRole",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:coerceTimeframe",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:CommissionPage",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:computeAccrualPnl",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:computeAvgCommissionPerDay",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:computeBudgetTerms",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:computeCashPnl",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:computeProjectHealthMatrix",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:computeRoiTerms",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:computeThresholdAdvantage",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:computeUsdFrozen",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:createBlockMatch",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:CTRL_PLAY",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:CTRL_REDO",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:CTRL_STAR",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:CTRL_STOP",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:CURRENCY_OPTIONS",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:currentPeriod",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:currentQuarterPreset",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:cwd",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:CWD",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:d3",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:DATA_START_ROW",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:dataBlock",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:DATE_PICKER",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:dateToSheet",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:daysAgo",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:daysInMonthVN",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:dbItems",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:DEAD_LINKS",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:DEFAULT_MODEL",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:defaultRange",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:downloadBlob",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:DRY_RUN",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:EDGE_KINDS",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:emailSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:emailSrcNoComment",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:endOfDayVN",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:endOfMonthVN",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:engineCode",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:engineSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:ENV_TOKEN",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:epc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:eq",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:escape",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:escapeHtml",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:EVENT_TRIGGERS",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:EVENT_TYPES",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:EXISTS",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:EXPENSES_PAGE",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:expensesPageSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:explainHits",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:extractSheetId",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:FEATURES_PATH",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fetchCode",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fetchHtml",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fetchSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fetchUncached",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fetchWithTimeout",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:Field",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:files",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:FiltersRow",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:findVisible",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:firstParam",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fmt",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fmtDate",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fmtDeltaUsd",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fmtMoney",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fmtNative",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fmtNumber",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fmtPct",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fmtPctSigned",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fmtRel",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fmtRoi",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fmtUsd",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fmtUsdCompact",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fmtVnd",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:formCode",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:FUND_PAGE",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:FUND_WORKSPACE",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fundPageSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:fundWorkspaceSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:g",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:GATE_STYLES",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:granularityOf",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:hashKey",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:hrefMatches",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:ICONS_FILE",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:iconsSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:IDX",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:ingestDeepSync",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:isCommissionNonUsd",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:isExpenseNonUsd",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:isImportOnlyWindow",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:isoDate",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:items",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:KEEP_ARROW",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:KEEP_BOX",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:KEEP_MATH",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:keyMatches",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:KINDS",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:lifecycleSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:LIMITS",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:LOCK_VALUES",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:LOG_FILE",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:logSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:logViewModeSwitch",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:LPP_ROOT",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:main",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:maskEmail",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:MembershipInactiveError",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:MIG_ROOT",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:missing",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:MODE",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:n",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:nav",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:NAV_DATA",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:NAV_PATH",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:navCode",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:navDataSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:near",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:newForm",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:newPage",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:nfCompact",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:nfNoDecimal",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:nfPct2",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:nfUsd",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:norm",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:normalize",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:normalizeAmount",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:normalizeCid",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:normalizeCurrency",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:normalizeCustomRange",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:normalizeDate",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:normalizeForDup",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:normalizeGateway",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:normalizeHeader",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:normalizePaymentsSign",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:normDate",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:normDomain",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:notFoundResponse",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:notifyAdmins",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:num",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:ok",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:okLog",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:ORDER",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:pad",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:Page",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:PAGE_FILE",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:PAGE_PATH",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:PAGE_SIZE",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:PAGE_SIZES",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:pageCode",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:pageRaw",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:pagesCode",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:pageSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:parseIds",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:parseList",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:parseRefCode",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:parseRefCodeFromUrl",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:parseRefCodeWithHeuristic",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:parseTimeframeParam",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:parseUrl",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:parseYmd",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:PATH_PATTERNS",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:PERIOD_PATH",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:periodCode",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:pick",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:pickBody",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:pickMoney",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:postRoute",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:PREFLIGHT",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:preflightSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:previewSheet",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:previousRange",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:PRIORITY",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:priorMonthOf",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:priorMonthOfDate",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:prisma",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:R",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:RBAC_GATE_PATH",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:rbacGateSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:read",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:READ",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:readSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:RECON_PAGE",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:REF_PARAM_KEYS",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:REF_PARAM_KEYS_LOWER",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:refs",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:registrySrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:reportsSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:reportsSrcNoComment",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:resolveLegacyAlias",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:resolveSort",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:resolveTimeframe",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:resolveWorkspaceIds",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:riskAccounts",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:roleBasedFilter",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:roleClassFromDb",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:ROLES",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:rollupSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:ROOT",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:ROUTE_CONFIRM",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:ROUTE_PREVIEW",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:routeConfirmSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:routePreviewSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:routeRaw",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:routeSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:runAtlas",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:safeDiv",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:scannerSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:schema",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:SCHEMA",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:SCHEMA_PATH",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:schemaCode",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:schemaSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:SCOPES",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:SCRIPT",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:serverOnlyPresent",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:sha8",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:SINGLE_LEVEL_KINDS",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:Skel",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:sleep",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:slugs",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:sp",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:src",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:SRC",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:SRC_DIR",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:SRC_ROOT",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:srcFiles",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:startOfDayVN",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:startOfMonthVN",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:startOfYearVN",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:STATE_TYPES_ACCOUNT",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:STATE_TYPES_CAMPAIGN",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:STATUS",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:STATUS_OPTIONS",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:StatusBadge",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:StatusChip",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:statusColor",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:stripComments",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:stripHtml",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:stripLineComments",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:sumPeriodDiff",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:SYNC_PATH",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:syncCode",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:syncSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:systemOnlyCount",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:TabBtn",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:tickRouteSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:timeframeCacheKey",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:TMP",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:today",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:todayVN",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:toNum",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:toPosix",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:TrackPageView",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:TREASURY_INDEX",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:treasuryIndexSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:truncate",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:truthy",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:TYPES",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:typesSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:UPDATE",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:upsertDomain",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:VALID_STATUSES",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:violations",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:visibleAccountsFilter",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:vnDate",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:vnFields",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:walk",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:walkFiles",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:walkSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:walkTs",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:walkTsx",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:wb",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:WORKSPACE_ID",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:workspaceScopeFilter",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:WRITER",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:WRITER_FUNDS",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:writerFundsRaw",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:writerFundsSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:writerSrc",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:wsFilter",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:ymdOf",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    }
+  ],
+  "counts": {
+    "total": 397
+  }
+}

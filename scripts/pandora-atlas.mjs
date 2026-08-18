@@ -906,6 +906,272 @@ function scanExtraMapping() {
   return { mapping: results, unmappedSources: unmapped, scannedCount: scope.length };
 }
 
+// ================================================================
+// K14-s2 (D153) — DUPLICATES + RULE TABLE + EVIDENCE VALIDATOR
+// ================================================================
+// V1 · duplicates[] — bản chép KHÔNG phát ra cạnh nào ⇒ đồ thị import mù với
+// DRY-copy. Hai lớp, ghi cả hai; V3 gắn ruleRef `<rule-id>@<since>` cho mỗi
+// hit. Baseline (V2) ăn `dedupeId` ổn định của mỗi hit.
+//
+// N chọn = 20 (đo đường cong 8→12→20→30):
+//   N=8  → 725 cụm  · nhiễu boilerplate + import
+//   N=12 → 294 cụm  · vẫn nhiều JSX fragment nhiễu
+//   N=20 →  61 cụm  · dùng được cho người đọc (widget · formatter · block)
+//   N=30 →   6 cụm  · quá mù
+// Ghi vào HẰNG CÓ TÊN (FIX-4 luật 8g "một hằng, một nghĩa") — không rải số.
+const DUPLICATE_MIN_BLOCK_LINES = 20;
+
+// V3 · Bảng luật thường trực có thể so mẫu bằng máy. Mỗi luật một `id` + `since`;
+// mỗi 🟧 hit ghi `ruleRef: '<id>@<since>'`. CLOSED whitelist — thêm luật mới =
+// thêm dòng ở đây (D-decision), CẤM tự sinh ruleRef ngoài bảng.
+// MÁY được gắn ruleRef bằng SO MẪU (tra cứu sự thật); suy diễn "cửa này đáng
+// lẽ phải có khoá gì" là phán đoán, thuộc về người (§3, D152d).
+const RULES = {
+  'R-DUP-SYMBOL': {
+    // BUMPED 2026-08-20 (FIX-1 · MASTER 8g re-do): v1 (since=2026-08-19) chỉ bắt
+    // `export`; ca chứng minh `stripComments` (53 bản chép) là top-level function
+    // KHÔNG export ⇒ v1 mù. v2 nới sang top-level function/class/const bất kể
+    // export. Bump `since` ⇒ RULE SET đổi ⇒ baseline được RE-CREATE (không áp
+    // "chỉ được co" cho lần chuyển phiên bản); từ commit này trở đi guard V2-M3/M4
+    // giữ nguyên hiệu lực trên baseline v2.
+    id: 'R-DUP-SYMBOL',
+    since: '2026-08-20',
+    description: 'cùng tên định nghĩa top-level ở ≥2 file (function/class/const, có/không export)',
+  },
+  'R-DUP-BLOCK': {
+    id: 'R-DUP-BLOCK',
+    since: '2026-08-19',
+    description: `khối ≥${DUPLICATE_MIN_BLOCK_LINES} dòng trùng hash (chuẩn hoá whitespace + bỏ comment)`,
+  },
+};
+const RULE_REFS = new Set(Object.values(RULES).map((r) => `${r.id}@${r.since}`));
+
+function ruleRefOf(ruleId) {
+  const r = RULES[ruleId];
+  if (!r) throw new Error(`[K14-s2] unknown ruleId '${ruleId}' — must be added to RULES table (D-decision)`);
+  return `${r.id}@${r.since}`;
+}
+
+// V1a · normalize for block matching: strip comments (block + line), collapse
+// whitespace, drop blank lines. Preserve original 1-indexed line numbers so
+// dupe locations remain grep-able.
+function normalizeForDup(text) {
+  let out = text.replace(/\/\*[\s\S]*?\*\//g, '');
+  out = out.replace(/(^|[^:])\/\/[^\n]*/g, (_m, p) => p);
+  const lines = out.split(/\r?\n/).map((l) => l.replace(/\s+/g, ' ').trim());
+  const result = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i]) result.push({ line: lines[i], orig: i + 1 });
+  }
+  return result;
+}
+
+// V1a · filter: skip windows made entirely of import/export-re-export lines.
+// Prompt guard: "0 cụm nào chỉ gồm import block (nhiễu tầm thường)".
+function isImportOnlyWindow(slice) {
+  for (const s of slice) {
+    if (!/^(import\s|from\s|export\s+(?:type\s+)?\{|export\s+\*)/.test(s.line)) return false;
+  }
+  return true;
+}
+
+// V1a · duplicate block detection (kind='block'). One entry per unique hash;
+// dedupeId = `block:<hash>` is stable across runs given same normalized content.
+function findDuplicateBlocks(fileTexts, N) {
+  const hashes = new Map();
+  for (const { path, text } of fileTexts) {
+    const norm = normalizeForDup(text);
+    if (norm.length < N) continue;
+    for (let i = 0; i <= norm.length - N; i++) {
+      const slice = norm.slice(i, i + N);
+      if (isImportOnlyWindow(slice)) continue;
+      const joined = slice.map((s) => s.line).join('\n');
+      const h = createHash('sha256').update(joined).digest('hex').slice(0, 16);
+      if (!hashes.has(h)) hashes.set(h, { locs: [], preview: slice[0].line.slice(0, 80) });
+      hashes.get(h).locs.push({ file: path, startLine: slice[0].orig, endLine: slice[slice.length - 1].orig });
+    }
+  }
+  const out = [];
+  for (const [hash, { locs, preview }] of hashes.entries()) {
+    if (locs.length < 2) continue;
+    locs.sort((a, b) => a.file.localeCompare(b.file) || a.startLine - b.startLine);
+    out.push({
+      kind: 'block',
+      dedupeId: `block:${hash}`,
+      hash,
+      size: N,
+      count: locs.length,
+      preview,
+      locations: locs,
+      ruleRef: ruleRefOf('R-DUP-BLOCK'),
+    });
+  }
+  // Deterministic sort: cross-platform walk order + hash → localeCompare tuple.
+  out.sort((a, b) => a.hash.localeCompare(b.hash));
+  return out;
+}
+
+// V1b · duplicate symbol detection (kind='symbol').
+// FIX-1 (D153 · MASTER 2026-08-20): NỚI từ "export only" sang TOP-LEVEL
+// function/class/const bất kể export. Lý do: `stripComments` (ca chứng minh
+// trong prompt s2 — 53 bản chép) là top-level function không export ⇒ export-only
+// detector mù hoàn toàn. Sau nới: stripComments xuất hiện ×53 trong output.
+// Đánh đổi: tổng cluster phình 32→336 (boilerplate ok/bad/assert × 80+ mỗi cái).
+// MASTER cấm lọc làm rơi ca gốc ⇒ chấp nhận nhiễu.
+//
+// 3 regex TOP-LEVEL (start-of-line, có thể có `export`/`export default`) —
+// KHÔNG match indent (tránh nested closures giả).
+const TOP_LEVEL_FN_RE = /^(?:export\s+(?:default\s+)?)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/;
+const TOP_LEVEL_CLASS_RE = /^(?:export\s+(?:default\s+)?)?class\s+([A-Za-z_$][\w$]*)/;
+// Const/let/var must have `=` and something value-ish after (not just a type
+// decl on interface) — filter out `let foo: Type;` variable declarations that
+// have no runtime binding.
+const TOP_LEVEL_CONST_RE = /^(?:export\s+(?:default\s+)?)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:\(|function|async|\{|\[|[A-Za-z_$])/;
+const SYMBOL_REGEXES = [TOP_LEVEL_FN_RE, TOP_LEVEL_CLASS_RE, TOP_LEVEL_CONST_RE];
+// Framework-owned names: legit per-file (Next.js route/page magic exports),
+// not real dupes. Includes Next.js segment-config keys measured at HEAD.
+const FRAMEWORK_OWNED_NAMES = new Set([
+  'GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS',
+  'default', 'config', 'metadata', 'generateMetadata', 'generateStaticParams',
+  'runtime', 'dynamic', 'maxDuration', 'revalidate', 'fetchCache',
+  'preferredRegion', 'dynamicParams',
+]);
+// Sidecar pattern §5 playbook: <name>.mjs + <name>.d.mts in same dir is the
+// SANCTIONED way to give a .mjs typed helpers. Exports sharing a name across
+// that pair are correct, not a duplication violation. Filter them out at the
+// symbol-dupe stage.
+function isSidecarPair(locations) {
+  if (locations.length !== 2) return false;
+  const [a, b] = locations;
+  const dirA = a.file.slice(0, a.file.lastIndexOf('/'));
+  const dirB = b.file.slice(0, b.file.lastIndexOf('/'));
+  if (dirA !== dirB) return false;
+  const baseA = a.file.slice(a.file.lastIndexOf('/') + 1).replace(/\.(d\.mts|mjs)$/, '');
+  const baseB = b.file.slice(b.file.lastIndexOf('/') + 1).replace(/\.(d\.mts|mjs)$/, '');
+  if (baseA !== baseB) return false;
+  const extA = a.file.match(/\.(d\.mts|mjs)$/);
+  const extB = b.file.match(/\.(d\.mts|mjs)$/);
+  if (!extA || !extB) return false;
+  return extA[1] !== extB[1]; // one .mjs, one .d.mts
+}
+function findDuplicateSymbols(fileTexts) {
+  const byName = new Map();
+  for (const { path, text } of fileTexts) {
+    const lines = text.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      for (const re of SYMBOL_REGEXES) {
+        const m = re.exec(lines[i]);
+        if (!m) continue;
+        const name = m[1];
+        if (FRAMEWORK_OWNED_NAMES.has(name)) break;
+        if (!byName.has(name)) byName.set(name, []);
+        byName.get(name).push({ file: path, line: i + 1 });
+        break; // one match per line — first regex wins
+      }
+    }
+  }
+  const out = [];
+  for (const [name, locs] of byName.entries()) {
+    // Only care about ≥2 DIFFERENT files (same file re-declaring same name is
+    // usually a shim/re-export and would be caught by import graph instead).
+    const uniqFiles = new Set(locs.map((l) => l.file));
+    if (uniqFiles.size < 2) continue;
+    locs.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
+    // Skip the sidecar pair pattern (.mjs + .d.mts) — sanctioned by §5.
+    const distinctFileLocs = [...uniqFiles].map((f) => locs.find((l) => l.file === f));
+    if (isSidecarPair(distinctFileLocs)) continue;
+    out.push({
+      kind: 'symbol',
+      dedupeId: `symbol:${name}`,
+      name,
+      count: locs.length,
+      locations: locs,
+      ruleRef: ruleRefOf('R-DUP-SYMBOL'),
+    });
+  }
+  out.sort((a, b) => a.name.localeCompare(b.name));
+  return out;
+}
+
+// V1 · scanDuplicates — scope src/, scripts/, tests/. Returns two SORTED arrays
+// keyed by stable dedupeId so BASELINE RATCHET (V2) can compare set membership.
+function scanDuplicates() {
+  const fileTexts = [];
+  for (const rootRel of ['src', 'scripts', 'tests']) {
+    const dir = join(ROOT, rootRel);
+    for (const f of walk(dir).filter((f) => /\.(ts|tsx|mjs|mts|js)$/.test(f))) {
+      // Skip snapshot outputs (they're generated, not authored)
+      if (f.includes(`${sep}__snapshots__${sep}`)) continue;
+      const rel = toPosix(relative(ROOT, f));
+      const text = readSafe(f);
+      if (!text) continue;
+      fileTexts.push({ path: rel, text });
+    }
+  }
+  const symbols = findDuplicateSymbols(fileTexts);
+  const blocks = findDuplicateBlocks(fileTexts, DUPLICATE_MIN_BLOCK_LINES);
+  return { symbols, blocks };
+}
+
+// V4 · validate evidence: for every gate.evidence entry `<kind>:<token>@<line>`
+// and every gate.inlineSignals `{signal, line}`, open the gate's file and grep
+// the token in ±2 lines around `line`. Miss ⇒ evidenceErrors[] (§8.6: bằng
+// chứng KHÔNG kiểm được còn tệ hơn không có; bịa số dòng là bệnh nền LLM).
+const EVIDENCE_TOKEN_RE = /^(helper|inline):([^@]+)@(\d+)$/;
+function validateEvidence(gates) {
+  const errors = [];
+  const fileCache = new Map();
+  function getLines(relFile) {
+    if (fileCache.has(relFile)) return fileCache.get(relFile);
+    const abs = join(ROOT, relFile);
+    if (!existsSync(abs)) { fileCache.set(relFile, null); return null; }
+    const text = readSafe(abs);
+    const lines = text.split(/\r?\n/);
+    fileCache.set(relFile, lines);
+    return lines;
+  }
+  function hitsInWindow(lines, lineNum, token) {
+    const lo = Math.max(1, lineNum - 2);
+    const hi = Math.min(lines.length, lineNum + 2);
+    // Case-insensitive because scanner regex for 'authorization' is /i.
+    const needle = token.toLowerCase();
+    for (let i = lo; i <= hi; i++) {
+      const l = lines[i - 1];
+      if (l && l.toLowerCase().includes(needle)) return { hit: true, window: [lo, hi] };
+    }
+    return { hit: false, window: [lo, hi] };
+  }
+  for (const g of gates) {
+    const lines = getLines(g.file);
+    if (!lines) {
+      // File missing entirely — evidence uncheckable
+      for (const e of (g.evidence || [])) {
+        errors.push({ node: g.node, file: g.file, kind: 'FILE_MISSING', evidence: e });
+      }
+      continue;
+    }
+    for (const e of (g.evidence || [])) {
+      const m = EVIDENCE_TOKEN_RE.exec(e);
+      if (!m) { errors.push({ node: g.node, file: g.file, kind: 'MALFORMED', evidence: e }); continue; }
+      const token = m[2];
+      const line = parseInt(m[3], 10);
+      const r = hitsInWindow(lines, line, token);
+      if (!r.hit) errors.push({ node: g.node, file: g.file, kind: 'TOKEN_NOT_FOUND', evidence: e, checkedLines: r.window });
+    }
+    for (const s of (g.inlineSignals || [])) {
+      const r = hitsInWindow(lines, s.line, s.signal);
+      if (!r.hit) errors.push({ node: g.node, file: g.file, kind: 'INLINE_TOKEN_NOT_FOUND', signal: s.signal, line: s.line, checkedLines: r.window });
+    }
+  }
+  // Deterministic sort — tuple order stable cross-platform.
+  errors.sort((a, b) => {
+    const ka = `${a.node || ''}|${a.file || ''}|${a.kind}|${a.evidence || a.signal || ''}|${a.line || ''}`;
+    const kb = `${b.node || ''}|${b.file || ''}|${b.kind}|${b.evidence || b.signal || ''}|${b.line || ''}`;
+    return ka.localeCompare(kb);
+  });
+  return errors;
+}
+
 // ---------------- NDJSON emit ----------------
 function writeNdjson(pathOut, items) {
   const lines = items.map((it) => JSON.stringify(it)).join('\n');
@@ -958,6 +1224,11 @@ function main() {
   const gates = scanGates();
   const extraMap = scanExtraMapping();
 
+  // K14-s2: V1 duplicates, V4 evidence validator (V2 baseline lives in a
+  // separate script that reads this file's `duplicates`).
+  const duplicates = scanDuplicates();
+  const evidenceErrors = validateEvidence(gates);
+
   // K14-s1 V5 (§8.2): independent counters. `scanned` = files the mapper walked;
   // `unreadable` = anything that hit readSafe fail OR a missing source directory
   // (noteUnreadable()); `found` = the source-of-truth count the guard tests
@@ -986,6 +1257,11 @@ function main() {
       edges: edges.length,
       gates: gates.length,
       unmappedSources: extraMap.unmappedSources.length,
+      // K14-s2 additive counters (không reshape · không chạm key cũ):
+      duplicateSymbols: duplicates.symbols.length,
+      duplicateBlocks: duplicates.blocks.length,
+      duplicateBlockMinLines: DUPLICATE_MIN_BLOCK_LINES,
+      evidenceErrors: evidenceErrors.length,
       // (§8.2 · V5) mapping mẫu số ĐỘC LẬP: `found` here is what the scanner
       // TRIED to map (all files under the V3 scope). The guard walks the same
       // dirs independently and asserts count(guard-walk) === counts.found;
@@ -1009,6 +1285,10 @@ function main() {
     mapping: extraMap.mapping,
     unmappedSources: extraMap.unmappedSources,
     unreadable,
+    // K14-s2 additive top-level keys:
+    duplicates,
+    evidenceErrors,
+    rules: Object.values(RULES).map((r) => ({ ...r })),
   };
 
   writeFileSync(OUT, JSON.stringify(out, null, 2));
