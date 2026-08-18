@@ -46,7 +46,20 @@ function sha8(text) {
   return createHash('sha256').update(text).digest('hex').slice(0, 8);
 }
 function toPosix(p) { return p.split(sep).join('/'); }
-function readSafe(f) { try { return readFileSync(f, 'utf8'); } catch { return ''; } }
+
+// K14-s1 V5b#1 (D153): readSafe used to swallow errors as '' — file-not-found and
+// legit-empty-file became indistinguishable, and the errored file still counted as
+// "scanned" (via sha8('')). Fix: track unreadable in UNREADABLE_SET; return '' still,
+// so existing callers stay intact (V6: no shape change). A file that appears in
+// UNREADABLE_SET was NOT read; a file that returned '' cleanly (real empty) does not.
+const UNREADABLE_SET = new Set(); // stores POSIX repo-relative paths (or ROOT-anchored)
+function noteUnreadable(f, reason) {
+  UNREADABLE_SET.add(`${toPosix(f)}${reason ? ` (${reason})` : ''}`);
+}
+function readSafe(f) {
+  try { return readFileSync(f, 'utf8'); }
+  catch (e) { noteUnreadable(f, e && e.code ? e.code : 'READ_FAIL'); return ''; }
+}
 function walk(dir, out = []) {
   if (!existsSync(dir)) return out;
   for (const name of readdirSync(dir)) {
@@ -171,7 +184,12 @@ function scanLibs() {
 // ---------------- LPP files ----------------
 function scanLpp() {
   const dir = join(LPP_ROOT, 'src');
-  if (!existsSync(dir)) return { files: [], bg: 0, libs: 0, parsers: 0 };
+  if (!existsSync(dir)) {
+    // K14-s1 V5b#2 (D153): silent `return []` here hid the fact the scanner never
+    // looked. Now surfaces via unreadable[] so counts.unreadable > 0 signals it.
+    noteUnreadable(dir, 'LPP_ROOT_MISSING');
+    return { files: [], bg: 0, libs: 0, parsers: 0 };
+  }
   const files = walk(dir).filter((f) => /\.(js|mjs|ts)$/.test(f));
   const list = files.map((f) => {
     const rel = toPosix(relative(LPP_ROOT, f));
@@ -188,6 +206,10 @@ function scanLpp() {
 // ---------------- LPP columns (accounts-ui.js) ----------------
 function scanLppColumns() {
   const path = join(LPP_ROOT, 'src', 'options', 'accounts-ui.js');
+  // K14-s1 V5b#3 (D153): readSafe now records missing files in UNREADABLE_SET, so
+  // when `src` is empty because the file was absent, unreadable[] will carry the
+  // signal. When `src` is empty because the file was a legit 0-byte file (rare),
+  // returning [] is correct. Distinguishing here would double-count.
   const src = readSafe(path);
   if (!src) return [];
 
@@ -382,6 +404,497 @@ function detectDrift({ pages, apiRoutes, navItems, cards, lppColumns }) {
   return drift;
 }
 
+// ================================================================
+// K14-s1 (D153) — ĐỒ THỊ CẠNH + CỬA + MAPPING RULE-ID + NDJSON
+// ================================================================
+// Vocabulary (locked · ARCHITECTURE_CONTRACT §2 · CLOSED WHITELIST):
+//   EDGE_KINDS  = 5 values (import · http · db · event · boundary)
+//   LOCK_VALUES = 5 values (ws · role · runtime · deny · ent)
+//   GATE_STYLES = 3 values (helper · inline-nghi · none)
+//   NODE_TYPES  = 9 values (lib · page · api · component · model · lpp-file ·
+//                           lpp-field · middleware · script)  -- middleware & script
+//                added on top of §2.1's 7; declared in ship report (D148f "khai
+//                bổ sung, đừng bịa cũng đừng bỏ").
+//   MAP_RULES   = 7 values (R1..R7 below; CLOSED — no fallback)
+//
+// scanGates records what it SEES, never what "should be there" (D152d · F6).
+// gateStyle describes the SCANNER'S SIGHT, not the truth of the gate:
+//   `none` = "machine did not see a helper", NOT "gate is missing".
+// Only human owners of a node declare 🟥 LẬU (D152d · §3.2 CONTRACT).
+const EDGE_KINDS = ['import', 'http', 'db', 'event', 'boundary'];
+// FIX-2 (D153): whitelist 5 → 6. `authn` (authentication = đã đăng nhập) tách
+// khỏi `role` (authorization tier). ARCHITECTURE_CONTRACT §2.3 đã thêm khoá này
+// (MASTER ban hành sau khi phát hiện requireSession bị đành ép về locks:[]
+// và resolveLppToken bị lấp về ['role'] — cả hai đều thổi phồng gate).
+const LOCK_VALUES = ['ws', 'role', 'runtime', 'deny', 'ent', 'authn'];
+const GATE_STYLES = ['helper', 'inline-nghi', 'none'];
+// FIX-1 (D153) V2: event edges carry a trigger (who fires this endpoint from
+// outside). Self-loop as node structure stays; adding `trigger` restores the
+// security-relevant distinction between internal cron (docker-compose sidecar
+// with CRON_TOKEN) vs public webhook (external HTTP callers) vs SSE (browser
+// subscriber). CLOSED whitelist — CẤM giá trị nào khác.
+const EVENT_TRIGGERS = ['cron', 'webhook', 'sse'];
+const MAP_RULE_IDS = [
+  'R1_APP_PAGE_FILE',       // src/app/(...)/**/page.tsx
+  'R2_APP_LAYOUT_FILE',     // src/app/(...)/**/layout.tsx (maps to nearest page href)
+  'R3_APP_CHILD_FILE',      // any other file under src/app/ (not api/), maps to nearest page.tsx ancestor
+  'R4_LIB_FILE',            // file under src/lib/
+  'R5_COMPONENT_FILE',      // file under src/components/
+  'R6_MIDDLEWARE_FILE',     // exactly src/middleware.ts
+  'R7_SCRIPT_FILE',         // file under scripts/
+];
+
+// Helper → locks: each helper enforces some subset of the 6 formal locks (§2.3
+// after FIX-2: `ws · role · runtime · deny · ent · authn`).
+// FIX-2 (D153): re-derived by READING each helper's source (CẤM chép neo). Two
+// questions per helper:
+//   (i) Does it REFUSE, and refuse based on what?
+//   (ii) Are its return values CALLER-SUPPLIED? — if so, that's not a lock (§2.3 luật âm).
+// Every entry here MUST include ≥1 lock (guard ÂM); a helper with locks:[] is
+// not a gate and must be REMOVED from this list, not padded.
+const HELPER_LOCKS = {
+  // auth.ts:97-101 · redirect('/login') if !getSession() → authenticated-only,
+  // does NOT check role tier. Pre-FIX-2 this was locks:[] because 'session-only'
+  // wasn't in the 5-lock set — that ambiguity is the exact bug FIX-2 vá.
+  requireSession: ['authn'],
+
+  // auth.ts:103-107 · requireSession() (authn) + hasWsRole(min) → redirect('/dashboard')
+  // ⇒ enforces authn AND role tier.
+  requireRole: ['authn', 'role'],
+
+  // auth.ts:109-122 · getSession() null→401 (authn) · hasWsRole(min) false→403 (role)
+  checkApiRole: ['authn', 'role'],
+
+  // founder-powers-server.ts:37-51 · requireSession (authn) + wsRole==='FOUNDER'
+  // (role) + FounderPowerGrant lookup by (wsId, powerKey) (ent — mặc định OFF).
+  // §2.3 `ent = entitlement/feature flag`, matches FounderPowerGrant exactly.
+  requireFounderPower: ['authn', 'role', 'ent'],
+
+  // lpp-auth.ts:13-25 · extractBearerToken null → deny · DB lookup by tokenHash
+  // → deny · revokedAt → deny · Membership(userId, workspaceId-FROM-TOKEN) → deny.
+  // The `workspaceId` compared is READ FROM THE TOKEN row, not from any caller
+  // parameter (§2.3 luật âm: caller-supplied identity is a leak, not a lock).
+  // ⇒ authn (token verify) + ws (membership scope enforced against token-carried ws).
+  resolveLppToken: ['authn', 'ws'],
+
+  // effective-workspace-lookup.ts:39-65 · resolves {wsId, wsRole} from session
+  // memberships; on failure returns {wsId:null,...} which callers convert to -1
+  // (block-all Tier-A fail-safe, ws-scope.ts:33/48). Does NOT authenticate the
+  // session itself. Pure ws-scope resolver.
+  resolveEffectiveWorkspaceId: ['ws'],
+
+  // ws-scope.ts:23-34 · wraps handler with runWithWorkspace(wsId ?? -1) — fail
+  // safe -1 blocks all Tier-A. Enforces ws scope; no authn.
+  withWorkspaceScope: ['ws'],
+
+  // ws-scope.ts:48-56 · returns wsId ?? -1 for explicit where-clause scoping.
+  // Enforces ws scope via -1 fail-safe; no authn.
+  scopeWorkspaceId: ['ws'],
+};
+
+// FIX-4 (D153 · luật 8g): ONE signal list, one meaning. Gỡ hẳn `session` and
+// `workspaceId` bare identifiers — MASTER đo 170/197 = 86% cửa có `workspaceId`
+// trần, gồm cả cửa KHÔNG gác. Sự có mặt của `workspaceId` là bằng chứng RỦI RO
+// (chạm bảng có scope), không phải bằng chứng GÁC — hai trục, gộp một trường
+// là hỏng cả hai.
+//
+// Kept: 5 call-site patterns — MẠNH, mỗi tín hiệu là một cuộc gọi hàm hoặc
+// header check cụ thể, không phải danh từ trần. `inlineSignals[]` dùng đúng
+// tập này; `gateStyle` inline-nghi cũng suy TRỰC TIẾP từ tập này (không còn
+// hằng thứ hai — fork ngầm FIX-3 đã gỡ). Kết quả: `gateStyle` được PHÉP dịch
+// từ 122/16/59 → 122/44/31 (28 cửa trước bị dán `none` oan giờ có bằng chứng
+// gác tại call-site).
+const INLINE_SIGNAL_PATTERNS = [
+  { key: 'getSession', re: /\bgetSession\s*\(/ },
+  { key: 'getEffectiveRole', re: /\bgetEffectiveRole\s*\(/ },
+  { key: 'CRON_TOKEN', re: /\bCRON_TOKEN\b/ },
+  { key: 'authorization', re: /['"`]authorization['"`]|req\.headers\.get\(\s*['"`]authorization/i },
+  { key: 'x-api-key', re: /['"`]x-api-key['"`]/i },
+];
+const INLINE_SIGNAL_KEYS = new Set(INLINE_SIGNAL_PATTERNS.map((p) => p.key));
+
+// ---------------- V3: mapping file → nearest node above (rule-id CLOSED) ----------
+// Scope: src/app/** (except api/), src/lib/**, src/components/**, scripts/,
+// src/middleware.ts. Every file MUST map to exactly one rule; anything else
+// goes to unmappedSources[] (DoD: length === 0). CẤM fallback rule.
+function mapFileToNode(relPosix, pageHrefByFile) {
+  // R6 exact match first (highest specificity)
+  if (relPosix === 'src/middleware.ts') {
+    return { rule: 'R6_MIDDLEWARE_FILE', node: 'src/middleware.ts', nodeType: 'middleware' };
+  }
+  // R7 scripts/
+  if (relPosix.startsWith('scripts/')) {
+    return { rule: 'R7_SCRIPT_FILE', node: relPosix, nodeType: 'script' };
+  }
+  // R5 components/
+  if (relPosix.startsWith('src/components/')) {
+    return { rule: 'R5_COMPONENT_FILE', node: relPosix, nodeType: 'component' };
+  }
+  // R4 lib/
+  if (relPosix.startsWith('src/lib/')) {
+    return { rule: 'R4_LIB_FILE', node: relPosix, nodeType: 'lib' };
+  }
+  // R1/R2/R3 under src/app/, but api/ is out of V3 scope (api routes are atomic nodes)
+  if (relPosix.startsWith('src/app/') && !relPosix.startsWith('src/app/api/')) {
+    if (relPosix.endsWith('/page.tsx')) {
+      const href = pageHrefByFile.get(relPosix);
+      if (href) return { rule: 'R1_APP_PAGE_FILE', node: href, nodeType: 'page' };
+      return null;
+    }
+    if (relPosix.endsWith('/layout.tsx')) {
+      const dir = relPosix.slice(0, -'/layout.tsx'.length);
+      const href = nearestPageHrefFor(dir + '/page.tsx', pageHrefByFile);
+      if (href) return { rule: 'R2_APP_LAYOUT_FILE', node: href, nodeType: 'page' };
+      return null;
+    }
+    // R3 child file → nearest ancestor page.tsx
+    const href = nearestPageHrefFor(relPosix, pageHrefByFile);
+    if (href) return { rule: 'R3_APP_CHILD_FILE', node: href, nodeType: 'page' };
+    return null;
+  }
+  return null;
+}
+
+function nearestPageHrefFor(relPosix, pageHrefByFile) {
+  // walk upward through segments looking for a sibling/ancestor page.tsx
+  let parts = relPosix.split('/');
+  // start from the file's own dir; go up until src/app or root
+  while (parts.length > 2) {
+    parts = parts.slice(0, -1);
+    const candidate = parts.join('/') + '/page.tsx';
+    const href = pageHrefByFile.get(candidate);
+    if (href) return href;
+    if (parts[parts.length - 1] === 'app' && parts[parts.length - 2] === 'src') return '/';
+  }
+  return null;
+}
+
+// ---------------- V2: scanGates (api + page + layout + middleware + server action) ---
+// FIX-3 (D153): scan helpers AND inline signals INDEPENDENTLY. `gateStyle` still
+// uses precedence (helper > inline-nghi > none) but ONLY as a summary label.
+// `locks` still derives ONLY from canonical helpers (never from inline signals —
+// D152d cấm phán). `inlineSignals[]` is the raw evidence field, populated for
+// EVERY gate regardless of gateStyle — this stops the "34 cửa bị nuốt" pattern
+// where a gate with both a helper AND inline signals dropped the inline half.
+function detectGateFromBody(body) {
+  const lines = body.split(/\r?\n/);
+
+  // Pass 1: helpers (word-boundary call site to avoid substring false-positive)
+  const foundHelpers = new Map(); // name → 1-indexed line
+  for (let i = 0; i < lines.length; i++) {
+    for (const name of Object.keys(HELPER_LOCKS)) {
+      if (foundHelpers.has(name)) continue;
+      const re = new RegExp(`\\b${name}\\s*[(<]|\\b${name}\\b\\s*from\\s*['\"]`);
+      if (re.test(lines[i])) foundHelpers.set(name, i + 1);
+    }
+  }
+
+  // Pass 2: inline signals — ALWAYS scan, regardless of pass 1 outcome. One
+  // signal per line to avoid spam; cap at 20 to keep NDJSON bounded.
+  const inlineSignals = [];
+  for (let i = 0; i < lines.length; i++) {
+    for (const p of INLINE_SIGNAL_PATTERNS) {
+      if (p.re.test(lines[i])) {
+        inlineSignals.push({ signal: p.key, line: i + 1 });
+        break;
+      }
+    }
+    if (inlineSignals.length >= 20) break;
+  }
+
+  // gateStyle + locks — precedence uses THE SAME single INLINE_SIGNAL_PATTERNS
+  // list (no second-tier constant). FIX-4: gateStyle=inline-nghi decided by the
+  // 5 call-site signals directly. Since expanding vs shrinking the signal set
+  // now MUST move gateStyle counts (luật 8g), 122/16/59 → 122/44/31.
+  let gateStyle, locks, evidence;
+  if (foundHelpers.size > 0) {
+    const lockSet = new Set();
+    for (const name of foundHelpers.keys()) {
+      for (const k of HELPER_LOCKS[name] || []) lockSet.add(k);
+    }
+    gateStyle = 'helper';
+    locks = [...lockSet].sort();
+    evidence = [];
+    for (const [name, line] of foundHelpers) evidence.push(`helper:${name}@${line}`);
+  } else if (inlineSignals.length > 0) {
+    gateStyle = 'inline-nghi';
+    locks = [];
+    evidence = inlineSignals.map((s) => `inline:${s.signal}@${s.line}`);
+  } else {
+    gateStyle = 'none';
+    locks = [];
+    evidence = [];
+  }
+  return { gateStyle, locks, evidence, inlineSignals };
+}
+
+function scanGates() {
+  const gates = [];
+  // (a) api routes
+  const apiDir = join(ROOT, 'src', 'app', 'api');
+  for (const f of walk(apiDir).filter((f) => f.endsWith('route.ts'))) {
+    const rel = toPosix(relative(ROOT, f));
+    let apiPath = '/' + rel.replace(/^src\/app\//, '').replace(/\/route\.ts$/, '');
+    apiPath = apiPath.replace(/\/\([^)]+\)/g, '');
+    const body = readSafe(f);
+    if (!body) continue; // readSafe already noted unreadable
+    gates.push({ node: apiPath, nodeType: 'api', file: rel, ...detectGateFromBody(body) });
+  }
+  // (b) pages
+  const appDir = join(ROOT, 'src', 'app');
+  for (const f of walk(appDir).filter((f) => f.endsWith('page.tsx'))) {
+    const rel = toPosix(relative(ROOT, f));
+    let href = '/' + rel.replace(/^src\/app\//, '').replace(/\/page\.tsx$/, '');
+    href = href.replace(/\/\([^)]+\)/g, '');
+    if (href === '') href = '/';
+    const body = readSafe(f);
+    if (!body) continue;
+    gates.push({ node: href, nodeType: 'page', file: rel, ...detectGateFromBody(body) });
+  }
+  // (c) layouts — treat as gate on the segment's page (segment layout gates all children)
+  for (const f of walk(appDir).filter((f) => f.endsWith('layout.tsx'))) {
+    const rel = toPosix(relative(ROOT, f));
+    let href = '/' + rel.replace(/^src\/app\//, '').replace(/\/layout\.tsx$/, '');
+    href = href.replace(/\/\([^)]+\)/g, '');
+    if (href === '') href = '/';
+    const body = readSafe(f);
+    if (!body) continue;
+    gates.push({ node: href, nodeType: 'layout', file: rel, ...detectGateFromBody(body) });
+  }
+  // (d) middleware — parse matcher from `export const config = { matcher: [...] }`
+  const mwPath = join(ROOT, 'src', 'middleware.ts');
+  if (existsSync(mwPath)) {
+    const body = readSafe(mwPath);
+    if (body) {
+      const matchers = [];
+      const configMatch = /matcher\s*:\s*\[([^\]]+)\]/.exec(body);
+      if (configMatch) {
+        const inner = configMatch[1];
+        for (const m of inner.matchAll(/['"]([^'"]+)['"]/g)) matchers.push(m[1]);
+      }
+      gates.push({
+        node: 'src/middleware.ts', nodeType: 'middleware', file: 'src/middleware.ts',
+        matchers, ...detectGateFromBody(body),
+      });
+    }
+  }
+  // (e) server actions — files with 'use server' directive at top
+  // (repo currently has 0; scan anyway so future actions get picked up automatically)
+  const srcDir = join(ROOT, 'src');
+  for (const f of walk(srcDir).filter((f) => /\.(ts|tsx)$/.test(f))) {
+    const body = readSafe(f);
+    if (!body) continue;
+    // 'use server' must be the FIRST directive of the file (top-of-file semantics)
+    const firstNonEmpty = body.split(/\r?\n/).find((l) => l.trim().length > 0) || '';
+    if (/^['"]use server['"]/.test(firstNonEmpty.trim())) {
+      const rel = toPosix(relative(ROOT, f));
+      gates.push({ node: rel, nodeType: 'server-action', file: rel, ...detectGateFromBody(body) });
+    }
+  }
+  return gates;
+}
+
+// ---------------- V1: scanEdges (import · http · db · event · boundary) ------------
+// import: static `import ... from '...'` resolved to a file inside src/ or scripts/
+// http:   literal '/api/...' in fetch/URL/string; '/api/lpp/*' upgraded to boundary
+// db:     `prisma.<modelCamelCase>.<method>` where model matches scanModels()
+// event:  self-loop on cron routes (path startsWith src/app/api/cron/),
+//         SSE routes (body has 'text/event-stream'), and webhook routes
+//         (path startsWith src/app/api/webhooks/). External scheduler /
+//         browser EventSource / external webhook-sender are OUT of the atlas
+//         graph (§2.1 has no 'external' nodeType), so self-loop marks the
+//         endpoint as an event receiver without inventing new node types.
+// boundary: LKCRM → LPP; detected via '/api/lpp/*' in http calls, or import
+//         paths that reach the LPP repo (rare).
+function scanEdges(pages, apiRoutes, models) {
+  const edges = [];
+  const modelCamel = new Map(); // camelCase → PascalCase model name
+  for (const m of models) modelCamel.set(m.name[0].toLowerCase() + m.name.slice(1), m.name);
+  const apiPathSet = new Set(apiRoutes.map((r) => r.path));
+  const cronPrefix = 'src/app/api/cron/';
+  const webhookPrefix = 'src/app/api/webhooks/';
+
+  const srcRoot = join(ROOT, 'src');
+  const scriptsRoot = join(ROOT, 'scripts');
+  const allSrcFiles = walk(srcRoot).filter((f) => /\.(ts|tsx|mjs|mts|js)$/.test(f));
+  const allScriptFiles = walk(scriptsRoot).filter((f) => /\.(mjs|ts|js)$/.test(f));
+  const files = [...allSrcFiles, ...allScriptFiles];
+
+  // Build file-existence lookup for import resolution
+  const existsCache = new Map();
+  function fileExists(p) {
+    if (existsCache.has(p)) return existsCache.get(p);
+    const ok = existsSync(p);
+    existsCache.set(p, ok);
+    return ok;
+  }
+  function resolveImport(fromFile, spec) {
+    // Skip bare imports (node_modules)
+    if (!spec.startsWith('.') && !spec.startsWith('@/')) return null;
+    let absBase;
+    if (spec.startsWith('@/')) absBase = join(ROOT, 'src', spec.slice(2));
+    else absBase = join(fromFile, '..', spec);
+    const exts = ['.ts', '.tsx', '.mjs', '.mts', '.js', '.d.ts', '.d.mts'];
+    for (const e of exts) if (fileExists(absBase + e)) return absBase + e;
+    for (const e of exts) if (fileExists(join(absBase, 'index' + e))) return join(absBase, 'index' + e);
+    return null;
+  }
+
+  const importRe = /^\s*import\s+(?:type\s+)?(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]/;
+  const importTypeRe = /^\s*import\s+type\b/;
+  const httpRe = /['"`](\/api\/[a-zA-Z0-9_\-\/\[\]$]+)['"`]/g;
+  const prismaRe = /prisma\.([a-z][a-zA-Z0-9_]*)\.([a-zA-Z]+)/g;
+
+  const fromRelSrc = (abs) => toPosix(relative(ROOT, abs));
+
+  for (const f of files) {
+    const body = readSafe(f);
+    if (!body) continue;
+    const fromFileRel = fromRelSrc(f);
+    const fromMapping = mapFileToNodeQuick(fromFileRel);
+    if (!fromMapping) continue; // out of V3 scope — don't emit edges from it
+    const { node: fromNode, nodeType: fromType } = fromMapping;
+
+    // --- imports ---
+    const lines = body.split(/\r?\n/);
+    for (const line of lines) {
+      const im = importRe.exec(line);
+      if (!im) continue;
+      const spec = im[1];
+      const resolved = resolveImport(f, spec);
+      if (!resolved) continue;
+      const toRel = fromRelSrc(resolved);
+      const toMapping = mapFileToNodeQuick(toRel);
+      if (!toMapping) continue;
+      const typeOnly = importTypeRe.test(line);
+      const edge = {
+        from: fromNode, fromType,
+        to: toMapping.node, toType: toMapping.nodeType,
+        kind: 'import',
+      };
+      if (typeOnly) edge.typeOnly = true;
+      edges.push(edge);
+    }
+
+    // --- http / boundary ---
+    for (const m of body.matchAll(httpRe)) {
+      const rawPath = m[1].replace(/\[([^\]]+)\]/g, '[$1]'); // keep dynamic segments literal
+      // Match against known api routes; if not exact, match by dynamic pattern
+      let matched = null;
+      if (apiPathSet.has(rawPath)) matched = rawPath;
+      else {
+        // relaxed match: strip trailing slash and replace concrete param with [param]
+        const stripped = rawPath.replace(/\/$/, '');
+        if (apiPathSet.has(stripped)) matched = stripped;
+      }
+      const kind = rawPath.startsWith('/api/lpp/') ? 'boundary' : 'http';
+      edges.push({
+        from: fromNode, fromType,
+        to: matched || rawPath, toType: 'api',
+        kind,
+      });
+    }
+
+    // --- db (Prisma) ---
+    for (const m of body.matchAll(prismaRe)) {
+      const modelName = modelCamel.get(m[1]);
+      if (!modelName) continue;
+      edges.push({
+        from: fromNode, fromType,
+        to: modelName, toType: 'model',
+        kind: 'db',
+      });
+    }
+  }
+
+  // --- event self-loops on cron / SSE / webhook route files ---
+  // "event phải cài thật (grep điểm đăng ký cron/webhook/SSE/queue)" — proven
+  // registration: ../docker-compose.yml sidecar hits /api/cron/reports and
+  // /api/cron/anomaly-scan (measured). Full endpoint list per prefix + SSE
+  // content-type detection. Emit as self-loop because external sender is not
+  // an atlas node type (§2.1).
+  // FIX-1 V2: carry `trigger` so "who kích hoạt" survives (cron ≠ webhook ≠ SSE
+  // — different threat models). Precedence: cron (path) > webhook (path) > sse
+  // (content-type). A route matched by two categories takes the first — this is
+  // stable because path-prefix and content-type rarely overlap in this repo.
+  for (const r of apiRoutes) {
+    const rel = r.file;
+    const isCron = rel.startsWith(cronPrefix);
+    const isWebhook = rel.startsWith(webhookPrefix);
+    const body = readSafe(join(ROOT, rel));
+    const isSse = !!body && /text\/event-stream/.test(body);
+    if (!isCron && !isWebhook && !isSse) continue;
+    const trigger = isCron ? 'cron' : (isWebhook ? 'webhook' : 'sse');
+    edges.push({ from: r.path, fromType: 'api', to: r.path, toType: 'api', kind: 'event', trigger });
+  }
+
+  // Deduplicate — the same import/http/db call may be counted twice if the
+  // regex fires on the same line + a stray occurrence. Dedup on the tuple.
+  // FIX-1 V2: include `trigger` in the dedup key so a single api path serving
+  // both cron AND sse (unlikely but possible) yields two distinct event edges
+  // rather than collapsing them.
+  const seen = new Set();
+  const out = [];
+  for (const e of edges) {
+    const k = `${e.from}|${e.fromType}|${e.to}|${e.toType}|${e.kind}|${e.typeOnly ? 1 : 0}|${e.trigger || ''}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(e);
+  }
+  return out;
+}
+
+// Quick mapping used by scanEdges — needs pageHrefByFile from scanPages.
+// Built lazily in main() and shared with scanExtraMapping.
+let __pageHrefByFile = null;
+function mapFileToNodeQuick(relPosix) {
+  return mapFileToNode(relPosix, __pageHrefByFile || new Map());
+}
+
+// ---------------- V3: enumerate every extra file + apply rule → mapping[] ---------
+function scanExtraMapping() {
+  const results = [];
+  const unmapped = [];
+  const scope = [];
+  // src/app/** (except api/)
+  const appDir = join(ROOT, 'src', 'app');
+  for (const f of walk(appDir).filter((f) => /\.(ts|tsx|mjs|mts)$/.test(f))) {
+    const rel = toPosix(relative(ROOT, f));
+    if (rel.startsWith('src/app/api/')) continue;
+    scope.push(rel);
+  }
+  // src/lib/**
+  const libDir = join(ROOT, 'src', 'lib');
+  for (const f of walk(libDir).filter((f) => /\.(ts|tsx|mjs|mts)$/.test(f))) {
+    scope.push(toPosix(relative(ROOT, f)));
+  }
+  // src/components/**
+  const compDir = join(ROOT, 'src', 'components');
+  for (const f of walk(compDir).filter((f) => /\.(ts|tsx|mjs|mts)$/.test(f))) {
+    scope.push(toPosix(relative(ROOT, f)));
+  }
+  // scripts/
+  const scriptsDir = join(ROOT, 'scripts');
+  for (const f of walk(scriptsDir).filter((f) => /\.(mjs|ts|js)$/.test(f))) {
+    scope.push(toPosix(relative(ROOT, f)));
+  }
+  // src/middleware.ts
+  if (existsSync(join(ROOT, 'src', 'middleware.ts'))) scope.push('src/middleware.ts');
+
+  for (const rel of scope) {
+    const m = mapFileToNodeQuick(rel);
+    if (!m) unmapped.push(rel);
+    else results.push({ file: rel, ...m });
+  }
+  return { mapping: results, unmappedSources: unmapped, scannedCount: scope.length };
+}
+
+// ---------------- NDJSON emit ----------------
+function writeNdjson(pathOut, items) {
+  const lines = items.map((it) => JSON.stringify(it)).join('\n');
+  writeFileSync(pathOut, lines + (lines ? '\n' : ''));
+}
+
 // ---------------- main ----------------
 // Rule 13 guard: thiếu source dir → fail loud, KHÔNG ghi file. Trước đây script
 // `return []` lặng khi thiếu thư mục — build trong Docker (context: ./lucky-crm)
@@ -421,6 +934,19 @@ function main() {
   const cards = scanCards();
   const drift = detectDrift({ pages, apiRoutes, navItems, cards, lppColumns });
 
+  // K14-s1: build pageHrefByFile once for scanEdges / scanExtraMapping.
+  __pageHrefByFile = new Map(pages.map((p) => [p.file, p.href]));
+
+  const edges = scanEdges(pages, apiRoutes, models);
+  const gates = scanGates();
+  const extraMap = scanExtraMapping();
+
+  // K14-s1 V5 (§8.2): independent counters. `scanned` = files the mapper walked;
+  // `unreadable` = anything that hit readSafe fail OR a missing source directory
+  // (noteUnreadable()); `found` = the source-of-truth count the guard tests
+  // against by walking dirs itself.
+  const unreadable = [...UNREADABLE_SET].sort();
+
   const out = {
     // Deterministic: use commit time + short SHA. Wall-clock `new Date()` would
     // change every run and defeat the CI freshness gate (Rule 13 companion).
@@ -439,6 +965,17 @@ function main() {
       lppColumns: lppColumns.length,
       cards: cards.length,
       drift: drift.length,
+      // K14-s1 additive counters (V6: no reshape of existing keys):
+      edges: edges.length,
+      gates: gates.length,
+      unmappedSources: extraMap.unmappedSources.length,
+      // (§8.2 · V5) mapping mẫu số ĐỘC LẬP: `found` here is what the scanner
+      // TRIED to map (all files under the V3 scope). The guard walks the same
+      // dirs independently and asserts count(guard-walk) === counts.found;
+      // any glob narrowing that shrinks `found` fails the guard (§8.2 mechanics).
+      found: extraMap.scannedCount,
+      scanned: extraMap.scannedCount,
+      unreadable: unreadable.length,
     },
     pages,
     apiRoutes,
@@ -449,14 +986,30 @@ function main() {
     lppColumns,
     cards,
     drift,
+    // NEW keys (V6 additive, D148f "khai bổ sung"):
+    edges,
+    gates,
+    mapping: extraMap.mapping,
+    unmappedSources: extraMap.unmappedSources,
+    unreadable,
   };
 
   writeFileSync(OUT, JSON.stringify(out, null, 2));
+
+  // V4: NDJSON (one edge/gate per line), same output dir as the main JSON.
+  const outDir = OUT.slice(0, OUT.lastIndexOf(sep));
+  writeNdjson(join(outDir, 'atlas-edges.ndjson'), edges);
+  writeNdjson(join(outDir, 'atlas-gates.ndjson'), gates);
+
   const summary = {
     ...out.counts,
     driftByType: drift.reduce((acc, d) => { acc[d.type] = (acc[d.type] || 0) + 1; return acc; }, {}),
+    edgesByKind: edges.reduce((acc, e) => { acc[e.kind] = (acc[e.kind] || 0) + 1; return acc; }, {}),
+    gatesByStyle: gates.reduce((acc, g) => { acc[g.gateStyle] = (acc[g.gateStyle] || 0) + 1; return acc; }, {}),
   };
   console.log('[pandora-atlas] wrote', toPosix(relative(ROOT, OUT)));
+  console.log('[pandora-atlas] wrote', toPosix(relative(ROOT, join(outDir, 'atlas-edges.ndjson'))));
+  console.log('[pandora-atlas] wrote', toPosix(relative(ROOT, join(outDir, 'atlas-gates.ndjson'))));
   console.log('[pandora-atlas] summary:', JSON.stringify(summary));
 }
 
