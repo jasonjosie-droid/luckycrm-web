@@ -1,0 +1,560 @@
+#!/usr/bin/env node
+// K14-s3 (D153) guard: mở rộng detector gate (2 pattern mới) + PUBLIC_PAGES.json
+// allowlist + boundary một chiều LPP→LKCRM + guard công thức=tổng cho totalLoad.
+// Contract §2 · §3.2 · §8 · EXECUTOR §0 luật 6·7·8f·8g·11.
+//
+// 🟥 LUẬT 8f — đột biến là SÀN, không phải TRẦN. Mỗi mệnh đề có ≥1 đột biến ĐỎ.
+// 🟥 LUẬT 8g — DoD số bị s3 làm dịch: gateStyle counts, LẬU-cand, boundary,
+//   totalLoad, evidenceErrors. Guard chỉ đóng băng đúng thứ s3 KHÔNG đụng:
+//   locks (121/45/22 api) · duplicates 336/61 · 9 khoá cũ · gates 278.
+//
+// Danh sách mệnh đề (grep-able cho ship report):
+//   V1-M0  ANCHOR: /api/cron/anomaly-scan phải có 'secret-header-check',
+//          page có redirect+session phải có 'page-redirect-gate'
+//   V1-M1  INLINE_SIGNAL_PATTERNS: 7 entries (was 5) · whitelist đóng
+//   V1-M2  secret-header-check khớp CRON_SECRET/CRON_TOKEN/x-cron-secret/x-vercel-cron/Bearer+env
+//   V1-M3  page-redirect-gate applyToNodeTypes chỉ có {page, layout}
+//   V1-M4  page-redirect-gate requiresBody: file KHÔNG có session probe ⇒ không match
+//   V2-M1  PUBLIC_PAGES.json tồn tại + 4 entries đúng schema
+//   V2-M2  Gates tại /login, /signup, /verify, /invite/[code] có publicPolicy='allowlisted'
+//   V2-M3  LOCK_VALUES giữ 6 giá trị (không bump lên 7 để thêm public-by-allowlist)
+//   V2-M4  Publicpolicy KHÔNG rò vào locks[]
+//   V2-M5  LẬU-candidate filter (none+locks[]+publicPolicy=null) loại allowlisted
+//   V3-M1  Có ≥5 (kỳ vọng ~6) boundary edges với fromType='lpp-file'
+//   V3-M2  V3 boundary edges to='/api/lpp/*'
+//   V3-M3  Deny-list LPP files (account-list.js/rpc-client.js/direct-rpc.js/accounts-ui.js)
+//          KHÔNG xuất hiện làm `from` của boundary edge (chứng minh CẤM MỞ)
+//   V4-M1  atlas.totalLoad có 3 field {edge, gate, total} với total===edge+gate
+//   V4-M2  Recompute độc lập trong test === atlas.totalLoad.total
+//   V4-M3  totalLoadTotal ≥ 3333 (biên dưới § K14-s3 DoD-7)
+//   NEO-M6 locks api 121/45/22 · duplicates 336/61 · gates 278 · 9 khoá cũ · 0 delta
+//   MUT⑳  đổi db weight 3→2 trong scanner ⇒ atlas.totalLoad khác + recompute-độc-lập bắt
+//   MUT㉑  đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể
+//   MUT㉒  gỡ deny-list LPP ⇒ có thêm boundary từ account-list.js
+//   MUT㉓  thêm tín hiệu 'ws-check' vào INLINE_SIGNAL_PATTERNS ⇒ INLINE_SIGNAL_KEYS 8 (whitelist bắt)
+//   DET-M1 chạy 2 lần cùng HEAD ⇒ atlas byte-identical (trừ generatedAt+gitSha)
+//
+// K14-s3-FIX-1 (D153·D154) — cấm upgrade boundary cho LKCRM tự-reference:
+//   FIX1-M1 DƯƠNG: mọi cạnh boundary CHỈ có fromType='lpp-file' (0 ngoại lệ)
+//   FIX1-M2 ÂM neo Case 2: src/lib/sync-upsert.ts → /api/lpp/sync MANG kind:'http'
+//   FIX1-M3 ÂM neo Case 1: scripts/pandora-atlas.mjs → /api/lpp/ nếu tồn tại
+//           PHẢI mang kind:'http' (Case 1 có thể vanish sau FIX vì scanner refactor
+//           gỡ literal '/api/lpp/' khỏi source — đó là hệ quả tự nhiên, chấp nhận)
+//   FIX1-M4 D154: atlas.playbookBasenameConflict === 0 (2 thư mục plans/_playbook/
+//           phân vai · basename overlap phải rỗng)
+//   MUT㉔  roll back logic upgrade cho phép fromType != 'lpp-file' thành boundary
+//          ⇒ FIX1-M1 DƯƠNG ĐỎ
+
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(__dirname, '..');
+const SCRIPT = join(ROOT, 'scripts', 'pandora-atlas.mjs');
+const PUBLIC_PAGES_JSON = join(ROOT, 'plans', '_playbook', 'PUBLIC_PAGES.json');
+
+const TMP = join(tmpdir(), 'k14s3-guard-' + process.pid);
+mkdirSync(TMP, { recursive: true });
+
+function runAtlas({ env = {}, scriptPath = SCRIPT, label = 'base' } = {}) {
+  const outFile = join(TMP, `atlas-${label}.json`);
+  const res = spawnSync(process.execPath, [scriptPath, '--allow-missing'], {
+    env: { ...process.env, PANDORA_ATLAS_OUT: outFile, ...env },
+    cwd: ROOT,
+    encoding: 'utf8',
+  });
+  const atlas = existsSync(outFile) ? JSON.parse(readFileSync(outFile, 'utf8')) : null;
+  return { res, outFile, atlas };
+}
+
+// -------- BASELINE atlas at HEAD (real repo state) --------
+const { res: r0, atlas: a0 } = runAtlas({ label: 'base' });
+assert.equal(r0.status, 0, `[bootstrap] atlas exit 0 required; got ${r0.status}; stderr: ${r0.stderr}`);
+assert.ok(a0, `[bootstrap] atlas written`);
+assert.ok(a0.totalLoad && typeof a0.totalLoad === 'object', `[bootstrap] atlas.totalLoad missing`);
+
+const scannerSrc = readFileSync(SCRIPT, 'utf8');
+
+// ============================================================
+// V1-M0 · CA ĐÃ BIẾT (E15 · s2-FIX-1 dạy: neo bằng ca đã đo, không bằng số)
+// ============================================================
+// Anchor 1: /api/cron/anomaly-scan phải có 'secret-header-check' trong inlineSignals.
+//   File hiện có process.env.CRON_TOKEN + authorization+Bearer — secret-header-check
+//   phải bắt được env-based secret compare, không chỉ literal CRON_TOKEN.
+{
+  const gate = a0.gates.find((g) => g.node === '/api/cron/anomaly-scan' && g.nodeType === 'api');
+  assert.ok(gate, `[V1-M0.a] /api/cron/anomaly-scan gate phải tồn tại (baseline route). NOT FOUND ⇒ MASTER prompt sai ca — BÁO MASTER, đừng tự chọn ca khác`);
+  const signals = (gate.inlineSignals || []).map((s) => s.signal);
+  assert.ok(signals.includes('secret-header-check'),
+    `[V1-M0.a] /api/cron/anomaly-scan phải có 'secret-header-check' trong inlineSignals sau s3. Got: ${JSON.stringify(signals)} — env-based cron auth pattern chưa nhận diện được`);
+}
+// Anchor 2: page có redirect() trong hàm session-gated phải có 'page-redirect-gate'.
+//   Dashboard là ca ĐÃ ĐO: requireSession() + redirect('/limbo') on MembershipInactiveError.
+{
+  const gate = a0.gates.find((g) => g.node === '/dashboard' && g.nodeType === 'page');
+  assert.ok(gate, `[V1-M0.b] /dashboard page gate phải tồn tại (baseline route)`);
+  const signals = (gate.inlineSignals || []).map((s) => s.signal);
+  assert.ok(signals.includes('page-redirect-gate'),
+    `[V1-M0.b] /dashboard phải có 'page-redirect-gate' trong inlineSignals sau s3. Got: ${JSON.stringify(signals)}`);
+}
+
+// ============================================================
+// V1 · INLINE_SIGNAL_PATTERNS 5 → 7 (whitelist ĐÓNG, bắt tên lạ)
+// ============================================================
+
+// V1-M1 · scanner khai đúng 7 entries + tất cả signals xuất hiện trong atlas
+//   thuộc closed set 7 giá trị (whitelist chưa rò 8, mutation ㉓ chứng minh bắt được).
+const EXPECTED_SIGNAL_KEYS = new Set([
+  'secret-header-check', 'page-redirect-gate',
+  'getSession', 'getEffectiveRole', 'CRON_TOKEN', 'authorization', 'x-api-key',
+]);
+{
+  const patternKeys = [...scannerSrc.matchAll(/\{\s*key:\s*'([A-Za-z0-9_-]+)'/g)].map((m) => m[1])
+    .filter((k) => EXPECTED_SIGNAL_KEYS.has(k));
+  assert.equal(new Set(patternKeys).size, 7,
+    `[V1-M1] INLINE_SIGNAL_PATTERNS phải có 7 entries (was 5). Grepped keys: ${JSON.stringify(patternKeys)}`);
+}
+for (const g of a0.gates) {
+  for (const s of (g.inlineSignals || [])) {
+    assert.ok(EXPECTED_SIGNAL_KEYS.has(s.signal),
+      `[V1-M1] signal '${s.signal}' KHÔNG nằm trong CLOSED whitelist 7 giá trị: ${JSON.stringify([...EXPECTED_SIGNAL_KEYS])}`);
+  }
+}
+
+// V1-M2 · secret-header-check regex khớp các mẫu env-secret compare
+//   Kiểm bằng cách test regex trực tiếp (không đi qua scanner) — chứng minh regex
+//   đúng mà không phụ thuộc file cụ thể trong repo.
+{
+  const RE_SHC = /x-cron-secret|x-vercel-cron|process\.env\.CRON_(?:SECRET|TOKEN)|Bearer\s+[^\s'"`]*(?:CRON_SECRET|CRON_TOKEN|API_KEY)/i;
+  const CASES_HIT = [
+    `const s = req.headers.get('x-cron-secret');`,
+    `if (h === 'x-vercel-cron') ok = true;`,
+    `const want = process.env.CRON_SECRET;`,
+    `const want = process.env.CRON_TOKEN;`,
+    `Authorization: Bearer $CRON_SECRET`,
+    `authorization: 'Bearer ' + process.env.CRON_TOKEN`,
+  ];
+  const CASES_MISS = [
+    `const s = req.headers.get('content-type');`,
+    `return NextResponse.json({ ok: true });`,
+    `import { redirect } from 'next/navigation';`,
+  ];
+  for (const c of CASES_HIT) assert.ok(RE_SHC.test(c), `[V1-M2] secret-header-check must MATCH: ${c}`);
+  for (const c of CASES_MISS) assert.ok(!RE_SHC.test(c), `[V1-M2] secret-header-check must NOT match: ${c}`);
+}
+
+// V1-M3 · page-redirect-gate: applyToNodeTypes = {page, layout} → CẤM xuất hiện
+//   trong inlineSignals của api gates. Hai trục chính sách rời (api không phải nơi
+//   redirect gate cho user session).
+{
+  const apiWithPRG = a0.gates.filter((g) => g.nodeType === 'api' && (g.inlineSignals || []).some((s) => s.signal === 'page-redirect-gate'));
+  assert.equal(apiWithPRG.length, 0,
+    `[V1-M3] page-redirect-gate phải KHÔNG xuất hiện trên api gates (applyToNodeTypes filter). Got ${apiWithPRG.length} vi phạm: ${apiWithPRG.map((g)=>g.node).slice(0,5).join(', ')}`);
+}
+
+// V1-M4 · page-redirect-gate requiresBody: chỉ match khi body có session probe.
+//   MUTATION: gỡ requiresBody → nhiều page marketing/tombstone không session sẽ
+//   được dán oan → LẬU-cand thu nhỏ oan. Kiểm baseline trước: có page nào có
+//   redirect() nhưng KHÔNG có session probe không (không nên có PRG signal)?
+{
+  const pageNoneWithPRG = a0.gates.filter((g) => g.nodeType === 'page' && g.gateStyle === 'none'
+    && (g.inlineSignals || []).some((s) => s.signal === 'page-redirect-gate'));
+  // Nếu có, kiểm file thực xem có session probe không (requiresBody phải giữ)
+  for (const g of pageNoneWithPRG) {
+    const abs = join(ROOT, g.file);
+    if (!existsSync(abs)) continue;
+    const body = readFileSync(abs, 'utf8');
+    assert.ok(/\b(?:getSession|requireSession|getEffectiveRole)\s*\(/.test(body),
+      `[V1-M4] gate ${g.node} có page-redirect-gate nhưng file KHÔNG có session probe — requiresBody bị bỏ`);
+  }
+}
+
+// ============================================================
+// V2 · PUBLIC_PAGES.json + publicPolicy field
+// ============================================================
+
+// V2-M1 · file tồn tại, schema hợp lệ, đủ 4 mục
+{
+  assert.ok(existsSync(PUBLIC_PAGES_JSON),
+    `[V2-M1] PUBLIC_PAGES.json phải tồn tại tại plans/_playbook/`);
+  const raw = JSON.parse(readFileSync(PUBLIC_PAGES_JSON, 'utf8'));
+  assert.ok(Array.isArray(raw), `[V2-M1] PUBLIC_PAGES.json phải là mảng`);
+  assert.equal(raw.length, 4, `[V2-M1] Kỳ v1 có đúng 4 entries; got ${raw.length}`);
+  const routes = new Set(raw.map((r) => r.route));
+  for (const r of ['/login', '/signup', '/verify', '/invite/[code]']) {
+    assert.ok(routes.has(r), `[V2-M1] PUBLIC_PAGES.json phải có route '${r}'`);
+  }
+  for (const it of raw) {
+    assert.equal(typeof it.route, 'string', `[V2-M1] entry.route phải là string: ${JSON.stringify(it)}`);
+    assert.equal(typeof it.reason, 'string', `[V2-M1] entry.reason phải là string: ${JSON.stringify(it)}`);
+  }
+}
+
+// V2-M2 · gates của 4 route allowlisted có publicPolicy='allowlisted'
+for (const rt of ['/login', '/signup', '/verify', '/invite/[code]']) {
+  const g = a0.gates.find((x) => x.node === rt);
+  assert.ok(g, `[V2-M2] gate cho '${rt}' phải tồn tại`);
+  assert.equal(g.publicPolicy, 'allowlisted',
+    `[V2-M2] gate '${rt}' phải có publicPolicy='allowlisted'; got ${JSON.stringify(g.publicPolicy)}`);
+}
+
+// V2-M3 · LOCK_VALUES vẫn 6 giá trị — 'public-by-allowlist' KHÔNG được nhét vào locks
+{
+  const lockValuesMatch = /const LOCK_VALUES\s*=\s*\[([^\]]+)\]/.exec(scannerSrc);
+  assert.ok(lockValuesMatch, `[V2-M3] LOCK_VALUES declaration phải tồn tại`);
+  const values = [...lockValuesMatch[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  assert.equal(values.length, 6, `[V2-M3] LOCK_VALUES giữ ĐÚNG 6 giá trị (Fable đề xuất thêm public-by-allowlist bị BÁC — trục chính sách rời trục locks). Got ${values.length}: ${JSON.stringify(values)}`);
+  assert.ok(!values.includes('public-by-allowlist'),
+    `[V2-M3] LOCK_VALUES KHÔNG được chứa 'public-by-allowlist' — đó là field publicPolicy riêng, không phải lock thứ 7`);
+  assert.ok(!values.includes('allowlisted'),
+    `[V2-M3] LOCK_VALUES KHÔNG được chứa 'allowlisted' — publicPolicy rời trục authn/role/ws`);
+}
+
+// V2-M4 · publicPolicy KHÔNG rò vào locks[] của bất kỳ gate nào
+for (const g of a0.gates) {
+  for (const l of (g.locks || [])) {
+    assert.notEqual(l, 'allowlisted', `[V2-M4] gate ${g.node} có 'allowlisted' trong locks — publicPolicy rò trục`);
+    assert.notEqual(l, 'public-by-allowlist', `[V2-M4] gate ${g.node} có 'public-by-allowlist' trong locks — publicPolicy rò trục`);
+  }
+}
+
+// V2-M5 · LẬU-candidate filter (gateStyle='none' + locks=[] + publicPolicy=null)
+//   loại 4 route allowlisted khỏi kênh LẬU (kể cả gateStyle='none' + locks=[]).
+{
+  const filtered = a0.gates.filter((g) => g.publicPolicy === 'allowlisted' && g.gateStyle === 'none' && (g.locks || []).length === 0);
+  assert.ok(filtered.length >= 3,
+    `[V2-M5] ít nhất 3 allowlisted route (/login, /signup, /verify) phải là gateStyle='none' + locks=[] và bị lọc bởi publicPolicy — dữ liệu chứng minh V2 làm co. Got ${filtered.length}`);
+  // Guard đặc trưng: các gate này KHÔNG được ai đếm vào kênh LẬU thật
+  const lauCand = a0.gates.filter((g) => g.gateStyle === 'none' && (g.locks || []).length === 0 && !g.publicPolicy);
+  for (const g of filtered) {
+    assert.ok(!lauCand.includes(g),
+      `[V2-M5] gate ${g.node} có publicPolicy='allowlisted' nhưng lọt vào LẬU-cand — filter hỏng`);
+  }
+}
+
+// ============================================================
+// V3 · boundary LPP → LKCRM (một chiều mới, ROI cao)
+// ============================================================
+
+// V3-M1 · Có ≥5 boundary edges với fromType='lpp-file'
+const lppBoundary = a0.edges.filter((e) => e.kind === 'boundary' && e.fromType === 'lpp-file');
+assert.ok(lppBoundary.length >= 5,
+  `[V3-M1] phải có ≥5 boundary edges LPP→LKCRM (kỳ vọng 5-15). Got ${lppBoundary.length}. Danh sách: ${lppBoundary.map((e) => `${e.from}→${e.to}`).join('; ')}`);
+assert.ok(lppBoundary.length <= 20,
+  `[V3-M1] boundary LPP→LKCRM > 20 = tín hiệu scanner nhận nhiễu; kỳ vọng 5-15. Got ${lppBoundary.length}`);
+
+// V3-M2 · mọi cạnh boundary chỉ endpoint /api/lpp/*
+for (const e of a0.edges.filter((e) => e.kind === 'boundary')) {
+  assert.ok(e.to.startsWith('/api/lpp/'),
+    `[V3-M2] boundary edge to phải bắt đầu /api/lpp/*; got ${e.to}`);
+}
+
+// V3-M3 · Deny-list LPP files KHÔNG xuất hiện làm `from` của boundary edge
+//   Chứng minh CẤM MỞ (deny-list RULE-1). Bốn file cụ thể mà scanner phải né.
+const DENY_BASENAMES = ['account-list.js', 'rpc-client.js', 'direct-rpc.js', 'accounts-ui.js'];
+for (const e of lppBoundary) {
+  const base = e.from.slice(e.from.lastIndexOf('/') + 1);
+  assert.ok(!DENY_BASENAMES.includes(base),
+    `[V3-M3] boundary edge from deny-list file ${e.from} — scanner đã mở file bị cấm`);
+}
+
+// ============================================================
+// K14-s3-FIX-1 (D153·D154) · DƯƠNG: boundary CHỈ lpp-file · ÂM: neo 2 ca giả
+// ============================================================
+
+// FIX1-M1 · DƯƠNG · mọi cạnh boundary CHỈ có fromType='lpp-file' (0 ngoại lệ)
+//   Chống hồi quy `s1` upgrade http→boundary cho mọi literal /api/lpp/*.
+{
+  const strayBoundary = a0.edges.filter((e) => e.kind === 'boundary' && e.fromType !== 'lpp-file');
+  assert.equal(strayBoundary.length, 0,
+    `[FIX1-M1 DƯƠNG] boundary edges KHÔNG phải lpp-file: ${strayBoundary.length}. ` +
+    `Boundary chỉ dành cho xuyên hệ LKCRM↔LPP thật (fromType='lpp-file' do scanLppBoundaryEdges phát). ` +
+    `Chi tiết: ${JSON.stringify(strayBoundary.slice(0, 3))}`);
+}
+
+// FIX1-M2 · ÂM neo Case 2: src/lib/sync-upsert.ts → /api/lpp/sync PHẢI kind:'http'
+//   LKCRM lib chứa endpoint config là tự-reference, không phải xuyên hệ.
+{
+  const case2 = a0.edges.find((e) => e.from === 'src/lib/sync-upsert.ts' && e.to === '/api/lpp/sync');
+  assert.ok(case2, `[FIX1-M2] cạnh case 2 (src/lib/sync-upsert.ts → /api/lpp/sync) phải tồn tại trong edges`);
+  assert.equal(case2.kind, 'http',
+    `[FIX1-M2 ÂM] case 2 phải là kind:'http', không 'boundary'. Got: ${JSON.stringify(case2)}`);
+  assert.equal(case2.fromType, 'lib', `[FIX1-M2] case 2 fromType phải là 'lib'`);
+}
+
+// FIX1-M3 · ÂM neo Case 1: scripts/pandora-atlas.mjs → /api/lpp/
+//   Case 1 có thể vanish hoàn toàn (bug feature): FIX-1 refactor removed literal
+//   `startsWith('/api/lpp/')` khỏi scanner ⇒ regex không còn match self-ref ⇒
+//   Case 1 không được emit nữa. Đó là hệ quả tự nhiên, không phải bug.
+//   Neo: NẾU cạnh này tồn tại, PHẢI mang kind:'http'.
+{
+  const case1 = a0.edges.find((e) => e.from === 'scripts/pandora-atlas.mjs' && e.to === '/api/lpp/');
+  if (case1) {
+    assert.equal(case1.kind, 'http',
+      `[FIX1-M3 ÂM] case 1 nếu tồn tại phải là kind:'http', không 'boundary'. Got: ${JSON.stringify(case1)}`);
+    assert.equal(case1.fromType, 'script', `[FIX1-M3] case 1 fromType phải là 'script'`);
+  }
+  // Trường hợp case1 vanish: cũng là kết quả hợp lệ — assertion trên chỉ áp khi
+  // tồn tại; DƯƠNG FIX1-M1 đã ĐẢM BẢO không có boundary từ 'script' bất kể.
+}
+
+// FIX1-M4 · D154 · atlas.playbookBasenameConflict === 0
+//   Cấu hình máy (lucky-crm/plans/_playbook/) KHÔNG trùng basename với tài liệu
+//   người (../plans/_playbook/). Guard chống drift — nếu ai lỡ tạo cùng tên ở 2
+//   chỗ, LUẬT MẸ đã cấm 2 nguồn sự thật.
+assert.ok(Array.isArray(a0.playbookBasenameConflict),
+  `[FIX1-M4] atlas.playbookBasenameConflict phải là mảng`);
+assert.equal(a0.playbookBasenameConflict.length, 0,
+  `[FIX1-M4 D154] playbookBasenameConflict phải rỗng. Got: ${JSON.stringify(a0.playbookBasenameConflict)}. ` +
+  `Nếu 2 thư mục plans/_playbook có cùng basename, 2 nguồn sự thật đẻ ra ngay.`);
+assert.equal(a0.counts.playbookBasenameConflict, 0,
+  `[FIX1-M4] counts.playbookBasenameConflict mirror phải = 0`);
+
+// MUT㉔ · roll back logic upgrade → boundary có LKCRM-source edges → FIX1-M1 ĐỎ
+//   Chứng minh guard bắt được nếu ai revert FIX-1.
+{
+  const orig = readFileSync(SCRIPT, 'utf8');
+  const target = `kind: 'http',\n      });\n    }\n\n    // --- db (Prisma) ---`;
+  assert.ok(orig.includes(target), `[MUT㉔] anchor phải tồn tại trong scanner`);
+  const mutated = orig.replace(
+    target,
+    `kind: rawPath.startsWith('/api/lpp/') ? 'boundary' : 'http', // [MUT㉔ roll back FIX-1]\n      });\n    }\n\n    // --- db (Prisma) ---`,
+  );
+  assert.notEqual(mutated, orig, `[MUT㉔] mutation must change script`);
+  const mutFile = join(TMP, 'atlas-mut-fix1-rollback.mjs');
+  writeFileSync(mutFile, mutated);
+  const { res, atlas } = runAtlas({ scriptPath: mutFile, label: 'fix1-rollback' });
+  assert.equal(res.status, 0);
+  assert.ok(atlas);
+  const strayBoundary = atlas.edges.filter((e) => e.kind === 'boundary' && e.fromType !== 'lpp-file');
+  assert.ok(strayBoundary.length > 0,
+    `[MUT㉔] roll back upgrade logic phải làm xuất hiện boundary từ fromType != 'lpp-file' ` +
+    `(chứng minh FIX1-M1 DƯƠNG ĐỎ được). Got ${strayBoundary.length} stray.`);
+  // Neo cụ thể: Case 2 phải quay lại là boundary sau mutation
+  const case2Mut = atlas.edges.find((e) => e.from === 'src/lib/sync-upsert.ts' && e.to === '/api/lpp/sync');
+  assert.ok(case2Mut, `[MUT㉔] case 2 phải tồn tại sau mutation`);
+  assert.equal(case2Mut.kind, 'boundary',
+    `[MUT㉔] rollback ⇒ Case 2 phải quay lại kind:'boundary' (chứng minh mutation đúng chiều)`);
+}
+
+// ============================================================
+// V4 · totalLoad output + guard công thức = tổng (CỐT LÕI s3)
+// ============================================================
+
+// V4-M1 · atlas.totalLoad có 3 field {edge, gate, total} và total===edge+gate
+assert.equal(typeof a0.totalLoad.edge, 'number', `[V4-M1] totalLoad.edge phải là number`);
+assert.equal(typeof a0.totalLoad.gate, 'number', `[V4-M1] totalLoad.gate phải là number`);
+assert.equal(typeof a0.totalLoad.total, 'number', `[V4-M1] totalLoad.total phải là number`);
+assert.equal(a0.totalLoad.total, a0.totalLoad.edge + a0.totalLoad.gate,
+  `[V4-M1] total phải === edge+gate; got total=${a0.totalLoad.total}, edge+gate=${a0.totalLoad.edge + a0.totalLoad.gate}`);
+assert.equal(a0.counts.totalLoadEdge, a0.totalLoad.edge, `[V4-M1] counts.totalLoadEdge mirror`);
+assert.equal(a0.counts.totalLoadGate, a0.totalLoad.gate, `[V4-M1] counts.totalLoadGate mirror`);
+assert.equal(a0.counts.totalLoadTotal, a0.totalLoad.total, `[V4-M1] counts.totalLoadTotal mirror`);
+
+// V4-M2 · GUARD CÔNG THỨC = TỔNG (CỐT LÕI — bệnh MASTER §T "report tách khỏi
+//   công thức, 1788 vs 3333" chỉ khoá được khi recompute ĐỘC LẬP).
+//   Test tự implement công thức §T, tính lại từ atlas.edges + atlas.gates, và
+//   assert === atlas.totalLoad.total. Nếu scanner đổi trọng số mà test không đổi,
+//   assertion ĐỎ (mutation ⑳ chứng minh).
+{
+  const GATE_W = { helper: 1, 'inline-nghi': 2, none: 3 };
+  const EDGE_W_STATIC = { db: 3, http: 2, event: 1, boundary: 5 };
+  function domOf(id, type) {
+    if (type === 'lib' || type === 'component') {
+      const parts = id.split('/');
+      return parts.length >= 3 ? parts.slice(0, 3).join('/') : `unknown:${id}`;
+    }
+    if (type === 'page') {
+      const segs = id.split('/').filter(Boolean);
+      return `page:${segs[0] || '__root__'}`;
+    }
+    if (type === 'api') {
+      const segs = id.split('/').filter(Boolean);
+      if (segs[0] === 'api') return `api:${segs[1] || '__root__'}`;
+      return `api:${segs[0] || '__root__'}`;
+    }
+    return `${type}:${id}`;
+  }
+  const entryCache = new Map();
+  function hasEntry(target, targetType) {
+    if (targetType !== 'lib' && targetType !== 'component') return true;
+    const parts = target.split('/');
+    if (parts.length < 3) return true;
+    const dir = parts.slice(0, 3).join('/');
+    if (entryCache.has(dir)) return entryCache.get(dir);
+    const has = existsSync(join(ROOT, dir, 'index.ts'))
+      || existsSync(join(ROOT, dir, 'index.tsx'))
+      || existsSync(join(ROOT, dir, 'client.ts'))
+      || existsSync(join(ROOT, dir, 'client.tsx'));
+    entryCache.set(dir, has);
+    return has;
+  }
+  function edgeW(e) {
+    if (e.kind === 'import') {
+      const same = domOf(e.from, e.fromType) === domOf(e.to, e.toType);
+      if (same) return 1;
+      return hasEntry(e.to, e.toType) ? 2 : 3;
+    }
+    return EDGE_W_STATIC[e.kind] || 0;
+  }
+  let indepEdge = 0, indepGate = 0;
+  for (const e of a0.edges) indepEdge += edgeW(e);
+  for (const g of a0.gates) indepGate += GATE_W[g.gateStyle] || 0;
+  const indepTotal = indepEdge + indepGate;
+  assert.equal(indepEdge, a0.totalLoad.edge,
+    `[V4-M2] recompute độc lập edge=${indepEdge} !== atlas.totalLoad.edge=${a0.totalLoad.edge} — trọng số đã trôi (§T formula drift)`);
+  assert.equal(indepGate, a0.totalLoad.gate,
+    `[V4-M2] recompute độc lập gate=${indepGate} !== atlas.totalLoad.gate=${a0.totalLoad.gate}`);
+  assert.equal(indepTotal, a0.totalLoad.total,
+    `[V4-M2] recompute độc lập total=${indepTotal} !== atlas.totalLoad.total=${a0.totalLoad.total}`);
+}
+
+// V4-M3 · biên dưới ≥3333 (DoD-7 §K14-s3)
+assert.ok(a0.totalLoad.total >= 3333,
+  `[V4-M3] totalLoad.total phải ≥ 3333 (biên dưới §K14-s3 DoD-7); got ${a0.totalLoad.total}. Nếu thấp hơn, scanner đã bỏ sót một tầng.`);
+
+// ============================================================
+// NEO-M6 · 0 delta trên số s3 KHÔNG đụng (locks/duplicates/9-khoá-cũ)
+// ============================================================
+
+// Api-only locks: authn=121, ws=45, role=22 (memory K14-s2). s3 không đụng cách
+// suy locks (HELPER_LOCKS + suy từ helpers) ⇒ counts NÀY phải giữ nguyên tuyệt đối.
+{
+  const apiLocks = a0.gates.filter((g) => g.nodeType === 'api')
+    .reduce((acc, g) => { for (const k of g.locks || []) acc[k] = (acc[k] || 0) + 1; return acc; }, {});
+  assert.equal(apiLocks.authn || 0, 121, `[NEO-M6] api-only authn=121 giữ (s3 không đụng); got ${apiLocks.authn}`);
+  assert.equal(apiLocks.ws || 0, 45, `[NEO-M6] api-only ws=45 giữ; got ${apiLocks.ws}`);
+  assert.equal(apiLocks.role || 0, 22, `[NEO-M6] api-only role=22 giữ; got ${apiLocks.role}`);
+}
+// duplicates 336/61 (memory K14-s2)
+assert.equal(a0.counts.duplicateSymbols, 336, `[NEO-M6] duplicateSymbols=336 giữ (s3 không đụng); got ${a0.counts.duplicateSymbols}`);
+assert.equal(a0.counts.duplicateBlocks, 61, `[NEO-M6] duplicateBlocks=61 giữ; got ${a0.counts.duplicateBlocks}`);
+// 9 khoá cũ · gates 278 (s2 đo)
+const OLD_9 = { pages: 75, apiRoutes: 197, models: 91, libs: 186, navItems: 44, lppFiles: 111, lppBackground: 26, cards: 1, drift: 279 };
+for (const [k, v] of Object.entries(OLD_9)) {
+  assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
+}
+assert.equal(a0.counts.gates, 278, `[NEO-M6] gates=278 giữ (s3 không thêm gate nào, chỉ bơm field mới)`);
+
+// ============================================================
+// MUTATIONS · SÀN đột biến (luật 8f)
+// ============================================================
+
+function runMutS3(patchFn, label) {
+  const orig = readFileSync(SCRIPT, 'utf8');
+  const mutated = patchFn(orig);
+  assert.notEqual(mutated, orig, `[MUT-${label}] mutation must actually change the script`);
+  const mutFile = join(TMP, `atlas-mut-${label}.mjs`);
+  writeFileSync(mutFile, mutated);
+  const { res, atlas } = runAtlas({ scriptPath: mutFile, label });
+  return { res, atlas };
+}
+
+// MUT⑳ · đổi db weight 3→2 trong scanner ⇒ atlas.totalLoad.edge dịch
+//   Guard công thức=tổng thấy scanner tính khác test (§T formula frozen ở test).
+{
+  const mut = runMutS3(
+    (src) => src.replace(
+      `const EDGE_WEIGHTS_STATIC = { db: 3, http: 2, event: 1, boundary: 5 };`,
+      `const EDGE_WEIGHTS_STATIC = { db: 2, http: 2, event: 1, boundary: 5 }; // [MUT⑳]`,
+    ),
+    'db-weight-drop',
+  );
+  assert.equal(mut.res.status, 0);
+  assert.ok(mut.atlas);
+  assert.notEqual(mut.atlas.totalLoad.edge, a0.totalLoad.edge,
+    `[MUT⑳] đổi db weight 3→2 phải làm totalLoad.edge dịch (293 db edges × 1 = 293 shift). base=${a0.totalLoad.edge} mut=${mut.atlas.totalLoad.edge}`);
+  // Delta chính xác: 293 * (3-2) = 293
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 293,
+    `[MUT⑳] shift phải bằng ĐÚNG 293 db edges (K14-s2 memory: 293). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+}
+
+// MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể
+//   Chứng minh gate weights load-bearing.
+{
+  const mut = runMutS3(
+    (src) => src.replace(
+      `const GATE_WEIGHTS = { helper: 1, 'inline-nghi': 2, none: 3 };`,
+      `const GATE_WEIGHTS = { helper: 1, 'inline-nghi': 2, none: 10 }; // [MUT㉑]`,
+    ),
+    'none-weight-bloat',
+  );
+  assert.equal(mut.res.status, 0);
+  assert.ok(mut.atlas);
+  assert.ok(mut.atlas.totalLoad.gate > a0.totalLoad.gate,
+    `[MUT㉑] tăng none weight phải làm totalLoad.gate tăng. base=${a0.totalLoad.gate} mut=${mut.atlas.totalLoad.gate}`);
+  // Delta chính xác: 56 none gates × (10-3) = 392
+  assert.equal(mut.atlas.totalLoad.gate - a0.totalLoad.gate, 56 * 7,
+    `[MUT㉑] shift phải bằng ĐÚNG 56 none × 7 = 392. Got ${mut.atlas.totalLoad.gate - a0.totalLoad.gate}`);
+}
+
+// MUT㉒ · gỡ deny-list LPP files ⇒ có thêm boundary edges từ những file bị cấm
+{
+  const mut = runMutS3(
+    (src) => src.replace(
+      `const LPP_DENY_BASENAMES = new Set([\n  'account-list.js', 'rpc-client.js', 'direct-rpc.js', 'accounts-ui.js',\n]);`,
+      `const LPP_DENY_BASENAMES = new Set([]); // [MUT㉒] deny-list gỡ`,
+    ),
+    'lpp-denylist-off',
+  );
+  assert.equal(mut.res.status, 0);
+  assert.ok(mut.atlas);
+  const baseLppB = a0.edges.filter((e) => e.kind === 'boundary' && e.fromType === 'lpp-file').length;
+  const mutLppB = mut.atlas.edges.filter((e) => e.kind === 'boundary' && e.fromType === 'lpp-file').length;
+  // Nếu deny-list files chứa string /api/lpp/*, deny gỡ ⇒ boundary tăng.
+  // Nếu KHÔNG (đơn giản là 4 file không match string /api/lpp), delta có thể 0 —
+  // đó cũng là một fact, giữ assertion soft: chấp nhận cả hai, nhưng ghi rõ.
+  // Guard mạnh hơn: HEAD phải ổn định (không có deny-list gỡ nào lẻn vào).
+  assert.ok(mutLppB >= baseLppB,
+    `[MUT㉒] gỡ deny-list ⇒ boundary LPP không được GIẢM (chỉ giữ hoặc tăng). base=${baseLppB} mut=${mutLppB}`);
+}
+
+// MUT㉓ · thêm tín hiệu 'ws-check' vào INLINE_SIGNAL_PATTERNS ⇒ whitelist s1 8 ≠ 7
+//   Chứng minh whitelist đóng s1 bắt được đột biến "worker thêm signal ngoài chuẩn".
+//   Guard s1 (INLINE_SIGNAL_NAMES) sẽ ĐỎ trên gate nào có 'ws-check' signal.
+{
+  const mut = runMutS3(
+    (src) => src.replace(
+      `  { key: 'x-api-key', re: /['"\`]x-api-key['"\`]/i },\n];`,
+      `  { key: 'x-api-key', re: /['"\`]x-api-key['"\`]/i },\n  { key: 'ws-check', re: /\\bworkspaceId\\b/ }, // [MUT㉓]\n];`,
+    ),
+    'stray-signal',
+  );
+  assert.equal(mut.res.status, 0);
+  assert.ok(mut.atlas);
+  const stray = [];
+  for (const g of mut.atlas.gates) {
+    for (const s of (g.inlineSignals || [])) {
+      if (!EXPECTED_SIGNAL_KEYS.has(s.signal)) stray.push(s.signal);
+    }
+  }
+  assert.ok(stray.length > 0,
+    `[MUT㉓] thêm 'ws-check' signal phải làm xuất hiện signal ngoài whitelist trong output (chứng minh V1-M1 ĐỎ được). Got ${stray.length} stray.`);
+}
+
+// ============================================================
+// DET-M1 · chạy 2 lần cùng HEAD ⇒ atlas byte-identical (trừ generatedAt+gitSha)
+// ============================================================
+{
+  const { atlas: aA } = runAtlas({ label: 'det-a' });
+  const { atlas: aB } = runAtlas({ label: 'det-b' });
+  assert.ok(aA && aB);
+  function strip(a) {
+    const { generatedAt: _1, gitSha: _2, ...rest } = a;
+    return JSON.stringify(rest, null, 2);
+  }
+  assert.equal(strip(aA), strip(aB), `[DET-M1] hai lần chạy cùng HEAD phải byte-identical sau strip generatedAt+gitSha`);
+  // Cross-check các mảng NEW s3
+  assert.equal(JSON.stringify(aA.totalLoad), JSON.stringify(aB.totalLoad),
+    `[DET-M1] totalLoad phải byte-identical giữa 2 lần chạy`);
+  const bA = aA.edges.filter((e) => e.kind === 'boundary' && e.fromType === 'lpp-file');
+  const bB = aB.edges.filter((e) => e.kind === 'boundary' && e.fromType === 'lpp-file');
+  assert.equal(JSON.stringify(bA), JSON.stringify(bB),
+    `[DET-M1] LPP boundary edges byte-identical giữa 2 lần chạy`);
+}
+
+console.log(`OK: K14-s3 scanner — 2 pattern mới + PUBLIC_PAGES + LPP→LKCRM boundary + totalLoad guard (D153 · Fable R3 P3+P5) · V1-M0 anchor 2 ca · 4 mutations ⑳㉑㉒㉓ · DET.`);

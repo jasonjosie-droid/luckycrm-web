@@ -87,10 +87,16 @@ for (const e of a0.edges) {
   if (e.kind === 'import') {
     assert.ok(typeof e.to === 'string' && e.to.length > 0, `[E3] import edge missing 'to'`);
   }
-  // E4: http edges target /api/ (but NOT /api/lpp/ — that's boundary)
+  // E4: http edges target /api/. K14-s3-FIX-1 (D153): CHO PHÉP http tới /api/lpp/*
+  // khi nguồn là LKCRM tự-reference (script/lib/component/page/api). Boundary CHỈ
+  // dành cho fromType='lpp-file' (scanLppBoundaryEdges phát). Xem E6 để ràng buộc.
   if (e.kind === 'http') {
     assert.ok(e.to.startsWith('/api/'), `[E4] http edge 'to' must start with /api/: ${e.to}`);
-    assert.ok(!e.to.startsWith('/api/lpp/'), `[E4] http edge must not target /api/lpp/ (that's boundary)`);
+    if (e.to.startsWith('/api/lpp/')) {
+      // FIX-1: http → /api/lpp/* hợp lệ CHỈ khi fromType ∈ LKCRM (không phải lpp-file)
+      assert.notEqual(e.fromType, 'lpp-file',
+        `[E4-FIX-1] http edge từ lpp-file tới /api/lpp/* phải mang kind:'boundary' (xuyên hệ thật). Got: ${JSON.stringify(e)}`);
+    }
   }
   // E5: db edges target a known model
   if (e.kind === 'db') {
@@ -129,9 +135,16 @@ const GATE_STYLES = new Set(['helper', 'inline-nghi', 'none']);
 // LOCK_VALUES defined above (FIX-2 whitelist 6 giá trị).
 // FIX-3: GATE_KEYS + `inlineSignals`. FIX-4 (luật 8g): CLOSED set 5 call-site
 // signals only — session/workspaceId trần bị gỡ (86% noise, sai chiều bằng chứng).
-const GATE_KEYS = new Set(['node', 'nodeType', 'file', 'locks', 'gateStyle', 'evidence', 'matchers', 'inlineSignals']);
+// K14-s3 (D153): +`publicPolicy` (trục chính sách rời trục locks) — CLOSED
+// whitelist mở thành 9 khoá. Xoá quan hệ "tất cả gate phải có" vì middleware/
+// server-action không có publicPolicy — chỉ áp CLOSED whitelist trên key hiện có.
+const GATE_KEYS = new Set(['node', 'nodeType', 'file', 'locks', 'gateStyle', 'evidence', 'matchers', 'inlineSignals', 'publicPolicy']);
+// K14-s3 (D153): +2 tín hiệu — `secret-header-check` (env-based secret compare)
+// và `page-redirect-gate` (page/layout only · redirect+session). Whitelist đóng
+// nới 5 → 7; guard vẫn bắt tên lạ (MUT ⑧ trong s3 chứng minh).
 const INLINE_SIGNAL_NAMES = new Set([
   'getSession', 'getEffectiveRole', 'CRON_TOKEN', 'authorization', 'x-api-key',
+  'secret-header-check', 'page-redirect-gate',
 ]);
 
 // FIX-3 ÂM: parse HELPER_LOCKS from scanner source so the "locks must derive
@@ -571,10 +584,13 @@ assert.ok(strayLocks.length > 0,
 // ============================================================
 // ⑫ Khôi phục precedence "đã là helper thì bỏ qua quét inline"
 //   → /api/analytics-hub/export sẽ mất inlineSignals (getSession) → DƯƠNG neo ĐỎ.
+// K14-s3 (D153): mutation SURGERY-nhỏ — prepend early-return trước `bodyReqCache` init,
+// khiến mọi gate có helper trả về inlineSignals rỗng. Câu văn Pass 2 giờ dài hơn (s3
+// bơm requiresBody/applyToNodeTypes), nên anchor cũ dài không match; anchor mới ngắn.
 const mut12 = runMutation(
   (src) => src.replace(
-    `  // Pass 2: inline signals — ALWAYS scan, regardless of pass 1 outcome. One\n  // signal per line to avoid spam; cap at 20 to keep NDJSON bounded.\n  const inlineSignals = [];\n  for (let i = 0; i < lines.length; i++) {\n    for (const p of INLINE_SIGNAL_PATTERNS) {\n      if (p.re.test(lines[i])) {\n        inlineSignals.push({ signal: p.key, line: i + 1 });\n        break;\n      }\n    }\n    if (inlineSignals.length >= 20) break;\n  }`,
-    `  // [mut12] regressed: skip inline scan when helper already matched\n  const inlineSignals = [];\n  if (foundHelpers.size === 0) {\n    for (let i = 0; i < lines.length; i++) {\n      for (const p of INLINE_SIGNAL_PATTERNS) {\n        if (p.re.test(lines[i])) { inlineSignals.push({ signal: p.key, line: i + 1 }); break; }\n      }\n      if (inlineSignals.length >= 20) break;\n    }\n  }`,
+    `  const inlineSignals = [];\n  const bodyReqCache = new Map();`,
+    `  const inlineSignals = [];\n  const bodyReqCache = new Map(); // [mut12] regressed: skip inline scan when helper already matched\n  if (foundHelpers.size > 0) return { gateStyle: 'helper', locks: [...new Set(Object.keys(HELPER_LOCKS).filter((n)=>foundHelpers.has(n)).flatMap((n)=>HELPER_LOCKS[n]))].sort(), evidence: [...foundHelpers.entries()].map(([n,l])=>\`helper:\${n}@\${l}\`), inlineSignals: [] };`,
   ),
   'precedence-drops-inline',
 );

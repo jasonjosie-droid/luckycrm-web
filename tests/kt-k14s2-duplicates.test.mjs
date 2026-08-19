@@ -345,12 +345,14 @@ assert.equal(a0.evidenceErrors.length, 0,
 }
 
 // V4-M4 · gate.file missing (unresolvable) → FILE_MISSING kind emitted, not silent
+// K14-s3 (D153): scanner now emits `publicPolicy` + passes nodeType to
+// detectGateFromBody. Mutation string updated to match new emission shape.
 {
   const orig = readFileSync(SCRIPT, 'utf8');
   // Force every gate to have a bogus file path
   const mutated = orig.replace(
-    `gates.push({ node: apiPath, nodeType: 'api', file: rel, ...detectGateFromBody(body) });`,
-    `gates.push({ node: apiPath, nodeType: 'api', file: '__NO_SUCH_FILE__.ts', ...detectGateFromBody(body) });`,
+    `gates.push({ node: apiPath, nodeType: 'api', file: rel, publicPolicy: publicPolicyFor(apiPath), ...detectGateFromBody(body, 'api') });`,
+    `gates.push({ node: apiPath, nodeType: 'api', file: '__NO_SUCH_FILE__.ts', publicPolicy: publicPolicyFor(apiPath), ...detectGateFromBody(body, 'api') });`,
   );
   assert.notEqual(mutated, orig, `[V4-M4] mutation must change script`);
   const mutFile = join(TMP, 'atlas-mut-v4m4.mjs');

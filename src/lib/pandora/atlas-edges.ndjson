@@ -1,5 +1,9 @@
-{"from":"scripts/pandora-atlas.mjs","fromType":"script","to":"/api/lpp/","toType":"api","kind":"boundary"}
-{"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"/api/lpp/sync","toType":"api","kind":"boundary"}
+{"from":"src/actions/statement-history.js","fromType":"lpp-file","to":"/api/lpp/statement-history","toType":"api","kind":"boundary"}
+{"from":"src/background/actions-camp.js","fromType":"lpp-file","to":"/api/lpp/2fa-code","toType":"api","kind":"boundary"}
+{"from":"src/background/deep-sync-orchestrator.js","fromType":"lpp-file","to":"/api/lpp/sync/deep-sync","toType":"api","kind":"boundary"}
+{"from":"src/lib/command-stream.js","fromType":"lpp-file","to":"/api/lpp/ack","toType":"api","kind":"boundary"}
+{"from":"src/lib/command-stream.js","fromType":"lpp-file","to":"/api/lpp/stream","toType":"api","kind":"boundary"}
+{"from":"src/lib/sync-client.js","fromType":"lpp-file","to":"/api/lpp/sync","toType":"api","kind":"boundary"}
 {"from":"/accounts/[cid]","fromType":"page","to":"CampaignDailyMetric","toType":"model","kind":"db"}
 {"from":"/accounts/[cid]","fromType":"page","to":"Employee","toType":"model","kind":"db"}
 {"from":"/accounts/[cid]","fromType":"page","to":"GoogleAdsAccount","toType":"model","kind":"db"}
@@ -399,6 +403,7 @@
 {"from":"src/lib/aos-sheet/client.ts","fromType":"lib","to":"/api/aos-sheet/sync","toType":"api","kind":"http"}
 {"from":"src/lib/cron/job-registry.ts","fromType":"lib","to":"/api/cron/tick","toType":"api","kind":"http"}
 {"from":"src/lib/dashboard/timeframe.ts","fromType":"lib","to":"/api/dashboard/v1","toType":"api","kind":"http"}
+{"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"/api/lpp/sync","toType":"api","kind":"http"}
 {"from":"/accounts/[cid]","fromType":"page","to":"/accounts/[cid]","toType":"page","kind":"import"}
 {"from":"/accounts/[cid]","fromType":"page","to":"src/components/AutoStats.tsx","toType":"component","kind":"import"}
 {"from":"/accounts/[cid]","fromType":"page","to":"src/components/Badge.tsx","toType":"component","kind":"import"}

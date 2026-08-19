@@ -41,6 +41,47 @@ const OUT = process.env.PANDORA_ATLAS_OUT
 
 const ALLOW_MISSING = process.argv.includes('--allow-missing');
 
+// K14-s3 (D153): PUBLIC_PAGES allowlist — trục CHÍNH SÁCH, tách khỏi trục LOCKS.
+// Không bump LOCK_VALUES lên 7 (§2.3 giữ 6). Guard hạ nguồn dùng
+// `publicPolicy:'allowlisted'` để lọc ứng viên LẬU khỏi kênh 🟥 (kênh chết lần
+// thứ hai nếu 50 route none dưới path PRIVATE đổ hết vào).
+//
+// Vị trí: `lucky-crm/plans/_playbook/PUBLIC_PAGES.json` — trong git repo LKCRM
+// để CI checkout thấy được (Test workflow chỉ checkout `lucky-crm/`, không
+// checkout workspace-root `../plans/`). Prompt K14-s3 nói `plans/_playbook/` —
+// nghĩa CHÍNH của cụm đó = "cạnh CONTRACT", CONTRACT của LKCRM sống trong repo
+// LKCRM nên convention giữ nguyên ở tầng repo, không ép cross-repo.
+const PUBLIC_PAGES_FILE = join(ROOT, 'plans', '_playbook', 'PUBLIC_PAGES.json');
+
+// K14-s3-FIX-1 (D154): 2 thư mục `plans/_playbook/` phân vai — workspace-root =
+// tài liệu người (CONTRACT.md · BRAINSTORM.md); in-repo = cấu hình máy (PUBLIC_PAGES).
+// Guard chống drift: nếu ai lỡ tạo cùng basename ở cả hai chỗ, 2 nguồn sự thật
+// đẻ ra ngay và LUẬT MẸ đã cấm. Scanner đo giao theo basename → output field
+// `playbookBasenameConflict` để guard hạ nguồn kiểm tra = 0.
+const PLAYBOOK_HUMAN_DIR = join(ROOT, '..', 'plans', '_playbook');
+const PLAYBOOK_MACHINE_DIR = join(ROOT, 'plans', '_playbook');
+function scanPlaybookBasenameConflict() {
+  if (!existsSync(PLAYBOOK_HUMAN_DIR) || !existsSync(PLAYBOOK_MACHINE_DIR)) return [];
+  const human = new Set(readdirSync(PLAYBOOK_HUMAN_DIR).filter((f) => !f.startsWith('.')));
+  const machine = new Set(readdirSync(PLAYBOOK_MACHINE_DIR).filter((f) => !f.startsWith('.')));
+  const overlap = [...human].filter((f) => machine.has(f));
+  return overlap.sort();
+}
+function loadPublicPagesAllowlist() {
+  if (!existsSync(PUBLIC_PAGES_FILE)) {
+    noteUnreadable(PUBLIC_PAGES_FILE, 'PUBLIC_PAGES_MISSING');
+    return new Set();
+  }
+  try {
+    const raw = JSON.parse(readSafe(PUBLIC_PAGES_FILE));
+    if (!Array.isArray(raw)) return new Set();
+    return new Set(raw.map((r) => r.route).filter((s) => typeof s === 'string'));
+  } catch (e) {
+    noteUnreadable(PUBLIC_PAGES_FILE, `PUBLIC_PAGES_PARSE:${e.code || 'ERR'}`);
+    return new Set();
+  }
+}
+
 // ---------------- helpers ----------------
 function sha8(text) {
   return createHash('sha256').update(text).digest('hex').slice(0, 8);
@@ -498,13 +539,29 @@ const HELPER_LOCKS = {
 // (chạm bảng có scope), không phải bằng chứng GÁC — hai trục, gộp một trường
 // là hỏng cả hai.
 //
-// Kept: 5 call-site patterns — MẠNH, mỗi tín hiệu là một cuộc gọi hàm hoặc
-// header check cụ thể, không phải danh từ trần. `inlineSignals[]` dùng đúng
-// tập này; `gateStyle` inline-nghi cũng suy TRỰC TIẾP từ tập này (không còn
-// hằng thứ hai — fork ngầm FIX-3 đã gỡ). Kết quả: `gateStyle` được PHÉP dịch
-// từ 122/16/59 → 122/44/31 (28 cửa trước bị dán `none` oan giờ có bằng chứng
-// gác tại call-site).
+// K14-s3 (D153): WHITELIST nới 5 → 7 (V1). Hai mẫu mới:
+//   (a) `secret-header-check` — env-based secret comparison (CRON_SECRET/CRON_TOKEN
+//       trong process.env, header x-cron-secret · x-vercel-cron, Bearer với env
+//       secret). Đặt ĐẦU mảng: tín hiệu ĐẶC HIỆU hơn (env-compare-for-auth) thắng
+//       tín hiệu chung (chỉ có mặt hằng CRON_TOKEN).
+//   (b) `page-redirect-gate` — chỉ page/layout (applyToNodeTypes), yêu cầu body
+//       cũng có session probe (requiresBody). Chặn false-positive trên redirect
+//       không liên quan auth (form success, marketing).
+// Pattern shape mở rộng: `re` (line match) · `applyToNodeTypes?` (Set, filter theo
+// nodeType) · `requiresBody?` (RegExp, filter theo cả body). CẤM nới sang phán đoán
+// helper — inlineSignals CHỈ là bằng chứng thô, không tự thăng cấp thành locks
+// (D152d · [[project-kt-k14s1-shipped]] landmine ②).
 const INLINE_SIGNAL_PATTERNS = [
+  {
+    key: 'secret-header-check',
+    re: /x-cron-secret|x-vercel-cron|process\.env\.CRON_(?:SECRET|TOKEN)|Bearer\s+[^\s'"`]*(?:CRON_SECRET|CRON_TOKEN|API_KEY)/i,
+  },
+  {
+    key: 'page-redirect-gate',
+    re: /\b(?:redirect|notFound)\s*\(/,
+    requiresBody: /\b(?:getSession|requireSession|getEffectiveRole)\s*\(/,
+    applyToNodeTypes: new Set(['page', 'layout']),
+  },
   { key: 'getSession', re: /\bgetSession\s*\(/ },
   { key: 'getEffectiveRole', re: /\bgetEffectiveRole\s*\(/ },
   { key: 'CRON_TOKEN', re: /\bCRON_TOKEN\b/ },
@@ -576,7 +633,7 @@ function nearestPageHrefFor(relPosix, pageHrefByFile) {
 // D152d cấm phán). `inlineSignals[]` is the raw evidence field, populated for
 // EVERY gate regardless of gateStyle — this stops the "34 cửa bị nuốt" pattern
 // where a gate with both a helper AND inline signals dropped the inline half.
-function detectGateFromBody(body) {
+function detectGateFromBody(body, nodeType = null) {
   const lines = body.split(/\r?\n/);
 
   // Pass 1: helpers (word-boundary call site to avoid substring false-positive)
@@ -591,9 +648,21 @@ function detectGateFromBody(body) {
 
   // Pass 2: inline signals — ALWAYS scan, regardless of pass 1 outcome. One
   // signal per line to avoid spam; cap at 20 to keep NDJSON bounded.
+  // K14-s3 V1: pattern shape extended — `applyToNodeTypes` (skip pattern for
+  // wrong node types) + `requiresBody` (skip pattern unless body has the
+  // required companion regex somewhere). Body-level test cached per pattern
+  // to avoid re-testing on every line.
   const inlineSignals = [];
+  const bodyReqCache = new Map(); // pattern.key → boolean
+  function bodyPasses(p) {
+    if (!p.requiresBody) return true;
+    if (!bodyReqCache.has(p.key)) bodyReqCache.set(p.key, p.requiresBody.test(body));
+    return bodyReqCache.get(p.key);
+  }
   for (let i = 0; i < lines.length; i++) {
     for (const p of INLINE_SIGNAL_PATTERNS) {
+      if (p.applyToNodeTypes && !p.applyToNodeTypes.has(nodeType)) continue;
+      if (!bodyPasses(p)) continue;
       if (p.re.test(lines[i])) {
         inlineSignals.push({ signal: p.key, line: i + 1 });
         break;
@@ -630,6 +699,11 @@ function detectGateFromBody(body) {
 
 function scanGates() {
   const gates = [];
+  // K14-s3 V2: load public-page allowlist ONCE per scan (small file, hot loop).
+  const publicSet = loadPublicPagesAllowlist();
+  function publicPolicyFor(node) {
+    return publicSet.has(node) ? 'allowlisted' : null;
+  }
   // (a) api routes
   const apiDir = join(ROOT, 'src', 'app', 'api');
   for (const f of walk(apiDir).filter((f) => f.endsWith('route.ts'))) {
@@ -638,7 +712,7 @@ function scanGates() {
     apiPath = apiPath.replace(/\/\([^)]+\)/g, '');
     const body = readSafe(f);
     if (!body) continue; // readSafe already noted unreadable
-    gates.push({ node: apiPath, nodeType: 'api', file: rel, ...detectGateFromBody(body) });
+    gates.push({ node: apiPath, nodeType: 'api', file: rel, publicPolicy: publicPolicyFor(apiPath), ...detectGateFromBody(body, 'api') });
   }
   // (b) pages
   const appDir = join(ROOT, 'src', 'app');
@@ -649,7 +723,7 @@ function scanGates() {
     if (href === '') href = '/';
     const body = readSafe(f);
     if (!body) continue;
-    gates.push({ node: href, nodeType: 'page', file: rel, ...detectGateFromBody(body) });
+    gates.push({ node: href, nodeType: 'page', file: rel, publicPolicy: publicPolicyFor(href), ...detectGateFromBody(body, 'page') });
   }
   // (c) layouts — treat as gate on the segment's page (segment layout gates all children)
   for (const f of walk(appDir).filter((f) => f.endsWith('layout.tsx'))) {
@@ -659,7 +733,7 @@ function scanGates() {
     if (href === '') href = '/';
     const body = readSafe(f);
     if (!body) continue;
-    gates.push({ node: href, nodeType: 'layout', file: rel, ...detectGateFromBody(body) });
+    gates.push({ node: href, nodeType: 'layout', file: rel, publicPolicy: publicPolicyFor(href), ...detectGateFromBody(body, 'layout') });
   }
   // (d) middleware — parse matcher from `export const config = { matcher: [...] }`
   const mwPath = join(ROOT, 'src', 'middleware.ts');
@@ -674,7 +748,8 @@ function scanGates() {
       }
       gates.push({
         node: 'src/middleware.ts', nodeType: 'middleware', file: 'src/middleware.ts',
-        matchers, ...detectGateFromBody(body),
+        publicPolicy: null,
+        matchers, ...detectGateFromBody(body, 'middleware'),
       });
     }
   }
@@ -688,7 +763,7 @@ function scanGates() {
     const firstNonEmpty = body.split(/\r?\n/).find((l) => l.trim().length > 0) || '';
     if (/^['"]use server['"]/.test(firstNonEmpty.trim())) {
       const rel = toPosix(relative(ROOT, f));
-      gates.push({ node: rel, nodeType: 'server-action', file: rel, ...detectGateFromBody(body) });
+      gates.push({ node: rel, nodeType: 'server-action', file: rel, publicPolicy: null, ...detectGateFromBody(body, 'server-action') });
     }
   }
   // K14-s1-hotfix2: deterministic sort (cross-platform walk order fix).
@@ -702,7 +777,10 @@ function scanGates() {
 
 // ---------------- V1: scanEdges (import · http · db · event · boundary) ------------
 // import: static `import ... from '...'` resolved to a file inside src/ or scripts/
-// http:   literal '/api/...' in fetch/URL/string; '/api/lpp/*' upgraded to boundary
+// http:   literal '/api/...' in fetch/URL/string (LKCRM tự-reference).
+//         K14-s3-FIX-1: KHÔNG upgrade '/api/lpp/*' thành boundary khi fromType
+//         là LKCRM (script/lib/component/page/api) — đó là tự-reference, không
+//         phải xuyên hệ. Boundary CHỈ được phát bởi scanLppBoundaryEdges.
 // db:     `prisma.<modelCamelCase>.<method>` where model matches scanModels()
 // event:  self-loop on cron routes (path startsWith src/app/api/cron/),
 //         SSE routes (body has 'text/event-stream'), and webhook routes
@@ -710,8 +788,9 @@ function scanGates() {
 //         browser EventSource / external webhook-sender are OUT of the atlas
 //         graph (§2.1 has no 'external' nodeType), so self-loop marks the
 //         endpoint as an event receiver without inventing new node types.
-// boundary: LKCRM → LPP; detected via '/api/lpp/*' in http calls, or import
-//         paths that reach the LPP repo (rare).
+// boundary: xuyên hệ LKCRM ↔ LPP; K14-s3-FIX-1 (D153): CHỈ phát bởi
+//         scanLppBoundaryEdges (fromType='lpp-file'). Cạnh /api/lpp/* xuất phát
+//         từ LKCRM src là tự-reference nội bộ (config, comment), giữ nhãn http.
 function scanEdges(pages, apiRoutes, models) {
   const edges = [];
   const modelCamel = new Map(); // camelCase → PascalCase model name
@@ -782,7 +861,15 @@ function scanEdges(pages, apiRoutes, models) {
       edges.push(edge);
     }
 
-    // --- http / boundary ---
+    // --- http (LKCRM→LKCRM) ---
+    // K14-s3-FIX-1 (D153): cạnh có `fromType ∈ {script, lib, component, page, api}`
+    // là LKCRM tự-reference (helper gọi endpoint nội bộ, config string, comment
+    // giải thích) — KHÔNG được upgrade thành `boundary` khi target trùng
+    // `/api/lpp/*`. `boundary` = **thực sự** xuyên hệ LKCRM↔LPP, và chỉ được phát
+    // bởi `scanLppBoundaryEdges()` (fromType='lpp-file'). Hai ca giả sửa xong:
+    //   · scripts/pandora-atlas.mjs → /api/lpp/       (comment scanner: nhãn đúng = http)
+    //   · src/lib/sync-upsert.ts    → /api/lpp/sync   (config endpoint: nhãn đúng = http)
+    // Hai ca đó vẫn hiển diện trong `edges` nhưng với `kind:'http'`, không bị mất.
     for (const m of body.matchAll(httpRe)) {
       const rawPath = m[1].replace(/\[([^\]]+)\]/g, '[$1]'); // keep dynamic segments literal
       // Match against known api routes; if not exact, match by dynamic pattern
@@ -793,11 +880,10 @@ function scanEdges(pages, apiRoutes, models) {
         const stripped = rawPath.replace(/\/$/, '');
         if (apiPathSet.has(stripped)) matched = stripped;
       }
-      const kind = rawPath.startsWith('/api/lpp/') ? 'boundary' : 'http';
       edges.push({
         from: fromNode, fromType,
         to: matched || rawPath, toType: 'api',
-        kind,
+        kind: 'http',
       });
     }
 
@@ -812,6 +898,11 @@ function scanEdges(pages, apiRoutes, models) {
       });
     }
   }
+
+  // --- boundary edges LPP → LKCRM (K14-s3 V3) ---
+  // Emit AFTER regular edges, BEFORE dedup so the same tuple from both sides
+  // collapses (safe because dedup key includes from|fromType which differs).
+  for (const be of scanLppBoundaryEdges(apiPathSet)) edges.push(be);
 
   // --- event self-loops on cron / SSE / webhook route files ---
   // "event phải cài thật (grep điểm đăng ký cron/webhook/SSE/queue)" — proven
@@ -856,6 +947,121 @@ function scanEdges(pages, apiRoutes, models) {
     return ka.localeCompare(kb);
   });
   return out;
+}
+
+// K14-s3 V3 (D153): trace `boundary` chiều LPP→LKCRM. `scanEdges` chỉ trace
+// chiều LKCRM→LPP (LKCRM src gọi '/api/lpp/*'); chiều ngược — extension gọi
+// endpoint LKCRM — trước s3 KHÔNG scan ⇒ đồ thị boundary MÙ MỘT CHIỀU.
+// Ranh giới nghiệp vụ quan trọng nhất giữa hai hệ mà máy chỉ nhìn được nửa.
+//
+// Deny-list RULE-1 (từ chối MỞ): `account-list.js` · `rpc-client.js` ·
+// `direct-rpc.js` · `accounts-ui.js`. Grep basename để tránh chạm.
+// Emit shape: cạnh `boundary` với `fromType: 'lpp-file'`, tách rõ với cạnh
+// LKCRM→LPP hiện có (fromType lib/component/page/api). Dedup và sort chung
+// với edges chính ở `scanEdges` cuối cùng.
+const LPP_DENY_BASENAMES = new Set([
+  'account-list.js', 'rpc-client.js', 'direct-rpc.js', 'accounts-ui.js',
+]);
+// Regex mở rộng: fetch('/api/lpp...' · fetch("/api/lpp..." · fetch(`/api/lpp...`
+// XMLHttpRequest xhr.open(..., '/api/lpp...' · chrome.runtime.sendMessage với
+// target hàng chứa 'lpp' (chỉ signal — grep string, không parse AST).
+const LPP_API_STRING_RE = /['"`](\/api\/lpp\/[a-zA-Z0-9_\-\/\[\]$?=&.]+)['"`]/g;
+const LPP_XHR_OPEN_RE = /xhr\.open\s*\([^)]*['"`](\/api\/lpp\/[a-zA-Z0-9_\-\/\[\]$?=&.]+)['"`]/g;
+function scanLppBoundaryEdges(apiPathSet) {
+  const dir = join(LPP_ROOT, 'src');
+  if (!existsSync(dir)) return []; // scanLpp() already noted unreadable
+  const files = walk(dir).filter((f) => /\.(js|mjs|ts)$/.test(f));
+  const out = [];
+  for (const f of files) {
+    const rel = toPosix(relative(LPP_ROOT, f));
+    const base = rel.slice(rel.lastIndexOf('/') + 1);
+    if (LPP_DENY_BASENAMES.has(base)) continue; // deny-list: CẤM MỞ
+    const body = readSafe(f);
+    if (!body) continue;
+    const seenPaths = new Set(); // per-file dedup: same endpoint mentioned twice
+    // Strip trailing '?...' from matched paths so query variants collapse to
+    // the same edge (endpoint identity is path, not query).
+    function emit(pathRaw) {
+      const path = pathRaw.replace(/\?.*$/, '');
+      if (seenPaths.has(path)) return;
+      seenPaths.add(path);
+      // Prefer canonical registered endpoint when the raw matches; else keep raw
+      // (an unregistered target is a signal on its own — leaves it for auditors).
+      const to = apiPathSet.has(path) ? path : path;
+      out.push({
+        from: rel, fromType: 'lpp-file',
+        to, toType: 'api',
+        kind: 'boundary',
+      });
+    }
+    for (const m of body.matchAll(LPP_API_STRING_RE)) emit(m[1]);
+    for (const m of body.matchAll(LPP_XHR_OPEN_RE)) emit(m[1]);
+  }
+  return out;
+}
+
+// K14-s3 V4 (D153 · §T): totalLoad = Σ(cạnh × W) + Σ(cửa × G).
+// Trọng số theo §T (bảng đóng, khai TẠI ĐÂY — cấm rải hằng lẻ):
+//   Cửa: helper=1 · inline-nghi=2 · none=3
+//   Cạnh: import cùng miền=1 · khác miền=2 (+1 nếu đích không có index.ts/client.ts)
+//         db=3 · http=2 · event=1 · boundary=5
+// Guard công thức=tổng recompute Σ ĐỘC LẬP trong test (không đọc atlas.totalLoad)
+// và assert bằng — bệnh MASTER §T (report tách khỏi công thức, 1788 vs 3333) không
+// được phép quay lại lần thứ hai.
+const GATE_WEIGHTS = { helper: 1, 'inline-nghi': 2, none: 3 };
+const EDGE_WEIGHTS_STATIC = { db: 3, http: 2, event: 1, boundary: 5 };
+
+function domainOf(id, type) {
+  // "cùng miền" cho imports: 3 tầng nhà chung của §5 CONTRACT (src/lib/<miền>/,
+  // src/components/<miền>/, src/app/**). Chuẩn hoá theo THƯ MỤC (không nodeType)
+  // để cạnh page→page cùng route group, lib→lib cùng miền, được nhận diện.
+  if (type === 'lib' || type === 'component') {
+    const parts = id.split('/');
+    return parts.length >= 3 ? parts.slice(0, 3).join('/') : `unknown:${id}`;
+  }
+  if (type === 'page') {
+    const segs = id.split('/').filter(Boolean);
+    return `page:${segs[0] || '__root__'}`;
+  }
+  if (type === 'api') {
+    const segs = id.split('/').filter(Boolean);
+    if (segs[0] === 'api') return `api:${segs[1] || '__root__'}`;
+    return `api:${segs[0] || '__root__'}`;
+  }
+  return `${type}:${id}`;
+}
+
+const _domainEntryCache = new Map();
+function hasDomainEntry(target, targetType) {
+  // "+1 nếu đích không có index.ts/client.ts" — chỉ áp cho lib/component
+  // (miền có nhà chung khai được cửa vào); các nodeType khác coi như có.
+  if (targetType !== 'lib' && targetType !== 'component') return true;
+  const parts = target.split('/');
+  if (parts.length < 3) return true;
+  const dir = parts.slice(0, 3).join('/');
+  if (_domainEntryCache.has(dir)) return _domainEntryCache.get(dir);
+  const has = existsSync(join(ROOT, dir, 'index.ts'))
+    || existsSync(join(ROOT, dir, 'index.tsx'))
+    || existsSync(join(ROOT, dir, 'client.ts'))
+    || existsSync(join(ROOT, dir, 'client.tsx'));
+  _domainEntryCache.set(dir, has);
+  return has;
+}
+
+function edgeWeight(e) {
+  if (e.kind === 'import') {
+    const same = domainOf(e.from, e.fromType) === domainOf(e.to, e.toType);
+    if (same) return 1;
+    return hasDomainEntry(e.to, e.toType) ? 2 : 3;
+  }
+  return EDGE_WEIGHTS_STATIC[e.kind] || 0;
+}
+
+function computeTotalLoad(edges, gates) {
+  let edge = 0, gate = 0;
+  for (const e of edges) edge += edgeWeight(e);
+  for (const g of gates) gate += GATE_WEIGHTS[g.gateStyle] || 0;
+  return { edge, gate, total: edge + gate };
 }
 
 // Quick mapping used by scanEdges — needs pageHrefByFile from scanPages.
@@ -1153,14 +1359,47 @@ function validateEvidence(gates) {
     for (const e of (g.evidence || [])) {
       const m = EVIDENCE_TOKEN_RE.exec(e);
       if (!m) { errors.push({ node: g.node, file: g.file, kind: 'MALFORMED', evidence: e }); continue; }
+      const kind = m[1];
       const token = m[2];
       const line = parseInt(m[3], 10);
-      const r = hitsInWindow(lines, line, token);
-      if (!r.hit) errors.push({ node: g.node, file: g.file, kind: 'TOKEN_NOT_FOUND', evidence: e, checkedLines: r.window });
+      // K14-s3: inline evidence for signals whose key is REGEX-derived (not a
+      // literal token) must be validated by re-testing the pattern's own regex.
+      const inlinePattern = kind === 'inline' ? INLINE_SIGNAL_PATTERNS.find((p) => p.key === token) : null;
+      const useRe = inlinePattern && (token === 'secret-header-check' || token === 'page-redirect-gate');
+      let hit = false, window;
+      if (useRe) {
+        const lo = Math.max(1, line - 2);
+        const hi = Math.min(lines.length, line + 2);
+        window = [lo, hi];
+        for (let i = lo; i <= hi; i++) {
+          if (lines[i - 1] && inlinePattern.re.test(lines[i - 1])) { hit = true; break; }
+        }
+      } else {
+        const r = hitsInWindow(lines, line, token);
+        hit = r.hit; window = r.window;
+      }
+      if (!hit) errors.push({ node: g.node, file: g.file, kind: 'TOKEN_NOT_FOUND', evidence: e, checkedLines: window });
     }
     for (const s of (g.inlineSignals || [])) {
-      const r = hitsInWindow(lines, s.line, s.signal);
-      if (!r.hit) errors.push({ node: g.node, file: g.file, kind: 'INLINE_TOKEN_NOT_FOUND', signal: s.signal, line: s.line, checkedLines: r.window });
+      // K14-s3 (D153): new patterns (secret-header-check, page-redirect-gate)
+      // encode themselves via regex, not literal substring — validator must
+      // re-test the pattern's own regex on the ±2 window (fall back to legacy
+      // substring for signals whose key IS the literal token).
+      const pat = INLINE_SIGNAL_PATTERNS.find((p) => p.key === s.signal);
+      const useRe = pat && (pat.key === 'secret-header-check' || pat.key === 'page-redirect-gate');
+      let hit = false, window;
+      if (useRe) {
+        const lo = Math.max(1, s.line - 2);
+        const hi = Math.min(lines.length, s.line + 2);
+        window = [lo, hi];
+        for (let i = lo; i <= hi; i++) {
+          if (lines[i - 1] && pat.re.test(lines[i - 1])) { hit = true; break; }
+        }
+      } else {
+        const r = hitsInWindow(lines, s.line, s.signal);
+        hit = r.hit; window = r.window;
+      }
+      if (!hit) errors.push({ node: g.node, file: g.file, kind: 'INLINE_TOKEN_NOT_FOUND', signal: s.signal, line: s.line, checkedLines: window });
     }
   }
   // Deterministic sort — tuple order stable cross-platform.
@@ -1229,6 +1468,13 @@ function main() {
   const duplicates = scanDuplicates();
   const evidenceErrors = validateEvidence(gates);
 
+  // K14-s3 V4: totalLoad tính TRÊN chính edges + gates vừa sinh, sau khi
+  // scanLppBoundaryEdges đã bơm cạnh LPP→LKCRM và scanGates đã đóng gói
+  // publicPolicy. Guard so BẰNG bằng test độc lập.
+  const totalLoad = computeTotalLoad(edges, gates);
+  // K14-s3-FIX-1 V2 (D154): giao 2 thư mục plans/_playbook/ theo basename.
+  const playbookBasenameConflict = scanPlaybookBasenameConflict();
+
   // K14-s1 V5 (§8.2): independent counters. `scanned` = files the mapper walked;
   // `unreadable` = anything that hit readSafe fail OR a missing source directory
   // (noteUnreadable()); `found` = the source-of-truth count the guard tests
@@ -1262,6 +1508,12 @@ function main() {
       duplicateBlocks: duplicates.blocks.length,
       duplicateBlockMinLines: DUPLICATE_MIN_BLOCK_LINES,
       evidenceErrors: evidenceErrors.length,
+      // K14-s3 additive counters:
+      totalLoadEdge: totalLoad.edge,
+      totalLoadGate: totalLoad.gate,
+      totalLoadTotal: totalLoad.total,
+      // K14-s3-FIX-1 (D154):
+      playbookBasenameConflict: playbookBasenameConflict.length,
       // (§8.2 · V5) mapping mẫu số ĐỘC LẬP: `found` here is what the scanner
       // TRIED to map (all files under the V3 scope). The guard walks the same
       // dirs independently and asserts count(guard-walk) === counts.found;
@@ -1289,6 +1541,12 @@ function main() {
     duplicates,
     evidenceErrors,
     rules: Object.values(RULES).map((r) => ({ ...r })),
+    // K14-s3 additive top-level key: totalLoad tách theo edge/gate/total để
+    // recompute độc lập ở test kiểm được từng vế, không chỉ tổng.
+    totalLoad,
+    // K14-s3-FIX-1 (D154): basename overlap của 2 thư mục plans/_playbook/.
+    // Phải rỗng — cấu hình máy KHÔNG trùng tên tài liệu người.
+    playbookBasenameConflict,
   };
 
   writeFileSync(OUT, JSON.stringify(out, null, 2));

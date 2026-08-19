@@ -1,0 +1,6 @@
+[
+  { "route": "/login", "reason": "unauthenticated entry" },
+  { "route": "/signup", "reason": "unauthenticated entry" },
+  { "route": "/verify", "reason": "email verification landing" },
+  { "route": "/invite/[code]", "reason": "invite acceptance entry" }
+]

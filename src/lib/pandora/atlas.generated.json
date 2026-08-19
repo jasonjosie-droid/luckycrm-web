@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-19T02:08:51+07:00",
-  "gitSha": "5971697",
+  "generatedAt": "2026-08-19T13:15:32+07:00",
+  "gitSha": "09732d1",
   "counts": {
     "pages": 75,
     "apiRoutes": 197,
@@ -14,13 +14,17 @@
     "lppColumns": 26,
     "cards": 1,
     "drift": 279,
-    "edges": 1178,
+    "edges": 1183,
     "gates": 278,
     "unmappedSources": 0,
     "duplicateSymbols": 336,
     "duplicateBlocks": 61,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
+    "totalLoadEdge": 3066,
+    "totalLoadGate": 436,
+    "totalLoadTotal": 3502,
+    "playbookBasenameConflict": 0,
     "found": 492,
     "scanned": 492,
     "unreadable": 0
@@ -6213,15 +6217,43 @@
   ],
   "edges": [
     {
-      "from": "scripts/pandora-atlas.mjs",
-      "fromType": "script",
-      "to": "/api/lpp/",
+      "from": "src/actions/statement-history.js",
+      "fromType": "lpp-file",
+      "to": "/api/lpp/statement-history",
       "toType": "api",
       "kind": "boundary"
     },
     {
-      "from": "src/lib/sync-upsert.ts",
-      "fromType": "lib",
+      "from": "src/background/actions-camp.js",
+      "fromType": "lpp-file",
+      "to": "/api/lpp/2fa-code",
+      "toType": "api",
+      "kind": "boundary"
+    },
+    {
+      "from": "src/background/deep-sync-orchestrator.js",
+      "fromType": "lpp-file",
+      "to": "/api/lpp/sync/deep-sync",
+      "toType": "api",
+      "kind": "boundary"
+    },
+    {
+      "from": "src/lib/command-stream.js",
+      "fromType": "lpp-file",
+      "to": "/api/lpp/ack",
+      "toType": "api",
+      "kind": "boundary"
+    },
+    {
+      "from": "src/lib/command-stream.js",
+      "fromType": "lpp-file",
+      "to": "/api/lpp/stream",
+      "toType": "api",
+      "kind": "boundary"
+    },
+    {
+      "from": "src/lib/sync-client.js",
+      "fromType": "lpp-file",
       "to": "/api/lpp/sync",
       "toType": "api",
       "kind": "boundary"
@@ -9030,6 +9062,13 @@
       "from": "src/lib/dashboard/timeframe.ts",
       "fromType": "lib",
       "to": "/api/dashboard/v1",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
+      "from": "src/lib/sync-upsert.ts",
+      "fromType": "lib",
+      "to": "/api/lpp/sync",
       "toType": "api",
       "kind": "http"
     },
@@ -14555,6 +14594,7 @@
       "node": "/api/2fa/disable",
       "nodeType": "api",
       "file": "src/app/api/2fa/disable/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -14568,6 +14608,7 @@
       "node": "/api/2fa/enable",
       "nodeType": "api",
       "file": "src/app/api/2fa/enable/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -14581,6 +14622,7 @@
       "node": "/api/2fa/regenerate-backup",
       "nodeType": "api",
       "file": "src/app/api/2fa/regenerate-backup/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -14594,6 +14636,7 @@
       "node": "/api/2fa/setup",
       "nodeType": "api",
       "file": "src/app/api/2fa/setup/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -14607,6 +14650,7 @@
       "node": "/api/account/email-pref",
       "nodeType": "api",
       "file": "src/app/api/account/email-pref/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -14620,6 +14664,7 @@
       "node": "/api/accounts/[cid]",
       "nodeType": "api",
       "file": "src/app/api/accounts/[cid]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -14633,6 +14678,7 @@
       "node": "/api/accounts/bulk",
       "nodeType": "api",
       "file": "src/app/api/accounts/bulk/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -14648,6 +14694,7 @@
       "node": "/api/accounts",
       "nodeType": "api",
       "file": "src/app/api/accounts/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -14661,11 +14708,12 @@
       "node": "/api/admin/backfill-encrypt-secrets",
       "nodeType": "api",
       "file": "src/app/api/admin/backfill-encrypt-secrets/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
         "inline:CRON_TOKEN@14",
-        "inline:CRON_TOKEN@17"
+        "inline:secret-header-check@17"
       ],
       "inlineSignals": [
         {
@@ -14673,7 +14721,7 @@
           "line": 14
         },
         {
-          "signal": "CRON_TOKEN",
+          "signal": "secret-header-check",
           "line": 17
         }
       ]
@@ -14682,6 +14730,7 @@
       "node": "/api/admin/currencies",
       "nodeType": "api",
       "file": "src/app/api/admin/currencies/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -14695,6 +14744,7 @@
       "node": "/api/admin/feature-grants",
       "nodeType": "api",
       "file": "src/app/api/admin/feature-grants/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -14704,6 +14754,7 @@
       "node": "/api/admin/founder-powers",
       "nodeType": "api",
       "file": "src/app/api/admin/founder-powers/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -14713,6 +14764,7 @@
       "node": "/api/admin/taxonomy",
       "nodeType": "api",
       "file": "src/app/api/admin/taxonomy/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -14728,6 +14780,7 @@
       "node": "/api/ads-scanner/creatives",
       "nodeType": "api",
       "file": "src/app/api/ads-scanner/creatives/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -14749,6 +14802,7 @@
       "node": "/api/ads-scanner/scan",
       "nodeType": "api",
       "file": "src/app/api/ads-scanner/scan/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -14765,6 +14819,7 @@
       "node": "/api/ads-scanner/sessions",
       "nodeType": "api",
       "file": "src/app/api/ads-scanner/sessions/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -14781,6 +14836,7 @@
       "node": "/api/affiliate-programs/[id]/verify",
       "nodeType": "api",
       "file": "src/app/api/affiliate-programs/[id]/verify/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -14797,6 +14853,7 @@
       "node": "/api/affiliate-programs",
       "nodeType": "api",
       "file": "src/app/api/affiliate-programs/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -14818,6 +14875,7 @@
       "node": "/api/ai/analyze/[cid]",
       "nodeType": "api",
       "file": "src/app/api/ai/analyze/[cid]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -14836,6 +14894,7 @@
       "node": "/api/ai/grants/[id]",
       "nodeType": "api",
       "file": "src/app/api/ai/grants/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -14849,6 +14908,7 @@
       "node": "/api/ai/grants",
       "nodeType": "api",
       "file": "src/app/api/ai/grants/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -14867,6 +14927,7 @@
       "node": "/api/ai/insights/[id]",
       "nodeType": "api",
       "file": "src/app/api/ai/insights/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -14880,6 +14941,7 @@
       "node": "/api/ai/insights",
       "nodeType": "api",
       "file": "src/app/api/ai/insights/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -14893,6 +14955,7 @@
       "node": "/api/ai/keys/[id]",
       "nodeType": "api",
       "file": "src/app/api/ai/keys/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -14906,6 +14969,7 @@
       "node": "/api/ai/keys",
       "nodeType": "api",
       "file": "src/app/api/ai/keys/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -14924,6 +14988,7 @@
       "node": "/api/ai/providers",
       "nodeType": "api",
       "file": "src/app/api/ai/providers/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -14938,6 +15003,7 @@
       "node": "/api/alerts/[id]/action",
       "nodeType": "api",
       "file": "src/app/api/alerts/[id]/action/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -14951,6 +15017,7 @@
       "node": "/api/alerts/run",
       "nodeType": "api",
       "file": "src/app/api/alerts/run/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -14960,6 +15027,7 @@
       "node": "/api/analytics-hub/export",
       "nodeType": "api",
       "file": "src/app/api/analytics-hub/export/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "ws"
@@ -14990,6 +15058,7 @@
       "node": "/api/anomaly-scan",
       "nodeType": "api",
       "file": "src/app/api/anomaly-scan/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -14999,6 +15068,7 @@
       "node": "/api/aos-sheet/confirm",
       "nodeType": "api",
       "file": "src/app/api/aos-sheet/confirm/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -15015,6 +15085,7 @@
       "node": "/api/aos-sheet/dismiss-alert",
       "nodeType": "api",
       "file": "src/app/api/aos-sheet/dismiss-alert/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -15031,6 +15102,7 @@
       "node": "/api/aos-sheet/preview",
       "nodeType": "api",
       "file": "src/app/api/aos-sheet/preview/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -15047,6 +15119,7 @@
       "node": "/api/aos-sheet/sync/[target]",
       "nodeType": "api",
       "file": "src/app/api/aos-sheet/sync/[target]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -15063,6 +15136,7 @@
       "node": "/api/api-keys/[id]",
       "nodeType": "api",
       "file": "src/app/api/api-keys/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -15079,6 +15153,7 @@
       "node": "/api/api-keys",
       "nodeType": "api",
       "file": "src/app/api/api-keys/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -15095,6 +15170,7 @@
       "node": "/api/attendance/[id]",
       "nodeType": "api",
       "file": "src/app/api/attendance/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -15108,6 +15184,7 @@
       "node": "/api/attendance/checkin",
       "nodeType": "api",
       "file": "src/app/api/attendance/checkin/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -15121,6 +15198,7 @@
       "node": "/api/attendance/checkout",
       "nodeType": "api",
       "file": "src/app/api/attendance/checkout/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -15134,6 +15212,7 @@
       "node": "/api/attendance",
       "nodeType": "api",
       "file": "src/app/api/attendance/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -15147,6 +15226,7 @@
       "node": "/api/audit-log",
       "nodeType": "api",
       "file": "src/app/api/audit-log/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -15156,6 +15236,7 @@
       "node": "/api/audit/log",
       "nodeType": "api",
       "file": "src/app/api/audit/log/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15172,6 +15253,7 @@
       "node": "/api/auth/login",
       "nodeType": "api",
       "file": "src/app/api/auth/login/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -15181,6 +15263,7 @@
       "node": "/api/auth/logout",
       "nodeType": "api",
       "file": "src/app/api/auth/logout/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15197,6 +15280,7 @@
       "node": "/api/auth/resend-otp",
       "nodeType": "api",
       "file": "src/app/api/auth/resend-otp/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -15206,6 +15290,7 @@
       "node": "/api/auth/signup",
       "nodeType": "api",
       "file": "src/app/api/auth/signup/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -15215,6 +15300,7 @@
       "node": "/api/auth/verify-2fa",
       "nodeType": "api",
       "file": "src/app/api/auth/verify-2fa/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -15224,6 +15310,7 @@
       "node": "/api/auth/verify-otp",
       "nodeType": "api",
       "file": "src/app/api/auth/verify-otp/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -15233,6 +15320,7 @@
       "node": "/api/backups/[name]/restore-hint",
       "nodeType": "api",
       "file": "src/app/api/backups/[name]/restore-hint/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -15242,6 +15330,7 @@
       "node": "/api/backups/[name]",
       "nodeType": "api",
       "file": "src/app/api/backups/[name]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -15251,6 +15340,7 @@
       "node": "/api/backups",
       "nodeType": "api",
       "file": "src/app/api/backups/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -15260,6 +15350,7 @@
       "node": "/api/badges/[id]",
       "nodeType": "api",
       "file": "src/app/api/badges/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -15273,6 +15364,7 @@
       "node": "/api/badges",
       "nodeType": "api",
       "file": "src/app/api/badges/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -15286,6 +15378,7 @@
       "node": "/api/bulk-campaign/batch",
       "nodeType": "api",
       "file": "src/app/api/bulk-campaign/batch/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15307,6 +15400,7 @@
       "node": "/api/bulk-campaign/generate",
       "nodeType": "api",
       "file": "src/app/api/bulk-campaign/generate/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15323,6 +15417,7 @@
       "node": "/api/bulk-campaign/parse-site",
       "nodeType": "api",
       "file": "src/app/api/bulk-campaign/parse-site/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15339,6 +15434,7 @@
       "node": "/api/cockpit",
       "nodeType": "api",
       "file": "src/app/api/cockpit/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15355,6 +15451,7 @@
       "node": "/api/commission/bulk-sell",
       "nodeType": "api",
       "file": "src/app/api/commission/bulk-sell/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -15371,6 +15468,7 @@
       "node": "/api/commission/edit-sale",
       "nodeType": "api",
       "file": "src/app/api/commission/edit-sale/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -15387,6 +15485,7 @@
       "node": "/api/commission/import",
       "nodeType": "api",
       "file": "src/app/api/commission/import/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -15401,6 +15500,7 @@
       "node": "/api/commission/manual",
       "nodeType": "api",
       "file": "src/app/api/commission/manual/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -15415,6 +15515,7 @@
       "node": "/api/commission/sheets/sync",
       "nodeType": "api",
       "file": "src/app/api/commission/sheets/sync/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -15429,6 +15530,7 @@
       "node": "/api/commission/template",
       "nodeType": "api",
       "file": "src/app/api/commission/template/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -15443,6 +15545,7 @@
       "node": "/api/crawl-jobs",
       "nodeType": "api",
       "file": "src/app/api/crawl-jobs/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15459,6 +15562,7 @@
       "node": "/api/crawl/[platform]/action",
       "nodeType": "api",
       "file": "src/app/api/crawl/[platform]/action/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15475,6 +15579,7 @@
       "node": "/api/crawl/[platform]/cancel",
       "nodeType": "api",
       "file": "src/app/api/crawl/[platform]/cancel/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15491,6 +15596,7 @@
       "node": "/api/crawl/[platform]/trigger",
       "nodeType": "api",
       "file": "src/app/api/crawl/[platform]/trigger/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15507,6 +15613,7 @@
       "node": "/api/crawl/[platform]",
       "nodeType": "api",
       "file": "src/app/api/crawl/[platform]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15523,6 +15630,7 @@
       "node": "/api/crawl/jobs/[jobId]",
       "nodeType": "api",
       "file": "src/app/api/crawl/jobs/[jobId]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15539,6 +15647,7 @@
       "node": "/api/crawl/jobs",
       "nodeType": "api",
       "file": "src/app/api/crawl/jobs/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15555,6 +15664,7 @@
       "node": "/api/crawler-tokens",
       "nodeType": "api",
       "file": "src/app/api/crawler-tokens/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15571,6 +15681,7 @@
       "node": "/api/cron/alerts",
       "nodeType": "api",
       "file": "src/app/api/cron/alerts/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -15580,15 +15691,16 @@
       "node": "/api/cron/anomaly-scan",
       "nodeType": "api",
       "file": "src/app/api/cron/anomaly-scan/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
-        "inline:CRON_TOKEN@10",
+        "inline:secret-header-check@10",
         "inline:authorization@13"
       ],
       "inlineSignals": [
         {
-          "signal": "CRON_TOKEN",
+          "signal": "secret-header-check",
           "line": 10
         },
         {
@@ -15601,6 +15713,7 @@
       "node": "/api/cron/discovery",
       "nodeType": "api",
       "file": "src/app/api/cron/discovery/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -15610,6 +15723,7 @@
       "node": "/api/cron/heartbeat",
       "nodeType": "api",
       "file": "src/app/api/cron/heartbeat/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -15619,6 +15733,7 @@
       "node": "/api/cron/orphan-cleanup",
       "nodeType": "api",
       "file": "src/app/api/cron/orphan-cleanup/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -15628,26 +15743,27 @@
       "node": "/api/cron/pandora-drift",
       "nodeType": "api",
       "file": "src/app/api/cron/pandora-drift/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
-        "inline:CRON_TOKEN@5",
-        "inline:CRON_TOKEN@6",
-        "inline:CRON_TOKEN@44",
+        "inline:secret-header-check@5",
+        "inline:secret-header-check@6",
+        "inline:secret-header-check@44",
         "inline:authorization@45",
-        "inline:CRON_TOKEN@55"
+        "inline:secret-header-check@55"
       ],
       "inlineSignals": [
         {
-          "signal": "CRON_TOKEN",
+          "signal": "secret-header-check",
           "line": 5
         },
         {
-          "signal": "CRON_TOKEN",
+          "signal": "secret-header-check",
           "line": 6
         },
         {
-          "signal": "CRON_TOKEN",
+          "signal": "secret-header-check",
           "line": 44
         },
         {
@@ -15655,7 +15771,7 @@
           "line": 45
         },
         {
-          "signal": "CRON_TOKEN",
+          "signal": "secret-header-check",
           "line": 55
         }
       ]
@@ -15664,25 +15780,26 @@
       "node": "/api/cron/reports",
       "nodeType": "api",
       "file": "src/app/api/cron/reports/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
-        "inline:CRON_TOKEN@11",
-        "inline:CRON_TOKEN@14",
-        "inline:CRON_TOKEN@19",
+        "inline:secret-header-check@11",
+        "inline:secret-header-check@14",
+        "inline:secret-header-check@19",
         "inline:authorization@20"
       ],
       "inlineSignals": [
         {
-          "signal": "CRON_TOKEN",
+          "signal": "secret-header-check",
           "line": 11
         },
         {
-          "signal": "CRON_TOKEN",
+          "signal": "secret-header-check",
           "line": 14
         },
         {
-          "signal": "CRON_TOKEN",
+          "signal": "secret-header-check",
           "line": 19
         },
         {
@@ -15695,6 +15812,7 @@
       "node": "/api/cron/rollup",
       "nodeType": "api",
       "file": "src/app/api/cron/rollup/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -15705,11 +15823,11 @@
       ],
       "inlineSignals": [
         {
-          "signal": "CRON_TOKEN",
+          "signal": "secret-header-check",
           "line": 61
         },
         {
-          "signal": "CRON_TOKEN",
+          "signal": "secret-header-check",
           "line": 64
         },
         {
@@ -15722,14 +15840,15 @@
       "node": "/api/cron/tick",
       "nodeType": "api",
       "file": "src/app/api/cron/tick/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
-        "inline:CRON_TOKEN@5"
+        "inline:secret-header-check@5"
       ],
       "inlineSignals": [
         {
-          "signal": "CRON_TOKEN",
+          "signal": "secret-header-check",
           "line": 5
         }
       ]
@@ -15738,6 +15857,7 @@
       "node": "/api/currency-rate",
       "nodeType": "api",
       "file": "src/app/api/currency-rate/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15754,6 +15874,7 @@
       "node": "/api/dashboard/overview",
       "nodeType": "api",
       "file": "src/app/api/dashboard/overview/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -15767,6 +15888,7 @@
       "node": "/api/dashboard/timeseries",
       "nodeType": "api",
       "file": "src/app/api/dashboard/timeseries/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -15780,6 +15902,7 @@
       "node": "/api/dashboard/v1",
       "nodeType": "api",
       "file": "src/app/api/dashboard/v1/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15796,6 +15919,7 @@
       "node": "/api/departments/[id]",
       "nodeType": "api",
       "file": "src/app/api/departments/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -15809,6 +15933,7 @@
       "node": "/api/departments",
       "nodeType": "api",
       "file": "src/app/api/departments/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -15822,6 +15947,7 @@
       "node": "/api/devices/[id]/command",
       "nodeType": "api",
       "file": "src/app/api/devices/[id]/command/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -15831,6 +15957,7 @@
       "node": "/api/devices/[id]/commands",
       "nodeType": "api",
       "file": "src/app/api/devices/[id]/commands/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -15840,6 +15967,7 @@
       "node": "/api/duns",
       "nodeType": "api",
       "file": "src/app/api/duns/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15856,6 +15984,7 @@
       "node": "/api/employees/[id]",
       "nodeType": "api",
       "file": "src/app/api/employees/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -15869,6 +15998,7 @@
       "node": "/api/employees",
       "nodeType": "api",
       "file": "src/app/api/employees/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -15882,6 +16012,7 @@
       "node": "/api/enrich/[domain]",
       "nodeType": "api",
       "file": "src/app/api/enrich/[domain]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15898,6 +16029,7 @@
       "node": "/api/enrich/batch",
       "nodeType": "api",
       "file": "src/app/api/enrich/batch/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -15914,6 +16046,7 @@
       "node": "/api/events/stream",
       "nodeType": "api",
       "file": "src/app/api/events/stream/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -15927,6 +16060,7 @@
       "node": "/api/export/accounts",
       "nodeType": "api",
       "file": "src/app/api/export/accounts/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -15940,6 +16074,7 @@
       "node": "/api/export/alerts",
       "nodeType": "api",
       "file": "src/app/api/export/alerts/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -15953,6 +16088,7 @@
       "node": "/api/export/audit-log",
       "nodeType": "api",
       "file": "src/app/api/export/audit-log/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -15962,6 +16098,7 @@
       "node": "/api/export/campaigns",
       "nodeType": "api",
       "file": "src/app/api/export/campaigns/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -15975,6 +16112,7 @@
       "node": "/api/export/employees",
       "nodeType": "api",
       "file": "src/app/api/export/employees/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -15988,6 +16126,7 @@
       "node": "/api/gamification/award",
       "nodeType": "api",
       "file": "src/app/api/gamification/award/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16001,6 +16140,7 @@
       "node": "/api/gamification/leaderboard",
       "nodeType": "api",
       "file": "src/app/api/gamification/leaderboard/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16014,6 +16154,7 @@
       "node": "/api/gamification/xp",
       "nodeType": "api",
       "file": "src/app/api/gamification/xp/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16027,6 +16168,7 @@
       "node": "/api/goals/[id]",
       "nodeType": "api",
       "file": "src/app/api/goals/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16040,6 +16182,7 @@
       "node": "/api/goals",
       "nodeType": "api",
       "file": "src/app/api/goals/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16053,6 +16196,7 @@
       "node": "/api/gpm-profiles/[id]/confirm",
       "nodeType": "api",
       "file": "src/app/api/gpm-profiles/[id]/confirm/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16067,6 +16211,7 @@
       "node": "/api/gpm-profiles/link/[linkId]/override",
       "nodeType": "api",
       "file": "src/app/api/gpm-profiles/link/[linkId]/override/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16081,6 +16226,7 @@
       "node": "/api/gpm-profiles/pending",
       "nodeType": "api",
       "file": "src/app/api/gpm-profiles/pending/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16095,6 +16241,7 @@
       "node": "/api/health",
       "nodeType": "api",
       "file": "src/app/api/health/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -16104,6 +16251,7 @@
       "node": "/api/import/json",
       "nodeType": "api",
       "file": "src/app/api/import/json/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16117,6 +16265,7 @@
       "node": "/api/invites/[code]/accept-with-password",
       "nodeType": "api",
       "file": "src/app/api/invites/[code]/accept-with-password/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -16133,6 +16282,7 @@
       "node": "/api/invites/[code]/accept",
       "nodeType": "api",
       "file": "src/app/api/invites/[code]/accept/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -16149,6 +16299,7 @@
       "node": "/api/invites/[code]",
       "nodeType": "api",
       "file": "src/app/api/invites/[code]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -16165,6 +16316,7 @@
       "node": "/api/lpp-tokens/[id]",
       "nodeType": "api",
       "file": "src/app/api/lpp-tokens/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16178,6 +16330,7 @@
       "node": "/api/lpp/2fa-code",
       "nodeType": "api",
       "file": "src/app/api/lpp/2fa-code/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16198,6 +16351,7 @@
       "node": "/api/lpp/ack",
       "nodeType": "api",
       "file": "src/app/api/lpp/ack/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16212,6 +16366,7 @@
       "node": "/api/lpp/statement-history",
       "nodeType": "api",
       "file": "src/app/api/lpp/statement-history/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16226,6 +16381,7 @@
       "node": "/api/lpp/stream",
       "nodeType": "api",
       "file": "src/app/api/lpp/stream/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16240,6 +16396,7 @@
       "node": "/api/lpp/sync/deep-sync",
       "nodeType": "api",
       "file": "src/app/api/lpp/sync/deep-sync/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16254,6 +16411,7 @@
       "node": "/api/lpp/sync",
       "nodeType": "api",
       "file": "src/app/api/lpp/sync/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16268,6 +16426,7 @@
       "node": "/api/mail-resources/[id]/assignments",
       "nodeType": "api",
       "file": "src/app/api/mail-resources/[id]/assignments/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16283,6 +16442,7 @@
       "node": "/api/mail-resources/[id]",
       "nodeType": "api",
       "file": "src/app/api/mail-resources/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16296,6 +16456,7 @@
       "node": "/api/mail-resources/import",
       "nodeType": "api",
       "file": "src/app/api/mail-resources/import/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16309,6 +16470,7 @@
       "node": "/api/mail-resources",
       "nodeType": "api",
       "file": "src/app/api/mail-resources/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16324,6 +16486,7 @@
       "node": "/api/notifications/[id]",
       "nodeType": "api",
       "file": "src/app/api/notifications/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16337,6 +16500,7 @@
       "node": "/api/notifications/mark-all-read",
       "nodeType": "api",
       "file": "src/app/api/notifications/mark-all-read/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16350,6 +16514,7 @@
       "node": "/api/notifications/test",
       "nodeType": "api",
       "file": "src/app/api/notifications/test/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16363,6 +16528,7 @@
       "node": "/api/notifications",
       "nodeType": "api",
       "file": "src/app/api/notifications/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16376,6 +16542,7 @@
       "node": "/api/offers/[id]/criteria",
       "nodeType": "api",
       "file": "src/app/api/offers/[id]/criteria/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16391,6 +16558,7 @@
       "node": "/api/offers/[id]/enrich-apply",
       "nodeType": "api",
       "file": "src/app/api/offers/[id]/enrich-apply/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16406,6 +16574,7 @@
       "node": "/api/offers/[id]/enrich",
       "nodeType": "api",
       "file": "src/app/api/offers/[id]/enrich/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16421,6 +16590,7 @@
       "node": "/api/offers/[id]/reveal-password",
       "nodeType": "api",
       "file": "src/app/api/offers/[id]/reveal-password/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16436,6 +16606,7 @@
       "node": "/api/offers/[id]",
       "nodeType": "api",
       "file": "src/app/api/offers/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16451,6 +16622,7 @@
       "node": "/api/offers/code-check",
       "nodeType": "api",
       "file": "src/app/api/offers/code-check/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16464,6 +16636,7 @@
       "node": "/api/offers/rematch",
       "nodeType": "api",
       "file": "src/app/api/offers/rematch/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16480,6 +16653,7 @@
       "node": "/api/offers",
       "nodeType": "api",
       "file": "src/app/api/offers/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16495,6 +16669,7 @@
       "node": "/api/pandora/atlas",
       "nodeType": "api",
       "file": "src/app/api/pandora/atlas/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -16504,6 +16679,7 @@
       "node": "/api/pandora/drafts",
       "nodeType": "api",
       "file": "src/app/api/pandora/drafts/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -16513,6 +16689,7 @@
       "node": "/api/pandora/sealed",
       "nodeType": "api",
       "file": "src/app/api/pandora/sealed/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -16522,6 +16699,7 @@
       "node": "/api/payroll/[id]",
       "nodeType": "api",
       "file": "src/app/api/payroll/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16535,6 +16713,7 @@
       "node": "/api/payroll/compute",
       "nodeType": "api",
       "file": "src/app/api/payroll/compute/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16548,6 +16727,7 @@
       "node": "/api/payroll",
       "nodeType": "api",
       "file": "src/app/api/payroll/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16561,6 +16741,7 @@
       "node": "/api/ping",
       "nodeType": "api",
       "file": "src/app/api/ping/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -16570,6 +16751,7 @@
       "node": "/api/proxy-pool",
       "nodeType": "api",
       "file": "src/app/api/proxy-pool/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -16586,6 +16768,7 @@
       "node": "/api/reports/[id]/run",
       "nodeType": "api",
       "file": "src/app/api/reports/[id]/run/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16599,6 +16782,7 @@
       "node": "/api/reports/[id]",
       "nodeType": "api",
       "file": "src/app/api/reports/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16614,6 +16798,7 @@
       "node": "/api/reports/blended-roi",
       "nodeType": "api",
       "file": "src/app/api/reports/blended-roi/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16630,6 +16815,7 @@
       "node": "/api/reports/preview",
       "nodeType": "api",
       "file": "src/app/api/reports/preview/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16643,6 +16829,7 @@
       "node": "/api/reports/summary",
       "nodeType": "api",
       "file": "src/app/api/reports/summary/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16659,6 +16846,7 @@
       "node": "/api/reports",
       "nodeType": "api",
       "file": "src/app/api/reports/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16674,6 +16862,7 @@
       "node": "/api/schedule",
       "nodeType": "api",
       "file": "src/app/api/schedule/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -16695,6 +16884,7 @@
       "node": "/api/search",
       "nodeType": "api",
       "file": "src/app/api/search/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16708,6 +16898,7 @@
       "node": "/api/settings/identity-reveal",
       "nodeType": "api",
       "file": "src/app/api/settings/identity-reveal/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -16734,6 +16925,7 @@
       "node": "/api/settings/view-mode",
       "nodeType": "api",
       "file": "src/app/api/settings/view-mode/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -16743,6 +16935,7 @@
       "node": "/api/spy-hub/advertisers",
       "nodeType": "api",
       "file": "src/app/api/spy-hub/advertisers/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -16769,6 +16962,7 @@
       "node": "/api/spy-hub/domains",
       "nodeType": "api",
       "file": "src/app/api/spy-hub/domains/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -16795,6 +16989,7 @@
       "node": "/api/spy/results",
       "nodeType": "api",
       "file": "src/app/api/spy/results/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -16811,6 +17006,7 @@
       "node": "/api/spy/scan",
       "nodeType": "api",
       "file": "src/app/api/spy/scan/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -16827,6 +17023,7 @@
       "node": "/api/storage-stats",
       "nodeType": "api",
       "file": "src/app/api/storage-stats/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -16843,6 +17040,7 @@
       "node": "/api/tasks/[id]",
       "nodeType": "api",
       "file": "src/app/api/tasks/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16856,6 +17054,7 @@
       "node": "/api/tasks",
       "nodeType": "api",
       "file": "src/app/api/tasks/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -16869,6 +17068,7 @@
       "node": "/api/telegram/[id]",
       "nodeType": "api",
       "file": "src/app/api/telegram/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16884,6 +17084,7 @@
       "node": "/api/telegram/test",
       "nodeType": "api",
       "file": "src/app/api/telegram/test/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16899,6 +17100,7 @@
       "node": "/api/telegram",
       "nodeType": "api",
       "file": "src/app/api/telegram/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -16914,6 +17116,7 @@
       "node": "/api/traffic-batches/[id]/enrich",
       "nodeType": "api",
       "file": "src/app/api/traffic-batches/[id]/enrich/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -16930,6 +17133,7 @@
       "node": "/api/traffic-batches/[id]/matching",
       "nodeType": "api",
       "file": "src/app/api/traffic-batches/[id]/matching/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -16946,6 +17150,7 @@
       "node": "/api/traffic-batches/[id]",
       "nodeType": "api",
       "file": "src/app/api/traffic-batches/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -16967,6 +17172,7 @@
       "node": "/api/traffic-batches",
       "nodeType": "api",
       "file": "src/app/api/traffic-batches/route.ts",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -16993,6 +17199,7 @@
       "node": "/api/treasury/assignments",
       "nodeType": "api",
       "file": "src/app/api/treasury/assignments/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17008,6 +17215,7 @@
       "node": "/api/treasury/cards",
       "nodeType": "api",
       "file": "src/app/api/treasury/cards/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17023,6 +17231,7 @@
       "node": "/api/treasury/custody/[id]",
       "nodeType": "api",
       "file": "src/app/api/treasury/custody/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17036,6 +17245,7 @@
       "node": "/api/treasury/custody",
       "nodeType": "api",
       "file": "src/app/api/treasury/custody/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17051,6 +17261,7 @@
       "node": "/api/treasury/expense/[id]",
       "nodeType": "api",
       "file": "src/app/api/treasury/expense/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17064,6 +17275,7 @@
       "node": "/api/treasury/expense",
       "nodeType": "api",
       "file": "src/app/api/treasury/expense/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17079,6 +17291,7 @@
       "node": "/api/treasury/fund/[id]",
       "nodeType": "api",
       "file": "src/app/api/treasury/fund/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17092,6 +17305,7 @@
       "node": "/api/treasury/fund",
       "nodeType": "api",
       "file": "src/app/api/treasury/fund/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17107,6 +17321,7 @@
       "node": "/api/treasury/profit-split/[id]",
       "nodeType": "api",
       "file": "src/app/api/treasury/profit-split/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17120,6 +17335,7 @@
       "node": "/api/treasury/profit-split",
       "nodeType": "api",
       "file": "src/app/api/treasury/profit-split/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17133,6 +17349,7 @@
       "node": "/api/treasury/summary",
       "nodeType": "api",
       "file": "src/app/api/treasury/summary/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17148,6 +17365,7 @@
       "node": "/api/treasury/topup",
       "nodeType": "api",
       "file": "src/app/api/treasury/topup/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17163,6 +17381,7 @@
       "node": "/api/user/dashboard-layout",
       "nodeType": "api",
       "file": "src/app/api/user/dashboard-layout/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17176,6 +17395,7 @@
       "node": "/api/users/[id]",
       "nodeType": "api",
       "file": "src/app/api/users/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17192,6 +17412,7 @@
       "node": "/api/users",
       "nodeType": "api",
       "file": "src/app/api/users/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17208,6 +17429,7 @@
       "node": "/api/v1/accounts/[cid]",
       "nodeType": "api",
       "file": "src/app/api/v1/accounts/[cid]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -17217,6 +17439,7 @@
       "node": "/api/v1/accounts",
       "nodeType": "api",
       "file": "src/app/api/v1/accounts/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -17226,6 +17449,7 @@
       "node": "/api/v1/alerts",
       "nodeType": "api",
       "file": "src/app/api/v1/alerts/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -17235,6 +17459,7 @@
       "node": "/api/v1/campaigns",
       "nodeType": "api",
       "file": "src/app/api/v1/campaigns/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -17244,6 +17469,7 @@
       "node": "/api/v1/health",
       "nodeType": "api",
       "file": "src/app/api/v1/health/route.ts",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -17253,6 +17479,7 @@
       "node": "/api/v2/search/history",
       "nodeType": "api",
       "file": "src/app/api/v2/search/history/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17266,6 +17493,7 @@
       "node": "/api/v2/search",
       "nodeType": "api",
       "file": "src/app/api/v2/search/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17279,6 +17507,7 @@
       "node": "/api/webhooks/[id]/test",
       "nodeType": "api",
       "file": "src/app/api/webhooks/[id]/test/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17294,6 +17523,7 @@
       "node": "/api/webhooks/[id]",
       "nodeType": "api",
       "file": "src/app/api/webhooks/[id]/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17309,6 +17539,7 @@
       "node": "/api/webhooks",
       "nodeType": "api",
       "file": "src/app/api/webhooks/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17324,6 +17555,7 @@
       "node": "/api/workspaces/[id]/invites",
       "nodeType": "api",
       "file": "src/app/api/workspaces/[id]/invites/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17337,6 +17569,7 @@
       "node": "/api/workspaces/[id]/lpp-tokens",
       "nodeType": "api",
       "file": "src/app/api/workspaces/[id]/lpp-tokens/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17350,6 +17583,7 @@
       "node": "/api/workspaces/[id]/members",
       "nodeType": "api",
       "file": "src/app/api/workspaces/[id]/members/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17363,6 +17597,7 @@
       "node": "/api/workspaces/switch",
       "nodeType": "api",
       "file": "src/app/api/workspaces/switch/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17376,6 +17611,7 @@
       "node": "/api/workspaces",
       "nodeType": "api",
       "file": "src/app/api/workspaces/route.ts",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17389,6 +17625,7 @@
       "node": "/",
       "nodeType": "layout",
       "file": "src/app/(dash)/layout.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17396,12 +17633,18 @@
       "evidence": [
         "helper:requireSession@9"
       ],
-      "inlineSignals": []
+      "inlineSignals": [
+        {
+          "signal": "page-redirect-gate",
+          "line": 13
+        }
+      ]
     },
     {
       "node": "/analytics-hub",
       "nodeType": "layout",
       "file": "src/app/(dash)/analytics-hub/layout.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17415,6 +17658,7 @@
       "node": "/employees",
       "nodeType": "layout",
       "file": "src/app/(dash)/employees/layout.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17433,6 +17677,7 @@
       "node": "/layout.tsx",
       "nodeType": "layout",
       "file": "src/app/layout.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -17442,6 +17687,7 @@
       "node": "/treasury",
       "nodeType": "layout",
       "file": "src/app/(dash)/treasury/layout.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -17451,6 +17697,7 @@
       "node": "src/middleware.ts",
       "nodeType": "middleware",
       "file": "src/middleware.ts",
+      "publicPolicy": null,
       "matchers": [
         "/api/lpp/:path*"
       ],
@@ -17463,6 +17710,7 @@
       "node": "/accounts/[cid]",
       "nodeType": "page",
       "file": "src/app/(dash)/accounts/[cid]/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17470,12 +17718,22 @@
       "evidence": [
         "helper:requireSession@27"
       ],
-      "inlineSignals": []
+      "inlineSignals": [
+        {
+          "signal": "page-redirect-gate",
+          "line": 38
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 64
+        }
+      ]
     },
     {
       "node": "/accounts",
       "nodeType": "page",
       "file": "src/app/(dash)/accounts/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17492,6 +17750,7 @@
       "node": "/ads-scanner",
       "nodeType": "page",
       "file": "src/app/(dash)/ads-scanner/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -17501,6 +17760,7 @@
       "node": "/affiliate-offers/[id]",
       "nodeType": "page",
       "file": "src/app/(dash)/affiliate-offers/[id]/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17508,12 +17768,30 @@
       "evidence": [
         "helper:requireSession@79"
       ],
-      "inlineSignals": []
+      "inlineSignals": [
+        {
+          "signal": "page-redirect-gate",
+          "line": 82
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 95
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 102
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 115
+        }
+      ]
     },
     {
       "node": "/affiliate-offers/new",
       "nodeType": "page",
       "file": "src/app/(dash)/affiliate-offers/new/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17521,12 +17799,18 @@
       "evidence": [
         "helper:requireSession@28"
       ],
-      "inlineSignals": []
+      "inlineSignals": [
+        {
+          "signal": "page-redirect-gate",
+          "line": 30
+        }
+      ]
     },
     {
       "node": "/affiliate-offers",
       "nodeType": "page",
       "file": "src/app/(dash)/affiliate-offers/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17540,6 +17824,7 @@
       "node": "/affiliate-programs",
       "nodeType": "page",
       "file": "src/app/(dash)/affiliate-programs/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -17549,6 +17834,7 @@
       "node": "/ai",
       "nodeType": "page",
       "file": "src/app/(dash)/ai/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -17558,6 +17844,7 @@
       "node": "/alerts",
       "nodeType": "page",
       "file": "src/app/(dash)/alerts/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17571,6 +17858,7 @@
       "node": "/analytics-hub/ai",
       "nodeType": "page",
       "file": "src/app/(dash)/analytics-hub/ai/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17584,6 +17872,7 @@
       "node": "/analytics-hub/budget-ring",
       "nodeType": "page",
       "file": "src/app/(dash)/analytics-hub/budget-ring/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17591,12 +17880,18 @@
       "evidence": [
         "helper:requireSession@25"
       ],
-      "inlineSignals": []
+      "inlineSignals": [
+        {
+          "signal": "page-redirect-gate",
+          "line": 34
+        }
+      ]
     },
     {
       "node": "/analytics-hub/commission",
       "nodeType": "page",
       "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17608,6 +17903,14 @@
         {
           "signal": "getEffectiveRole",
           "line": 39
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 43
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 53
         }
       ]
     },
@@ -17615,6 +17918,7 @@
       "node": "/analytics-hub/expense",
       "nodeType": "page",
       "file": "src/app/(dash)/analytics-hub/expense/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17628,6 +17932,14 @@
         {
           "signal": "getEffectiveRole",
           "line": 26
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 30
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 40
         }
       ]
     },
@@ -17635,6 +17947,7 @@
       "node": "/analytics-hub/net-profit",
       "nodeType": "page",
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17646,6 +17959,14 @@
         {
           "signal": "getEffectiveRole",
           "line": 44
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 48
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 63
         }
       ]
     },
@@ -17653,6 +17974,7 @@
       "node": "/analytics-hub/top-projects",
       "nodeType": "page",
       "file": "src/app/(dash)/analytics-hub/top-projects/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17664,6 +17986,14 @@
         {
           "signal": "getEffectiveRole",
           "line": 26
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 30
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 41
         }
       ]
     },
@@ -17671,6 +18001,7 @@
       "node": "/analytics-hub/total-ads",
       "nodeType": "page",
       "file": "src/app/(dash)/analytics-hub/total-ads/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17678,12 +18009,18 @@
       "evidence": [
         "helper:requireSession@23"
       ],
-      "inlineSignals": []
+      "inlineSignals": [
+        {
+          "signal": "page-redirect-gate",
+          "line": 32
+        }
+      ]
     },
     {
       "node": "/analytics-hub/total-pay",
       "nodeType": "page",
       "file": "src/app/(dash)/analytics-hub/total-pay/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17691,12 +18028,18 @@
       "evidence": [
         "helper:requireSession@24"
       ],
-      "inlineSignals": []
+      "inlineSignals": [
+        {
+          "signal": "page-redirect-gate",
+          "line": 33
+        }
+      ]
     },
     {
       "node": "/analytics-hub",
       "nodeType": "page",
       "file": "src/app/(dash)/analytics-hub/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -17706,6 +18049,7 @@
       "node": "/anomalies",
       "nodeType": "page",
       "file": "src/app/(dash)/anomalies/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -17715,6 +18059,7 @@
       "node": "/api-keys",
       "nodeType": "page",
       "file": "src/app/(dash)/api-keys/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17731,6 +18076,7 @@
       "node": "/attendance",
       "nodeType": "page",
       "file": "src/app/(dash)/attendance/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17744,6 +18090,7 @@
       "node": "/audit-log",
       "nodeType": "page",
       "file": "src/app/(dash)/audit-log/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17758,6 +18105,7 @@
       "node": "/backups",
       "nodeType": "page",
       "file": "src/app/(dash)/backups/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -17767,6 +18115,7 @@
       "node": "/campaigns/bulk-generator",
       "nodeType": "page",
       "file": "src/app/(dash)/campaigns/bulk-generator/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -17776,6 +18125,7 @@
       "node": "/campaigns/overview",
       "nodeType": "page",
       "file": "src/app/(dash)/campaigns/overview/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -17785,6 +18135,7 @@
       "node": "/campaigns",
       "nodeType": "page",
       "file": "src/app/(dash)/campaigns/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -17794,6 +18145,7 @@
       "node": "/cid-risk",
       "nodeType": "page",
       "file": "src/app/(dash)/cid-risk/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17805,6 +18157,14 @@
         {
           "signal": "getEffectiveRole",
           "line": 47
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 70
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 310
         }
       ]
     },
@@ -17812,6 +18172,7 @@
       "node": "/commission",
       "nodeType": "page",
       "file": "src/app/(dash)/commission/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17833,6 +18194,7 @@
       "node": "/dashboard",
       "nodeType": "page",
       "file": "src/app/(dash)/dashboard/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17840,12 +18202,18 @@
       "evidence": [
         "helper:requireSession@21"
       ],
-      "inlineSignals": []
+      "inlineSignals": [
+        {
+          "signal": "page-redirect-gate",
+          "line": 40
+        }
+      ]
     },
     {
       "node": "/departments",
       "nodeType": "page",
       "file": "src/app/(dash)/departments/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17859,6 +18227,7 @@
       "node": "/devices",
       "nodeType": "page",
       "file": "src/app/(dash)/devices/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -17868,6 +18237,7 @@
       "node": "/employees/activity",
       "nodeType": "page",
       "file": "src/app/(dash)/employees/activity/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17888,6 +18258,7 @@
       "node": "/employees/leaderboard",
       "nodeType": "page",
       "file": "src/app/(dash)/employees/leaderboard/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17903,6 +18274,7 @@
       "node": "/employees/tasks",
       "nodeType": "page",
       "file": "src/app/(dash)/employees/tasks/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17921,6 +18293,7 @@
       "node": "/employees",
       "nodeType": "page",
       "file": "src/app/(dash)/employees/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17936,6 +18309,7 @@
       "node": "/expenses",
       "nodeType": "page",
       "file": "src/app/(dash)/expenses/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -17951,6 +18325,7 @@
       "node": "/extension-guide",
       "nodeType": "page",
       "file": "src/app/(dash)/extension-guide/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -17960,6 +18335,7 @@
       "node": "/gamification",
       "nodeType": "page",
       "file": "src/app/(dash)/gamification/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17973,6 +18349,7 @@
       "node": "/help/money",
       "nodeType": "page",
       "file": "src/app/(dash)/help/money/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17986,6 +18363,7 @@
       "node": "/import",
       "nodeType": "page",
       "file": "src/app/(dash)/import/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -17993,12 +18371,18 @@
       "evidence": [
         "helper:requireSession@8"
       ],
-      "inlineSignals": []
+      "inlineSignals": [
+        {
+          "signal": "page-redirect-gate",
+          "line": 9
+        }
+      ]
     },
     {
       "node": "/invite/[code]",
       "nodeType": "page",
       "file": "src/app/invite/[code]/page.tsx",
+      "publicPolicy": "allowlisted",
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
@@ -18015,6 +18399,7 @@
       "node": "/kpi",
       "nodeType": "page",
       "file": "src/app/(dash)/kpi/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -18028,6 +18413,7 @@
       "node": "/limbo",
       "nodeType": "page",
       "file": "src/app/limbo/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -18035,12 +18421,22 @@
       "evidence": [
         "helper:requireSession@10"
       ],
-      "inlineSignals": []
+      "inlineSignals": [
+        {
+          "signal": "page-redirect-gate",
+          "line": 16
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 18
+        }
+      ]
     },
     {
       "node": "/login",
       "nodeType": "page",
       "file": "src/app/login/page.tsx",
+      "publicPolicy": "allowlisted",
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -18050,6 +18446,7 @@
       "node": "/notifications",
       "nodeType": "page",
       "file": "src/app/(dash)/notifications/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -18063,6 +18460,7 @@
       "node": "/onboarding/create-workspace",
       "nodeType": "page",
       "file": "src/app/onboarding/create-workspace/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -18070,12 +18468,18 @@
       "evidence": [
         "helper:requireSession@9"
       ],
-      "inlineSignals": []
+      "inlineSignals": [
+        {
+          "signal": "page-redirect-gate",
+          "line": 15
+        }
+      ]
     },
     {
       "node": "/operations",
       "nodeType": "page",
       "file": "src/app/(dash)/operations/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -18085,15 +18489,26 @@
       "node": "/page.tsx",
       "nodeType": "page",
       "file": "src/app/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
-        "inline:getSession@5"
+        "inline:getSession@5",
+        "inline:page-redirect-gate@6",
+        "inline:page-redirect-gate@7"
       ],
       "inlineSignals": [
         {
           "signal": "getSession",
           "line": 5
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 6
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 7
         }
       ]
     },
@@ -18101,6 +18516,7 @@
       "node": "/payroll",
       "nodeType": "page",
       "file": "src/app/(dash)/payroll/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -18114,6 +18530,7 @@
       "node": "/profile-review",
       "nodeType": "page",
       "file": "src/app/(dash)/profile-review/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -18128,6 +18545,7 @@
       "node": "/reports",
       "nodeType": "page",
       "file": "src/app/(dash)/reports/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -18142,6 +18560,7 @@
       "node": "/search",
       "nodeType": "page",
       "file": "src/app/(dash)/search/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -18155,6 +18574,7 @@
       "node": "/security",
       "nodeType": "page",
       "file": "src/app/(dash)/security/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -18168,6 +18588,7 @@
       "node": "/settings/catalog",
       "nodeType": "page",
       "file": "src/app/(dash)/settings/catalog/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -18183,6 +18604,7 @@
       "node": "/settings/crawler-tokens",
       "nodeType": "page",
       "file": "src/app/(dash)/settings/crawler-tokens/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -18197,6 +18619,7 @@
       "node": "/settings/debug-playbook",
       "nodeType": "page",
       "file": "src/app/(dash)/settings/debug-playbook/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -18206,6 +18629,7 @@
       "node": "/settings/discovery-schedule",
       "nodeType": "page",
       "file": "src/app/(dash)/settings/discovery-schedule/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -18220,6 +18644,7 @@
       "node": "/settings/feature-access",
       "nodeType": "page",
       "file": "src/app/(dash)/settings/feature-access/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -18229,6 +18654,7 @@
       "node": "/settings/founder-powers",
       "nodeType": "page",
       "file": "src/app/(dash)/settings/founder-powers/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -18238,6 +18664,7 @@
       "node": "/settings/identity-reveal",
       "nodeType": "page",
       "file": "src/app/(dash)/settings/identity-reveal/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -18245,12 +18672,18 @@
       "evidence": [
         "helper:requireSession@9"
       ],
-      "inlineSignals": []
+      "inlineSignals": [
+        {
+          "signal": "page-redirect-gate",
+          "line": 11
+        }
+      ]
     },
     {
       "node": "/settings/mail-resources",
       "nodeType": "page",
       "file": "src/app/(dash)/settings/mail-resources/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -18266,6 +18699,7 @@
       "node": "/settings/pandora",
       "nodeType": "page",
       "file": "src/app/(dash)/settings/pandora/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -18275,6 +18709,7 @@
       "node": "/settings",
       "nodeType": "page",
       "file": "src/app/(dash)/settings/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -18293,6 +18728,7 @@
       "node": "/signup",
       "nodeType": "page",
       "file": "src/app/signup/page.tsx",
+      "publicPolicy": "allowlisted",
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -18302,6 +18738,7 @@
       "node": "/spy-hub",
       "nodeType": "page",
       "file": "src/app/(dash)/spy-hub/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -18311,6 +18748,7 @@
       "node": "/strategy-matrix",
       "nodeType": "page",
       "file": "src/app/(dash)/strategy-matrix/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -18322,6 +18760,10 @@
         {
           "signal": "getEffectiveRole",
           "line": 32
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 79
         }
       ]
     },
@@ -18329,6 +18771,7 @@
       "node": "/tasks",
       "nodeType": "page",
       "file": "src/app/(dash)/tasks/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -18338,6 +18781,7 @@
       "node": "/telegram",
       "nodeType": "page",
       "file": "src/app/(dash)/telegram/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -18353,6 +18797,7 @@
       "node": "/traffic-analysis",
       "nodeType": "page",
       "file": "src/app/(dash)/traffic-analysis/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -18362,6 +18807,7 @@
       "node": "/treasury/fund",
       "nodeType": "page",
       "file": "src/app/(dash)/treasury/fund/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -18377,6 +18823,7 @@
       "node": "/treasury/reconciliation",
       "nodeType": "page",
       "file": "src/app/(dash)/treasury/reconciliation/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -18392,6 +18839,7 @@
       "node": "/users",
       "nodeType": "page",
       "file": "src/app/(dash)/users/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -18408,6 +18856,7 @@
       "node": "/verify",
       "nodeType": "page",
       "file": "src/app/verify/page.tsx",
+      "publicPolicy": "allowlisted",
       "gateStyle": "none",
       "locks": [],
       "evidence": [],
@@ -18417,6 +18866,7 @@
       "node": "/webhooks",
       "nodeType": "page",
       "file": "src/app/(dash)/webhooks/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn",
@@ -18433,6 +18883,7 @@
       "node": "/workspaces",
       "nodeType": "page",
       "file": "src/app/(dash)/workspaces/page.tsx",
+      "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
         "authn"
@@ -21405,7 +21856,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:__dirname",
         "name": "__dirname",
-        "count": 59,
+        "count": 60,
         "locations": [
           {
             "file": "scripts/backfill-affiliate-offer-id.mjs",
@@ -21562,6 +22013,10 @@
           {
             "file": "tests/kt-k14s2-duplicates.test.mjs",
             "line": 39
+          },
+          {
+            "file": "tests/kt-k14s3-scanner.test.mjs",
+            "line": 55
           },
           {
             "file": "tests/kt-k1b-role-tier.test.mjs",
@@ -23878,7 +24333,7 @@
         "locations": [
           {
             "file": "scripts/pandora-atlas.mjs",
-            "line": 424
+            "line": 465
           },
           {
             "file": "tests/kt-k14s1-scanner.test.mjs",
@@ -24206,7 +24661,7 @@
         "locations": [
           {
             "file": "scripts/pandora-atlas.mjs",
-            "line": 436
+            "line": 477
           },
           {
             "file": "tests/kt-k14s1-scanner.test.mjs",
@@ -24939,11 +25394,11 @@
         "locations": [
           {
             "file": "scripts/pandora-atlas.mjs",
-            "line": 430
+            "line": 471
           },
           {
             "file": "tests/kt-k14s1-scanner.test.mjs",
-            "line": 128
+            "line": 134
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25133,7 +25588,7 @@
         "locations": [
           {
             "file": "scripts/pandora-atlas.mjs",
-            "line": 971
+            "line": 1177
           },
           {
             "file": "tests/kt-k14s2-duplicates.test.mjs",
@@ -25311,7 +25766,7 @@
         "locations": [
           {
             "file": "scripts/pandora-atlas.mjs",
-            "line": 429
+            "line": 470
           },
           {
             "file": "tests/kt-k14s1-scanner.test.mjs",
@@ -25424,7 +25879,7 @@
           },
           {
             "file": "scripts/pandora-atlas.mjs",
-            "line": 1208
+            "line": 1447
           },
           {
             "file": "scripts/purge-test-commissions.mjs",
@@ -25958,7 +26413,7 @@
         "locations": [
           {
             "file": "scripts/pandora-atlas.mjs",
-            "line": 958
+            "line": 1164
           },
           {
             "file": "tests/kt-k14s2-duplicates.test.mjs",
@@ -27717,7 +28172,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:ROOT",
         "name": "ROOT",
-        "count": 51,
+        "count": 52,
         "locations": [
           {
             "file": "scripts/pandora-atlas.mjs",
@@ -27850,6 +28305,10 @@
           {
             "file": "tests/kt-k14s2-duplicates.test.mjs",
             "line": 40
+          },
+          {
+            "file": "tests/kt-k14s3-scanner.test.mjs",
+            "line": 56
           },
           {
             "file": "tests/kt-k1b-role-tier.test.mjs",
@@ -28036,7 +28495,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:runAtlas",
         "name": "runAtlas",
-        "count": 2,
+        "count": 3,
         "locations": [
           {
             "file": "tests/kt-k14s1-scanner.test.mjs",
@@ -28045,6 +28504,10 @@
           {
             "file": "tests/kt-k14s2-duplicates.test.mjs",
             "line": 48
+          },
+          {
+            "file": "tests/kt-k14s3-scanner.test.mjs",
+            "line": 63
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -28074,15 +28537,19 @@
         "kind": "symbol",
         "dedupeId": "symbol:scannerSrc",
         "name": "scannerSrc",
-        "count": 2,
+        "count": 3,
         "locations": [
           {
             "file": "tests/kt-k14s1-scanner.test.mjs",
-            "line": 484
+            "line": 497
           },
           {
             "file": "tests/kt-k14s2-duplicates.test.mjs",
             "line": 158
+          },
+          {
+            "file": "tests/kt-k14s3-scanner.test.mjs",
+            "line": 80
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -28241,7 +28708,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:SCRIPT",
         "name": "SCRIPT",
-        "count": 3,
+        "count": 4,
         "locations": [
           {
             "file": "tests/kt-k14s1-scanner.test.mjs",
@@ -28250,6 +28717,10 @@
           {
             "file": "tests/kt-k14s2-duplicates.test.mjs",
             "line": 41
+          },
+          {
+            "file": "tests/kt-k14s3-scanner.test.mjs",
+            "line": 57
           },
           {
             "file": "tests/pandora-atlas-fresh.test.mjs",
@@ -28283,7 +28754,7 @@
         "locations": [
           {
             "file": "scripts/pandora-atlas.mjs",
-            "line": 45
+            "line": 86
           },
           {
             "file": "src/lib/pandora/drafts.ts",
@@ -29251,7 +29722,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:TMP",
         "name": "TMP",
-        "count": 2,
+        "count": 3,
         "locations": [
           {
             "file": "tests/kt-k14s1-scanner.test.mjs",
@@ -29260,6 +29731,10 @@
           {
             "file": "tests/kt-k14s2-duplicates.test.mjs",
             "line": 45
+          },
+          {
+            "file": "tests/kt-k14s3-scanner.test.mjs",
+            "line": 60
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -29363,7 +29838,7 @@
         "locations": [
           {
             "file": "scripts/pandora-atlas.mjs",
-            "line": 48
+            "line": 89
           },
           {
             "file": "tests/kt-k14s1-scanner.test.mjs",
@@ -29662,7 +30137,7 @@
         "locations": [
           {
             "file": "scripts/pandora-atlas.mjs",
-            "line": 63
+            "line": 104
           },
           {
             "file": "tests/ia-n6-icons.test.mjs",
@@ -31358,5 +31833,11 @@
       "since": "2026-08-19",
       "description": "khối ≥20 dòng trùng hash (chuẩn hoá whitespace + bỏ comment)"
     }
-  ]
+  ],
+  "totalLoad": {
+    "edge": 3066,
+    "gate": 436,
+    "total": 3502
+  },
+  "playbookBasenameConflict": []
 }
