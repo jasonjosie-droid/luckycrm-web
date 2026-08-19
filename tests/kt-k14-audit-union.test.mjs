@@ -13,6 +13,9 @@
 //   M2 · 0 OVERLAP giữa 3 rổ
 //   M3 · 0 DUP NỘI BỘ
 //   M4 · ATLAS BOUNDARY/EVENT invariant (6·14; nếu dịch → cập nhật K14_MASTER_VERDICTS.md)
+//   M5 · (K14z-α · D159 · 19/08) mọi cạnh verdict ∉ {'hop-le','dat'} PHẢI có mặt
+//        trong lucky-crm/plans/20260814-kien-toan-lkcrm/K14_AUDIT_EXEMPTIONS.json
+//        (khớp edgeId). Neo bằng QUAN HỆ ⊆ (E15), không đóng băng số (luật 8g).
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -87,6 +90,25 @@ import { fileURLToPath } from 'node:url';
   const _nbneIds = new Set(_nbne.map(_mkId));
   assert.strictEqual(_union.size, _nbneIds.size, `[M1] union 3 rổ=${_union.size} (kỳ vọng ${_nbneIds.size} = atlas non-boundary non-event unique)`);
   _ok(`union 3 rổ = ${_union.size} = atlas non-boundary non-event unique`);
+
+  // M5 · (K14z-α · D159 · 19/08) audit exemption ⊇ (∪ verdict non-hop-le non-dat)
+  console.log('\nM5 · verdict non-hop-le non-dat ⊆ tập exempt');
+  const _exemptPath = join(_root, 'plans', '20260814-kien-toan-lkcrm', 'K14_AUDIT_EXEMPTIONS.json');
+  const _exemptDoc = JSON.parse(readFileSync(_exemptPath, 'utf8'));
+  const _exemptIds = new Set((_exemptDoc.exemptions || []).map((e) => e.edgeId));
+  // Neo BẰNG QUAN HỆ (⊆), không bằng số (luật 8g · E15). Mai audit thêm cạnh
+  // trai-luat mới ⇒ M5 ĐỎ đúng lúc, không cần sửa số hằng.
+  const _flagged = [];
+  for (const [name, arr] of Object.entries(_bucket)) {
+    for (const e of arr) {
+      if (e.verdict === 'hop-le' || e.verdict === 'dat') continue;
+      const id = _mkId(e);
+      if (!_exemptIds.has(id)) _flagged.push({ file: name, id, verdict: e.verdict });
+    }
+  }
+  assert.strictEqual(_flagged.length, 0,
+    `[M5] ${_flagged.length} cạnh non-hopLe/non-dat KHÔNG có exemption. Sample: ${_flagged.slice(0, 3).map((f) => `${f.file}:${f.verdict}:${f.id}`).join(' | ')}. Thêm entry vào K14_AUDIT_EXEMPTIONS.json = D-decision (không tự dọn dẹp).`);
+  _ok(`0 cạnh non-hopLe/non-dat vắng exemption (exempt set size=${_exemptIds.size})`);
 
   console.log(`\nOK: K14-audit-union — ${_pass} assertion PASS · Plan A' · đo tại nền cook (D155).`);
 })();

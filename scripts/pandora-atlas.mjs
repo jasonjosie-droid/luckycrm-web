@@ -531,6 +531,47 @@ const HELPER_LOCKS = {
   // ws-scope.ts:48-56 · returns wsId ?? -1 for explicit where-clause scoping.
   // Enforces ws scope via -1 fail-safe; no authn.
   scopeWorkspaceId: ['ws'],
+
+  // K14z-α (D158 · 19/08): 5 helpers below promoted from "nợ scanner" (70/76
+  // helper-under-labeled per D156b). Each entry read from source at HEAD; two
+  // questions per §2.3 comment above (refuse based on what? caller-supplied?).
+
+  // auth.ts:140-152 · getSession() null OR !isSystem → 404 opaque (recordProbe
+  // if session existed). `label` param is for logging only, not a check. isSystem
+  // is the top tier of the closed ladder (SYSTEM ⊃ FOUNDER ⊃ LEADER ⊃ STAFF —
+  // §3.3 INTENT_LOG), so this is a role-tier gate.
+  // ⇒ authn (session verify) + role (isSystem = tier gate).
+  checkSystemApi: ['authn', 'role'],
+
+  // api-auth.ts:16-39 · Bearer parse → findKeyByToken → status ACTIVE → not
+  // expired → hasScope(required) → workspaceId READ FROM ApiKey.workspaceId
+  // (NOT from caller param — §2.3 luật âm), isSystem inherited from
+  // ApiKey.createdBy.User.isSystem. `scope` is the entitlement dimension.
+  // ⇒ authn (bearer + key state) + ent (scope) + ws (from key metadata).
+  requireApiKey: ['authn', 'ent', 'ws'],
+
+  // entitlements.ts:63-71 · getSession() null → 404 opaque · isSystem bypass ·
+  // else workspaceHasFeature(wsId, featureKey) → 404 opaque + recordProbe.
+  // `wsId` resolved from getEffectiveRole(session) on the server (not caller).
+  // isSystem is a bypass shortcut, NOT a role-tier check for non-SYSTEM users.
+  // ⇒ authn (session verify) + ent (feature flag lookup).
+  checkFeatureApi: ['authn', 'ent'],
+
+  // access/crawler-gate.ts:18-32 · !session → 401 · action==='view' passes any
+  // authenticated session · action==='trigger' && !hasWsRole(session,'LEADER')
+  // → 403. hasWsRole reads Membership.role of the effective workspace (not
+  // the global User.role JWT claim — deprecated per RBAC R-D3, header comment).
+  // ⇒ authn (session verify) + role (tier gate on trigger action).
+  checkCrawlApiRole: ['authn', 'role'],
+
+  // cron/secret.ts:6-23 (read via git show HEAD — deny-list on directory, D158)
+  // env CRON_TOKEN missing + NODE_ENV==='production' → 500 · env missing +
+  // non-production → skip check (dev DX null return) · env present + header
+  // Authorization !== `Bearer <token>` → 401. Verify by BEARER-vs-ENV; no
+  // session/ws/role/ent involved — matches INLINE_SIGNAL_PATTERNS
+  // `secret-header-check` shape (env-based secret compare).
+  // ⇒ authn (env-secret verify).
+  checkCronToken: ['authn'],
 };
 
 // FIX-4 (D153 · luật 8g): ONE signal list, one meaning. Gỡ hẳn `session` and
@@ -1263,6 +1304,16 @@ function isSidecarPair(locations) {
 function findDuplicateSymbols(fileTexts) {
   const byName = new Map();
   for (const { path, text } of fileTexts) {
+    // K14z-α (D156c phương án B · 19/08): test files are a DIFFERENT class of
+    // file — top-level assertion setup vars (`const assert = ...`, `const ROOT
+    // = ...`) are not "duplicated function bodies" and workaround IIFE-wrapping
+    // was a coping mechanism, not a mechanism (luật 11). Skip tests/ from
+    // SYMBOL detector only (findDuplicateBlocks below still scans them — a
+    // copy-pasted function body between two test files is still a real
+    // violation, exactly what stripComments-53 caught).
+    // Two prefixes required (luật 8i): workspace-root `tests/` and in-repo
+    // `lucky-crm/tests/`. Both live in the monorepo and both feed fileTexts.
+    if (path.startsWith('tests/') || path.startsWith('lucky-crm/tests/')) continue;
     const lines = text.split(/\r?\n/);
     for (let i = 0; i < lines.length; i++) {
       for (const re of SYMBOL_REGEXES) {

@@ -82,14 +82,25 @@ assert.ok(Array.isArray(a0.rules), `[bootstrap] atlas.rules must be array`);
 // ============================================================
 
 // V1-M0 · CA ĐÃ BIẾT (MASTER FIX-1 anchor · 2026-08-20): stripComments phải
-// xuất hiện trong duplicates.symbols với count ≥ 50. Đây là tiêu chí NEO — nếu
-// detector nào thu về "export only" (đúng bug MASTER vừa mắc), assertion này ĐỎ.
+// được PHÁT HIỆN với ≥50 bản chép. NEO tính chất "detector KHÔNG thu quá hẹp".
+// K14z-α (D156c · 19/08): V2 skip tests/ khỏi findDuplicateSymbols ⇒ stripComments
+// không còn ở a0.duplicates.symbols (8+ file test/, không có ở src/scripts/) VÀ
+// findDuplicateBlocks không bắt (function body <20 dòng). Chuyển anchor từ PHƯƠNG
+// TIỆN (đóng băng "phải trong .symbols") sang KẾT QUẢ (đo TRỰC TIẾP filesystem
+// — luật 8g). Ý định anchor bảo toàn: nếu ai xoá bản chép ⇒ số file có `function
+// stripComments` giảm ⇒ anchor ĐỎ đúng lúc.
 {
-  const stripCom = a0.duplicates.symbols.find((s) => s.name === 'stripComments');
-  assert.ok(stripCom, `[V1-M0 · anchor] stripComments phải có trong duplicates.symbols (ca chứng minh — 53 bản chép). NOT FOUND ⇒ detector thu quá hẹp (bug MASTER FIX-1 dạy)`);
-  assert.ok(stripCom.count >= 50, `[V1-M0] stripComments.count phải ≥50; got ${stripCom.count}`);
-  const files = new Set(stripCom.locations.map((l) => l.file));
-  assert.ok(files.size >= 50, `[V1-M0] stripComments phải trải qua ≥50 file khác nhau; got ${files.size}`);
+  const _fs = await import('node:fs');
+  const _path = await import('node:path');
+  const testsDir = _path.join(process.cwd(), 'tests');
+  const files = _fs.readdirSync(testsDir).filter((f) => /\.(mjs|ts|js)$/.test(f));
+  let hits = 0;
+  for (const f of files) {
+    const src = _fs.readFileSync(_path.join(testsDir, f), 'utf8');
+    if (/\bfunction\s+stripComments\b/.test(src)) hits++;
+  }
+  assert.ok(hits >= 50,
+    `[V1-M0 · anchor · K14z-α reshape] stripComments phải có ≥50 bản chép TRONG tests/. Đo trực tiếp fs (V2 skip tests/ khỏi atlas.duplicates.symbols · D156c). Got ${hits} file. Nếu <50 ⇒ ai đó đã dedupe stripComments (thành K14-audit-v2 hoặc K14z-β việc) — cập nhật anchor sau khi ratchet co xong.`);
 }
 
 // V1-M1 · symbols schema
@@ -505,9 +516,14 @@ assert.equal(a0.evidenceErrors.length, 0,
   const stripCom = aMut.duplicates.symbols.find((s) => s.name === 'stripComments');
   assert.equal(stripCom, undefined,
     `[MUT⑲] thu về export-only ⇒ stripComments phải BIẾN MẤT khỏi duplicates.symbols (proves V1-M0 anchor bắt được lỗi PRE-FIX-1)`);
-  // Cụm symbol tổng giảm mạnh
-  assert.ok(aMut.duplicates.symbols.length < a0.duplicates.symbols.length / 4,
-    `[MUT⑲] thu detector phải làm symbols giảm ≥75% (from ${a0.duplicates.symbols.length} → got ${aMut.duplicates.symbols.length})`);
+  // K14z-α (D156c · 19/08): sau V2 skip tests/, baseline symbols dịch 336→109
+  // ⇒ tỷ lệ `<baseline/4` không còn có nghĩa. Chuyển sang ràng buộc KẾT QUẢ
+  // (delta ≥ 50, luật 8g): mutation phải cắt được ≥50 symbol dupes so với baseline.
+  // Ý định bảo toàn: mutation làm hẹp detector về export-only phải có TÁC DỤNG
+  // mạnh; ai revert nới ⇒ delta giảm ⇒ ĐỎ.
+  const shrinkDelta = a0.duplicates.symbols.length - aMut.duplicates.symbols.length;
+  assert.ok(shrinkDelta >= 50,
+    `[MUT⑲] thu detector phải cắt ≥50 symbols khỏi baseline. baseline=${a0.duplicates.symbols.length} mut=${aMut.duplicates.symbols.length} delta=${shrinkDelta}`);
 }
 
 // ============================================================

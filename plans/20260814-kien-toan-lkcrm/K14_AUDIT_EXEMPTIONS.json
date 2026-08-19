@@ -1,0 +1,16 @@
+{
+  "$schema": "K14 audit exemptions v1 · D159",
+  "generatedAt": "manual · MASTER Jason 19/08 · K14z-α",
+  "note": "Sổ miễn trừ cho FP scanner audit. Mỗi mục = 1 D-decision, kèm luật-id + reason + evidence. Xoá mục = scanner đã đủ (không dọn dẹp).",
+  "exemptions": [
+    {
+      "edgeId": "src/lib/dashboard/timeframe.ts|http|/api/dashboard/v1",
+      "verdict": "trai-luat",
+      "ruleId": "R-lib-no-hardcoded-endpoint@2026-08-19",
+      "reason": "FALSE POSITIVE. src/lib/dashboard/timeframe.ts:15 là comment JSDoc (`/** Aliases giữ 1 release (bookmark cũ + `/api/dashboard/v1`) */`) — tài liệu thiết kế Phase C narrow, không phải endpoint gọi mạng. Scanner K14 regex bắt `/api/...` không strip comments cho edge http.",
+      "evidence": ["src/lib/dashboard/timeframe.ts:15"],
+      "todo": "K14-audit-v2 (EXECUTOR:6963): scanner K14 thêm bước stripComments (khuôn normalizeForDup sẵn có) trước match `/api/...` cho edge http. Sau đó regen atlas ⇒ cạnh FP biến mất tự nhiên ⇒ xoá mục này khỏi sổ (D144 style co).",
+      "grantedBy": "D159 · Jason chốt 19/08 L20 AskUserQuestion #2 phương án A"
+    }
+  ]
+}

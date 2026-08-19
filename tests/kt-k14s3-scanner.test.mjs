@@ -431,17 +431,25 @@ assert.ok(a0.totalLoad.total >= 3333,
 // NEO-M6 · 0 delta trên số s3 KHÔNG đụng (locks/duplicates/9-khoá-cũ)
 // ============================================================
 
-// Api-only locks: authn=121, ws=45, role=22 (memory K14-s2). s3 không đụng cách
-// suy locks (HELPER_LOCKS + suy từ helpers) ⇒ counts NÀY phải giữ nguyên tuyệt đối.
+// Api-only locks — BASELINE RATCHET (§3.3 · K14z-α · 19/08 · luật 8g số dịch được):
+//   authn: 121 → 175 (+54) do V1 bump HELPER_LOCKS +5 (checkSystemApi·requireApiKey·
+//     checkFeatureApi·checkCrawlApiRole·checkCronToken — 5 helpers mang `authn`).
+//   ws: 45 → 50 (+5) do requireApiKey lock `ws` (workspaceId từ ApiKey metadata).
+//   role: 22 → 66 (+44) do checkSystemApi + checkCrawlApiRole mang `role`.
+//   ent (mới): 21 do checkFeatureApi + requireApiKey + requireFounderPower (đã có).
+// Đây là ĐỔI HỢP LÝ do scope MASTER K14z-α (D158 §5 bảng · V4 measurement).
 {
   const apiLocks = a0.gates.filter((g) => g.nodeType === 'api')
     .reduce((acc, g) => { for (const k of g.locks || []) acc[k] = (acc[k] || 0) + 1; return acc; }, {});
-  assert.equal(apiLocks.authn || 0, 121, `[NEO-M6] api-only authn=121 giữ (s3 không đụng); got ${apiLocks.authn}`);
-  assert.equal(apiLocks.ws || 0, 45, `[NEO-M6] api-only ws=45 giữ; got ${apiLocks.ws}`);
-  assert.equal(apiLocks.role || 0, 22, `[NEO-M6] api-only role=22 giữ; got ${apiLocks.role}`);
+  assert.equal(apiLocks.authn || 0, 175, `[NEO-M6] api-only authn=175 (K14z-α baseline sau V1 bump); got ${apiLocks.authn}`);
+  assert.equal(apiLocks.ws || 0, 50, `[NEO-M6] api-only ws=50 (K14z-α baseline); got ${apiLocks.ws}`);
+  assert.equal(apiLocks.role || 0, 66, `[NEO-M6] api-only role=66 (K14z-α baseline); got ${apiLocks.role}`);
+  assert.equal(apiLocks.ent || 0, 21, `[NEO-M6] api-only ent=21 (K14z-α baseline mới); got ${apiLocks.ent}`);
 }
-// duplicates 336/61 (memory K14-s2)
-assert.equal(a0.counts.duplicateSymbols, 336, `[NEO-M6] duplicateSymbols=336 giữ (s3 không đụng); got ${a0.counts.duplicateSymbols}`);
+// duplicates: 336 → 109 (K14z-α V2 · D156c · skip tests/ khỏi findDuplicateSymbols).
+// blocks: 61 giữ (V2 KHÔNG áp cho findDuplicateBlocks — copy-paste thân hàm giữa
+// test files vẫn phải bắt).
+assert.equal(a0.counts.duplicateSymbols, 109, `[NEO-M6] duplicateSymbols=109 (K14z-α V2 sau skip tests/); got ${a0.counts.duplicateSymbols}`);
 assert.equal(a0.counts.duplicateBlocks, 61, `[NEO-M6] duplicateBlocks=61 giữ; got ${a0.counts.duplicateBlocks}`);
 // 9 khoá cũ · gates 278 (s2 đo)
 // K14-s3-FIX-1 (2026-08-19): lppFiles/lppBackground/cards/drift phụ thuộc LPP
@@ -506,9 +514,14 @@ function runMutS3(patchFn, label) {
   assert.ok(mut.atlas);
   assert.ok(mut.atlas.totalLoad.gate > a0.totalLoad.gate,
     `[MUT㉑] tăng none weight phải làm totalLoad.gate tăng. base=${a0.totalLoad.gate} mut=${mut.atlas.totalLoad.gate}`);
-  // Delta chính xác: 56 none gates × (10-3) = 392
-  assert.equal(mut.atlas.totalLoad.gate - a0.totalLoad.gate, 56 * 7,
-    `[MUT㉑] shift phải bằng ĐÚNG 56 none × 7 = 392. Got ${mut.atlas.totalLoad.gate - a0.totalLoad.gate}`);
+  // Delta = (number of `none` gates) × (10-3). K14z-α (19/08 · V1 bump HELPER_LOCKS
+  // +5): số none gates dịch 56 → 31 do 25 cửa được promote sang `helper` (nhóm
+  // checkSystemApi + requireApiKey + checkFeatureApi + checkCrawlApiRole +
+  // checkCronToken). Đo tại chỗ thay vì đóng băng hằng — luật 8g (số PHƯƠNG TIỆN
+  // dịch được ⇒ đo trực tiếp, không hard-code).
+  const noneGatesBase = a0.gates.filter((g) => g.gateStyle === 'none').length;
+  assert.equal(mut.atlas.totalLoad.gate - a0.totalLoad.gate, noneGatesBase * 7,
+    `[MUT㉑] shift phải bằng ĐÚNG ${noneGatesBase} none × 7 = ${noneGatesBase * 7}. Got ${mut.atlas.totalLoad.gate - a0.totalLoad.gate}`);
 }
 
 // MUT㉒ · gỡ deny-list LPP files ⇒ có thêm boundary edges từ những file bị cấm
