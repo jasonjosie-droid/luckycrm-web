@@ -23,7 +23,9 @@ import { fileURLToPath } from 'node:url';
 await (async function main() {
   const _dir = dirname(fileURLToPath(import.meta.url));
   const _root = join(_dir, '..');
-  const _ndjsonPath = join(_root, '..', 'plans', '20260814-kien-toan-lkcrm', 'K14_DOORS_VERDICTS.ndjson');
+  // D154 · CẤU HÌNH MÁY ĐỌC nằm IN-REPO (`lucky-crm/plans/...`) — CI checkout thấy.
+  // TÀI LIỆU NGƯỜI (K14_LAU_doors.md) giữ ở workspace-root `plans/`.
+  const _ndjsonPath = join(_root, 'plans', '20260814-kien-toan-lkcrm', 'K14_DOORS_VERDICTS.ndjson');
   const _atlasPath = join(_root, 'src', 'lib', 'pandora', 'atlas-gates.ndjson');
 
   // ---- 6 khoá đóng (§2.3) ----
