@@ -122,9 +122,18 @@ for (const e of a0.edges) {
 }
 // At least one edge of each declared kind must exist OR the kind must be explicitly justified;
 // event/boundary in particular were the reason MASTER said "cài thật hoặc XOÁ khỏi từ vựng".
+// K14-s3-FIX-1 (D153): boundary CHỈ được phát bởi scanLppBoundaryEdges (fromType='lpp-file').
+// Khi LPP_ROOT thiếu (CI test job), boundary=0 là kết quả HỢP LỆ — chứng minh
+// bằng unreadable[] chứa LPP_ROOT_MISSING. Ngoài trường hợp đó, boundary vẫn phải >0.
 const kindCounts = {};
 for (const e of a0.edges) kindCounts[e.kind] = (kindCounts[e.kind] || 0) + 1;
+const LPP_MISSING = (a0.unreadable || []).some((u) => u.includes('LPP_ROOT_MISSING'));
 for (const k of ['import', 'http', 'db', 'event', 'boundary']) {
+  if (k === 'boundary' && LPP_MISSING) {
+    assert.equal(kindCounts.boundary || 0, 0,
+      `[E1-FIX-1] LPP_ROOT thiếu ⇒ boundary phải =0 (scanLppBoundaryEdges rỗng). Got ${kindCounts.boundary}`);
+    continue;
+  }
   assert.ok((kindCounts[k] || 0) > 0, `[E1] kind '${k}' has 0 edges — either populate OR remove from whitelist (D153)`);
 }
 

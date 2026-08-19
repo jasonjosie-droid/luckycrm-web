@@ -130,11 +130,26 @@ try {
       // unreadable rỗng; CI thiếu LPP ⇒ unreadable = 2 mục. Cùng nhóm "LPP-
       // dependent sections" nên PARTIAL cũng strip.
       delete rest.unreadable;
+      // K14-s3-FIX-1 (2026-08-19): scanLppBoundaryEdges phát cạnh boundary với
+      // fromType='lpp-file' — khi LPP thiếu, các cạnh này biến mất, kéo theo
+      // edges count, boundary count, totalLoad {edge,total} lệch giữa local có
+      // LPP và CI thiếu LPP. Nhóm "LPP-boundary-dependent": strip edges lpp-file
+      // trước khi so; totalLoad + count totalLoad* biến thiên theo boundary
+      // nên cũng strip. Guard vẫn bắt drift lucky-crm (import/db/http/event
+      // vẫn nguyên) — chỉ mù với thay đổi boundary LPP→LKCRM (đúng đối tượng
+      // guard "atlas-fresh" không phủ được).
+      if (Array.isArray(rest.edges)) {
+        rest.edges = rest.edges.filter((e) => !(e.kind === 'boundary' && e.fromType === 'lpp-file'));
+      }
+      delete rest.totalLoad;
       if (rest.counts) {
         const c = { ...rest.counts };
         delete c.lppFiles; delete c.lppBackground; delete c.lppLibs;
         delete c.lppParsers; delete c.lppColumns; delete c.cards; delete c.drift;
         delete c.unreadable;
+        // K14-s3-FIX-1: nhóm boundary/totalLoad phụ thuộc LPP
+        delete c.edges;
+        delete c.totalLoadEdge; delete c.totalLoadGate; delete c.totalLoadTotal;
         rest.counts = c;
       }
     }

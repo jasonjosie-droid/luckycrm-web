@@ -241,11 +241,21 @@ for (const g of a0.gates) {
 // ============================================================
 
 // V3-M1 · Có ≥5 boundary edges với fromType='lpp-file'
+// K14-s3-FIX-1 (D153): khi LPP_ROOT thiếu (CI test job không có sibling
+// lucky-player-ext), scanLppBoundaryEdges trả rỗng — chứng minh bằng
+// unreadable[] chứa LPP_ROOT_MISSING. Skip assertion số trong ca đó, giữ
+// assertion whitelist ≤20 cho local có LPP.
 const lppBoundary = a0.edges.filter((e) => e.kind === 'boundary' && e.fromType === 'lpp-file');
-assert.ok(lppBoundary.length >= 5,
-  `[V3-M1] phải có ≥5 boundary edges LPP→LKCRM (kỳ vọng 5-15). Got ${lppBoundary.length}. Danh sách: ${lppBoundary.map((e) => `${e.from}→${e.to}`).join('; ')}`);
-assert.ok(lppBoundary.length <= 20,
-  `[V3-M1] boundary LPP→LKCRM > 20 = tín hiệu scanner nhận nhiễu; kỳ vọng 5-15. Got ${lppBoundary.length}`);
+const LPP_MISSING_S3 = (a0.unreadable || []).some((u) => u.includes('LPP_ROOT_MISSING'));
+if (LPP_MISSING_S3) {
+  assert.equal(lppBoundary.length, 0,
+    `[V3-M1-FIX-1] LPP thiếu ⇒ lpp-file boundary phải =0. Got ${lppBoundary.length}`);
+} else {
+  assert.ok(lppBoundary.length >= 5,
+    `[V3-M1] phải có ≥5 boundary edges LPP→LKCRM (kỳ vọng 5-15). Got ${lppBoundary.length}. Danh sách: ${lppBoundary.map((e) => `${e.from}→${e.to}`).join('; ')}`);
+  assert.ok(lppBoundary.length <= 20,
+    `[V3-M1] boundary LPP→LKCRM > 20 = tín hiệu scanner nhận nhiễu; kỳ vọng 5-15. Got ${lppBoundary.length}`);
+}
 
 // V3-M2 · mọi cạnh boundary chỉ endpoint /api/lpp/*
 for (const e of a0.edges.filter((e) => e.kind === 'boundary')) {
@@ -434,9 +444,18 @@ assert.ok(a0.totalLoad.total >= 3333,
 assert.equal(a0.counts.duplicateSymbols, 336, `[NEO-M6] duplicateSymbols=336 giữ (s3 không đụng); got ${a0.counts.duplicateSymbols}`);
 assert.equal(a0.counts.duplicateBlocks, 61, `[NEO-M6] duplicateBlocks=61 giữ; got ${a0.counts.duplicateBlocks}`);
 // 9 khoá cũ · gates 278 (s2 đo)
-const OLD_9 = { pages: 75, apiRoutes: 197, models: 91, libs: 186, navItems: 44, lppFiles: 111, lppBackground: 26, cards: 1, drift: 279 };
-for (const [k, v] of Object.entries(OLD_9)) {
+// K14-s3-FIX-1 (2026-08-19): lppFiles/lppBackground/cards/drift phụ thuộc LPP
+// & DOCS_DIR — CI test job không có sibling repo, các số này về 0. Tách hai
+// nhóm: LKCRM-inherent (luôn giữ) và LPP-dependent (skip khi LPP missing).
+const OLD_9_LKCRM = { pages: 75, apiRoutes: 197, models: 91, libs: 186, navItems: 44 };
+const OLD_9_LPP = { lppFiles: 111, lppBackground: 26, cards: 1, drift: 279 };
+for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
+}
+if (!LPP_MISSING_S3) {
+  for (const [k, v] of Object.entries(OLD_9_LPP)) {
+    assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
+  }
 }
 assert.equal(a0.counts.gates, 278, `[NEO-M6] gates=278 giữ (s3 không thêm gate nào, chỉ bơm field mới)`);
 
