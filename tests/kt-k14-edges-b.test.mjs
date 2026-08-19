@@ -106,8 +106,10 @@ await (async function main() {
     return _k14bDomains.has(_domainOf(e.from, e.fromType));
   });
 
-  assert.equal(_edges.length, _k14bAtlasEdges.length,
-    `[V1-M1] số dòng K14_EDGES_b.ndjson (${_edges.length}) != số cạnh rổ b atlas (${_k14bAtlasEdges.length}). ` +
+  // K14-audit-FIX-1 (D153 · Plan A'): so unique edgeId sau khi audit dedupe.
+  const _k14bAtlasUnique = new Set(_k14bAtlasEdges.map((e) => `${e.from}|${e.kind}|${e.to}`));
+  assert.equal(_edges.length, _k14bAtlasUnique.size,
+    `[V1-M1] số dòng K14_EDGES_b.ndjson (${_edges.length}) != số cạnh rổ b atlas unique (${_k14bAtlasUnique.size}). ` +
     `Độ phủ mất im lặng — §8.5 mẫu-số đo độc lập.`);
 
   // Anchor coverage: mọi edgeId trong NDJSON tồn tại trong atlas & thuộc K14b

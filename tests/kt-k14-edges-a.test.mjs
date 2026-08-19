@@ -130,8 +130,11 @@ await (async function main() {
   const _expectedEdges = _atlasEdges.filter(
     (e) => _K14A.has(domainOf(e.from, e.fromType)) && e.kind !== 'boundary'
   );
-  assert.equal(_edges.length, _expectedEdges.length,
-    `[V2-M1] số dòng K14_EDGES_a.ndjson (${_edges.length}) != số cạnh K14a atlas (${_expectedEdges.length}). Độ phủ mất im lặng — §8.5`);
+  // K14-audit-FIX-1 (D153 · Plan A'): atlas có dup edgeId nội bộ (bug scanner cũ);
+  // NDJSON sau audit dedupe theo edgeId. So bằng UNIQUE, không raw count.
+  const _expectedEdgesUnique = new Set(_expectedEdges.map((e) => `${e.from}|${e.kind}|${e.to}`));
+  assert.equal(_edges.length, _expectedEdgesUnique.size,
+    `[V2-M1] số dòng K14_EDGES_a.ndjson (${_edges.length}) != số cạnh K14a atlas unique (${_expectedEdgesUnique.size}). Độ phủ mất im lặng — §8.5`);
 
   // Mỗi edge trong NDJSON phải trỏ tới cạnh atlas thật (không bịa edge)
   const _atlasEdgeIds = new Set(_atlasEdges.map((e) => `${e.from}|${e.kind}|${e.to}`));

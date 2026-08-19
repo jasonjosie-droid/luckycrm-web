@@ -92,8 +92,18 @@ await (async function main() {
     const d = domainOf(e.from, e.fromType);
     return !_K14A.has(d) && !_K14B.has(d);
   });
-  assert.equal(_rows.length, _c_atlas.length,
-    `[V1-M1] số dòng NDJSON (${_rows.length}) != số cạnh K14c atlas (${_c_atlas.length}). Độ phủ mất im lặng — §8.1/§8.5`);
+  // K14-audit-FIX-1 (D153 · Plan A'): audit đã dedupe edgeId + resolve overlap b∩c → K14b.
+  // domainOf ở test này khác domainOf trong K14b test (bản chép drift), nên KHÔNG
+  // tự tính _bAtlas mà đọc thẳng K14_EDGES_b.ndjson để lấy edgeId thật.
+  const _c_atlasUnique = new Set(_c_atlas.map((e) => `${e.from}|${e.kind}|${e.to}`));
+  const _bNdjsonPath = join(_root, 'plans', '20260814-kien-toan-lkcrm', 'K14_EDGES_b.ndjson');
+  const _bIds = new Set(
+    readFileSync(_bNdjsonPath, 'utf8').trim().split('\n')
+      .map((l) => { const e = JSON.parse(l); return e.edgeId || `${e.from}|${e.kind}|${e.to}`; })
+  );
+  const _cAfterOverlapFix = new Set([..._c_atlasUnique].filter((id) => !_bIds.has(id)));
+  assert.equal(_rows.length, _cAfterOverlapFix.size,
+    `[V1-M1] số dòng NDJSON (${_rows.length}) != số cạnh K14c sau audit-resolve-overlap (${_cAfterOverlapFix.size}). Độ phủ mất im lặng — §8.1/§8.5`);
 
   // Set-inclusion (double-side): mỗi edgeId phải khớp 1-1
   const _atlasIds = new Set(_c_atlas.map((e) => `${e.from}|${e.kind}|${e.to}`));
@@ -102,8 +112,11 @@ await (async function main() {
     assert.ok(_atlasIds.has(r.edgeId),
       `[V1-M2] edgeId '${r.edgeId}' trong NDJSON không tồn tại trong atlas rổ c — có ai bịa cạnh?`);
   }
+  // K14-audit-FIX-1: cạnh atlas trong scope K14c NHƯNG trùng K14b đã chuyển về b.
+  // Kiểm sau khi loại phần đã chuyển.
   for (const e of _c_atlas) {
     const id = `${e.from}|${e.kind}|${e.to}`;
+    if (_bIds.has(id)) continue; // audit đã resolve overlap b∩c → K14b
     assert.ok(_rowIds.has(id),
       `[V1-M2] cạnh atlas '${id}' vắng trong NDJSON — độ phủ hở`);
   }
