@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-19T20:08:48+07:00",
-  "gitSha": "881c5bf",
+  "generatedAt": "2026-08-19T21:34:14+07:00",
+  "gitSha": "f13010e",
   "counts": {
     "pages": 75,
     "apiRoutes": 197,
@@ -218,7 +218,7 @@
     {
       "href": "/gamification",
       "file": "src/app/(dash)/gamification/page.tsx",
-      "hash": "551620e6"
+      "hash": "afb28e04"
     },
     {
       "href": "/help/money",
@@ -3074,8 +3074,8 @@
     },
     {
       "path": "src/lib/auth.ts",
-      "loc": 197,
-      "hash": "fecef224"
+      "loc": 205,
+      "hash": "b0ac4d20"
     },
     {
       "path": "src/lib/backup.ts",
@@ -3489,8 +3489,8 @@
     },
     {
       "path": "src/lib/lpp-auth.ts",
-      "loc": 39,
-      "hash": "3f37eea1"
+      "loc": 43,
+      "hash": "01d673b3"
     },
     {
       "path": "src/lib/lpp-token.ts",

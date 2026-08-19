@@ -16,6 +16,12 @@ export default async function GamificationPage() {
     prisma.badge.findMany({ orderBy: { points: 'asc' } }),
     prisma.employee.findMany({ where: { AND: [empFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
   ]);
+  // PERF-01β · V2 · Nâng 2 await hasWsRole ra khỏi JSX inline (D164 · Chặt Chẽ).
+  // K11 (D95): canManage + canAdmin cùng bậc LEADER trong thang 3 bậc ⇒ 1 lookup
+  // đủ (React cache() V1 vẫn dedupe nếu tách 2 call cùng args, giữ nguyên tên
+  // biến để KHÔNG đổi semantics phía GamificationClient).
+  const canManage = await hasWsRole(session, 'LEADER');
+  const canAdmin = canManage;
   return (
     <div>
       <h1 className="text-2xl font-bold mb-1">Gamification</h1>
@@ -24,9 +30,8 @@ export default async function GamificationPage() {
         board={board}
         badges={badges}
         employees={employees}
-        canManage={await hasWsRole(session, 'LEADER')}
-        canAdmin={await hasWsRole(session, 'LEADER')}
-        /* K11 (D95): cả 2 quyền cùng bậc LEADER trong thang 3 bậc. */
+        canManage={canManage}
+        canAdmin={canAdmin}
       />
     </div>
   );

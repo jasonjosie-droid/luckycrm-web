@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { prisma } from './db';
 import { extractBearerToken, hashLppToken, SYSTEM_ROOT_SLUG } from './lpp-token';
 
@@ -24,11 +25,14 @@ export async function resolveLppToken(req: Request): Promise<LppTokenResolved> {
   return { authenticated: true, userId: token.userId, workspaceId: token.workspaceId, tokenId: token.id };
 }
 
-export async function getSystemRootWorkspaceId(): Promise<number> {
+// PERF-01β · V1 · Không args ⇒ React cache() dedupe hoàn hảo trong 1 request.
+// fetch-data.ts dashboard orchestrator gọi khi isSystem+viewMode='all'; nhiều
+// RSC render trong cùng request chia sẻ 1 lần workspace.findUnique.
+export const getSystemRootWorkspaceId = cache(async (): Promise<number> => {
   const root = await prisma.workspace.findUnique({ where: { slug: SYSTEM_ROOT_SLUG }, select: { id: true } });
   if (!root) throw new Error('SYSTEM_ROOT workspace not seeded');
   return root.id;
-}
+});
 
 export function touchLppTokenTelemetry(tokenId: number, ip: string) {
   return prisma.lppToken.update({

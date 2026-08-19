@@ -56,11 +56,19 @@ export const getEffectiveRole = cache(
 
 // Effective-role permission gate. Use this instead of hasAtLeast(session.role, …).
 // SYSTEM bypass; no active-workspace role → deny (fail-safe).
-export async function hasWsRole(session: Session, min: Role): Promise<boolean> {
-  if (session.isSystem) return true;
-  const { wsRole } = await getEffectiveRole(session);
-  return wsRole ? hasAtLeast(wsRole, min) : false;
-}
+//
+// PERF-01β · V1 · React cache() dedupe TRONG cùng RSC render tree. Cache key
+// = (session, min) — reference-equal cho session (1 request = 1 object) + string
+// equality cho min ⇒ N call `hasWsRole(sess, 'LEADER')` = 1 lookup. Nội bộ
+// getEffectiveRole đã cache ở α, nhưng bản thân hasWsRole còn overhead nhánh
+// isSystem + hasAtLeast; wrap ở đây tránh cả overhead đó khi caller lặp args.
+export const hasWsRole = cache(
+  async (session: Session, min: Role): Promise<boolean> => {
+    if (session.isSystem) return true;
+    const { wsRole } = await getEffectiveRole(session);
+    return wsRole ? hasAtLeast(wsRole, min) : false;
+  },
+);
 
 export async function signSession(session: Session) {
   // jose JWTPayload expects sub:string; our Session has sub:number (User.id).
