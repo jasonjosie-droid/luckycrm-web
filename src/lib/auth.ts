@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { redirect, notFound } from 'next/navigation';
@@ -44,9 +45,14 @@ export function canBypassWorkspace(session: Pick<Session, 'isSystem'>) { return 
 // HF-WS-SOURCE: nguồn duy nhất giải mã workspace hiệu dụng là
 // `resolveEffectiveWorkspaceId` (`effective-workspace-lookup.ts`). Lọc
 // system-root cho non-SYSTEM ở tầng đó, không lặp ở đây (RULE-3).
-export async function getEffectiveRole(session: Session): Promise<{ wsId: number | null; wsRole: string | null }> {
-  return resolveEffectiveWorkspaceId(session);
-}
+// PERF-01α · V1 · React cache() dedupe trong 1 request (không cross-request).
+// Nhiều RSC render trong cùng request tree gọi getEffectiveRole(session) sẽ
+// chia sẻ 1 lần I/O. KHÔNG dùng unstable_cache — nó cấm cookies() bên trong.
+export const getEffectiveRole = cache(
+  async (session: Session): Promise<{ wsId: number | null; wsRole: string | null }> => {
+    return resolveEffectiveWorkspaceId(session);
+  },
+);
 
 // Effective-role permission gate. Use this instead of hasAtLeast(session.role, …).
 // SYSTEM bypass; no active-workspace role → deny (fail-safe).
@@ -76,7 +82,11 @@ export async function clearSessionCookie() {
   c.delete(COOKIE);
 }
 
-export async function getSession(): Promise<Session | null> {
+// PERF-01α · V1 · getSession() không có args ⇒ React cache() dedupe hoàn hảo
+// trong 1 request. requireSession/checkApiRole/checkSystemApi và MỌI RSC caller
+// đều chia sẻ 1 lần jwtVerify. CẤM unstable_cache: hàm này gọi cookies() bên
+// trong, unstable_cache sẽ throw runtime (memory feedback_next15_unstable_cache_cookies).
+export const getSession = cache(async (): Promise<Session | null> => {
   const c = await cookies();
   const token = c.get(COOKIE)?.value;
   if (!token) return null;
@@ -92,7 +102,7 @@ export async function getSession(): Promise<Session | null> {
   } catch {
     return null;
   }
-}
+});
 
 export async function requireSession(): Promise<Session> {
   const s = await getSession();

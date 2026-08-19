@@ -152,11 +152,12 @@ function readSrc(rel) {
 
 // §0c · workspace.ts::resolveActiveWorkspace vẫn export (bảo vệ chống ai đó
 // đổi tên/xoá bên workspace.ts mà §0a/§0b không bắt được).
+// PERF-01α: chấp nhận cả `export async function` và `export const … = cache(async …)`.
 {
   const src = readSrc('lib/workspace.ts');
   assert(
-    /export\s+async\s+function\s+resolveActiveWorkspace\s*\(/.test(src),
-    '§0c workspace.ts export async function resolveActiveWorkspace',
+    /export\s+(?:async\s+function\s+resolveActiveWorkspace\s*\(|const\s+resolveActiveWorkspace\s*=\s*cache\s*\(\s*async)/.test(src),
+    '§0c workspace.ts export async function|const resolveActiveWorkspace',
   );
 }
 

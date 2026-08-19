@@ -13,6 +13,7 @@
 // vòng: `auth.ts` sẽ import file này cho `getEffectiveRole`. Chỉ dùng
 // `import type` cho `Session`.
 
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { prisma } from './db';
 import type { Session } from './auth';
@@ -36,30 +37,35 @@ async function readCookieWsId(): Promise<number | null> {
 // D109·D110: NGUỒN DUY NHẤT giải mã workspace hiệu dụng.
 // - isSystem: giữ nguyên hành vi (cookie → wsId thô, wsRole = 'SYSTEM').
 // - non-SYSTEM: lọc SYSTEM_ROOT_SLUG cả hai nhánh (cookie-match + fallback).
-export async function resolveEffectiveWorkspaceId(session: Session): Promise<EffectiveWorkspaceRole> {
-  const cookieWsId = await readCookieWsId();
-  if (session.isSystem) {
-    // Không tra membership — nhất quán hành vi getEffectiveRole cũ ở
-    // nhánh isSystem (auth.ts trước fix).
-    return { wsId: cookieWsId, wsRole: 'SYSTEM' };
-  }
-  try {
-    const raw = await prisma.membership.findMany({
-      where: { userId: session.sub },
-      orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
-      select: {
-        role: true,
-        isDefault: true,
-        workspace: { select: { id: true, slug: true } },
-      },
-    });
-    return pickEffectiveWorkspace({
-      isSystem: false,
-      cookieWsId,
-      memberships: raw,
-      hiddenSlug: SYSTEM_ROOT_SLUG,
-    });
-  } catch {
-    return { wsId: null, wsRole: null };
-  }
-}
+//
+// PERF-01α · V1 · React cache() dedupe cùng session trong 1 request. auth.ts
+// getEffectiveRole gọi hàm này ⇒ mọi RSC caller chia sẻ 1 lần DB findMany.
+export const resolveEffectiveWorkspaceId = cache(
+  async (session: Session): Promise<EffectiveWorkspaceRole> => {
+    const cookieWsId = await readCookieWsId();
+    if (session.isSystem) {
+      // Không tra membership — nhất quán hành vi getEffectiveRole cũ ở
+      // nhánh isSystem (auth.ts trước fix).
+      return { wsId: cookieWsId, wsRole: 'SYSTEM' };
+    }
+    try {
+      const raw = await prisma.membership.findMany({
+        where: { userId: session.sub },
+        orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
+        select: {
+          role: true,
+          isDefault: true,
+          workspace: { select: { id: true, slug: true } },
+        },
+      });
+      return pickEffectiveWorkspace({
+        isSystem: false,
+        cookieWsId,
+        memberships: raw,
+        hiddenSlug: SYSTEM_ROOT_SLUG,
+      });
+    } catch {
+      return { wsId: null, wsRole: null };
+    }
+  },
+);

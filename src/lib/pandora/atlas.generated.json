@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-19T18:37:34+07:00",
-  "gitSha": "cb33950",
+  "generatedAt": "2026-08-19T20:08:48+07:00",
+  "gitSha": "881c5bf",
   "counts": {
     "pages": 75,
     "apiRoutes": 197,
@@ -3074,8 +3074,8 @@
     },
     {
       "path": "src/lib/auth.ts",
-      "loc": 187,
-      "hash": "02bc7b79"
+      "loc": 197,
+      "hash": "fecef224"
     },
     {
       "path": "src/lib/backup.ts",
@@ -3384,8 +3384,8 @@
     },
     {
       "path": "src/lib/effective-workspace-lookup.ts",
-      "loc": 66,
-      "hash": "7f001186"
+      "loc": 72,
+      "hash": "7d366ad4"
     },
     {
       "path": "src/lib/email.ts",
@@ -3734,8 +3734,8 @@
     },
     {
       "path": "src/lib/view-mode.ts",
-      "loc": 25,
-      "hash": "4547be5f"
+      "loc": 30,
+      "hash": "e8ffc5e8"
     },
     {
       "path": "src/lib/webhook-boot.ts",
@@ -3759,8 +3759,8 @@
     },
     {
       "path": "src/lib/workspace.ts",
-      "loc": 78,
-      "hash": "75bd3646"
+      "loc": 83,
+      "hash": "055364b5"
     },
     {
       "path": "src/lib/ws-context.ts",
@@ -23858,7 +23858,7 @@
           },
           {
             "file": "src/lib/auth.ts",
-            "line": 29
+            "line": 30
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"

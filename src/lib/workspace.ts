@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { prisma } from './db';
 import type { Session } from './auth';
@@ -43,33 +44,37 @@ export async function listMemberships(userId: number): Promise<Array<{ workspace
   }
 }
 
-export async function resolveActiveWorkspace(session: Session): Promise<WorkspaceContext | null> {
-  const raw = await listMemberships(session.sub);
-  // K12 · D97 (2026-08-16): chế độ Founder KHÔNG được kẹt trong `system-root`.
-  // Lọc TRƯỚC khi match/preferred ⇒ khi user tụt SYSTEM, membership của
-  // system-root biến khỏi bảng chọn ⇒ fallback về workspace thật đầu tiên.
-  // Không có ⇒ null ⇒ layout đá về /limbo. Không tạo vòng lặp vì limbo cũng
-  // dùng cùng hàm này (chống ping-pong · [[project_workspace_redirect_loop_shipped]]).
-  const memberships = filterVisibleWorkspaces(
-    raw,
-    (m) => m.workspace.slug,
-    { isSystem: !!session.isSystem, hiddenSlug: SYSTEM_ROOT_SLUG },
-  );
-  const cookieId = await readWorkspaceCookie();
+// PERF-01α · V1 · React cache() dedupe cùng session trong 1 request. Layout +
+// RSC page cùng gọi ⇒ 1 lần listMemberships + tối đa 1 workspace.findUnique.
+export const resolveActiveWorkspace = cache(
+  async (session: Session): Promise<WorkspaceContext | null> => {
+    const raw = await listMemberships(session.sub);
+    // K12 · D97 (2026-08-16): chế độ Founder KHÔNG được kẹt trong `system-root`.
+    // Lọc TRƯỚC khi match/preferred ⇒ khi user tụt SYSTEM, membership của
+    // system-root biến khỏi bảng chọn ⇒ fallback về workspace thật đầu tiên.
+    // Không có ⇒ null ⇒ layout đá về /limbo. Không tạo vòng lặp vì limbo cũng
+    // dùng cùng hàm này (chống ping-pong · [[project_workspace_redirect_loop_shipped]]).
+    const memberships = filterVisibleWorkspaces(
+      raw,
+      (m) => m.workspace.slug,
+      { isSystem: !!session.isSystem, hiddenSlug: SYSTEM_ROOT_SLUG },
+    );
+    const cookieId = await readWorkspaceCookie();
 
-  if (cookieId) {
-    const match = memberships.find((m) => m.workspace.id === cookieId);
-    if (match) return { id: match.workspace.id, name: match.workspace.name, slug: match.workspace.slug, role: match.role };
-    // SYSTEM bypass: cookie points to workspace user is not member of — allow with synthetic SYSTEM role.
-    if (session.isSystem) {
-      const ws = await prisma.workspace.findUnique({ where: { id: cookieId } });
-      if (ws) return { id: ws.id, name: ws.name, slug: ws.slug, role: 'SYSTEM' };
+    if (cookieId) {
+      const match = memberships.find((m) => m.workspace.id === cookieId);
+      if (match) return { id: match.workspace.id, name: match.workspace.name, slug: match.workspace.slug, role: match.role };
+      // SYSTEM bypass: cookie points to workspace user is not member of — allow with synthetic SYSTEM role.
+      if (session.isSystem) {
+        const ws = await prisma.workspace.findUnique({ where: { id: cookieId } });
+        if (ws) return { id: ws.id, name: ws.name, slug: ws.slug, role: 'SYSTEM' };
+      }
     }
-  }
-  if (memberships.length === 0) return null;
-  const preferred = memberships.find((m) => m.isDefault) || memberships[0];
-  return { id: preferred.workspace.id, name: preferred.workspace.name, slug: preferred.workspace.slug, role: preferred.role };
-}
+    if (memberships.length === 0) return null;
+    const preferred = memberships.find((m) => m.isDefault) || memberships[0];
+    return { id: preferred.workspace.id, name: preferred.workspace.name, slug: preferred.workspace.slug, role: preferred.role };
+  },
+);
 
 export function workspaceScope(ws: WorkspaceContext | null): { workspaceId?: number } {
   if (!ws) return {};

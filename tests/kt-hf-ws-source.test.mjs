@@ -232,10 +232,12 @@ for (const [rel, expected, fnNames] of FILE_TOTALS) {
   const src = readSrc('lib/auth.ts');
   const stripped = stripComments(src);
   // Regex nới rộng vì signature có Promise<{ ... }> chứa `{` nested.
-  // Cho phép tối đa 300 char giữa signature và return; thân hàm phải kết
+  // Cho phép tối đa 400 char giữa signature và return; thân hàm phải kết
   // thúc ngay sau `resolveEffectiveWorkspaceId(session)` (không có thêm logic).
+  // PERF-01α: chấp nhận cả `export async function` (form gốc) lẫn
+  // `export const getEffectiveRole = cache(async …)` (form wrap React cache()).
   assert(
-    /export\s+async\s+function\s+getEffectiveRole\b[\s\S]{0,300}?return\s+resolveEffectiveWorkspaceId\s*\(\s*session\s*\)\s*;?\s*\}/.test(stripped),
+    /export\s+(?:async\s+function\s+getEffectiveRole\b|const\s+getEffectiveRole\s*=\s*cache\s*\(\s*async\b)[\s\S]{0,400}?return\s+resolveEffectiveWorkspaceId\s*\(\s*session\s*\)\s*;?\s*[\}\)]/.test(stripped),
     '§b4 auth.ts getEffectiveRole là wrapper trực tiếp resolveEffectiveWorkspaceId(session)',
   );
   // ÂM: không còn readActiveWorkspaceId (bản chép nội bộ đã bị xoá)

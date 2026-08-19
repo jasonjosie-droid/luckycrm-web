@@ -39,6 +39,13 @@ export type NavSection = {
   label: string;
   items: NavItem[];
   adminOnly?: boolean;    // K11: SYSTEM + LEADER+ only (nhãn cờ giữ nguyên, ngưỡng = LEADER)
+  // PERF-01α · V2 (D161·L23·L26 · D163 vế 4 Dễ Điều Chuyển) · Cờ SECTION-level:
+  // `false` ⇒ MỌI `<Link>` sub-item của section render với `prefetch={false}`.
+  // Đặt ở section (không item) để: (a) thêm item mới vào section tự thừa hưởng;
+  // (b) dời item qua section khác ⇒ tự nhận `prefetch` của section đích (đúng
+  // bản chất: flag theo "menu bung nhiều item cùng lúc", không theo item cụ thể).
+  // `undefined` = Next default (prefetch=true) — 6 section cũ tương thích 100%.
+  prefetch?: boolean;
 };
 
 // 7 section · 43 item = 2+3+6+4+4+6+18. Đếm KHÔNG bao gồm Leaderboard (nested
@@ -52,7 +59,8 @@ export const SECTIONS: NavSection[] = [
     ],
   },
   {
-    key: 'operations', icon: 'business_chip', label: 'Operations',
+    // PERF-01α · V2 · MỘT DÒNG thay đổi (Jason L26 · section-level prefetch flag).
+    key: 'operations', icon: 'business_chip', label: 'Operations', prefetch: false,
     items: [
       { href: '/affiliate-offers', label: 'Affiliate Offers', icon: 'handshake' },
       { href: '/commission', label: 'Commissions', icon: 'receipt_long' },
