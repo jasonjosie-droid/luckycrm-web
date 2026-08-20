@@ -7,7 +7,7 @@
 // K7a-v2 mở rộng: parentValue toàn vẹn 2 bậc · cascade rename cha · soft-delete khi có tham chiếu.
 
 import { NextResponse } from 'next/server';
-import { requireSession, hasWsRole } from '@/lib/auth';
+import { checkApiRole } from '@/lib/auth';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { prisma } from '@/lib/db';
 import {
@@ -53,8 +53,9 @@ async function countReferences(kind: string, id: number, value: string):
 }
 
 export async function GET(req: Request) {
-  const session = await requireSession();
-  if (!(await hasWsRole(session, 'STAFF'))) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const guard = await checkApiRole('STAFF');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const url = new URL(req.url);
   const kind = needKind(url);
   if (!kind) return NextResponse.json({ ok: false, error: 'kind required (?kind=ACCOUNT_TYPE)' }, { status: 400 });
@@ -70,10 +71,9 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const session = await requireSession();
-  if (!(await hasWsRole(session, 'FOUNDER'))) {
-    return NextResponse.json({ ok: false, error: 'FOUNDER+ required (D89)' }, { status: 403 });
-  }
+  const guard = await checkApiRole('FOUNDER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const body = await req.json().catch(() => ({}));
   const kind = String(body?.kind ?? '').trim();
   const value = String(body?.value ?? '').trim();
@@ -123,10 +123,8 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  const session = await requireSession();
-  if (!(await hasWsRole(session, 'FOUNDER'))) {
-    return NextResponse.json({ ok: false, error: 'FOUNDER+ required (D89)' }, { status: 403 });
-  }
+  const guard = await checkApiRole('FOUNDER');
+  if (guard instanceof Response) return guard;
   const body = await req.json().catch(() => ({}));
   const id = Number(body?.id);
   if (!Number.isInteger(id) || id <= 0) return NextResponse.json({ ok: false, error: 'id required' }, { status: 400 });
@@ -250,10 +248,8 @@ export async function PATCH(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  const session = await requireSession();
-  if (!(await hasWsRole(session, 'FOUNDER'))) {
-    return NextResponse.json({ ok: false, error: 'FOUNDER+ required (D89)' }, { status: 403 });
-  }
+  const guard = await checkApiRole('FOUNDER');
+  if (guard instanceof Response) return guard;
   const url = new URL(req.url);
   const id = Number(url.searchParams.get('id'));
   if (!Number.isInteger(id) || id <= 0) return NextResponse.json({ ok: false, error: 'id required' }, { status: 400 });

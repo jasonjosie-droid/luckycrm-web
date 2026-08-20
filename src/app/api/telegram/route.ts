@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, hasWsRole } from '@/lib/auth';
+import { requireSession, checkApiRole } from '@/lib/auth';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { isTelegramKind, maskTelegramRow, encryptTelegramBotToken } from '@/lib/telegram';
@@ -27,8 +27,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const session = await requireSession();
-  if (!await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const guard = await checkApiRole('FOUNDER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const body = await req.json().catch(() => ({}));
   const { name, kind = 'DEFAULT', botToken, chatId, enabled } = body || {};
   if (!name || !botToken || !chatId) return NextResponse.json({ ok: false, error: 'missing' }, { status: 400 });

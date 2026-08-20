@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, hasWsRole } from '@/lib/auth';
+import { checkApiRole } from '@/lib/auth';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { tickCriterionForOffer } from '@/lib/offers/criteria';
@@ -33,10 +33,9 @@ const ALLOWED_FIELDS = new Set([
 type ApplyItem = { field: string; value: unknown };
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
-  if (!await hasWsRole(session, 'LEADER')) {
-    return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
-  }
+  const guard = await checkApiRole('LEADER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const { id } = await params;
   const offerId = Number(id);
   if (!Number.isFinite(offerId) || offerId <= 0) {

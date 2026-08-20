@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-19T22:38:18+07:00",
-  "gitSha": "b0b2a72",
+  "generatedAt": "2026-08-20T12:09:04+07:00",
+  "gitSha": "ce33c8d",
   "counts": {
     "pages": 75,
     "apiRoutes": 197,
@@ -466,7 +466,7 @@
     {
       "path": "/api/accounts/bulk",
       "file": "src/app/api/accounts/bulk/route.ts",
-      "hash": "8b8cf36a",
+      "hash": "90f036d9",
       "methods": [
         "POST"
       ]
@@ -511,7 +511,7 @@
     {
       "path": "/api/admin/taxonomy",
       "file": "src/app/api/admin/taxonomy/route.ts",
-      "hash": "8fba7ba4",
+      "hash": "ff8ac7eb",
       "methods": [
         "GET",
         "POST",
@@ -1468,7 +1468,7 @@
     {
       "path": "/api/offers",
       "file": "src/app/api/offers/route.ts",
-      "hash": "694ff286",
+      "hash": "67078c5b",
       "methods": [
         "GET",
         "POST"
@@ -1477,7 +1477,7 @@
     {
       "path": "/api/offers/[id]",
       "file": "src/app/api/offers/[id]/route.ts",
-      "hash": "22166e90",
+      "hash": "6db92da4",
       "methods": [
         "PATCH"
       ]
@@ -1485,7 +1485,7 @@
     {
       "path": "/api/offers/[id]/criteria",
       "file": "src/app/api/offers/[id]/criteria/route.ts",
-      "hash": "b81bc646",
+      "hash": "32c7fd21",
       "methods": [
         "GET",
         "POST",
@@ -1495,7 +1495,7 @@
     {
       "path": "/api/offers/[id]/enrich",
       "file": "src/app/api/offers/[id]/enrich/route.ts",
-      "hash": "5f25eacf",
+      "hash": "ff71a792",
       "methods": [
         "GET"
       ]
@@ -1503,7 +1503,7 @@
     {
       "path": "/api/offers/[id]/enrich-apply",
       "file": "src/app/api/offers/[id]/enrich-apply/route.ts",
-      "hash": "27462f2c",
+      "hash": "0998419b",
       "methods": [
         "POST"
       ]
@@ -1511,7 +1511,7 @@
     {
       "path": "/api/offers/[id]/reveal-password",
       "file": "src/app/api/offers/[id]/reveal-password/route.ts",
-      "hash": "fe1c8016",
+      "hash": "52a65210",
       "methods": [
         "POST"
       ]
@@ -1606,7 +1606,7 @@
     {
       "path": "/api/reports",
       "file": "src/app/api/reports/route.ts",
-      "hash": "9680c810",
+      "hash": "17f326ec",
       "methods": [
         "GET",
         "POST"
@@ -1615,7 +1615,7 @@
     {
       "path": "/api/reports/[id]",
       "file": "src/app/api/reports/[id]/route.ts",
-      "hash": "49bd2b6c",
+      "hash": "c2f44878",
       "methods": [
         "PUT",
         "DELETE"
@@ -1753,7 +1753,7 @@
     {
       "path": "/api/telegram",
       "file": "src/app/api/telegram/route.ts",
-      "hash": "4e8b4536",
+      "hash": "68e7f448",
       "methods": [
         "GET",
         "POST"
@@ -1762,7 +1762,7 @@
     {
       "path": "/api/telegram/[id]",
       "file": "src/app/api/telegram/[id]/route.ts",
-      "hash": "1d87a8b1",
+      "hash": "d700b0e3",
       "methods": [
         "PUT",
         "DELETE"
@@ -1814,7 +1814,7 @@
     {
       "path": "/api/treasury/assignments",
       "file": "src/app/api/treasury/assignments/route.ts",
-      "hash": "5c962375",
+      "hash": "c497dd0b",
       "methods": [
         "GET",
         "POST"
@@ -1823,7 +1823,7 @@
     {
       "path": "/api/treasury/cards",
       "file": "src/app/api/treasury/cards/route.ts",
-      "hash": "90858178",
+      "hash": "9161b905",
       "methods": [
         "GET",
         "POST"
@@ -1849,7 +1849,7 @@
     {
       "path": "/api/treasury/expense",
       "file": "src/app/api/treasury/expense/route.ts",
-      "hash": "78927c7a",
+      "hash": "93505f1a",
       "methods": [
         "GET",
         "POST"
@@ -2003,7 +2003,7 @@
     {
       "path": "/api/webhooks",
       "file": "src/app/api/webhooks/route.ts",
-      "hash": "0f9037c8",
+      "hash": "4450173a",
       "methods": [
         "GET",
         "POST"
@@ -2012,7 +2012,7 @@
     {
       "path": "/api/webhooks/[id]",
       "file": "src/app/api/webhooks/[id]/route.ts",
-      "hash": "50bf6087",
+      "hash": "50daabcd",
       "methods": [
         "GET",
         "PUT",
@@ -2022,7 +2022,7 @@
     {
       "path": "/api/webhooks/[id]/test",
       "file": "src/app/api/webhooks/[id]/test/route.ts",
-      "hash": "208cb548",
+      "hash": "7fef3ad2",
       "methods": [
         "POST"
       ]
@@ -14683,11 +14683,12 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@19",
-        "helper:scopeWorkspaceId@81"
+        "helper:checkApiRole@19",
+        "helper:scopeWorkspaceId@82"
       ],
       "inlineSignals": []
     },
@@ -14781,11 +14782,12 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@56",
-        "helper:scopeWorkspaceId@61"
+        "helper:checkApiRole@56",
+        "helper:scopeWorkspaceId@62"
       ],
       "inlineSignals": []
     },
@@ -16716,11 +16718,13 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
         "helper:scopeWorkspaceId@25",
-        "helper:requireSession@34"
+        "helper:requireSession@34",
+        "helper:checkApiRole@55"
       ],
       "inlineSignals": []
     },
@@ -16732,11 +16736,12 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@36",
-        "helper:scopeWorkspaceId@54"
+        "helper:checkApiRole@36",
+        "helper:scopeWorkspaceId@53"
       ],
       "inlineSignals": []
     },
@@ -16748,11 +16753,12 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@15",
-        "helper:scopeWorkspaceId@27"
+        "helper:checkApiRole@17",
+        "helper:scopeWorkspaceId@26"
       ],
       "inlineSignals": []
     },
@@ -16764,11 +16770,12 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@23",
-        "helper:scopeWorkspaceId@33"
+        "helper:checkApiRole@24",
+        "helper:scopeWorkspaceId@32"
       ],
       "inlineSignals": []
     },
@@ -16780,11 +16787,12 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@58",
-        "helper:scopeWorkspaceId@69"
+        "helper:checkApiRole@58",
+        "helper:scopeWorkspaceId@68"
       ],
       "inlineSignals": []
     },
@@ -16828,11 +16836,13 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
         "helper:requireSession@33",
-        "helper:scopeWorkspaceId@43"
+        "helper:scopeWorkspaceId@43",
+        "helper:checkApiRole@63"
       ],
       "inlineSignals": []
     },
@@ -16975,11 +16985,12 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
         "helper:scopeWorkspaceId@16",
-        "helper:requireSession@22"
+        "helper:checkApiRole@22"
       ],
       "inlineSignals": []
     },
@@ -17039,11 +17050,13 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
         "helper:requireSession@15",
-        "helper:scopeWorkspaceId@16"
+        "helper:scopeWorkspaceId@16",
+        "helper:checkApiRole@25"
       ],
       "inlineSignals": []
     },
@@ -17287,11 +17300,12 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
         "helper:scopeWorkspaceId@17",
-        "helper:requireSession@23"
+        "helper:checkApiRole@23"
       ],
       "inlineSignals": []
     },
@@ -17319,11 +17333,13 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
         "helper:requireSession@14",
-        "helper:scopeWorkspaceId@20"
+        "helper:scopeWorkspaceId@20",
+        "helper:checkApiRole@30"
       ],
       "inlineSignals": []
     },
@@ -17435,11 +17451,13 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
         "helper:requireSession@12",
-        "helper:scopeWorkspaceId@18"
+        "helper:scopeWorkspaceId@18",
+        "helper:checkApiRole@28"
       ],
       "inlineSignals": []
     },
@@ -17451,11 +17469,13 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
         "helper:requireSession@11",
-        "helper:scopeWorkspaceId@17"
+        "helper:scopeWorkspaceId@17",
+        "helper:checkApiRole@27"
       ],
       "inlineSignals": []
     },
@@ -17512,11 +17532,13 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
         "helper:requireSession@14",
-        "helper:scopeWorkspaceId@20"
+        "helper:scopeWorkspaceId@20",
+        "helper:checkApiRole@30"
       ],
       "inlineSignals": []
     },
@@ -17774,11 +17796,12 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@12",
-        "helper:scopeWorkspaceId@17"
+        "helper:checkApiRole@12",
+        "helper:scopeWorkspaceId@18"
       ],
       "inlineSignals": []
     },
@@ -17790,11 +17813,12 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
         "helper:scopeWorkspaceId@12",
-        "helper:requireSession@18"
+        "helper:checkApiRole@18"
       ],
       "inlineSignals": []
     },
@@ -17806,11 +17830,12 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@14",
-        "helper:scopeWorkspaceId@16"
+        "helper:checkApiRole@14",
+        "helper:scopeWorkspaceId@17"
       ],
       "inlineSignals": []
     },

@@ -13,7 +13,7 @@
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, hasWsRole } from '@/lib/auth';
+import { requireSession, checkApiRole } from '@/lib/auth';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { tickCriterionForOffer, untickCriterionForOffer } from '@/lib/offers/criteria';
@@ -52,10 +52,9 @@ async function toggle(
   params: Promise<{ id: string }>,
   mode: 'add' | 'remove',
 ) {
-  const session = await requireSession();
-  if (!await hasWsRole(session, 'LEADER')) {
-    return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
-  }
+  const guard = await checkApiRole('LEADER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const { id } = await params;
   const offerId = Number(id);
   if (!Number.isFinite(offerId) || offerId <= 0) {

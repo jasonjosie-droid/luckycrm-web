@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, hasWsRole, type Session } from '@/lib/auth';
+import { checkApiRole, type Session } from '@/lib/auth';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { AVAILABLE_EVENTS, maskWebhookRow } from '@/lib/webhooks';
@@ -15,8 +15,9 @@ async function findVisible(session: Session, id: number) {
 }
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
-  if (!await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const guard = await checkApiRole('FOUNDER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const { id } = await params;
   const wid = Number(id);
   const webhook = await findVisible(session, wid);
@@ -27,8 +28,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 }
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
-  if (!await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const guard = await checkApiRole('FOUNDER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const { id } = await params;
   const wid = Number(id);
   const existing = await findVisible(session, wid);
@@ -45,8 +47,9 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
-  if (!await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const guard = await checkApiRole('FOUNDER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const { id } = await params;
   const wid = Number(id);
   const existing = await findVisible(session, wid);

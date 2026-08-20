@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireSession, hasWsRole } from '@/lib/auth';
+import { checkApiRole } from '@/lib/auth';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { prisma } from '@/lib/db';
 import { suggestEnrichment } from '@/lib/offers/enrich';
@@ -12,12 +12,11 @@ export const dynamic = 'force-dynamic';
 // list field muốn chấp nhận. MANUAL-WINS gate lặp lại server-side ở apply.
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
   // Chỉ LEADER+ thấy suggestion (RBAC-3 default) — STAFF không apply được nên
   // xem cũng vô nghĩa.
-  if (!await hasWsRole(session, 'LEADER')) {
-    return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
-  }
+  const guard = await checkApiRole('LEADER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const { id } = await params;
   const offerId = Number(id);
   if (!Number.isFinite(offerId) || offerId <= 0) {

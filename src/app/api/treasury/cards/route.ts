@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireSession, hasWsRole } from '@/lib/auth';
+import { requireSession, checkApiRole } from '@/lib/auth';
 import { requireTreasuryRead } from '@/lib/rbac-gate';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { cardRepo } from '@/lib/treasury';
@@ -23,11 +23,10 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const session = await requireSession();
   // Restrict card creation to FOUNDER+ (sensitive data).
-  if (!await hasWsRole(session, 'FOUNDER')) {
-    return NextResponse.json({ ok: false, error: 'forbidden — need FOUNDER role' }, { status: 403 });
-  }
+  const guard = await checkApiRole('FOUNDER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const body = await req.json().catch(() => ({}));
   if (!body?.label) {
     return NextResponse.json({ ok: false, error: 'label required' }, { status: 400 });

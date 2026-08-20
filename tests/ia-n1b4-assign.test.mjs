@@ -228,10 +228,10 @@ assert(
   /import\s+\{[^}]*\bvisibleEmployeesFilter\b[^}]*\}\s+from\s+['"]@\/lib\/access['"]/.test(routeSrc),
   '(f-1) route vẫn IMPORT visibleEmployeesFilter (backend không đổi)',
 );
-// (f-2) Vẫn hasWsRole(session, 'LEADER') gate.
+// (f-2) Vẫn gate LEADER (K14z-γ-1 20/08: migrated hasWsRole→checkApiRole, semantic tương đương).
 assert(
-  /hasWsRole\s*\(\s*session\s*,\s*['"]LEADER['"]\s*\)/.test(routeSrc),
-  '(f-2) route vẫn gate hasWsRole(session, "LEADER") (RBAC-3 default)',
+  /(hasWsRole\s*\(\s*session\s*,\s*['"]LEADER['"]\s*\)|checkApiRole\(['"]LEADER['"]\))/.test(routeSrc),
+  '(f-2) route vẫn gate LEADER (hasWsRole hoặc checkApiRole · RBAC-3 default)',
 );
 // (f-3) Vẫn có nhánh raw === null → data.assignedEmployeeId = null.
 assert(

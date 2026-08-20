@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, hasWsRole } from '@/lib/auth';
+import { checkApiRole } from '@/lib/auth';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { deliverTestWebhook } from '@/lib/webhooks';
@@ -9,8 +9,9 @@ export const runtime = 'nodejs';
 export const maxDuration = 30;
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
-  if (!await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const guard = await checkApiRole('FOUNDER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const { id } = await params;
   const wid = Number(id);
   // audit-batch-2 B2.a: verify webhook thuộc caller's workspace.

@@ -156,7 +156,8 @@ if (cFail === 0) okLog(`(c) POST + code-check dùng chung 1 hàm thuần · 0 n�
 // ── (d) Gate LEADER+ ở cả 2 route ─────────────────────────────────────────────
 let dFail = 0;
 // POST route: đã có sẵn (KT/K1 D64). Kiểm giữ nguyên.
-if (!/hasWsRole\(session,\s*['"]LEADER['"]\)/.test(postRoute)) {
+// K14z-γ-1 (20/08): migrated hasWsRole→checkApiRole (semantic tương đương).
+if (!/(hasWsRole\(session,\s*['"]LEADER['"]\)|checkApiRole\(['"]LEADER['"]\))/.test(postRoute)) {
   badLog('(d) POST /api/offers mất gate LEADER+ (đọc source thật)');
   dFail++;
 }

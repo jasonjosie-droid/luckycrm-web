@@ -218,7 +218,8 @@ const suggestMjs = READ('src/lib/offers/suggest-offer-name.mjs');
     badLog('(d) new/page.tsx mất gate LEADER+ (khớp POST · V5 quyền bulk)');
     dFail++;
   }
-  if (!/hasWsRole\(session,\s*['"]LEADER['"]\)/.test(postRoute)) {
+  // K14z-γ-1 (20/08): postRoute migrated hasWsRole→checkApiRole (semantic tương đương).
+  if (!/(hasWsRole\(session,\s*['"]LEADER['"]\)|checkApiRole\(['"]LEADER['"]\))/.test(postRoute)) {
     badLog('(d) POST /api/offers mất gate LEADER+');
     dFail++;
   }

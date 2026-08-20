@@ -176,10 +176,11 @@ if (cipherHits === 0) {
   badLog(`(e3) crypto scattered ở ${cipherHits} file mới: ${cipherFiles.join(', ')}`);
 }
 // (e4) Reveal route gate FOUNDER+, không gate LEADER
+// K14z-γ-1 (20/08): migrated hasWsRole→checkApiRole (semantic tương đương · D51 giữ nguyên).
 const revealRoute = READ('src/app/api/offers/[id]/reveal-password/route.ts');
-if (!/hasWsRole\s*\(\s*session\s*,\s*['"]FOUNDER['"]\s*\)/.test(revealRoute)) {
-  badLog(`(e4) reveal-password/route.ts phải gate hasWsRole(session, 'FOUNDER') — D51`);
-} else if (/hasWsRole\s*\(\s*session\s*,\s*['"]LEADER['"]\s*\)/.test(revealRoute)) {
+if (!/(hasWsRole\s*\(\s*session\s*,\s*['"]FOUNDER['"]\s*\)|checkApiRole\(['"]FOUNDER['"]\))/.test(revealRoute)) {
+  badLog(`(e4) reveal-password/route.ts phải gate FOUNDER (hasWsRole hoặc checkApiRole) — D51`);
+} else if (/(hasWsRole\s*\(\s*session\s*,\s*['"]LEADER['"]\s*\)|checkApiRole\(['"]LEADER['"]\))/.test(revealRoute)) {
   badLog(`(e4) reveal-password/route.ts KHÔNG được gate LEADER — bản rõ chỉ FOUNDER+ (D51)`);
 } else {
   okLog(`(e4) reveal-password gate FOUNDER+ (D51 · bản rõ không rời server cho vai <FOUNDER)`);

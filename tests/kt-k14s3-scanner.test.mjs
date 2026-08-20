@@ -446,7 +446,7 @@ assert.ok(a0.totalLoad.total >= 3333,
     .reduce((acc, g) => { for (const k of g.locks || []) acc[k] = (acc[k] || 0) + 1; return acc; }, {});
   assert.equal(apiLocks.authn || 0, 175, `[NEO-M6] api-only authn=175 (K14z-α+β baseline); got ${apiLocks.authn}`);
   assert.equal(apiLocks.ws || 0, 50, `[NEO-M6] api-only ws=50 (K14z-α+β baseline); got ${apiLocks.ws}`);
-  assert.equal(apiLocks.role || 0, 91, `[NEO-M6] api-only role=91 (K14z-α 66 +K14z-β 25); got ${apiLocks.role}`);
+  assert.equal(apiLocks.role || 0, 109, `[NEO-M6] api-only role=109 (K14z-α 66 +K14z-β 25 +K14z-γ-1 18); got ${apiLocks.role}`);
   assert.equal(apiLocks.ent || 0, 21, `[NEO-M6] api-only ent=21 (K14z-α baseline giữ); got ${apiLocks.ent}`);
 }
 // duplicates: 336 → 109 (K14z-α V2 · D156c · skip tests/ khỏi findDuplicateSymbols).
