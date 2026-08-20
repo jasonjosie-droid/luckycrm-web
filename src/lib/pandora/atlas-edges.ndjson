@@ -92,6 +92,8 @@
 {"from":"/treasury/reconciliation","fromType":"page","to":"Currency","toType":"model","kind":"db"}
 {"from":"/treasury/reconciliation","fromType":"page","to":"CustodyBalanceSnapshot","toType":"model","kind":"db"}
 {"from":"/treasury/reconciliation","fromType":"page","to":"GoogleAdsAccount","toType":"model","kind":"db"}
+{"from":"/treasury/reconciliation","fromType":"page","to":"TreasuryAccount","toType":"model","kind":"db"}
+{"from":"/treasury/reconciliation","fromType":"page","to":"TreasuryTransfer","toType":"model","kind":"db"}
 {"from":"/users","fromType":"page","to":"Employee","toType":"model","kind":"db"}
 {"from":"/users","fromType":"page","to":"User","toType":"model","kind":"db"}
 {"from":"/webhooks","fromType":"page","to":"Webhook","toType":"model","kind":"db"}
@@ -383,7 +385,9 @@
 {"from":"/treasury/fund","fromType":"page","to":"/api/treasury/fund","toType":"api","kind":"http"}
 {"from":"/treasury/fund","fromType":"page","to":"/api/treasury/profit-split","toType":"api","kind":"http"}
 {"from":"/treasury/fund","fromType":"page","to":"/api/treasury/topup","toType":"api","kind":"http"}
+{"from":"/treasury/reconciliation","fromType":"page","to":"/api/treasury/accounts","toType":"api","kind":"http"}
 {"from":"/treasury/reconciliation","fromType":"page","to":"/api/treasury/custody","toType":"api","kind":"http"}
+{"from":"/treasury/reconciliation","fromType":"page","to":"/api/treasury/transfers","toType":"api","kind":"http"}
 {"from":"/verify","fromType":"page","to":"/api/auth/resend-otp","toType":"api","kind":"http"}
 {"from":"/verify","fromType":"page","to":"/api/auth/verify-otp","toType":"api","kind":"http"}
 {"from":"/webhooks","fromType":"page","to":"/api/webhooks","toType":"api","kind":"http"}
@@ -789,6 +793,7 @@
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/ws-scope.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/reconciliation","fromType":"page","to":"/expenses","toType":"page","kind":"import"}
 {"from":"/treasury/reconciliation","fromType":"page","to":"/treasury/reconciliation","toType":"page","kind":"import"}
+{"from":"/treasury/reconciliation","fromType":"page","to":"/treasury/reconciliation","toType":"page","kind":"import","typeOnly":true}
 {"from":"/treasury/reconciliation","fromType":"page","to":"src/components/charts/WaterfallBlock.tsx","toType":"component","kind":"import"}
 {"from":"/treasury/reconciliation","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/treasury/reconciliation","fromType":"page","to":"src/components/treasury/ledger/LedgerRowInput.tsx","toType":"component","kind":"import"}

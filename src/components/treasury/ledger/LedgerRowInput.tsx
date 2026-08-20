@@ -100,3 +100,47 @@ export function useFirstInputFocus() {
   const ref = useRef<HTMLInputElement | HTMLSelectElement | null>(null);
   return ref;
 }
+
+/**
+ * K9b · V6 · Cell ghi chú + cell hành động (Lưu/Huỷ) cho add-row của các
+ * ledger dùng LedgerRowInputTr. Trước đây inline ở CustodyLedger + 2 ledger
+ * K9b ⇒ 5 block dupes (K14s2 baseline). Nhà chung: cùng shape 2 <td>, tránh
+ * bump baseline vô ích.
+ */
+type NoteAndActionsProps = {
+  note: string;
+  onNoteChange: (v: string) => void;
+  onSubmit: () => void;
+  onCancel: () => void;
+  busy: boolean;
+  notePlaceholder?: string;
+};
+
+export function LedgerNoteAndActionsCells({
+  note, onNoteChange, onSubmit, onCancel, busy, notePlaceholder = 'Ghi chú (tuỳ chọn)',
+}: NoteAndActionsProps) {
+  return (
+    <>
+      <td>
+        <input
+          type="text"
+          value={note}
+          onChange={(e) => onNoteChange(e.target.value)}
+          className="lp-input w-full"
+          placeholder={notePlaceholder}
+          disabled={busy}
+        />
+      </td>
+      <td>
+        <div className="th-ledger-actions">
+          <button type="button" className="th-btn-mini th-btn-primary" onClick={onSubmit} disabled={busy}>
+            {busy ? '…' : 'Lưu (Enter)'}
+          </button>
+          <button type="button" className="th-btn-mini" onClick={onCancel} disabled={busy}>
+            Huỷ (Esc)
+          </button>
+        </div>
+      </td>
+    </>
+  );
+}

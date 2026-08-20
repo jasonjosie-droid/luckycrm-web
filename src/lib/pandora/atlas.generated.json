@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-08-20T15:37:29+07:00",
-  "gitSha": "dc4d2d8",
+  "generatedAt": "2026-08-20T16:31:24+07:00",
+  "gitSha": "b2a7bf4",
   "counts": {
     "pages": 75,
-    "apiRoutes": 197,
-    "models": 91,
+    "apiRoutes": 201,
+    "models": 93,
     "libs": 190,
     "navItems": 44,
     "lppFiles": 111,
@@ -13,20 +13,20 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 1,
-    "drift": 279,
-    "edges": 1191,
-    "gates": 278,
+    "drift": 283,
+    "edges": 1196,
+    "gates": 282,
     "unmappedSources": 0,
     "duplicateSymbols": 109,
     "duplicateBlocks": 61,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3088,
-    "totalLoadGate": 357,
-    "totalLoadTotal": 3445,
+    "totalLoadEdge": 3099,
+    "totalLoadGate": 361,
+    "totalLoadTotal": 3460,
     "playbookBasenameConflict": 0,
-    "found": 499,
-    "scanned": 499,
+    "found": 503,
+    "scanned": 503,
     "unreadable": 0
   },
   "pages": [
@@ -383,7 +383,7 @@
     {
       "href": "/treasury/reconciliation",
       "file": "src/app/(dash)/treasury/reconciliation/page.tsx",
-      "hash": "79ee4dcf"
+      "hash": "2bce4100"
     },
     {
       "href": "/users",
@@ -1812,6 +1812,24 @@
       ]
     },
     {
+      "path": "/api/treasury/accounts",
+      "file": "src/app/api/treasury/accounts/route.ts",
+      "hash": "662e48a4",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/treasury/accounts/[id]",
+      "file": "src/app/api/treasury/accounts/[id]/route.ts",
+      "hash": "3761050f",
+      "methods": [
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
       "path": "/api/treasury/assignments",
       "file": "src/app/api/treasury/assignments/route.ts",
       "hash": "c497dd0b",
@@ -1913,6 +1931,24 @@
       "methods": [
         "GET",
         "POST"
+      ]
+    },
+    {
+      "path": "/api/treasury/transfers",
+      "file": "src/app/api/treasury/transfers/route.ts",
+      "hash": "f3a62fc9",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/treasury/transfers/[id]",
+      "file": "src/app/api/treasury/transfers/[id]/route.ts",
+      "hash": "4263120d",
+      "methods": [
+        "PATCH",
+        "DELETE"
       ]
     },
     {
@@ -2078,457 +2114,467 @@
     {
       "name": "AccountDevice",
       "fields": 12,
-      "line": 2252
+      "line": 2314
     },
     {
       "name": "AccountStatementPeriod",
       "fields": 24,
-      "line": 616
+      "line": 618
     },
     {
       "name": "AdCreative",
       "fields": 15,
-      "line": 1912
+      "line": 1974
     },
     {
       "name": "AdGroupEntity",
       "fields": 13,
-      "line": 2115
+      "line": 2177
     },
     {
       "name": "AdInventoryItem",
       "fields": 14,
-      "line": 2155
+      "line": 2217
     },
     {
       "name": "AdsScanSession",
       "fields": 16,
-      "line": 2048
+      "line": 2110
     },
     {
       "name": "AffiliateOffer",
       "fields": 50,
-      "line": 1231
+      "line": 1233
     },
     {
       "name": "AffiliateOfferCriterion",
       "fields": 6,
-      "line": 1327
+      "line": 1329
     },
     {
       "name": "AffiliateProgram",
       "fields": 24,
-      "line": 1843
+      "line": 1905
     },
     {
       "name": "AiInsight",
       "fields": 15,
-      "line": 1074
+      "line": 1076
     },
     {
       "name": "AiKey",
       "fields": 13,
-      "line": 1472
+      "line": 1474
     },
     {
       "name": "AiKeyGrant",
       "fields": 10,
-      "line": 1491
+      "line": 1493
     },
     {
       "name": "AiKeyUsage",
       "fields": 12,
-      "line": 1509
+      "line": 1511
     },
     {
       "name": "Alert",
       "fields": 17,
-      "line": 670
+      "line": 672
     },
     {
       "name": "AnomalyBaseline",
       "fields": 11,
-      "line": 1002
+      "line": 1004
     },
     {
       "name": "AnomalyDetection",
       "fields": 14,
-      "line": 1034
+      "line": 1036
     },
     {
       "name": "ApiKey",
       "fields": 13,
-      "line": 862
+      "line": 864
     },
     {
       "name": "AssetItem",
       "fields": 12,
-      "line": 2175
+      "line": 2237
     },
     {
       "name": "AttendanceRecord",
       "fields": 11,
-      "line": 779
+      "line": 781
     },
     {
       "name": "AudienceItem",
       "fields": 13,
-      "line": 2193
+      "line": 2255
     },
     {
       "name": "AuditLog",
       "fields": 9,
-      "line": 1096
+      "line": 1098
     },
     {
       "name": "Badge",
       "fields": 10,
-      "line": 822
+      "line": 824
     },
     {
       "name": "BillingSnapshot",
       "fields": 20,
-      "line": 566
+      "line": 568
     },
     {
       "name": "Campaign",
       "fields": 29,
-      "line": 503
+      "line": 505
     },
     {
       "name": "CampaignBatchJob",
       "fields": 13,
-      "line": 2085
+      "line": 2147
     },
     {
       "name": "CampaignDailyMetric",
       "fields": 13,
-      "line": 547
+      "line": 549
     },
     {
       "name": "CampaignOfferMap",
       "fields": 9,
-      "line": 1406
+      "line": 1408
     },
     {
       "name": "CampaignTopup",
       "fields": 21,
-      "line": 1670
+      "line": 1732
     },
     {
       "name": "CardAssignment",
       "fields": 8,
-      "line": 1766
+      "line": 1828
     },
     {
       "name": "CommissionEntry",
       "fields": 25,
-      "line": 1349
+      "line": 1351
     },
     {
       "name": "CrawlerToken",
       "fields": 8,
-      "line": 2000
+      "line": 2062
     },
     {
       "name": "CrawlJob",
       "fields": 14,
-      "line": 1876
+      "line": 1938
     },
     {
       "name": "CrawlSchedule",
       "fields": 10,
-      "line": 1952
+      "line": 2014
     },
     {
       "name": "CrawlSnapshot",
       "fields": 7,
-      "line": 1897
+      "line": 1959
     },
     {
       "name": "Currency",
       "fields": 11,
-      "line": 1729
+      "line": 1791
     },
     {
       "name": "CustodyBalanceSnapshot",
       "fields": 12,
-      "line": 1609
+      "line": 1611
     },
     {
       "name": "DailyRollup",
       "fields": 16,
-      "line": 1420
+      "line": 1422
     },
     {
       "name": "DailyRollupByOffer",
       "fields": 13,
-      "line": 1442
+      "line": 1444
     },
     {
       "name": "Department",
       "fields": 12,
-      "line": 214
+      "line": 216
     },
     {
       "name": "DeviceCommand",
       "fields": 11,
-      "line": 985
+      "line": 987
     },
     {
       "name": "DunsRecord",
       "fields": 8,
-      "line": 1984
+      "line": 2046
     },
     {
       "name": "EmailOtp",
       "fields": 8,
-      "line": 146
+      "line": 148
     },
     {
       "name": "Employee",
       "fields": 32,
-      "line": 237
+      "line": 239
     },
     {
       "name": "EmployeeBadge",
       "fields": 8,
-      "line": 835
+      "line": 837
     },
     {
       "name": "Expense",
       "fields": 19,
-      "line": 1627
+      "line": 1689
     },
     {
       "name": "ExtensionDevice",
       "fields": 10,
-      "line": 691
+      "line": 693
     },
     {
       "name": "FeatureGrant",
       "fields": 6,
-      "line": 55
+      "line": 57
     },
     {
       "name": "FounderPowerGrant",
       "fields": 6,
-      "line": 71
+      "line": 73
     },
     {
       "name": "FundContribution",
       "fields": 12,
-      "line": 1540
+      "line": 1542
     },
     {
       "name": "GmailAccountAccess",
       "fields": 12,
-      "line": 1212
+      "line": 1214
     },
     {
       "name": "Goal",
       "fields": 10,
-      "line": 763
+      "line": 765
     },
     {
       "name": "GoogleAdsAccount",
       "fields": 117,
-      "line": 314
+      "line": 316
     },
     {
       "name": "GpmProfile",
       "fields": 15,
-      "line": 1149
+      "line": 1151
     },
     {
       "name": "GpmProfileAccountLink",
       "fields": 11,
-      "line": 1170
+      "line": 1172
     },
     {
       "name": "GpmProfileGmailLink",
       "fields": 10,
-      "line": 1196
+      "line": 1198
     },
     {
       "name": "Invite",
       "fields": 14,
-      "line": 161
+      "line": 163
     },
     {
       "name": "KeywordEntity",
       "fields": 14,
-      "line": 2134
+      "line": 2196
     },
     {
       "name": "LocationTarget",
       "fields": 13,
-      "line": 2212
+      "line": 2274
     },
     {
       "name": "LoginAttempt",
       "fields": 7,
-      "line": 972
+      "line": 974
     },
     {
       "name": "LoginEmail",
       "fields": 16,
-      "line": 295
+      "line": 297
     },
     {
       "name": "LppToken",
       "fields": 13,
-      "line": 195
+      "line": 197
     },
     {
       "name": "MailResource",
       "fields": 17,
-      "line": 1784
+      "line": 1846
     },
     {
       "name": "MailResourceAssignment",
       "fields": 11,
-      "line": 1815
+      "line": 1877
     },
     {
       "name": "Membership",
       "fields": 12,
-      "line": 83
+      "line": 85
     },
     {
       "name": "Notification",
       "fields": 13,
-      "line": 1055
+      "line": 1057
     },
     {
       "name": "PandoraDraft",
       "fields": 7,
-      "line": 2297
+      "line": 2359
     },
     {
       "name": "PandoraSealed",
       "fields": 8,
-      "line": 2309
+      "line": 2371
     },
     {
       "name": "PaymentMethodEntity",
       "fields": 16,
-      "line": 2270
+      "line": 2332
     },
     {
       "name": "Payroll",
       "fields": 19,
-      "line": 796
+      "line": 798
     },
     {
       "name": "PolicyIssue",
       "fields": 15,
-      "line": 2231
+      "line": 2293
     },
     {
       "name": "PrepaidCard",
       "fields": 16,
-      "line": 1744
+      "line": 1806
     },
     {
       "name": "ProfitSplit",
       "fields": 9,
-      "line": 1567
+      "line": 1569
     },
     {
       "name": "ProxyPool",
       "fields": 10,
-      "line": 1936
+      "line": 1998
     },
     {
       "name": "ReportRun",
       "fields": 12,
-      "line": 955
+      "line": 957
     },
     {
       "name": "ScheduledReport",
       "fields": 17,
-      "line": 929
+      "line": 931
     },
     {
       "name": "SearchHistory",
       "fields": 6,
-      "line": 1023
+      "line": 1025
     },
     {
       "name": "SpyAdvertiser",
       "fields": 9,
-      "line": 2031
+      "line": 2093
     },
     {
       "name": "SpyDomain",
       "fields": 8,
-      "line": 2015
+      "line": 2077
     },
     {
       "name": "SyncLog",
       "fields": 10,
-      "line": 1132
+      "line": 1134
     },
     {
       "name": "SystemAuditLog",
       "fields": 9,
-      "line": 1116
+      "line": 1118
     },
     {
       "name": "Task",
       "fields": 14,
-      "line": 742
+      "line": 744
     },
     {
       "name": "Taxonomy",
       "fields": 11,
-      "line": 1705
+      "line": 1767
     },
     {
       "name": "TelegramConfig",
       "fields": 11,
-      "line": 710
+      "line": 712
     },
     {
       "name": "TelegramMessageLog",
       "fields": 6,
-      "line": 733
+      "line": 735
     },
     {
       "name": "TrafficBatch",
       "fields": 6,
-      "line": 2073
+      "line": 2135
     },
     {
       "name": "TrafficSnapshot",
       "fields": 11,
-      "line": 1966
+      "line": 2028
+    },
+    {
+      "name": "TreasuryAccount",
+      "fields": 11,
+      "line": 1637
+    },
+    {
+      "name": "TreasuryTransfer",
+      "fields": 17,
+      "line": 1665
     },
     {
       "name": "User",
       "fields": 29,
-      "line": 105
+      "line": 107
     },
     {
       "name": "Webhook",
       "fields": 17,
-      "line": 884
+      "line": 886
     },
     {
       "name": "WebhookDelivery",
       "fields": 11,
-      "line": 913
+      "line": 915
     },
     {
       "name": "Workspace",
-      "fields": 24,
+      "fields": 26,
       "line": 17
     },
     {
       "name": "XpLog",
       "fields": 8,
-      "line": 849
+      "line": 851
     }
   ],
   "navItems": [
@@ -6009,6 +6055,18 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/api/treasury/accounts",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/treasury/accounts/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/api/treasury/assignments",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
@@ -6076,6 +6134,18 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/treasury/topup",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/treasury/transfers",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/treasury/transfers/[id]",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -6891,6 +6961,20 @@
       "from": "/treasury/reconciliation",
       "fromType": "page",
       "to": "GoogleAdsAccount",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "/treasury/reconciliation",
+      "fromType": "page",
+      "to": "TreasuryAccount",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "/treasury/reconciliation",
+      "fromType": "page",
+      "to": "TreasuryTransfer",
       "toType": "model",
       "kind": "db"
     },
@@ -8948,7 +9032,21 @@
     {
       "from": "/treasury/reconciliation",
       "fromType": "page",
+      "to": "/api/treasury/accounts",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
+      "from": "/treasury/reconciliation",
+      "fromType": "page",
       "to": "/api/treasury/custody",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
+      "from": "/treasury/reconciliation",
+      "fromType": "page",
+      "to": "/api/treasury/transfers",
       "toType": "api",
       "kind": "http"
     },
@@ -11802,6 +11900,14 @@
       "to": "/treasury/reconciliation",
       "toType": "page",
       "kind": "import"
+    },
+    {
+      "from": "/treasury/reconciliation",
+      "fromType": "page",
+      "to": "/treasury/reconciliation",
+      "toType": "page",
+      "kind": "import",
+      "typeOnly": true
     },
     {
       "from": "/treasury/reconciliation",
@@ -17528,6 +17634,38 @@
       ]
     },
     {
+      "node": "/api/treasury/accounts/[id]",
+      "nodeType": "api",
+      "file": "src/app/api/treasury/accounts/[id]/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn",
+        "role"
+      ],
+      "evidence": [
+        "helper:checkApiRole@3"
+      ],
+      "inlineSignals": []
+    },
+    {
+      "node": "/api/treasury/accounts",
+      "nodeType": "api",
+      "file": "src/app/api/treasury/accounts/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn",
+        "role",
+        "ws"
+      ],
+      "evidence": [
+        "helper:checkApiRole@3",
+        "helper:scopeWorkspaceId@24"
+      ],
+      "inlineSignals": []
+    },
+    {
       "node": "/api/treasury/assignments",
       "nodeType": "api",
       "file": "src/app/api/treasury/assignments/route.ts",
@@ -17715,6 +17853,38 @@
       "evidence": [
         "helper:requireSession@30",
         "helper:scopeWorkspaceId@35"
+      ],
+      "inlineSignals": []
+    },
+    {
+      "node": "/api/treasury/transfers/[id]",
+      "nodeType": "api",
+      "file": "src/app/api/treasury/transfers/[id]/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn",
+        "role"
+      ],
+      "evidence": [
+        "helper:checkApiRole@3"
+      ],
+      "inlineSignals": []
+    },
+    {
+      "node": "/api/treasury/transfers",
+      "nodeType": "api",
+      "file": "src/app/api/treasury/transfers/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn",
+        "role",
+        "ws"
+      ],
+      "evidence": [
+        "helper:checkApiRole@3",
+        "helper:scopeWorkspaceId@32"
       ],
       "inlineSignals": []
     },
@@ -19209,8 +19379,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@79",
-        "helper:scopeWorkspaceId@107"
+        "helper:requireSession@80",
+        "helper:scopeWorkspaceId@108"
       ],
       "inlineSignals": []
     },
@@ -20500,6 +20670,18 @@
     },
     {
       "file": "src/app/(dash)/treasury/reconciliation/_client/CustodyLedger.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/treasury/reconciliation",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/treasury/reconciliation/_client/TreasuryAccountLedger.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/treasury/reconciliation",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/treasury/reconciliation/_client/TreasuryTransferLedger.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/treasury/reconciliation",
       "nodeType": "page"
@@ -22077,6 +22259,18 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/treasury/compute-fx-diff.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/treasury/compute-fx-diff.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/treasury/compute-fx-diff.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/treasury/compute-fx-diff.mjs",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/treasury/custody-reconciliation.d.mts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/treasury/custody-reconciliation.d.mts",
@@ -22655,7 +22849,7 @@
           },
           {
             "file": "src/app/(dash)/treasury/reconciliation/page.tsx",
-            "line": 52
+            "line": 53
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23623,7 +23817,7 @@
           },
           {
             "file": "src/app/(dash)/treasury/reconciliation/page.tsx",
-            "line": 63
+            "line": 64
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25913,9 +26107,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3088,
-    "gate": 357,
-    "total": 3445
+    "edge": 3099,
+    "gate": 361,
+    "total": 3460
   },
   "playbookBasenameConflict": []
 }

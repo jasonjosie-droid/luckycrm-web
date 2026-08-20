@@ -20,6 +20,8 @@ import DateRangePicker from '@/app/(dash)/expenses/_client/DateRangePicker';
 // reconciliation` KHÔNG còn phụ thuộc `analytics-hub/net-profit/_components/`.
 import { WaterfallBlock, type Step } from '@/components/charts/WaterfallBlock';
 import CustodyLedger, { type CustodyRow } from './_client/CustodyLedger';
+import TreasuryAccountLedger, { type TreasuryAccountRow } from './_client/TreasuryAccountLedger';
+import TreasuryTransferLedger, { type TreasuryTransferRow } from './_client/TreasuryTransferLedger';
 
 type Reconciliation = {
   outflowVnd: number | null;
@@ -74,6 +76,10 @@ type Props = {
   topupsInPeriod: Topup[];
   custodySnapshots: CustodyRow[];
   writeWorkspaceId: number | null;
+  // K9b · V6 · 2 tab mới — TreasuryAccount + TreasuryTransfer.
+  treasuryAccounts: TreasuryAccountRow[];
+  treasuryTransfers: TreasuryTransferRow[];
+  gFxDiffPerHop?: Array<{ fromCurrency: string; toCurrency: string; contribVnd: number | null; reason: string }>;
 };
 
 const fmtVndCompact = (v: number): string => {
@@ -117,8 +123,14 @@ export default function ReconciliationWorkspace({
   topupsInPeriod,
   custodySnapshots,
   writeWorkspaceId,
+  treasuryAccounts,
+  treasuryTransfers,
+  gFxDiffPerHop,
 }: Props) {
   const [snapshots, setSnapshots] = useState<CustodyRow[]>(custodySnapshots);
+  const [accounts, setAccounts] = useState<TreasuryAccountRow[]>(treasuryAccounts);
+  const [transfers, setTransfers] = useState<TreasuryTransferRow[]>(treasuryTransfers);
+  const [k9bTab, setK9bTab] = useState<'accounts' | 'transfers'>('accounts');
   const rec = reconciliation;
 
   // Steps cho WaterfallBlock — 8 vế + outflow (start bar) + h (end bar). Nhãn
@@ -264,11 +276,22 @@ export default function ReconciliationWorkspace({
             </tr>
             <tr>
               <td>(g)</td>
-              <td>Lệch tỷ giá đã thực hiện — <i>chi phí thật · K9a chưa có nguồn đo</i></td>
+              <td>
+                Lệch tỷ giá đã thực hiện — <i>chi phí thật</i>
+                {rec.g != null && (
+                  <div className="text-xs muted" style={{ fontStyle: 'italic' }}>
+                    tính từ TreasuryTransfer chain (rate lịch sử vs giá vốn kỳ cuối)
+                  </div>
+                )}
+              </td>
               <td style={{ textAlign: 'right' }}>
                 {rec.g == null ? <span className="muted" style={{ fontStyle: 'italic' }}>chưa đo được</span> : fmtVndFull(rec.g)}
               </td>
-              <td>K9b (TreasuryTransfer) mở được khi lưu rate từng chặng.</td>
+              <td>
+                {rec.g == null
+                  ? 'K9b (TreasuryTransfer) mở được khi lưu rate từng chặng.'
+                  : <span className="text-secondary">K9b · nguồn = TreasuryTransfer per hop.</span>}
+              </td>
             </tr>
             <tr style={{
               background: hAlert === 'warn' ? 'var(--status-bad-bg)' : undefined,
@@ -382,6 +405,65 @@ export default function ReconciliationWorkspace({
           writeWorkspaceId={writeWorkspaceId}
           onChange={setSnapshots}
         />
+      </section>
+
+      {/* K9b · V6 · sổ ký quỹ 2 chân (nhịp 2 · D32) — 2 tab: NƠI GIỮ + CHUYỂN TIỀN */}
+      <section className="rounded-xl border border-decorative bg-surface-panel p-4">
+        <div className="text-sm font-semibold text-primary mb-2">
+          Sổ ký quỹ 2 chân (nhịp 2 · D32 · K9b)
+        </div>
+        <div className="text-xs text-secondary mb-2" style={{ fontStyle: 'italic' }}>
+          Danh mục nơi giữ tiền (D41 · MỞ) + lịch sử chuyển tiền 2-chân (D42 · phí 2 dạng).
+          Số dư SUY RA (Σ vào − Σ ra), KHÔNG lưu. Nguồn tính (g) lệch tỷ giá cho phương trình 8 vế trên.
+        </div>
+        <div className="th-tabs" style={{ display: 'flex', gap: 8, marginBottom: 12, borderBottom: '1px solid var(--decorative)' }}>
+          <button
+            type="button"
+            className={`th-btn-mini ${k9bTab === 'accounts' ? 'th-btn-primary' : ''}`}
+            onClick={() => setK9bTab('accounts')}
+            style={{ borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}
+          >
+            Nơi giữ ({accounts.length})
+          </button>
+          <button
+            type="button"
+            className={`th-btn-mini ${k9bTab === 'transfers' ? 'th-btn-primary' : ''}`}
+            onClick={() => setK9bTab('transfers')}
+            style={{ borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}
+          >
+            Chuyển tiền ({transfers.length})
+          </button>
+        </div>
+        {k9bTab === 'accounts' ? (
+          <TreasuryAccountLedger rows={accounts} canWrite={canWriteCustody} onChange={setAccounts} />
+        ) : (
+          <TreasuryTransferLedger rows={transfers} accounts={accounts} canWrite={canWriteCustody} onChange={setTransfers} />
+        )}
+        {gFxDiffPerHop && gFxDiffPerHop.length > 0 && (
+          <details style={{ marginTop: 12 }}>
+            <summary className="text-xs muted" style={{ cursor: 'pointer' }}>
+              Chi tiết đóng góp (g) per hop trong kỳ ({gFxDiffPerHop.length} hop)
+            </summary>
+            <table className="th-ledger-table" style={{ marginTop: 8 }}>
+              <thead>
+                <tr>
+                  <th>Hop</th>
+                  <th style={{ textAlign: 'right' }}>Đóng góp VNĐ</th>
+                  <th>Lý do</th>
+                </tr>
+              </thead>
+              <tbody>
+                {gFxDiffPerHop.map((h, i) => (
+                  <tr key={i}>
+                    <td>{h.fromCurrency} → {h.toCurrency}</td>
+                    <td style={{ textAlign: 'right' }}>{h.contribVnd == null ? '—' : fmtVndFull(h.contribVnd)}</td>
+                    <td>{h.reason}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        )}
       </section>
     </div>
   );

@@ -15,14 +15,14 @@ datasource db {
 // AccountStatus values: OK, WARNING, PAYMENT_DUE_SOON, PAYMENT_ISSUE, SUSPENDED, LIMITED, NO_DATA, SYNC_ERROR
 
 model Workspace {
-  id                Int                 @id @default(autoincrement())
-  slug              String              @unique
-  name              String
-  status            String              @default("ACTIVE")
-  planTier          String              @default("STANDARD")
-  createdBy         Int?
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
+  id                        Int                 @id @default(autoincrement())
+  slug                      String              @unique
+  name                      String
+  status                    String              @default("ACTIVE")
+  planTier                  String              @default("STANDARD")
+  createdBy                 Int?
+  createdAt                 DateTime            @default(now())
+  updatedAt                 DateTime            @updatedAt
   // K7c (2026-08-18) · D107 lớp 3 · Sheet đối chiếu per-workspace (D89).
   // sheetId  : `AffiliateOS.xlsx` copy này thuộc workspace nào. UNIQUE ⇒ hai
   //            nhóm dán trùng file bị chặn lúc DÁN (không đợi lúc ghi đè).
@@ -31,23 +31,25 @@ model Workspace {
   //            cảnh báo ĐỎ khi đổi link. Cờ sống qua reload (thuộc workspace,
   //            không phải state component/sessionStorage). Điều kiện hiện đỏ:
   //            `changedAt && (!dismissedAt || dismissedAt < changedAt)`.
-  sheetId                     String?             @unique
-  sheetLinkChangedAt          DateTime?
-  sheetLinkAlertDismissedAt   DateTime?
-  memberships       Membership[]
-  invites           Invite[]
-  lppTokens         LppToken[]
-  googleAdsAccounts GoogleAdsAccount[]
-  employees         Employee[]
+  sheetId                   String?             @unique
+  sheetLinkChangedAt        DateTime?
+  sheetLinkAlertDismissedAt DateTime?
+  memberships               Membership[]
+  invites                   Invite[]
+  lppTokens                 LppToken[]
+  googleAdsAccounts         GoogleAdsAccount[]
+  employees                 Employee[]
   // IA/N0 (2026-08-12): `projects Project[]` gỡ cùng model Project.
-  apiKeys           ApiKey[]
-  featureGrants     FeatureGrant[]
-  mailResources     MailResource[]
-  departments       Department[]
-  founderPowers     FounderPowerGrant[]
-  webhooks          Webhook[]
-  telegramConfigs   TelegramConfig[]
-  scheduledReports  ScheduledReport[]
+  apiKeys                   ApiKey[]
+  featureGrants             FeatureGrant[]
+  mailResources             MailResource[]
+  departments               Department[]
+  founderPowers             FounderPowerGrant[]
+  webhooks                  Webhook[]
+  telegramConfigs           TelegramConfig[]
+  scheduledReports          ScheduledReport[]
+  treasuryAccounts          TreasuryAccount[] // K9b · sổ ký quỹ 2 chân (D32 nhịp 2)
+  treasuryTransfers         TreasuryTransfer[]
 }
 
 // Per-workspace opt-in access to a gated feature. Absence of a row = no access.
@@ -159,23 +161,23 @@ model EmailOtp {
 
 // P8 Workspace go-live (2026-08-02) — opaque invite codes with role pre-assignment
 model Invite {
-  code        String     @id
+  code              String     @id
   // K13 · V4 (D121c) — workspaceId nay NULLABLE: chế độ 2 "mời FOUNDER tự mở nhóm riêng"
   // sinh Invite không thuộc nhóm nào. D79 (chưa golive) cho migration phá huỷ.
-  workspace   Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  workspaceId Int?
+  workspace         Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId       Int?
   // K11 (D95): mặc định STAFF cho mã mời — thang 3 bậc.
-  invitedRole String     @default("STAFF")
-  invitedById Int
-  invitedBy   User       @relation("InviteCreator", fields: [invitedById], references: [id])
-  maxUses     Int        @default(1)
-  usedCount   Int        @default(0)
-  expiresAt   DateTime
-  revokedAt   DateTime?
-  createdAt   DateTime   @default(now())
+  invitedRole       String     @default("STAFF")
+  invitedById       Int
+  invitedBy         User       @relation("InviteCreator", fields: [invitedById], references: [id])
+  maxUses           Int        @default(1)
+  usedCount         Int        @default(0)
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  createdAt         DateTime   @default(now())
   // K13 · V9 (D122c) — email gắn với lời mời: cửa /invite/[code]/accept-with-password
   // chỉ mở khi email != null; email = null ⇒ giữ đường cũ (đăng nhập rồi mới nhận).
-  email       String?
+  email             String?
   // K13-FIX-1 (D121c) — dấu vết chế độ 2 "mời FOUNDER, tự mở nhóm riêng".
   // acceptedByUserId  = user đầu tiên bấm nhận lời mời (SOFT FK, không @relation
   //                     — nhất quán khuôn contributorUserId của K4).
@@ -1607,50 +1609,110 @@ model ProfitSplit {
 //     tránh trùng dòng cho cùng nơi giữ trong cùng kỳ. Đổi số dư = update, không
 //     đẻ dòng thứ hai (khuôn K4c personal advance).
 model CustodyBalanceSnapshot {
-  id              Int       @id @default(autoincrement())
+  id              Int      @id @default(autoincrement())
   workspaceId     Int
-  periodKey       String    @db.VarChar(7) // "YYYY-MM"
-  custodyKind     String    @db.VarChar(32) // USDT_WALLET · AGENCY · VCC_PROVIDER · GADS_ACCOUNT · OTHER (gợi ý · D41 danh sách MỞ)
-  custodyName     String    @db.VarChar(120) // text tự do (K9b → TreasuryAccount)
-  amount          Decimal   @db.Decimal(18, 6)
+  periodKey       String   @db.VarChar(7) // "YYYY-MM"
+  custodyKind     String   @db.VarChar(32) // USDT_WALLET · AGENCY · VCC_PROVIDER · GADS_ACCOUNT · OTHER (gợi ý · D41 danh sách MỞ)
+  custodyName     String   @db.VarChar(120) // text tự do (K9b → TreasuryAccount)
+  amount          Decimal  @db.Decimal(18, 6)
   currencyId      Int
-  currency        Currency  @relation(fields: [currencyId], references: [id])
+  currency        Currency @relation(fields: [currencyId], references: [id])
   note            String?
   enteredByUserId Int?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   @@unique([workspaceId, periodKey, custodyKind, custodyName, currencyId])
   @@index([workspaceId, periodKey])
 }
 
+// K9b · SỔ KÝ QUỸ 2 CHÂN · nhịp 2 (D32 · D41 · D42 · D58 · §K.2)
+//
+// TreasuryAccount = NƠI GIỮ TIỀN (danh mục ĐỘNG D41). Thay chỗ CustodyBalanceSnapshot.custodyName
+// tự do bằng thực thể ngữ pháp — mỗi ví/agency/VCC provider là 1 dòng, thêm/sửa/xoá linh hoạt.
+// kind gợi ý (KHÔNG CHECK constraint · D41·D90 khuôn K3a-v2·K9a): FUND_VND · WALLET_USDT
+// (ví crypto D58) · EWALLET (PIPO+PO D58) · VCC_PROVIDER (BIN D58) · AGENCY · GADS · OTHER.
+// Số dư SUY RA (`Σ transferIn - Σ transferOut`), KHÔNG lưu — PLAN §K9b V1.
+// Xoá: soft delete (active=false) khi có TreasuryTransfer ref (D99·D100c); hard delete khi 0 ref.
+model TreasuryAccount {
+  id          Int       @id @default(autoincrement())
+  workspaceId Int
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  kind        String    @db.VarChar(32) // TEXT gợi ý — D41 danh sách MỞ
+  name        String    @db.VarChar(120)
+  active      Boolean   @default(true)
+  note        String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  transfersOut TreasuryTransfer[] @relation("TreasuryTransferFrom")
+  transfersIn  TreasuryTransfer[] @relation("TreasuryTransferTo")
+
+  @@unique([workspaceId, kind, name])
+  @@index([workspaceId, active])
+}
+
+// TreasuryTransfer = 2-chân của mỗi lần chuyển tiền (D32 sổ 2 chân).
+//   amountOut/currencyOut = số ra khỏi fromAccount (đơn vị gốc, không quy đổi)
+//   amountIn/currencyIn   = số vào toAccount (đơn vị đích)
+//   fee/feeCurrency       = D42 dạng (a) tách khoản khi biết; NULL = dạng (b)
+//                           chỉ tổng chênh lệch, phí suy từ compute-fx-diff.
+//   rate                  = snapshot per hop (currencyOut → currencyIn); NULL
+//                           nếu currencyOut == currencyIn.
+// FK RESTRICT ở fromAccount/toAccount — mất transfer = mất bằng chứng chuyển
+// tiền, còn lịch sử là chứng cứ D32. Xoá account có transfer ref ⇒ RESTRICT ⇒
+// UI phải soft-delete (active=false) thay hard delete.
+model TreasuryTransfer {
+  id            Int             @id @default(autoincrement())
+  workspaceId   Int
+  workspace     Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  fromAccountId Int
+  fromAccount   TreasuryAccount @relation("TreasuryTransferFrom", fields: [fromAccountId], references: [id], onDelete: Restrict)
+  toAccountId   Int
+  toAccount     TreasuryAccount @relation("TreasuryTransferTo", fields: [toAccountId], references: [id], onDelete: Restrict)
+  amountOut     Decimal         @db.Decimal(20, 6)
+  currencyOut   String          @db.VarChar(16)
+  amountIn      Decimal         @db.Decimal(20, 6)
+  currencyIn    String          @db.VarChar(16)
+  fee           Decimal?        @db.Decimal(20, 6)
+  feeCurrency   String?         @db.VarChar(16)
+  rate          Decimal?        @db.Decimal(20, 8) // widen 20,8 khớp CampaignTopup.rateVndPerUnit
+  date          DateTime
+  note          String?
+  createdAt     DateTime        @default(now())
+
+  @@index([workspaceId, date])
+  @@index([workspaceId, fromAccountId])
+  @@index([workspaceId, toAccountId])
+}
+
 model Expense {
-  id                 Int             @id @default(autoincrement())
-  workspaceId        Int?
-  date               String // "YYYY-MM-DD"
-  category           String // Taxonomy kind='EXPENSE_CATEGORY' (K7a-v2)
-  description        String
-  amount             Decimal         @db.Decimal(18, 6)
-  currency           String          @default("VND")
-  amountUsd          Decimal?        @db.Decimal(18, 6) // derived at write-time via rateUsd
-  rateUsd            Decimal?        @db.Decimal(14, 8)
-  paidBy             String // legacy text mềm — dòng cũ đang dùng, D79 không backfill
+  id                Int             @id @default(autoincrement())
+  workspaceId       Int?
+  date              String // "YYYY-MM-DD"
+  category          String // Taxonomy kind='EXPENSE_CATEGORY' (K7a-v2)
+  description       String
+  amount            Decimal         @db.Decimal(18, 6)
+  currency          String          @default("VND")
+  amountUsd         Decimal?        @db.Decimal(18, 6) // derived at write-time via rateUsd
+  rateUsd           Decimal?        @db.Decimal(14, 8)
+  paidBy            String // legacy text mềm — dòng cũ đang dùng, D79 không backfill
   // K4c · D117 · SOFT FK (không @relation — khuôn FundContribution.contributorUserId).
   // Đường ghi MỚI luôn set paidByUserId; UI đọc id trước, rơi về paidBy khi null.
-  paidByUserId       Int?
+  paidByUserId      Int?
   // K4c · D117(a) · tick = tính Quỹ Giữ suy ra (KHÔNG đẻ FundContribution).
-  isPersonalAdvance  Boolean         @default(false)
+  isPersonalAdvance Boolean         @default(false)
   // K5a · D30b · D117(c) · true ⇒ KHÔNG trừ vào lãi/lỗ quỹ chung. CHỈ cho ĐẦU
   // TƯ TÀI SẢN (PC · cộng đồng…). Lương KHÔNG được tick (server chốt tại
   // POST /api/treasury/expense · D30b). Cờ VUÔNG GÓC với isPersonalAdvance —
   // hai cờ độc lập bật/tắt. CẤM gộp vào một biểu thức điều kiện.
-  excludeFromFund    Boolean         @default(false)
-  affiliateOfferId   Int? // optional link nếu chi phí thuộc 1 project
-  affiliateOffer     AffiliateOffer? @relation(fields: [affiliateOfferId], references: [id])
-  note               String?
-  createdById        Int?
-  createdAt          DateTime        @default(now())
-  updatedAt          DateTime        @updatedAt
+  excludeFromFund   Boolean         @default(false)
+  affiliateOfferId  Int? // optional link nếu chi phí thuộc 1 project
+  affiliateOffer    AffiliateOffer? @relation(fields: [affiliateOfferId], references: [id])
+  note              String?
+  createdById       Int?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
 
   @@index([workspaceId, date])
   @@index([category])
@@ -1736,8 +1798,8 @@ model Currency {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  topups      CampaignTopup[]
-  commissions CommissionEntry[] // K3b · FK từ CommissionEntry.currencyId
+  topups           CampaignTopup[]
+  commissions      CommissionEntry[] // K3b · FK từ CommissionEntry.currencyId
   custodySnapshots CustodyBalanceSnapshot[] // K9a · FK từ CustodyBalanceSnapshot.currencyId
 }
 

@@ -41,6 +41,7 @@ import {
 } from '@/lib/treasury';
 import { ratesByMonth, pickRateWithFallback } from '@/lib/treasury/rate-math.mjs';
 import { pickLatestBefore } from '@/lib/analytics/pick-prev.mjs';
+import { computeFxDiff } from '@/lib/treasury/compute-fx-diff.mjs';
 import ReconciliationWorkspace from './ReconciliationWorkspace';
 
 export const dynamic = 'force-dynamic';
@@ -327,10 +328,46 @@ export default async function ReconciliationPage(
         ? null
         : feeAgg.feeVnd;
 
-  // (g) Lệch tỉ giá đã thực hiện — K9a KHÔNG có nguồn để đo (K9b sẽ mở qua
-  // TreasuryTransfer). null ⇒ hàm thuần cờ hSwallowsG=true, UI in nhãn "(h)
-  // đang chứa (g) chưa tách được".
-  const gFxDiffVnd: number | null = null;
+  // (g) Lệch tỉ giá đã thực hiện — K9b wire qua TreasuryTransfer chain lịch sử
+  // rate per hop. `computeFxDiff` trả null nếu ANY hop thiếu rate (lịch sử
+  // HOẶC rateNow) ⇒ (h) hấp thụ (g) như K9a. rateNowPerUnit dùng lại
+  // `currencyRateMap` (giá vốn workspace kỳ cuối · D30a · CẤM Wise-frozen).
+  const transfersInPeriod = await prisma.treasuryTransfer.findMany({
+    where: {
+      ...(ws !== undefined ? { workspaceId: ws } : {}),
+      date: {
+        gte: new Date(`${from}T00:00:00Z`),
+        lte: new Date(`${to}T23:59:59.999Z`),
+      },
+    },
+    select: {
+      amountOut: true,
+      currencyOut: true,
+      amountIn: true,
+      currencyIn: true,
+      rate: true,
+    },
+    orderBy: { date: 'asc' },
+  });
+  const rateNowPerUnit = (code: string): number | null => {
+    if (code === 'VND') return 1;
+    const r = currencyRateMap.get(code);
+    return r == null || !Number.isFinite(r) ? null : r;
+  };
+  const fxDiff = computeFxDiff({
+    transfers: transfersInPeriod.map((t) => ({
+      fromCurrency: t.currencyOut,
+      toCurrency: t.currencyIn,
+      amountOut: Number(t.amountOut),
+      amountIn: Number(t.amountIn),
+      rate: t.rate == null ? null : Number(t.rate),
+    })),
+    rateNowPerUnit,
+  });
+  // 0 transfers ⇒ gFxDiffVnd = 0 (không có float lịch sử ⇒ 0 chênh · hợp lệ).
+  // Có transfers mà ANY hop non-computable ⇒ null (K9a fallback: hSwallowsG=true).
+  const gFxDiffVnd: number | null =
+    transfersInPeriod.length === 0 ? 0 : fxDiff.gFxDiffVnd;
 
   // outflowVnd — nếu 0 topups ⇒ 0; nếu tất cả topups đều skip ⇒ null.
   const outflowVndFinal: number | null =
@@ -356,6 +393,26 @@ export default async function ReconciliationPage(
     where: { active: true },
     select: { id: true, code: true, name: true, decimals: true },
     orderBy: [{ order: 'asc' }, { code: 'asc' }],
+  });
+
+  // K9b · TreasuryAccount + TreasuryTransfer cho 2 tab (nhịp 2 · D32).
+  const treasuryAccountsRaw = await prisma.treasuryAccount.findMany({
+    where: { ...(ws !== undefined ? { workspaceId: ws } : {}) },
+    orderBy: [{ active: 'desc' }, { kind: 'asc' }, { name: 'asc' }],
+  });
+  const treasuryTransfersRaw = await prisma.treasuryTransfer.findMany({
+    where: {
+      ...(ws !== undefined ? { workspaceId: ws } : {}),
+      date: {
+        gte: new Date(`${from}T00:00:00Z`),
+        lte: new Date(`${to}T23:59:59.999Z`),
+      },
+    },
+    include: {
+      fromAccount: { select: { id: true, kind: true, name: true } },
+      toAccount: { select: { id: true, kind: true, name: true } },
+    },
+    orderBy: [{ date: 'desc' }, { id: 'desc' }],
   });
 
   const serialize = (rows: unknown) =>
@@ -419,6 +476,34 @@ export default async function ReconciliationPage(
         })),
       )}
       writeWorkspaceId={writeWsId ?? null}
+      treasuryAccounts={serialize(
+        treasuryAccountsRaw.map((a) => ({
+          id: a.id,
+          kind: a.kind,
+          name: a.name,
+          active: a.active,
+          note: a.note,
+          createdAt: a.createdAt.toISOString(),
+          updatedAt: a.updatedAt.toISOString(),
+        })),
+      )}
+      treasuryTransfers={serialize(
+        treasuryTransfersRaw.map((t) => ({
+          id: t.id,
+          date: t.date.toISOString(),
+          fromAccount: t.fromAccount,
+          toAccount: t.toAccount,
+          amountOut: t.amountOut.toString(),
+          currencyOut: t.currencyOut,
+          amountIn: t.amountIn.toString(),
+          currencyIn: t.currencyIn,
+          fee: t.fee?.toString() ?? null,
+          feeCurrency: t.feeCurrency,
+          rate: t.rate?.toString() ?? null,
+          note: t.note,
+        })),
+      )}
+      gFxDiffPerHop={fxDiff.perHop}
     />
   );
 }

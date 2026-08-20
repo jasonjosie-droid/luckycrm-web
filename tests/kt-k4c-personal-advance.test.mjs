@@ -353,6 +353,8 @@ console.log('\n▶ K4c · Chi từ tiền cá nhân = góp quỹ · guard khối
     'src/app/api/treasury/cards/route.ts',
     'src/app/api/treasury/profit-split/route.ts',
     'src/app/api/treasury/custody/route.ts',   // K9a · D40 · gate LEADER+ (read) · FOUNDER+ (write)
+    'src/app/api/treasury/accounts/route.ts',  // K9b · D32 nhịp 2 · GET LEADER · POST FOUNDER
+    'src/app/api/treasury/transfers/route.ts', // K9b · GET LEADER · POST FOUNDER · sổ 2 chân
   ]);
 
   const foundGetRoutes = new Set();
@@ -418,6 +420,14 @@ console.log('\n▶ K4c · Chi từ tiền cá nhân = góp quỹ · guard khối
   const legacyLeaderInRoute = new Set([
     'src/app/api/treasury/expense/route.ts',
     'src/app/api/treasury/expense/[id]/route.ts',
+    // K9b · D32 nhịp 2 · GET/read gate LEADER · POST/PATCH/DELETE gate FOUNDER
+    // qua checkApiRole('LEADER'|'FOUNDER'). Consistency K14z-β (helper-correct
+    // trong HELPER_LOCKS). K6 sẽ có thể extract sang MIN constant khi Permission
+    // Console v2 landed. Whitelist đến khi đó.
+    'src/app/api/treasury/accounts/route.ts',
+    'src/app/api/treasury/accounts/[id]/route.ts',
+    'src/app/api/treasury/transfers/route.ts',
+    'src/app/api/treasury/transfers/[id]/route.ts',
   ]);
   let leaderHits = 0;
   for (const f of routeFiles) {
