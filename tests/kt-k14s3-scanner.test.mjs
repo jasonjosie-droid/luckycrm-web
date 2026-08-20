@@ -458,7 +458,8 @@ assert.equal(a0.counts.duplicateBlocks, 61, `[NEO-M6] duplicateBlocks=61 giữ; 
 // K14-s3-FIX-1 (2026-08-19): lppFiles/lppBackground/cards/drift phụ thuộc LPP
 // & DOCS_DIR — CI test job không có sibling repo, các số này về 0. Tách hai
 // nhóm: LKCRM-inherent (luôn giữ) và LPP-dependent (skip khi LPP missing).
-const OLD_9_LKCRM = { pages: 75, apiRoutes: 197, models: 91, libs: 186, navItems: 44 };
+// libs: 186 → 187 (K14z-γ-2a · 2026-08-20 · thêm src/lib/auth-contract.ts hợp đồng 5 cột · D148 §4).
+const OLD_9_LKCRM = { pages: 75, apiRoutes: 197, models: 91, libs: 187, navItems: 44 };
 const OLD_9_LPP = { lppFiles: 111, lppBackground: 26, cards: 1, drift: 279 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);

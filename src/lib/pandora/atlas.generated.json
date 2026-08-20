@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-20T13:15:57+07:00",
-  "gitSha": "009b1fe",
+  "generatedAt": "2026-08-20T14:26:47+07:00",
+  "gitSha": "57ecee1",
   "counts": {
     "pages": 75,
     "apiRoutes": 197,
     "models": 91,
-    "libs": 186,
+    "libs": 187,
     "navItems": 44,
     "lppFiles": 111,
     "lppBackground": 26,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 1,
     "drift": 279,
-    "edges": 1185,
+    "edges": 1186,
     "gates": 278,
     "unmappedSources": 0,
     "duplicateSymbols": 109,
     "duplicateBlocks": 61,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3072,
+    "totalLoadEdge": 3075,
     "totalLoadGate": 357,
-    "totalLoadTotal": 3429,
+    "totalLoadTotal": 3432,
     "playbookBasenameConflict": 0,
-    "found": 492,
-    "scanned": 492,
+    "found": 496,
+    "scanned": 496,
     "unreadable": 0
   },
   "pages": [
@@ -3071,6 +3071,11 @@
       "path": "src/lib/audit/mastermind-events.ts",
       "loc": 47,
       "hash": "633b63b9"
+    },
+    {
+      "path": "src/lib/auth-contract.ts",
+      "loc": 322,
+      "hash": "81ecfa79"
     },
     {
       "path": "src/lib/auth.ts",
@@ -12887,6 +12892,14 @@
       "typeOnly": true
     },
     {
+      "from": "src/lib/auth-contract.ts",
+      "fromType": "lib",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
       "from": "src/lib/auth.ts",
       "fromType": "lib",
       "to": "src/lib/db.ts",
@@ -19256,9 +19269,21 @@
       "nodeType": "script"
     },
     {
+      "file": "scripts/gen-auth-contract.mjs",
+      "rule": "R7_SCRIPT_FILE",
+      "node": "scripts/gen-auth-contract.mjs",
+      "nodeType": "script"
+    },
+    {
       "file": "scripts/import-research-sheet.mjs",
       "rule": "R7_SCRIPT_FILE",
       "node": "scripts/import-research-sheet.mjs",
+      "nodeType": "script"
+    },
+    {
+      "file": "scripts/lib/auth-contract-parser.mjs",
+      "rule": "R7_SCRIPT_FILE",
+      "node": "scripts/lib/auth-contract-parser.mjs",
       "nodeType": "script"
     },
     {
@@ -19301,6 +19326,12 @@
       "file": "scripts/run-tests.mjs",
       "rule": "R7_SCRIPT_FILE",
       "node": "scripts/run-tests.mjs",
+      "nodeType": "script"
+    },
+    {
+      "file": "scripts/validate-auth-contract.mjs",
+      "rule": "R7_SCRIPT_FILE",
+      "node": "scripts/validate-auth-contract.mjs",
       "nodeType": "script"
     },
     {
@@ -21059,6 +21090,12 @@
       "file": "src/lib/audit/mastermind-events.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/audit/mastermind-events.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/auth-contract.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/auth-contract.ts",
       "nodeType": "lib"
     },
     {
@@ -25804,9 +25841,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3072,
+    "edge": 3075,
     "gate": 357,
-    "total": 3429
+    "total": 3432
   },
   "playbookBasenameConflict": []
 }

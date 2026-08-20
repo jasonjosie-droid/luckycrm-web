@@ -943,6 +943,7 @@
 {"from":"src/lib/audit/mastermind-events.ts","fromType":"lib","to":"src/lib/audit.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/audit/mastermind-events.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/audit/mastermind-events.ts","fromType":"lib","to":"src/lib/view-mode.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/lib/auth-contract.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/auth.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/auth.ts","fromType":"lib","to":"src/lib/effective-workspace-lookup.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/backup.ts","fromType":"lib","to":"src/lib/logger.ts","toType":"lib","kind":"import"}
