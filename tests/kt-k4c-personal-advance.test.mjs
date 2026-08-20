@@ -387,8 +387,9 @@ console.log('\n▶ K4c · Chi từ tiền cá nhân = góp quỹ · guard khối
       continue;
     }
     foundGetRoutes.add(rel);
-    // Chấp nhận: requireTreasuryRead, requireFounderPlus, hasWsRole('FOUNDER'|'LEADER'), hasAtLeast(...'FOUNDER'|'LEADER'...).
-    const hasGate = /requireTreasuryRead|requireFounderPlus|hasWsRole\s*\(\s*session\s*,\s*['"](?:FOUNDER|LEADER)['"]\)|hasAtLeast\s*\([^)]*['"](?:FOUNDER|LEADER)['"]/.test(getBlock);
+    // Chấp nhận: requireTreasuryRead, requireFounderPlus, hasWsRole('FOUNDER'|'LEADER'), hasAtLeast(...'FOUNDER'|'LEADER'...),
+    // K14z-γ-1b (D168 · 20/08): checkApiRole('FOUNDER'|'LEADER') · thay requireFounderPlus local ở profit-split GET/POST.
+    const hasGate = /requireTreasuryRead|requireFounderPlus|hasWsRole\s*\(\s*session\s*,\s*['"](?:FOUNDER|LEADER)['"]\)|hasAtLeast\s*\([^)]*['"](?:FOUNDER|LEADER)['"]|checkApiRole\s*\(\s*['"](?:FOUNDER|LEADER)['"]\s*\)/.test(getBlock);
     if (!hasGate) {
       ungated++;
       badLog(`(l) GET không có gate bậc · ${rel}`);

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-20T12:09:04+07:00",
-  "gitSha": "ce33c8d",
+  "generatedAt": "2026-08-20T13:15:57+07:00",
+  "gitSha": "009b1fe",
   "counts": {
     "pages": 75,
     "apiRoutes": 197,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 1,
     "drift": 279,
-    "edges": 1183,
+    "edges": 1185,
     "gates": 278,
     "unmappedSources": 0,
     "duplicateSymbols": 109,
     "duplicateBlocks": 61,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3066,
+    "totalLoadEdge": 3072,
     "totalLoadGate": 357,
-    "totalLoadTotal": 3423,
+    "totalLoadTotal": 3429,
     "playbookBasenameConflict": 0,
     "found": 492,
     "scanned": 492,
@@ -1339,7 +1339,7 @@
     {
       "path": "/api/lpp-tokens/[id]",
       "file": "src/app/api/lpp-tokens/[id]/route.ts",
-      "hash": "fcdb8929",
+      "hash": "e0c9362a",
       "methods": [
         "DELETE"
       ]
@@ -1883,7 +1883,7 @@
     {
       "path": "/api/treasury/profit-split",
       "file": "src/app/api/treasury/profit-split/route.ts",
-      "hash": "93de57c2",
+      "hash": "76b3a610",
       "methods": [
         "GET",
         "POST"
@@ -1892,7 +1892,7 @@
     {
       "path": "/api/treasury/profit-split/[id]",
       "file": "src/app/api/treasury/profit-split/[id]/route.ts",
-      "hash": "3f8a29d8",
+      "hash": "72cf7e2a",
       "methods": [
         "PATCH",
         "DELETE"
@@ -2039,7 +2039,7 @@
     {
       "path": "/api/workspaces/[id]/invites",
       "file": "src/app/api/workspaces/[id]/invites/route.ts",
-      "hash": "bbc51563",
+      "hash": "e12ddc48",
       "methods": [
         "GET",
         "POST"
@@ -2057,7 +2057,7 @@
     {
       "path": "/api/workspaces/[id]/members",
       "file": "src/app/api/workspaces/[id]/members/route.ts",
-      "hash": "2a97e6bb",
+      "hash": "ac9a71b2",
       "methods": [
         "GET",
         "POST",
@@ -3074,8 +3074,8 @@
     },
     {
       "path": "src/lib/auth.ts",
-      "loc": 205,
-      "hash": "b0ac4d20"
+      "loc": 234,
+      "hash": "f39e3974"
     },
     {
       "path": "src/lib/backup.ts",
@@ -7410,6 +7410,13 @@
       "from": "src/lib/api-keys.ts",
       "fromType": "lib",
       "to": "ApiKey",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "src/lib/auth.ts",
+      "fromType": "lib",
+      "to": "Membership",
       "toType": "model",
       "kind": "db"
     },
@@ -12882,6 +12889,13 @@
     {
       "from": "src/lib/auth.ts",
       "fromType": "lib",
+      "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/auth.ts",
+      "fromType": "lib",
       "to": "src/lib/effective-workspace-lookup.ts",
       "toType": "lib",
       "kind": "import"
@@ -16491,10 +16505,13 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role",
+        "ws"
       ],
       "evidence": [
-        "helper:requireSession@10"
+        "helper:requireSession@15",
+        "helper:checkApiRoleForWorkspace@26"
       ],
       "inlineSignals": []
     },
@@ -17579,10 +17596,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@39"
+        "helper:checkApiRole@15"
       ],
       "inlineSignals": []
     },
@@ -17593,10 +17611,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@39"
+        "helper:checkApiRole@24"
       ],
       "inlineSignals": []
     },
@@ -17846,10 +17865,12 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role",
+        "ws"
       ],
       "evidence": [
-        "helper:requireSession@19"
+        "helper:checkApiRoleForWorkspace@24"
       ],
       "inlineSignals": []
     },
@@ -17874,10 +17895,13 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role",
+        "ws"
       ],
       "evidence": [
-        "helper:requireSession@29"
+        "helper:checkApiRoleForWorkspace@21",
+        "helper:requireSession@34"
       ],
       "inlineSignals": []
     },
@@ -23212,7 +23236,7 @@
           },
           {
             "file": "scripts/pandora-atlas.mjs",
-            "line": 1498
+            "line": 1510
           },
           {
             "file": "scripts/purge-test-commissions.mjs",
@@ -23913,7 +23937,7 @@
           },
           {
             "file": "src/lib/auth.ts",
-            "line": 30
+            "line": 31
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25780,9 +25804,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3066,
+    "edge": 3072,
     "gate": 357,
-    "total": 3423
+    "total": 3429
   },
   "playbookBasenameConflict": []
 }

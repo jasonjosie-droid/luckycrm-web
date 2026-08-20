@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast } from '@/lib/auth';
+import { checkApiRoleForWorkspace, hasAtLeast } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { generateInviteCode, INVITE_DEFAULT_TTL_DAYS, INVITE_MAX_TTL_DAYS, isValidInviteRole } from '@/lib/invite';
 import { canInviteRole } from '@/lib/invite-ladder.mjs';
@@ -16,9 +16,14 @@ async function resolveInviterRole(userId: number, workspaceId: number, isSystem:
 }
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
   const { id } = await params;
   const workspaceId = Number(id);
+  // K14z-γ-1b · D168 · nhà chung URL-scoped (§5) — gate role LEADER+ tại wsId
+  // từ URL param, sau đó vẫn cần role STRING cho canInviteRole check ⇒ giữ
+  // resolveInviterRole local (D168 lối a · YAGNI · KHÔNG refactor logic).
+  const guard = await checkApiRoleForWorkspace(workspaceId, 'LEADER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const inviter = await resolveInviterRole(session.sub, workspaceId, session.isSystem);
   if (!inviter.ok) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const items = await prisma.invite.findMany({
@@ -30,9 +35,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
   const { id } = await params;
   const workspaceId = Number(id);
+  // K14z-γ-1b · D168 · gate URL-scoped LEADER+, giữ resolveInviterRole cho role STRING.
+  const guard = await checkApiRoleForWorkspace(workspaceId, 'LEADER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const inviter = await resolveInviterRole(session.sub, workspaceId, session.isSystem);
   if (!inviter.ok) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
 

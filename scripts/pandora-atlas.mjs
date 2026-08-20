@@ -572,6 +572,18 @@ const HELPER_LOCKS = {
   // `secret-header-check` shape (env-based secret compare).
   // ⇒ authn (env-secret verify).
   checkCronToken: ['authn'],
+
+  // K14z-γ-1b (D168 · 20/08) · auth.ts:142-163 · nhà chung URL-scoped cho
+  // /api/workspaces/[id]/*: getSession null → 401 · isSystem bypass · else
+  // Membership(session.sub, wsIdFromUrl) findUnique → !m || !hasAtLeast(role, min)
+  // → 403 opaque. wsIdFromUrl là caller-supplied nhưng min là caller-supplied
+  // role FLOOR + Membership lookup neo (session.sub, wsIdFromUrl) — vẫn là
+  // ws-scope enforced (không phải role STRING caller đưa vào). ⇒ authn (session
+  // verify) + role (tier gate) + ws (membership at URL-scoped ws).
+  // Nợ ĐĂNG KÝ (D168 lối a MASTER 20/08): requireTreasuryRead/Write KHÔNG bump
+  // ở đây — trả predicate object không phải TỪ CHỐI trực tiếp (§2.3), scope
+  // scanner extend riêng (K6 hoặc γ-2 hợp đồng 5 cột).
+  checkApiRoleForWorkspace: ['authn', 'role', 'ws'],
 };
 
 // FIX-4 (D153 · luật 8g): ONE signal list, one meaning. Gỡ hẳn `session` and

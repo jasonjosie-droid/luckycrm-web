@@ -47,6 +47,24 @@
       "reason": "Same as payroll · hasWsRole = isMgr filter · KHÔNG gate",
       "evidence": ["src/app/api/search/route.ts"],
       "grantedBy": "D166 · K14z-β CONFESS #2 nhóm isMgr logic-only"
+    },
+    {
+      "edgeId": "/api/analytics-hub/export|helper-under-labeled",
+      "verdict": "helper-under-labeled",
+      "route": "/api/analytics-hub/export GET·POST",
+      "ruleId": "R-pd-opaque-404@2026-08-20",
+      "reason": "P-D opaque 404 pattern (D145 · Jason chốt 02/08). Migrate checkApiRole = phá 3 bảo mật: (1) opaque 404 leak-hardening (checkApiRole trả 403 lộ tồn tại), (2) recordProbe tripwire access-alert, (3) SYSTEM elevation bypass đặc thù. Custom memberOpaque404 helper là DESIGN, không phải nợ.",
+      "evidence": ["src/app/api/analytics-hub/export/route.ts:36"],
+      "grantedBy": "D168 · K14z-γ-1 CONFESS #2 outlier"
+    },
+    {
+      "edgeId": "/api/workspaces/[id]/members|helper-under-labeled",
+      "verdict": "helper-under-labeled",
+      "route": "/api/workspaces/[id]/members GET",
+      "ruleId": "R-canViewTeam-STAFF-opt-in@2026-08-20",
+      "reason": "assertCanViewMembers cho phép STAFF + m.canViewTeam=true đọc roster (C5 fix · tenant-private · opt-in per membership row). Migrate checkApiRoleForWorkspace('LEADER') = REGRESSION quyền STAFF hợp lệ. Giữ nguyên assertCanViewMembers. 3 handler còn lại (POST·DELETE·PATCH) đã migrate checkApiRoleForWorkspace('LEADER').",
+      "evidence": ["src/app/api/workspaces/[id]/members/route.ts:19-25"],
+      "grantedBy": "D168b · K14z-γ-1b ACK câu 7 vi phạm 2 · MASTER lối (a) 20/08"
     }
   ]
 }

@@ -5,43 +5,31 @@
 // Quyền FOUNDER+ · kiểm ownership của workspace.
 
 import { NextResponse } from 'next/server';
-import { requireSession, hasAtLeast, type Role } from '@/lib/auth';
+import { checkApiRole } from '@/lib/auth';
 import { writeWorkspaceId } from '@/lib/ws-scope';
 import { profitSplitRepo } from '@/lib/treasury';
 import { positiveAmount } from '@/lib/money-safety';
-import { prisma } from '@/lib/db';
 
 export const runtime = 'nodejs';
 
-const WRITE_MIN: Role = 'FOUNDER';
-
-async function gateForRow(session: Awaited<ReturnType<typeof requireSession>>, id: number) {
-  const workspaceId = await writeWorkspaceId(session);
-  if (workspaceId == null) return { allowed: false as const, status: 400, error: 'workspace resolution failed' };
-  const row = await profitSplitRepo.findById(id);
-  if (!row) return { allowed: false as const, status: 404, error: 'not found' };
-  if (row.workspaceId !== workspaceId && !session.isSystem) {
-    return { allowed: false as const, status: 404, error: 'not found' };
-  }
-  if (!session.isSystem) {
-    const membership = await prisma.membership.findFirst({
-      where: { workspaceId: row.workspaceId, userId: session.sub },
-      select: { role: true },
-    });
-    if (!membership || !hasAtLeast(membership.role, WRITE_MIN)) {
-      return { allowed: false as const, status: 403, error: `${WRITE_MIN}+ required` };
-    }
-  }
-  return { allowed: true as const, row };
-}
+// K14z-γ-1b · V4 · D168 · thay gateForRow local bằng checkApiRole('FOUNDER') +
+// inline row ownership. checkApiRole nội bộ đã kiểm hasWsRole('FOUNDER') tại
+// effective ws + SYSTEM bypass. Row check dưới đây neo (row.workspaceId ===
+// active ws) — nếu row thuộc ws khác, 404 opaque (không lộ tồn tại).
 
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
+  const guard = await checkApiRole('FOUNDER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const { id: rawId } = await ctx.params;
   const id = Number(rawId);
   if (!Number.isFinite(id)) return NextResponse.json({ ok: false, error: 'invalid id' }, { status: 400 });
-  const gate = await gateForRow(session, id);
-  if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: gate.status });
+  const workspaceId = await writeWorkspaceId(session);
+  const row = await profitSplitRepo.findById(id);
+  if (!row) return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
+  if (row.workspaceId !== workspaceId && !session.isSystem) {
+    return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
+  }
 
   const body = await req.json().catch(() => ({}));
   const patch: { amount?: number; toCapital?: boolean; month?: string; note?: string | null } = {};
@@ -63,12 +51,18 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
 }
 
 export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
+  const guard = await checkApiRole('FOUNDER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const { id: rawId } = await ctx.params;
   const id = Number(rawId);
   if (!Number.isFinite(id)) return NextResponse.json({ ok: false, error: 'invalid id' }, { status: 400 });
-  const gate = await gateForRow(session, id);
-  if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: gate.status });
+  const workspaceId = await writeWorkspaceId(session);
+  const row = await profitSplitRepo.findById(id);
+  if (!row) return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
+  if (row.workspaceId !== workspaceId && !session.isSystem) {
+    return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
+  }
   await profitSplitRepo.remove(id);
   return NextResponse.json({ ok: true });
 }

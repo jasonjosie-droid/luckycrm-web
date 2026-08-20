@@ -445,8 +445,8 @@ assert.ok(a0.totalLoad.total >= 3333,
   const apiLocks = a0.gates.filter((g) => g.nodeType === 'api')
     .reduce((acc, g) => { for (const k of g.locks || []) acc[k] = (acc[k] || 0) + 1; return acc; }, {});
   assert.equal(apiLocks.authn || 0, 175, `[NEO-M6] api-only authn=175 (K14z-α+β baseline); got ${apiLocks.authn}`);
-  assert.equal(apiLocks.ws || 0, 50, `[NEO-M6] api-only ws=50 (K14z-α+β baseline); got ${apiLocks.ws}`);
-  assert.equal(apiLocks.role || 0, 109, `[NEO-M6] api-only role=109 (K14z-α 66 +K14z-β 25 +K14z-γ-1 18); got ${apiLocks.role}`);
+  assert.equal(apiLocks.ws || 0, 53, `[NEO-M6] api-only ws=53 (K14z-γ-1b +3: workspaces/[id]/invites·members + lpp-tokens/[id] · checkApiRoleForWorkspace ws-lock); got ${apiLocks.ws}`);
+  assert.equal(apiLocks.role || 0, 114, `[NEO-M6] api-only role=114 (K14z-α 66 +K14z-β 25 +K14z-γ-1 18 +K14z-γ-1b 5: invites+members+profit-split+profit-split/[id]+lpp-tokens/[id]); got ${apiLocks.role}`);
   assert.equal(apiLocks.ent || 0, 21, `[NEO-M6] api-only ent=21 (K14z-α baseline giữ); got ${apiLocks.ent}`);
 }
 // duplicates: 336 → 109 (K14z-α V2 · D156c · skip tests/ khỏi findDuplicateSymbols).
@@ -497,10 +497,10 @@ function runMutS3(patchFn, label) {
   assert.equal(mut.res.status, 0);
   assert.ok(mut.atlas);
   assert.notEqual(mut.atlas.totalLoad.edge, a0.totalLoad.edge,
-    `[MUT⑳] đổi db weight 3→2 phải làm totalLoad.edge dịch (293 db edges × 1 = 293 shift). base=${a0.totalLoad.edge} mut=${mut.atlas.totalLoad.edge}`);
-  // Delta chính xác: 293 * (3-2) = 293
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 293,
-    `[MUT⑳] shift phải bằng ĐÚNG 293 db edges (K14-s2 memory: 293). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+    `[MUT⑳] đổi db weight 3→2 phải làm totalLoad.edge dịch (294 db edges × 1 = 294 shift). base=${a0.totalLoad.edge} mut=${mut.atlas.totalLoad.edge}`);
+  // Delta chính xác: 294 * (3-2) = 294 (K14z-γ-1b +1 db edge: src/lib/auth.ts|db|Membership từ checkApiRoleForWorkspace)
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 294,
+    `[MUT⑳] shift phải bằng ĐÚNG 294 db edges (K14-s2 memory: 293 · K14z-γ-1b +1). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

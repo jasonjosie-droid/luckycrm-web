@@ -169,6 +169,7 @@
 {"from":"src/lib/api-auth.ts","fromType":"lib","to":"ApiKey","toType":"model","kind":"db"}
 {"from":"src/lib/api-auth.ts","fromType":"lib","to":"User","toType":"model","kind":"db"}
 {"from":"src/lib/api-keys.ts","fromType":"lib","to":"ApiKey","toType":"model","kind":"db"}
+{"from":"src/lib/auth.ts","fromType":"lib","to":"Membership","toType":"model","kind":"db"}
 {"from":"src/lib/billing-snapshot/dedupe.mjs","fromType":"lib","to":"BillingSnapshot","toType":"model","kind":"db"}
 {"from":"src/lib/cockpit/fetch-data.ts","fromType":"lib","to":"AffiliateOffer","toType":"model","kind":"db"}
 {"from":"src/lib/cockpit/tab-view-loaders.ts","fromType":"lib","to":"AccountStatementPeriod","toType":"model","kind":"db"}
@@ -942,6 +943,7 @@
 {"from":"src/lib/audit/mastermind-events.ts","fromType":"lib","to":"src/lib/audit.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/audit/mastermind-events.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/audit/mastermind-events.ts","fromType":"lib","to":"src/lib/view-mode.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/lib/auth.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/auth.ts","fromType":"lib","to":"src/lib/effective-workspace-lookup.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/backup.ts","fromType":"lib","to":"src/lib/logger.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/bulk-campaign/character-validator.ts","fromType":"lib","to":"src/lib/bulk-campaign/templates.ts","toType":"lib","kind":"import"}

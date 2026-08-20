@@ -1,12 +1,17 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast } from '@/lib/auth';
+import { requireSession, checkApiRoleForWorkspace } from '@/lib/auth';
 import { checkFounderPowerApi } from '@/lib/founder-powers-server';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  // K14z-γ-1b · D168 · giữ requireSession upfront vì owner path chỉ cần authn
+  // (STAFF-owner không có active ws role vẫn revoke được self-token — audit-batch F-A4).
+  // Non-owner path chuyển membership lookup thủ công → checkApiRoleForWorkspace
+  // (token.workspaceId từ DB lookup, không phải URL param — semantics ws-scope
+  // giữ nguyên vì token neo workspaceId là source of truth).
   const session = await requireSession();
   const { id } = await params;
   const tokenId = Number(id);
@@ -18,11 +23,10 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   if (!isOwner && !session.isSystem) {
     // audit-batch-1 F-A4: cross-user revoke requires FOUNDER/LEADER role AND
     // lpp_token.rotate_others FounderPower (was: role only).
-    const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId: session.sub, workspaceId: token.workspaceId } } });
-    const hasRole = !!m && hasAtLeast(m.role, 'LEADER');
-    if (!hasRole) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
-    const gate = await checkFounderPowerApi('lpp_token.rotate_others');
+    const gate = await checkApiRoleForWorkspace(token.workspaceId, 'LEADER');
     if (gate instanceof Response) return gate;
+    const powerGate = await checkFounderPowerApi('lpp_token.rotate_others');
+    if (powerGate instanceof Response) return powerGate;
   }
 
   await prisma.lppToken.update({ where: { id: tokenId }, data: { revokedAt: new Date() } });

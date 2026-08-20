@@ -11,7 +11,7 @@
 // SỐ SUY RA qua fund-holdings.mjs (LUẬT MẸ · hai nguồn cho 1 số).
 
 import { NextResponse } from 'next/server';
-import { requireSession, hasAtLeast, type Role } from '@/lib/auth';
+import { checkApiRole, hasAtLeast, type Role } from '@/lib/auth';
 import { writeWorkspaceId } from '@/lib/ws-scope';
 import { profitSplitRepo } from '@/lib/treasury';
 import { positiveAmount } from '@/lib/money-safety';
@@ -21,34 +21,27 @@ export const runtime = 'nodejs';
 
 const WRITE_MIN: Role = 'FOUNDER'; // D114 · D40 · D85
 
-async function requireFounderPlus(session: Awaited<ReturnType<typeof requireSession>>): Promise<{ allowed: true; workspaceId: number } | { allowed: false; status: number; error: string }> {
-  const workspaceId = await writeWorkspaceId(session);
-  if (workspaceId == null) return { allowed: false, status: 400, error: 'workspace resolution failed' };
-  if (session.isSystem) return { allowed: true, workspaceId };
-  const membership = await prisma.membership.findFirst({
-    where: { workspaceId, userId: session.sub },
-    select: { role: true },
-  });
-  if (!membership || !hasAtLeast(membership.role, WRITE_MIN)) {
-    return { allowed: false, status: 403, error: `${WRITE_MIN}+ required to manage profit splits (D114)` };
-  }
-  return { allowed: true, workspaceId };
-}
+// K14z-γ-1b · V4 · D168 · thay requireFounderPlus local bằng checkApiRole('FOUNDER').
+// SYSTEM bypass đã trong hasWsRole nội bộ checkApiRole (auth.ts:65-71). Sau gate
+// vẫn cần writeWorkspaceId cho scope repo query — active ws của session (SYSTEM
+// fallback getSystemRootWorkspaceId, non-SYSTEM lấy effective ws).
 
 export async function GET(req: Request) {
-  const session = await requireSession();
-  const gate = await requireFounderPlus(session);
-  if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: gate.status });
+  const guard = await checkApiRole('FOUNDER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
+  const workspaceId = await writeWorkspaceId(session);
   const url = new URL(req.url);
   const month = url.searchParams.get('month') || undefined;
-  const rows = await profitSplitRepo.list({ workspaceId: gate.workspaceId, month });
+  const rows = await profitSplitRepo.list({ workspaceId, month });
   return NextResponse.json({ ok: true, rows });
 }
 
 export async function POST(req: Request) {
-  const session = await requireSession();
-  const gate = await requireFounderPlus(session);
-  if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: gate.status });
+  const guard = await checkApiRole('FOUNDER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
+  const workspaceId = await writeWorkspaceId(session);
 
   const body = await req.json().catch(() => ({}));
   const contributorUserId = body?.contributorUserId == null ? null : Number(body.contributorUserId);
@@ -67,7 +60,7 @@ export async function POST(req: Request) {
 
   // D114 kiểm SERVER: người nhận chia lãi phải là FOUNDER+ workspace này.
   const membership = await prisma.membership.findFirst({
-    where: { workspaceId: gate.workspaceId, userId: contributorUserId },
+    where: { workspaceId, userId: contributorUserId },
     select: { role: true },
   });
   if (!membership || !hasAtLeast(membership.role, WRITE_MIN)) {
@@ -75,7 +68,7 @@ export async function POST(req: Request) {
   }
 
   const created = await profitSplitRepo.create({
-    workspaceId: gate.workspaceId,
+    workspaceId,
     month,
     contributorUserId,
     amount,

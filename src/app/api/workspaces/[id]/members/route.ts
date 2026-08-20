@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast } from '@/lib/auth';
+import { requireSession, checkApiRoleForWorkspace, hasAtLeast } from '@/lib/auth';
 import { checkFounderPowerApi } from '@/lib/founder-powers-server';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { canInviteRole } from '@/lib/invite-ladder.mjs';
@@ -17,6 +17,11 @@ async function resolveManagerRole(userId: number, workspaceId: number, isSystem:
 // C5 fix: any authenticated user was reading every workspace's roster via GET.
 // Roster is tenant-private — visibility = SYSTEM, workspace manager, or member
 // with the canViewTeam flag on their own membership row.
+//
+// K14z-γ-1b (D168b · 20/08): GET exempted from checkApiRoleForWorkspace('LEADER')
+// migrate. STAFF + m.canViewTeam=true là opt-in per membership hợp lệ; prepend
+// gate LEADER+ sẽ REGRESSION quyền C5. Verdict giữ `helper-under-labeled`,
+// exemption `R-canViewTeam-STAFF-opt-in@2026-08-20` (K14_AUDIT_EXEMPTIONS.json).
 async function assertCanViewMembers(userId: number, workspaceId: number, isSystem: boolean | undefined): Promise<boolean> {
   if (isSystem) return true;
   const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId, workspaceId } } });
@@ -43,9 +48,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
   const { id } = await params;
   const workspaceId = Number(id);
+  // K14z-γ-1b · D168 · gate URL-scoped LEADER+, giữ resolveManagerRole cho role STRING (canInviteRole).
+  const guard = await checkApiRoleForWorkspace(workspaceId, 'LEADER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const manager = await resolveManagerRole(session.sub, workspaceId, session.isSystem);
   if (!manager.ok) return NextResponse.json({ ok: false, error: 'workspace-owner-required' }, { status: 403 });
 
@@ -71,9 +79,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
   const { id } = await params;
   const workspaceId = Number(id);
+  // K14z-γ-1b · D168 · gate URL-scoped LEADER+ trước read body (fail-fast).
+  const guard = await checkApiRoleForWorkspace(workspaceId, 'LEADER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const { userId } = await req.json().catch(() => ({}));
   if (!userId) return NextResponse.json({ ok: false, error: 'userId-required' }, { status: 400 });
   const manager = await resolveManagerRole(session.sub, workspaceId, session.isSystem);
@@ -91,9 +102,12 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
 }
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
   const { id } = await params;
   const workspaceId = Number(id);
+  // K14z-γ-1b · D168 · gate URL-scoped LEADER+.
+  const guard = await checkApiRoleForWorkspace(workspaceId, 'LEADER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const { userId, canViewTeam, role, jobTitleId } = await req.json().catch(() => ({}));
   if (!userId) return NextResponse.json({ ok: false, error: 'userId-required' }, { status: 400 });
   const manager = await resolveManagerRole(session.sub, workspaceId, session.isSystem);

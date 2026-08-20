@@ -3,6 +3,7 @@ import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { redirect, notFound } from 'next/navigation';
 import { resolveEffectiveWorkspaceId } from './effective-workspace-lookup';
+import { prisma } from './db';
 
 const SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'dev-secret-change-me-please-change-me-please');
 const COOKIE = 'lucky_session';
@@ -138,6 +139,34 @@ export async function checkApiRole(min: Role): Promise<Session | Response> {
   }
   return s;
 }
+
+// K14z-γ-1b · V1 · D168 · nhà chung URL-scoped (§5 ARCHITECTURE_CONTRACT).
+// Handler chạy dưới /api/workspaces/[id]/* nhận wsId TỪ URL param, không phải
+// từ effective workspace của session. Cửa phải kiểm session có Membership tại
+// wsId ĐÓ với role ≥ min. SYSTEM bypass (K13 · D45). Response 401/403 opaque
+// khuôn checkApiRole. Wrap cache() dedupe intra-request (α V1) — args (number,
+// Role) primitive nên reference/value equality tự động.
+export const checkApiRoleForWorkspace = cache(async (
+  wsIdFromUrl: number,
+  min: Role,
+): Promise<Session | Response> => {
+  const s = await getSession();
+  if (!s) {
+    return new Response(JSON.stringify({ ok: false, error: 'unauthorized' }), {
+      status: 401, headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  if (s.isSystem) return s;
+  const m = await prisma.membership.findUnique({
+    where: { userId_workspaceId: { userId: s.sub, workspaceId: wsIdFromUrl } },
+  });
+  if (!m || !hasAtLeast(m.role, min)) {
+    return new Response(JSON.stringify({ ok: false, error: 'forbidden', need: min }), {
+      status: 403, headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  return s;
+});
 
 // P-D (2026-08-02): system-identity-only gates. `isSystem` respects elevation
 // (P-D.1a) — a non-elevated session is treated as a plain user here. Both fail with
