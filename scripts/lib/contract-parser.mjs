@@ -1,21 +1,66 @@
-// K14z-γ-2a · text-parser share cho gen/validate/test AUTH_CONTRACTS.
+// K14z-γ-2b · V5 · Generic text parser cho MỌI contract file (auth · aos-sheet · dashboard).
 //
-// D148 §5 nhà chung · RULE-3 (chép ≥2 nơi ⇒ IMPORT). 3 consumer:
-//   · scripts/gen-auth-contract.mjs  (sinh markdown)
-//   · scripts/validate-auth-contract.mjs (grep symbol tồn tại)
-//   · tests/kt-k14z-gamma2a-auth-contract.test.mjs (6 mệnh đề M1-M6)
+// D148 §5 nhà chung · RULE-3 (γ-2a có `auth-contract-parser.mjs` local — γ-2b generic hoá,
+// bản 2/3 chép sẽ drift · LUẬT MẸ).
 //
-// Không import runtime auth-contract.ts (server-only · kéo Prisma). Parse text.
+// Consumer:
+//   · scripts/gen-contract.mjs  (sinh markdown per contract source)
+//   · scripts/validate-contract.mjs (grep symbol tồn tại per contract source)
+//   · tests/kt-k14z-gamma2b-contracts.test.mjs (6 mệnh đề × 3 contract source)
+//
+// KHÔNG import runtime contract .ts (auth-contract server-only · dashboard-contract
+// server-only · aos-sheet/contract type-only). Parse text.
 
 import { readFileSync } from 'node:fs';
 
-export function loadAuthContractsText(contractPath) {
+/**
+ * Bảng khai 3 contract source — 1 nguồn cho gen/validate/test.
+ * Thêm source mới = thêm 1 entry ở đây (D148 luật 2 mặt DƯƠNG bề mặt khai bằng dữ liệu).
+ */
+export const CONTRACT_SOURCES = {
+  auth: {
+    key: 'auth',
+    sourcePath: 'src/lib/auth-contract.ts',
+    arrayName: 'AUTH_CONTRACTS',
+    expectedLength: 14,
+    markdownOut: 'src/lib/auth-contract.generated.md',
+    title: 'Auth Contract — 14 năng lực public (SINH RA · D148 §5 · CẤM gõ tay)',
+    // Câu THỪA KẾ: 2 dòng import mẫu (client import type + server import runtime).
+    thuaKeClient: "import type { ContractEntry, LockKey, MCode } from '@/lib/contract-types';",
+    thuaKeServer: "import { checkApiRole, checkApiRoleForWorkspace, requireSession } from '@/lib/auth';",
+    thuaKeNote: 'Runtime: server-only artifact. Client cần KIỂU ⇒ `import type` OK. Client cần GIÁ TRỊ ⇒ đọc BẢN SINH RA (file này), CẤM import auth-contract.ts.',
+  },
+  'aos-sheet': {
+    key: 'aos-sheet',
+    sourcePath: 'src/lib/aos-sheet/contract.ts',
+    arrayName: 'AOS_SHEET_CONTRACTS',
+    expectedLength: 8,
+    markdownOut: 'src/lib/aos-sheet/contract.generated.md',
+    title: 'AOS Sheet Contract — 8 năng lực (4 client + 4 server endpoint) (SINH RA · D148 §5 · CẤM gõ tay)',
+    thuaKeClient: "import type { AOS_SHEET_CONTRACTS } from '@/lib/aos-sheet/contract';",
+    thuaKeServer: "import { previewSheet, confirmSheet, dismissLinkAlert, syncTarget } from '@/lib/aos-sheet/client';",
+    thuaKeNote: 'File contract KHÔNG server-only (chỉ type-only ref sync-targets). Client hàm sống ở `@/lib/aos-sheet/client` (đã \'use client\'). Server route handler sống trong `/api/aos-sheet/*` (path lấy từ `AOS_SHEET_ENDPOINTS`).',
+  },
+  dashboard: {
+    key: 'dashboard',
+    sourcePath: 'src/lib/dashboard-contract.ts',
+    arrayName: 'DASHBOARD_CONTRACTS',
+    expectedLength: 1,
+    markdownOut: 'src/lib/dashboard-contract.generated.md',
+    title: 'Dashboard Contract — 1 orchestrator (SINH RA · D148 §5 · CẤM gõ tay)',
+    thuaKeClient: "// dashboard-contract server-only · client KHÔNG import. Cần dashboard data client-side ⇒ endpoint /api/dashboard/* (chưa có · nợ tương lai).",
+    thuaKeServer: "import { fetchDashboardData } from '@/lib/dashboard/fetch-data';",
+    thuaKeNote: 'Runtime: server-only artifact (kéo Prisma + cookies). RSC page.tsx gọi trực tiếp `fetchDashboardData(session, timeframe, tpMode?, compare?)`.',
+  },
+};
+
+export function loadContractsText(contractPath, arrayName) {
   const raw = readFileSync(contractPath, 'utf8');
-  const arrStart = raw.indexOf('export const AUTH_CONTRACTS');
-  if (arrStart < 0) throw new Error(`AUTH_CONTRACTS not found in ${contractPath}`);
+  const arrStart = raw.indexOf(`export const ${arrayName}`);
+  if (arrStart < 0) throw new Error(`${arrayName} not found in ${contractPath}`);
   const openBracket = raw.indexOf('[', arrStart);
   const closeMarker = raw.indexOf('] as const;', openBracket);
-  if (openBracket < 0 || closeMarker < 0) throw new Error('AUTH_CONTRACTS array bounds not found');
+  if (openBracket < 0 || closeMarker < 0) throw new Error(`${arrayName} array bounds not found`);
   const body = raw.slice(openBracket + 1, closeMarker);
   return { raw, body, entries: splitTopLevelObjects(body) };
 }

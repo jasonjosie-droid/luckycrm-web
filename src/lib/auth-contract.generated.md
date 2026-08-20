@@ -1,6 +1,6 @@
 # Auth Contract — 14 năng lực public (SINH RA · D148 §5 · CẤM gõ tay)
 
-> Nguồn: `src/lib/auth-contract.ts` · Sinh bằng: `node scripts/gen-auth-contract.mjs`
+> Nguồn: `src/lib/auth-contract.ts` · Sinh bằng: `node scripts/gen-contract.mjs --source auth`
 > Cập nhật: chỉnh `AUTH_CONTRACTS` trong `.ts` rồi chạy lại lệnh trên. **CẤM sửa tay file này.**
 
 ## Bảng hợp đồng
@@ -24,15 +24,15 @@
 
 ## Câu THỪA KẾ (D148 §7)
 
-> **Route khác muốn dùng năng lực này thì IMPORT GÌ, TỪ ĐÂU?**
+> **Route khác / hàm khác muốn dùng năng lực này thì IMPORT GÌ, TỪ ĐÂU, KHAI DANH TÍNH GÌ, và BỊ TỪ CHỐI KHI NÀO?**
 
 ```ts
-import type { ContractEntry, LockKey, MCode } from '@/lib/auth-contract';
-// Runtime: server-only artifact. Client cần KIỂU ⇒ `import type` OK.
-// Client cần GIÁ TRỊ ⇒ đọc BẢN SINH RA (file này), CẤM import auth-contract.ts.
+import type { ContractEntry, LockKey, MCode } from '@/lib/contract-types';
 ```
 
 Consumer server-side gọi trực tiếp symbol trong cột "Gọi cái nào":
 ```ts
 import { checkApiRole, checkApiRoleForWorkspace, requireSession } from '@/lib/auth';
 ```
+
+Runtime: server-only artifact. Client cần KIỂU ⇒ `import type` OK. Client cần GIÁ TRỊ ⇒ đọc BẢN SINH RA (file này), CẤM import auth-contract.ts.

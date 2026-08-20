@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-20T14:26:47+07:00",
-  "gitSha": "57ecee1",
+  "generatedAt": "2026-08-20T15:37:29+07:00",
+  "gitSha": "dc4d2d8",
   "counts": {
     "pages": 75,
     "apiRoutes": 197,
     "models": 91,
-    "libs": 187,
+    "libs": 190,
     "navItems": 44,
     "lppFiles": 111,
     "lppBackground": 26,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 1,
     "drift": 279,
-    "edges": 1186,
+    "edges": 1191,
     "gates": 278,
     "unmappedSources": 0,
     "duplicateSymbols": 109,
     "duplicateBlocks": 61,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3075,
+    "totalLoadEdge": 3088,
     "totalLoadGate": 357,
-    "totalLoadTotal": 3432,
+    "totalLoadTotal": 3445,
     "playbookBasenameConflict": 0,
-    "found": 496,
-    "scanned": 496,
+    "found": 499,
+    "scanned": 499,
     "unreadable": 0
   },
   "pages": [
@@ -3008,6 +3008,11 @@
       "hash": "73e4e2a6"
     },
     {
+      "path": "src/lib/aos-sheet/contract.ts",
+      "loc": 233,
+      "hash": "e0ff210d"
+    },
+    {
       "path": "src/lib/aos-sheet/ensure-funds-months.ts",
       "loc": 222,
       "hash": "080d8b1d"
@@ -3074,8 +3079,8 @@
     },
     {
       "path": "src/lib/auth-contract.ts",
-      "loc": 322,
-      "hash": "81ecfa79"
+      "loc": 297,
+      "hash": "59bdad95"
     },
     {
       "path": "src/lib/auth.ts",
@@ -3223,6 +3228,11 @@
       "hash": "de8e33a6"
     },
     {
+      "path": "src/lib/contract-types.ts",
+      "loc": 36,
+      "hash": "b9c87338"
+    },
+    {
       "path": "src/lib/crawlers/discovery/certspotter.ts",
       "loc": 28,
       "hash": "affd4ff4"
@@ -3331,6 +3341,11 @@
       "path": "src/lib/currency-mode.tsx",
       "loc": 57,
       "hash": "5d17cfd9"
+    },
+    {
+      "path": "src/lib/dashboard-contract.ts",
+      "loc": 52,
+      "hash": "ba398e91"
     },
     {
       "path": "src/lib/dashboard/cache-invalidator.ts",
@@ -12673,6 +12688,22 @@
       "kind": "import"
     },
     {
+      "from": "src/lib/aos-sheet/contract.ts",
+      "fromType": "lib",
+      "to": "src/lib/aos-sheet/sync-targets.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/lib/aos-sheet/contract.ts",
+      "fromType": "lib",
+      "to": "src/lib/contract-types.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
       "from": "src/lib/aos-sheet/ensure-funds-months.ts",
       "fromType": "lib",
       "to": "src/lib/aos-sheet/writer.ts",
@@ -12895,6 +12926,14 @@
       "from": "src/lib/auth-contract.ts",
       "fromType": "lib",
       "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/lib/auth-contract.ts",
+      "fromType": "lib",
+      "to": "src/lib/contract-types.ts",
       "toType": "lib",
       "kind": "import",
       "typeOnly": true
@@ -13607,6 +13646,21 @@
       "from": "src/lib/cron/job-registry.ts",
       "fromType": "lib",
       "to": "src/lib/crawlers/registry.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/dashboard-contract.ts",
+      "fromType": "lib",
+      "to": "src/lib/contract-types.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/lib/dashboard-contract.ts",
+      "fromType": "lib",
+      "to": "src/lib/dashboard/fetch-data.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -19269,9 +19323,9 @@
       "nodeType": "script"
     },
     {
-      "file": "scripts/gen-auth-contract.mjs",
+      "file": "scripts/gen-contract.mjs",
       "rule": "R7_SCRIPT_FILE",
-      "node": "scripts/gen-auth-contract.mjs",
+      "node": "scripts/gen-contract.mjs",
       "nodeType": "script"
     },
     {
@@ -19281,9 +19335,9 @@
       "nodeType": "script"
     },
     {
-      "file": "scripts/lib/auth-contract-parser.mjs",
+      "file": "scripts/lib/contract-parser.mjs",
       "rule": "R7_SCRIPT_FILE",
-      "node": "scripts/lib/auth-contract-parser.mjs",
+      "node": "scripts/lib/contract-parser.mjs",
       "nodeType": "script"
     },
     {
@@ -19329,9 +19383,9 @@
       "nodeType": "script"
     },
     {
-      "file": "scripts/validate-auth-contract.mjs",
+      "file": "scripts/validate-contract.mjs",
       "rule": "R7_SCRIPT_FILE",
-      "node": "scripts/validate-auth-contract.mjs",
+      "node": "scripts/validate-contract.mjs",
       "nodeType": "script"
     },
     {
@@ -20991,6 +21045,12 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/aos-sheet/contract.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/aos-sheet/contract.ts",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/aos-sheet/ensure-funds-months.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/aos-sheet/ensure-funds-months.ts",
@@ -21297,6 +21357,12 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/contract-types.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/contract-types.ts",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/crawlers/discovery/certspotter.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/crawlers/discovery/certspotter.ts",
@@ -21426,6 +21492,12 @@
       "file": "src/lib/currency-mode.tsx",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/currency-mode.tsx",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/dashboard-contract.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/dashboard-contract.ts",
       "nodeType": "lib"
     },
     {
@@ -25841,9 +25913,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3075,
+    "edge": 3088,
     "gate": 357,
-    "total": 3432
+    "total": 3445
   },
   "playbookBasenameConflict": []
 }

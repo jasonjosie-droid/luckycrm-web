@@ -450,6 +450,8 @@ assert.ok(a0.totalLoad.total >= 3333,
   assert.equal(apiLocks.ent || 0, 21, `[NEO-M6] api-only ent=21 (K14z-α baseline giữ); got ${apiLocks.ent}`);
 }
 // duplicates: 336 → 109 (K14z-α V2 · D156c · skip tests/ khỏi findDuplicateSymbols).
+// K14z-γ-2b GIỮ 109: 2 script generic (gen-contract/validate-contract) đã prefix
+// _genContractArgv/_validateContractArgv → không đẻ symbol:argv duplicate mới.
 // blocks: 61 giữ (V2 KHÔNG áp cho findDuplicateBlocks — copy-paste thân hàm giữa
 // test files vẫn phải bắt).
 assert.equal(a0.counts.duplicateSymbols, 109, `[NEO-M6] duplicateSymbols=109 (K14z-α V2 sau skip tests/); got ${a0.counts.duplicateSymbols}`);
@@ -458,8 +460,9 @@ assert.equal(a0.counts.duplicateBlocks, 61, `[NEO-M6] duplicateBlocks=61 giữ; 
 // K14-s3-FIX-1 (2026-08-19): lppFiles/lppBackground/cards/drift phụ thuộc LPP
 // & DOCS_DIR — CI test job không có sibling repo, các số này về 0. Tách hai
 // nhóm: LKCRM-inherent (luôn giữ) và LPP-dependent (skip khi LPP missing).
-// libs: 186 → 187 (K14z-γ-2a · 2026-08-20 · thêm src/lib/auth-contract.ts hợp đồng 5 cột · D148 §4).
-const OLD_9_LKCRM = { pages: 75, apiRoutes: 197, models: 91, libs: 187, navItems: 44 };
+// libs: 186 → 187 (K14z-γ-2a) → 190 (K14z-γ-2b · 2026-08-20 · +3 file:
+// contract-types.ts + aos-sheet/contract.ts + dashboard-contract.ts · D148 §4·§5).
+const OLD_9_LKCRM = { pages: 75, apiRoutes: 197, models: 91, libs: 190, navItems: 44 };
 const OLD_9_LPP = { lppFiles: 111, lppBackground: 26, cards: 1, drift: 279 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);

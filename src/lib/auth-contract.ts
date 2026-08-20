@@ -26,35 +26,10 @@ import {
   canViewAudit,
   canBypassWorkspace,
 } from './auth';
-
-export type LockKey = 'authn' | 'ws' | 'role' | 'runtime' | 'deny' | 'ent';
-export type MCode = 'M1' | 'M2' | 'M3';
-
-export type ContractEntry = {
-  want: string;
-  callee: {
-    module: string;
-    symbol: string;
-    signature: string;
-    ref: unknown;
-  };
-  identity: {
-    server: 'session-cookie' | 'session-cookie+role-tier' | 'api-key' | 'env-secret' | 'none';
-    client: 'none';
-  };
-  returns: {
-    type: string;
-    okShape: string;
-    failShape: string;
-  };
-  refuses: Array<{
-    when: string;
-    status: number;
-    error: string;
-  }>;
-  locks: LockKey[];
-  m: { server: MCode; client: MCode };
-};
+// V2 γ-2b · type SHARED — extract từ γ-2a (RULE-3 · bản 2/3 dùng chung).
+// Re-export cho backward compat: γ-2a consumer đang `import type { ContractEntry } from '@/lib/auth-contract'`.
+export type { LockKey, MCode, ContractEntry } from './contract-types';
+import type { ContractEntry } from './contract-types';
 
 // Session helper types (imported to keep tsc verifying the shape references).
 export type _SessionRef = Session;

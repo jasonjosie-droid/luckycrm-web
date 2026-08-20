@@ -913,6 +913,8 @@
 {"from":"src/lib/anomaly.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/anomaly.ts","fromType":"lib","to":"src/lib/event-bus.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/anomaly.ts","fromType":"lib","to":"src/lib/logger.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/aos-sheet/contract.ts","fromType":"lib","to":"src/lib/aos-sheet/sync-targets.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/lib/aos-sheet/contract.ts","fromType":"lib","to":"src/lib/contract-types.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/aos-sheet/ensure-funds-months.ts","fromType":"lib","to":"src/lib/aos-sheet/writer.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/aos-sheet/ensure-funds-months.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/aos-sheet/sync-targets.ts","fromType":"lib","to":"src/lib/aos-sheet/writer.ts","toType":"lib","kind":"import","typeOnly":true}
@@ -944,6 +946,7 @@
 {"from":"src/lib/audit/mastermind-events.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/audit/mastermind-events.ts","fromType":"lib","to":"src/lib/view-mode.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/auth-contract.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/lib/auth-contract.ts","fromType":"lib","to":"src/lib/contract-types.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/auth.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/auth.ts","fromType":"lib","to":"src/lib/effective-workspace-lookup.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/backup.ts","fromType":"lib","to":"src/lib/logger.ts","toType":"lib","kind":"import"}
@@ -1043,6 +1046,8 @@
 {"from":"src/lib/cron/dispatcher.ts","fromType":"lib","to":"src/lib/cron/job-registry.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cron/dispatcher.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cron/job-registry.ts","fromType":"lib","to":"src/lib/crawlers/registry.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/dashboard-contract.ts","fromType":"lib","to":"src/lib/contract-types.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/lib/dashboard-contract.ts","fromType":"lib","to":"src/lib/dashboard/fetch-data.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/dashboard/fetch-data.ts","fromType":"lib","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/dashboard/fetch-data.ts","fromType":"lib","to":"src/lib/analytics/commission-usd-context.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/dashboard/fetch-data.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
