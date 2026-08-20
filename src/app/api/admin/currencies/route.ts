@@ -3,24 +3,23 @@
 // Xoá = soft-delete (active=false) nếu có topup tham chiếu; hard-delete nếu chưa dùng.
 
 import { NextResponse } from 'next/server';
-import { requireSession, hasWsRole } from '@/lib/auth';
+import { checkApiRole } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 
 export const runtime = 'nodejs';
 
 export async function GET() {
-  const session = await requireSession();
-  if (!(await hasWsRole(session, 'STAFF'))) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const guard = await checkApiRole('STAFF');
+  if (guard instanceof Response) return guard;
   // Read: mọi member đọc được (dropdown chọn đơn vị khi tạo topup)
   const rows = await prisma.currency.findMany({ orderBy: [{ order: 'asc' }, { code: 'asc' }] });
   return NextResponse.json({ ok: true, rows });
 }
 
 export async function POST(req: Request) {
-  const session = await requireSession();
-  if (!(await hasWsRole(session, 'FOUNDER'))) {
-    return NextResponse.json({ ok: false, error: 'FOUNDER+ required (D89)' }, { status: 403 });
-  }
+  const guard = await checkApiRole('FOUNDER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const body = await req.json().catch(() => ({}));
   const code = String(body?.code ?? '').trim().toUpperCase();
   const name = String(body?.name ?? '').trim();
@@ -46,10 +45,9 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  const session = await requireSession();
-  if (!(await hasWsRole(session, 'FOUNDER'))) {
-    return NextResponse.json({ ok: false, error: 'FOUNDER+ required (D89)' }, { status: 403 });
-  }
+  const guard = await checkApiRole('FOUNDER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const body = await req.json().catch(() => ({}));
   const id = Number(body?.id);
   if (!Number.isInteger(id) || id <= 0) return NextResponse.json({ ok: false, error: 'id required' }, { status: 400 });
@@ -68,10 +66,9 @@ export async function PATCH(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  const session = await requireSession();
-  if (!(await hasWsRole(session, 'FOUNDER'))) {
-    return NextResponse.json({ ok: false, error: 'FOUNDER+ required (D89)' }, { status: 403 });
-  }
+  const guard = await checkApiRole('FOUNDER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const url = new URL(req.url);
   const id = Number(url.searchParams.get('id'));
   if (!Number.isInteger(id) || id <= 0) return NextResponse.json({ ok: false, error: 'id required' }, { status: 400 });

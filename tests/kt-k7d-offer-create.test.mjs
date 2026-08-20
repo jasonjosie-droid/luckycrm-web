@@ -160,7 +160,8 @@ if (!/hasWsRole\(session,\s*['"]LEADER['"]\)/.test(postRoute)) {
   badLog('(d) POST /api/offers mất gate LEADER+ (đọc source thật)');
   dFail++;
 }
-if (!/hasWsRole\(session,\s*['"]LEADER['"]\)/.test(checkRoute)) {
+// K14z-β (20/08): code-check migrated hasWsRole→checkApiRole (semantic tương đương).
+if (!/(hasWsRole\(session,\s*['"]LEADER['"]\)|checkApiRole\(['"]LEADER['"]\))/.test(checkRoute)) {
   badLog('(d) code-check thiếu gate LEADER+');
   dFail++;
 }

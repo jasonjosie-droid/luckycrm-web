@@ -163,9 +163,15 @@ assert(!roleDefaults.includes('SYSTEM'),
   `(e) Không cột role nào có @default("SYSTEM") · defaults hiện tại: ${roleDefaults.join(',')}`);
 
 // ── (f) DƯƠNG · kiểm kê D96 · payroll 6 dòng ────────────────────────────
+// K14z-β (20/08): 4 file migrated `hasWsRole(session,'X')` → `checkApiRole('X')`
+// (payroll/[id] L13 · payroll/compute · departments · employees). Regex mustL
+// mở rộng nhận cả 2 hình dạng gate — semantic 100% tương đương (checkApiRole
+// bên trong gọi hasWsRole). Assertion NEGATIVE (ADMIN/MANAGER) không đổi.
+const LEADER_GATE_RE = /(hasWsRole\(session,\s*'LEADER'\)|checkApiRole\('LEADER'\))/;
+const FOUNDER_GATE_RE = /(hasWsRole\(session,\s*'FOUNDER'\)|checkApiRole\('FOUNDER'\))/;
 const PAYROLL_FILES = [
-  ['src/app/(dash)/payroll/page.tsx',       /hasWsRole\(session,\s*'LEADER'\)/, /hasWsRole\(session,\s*'FOUNDER'\)/],
-  ['src/app/api/payroll/[id]/route.ts',     /hasWsRole\(session,\s*'LEADER'\)/, /hasWsRole\(session,\s*'FOUNDER'\)/],
+  ['src/app/(dash)/payroll/page.tsx',       LEADER_GATE_RE, FOUNDER_GATE_RE],
+  ['src/app/api/payroll/[id]/route.ts',     LEADER_GATE_RE, FOUNDER_GATE_RE],
 ];
 for (const [rel, mustL, mustF] of PAYROLL_FILES) {
   const src = readFileSync(join(ROOT, rel), 'utf8');
@@ -177,7 +183,7 @@ for (const [rel, mustL, mustF] of PAYROLL_FILES) {
 const PAYROLL_ROUTES_LEADER = ['src/app/api/payroll/route.ts', 'src/app/api/payroll/compute/route.ts'];
 for (const rel of PAYROLL_ROUTES_LEADER) {
   const src = readFileSync(join(ROOT, rel), 'utf8');
-  assert(/hasWsRole\(session,\s*'LEADER'\)/.test(src),
+  assert(LEADER_GATE_RE.test(src),
     `(f) ${rel} · MANAGER → LEADER`);
 }
 // DƯƠNG kiểm kê FOUNDER (D96): users · webhooks · telegram · reports · treasury/cards · cron/rollup
@@ -206,7 +212,7 @@ const LEADER_GATES = [
 ];
 for (const rel of LEADER_GATES) {
   const src = readFileSync(join(ROOT, rel), 'utf8');
-  assert(/(hasWsRole\([^)]*'LEADER'\)|requireRole\('LEADER'\)|hasAtLeast\(\w+,\s*'LEADER'\))/.test(src),
+  assert(/(hasWsRole\([^)]*'LEADER'\)|requireRole\('LEADER'\)|hasAtLeast\(\w+,\s*'LEADER'\)|checkApiRole\('LEADER'\))/.test(src),
     `(f) ${rel} · gác LEADER (D96)`);
 }
 

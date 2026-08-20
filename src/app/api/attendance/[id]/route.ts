@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast , hasWsRole, type Session } from '@/lib/auth';
+import { checkApiRole, type Session } from '@/lib/auth';
 import { visibleEmployeesFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
 
@@ -15,8 +15,9 @@ async function findVisibleRecord(session: Session, id: number) {
 }
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
-  if (!await hasWsRole(session, 'LEADER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const guard = await checkApiRole('LEADER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const { id } = await params;
   const recId = Number(id);
   const existing = await findVisibleRecord(session, recId);
@@ -32,8 +33,9 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
-  if (!await hasWsRole(session, 'LEADER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const guard = await checkApiRole('LEADER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const { id } = await params;
   const recId = Number(id);
   const existing = await findVisibleRecord(session, recId);

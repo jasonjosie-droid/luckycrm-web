@@ -222,7 +222,8 @@ const suggestMjs = READ('src/lib/offers/suggest-offer-name.mjs');
     badLog('(d) POST /api/offers mất gate LEADER+');
     dFail++;
   }
-  if (!/hasWsRole\(session,\s*['"]LEADER['"]\)/.test(checkRoute)) {
+  // K14z-β (20/08): code-check migrated hasWsRole→checkApiRole (semantic tương đương).
+  if (!/(hasWsRole\(session,\s*['"]LEADER['"]\)|checkApiRole\(['"]LEADER['"]\))/.test(checkRoute)) {
     badLog('(d) code-check mất gate LEADER+');
     dFail++;
   }

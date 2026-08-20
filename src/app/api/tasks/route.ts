@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
+import { requireSession, hasWsRole, checkApiRole } from '@/lib/auth';
 import { visibleEmployeesFilter, isCidVisible } from '@/lib/access';
 import { getActiveEmployeeId } from '@/lib/employee-context';
 import { audit, ipFromRequest } from '@/lib/audit';
@@ -41,8 +41,9 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const session = await requireSession();
-  if (!await hasWsRole(session, 'STAFF')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const guard = await checkApiRole('STAFF');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const body = await req.json().catch(() => ({}));
   const { title, description, priority, assignedEmployeeId, relatedCid, relatedCampaignId, dueDate } = body || {};
   if (!title) return NextResponse.json({ ok: false, error: 'title-required' }, { status: 400 });

@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { requireSession, hasAtLeast , hasWsRole } from '@/lib/auth';
+import { checkApiRole } from '@/lib/auth';
 import { visibleEmployeesFilter } from '@/lib/access';
 import { checkFounderPowerApi } from '@/lib/founder-powers-server';
 import { serialize } from '@/lib/prisma-serialized';
@@ -34,8 +34,9 @@ const COLUMNS: CsvColumn<Row>[] = [
 ];
 
 export async function GET(req: Request) {
-  const session = await requireSession();
-  if (!await hasWsRole(session, 'LEADER')) return new Response('forbidden', { status: 403 });
+  const guard = await checkApiRole('LEADER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   // audit-wave-2 F-17: export.bulk power gate.
   if (!session.isSystem) {
     const gate = await checkFounderPowerApi('export.bulk');

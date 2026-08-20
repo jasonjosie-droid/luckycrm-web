@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
+import { checkApiRole } from '@/lib/auth';
 import { upsertEnvelope, type Envelope } from '@/lib/sync-upsert';
 import { audit, ipFromRequest } from '@/lib/audit';
 
@@ -7,8 +7,9 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
-  const session = await requireSession();
-  if (!await hasWsRole(session, 'STAFF')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const guard = await checkApiRole('STAFF');
+  if (guard instanceof Response) return guard;
+  const session = guard;
 
   let body: Envelope;
   try { body = await req.json(); } catch { return NextResponse.json({ ok: false, error: 'invalid-json' }, { status: 400 }); }

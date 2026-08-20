@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, hasWsRole } from '@/lib/auth';
+import { checkApiRole, hasWsRole } from '@/lib/auth';
 import { visibleEmployeesFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
 
@@ -9,8 +9,9 @@ export const runtime = 'nodejs';
 const ALLOWED_STATUS = ['DRAFT', 'APPROVED', 'PAID'];
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
-  if (!await hasWsRole(session, 'LEADER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const guard = await checkApiRole('LEADER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const { id } = await params;
   const payrollId = Number(id);
   const body = await req.json().catch(() => ({}));

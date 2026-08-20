@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
+import { checkApiRole, canWrite } from '@/lib/auth';
 import { isCidVisible } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
 
@@ -9,8 +9,9 @@ export const runtime = 'nodejs';
 const ALLOWED = new Set(['ACKNOWLEDGED', 'RESOLVED', 'IGNORED', 'OPEN']);
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
-  if (!await hasWsRole(session, 'STAFF')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const guard = await checkApiRole('STAFF');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const { id } = await params;
   const body = await req.json().catch(() => ({}));
   const action = String(body?.action || '').toUpperCase();

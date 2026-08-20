@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, hasWsRole } from '@/lib/auth';
+import { checkApiRole } from '@/lib/auth';
 import { writeWorkspaceId } from '@/lib/ws-scope';
 import { normalizeDomain } from '@/lib/domain-normalize.mjs';
 import {
@@ -28,10 +28,9 @@ export const dynamic = 'force-dynamic';
 // landingDomain != '' để SQL ↔ app CÙNG LUẬT (feedback_sql_guard_index_same_law).
 
 export async function GET(req: Request) {
-  const session = await requireSession();
-  if (!await hasWsRole(session, 'LEADER')) {
-    return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
-  }
+  const guard = await checkApiRole('LEADER');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   const { searchParams } = new URL(req.url);
   const rawCode = searchParams.get('code') || '';
   const rawDomain = searchParams.get('domain') || '';

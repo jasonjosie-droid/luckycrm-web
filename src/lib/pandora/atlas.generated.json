@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-19T21:34:14+07:00",
-  "gitSha": "f13010e",
+  "generatedAt": "2026-08-19T22:38:18+07:00",
+  "gitSha": "b0b2a72",
   "counts": {
     "pages": 75,
     "apiRoutes": 197,
@@ -458,7 +458,7 @@
     {
       "path": "/api/accounts/[cid]",
       "file": "src/app/api/accounts/[cid]/route.ts",
-      "hash": "c612fae5",
+      "hash": "b9b5cd7b",
       "methods": [
         "PUT"
       ]
@@ -482,7 +482,7 @@
     {
       "path": "/api/admin/currencies",
       "file": "src/app/api/admin/currencies/route.ts",
-      "hash": "0df37883",
+      "hash": "3f91050a",
       "methods": [
         "GET",
         "POST",
@@ -564,7 +564,7 @@
     {
       "path": "/api/ai/analyze/[cid]",
       "file": "src/app/api/ai/analyze/[cid]/route.ts",
-      "hash": "3ae34bef",
+      "hash": "d6fc9728",
       "methods": [
         "POST"
       ]
@@ -598,7 +598,7 @@
     {
       "path": "/api/ai/insights/[id]",
       "file": "src/app/api/ai/insights/[id]/route.ts",
-      "hash": "0b7154c8",
+      "hash": "6a04f709",
       "methods": [
         "DELETE"
       ]
@@ -631,7 +631,7 @@
     {
       "path": "/api/alerts/[id]/action",
       "file": "src/app/api/alerts/[id]/action/route.ts",
-      "hash": "ffc44267",
+      "hash": "6292aa89",
       "methods": [
         "POST"
       ]
@@ -713,7 +713,7 @@
     {
       "path": "/api/attendance",
       "file": "src/app/api/attendance/route.ts",
-      "hash": "3ec9f16f",
+      "hash": "abe30ee4",
       "methods": [
         "GET",
         "POST"
@@ -722,7 +722,7 @@
     {
       "path": "/api/attendance/[id]",
       "file": "src/app/api/attendance/[id]/route.ts",
-      "hash": "e9f358bf",
+      "hash": "f2884175",
       "methods": [
         "PUT",
         "DELETE"
@@ -846,7 +846,7 @@
     {
       "path": "/api/badges/[id]",
       "file": "src/app/api/badges/[id]/route.ts",
-      "hash": "916b3a85",
+      "hash": "bc62aab6",
       "methods": [
         "DELETE"
       ]
@@ -1109,7 +1109,7 @@
     {
       "path": "/api/departments",
       "file": "src/app/api/departments/route.ts",
-      "hash": "86324c3b",
+      "hash": "671840a8",
       "methods": [
         "GET",
         "POST"
@@ -1118,7 +1118,7 @@
     {
       "path": "/api/departments/[id]",
       "file": "src/app/api/departments/[id]/route.ts",
-      "hash": "6d074894",
+      "hash": "48c20229",
       "methods": [
         "PUT",
         "DELETE"
@@ -1151,7 +1151,7 @@
     {
       "path": "/api/employees",
       "file": "src/app/api/employees/route.ts",
-      "hash": "483fab97",
+      "hash": "ef0d9ed1",
       "methods": [
         "GET",
         "POST"
@@ -1160,7 +1160,7 @@
     {
       "path": "/api/employees/[id]",
       "file": "src/app/api/employees/[id]/route.ts",
-      "hash": "35b705d5",
+      "hash": "7f865387",
       "methods": [
         "PUT",
         "DELETE"
@@ -1225,7 +1225,7 @@
     {
       "path": "/api/export/employees",
       "file": "src/app/api/export/employees/route.ts",
-      "hash": "32b98b3e",
+      "hash": "a7c8b4e1",
       "methods": [
         "GET"
       ]
@@ -1233,7 +1233,7 @@
     {
       "path": "/api/gamification/award",
       "file": "src/app/api/gamification/award/route.ts",
-      "hash": "603339ad",
+      "hash": "f9ba7c3d",
       "methods": [
         "POST"
       ]
@@ -1249,7 +1249,7 @@
     {
       "path": "/api/gamification/xp",
       "file": "src/app/api/gamification/xp/route.ts",
-      "hash": "ecfb8363",
+      "hash": "6fd65b1f",
       "methods": [
         "POST"
       ]
@@ -1257,7 +1257,7 @@
     {
       "path": "/api/goals",
       "file": "src/app/api/goals/route.ts",
-      "hash": "26783140",
+      "hash": "54343057",
       "methods": [
         "GET",
         "POST"
@@ -1266,7 +1266,7 @@
     {
       "path": "/api/goals/[id]",
       "file": "src/app/api/goals/[id]/route.ts",
-      "hash": "202924e2",
+      "hash": "b18058b6",
       "methods": [
         "DELETE"
       ]
@@ -1306,7 +1306,7 @@
     {
       "path": "/api/import/json",
       "file": "src/app/api/import/json/route.ts",
-      "hash": "f4e2e475",
+      "hash": "a4916212",
       "methods": [
         "POST"
       ]
@@ -1519,7 +1519,7 @@
     {
       "path": "/api/offers/code-check",
       "file": "src/app/api/offers/code-check/route.ts",
-      "hash": "a2d31f20",
+      "hash": "4d2f2b52",
       "methods": [
         "GET"
       ]
@@ -1571,7 +1571,7 @@
     {
       "path": "/api/payroll/[id]",
       "file": "src/app/api/payroll/[id]/route.ts",
-      "hash": "b129c316",
+      "hash": "1e83e146",
       "methods": [
         "PUT"
       ]
@@ -1579,7 +1579,7 @@
     {
       "path": "/api/payroll/compute",
       "file": "src/app/api/payroll/compute/route.ts",
-      "hash": "206e9f5f",
+      "hash": "e489ea75",
       "methods": [
         "POST"
       ]
@@ -1624,7 +1624,7 @@
     {
       "path": "/api/reports/[id]/run",
       "file": "src/app/api/reports/[id]/run/route.ts",
-      "hash": "28fc664a",
+      "hash": "3b9978ab",
       "methods": [
         "POST"
       ]
@@ -1735,7 +1735,7 @@
     {
       "path": "/api/tasks",
       "file": "src/app/api/tasks/route.ts",
-      "hash": "3d42cd5c",
+      "hash": "6204b5e5",
       "methods": [
         "GET",
         "POST"
@@ -1744,7 +1744,7 @@
     {
       "path": "/api/tasks/[id]",
       "file": "src/app/api/tasks/[id]/route.ts",
-      "hash": "67beef97",
+      "hash": "0d5077f5",
       "methods": [
         "PUT",
         "DELETE"
@@ -1858,7 +1858,7 @@
     {
       "path": "/api/treasury/expense/[id]",
       "file": "src/app/api/treasury/expense/[id]/route.ts",
-      "hash": "94e325ee",
+      "hash": "58966851",
       "methods": [
         "DELETE"
       ]
@@ -14667,10 +14667,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@10"
+        "helper:checkApiRole@10"
       ],
       "inlineSignals": []
     },
@@ -14734,10 +14735,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@12"
+        "helper:checkApiRole@12"
       ],
       "inlineSignals": []
     },
@@ -14912,15 +14914,16 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@15"
+        "helper:checkApiRole@15"
       ],
       "inlineSignals": [
         {
           "signal": "getEffectiveRole",
-          "line": 38
+          "line": 39
         }
       ]
     },
@@ -14964,10 +14967,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@10"
+        "helper:checkApiRole@10"
       ],
       "inlineSignals": []
     },
@@ -15040,10 +15044,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@12"
+        "helper:checkApiRole@12"
       ],
       "inlineSignals": []
     },
@@ -15217,10 +15222,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@18"
+        "helper:checkApiRole@18"
       ],
       "inlineSignals": []
     },
@@ -15259,10 +15265,12 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@13"
+        "helper:requireSession@13",
+        "helper:checkApiRole@44"
       ],
       "inlineSignals": []
     },
@@ -15417,10 +15425,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@9"
+        "helper:checkApiRole@9"
       ],
       "inlineSignals": []
     },
@@ -16041,10 +16050,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@18"
+        "helper:checkApiRole@18"
       ],
       "inlineSignals": []
     },
@@ -16055,10 +16065,12 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@11"
+        "helper:requireSession@11",
+        "helper:checkApiRole@22"
       ],
       "inlineSignals": []
     },
@@ -16119,10 +16131,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@17"
+        "helper:checkApiRole@17"
       ],
       "inlineSignals": []
     },
@@ -16133,10 +16146,12 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@11"
+        "helper:requireSession@11",
+        "helper:checkApiRole@23"
       ],
       "inlineSignals": []
     },
@@ -16258,10 +16273,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@37"
+        "helper:checkApiRole@37"
       ],
       "inlineSignals": []
     },
@@ -16272,10 +16288,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@11"
+        "helper:checkApiRole@11"
       ],
       "inlineSignals": []
     },
@@ -16300,10 +16317,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@10"
+        "helper:checkApiRole@10"
       ],
       "inlineSignals": []
     },
@@ -16314,10 +16332,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@10"
+        "helper:checkApiRole@10"
       ],
       "inlineSignals": []
     },
@@ -16328,10 +16347,12 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@12"
+        "helper:requireSession@12",
+        "helper:checkApiRole@26"
       ],
       "inlineSignals": []
     },
@@ -16402,10 +16423,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@10"
+        "helper:checkApiRole@10"
       ],
       "inlineSignals": []
     },
@@ -16773,10 +16795,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@31"
+        "helper:checkApiRole@31"
       ],
       "inlineSignals": []
     },
@@ -16865,10 +16888,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@12"
+        "helper:checkApiRole@12"
       ],
       "inlineSignals": []
     },
@@ -16879,10 +16903,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@9"
+        "helper:checkApiRole@9"
       ],
       "inlineSignals": []
     },
@@ -16934,10 +16959,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@10"
+        "helper:checkApiRole@10"
       ],
       "inlineSignals": []
     },
@@ -17229,10 +17255,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@27"
+        "helper:checkApiRole@27"
       ],
       "inlineSignals": []
     },
@@ -17243,10 +17270,12 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@14"
+        "helper:requireSession@14",
+        "helper:checkApiRole@44"
       ],
       "inlineSignals": []
     },
@@ -17467,10 +17496,11 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@20"
+        "helper:checkApiRole@20"
       ],
       "inlineSignals": []
     },

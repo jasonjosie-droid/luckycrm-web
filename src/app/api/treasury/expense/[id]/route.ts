@@ -8,7 +8,7 @@
 // Xoá cross-workspace/cross-category = leak · gác kép qua workspaceId.
 
 import { NextResponse } from 'next/server';
-import { requireSession, hasWsRole } from '@/lib/auth';
+import { checkApiRole, hasWsRole } from '@/lib/auth';
 import { checkFounderPowerApi } from '@/lib/founder-powers-server';
 import { writeWorkspaceId } from '@/lib/ws-scope';
 import { prisma } from '@/lib/db';
@@ -17,8 +17,9 @@ import { invalidateDashboardBroad } from '@/lib/dashboard/cache-invalidator';
 export const runtime = 'nodejs';
 
 export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
-  if (!(await hasWsRole(session, 'STAFF'))) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  const guard = await checkApiRole('STAFF');
+  if (guard instanceof Response) return guard;
+  const session = guard;
   if (!session.isSystem && !(await hasWsRole(session, 'LEADER'))) {
     const powerGate = await checkFounderPowerApi('treasury.expense.create');
     if (powerGate instanceof Response) return powerGate;

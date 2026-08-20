@@ -431,20 +431,23 @@ assert.ok(a0.totalLoad.total >= 3333,
 // NEO-M6 · 0 delta trên số s3 KHÔNG đụng (locks/duplicates/9-khoá-cũ)
 // ============================================================
 
-// Api-only locks — BASELINE RATCHET (§3.3 · K14z-α · 19/08 · luật 8g số dịch được):
-//   authn: 121 → 175 (+54) do V1 bump HELPER_LOCKS +5 (checkSystemApi·requireApiKey·
-//     checkFeatureApi·checkCrawlApiRole·checkCronToken — 5 helpers mang `authn`).
-//   ws: 45 → 50 (+5) do requireApiKey lock `ws` (workspaceId từ ApiKey metadata).
-//   role: 22 → 66 (+44) do checkSystemApi + checkCrawlApiRole mang `role`.
-//   ent (mới): 21 do checkFeatureApi + requireApiKey + requireFounderPower (đã có).
-// Đây là ĐỔI HỢP LÝ do scope MASTER K14z-α (D158 §5 bảng · V4 measurement).
+// Api-only locks — BASELINE RATCHET (§3.3 · luật 8g số dịch được):
+//   authn: 121 → 175 (K14z-α V1 bump HELPER_LOCKS +5). Giữ 175 sau K14z-β vì 25
+//     handler migrated cook mới dùng checkApiRole (authn+role) — 25 handler CŨ
+//     đã có authn qua requireSession, nên authn count 0 delta.
+//   ws: 45 → 50 (K14z-α V1 do requireApiKey lock ws). Giữ 50 sau K14z-β.
+//   role: 22 → 66 → 91 (K14z-α +44 do bump helpers · K14z-β +25 do migrate 25
+//     handler từ `requireSession+inline hasWsRole` sang `checkApiRole` — bổ
+//     sung role lock cho chúng, khai đúng gate hiện có §2.3 luật §5).
+//   ent: 21 (K14z-α giữ, K14z-β không đụng).
+// Đây là ĐỔI HỢP LÝ do scope MASTER K14z-β (L33 · D163 6 vế · 20/08).
 {
   const apiLocks = a0.gates.filter((g) => g.nodeType === 'api')
     .reduce((acc, g) => { for (const k of g.locks || []) acc[k] = (acc[k] || 0) + 1; return acc; }, {});
-  assert.equal(apiLocks.authn || 0, 175, `[NEO-M6] api-only authn=175 (K14z-α baseline sau V1 bump); got ${apiLocks.authn}`);
-  assert.equal(apiLocks.ws || 0, 50, `[NEO-M6] api-only ws=50 (K14z-α baseline); got ${apiLocks.ws}`);
-  assert.equal(apiLocks.role || 0, 66, `[NEO-M6] api-only role=66 (K14z-α baseline); got ${apiLocks.role}`);
-  assert.equal(apiLocks.ent || 0, 21, `[NEO-M6] api-only ent=21 (K14z-α baseline mới); got ${apiLocks.ent}`);
+  assert.equal(apiLocks.authn || 0, 175, `[NEO-M6] api-only authn=175 (K14z-α+β baseline); got ${apiLocks.authn}`);
+  assert.equal(apiLocks.ws || 0, 50, `[NEO-M6] api-only ws=50 (K14z-α+β baseline); got ${apiLocks.ws}`);
+  assert.equal(apiLocks.role || 0, 91, `[NEO-M6] api-only role=91 (K14z-α 66 +K14z-β 25); got ${apiLocks.role}`);
+  assert.equal(apiLocks.ent || 0, 21, `[NEO-M6] api-only ent=21 (K14z-α baseline giữ); got ${apiLocks.ent}`);
 }
 // duplicates: 336 → 109 (K14z-α V2 · D156c · skip tests/ khỏi findDuplicateSymbols).
 // blocks: 61 giữ (V2 KHÔNG áp cho findDuplicateBlocks — copy-paste thân hàm giữa
