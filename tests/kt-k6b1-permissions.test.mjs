@@ -675,12 +675,22 @@ function extractModelBody(src, name) {
           `V4-GET-CALLS-REDACT-members 🟥 · GET NextResponse.json phải nhận \`members: ${redactedId}.members\` (liên kết đối số · D175 D75)`,
         );
 
-        // ── Trích block ARGUMENTS của `return NextResponse.json(...)` cuối GET
-        // (paren-match). Đây là RESPONSE BLOCK — regex ÂM chỉ áp đây, không
+        // ── Trích block ARGUMENTS của `return NextResponse.json(...)` CUỐI GET
+        // (paren-match). Đây là RESPONSE THẬT — regex ÂM chỉ áp đây, không
         // toàn thân GET (memberships.map trong INPUT của redact({...}) là HỢP LỆ).
+        //
+        // 🟥 FIX-2 D177: dùng `matchAll` lấy phần tử CUỐI, không `.match` (lấy đầu).
+        // GET β2a có 2 `return NextResponse.json(`:
+        //   ~L103 nhánh lỗi 400 (`no-workspace`) — KHÔNG phải response thật
+        //   ~L164 response thật với `redacted.*` — cái này mới cần soi
+        // Bản đầu FIX-1 dùng `.match` (single) ⇒ lấy L103 nhánh lỗi ⇒
+        // 2 assertion ÂM (no-raw-map/no-raw-keys) không bao giờ đỏ được
+        // = xanh vô nghĩa (E13). Đột biến ⑫ MASTER (GIỮ redact, response cuối
+        // trả raw) lộ vấn đề: 2 DƯƠNG ĐỎ đúng nhưng 2 ÂM XANH oan.
         function extractResponseBlock(body) {
-          const m = body.match(/return\s+NextResponse\.json\s*\(/);
-          if (!m) return null;
+          const matches = [...body.matchAll(/return\s+NextResponse\.json\s*\(/g)];
+          if (matches.length === 0) return null;
+          const m = matches[matches.length - 1]; // 🟥 match CUỐI
           const start = m.index + m[0].length;
           let depth = 1;
           let j = start;
