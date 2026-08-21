@@ -448,6 +448,26 @@ function extractModelBody(src, name) {
           /\bworkspaceId\b/.test(whereBlock),
           `V2-P2i-BẤT-BIẾN-ws 🟥 · prisma.${c.model}.${c.method} PHẢI có workspaceId trong WHERE (§3.3 chống leak chéo tenant · đột biến ⑨ D173)`,
         );
+
+        // ── P2i-BẤT-BIẾN-ws-real 🟥 · FIX-3 · D174 · CA CUỐI TRỤC REGEX ─
+        // Đột biến ⑩ MASTER: `where: { workspaceId: undefined, userId }` —
+        // Prisma coi `undefined` = BỎ filter (idiom chuẩn) ⇒ lỗ ⑨ quay lại
+        // y hệt, nhưng chữ `workspaceId` VẪN nằm trong WHERE nên guard `ws`
+        // xanh. Siết: `workspaceId:` KHÔNG được theo bởi literal `undefined`
+        // hoặc `null` — value phải là identifier có ràng buộc thật.
+        //
+        // Chống đỏ oan compound key `userId_workspaceId: { userId, workspaceId: wsId }`
+        // — value là identifier `wsId`, không match `(undefined|null)`.
+        //
+        // 🟥 TUYÊN BỐ TRẦN (D174): sau ca này, `tsc` chặn ca "biến runtime
+        // undefined" (`wsId: number` không nhận undefined). Bất biến TĨNH
+        // HOÀN TẤT. Ca thứ 5 xuất hiện ⇒ DỪNG, khai landmine (luật 8f/8d ·
+        // E32) — CẤM chồng regex vô hạn.
+        const nullishMatch = whereBlock.match(/\bworkspaceId\s*:\s*(undefined|null)\b/);
+        assert(
+          !nullishMatch,
+          `V2-P2i-BẤT-BIẾN-ws-real 🟥 · prisma.${c.model}.${c.method}: workspaceId KHÔNG được là '${nullishMatch?.[1] ?? ''}' (Prisma coi = BỎ filter · leak chéo tenant · đột biến ⑩ D174)`,
+        );
       }
     }
   }
