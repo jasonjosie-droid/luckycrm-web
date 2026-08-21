@@ -618,6 +618,104 @@ function extractModelBody(src, name) {
       'V4-P4e-noqueryws · DELETE: KHÔNG đọc workspaceId từ query/body',
     );
   }
+
+  // ── V4-GET-CALLS-REDACT 🟥 · FIX-1 D176 · CỬA GET GỌI HÀM THUẦN redact ─
+  // Mệnh đề β2a DoD #5: GET trả kết quả `redact(...)`, không `memberships.map`
+  // — khoá LIÊN KẾT ĐỐI SỐ ở CỬA (route.ts), không ở hàm thuần (redact.mjs).
+  //
+  // MASTER đột biến ⑪ (bỏ hẳn redact khỏi GET, trả memberships.map + PERMISSIONS_ALL):
+  // kt-k6b2a-redact 26/0 xanh (test redact.mjs, không đụng route.ts), kt-k6b1
+  // hiện tại (trước FIX-1) 70/0 xanh — LỖ D62/D75 sống nguyên vì không guard
+  // nào ở CỬA khoá liên kết GET↔redact. D176 cơ chế: bằng chứng cùng LOẠI +
+  // cùng FILE với mệnh đề — assertion phải ở đây (kt-k6b1-permissions guard
+  // cú pháp cho route.ts), không ở kt-k6b2a-redact (thuần hành vi cho redact).
+  //
+  // Khuôn P2i-BẤT-BIẾN (β1-FIX-2 · brace-match extract + regex trong thân):
+  {
+    // ── Trích thân GET (brace-match). E13 chống XANH RỖNG: trích fail ⇒ ĐỎ.
+    const getBody = extractBlockAfter(
+      src,
+      /export\s+async\s+function\s+GET\s*\(/,
+    );
+    assert(
+      !!getBody,
+      'V4-GET-CALLS-REDACT-body · trích được thân GET (chống XANH RỖNG E13)',
+    );
+
+    if (getBody) {
+      // ── Tên định danh kết quả `redact(...)` (thường 'redacted'). Regex chấp
+      // nhận biến thể `const <id> = redact(...)` hoặc `const <id> = await redact(...)`.
+      // E13 chống XANH RỖNG lần 2: 0 lời gọi `redact(` ⇒ ĐỎ.
+      const redactCallMatch = getBody.match(
+        /const\s+(\w+)\s*=\s*(?:await\s+)?redact\s*\(/,
+      );
+      assert(
+        !!redactCallMatch,
+        'V4-GET-CALLS-REDACT-invoke 🟥 · thân GET PHẢI có `const <id> = redact(...)` (D175 · D176 chống đột biến ⑪)',
+      );
+
+      if (redactCallMatch) {
+        const redactedId = redactCallMatch[1];
+
+        // ── DƯƠNG · NextResponse.json trong thân GET PHẢI nhận `permKeys` VÀ
+        // `members` từ CÙNG định danh `<redactedId>.permKeys` / `.members`.
+        // Regex khớp cả 2 field trong cùng object literal.
+        const permKeysRe = new RegExp(
+          `permKeys\\s*:\\s*${redactedId}\\.permKeys\\b`,
+        );
+        const membersRe = new RegExp(
+          `members\\s*:\\s*${redactedId}\\.members\\b`,
+        );
+        assert(
+          permKeysRe.test(getBody),
+          `V4-GET-CALLS-REDACT-permKeys 🟥 · GET NextResponse.json phải nhận \`permKeys: ${redactedId}.permKeys\` (liên kết đối số · D175 D62)`,
+        );
+        assert(
+          membersRe.test(getBody),
+          `V4-GET-CALLS-REDACT-members 🟥 · GET NextResponse.json phải nhận \`members: ${redactedId}.members\` (liên kết đối số · D175 D75)`,
+        );
+
+        // ── Trích block ARGUMENTS của `return NextResponse.json(...)` cuối GET
+        // (paren-match). Đây là RESPONSE BLOCK — regex ÂM chỉ áp đây, không
+        // toàn thân GET (memberships.map trong INPUT của redact({...}) là HỢP LỆ).
+        function extractResponseBlock(body) {
+          const m = body.match(/return\s+NextResponse\.json\s*\(/);
+          if (!m) return null;
+          const start = m.index + m[0].length;
+          let depth = 1;
+          let j = start;
+          while (j < body.length && depth > 0) {
+            const ch = body[j];
+            if (ch === '(') depth++;
+            else if (ch === ')') depth--;
+            j++;
+          }
+          return body.slice(start, j - 1);
+        }
+        const responseBlock = extractResponseBlock(getBody);
+        assert(
+          !!responseBlock,
+          'V4-GET-CALLS-REDACT-response-block · trích được block `return NextResponse.json(...)` cuối GET (chống XANH RỖNG E13)',
+        );
+
+        if (responseBlock) {
+          // ── ÂM · Response block KHÔNG được trả thẳng `memberships.map(`
+          // (đột biến ⑪). Regex chặn `members: memberships.map(` và spread.
+          assert(
+            !/memberships\.map\s*\(/.test(responseBlock),
+            'V4-GET-CALLS-REDACT-no-raw-map 🟥 · Response block KHÔNG được có `memberships.map(` — phải qua redact (D62/D75 vỡ nếu trả thẳng · đột biến ⑪)',
+          );
+
+          // ── ÂM 2 · KHÔNG được trải `permKeys: [...PERMISSIONS_ALL]` thẳng
+          // (β1 shape cũ · trước β2a). Phải cắt qua redact.permKeys.
+          assert(
+            !/permKeys\s*:\s*\[\s*\.\.\.\s*PERMISSIONS_ALL\s*\]/.test(responseBlock),
+            'V4-GET-CALLS-REDACT-no-raw-keys 🟥 · Response block KHÔNG được trả `permKeys: [...PERMISSIONS_ALL]` — D62 cắt qua redact.permKeys',
+          );
+        }
+      }
+    }
+  }
 }
 
 // ══ SÀN 7 mệnh đề — mapping từ prompt V5 ════════════════════════════════
