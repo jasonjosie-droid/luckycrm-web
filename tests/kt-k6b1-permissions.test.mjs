@@ -1,0 +1,461 @@
+// K6-β1 · TEST HÀNH VI + ĐỘT BIẾN — SÀN, không TRẦN (luật 8f · E23)
+//
+// D44 · D170 · D171 · V5. Đọc source ts bằng readFileSync + regex (khuôn
+// kt-k6a-foundation.test.mjs · TS runtime import không khả dụng trong node
+// .mjs test runner · Prisma model chưa generate trước migration).
+//
+// Sàn 7 mệnh đề bắt buộc (prompt V5) — mỗi mệnh đề PHẢI có ≥1 đột biến làm
+// nó ĐỎ; mệnh đề không dựng nổi khai thẳng cuối file. `okLog` KHÔNG dùng
+// (E13). Assertion so vị trí trong cùng thân hàm cho mệnh đề THỨ TỰ (E23 ·
+// luật 8f · "so vị trí không so 'có gọi'").
+//
+// ┌── BẢNG MỆNH ĐỀ per V (worker tự sinh · SÀN không TRẦN · luật 8f) ─────
+// │ V   Mệnh đề                                             Đột biến ĐỎ
+// │ V1  P1a · Model Permission có `permKey String`           đổi thành `permKey Int`
+// │     P1b · Khoá @@unique 3 cột (ws,user,permKey)          gỡ userId khỏi unique
+// │     P1c · Index @@index([workspaceId, userId])           gỡ index
+// │     P1d · KHÔNG cột `enabled Boolean` ở Permission       thêm `enabled Boolean`
+// │     P1e · `grantedBy Int?` (label ai cấp · D44)          bỏ grantedBy
+// │     P1f · FK cascade onDelete cho workspace + user       đổi Cascade → NoAction
+// │ V2  P2a · server.ts HÀNG ĐẦU `import 'server-only'`      xoá dòng import
+// │     P2b · hasPermission KHÔNG nhận `wsId?` param         thêm optional param
+// │     P2c · hasPermissionForWorkspace nhận `wsId:number`   xoá cửa 2 hoàn toàn
+// │     P2d · CỬA 2: Membership check TRƯỚC compute          đảo thứ tự
+// │     P2e · Cả 3 cửa wrap `cache(...)`                     bỏ wrap của 1 cửa
+// │     P2f · SYSTEM bypass return true SỚM                  xoá `if(isSystem)`
+// │     P2g · fail-safe `!wsId → false`, KHÔNG `→ true`      đổi return false→true
+// │     P2h · KHÔNG có `getGrantedPermissions ... wsId` param
+// │ V3  P3a · ROLE_DEFAULT_GRANTS có 3 key STAFF/LEADER/FOUNDER  xoá 1
+// │     P3b · STAFF_DEFAULTS = ∅                             thêm 1 quyền
+// │     P3c · FOUNDER default có tools_menu (D67·D71)        xoá tools_menu
+// │     P3d · CẤM SYSTEM là key trong ROLE_DEFAULT_GRANTS   thêm SYSTEM key
+// │ V4  P4a · GET dùng checkApiRole('LEADER') CẤM inline    inline `hasWsRole`
+// │     P4b · POST kiểm delegation TRƯỚC upsert (thứ tự)     đảo hasPermission↔upsert
+// │     P4c · POST kiểm isPermissionKey TRƯỚC upsert         bỏ isPermissionKey
+// │     P4d · grantedBy = session.sub KHÔNG body             body.grantedBy
+// │     P4e · DELETE cùng luật delegation                    bỏ hasPermission ở DELETE
+// │     P4f · CẤM caller-supplied workspaceId (body/query)   thêm body.workspaceId parse
+// │ V5  P5  · file test tồn tại + 7 sàn ①-⑦ trên            xoá 1 sàn
+// │ V6  P6  · atlas + K14 chain reaction ghi file MỚI        (thuộc V6 · guard riêng)
+// │
+// │ Ô "không dựng nổi đột biến": KHÔNG có — mọi mệnh đề trên đều có đột
+// │ biến khai được từ đọc source (guard cú pháp). Về hành vi thật (Prisma
+// │ query · Membership fetch) thuộc integration test — báo cáo §PERF ghi:
+// │ CI Deploy log `Applying migration 20260821000000_kt_k6_beta1_...` là
+// │ nghiệm hành vi Prisma tại DB thật (§0.2 luật 2c).
+
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(__dirname, '..');
+
+const SCHEMA_PATH = join(ROOT, 'prisma/schema.prisma');
+const MIGRATION_PATH = join(
+  ROOT,
+  'prisma/migrations/20260821000000_kt_k6_beta1_permission_model/migration.sql',
+);
+const SERVER_PATH = join(ROOT, 'src/lib/permissions/server.ts');
+const DEFAULTS_PATH = join(ROOT, 'src/lib/permissions/defaults.ts');
+const REGISTRY_PATH = join(ROOT, 'src/lib/permissions/registry.ts');
+const API_ROUTE_PATH = join(ROOT, 'src/app/api/permissions/route.ts');
+
+let pass = 0;
+let fail = 0;
+function ok(m) { console.log(`  ✓ ${m}`); pass++; }
+function bad(m) { console.log(`  ✗ ${m}`); fail++; process.exitCode = 1; }
+function assert(cond, msg) { cond ? ok(msg) : bad(msg); }
+
+console.log('\n▶ kt/K6-β1 · PERMISSION MODEL + HELPER + API — 7 sàn + bảng V');
+
+// Helper · brace-match extract thân function (khuôn kt-k6a M8-CHÉO).
+function extractBlockAfter(src, headerRegex) {
+  const m = src.match(headerRegex);
+  if (!m) return null;
+  const start = m.index + m[0].length;
+  let depth = 0;
+  let started = false;
+  for (let i = start; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === '{') { depth++; started = true; }
+    else if (ch === '}') {
+      depth--;
+      if (started && depth === 0) return src.slice(start, i + 1);
+    }
+  }
+  return null;
+}
+
+// Helper · brace-match extract model body trong schema.prisma.
+function extractModelBody(src, name) {
+  const re = new RegExp(`model\\s+${name}\\s*\\{`);
+  const m = src.match(re);
+  if (!m) return null;
+  const start = m.index + m[0].length;
+  let depth = 1;
+  for (let i = start; i < src.length; i++) {
+    if (src[i] === '{') depth++;
+    else if (src[i] === '}') {
+      depth--;
+      if (depth === 0) return src.slice(start, i);
+    }
+  }
+  return null;
+}
+
+// ══ V1 · Prisma model Permission + migration ══════════════════════════════
+{
+  const schema = readFileSync(SCHEMA_PATH, 'utf8');
+  const body = extractModelBody(schema, 'Permission');
+  assert(body !== null, 'V1-P1 · model Permission tồn tại trong schema.prisma');
+
+  if (body) {
+    // P1a · permKey String (không Int, không enum lạ)
+    assert(
+      /^\s*permKey\s+String\b/m.test(body),
+      'V1-P1a · `permKey String` (khai chuỗi, isPermissionKey chặn ở tầng ứng dụng)',
+    );
+
+    // P1b · @@unique 3 cột đúng thứ tự
+    assert(
+      /@@unique\(\s*\[\s*workspaceId\s*,\s*userId\s*,\s*permKey\s*\]/.test(body),
+      'V1-P1b · @@unique([workspaceId, userId, permKey]) — §3.3 Grant scope PER-WORKSPACE × PER-USER',
+    );
+
+    // P1c · @@index([workspaceId, userId]) — vé 6 Tối Ưu Tốc Độ (bắt buộc)
+    assert(
+      /@@index\(\s*\[\s*workspaceId\s*,\s*userId\s*\]/.test(body),
+      'V1-P1c · @@index([workspaceId, userId]) — mọi hasPermission tra đúng index',
+    );
+
+    // P1d · CẤM cột `enabled Boolean` (D170 · một trạng thái một cách diễn đạt)
+    assert(
+      !/^\s*enabled\s+Boolean/m.test(body),
+      'V1-P1d · KHÔNG cột `enabled Boolean` — vắng hàng = TỪ CHỐI (§2.3)',
+    );
+
+    // P1e · grantedBy Int? (label · D44)
+    assert(
+      /^\s*grantedBy\s+Int\?/m.test(body),
+      'V1-P1e · grantedBy Int? — D44 label ai cấp',
+    );
+
+    // P1f · Cascade cho cả workspace và user (khuôn FeatureGrant)
+    const workspaceRel = body.match(/workspace\s+Workspace[^\n]+/);
+    const userRel = body.match(/user\s+User[^\n]+/);
+    assert(
+      !!(workspaceRel && /onDelete:\s*Cascade/.test(workspaceRel[0])),
+      'V1-P1f-ws · workspace relation onDelete: Cascade',
+    );
+    assert(
+      !!(userRel && /onDelete:\s*Cascade/.test(userRel[0])),
+      'V1-P1f-user · user relation onDelete: Cascade',
+    );
+  }
+
+  // Reverse relations phải khai ở Workspace + User
+  assert(
+    /\bpermissions\s+Permission\[\]/.test(
+      extractModelBody(schema, 'Workspace') || '',
+    ),
+    'V1-P1g · Workspace.permissions Permission[] (quan hệ ngược)',
+  );
+  assert(
+    /\bpermissions\s+Permission\[\]/.test(
+      extractModelBody(schema, 'User') || '',
+    ),
+    'V1-P1h · User.permissions Permission[] (quan hệ ngược)',
+  );
+
+  // Migration SQL tồn tại + có 2 index bắt buộc + KHÔNG cột enabled
+  const migSql = readFileSync(MIGRATION_PATH, 'utf8');
+  assert(
+    /CREATE\s+TABLE\s+"Permission"/i.test(migSql),
+    'V1-P1i · migration CREATE TABLE "Permission"',
+  );
+  assert(
+    /CREATE\s+UNIQUE\s+INDEX[\s\S]{0,80}"Permission"[\s\S]{0,120}"workspaceId",\s*"userId",\s*"permKey"/i.test(migSql),
+    'V1-P1j · migration có UNIQUE INDEX (workspaceId, userId, permKey)',
+  );
+  assert(
+    /CREATE\s+INDEX[\s\S]{0,80}"Permission"[\s\S]{0,120}"workspaceId",\s*"userId"/i.test(migSql),
+    'V1-P1k · migration có INDEX (workspaceId, userId)',
+  );
+  // Strip line comments trước khi check (comment giải thích E31 có nhắc chữ
+  // enabled của AiKeyGrant — không phải cột thật của Permission)
+  const migSqlSansComment = migSql
+    .split('\n')
+    .filter((l) => !l.trim().startsWith('--'))
+    .join('\n');
+  assert(
+    !/\benabled\b/i.test(migSqlSansComment),
+    'V1-P1l · migration KHÔNG có cột `enabled` (comment stripped)',
+  );
+}
+
+// ══ V2 · server.ts — hai cửa hai tên · server-only · cache · thứ tự ══════
+{
+  const src = readFileSync(SERVER_PATH, 'utf8');
+
+  // P2a · `import 'server-only'` XUẤT HIỆN Ở ĐẦU FILE (trước mọi export)
+  const firstExportIdx = src.search(/^\s*export\s/m);
+  const serverOnlyIdx = src.search(/^\s*import\s+['"]server-only['"]/m);
+  assert(
+    serverOnlyIdx >= 0 && (firstExportIdx < 0 || serverOnlyIdx < firstExportIdx),
+    "V2-P2a · `import 'server-only'` xuất hiện TRƯỚC export đầu tiên (M3 §4.2)",
+  );
+
+  // P2b · hasPermission chỉ nhận (session, permKey) — KHÔNG có wsId? optional
+  const hasPermSig = src.match(
+    /export\s+const\s+hasPermission\s*=\s*cache\(\s*async\s*\(([^)]*)\)/,
+  );
+  assert(!!hasPermSig, 'V2-P2b-sig · hasPermission export const = cache(async (...))');
+  if (hasPermSig) {
+    const params = hasPermSig[1];
+    assert(
+      /session\s*:\s*Session/.test(params) && /permKey\s*:\s*PermissionKey/.test(params),
+      'V2-P2b-params · hasPermission(session: Session, permKey: PermissionKey)',
+    );
+    assert(
+      !/wsId/.test(params),
+      'V2-P2b-nowsid · hasPermission KHÔNG nhận wsId (D171 · optional bị loại)',
+    );
+  }
+
+  // P2c · hasPermissionForWorkspace tồn tại + nhận wsId: number
+  const hasPermForWsSig = src.match(
+    /export\s+const\s+hasPermissionForWorkspace\s*=\s*cache\(\s*async\s*\(([^)]*)\)/,
+  );
+  assert(!!hasPermForWsSig, 'V2-P2c-sig · hasPermissionForWorkspace = cache(async(...))');
+  if (hasPermForWsSig) {
+    assert(
+      /wsId\s*:\s*number/.test(hasPermForWsSig[1]),
+      'V2-P2c-wsid · hasPermissionForWorkspace nhận wsId: number (không optional)',
+    );
+  }
+
+  // P2d · Trong thân hasPermissionForWorkspace, Membership check TRƯỚC
+  // computeEffectivePermissions (mệnh đề thứ tự · luật 8f · E23 · V5 sàn ⑦)
+  const forWsBody = extractBlockAfter(
+    src,
+    /export\s+const\s+hasPermissionForWorkspace\s*=\s*cache\(\s*async\s*\([^)]*\)\s*:\s*[^{]*/,
+  );
+  assert(!!forWsBody, 'V2-P2d-body · trích được thân hasPermissionForWorkspace');
+  if (forWsBody) {
+    const idxMembership = forWsBody.search(/prisma\.membership\.findUnique/);
+    const idxCompute = forWsBody.search(/computeEffectivePermissions/);
+    const idxMembershipGuard = forWsBody.search(/if\s*\(\s*!\s*membership\s*\)\s*return\s+false/);
+    assert(
+      idxMembership >= 0 && idxCompute >= 0 && idxMembership < idxCompute,
+      'V2-P2d-order · Membership.findUnique TRƯỚC computeEffectivePermissions (SÀN ⑦)',
+    );
+    assert(
+      idxMembershipGuard >= 0 && idxMembershipGuard < idxCompute,
+      'V2-P2d-guard · `if (!membership) return false` NẰM GIỮA (fail-safe đa-ws · D171)',
+    );
+  }
+
+  // P2e · Cả 3 cửa đều wrap cache(...) — dedupe intra-request (D163 vé 6)
+  const cacheWraps = (src.match(/=\s*cache\(\s*async/g) || []).length;
+  assert(cacheWraps >= 3, `V2-P2e · ≥3 cửa wrap cache() (found ${cacheWraps})`);
+
+  // P2f · SYSTEM bypass sớm trong hasPermission (return true trước fetch)
+  const hpBody = extractBlockAfter(
+    src,
+    /export\s+const\s+hasPermission\s*=\s*cache\(\s*async\s*\([^)]*\)\s*:\s*[^{]*/,
+  );
+  assert(!!hpBody, 'V2-P2f-body · trích được thân hasPermission');
+  if (hpBody) {
+    const idxSys = hpBody.search(/if\s*\(\s*session\.isSystem\s*\)\s*return\s+true/);
+    const idxGet = hpBody.search(/getEffectiveRole/);
+    assert(
+      idxSys >= 0 && (idxGet < 0 || idxSys < idxGet),
+      'V2-P2f-order · SYSTEM bypass return true TRƯỚC getEffectiveRole',
+    );
+  }
+
+  // P2g · fail-safe `if (!wsId) return false` — KHÔNG có `return true` cho !wsId
+  if (hpBody) {
+    assert(
+      /if\s*\(\s*!wsId\s*\)\s*return\s+false/.test(hpBody),
+      'V2-P2g-fail-safe · hasPermission: `if (!wsId) return false`',
+    );
+    assert(
+      !/if\s*\(\s*!wsId\s*\)\s*return\s+true/.test(hpBody),
+      'V2-P2g-noleak · KHÔNG có `if (!wsId) return true` (chống "thấy tất cả" khi thiếu ws)',
+    );
+  }
+
+  // P2h · getGrantedPermissions signature (session) — KHÔNG wsId
+  const ggpSig = src.match(
+    /export\s+const\s+getGrantedPermissions\s*=\s*cache\(\s*async\s*\(([^)]*)\)/,
+  );
+  assert(!!ggpSig, 'V2-P2h-sig · getGrantedPermissions export');
+  if (ggpSig) {
+    assert(
+      /session/.test(ggpSig[1]) && !/wsId/.test(ggpSig[1]),
+      'V2-P2h-nowsid · getGrantedPermissions(session) không nhận wsId (khớp cửa 1)',
+    );
+  }
+}
+
+// ══ V3 · defaults.ts — dữ liệu ══════════════════════════════════════════
+{
+  const src = readFileSync(DEFAULTS_PATH, 'utf8');
+
+  // P3a · Record<Role, ...> có 3 key STAFF/LEADER/FOUNDER
+  const rec = src.match(
+    /ROLE_DEFAULT_GRANTS\s*:\s*Record<Role,[^>]*>\s*=\s*\{([\s\S]*?)\};/,
+  );
+  assert(!!rec, 'V3-P3a-sig · ROLE_DEFAULT_GRANTS: Record<Role, …>');
+  if (rec) {
+    const bodyStr = rec[1];
+    assert(
+      /\bSTAFF\s*:/.test(bodyStr) &&
+        /\bLEADER\s*:/.test(bodyStr) &&
+        /\bFOUNDER\s*:/.test(bodyStr),
+      'V3-P3a-keys · 3 key STAFF · LEADER · FOUNDER (K11)',
+    );
+
+    // P3d · KHÔNG có key SYSTEM (SYSTEM là bypass, không hàng dữ liệu)
+    assert(
+      !/\bSYSTEM\s*:/.test(bodyStr),
+      'V3-P3d · KHÔNG có key SYSTEM (§2.3 luật ÂM · bypass trong V2, không data)',
+    );
+  }
+
+  // P3b · STAFF_DEFAULTS = ∅ (mảng rỗng)
+  assert(
+    /STAFF_DEFAULTS\s*:\s*readonly[^=]*=\s*\[\s*\]/s.test(src),
+    'V3-P3b · STAFF_DEFAULTS = [] (bậc thấp nhất · cấp tường minh)',
+  );
+
+  // P3c · FOUNDER default chứa 'tools_menu' (D67 · D71)
+  const founderBlock = src.match(
+    /FOUNDER_DEFAULTS\s*:\s*readonly[^=]*=\s*\[([\s\S]*?)\]\s*as\s+const/,
+  );
+  assert(!!founderBlock, 'V3-P3c-block · FOUNDER_DEFAULTS mảng literal');
+  if (founderBlock) {
+    assert(
+      /['"]tools_menu['"]/.test(founderBlock[1]),
+      'V3-P3c-tools_menu · FOUNDER default có tools_menu (D67·D71)',
+    );
+    const founderKeys = [...founderBlock[1].matchAll(/['"]([^'"]+)['"]/g)].map(
+      (m) => m[1],
+    );
+    assert(
+      founderKeys.length === 21,
+      `V3-P3c-full · FOUNDER default = 21 quyền (D67 "FOUNDER LUÔN THẤY 6 công cụ" · D45 toàn quyền) — got ${founderKeys.length}`,
+    );
+  }
+}
+
+// ══ V4 · API route.ts — GET/POST/DELETE + delegation ═══════════════════
+{
+  const src = readFileSync(API_ROUTE_PATH, 'utf8');
+
+  // P4a · Cả 3 handler dùng checkApiRole('LEADER')
+  const handlers = ['GET', 'POST', 'DELETE'];
+  for (const h of handlers) {
+    const body = extractBlockAfter(
+      src,
+      new RegExp(`export\\s+async\\s+function\\s+${h}\\s*\\(`),
+    );
+    assert(!!body, `V4-P4a-${h} · handler ${h} tồn tại`);
+    if (body) {
+      assert(
+        /checkApiRole\(\s*['"]LEADER['"]\s*\)/.test(body),
+        `V4-P4a-${h}-gate · ${h} dùng checkApiRole('LEADER') (§2.3 helper cưỡng chế)`,
+      );
+      // CẤM inline `hasWsRole` / `evaluateWsRole` (K14z-β/γ vừa dọn)
+      assert(
+        !/hasWsRole\(|evaluateWsRole\(/.test(body),
+        `V4-P4a-${h}-noInline · ${h} KHÔNG viết inline hasWsRole/evaluateWsRole`,
+      );
+    }
+  }
+
+  // P4b · POST — hasPermission TRƯỚC prisma.permission.upsert (thứ tự · luật 8f)
+  const postBody = extractBlockAfter(
+    src,
+    /export\s+async\s+function\s+POST\s*\(/,
+  );
+  if (postBody) {
+    const idxHasPerm = postBody.search(/await\s+hasPermission\s*\(\s*session\s*,\s*permKey\s*\)/);
+    const idxUpsert = postBody.search(/prisma\.permission\.upsert/);
+    assert(
+      idxHasPerm >= 0 && idxUpsert >= 0 && idxHasPerm < idxUpsert,
+      'V4-P4b · POST: hasPermission TRƯỚC prisma.permission.upsert (delegation ngăn ghi)',
+    );
+
+    // P4c · parseTargetInput (chứa isPermissionKey) TRƯỚC upsert.
+    // Refactor: 5 dup blocks nội file (POST/DELETE validation) gom vào helper
+    // `parseTargetInput` — script pandora-baseline chỉ dẫn "sửa code cho hết
+    // trước, hoặc mở D-decision" khi thêm mục ngoài baseline. Chọn sửa code
+    // (KISS · giữ mệnh đề thứ tự: parseTargetInput TRƯỚC hasPermission TRƯỚC
+    // upsert). Helper thân KHÓA riêng ở P4c-helper.
+    const idxParse = postBody.search(/parseTargetInput\s*\(/);
+    assert(
+      idxParse >= 0 && idxParse < idxUpsert,
+      'V4-P4c · POST: parseTargetInput TRƯỚC upsert (validate input · thứ tự)',
+    );
+    // parseTargetInput CHỨA isPermissionKey — đọc helper thân
+    const parseBody = extractBlockAfter(src, /function\s+parseTargetInput\s*\([^)]*\)\s*:\s*[^{]*/);
+    assert(
+      !!parseBody && /isPermissionKey\s*\(\s*permKey\s*\)/.test(parseBody),
+      'V4-P4c-helper · parseTargetInput chứa isPermissionKey(permKey) (registry là nguồn duy nhất)',
+    );
+
+    // P4d · grantedBy = session.sub (KHÔNG body)
+    assert(
+      /grantedBy\s*:\s*session\.sub/.test(postBody),
+      'V4-P4d-session · POST: grantedBy: session.sub (từ PHIÊN)',
+    );
+    assert(
+      !/grantedBy\s*:\s*body/.test(postBody),
+      'V4-P4d-nobody · POST: KHÔNG grantedBy từ body',
+    );
+
+    // P4f · CẤM body.workspaceId — wsId từ getEffectiveRole
+    assert(
+      !/body\?\.workspaceId|body\.workspaceId/.test(postBody),
+      'V4-P4f · POST: KHÔNG đọc body.workspaceId (§2.3 luật ÂM · từ phiên)',
+    );
+    assert(
+      /getEffectiveRole\s*\(\s*session\s*\)/.test(postBody),
+      'V4-P4f-ws · POST: wsId phân giải qua getEffectiveRole(session)',
+    );
+  }
+
+  // P4e · DELETE cùng luật delegation
+  const delBody = extractBlockAfter(
+    src,
+    /export\s+async\s+function\s+DELETE\s*\(/,
+  );
+  if (delBody) {
+    const idxHasPerm = delBody.search(/await\s+hasPermission\s*\(\s*session\s*,\s*permKey\s*\)/);
+    const idxDelete = delBody.search(/prisma\.permission\.deleteMany/);
+    assert(
+      idxHasPerm >= 0 && idxDelete >= 0 && idxHasPerm < idxDelete,
+      'V4-P4e · DELETE: hasPermission TRƯỚC prisma.permission.deleteMany',
+    );
+    assert(
+      !/(url|params)\.searchParams.*workspaceId|body\.workspaceId/.test(delBody),
+      'V4-P4e-noqueryws · DELETE: KHÔNG đọc workspaceId từ query/body',
+    );
+  }
+}
+
+// ══ SÀN 7 mệnh đề — mapping từ prompt V5 ════════════════════════════════
+console.log('\n▶ SÀN 7 mệnh đề (V5 prompt · CẤM bỏ):');
+console.log('  ① vắng hàng ⇒ hasPermission=false        → V2-P2g-fail-safe');
+console.log('  ② delegation cấp khoá mình không có ⇒ 403 → V4-P4b + V4-P4e');
+console.log('  ③ thiếu wsId KHÔNG "thấy tất cả"          → V2-P2g-noleak');
+console.log('  ④ permKey lạ ⇒ từ chối tại cửa ghi       → V4-P4c + registry.isPermissionKey');
+console.log('  ⑤ default-by-role đổi 1 dòng dữ liệu     → V3-P3c-full + V2 merge');
+console.log('  ⑥ server-only còn nguyên ở cửa server    → V2-P2a');
+console.log('  ⑦ ĐA WORKSPACE: ForWorkspace(B) từ ws A → 403 → V2-P2c + P2d');
+
+console.log(`\n▶ kt/K6-β1 · ${pass} pass · ${fail} fail`);
+if (fail > 0) process.exit(1);

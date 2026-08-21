@@ -45,6 +45,7 @@ model Workspace {
   mailResources             MailResource[]
   departments               Department[]
   founderPowers             FounderPowerGrant[]
+  permissions               Permission[] // K6-β1 · PC v2 per-user grants (D44 · D170 · D171)
   webhooks                  Webhook[]
   telegramConfigs           TelegramConfig[]
   scheduledReports          ScheduledReport[]
@@ -80,6 +81,33 @@ model FounderPowerGrant {
 
   @@unique([workspaceId, powerKey])
   @@index([workspaceId])
+}
+
+// K6-β1 (2026-08-21) · Permission Console v2 · per-user grant per-workspace (D44 · D170).
+// Khuôn `FeatureGrant`/`FounderPowerGrant` (E31 · KHÔNG lấy `AiKeyGrant` — khác họ,
+// không có workspaceId, có `enabled`). Khoá `(workspaceId, userId, permKey)` — §3.3
+// Grant scope PER-WORKSPACE; thiếu workspaceId = leak chéo tenant.
+//
+// 🟥 VẮNG BẢN GHI = TỪ CHỐI (§2.3 fail-safe). CẤM cột `enabled Boolean` — hàng tồn
+// tại nghĩa là CÓ, xoá hàng nghĩa là KHÔNG. Hai cách diễn đạt = nguồn drift.
+// `permKey` phải qua `isPermissionKey()` (registry K6-α) trước khi ghi — enforce
+// ở tầng ứng dụng vì Prisma không có String enum kiểu union hẹp.
+// `grantedBy` label ai cấp (D44); ghi từ SESSION ở API, CẤM nhận từ body.
+//
+// Quyền hiệu dụng = default-by-role (V3 ROLE_DEFAULT_GRANTS) ∪ hàng Permission.
+// SYSTEM = bypass (không phải hàng dữ liệu). Xem `src/lib/permissions/server.ts`.
+model Permission {
+  id          Int       @id @default(autoincrement())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId Int
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      Int
+  permKey     String
+  grantedBy   Int?
+  createdAt   DateTime  @default(now())
+
+  @@unique([workspaceId, userId, permKey])
+  @@index([workspaceId, userId])
 }
 
 model Membership {
@@ -142,6 +170,8 @@ model User {
   aiKeyGrantsIn      AiKeyGrant[]             @relation("AiKeyGrantee")
   // P2 MailResource label assignments (2026-07-31)
   mailAssignments    MailResourceAssignment[] @relation("MailAssignUser")
+  // K6-β1 (2026-08-21) · Permission Console v2 · per-user grants (D44 · D170 · D171)
+  permissions        Permission[]
 }
 
 // P8 Workspace go-live (2026-08-02) — email OTP for signup verification

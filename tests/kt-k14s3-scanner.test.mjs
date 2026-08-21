@@ -444,27 +444,41 @@ assert.ok(a0.totalLoad.total >= 3333,
 {
   const apiLocks = a0.gates.filter((g) => g.nodeType === 'api')
     .reduce((acc, g) => { for (const k of g.locks || []) acc[k] = (acc[k] || 0) + 1; return acc; }, {});
-  assert.equal(apiLocks.authn || 0, 179, `[NEO-M6] api-only authn=179 (K9b +4: accounts + accounts/[id] + transfers + transfers/[id] · checkApiRole); got ${apiLocks.authn}`);
+  assert.equal(apiLocks.authn || 0, 180, `[NEO-M6] api-only authn=180 (K6-β1 +1: /api/permissions dùng checkApiRole('LEADER')); got ${apiLocks.authn}`);
   assert.equal(apiLocks.ws || 0, 55, `[NEO-M6] api-only ws=55 (K9b +2: accounts + transfers dùng scopeWorkspaceId/writeWorkspaceId); got ${apiLocks.ws}`);
-  assert.equal(apiLocks.role || 0, 124, `[NEO-M6] api-only role=124 (K6-α V3 +6: HELPER_LOCKS bump 3 helper require* (Treasury/Custody) role-lock 6 route treasury/*); got ${apiLocks.role}`);
+  assert.equal(apiLocks.role || 0, 125, `[NEO-M6] api-only role=125 (K6-β1 +1: /api/permissions checkApiRole('LEADER')); got ${apiLocks.role}`);
   assert.equal(apiLocks.ent || 0, 21, `[NEO-M6] api-only ent=21 (K14z-α baseline giữ); got ${apiLocks.ent}`);
 }
 // duplicates: 336 → 109 (K14z-α V2 · D156c · skip tests/ khỏi findDuplicateSymbols).
 // K14z-γ-2b GIỮ 109: 2 script generic (gen-contract/validate-contract) đã prefix
 // _genContractArgv/_validateContractArgv → không đẻ symbol:argv duplicate mới.
-// blocks: 61 giữ (V2 KHÔNG áp cho findDuplicateBlocks — copy-paste thân hàm giữa
-// test files vẫn phải bắt).
+// blocks: 61 giữ (K6-β1 · 2026-08-21 · ban đầu +5 dup nội file POST/DELETE
+// đối xứng — refactor gom `parseTargetInput` helper nội route.ts theo chỉ dẫn
+// script pandora-baseline "sửa code cho hết trước, hoặc mở D-decision", chọn
+// sửa · giữ mệnh đề thứ tự "parseTargetInput TRƯỚC hasPermission TRƯỚC upsert"
+// khoá bằng V4-P4b/P4c/P4c-helper).
 assert.equal(a0.counts.duplicateSymbols, 109, `[NEO-M6] duplicateSymbols=109 (K14z-α V2 sau skip tests/); got ${a0.counts.duplicateSymbols}`);
-assert.equal(a0.counts.duplicateBlocks, 61, `[NEO-M6] duplicateBlocks=61 giữ; got ${a0.counts.duplicateBlocks}`);
+assert.equal(a0.counts.duplicateBlocks, 61, `[NEO-M6] duplicateBlocks=61 giữ (K6-β1 refactor parseTargetInput gom 5 dup); got ${a0.counts.duplicateBlocks}`);
 // 9 khoá cũ · gates 278 (s2 đo)
 // K14-s3-FIX-1 (2026-08-19): lppFiles/lppBackground/cards/drift phụ thuộc LPP
 // & DOCS_DIR — CI test job không có sibling repo, các số này về 0. Tách hai
 // nhóm: LKCRM-inherent (luôn giữ) và LPP-dependent (skip khi LPP missing).
 // libs: 186 → 187 (K14z-γ-2a) → 190 (K14z-γ-2b · 2026-08-20 · +3 file:
 // contract-types.ts + aos-sheet/contract.ts + dashboard-contract.ts · D148 §4·§5)
-// → 191 (K6-α V1 · 2026-08-21 · +1 file: permissions/registry.ts · D44 · PC v2).
-const OLD_9_LKCRM = { pages: 75, apiRoutes: 201, models: 93, libs: 191, navItems: 44 };
-const OLD_9_LPP = { lppFiles: 111, lppBackground: 26, cards: 1, drift: 283 };
+// → 191 (K6-α V1 · 2026-08-21 · +1 file: permissions/registry.ts · D44 · PC v2)
+// → 193 (K6-β1 · 2026-08-21 · +2 file: permissions/server.ts (cửa server, hai
+// cửa hai tên · D171) + permissions/defaults.ts (ROLE_DEFAULT_GRANTS · D44 vé
+// 3 · Dễ Mở Rộng)). 🟥 NEO-M6 libs BUMP TAY LẦN THỨ 5 — cơ chế
+// `arch_expansions` (D165) vẫn chưa dựng ⇒ §K14-BASELINE-V2 giữ nợ, priority
+// tăng.
+// apiRoutes: 200 → 201 (K9b · treasury/accounts + transfers) → 202 (K6-β1 ·
+// +1 route: /api/permissions).
+// models: 92 → 93 (K9b · TreasuryAccount, TreasuryTransfer đã cộng dồn ở kỳ
+// trước) → 94 (K6-β1 · +1 model: Permission · D44 PC v2 per-user grant).
+// drift: 282 → 283 (K9b) → 284 (K6-β1 · +1 MISSING_CARD cho /api/permissions
+// vì card ownership sẽ khai ở β2 UI · nợ có danh sách).
+const OLD_9_LKCRM = { pages: 75, apiRoutes: 202, models: 94, libs: 193, navItems: 44 };
+const OLD_9_LPP = { lppFiles: 111, lppBackground: 26, cards: 1, drift: 284 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
@@ -473,7 +487,7 @@ if (!LPP_MISSING_S3) {
     assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
   }
 }
-assert.equal(a0.counts.gates, 282, `[NEO-M6] gates=282 (K9b +4: accounts + accounts/[id] + transfers + transfers/[id] checkApiRole gates); got ${a0.counts.gates}`);
+assert.equal(a0.counts.gates, 283, `[NEO-M6] gates=283 (K6-β1 +1: /api/permissions gate); got ${a0.counts.gates}`);
 
 // ============================================================
 // MUTATIONS · SÀN đột biến (luật 8f)
@@ -502,11 +516,13 @@ function runMutS3(patchFn, label) {
   assert.equal(mut.res.status, 0);
   assert.ok(mut.atlas);
   assert.notEqual(mut.atlas.totalLoad.edge, a0.totalLoad.edge,
-    `[MUT⑳] đổi db weight 3→2 phải làm totalLoad.edge dịch (296 db edges × 1 = 296 shift). base=${a0.totalLoad.edge} mut=${mut.atlas.totalLoad.edge}`);
-  // Delta chính xác: 296 * (3-2) = 296 (K9b +2 db edges: /treasury/reconciliation
-  // page.tsx truy TreasuryAccount + TreasuryTransfer models mới).
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 296,
-    `[MUT⑳] shift phải bằng ĐÚNG 296 db edges (K14z-γ-1b 294 · K9b +2 TreasuryAccount+TreasuryTransfer). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+    `[MUT⑳] đổi db weight 3→2 phải làm totalLoad.edge dịch (298 db edges × 1 = 298 shift). base=${a0.totalLoad.edge} mut=${mut.atlas.totalLoad.edge}`);
+  // Delta chính xác: 298 * (3-2) = 298 (K14z-γ-1b 294 · K9b +2 · K6-β1 +2:
+  // /api/permissions/route.ts truy Membership.findMany + Permission model
+  // qua upsert/deleteMany/findMany — 2 db edges API→model mới xuất hiện
+  // trong graph do route mới).
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 298,
+    `[MUT⑳] shift phải bằng ĐÚNG 298 db edges (K14z-γ-1b 294 · K9b +2 TreasuryAccount+TreasuryTransfer · K6-β1 +2 Permission model + Membership access ở /api/permissions). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể
