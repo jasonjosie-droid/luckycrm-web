@@ -60,6 +60,16 @@ export async function requireTreasuryWrite(session: Session): Promise<Session | 
   return session;
 }
 
+// K6-α-FIX-1 · V-F1 · D169 · UI toggle building block cho D92a — trả boolean thuần
+// dùng CHÍNH `TREASURY_WRITE_MIN` (0 literal mới · §5 nhà chung). Cùng cặp với
+// `requireTreasuryWrite`; K6-β đổi nguồn sang Permission table = sửa thân helper
+// này, page 0 dòng (D169 vế 3 Dễ Mở Rộng ✅✅). §4.1 hai trục rời: cưỡng chế
+// đường đi (require* = M2 guard TỪ CHỐI Response) ≠ khoá thật (can* = boolean UI).
+export async function canWriteTreasury(session: Session): Promise<boolean> {
+  const { allowed } = await evaluateWsRole(session, TREASURY_WRITE_MIN);
+  return allowed;
+}
+
 // ─── K4c · D118 · Sàn quyền ĐỌC sổ quỹ khai MỘT chỗ (song sinh với write) ─
 //
 // Bối cảnh: D92 đã đóng lỗ "trang gác, API không gác" ở vế GHI. Không ai soi vế
@@ -91,6 +101,14 @@ export async function requireTreasuryRead(session: Session): Promise<Session | R
   return session;
 }
 
+// K6-α-FIX-1 · V-F1 · D169 · UI toggle building block cho D118 — trả boolean thuần
+// dùng CHÍNH `TREASURY_READ_MIN` (song sinh canWriteTreasury). K6-β đổi nguồn sang
+// Permission table = sửa thân helper này, page 0 dòng.
+export async function canReadTreasury(session: Session): Promise<boolean> {
+  const { allowed } = await evaluateWsRole(session, TREASURY_READ_MIN);
+  return allowed;
+}
+
 // ─── K9a · D40 · CustodyBalanceSnapshot write · FOUNDER+ ─────────────
 //
 // D40 (§4 sổ ý định): "Số dư đại lý / nền tảng thẻ = NHẬP TAY. Nguồn: dashboard
@@ -113,4 +131,12 @@ export async function requireCustodyWrite(session: Session): Promise<Session | R
     );
   }
   return session;
+}
+
+// K6-α-FIX-1 · V-F1 · D169 · UI toggle building block cho D40 — trả boolean thuần
+// dùng CHÍNH `CUSTODY_WRITE_MIN` (song sinh canWriteTreasury/canReadTreasury). Bậc
+// FOUNDER+ CAO HƠN treasury (LEADER+) — page KHÔNG biết bậc nào cả, chỉ hỏi TÊN VIỆC.
+export async function canWriteCustody(session: Session): Promise<boolean> {
+  const { allowed } = await evaluateWsRole(session, CUSTODY_WRITE_MIN);
+  return allowed;
 }

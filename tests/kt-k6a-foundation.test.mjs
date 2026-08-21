@@ -12,6 +12,13 @@
 //   M5 · V5 baseline: 0 runtime hit isSystem||hasAtLeast(LEADER) inline (comment allowed).
 //   M6 · assertRowOwnership signature accept `T | null | undefined`.
 //   M7 · HELPER_LOCKS +3 entry (requireTreasuryWrite/Read + requireCustodyWrite) với ≥1 lock.
+//   M8 · FIX-1 (D169) — 3 building block can* + KHOÁ LIÊN KẾT (không literal):
+//        M8a-ÂM: 3 page 0 literal vai trong evaluateWsRole (regex chặn string quote).
+//        M8b-DƯƠNG: 3 page import can* từ @/lib/rbac-gate + gán từ chính hàm.
+//        M8c-CHÉO 🟥: can*/require* cùng cặp đọc CÙNG một hằng — so tên hằng
+//                    xuất hiện trong thân 2 hàm cùng cặp (đọc source rbac-gate.ts).
+//                    Đây là assertion bộ guard cũ THIẾU · đột biến MASTER (đổi hằng
+//                    LEADER→FOUNDER) trước không bắt được vì mọi guard neo literal.
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -185,6 +192,115 @@ function extractArrayLiteral(src, constName) {
   }
   const emptyEntry = /require(Treasury(Write|Read)|CustodyWrite):\s*\[\s*\]/;
   assert(!emptyEntry.test(src), 'M7z · KHÔNG entry treasury/custody rỗng lock (§2.3 mỗi entry ≥1 lock)');
+}
+
+// ── M8 · FIX-1 (D169) · 3 can* building block + KHOÁ LIÊN KẾT ──────────
+{
+  const src = readFileSync(RBAC_GATE_PATH, 'utf8');
+
+  // M8-DƯƠNG · 3 can* tồn tại · trả Promise<boolean> · nội bộ dùng evaluateWsRole
+  const canPatterns = [
+    ['canWriteTreasury', /export async function canWriteTreasury\(session: Session\):\s*Promise<boolean>/],
+    ['canReadTreasury',  /export async function canReadTreasury\(session: Session\):\s*Promise<boolean>/],
+    ['canWriteCustody',  /export async function canWriteCustody\(session: Session\):\s*Promise<boolean>/],
+  ];
+  for (const [name, pat] of canPatterns) {
+    assert(pat.test(src), `M8-DƯƠNG · ${name} tồn tại · Promise<boolean> (§4.1 building block UI)`);
+  }
+
+  // M8-DƯƠNG · 3 page import can* + gán từ chính hàm
+  const FUND_PAGE = readFileSync(join(ROOT, 'src/app/(dash)/treasury/fund/page.tsx'), 'utf8');
+  const EXPENSES_PAGE = readFileSync(join(ROOT, 'src/app/(dash)/expenses/page.tsx'), 'utf8');
+  const RECON_PAGE = readFileSync(join(ROOT, 'src/app/(dash)/treasury/reconciliation/page.tsx'), 'utf8');
+
+  assert(/import\s*\{[^}]*canWriteTreasury[^}]*\}\s*from\s*['"]@\/lib\/rbac-gate['"]/.test(FUND_PAGE),
+    'M8-DƯƠNG · treasury/fund/page.tsx import canWriteTreasury từ @/lib/rbac-gate');
+  assert(/await\s+canWriteTreasury\s*\(\s*session\s*\)/.test(FUND_PAGE),
+    'M8-DƯƠNG · treasury/fund/page.tsx gán từ await canWriteTreasury(session)');
+
+  assert(/import\s*\{[^}]*canWriteTreasury[^}]*\}\s*from\s*['"]@\/lib\/rbac-gate['"]/.test(EXPENSES_PAGE),
+    'M8-DƯƠNG · expenses/page.tsx import canWriteTreasury từ @/lib/rbac-gate');
+  assert(/canWriteTreasury\s*\(\s*session\s*\)/.test(EXPENSES_PAGE),
+    'M8-DƯƠNG · expenses/page.tsx gọi canWriteTreasury(session) (giữ Promise · Promise.all vế 6)');
+
+  assert(/import\s*\{[^}]*canWriteCustody(?:\s+as\s+\w+)?[^}]*\}\s*from\s*['"]@\/lib\/rbac-gate['"]/.test(RECON_PAGE),
+    'M8-DƯƠNG · treasury/reconciliation/page.tsx import canWriteCustody từ @/lib/rbac-gate');
+  // Cho phép alias (import ... as X) — page có thể alias để tránh đụng biến local.
+  assert(/await\s+canWrite(Custody|CustodyFn)\s*\(\s*session\s*\)/.test(RECON_PAGE),
+    'M8-DƯƠNG · treasury/reconciliation/page.tsx gán từ await canWriteCustody(...)(session) (chấp nhận alias)');
+
+  // M8-ÂM · 3 page 0 literal vai trong evaluateWsRole cho SÀN GHI.
+  // Cụ thể: KHÔNG được có `evaluateWsRole(session, 'LEADER'|'FOUNDER')` cho canWrite/canWriteCustody.
+  // Gate TRANG dùng `evaluateWsRole(session, LEADER_MIN)` (identifier, KHÔNG literal) — cho phép.
+  // Regex chỉ match string literal quoted (single/double), không match identifier.
+  const literalRolePat = /evaluateWsRole\s*\(\s*session\s*,\s*['"](?:LEADER|FOUNDER|STAFF|SYSTEM)['"]\s*\)/g;
+  for (const [name, srcPage] of [['treasury/fund/page.tsx', FUND_PAGE], ['expenses/page.tsx', EXPENSES_PAGE], ['treasury/reconciliation/page.tsx', RECON_PAGE]]) {
+    const literalHits = [...srcPage.matchAll(literalRolePat)];
+    // Trừ đi gate TRANG: mỗi page có đúng 1 gate TRANG dùng identifier LEADER_MIN (không match).
+    // Nên literalHits phải = 0 sau FIX-1.
+    assert(literalHits.length === 0,
+      `M8-ÂM · ${name}: 0 literal vai trong evaluateWsRole (hits=${literalHits.length}, sample=${literalHits.map(h=>h[0]).join('|')})`);
+  }
+
+  // M8-CHÉO 🟥 — mệnh đề TRUNG TÂM: can*/require* cùng cặp đọc CÙNG hằng.
+  // Đo bằng cách extract thân từng hàm và tìm tên hằng identifier trong đó.
+  function bodyOf(fnName) {
+    // Extract chỉ trong {...} của hàm — brace-matching để không lấn sang hàm kế
+    // (comment header của hàm sau nằm TRƯỚC `export async function` nên naive
+    // slice sẽ ăn lẫn text — bệnh đã bắt được ở lần chạy đầu).
+    const start = src.indexOf(`function ${fnName}(`);
+    if (start < 0) return '';
+    const braceOpen = src.indexOf('{', start);
+    if (braceOpen < 0) return '';
+    let depth = 1;
+    let i = braceOpen + 1;
+    while (i < src.length && depth > 0) {
+      const ch = src[i];
+      if (ch === '{') depth++;
+      else if (ch === '}') depth--;
+      i++;
+    }
+    return src.slice(braceOpen, i);
+  }
+  const constNames = ['TREASURY_WRITE_MIN', 'TREASURY_READ_MIN', 'CUSTODY_WRITE_MIN'];
+  function constUsedInBody(body) {
+    return constNames.filter((c) => new RegExp(`\\b${c}\\b`).test(body));
+  }
+  const pairs = [
+    ['requireTreasuryWrite', 'canWriteTreasury'],
+    ['requireTreasuryRead',  'canReadTreasury'],
+    ['requireCustodyWrite',  'canWriteCustody'],
+  ];
+  for (const [reqFn, canFn] of pairs) {
+    const reqBody = bodyOf(reqFn);
+    const canBody = bodyOf(canFn);
+    const reqConsts = new Set(constUsedInBody(reqBody));
+    const canConsts = new Set(constUsedInBody(canBody));
+    // Cả hai phải dùng CÙNG hằng (không rỗng · giao khác trống).
+    const shared = [...reqConsts].filter((c) => canConsts.has(c));
+    assert(reqConsts.size > 0 && canConsts.size > 0 && shared.length > 0,
+      `M8-CHÉO 🟥 · cặp (${reqFn} · ${canFn}) đọc CÙNG hằng · req=${[...reqConsts].join('|')||'∅'} can=${[...canConsts].join('|')||'∅'} shared=${shared.join('|')||'∅'}`);
+    // Mạnh hơn: mỗi cặp phải dùng ĐÚNG 1 hằng chung (không lẫn 2 hằng chéo).
+    assert(shared.length === 1,
+      `M8-CHÉO 🟥 · cặp (${reqFn} · ${canFn}) đọc CHÍNH XÁC 1 hằng chung, không lẫn chéo · shared=${shared.join('|')}`);
+  }
+
+  // M8-CHÉO cường độ 2: KIỂM ĐỦ CẶP — cặp (W,W) dùng WRITE_MIN, (R,R) dùng READ_MIN, (C,C) dùng CUSTODY_MIN.
+  // Đột biến ③ (canWriteCustody đọc nhầm TREASURY_WRITE_MIN) sẽ đỏ ở đây.
+  const expectedConst = {
+    'canWriteTreasury':      'TREASURY_WRITE_MIN',
+    'canReadTreasury':       'TREASURY_READ_MIN',
+    'canWriteCustody':       'CUSTODY_WRITE_MIN',
+    'requireTreasuryWrite':  'TREASURY_WRITE_MIN',
+    'requireTreasuryRead':   'TREASURY_READ_MIN',
+    'requireCustodyWrite':   'CUSTODY_WRITE_MIN',
+  };
+  for (const [fn, expected] of Object.entries(expectedConst)) {
+    const body = bodyOf(fn);
+    const used = constUsedInBody(body);
+    assert(used.includes(expected) && used.length === 1,
+      `M8-CHÉO 🟥 · ${fn} đọc hằng ${expected} (chống đột biến đọc nhầm hằng chéo) · thấy=${used.join('|')||'∅'}`);
+  }
 }
 
 // ── Kết ─────────────────────────────────────────────────────────────────

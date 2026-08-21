@@ -10,7 +10,7 @@
 import Link from 'next/link';
 import { Icon } from '@/components/shell/icons';
 import { requireSession, type Role } from '@/lib/auth';
-import { evaluateWsRole } from '@/lib/rbac-gate';
+import { evaluateWsRole, canWriteTreasury } from '@/lib/rbac-gate';
 import { recordRoleEscalation } from '@/lib/access-alert';
 import { fundRepo, expenseRepo, topupRepo, profitSplitRepo, cashFlowSummary, computeRateMatrix, adsCostForPeriod } from '@/lib/treasury';
 import { loadExpenseInputs } from '@/lib/treasury/expense-inputs';
@@ -76,9 +76,10 @@ export default async function FundPage(
     );
   }
 
-  // K4b · D116b · HAI LỚP QUYỀN — canWrite (LEADER+) mở CỬA THÊM. K6-α V2 · UI
-  // toggle dùng building block evaluateWsRole (require* nay là cửa TỪ CHỐI · §2.3).
-  const canWrite = (await evaluateWsRole(session, 'LEADER')).allowed; // D92a
+  // K4b · D116b · HAI LỚP QUYỀN — canWrite mở CỬA THÊM. K6-α-FIX-1 (D169) · dùng
+  // building block canWriteTreasury (đọc CHÍNH TREASURY_WRITE_MIN nội bộ rbac-gate.ts).
+  // Page KHÔNG biết bậc — K6-β đổi nguồn sang Permission table, page 0 dòng.
+  const canWrite = await canWriteTreasury(session);
 
   // K4 · D114 · canManageContrib (FOUNDER+) gác ProfitSplit ĐỊNH GIÁ TIỀN.
   const writeWsId = await writeWorkspaceId(session);

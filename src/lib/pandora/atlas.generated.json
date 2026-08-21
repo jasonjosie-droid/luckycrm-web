@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-20T18:30:27+07:00",
-  "gitSha": "750321e",
+  "generatedAt": "2026-08-21T19:59:59+07:00",
+  "gitSha": "b1d8e19",
   "counts": {
     "pages": 75,
     "apiRoutes": 201,
@@ -208,7 +208,7 @@
     {
       "href": "/expenses",
       "file": "src/app/(dash)/expenses/page.tsx",
-      "hash": "f643fa7f"
+      "hash": "317bafe8"
     },
     {
       "href": "/extension-guide",
@@ -378,12 +378,12 @@
     {
       "href": "/treasury/fund",
       "file": "src/app/(dash)/treasury/fund/page.tsx",
-      "hash": "9636922a"
+      "hash": "d0cefd57"
     },
     {
       "href": "/treasury/reconciliation",
       "file": "src/app/(dash)/treasury/reconciliation/page.tsx",
-      "hash": "ebef59f3"
+      "hash": "8091f6ef"
     },
     {
       "href": "/users",
@@ -3700,8 +3700,8 @@
     },
     {
       "path": "src/lib/rbac-gate.ts",
-      "loc": 117,
-      "hash": "0fd893a9"
+      "loc": 143,
+      "hash": "bdffa860"
     },
     {
       "path": "src/lib/report-engine.ts",
@@ -19412,7 +19412,7 @@
       ],
       "evidence": [
         "helper:requireSession@48",
-        "helper:scopeWorkspaceId@93"
+        "helper:scopeWorkspaceId@94"
       ],
       "inlineSignals": []
     },
@@ -19428,7 +19428,7 @@
       ],
       "evidence": [
         "helper:requireSession@79",
-        "helper:scopeWorkspaceId@109"
+        "helper:scopeWorkspaceId@111"
       ],
       "inlineSignals": []
     },

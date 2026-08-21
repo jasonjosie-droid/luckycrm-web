@@ -25,7 +25,7 @@
 import Link from 'next/link';
 import { Icon } from '@/components/shell/icons';
 import { requireSession, type Role } from '@/lib/auth';
-import { evaluateWsRole } from '@/lib/rbac-gate';
+import { evaluateWsRole, canWriteCustody as canWriteCustodyFn } from '@/lib/rbac-gate';
 import { recordRoleEscalation } from '@/lib/access-alert';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { prisma } from '@/lib/db';
@@ -103,9 +103,11 @@ export default async function ReconciliationPage(
     );
   }
 
-  // K6-α V2 · UI toggle dùng building block evaluateWsRole (require* nay là cửa
-  // TỪ CHỐI Response · §2.3). D40 · sàn NHẬP custody = FOUNDER+.
-  const canWriteCustody = (await evaluateWsRole(session, 'FOUNDER')).allowed;
+  // K6-α-FIX-1 (D169) · UI toggle dùng building block canWriteCustody (đọc CHÍNH
+  // CUSTODY_WRITE_MIN nội bộ rbac-gate.ts · D40). Page KHÔNG biết bậc — K6-β đổi
+  // nguồn Permission table = sửa thân helper, page 0 dòng. Alias `canWriteCustodyFn`
+  // để tránh đụng biến local `canWriteCustody` (giữ tên prop cho ReconciliationWorkspace).
+  const canWriteCustody = await canWriteCustodyFn(session);
   const ws = await scopeWorkspaceId(session);
   const writeWsId = await writeWorkspaceId(session);
 

@@ -499,18 +499,19 @@ assert(
     (roleHits.length ? '\n    ' + roleHits.slice(0, 3).map((h) => `${h.raw} [${h.tokens.join(',')}]`).join('\n    ') : ''),
 );
 
-// (k2a) DƯƠNG · fund/page.tsx tính canWrite qua building block `evaluateWsRole('LEADER')` — cùng
-// bậc D92a (TREASURY_WRITE_MIN nội bộ rbac-gate.ts) với 2 route API dùng `requireTreasuryWrite`.
-// K6-α V2 · D168b lối a MỞ NỢ: `require*` refactor Response TRỰC TIẾP (§2.3 helper TỪ CHỐI được);
-// UI toggle dùng `evaluateWsRole` (building block, KHÔNG cửa). Ranh giới §4.1 ARCHITECTURE_CONTRACT.
-// Loose theo tên biến — semantic giữ (1 boolean LEADER+ = D92a).
+// (k2a) DƯƠNG · fund/page.tsx tính canWrite qua building block `canWriteTreasury` — cùng
+// bậc D92a (đọc CHÍNH TREASURY_WRITE_MIN nội bộ rbac-gate.ts, khớp `requireTreasuryWrite`).
+// K6-α-FIX-1 · D169 lối (A): page KHÔNG gõ bậc vai · dùng TÊN VIỆC (can*) · K6-β đổi
+// nguồn sang Permission table = sửa thân helper, page 0 dòng. Ranh giới §4.1: cưỡng chế
+// đường đi (require* = cửa TỪ CHỐI Response) ≠ khoá thật (can* = boolean UI toggle).
+// Loose theo tên biến local (JSX prop giữ nguyên).
 assert(
-  /import\s*\{[^}]*evaluateWsRole[^}]*\}\s*from\s*['"]@\/lib\/rbac-gate['"]/.test(fundPageSrc),
-  '(k2a-DƯƠNG) fund/page.tsx import `evaluateWsRole` từ rbac-gate (K6-α V2 · building block UI · D92a sàn LEADER)',
+  /import\s*\{[^}]*canWriteTreasury[^}]*\}\s*from\s*['"]@\/lib\/rbac-gate['"]/.test(fundPageSrc),
+  '(k2a-DƯƠNG) fund/page.tsx import `canWriteTreasury` từ rbac-gate (K6-α-FIX-1 · building block UI · đọc CHÍNH TREASURY_WRITE_MIN)',
 );
 assert(
-  /const\s+(\w+|\{\s*allowed:\s*\w+\s*\})\s*=\s*\(await\s+evaluateWsRole\s*\(\s*session\s*,\s*['"]LEADER['"]\s*\)\)\.allowed/.test(fundPageSrc),
-  '(k2b-DƯƠNG) fund/page.tsx: `const <name> = (await evaluateWsRole(session, "LEADER")).allowed` (D92a · loose theo tên)',
+  /const\s+\w+\s*=\s*await\s+canWriteTreasury\s*\(\s*session\s*\)/.test(fundPageSrc),
+  '(k2b-DƯƠNG) fund/page.tsx: `const <name> = await canWriteTreasury(session)` (D169 · 0 literal vai · loose theo tên)',
 );
 // (k2c) ÂM · sessionRole prop đã bị bỏ (không còn ở page.tsx pass-down cũng không còn ở FundWorkspace Props).
 assert(
