@@ -39,6 +39,13 @@ import {
   hasPermission,
   getGrantedPermissions,
 } from '@/lib/permissions/server';
+import { ROLE_DEFAULT_GRANTS } from '@/lib/permissions/defaults';
+// K6-β2a · D175 · siết GET qua hàm THUẦN redact — D62 (ẨN ô ngoài thẩm quyền)
+// + D75 (Founder rows KHÔNG TỒN TẠI với Founder thường) là mệnh đề SERVER,
+// cắt tại nguồn, không phải UI/CSS ở β2b (DevTools Network sẽ thấy đủ).
+// Sidecar `.mjs` + `.d.mts` khuôn `pick-prev.mjs`/`key-resolver-policy.mjs` —
+// TS tự đọc `redact.d.mts` cho type khi import từ `.mjs`.
+import { redact } from '@/lib/permissions/redact.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -73,23 +80,25 @@ function parseTargetInput(raw: { userId: unknown; permKey: unknown }): ParsedInp
 }
 
 // ─── GET /api/permissions ─────────────────────────────────────────────────
-// Trả matrix cho ma trận UI (β2). Cấu trúc:
+// Trả matrix cho β2b UI. Cấu trúc SAU KHI SIẾT (K6-β2a · D175):
 //   {
 //     ok, wsId,
-//     permKeys: PermissionKey[],        // 21 khoá (registry K6-α)
-//     callerGranted: PermissionKey[],   // quyền hiệu dụng của caller — β2
-//                                         // dùng để disable ô caller không
-//                                         // được uỷ quyền (delegation scope)
-//     members: [{ userId, name, email, role, grants: [{ permKey, grantedBy }] }]
+//     permKeys: string[],               // ĐÃ CẮT theo D62 — chỉ ô caller thấy được
+//     callerGranted: PermissionKey[],   // quyền hiệu dụng của caller (β2b vẽ)
+//     members: [{ userId, name, email, role, cells: { [permKey]: {source, grantedBy} } }]
+//     // ĐÃ CẮT theo D75 — bậc cao hơn caller KHÔNG TỒN TẠI trong output
+//     // cells CHỈ chứa entry cho ô visible + member đã có (D62 ẨN chứ không KHOÁ)
 //   }
-// β2 tự tính `defaults ∪ grants` và so `callerGranted` để chọn ô UI mở/khoá
-// (D62 ẩn ô ngoài thẩm quyền — thuộc β2).
+//
+// 🟥 Ranh giới với K6-β1 (nguồn dữ liệu · KHÔNG đụng): server.ts hai cửa +
+// bất biến workspaceId (D171·D173·D174) vẫn chạy — chỉ shape output GET
+// mới siết qua `redact` hàm thuần (D175 lối thoát trần D174).
 export async function GET() {
   const guard = await checkApiRole('LEADER');
   if (guard instanceof Response) return guard;
   const session = guard;
 
-  const { wsId } = await getEffectiveRole(session);
+  const { wsId, wsRole } = await getEffectiveRole(session);
   if (!wsId) {
     return NextResponse.json(
       { ok: false, error: 'no-workspace' },
@@ -124,11 +133,23 @@ export async function GET() {
     grantsByUser.set(g.userId, arr);
   }
 
-  return NextResponse.json({
-    ok: true,
-    wsId,
-    permKeys: [...PERMISSIONS_ALL],
-    callerGranted,
+  // Coerce wsRole (Membership.role thô hoặc 'SYSTEM' khi isSystem) về MemberRole.
+  // checkApiRole('LEADER') đã đảm bảo hoặc isSystem=true hoặc wsRole ≥ LEADER.
+  // Bậc lạ ⇒ fallback 'STAFF' fail-safe (redact sẽ lọc DÒNG chặt nhất khi cần).
+  const callerRole: 'STAFF' | 'LEADER' | 'FOUNDER' =
+    wsRole === 'STAFF' || wsRole === 'LEADER' || wsRole === 'FOUNDER'
+      ? wsRole
+      : 'STAFF';
+
+  // Siết qua redact hàm thuần (D175 · D62 · D75 · D44).
+  // NextResponse.json(...) nhận `redacted.*` — KHÔNG nhận thẳng memberships.map
+  // (khoá liên kết đối số · khuôn M8-CHÉO/P2i-ĐỐI-SỐ từ β1-FIX-1/2).
+  const redacted = redact({
+    caller: {
+      role: callerRole,
+      isSystem: session.isSystem === true,
+      granted: callerGranted,
+    },
     members: memberships.map((m) => ({
       userId: m.userId,
       name: m.user.name,
@@ -136,6 +157,16 @@ export async function GET() {
       role: m.role,
       grants: grantsByUser.get(m.userId) ?? [],
     })),
+    permKeys: PERMISSIONS_ALL,
+    roleDefaults: ROLE_DEFAULT_GRANTS,
+  });
+
+  return NextResponse.json({
+    ok: true,
+    wsId,
+    permKeys: redacted.permKeys,
+    callerGranted,
+    members: redacted.members,
   });
 }
 

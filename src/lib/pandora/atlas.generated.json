@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-21T20:47:18+07:00",
-  "gitSha": "40d024e",
+  "generatedAt": "2026-08-22T00:04:57+07:00",
+  "gitSha": "663f0ee",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
@@ -25,8 +25,8 @@
     "totalLoadGate": 362,
     "totalLoadTotal": 3508,
     "playbookBasenameConflict": 0,
-    "found": 506,
-    "scanned": 506,
+    "found": 508,
+    "scanned": 508,
     "unreadable": 0
   },
   "pages": [
@@ -1587,7 +1587,7 @@
     {
       "path": "/api/permissions",
       "file": "src/app/api/permissions/route.ts",
-      "hash": "9ad9e357",
+      "hash": "ed0f9c5c",
       "methods": [
         "GET",
         "POST",
@@ -17286,7 +17286,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkApiRole@88"
+        "helper:checkApiRole@97"
       ],
       "inlineSignals": [
         {
@@ -17295,15 +17295,15 @@
         },
         {
           "signal": "getEffectiveRole",
-          "line": 92
+          "line": 101
         },
         {
           "signal": "getEffectiveRole",
-          "line": 148
+          "line": 179
         },
         {
           "signal": "getEffectiveRole",
-          "line": 228
+          "line": 259
         }
       ]
     },
@@ -22288,6 +22288,18 @@
       "file": "src/lib/permissions/defaults.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/permissions/defaults.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/permissions/redact.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/permissions/redact.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/permissions/redact.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/permissions/redact.mjs",
       "nodeType": "lib"
     },
     {
