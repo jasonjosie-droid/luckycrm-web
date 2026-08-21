@@ -10,7 +10,7 @@
 import Link from 'next/link';
 import { Icon } from '@/components/shell/icons';
 import { requireSession, type Role } from '@/lib/auth';
-import { evaluateWsRole, requireTreasuryWrite } from '@/lib/rbac-gate';
+import { evaluateWsRole } from '@/lib/rbac-gate';
 import { recordRoleEscalation } from '@/lib/access-alert';
 import { fundRepo, expenseRepo, topupRepo, profitSplitRepo, cashFlowSummary, computeRateMatrix, adsCostForPeriod } from '@/lib/treasury';
 import { loadExpenseInputs } from '@/lib/treasury/expense-inputs';
@@ -76,8 +76,9 @@ export default async function FundPage(
     );
   }
 
-  // K4b · D116b · HAI LỚP QUYỀN — canWrite (LEADER+) mở CỬA THÊM.
-  const canWrite = (await requireTreasuryWrite(session)).allowed;
+  // K4b · D116b · HAI LỚP QUYỀN — canWrite (LEADER+) mở CỬA THÊM. K6-α V2 · UI
+  // toggle dùng building block evaluateWsRole (require* nay là cửa TỪ CHỐI · §2.3).
+  const canWrite = (await evaluateWsRole(session, 'LEADER')).allowed; // D92a
 
   // K4 · D114 · canManageContrib (FOUNDER+) gác ProfitSplit ĐỊNH GIÁ TIỀN.
   const writeWsId = await writeWorkspaceId(session);

@@ -1,4 +1,7 @@
 // K1 · RBAC-SURFACE (2026-08-14) — helper gate page-level dùng chung.
+// K6-α (2026-08-21 · V2 · D168b lối a nợ MỞ) — 3 `require*` refactor
+// predicate → return Response, khớp §2.3 ARCHITECTURE_CONTRACT (helper phải
+// TỪ CHỐI trực tiếp). Building block `evaluateWsRole` GIỮ predicate.
 //
 // Trả về ĐỦ cho cả 2 nhu cầu của trang: gate (`allowed`) + log role thật cho
 // `recordRoleEscalation` (`wsRole`). Đóng RULE-3 [[feedback_second_copy_always_drifts]]:
@@ -13,6 +16,10 @@
 import type { Session } from './auth';
 import { getEffectiveRole, hasAtLeast, type Role } from './auth';
 
+// ─── evaluateWsRole · BUILDING BLOCK (KHÔNG phải cửa) ────────────────
+// Trả predicate + wsRole thô cho các bề mặt cần cả hai (UI toggle, logging,
+// call-site có logic tuỳ biến sau khi biết boolean). §2.3 không áp — vì nó
+// KHÔNG tự TỪ CHỐI, chỉ ĐO. Cửa phải là `require*` bên dưới.
 export async function evaluateWsRole(
   session: Session,
   min: Role,
@@ -31,22 +38,26 @@ export async function evaluateWsRole(
 //
 // Khai NGUỒN Ở ĐÂY (một chỗ duy nhất — CẤM gõ 'LEADER' vào từng route).
 // Cùng khuôn Currency (D89) / Taxonomy (D90): gọi TÊN VIỆC trước, đổi NGUỒN sau.
-// K6 sẽ đổi nguồn của tên này từ HẰNG sang bảng `Permission` (M11) — call-site
+// K6-β sẽ đổi nguồn của tên này từ HẰNG sang bảng `Permission` (M11) — call-site
 // KHÔNG phải sửa lần hai. Chỉ 1 module này (rbac-gate.ts) đổi.
 //
-// Route ghi quỹ dùng như sau:
+// K6-α · V2: trả `Session | Response` khuôn `checkApiRole` (auth.ts:128) — cửa
+// TỪ CHỐI TRỰC TIẾP (§2.3). Route ghi quỹ dùng như sau:
 //   import { requireTreasuryWrite } from '@/lib/rbac-gate';
-//   const gate = await requireTreasuryWrite(session);
-//   if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: 403 });
+//   const guard = await requireTreasuryWrite(session);
+//   if (guard instanceof Response) return guard;
 
-const TREASURY_WRITE_MIN: Role = 'LEADER';   // D92a — K6 sẽ đổi nguồn sang Permission table
+const TREASURY_WRITE_MIN: Role = 'LEADER'; // D92a — K6-β sẽ đổi nguồn sang Permission table
 
-export async function requireTreasuryWrite(
-  session: Session,
-): Promise<{ allowed: true } | { allowed: false; error: string }> {
+export async function requireTreasuryWrite(session: Session): Promise<Session | Response> {
   const { allowed } = await evaluateWsRole(session, TREASURY_WRITE_MIN);
-  if (!allowed) return { allowed: false, error: `${TREASURY_WRITE_MIN}+ required to write treasury (D92a)` };
-  return { allowed: true };
+  if (!allowed) {
+    return new Response(
+      JSON.stringify({ ok: false, error: 'forbidden', need: TREASURY_WRITE_MIN, reason: 'D92a' }),
+      { status: 403, headers: { 'Content-Type': 'application/json' } },
+    );
+  }
+  return session;
 }
 
 // ─── K4c · D118 · Sàn quyền ĐỌC sổ quỹ khai MỘT chỗ (song sinh với write) ─
@@ -59,7 +70,7 @@ export async function requireTreasuryWrite(
 //
 // Sàn = LEADER (bằng đúng bậc của trang tiêu thụ dữ liệu: /treasury/fund +
 // /expenses, cả hai LEADER+ từ K1). Khai MỘT tên việc, cửa chỉ nói "tôi
-// cần quyền đó" — K6 đổi nguồn từ hằng sang Permission table, call-site KHÔNG
+// cần quyền đó" — K6-β đổi nguồn từ hằng sang Permission table, call-site KHÔNG
 // phải sửa lần hai (khuôn D92a).
 //
 // 🟥 CẤM san phẳng nhân danh "nhất quán":
@@ -67,14 +78,17 @@ export async function requireTreasuryWrite(
 //   - expense POST GIỮ nguyên (STAFF + treasury.expense.create · audit-wave-2 F-16)
 // D118 CHỈ chạm vế ĐỌC.
 
-const TREASURY_READ_MIN: Role = 'LEADER';    // D118 — K6 sẽ đổi nguồn sang Permission table
+const TREASURY_READ_MIN: Role = 'LEADER'; // D118 — K6-β sẽ đổi nguồn sang Permission table
 
-export async function requireTreasuryRead(
-  session: Session,
-): Promise<{ allowed: true } | { allowed: false; error: string }> {
+export async function requireTreasuryRead(session: Session): Promise<Session | Response> {
   const { allowed } = await evaluateWsRole(session, TREASURY_READ_MIN);
-  if (!allowed) return { allowed: false, error: `${TREASURY_READ_MIN}+ required to read treasury (D118)` };
-  return { allowed: true };
+  if (!allowed) {
+    return new Response(
+      JSON.stringify({ ok: false, error: 'forbidden', need: TREASURY_READ_MIN, reason: 'D118' }),
+      { status: 403, headers: { 'Content-Type': 'application/json' } },
+    );
+  }
+  return session;
 }
 
 // ─── K9a · D40 · CustodyBalanceSnapshot write · FOUNDER+ ─────────────
@@ -85,15 +99,18 @@ export async function requireTreasuryRead(
 // là ĐỊNH GIÁ TIỀN không phải hoạt động ghi hàng ngày ⇒ cùng bậc D85/D92
 // (FOUNDER+), CAO HƠN bậc ghi Fund/Expense (LEADER · D92a).
 //
-// Khai TÊN VIỆC ở đây — cùng khuôn requireTreasuryWrite/Read, K6 sẽ đổi nguồn
+// Khai TÊN VIỆC ở đây — cùng khuôn requireTreasuryWrite/Read, K6-β sẽ đổi nguồn
 // sang bảng Permission (M11) một chỗ, call-site không sửa lần hai.
 
-const CUSTODY_WRITE_MIN: Role = 'FOUNDER';   // D40 — K6 đổi nguồn sang Permission table
+const CUSTODY_WRITE_MIN: Role = 'FOUNDER'; // D40 — K6-β đổi nguồn sang Permission table
 
-export async function requireCustodyWrite(
-  session: Session,
-): Promise<{ allowed: true } | { allowed: false; error: string }> {
+export async function requireCustodyWrite(session: Session): Promise<Session | Response> {
   const { allowed } = await evaluateWsRole(session, CUSTODY_WRITE_MIN);
-  if (!allowed) return { allowed: false, error: `${CUSTODY_WRITE_MIN}+ required to write custody snapshot (D40)` };
-  return { allowed: true };
+  if (!allowed) {
+    return new Response(
+      JSON.stringify({ ok: false, error: 'forbidden', need: CUSTODY_WRITE_MIN, reason: 'D40' }),
+      { status: 403, headers: { 'Content-Type': 'application/json' } },
+    );
+  }
+  return session;
 }

@@ -8,7 +8,8 @@
 //
 // RULE-5/R15: no touch to sibling routes. Layout scoped to /analytics-hub only.
 
-import { requireSession, hasAtLeast } from '@/lib/auth';
+import { requireSession } from '@/lib/auth';
+import { evaluateWsRole } from '@/lib/rbac-gate';
 // Phase D · gỡ `isTimeframe` (không còn call site sau Phase C). Giữ Timeframe
 // cho annotation `defaultTf: Timeframe = '30D'` bên dưới.
 import type { Timeframe } from '@/lib/dashboard/timeframe';
@@ -25,6 +26,13 @@ export default async function AnalyticsHubLayout({
 }) {
   // Session gate — Analytics Hub is not gated (RULE-5) but still requires auth.
   const session = await requireSession();
+
+  // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline isSystem||hasAtLeast (RULE-3).
+  // [FIX silent bug] (CONFESS ship report): TabBar TRƯỚC K6-α dùng `session.role`
+  // (User.role JWT claim - DEPRECATED per RBAC R-D3 · auth.ts:64). Đúng ra dùng
+  // `wsRole` từ Membership của workspace hiện tại. K6-α V5 migrate = FIX design,
+  // KHÔNG regression: bậc thang quyền THẬT là Membership.role (§3.3 K11 shipped).
+  const { allowed: leaderOrAbove } = await evaluateWsRole(session, 'LEADER');
 
   // Timeframe is URL-driven (D7 · ?tf sync) but layout does not have
   // access to searchParams. Client TimeframePillShared reads it from
@@ -48,7 +56,7 @@ export default async function AnalyticsHubLayout({
         </div>
       </header>
 
-      <TabBar leaderOrAbove={!!session.isSystem || hasAtLeast(session.role, 'LEADER')} />
+      <TabBar leaderOrAbove={leaderOrAbove} />
 
       <main className="mt-4">{children}</main>
     </div>

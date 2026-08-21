@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import { requireRole, getEffectiveRole, hasAtLeast } from '@/lib/auth';
+import { evaluateWsRole } from '@/lib/rbac-gate';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { earnedMonthOf } from '@/lib/analytics/earned-month';
 import CommissionClient from './CommissionClient';
@@ -13,10 +14,13 @@ export default async function CommissionPage() {
   // 403 at /api/commission/manual). Compute here and pass down so non-LEADER
   // simply doesn't see the section — cleaner than showing a form that always
   // 403s on submit. XLSX/Sheets sync remain STAFF-visible.
-  const { wsRole } = await getEffectiveRole(session);
-  const canManualEntry = session.isSystem || (!!wsRole && hasAtLeast(wsRole, 'LEADER'));
+  // K6-α V5 · 1 nguồn evaluateWsRole (D92a) cho LEADER gate — bỏ inline pattern (RULE-3).
+  const { allowed: canManualEntry } = await evaluateWsRole(session, 'LEADER');
   // K3b V3 · D85 · Bulk-sell (tick N dòng → điền tỷ giá + ngày bán) = FOUNDER+.
   // Server 403s at /api/commission/bulk-sell; UI cũng ẩn cho gọn.
+  // Giữ inline vì canBulkSell dùng 'FOUNDER' (ngoài scope V5 · gom 'LEADER' pattern).
+  // K6-β có thể mở rộng evaluateWsRole gate cho FOUNDER cùng khuôn khi thêm consumer thứ hai.
+  const { wsRole } = await getEffectiveRole(session);
   const canBulkSell = session.isSystem || (!!wsRole && hasAtLeast(wsRole, 'FOUNDER'));
 
   // P-B.3b: scope every commission read to the active workspace. undefined = system

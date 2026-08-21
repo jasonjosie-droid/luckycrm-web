@@ -26,7 +26,6 @@ import Link from 'next/link';
 import { Icon } from '@/components/shell/icons';
 import { requireSession, type Role } from '@/lib/auth';
 import { evaluateWsRole } from '@/lib/rbac-gate';
-import { requireCustodyWrite } from '@/lib/rbac-gate';
 import { recordRoleEscalation } from '@/lib/access-alert';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { prisma } from '@/lib/db';
@@ -104,7 +103,9 @@ export default async function ReconciliationPage(
     );
   }
 
-  const canWriteCustody = (await requireCustodyWrite(session)).allowed;
+  // K6-α V2 · UI toggle dùng building block evaluateWsRole (require* nay là cửa
+  // TỪ CHỐI Response · §2.3). D40 · sàn NHẬP custody = FOUNDER+.
+  const canWriteCustody = (await evaluateWsRole(session, 'FOUNDER')).allowed;
   const ws = await scopeWorkspaceId(session);
   const writeWsId = await writeWorkspaceId(session);
 

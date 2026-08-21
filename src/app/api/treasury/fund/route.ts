@@ -22,8 +22,9 @@ const CONTRIB_MIN: Role = 'FOUNDER'; // D114 · người góp phải là FOUNDER
 export async function GET(req: Request) {
   const session = await requireSession();
   // K4c · D118 · sàn ĐỌC sổ quỹ = LEADER+ (khai một chỗ ở rbac-gate.ts).
-  const gate = await requireTreasuryRead(session);
-  if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: 403 });
+  // K6-α V2 · require* trả Response trực tiếp (§2.3).
+  const guard = await requireTreasuryRead(session);
+  if (guard instanceof Response) return guard;
   const url = new URL(req.url);
   const contribParam = url.searchParams.get('contributorUserId');
   const contributorUserId = contribParam ? Number(contribParam) : undefined;
@@ -38,8 +39,9 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const session = await requireSession();
-  const gate = await requireTreasuryWrite(session);
-  if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: 403 });
+  // K6-α V2 · require* trả Response trực tiếp (§2.3).
+  const guard = await requireTreasuryWrite(session);
+  if (guard instanceof Response) return guard;
   const body = await req.json().catch(() => ({}));
 
   // Bắt buộc: date + amount + contributorUserId

@@ -26,8 +26,9 @@ const CUSTODY_NAME_MAX = 120;
 
 export async function GET(req: Request) {
   const session = await requireSession();
-  const gate = await requireTreasuryRead(session);
-  if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: 403 });
+  // K6-α V2 · require* trả Response trực tiếp (§2.3).
+  const guard = await requireTreasuryRead(session);
+  if (guard instanceof Response) return guard;
 
   const url = new URL(req.url);
   const periodKey = url.searchParams.get('periodKey');
@@ -48,8 +49,9 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const session = await requireSession();
   // D40 · FOUNDER+ · định giá số dư quyết định `(h) THẤT THOÁT` per workspace.
-  const gate = await requireCustodyWrite(session);
-  if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: 403 });
+  // K6-α V2 · require* trả Response trực tiếp (§2.3).
+  const guard = await requireCustodyWrite(session);
+  if (guard instanceof Response) return guard;
 
   const body = await req.json().catch(() => ({}));
   const periodKey = String(body?.periodKey ?? '');

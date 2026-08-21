@@ -446,7 +446,7 @@ assert.ok(a0.totalLoad.total >= 3333,
     .reduce((acc, g) => { for (const k of g.locks || []) acc[k] = (acc[k] || 0) + 1; return acc; }, {});
   assert.equal(apiLocks.authn || 0, 179, `[NEO-M6] api-only authn=179 (K9b +4: accounts + accounts/[id] + transfers + transfers/[id] · checkApiRole); got ${apiLocks.authn}`);
   assert.equal(apiLocks.ws || 0, 55, `[NEO-M6] api-only ws=55 (K9b +2: accounts + transfers dùng scopeWorkspaceId/writeWorkspaceId); got ${apiLocks.ws}`);
-  assert.equal(apiLocks.role || 0, 118, `[NEO-M6] api-only role=118 (K9b +4: 4 route mới role-lock qua checkApiRole('FOUNDER'|'LEADER')); got ${apiLocks.role}`);
+  assert.equal(apiLocks.role || 0, 124, `[NEO-M6] api-only role=124 (K6-α V3 +6: HELPER_LOCKS bump 3 helper require* (Treasury/Custody) role-lock 6 route treasury/*); got ${apiLocks.role}`);
   assert.equal(apiLocks.ent || 0, 21, `[NEO-M6] api-only ent=21 (K14z-α baseline giữ); got ${apiLocks.ent}`);
 }
 // duplicates: 336 → 109 (K14z-α V2 · D156c · skip tests/ khỏi findDuplicateSymbols).
@@ -461,8 +461,9 @@ assert.equal(a0.counts.duplicateBlocks, 61, `[NEO-M6] duplicateBlocks=61 giữ; 
 // & DOCS_DIR — CI test job không có sibling repo, các số này về 0. Tách hai
 // nhóm: LKCRM-inherent (luôn giữ) và LPP-dependent (skip khi LPP missing).
 // libs: 186 → 187 (K14z-γ-2a) → 190 (K14z-γ-2b · 2026-08-20 · +3 file:
-// contract-types.ts + aos-sheet/contract.ts + dashboard-contract.ts · D148 §4·§5).
-const OLD_9_LKCRM = { pages: 75, apiRoutes: 201, models: 93, libs: 190, navItems: 44 };
+// contract-types.ts + aos-sheet/contract.ts + dashboard-contract.ts · D148 §4·§5)
+// → 191 (K6-α V1 · 2026-08-21 · +1 file: permissions/registry.ts · D44 · PC v2).
+const OLD_9_LKCRM = { pages: 75, apiRoutes: 201, models: 93, libs: 191, navItems: 44 };
 const OLD_9_LPP = { lppFiles: 111, lppBackground: 26, cards: 1, drift: 283 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);

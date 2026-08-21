@@ -499,16 +499,18 @@ assert(
     (roleHits.length ? '\n    ' + roleHits.slice(0, 3).map((h) => `${h.raw} [${h.tokens.join(',')}]`).join('\n    ') : ''),
 );
 
-// (k2a) DƯƠNG · fund/page.tsx tính giá trị này qua `requireTreasuryWrite` cùng nguồn với 2 route.
-// Loose theo tên biến (dòng `const \w+ = (await requireTreasuryWrite(session)).allowed`) — đổi tên biến prop
-// vẫn XANH nếu ý nghĩa giữ (semantic: 1 boolean tính từ TREASURY_WRITE, truyền xuống Client).
+// (k2a) DƯƠNG · fund/page.tsx tính canWrite qua building block `evaluateWsRole('LEADER')` — cùng
+// bậc D92a (TREASURY_WRITE_MIN nội bộ rbac-gate.ts) với 2 route API dùng `requireTreasuryWrite`.
+// K6-α V2 · D168b lối a MỞ NỢ: `require*` refactor Response TRỰC TIẾP (§2.3 helper TỪ CHỐI được);
+// UI toggle dùng `evaluateWsRole` (building block, KHÔNG cửa). Ranh giới §4.1 ARCHITECTURE_CONTRACT.
+// Loose theo tên biến — semantic giữ (1 boolean LEADER+ = D92a).
 assert(
-  /import\s*\{[^}]*requireTreasuryWrite[^}]*\}\s*from\s*['"]@\/lib\/rbac-gate['"]/.test(fundPageSrc),
-  '(k2a-DƯƠNG) fund/page.tsx import `requireTreasuryWrite` từ rbac-gate (cùng nguồn với 2 route)',
+  /import\s*\{[^}]*evaluateWsRole[^}]*\}\s*from\s*['"]@\/lib\/rbac-gate['"]/.test(fundPageSrc),
+  '(k2a-DƯƠNG) fund/page.tsx import `evaluateWsRole` từ rbac-gate (K6-α V2 · building block UI · D92a sàn LEADER)',
 );
 assert(
-  /const\s+\w+\s*=\s*\(await\s+requireTreasuryWrite\s*\(\s*session\s*\)\)\.allowed/.test(fundPageSrc),
-  '(k2b-DƯƠNG) fund/page.tsx: `const <name> = (await requireTreasuryWrite(session)).allowed` (loose theo tên)',
+  /const\s+(\w+|\{\s*allowed:\s*\w+\s*\})\s*=\s*\(await\s+evaluateWsRole\s*\(\s*session\s*,\s*['"]LEADER['"]\s*\)\)\.allowed/.test(fundPageSrc),
+  '(k2b-DƯƠNG) fund/page.tsx: `const <name> = (await evaluateWsRole(session, "LEADER")).allowed` (D92a · loose theo tên)',
 );
 // (k2c) ÂM · sessionRole prop đã bị bỏ (không còn ở page.tsx pass-down cũng không còn ở FundWorkspace Props).
 assert(

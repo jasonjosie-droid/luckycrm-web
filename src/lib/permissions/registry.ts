@@ -1,0 +1,100 @@
+// K6-α · V1 · PC v2 REGISTRY — 21 quyền · 3 nhóm (data-only · client-safe)
+//
+// D44 · D71 · §3.3 INTENT_LOG. Khai nguồn sự thật cho PC v2 · K6-β dùng cho
+// (a) Prisma Permission model (M11), (b) UI ma trận `/settings/permissions`,
+// (c) runtime resolver `resolvePermission(wsId, userId, key)`, (d) client
+// components ẩn/hiện ô theo `hasPermission()`.
+//
+// Ranh giới CỨNG:
+//   - CẤM import từ @/lib/db · @/lib/auth · @/lib/prisma · @/lib/access · '../..'
+//     server-only. File phải bundle được vào client (nav-data, PC UI matrix).
+//   - CẤM khai default grants per role — thuộc K6-β delegation. Nếu K6-β cần
+//     "nhóm quyền mặc định theo role" (D44) thì dựng bảng `ROLE_DEFAULT_GRANTS`
+//     riêng, không chèn vào PERMISSION_META.
+//   - Tên key = string literal ổn định, dùng làm khoá `(workspaceId, userId, permKey)`
+//     ở K6-β. Đổi tên = migration data ⇒ không đổi tuỳ tiện.
+
+export type PermissionGroup = 'metrics' | 'tools' | 'features';
+
+// Union chặt — const array [number] type dưới lấy `typeof … [number]` để tsc
+// canh chính xác 21 key (không nới thành `string`).
+export const PERMISSIONS_METRICS = [
+  'commission',
+  'totalPay',
+  'totalAds',
+  'totalBonus',
+  'expense',
+  'fund',
+  'payroll',
+  'perCid',
+] as const; // 8 · CANON v2 · D31b totalBonus (không netCostDebt)
+
+export const PERMISSIONS_TOOLS = [
+  'tools_menu',
+  'campaigns.bulk-generator',
+  'metaspy.ads-scanner',
+  'metaspy.traffic-analysis',
+  'metaspy.affiliate-programs',
+  'metaspy.spy-hub',
+  'settings.discovery-schedule',
+] as const; // 7 · D71 tools_menu + 6 công cụ · khớp GATED_FEATURES 6
+
+export const PERMISSIONS_FEATURES = [
+  'create_offer',
+  'edit_offer',
+  'blacklist_offer',
+  'assign_cid',
+  'commission_entry',
+  'export_sheet',
+] as const; // 6
+
+export const PERMISSIONS_ALL = [
+  ...PERMISSIONS_METRICS,
+  ...PERMISSIONS_TOOLS,
+  ...PERMISSIONS_FEATURES,
+] as const; // 21 total
+
+export type PermissionMetric = (typeof PERMISSIONS_METRICS)[number];
+export type PermissionTool = (typeof PERMISSIONS_TOOLS)[number];
+export type PermissionFeature = (typeof PERMISSIONS_FEATURES)[number];
+export type PermissionKey = (typeof PERMISSIONS_ALL)[number];
+
+export type PermissionMeta = {
+  key: PermissionKey;
+  group: PermissionGroup;
+  label: string;
+  description?: string;
+};
+
+export const PERMISSION_META: Record<PermissionKey, PermissionMeta> = {
+  // ─── Metrics (§3.3 PC v2 · CANON v2) ────────────────────────────────
+  commission: { key: 'commission', group: 'metrics', label: 'Commission (hoa hồng thu)' },
+  totalPay: { key: 'totalPay', group: 'metrics', label: 'Total Pay' },
+  totalAds: { key: 'totalAds', group: 'metrics', label: 'Total Ads (NetCost)' },
+  totalBonus: { key: 'totalBonus', group: 'metrics', label: 'Total Bonus (khuyến mãi Google)' },
+  expense: { key: 'expense', group: 'metrics', label: 'Chi phí' },
+  fund: { key: 'fund', group: 'metrics', label: 'Quỹ chung' },
+  payroll: { key: 'payroll', group: 'metrics', label: 'Payroll' },
+  perCid: { key: 'perCid', group: 'metrics', label: 'Per-CID metrics' },
+
+  // ─── Tools (D71 · khớp features.ts GATED_FEATURES 6 + tools_menu) ───
+  tools_menu: { key: 'tools_menu', group: 'tools', label: 'Menu Công cụ' },
+  'campaigns.bulk-generator': { key: 'campaigns.bulk-generator', group: 'tools', label: 'Bulk Campaign' },
+  'metaspy.ads-scanner': { key: 'metaspy.ads-scanner', group: 'tools', label: 'Ads Scanner' },
+  'metaspy.traffic-analysis': { key: 'metaspy.traffic-analysis', group: 'tools', label: 'Traffic Analysis' },
+  'metaspy.affiliate-programs': { key: 'metaspy.affiliate-programs', group: 'tools', label: 'Affiliate Programs' },
+  'metaspy.spy-hub': { key: 'metaspy.spy-hub', group: 'tools', label: 'SpyHub · Radar' },
+  'settings.discovery-schedule': { key: 'settings.discovery-schedule', group: 'tools', label: 'Discovery Schedule' },
+
+  // ─── Features ────────────────────────────────────────────────────────
+  create_offer: { key: 'create_offer', group: 'features', label: 'Tạo offer' },
+  edit_offer: { key: 'edit_offer', group: 'features', label: 'Sửa offer' },
+  blacklist_offer: { key: 'blacklist_offer', group: 'features', label: 'Blacklist offer' },
+  assign_cid: { key: 'assign_cid', group: 'features', label: 'Assign CID' },
+  commission_entry: { key: 'commission_entry', group: 'features', label: 'Nhập hoa hồng' },
+  export_sheet: { key: 'export_sheet', group: 'features', label: 'Xuất sheet' },
+};
+
+export function isPermissionKey(k: string): k is PermissionKey {
+  return Object.prototype.hasOwnProperty.call(PERMISSION_META, k);
+}

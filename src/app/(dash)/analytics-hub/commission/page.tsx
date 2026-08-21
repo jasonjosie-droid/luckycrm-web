@@ -6,7 +6,8 @@
 // earnedMonth=NULL (pre-backfill) stay visible via priorMonthOf(entryDate) fallback.
 // N4 · added earnedMonth, status, receivedAt columns + hero pill for pending total.
 
-import { requireSession, getEffectiveRole, hasAtLeast } from '@/lib/auth';
+import { requireSession } from '@/lib/auth';
+import { evaluateWsRole } from '@/lib/rbac-gate';
 import { recordProbe } from '@/lib/access-alert';
 import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
 // Timeframe v2 · Phase C — `parsed.tf` là TimeframeInput; dùng thẳng.
@@ -36,8 +37,8 @@ type PgProps = {
 export default async function CommissionPage({ searchParams }: PgProps) {
   const session = await requireSession();
   // L-2 gate · reveals commission revenue → LEADER+. Non-LEADER → opaque 404.
-  const { wsRole } = await getEffectiveRole(session);
-  const isLeaderOrAbove = session.isSystem || (!!wsRole && hasAtLeast(wsRole, 'LEADER'));
+  // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline isSystem||hasAtLeast pattern (RULE-3).
+  const { allowed: isLeaderOrAbove } = await evaluateWsRole(session, 'LEADER');
   if (!isLeaderOrAbove) {
     await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/analytics-hub/commission' }).catch(() => {});
     notFound();

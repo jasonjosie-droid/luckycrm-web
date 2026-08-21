@@ -2,7 +2,8 @@
 // Header aggregate/detail toggle from payload.w11_topProjects. List body per-domain deep.
 // D30 · deep-link ?tp_mode agg|detail.
 
-import { requireSession, getEffectiveRole, hasAtLeast } from '@/lib/auth';
+import { requireSession } from '@/lib/auth';
+import { evaluateWsRole } from '@/lib/rbac-gate';
 import { recordProbe } from '@/lib/access-alert';
 import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
 // Timeframe v2 · Phase C — `parsed.tf` là TimeframeInput; dùng thẳng.
@@ -23,8 +24,8 @@ type PgProps = { searchParams: Promise<Record<string, string | string[] | undefi
 export default async function TopProjectsPage({ searchParams }: PgProps) {
   const session = await requireSession();
   // L-2 gate · reveals per-domain commission + net profit → LEADER+. Non-LEADER → opaque 404.
-  const { wsRole } = await getEffectiveRole(session);
-  const isLeaderOrAbove = session.isSystem || (!!wsRole && hasAtLeast(wsRole, 'LEADER'));
+  // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline isSystem||hasAtLeast pattern (RULE-3).
+  const { allowed: isLeaderOrAbove } = await evaluateWsRole(session, 'LEADER');
   if (!isLeaderOrAbove) {
     await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/analytics-hub/top-projects' }).catch(() => {});
     notFound();

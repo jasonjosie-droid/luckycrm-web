@@ -7,7 +7,8 @@
 // TrackPageView audit `hr.employees.activity.view`.
 
 import { prisma } from '@/lib/db';
-import { requireSession, getEffectiveRole, hasAtLeast, type Session } from '@/lib/auth';
+import { requireSession, type Session } from '@/lib/auth';
+import { evaluateWsRole } from '@/lib/rbac-gate';
 import { visibleCidList } from '@/lib/access';
 import { resolveEffectiveWorkspaceId } from '@/lib/effective-workspace-lookup';
 import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
@@ -47,8 +48,9 @@ async function resolveWorkspaceUserIds(session: Session): Promise<number[] | nul
 
 export default async function EmployeesActivityPage({ searchParams }: PgProps) {
   const session = await requireSession();
-  const { wsRole } = await getEffectiveRole(session);
-  const isMember = !session.isSystem && !(wsRole && hasAtLeast(wsRole, 'LEADER'));
+  // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline !isSystem&&!hasAtLeast phủ định (RULE-3).
+  const { allowed: isLeaderOrAbove } = await evaluateWsRole(session, 'LEADER');
+  const isMember = !isLeaderOrAbove;
 
   const spRaw = await searchParams;
   const sp = new URLSearchParams();

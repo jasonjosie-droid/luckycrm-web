@@ -497,6 +497,7 @@
 {"from":"/analytics-hub/commission","fromType":"page","to":"src/lib/dashboard/fetch-data.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/commission","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/commission","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"/analytics-hub/commission","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/expense","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
 {"from":"/analytics-hub/expense","fromType":"page","to":"src/lib/access-alert.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/expense","fromType":"page","to":"src/lib/analytics/deep-link-schema.ts","toType":"lib","kind":"import"}
@@ -506,6 +507,7 @@
 {"from":"/analytics-hub/expense","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/expense","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/expense","fromType":"page","to":"src/lib/effective-workspace-lookup.ts","toType":"lib","kind":"import"}
+{"from":"/analytics-hub/expense","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"/analytics-hub/net-profit","toType":"page","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/components/charts/WaterfallBlock.tsx","toType":"component","kind":"import"}
@@ -520,6 +522,7 @@
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"/analytics-hub/net-profit","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"src/lib/access-alert.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"src/lib/analytics/deep-link-schema.ts","toType":"lib","kind":"import"}
@@ -527,6 +530,7 @@
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"src/lib/dashboard/fetch-data.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"src/lib/dashboard/types.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"/analytics-hub/top-projects","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/total-ads","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
 {"from":"/analytics-hub/total-ads","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/total-ads","fromType":"page","to":"src/lib/analytics/deep-link-schema.ts","toType":"lib","kind":"import"}
@@ -552,6 +556,7 @@
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"/analytics-hub","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/api-keys","fromType":"page","to":"/api-keys","toType":"page","kind":"import"}
 {"from":"/api-keys","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/api-keys","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
@@ -585,12 +590,14 @@
 {"from":"/cid-risk","fromType":"page","to":"src/lib/dashboard/fetch-data.ts","toType":"lib","kind":"import"}
 {"from":"/cid-risk","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/cid-risk","fromType":"page","to":"src/lib/money-risk.ts","toType":"lib","kind":"import"}
+{"from":"/cid-risk","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/commission","fromType":"page","to":"/commission","toType":"page","kind":"import"}
 {"from":"/commission","fromType":"page","to":"src/components/commission/CommissionEntryForm.tsx","toType":"component","kind":"import"}
 {"from":"/commission","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/commission","fromType":"page","to":"src/lib/analytics/earned-month.ts","toType":"lib","kind":"import"}
 {"from":"/commission","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/commission","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"/commission","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/commission","fromType":"page","to":"src/lib/ws-scope.ts","toType":"lib","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"/dashboard","toType":"page","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/components/ExplainButton.tsx","toType":"component","kind":"import"}
@@ -615,6 +622,7 @@
 {"from":"/employees/activity","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/employees/activity","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/employees/activity","fromType":"page","to":"src/lib/effective-workspace-lookup.ts","toType":"lib","kind":"import"}
+{"from":"/employees/activity","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/employees/leaderboard","fromType":"page","to":"/employees/leaderboard","toType":"page","kind":"import"}
 {"from":"/employees/leaderboard","fromType":"page","to":"src/components/ExplainButton.tsx","toType":"component","kind":"import"}
 {"from":"/employees/leaderboard","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
@@ -631,6 +639,7 @@
 {"from":"/employees/tasks","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/employees/tasks","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/employees/tasks","fromType":"page","to":"src/lib/employee-context.ts","toType":"lib","kind":"import"}
+{"from":"/employees/tasks","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/employees","fromType":"page","to":"/employees","toType":"page","kind":"import"}
 {"from":"/employees","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/employees","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}

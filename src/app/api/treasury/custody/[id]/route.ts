@@ -13,8 +13,9 @@ export const runtime = 'nodejs';
 
 export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
-  const gate = await requireCustodyWrite(session);
-  if (!gate.allowed) return NextResponse.json({ ok: false, error: gate.error }, { status: 403 });
+  // K6-α V2 · require* trả Response trực tiếp (§2.3).
+  const guard = await requireCustodyWrite(session);
+  if (guard instanceof Response) return guard;
 
   const { id: rawId } = await ctx.params;
   const id = Number(rawId);

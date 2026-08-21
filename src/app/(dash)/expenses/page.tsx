@@ -31,7 +31,7 @@
 import Link from 'next/link';
 import { Icon } from '@/components/shell/icons';
 import { requireSession, type Role } from '@/lib/auth';
-import { evaluateWsRole, requireTreasuryWrite } from '@/lib/rbac-gate';
+import { evaluateWsRole } from '@/lib/rbac-gate';
 import { recordRoleEscalation } from '@/lib/access-alert';
 import { prisma } from '@/lib/db';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
@@ -161,8 +161,9 @@ export default async function ExpensesPage(
     take: 2000,   // an toàn — kỳ 12 tháng hiếm khi vượt
   });
 
-  // canWrite MỞ CỬA `+ Thêm` (D116b · LEADER+).
-  const canWriteP = requireTreasuryWrite(session).then((g) => g.allowed);
+  // canWrite MỞ CỬA `+ Thêm` (D116b · LEADER+). K6-α V2 · UI toggle dùng
+  // building block evaluateWsRole (require* nay là cửa TỪ CHỐI Response · §2.3).
+  const canWriteP = evaluateWsRole(session, 'LEADER').then((g) => g.allowed); // D92a
 
   // K5b · V2 + V3 (D125c · nhóm ① + ②) — Ads Cost theo kỳ, nuôi từ `adsCostForPeriod`.
   // Đây là NHÀ THỨ HAI dùng chung hàm đó (nhà khác: widget P&L Fund · V4). Cấm

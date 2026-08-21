@@ -6,7 +6,8 @@
 // Delegate the heavy lifting to per-tab query helpers so shape matches list body.
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getSession, getEffectiveRole, hasAtLeast } from '@/lib/auth';
+import { getSession } from '@/lib/auth';
+import { evaluateWsRole } from '@/lib/rbac-gate';
 import { recordProbe } from '@/lib/access-alert';
 import { prisma } from '@/lib/db';
 import { rateLimitCheck, ipFromHeaders } from '@/lib/rate-limit';
@@ -35,8 +36,8 @@ function isTabSlug(v: unknown): v is TabSlug {
 // Without this, Next returns 405 with `Allow: POST` which leaks route existence.
 async function memberOpaque404(session: Awaited<ReturnType<typeof getSession>>): Promise<NextResponse> {
   if (session) {
-    const { wsRole } = await getEffectiveRole(session);
-    const isLeaderOrAbove = session.isSystem || (!!wsRole && hasAtLeast(wsRole, 'LEADER'));
+    // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline isSystem||hasAtLeast pattern (RULE-3).
+    const { allowed: isLeaderOrAbove } = await evaluateWsRole(session, 'LEADER');
     if (!isLeaderOrAbove) {
       await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/api/analytics-hub/export' }).catch(() => {});
     }
@@ -57,8 +58,9 @@ export async function POST(req: NextRequest) {
 
   // L-2 gate · bulk export of revenue/profit data → blanket LEADER+ (vá tạm · L-3 refines).
   // Non-LEADER → opaque 404 (P-D) + recordProbe. Matches page-level gate.
-  const { wsRole } = await getEffectiveRole(session);
-  const isLeaderOrAbove = session.isSystem || (!!wsRole && hasAtLeast(wsRole, 'LEADER'));
+  // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline isSystem||hasAtLeast pattern (RULE-3).
+  // wsRole vẫn cần cho roleClassFromDb (mask columns), evaluateWsRole trả nó luôn.
+  const { allowed: isLeaderOrAbove, wsRole } = await evaluateWsRole(session, 'LEADER');
   if (!isLeaderOrAbove) {
     await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/api/analytics-hub/export' }).catch(() => {});
     return new NextResponse(JSON.stringify({ ok: false, error: 'not-found' }), {

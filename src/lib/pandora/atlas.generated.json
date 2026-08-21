@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-20T16:31:24+07:00",
-  "gitSha": "b2a7bf4",
+  "generatedAt": "2026-08-20T18:30:27+07:00",
+  "gitSha": "750321e",
   "counts": {
     "pages": 75,
     "apiRoutes": 201,
     "models": 93,
-    "libs": 190,
+    "libs": 191,
     "navItems": 44,
     "lppFiles": 111,
     "lppBackground": 26,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 1,
     "drift": 283,
-    "edges": 1196,
+    "edges": 1205,
     "gates": 282,
     "unmappedSources": 0,
     "duplicateSymbols": 109,
     "duplicateBlocks": 61,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3099,
+    "totalLoadEdge": 3126,
     "totalLoadGate": 361,
-    "totalLoadTotal": 3460,
+    "totalLoadTotal": 3487,
     "playbookBasenameConflict": 0,
-    "found": 503,
-    "scanned": 503,
+    "found": 504,
+    "scanned": 504,
     "unreadable": 0
   },
   "pages": [
@@ -93,22 +93,22 @@
     {
       "href": "/analytics-hub/commission",
       "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
-      "hash": "3aa54eaf"
+      "hash": "5699c118"
     },
     {
       "href": "/analytics-hub/expense",
       "file": "src/app/(dash)/analytics-hub/expense/page.tsx",
-      "hash": "ca6fa380"
+      "hash": "a2c00894"
     },
     {
       "href": "/analytics-hub/net-profit",
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "hash": "0f2c1c24"
+      "hash": "f89b438d"
     },
     {
       "href": "/analytics-hub/top-projects",
       "file": "src/app/(dash)/analytics-hub/top-projects/page.tsx",
-      "hash": "b68bd958"
+      "hash": "49e5a3d3"
     },
     {
       "href": "/analytics-hub/total-ads",
@@ -163,12 +163,12 @@
     {
       "href": "/cid-risk",
       "file": "src/app/(dash)/cid-risk/page.tsx",
-      "hash": "52be1c27"
+      "hash": "8be08293"
     },
     {
       "href": "/commission",
       "file": "src/app/(dash)/commission/page.tsx",
-      "hash": "0c1498dd"
+      "hash": "5802f934"
     },
     {
       "href": "/dashboard",
@@ -193,7 +193,7 @@
     {
       "href": "/employees/activity",
       "file": "src/app/(dash)/employees/activity/page.tsx",
-      "hash": "0f3fbf38"
+      "hash": "4d1ec411"
     },
     {
       "href": "/employees/leaderboard",
@@ -203,12 +203,12 @@
     {
       "href": "/employees/tasks",
       "file": "src/app/(dash)/employees/tasks/page.tsx",
-      "hash": "6a54bbb6"
+      "hash": "d510d5a0"
     },
     {
       "href": "/expenses",
       "file": "src/app/(dash)/expenses/page.tsx",
-      "hash": "7ed69d46"
+      "hash": "f643fa7f"
     },
     {
       "href": "/extension-guide",
@@ -378,12 +378,12 @@
     {
       "href": "/treasury/fund",
       "file": "src/app/(dash)/treasury/fund/page.tsx",
-      "hash": "bae256f6"
+      "hash": "9636922a"
     },
     {
       "href": "/treasury/reconciliation",
       "file": "src/app/(dash)/treasury/reconciliation/page.tsx",
-      "hash": "2bce4100"
+      "hash": "ebef59f3"
     },
     {
       "href": "/users",
@@ -647,7 +647,7 @@
     {
       "path": "/api/analytics-hub/export",
       "file": "src/app/api/analytics-hub/export/route.ts",
-      "hash": "d5a92b8f",
+      "hash": "5a5835a7",
       "methods": [
         "GET",
         "POST"
@@ -1832,7 +1832,7 @@
     {
       "path": "/api/treasury/assignments",
       "file": "src/app/api/treasury/assignments/route.ts",
-      "hash": "c497dd0b",
+      "hash": "4911b872",
       "methods": [
         "GET",
         "POST"
@@ -1841,7 +1841,7 @@
     {
       "path": "/api/treasury/cards",
       "file": "src/app/api/treasury/cards/route.ts",
-      "hash": "9161b905",
+      "hash": "054135b0",
       "methods": [
         "GET",
         "POST"
@@ -1850,7 +1850,7 @@
     {
       "path": "/api/treasury/custody",
       "file": "src/app/api/treasury/custody/route.ts",
-      "hash": "4dc906a4",
+      "hash": "8cd5745c",
       "methods": [
         "GET",
         "POST"
@@ -1859,7 +1859,7 @@
     {
       "path": "/api/treasury/custody/[id]",
       "file": "src/app/api/treasury/custody/[id]/route.ts",
-      "hash": "0d3a14e1",
+      "hash": "2b49ade6",
       "methods": [
         "DELETE"
       ]
@@ -1867,7 +1867,7 @@
     {
       "path": "/api/treasury/expense",
       "file": "src/app/api/treasury/expense/route.ts",
-      "hash": "93505f1a",
+      "hash": "dc017db5",
       "methods": [
         "GET",
         "POST"
@@ -1884,7 +1884,7 @@
     {
       "path": "/api/treasury/fund",
       "file": "src/app/api/treasury/fund/route.ts",
-      "hash": "990ae767",
+      "hash": "4ee4c4dd",
       "methods": [
         "GET",
         "POST"
@@ -1893,7 +1893,7 @@
     {
       "path": "/api/treasury/fund/[id]",
       "file": "src/app/api/treasury/fund/[id]/route.ts",
-      "hash": "e43fd7d2",
+      "hash": "a7767b8c",
       "methods": [
         "DELETE"
       ]
@@ -1919,7 +1919,7 @@
     {
       "path": "/api/treasury/summary",
       "file": "src/app/api/treasury/summary/route.ts",
-      "hash": "e843f198",
+      "hash": "1300f71c",
       "methods": [
         "GET"
       ]
@@ -1927,7 +1927,7 @@
     {
       "path": "/api/treasury/topup",
       "file": "src/app/api/treasury/topup/route.ts",
-      "hash": "136e7859",
+      "hash": "8624231e",
       "methods": [
         "GET",
         "POST"
@@ -3684,6 +3684,11 @@
       "hash": "983998ba"
     },
     {
+      "path": "src/lib/permissions/registry.ts",
+      "loc": 101,
+      "hash": "fc9dae27"
+    },
+    {
       "path": "src/lib/prisma-serialized.ts",
       "loc": 35,
       "hash": "8b875750"
@@ -3695,8 +3700,8 @@
     },
     {
       "path": "src/lib/rbac-gate.ts",
-      "loc": 100,
-      "hash": "836ec627"
+      "loc": 117,
+      "hash": "0fd893a9"
     },
     {
       "path": "src/lib/report-engine.ts",
@@ -9815,6 +9820,13 @@
       "kind": "import"
     },
     {
+      "from": "/analytics-hub/commission",
+      "fromType": "page",
+      "to": "src/lib/rbac-gate.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
       "from": "/analytics-hub/expense",
       "fromType": "page",
       "to": "/analytics-hub",
@@ -9874,6 +9886,13 @@
       "from": "/analytics-hub/expense",
       "fromType": "page",
       "to": "src/lib/effective-workspace-lookup.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/analytics-hub/expense",
+      "fromType": "page",
+      "to": "src/lib/rbac-gate.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -9977,6 +9996,13 @@
       "kind": "import"
     },
     {
+      "from": "/analytics-hub/net-profit",
+      "fromType": "page",
+      "to": "src/lib/rbac-gate.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
       "from": "/analytics-hub/top-projects",
       "fromType": "page",
       "to": "/analytics-hub",
@@ -10025,6 +10051,13 @@
       "toType": "lib",
       "kind": "import",
       "typeOnly": true
+    },
+    {
+      "from": "/analytics-hub/top-projects",
+      "fromType": "page",
+      "to": "src/lib/rbac-gate.ts",
+      "toType": "lib",
+      "kind": "import"
     },
     {
       "from": "/analytics-hub/total-ads",
@@ -10201,6 +10234,13 @@
       "toType": "lib",
       "kind": "import",
       "typeOnly": true
+    },
+    {
+      "from": "/analytics-hub",
+      "fromType": "page",
+      "to": "src/lib/rbac-gate.ts",
+      "toType": "lib",
+      "kind": "import"
     },
     {
       "from": "/api-keys",
@@ -10434,6 +10474,13 @@
       "kind": "import"
     },
     {
+      "from": "/cid-risk",
+      "fromType": "page",
+      "to": "src/lib/rbac-gate.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
       "from": "/commission",
       "fromType": "page",
       "to": "/commission",
@@ -10472,6 +10519,13 @@
       "from": "/commission",
       "fromType": "page",
       "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/commission",
+      "fromType": "page",
+      "to": "src/lib/rbac-gate.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -10646,6 +10700,13 @@
       "kind": "import"
     },
     {
+      "from": "/employees/activity",
+      "fromType": "page",
+      "to": "src/lib/rbac-gate.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
       "from": "/employees/leaderboard",
       "fromType": "page",
       "to": "/employees/leaderboard",
@@ -10755,6 +10816,13 @@
       "from": "/employees/tasks",
       "fromType": "page",
       "to": "src/lib/employee-context.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/employees/tasks",
+      "fromType": "page",
+      "to": "src/lib/rbac-gate.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -15266,24 +15334,16 @@
         "ws"
       ],
       "evidence": [
-        "helper:resolveEffectiveWorkspaceId@140"
+        "helper:resolveEffectiveWorkspaceId@142"
       ],
       "inlineSignals": [
         {
-          "signal": "getEffectiveRole",
-          "line": 38
+          "signal": "getSession",
+          "line": 51
         },
         {
           "signal": "getSession",
-          "line": 50
-        },
-        {
-          "signal": "getSession",
-          "line": 55
-        },
-        {
-          "signal": "getEffectiveRole",
-          "line": 60
+          "line": 56
         }
       ]
     },
@@ -17678,6 +17738,7 @@
       ],
       "evidence": [
         "helper:requireSession@12",
+        "helper:requireTreasuryRead@14",
         "helper:scopeWorkspaceId@18",
         "helper:checkApiRole@28"
       ],
@@ -17696,6 +17757,7 @@
       ],
       "evidence": [
         "helper:requireSession@11",
+        "helper:requireTreasuryRead@13",
         "helper:scopeWorkspaceId@17",
         "helper:checkApiRole@27"
       ],
@@ -17708,10 +17770,12 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@15"
+        "helper:requireSession@15",
+        "helper:requireCustodyWrite@17"
       ],
       "inlineSignals": []
     },
@@ -17723,11 +17787,14 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
         "helper:requireSession@28",
-        "helper:scopeWorkspaceId@34"
+        "helper:requireTreasuryRead@30",
+        "helper:scopeWorkspaceId@35",
+        "helper:requireCustodyWrite@53"
       ],
       "inlineSignals": []
     },
@@ -17759,8 +17826,9 @@
       ],
       "evidence": [
         "helper:requireSession@14",
-        "helper:scopeWorkspaceId@20",
-        "helper:checkApiRole@30"
+        "helper:requireTreasuryRead@17",
+        "helper:scopeWorkspaceId@21",
+        "helper:checkApiRole@31"
       ],
       "inlineSignals": []
     },
@@ -17771,10 +17839,12 @@
       "publicPolicy": null,
       "gateStyle": "helper",
       "locks": [
-        "authn"
+        "authn",
+        "role"
       ],
       "evidence": [
-        "helper:requireSession@19"
+        "helper:requireSession@19",
+        "helper:requireTreasuryWrite@21"
       ],
       "inlineSignals": []
     },
@@ -17786,11 +17856,14 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
         "helper:requireSession@23",
-        "helper:scopeWorkspaceId@31"
+        "helper:requireTreasuryRead@26",
+        "helper:scopeWorkspaceId@32",
+        "helper:requireTreasuryWrite@43"
       ],
       "inlineSignals": []
     },
@@ -17832,10 +17905,12 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
         "helper:requireSession@10",
+        "helper:requireTreasuryRead@12",
         "helper:scopeWorkspaceId@17"
       ],
       "inlineSignals": []
@@ -17848,11 +17923,14 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
         "helper:requireSession@30",
-        "helper:scopeWorkspaceId@35"
+        "helper:requireTreasuryRead@32",
+        "helper:scopeWorkspaceId@35",
+        "helper:requireTreasuryWrite@51"
       ],
       "inlineSignals": []
     },
@@ -18199,7 +18277,7 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@27"
+        "helper:requireSession@28"
       ],
       "inlineSignals": []
     },
@@ -18446,20 +18524,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@37"
+        "helper:requireSession@38"
       ],
       "inlineSignals": [
         {
-          "signal": "getEffectiveRole",
-          "line": 39
+          "signal": "page-redirect-gate",
+          "line": 44
         },
         {
           "signal": "page-redirect-gate",
-          "line": 43
-        },
-        {
-          "signal": "page-redirect-gate",
-          "line": 53
+          "line": 54
         }
       ]
     },
@@ -18474,21 +18548,17 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@24",
-        "helper:resolveEffectiveWorkspaceId@44"
+        "helper:requireSession@25",
+        "helper:resolveEffectiveWorkspaceId@45"
       ],
       "inlineSignals": [
         {
-          "signal": "getEffectiveRole",
-          "line": 26
+          "signal": "page-redirect-gate",
+          "line": 31
         },
         {
           "signal": "page-redirect-gate",
-          "line": 30
-        },
-        {
-          "signal": "page-redirect-gate",
-          "line": 40
+          "line": 41
         }
       ]
     },
@@ -18502,20 +18572,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@42"
+        "helper:requireSession@43"
       ],
       "inlineSignals": [
         {
-          "signal": "getEffectiveRole",
-          "line": 44
+          "signal": "page-redirect-gate",
+          "line": 49
         },
         {
           "signal": "page-redirect-gate",
-          "line": 48
-        },
-        {
-          "signal": "page-redirect-gate",
-          "line": 63
+          "line": 64
         }
       ]
     },
@@ -18529,20 +18595,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@24"
+        "helper:requireSession@25"
       ],
       "inlineSignals": [
         {
-          "signal": "getEffectiveRole",
-          "line": 26
+          "signal": "page-redirect-gate",
+          "line": 31
         },
         {
           "signal": "page-redirect-gate",
-          "line": 30
-        },
-        {
-          "signal": "page-redirect-gate",
-          "line": 41
+          "line": 42
         }
       ]
     },
@@ -18700,20 +18762,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@46"
+        "helper:requireSession@47"
       ],
       "inlineSignals": [
         {
-          "signal": "getEffectiveRole",
-          "line": 47
+          "signal": "page-redirect-gate",
+          "line": 72
         },
         {
           "signal": "page-redirect-gate",
-          "line": 70
-        },
-        {
-          "signal": "page-redirect-gate",
-          "line": 310
+          "line": 312
         }
       ]
     },
@@ -18729,13 +18787,13 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireRole@10",
-        "helper:scopeWorkspaceId@24"
+        "helper:requireRole@11",
+        "helper:scopeWorkspaceId@28"
       ],
       "inlineSignals": [
         {
           "signal": "getEffectiveRole",
-          "line": 16
+          "line": 23
         }
       ]
     },
@@ -18793,15 +18851,10 @@
         "ws"
       ],
       "evidence": [
-        "helper:resolveEffectiveWorkspaceId@39",
-        "helper:requireSession@49"
+        "helper:resolveEffectiveWorkspaceId@40",
+        "helper:requireSession@50"
       ],
-      "inlineSignals": [
-        {
-          "signal": "getEffectiveRole",
-          "line": 50
-        }
-      ]
+      "inlineSignals": []
     },
     {
       "node": "/employees/leaderboard",
@@ -18829,14 +18882,9 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@26"
+        "helper:requireSession@27"
       ],
-      "inlineSignals": [
-        {
-          "signal": "getEffectiveRole",
-          "line": 27
-        }
-      ]
+      "inlineSignals": []
     },
     {
       "node": "/employees",
@@ -19364,7 +19412,7 @@
       ],
       "evidence": [
         "helper:requireSession@48",
-        "helper:scopeWorkspaceId@92"
+        "helper:scopeWorkspaceId@93"
       ],
       "inlineSignals": []
     },
@@ -19379,8 +19427,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@80",
-        "helper:scopeWorkspaceId@108"
+        "helper:requireSession@79",
+        "helper:scopeWorkspaceId@109"
       ],
       "inlineSignals": []
     },
@@ -22115,6 +22163,12 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/permissions/registry.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/permissions/registry.ts",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/prisma-serialized.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/prisma-serialized.ts",
@@ -22714,11 +22768,11 @@
         "locations": [
           {
             "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
-            "line": 36
+            "line": 37
           },
           {
             "file": "src/app/(dash)/commission/page.tsx",
-            "line": 9
+            "line": 10
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -22849,7 +22903,7 @@
           },
           {
             "file": "src/app/(dash)/treasury/reconciliation/page.tsx",
-            "line": 53
+            "line": 52
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23073,11 +23127,11 @@
         "locations": [
           {
             "file": "src/app/(dash)/cid-risk/page.tsx",
-            "line": 389
+            "line": 391
           },
           {
             "file": "src/app/(dash)/employees/tasks/page.tsx",
-            "line": 201
+            "line": 203
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23539,7 +23593,7 @@
           },
           {
             "file": "scripts/pandora-atlas.mjs",
-            "line": 1510
+            "line": 1529
           },
           {
             "file": "scripts/purge-test-commissions.mjs",
@@ -23817,7 +23871,7 @@
           },
           {
             "file": "src/app/(dash)/treasury/reconciliation/page.tsx",
-            "line": 64
+            "line": 63
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -24462,11 +24516,11 @@
           },
           {
             "file": "src/app/(dash)/cid-risk/page.tsx",
-            "line": 281
+            "line": 283
           },
           {
             "file": "src/app/(dash)/employees/tasks/page.tsx",
-            "line": 189
+            "line": 191
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -26107,9 +26161,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3099,
+    "edge": 3126,
     "gate": 361,
-    "total": 3460
+    "total": 3487
   },
   "playbookBasenameConflict": []
 }

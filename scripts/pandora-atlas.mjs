@@ -580,10 +580,29 @@ const HELPER_LOCKS = {
   // role FLOOR + Membership lookup neo (session.sub, wsIdFromUrl) — vẫn là
   // ws-scope enforced (không phải role STRING caller đưa vào). ⇒ authn (session
   // verify) + role (tier gate) + ws (membership at URL-scoped ws).
-  // Nợ ĐĂNG KÝ (D168 lối a MASTER 20/08): requireTreasuryRead/Write KHÔNG bump
-  // ở đây — trả predicate object không phải TỪ CHỐI trực tiếp (§2.3), scope
-  // scanner extend riêng (K6 hoặc γ-2 hợp đồng 5 cột).
   checkApiRoleForWorkspace: ['authn', 'role', 'ws'],
+
+  // K6-α (D168b lối a MỞ NỢ · 21/08) · rbac-gate.ts:44-59 · D92a sàn LEADER+
+  // ghi treasury (fund · topup). V2 refactor predicate → Response — thân helper:
+  // evaluateWsRole(session, 'LEADER') → false ⇒ 403 opaque `{error:'forbidden',
+  // need:'LEADER', reason:'D92a'}`. `min` là hằng module scope (TREASURY_WRITE_MIN),
+  // KHÔNG caller-supplied. ⇒ authn (session verify qua getEffectiveRole) + role
+  // (tier gate 'LEADER'). Cùng khuôn checkApiRole (auth.ts:128).
+  requireTreasuryWrite: ['authn', 'role'],
+
+  // K6-α (D168b lối a MỞ NỢ · 21/08) · rbac-gate.ts:72-87 · D118 sàn LEADER+
+  // đọc sổ quỹ (6 GET treasury: fund · topup · expense · summary · assignments ·
+  // cards). V2 refactor: evaluateWsRole(session, 'LEADER') → false ⇒ 403 opaque
+  // `{reason:'D118'}`. `min` = hằng module scope (TREASURY_READ_MIN). ⇒ authn +
+  // role (tier gate 'LEADER').
+  requireTreasuryRead: ['authn', 'role'],
+
+  // K6-α (D168b lối a MỞ NỢ · 21/08) · rbac-gate.ts:93-107 · D40 sàn FOUNDER+
+  // NHẬP CustodyBalanceSnapshot (định giá số dư ba nơi giữ · phương trình 8 số
+  // hạng §K.2). V2 refactor: evaluateWsRole(session, 'FOUNDER') → false ⇒ 403
+  // opaque `{reason:'D40'}`. `min` = hằng CUSTODY_WRITE_MIN. ⇒ authn + role
+  // (tier gate 'FOUNDER' — cao hơn treasury 'LEADER').
+  requireCustodyWrite: ['authn', 'role'],
 };
 
 // FIX-4 (D153 · luật 8g): ONE signal list, one meaning. Gỡ hẳn `session` and

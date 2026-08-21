@@ -9,7 +9,8 @@
 import Link from 'next/link';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db';
-import { requireSession, getEffectiveRole, hasAtLeast } from '@/lib/auth';
+import { requireSession } from '@/lib/auth';
+import { evaluateWsRole } from '@/lib/rbac-gate';
 import { visibleEmployeesFilter } from '@/lib/access';
 import { getActiveEmployeeId } from '@/lib/employee-context';
 import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
@@ -24,8 +25,9 @@ const DELETED_EMP_LABEL = 'Người dùng đã xoá';
 
 export default async function EmployeesTasksPage({ searchParams }: PgProps) {
   const session = await requireSession();
-  const { wsRole } = await getEffectiveRole(session);
-  const isMember = !session.isSystem && !(wsRole && hasAtLeast(wsRole, 'LEADER'));
+  // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline !isSystem&&!hasAtLeast phủ định (RULE-3).
+  const { allowed: isLeaderOrAbove } = await evaluateWsRole(session, 'LEADER');
+  const isMember = !isLeaderOrAbove;
 
   const spRaw = await searchParams;
   const sp = new URLSearchParams();
