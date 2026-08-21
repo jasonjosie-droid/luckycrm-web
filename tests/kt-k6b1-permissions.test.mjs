@@ -254,6 +254,75 @@ function extractModelBody(src, name) {
       idxMembershipGuard >= 0 && idxMembershipGuard < idxCompute,
       'V2-P2d-guard · `if (!membership) return false` NẰM GIỮA (fail-safe đa-ws · D171)',
     );
+
+    // ── V2-P2d-ĐỐI-SỐ 🟥 · MỆNH ĐỀ TRUNG TÂM D172 (FIX-1) ────────────
+    // Khuôn K6-α FIX-1 M8-CHÉO — khoá LIÊN KẾT ĐỐI SỐ, không hình dạng.
+    // P2d-order/P2d-guard chỉ khoá THỨ TỰ câu lệnh — MASTER đột biến ⑧ (giữ
+    // thứ tự + `if(!membership)`, đổi `workspaceId: sessionWsId ?? wsId`,
+    // giữ compute nguyên) → guard cũ XANH nhưng lỗ D171 sống lại (member ở
+    // ws A pass, tra quyền ws B). D172 chốt: mệnh đề ⑦ = "kiểm Membership
+    // ở ĐÚNG workspace mà sau đó tra quyền" — khoá bằng SO IDENTIFIER
+    // truyền vào `workspaceId:` (findUnique) với arg wsId của compute và
+    // tên tham số hàm; cả BA phải trùng.
+    const sigMatch = src.match(
+      /export\s+const\s+hasPermissionForWorkspace\s*=\s*cache\(\s*async\s*\(([\s\S]*?)\)\s*:/,
+    );
+    assert(!!sigMatch, 'V2-P2d-ĐỐI-SỐ-sig · trích được signature hasPermissionForWorkspace');
+    const paramsRaw = sigMatch ? sigMatch[1] : '';
+    const paramNames = paramsRaw
+      .split(',')
+      .map((s) => s.trim().split(':')[0].trim())
+      .filter(Boolean);
+    assert(
+      paramNames.length === 3,
+      `V2-P2d-ĐỐI-SỐ-params · signature có 3 tham số (got ${paramNames.length})`,
+    );
+    const wsParamName = paramNames[2] || '';
+    assert(
+      wsParamName === 'wsId',
+      `V2-P2d-ĐỐI-SỐ-name · tham số 3 tên 'wsId' (got '${wsParamName}')`,
+    );
+
+    // Identifier truyền vào `workspaceId:` trong Membership.findUnique — regex
+    // đòi identifier TRẦN + sau đó là `,` hoặc `}`. Chặn expression như
+    // `sessionWsId ?? wsId` (sau `sessionWsId` là ` ?` — không match `[,}]`).
+    const membershipArgMatch = forWsBody.match(
+      /workspaceId\s*:\s*([A-Za-z_$][\w$]*)\s*[,}]/,
+    );
+    assert(
+      !!membershipArgMatch,
+      "V2-P2d-ĐỐI-SỐ-membership · `workspaceId: <identifier trần>` trong Membership.findUnique (chặn expression 'X ?? Y' của đột biến ⑧)",
+    );
+    const membershipArg = membershipArgMatch ? membershipArgMatch[1] : '';
+    assert(
+      membershipArg === wsParamName,
+      `V2-P2d-ĐỐI-SỐ-link-membership 🟥 · workspaceId: '${membershipArg}' phải TRÙNG tham số hàm '${wsParamName}' (đột biến ⑧ D172 bị chặn tại đây)`,
+    );
+
+    // Arg 2 của computeEffectivePermissions — cũng identifier trần.
+    // Regex `[^,()]+` cho arg 1 (session · không chứa `,` hay ngoặc), rồi
+    // `,` + whitespace + identifier arg 2 + `,`.
+    const computeCallMatch = forWsBody.match(
+      /computeEffectivePermissions\s*\(\s*[^,()]+,\s*([A-Za-z_$][\w$]*)\s*,/,
+    );
+    assert(
+      !!computeCallMatch,
+      'V2-P2d-ĐỐI-SỐ-compute-sig · computeEffectivePermissions(session, <identifier>, ...) — arg 2 identifier trần',
+    );
+    const computeArg = computeCallMatch ? computeCallMatch[1] : '';
+    assert(
+      computeArg === wsParamName,
+      `V2-P2d-ĐỐI-SỐ-link-compute 🟥 · computeEffectivePermissions arg 2 = '${computeArg}' phải TRÙNG tham số hàm '${wsParamName}' — chống đột biến trục ngược (compute lệch wsId)`,
+    );
+
+    // Mệnh đề TRUNG TÂM — đóng vòng khoá: identifier ở Membership lookup
+    // TRÙNG identifier ở Compute. Đột biến ⑧ vỡ vòng: Membership dùng
+    // `sessionWsId ?? wsId` (fail-safe-membership sai ws), Compute vẫn `wsId`
+    // — lỗ D171.
+    assert(
+      membershipArg === computeArg,
+      `V2-P2d-ĐỐI-SỐ-link-both 🟥 · Membership lookup wsId ('${membershipArg}') và Compute wsId ('${computeArg}') PHẢI trùng — D172 mệnh đề trung tâm "kiểm Membership ở ĐÚNG workspace mà sau đó tra quyền"`,
+    );
   }
 
   // P2e · Cả 3 cửa đều wrap cache(...) — dedupe intra-request (D163 vé 6)

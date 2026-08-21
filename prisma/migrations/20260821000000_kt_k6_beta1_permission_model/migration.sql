@@ -23,7 +23,7 @@ CREATE TABLE "Permission" (
   "id"          SERIAL       PRIMARY KEY,
   "workspaceId" INTEGER      NOT NULL,
   "userId"      INTEGER      NOT NULL,
-  "permKey"     VARCHAR(64)  NOT NULL,
+  "permKey"     TEXT         NOT NULL,
   "grantedBy"   INTEGER,
   "createdAt"   TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
