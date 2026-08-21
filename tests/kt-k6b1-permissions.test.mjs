@@ -367,6 +367,90 @@ function extractModelBody(src, name) {
       'V2-P2h-nowsid · getGrantedPermissions(session) không nhận wsId (khớp cửa 1)',
     );
   }
+
+  // ── V2-P2i-BẤT-BIẾN 🟥 · KHOÁ CẢ MIỀN (FIX-2 · D173) ──────────────
+  // Mệnh đề TRẢI BA CHẶNG: wsId đi hasPermForWs → compute → loadGrantedRows
+  // → prisma.permission.findMany. FIX-1 khoá chặng 1 (liên kết đối số hàm);
+  // MASTER đột biến ⑨ (bỏ workspaceId khỏi loadGrantedRows.where) xuyên
+  // thủng chặng cuối — CẢ HAI CỬA nhiễm leak chéo tenant (§3.3).
+  //
+  // Khoá BẤT BIẾN CẢ MIỀN (E15 · chống cả HỌ đột biến, không đuổi chặng):
+  //   Mọi lời gọi prisma.<permission|membership>.<method>(...) trong
+  //   server.ts phải có `workspaceId` trong WHERE clause.
+  //
+  // Chống XANH RỖNG (E13): assertion count ≥1 — regex miss ⇒ ĐỎ, không
+  // "chứng minh rỗng".
+  //
+  // membership áp cùng bất biến vì chi phí = 0 dòng thêm (regex đã bao
+  // cả 2 model · D173 gợi ý). Chặng cuối của hasPermissionForWorkspace
+  // (`prisma.membership.findUnique`) đã có `userId_workspaceId` compound
+  // key — chuỗi `workspaceId` khớp regex.
+  {
+    const methods =
+      'findMany|findUnique|findFirst|findFirstOrThrow|findUniqueOrThrow|' +
+      'create|createMany|update|updateMany|upsert|delete|deleteMany|' +
+      'count|aggregate|groupBy';
+    const callRe = new RegExp(
+      `prisma\\.(permission|membership)\\.(${methods})\\s*\\(`,
+      'g',
+    );
+    const calls = [];
+    let m;
+    while ((m = callRe.exec(src)) !== null) {
+      // Brace/paren-match từ '(' kế tiếp
+      let i = m.index + m[0].length;
+      let parenDepth = 1;
+      const start = i;
+      while (i < src.length && parenDepth > 0) {
+        const ch = src[i];
+        if (ch === '(') parenDepth++;
+        else if (ch === ')') parenDepth--;
+        i++;
+      }
+      const argText = src.slice(start, i - 1);
+      calls.push({ model: m[1], method: m[2], args: argText });
+    }
+
+    // Chống XANH RỖNG (E13 · đột biến ② của MASTER): regex miss ⇒ count=0 ⇒ ĐỎ
+    assert(
+      calls.length >= 1,
+      `V2-P2i-BẤT-BIẾN-count 🟥 · ≥1 lời gọi prisma.<permission|membership>.<method> trong server.ts (found ${calls.length}) — chống xanh rỗng E13`,
+    );
+
+    // Brace-match trích WHERE block (chặn bypass `select: { workspaceId }`)
+    function extractWhereBlock(argText) {
+      const idx = argText.search(/\bwhere\s*:\s*\{/);
+      if (idx < 0) return null;
+      const braceOpen = argText.indexOf('{', idx);
+      let depth = 1;
+      let j = braceOpen + 1;
+      while (j < argText.length && depth > 0) {
+        const ch = argText[j];
+        if (ch === '{') depth++;
+        else if (ch === '}') depth--;
+        j++;
+      }
+      return argText.slice(braceOpen, j);
+    }
+
+    for (const c of calls) {
+      const whereBlock = extractWhereBlock(c.args);
+      assert(
+        !!whereBlock,
+        `V2-P2i-BẤT-BIẾN-where · prisma.${c.model}.${c.method} PHẢI có 'where' clause`,
+      );
+      if (whereBlock) {
+        // Regex \bworkspaceId\b bao cả (a) key trực tiếp `workspaceId:` và
+        // (b) compound `userId_workspaceId: { …, workspaceId: … }`.
+        // Đột biến ⑨ MASTER (loadGrantedRows: `where: { userId }`) không
+        // chứa `workspaceId` ở đâu trong whereBlock → ĐỎ.
+        assert(
+          /\bworkspaceId\b/.test(whereBlock),
+          `V2-P2i-BẤT-BIẾN-ws 🟥 · prisma.${c.model}.${c.method} PHẢI có workspaceId trong WHERE (§3.3 chống leak chéo tenant · đột biến ⑨ D173)`,
+        );
+      }
+    }
+  }
 }
 
 // ══ V3 · defaults.ts — dữ liệu ══════════════════════════════════════════
