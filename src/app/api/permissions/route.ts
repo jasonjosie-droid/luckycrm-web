@@ -55,6 +55,12 @@ import { canDelegateToRole } from '@/lib/permissions/delegation.mjs';
 // Sidecar `.mjs` + `.d.mts` khuôn `pick-prev.mjs`/`key-resolver-policy.mjs` —
 // TS tự đọc `redact.d.mts` cho type khi import từ `.mjs`.
 import { redact } from '@/lib/permissions/redact.mjs';
+// §K6-β2b-1 · D186 · hàm THUẦN sidecar phân giải góc nhìn — "chỉ HẠ, không NÂNG".
+// `viewAs` là tham số caller-supplied ⇒ PHẢI kẹp trần bằng danh tính từ phiên
+// (§2.3 luật ÂM tối thượng). Nhận thẳng ⇒ LEADER gửi viewAs=SYSTEM là thấy tất.
+// Sidecar `.mjs` + `.d.mts` — khuôn `delegation.mjs` / `redact.mjs`. Chỉ áp
+// cho GET (đọc). POST/DELETE viết theo VAI THẬT — không đọc `viewAs`.
+import { resolveViewAs } from '@/lib/permissions/view-as.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -142,9 +148,11 @@ async function checkTargetLadder(
 }
 
 // ─── GET /api/permissions ─────────────────────────────────────────────────
-// Trả matrix cho β2b UI. Cấu trúc SAU KHI SIẾT (K6-β2a · D175):
+// Trả matrix cho β2b UI. Cấu trúc SAU KHI SIẾT (K6-β2a · D175 + §K6-β2b-1 · D186):
 //   {
 //     ok, wsId,
+//     callerRole: 'STAFF'|'LEADER'|'FOUNDER'|'SYSTEM',   // §K6-β2b-1 · vai THẬT
+//     viewAsEffective: 'STAFF'|'LEADER'|'FOUNDER'|'SYSTEM', // §K6-β2b-1 · sau resolveViewAs
 //     permKeys: string[],               // ĐÃ CẮT theo D62 — chỉ ô caller thấy được
 //     callerGranted: PermissionKey[],   // quyền hiệu dụng của caller (β2b vẽ)
 //     members: [{ userId, name, email, role, cells: { [permKey]: {source, grantedBy} } }]
@@ -155,7 +163,16 @@ async function checkTargetLadder(
 // 🟥 Ranh giới với K6-β1 (nguồn dữ liệu · KHÔNG đụng): server.ts hai cửa +
 // bất biến workspaceId (D171·D173·D174) vẫn chạy — chỉ shape output GET
 // mới siết qua `redact` hàm thuần (D175 lối thoát trần D174).
-export async function GET() {
+//
+// §K6-β2b-1 · D186 · view-as là mệnh đề BẢO MẬT SERVER (chỉ HẠ, không NÂNG):
+//   - `callerRole` (mới) = vai THẬT · β2b-2 tầng 1 (bảng vai) cần biết caller
+//     quản vai nào (thang D179). SYSTEM nếu session.isSystem, ngược lại wsRole.
+//   - `viewAs` từ query — TƯ CÁCH mong muốn. Kẹp trần bằng resolveViewAs TRƯỚC
+//     khi truyền vào redact (D182 TIÊU THỤ · D172/D185 LIÊN KẾT ĐỐI SỐ).
+//   - `viewAsEffective` trả để β2b-2 biết góc thực sự đang áp (nút bấm phải
+//     phản ánh SỰ THẬT server, không phải thứ client mong muốn).
+//   - POST/DELETE 0 delta — viewAs CHỈ ảnh hưởng đọc; ghi luôn theo vai thật.
+export async function GET(req: Request) {
   const guard = await checkApiRole('LEADER');
   if (guard instanceof Response) return guard;
   const session = guard;
@@ -195,21 +212,41 @@ export async function GET() {
     grantsByUser.set(g.userId, arr);
   }
 
-  // Coerce wsRole (Membership.role thô hoặc 'SYSTEM' khi isSystem) về MemberRole.
-  // checkApiRole('LEADER') đã đảm bảo hoặc isSystem=true hoặc wsRole ≥ LEADER.
-  // Bậc lạ ⇒ fallback 'STAFF' fail-safe (redact sẽ lọc DÒNG chặt nhất khi cần).
-  const callerRole: 'STAFF' | 'LEADER' | 'FOUNDER' =
-    wsRole === 'STAFF' || wsRole === 'LEADER' || wsRole === 'FOUNDER'
-      ? wsRole
-      : 'STAFF';
+  // §K6-β2b-1 · D186 · Vai THẬT của caller — SYSTEM (trạng thái nâng quyền tạm
+  // D68) hoặc wsRole thô. §2.3: caller khai TƯ CÁCH, MÁY CHỦ phân giải DANH
+  // TÍNH — callerRoleReal đến TỪ PHIÊN, CẤM caller-supplied. Bậc lạ ⇒ STAFF
+  // fail-safe (khuôn hasAtLeastRank V1b · route đã chặn STAFF qua checkApiRole
+  // 'LEADER' nên đây là bảo hiểm chồng, chưa lộ ra tới đây).
+  const callerRoleReal: 'STAFF' | 'LEADER' | 'FOUNDER' | 'SYSTEM' =
+    session.isSystem
+      ? 'SYSTEM'
+      : wsRole === 'STAFF' || wsRole === 'LEADER' || wsRole === 'FOUNDER'
+        ? wsRole
+        : 'STAFF';
 
-  // Siết qua redact hàm thuần (D175 · D62 · D75 · D44).
+  // §K6-β2b-1 · D186 · Phân giải góc nhìn — CHỈ HẠ, không NÂNG. viewAsEffective
+  // là ĐỐI SỐ NGUYÊN VẸN truyền vào redact (D172/D185 LIÊN KẾT ĐỐI SỐ · D182
+  // TIÊU THỤ). CẤM đọc caller-supplied wsId (§2.3), CHỈ đọc `viewAs` query.
+  const viewAsRaw = new URL(req.url).searchParams.get('viewAs');
+  const viewAsEffective = resolveViewAs(callerRoleReal, viewAsRaw);
+
+  // Coerce viewAsEffective ⇒ (isSystemView, roleView) cho redact input.
+  // redact.mjs L61 (D75) và L47 (D62) short-circuit qua `caller.isSystem`;
+  // khi isSystemView=true, `caller.role` chỉ là placeholder (không đọc).
+  // 🟥 CẤM đè bằng callerRoleReal ở đây — sẽ phá bất biến D186 (viewAs=STAFF
+  // của FOUNDER phải cho ra roleView='STAFF', không 'FOUNDER').
+  const isSystemView = viewAsEffective === 'SYSTEM';
+  const roleView: 'STAFF' | 'LEADER' | 'FOUNDER' = isSystemView
+    ? 'FOUNDER' // placeholder · isSystemView=true short-circuits trong redact
+    : (viewAsEffective as 'STAFF' | 'LEADER' | 'FOUNDER');
+
+  // Siết qua redact hàm thuần (D175 · D62 · D75 · D44 · D186 view-as).
   // NextResponse.json(...) nhận `redacted.*` — KHÔNG nhận thẳng memberships.map
   // (khoá liên kết đối số · khuôn M8-CHÉO/P2i-ĐỐI-SỐ từ β1-FIX-1/2).
   const redacted = redact({
     caller: {
-      role: callerRole,
-      isSystem: session.isSystem === true,
+      role: roleView,
+      isSystem: isSystemView,
       granted: callerGranted,
     },
     members: memberships.map((m) => ({
@@ -227,6 +264,8 @@ export async function GET() {
   return NextResponse.json({
     ok: true,
     wsId,
+    callerRole: callerRoleReal,
+    viewAsEffective,
     permKeys: redacted.permKeys,
     callerGranted,
     members: redacted.members,
