@@ -1281,6 +1281,105 @@ function extractFnBody(src, headerRe) {
       txStart >= 0 && auditIdx > txStart,
       'V4-HF-p4-audit-outside 🟥 · điểm 4 · PATCH · audit NẰM SAU $transaction (audit ngoài tx)',
     );
+
+    // ── V4-HF-p4-newRole-link 🟥🟥 · FIX-1 D185 · KHOÁ LIÊN KẾT ĐỐI SỐ ────
+    // Ca gốc D185: MASTER chạy đột biến ⑭ — trong tx điểm 4, đổi
+    //   newRole: m.role  →  newRole: before.role
+    // ⇒ tsc exit 0 · kt-k6b1 134/0 · toàn suite chỉ pandora-atlas-fresh đỏ
+    // (guard tươi atlas, không phải guard bảo mật). Hậu quả THẬT: ca HẠ VAI
+    // (LEADER→STAFF) sẽ xoá quyền cũ rồi seed LẠI 10 ô LEADER (theo before) ⇒
+    // người vừa bị hạ giữ nguyên quyền Leader (lỗ quyền, không chỉ phiền).
+    //
+    // Nguồn hụt: nhóm V4-HF-p4-* khoá "có gọi · trong tx · điều kiện `before
+    // .role !== m.role` · kết quả được await (D182)". KHÔNG khoá đối số
+    // `newRole` lấy từ đâu — mà `before.role` và `m.role` đều là định danh
+    // hợp lệ, tsc xanh như nhau. Đây là D172 tái phát ở call-site mới.
+    //
+    // Luật mở rộng D172 (KHÔNG cơ chế mới): khi một hàm nhận tham số mang
+    // nghĩa "trạng thái SAU thay đổi", guard phải khoá nó đọc từ KẾT QUẢ
+    // của chính phép thay đổi, không từ ẢNH CHỤP TRƯỚC — dù cả hai đều là
+    // định danh hợp lệ và tsc xanh như nhau.
+    //
+    // Khuôn: `V2-P2d-ĐỐI-SỐ` (K6-β1-FIX-1 · dòng 258-325) đã dựng đúng cơ
+    // chế này cho `hasPermissionForWorkspace`. FIX-1 sao khuôn: brace-match
+    // trích block $transaction → lấy định danh nhận kết quả `tx.membership
+    // .update(...)` → lấy định danh truyền vào `newRole:` của
+    // `resetPermissionsForRoleChange(...)` → assert `newRole` = `<id>.role`
+    // và ÂM: `newRole` KHÔNG được là `before.role`.
+    //
+    // E13 chống XANH RỖNG: không trích được block/lời gọi ⇒ ĐỎ, không "chứng
+    // minh rỗng". Đột biến ② (regex-miss: đổi tên hàm/khoá tìm) làm tăng
+    // niềm tin đây không phải guard `okLog`.
+
+    // Brace-match trích block $transaction callback (khuôn V2-P2i extract
+    // brace-match). Chấp `prisma.$transaction(async (tx) => { ... })`.
+    let txBlock = null;
+    {
+      const txHeaderRe = /prisma\.\$transaction\s*\(\s*async\s*\(\s*tx\s*\)\s*=>\s*\{/;
+      const m = patchBody.match(txHeaderRe);
+      if (m) {
+        const start = m.index + m[0].length - 1; // position of '{'
+        let depth = 0;
+        let started = false;
+        for (let i = start; i < patchBody.length; i++) {
+          const ch = patchBody[i];
+          if (ch === '{') { depth++; started = true; }
+          else if (ch === '}') {
+            depth--;
+            if (started && depth === 0) { txBlock = patchBody.slice(start, i + 1); break; }
+          }
+        }
+      }
+    }
+    assert(
+      !!txBlock,
+      'V4-HF-p4-newRole-link-body 🟥 · trích được block $transaction callback trong PATCH (chống XANH RỖNG E13 · D185)',
+    );
+
+    if (txBlock) {
+      // (a) Định danh nhận kết quả `tx.membership.update(...)` — thường là `m`
+      // hoặc `updated`. Regex bám `const <id> = await tx.membership.update(`.
+      const updateCallMatch = txBlock.match(
+        /const\s+([A-Za-z_$][\w$]*)\s*=\s*await\s+tx\.membership\.update\s*\(/,
+      );
+      assert(
+        !!updateCallMatch,
+        'V4-HF-p4-newRole-link-update 🟥 · thân tx PHẢI có `const <id> = await tx.membership.update(...)` (chống XANH RỖNG · đột biến ② regex-miss)',
+      );
+      const updateIdName = updateCallMatch ? updateCallMatch[1] : '';
+
+      // (b) Định danh truyền vào `newRole:` của `resetPermissionsForRoleChange(...)`.
+      // Regex bám `newRole:\s*<id>\.<prop>` — <id> phải là identifier trần
+      // (chặn expression fallback như `X ?? Y` của họ đột biến ⑧/⑭).
+      const newRoleArgMatch = txBlock.match(
+        /newRole\s*:\s*([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)\s*[,}]/,
+      );
+      assert(
+        !!newRoleArgMatch,
+        'V4-HF-p4-newRole-link-arg 🟥 · thân tx PHẢI có `newRole: <id>.<prop>` với identifier trần (chặn expression fallback · đột biến ② regex-miss)',
+      );
+      const newRoleIdName = newRoleArgMatch ? newRoleArgMatch[1] : '';
+      const newRolePropName = newRoleArgMatch ? newRoleArgMatch[2] : '';
+
+      // (c) MỆNH ĐỀ TRUNG TÂM D185 · DƯƠNG: `newRole` = `<id kết quả update>.role`
+      // Đột biến ⑭: `newRole: before.role` → newRoleIdName='before' ≠ updateIdName='m' ⇒ ĐỎ.
+      assert(
+        newRoleIdName === updateIdName,
+        `V4-HF-p4-newRole-link-src 🟥 · newRole PHẢI lấy từ kết quả update (id='${updateIdName}'), không từ ảnh chụp TRƯỚC (đột biến ⑭ D185: 'before.role' làm assert ĐỎ). Got id='${newRoleIdName}'`,
+      );
+      assert(
+        newRolePropName === 'role',
+        `V4-HF-p4-newRole-link-prop · thuộc tính đọc phải là '.role' (không '.roleName' hay khác). Got '.${newRolePropName}'`,
+      );
+
+      // (d) ÂM tường minh: newRole KHÔNG được là `before.role` (hay bất kỳ
+      // ảnh chụp TRƯỚC nào có prefix `before`). Redundant với (c) nhưng
+      // giữ ÂM riêng để error message chỉ thẳng vào ca D185.
+      assert(
+        newRoleIdName !== 'before',
+        'V4-HF-p4-newRole-link-not-before 🟥 · ÂM · newRole KHÔNG được đọc từ `before.role` (ảnh chụp TRƯỚC update · D185 · mở rộng D172 luật LIÊN KẾT ĐỐI SỐ)',
+      );
+    }
   }
 }
 
