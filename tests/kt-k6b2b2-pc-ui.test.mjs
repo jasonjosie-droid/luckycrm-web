@@ -192,6 +192,79 @@ function stripComments(src) {
   );
 }
 
+// ══ U-10 · B1-Ô · visibleKeySet DERIVE TỪ SERVER permKeys (D187 · FIX-1) ═══
+//
+// Ca gốc D187 (MASTER chạy đột biến Ⓔ ngoài 4 đột biến worker β2b-2):
+//   thay `const visibleKeySet = new Set(permKeys)` ⇒
+//        `const visibleKeySet = new Set(Object.keys(PERMISSION_META))`
+//   ⇒ tsc exit 0 · 28/28 XANH · nhưng panel tầng 2 render MỌI Ô kể cả ô
+//   ngoài thẩm quyền caller ⇒ vi phạm D62 ("ô ngoài thẩm quyền ẨN LUÔN").
+//
+// Bản chất — HỞ ĐỐI XỨNG: D62 nói về Ô/CỘT, D75 nói về DÒNG. Nhóm U-5 khoá
+// LỌC DÒNG (`members.filter`=0 · `canDelegateToRole` không nhận `.role`
+// member) nhưng KHÔNG khoá NGUỒN của CỘT. Hai vế cùng bất biến "UI chỉ
+// hiển thị thứ server đã cắt" (D175/D184), β2b-2 khoá một.
+//
+// Mức thật: server vẫn cắt `cells` nên ô lạ hiện rỗng, POST vẫn bị chặn
+// 403 (delegation-scope). Không phải lỗ leo thang, mà là LỘ DANH SÁCH KHOÁ
+// — đúng thứ D62 cấm.
+//
+// Khuôn `X-derive` (§K6-β2b-1 phát minh · biến thể D172/D185 ở tầng khai
+// báo): trích khai báo `const <id> = new Set(<upstream>)`, verify identifier
+// `<upstream>` là ĐÚNG cái đến từ `data` server (thường là `permKeys` sau
+// destructure), CẤM là `PERMISSION_META`/`PERMISSIONS_ALL`/registry client.
+{
+  const clientSrc = readFileSync(CLIENT_PATH, 'utf8');
+  const clientCode = stripComments(clientSrc);
+
+  // Trích khai báo `const visibleKeySet = new Set(<arg>)`. Regex chấp cả
+  // biểu thức có 1 tầng paren lồng (`Object.keys(PERMISSION_META)`) — nếu
+  // dùng `[^\)]+?` sẽ dừng ở `)` bên trong ⇒ arg trích thiếu, forbidden
+  // regex xanh oan (ca đột biến ①). Chấp `(?:[^()]|\([^()]*\))+` = 1 cấp lồng.
+  const declMatch = clientCode.match(
+    /const\s+visibleKeySet\s*=\s*new\s+Set\s*\(\s*((?:[^()]|\([^()]*\))+?)\s*\)/,
+  );
+  // 🟥 Chống XANH RỖNG E13 (đột biến ② regex-miss ⇒ ĐỎ)
+  assert(
+    !!declMatch,
+    'U-10-decl 🟥 · client.tsx PHẢI có `const visibleKeySet = new Set(<arg>)` (chống XANH RỖNG E13 · đột biến ② regex-miss ⇒ ĐỎ · D187)',
+  );
+
+  if (declMatch) {
+    const arg = declMatch[1].trim();
+
+    // 🟥 DƯƠNG · arg là identifier ĐẾN TỪ SERVER — thường 'permKeys' (sau
+    // `const { ..., permKeys = [], ... } = data;` L233). Chấp cả 2 dạng:
+    // (a) identifier trần `permKeys` (sau destructure)
+    // (b) property access `data.permKeys` (đọc thẳng)
+    // CẤM biểu thức khác (Object.keys / call / spread từ nguồn client).
+    const isPermKeysBare = /^permKeys$/.test(arg);
+    const isDataPermKeys = /^data(?:\??\.\w+)*\.permKeys$/.test(arg);
+    const isFromServer = isPermKeysBare || isDataPermKeys;
+    assert(
+      isFromServer,
+      `U-10-src 🟥 · visibleKeySet DƯƠNG · new Set(<arg>) — arg PHẢI derive từ server (identifier "permKeys" hoặc "data.permKeys"). Got: "${arg}" (D187 · B1-Ô khoá NGUỒN CỘT · khuôn X-derive)`,
+    );
+
+    // 🟥 ÂM · CẤM derive từ nguồn CLIENT — Object.keys(PERMISSION_META) /
+    // PERMISSIONS_ALL / PERMISSION_META spread / bất kỳ constant registry
+    // client-side. Đột biến ① `new Set(Object.keys(PERMISSION_META))` ⇒ ĐỎ.
+    const forbiddenSources = /Object\.keys\s*\(\s*PERMISSION_META\s*\)|\bPERMISSIONS_ALL\b|\bPERMISSIONS_METRICS\b|\bPERMISSIONS_TOOLS\b|\bPERMISSIONS_FEATURES\b|\.\.\.PERMISSION_META/;
+    assert(
+      !forbiddenSources.test(arg),
+      `U-10-forbidden 🟥 · visibleKeySet ÂM · new Set(<arg>) — CẤM nguồn client (Object.keys(PERMISSION_META)/PERMISSIONS_ALL/PERMISSIONS_METRICS/TOOLS/FEATURES). D62 hở nếu render mọi 21 quyền. Got: "${arg}" (D187)`,
+    );
+  }
+
+  // Rà rộng · KHÔNG có `visibleKeySet` khai lại NƠI KHÁC trong file với nguồn
+  // client. Regex: `visibleKeySet = new Set(` + forbidden source, count > 1 = FAIL.
+  const allDecls = clientCode.match(/visibleKeySet\s*=\s*new\s+Set\s*\([^\)]*(?:PERMISSION_META|PERMISSIONS_ALL|PERMISSIONS_METRICS|PERMISSIONS_TOOLS|PERMISSIONS_FEATURES)[^\)]*\)/g) || [];
+  assert(
+    allDecls.length === 0,
+    `U-10-scan 🟥 · TOÀN FILE 0 khai báo \`visibleKeySet = new Set(<client-source>)\`. Got ${allDecls.length}: ${allDecls.slice(0, 2).join(' · ')}`,
+  );
+}
+
 // ══ U-6 · B2 · Nút view-as active đọc viewAsEffective ═══════════════════
 {
   const clientSrc = readFileSync(CLIENT_PATH, 'utf8');
