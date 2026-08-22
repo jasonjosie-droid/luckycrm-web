@@ -740,6 +740,154 @@ function extractModelBody(src, name) {
     }
   }
 
+  // ── V4-HF-LADDER-CONSUME 🟥🟥 · FIX-1 D182 · KHOÁ TIÊU THỤ KẾT QUẢ ────
+  //
+  // Ca gốc D182: đột biến ⑬ MASTER — giữ nguyên lời gọi + thứ tự, chỉ bỏ
+  // dùng kết quả (`void ladder`) ⇒ tsc 0 + kt-k6b1 89 pass 0 fail ⇒ lỗ D180
+  // sống lại. Guard hiện có (import + thứ tự + helper body) đều XANH dưới ⑬
+  // vì không ai canh khoảng giữa "có gọi" và "kết quả có tác dụng".
+  //
+  // Đây là D177 lặp lần 2 cùng miền (D177 = gọi redact nhưng response raw ·
+  // D182 = gọi checkTargetLadder nhưng bỏ kết quả). Cơ chế mới D182: mỗi
+  // assertion khoá "có gọi hàm gác X" PHẢI kèm assertion khoá "kết quả X
+  // được TIÊU THỤ" — có return/throw/rẽ luồng phụ thuộc giá trị trả về,
+  // trong cùng thân hàm, trước hành động ghi.
+  //
+  // MASTER phán phạm vi (bản mới prompt FIX-1):
+  //   (a) V4-GET-CALLS-REDACT ĐỦ — argument binding là tiêu thụ mạnh hơn
+  //       rẽ luồng (giá trị trả về CHÍNH LÀ output gửi ra ngoài).
+  //   (b) 🟥 P4b/P4e (hasPermission) LỖ THẬT CÙNG LOẠI — thêm 2 assertion.
+  //   (c) V4-HF-LADDER-helper-* KHÔNG cần — canDelegateToRole gọi thẳng
+  //       trong if(...), không có biến trung gian.
+  //
+  // ⇒ Phạm vi = 4 assertion: checkTargetLadder consume × 2 + hasPermission
+  // consume × 2. Khuôn kiểm (D182 nguyên văn):
+  //   1. Trích thân handler (extractBlockAfter · khuôn P2i)
+  //   2. Lấy định danh nhận kết quả: `const <id> = await <FUNC>(...)`
+  //   3. Assert có biểu thức đọc <id> dẫn tới return, TRƯỚC action ghi
+  //   4. E13 chống XANH RỖNG: không trích thân/lời gọi ⇒ ĐỎ
+
+  // Helper · assert CONSUME kết quả hàm gác trong CÙNG thân handler (D182).
+  // Mỗi cửa gác = **1 assertion tổng hợp** (không nở 3-4 sub) — MASTER prompt
+  // phạm vi rõ = *"2 assertion (POST/DELETE) checkTargetLadder + 2 hasPermission"*
+  // (DoD #2/#3/#3b · 4 assertion). E13 chống XANH RỖNG được đảm bảo bởi:
+  // (1) `-body` assertion đứng ngoài, (2) `assert.ok(callMatch)` nội hàm.
+  //
+  // `funcName` = tên hàm gác (`checkTargetLadder` | `hasPermission`)
+  // `writeRe`  = regex action ghi TRƯỚC (upsert | deleteMany)
+  // `readShape` = 'ok' (LadderCheck `!<id>.ok`) | 'bool' (`!<id>`)
+  // Trả về `{ ok, reason }` — caller assert 1 dòng với message ghi rõ đột biến.
+  function checkConsume(handlerBody, funcName, writeRe, readShape) {
+    const callRe = new RegExp(`const\\s+(\\w+)\\s*=\\s*await\\s+${funcName}\\s*\\(`);
+    const callMatch = handlerBody.match(callRe);
+    if (!callMatch) return { ok: false, reason: `KHÔNG trích được \`const <id> = await ${funcName}(...)\`` };
+
+    const idName = callMatch[1];
+    const escId = idName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Chấp `if (!<id>...)` và biến thể `if (<id>[.ok] === false)` — khoá
+    // KẾT QUẢ (đọc <id> rồi return sớm), không khoá CÁCH LÀM (E15/E17).
+    const readShapeRe = readShape === 'ok'
+      ? new RegExp(`if\\s*\\(\\s*!${escId}\\.ok\\s*\\)|if\\s*\\(\\s*${escId}\\.ok\\s*===\\s*false\\s*\\)`)
+      : new RegExp(`if\\s*\\(\\s*!${escId}\\s*\\)|if\\s*\\(\\s*${escId}\\s*===\\s*false\\s*\\)`);
+
+    const readMatch = readShapeRe.exec(handlerBody);
+    if (!readMatch) return { ok: false, reason: `KHÔNG có \`if (!${idName}${readShape === 'ok' ? '.ok' : ''}) ...\` — kết quả ${funcName} bị bỏ (đột biến ⑬ \`void ${idName}\`)` };
+
+    // `return` phải xuất hiện trong nhánh (sau `if`, TRƯỚC action ghi).
+    const afterRead = handlerBody.slice(readMatch.index);
+    const retInBranch = afterRead.search(/\breturn\b/);
+    const idxWriteInAfter = afterRead.search(writeRe);
+    if (retInBranch < 0 || (idxWriteInAfter >= 0 && retInBranch >= idxWriteInAfter)) {
+      return { ok: false, reason: `nhánh \`if (!${idName}...)\` KHÔNG có \`return\` TRƯỚC action ghi (đột biến: xoá return sau if)` };
+    }
+
+    // THỨ TỰ tổng thể: `if` đọc <id> phải TRƯỚC action ghi.
+    const idxWrite = handlerBody.search(writeRe);
+    if (idxWrite >= 0 && readMatch.index >= idxWrite) {
+      return { ok: false, reason: `\`if (!${idName}...)\` NẰM SAU action ghi (đột biến: đặt if xuống dưới upsert/deleteMany)` };
+    }
+
+    return { ok: true, reason: `consume qua \`if (!${idName}${readShape === 'ok' ? '.ok' : ''})...return\` TRƯỚC ${writeRe.source}` };
+  }
+
+  // ── POST · CONSUME `checkTargetLadder` + `hasPermission` (DoD #2 + #3b) ─
+  {
+    const postBodyC = extractBlockAfter(
+      src,
+      /export\s+async\s+function\s+POST\s*\(/,
+    );
+    assert(
+      !!postBodyC,
+      'V4-HF-LADDER-CONSUME-POST-body · trích được thân POST (chống XANH RỖNG E13 · D182)',
+    );
+    if (postBodyC) {
+      // DoD #2 · checkTargetLadder consume ở POST — 1 assertion tổng hợp
+      // (call + if !<id>.ok + return + THỨ TỰ trước upsert). Đột biến ①:
+      // `void ladder;` (bỏ `if (!ladder.ok) return ladder.resp`) ⇒ ĐỎ.
+      const postLadder = checkConsume(
+        postBodyC,
+        'checkTargetLadder',
+        /prisma\.permission\.upsert/,
+        'ok',
+      );
+      assert(
+        postLadder.ok,
+        `V4-HF-LADDER-CONSUME-POST-ladder 🟥 · POST TIÊU THỤ kết quả checkTargetLadder (D182 · đột biến ① \`void ladder\` phải ĐỎ) — ${postLadder.reason}`,
+      );
+
+      // DoD #3b · hasPermission consume ở POST (MASTER phán (b) — P4b LỖ THẬT
+      // cùng loại D177/D182: bỏ `if (!canDelegate) return 403` ⇒ mọi người
+      // cấp được mọi quyền · nặng hơn D180). Đột biến ③: `void canDelegate;`.
+      const postHasPerm = checkConsume(
+        postBodyC,
+        'hasPermission',
+        /prisma\.permission\.upsert/,
+        'bool',
+      );
+      assert(
+        postHasPerm.ok,
+        `V4-HF-LADDER-CONSUME-POST-hasPerm 🟥 · POST TIÊU THỤ kết quả hasPermission (D182 · MASTER phán (b) · đột biến ③ \`void canDelegate\` phải ĐỎ) — ${postHasPerm.reason}`,
+      );
+    }
+  }
+
+  // ── DELETE · CONSUME `checkTargetLadder` + `hasPermission` (DoD #3 + #3b) ─
+  {
+    const delBodyC = extractBlockAfter(
+      src,
+      /export\s+async\s+function\s+DELETE\s*\(/,
+    );
+    assert(
+      !!delBodyC,
+      'V4-HF-LADDER-CONSUME-DELETE-body · trích được thân DELETE (chống XANH RỖNG E13 · D182)',
+    );
+    if (delBodyC) {
+      // DoD #3 · checkTargetLadder consume ở DELETE (đối xứng POST · đột biến ②)
+      const delLadder = checkConsume(
+        delBodyC,
+        'checkTargetLadder',
+        /prisma\.permission\.deleteMany/,
+        'ok',
+      );
+      assert(
+        delLadder.ok,
+        `V4-HF-LADDER-CONSUME-DELETE-ladder 🟥 · DELETE TIÊU THỤ kết quả checkTargetLadder (D182 · đột biến ② \`void ladder\` phải ĐỎ) — ${delLadder.reason}`,
+      );
+
+      // DoD #3b · hasPermission consume ở DELETE (MASTER phán (b): P4e cùng loại · đột biến ④)
+      const delHasPerm = checkConsume(
+        delBodyC,
+        'hasPermission',
+        /prisma\.permission\.deleteMany/,
+        'bool',
+      );
+      assert(
+        delHasPerm.ok,
+        `V4-HF-LADDER-CONSUME-DELETE-hasPerm 🟥 · DELETE TIÊU THỤ kết quả hasPermission (D182 · MASTER phán (b) · đột biến ④ \`void canDelegate\` phải ĐỎ) — ${delHasPerm.reason}`,
+      );
+    }
+  }
+
   // ── V4-GET-CALLS-REDACT 🟥 · FIX-1 D176 · CỬA GET GỌI HÀM THUẦN redact ─
   // Mệnh đề β2a DoD #5: GET trả kết quả `redact(...)`, không `memberships.map`
   // — khoá LIÊN KẾT ĐỐI SỐ ở CỬA (route.ts), không ở hàm thuần (redact.mjs).
