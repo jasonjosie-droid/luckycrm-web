@@ -15,14 +15,16 @@
 //   - CẤM import prisma/auth/next/db · client-safe tuyệt đối (test hành vi
 //     phụ thuộc điều này · repo có ≥5 tiền lệ: pick-prev/key-resolver-policy/
 //     commission-usd-context-math/settled-payments/sheet-total-formula).
-//   - Bậc vai dùng `hasAtLeastRank` từ `role-rank.mjs` (K11 client-safe · comment
-//     header khai không import db/cookies/jose). CẤM tự chế thang vai.
+//   - Bậc vai đi qua `canDelegateToRole` từ `delegation.mjs` (D181 · một luật
+//     một chỗ · CẤM điều kiện thứ hai song song · D169). `delegation.mjs`
+//     cũng client-safe, chỉ dùng `ROLE_RANK` của `role-rank.mjs` (K11).
+//     CẤM tự chế thang vai.
 //
 // 3 LUẬT QUYẾT ĐỊNH KHAI THÀNH DỮ LIỆU (D175(b) — không rải `if` khắp thân):
-//   Lọc DÒNG (D75) · Lọc Ô (D62) · Cấp được (D44)
+//   Lọc DÒNG (D75 + D181) · Lọc Ô (D62) · Cấp được (D44)
 // Chi tiết trong `redact.d.mts` JSDoc và inline dưới.
 
-import { hasAtLeastRank } from '../role-rank.mjs';
+import { canDelegateToRole } from './delegation.mjs';
 
 /**
  * @param {import('./redact.d.mts').RedactInput} input
@@ -45,10 +47,15 @@ export function redact(input) {
   // ── LỌC DÒNG (D75) + dựng cells ──────────────────────────────────
   const outMembers = [];
   for (const m of members) {
-    // D75: caller thường KHÔNG thấy dòng của bậc CAO HƠN. Bằng bậc giữ (sàn
-    // ⑤: LEADER thấy LEADER khác). Bậc lạ (không thuộc thang K11) ⇒ bỏ
-    // (fail-safe · hasAtLeastRank trả false ở bậc lạ · role-rank.mjs V1b).
-    if (!caller.isSystem && !hasAtLeastRank(caller.role, m.role)) continue;
+    // D75 + D181: caller CHỈ thấy dòng bậc THẤP HƠN HẲN mình — LEADER không
+    // còn thấy dòng LEADER khác (D181 đảo nghĩa ca ⑤ β2a: LEADER-thấy-LEADER
+    // vô nghĩa sau §HF-DELEG-LADDER vì mọi ô của dòng đó là ô-không-cấp-được,
+    // mà D62 chốt ẨN chứ không khoá). SYSTEM đi qua chính hàm (`ROLE_RANK
+    // .SYSTEM=9` > mọi bậc ⇒ D75 giữ nguyên). Bậc lạ ⇒ bỏ (fail-safe ·
+    // `canDelegateToRole` trả false — khuôn `hasAtLeastRank` V1b). Dùng
+    // CHÍNH hàm V1 của §HF-DELEG-LADDER — CẤM điều kiện thứ hai song song
+    // (D169 · một nguồn sự thật).
+    if (!canDelegateToRole(caller.isSystem ? 'SYSTEM' : caller.role, m.role)) continue;
 
     // Cấp được (D44) là IMPLICIT ở đây: nếu k ∈ visibleKeys thì caller cấp
     // được (vì visible ⇔ caller có). β2b UI vẽ dựa vào entry tồn tại của

@@ -11,7 +11,7 @@
 // ┌── BẢNG MỆNH ĐỀ V1 (tự sinh · SÀN không TRẦN · luật 8f) ──────────────
 // │ M-A · Lọc DÒNG D75 · caller thường loại member bậc CAO HƠN     · ca ①
 // │ M-B · Lọc DÒNG D75 · caller SYSTEM thấy mọi bậc                · ca ②
-// │ M-C · Lọc DÒNG D75 · caller thấy dòng NGANG bậc                · ca ⑤
+// │ M-C 🟥 · Lọc DÒNG D181 · caller KHÔNG thấy dòng NGANG bậc      · ca ⑤ (ĐẢO NGHĨA)
 // │ M-D · Lọc DÒNG D75 · bậc lạ ⇒ loại (fail-safe · role-rank V1b) · assert riêng
 // │ M-E · Lọc Ô D62 · permKey ∉ visible ⇒ VẮNG MẶT (không cờ locked) · ca ③
 // │ M-F · Lọc Ô D62 · SYSTEM thấy mọi permKey                       · ca ② phụ
@@ -24,6 +24,16 @@
 // │ Ô "không dựng nổi đột biến": KHÔNG có — mọi mệnh đề dựng được đột
 // │ biến ĐỎ qua thay đổi input hoặc thay đổi hàm redact.mjs (verify lúc
 // │ MASTER review).
+// │
+// │ 🟥 §HF-DELEG-LADDER · D181 · ĐỔI HÀNH VI CÓ CHỦ ĐÍCH (không nới test):
+// │ Ca ⑤ trước cook §HF-DELEG-LADDER: *"LEADER thấy dòng LEADER khác"*
+// │ (điều kiện lọc bằng `hasAtLeastRank` ⇒ bằng bậc GIỮ). Sau HF, LEADER
+// │ không cấp được gì cho LEADER khác ⇒ mọi ô của dòng đó là ô-không-cấp-
+// │ được, mà D62 chốt ẨN (không phải khoá + tooltip). Đồng thời PC v2 là
+// │ CÔNG CỤ PHÂN QUYỀN, không phải bảng tra cứu. Đổi điều kiện sang
+// │ `canDelegateToRole` (THẤP HƠN HẲN · một luật một chỗ · CẤM điều kiện
+// │ thứ hai song song · D169) ⇒ ca ⑤ ĐẢO nghĩa: LEADER **KHÔNG** thấy
+// │ dòng LEADER khác. SYSTEM giữ nguyên D75 (ROLE_RANK.SYSTEM=9).
 // └──────────────────────────────────────────────────────────────────────
 
 import { redact } from '../src/lib/permissions/redact.mjs';
@@ -78,10 +88,14 @@ const MEMBERS_FULL = [
     out.members.every((m) => m.userId !== 1),
     'Ca ① · caller LEADER · FOUNDER (userId=1) VẮNG MẶT hoàn toàn (D75 · không phải hidden flag)',
   );
-  // 3 dòng còn lại (2 LEADER + 1 STAFF) đủ
+  // 🟥 §HF-DELEG-LADDER · D181 · ĐỔI HÀNH VI CÓ CHỦ ĐÍCH (chain-reaction ca ⑤):
+  // Trước cook: caller LEADER giữ NGANG BẬC ⇒ 3 dòng (2 LEADER Bob/Charlie
+  // + 1 STAFF Dave). Sau cook (D181 · điều kiện lọc = `canDelegateToRole`
+  // THẤP HƠN HẲN): 2 dòng LEADER bị lọc ⇒ CHỈ CÒN 1 dòng STAFF (Dave).
+  // Cùng D-số với ĐẢO NGHĨA ca ⑤ — không phải nới test.
   assert(
-    out.members.length === 3,
-    `Ca ① · còn 3 dòng (2 LEADER + 1 STAFF), got ${out.members.length}`,
+    out.members.length === 1,
+    `Ca ① 🟥 · còn 1 dòng (STAFF Dave · D181 lọc dòng LEADER khác), got ${out.members.length}`,
   );
 }
 
@@ -158,7 +172,12 @@ const MEMBERS_FULL = [
   }
 }
 
-// ── Ca ⑤ · caller LEADER · dòng LEADER khác NGANG bậc · HIỆN (sàn) ────
+// ── Ca ⑤ 🟥 · caller LEADER · dòng LEADER khác NGANG bậc · ẨN (D181) ──
+// §HF-DELEG-LADDER · ĐỔI HÀNH VI CÓ CHỦ ĐÍCH theo D181 (không phải nới test):
+// điều kiện lọc dòng đổi từ `hasAtLeastRank` (bằng bậc GIỮ) sang
+// `canDelegateToRole` (THẤP HƠN HẲN). LEADER không cấp được gì cho LEADER
+// khác ⇒ dòng đó là ô-không-cấp-được, mà D62 chốt ẨN. STAFF (thấp hơn caller)
+// vẫn HIỆN. Xem header comment M-C cho lý do đầy đủ.
 {
   const out = redact({
     caller: { role: 'LEADER', isSystem: false, granted: ['commission'] },
@@ -166,19 +185,29 @@ const MEMBERS_FULL = [
     permKeys: PERM_KEYS,
     roleDefaults: DEFAULTS,
   });
-  // Bob + Charlie đều LEADER — cả 2 phải HIỆN
+  // Bob + Charlie đều LEADER — cả 2 phải ẨN (D181 · trước HF thì HIỆN)
   assert(
-    out.members.some((m) => m.userId === 2),
-    'Ca ⑤ · LEADER thấy dòng LEADER khác (Bob userId=2) — ngang bậc GIỮ',
+    out.members.every((m) => m.userId !== 2),
+    'Ca ⑤ 🟥 · LEADER KHÔNG thấy dòng LEADER khác (Bob userId=2) — D181 ĐẢO NGHĨA từ β2a (trước HF: HIỆN · sau HF: ẨN vì ô-không-cấp-được)',
   );
   assert(
-    out.members.some((m) => m.userId === 3),
-    'Ca ⑤ · LEADER thấy dòng LEADER khác (Charlie userId=3)',
+    out.members.every((m) => m.userId !== 3),
+    'Ca ⑤ 🟥 · LEADER KHÔNG thấy dòng LEADER khác (Charlie userId=3) — D181 ĐẢO NGHĨA',
   );
-  // STAFF (Dave) cũng phải hiện (bậc thấp hơn caller)
+  // STAFF (Dave · bậc thấp hơn caller) VẪN hiện — luật "THẤP HƠN HẲN"
   assert(
     out.members.some((m) => m.userId === 4),
-    'Ca ⑤ · LEADER thấy STAFF (Dave userId=4) — bậc thấp hơn GIỮ',
+    'Ca ⑤ · LEADER thấy STAFF (Dave userId=4) — bậc THẤP HƠN caller GIỮ',
+  );
+  // FOUNDER (Alice · bậc cao hơn) vẫn ẨN (D75 nguyên gốc)
+  assert(
+    out.members.every((m) => m.userId !== 1),
+    'Ca ⑤ · LEADER KHÔNG thấy FOUNDER (Alice userId=1) — D75 nguyên gốc',
+  );
+  // Sau HF, chỉ còn Dave (STAFF) trong output ⇒ đúng 1 dòng
+  assert(
+    out.members.length === 1,
+    `Ca ⑤ 🟥 · caller LEADER thấy CHỈ MỘT dòng (STAFF Dave) — got ${out.members.length} (D181 · SÀN cho đột biến DoD #11)`,
   );
 }
 

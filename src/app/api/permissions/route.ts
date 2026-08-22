@@ -28,7 +28,7 @@
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { checkApiRole, getEffectiveRole } from '@/lib/auth';
+import { checkApiRole, getEffectiveRole, type Session } from '@/lib/auth';
 import { audit } from '@/lib/audit';
 import {
   isPermissionKey,
@@ -40,6 +40,13 @@ import {
   getGrantedPermissions,
 } from '@/lib/permissions/server';
 import { ROLE_DEFAULT_GRANTS } from '@/lib/permissions/defaults';
+// §HF-DELEG-LADDER · D180 · D179/L36 · §3.3 — hàm thuần thang uỷ quyền theo
+// BẬC (không theo quyền). β1 đã kiểm caller có `permKey` (delegation-scope);
+// D180 hé ra lỗ thứ hai: cả POST lẫn DELETE không kiểm target ở bậc nào ⇒
+// LEADER cấp/thu cho LEADER (ngang) hay FOUNDER (ngược) đều lọt. Đóng bằng
+// hàm THUẦN sidecar `.mjs` + `.d.mts` — chung hàm với `redact.mjs` V2b
+// (D181 · một luật một chỗ · CẤM điều kiện thứ hai song song · D169).
+import { canDelegateToRole } from '@/lib/permissions/delegation.mjs';
 // K6-β2a · D175 · siết GET qua hàm THUẦN redact — D62 (ẨN ô ngoài thẩm quyền)
 // + D75 (Founder rows KHÔNG TỒN TẠI với Founder thường) là mệnh đề SERVER,
 // cắt tại nguồn, không phải UI/CSS ở β2b (DevTools Network sẽ thấy đủ).
@@ -77,6 +84,59 @@ function parseTargetInput(raw: { userId: unknown; permKey: unknown }): ParsedInp
     };
   }
   return { ok: true, targetUserId, permKey };
+}
+
+// §HF-DELEG-LADDER · gom cửa TARGET-CHECK cho POST/DELETE — tránh dup nội
+// file (khuôn `parseTargetInput` gom 5 dup K6-β1). Trả `targetMembership`
+// (nếu đạt) hoặc `Response` từ chối (`not-member` 404 · `ladder-scope` 403).
+// Mệnh đề THỨ TỰ vẫn khoá bằng POSITION: caller gọi hàm này TRƯỚC khi
+// `prisma.permission.upsert`/`deleteMany` (luật 8f · V4-HF-LADDER-*-order).
+// Bằng chứng hành vi ở `tests/kt-hf-deleg-ladder.test.mjs` (hàm thuần
+// `canDelegateToRole` được gọi bởi hàm này · D176).
+type LadderCheck =
+  | { ok: true; targetMembership: { userId: number; role: string } }
+  | { ok: false; resp: Response };
+
+async function checkTargetLadder(
+  session: Session,
+  wsId: number,
+  wsRole: string | null,
+  targetUserId: number,
+): Promise<LadderCheck> {
+  // Membership của workspace hiện tại (D180 · đối xứng POST β1) — CẤM cấp
+  // cho user ngoài nhóm (leak chéo tenant). Đọc `role` để kiểm bậc (§HF).
+  const targetMembership = await prisma.membership.findUnique({
+    where: {
+      userId_workspaceId: { userId: targetUserId, workspaceId: wsId },
+    },
+    select: { userId: true, role: true },
+  });
+  if (!targetMembership) {
+    return {
+      ok: false,
+      resp: NextResponse.json({ ok: false, error: 'not-member' }, { status: 404 }),
+    };
+  }
+
+  // Ladder theo bậc (D180 · D179/L36 · §3.3) — SYSTEM đi qua chính hàm nhờ
+  // `ROLE_RANK.SYSTEM=9` (D75 tự nhiên). Bậc lạ ⇒ TỪ CHỐI (fail-safe).
+  const callerRoleForDelegation = session.isSystem ? 'SYSTEM' : (wsRole ?? '');
+  if (!canDelegateToRole(callerRoleForDelegation, targetMembership.role)) {
+    return {
+      ok: false,
+      resp: NextResponse.json(
+        {
+          ok: false,
+          error: 'forbidden',
+          reason: 'ladder-scope',
+          targetRole: targetMembership.role,
+        },
+        { status: 403 },
+      ),
+    };
+  }
+
+  return { ok: true, targetMembership };
 }
 
 // ─── GET /api/permissions ─────────────────────────────────────────────────
@@ -176,7 +236,9 @@ export async function POST(req: Request) {
   if (guard instanceof Response) return guard;
   const session = guard;
 
-  const { wsId } = await getEffectiveRole(session);
+  // wsRole cần thêm cho §HF-DELEG-LADDER — dùng làm tham số caller cho
+  // `canDelegateToRole` (SYSTEM đi qua chính hàm khi `session.isSystem`).
+  const { wsId, wsRole } = await getEffectiveRole(session);
   if (!wsId) {
     return NextResponse.json(
       { ok: false, error: 'no-workspace' },
@@ -189,9 +251,9 @@ export async function POST(req: Request) {
   if (!parsed.ok) return parsed.resp;
   const { targetUserId, permKey } = parsed;
 
-  // Delegation: caller phải có `permKey` mới cấp được. Kiểm TRƯỚC khi ghi
-  // (mệnh đề thứ tự · V5 sàn ②). CẤM tự cấp leo thang: nếu caller không có
-  // permKey thì dù target là chính mình cũng 403 ở đây.
+  // Delegation THEO QUYỀN: caller phải có `permKey` mới cấp được. Kiểm
+  // TRƯỚC khi ghi (mệnh đề thứ tự · V5 sàn ②). CẤM tự cấp leo thang: nếu
+  // caller không có permKey thì dù target là chính mình cũng 403 ở đây.
   const canDelegate = await hasPermission(session, permKey);
   if (!canDelegate) {
     return NextResponse.json(
@@ -205,20 +267,14 @@ export async function POST(req: Request) {
     );
   }
 
-  // Target phải là Membership của workspace hiện tại — CẤM cấp cho user
-  // ngoài nhóm (leak chéo tenant).
-  const targetMembership = await prisma.membership.findUnique({
-    where: {
-      userId_workspaceId: { userId: targetUserId, workspaceId: wsId },
-    },
-    select: { userId: true },
-  });
-  if (!targetMembership) {
-    return NextResponse.json(
-      { ok: false, error: 'not-member' },
-      { status: 404 },
-    );
-  }
+  // §HF-DELEG-LADDER · Target-check gộp: (1) là Membership của ws hiện tại
+  // (D180 · CẤM cấp cho user ngoài nhóm · leak chéo tenant) + (2) bậc THẤP
+  // HƠN HẲN caller (D180 · D179/L36 · §3.3 · SYSTEM qua chính hàm nhờ
+  // `ROLE_RANK.SYSTEM=9` · D75 tự nhiên). Gom vào `checkTargetLadder` giữ
+  // POST/DELETE đối xứng — tránh dup nội file (khuôn `parseTargetInput`
+  // gom 5 dup K6-β1). Kiểm TRƯỚC upsert (luật 8f · V4-HF-LADDER-POST-order).
+  const ladder = await checkTargetLadder(session, wsId, wsRole, targetUserId);
+  if (!ladder.ok) return ladder.resp;
 
   // Upsert idempotent — vắng cột `enabled` (V1), update = {} (no-op) khi đã
   // có; chỉ update `grantedBy` nếu muốn ghi đè label. Ta GIỮ grantedBy đầu
@@ -256,7 +312,8 @@ export async function DELETE(req: Request) {
   if (guard instanceof Response) return guard;
   const session = guard;
 
-  const { wsId } = await getEffectiveRole(session);
+  // §HF-DELEG-LADDER: wsRole cần thêm cho `canDelegateToRole` (đối xứng POST).
+  const { wsId, wsRole } = await getEffectiveRole(session);
   if (!wsId) {
     return NextResponse.json(
       { ok: false, error: 'no-workspace' },
@@ -272,9 +329,9 @@ export async function DELETE(req: Request) {
   if (!parsed.ok) return parsed.resp;
   const { targetUserId, permKey } = parsed;
 
-  // Delegation cho THU cùng luật cấp: người CHỈ THU được thứ mình CÓ (nếu
-  // không có, không được động vào cột đó — đối xứng với POST). Đóng cửa
-  // sổ "LEADER A thu quyền LEADER B cấp cho STAFF" mà A không có.
+  // Delegation THEO QUYỀN cho THU cùng luật cấp: người CHỈ THU được thứ
+  // mình CÓ (nếu không có, không được động vào cột đó — đối xứng với POST).
+  // Đóng cửa sổ "LEADER A thu quyền LEADER B cấp cho STAFF" mà A không có.
   const canDelegate = await hasPermission(session, permKey);
   if (!canDelegate) {
     return NextResponse.json(
@@ -287,6 +344,12 @@ export async function DELETE(req: Request) {
       { status: 403 },
     );
   }
+
+  // §HF-DELEG-LADDER · Target-check gộp — đối xứng POST (dùng chung
+  // `checkTargetLadder`, tránh dup nội file). Kiểm TRƯỚC deleteMany
+  // (luật 8f · V4-HF-LADDER-DELETE-order · D180 · D179/L36 · §3.3).
+  const ladder = await checkTargetLadder(session, wsId, wsRole, targetUserId);
+  if (!ladder.ok) return ladder.resp;
 
   // deleteMany idempotent — 0 hàng cũng return OK (thu 1 quyền chưa cấp = no-op).
   const result = await prisma.permission.deleteMany({

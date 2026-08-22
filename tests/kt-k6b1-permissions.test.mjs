@@ -619,6 +619,127 @@ function extractModelBody(src, name) {
     );
   }
 
+  // ── V4-HF-DELEG-LADDER 🟥 · D180 · D179/L36 · §3.3 · D181 ────────────
+  // Sàn cú pháp cho §HF-DELEG-LADDER trong CÙNG FILE guard route.ts (D176):
+  // ba mệnh đề — (a) import canDelegateToRole · (b) helper `checkTargetLadder`
+  // gói targetMembership+ladder+select role+reason · (c) POST/DELETE gọi
+  // helper TRƯỚC upsert/deleteMany. Helper gộp POST/DELETE để tránh dup nội
+  // file (khuôn `parseTargetInput` gom 5 dup K6-β1 · atlas duplicateBlocks).
+  //
+  //   Mệnh đề                                                Đột biến ĐỎ
+  //   ─────────────────────────────────────────────────      ─────────────────
+  //   POST checkTargetLadder TRƯỚC upsert (thứ tự)           đảo helper↔upsert
+  //   DELETE checkTargetLadder TRƯỚC deleteMany (thứ tự)     đảo helper↔delete
+  //   Helper body có findUnique + role:true + canDeleg      xoá 1 trong 3
+  //   Helper body có reason='ladder-scope'                   xoá reason
+  //   route.ts có import canDelegateToRole từ delegation.mjs  xoá import
+  //
+  // Test HÀNH VI của HÀM canDelegateToRole ở file riêng
+  // `tests/kt-hf-deleg-ladder.test.mjs` (khuôn D176 · tách hành-vi ↔ cú-pháp).
+  {
+    // ── DƯƠNG · route.ts import canDelegateToRole ──────────────────────
+    // E13 chống XANH RỖNG: xoá import ⇒ đỏ ở đây (không phải TypeError runtime).
+    assert(
+      /import\s+\{\s*canDelegateToRole\s*\}\s+from\s+['"]@\/lib\/permissions\/delegation\.mjs['"]/.test(src),
+      'V4-HF-LADDER-import · route.ts import canDelegateToRole từ @/lib/permissions/delegation.mjs (§HF-DELEG-LADDER)',
+    );
+  }
+
+  // ── HELPER · checkTargetLadder gộp targetMembership + canDelegateToRole ──
+  {
+    // Khuôn `parseTargetInput`: async function trả `LadderCheck` gói ok/resp.
+    // Trích thân helper (async function). Regex nới thoáng: chấp `async function`
+    // hoặc bên trong nếu tên đổi.
+    const helperBody = extractBlockAfter(
+      src,
+      /async\s+function\s+checkTargetLadder\s*\([^)]*\)\s*:\s*[^{]*/,
+    );
+    assert(
+      !!helperBody,
+      'V4-HF-LADDER-helper-body · route.ts có định nghĩa async function checkTargetLadder(...) (§HF · gộp POST/DELETE)',
+    );
+    if (helperBody) {
+      // (V) DƯƠNG · helper đọc `prisma.membership.findUnique` với `select.role: true`
+      assert(
+        /prisma\.membership\.findUnique\s*\(/.test(helperBody),
+        'V4-HF-LADDER-helper-findUnique 🟥 · checkTargetLadder body có prisma.membership.findUnique (đọc bậc target · D180)',
+      );
+      assert(
+        /select\s*:\s*\{[^}]*\brole\s*:\s*true\b/.test(helperBody),
+        'V4-HF-LADDER-helper-select-role · checkTargetLadder select có `role: true` (D180 · đọc bậc target)',
+      );
+
+      // (V) DƯƠNG · helper gọi canDelegateToRole với SYSTEM branch
+      assert(
+        /canDelegateToRole\s*\(/.test(helperBody),
+        'V4-HF-LADDER-helper-canDeleg 🟥 · checkTargetLadder body gọi canDelegateToRole (D180 · một luật một chỗ · D169)',
+      );
+      // SYSTEM bypass đi QUA hàm (D181 · phương án ii · ROLE_RANK.SYSTEM=9)
+      assert(
+        /session\.isSystem\s*\?\s*['"]SYSTEM['"]/.test(helperBody),
+        'V4-HF-LADDER-helper-system-branch · checkTargetLadder: `session.isSystem ? "SYSTEM" : ...` (D181 phương án ii · một luật một chỗ)',
+      );
+
+      // (V) DƯƠNG · helper trả reason 'ladder-scope' (máy đọc được)
+      assert(
+        /reason\s*:\s*['"]ladder-scope['"]/.test(helperBody),
+        'V4-HF-LADDER-helper-reason · checkTargetLadder: 403 kèm `reason: "ladder-scope"` (máy đọc được · D180)',
+      );
+
+      // THỨ TỰ (luật 8f · trong THÂN HELPER) · findUnique TRƯỚC canDelegateToRole
+      const idxTM = helperBody.search(/prisma\.membership\.findUnique\s*\(/);
+      const idxCanDeleg = helperBody.search(/canDelegateToRole\s*\(/);
+      assert(
+        idxTM >= 0 && idxCanDeleg >= 0 && idxTM < idxCanDeleg,
+        'V4-HF-LADDER-helper-fetch-order · checkTargetLadder: findUnique TRƯỚC canDelegateToRole (đọc bậc rồi mới kiểm)',
+      );
+    }
+  }
+
+  // ── POST · thứ tự checkTargetLadder TRƯỚC upsert ───────────────────────
+  {
+    const postBodyHF = extractBlockAfter(
+      src,
+      /export\s+async\s+function\s+POST\s*\(/,
+    );
+    assert(
+      !!postBodyHF,
+      'V4-HF-LADDER-POST-body · trích được thân POST (chống XANH RỖNG E13)',
+    );
+    if (postBodyHF) {
+      // THỨ TỰ · checkTargetLadder(...) TRƯỚC upsert (luật 8f · so vị trí).
+      // Đột biến đảo helper↔upsert ⇒ đỏ đúng.
+      const idxLadder = postBodyHF.search(/checkTargetLadder\s*\(/);
+      const idxUpsert = postBodyHF.search(/prisma\.permission\.upsert/);
+      assert(
+        idxLadder >= 0 && idxUpsert >= 0 && idxLadder < idxUpsert,
+        'V4-HF-LADDER-POST-order 🟥 · POST: checkTargetLadder(...) TRƯỚC prisma.permission.upsert (mệnh đề THỨ TỰ · D180 · luật 8f)',
+      );
+    }
+  }
+
+  // ── DELETE · thứ tự checkTargetLadder TRƯỚC deleteMany ─────────────────
+  {
+    const delBodyHF = extractBlockAfter(
+      src,
+      /export\s+async\s+function\s+DELETE\s*\(/,
+    );
+    assert(
+      !!delBodyHF,
+      'V4-HF-LADDER-DELETE-body · trích được thân DELETE (chống XANH RỖNG E13)',
+    );
+    if (delBodyHF) {
+      // THỨ TỰ · checkTargetLadder(...) TRƯỚC deleteMany (đối xứng POST).
+      // Đột biến đảo helper↔delete ⇒ đỏ đúng.
+      const idxLadder = delBodyHF.search(/checkTargetLadder\s*\(/);
+      const idxDelete = delBodyHF.search(/prisma\.permission\.deleteMany/);
+      assert(
+        idxLadder >= 0 && idxDelete >= 0 && idxLadder < idxDelete,
+        'V4-HF-LADDER-DELETE-order 🟥 · DELETE: checkTargetLadder(...) TRƯỚC prisma.permission.deleteMany (mệnh đề THỨ TỰ · D180 · luật 8f)',
+      );
+    }
+  }
+
   // ── V4-GET-CALLS-REDACT 🟥 · FIX-1 D176 · CỬA GET GỌI HÀM THUẦN redact ─
   // Mệnh đề β2a DoD #5: GET trả kết quả `redact(...)`, không `memberships.map`
   // — khoá LIÊN KẾT ĐỐI SỐ ở CỬA (route.ts), không ở hàm thuần (redact.mjs).
