@@ -452,12 +452,16 @@ assert.ok(a0.totalLoad.total >= 3333,
 // duplicates: 336 → 109 (K14z-α V2 · D156c · skip tests/ khỏi findDuplicateSymbols).
 // K14z-γ-2b GIỮ 109: 2 script generic (gen-contract/validate-contract) đã prefix
 // _genContractArgv/_validateContractArgv → không đẻ symbol:argv duplicate mới.
+// 109 → 110 (§HF-GRANT-MODEL · 2026-08-22 · +1 symbol:execute từ
+// scripts/seed-permissions.mjs · dùng CÙNG khuôn cờ `--execute` với
+// scripts/dedupe-billing-snapshots.mjs · D140 khuôn dry-run tường minh · đã
+// bump duplicates.baseline.json giữ ratchet).
 // blocks: 61 giữ (K6-β1 · 2026-08-21 · ban đầu +5 dup nội file POST/DELETE
 // đối xứng — refactor gom `parseTargetInput` helper nội route.ts theo chỉ dẫn
 // script pandora-baseline "sửa code cho hết trước, hoặc mở D-decision", chọn
 // sửa · giữ mệnh đề thứ tự "parseTargetInput TRƯỚC hasPermission TRƯỚC upsert"
 // khoá bằng V4-P4b/P4c/P4c-helper).
-assert.equal(a0.counts.duplicateSymbols, 109, `[NEO-M6] duplicateSymbols=109 (K14z-α V2 sau skip tests/); got ${a0.counts.duplicateSymbols}`);
+assert.equal(a0.counts.duplicateSymbols, 110, `[NEO-M6] duplicateSymbols=110 (§HF-GRANT-MODEL +1 symbol:execute · khuôn D140); got ${a0.counts.duplicateSymbols}`);
 assert.equal(a0.counts.duplicateBlocks, 61, `[NEO-M6] duplicateBlocks=61 giữ (K6-β1 refactor parseTargetInput gom 5 dup); got ${a0.counts.duplicateBlocks}`);
 // 9 khoá cũ · gates 278 (s2 đo)
 // K14-s3-FIX-1 (2026-08-19): lppFiles/lppBackground/cards/drift phụ thuộc LPP
@@ -468,16 +472,21 @@ assert.equal(a0.counts.duplicateBlocks, 61, `[NEO-M6] duplicateBlocks=61 giữ (
 // → 191 (K6-α V1 · 2026-08-21 · +1 file: permissions/registry.ts · D44 · PC v2)
 // → 193 (K6-β1 · 2026-08-21 · +2 file: permissions/server.ts (cửa server, hai
 // cửa hai tên · D171) + permissions/defaults.ts (ROLE_DEFAULT_GRANTS · D44 vé
-// 3 · Dễ Mở Rộng)). 🟥 NEO-M6 libs BUMP TAY LẦN THỨ 5 — cơ chế
-// `arch_expansions` (D165) vẫn chưa dựng ⇒ §K14-BASELINE-V2 giữ nợ, priority
-// tăng.
+// 3 · Dễ Mở Rộng))
+// → 194 (§HF-GRANT-MODEL · 2026-08-22 · +1 file: permissions/seed-writer.ts
+// (helper ghi server-only cạnh miền · RULE-3 · MỘT hàm ghi được cả 4 điểm
+// gắn seed tiêu thụ · D183 vế 2 reset khi đổi vai)). Đôi (seed.mjs + .d.mts)
+// và scripts/seed-permissions.mjs KHÔNG bump libs (scanLibs chỉ .ts|.tsx ·
+// landmine L1 · scripts không thuộc libs · D140).
+// 🟥 NEO-M6 libs BUMP TAY LẦN THỨ 6 — cơ chế `arch_expansions` (D165) vẫn
+// chưa dựng ⇒ §K14-BASELINE-V2 giữ nợ, priority tăng.
 // apiRoutes: 200 → 201 (K9b · treasury/accounts + transfers) → 202 (K6-β1 ·
 // +1 route: /api/permissions).
 // models: 92 → 93 (K9b · TreasuryAccount, TreasuryTransfer đã cộng dồn ở kỳ
 // trước) → 94 (K6-β1 · +1 model: Permission · D44 PC v2 per-user grant).
 // drift: 282 → 283 (K9b) → 284 (K6-β1 · +1 MISSING_CARD cho /api/permissions
 // vì card ownership sẽ khai ở β2 UI · nợ có danh sách).
-const OLD_9_LKCRM = { pages: 75, apiRoutes: 202, models: 94, libs: 193, navItems: 44 };
+const OLD_9_LKCRM = { pages: 75, apiRoutes: 202, models: 94, libs: 194, navItems: 44 };
 const OLD_9_LPP = { lppFiles: 111, lppBackground: 26, cards: 1, drift: 284 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
@@ -516,13 +525,14 @@ function runMutS3(patchFn, label) {
   assert.equal(mut.res.status, 0);
   assert.ok(mut.atlas);
   assert.notEqual(mut.atlas.totalLoad.edge, a0.totalLoad.edge,
-    `[MUT⑳] đổi db weight 3→2 phải làm totalLoad.edge dịch (298 db edges × 1 = 298 shift). base=${a0.totalLoad.edge} mut=${mut.atlas.totalLoad.edge}`);
-  // Delta chính xác: 298 * (3-2) = 298 (K14z-γ-1b 294 · K9b +2 · K6-β1 +2:
+    `[MUT⑳] đổi db weight 3→2 phải làm totalLoad.edge dịch (300 db edges × 1 = 300 shift). base=${a0.totalLoad.edge} mut=${mut.atlas.totalLoad.edge}`);
+  // Delta chính xác: 300 * (3-2) = 300 (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 ·
+  // §HF-GRANT-MODEL +2: scripts/seed-permissions.mjs|db|Membership + |db|Permission ·
   // /api/permissions/route.ts truy Membership.findMany + Permission model
   // qua upsert/deleteMany/findMany — 2 db edges API→model mới xuất hiện
   // trong graph do route mới).
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 298,
-    `[MUT⑳] shift phải bằng ĐÚNG 298 db edges (K14z-γ-1b 294 · K9b +2 TreasuryAccount+TreasuryTransfer · K6-β1 +2 Permission model + Membership access ở /api/permissions). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 300,
+    `[MUT⑳] shift phải bằng ĐÚNG 300 db edges (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 · §HF-GRANT-MODEL +2: scripts/seed-permissions.mjs đọc/ghi Membership+Permission qua khuôn D140). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

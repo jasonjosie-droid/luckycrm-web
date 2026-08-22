@@ -498,11 +498,35 @@ function extractModelBody(src, name) {
     );
   }
 
-  // P3b · STAFF_DEFAULTS = ∅ (mảng rỗng)
-  assert(
-    /STAFF_DEFAULTS\s*:\s*readonly[^=]*=\s*\[\s*\]/s.test(src),
-    'V3-P3b · STAFF_DEFAULTS = [] (bậc thấp nhất · cấp tường minh)',
+  // §HF-GRANT-MODEL · V7(b) · ĐỔI HÀNH VI CÓ CHỦ ĐÍCH theo D184 (Jason chốt 22/08):
+  // STAFF nay có 5 seed ô (perCid · totalBonus · totalAds · totalPay · create_offer).
+  // ⑤⑥ kiểm VẮNG MẶT của `commission_entry` (D184 điểm 2 · hoãn tới §DATA-*)
+  // và `edit_offer` (D184 điểm 3 · Leader tick thêm khi cần).
+  const staffBlock = src.match(
+    /STAFF_DEFAULTS\s*:\s*readonly[^=]*=\s*\[([\s\S]*?)\]\s*as\s+const/,
   );
+  assert(!!staffBlock, 'V3-P3b-block 🟥 · STAFF_DEFAULTS mảng literal (D184 · 5 ô)');
+  if (staffBlock) {
+    const staffKeys = [...staffBlock[1].matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]);
+    assert(
+      staffKeys.length === 5,
+      `V3-P3b-count 🟥 · STAFF_DEFAULTS = 5 ô (D184 · Jason chốt 22/08) — got ${staffKeys.length}`,
+    );
+    const staffSet = new Set(staffKeys);
+    const expectedStaff = ['perCid', 'totalBonus', 'totalAds', 'totalPay', 'create_offer'];
+    for (const k of expectedStaff) {
+      assert(staffSet.has(k), `V3-P3b-key · STAFF_DEFAULTS chứa '${k}' (D184)`);
+    }
+    // Ca ⑤⑥ · kiểm VẮNG MẶT (kiểm chống khôi phục vô tình)
+    assert(
+      !staffSet.has('commission_entry'),
+      'V3-P3b-no-commission-entry 🟥 · STAFF_DEFAULTS KHÔNG có `commission_entry` (D184 điểm 2 · hoãn tới §DATA-*)',
+    );
+    assert(
+      !staffSet.has('edit_offer'),
+      'V3-P3b-no-edit-offer 🟥 · STAFF_DEFAULTS KHÔNG có `edit_offer` (D184 điểm 3 · Leader tick thêm)',
+    );
+  }
 
   // P3c · FOUNDER default chứa 'tools_menu' (D67 · D71)
   const founderBlock = src.match(
@@ -994,6 +1018,269 @@ function extractModelBody(src, name) {
         }
       }
     }
+  }
+}
+
+// ══ §HF-GRANT-MODEL · V7(b) · cú pháp cho V1 · V4 · V6 (D183·D184) ═══════
+//
+// Bảng mệnh đề (SÀN không TRẦN · luật 8f):
+//   V1-HF · server.ts KHÔNG import/dùng ROLE_DEFAULT_GRANTS (bỏ phép ∪ default)
+//   V4-HF · 4 điểm gắn seed dùng CÙNG helper seedPermissionsForMembership (RULE-3)
+//   V4-HF · điểm 3 wrap $transaction · audit NGOÀI tx (phương án A)
+//   V4-HF · điểm 4 wrap $transaction · before fetch · reset khi vai đổi · audit ngoài
+//   V4-HF · TIÊU THỤ (D182) · `await` propagates rollback trên lỗi
+//   V6-HF · redact.mjs BỎ tham số roleDefaults · route.ts GET KHÔNG truyền
+//   Writer · seed-writer.ts import seedPermissionsForRole (RULE-3) · reset order
+
+// Helper · strip line + block comments để check ÂM không dính chú thích
+// (server.ts + redact.mjs còn nhắc ROLE_DEFAULT_GRANTS/defaultsSet trong
+// comment lịch sử — CODE thật đã bỏ).
+function stripComments(src) {
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\/\/[^\n]*/g, '');
+}
+
+// Helper · trích thân function xử lý:
+//   (a) tham số có `{...}` destructure/generics (extractBlockAfter cũ bắt nhầm)
+//   (b) return type annotation có `Promise<{...}>` (khối {} trong return type)
+// Bằng cách: paren-match skip params, track `<>` template depth, tìm `{` ở
+// depth 0 rồi brace-match body.
+function extractFnBody(src, headerRe) {
+  const m = src.match(headerRe);
+  if (!m) return null;
+  let i = m.index + m[0].length;
+  // Paren-match skip params (đã ở NGAY sau `(` đầu tiên)
+  let pDepth = 1;
+  while (i < src.length && pDepth > 0) {
+    const ch = src[i];
+    if (ch === '(') pDepth++;
+    else if (ch === ')') pDepth--;
+    i++;
+  }
+  // Skip return type — track template `<>` depth, tìm `{` ở tpl-depth 0
+  let tplDepth = 0;
+  while (i < src.length) {
+    const ch = src[i];
+    if (ch === '<') tplDepth++;
+    else if (ch === '>' && tplDepth > 0) tplDepth--;
+    else if (ch === '{' && tplDepth === 0) break;
+    i++;
+  }
+  if (i >= src.length || src[i] !== '{') return null;
+  const bodyStart = i;
+  let depth = 1;
+  i++;
+  while (i < src.length && depth > 0) {
+    if (src[i] === '{') depth++;
+    else if (src[i] === '}') depth--;
+    i++;
+  }
+  return src.slice(bodyStart, i);
+}
+
+// ── V1-HF · server.ts CHỈ đọc Permission rows (bỏ ROLE_DEFAULT_GRANTS) ────
+{
+  const src = readFileSync(SERVER_PATH, 'utf8');
+  const code = stripComments(src);
+  assert(
+    !/ROLE_DEFAULT_GRANTS/.test(code),
+    'V1-HF-GRANT-MODEL 🟥 · server.ts CODE KHÔNG dùng ROLE_DEFAULT_GRANTS (comment lịch sử OK · D183·D184 · quyền hiệu dụng = chỉ hàng Permission)',
+  );
+  assert(
+    !/const\s+defaults\s*=\s*ROLE_DEFAULT_GRANTS/.test(code),
+    'V1-HF-no-defaults-const 🟥 · server.ts KHÔNG có `const defaults = ROLE_DEFAULT_GRANTS[...]`',
+  );
+}
+
+// ── V6-HF · redact.mjs BỎ tham số roleDefaults ────────────────────────────
+{
+  const redactSrc = readFileSync(join(ROOT, 'src/lib/permissions/redact.mjs'), 'utf8');
+  const redactCode = stripComments(redactSrc);
+  const redactDts = readFileSync(join(ROOT, 'src/lib/permissions/redact.d.mts'), 'utf8');
+  const routeSrc = readFileSync(API_ROUTE_PATH, 'utf8');
+
+  // .mjs: destructure KHÔNG có roleDefaults
+  const destructureMatch = redactCode.match(
+    /const\s*\{\s*([^}]+?)\s*\}\s*=\s*input;/,
+  );
+  assert(!!destructureMatch, 'V6-HF-destructure · redact.mjs destructure input');
+  if (destructureMatch) {
+    assert(
+      !/\broleDefaults\b/.test(destructureMatch[1]),
+      'V6-HF-no-roleDefaults-destruct 🟥 · redact.mjs KHÔNG destructure `roleDefaults` (D183·D184 · bỏ tham số)',
+    );
+  }
+  assert(
+    !/\bdefaultsSet\b/.test(redactCode),
+    'V6-HF-no-defaultsSet 🟥 · redact.mjs CODE KHÔNG có `defaultsSet` (comment lịch sử OK · nhánh default-by-role đã bỏ)',
+  );
+
+  // .d.mts: RedactInput KHÔNG có field roleDefaults
+  const inputTypeMatch = redactDts.match(
+    /export\s+type\s+RedactInput\s*=\s*\{([\s\S]*?)\};/,
+  );
+  assert(!!inputTypeMatch, 'V6-HF-input-type · redact.d.mts RedactInput tồn tại');
+  if (inputTypeMatch) {
+    assert(
+      !/^\s*roleDefaults\s*:/m.test(inputTypeMatch[1]),
+      'V6-HF-no-roleDefaults-type 🟥 · RedactInput KHÔNG có field `roleDefaults` (D184)',
+    );
+  }
+
+  // route.ts GET: KHÔNG import ROLE_DEFAULT_GRANTS + KHÔNG truyền roleDefaults
+  assert(
+    !/from\s+['"]@\/lib\/permissions\/defaults['"]/.test(routeSrc),
+    'V6-HF-route-no-import 🟥 · route.ts KHÔNG import từ @/lib/permissions/defaults (D184)',
+  );
+  const getBody = extractBlockAfter(routeSrc, /export\s+async\s+function\s+GET\s*\(/);
+  if (getBody) {
+    assert(
+      !/roleDefaults\s*:/.test(getBody),
+      'V6-HF-route-no-pass 🟥 · route.ts GET KHÔNG truyền `roleDefaults:` vào redact (D184)',
+    );
+  }
+}
+
+// ── V4-HF · Writer helper (RULE-3 · một hàm một chỗ) ──────────────────────
+{
+  const writerSrc = readFileSync(
+    join(ROOT, 'src/lib/permissions/seed-writer.ts'),
+    'utf8',
+  );
+  assert(
+    /import\s+\{\s*seedPermissionsForRole\s*\}\s+from\s+['"]\.\/seed\.mjs['"]/.test(writerSrc),
+    'V4-HF-writer-import 🟥 · seed-writer.ts import seedPermissionsForRole từ ./seed.mjs (RULE-3)',
+  );
+  assert(
+    /export\s+async\s+function\s+seedPermissionsForMembership\s*\(/.test(writerSrc),
+    'V4-HF-writer-seed-export · seedPermissionsForMembership export',
+  );
+  assert(
+    /export\s+async\s+function\s+resetPermissionsForRoleChange\s*\(/.test(writerSrc),
+    'V4-HF-writer-reset-export · resetPermissionsForRoleChange export (D183 vế 2)',
+  );
+  // Reset: deleteMany TRƯỚC seedPermissionsForMembership (nguyên tử atomic).
+  // extractFnBody xử lý return type `Promise<{...}>` (extractBlockAfter cũ
+  // bắt nhầm object trong return type làm function body).
+  const resetBody = extractFnBody(
+    writerSrc,
+    /export\s+async\s+function\s+resetPermissionsForRoleChange\s*\(/,
+  );
+  assert(!!resetBody, 'V4-HF-writer-reset-body · trích được thân resetPermissionsForRoleChange');
+  if (resetBody) {
+    const idxDel = resetBody.search(/tx\.permission\.deleteMany/);
+    const idxSeed = resetBody.search(/seedPermissionsForMembership\s*\(/);
+    assert(
+      idxDel >= 0 && idxSeed >= 0 && idxDel < idxSeed,
+      'V4-HF-writer-reset-order 🟥 · reset: deleteMany TRƯỚC seedPermissionsForMembership (nguyên tử · D183 vế 2)',
+    );
+  }
+  // Idempotent · createMany với skipDuplicates (KHÔNG đè grantedBy khác NULL)
+  assert(
+    /skipDuplicates\s*:\s*true/.test(writerSrc),
+    'V4-HF-writer-skipDup 🟥 · createMany skipDuplicates: true (idempotent · KHÔNG đè grant tay)',
+  );
+  // grantedBy: null cho seed (D183 · seed = NULL, cấp tay = có giá trị)
+  assert(
+    /grantedBy\s*:\s*null/.test(writerSrc),
+    'V4-HF-writer-grantedBy-null 🟥 · seed dùng grantedBy: null (D183·D184 · phân biệt seed vs cấp tay qua Permission.grantedBy)',
+  );
+}
+
+// ── V4-HF · 4 điểm gắn seed dùng cùng helper (RULE-3) ────────────────────
+{
+  const p1Path = join(ROOT, 'src/app/api/invites/[code]/accept/route.ts');
+  const p2Path = join(ROOT, 'src/app/api/invites/[code]/accept-with-password/route.ts');
+  const p34Path = join(ROOT, 'src/app/api/workspaces/[id]/members/route.ts');
+  const p1Src = readFileSync(p1Path, 'utf8');
+  const p2Src = readFileSync(p2Path, 'utf8');
+  const p34Src = readFileSync(p34Path, 'utf8');
+
+  // Cả 4 file phải import từ CÙNG helper (RULE-3)
+  const importRe = /from\s+['"]@\/lib\/permissions\/seed-writer['"]/;
+  for (const [label, src] of [
+    ['điểm 1 · accept', p1Src],
+    ['điểm 2 · accept-with-password', p2Src],
+    ['điểm 3+4 · members', p34Src],
+  ]) {
+    assert(
+      importRe.test(src),
+      `V4-HF-import-${label} 🟥 · import từ @/lib/permissions/seed-writer (RULE-3 · một helper một chỗ)`,
+    );
+  }
+
+  // ── Điểm 1 · accept · trong tx sẵn có ─────────────────────────────────
+  // TIÊU THỤ (D182): `const seeded = await seedPermissionsForMembership(tx, ...)`
+  // hoặc `await seedPermissionsForMembership(tx, ...)` — await propagate lỗi
+  // ra ngoài callback, transaction rollback nếu seed lỗi.
+  assert(
+    /await\s+seedPermissionsForMembership\s*\(\s*tx\s*,/.test(p1Src),
+    'V4-HF-p1-seed-in-tx 🟥 · điểm 1 · accept: `await seedPermissionsForMembership(tx, ...)` trong CÙNG tx với tx.membership.create (D182)',
+  );
+
+  // ── Điểm 2 · accept-with-password · trong tx sẵn có ───────────────────
+  assert(
+    /await\s+seedPermissionsForMembership\s*\(\s*tx\s*,/.test(p2Src),
+    'V4-HF-p2-seed-in-tx 🟥 · điểm 2 · accept-with-password: `await seedPermissionsForMembership(tx, ...)` trong CÙNG tx (D182)',
+  );
+
+  // ── Điểm 3 · members POST · wrap $transaction + audit NGOÀI tx ───────
+  // extractFnBody: xử lý destructure param `{ params }: { params: Promise<{id:string}> }`
+  // (extractBlockAfter cũ bắt nhầm block `{ params }` làm function body).
+  const postBody = extractFnBody(p34Src, /export\s+async\s+function\s+POST\s*\(/);
+  assert(!!postBody, 'V4-HF-p3-body · trích được thân POST members');
+  if (postBody) {
+    assert(
+      /prisma\.\$transaction\s*\(\s*async\s*\(\s*tx\s*\)\s*=>/.test(postBody),
+      'V4-HF-p3-tx 🟥 · điểm 3 · members POST wrap prisma.$transaction (phương án A · MASTER phán)',
+    );
+    assert(
+      /await\s+seedPermissionsForMembership\s*\(\s*tx\s*,/.test(postBody),
+      'V4-HF-p3-seed 🟥 · điểm 3 · members POST gọi seedPermissionsForMembership(tx, ...) TRONG tx (RULE-3)',
+    );
+    // audit NGOÀI tx — audit call TRƯỚC $transaction block đầu tiên? KHÔNG,
+    // audit phải NẰM SAU $transaction. Chấp `$transaction(...)....await audit(`
+    // theo vị trí: idx audit > idx cuối của $transaction block.
+    const txStart = postBody.search(/prisma\.\$transaction\s*\(/);
+    const auditIdx = postBody.search(/await\s+audit\s*\(/);
+    assert(
+      txStart >= 0 && auditIdx > txStart,
+      'V4-HF-p3-audit-outside 🟥 · điểm 3 · POST · audit(...) NẰM SAU $transaction (audit ngoài tx · phương án A)',
+    );
+  }
+
+  // ── Điểm 4 · members PATCH · wrap $transaction + reset khi vai đổi ────
+  // extractFnBody: xử lý destructure param (khuôn điểm 3).
+  const patchBody = extractFnBody(p34Src, /export\s+async\s+function\s+PATCH\s*\(/);
+  assert(!!patchBody, 'V4-HF-p4-body · trích được thân PATCH members');
+  if (patchBody) {
+    assert(
+      /prisma\.\$transaction\s*\(\s*async\s*\(\s*tx\s*\)\s*=>/.test(patchBody),
+      'V4-HF-p4-tx 🟥 · điểm 4 · members PATCH wrap prisma.$transaction (D183 vế 2 · reset nguyên tử)',
+    );
+    // fetch before (role: true) TRƯỚC update — DoD #5c
+    assert(
+      /tx\.membership\.findUnique\s*\([\s\S]*?select\s*:\s*\{[^}]*\brole\s*:\s*true/.test(patchBody),
+      'V4-HF-p4-before 🟥 · điểm 4 · PATCH fetch `before` (findUnique select role) TRONG tx TRƯỚC update (DoD #5c)',
+    );
+    // Guard: chỉ reset khi (data.role có) VÀ (vai thực sự đổi)
+    assert(
+      /if\s*\(\s*data\.role\s*&&\s*before\s*&&\s*before\.role\s*!==\s*(?:m|updated)\.role\s*\)/.test(patchBody),
+      'V4-HF-p4-guard 🟥 · guard `if (data.role && before && before.role !== m.role)` (DoD #5c · CHỈ reset khi vai THỰC SỰ đổi · đột biến ⑤: bỏ điều kiện ⇒ đỏ)',
+    );
+    // Reset call
+    assert(
+      /await\s+resetPermissionsForRoleChange\s*\(\s*tx\s*,/.test(patchBody),
+      'V4-HF-p4-reset 🟥 · điểm 4 · PATCH gọi resetPermissionsForRoleChange(tx, ...) khi vai đổi (D183 vế 2 · TIÊU THỤ D182)',
+    );
+    // audit ngoài tx
+    const txStart = patchBody.search(/prisma\.\$transaction\s*\(/);
+    const auditIdx = patchBody.search(/await\s+audit\s*\(/);
+    assert(
+      txStart >= 0 && auditIdx > txStart,
+      'V4-HF-p4-audit-outside 🟥 · điểm 4 · PATCH · audit NẰM SAU $transaction (audit ngoài tx)',
+    );
   }
 }
 

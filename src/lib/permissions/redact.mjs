@@ -1,10 +1,17 @@
 // K6-β2a · V1 · REDACT · Hàm thuần cắt ma trận PC v2 tại nguồn (D62·D75·D44·D175).
+// §HF-GRANT-MODEL · V6 (D183·D184 · 22/08): bỏ tham số `roleDefaults`. Sau khi
+// `computeEffectivePermissions` không còn merge với `ROLE_DEFAULT_GRANTS`
+// (V1 · server.ts) và 4 điểm gắn seed ghi hàng `Permission` (`grantedBy=null`
+// cho seed · V4), nguồn CELLS chỉ đến từ hàng `Permission`. Source suy từ
+// `grantedBy`: `null` ⇒ `'default'` (seed theo vai) · có giá trị ⇒ `'grant'`
+// (cấp tay · D44 label).
 //
-// Bối cảnh (D175): GET /api/permissions ở K6-β1 trả TOÀN BỘ `members[]` kèm
-// `grants[]` và `role` từng người cho mọi caller LEADER+. D62 (ẩn ô ngoài
-// thẩm quyền) và D75 (Founder rows KHÔNG TỒN TẠI với Founder thường) là
-// mệnh đề SERVER — ẩn UI/CSS ở β2b vô nghĩa (DevTools thấy đủ). Cắt tại
-// nguồn: đẩy phần QUYẾT ĐỊNH ra hàm THUẦN này, GET chỉ *lấy → gọi hàm → trả*.
+// Bối cảnh (D175 · GIỮ NGUYÊN): GET /api/permissions ở K6-β1 trả TOÀN BỘ
+// `members[]` kèm `grants[]` và `role` từng người cho mọi caller LEADER+.
+// D62 (ẩn ô ngoài thẩm quyền) và D75 (Founder rows KHÔNG TỒN TẠI với Founder
+// thường) là mệnh đề SERVER — ẩn UI/CSS ở β2b vô nghĩa (DevTools thấy đủ).
+// Cắt tại nguồn: đẩy phần QUYẾT ĐỊNH ra hàm THUẦN này, GET chỉ *lấy → gọi
+// hàm → trả*.
 //
 // Lối thoát trần D174 (chuỗi 3 vòng FIX β1): logic quyết định lẫn trong hàm
 // chạm Prisma ⇒ chỉ khoá được bằng regex (trần). Hàm thuần ⇒ test HÀNH VI
@@ -12,15 +19,12 @@
 //
 // RÀNG BUỘC (luật 8d · 8e):
 //   - `.mjs` + `.d.mts` sidecar ⇒ CẤM có `redact.ts` cùng thư mục.
-//   - CẤM import prisma/auth/next/db · client-safe tuyệt đối (test hành vi
-//     phụ thuộc điều này · repo có ≥5 tiền lệ: pick-prev/key-resolver-policy/
-//     commission-usd-context-math/settled-payments/sheet-total-formula).
+//   - CẤM import prisma/auth/next/db · client-safe tuyệt đối.
 //   - Bậc vai đi qua `canDelegateToRole` từ `delegation.mjs` (D181 · một luật
 //     một chỗ · CẤM điều kiện thứ hai song song · D169). `delegation.mjs`
-//     cũng client-safe, chỉ dùng `ROLE_RANK` của `role-rank.mjs` (K11).
-//     CẤM tự chế thang vai.
+//     cũng client-safe.
 //
-// 3 LUẬT QUYẾT ĐỊNH KHAI THÀNH DỮ LIỆU (D175(b) — không rải `if` khắp thân):
+// 3 LUẬT QUYẾT ĐỊNH (D175(b) — không rải `if` khắp thân):
 //   Lọc DÒNG (D75 + D181) · Lọc Ô (D62) · Cấp được (D44)
 // Chi tiết trong `redact.d.mts` JSDoc và inline dưới.
 
@@ -31,7 +35,7 @@ import { canDelegateToRole } from './delegation.mjs';
  * @returns {import('./redact.d.mts').RedactOutput}
  */
 export function redact(input) {
-  const { caller, members, permKeys, roleDefaults } = input;
+  const { caller, members, permKeys } = input;
   const registrySet = new Set(permKeys);
   const grantedSet = new Set(caller.granted);
 
@@ -42,7 +46,6 @@ export function redact(input) {
   const visibleKeys = permKeys.filter(
     (k) => registrySet.has(k) && (caller.isSystem || grantedSet.has(k)),
   );
-  const visibleSet = new Set(visibleKeys);
 
   // ── LỌC DÒNG (D75) + dựng cells ──────────────────────────────────
   const outMembers = [];
@@ -63,16 +66,6 @@ export function redact(input) {
     /** @type {Record<string, import('./redact.d.mts').CellState>} */
     const cells = {};
 
-    // Tra "member có đã có k chưa" = grant explicit HOẶC default-by-role.
-    // roleDefaults chỉ lấy khi m.role là MemberRole hợp lệ (STAFF/LEADER/FOUNDER).
-    // Bậc lạ đã bị Lọc DÒNG chặn ở trên; nếu vẫn xuống đây (SYSTEM caller thấy
-    // tất) và m.role không hợp lệ ⇒ defaults rỗng (fail-safe không vỡ).
-    const defaults =
-      (roleDefaults && Object.prototype.hasOwnProperty.call(roleDefaults, m.role)
-        ? roleDefaults[m.role]
-        : []) || [];
-    const defaultsSet = new Set(defaults);
-
     // Explicit grants — filter khoá ngoài registry (grants ⑥ sàn: khoá lạ bị loại).
     // Map permKey → grantedBy để tra nhanh (member có thể có N grants).
     const grantByKey = new Map();
@@ -82,15 +75,21 @@ export function redact(input) {
       }
     }
 
+    // §HF-GRANT-MODEL · V6 · source suy từ grantedBy của hàng Permission:
+    //   grantedBy === null  ⇒ 'default' (seed theo vai · V4 điểm 1-4)
+    //   grantedBy có giá trị ⇒ 'grant'   (cấp tay · D44 label ai cấp)
+    // Không còn `defaultsSet` — bỏ tham số `roleDefaults`. Nay chỉ 1 nguồn
+    // sự thật cho ma trận = hàng `Permission`. Nếu member không có hàng
+    // Permission cho k ⇒ cells[k] VẮNG MẶT (ô trống ở UI, chờ cấp).
     for (const k of visibleKeys) {
-      const hasGrant = grantByKey.has(k);
-      const hasDefault = defaultsSet.has(k);
-      if (hasGrant) {
-        cells[k] = { source: 'grant', grantedBy: grantByKey.get(k) ?? null };
-      } else if (hasDefault) {
-        cells[k] = { source: 'default', grantedBy: null };
+      if (grantByKey.has(k)) {
+        const gb = grantByKey.get(k);
+        cells[k] = {
+          source: gb === null ? 'default' : 'grant',
+          grantedBy: gb,
+        };
       }
-      // else: member chưa có k ⇒ cells[k] VẮNG MẶT (ô trống ở UI, chưa tick)
+      // else: member chưa có hàng Permission cho k ⇒ cells[k] VẮNG MẶT
     }
 
     outMembers.push({

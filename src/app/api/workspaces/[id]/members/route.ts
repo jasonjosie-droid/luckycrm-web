@@ -4,6 +4,14 @@ import { requireSession, checkApiRoleForWorkspace, hasAtLeast } from '@/lib/auth
 import { checkFounderPowerApi } from '@/lib/founder-powers-server';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { canInviteRole } from '@/lib/invite-ladder.mjs';
+// §HF-GRANT-MODEL · V4 · điểm 3+4 · seed / reset Permission cùng tx (D183·D184).
+// D183 vế 2 (đổi vai ⇒ reset): điểm 4 xoá + seed lại NGUYÊN TỬ. Phương án A
+// (MASTER phán sau ACK): wrap `$transaction` cả 2 điểm, `audit(...)` chạy
+// NGOÀI tx (khớp khuôn điểm 1+2 accept invites).
+import {
+  seedPermissionsForMembership,
+  resetPermissionsForRoleChange,
+} from '@/lib/permissions/seed-writer';
 
 export const runtime = 'nodejs';
 
@@ -71,8 +79,20 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const existing = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId: user.id, workspaceId } } });
   if (existing) return NextResponse.json({ ok: false, error: 'already-member' }, { status: 409 });
 
-  const m = await prisma.membership.create({
-    data: { userId: user.id, workspaceId, role: targetRole, invitedBy: session.sub },
+  // §HF-GRANT-MODEL · V4 · điểm 3 · wrap $transaction: membership.create + seed
+  // Permission nguyên tử. Nửa chừng lỗi = rollback cả 2. Audit chạy NGOÀI tx
+  // (phương án A · MASTER phán · khớp khuôn accept invites).
+  const m = await prisma.$transaction(async (tx) => {
+    const membership = await tx.membership.create({
+      data: { userId: user.id, workspaceId, role: targetRole, invitedBy: session.sub },
+    });
+    // D182 · TIÊU THỤ (await) — kết quả seed rollback cùng membership khi lỗi.
+    await seedPermissionsForMembership(tx, {
+      workspaceId,
+      userId: user.id,
+      role: targetRole,
+    });
+    return membership;
   });
   await audit(session, { action: 'WORKSPACE.MEMBER_ADD', target: 'workspace', targetId: workspaceId, meta: { email, role: targetRole }, ip: ipFromRequest(req) });
   return NextResponse.json({ ok: true, membership: m });
@@ -136,9 +156,32 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ ok: false, error: 'invite-ladder-denied', inviterRole: manager.role, targetRole: data.role }, { status: 403 });
   }
 
-  const updated = await prisma.membership.update({
-    where: { userId_workspaceId: { userId: Number(userId), workspaceId } },
-    data,
+  // §HF-GRANT-MODEL · V4 · điểm 4 · wrap $transaction: fetch `before` + update +
+  // reset Permission KHI vai thực sự đổi (D183 vế 2 · DoD #5c). Chỉ reset khi
+  // `before.role !== updated.role` — request PATCH { canViewTeam } không đụng
+  // Permission; PATCH { role: X } mà bậc trùng cũng không đụng. Nguyên tử ·
+  // audit chạy NGOÀI tx.
+  const updated = await prisma.$transaction(async (tx) => {
+    const before = await tx.membership.findUnique({
+      where: { userId_workspaceId: { userId: Number(userId), workspaceId } },
+      select: { role: true },
+    });
+    const m = await tx.membership.update({
+      where: { userId_workspaceId: { userId: Number(userId), workspaceId } },
+      data,
+    });
+    // DoD #5c · CHỈ reset khi vai thực sự đổi (không chỉ vì request có `role`).
+    // Đột biến ⑤ (xoá điều kiện `before.role !== m.role`) ⇒ PATCH { canViewTeam }
+    // hoặc PATCH { role: bậc-cũ } cũng xoá sạch quyền, guard cú pháp bắt.
+    if (data.role && before && before.role !== m.role) {
+      // D182 · TIÊU THỤ kết quả reset (await) — rollback cùng update khi lỗi.
+      await resetPermissionsForRoleChange(tx, {
+        workspaceId,
+        userId: Number(userId),
+        newRole: m.role,
+      });
+    }
+    return m;
   });
   await audit(session, { action: 'WORKSPACE.MEMBER_UPDATE', target: 'workspace', targetId: workspaceId, meta: { userId, ...data }, ip: ipFromRequest(req) });
   return NextResponse.json({ ok: true, membership: updated });

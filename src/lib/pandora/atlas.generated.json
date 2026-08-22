@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-22T01:57:29+07:00",
-  "gitSha": "9620e69",
+  "generatedAt": "2026-08-22T10:45:32+07:00",
+  "gitSha": "fa1f35f",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
     "models": 94,
-    "libs": 193,
+    "libs": 194,
     "navItems": 44,
     "lppFiles": 111,
     "lppBackground": 26,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 1,
     "drift": 284,
-    "edges": 1213,
+    "edges": 1217,
     "gates": 283,
     "unmappedSources": 0,
-    "duplicateSymbols": 109,
+    "duplicateSymbols": 110,
     "duplicateBlocks": 61,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3146,
+    "totalLoadEdge": 3156,
     "totalLoadGate": 362,
-    "totalLoadTotal": 3508,
+    "totalLoadTotal": 3518,
     "playbookBasenameConflict": 0,
-    "found": 510,
-    "scanned": 510,
+    "found": 514,
+    "scanned": 514,
     "unreadable": 0
   },
   "pages": [
@@ -1323,7 +1323,7 @@
     {
       "path": "/api/invites/[code]/accept",
       "file": "src/app/api/invites/[code]/accept/route.ts",
-      "hash": "ac409b96",
+      "hash": "6969578e",
       "methods": [
         "POST"
       ]
@@ -1331,7 +1331,7 @@
     {
       "path": "/api/invites/[code]/accept-with-password",
       "file": "src/app/api/invites/[code]/accept-with-password/route.ts",
-      "hash": "b44ee0fa",
+      "hash": "d0c62487",
       "methods": [
         "POST"
       ]
@@ -1587,7 +1587,7 @@
     {
       "path": "/api/permissions",
       "file": "src/app/api/permissions/route.ts",
-      "hash": "c77a85bf",
+      "hash": "f4517583",
       "methods": [
         "GET",
         "POST",
@@ -2103,7 +2103,7 @@
     {
       "path": "/api/workspaces/[id]/members",
       "file": "src/app/api/workspaces/[id]/members/route.ts",
-      "hash": "ac9a71b2",
+      "hash": "5914903c",
       "methods": [
         "GET",
         "POST",
@@ -3700,8 +3700,8 @@
     },
     {
       "path": "src/lib/permissions/defaults.ts",
-      "loc": 104,
-      "hash": "4b549212"
+      "loc": 113,
+      "hash": "cd831a36"
     },
     {
       "path": "src/lib/permissions/registry.ts",
@@ -3709,9 +3709,14 @@
       "hash": "fc9dae27"
     },
     {
+      "path": "src/lib/permissions/seed-writer.ts",
+      "loc": 90,
+      "hash": "9e116682"
+    },
+    {
       "path": "src/lib/permissions/server.ts",
-      "loc": 150,
-      "hash": "dd4a9d53"
+      "loc": 155,
+      "hash": "706e8155"
     },
     {
       "path": "src/lib/prisma-serialized.ts",
@@ -7144,6 +7149,20 @@
       "from": "scripts/recon-ref-from-topads.mjs",
       "fromType": "script",
       "to": "GoogleAdsAccount",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "scripts/seed-permissions.mjs",
+      "fromType": "script",
+      "to": "Membership",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "scripts/seed-permissions.mjs",
+      "fromType": "script",
+      "to": "Permission",
       "toType": "model",
       "kind": "db"
     },
@@ -14436,6 +14455,27 @@
       "typeOnly": true
     },
     {
+      "from": "src/lib/permissions/seed-writer.ts",
+      "fromType": "lib",
+      "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/permissions/seed-writer.ts",
+      "fromType": "lib",
+      "to": "src/lib/permissions/defaults.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/permissions/seed-writer.ts",
+      "fromType": "lib",
+      "to": "src/lib/permissions/registry.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
       "from": "src/lib/permissions/server.ts",
       "fromType": "lib",
       "to": "src/lib/auth.ts",
@@ -14454,13 +14494,6 @@
       "from": "src/lib/permissions/server.ts",
       "fromType": "lib",
       "to": "src/lib/db.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/permissions/server.ts",
-      "fromType": "lib",
-      "to": "src/lib/permissions/defaults.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -16778,12 +16811,12 @@
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
-        "inline:getSession@41"
+        "inline:getSession@44"
       ],
       "inlineSignals": [
         {
           "signal": "getSession",
-          "line": 41
+          "line": 44
         }
       ]
     },
@@ -16795,12 +16828,12 @@
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
-        "inline:getSession@15"
+        "inline:getSession@18"
       ],
       "inlineSignals": [
         {
           "signal": "getSession",
-          "line": 15
+          "line": 18
         }
       ]
     },
@@ -17286,7 +17319,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkApiRole@157"
+        "helper:checkApiRole@159"
       ],
       "inlineSignals": [
         {
@@ -17295,15 +17328,15 @@
         },
         {
           "signal": "getEffectiveRole",
-          "line": 161
+          "line": 163
         },
         {
           "signal": "getEffectiveRole",
-          "line": 241
+          "line": 244
         },
         {
           "signal": "getEffectiveRole",
-          "line": 316
+          "line": 319
         }
       ]
     },
@@ -18337,8 +18370,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:checkApiRoleForWorkspace@21",
-        "helper:requireSession@34"
+        "helper:checkApiRoleForWorkspace@29",
+        "helper:requireSession@42"
       ],
       "inlineSignals": []
     },
@@ -19720,6 +19753,12 @@
       "file": "scripts/run-tests.mjs",
       "rule": "R7_SCRIPT_FILE",
       "node": "scripts/run-tests.mjs",
+      "nodeType": "script"
+    },
+    {
+      "file": "scripts/seed-permissions.mjs",
+      "rule": "R7_SCRIPT_FILE",
+      "node": "scripts/seed-permissions.mjs",
       "nodeType": "script"
     },
     {
@@ -22321,6 +22360,24 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/permissions/seed-writer.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/permissions/seed-writer.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/permissions/seed.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/permissions/seed.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/permissions/seed.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/permissions/seed.mjs",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/permissions/server.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/permissions/server.ts",
@@ -22683,7 +22740,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:__dirname",
         "name": "__dirname",
-        "count": 3,
+        "count": 4,
         "locations": [
           {
             "file": "scripts/backfill-affiliate-offer-id.mjs",
@@ -22696,6 +22753,10 @@
           {
             "file": "scripts/run-tests.mjs",
             "line": 10
+          },
+          {
+            "file": "scripts/seed-permissions.mjs",
+            "line": 30
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -22733,7 +22794,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:args",
         "name": "args",
-        "count": 11,
+        "count": 12,
         "locations": [
           {
             "file": "scripts/backfill-affiliate-offer-id.mjs",
@@ -22774,6 +22835,10 @@
           {
             "file": "scripts/recon-ref-from-topads.mjs",
             "line": 45
+          },
+          {
+            "file": "scripts/seed-permissions.mjs",
+            "line": 33
           },
           {
             "file": "scripts/verify-3f-bootstrap.mjs",
@@ -22917,7 +22982,7 @@
           },
           {
             "file": "src/lib/permissions/server.ts",
-            "line": 42
+            "line": 50
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23184,6 +23249,23 @@
           {
             "file": "src/lib/telegram.ts",
             "line": 139
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
+        "dedupeId": "symbol:execute",
+        "name": "execute",
+        "count": 2,
+        "locations": [
+          {
+            "file": "scripts/dedupe-billing-snapshots.mjs",
+            "line": 29
+          },
+          {
+            "file": "scripts/seed-permissions.mjs",
+            "line": 34
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23723,7 +23805,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:main",
         "name": "main",
-        "count": 12,
+        "count": 13,
         "locations": [
           {
             "file": "scripts/backfill-affiliate-offer-id.mjs",
@@ -23764,6 +23846,10 @@
           {
             "file": "scripts/recon-ref-from-topads.mjs",
             "line": 53
+          },
+          {
+            "file": "scripts/seed-permissions.mjs",
+            "line": 93
           },
           {
             "file": "scripts/verify-3f-bootstrap.mjs",
@@ -24341,7 +24427,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:prisma",
         "name": "prisma",
-        "count": 13,
+        "count": 14,
         "locations": [
           {
             "file": "scripts/backfill-affiliate-offer-id.mjs",
@@ -24382,6 +24468,10 @@
           {
             "file": "scripts/recon-ref-from-topads.mjs",
             "line": 44
+          },
+          {
+            "file": "scripts/seed-permissions.mjs",
+            "line": 38
           },
           {
             "file": "scripts/verify-3f-bootstrap.mjs",
@@ -24465,7 +24555,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:ROOT",
         "name": "ROOT",
-        "count": 2,
+        "count": 3,
         "locations": [
           {
             "file": "scripts/pandora-atlas.mjs",
@@ -24473,6 +24563,10 @@
           },
           {
             "file": "scripts/pandora-baseline.mjs",
+            "line": 31
+          },
+          {
+            "file": "scripts/seed-permissions.mjs",
             "line": 31
           }
         ],
@@ -26323,9 +26417,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3146,
+    "edge": 3156,
     "gate": 362,
-    "total": 3508
+    "total": 3518
   },
   "playbookBasenameConflict": []
 }

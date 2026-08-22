@@ -1,11 +1,21 @@
 // K6-β2a · V3 · TEST HÀNH VI THẬT trên `redact.mjs` (D175 · lối thoát trần D174)
+// §HF-GRANT-MODEL · V7(c) · ĐỔI HÀNH VI CÓ CHỦ ĐÍCH theo D184 (Jason chốt 22/08):
+//   - Bỏ tham số `roleDefaults` (V6 · sau khi hàm thuần không còn dùng nó).
+//   - Ca M-H đổi nghĩa: nguồn `source='default'` = hàng Permission có
+//     `grantedBy=null` (seed theo vai · V4 điểm 1-4), KHÔNG PHẢI "role có
+//     default nhưng chưa grant". Sau §HF-GRANT-MODEL, defaults.ts thành
+//     BẢNG SEED — 4 điểm gắn seed tạo hàng Permission (grantedBy=null) khi
+//     tạo membership/đổi vai. Vắng hàng = TỪ CHỐI (§2.3) áp đồng đều mọi bậc.
+//   - Ca M-I giữ semantic bề mặt (source='grant', grantedBy=X), nhưng nghĩa
+//     bên dưới đổi: là "grantedBy có giá trị" (cấp tay · D44 label), không
+//     phải "explicit thắng default".
 //
 // Import THẲNG sidecar (khuôn `tests/analytics-period-diff.test.mjs` +
 // `tests/kt-k11-role-ladder.test.mjs`): gọi hàm với dữ liệu dựng inline,
 // KIỂM GIÁ TRỊ trả về. KHÔNG readFileSync + regex (guard cú pháp) — hàm
 // thuần cần test hành vi (luật 8d).
 //
-// Sàn 7 ca prompt V3 (SÀN không TRẦN · luật 8f) + đột biến-per-mệnh-đề dưới
+// SÀN 7 ca prompt V3 (SÀN không TRẦN · luật 8f) + đột biến-per-mệnh-đề dưới
 // bảng ca. `okLog` KHÔNG dùng (E13 · guard không đỏ được = chứng minh rỗng).
 //
 // ┌── BẢNG MỆNH ĐỀ V1 (tự sinh · SÀN không TRẦN · luật 8f) ──────────────
@@ -16,24 +26,10 @@
 // │ M-E · Lọc Ô D62 · permKey ∉ visible ⇒ VẮNG MẶT (không cờ locked) · ca ③
 // │ M-F · Lọc Ô D62 · SYSTEM thấy mọi permKey                       · ca ② phụ
 // │ M-G · Filter grants ngoài registry                              · ca ⑥
-// │ M-H · Merge default-by-role: cells[k] source='default' khi role có default
-// │ M-I · Explicit grant thắng default: source='grant' + grantedBy
+// │ M-H 🟥 · Hàng Permission grantedBy=null ⇒ source='default' (V6 · D184)
+// │ M-I 🟥 · Hàng Permission grantedBy!=null ⇒ source='grant' + grantedBy (V6 · D44)
 // │ M-J · Input rỗng · không throw · trả rỗng                       · ca ⑦
 // │ M-K · caller.granted rỗng · trả rỗng permKeys, không thấy tất cả · ca ⑦ phụ
-// │
-// │ Ô "không dựng nổi đột biến": KHÔNG có — mọi mệnh đề dựng được đột
-// │ biến ĐỎ qua thay đổi input hoặc thay đổi hàm redact.mjs (verify lúc
-// │ MASTER review).
-// │
-// │ 🟥 §HF-DELEG-LADDER · D181 · ĐỔI HÀNH VI CÓ CHỦ ĐÍCH (không nới test):
-// │ Ca ⑤ trước cook §HF-DELEG-LADDER: *"LEADER thấy dòng LEADER khác"*
-// │ (điều kiện lọc bằng `hasAtLeastRank` ⇒ bằng bậc GIỮ). Sau HF, LEADER
-// │ không cấp được gì cho LEADER khác ⇒ mọi ô của dòng đó là ô-không-cấp-
-// │ được, mà D62 chốt ẨN (không phải khoá + tooltip). Đồng thời PC v2 là
-// │ CÔNG CỤ PHÂN QUYỀN, không phải bảng tra cứu. Đổi điều kiện sang
-// │ `canDelegateToRole` (THẤP HƠN HẲN · một luật một chỗ · CẤM điều kiện
-// │ thứ hai song song · D169) ⇒ ca ⑤ ĐẢO nghĩa: LEADER **KHÔNG** thấy
-// │ dòng LEADER khác. SYSTEM giữ nguyên D75 (ROLE_RANK.SYSTEM=9).
 // └──────────────────────────────────────────────────────────────────────
 
 import { redact } from '../src/lib/permissions/redact.mjs';
@@ -54,25 +50,23 @@ const PERM_KEYS = /** @type {const} */ ([
   'create_offer',
 ]);
 
-// Snapshot ROLE_DEFAULT_GRANTS đơn giản cho test (dữ liệu → hàm nhận trực tiếp,
-// không import file real để test không lệ thuộc thay đổi defaults). Đủ để
-// phân biệt source='default' vs 'grant' ở M-H/M-I.
-const DEFAULTS = /** @type {const} */ ({
-  STAFF: /** @type {readonly string[]} */ ([]),
-  LEADER: /** @type {readonly string[]} */ (['commission', 'totalPay', 'totalAds', 'totalBonus', 'tools_menu']),
-  FOUNDER: /** @type {readonly string[]} */ ([
-    'commission', 'totalPay', 'totalAds', 'totalBonus',
-    'fund',
-    'tools_menu', 'metaspy.ads-scanner',
-    'create_offer',
-  ]),
-});
-
+// §HF-GRANT-MODEL · V6 · MEMBERS_FULL nay khai `grants[]` phản ánh MÔ HÌNH MỚI:
+// mỗi thứ member "có" phải là 1 hàng Permission. Seed theo vai = grantedBy=null;
+// cấp tay = grantedBy=<userId người cấp>. Alice (FOUNDER) có seed cho một số
+// permKey (grantedBy=null). Bob (LEADER) có 1 grant tay (grantedBy=99). Dave
+// (STAFF) có 1 grant tay (grantedBy=99). Charlie (LEADER) chưa có gì.
 const MEMBERS_FULL = [
-  { userId: 1, name: 'Alice',   email: 'a@x', role: 'FOUNDER', grants: [] },
-  { userId: 2, name: 'Bob',     email: 'b@x', role: 'LEADER',  grants: [{ permKey: 'fund', grantedBy: 99 }] },
-  { userId: 3, name: 'Charlie', email: 'c@x', role: 'LEADER',  grants: [] },
-  { userId: 4, name: 'Dave',    email: 'd@x', role: 'STAFF',   grants: [{ permKey: 'commission', grantedBy: 99 }] },
+  { userId: 1, name: 'Alice', email: 'a@x', role: 'FOUNDER', grants: [
+    { permKey: 'commission', grantedBy: null },  // seed theo vai (V6)
+    { permKey: 'fund',       grantedBy: null },  // seed theo vai
+  ]},
+  { userId: 2, name: 'Bob', email: 'b@x', role: 'LEADER', grants: [
+    { permKey: 'fund', grantedBy: 99 },  // cấp tay (D44)
+  ]},
+  { userId: 3, name: 'Charlie', email: 'c@x', role: 'LEADER', grants: [] },
+  { userId: 4, name: 'Dave', email: 'd@x', role: 'STAFF', grants: [
+    { permKey: 'commission', grantedBy: 99 },  // cấp tay
+  ]},
 ];
 
 // ── Ca ① · caller LEADER · dòng FOUNDER KHÔNG có trong output (D75) ───
@@ -81,7 +75,6 @@ const MEMBERS_FULL = [
     caller: { role: 'LEADER', isSystem: false, granted: ['commission', 'totalPay', 'tools_menu'] },
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
-    roleDefaults: DEFAULTS,
   });
   // FOUNDER (userId=1) KHÔNG được xuất hiện — không "có nhưng khoá"
   assert(
@@ -89,10 +82,8 @@ const MEMBERS_FULL = [
     'Ca ① · caller LEADER · FOUNDER (userId=1) VẮNG MẶT hoàn toàn (D75 · không phải hidden flag)',
   );
   // 🟥 §HF-DELEG-LADDER · D181 · ĐỔI HÀNH VI CÓ CHỦ ĐÍCH (chain-reaction ca ⑤):
-  // Trước cook: caller LEADER giữ NGANG BẬC ⇒ 3 dòng (2 LEADER Bob/Charlie
-  // + 1 STAFF Dave). Sau cook (D181 · điều kiện lọc = `canDelegateToRole`
-  // THẤP HƠN HẲN): 2 dòng LEADER bị lọc ⇒ CHỈ CÒN 1 dòng STAFF (Dave).
-  // Cùng D-số với ĐẢO NGHĨA ca ⑤ — không phải nới test.
+  // Sau HF-DELEG (D181 · điều kiện lọc = `canDelegateToRole` THẤP HƠN HẲN):
+  // caller LEADER chỉ thấy STAFF ⇒ 1 dòng (Dave).
   assert(
     out.members.length === 1,
     `Ca ① 🟥 · còn 1 dòng (STAFF Dave · D181 lọc dòng LEADER khác), got ${out.members.length}`,
@@ -105,7 +96,6 @@ const MEMBERS_FULL = [
     caller: { role: 'STAFF', isSystem: true, granted: [] },  // granted rỗng — SYSTEM bypass
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
-    roleDefaults: DEFAULTS,
   });
   assert(
     out.members.length === 4,
@@ -129,7 +119,6 @@ const MEMBERS_FULL = [
     caller: { role: 'LEADER', isSystem: false, granted: ['commission'] },
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
-    roleDefaults: DEFAULTS,
   });
   // 'fund' PHẢI vắng mặt khỏi output.permKeys
   assert(
@@ -155,7 +144,6 @@ const MEMBERS_FULL = [
     caller: { role: 'FOUNDER', isSystem: false, granted: ['commission', 'totalPay', 'fund'] },
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
-    roleDefaults: DEFAULTS,
   });
   assert(
     out.permKeys.includes('fund'),
@@ -173,41 +161,34 @@ const MEMBERS_FULL = [
 }
 
 // ── Ca ⑤ 🟥 · caller LEADER · dòng LEADER khác NGANG bậc · ẨN (D181) ──
-// §HF-DELEG-LADDER · ĐỔI HÀNH VI CÓ CHỦ ĐÍCH theo D181 (không phải nới test):
-// điều kiện lọc dòng đổi từ `hasAtLeastRank` (bằng bậc GIỮ) sang
-// `canDelegateToRole` (THẤP HƠN HẲN). LEADER không cấp được gì cho LEADER
-// khác ⇒ dòng đó là ô-không-cấp-được, mà D62 chốt ẨN. STAFF (thấp hơn caller)
-// vẫn HIỆN. Xem header comment M-C cho lý do đầy đủ.
 {
   const out = redact({
     caller: { role: 'LEADER', isSystem: false, granted: ['commission'] },
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
-    roleDefaults: DEFAULTS,
   });
-  // Bob + Charlie đều LEADER — cả 2 phải ẨN (D181 · trước HF thì HIỆN)
+  // Bob + Charlie đều LEADER — cả 2 phải ẨN (D181)
   assert(
     out.members.every((m) => m.userId !== 2),
-    'Ca ⑤ 🟥 · LEADER KHÔNG thấy dòng LEADER khác (Bob userId=2) — D181 ĐẢO NGHĨA từ β2a (trước HF: HIỆN · sau HF: ẨN vì ô-không-cấp-được)',
+    'Ca ⑤ 🟥 · LEADER KHÔNG thấy dòng LEADER khác (Bob) — D181',
   );
   assert(
     out.members.every((m) => m.userId !== 3),
-    'Ca ⑤ 🟥 · LEADER KHÔNG thấy dòng LEADER khác (Charlie userId=3) — D181 ĐẢO NGHĨA',
+    'Ca ⑤ 🟥 · LEADER KHÔNG thấy dòng LEADER khác (Charlie) — D181',
   );
-  // STAFF (Dave · bậc thấp hơn caller) VẪN hiện — luật "THẤP HƠN HẲN"
+  // STAFF (Dave · bậc thấp hơn caller) VẪN hiện
   assert(
     out.members.some((m) => m.userId === 4),
-    'Ca ⑤ · LEADER thấy STAFF (Dave userId=4) — bậc THẤP HƠN caller GIỮ',
+    'Ca ⑤ · LEADER thấy STAFF (Dave) — bậc THẤP HƠN caller GIỮ',
   );
   // FOUNDER (Alice · bậc cao hơn) vẫn ẨN (D75 nguyên gốc)
   assert(
     out.members.every((m) => m.userId !== 1),
-    'Ca ⑤ · LEADER KHÔNG thấy FOUNDER (Alice userId=1) — D75 nguyên gốc',
+    'Ca ⑤ · LEADER KHÔNG thấy FOUNDER (Alice) — D75',
   );
-  // Sau HF, chỉ còn Dave (STAFF) trong output ⇒ đúng 1 dòng
   assert(
     out.members.length === 1,
-    `Ca ⑤ 🟥 · caller LEADER thấy CHỈ MỘT dòng (STAFF Dave) — got ${out.members.length} (D181 · SÀN cho đột biến DoD #11)`,
+    `Ca ⑤ 🟥 · caller LEADER chỉ thấy 1 dòng (STAFF Dave), got ${out.members.length}`,
   );
 }
 
@@ -224,7 +205,6 @@ const MEMBERS_FULL = [
     caller: { role: 'FOUNDER', isSystem: false, granted: ['commission', 'FAKE_KEY_XYZ'] },
     members: rogueMembers,
     permKeys: PERM_KEYS,  // registry — CHỈ có 'commission', KHÔNG có 'FAKE_KEY_XYZ'
-    roleDefaults: DEFAULTS,
   });
   assert(
     !out.permKeys.includes('FAKE_KEY_XYZ') && !out.permKeys.includes('another.fake'),
@@ -250,17 +230,15 @@ const MEMBERS_FULL = [
       caller: { role: 'LEADER', isSystem: false, granted: [] },
       members: [],
       permKeys: PERM_KEYS,
-      roleDefaults: DEFAULTS,
     });
   } catch (e) {
     threw = true;
   }
   assert(!threw, 'Ca ⑦ · input rỗng · KHÔNG throw');
   assert(out !== undefined && out.members.length === 0, 'Ca ⑦ · members rỗng');
-  // caller.granted rỗng ⇒ output.permKeys rỗng (KHÔNG rơi về "thấy tất cả")
   assert(
     out !== undefined && out.permKeys.length === 0,
-    `Ca ⑦/M-K · caller.granted rỗng ⇒ permKeys rỗng (KHÔNG "thấy tất cả"), got ${out?.permKeys.length}`,
+    `Ca ⑦/M-K · caller.granted rỗng ⇒ permKeys rỗng, got ${out?.permKeys.length}`,
   );
 
   // M-K phụ: members đầy đủ + caller.granted rỗng ⇒ vẫn permKeys rỗng
@@ -268,11 +246,10 @@ const MEMBERS_FULL = [
     caller: { role: 'LEADER', isSystem: false, granted: [] },
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
-    roleDefaults: DEFAULTS,
   });
   assert(
     out2.permKeys.length === 0,
-    'M-K · caller 0 quyền dù có member ⇒ permKeys rỗng (D62 · không thấy ô nào)',
+    'M-K · caller 0 quyền dù có member ⇒ permKeys rỗng (D62)',
   );
 }
 
@@ -287,7 +264,6 @@ const MEMBERS_FULL = [
     caller: { role: 'LEADER', isSystem: false, granted: ['commission'] },
     members: rogueRoleMembers,
     permKeys: PERM_KEYS,
-    roleDefaults: DEFAULTS,
   });
   assert(
     out.members.every((m) => m.userId === 102),
@@ -295,62 +271,63 @@ const MEMBERS_FULL = [
   );
 }
 
-// ── M-H · Merge default-by-role: cells[k] source='default' khi role có default ─
+// ── M-H 🟥 · Hàng Permission grantedBy=null ⇒ source='default' (V6 · D184) ─
+// §HF-GRANT-MODEL · V6 · ĐỔI HÀNH VI CÓ CHỦ ĐÍCH theo D184:
+//   Cũ (β2a): "role có default nhưng chưa grant" ⇒ source='default' (redact
+//     tra roleDefaults[role]).
+//   Mới (§HF-GRANT-MODEL · V1+V6): default-by-role chỉ là BẢNG SEED — được 4
+//     điểm gắn seed ghi hàng Permission với `grantedBy=null` LÚC tạo/đổi vai.
+//     redact suy `source` từ `grantedBy` của hàng Permission:
+//     `null` ⇒ 'default' (seed theo vai) · có giá trị ⇒ 'grant' (cấp tay).
+//   Không phải nới test — chuyển shape đúng theo cách data hoạt động sau
+//   §HF-GRANT-MODEL. `defaults.ts` không đổi (nay là bảng seed) · V4 điểm 1-4
+//   ghi Permission(grantedBy=null) mỗi lần tạo membership / đổi vai · lỗ D75
+//   được đóng (Mastermind bỏ tick FOUNDER ⇒ xoá hàng ⇒ quyền mất).
 {
-  // Alice là FOUNDER, DEFAULTS.FOUNDER có 'commission'. Không có grant explicit.
   const out = redact({
     caller: { role: 'STAFF', isSystem: true, granted: [] },  // SYSTEM để thấy Alice
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
-    roleDefaults: DEFAULTS,
   });
+  // Alice (FOUNDER) có hàng Permission `commission` với grantedBy=null (seed)
   const alice = out.members.find((m) => m.userId === 1);
   assert(
     !!alice && alice.cells.commission && alice.cells.commission.source === 'default',
-    `M-H · Alice (FOUNDER) cells.commission source='default' (từ DEFAULTS.FOUNDER, không grant), got ${JSON.stringify(alice?.cells.commission)}`,
+    `M-H 🟥 · Alice.cells.commission source='default' — SUY từ grantedBy=null (V6 · D184 · seed theo vai), got ${JSON.stringify(alice?.cells.commission)}`,
   );
-  // Charlie LEADER · DEFAULTS.LEADER có 'commission' · không grant explicit
+  assert(
+    !!alice && alice.cells.commission && alice.cells.commission.grantedBy === null,
+    `M-H · Alice.cells.commission.grantedBy=null (seed · V4 điểm 1-4)`,
+  );
+  // Charlie (LEADER) KHÔNG có hàng Permission ⇒ cells rỗng (vắng hàng = TỪ CHỐI)
   const charlie = out.members.find((m) => m.userId === 3);
   assert(
-    !!charlie && charlie.cells.commission && charlie.cells.commission.source === 'default',
-    `M-H · Charlie (LEADER) cells.commission source='default' (từ DEFAULTS.LEADER), got ${JSON.stringify(charlie?.cells.commission)}`,
+    !!charlie && !charlie.cells.commission,
+    `M-H 🟥 · Charlie (LEADER, 0 grant row) cells.commission VẮNG MẶT — vắng hàng = TỪ CHỐI (§2.3 · V1 · D184)`,
   );
 }
 
-// ── M-I · Explicit grant thắng default: source='grant' + grantedBy ────
+// ── M-I 🟥 · Hàng Permission grantedBy!=null ⇒ source='grant' + grantedBy (V6 · D44) ─
+// §HF-GRANT-MODEL · V6 · ĐỔI HÀNH VI CÓ CHỦ ĐÍCH theo D184:
+//   Cũ (β2a): "explicit grant thắng default"
+//   Mới (V6): source từ grantedBy: có giá trị ⇒ 'grant' (cấp tay · D44 label).
 {
-  // Dave (STAFF, DEFAULTS.STAFF = []) có grant explicit 'commission' với grantedBy=99
   const out = redact({
     caller: { role: 'STAFF', isSystem: true, granted: [] },
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
-    roleDefaults: DEFAULTS,
   });
+  // Dave (STAFF) có `commission` với grantedBy=99 (cấp tay)
   const dave = out.members.find((m) => m.userId === 4);
   assert(
     !!dave && dave.cells.commission && dave.cells.commission.source === 'grant' && dave.cells.commission.grantedBy === 99,
-    `M-I · Dave (STAFF) cells.commission source='grant' grantedBy=99 (default STAFF rỗng, grant explicit thắng), got ${JSON.stringify(dave?.cells.commission)}`,
+    `M-I 🟥 · Dave.cells.commission source='grant' grantedBy=99 — SUY từ grantedBy khác null (V6 · D44 · cấp tay), got ${JSON.stringify(dave?.cells.commission)}`,
   );
-
-  // Test edge: nếu cả default VÀ grant, grant thắng (source='grant', giữ grantedBy)
-  // Bob (LEADER, DEFAULTS.LEADER có 'commission') giả sử thêm explicit grant 'commission' grantedBy=88
-  const bobWithGrant = [
-    ...MEMBERS_FULL.filter((m) => m.userId !== 2),
-    { userId: 2, name: 'Bob', email: 'b@x', role: 'LEADER', grants: [
-      { permKey: 'commission', grantedBy: 88 },  // Explicit trùng default
-      { permKey: 'fund', grantedBy: 99 },
-    ]},
-  ];
-  const out2 = redact({
-    caller: { role: 'STAFF', isSystem: true, granted: [] },
-    members: bobWithGrant,
-    permKeys: PERM_KEYS,
-    roleDefaults: DEFAULTS,
-  });
-  const bob2 = out2.members.find((m) => m.userId === 2);
+  // Bob (LEADER) có `fund` với grantedBy=99
+  const bob = out.members.find((m) => m.userId === 2);
   assert(
-    !!bob2 && bob2.cells.commission && bob2.cells.commission.source === 'grant' && bob2.cells.commission.grantedBy === 88,
-    `M-I edge · Bob explicit grant 'commission' thắng default: source='grant' grantedBy=88, got ${JSON.stringify(bob2?.cells.commission)}`,
+    !!bob && bob.cells.fund && bob.cells.fund.source === 'grant' && bob.cells.fund.grantedBy === 99,
+    `M-I · Bob.cells.fund source='grant' grantedBy=99, got ${JSON.stringify(bob?.cells.fund)}`,
   );
 }
 

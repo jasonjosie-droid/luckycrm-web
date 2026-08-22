@@ -31,11 +31,15 @@ export type MemberIn = {
   grants: ReadonlyArray<{ permKey: string; grantedBy?: number | null }>;
 };
 
-/** Trạng thái một ô ma trận (chỉ tồn tại khi member ĐÃ có permKey). */
+/** Trạng thái một ô ma trận (chỉ tồn tại khi member ĐÃ có hàng Permission). */
 export type CellState = {
-  /** 'grant' = có hàng Permission bảng · 'default' = từ ROLE_DEFAULT_GRANTS. */
+  /**
+   * §HF-GRANT-MODEL · V6 (D183·D184): source suy từ `grantedBy` của hàng
+   * `Permission`. `null` ⇒ `'default'` (seed theo vai, được 4 điểm gắn seed
+   * ghi lúc tạo/đổi vai); có giá trị ⇒ `'grant'` (cấp tay · D44 label).
+   */
   source: 'grant' | 'default';
-  /** Ai cấp (chỉ có khi source='grant', label D44). */
+  /** Ai cấp — `null` khi seed theo vai; số khi cấp tay (D44). */
   grantedBy: number | null;
 };
 
@@ -55,8 +59,10 @@ export type RedactInput = {
   members: readonly MemberIn[];
   /** Tập khoá registry K6-α (nguồn duy nhất — filter grants ngoài registry). */
   permKeys: readonly string[];
-  /** ROLE_DEFAULT_GRANTS từ defaults.ts (K6-β1). */
-  roleDefaults: Readonly<Record<MemberRole, readonly string[]>>;
+  // §HF-GRANT-MODEL · V6 (D183·D184): BỎ `roleDefaults`. Sau khi bỏ merge
+  // default-by-role ở `server.ts` (V1) và 4 điểm gắn seed ghi Permission
+  // (V4 · `grantedBy=null` cho seed), source suy từ `grantedBy` của hàng
+  // Permission — không cần tra `ROLE_DEFAULT_GRANTS` ở lớp redact nữa.
 };
 
 /** Đầu ra redact — permKeys chỉ còn ô visible (D62), members đã Lọc DÒNG (D75). */

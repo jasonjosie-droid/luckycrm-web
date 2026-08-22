@@ -4,6 +4,9 @@ import { getSession } from '@/lib/auth';
 import { writeWorkspaceCookie } from '@/lib/workspace';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { consumeInviteAtomic, inviteErrorHttpStatus } from '@/lib/invite-guard';
+// §HF-GRANT-MODEL · V4 · điểm 1 · seed hàng Permission (grantedBy=null) khi
+// tạo membership. Dùng CÙNG `tx` với `tx.membership.create` — nguyên tử.
+import { seedPermissionsForMembership } from '@/lib/permissions/seed-writer';
 
 export const runtime = 'nodejs';
 
@@ -64,7 +67,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
         isDefault: isFirstMembership,
       },
     });
-    return { kind: 'joined' as const, invite, isFirstMembership };
+    // §HF-GRANT-MODEL · V4 · điểm 1 · seed Permission ngay trong tx (D183·D184).
+    // D182 · TIÊU THỤ kết quả: await + gán vào biến để guard cú pháp verify.
+    const seeded = await seedPermissionsForMembership(tx, {
+      workspaceId: invite.workspaceId,
+      userId: session.sub,
+      role: invite.invitedRole,
+    });
+    return { kind: 'joined' as const, invite, isFirstMembership, seeded };
   }).catch((err: Error) => ({ kind: 'error' as const, message: err.message }));
 
   if (result.kind === 'consume-fail') {

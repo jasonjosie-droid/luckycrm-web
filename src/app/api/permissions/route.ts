@@ -39,7 +39,9 @@ import {
   hasPermission,
   getGrantedPermissions,
 } from '@/lib/permissions/server';
-import { ROLE_DEFAULT_GRANTS } from '@/lib/permissions/defaults';
+// §HF-GRANT-MODEL · V6 (D183·D184): BỎ import `ROLE_DEFAULT_GRANTS` — redact
+// không còn nhận `roleDefaults`. Source suy từ `grantedBy` của hàng
+// Permission (null = seed theo vai · có giá trị = cấp tay).
 // §HF-DELEG-LADDER · D180 · D179/L36 · §3.3 — hàm thuần thang uỷ quyền theo
 // BẬC (không theo quyền). β1 đã kiểm caller có `permKey` (delegation-scope);
 // D180 hé ra lỗ thứ hai: cả POST lẫn DELETE không kiểm target ở bậc nào ⇒
@@ -218,7 +220,8 @@ export async function GET() {
       grants: grantsByUser.get(m.userId) ?? [],
     })),
     permKeys: PERMISSIONS_ALL,
-    roleDefaults: ROLE_DEFAULT_GRANTS,
+    // §HF-GRANT-MODEL · V6 · KHÔNG truyền `roleDefaults` — source suy từ
+    // `grantedBy` của grants (null=default/seed · có giá trị=grant/tay).
   });
 
   return NextResponse.json({

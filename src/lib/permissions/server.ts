@@ -1,4 +1,7 @@
 // K6-β1 · V2 · CỬA SERVER cho PC v2 · HAI CỬA HAI TÊN (D44 · D170 · D171)
+// §HF-GRANT-MODEL · V1 (D183·D184 · 22/08): bỏ merge default-by-role. Quyền
+// hiệu dụng nay = CHỈ hàng `Permission` (SYSTEM bypass GIỮ NGUYÊN). Xem chi
+// tiết trong `computeEffectivePermissions` bên dưới.
 //
 // Ranh giới HAI CỬA (§5 ARCHITECTURE_CONTRACT · D171 · K14z-γ-1b khuôn
 // checkApiRole/checkApiRoleForWorkspace):
@@ -19,9 +22,15 @@
 // PERF-01α/β khuôn (auth.ts:66 hasWsRole): mọi cửa wrap `cache()` — N lần
 // hỏi trong cùng render tree = 1 lookup (D163 vé 6).
 //
-// SYSTEM bypass + default-by-role merge HỢP NHẤT TRONG HÀM NÀY (§2.3 luật
-// tránh rải call-site). Cửa trả boolean thuần / list permKey — caller
-// KHÔNG cần biết cách merge.
+// §HF-GRANT-MODEL · V1 · CHỈ-GRANT (D183·D184):
+//   Trước hotfix: `set = defaults ∪ Permission-rows` (phép hợp).
+//   Sau hotfix:   `set = Permission-rows` (chỉ đọc bảng).
+//   Vắng hàng = TỪ CHỐI (§2.3) áp đồng đều mọi bậc — D75 có tác dụng thật
+//   (Mastermind bỏ tick Founder ⇒ quyền mất). Bù lại: 4 điểm gắn seed
+//   (accept · accept-with-password · members POST · members PATCH) tạo/reset
+//   hàng `Permission` khi tạo membership / đổi vai (V4 · `seed.mjs`).
+//   SYSTEM bypass GIỮ NGUYÊN (D75 · Mastermind); fail-safe `!wsRole ⇒ rỗng`
+//   GIỮ NGUYÊN (vắng bản ghi cấp quyền cho workspace này).
 
 import 'server-only';
 
@@ -34,7 +43,6 @@ import {
   PERMISSIONS_ALL,
   type PermissionKey,
 } from './registry';
-import { ROLE_DEFAULT_GRANTS } from './defaults';
 
 // Chuỗi wsRole thô từ Membership.role có thể là bất kỳ 3 bậc STAFF/LEADER/
 // FOUNDER (K11 · role-rank.mjs). Chuẩn hoá về Role hợp lệ hoặc null (bậc lạ
@@ -45,7 +53,7 @@ function coerceRole(raw: string | null): Role | null {
 }
 
 // Nạp hàng Permission per (workspaceId, userId), lọc permKey lạ (registry là
-// nguồn duy nhất). Trả Set để hợp nhất O(1) với default.
+// nguồn duy nhất). Trả Set để tra O(1).
 async function loadGrantedRows(
   wsId: number,
   userId: number,
@@ -61,27 +69,25 @@ async function loadGrantedRows(
   return set;
 }
 
-// Merge default-by-role ∪ hàng Permission thành tập quyền hiệu dụng.
-// Viết MỘT CHỖ — cửa boolean + cửa list cùng dùng (V3 chứng minh Dễ Mở Rộng
-// · sửa 1 dòng dữ liệu trong defaults.ts = quyền hiệu dụng đổi theo).
+// §HF-GRANT-MODEL · V1 · Quyền hiệu dụng = CHỈ hàng Permission (D183·D184).
+// Không còn merge với `ROLE_DEFAULT_GRANTS` — bảng đó thành BẢNG SEED, được
+// `seed.mjs` + 4 điểm gắn seed đọc lúc tạo/đổi vai (V4). Ở đây chỉ đọc
+// database — vắng hàng = TỪ CHỐI (§2.3), áp đồng đều mọi bậc.
 async function computeEffectivePermissions(
   session: Session,
   wsId: number,
   wsRole: Role | null,
 ): Promise<Set<PermissionKey>> {
   if (session.isSystem) {
-    // SYSTEM bypass · §2.3 luật ÂM tối thượng · KHÔNG hàng dữ liệu.
+    // SYSTEM bypass · §2.3 luật ÂM tối thượng · KHÔNG hàng dữ liệu · D75.
     return new Set<PermissionKey>(PERMISSIONS_ALL);
   }
   if (!wsRole) {
     // Không có wsRole hợp lệ = TỪ CHỐI (fail-safe · vắng bản ghi cấp quyền).
     return new Set<PermissionKey>();
   }
-  const defaults = ROLE_DEFAULT_GRANTS[wsRole];
-  const set = new Set<PermissionKey>(defaults);
-  const granted = await loadGrantedRows(wsId, session.sub);
-  for (const k of granted) set.add(k);
-  return set;
+  // D183·D184 · chỉ đọc hàng Permission (bỏ union với default-by-role).
+  return loadGrantedRows(wsId, session.sub);
 }
 
 // ─── CỬA 1 · hasPermission(session, permKey) — wsId TỪ PHIÊN ────────────
@@ -146,4 +152,3 @@ export const getGrantedPermissions = cache(async (
   const set = await computeEffectivePermissions(session, wsId, coerceRole(wsRole));
   return [...set];
 });
-

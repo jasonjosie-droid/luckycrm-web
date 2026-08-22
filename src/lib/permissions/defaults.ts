@@ -1,46 +1,56 @@
-// K6-β1 · V3 · DEFAULT GRANTS THEO VAI — DỮ LIỆU, không logic (D44 · D67 · D71)
+// §HF-GRANT-MODEL · V2 · BẢNG SEED THEO VAI — dữ liệu, không logic (D183·D184).
 //
-// D44: "có nhóm quyền mặc định theo role". Bảng dữ liệu client-safe (chỉ tập
-// khoá — 0 import Prisma/auth/db). Cửa server V2 merge default + hàng
-// `Permission` bảng vào một tập hiệu dụng — CẤM rải logic ra call-site.
+// Bối cảnh cách MẠNG (D183·D184 · Jason chốt 22/08):
+//   Trước khối này: `ROLE_DEFAULT_GRANTS` là SÀN CỨNG RUNTIME —
+//   `computeEffectivePermissions = ROLE_DEFAULT_GRANTS[vai] ∪ Permission-rows`
+//   (phép hợp). Hệ quả đo được: FOUNDER_DEFAULTS = 21 ⇒ Mastermind "bỏ tick"
+//   trong PC v2 KHÔNG có tác dụng (mâu thuẫn D75 nguyên văn *"tick/bỏ tick"*).
 //
-// Dễ Mở Rộng (D163 vé 3 · D169 vế 3): thêm/bớt quyền mặc định = SỬA 1 DÒNG DỮ
-// LIỆU, 0 dòng logic. Nếu K6-β2 UI cần đổi default cho một vai ⇒ chỉnh mảng
-// dưới, cửa server không phải sửa.
+//   Sau §HF-GRANT-MODEL: file này thành **BẢNG SEED** — được `seed.mjs` +
+//   4 điểm gắn seed đọc lúc TẠO membership / ĐỔI vai. Quyền hiệu dụng =
+//   CHỈ hàng `Permission`. `computeEffectivePermissions` KHÔNG còn merge
+//   với bảng này (V1 · server.ts).
 //
-// 🟥 SYSTEM = BYPASS (§2.3 luật ÂM · RBAC R-D3 auth.ts:44), KHÔNG phải hàng
-// dữ liệu. Liệt kê 21 khoá cho SYSTEM = tạo BẢN SAO của registry (LUẬT MẸ
-// bản 2 luôn drift). Cửa server (hasPermission/hasPermissionForWorkspace) tự
-// return true khi session.isSystem.
+// D184 hai trục rời (viết ra để mọi khối sau khỏi trộn):
+//   QUYỀN (registry · ai được xem LOẠI số liệu nào) ⊥
+//   PHẠM VI (access.ts · xem được HÀNG nào)
+//   Cấp `totalAds` cho STAFF **KHÔNG** mở CID người khác — `roleBasedFilter`
+//   ở `access.ts` lọc CID độc lập với quyền.
 //
-// D67 nguyên văn: "FOUNDER trở lên LUÔN THẤY 6 công cụ (không cần ai cấp).
-// LEADER/STAFF chỉ thấy khi được tick." ⇒ FOUNDER default = full 21 quyền.
-// Ranh giới: default per-user KHÁC FeatureGrant per-workspace (D71 hai lớp).
-// Nếu workspace chưa được cấp CÔNG CỤ X qua FeatureGrant, KHÔNG AI thấy X
-// (D73), kể cả FOUNDER — lớp Feature thắng lớp Permission. Cửa `require*` UI
-// đã kiểm cả hai (K6-α + features.ts). Ở tầng dữ liệu Permission chỉ nói
-// "user có được cấp quyền này không", KHÔNG nói "workspace có tính năng này
-// không" — hai câu hỏi khác nhau, cùng luật ÂM.
-//
-// D169 vế 3 (K6-α landmine ③): K6-β1 CHỈ dựng data này + hàm hasPermission.
-// Rewire 3 helper canWrite/Read/Custody đọc Permission bảng KHÔNG thuộc β1
-// (D170: β3 cleanup). Giữ scope.
+// D67: "FOUNDER trở lên LUÔN THẤY 6 công cụ" — nay diễn đạt như SEED (Founder
+// mới TẠO ra sẵn 7 khoá tools; Mastermind bỏ tick sau đó thu được thật).
+// D169 vế 3: giữ scope β1 — β2 UI đọc bảng này để pre-fill ma trận.
 
 import type { PermissionKey } from './registry';
-
-// Role là type union hẹp 3 bậc STAFF | LEADER | FOUNDER (K11 · D93·D95 ·
-// role-rank.mjs). SYSTEM là TRẠNG THÁI, không lưu ở Membership.role — nên
-// không có key SYSTEM ở đây. Import type từ auth.ts an toàn client-safe (Role
-// là type erased at runtime, không kéo Prisma/cookies vào bundle).
 import type { Role } from '../auth';
 
-// STAFF default = ∅. STAFF là bậc thấp nhất, quyền bổ sung phải được cấp
-// tường minh qua PC v2 (D44 delegation).
-const STAFF_DEFAULTS: readonly PermissionKey[] = [] as const;
+// D184 · Jason chốt STAFF SEED = 5 ô cụ thể (điểm 3 của D183: "STAFF có bộ tối
+// thiểu"). Danh sách rút TỪ L11 câu 15 (*"nhân viên thấy Total Bonus của CID
+// mình qua Token-LPP"*) và bằng chứng `roleBasedFilter` ở `access.ts`:
+// - `perCid` · `totalBonus` · `totalAds` · `totalPay`: 4 metric per-person
+//   (CID `ownerUserId = session.sub` HOẶC `assignedEmployeeId = empId` khi
+//   không `canViewTeam`) ⇒ STAFF thấy CID CỦA CHÍNH MÌNH, không lộ nhóm.
+// - `create_offer`: STAFF nhập được affiliate offer (domain trùng ⇒ gán vào
+//   Mã dự án đã tồn tại · projectCode unique K7e).
+//
+// 🟥 CẤM seed `commission_entry` (D184 điểm 2): `CommissionEntry` không gắn
+//   người (chỉ `affiliateOfferId` + `matchedCid`); `/commission` chưa áp
+//   `visibleAccountsFilter`. Seed nó bây giờ ⇒ STAFF thấy hoa hồng cả nhóm.
+//   Chờ chuỗi `§DATA-*` — mô hình dữ liệu + phạm vi hiển thị riêng.
+// 🟥 CẤM seed `edit_offer` (D184 điểm 3): offer là DANH MỤC DỰ ÁN CHUNG (K7e
+//   projectCode unique). Rủi ro là CHẤT LƯỢNG dữ liệu chung — để Leader tick
+//   thêm cho từng người khi cần, không seed sẵn cho mọi STAFF.
+const STAFF_DEFAULTS: readonly PermissionKey[] = [
+  'perCid',
+  'totalBonus',
+  'totalAds',
+  'totalPay',
+  'create_offer',
+] as const;
 
-// LEADER default = xem sổ trong-nhóm (metrics phần lớn) + tools_menu + các
-// hành vi vận hành thường xuyên (create/edit offer, assign CID). CẤM: fund
-// (D40 · FOUNDER+), payroll (D30b · nhạy cảm), blacklist (destructive),
+// LEADER seed = xem sổ trong-nhóm (metrics phần lớn) + tools_menu + các hành
+// vi vận hành thường xuyên (create/edit offer, assign CID). CẤM: fund (D40 ·
+// FOUNDER+), payroll (D30b · nhạy cảm), blacklist (destructive),
 // commission_entry (D36 tỷ giá tay · FOUNDER+), export_sheet (rò dữ liệu ra
 // ngoài), Tools 6 (D67 default FOUNDER+).
 const LEADER_DEFAULTS: readonly PermissionKey[] = [
@@ -59,16 +69,15 @@ const LEADER_DEFAULTS: readonly PermissionKey[] = [
   'tools_menu',
 ] as const;
 
-// FOUNDER default = toàn bộ 21 quyền (D67: "FOUNDER trở lên LUÔN THẤY 6
-// công cụ"; D45: "Founder xem TOÀN BỘ mục quản trị"; D40/D30b/D36 phần tiền
-// nhạy cảm ở tầng FOUNDER). Liệt kê tường minh, KHÔNG import PERMISSIONS_ALL
-// spread — vì:
-//   (a) spread từ PERMISSIONS_ALL ẩn ý định (đọc file này không biết FOUNDER
-//       thật sự có quyền gì mà không phải mở registry);
-//   (b) khi K6-β2 UI cần rút FOUNDER default (VD tách blacklist ra ngoài
-//       default) ⇒ dễ chỉnh khi tường minh, spread thì phải viết lại.
-// Trade-off: thêm 1 dòng ở PERMISSIONS_METRICS/TOOLS/FEATURES = phải nhớ
-// thêm vào đây nếu muốn FOUNDER default. Ràng buộc bằng V5 sàn test.
+// FOUNDER seed = toàn bộ 21 quyền (D67 · D45 · D71). Liệt kê tường minh, KHÔNG
+// import PERMISSIONS_ALL spread — vì:
+//   (a) spread ẩn ý định (đọc file này không biết FOUNDER thật sự có quyền gì
+//       mà không phải mở registry);
+//   (b) khi cần rút default (VD tách blacklist ra ngoài) ⇒ dễ chỉnh khi
+//       tường minh, spread thì phải viết lại.
+// Trade-off: thêm 1 dòng ở PERMISSIONS_METRICS/TOOLS/FEATURES ⇒ phải nhớ
+// thêm vào đây nếu muốn FOUNDER seed sẵn. Ràng buộc bằng V5 sàn test
+// (K6-β1 · V3-P3c-full assert count === 21).
 const FOUNDER_DEFAULTS: readonly PermissionKey[] = [
   // Metrics — 8/8
   'commission',

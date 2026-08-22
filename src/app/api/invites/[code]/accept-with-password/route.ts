@@ -7,6 +7,9 @@ import { auditAnon, ipFromRequest } from '@/lib/audit';
 import { consumeInviteAtomic, validateInviteCode, inviteErrorHttpStatus } from '@/lib/invite-guard';
 import { PASSWORD_MIN_LENGTH, isPasswordAcceptable } from '@/lib/password-policy.mjs';
 import { rateLimitCheck, ipFromHeaders } from '@/lib/rate-limit';
+// §HF-GRANT-MODEL · V4 · điểm 2 · seed hàng Permission trong CÙNG tx với
+// `tx.membership.create` (nguyên tử với `tx.user.create` + invite consume).
+import { seedPermissionsForMembership } from '@/lib/permissions/seed-writer';
 
 export const runtime = 'nodejs';
 
@@ -93,6 +96,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
         select: { workspaceId: true },
       });
       membership = m;
+      // §HF-GRANT-MODEL · V4 · điểm 2 · seed Permission trong cùng tx (D183·D184).
+      // D182 · TIÊU THỤ kết quả (await) — nửa chừng lỗi = rollback cả membership.
+      await seedPermissionsForMembership(tx, {
+        workspaceId: fresh.workspaceId,
+        userId: user.id,
+        role: fresh.invitedRole,
+      });
     } else {
       // K13-FIX-1 ① · chế độ 2: đánh dấu acceptedByUserId cho cổng POST /api/workspaces.
       await tx.invite.update({

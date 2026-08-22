@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-19T02:08:51+07:00",
-  "gitSha": "5971697",
+  "generatedAt": "2026-08-22T07:18:29.329Z",
+  "gitSha": "fa1f35f",
   "rules": [
     "R-DUP-BLOCK@2026-08-19",
     "R-DUP-SYMBOL@2026-08-20"
@@ -644,6 +644,10 @@
     },
     {
       "id": "symbol:EVENT_TYPES",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:execute",
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
     {
