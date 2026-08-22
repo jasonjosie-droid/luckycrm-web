@@ -1,32 +1,32 @@
 {
-  "generatedAt": "2026-08-22T14:58:42+07:00",
-  "gitSha": "8e0b00f",
+  "generatedAt": "2026-08-22T16:30:11+07:00",
+  "gitSha": "b3b59fb",
   "counts": {
-    "pages": 75,
+    "pages": 76,
     "apiRoutes": 202,
     "models": 94,
     "libs": 194,
-    "navItems": 44,
+    "navItems": 45,
     "lppFiles": 111,
     "lppBackground": 26,
     "lppLibs": 53,
     "lppParsers": 21,
     "lppColumns": 26,
-    "cards": 1,
-    "drift": 284,
-    "edges": 1217,
-    "gates": 283,
+    "cards": 2,
+    "drift": 283,
+    "edges": 1221,
+    "gates": 284,
     "unmappedSources": 0,
     "duplicateSymbols": 110,
     "duplicateBlocks": 61,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3156,
-    "totalLoadGate": 362,
-    "totalLoadTotal": 3518,
+    "totalLoadEdge": 3165,
+    "totalLoadGate": 363,
+    "totalLoadTotal": 3528,
     "playbookBasenameConflict": 0,
-    "found": 516,
-    "scanned": 516,
+    "found": 518,
+    "scanned": 518,
     "unreadable": 0
   },
   "pages": [
@@ -344,6 +344,11 @@
       "href": "/settings/pandora",
       "file": "src/app/(dash)/settings/pandora/page.tsx",
       "hash": "3b3b994d"
+    },
+    {
+      "href": "/settings/permissions",
+      "file": "src/app/(dash)/settings/permissions/page.tsx",
+      "hash": "593afb34"
     },
     {
       "href": "/signup",
@@ -2874,6 +2879,13 @@
       "leaderOnly": false
     },
     {
+      "href": "/settings/permissions",
+      "label": "Permission Console",
+      "section": "system",
+      "systemOnly": false,
+      "leaderOnly": true
+    },
+    {
       "href": "/settings/catalog",
       "label": "Catalog",
       "section": "system",
@@ -3595,8 +3607,8 @@
     },
     {
       "path": "src/lib/nav/pages.ts",
-      "loc": 79,
-      "hash": "0881e1b3"
+      "loc": 80,
+      "hash": "d7a2a508"
     },
     {
       "path": "src/lib/notifications.ts",
@@ -4616,6 +4628,45 @@
     }
   ],
   "cards": [
+    {
+      "id": "permission-console",
+      "file": "lucky-crm/docs/pandora/permission-console.md",
+      "mechanism": "derived",
+      "layer": [
+        "feature"
+      ],
+      "sealed": false,
+      "ownsRoutes": [
+        "/settings/permissions",
+        "/api/permissions"
+      ],
+      "ownsFiles": [
+        "lucky-crm/src/app/(dash)/settings/permissions/page.tsx",
+        "lucky-crm/src/app/(dash)/settings/permissions/PermissionConsoleClient.tsx",
+        "lucky-crm/src/app/api/permissions/route.ts",
+        "lucky-crm/src/lib/permissions/registry.ts",
+        "lucky-crm/src/lib/permissions/defaults.ts",
+        "lucky-crm/src/lib/permissions/server.ts",
+        "lucky-crm/src/lib/permissions/redact.mjs",
+        "lucky-crm/src/lib/permissions/delegation.mjs",
+        "lucky-crm/src/lib/permissions/view-as.mjs",
+        "lucky-crm/src/lib/permissions/seed.mjs",
+        "lucky-crm/src/lib/permissions/seed-writer.ts"
+      ],
+      "invariants": [
+        "Gate LEADER+ (D44) · STAFF không thấy (D179/L36)",
+        "UI chỉ hiển thị thứ server trả (D175/D184 · CẤM hai nguồn sự thật)",
+        "viewAs chỉ HẠ, không NÂNG · kẹp trần bằng danh tính phiên (D186 · §2.3)",
+        "POST/DELETE ghi theo vai THẬT · không đọc viewAs (D186)"
+      ],
+      "related": [
+        "playbook.debug"
+      ],
+      "title": "Permission Console (PC v2) — LEADER+",
+      "updatedAt": "2026-08-22T10:11:02.543Z",
+      "bodyHash": "257b3b75",
+      "body": "# Permission Console (PC v2)\n\nBề mặt phân quyền hai tầng cho LEADER trở lên (D44 · D179 hình A′ · L36):\n\n- **Tầng 1 · Bảng vai (xem)** — HÀNG = 21 quyền (nhóm 3 Metrics/Tools/Features · nguồn `PERMISSION_META`) × CỘT = **đúng những vai caller quản được**. Số cột **suy** từ `canDelegateToRole` — LEADER thấy 1 cột STAFF · FOUNDER thấy 2 (LEADER · STAFF) · SYSTEM thấy 3.\n- **Tầng 2 · Panel per-người** — chọn 1 người trong `members[]` server trả → 21 hàng + toggle. Mỗi ô ghi *\"mặc định theo vai\"* (source `default`) hoặc *\"&lt;ai&gt; cấp\"* (source `grant` · dùng `grantedBy`).\n- **View-as** — 3 nút gọi lại `GET ?viewAs=<vai>`. Trạng thái nút đọc `viewAsEffective` server trả (không state cục bộ · D186 nút phản ánh sự thật).\n\n## Hình học · KHÔNG CUỘN NGANG (D178 · L35)\n\n- Cột tầng 1 tối đa **3** (bậc vai · ít và cố định) — vừa mọi cỡ workspace, kể cả 20 người.\n- HÀNG cuộn dọc (tự nhiên) — 21 quyền chia nhóm 3.\n- Nhãn quyền hiển thị trên MỘT dòng, không bẻ chữ dọc, không cắt `…` (E17 mặt dương).\n\n## Ranh giới (CẤM hai nguồn sự thật · D175/D184)\n\nServer (`redact` β2a + `resolveViewAs` β2b-1) đã cắt DÒNG (D75) và Ô (D62) theo caller thật + viewAs kẹp trần. UI **CHỈ RENDER** thứ server trả (`members`/`permKeys`/`cells`) — **CẤM** tự lọc lại, **CẤM** dựng ô khoá cho thứ server đã cắt.\n\n## Delegation chain\n\nGhi trong `POST`/`DELETE /api/permissions`:\n- **delegation-scope** (D44 · theo QUYỀN) — caller chỉ cấp được thứ chính mình có.\n- **ladder-scope** (D180 · D179 · §3.3 · theo BẬC) — caller chỉ chạm được bậc THẤP HƠN HẲN mình (`canDelegateToRole` strict `>`).\n\n## Chuỗi K6 đóng\n\n`K6-α` registry + rbac-gate (D44·D71·D168b·D169) → `K6-β1` Permission model + hasPermission HAI CỬA (D170·D171·D172·D173·D174) → `K6-β2a` redact hàm thuần siết D62/D75 (D175·D176·D177) → `HF-DELEG-LADDER` (D179/L36·D180·D181·D182) → `HF-GRANT-MODEL` seed thay default runtime (D183·D184·D185) → `K6-β2b-1` view-as chỉ hạ không nâng (D186) → **`K6-β2b-2`** bề mặt UI (khối này · D178·D179 hình A′).\n"
+    },
     {
       "id": "playbook.debug",
       "file": "lucky-crm/docs/pandora/playbook.debug.md",
@@ -5929,12 +5980,6 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/payroll/compute",
-      "detail": "api route có trong Atlas, không card nào owns_routes cover"
-    },
-    {
-      "type": "MISSING_CARD",
-      "severity": "red",
-      "subject": "/api/permissions",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -9015,6 +9060,13 @@
       "kind": "http"
     },
     {
+      "from": "/settings/permissions",
+      "fromType": "page",
+      "to": "/api/permissions",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
       "from": "/settings",
       "fromType": "page",
       "to": "/api/health",
@@ -11720,6 +11772,27 @@
       "toType": "lib",
       "kind": "import",
       "typeOnly": true
+    },
+    {
+      "from": "/settings/permissions",
+      "fromType": "page",
+      "to": "/settings/permissions",
+      "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "/settings/permissions",
+      "fromType": "page",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/settings/permissions",
+      "fromType": "page",
+      "to": "src/lib/permissions/defaults.ts",
+      "toType": "lib",
+      "kind": "import"
     },
     {
       "from": "/settings",
@@ -19458,6 +19531,21 @@
       "inlineSignals": []
     },
     {
+      "node": "/settings/permissions",
+      "nodeType": "page",
+      "file": "src/app/(dash)/settings/permissions/page.tsx",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn",
+        "role"
+      ],
+      "evidence": [
+        "helper:requireRole@3"
+      ],
+      "inlineSignals": []
+    },
+    {
       "node": "/settings",
       "nodeType": "page",
       "file": "src/app/(dash)/settings/page.tsx",
@@ -20737,6 +20825,18 @@
       "file": "src/app/(dash)/settings/pandora/PandoraClient.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/settings/pandora",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/settings/permissions/page.tsx",
+      "rule": "R1_APP_PAGE_FILE",
+      "node": "/settings/permissions",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/settings/permissions/PermissionConsoleClient.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/settings/permissions",
       "nodeType": "page"
     },
     {
@@ -26429,9 +26529,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3156,
-    "gate": 362,
-    "total": 3518
+    "edge": 3165,
+    "gate": 363,
+    "total": 3528
   },
   "playbookBasenameConflict": []
 }

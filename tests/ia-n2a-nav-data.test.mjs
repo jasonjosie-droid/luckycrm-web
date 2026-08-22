@@ -73,8 +73,8 @@ console.log('\n▪ (b) 44 item tổng đếm từ SECTIONS (K2a · D49 · +Alert
 // Đếm href occurrence trong SECTIONS (mỗi item có 1 href).
 const hrefMatches = [...navCode.matchAll(/href:\s*'([^']+)'/g)].map((m) => m[1]);
 assert(
-  hrefMatches.length === 44,
-  `Tổng item = 44 (đếm được ${hrefMatches.length})`,
+  hrefMatches.length === 45,
+  `Tổng item = 45 (K6-β2b-2 · D178·D179 · +Permission Console · đếm được ${hrefMatches.length})`,
 );
 // Đối chứng: KHÔNG có href trùng lặp (luật 22 — mỗi item chỉ ở 1 nơi)
 {
@@ -97,8 +97,8 @@ console.log('\n▪ (c) mỗi item có icon và tên icon tồn tại trong regis
 const iconRefs = [...navCode.matchAll(/icon:\s*'([a-z_0-9]+)'/g)].map((m) => m[1]);
 // Số icon ref = 44 (items) + 7 (section rails) = 50
 assert(
-  iconRefs.length === 44 + 7 /* K7a-v2 (D101a): +1 /settings/catalog */,
-  `Số icon references = 50 (44 item + 7 rail; đếm được ${iconRefs.length})`,
+  iconRefs.length === 45 + 7 /* K6-β2b-2 (D178): +1 /settings/permissions */,
+  `Số icon references = 52 (45 item + 7 rail; đếm được ${iconRefs.length})`,
 );
 
 // Parse tên icon từ IconName union trong icons.tsx
@@ -129,8 +129,8 @@ console.log('\n▪ (d) label ASCII in được /^[\\x20-\\x7E]+$/ (D11 English)'
 const labelMatches = [...navCode.matchAll(/label:\s*'([^']+)'/g)].map((m) => m[1]);
 // nav v4 có 44 item + 7 section = 50 label (K2a · D49 · +Alerts)
 assert(
-  labelMatches.length === 44 + 7 /* K7a-v2 (D101a): +1 /settings/catalog */,
-  `Số label = 50 (44 item + 7 section; đếm được ${labelMatches.length})`,
+  labelMatches.length === 45 + 7 /* K6-β2b-2 (D178): +1 /settings/permissions */,
+  `Số label = 52 (45 item + 7 section; đếm được ${labelMatches.length})`,
 );
 
 const ASCII_PRINTABLE = /^[\x20-\x7E]+$/;
@@ -187,8 +187,8 @@ console.log('\n▪ phụ: gate y nguyên (GATE NAV — CẤM thêm/bớt gate O-
 // đây chỉ giữ tổng số + control /analytics-hub (thành viên đầu tiên từ N2a).
 const leaderOnlyMatches = [...navCode.matchAll(/leaderOnly:\s*true/g)];
 assert(
-  leaderOnlyMatches.length === 6,
-  `Số item leaderOnly = 6 (K1 nâng · D28-REV · đếm được ${leaderOnlyMatches.length})`,
+  leaderOnlyMatches.length === 7,
+  `Số item leaderOnly = 7 (K6-β2b-2 · D179/L36 · +/settings/permissions · đếm được ${leaderOnlyMatches.length})`,
 );
 assert(
   /\{\s*href:\s*'\/analytics-hub',[^}]*leaderOnly:\s*true/.test(navCode),

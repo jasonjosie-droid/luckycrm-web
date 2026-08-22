@@ -128,6 +128,9 @@ export const SECTIONS: NavSection[] = [
       { href: '/security', label: 'Security', icon: 'lock', founderOnly: true },
       { href: '/devices', label: 'Devices', icon: 'devices', systemOnly: true },
       { href: '/settings/founder-powers', label: 'Founder Powers', icon: 'admin_panel_settings', systemOnly: true },
+      // §K6-β2b-2 · Permission Console (PC v2 · D178·D179 hình A′). Cờ `leaderOnly`
+      // đã có sẵn (dùng ở 8 chỗ khác) — STAFF không thấy (D179/L36).
+      { href: '/settings/permissions', label: 'Permission Console', icon: 'verified_user', leaderOnly: true },
       { href: '/settings/catalog', label: 'Catalog', icon: 'layers', founderOnly: true },
       { href: '/settings/pandora', label: 'Pandora', icon: 'inventory_2', systemOnly: true },
       { href: '/settings/debug-playbook', label: 'Debug Playbook', icon: 'bug_report', systemOnly: true },

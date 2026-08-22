@@ -377,6 +377,7 @@
 {"from":"/settings/mail-resources","fromType":"page","to":"/api/mail-resources/import","toType":"api","kind":"http"}
 {"from":"/settings/mail-resources","fromType":"page","to":"/api/mail-resources","toType":"api","kind":"http"}
 {"from":"/settings/pandora","fromType":"page","to":"/api/pandora/drafts","toType":"api","kind":"http"}
+{"from":"/settings/permissions","fromType":"page","to":"/api/permissions","toType":"api","kind":"http"}
 {"from":"/settings","fromType":"page","to":"/api/health","toType":"api","kind":"http"}
 {"from":"/signup","fromType":"page","to":"/api/auth/signup","toType":"api","kind":"http"}
 {"from":"/spy-hub","fromType":"page","to":"/api/spy-hub/advertisers","toType":"api","kind":"http"}
@@ -762,6 +763,9 @@
 {"from":"/settings/pandora","fromType":"page","to":"src/lib/pandora/drafts.ts","toType":"lib","kind":"import"}
 {"from":"/settings/pandora","fromType":"page","to":"src/lib/pandora/drafts.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"/settings/pandora","fromType":"page","to":"src/lib/pandora/types.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"/settings/permissions","fromType":"page","to":"/settings/permissions","toType":"page","kind":"import"}
+{"from":"/settings/permissions","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
+{"from":"/settings/permissions","fromType":"page","to":"src/lib/permissions/defaults.ts","toType":"lib","kind":"import"}
 {"from":"/settings","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/settings","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/signup","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}

@@ -486,8 +486,10 @@ assert.equal(a0.counts.duplicateBlocks, 61, `[NEO-M6] duplicateBlocks=61 giữ (
 // trước) → 94 (K6-β1 · +1 model: Permission · D44 PC v2 per-user grant).
 // drift: 282 → 283 (K9b) → 284 (K6-β1 · +1 MISSING_CARD cho /api/permissions
 // vì card ownership sẽ khai ở β2 UI · nợ có danh sách).
-const OLD_9_LKCRM = { pages: 75, apiRoutes: 202, models: 94, libs: 194, navItems: 44 };
-const OLD_9_LPP = { lppFiles: 111, lppBackground: 26, cards: 1, drift: 284 };
+// K6-β2b-2 (D178·D179 · 22/08): pages 75→76 (+/settings/permissions page), navItems 44→45,
+// cards 1→2 (+permission-console.md), drift 284→283 (card owns 2 routes ⇒ -1 MISSING_CARD net).
+const OLD_9_LKCRM = { pages: 76, apiRoutes: 202, models: 94, libs: 194, navItems: 45 };
+const OLD_9_LPP = { lppFiles: 111, lppBackground: 26, cards: 2, drift: 283 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
@@ -496,7 +498,7 @@ if (!LPP_MISSING_S3) {
     assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
   }
 }
-assert.equal(a0.counts.gates, 283, `[NEO-M6] gates=283 (K6-β1 +1: /api/permissions gate); got ${a0.counts.gates}`);
+assert.equal(a0.counts.gates, 284, `[NEO-M6] gates=284 (K6-β2b-2 +1: /settings/permissions page requireRole gate); got ${a0.counts.gates}`);
 
 // ============================================================
 // MUTATIONS · SÀN đột biến (luật 8f)

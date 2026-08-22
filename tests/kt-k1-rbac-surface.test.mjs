@@ -73,15 +73,16 @@ const expected = [
   '/reports',
   '/expenses',
   '/treasury/fund',
+  '/settings/permissions',  // K6-β2b-2 · D178·D179 · Permission Console (PC v2 · L36 STAFF không thấy)
 ].sort();
 
 assert(
-  leaderOnlyHrefs.length === 6,
-  `nav-data.ts có ĐÚNG 6 mục leaderOnly (thấy ${leaderOnlyHrefs.length}: ${JSON.stringify(leaderOnlyHrefs)})`,
+  leaderOnlyHrefs.length === 7,
+  `nav-data.ts có ĐÚNG 7 mục leaderOnly (K6-β2b-2 · +/settings/permissions · thấy ${leaderOnlyHrefs.length}: ${JSON.stringify(leaderOnlyHrefs)})`,
 );
 assert(
   JSON.stringify(leaderOnlyHrefs) === JSON.stringify(expected),
-  `6 href leaderOnly khớp danh sách chốt: ${JSON.stringify(expected)}`,
+  `7 href leaderOnly khớp danh sách chốt: ${JSON.stringify(expected)}`,
 );
 
 // ─── (b) 2 page có gate DƯƠNG ────────────────────────────────────────────────

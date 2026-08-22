@@ -268,6 +268,7 @@
 {"node":"/settings/identity-reveal","nodeType":"page","file":"src/app/(dash)/settings/identity-reveal/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@9"],"inlineSignals":[{"signal":"page-redirect-gate","line":11}]}
 {"node":"/settings/mail-resources","nodeType":"page","file":"src/app/(dash)/settings/mail-resources/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","ws"],"evidence":["helper:requireSession@11","helper:scopeWorkspaceId@16"],"inlineSignals":[]}
 {"node":"/settings/pandora","nodeType":"page","file":"src/app/(dash)/settings/pandora/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
+{"node":"/settings/permissions","nodeType":"page","file":"src/app/(dash)/settings/permissions/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","role"],"evidence":["helper:requireRole@3"],"inlineSignals":[]}
 {"node":"/settings","nodeType":"page","file":"src/app/(dash)/settings/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@73"],"inlineSignals":[{"signal":"getEffectiveRole","line":74}]}
 {"node":"/signup","nodeType":"page","file":"src/app/signup/page.tsx","publicPolicy":"allowlisted","gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
 {"node":"/spy-hub","nodeType":"page","file":"src/app/(dash)/spy-hub/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
