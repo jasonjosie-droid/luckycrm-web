@@ -1,32 +1,32 @@
 {
-  "generatedAt": "2026-08-22T19:06:21+07:00",
-  "gitSha": "9636a64",
+  "generatedAt": "2026-08-23T15:12:34+07:00",
+  "gitSha": "23a3027",
   "counts": {
     "pages": 76,
     "apiRoutes": 202,
     "models": 94,
-    "libs": 194,
+    "libs": 195,
     "navItems": 45,
     "lppFiles": 111,
     "lppBackground": 26,
     "lppLibs": 53,
     "lppParsers": 21,
     "lppColumns": 26,
-    "cards": 2,
+    "cards": 3,
     "drift": 283,
-    "edges": 1221,
+    "edges": 1223,
     "gates": 284,
     "unmappedSources": 0,
     "duplicateSymbols": 110,
     "duplicateBlocks": 61,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3165,
+    "totalLoadEdge": 3171,
     "totalLoadGate": 363,
-    "totalLoadTotal": 3528,
+    "totalLoadTotal": 3534,
     "playbookBasenameConflict": 0,
-    "found": 516,
-    "scanned": 516,
+    "found": 517,
+    "scanned": 517,
     "unreadable": 0
   },
   "pages": [
@@ -3222,8 +3222,8 @@
     },
     {
       "path": "src/lib/cockpit/mask.ts",
-      "loc": 113,
-      "hash": "e08f9050"
+      "loc": 104,
+      "hash": "42738d16"
     },
     {
       "path": "src/lib/cockpit/tab-view-loaders.ts",
@@ -3647,8 +3647,8 @@
     },
     {
       "path": "src/lib/offers/mask.ts",
-      "loc": 27,
-      "hash": "5eb6cf37"
+      "loc": 18,
+      "hash": "25f5a329"
     },
     {
       "path": "src/lib/otp.ts",
@@ -3714,6 +3714,11 @@
       "path": "src/lib/permissions/defaults.ts",
       "loc": 113,
       "hash": "cd831a36"
+    },
+    {
+      "path": "src/lib/permissions/mask.ts",
+      "loc": 23,
+      "hash": "950c0c02"
     },
     {
       "path": "src/lib/permissions/registry.ts",
@@ -4628,6 +4633,34 @@
     }
   ],
   "cards": [
+    {
+      "id": "mask-foundation",
+      "file": "lucky-crm/docs/pandora/mask-foundation.md",
+      "mechanism": "pure",
+      "layer": [
+        "lib"
+      ],
+      "sealed": false,
+      "ownsRoutes": [],
+      "ownsFiles": [
+        "lucky-crm/src/lib/permissions/mask.ts",
+        "lucky-crm/src/lib/offers/mask.ts",
+        "lucky-crm/src/lib/cockpit/mask.ts"
+      ],
+      "invariants": [
+        "VẾ 1 · helper `maskFields` tại `src/lib/permissions/mask.ts` — pure fn, immutable, type-safe generic (D170 · D175)",
+        "VẾ 2 · mọi `src/lib/**/mask.ts` là thin wrapper — CẤM chép loop `for (const k of KEYS/FIELDS) ... = null` (D202 · D203)",
+        "Field list thuộc miền — `STAFF_MASKED_OFFER_FIELDS` ở `offers/constants.ts`, `STAFF_MASKED_KEYS` ở `cockpit/mask.ts` (§5 NHÀ CHUNG)",
+        "Helper KHÔNG đọc `hasPermission` — caller quyết `visible` (D170 · β3-b sẽ nối)"
+      ],
+      "related": [
+        "permission-console"
+      ],
+      "title": "Mask foundation — `maskFields` 1 nguồn thuần",
+      "updatedAt": "2026-08-23T10:20:37.228Z",
+      "bodyHash": "33203881",
+      "body": "# Mask foundation — `maskFields`\n\nFoundation cho `§K6-β3` (gom mask + migrate ledger + che số server). Đóng nợ **2 nguồn sự thật** phát hiện tại `23a3027` (SAMPLE-first D167 · MASTER đo K6-β2b-CUT):\n\n- `src/lib/offers/mask.ts` (27 dòng) — `maskOfferForMember(row, showMoney)` · loop 4 field\n- `src/lib/cockpit/mask.ts` (113 dòng) — `maskMoneyRow(row, moneyVisible)` + 4 wrapper · loop 10 field\n\nLogic hai bên IDENTIC: `if (visible) return row; const out = { ...row }; for (const k of KEYS) if (k in out) out[k] = null; return out;` ⇒ Vi phạm D175 (hai nguồn sự thật).\n\n## Hình học\n\n```\nsrc/lib/permissions/mask.ts    ← FOUNDATION — maskFields<T>(row, fields, visible)\n  └─ pure fn · immutable (spread) · 0 import\n  └─ 21 dòng\n\nsrc/lib/offers/mask.ts         ← WRAPPER THIN\n  └─ import { maskFields } from '@/lib/permissions/mask'\n  └─ import { STAFF_MASKED_OFFER_FIELDS } from './constants'\n  └─ maskOfferForMember(row, showMoney) → return maskFields(row, STAFF_MASKED_OFFER_FIELDS, showMoney)\n\nsrc/lib/cockpit/mask.ts        ← WRAPPER THIN cho maskMoneyRow\n  └─ import { maskFields } from '@/lib/permissions/mask'\n  └─ STAFF_MASKED_KEYS + MemberMaskedKey type GIỮ NGUYÊN vị trí (miền cockpit)\n  └─ maskMoneyRow(row, moneyVisible) → return maskFields(row, STAFF_MASKED_KEYS, moneyVisible)\n  └─ maskProjectHeader / maskRefRow / maskCidRow · GIỮ (wrapper cho maskMoneyRow)\n  └─ maskLoginEmail · GIỮ (email pattern khác money pattern)\n  └─ maskPayload · GIỮ (gom-tại-1-chỗ · bên trong chảy qua maskMoneyRow mới)\n```\n\n## Ranh giới (CẤM hai nguồn sự thật · D175 · D202 · D203)\n\n**VẾ 1 · HELPER** — `maskFields` là hàm thuần I/O-free, immutable-by-spread, không đọc `hasPermission` (caller quyết `visible`).\n\n**VẾ 2 · CONSUMER** — mọi `src/lib/**/mask.ts` PHẢI import `maskFields`, KHÔNG chép loop `for (const k of KEYS/FIELDS) ... = null`. Guard test U-8 file-wide scan.\n\n**CẤM đọc `hasPermission`** trong khối này — β3-a chỉ refactor logic; nối `hasPermission` là §K6-β3-b.\n\n## Thừa kế (D148 vế 2 · §7 câu nghiệm thu)\n\nRoute/hàm khác cần mask theo danh sách field mới:\n\n```ts\nimport { maskFields } from '@/lib/permissions/mask';\nconst masked = maskFields(row, MY_FIELDS, visible);\n```\n\n- **IMPORT gì:** `maskFields` từ `@/lib/permissions/mask`\n- **TỪ ĐÂU:** `src/lib/permissions/mask.ts` — public entry, single source of truth\n- **KHAI DANH TÍNH gì:** không có — hàm thuần, caller quyết `visible` từ resolver phía server (β3-b nối `hasPermission`)\n- **BỊ TỪ CHỐI KHI NÀO:** không (hàm thuần); `visible=true` trả input nguyên (identity `===`); `fields` rỗng trả `{ ...row }` (shallow-copy giữ immutable contract); field không tồn tại trong `row` KHÔNG được thêm vào out (`if (k in out)`)\n\n## Khối kế thừa hạ nguồn\n\n- **§K6-β3-b** — nối `hasPermission` ở CALLER: `const visible = await hasPermission(session, 'commission')` thay vì tham số client. Signature `maskFields(row, fields, visible)` GIỮ NGUYÊN.\n- **§K6-β3-c** — che số server-side ở các endpoint còn lại chưa mask (grep audit).\n\n## Test guard\n\n`tests/kt-k6b3a-mask-foundation.test.mjs` — 10 sàn:\n- U-1/U-2 · VẾ 1 DƯƠNG (file + signature)\n- U-3/U-4/U-5 · VẾ 1 hành vi (mask · passthrough · immutable) qua `new Function()` runtime\n- U-6/U-7 · VẾ 2 DƯƠNG (2 consumer thin wrapper)\n- U-8 · VẾ 2 ÂM (file-wide scan loop mask ngoài permissions/mask.ts = 0)\n- U-9 · chống XANH RỖNG (regex TỪ CHỐI đột biến ⓓ)\n- U-10 · card này tồn tại + owns_files đủ 3 file\n"
+    },
     {
       "id": "permission-console",
       "file": "lucky-crm/docs/pandora/permission-console.md",
@@ -13447,6 +13480,13 @@
       "kind": "import"
     },
     {
+      "from": "src/lib/cockpit/mask.ts",
+      "fromType": "lib",
+      "to": "src/lib/permissions/mask.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
       "from": "src/lib/cockpit/tab-view-loaders.ts",
       "fromType": "lib",
       "to": "src/lib/analytics/campaign-metric-latest.ts",
@@ -14420,6 +14460,13 @@
       "from": "src/lib/offers/mask.ts",
       "fromType": "lib",
       "to": "src/lib/offers/constants.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/offers/mask.ts",
+      "fromType": "lib",
+      "to": "src/lib/permissions/mask.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -22442,6 +22489,12 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/permissions/mask.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/permissions/mask.ts",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/permissions/redact.d.mts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/permissions/redact.d.mts",
@@ -26517,9 +26570,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3165,
+    "edge": 3171,
     "gate": 363,
-    "total": 3528
+    "total": 3534
   },
   "playbookBasenameConflict": []
 }

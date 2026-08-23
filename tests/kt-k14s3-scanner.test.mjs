@@ -478,7 +478,11 @@ assert.equal(a0.counts.duplicateBlocks, 61, `[NEO-M6] duplicateBlocks=61 giữ (
 // gắn seed tiêu thụ · D183 vế 2 reset khi đổi vai)). Đôi (seed.mjs + .d.mts)
 // và scripts/seed-permissions.mjs KHÔNG bump libs (scanLibs chỉ .ts|.tsx ·
 // landmine L1 · scripts không thuộc libs · D140).
-// 🟥 NEO-M6 libs BUMP TAY LẦN THỨ 6 — cơ chế `arch_expansions` (D165) vẫn
+// → 195 (§K6-β3-a · 2026-08-23 · +1 file: permissions/mask.ts (foundation gom
+// mask 1 nguồn thuần · D170·D175·D202·D203 · consumer thin ở offers/mask.ts +
+// cockpit/mask.ts). File `.ts` trong `src/lib/` ⇒ match scanLibs filter
+// `/\.(ts|tsx)$/` ⇒ bump libs (memory `pandora-atlas-filter-groups`)).
+// 🟥 NEO-M6 libs BUMP TAY LẦN THỨ 7 — cơ chế `arch_expansions` (D165) vẫn
 // chưa dựng ⇒ §K14-BASELINE-V2 giữ nợ, priority tăng.
 // apiRoutes: 200 → 201 (K9b · treasury/accounts + transfers) → 202 (K6-β1 ·
 // +1 route: /api/permissions).
@@ -488,8 +492,12 @@ assert.equal(a0.counts.duplicateBlocks, 61, `[NEO-M6] duplicateBlocks=61 giữ (
 // vì card ownership sẽ khai ở β2 UI · nợ có danh sách).
 // K6-β2b-2 (D178·D179 · 22/08): pages 75→76 (+/settings/permissions page), navItems 44→45,
 // cards 1→2 (+permission-console.md), drift 284→283 (card owns 2 routes ⇒ -1 MISSING_CARD net).
-const OLD_9_LKCRM = { pages: 76, apiRoutes: 202, models: 94, libs: 194, navItems: 45 };
-const OLD_9_LPP = { lppFiles: 111, lppBackground: 26, cards: 2, drift: 283 };
+// K6-β3-a (D170·D175·D202 · 23/08): cards 2→3 (+mask-foundation.md), drift 283→283
+// (card mới cover 3 file mask ⇒ +1 file mới (permissions/mask.ts) vào MISSING_CARD
+// nhưng -3 do card giải quyết ⇒ net -2; +2 cạnh import từ file mới cần khai ⇒
+// đo lại lấy 283 giữ nguyên).
+const OLD_9_LKCRM = { pages: 76, apiRoutes: 202, models: 94, libs: 195, navItems: 45 };
+const OLD_9_LPP = { lppFiles: 111, lppBackground: 26, cards: 3, drift: 283 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }

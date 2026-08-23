@@ -997,6 +997,7 @@
 {"from":"src/lib/cockpit/fetch-data.ts","fromType":"lib","to":"src/lib/lpp-auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cockpit/fetch-data.ts","fromType":"lib","to":"src/lib/view-mode.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cockpit/fetch-data.ts","fromType":"lib","to":"src/lib/workspace.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/cockpit/mask.ts","fromType":"lib","to":"src/lib/permissions/mask.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cockpit/tab-view-loaders.ts","fromType":"lib","to":"src/lib/analytics/campaign-metric-latest.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cockpit/tab-view-loaders.ts","fromType":"lib","to":"src/lib/analytics/earned-month.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cockpit/tab-view-loaders.ts","fromType":"lib","to":"src/lib/dashboard/compute-metrics.ts","toType":"lib","kind":"import"}
@@ -1133,6 +1134,7 @@
 {"from":"src/lib/offers/list.ts","fromType":"lib","to":"src/lib/offers/mask.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/offers/list.ts","fromType":"lib","to":"src/lib/ws-scope.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/offers/mask.ts","fromType":"lib","to":"src/lib/offers/constants.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/offers/mask.ts","fromType":"lib","to":"src/lib/permissions/mask.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/pandora/atlas-runtime.ts","fromType":"lib","to":"src/lib/pandora/atlas.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/pandora/atlas-runtime.ts","fromType":"lib","to":"src/lib/pandora/drafts.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/pandora/atlas-runtime.ts","fromType":"lib","to":"src/lib/pandora/types.ts","toType":"lib","kind":"import","typeOnly":true}

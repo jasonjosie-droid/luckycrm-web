@@ -26,6 +26,7 @@
 // Network tab. Test "rò suy diễn" đảm bảo payload STAFF thực sự không chứa
 // bất kỳ số nào có thể tái tạo doanh thu bằng phép toán trên các trường khác.
 
+import { maskFields } from '@/lib/permissions/mask';
 import type {
   CockpitCidRow,
   CockpitMoneyRow,
@@ -50,19 +51,9 @@ export const STAFF_MASKED_KEYS = [
 
 export type MemberMaskedKey = (typeof STAFF_MASKED_KEYS)[number];
 
-/**
- * Mask 1 hàng money. `moneyVisible=true` ⇒ trả nguyên. `false` ⇒ null các
- * khoá trong STAFF_MASKED_KEYS.
- *
- * Immutable — trả object mới, không mutate input (payload cache-able).
- */
+// §K6-β3-a · wrapper thin cho `maskFields` foundation (@/lib/permissions/mask).
 export function maskMoneyRow<T extends CockpitMoneyRow>(row: T, moneyVisible: boolean): T {
-  if (moneyVisible) return row;
-  const out = { ...row } as T;
-  for (const k of STAFF_MASKED_KEYS) {
-    (out as unknown as Record<string, unknown>)[k] = null;
-  }
-  return out;
+  return maskFields(row as unknown as Record<string, unknown>, STAFF_MASKED_KEYS, moneyVisible) as T;
 }
 
 export function maskProjectHeader(h: CockpitProjectHeader, moneyVisible: boolean): CockpitProjectHeader {
