@@ -995,6 +995,7 @@
 {"from":"src/lib/cockpit/fetch-data.ts","fromType":"lib","to":"src/lib/dashboard/query-timeout.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cockpit/fetch-data.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cockpit/fetch-data.ts","fromType":"lib","to":"src/lib/lpp-auth.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/cockpit/fetch-data.ts","fromType":"lib","to":"src/lib/permissions/server.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cockpit/fetch-data.ts","fromType":"lib","to":"src/lib/view-mode.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cockpit/fetch-data.ts","fromType":"lib","to":"src/lib/workspace.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cockpit/mask.ts","fromType":"lib","to":"src/lib/permissions/mask.ts","toType":"lib","kind":"import"}
@@ -1079,6 +1080,7 @@
 {"from":"src/lib/dashboard/fetch-data.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/dashboard/fetch-data.ts","fromType":"lib","to":"src/lib/lpp-auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/dashboard/fetch-data.ts","fromType":"lib","to":"src/lib/money-risk.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/dashboard/fetch-data.ts","fromType":"lib","to":"src/lib/permissions/server.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/dashboard/fetch-data.ts","fromType":"lib","to":"src/lib/view-mode.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/dashboard/fetch-data.ts","fromType":"lib","to":"src/lib/workspace.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/dashboard/query-timeout.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
@@ -1132,6 +1134,7 @@
 {"from":"src/lib/offers/list.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/offers/list.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/offers/list.ts","fromType":"lib","to":"src/lib/offers/mask.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/offers/list.ts","fromType":"lib","to":"src/lib/permissions/server.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/offers/list.ts","fromType":"lib","to":"src/lib/ws-scope.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/offers/mask.ts","fromType":"lib","to":"src/lib/offers/constants.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/offers/mask.ts","fromType":"lib","to":"src/lib/permissions/mask.ts","toType":"lib","kind":"import"}

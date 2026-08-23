@@ -11,7 +11,8 @@ invariants:
   - "VẾ 1 · helper `maskFields` tại `src/lib/permissions/mask.ts` — pure fn, immutable, type-safe generic (D170 · D175)"
   - "VẾ 2 · mọi `src/lib/**/mask.ts` là thin wrapper — CẤM chép loop `for (const k of KEYS/FIELDS) ... = null` (D202 · D203)"
   - "Field list thuộc miền — `STAFF_MASKED_OFFER_FIELDS` ở `offers/constants.ts`, `STAFF_MASKED_KEYS` ở `cockpit/mask.ts` (§5 NHÀ CHUNG)"
-  - "Helper KHÔNG đọc `hasPermission` — caller quyết `visible` (D170 · β3-b sẽ nối)"
+  - "Helper KHÔNG đọc `hasPermission` — caller quyết `visible` (D170 · β3-b đã nối)"
+  - "β3-b · 3 caller (offers/list.ts · dashboard/fetch-data.ts · cockpit/fetch-data.ts) tính `showMoney`/`moneyVisible` = `await hasPermission(session, 'commission')` CỬA 1 (D171 · wsId TỪ PHIÊN · CẤM hard-code role check cho biến money)"
 sealed: false
 related: [permission-console]
 ---
@@ -70,12 +71,20 @@ const masked = maskFields(row, MY_FIELDS, visible);
 
 ## Khối kế thừa hạ nguồn
 
-- **§K6-β3-b** — nối `hasPermission` ở CALLER: `const visible = await hasPermission(session, 'commission')` thay vì tham số client. Signature `maskFields(row, fields, visible)` GIỮ NGUYÊN.
-- **§K6-β3-c** — che số server-side ở các endpoint còn lại chưa mask (grep audit).
+- **§K6-β3-b · ĐÃ SHIP (23/08)** — 3 caller đọc `await hasPermission(session, 'commission')` CỬA 1 · D171 · wsId TỪ PHIÊN qua `getEffectiveRole`:
+  - `src/lib/offers/list.ts:150` — `showMoney` (thay `hasWsRole('LEADER')`)
+  - `src/lib/dashboard/fetch-data.ts:160` — `moneyVisible` (thay `role !== 'STAFF'`)
+  - `src/lib/cockpit/fetch-data.ts:131 · :683` — `moneyVisible` × 2 (buildContext + workspace summary path)
+  - Signature `maskFields`/`maskOfferForMember`/`maskMoneyRow` β3-a **GIỮ NGUYÊN 0 delta**.
+  - Wire cover cluster field mask HIỆN TẠI (14 field · commission-direct + commission-derivable · `STAFF_MASKED_OFFER_FIELDS` 4 + `STAFF_MASKED_KEYS` 10).
+- **§K6-β3-b-2 · CHỜ Jason chốt design** — 7 permKey Metrics còn lại (`totalPay·totalAds·totalBonus·expense·fund·payroll·perCid`) HIỆN chưa có field mask tương ứng. Nếu tick `totalAds` off → ẩn `totalAdsUsd` là hành vi mới, cần Jason chốt (STAFF có perm sẽ thấy? hay FOUNDER-only?).
+- **§K6-β3-c** — che số server-side ở các endpoint còn lại chưa gọi mask (grep audit).
 
 ## Test guard
 
-`tests/kt-k6b3a-mask-foundation.test.mjs` — 10 sàn:
+`tests/kt-k6b3a-mask-foundation.test.mjs` (β3-a foundation) + `tests/kt-k6b3b-mask-permission-wire.test.mjs` (β3-b caller wire) — cùng bộ D203 balanced-coverage.
+
+β3-a 10 sàn:
 - U-1/U-2 · VẾ 1 DƯƠNG (file + signature)
 - U-3/U-4/U-5 · VẾ 1 hành vi (mask · passthrough · immutable) qua `new Function()` runtime
 - U-6/U-7 · VẾ 2 DƯƠNG (2 consumer thin wrapper)

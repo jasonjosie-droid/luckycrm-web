@@ -26,6 +26,7 @@ import { unstable_cache } from 'next/cache';
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { prisma } from '../db';
 import { getEffectiveRole, type Session } from '../auth';
+import { hasPermission } from '../permissions/server';
 import { resolveActiveWorkspace } from '../workspace';
 import { getViewMode, type ViewMode } from '../view-mode';
 import { getSystemRootWorkspaceId } from '../lpp-auth';
@@ -123,9 +124,11 @@ async function buildContext(session: Session, opts: CockpitFetchOptions): Promis
 
   const { wsRole } = await getEffectiveRole(session);
   const role = coerceRole(wsRole);
-  // L-2b · STAFF = false → mask money. L-3 sẽ đổi predicate sang
-  // hasGrant(session, 'money.profit.view') — thay đúng 1 dòng ở đây.
-  const moneyVisible = role !== 'STAFF';
+  // §K6-β3-b · D170·D171 · CỬA 1 · wsId TỪ PHIÊN. Đọc Permission bảng cho
+  // permKey 'commission' (D044 Metrics · STAFF_MASKED_KEYS 10 field ở
+  // cockpit/mask.ts đều thuộc commission cluster). Thay hard-code
+  // `role !== 'STAFF'` ⇒ Mastermind revoke commission ⇒ mất mask ngay.
+  const moneyVisible = await hasPermission(session, 'commission');
   const viewMode = await getViewMode(session);
   const workspaceIds = await resolveWorkspaceIds(session, viewMode, activeWs);
   const accountsFilter = await visibleAccountsFilter(session);
@@ -675,7 +678,9 @@ async function buildSummaryScope(session: Session): Promise<{
   const activeWs = active?.id ?? null;
   const { wsRole } = await getEffectiveRole(session);
   const role = coerceRole(wsRole);
-  const moneyVisible = role !== 'STAFF';
+  // §K6-β3-b · D170·D171 · CỬA 1 · cùng permKey 'commission' như buildContext
+  // (đối xứng · workspace summary path).
+  const moneyVisible = await hasPermission(session, 'commission');
   const viewMode = await getViewMode(session);
   const workspaceIds = await resolveWorkspaceIds(session, viewMode, activeWs);
   const accountsFilter = await visibleAccountsFilter(session);

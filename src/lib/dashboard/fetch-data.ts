@@ -10,6 +10,7 @@ import { unstable_cache } from 'next/cache';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../db';
 import { getEffectiveRole, type Session } from '../auth';
+import { hasPermission } from '../permissions/server';
 import { resolveActiveWorkspace } from '../workspace';
 import { getViewMode, type ViewMode } from '../view-mode';
 import { getSystemRootWorkspaceId } from '../lpp-auth';
@@ -152,10 +153,11 @@ async function buildContext(
 
   const { wsRole } = await getEffectiveRole(session);
   const role = coerceRole(wsRole);
-  // L-2b · money-visibility predicate. STAFF hides revenue/profit at the
-  // data layer (page + API both consume this payload). L-3 will replace this
-  // with hasGrant(session,'money.profit.view') — single-line change here.
-  const moneyVisible = role !== 'STAFF';
+  // §K6-β3-b · D170·D171 · CỬA 1 · wsId TỪ PHIÊN. Đọc Permission bảng cho
+  // permKey 'commission' (D044 Metrics · cluster 10 field mask ở cockpit +
+  // 4 field ở offers đều thuộc commission). Thay hard-code `role !== 'STAFF'`
+  // ⇒ Mastermind revoke commission ⇒ mất mask ngay (β3-a foundation).
+  const moneyVisible = await hasPermission(session, 'commission');
   const viewMode = await getViewMode(session);
   const workspaceIds = await resolveWorkspaceIds(session, viewMode, activeWs);
 
