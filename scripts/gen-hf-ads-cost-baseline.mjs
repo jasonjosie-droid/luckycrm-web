@@ -85,8 +85,12 @@ if (isDirect) {
   const hits = scanRenderSites();
   const out = join(ROOT, 'tests', 'fixtures', 'hf-ads-cost-renders.baseline.json');
   mkdirSync(dirname(out), { recursive: true });
+  // 🟥 HF-ATLAS bài học (project_kt_hf_atlas_shipped · 20/08): strip
+  // `generatedAt`/`gitSha` khỏi artifact SINH RA — mỗi lần regen sinh diff
+  // timestamp dù content không đổi. Guard so tập `hits` nên không vỡ; nhưng
+  // ai chạy để CO baseline sẽ kéo dòng rác. RULE-5 cấm backlog — đóng ở
+  // gốc (generator), không để lại.
   writeFileSync(out, JSON.stringify({
-    generatedAt: new Date().toISOString(),
     fields: [...HF1_FIELDS],
     count: hits.length,
     hits,
