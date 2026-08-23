@@ -7,10 +7,11 @@
 //   D81: dùng thẳng cột netCostUsd, CẤM tự cộng 4 vế (RULE-3 · bản-thứ-hai).
 //
 // Bất biến 5 nhóm:
-//   (a) formulas.mjs: `totalAds` gọi thẳng `netCost` (1 THÂN · RULE-3). CẤM 2
-//       thân riêng — kiểm bằng cách yêu cầu thân `totalAds` chứa `netCost(`
-//       và KHÔNG chứa spendTotalUsd/otherCostUsd trực tiếp.
-//   (b) fetch-data.ts:~958: `totalAdsUsd` dùng netCostUsd (D81 · dùng cột
+//   (a) formulas.mjs · HF-1 (D210 · 23/08): alias `totalAds()` đã XOÁ. Bất
+//       biến RULE-3 một-thân giữ nguyên nhưng NEO ĐỔI: `deriveMetrics` output
+//       key `netCostOfferUsd` gọi thẳng `netCost(money)` — KHÔNG chép thân
+//       (không tham chiếu spendTotalUsd/otherCostUsd trực tiếp trong assignment).
+//   (b) fetch-data.ts:~988: `netCostWorkspaceUsd` dùng netCostUsd (D81 · dùng cột
 //       Google-đã-cho-sẵn) HOẶC chứa adjustment+fees. CẤM dạng chỉ
 //       `spend + otherCost` (CANON v1 cũ).
 //   (c) BillingSnapshot có `netCostUsd`; sync-upsert.ts ghi cột đó ở
@@ -63,62 +64,84 @@ const schemaCode   = readFileSync(SCHEMA_PATH, 'utf8'); // prisma comments = sep
 const syncCode     = stripComments(readFileSync(SYNC_PATH, 'utf8'));
 const periodCode   = stripComments(readFileSync(PERIOD_PATH, 'utf8'));
 
-// ─── (a) formulas.mjs · totalAds ≡ netCost · 1 THÂN ─────────────────────────
-console.log('\n▪ (a) formulas.mjs · totalAds gọi thẳng netCost · RULE-3 (1 thân)');
+// ─── (a) formulas.mjs · netCostOfferUsd ≡ netCost · 1 THÂN (HF-1 · D210) ────
+console.log('\n▪ (a) formulas.mjs · deriveMetrics netCostOfferUsd gọi thẳng netCost · RULE-3 (1 thân)');
 
-// Bắt block function totalAds — { ... } đầu tiên sau `export function totalAds(...)`.
-// Neo phần đầu ký hiệu function (không nested brace bên trong đơn giản đủ dùng ở đây).
-const totalAdsMatch = formulasCode.match(/export\s+function\s+totalAds\s*\([^)]*\)\s*\{([^}]*)\}/);
+// HF-1 (D210 · 23/08): alias `totalAds()` XOÁ. Bất biến "Total Ads ≡ NetCost"
+// giờ neo vào output key `netCostOfferUsd` của `deriveMetrics` — nó phải gọi
+// THẲNG `netCost(money)`, không chép thân, không đi vòng qua alias thứ hai.
+// ÂM: assignment KHÔNG được chứa spendTotalUsd/otherCostUsd trực tiếp.
+// GUARD LANDMINE D210: assert alias `totalAds` KHÔNG xuất hiện dưới bất kỳ
+// dạng nào (không có `export function totalAds`, không có `totalAds(m|money)`
+// trong deriveMetrics) — chống hồi sinh alias thứ hai (LUẬT MẸ).
 assert(
-  totalAdsMatch !== null,
-  '(a1) formulas.mjs · tìm thấy block function totalAds',
+  !/export\s+function\s+totalAds\s*\(/.test(formulasCode),
+  '(a0) formulas.mjs · alias `totalAds` XOÁ (D210 landmine · không có export)',
 );
-const totalAdsBody = totalAdsMatch ? totalAdsMatch[1] : '';
+
+// Bắt block function deriveMetrics — { ... } (dùng greedy vì thân dài nhưng
+// đóng bằng `}\n` đầu tiên ở indent 0 · match tới `};`).
+const deriveMatch = formulasCode.match(/export\s+function\s+deriveMetrics\s*\([^)]*\)\s*\{([\s\S]*?)\n\}/);
 assert(
-  /\bnetCost\s*\(/.test(totalAdsBody),
-  '(a2) totalAds body GỌI netCost(...) — hợp nhất 1 thân (D31)',
+  deriveMatch !== null,
+  '(a1) formulas.mjs · tìm thấy block function deriveMetrics',
+);
+const deriveBody = deriveMatch ? deriveMatch[1] : '';
+// Tìm dòng gán `netCostOfferUsd: <expr>` bên trong deriveMetrics
+const netCostOfferAssign = deriveBody.match(/netCostOfferUsd\s*:\s*([^,\n]+)/);
+assert(
+  netCostOfferAssign !== null,
+  '(a2) deriveMetrics · tìm thấy assignment `netCostOfferUsd: …`',
+);
+const assignExpr = netCostOfferAssign ? netCostOfferAssign[1] : '';
+assert(
+  /\bnetCost\s*\(/.test(assignExpr),
+  '(a3) `netCostOfferUsd` GỌI netCost(...) — hợp nhất 1 thân (D31 · RULE-3)',
 );
 assert(
-  !/\bspendTotalUsd\b/.test(totalAdsBody) && !/\botherCostUsd\b/.test(totalAdsBody),
-  '(a3) totalAds body KHÔNG tham chiếu spendTotalUsd/otherCostUsd trực tiếp (chống chép thân · RULE-3)',
+  !/\bspendTotalUsd\b/.test(assignExpr) && !/\botherCostUsd\b/.test(assignExpr),
+  '(a4) `netCostOfferUsd` KHÔNG tham chiếu spendTotalUsd/otherCostUsd trực tiếp (chống chép thân · RULE-3)',
 );
 
 // netCost giữ 4 vế đủ · CANON §2 bất biến (không đổi ở K8a nhưng ghim để mutation
 // "gỡ 1 vế" bị bắt).
 const netCostMatch = formulasCode.match(/export\s+function\s+netCost\s*\([^)]*\)\s*\{([^}]*)\}/);
-assert(netCostMatch !== null, '(a4) formulas.mjs · tìm thấy block function netCost');
+assert(netCostMatch !== null, '(a5) formulas.mjs · tìm thấy block function netCost');
 const netCostBody = netCostMatch ? netCostMatch[1] : '';
 for (const field of ['spendTotalUsd', 'otherCostUsd', 'adjustmentTotalUsd', 'feesTotalUsd']) {
   assert(
     new RegExp(`\\b${field}\\b`).test(netCostBody),
-    `(a5) netCost body chứa ${field} — 4 vế đủ (CANON §2)`,
+    `(a6) netCost body chứa ${field} — 4 vế đủ (CANON §2)`,
   );
 }
 
-// ─── (b) fetch-data.ts · totalAdsUsd D81 (netCostUsd) ────────────────────────
-console.log('\n▪ (b) fetch-data.ts · totalAdsUsd dùng netCostUsd (D81) · CẤM dạng chỉ spend+otherCost');
+// ─── (b) fetch-data.ts · netCostWorkspaceUsd D81 (netCostUsd) ───────────────
+// HF-1 (D208 · 23/08) · rename local var totalAdsUsd → netCostWorkspaceUsd
+// (v2 per-workspace grain). BẤT BIẾN D031/D081 GIỮ NGUYÊN: biểu thức RHS phải
+// dùng netCostUsd (cột lưu), CẤM tự cộng 4 vế lại (RULE-3 · D210).
+console.log('\n▪ (b) fetch-data.ts · netCostWorkspaceUsd dùng netCostUsd (D81) · CẤM dạng chỉ spend+otherCost');
 
-// Bắt block giá trị đầu tiên của `totalAdsUsd`.
-const totalAdsUsdExpr = fetchCode.match(/const\s+totalAdsUsd\s*=\s*([^;]+);/);
+// Bắt block giá trị đầu tiên của `netCostWorkspaceUsd`.
+const netCostWorkspaceUsdExpr = fetchCode.match(/const\s+netCostWorkspaceUsd\s*=\s*([^;]+);/);
 assert(
-  totalAdsUsdExpr !== null,
-  '(b1) fetch-data.ts · tìm thấy khai báo `const totalAdsUsd = …;`',
+  netCostWorkspaceUsdExpr !== null,
+  '(b1) fetch-data.ts · tìm thấy khai báo `const netCostWorkspaceUsd = …;` (rename D208)',
 );
-const expr = totalAdsUsdExpr ? totalAdsUsdExpr[1] : '';
+const expr = netCostWorkspaceUsdExpr ? netCostWorkspaceUsdExpr[1] : '';
 // D31 chấp nhận: (i) dùng netCostUsd HOẶC (ii) chứa cả adjustment + fees.
 const usesNetCost   = /\bnetCostUsd\b/.test(expr);
 const hasAdjAndFees = /\badjustmentTotalUsd\b/.test(expr)
                     && /\b(feesTotalUsd|feeAmountUsd|taxAmountUsd)\b/.test(expr);
 assert(
   usesNetCost || hasAdjAndFees,
-  '(b2) totalAdsUsd chứa netCostUsd HOẶC (adjustment + fees) — D31',
+  '(b2) netCostWorkspaceUsd chứa netCostUsd HOẶC (adjustment + fees) — D31 (Total Ads ≡ NetCost)',
 );
 // ÂM: cấm biểu thức đúng dạng `sumUsdBucket(…,'spendTotalUsd') + sumUsdBucket(…,'otherCostUsd')`
 // (CANON v1 cũ · Jason 06/08). Cho phép biểu thức mới nào cũng được miễn thoả (b2).
 const legacyExactPattern = /sumUsdBucket\(\s*accounts\s*,\s*'spendTotalUsd'\s*\)\s*\+\s*sumUsdBucket\(\s*accounts\s*,\s*'otherCostUsd'\s*\)/;
 assert(
   !legacyExactPattern.test(expr),
-  '(b3) totalAdsUsd KHÔNG còn dạng legacy CANON v1 (spend+otherCost bucket cộng nhau)',
+  '(b3) netCostWorkspaceUsd KHÔNG còn dạng legacy CANON v1 (spend+otherCost bucket cộng nhau)',
 );
 
 // ─── (c) BillingSnapshot có netCostUsd · sync-upsert ghi ─────────────────────

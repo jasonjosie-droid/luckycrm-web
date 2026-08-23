@@ -475,10 +475,6 @@
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
     {
-      "id": "symbol:computeBudgetTerms",
-      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
-    },
-    {
       "id": "symbol:computeCashPnl",
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },

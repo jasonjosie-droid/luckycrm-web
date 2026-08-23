@@ -11,11 +11,11 @@ import { fmtUsd, fmtPctSigned } from '../format';
 import { Icon } from '@/components/shell/icons';
 
 export default function SubTileW2({
-  totalAdsUsd,
+  netCostWorkspaceUsd,
   delta30dPct,
   activeCid,
 }: {
-  totalAdsUsd: number;
+  netCostWorkspaceUsd: number;
   delta30dPct: number | null;
   activeCid: number;
 }) {
@@ -28,7 +28,7 @@ export default function SubTileW2({
       <div className="text-[11px] uppercase tracking-wide text-secondary flex items-center gap-1.5">
         <Icon name="attach_money" size={12} /> Total Ads
       </div>
-      <div className="text-[22px] font-semibold text-primary tabular-nums">{fmtUsd(totalAdsUsd)}</div>
+      <div className="text-[22px] font-semibold text-primary tabular-nums">{fmtUsd(netCostWorkspaceUsd)}</div>
       <div className={`text-[11px] ${deltaClass}`}>
         {delta30dPct == null ? '—' : fmtPctSigned(delta30dPct)} vs kỳ trước · {activeCid} CID active
       </div>

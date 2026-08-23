@@ -18,9 +18,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// HF-1 (D210 · 23/08): alias `totalAds` đã XOÁ khỏi formulas.mjs. Consumer
+// gọi thẳng `netCost(money)`; output key ở `deriveMetrics` là `netCostOfferUsd`.
 import {
   netCost,
-  totalAds,
   totalPay,
   unpaid,
   epc,
@@ -61,12 +62,18 @@ const maskSrc = readFileSync(join(SRC, 'lib', 'cockpit', 'mask.ts'), 'utf8');
 const cockpitFetchSrc = readFileSync(join(SRC, 'lib', 'cockpit', 'fetch-data.ts'), 'utf8');
 const dashFetchSrc = readFileSync(join(SRC, 'lib', 'dashboard', 'fetch-data.ts'), 'utf8');
 
-// (0-a) formulas.mjs phải export đủ 11 hàm canonical.
+// (0-a) formulas.mjs phải export đủ 10 hàm canonical (HF-1 D210: alias
+// `totalAds` XOÁ · deriveMetrics gọi thẳng netCost).
 const mustExport = [
-  'netCost', 'totalAds', 'totalPay', 'unpaid',
+  'netCost', 'totalPay', 'unpaid',
   'epc', 'marginPerClickAccrual', 'marginPerClickCash',
   'roiAccrual', 'roiCash', 'accrualPL', 'cashPL', 'deriveMetrics',
 ];
+// HF-1 D210 guard landmine · alias `totalAds` KHÔNG được hồi sinh.
+assert(
+  !/export\s+function\s+totalAds\s*\(/.test(formulasSrc),
+  '(0-a2) formulas.mjs · alias `totalAds` XOÁ (D210 landmine)',
+);
 for (const name of mustExport) {
   const re = new RegExp(`export\\s+function\\s+${name}\\b`);
   assert(re.test(formulasSrc), `formulas.mjs export function ${name}`);
@@ -97,7 +104,8 @@ for (const k of requiredMaskKeys) {
 // Sau vòng SỬA 11/08 thêm cả feesTotalUsd + adjustmentTotalUsd để bảo vệ khỏi
 // tái phát ca "TÔI đưa nhầm 2 cấu phần chi phí vào mask ở vòng trước".
 const forbiddenInMask = [
-  'totalAdsUsd', 'totalPayUsd', 'netCostUsd',
+  // HF-1 D208 · rename totalAdsUsd → netCostOfferUsd (grain per-offer).
+  'netCostOfferUsd', 'totalPayUsd', 'netCostUsd',
   'feesTotalUsd', 'adjustmentTotalUsd',
   'clicks', 'impressions',
 ];
@@ -177,12 +185,13 @@ if (detailRefMatch) {
     '(0-f) DETAIL_REF KHÔNG có `roi1(<tử>, payForRef)` (chéo hệ · C1 fix)');
   assert(!/pnlUsd\s*:\s*\w+\s*-\s*payForRef/.test(block),
     '(0-f) DETAIL_REF KHÔNG có `pnlUsd: <tử> - payForRef` (chéo hệ · C1 fix)');
-  // Positive · roi1/pnl dùng r.totalAdsUsd (accrual, mẫu). Tử phải là commAccrual
-  // — biến accrual sau vòng SỬA R (11/08). Bất biến neo tên biến accrual chính xác.
-  assert(/roi1\s*\(\s*commAccrual\s*,\s*r\.totalAdsUsd\s*\)/.test(block),
-    '(0-f) DETAIL_REF có `roi1(commAccrual, r.totalAdsUsd)` (hệ dồn tích · CANON §5)');
-  assert(/pnlUsd\s*:\s*commAccrual\s*-\s*r\.totalAdsUsd/.test(block),
-    '(0-f) DETAIL_REF có `pnlUsd: commAccrual - r.totalAdsUsd` (hệ dồn tích)');
+  // Positive · roi1/pnl dùng γ accrual làm mẫu. HF-1 D208 (23/08): rename
+  // r.totalAdsUsd → r.adsSpendAccrualUsd, gán vào alias local `gammaAds` để
+  // roi1(commAccrual, gammaAds) rõ tên. Tử vẫn commAccrual (accrual).
+  assert(/roi1\s*\(\s*commAccrual\s*,\s*(?:gammaAds|r\.adsSpendAccrualUsd)\s*\)/.test(block),
+    '(0-f) DETAIL_REF có `roi1(commAccrual, γ)` với γ = gammaAds|r.adsSpendAccrualUsd (hệ dồn tích · CANON §5)');
+  assert(/pnlUsd\s*:\s*commAccrual\s*-\s*(?:gammaAds|r\.adsSpendAccrualUsd)/.test(block),
+    '(0-f) DETAIL_REF có `pnlUsd: commAccrual - γ` (hệ dồn tích)');
 }
 
 // ─── (0-i) C1-đối-xứng · nhánh AGGREGATE_DOMAIN cũng phải giữ hệ dồn tích ─
@@ -203,11 +212,12 @@ if (aggMatch) {
     '(0-i) AGGREGATE_DOMAIN KHÔNG có `roi1(<tử>, pay)` (chéo hệ · C1 đối xứng)');
   assert(!/pnlUsd\s*:\s*[\w.]+\s*-\s*pay\b/.test(block),
     '(0-i) AGGREGATE_DOMAIN KHÔNG có `pnlUsd: <tử> - pay` (chéo hệ · C1 đối xứng)');
-  // Positive · dùng d.ads (accrual, mẫu). Tử là d.commAccrual (accrual sau R11).
-  assert(/roi1\s*\(\s*d\.commAccrual\s*,\s*d\.ads\s*\)/.test(block),
-    '(0-i) AGGREGATE_DOMAIN có `roi1(d.commAccrual, d.ads)` (hệ dồn tích · CANON §5)');
-  assert(/pnlUsd\s*:\s*d\.commAccrual\s*-\s*d\.ads/.test(block),
-    '(0-i) AGGREGATE_DOMAIN có `pnlUsd: d.commAccrual - d.ads` (hệ dồn tích)');
+  // Positive · dùng d.adsSpendAccrualUsd (accrual, mẫu · HF-1 D208 rename từ d.ads).
+  // Tử là d.commAccrual (accrual sau R11).
+  assert(/roi1\s*\(\s*d\.commAccrual\s*,\s*d\.adsSpendAccrualUsd\s*\)/.test(block),
+    '(0-i) AGGREGATE_DOMAIN có `roi1(d.commAccrual, d.adsSpendAccrualUsd)` (hệ dồn tích · CANON §5)');
+  assert(/pnlUsd\s*:\s*d\.commAccrual\s*-\s*d\.adsSpendAccrualUsd/.test(block),
+    '(0-i) AGGREGATE_DOMAIN có `pnlUsd: d.commAccrual - d.adsSpendAccrualUsd` (hệ dồn tích)');
 }
 
 // ─── (0-g) C3(a) · payAccounts chạm trần take → console.warn (không im lặng) ─
@@ -255,7 +265,8 @@ console.log('\n▪ §1 · công thức đối chiếu 2 dump thật (BILLING_CAN
   // K8a · D31 (Jason chốt 14/08 · L19) — Total Ads ≡ NetCost. Hợp nhất 1 số,
   // 1 nguồn (Google billing details). Fees + adjustment bỏ khỏi bề mặt nhưng
   // vẫn trong phép cộng ⇒ Total Ads = 496,717 (không còn 459,680.65 spend+other).
-  close(totalAds(money), 496_717.00, 0.01, '§1.VND Total Ads ≡ NetCost (D31) = 496,717');
+  // HF-1 D210: gọi thẳng netCost (alias `totalAds` đã xoá).
+  close(netCost(money), 496_717.00, 0.01, '§1.VND Total Ads ≡ NetCost (D31 · HF-1 D210) = 496,717');
   close(totalPay(money), 500_000, 0.01, '§1.VND Total Pay = |paymentsTotal| (đã dương)');
   eq(unpaid(money), 0, '§1.VND Nợ chưa trả = 0 (còn dư)');
 }
@@ -373,9 +384,11 @@ function maskMoneyRowMirror(row, moneyVisible) {
 }
 
 // (2-a) LEADER (moneyVisible=true) → nguyên payload
+// HF-1 D208: fixture field rename totalAdsUsd → netCostOfferUsd (grain per-offer).
+// Nhãn UI vẫn "Total Ads" (GLOSSARY §1 v2).
 {
   const row = {
-    totalAdsUsd: 100, totalPayUsd: 60, netCostUsd: 120, clicks: 200, impressions: 5000,
+    netCostOfferUsd: 100, totalPayUsd: 60, netCostUsd: 120, clicks: 200, impressions: 5000,
     ctr: 4.0, cpcAdsUsd: 0.5, cpcPayUsd: 0.3,
     commAccrualUsd: 300, commCashUsd: 150, epcUsd: 1.5,
     marginPerClickAccrualUsd: 1.0, marginPerClickCashUsd: 0.45,
@@ -385,13 +398,13 @@ function maskMoneyRowMirror(row, moneyVisible) {
   const out = maskMoneyRowMirror(row, true);
   eq(out.commAccrualUsd, 300, '§2.LEADER commAccrual giữ 300 (moneyVisible=true)');
   eq(out.epcUsd, 1.5, '§2.LEADER EPC giữ 1.5');
-  eq(out.totalAdsUsd, 100, '§2.LEADER totalAds giữ 100');
+  eq(out.netCostOfferUsd, 100, '§2.LEADER netCostOfferUsd (nhãn Total Ads) giữ 100');
 }
 
 // (2-b) STAFF (moneyVisible=false) → null cả nhóm suy diễn, giữ chi phí
 {
   const row = {
-    totalAdsUsd: 100, totalPayUsd: 60, netCostUsd: 120, clicks: 200, impressions: 5000,
+    netCostOfferUsd: 100, totalPayUsd: 60, netCostUsd: 120, clicks: 200, impressions: 5000,
     ctr: 4.0, cpcAdsUsd: 0.5, cpcPayUsd: 0.3,
     commAccrualUsd: 300, commCashUsd: 150, epcUsd: 1.5,
     marginPerClickAccrualUsd: 1.0, marginPerClickCashUsd: 0.45,
@@ -410,7 +423,7 @@ function maskMoneyRowMirror(row, moneyVisible) {
   eq(out.cashPLUsd, null, '§2.STAFF cash P&L = null');
   eq(out.unpaidUsd, null, '§2.STAFF nợ = null');
   // Chi phí giữ nguyên (STAFF được xem)
-  eq(out.totalAdsUsd, 100, '§2.STAFF Total Ads giữ 100 (chi phí — mọi vai trò xem)');
+  eq(out.netCostOfferUsd, 100, '§2.STAFF Total Ads (netCostOfferUsd) giữ 100 (chi phí — mọi vai trò xem)');
   eq(out.totalPayUsd, 60, '§2.STAFF Total Pay giữ 60');
   eq(out.netCostUsd, 120, '§2.STAFF netCost giữ 120');
   eq(out.clicks, 200, '§2.STAFF clicks giữ 200');
@@ -436,15 +449,15 @@ console.log('\n▪ §3 · rò suy diễn · brute-force mọi phép ±×÷ trên
     feesTotalUsd: 0, paymentsTotalUsd: 400, unpaidUsd: 0,
   };
   const ops = { clicks: 200, impressions: 5000 };
-  // Server tính rồi mask
+  // Server tính rồi mask. HF-1 D210: gọi thẳng netCost (alias xoá).
   const visible = {
-    totalAdsUsd: totalAds(money),                    // 800
+    netCostOfferUsd: netCost(money),                  // 800 (HF-1 D208 · nhãn UI "Total Ads")
     totalPayUsd: totalPay(money),                    // 400
     netCostUsd: netCost(money),                       // 800
     clicks: ops.clicks,                                // 200
     impressions: ops.impressions,                      // 5000
     ctr: (ops.clicks / ops.impressions) * 100,        // 4.0
-    cpcAdsUsd: totalAds(money) / ops.clicks,          // 4.0
+    cpcAdsUsd: netCost(money) / ops.clicks,           // 4.0 (HF-1 D210)
     cpcPayUsd: totalPay(money) / ops.clicks,          // 2.0
   };
   const fields = Object.keys(visible);

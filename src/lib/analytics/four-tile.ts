@@ -15,13 +15,16 @@ export type CashPnlInput = {
 
 export type AccrualPnlInput = {
   commissionUsd: number;
-  totalAdsUsd: number;      // accrual pay = GoogleAdsAccount.spendTotalUsd diff
+  // D208 · HF-1 (23/08) · v2 accrual grain. Comment CŨ sai: nói spendTotalUsd
+  // diff — thực tế caller (period-diff.ts d31Active) truyền netCost diff
+  // per-period (K8a D31). Sửa cả tên + comment.
+  netCostAccrualUsd: number; // netCost diff per-period (period-diff.ts K8a D31 branch)
   taxFeeUsd: number;
   opCostUsd: number;
 };
 
 export type ThresholdAdvantageInput = {
-  totalAdsUsd: number;
+  netCostAccrualUsd: number;
   totalPayUsd: number;
 };
 
@@ -65,25 +68,26 @@ export function computeCashPnl(input: CashPnlInput): number {
  *
  * ```
  * accrual_pnl_usd = commission_usd_period
- *                 - totalAds_usd_period  (GoogleAdsAccount.spendTotalUsd diff)
+ *                 - netCostAccrual_usd_period  (netCost diff per-period · K8a D31)
  *                 - taxFee_usd_period
  *                 - opCost_usd_period
  * ```
+ * D208 · HF-1: param rename → netCostAccrualUsd (grain per-period).
  */
 export function computeAccrualPnl(input: AccrualPnlInput): number {
-  return input.commissionUsd - input.totalAdsUsd - input.taxFeeUsd - input.opCostUsd;
+  return input.commissionUsd - input.netCostAccrualUsd - input.taxFeeUsd - input.opCostUsd;
 }
 
 /**
  * Threshold Advantage (verbatim from PLAN §6.B.2 · D21 · FIX-F7).
  *
  * ```
- * threshold_advantage_usd = totalAds_usd_period - totalPay_usd_period
+ * threshold_advantage_usd = netCostAccrual_usd_period - totalPay_usd_period
  * warning = threshold_advantage_usd > 0.80 × totalPay_usd_period
  * ```
  */
 export function computeThresholdAdvantage(input: ThresholdAdvantageInput): ThresholdAdvantageResult {
-  const advantageUsd = input.totalAdsUsd - input.totalPayUsd;
+  const advantageUsd = input.netCostAccrualUsd - input.totalPayUsd;
   const warning = input.totalPayUsd > 0 && advantageUsd > 0.80 * input.totalPayUsd;
   return { advantageUsd, warning };
 }

@@ -162,7 +162,7 @@ function SummaryStrip({
 }: {
   summary: {
     moneyVisible: boolean;
-    totalAdsUsd: number;
+    netCostWorkspaceUsd: number;
     totalPayUsd: number;
     commAccrualUsd: number;
     unresolvedCids: string[];
@@ -178,7 +178,7 @@ function SummaryStrip({
           <div>
             <div className="text-xs text-secondary uppercase tracking-wide">Total Ads (USD)</div>
             <div className="text-lg font-semibold tabular-nums text-primary">
-              {fmtMoney(summary.totalAdsUsd, 'USD')}
+              {fmtMoney(summary.netCostWorkspaceUsd, 'USD')}
             </div>
           </div>
           {summary.moneyVisible ? (

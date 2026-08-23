@@ -22,10 +22,12 @@
 //   (b) rollup.ts có `commissionUsdAccrual += <expr chứa commissionRowUsdPending>`
 //       (accrual bucket · RECEIVED+APPROVED+PENDING).
 //   (c) 🟥 CHỐNG CHÉO HỆ ở fetch-data.ts queryTopProjects (cả 2 nhánh):
-//       DETAIL_REF · `roi1: roi1(<X>, r.totalAdsUsd)` với <X> phải chứa "Accrual"
-//       DETAIL_REF · `pnlUsd: <X> - r.totalAdsUsd`   với <X> phải chứa "Accrual"
-//       AGGREGATE_DOMAIN · `roi1: roi1(<X>, d.ads)`  với <X> phải chứa "Accrual"
-//       AGGREGATE_DOMAIN · `pnlUsd: <X> - d.ads`     với <X> phải chứa "Accrual"
+//       DETAIL_REF · `roi1: roi1(<X>, gammaAds)` với <X> phải chứa "Accrual"
+//       DETAIL_REF · `pnlUsd: <X> - gammaAds`   với <X> phải chứa "Accrual"
+//       AGGREGATE_DOMAIN · `roi1: roi1(<X>, d.adsSpendAccrualUsd)`  với <X> phải chứa "Accrual"
+//       AGGREGATE_DOMAIN · `pnlUsd: <X> - d.adsSpendAccrualUsd`     với <X> phải chứa "Accrual"
+// HF-1 D208 (23/08) · γ mẫu số rename: r.totalAdsUsd → alias local gammaAds
+// (đọc từ r.adsSpendAccrualUsd) · d.ads → d.adsSpendAccrualUsd.
 //       Đột biến bắt buộc: đổi <X> từ commAccrual → r.commissionUsd (cash) giữ
 //       nguyên mẫu. Guard PHẢI kêu — nếu im ⇒ chưa đạt vì đó chính là lỗi khối R.
 //   (d) rollup.ts KHÔNG khai lại hàm quy đổi USD — luật [[second-copy-always-drifts]].
@@ -155,38 +157,39 @@ const topProjectsFn = extractFunctionBlock(fetchSrc, 'async function queryTopPro
 assert(!!topProjectsFn, 'tìm được block async function queryTopProjects (…)');
 
 if (topProjectsFn) {
-  // DETAIL_REF (mẫu = `r.totalAdsUsd`)
-  // roi1: roi1(<TỬ>, r.totalAdsUsd)  → TỬ phải chứa "Accrual"
-  const detailRoi1Re = /roi1\s*:\s*roi1\s*\(\s*([^,]+?)\s*,\s*r\.totalAdsUsd\s*\)/;
+  // DETAIL_REF (mẫu = γ accrual · HF-1 D208: alias local `gammaAds` đọc từ
+  // r.adsSpendAccrualUsd, giữ bất biến cùng-hệ)
+  // roi1: roi1(<TỬ>, gammaAds|r.adsSpendAccrualUsd)  → TỬ phải chứa "Accrual"
+  const detailRoi1Re = /roi1\s*:\s*roi1\s*\(\s*([^,]+?)\s*,\s*(?:gammaAds|r\.adsSpendAccrualUsd)\s*\)/;
   const detailRoi1 = detailRoi1Re.exec(topProjectsFn);
-  assert(!!detailRoi1, 'DETAIL_REF map có dòng `roi1: roi1(<TỬ>, r.totalAdsUsd)`');
+  assert(!!detailRoi1, 'DETAIL_REF map có dòng `roi1: roi1(<TỬ>, γ)` — γ = gammaAds|r.adsSpendAccrualUsd');
   if (detailRoi1) {
     const tuSo = detailRoi1[1];
     assert(/Accrual/i.test(tuSo),
       `DETAIL_REF roi1 tử số chứa "Accrual" (thực: "${tuSo}") — CHỐNG CHÉO HỆ`);
   }
-  // pnlUsd: <TỬ> - r.totalAdsUsd  → TỬ phải chứa "Accrual"
-  const detailPnlRe = /pnlUsd\s*:\s*([^,\n]+?)\s*-\s*r\.totalAdsUsd\b/;
+  // pnlUsd: <TỬ> - γ  → TỬ phải chứa "Accrual"
+  const detailPnlRe = /pnlUsd\s*:\s*([^,\n]+?)\s*-\s*(?:gammaAds|r\.adsSpendAccrualUsd)\b/;
   const detailPnl = detailPnlRe.exec(topProjectsFn);
-  assert(!!detailPnl, 'DETAIL_REF map có dòng `pnlUsd: <TỬ> - r.totalAdsUsd`');
+  assert(!!detailPnl, 'DETAIL_REF map có dòng `pnlUsd: <TỬ> - γ`');
   if (detailPnl) {
     const tuSo = detailPnl[1];
     assert(/Accrual/i.test(tuSo),
       `DETAIL_REF pnlUsd tử số chứa "Accrual" (thực: "${tuSo}") — CHỐNG CHÉO HỆ`);
   }
 
-  // AGGREGATE_DOMAIN (mẫu = `d.ads`)
-  const aggRoi1Re = /roi1\s*:\s*roi1\s*\(\s*([^,]+?)\s*,\s*d\.ads\s*\)/;
+  // AGGREGATE_DOMAIN (mẫu = γ · d.adsSpendAccrualUsd sau HF-1 D208)
+  const aggRoi1Re = /roi1\s*:\s*roi1\s*\(\s*([^,]+?)\s*,\s*d\.adsSpendAccrualUsd\s*\)/;
   const aggRoi1 = aggRoi1Re.exec(topProjectsFn);
-  assert(!!aggRoi1, 'AGGREGATE_DOMAIN map có dòng `roi1: roi1(<TỬ>, d.ads)`');
+  assert(!!aggRoi1, 'AGGREGATE_DOMAIN map có dòng `roi1: roi1(<TỬ>, d.adsSpendAccrualUsd)`');
   if (aggRoi1) {
     const tuSo = aggRoi1[1];
     assert(/Accrual/i.test(tuSo),
       `AGGREGATE_DOMAIN roi1 tử số chứa "Accrual" (thực: "${tuSo}") — CHỐNG CHÉO HỆ`);
   }
-  const aggPnlRe = /pnlUsd\s*:\s*([^,\n]+?)\s*-\s*d\.ads\b/;
+  const aggPnlRe = /pnlUsd\s*:\s*([^,\n]+?)\s*-\s*d\.adsSpendAccrualUsd\b/;
   const aggPnl = aggPnlRe.exec(topProjectsFn);
-  assert(!!aggPnl, 'AGGREGATE_DOMAIN map có dòng `pnlUsd: <TỬ> - d.ads`');
+  assert(!!aggPnl, 'AGGREGATE_DOMAIN map có dòng `pnlUsd: <TỬ> - d.adsSpendAccrualUsd`');
   if (aggPnl) {
     const tuSo = aggPnl[1];
     assert(/Accrual/i.test(tuSo),

@@ -65,7 +65,10 @@ export type PeriodDiffAccount = {
 
 export type PeriodDiffResult = {
   totalPayUsd: number;
-  totalAdsUsd: number;
+  // D208 · HF-1 (23/08) · grain per-period (netCost diff giữa curr và prev
+  // baseline snapshot). Nhãn UI vẫn "Total Ads" (GLOSSARY §1 v2) — tên biến
+  // code phân biệt grain.
+  netCostAccrualUsd: number;
 };
 
 /**
@@ -97,7 +100,7 @@ export function sumPeriodDiff(rows: readonly PeriodDiffAccount[]): PeriodDiffRes
     if (Number.isFinite(payDiff) && payDiff > 0) totalPay += payDiff;
     if (Number.isFinite(adsDiff) && adsDiff > 0) totalAds += adsDiff;
   }
-  return { totalPayUsd: totalPay, totalAdsUsd: totalAds };
+  return { totalPayUsd: totalPay, netCostAccrualUsd: totalAds };
 }
 
 /**

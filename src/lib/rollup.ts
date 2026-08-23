@@ -159,7 +159,7 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
         //   commissionRowUsdReceived → commissionUsd (cash · RECEIVED-only)
         //   commissionRowUsdPending  → commissionUsdAccrual (accrual · RECEIVED+APPROVED+PENDING)
         // Vòng đầu (405bf9f) chỉ gọi Received; comment cũ viện dẫn "W11 chia cho
-        // paymentsTotalUsd" — code đã đổi ở 034d1f9, W11 chia cho totalAdsUsd
+        // paymentsTotalUsd" — code đã đổi ở 034d1f9, W11 chia cho γ (adsSpendAccrual)
         // (accrual) ⇒ Cash ÷ Accrual chéo hệ §5. Nay HAI CỘT khớp N4 hai cột lãi.
         status: true,
         affiliateOfferId: true,
@@ -345,7 +345,7 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
     //   commissionUsdAccrual = RECEIVED+APPROVED+PENDING → hệ DỒN TÍCH (§5)
     // DECLINED không đếm ở cả 2 (helper commissionRowUsdPending loại DECLINED
     // qua isPendingLikeStatus). W11 dùng cột accrual làm tử số vì mẫu số là
-    // totalAdsUsd (accrual, DailyRollupByOffer.costUsd) — CÙNG HỆ với tử.
+    // adsSpendAccrualUsd (γ · accrual, DailyRollupByOffer.costUsd) — CÙNG HỆ với tử.
     // K3b V5 · ctx PER workspace của row (khoá 0 = workspaceId IS NULL).
     // Không có ctx (workspace chưa có bán USD nào) ⇒ noSaleCtx: USD native vẫn quy được,
     // non-USD không quy được ⇒ 0 (thà thiếu số còn hơn bịa cross-rate · Q2).

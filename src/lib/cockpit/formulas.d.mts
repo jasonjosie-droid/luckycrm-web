@@ -31,7 +31,8 @@ export type ExpenseInputs = {
 
 export type CockpitDerivedMetrics = {
   netCostUsd: number;
-  totalAdsUsd: number;
+  // D208 · HF-1 (23/08) · grain per-offer. Nhãn UI "Total Ads" (GLOSSARY §1 v2).
+  netCostOfferUsd: number;
   totalPayUsd: number;
   unpaidUsd: number;
   epcUsd: number | null;
@@ -44,16 +45,21 @@ export type CockpitDerivedMetrics = {
 };
 
 export const netCost: (m: MoneyInputs) => number;
-export const totalAds: (m: Pick<MoneyInputs, 'spendTotalUsd' | 'otherCostUsd'>) => number;
+// D210 · HF-1 (23/08): alias `totalAds` đã XOÁ (landmine 2-field signature drift
+// — thân cần 4). Caller gọi thẳng `netCost(m)`.
 export const totalPay: (m: Pick<MoneyInputs, 'paymentsTotalUsd'>) => number;
 export const unpaid: (m: Pick<MoneyInputs, 'unpaidUsd'>) => number;
 export const epc: (
   c: Pick<CommissionInputs, 'commAccrualUsd'>,
   o: Pick<OpsInputs, 'clicks'>,
 ) => number | null;
+// D210 · HF-1 (23/08): signature nới lên full MoneyInputs vì thân gọi
+// `netCost(m)` (đủ 4 vế: spend + other + adj + fees). Trước 23/08 signature
+// chỉ 2 field vì thân gọi alias `totalAds(m)` cũng 2 field — cùng landmine
+// tsc-xanh-runtime-NaN. Đóng cùng lúc với việc khai tử alias.
 export const marginPerClickAccrual: (
   c: Pick<CommissionInputs, 'commAccrualUsd'>,
-  m: Pick<MoneyInputs, 'spendTotalUsd' | 'otherCostUsd'>,
+  m: MoneyInputs,
   o: Pick<OpsInputs, 'clicks'>,
 ) => number | null;
 export const marginPerClickCash: (

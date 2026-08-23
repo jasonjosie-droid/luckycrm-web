@@ -36,7 +36,7 @@ function buildPayload(ctx) {
     opCost,                  // opCostUsd kỳ hiện tại
     opCostPrev,              // FIX-E-d · opCostPrevUsd (mặc định = opCost để test cũ không vỡ)
     activeCid,
-    totalAdsUsd,
+    netCostWorkspaceUsd,     // HF-1 (D208) · v2 per-workspace grain · rename từ totalAdsUsd
     compare,                 // ctx.compare
   } = ctx;
   const opCostPrevResolved = opCostPrev !== undefined ? opCostPrev : opCost;
@@ -74,7 +74,7 @@ function buildPayload(ctx) {
     },
     sub: {
       // Phase E S3 · null tường minh, KHÔNG hard-code 0
-      w2: { totalAdsUsd, delta30dPct: null, activeCid },
+      w2: { netCostWorkspaceUsd, delta30dPct: null, activeCid },
       w3: { totalPayUsd: totalPay, delta30dPct: null, source: 'MIXED' },
     },
   };
@@ -89,7 +89,7 @@ const baseCtx = {
   totalPay: 800,
   opCost: 20,
   activeCid: 5,
-  totalAdsUsd: 5000,
+  netCostWorkspaceUsd: 5000,
   compare: false,
 };
 
@@ -396,12 +396,13 @@ console.log('\n▶ [14] regression · compare.money vẫn 7 null + 6 số (FIX-D
   const types = fs.readFileSync(path.join(process.cwd(), 'src/lib/dashboard/types.ts'), 'utf8');
   // CompareMoneyBlock vẫn có 7 field null + Omit
   truthy(/CompareMoneyBlock/.test(types), 'types.ts vẫn có type CompareMoneyBlock');
-  truthy(/totalAdsUsd:\s*null/.test(types), 'CompareMoneyBlock có totalAdsUsd: null');
+  // HF-1 (D208 · 23/08) · rename totalAdsUsd → netCostWorkspaceUsd (v2 per-workspace grain).
+  truthy(/netCostWorkspaceUsd:\s*null/.test(types), 'CompareMoneyBlock có netCostWorkspaceUsd: null');
   truthy(/unpaidEstimatedRows:\s*null/.test(types), 'CompareMoneyBlock có unpaidEstimatedRows: null');
 
   const fetchData = fs.readFileSync(path.join(process.cwd(), 'src/lib/dashboard/fetch-data.ts'), 'utf8');
-  truthy(/totalAdsUsd:\s*null,\s*\n\s*totalPayUsd:\s*null/.test(fetchData),
-    'fetch-data compareBlock.money vẫn null hoá totalAdsUsd/totalPayUsd');
+  truthy(/netCostWorkspaceUsd:\s*null,\s*\n\s*totalPayUsd:\s*null/.test(fetchData),
+    'fetch-data compareBlock.money vẫn null hoá netCostWorkspaceUsd/totalPayUsd');
   truthy(/commissionEarnedUsd:\s*mv\s*\?\s*commissionEarnedPrevUsd/.test(fetchData),
     'fetch-data compareBlock.money vẫn compute commissionEarnedPrevUsd');
 }
@@ -433,8 +434,8 @@ console.log('\n▶ [16] source-level · fetch-data.ts w2/w3 delta30dPct: null (k
   truthy(!activeHardcode0, 'KHÔNG còn dòng active `delta30dPct: 0`');
   truthy(/w3:\s*\{\s*totalPayUsd:.*?delta30dPct:\s*null/s.test(src),
     'sub.w3 có delta30dPct: null');
-  truthy(/w2:\s*\{\s*totalAdsUsd,\s*delta30dPct:\s*null/s.test(src),
-    'sub.w2 có delta30dPct: null');
+  truthy(/w2:\s*\{\s*netCostWorkspaceUsd,\s*delta30dPct:\s*null/s.test(src),
+    'sub.w2 có delta30dPct: null (rename D208 · HF-1)');
 }
 
 console.log(`\n═══ ${pass} pass · ${fail} fail ═══\n`);

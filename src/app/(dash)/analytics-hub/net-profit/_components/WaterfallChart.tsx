@@ -14,7 +14,9 @@ import { WaterfallBlock, type Step } from '@/components/charts/WaterfallBlock';
 type Props = {
   commissionUsd: number;
   totalPayUsd: number;
-  totalAdsUsd: number;
+  // D208 · HF-1 (23/08) · v2 accrual grain (netCost diff per-period).
+  // Nhãn UI vẫn "- Total Ads" (GLOSSARY §1 v2) — chỉ tên prop đổi.
+  netCostAccrualUsd: number;
   taxFeeUsd: number;
   opCostUsd: number;
   cashPnlUsd: number;
@@ -31,7 +33,7 @@ export default function WaterfallChart(props: Props) {
   ];
   const accrual: Step[] = [
     { label: 'Commission', delta: props.commissionUsd, kind: 'start' },
-    { label: '- Total Ads', delta: -props.totalAdsUsd, kind: 'sub' },
+    { label: '- Total Ads', delta: -props.netCostAccrualUsd, kind: 'sub' },
     { label: '- Tax + Fee', delta: -props.taxFeeUsd, kind: 'sub' },
     { label: '- OpCost', delta: -props.opCostUsd, kind: 'sub' },
     { label: 'Accrual P&L', delta: props.accrualPnlUsd, kind: 'end' },

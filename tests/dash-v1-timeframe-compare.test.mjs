@@ -90,7 +90,7 @@ function buildPayload(ctx, mockCommissionUsd, mockCommissionPrevUsd) {
   const range = resolveTimeframe(ctx.timeframe, ctx.now);
   const prev = previousRange(range);
   const money = {
-    totalAdsUsd: 1000, totalPayUsd: 800, taxFeeUsd: 20, netCostUsd: 1020,
+    netCostWorkspaceUsd: 1000, totalPayUsd: 800, taxFeeUsd: 20, netCostUsd: 1020,
     unpaidUsd: 220, unpaidRatioPct: 21.6, unpaidEstimatedRows: 0,
     commissionEarnedUsd: mockCommissionUsd, commissionReceivedUsd: mockCommissionUsd,
     roiAccrual: 0.5, roiCash: 0.5, pnlAccrual: mockCommissionUsd - 800, pnlCash: mockCommissionUsd - 800,
@@ -113,7 +113,7 @@ function buildPayload(ctx, mockCommissionUsd, mockCommissionPrevUsd) {
     payload.compare = {
       range: prev,
       money: {
-        totalAdsUsd: null,
+        netCostWorkspaceUsd: null,
         totalPayUsd: null,
         taxFeeUsd: null,
         netCostUsd: null,
@@ -246,7 +246,7 @@ console.log('\n▶ [11-12] source-level guard · TimeframeControl.tsx');
 console.log('\n▶ [13] FIX-D · compare.money · 7 field CUMULATIVE = null (không echo)');
 {
   const p = buildPayload({ ...baseCtx, timeframe: 'MTD', compare: true }, 900, 700);
-  eq(p.compare.money.totalAdsUsd,          null, 'totalAdsUsd = null');
+  eq(p.compare.money.netCostWorkspaceUsd,          null, 'netCostWorkspaceUsd = null');
   eq(p.compare.money.totalPayUsd,          null, 'totalPayUsd = null');
   eq(p.compare.money.taxFeeUsd,            null, 'taxFeeUsd = null');
   eq(p.compare.money.netCostUsd,           null, 'netCostUsd = null');
@@ -270,7 +270,7 @@ console.log('\n▶ [14] FIX-D · compare.money · 6 field TIME-SCOPED vẫn số
 console.log('\n▶ [15] FIX-D regression · money (kỳ hiện tại) KHÔNG bị đụng');
 {
   const p = buildPayload({ ...baseCtx, timeframe: 'MTD', compare: true }, 900, 700);
-  truthy(typeof p.money.totalAdsUsd === 'number',    `money.totalAdsUsd = ${p.money.totalAdsUsd} (số)`);
+  truthy(typeof p.money.netCostWorkspaceUsd === 'number',    `money.netCostWorkspaceUsd = ${p.money.netCostWorkspaceUsd} (số)`);
   truthy(typeof p.money.totalPayUsd === 'number',    'money.totalPayUsd = số');
   truthy(typeof p.money.taxFeeUsd === 'number',      'money.taxFeeUsd = số');
   truthy(typeof p.money.netCostUsd === 'number',     'money.netCostUsd = số');

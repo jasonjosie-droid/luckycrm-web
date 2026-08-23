@@ -88,7 +88,17 @@ export default function TopProjectsW11({
                 <th scope="col" className="text-left px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Domain</th>
                 <th scope="col" className="text-left px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Refs</th>
                 <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Pay</th>
-                <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Ads</th>
+                {/* HF-1 D207 vế 2 dieu kien (a) · nhan TAM gamma TopProjects. Tooltip HF-2 khai tu.
+                    Dung <Icon name="warning"> thay codepoint · tuan ia/N6 sweep (0 icon codepoint). */}
+                <th
+                  scope="col"
+                  className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
+                  title="Số này chỉ gồm spend, chưa gồm tax/fee/adj. Sẽ khớp sau HF-2."
+                >
+                  <span className="inline-flex items-center gap-1 justify-end">
+                    Ads (accrual kỳ) <Icon name="warning" size={12} />
+                  </span>
+                </th>
                 {moneyVisible ? (
                   <>
                     {/* [HARD] H-i (11/08) · HAI cột hoa hồng — N4 hai cột lãi 05/08.
@@ -134,7 +144,14 @@ export default function TopProjectsW11({
                       {block.mode === 'DETAIL_REF' && r.refCode ? `?${r.refCode}` : r.refCodes.map((c) => `?${c}`).join(' · ')}
                     </td>
                     <td className="px-3.5 py-3 text-right tabular-nums text-primary">{fmtUsd(r.totalPayUsd)}</td>
-                    <td className="px-3.5 py-3 text-right tabular-nums text-primary">{fmtUsd(r.totalAdsUsd)}</td>
+                    {/* HF-1 D207 vế ② điều kiện (a)+(b) · γ figure + tooltip. null khi
+                        gate `hasPermission('totalAds')` = false (chống quyền dối · D062/D202). */}
+                    <td
+                      className="px-3.5 py-3 text-right tabular-nums text-primary"
+                      title="Số này chỉ gồm spend, chưa gồm tax/fee/adj. Sẽ khớp sau HF-2."
+                    >
+                      {r.adsSpendAccrualUsd == null ? '—' : fmtUsd(r.adsSpendAccrualUsd)}
+                    </td>
                     {moneyVisible ? (
                       <>
                         <td className="px-3.5 py-3 text-right tabular-nums text-primary">{fmtUsd(r.commissionUsd)}</td>

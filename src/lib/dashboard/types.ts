@@ -92,11 +92,11 @@ export type SubTiles = {
   // sẵn ở `hero.w6.delta30dPct` (:26) — không đẻ khái niệm mới. Consumer
   // ngoài đọc `w2/w3.delta30dPct` cần guard `?? 0` hoặc render '—'.
   w3: { totalPayUsd: number; delta30dPct: number | null; source: 'PO_CARDS' | 'INVOICE' | 'MIXED' };
-  w2: { totalAdsUsd: number; delta30dPct: number | null; activeCid: number };
+  w2: { netCostWorkspaceUsd: number; delta30dPct: number | null; activeCid: number };
   w9: {
     budgetEffPct: number;
     optBudgetUsd: number;
-    totalAdsUsd: number;
+    netCostWorkspaceUsd: number;
   };
 };
 
@@ -190,11 +190,16 @@ export type TopProjectRow = {
   refCodes: string[];
   refCode?: string;
   totalPayUsd: number;
-  totalAdsUsd: number;
+  // D208 · HF-1 (23/08) · γ · spend accrual per-day per-offer (DailyRollupByOffer.costUsd).
+  // Nhãn UI TẠM "Ads (accrual kỳ) ⚠" + tooltip trỏ HF-2 (D207 vế ② điều
+  // kiện (a)). γ figure gate `hasPermission('totalAds')` ở server (điều kiện
+  // (b)) — khi user không có quyền, field null. HF-2 khai tử toàn cluster γ
+  // (thay bằng netCost accrual per-domain).
+  adsSpendAccrualUsd: number | null;
   // 🟥 CANON §5 · HAI cột hoa hồng — hệ TIỀN MẶT vs hệ DỒN TÍCH (R vòng SỬA 11/08).
   //   commissionUsd        = RECEIVED-only            → CASH (đã về ví). UI cột "Đã về".
   //   commissionAccrualUsd = RECEIVED+APPROVED+PENDING → ACCRUAL (gồm dự kiến).
-  //     ROI-1 và Lãi/Lỗ TÍNH TRÊN CỘT ACCRUAL này (cùng hệ mẫu totalAdsUsd theo ngày).
+  //     ROI-1 và Lãi/Lỗ TÍNH TRÊN CỘT ACCRUAL này (cùng hệ mẫu γ adsSpendAccrual theo ngày).
   //     Xem fetch-data.ts queryTopProjects — cả 2 nhánh DETAIL_REF + AGGREGATE_DOMAIN.
   // Nghiệp vụ: Jason nhập hoa hồng PENDING trong tháng để theo dõi campaign/dự án/ref
   // (khớp N4 hai cột lãi 05/08). Gộp 1 cột là mất khả năng đó.
@@ -235,10 +240,12 @@ export type StrategyMatrixBlock = {
 // pattern as HeroW5/HeroW6. Cost-side (Ads/Pay/tax/fee/netCost/unpaid) are
 // visible to STAFF because payroll/gate systems already expose them.
 export type MoneyBlock = {
-  totalAdsUsd: number;         // spendTotalUsd (CANON §4)
+  // D208 · HF-1 (23/08): tên mã hoá GRAIN + THÀNH PHẦN. Nhãn UI "Total Ads"
+  // (GLOSSARY §1 v2) giữ nguyên — phân biệt grain là việc của code.
+  netCostWorkspaceUsd: number; // Σ ga.netCostUsd (v2 · luỹ kế per-workspace)
   totalPayUsd: number;         // paymentsTotalUsd (independent source)
   taxFeeUsd: number;
-  netCostUsd: number;          // = totalAds + taxFee
+  netCostUsd: number;          // = netCostWorkspaceUsd (compat với budget.netCostUsd)
   // CANON §4b · Σ max(0, balanceAmountUsd) per-row (REVIEW FIX-3).
   // Denominator for unpaidRatioPct stays netCostUsd.
   unpaidUsd: number;
@@ -269,10 +276,10 @@ export type MoneyBlock = {
 // compare.money.roi* và money.roi* phản ánh Δ tử số (hoa hồng kỳ trước vs
 // kỳ này) — KHÔNG phải "ROI thật của kỳ trước".
 export type CompareMoneyBlock =
-  Omit<MoneyBlock, 'totalAdsUsd' | 'totalPayUsd' | 'taxFeeUsd' | 'netCostUsd'
+  Omit<MoneyBlock, 'netCostWorkspaceUsd' | 'totalPayUsd' | 'taxFeeUsd' | 'netCostUsd'
     | 'unpaidUsd' | 'unpaidRatioPct' | 'unpaidEstimatedRows'>
   & {
-    totalAdsUsd: null;
+    netCostWorkspaceUsd: null;
     totalPayUsd: null;
     taxFeeUsd: null;
     netCostUsd: null;

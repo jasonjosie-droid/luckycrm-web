@@ -15,6 +15,7 @@ import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
 import { resolveSort } from '@/lib/analytics/whitelist-sort';
 import { fmtUsd } from '../_components/format';
 import PaginationControl from '../_components/PaginationControl';
+import { Icon } from '@/components/shell/icons';
 import TrackPageView from '../_components/TrackPageView';
 
 export const dynamic = 'force-dynamic';
@@ -87,7 +88,16 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
                 Hoa hồng (gồm dự kiến)
               </th>
               <th className="text-right px-2 py-2">Total Pay (USD)</th>
-              <th className="text-right px-2 py-2">Total Ads (USD)</th>
+              {/* HF-1 D207 vế 2 dieu kien (a) · nhan TAM gamma. Tooltip HF-2 khai tu.
+                  Dung <Icon name="warning"> thay codepoint · tuan ia/N6 sweep. */}
+              <th
+                className="text-right px-2 py-2"
+                title="Số này chỉ gồm spend, chưa gồm tax/fee/adj. Sẽ khớp sau HF-2."
+              >
+                <span className="inline-flex items-center gap-1 justify-end">
+                  Ads (accrual kỳ) <Icon name="warning" size={12} />
+                </span>
+              </th>
               <th className="text-right px-2 py-2" title="Tính trên cột hoa hồng GỒM DỰ KIẾN (accrual) / Total Ads">
                 ROI-1
               </th>
@@ -104,7 +114,13 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.commissionUsd)}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.commissionAccrualUsd)}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.totalPayUsd)}</td>
-                <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.totalAdsUsd)}</td>
+                {/* HF-1 D207 vế ② điều kiện (a)+(b) · γ figure có tooltip. null khi gate. */}
+                <td
+                  className="text-right px-2 py-1.5 tabular-nums"
+                  title="Số này chỉ gồm spend, chưa gồm tax/fee/adj. Sẽ khớp sau HF-2."
+                >
+                  {r.adsSpendAccrualUsd == null ? '—' : fmtUsd(r.adsSpendAccrualUsd)}
+                </td>
                 {/* L-2c · r.roi1 + r.pnlUsd nullable at payload boundary; page
                      is LEADER-gated so values are numeric here, coalesce for TS. */}
                 <td className="text-right px-2 py-1.5 tabular-nums">{((r.roi1 ?? 0) * 100).toFixed(2)}%</td>
@@ -131,7 +147,7 @@ function getSortValue(
   r: {
     pnlUsd: number | null;
     totalPayUsd: number;
-    totalAdsUsd: number;
+    adsSpendAccrualUsd: number | null;
     commissionUsd: number | null;
     commissionAccrualUsd: number | null;
     roi1: number | null;
@@ -140,7 +156,7 @@ function getSortValue(
 ): number {
   switch (col) {
     case 'totalPayUsd': return r.totalPayUsd;
-    case 'totalAdsUsd': return r.totalAdsUsd;
+    case 'adsSpendAccrualUsd': return r.adsSpendAccrualUsd ?? 0;
     case 'commissionUsd': return r.commissionUsd ?? 0;
     case 'commissionAccrualUsd': return r.commissionAccrualUsd ?? 0;
     case 'roi1': return r.roi1 ?? 0;

@@ -1,77 +1,22 @@
 // Dashboard V1 · Pure compute helpers
 // Canonical definitions: docs/BILLING_CANON.md §4/§5.
-// All helpers pure — no Prisma, no fetch — safe to unit-test via inline mirror.
+// All helpers pure — no Prisma, no fetch — safe to unit-test.
+//
+// HF-1 (D209 · 23/08): budget helper đã DI DỜI sang sidecar
+// `./budget-terms.mjs` + `.d.mts` — test hành vi import THẲNG từ source
+// thật (feedback_test_guard_reads_source). MỘT hàm cho MỘT semantic input:
+// netCost per-workspace (D208 · netCostWorkspaceUsd).
+// Re-export type BudgetTermsOutput cho consumer đang import từ file này.
+
+export type { BudgetTermsOutput } from './budget-terms.d.mts';
 
 // ─── Types ────────────────────────────────────────────────────────────
-
-// CANON §4 · Input to the budget/nợ block.
-//   totalAdsUsd = spendTotal (chi tiêu quảng cáo) — column spendTotalUsd
-//   totalPayUsd = paymentsTotal settled (tiền THẬT đã trả) — column paymentsTotalUsd
-//   tax + fee   = feesTotal breakdown (VAT + DST + Regulatory…), fallback feesTotalUsd
-// The two amounts are INDEPENDENT — payment is NOT derived from spend.
-//
-// REVIEW FIX-3 (2026-08-06) · unpaidUsdOverride: authoritative "Total Bonus"
-// computed per-row from balanceAmountUsd (CANON §4b). When passed, replaces
-// the fallback `max(0, netCost − totalPay)` used by unit tests / legacy
-// callers that only aggregate totals. Denominator for unpaidRatioPct stays
-// netCostUsd so the ratio meaning is preserved.
-export type BudgetTermsInput = {
-  totalAdsUsd: number;   // spendTotalUsd + otherCostUsd (CANON §4 · GỘP root[9])
-  totalPayUsd: number;   // paymentsTotalUsd — independent source (CANON §4)
-  taxUsd: number;
-  feeUsd: number;
-  // C1 (2026-08-06 · CANON §2) — adjustmentTotalUsd (dấu gốc, thường ÂM).
-  // Optional để pre-C1 callers/unit tests không phải sửa; default 0. Có mặt →
-  // netCost = totalAds + adjustment + taxFee (đúng CANON §2 gốc).
-  adjustmentUsd?: number;
-  unpaidUsdOverride?: number;  // CANON §4b · Σ max(0, balanceAmountUsd) per-row
-};
-
-export type BudgetTermsOutput = {
-  totalAdsUsd: number;
-  totalPayUsd: number;
-  taxFeeUsd: number;
-  // C1 (2026-08-06 · CANON §2) — adjustmentUsd bây giờ được cộng vào netCost
-  // (thường ÂM). Phơi ra ngoài output để consumer dashboard hiển thị được nếu
-  // muốn breakdown chi tiết. Trước C1 không có → mặc định 0.
-  adjustmentUsd: number;
-  // CANON §2 · netCost = totalAds + adjustment + taxFee. Nghĩa vụ phải trả kỳ này.
-  // Trước C1: thiếu adjustment → netCost lệch đúng bằng adjustment.
-  netCostUsd: number;
-  // CANON §4 · "Total Bonus" — bản chất trick ngưỡng. Positive = còn nợ
-  // Google; 0 = trả đủ hoặc dư. Nguồn: khi có unpaidUsdOverride (fetch-data
-  // per-row từ balanceAmountUsd — CANON §4b), dùng override; nếu không, tự
-  // tính max(0, netCost − totalPay).
-  unpaidUsd: number;
-  // CANON §5 (REVIEW FIX-6, 2026-08-06) · Mẫu số cùng hệ với tử số.
-  // = 100 × unpaid / (unpaid + totalPay), KHÔNG phải chia cho netCost.
-  // Lý do: unpaid là stock (số dư luỹ kế), netCost là flow (chi phí 1 kỳ).
-  // Chứng minh không phá ca thường: khi không có nợ mang sang,
-  // unpaid + totalPay ≡ netCost ⇒ giá trị pct KHÔNG đổi. Chỉ khác khi có
-  // carry-forward — đúng ca mà mẫu netCost cũ hiện 0% (kỳ im lặng) hoặc >100%.
-  unpaidRatioPct: number;
-  /**
-   * @deprecated CANON §4/§7 B6. NGHĨA ĐÃ ĐỔI (REVIEW FIX-1, 2026-08-06):
-   * legacy name kept but value now mirrors `unpaidUsd` **positive** — i.e. it
-   * reports "Total Bonus" (số DƯƠNG) rather than the old "money saved" sign
-   * inversion. New code MUST read `unpaidUsd` directly; UI callers still
-   * referencing `optBudgetUsd` will display an unsigned USD amount that reads
-   * as owed money, not credit.
-   */
-  optimizedBudgetUsd: number;
-  /**
-   * @deprecated CANON §4. NGHĨA ĐÃ ĐỔI (REVIEW FIX-1, 2026-08-06): mirrors
-   * `unpaidRatioPct` **positive**. Ring/label consumers therefore fill
-   * proportional to owed obligation. New code should read `unpaidRatioPct`.
-   */
-  budgetEfficiencyPct: number;
-};
 
 // CANON §4/§5 · ROI input.
 //   commissionEarnedUsd   = hoa hồng KỲ (mọi status) — dùng cho dồn tích
 //   commissionReceivedUsd = hoa hồng RECEIVED — dùng cho tiền mặt
-//   totalAdsUsd + tax + fee → netCost (mẫu số dồn tích)
-//   totalPayUsd            → mẫu số tiền mặt (CANON §5 luật ghép hệ)
+//   netCostUsd (per-workspace) → mẫu số dồn tích
+//   totalPayUsd                → mẫu số tiền mặt (CANON §5 luật ghép hệ)
 export type RoiTermsInput = {
   commissionUsd: number;     // legacy alias (= commissionEarnedUsd)
   totalPayUsd: number;       // paymentsTotalUsd (independent source)
@@ -136,58 +81,7 @@ function safeDiv(numer: number, denom: number): number {
 }
 
 // ─── Budget / Total Bonus (CANON §4) ──────────────────────────────────
-
-/**
- * Compute "Total Bonus" (unpaid) breakdown.
- *
- * CANON §4:
- *   netCost   = totalAds + tax + fee     (nghĩa vụ phải trả kỳ này)
- *   unpaid    = max(0, netCost − totalPay)  (trick ngưỡng — đã tiêu, chưa charge)
- *   unpaidPct = 100 × unpaid / netCost
- *
- * Independence contract: `totalPay` MUST come from `paymentsTotalUsd`
- * (real settled payments), NEVER derived from `totalAds`. See BILLING_CANON
- * §7 B6 — deriving Pay from Ads makes the old `optimizedBudget` ≡ 0.
- *
- * `optimizedBudgetUsd` and `budgetEfficiencyPct` are kept as deprecated
- * aliases for one release (see BudgetTermsOutput JSDoc).
- */
-export function computeBudgetTerms(input: BudgetTermsInput): BudgetTermsOutput {
-  const totalAdsUsd = num(input.totalAdsUsd);
-  const totalPayUsd = num(input.totalPayUsd);
-  const taxFeeUsd = num(input.taxUsd) + num(input.feeUsd);
-  // C1 (2026-08-06 · CANON §2) — netCost đủ 4 vế: spend + otherCost đã gộp
-  // trong totalAdsUsd (§4), adjustmentTotal (thường ÂM), taxFee. Bỏ adjustment
-  // ra thì unpaid ước tính bị đẩy cao hơn thực và ROI dồn tích thấp hơn thực.
-  const adjustmentUsd = num(input.adjustmentUsd);
-  const netCostUsd = totalAdsUsd + adjustmentUsd + taxFeeUsd;
-  // REVIEW FIX-3 · prefer per-row unpaid (CANON §4b). Fallback to netCost−pay
-  // when no override provided — keeps legacy unit tests + non-fetch-data
-  // callers working with the same shape.
-  const unpaidUsd = input.unpaidUsdOverride != null
-    ? Math.max(0, num(input.unpaidUsdOverride))
-    : Math.max(0, netCostUsd - totalPayUsd);
-  // REVIEW FIX-6 (2026-08-06) · CANON §5 luật ghép hệ. Sau FIX-3, `unpaidUsd`
-  // là SỐ DƯ luỹ kế (stock) — cộng dồn nợ mọi kỳ trước qua endingBalance —
-  // còn `netCostUsd` là chi phí MỘT KỲ (flow). Chia stock ÷ flow là lệch hệ:
-  //   kỳ im lặng   → netCost = 0 → pct = 0 trong khi đang nợ (vòng tròn rỗng)
-  //   nợ mang sang → pct > 100 → bị clamp về 100, mất nghĩa
-  // Mẫu số cùng hệ với tử số: tổng nghĩa vụ gần đây = phần chưa trả + phần đã
-  // trả. Đại số: khi không có carry-forward, unpaid + totalPay ≡ netCost ⇒ giá
-  // trị pct KHÔNG đổi so với mẫu netCost cũ (nhánh có nợ: cả hai = 100×(nc−pay)/nc;
-  // nhánh trả dư: cả hai = 0). Chỉ khác khi có nợ luỹ kế — đúng ca cần vá.
-  const unpaidRatioPct = 100 * safeDiv(unpaidUsd, unpaidUsd + totalPayUsd);
-  // Legacy aliases — see JSDoc @deprecated. NGHĨA ĐÃ ĐỔI (REVIEW FIX-1):
-  // dấu DƯƠNG, mirror unpaid* trực tiếp. Trước đây gán `-unpaid*` khiến ring
-  // clamp [0..100] về 0 + số USD hiện âm — im lặng nguy hiểm khi CID đang nợ.
-  const optimizedBudgetUsd = unpaidUsd;
-  const budgetEfficiencyPct = unpaidRatioPct;
-  return {
-    totalAdsUsd, totalPayUsd, taxFeeUsd, adjustmentUsd,
-    netCostUsd, unpaidUsd, unpaidRatioPct,
-    optimizedBudgetUsd, budgetEfficiencyPct,
-  };
-}
+// HF-1: DI DỜI sang sidecar `./budget-terms.mjs` (D209). Xem re-export ở đầu file.
 
 // ─── ROI / P&L (CANON §4/§5) ──────────────────────────────────────────
 

@@ -85,18 +85,20 @@ console.log('\n▪ pickLatestBefore · read = s.paymentsTotalUsd (K10 · pickPre
 // §2 · sumPeriodDiff — mirror giữ nguyên. Nhánh legacy đang còn thật trong
 // source (fallback `d31Active=false`); K8a `(d4)(d5)(d6)` neo nhánh D31 vào
 // source thật ở guard nó. Ngoài phạm vi FIX này.
+// HF-1 (D208 · 23/08) · output field rename totalAdsUsd → netCostAccrualUsd
+// (grain per-period). Mirror + assertions cập nhật theo shape source mới.
 // ═════════════════════════════════════════════════════════════════════════
 
 function sumPeriodDiff(rows) {
-  let totalPay = 0, totalAds = 0;
+  let totalPay = 0, netCostAccrual = 0;
   for (const r of rows) {
     const base = r.prevBaselineUsd ?? 0;
     const pd = r.currCashUsd - base;
     const ad = r.currAdsUsd - base;
     if (Number.isFinite(pd) && pd > 0) totalPay += pd;
-    if (Number.isFinite(ad) && ad > 0) totalAds += ad;
+    if (Number.isFinite(ad) && ad > 0) netCostAccrual += ad;
   }
-  return { totalPayUsd: totalPay, totalAdsUsd: totalAds };
+  return { totalPayUsd: totalPay, netCostAccrualUsd: netCostAccrual };
 }
 
 console.log('\n▪ sumPeriodDiff · cash-side baseline for both');
@@ -105,23 +107,23 @@ console.log('\n▪ sumPeriodDiff · cash-side baseline for both');
     { accountId: 1, currCashUsd: 500, currAdsUsd: 600, prevBaselineUsd: 400 },
     { accountId: 2, currCashUsd: 200, currAdsUsd: 250, prevBaselineUsd: 150 },
   ];
-  eq(sumPeriodDiff(rows), { totalPayUsd: 100 + 50, totalAdsUsd: 200 + 100 }, 'diff per CID summed');
+  eq(sumPeriodDiff(rows), { totalPayUsd: 100 + 50, netCostAccrualUsd: 200 + 100 }, 'diff per CID summed');
 }
 
 console.log('\n▪ sumPeriodDiff · null prevBaseline → 0 baseline');
 {
   const rows = [{ accountId: 1, currCashUsd: 500, currAdsUsd: 500, prevBaselineUsd: null }];
-  eq(sumPeriodDiff(rows), { totalPayUsd: 500, totalAdsUsd: 500 }, 'null baseline defaults to 0');
+  eq(sumPeriodDiff(rows), { totalPayUsd: 500, netCostAccrualUsd: 500 }, 'null baseline defaults to 0');
 }
 
 console.log('\n▪ sumPeriodDiff · negative diff clamped to 0 (refund/adjust)');
 {
   const rows = [{ accountId: 1, currCashUsd: 100, currAdsUsd: 100, prevBaselineUsd: 200 }];
-  eq(sumPeriodDiff(rows), { totalPayUsd: 0, totalAdsUsd: 0 }, 'currCash < prev → clamp to 0');
+  eq(sumPeriodDiff(rows), { totalPayUsd: 0, netCostAccrualUsd: 0 }, 'currCash < prev → clamp to 0');
 }
 
 console.log('\n▪ sumPeriodDiff · empty rows → 0/0');
-eq(sumPeriodDiff([]), { totalPayUsd: 0, totalAdsUsd: 0 }, 'empty → all zero');
+eq(sumPeriodDiff([]), { totalPayUsd: 0, netCostAccrualUsd: 0 }, 'empty → all zero');
 
 console.log(`\n→ period-diff.test: ${pass} pass, ${fail} fail`);
 if (fail > 0) process.exit(1);

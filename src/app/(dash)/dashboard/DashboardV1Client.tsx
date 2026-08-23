@@ -106,11 +106,11 @@ export default function DashboardV1Client({
             <SubTileW5 netProfitUsd={data.sub.w5.netProfitUsd} marginPct={data.sub.w5.marginPct} />
           ) : null}
           <SubTileW3 totalPayUsd={data.sub.w3.totalPayUsd} delta30dPct={data.sub.w3.delta30dPct} source={data.sub.w3.source} />
-          <SubTileW2 totalAdsUsd={data.sub.w2.totalAdsUsd} delta30dPct={data.sub.w2.delta30dPct} activeCid={data.sub.w2.activeCid} />
+          <SubTileW2 netCostWorkspaceUsd={data.sub.w2.netCostWorkspaceUsd} delta30dPct={data.sub.w2.delta30dPct} activeCid={data.sub.w2.activeCid} />
           <BudgetRingW9
             budgetEffPct={data.sub.w9.budgetEffPct}
             optBudgetUsd={data.sub.w9.optBudgetUsd}
-            totalAdsUsd={data.sub.w9.totalAdsUsd}
+            netCostWorkspaceUsd={data.sub.w9.netCostWorkspaceUsd}
           />
         </div>
 

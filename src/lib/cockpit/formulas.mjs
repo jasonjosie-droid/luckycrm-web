@@ -31,23 +31,18 @@ export function netCost(m) {
   return m.spendTotalUsd + m.otherCostUsd + m.adjustmentTotalUsd + m.feesTotalUsd;
 }
 
-// ─── §2 · Total Ads / Total Pay (CANON v2 · D31 · Jason chốt 14/08) ──────────
-
-/**
- * Total Ads ≡ NetCost (billing details của Google Ads). D31 hợp nhất Total
- * Ads với netCost — một tên, một số. Tax & Fee bỏ khỏi bề mặt nhưng VẪN nằm
- * trong phép cộng qua netCost (D31 nguyên văn: "bỏ khỏi bề mặt — đã nằm
- * trong Total Ads"). RULE-3: gọi thẳng `netCost`, KHÔNG chép thân.
- */
-export function totalAds(m) {
-  return netCost(m);
-}
+// ─── §2 · Total Pay (CANON v2 · D31 · Jason chốt 14/08) ─────────────────────
+//
+// HF-1 (D210 · 23/08): alias `totalAds()` đã XOÁ. deriveMetrics gọi thẳng
+// `netCost(money)` với output key `netCostOfferUsd` (D208 · grain per-offer).
+// Nhãn UI vẫn "Total Ads" (GLOSSARY §1 v2) — tách trục tên/label rõ ràng.
+// RULE-3 vẫn thoả: 1 thân netCost duy nhất, không chép, không alias thừa.
 
 /**
  * Total Pay = paymentsTotalUsd (đã chuẩn hoá dương ở sync-upsert).
  *
- * 🟥 B6/B15 CANON §7: KHÔNG suy Total Pay từ Total Ads. Cả 2 độc lập.
- * Trước C1: dòng `totalPayUsd = r.totalAdsUsd` ở queryTopProjects là bằng
+ * 🟥 B6/B15 CANON §7: KHÔNG suy Total Pay từ netCost. Cả 2 độc lập.
+ * Trước C1: dòng `totalPayUsd = r.<ads-metric>` ở queryTopProjects là bằng
  * chứng lịch sử của bug này — xoá được khi INV-1 đã cho phép cộng theo ref.
  */
 export function totalPay(m) {
@@ -91,14 +86,15 @@ export function epc(c, o) {
 // ─── §5 · Biên/click × 2 (CANON §4 · Jason chốt 2026-08-06) ─────────────────
 
 /**
- * Biên/click phát sinh = EPC − CPC(Ads) = Comm kỳ/Clicks − Total Ads/Clicks.
+ * Biên/click phát sinh = EPC − CPC(netCost) = Comm kỳ/Clicks − netCost/Clicks.
  *
  * Dùng cho QUYẾT ĐỊNH SCALE (câu hỏi: chạy thêm có tăng lãi phát sinh không?).
- * Cùng hệ ACCRUAL: tử số Comm kỳ (mọi status), mẫu Total Ads (chi phí phát sinh).
+ * Cùng hệ ACCRUAL: tử số Comm kỳ (mọi status), mẫu netCost (chi phí phát sinh).
+ * D210 · HF-1 · gọi thẳng netCost(m), alias totalAds() đã khai tử.
  */
 export function marginPerClickAccrual(c, m, o) {
   if (o.clicks <= 0) return null;
-  return (c.commAccrualUsd - totalAds(m)) / o.clicks;
+  return (c.commAccrualUsd - netCost(m)) / o.clicks;
 }
 
 /**
@@ -165,7 +161,9 @@ export function cashPL(c, m, e) {
 export function deriveMetrics(money, comm, ops, exp) {
   return {
     netCostUsd: netCost(money),
-    totalAdsUsd: totalAds(money),
+    // D208 · HF-1 · grain per-offer (aggregate per-account rồi rollup per-offer
+    // ở cockpit path). Nhãn UI vẫn "Total Ads" (GLOSSARY §1 v2).
+    netCostOfferUsd: netCost(money),
     totalPayUsd: totalPay(money),
     unpaidUsd: unpaid(money),
     epcUsd: epc(comm, ops),

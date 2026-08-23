@@ -15,7 +15,8 @@ import { resolveActiveWorkspace } from '../workspace';
 import { getViewMode, type ViewMode } from '../view-mode';
 import { getSystemRootWorkspaceId } from '../lpp-auth';
 import { visibleAccountsFilter, visibleEmployeesFilter } from '../access';
-import { computeBudgetTerms, computeRoiTerms, aggregateByGateway, num } from './compute-metrics';
+import { computeRoiTerms, aggregateByGateway, num } from './compute-metrics';
+import { computeBudgetFromNetCost } from './budget-terms.mjs';
 import { moneyRisk } from '../money-risk';
 import { withTimeoutFallback } from './query-timeout';
 import {
@@ -87,6 +88,12 @@ type Ctx = {
   // `role` already varies by DashboardRole, but keeping mv explicit makes L-3's
   // grant migration a one-line predicate change without cache-key surgery).
   moneyVisible: boolean;
+  // HF-1 D207 vế ② (23/08) · γ TopProjects (adsSpendAccrual per-day per-offer)
+  // phải qua permKey `totalAds` — chống quyền dối: Mastermind bỏ tick `totalAds`
+  // của LEADER mà user vẫn thấy γ = vi phạm D062 + D202. Cache key MUST include
+  // segment `ta<0/1>` (khuôn `mv`) — nếu quên bump user CÓ và KHÔNG quyền dùng
+  // chung bucket ⇒ rò quyền chéo.
+  totalAdsVisible: boolean;
   viewMode: ViewMode;
   activeWs: number | null;
   workspaceIds: number[]; // for workspace-owned tables (Commission/Expense/Offer/Program)
@@ -158,6 +165,10 @@ async function buildContext(
   // 4 field ở offers đều thuộc commission). Thay hard-code `role !== 'STAFF'`
   // ⇒ Mastermind revoke commission ⇒ mất mask ngay (β3-a foundation).
   const moneyVisible = await hasPermission(session, 'commission');
+  // HF-1 D207 vế ② (23/08) · gate γ TopProjects (adsSpendAccrual per-day
+  // per-offer · DailyRollupByOffer.costUsd) — chống quyền dối. Bucket cache
+  // riêng qua `ta` segment ở buildCacheKey.
+  const totalAdsVisible = await hasPermission(session, 'totalAds');
   const viewMode = await getViewMode(session);
   const workspaceIds = await resolveWorkspaceIds(session, viewMode, activeWs);
 
@@ -174,7 +185,7 @@ async function buildContext(
 
   return {
     userId: session.sub,
-    role, moneyVisible, viewMode, activeWs, workspaceIds,
+    role, moneyVisible, totalAdsVisible, viewMode, activeWs, workspaceIds,
     accountsFilter, employeesFilter,
     timeframe, range, prev, granularity, compare, tpMode,
   };
@@ -183,14 +194,15 @@ async function buildContext(
 function buildCacheKey(ctx: Ctx): string[] {
   return [
     'dashboard-v1',
-    // c6 (2026-08-07 · timeframe v2 Phase D) — thêm segment cmp<0/1>. Bump từ
-    // c5 để invalidate cache cũ (chưa phân biệt compare bật/tắt). Nếu bỏ qua
-    // bump: user bật cmp lần đầu sẽ ghi bucket có `compare`, sau đó tắt cmp
-    // cache HIT trả nguyên payload có compare → phình + UI hiện delta không xin.
-    'c6',
+    // c7 (2026-08-23 · HF-1 D207 vế ②) — bump từ c6 để invalidate bucket cũ
+    // chưa phân biệt totalAds gate. Bỏ qua bump: user CÓ và KHÔNG quyền dùng
+    // chung bucket ⇒ rò γ chéo (Mastermind bỏ tick `totalAds` mà cache HIT
+    // trả bucket cũ vẫn có γ). Khuôn khớp `mv` segment (L-2b).
+    'c7',
     `u${ctx.userId}`,
     `r${ctx.role}`,
     `mv${ctx.moneyVisible ? 1 : 0}`, // L-2b · isolate STAFF vs LEADER cache buckets
+    `ta${ctx.totalAdsVisible ? 1 : 0}`, // HF-1 D207 vế ② · gate γ TopProjects
     `w${ctx.activeWs ?? 0}`,
     `vm${ctx.viewMode}`,
     // Custom range dùng key `tfC:<from>_<to>` (bounded ≤ 366×366 buckets/user);
@@ -626,7 +638,7 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
       where: { ...wsFilter(ctx), date: { gte: startYmd, lte: endYmd } },
       // R vòng SỬA (2026-08-11) · đọc CẢ HAI cột commission:
       //   commissionUsd        = cash (RECEIVED) — hiển thị cột "Đã về"
-      //   commissionUsdAccrual = accrual — dùng làm tử số roi1/pnlUsd cùng hệ totalAdsUsd
+      //   commissionUsdAccrual = accrual — dùng làm tử số roi1/pnlUsd cùng hệ γ (adsSpendAccrual)
       select: {
         affiliateOfferId: true, costUsd: true, commissionUsd: true, commissionUsdAccrual: true, roi: true,
       },
@@ -650,7 +662,7 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
   const offerMap = new Map(offers.map((o) => [o.id, o]));
 
   // project-cockpit · Phase C bước 11 (2026-08-10). Trước C: dòng
-  //   totalPayUsd = r.totalAdsUsd (xoá dưới) là XẤP XỈ có chú thích lịch sử
+  //   totalPayUsd = r.<γ ads> (xoá dưới) là XẤP XỈ có chú thích lịch sử
   //   thuộc L-5 backlog (per-ref pay chưa tách được vì chưa có affiliateOfferId).
   // Sau A2-2 push prod 10/08 (85/155 CID gán affiliateOfferId), decomposition
   // đã có thật: cộng paymentsTotalUsd của mọi GoogleAdsAccount trỏ về
@@ -695,9 +707,11 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
     }
   }
 
-  // R vòng SỬA (2026-08-11) · `commAccrual` là tử số CÙNG HỆ với `ads` (accrual);
+  // R vòng SỬA (2026-08-11) · `commAccrual` là tử số CÙNG HỆ với γ (accrual);
   // `comm` (RECEIVED) đi ra payload để UI hiện cột "Đã về" cạnh cột lãi/ROI.
-  type Agg = { landingDomain: string; refCodes: Set<string>; ads: number; comm: number; commAccrual: number };
+  // HF-1 D208 · rename `ads` → `adsSpendAccrualUsd` (mã hoá cả 2 trục:
+  // spend thuần, accrual per-day per-offer). HF-2 khai tử toàn cluster γ.
+  type Agg = { landingDomain: string; refCodes: Set<string>; adsSpendAccrualUsd: number; comm: number; commAccrual: number };
   const byDomain = new Map<string, Agg>();
   // C3(b) · byRef row lưu thêm _workspaceId (nội bộ, không nằm trong
   // TopProjectRow type ra ngoài) để vòng khớp offerMap không gộp chéo
@@ -720,11 +734,13 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
     // còn AGGREGATE_DOMAIN gộp lên mức domain (bức tranh toàn hệ) — đúng mục
     // đích từng mode, đừng "đồng bộ hoá" thêm ws vào byDomain.
     let d = byDomain.get(dom);
-    if (!d) { d = { landingDomain: dom, refCodes: new Set(), ads: 0, comm: 0, commAccrual: 0 }; byDomain.set(dom, d); }
+    if (!d) { d = { landingDomain: dom, refCodes: new Set(), adsSpendAccrualUsd: 0, comm: 0, commAccrual: 0 }; byDomain.set(dom, d); }
     d.refCodes.add(ref);
-    d.ads += num(r.costUsd);
+    // HF-1 D208 · γ = DailyRollupByOffer.costUsd (spend thuần, accrual per-day).
+    // GIỮ NGUYÊN CÔNG THỨC — thay công thức là HF-2.
+    d.adsSpendAccrualUsd += num(r.costUsd);
     d.comm += num(r.commissionUsd);                 // RECEIVED · hiển thị cột "Đã về"
-    d.commAccrual += num(r.commissionUsdAccrual);   // accrual · tử số roi1/pnl (cùng hệ ads)
+    d.commAccrual += num(r.commissionUsdAccrual);   // accrual · tử số roi1/pnl (cùng hệ γ)
 
     if (ctx.tpMode === 'DETAIL_REF') {
       // C3(b) · key gồm ws để không gộp chéo tenant (SYSTEM viewMode='all').
@@ -732,7 +748,9 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
       const key = `${wsKey}?${dom}?${ref}`;
       const existing = byRef.get(key);
       if (existing) {
-        existing.totalAdsUsd += num(r.costUsd);
+        // HF-1 D208 · byRef γ field · grain per-day per-offer (spend accrual).
+        // TopProjectRow field kiểu `number | null` (mask + gate nullable).
+        existing.adsSpendAccrualUsd = (existing.adsSpendAccrualUsd ?? 0) + num(r.costUsd);
         // commissionUsd/commissionAccrualUsd `number | null` trên TopProjectRow (L-2b/2c)
         // nhưng giá trị nội bộ ở đây luôn numeric trước khi mask áp dụng ở dưới.
         existing.commissionUsd = (existing.commissionUsd ?? 0) + num(r.commissionUsd);
@@ -744,7 +762,7 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
           refCodes: [ref],
           refCode: ref,
           totalPayUsd: 0,
-          totalAdsUsd: num(r.costUsd),
+          adsSpendAccrualUsd: num(r.costUsd),
           commissionUsd: num(r.commissionUsd),                     // RECEIVED · cash
           commissionAccrualUsd: num(r.commissionUsdAccrual),       // accrual · gồm dự kiến
           roi1: 0,
@@ -768,15 +786,15 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
     //     `commissionUsd`        = RECEIVED-only            → hệ TIỀN MẶT
     //     `commissionUsdAccrual` = RECEIVED+APPROVED+PENDING → hệ DỒN TÍCH
     //   `paymentsTotalUsd` cấp CID là TIỀN MẶT LUỸ KẾ (SNAPSHOT, không lọc theo ngày).
-    //   `totalAdsUsd` = `costUsd` từ rollup theo ngày = DỒN TÍCH cùng trục ngày.
+    //   `adsSpendAccrualUsd` = `costUsd` từ rollup theo ngày = DỒN TÍCH cùng trục ngày.
     //
-    //   ⇒ roi1/pnlUsd dùng `commAccrual` (accrual) và mẫu `totalAdsUsd` (accrual) → CÙNG HỆ.
+    //   ⇒ roi1/pnlUsd dùng `commAccrual` (accrual) và mẫu `adsSpendAccrualUsd` (accrual) → CÙNG HỆ.
     //   ⇒ `commissionUsd` (RECEIVED) đi ra payload để UI hiện cột "Đã về" cạnh 2 cột trên.
     //   ⇒ `totalPayUsd` bên trái là số HIỂN THỊ tiền mặt luỹ kế (bước 11 Phase C),
     //      KHÔNG phải mẫu số. ROI tiền mặt (comm RECEIVED / Total Pay theo kỳ)
     //      cần cursor kỳ CID — luồng L-5, không mở ở đây.
     const rows = Array.from(byRef.values())
-      .sort((a, b) => b.totalAdsUsd - a.totalAdsUsd)
+      .sort((a, b) => (b.adsSpendAccrualUsd ?? 0) - (a.adsSpendAccrualUsd ?? 0))
       .slice(0, 20)
       .map<TopProjectRow>((r) => {
         // G2 (2026-08-11) · `commissionAccrualUsd` giờ NẰM TRONG TopProjectRow —
@@ -784,7 +802,11 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
         // này bị strip qua `_commissionUsdAccrual` ⇒ W11 hiện Comm=CASH nhưng
         // ROI/Lãi tính trên ACCRUAL trong nội bộ ⇒ 4 số cùng hàng không cộng được
         // với nhau (yêu cầu Jason Option C — HAI cột).
-        const commAccrual = r.commissionAccrualUsd ?? 0; // accrual · tử số cùng hệ totalAdsUsd
+        const commAccrual = r.commissionAccrualUsd ?? 0; // accrual · tử số cùng hệ γ
+        // HF-1 D207 ràng buộc (ⓕ): mẫu số PHẢI là accrual (r.adsSpendAccrualUsd)
+        // — accrual chia accrual, cùng hệ (CANON §5). Đổi mẫu sang luỹ kế
+        // (netCostWorkspaceUsd) là ĐỎ ở đột biến guard.
+        const gammaAds = r.adsSpendAccrualUsd ?? 0;
         // C3(b) · vòng khớp thêm workspaceId — chống gộp chéo tenant khi SYSTEM
         // viewMode='all' (arcads.ai/don có ở nhiều workspace). offer.workspaceId
         // là Int? — so nullable-aware. `_workspaceId` không nằm trong
@@ -805,35 +827,35 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
         return {
           ...outputRow,
           totalPayUsd: payForRef,                     // TIỀN MẶT LUỸ KẾ · cho hiển thị
-          roi1: roi1(commAccrual, r.totalAdsUsd),     // DỒN TÍCH · commAccrual/ads cùng hệ (CANON §5)
-          pnlUsd: commAccrual - r.totalAdsUsd,        // DỒN TÍCH · Accrual P&L (chưa gồm gwFee/opCost — L-5)
+          roi1: roi1(commAccrual, gammaAds),          // DỒN TÍCH · commAccrual/γ cùng hệ (CANON §5)
+          pnlUsd: commAccrual - gammaAds,             // DỒN TÍCH · Accrual P&L (chưa gồm gwFee/opCost — L-5)
         };
       });
     return { mode: 'DETAIL_REF', rows };
   }
 
   const rows = Array.from(byDomain.values())
-    .sort((a, b) => b.ads - a.ads)
+    .sort((a, b) => b.adsSpendAccrualUsd - a.adsSpendAccrualUsd)
     .slice(0, 10)
     .map<TopProjectRow>((d) => {
       // 🟥 Phase C bước 11 · pay per-domain lấy số thật từ payByDomain
-      // (aggregate của payByOfferId qua offerMap). Trước: pay = ads là placeholder
+      // (aggregate của payByOfferId qua offerMap). Trước: pay = γ là placeholder
       // "until per-domain paymentsTotal join lands" — chính là bug B6 canon §7.
       const pay = payByDomain.get(d.landingDomain) ?? 0;
       // 🟥 CANON §5 / §N6 (ĐỐI XỨNG luật DETAIL_REF ở trên — L6 "sửa N chỗ thì
       // canh N chỗ"): roi1/pnlUsd dùng `d.commAccrual` (dồn tích, cùng hệ mẫu
-      // `d.ads` accrual). `commissionUsd` output là `d.comm` (RECEIVED, cash) —
-      // cho UI hiển thị cột "Đã về".
+      // `d.adsSpendAccrualUsd` accrual). `commissionUsd` output là `d.comm`
+      // (RECEIVED, cash) — cho UI hiển thị cột "Đã về".
       return {
         key: d.landingDomain,
         landingDomain: d.landingDomain,
         refCodes: Array.from(d.refCodes),
         totalPayUsd: pay,                       // TIỀN MẶT LUỸ KẾ · hiển thị
-        totalAdsUsd: d.ads,
+        adsSpendAccrualUsd: d.adsSpendAccrualUsd,
         commissionUsd: d.comm,                  // RECEIVED · cash
         commissionAccrualUsd: d.commAccrual,    // ACCRUAL · gồm dự kiến (G2 · 11/08)
-        roi1: roi1(d.commAccrual, d.ads),       // DỒN TÍCH · commAccrual/ads cùng hệ
-        pnlUsd: d.commAccrual - d.ads,          // DỒN TÍCH
+        roi1: roi1(d.commAccrual, d.adsSpendAccrualUsd),       // DỒN TÍCH · commAccrual/γ cùng hệ
+        pnlUsd: d.commAccrual - d.adsSpendAccrualUsd,          // DỒN TÍCH
       };
     });
   return { mode: 'AGGREGATE_DOMAIN', rows };
@@ -978,14 +1000,15 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     CommissionUsdCtx,
   ];
 
-  // CANON v2 · D31 (K8a · Jason chốt 14/08 · L19) — Total Ads ≡ NetCost.
+  // CANON v2 · D31 · D208 (HF-1 · 23/08) — netCost per-workspace từ cột lưu.
   // Nguồn DUY NHẤT là cột `netCostUsd` LPP đã ghi từ Billing Details của
   // Google (sync-upsert.ts:109). CẤM tự cộng 4 vế `spend+other+adj+fees` —
   // đó là dựng bản thứ hai của phép tính Google đã cho sẵn, lệch ngay khi
-  // Google đổi cách gộp (RULE-3). Downstream `budget.netCostUsd` đã cùng số
-  // ⇒ zero-out adj/tax/fee ở computeBudgetTerms call bên dưới để tránh cộng
-  // lần 2. Total Pay = paymentsTotal SETTLED (tiền THẬT), nguồn ĐỘC LẬP.
-  const totalAdsUsd = accounts.reduce((s, a) => s + num(a.netCostUsd), 0);
+  // Google đổi cách gộp (RULE-3 · D210). Downstream `budget.netCostUsd`
+  // dùng thẳng biến này (D209 · computeBudgetFromNetCost input duy nhất).
+  // Nhãn UI vẫn là "Total Ads" (GLOSSARY §1 v2); tên biến code mã hoá
+  // grain per-workspace (D208 · 4 tên rời cho 4 grain).
+  const netCostWorkspaceUsd = accounts.reduce((s, a) => s + num(a.netCostUsd), 0);
   const totalPayUsd = sumUsdBucket(accounts, 'paymentsTotalUsd');
   // C1 (2026-08-06 · CANON §2) — adjustment cộng vào netCost hạ nguồn. Dấu
   // gốc thường ÂM (Overdelivery/Overrun ở Google Ads) — cộng nguyên dấu.
@@ -1032,15 +1055,13 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
       }
     }
   }
-  // K8a D31 — totalAdsUsd giờ là `Σ netCostUsd` (đã gồm adj + tax + fee).
-  // Pass 0 cho 3 vế đó để computeBudgetTerms KHÔNG cộng lần 2 khi tính
-  // `netCostUsd = totalAdsUsd + adj + taxFee` (compute-metrics.ts:163).
-  // Loop `taxUsd/feeUsd/adjustmentUsd` phía trên vẫn giữ vì `rowNet` fallback
-  // của unpaid cần biết per-row (guard e âm neo `feesTotalUsd`+`adjustmentTotalUsd`
-  // trong phép cộng).
-  const budget = computeBudgetTerms({
-    totalAdsUsd, totalPayUsd,
-    adjustmentUsd: 0, taxUsd: 0, feeUsd: 0,
+  // HF-1 (D209 · 23/08) — computeBudgetFromNetCost nhận THẲNG netCost đã
+  // đầy đủ (spend+other+adj+fees). KHÔNG còn workaround pass adj/tax/fee=0
+  // (β khai tử · D207). Loop `taxUsd/feeUsd/adjustmentUsd` phía trên vẫn
+  // giữ vì `rowNet` fallback của unpaid cần biết per-row (guard e âm neo
+  // `feesTotalUsd`+`adjustmentTotalUsd` trong phép cộng).
+  const budget = computeBudgetFromNetCost({
+    netCostWorkspaceUsd, totalPayUsd,
     unpaidUsdOverride: unpaidUsd,
   });
 
@@ -1099,7 +1120,7 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     : 0;
 
   // CANON §5 · roi1Avg = commissionUsd / totalPayUsd. Guard is on the
-  // DENOMINATOR (totalPayUsd) — previous guard on totalAdsUsd was wrong once
+  // DENOMINATOR (totalPayUsd) — previous guard on ads-cost field was wrong once
   // Ads and Pay became independent sources (PLAN §3 BUG-2).
   const roi1Avg = budget.totalPayUsd > 0 ? commissionUsd / budget.totalPayUsd : 0;
 
@@ -1202,21 +1223,34 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
   const gatewayMasked = mv ? gatewayRows : gatewayRows.map((g) => ({
     ...g, grossUsd: null, feeUsd: null, netUsd: null,                      // L-2c · feeUsd nulled
   }));
+  // TẦNG 1 (mv-gate) · STAFF mask · giữ ternary form `mv ? topProjects : {...}`
+  // để guard rollup-pipeline test §(f) neo được literal object với `<field>: null`.
+  // 🟥 L-2c · LUẬT: mọi field DOANH THU trên TopProjectRow phải null ở nhánh
+  // STAFF (payload không được suy diễn được commission qua bất kỳ ±×÷ nào).
+  // Cash (commissionUsd = RECEIVED) và Accrual (commissionAccrualUsd =
+  // RECEIVED+APPROVED+PENDING) đều là doanh thu; accrual ⊇ cash ⇒ lộ accrual
+  // = lộ cash lower-bound. roi1/pnlUsd/γ suy ra được commAccrual từ Total Pay
+  // STAFF thấy → cùng nhóm mask (L-2c "derivable pair").
   const topProjectsMasked = mv ? topProjects : {
     ...topProjects,
     rows: topProjects.rows.map((r) => ({
-      // 🟥 L-2c · LUẬT: mọi field DOANH THU trên TopProjectRow phải null ở nhánh
-      // STAFF (payload không được suy diễn được commission qua bất kỳ ±×÷ nào).
-      // Field mới doanh thu → THÊM VÀO ĐÂY. Guard test/`topprojects-mask-guard`
-      // đọc TopProjectRow source-truth + so với dòng này; thiếu = ĐỎ.
-      //
-      // Cash (commissionUsd = RECEIVED) và Accrual (commissionAccrualUsd =
-      // RECEIVED+APPROVED+PENDING) đều là doanh thu; accrual ⊇ cash ⇒ lộ accrual
-      // = lộ cash lower-bound. roi1/pnlUsd suy ra được commAccrual từ totalAdsUsd
-      // STAFF thấy → cùng nhóm mask (L-2c "derivable pair").
       ...r,
       commissionUsd: null,
       commissionAccrualUsd: null,
+      adsSpendAccrualUsd: null,
+      roi1: null,
+      pnlUsd: null,
+    })),
+  };
+
+  // TẦNG 2 (γ-gate · HF-1 D207 vế ②) · totalAdsVisible=false ⇒ γ figure + 2
+  // số suy ra từ γ (roi1/pnlUsd) null. Trục orthogonal với mv (có thể chồng
+  // nhau). buildCacheKey đã bump c6→c7 + segment `ta<0/1>` chống rò quyền chéo.
+  const topProjectsFinal = ctx.totalAdsVisible ? topProjectsMasked : {
+    ...topProjectsMasked,
+    rows: topProjectsMasked.rows.map((r) => ({
+      ...r,
+      adsSpendAccrualUsd: null,
       roi1: null,
       pnlUsd: null,
     })),
@@ -1271,7 +1305,7 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
         // sử theo kỳ. Echo giá trị hiện tại = tự sinh Δ = 0 giả, khẳng định
         // "Ads/Pay kỳ trước = kỳ này" trong khi nguồn không hỗ trợ. Null nói
         // thật "không suy ra được" (§5 luật ghép hệ + L-2c mask semantic leak).
-        totalAdsUsd: null,
+        netCostWorkspaceUsd: null,
         totalPayUsd: null,
         taxFeeUsd: null,
         netCostUsd: null,
@@ -1334,18 +1368,18 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
       // Types.ts SubTiles.w2/w3.delta30dPct đã nới `number → number | null`
       // (NGOẠI LỆ R3 CÓ CHỦ Ý — ghi PLAN §6 Phase E).
       w3: { totalPayUsd: budget.totalPayUsd, delta30dPct: null, source: 'MIXED' },
-      w2: { totalAdsUsd, delta30dPct: null, activeCid: accounts.filter((a) => (a.computedStatus || a.status) === 'ACTIVE').length },
+      w2: { netCostWorkspaceUsd, delta30dPct: null, activeCid: accounts.filter((a) => (a.computedStatus || a.status) === 'ACTIVE').length },
       w9: {
         budgetEffPct: budget.budgetEfficiencyPct,
         optBudgetUsd: budget.optimizedBudgetUsd,
-        totalAdsUsd,
+        netCostWorkspaceUsd,
       },
     },
     // CANON §4 · canonical money block. New consumers read from here. Legacy
     // sub.w9.{optBudgetUsd,budgetEffPct} + hero.w5.netProfitUsd remain via the
     // @deprecated aliases in compute-metrics for one release.
     money: {
-      totalAdsUsd,
+      netCostWorkspaceUsd,
       totalPayUsd: budget.totalPayUsd,
       taxFeeUsd: budget.taxFeeUsd,
       netCostUsd: budget.netCostUsd,
@@ -1383,7 +1417,7 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
       ...alertBuckets,
       topThree: topAlerts,
     },
-    w11_topProjects: topProjectsMasked,
+    w11_topProjects: topProjectsFinal,
     w17_strategyMatrix: matrix,
     dataHealth,
   };

@@ -211,12 +211,12 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
   });
   const accrualPnlUsd = computeAccrualPnl({
     commissionUsd,
-    totalAdsUsd: period.totalAdsUsd,
+    netCostAccrualUsd: period.netCostAccrualUsd,
     taxFeeUsd,
     opCostUsd,
   });
   const advantage = computeThresholdAdvantage({
-    totalAdsUsd: period.totalAdsUsd,
+    netCostAccrualUsd: period.netCostAccrualUsd,
     totalPayUsd: period.totalPayUsd,
   });
 
@@ -301,7 +301,7 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
       <WaterfallChart
         commissionUsd={commissionUsd}
         totalPayUsd={period.totalPayUsd}
-        totalAdsUsd={period.totalAdsUsd}
+        netCostAccrualUsd={period.netCostAccrualUsd}
         taxFeeUsd={taxFeeUsd}
         opCostUsd={opCostUsd}
         cashPnlUsd={cashPnlUsd}

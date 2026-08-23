@@ -59,12 +59,13 @@ export type CockpitScope = {
  */
 export type CockpitMoneyRow = {
   // Nhóm 1 · chi phí + hoạt động — MỌI vai trò xem được (DATA_CONTRACT §5)
-  totalAdsUsd: number;
+  // D208 · HF-1 (23/08) · grain per-offer. Nhãn UI vẫn "Total Ads" (GLOSSARY §1 v2).
+  netCostOfferUsd: number;
   totalPayUsd: number;
   netCostUsd: number;
   // 🟥 Vòng SỬA 2026-08-11 (Jason CHỐT lại): feesTotalUsd + adjustmentTotalUsd
   // là CẤU PHẦN CHI PHÍ (netCost = Ads + otherCost + adj + fees), cùng bản chất
-  // netCostUsd/totalAdsUsd. L-2c nói về DOANH THU và số SUY DIỄN ra doanh thu,
+  // netCostUsd. L-2c nói về DOANH THU và số SUY DIỄN ra doanh thu,
   // KHÔNG phải mọi field mang đơn vị tiền. Mask 2 field này = mask nửa vời (vì
   // STAFF thấy netCost + Ads ⇒ suy ra fees+adj) + làm UI khó hiểu. Không mask.
   feesTotalUsd: number;                 // VAT + DST + Reg + phí — cấu phần netCost
@@ -72,7 +73,7 @@ export type CockpitMoneyRow = {
   clicks: number;
   impressions: number;
   ctr: number | null;                   // Clicks/Impressions × 100 · null khi Imp=0
-  cpcAdsUsd: number | null;             // Total Ads / Clicks · null khi Clicks=0
+  cpcAdsUsd: number | null;             // netCost / Clicks · null khi Clicks=0 (nhãn UI: "Total Ads")
   cpcPayUsd: number | null;             // Total Pay / Clicks · null khi Clicks=0
 
   // Nhóm 2 · doanh thu + suy diễn — MASK cho STAFF (null)

@@ -56,7 +56,7 @@ export const SORT_COLS: Record<TabSlug, readonly string[]> = {
   'total-ads':          ['spendTotalUsd', 'avgCpc', 'impressions', 'ctr', 'cid'],
   'budget-ring':        ['budgetEffPct', 'cid'],
   'expense':            ['amountUsd', 'spendDate', 'category', 'employee'],
-  'top-projects':       ['pnlUsd', 'totalPayUsd', 'totalAdsUsd', 'commissionUsd', 'commissionAccrualUsd', 'roi1'],
+  'top-projects':       ['pnlUsd', 'totalPayUsd', 'adsSpendAccrualUsd', 'commissionUsd', 'commissionAccrualUsd', 'roi1'],
   'strategy-matrix':    [],
   'cid-risk':           ['balanceUsd', 'balanceNative', 'lastPaymentDate', 'closedAt', 'cid'],
   'employees-tasks':    ['dueAt', 'priority', 'title'],

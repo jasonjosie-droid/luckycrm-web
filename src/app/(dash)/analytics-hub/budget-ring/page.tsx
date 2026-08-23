@@ -109,7 +109,7 @@ export default async function BudgetRingPage({ searchParams }: PgProps) {
           </div>
           <div className="mt-2 text-3xl font-semibold tabular-nums text-primary">{clamped.toFixed(2)}%</div>
           <div className="mt-1 text-sm text-secondary">
-            Total Bonus {fmtUsd(w9.optBudgetUsd)} · Total Ads {fmtUsd(w9.totalAdsUsd)}
+            Total Bonus {fmtUsd(w9.optBudgetUsd)} · Total Ads {fmtUsd(w9.netCostWorkspaceUsd)}
           </div>
         </div>
       </section>

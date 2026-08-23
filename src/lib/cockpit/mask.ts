@@ -9,7 +9,7 @@
 //   - accrualPLUsd · cashPLUsd                 (= Comm − chi phí — biết P&L + chi phí ⇒ Comm)
 //   - unpaidUsd                                 (§5 xếp cùng nhóm "nợ" ⇒ STAFF mask)
 //
-// KHÔNG MASK cho STAFF: totalAdsUsd · totalPayUsd · netCostUsd · feesTotalUsd ·
+// KHÔNG MASK cho STAFF: netCostOfferUsd · totalPayUsd · netCostUsd · feesTotalUsd ·
 // adjustmentTotalUsd · clicks · impressions · ctr · cpcAdsUsd · cpcPayUsd · sức
 // khoẻ CID · loginEmail (mask riêng theo pattern D17). Không công thức nào từ
 // nhóm này tái tạo được Comm.

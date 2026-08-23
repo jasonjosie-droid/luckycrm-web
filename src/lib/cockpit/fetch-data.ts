@@ -462,10 +462,10 @@ function aggregateAccounts(
     { gatewayFeeUsd: 0, opCostUsd: 0 }, // v1: chưa tách gatewayFee/opCost theo ref
   );
   const ctr = impressions > 0 ? (clicks / impressions) * 100 : null;
-  const cpcAdsUsd = clicks > 0 ? derived.totalAdsUsd / clicks : null;
+  const cpcAdsUsd = clicks > 0 ? derived.netCostOfferUsd / clicks : null;
   const cpcPayUsd = clicks > 0 ? derived.totalPayUsd / clicks : null;
   return {
-    totalAdsUsd: derived.totalAdsUsd,
+    netCostOfferUsd: derived.netCostOfferUsd,
     totalPayUsd: derived.totalPayUsd,
     netCostUsd: derived.netCostUsd,
     clicks,
@@ -654,7 +654,9 @@ export async function fetchCockpitData(
 
 export type WorkspaceSummary = {
   moneyVisible: boolean;
-  totalAdsUsd: number;
+  // D208 · HF-1 (23/08) · V1 · aggregate MỌI CID visible trong workspace ⇒
+  // grain per-workspace (khác `CockpitMoneyRow.netCostOfferUsd` là per-offer).
+  netCostWorkspaceUsd: number;
   totalPayUsd: number;
   netCostUsd: number;
   commAccrualUsd: number;
@@ -720,7 +722,11 @@ async function fetchWorkspaceSummaryUncached(scope: {
 
   const summary: WorkspaceSummary = {
     moneyVisible: scope.moneyVisible,
-    totalAdsUsd: money.totalAdsUsd,
+    // HF-1 (Lát 1 + Lát 3): LHS grain per-workspace (D208 aggregate mọi CID visible)
+    // · RHS `money.netCostOfferUsd` (per-offer helper reuse) — cùng số netCost,
+    // chỉ khác grain scope. WorkspaceSummary path aggregate MỌI account của
+    // workspace ⇒ về mặt số bằng per-offer helper khi caller là workspaceSummary.
+    netCostWorkspaceUsd: money.netCostOfferUsd,
     totalPayUsd: money.totalPayUsd,
     netCostUsd: money.netCostUsd,
     commAccrualUsd: money.commAccrualUsd ?? 0,

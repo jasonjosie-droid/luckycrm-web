@@ -456,13 +456,22 @@ assert.ok(a0.totalLoad.total >= 3333,
 // scripts/seed-permissions.mjs · dùng CÙNG khuôn cờ `--execute` với
 // scripts/dedupe-billing-snapshots.mjs · D140 khuôn dry-run tường minh · đã
 // bump duplicates.baseline.json giữ ratchet).
+// 110 → 111 (§HF-1 V5 · 2026-08-23 · +1 sidecar budget-terms.mjs+.d.mts
+// khuôn D174/D175) → 112 (§HF-1 V7 · 2026-08-23 · +1 scripts/gen-hf-ads-cost-baseline.mjs
+// khuôn generator sinh renders.baseline.json · export HF1_FIELDS + scanRenderSites
+// dùng lại bởi guard test HF-1 · KHÔNG phải để cho xanh · duplicates.baseline
+// đã CO 1 dòng · computeBudgetTerms xoá).
 // blocks: 61 giữ (K6-β1 · 2026-08-21 · ban đầu +5 dup nội file POST/DELETE
 // đối xứng — refactor gom `parseTargetInput` helper nội route.ts theo chỉ dẫn
 // script pandora-baseline "sửa code cho hết trước, hoặc mở D-decision", chọn
 // sửa · giữ mệnh đề thứ tự "parseTargetInput TRƯỚC hasPermission TRƯỚC upsert"
 // khoá bằng V4-P4b/P4c/P4c-helper).
-assert.equal(a0.counts.duplicateSymbols, 110, `[NEO-M6] duplicateSymbols=110 (§HF-GRANT-MODEL +1 symbol:execute · khuôn D140); got ${a0.counts.duplicateSymbols}`);
-assert.equal(a0.counts.duplicateBlocks, 61, `[NEO-M6] duplicateBlocks=61 giữ (K6-β1 refactor parseTargetInput gom 5 dup); got ${a0.counts.duplicateBlocks}`);
+assert.equal(a0.counts.duplicateSymbols, 112, `[NEO-M6] duplicateSymbols=112 (§HF-1 V5+V7 · +1 sidecar budget-terms + +1 script gen-hf-ads-cost-baseline · khuôn D174/D175 + generator); got ${a0.counts.duplicateSymbols}`);
+// 61 → 57 (§HF-1 · 2026-08-23 · V5/D209 · -4 blocks: xoá thân
+// computeBudgetTerms + BudgetTermsInput ở compute-metrics.ts, kèm thân đã
+// dời sang sidecar budget-terms.mjs không đối xứng với source cũ ⇒ 4 block
+// duplicate cũ (thân hàm + type + comment CANON §4 lặp) hết đối tượng).
+assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1 V5 -4: xoá computeBudgetTerms thân + BudgetTermsInput type khỏi compute-metrics.ts); got ${a0.counts.duplicateBlocks}`);
 // 9 khoá cũ · gates 278 (s2 đo)
 // K14-s3-FIX-1 (2026-08-19): lppFiles/lppBackground/cards/drift phụ thuộc LPP
 // & DOCS_DIR — CI test job không có sibling repo, các số này về 0. Tách hai

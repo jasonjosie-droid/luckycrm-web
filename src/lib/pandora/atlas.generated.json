@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-23T17:39:12+07:00",
-  "gitSha": "693cdba",
+  "generatedAt": "2026-08-23T20:44:01+07:00",
+  "gitSha": "2d74d2e",
   "counts": {
     "pages": 76,
     "apiRoutes": 202,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 283,
-    "edges": 1226,
+    "edges": 1227,
     "gates": 284,
     "unmappedSources": 0,
-    "duplicateSymbols": 110,
-    "duplicateBlocks": 61,
+    "duplicateSymbols": 112,
+    "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3180,
+    "totalLoadEdge": 3183,
     "totalLoadGate": 363,
-    "totalLoadTotal": 3543,
+    "totalLoadTotal": 3546,
     "playbookBasenameConflict": 0,
-    "found": 517,
-    "scanned": 517,
+    "found": 520,
+    "scanned": 520,
     "unreadable": 0
   },
   "pages": [
@@ -48,7 +48,7 @@
     {
       "href": "/affiliate-offers",
       "file": "src/app/(dash)/affiliate-offers/page.tsx",
-      "hash": "b0824572"
+      "hash": "863c8820"
     },
     {
       "href": "/affiliate-offers/[id]",
@@ -88,7 +88,7 @@
     {
       "href": "/analytics-hub/budget-ring",
       "file": "src/app/(dash)/analytics-hub/budget-ring/page.tsx",
-      "hash": "bd5246d0"
+      "hash": "6841958b"
     },
     {
       "href": "/analytics-hub/commission",
@@ -103,17 +103,17 @@
     {
       "href": "/analytics-hub/net-profit",
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "hash": "f89b438d"
+      "hash": "63eea0c4"
     },
     {
       "href": "/analytics-hub/top-projects",
       "file": "src/app/(dash)/analytics-hub/top-projects/page.tsx",
-      "hash": "49e5a3d3"
+      "hash": "b6936997"
     },
     {
       "href": "/analytics-hub/total-ads",
       "file": "src/app/(dash)/analytics-hub/total-ads/page.tsx",
-      "hash": "af9114da"
+      "hash": "92a699a0"
     },
     {
       "href": "/analytics-hub/total-pay",
@@ -3038,7 +3038,7 @@
     {
       "path": "src/lib/analytics/deep-link-schema.ts",
       "loc": 321,
-      "hash": "9ba96115"
+      "hash": "32d30a26"
     },
     {
       "path": "src/lib/analytics/earned-month.ts",
@@ -3047,13 +3047,13 @@
     },
     {
       "path": "src/lib/analytics/four-tile.ts",
-      "loc": 132,
-      "hash": "8d412039"
+      "loc": 136,
+      "hash": "1b97ff43"
     },
     {
       "path": "src/lib/analytics/period-diff.ts",
-      "loc": 132,
-      "hash": "f8db57ea"
+      "loc": 135,
+      "hash": "3710cb78"
     },
     {
       "path": "src/lib/analytics/whitelist-sort.ts",
@@ -3217,13 +3217,13 @@
     },
     {
       "path": "src/lib/cockpit/fetch-data.ts",
-      "loc": 769,
-      "hash": "1f7ee819"
+      "loc": 775,
+      "hash": "1b954c47"
     },
     {
       "path": "src/lib/cockpit/mask.ts",
       "loc": 104,
-      "hash": "42738d16"
+      "hash": "948319cf"
     },
     {
       "path": "src/lib/cockpit/tab-view-loaders.ts",
@@ -3232,8 +3232,8 @@
     },
     {
       "path": "src/lib/cockpit/types.ts",
-      "loc": 169,
-      "hash": "f3bb4e35"
+      "loc": 170,
+      "hash": "ecfd4bb7"
     },
     {
       "path": "src/lib/cockpit/unresolved-detail.ts",
@@ -3427,13 +3427,13 @@
     },
     {
       "path": "src/lib/dashboard/compute-metrics.ts",
-      "loc": 299,
-      "hash": "9ab6a02f"
+      "loc": 193,
+      "hash": "bc4e917b"
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1417,
-      "hash": "2bb36394"
+      "loc": 1451,
+      "hash": "46dac2af"
     },
     {
       "path": "src/lib/dashboard/query-timeout.ts",
@@ -3452,8 +3452,8 @@
     },
     {
       "path": "src/lib/dashboard/types.ts",
-      "loc": 358,
-      "hash": "4d2a26bc"
+      "loc": 365,
+      "hash": "258376c9"
     },
     {
       "path": "src/lib/db.ts",
@@ -3763,7 +3763,7 @@
     {
       "path": "src/lib/rollup.ts",
       "loc": 429,
-      "hash": "f74fc622"
+      "hash": "eb8f8f14"
     },
     {
       "path": "src/lib/search.ts",
@@ -4658,9 +4658,9 @@
         "permission-console"
       ],
       "title": "Mask foundation — `maskFields` 1 nguồn thuần",
-      "updatedAt": "2026-08-23T13:39:02.651Z",
-      "bodyHash": "5514c95b",
-      "body": "# Mask foundation — `maskFields`\n\nFoundation cho `§K6-β3` (gom mask + migrate ledger + che số server). Đóng nợ **2 nguồn sự thật** phát hiện tại `23a3027` (SAMPLE-first D167 · MASTER đo K6-β2b-CUT):\n\n- `src/lib/offers/mask.ts` (27 dòng) — `maskOfferForMember(row, showMoney)` · loop 4 field\n- `src/lib/cockpit/mask.ts` (113 dòng) — `maskMoneyRow(row, moneyVisible)` + 4 wrapper · loop 10 field\n\nLogic hai bên IDENTIC: `if (visible) return row; const out = { ...row }; for (const k of KEYS) if (k in out) out[k] = null; return out;` ⇒ Vi phạm D175 (hai nguồn sự thật).\n\n## Hình học\n\n```\nsrc/lib/permissions/mask.ts    ← FOUNDATION — maskFields<T>(row, fields, visible)\n  └─ pure fn · immutable (spread) · 0 import\n  └─ 21 dòng\n\nsrc/lib/offers/mask.ts         ← WRAPPER THIN\n  └─ import { maskFields } from '@/lib/permissions/mask'\n  └─ import { STAFF_MASKED_OFFER_FIELDS } from './constants'\n  └─ maskOfferForMember(row, showMoney) → return maskFields(row, STAFF_MASKED_OFFER_FIELDS, showMoney)\n\nsrc/lib/cockpit/mask.ts        ← WRAPPER THIN cho maskMoneyRow\n  └─ import { maskFields } from '@/lib/permissions/mask'\n  └─ STAFF_MASKED_KEYS + MemberMaskedKey type GIỮ NGUYÊN vị trí (miền cockpit)\n  └─ maskMoneyRow(row, moneyVisible) → return maskFields(row, STAFF_MASKED_KEYS, moneyVisible)\n  └─ maskProjectHeader / maskRefRow / maskCidRow · GIỮ (wrapper cho maskMoneyRow)\n  └─ maskLoginEmail · GIỮ (email pattern khác money pattern)\n  └─ maskPayload · GIỮ (gom-tại-1-chỗ · bên trong chảy qua maskMoneyRow mới)\n```\n\n## Ranh giới (CẤM hai nguồn sự thật · D175 · D202 · D203)\n\n**VẾ 1 · HELPER** — `maskFields` là hàm thuần I/O-free, immutable-by-spread, không đọc `hasPermission` (caller quyết `visible`).\n\n**VẾ 2 · CONSUMER** — mọi `src/lib/**/mask.ts` PHẢI import `maskFields`, KHÔNG chép loop `for (const k of KEYS/FIELDS) ... = null`. Guard test U-8 file-wide scan.\n\n**CẤM đọc `hasPermission`** trong khối này — β3-a chỉ refactor logic; nối `hasPermission` là §K6-β3-b.\n\n## Thừa kế (D148 vế 2 · §7 câu nghiệm thu)\n\nRoute/hàm khác cần mask theo danh sách field mới:\n\n```ts\nimport { maskFields } from '@/lib/permissions/mask';\nconst masked = maskFields(row, MY_FIELDS, visible);\n```\n\n- **IMPORT gì:** `maskFields` từ `@/lib/permissions/mask`\n- **TỪ ĐÂU:** `src/lib/permissions/mask.ts` — public entry, single source of truth\n- **KHAI DANH TÍNH gì:** không có — hàm thuần, caller quyết `visible` từ resolver phía server (β3-b nối `hasPermission`)\n- **BỊ TỪ CHỐI KHI NÀO:** không (hàm thuần); `visible=true` trả input nguyên (identity `===`); `fields` rỗng trả `{ ...row }` (shallow-copy giữ immutable contract); field không tồn tại trong `row` KHÔNG được thêm vào out (`if (k in out)`)\n\n## Khối kế thừa hạ nguồn\n\n- **§K6-β3-b · ĐÃ SHIP (23/08)** — 3 caller đọc `await hasPermission(session, 'commission')` CỬA 1 · D171 · wsId TỪ PHIÊN qua `getEffectiveRole`:\n  - `src/lib/offers/list.ts:150` — `showMoney` (thay `hasWsRole('LEADER')`)\n  - `src/lib/dashboard/fetch-data.ts:160` — `moneyVisible` (thay `role !== 'STAFF'`)\n  - `src/lib/cockpit/fetch-data.ts:131 · :683` — `moneyVisible` × 2 (buildContext + workspace summary path)\n  - Signature `maskFields`/`maskOfferForMember`/`maskMoneyRow` β3-a **GIỮ NGUYÊN 0 delta**.\n  - Wire cover cluster field mask HIỆN TẠI (14 field · commission-direct + commission-derivable · `STAFF_MASKED_OFFER_FIELDS` 4 + `STAFF_MASKED_KEYS` 10).\n- **§K6-β3-b-2 · CHỜ Jason chốt design** — 7 permKey Metrics còn lại (`totalPay·totalAds·totalBonus·expense·fund·payroll·perCid`) HIỆN chưa có field mask tương ứng. Nếu tick `totalAds` off → ẩn `totalAdsUsd` là hành vi mới, cần Jason chốt (STAFF có perm sẽ thấy? hay FOUNDER-only?).\n- **§K6-β3-c** — che số server-side ở các endpoint còn lại chưa gọi mask (grep audit).\n\n## Test guard\n\n`tests/kt-k6b3a-mask-foundation.test.mjs` (β3-a foundation) + `tests/kt-k6b3b-mask-permission-wire.test.mjs` (β3-b caller wire) — cùng bộ D203 balanced-coverage.\n\nβ3-a 10 sàn:\n- U-1/U-2 · VẾ 1 DƯƠNG (file + signature)\n- U-3/U-4/U-5 · VẾ 1 hành vi (mask · passthrough · immutable) qua `new Function()` runtime\n- U-6/U-7 · VẾ 2 DƯƠNG (2 consumer thin wrapper)\n- U-8 · VẾ 2 ÂM (file-wide scan loop mask ngoài permissions/mask.ts = 0)\n- U-9 · chống XANH RỖNG (regex TỪ CHỐI đột biến ⓓ)\n- U-10 · card này tồn tại + owns_files đủ 3 file\n"
+      "updatedAt": "2026-08-23T17:57:04.864Z",
+      "bodyHash": "a97767c3",
+      "body": "# Mask foundation — `maskFields`\n\nFoundation cho `§K6-β3` (gom mask + migrate ledger + che số server). Đóng nợ **2 nguồn sự thật** phát hiện tại `23a3027` (SAMPLE-first D167 · MASTER đo K6-β2b-CUT):\n\n- `src/lib/offers/mask.ts` (27 dòng) — `maskOfferForMember(row, showMoney)` · loop 4 field\n- `src/lib/cockpit/mask.ts` (113 dòng) — `maskMoneyRow(row, moneyVisible)` + 4 wrapper · loop 10 field\n\nLogic hai bên IDENTIC: `if (visible) return row; const out = { ...row }; for (const k of KEYS) if (k in out) out[k] = null; return out;` ⇒ Vi phạm D175 (hai nguồn sự thật).\n\n## Hình học\n\n```\nsrc/lib/permissions/mask.ts    ← FOUNDATION — maskFields<T>(row, fields, visible)\n  └─ pure fn · immutable (spread) · 0 import\n  └─ 21 dòng\n\nsrc/lib/offers/mask.ts         ← WRAPPER THIN\n  └─ import { maskFields } from '@/lib/permissions/mask'\n  └─ import { STAFF_MASKED_OFFER_FIELDS } from './constants'\n  └─ maskOfferForMember(row, showMoney) → return maskFields(row, STAFF_MASKED_OFFER_FIELDS, showMoney)\n\nsrc/lib/cockpit/mask.ts        ← WRAPPER THIN cho maskMoneyRow\n  └─ import { maskFields } from '@/lib/permissions/mask'\n  └─ STAFF_MASKED_KEYS + MemberMaskedKey type GIỮ NGUYÊN vị trí (miền cockpit)\n  └─ maskMoneyRow(row, moneyVisible) → return maskFields(row, STAFF_MASKED_KEYS, moneyVisible)\n  └─ maskProjectHeader / maskRefRow / maskCidRow · GIỮ (wrapper cho maskMoneyRow)\n  └─ maskLoginEmail · GIỮ (email pattern khác money pattern)\n  └─ maskPayload · GIỮ (gom-tại-1-chỗ · bên trong chảy qua maskMoneyRow mới)\n```\n\n## Ranh giới (CẤM hai nguồn sự thật · D175 · D202 · D203)\n\n**VẾ 1 · HELPER** — `maskFields` là hàm thuần I/O-free, immutable-by-spread, không đọc `hasPermission` (caller quyết `visible`).\n\n**VẾ 2 · CONSUMER** — mọi `src/lib/**/mask.ts` PHẢI import `maskFields`, KHÔNG chép loop `for (const k of KEYS/FIELDS) ... = null`. Guard test U-8 file-wide scan.\n\n**CẤM đọc `hasPermission`** trong khối này — β3-a chỉ refactor logic; nối `hasPermission` là §K6-β3-b.\n\n## Thừa kế (D148 vế 2 · §7 câu nghiệm thu)\n\nRoute/hàm khác cần mask theo danh sách field mới:\n\n```ts\nimport { maskFields } from '@/lib/permissions/mask';\nconst masked = maskFields(row, MY_FIELDS, visible);\n```\n\n- **IMPORT gì:** `maskFields` từ `@/lib/permissions/mask`\n- **TỪ ĐÂU:** `src/lib/permissions/mask.ts` — public entry, single source of truth\n- **KHAI DANH TÍNH gì:** không có — hàm thuần, caller quyết `visible` từ resolver phía server (β3-b nối `hasPermission`)\n- **BỊ TỪ CHỐI KHI NÀO:** không (hàm thuần); `visible=true` trả input nguyên (identity `===`); `fields` rỗng trả `{ ...row }` (shallow-copy giữ immutable contract); field không tồn tại trong `row` KHÔNG được thêm vào out (`if (k in out)`)\n\n## Khối kế thừa hạ nguồn\n\n- **§K6-β3-b · ĐÃ SHIP (23/08)** — 3 caller đọc `await hasPermission(session, 'commission')` CỬA 1 · D171 · wsId TỪ PHIÊN qua `getEffectiveRole`:\n  - `src/lib/offers/list.ts:150` — `showMoney` (thay `hasWsRole('LEADER')`)\n  - `src/lib/dashboard/fetch-data.ts:160` — `moneyVisible` (thay `role !== 'STAFF'`)\n  - `src/lib/cockpit/fetch-data.ts:131 · :683` — `moneyVisible` × 2 (buildContext + workspace summary path)\n  - Signature `maskFields`/`maskOfferForMember`/`maskMoneyRow` β3-a **GIỮ NGUYÊN 0 delta**.\n  - Wire cover cluster field mask HIỆN TẠI (14 field · commission-direct + commission-derivable · `STAFF_MASKED_OFFER_FIELDS` 4 + `STAFF_MASKED_KEYS` 10).\n- **§K6-β3-b-2 · CHỜ Jason chốt design** — 7 permKey Metrics còn lại (`totalPay·totalAds·totalBonus·expense·fund·payroll·perCid`) HIỆN chưa có field mask tương ứng. HF-1 (23/08 · D207 vế ②) đã chốt cho `totalAds`: gate γ TopProjects (`adsSpendAccrualUsd`) — user không có tick ⇒ figure null. 6 permKey còn lại vẫn chờ Jason chốt (STAFF có perm sẽ thấy? hay FOUNDER-only?).\n- **§K6-β3-c** — che số server-side ở các endpoint còn lại chưa gọi mask (grep audit).\n\n## Test guard\n\n`tests/kt-k6b3a-mask-foundation.test.mjs` (β3-a foundation) + `tests/kt-k6b3b-mask-permission-wire.test.mjs` (β3-b caller wire) — cùng bộ D203 balanced-coverage.\n\nβ3-a 10 sàn:\n- U-1/U-2 · VẾ 1 DƯƠNG (file + signature)\n- U-3/U-4/U-5 · VẾ 1 hành vi (mask · passthrough · immutable) qua `new Function()` runtime\n- U-6/U-7 · VẾ 2 DƯƠNG (2 consumer thin wrapper)\n- U-8 · VẾ 2 ÂM (file-wide scan loop mask ngoài permissions/mask.ts = 0)\n- U-9 · chống XANH RỖNG (regex TỪ CHỐI đột biến ⓓ)\n- U-10 · card này tồn tại + owns_files đủ 3 file\n"
     },
     {
       "id": "permission-console",
@@ -10157,6 +10157,13 @@
       "fromType": "page",
       "to": "/analytics-hub",
       "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "/analytics-hub/top-projects",
+      "fromType": "page",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
       "kind": "import"
     },
     {
@@ -18892,16 +18899,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@25"
+        "helper:requireSession@26"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 31
+          "line": 32
         },
         {
           "signal": "page-redirect-gate",
-          "line": 42
+          "line": 43
         }
       ]
     },
@@ -19856,6 +19863,12 @@
       "file": "scripts/gen-contract.mjs",
       "rule": "R7_SCRIPT_FILE",
       "node": "scripts/gen-contract.mjs",
+      "nodeType": "script"
+    },
+    {
+      "file": "scripts/gen-hf-ads-cost-baseline.mjs",
+      "rule": "R7_SCRIPT_FILE",
+      "node": "scripts/gen-hf-ads-cost-baseline.mjs",
       "nodeType": "script"
     },
     {
@@ -22061,6 +22074,18 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/dashboard/budget-terms.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/dashboard/budget-terms.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/dashboard/budget-terms.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/dashboard/budget-terms.mjs",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/dashboard/cache-invalidator.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/dashboard/cache-invalidator.ts",
@@ -22915,11 +22940,15 @@
         "kind": "symbol",
         "dedupeId": "symbol:__dirname",
         "name": "__dirname",
-        "count": 4,
+        "count": 5,
         "locations": [
           {
             "file": "scripts/backfill-affiliate-offer-id.mjs",
             "line": 59
+          },
+          {
+            "file": "scripts/gen-hf-ads-cost-baseline.mjs",
+            "line": 14
           },
           {
             "file": "scripts/pandora-baseline.mjs",
@@ -23051,7 +23080,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 935
+            "line": 957
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23119,7 +23148,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 183
+            "line": 194
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23136,7 +23165,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 133
+            "line": 140
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23153,7 +23182,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 112
+            "line": 119
           },
           {
             "file": "src/lib/permissions/server.ts",
@@ -23373,7 +23402,7 @@
           },
           {
             "file": "src/lib/cockpit/formulas.mjs",
-            "line": 86
+            "line": 81
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23491,7 +23520,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 1398
+            "line": 1432
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -24354,7 +24383,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:num",
         "name": "num",
-        "count": 7,
+        "count": 9,
         "locations": [
           {
             "file": "src/app/api/dashboard/overview/route.ts",
@@ -24369,8 +24398,16 @@
             "line": 75
           },
           {
+            "file": "src/lib/dashboard/budget-terms.d.mts",
+            "line": 35
+          },
+          {
+            "file": "src/lib/dashboard/budget-terms.mjs",
+            "line": 16
+          },
+          {
             "file": "src/lib/dashboard/compute-metrics.ts",
-            "line": 125
+            "line": 70
           },
           {
             "file": "src/lib/format.ts",
@@ -24696,7 +24733,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 117
+            "line": 124
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -24730,8 +24767,12 @@
         "kind": "symbol",
         "dedupeId": "symbol:ROOT",
         "name": "ROOT",
-        "count": 3,
+        "count": 4,
         "locations": [
+          {
+            "file": "scripts/gen-hf-ads-cost-baseline.mjs",
+            "line": 15
+          },
           {
             "file": "scripts/pandora-atlas.mjs",
             "line": 21
@@ -24743,6 +24784,23 @@
           {
             "file": "scripts/seed-permissions.mjs",
             "line": 31
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
+        "dedupeId": "symbol:safeDiv",
+        "name": "safeDiv",
+        "count": 2,
+        "locations": [
+          {
+            "file": "src/lib/dashboard/budget-terms.mjs",
+            "line": 23
+          },
+          {
+            "file": "src/lib/dashboard/compute-metrics.ts",
+            "line": 77
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25164,6 +25222,23 @@
       },
       {
         "kind": "symbol",
+        "dedupeId": "symbol:walk",
+        "name": "walk",
+        "count": 2,
+        "locations": [
+          {
+            "file": "scripts/gen-hf-ads-cost-baseline.mjs",
+            "line": 50
+          },
+          {
+            "file": "scripts/pandora-atlas.mjs",
+            "line": 104
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
         "dedupeId": "symbol:wb",
         "name": "wb",
         "count": 2,
@@ -25208,7 +25283,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 129
+            "line": 136
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25483,27 +25558,6 @@
             "file": "src/app/(dash)/dashboard/format.ts",
             "startLine": 10,
             "endLine": 32
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:328e3bb45d941113",
-        "hash": "328e3bb45d941113",
-        "size": 20,
-        "count": 2,
-        "preview": "function ok(m) { console.log(` ✓ ${m}`); pass++; }",
-        "locations": [
-          {
-            "file": "tests/dash-v1-formulas.test.mjs",
-            "startLine": 5,
-            "endLine": 26
-          },
-          {
-            "file": "tests/money-hotfix-compute-metrics.test.mjs",
-            "startLine": 15,
-            "endLine": 36
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -26033,27 +26087,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:ac298d05f468de16",
-        "hash": "ac298d05f468de16",
-        "size": 20,
-        "count": 2,
-        "preview": "function bad(m) { console.log(` ✗ ${m}`); fail++; process.exitCode = 1; }",
-        "locations": [
-          {
-            "file": "tests/dash-v1-formulas.test.mjs",
-            "startLine": 6,
-            "endLine": 27
-          },
-          {
-            "file": "tests/money-hotfix-compute-metrics.test.mjs",
-            "startLine": 16,
-            "endLine": 37
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:ac75a7071e36a864",
         "hash": "ac75a7071e36a864",
         "size": 20,
@@ -26148,27 +26181,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:d26a658101739fec",
-        "hash": "d26a658101739fec",
-        "size": 20,
-        "count": 2,
-        "preview": "function eq(actual, expected, msg) {",
-        "locations": [
-          {
-            "file": "tests/dash-v1-formulas.test.mjs",
-            "startLine": 7,
-            "endLine": 28
-          },
-          {
-            "file": "tests/money-hotfix-compute-metrics.test.mjs",
-            "startLine": 17,
-            "endLine": 38
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:d366961d8324b70f",
         "hash": "d366961d8324b70f",
         "size": 20,
@@ -26184,27 +26196,6 @@
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
             "startLine": 396,
             "endLine": 416
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:d55b2f7bc2c9c443",
-        "hash": "d55b2f7bc2c9c443",
-        "size": 20,
-        "count": 2,
-        "preview": "let pass = 0, fail = 0;",
-        "locations": [
-          {
-            "file": "tests/dash-v1-formulas.test.mjs",
-            "startLine": 4,
-            "endLine": 25
-          },
-          {
-            "file": "tests/money-hotfix-compute-metrics.test.mjs",
-            "startLine": 14,
-            "endLine": 35
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -26592,9 +26583,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3180,
+    "edge": 3183,
     "gate": 363,
-    "total": 3543
+    "total": 3546
   },
   "playbookBasenameConflict": []
 }

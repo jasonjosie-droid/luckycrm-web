@@ -288,7 +288,7 @@ export async function OfferCockpitView({
           wt={wt('W03')}
           tone="action"
           label={<span className="inline-flex items-center gap-1"><Icon name="attach_money" size={14} /> Total Ads · chi tiêu CID</span>}
-          value={fmtUsd(header.totalAdsUsd)}
+          value={fmtUsd(header.netCostOfferUsd)}
           sub={<>Total Bonus <b>{fmtUsd(header.unpaidUsd)}</b></>}
           splits={[<span key="c">{fmtCount(cidCount)} CID</span>, <span key="cpc">CPC {header.cpcAdsUsd != null ? fmtUsd(header.cpcAdsUsd) : '—'}</span>]}
         />
@@ -297,7 +297,7 @@ export async function OfferCockpitView({
           tone="info"
           label={<span className="inline-flex items-center gap-1"><Icon name="credit_card" size={14} /> Total Pay · đã settled</span>}
           value={fmtUsd(header.totalPayUsd)}
-          sub={<>Chênh dồn tích {fmtUsd((header.totalAdsUsd) - (header.totalPayUsd))}</>}
+          sub={<>Chênh dồn tích {fmtUsd((header.netCostOfferUsd) - (header.totalPayUsd))}</>}
           splits={[<span key="cpc">CPC {header.cpcPayUsd != null ? fmtUsd(header.cpcPayUsd) : '—'}</span>]}
         />
         <KpiTile
@@ -374,9 +374,9 @@ export async function OfferCockpitView({
                 <tr className="hover:bg-surface-raised">
                   <td className="px-3 py-2 border-b border-subtle">Chi phí quảng cáo</td>
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtUsd(header.totalPayUsd)}</td>
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtUsd(header.totalAdsUsd)}</td>
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtUsd(header.netCostOfferUsd)}</td>
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums text-data-neg">
-                    +{fmtUsd((header.totalAdsUsd) - (header.totalPayUsd))}
+                    +{fmtUsd((header.netCostOfferUsd) - (header.totalPayUsd))}
                   </td>
                 </tr>
                 <tr className="bg-surface-raised font-semibold">
@@ -471,7 +471,7 @@ export async function OfferCockpitView({
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtCount(r.impressions)}</td>
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtCount(r.clicks)}</td>
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtPct(r.ctr)}</td>
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtUsd(r.totalAdsUsd)}</td>
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtUsd(r.netCostOfferUsd)}</td>
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtUsd(r.totalPayUsd)}</td>
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.unpaidUsd != null ? fmtUsd(r.unpaidUsd) : '—'}</td>
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.commCashUsd != null ? fmtUsd(r.commCashUsd) : '—'}</td>

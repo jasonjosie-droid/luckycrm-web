@@ -77,7 +77,7 @@ const masked = maskFields(row, MY_FIELDS, visible);
   - `src/lib/cockpit/fetch-data.ts:131 · :683` — `moneyVisible` × 2 (buildContext + workspace summary path)
   - Signature `maskFields`/`maskOfferForMember`/`maskMoneyRow` β3-a **GIỮ NGUYÊN 0 delta**.
   - Wire cover cluster field mask HIỆN TẠI (14 field · commission-direct + commission-derivable · `STAFF_MASKED_OFFER_FIELDS` 4 + `STAFF_MASKED_KEYS` 10).
-- **§K6-β3-b-2 · CHỜ Jason chốt design** — 7 permKey Metrics còn lại (`totalPay·totalAds·totalBonus·expense·fund·payroll·perCid`) HIỆN chưa có field mask tương ứng. Nếu tick `totalAds` off → ẩn `totalAdsUsd` là hành vi mới, cần Jason chốt (STAFF có perm sẽ thấy? hay FOUNDER-only?).
+- **§K6-β3-b-2 · CHỜ Jason chốt design** — 7 permKey Metrics còn lại (`totalPay·totalAds·totalBonus·expense·fund·payroll·perCid`) HIỆN chưa có field mask tương ứng. HF-1 (23/08 · D207 vế ②) đã chốt cho `totalAds`: gate γ TopProjects (`adsSpendAccrualUsd`) — user không có tick ⇒ figure null. 6 permKey còn lại vẫn chờ Jason chốt (STAFF có perm sẽ thấy? hay FOUNDER-only?).
 - **§K6-β3-c** — che số server-side ở các endpoint còn lại chưa gọi mask (grep audit).
 
 ## Test guard

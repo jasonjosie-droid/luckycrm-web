@@ -36,11 +36,11 @@ if (src.includes("'safe'") && src.includes("'illusion'") && src.includes("'impos
 function computeCashPnl({ commissionUsd, totalPayUsd, taxFeeUsd, opCostUsd }) {
   return commissionUsd - totalPayUsd - taxFeeUsd - opCostUsd;
 }
-function computeAccrualPnl({ commissionUsd, totalAdsUsd, taxFeeUsd, opCostUsd }) {
-  return commissionUsd - totalAdsUsd - taxFeeUsd - opCostUsd;
+function computeAccrualPnl({ commissionUsd, netCostAccrualUsd, taxFeeUsd, opCostUsd }) {
+  return commissionUsd - netCostAccrualUsd - taxFeeUsd - opCostUsd;
 }
-function computeThresholdAdvantage({ totalAdsUsd, totalPayUsd }) {
-  const advantageUsd = totalAdsUsd - totalPayUsd;
+function computeThresholdAdvantage({ netCostAccrualUsd, totalPayUsd }) {
+  const advantageUsd = netCostAccrualUsd - totalPayUsd;
   const warning = totalPayUsd > 0 && advantageUsd > 0.80 * totalPayUsd;
   return { advantageUsd, warning };
 }
@@ -65,27 +65,27 @@ near(computeCashPnl({ commissionUsd: 100, totalPayUsd: 200, taxFeeUsd: 0, opCost
 
 // ─── Accrual P&L ────────────────────────────────────────────────────────
 console.log('\n▪ Accrual P&L (SciSpace)');
-near(computeAccrualPnl({ commissionUsd: 2600, totalAdsUsd: 2100, taxFeeUsd: 120, opCostUsd: 200 }), 180, 1e-9, '2600 - 2100 - 120 - 200 = 180');
+near(computeAccrualPnl({ commissionUsd: 2600, netCostAccrualUsd: 2100, taxFeeUsd: 120, opCostUsd: 200 }), 180, 1e-9, '2600 - 2100 - 120 - 200 = 180');
 
 // ─── Threshold Advantage + Warning (D21 · FIX-F7) ──────────────────────
 console.log('\n▪ Threshold Advantage');
 {
-  const a = computeThresholdAdvantage({ totalAdsUsd: 2100, totalPayUsd: 1800 });
+  const a = computeThresholdAdvantage({ netCostAccrualUsd: 2100, totalPayUsd: 1800 });
   near(a.advantageUsd, 300, 1e-9, 'advantage = 2100 - 1800');
   eq(a.warning, false, 'SciSpace 300 !> 0.80×1800=1440 → no warning');
 }
 {
-  const a = computeThresholdAdvantage({ totalAdsUsd: 1600, totalPayUsd: 1000 });
+  const a = computeThresholdAdvantage({ netCostAccrualUsd: 1600, totalPayUsd: 1000 });
   near(a.advantageUsd, 600, 1e-9, 'advantage = 600');
   eq(a.warning, false, '600 !> 800 = 0.80×1000');
 }
 {
-  const a = computeThresholdAdvantage({ totalAdsUsd: 2000, totalPayUsd: 1000 });
+  const a = computeThresholdAdvantage({ netCostAccrualUsd: 2000, totalPayUsd: 1000 });
   near(a.advantageUsd, 1000, 1e-9, 'advantage = 1000');
   eq(a.warning, true, '1000 > 800 → WARN');
 }
 {
-  const a = computeThresholdAdvantage({ totalAdsUsd: 500, totalPayUsd: 0 });
+  const a = computeThresholdAdvantage({ netCostAccrualUsd: 500, totalPayUsd: 0 });
   near(a.advantageUsd, 500, 1e-9, 'advantage even if pay=0');
   eq(a.warning, false, 'pay=0 blocks warning (no denominator)');
 }

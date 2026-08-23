@@ -22,11 +22,11 @@ import { Icon } from '@/components/shell/icons';
 export default function BudgetRingW9({
   budgetEffPct,
   optBudgetUsd,
-  totalAdsUsd,
+  netCostWorkspaceUsd,
 }: {
   budgetEffPct: number;
   optBudgetUsd: number;
-  totalAdsUsd: number;
+  netCostWorkspaceUsd: number;
 }) {
   const CIRC = 2 * Math.PI * 40; // ≈ 251.33
   const clamped = Math.max(0, Math.min(100, budgetEffPct));
@@ -65,7 +65,7 @@ export default function BudgetRingW9({
         {/* K8b-FIX-1: giữ text nhãn "bonus" (không phải "nợ"), thang màu đảo. */}
       </svg>
       <div className="text-[11px] text-secondary text-center tabular-nums">
-        {fmtUsd(optBudgetUsd)} / {fmtUsd(totalAdsUsd)}
+        {fmtUsd(optBudgetUsd)} / {fmtUsd(netCostWorkspaceUsd)}
       </div>
     </article>
   );
