@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-22T16:30:11+07:00",
-  "gitSha": "b3b59fb",
+  "generatedAt": "2026-08-22T19:06:21+07:00",
+  "gitSha": "9636a64",
   "counts": {
     "pages": 76,
     "apiRoutes": 202,
@@ -25,8 +25,8 @@
     "totalLoadGate": 363,
     "totalLoadTotal": 3528,
     "playbookBasenameConflict": 0,
-    "found": 518,
-    "scanned": 518,
+    "found": 516,
+    "scanned": 516,
     "unreadable": 0
   },
   "pages": [
@@ -1592,7 +1592,7 @@
     {
       "path": "/api/permissions",
       "file": "src/app/api/permissions/route.ts",
-      "hash": "474b7197",
+      "hash": "b146fe98",
       "methods": [
         "GET",
         "POST",
@@ -4649,23 +4649,23 @@
         "lucky-crm/src/lib/permissions/server.ts",
         "lucky-crm/src/lib/permissions/redact.mjs",
         "lucky-crm/src/lib/permissions/delegation.mjs",
-        "lucky-crm/src/lib/permissions/view-as.mjs",
         "lucky-crm/src/lib/permissions/seed.mjs",
         "lucky-crm/src/lib/permissions/seed-writer.ts"
       ],
       "invariants": [
         "Gate LEADER+ (D44) · STAFF không thấy (D179/L36)",
         "UI chỉ hiển thị thứ server trả (D175/D184 · CẤM hai nguồn sự thật)",
-        "viewAs chỉ HẠ, không NÂNG · kẹp trần bằng danh tính phiên (D186 · §2.3)",
-        "POST/DELETE ghi theo vai THẬT · không đọc viewAs (D186)"
+        "callerRole = danh tính phiên máy chủ phân giải (§2.3 · CẤM caller-supplied)",
+        "Cột Tầng 1 = vai caller quản được · SUY từ canDelegateToRole + ROLES_LADDER (D179 · B3 · 0 mảng gõ cứng)",
+        "visibleKeySet derive từ data.permKeys server (D202 · D187)"
       ],
       "related": [
         "playbook.debug"
       ],
       "title": "Permission Console (PC v2) — LEADER+",
-      "updatedAt": "2026-08-22T10:11:02.543Z",
-      "bodyHash": "257b3b75",
-      "body": "# Permission Console (PC v2)\n\nBề mặt phân quyền hai tầng cho LEADER trở lên (D44 · D179 hình A′ · L36):\n\n- **Tầng 1 · Bảng vai (xem)** — HÀNG = 21 quyền (nhóm 3 Metrics/Tools/Features · nguồn `PERMISSION_META`) × CỘT = **đúng những vai caller quản được**. Số cột **suy** từ `canDelegateToRole` — LEADER thấy 1 cột STAFF · FOUNDER thấy 2 (LEADER · STAFF) · SYSTEM thấy 3.\n- **Tầng 2 · Panel per-người** — chọn 1 người trong `members[]` server trả → 21 hàng + toggle. Mỗi ô ghi *\"mặc định theo vai\"* (source `default`) hoặc *\"&lt;ai&gt; cấp\"* (source `grant` · dùng `grantedBy`).\n- **View-as** — 3 nút gọi lại `GET ?viewAs=<vai>`. Trạng thái nút đọc `viewAsEffective` server trả (không state cục bộ · D186 nút phản ánh sự thật).\n\n## Hình học · KHÔNG CUỘN NGANG (D178 · L35)\n\n- Cột tầng 1 tối đa **3** (bậc vai · ít và cố định) — vừa mọi cỡ workspace, kể cả 20 người.\n- HÀNG cuộn dọc (tự nhiên) — 21 quyền chia nhóm 3.\n- Nhãn quyền hiển thị trên MỘT dòng, không bẻ chữ dọc, không cắt `…` (E17 mặt dương).\n\n## Ranh giới (CẤM hai nguồn sự thật · D175/D184)\n\nServer (`redact` β2a + `resolveViewAs` β2b-1) đã cắt DÒNG (D75) và Ô (D62) theo caller thật + viewAs kẹp trần. UI **CHỈ RENDER** thứ server trả (`members`/`permKeys`/`cells`) — **CẤM** tự lọc lại, **CẤM** dựng ô khoá cho thứ server đã cắt.\n\n## Delegation chain\n\nGhi trong `POST`/`DELETE /api/permissions`:\n- **delegation-scope** (D44 · theo QUYỀN) — caller chỉ cấp được thứ chính mình có.\n- **ladder-scope** (D180 · D179 · §3.3 · theo BẬC) — caller chỉ chạm được bậc THẤP HƠN HẲN mình (`canDelegateToRole` strict `>`).\n\n## Chuỗi K6 đóng\n\n`K6-α` registry + rbac-gate (D44·D71·D168b·D169) → `K6-β1` Permission model + hasPermission HAI CỬA (D170·D171·D172·D173·D174) → `K6-β2a` redact hàm thuần siết D62/D75 (D175·D176·D177) → `HF-DELEG-LADDER` (D179/L36·D180·D181·D182) → `HF-GRANT-MODEL` seed thay default runtime (D183·D184·D185) → `K6-β2b-1` view-as chỉ hạ không nâng (D186) → **`K6-β2b-2`** bề mặt UI (khối này · D178·D179 hình A′).\n"
+      "updatedAt": "2026-08-23T07:54:43.986Z",
+      "bodyHash": "b55fef07",
+      "body": "# Permission Console (PC v2)\n\nBề mặt phân quyền hai tầng cho LEADER trở lên (D44 · D179 hình A′ · L36):\n\n- **Tầng 1 · Bảng vai (xem)** — HÀNG = 21 quyền (nhóm 3 Metrics/Tools/Features · nguồn `PERMISSION_META`) × CỘT = **đúng những vai caller quản được**. Số cột **suy** từ `canDelegateToRole(data.callerRole, ...)` — LEADER thấy 1 cột STAFF · FOUNDER thấy 2 (LEADER · STAFF) · SYSTEM thấy 3.\n- **Tầng 2 · Panel per-người** — chọn 1 người trong `members[]` server trả → 21 hàng + toggle. Mỗi ô ghi *\"mặc định theo vai\"* (source `default`) hoặc *\"&lt;ai&gt; cấp\"* (source `grant` · dùng `grantedBy`).\n\n## Hình học · KHÔNG CUỘN NGANG (D178 · L35)\n\n- Cột tầng 1 tối đa **3** (bậc vai · ít và cố định) — vừa mọi cỡ workspace, kể cả 20 người.\n- HÀNG cuộn dọc (tự nhiên) — 21 quyền chia nhóm 3.\n- Nhãn quyền hiển thị trên MỘT dòng, không bẻ chữ dọc, không cắt `…` (E17 mặt dương).\n\n## Ranh giới (CẤM hai nguồn sự thật · D175/D184)\n\nServer (`redact` β2a) đã cắt DÒNG (D75) và Ô (D62) theo caller thật. UI **CHỈ RENDER** thứ server trả (`members`/`permKeys`/`cells`) — **CẤM** tự lọc lại, **CẤM** dựng ô khoá cho thứ server đã cắt. `visibleKeySet` client PHẢI derive từ `data.permKeys` server (D187/D202 · khoá bằng test U-10).\n\n## Delegation chain\n\nGhi trong `POST`/`DELETE /api/permissions`:\n- **delegation-scope** (D44 · theo QUYỀN) — caller chỉ cấp được thứ chính mình có.\n- **ladder-scope** (D180 · D179 · §3.3 · theo BẬC) — caller chỉ chạm được bậc THẤP HƠN HẲN mình (`canDelegateToRole` strict `>`).\n\n## §K6-β2b-CUT (23/08 · D188)\n\nHạ tầng \"xem-như\" (sidecar helper thuần · query param · field response · state client + thanh 3-nút bar · callback + useMemo options) ĐÃ GỠ hoàn toàn. Jason chốt: đây là công cụ duyệt mockup demo R2, không phải feature sản phẩm. Cả hình (a) 3-nút chọn góc vai lẫn (b) MASTERMIND xem như một người cụ thể đều cắt. GIỮ `callerRole` (§2.3 · danh tính phiên) — cột Tầng 1 nay đổi nguồn từ field xem-như sang `data.callerRole`. Shape D179 hình A′ giữ nguyên.\n\n## Chuỗi K6 đóng\n\n`K6-α` registry + rbac-gate (D44·D71·D168b·D169) → `K6-β1` Permission model + hasPermission HAI CỬA (D170·D171·D172·D173·D174) → `K6-β2a` redact hàm thuần siết D62/D75 (D175·D176·D177) → `HF-DELEG-LADDER` (D179/L36·D180·D181·D182) → `HF-GRANT-MODEL` seed thay default runtime (D183·D184·D185) → `K6-β2b-2` UI hình A′ (D178·D179) → `§K6-β2b-2-FIX-1` khoá visibleKeySet derive từ server (D187·D202) → **`§K6-β2b-CUT`** gỡ \"xem-như\" toàn bộ, Tầng 1 dùng callerRole (D188 · D203 · khối này).\n"
     },
     {
       "id": "playbook.debug",
@@ -17392,7 +17392,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkApiRole@176"
+        "helper:checkApiRole@169"
       ],
       "inlineSignals": [
         {
@@ -17401,15 +17401,15 @@
         },
         {
           "signal": "getEffectiveRole",
-          "line": 180
+          "line": 173
         },
         {
           "signal": "getEffectiveRole",
-          "line": 283
+          "line": 266
         },
         {
           "signal": "getEffectiveRole",
-          "line": 358
+          "line": 341
         }
       ]
     },
@@ -22481,18 +22481,6 @@
       "file": "src/lib/permissions/server.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/permissions/server.ts",
-      "nodeType": "lib"
-    },
-    {
-      "file": "src/lib/permissions/view-as.d.mts",
-      "rule": "R4_LIB_FILE",
-      "node": "src/lib/permissions/view-as.d.mts",
-      "nodeType": "lib"
-    },
-    {
-      "file": "src/lib/permissions/view-as.mjs",
-      "rule": "R4_LIB_FILE",
-      "node": "src/lib/permissions/view-as.mjs",
       "nodeType": "lib"
     },
     {

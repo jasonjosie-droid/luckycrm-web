@@ -1,16 +1,22 @@
 'use client';
 // §K6-β2b-2 · Permission Console (PC v2) client · hình A′ (D178 · D179 · L36).
 //
-// 3 BẤT BIẾN BẢO MẬT UI (mệnh đề của khối này):
+// §K6-β2b-CUT · D188 · 23/08 · view-as CẮT toàn bộ (Jason chốt: view-as là
+// công cụ duyệt mockup demo R2, KHÔNG phải feature). Hạ tầng "xem-như" đã
+// gỡ: state pending · callback handler · useMemo options list · thanh 3-nút
+// bar · destructure field từ response · useEffect pattern init dùng field
+// đó. B2 (đọc field server) không còn ý nghĩa và đã cắt cùng bar. Bất biến
+// còn lại: B1 (UI chỉ render thứ server cắt · D62) + B3 (cột tầng 1 suy từ
+// canDelegateToRole · 0 mảng gõ cứng · D179).
+//
+// 2 BẤT BIẾN BẢO MẬT UI HIỆN THỜI (sau CUT):
 //   B1 · UI CHỈ RENDER thứ server đã cắt — members/permKeys/cells NGUYÊN VẸN
 //        server trả. CẤM tự lọc lại dòng/ô, CẤM dựng ô khoá cho thứ đã cắt.
-//        Lý do: hai nguồn sự thật là bệnh (D175/D184). β2a redact + β2b-1
-//        resolveViewAs đã đóng lỗ D62/D75 tại SERVER.
-//   B2 · Trạng thái nút view-as đọc `viewAsEffective` (server trả), KHÔNG
-//        state cục bộ vừa bấm. Lý do: D186 nút phản ánh SỰ THẬT server —
-//        LEADER bấm viewAs=SYSTEM ⇒ server hạ về LEADER ⇒ nút phải hiện LEADER.
-//   B3 · Cột tầng 1 suy từ `canDelegateToRole` · 0 mảng vai gõ cứng. Thêm
-//        bậc vai sau ⇒ bảng tự đúng. Nguồn thang: `ROLES_LADDER` (K11).
+//        Lý do: hai nguồn sự thật là bệnh (D175/D184). β2a `redact` đã đóng
+//        lỗ D62/D75 tại SERVER.
+//   B3 · Cột tầng 1 suy từ `canDelegateToRole` + `ROLES_LADDER` · 0 mảng vai
+//        gõ cứng. Nguồn `data.callerRole` (§2.3 · máy chủ phân giải từ phiên).
+//        Thêm bậc vai sau ⇒ bảng tự đúng.
 //
 // KHÔNG CUỘN NGANG (D178·L35 · E17 CẢ HAI MẶT):
 //   Yêu cầu là KẾT QUẢ (không thanh cuộn ngang · mọi nhãn đọc trọn vẹn ·
@@ -42,7 +48,7 @@ import {
   PERMISSIONS_TOOLS,
 } from '@/lib/permissions/registry';
 
-// ─── Types khớp shape server β2b-1 trả (route.ts:245-270) ────────────────
+// ─── Types khớp shape server trả sau §K6-β2b-CUT (route.ts GET) ─────────
 type Role = 'STAFF' | 'LEADER' | 'FOUNDER' | 'SYSTEM';
 type Cell = { source: 'default' | 'grant'; grantedBy: number | null };
 type Member = {
@@ -56,7 +62,6 @@ type ApiResp = {
   ok: boolean;
   wsId?: number;
   callerRole?: Role;
-  viewAsEffective?: Role;
   permKeys?: string[];
   callerGranted?: string[];
   members?: Member[];
@@ -76,10 +81,9 @@ const GROUPS = [
 // B3 · CẤM gõ cứng — thêm bậc vai vào ROLES_LADDER ⇒ cột tự nhân lên.
 // (SYSTEM là trạng thái, không phải bậc member ⇒ không nằm trong ROLES_LADDER.)
 
-async function fetchApi(viewAs: Role | null): Promise<ApiResp> {
-  const qs = viewAs ? `?viewAs=${encodeURIComponent(viewAs)}` : '';
+async function fetchApi(): Promise<ApiResp> {
   try {
-    const res = await fetch('/api/permissions' + qs, { cache: 'no-store' });
+    const res = await fetch('/api/permissions', { cache: 'no-store' });
     return await res.json();
   } catch {
     return { ok: false, error: 'network' };
@@ -90,19 +94,14 @@ export default function PermissionConsoleClient() {
   const [data, setData] = useState<ApiResp | null>(null);
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState('');
-  // [!] B2 · `pendingViewAs` CHỈ để disable button trong lúc fetch — KHÔNG
-  // dùng làm nguồn xác định nút nào active. Nút active đọc `data.viewAsEffective`.
-  const [pendingViewAs, setPendingViewAs] = useState<Role | null>(null);
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [pendingCells, setPendingCells] = useState<Set<string>>(new Set());
 
-  // Fetch initial (viewAs=null ⇒ server trả góc mặc định = callerRoleReal).
-  const load = useCallback(async (viewAs: Role | null) => {
+  const load = useCallback(async () => {
     setLoading(true);
     setMsg('');
-    const resp = await fetchApi(viewAs);
+    const resp = await fetchApi();
     setLoading(false);
-    setPendingViewAs(null);
     if (!resp.ok) {
       setMsg(resp.error || 'load-error');
       return;
@@ -116,39 +115,19 @@ export default function PermissionConsoleClient() {
   }, [selectedUserId]);
 
   useEffect(() => {
-    void load(null);
+    void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleViewAs = useCallback((role: Role) => {
-    setPendingViewAs(role);
-    void load(role);
-  }, [load]);
-
   // Cột tầng 1 · B3 SUY từ canDelegateToRole (không mảng gõ cứng).
-  // ROLES_LADDER = ['FOUNDER', 'LEADER', 'STAFF'] (giảm dần bậc).
+  // §K6-β2b-CUT · D188 · nguồn `data.callerRole` (§2.3 · danh tính phiên máy
+  // chủ phân giải, KHÔNG caller-supplied). ROLES_LADDER = ['FOUNDER',
+  // 'LEADER', 'STAFF'] (giảm dần bậc · K11 · role-rank.mjs).
   const manageableRoles = useMemo(() => {
-    if (!data?.viewAsEffective) return [];
-    return ROLES_LADDER.filter((role) =>
-      canDelegateToRole(data.viewAsEffective as string, role),
-    );
-  }, [data?.viewAsEffective]);
-
-  // Nút view-as · bậc THẤP HƠN HOẶC BẰNG callerRole (không nâng · D186).
-  // [!] B3 · SUY từ ROLES_LADDER + canDelegateToRole — CẤM mảng vai gõ cứng.
-  // Thêm bậc vào ROLES_LADDER ⇒ options tự cập. SYSTEM là TRẠNG THÁI (không
-  // nằm trong ROLES_LADDER) ⇒ prepend khi caller===SYSTEM (1 dòng dữ liệu,
-  // không phải mảng 3 vai). Server clamp lại nếu client gửi bậc cao hơn —
-  // chính là kiểm chứng B2 (nút bấm phản ánh sự thật server).
-  const viewAsOptions = useMemo<Role[]>(() => {
     if (!data?.callerRole) return [];
-    const caller = data.callerRole;
-    const memberRoles = ROLES_LADDER.filter(
-      (role) => role === caller || canDelegateToRole(caller, role),
+    return ROLES_LADDER.filter((role) =>
+      canDelegateToRole(data.callerRole as string, role),
     );
-    return caller === 'SYSTEM'
-      ? (['SYSTEM', ...memberRoles] as Role[])
-      : (memberRoles as Role[]);
   }, [data?.callerRole]);
 
   // Tầng 2 · người được chọn — B1 · KHÔNG filter lại `data.members`, chỉ
@@ -180,7 +159,7 @@ export default function PermissionConsoleClient() {
     }
     // Refetch để đọc lại source/grantedBy từ server (source of truth).
     // KHÔNG optimistic update `cells` — trách nhiệm server quyết source/grantedBy.
-    void load(data?.viewAsEffective === data?.callerRole ? null : (data?.viewAsEffective ?? null));
+    void load();
   }
 
   if (loading && !data) {
@@ -207,7 +186,7 @@ export default function PermissionConsoleClient() {
     );
   }
 
-  const { callerRole, viewAsEffective, permKeys = [], members = [] } = data;
+  const { callerRole, permKeys = [], members = [] } = data;
   const visibleKeySet = new Set(permKeys);
 
   return (
@@ -218,9 +197,6 @@ export default function PermissionConsoleClient() {
       </h1>
       <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginBottom: '1rem' }}>
         Vai của bạn: <strong style={{ color: 'var(--text-primary)' }}>{callerRole}</strong>
-        {viewAsEffective !== callerRole && (
-          <> · đang xem góc: <strong style={{ color: 'var(--link-fg)' }}>{viewAsEffective}</strong></>
-        )}
       </p>
 
       {msg && (
@@ -238,50 +214,6 @@ export default function PermissionConsoleClient() {
           {msg}
         </div>
       )}
-
-      {/* ─── View-as bar (B2 · nút đọc viewAsEffective, KHÔNG state cục bộ) ─ */}
-      <div
-        role="group"
-        aria-label="View as role"
-        style={{
-          display: 'flex',
-          gap: '0.375rem',
-          flexWrap: 'wrap',
-          marginBottom: '1.25rem',
-        }}
-      >
-        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', alignSelf: 'center', marginRight: '0.25rem' }}>
-          Xem góc:
-        </span>
-        {viewAsOptions.map((role) => {
-          // [!] B2 · active = so với viewAsEffective server trả · KHÔNG state
-          // cục bộ (pendingViewAs chỉ dùng disable trong lúc fetch).
-          const active = viewAsEffective === role;
-          const pending = pendingViewAs === role;
-          return (
-            <button
-              key={role}
-              type="button"
-              disabled={pending || loading}
-              onClick={() => handleViewAs(role)}
-              style={{
-                padding: '0.375rem 0.75rem',
-                fontSize: '0.75rem',
-                fontWeight: active ? 600 : 400,
-                background: active ? 'var(--nav-active-bg)' : 'var(--surface-panel)',
-                color: active ? 'var(--nav-active-fg)' : 'var(--text-primary)',
-                border: `1px solid ${active ? 'var(--nav-active-fg)' : 'var(--border-strong)'}`,
-                borderRadius: '4px',
-                cursor: pending ? 'wait' : 'pointer',
-                opacity: pending ? 0.6 : 1,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              As {role}
-            </button>
-          );
-        })}
-      </div>
 
       {/* ─── Tầng 1 · Bảng vai (xem · KHÔNG tick) ─────────────────── */}
       <section

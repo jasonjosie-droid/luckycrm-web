@@ -55,12 +55,9 @@ import { canDelegateToRole } from '@/lib/permissions/delegation.mjs';
 // Sidecar `.mjs` + `.d.mts` khuôn `pick-prev.mjs`/`key-resolver-policy.mjs` —
 // TS tự đọc `redact.d.mts` cho type khi import từ `.mjs`.
 import { redact } from '@/lib/permissions/redact.mjs';
-// §K6-β2b-1 · D186 · hàm THUẦN sidecar phân giải góc nhìn — "chỉ HẠ, không NÂNG".
-// `viewAs` là tham số caller-supplied ⇒ PHẢI kẹp trần bằng danh tính từ phiên
-// (§2.3 luật ÂM tối thượng). Nhận thẳng ⇒ LEADER gửi viewAs=SYSTEM là thấy tất.
-// Sidecar `.mjs` + `.d.mts` — khuôn `delegation.mjs` / `redact.mjs`. Chỉ áp
-// cho GET (đọc). POST/DELETE viết theo VAI THẬT — không đọc `viewAs`.
-import { resolveViewAs } from '@/lib/permissions/view-as.mjs';
+// §K6-β2b-CUT · D188 · view-as CẮT (23/08). Sidecar + import + query param +
+// field response TRẢ VỀ (view-as effective) ĐÃ GỠ toàn bộ. GIỮ `callerRole`
+// trong response — danh tính phiên (§2.3), không "xem-như".
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -148,11 +145,10 @@ async function checkTargetLadder(
 }
 
 // ─── GET /api/permissions ─────────────────────────────────────────────────
-// Trả matrix cho β2b UI. Cấu trúc SAU KHI SIẾT (K6-β2a · D175 + §K6-β2b-1 · D186):
+// Trả matrix cho β2b UI. Cấu trúc SAU KHI SIẾT (K6-β2a · D175 + §K6-β2b-CUT · D188):
 //   {
 //     ok, wsId,
-//     callerRole: 'STAFF'|'LEADER'|'FOUNDER'|'SYSTEM',   // §K6-β2b-1 · vai THẬT
-//     viewAsEffective: 'STAFF'|'LEADER'|'FOUNDER'|'SYSTEM', // §K6-β2b-1 · sau resolveViewAs
+//     callerRole: 'STAFF'|'LEADER'|'FOUNDER'|'SYSTEM',   // §2.3 · vai THẬT do máy chủ phân giải
 //     permKeys: string[],               // ĐÃ CẮT theo D62 — chỉ ô caller thấy được
 //     callerGranted: PermissionKey[],   // quyền hiệu dụng của caller (β2b vẽ)
 //     members: [{ userId, name, email, role, cells: { [permKey]: {source, grantedBy} } }]
@@ -164,15 +160,12 @@ async function checkTargetLadder(
 // bất biến workspaceId (D171·D173·D174) vẫn chạy — chỉ shape output GET
 // mới siết qua `redact` hàm thuần (D175 lối thoát trần D174).
 //
-// §K6-β2b-1 · D186 · view-as là mệnh đề BẢO MẬT SERVER (chỉ HẠ, không NÂNG):
-//   - `callerRole` (mới) = vai THẬT · β2b-2 tầng 1 (bảng vai) cần biết caller
-//     quản vai nào (thang D179). SYSTEM nếu session.isSystem, ngược lại wsRole.
-//   - `viewAs` từ query — TƯ CÁCH mong muốn. Kẹp trần bằng resolveViewAs TRƯỚC
-//     khi truyền vào redact (D182 TIÊU THỤ · D172/D185 LIÊN KẾT ĐỐI SỐ).
-//   - `viewAsEffective` trả để β2b-2 biết góc thực sự đang áp (nút bấm phải
-//     phản ánh SỰ THẬT server, không phải thứ client mong muốn).
-//   - POST/DELETE 0 delta — viewAs CHỈ ảnh hưởng đọc; ghi luôn theo vai thật.
-export async function GET(req: Request) {
+// §K6-β2b-CUT · D188 · 23/08 · view-as CẮT hoàn toàn (Jason chốt: view-as là
+// công cụ duyệt mockup demo R2, KHÔNG phải feature sản phẩm). Toàn bộ hạ
+// tầng "xem-như" đã gỡ (sidecar + import + query param + field response +
+// coerce state). GIỮ `callerRole` (§2.3 danh tính phiên) · redact nhận
+// thẳng callerRoleReal.
+export async function GET() {
   const guard = await checkApiRole('LEADER');
   if (guard instanceof Response) return guard;
   const session = guard;
@@ -212,11 +205,10 @@ export async function GET(req: Request) {
     grantsByUser.set(g.userId, arr);
   }
 
-  // §K6-β2b-1 · D186 · Vai THẬT của caller — SYSTEM (trạng thái nâng quyền tạm
-  // D68) hoặc wsRole thô. §2.3: caller khai TƯ CÁCH, MÁY CHỦ phân giải DANH
-  // TÍNH — callerRoleReal đến TỪ PHIÊN, CẤM caller-supplied. Bậc lạ ⇒ STAFF
-  // fail-safe (khuôn hasAtLeastRank V1b · route đã chặn STAFF qua checkApiRole
-  // 'LEADER' nên đây là bảo hiểm chồng, chưa lộ ra tới đây).
+  // §2.3 · Vai THẬT của caller — SYSTEM (trạng thái nâng quyền tạm D68) hoặc
+  // wsRole thô. Máy chủ phân giải DANH TÍNH từ phiên — callerRoleReal CẤM
+  // caller-supplied. Bậc lạ ⇒ STAFF fail-safe (khuôn hasAtLeastRank V1b ·
+  // route đã chặn STAFF qua checkApiRole 'LEADER', bảo hiểm chồng).
   const callerRoleReal: 'STAFF' | 'LEADER' | 'FOUNDER' | 'SYSTEM' =
     session.isSystem
       ? 'SYSTEM'
@@ -224,29 +216,21 @@ export async function GET(req: Request) {
         ? wsRole
         : 'STAFF';
 
-  // §K6-β2b-1 · D186 · Phân giải góc nhìn — CHỈ HẠ, không NÂNG. viewAsEffective
-  // là ĐỐI SỐ NGUYÊN VẸN truyền vào redact (D172/D185 LIÊN KẾT ĐỐI SỐ · D182
-  // TIÊU THỤ). CẤM đọc caller-supplied wsId (§2.3), CHỈ đọc `viewAs` query.
-  const viewAsRaw = new URL(req.url).searchParams.get('viewAs');
-  const viewAsEffective = resolveViewAs(callerRoleReal, viewAsRaw);
+  // Coerce callerRoleReal ⇒ (isSystem, role) cho redact input. redact.mjs L61
+  // (D75) + L47 (D62) short-circuit qua `caller.isSystem`; khi isSystem=true,
+  // `caller.role` chỉ là placeholder (không đọc).
+  const isSystemCaller = callerRoleReal === 'SYSTEM';
+  const roleForRedact: 'STAFF' | 'LEADER' | 'FOUNDER' = isSystemCaller
+    ? 'FOUNDER' // placeholder · isSystem=true short-circuits trong redact
+    : (callerRoleReal as 'STAFF' | 'LEADER' | 'FOUNDER');
 
-  // Coerce viewAsEffective ⇒ (isSystemView, roleView) cho redact input.
-  // redact.mjs L61 (D75) và L47 (D62) short-circuit qua `caller.isSystem`;
-  // khi isSystemView=true, `caller.role` chỉ là placeholder (không đọc).
-  // 🟥 CẤM đè bằng callerRoleReal ở đây — sẽ phá bất biến D186 (viewAs=STAFF
-  // của FOUNDER phải cho ra roleView='STAFF', không 'FOUNDER').
-  const isSystemView = viewAsEffective === 'SYSTEM';
-  const roleView: 'STAFF' | 'LEADER' | 'FOUNDER' = isSystemView
-    ? 'FOUNDER' // placeholder · isSystemView=true short-circuits trong redact
-    : (viewAsEffective as 'STAFF' | 'LEADER' | 'FOUNDER');
-
-  // Siết qua redact hàm thuần (D175 · D62 · D75 · D44 · D186 view-as).
+  // Siết qua redact hàm thuần (D175 · D62 · D75 · D44).
   // NextResponse.json(...) nhận `redacted.*` — KHÔNG nhận thẳng memberships.map
   // (khoá liên kết đối số · khuôn M8-CHÉO/P2i-ĐỐI-SỐ từ β1-FIX-1/2).
   const redacted = redact({
     caller: {
-      role: roleView,
-      isSystem: isSystemView,
+      role: roleForRedact,
+      isSystem: isSystemCaller,
       granted: callerGranted,
     },
     members: memberships.map((m) => ({
@@ -265,7 +249,6 @@ export async function GET(req: Request) {
     ok: true,
     wsId,
     callerRole: callerRoleReal,
-    viewAsEffective,
     permKeys: redacted.permKeys,
     callerGranted,
     members: redacted.members,

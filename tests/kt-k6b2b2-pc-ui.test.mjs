@@ -43,7 +43,7 @@
 // │ Ô "không dựng nổi đột biến": KHÔNG có.
 // └──────────────────────────────────────────────────────────────────────
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -54,6 +54,8 @@ const PAGE_PATH = join(ROOT, 'src/app/(dash)/settings/permissions/page.tsx');
 const CLIENT_PATH = join(ROOT, 'src/app/(dash)/settings/permissions/PermissionConsoleClient.tsx');
 const NAV_PATH = join(ROOT, 'src/components/shell/nav-data.ts');
 const CARD_PATH = join(ROOT, 'docs/pandora/permission-console.md');
+// §K6-β2b-CUT · D188 · U-11 cần soi cả server (VẾ 2) — API route.ts
+const ROUTE_PATH = join(ROOT, 'src/app/api/permissions/route.ts');
 
 let pass = 0;
 let fail = 0;
@@ -265,26 +267,16 @@ function stripComments(src) {
   );
 }
 
-// ══ U-6 · B2 · Nút view-as active đọc viewAsEffective ═══════════════════
-{
-  const clientSrc = readFileSync(CLIENT_PATH, 'utf8');
-  const clientCode = stripComments(clientSrc);
-  // Trích thân function chứa nút — regex bám `active = viewAsEffective === role`
-  // hoặc `active = data.viewAsEffective === role`. Chấp cả 2 dạng destructure.
-  const activeAssignRe = /const\s+active\s*=\s*(?:data\.)?viewAsEffective\s*===\s*[A-Za-z_$][\w$]*/;
-  assert(
-    activeAssignRe.test(clientCode),
-    'U-6a 🟥 · client.tsx có `const active = viewAsEffective === <role>` (B2 · đọc SỰ THẬT server · D186 · đột biến ĐB-Ⓑ)',
-  );
-  // 🟥 ÂM · `active` KHÔNG được đọc từ `pendingViewAs` (state cục bộ).
-  // Regex chặn: `active = pendingViewAs === X` hoặc `active: pendingViewAs === X`.
-  assert(
-    !/(?:const\s+active\s*=|active\s*:)\s*pendingViewAs\s*===/.test(clientCode),
-    'U-6b 🟥 · `active` KHÔNG được đọc `pendingViewAs === ...` (B2 · pendingViewAs CHỈ dùng disable · D186)',
-  );
-}
+// ══ U-6 · XOÁ (§K6-β2b-CUT · D188 · 23/08) ══════════════════════════════
+// Ban đầu U-6 khoá "nút view-as active đọc từ field xem-như server trả"
+// (B2 · D186). Sau §K6-β2b-CUT gỡ toàn bộ hạ tầng "xem-như" (Jason chốt
+// công cụ duyệt mockup demo R2), khối này không còn ý nghĩa và ĐÃ XOÁ.
+// U-11 dưới đây thay thế BẤT BIẾN mới (2 vế · D203): Tầng 1 dùng callerRole.
 
 // ══ U-7 · B3 · Cột suy từ canDelegateToRole · 0 mảng gõ cứng ═══════════
+// §K6-β2b-CUT (D188): sau khi cắt "xem-như", cột Tầng 1 nguồn ĐỔI từ field
+// xem-như sang `callerRole` (§2.3 · danh tính phiên) — U-11 dưới đây khoá
+// LIÊN KẾT ĐỐI SỐ. U-7 vẫn khoá hình dạng suy-cột-không-gõ-cứng (B3).
 {
   const clientSrc = readFileSync(CLIENT_PATH, 'utf8');
   const clientCode = stripComments(clientSrc);
@@ -295,15 +287,8 @@ function stripComments(src) {
     suyCotRe.test(clientCode),
     'U-7a 🟥 · client.tsx có `ROLES_LADDER.filter((role) => canDelegateToRole(...))` (B3 · SUY cột, 0 gõ cứng · đột biến ĐB-Ⓒ)',
   );
-  // 🟥 ÂM · 0 mảng vai gõ cứng — chặn mọi hoán vị 3 vai. Regex bám:
-  //   ['FOUNDER', 'LEADER', 'STAFF'] và ['STAFF', 'LEADER', 'FOUNDER'] và
-  //   ['LEADER', 'FOUNDER', 'STAFF'] ... (tất cả 6 hoán vị). Đơn giản: đếm
-  //   số string literal khớp vai bên trong 1 array literal ≤ CHIỀU dài 100.
-  // Regex: mảng chứa cả 3 string 'STAFF' 'LEADER' 'FOUNDER' (mọi thứ tự).
-  // Cách 1: liệt kê 6 hoán vị tường minh (khối bé, chấp được).
-  // Cách 2: bám 1 array literal có ≥2 vai — chống hoán vị 2-vai giả (VD
-  //   `['LEADER', 'STAFF']` cho callerRole===LEADER thì HỢP LỆ ở viewAsOptions).
-  //   ⇒ KHÔNG ban 2-vai, chỉ ban 3-vai (đủ đầy = chắc chắn hard-code thang).
+  // 🟥 ÂM · 0 mảng vai gõ cứng · chặn mọi hoán vị 3 vai (đủ đầy = hard-code
+  // thang chắc chắn). Cấm 3-vai (không 2-vai — 2-vai còn hợp lệ ở logic khác).
   const permutations = [
     /\[\s*['"]FOUNDER['"]\s*,\s*['"]LEADER['"]\s*,\s*['"]STAFF['"]\s*\]/,
     /\[\s*['"]FOUNDER['"]\s*,\s*['"]STAFF['"]\s*,\s*['"]LEADER['"]\s*\]/,
@@ -351,6 +336,182 @@ function stripComments(src) {
   assert(
     rgbaMatches.length === 0,
     `U-9b · page.tsx 0 rgba/rgb literal. Got ${rgbaMatches.length}`,
+  );
+}
+
+// ══ U-11 · F2 · Tầng 1 cột dùng `callerRole` — BẤT BIẾN 2 VẾ (D188 · D203) ═
+//
+// §K6-β2b-CUT (D188 · 23/08): view-as CẮT toàn bộ. Cột Tầng 1 (bảng vai) đổi
+// nguồn từ field xem-như (đã gỡ) sang `callerRole` (§2.3 · danh tính phiên
+// máy chủ phân giải, CẤM caller-supplied).
+//
+// D203 · CƠ CHẾ MỚI · BẤT BIẾN 2 VẾ: mỗi bất biến "quan sát A phản ánh B"
+// có 2 vế (client observe / server produce). U-11 phủ CẢ HAI:
+//
+//   VẾ 1 · CLIENT · `manageableRoles` derive TỪ `data.callerRole` (server)
+//     DƯƠNG: deps `[data?.callerRole]` + filter arg trace về `data.callerRole`
+//     ÂM: 0 mention `viewAsEffective` trong thân useMemo (đã CẮT)
+//
+//   VẾ 2 · SERVER · route.ts GET response chứa `callerRole = callerRoleReal`
+//     DƯƠNG: response block có `callerRole: <id>` trace về `callerRoleReal`
+//     ÂM: 0 field `viewAsEffective` trong response payload
+//
+// Chống XANH RỖNG E13: không trích được `manageableRoles` decl ⇒ ĐỎ.
+//
+// Đột biến bắt buộc (bảng ship report):
+//   ⓐ đổi F2 về `data.viewAsEffective` ⇒ VẾ 1 DƯƠNG + ÂM ĐỎ
+//   ⓑ lén trả `viewAsEffective` từ server ⇒ VẾ 2 ÂM ĐỎ
+//   ⓒ rename `manageableRoles` biến trung gian ⇒ decl-anchor ĐỎ (E13)
+//   ⓓ bản gốc (sau CUT) ⇒ XANH toàn bộ
+
+// ── VẾ 1 · CLIENT — `manageableRoles` derive từ `data.callerRole` ────────
+{
+  const clientSrc = readFileSync(CLIENT_PATH, 'utf8');
+  const clientCode = stripComments(clientSrc);
+
+  // Trích khai báo `const manageableRoles = useMemo(() => { ... }, [<deps>])`.
+  // Regex chấp paren-lồng cho arg useMemo (callback + deps array).
+  const declMatch = clientCode.match(
+    /const\s+manageableRoles\s*=\s*useMemo\s*\(\s*\(\)\s*=>\s*\{([\s\S]*?)\}\s*,\s*\[([^\]]*)\]\s*\)/,
+  );
+  // 🟥 Chống XANH RỖNG E13 (đột biến ⓒ rename ⇒ ĐỎ)
+  assert(
+    !!declMatch,
+    'U-11-decl 🟥 · client.tsx PHẢI có `const manageableRoles = useMemo(() => {...}, [<deps>])` (chống XANH RỖNG E13 · đột biến ⓒ rename ⇒ ĐỎ · D188)',
+  );
+
+  if (declMatch) {
+    const memoBody = declMatch[1];
+    const deps = declMatch[2].trim();
+
+    // 🟥 VẾ 1 DƯƠNG · deps PHẢI chứa `data?.callerRole` (identifier ĐẾN TỪ
+    // server destructure). Chấp `data.callerRole` (không optional) cũng ok.
+    const isFromCallerRole = /^data\??\.callerRole$/.test(deps);
+    assert(
+      isFromCallerRole,
+      `U-11-v1-src 🟥 · VẾ 1 · manageableRoles DƯƠNG · deps PHẢI = "data?.callerRole" (§K6-β2b-CUT D188 · nguồn danh tính phiên). Got deps: "${deps}"`,
+    );
+
+    // 🟥 VẾ 1 ÂM · thân useMemo KHÔNG được mention `viewAsEffective` (đã CẮT).
+    // Đột biến ⓐ (đổi về `data.viewAsEffective`) ⇒ regex trong body match ⇒ ĐỎ.
+    assert(
+      !/\bviewAsEffective\b/.test(memoBody),
+      'U-11-v1-forbidden 🟥 · VẾ 1 · manageableRoles ÂM · thân useMemo KHÔNG được có `viewAsEffective` (đã CẮT D188 · đột biến ⓐ ⇒ ĐỎ)',
+    );
+
+    // 🟥 VẾ 1 DƯƠNG-2 · filter callback trong body có tham chiếu `data.callerRole`
+    // hoặc `data?.callerRole` (đảm bảo canDelegateToRole nhận arg từ server).
+    assert(
+      /data\??\.callerRole/.test(memoBody),
+      'U-11-v1-arg 🟥 · VẾ 1 · thân useMemo PHẢI chứa `data?.callerRole` (filter arg TRUYỀN vào canDelegateToRole từ server-derived callerRole · D172/D185)',
+    );
+  }
+}
+
+// ── VẾ 2 · SERVER — route.ts GET response chứa `callerRole = callerRoleReal` ─
+{
+  const routeSrc = readFileSync(ROUTE_PATH, 'utf8');
+
+  // Trích thân GET (khuôn extractBlockAfter · brace-match).
+  function extractBlockAfter(src, headerRegex) {
+    const m = src.match(headerRegex);
+    if (!m) return null;
+    const start = m.index + m[0].length;
+    let depth = 0;
+    let started = false;
+    for (let i = start; i < src.length; i++) {
+      const ch = src[i];
+      if (ch === '{') { depth++; started = true; }
+      else if (ch === '}') {
+        depth--;
+        if (started && depth === 0) return src.slice(start, i + 1);
+      }
+    }
+    return null;
+  }
+  const getBody = extractBlockAfter(routeSrc, /export\s+async\s+function\s+GET\s*\(/);
+  assert(
+    !!getBody,
+    'U-11-v2-body 🟥 · trích được thân GET route.ts (chống XANH RỖNG E13)',
+  );
+
+  if (getBody) {
+    // Trích response block CUỐI (khuôn D177 · match cuối · tránh nhánh lỗi 400).
+    const matches = [...getBody.matchAll(/return\s+NextResponse\.json\s*\(/g)];
+    let responseBlock = null;
+    if (matches.length > 0) {
+      const m = matches[matches.length - 1];
+      const start = m.index + m[0].length;
+      let depth = 1;
+      let j = start;
+      while (j < getBody.length && depth > 0) {
+        const ch = getBody[j];
+        if (ch === '(') depth++;
+        else if (ch === ')') depth--;
+        j++;
+      }
+      responseBlock = getBody.slice(start, j - 1);
+    }
+    assert(
+      !!responseBlock,
+      'U-11-v2-response 🟥 · trích được response block CUỐI GET route.ts (khuôn D177 · chống XANH RỖNG E13)',
+    );
+
+    if (responseBlock) {
+      // 🟥 VẾ 2 DƯƠNG · response PHẢI có `callerRole: <id>` trace về
+      // `callerRoleReal` (identifier phân giải danh tính phiên). Chấp shorthand
+      // `callerRole,` (khi trùng tên) và explicit `callerRole: callerRoleReal`.
+      const callerRoleField = /callerRole\s*:\s*callerRoleReal\b/.test(responseBlock)
+        || /(?:^|[,{\s])callerRole\s*[,}]/.test(responseBlock);
+      assert(
+        callerRoleField,
+        `U-11-v2-src 🟥 · VẾ 2 · response block PHẢI có \`callerRole: callerRoleReal\` (§2.3 · danh tính phiên). Got: ${responseBlock.slice(0, 200)}`,
+      );
+
+      // 🟥 VẾ 2 ÂM · response block KHÔNG được có `viewAsEffective` (đã CẮT).
+      // Đột biến ⓑ (lén trả field từ server) ⇒ regex match ⇒ ĐỎ.
+      assert(
+        !/\bviewAsEffective\b/.test(responseBlock),
+        'U-11-v2-forbidden 🟥 · VẾ 2 · response block KHÔNG được có `viewAsEffective` (đã CẮT D188 · đột biến ⓑ ⇒ ĐỎ)',
+      );
+    }
+  }
+}
+
+// ══ SỔ MIỄN TRỪ §2.4 · verify grep viewAsEffective toàn src = 0 hit ═══════
+// (KHÔNG có consumer khác ngoài khối UI này · U-10 khoá visibleKeySet · U-11
+// khoá manageableRoles). Sau CUT: 2 sidecar view-as gỡ · route + client sạch.
+{
+  // Đọc tất file src/**/*.{ts,tsx,mts,mjs} và grep. Chỉ trừ atlas.generated.json
+  // (embedded card body — regen atlas sẽ sync).
+  function walkSrc(dir) {
+    const out = [];
+    const stack = [dir];
+    while (stack.length) {
+      const cur = stack.pop();
+      let entries = [];
+      try { entries = readdirSync(cur); } catch { continue; }
+      for (const e of entries) {
+        const full = join(cur, e);
+        let st;
+        try { st = statSync(full); } catch { continue; }
+        if (st.isDirectory()) stack.push(full);
+        else if (/\.(ts|tsx|mts|mjs)$/.test(e)) out.push(full);
+      }
+    }
+    return out;
+  }
+  const files = walkSrc(join(ROOT, 'src'));
+  const hits = [];
+  for (const f of files) {
+    const src = readFileSync(f, 'utf8');
+    if (/\bviewAsEffective\b|\bresolveViewAs\b/.test(src)) {
+      hits.push(f.replace(ROOT, '').replace(/^[\\/]/, ''));
+    }
+  }
+  assert(
+    hits.length === 0,
+    `U-11-scan 🟥 · SỔ MIỄN TRỪ §2.4 · grep "viewAsEffective|resolveViewAs" toàn src/**/*.{ts,tsx,mts,mjs} = 0. Got ${hits.length}: ${hits.slice(0, 3).join(' · ')}`,
   );
 }
 
