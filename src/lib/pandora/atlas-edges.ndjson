@@ -24,7 +24,6 @@
 {"from":"/affiliate-offers","fromType":"page","to":"Taxonomy","toType":"model","kind":"db"}
 {"from":"/alerts","fromType":"page","to":"Alert","toType":"model","kind":"db"}
 {"from":"/analytics-hub/ai","fromType":"page","to":"AiInsight","toType":"model","kind":"db"}
-{"from":"/analytics-hub/budget-ring","fromType":"page","to":"GoogleAdsAccount","toType":"model","kind":"db"}
 {"from":"/analytics-hub/commission","fromType":"page","to":"CommissionEntry","toType":"model","kind":"db"}
 {"from":"/analytics-hub/expense","fromType":"page","to":"Expense","toType":"model","kind":"db"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"AffiliateOffer","toType":"model","kind":"db"}
@@ -485,14 +484,6 @@
 {"from":"/analytics-hub/ai","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/ai","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/ai","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
-{"from":"/analytics-hub/budget-ring","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
-{"from":"/analytics-hub/budget-ring","fromType":"page","to":"src/components/ExplainButton.tsx","toType":"component","kind":"import"}
-{"from":"/analytics-hub/budget-ring","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}
-{"from":"/analytics-hub/budget-ring","fromType":"page","to":"src/lib/analytics/deep-link-schema.ts","toType":"lib","kind":"import"}
-{"from":"/analytics-hub/budget-ring","fromType":"page","to":"src/lib/analytics/whitelist-sort.ts","toType":"lib","kind":"import"}
-{"from":"/analytics-hub/budget-ring","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
-{"from":"/analytics-hub/budget-ring","fromType":"page","to":"src/lib/dashboard/fetch-data.ts","toType":"lib","kind":"import"}
-{"from":"/analytics-hub/budget-ring","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/commission","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
 {"from":"/analytics-hub/commission","fromType":"page","to":"src/lib/access-alert.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/commission","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}

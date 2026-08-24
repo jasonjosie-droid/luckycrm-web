@@ -76,7 +76,7 @@ const EXPECTED_IMPORTS = [
   'SubTileW5',
   'SubTileW3',
   'SubTileW2',
-  'BudgetRingW9',
+  // D215 · HF-BONUS-SURFACE · BudgetRingW9 đã xoá (bind sai unpaidUsd).
   'MonthlyPLBarsW8',
   'ExpenseChipsW13',
   'TasksCard',

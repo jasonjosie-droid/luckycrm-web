@@ -49,23 +49,42 @@ export function totalPay(m) {
   return m.paymentsTotalUsd;
 }
 
-// ─── §3 · Total Bonus (CANON §4b · cách A · 3 bằng chứng bộ 4 CID) ──────────
+// ─── §3 · unpaid (§4b cách A · Σ max(0, balance) CỘNG TỪNG CID) ────────────
+//
+// 🟥 unpaid = TỔNG NỢ Google (đo per-CID rồi cộng) — KHÁC Total Bonus. Xem §3b.
+// Ca đã cắn: CID-1 nợ +5k, CID-2 dư -5k ⇒ Σbalance = 0 (SAI), Σmax = 5k (ĐÚNG).
+// Caller phải max theo TỪNG hàng trước khi truyền — hàm này chỉ trả tổng đã cộng.
 
-/**
- * Total Bonus = Σ max(0, balanceAmountUsd) CỘNG THEO TỪNG CID (cách A).
- *
- * 🟥 CANON §4b cách A · Jason chốt 06/08 · 3 bằng chứng độc lập:
- *   1. Kỳ im lặng: netCost=pay=0 nhưng balance=109,936₩ ⇒ cách B ra 0 (mất
- *      trắng), cách A ra 109,936 ✅
- *   2. Triệt tiêu chéo: CID-1 nợ +5k, CID-2 dư -5k ⇒ cách B ra 0, cách A 5k
- *   3. Bỏ sót startingBalance: cách A -3,541, cách B -3,283 lệch 258
- *
- * Hàm này CHỈ trả tổng đã cộng — CALLER phải làm cộng max(0,·) theo TỪNG
- * hàng trước khi truyền vào. Nếu caller truyền `Σ balance` thô là cách B,
- * SAI ở 3 tình huống trên. Tài liệu ở đây, guard ở call-site.
- */
 export function unpaid(m) {
   return m.unpaidUsd;
+}
+
+// ─── §3b · Total Bonus (D218 · GLOSSARY §1 v2 · Jason chốt 23/08) ──────────
+//
+// 🟥 Total Bonus = netCost − Total Pay và KHÔNG GÌ KHÁC (D218 SUPERSEDES D216).
+// Không trừ balance. Không đọc balance để quyết định. Google KHÔNG gửi credit
+// dạng transaction (D217) ⇒ Bonus chỉ suy từ netCost + settled Total Pay.
+//
+// paymentsTotal đã NET refund (D221 · verify 3 tầng ở parser INV-B + đẳng thức
+// Google + guard server) ⇒ CẤM trừ `paymentsRefunded` lần nữa (cộng đôi).
+//
+// 🟥 KHÔNG kẹp sàn ở HÀM. Ca prepaid dư (D217): prepaid 100, tiêu 60 ⇒
+// paymentsTotal 100, netCost 60 ⇒ Bonus = −40. Số âm KHÔNG phải "bonus âm";
+// đó là tiền chưa tiêu của chính mình. Kẹp trong hàm = giấu trạng thái. Kẹp
+// ở CALL-SITE (UI render `—` khi âm) để trạng thái vẫn có thể tra được.
+//
+// RULE-3 · MỘT NGUỒN: `bonusFromAmounts` là helper số học được cả cockpit
+// (hàm cao `totalBonus(m: MoneyInputs)`) và leaderboard (aggregate per-employee
+// đã có sẵn 2 số netCostUsd + totalPayUsd) import chung. Không đẻ bản-thứ-hai.
+
+/** Bonus từ hai số đã aggregate — dùng cho caller không có MoneyInputs shape. */
+export function bonusFromAmounts(netCostUsd, totalPayUsd) {
+  return netCostUsd - totalPayUsd;
+}
+
+/** Total Bonus từ MoneyInputs — dùng cho cockpit path (deriveMetrics). */
+export function totalBonus(m) {
+  return bonusFromAmounts(netCost(m), totalPay(m));
 }
 
 // ─── §4 · EPC (CANON §4 · MỘT chỉ số duy nhất) ──────────────────────────────
@@ -165,6 +184,9 @@ export function deriveMetrics(money, comm, ops, exp) {
     // ở cockpit path). Nhãn UI vẫn "Total Ads" (GLOSSARY §1 v2).
     netCostOfferUsd: netCost(money),
     totalPayUsd: totalPay(money),
+    // D218 · HF-BONUS-SURFACE · netCost − Total Pay, không trừ balance.
+    // Không kẹp — ca prepaid dư trả về âm, UI render '—' (D217).
+    totalBonusUsd: totalBonus(money),
     unpaidUsd: unpaid(money),
     epcUsd: epc(comm, ops),
     marginPerClickAccrualUsd: marginPerClickAccrual(comm, money, ops),

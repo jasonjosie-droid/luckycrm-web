@@ -468,6 +468,9 @@ function aggregateAccounts(
     netCostOfferUsd: derived.netCostOfferUsd,
     totalPayUsd: derived.totalPayUsd,
     netCostUsd: derived.netCostUsd,
+    // D218 · HF-BONUS-SURFACE — Total Bonus derived từ MỘT nguồn (formulas.mjs
+    // bonusFromAmounts). Nhóm 1: không mask (chỉ dùng netCost + totalPay).
+    totalBonusUsd: derived.totalBonusUsd,
     clicks,
     impressions,
     ctr,

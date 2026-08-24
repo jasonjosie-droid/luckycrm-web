@@ -48,9 +48,9 @@ function stripComments(src) {
 // ─── (a) call-site ExplainButton ──────────────────────────────────────────
 console.log('\n▪ (a) call-site <ExplainButton — whitelist đúng file');
 
+// D215 · HF-BONUS-SURFACE · 'analytics-hub/budget-ring/page.tsx' đã xoá.
 const EXPECTED_CALL_SITES = [
   'src/app/(dash)/accounts/[cid]/page.tsx',
-  'src/app/(dash)/analytics-hub/budget-ring/page.tsx',
   'src/app/(dash)/analytics-hub/net-profit/page.tsx',
   'src/app/(dash)/dashboard/DashboardV1Client.tsx',
   'src/app/(dash)/affiliate-offers/page.tsx',    // KT/K2b · D64 · đổi tên từ /projects

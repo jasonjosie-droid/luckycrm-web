@@ -15,12 +15,12 @@ import {
   type TimeframeInput,
 } from '@/lib/dashboard/timeframe';
 
+// D215 · HF-BONUS-SURFACE · slug 'budget-ring' đã xoá cùng widget W9.
 export type TabSlug =
   | 'commission'
   | 'net-profit'
   | 'total-pay'
   | 'total-ads'
-  | 'budget-ring'
   | 'expense'
   | 'top-projects'
   | 'strategy-matrix'
@@ -54,7 +54,6 @@ export const SORT_COLS: Record<TabSlug, readonly string[]> = {
   'net-profit':         ['month'],
   'total-pay':          ['paymentsTotalUsd', 'lastPaymentDate', 'balanceAmount', 'cid'],
   'total-ads':          ['spendTotalUsd', 'avgCpc', 'impressions', 'ctr', 'cid'],
-  'budget-ring':        ['budgetEffPct', 'cid'],
   'expense':            ['amountUsd', 'spendDate', 'category', 'employee'],
   'top-projects':       ['pnlUsd', 'totalPayUsd', 'adsSpendAccrualUsd', 'commissionUsd', 'commissionAccrualUsd', 'roi1'],
   'strategy-matrix':    [],
@@ -70,7 +69,6 @@ export const DEFAULT_SORT: Record<TabSlug, { col: string; order: Order }> = {
   'net-profit':         { col: 'month',            order: 'desc' },
   'total-pay':          { col: 'paymentsTotalUsd', order: 'desc' },
   'total-ads':          { col: 'spendTotalUsd',    order: 'desc' },
-  'budget-ring':        { col: 'budgetEffPct',     order: 'asc' },
   'expense':            { col: 'amountUsd',        order: 'desc' },
   'top-projects':       { col: 'pnlUsd',           order: 'desc' },
   'strategy-matrix':    { col: '',                 order: 'desc' },
@@ -107,10 +105,6 @@ export type TotalPayParams = ParsedTimeframe & ParsedPagination & ParsedSort<'to
 };
 
 export type TotalAdsParams = ParsedTimeframe & ParsedPagination & ParsedSort<'total-ads'> & {
-  cid?: string;
-};
-
-export type BudgetRingParams = ParsedTimeframe & ParsedSort<'budget-ring'> & {
   cid?: string;
 };
 
@@ -152,7 +146,6 @@ export type ParseResult<S extends TabSlug> =
   S extends 'net-profit'         ? NetProfitParams :
   S extends 'total-pay'          ? TotalPayParams :
   S extends 'total-ads'          ? TotalAdsParams :
-  S extends 'budget-ring'        ? BudgetRingParams :
   S extends 'expense'            ? ExpenseParams :
   S extends 'top-projects'       ? TopProjectsParams :
   S extends 'strategy-matrix'    ? StrategyMatrixParams :
@@ -245,14 +238,6 @@ export function parseDeepLink<S extends TabSlug>(tab: S, sp: URLSearchParams): P
     case 'total-ads': {
       const v: TotalAdsParams = {
         tf, compare, page, pageSize, sort, order, _tab: 'total-ads',
-        cid: sp.get('cid') ?? undefined,
-      };
-      return v as ParseResult<S>;
-    }
-    case 'budget-ring': {
-      const bOrder: Order = sp.get('order') === 'desc' ? 'desc' : 'asc';
-      const v: BudgetRingParams = {
-        tf, compare, sort, order: bOrder, _tab: 'budget-ring',
         cid: sp.get('cid') ?? undefined,
       };
       return v as ParseResult<S>;

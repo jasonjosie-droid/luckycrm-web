@@ -27,7 +27,7 @@ function safeDiv(numer, denom) {
 }
 
 /**
- * Compute "Total Bonus" (unpaid) breakdown từ netCost per-workspace.
+ * Compute unpaid breakdown từ netCost per-workspace.
  *
  * D209 · MỘT semantic input: netCost đã đầy đủ (spend + otherCost + adj + fees)
  * ở grain per-workspace (D208 · netCostWorkspaceUsd). Caller KHÔNG truyền
@@ -43,8 +43,14 @@ function safeDiv(numer, denom) {
  * `max(0, netCost − totalPay)` dùng bởi unit test / legacy caller.
  * Mẫu số unpaidRatioPct giữ nguyên nghĩa (unpaid + totalPay).
  *
+ * D215 · HF-BONUS-SURFACE · hai alias chết `optimizedBudgetUsd` +
+ * `budgetEfficiencyPct` đã XOÁ. Chúng chỉ tồn tại để nuôi W9 BudgetRing —
+ * consumer đã xoá cùng ngày (D215 GUARD: field mồ côi = BLOCK). Bonus dashboard
+ * KHÔNG suy từ unpaid nữa — nhãn "Total Bonus" chuyển sang bind `totalBonusUsd`
+ * (netCost − Total Pay · D218) ở surface riêng.
+ *
  * @param {{ netCostWorkspaceUsd: number, totalPayUsd: number, unpaidUsdOverride?: number }} input
- * @returns {{ totalPayUsd: number, taxFeeUsd: number, adjustmentUsd: number, netCostUsd: number, unpaidUsd: number, unpaidRatioPct: number, optimizedBudgetUsd: number, budgetEfficiencyPct: number }}
+ * @returns {{ totalPayUsd: number, taxFeeUsd: number, adjustmentUsd: number, netCostUsd: number, unpaidUsd: number, unpaidRatioPct: number }}
  */
 export function computeBudgetFromNetCost(input) {
   const netCostUsd = num(input.netCostWorkspaceUsd);
@@ -60,11 +66,8 @@ export function computeBudgetFromNetCost(input) {
     : Math.max(0, netCostUsd - totalPayUsd);
   // REVIEW FIX-6 · CANON §5 luật ghép hệ: mẫu số cùng hệ với tử.
   const unpaidRatioPct = 100 * safeDiv(unpaidUsd, unpaidUsd + totalPayUsd);
-  const optimizedBudgetUsd = unpaidUsd;
-  const budgetEfficiencyPct = unpaidRatioPct;
   return {
     totalPayUsd, taxFeeUsd, adjustmentUsd,
     netCostUsd, unpaidUsd, unpaidRatioPct,
-    optimizedBudgetUsd, budgetEfficiencyPct,
   };
 }

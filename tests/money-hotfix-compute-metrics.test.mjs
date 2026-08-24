@@ -106,7 +106,7 @@ console.log('\n[1] paymentsTotal âm → normalize → downstream unpaid math co
   eq(b.netCostUsd, 400, '  netCostUsd passthrough');
   eq(b.totalPayUsd, 500, '  totalPayUsd normalized flows through');
   eq(b.unpaidUsd, 0, '  overpay → unpaid = 0');
-  eq(b.optimizedBudgetUsd, 0, '  legacy alias = +unpaid (FIX-1: DƯƠNG, was -unpaid)');
+  // D215 · HF-BONUS-SURFACE · alias optimizedBudgetUsd đã xoá cùng W9.
 
   // Sanity: raw negative flowing without normalization would inflate unpaid.
   const bBad = computeBudgetFromNetCost({ netCostWorkspaceUsd: 400, totalPayUsd: raw / 1000 });
@@ -129,7 +129,7 @@ console.log('\n[4] pay > netCost → unpaid = 0 (Math.max clamp)');
   eq(b.netCostUsd, 110, '  netCost passthrough');
   eq(b.unpaidUsd, 0, '  overpay clamped to 0');
   close(b.unpaidRatioPct, 0, 1e-9, '  unpaidRatioPct = 0');
-  eq(b.optimizedBudgetUsd, 0, '  legacy alias = +0');
+  // D215 · HF-BONUS-SURFACE · alias optimizedBudgetUsd đã xoá.
 }
 
 // ─── Case 5 · netCost = 0 → division-by-zero guarded ─────────────────────
@@ -182,10 +182,8 @@ console.log('\n[extra] BUG-2 sentinel + FIX-1 · Pay independent → optimizedBu
   eq(b.netCostUsd, 1150, '  netCost passthrough');
   eq(b.unpaidUsd, 750, '  unpaid = 1150 − 400');
   close(b.unpaidRatioPct, 65.217_391_304_347_83, 1e-6, '  unpaidRatioPct ≈ 65.22%');
-  eq(b.optimizedBudgetUsd, 750, '  legacy alias = +unpaid (FIX-1: DƯƠNG, ≠ 0)');
-  close(b.budgetEfficiencyPct, 65.217_391_304_347_83, 1e-6, '  legacy pct alias = +unpaidRatioPct');
-  if (b.optimizedBudgetUsd > 0) ok('  optimizedBudget DƯƠNG (BUG-2 gone + FIX-1 sign fix)');
-  else bad('  optimizedBudget not positive — FIX-1 broken');
+  // D215 · HF-BONUS-SURFACE · optimizedBudgetUsd + budgetEfficiencyPct đã xoá
+  // cùng W9. Sentinel BUG-2 (old formula → 0) vẫn còn ở dòng trên đầu block.
 }
 
 // ─── Case 7 · FIX-2 danh mục hỗn hợp — không mất phí ─────────────────────

@@ -23,9 +23,10 @@ import {
   generateXlsx, roleClassFromDb,
 } from '@/lib/analytics/xlsx-export';
 
+// D215 · HF-BONUS-SURFACE · 'budget-ring' đã xoá khỏi TabSlug.
 const TAB_SLUGS: readonly TabSlug[] = [
   'commission', 'net-profit', 'total-pay', 'total-ads',
-  'budget-ring', 'expense', 'top-projects',
+  'expense', 'top-projects',
 ];
 
 function isTabSlug(v: unknown): v is TabSlug {
@@ -181,8 +182,7 @@ async function fetchRowsForTab(
     }
 
     case 'total-pay':
-    case 'total-ads':
-    case 'budget-ring': {
+    case 'total-ads': {
       const rows = await prisma.googleAdsAccount.findMany({
         where: filter,
         select: {

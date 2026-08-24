@@ -38,6 +38,7 @@
 .block
 .blur
 .border
+.border-2
 .border-\[1\.5px\]
 .border-action-primary
 .border-b
@@ -71,6 +72,7 @@
 .collapse
 .contents
 .cursor-pointer
+.disabled\:cursor-not-allowed:disabled
 .disabled\:opacity-40:disabled
 .disabled\:opacity-50:disabled
 .disabled\:opacity-60:disabled
@@ -124,7 +126,6 @@
 .grid-cols-6
 .grid-cols-7
 .h-2
-.h-32
 .h-4
 .h-6
 .h-\[110px\]
@@ -140,7 +141,6 @@
 .h-\[420px\]
 .h-\[42px\]
 .h-\[500px\]
-.h-\[80px\]
 .h-\[88px\]
 .h-auto
 .h-full
@@ -269,6 +269,7 @@
 .min-w-\[600px\]
 .min-w-\[80px\]
 .min-w-full
+.ml-0
 .ml-1
 .ml-2
 .ml-3
@@ -363,9 +364,9 @@
 .rounded-xl
 .scroll-mt-24
 .self-center
-.self-start
 .shadow-lg
 .shadow-xl
+.shrink-0
 .sm\:grid-cols-2
 .space-y-0\.5 > :not([hidden]) ~ :not([hidden])
 .space-y-1 > :not([hidden]) ~ :not([hidden])
@@ -378,8 +379,6 @@
 .sr-only
 .static
 .sticky
-.stroke-decorative
-.stroke-emerald-500
 .table
 .tabular-nums
 .text-2xl
@@ -446,12 +445,10 @@
 .w-14
 .w-2
 .w-24
-.w-32
 .w-4
 .w-48
 .w-6
 .w-64
-.w-\[80px\]
 .w-\[88px\]
 .w-fit
 .w-full

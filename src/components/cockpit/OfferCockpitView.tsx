@@ -289,7 +289,10 @@ export async function OfferCockpitView({
           tone="action"
           label={<span className="inline-flex items-center gap-1"><Icon name="attach_money" size={14} /> Total Ads · chi tiêu CID</span>}
           value={fmtUsd(header.netCostOfferUsd)}
-          sub={<>Total Bonus <b>{fmtUsd(header.unpaidUsd)}</b></>}
+          // D218 · HF-BONUS-SURFACE · Total Bonus = netCost − Total Pay (không
+          // trừ balance). Ca âm (prepaid dư · D217) render '—' để phân biệt với
+          // 0 = "không có khuyến mãi thật".
+          sub={<>Total Bonus <b>{header.totalBonusUsd >= 0 ? fmtUsd(header.totalBonusUsd) : '—'}</b></>}
           splits={[<span key="c">{fmtCount(cidCount)} CID</span>, <span key="cpc">CPC {header.cpcAdsUsd != null ? fmtUsd(header.cpcAdsUsd) : '—'}</span>]}
         />
         <KpiTile
@@ -473,7 +476,9 @@ export async function OfferCockpitView({
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtPct(r.ctr)}</td>
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtUsd(r.netCostOfferUsd)}</td>
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtUsd(r.totalPayUsd)}</td>
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.unpaidUsd != null ? fmtUsd(r.unpaidUsd) : '—'}</td>
+                  {/* D218 · HF-BONUS-SURFACE · Total Bonus per-ref = netCost − Total Pay.
+                      Ca âm (prepaid dư · D217) render '—' — tách với 0 = "không khuyến mãi". */}
+                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.totalBonusUsd >= 0 ? fmtUsd(r.totalBonusUsd) : '—'}</td>
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.commCashUsd != null ? fmtUsd(r.commCashUsd) : '—'}</td>
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.commAccrualUsd != null ? fmtUsd(r.commAccrualUsd) : '—'}</td>
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.epcUsd != null ? fmtUsd(r.epcUsd) : '—'}</td>

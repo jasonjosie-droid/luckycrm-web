@@ -505,8 +505,12 @@ assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1
 // (card mới cover 3 file mask ⇒ +1 file mới (permissions/mask.ts) vào MISSING_CARD
 // nhưng -3 do card giải quyết ⇒ net -2; +2 cạnh import từ file mới cần khai ⇒
 // đo lại lấy 283 giữ nguyên).
-const OLD_9_LKCRM = { pages: 76, apiRoutes: 202, models: 94, libs: 195, navItems: 45 };
-const OLD_9_LPP = { lppFiles: 111, lppBackground: 26, cards: 3, drift: 283 };
+// HF-BONUS-SURFACE (D214·D215·D218·D221 · 24/08): pages 76→75 (xoá
+// /analytics-hub/budget-ring/page.tsx), drift 283→282, gates 284→283 (xoá
+// requireSession gate của page đã xoá). navItems 45 giữ (TabBar sub-nav không
+// đếm là navItem chính). BudgetRingW9.tsx cũng xoá nhưng không phải page.
+const OLD_9_LKCRM = { pages: 75, apiRoutes: 202, models: 94, libs: 195, navItems: 45 };
+const OLD_9_LPP = { lppFiles: 111, lppBackground: 26, cards: 3, drift: 282 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
@@ -515,7 +519,7 @@ if (!LPP_MISSING_S3) {
     assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
   }
 }
-assert.equal(a0.counts.gates, 284, `[NEO-M6] gates=284 (K6-β2b-2 +1: /settings/permissions page requireRole gate); got ${a0.counts.gates}`);
+assert.equal(a0.counts.gates, 283, `[NEO-M6] gates=283 (HF-BONUS-SURFACE -1: xoá /analytics-hub/budget-ring/page.tsx requireSession gate); got ${a0.counts.gates}`);
 
 // ============================================================
 // MUTATIONS · SÀN đột biến (luật 8f)
@@ -544,14 +548,15 @@ function runMutS3(patchFn, label) {
   assert.equal(mut.res.status, 0);
   assert.ok(mut.atlas);
   assert.notEqual(mut.atlas.totalLoad.edge, a0.totalLoad.edge,
-    `[MUT⑳] đổi db weight 3→2 phải làm totalLoad.edge dịch (300 db edges × 1 = 300 shift). base=${a0.totalLoad.edge} mut=${mut.atlas.totalLoad.edge}`);
-  // Delta chính xác: 300 * (3-2) = 300 (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 ·
+    `[MUT⑳] đổi db weight 3→2 phải làm totalLoad.edge dịch (299 db edges × 1 = 299 shift). base=${a0.totalLoad.edge} mut=${mut.atlas.totalLoad.edge}`);
+  // Delta chính xác: 299 * (3-2) = 299 (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 ·
   // §HF-GRANT-MODEL +2: scripts/seed-permissions.mjs|db|Membership + |db|Permission ·
   // /api/permissions/route.ts truy Membership.findMany + Permission model
   // qua upsert/deleteMany/findMany — 2 db edges API→model mới xuất hiện
-  // trong graph do route mới).
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 300,
-    `[MUT⑳] shift phải bằng ĐÚNG 300 db edges (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 · §HF-GRANT-MODEL +2: scripts/seed-permissions.mjs đọc/ghi Membership+Permission qua khuôn D140). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  // trong graph do route mới. HF-BONUS-SURFACE -1: xoá edge
+  // /analytics-hub/budget-ring|db|GoogleAdsAccount cùng page).
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 299,
+    `[MUT⑳] shift phải bằng ĐÚNG 299 db edges (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 · §HF-GRANT-MODEL +2 · HF-BONUS-SURFACE -1). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

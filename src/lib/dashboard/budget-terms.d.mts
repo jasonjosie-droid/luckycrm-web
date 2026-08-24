@@ -22,14 +22,12 @@ export type BudgetTermsOutput = {
   adjustmentUsd: number;
   /** CANON §2 · = netCostWorkspaceUsd input. Nghĩa vụ phải trả kỳ này. */
   netCostUsd: number;
-  /** CANON §4 · "Total Bonus" · trick ngưỡng. */
+  /** CANON §4 · unpaid (Σ nợ) — KHÔNG PHẢI Total Bonus (D218/D214). */
   unpaidUsd: number;
   /** CANON §5 · 100 × unpaid / (unpaid + totalPay). */
   unpaidRatioPct: number;
-  /** @deprecated CANON §4/§7 B6 · mirror unpaidUsd (positive). */
-  optimizedBudgetUsd: number;
-  /** @deprecated CANON §4 · mirror unpaidRatioPct. */
-  budgetEfficiencyPct: number;
+  // D215 · HF-BONUS-SURFACE · optimizedBudgetUsd + budgetEfficiencyPct đã XOÁ
+  // (2 alias chết chỉ nuôi W9 BudgetRing — widget đã xoá).
 };
 
 export function num(v: unknown): number;

@@ -38,6 +38,12 @@ import {
   commissionRowUsdReceivedWithCtx,
   commissionRowUsdPendingWithCtx,
 } from '@/lib/analytics/commission-usd';
+// D218 · HF-BONUS-SURFACE · RULE-3 · MỘT NGUỒN cho công thức Total Bonus.
+// Cockpit path dùng `totalBonus(m: MoneyInputs)`; leaderboard đã aggregate ở
+// tầng Prisma chỉ có (netCostUsd, totalPayUsd) numeric ⇒ import helper số học
+// `bonusFromAmounts`. Cùng file, cùng thân, hai cửa cho hai shape — không đẻ
+// bản-thứ-hai (feedback_second_copy_always_drifts).
+import { bonusFromAmounts } from '@/lib/cockpit/formulas.mjs';
 import { getCommissionUsdContext } from '@/lib/analytics/commission-usd-context';
 import { filterByEarnedMonth, widenEntryDateRange } from '@/lib/analytics/earned-month';
 
@@ -208,8 +214,9 @@ export async function fetchLeaderboard(
       status: e.status,
       commReceivedUsd: commReceivedByEmp.get(e.id) ?? 0,
       commAccrualUsd: commAccrualByEmp.get(e.id) ?? 0,
-      // D31 · D34: Total Bonus = Total Ads (netCost) − Total Pay. Cùng hệ 2 vế.
-      totalBonusUsd: netCostUsd - totalPayUsd,
+      // D31 · D34 · D218 · Total Bonus = netCost − Total Pay (khuyến mãi Google).
+      // MỘT NGUỒN thân hàm từ cockpit/formulas.mjs (bonusFromAmounts) — RULE-3.
+      totalBonusUsd: bonusFromAmounts(netCostUsd, totalPayUsd),
       foundCount: uid != null ? (foundByUserId.get(uid) ?? 0) : 0,
       assignedCidCount: acc?.cidCount ?? 0,
     };

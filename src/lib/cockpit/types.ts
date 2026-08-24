@@ -63,6 +63,11 @@ export type CockpitMoneyRow = {
   netCostOfferUsd: number;
   totalPayUsd: number;
   netCostUsd: number;
+  // D218 · HF-BONUS-SURFACE (23/08) · Total Bonus = netCost − Total Pay (nhóm 1,
+  // không mask — không chứa Comm, chỉ từ chi phí + đã trả). Có thể ÂM khi prepaid
+  // vượt tiêu (D217) — UI render '—' cho ca âm để phân biệt với 0 = "không có
+  // khuyến mãi thật".
+  totalBonusUsd: number;
   // 🟥 Vòng SỬA 2026-08-11 (Jason CHỐT lại): feesTotalUsd + adjustmentTotalUsd
   // là CẤU PHẦN CHI PHÍ (netCost = Ads + otherCost + adj + fees), cùng bản chất
   // netCostUsd. L-2c nói về DOANH THU và số SUY DIỄN ra doanh thu,

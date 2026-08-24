@@ -34,6 +34,9 @@ export type CockpitDerivedMetrics = {
   // D208 · HF-1 (23/08) · grain per-offer. Nhãn UI "Total Ads" (GLOSSARY §1 v2).
   netCostOfferUsd: number;
   totalPayUsd: number;
+  // D218 · HF-BONUS-SURFACE (23/08) · netCost − Total Pay. Không trừ balance.
+  // Có thể ÂM khi prepaid > tiêu (D217) — UI render '—' cho ca âm.
+  totalBonusUsd: number;
   unpaidUsd: number;
   epcUsd: number | null;
   marginPerClickAccrualUsd: number | null;
@@ -49,6 +52,13 @@ export const netCost: (m: MoneyInputs) => number;
 // — thân cần 4). Caller gọi thẳng `netCost(m)`.
 export const totalPay: (m: Pick<MoneyInputs, 'paymentsTotalUsd'>) => number;
 export const unpaid: (m: Pick<MoneyInputs, 'unpaidUsd'>) => number;
+// D218 · HF-BONUS-SURFACE (23/08) · Total Bonus = netCost − Total Pay.
+// 🟥 SIGNATURE `totalBonus(m: MoneyInputs)` — full shape (không Pick nhỏ hơn)
+// vì thân gọi netCost(m) cần đủ 4 vế (spend + otherCost + adj + fees). Landmine
+// cũ D210 (.d.mts hẹp hơn .mjs body → tsc xanh, runtime NaN) — signature này
+// khớp thân đúng ngay từ đầu, D203 balanced-coverage.
+export const bonusFromAmounts: (netCostUsd: number, totalPayUsd: number) => number;
+export const totalBonus: (m: MoneyInputs) => number;
 export const epc: (
   c: Pick<CommissionInputs, 'commAccrualUsd'>,
   o: Pick<OpsInputs, 'clicks'>,

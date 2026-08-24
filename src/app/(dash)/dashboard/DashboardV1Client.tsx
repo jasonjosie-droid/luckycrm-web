@@ -23,7 +23,7 @@ import HeroBigW5 from './widgets/HeroBigW5';
 import SubTileW5 from './widgets/SubTileW5';
 import SubTileW3 from './widgets/SubTileW3';
 import SubTileW2 from './widgets/SubTileW2';
-import BudgetRingW9 from './widgets/BudgetRingW9';
+// D215 · HF-BONUS-SURFACE · BudgetRingW9 đã xoá (bind sai unpaidUsd).
 import MonthlyPLBarsW8 from './widgets/MonthlyPLBarsW8';
 import ExpenseChipsW13 from './widgets/ExpenseChipsW13';
 import TasksCard from './widgets/side/TasksCard';
@@ -99,19 +99,15 @@ export default function DashboardV1Client({
           </div>
         ) : null}
 
-        {/* Row 2 · Sub tiles W5 / W3 / W2 / W9
-            L-2b · SubTileW5 hidden when !moneyVisible; other tiles stay (spend-side). */}
-        <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+        {/* Row 2 · Sub tiles W5 / W3 / W2
+            L-2b · SubTileW5 hidden when !moneyVisible; other tiles stay (spend-side).
+            D215 · HF-BONUS-SURFACE · BudgetRingW9 đã xoá — row còn 3 tile. */}
+        <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
           {data.moneyVisible ? (
             <SubTileW5 netProfitUsd={data.sub.w5.netProfitUsd} marginPct={data.sub.w5.marginPct} />
           ) : null}
           <SubTileW3 totalPayUsd={data.sub.w3.totalPayUsd} delta30dPct={data.sub.w3.delta30dPct} source={data.sub.w3.source} />
           <SubTileW2 netCostWorkspaceUsd={data.sub.w2.netCostWorkspaceUsd} delta30dPct={data.sub.w2.delta30dPct} activeCid={data.sub.w2.activeCid} />
-          <BudgetRingW9
-            budgetEffPct={data.sub.w9.budgetEffPct}
-            optBudgetUsd={data.sub.w9.optBudgetUsd}
-            netCostWorkspaceUsd={data.sub.w9.netCostWorkspaceUsd}
-          />
         </div>
 
         {/* W8 monthly P&L bars — L-2b · hidden when !moneyVisible (fully revenue-derived). */}

@@ -225,42 +225,10 @@ for (const lbl of debtLabels) {
   assert(n === 0, `(e-${lbl.replace(/\s+/g, '-')}) 0 hit "${lbl}" trong src/ — thực đo: ${n}`);
 }
 
-// (e-3) K8b-FIX-1 · ÂM · icon `warning` KHÔNG xuất hiện cạnh nhãn "Total
-// Bonus" trong BudgetRingW9. Icon `warning` mang semantic cảnh báo — D31b
-// bảo Total Bonus là khuyến mãi, không phải cảnh báo. Đổi sang
-// `card_giftcard` (finance/money surface slot).
-const W9_FILE = join(SRC, 'app', '(dash)', 'dashboard', 'widgets', 'BudgetRingW9.tsx');
-const w9Src = stripComments(readFileSync(W9_FILE, 'utf8'));
-// Anchor: `<Icon ... name="warning" ...` xuất hiện trong 30 ký tự trước
-// "Total Bonus" literal ở JSX render (không bắt trong comment nhờ stripComments
-// đã bỏ). Regex nới cho phép đổi thứ tự attributes / quote form.
-assert(
-  !/<Icon\s+[^>]*name=(?:["']warning["']|\{\s*["']warning["']\s*\})[^>]*\/>\s*Total\s+Bonus/.test(w9Src),
-  `(e-3-ÂM · K8b-FIX-1) BudgetRingW9 KHÔNG dùng Icon 'warning' cạnh nhãn Total Bonus (D31b · đổi sang card_giftcard)`,
-);
-assert(
-  /<Icon\s+[^>]*name=(?:["']card_giftcard["']|\{\s*["']card_giftcard["']\s*\})[^>]*\/>\s*Total\s+Bonus/.test(w9Src),
-  `(e-3-DƯƠNG) BudgetRingW9 dùng Icon 'card_giftcard' cạnh nhãn Total Bonus (semantic khuyến mãi)`,
-);
-
-// (e-4) K8b-FIX-1 · ÂM · thang màu 2 file budget-ring KHÔNG dùng tone
-// "bad" (rose/badge-bad) — Total Bonus không có mức "xấu" (D31b).
-const BR_FILE = join(SRC, 'app', '(dash)', 'analytics-hub', 'budget-ring', 'page.tsx');
-const brSrc = stripComments(readFileSync(BR_FILE, 'utf8'));
-for (const [tag, src] of [['BudgetRingW9', w9Src], ['budget-ring/page', brSrc]]) {
-  assert(
-    !/stroke-rose-\d/.test(src),
-    `(e-4-${tag}-ÂM) KHÔNG dùng 'stroke-rose-*' cho Total Bonus (thang 1 chiều, không có mức "xấu")`,
-  );
-  assert(
-    !/text-status-bad-line/.test(src),
-    `(e-4-${tag}-text-ÂM) KHÔNG dùng 'text-status-bad-line' cho Total Bonus`,
-  );
-  assert(
-    !/var\(--badge-bad-bg\)/.test(src),
-    `(e-4-${tag}-token-ÂM) KHÔNG dùng token '--badge-bad-bg' cho Total Bonus`,
-  );
-}
+// D215 · HF-BONUS-SURFACE (23/08) · block (e-3) + (e-4) đã xoá cùng widget.
+// BudgetRingW9.tsx + analytics-hub/budget-ring/page.tsx đã bị xoá vì nhãn
+// "Total Bonus" bị bind sai vào unpaidUsd (Σ nợ) — Jason chốt "bỏ hoàn toàn"
+// (D215). Assertion về icon/thang màu của widget đã xoá mất đối tượng.
 
 // ═════════════════════════════════════════════════════════════════════════
 // Summary

@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-08-23T20:44:01+07:00",
-  "gitSha": "2d74d2e",
+  "generatedAt": "2026-08-24T01:43:30+07:00",
+  "gitSha": "d8e1298",
   "counts": {
-    "pages": 76,
+    "pages": 75,
     "apiRoutes": 202,
     "models": 94,
     "libs": 195,
@@ -13,20 +13,20 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
-    "drift": 283,
-    "edges": 1227,
-    "gates": 284,
+    "drift": 282,
+    "edges": 1218,
+    "gates": 283,
     "unmappedSources": 0,
     "duplicateSymbols": 112,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3183,
-    "totalLoadGate": 363,
-    "totalLoadTotal": 3546,
+    "totalLoadEdge": 3158,
+    "totalLoadGate": 362,
+    "totalLoadTotal": 3520,
     "playbookBasenameConflict": 0,
-    "found": 520,
-    "scanned": 520,
+    "found": 518,
+    "scanned": 518,
     "unreadable": 0
   },
   "pages": [
@@ -84,11 +84,6 @@
       "href": "/analytics-hub/ai",
       "file": "src/app/(dash)/analytics-hub/ai/page.tsx",
       "hash": "a12b5e3f"
-    },
-    {
-      "href": "/analytics-hub/budget-ring",
-      "file": "src/app/(dash)/analytics-hub/budget-ring/page.tsx",
-      "hash": "6841958b"
     },
     {
       "href": "/analytics-hub/commission",
@@ -652,7 +647,7 @@
     {
       "path": "/api/analytics-hub/export",
       "file": "src/app/api/analytics-hub/export/route.ts",
-      "hash": "5a5835a7",
+      "hash": "2608f4ac",
       "methods": [
         "GET",
         "POST"
@@ -760,7 +755,7 @@
     {
       "path": "/api/audit/log",
       "file": "src/app/api/audit/log/route.ts",
-      "hash": "a4d25143",
+      "hash": "3a369372",
       "methods": [
         "POST"
       ]
@@ -3037,8 +3032,8 @@
     },
     {
       "path": "src/lib/analytics/deep-link-schema.ts",
-      "loc": 321,
-      "hash": "32d30a26"
+      "loc": 306,
+      "hash": "60618141"
     },
     {
       "path": "src/lib/analytics/earned-month.ts",
@@ -3217,8 +3212,8 @@
     },
     {
       "path": "src/lib/cockpit/fetch-data.ts",
-      "loc": 775,
-      "hash": "1b954c47"
+      "loc": 778,
+      "hash": "13cc9328"
     },
     {
       "path": "src/lib/cockpit/mask.ts",
@@ -3232,8 +3227,8 @@
     },
     {
       "path": "src/lib/cockpit/types.ts",
-      "loc": 170,
-      "hash": "ecfd4bb7"
+      "loc": 175,
+      "hash": "1df33513"
     },
     {
       "path": "src/lib/cockpit/unresolved-detail.ts",
@@ -3432,8 +3427,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1451,
-      "hash": "46dac2af"
+      "loc": 1448,
+      "hash": "a7c9f2d4"
     },
     {
       "path": "src/lib/dashboard/query-timeout.ts",
@@ -3452,8 +3447,8 @@
     },
     {
       "path": "src/lib/dashboard/types.ts",
-      "loc": 365,
-      "hash": "258376c9"
+      "loc": 364,
+      "hash": "bf7b5088"
     },
     {
       "path": "src/lib/db.ts",
@@ -3787,8 +3782,8 @@
     },
     {
       "path": "src/lib/team/leaderboard.ts",
-      "loc": 239,
-      "hash": "82bd1d23"
+      "loc": 246,
+      "hash": "8c16ea5c"
     },
     {
       "path": "src/lib/telegram.ts",
@@ -4790,12 +4785,6 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/analytics-hub/ai",
-      "detail": "route có trong Atlas, không card nào owns_routes cover"
-    },
-    {
-      "type": "MISSING_CARD",
-      "severity": "red",
-      "subject": "/analytics-hub/budget-ring",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -6605,13 +6594,6 @@
       "from": "/analytics-hub/ai",
       "fromType": "page",
       "to": "AiInsight",
-      "toType": "model",
-      "kind": "db"
-    },
-    {
-      "from": "/analytics-hub/budget-ring",
-      "fromType": "page",
-      "to": "GoogleAdsAccount",
       "toType": "model",
       "kind": "db"
     },
@@ -9847,62 +9829,6 @@
       "from": "/analytics-hub/ai",
       "fromType": "page",
       "to": "src/lib/format.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/analytics-hub/budget-ring",
-      "fromType": "page",
-      "to": "/analytics-hub",
-      "toType": "page",
-      "kind": "import"
-    },
-    {
-      "from": "/analytics-hub/budget-ring",
-      "fromType": "page",
-      "to": "src/components/ExplainButton.tsx",
-      "toType": "component",
-      "kind": "import"
-    },
-    {
-      "from": "/analytics-hub/budget-ring",
-      "fromType": "page",
-      "to": "src/lib/access.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/analytics-hub/budget-ring",
-      "fromType": "page",
-      "to": "src/lib/analytics/deep-link-schema.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/analytics-hub/budget-ring",
-      "fromType": "page",
-      "to": "src/lib/analytics/whitelist-sort.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/analytics-hub/budget-ring",
-      "fromType": "page",
-      "to": "src/lib/auth.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/analytics-hub/budget-ring",
-      "fromType": "page",
-      "to": "src/lib/dashboard/fetch-data.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/analytics-hub/budget-ring",
-      "fromType": "page",
-      "to": "src/lib/db.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -15606,16 +15532,16 @@
         "ws"
       ],
       "evidence": [
-        "helper:resolveEffectiveWorkspaceId@142"
+        "helper:resolveEffectiveWorkspaceId@143"
       ],
       "inlineSignals": [
         {
           "signal": "getSession",
-          "line": 51
+          "line": 52
         },
         {
           "signal": "getSession",
-          "line": 56
+          "line": 57
         }
       ]
     },
@@ -18800,25 +18726,6 @@
       "inlineSignals": []
     },
     {
-      "node": "/analytics-hub/budget-ring",
-      "nodeType": "page",
-      "file": "src/app/(dash)/analytics-hub/budget-ring/page.tsx",
-      "publicPolicy": null,
-      "gateStyle": "helper",
-      "locks": [
-        "authn"
-      ],
-      "evidence": [
-        "helper:requireSession@25"
-      ],
-      "inlineSignals": [
-        {
-          "signal": "page-redirect-gate",
-          "line": 34
-        }
-      ]
-    },
-    {
       "node": "/analytics-hub/commission",
       "nodeType": "page",
       "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
@@ -20178,12 +20085,6 @@
       "nodeType": "page"
     },
     {
-      "file": "src/app/(dash)/analytics-hub/budget-ring/page.tsx",
-      "rule": "R1_APP_PAGE_FILE",
-      "node": "/analytics-hub/budget-ring",
-      "nodeType": "page"
-    },
-    {
       "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
       "rule": "R1_APP_PAGE_FILE",
       "node": "/analytics-hub/commission",
@@ -20401,12 +20302,6 @@
     },
     {
       "file": "src/app/(dash)/dashboard/widgets/AlertStripW15.tsx",
-      "rule": "R3_APP_CHILD_FILE",
-      "node": "/dashboard",
-      "nodeType": "page"
-    },
-    {
-      "file": "src/app/(dash)/dashboard/widgets/BudgetRingW9.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/dashboard",
       "nodeType": "page"
@@ -23076,7 +22971,7 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 496
+            "line": 499
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
@@ -23402,7 +23297,7 @@
           },
           {
             "file": "src/lib/cockpit/formulas.mjs",
-            "line": 81
+            "line": 100
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23516,11 +23411,11 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 625
+            "line": 628
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 1432
+            "line": 1429
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -24399,7 +24294,7 @@
           },
           {
             "file": "src/lib/dashboard/budget-terms.d.mts",
-            "line": 35
+            "line": 33
           },
           {
             "file": "src/lib/dashboard/budget-terms.mjs",
@@ -25593,8 +25488,8 @@
         "locations": [
           {
             "file": "src/app/(dash)/analytics-hub/_components/TabBar.tsx",
-            "startLine": 63,
-            "endLine": 82
+            "startLine": 64,
+            "endLine": 83
           },
           {
             "file": "src/app/(dash)/employees/_components/EmployeesTabBar.tsx",
@@ -26583,9 +26478,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3183,
-    "gate": 363,
-    "total": 3546
+    "edge": 3158,
+    "gate": 362,
+    "total": 3520
   },
   "playbookBasenameConflict": []
 }

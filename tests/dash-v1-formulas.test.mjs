@@ -94,8 +94,8 @@ console.log('\n▶ 1. computeBudgetFromNetCost · fallback unpaid = max(0, netCo
   eq(r.unpaidUsd, 280, 'unpaid = 1080 - 800');
   // CANON §5 · unpaidPct = 100 * 280 / (280 + 800) = 25.925...
   close(r.unpaidRatioPct, 25.9259, 0.01, 'ratio 100·unpaid/(unpaid+pay)');
-  eq(r.optimizedBudgetUsd, r.unpaidUsd, '@deprecated alias mirrors unpaid');
-  eq(r.budgetEfficiencyPct, r.unpaidRatioPct, '@deprecated alias mirrors ratio');
+  // D215 · HF-BONUS-SURFACE · 2 alias optimizedBudgetUsd/budgetEfficiencyPct
+  // đã XOÁ cùng widget BudgetRing (nuôi duy nhất W9).
 }
 
 console.log('\n▶ 2. computeBudgetFromNetCost · zero → 0');

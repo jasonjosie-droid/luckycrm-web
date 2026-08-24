@@ -47,7 +47,8 @@ const aiLegacySrcRaw = readFileSync(AI_LEGACY, 'utf8');
 const aiLegacySrc = stripComments(aiLegacySrcRaw);
 
 // ─── (d) TabBar đúng 8 tab · 7 slug đầu ĐÚNG TÊN + ĐÚNG THỨ TỰ ─────────
-console.log('\n▪ (d) TabBar đúng 8 tab · 7 slug baseline đúng tên + đúng thứ tự (whitelist mảng)');
+console.log('\n▪ (d) TabBar đúng 7 tab · 6 slug baseline đúng tên + đúng thứ tự (whitelist mảng)');
+// D215 · HF-BONUS-SURFACE · slug 'budget-ring' + tab đã xoá — còn 7 tab.
 
 const SLUG_RE = /slug:\s*'([a-z-]+)'/g;
 const slugs = [];
@@ -59,17 +60,16 @@ const EXPECTED_ORDER = [
   'commission',
   'total-pay',
   'total-ads',
-  'budget-ring',
   'expense',
   'top-projects',
   'ai',
 ];
-assert(slugs.length === 8, `TabBar có đúng 8 slug (đo ${slugs.length})`);
+assert(slugs.length === 7, `TabBar có đúng 7 slug (đo ${slugs.length})`);
 assert(
-  slugs[7] === 'ai',
-  `tab thứ 8 là 'ai' (đo '${slugs[7]}')`,
+  slugs[6] === 'ai',
+  `tab cuối là 'ai' (đo '${slugs[6]}')`,
 );
-for (let i = 0; i < 7; i++) {
+for (let i = 0; i < 6; i++) {
   assert(
     slugs[i] === EXPECTED_ORDER[i],
     `slug[${i}] = '${EXPECTED_ORDER[i]}' (đo '${slugs[i]}')`,
