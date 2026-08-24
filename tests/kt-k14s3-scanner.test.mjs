@@ -509,7 +509,10 @@ assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1
 // /analytics-hub/budget-ring/page.tsx), drift 283→282, gates 284→283 (xoá
 // requireSession gate của page đã xoá). navItems 45 giữ (TabBar sub-nav không
 // đếm là navItem chính). BudgetRingW9.tsx cũng xoá nhưng không phải page.
-const OLD_9_LKCRM = { pages: 75, apiRoutes: 202, models: 94, libs: 195, navItems: 45 };
+// §HF-SYNC-SILENT (D245 · 24/08): libs 195→196 vì thêm nhà mới
+// `src/lib/sync-health/alerts.ts` (V5 · CHUÔNG). apiRoutes/pages/models
+// giữ nguyên — khối này 0 route, 0 model, 0 page mới.
+const OLD_9_LKCRM = { pages: 75, apiRoutes: 202, models: 94, libs: 196, navItems: 45 };
 const OLD_9_LPP = { lppFiles: 111, lppBackground: 26, cards: 3, drift: 282 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
@@ -549,14 +552,16 @@ function runMutS3(patchFn, label) {
   assert.ok(mut.atlas);
   assert.notEqual(mut.atlas.totalLoad.edge, a0.totalLoad.edge,
     `[MUT⑳] đổi db weight 3→2 phải làm totalLoad.edge dịch (299 db edges × 1 = 299 shift). base=${a0.totalLoad.edge} mut=${mut.atlas.totalLoad.edge}`);
-  // Delta chính xác: 299 * (3-2) = 299 (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 ·
+  // Delta chính xác: 300 * (3-2) = 300 (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 ·
   // §HF-GRANT-MODEL +2: scripts/seed-permissions.mjs|db|Membership + |db|Permission ·
   // /api/permissions/route.ts truy Membership.findMany + Permission model
   // qua upsert/deleteMany/findMany — 2 db edges API→model mới xuất hiện
   // trong graph do route mới. HF-BONUS-SURFACE -1: xoá edge
-  // /analytics-hub/budget-ring|db|GoogleAdsAccount cùng page).
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 299,
-    `[MUT⑳] shift phải bằng ĐÚNG 299 db edges (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 · §HF-GRANT-MODEL +2 · HF-BONUS-SURFACE -1). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  // /analytics-hub/budget-ring|db|GoogleAdsAccount cùng page.
+  // §HF-SYNC-SILENT (D245 · 24/08) +1: src/lib/sync-health/alerts.ts|db|SyncLog
+  // (nhà chuông đọc SyncLog · V5 · lib mới cạnh miền).
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 300,
+    `[MUT⑳] shift phải bằng ĐÚNG 300 db edges (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 · §HF-GRANT-MODEL +2 · HF-BONUS-SURFACE -1 · §HF-SYNC-SILENT +1). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

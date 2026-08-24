@@ -435,6 +435,12 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
   let upsertedAccounts = 0;
   let upsertedCampaigns = 0;
   let lowConfidenceLinks = 0;
+  // §HF-SYNC-SILENT · D203 · vế đối của D141+D145 (cửa ghi phải NHÌN THẤY được).
+  // Đếm số CID bị nhánh va chạm workspace (line ~656) bỏ qua — TĂNG BẤT KỂ
+  // `opts.opaque`, tách khỏi `if (!opts.opaque)` bên trong nhánh log detail.
+  // Đưa vào `return` cuối hàm ⇒ tự chảy ra ngoài qua `...result` ở route
+  // (`/api/lpp/sync/route.ts:50`) mà RULE-0 giữ nguyên 0 delta.
+  let skippedByCidCollision = 0;
   const errors: string[] = [];
 
   for (const item of body.items) {
@@ -654,6 +660,10 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
       // pattern — SYSTEM collect).
       const existing = await prisma.googleAdsAccount.findUnique({ where: { cid }, select: { workspaceId: true } });
       if (existing && opts.workspaceId != null && existing.workspaceId !== opts.workspaceId) {
+        // §HF-SYNC-SILENT · TĂNG NGOÀI `if (!opts.opaque)` — đếm CẢ HAI ca
+        // (opaque lẫn có xác thực). Bọc lại bên trong opaque-check = D203 vi
+        // phạm (bất biến "nhận N, ghi M, N−M nhìn thấy được" mất vế opaque).
+        skippedByCidCollision++;
         if (!opts.opaque) {
           await prisma.syncLog.create({
             data: {
@@ -1285,10 +1295,33 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
     invalidateDashboardBroad();
   }
 
+  // §HF-SYNC-SILENT · V2 · MỘT dòng SyncLog TỔNG cho envelope opaque khi có
+  // CID bị nhánh va chạm workspace bỏ qua. Khuôn `status='skipped'` mượn từ
+  // nhánh `l4-period-locked` (line ~824). Ghi 1 dòng cho cả envelope (KHÔNG
+  // mỗi CID một dòng — 89 envelope opaque / 24h × N CID = ngập bảng, đúng lo
+  // ngại D141). Nhánh per-CID cho phiên CÓ XÁC THỰC (`lpp-cid-collision`) giữ
+  // nguyên hành vi — không đè, không đổi, không kèm vào chỗ này.
+  if (opts.opaque && skippedByCidCollision > 0) {
+    await prisma.syncLog.create({
+      data: {
+        source: 'lpp-cid-collision-opaque',
+        deviceId: `envelope:${deviceId}`,
+        cid: null,
+        status: 'skipped',
+        recordsReceived: skippedByCidCollision,
+        errorMessage: `Envelope opaque: ${skippedByCidCollision} CID bị bỏ vì đã thuộc workspace khác. Nguyên nhân thường là token LPP bị thu hồi hoặc thiếu ⇒ cấp lại token LPP rồi sync lại.`,
+      },
+    }).catch(() => {});
+  }
+
   return {
     upsertedAccounts,
     upsertedCampaigns,
     lowConfidenceLinks,
+    // §HF-SYNC-SILENT · số CID bị nhánh va chạm workspace bỏ qua trong envelope
+    // này. Route `/api/lpp/sync` spread `...result` ⇒ tự lộ ở JSON response +
+    // caller/bề mặt đọc được mà route giữ 0 delta (RULE-0).
+    skippedByCidCollision,
     envelopeVersion: body.envelopeVersion || 1,
     gpmProfileBound: !!gpmProfileRef,
     errors,

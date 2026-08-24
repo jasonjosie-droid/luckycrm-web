@@ -10,6 +10,12 @@ import { parseTimeframeParam } from '@/lib/dashboard/timeframe';
 import type { TopProjectsMode } from '@/lib/dashboard/types';
 import { redirect } from 'next/navigation';
 import DashboardV1Client from './DashboardV1Client';
+// §HF-SYNC-SILENT · V5 · CHUÔNG (D245). Cửa gác đã có sẵn: `requireSession()`
+// dòng dưới — đã login là thấy. 0 permKey mới (D044 registry KHÔNG đụng).
+// Banner tự ẩn khi 0 alerts (không spam bề mặt). Import chéo `analytics-hub/
+// _components` là ĐÚNG intent V5 "tái dùng nhà có sẵn, đừng dựng cái mới".
+import DataHealthBanner from '../analytics-hub/_components/DataHealthBanner';
+import { readSyncAlerts24h } from '@/lib/sync-health/alerts';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,5 +47,13 @@ export default async function DashboardPage({
     throw e;
   }
 
-  return <DashboardV1Client data={data} timeframe={tf} tpMode={tp} />;
+  // §HF-SYNC-SILENT · V5 — đọc chuông sync-health, banner tự ẩn khi 0 alerts.
+  const syncAlerts = await readSyncAlerts24h();
+
+  return (
+    <>
+      <DataHealthBanner staleCount={0} alerts={syncAlerts} />
+      <DashboardV1Client data={data} timeframe={tf} tpMode={tp} />
+    </>
+  );
 }

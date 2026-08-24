@@ -1,0 +1,55 @@
+// §HF-SYNC-SILENT · V5 · CHUÔNG SỰ MÙ (D245).
+//
+// Nguồn đọc SyncLog cho `DataHealthBanner`. Miền mới `sync-health` — nhà
+// chung theo ARCH §5 (`src/lib/<miền>/`). CHỈ ĐỌC — luồng ghi SyncLog nằm
+// ở `sync-upsert.ts` (nhánh va chạm CID) + `app/api/lpp/sync/route.ts`
+// (route level, RULE-0 KHÔNG đụng); khối này không thêm cửa ghi nào.
+//
+// Danh sách source ĐÓNG (3 giá trị):
+//   · 'lpp-opaque-revoked-token' — token đã bị thu hồi (route.ts:33)
+//   · 'lpp-opaque-invalid-token' — token sai/giả (route.ts:33)
+//   · 'lpp-cid-collision-opaque' — dòng tổng envelope opaque
+//                                   (sync-upsert.ts, V2 của khối này)
+//
+// 🟥 'lpp-opaque-no-token' KHÔNG nằm trong bộ — đó là kênh stealth SYSTEM
+// chạy đúng thiết kế (D243 · GLOSSARY §5). Đưa vào = ARCH §2.4 cảnh báo
+// "kênh kêu oan → hết ai nghe khi kêu thật".
+//
+// Truy vấn có mốc thời gian (24h) + `take` biên trên (D211: truy vấn
+// không xác định = không biên). `take` là phòng vệ, không phải giới hạn
+// hiển thị — rows > cap ⇒ chuông vẫn kêu, chỉ tổng đếm bị cắt.
+
+import { prisma } from '@/lib/db';
+
+export const SYNC_ALERT_SOURCES = [
+  'lpp-opaque-revoked-token',
+  'lpp-opaque-invalid-token',
+  'lpp-cid-collision-opaque',
+] as const;
+
+export type SyncAlertSource = (typeof SYNC_ALERT_SOURCES)[number];
+export type SyncAlert = { source: SyncAlertSource; count: number };
+
+const HOURS_24_MS = 24 * 60 * 60 * 1000;
+const TAKE_CAP = 5000;
+
+export async function readSyncAlerts24h(): Promise<SyncAlert[]> {
+  const since = new Date(Date.now() - HOURS_24_MS);
+  const rows = await prisma.syncLog.findMany({
+    where: {
+      source: { in: [...SYNC_ALERT_SOURCES] },
+      startedAt: { gte: since },
+    },
+    select: { source: true },
+    take: TAKE_CAP,
+  });
+  const byCount = new Map<SyncAlertSource, number>();
+  for (const r of rows) {
+    if (r.source == null) continue;
+    const s = r.source as SyncAlertSource;
+    byCount.set(s, (byCount.get(s) || 0) + 1);
+  }
+  return SYNC_ALERT_SOURCES
+    .filter((s) => (byCount.get(s) || 0) > 0)
+    .map((s) => ({ source: s, count: byCount.get(s) || 0 }));
+}

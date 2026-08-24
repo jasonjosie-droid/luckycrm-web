@@ -223,6 +223,22 @@ await (async function main() {
     const tries = [token, row.to];
     if (row.toType === 'model') tries.push(token.charAt(0).toLowerCase() + token.slice(1));
     if (row.kind === 'http') tries.push(row.to.replace(/^\/api\//, ''));
+    // §HF-SYNC-SILENT (24/08 · D245 · T6 siết chặt): atlas resolves import
+    // alias `@/lib/foo` → `src/lib/foo/index.ts` (with `/index.ts` appended),
+    // nhưng caller viết đúng alias `@/lib/foo` (không có `/index`). Tokenizer
+    // cũ chỉ tìm `index` + full path — cả hai không có mặt ở caller aliased.
+    // Thêm dạng alias `@/lib/<x>` và `@/components/<x>` (rút hậu tố `.ts`
+    // + `/index`) để validator khớp cả 3 kiểu viết import thật trong repo.
+    if (row.kind === 'import' && row.to.startsWith('src/lib/')) {
+      const strip = row.to.slice('src/lib/'.length).replace(/\.(tsx?|mjs|mts)$/, '');
+      tries.push('@/lib/' + strip);
+      if (strip.endsWith('/index')) tries.push('@/lib/' + strip.slice(0, -'/index'.length));
+    }
+    if (row.kind === 'import' && row.to.startsWith('src/components/')) {
+      const strip = row.to.slice('src/components/'.length).replace(/\.(tsx?|mjs|mts)$/, '');
+      tries.push('@/components/' + strip);
+      if (strip.endsWith('/index')) tries.push('@/components/' + strip.slice(0, -'/index'.length));
+    }
     let found = false;
     for (const t of tries) {
       if (!t) continue;

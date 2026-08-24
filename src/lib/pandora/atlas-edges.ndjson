@@ -250,6 +250,7 @@
 {"from":"src/lib/search.ts","fromType":"lib","to":"GoogleAdsAccount","toType":"model","kind":"db"}
 {"from":"src/lib/search.ts","fromType":"lib","to":"SearchHistory","toType":"model","kind":"db"}
 {"from":"src/lib/search.ts","fromType":"lib","to":"Task","toType":"model","kind":"db"}
+{"from":"src/lib/sync-health/alerts.ts","fromType":"lib","to":"SyncLog","toType":"model","kind":"db"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"AccountStatementPeriod","toType":"model","kind":"db"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"Alert","toType":"model","kind":"db"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"BillingSnapshot","toType":"model","kind":"db"}
@@ -555,6 +556,7 @@
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
+{"from":"/analytics-hub","fromType":"page","to":"src/lib/sync-health/alerts.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"/api-keys","fromType":"page","to":"/api-keys","toType":"page","kind":"import"}
 {"from":"/api-keys","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/api-keys","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
@@ -597,6 +599,7 @@
 {"from":"/commission","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/commission","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/commission","fromType":"page","to":"src/lib/ws-scope.ts","toType":"lib","kind":"import"}
+{"from":"/dashboard","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"/dashboard","toType":"page","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/components/ExplainButton.tsx","toType":"component","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
@@ -606,6 +609,7 @@
 {"from":"/dashboard","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"/dashboard","fromType":"page","to":"src/lib/dashboard/types.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"/dashboard","fromType":"page","to":"src/lib/sync-health/alerts.ts","toType":"lib","kind":"import"}
 {"from":"/departments","fromType":"page","to":"/departments","toType":"page","kind":"import"}
 {"from":"/departments","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"/departments","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
@@ -1178,6 +1182,7 @@
 {"from":"src/lib/search.ts","fromType":"lib","to":"src/lib/nav/pages.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/sheets-sync.ts","fromType":"lib","to":"src/lib/aos-sheet/auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/sheets-sync.ts","fromType":"lib","to":"src/lib/commission-import.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/sync-health/alerts.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"src/lib/alerts/engine.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"src/lib/cid.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"src/lib/dashboard/cache-invalidator.ts","toType":"lib","kind":"import"}

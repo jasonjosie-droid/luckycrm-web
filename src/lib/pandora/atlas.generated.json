@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-24T14:27:22+07:00",
-  "gitSha": "595626a",
+  "generatedAt": "2026-08-24T14:55:10+07:00",
+  "gitSha": "6b1b0a1",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
     "models": 94,
-    "libs": 195,
+    "libs": 196,
     "navItems": 45,
     "lppFiles": 111,
     "lppBackground": 26,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 282,
-    "edges": 1224,
+    "edges": 1229,
     "gates": 283,
     "unmappedSources": 0,
     "duplicateSymbols": 112,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3176,
+    "totalLoadEdge": 3190,
     "totalLoadGate": 362,
-    "totalLoadTotal": 3538,
+    "totalLoadTotal": 3552,
     "playbookBasenameConflict": 0,
-    "found": 518,
-    "scanned": 518,
+    "found": 519,
+    "scanned": 519,
     "unreadable": 0
   },
   "pages": [
@@ -168,7 +168,7 @@
     {
       "href": "/dashboard",
       "file": "src/app/(dash)/dashboard/page.tsx",
-      "hash": "03491008"
+      "hash": "ba08a10e"
     },
     {
       "href": "/departments",
@@ -3776,9 +3776,14 @@
       "hash": "5fb53474"
     },
     {
+      "path": "src/lib/sync-health/alerts.ts",
+      "loc": 56,
+      "hash": "48153fa6"
+    },
+    {
       "path": "src/lib/sync-upsert.ts",
-      "loc": 1297,
-      "hash": "7d3adf42"
+      "loc": 1330,
+      "hash": "314c6b5e"
     },
     {
       "path": "src/lib/team/leaderboard.ts",
@@ -8180,6 +8185,13 @@
       "kind": "db"
     },
     {
+      "from": "src/lib/sync-health/alerts.ts",
+      "fromType": "lib",
+      "to": "SyncLog",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
       "from": "src/lib/sync-upsert.ts",
       "fromType": "lib",
       "to": "AccountStatementPeriod",
@@ -10333,6 +10345,14 @@
       "kind": "import"
     },
     {
+      "from": "/analytics-hub",
+      "fromType": "page",
+      "to": "src/lib/sync-health/alerts.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
       "from": "/api-keys",
       "fromType": "page",
       "to": "/api-keys",
@@ -10629,6 +10649,13 @@
     {
       "from": "/dashboard",
       "fromType": "page",
+      "to": "/analytics-hub",
+      "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "/dashboard",
+      "fromType": "page",
       "to": "/dashboard",
       "toType": "page",
       "kind": "import"
@@ -10690,6 +10717,13 @@
       "toType": "lib",
       "kind": "import",
       "typeOnly": true
+    },
+    {
+      "from": "/dashboard",
+      "fromType": "page",
+      "to": "src/lib/sync-health/alerts.ts",
+      "toType": "lib",
+      "kind": "import"
     },
     {
       "from": "/departments",
@@ -14767,6 +14801,13 @@
       "from": "src/lib/sheets-sync.ts",
       "fromType": "lib",
       "to": "src/lib/commission-import.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/sync-health/alerts.ts",
+      "fromType": "lib",
+      "to": "src/lib/db.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -19065,12 +19106,12 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@21"
+        "helper:requireSession@13"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 40
+          "line": 46
         }
       ]
     },
@@ -22589,6 +22630,12 @@
       "file": "src/lib/sse.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/sse.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/sync-health/alerts.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/sync-health/alerts.ts",
       "nodeType": "lib"
     },
     {
@@ -26525,9 +26572,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3176,
+    "edge": 3190,
     "gate": 362,
-    "total": 3538
+    "total": 3552
   },
   "playbookBasenameConflict": []
 }
