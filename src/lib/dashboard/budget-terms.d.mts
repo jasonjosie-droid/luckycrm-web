@@ -26,8 +26,6 @@ export type BudgetTermsOutput = {
   unpaidUsd: number;
   /** CANON §5 · 100 × unpaid / (unpaid + totalPay). */
   unpaidRatioPct: number;
-  // D215 · HF-BONUS-SURFACE · optimizedBudgetUsd + budgetEfficiencyPct đã XOÁ
-  // (2 alias chết chỉ nuôi W9 BudgetRing — widget đã xoá).
 };
 
 export function num(v: unknown): number;

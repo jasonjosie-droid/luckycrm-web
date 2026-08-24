@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-24T01:43:30+07:00",
-  "gitSha": "d8e1298",
+  "generatedAt": "2026-08-24T11:44:19+07:00",
+  "gitSha": "2e99076",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
@@ -647,7 +647,7 @@
     {
       "path": "/api/analytics-hub/export",
       "file": "src/app/api/analytics-hub/export/route.ts",
-      "hash": "2608f4ac",
+      "hash": "6e394cb5",
       "methods": [
         "GET",
         "POST"
@@ -755,7 +755,7 @@
     {
       "path": "/api/audit/log",
       "file": "src/app/api/audit/log/route.ts",
-      "hash": "3a369372",
+      "hash": "19f36ad5",
       "methods": [
         "POST"
       ]
@@ -3032,8 +3032,8 @@
     },
     {
       "path": "src/lib/analytics/deep-link-schema.ts",
-      "loc": 306,
-      "hash": "60618141"
+      "loc": 305,
+      "hash": "9ca7342c"
     },
     {
       "path": "src/lib/analytics/earned-month.ts",
@@ -3427,8 +3427,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1448,
-      "hash": "a7c9f2d4"
+      "loc": 1445,
+      "hash": "4ee309ab"
     },
     {
       "path": "src/lib/dashboard/query-timeout.ts",
@@ -3447,8 +3447,8 @@
     },
     {
       "path": "src/lib/dashboard/types.ts",
-      "loc": 364,
-      "hash": "bf7b5088"
+      "loc": 359,
+      "hash": "d12988e6"
     },
     {
       "path": "src/lib/db.ts",
@@ -15532,16 +15532,16 @@
         "ws"
       ],
       "evidence": [
-        "helper:resolveEffectiveWorkspaceId@143"
+        "helper:resolveEffectiveWorkspaceId@142"
       ],
       "inlineSignals": [
         {
           "signal": "getSession",
-          "line": 52
+          "line": 51
         },
         {
           "signal": "getSession",
-          "line": 57
+          "line": 56
         }
       ]
     },
@@ -15744,12 +15744,12 @@
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
-        "inline:getSession@30"
+        "inline:getSession@29"
       ],
       "inlineSignals": [
         {
           "signal": "getSession",
-          "line": 30
+          "line": 29
         }
       ]
     },
@@ -23415,7 +23415,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 1429
+            "line": 1426
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -24294,7 +24294,7 @@
           },
           {
             "file": "src/lib/dashboard/budget-terms.d.mts",
-            "line": 33
+            "line": 31
           },
           {
             "file": "src/lib/dashboard/budget-terms.mjs",
@@ -24491,7 +24491,7 @@
           },
           {
             "file": "src/lib/analytics/deep-link-schema.ts",
-            "line": 42
+            "line": 41
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25488,8 +25488,8 @@
         "locations": [
           {
             "file": "src/app/(dash)/analytics-hub/_components/TabBar.tsx",
-            "startLine": 64,
-            "endLine": 83
+            "startLine": 62,
+            "endLine": 81
           },
           {
             "file": "src/app/(dash)/employees/_components/EmployeesTabBar.tsx",

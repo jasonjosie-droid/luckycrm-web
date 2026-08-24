@@ -43,12 +43,6 @@ function safeDiv(numer, denom) {
  * `max(0, netCost − totalPay)` dùng bởi unit test / legacy caller.
  * Mẫu số unpaidRatioPct giữ nguyên nghĩa (unpaid + totalPay).
  *
- * D215 · HF-BONUS-SURFACE · hai alias chết `optimizedBudgetUsd` +
- * `budgetEfficiencyPct` đã XOÁ. Chúng chỉ tồn tại để nuôi W9 BudgetRing —
- * consumer đã xoá cùng ngày (D215 GUARD: field mồ côi = BLOCK). Bonus dashboard
- * KHÔNG suy từ unpaid nữa — nhãn "Total Bonus" chuyển sang bind `totalBonusUsd`
- * (netCost − Total Pay · D218) ở surface riêng.
- *
  * @param {{ netCostWorkspaceUsd: number, totalPayUsd: number, unpaidUsdOverride?: number }} input
  * @returns {{ totalPayUsd: number, taxFeeUsd: number, adjustmentUsd: number, netCostUsd: number, unpaidUsd: number, unpaidRatioPct: number }}
  */

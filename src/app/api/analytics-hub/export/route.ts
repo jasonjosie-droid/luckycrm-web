@@ -23,7 +23,6 @@ import {
   generateXlsx, roleClassFromDb,
 } from '@/lib/analytics/xlsx-export';
 
-// D215 · HF-BONUS-SURFACE · 'budget-ring' đã xoá khỏi TabSlug.
 const TAB_SLUGS: readonly TabSlug[] = [
   'commission', 'net-profit', 'total-pay', 'total-ads',
   'expense', 'top-projects',

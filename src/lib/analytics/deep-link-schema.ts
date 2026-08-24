@@ -15,7 +15,6 @@ import {
   type TimeframeInput,
 } from '@/lib/dashboard/timeframe';
 
-// D215 · HF-BONUS-SURFACE · slug 'budget-ring' đã xoá cùng widget W9.
 export type TabSlug =
   | 'commission'
   | 'net-profit'

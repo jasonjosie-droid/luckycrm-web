@@ -21,8 +21,6 @@ const TABS: readonly Tab[] = [
   { slug: 'commission',   href: '/analytics-hub/commission',   label: 'Commission' },
   { slug: 'total-pay',    href: '/analytics-hub/total-pay',    label: 'Total Pay' },
   { slug: 'total-ads',    href: '/analytics-hub/total-ads',    label: 'Total Ads' },
-  // D215 · HF-BONUS-SURFACE · Budget Ring đã xoá — nhãn "Total Bonus" bị bind
-  // sai vào unpaidUsd (Σ nợ), sửa field không cứu vì Jason chốt "bỏ hoàn toàn".
   { slug: 'expense',      href: '/analytics-hub/expense',      label: 'Expense' },
   { slug: 'top-projects', href: '/analytics-hub/top-projects', label: 'Top Projects' },
   { slug: 'ai',           href: '/analytics-hub/ai',           label: 'AI' },

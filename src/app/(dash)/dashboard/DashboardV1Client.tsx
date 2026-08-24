@@ -23,7 +23,6 @@ import HeroBigW5 from './widgets/HeroBigW5';
 import SubTileW5 from './widgets/SubTileW5';
 import SubTileW3 from './widgets/SubTileW3';
 import SubTileW2 from './widgets/SubTileW2';
-// D215 · HF-BONUS-SURFACE · BudgetRingW9 đã xoá (bind sai unpaidUsd).
 import MonthlyPLBarsW8 from './widgets/MonthlyPLBarsW8';
 import ExpenseChipsW13 from './widgets/ExpenseChipsW13';
 import TasksCard from './widgets/side/TasksCard';
@@ -100,8 +99,7 @@ export default function DashboardV1Client({
         ) : null}
 
         {/* Row 2 · Sub tiles W5 / W3 / W2
-            L-2b · SubTileW5 hidden when !moneyVisible; other tiles stay (spend-side).
-            D215 · HF-BONUS-SURFACE · BudgetRingW9 đã xoá — row còn 3 tile. */}
+            L-2b · SubTileW5 hidden when !moneyVisible; other tiles stay (spend-side). */}
         <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
           {data.moneyVisible ? (
             <SubTileW5 netProfitUsd={data.sub.w5.netProfitUsd} marginPct={data.sub.w5.marginPct} />

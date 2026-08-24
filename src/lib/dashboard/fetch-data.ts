@@ -1369,12 +1369,9 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
       // (NGOẠI LỆ R3 CÓ CHỦ Ý — ghi PLAN §6 Phase E).
       w3: { totalPayUsd: budget.totalPayUsd, delta30dPct: null, source: 'MIXED' },
       w2: { netCostWorkspaceUsd, delta30dPct: null, activeCid: accounts.filter((a) => (a.computedStatus || a.status) === 'ACTIVE').length },
-      // D215 · HF-BONUS-SURFACE · w9 payload đã xoá cùng widget BudgetRing.
       // KHÔNG để field mồ côi (D215 GUARD).
     },
     // CANON §4 · canonical money block. New consumers read from here.
-    // D215 · HF-BONUS-SURFACE · sub.w9 payload + optBudgetUsd/budgetEffPct
-    // aliases đã xoá cùng widget BudgetRing (nhãn Total Bonus bind sai unpaid).
     money: {
       netCostWorkspaceUsd,
       totalPayUsd: budget.totalPayUsd,

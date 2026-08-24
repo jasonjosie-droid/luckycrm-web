@@ -93,9 +93,6 @@ export type SubTiles = {
   // ngoài đọc `w2/w3.delta30dPct` cần guard `?? 0` hoặc render '—'.
   w3: { totalPayUsd: number; delta30dPct: number | null; source: 'PO_CARDS' | 'INVOICE' | 'MIXED' };
   w2: { netCostWorkspaceUsd: number; delta30dPct: number | null; activeCid: number };
-  // D215 · HF-BONUS-SURFACE · w9 (BudgetRing) đã xoá — nhãn "Total Bonus" bị
-  // bind sai vào unpaidUsd (Σ nợ), Jason chốt "bỏ hoàn toàn tính năng đó và
-  // tab budget ring đó đi không cần thiết". Payload không còn field mồ côi.
 };
 
 export type MonthlyPLRow = {
@@ -232,8 +229,6 @@ export type StrategyMatrixBlock = {
 
 // CANON §4 · canonical money block (2026-08-06 money hotfix).
 // New consumers should read from `money.*`.
-// D215 · HF-BONUS-SURFACE · legacy sub.w9 payload + optBudgetUsd/budgetEffPct
-// aliases đã XOÁ cùng widget BudgetRing.
 // Revenue-side fields (commissionEarned/Received, roiAccrual/roiCash,
 // pnlAccrual/pnlCash) are null-masked when moneyVisible = false — same L-2b
 // pattern as HeroW5/HeroW6. Cost-side (Ads/Pay/tax/fee/netCost/unpaid) are

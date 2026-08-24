@@ -15,7 +15,6 @@ const ALLOWED_ACTIONS = new Set([
   'analytics-hub.commission.view',
   'analytics-hub.total-pay.view',
   'analytics-hub.total-ads.view',
-  // D215 · HF-BONUS-SURFACE · 'analytics-hub.budget-ring.view' đã xoá.
   'analytics-hub.expense.view',
   'analytics-hub.top-projects.view',
   // Analytics Hub Phase C · FIX-P5 · 5 slug/pages beyond the hub itself.
