@@ -61,7 +61,9 @@ export default async function LeaderboardPage() {
 
   const ws = await scopeWorkspaceId(session);
   const period = defaultLeaderboardPeriod();
-  const result = await fetchLeaderboard(ws, period);
+  // §K6-β3-b-2 · D226 · fetchLeaderboard nhận session để gate permKey `totalBonus`
+  // tại entry point (D170/D171 CỬA 1 — wsId từ phiên, không truyền ngoài).
+  const result = await fetchLeaderboard(session, ws, period);
 
   return (
     <div className="space-y-4">

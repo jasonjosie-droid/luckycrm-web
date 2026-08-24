@@ -108,16 +108,20 @@ if (scopeAssignMatch) {
     "(F1-c) scope literal có `moneyAxis: 'cumulative',`");
 }
 
-// (F1-d) Cache prefix phải BUMP khi payload có chiều mới. c1 KHÔNG được còn.
+// (F1-d) Cache prefix phải BUMP khi payload có chiều mới. c1..c3 KHÔNG được còn.
 // IA/N0 (2026-08-12): thêm bump c2→c3 khi rename payload field header id → offerId.
-// Guard neo prefix hiện tại — mỗi lần bump phải cập nhật cả 2 giá trị dưới đây
+// §K6-β3-b-2 (2026-08-24 · D226): bump c3→c4 khi thêm segment `tb<0/1>` gate
+// permKey `totalBonus` — chống rò Total Bonus chéo qua bucket.
+// Guard neo prefix hiện tại — mỗi lần bump phải cập nhật cả 3 giá trị dưới đây
 // (không để c-cũ và c-mới song song, tránh 2 shape payload lẫn nhau trong cache).
 assert(!/'cockpit-c'\s*,\s*'c1'/.test(fetchCode),
   "(F1-d) cache key KHÔNG còn segment 'c1' (bump khi thêm chiều moneyAxis)");
 assert(!/'cockpit-c'\s*,\s*'c2'/.test(fetchCode),
   "(F1-d) cache key KHÔNG còn segment 'c2' (bump c2→c3 sau IA/N0 rename)");
-assert(/'cockpit-c'\s*,\s*'c3'/.test(fetchCode),
-  "(F1-d) cache key có segment 'c3' (bump c2→c3 sau IA/N0 rename)");
+assert(!/'cockpit-c'\s*,\s*'c3'/.test(fetchCode),
+  "(F1-d) cache key KHÔNG còn segment 'c3' (bump c3→c4 sau §K6-β3-b-2 D226)");
+assert(/'cockpit-c'\s*,\s*'c4'/.test(fetchCode),
+  "(F1-d) cache key có segment 'c4' (bump c3→c4 sau §K6-β3-b-2 D226)");
 
 // ═══════════════════════════════════════════════════════════════════════════
 // §F2 · trung thực hoá inv1 — doc violatingCids khớp phép đo

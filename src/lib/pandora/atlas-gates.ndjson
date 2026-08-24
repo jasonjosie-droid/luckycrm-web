@@ -240,7 +240,7 @@
 {"node":"/employees/leaderboard","nodeType":"page","file":"src/app/(dash)/employees/leaderboard/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","ws"],"evidence":["helper:requireSession@30","helper:scopeWorkspaceId@62"],"inlineSignals":[]}
 {"node":"/employees/tasks","nodeType":"page","file":"src/app/(dash)/employees/tasks/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@27"],"inlineSignals":[]}
 {"node":"/employees","nodeType":"page","file":"src/app/(dash)/employees/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","ws"],"evidence":["helper:requireSession@10","helper:scopeWorkspaceId@13"],"inlineSignals":[]}
-{"node":"/expenses","nodeType":"page","file":"src/app/(dash)/expenses/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","ws"],"evidence":["helper:requireSession@106","helper:scopeWorkspaceId@145"],"inlineSignals":[]}
+{"node":"/expenses","nodeType":"page","file":"src/app/(dash)/expenses/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","ws"],"evidence":["helper:requireSession@107","helper:scopeWorkspaceId@152"],"inlineSignals":[]}
 {"node":"/extension-guide","nodeType":"page","file":"src/app/(dash)/extension-guide/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
 {"node":"/gamification","nodeType":"page","file":"src/app/(dash)/gamification/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@10"],"inlineSignals":[]}
 {"node":"/help/money","nodeType":"page","file":"src/app/(dash)/help/money/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@2"],"inlineSignals":[]}
@@ -275,7 +275,7 @@
 {"node":"/tasks","nodeType":"page","file":"src/app/(dash)/tasks/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
 {"node":"/telegram","nodeType":"page","file":"src/app/(dash)/telegram/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","ws"],"evidence":["helper:requireSession@14","helper:scopeWorkspaceId@17"],"inlineSignals":[]}
 {"node":"/traffic-analysis","nodeType":"page","file":"src/app/(dash)/traffic-analysis/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
-{"node":"/treasury/fund","nodeType":"page","file":"src/app/(dash)/treasury/fund/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","ws"],"evidence":["helper:requireSession@48","helper:scopeWorkspaceId@94"],"inlineSignals":[]}
+{"node":"/treasury/fund","nodeType":"page","file":"src/app/(dash)/treasury/fund/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","ws"],"evidence":["helper:requireSession@49","helper:scopeWorkspaceId@107"],"inlineSignals":[]}
 {"node":"/treasury/reconciliation","nodeType":"page","file":"src/app/(dash)/treasury/reconciliation/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","ws"],"evidence":["helper:requireSession@79","helper:scopeWorkspaceId@111"],"inlineSignals":[]}
 {"node":"/users","nodeType":"page","file":"src/app/(dash)/users/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","role","ws"],"evidence":["helper:requireRole@10","helper:resolveEffectiveWorkspaceId@13"],"inlineSignals":[]}
 {"node":"/verify","nodeType":"page","file":"src/app/verify/page.tsx","publicPolicy":"allowlisted","gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}

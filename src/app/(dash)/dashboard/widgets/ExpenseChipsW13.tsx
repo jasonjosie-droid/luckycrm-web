@@ -28,9 +28,12 @@ export default function ExpenseChipsW13({
   expense,
   dataHealth,
 }: {
-  expense: ExpenseBlock;
+  expense: ExpenseBlock | null;
   dataHealth: DataHealth;
 }) {
+  // §K6-β3-b-2 · D226 · null = caller không có permKey `expense` → widget
+  // KHÔNG render. Component thuần: KHÔNG đọc session, gate ở embed site.
+  if (!expense) return null;
   const showChip = expense.totalUsd === 0 && dataHealth.expenseEntriesNonUsd > 0;
   return (
     <section

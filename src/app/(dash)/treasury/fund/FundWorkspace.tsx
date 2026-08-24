@@ -119,6 +119,10 @@ type Props = {
   expenseCategories: string[]; // K4c · V4 · Taxonomy EXPENSE_CATEGORY
   affiliateOffers: OfferOpt[];
   canWrite: boolean;           // LEADER+ · TREASURY_WRITE (D92)
+  // §K6-β3-b-2 · D226 · permKey `expense` gate ExpenseLedger embed tại
+  // Tầng 2. false ⇒ ẨN tab "Chi phí" khỏi TabList (D226 "hidden tab", không
+  // "empty tab"). Prop truyền từ host page (D226 GUARD — component thuần).
+  expenseVisible: boolean;
   currentUserId: number;       // K4b · D115c · localStorage key
   currentWorkspaceId: number | null; // K4b · D115c · localStorage key
   // K5b · V4 · V5 · props MỚI
@@ -235,6 +239,7 @@ export default function FundWorkspace({
   expenseCategories,
   affiliateOffers,
   canWrite,
+  expenseVisible,
   currentUserId,
   currentWorkspaceId,
   period,
@@ -249,6 +254,10 @@ export default function FundWorkspace({
   const [rateMatrix] = useState(initialRateMatrix);
   const [profitSplits, setProfitSplits] = useState<ProfitSplitRow[]>(initialProfitSplits);
 
+  // §K6-β3-b-2 · D226 · union giữ đủ 3 tab để logic khớp không đổi; khi
+  // !expenseVisible tab 'expense' bị ẨN khỏi TabList (không empty tab)
+  // ⇒ setFlowTab('expense') không có đường bấm được cho STAFF/LEADER
+  // thiếu quyền. Guard neo dòng render `{expenseVisible && ...}`.
   const [flowTab, setFlowTab] = useState<'contrib' | 'withdraw' | 'expense'>('contrib');
   const [showTopupForm, setShowTopupForm] = useState(false);
 
@@ -479,16 +488,21 @@ export default function FundWorkspace({
           >
             Rút tiền ({withdrawalsInPeriodView.length}{withdrawalsInPeriodView.length !== withdrawals.length ? `/${withdrawals.length}` : ''})
           </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={flowTab === 'expense'}
-            className={`th-tab ${flowTab === 'expense' ? 'active' : ''}`}
-            onClick={() => setFlowTab('expense')}
-            title={`D117 · chi phí thường + ứng cá nhân. Rút quỹ không hiện ở đây. Trong kỳ ${period.from} → ${period.to}`}
-          >
-            Chi phí ({expensesInPeriodView.length}{expensesInPeriodView.length !== expenses.length ? `/${expenses.length}` : ''})
-          </button>
+          {/* §K6-β3-b-2 · D226 · TAB ẨN (hidden tab, không empty tab) khi caller
+              không có permKey `expense`. Regex guard neo cả `expenseVisible &&`
+              lẫn `setFlowTab('expense')` trên cùng block. */}
+          {expenseVisible && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={flowTab === 'expense'}
+              className={`th-tab ${flowTab === 'expense' ? 'active' : ''}`}
+              onClick={() => setFlowTab('expense')}
+              title={`D117 · chi phí thường + ứng cá nhân. Rút quỹ không hiện ở đây. Trong kỳ ${period.from} → ${period.to}`}
+            >
+              Chi phí ({expensesInPeriodView.length}{expensesInPeriodView.length !== expenses.length ? `/${expenses.length}` : ''})
+            </button>
+          )}
         </div>
 
         {flowTab === 'contrib' && (

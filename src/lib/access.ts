@@ -1,11 +1,14 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from './db';
 import type { Session } from './auth';
-import { hasAtLeast, getEffectiveRole } from './auth';
+import { getEffectiveRole } from './auth';
 import { resolveEffectiveWorkspaceId } from './effective-workspace-lookup';
 import { getViewMode } from './view-mode';
 import { getSystemRootWorkspaceId } from './lpp-auth';
 import { getActiveEmployeeId } from './employee-context';
+// §K6-β3-b-2 · D225 · perCid là gate CƠ SỞ (baseline permission) trước
+// cả canViewTeam. Nhập ở CỬA 1 (D170/D171 · wsId TỪ PHIÊN).
+import { hasPermission } from './permissions/server';
 
 // P2 (2026-08-02): Adds workspace-scoped isolation on top of role-based filtering.
 // SYSTEM bypass: sees all workspaces. Everyone else scoped to their active
@@ -42,22 +45,43 @@ async function workspaceScopeFilter(session: Session): Promise<Prisma.GoogleAdsA
   };
 }
 
-// P-R3 (2026-08-02): role scope based on EFFECTIVE workspace role (Membership.role
-// of active ws), NOT global User.role. Fixes R3 (canViewTeam now enforced) + R4
-// (MEMBER no longer sees whole workspace). Decisions R-D1/R-D2/R-D3.
-//   FOUNDER / LEADER → whole workspace.
-//   MEMBER canViewTeam=true  → whole workspace (read-only; writes still role-gated).
-//   MEMBER canViewTeam=false → own data only: ownerUserId = self OR assigned to self.
+// §K6-β3-b-2 · D206 · D225 (24/08): perCid là gate CƠ SỞ, canViewTeam gate GRAIN.
+//   SYSTEM ⇒ bypass
+//   !perCid ⇒ { id: -1 } (fail-safe · D225 Nghĩa A — kể cả canViewTeam=true
+//              vẫn KHÔNG thấy CID nào)
+//   canViewTeam=true ⇒ whole workspace (D206 · áp cho LEADER và STAFF thống
+//                       nhất — XOÁ nhánh LEADER auto-pass trước D206)
+//   canViewTeam=false ⇒ own-CID (ownerUserId=self OR assignedEmployee=self)
+// Không còn nhánh `if (wsRole && hasAtLeast(wsRole,'LEADER')) return {}` —
+// Founder trước D206 auto qua đây; nay Founder phải có canViewTeam=true qua
+// Membership (mặc định seed đúng cho FOUNDER).
 async function roleBasedFilter(session: Session): Promise<Prisma.GoogleAdsAccountWhereInput> {
   if (session.isSystem) return {};
-  const { wsId, wsRole } = await getEffectiveRole(session);
-  if (wsRole && hasAtLeast(wsRole, 'LEADER')) return {};
+  // (1) SYSTEM bypass — giữ nguyên trước mọi gate khác (D175).
+
+  // (2) 🟥 D225 · perCid là gate CƠ SỞ. Không perCid ⇒ không thấy CID nào,
+  // BẤT KỂ wsRole hay canViewTeam. Cùng khuôn fail-safe { id: -1 } của
+  // membership missing. CẤM đặt sau getEffectiveRole — thứ tự này là bất
+  // biến D225 (đứng NGAY SAU SYSTEM bypass, TRƯỚC mọi tra ws/membership).
+  const hasPerCid = await hasPermission(session, 'perCid');
+  if (!hasPerCid) return { id: { equals: -1 } };
+
+  const { wsId } = await getEffectiveRole(session);
   if (!wsId) return { id: { equals: -1 } };
+
+  // (3) 🟥 D206 · XOÁ LEADER auto-pass. canViewTeam áp cho MỌI wsRole
+  // ∈ {LEADER, STAFF}. SYSTEM đã bypass ở (1). CẤM cook thêm dòng
+  //   `if (wsRole && hasAtLeast(wsRole, 'LEADER')) return {}`
+  // — đó là vi phạm D206 GUARD.
   const membership = await prisma.membership.findUnique({
     where: { userId_workspaceId: { userId: session.sub, workspaceId: wsId } },
     select: { canViewTeam: true },
   });
+
+  // (4) canViewTeam=true ⇒ toàn workspace.
   if (membership?.canViewTeam) return {};
+
+  // (5) canViewTeam=false ⇒ own-CID (ownerUserId=self OR assignedEmployee=self).
   const or: Prisma.GoogleAdsAccountWhereInput[] = [{ ownerUserId: session.sub }];
   const empId = await getActiveEmployeeId(session);
   if (empId) or.push({ assignedEmployeeId: empId });

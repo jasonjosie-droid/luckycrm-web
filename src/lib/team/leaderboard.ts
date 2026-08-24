@@ -34,6 +34,8 @@
 
 import { prisma } from '@/lib/db';
 import { num, type Numeric } from '@/lib/format';
+import type { Session } from '@/lib/auth';
+import { hasPermission } from '@/lib/permissions/server';
 import {
   commissionRowUsdReceivedWithCtx,
   commissionRowUsdPendingWithCtx,
@@ -62,7 +64,10 @@ export type LeaderboardRow = {
   commAccrualUsd: number;  // N4 Accrual — PENDING+APPROVED+RECEIVED
   // Trục B · Total Bonus = Total Ads − Total Pay (D31 · D31b — Google KHUYẾN MÃI).
   // 2 vế cùng hệ luỹ kế snapshot: netCostUsd − paymentsTotalUsd (K8a lõi).
-  totalBonusUsd: number;
+  // §K6-β3-b-2 · D226 — null khi caller không có permKey `totalBonus` (gate
+  // tại embed site · fetchLeaderboard entry point). UI (LeaderboardTable.tsx)
+  // kẹp `? fmtUsd : '—'` cùng khuôn HF-BONUS-SURFACE.
+  totalBonusUsd: number | null;
   // Tham chiếu (không phải trục đo)
   foundCount: number;
   assignedCidCount: number;
@@ -90,11 +95,18 @@ export function defaultLeaderboardPeriod(now: Date = new Date()): LeaderboardPer
 
 // Fetch leaderboard cho MỘT workspace (undefined = SYSTEM cross-workspace bypass).
 // `wsId` = kết quả của `scopeWorkspaceId(session)` — caller đã áp RBAC ở trên.
+// §K6-β3-b-2 · D226 · nhận `session` để gate `totalBonusUsd` tại entry point
+// (D170/D171 · CỬA 1 wsId TỪ PHIÊN — không nhận wsId riêng cho hasPermission).
 export async function fetchLeaderboard(
+  session: Session,
   wsId: number | undefined,
   period: LeaderboardPeriod,
 ): Promise<LeaderboardResult> {
   const wsWhere = wsId === undefined ? {} : { workspaceId: wsId };
+  // §K6-β3-b-2 · D226 · gate ở entry point (KHÔNG ở LeaderboardTable — component
+  // thuần). null khi không quyền · number khi có (kể cả 0 hay âm — dù ca âm
+  // không xảy ra ở đây vì aggregate ≥0 trong phần lớn ca; UI kẹp `?? '—'`).
+  const totalBonusVisible = await hasPermission(session, 'totalBonus');
 
   const employees = await prisma.employee.findMany({
     where: wsWhere,
@@ -216,7 +228,9 @@ export async function fetchLeaderboard(
       commAccrualUsd: commAccrualByEmp.get(e.id) ?? 0,
       // D31 · D34 · D218 · Total Bonus = netCost − Total Pay (khuyến mãi Google).
       // MỘT NGUỒN thân hàm từ cockpit/formulas.mjs (bonusFromAmounts) — RULE-3.
-      totalBonusUsd: bonusFromAmounts(netCostUsd, totalPayUsd),
+      // §K6-β3-b-2 · D226 — gate tại entry point: null khi caller không có
+      // permKey `totalBonus`.
+      totalBonusUsd: totalBonusVisible ? bonusFromAmounts(netCostUsd, totalPayUsd) : null,
       foundCount: uid != null ? (foundByUserId.get(uid) ?? 0) : 0,
       assignedCidCount: acc?.cidCount ?? 0,
     };

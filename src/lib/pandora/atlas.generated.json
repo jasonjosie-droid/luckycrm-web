@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-24T11:44:19+07:00",
-  "gitSha": "2e99076",
+  "generatedAt": "2026-08-24T12:53:25+07:00",
+  "gitSha": "8ccaed0",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 282,
-    "edges": 1218,
+    "edges": 1223,
     "gates": 283,
     "unmappedSources": 0,
     "duplicateSymbols": 112,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3158,
+    "totalLoadEdge": 3173,
     "totalLoadGate": 362,
-    "totalLoadTotal": 3520,
+    "totalLoadTotal": 3535,
     "playbookBasenameConflict": 0,
     "found": 518,
     "scanned": 518,
@@ -93,7 +93,7 @@
     {
       "href": "/analytics-hub/expense",
       "file": "src/app/(dash)/analytics-hub/expense/page.tsx",
-      "hash": "a2c00894"
+      "hash": "a621840f"
     },
     {
       "href": "/analytics-hub/net-profit",
@@ -193,7 +193,7 @@
     {
       "href": "/employees/leaderboard",
       "file": "src/app/(dash)/employees/leaderboard/page.tsx",
-      "hash": "379e945f"
+      "hash": "8a3302e1"
     },
     {
       "href": "/employees/tasks",
@@ -203,7 +203,7 @@
     {
       "href": "/expenses",
       "file": "src/app/(dash)/expenses/page.tsx",
-      "hash": "317bafe8"
+      "hash": "d1194559"
     },
     {
       "href": "/extension-guide",
@@ -378,7 +378,7 @@
     {
       "href": "/treasury/fund",
       "file": "src/app/(dash)/treasury/fund/page.tsx",
-      "hash": "d0cefd57"
+      "hash": "d609ed88"
     },
     {
       "href": "/treasury/reconciliation",
@@ -2917,8 +2917,8 @@
     },
     {
       "path": "src/lib/access.ts",
-      "loc": 128,
-      "hash": "8d36f550"
+      "loc": 152,
+      "hash": "4754564d"
     },
     {
       "path": "src/lib/access/crawler-gate.ts",
@@ -3212,8 +3212,8 @@
     },
     {
       "path": "src/lib/cockpit/fetch-data.ts",
-      "loc": 778,
-      "hash": "13cc9328"
+      "loc": 803,
+      "hash": "20af5134"
     },
     {
       "path": "src/lib/cockpit/mask.ts",
@@ -3227,8 +3227,8 @@
     },
     {
       "path": "src/lib/cockpit/types.ts",
-      "loc": 175,
-      "hash": "1df33513"
+      "loc": 178,
+      "hash": "237fa55c"
     },
     {
       "path": "src/lib/cockpit/unresolved-detail.ts",
@@ -3427,8 +3427,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1445,
-      "hash": "4ee309ab"
+      "loc": 1459,
+      "hash": "a49c241e"
     },
     {
       "path": "src/lib/dashboard/query-timeout.ts",
@@ -3447,8 +3447,8 @@
     },
     {
       "path": "src/lib/dashboard/types.ts",
-      "loc": 359,
-      "hash": "d12988e6"
+      "loc": 365,
+      "hash": "17bec0e9"
     },
     {
       "path": "src/lib/db.ts",
@@ -3782,8 +3782,8 @@
     },
     {
       "path": "src/lib/team/leaderboard.ts",
-      "loc": 246,
-      "hash": "8c16ea5c"
+      "loc": 260,
+      "hash": "aa9377e2"
     },
     {
       "path": "src/lib/telegram.ts",
@@ -10996,6 +10996,13 @@
     {
       "from": "/expenses",
       "fromType": "page",
+      "to": "src/lib/permissions/server.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/expenses",
+      "fromType": "page",
       "to": "src/lib/rbac-gate.ts",
       "toType": "lib",
       "kind": "import"
@@ -12026,6 +12033,13 @@
     {
       "from": "/treasury/fund",
       "fromType": "page",
+      "to": "src/lib/permissions/server.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/treasury/fund",
+      "fromType": "page",
       "to": "src/lib/rbac-gate.ts",
       "toType": "lib",
       "kind": "import"
@@ -12659,6 +12673,13 @@
       "from": "src/lib/access.ts",
       "fromType": "lib",
       "to": "src/lib/lpp-auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/access.ts",
+      "fromType": "lib",
+      "to": "src/lib/permissions/server.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -14815,6 +14836,14 @@
     {
       "from": "src/lib/team/leaderboard.ts",
       "fromType": "lib",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/lib/team/leaderboard.ts",
+      "fromType": "lib",
       "to": "src/lib/db.ts",
       "toType": "lib",
       "kind": "import"
@@ -14823,6 +14852,13 @@
       "from": "src/lib/team/leaderboard.ts",
       "fromType": "lib",
       "to": "src/lib/format.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/team/leaderboard.ts",
+      "fromType": "lib",
+      "to": "src/lib/permissions/server.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -19124,8 +19160,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@106",
-        "helper:scopeWorkspaceId@145"
+        "helper:requireSession@107",
+        "helper:scopeWorkspaceId@152"
       ],
       "inlineSignals": []
     },
@@ -19637,8 +19673,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@48",
-        "helper:scopeWorkspaceId@94"
+        "helper:requireSession@49",
+        "helper:scopeWorkspaceId@107"
       ],
       "inlineSignals": []
     },
@@ -22971,11 +23007,11 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 499
+            "line": 518
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 957
+            "line": 968
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23039,11 +23075,11 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 159
+            "line": 170
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 194
+            "line": 201
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23056,11 +23092,11 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 114
+            "line": 119
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 140
+            "line": 144
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23073,11 +23109,11 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 91
+            "line": 96
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 119
+            "line": 123
           },
           {
             "file": "src/lib/permissions/server.ts",
@@ -23221,11 +23257,11 @@
         "locations": [
           {
             "file": "src/app/(dash)/expenses/page.tsx",
-            "line": 66
+            "line": 67
           },
           {
             "file": "src/app/(dash)/treasury/fund/page.tsx",
-            "line": 28
+            "line": 29
           },
           {
             "file": "src/app/(dash)/treasury/reconciliation/page.tsx",
@@ -23411,11 +23447,11 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 628
+            "line": 647
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 1426
+            "line": 1440
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23723,7 +23759,7 @@
           },
           {
             "file": "src/app/(dash)/expenses/page.tsx",
-            "line": 57
+            "line": 58
           },
           {
             "file": "src/components/cockpit/CockpitPrimitives.tsx",
@@ -23757,7 +23793,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/expenses/page.tsx",
-            "line": 53
+            "line": 54
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
@@ -23777,7 +23813,7 @@
           },
           {
             "file": "src/app/(dash)/treasury/fund/FundWorkspace.tsx",
-            "line": 130
+            "line": 134
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -24058,7 +24094,7 @@
           },
           {
             "file": "src/app/(dash)/expenses/page.tsx",
-            "line": 51
+            "line": 52
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -24210,11 +24246,11 @@
         "locations": [
           {
             "file": "src/app/(dash)/expenses/page.tsx",
-            "line": 79
+            "line": 80
           },
           {
             "file": "src/app/(dash)/treasury/fund/page.tsx",
-            "line": 39
+            "line": 40
           },
           {
             "file": "src/app/(dash)/treasury/reconciliation/page.tsx",
@@ -24620,7 +24656,7 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 96
+            "line": 101
           },
           {
             "file": "src/lib/cockpit/unresolved-detail.ts",
@@ -24628,7 +24664,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 124
+            "line": 128
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25174,11 +25210,11 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 110
+            "line": 115
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 136
+            "line": 140
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -26478,9 +26514,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3158,
+    "edge": 3173,
     "gate": 362,
-    "total": 3520
+    "total": 3535
   },
   "playbookBasenameConflict": []
 }

@@ -31,6 +31,7 @@
 import Link from 'next/link';
 import { Icon } from '@/components/shell/icons';
 import { requireSession, type Role } from '@/lib/auth';
+import { hasPermission } from '@/lib/permissions/server';
 import { evaluateWsRole, canWriteTreasury } from '@/lib/rbac-gate';
 import { recordRoleEscalation } from '@/lib/access-alert';
 import { prisma } from '@/lib/db';
@@ -104,7 +105,13 @@ export default async function ExpensesPage(
   { searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> },
 ) {
   const session = await requireSession();
-  const { allowed, wsRole } = await evaluateWsRole(session, LEADER_MIN);
+  // §K6-β3-b-2 · D226 · gate `/expenses` OR-mở: role LEADER+ (mặc định) HOẶC
+  // caller được cấp permKey `expense`. STAFF/LEADER dự bị được tick `expense`
+  // qua PC v2 sẽ vào được trang mà không cần role LEADER cứng. Page CẤM khai
+  // lại hasAtLeast (RULE-3 · kt-k1) — dùng thẳng `allowed` từ evaluateWsRole.
+  const { allowed: roleAllowed, wsRole } = await evaluateWsRole(session, LEADER_MIN);
+  const expensePermitted = await hasPermission(session, 'expense');
+  const allowed = roleAllowed || expensePermitted;
 
   if (!allowed) {
     await recordRoleEscalation(session, {

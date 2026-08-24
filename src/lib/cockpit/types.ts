@@ -67,7 +67,10 @@ export type CockpitMoneyRow = {
   // không mask — không chứa Comm, chỉ từ chi phí + đã trả). Có thể ÂM khi prepaid
   // vượt tiêu (D217) — UI render '—' cho ca âm để phân biệt với 0 = "không có
   // khuyến mãi thật".
-  totalBonusUsd: number;
+  // §K6-β3-b-2 · D226 (24/08) — permKey `totalBonus` gate tại embed site: null
+  // khi caller không có quyền (phân biệt với âm=prepaid). UI kẹp cả hai: null →
+  // '—' (không quyền), âm → '—' (prepaid dư). Xem OfferCockpitView.tsx render.
+  totalBonusUsd: number | null;
   // 🟥 Vòng SỬA 2026-08-11 (Jason CHỐT lại): feesTotalUsd + adjustmentTotalUsd
   // là CẤU PHẦN CHI PHÍ (netCost = Ads + otherCost + adj + fees), cùng bản chất
   // netCostUsd. L-2c nói về DOANH THU và số SUY DIỄN ra doanh thu,

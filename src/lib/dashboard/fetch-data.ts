@@ -94,6 +94,10 @@ type Ctx = {
   // segment `ta<0/1>` (khuôn `mv`) — nếu quên bump user CÓ và KHÔNG quyền dùng
   // chung bucket ⇒ rò quyền chéo.
   totalAdsVisible: boolean;
+  // §K6-β3-b-2 · D226 · permKey `expense` gate ExpenseChipsW13 tại embed site.
+  // Cùng khuôn `ta` — cache key MUST include `ex<0/1>` (bump c7→c8) chống
+  // rò w13_expense chéo.
+  expenseVisible: boolean;
   viewMode: ViewMode;
   activeWs: number | null;
   workspaceIds: number[]; // for workspace-owned tables (Commission/Expense/Offer/Program)
@@ -169,6 +173,9 @@ async function buildContext(
   // per-offer · DailyRollupByOffer.costUsd) — chống quyền dối. Bucket cache
   // riêng qua `ta` segment ở buildCacheKey.
   const totalAdsVisible = await hasPermission(session, 'totalAds');
+  // §K6-β3-b-2 · D226 · gate ExpenseChipsW13 (w13_expense). Bucket cache
+  // riêng qua `ex` segment (bump c7→c8) — cùng khuôn `ta` HF-1 V4.
+  const expenseVisible = await hasPermission(session, 'expense');
   const viewMode = await getViewMode(session);
   const workspaceIds = await resolveWorkspaceIds(session, viewMode, activeWs);
 
@@ -185,7 +192,7 @@ async function buildContext(
 
   return {
     userId: session.sub,
-    role, moneyVisible, totalAdsVisible, viewMode, activeWs, workspaceIds,
+    role, moneyVisible, totalAdsVisible, expenseVisible, viewMode, activeWs, workspaceIds,
     accountsFilter, employeesFilter,
     timeframe, range, prev, granularity, compare, tpMode,
   };
@@ -198,11 +205,15 @@ function buildCacheKey(ctx: Ctx): string[] {
     // chưa phân biệt totalAds gate. Bỏ qua bump: user CÓ và KHÔNG quyền dùng
     // chung bucket ⇒ rò γ chéo (Mastermind bỏ tick `totalAds` mà cache HIT
     // trả bucket cũ vẫn có γ). Khuôn khớp `mv` segment (L-2b).
-    'c7',
+    // c8 (2026-08-24 · §K6-β3-b-2 · D226) — bump từ c7 để invalidate bucket
+    // cũ chưa phân biệt expense gate. Cùng khuôn `ta` — quên bump ⇒ rò
+    // w13_expense chéo.
+    'c8',
     `u${ctx.userId}`,
     `r${ctx.role}`,
     `mv${ctx.moneyVisible ? 1 : 0}`, // L-2b · isolate STAFF vs LEADER cache buckets
     `ta${ctx.totalAdsVisible ? 1 : 0}`, // HF-1 D207 vế ② · gate γ TopProjects
+    `ex${ctx.expenseVisible ? 1 : 0}`, // §K6-β3-b-2 · D226 · gate w13_expense
     `w${ctx.activeWs ?? 0}`,
     `vm${ctx.viewMode}`,
     // Custom range dùng key `tfC:<from>_<to>` (bounded ≤ 366×366 buckets/user);
@@ -1394,12 +1405,15 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     // không phình cho consumer không xin.
     ...(compareBlock ? { compare: compareBlock } : {}),
     w8_monthlyPL: monthlyMasked,
-    w13_expense: {
+    // §K6-β3-b-2 · D226 · gate ExpenseChipsW13 tại embed site — null khi caller
+    // không có permKey `expense`. Component thuần ExpenseChipsW13 nhận
+    // `ExpenseBlock | null`, `if (!block) return null` (D226 GUARD).
+    w13_expense: ctx.expenseVisible ? {
       totalUsd: expenseTotal,
       periodStart: ctx.range.from,
       periodEnd: ctx.range.to,
       byCategory: w13Chips,
-    },
+    } : null,
     side: {
       tasks,
       cidRisk: riskAccounts(accounts, ctx.role),

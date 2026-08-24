@@ -10,6 +10,7 @@
 import Link from 'next/link';
 import { Icon } from '@/components/shell/icons';
 import { requireSession, type Role } from '@/lib/auth';
+import { hasPermission } from '@/lib/permissions/server';
 import { evaluateWsRole, canWriteTreasury } from '@/lib/rbac-gate';
 import { recordRoleEscalation } from '@/lib/access-alert';
 import { fundRepo, expenseRepo, topupRepo, profitSplitRepo, cashFlowSummary, computeRateMatrix, adsCostForPeriod } from '@/lib/treasury';
@@ -46,7 +47,15 @@ export default async function FundPage(
   { searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> },
 ) {
   const session = await requireSession();
-  const { allowed, wsRole } = await evaluateWsRole(session, LEADER_MIN);
+  // §K6-β3-b-2 · D225 · gate `/treasury/fund/` OR-mở: role LEADER+ (mặc định
+  // giữ, FOUNDER+ luôn qua) HOẶC caller được cấp permKey `fund`. LEADER dự
+  // bị/STAFF được tick `fund` qua PC v2 sẽ vào được trang mà không cần role
+  // LEADER cứng. FOUNDER giữ nguyên (D045 · D039) — evaluateWsRole('LEADER')
+  // đã bao FOUNDER+. Page CẤM khai lại hasAtLeast (RULE-3 · kt-k1) — dùng
+  // thẳng `allowed` từ evaluateWsRole.
+  const { allowed: roleAllowed, wsRole } = await evaluateWsRole(session, LEADER_MIN);
+  const fundVisible = await hasPermission(session, 'fund');
+  const allowed = roleAllowed || fundVisible;
 
   if (!allowed) {
     await recordRoleEscalation(session, {
@@ -80,6 +89,10 @@ export default async function FundPage(
   // building block canWriteTreasury (đọc CHÍNH TREASURY_WRITE_MIN nội bộ rbac-gate.ts).
   // Page KHÔNG biết bậc — K6-β đổi nguồn sang Permission table, page 0 dòng.
   const canWrite = await canWriteTreasury(session);
+
+  // §K6-β3-b-2 · D226 · gate tab "Chi phí" trong FundWorkspace ExpenseLedger
+  // embed. Component thuần: check tại host page, truyền boolean xuống.
+  const expenseVisible = await hasPermission(session, 'expense');
 
   // K4 · D114 · canManageContrib (FOUNDER+) gác ProfitSplit ĐỊNH GIÁ TIỀN.
   const writeWsId = await writeWorkspaceId(session);
@@ -242,6 +255,7 @@ export default async function FundPage(
       founders={founderOptions}
       canWrite={canWrite}
       canManageContrib={canManageContrib}
+      expenseVisible={expenseVisible}
       currentUserId={session.sub}
       currentWorkspaceId={writeWsId ?? null}
       period={{ from, to }}

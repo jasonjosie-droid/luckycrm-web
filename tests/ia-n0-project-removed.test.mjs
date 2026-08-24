@@ -104,24 +104,24 @@ assert(
   '(sanity) src/lib/cockpit CÓ `offerId` — rename thay thế xong',
 );
 
-// ─── (d) cache prefix 'c3' trong fetch-data.ts ────────────────────────────
-console.log("\n▪ (d) src/lib/cockpit/fetch-data.ts có cache prefix `'c3'` (V4 bump)");
+// ─── (d) cache prefix hiện tại trong fetch-data.ts ────────────────────────
+// V4 (IA/N0): bump c2→c3 khi rename header id → offerId.
+// §K6-β3-b-2 (D226 · 24/08): bump c3→c4 khi thêm segment `tb<0/1>` gate totalBonus.
+console.log("\n▪ (d) src/lib/cockpit/fetch-data.ts có cache prefix `'c4'` hiện tại");
 
 const fetchData = readFileSync(join(COCKPIT, 'fetch-data.ts'), 'utf8');
 const buildCacheKeyMatch = fetchData.match(/function\s+buildCacheKey[\s\S]*?return\s*\[([\s\S]*?)\]/);
 assert(!!buildCacheKeyMatch, 'fetch-data.ts có function buildCacheKey');
 if (buildCacheKeyMatch) {
   const body = buildCacheKeyMatch[1];
-  const C3_RE = /['"]c3['"]/;
   assert(
-    C3_RE.test(body),
-    "buildCacheKey body chứa literal `'c3'`",
+    /['"]c4['"]/.test(body),
+    "buildCacheKey body chứa literal `'c4'` (bump c3→c4 sau §K6-β3-b-2)",
   );
-  // đối chứng: không còn 'c2' literal — nếu còn thì có nghĩa bump chưa đúng chỗ
-  const C2_STILL = /['"]c2['"]/.test(body);
+  // đối chứng: không còn 'c2' hay 'c3' literal — nếu còn thì bump chưa đúng chỗ
   assert(
-    !C2_STILL,
-    "buildCacheKey body KHÔNG còn literal `'c2'` (chỉ 'c3', tránh 2 prefix song song)",
+    !/['"]c2['"]/.test(body) && !/['"]c3['"]/.test(body),
+    "buildCacheKey body KHÔNG còn literal `'c2'`/`'c3'` (chỉ 'c4', tránh prefix song song)",
   );
 }
 

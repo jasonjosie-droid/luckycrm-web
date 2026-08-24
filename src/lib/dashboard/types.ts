@@ -114,6 +114,10 @@ export type ExpenseBlock = {
   byCategory: ExpenseChip[];
 };
 
+// §K6-β3-b-2 · D226 · permKey `expense` gate ExpenseChipsW13 tại embed site.
+// null = caller không có quyền → widget không render (hidden panel, không empty).
+export type ExpenseBlockOrNull = ExpenseBlock | null;
+
 export type SideTask = {
   id: number;
   title: string;
@@ -348,7 +352,9 @@ export type DashboardV1Payload = {
     money: CompareMoneyBlock;
   };
   w8_monthlyPL: MonthlyPLRow[];
-  w13_expense: ExpenseBlock;
+  // §K6-β3-b-2 · D226 · permKey `expense` gate ExpenseChipsW13 tại embed site.
+  // null = caller không có quyền (D226 GUARD — component thuần, không tự đọc).
+  w13_expense: ExpenseBlock | null;
   side: SideBlock;
   w10_gateway: GatewaySplitRow[];
   w15_alerts: AlertSummary;

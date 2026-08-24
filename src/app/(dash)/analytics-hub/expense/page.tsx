@@ -71,7 +71,12 @@ export default async function ExpensePage({ searchParams }: PgProps) {
     prisma.expense.count({ where }),
   ]);
 
-  const w13 = payload.w13_expense;
+  // §K6-β3-b-2 · D226 · payload.w13_expense là null khi caller không có
+  // permKey `expense`. Trang này gate LEADER+ ở trên nên LEADER seed có
+  // sẵn `expense` (D183 + LEADER_DEFAULTS). Ca hiếm: Mastermind revoke ⇒
+  // fallback empty block để render số 0 không vỡ. Nợ khối sau: gate cùng
+  // permKey `expense` cho analytics-hub/expense (khớp D226 khuôn).
+  const w13 = payload.w13_expense ?? { totalUsd: 0, periodStart: range.from, periodEnd: range.to, byCategory: [] as Array<{ category: string; usd: number; ratio: number }> };
 
   return (
     <div className="space-y-4">

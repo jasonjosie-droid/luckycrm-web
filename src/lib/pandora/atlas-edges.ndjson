@@ -649,6 +649,7 @@
 {"from":"/expenses","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/expenses","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/expenses","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
+{"from":"/expenses","fromType":"page","to":"src/lib/permissions/server.ts","toType":"lib","kind":"import"}
 {"from":"/expenses","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/expenses","fromType":"page","to":"src/lib/treasury/expense-inputs.ts","toType":"lib","kind":"import"}
 {"from":"/expenses","fromType":"page","to":"src/lib/treasury/index.ts","toType":"lib","kind":"import"}
@@ -795,6 +796,7 @@
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/access-alert.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"/treasury/fund","fromType":"page","to":"src/lib/permissions/server.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/treasury/expense-inputs.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/treasury/index.ts","toType":"lib","kind":"import"}
@@ -885,6 +887,7 @@
 {"from":"src/lib/access.ts","fromType":"lib","to":"src/lib/effective-workspace-lookup.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/access.ts","fromType":"lib","to":"src/lib/employee-context.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/access.ts","fromType":"lib","to":"src/lib/lpp-auth.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/access.ts","fromType":"lib","to":"src/lib/permissions/server.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/access.ts","fromType":"lib","to":"src/lib/view-mode.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/access/crawler-gate.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/access/crawler-gate.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
@@ -1184,8 +1187,10 @@
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"src/lib/util/wise-currency.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/team/leaderboard.ts","fromType":"lib","to":"src/lib/analytics/commission-usd-context.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/team/leaderboard.ts","fromType":"lib","to":"src/lib/analytics/earned-month.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/team/leaderboard.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/team/leaderboard.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/team/leaderboard.ts","fromType":"lib","to":"src/lib/format.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/team/leaderboard.ts","fromType":"lib","to":"src/lib/permissions/server.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/telegram.ts","fromType":"lib","to":"src/lib/context-library/encryptor.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/telegram.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/treasury/expense-inputs.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}

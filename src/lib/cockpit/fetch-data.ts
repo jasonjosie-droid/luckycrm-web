@@ -75,6 +75,11 @@ type Ctx = {
   userId: number;
   role: CockpitRole;
   moneyVisible: boolean;
+  // §K6-β3-b-2 · D226 (24/08) — permKey `totalBonus` gate tại embed site.
+  // Orthogonal với moneyVisible (`commission`): staff có thể có totalBonus
+  // nhưng không có commission (tick riêng · D044 Metrics group). Cache key
+  // bump segment `tb<0/1>` + version `c3→c4` (khuôn `mv` L-2b · HF-1 `ta`).
+  totalBonusVisible: boolean;
   viewMode: ViewMode;
   activeWs: number | null;
   workspaceIds: number[];
@@ -129,6 +134,8 @@ async function buildContext(session: Session, opts: CockpitFetchOptions): Promis
   // cockpit/mask.ts đều thuộc commission cluster). Thay hard-code
   // `role !== 'STAFF'` ⇒ Mastermind revoke commission ⇒ mất mask ngay.
   const moneyVisible = await hasPermission(session, 'commission');
+  // §K6-β3-b-2 · D226 · permKey `totalBonus` gate — orthogonal với commission.
+  const totalBonusVisible = await hasPermission(session, 'totalBonus');
   const viewMode = await getViewMode(session);
   const workspaceIds = await resolveWorkspaceIds(session, viewMode, activeWs);
   const accountsFilter = await visibleAccountsFilter(session);
@@ -139,6 +146,7 @@ async function buildContext(session: Session, opts: CockpitFetchOptions): Promis
     userId: session.sub,
     role,
     moneyVisible,
+    totalBonusVisible,
     viewMode,
     activeWs,
     workspaceIds,
@@ -156,16 +164,19 @@ async function buildContext(session: Session, opts: CockpitFetchOptions): Promis
 //   chế độ payload lẫn nhau ⇒ bug đúng lớp lỗi 4 vòng ở dashboard).
 //   c1 → c2 (2026-08-11 · F1): thêm `moneyAxis` vào CockpitScope.
 //   c2 → c3 (2026-08-12 · IA/N0): rename payload field header id → offerId.
+//   c3 → c4 (2026-08-24 · §K6-β3-b-2 · D226): thêm segment `tb<0/1>` gate
+//           `totalBonus` — bump BẮT BUỘC (khuôn `ta` HF-1 V4): user CÓ và
+//           KHÔNG quyền dùng chung bucket ⇒ rò Total Bonus chéo.
 function buildCacheKey(ctx: Ctx): string[] {
   return [
     'cockpit-c',
-    'c3',
+    'c4',
     `u${ctx.userId}`,
     `p${ctx.offerId}`,                               // (1) offerId (AffiliateOffer.id)
     `r${ctx.refId ?? 0}`,                            // (2) refId
     timeframeCacheKey(ctx.timeframe),                // (3) timeframe (chuỗi bounded)
-    `role${ctx.role}`,                                // (4) role
-    `mv${ctx.moneyVisible ? 1 : 0}`,                 // (5) moneyVisible — L-2b tách bucket
+    `role${ctx.role}`,                                // (4) role    `mv${ctx.moneyVisible ? 1 : 0}`,                 // (5) moneyVisible — L-2b tách bucket
+    `tb${ctx.totalBonusVisible ? 1 : 0}`,            // (5b) totalBonusVisible — D226 tách bucket
     `w${ctx.activeWs ?? 0}`,                          // (6) workspace
     `vm${ctx.viewMode}-${ctx.viewModeCockpit}`,      // (7) viewMode (SYSTEM all/active + cockpit project/ref)
   ];
@@ -421,10 +432,16 @@ async function computeInv1Flag(scope: Inv1Scope): Promise<CockpitInv1Flag> {
 
 // ─── Aggregation helpers ─────────────────────────────────────────────────
 
-/** Cộng CIDs → MoneyRow theo hệ USD frozen (không tính lại tỷ giá). */
+/** Cộng CIDs → MoneyRow theo hệ USD frozen (không tính lại tỷ giá).
+ * §K6-β3-b-2 · D226 · `totalBonusVisible` gate cho field `totalBonusUsd`
+ * tại chính điểm build MoneyRow (embed site level dữ liệu — hàm này ĐƯỢC
+ * gọi ở mọi loại hàng: header/ref/cid). Truyền BOOLEAN thay vì hasPermission
+ * (RULE-3 hàm thuần không đọc session; caller đã tính 1 lần ở buildContext).
+ */
 function aggregateAccounts(
   accs: AccountRow[],
   comm: { commAccrualUsd: number; commCashUsd: number },
+  gates: { totalBonusVisible: boolean },
 ): CockpitMoneyRow {
   let spendTotalUsd = 0;
   let otherCostUsd = 0;
@@ -469,8 +486,10 @@ function aggregateAccounts(
     totalPayUsd: derived.totalPayUsd,
     netCostUsd: derived.netCostUsd,
     // D218 · HF-BONUS-SURFACE — Total Bonus derived từ MỘT nguồn (formulas.mjs
-    // bonusFromAmounts). Nhóm 1: không mask (chỉ dùng netCost + totalPay).
-    totalBonusUsd: derived.totalBonusUsd,
+    // bonusFromAmounts). §K6-β3-b-2 · D226 — gate `totalBonus` tại embed site.
+    // null = không quyền (phân biệt với âm=prepaid dư D217). UI ở
+    // OfferCockpitView.tsx kẹp cả hai: null → '—', âm → '—'.
+    totalBonusUsd: gates.totalBonusVisible ? derived.totalBonusUsd : null,
     clicks,
     impressions,
     ctr,
@@ -544,7 +563,7 @@ async function assemble(ctx: Ctx): Promise<CockpitPayload> {
       // Comm theo ref riêng — 1 query gộp sẽ nhanh hơn nhưng v1 cứ chia
       // theo ref (số ref/project thường ≤ 10). Cận trên KHÔNG mở rộng.
       const commRef = { commAccrualUsd: 0, commCashUsd: 0 }; // sẽ tính dưới
-      const money = aggregateAccounts(accs, commRef);
+      const money = aggregateAccounts(accs, commRef, { totalBonusVisible: ctx.totalBonusVisible });
       return {
         refId: r.id,
         refCode: r.refCode,
@@ -561,7 +580,7 @@ async function assemble(ctx: Ctx): Promise<CockpitPayload> {
     // v1 · Comm theo CID chưa tách nổi vì CommissionEntry chỉ có refId — chỉ
     // gán khi có matchedCid (chưa xử ở đây). Trả 0 để không thổi phồng số
     // riêng CID; totals ở header đã đúng.
-    const money = aggregateAccounts(singleAcc, { commAccrualUsd: 0, commCashUsd: 0 });
+    const money = aggregateAccounts(singleAcc, { commAccrualUsd: 0, commCashUsd: 0 }, { totalBonusVisible: ctx.totalBonusVisible });
     return {
       cid: a.cid,
       currency: a.currency,
@@ -582,7 +601,7 @@ async function assemble(ctx: Ctx): Promise<CockpitPayload> {
     // Header là ref row cho ref đó, comm đầy đủ.
     const target = refs.find((r) => r.id === ctx.refId)!;
     const accs = accountsAll;
-    const money = aggregateAccounts(accs, comm);
+    const money = aggregateAccounts(accs, comm, { totalBonusVisible: ctx.totalBonusVisible });
     header = {
       refId: target.id,
       refCode: target.refCode,
@@ -593,7 +612,7 @@ async function assemble(ctx: Ctx): Promise<CockpitPayload> {
     };
   } else {
     // Header là project — cộng tất cả CIDs của mọi ref con + comm gộp.
-    const money = aggregateAccounts(accountsAll, comm);
+    const money = aggregateAccounts(accountsAll, comm, { totalBonusVisible: ctx.totalBonusVisible });
     header = {
       offerId: project.id,
       offerName: project.offerName,
@@ -672,6 +691,7 @@ async function buildSummaryScope(session: Session): Promise<{
   userId: number;
   role: CockpitRole;
   moneyVisible: boolean;
+  totalBonusVisible: boolean;
   workspaceIds: number[];
   accountsFilter: Prisma.GoogleAdsAccountWhereInput;
 }> {
@@ -686,14 +706,18 @@ async function buildSummaryScope(session: Session): Promise<{
   // §K6-β3-b · D170·D171 · CỬA 1 · cùng permKey 'commission' như buildContext
   // (đối xứng · workspace summary path).
   const moneyVisible = await hasPermission(session, 'commission');
+  // §K6-β3-b-2 · D226 · đối xứng với buildContext (aggregateAccounts đòi tham
+  // số theo tim, dù WorkspaceSummary không xuất totalBonusUsd).
+  const totalBonusVisible = await hasPermission(session, 'totalBonus');
   const viewMode = await getViewMode(session);
   const workspaceIds = await resolveWorkspaceIds(session, viewMode, activeWs);
   const accountsFilter = await visibleAccountsFilter(session);
-  return { userId: session.sub, role, moneyVisible, workspaceIds, accountsFilter };
+  return { userId: session.sub, role, moneyVisible, totalBonusVisible, workspaceIds, accountsFilter };
 }
 
 async function fetchWorkspaceSummaryUncached(scope: {
   moneyVisible: boolean;
+  totalBonusVisible: boolean;
   workspaceIds: number[];
   accountsFilter: Prisma.GoogleAdsAccountWhereInput;
 }): Promise<WorkspaceSummary> {
@@ -716,7 +740,7 @@ async function fetchWorkspaceSummaryUncached(scope: {
         offer: { workspaceId: { in: scope.workspaceIds } },
       });
 
-  const money = aggregateAccounts(accs, comm);
+  const money = aggregateAccounts(accs, comm, { totalBonusVisible: scope.totalBonusVisible });
 
   const inv1 = await computeInv1Flag({
     workspaceIds: scope.workspaceIds,
@@ -764,6 +788,7 @@ export async function fetchWorkspaceSummary(session: Session): Promise<Workspace
   const cached = unstable_cache(
     () => fetchWorkspaceSummaryUncached({
       moneyVisible: scope.moneyVisible,
+      totalBonusVisible: scope.totalBonusVisible,
       workspaceIds: scope.workspaceIds,
       accountsFilter: scope.accountsFilter,
     }),

@@ -312,16 +312,16 @@ if (pnlLine) {
 // ═══════════════════════════════════════════════════════════════════════════
 // §6 · VẾ γ GATE · fetch-data.ts cache key + totalAdsVisible gate
 // ═══════════════════════════════════════════════════════════════════════════
-console.log('\n▪ §6 · γ gate · buildCacheKey bump c7 + segment ta<0/1> + hasPermission totalAds');
+console.log('\n▪ §6 · γ gate · buildCacheKey bump c8 + segment ta<0/1> + hasPermission totalAds');
 
-// Cache key phải bump c6→c7 + segment `ta`
+// Cache key phải bump c6→c7 (HF-1) → c8 (§K6-β3-b-2 · D226 · thêm ex gate)
 assert(
-  /['"]c7['"]/.test(dashFetch),
-  '(6a) buildCacheKey CHỨA `c7` (HF-1 bump từ c6)',
+  /['"]c8['"]/.test(dashFetch),
+  '(6a) buildCacheKey CHỨA `c8` (§K6-β3-b-2 bump từ c7 sau khi thêm segment `ex`)',
 );
 assert(
-  !/['"]c6['"]/.test(dashFetch),
-  '(6b) buildCacheKey KHÔNG còn `c6` (đã bump)',
+  !/['"]c6['"]/.test(dashFetch) && !/['"]c7['"]/.test(dashFetch),
+  '(6b) buildCacheKey KHÔNG còn `c6`/`c7` (đã bump lên c8)',
 );
 assert(
   /`ta\$\{ctx\.totalAdsVisible/.test(dashFetch),

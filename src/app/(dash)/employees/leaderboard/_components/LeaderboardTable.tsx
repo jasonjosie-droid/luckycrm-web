@@ -24,6 +24,10 @@ function fmtUsd(v: number): string {
   const sign = v < 0 ? '-' : '';
   return `${sign}$${nfUsd.format(Math.abs(v))}`;
 }
+// §K6-β3-b-2 · D226 · totalBonusUsd nullable: null = không quyền, render '—'.
+function fmtUsdNullable(v: number | null): string {
+  return v == null ? '—' : fmtUsd(v);
+}
 function fmtInt(v: number): string {
   if (!Number.isFinite(v) || v === 0) return '—';
   return String(v);
@@ -53,8 +57,10 @@ export default function LeaderboardTable({ rows }: { rows: LeaderboardRow[] }) {
       if (sortKey === 'name') {
         return sortDir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
       }
-      const av = a[sortKey] as number;
-      const bv = b[sortKey] as number;
+      // §K6-β3-b-2 · D226 · totalBonusUsd có thể null (không quyền) — treat null
+      // như -Infinity khi desc / +Infinity khi asc để dồn xuống cuối bảng.
+      const av = (a[sortKey] as number | null) ?? (sortDir === 'asc' ? Infinity : -Infinity);
+      const bv = (b[sortKey] as number | null) ?? (sortDir === 'asc' ? Infinity : -Infinity);
       return sortDir === 'asc' ? av - bv : bv - av;
     });
     return out;
@@ -94,7 +100,7 @@ export default function LeaderboardTable({ rows }: { rows: LeaderboardRow[] }) {
               </td>
               <td className={cellCls('commReceivedUsd')}>{fmtUsd(r.commReceivedUsd)}</td>
               <td className={cellCls('commAccrualUsd')}>{fmtUsd(r.commAccrualUsd)}</td>
-              <td className={cellCls('totalBonusUsd')}>{fmtUsd(r.totalBonusUsd)}</td>
+              <td className={cellCls('totalBonusUsd')}>{fmtUsdNullable(r.totalBonusUsd)}</td>
               <td className={cellCls('foundCount')}>{fmtInt(r.foundCount)}</td>
               <td className={cellCls('assignedCidCount')}>{fmtInt(r.assignedCidCount)}</td>
             </tr>
