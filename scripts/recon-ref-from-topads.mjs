@@ -1,4 +1,4 @@
-// project-cockpit · A2-0 · TRINH SÁT refCode từ GoogleAdsAccount.topAds
+// project-cockpit · A2-0 · TRINH SÁT refCode từ URL LPP GỬI (topAds ∪ finalUrls)
 // ═══════════════════════════════════════════════════════════════════════════
 // 🟥 CHỈ ĐỌC. Script này KHÔNG có một lệnh ghi nào — không update, không create,
 //    không writeFile. Chạy bao nhiêu lần cũng không đổi dữ liệu.
@@ -21,10 +21,18 @@
 //    inline REF_PARAM_KEYS + parser. Lệch với lib là không tồn tại về mặt
 //    logic — [[feedback_second_copy_always_drifts]].
 //
+// 🟥 v4 (2026-08-24) — §HF-LINK · D239 · SỬA PROMPT-1 phán (B):
+//    Đổi từ chỉ đọc `topAds` sang HỢP `topAds` + `finalUrls`. Lý do:
+//    RECON LÀ THƯỚC ĐO CỦA LINKER — nếu linker rút cặp từ hợp hai nguồn mà
+//    recon chỉ đọc topAds, con số 85/3/3/64 trong DoD sẽ THẤP HƠN thứ linker
+//    thực sự làm được, và Jason nhìn báo cáo trinh sát để quyết có chạy
+//    backfill hay không. Thước và vật phải cùng đơn vị. Đúng bệnh ca 6 của
+//    [[second-copy-always-drifts]] — nếu để hai bên rút URL khác nhau.
+//
 // 🟥 GIỚI HẠN PHẢI ĐỌC CÙNG KẾT QUẢ:
-//   `sync-upsert.ts:545` ghi `topAds: jsonStr(item.topAds, 20)` ⇒ CẮT Ở 20 AD/CID.
-//   INV-1 ở đây được kiểm trên mẫu ≤20 ad, KHÔNG phải toàn bộ ad của CID.
-//   Một CID chạy 50 ad với 2 ref khác nhau CÓ THỂ LỌT nếu 20 ad đầu cùng ref.
+//   `sync-upsert.ts:556` cắt topAds 20 ad/CID; `sync-upsert.ts:560` cắt
+//   finalUrls 50 URL/CID. INV-1 ở đây được kiểm trên mẫu ≤20 ad + ≤50 URL,
+//   KHÔNG phải toàn bộ URL của CID.
 //   ⇒ "0 vi phạm" ở script này = "không thấy vi phạm trong mẫu", không phải
 //     "chắc chắn không có vi phạm".
 //
@@ -39,6 +47,7 @@ import {
   parseRefCode,
   normDomain,
   urlsFromTopAds,
+  urlsFromFinalUrls,
 } from './lib/topads-ref.mjs';
 
 const prisma = new PrismaClient();
@@ -56,20 +65,26 @@ async function main() {
   console.log(`  ${REF_PARAM_KEYS.length} khoá — ${REF_PARAM_KEYS.join(', ')}\n`);
 
   const accounts = await prisma.googleAdsAccount.findMany({
-    select: { id: true, cid: true, workspaceId: true, topAds: true },
+    select: { id: true, cid: true, workspaceId: true, topAds: true, finalUrls: true },
     orderBy: { id: 'asc' },
   });
 
   const rows = [];
-  let noTopAds = 0;
+  let noUrls = 0;
   let topAdsParseError = 0;
-  let hasAdsNoRef = 0;
+  let finalUrlsParseError = 0;
+  let hasUrlsNoRef = 0;
   const pairSet = new Map(); // "domain|refCode" -> count CID
 
   for (const a of accounts) {
-    const { urls, adCount, parseError } = urlsFromTopAds(a.topAds);
-    if (parseError) { topAdsParseError++; continue; }
-    if (adCount === 0) { noTopAds++; continue; }
+    // HỢP hai nguồn URL (D239 · SỬA PROMPT-1 phán B). Parse độc lập — một
+    // nguồn hỏng KHÔNG giết nguồn kia.
+    const topRes = urlsFromTopAds(a.topAds);
+    const finRes = urlsFromFinalUrls(a.finalUrls);
+    if (topRes.parseError) topAdsParseError++;
+    if (finRes.parseError) finalUrlsParseError++;
+    const urls = topRes.urls.concat(finRes.urls);
+    if (urls.length === 0) { noUrls++; continue; }
 
     const refs = new Map(); // refCode -> Set(domain)
     for (const u of urls) {
@@ -80,7 +95,7 @@ async function main() {
       refs.get(rc).add(dom);
     }
 
-    if (refs.size === 0) { hasAdsNoRef++; continue; }
+    if (refs.size === 0) { hasUrlsNoRef++; continue; }
 
     const domains = new Set();
     for (const set of refs.values()) for (const d of set) domains.add(d);
@@ -96,8 +111,10 @@ async function main() {
       workspaceId: a.workspaceId,
       domains: [...domains],
       refCodes: [...refs.keys()],
-      adCount,
+      adCount: topRes.adCount,
       urlCount: urls.length,
+      urlCountTopAds: topRes.urls.length,
+      urlCountFinalUrls: finRes.urls.length,
     });
   }
 
@@ -138,18 +155,20 @@ async function main() {
 
   // ─── Tổng kết ────────────────────────────────────────────────────────────
   console.log('\n─── TỔNG KẾT ──────────────────────────────────────────────────────');
-  console.log(`  tổng CID                        : ${accounts.length}`);
-  console.log(`  CID không có topAds             : ${noTopAds}`);
-  console.log(`  CID topAds hỏng JSON            : ${topAdsParseError}`);
-  console.log(`  CID có ad nhưng 0 refCode       : ${hasAdsNoRef}`);
-  console.log(`  CID có ĐÚNG 1 refCode  ✅       : ${ok1.length}   ← gán affiliateOfferId được`);
-  console.log(`  CID có ≥2 refCode      🟥       : ${violations.length}   ← INV-1 vi phạm`);
-  console.log(`  cặp (domain, refCode) distinct  : ${pairs.length}`);
+  console.log(`  tổng CID                                : ${accounts.length}`);
+  console.log(`  CID không có URL (topAds+finalUrls trống): ${noUrls}`);
+  console.log(`  CID topAds hỏng JSON                    : ${topAdsParseError}`);
+  console.log(`  CID finalUrls hỏng JSON                 : ${finalUrlsParseError}`);
+  console.log(`  CID có URL nhưng 0 refCode              : ${hasUrlsNoRef}`);
+  console.log(`  CID có ĐÚNG 1 refCode  ✅               : ${ok1.length}   ← gán affiliateOfferId được`);
+  console.log(`  CID có ≥2 refCode      🟥               : ${violations.length}   ← INV-1 vi phạm`);
+  console.log(`  cặp (domain, refCode) distinct          : ${pairs.length}`);
 
   console.log('\n─── 🟥 GIỚI HẠN CỦA PHÉP ĐO NÀY ───────────────────────────────────');
-  console.log('  topAds bị cắt ở 20 ad/CID (sync-upsert.ts:545 jsonStr(item.topAds, 20)).');
-  console.log('  ⇒ INV-1 kiểm trên mẫu ≤20 ad, KHÔNG phải toàn bộ ad của CID.');
-  console.log('  ⇒ "0 vi phạm" = KHÔNG THẤY vi phạm trong mẫu, KHÔNG phải "chắc chắn không có".');
+  console.log('  topAds bị cắt ở 20 ad/CID (sync-upsert.ts:556 jsonStr(item.topAds, 20)).');
+  console.log('  finalUrls bị cắt ở 50 URL/CID (sync-upsert.ts:560 jsonStr(item.finalUrls, 50)).');
+  console.log('  ⇒ INV-1 kiểm trên HỢP hai nguồn cắt (D239 · §HF-LINK).');
+  console.log('  ⇒ "0 vi phạm" = KHÔNG THẤY vi phạm trong mẫu hợp, KHÔNG phải "chắc chắn không có".');
   console.log('  Script này KHÔNG ghi gì vào DB.\n');
 }
 

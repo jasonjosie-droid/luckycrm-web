@@ -87,7 +87,7 @@ export const normDomain = _canonicalNormalizeDomain;
 // ─── topAds parsers ───────────────────────────────────────────────────────
 //
 // topAds là String? chứa JSON stringify (server ghi qua
-// `sync-upsert.ts:545 jsonStr(item.topAds, 20)` — CẮT ở 20 ad/CID).
+// `sync-upsert.ts:556 jsonStr(item.topAds, 20)` — CẮT ở 20 ad/CID).
 // Shape mỗi ad (parsers/overview-ads.js): `{ finalUrls: [...] }`. Có bản cũ
 // dùng `final_urls` (snake) hoặc `finalUrl`/`final_url` (single); recon
 // A2-0 đã nới cả 4 để không sót — lib này giữ nguyên luật đó.
@@ -118,9 +118,71 @@ export function urlsFromTopAds(topAdsRaw) {
   return { urls, adCount: ads.length, parseError: null };
 }
 
+// ─── finalUrls (cấp tài khoản) parser ────────────────────────────────────
+//
+// `GoogleAdsAccount.finalUrls` là String? chứa JSON stringify của một mảng
+// URL cấp TÀI KHOẢN — server ghi qua `sync-upsert.ts:560 jsonStr(item.finalUrls,
+// 50)` — CẮT ở 50 URL/CID.
+//
+// Cắt cả hai nguồn (topAds 20, finalUrls 50 — sync-upsert.ts:556,560) là lý do
+// D239 chốt HỢP hai nguồn: không nguồn nào bao trọn nguồn kia về nội dung.
+//
+// Hình dạng trả về giống hệt `urlsFromTopAds` để hai nguồn nhập vào một thân
+// ghép cặp mà không phải phân biệt gọi hàm nào.
+
+/**
+ * Trích danh sách URL string từ finalUrls JSON string.
+ * @param {string|null|undefined} finalUrlsRaw
+ * @returns {{urls: string[], parseError: string|null}}
+ */
+export function urlsFromFinalUrls(finalUrlsRaw) {
+  if (typeof finalUrlsRaw !== 'string' || !finalUrlsRaw) {
+    return { urls: [], parseError: null };
+  }
+  let parsed;
+  try { parsed = JSON.parse(finalUrlsRaw); }
+  catch (e) { return { urls: [], parseError: e && e.message ? e.message : String(e) }; }
+  if (!Array.isArray(parsed)) return { urls: [], parseError: null };
+  const urls = [];
+  for (const u of parsed) if (typeof u === 'string' && u) urls.push(u);
+  return { urls, parseError: null };
+}
+
+// ─── Thân ghép cặp — DUY NHẤT (RULE-3) ───────────────────────────────────
+//
+// D239 (24/08) + SỬA PROMPT-1 §HF-LINK: mọi đường rút cặp từ URL LPP gửi
+// dùng CHUNG hàm này. Chép vòng lặp lần thứ hai là bệnh mà file lib này
+// sinh ra để chặn (bài học 10/08 · [[second-copy-always-drifts]]).
+
+/**
+ * Rút cặp (domain, refCode) distinct từ MỘT danh sách URL, dedupe theo
+ * `${domain}|${refCode}`. Bỏ URL không có domain/refCode. Đây là thân
+ * DUY NHẤT của luật ghép cặp — mọi đường gọi qua nó.
+ *
+ * @param {string[]} urls
+ * @returns {{domain: string, refCode: string}[]}
+ */
+export function pairsFromUrls(urls) {
+  const seen = new Set(); // "domain|refCode"
+  const pairs = [];
+  for (const u of urls) {
+    if (typeof u !== 'string' || !u) continue;
+    const d = normDomain(u);
+    const rc = parseRefCode(u);
+    if (!d || !rc) continue;
+    const k = `${d}|${rc}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    pairs.push({ domain: d, refCode: rc });
+  }
+  return pairs;
+}
+
 /**
  * Aggregate distinct (domain, refCode) pair per CID từ topAds.
- * Dùng cho 2 backfill — quyết định INV-1 theo `pairs.length`:
+ * CHỮ KÝ + HÀNH VI GIỮ NGUYÊN — 3 script vẫn import trực tiếp hàm này (bọc
+ * quanh `pairsFromUrls`, KHÔNG chép logic dedupe). Quyết định INV-1 theo
+ * `pairs.length`:
  *   0 → CID không ref (bỏ qua)
  *   1 → resolve theo triple (workspaceId, landingDomain, refCode)
  *  >1 → INV-1 vi phạm (D3) — report, KHÔNG tự pro-rata
@@ -136,16 +198,64 @@ export function urlsFromTopAds(topAdsRaw) {
 export function extractPairsFromTopAds(topAdsRaw) {
   const { urls, adCount, parseError } = urlsFromTopAds(topAdsRaw);
   if (parseError) return { pairs: [], adCount, urlCount: 0, parseError };
-  const seen = new Set(); // "domain|refCode"
-  const pairs = [];
-  for (const u of urls) {
-    const d = normDomain(u);
-    const rc = parseRefCode(u);
-    if (!d || !rc) continue;
-    const k = `${d}|${rc}`;
-    if (seen.has(k)) continue;
-    seen.add(k);
-    pairs.push({ domain: d, refCode: rc });
-  }
-  return { pairs, adCount, urlCount: urls.length, parseError: null };
+  return { pairs: pairsFromUrls(urls), adCount, urlCount: urls.length, parseError: null };
+}
+
+// ─── Hàm hợp cấp tài khoản — D239 (24/08) ────────────────────────────────
+//
+// Rút cặp từ HỢP URL của cả hai nguồn `topAds` + `finalUrls` cho một CID,
+// rồi gọi thân ghép cặp DUY NHẤT (pairsFromUrls) để dedupe.
+//
+// 🟥 Một nguồn parse hỏng KHÔNG được giết nguồn kia — hai parseError trả
+// độc lập; ship report đọc cả hai. Cặp trùng giữa hai nguồn tính MỘT lần
+// (dedupe của `pairsFromUrls`).
+
+/**
+ * @typedef {Object} AccountRefInput
+ * @property {string|null|undefined} topAds     JSON stringify của mảng ad (20 ad max)
+ * @property {string|null|undefined} finalUrls  JSON stringify của mảng URL (50 URL max)
+ */
+
+/**
+ * @param {AccountRefInput} input
+ * @returns {{
+ *   pairs: {domain: string, refCode: string}[],
+ *   sources: {
+ *     topAds:    {urlCount: number, adCount: number, parseError: string|null},
+ *     finalUrls: {urlCount: number,                  parseError: string|null},
+ *   },
+ *   unionUrlCount: number,
+ * }}
+ */
+export function extractPairsFromAccount(input) {
+  const topAdsRes = urlsFromTopAds(input?.topAds);
+  const finalUrlsRes = urlsFromFinalUrls(input?.finalUrls);
+  const unionUrls = topAdsRes.urls.concat(finalUrlsRes.urls);
+  const pairs = pairsFromUrls(unionUrls);
+  return {
+    pairs,
+    sources: {
+      topAds:    { urlCount: topAdsRes.urls.length,    adCount: topAdsRes.adCount, parseError: topAdsRes.parseError },
+      finalUrls: { urlCount: finalUrlsRes.urls.length,                              parseError: finalUrlsRes.parseError },
+    },
+    unionUrlCount: unionUrls.length,
+  };
+}
+
+/**
+ * Truy nguồn của MỘT cặp: nó đến từ topAds, finalUrls, hay cả hai.
+ * Dùng ở writer để ghi cột `source` cho mỗi dòng gán mới (V2 §HF-LINK).
+ *
+ * @param {AccountRefInput} input
+ * @param {{domain: string, refCode: string}} pair
+ * @returns {'topAds'|'finalUrls'|'both'}
+ */
+export function sourceOfPair(input, pair) {
+  const inTopAds = pairsFromUrls(urlsFromTopAds(input?.topAds).urls)
+    .some((p) => p.domain === pair.domain && p.refCode === pair.refCode);
+  const inFinalUrls = pairsFromUrls(urlsFromFinalUrls(input?.finalUrls).urls)
+    .some((p) => p.domain === pair.domain && p.refCode === pair.refCode);
+  if (inTopAds && inFinalUrls) return 'both';
+  if (inTopAds) return 'topAds';
+  return 'finalUrls';
 }

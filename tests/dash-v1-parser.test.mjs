@@ -146,14 +146,21 @@ console.log('\n▶ 0. SOURCE AUTHENTICITY · so mirror với src/lib/dashboard/s
       else ok('§0-b lib có `= ad.finalUrl ?? ad.final_url` (nới single)');
     }
 
-    // ─── §0-b-2 · 3 script IMPORT từ lib · KHÔNG mirror inline ────────────
+    // ─── §0-b-2 · 4 script IMPORT từ lib · KHÔNG mirror inline ────────────
     // Nếu có 1 script chép REF_PARAM_KEYS lại inline (bằng bất kỳ hình thức
     // `const REF_PARAM_KEYS = [ ... ];`) hoặc quên `import ... from './lib/
     // topads-ref.mjs'` → luật máy nối vỡ, quay lại kịch bản drift âm thầm.
+    //
+    // §HF-LINK (24/08): thêm `build-offer-tree-from-topads.mjs` vào danh sách
+    // — nó đã import lib từ 10/08 mà bản gốc §0-b-2 sót; guard giờ phản ánh
+    // đúng 4 consumer thật (đo `grep from './lib/topads-ref.mjs' scripts/`).
+    // Đây là SIẾT CHẶT, không nới; ARCH §3.3 luật baseline ratchet + SỬA
+    // PROMPT-1 phán *"cấm nới thành: có nhắc tên là được"*.
     const consumers = [
       'scripts/recon-ref-from-topads.mjs',
       'scripts/backfill-refcode.mjs',
       'scripts/backfill-affiliate-offer-id.mjs',
+      'scripts/build-offer-tree-from-topads.mjs',
     ];
     for (const rel of consumers) {
       const p = resolve(__dirname, '..', ...rel.split('/'));
@@ -179,20 +186,78 @@ console.log('\n▶ 0. SOURCE AUTHENTICITY · so mirror với src/lib/dashboard/s
     //   (i) v1 đọc `Campaign.finalUrls` (rỗng theo thiết kế CampaignService.
     //       List) thay vì `GoogleAdsAccount.topAds`.
     //   (ii) v1 resolve `(workspaceId, refCode)` — thiếu `landingDomain`.
-    // Guard này bắt drift NGƯỢC.
+    //
+    // §HF-LINK (24/08 · D239): findMany nay đọc OR{topAds, finalUrls}. Guard
+    // §0-c cũ ghim chặt WHERE topAds đơn ⇒ lỗi thời khi D239 đổi biểu diễn.
+    // Sửa: chấp nhận CẢ HAI hình — WHERE topAds đơn (bản trước) HOẶC WHERE
+    // OR{topAds, finalUrls} (bản D239) — NHƯNG nếu OR thì OR body PHẢI chứa
+    // cả hai điều kiện (chống drift lùi về chỉ một nguồn). Không nới thành
+    // "có nhắc tên là được" — vẫn kiểm STRUCTURE.
     const offerIdPath = resolve(__dirname, '..', 'scripts', 'backfill-affiliate-offer-id.mjs');
     let offerIdSrc;
     try { offerIdSrc = readFileSync(offerIdPath, 'utf8'); }
     catch (e) { bad(`§0-c không đọc được ${offerIdPath} — ${e.message}`); }
     if (offerIdSrc) {
-      // (i) PHẢI đọc topAds trong WHERE của googleAdsAccount.findMany — ghim CHẶT.
-      if (!/googleAdsAccount\.findMany\s*\(\s*\{\s*where:\s*\{\s*topAds:\s*\{\s*not:\s*null\s*\}/.test(offerIdSrc))
-        bad('§0-c offer-id KHÔNG có `googleAdsAccount.findMany({where:{topAds:{not:null}}})` — nguồn SAI');
-      else ok('§0-c offer-id: findMany WHERE topAds NOT NULL (nguồn ĐÚNG)');
-      // Cấm findMany với WHERE finalUrls (nguồn v1 rỗng, hoặc cột phái sinh).
-      if (/findMany\s*\(\s*\{\s*where:\s*\{\s*finalUrls:/.test(offerIdSrc))
-        bad('§0-c offer-id có findMany WHERE finalUrls — nguồn SAI (v1 drift)');
-      else ok('§0-c offer-id KHÔNG có findMany WHERE finalUrls');
+      // (i) PHẢI đọc GoogleAdsAccount.topAds — hoặc trực tiếp trong WHERE,
+      // hoặc trong OR block cùng với finalUrls (D239).
+      // Regex đơn không đủ vì WHERE có nested brace ({ topAds: { not: null } }).
+      // Trích bằng brace-count: từ `findMany(` đọc tới khi đóng cân bằng.
+      const findManyIdx = offerIdSrc.indexOf('googleAdsAccount.findMany(');
+      let argBody = '';
+      if (findManyIdx > -1) {
+        let i = offerIdSrc.indexOf('{', findManyIdx);
+        if (i > -1) {
+          let depth = 0;
+          for (let j = i; j < offerIdSrc.length && j < i + 4000; j++) {
+            const ch = offerIdSrc[j];
+            if (ch === '{') depth++;
+            else if (ch === '}') { depth--; if (depth === 0) { argBody = offerIdSrc.slice(i, j + 1); break; } }
+          }
+        }
+      }
+      if (!argBody) {
+        bad('§0-c offer-id KHÔNG có `googleAdsAccount.findMany({...})`');
+      } else {
+        // Trích WHERE body bằng cùng cách brace-count.
+        const wIdx = argBody.indexOf('where:');
+        let whereBody = '';
+        if (wIdx > -1) {
+          const openIdx = argBody.indexOf('{', wIdx);
+          if (openIdx > -1) {
+            let depth = 0;
+            for (let j = openIdx; j < argBody.length; j++) {
+              const ch = argBody[j];
+              if (ch === '{') depth++;
+              else if (ch === '}') { depth--; if (depth === 0) { whereBody = argBody.slice(openIdx, j + 1); break; } }
+            }
+          }
+        }
+        const orMatch = whereBody.match(/OR:\s*\[([\s\S]{0,600}?)\]/);
+        if (orMatch) {
+          const or = orMatch[1];
+          const hasTopAds    = /topAds:\s*\{\s*not:\s*null\s*\}/.test(or);
+          const hasFinalUrls = /finalUrls:\s*\{\s*not:\s*null\s*\}/.test(or);
+          if (hasTopAds && hasFinalUrls)
+            ok('§0-c offer-id: findMany WHERE OR{topAds NOT NULL, finalUrls NOT NULL} (D239)');
+          else if (!hasTopAds)
+            bad('§0-c offer-id OR block THIẾU `topAds: { not: null }` — drift lùi (D239)');
+          else
+            bad('§0-c offer-id OR block THIẾU `finalUrls: { not: null }` — drift lùi (D239)');
+        } else if (/topAds:\s*\{\s*not:\s*null\s*\}/.test(whereBody)) {
+          ok('§0-c offer-id: findMany WHERE topAds NOT NULL (nguồn ĐÚNG · bản trước D239)');
+        } else {
+          bad('§0-c offer-id KHÔNG có `topAds: { not: null }` trong WHERE (nguồn SAI)');
+        }
+      }
+      // Cấm findMany với WHERE finalUrls ĐƠN (không có topAds đi kèm) — đây
+      // là bệnh v1 (Campaign.finalUrls rỗng) nay áp dụng cho account level:
+      // finalUrls đơn thân bỏ mất cặp mà topAds còn giữ.
+      const finalUrlsOnly = offerIdSrc.match(
+        /findMany\s*\(\s*\{\s*where:\s*\{\s*finalUrls:\s*\{\s*not:\s*null\s*\}\s*\}\s*,/,
+      );
+      if (finalUrlsOnly)
+        bad('§0-c offer-id có findMany WHERE finalUrls ĐƠN — drift bỏ topAds');
+      else ok('§0-c offer-id KHÔNG có findMany WHERE finalUrls ĐƠN');
 
       // (ii) PHẢI resolve triple (workspaceId, landingDomain, refCode).
       const childFind = offerIdSrc.match(

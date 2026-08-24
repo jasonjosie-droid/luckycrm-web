@@ -1,9 +1,11 @@
-// project-cockpit · A2-1 (2026-08-10) — DỰNG CÂY AffiliateOffer TỪ topAds
+// project-cockpit · A2-1 (2026-08-10) + §HF-LINK (2026-08-24 · v2) —
+// DỰNG CÂY AffiliateOffer TỪ URL LPP GỬI (topAds ∪ finalUrls)
 // ═══════════════════════════════════════════════════════════════════════════
 // MỤC ĐÍCH:
-//   Gom (domain, refCode) distinct từ `GoogleAdsAccount.topAds` của MỌI CID,
-//   sau đó tạo tối thiểu bộ đôi cha/con AffiliateOffer để backfill-affiliate-
-//   offer-id.mjs có thể resolve mà không còn `MISSING_PARENT_PROJECT`:
+//   Gom (domain, refCode) distinct từ HỢP `GoogleAdsAccount.topAds` +
+//   `GoogleAdsAccount.finalUrls` của MỌI CID, sau đó tạo tối thiểu bộ đôi
+//   cha/con AffiliateOffer để backfill-affiliate-offer-id.mjs có thể resolve
+//   mà không còn `MISSING_PARENT_PROJECT`:
 //
 //     cha = (ws, landingDomain=domain, parentOfferId=NULL, refCode=NULL)
 //     con = (ws, landingDomain=domain, refCode=refCode, parentOfferId=cha.id)
@@ -13,19 +15,27 @@
 //
 // 🟥 NGƯỢC HƯỚNG CỜ VỚI backfill-refcode / backfill-affiliate-offer-id:
 //   - 2 script kia mặc định GHI, `--dry-run` để không ghi.
-//   - Script này (như import-research-sheet.mjs) mặc định DRY-RUN, `--apply`
-//     mới ghi. Vì tạo CHA là hành động không tầm thường: đẻ hàng gốc cho cả
-//     một dự án, sau này khó lùi. Cần thấy trước rồi mới ghi.
+//   - Script này mặc định DRY-RUN, `--apply` mới ghi. Vì tạo CHA là hành
+//     động không tầm thường: đẻ hàng gốc cho cả một dự án, sau này khó lùi.
+//     Cần thấy trước rồi mới ghi.
 //
 // 🟥 KHÔNG MIRROR — import từ scripts/lib/topads-ref.mjs (v3 · 10/08).
 //   Cùng luật với recon + 2 backfill: 1 nguồn duy nhất
 //   [[feedback_second_copy_always_drifts]].
 //
-// 🟥 GIỚI HẠN CỦA phép trích topAds:
-//   `sync-upsert.ts:545` ghi `jsonStr(item.topAds, 20)` ⇒ CẮT 20 ad/CID.
-//   ⇒ Cây dựng ở đây LÀ CẬN DƯỚI của (domain, refCode) hiện có trên hệ thống.
-//   Một CID chạy 50 ad có refCode xuất hiện ở ad 25+ sẽ KHÔNG sinh child ở
-//   lần chạy này — chờ topAds trôi thêm ở sync sau, hoặc chạy lại A2-1.
+// 🟥 v2 (2026-08-24) — §HF-LINK · D239:
+//   Đổi từ `extractPairsFromTopAds` (chỉ topAds) sang `extractPairsFromAccount`
+//   (HỢP topAds + finalUrls). Sync-upsert cắt CẢ HAI (topAds:20 · finalUrls:50
+//   · sync-upsert.ts:556,560) nên không nguồn nào bao trọn nguồn kia — hợp là
+//   bắt buộc, không phải phòng xa. Prod 24/08 có 63 CID chưa nối dự án đã có
+//   sẵn `finalUrls` — cây có thể mọc thêm cha/con cho những cặp mà `topAds`
+//   không thấy.
+//
+// 🟥 GIỚI HẠN CỦA phép trích:
+//   `sync-upsert.ts:556` cắt topAds 20 ad/CID; `sync-upsert.ts:560` cắt
+//   finalUrls 50 URL/CID. Cây dựng ở đây LÀ CẬN DƯỚI của (domain, refCode)
+//   hiện có trên hệ thống. Cặp rơi khỏi cả hai cửa cắt sẽ không sinh child ở
+//   lần chạy này — chờ sync tiếp, hoặc chạy lại.
 //
 // CHẠY:
 //   docker exec luckycrm_web node scripts/build-offer-tree-from-topads.mjs
@@ -36,7 +46,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { PrismaClient } from '@prisma/client';
-import { extractPairsFromTopAds } from './lib/topads-ref.mjs';
+import { extractPairsFromAccount } from './lib/topads-ref.mjs';
 
 const prisma = new PrismaClient();
 
@@ -87,21 +97,28 @@ async function main() {
   // ─── Aggregate (workspaceId, domain, refCode) distinct từ MỌI CID ────
   const accounts = await prisma.googleAdsAccount.findMany({
     where: {
-      topAds: { not: null },
+      OR: [
+        { topAds: { not: null } },
+        { finalUrls: { not: null } },
+      ],
       ...(WORKSPACE_ID != null ? { workspaceId: WORKSPACE_ID } : {}),
     },
-    select: { id: true, cid: true, workspaceId: true, topAds: true },
+    select: { id: true, cid: true, workspaceId: true, topAds: true, finalUrls: true },
   });
-  console.log(`Đọc ${accounts.length} CID có topAds NOT NULL.`);
+  console.log(`Đọc ${accounts.length} CID (topAds HOẶC finalUrls NOT NULL).`);
 
   // triple set: "ws|domain|refCode"
   const tripleSet = new Map(); // key -> {ws, domain, refCode, cids: Set}
   // parent set: "ws|domain"
   const parentSet = new Map(); // key -> {ws, domain, cids: Set}
+  let parseErrorTopAds = 0;
+  let parseErrorFinalUrls = 0;
 
   for (const acc of accounts) {
-    const { pairs } = extractPairsFromTopAds(acc.topAds);
-    for (const p of pairs) {
+    const res = extractPairsFromAccount({ topAds: acc.topAds, finalUrls: acc.finalUrls });
+    if (res.sources.topAds.parseError) parseErrorTopAds++;
+    if (res.sources.finalUrls.parseError) parseErrorFinalUrls++;
+    for (const p of res.pairs) {
       if (!p.domain) continue;
       const wsKey = acc.workspaceId ?? 'null';
       const pk = `${wsKey}|${p.domain}`;
@@ -112,6 +129,11 @@ async function main() {
       if (!tripleSet.has(tk)) tripleSet.set(tk, { ws: acc.workspaceId, domain: p.domain, refCode: p.refCode, cids: new Set() });
       tripleSet.get(tk).cids.add(acc.cid);
     }
+  }
+  if (parseErrorTopAds > 0 || parseErrorFinalUrls > 0) {
+    console.log(`  · parse-error topAds   : ${parseErrorTopAds}`);
+    console.log(`  · parse-error finalUrls: ${parseErrorFinalUrls}`);
+    console.log(`  (một nguồn hỏng KHÔNG giết nguồn kia)`);
   }
 
   console.log(`Aggregate xong:`);
