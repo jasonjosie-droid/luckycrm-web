@@ -10,12 +10,20 @@ import { parseTimeframeParam } from '@/lib/dashboard/timeframe';
 import type { TopProjectsMode } from '@/lib/dashboard/types';
 import { redirect } from 'next/navigation';
 import DashboardV1Client from './DashboardV1Client';
-// §HF-SYNC-SILENT · V5 · CHUÔNG (D245). Cửa gác đã có sẵn: `requireSession()`
-// dòng dưới — đã login là thấy. 0 permKey mới (D044 registry KHÔNG đụng).
-// Banner tự ẩn khi 0 alerts (không spam bề mặt). Import chéo `analytics-hub/
-// _components` là ĐÚNG intent V5 "tái dùng nhà có sẵn, đừng dựng cái mới".
-import DataHealthBanner from '../analytics-hub/_components/DataHealthBanner';
+// §HF-SYNC-SILENT · V5 · CHUÔNG (D245).
+// FIX-1 (24/08): import banner từ NHÀ CHUẨN `src/components/data-health/`
+// (ARCH §5) — bản trước import chéo `analytics-hub/_components/` là cạnh
+// page→page vi phạm §7, MASTER phán FIX-1 dời sang nhà chung.
+// FIX-2 (24/08): dashboard mặc định cho MỌI người đã login (`requireSession`).
+// Chuông báo lỗi token LPP không phải chuyện của mọi vai — token LPP là công
+// cụ FOUNDER cấp/thu, con số N gộp xuyên nhóm (SyncLog KHÔNG có
+// `workspaceId`, dòng opaque `cid=null`) — hiển thị cho STAFF là dán trách
+// nhiệm sai người + rò tín hiệu chéo nhóm. Gate FOUNDER+ bằng
+// `evaluateWsRole` (BUILDING BLOCK, KHÔNG phải cửa · §K1 rbac-gate).
+// 0 permKey mới (D044 registry KHÔNG đụng).
+import DataHealthBanner from '@/components/data-health/DataHealthBanner';
 import { readSyncAlerts24h } from '@/lib/sync-health/alerts';
+import { evaluateWsRole } from '@/lib/rbac-gate';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,8 +55,11 @@ export default async function DashboardPage({
     throw e;
   }
 
-  // §HF-SYNC-SILENT · V5 — đọc chuông sync-health, banner tự ẩn khi 0 alerts.
-  const syncAlerts = await readSyncAlerts24h();
+  // §HF-SYNC-SILENT · V5 · FIX-2 — chỉ FOUNDER+ mới đọc + thấy chuông.
+  // STAFF/LEADER: `alerts` = [] ⇒ banner tự ẩn (hasAlerts=false + staleCount=0
+  // ⇒ `return null`). Không cần render conditional trong JSX — kênh tự tắt.
+  const { allowed: canSeeSyncAlerts } = await evaluateWsRole(session, 'FOUNDER');
+  const syncAlerts = canSeeSyncAlerts ? await readSyncAlerts24h() : [];
 
   return (
     <>

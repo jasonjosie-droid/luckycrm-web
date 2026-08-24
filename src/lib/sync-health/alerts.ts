@@ -18,6 +18,21 @@
 // Truy vấn có mốc thời gian (24h) + `take` biên trên (D211: truy vấn
 // không xác định = không biên). `take` là phòng vệ, không phải giới hạn
 // hiển thị — rows > cap ⇒ chuông vẫn kêu, chỉ tổng đếm bị cắt.
+//
+// 🟥 GIỚI HẠN CÓ CHỦ ĐÍCH — con số này XUYÊN NHÓM (§HF-SYNC-SILENT FIX-2):
+//   · `SyncLog` schema HÔM NAY KHÔNG có cột `workspaceId`
+//     (`prisma/schema.prisma model SyncLog` line 1164 — 10 field, không cột
+//     nào định danh workspace);
+//   · Dòng `lpp-cid-collision-opaque` bên writer (`sync-upsert.ts:1304-1314`)
+//     ghi `cid: null` — không kèm identity per-CID cho ca opaque tổng;
+//   · Do đó `count` trả về là TỔNG THẤT BẠI SYNC MỌI NHÓM, không quy được
+//     về một workspace.
+// Consumer CHỐI TRÁCH NHIỆM: caller phải TỰ SIẾT `role` trước khi cho phép
+// consumer thấy con số này. Hiện chỉ có 1 caller: `dashboard/page.tsx` gate
+// FOUNDER+ bằng `evaluateWsRole` (FIX-2). Route mở thêm consumer ⇒ cùng
+// khuôn, hoặc mở khối §HF-SYNC-WORKSPACE-SCOPE (chưa cấp id) để bổ sung
+// `workspaceId` vào SyncLog + resolveLppToken trả về identity — mà đó là
+// khối chạm `src/app/api/lpp/**` (RULE-0), phải Jason phê chuẩn riêng.
 
 import { prisma } from '@/lib/db';
 

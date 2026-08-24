@@ -31,7 +31,7 @@ import TrackPageView from '../_components/TrackPageView';
 import FourTile from './_components/FourTile';
 import WaterfallChart from './_components/WaterfallChart';
 import ExplainButton from '@/components/ExplainButton';
-import DataHealthBanner from '../_components/DataHealthBanner';
+import DataHealthBanner from '@/components/data-health/DataHealthBanner';
 
 export const dynamic = 'force-dynamic';
 

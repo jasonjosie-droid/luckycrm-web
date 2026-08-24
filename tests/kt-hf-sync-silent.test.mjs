@@ -1,4 +1,4 @@
-// §HF-SYNC-SILENT · GUARD KHỐI (V4 + V5 · D203·D177·D141·D245).
+// §HF-SYNC-SILENT · GUARD KHỐI (V4 + V5 + FIX-1 + FIX-2 · D203·D177·D141·D245).
 //
 // Đọc SOURCE THẬT (readFileSync). `upsertEnvelope` chạm Prisma ⇒ KHÔNG
 // import; neo cú pháp. Assertion 5 (RULE-0) không dùng `git diff` (guard
@@ -6,7 +6,7 @@
 // CHỨA `...result` spread và chữ ký response, chứng minh cửa truyền dữ liệu
 // không đổi; DoD #5 dán `git diff --stat` bổ sung trong ship report.
 //
-// 8 ASSERTION · 7 ĐỘT BIẾN + BẢN GỐC (SÀN không TRẦN · luật 8f):
+// 10 ASSERTION · 7 ĐỘT BIẾN + BẢN GỐC (SÀN không TRẦN · luật 8f):
 //   (1) upsertEnvelope có biến đếm `skippedByCidCollision`
 //   (2) tăng biến đếm KHÔNG nằm trong `if (!opts.opaque)` — neo vị trí
 //   (3) return cuối hàm chứa `skippedByCidCollision`
@@ -17,6 +17,12 @@
 //   (7) DataHealthBanner: `staleCount: number` bắt buộc + `alerts?` tuỳ
 //       chọn · net-profit callsite không truyền `alerts`
 //   (8) readSyncAlerts24h() có `startedAt: { gte: since }` + `take:`
+//   (9) FIX-1 · DataHealthBanner ở nhà chung `src/components/data-health/`,
+//       0 import chéo từ `(dash)/<route>/` sang `(dash)/<route-khác>/_components/`
+//       (ARCH §5 · §7 câu nghiệm thu)
+//   (10) FIX-2 · dashboard/page.tsx gate `evaluateWsRole(session, 'FOUNDER')`
+//       trước khi đọc `readSyncAlerts24h()` — chuông xuyên nhóm không lộ
+//       cho STAFF/LEADER
 //
 // Đột biến (áp lên bản đã sửa):
 //   ⓐ bọc bump bằng `if (!opts.opaque)` ⇒ (2) ĐỎ
@@ -27,7 +33,7 @@
 //   ⓕ bỏ `startedAt` khỏi query V5 ⇒ (8) ĐỎ
 //   ⓖ đổi `alerts?` → `alerts` (bắt buộc) ⇒ (7) ĐỎ
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -44,9 +50,10 @@ console.log('\n▶ kt/HF-SYNC-SILENT · guard 8 assertion · D203·D177·D245');
 
 const syncSrc      = read('src/lib/sync-upsert.ts');
 const alertsSrc    = read('src/lib/sync-health/alerts.ts');
-const bannerSrc    = read('src/app/(dash)/analytics-hub/_components/DataHealthBanner.tsx');
+const bannerSrc    = read('src/components/data-health/DataHealthBanner.tsx');
 const routeSrc     = read('src/app/api/lpp/sync/route.ts');
 const netProfitSrc = read('src/app/(dash)/analytics-hub/net-profit/page.tsx');
+const dashboardSrc = read('src/app/(dash)/dashboard/page.tsx');
 
 // ── (1) upsertEnvelope has counter var ────────────────────────────────
 {
@@ -151,6 +158,47 @@ const netProfitSrc = read('src/app/(dash)/analytics-hub/net-profit/page.tsx');
   assert(/prisma\.syncLog\.findMany\(\s*\{/.test(fnBody), '(8b) uses `prisma.syncLog.findMany({...})`');
   assert(/startedAt\s*:\s*\{\s*gte\s*:\s*since\s*\}/.test(fnBody), '(8c) query has `startedAt: { gte: since }` time gate');
   assert(/\btake\s*:\s*\w+/.test(fnBody), '(8) query has explicit `take: <limit>` (D211 tinh thần — truy vấn có biên)');
+}
+
+// ── (9) FIX-1 · Banner ở NHÀ CHUNG · 0 import chéo _components/ ────────
+{
+  assert(existsSync(join(ROOT, 'src/components/data-health/DataHealthBanner.tsx')),
+    '(9a) FIX-1 · banner đã dời sang `src/components/data-health/DataHealthBanner.tsx`');
+  assert(!existsSync(join(ROOT, 'src/app/(dash)/analytics-hub/_components/DataHealthBanner.tsx')),
+    '(9b) FIX-1 · file cũ ở `analytics-hub/_components/` đã bị dọn');
+
+  // 2 caller đều dùng alias nhà chung, KHÔNG dùng relative path `_components/`
+  const bannerAlias = "from '@/components/data-health/DataHealthBanner'";
+  assert(dashboardSrc.includes(bannerAlias),
+    "(9c) dashboard/page.tsx import banner qua alias `@/components/data-health/DataHealthBanner`");
+  assert(netProfitSrc.includes(bannerAlias),
+    "(9d) analytics-hub/net-profit/page.tsx import banner qua alias `@/components/data-health/DataHealthBanner`");
+
+  // NEGATIVE (ARCH §5 · §7 câu nghiệm thu): dashboard KHÔNG import gì từ
+  // `analytics-hub/_components/` (route hàng xóm). Neo cả relative lẫn alias.
+  const crossRouteRe = /from\s+['"](?:\.\.\/)+analytics-hub\/_components\/|from\s+['"]@\/app\/\(dash\)\/analytics-hub\/_components\//;
+  assert(!crossRouteRe.test(dashboardSrc),
+    '(9) dashboard/page.tsx KHÔNG có import chéo `analytics-hub/_components/` (ARCH §5 · §7 — cạnh page→page trái luật)');
+}
+
+// ── (10) FIX-2 · dashboard gate FOUNDER+ TRƯỚC readSyncAlerts24h ────────
+{
+  const evalRe = /evaluateWsRole\s*\(\s*session\s*,\s*['"]FOUNDER['"]\s*\)/;
+  const readRe = /readSyncAlerts24h\s*\(\s*\)/;
+  const evalPos = dashboardSrc.search(evalRe);
+  const readPos = dashboardSrc.search(readRe);
+  assert(evalPos > -1, "(10a) dashboard/page.tsx có `evaluateWsRole(session, 'FOUNDER')` (FIX-2 gate FOUNDER+)");
+  assert(readPos > -1, "(10b) dashboard/page.tsx có gọi `readSyncAlerts24h()`");
+  // §K1 rbac-gate: `evaluateWsRole` là BUILDING BLOCK trả predicate, cửa
+  // kiểm bằng `allowed`. Neo LIÊN KẾT ĐỐI SỐ (D172 · D182): kết quả
+  // `evaluateWsRole` phải được DÙNG (dạng `allowed:` destructure hoặc
+  // `allowed &&`) trước khi `readSyncAlerts24h` được gọi — nếu chỉ có lời
+  // gọi mà không tiêu thụ, gate là giả (đột biến kiểu `void ladder;` D182).
+  const usageRe = /\ballowed\b[^=]*=[\s\S]*?\bevaluateWsRole\s*\(|allowed[\s\S]{0,60}\?[\s\S]*?readSyncAlerts24h/;
+  assert(usageRe.test(dashboardSrc),
+    "(10c) kết quả `evaluateWsRole` phải được TIÊU THỤ qua `allowed` trước khi đọc alerts (D182 pair guard-call ↔ result-consumption)");
+  assert(evalPos < readPos,
+    '(10) `evaluateWsRole(FOUNDER)` NẰM TRƯỚC `readSyncAlerts24h()` — gate mới hiệu lực');
 }
 
 console.log(`\n▶ kt/HF-SYNC-SILENT · pass=${pass} fail=${fail}\n`);

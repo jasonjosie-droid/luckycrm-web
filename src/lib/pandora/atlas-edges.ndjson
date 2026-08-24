@@ -509,6 +509,7 @@
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"/analytics-hub/net-profit","toType":"page","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/components/charts/WaterfallBlock.tsx","toType":"component","kind":"import"}
+{"from":"/analytics-hub/net-profit","fromType":"page","to":"src/components/data-health/DataHealthBanner.tsx","toType":"component","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/components/ExplainButton.tsx","toType":"component","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/lib/access-alert.ts","toType":"lib","kind":"import"}
@@ -556,7 +557,6 @@
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
-{"from":"/analytics-hub","fromType":"page","to":"src/lib/sync-health/alerts.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"/api-keys","fromType":"page","to":"/api-keys","toType":"page","kind":"import"}
 {"from":"/api-keys","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/api-keys","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
@@ -599,8 +599,8 @@
 {"from":"/commission","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/commission","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/commission","fromType":"page","to":"src/lib/ws-scope.ts","toType":"lib","kind":"import"}
-{"from":"/dashboard","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"/dashboard","toType":"page","kind":"import"}
+{"from":"/dashboard","fromType":"page","to":"src/components/data-health/DataHealthBanner.tsx","toType":"component","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/components/ExplainButton.tsx","toType":"component","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
@@ -609,6 +609,7 @@
 {"from":"/dashboard","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"/dashboard","fromType":"page","to":"src/lib/dashboard/types.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"/dashboard","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/lib/sync-health/alerts.ts","toType":"lib","kind":"import"}
 {"from":"/departments","fromType":"page","to":"/departments","toType":"page","kind":"import"}
 {"from":"/departments","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}
@@ -853,6 +854,8 @@
 {"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/components/CommandPalette.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/CurrencyToggle.tsx","fromType":"component","to":"src/lib/currency-mode.tsx","toType":"lib","kind":"import"}
+{"from":"src/components/data-health/DataHealthBanner.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"src/components/data-health/DataHealthBanner.tsx","fromType":"component","to":"src/lib/sync-health/alerts.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/components/ExplainButton.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/LiveIndicator.tsx","fromType":"component","to":"src/components/useEventStream.ts","toType":"component","kind":"import"}
 {"from":"src/components/MoneyStat.tsx","fromType":"component","to":"src/lib/currency-mode.tsx","toType":"lib","kind":"import"}
