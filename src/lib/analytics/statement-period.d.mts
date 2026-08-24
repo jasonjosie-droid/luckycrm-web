@@ -17,17 +17,21 @@ export interface StatementRow {
 }
 
 export interface StatementAggregate {
-  /** Σ (netCostNative × convRateUsd) trong nhóm. null khi có bất kỳ missing*. */
+  /** Σ (netCostNative × convRateUsd) trong nhóm. null khi missingNet>0 hoặc chưa vế nào có số. */
   netCostUsd: number | null;
-  /** Σ (paymentsNative × convRateUsd) trong nhóm. null khi có bất kỳ missing*. */
+  /** Σ (paymentsNative × convRateUsd) trong nhóm. null khi missingPay>0 hoặc chưa vế nào có số. */
   totalPayUsd: number | null;
   /** Số CID duy nhất đóng góp vào nhóm. */
   cidCount: number;
   /** Số dòng sao kê `(cid, năm, tháng)` đã cộng. */
   periodCount: number;
-  /** Số dòng bị bỏ vì `convRateUsd == null`. */
+  /** Số dòng bị bỏ vì `convRateUsd == null` — hỏng cả USD của hai vế. */
   missingRate: number;
-  /** Số dòng bị bỏ vì rỗng cả `netCostNative` lẫn `paymentsNative`. */
+  /** Số dòng có `netCostNative == null` (gồm cả dòng thiếu rate). */
+  missingNet: number;
+  /** Số dòng có `paymentsNative == null` (gồm cả dòng thiếu rate). */
+  missingPay: number;
+  /** Số dòng RỖNG CẢ HAI vế native — subset của (missingNet ∩ missingPay). */
   missingPeriods: number;
 }
 
@@ -35,16 +39,23 @@ export interface StatementAggregate {
  * Liệt kê tháng sao kê mà `range` phủ TRỌN. Kỳ cắt đôi bất kỳ tháng nào ⇒
  * `aligned=false`, `months=[]` (D244 · D232).
  *
+ * `to` hợp lệ khi = ngày cuối tháng HOẶC = hôm nay VN (khớp G1 của
+ * `granularityOf` — cho phép MTD/YTD/Q hiện tại kẹp today).
+ *
+ * `now` tham số BẮT BUỘC — caller truyền `nowForResolve` mà
+ * `resolveTimeframe` đã có sẵn. Helper KHÔNG gọi `Date.now()` / `new Date()`.
+ *
  * `month` trả về 1-12 (khớp `AccountStatementPeriod.month`).
  */
-export function monthsFullyCovered(range: {
-  from: Date;
-  to: Date;
-}): { months: Array<{ year: number; month: number }>; aligned: boolean };
+export function monthsFullyCovered(
+  range: { from: Date; to: Date },
+  now: Date,
+): { months: Array<{ year: number; month: number }>; aligned: boolean };
 
 /**
  * Gom sao kê theo `key` caller cung cấp và quy về USD tại rate đóng băng
- * của từng dòng. Thiếu rate hoặc thiếu dòng ⇒ tổng NULL, đếm được (D142).
+ * của từng dòng. Thiếu rate hoặc thiếu MỘT vế ⇒ tổng của VẾ đó null,
+ * đếm được (D142 · D203).
  */
 export function sumStatementsByKey(
   rows: readonly StatementRow[],

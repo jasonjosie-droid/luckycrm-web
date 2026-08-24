@@ -37,22 +37,27 @@
 // ─── monthsFullyCovered ─────────────────────────────────────────────────
 
 /**
- * Trả về những tháng sao kê nằm TRỌN trong kỳ. Kỳ phải phủ từ ngày 1 của
- * tháng đầu tới ngày cuối của tháng cuối. Kỳ cắt đôi bất kỳ tháng nào ⇒
- * `aligned=false`, `months=[]`.
+ * Trả về những tháng sao kê nằm TRỌN trong kỳ. Kỳ phải bắt đầu ngày 1 của
+ * một tháng; kỳ chỉ hợp lệ khi `to` là ngày cuối tháng HOẶC là hôm nay VN
+ * (khớp G1 của `granularityOf` — MTD/YTD/QTD-equivalent). Kỳ cắt đôi bất
+ * kỳ tháng nào ⇒ `aligned=false`, `months=[]`.
  *
- * Thuần: chỉ đọc `from`/`to`. Không đụng DB, cookie, hay Date.now().
+ * Thuần: chỉ đọc `from`/`to`/`now`. KHÔNG đụng DB, cookie, hay khởi tạo
+ * thời gian argless trong thân. `now` là tham số BẮT BUỘC — caller (V2)
+ * truyền `nowForResolve` mà `resolveTimeframe` đã có sẵn.
  *
  * @param {{ from: Date, to: Date }} range   from = 00:00 ngày đầu; to = 23:59:59.999 ngày cuối
  *                                           (khớp `TimeframeRange.fromDate/toDate`).
+ * @param {Date} now                         thời điểm hiện tại VN — TIÊM VÀO (D242 tinh thần)
  * @returns {{ months: Array<{ year: number, month: number }>, aligned: boolean }}
  *   `month` là 1-12 (khớp `AccountStatementPeriod.month`, KHÔNG phải 0-11).
  *   `months` sắp tăng dần theo `(year, month)`.
  */
-export function monthsFullyCovered(range) {
+export function monthsFullyCovered(range, now) {
   const from = range.from;
   const to = range.to;
   if (!(from instanceof Date) || !(to instanceof Date)) return { months: [], aligned: false };
+  if (!(now instanceof Date)) return { months: [], aligned: false };
   if (from.getTime() > to.getTime()) return { months: [], aligned: false };
 
   // Đọc theo VN wall-clock để khớp `timeframe.ts` (UTC+7 fixed, no DST).
@@ -70,9 +75,18 @@ export function monthsFullyCovered(range) {
 
   const f = vnFields(from);
   const t = vnFields(to);
+  const today = vnFields(now);
+
+  // Vế `from` PHẢI là ngày 1 — không được nới (kỳ 30D 27/07→25/08 vẫn phải rớt).
   if (f.day !== 1) return { months: [], aligned: false };
+
+  // Vế `to` nới theo G1 của `granularityOf` (timeframe.ts:356-360):
+  //   to hợp lệ khi = ngày cuối tháng của (t.y, t.m) HOẶC = hôm nay VN.
+  // Vế "HOẶC hôm nay" là điều kiện cho MTD/YTD/Q hiện tại kẹp today.
   const lastDayOfT = daysInMonthVN(t.y, t.m);
-  if (t.day !== lastDayOfT) return { months: [], aligned: false };
+  const isEndOfMonth = t.day === lastDayOfT;
+  const isToday = t.y === today.y && t.m === today.m && t.day === today.day;
+  if (!isEndOfMonth && !isToday) return { months: [], aligned: false };
 
   const months = [];
   let y = f.y;
@@ -90,10 +104,19 @@ export function monthsFullyCovered(range) {
 
 /**
  * Gom sao kê theo `key` do caller cung cấp và quy về USD tại thời điểm kỳ
- * (`convRateUsd` đóng băng). Trả kèm counter đếm được cho bề mặt.
+ * (`convRateUsd` đóng băng). Trả kèm counter đếm được cho bề mặt (D244
+ * GUARD "cơ chế đo đạc phải chuẩn" — mỗi con số truy được về những dòng
+ * đã cộng).
  *
  * Thuần: KHÔNG đọc DB, KHÔNG kiểm quyền. Caller phải lọc CID nhìn thấy
  * được trước khi gọi.
+ *
+ * BẤT BIẾN HAI VẾ (D203 · FIX-B): đếm thiếu THEO TỪNG VẾ (`missingNet` ·
+ * `missingPay`) vì kỳ có thể thiếu netCost mà vẫn có pay, hoặc ngược lại.
+ * `missingRate` áp cả hai vế (không có rate ⇒ hỏng cả USD của netCost lẫn
+ * pay). `missingPeriods` = số dòng RỖNG CẢ HAI vế native (subset của
+ * `missingNet ∩ missingPay`) — giữ lại như tín hiệu "dòng sao kê không
+ * mang tiền nào", tách nghĩa với missingNet/missingPay theo từng vế.
  *
  * @param {ReadonlyArray<{
  *   key: string,
@@ -108,6 +131,8 @@ export function monthsFullyCovered(range) {
  *   cidCount: number,
  *   periodCount: number,
  *   missingRate: number,
+ *   missingNet: number,
+ *   missingPay: number,
  *   missingPeriods: number,
  * }>}
  */
@@ -124,6 +149,8 @@ export function sumStatementsByKey(rows) {
         cids: new Set(),
         periodCount: 0,
         missingRate: 0,
+        missingNet: 0,
+        missingPay: 0,
         missingPeriods: 0,
       };
       acc.set(r.key, g);
@@ -132,9 +159,18 @@ export function sumStatementsByKey(rows) {
     g.cids.add(r.cid);
 
     if (r.convRateUsd == null) {
+      // Rate null ⇒ hỏng cả USD của cả hai vế. Đếm rate + đánh dấu cả hai
+      // vế thiếu để anyMissingNet/Pay bên dưới đều bật.
       g.missingRate += 1;
+      g.missingNet += 1;
+      g.missingPay += 1;
+      if (r.netCostNative == null && r.paymentsNative == null) {
+        g.missingPeriods += 1;
+      }
       continue;
     }
+    if (r.netCostNative == null) g.missingNet += 1;
+    if (r.paymentsNative == null) g.missingPay += 1;
     if (r.netCostNative == null && r.paymentsNative == null) {
       g.missingPeriods += 1;
       continue;
@@ -152,13 +188,17 @@ export function sumStatementsByKey(rows) {
 
   const out = new Map();
   for (const [key, g] of acc.entries()) {
-    const anyMissing = g.missingRate > 0 || g.missingPeriods > 0;
+    // D203 · hai vế hai mệnh đề — netCost null theo missingNet · pay null theo missingPay.
+    const anyMissingNet = g.missingNet > 0;
+    const anyMissingPay = g.missingPay > 0;
     out.set(key, {
-      netCostUsd: anyMissing || !g.netHasValue ? null : g.netCostUsd,
-      totalPayUsd: anyMissing || !g.payHasValue ? null : g.totalPayUsd,
+      netCostUsd: anyMissingNet || !g.netHasValue ? null : g.netCostUsd,
+      totalPayUsd: anyMissingPay || !g.payHasValue ? null : g.totalPayUsd,
       cidCount: g.cids.size,
       periodCount: g.periodCount,
       missingRate: g.missingRate,
+      missingNet: g.missingNet,
+      missingPay: g.missingPay,
       missingPeriods: g.missingPeriods,
     });
   }

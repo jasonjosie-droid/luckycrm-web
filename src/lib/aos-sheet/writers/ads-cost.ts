@@ -243,6 +243,10 @@ export function adsCostHandler() {
       // Total Ads = netCost (spendTotal + otherCost + adjustmentTotal + feesTotal)
       // Total Pay = Σ perDayPay = sumSettledPaymentsNet(settled) — MỘT NGUỒN
       // §HF-2 · V6 · gọi helper `computeNetCostNative` (RULE-3 · một chỗ, không chép).
+      // 🟥 `?? 0` GIỮ hành vi cũ của writer (thiếu 4 vế ⇒ coi netCost = 0). D142
+      // cấm `?? 0` cho tiền ở đường mới — ngoại lệ ở đây LÀ ĐỂ 0 delta hành vi
+      // ghi ra Sheet, KHÔNG phải khuôn mẫu để chép. Đổi nghĩa null tại đây là
+      // đổi số writer ghi ⇒ khối riêng, không phải V6.
       const netCost = computeNetCostNative({
         spendTotal:      p.spendTotal      != null ? Number(p.spendTotal)      : null,
         otherCost:       p.otherCost       != null ? Number(p.otherCost)       : null,
