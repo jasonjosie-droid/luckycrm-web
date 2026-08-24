@@ -60,6 +60,8 @@ import {
   payAmountOf,
   sumSettledPaymentsNet,
 } from '../settled-payments.mjs';
+// §HF-2 · V6 · RULE-3 · MỘT nguồn Σ 4 vế netCost (chép ở computeUsdFrozen từ trước).
+import { computeNetCostNative } from '@/lib/billing-snapshot/dedupe.mjs';
 
 const ADS_COST_CONTRACT = SHEET_CONTRACTS.AdsCost;
 const DATA_START_ROW = ADS_COST_CONTRACT.dataStartRow;
@@ -240,9 +242,13 @@ export function adsCostHandler() {
       // D143c · Bonus = Total Ads − Total Pay
       // Total Ads = netCost (spendTotal + otherCost + adjustmentTotal + feesTotal)
       // Total Pay = Σ perDayPay = sumSettledPaymentsNet(settled) — MỘT NGUỒN
-      const netCost = [p.spendTotal, p.otherCost, p.adjustmentTotal, p.feesTotal]
-        .map((x) => x != null ? Number(x) : 0)
-        .reduce((a, b) => a + b, 0);
+      // §HF-2 · V6 · gọi helper `computeNetCostNative` (RULE-3 · một chỗ, không chép).
+      const netCost = computeNetCostNative({
+        spendTotal:      p.spendTotal      != null ? Number(p.spendTotal)      : null,
+        otherCost:       p.otherCost       != null ? Number(p.otherCost)       : null,
+        adjustmentTotal: p.adjustmentTotal != null ? Number(p.adjustmentTotal) : null,
+        feesTotal:       p.feesTotal       != null ? Number(p.feesTotal)       : null,
+      }) ?? 0;
       const totalPayInPeriod = sumSettledPaymentsNet(settled);
       const bonusKy = netCost - totalPayInPeriod;
 
