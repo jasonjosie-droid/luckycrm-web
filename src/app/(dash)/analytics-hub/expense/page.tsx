@@ -3,6 +3,7 @@
 
 import { requireSession } from '@/lib/auth';
 import { evaluateWsRole } from '@/lib/rbac-gate';
+import { hasPermission } from '@/lib/permissions/server';
 import { recordProbe } from '@/lib/access-alert';
 import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
 // Timeframe v2 · Phase C — `parsed.tf` là TimeframeInput; dùng thẳng.
@@ -23,10 +24,15 @@ type PgProps = { searchParams: Promise<Record<string, string | string[] | undefi
 
 export default async function ExpensePage({ searchParams }: PgProps) {
   const session = await requireSession();
-  // L-2 gate · workspace OpCost breakdown = internal finance → LEADER+. Non-LEADER → opaque 404.
-  // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline isSystem||hasAtLeast pattern (RULE-3).
-  const { allowed: isLeaderOrAbove } = await evaluateWsRole(session, 'LEADER');
-  if (!isLeaderOrAbove) {
+  // §K6-β3-b-2 · FIX-1 · D226 · gate `/analytics-hub/expense` OR-mở CÙNG KHUÔN
+  // V2 `/expenses` — role LEADER+ HOẶC permKey `expense`. Non-allowed → opaque
+  // 404 (P-D pattern D145). Trước FIX-1 chỉ gate LEADER+ ⇒ LEADER bị Mastermind
+  // revoke `expense` vẫn vào được, fallback empty render số 0 im lặng (D226
+  // gate giả · cùng lớp bệnh W9/Total Bonus).
+  const { allowed: roleAllowed } = await evaluateWsRole(session, 'LEADER');
+  const expenseVisible = await hasPermission(session, 'expense');
+  const allowed = roleAllowed || expenseVisible;
+  if (!allowed) {
     await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/analytics-hub/expense' }).catch(() => {});
     notFound();
   }
@@ -71,12 +77,20 @@ export default async function ExpensePage({ searchParams }: PgProps) {
     prisma.expense.count({ where }),
   ]);
 
-  // §K6-β3-b-2 · D226 · payload.w13_expense là null khi caller không có
-  // permKey `expense`. Trang này gate LEADER+ ở trên nên LEADER seed có
-  // sẵn `expense` (D183 + LEADER_DEFAULTS). Ca hiếm: Mastermind revoke ⇒
-  // fallback empty block để render số 0 không vỡ. Nợ khối sau: gate cùng
-  // permKey `expense` cho analytics-hub/expense (khớp D226 khuôn).
-  const w13 = payload.w13_expense ?? { totalUsd: 0, periodStart: range.from, periodEnd: range.to, byCategory: [] as Array<{ category: string; usd: number; ratio: number }> };
+  // §K6-β3-b-2 · FIX-1 · D226 · sau OR-gate ở trên, ca còn xảy ra: LEADER
+  // auto-pass qua gate role nhưng bị Mastermind revoke `expense` giữa 2
+  // await (revoke happens after gate, before fetch — race hiếm nhưng thật).
+  // KHÔNG fallback empty (render số 0 giả = gate giả · cùng lớp bệnh D226
+  // đã đóng ở dashboard/fund). Notfound opaque + audit trail qua meta.
+  if (payload.w13_expense === null) {
+    await recordProbe(session, {
+      kind: 'RESTRICTED_ROUTE',
+      target: '/analytics-hub/expense',
+      meta: { reason: 'expense_revoked' },
+    }).catch(() => {});
+    notFound();
+  }
+  const w13 = payload.w13_expense;
 
   return (
     <div className="space-y-4">

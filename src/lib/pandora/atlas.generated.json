@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-24T12:53:25+07:00",
-  "gitSha": "8ccaed0",
+  "generatedAt": "2026-08-24T14:27:22+07:00",
+  "gitSha": "595626a",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 282,
-    "edges": 1223,
+    "edges": 1224,
     "gates": 283,
     "unmappedSources": 0,
     "duplicateSymbols": 112,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3173,
+    "totalLoadEdge": 3176,
     "totalLoadGate": 362,
-    "totalLoadTotal": 3535,
+    "totalLoadTotal": 3538,
     "playbookBasenameConflict": 0,
     "found": 518,
     "scanned": 518,
@@ -93,7 +93,7 @@
     {
       "href": "/analytics-hub/expense",
       "file": "src/app/(dash)/analytics-hub/expense/page.tsx",
-      "hash": "a621840f"
+      "hash": "d498ef2a"
     },
     {
       "href": "/analytics-hub/net-profit",
@@ -9968,6 +9968,13 @@
     {
       "from": "/analytics-hub/expense",
       "fromType": "page",
+      "to": "src/lib/permissions/server.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/analytics-hub/expense",
+      "fromType": "page",
       "to": "src/lib/rbac-gate.ts",
       "toType": "lib",
       "kind": "import"
@@ -18795,17 +18802,21 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@25",
-        "helper:resolveEffectiveWorkspaceId@45"
+        "helper:requireSession@26",
+        "helper:resolveEffectiveWorkspaceId@51"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 31
+          "line": 37
         },
         {
           "signal": "page-redirect-gate",
-          "line": 41
+          "line": 47
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 91
         }
       ]
     },
@@ -26514,9 +26525,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3173,
+    "edge": 3176,
     "gate": 362,
-    "total": 3535
+    "total": 3538
   },
   "playbookBasenameConflict": []
 }

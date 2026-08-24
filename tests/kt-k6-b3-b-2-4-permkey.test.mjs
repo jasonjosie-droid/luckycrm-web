@@ -88,15 +88,16 @@ console.log('\n▪ (V1c) leaderboard totalBonus gate · fetchLeaderboard entry p
 }
 
 // ═════════════════════════════════════════════════════════════════════════
-// V2a · expense gate ≥3 hit — 3 embed
+// V2a · expense gate ≥4 hit — 4 embed (FIX-1 · analytics-hub/expense)
 // ═════════════════════════════════════════════════════════════════════════
-console.log('\n▪ (V2a) expense gate · ≥3 embed (dashboard + /expenses + /treasury/fund)');
+console.log('\n▪ (V2a) expense gate · ≥4 embed (dashboard + /expenses + /treasury/fund + /analytics-hub/expense)');
 {
   const rePermExpense = /hasPermission\s*\(\s*session\s*,\s*['"]expense['"]\s*\)/;
   const files = [
     'lib/dashboard/fetch-data.ts',
     'app/(dash)/expenses/page.tsx',
     'app/(dash)/treasury/fund/page.tsx',
+    'app/(dash)/analytics-hub/expense/page.tsx',
   ];
   let hit = 0;
   for (const f of files) {
@@ -104,8 +105,28 @@ console.log('\n▪ (V2a) expense gate · ≥3 embed (dashboard + /expenses + /tr
     if (rePermExpense.test(src)) hit++;
   }
   assert(
-    hit >= 3,
-    `(V2a) 3 embed đều có hasPermission(session,'expense') — thực đo ${hit}/3 — đột biến ⓓ (xoá gate ở 1 embed) ĐỎ`,
+    hit >= 4,
+    `(V2a) 4 embed đều có hasPermission(session,'expense') — thực đo ${hit}/4 — đột biến ⓓ (xoá gate ở 1/4 embed) ĐỎ`,
+  );
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// V2a-4 · FIX-1 · analytics-hub/expense · notFound() thay fallback empty
+// ═════════════════════════════════════════════════════════════════════════
+console.log('\n▪ (V2a-4) analytics-hub/expense · notFound() khi payload.w13_expense === null');
+{
+  const ah = readSrc('app/(dash)/analytics-hub/expense/page.tsx');
+  // Regex neo cả `payload.w13_expense === null` VÀ `notFound()` cùng block
+  // (khuôn V2d hidden tab). CẤM fallback `?? {…}`.
+  const NULL_NOTFOUND_BLOCK = /if\s*\(\s*payload\.w13_expense\s*===\s*null\s*\)\s*\{[\s\S]{0,500}?notFound\s*\(\s*\)[\s\S]{0,100}?\}/;
+  assert(
+    NULL_NOTFOUND_BLOCK.test(ah),
+    `(V2a-4) analytics-hub/expense bọc if(payload.w13_expense === null) { … notFound() … } — đột biến ⓝ (khôi phục fallback) ĐỎ`,
+  );
+  // Bổ sung: KHÔNG còn fallback `?? { totalUsd: 0` (D226 opaque, không empty)
+  assert(
+    !/w13_expense\s*\?\?\s*\{[\s\S]{0,80}?totalUsd\s*:\s*0/.test(ah),
+    `(V2a-4b) analytics-hub/expense KHÔNG còn fallback empty ?? { totalUsd: 0, ...}`,
   );
 }
 

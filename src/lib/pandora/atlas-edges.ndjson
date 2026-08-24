@@ -503,6 +503,7 @@
 {"from":"/analytics-hub/expense","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/expense","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/expense","fromType":"page","to":"src/lib/effective-workspace-lookup.ts","toType":"lib","kind":"import"}
+{"from":"/analytics-hub/expense","fromType":"page","to":"src/lib/permissions/server.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/expense","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"/analytics-hub/net-profit","toType":"page","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
