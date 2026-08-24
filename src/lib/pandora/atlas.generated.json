@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-24T21:31:54+07:00",
-  "gitSha": "2e313dc",
+  "generatedAt": "2026-08-25T01:19:27+07:00",
+  "gitSha": "581c5b1",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 282,
-    "edges": 1232,
+    "edges": 1233,
     "gates": 283,
     "unmappedSources": 0,
     "duplicateSymbols": 112,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3200,
+    "totalLoadEdge": 3203,
     "totalLoadGate": 362,
-    "totalLoadTotal": 3562,
+    "totalLoadTotal": 3565,
     "playbookBasenameConflict": 0,
-    "found": 519,
-    "scanned": 519,
+    "found": 521,
+    "scanned": 521,
     "unreadable": 0
   },
   "pages": [
@@ -3107,8 +3107,8 @@
     },
     {
       "path": "src/lib/aos-sheet/writers/ads-cost.ts",
-      "loc": 413,
-      "hash": "7c63bec3"
+      "loc": 423,
+      "hash": "0358f072"
     },
     {
       "path": "src/lib/aos-sheet/writers/commission-a.ts",
@@ -3777,13 +3777,13 @@
     },
     {
       "path": "src/lib/sync-health/alerts.ts",
-      "loc": 71,
-      "hash": "c717223a"
+      "loc": 93,
+      "hash": "7a4de246"
     },
     {
       "path": "src/lib/sync-upsert.ts",
-      "loc": 1330,
-      "hash": "314c6b5e"
+      "loc": 1362,
+      "hash": "fb9f90e9"
     },
     {
       "path": "src/lib/team/leaderboard.ts",
@@ -12450,6 +12450,13 @@
       "fromType": "component",
       "to": "src/components/shell/icons.tsx",
       "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/data-health/DataHealthBanner.tsx",
+      "fromType": "component",
+      "to": "src/lib/sync-health/alerts.ts",
+      "toType": "lib",
       "kind": "import"
     },
     {
@@ -21592,6 +21599,18 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/analytics/statement-period.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/analytics/statement-period.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/analytics/statement-period.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/analytics/statement-period.mjs",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/analytics/whitelist-sort.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/analytics/whitelist-sort.ts",
@@ -23260,7 +23279,7 @@
         "locations": [
           {
             "file": "src/lib/aos-sheet/writers/ads-cost.ts",
-            "line": 65
+            "line": 67
           },
           {
             "file": "src/lib/aos-sheet/writers/commission-a.ts",
@@ -23947,7 +23966,7 @@
         "locations": [
           {
             "file": "src/lib/aos-sheet/writers/ads-cost.ts",
-            "line": 67
+            "line": 69
           },
           {
             "file": "src/lib/aos-sheet/writers/commission-a.ts",
@@ -26593,9 +26612,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3200,
+    "edge": 3203,
     "gate": 362,
-    "total": 3562
+    "total": 3565
   },
   "playbookBasenameConflict": []
 }

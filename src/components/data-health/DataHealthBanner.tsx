@@ -18,12 +18,25 @@
 
 import Link from 'next/link';
 import { Icon } from '@/components/shell/icons';
-import type { SyncAlert } from '@/lib/sync-health/alerts';
+// Chia thành hai `import` (value + type) — atlas scanner phân biệt cạnh
+// runtime với `typeOnly`; mix trong một câu import khiến K14 audit-union
+// gộp một cạnh mà atlas không kể ra. Khai riêng cho cả hai ăn khớp.
+import { TOKEN_ALERT_SOURCES, ENGINE_ALERT_SOURCES } from '@/lib/sync-health/alerts';
+import type { SyncAlert, SyncAlertSource } from '@/lib/sync-health/alerts';
 
 type Props = {
   staleCount: number;
   alerts?: SyncAlert[];
 };
+
+// §HF-ALERT-DROP · V2 (D245 · D203) — chuông rẽ theo NHÓM. Câu chữ CŨ
+// ("cấp lại token") chỉ đúng cho nhóm TOKEN; ném ở engine cảnh báo là
+// vấn đề engine/kênh gửi, KHÔNG liên quan token. Gộp một câu = dán trách
+// nhiệm sai chỗ, đúng bệnh D203 (hai vế, một clause) đã chốt 23/08.
+function sumCount(alerts: SyncAlert[], group: readonly SyncAlertSource[]): number {
+  const set = new Set<SyncAlertSource>(group);
+  return alerts.filter((a) => set.has(a.source) && a.count > 0).reduce((s, a) => s + a.count, 0);
+}
 
 export default function DataHealthBanner({ staleCount, alerts }: Props) {
   const hasStale = Number.isFinite(staleCount) && staleCount > 0;
@@ -34,27 +47,45 @@ export default function DataHealthBanner({ staleCount, alerts }: Props) {
   // 0 delta hành vi ở /analytics-hub/net-profit (DoD #12 + đột biến ⓖ).
   if (!hasAlerts) return <StalePanel staleCount={staleCount} withMargin />;
 
-  const totalAlertCount = (alerts as SyncAlert[])
-    .filter((a) => a.count > 0)
-    .reduce((sum, a) => sum + a.count, 0);
+  const tokenCount  = sumCount(alerts as SyncAlert[], TOKEN_ALERT_SOURCES);
+  const engineCount = sumCount(alerts as SyncAlert[], ENGINE_ALERT_SOURCES);
 
   return (
     <div className="mb-3 flex flex-col gap-2">
-      <div
-        role="status"
-        aria-live="polite"
-        className="flex items-center justify-between gap-3 rounded-lg border border-status-warn-line bg-status-warn-bg px-4 py-2 text-sm"
-      >
-        <div className="flex items-center gap-2 text-status-warn-fg">
-          <Icon name="warning" size={14} />
-          <span>
-            <strong className="text-primary">{totalAlertCount}</strong>{' '}
-            lần sync LPP bị bỏ qua trong 24 giờ — một token LPP đã bị thu hồi
-            hoặc không hợp lệ. Kiểm tra và <strong>cấp lại token</strong> để
-            dữ liệu chảy trở lại.
-          </span>
+      {tokenCount > 0 ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center justify-between gap-3 rounded-lg border border-status-warn-line bg-status-warn-bg px-4 py-2 text-sm"
+        >
+          <div className="flex items-center gap-2 text-status-warn-fg">
+            <Icon name="warning" size={14} />
+            <span>
+              <strong className="text-primary">{tokenCount}</strong>{' '}
+              lần sync LPP bị bỏ qua trong 24 giờ — một token LPP đã bị thu hồi
+              hoặc không hợp lệ. Kiểm tra và <strong>cấp lại token</strong> để
+              dữ liệu chảy trở lại.
+            </span>
+          </div>
         </div>
-      </div>
+      ) : null}
+      {engineCount > 0 ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center justify-between gap-3 rounded-lg border border-status-warn-line bg-status-warn-bg px-4 py-2 text-sm"
+        >
+          <div className="flex items-center gap-2 text-status-warn-fg">
+            <Icon name="warning" size={14} />
+            <span>
+              <strong className="text-primary">{engineCount}</strong>{' '}
+              cảnh báo không tạo được trong 24 giờ — engine cảnh báo đã ném
+              khi đang xử lý. Kiểm <strong>engine cảnh báo</strong> hoặc kênh
+              gửi (Telegram / DB thông báo) rồi sync lại để bổ sung cảnh báo.
+            </span>
+          </div>
+        </div>
+      ) : null}
       {hasStale ? <StalePanel staleCount={staleCount} withMargin={false} /> : null}
     </div>
   );

@@ -1,4 +1,9 @@
 // §HF-SYNC-SILENT · GUARD KHỐI (V4 + V5 + FIX-1 + FIX-2 · D203·D177·D141·D245).
+// §HF-ALERT-DROP · ASSERTION (11)–(14) NỐI VÀO CÙNG FILE (D245 · D203):
+//   Lý do KHÔNG tạo file riêng — cùng miền `sync-health`, cùng nguồn đọc
+//   (`sync-upsert.ts` + `sync-health/alerts.ts` + `DataHealthBanner.tsx`),
+//   dùng chung khuôn `readFileSync`. Tách file = second-copy khuôn không cần
+//   thiết. Đặt ở cuối, các assertion (1)–(10) của khối trước GIỮ NGUYÊN xanh.
 //
 // Đọc SOURCE THẬT (readFileSync). `upsertEnvelope` chạm Prisma ⇒ KHÔNG
 // import; neo cú pháp. Assertion 5 (RULE-0) không dùng `git diff` (guard
@@ -119,7 +124,7 @@ const dashboardSrc = read('src/app/(dash)/dashboard/page.tsx');
   );
 }
 
-// ── (6) SYNC_ALERT_SOURCES · 3 sources · NO 'no-token' ─────────────────
+// ── (6) SYNC_ALERT_SOURCES · 4 sources (§HF-ALERT-DROP +1) · NO 'no-token' ─
 {
   const arrRe = /export\s+const\s+SYNC_ALERT_SOURCES\s*=\s*\[([\s\S]*?)\]\s*as\s+const\s*;/;
   const m = arrRe.exec(alertsSrc);
@@ -128,6 +133,7 @@ const dashboardSrc = read('src/app/(dash)/dashboard/page.tsx');
   assert(/'lpp-opaque-revoked-token'/.test(body), '(6b) contains `lpp-opaque-revoked-token`');
   assert(/'lpp-opaque-invalid-token'/.test(body), '(6c) contains `lpp-opaque-invalid-token`');
   assert(/'lpp-cid-collision-opaque'/.test(body), '(6d) contains `lpp-cid-collision-opaque`');
+  assert(/'alert-engine-throw'/.test(body), '(6e) contains `alert-engine-throw` (§HF-ALERT-DROP)');
   assert(!/'lpp-opaque-no-token'/.test(body), '(6) does NOT contain `lpp-opaque-no-token` (D243 · GLOSSARY §5 · stealth SYSTEM healthy)');
 }
 
@@ -201,4 +207,91 @@ const dashboardSrc = read('src/app/(dash)/dashboard/page.tsx');
     '(10) `evaluateWsRole(FOUNDER)` NẰM TRƯỚC `readSyncAlerts24h()` — gate mới hiệu lực');
 }
 
-console.log(`\n▶ kt/HF-SYNC-SILENT · pass=${pass} fail=${fail}\n`);
+// ── §HF-ALERT-DROP ───────────────────────────────────────────────────────
+// (11) V1 · bộ đếm mới trong upsertEnvelope + tăng trong catch alert-engine
+// (12) V1 · nhánh catch có prisma.syncLog.create + source 'alert-engine-throw'
+//         + errors.push NGUYÊN CHỖ (không thay, chỉ bổ sung)
+// (13) V1 · ô đếm mới có mặt trong return block cuối hàm
+// (14) V2 · banner ánh xạ HAI nhóm thông điệp (D203); nhóm token GIỮ câu cũ
+
+// ── (11) bộ đếm mới `alertEngineErrors` khai trong upsertEnvelope ──────
+{
+  const fnStart = syncSrc.indexOf('export async function upsertEnvelope(');
+  const declRe = /\blet\s+alertEngineErrors\s*=\s*0\s*;/;
+  const declPos = syncSrc.search(declRe);
+  assert(declPos > -1 && declPos > fnStart, '(11a) declares `let alertEngineErrors = 0;` inside upsertEnvelope');
+  // Bump PHẢI nằm TRONG catch của evaluateAccount (không phải chỗ khác).
+  const catchAnchor = 'errors.push(`alert-engine ${cid}';
+  const catchStart = syncSrc.indexOf(catchAnchor);
+  assert(catchStart > -1, '(11b) alert-engine catch anchor present');
+  const catchEnd = syncSrc.indexOf('}).catch(() => {});', catchStart);
+  assert(catchEnd > catchStart, '(11c) alert-engine catch closes with `.catch(() => {});`');
+  const catchSlice = syncSrc.slice(catchStart - 200, catchEnd);
+  assert(/\balertEngineErrors\+\+\s*;/.test(catchSlice),
+    '(11) bump `alertEngineErrors++;` nằm trong nhánh catch của `evaluateAccount`');
+}
+
+// ── (12) V1 · nhánh catch ghi SyncLog + errors.push GIỮ NGUYÊN ─────────
+{
+  // Tìm block catch alert-engine.
+  const anchor = 'errors.push(`alert-engine ${cid}';
+  const start = syncSrc.indexOf(anchor);
+  assert(start > -1, '(12a) alert-engine catch anchor present');
+  const end = syncSrc.indexOf('}).catch(() => {});', start);
+  assert(end > start, '(12b) alert-engine catch closes');
+  const catchBody = syncSrc.slice(start, end + '}).catch(() => {});'.length);
+
+  // (12) SyncLog.create có mặt trong catch, source đúng, có cid biến thật.
+  assert(/prisma\.syncLog\.create\(\s*\{/.test(catchBody),
+    '(12c) catch chứa `prisma.syncLog.create({...})`');
+  assert(/source:\s*'alert-engine-throw'/.test(catchBody),
+    '(12d) SyncLog source là `alert-engine-throw`');
+  assert(/\bcid\b\s*,/.test(catchBody) || /\bcid:\s*cid\b/.test(catchBody),
+    '(12e) SyncLog kèm `cid` (không phải null) — biết CID nào bị ném');
+  assert(/errorMessage:\s*\(err\s+as\s+Error\)\.message/.test(catchBody),
+    '(12f) SyncLog kèm nguyên văn `(err as Error).message` — CẤM nuốt bớt');
+  // (12) errors.push STILL first line — bổ sung, không thay.
+  assert(/errors\.push\(`alert-engine\s*\$\{cid\}:\s*\$\{\(err as Error\)\.message\}`\)/.test(catchBody),
+    '(12) `errors.push(...)` GIỮ NGUYÊN trong catch — kênh HTTP response không bị thay');
+}
+
+// ── (13) V1 · `alertEngineErrors` có trong return block cuối hàm ───────
+{
+  const fnStart = syncSrc.indexOf('export async function upsertEnvelope(');
+  const returnPos = syncSrc.lastIndexOf('return {');
+  assert(returnPos > fnStart, '(13a) last `return {` located after function start');
+  const fnEnd = syncSrc.indexOf('\n}', returnPos);
+  const returnBlock = syncSrc.slice(returnPos, fnEnd);
+  assert(/\balertEngineErrors\b/.test(returnBlock),
+    '(13) return block chứa `alertEngineErrors` — ô đếm chảy ra qua `...result` route (RULE-0)');
+}
+
+// ── (14) V2 · banner ánh xạ HAI nhóm thông điệp riêng (D203) ───────────
+{
+  // Ranh giới nhóm nằm ở alerts.ts — export TOKEN + ENGINE.
+  assert(/export\s+const\s+TOKEN_ALERT_SOURCES\b/.test(alertsSrc),
+    '(14a) alerts.ts export `TOKEN_ALERT_SOURCES`');
+  assert(/export\s+const\s+ENGINE_ALERT_SOURCES\b/.test(alertsSrc),
+    '(14b) alerts.ts export `ENGINE_ALERT_SOURCES`');
+  // Banner tiêu thụ CẢ HAI (D172·D182: khai + tiêu thụ).
+  assert(/TOKEN_ALERT_SOURCES/.test(bannerSrc),
+    '(14c) banner tiêu thụ `TOKEN_ALERT_SOURCES`');
+  assert(/ENGINE_ALERT_SOURCES/.test(bannerSrc),
+    '(14d) banner tiêu thụ `ENGINE_ALERT_SOURCES`');
+  // Nhóm TOKEN GIỮ câu cũ (từ "cấp lại token") — không xoá vô ý.
+  assert(/cấp lại token/.test(bannerSrc),
+    '(14e) nhóm TOKEN giữ nguyên câu "cấp lại token" (không đổi vế cũ)');
+  // Nhóm ENGINE có câu RIÊNG (không dùng "cấp lại token").
+  const engineCue = /engine cảnh báo|Kiểm.*engine/i;
+  assert(engineCue.test(bannerSrc),
+    '(14f) nhóm ENGINE có câu riêng đề cập "engine cảnh báo"');
+  // (14) HAI dòng riêng — banner có 2 nhánh conditional `tokenCount > 0` và
+  // `engineCount > 0`, KHÔNG gộp thành một tổng chung.
+  assert(/tokenCount\s*>\s*0/.test(bannerSrc) && /engineCount\s*>\s*0/.test(bannerSrc),
+    '(14) banner render HAI dòng conditional riêng biệt — nhóm token & nhóm engine không gộp số');
+  // Không xuất hiện lại `totalAlertCount` cũ (khối trước gộp).
+  assert(!/totalAlertCount/.test(bannerSrc),
+    '(14g) `totalAlertCount` (khuôn cũ gộp) đã bị dọn — thay bằng phân nhóm');
+}
+
+console.log(`\n▶ kt/HF-SYNC-SILENT + §HF-ALERT-DROP · pass=${pass} fail=${fail}\n`);

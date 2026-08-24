@@ -5,11 +5,17 @@
 // ở `sync-upsert.ts` (nhánh va chạm CID) + `app/api/lpp/sync/route.ts`
 // (route level, RULE-0 KHÔNG đụng); khối này không thêm cửa ghi nào.
 //
-// Danh sách source ĐÓNG (3 giá trị):
+// Danh sách source ĐÓNG (4 giá trị, §HF-ALERT-DROP +1):
 //   · 'lpp-opaque-revoked-token' — token đã bị thu hồi (route.ts:33)
 //   · 'lpp-opaque-invalid-token' — token sai/giả (route.ts:33)
 //   · 'lpp-cid-collision-opaque' — dòng tổng envelope opaque
-//                                   (sync-upsert.ts, V2 của khối này)
+//                                   (sync-upsert.ts, V2 của §HF-SYNC-SILENT)
+//   · 'alert-engine-throw'        — `evaluateAccount` ném SAU khi item đã
+//                                   được lưu; cảnh báo của kỳ đó KHÔNG
+//                                   được tạo, dấu vết duy nhất trước
+//                                   §HF-ALERT-DROP là một chuỗi trong
+//                                   `errors[]` phiên opaque không đọc.
+//                                   (sync-upsert.ts, V1 của §HF-ALERT-DROP)
 //
 // 🟥 'lpp-opaque-no-token' KHÔNG nằm trong bộ — đó là kênh stealth SYSTEM
 // chạy đúng thiết kế (D243 · GLOSSARY §5). Đưa vào = ARCH §2.4 cảnh báo
@@ -40,10 +46,26 @@ export const SYNC_ALERT_SOURCES = [
   'lpp-opaque-revoked-token',
   'lpp-opaque-invalid-token',
   'lpp-cid-collision-opaque',
+  'alert-engine-throw',
 ] as const;
 
 export type SyncAlertSource = (typeof SYNC_ALERT_SOURCES)[number];
 export type SyncAlert = { source: SyncAlertSource; count: number };
+
+// §HF-ALERT-DROP · phân nhóm chuông theo NGHĨA (D203 · hai vế):
+//   · nhóm TOKEN — vấn đề ở danh tính đường sync; hành động: cấp lại token.
+//   · nhóm ENGINE — engine cảnh báo ném sau khi item đã lưu; hành động:
+//                    kiểm engine cảnh báo / kênh gửi (Telegram/notify/DB).
+// Banner ánh xạ nhóm → thông điệp riêng (V2). Hai nhóm cùng xuất hiện ⇒
+// hai dòng, KHÔNG gộp số (D203 · vế mỗi bên).
+export const TOKEN_ALERT_SOURCES: readonly SyncAlertSource[] = [
+  'lpp-opaque-revoked-token',
+  'lpp-opaque-invalid-token',
+  'lpp-cid-collision-opaque',
+];
+export const ENGINE_ALERT_SOURCES: readonly SyncAlertSource[] = [
+  'alert-engine-throw',
+];
 
 const HOURS_24_MS = 24 * 60 * 60 * 1000;
 const TAKE_CAP = 5000;

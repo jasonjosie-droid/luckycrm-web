@@ -855,6 +855,7 @@
 {"from":"src/components/CommandPalette.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/CurrencyToggle.tsx","fromType":"component","to":"src/lib/currency-mode.tsx","toType":"lib","kind":"import"}
 {"from":"src/components/data-health/DataHealthBanner.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"src/components/data-health/DataHealthBanner.tsx","fromType":"component","to":"src/lib/sync-health/alerts.ts","toType":"lib","kind":"import"}
 {"from":"src/components/data-health/DataHealthBanner.tsx","fromType":"component","to":"src/lib/sync-health/alerts.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/components/ExplainButton.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/LiveIndicator.tsx","fromType":"component","to":"src/components/useEventStream.ts","toType":"component","kind":"import"}

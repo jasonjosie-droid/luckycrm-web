@@ -441,6 +441,11 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
   // Đưa vào `return` cuối hàm ⇒ tự chảy ra ngoài qua `...result` ở route
   // (`/api/lpp/sync/route.ts:50`) mà RULE-0 giữ nguyên 0 delta.
   let skippedByCidCollision = 0;
+  // §HF-ALERT-DROP · V1 (D245) — số lần `evaluateAccount` ném SAU khi item đã
+  // được lưu thành công. Trước khối này catch chỉ đẩy chuỗi vào `errors[]`, mà
+  // phiên opaque không ai đọc HTTP response ⇒ im lặng hoàn toàn. Đếm ở đây,
+  // chảy ra `return` cuối hàm qua `...result` route (RULE-0 · 0 delta).
+  let alertEngineErrors = 0;
   const errors: string[] = [];
 
   for (const item of body.items) {
@@ -1277,7 +1282,30 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
       try {
         await evaluateAccount(account.id, { cid, newCampaignIds });
       } catch (err) {
+        // §HF-ALERT-DROP · V1+V2 (D245) — trước khối này catch CHỈ đẩy chuỗi
+        // vào `errors[]`, mà phiên opaque không đọc HTTP response ⇒ mù tuyệt
+        // đối. Nay ghi thêm MỘT dòng SyncLog per lần ném (KHÁC khuôn V2 của
+        // §HF-SYNC-SILENT: ở đó `cid:null` vì mỗi envelope có nhiều CID va
+        // chạm ⇒ gộp tổng; ở đây engine ném là ca HIẾM và cần biết CID nào)
+        // + tăng bộ đếm cho ô đếm cấp envelope. GIỮ `errors.push` nguyên xi —
+        // đó là kênh HTTP response, không thay thế.
+        // `status: 'ERROR'` — mượn khuôn item-level catch (~:1285), khác dòng
+        // opaque tổng dùng `'skipped'` vì kia là "bỏ CÓ CHỦ Ý", còn ở đây là
+        // "cố gắng nhưng ném". Comment ranh giới D141: engine catch KHÔNG
+        // trong sub-record loop, ném là bất thường ⇒ không phá luật chống
+        // ngập bảng.
+        alertEngineErrors++;
         errors.push(`alert-engine ${cid}: ${(err as Error).message}`);
+        await prisma.syncLog.create({
+          data: {
+            deviceId,
+            cid,
+            source: 'alert-engine-throw',
+            status: 'ERROR',
+            recordsReceived: 0,
+            errorMessage: (err as Error).message,
+          },
+        }).catch(() => {});
       }
     } catch (err) {
       errors.push(`item ${cid}: ${(err as Error).message}`);
@@ -1322,6 +1350,10 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
     // này. Route `/api/lpp/sync` spread `...result` ⇒ tự lộ ở JSON response +
     // caller/bề mặt đọc được mà route giữ 0 delta (RULE-0).
     skippedByCidCollision,
+    // §HF-ALERT-DROP · số lần `evaluateAccount` ném trong envelope này. Cùng
+    // đường lộ (route `...result`, 0 delta). Bề mặt tiêu thụ: chuông sync-health
+    // đọc SyncLog `source='alert-engine-throw'` qua `readSyncAlerts24h` (D245).
+    alertEngineErrors,
     envelopeVersion: body.envelopeVersion || 1,
     gpmProfileBound: !!gpmProfileRef,
     errors,
