@@ -450,6 +450,18 @@ function PanelBody({
   );
 }
 
+// V4 (2026-08-25 · §UI-DATEPICKER) — PresetColumn theo APG radiogroup pattern:
+//   role="radiogroup" + role="radio" + aria-checked TRÊN MỌI mục (không omit
+//   ⇒ mục không chọn = "false", không phải undefined; radio thiếu aria-checked
+//   là radio không hợp lệ với screen reader).
+//   Roving tabindex: 1 tab stop cho toàn nhóm (mặc định = preset đang chọn,
+//   else mục đầu).
+//   Bàn phím MANUAL SELECTION (biến thể APG cho ca "chọn = tác động nặng"):
+//     ArrowDown/Right, ArrowUp/Left, Home, End đổi FOCUS, KHÔNG tự chọn.
+//     Enter/Space mới gọi onPick — chọn preset đổi URL + đóng panel; nếu để
+//     "focus follows selection" thì user không duyệt được danh sách bằng bàn phím.
+//   Đồng bộ với QuickRow: cả hai vùng đọc chung `active` (nguồn duy nhất URL),
+//   nên bấm ở bất kỳ vùng nào cũng đổi cờ ở vùng kia. Không có state riêng.
 function PresetColumn({
   active,
   onPick,
@@ -457,15 +469,66 @@ function PresetColumn({
   active: ReturnType<typeof detectActive>;
   onPick: (p: TimeframePreset) => void;
 }) {
+  const initIdx = (() => {
+    if (active.kind === 'preset') {
+      const idx = PANEL_PRESETS.findIndex((p) => p.key === active.preset);
+      if (idx >= 0) return idx;
+    }
+    return 0;
+  })();
+  const [focusedIdx, setFocusedIdx] = useState<number>(initIdx);
+  const wantFocusRef = useRef(false);
+  const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  useEffect(() => {
+    if (wantFocusRef.current) {
+      buttonRefs.current[focusedIdx]?.focus();
+      wantFocusRef.current = false;
+    }
+  });
+
+  function move(nextIdx: number) {
+    const clamped = Math.max(0, Math.min(PANEL_PRESETS.length - 1, nextIdx));
+    wantFocusRef.current = true;
+    setFocusedIdx(clamped);
+  }
+
+  function onKeyDown(e: React.KeyboardEvent<HTMLButtonElement>, idx: number) {
+    switch (e.key) {
+      case 'ArrowDown':
+      case 'ArrowRight':
+        e.preventDefault(); move(idx + 1); break;
+      case 'ArrowUp':
+      case 'ArrowLeft':
+        e.preventDefault(); move(idx - 1); break;
+      case 'Home':
+        e.preventDefault(); move(0); break;
+      case 'End':
+        e.preventDefault(); move(PANEL_PRESETS.length - 1); break;
+      case 'Enter':
+      case ' ':
+        e.preventDefault(); onPick(PANEL_PRESETS[idx].key); break;
+    }
+  }
+
   return (
-    <nav aria-label="Preset kỳ" className="flex flex-row md:flex-col gap-1 overflow-x-auto md:overflow-visible border-b md:border-b-0 md:border-r border-decorative pb-2 md:pb-0 md:pr-3">
-      {PANEL_PRESETS.map((p) => {
+    <div
+      role="radiogroup"
+      aria-label="Preset kỳ"
+      className="flex flex-row md:flex-col gap-1 overflow-x-auto md:overflow-visible border-b md:border-b-0 md:border-r border-decorative pb-2 md:pb-0 md:pr-3"
+    >
+      {PANEL_PRESETS.map((p, idx) => {
         const on = active.kind === 'preset' && active.preset === p.key;
+        const isFocused = idx === focusedIdx;
         return (
           <button
             key={p.key}
+            ref={(el) => { buttonRefs.current[idx] = el; }}
             type="button"
+            role="radio"
+            aria-checked={on}
+            tabIndex={isFocused ? 0 : -1}
             onClick={() => onPick(p.key)}
+            onKeyDown={(e) => onKeyDown(e, idx)}
             className={
               on
                 ? 'text-left px-3 py-1.5 text-sm rounded-md bg-action-quiet-bg text-link font-semibold whitespace-nowrap'
@@ -476,7 +539,7 @@ function PresetColumn({
           </button>
         );
       })}
-    </nav>
+    </div>
   );
 }
 
