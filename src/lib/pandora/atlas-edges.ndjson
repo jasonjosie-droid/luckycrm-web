@@ -549,8 +549,8 @@
 {"from":"/analytics-hub/total-pay","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/total-pay","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
-{"from":"/analytics-hub","fromType":"page","to":"/dashboard","toType":"page","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"/analytics-hub","fromType":"page","to":"src/components/timeframe/TimeframeControl.tsx","toType":"component","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/analytics/deep-link-schema.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
@@ -602,6 +602,7 @@
 {"from":"/dashboard","fromType":"page","to":"src/components/data-health/DataHealthBanner.tsx","toType":"component","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/components/ExplainButton.tsx","toType":"component","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"/dashboard","fromType":"page","to":"src/components/timeframe/TimeframeControl.tsx","toType":"component","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/lib/currency-mode.tsx","toType":"lib","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/lib/dashboard/fetch-data.ts","toType":"lib","kind":"import"}
@@ -841,9 +842,9 @@
 {"from":"src/components/AutoStats.tsx","fromType":"component","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"src/components/CidCharts.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/CidCharts.tsx","fromType":"component","to":"src/lib/currency-mode.tsx","toType":"lib","kind":"import"}
-{"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"/dashboard","toType":"page","kind":"import"}
 {"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/components/ExplainButton.tsx","toType":"component","kind":"import"}
 {"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/components/timeframe/TimeframeControl.tsx","toType":"component","kind":"import"}
 {"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
@@ -881,6 +882,8 @@
 {"from":"src/components/shell/RailNav.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/shell/RailNav.tsx","fromType":"component","to":"src/components/shell/nav-data.ts","toType":"component","kind":"import","typeOnly":true}
 {"from":"src/components/table/SortableTh.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"src/components/timeframe/TimeframeControl.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"src/components/timeframe/TimeframeControl.tsx","fromType":"component","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/components/treasury/ledger/ExpenseLedger.tsx","fromType":"component","to":"src/components/treasury/ledger/LedgerRowInput.tsx","toType":"component","kind":"import"}
 {"from":"src/components/widgets/Widget.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/widgets/Widget.tsx","fromType":"component","to":"src/lib/format.ts","toType":"lib","kind":"import"}

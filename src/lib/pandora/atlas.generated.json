@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-25T11:14:04+07:00",
-  "gitSha": "f138be5",
+  "generatedAt": "2026-08-25T18:06:36+07:00",
+  "gitSha": "5ba7445",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 282,
-    "edges": 1232,
+    "edges": 1235,
     "gates": 283,
     "unmappedSources": 0,
     "duplicateSymbols": 112,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3200,
+    "totalLoadEdge": 3211,
     "totalLoadGate": 362,
-    "totalLoadTotal": 3562,
+    "totalLoadTotal": 3573,
     "playbookBasenameConflict": 0,
     "found": 523,
     "scanned": 523,
@@ -10297,14 +10297,14 @@
     {
       "from": "/analytics-hub",
       "fromType": "page",
-      "to": "/dashboard",
-      "toType": "page",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
       "kind": "import"
     },
     {
       "from": "/analytics-hub",
       "fromType": "page",
-      "to": "src/components/shell/icons.tsx",
+      "to": "src/components/timeframe/TimeframeControl.tsx",
       "toType": "component",
       "kind": "import"
     },
@@ -10663,6 +10663,13 @@
       "from": "/dashboard",
       "fromType": "page",
       "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/dashboard",
+      "fromType": "page",
+      "to": "src/components/timeframe/TimeframeControl.tsx",
       "toType": "component",
       "kind": "import"
     },
@@ -12355,13 +12362,6 @@
     {
       "from": "src/components/cockpit/OfferCockpitView.tsx",
       "fromType": "component",
-      "to": "/dashboard",
-      "toType": "page",
-      "kind": "import"
-    },
-    {
-      "from": "src/components/cockpit/OfferCockpitView.tsx",
-      "fromType": "component",
       "to": "src/components/ExplainButton.tsx",
       "toType": "component",
       "kind": "import"
@@ -12370,6 +12370,13 @@
       "from": "src/components/cockpit/OfferCockpitView.tsx",
       "fromType": "component",
       "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/cockpit/OfferCockpitView.tsx",
+      "fromType": "component",
+      "to": "src/components/timeframe/TimeframeControl.tsx",
       "toType": "component",
       "kind": "import"
     },
@@ -12637,6 +12644,21 @@
       "to": "src/components/shell/icons.tsx",
       "toType": "component",
       "kind": "import"
+    },
+    {
+      "from": "src/components/timeframe/TimeframeControl.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/timeframe/TimeframeControl.tsx",
+      "fromType": "component",
+      "to": "src/lib/dashboard/timeframe.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
     },
     {
       "from": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -20500,12 +20522,6 @@
       "nodeType": "page"
     },
     {
-      "file": "src/app/(dash)/dashboard/widgets/TimeframeControl.tsx",
-      "rule": "R3_APP_CHILD_FILE",
-      "node": "/dashboard",
-      "nodeType": "page"
-    },
-    {
       "file": "src/app/(dash)/dashboard/widgets/TopProjectsW11.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/dashboard",
@@ -21349,6 +21365,12 @@
       "file": "src/components/table/SortableTh.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/table/SortableTh.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/timeframe/TimeframeControl.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/timeframe/TimeframeControl.tsx",
       "nodeType": "component"
     },
     {
@@ -25127,10 +25149,6 @@
         "count": 5,
         "locations": [
           {
-            "file": "src/app/(dash)/dashboard/widgets/TimeframeControl.tsx",
-            "line": 47
-          },
-          {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
             "line": 41
           },
@@ -25141,6 +25159,10 @@
           {
             "file": "src/app/(dash)/treasury/fund/_components/TopupFormModal.tsx",
             "line": 28
+          },
+          {
+            "file": "src/components/timeframe/TimeframeControl.tsx",
+            "line": 47
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -26617,9 +26639,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3200,
+    "edge": 3211,
     "gate": 362,
-    "total": 3562
+    "total": 3573
   },
   "playbookBasenameConflict": []
 }
