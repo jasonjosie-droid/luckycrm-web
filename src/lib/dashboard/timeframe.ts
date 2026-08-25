@@ -265,7 +265,8 @@ export function resolveTimeframe(tf: TimeframeInput, now: Date = new Date()): Ti
   // Custom object
   if (typeof tf === 'object' && tf !== null && tf.kind === 'custom') {
     const norm = normalizeCustomRange({ from: tf.from, to: tf.to }, now);
-    if (!norm.ok) return resolveTimeframe('30D', now);
+    // §HF-2 · V5 · D241 · mặc định toàn hệ đổi sang 'MTD' (tháng này).
+    if (!norm.ok) return resolveTimeframe('MTD', now);
     const f = parseYmd(norm.from)!;
     const t = parseYmd(norm.to)!;
     const from = vnDate(f.y, f.m, f.day, 0, 0);
@@ -450,13 +451,14 @@ export function parseTimeframeParam(
     }
     if (process.env.NODE_ENV !== 'production') {
       // eslint-disable-next-line no-console
-      console.warn(`[timeframe] custom range invalid (${norm.reason}); falling back to '30D'.`);
+      console.warn(`[timeframe] custom range invalid (${norm.reason}); falling back to 'MTD'.`);
     }
-    return { timeframe: '30D', nowForResolve };
+    // §HF-2 · V5 · D241 · mặc định toàn hệ đổi sang 'MTD' (tháng này).
+    return { timeframe: 'MTD', nowForResolve };
   }
 
-  // 4. Không có gì
-  return { timeframe: '30D', nowForResolve };
+  // 4. Không có gì · §HF-2 V5 · D241 · mặc định = 'MTD' (tháng này).
+  return { timeframe: 'MTD', nowForResolve };
 }
 
 // ─── Cache key ─────────────────────────────────────────────────────────

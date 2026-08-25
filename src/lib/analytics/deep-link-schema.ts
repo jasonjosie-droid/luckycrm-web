@@ -54,7 +54,10 @@ export const SORT_COLS: Record<TabSlug, readonly string[]> = {
   'total-pay':          ['paymentsTotalUsd', 'lastPaymentDate', 'balanceAmount', 'cid'],
   'total-ads':          ['spendTotalUsd', 'avgCpc', 'impressions', 'ctr', 'cid'],
   'expense':            ['amountUsd', 'spendDate', 'category', 'employee'],
-  'top-projects':       ['pnlUsd', 'totalPayUsd', 'adsSpendAccrualUsd', 'commissionUsd', 'commissionAccrualUsd', 'roi1'],
+  // §HF-2 · D227 · D208 · CHỈ dòng 'top-projects' đổi tên (D227 GUARD: rename
+  // KHÔNG được tràn ngoài TopProjectRow — 'total-pay' và 'total-ads' tab khác
+  // vẫn giữ tên lifetime `totalPayUsd`/`spendTotalUsd`).
+  'top-projects':       ['pnlUsd', 'totalPayPeriodUsd', 'netCostPeriodUsd', 'commissionUsd', 'commissionAccrualUsd', 'roi1'],
   'strategy-matrix':    [],
   'cid-risk':           ['balanceUsd', 'balanceNative', 'lastPaymentDate', 'closedAt', 'cid'],
   'employees-tasks':    ['dueAt', 'priority', 'title'],
@@ -159,7 +162,7 @@ export type ParseResult<S extends TabSlug> =
 //   ?tf=<preset|alias|custom>   (?tf thắng ?from/?to khi mâu thuẫn — G6)
 //   ?from=YYYY-MM-DD&?to=YYYY-MM-DD   (custom range, chuẩn hoá 5 bước D6)
 //   ?tfy=YYYY   (chọn năm cho Q1..Q4)
-// Fallback an toàn: URL trống hoặc invalid → '30D'.
+// Fallback an toàn: URL trống hoặc invalid → 'MTD' (§HF-2 · V5 · D241).
 function coerceTimeframe(sp: URLSearchParams): TimeframeInput {
   return parseTimeframeParam(sp).timeframe;
 }

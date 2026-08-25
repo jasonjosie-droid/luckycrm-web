@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-25T01:19:27+07:00",
-  "gitSha": "581c5b1",
+  "generatedAt": "2026-08-25T01:37:03+07:00",
+  "gitSha": "0cfaf59",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 282,
-    "edges": 1233,
+    "edges": 1232,
     "gates": 283,
     "unmappedSources": 0,
     "duplicateSymbols": 112,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3203,
+    "totalLoadEdge": 3200,
     "totalLoadGate": 362,
-    "totalLoadTotal": 3565,
+    "totalLoadTotal": 3562,
     "playbookBasenameConflict": 0,
     "found": 521,
     "scanned": 521,
@@ -103,7 +103,7 @@
     {
       "href": "/analytics-hub/top-projects",
       "file": "src/app/(dash)/analytics-hub/top-projects/page.tsx",
-      "hash": "b6936997"
+      "hash": "2b8e82f8"
     },
     {
       "href": "/analytics-hub/total-ads",
@@ -1101,7 +1101,7 @@
     {
       "path": "/api/dashboard/v1",
       "file": "src/app/api/dashboard/v1/route.ts",
-      "hash": "dc9583f3",
+      "hash": "a81d22e8",
       "methods": [
         "GET"
       ]
@@ -3032,8 +3032,8 @@
     },
     {
       "path": "src/lib/analytics/deep-link-schema.ts",
-      "loc": 305,
-      "hash": "9ca7342c"
+      "loc": 308,
+      "hash": "29ec437e"
     },
     {
       "path": "src/lib/analytics/earned-month.ts",
@@ -3427,8 +3427,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1459,
-      "hash": "a49c241e"
+      "loc": 1585,
+      "hash": "53cc2d48"
     },
     {
       "path": "src/lib/dashboard/query-timeout.ts",
@@ -3442,13 +3442,13 @@
     },
     {
       "path": "src/lib/dashboard/timeframe.ts",
-      "loc": 477,
-      "hash": "5ea7c08e"
+      "loc": 479,
+      "hash": "f289f4b1"
     },
     {
       "path": "src/lib/dashboard/types.ts",
-      "loc": 365,
-      "hash": "17bec0e9"
+      "loc": 380,
+      "hash": "5d3c4a5b"
     },
     {
       "path": "src/lib/db.ts",
@@ -3757,8 +3757,8 @@
     },
     {
       "path": "src/lib/rollup.ts",
-      "loc": 429,
-      "hash": "eb8f8f14"
+      "loc": 432,
+      "hash": "63ce153a"
     },
     {
       "path": "src/lib/search.ts",
@@ -10109,13 +10109,6 @@
       "fromType": "page",
       "to": "/analytics-hub",
       "toType": "page",
-      "kind": "import"
-    },
-    {
-      "from": "/analytics-hub/top-projects",
-      "fromType": "page",
-      "to": "src/components/shell/icons.tsx",
-      "toType": "component",
       "kind": "import"
     },
     {
@@ -18922,16 +18915,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@26"
+        "helper:requireSession@25"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 32
+          "line": 31
         },
         {
           "signal": "page-redirect-gate",
-          "line": 43
+          "line": 42
         }
       ]
     },
@@ -23109,7 +23102,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 968
+            "line": 1093
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23177,7 +23170,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 201
+            "line": 209
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23194,7 +23187,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 144
+            "line": 152
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23211,7 +23204,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 123
+            "line": 131
           },
           {
             "file": "src/lib/permissions/server.ts",
@@ -23549,7 +23542,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 1440
+            "line": 1566
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -24762,7 +24755,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 128
+            "line": 136
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25312,7 +25305,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 140
+            "line": 148
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -26612,9 +26605,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3203,
+    "edge": 3200,
     "gate": 362,
-    "total": 3565
+    "total": 3562
   },
   "playbookBasenameConflict": []
 }

@@ -50,6 +50,14 @@ import {
   DASHBOARD_V1_BROAD_TAG,
   dashboardV1UserTag,
 } from './cache-invalidator';
+// §HF-2 · V1 helper · đọc SAO KÊ theo D232 · D244 · D227 · D228 · D251 · D253.
+import {
+  monthsFullyCovered,
+  sumStatementsByKey,
+  isAccountRunningMonth,
+} from '../analytics/statement-period.mjs';
+// §HF-2 · V6 helper · MỘT nguồn Σ 4 vế netCost (RULE-3).
+import { computeNetCostNative } from '../billing-snapshot/dedupe.mjs';
 import type {
   DashboardV1Payload,
   DashboardRole,
@@ -640,18 +648,58 @@ async function queryMonthlyPL(ctx: Ctx, visibleCids: string[] | null): Promise<M
   });
 }
 
+// §HF-2 (25/08) · Top Projects đọc SAO KÊ (D232/D235) · Total Pay period diff
+// (D227) · nhãn "đang chạy" per hàng (D251/D253) · giữ bất đối xứng khoá
+// ws (D228) · chỉ chạy cho kỳ trùng biên tháng (D244).
+//
+// Ràng buộc kiến trúc (ARCH §7 THỪA KẾ):
+//   - Không đọc DB trong helper thuần — caller (this file) lọc CID bằng
+//     `ctx.accountsFilter` (= visibleAccountsFilter) TRƯỚC khi truyền row
+//     vào `sumStatementsByKey`.
+//   - Cột `commissionUsd`/`commissionUsdAccrual` từ `DailyRollupByOffer`
+//     (trục ngày) vẫn dùng cho commission. Chỉ CỘT CHI PHÍ + TỔNG PAY đổi
+//     sang trục kỳ. Cả hai trục PHỦ CÙNG khoảng lịch vì D244 đã ép kỳ
+//     phải trùng biên tháng — đó là lý do tỷ số roi1 có nghĩa.
+//   - `paymentsTotal` (native) đã `Math.abs` + đã trừ refund tại điểm ghi
+//     (D221 · sync-upsert.ts:228 · statement-history/route.ts:68). Nhân
+//     `convRateUsd` là ra USD; CẤM trừ `paymentsRefunded` lần hai.
+type PayAccount = {
+  id: number;
+  cid: string;
+  affiliateOfferId: number | null;
+  closedAt: Date | null;
+};
+
 async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows: TopProjectRow[] }> {
+  // ── BƯỚC 1 · Cổng kỳ (D244) ─────────────────────────────────────────
+  // Kỳ trôi hoặc custom cắt đôi tháng ⇒ Top Projects KHÔNG hiển thị số.
+  // Hai lớp kiểm: `granularityOf` đã pre-resolve ở ctx, `monthsFullyCovered`
+  // liệt kê tháng phủ trọn (nới vế `to` theo G1 để nhận MTD/YTD).
+  if (ctx.granularity !== 'PERIOD') {
+    return { mode: ctx.tpMode, rows: [] };
+  }
+  const monthsInfo = monthsFullyCovered(
+    { from: ctx.range.fromDate, to: ctx.range.toDate },
+    ctx.range.toDate, // preset PERIOD (MTD/Q hiện tại) đã kẹp `to = hôm nay VN`
+                      // ở resolveTimeframe; PrevMonth/Q đóng thì `to = cuối tháng`.
+                      // Cả hai đều đạt vế G1 với now = range.toDate.
+  );
+  if (!monthsInfo.aligned || monthsInfo.months.length === 0) {
+    return { mode: ctx.tpMode, rows: [] };
+  }
+
+  // ── BƯỚC 2 · Rollup — CHỈ cho hoa hồng ──────────────────────────────
+  // BỎ `costUsd` khỏi select (γ TopProjects khai tử — D207 vế ③ đóng).
+  // `roi` cột không consumer nào đọc — bỏ luôn để select tối thiểu.
   const startYmd = ymdVN(new Date(ctx.range.from));
   const endYmd = ymdVN(new Date(ctx.range.to));
-
   const rollup = await withTimeoutFallback(
     (tx) => tx.dailyRollupByOffer.findMany({
       where: { ...wsFilter(ctx), date: { gte: startYmd, lte: endYmd } },
-      // R vòng SỬA (2026-08-11) · đọc CẢ HAI cột commission:
-      //   commissionUsd        = cash (RECEIVED) — hiển thị cột "Đã về"
-      //   commissionUsdAccrual = accrual — dùng làm tử số roi1/pnlUsd cùng hệ γ (adsSpendAccrual)
       select: {
-        affiliateOfferId: true, costUsd: true, commissionUsd: true, commissionUsdAccrual: true, roi: true,
+        affiliateOfferId: true,
+        commissionUsd: true,        // RECEIVED · cash · hiển thị cột "Đã về"
+        commissionUsdAccrual: true, // ACCRUAL · tử số roi1/pnl
       },
       take: 5000,
     }),
@@ -659,31 +707,23 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
   );
   if (rollup.length === 0) return { mode: ctx.tpMode, rows: [] };
 
+  // Giữ NGUYÊN nguồn offerIds (suy từ rollup) — tập hàng hiển thị KHÔNG đổi.
   const offerIds = Array.from(new Set(rollup.map((r) => r.affiliateOfferId)));
   const offers = await withTimeoutFallback(
     (tx) => tx.affiliateOffer.findMany({
       where: { id: { in: offerIds } },
-      // C3(b) · workspaceId cần cho vòng khớp DETAIL_REF chống gộp chéo tenant
-      // khi SYSTEM viewMode='all' xem xuyên workspace (arcads.ai/don tồn tại
-      // ở nhiều workspace).
+      // D228 · workspaceId cần cho DETAIL_REF (khoá `ws?dom?ref`, chống gộp chéo).
       select: { id: true, landingDomain: true, refCode: true, offerName: true, workspaceId: true },
     }),
     [],
   );
   const offerMap = new Map(offers.map((o) => [o.id, o]));
 
-  // project-cockpit · Phase C bước 11 (2026-08-10). Trước C: dòng
-  //   totalPayUsd = r.<γ ads> (xoá dưới) là XẤP XỈ có chú thích lịch sử
-  //   thuộc L-5 backlog (per-ref pay chưa tách được vì chưa có affiliateOfferId).
-  // Sau A2-2 push prod 10/08 (85/155 CID gán affiliateOfferId), decomposition
-  // đã có thật: cộng paymentsTotalUsd của mọi GoogleAdsAccount trỏ về
-  // affiliateOfferId đó. INV-1 (1 CID = 1 refCode) đảm bảo tuyệt đối không
-  // phân bổ (DATA_CONTRACT §4.2 · Jason chốt 06/08).
-  //
-  // 🟥 Trục thời gian của Total Pay là SNAPSHOT (paymentsTotalUsd cấp CID
-  // là "kỳ mới nhất đã sync"), khác trục ngày của Total Ads (DailyRollupByOffer).
-  // Chấp nhận hem này để không im lặng bằng số bịa; L-5 sẽ mở AccountStatementPeriod
-  // trục kỳ đối chiếu chéo.
+  // ── BƯỚC 3 · Account visible qua ctx.accountsFilter + closedAt ──────
+  // D233 · quy chi phí per-project từ `affiliateOfferId` HIỆN TẠI của CID
+  // (cấm chia tỷ lệ theo thời gian). Select mở rộng: thêm `id`+`cid`
+  // (khoá vào statement query) và `closedAt` (D251/D253 · nhãn "đang chạy").
+  // Cùng luật D211 — có `take` phải có `orderBy` + cảnh báo trần.
   const PAY_ACCOUNTS_TAKE = 5000;
   const payAccounts = await withTimeoutFallback(
     (tx) => tx.googleAdsAccount.findMany({
@@ -691,185 +731,270 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
         ...ctx.accountsFilter,
         affiliateOfferId: { in: offerIds },
       },
-      select: { affiliateOfferId: true, paymentsTotalUsd: true },
+      select: { id: true, cid: true, affiliateOfferId: true, closedAt: true },
+      orderBy: { id: 'asc' }, // D211 · take + orderBy = xác định
       take: PAY_ACCOUNTS_TAKE,
     }),
-    [] as Array<{ affiliateOfferId: number | null; paymentsTotalUsd: unknown }>,
+    [] as PayAccount[],
   );
-  // C3(a) · log cảnh báo khi chạm trần take — đừng thiếu âm thầm. Không throw
-  // để không vỡ trang dashboard, chỉ để oncall thấy trong log.
   if (payAccounts.length === PAY_ACCOUNTS_TAKE) {
     console.warn(
       `[queryTopProjects] payAccounts chạm trần take=${PAY_ACCOUNTS_TAKE} · ` +
       `ws=${ctx.workspaceIds.join(',') || 'ALL'} · offerIds=${offerIds.length} · ` +
-      `số payments thật có thể bị cắt ⇒ totalPayUsd per-ref thấp hơn thực`,
+      `số sao kê thật có thể bị cắt ⇒ netCostPeriodUsd/totalPayPeriodUsd per-ref thấp hơn thực`,
     );
   }
-  const payByOfferId = new Map<number, number>();
-  const payByDomain = new Map<string, number>();
-  for (const a of payAccounts) {
-    if (a.affiliateOfferId == null) continue;
-    const p = num(a.paymentsTotalUsd);
-    payByOfferId.set(a.affiliateOfferId, (payByOfferId.get(a.affiliateOfferId) ?? 0) + p);
-    const o = offerMap.get(a.affiliateOfferId);
-    if (o) {
-      const dom = o.landingDomain || 'unknown';
-      payByDomain.set(dom, (payByDomain.get(dom) ?? 0) + p);
-    }
+  if (payAccounts.length === 0) return { mode: ctx.tpMode, rows: [] };
+
+  // ── BƯỚC 4 · Sao kê AccountStatementPeriod ──────────────────────────
+  // Truy vấn theo (accountId, year, month). Trần cứng có tên + cảnh báo
+  // (D211). Trong prod hiện tại: 61 dòng/61 CID · phần lớn 1 tháng — trần
+  // 20000 dư sức, nhưng khai để cook đúng luật, không cho độ phủ hôm nay.
+  const STATEMENT_ROWS_TAKE = 20000;
+  const visibleAccountIds = payAccounts.map((a) => a.id);
+  const yearMonthPairs = monthsInfo.months;
+  const statementRows = await withTimeoutFallback(
+    (tx) => tx.accountStatementPeriod.findMany({
+      where: {
+        accountId: { in: visibleAccountIds },
+        OR: yearMonthPairs.map((ym) => ({ year: ym.year, month: ym.month })),
+      },
+      select: {
+        accountId: true, cid: true, year: true, month: true,
+        spendTotal: true, otherCost: true, adjustmentTotal: true, feesTotal: true,
+        paymentsTotal: true, convRateUsd: true,
+      },
+      orderBy: [{ accountId: 'asc' }, { year: 'asc' }, { month: 'asc' }],
+      take: STATEMENT_ROWS_TAKE,
+    }),
+    [] as Array<{
+      accountId: number; cid: string; year: number; month: number;
+      spendTotal: unknown; otherCost: unknown; adjustmentTotal: unknown; feesTotal: unknown;
+      paymentsTotal: unknown; convRateUsd: unknown;
+    }>,
+  );
+  if (statementRows.length === STATEMENT_ROWS_TAKE) {
+    console.warn(
+      `[queryTopProjects] statementRows chạm trần take=${STATEMENT_ROWS_TAKE} · ` +
+      `accounts=${visibleAccountIds.length} · months=${yearMonthPairs.length} · ` +
+      `netCostPeriodUsd/totalPayPeriodUsd per-ref có thể thấp hơn thực`,
+    );
   }
 
-  // R vòng SỬA (2026-08-11) · `commAccrual` là tử số CÙNG HỆ với γ (accrual);
-  // `comm` (RECEIVED) đi ra payload để UI hiện cột "Đã về" cạnh cột lãi/ROI.
-  // HF-1 D208 · rename `ads` → `adsSpendAccrualUsd` (mã hoá cả 2 trục:
-  // spend thuần, accrual per-day per-offer). HF-2 khai tử toàn cluster γ.
-  type Agg = { landingDomain: string; refCodes: Set<string>; adsSpendAccrualUsd: number; comm: number; commAccrual: number };
-  const byDomain = new Map<string, Agg>();
-  // C3(b) · byRef row lưu thêm _workspaceId (nội bộ, không nằm trong
-  // TopProjectRow type ra ngoài) để vòng khớp offerMap không gộp chéo
-  // workspace khi SYSTEM viewMode='all'. Key cũng gồm ws để 2 workspace
-  // dùng chung (dom, ref) không gộp thành 1 hàng.
-  // R vòng SỬA · GIỜ `commissionAccrualUsd` NẰM TRONG TopProjectRow — không còn
-  // strip. Chỉ `_workspaceId` còn là field nội bộ cần loại khỏi output.
-  type ByRefRow = TopProjectRow & { _workspaceId: number | null };
-  const byRef = new Map<string, ByRefRow>();
+  // ── BƯỚC 5 · Counter offer-ngoài-rollup (RD-04 · không im lặng) ─────
+  // CID có sao kê trong kỳ mà offer của nó KHÔNG nằm trong `offerIds`
+  // (rollup) ⇒ đếm + cảnh báo. Với luật giữ nguồn offerIds từ rollup,
+  // CID đó không chảy vào hàng nào — phải thấy trong log.
+  const offerIdsSet = new Set(offerIds);
+  const cidsWithStatement = new Set(statementRows.map((s) => s.cid));
+  let offerOutsideRollupCount = 0;
+  for (const a of payAccounts) {
+    if (cidsWithStatement.has(a.cid) && a.affiliateOfferId != null && !offerIdsSet.has(a.affiliateOfferId)) {
+      offerOutsideRollupCount += 1;
+    }
+  }
+  if (offerOutsideRollupCount > 0) {
+    console.warn(
+      `[queryTopProjects] ${offerOutsideRollupCount} CID có sao kê trong kỳ ` +
+      `nhưng offer nằm ngoài tập rollup (không hiển thị) · ` +
+      `ws=${ctx.workspaceIds.join(',') || 'ALL'}`,
+    );
+  }
 
+  // ── BƯỚC 6 · Chuẩn hoá row cho sumStatementsByKey ───────────────────
+  // Ghi chú: BỐN vế native (spend/other/adj/fees) cộng bằng
+  // `computeNetCostNative` — MỘT nguồn (RULE-3) với writer AOS Sheet
+  // (V6) và với `computeUsdFrozen` (dedupe.mjs).
+  type RowInput = {
+    accountId: number; cid: string;
+    landingDomain: string; refCode: string; workspaceId: number | null;
+    netCostNative: number | null; paymentsNative: number | null;
+    convRateUsd: number | null;
+  };
+  const accountToOffer = new Map(payAccounts.map((a) => [a.id, a]));
+  const rowsBase: RowInput[] = [];
+  for (const s of statementRows) {
+    const acc = accountToOffer.get(s.accountId);
+    if (!acc) continue;
+    const offer = acc.affiliateOfferId != null ? offerMap.get(acc.affiliateOfferId) : null;
+    if (!offer) continue; // CID chưa gán offer HOẶC offer ngoài rollup — đã đếm ở bước 5
+    const netCostNative = computeNetCostNative({
+      spendTotal:      s.spendTotal      != null ? Number(s.spendTotal)      : null,
+      otherCost:       s.otherCost       != null ? Number(s.otherCost)       : null,
+      adjustmentTotal: s.adjustmentTotal != null ? Number(s.adjustmentTotal) : null,
+      feesTotal:       s.feesTotal       != null ? Number(s.feesTotal)       : null,
+    });
+    // D221 · paymentsTotal đã abs, đã trừ refund. Nhân rate ra USD.
+    const paymentsNative = s.paymentsTotal != null ? Number(s.paymentsTotal) : null;
+    const convRateUsd = s.convRateUsd != null ? Number(s.convRateUsd) : null;
+    rowsBase.push({
+      accountId: acc.id, cid: acc.cid,
+      landingDomain: offer.landingDomain || 'unknown',
+      refCode: offer.refCode || 'primary',
+      workspaceId: offer.workspaceId,
+      netCostNative, paymentsNative, convRateUsd,
+    });
+  }
+
+  // ── BƯỚC 7 · D251/D253 · nhãn "đang chạy" per CID → hàng ────────────
+  // "Nhiều nhất một tháng" trong kỳ có thể đang chạy: tháng hiện tại VN.
+  // Logic 2 vế (tháng chưa hết + closedAt==null) nằm trong helper thuần
+  // `isAccountRunningMonth` (V1 · testable).
+  const nowVN = ctx.range.toDate;
+  const nowVNFields = (() => {
+    const VN_OFFSET_MS = 7 * 3600 * 1000;
+    const u = new Date(nowVN.getTime() + VN_OFFSET_MS);
+    return { y: u.getUTCFullYear(), m: u.getUTCMonth() + 1 }; // month 1-12
+  })();
+  const candidateRunningMonth = monthsInfo.months.find(
+    (ym) => ym.year === nowVNFields.y && ym.month === nowVNFields.m,
+  ) ?? null;
+  function accountRunningMonth(acc: PayAccount): { year: number; month: number } | null {
+    if (candidateRunningMonth == null) return null;
+    return isAccountRunningMonth(acc, candidateRunningMonth, nowVN) ? candidateRunningMonth : null;
+  }
+
+  // ── BƯỚC 8 · Gom byDomain + byRef (D228) ────────────────────────────
+  // byDomain: key = domain (CỐ Ý không có ws) — gộp xuyên workspace.
+  // byRef:    key = `${wsKey}?${dom}?${ref}` — tách theo workspace (chống
+  //           cross-tenant leak khi SYSTEM viewMode='all').
+  const byDomainNetPay = sumStatementsByKey(
+    rowsBase.map((r) => ({
+      key: r.landingDomain, cid: r.cid,
+      netCostNative: r.netCostNative, paymentsNative: r.paymentsNative,
+      convRateUsd: r.convRateUsd,
+    })),
+  );
+  const byRefNetPay = sumStatementsByKey(
+    rowsBase.map((r) => ({
+      key: `${r.workspaceId ?? 0}?${r.landingDomain}?${r.refCode}`, cid: r.cid,
+      netCostNative: r.netCostNative, paymentsNative: r.paymentsNative,
+      convRateUsd: r.convRateUsd,
+    })),
+  );
+
+  // Commission (giữ nguyên nguồn rollup) — gom PHẢI cùng khoá với ở trên.
+  type CommAgg = { landingDomain: string; refCodes: Set<string>; comm: number; commAccrual: number; workspaceId: number | null };
+  const commByDomain = new Map<string, CommAgg>();
+  const commByRef = new Map<string, CommAgg>();
   for (const r of rollup) {
     const o = offerMap.get(r.affiliateOfferId);
     if (!o) continue;
     const dom = o.landingDomain || 'unknown';
     const ref = o.refCode || 'primary';
-
-    // 🟥 byDomain CỐ Ý gộp xuyên workspace (key = dom, không có ws) — khác
-    // byRef vốn khoá theo (workspaceId, domain, refCode) bên dưới (C3-b). Với
-    // SYSTEM viewMode='all': DETAIL_REF tách hàng theo ws (mỗi ref rõ tenant),
-    // còn AGGREGATE_DOMAIN gộp lên mức domain (bức tranh toàn hệ) — đúng mục
-    // đích từng mode, đừng "đồng bộ hoá" thêm ws vào byDomain.
-    let d = byDomain.get(dom);
-    if (!d) { d = { landingDomain: dom, refCodes: new Set(), adsSpendAccrualUsd: 0, comm: 0, commAccrual: 0 }; byDomain.set(dom, d); }
+    let d = commByDomain.get(dom);
+    if (!d) { d = { landingDomain: dom, refCodes: new Set(), comm: 0, commAccrual: 0, workspaceId: null }; commByDomain.set(dom, d); }
     d.refCodes.add(ref);
-    // HF-1 D208 · γ = DailyRollupByOffer.costUsd (spend thuần, accrual per-day).
-    // GIỮ NGUYÊN CÔNG THỨC — thay công thức là HF-2.
-    d.adsSpendAccrualUsd += num(r.costUsd);
-    d.comm += num(r.commissionUsd);                 // RECEIVED · hiển thị cột "Đã về"
-    d.commAccrual += num(r.commissionUsdAccrual);   // accrual · tử số roi1/pnl (cùng hệ γ)
+    d.comm += num(r.commissionUsd);
+    d.commAccrual += num(r.commissionUsdAccrual);
+    const wsKey = o.workspaceId ?? 0;
+    const refKey = `${wsKey}?${dom}?${ref}`;
+    let x = commByRef.get(refKey);
+    if (!x) { x = { landingDomain: dom, refCodes: new Set([ref]), comm: 0, commAccrual: 0, workspaceId: o.workspaceId }; commByRef.set(refKey, x); }
+    x.comm += num(r.commissionUsd);
+    x.commAccrual += num(r.commissionUsdAccrual);
+  }
 
-    if (ctx.tpMode === 'DETAIL_REF') {
-      // C3(b) · key gồm ws để không gộp chéo tenant (SYSTEM viewMode='all').
-      const wsKey = o.workspaceId ?? 0;
-      const key = `${wsKey}?${dom}?${ref}`;
-      const existing = byRef.get(key);
-      if (existing) {
-        // HF-1 D208 · byRef γ field · grain per-day per-offer (spend accrual).
-        // TopProjectRow field kiểu `number | null` (mask + gate nullable).
-        existing.adsSpendAccrualUsd = (existing.adsSpendAccrualUsd ?? 0) + num(r.costUsd);
-        // commissionUsd/commissionAccrualUsd `number | null` trên TopProjectRow (L-2b/2c)
-        // nhưng giá trị nội bộ ở đây luôn numeric trước khi mask áp dụng ở dưới.
-        existing.commissionUsd = (existing.commissionUsd ?? 0) + num(r.commissionUsd);
-        existing.commissionAccrualUsd = (existing.commissionAccrualUsd ?? 0) + num(r.commissionUsdAccrual);
-      } else {
-        byRef.set(key, {
-          key,
-          landingDomain: dom,
-          refCodes: [ref],
-          refCode: ref,
-          totalPayUsd: 0,
-          adsSpendAccrualUsd: num(r.costUsd),
-          commissionUsd: num(r.commissionUsd),                     // RECEIVED · cash
-          commissionAccrualUsd: num(r.commissionUsdAccrual),       // accrual · gồm dự kiến
-          roi1: 0,
-          pnlUsd: 0,
-          _workspaceId: o.workspaceId,
-        });
-      }
+  // ── BƯỚC 9 · CID visible + running status per key (D251/D253) ───────
+  // Nhóm CID theo cùng khoá bảng trên để đếm `missingCidCount` và tính
+  // `runningMonth` per hàng (còn CID chạy ⇒ hàng chạy).
+  const cidsByDomain = new Map<string, Set<string>>();
+  const runningByDomain = new Map<string, boolean>();
+  const cidsByRef = new Map<string, Set<string>>();
+  const runningByRef = new Map<string, boolean>();
+  for (const a of payAccounts) {
+    const offer = a.affiliateOfferId != null ? offerMap.get(a.affiliateOfferId) : null;
+    if (!offer) continue;
+    const dom = offer.landingDomain || 'unknown';
+    const ref = offer.refCode || 'primary';
+    const wsKey = offer.workspaceId ?? 0;
+    const refKey = `${wsKey}?${dom}?${ref}`;
+    if (!cidsByDomain.has(dom)) cidsByDomain.set(dom, new Set());
+    cidsByDomain.get(dom)!.add(a.cid);
+    if (!cidsByRef.has(refKey)) cidsByRef.set(refKey, new Set());
+    cidsByRef.get(refKey)!.add(a.cid);
+    if (accountRunningMonth(a) != null) {
+      runningByDomain.set(dom, true);
+      runningByRef.set(refKey, true);
     }
   }
 
-  const roi1 = (comm: number, pay: number) => (pay > 0 ? comm / pay : 0);
-
-  if (ctx.tpMode === 'DETAIL_REF') {
-    // 🟥 Phase C bước 11 · pay decomposition per-ref SỐ THẬT (không còn xấp xỉ
-    // = totalAds). refIds trong byRef map ánh xạ qua offerMap → payByOfferId
-    // (đã cộng ở trên). CID chưa gán ref (affiliateOfferId=NULL) rơi vào
-    // "chưa vào dự án nào" — băng đỏ workspace, không chảy vào ref nào.
-    //
-    // 🟥 CANON §5 / money-principles §N6 — CẤM chéo hệ.
-    //   `DailyRollupByOffer` có HAI cột commission (R vòng SỬA 11/08):
-    //     `commissionUsd`        = RECEIVED-only            → hệ TIỀN MẶT
-    //     `commissionUsdAccrual` = RECEIVED+APPROVED+PENDING → hệ DỒN TÍCH
-    //   `paymentsTotalUsd` cấp CID là TIỀN MẶT LUỸ KẾ (SNAPSHOT, không lọc theo ngày).
-    //   `adsSpendAccrualUsd` = `costUsd` từ rollup theo ngày = DỒN TÍCH cùng trục ngày.
-    //
-    //   ⇒ roi1/pnlUsd dùng `commAccrual` (accrual) và mẫu `adsSpendAccrualUsd` (accrual) → CÙNG HỆ.
-    //   ⇒ `commissionUsd` (RECEIVED) đi ra payload để UI hiện cột "Đã về" cạnh 2 cột trên.
-    //   ⇒ `totalPayUsd` bên trái là số HIỂN THỊ tiền mặt luỹ kế (bước 11 Phase C),
-    //      KHÔNG phải mẫu số. ROI tiền mặt (comm RECEIVED / Total Pay theo kỳ)
-    //      cần cursor kỳ CID — luồng L-5, không mở ở đây.
-    const rows = Array.from(byRef.values())
-      .sort((a, b) => (b.adsSpendAccrualUsd ?? 0) - (a.adsSpendAccrualUsd ?? 0))
-      .slice(0, 20)
-      .map<TopProjectRow>((r) => {
-        // G2 (2026-08-11) · `commissionAccrualUsd` giờ NẰM TRONG TopProjectRow —
-        // trả thẳng ra payload để UI có cột "Hoa hồng (gồm dự kiến)". Trước vòng
-        // này bị strip qua `_commissionUsdAccrual` ⇒ W11 hiện Comm=CASH nhưng
-        // ROI/Lãi tính trên ACCRUAL trong nội bộ ⇒ 4 số cùng hàng không cộng được
-        // với nhau (yêu cầu Jason Option C — HAI cột).
-        const commAccrual = r.commissionAccrualUsd ?? 0; // accrual · tử số cùng hệ γ
-        // HF-1 D207 ràng buộc (ⓕ): mẫu số PHẢI là accrual (r.adsSpendAccrualUsd)
-        // — accrual chia accrual, cùng hệ (CANON §5). Đổi mẫu sang luỹ kế
-        // (netCostWorkspaceUsd) là ĐỎ ở đột biến guard.
-        const gammaAds = r.adsSpendAccrualUsd ?? 0;
-        // C3(b) · vòng khớp thêm workspaceId — chống gộp chéo tenant khi SYSTEM
-        // viewMode='all' (arcads.ai/don có ở nhiều workspace). offer.workspaceId
-        // là Int? — so nullable-aware. `_workspaceId` không nằm trong
-        // TopProjectRow, strip qua destructure bên dưới.
-        let payForRef = 0;
-        for (const [id, o] of offerMap) {
-          if (
-            (o.landingDomain ?? 'unknown') === r.landingDomain
-            && (o.refCode ?? 'primary') === r.refCode
-            && o.workspaceId === r._workspaceId
-          ) {
-            payForRef += payByOfferId.get(id) ?? 0;
-          }
-        }
-        // Loại field nội bộ khỏi output — chỉ còn `_workspaceId` (accrual đã ra field công khai).
-        const { _workspaceId: _ws, ...outputRow } = r;
-        void _ws;
-        return {
-          ...outputRow,
-          totalPayUsd: payForRef,                     // TIỀN MẶT LUỸ KẾ · cho hiển thị
-          roi1: roi1(commAccrual, gammaAds),          // DỒN TÍCH · commAccrual/γ cùng hệ (CANON §5)
-          pnlUsd: commAccrual - gammaAds,             // DỒN TÍCH · Accrual P&L (chưa gồm gwFee/opCost — L-5)
-        };
-      });
-    return { mode: 'DETAIL_REF', rows };
+  // Helper build TopProjectRow từ hai bảng (netPay + comm) + counter + running.
+  function buildRow(opts: {
+    key: string;
+    landingDomain: string;
+    refCodes: string[];
+    refCode?: string;
+    netPay: { netCostUsd: number | null; totalPayUsd: number | null; cidCount: number; periodCount: number; missingRate: number; missingNet: number; missingPay: number; missingPeriods: number } | undefined;
+    comm: CommAgg | undefined;
+    visibleCidCount: number;
+    running: boolean;
+  }): TopProjectRow {
+    const netCostPeriodUsd = opts.netPay?.netCostUsd ?? null;
+    const totalPayPeriodUsd = opts.netPay?.totalPayUsd ?? null;
+    const commAccrual = opts.comm?.commAccrual ?? 0;
+    const commRcv = opts.comm?.comm ?? 0;
+    // roi1/pnl null khi netCostPeriodUsd null (cùng luật với vế null của D142 —
+    // mẫu số không có thì không tính, không phải 0).
+    const roi1 = netCostPeriodUsd != null && netCostPeriodUsd > 0 ? commAccrual / netCostPeriodUsd : (netCostPeriodUsd == null ? null : 0);
+    const pnlUsd = netCostPeriodUsd != null ? commAccrual - netCostPeriodUsd : null;
+    const statementCidCount = opts.netPay?.cidCount ?? 0;
+    const statementPeriodCount = opts.netPay?.periodCount ?? 0;
+    const missingCidCount = Math.max(0, opts.visibleCidCount - statementCidCount);
+    const runningMonth = opts.running ? { year: nowVNFields.y, month: nowVNFields.m } : null;
+    return {
+      key: opts.key,
+      landingDomain: opts.landingDomain,
+      refCodes: opts.refCodes,
+      refCode: opts.refCode,
+      totalPayPeriodUsd,
+      netCostPeriodUsd,
+      commissionUsd: commRcv,
+      commissionAccrualUsd: commAccrual,
+      roi1,
+      pnlUsd,
+      statementCidCount, statementPeriodCount, missingCidCount,
+      runningMonth,
+    };
   }
 
-  const rows = Array.from(byDomain.values())
-    .sort((a, b) => b.adsSpendAccrualUsd - a.adsSpendAccrualUsd)
-    .slice(0, 10)
-    .map<TopProjectRow>((d) => {
-      // 🟥 Phase C bước 11 · pay per-domain lấy số thật từ payByDomain
-      // (aggregate của payByOfferId qua offerMap). Trước: pay = γ là placeholder
-      // "until per-domain paymentsTotal join lands" — chính là bug B6 canon §7.
-      const pay = payByDomain.get(d.landingDomain) ?? 0;
-      // 🟥 CANON §5 / §N6 (ĐỐI XỨNG luật DETAIL_REF ở trên — L6 "sửa N chỗ thì
-      // canh N chỗ"): roi1/pnlUsd dùng `d.commAccrual` (dồn tích, cùng hệ mẫu
-      // `d.adsSpendAccrualUsd` accrual). `commissionUsd` output là `d.comm`
-      // (RECEIVED, cash) — cho UI hiển thị cột "Đã về".
-      return {
-        key: d.landingDomain,
-        landingDomain: d.landingDomain,
-        refCodes: Array.from(d.refCodes),
-        totalPayUsd: pay,                       // TIỀN MẶT LUỸ KẾ · hiển thị
-        adsSpendAccrualUsd: d.adsSpendAccrualUsd,
-        commissionUsd: d.comm,                  // RECEIVED · cash
-        commissionAccrualUsd: d.commAccrual,    // ACCRUAL · gồm dự kiến (G2 · 11/08)
-        roi1: roi1(d.commAccrual, d.adsSpendAccrualUsd),       // DỒN TÍCH · commAccrual/γ cùng hệ
-        pnlUsd: d.commAccrual - d.adsSpendAccrualUsd,          // DỒN TÍCH
-      };
-    });
-  return { mode: 'AGGREGATE_DOMAIN', rows };
+  if (ctx.tpMode === 'DETAIL_REF') {
+    const keys = new Set<string>([...byRefNetPay.keys(), ...commByRef.keys()]);
+    const rows: TopProjectRow[] = [];
+    for (const key of keys) {
+      const comm = commByRef.get(key);
+      const netPay = byRefNetPay.get(key);
+      // landingDomain + ref từ comm (nếu có) hoặc từ key parse.
+      let dom = 'unknown', ref = 'primary';
+      if (comm) { dom = comm.landingDomain; ref = comm.refCodes.values().next().value ?? 'primary'; }
+      else { const parts = key.split('?'); dom = parts[1] ?? 'unknown'; ref = parts[2] ?? 'primary'; }
+      const visibleCidCount = cidsByRef.get(key)?.size ?? 0;
+      const running = runningByRef.get(key) === true;
+      rows.push(buildRow({
+        key, landingDomain: dom, refCodes: [ref], refCode: ref,
+        netPay, comm, visibleCidCount, running,
+      }));
+    }
+    // Sort theo field mới `netCostPeriodUsd` (null xuống cuối).
+    rows.sort((a, b) => (b.netCostPeriodUsd ?? -1) - (a.netCostPeriodUsd ?? -1));
+    return { mode: 'DETAIL_REF', rows: rows.slice(0, 20) };
+  }
+
+  const keys = new Set<string>([...byDomainNetPay.keys(), ...commByDomain.keys()]);
+  const rows: TopProjectRow[] = [];
+  for (const key of keys) {
+    const comm = commByDomain.get(key);
+    const netPay = byDomainNetPay.get(key);
+    const refCodes = comm ? Array.from(comm.refCodes) : [];
+    const visibleCidCount = cidsByDomain.get(key)?.size ?? 0;
+    const running = runningByDomain.get(key) === true;
+    rows.push(buildRow({
+      key, landingDomain: key, refCodes,
+      netPay, comm, visibleCidCount, running,
+    }));
+  }
+  rows.sort((a, b) => (b.netCostPeriodUsd ?? -1) - (a.netCostPeriodUsd ?? -1));
+  return { mode: 'AGGREGATE_DOMAIN', rows: rows.slice(0, 10) };
 }
 
 async function queryStrategyMatrix(ctx: Ctx): Promise<StrategyMatrixBlock> {
@@ -1248,20 +1373,21 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
       ...r,
       commissionUsd: null,
       commissionAccrualUsd: null,
-      adsSpendAccrualUsd: null,
+      netCostPeriodUsd: null, // §HF-2 · D208 · rename (γ khai tử)
       roi1: null,
       pnlUsd: null,
     })),
   };
 
-  // TẦNG 2 (γ-gate · HF-1 D207 vế ②) · totalAdsVisible=false ⇒ γ figure + 2
-  // số suy ra từ γ (roi1/pnlUsd) null. Trục orthogonal với mv (có thể chồng
-  // nhau). buildCacheKey đã bump c6→c7 + segment `ta<0/1>` chống rò quyền chéo.
+  // TẦNG 2 (Total Ads gate · HF-1 D207 vế ② · §HF-2 kế thừa) · totalAdsVisible=false
+  // ⇒ netCostPeriodUsd + 2 số suy ra (roi1/pnlUsd) null. Trục orthogonal với
+  // mv. buildCacheKey giữ segment `ta<0/1>` chống rò quyền chéo. Bản chất
+  // gate KHÔNG đổi khi γ → netCost (cùng đại lượng "chi phí" của TopProjects).
   const topProjectsFinal = ctx.totalAdsVisible ? topProjectsMasked : {
     ...topProjectsMasked,
     rows: topProjectsMasked.rows.map((r) => ({
       ...r,
-      adsSpendAccrualUsd: null,
+      netCostPeriodUsd: null, // §HF-2 · D208 · rename (γ khai tử)
       roi1: null,
       pnlUsd: null,
     })),

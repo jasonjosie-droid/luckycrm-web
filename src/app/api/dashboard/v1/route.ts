@@ -37,7 +37,7 @@ export async function GET(req: Request) {
   const tpRaw = url.searchParams.get('tp_mode') || 'agg';
   // B0.1 (2026-08-07 · timeframe v2) — parseTimeframeParam hiểu ?tf/?from/?to/?tfy,
   // trả TimeframeInput (preset hoặc custom object). fetchDashboardData nới
-  // signature nhận cả 2 (Ctx.timeframe: TimeframeInput). Fallback '30D' khi trống.
+  // signature nhận cả 2 (Ctx.timeframe: TimeframeInput). Fallback 'MTD' khi trống (§HF-2 · V5).
   const { timeframe } = parseTimeframeParam(url.searchParams);
   const tpMode: TopProjectsMode = tpRaw === 'detail' ? 'DETAIL_REF' : 'AGGREGATE_DOMAIN';
   // Phase D (2026-08-07) — cờ so-sánh kỳ trước. CHỈ '1' → true; mọi giá trị

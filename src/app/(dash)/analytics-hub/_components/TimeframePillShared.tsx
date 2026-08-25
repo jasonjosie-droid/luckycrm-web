@@ -17,8 +17,8 @@ import { parseTimeframeParam } from '@/lib/dashboard/timeframe';
 export default function TimeframePillShared({ defaultActive }: { defaultActive: TimeframeInput }) {
   const search = useSearchParams();
   const parsed = parseTimeframeParam(search);
-  // Nếu URL không đưa ra kết quả rõ (parseTimeframeParam mặc định '30D' khi
-  // trống), dùng defaultActive prop của layout để tab đầu tiên không nhảy.
+  // Nếu URL không đưa ra kết quả rõ (parseTimeframeParam mặc định 'MTD' khi
+  // trống · §HF-2 · V5 · D241), dùng defaultActive prop của layout để tab đầu tiên không nhảy.
   const hasHint = search.get('tf') || search.get('from') || search.get('to');
   const active: TimeframeInput = hasHint ? parsed.timeframe : defaultActive;
   // FIX-D (2026-08-07) · analytics-hub + strategy-matrix chưa nối 8 call site

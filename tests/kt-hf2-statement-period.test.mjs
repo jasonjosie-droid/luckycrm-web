@@ -8,11 +8,12 @@
 // inline (LUẬT MẸ · feedback_second_copy_always_drifts). `now` TIÊM VÀO
 // từng ca test, cấm phụ thuộc ngày chạy máy (test xanh hôm nay đỏ mùng 1).
 
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { resolve, join } from 'node:path';
 import {
   monthsFullyCovered,
   sumStatementsByKey,
+  isAccountRunningMonth,
 } from '../src/lib/analytics/statement-period.mjs';
 
 let pass = 0, fail = 0;
@@ -294,6 +295,284 @@ console.log('\n▪ (self-guard) statement-period.mjs KHÔNG có Date.now() / new
 }
 
 // ═════════════════════════════════════════════════════════════════════════
+// §D2 · BỔ SUNG 2(a) · monthsFullyCovered ném TypeError khi range/now dị dạng
+// (D242 · phân biệt "kỳ trôi hợp lệ" (im lặng) với "lỗi lập trình" (kêu))
+// ═════════════════════════════════════════════════════════════════════════
+
+console.log('\n▪ (defensive) monthsFullyCovered ném TypeError khi tham số dị dạng · KHÔNG ném khi kỳ trôi hợp lệ');
+{
+  const now = vnDate(2026, 7, 25);
+  const validFrom = vnDate(2026, 7, 1);
+  const validTo = endOfDayVN(vnDate(2026, 7, 31));
+
+  // Kỳ trôi hợp lệ ⇒ KHÔNG ném, trả aligned=false
+  try {
+    const r = monthsFullyCovered({ from: vnDate(2026, 6, 15), to: validTo }, now);
+    if (r.aligned === false) ok('kỳ trôi hợp lệ ⇒ aligned=false (không ném)');
+    else bad('kỳ trôi hợp lệ ⇒ đáng lẽ aligned=false');
+  } catch (e) { bad(`kỳ trôi hợp lệ KHÔNG được ném · ném: ${e.message}`); }
+
+  // Dị dạng: range=null ⇒ ném TypeError
+  try { monthsFullyCovered(null, now); bad('range=null đáng lẽ NÉM'); }
+  catch (e) { if (e instanceof TypeError) ok('range=null ⇒ TypeError'); else bad(`range=null · ném sai: ${e}`); }
+
+  // range.from không phải Date ⇒ ném
+  try { monthsFullyCovered({ from: '2026-08-01', to: validTo }, now); bad('from=string đáng lẽ NÉM'); }
+  catch (e) { if (e instanceof TypeError) ok('from=string ⇒ TypeError'); else bad(`from=string · ném sai: ${e}`); }
+
+  // now không phải Date ⇒ ném (không được default sang Date.now())
+  try { monthsFullyCovered({ from: validFrom, to: validTo }, undefined); bad('now=undefined đáng lẽ NÉM'); }
+  catch (e) { if (e instanceof TypeError) ok('now=undefined ⇒ TypeError (cấm default)'); else bad(`now=undefined · ném sai: ${e}`); }
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// §E · V7(B) · isAccountRunningMonth (D251 · D253) · assertion 16-19
+// ═════════════════════════════════════════════════════════════════════════
+
+console.log('\n▪ V7(B) · D251/D253 · isAccountRunningMonth · 4 tổ hợp lịch × closedAt');
+
+// (16) tháng chưa hết + CID closedAt=null ⇒ running=true
+{
+  const now = vnDate(2026, 7, 15); // 15/08/2026 VN (tháng 8 chưa hết)
+  const acc = { closedAt: null };
+  const candidate = { year: 2026, month: 8 };
+  const r = isAccountRunningMonth(acc, candidate, now);
+  eq(r, true, '(16) tháng chưa hết + closedAt=null ⇒ running=true');
+}
+
+// (17) tháng chưa hết + CID closedAt đã set giữa tháng ⇒ running=false
+{
+  const now = vnDate(2026, 7, 15);
+  const acc = { closedAt: vnDate(2026, 7, 10) }; // chốt giữa tháng
+  const candidate = { year: 2026, month: 8 };
+  const r = isAccountRunningMonth(acc, candidate, now);
+  eq(r, false, '(17) tháng chưa hết + closedAt đã set ⇒ running=false');
+}
+
+// (18) tháng ĐÃ hết + CID closedAt=null ⇒ running=false
+{
+  const now = vnDate(2026, 7, 15); // 15/08 · tháng 8 chưa hết
+  const acc = { closedAt: null };
+  const candidate = { year: 2026, month: 7 }; // tháng 7 đã hết
+  const r = isAccountRunningMonth(acc, candidate, now);
+  eq(r, false, '(18) tháng ĐÃ hết + closedAt=null ⇒ running=false (candidate != tháng hiện tại)');
+}
+
+// (19) Hàng gộp 3 CID, 2 đã chốt 1 chưa ⇒ hàng chạy (còn 1 CID running)
+{
+  const now = vnDate(2026, 7, 15);
+  const candidate = { year: 2026, month: 8 };
+  const accounts = [
+    { closedAt: vnDate(2026, 7, 5) },   // chốt
+    { closedAt: vnDate(2026, 6, 20) },  // chốt
+    { closedAt: null },                 // chưa
+  ];
+  const rowRunning = accounts.some((a) => isAccountRunningMonth(a, candidate, now));
+  eq(rowRunning, true, '(19) hàng gộp: 2 chốt + 1 chưa ⇒ hàng CHẠY (còn ít nhất 1 CID running)');
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// §F · V7(B) · Guard nguồn — assertion 8-11 + 13-15 + 20 + 21
+// ═════════════════════════════════════════════════════════════════════════
+
+const dashFetchPath = resolve(process.cwd(), 'src/lib/dashboard/fetch-data.ts');
+const dashFetchSrc = readFileSync(dashFetchPath, 'utf8');
+const queryTopProjectsBlock = (dashFetchSrc.match(/async function queryTopProjects[\s\S]+?^}\s*$/m) ?? [''])[0];
+
+// (8) grep adsSpendAccrual trong src/ = 0 (trừ atlas.generated.json + comment)
+console.log('\n▪ (8) grep `adsSpendAccrualUsd` trong src/ = 0 (γ khai tử · D207 vế ③ đóng)');
+{
+  // Walk src/, đếm hit `adsSpendAccrualUsd` KHÔNG trong atlas + KHÔNG trong comment.
+  function walk(dir, results = []) {
+    
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, e.name);
+      if (e.isDirectory()) {
+        if (['node_modules', '.next', 'dist', 'build'].includes(e.name)) continue;
+        walk(full, results);
+      } else if (/\.(tsx?|jsx?|mjs|mts)$/.test(e.name)) {
+        const src = readFileSync(full, 'utf8');
+        // Strip line + block comments
+        const stripped = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+        if (/\badsSpendAccrualUsd\b/.test(stripped)) {
+          results.push(full);
+        }
+      }
+    }
+    return results;
+  }
+  const hits = walk(resolve(process.cwd(), 'src'));
+  eq(hits.length, 0, `(8) 0 file source có \`adsSpendAccrualUsd\` (thấy: ${hits.length})`);
+}
+
+// (9) grep nhãn "Ads (accrual kỳ)" trong src/ = 0
+console.log('\n▪ (9) grep nhãn "Ads (accrual kỳ)" trong src/ = 0');
+{
+  function walkNoComments(dir, needle, results = []) {
+    
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, e.name);
+      if (e.isDirectory()) {
+        if (['node_modules', '.next', 'dist', 'build'].includes(e.name)) continue;
+        walkNoComments(full, needle, results);
+      } else if (/\.(tsx?|jsx?|mjs|mts)$/.test(e.name)) {
+        const src = readFileSync(full, 'utf8');
+        const stripped = src
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .replace(/^\s*\/\/.*$/gm, '')
+          .replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+        if (stripped.includes(needle)) results.push(full);
+      }
+    }
+    return results;
+  }
+  const hits = walkNoComments(resolve(process.cwd(), 'src'), 'Ads (accrual kỳ)');
+  eq(hits.length, 0, `(9) 0 file có nhãn "Ads (accrual kỳ)" (thấy: ${hits.length})`);
+}
+
+// (10) queryTopProjects 0 lần đọc BillingSnapshot
+console.log('\n▪ (10) queryTopProjects 0 lần đọc BillingSnapshot (D232 · nguồn = statement)');
+{
+  if (/billingSnapshot/i.test(queryTopProjectsBlock)) {
+    bad('(10) queryTopProjects còn đọc BillingSnapshot');
+  } else {
+    ok('(10) queryTopProjects 0 lần đọc BillingSnapshot');
+  }
+}
+
+// (11) truy vấn statement có orderBy + take + cảnh báo trần
+console.log('\n▪ (11) truy vấn statement có `orderBy` + `take` + cảnh báo chạm trần (D211)');
+{
+  assert(/accountStatementPeriod\.findMany/.test(queryTopProjectsBlock),
+    '(11a) có truy vấn accountStatementPeriod.findMany');
+  assert(/STATEMENT_ROWS_TAKE|take:\s*20000/.test(queryTopProjectsBlock),
+    '(11b) truy vấn statement có `take` bằng hằng có tên');
+  // Neo chặt: orderBy phải là array bắt đầu với { accountId: ... }
+  assert(/orderBy:\s*\[\s*\{\s*accountId\s*:/.test(queryTopProjectsBlock),
+    '(11c) truy vấn statement có `orderBy: [{ accountId: ... }, ...]`');
+  assert(/statementRows\.length\s*===\s*STATEMENT_ROWS_TAKE[\s\S]{0,200}console\.warn/.test(queryTopProjectsBlock),
+    '(11d) có console.warn khi statementRows chạm trần');
+}
+function assert(cond, msg) { if (cond) ok(msg); else bad(msg); }
+
+// (13) 4 điểm mặc định kỳ đổi (không còn '30D' ở 4 điểm hành vi thực)
+console.log('\n▪ (13) mặc định kỳ = MTD ở 4 điểm hành vi (D241 · V5)');
+{
+  const tf = readFileSync(resolve(process.cwd(), 'src/lib/dashboard/timeframe.ts'), 'utf8');
+  const layout = readFileSync(resolve(process.cwd(), 'src/app/(dash)/analytics-hub/layout.tsx'), 'utf8');
+  // Chỉ neo 4 điểm CỤ THỂ — grep repo sẽ dương giả vì '30D' vẫn hợp lệ ở PRESETS_V2.
+  // timeframe.ts:268 (resolveTimeframe fallback custom)
+  assert(/if\s*\(\s*!norm\.ok\s*\)\s*return\s+resolveTimeframe\(\s*['"]MTD['"]/.test(tf),
+    '(13a) timeframe.ts custom-invalid fallback → MTD');
+  // timeframe.ts:455 (parseTimeframeParam custom-invalid)
+  assert(/falling back to 'MTD'[\s\S]{0,120}timeframe:\s*['"]MTD['"]/.test(tf),
+    '(13b) timeframe.ts parseTimeframeParam custom-invalid fallback → MTD');
+  // timeframe.ts:459 (URL trống)
+  assert(/Không có gì[\s\S]{0,120}timeframe:\s*['"]MTD['"]/.test(tf),
+    '(13c) timeframe.ts URL trống fallback → MTD');
+  // layout.tsx:42 (defaultTf)
+  assert(/const\s+defaultTf\s*:\s*Timeframe\s*=\s*['"]MTD['"]/.test(layout),
+    '(13d) analytics-hub/layout.tsx defaultTf = MTD');
+}
+
+// (14) grep `totalPayPeriodUsd` trong cockpit/team/four-tile/total-pay = 0
+// (D227 GUARD · rename KHÔNG được tràn ngoài TopProjectRow)
+console.log('\n▪ (14) totalPayPeriodUsd 0 hit ngoài TopProjectRow (D227 GUARD)');
+{
+  const forbidden = [
+    'src/lib/cockpit',
+    'src/lib/team',
+    'src/lib/analytics/four-tile.ts',
+    'src/app/(dash)/analytics-hub/total-pay',
+  ];
+  function walkGrep(target, needle) {
+    
+    const st = statSync(target);
+    if (st.isFile()) {
+      const src = readFileSync(target, 'utf8');
+      return src.includes(needle) ? [target] : [];
+    }
+    const results = [];
+    for (const e of readdirSync(target, { withFileTypes: true })) {
+      const full = join(target, e.name);
+      if (e.isDirectory()) results.push(...walkGrep(full, needle));
+      else if (/\.(tsx?|jsx?|mjs|mts)$/.test(e.name) && readFileSync(full, 'utf8').includes(needle)) {
+        results.push(full);
+      }
+    }
+    return results;
+  }
+  const hits = forbidden.flatMap((t) => walkGrep(resolve(process.cwd(), t), 'totalPayPeriodUsd'));
+  eq(hits.length, 0, `(14) 0 hit \`totalPayPeriodUsd\` ngoài TopProjectRow (thấy: ${hits.join(',')})`);
+}
+
+// (15) grep -c totalPayUsd fetch-data.ts ngoài queryTopProjects = 17
+// (D227 · giữ nguyên lifetime ngoài — CẤM tràn rename ra ngoài TopProjectRow)
+console.log('\n▪ (15) totalPayUsd đếm-dòng NGOÀI queryTopProjects = 17 (D227 GUARD)');
+{
+  // Đo DÒNG khớp (grep -c), KHÔNG đếm hit — MASTER FIX-1 dùng awk đếm dòng.
+  const lines = dashFetchSrc.split('\n');
+  // Xác định range queryTopProjects hiện tại.
+  const startIdx = lines.findIndex((l) => /async function queryTopProjects/.test(l));
+  let endIdx = startIdx;
+  if (startIdx >= 0) {
+    // Cân bằng `{}` từ dòng chứa `{` mở đầu thân hàm.
+    let bDepth = 0;
+    for (let i = startIdx; i < lines.length; i++) {
+      const l = lines[i];
+      for (const ch of l) { if (ch === '{') bDepth++; else if (ch === '}') bDepth--; }
+      if (bDepth === 0 && i > startIdx) { endIdx = i; break; }
+    }
+  }
+  const outsideLines = lines.filter((_, i) => i < startIdx || i > endIdx);
+  const outsideMatchLines = outsideLines.filter((l) => /\btotalPayUsd\b/.test(l));
+  eq(outsideMatchLines.length, 17,
+    `(15) totalPayUsd dòng NGOÀI queryTopProjects = 17 (thấy: ${outsideMatchLines.length}) · đụng vào là số này đổi`);
+}
+
+// (20) 0 lần đọc AccountStatementPeriod.closedAt trong đường tính Top Projects
+console.log('\n▪ (20) 0 lần đọc closedAt trên bảng SAO KÊ trong đường tính Top Projects (D253)');
+{
+  // Chỉ neo trong `select:` block của lời gọi `prisma.accountStatementPeriod.findMany`
+  // (cột không có writer ⇒ mọi hàng vĩnh viễn "đang chạy"). Comment mô tả cột
+  // hợp lệ, chỉ code đọc mới cấm.
+  function stripAll(src) {
+    return src
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/^\s*\/\/.*$/gm, '')
+      .replace(/([^:'"])\/\/.*$/gm, '$1'); // inline comments (không sau `:` hoặc quote)
+  }
+  function hasClosedAtInStatementSelect(src) {
+    const stripped = stripAll(src);
+    // Tìm mọi `accountStatementPeriod.findMany({...})` (không cross-line quá xa)
+    const re = /accountStatementPeriod\.findMany\s*\(\s*\{[\s\S]*?select\s*:\s*\{([\s\S]*?)\}/g;
+    let m;
+    while ((m = re.exec(stripped)) !== null) {
+      if (/\bclosedAt\s*:\s*true\b/.test(m[1])) return true;
+    }
+    return false;
+  }
+  const helperSrc = readFileSync(resolve(process.cwd(), 'src/lib/analytics/statement-period.mjs'), 'utf8');
+  if (hasClosedAtInStatementSelect(queryTopProjectsBlock))
+    bad('(20a) queryTopProjects select có closedAt trên statement (cột không writer)');
+  else ok('(20a) queryTopProjects 0 lần select closedAt trên statement');
+  if (hasClosedAtInStatementSelect(helperSrc))
+    bad('(20b) statement-period.mjs select có closedAt trên statement');
+  else ok('(20b) statement-period.mjs 0 lần select closedAt trên statement (helper thuần · không chạm DB)');
+}
+
+// (21) closedAt lấy từ payAccounts đã có, 0 truy vấn mới (D251 BỔ SUNG DoD 21)
+console.log('\n▪ (21) closedAt lấy từ payAccounts, 0 truy vấn mới');
+{
+  // payAccounts select có closedAt
+  assert(/payAccounts[\s\S]{0,200}select:\s*\{[^}]*closedAt/.test(queryTopProjectsBlock),
+    '(21a) payAccounts select có closedAt (không thêm truy vấn thứ hai)');
+  // Không có findMany khác cho GoogleAdsAccount trong queryTopProjects
+  const gaFindMany = (queryTopProjectsBlock.match(/googleAdsAccount\.findMany/g) ?? []).length;
+  eq(gaFindMany, 1, `(21b) queryTopProjects có duy nhất 1 lời gọi googleAdsAccount.findMany (thấy: ${gaFindMany})`);
+}
+
+// ═════════════════════════════════════════════════════════════════════════
 // §E · Đột biến RAW — D177 · đảo lần lượt phải làm ĐỎ assertion đúng
 // ═════════════════════════════════════════════════════════════════════════
 //
@@ -309,6 +588,34 @@ console.log('\n▪ (self-guard) statement-period.mjs KHÔNG có Date.now() / new
 //
 // ⓕ writers/ads-cost.ts — đảo về biểu thức cộng 4 vế
 //   ⇒ (12) ĐỎ.
+//
+// ⓐ PHA 2 · fetch-data.ts queryTopProjects — thêm 1 ref `adsSpendAccrualUsd`:
+//     void ({ adsSpendAccrualUsd: 0 });
+//   ⇒ (8) ĐỎ (γ khai tử · D207 vế ③ đóng).
+//
+// ⓔ PHA 2 · fetch-data.ts queryTopProjects — bỏ orderBy statement query:
+//     // orderBy: [{ accountId: 'asc' }, { year: 'asc' }, { month: 'asc' }],
+//   ⇒ (11c) ĐỎ (D211 · take + orderBy = xác định).
+//
+// ⓗ PHA 2 · fetch-data.ts — thêm 1 dòng ref `totalPayUsd` NGOÀI queryTopProjects:
+//     void ({ totalPayUsd: 0 });
+//   ⇒ (15) ĐỎ (số dòng 17 → 18/19 · D227 GUARD chống tràn rename).
+//
+// ⓘ PHA 2 · cockpit/types.ts — đổi `totalPayUsd` sang `totalPayPeriodUsd`:
+//     // totalPayPeriodUsd: number; (thay totalPayUsd)
+//   ⇒ (14) ĐỎ (D227 GUARD · rename KHÔNG được tràn ngoài TopProjectRow).
+//
+// ⓜ PHA 2 · statement-period.mjs::isAccountRunningMonth — bỏ vế (a) lịch:
+//     return account.closedAt == null;
+//   ⇒ (18) ĐỎ (D251/D253 · phải kiểm CẢ HAI vế).
+//
+// ⓝ PHA 2 · statement-period.mjs::isAccountRunningMonth — bỏ vế (b) closedAt:
+//     // if (account.closedAt != null) return false;
+//   ⇒ (17) ĐỎ (D251/D253 · phải kiểm CẢ HAI vế).
+//
+// ⓞ PHA 2 · test §E ca (19) — dùng "đa số CID đã chốt ⇒ chốt":
+//     const rowRunning = numRunning > accounts.length / 2;
+//   ⇒ (19) ĐỎ (D251 · còn 1 CID chạy ⇒ hàng CHẠY, không phải đa số quyết).
 //
 // ⓙ FIX-A · statement-period.mjs — trả về đòi `t.day === lastDayOfT` (bỏ
 //    vế HOẶC hôm nay):

@@ -188,24 +188,39 @@ export type TopProjectRow = {
   landingDomain: string;
   refCodes: string[];
   refCode?: string;
-  totalPayUsd: number;
-  // D208 · HF-1 (23/08) · γ · spend accrual per-day per-offer (DailyRollupByOffer.costUsd).
-  // Nhãn UI TẠM "Ads (accrual kỳ) ⚠" + tooltip trỏ HF-2 (D207 vế ② điều
-  // kiện (a)). γ figure gate `hasPermission('totalAds')` ở server (điều kiện
-  // (b)) — khi user không có quyền, field null. HF-2 khai tử toàn cluster γ
-  // (thay bằng netCost accrual per-domain).
-  adsSpendAccrualUsd: number | null;
+  // §HF-2 · D227 · D208 · đổi grain: hàng này chở CỘT KỲ (period diff) chứ
+  // không phải luỹ kế cả đời. Đổi TÊN để không hai đại lượng tranh một tên
+  // (D208 lớp bệnh). null khi kỳ có sao kê thiếu vế pay hoặc rate.
+  totalPayPeriodUsd: number | null;
+  // §HF-2 · D232 · D235 · nguồn = AccountStatementPeriod.
+  // netCost(kỳ) = spendTotal + otherCost + adjustmentTotal + feesTotal (native)
+  //   × convRateUsd đóng băng. null khi thiếu sao kê hoặc thiếu rate (D142).
+  // Cluster γ (spend accrual per-day per-offer từ DailyRollupByOffer.costUsd)
+  // đã KHAI TỬ ở §HF-2 (D207 vế ③ đóng). Gate `hasPermission('totalAds')`
+  // giữ nguyên ở server.
+  netCostPeriodUsd: number | null;
+  // §HF-2 · V3 · truy ngược được (D244 GUARD "cơ chế đo đạc phải chuẩn").
+  // Mỗi hàng phải chỉ ra được nó gồm bao nhiêu kỳ của bao nhiêu CID, và
+  // có bao nhiêu CID thiếu sao kê.
+  statementCidCount: number;      // số CID duy nhất góp vào hàng
+  statementPeriodCount: number;   // số dòng (cid,year,month) đã cộng
+  missingCidCount: number;        // số CID visible mà THIẾU sao kê trong kỳ
+  // §HF-2 · D251/D253 · nhãn "đang chạy". null = hàng đã chốt (tháng qua
+  // hết HOẶC mọi CID đều closedAt != null). Có giá trị = tháng đang chạy
+  // của hàng (còn ít nhất 1 CID với closedAt=null và tháng đó chưa hết).
+  runningMonth: { year: number; month: number } | null;
   // 🟥 CANON §5 · HAI cột hoa hồng — hệ TIỀN MẶT vs hệ DỒN TÍCH (R vòng SỬA 11/08).
   //   commissionUsd        = RECEIVED-only            → CASH (đã về ví). UI cột "Đã về".
   //   commissionAccrualUsd = RECEIVED+APPROVED+PENDING → ACCRUAL (gồm dự kiến).
-  //     ROI-1 và Lãi/Lỗ TÍNH TRÊN CỘT ACCRUAL này (cùng hệ mẫu γ adsSpendAccrual theo ngày).
+  //     ROI-1 và Lãi/Lỗ TÍNH TRÊN CỘT ACCRUAL này (§HF-2 · cùng hệ mẫu netCostPeriodUsd
+  //     — cùng trục kỳ D244 · không còn chéo hệ như γ per-ngày cũ).
   //     Xem fetch-data.ts queryTopProjects — cả 2 nhánh DETAIL_REF + AGGREGATE_DOMAIN.
   // Nghiệp vụ: Jason nhập hoa hồng PENDING trong tháng để theo dõi campaign/dự án/ref
   // (khớp N4 hai cột lãi 05/08). Gộp 1 cột là mất khả năng đó.
   //
   // L-2b + L-2c · commissionUsd + commissionAccrualUsd + roi1 + pnlUsd nullable.
-  // L-2c closed the residual leak: STAFF sees totalPayUsd, so
-  //   commission = pnlUsd + totalPayUsd = roi1 × totalPayUsd
+  // L-2c closed the residual leak: STAFF sees totalPayPeriodUsd, so
+  //   commission = pnlUsd + totalPayPeriodUsd = roi1 × totalPayPeriodUsd
   // — the derivable pair had to be masked too. commissionAccrualUsd ≥ commissionUsd
   // (superset) ⇒ lộ nó là lộ cả cash lower-bound ⇒ mask cùng nhóm.
   commissionUsd: number | null;

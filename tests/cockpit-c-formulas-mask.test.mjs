@@ -154,93 +154,53 @@ if (cacheKeyMatch) {
   }
 }
 
-// (0-e) Dashboard queryTopProjects — dòng `totalPayUsd = r.totalAdsUsd` đã XOÁ.
-// Không được chứa dòng chính xác đó nữa (bước 11).
+// (0-e) §HF-2 · fetch-data.ts KHÔNG còn cluster γ (r.totalAdsUsd / r.adsSpendAccrualUsd)
+// trong đường tính Top Projects. Kiểm sentinel âm cho phép comment.
 assert(!/totalPayUsd\s*:\s*r\.totalAdsUsd/.test(dashFetchSrc),
-  'dashboard/fetch-data.ts KHÔNG còn `totalPayUsd: r.totalAdsUsd` (bước 11 · xấp xỉ xoá)');
-// PHẢI có payByOfferId decomposition (thay thế).
-assert(/payByOfferId/.test(dashFetchSrc),
-  'dashboard/fetch-data.ts có `payByOfferId` (decomposition per-ref thay xấp xỉ)');
-// Comment không được xuất hiện nữa với ý nghĩa cũ:
+  '(0-e) 0 lần `totalPayUsd: r.totalAdsUsd` (bước 11 · xấp xỉ xoá)');
 assert(!/no per-ref pay decomposition available yet/.test(dashFetchSrc),
-  'dashboard/fetch-data.ts KHÔNG còn comment "no per-ref pay decomposition available yet"');
+  '(0-e) 0 lần comment "no per-ref pay decomposition available yet"');
 
-// ─── (0-f) C1 · trong nhánh DETAIL_REF: totalPayUsd = payForRef (số thật) ─
-//     nhưng roi1/pnlUsd KHÔNG nhận payForRef làm đối số (CANON §5/§N6 chống
-//     chéo hệ). Trước fix Jason C1: `roi1(comm, payForRef)` — chéo hệ.
-//     🟥 R vòng SỬA (2026-08-11) — TỬ SỐ đổi tên từ `comm` (RECEIVED-only, vòng
-//     đầu R đặt sai — cash÷accrual) sang `commAccrual` (accrual, cùng hệ mẫu
-//     `r.totalAdsUsd`). Guard cũ ghim `comm` là ghim LUẬT SAI (L4 "guard sai
-//     nguy hiểm hơn không guard"). Update ghim tên đúng.
-const detailRefMatch = dashFetchSrc.match(
-  /if \(ctx\.tpMode === 'DETAIL_REF'\) \{[\s\S]*?return \{ mode: 'DETAIL_REF', rows \};[\s\S]*?\}/,
-);
-assert(!!detailRefMatch, '(0-f) trích được nhánh DETAIL_REF');
-if (detailRefMatch) {
-  const block = detailRefMatch[0];
-  assert(/totalPayUsd\s*:\s*payForRef/.test(block),
-    '(0-f) DETAIL_REF có `totalPayUsd: payForRef` (số thật · bước 11 giữ)');
-  // Chéo hệ dạng cũ: mẫu = payForRef (cash). Cấm với BẤT KỲ tử số nào.
-  assert(!/roi1\s*\(\s*\w+\s*,\s*payForRef\s*\)/.test(block),
-    '(0-f) DETAIL_REF KHÔNG có `roi1(<tử>, payForRef)` (chéo hệ · C1 fix)');
-  assert(!/pnlUsd\s*:\s*\w+\s*-\s*payForRef/.test(block),
-    '(0-f) DETAIL_REF KHÔNG có `pnlUsd: <tử> - payForRef` (chéo hệ · C1 fix)');
-  // Positive · roi1/pnl dùng γ accrual làm mẫu. HF-1 D208 (23/08): rename
-  // r.totalAdsUsd → r.adsSpendAccrualUsd, gán vào alias local `gammaAds` để
-  // roi1(commAccrual, gammaAds) rõ tên. Tử vẫn commAccrual (accrual).
-  assert(/roi1\s*\(\s*commAccrual\s*,\s*(?:gammaAds|r\.adsSpendAccrualUsd)\s*\)/.test(block),
-    '(0-f) DETAIL_REF có `roi1(commAccrual, γ)` với γ = gammaAds|r.adsSpendAccrualUsd (hệ dồn tích · CANON §5)');
-  assert(/pnlUsd\s*:\s*commAccrual\s*-\s*(?:gammaAds|r\.adsSpendAccrualUsd)/.test(block),
-    '(0-f) DETAIL_REF có `pnlUsd: commAccrual - γ` (hệ dồn tích)');
+// ─── (0-f) §HF-2 · queryTopProjects V2 dùng helper buildRow tính roi1/pnl ─
+//     một lần cho cả DETAIL_REF + AGGREGATE_DOMAIN. Mẫu số là netCostPeriodUsd
+//     (kỳ sao kê · D232/D235), cùng trục kỳ với commAccrual — không còn chéo
+//     hệ γ per-ngày. Rewrite guard neo bất biến hành vi mới.
+const topProjFnRe = /async function queryTopProjects[\s\S]+?^}\s*$/m;
+const topProjFn = dashFetchSrc.match(topProjFnRe);
+assert(!!topProjFn, '(0-f) trích được block async function queryTopProjects');
+if (topProjFn) {
+  const block = topProjFn[0];
+  // Bất biến CÙNG HỆ: roi1 = commAccrual / netCostPeriodUsd · pnl = commAccrual − netCostPeriodUsd
+  assert(/commAccrual\s*\/\s*netCostPeriodUsd/.test(block),
+    '(0-f) buildRow có `commAccrual / netCostPeriodUsd` (D232 · cùng trục kỳ)');
+  assert(/commAccrual\s*-\s*netCostPeriodUsd/.test(block),
+    '(0-f) buildRow có `commAccrual - netCostPeriodUsd` (pnl trục kỳ)');
+  // Sentinel âm CHÉO HỆ cũ: γ · d.ads · payForRef · pay (mẫu số cash cho tử accrual).
+  assert(!/roi1\s*\(\s*[\w.]+\s*,\s*(?:payForRef|pay|gammaAds|r\.adsSpendAccrualUsd|d\.adsSpendAccrualUsd)\s*\)/.test(block),
+    '(0-f) 0 lần roi1(<tử>, payForRef|pay|γ) (chéo hệ · HF-1 legacy)');
+  assert(!/pnlUsd\s*:\s*[\w.]+\s*-\s*(?:payForRef|pay|gammaAds|r\.adsSpendAccrualUsd|d\.adsSpendAccrualUsd)\b/.test(block),
+    '(0-f) 0 lần pnlUsd: <tử> - payForRef|pay|γ (chéo hệ · HF-1 legacy)');
+  // Bất biến TÊN mới trên TopProjectRow: totalPayPeriodUsd · netCostPeriodUsd.
+  assert(/totalPayPeriodUsd/.test(block),
+    '(0-f) queryTopProjects có `totalPayPeriodUsd` (D227 · rename từ totalPayUsd)');
+  assert(/netCostPeriodUsd/.test(block),
+    '(0-f) queryTopProjects có `netCostPeriodUsd` (D208 · rename từ adsSpendAccrualUsd)');
 }
 
-// ─── (0-i) C1-đối-xứng · nhánh AGGREGATE_DOMAIN cũng phải giữ hệ dồn tích ─
-//     Reviewer đột biến: đổi CẢ HAI dòng của AGGREGATE_DOMAIN sang `pay`
-//     (`roi1(d.comm, pay)` · `pnlUsd: d.comm - pay`) → tái lập chính xác bug
-//     C1 mà 12 assertion (0-f) không thấy (chỉ canh DETAIL_REF). ⇒ Đối xứng.
-//     🟥 R vòng SỬA: tử số nay là `d.commAccrual` (accrual, không phải `d.comm`
-//     RECEIVED-only).
-const aggMatch = dashFetchSrc.match(
-  /const rows = Array\.from\(byDomain\.values\(\)\)[\s\S]*?return \{ mode: 'AGGREGATE_DOMAIN', rows \};/,
-);
-assert(!!aggMatch, '(0-i) trích được block AGGREGATE_DOMAIN');
-if (aggMatch) {
-  const block = aggMatch[0];
-  assert(/totalPayUsd\s*:\s*pay/.test(block),
-    '(0-i) AGGREGATE_DOMAIN có `totalPayUsd: pay` (số thật · bước 11 giữ)');
-  assert(!/roi1\s*\(\s*[\w.]+\s*,\s*pay\s*\)/.test(block),
-    '(0-i) AGGREGATE_DOMAIN KHÔNG có `roi1(<tử>, pay)` (chéo hệ · C1 đối xứng)');
-  assert(!/pnlUsd\s*:\s*[\w.]+\s*-\s*pay\b/.test(block),
-    '(0-i) AGGREGATE_DOMAIN KHÔNG có `pnlUsd: <tử> - pay` (chéo hệ · C1 đối xứng)');
-  // Positive · dùng d.adsSpendAccrualUsd (accrual, mẫu · HF-1 D208 rename từ d.ads).
-  // Tử là d.commAccrual (accrual sau R11).
-  assert(/roi1\s*\(\s*d\.commAccrual\s*,\s*d\.adsSpendAccrualUsd\s*\)/.test(block),
-    '(0-i) AGGREGATE_DOMAIN có `roi1(d.commAccrual, d.adsSpendAccrualUsd)` (hệ dồn tích · CANON §5)');
-  assert(/pnlUsd\s*:\s*d\.commAccrual\s*-\s*d\.adsSpendAccrualUsd/.test(block),
-    '(0-i) AGGREGATE_DOMAIN có `pnlUsd: d.commAccrual - d.adsSpendAccrualUsd` (hệ dồn tích)');
-}
-
-// ─── (0-g) C3(a) · payAccounts chạm trần take → console.warn (không im lặng) ─
+// ─── (0-g) §HF-2 · payAccounts chạm trần vẫn phải cảnh báo (D211) ─────
 assert(/payAccounts\.length\s*===\s*PAY_ACCOUNTS_TAKE/.test(dashFetchSrc),
-  '(0-g) có guard `payAccounts.length === PAY_ACCOUNTS_TAKE` (C3-a · không thiếu âm thầm)');
+  '(0-g) có guard `payAccounts.length === PAY_ACCOUNTS_TAKE` (D211 · không thiếu âm thầm)');
 assert(/console\.warn\([\s\S]*?queryTopProjects[\s\S]*?PAY_ACCOUNTS_TAKE/.test(dashFetchSrc),
-  '(0-g) có console.warn khi chạm trần (C3-a)');
+  '(0-g) có console.warn khi chạm trần (D211)');
 
-// ─── (0-h) C3(b) · vòng khớp offerMap gồm workspaceId — chống gộp chéo tenant ─
-// Xét block map DETAIL_REF (chứa vòng `for (const [id, o] of offerMap)`).
-const matchLoopRe = /for \(const \[id, o\] of offerMap\)[\s\S]*?\}\s*\}/;
-const matchLoop = dashFetchSrc.match(matchLoopRe);
-assert(!!matchLoop, '(0-h) trích được vòng khớp offerMap trong DETAIL_REF');
-if (matchLoop) {
-  assert(/o\.workspaceId\s*===\s*r\._workspaceId/.test(matchLoop[0]),
-    '(0-h) vòng khớp so `o.workspaceId === r._workspaceId` (C3-b)');
-}
-// offers select cần workspaceId
+// ─── (0-h) §HF-2 · giữ bất đối xứng khoá ws (D228) · offers select có ws ──
+// offers select cần workspaceId (D228 · byRef tách theo ws).
 assert(/affiliateOffer\.findMany[\s\S]*?select:\s*\{[\s\S]*?workspaceId:\s*true/.test(dashFetchSrc),
-  '(0-h) offers select có workspaceId (C3-b)');
-// byRef key gồm ws
-assert(/`\$\{wsKey\}\?\$\{dom\}\?\$\{ref\}`/.test(dashFetchSrc),
-  '(0-h) byRef key gồm workspaceId (`${wsKey}?${dom}?${ref}`)');
+  '(0-h) offers select có workspaceId (D228 · byRef ws-scoped)');
+// byRef key gồm ws (D228 · chống cross-tenant leak).
+assert(/`\$\{[^`]*wsKey|workspaceId[^`]*\?\$\{[^`]*(?:landingDomain|dom)/.test(dashFetchSrc) ||
+       /`\$\{r\.workspaceId\s*\?\?\s*0\}\?\$\{r\.landingDomain\}\?\$\{r\.refCode\}`/.test(dashFetchSrc),
+  '(0-h) byRef key gồm workspaceId (D228 · chống cross-tenant leak)');
 
 // ═══════════════════════════════════════════════════════════════════════════
 // §1 · FORMULAS — dump VND + KRW (BILLING_CANON §2)

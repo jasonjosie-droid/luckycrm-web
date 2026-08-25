@@ -270,44 +270,40 @@ assert(
 );
 
 // ═══════════════════════════════════════════════════════════════════════════
-// §5 · VẾ D207 RÀNG BUỘC · roi1/pnl mẫu số γ (accrual), KHÔNG luỹ kế
+// §5 · D207 vế ③ ĐÓNG (§HF-2) · roi1/pnl mẫu số nay là netCostPeriodUsd
+//      (cùng trục kỳ với cột accrual của commission — không còn chéo hệ γ).
 // ═══════════════════════════════════════════════════════════════════════════
-console.log('\n▪ §5 · D207 RÀNG BUỘC · fetch-data.ts roi1/pnl mẫu số γ (accrual)');
+console.log('\n▪ §5 · §HF-2 · fetch-data.ts roi1/pnl mẫu số = netCostPeriodUsd (D232/D235)');
 
 const dashFetch = readFileSync(join(ROOT, 'src', 'lib', 'dashboard', 'fetch-data.ts'), 'utf8');
 
-// Tìm khối queryTopProjects · DETAIL_REF · mẫu số roi1/pnl phải là γ accrual.
-// Cách neo: tìm dòng gọi `roi1(commAccrual, <expr>)` và `pnlUsd: commAccrual - <expr>`
-// — <expr> phải là γ accrual (adsSpendAccrualUsd) hoặc alias local (gammaAds).
-// KHÔNG được là `netCostWorkspaceUsd` (luỹ kế) hoặc `netCostUsd` cột lưu.
-// Sentinel âm: nếu chứa `netCostWorkspaceUsd` trong biểu thức roi1/pnl → ĐỎ.
-const roi1Line = dashFetch.match(/roi1:\s*roi1\s*\(\s*commAccrual\s*,\s*([^)]+)\)/);
-assert(roi1Line !== null, '(5a) tìm thấy line roi1(commAccrual, <mẫu>) trong queryTopProjects DETAIL_REF');
-if (roi1Line) {
-  const denom = roi1Line[1].trim();
-  assert(
-    !/netCostWorkspaceUsd/.test(denom),
-    `(5b) roi1 mẫu số KHÔNG dùng netCostWorkspaceUsd (luỹ kế · lệch hệ) · thực: ${denom}`,
-  );
-  assert(
-    /adsSpendAccrualUsd|gammaAds|r\.adsSpend/.test(denom),
-    `(5c) roi1 mẫu số dùng γ accrual (adsSpendAccrualUsd hoặc alias) · thực: ${denom}`,
-  );
-}
-
-const pnlLine = dashFetch.match(/pnlUsd:\s*commAccrual\s*-\s*([^,\n]+)/);
-assert(pnlLine !== null, '(5d) tìm thấy line pnlUsd: commAccrual - <mẫu> trong queryTopProjects DETAIL_REF');
-if (pnlLine) {
-  const sub = pnlLine[1].trim();
-  assert(
-    !/netCostWorkspaceUsd/.test(sub),
-    `(5e) pnlUsd trừ KHÔNG dùng netCostWorkspaceUsd (luỹ kế) · thực: ${sub}`,
-  );
-  assert(
-    /adsSpendAccrualUsd|gammaAds|r\.adsSpend/.test(sub),
-    `(5f) pnlUsd trừ γ accrual · thực: ${sub}`,
-  );
-}
+// §HF-2 · queryTopProjects V2 build TopProjectRow qua helper `buildRow` — mẫu
+// số roi1 = `commAccrual / netCostPeriodUsd`, số trừ pnl = `commAccrual - netCostPeriodUsd`.
+// Guard neo BẤT BIẾN HÀNH VI: phải xuất hiện `commAccrual / netCostPeriodUsd`
+// và `commAccrual - netCostPeriodUsd` trong queryTopProjects. Sentinel âm:
+// không được có `adsSpendAccrualUsd`/`gammaAds` (γ đã khai tử).
+assert(
+  /commAccrual\s*\/\s*netCostPeriodUsd/.test(dashFetch),
+  '(5a) queryTopProjects có biểu thức `commAccrual / netCostPeriodUsd` (D232 mẫu số kỳ)',
+);
+assert(
+  /commAccrual\s*-\s*netCostPeriodUsd/.test(dashFetch),
+  '(5b) queryTopProjects có biểu thức `commAccrual - netCostPeriodUsd` (pnl trục kỳ)',
+);
+// γ khai tử ở queryTopProjects · D207 vế ③ đóng.
+assert(
+  !/\badsSpendAccrualUsd\b|\bgammaAds\b/.test(
+    (dashFetch.match(/async function queryTopProjects[\s\S]+?^}\s*$/m) ?? [''])[0],
+  ),
+  '(5c) queryTopProjects 0 lần dùng adsSpendAccrualUsd/gammaAds (D207 vế ③ ĐÓNG)',
+);
+// netCostWorkspaceUsd (luỹ kế) là chéo hệ — vẫn phải KHÔNG có ở queryTopProjects.
+assert(
+  !/netCostWorkspaceUsd/.test(
+    (dashFetch.match(/async function queryTopProjects[\s\S]+?^}\s*$/m) ?? [''])[0],
+  ),
+  '(5d) queryTopProjects 0 lần dùng netCostWorkspaceUsd (luỹ kế · lệch hệ)',
+);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // §6 · VẾ γ GATE · fetch-data.ts cache key + totalAdsVisible gate
@@ -338,27 +334,35 @@ assert(
 );
 
 // ═══════════════════════════════════════════════════════════════════════════
-// §7 · NHÃN UI ⚠ + tooltip · 2 render γ site
+// §7 · §HF-2 ĐÓNG NỢ HF-1 · nhãn ⚠ + tooltip HF-2 PHẢI VẮNG MẶT ở 2 render.
+//      Guard flip từ "có mặt" (HF-1 · nợ có hạn) sang "0 hit" (HF-2 · đã đóng).
 // ═══════════════════════════════════════════════════════════════════════════
-console.log('\n▪ §7 · nhãn "Ads (accrual kỳ) ⚠" + tooltip ở 2 render γ');
+console.log('\n▪ §7 · §HF-2 · nhãn "Ads (accrual kỳ)" + tooltip HF-2 = 0 hit ở 2 render');
 
 const w11 = readFileSync(join(ROOT, 'src', 'app', '(dash)', 'dashboard', 'widgets', 'TopProjectsW11.tsx'), 'utf8');
 const topProjPage = readFileSync(join(ROOT, 'src', 'app', '(dash)', 'analytics-hub', 'top-projects', 'page.tsx'), 'utf8');
 
-for (const [file, src] of [['TopProjectsW11.tsx', w11], ['analytics-hub/top-projects/page.tsx', topProjPage]]) {
-  // Nhãn "Ads (accrual kỳ)" text · Icon warning · tooltip HF-2 — tách 3 asserts
-  // vì ⚠ codepoint dời sang <Icon name="warning"> (ia/N6 sweep · 0 icon codepoint).
+// Cần loại header-comment chỉ MÔ TẢ hai chuỗi đã gỡ khỏi grep — chỉ neo phần
+// CODE (không comment). Cách rẻ nhất: strip block/line comments trước khi test.
+function stripCommentsForGuard(src) {
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, '')     // block comments
+    .replace(/^\s*\/\/.*$/gm, '')         // line comments
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, ''); // JSX comments
+}
+
+for (const [file, src] of [['TopProjectsW11.tsx', stripCommentsForGuard(w11)], ['analytics-hub/top-projects/page.tsx', stripCommentsForGuard(topProjPage)]]) {
   assert(
-    /Ads \(accrual kỳ\)/.test(src),
-    `(7a·${file}) nhãn text "Ads (accrual kỳ)" có mặt (D207 vế ② điều kiện (a))`,
+    !/Ads \(accrual kỳ\)/.test(src),
+    `(7a·${file}) nhãn "Ads (accrual kỳ)" đã GỠ (D207 vế ③ đóng · §HF-2)`,
   );
   assert(
-    /<Icon\s+name="warning"/.test(src),
-    `(7a2·${file}) <Icon name="warning" ...> có mặt (thay ⚠ codepoint · ia/N6)`,
+    !/<Icon\s+name="warning"/.test(src),
+    `(7a2·${file}) <Icon name="warning" ...> đã GỠ (nợ có hạn HF-1 đóng)`,
   );
   assert(
-    /Số này chỉ gồm spend, chưa gồm tax\/fee\/adj\. Sẽ khớp sau HF-2\./.test(src),
-    `(7b·${file}) tooltip trỏ HF-2 có mặt`,
+    !/Số này chỉ gồm spend, chưa gồm tax\/fee\/adj\. Sẽ khớp sau HF-2\./.test(src),
+    `(7b·${file}) tooltip trỏ HF-2 đã GỠ (§HF-2 chính là "sau HF-2" — hết hạn tooltip)`,
   );
 }
 

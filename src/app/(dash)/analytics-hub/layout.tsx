@@ -37,9 +37,10 @@ export default async function AnalyticsHubLayout({
   // Timeframe is URL-driven (D7 · ?tf sync) but layout does not have
   // access to searchParams. Client TimeframePillShared reads it from
   // useSearchParams() itself; server passes default for aria label only.
-  // Phase C (2026-08-07): '4W' → '30D' — '4W' là thuật ngữ đã chết ở bộ v2,
-  // resolveTimeframe map thẳng '4W'→'30D' nên đổi nhãn không đổi hành vi.
-  const defaultTf: Timeframe = '30D';
+  // §HF-2 · V5 · D241 · mặc định toàn hệ đổi sang 'MTD' (tháng này) —
+  // trước đây là '30D' (Phase C 2026-08-07). D244 đòi Top Projects phải
+  // chạy được cho kỳ trùng biên tháng · MTD là mặc định phải hiện số.
+  const defaultTf: Timeframe = 'MTD';
 
   return (
     <div className="max-w-[1400px] mx-auto px-3 md:px-5 py-5 bg-surface-page min-h-full">

@@ -15,7 +15,6 @@ import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
 import { resolveSort } from '@/lib/analytics/whitelist-sort';
 import { fmtUsd } from '../_components/format';
 import PaginationControl from '../_components/PaginationControl';
-import { Icon } from '@/components/shell/icons';
 import TrackPageView from '../_components/TrackPageView';
 
 export const dynamic = 'force-dynamic';
@@ -87,16 +86,19 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
               <th className="text-right px-2 py-2" title="Hoa hồng gồm PENDING + APPROVED (accrual) — dùng làm tử số ROI-1/Net Profit">
                 Hoa hồng (gồm dự kiến)
               </th>
-              <th className="text-right px-2 py-2">Total Pay (USD)</th>
-              {/* HF-1 D207 vế 2 dieu kien (a) · nhan TAM gamma. Tooltip HF-2 khai tu.
-                  Dung <Icon name="warning"> thay codepoint · tuan ia/N6 sweep. */}
               <th
                 className="text-right px-2 py-2"
-                title="Số này chỉ gồm spend, chưa gồm tax/fee/adj. Sẽ khớp sau HF-2."
+                title="Đã thanh toán trong các kỳ sao kê nằm trong khoảng đã chọn (đã trừ hoàn tiền)."
               >
-                <span className="inline-flex items-center gap-1 justify-end">
-                  Ads (accrual kỳ) <Icon name="warning" size={12} />
-                </span>
+                Total Pay (USD)
+              </th>
+              {/* §HF-2 · D207 vế ③ đóng · D235 · cột chi phí = Total Ads (netCost
+                  kỳ), không phải γ spend nữa. */}
+              <th
+                className="text-right px-2 py-2"
+                title="netCost các kỳ sao kê nằm trong khoảng đã chọn — gồm ads cost + tax + fee + adjustment."
+              >
+                Total Ads (USD)
               </th>
               <th className="text-right px-2 py-2" title="Tính trên cột hoa hồng GỒM DỰ KIẾN (accrual) / Total Ads">
                 ROI-1
@@ -107,19 +109,27 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
             </tr>
           </thead>
           <tbody>
-            {paged.map((r) => (
+            {paged.map((r) => {
+              // §HF-2 · V3 · truy ngược được (D244 GUARD "cơ chế đo đạc phải chuẩn").
+              // Nhãn "đang chạy" TRÊN HÀNG, có tên tháng (D251 GUARD).
+              const runningPart = r.runningMonth
+                ? ` · tháng ${r.runningMonth.month} · đang chạy`
+                : '';
+              const missingPart = r.missingCidCount > 0 ? ` · ${r.missingCidCount} CID thiếu sao kê` : '';
+              const traceSubtext = `gồm ${r.statementPeriodCount} kỳ · ${r.statementCidCount} CID${missingPart}${runningPart}`;
+              return (
               <tr key={r.key} className="border-b border-decorative last:border-0">
                 <td className="text-left px-2 py-1.5">{r.landingDomain}</td>
                 <td className="text-left px-2 py-1.5 text-[11px] text-secondary">{r.refCodes.slice(0, 3).join(', ')}{r.refCodes.length > 3 ? ` +${r.refCodes.length - 3}` : ''}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.commissionUsd)}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.commissionAccrualUsd)}</td>
-                <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(r.totalPayUsd)}</td>
-                {/* HF-1 D207 vế ② điều kiện (a)+(b) · γ figure có tooltip. null khi gate. */}
-                <td
-                  className="text-right px-2 py-1.5 tabular-nums"
-                  title="Số này chỉ gồm spend, chưa gồm tax/fee/adj. Sẽ khớp sau HF-2."
-                >
-                  {r.adsSpendAccrualUsd == null ? '—' : fmtUsd(r.adsSpendAccrualUsd)}
+                <td className="text-right px-2 py-1.5 tabular-nums">
+                  {r.totalPayPeriodUsd == null ? '—' : fmtUsd(r.totalPayPeriodUsd)}
+                </td>
+                {/* §HF-2 · D235 · Total Ads = netCost kỳ. null khi gate hoặc thiếu sao kê/rate. */}
+                <td className="text-right px-2 py-1.5 tabular-nums">
+                  <div>{r.netCostPeriodUsd == null ? '—' : fmtUsd(r.netCostPeriodUsd)}</div>
+                  <div className="text-[10px] text-secondary mt-0.5" title={traceSubtext}>{traceSubtext}</div>
                 </td>
                 {/* L-2c · r.roi1 + r.pnlUsd nullable at payload boundary; page
                      is LEADER-gated so values are numeric here, coalesce for TS. */}
@@ -128,7 +138,8 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
                   {fmtUsd(r.pnlUsd)}
                 </td>
               </tr>
-            ))}
+            );
+            })}
             {paged.length === 0 ? (
               <tr><td colSpan={8} className="text-center px-2 py-6 text-secondary italic">Chưa có project trong scope.</td></tr>
             ) : null}
@@ -141,13 +152,14 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
 }
 
 function getSortValue(
-  // L-2b + L-2c · commissionUsd + commissionAccrualUsd + roi1 + pnlUsd nullable
-  // at payload boundary; page is LEADER-gated so rows have numeric values here
-  // — coalesce for TS.
+  // §HF-2 · D227 · D208 · cột chi phí + cột Total Pay đổi grain sang kỳ (D232/D235).
+  // Tên field đã được mã hoá cả 2 trục (component + grain) — chỉ trong scope
+  // của TopProjectRow theo D227 GUARD (không tràn ngoài).
+  // page LEADER-gated · các field số nullable ở payload boundary — coalesce.
   r: {
     pnlUsd: number | null;
-    totalPayUsd: number;
-    adsSpendAccrualUsd: number | null;
+    totalPayPeriodUsd: number | null;
+    netCostPeriodUsd: number | null;
     commissionUsd: number | null;
     commissionAccrualUsd: number | null;
     roi1: number | null;
@@ -155,8 +167,8 @@ function getSortValue(
   col: string,
 ): number {
   switch (col) {
-    case 'totalPayUsd': return r.totalPayUsd;
-    case 'adsSpendAccrualUsd': return r.adsSpendAccrualUsd ?? 0;
+    case 'totalPayPeriodUsd': return r.totalPayPeriodUsd ?? 0;
+    case 'netCostPeriodUsd': return r.netCostPeriodUsd ?? 0;
     case 'commissionUsd': return r.commissionUsd ?? 0;
     case 'commissionAccrualUsd': return r.commissionAccrualUsd ?? 0;
     case 'roi1': return r.roi1 ?? 0;

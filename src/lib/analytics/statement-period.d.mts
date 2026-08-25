@@ -53,6 +53,19 @@ export function monthsFullyCovered(
 ): { months: Array<{ year: number; month: number }>; aligned: boolean };
 
 /**
+ * §HF-2 · D251 · D253 · một kỳ (cid, year, month) "đang chạy" ⇔ CẢ HAI đúng:
+ *   (a) tháng đó CHƯA kết thúc (lịch VN)
+ *   (b) `account.closedAt == null`
+ *
+ * `now` tiêm vào (thuần, không `Date.now()`).
+ */
+export function isAccountRunningMonth(
+  account: { closedAt: Date | null },
+  candidateMonth: { year: number; month: number },
+  now: Date,
+): boolean;
+
+/**
  * Gom sao kê theo `key` caller cung cấp và quy về USD tại rate đóng băng
  * của từng dòng. Thiếu rate hoặc thiếu MỘT vế ⇒ tổng của VẾ đó null,
  * đếm được (D142 · D203).

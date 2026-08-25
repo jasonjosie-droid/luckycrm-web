@@ -157,48 +157,41 @@ const topProjectsFn = extractFunctionBlock(fetchSrc, 'async function queryTopPro
 assert(!!topProjectsFn, 'tìm được block async function queryTopProjects (…)');
 
 if (topProjectsFn) {
-  // DETAIL_REF (mẫu = γ accrual · HF-1 D208: alias local `gammaAds` đọc từ
-  // r.adsSpendAccrualUsd, giữ bất biến cùng-hệ)
-  // roi1: roi1(<TỬ>, gammaAds|r.adsSpendAccrualUsd)  → TỬ phải chứa "Accrual"
-  const detailRoi1Re = /roi1\s*:\s*roi1\s*\(\s*([^,]+?)\s*,\s*(?:gammaAds|r\.adsSpendAccrualUsd)\s*\)/;
-  const detailRoi1 = detailRoi1Re.exec(topProjectsFn);
-  assert(!!detailRoi1, 'DETAIL_REF map có dòng `roi1: roi1(<TỬ>, γ)` — γ = gammaAds|r.adsSpendAccrualUsd');
-  if (detailRoi1) {
-    const tuSo = detailRoi1[1];
-    assert(/Accrual/i.test(tuSo),
-      `DETAIL_REF roi1 tử số chứa "Accrual" (thực: "${tuSo}") — CHỐNG CHÉO HỆ`);
-  }
-  // pnlUsd: <TỬ> - γ  → TỬ phải chứa "Accrual"
-  const detailPnlRe = /pnlUsd\s*:\s*([^,\n]+?)\s*-\s*(?:gammaAds|r\.adsSpendAccrualUsd)\b/;
-  const detailPnl = detailPnlRe.exec(topProjectsFn);
-  assert(!!detailPnl, 'DETAIL_REF map có dòng `pnlUsd: <TỬ> - γ`');
-  if (detailPnl) {
-    const tuSo = detailPnl[1];
-    assert(/Accrual/i.test(tuSo),
-      `DETAIL_REF pnlUsd tử số chứa "Accrual" (thực: "${tuSo}") — CHỐNG CHÉO HỆ`);
-  }
+  // §HF-2 (25/08) · queryTopProjects V2 dùng helper `buildRow` để tính
+  // roi1 + pnlUsd một lần cho cả hai nhánh DETAIL_REF + AGGREGATE_DOMAIN
+  // (thay 2 biểu thức chép ở HF-1). Mẫu số nay là `netCostPeriodUsd` (kỳ
+  // sao kê · D232/D235), CÙNG trục kỳ với `commAccrual` — không còn chéo
+  // hệ γ per-ngày cũ. Guard neo BẤT BIẾN HÀNH VI: biểu thức phải chứa
+  // `commAccrual` chia/trừ `netCostPeriodUsd`.
+  const roi1Expr = /commAccrual\s*\/\s*netCostPeriodUsd/;
+  assert(roi1Expr.test(topProjectsFn),
+    'buildRow chứa `commAccrual / netCostPeriodUsd` (D232 · mẫu số kỳ · CÙNG hệ với tử)');
+  const pnlExpr = /commAccrual\s*-\s*netCostPeriodUsd/;
+  assert(pnlExpr.test(topProjectsFn),
+    'buildRow chứa `commAccrual - netCostPeriodUsd` (pnl trục kỳ · CÙNG hệ với commAccrual)');
 
-  // AGGREGATE_DOMAIN (mẫu = γ · d.adsSpendAccrualUsd sau HF-1 D208)
-  const aggRoi1Re = /roi1\s*:\s*roi1\s*\(\s*([^,]+?)\s*,\s*d\.adsSpendAccrualUsd\s*\)/;
-  const aggRoi1 = aggRoi1Re.exec(topProjectsFn);
-  assert(!!aggRoi1, 'AGGREGATE_DOMAIN map có dòng `roi1: roi1(<TỬ>, d.adsSpendAccrualUsd)`');
-  if (aggRoi1) {
-    const tuSo = aggRoi1[1];
-    assert(/Accrual/i.test(tuSo),
-      `AGGREGATE_DOMAIN roi1 tử số chứa "Accrual" (thực: "${tuSo}") — CHỐNG CHÉO HỆ`);
-  }
-  const aggPnlRe = /pnlUsd\s*:\s*([^,\n]+?)\s*-\s*d\.adsSpendAccrualUsd\b/;
-  const aggPnl = aggPnlRe.exec(topProjectsFn);
-  assert(!!aggPnl, 'AGGREGATE_DOMAIN map có dòng `pnlUsd: <TỬ> - d.adsSpendAccrualUsd`');
-  if (aggPnl) {
-    const tuSo = aggPnl[1];
-    assert(/Accrual/i.test(tuSo),
-      `AGGREGATE_DOMAIN pnlUsd tử số chứa "Accrual" (thực: "${tuSo}") — CHỐNG CHÉO HỆ`);
-  }
+  // γ khai tử ở queryTopProjects (D207 vế ③ đóng). Sentinel âm cứng.
+  assert(!/\badsSpendAccrualUsd\b|\bgammaAds\b/.test(topProjectsFn),
+    'queryTopProjects 0 lần dùng adsSpendAccrualUsd/gammaAds (γ đã khai tử · §HF-2)');
+  // Sentinel âm chéo hệ luỹ kế.
+  assert(!/netCostWorkspaceUsd/.test(topProjectsFn),
+    'queryTopProjects 0 lần dùng netCostWorkspaceUsd (luỹ kế · lệch hệ)');
 
   // Select PHẢI có commissionUsdAccrual (không thì tử số accrual không có dữ liệu).
   assert(/commissionUsdAccrual\s*:\s*true/.test(topProjectsFn),
     'select CÓ `commissionUsdAccrual: true` (Prisma query lấy về cột accrual)');
+
+  // §HF-2 · V2 · đường tính KHÔNG đọc BillingSnapshot (đường trừ-mốc đã chết).
+  assert(!/billingSnapshot/i.test(topProjectsFn),
+    'queryTopProjects 0 lần đọc BillingSnapshot (D232 · nguồn = AccountStatementPeriod)');
+  // §HF-2 · V2 · phải truy vấn AccountStatementPeriod.
+  assert(/accountStatementPeriod\.findMany/.test(topProjectsFn),
+    'queryTopProjects có `prisma.accountStatementPeriod.findMany` (D232 · nguồn kỳ)');
+  // §HF-2 · V2 · truy vấn có `take` + `orderBy` (D211).
+  assert(/statementRows[\s\S]*?take:\s*STATEMENT_ROWS_TAKE|STATEMENT_ROWS_TAKE[\s\S]*?take/.test(topProjectsFn),
+    'truy vấn statement có `take` bằng hằng có tên (D211)');
+  assert(/statementRows[\s\S]*?orderBy:|orderBy:[\s\S]*?statement/.test(topProjectsFn),
+    'truy vấn statement có `orderBy` (D211 · take + orderBy = xác định)');
 }
 
 // ═════════════════════════════════════════════════════════════════════════

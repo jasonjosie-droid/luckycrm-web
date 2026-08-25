@@ -54,10 +54,18 @@
  *   `months` sắp tăng dần theo `(year, month)`.
  */
 export function monthsFullyCovered(range, now) {
+  // BỔ SUNG 2(a) · D242 · phân biệt "kỳ trôi hợp lệ, không sao kê" (aligned=false, im
+  // lặng) với "caller truyền thiếu/dị dạng tham số" (lỗi lập trình, phải KÊU).
+  // Trước fix: cả hai trả cùng {months:[], aligned:false} ⇒ một lỗi lập trình đội
+  // lốt một tình trạng dữ liệu.
+  if (range == null || typeof range !== 'object') {
+    throw new TypeError('monthsFullyCovered: `range` phải là object { from: Date, to: Date }');
+  }
   const from = range.from;
   const to = range.to;
-  if (!(from instanceof Date) || !(to instanceof Date)) return { months: [], aligned: false };
-  if (!(now instanceof Date)) return { months: [], aligned: false };
+  if (!(from instanceof Date)) throw new TypeError('monthsFullyCovered: `range.from` phải là Date');
+  if (!(to instanceof Date)) throw new TypeError('monthsFullyCovered: `range.to` phải là Date');
+  if (!(now instanceof Date)) throw new TypeError('monthsFullyCovered: `now` phải là Date (tiêm vào, không default)');
   if (from.getTime() > to.getTime()) return { months: [], aligned: false };
 
   // Đọc theo VN wall-clock để khớp `timeframe.ts` (UTC+7 fixed, no DST).
@@ -136,6 +144,38 @@ export function monthsFullyCovered(range, now) {
  *   missingPeriods: number,
  * }>}
  */
+// ─── isAccountRunningMonth ──────────────────────────────────────────────
+
+/**
+ * §HF-2 · D251 · D253 · một kỳ (cid, year, month) "đang chạy" ⇔ CẢ HAI đúng:
+ *   (a) tháng đó CHƯA kết thúc (lịch VN)
+ *   (b) account.closedAt == null
+ * Cái nào đến trước thì kỳ chốt (chốt sổ giữa tháng hoặc tháng hết).
+ *
+ * 🟥 CẤM đọc cột closedAt trên bảng sao kê — cột đó không có writer ⇒
+ * mọi hàng đều "đang chạy" (đo 25/08). Chỉ đọc `GoogleAdsAccount.closedAt`.
+ *
+ * Thuần: 3 tham số, không đọc DB, không lấy thời gian argless. `now` tiêm vào.
+ *
+ * @param {{ closedAt: Date | null }} account
+ * @param {{ year: number, month: number }} candidateMonth  tháng cần xét (1-12)
+ * @param {Date} now
+ * @returns {boolean}
+ */
+export function isAccountRunningMonth(account, candidateMonth, now) {
+  if (account == null) return false;
+  if (candidateMonth == null || typeof candidateMonth.year !== 'number' || typeof candidateMonth.month !== 'number') return false;
+  if (!(now instanceof Date)) return false;
+  // (b) closedAt đã set ⇒ hàng chốt, kỳ nào cũng không đang chạy.
+  if (account.closedAt != null) return false;
+  // (a) tháng đang chạy = tháng hiện tại của VN, và phải khớp candidateMonth.
+  const VN_OFFSET_MS = 7 * 3600 * 1000;
+  const u = new Date(now.getTime() + VN_OFFSET_MS);
+  const nowY = u.getUTCFullYear();
+  const nowM = u.getUTCMonth() + 1; // 1-12
+  return candidateMonth.year === nowY && candidateMonth.month === nowM;
+}
+
 export function sumStatementsByKey(rows) {
   const acc = new Map();
   for (const r of rows) {

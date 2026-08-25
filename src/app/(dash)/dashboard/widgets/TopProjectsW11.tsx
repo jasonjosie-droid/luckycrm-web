@@ -2,12 +2,20 @@
 
 // W11 · Top Projects table + W16 aggregate/detail toggle.
 // URL param `?tp_mode=agg|detail` sync via router.replace.
+// §HF-2 · nguồn cột chi phí đã đổi từ γ (spend accrual per-day) sang
+// netCostPeriodUsd (đọc AccountStatementPeriod · D232/D235). Nhãn tạm
+// (icon warning) + tooltip "Sẽ khớp sau HF-2" đã gỡ (D207 vế ③ đóng).
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useTransition } from 'react';
 import type { TopProjectsBlock, TopProjectsMode } from '@/lib/dashboard/types';
 import { fmtUsd } from '../format';
 import { Icon } from '@/components/shell/icons';
+
+const MONTH_LABEL_VI = [
+  'tháng 1', 'tháng 2', 'tháng 3', 'tháng 4', 'tháng 5', 'tháng 6',
+  'tháng 7', 'tháng 8', 'tháng 9', 'tháng 10', 'tháng 11', 'tháng 12',
+];
 
 export default function TopProjectsW11({
   block,
@@ -87,17 +95,21 @@ export default function TopProjectsW11({
               <tr className="bg-surface-raised">
                 <th scope="col" className="text-left px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Domain</th>
                 <th scope="col" className="text-left px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Refs</th>
-                <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Pay</th>
-                {/* HF-1 D207 vế 2 dieu kien (a) · nhan TAM gamma TopProjects. Tooltip HF-2 khai tu.
-                    Dung <Icon name="warning"> thay codepoint · tuan ia/N6 sweep (0 icon codepoint). */}
                 <th
                   scope="col"
                   className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
-                  title="Số này chỉ gồm spend, chưa gồm tax/fee/adj. Sẽ khớp sau HF-2."
+                  title="Đã thanh toán trong các kỳ sao kê nằm trong khoảng đã chọn (đã trừ hoàn tiền)."
                 >
-                  <span className="inline-flex items-center gap-1 justify-end">
-                    Ads (accrual kỳ) <Icon name="warning" size={12} />
-                  </span>
+                  Total Pay
+                </th>
+                {/* §HF-2 · D207 vế ③ đóng · D235 · cột chi phí = Total Ads (netCost
+                    của các kỳ sao kê Google chốt), không phải γ spend nữa. */}
+                <th
+                  scope="col"
+                  className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
+                  title="netCost các kỳ sao kê nằm trong khoảng đã chọn — gồm ads cost + tax + fee + adjustment."
+                >
+                  Total Ads
                 </th>
                 {moneyVisible ? (
                   <>
@@ -134,6 +146,16 @@ export default function TopProjectsW11({
                 const pnl = r.pnlUsd ?? 0;
                 const roiCls = roi >= 1 ? 'text-data-pos font-medium' : 'text-data-neg font-medium';
                 const pnlCls = pnl >= 0 ? 'text-data-pos font-medium' : 'text-data-neg font-medium';
+                // §HF-2 · V3 · truy ngược được (D244 GUARD) — dòng phụ nói
+                // hàng gồm mấy kỳ của mấy CID + thiếu bao nhiêu CID + tháng
+                // đang chạy nếu có (D251/D253 · nhãn TRÊN HÀNG).
+                const runningPart = r.runningMonth
+                  ? ` · ${MONTH_LABEL_VI[r.runningMonth.month - 1]} · đang chạy`
+                  : '';
+                const missingPart = r.missingCidCount > 0
+                  ? ` · ${r.missingCidCount} CID thiếu sao kê`
+                  : '';
+                const traceSubtext = `gồm ${r.statementPeriodCount} kỳ · ${r.statementCidCount} CID${missingPart}${runningPart}`;
                 return (
                   <tr key={r.key} className="border-b border-subtle last:border-b-0">
                     <td className="px-3.5 py-3">
@@ -143,14 +165,16 @@ export default function TopProjectsW11({
                     <td className="px-3.5 py-3 text-secondary text-[11px] max-w-[240px] truncate" title={r.refCodes.join(' · ')}>
                       {block.mode === 'DETAIL_REF' && r.refCode ? `?${r.refCode}` : r.refCodes.map((c) => `?${c}`).join(' · ')}
                     </td>
-                    <td className="px-3.5 py-3 text-right tabular-nums text-primary">{fmtUsd(r.totalPayUsd)}</td>
-                    {/* HF-1 D207 vế ② điều kiện (a)+(b) · γ figure + tooltip. null khi
-                        gate `hasPermission('totalAds')` = false (chống quyền dối · D062/D202). */}
-                    <td
-                      className="px-3.5 py-3 text-right tabular-nums text-primary"
-                      title="Số này chỉ gồm spend, chưa gồm tax/fee/adj. Sẽ khớp sau HF-2."
-                    >
-                      {r.adsSpendAccrualUsd == null ? '—' : fmtUsd(r.adsSpendAccrualUsd)}
+                    <td className="px-3.5 py-3 text-right tabular-nums text-primary">
+                      {r.totalPayPeriodUsd == null ? '—' : fmtUsd(r.totalPayPeriodUsd)}
+                    </td>
+                    {/* §HF-2 · D235 · Total Ads = netCost kỳ. null khi gate
+                        `hasPermission('totalAds')` = false (D062/D202) hoặc kỳ
+                        thiếu sao kê/rate (D142 · D232). Dòng phụ D244: mỗi
+                        con số phải truy được về (cid,năm,tháng). */}
+                    <td className="px-3.5 py-3 text-right tabular-nums text-primary">
+                      <div>{r.netCostPeriodUsd == null ? '—' : fmtUsd(r.netCostPeriodUsd)}</div>
+                      <div className="text-[10px] text-secondary mt-0.5" title={traceSubtext}>{traceSubtext}</div>
                     </td>
                     {moneyVisible ? (
                       <>

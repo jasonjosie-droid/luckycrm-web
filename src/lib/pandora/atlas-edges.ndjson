@@ -523,7 +523,6 @@
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
-{"from":"/analytics-hub/top-projects","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"src/lib/access-alert.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"src/lib/analytics/deep-link-schema.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"src/lib/analytics/whitelist-sort.ts","toType":"lib","kind":"import"}
