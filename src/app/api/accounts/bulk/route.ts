@@ -5,14 +5,26 @@ import { visibleAccountsFilter, visibleEmployeesFilter } from '@/lib/access';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { computeAccountStatus } from '@/lib/cid';
+import { isPayResponsibility } from '@/lib/taxonomy/pay-responsibility.mjs';
 
 export const runtime = 'nodejs';
 
 // IA/N0 (2026-08-12): assign-project action removed with the Project model.
 // K5b · V0 (D127a·c · 17/08): thêm `assign-account-type` — FOUNDER+ chỉ định
-// Loại TK (Invoice · Ngưỡng · Thường · MCC · …) cho từng CID để rateOfMonth
-// khoá đúng nhóm giá vốn. Giá trị đọc từ Taxonomy(ACCOUNT_TYPE) MỞ, cấm hằng.
-const ACTIONS = ['assign-employee', 'set-note', 'recompute-status', 'delete', 'assign-account-type'] as const;
+// Loại TK (TKCN · MCC · Invoice · … · D257 — danh sách MỞ D90) cho từng CID để
+// rateOfMonth khoá đúng nhóm giá vốn. Giá trị đọc từ Taxonomy(ACCOUNT_TYPE), cấm hằng.
+// §ACCTYPE-2AXIS · V5 (D260 · 25/08): thêm `assign-pay-responsibility` — FOUNDER+ chỉ
+// định trục Trách nhiệm thanh toán ('Ngưỡng'|'Thanh Toán Đầy Đủ') trên CỘT TÀI KHOẢN.
+// Hai trục độc lập (D219) — không lồng nhau. `assign-account-type` cho CID chưa có
+// payResponsibility BẮT BUỘC gửi kèm `responsibility` field (D203 · SP-2 V5).
+const ACTIONS = [
+  'assign-employee',
+  'set-note',
+  'recompute-status',
+  'delete',
+  'assign-account-type',
+  'assign-pay-responsibility',
+] as const;
 type Action = typeof ACTIONS[number];
 
 export async function POST(req: Request) {
@@ -20,13 +32,25 @@ export async function POST(req: Request) {
   if (guard instanceof Response) return guard;
   const session = guard;
   const body = await req.json().catch(() => ({}));
-  const { cids, action, value } = body as { cids?: string[]; action?: Action; value?: unknown };
+  const { cids, action, value, responsibility } = body as {
+    cids?: string[];
+    action?: Action;
+    value?: unknown;
+    // §ACCTYPE-2AXIS · V5 · D203 vế server. Kèm khi `assign-account-type` gán
+    // CID mà `payResponsibility` NULL (client GỞI, không đoán ở server).
+    responsibility?: unknown;
+  };
   if (!Array.isArray(cids) || cids.length === 0) return NextResponse.json({ ok: false, error: 'no-cids' }, { status: 400 });
   if (!action || !ACTIONS.includes(action)) return NextResponse.json({ ok: false, error: 'bad-action' }, { status: 400 });
   if (action === 'delete' && !await hasWsRole(session, 'LEADER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   // K5b · V0 · Gán Loại TK định nghĩa lại cách quy đổi tiền của cả tháng
   // (khoá gộp giá vốn · rate.ts:65+) ⇒ cùng bậc D40/D85. Gác Ở MÁY CHỦ (M3b).
   if (action === 'assign-account-type' && !await hasWsRole(session, 'FOUNDER')) {
+    return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  }
+  // §ACCTYPE-2AXIS · V5 · Trục Trách nhiệm thanh toán quyết cách tính Bonus
+  // (writers/ads-cost.ts · D260) ⇒ cùng bậc `assign-account-type` (D40/D85).
+  if (action === 'assign-pay-responsibility' && !await hasWsRole(session, 'FOUNDER')) {
     return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
 
@@ -91,9 +115,42 @@ export async function POST(req: Request) {
       });
       if (!tax) return NextResponse.json({ ok: false, error: 'account-type-not-in-taxonomy' }, { status: 400 });
     }
+    // §ACCTYPE-2AXIS · V5 · D203 vế server — CID có payResponsibility NULL đòi
+    // client GỬI KÈM `responsibility` trong body. Không gửi ⇒ 400. Client-only
+    // gác là gác dối (D203 GUARD ở PLAN GATE).
+    if (nextType != null) {
+      const missingResp = await prisma.googleAdsAccount.count({
+        where: { cid: { in: allowedCids }, payResponsibility: null },
+      });
+      if (missingResp > 0) {
+        if (!isPayResponsibility(responsibility)) {
+          return NextResponse.json(
+            { ok: false, error: 'responsibility-required', hint: 'Có CID chưa gán trục Trách nhiệm; body phải mang `responsibility` ∈ Ngưỡng|Thanh Toán Đầy Đủ.' },
+            { status: 400 },
+          );
+        }
+        // Gán payResponsibility CHỈ cho các CID đang NULL — CID đã có giữ nguyên.
+        await prisma.googleAdsAccount.updateMany({
+          where: { cid: { in: allowedCids }, payResponsibility: null },
+          data: { payResponsibility: responsibility as string },
+        });
+      }
+    }
     affected = (await prisma.googleAdsAccount.updateMany({
       where: { cid: { in: allowedCids } },
       data: { accountType: nextType },
+    })).count;
+  } else if (action === 'assign-pay-responsibility') {
+    // §ACCTYPE-2AXIS · V5 · Bảng mã ĐÓNG hai giá trị (D260 · pay-responsibility.mjs).
+    // value=null ⇒ bỏ gán (chỉ FOUNDER+ khi vá dữ liệu bẩn); chuỗi ⇒ phải là
+    // 'Ngưỡng' hoặc 'Thanh Toán Đầy Đủ'. Sai ⇒ 400 (cấm silent-accept · D260 GUARD).
+    const nextResp = value === null ? null : value;
+    if (nextResp !== null && !isPayResponsibility(nextResp)) {
+      return NextResponse.json({ ok: false, error: 'bad-pay-responsibility' }, { status: 400 });
+    }
+    affected = (await prisma.googleAdsAccount.updateMany({
+      where: { cid: { in: allowedCids } },
+      data: { payResponsibility: nextResp as string | null },
     })).count;
   }
 

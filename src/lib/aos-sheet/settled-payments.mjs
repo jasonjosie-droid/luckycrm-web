@@ -15,8 +15,10 @@
 // `AccountStatementPeriod.transactions` PHẢI import từ đây, không tự viết lại.
 //
 // Đính chính D141(d) · máy dò loại TK — parser đã confirm ở version 0.9.0:
-//   `Monthly charge` ⇒ `Invoice` (KHÔNG `Thường`) — 2 tài khoản CID 217, 854.
-//   `Threshold charge`/`Automatic payment` ⇒ Ngưỡng ứng viên.
+//   `Monthly charge` ⇒ `Invoice` (KHÔNG `TKCN` — sau §ACCTYPE-2AXIS · D257
+//   gộp `Thường`+`Ngưỡng` thành `TKCN`; comment cũ nói không phải "Thường")
+//   `Threshold charge`/`Automatic payment` ⇒ ứng viên trục 'Ngưỡng' (D260 — trục
+//     Trách nhiệm thanh toán ở CỘT TÀI KHOẢN, không phải giá trị Loại TK).
 //   `Manual payment` mixed.
 //
 // Luật 8e OK: 0 `settled-payments.ts` cùng thư mục (đã xoá khi convert). LKCRM

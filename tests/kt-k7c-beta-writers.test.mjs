@@ -323,9 +323,11 @@ console.log('\n(v) Ads Cost · khoá 3 vế · Bonus chỉ Ngưỡng · 0 H..L �
   //   với Total Pay là CHÍNH con số Pay col F (MỘT NGUỒN — D143c LUẬT MẸ).
   //   Bonus CHỈ ghi cho Ngưỡng (D140e), loại khác trống, bonus dương ở non-Ngưỡng
   //   ⇒ counter tách nhãn.
-  // DƯƠNG: branch gán Bonus theo accountType === 'Ngưỡng'
-  assert(/loaiTk\s*===\s*['"]Ngưỡng['"]/.test(adsSrc),
-    'ads-cost.ts có branch loaiTk === "Ngưỡng" cho Bonus (D140e · D143 khôi phục)');
+  // §ACCTYPE-2AXIS · D260 (25/08) · Bonus quyết bởi TRỤC TRÁCH NHIỆM (cột account),
+  // KHÔNG bởi tên Loại TK. Assertion cũ `loaiTk === 'Ngưỡng'` đã lỗi thời — cook
+  // §ACCTYPE-2AXIS thay bằng `acc.payResponsibility === 'Ngưỡng'`.
+  assert(/acc\.payResponsibility\s*===\s*['"]Ngưỡng['"]/.test(adsSrc),
+    'ads-cost.ts có branch acc.payResponsibility === "Ngưỡng" cho Bonus (D260 · thay loaiTk === Ngưỡng)');
   // DƯƠNG: counter tách nhãn adsCostBonusPositiveAtNonNguong (D140e detect gán sai loại)
   assert(/adsCostBonusPositiveAtNonNguong/.test(adsSrc),
     'ads-cost.ts đếm bonus dương ở CID không Ngưỡng qua adsCostBonusPositiveAtNonNguong (D140e signal)');

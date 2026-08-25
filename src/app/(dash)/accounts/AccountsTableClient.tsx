@@ -11,9 +11,13 @@ import SharedSortableTh from '@/components/table/SortableTh';
 
 type Row = {
   id: number; cid: string; accountName: string | null; currency: string | null;
-  // K5b · V0 · D127a·c · Loại TK per-CID (Invoice · Ngưỡng · …) — khoá quy đổi
-  // tiền theo tháng (rate.ts). null ⇒ chưa gán ⇒ loại khỏi tổng VNĐ (D127b).
+  // K5b · V0 · D127a·c · Loại TK per-CID (TKCN · MCC · Invoice · … · D257 — DANH SÁCH MỞ D90)
+  // khoá quy đổi tiền theo tháng (rate.ts). null ⇒ chưa gán ⇒ loại khỏi tổng VNĐ (D127b).
   accountType: string | null;
+  // §ACCTYPE-2AXIS · V5 (D260 · 25/08) — trục Trách nhiệm thanh toán:
+  //   'Ngưỡng' | 'Thanh Toán Đầy Đủ' | null (bảng mã đóng · pay-responsibility.mjs).
+  // Quyết cách tính Bonus ở writer AOS Sheet — NULL sau backfill = bất thường.
+  payResponsibility: string | null;
   computedStatus: string | null;
   balanceAmount: number | null; currentThresholdAmount: number | null; totalSpendAmount: number | null;
   billingDate: string | null; billingRemainingDays: number | null;
@@ -79,9 +83,9 @@ function parseDomains(raw: string | null | undefined): string[] {
 type Option = { id: number; name: string; code?: string };
 
 export default function AccountsTableClient({
-  rows, employees, accountTypes, canWrite, canDelete, canAssignAccountType, queryString,
+  rows, employees, accountTypes, canWrite, canDelete, canAssignAccountType, canAssignPayResponsibility, queryString,
 }: {
-  rows: Row[]; employees: Option[]; accountTypes: string[]; canWrite: boolean; canDelete: boolean; canAssignAccountType: boolean; queryString: string;
+  rows: Row[]; employees: Option[]; accountTypes: string[]; canWrite: boolean; canDelete: boolean; canAssignAccountType: boolean; canAssignPayResponsibility: boolean; queryString: string;
 }) {
   const router = useRouter();
   const { mode: currencyMode } = useCurrencyMode();
@@ -92,6 +96,11 @@ export default function AccountsTableClient({
   // K5b · V0 · '' = chưa chọn; '__NULL__' = bỏ gán (map sang value=null khi POST);
   // còn lại là value từ Taxonomy(ACCOUNT_TYPE) — CẤM hằng danh sách trong code.
   const [pickAccountType, setPickAccountType] = useState('');
+  // §ACCTYPE-2AXIS · V5 · '' = chưa chọn; '__NULL__' = bỏ gán; còn lại 'Ngưỡng' hoặc
+  // 'Thanh Toán Đầy Đủ' (bảng mã ĐÓNG · pay-responsibility.mjs · D260). Nếu bulk
+  // bar dùng chức năng "Áp dụng Loại TK" cho CID chưa có trục, dùng biến này gửi
+  // kèm body.responsibility (D203 vế client — server đòi lại nếu thiếu).
+  const [pickPayResponsibility, setPickPayResponsibility] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('standard');
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
@@ -175,12 +184,12 @@ export default function AccountsTableClient({
     else setSelected(new Set(allVisible));
   }
 
-  async function bulk(action: string, value?: unknown) {
+  async function bulk(action: string, value?: unknown, extra?: Record<string, unknown>) {
     if (selected.size === 0) return;
     setBusy(true);
     const res = await fetch('/api/accounts/bulk', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cids: [...selected], action, value }),
+      body: JSON.stringify({ cids: [...selected], action, value, ...extra }),
     });
     const j = await res.json();
     setBusy(false);
@@ -189,6 +198,7 @@ export default function AccountsTableClient({
       setSelected(new Set());
       setPickEmployee('');
       setPickAccountType('');
+      setPickPayResponsibility('');
       router.refresh();
     } else setMsg({ text: j.error || 'Lỗi', ok: false });
   }
@@ -211,7 +221,8 @@ export default function AccountsTableClient({
   // (canWrite 14→15). KHÔNG phải bê cột Project cũ (Project model gỡ) —
   // đây là cột mới đọc GoogleAdsAccount.affiliateOffer.
   // K5b · V0 · +1 cột Loại TK cho MỌI vai → 15→16 base cols (canWrite 16→17).
-  const colSpan = (canWrite ? 16 : 15) + (isExpert ? 7 : 0);
+  // §ACCTYPE-2AXIS · V5 · +1 cột Trách nhiệm cho MỌI vai → 16→17 base cols (canWrite 17→18).
+  const colSpan = (canWrite ? 17 : 16) + (isExpert ? 7 : 0);
 
   return (
     <>
@@ -240,10 +251,39 @@ export default function AccountsTableClient({
               <button
                 className="lp-btn"
                 disabled={busy || !pickAccountType}
-                onClick={() => bulk('assign-account-type', pickAccountType === '__NULL__' ? null : pickAccountType)}
+                onClick={() => bulk(
+                  'assign-account-type',
+                  pickAccountType === '__NULL__' ? null : pickAccountType,
+                  // §ACCTYPE-2AXIS · V5 · D203 · Đính kèm khi có — server chỉ đọc
+                  // nếu selected có CID payResponsibility=NULL, không thì bỏ qua.
+                  pickPayResponsibility && pickPayResponsibility !== '__NULL__'
+                    ? { responsibility: pickPayResponsibility }
+                    : undefined,
+                )}
                 title={pickAccountType ? `Gán ${pickAccountType === '__NULL__' ? '(bỏ gán)' : pickAccountType} cho ${selected.size} CID` : 'Chọn Loại TK trước'}
               >
                 Áp dụng Loại TK
+              </button>
+            </>
+          )}
+          {/* §ACCTYPE-2AXIS · V5 (D260 · 25/08) · Gán Trách nhiệm thanh toán HÀNG LOẠT.
+              Bảng mã ĐÓNG 2 giá trị (pay-responsibility.mjs) — CẤM hằng trong JSX,
+              nhưng đây là nghiệp vụ CANON (D203 vế client + server đối xứng). */}
+          {canAssignPayResponsibility && (
+            <>
+              <select className="lp-input" value={pickPayResponsibility} onChange={(e) => setPickPayResponsibility(e.target.value)} style={{ height: 32, width: 200 }} disabled={busy} title="Trách nhiệm thanh toán — quyết cách tính Bonus (writer AOS Sheet · D260)">
+                <option value="">— Trách nhiệm —</option>
+                <option value="__NULL__">(bỏ gán)</option>
+                <option value="Ngưỡng">Ngưỡng</option>
+                <option value="Thanh Toán Đầy Đủ">Thanh Toán Đầy Đủ</option>
+              </select>
+              <button
+                className="lp-btn"
+                disabled={busy || !pickPayResponsibility}
+                onClick={() => bulk('assign-pay-responsibility', pickPayResponsibility === '__NULL__' ? null : pickPayResponsibility)}
+                title={pickPayResponsibility ? `Gán trục ${pickPayResponsibility === '__NULL__' ? '(bỏ gán)' : pickPayResponsibility} cho ${selected.size} CID` : 'Chọn Trách nhiệm trước'}
+              >
+                Áp dụng Trách nhiệm
               </button>
             </>
           )}
@@ -309,6 +349,9 @@ export default function AccountsTableClient({
               {/* K5b · V0 · D127a·c · Cột Loại TK — luôn hiện cho mọi vai (đọc), gán
                   chỉ FOUNDER+ ở thanh bulk. CID chưa gán hiện nhãn cảnh báo. */}
               <th title="Loại TK — khoá quy đổi tiền per-CID (Taxonomy MỞ · D90)">Loại TK</th>
+              {/* §ACCTYPE-2AXIS · V5 (D260 · 25/08) — cột Trách nhiệm thanh toán. Cùng
+                  luật: luôn hiện, gán FOUNDER+ ở thanh bulk. Bảng mã ĐÓNG 2 giá trị. */}
+              <th title="Trách nhiệm thanh toán — quyết cách tính Bonus (writer AOS Sheet · D260)">Trách nhiệm</th>
               {isExpert && <th>Timezone</th>}
               <SortableTh label="Balance" sortId="balance" />
               <SortableTh label="Threshold" sortId="threshold" />
@@ -354,6 +397,15 @@ export default function AccountsTableClient({
                     a.accountType
                   ) : (
                     <span title="Chưa gán · CID này sẽ KHÔNG có Ads Cost VNĐ (D127b)" style={{ color: 'var(--data-neg)', fontStyle: 'italic' }}>chưa gán</span>
+                  )}
+                </td>
+                {/* §ACCTYPE-2AXIS · V5 · Cell Trách nhiệm. Cùng luật với Loại TK — nhãn
+                    cảnh báo cho NULL. Sau V1 backfill lẽ ra không còn ca này. */}
+                <td className="text-xs">
+                  {a.payResponsibility ? (
+                    a.payResponsibility
+                  ) : (
+                    <span title="Chưa gán · CID này sẽ KHÔNG được ghi Bonus (writer AOS · D260)" style={{ color: 'var(--data-neg)', fontStyle: 'italic' }}>chưa gán</span>
                   )}
                 </td>
                 {isExpert && <td className="text-xs muted">{a.timezone || '—'}</td>}

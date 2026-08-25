@@ -505,13 +505,22 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
       // USD frozen `paymentThresholdAmountUsd` (schema:340).
       const m3PaymentThresholdNative = num(acc.paymentThresholdAmount);
 
+      // §ACCTYPE-2AXIS · D257 (2026-08-25) — Loại TK gộp Ngưỡng+Thường thành TKCN.
+      // LPP payload có thể còn gửi 'Ngưỡng' hoặc 'Thường' cho đến khi extension
+      // update; remap tại cửa NHẬP để DB không sinh lại giá trị Loại TK đã bỏ
+      // (migration 20260825000000_kt_acctype_2axis đã dọn dữ liệu cũ).
+      const rawAccountType = str(acc.accountType);
+      const accountTypeRemapped = rawAccountType === 'Ngưỡng' || rawAccountType === 'Thường'
+        ? 'TKCN'
+        : rawAccountType;
+
       const accountData: Record<string, unknown> = {
         accountName: str(acc.accountName),
         currency: str(acc.currency),
         timezone: str(acc.timezone),
         status: str(acc.status),
         permissionLevel: str(acc.permissionLevel),
-        accountType: str(acc.accountType),
+        accountType: accountTypeRemapped,
         limitText: str(acc.limitText),
         hiddenLimitAmount: num(acc.hiddenLimitAmount),
         currentThresholdAmount: num(acc.currentThresholdAmount),

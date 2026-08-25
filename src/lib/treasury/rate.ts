@@ -9,7 +9,7 @@ import { prisma } from '@/lib/db';
 import { ratesByMonth, pickRateWithFallback, pickRateWithSource, type RateInputRow } from './rate-math.mjs';
 import { sumAdsCostForPeriod, monthsInRangeInclusive, paymentsUsdInMonth, type AdsCostPeriodResult } from './ads-cost-period.mjs';
 
-export type AccountType = string;   // Taxonomy-driven (Invoice·Ngưỡng·Thường·MCC·…) — D90
+export type AccountType = string;   // Taxonomy-driven (TKCN·MCC·Invoice·… · D257 · DANH SÁCH MỞ D90)
 
 /**
  * GIÁ MUA: ₫ per 1 đơn vị của (accountType, currency, workspace) trong targetMonth.
@@ -17,7 +17,7 @@ export type AccountType = string;   // Taxonomy-driven (Invoice·Ngưỡng·Thư
  * null ⇒ chưa có dữ liệu để suy ra (không đoán).
  *
  * @param targetMonth "YYYY-MM"
- * @param accountType Value từ Taxonomy(kind='ACCOUNT_TYPE') — VD 'Invoice' | 'Ngưỡng' | 'Thường' | 'MCC' | …
+ * @param accountType Value từ Taxonomy(kind='ACCOUNT_TYPE') — VD 'TKCN' | 'MCC' | 'Invoice' | … (D257 · DANH SÁCH MỞ)
  * @param currencyCode 'USD' | 'USDT' | 'EUR' | ... (code của Currency)
  * @param workspaceId  null = xuyên workspace (SYSTEM view)
  */

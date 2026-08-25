@@ -157,6 +157,10 @@ export function adsCostHandler() {
             id: true,
             cid: true,
             accountType: true,
+            // §ACCTYPE-2AXIS (D260) · trục Trách nhiệm thanh toán sống ở CỘT
+            // TÀI KHOẢN, không ở Taxonomy. Nhánh Bonus dưới đọc THẲNG cột này,
+            // KHÔNG tra danh mục (D260 GUARD).
+            payResponsibility: true,
             currency: true,
             affiliateOfferId: true,
             affiliateOffer: { select: { projectCode: true, offerName: true } },
@@ -191,12 +195,38 @@ export function adsCostHandler() {
       if (!acc) continue;
       const cid = acc.cid;
 
-      // Cổng ① · accountType (WARNING)
-      if (!acc.accountType) {
-        const k = 'adsCostSkippedByGate.noAccountType';
+      // §ACCTYPE-2AXIS (D260 · V4) · Cổng ① tách theo HAI TRỤC (D219):
+      //   accountType (Loại TK: TKCN·MCC·Invoice · D257) — dùng làm cột E Sheet.
+      //   payResponsibility ('Ngưỡng'|'Thanh Toán Đầy Đủ' · D260) — quyết Bonus.
+      // Hai trục độc lập ⇒ hai cổng khác. Cả hai NULL sau backfill V1 là BẤT
+      // THƯỜNG (đếm + WARNING). Chỉ payResponsibility NULL ⇒ counter riêng,
+      // SKIP (không đoán · SP-2 V4). Chỉ accountType NULL nhưng có
+      // payResponsibility='Ngưỡng' ⇒ default loaiTk='TKCN' (D223 tinh thần: NULL
+      // = Ngưỡng, và Ngưỡng sau V2 gộp = TKCN). Đây MỞ KHOÁ D223 vế 2 · SP-2
+      // V4 · DoD 19 — CẤM để Bonus trống SOLELY vì accountType NULL (D223 GUARD).
+      if (!acc.payResponsibility) {
+        const k = 'adsCostSkippedByGate.noPayResponsibility';
+        report.counters[k] = (report.counters[k] ?? 0) + 1;
+        console.warn(
+          `AdsCost: CID ${cid} thiếu payResponsibility — SKIP (Jason gán ở /accounts · D260)`,
+        );
+        continue;
+      }
+      let loaiTk: string;
+      if (acc.accountType) {
+        loaiTk = acc.accountType;
+      } else if (acc.payResponsibility === 'Ngưỡng') {
+        // D223 · accountType NULL + trục 'Ngưỡng' ⇒ default 'TKCN' post-V2 gộp.
+        loaiTk = 'TKCN';
+        const k = 'adsCostAccountTypeDefaultedByD223';
+        report.counters[k] = (report.counters[k] ?? 0) + 1;
+      } else {
+        // Trục 'Thanh Toán Đầy Đủ' không có default hợp lý (TKCN|MCC|Invoice) —
+        // SKIP với WARNING để Jason bulk-assign qua /accounts.
+        const k = 'adsCostSkippedByGate.noAccountTypeForFullPay';
         report.counters[k] = (report.counters[k] ?? 0) + 1;
         report.warnings.push(
-          `AdsCost: CID ${cid} chưa gán accountType — SKIP (Jason gán ở /accounts tab Loại TK · D127a)`,
+          `AdsCost: CID ${cid} có payResponsibility='Thanh Toán Đầy Đủ' nhưng thiếu accountType — SKIP (Jason gán TKCN|MCC|Invoice ở /accounts)`,
         );
         continue;
       }
@@ -211,7 +241,6 @@ export function adsCostHandler() {
       }
       const offerCode = acc.affiliateOffer.projectCode;
       const offerName = acc.affiliateOffer.offerName ?? '';
-      const loaiTk = acc.accountType;
 
       // Cổng ③ · settled tx (INFO — bình thường)
       const settled = filterSettledPayments(p.transactions);
@@ -256,8 +285,12 @@ export function adsCostHandler() {
       const totalPayInPeriod = sumSettledPaymentsNet(settled);
       const bonusKy = netCost - totalPayInPeriod;
 
-      // Detection: bonus > 0 ở CID không phải Ngưỡng ⇒ ĐẾM (D140e · signal gán sai loại)
-      if (bonusKy > 0 && loaiTk !== 'Ngưỡng') {
+      // §ACCTYPE-2AXIS (D260 · V4) · Bonus quyết bởi TRỤC TRÁCH NHIỆM (payResponsibility),
+      // KHÔNG bởi tên Loại TK. Khoá đếm giữ nguyên tên LOẠI TK (loaiTk) — SP-2 V4:
+      // "người đọc report cần biết loại nào, không phải trục nào".
+      // Detection: bonus > 0 ở CID có trách nhiệm KHÁC 'Ngưỡng' ⇒ ĐẾM (D140e ·
+      // signal gán sai trục · sau V1 backfill lẽ ra không còn ca này).
+      if (bonusKy > 0 && acc.payResponsibility !== 'Ngưỡng') {
         const k = `adsCostBonusPositiveAtNonNguong.${loaiTk}`;
         report.counters[k] = (report.counters[k] ?? 0) + 1;
       }
@@ -265,7 +298,7 @@ export function adsCostHandler() {
       // D143a · Ngày Bonus = ngày CUỐI trong tập settled đã dùng cho Pay
       const sortedDates = Array.from(perDayPay.keys()).sort();
       const maxSettledDate = sortedDates[sortedDates.length - 1];
-      if (loaiTk === 'Ngưỡng' && bonusKy > 0) {
+      if (acc.payResponsibility === 'Ngưỡng' && bonusKy > 0) {
         perPeriodBonus.push({ offerCode, loaiTk, bonusKy, maxSettledDate });
       }
 

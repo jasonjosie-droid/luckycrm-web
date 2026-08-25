@@ -55,6 +55,9 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
   // K5b · V0 · FOUNDER+ cho hành động gán Loại TK — gác Ở MÁY CHỦ (M3b · D124a).
   // Truyền xuống client CHỈ để ẩn cần gạt (client hint), quyết định vẫn ở API.
   const canAssignAccountType = await hasWsRole(session, 'FOUNDER');
+  // §ACCTYPE-2AXIS · V5 (D260 · 25/08) · Trục Trách nhiệm thanh toán cùng bậc FOUNDER —
+  // quyết cách tính Bonus (writers/ads-cost.ts). Client hint; server /api/accounts/bulk gác thật.
+  const canAssignPayResponsibility = canAssignAccountType;
   const [accounts, employees, statusCounts, countryRows, accountTypeRows, unclassifiedCount] = await withWorkspaceScope(session, () => Promise.all([
     prisma.googleAdsAccount.findMany({
       where, orderBy: { updatedAt: 'desc' },
@@ -132,6 +135,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
           canWrite={await hasWsRole(session, 'STAFF')}
           canDelete={await hasWsRole(session, 'LEADER')}
           canAssignAccountType={canAssignAccountType}
+          canAssignPayResponsibility={canAssignPayResponsibility}
           queryString={qs}
         />
       </div>
