@@ -405,11 +405,15 @@ console.log('\n▪ (8) grep `adsSpendAccrualUsd` trong src/ = 0 (γ khai tử ·
   eq(hits.length, 0, `(8) 0 file source có \`adsSpendAccrualUsd\` (thấy: ${hits.length})`);
 }
 
-// (9) grep nhãn "Ads (accrual kỳ)" trong src/ = 0
-console.log('\n▪ (9) grep nhãn "Ads (accrual kỳ)" trong src/ = 0');
+// (9) grep TỔ HỢP 2 kim (D203 · hai vế một mệnh đề mỗi vế):
+//   (9a) nhãn "Ads (accrual kỳ)"      = 0
+//   (9b) tooltip "Sẽ khớp sau HF-2"   = 0  ← chặn tooltip quay lại mà không
+//                                            cần field adsSpendAccrualUsd
+//                                            quay lại cùng.
+console.log('\n▪ (9) grep 2 kim nhãn ⚠ + tooltip HF-2 trong src/ = 0 (D203 · một mệnh đề mỗi vế)');
 {
   function walkNoComments(dir, needle, results = []) {
-    
+
     for (const e of readdirSync(dir, { withFileTypes: true })) {
       const full = join(dir, e.name);
       if (e.isDirectory()) {
@@ -426,8 +430,10 @@ console.log('\n▪ (9) grep nhãn "Ads (accrual kỳ)" trong src/ = 0');
     }
     return results;
   }
-  const hits = walkNoComments(resolve(process.cwd(), 'src'), 'Ads (accrual kỳ)');
-  eq(hits.length, 0, `(9) 0 file có nhãn "Ads (accrual kỳ)" (thấy: ${hits.length})`);
+  const labelHits = walkNoComments(resolve(process.cwd(), 'src'), 'Ads (accrual kỳ)');
+  eq(labelHits.length, 0, `(9a) 0 file có nhãn "Ads (accrual kỳ)" (thấy: ${labelHits.length})`);
+  const tooltipHits = walkNoComments(resolve(process.cwd(), 'src'), 'Sẽ khớp sau HF-2');
+  eq(tooltipHits.length, 0, `(9b) 0 file có tooltip "Sẽ khớp sau HF-2" (thấy: ${tooltipHits.length})`);
 }
 
 // (10) queryTopProjects 0 lần đọc BillingSnapshot
