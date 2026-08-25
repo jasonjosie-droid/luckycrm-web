@@ -522,8 +522,8 @@ function DualMonthCalendar({
         </button>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <MonthGrid y={anchor.y} m={anchor.m} from={from} to={to} onDayClick={onDayClick} />
-        <MonthGrid y={secondY} m={secondMonth} from={from} to={to} onDayClick={onDayClick} />
+        <MonthGrid y={anchor.y} m={anchor.m} from={from} to={to} onDayClick={onDayClick} onShiftMonth={shift} />
+        <MonthGrid y={secondY} m={secondMonth} from={from} to={to} onDayClick={onDayClick} onShiftMonth={shift} />
       </div>
     </div>
   );
@@ -533,11 +533,22 @@ function monthTitle(y: number, m: number): string {
   return new Intl.DateTimeFormat('vi-VN', { year: 'numeric', month: 'long' }).format(new Date(Date.UTC(y, m, 1)));
 }
 
+// V2 (2026-08-25 · §UI-DATEPICKER) — MonthGrid theo APG grid pattern:
+//   role="grid" · row · columnheader · gridcell(button role) · aria-selected
+//   ô đệm: role="gridcell" aria-hidden — KHÔNG bấm được, KHÔNG focus được
+//   roving tabindex: đúng MỘT ô có tabIndex=0 (mặc định = ngày `from` nếu
+//   rơi vào tháng này, else ngày 1); các ô khác tabIndex=-1
+//   bàn phím: ← → đổi ngày · ↑ ↓ đổi tuần · Home/End đầu/cuối tuần ·
+//             PageUp/PageDown gọi onShiftMonth (dịch anchor DualMonthCalendar) ·
+//             Enter/Space chọn (đi qua onDayClick)
+//   KHÔNG focus() khi mount — chỉ focus khi bàn phím kích hoạt (wantFocusRef).
+//   Panel mở vẫn để `first.focus()` (nút Đóng ở PanelHeader) nhận focus đầu.
 function MonthGrid({
-  y, m, from, to, onDayClick,
+  y, m, from, to, onDayClick, onShiftMonth,
 }: {
   y: number; m: number; from: string; to: string;
   onDayClick: (y: number, m: number, day: number) => void;
+  onShiftMonth?: (delta: number) => void;
 }) {
   const first = new Date(Date.UTC(y, m, 1));
   const firstDow = (first.getUTCDay() + 6) % 7; // Monday = 0
@@ -549,36 +560,115 @@ function MonthGrid({
   const weeks: (number | null)[][] = [];
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
 
+  const initFocus = (() => {
+    if (from) {
+      const parts = from.split('-');
+      const fy = Number(parts[0]);
+      const fmo = Number(parts[1]) - 1;
+      const fd = Number(parts[2]);
+      if (fy === y && fmo === m && fd >= 1 && fd <= daysInMonth) return fd;
+    }
+    return 1;
+  })();
+  const [focusedDay, setFocusedDay] = useState<number>(initFocus);
+  useEffect(() => {
+    if (focusedDay > daysInMonth) setFocusedDay(daysInMonth);
+  }, [y, m, daysInMonth, focusedDay]);
+  const wantFocusRef = useRef(false);
+  const buttonRefs = useRef<Record<number, HTMLButtonElement | null>>({});
+  useEffect(() => {
+    if (wantFocusRef.current) {
+      buttonRefs.current[focusedDay]?.focus();
+      wantFocusRef.current = false;
+    }
+  });
+
+  function move(next: number) {
+    if (next < 1 || next > daysInMonth) return;
+    wantFocusRef.current = true;
+    setFocusedDay(next);
+  }
+
+  function onKeyDown(e: React.KeyboardEvent<HTMLButtonElement>, day: number) {
+    switch (e.key) {
+      case 'ArrowLeft':  e.preventDefault(); move(day - 1); break;
+      case 'ArrowRight': e.preventDefault(); move(day + 1); break;
+      case 'ArrowUp':    e.preventDefault(); move(day - 7); break;
+      case 'ArrowDown':  e.preventDefault(); move(day + 7); break;
+      case 'Home': {
+        e.preventDefault();
+        const posInGrid = firstDow + day - 1;
+        const weekStart = Math.floor(posInGrid / 7) * 7;
+        const startDay = weekStart - firstDow + 1;
+        move(Math.max(1, startDay));
+        break;
+      }
+      case 'End': {
+        e.preventDefault();
+        const posInGrid = firstDow + day - 1;
+        const weekStart = Math.floor(posInGrid / 7) * 7;
+        const endDay = weekStart + 6 - firstDow + 1;
+        move(Math.min(daysInMonth, endDay));
+        break;
+      }
+      case 'PageUp':
+        e.preventDefault();
+        if (onShiftMonth) { wantFocusRef.current = true; onShiftMonth(-1); }
+        break;
+      case 'PageDown':
+        e.preventDefault();
+        if (onShiftMonth) { wantFocusRef.current = true; onShiftMonth(1); }
+        break;
+      case 'Enter':
+      case ' ':
+        e.preventDefault();
+        onDayClick(y, m, day);
+        break;
+    }
+  }
+
   return (
-    <div className="text-[11px]">
-      <div className="grid grid-cols-7 gap-0.5 text-center text-secondary mb-1">
-        {['T2','T3','T4','T5','T6','T7','CN'].map((d) => <div key={d} className="py-1">{d}</div>)}
+    <div className="text-[11px]" role="grid" aria-label={monthTitle(y, m)}>
+      <div role="row" className="grid grid-cols-7 gap-0.5 text-center text-secondary mb-1">
+        {['T2','T3','T4','T5','T6','T7','CN'].map((d) => (
+          <div key={d} role="columnheader" className="py-1">{d}</div>
+        ))}
       </div>
-      <div className="grid grid-cols-7 gap-0.5">
-        {weeks.flat().map((d, i) => {
-          if (d === null) return <div key={i} />;
-          const cellStr = ymd(y, m, d);
-          const inRange = cellStr >= from && cellStr <= to;
-          const isEdge = cellStr === from || cellStr === to;
-          return (
-            <button
-              key={i}
-              type="button"
-              onClick={() => onDayClick(y, m, d)}
-              aria-label={cellStr}
-              className={
-                isEdge
-                  ? 'min-h-[28px] rounded-md bg-action-primary text-white font-semibold'
-                  : inRange
-                    ? 'min-h-[28px] rounded-md bg-action-quiet-bg text-primary'
-                    : 'min-h-[28px] rounded-md text-primary hover:bg-surface-raised'
-              }
-            >
-              {d}
-            </button>
-          );
-        })}
-      </div>
+      {weeks.map((week, wi) => (
+        <div key={wi} role="row" className="grid grid-cols-7 gap-0.5">
+          {week.map((d, ci) => {
+            if (d === null) {
+              return <div key={ci} role="gridcell" aria-hidden="true" className="min-h-[28px]" />;
+            }
+            const cellStr = ymd(y, m, d);
+            const inRange = cellStr >= from && cellStr <= to;
+            const isEdge = cellStr === from || cellStr === to;
+            const isFocused = d === focusedDay;
+            return (
+              <button
+                key={ci}
+                ref={(el) => { buttonRefs.current[d] = el; }}
+                type="button"
+                role="gridcell"
+                aria-selected={inRange}
+                aria-label={cellStr}
+                tabIndex={isFocused ? 0 : -1}
+                onClick={() => onDayClick(y, m, d)}
+                onKeyDown={(e) => onKeyDown(e, d)}
+                className={
+                  isEdge
+                    ? 'min-h-[28px] rounded-md bg-action-primary text-white font-semibold'
+                    : inRange
+                      ? 'min-h-[28px] rounded-md bg-action-quiet-bg text-primary'
+                      : 'min-h-[28px] rounded-md text-primary hover:bg-surface-raised'
+                }
+              >
+                {d}
+              </button>
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 }
