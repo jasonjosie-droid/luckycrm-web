@@ -355,6 +355,10 @@ function PanelBody({
   onClose: () => void;
 }) {
   const today = todayVN();
+  // V3 · §UI-DATEPICKER · today string tiêm xuống DualMonthCalendar → MonthGrid.
+  // Nguồn duy nhất là todayVN() ở đây; MonthGrid KHÔNG tự đọc đồng hồ ⇒ test
+  // bơm today={'YYYY-MM-DD'} cố định để guard "hôm nay có viền" tất định.
+  const todayStr = ymd(today.y, today.m, today.day);
   const initFrom = active.kind === 'custom' ? active.from! : ymd(today.y, today.m, 1);
   const initTo = active.kind === 'custom' ? active.to! : ymd(today.y, today.m, today.day);
   const [fromInput, setFromInput] = useState(initFrom);
@@ -387,6 +391,7 @@ function PanelBody({
           setAnchor={setCalAnchor}
           from={fromInput}
           to={toInput}
+          today={todayStr}
           onDayClick={handleDayClick}
         />
 
@@ -482,12 +487,14 @@ function DualMonthCalendar({
   setAnchor,
   from,
   to,
+  today,
   onDayClick,
 }: {
   anchor: { y: number; m: number };
   setAnchor: (a: { y: number; m: number }) => void;
   from: string;
   to: string;
+  today: string;
   onDayClick: (y: number, m: number, day: number) => void;
 }) {
   function shift(delta: number) {
@@ -522,8 +529,8 @@ function DualMonthCalendar({
         </button>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <MonthGrid y={anchor.y} m={anchor.m} from={from} to={to} onDayClick={onDayClick} onShiftMonth={shift} />
-        <MonthGrid y={secondY} m={secondMonth} from={from} to={to} onDayClick={onDayClick} onShiftMonth={shift} />
+        <MonthGrid y={anchor.y} m={anchor.m} from={from} to={to} today={today} onDayClick={onDayClick} onShiftMonth={shift} />
+        <MonthGrid y={secondY} m={secondMonth} from={from} to={to} today={today} onDayClick={onDayClick} onShiftMonth={shift} />
       </div>
     </div>
   );
@@ -544,9 +551,13 @@ function monthTitle(y: number, m: number): string {
 //   KHÔNG focus() khi mount — chỉ focus khi bàn phím kích hoạt (wantFocusRef).
 //   Panel mở vẫn để `first.focus()` (nút Đóng ở PanelHeader) nhận focus đầu.
 function MonthGrid({
-  y, m, from, to, onDayClick, onShiftMonth,
+  y, m, from, to, today, onDayClick, onShiftMonth,
 }: {
   y: number; m: number; from: string; to: string;
+  // V3 · today là chuỗi YYYY-MM-DD tiêm từ trên xuống (PanelBody tính todayStr
+  // từ todayVN()). MonthGrid tuyệt đối KHÔNG đọc đồng hồ ⇒ test bơm today cố
+  // định để guard "hôm nay có ring" xanh mọi ngày trong năm.
+  today: string;
   onDayClick: (y: number, m: number, day: number) => void;
   onShiftMonth?: (delta: number) => void;
 }) {
@@ -643,7 +654,20 @@ function MonthGrid({
             const cellStr = ymd(y, m, d);
             const inRange = cellStr >= from && cellStr <= to;
             const isEdge = cellStr === from || cellStr === to;
+            const isToday = cellStr === today;
             const isFocused = d === focusedDay;
+            // V3: bốn trạng thái không chồng nghĩa:
+            //   mép khoảng   → nền action-primary + chữ trắng
+            //   trong khoảng → nền action-quiet-bg
+            //   hôm nay      → THÊM ring-1 inset primary (dùng viền, KHÔNG dùng
+            //                   nền — để chồng lên mép khoảng mà không nuốt dấu)
+            //   thường       → hover bg-surface-raised
+            const base = isEdge
+              ? 'min-h-[28px] rounded-md bg-action-primary text-white font-semibold'
+              : inRange
+                ? 'min-h-[28px] rounded-md bg-action-quiet-bg text-primary'
+                : 'min-h-[28px] rounded-md text-primary hover:bg-surface-raised';
+            const todayRing = isToday ? ' ring-1 ring-inset ring-primary' : '';
             return (
               <button
                 key={ci}
@@ -651,17 +675,12 @@ function MonthGrid({
                 type="button"
                 role="gridcell"
                 aria-selected={inRange}
+                aria-current={isToday ? 'date' : undefined}
                 aria-label={cellStr}
                 tabIndex={isFocused ? 0 : -1}
                 onClick={() => onDayClick(y, m, d)}
                 onKeyDown={(e) => onKeyDown(e, d)}
-                className={
-                  isEdge
-                    ? 'min-h-[28px] rounded-md bg-action-primary text-white font-semibold'
-                    : inRange
-                      ? 'min-h-[28px] rounded-md bg-action-quiet-bg text-primary'
-                      : 'min-h-[28px] rounded-md text-primary hover:bg-surface-raised'
-                }
+                className={base + todayRing}
               >
                 {d}
               </button>
