@@ -502,3 +502,64 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   .gag-drawer { display: none; }
   .gag-main { padding: 16px; }
 }
+
+/* ─── §UI-DATEPICKER · V5 · hiệu ứng + focus ring ─────────────────────
+   Năm hiệu ứng đã chốt ở PORT_UI-DATEPICKER §P2b (D258 chế độ CHỈ-HỌC):
+     1. panel mở       opacity 0→1 · translateY(15px)→0 · scale(.98)→1 · .25s
+     2. ô ngày hover   overlay opacity 0→.08 · scale(.4)→1 · .3s (nở từ giữa)
+     3. nút nav hover  scale(1.08)                      → motion-safe:hover:scale-[1.08] trong JSX
+     4. nút action hover translateY(-2px)               → motion-safe:hover:-translate-y-0.5 trong JSX
+     5. focus          outline 4px focus-ring, offset 2 → .tf-focus:focus-visible
+
+   VA CHẠM ring V3 vs focus V5 (MASTER cảnh báo):
+     V3 dùng ring-1 ring-inset ring-primary cho dấu HÔM NAY (box-shadow inset).
+     V5 dùng outline (native) cho focus ⇒ hai dấu KHÔNG TRANH CSS property.
+     Ô "hôm nay + đang focus" ⇒ thấy CẢ HAI: viền trong (ring n-900) + vòng ngoài
+     (outline focus-ring, offset 2px).
+
+   Cấm màu hex mới (D259 · theme-guard §1c). Chỉ dùng token đã có ở :root:
+     var(--text-primary)  (n-900) — nền overlay ô ngày
+     var(--focus-ring)    (accent-600) — vòng focus
+
+   prefers-reduced-motion: các keyframes-based (panel mở, cell overlay) chuyển
+   sang trạng thái CUỐI, không animate. Hover-scale/translate của Tailwind đã
+   được gate bằng motion-safe: prefix ở JSX, tự tôn trọng preference. */
+
+@keyframes tf-panel-open {
+  from { opacity: 0; transform: translateY(15px) scale(.98); }
+  to   { opacity: 1; transform: translateY(0)    scale(1);   }
+}
+.tf-panel-open { animation: tf-panel-open .25s ease-out; }
+
+@keyframes tf-cell-overlay {
+  from { opacity: 0;   transform: scale(.4); }
+  to   { opacity: .08; transform: scale(1);  }
+}
+.tf-cell { position: relative; overflow: hidden; }
+.tf-cell::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--text-primary);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(.4);
+}
+.tf-cell:hover::after {
+  animation: tf-cell-overlay .3s ease-out forwards;
+}
+
+.tf-focus:focus-visible {
+  outline: 4px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-panel-open { animation: none; }
+  .tf-cell:hover::after {
+    animation: none;
+    opacity: .08;
+    transform: scale(1);
+  }
+}

@@ -196,9 +196,10 @@ function QuickRow({
             disabled={pending}
             onClick={() => onPick(q.key)}
             className={
-              on
+              (on
                 ? 'min-h-[32px] px-3 text-xs rounded-md bg-white text-link font-semibold whitespace-nowrap'
-                : 'min-h-[32px] px-3 text-xs rounded-md text-secondary hover:bg-white/40 whitespace-nowrap'
+                : 'min-h-[32px] px-3 text-xs rounded-md text-secondary hover:bg-white/40 whitespace-nowrap')
+              + ' tf-focus'
             }
           >
             {q.label}
@@ -281,9 +282,10 @@ function PanelButton({
         aria-haspopup="dialog"
         aria-expanded={open}
         className={
-          isCustomActive
+          (isCustomActive
             ? 'min-h-[32px] px-3 text-xs rounded-md bg-action-primary text-white font-semibold whitespace-nowrap'
-            : 'min-h-[32px] px-3 text-xs rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised whitespace-nowrap'
+            : 'min-h-[32px] px-3 text-xs rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised whitespace-nowrap')
+          + ' tf-focus'
         }
       >
         <span className="inline-flex items-center gap-1">{btnLabel} <Icon name="expand_more" size={12} /></span>
@@ -299,7 +301,7 @@ function PanelButton({
           <div
             ref={dialogRef}
             tabIndex={-1}
-            className="w-full h-full md:h-auto md:max-w-[720px] md:w-full md:max-h-[90vh] overflow-y-auto rounded-none md:rounded-xl border border-decorative bg-surface-panel shadow-xl focus:outline-none"
+            className="tf-panel-open w-full h-full md:h-auto md:max-w-[720px] md:w-full md:max-h-[90vh] overflow-y-auto rounded-none md:rounded-xl border border-decorative bg-surface-panel shadow-xl focus:outline-none"
           >
             <PanelHeader onClose={onClose} />
             <PanelBody
@@ -327,7 +329,7 @@ function PanelHeader({ onClose }: { onClose: () => void }) {
         type="button"
         onClick={onClose}
         aria-label="Đóng"
-        className="min-w-[36px] min-h-[36px] rounded-md text-secondary hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus inline-flex items-center justify-center"
+        className="tf-focus min-w-[36px] min-h-[36px] rounded-md text-secondary hover:text-primary inline-flex items-center justify-center"
       >
         <Icon name="close" size={16} />
       </button>
@@ -433,14 +435,14 @@ function PanelBody({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[36px] px-4 text-sm rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised"
+            className="tf-focus min-h-[36px] px-4 text-sm rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
           >
             Đóng
           </button>
           <button
             type="button"
             onClick={() => onApplyCustom(fromInput, toInput)}
-            className="min-h-[36px] px-4 text-sm rounded-md bg-action-primary text-white font-semibold hover:bg-action-primary-hover"
+            className="tf-focus min-h-[36px] px-4 text-sm rounded-md bg-action-primary text-white font-semibold hover:bg-action-primary-hover motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
           >
             Áp dụng
           </button>
@@ -530,9 +532,10 @@ function PresetColumn({
             onClick={() => onPick(p.key)}
             onKeyDown={(e) => onKeyDown(e, idx)}
             className={
-              on
+              (on
                 ? 'text-left px-3 py-1.5 text-sm rounded-md bg-action-quiet-bg text-link font-semibold whitespace-nowrap'
-                : 'text-left px-3 py-1.5 text-sm rounded-md text-primary hover:bg-surface-raised whitespace-nowrap'
+                : 'text-left px-3 py-1.5 text-sm rounded-md text-primary hover:bg-surface-raised whitespace-nowrap')
+              + ' tf-focus'
             }
           >
             {p.label}
@@ -575,7 +578,7 @@ function DualMonthCalendar({
           type="button"
           onClick={() => shift(-1)}
           aria-label="Tháng trước"
-          className="min-w-[28px] min-h-[28px] rounded-md border border-decorative bg-surface-panel hover:bg-surface-raised"
+          className="tf-focus min-w-[28px] min-h-[28px] rounded-md border border-decorative bg-surface-panel hover:bg-surface-raised motion-safe:transition-transform motion-safe:hover:scale-[1.08]"
         >
           ‹
         </button>
@@ -586,7 +589,7 @@ function DualMonthCalendar({
           type="button"
           onClick={() => shift(1)}
           aria-label="Tháng sau"
-          className="min-w-[28px] min-h-[28px] rounded-md border border-decorative bg-surface-panel hover:bg-surface-raised"
+          className="tf-focus min-w-[28px] min-h-[28px] rounded-md border border-decorative bg-surface-panel hover:bg-surface-raised motion-safe:transition-transform motion-safe:hover:scale-[1.08]"
         >
           ›
         </button>
@@ -731,6 +734,9 @@ function MonthGrid({
                 ? 'min-h-[28px] rounded-md bg-action-quiet-bg text-primary'
                 : 'min-h-[28px] rounded-md text-primary hover:bg-surface-raised';
             const todayRing = isToday ? ' ring-1 ring-inset ring-primary' : '';
+            // V5: tf-cell = hover overlay (::after opacity 0→.08 · scale .4→1)
+            //     tf-focus = outline 4px focus-ring (native, không tranh với
+            //     ring-1 hôm nay vì ring dùng box-shadow inset).
             return (
               <button
                 key={ci}
@@ -743,7 +749,7 @@ function MonthGrid({
                 tabIndex={isFocused ? 0 : -1}
                 onClick={() => onDayClick(y, m, d)}
                 onKeyDown={(e) => onKeyDown(e, d)}
-                className={base + todayRing}
+                className={base + todayRing + ' tf-cell tf-focus'}
               >
                 {d}
               </button>
@@ -769,7 +775,7 @@ function FromToInputs({
           type="date"
           value={from}
           onChange={(e) => setFrom(e.target.value)}
-          className="min-h-[32px] px-2 text-xs rounded-md border border-decorative bg-surface-panel text-primary"
+          className="tf-focus min-h-[32px] px-2 text-xs rounded-md border border-decorative bg-surface-panel text-primary"
         />
       </label>
       <label className="flex items-center gap-1 text-xs text-secondary">
@@ -778,7 +784,7 @@ function FromToInputs({
           type="date"
           value={to}
           onChange={(e) => setTo(e.target.value)}
-          className="min-h-[32px] px-2 text-xs rounded-md border border-decorative bg-surface-panel text-primary"
+          className="tf-focus min-h-[32px] px-2 text-xs rounded-md border border-decorative bg-surface-panel text-primary"
         />
       </label>
     </div>
@@ -806,9 +812,10 @@ function QuarterPicker({
             type="button"
             onClick={() => onPick(q)}
             className={
-              on
+              (on
                 ? 'min-h-[32px] px-3 text-xs rounded-md bg-action-primary text-white font-semibold'
-                : 'min-h-[32px] px-3 text-xs rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised'
+                : 'min-h-[32px] px-3 text-xs rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised')
+              + ' tf-focus'
             }
           >
             {q}
@@ -820,7 +827,7 @@ function QuarterPicker({
         <select
           value={year}
           onChange={(e) => setYear(Number(e.target.value))}
-          className="min-h-[32px] px-2 text-xs rounded-md border border-decorative bg-surface-panel text-primary"
+          className="tf-focus min-h-[32px] px-2 text-xs rounded-md border border-decorative bg-surface-panel text-primary"
         >
           {years.map((y) => <option key={y} value={y}>{y}</option>)}
         </select>
