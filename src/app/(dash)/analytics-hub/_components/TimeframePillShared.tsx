@@ -7,7 +7,7 @@
 // nhưng trỏ trực tiếp để rõ điểm dùng.
 
 import { useSearchParams } from 'next/navigation';
-import TimeframeControl from '@/app/(dash)/dashboard/widgets/TimeframeControl';
+import TimeframeControl from '@/components/timeframe/TimeframeControl';
 import type { TimeframeInput } from '@/lib/dashboard/timeframe';
 import { parseTimeframeParam } from '@/lib/dashboard/timeframe';
 

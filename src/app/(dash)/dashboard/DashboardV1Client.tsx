@@ -15,7 +15,7 @@
 import type { DashboardV1Payload, TopProjectsMode } from '@/lib/dashboard/types';
 import type { TimeframeInput } from '@/lib/dashboard/timeframe';
 
-import TimeframeControl from './widgets/TimeframeControl';
+import TimeframeControl from '@/components/timeframe/TimeframeControl';
 import GranularityBadge from './widgets/GranularityBadge';
 import AlertStripW15 from './widgets/AlertStripW15';
 import HeroBigW6 from './widgets/HeroBigW6';

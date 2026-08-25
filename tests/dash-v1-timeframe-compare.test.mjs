@@ -216,7 +216,7 @@ console.log('\n▶ [11-12] source-level guard · TimeframeControl.tsx');
   const fs = await import('node:fs');
   const path = await import('node:path');
   const src = fs.readFileSync(
-    path.join(process.cwd(), 'src/app/(dash)/dashboard/widgets/TimeframeControl.tsx'),
+    path.join(process.cwd(), 'src/components/timeframe/TimeframeControl.tsx'),
     'utf8',
   );
   // [11] input cmp KHÔNG còn `disabled` / `aria-disabled` (đã gỡ FIX-B)
@@ -288,7 +288,7 @@ console.log('\n▶ [16-18] source-level · showCompare gate');
     'utf8',
   );
   const control = fs.readFileSync(
-    path.join(process.cwd(), 'src/app/(dash)/dashboard/widgets/TimeframeControl.tsx'),
+    path.join(process.cwd(), 'src/components/timeframe/TimeframeControl.tsx'),
     'utf8',
   );
 

@@ -212,7 +212,7 @@ console.log('\n▶ [5] regression · preset/custom/quarter vẫn ghi URL đúng'
   const fs = await import('node:fs');
   const path = await import('node:path');
   const src = fs.readFileSync(
-    path.join(process.cwd(), 'src/app/(dash)/dashboard/widgets/TimeframeControl.tsx'),
+    path.join(process.cwd(), 'src/components/timeframe/TimeframeControl.tsx'),
     'utf8',
   );
   truthy(/p\.set\(['"]tf['"], preset\)/.test(src),

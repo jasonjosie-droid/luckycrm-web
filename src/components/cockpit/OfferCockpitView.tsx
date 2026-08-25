@@ -21,7 +21,7 @@ import { prisma } from '@/lib/db';
 import { fetchCockpitData, MembershipInactiveError } from '@/lib/cockpit/fetch-data';
 import type { CockpitPayload } from '@/lib/cockpit/types';
 import { parseTimeframeParam } from '@/lib/dashboard/timeframe';
-import TimeframeControl from '@/app/(dash)/dashboard/widgets/TimeframeControl';
+import TimeframeControl from '@/components/timeframe/TimeframeControl';
 import ExplainButton from '@/components/ExplainButton';
 import { Icon } from '@/components/shell/icons';
 import {
