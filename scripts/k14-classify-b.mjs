@@ -28,10 +28,12 @@ function readSrc(fileRel) {
   return src;
 }
 
+// K14_OUT_DIR env override — guard fresh-test chạy vào tmpdir (khuôn atlas fresh-test).
+const OUT_DIR      = process.env.K14_OUT_DIR || join(ROOT, 'plans/20260814-kien-toan-lkcrm');
 const EDGES_NDJSON = join(ROOT, 'src/lib/pandora/atlas-edges.ndjson');
 const DOORS_NDJSON = join(ROOT, 'plans/20260814-kien-toan-lkcrm/K14_DOORS_VERDICTS.ndjson');
-const OUT_EDGES    = join(ROOT, 'plans/20260814-kien-toan-lkcrm/K14_EDGES_b.ndjson');
-const OUT_LAU      = join(ROOT, 'plans/20260814-kien-toan-lkcrm/K14_LAU_b.md');
+const OUT_EDGES    = join(OUT_DIR, 'K14_EDGES_b.ndjson');
+const OUT_LAU      = join(OUT_DIR, 'K14_LAU_b.md');
 
 // ---------------- K14b DOMAIN SET ----------------
 const K14B_DOMAINS = new Set([

@@ -12,9 +12,12 @@ import { fileURLToPath } from 'node:url';
 
 const __file = fileURLToPath(import.meta.url);
 const ROOT = path.resolve(path.dirname(__file), '..'); // lucky-crm/  (khuôn k14b · V1 hạ khỏi process.cwd())
+// K14_OUT_DIR env override — guard fresh-test chạy vào tmpdir để KHÔNG ghi đè
+// bản committed khi test chạy (khuôn `PANDORA_ATLAS_OUT` của atlas fresh-test).
+const OUT_DIR = process.env.K14_OUT_DIR || path.join(ROOT, 'plans/20260814-kien-toan-lkcrm');
 const ATLAS_EDGES = path.join(ROOT, 'src/lib/pandora/atlas-edges.ndjson');
 const DOORS_VERDICTS = path.join(ROOT, 'plans/20260814-kien-toan-lkcrm/K14_DOORS_VERDICTS.ndjson');
-const OUT_NDJSON = path.join(ROOT, 'plans/20260814-kien-toan-lkcrm/K14_EDGES_a.ndjson');
+const OUT_NDJSON = path.join(OUT_DIR, 'K14_EDGES_a.ndjson');
 
 const RULE_DATE = '2026-08-19';
 
