@@ -273,6 +273,11 @@ console.log('\n▶ (14) resolveTimeframe imported as VALUE (không type-only) ·
   // Cấm mở bằng `type {` — nếu type-only thì resolveTimeframe biến thành TYPE, gọi runtime sẽ ném
   truthy(!/^type\s*\{/.test(clause),
     'câu import KHÔNG mở bằng "type {" (giá trị, không type-only)');
+  // FIX-1 vế 3 · bịt lối lách `import { type resolveTimeframe, ... }` — clause KHÔNG mở bằng
+  // "type {" nên assertion trên vẫn xanh, nhưng resolveTimeframe vẫn là type-only. tsc bắt
+  // được ca này (lưới hai), guard vẫn phải nói đúng thứ nó kiểm: HÌNH DẠNG câu import.
+  truthy(!/\btype\s+resolveTimeframe\b/.test(clause),
+    'câu import KHÔNG có "type resolveTimeframe" (specifier type-only nội dòng)');
 }
 
 // ═══ (15) Mọi lời gọi resolveTimeframe(…) trong TF đều truyền ĐỦ 2 tham số ═══
@@ -316,8 +321,14 @@ console.log('\n▶ (17) Nhánh kind === "none" VẪN seed mùng-1-tháng-này (D
   const count = (bodySrc.match(/ymd\(today\.y,\s*today\.m,\s*1\)/g) || []).length;
   eq(count, 1,
     `ymd(today.y, today.m, 1) xuất hiện đúng 1 lần trong PanelBody (nhánh 'none')`);
-  truthy(/ymd\(today\.y,\s*today\.m,\s*today\.day\)/.test(bodySrc),
-    "PanelBody vẫn có ymd(today.y, today.m, today.day) — vế 'to' của mặc định");
+  // FIX-1 vế 1 · neo VÀO PHÉP GÁN, không vào lời gọi `ymd`.
+  // Bản cũ `truthy(/ymd\(today\.y, today\.m, today\.day\)/.test(bodySrc))` khớp CẢ
+  // `const todayStr = ymd(...)` (không liên quan 'none') lẫn `initTo = ymd(...)` (đúng
+  // vế cần khoá). Xoá vế `to` của 'none' vẫn XANH nhờ todayStr ⇒ mua niềm tin giả
+  // (ARCH §8.6). Dùng eq(count, 1) như vế thứ nhất để mutation làm count đổi.
+  const initToCount = (bodySrc.match(/initTo\s*=\s*ymd\(today\.y,\s*today\.m,\s*today\.day\)/g) || []).length;
+  eq(initToCount, 1,
+    `initTo = ymd(today.y, today.m, today.day) xuất hiện đúng 1 lần trong PanelBody (vế 'to' của nhánh 'none')`);
 }
 
 // ═══ (18) §DATEPICKER-SEED · 0 mã hex mới ═══
@@ -400,10 +411,25 @@ console.log(`\n═══ ${pass} pass · ${fail} fail ═══\n`);
  *    Edit PanelBody, else branch :
  *      thay hai dòng `initFrom = ymd(today.y, today.m, 1);` + `initTo = …day)`;
  *      bằng `const r = resolveTimeframe('MTD', nowDate); initFrom = ymdOfVN(r.fromDate); initTo = ymdOfVN(r.toDate);`
- *    Kỳ vọng: (17) ĐỎ — count = 0
+ *    Kỳ vọng: (17) VẾ 1 ĐỎ — count = 0 · VẾ 2 ĐỎ — initToCount = 0
+ *    (Sau FIX-1: hai vế cùng ĐỎ, không còn niềm tin giả từ todayStr.)
  *
- * ⓜ (control) bản GỐC không đột biến
- *    Kỳ vọng: TOÀN BỘ 18 KHỐI XANH.
+ * ─── FIX-1 · đột biến còn thiếu cho (14) (D177: N assertion ⇒ N đột biến) ───
+ *
+ * ⓝ đổi câu import sang type-only
+ *    Edit src/components/timeframe/TimeframeControl.tsx :28 :
+ *      import { resolveTimeframe, type TimeframeInput, type TimeframePreset } from '@/lib/dashboard/timeframe';
+ *      → import type { resolveTimeframe, TimeframeInput, TimeframePreset } from '@/lib/dashboard/timeframe';
+ *    Kỳ vọng: (14) ĐỎ — "câu import KHÔNG mở bằng 'type {'"
+ *
+ * ⓞ (FIX-1 vế 3 · bịt lối lách type-specifier nội dòng) đổi resolveTimeframe sang type nội dòng
+ *    Edit src/components/timeframe/TimeframeControl.tsx :28 :
+ *      import { resolveTimeframe, type TimeframeInput, type TimeframePreset } from '@/lib/dashboard/timeframe';
+ *      → import { type resolveTimeframe, type TimeframeInput, type TimeframePreset } from '@/lib/dashboard/timeframe';
+ *    Kỳ vọng: (14) ĐỎ — 'câu import KHÔNG có "type resolveTimeframe"'
+ *    Lưu ý: tsc cũng bắt được (gọi type như giá trị) — assertion đây là LƯỚI HAI về hình dạng.
+ *
+ * ⓟ (control) bản GỐC sau FIX-1 → toàn bộ 18 KHỐI XANH.
  * ═══════════════════════════════════════════════════════════════════════════ */
 
 process.exit(fail > 0 ? 1 : 0);
