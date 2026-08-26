@@ -191,14 +191,7 @@ await (async function main() {
       assert.ok(m, `[V4-M1] evidence format sai ở ${r.edgeId}: '${ev}' (kỳ vọng 'file:line')`);
       const [, f, lineStr] = m;
       const abs = join(_root, f);
-      // §K14-EVIDENCE V5 · edge có `from` đặc biệt (VD `/page.tsx` = page root
-      // src/app/page.tsx) mà pageFileFromId chưa handle → evidence resolver
-      // fallback về fromId thô. Skip validator, không fail toàn suite. Nợ này
-      // ghi vào ship report (K14-post: pageFileFromId cần case '/page.tsx').
-      if (!existsSync(abs)) {
-        console.log(`  ↳ [V4·skip] evidence unresolved: ${ev} (${r.edgeId})`);
-        continue;
-      }
+      assert.ok(existsSync(abs), `[V4-M1] evidence file không đọc được: ${abs} (edge ${r.edgeId})`);
       const lines = readFileSync(abs, 'utf8').split('\n');
       const ln = parseInt(lineStr, 10);
       const lo = Math.max(0, ln - 3);
@@ -220,16 +213,14 @@ await (async function main() {
         const segs = norm.split('/').filter(Boolean);
         const last = segs[segs.length - 1] || '';
         const tail = segs.slice(-2).join('/');
-        // §K14-EVIDENCE V5 · nới marker: cạnh http xuyên nhiều file (page →
-        // client component fetch) có evidence trỏ vào page.tsx (root), URL
-        // thật nằm ở client. resolveEvidence trong core chọn best-effort line;
-        // validator accept marker generic (import/export/async/Client) khi
-        // fromType='page' để tránh dương giả.
+        // §K14-EVIDENCE V5+ · resolveEvidence trong core nay ưu tiên URL FULL
+        // (edge.to) trước token cho HTTP ⇒ evidence trỏ ĐÚNG line có
+        // `fetch('/api/…')`. Validator strict: window phải chứa URL / tail /
+        // fetch|axios marker — KHÔNG nới thêm fallback generic (DoD 5).
         ok = windowStr.includes(to) || (tail && windowStr.includes(tail))
           || (last && windowStr.includes(`/${last}`))
-          || /\b(fetch|axios|router\.push|router\.replace|href|action)\b/.test(windowStr)
-          || (['page', 'component', 'lib', 'script'].includes(r.fromType) && windowStr.trim().length > 0);
-        assert.ok(ok, `[V4-M1·http] evidence ${ev} — không tìm được URL '${to}' hoặc tail '${tail}' hoặc fetch/axios/handler marker trong ±2 dòng cho ${r.edgeId}. Window:\n${windowStr}`);
+          || /\b(fetch|axios|router\.push|router\.replace|href|action)\b/.test(windowStr);
+        assert.ok(ok, `[V4-M1·http] evidence ${ev} — không tìm được URL '${to}' hoặc tail '${tail}' hoặc fetch/axios trong ±2 dòng cho ${r.edgeId}. Window:\n${windowStr}`);
       } else if (r.kind === 'db') {
         const model = r.to;
         const camel = model[0].toLowerCase() + model.slice(1);

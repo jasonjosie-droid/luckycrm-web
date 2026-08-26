@@ -400,6 +400,8 @@
 {"from":"/workspaces","fromType":"page","to":"/api/workspaces","toType":"api","kind":"http"}
 {"from":"scripts/k14-classify-a.mjs","fromType":"script","to":"/api/lpp/2fa-code","toType":"api","kind":"http"}
 {"from":"scripts/k14-classify-a.mjs","fromType":"script","to":"/api/lpp/sync","toType":"api","kind":"http"}
+{"from":"scripts/lib/k14-classify-core.mjs","fromType":"script","to":"/api/ai/providers","toType":"api","kind":"http"}
+{"from":"scripts/lib/k14-classify-core.mjs","fromType":"script","to":"/api/departments","toType":"api","kind":"http"}
 {"from":"scripts/lib/strip-comments.mjs","fromType":"script","to":"/api/cron/tick","toType":"api","kind":"http"}
 {"from":"scripts/lib/strip-comments.mjs","fromType":"script","to":"/api/foo","toType":"api","kind":"http"}
 {"from":"src/components/AiPanel.tsx","fromType":"component","to":"/api/ai/providers","toType":"api","kind":"http"}

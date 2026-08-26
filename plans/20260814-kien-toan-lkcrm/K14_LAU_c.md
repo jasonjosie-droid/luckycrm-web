@@ -15,7 +15,7 @@
 - **Doors reason:** Scanner miss helper cưỡng chế: checkSystemApi,requireSystem — nằm ngoài whitelist §2.3.
 - **Số cạnh chỉ vào cửa này (rổ K14c):** 1
 - **Nguồn (mẫu):**
-  - `/alerts` (page) → `/api/alerts/run` — src/app/(dash)/alerts/AlertsClient.tsx:75
+  - `/alerts` (page) → `/api/alerts/run` — src/app/(dash)/alerts/AlertsClient.tsx:77
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
   - Nếu cửa `/api/alerts/run` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role"] ⇒ caller trong rổ c (page/lib/component) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
@@ -34,7 +34,7 @@
 - **Doors reason:** Scanner miss helper cưỡng chế: checkSystemApi — nằm ngoài whitelist §2.3.
 - **Số cạnh chỉ vào cửa này (rổ K14c):** 1
 - **Nguồn (mẫu):**
-  - `/backups` (page) → `/api/backups` — src/app/(dash)/backups/page.tsx:8
+  - `/backups` (page) → `/api/backups` — src/app/(dash)/backups/BackupsClient.tsx:27
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
   - Nếu cửa `/api/backups` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role"] ⇒ caller trong rổ c (page/lib/component) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
@@ -53,7 +53,7 @@
 - **Doors reason:** Scanner ghi ["authn"]; thân handler còn role qua inline (await\s+require).
 - **Số cạnh chỉ vào cửa này (rổ K14c):** 1
 - **Nguồn (mẫu):**
-  - `/departments` (page) → `/api/departments` — src/app/(dash)/departments/page.tsx:11
+  - `/departments` (page) → `/api/departments` — src/app/(dash)/departments/DepartmentsClient.tsx:22
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
   - Nếu cửa `/api/departments` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role"] ⇒ caller trong rổ c (page/lib/component) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
@@ -72,7 +72,7 @@
 - **Doors reason:** Scanner ghi ["authn"]; thân handler còn role qua inline (await\s+require).
 - **Số cạnh chỉ vào cửa này (rổ K14c):** 1
 - **Nguồn (mẫu):**
-  - `/import` (page) → `/api/import/json` — src/app/(dash)/import/page.tsx:12
+  - `/import` (page) → `/api/import/json` — src/app/(dash)/import/ImportClient.tsx:53
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
   - Nếu cửa `/api/import/json` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role"] ⇒ caller trong rổ c (page/lib/component) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
@@ -91,7 +91,7 @@
 - **Doors reason:** Scanner ghi ["authn"]; thân handler còn role qua inline (await\s+require).
 - **Số cạnh chỉ vào cửa này (rổ K14c):** 1
 - **Nguồn (mẫu):**
-  - `/payroll` (page) → `/api/payroll/compute` — src/app/(dash)/payroll/page.tsx:19
+  - `/payroll` (page) → `/api/payroll/compute` — src/app/(dash)/payroll/PayrollClient.tsx:35
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
   - Nếu cửa `/api/payroll/compute` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role"] ⇒ caller trong rổ c (page/lib/component) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
@@ -110,7 +110,7 @@
 - **Doors reason:** Scanner ghi ["authn","ws"]; thân handler còn role qua inline (await\s+require,scopeWorkspaceI).
 - **Số cạnh chỉ vào cửa này (rổ K14c):** 1
 - **Nguồn (mẫu):**
-  - `/telegram` (page) → `/api/telegram` — src/app/(dash)/telegram/page.tsx:4
+  - `/telegram` (page) → `/api/telegram` — src/app/(dash)/telegram/TelegramClient.tsx:21
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
   - Nếu cửa `/api/telegram` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role","ws"] ⇒ caller trong rổ c (page/lib/component) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
@@ -129,7 +129,7 @@
 - **Doors reason:** Scanner ghi ["authn","ws"]; thân handler còn role qua inline (await\s+require,scopeWorkspaceI).
 - **Số cạnh chỉ vào cửa này (rổ K14c):** 1
 - **Nguồn (mẫu):**
-  - `/webhooks` (page) → `/api/webhooks` — src/app/(dash)/webhooks/page.tsx:8
+  - `/webhooks` (page) → `/api/webhooks` — src/app/(dash)/webhooks/WebhooksClient.tsx:24
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
   - Nếu cửa `/api/webhooks` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role","ws"] ⇒ caller trong rổ c (page/lib/component) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
@@ -148,7 +148,7 @@
 - **Doors reason:** Scanner ghi ["authn","ws"]; thân handler còn role qua inline (await\s+require,scopeWorkspaceI).
 - **Số cạnh chỉ vào cửa này (rổ K14c):** 1
 - **Nguồn (mẫu):**
-  - `src/components/treasury/ledger/ExpenseLedger.tsx` (component) → `/api/treasury/expense` — src/components/treasury/ledger/ExpenseLedger.tsx:4
+  - `src/components/treasury/ledger/ExpenseLedger.tsx` (component) → `/api/treasury/expense` — src/components/treasury/ledger/ExpenseLedger.tsx:169
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
   - Nếu cửa `/api/treasury/expense` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role","ws"] ⇒ caller trong rổ c (page/lib/component) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.

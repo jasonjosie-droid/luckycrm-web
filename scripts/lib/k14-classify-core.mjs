@@ -151,6 +151,13 @@ export function makeCore(ROOT) {
 
   // ---- Resolver: page-id → page.tsx file ----
   function pageFileFromId(pageId) {
+    // §K14-EVIDENCE V5+ · atlas dùng `/page.tsx` làm pageId cho page ROOT
+    // (`src/app/page.tsx`), không phải subdir. Handle case này trước để
+    // evidence không rơi vào `/page.tsx:1` fallback (file không tồn tại).
+    if (pageId === '/page.tsx' || pageId === 'page.tsx') {
+      const root = 'src/app/page.tsx';
+      if (existsSync(join(ROOT, root))) return root;
+    }
     const clean = pageId.replace(/^\//, '');
     const guesses = [
       `src/app/(dash)/${clean}/page.tsx`,
@@ -229,12 +236,16 @@ export function makeCore(ROOT) {
     const token = cache.tokenFor(edge.to, edge.toType);
     const abs = join(ROOT, file);
     if (!existsSync(abs)) return `${file}:1`;
-    const tries = [token, edge.to];
+    // §K14-EVIDENCE V5+ · DoD 5 (giữ `_validateEvidence` strict): với HTTP,
+    // thử URL FULL trước `token`. Cạnh `AiPanel|http|/api/ai/providers` phải
+    // trỏ line `fetch('/api/ai/providers')` (line 40), không phải line có
+    // string `providers` trong type union (line 10). Token last là fallback
+    // cuối, tránh dương giả từ substring collision.
+    const tries = edge.kind === 'http'
+      ? [edge.to, edge.to.replace(/^\/api\//, ''), token]
+      : [token, edge.to];
     if (edge.toType === 'model') {
       tries.push(token.charAt(0).toLowerCase() + token.slice(1));
-    }
-    if (edge.kind === 'http') {
-      tries.push(edge.to.replace(/^\/api\//, ''));
     }
     const _find = (src, t) => {
       let idx = src.findIndex((l) => l.includes(t));
@@ -243,35 +254,50 @@ export function makeCore(ROOT) {
       idx = src.findIndex((l) => l.toLowerCase().includes(tl));
       return idx;
     };
-    try {
-      const src = readFileSync(abs, 'utf8').split(/\r?\n/);
-      for (const t of tries) {
-        const idx = _find(src, t);
-        if (idx >= 0) return `${file}:${idx + 1}`;
-      }
-    } catch { /* fallthrough */ }
-    if (edge.fromType === 'page') {
-      const dir = file.replace(/\/page\.tsx$/, '');
-      for (const rel of listCoLocated(dir)) {
-        try {
-          const src = readFileSync(join(ROOT, rel), 'utf8').split(/\r?\n/);
-          for (const t of tries) {
-            const idx = _find(src, t);
-            if (idx >= 0) return `${rel}:${idx + 1}`;
-          }
-        } catch { /* skip */ }
+    // §K14-EVIDENCE V5+ · HTTP hai vòng:
+    //   Vòng 1 (STRICT · chỉ URL): file gốc + co-located với `edge.to` + tail.
+    //   Vòng 2 (FALLBACK · gồm token): file gốc + co-located với mọi try.
+    // Vòng 1 chống dương giả `token` khớp substring vô tình (VD 'scan' trong
+    // 'metaspy.ads-scanner'). Vòng 2 giữ fallback cho lib gọi qua helper name.
+    // STRICT chỉ dùng URL FULL (VD `/api/departments`). Tail rút gọn (`departments`)
+    // KHÔNG được dùng ở strict vì nó là 1 chuỗi ngắn dễ collision với biến/model
+    // trùng tên (VD biến `departments` khớp `prisma.<Model>.findMany` line).
+    const httpStrictTries = edge.kind === 'http' ? [edge.to] : null;
+    const _searchFile = (rel, list) => {
+      try {
+        const src = readFileSync(join(ROOT, rel), 'utf8').split(/\r?\n/);
+        for (const t of list) {
+          const idx = _find(src, t);
+          if (idx >= 0) return `${rel}:${idx + 1}`;
+        }
+      } catch { /* skip */ }
+      return null;
+    };
+    const _coLocatedDir = () => {
+      if (edge.fromType === 'page') return file.replace(/\/page\.tsx$/, '');
+      if (edge.fromType === 'api')  return file.replace(/\/route\.(ts|tsx)$/, '');
+      return null;
+    };
+    // Vòng 1 (STRICT) cho HTTP: file gốc + co-located với URL/tail ONLY
+    if (httpStrictTries) {
+      const hit = _searchFile(file, httpStrictTries);
+      if (hit) return hit;
+      const dir = _coLocatedDir();
+      if (dir) {
+        for (const rel of listCoLocated(dir)) {
+          const h = _searchFile(rel, httpStrictTries);
+          if (h) return h;
+        }
       }
     }
-    if (edge.fromType === 'api') {
-      const dir = file.replace(/\/route\.(ts|tsx)$/, '');
+    // Vòng 2 (FALLBACK) — tries đầy đủ (bao gồm token)
+    const hit = _searchFile(file, tries);
+    if (hit) return hit;
+    const dir = _coLocatedDir();
+    if (dir) {
       for (const rel of listCoLocated(dir)) {
-        try {
-          const src = readFileSync(join(ROOT, rel), 'utf8').split(/\r?\n/);
-          for (const t of tries) {
-            const idx = _find(src, t);
-            if (idx >= 0) return `${rel}:${idx + 1}`;
-          }
-        } catch { /* skip */ }
+        const h = _searchFile(rel, tries);
+        if (h) return h;
       }
     }
     return `${file}:1`;
