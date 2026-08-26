@@ -88,6 +88,29 @@ function hasDomainEntry(target, targetType) {
   );
 }
 
+// D263 · C4_DAT nêu cái giá "phải biết chi tiết bên trong <miền>" chỉ đúng khi
+// miền đích thực sự là THƯ MỤC có NHIỀU HƠN MỘT file. File trần (dir path
+// resolve về một file) và thư mục 1 file KHÔNG có "bên trong" nào để phải biết
+// ⇒ không phải ứng viên C4_DAT.
+const _domainFileCountCache = new Map();
+function domainFolderHasManyFiles(target, targetType) {
+  if (targetType !== 'lib' && targetType !== 'component') return false;
+  const parts = target.split('/');
+  if (parts.length < 3) return false;
+  const dir = parts.slice(0, 3).join('/');
+  if (_domainFileCountCache.has(dir)) return _domainFileCountCache.get(dir);
+  const abs = join(ROOT, dir);
+  let manyFiles = false;
+  try {
+    if (existsSync(abs) && statSync(abs).isDirectory()) {
+      const files = readdirSync(abs).filter((n) => /\.(ts|tsx|js|jsx|mjs)$/.test(n));
+      manyFiles = files.length > 1;
+    }
+  } catch { manyFiles = false; }
+  _domainFileCountCache.set(dir, manyFiles);
+  return manyFiles;
+}
+
 // ---------------- Load nguồn ----------------
 function readNdjson(path) {
   return readFileSync(path, 'utf8')
@@ -254,11 +277,13 @@ function classify(edge, evidenceCache) {
   }
 
   // ---- (4) ĐẮT ----
+  // D263 · chỉ bật khi miền đích là thư mục có >1 file — file trần / miền 1-file
+  // không có "bên trong" nào để phải biết ⇒ không phải C4_DAT (ARCH §3).
   if (kind === 'import' && fromType !== toType && (toType === 'lib' || toType === 'component')) {
     // Cross-domain import to lib/component without index.ts/client.ts entry
     const fromDom = domainOf(from, fromType);
     const toDom = domainOf(to, toType);
-    if (fromDom !== toDom && !hasDomainEntry(to, toType)) {
+    if (fromDom !== toDom && domainFolderHasManyFiles(to, toType) && !hasDomainEntry(to, toType)) {
       const ln = evidenceCache.line(from, to);
       return {
         edgeId, from, fromType, to, toType, kind,
@@ -271,7 +296,7 @@ function classify(edge, evidenceCache) {
   if (kind === 'import' && fromType === 'lib' && toType === 'lib') {
     const fromDom = domainOf(from, fromType);
     const toDom = domainOf(to, toType);
-    if (fromDom !== toDom && !hasDomainEntry(to, toType)) {
+    if (fromDom !== toDom && domainFolderHasManyFiles(to, toType) && !hasDomainEntry(to, toType)) {
       const ln = evidenceCache.line(from, to);
       return {
         edgeId, from, fromType, to, toType, kind,
@@ -444,7 +469,22 @@ for (let i = 0; i < k14bEdges.length; i++) {
 }
 
 // ---------------- Write NDJSON ----------------
-const lines = results.map((r) => {
+// D153 · Plan A' · dedupe tất định theo edgeId (khuôn k14a-classify.mjs:397-405).
+// Nguồn trùng: cạnh vào nhóm miền K14b từ HAI hướng (nút from thuộc scripts
+// domain khớp một page:* hay lib domain do domainOf phân giải kép) hoặc atlas
+// bug scanner cũ. Dedupe cửa cuối làm bằng chứng SỐ DÒNG NDJSON = SỐ edgeId
+// UNIQUE — điều kiện guard fresh-test V4 sau này.
+const _seenEdgeIds = new Set();
+const dedupedResults = [];
+for (const r of results) {
+  if (_seenEdgeIds.has(r.edgeId)) continue;
+  _seenEdgeIds.add(r.edgeId);
+  dedupedResults.push(r);
+}
+const _dupeCount = results.length - dedupedResults.length;
+if (_dupeCount > 0) console.log(`  Dedupe: ${results.length} → ${dedupedResults.length} (loại ${_dupeCount} trùng edgeId)`);
+
+const lines = dedupedResults.map((r) => {
   // enforce whitelist keys
   const base = {
     edgeId: r.edgeId,
