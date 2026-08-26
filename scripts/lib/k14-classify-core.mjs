@@ -233,7 +233,12 @@ export function makeCore(ROOT) {
       }
       const parts = to.split('/');
       const last = parts[parts.length - 1] || to;
-      return last.replace(/\.(tsx?|mjs|mts|jsx?)$/, '');
+      const noExt = last.replace(/\.(tsx?|mjs|mts|jsx?)$/, '');
+      // §K14-EVIDENCE FIX-2 · `xxx/index.ts` collision: 'index' match hàng loạt
+      // `startIndex`/`endIndex`/`this.index`. Dùng parent dir làm token cho barrel
+      // import (khớp k14a `if (base==='index') push(parts[parts.length-2])` cũ).
+      if (noExt === 'index' && parts.length >= 2) return parts[parts.length - 2];
+      return noExt;
     }
     line() { return 1; }
   }

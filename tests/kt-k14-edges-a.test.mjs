@@ -18,6 +18,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { makeCore } from '../scripts/lib/k14-classify-core.mjs';
+import { stripComments } from '../scripts/lib/strip-comments.mjs';
 
 await (async function main() {
   const _dir = dirname(fileURLToPath(import.meta.url));
@@ -216,20 +218,36 @@ await (async function main() {
     return [v.to];
   }
   const _importLineRe = /^\s*import\b[^;]*from\s+['"]/;
+  // §K14-EVIDENCE FIX-2 · D176 vế FILE + `unresolved:` prefix skip · khớp
+  // khuôn kt-k14-edges-b/-c sau FIX-1.
+  const _core = makeCore(_root);
+  function _expectedFromFile(r) {
+    if (r.fromType === 'lib' || r.fromType === 'component' || r.fromType === 'script') return r.from;
+    if (r.fromType === 'page') return _core.pageFileFromId(r.from);
+    if (r.fromType === 'api')  return _core.apiRouteFile(r.from);
+    return null;
+  }
   function assertEvidenceValid(vs) {
     for (const v of vs) {
       const ev = v.evidence?.[0];
       assert.ok(ev, `[V4-M1] evidence[0] vắng cho ${v.edgeId}`);
+      // §K14-EVIDENCE FIX-2 · unresolved: skip (resolver khai explicit).
+      if (typeof ev === 'string' && ev.startsWith('unresolved:')) continue;
       const m = ev.match(/^(.+):(\d+)$/);
       assert.ok(m, `[V4-M1] evidence format sai ở ${v.edgeId}: '${ev}' (kỳ vọng 'file:line')`);
       const [, f, lineStr] = m;
+      // §K14-EVIDENCE FIX-2 · D176 vế FILE — evidence file phải LÀ from-file.
+      const expected = _expectedFromFile(v);
+      if (expected !== null) {
+        assert.strictEqual(f, expected,
+          `[V4-M0 · D176] evidence file '${f}' phải LÀ from-file '${expected}' (fromType=${v.fromType} · from=${v.from}). Edge: ${v.edgeId}`);
+      }
       const abs = join(_root, f);
       if (!existsSync(abs)) {
-        // page → resolved file may not exist for some route-groups. Bỏ qua (§8.6 áp
-        // khi file mở được; nếu file ảo ⇒ đánh dấu bằng luật khác — không assert ở đây).
         continue;
       }
-      const lines = readFileSync(abs, 'utf8').split('\n');
+      // §K14-EVIDENCE FIX-2 · strip comment window (khớp resolver strip · D264).
+      const lines = stripComments(readFileSync(abs, 'utf8')).split('\n');
       const ln = parseInt(lineStr, 10);
       const lo = Math.max(0, ln - 3);
       const hi = Math.min(lines.length, ln + 2);

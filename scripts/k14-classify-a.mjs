@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { edgeDomainOf, hasDomainEntryV2 } from './lib/k14-classify-core.mjs';
+import { edgeDomainOf, hasDomainEntryV2, makeCore } from './lib/k14-classify-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); // lucky-crm/
 // K14_OUT_DIR env override — guard fresh-test chạy vào tmpdir để KHÔNG ghi đè
@@ -59,175 +59,13 @@ const my = edges.filter(
 
 // (hasDomainEntry moved to lib/k14-classify-core.mjs · hasDomainEntryV2)
 
-// Evidence extractor — trả file:line cho `from` grep token cuối của `to`
-const fileCache = new Map();
-function readFile(p) {
-  if (fileCache.has(p)) return fileCache.get(p);
-  try {
-    const t = fs.readFileSync(path.join(ROOT, p), 'utf8');
-    fileCache.set(p, t);
-    return t;
-  } catch {
-    fileCache.set(p, null);
-    return null;
-  }
-}
-
-// Cho page id `/foo/bar`, tìm file trang thật (page.tsx / layout.tsx)
-function resolvePageFile(pageId) {
-  const seg = pageId === '/' ? '' : pageId.replace(/^\//, '');
-  const base = path.join('src', 'app', '(dash)', seg);
-  const cands = ['page.tsx', 'page.ts', 'layout.tsx', 'layout.ts'];
-  for (const c of cands) {
-    const p = path.join(base, c);
-    if (fs.existsSync(path.join(ROOT, p))) return p.replace(/\\/g, '/');
-  }
-  // fallback không route-group
-  const base2 = path.join('src', 'app', seg);
-  for (const c of cands) {
-    const p = path.join(base2, c);
-    if (fs.existsSync(path.join(ROOT, p))) return p.replace(/\\/g, '/');
-  }
-  return null;
-}
-
-// Walk a directory returning all .ts/.tsx files (excluding node_modules)
-function walkTs(dir) {
-  const out = [];
-  const abs = path.join(ROOT, dir);
-  if (!fs.existsSync(abs)) return out;
-  const stack = [abs];
-  while (stack.length) {
-    const cur = stack.pop();
-    let ents;
-    try { ents = fs.readdirSync(cur, { withFileTypes: true }); } catch { continue; }
-    for (const ent of ents) {
-      if (ent.name === 'node_modules' || ent.name === '.next') continue;
-      const p = path.join(cur, ent.name);
-      if (ent.isDirectory()) stack.push(p);
-      else if (/\.(ts|tsx|mjs|mts)$/.test(ent.name)) {
-        out.push(path.relative(ROOT, p).replace(/\\/g, '/'));
-      }
-    }
-  }
-  return out;
-}
-
-// Cho page id `/foo/bar`, tìm TẤT CẢ file thuộc page node (page.tsx + layout +
-// _components/**) — R3 mapping maps mọi child file dưới dir về cùng page node.
-function resolvePageFiles(pageId) {
-  const seg = pageId === '/' ? '' : pageId.replace(/^\//, '');
-  const cands = [
-    path.join('src', 'app', '(dash)', seg),
-    path.join('src', 'app', seg),
-  ];
-  const out = [];
-  for (const base of cands) {
-    if (fs.existsSync(path.join(ROOT, base))) {
-      out.push(...walkTs(base));
-    }
-  }
-  return out;
-}
-
-function findEvidenceForEdge(e) {
-  // Xác định danh sách file candidate cho `from`
-  let candidateFiles = [];
-  if (e.fromType === 'page') candidateFiles = resolvePageFiles(e.from);
-  else if (fs.existsSync(path.join(ROOT, e.from))) candidateFiles = [e.from];
-
-  if (candidateFiles.length === 0) return [`${e.from}:1`];
-
-  // Token grep phụ thuộc kind
-  let tokens = [];
-  if (e.kind === 'import') {
-    if (e.toType === 'lib' || e.toType === 'component') {
-      const base = path.basename(e.to, path.extname(e.to));
-      const parts = e.to.split('/');
-      tokens.push(base);
-      if (parts.length >= 2) tokens.push(parts.slice(-2).join('/'));
-      // Alias '@/lib/...' hoặc '@/components/...'
-      if (e.to.startsWith('src/lib/')) {
-        const stripped = e.to.slice('src/lib/'.length).replace(/\.(ts|tsx|mjs|mts)$/, '');
-        tokens.push(`@/lib/${stripped}`);
-        if (stripped.endsWith('/index')) tokens.push(`@/lib/${stripped.slice(0, -'/index'.length)}`);
-      }
-      if (e.to.startsWith('src/components/')) {
-        const stripped = e.to.slice('src/components/'.length).replace(/\.(ts|tsx|mjs|mts)$/, '');
-        tokens.push(`@/components/${stripped}`);
-        if (stripped.endsWith('/index')) tokens.push(`@/components/${stripped.slice(0, -'/index'.length)}`);
-      }
-      // Relative form: từ dir của từng candidateFile → target
-      //  (VD './discovery' cho `src/lib/crawlers/rewardful.ts` → `src/lib/crawlers/discovery/index.ts`)
-      //  Token này ĐI KÈM candidateFile — sẽ tính lại trong vòng lặp bên dưới.
-      // Nếu target là <dir>/index.ts ⇒ thêm basename của dir như token
-      if (base === 'index' && parts.length >= 2) tokens.push(parts[parts.length - 2]);
-    } else if (e.toType === 'page') {
-      // Page self-loop hoặc page-cross-page: bằng chứng ở line có `import` với path
-      //  relative hoặc alias. Không có mapping ngược từ page slug về file, vậy dùng
-      //  cờ SELF_LOOP để cho phép guard nhận `import ` + `from '` như neo.
-      tokens.push('__PAGE_IMPORT_SELF_LOOP__');
-    } else {
-      tokens.push(e.to);
-    }
-  } else if (e.kind === 'db') {
-    const camel = e.to.charAt(0).toLowerCase() + e.to.slice(1);
-    tokens.push(`prisma.${camel}`, `db.${camel}`, `.${camel}.`, `.${camel}(`, e.to);
-  } else if (e.kind === 'http') {
-    tokens.push(e.to);
-    const seg = e.to.split('/').filter(Boolean).pop();
-    if (seg) tokens.push(seg);
-  } else {
-    tokens.push(e.to);
-  }
-
-  // Ưu tiên file gần nhất (page.tsx trước, rồi layout, rồi _components)
-  candidateFiles.sort((a, b) => {
-    const rank = (f) => {
-      if (f.endsWith('/page.tsx') || f.endsWith('/page.ts')) return 0;
-      if (f.endsWith('/layout.tsx') || f.endsWith('/layout.ts')) return 1;
-      return 2;
-    };
-    return rank(a) - rank(b);
-  });
-
-  const isPageSelfLoop = tokens.includes('__PAGE_IMPORT_SELF_LOOP__');
-  const importLineRe = /^\s*import\b[^;]*from\s+['"]/;
-
-  // Tính relative form cho mỗi candidateFile → target (import edges)
-  function relativeTokens(f) {
-    if (e.kind !== 'import') return [];
-    if (e.toType !== 'lib' && e.toType !== 'component') return [];
-    const rel = path.relative(path.dirname(f), e.to).replace(/\\/g, '/');
-    let noExt = rel.replace(/\.(ts|tsx|mjs|mts)$/, '');
-    const out = [];
-    if (!noExt.startsWith('.')) noExt = './' + noExt;
-    // CẤM emit token quá generic ('.', './') — line 1 comment thường có nhiều dấu
-    if (noExt.length > 3) out.push(noExt);
-    if (noExt.endsWith('/index')) {
-      const shorter = noExt.slice(0, -'/index'.length);
-      if (shorter.length > 3) out.push(shorter);
-    }
-    return out;
-  }
-
-  for (const f of candidateFiles) {
-    const txt = readFile(f);
-    if (!txt) continue;
-    const lines = txt.split(/\r?\n/);
-    const relTokens = relativeTokens(f);
-    for (let i = 0; i < lines.length; i++) {
-      // Page self-loop / page-to-page import: khớp mọi dòng import
-      if (isPageSelfLoop && importLineRe.test(lines[i])) return [`${f}:${i + 1}`];
-      for (const t of [...tokens, ...relTokens]) {
-        if (t === '__PAGE_IMPORT_SELF_LOOP__') continue;
-        if (t && lines[i].includes(t)) return [`${f}:${i + 1}`];
-      }
-    }
-  }
-  // Không thấy — trả file đầu tiên line 1 (guard sẽ xử lý nếu file thật)
-  return [`${candidateFiles[0]}:1`];
-}
+// §K14-EVIDENCE FIX-2 · MASTER phán 26/08 (RULE-3):
+// k14a nay dùng `resolveEvidence` của core — thân duy nhất, hành vi duy nhất.
+// Bản `findEvidenceForEdge` riêng cũ (+ resolvePageFiles/walkTs/readFile helper)
+// mang đúng con bug FIX-1 vừa chữa (rơi sang file khác + không strip comment)
+// ⇒ 39 evidence trỏ SAI FILE ở rổ A. Xoá bản riêng, dùng core.
+const _core = makeCore(ROOT);
+const _evCache = new _core.EvidenceCache();
 
 // CLASSIFY — thứ tự §3 (LẬU → TRÁI LUẬT → NGÕ CỤT → ĐẮT → HỢP LỆ)
 function classify(e) {
@@ -351,7 +189,9 @@ let pilotMs = null;
 for (let i = 0; i < my.length; i++) {
   const e = my[i];
   const c = classify(e);
-  const evidence = findEvidenceForEdge(e);
+  // §K14-EVIDENCE FIX-2 · core resolver (RULE-3). Wrap trong array giữ shape
+  // `evidence: string[]` bản NDJSON hiện tại.
+  const evidence = [_core.resolveEvidence(e, _evCache)];
   const entry = {
     edgeId: `${e.from}|${e.kind}|${e.to}`,
     from: e.from,
