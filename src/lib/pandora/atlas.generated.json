@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-26T12:08:52+07:00",
-  "gitSha": "7d9cdfe",
+  "generatedAt": "2026-08-26T14:27:54+07:00",
+  "gitSha": "0439b0c",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
@@ -12685,8 +12685,7 @@
       "fromType": "component",
       "to": "src/lib/dashboard/timeframe.ts",
       "toType": "lib",
-      "kind": "import",
-      "typeOnly": true
+      "kind": "import"
     },
     {
       "from": "src/components/treasury/ledger/ExpenseLedger.tsx",

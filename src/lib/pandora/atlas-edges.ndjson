@@ -887,7 +887,7 @@
 {"from":"src/components/shell/RailNav.tsx","fromType":"component","to":"src/components/shell/nav-data.ts","toType":"component","kind":"import","typeOnly":true}
 {"from":"src/components/table/SortableTh.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/timeframe/TimeframeControl.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
-{"from":"src/components/timeframe/TimeframeControl.tsx","fromType":"component","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/components/timeframe/TimeframeControl.tsx","fromType":"component","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"src/components/treasury/ledger/ExpenseLedger.tsx","fromType":"component","to":"src/components/treasury/ledger/LedgerRowInput.tsx","toType":"component","kind":"import"}
 {"from":"src/components/widgets/Widget.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/widgets/Widget.tsx","fromType":"component","to":"src/lib/format.ts","toType":"lib","kind":"import"}

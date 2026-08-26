@@ -25,7 +25,7 @@
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
-import type { TimeframeInput, TimeframePreset } from '@/lib/dashboard/timeframe';
+import { resolveTimeframe, type TimeframeInput, type TimeframePreset } from '@/lib/dashboard/timeframe';
 import { Icon } from '@/components/shell/icons';
 
 const QUICK: { key: TimeframePreset; label: string }[] = [
@@ -52,6 +52,16 @@ function todayVN(): { y: number; m: number; day: number } {
 
 function ymd(y: number, m: number, day: number): string {
   return `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+// §DATEPICKER-SEED · quy đổi instant UTC → chuỗi YYYY-MM-DD theo VN wall-clock.
+// resolveTimeframe trả Date mang instant UTC; toISOString().slice(0,10) SAI vì
+// đầu tháng VN nằm ở 17:00 UTC ngày trước ⇒ lệch một ngày. Cùng phép cộng offset
+// mà todayVN() dùng, giữ MỘT quy ước giờ cho cả khối.
+function ymdOfVN(d: Date): string {
+  const t = d.getTime() + 7 * 3600 * 1000;
+  const u = new Date(t);
+  return ymd(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate());
 }
 
 // Preset đang active suy từ URL params.
@@ -361,11 +371,45 @@ function PanelBody({
   // Nguồn duy nhất là todayVN() ở đây; MonthGrid KHÔNG tự đọc đồng hồ ⇒ test
   // bơm today={'YYYY-MM-DD'} cố định để guard "hôm nay có viền" tất định.
   const todayStr = ymd(today.y, today.m, today.day);
-  const initFrom = active.kind === 'custom' ? active.from! : ymd(today.y, today.m, 1);
-  const initTo = active.kind === 'custom' ? active.to! : ymd(today.y, today.m, today.day);
+  // §DATEPICKER-SEED · D241/D269/D259 · MỘT nguồn thời gian cho cả khối.
+  // Dựng Date ổn định từ todayVN() rồi truyền tường minh vào resolveTimeframe —
+  // V3 đã cố ý tiêm today để MonthGrid không đọc đồng hồ; nếu ở đây lại gọi
+  // resolveTimeframe với `now` mặc định thì V3 vỡ (test bơm today cố định nhưng
+  // preset lại lệch theo đồng hồ thật). Noon UTC = 19:00 VN cùng ngày ⇒ vnFields
+  // trả về đúng today.{y,m,day}, không lệch mép ngày.
+  const nowDate = new Date(Date.UTC(today.y, today.m, today.day, 12, 0));
+  let initFrom: string;
+  let initTo: string;
+  if (active.kind === 'custom') {
+    initFrom = active.from!;
+    initTo = active.to!;
+  } else if (active.kind === 'preset') {
+    // Preset → khoảng thật của kỳ đang chọn (Tháng trước · Quý · YTD · 7N · Hôm qua …).
+    // detectActive trả về preset khi kind==='preset' ⇒ `!` an toàn (§HF-2 V5 fallback
+    // đã lo custom hỏng bên trong resolveTimeframe).
+    const r = resolveTimeframe(active.preset!, nowDate);
+    initFrom = ymdOfVN(r.fromDate);
+    initTo = ymdOfVN(r.toDate);
+  } else {
+    // 'none' — mặc định D241: mùng 1 tháng này → hôm nay. D203: fix vế preset
+    // KHÔNG được phá vế mặc định — hai vế bất biến hiển thị theo kỳ, mỗi vế
+    // giữ mệnh đề riêng.
+    initFrom = ymd(today.y, today.m, 1);
+    initTo = ymd(today.y, today.m, today.day);
+  }
   const [fromInput, setFromInput] = useState(initFrom);
   const [toInput, setToInput] = useState(initTo);
-  const [calAnchor, setCalAnchor] = useState<{ y: number; m: number }>({ y: today.y, m: today.m - 1 < 0 ? 11 : today.m - 1 });
+  // Neo hai khung: khung PHẢI = tháng của `to` · khung TRÁI (anchor) = tháng
+  // liền trước. Kỳ dài hơn hai tháng (YTD · Quý) không hiện hết được — neo vào
+  // đầu `to` vì đó là mép sống, chỗ người dùng sẽ chỉnh. Tháng 1 wrap sang Dec
+  // năm trước — cả năm phải lùi (chỗ cũ giữ year cố định là bug lộ ra sau).
+  const anchorInit = (() => {
+    const parts = initTo.split('-');
+    const toY = Number(parts[0]);
+    const toM = Number(parts[1]) - 1;
+    return toM === 0 ? { y: toY - 1, m: 11 } : { y: toY, m: toM - 1 };
+  })();
+  const [calAnchor, setCalAnchor] = useState<{ y: number; m: number }>(anchorInit);
   const [year, setYear] = useState(today.y);
 
   function handleDayClick(y: number, m: number, day: number) {

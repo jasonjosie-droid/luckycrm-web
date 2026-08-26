@@ -241,6 +241,95 @@ console.log('\n▶ (12) V3 ring (box-shadow) ≠ V5 focus (outline) — khai CSS
   console.log('  ℹ  Guard KHÔNG chứng minh: cả hai đều đọc được bằng mắt (nợ §SHIP §9.10).');
 }
 
+// ═══ (13) Preset branch KHÔNG còn seed cứng mùng-1-tháng-này ═══
+// D269/D241/D259 · nhánh preset phải phân giải khoảng thật của kỳ đang chọn.
+// D203: đây là VẾ preset của bất biến hai vế; (17) khoá VẾ 'none' còn lại.
+console.log('\n▶ (13) Nhánh preset gọi resolveTimeframe, không còn ternary seed cũ');
+{
+  const src = read(TF);
+  const startIdx = src.indexOf('function PanelBody(');
+  const endIdx = src.indexOf('function PresetColumn(');
+  truthy(startIdx > 0 && endIdx > startIdx, 'tìm được thân function PanelBody(...)');
+  const bodySrc = src.slice(startIdx, endIdx);
+  // Ternary cũ: active.kind === 'custom' ? active.from! : ymd(today.y, today.m, 1)
+  const oldTernary = /active\.kind\s*===\s*['"]custom['"]\s*\?\s*active\.from!\s*:\s*ymd\(today\.y,\s*today\.m,\s*1\)/;
+  truthy(!oldTernary.test(bodySrc),
+    'PanelBody: câu ternary cũ (seed mùng-1 khi preset) đã hết');
+  // Nhánh preset phải có lời gọi resolveTimeframe trong tầm ngắn
+  const presetToResolve = /active\.kind\s*===\s*['"]preset['"][\s\S]{0,600}?resolveTimeframe\s*\(/;
+  truthy(presetToResolve.test(bodySrc),
+    "PanelBody: nhánh `kind === 'preset'` có gọi resolveTimeframe(");
+}
+
+// ═══ (14) resolveTimeframe nhập làm GIÁ TRỊ · đúng 1 câu import cùng module ═══
+console.log('\n▶ (14) resolveTimeframe imported as VALUE (không type-only) · 1 câu import');
+{
+  const src = read(TF);
+  const stmts = Array.from(src.matchAll(/import\s+([^\n;]+?)\s+from\s+['"]@\/lib\/dashboard\/timeframe['"]\s*;/g));
+  eq(stmts.length, 1, 'đúng 1 câu import từ @/lib/dashboard/timeframe');
+  const clause = (stmts[0]?.[1] || '').trim();
+  truthy(/\bresolveTimeframe\b/.test(clause),
+    `câu import chứa 'resolveTimeframe' (đo được clause: '${clause}')`);
+  // Cấm mở bằng `type {` — nếu type-only thì resolveTimeframe biến thành TYPE, gọi runtime sẽ ném
+  truthy(!/^type\s*\{/.test(clause),
+    'câu import KHÔNG mở bằng "type {" (giá trị, không type-only)');
+}
+
+// ═══ (15) Mọi lời gọi resolveTimeframe(…) trong TF đều truyền ĐỦ 2 tham số ═══
+// V3 tiêm today để MonthGrid không đọc đồng hồ; ở đây bỏ `now` mặc định là
+// mở lại chính lỗ V3 đã đóng — test bơm today cố định nhưng preset lại lệch.
+console.log('\n▶ (15) resolveTimeframe(…) luôn có ≥2 tham số (không xài default `now`)');
+{
+  const src = read(TF);
+  const calls = Array.from(src.matchAll(/resolveTimeframe\s*\(([^)]*)\)/g));
+  truthy(calls.length >= 1,
+    `có ≥1 lời gọi resolveTimeframe( trong file (đo được: ${calls.length})`);
+  for (const [full, args] of calls) {
+    const parts = args.split(',').map((s) => s.trim()).filter(Boolean);
+    truthy(parts.length >= 2,
+      `lời gọi ${full.replace(/\s+/g, ' ')} có ≥2 tham số (đo được: ${parts.length})`);
+  }
+}
+
+// ═══ (16) calAnchor không còn gõ cứng `today.m - 1` ═══
+console.log('\n▶ (16) calAnchor suy từ kỳ đang hoạt động, không literal today.m - 1');
+{
+  const src = read(TF);
+  const bodySrc = src.slice(
+    src.indexOf('function PanelBody('),
+    src.indexOf('function PresetColumn('),
+  );
+  truthy(!/today\.m\s*-\s*1/.test(bodySrc),
+    'PanelBody không còn literal "today.m - 1" (anchor suy từ initTo/kỳ)');
+}
+
+// ═══ (17) 'none' branch VẪN seed mùng-1-tháng-này (D241 mặc định · D203) ═══
+// (13) khoá VẾ preset · (17) khoá VẾ 'none': hai mệnh đề cho hai vế của cùng
+// bất biến "PanelBody seed đúng nghĩa của kỳ đang chọn".
+console.log('\n▶ (17) Nhánh kind === "none" VẪN seed mùng-1-tháng-này (D241)');
+{
+  const src = read(TF);
+  const bodySrc = src.slice(
+    src.indexOf('function PanelBody('),
+    src.indexOf('function PresetColumn('),
+  );
+  const count = (bodySrc.match(/ymd\(today\.y,\s*today\.m,\s*1\)/g) || []).length;
+  eq(count, 1,
+    `ymd(today.y, today.m, 1) xuất hiện đúng 1 lần trong PanelBody (nhánh 'none')`);
+  truthy(/ymd\(today\.y,\s*today\.m,\s*today\.day\)/.test(bodySrc),
+    "PanelBody vẫn có ymd(today.y, today.m, today.day) — vế 'to' của mặc định");
+}
+
+// ═══ (18) §DATEPICKER-SEED · 0 mã hex mới ═══
+// Song hành với (8); giữ hai khối để đột biến hex chạm được cả hai assertion.
+console.log('\n▶ (18) §DATEPICKER-SEED · 0 mã hex mới trong TF');
+{
+  const tfSrc = read(TF);
+  const HEX = /#[0-9a-fA-F]{3,8}\b/g;
+  const hex = tfSrc.match(HEX) || [];
+  eq(hex, [], 'TimeframeControl.tsx sau §DATEPICKER-SEED: 0 mã hex');
+}
+
 console.log(`\n═══ ${pass} pass · ${fail} fail ═══\n`);
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -285,10 +374,36 @@ console.log(`\n═══ ${pass} pass · ${fail} fail ═══\n`);
  * ⓖ thêm một #hex vào TimeframeControl.tsx
  *    Edit bất kỳ dòng :
  *      className="... bg-[#123abc]"
- *    Kỳ vọng: (8) ĐỎ — "TimeframeControl.tsx: 0 mã hex" (danh sách hex non-empty)
+ *    Kỳ vọng: (8) và (18) ĐỎ — "TimeframeControl.tsx: 0 mã hex"
  *
- * ⓗ (control) bản GỐC không đột biến
- *    Kỳ vọng: TOÀN BỘ 12 KHỐI XANH.
+ * ─── §DATEPICKER-SEED · bốn đột biến mới cho (13)(15)(16)(17) ───────────────
+ *
+ * ⓘ trả seed preset về ymd(today.y, today.m, 1)
+ *    Edit PanelBody, nhánh `else if (active.kind === 'preset')` :
+ *      thay `initFrom = ymdOfVN(r.fromDate);`
+ *      bằng `initFrom = ymd(today.y, today.m, 1);` (và giữ else 'none')
+ *    Kỳ vọng: (17) ĐỎ — count = 2 (thay vì 1)
+ *    (Biến thể B: khôi phục nguyên câu ternary cũ ⇒ (13) ĐỎ)
+ *
+ * ⓙ bỏ tham số `now` ở lời gọi resolveTimeframe
+ *    Edit PanelBody :
+ *      `resolveTimeframe(active.preset!, nowDate)` → `resolveTimeframe(active.preset!)`
+ *    Kỳ vọng: (15) ĐỎ — lời gọi < 2 tham số
+ *
+ * ⓚ gõ lại `today.m - 1` cho calAnchor
+ *    Edit PanelBody :
+ *      const [calAnchor, setCalAnchor] = useState<{y:number;m:number}>(
+ *        { y: today.y, m: today.m - 1 < 0 ? 11 : today.m - 1 });
+ *    Kỳ vọng: (16) ĐỎ — literal today.m - 1 xuất hiện lại
+ *
+ * ⓛ đổi nhánh 'none' sang dùng resolveTimeframe
+ *    Edit PanelBody, else branch :
+ *      thay hai dòng `initFrom = ymd(today.y, today.m, 1);` + `initTo = …day)`;
+ *      bằng `const r = resolveTimeframe('MTD', nowDate); initFrom = ymdOfVN(r.fromDate); initTo = ymdOfVN(r.toDate);`
+ *    Kỳ vọng: (17) ĐỎ — count = 0
+ *
+ * ⓜ (control) bản GỐC không đột biến
+ *    Kỳ vọng: TOÀN BỘ 18 KHỐI XANH.
  * ═══════════════════════════════════════════════════════════════════════════ */
 
 process.exit(fail > 0 ? 1 : 0);
