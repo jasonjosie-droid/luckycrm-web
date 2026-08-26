@@ -269,6 +269,67 @@ console.log('▶ §ATLAS-PATH · path anchor guard (D283)');
   while ((m = parentRootRe.exec(scriptCode))) parentRootHits.push(m[0]);
   assert(parentRootHits.length === 0,
     `[D283-SOURCE] không lời gọi relative(join(ROOT,'..'), …) trong pandora-atlas.mjs (found: ${parentRootHits.length}${parentRootHits.length ? ' — ' + parentRootHits.slice(0, 2).join(' · ') : ''})`);
+
+  // ─── [D283-MTIME] · vế NGUỒN · FIX-1 PHA B (27/08) ─────────────
+  // `scanCards()` KHÔNG được đọc `statSync(...).mtime` — mtime không phải hàm
+  // của nội dung repo (CI checkout reset mọi mtime về giờ checkout). Trước
+  // FIX-1 PHA B, `let updatedAt = null; try { updatedAt = statSync(p).mtime
+  // .toISOString(); } catch {}` gây drift 3 cards[].updatedAt local vs CI.
+  // Sửa: `const updatedAt = null;` (bodyHash cạnh trên đủ tín hiệu STALE_CARD).
+  // Guard grep TOÀN file (đã strip comment · D264) cho `statSync(...).mtime`.
+  const mtimeHits = [];
+  const mtimeRe = /statSync\s*\([^)]*\)\s*\.mtime\b/g;
+  let mm;
+  while ((mm = mtimeRe.exec(scriptCode))) mtimeHits.push(mm[0]);
+  assert(mtimeHits.length === 0,
+    `[D283-MTIME] pandora-atlas.mjs 0 lời gọi statSync(…).mtime — mtime không phải hàm nội dung repo (found: ${mtimeHits.length}${mtimeHits.length ? ' — ' + mtimeHits.slice(0, 2).join(' · ') : ''})`);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// §ATLAS-PATH FIX-1 PHA B · [D284-CLEAN] · vế CHẶN LỚP BỆNH — 27/08
+//
+// Ca gốc: hash `src/config.js` trong atlas ghi bytes của WORKING TREE bẩn
+// (token live nhét vào chỗ vốn để chuỗi rỗng), khác git blob commit → CI đọc
+// git blob không bao giờ khớp. Sửa 1 site (D284 PHA A: token ra khỏi cây
+// tracked ext) không đóng lớp bệnh — lần sau ai đó nhét gì khác vào file
+// tracked cũng tái phát. Guard này chặn tại nguồn: bản kê CHỈ HỢP LỆ khi cây
+// được quét SẠCH. Chạy `git status --porcelain` trong LPP_ROOT; có file
+// tracked bẩn ⇒ ĐỎ, kèm tên file.
+//
+// 🟥 Bỏ qua ÊM khi LPP_ROOT vắng (CI test job không có ext sibling · thà mù
+// một vế còn hơn dựng lỗi mới ở môi trường không có ext).
+// ═══════════════════════════════════════════════════════════════════════
+console.log('');
+console.log('▶ §ATLAS-PATH · [D284-CLEAN] · repo ext phải sạch trước khi quét');
+{
+  if (!LPP_PRESENT) {
+    ok(`[D284-CLEAN] SKIP — LPP_ROOT vắng (${LPP_ROOT}) · guard chỉ áp môi trường có ext sibling`);
+  } else {
+    const res = spawnSync('git', ['status', '--porcelain'], {
+      cwd: LPP_ROOT,
+      encoding: 'utf8',
+    });
+    if (res.error || res.status !== 0) {
+      bad(`[D284-CLEAN] không chạy được git status trong LPP_ROOT (${LPP_ROOT}) — status=${res.status} err=${res.error?.message || 'none'}`);
+    } else {
+      // `git status --porcelain` XY-format:
+      //   ' M path'  = tracked & modified in worktree
+      //   'MM path'  = staged + more mods
+      //   '?? path'  = untracked (bỏ qua — không phải "cây bẩn" đe doạ atlas)
+      //   '!! path'  = ignored (thường không xuất hiện trừ khi --ignored)
+      // Đếm tracked-dirty: mọi dòng có 2 char đầu KHÔNG bằng '??' hoặc '!!'.
+      const dirtyLines = res.stdout.split('\n').filter((line) => {
+        if (line.length < 3) return false;
+        const xy = line.slice(0, 2);
+        return xy !== '??' && xy !== '!!';
+      });
+      if (dirtyLines.length === 0) {
+        ok(`[D284-CLEAN] LPP_ROOT sạch (0 file tracked bẩn) — bản kê hợp lệ`);
+      } else {
+        bad(`[D284-CLEAN] LPP_ROOT có ${dirtyLines.length} file tracked bẩn — bản kê không tái lập được:\n    ${dirtyLines.join('\n    ')}`);
+      }
+    }
+  }
 }
 
 console.log('');

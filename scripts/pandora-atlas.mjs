@@ -352,9 +352,9 @@ function scanCards() {
     // 🟥 sealed=true → body=null, bodyHash=null (PLAN §7 R6 — atlas KHÔNG BAO GIỜ đọc sealed body).
     const bodyHash = sealed ? null : sha8(parsed.body);
     const body = sealed ? null : parsed.body;
-    // Reading updatedAt from git would be nicer, but fs mtime is enough for STALE_CARD.
-    let updatedAt = null;
-    try { updatedAt = statSync(p).mtime.toISOString(); } catch {}
+    // §ATLAS-PATH FIX-1 PHA B · D284 (2026-08-27) — CẤM đọc statSync().mtime.
+    // mtime bị CI checkout reset → drift. bodyHash cạnh trên đủ tín hiệu STALE_CARD.
+    const updatedAt = null;
     out.push({
       id,
       file: toPosix(relative(ROOT, p)), // D283 · neo ROOT (khuôn 11 anh em); tránh embed basename thư mục cha (bản cũ `join(ROOT,'..')` outlier, làm CI drift giữa `lucky-crm/` local vs `luckycrm-web/` CI).
