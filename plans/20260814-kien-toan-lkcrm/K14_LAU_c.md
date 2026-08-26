@@ -1,73 +1,160 @@
-# K14 · Rổ c · Ứng viên LẬU (worker phán máy)
+# K14_LAU_c — ỨNG VIÊN LẬU rổ c · sinh lại tại HEAD hiện tại
 
-- HEAD hash: `18bcdaf`
-- Rổ: c (mọi miền còn lại · trừ K14a ∪ K14b ∪ boundary ∪ api-from ∪ lpp-file-from)
-- Số cạnh phán: **406**
-- Số ứng viên LẬU máy-flag: **8**
+- Rổ K14c · complement(K14a ∪ K14b) · 100 miền · 408 cạnh scan (kind ≠ boundary)
+- Ứng viên LẬU máy-flag: **8** cạnh (unique target: 8)
 
-> §3.2 · Máy KHÔNG được tự gắn `lau` — chỉ nêu ỨNG VIÊN. Chủ cửa đọc thật xác nhận.
-> N3: 70/76 `helper-under-labeled` là nợ scanner-whitelist §2.3, 6 là lỗ THẬT. Danh sách dưới đã lọc bỏ exempt/cron/public — vẫn cần chủ cửa xác nhận là lỗ THẬT hay nợ scanner.
+> **Giao thức §3.2:** đầu ra của phép trừ máy là ỨNG VIÊN LẬU, KHÔNG phải LẬU. Chủ cửa mở cửa thật đọc rồi mới xác nhận. Đối chiếu memory `project_kt_k14_doors_shipped` (N3): 70/76 `helper-under-labeled` là scanner-nợ (K14z bump `HELPER_LOCKS`), 6 là lỗ THẬT. Danh sách 6 lỗ nằm ở `K14_LAU_doors.md` workspace-root (ngoài worktree cook) — MASTER triage.
 
-## `/alerts` → `/api/alerts/run`
+## Ứng viên (nhóm theo cửa đích)
 
-- Edge triple: from=`/alerts` [page] · kind=`http` · to=`/api/alerts/run` [api]
-- Doors verdict: `helper-under-labeled` · expectedLocks=`["authn","role"]`
-- Doors evidence: `src/app/api/alerts/run/route.ts:11`
-- Hậu quả (§3.2 · nếu lỗ THẬT): call-site này đi qua cửa mà scanner đánh nhãn thiếu — kẻ ác đi vào một trong ["authn","role"] không bị chặn. Cụ thể: chủ cửa cần đọc file `src/app/api/alerts/run/route.ts` xác nhận helper cưỡng chế đủ expectedLocks.
-- Khuyến nghị triage: mở door file · nếu 5 helper `checkSystemApi/requireApiKey/checkCrawlApi/checkFeature/checkCron` được gọi ở top-of-handler ⇒ nợ scanner (bump whitelist ở K14z); nếu KHÔNG có gate cưỡng chế ⇒ lỗ THẬT ⇒ D-decision fix.
+### 1. `/api/alerts/run`
 
-## `/backups` → `/api/backups`
+- **Doors verdict:** `helper-under-labeled`
+- **expectedLocks:** `["authn","role"]`
+- **currentLocks:** `[]`
+- **Doors reason:** Scanner miss helper cưỡng chế: checkSystemApi,requireSystem — nằm ngoài whitelist §2.3.
+- **Số cạnh chỉ vào cửa này (rổ K14c):** 1
+- **Nguồn (mẫu):**
+  - `/alerts` (page) → `/api/alerts/run` — src/app/(dash)/alerts/AlertsClient.tsx:75
 
-- Edge triple: from=`/backups` [page] · kind=`http` · to=`/api/backups` [api]
-- Doors verdict: `helper-under-labeled` · expectedLocks=`["authn","role"]`
-- Doors evidence: `src/app/api/backups/route.ts:10`
-- Hậu quả (§3.2 · nếu lỗ THẬT): call-site này đi qua cửa mà scanner đánh nhãn thiếu — kẻ ác đi vào một trong ["authn","role"] không bị chặn. Cụ thể: chủ cửa cần đọc file `src/app/api/backups/route.ts` xác nhận helper cưỡng chế đủ expectedLocks.
-- Khuyến nghị triage: mở door file · nếu 5 helper `checkSystemApi/requireApiKey/checkCrawlApi/checkFeature/checkCron` được gọi ở top-of-handler ⇒ nợ scanner (bump whitelist ở K14z); nếu KHÔNG có gate cưỡng chế ⇒ lỗ THẬT ⇒ D-decision fix.
+- **Hậu quả cụ thể nếu bị khai thác (§3.2):**
+  - Nếu cửa `/api/alerts/run` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role"] ⇒ caller trong rổ c (page/lib/component) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
+  - Nếu cửa là scanner-nợ (70/76) ⇒ 0 ảnh hưởng runtime; K14z bump `HELPER_LOCKS` là đủ.
 
-## `/departments` → `/api/departments`
+- **Cần MASTER triage — ba lối ra §3.2:**
+  - (a) mở hotfix K14-hf-<x>: bổ sung helper cưỡng chế cho cửa
+  - (b) ghi vào sổ miễn trừ §2.4 (kèm D-number)
+  - (c) hạ cấp: cập nhật `HELPER_LOCKS` scanner (K14z)
 
-- Edge triple: from=`/departments` [page] · kind=`http` · to=`/api/departments` [api]
-- Doors verdict: `helper-under-labeled` · expectedLocks=`["authn","role"]`
-- Doors evidence: `src/app/api/departments/route.ts:23`
-- Hậu quả (§3.2 · nếu lỗ THẬT): call-site này đi qua cửa mà scanner đánh nhãn thiếu — kẻ ác đi vào một trong ["authn","role"] không bị chặn. Cụ thể: chủ cửa cần đọc file `src/app/api/departments/route.ts` xác nhận helper cưỡng chế đủ expectedLocks.
-- Khuyến nghị triage: mở door file · nếu 5 helper `checkSystemApi/requireApiKey/checkCrawlApi/checkFeature/checkCron` được gọi ở top-of-handler ⇒ nợ scanner (bump whitelist ở K14z); nếu KHÔNG có gate cưỡng chế ⇒ lỗ THẬT ⇒ D-decision fix.
+### 2. `/api/backups`
 
-## `/import` → `/api/import/json`
+- **Doors verdict:** `helper-under-labeled`
+- **expectedLocks:** `["authn","role"]`
+- **currentLocks:** `[]`
+- **Doors reason:** Scanner miss helper cưỡng chế: checkSystemApi — nằm ngoài whitelist §2.3.
+- **Số cạnh chỉ vào cửa này (rổ K14c):** 1
+- **Nguồn (mẫu):**
+  - `/backups` (page) → `/api/backups` — src/app/(dash)/backups/page.tsx:8
 
-- Edge triple: from=`/import` [page] · kind=`http` · to=`/api/import/json` [api]
-- Doors verdict: `helper-under-labeled` · expectedLocks=`["authn","role"]`
-- Doors evidence: `src/app/api/import/json/route.ts:11`
-- Hậu quả (§3.2 · nếu lỗ THẬT): call-site này đi qua cửa mà scanner đánh nhãn thiếu — kẻ ác đi vào một trong ["authn","role"] không bị chặn. Cụ thể: chủ cửa cần đọc file `src/app/api/import/json/route.ts` xác nhận helper cưỡng chế đủ expectedLocks.
-- Khuyến nghị triage: mở door file · nếu 5 helper `checkSystemApi/requireApiKey/checkCrawlApi/checkFeature/checkCron` được gọi ở top-of-handler ⇒ nợ scanner (bump whitelist ở K14z); nếu KHÔNG có gate cưỡng chế ⇒ lỗ THẬT ⇒ D-decision fix.
+- **Hậu quả cụ thể nếu bị khai thác (§3.2):**
+  - Nếu cửa `/api/backups` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role"] ⇒ caller trong rổ c (page/lib/component) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
+  - Nếu cửa là scanner-nợ (70/76) ⇒ 0 ảnh hưởng runtime; K14z bump `HELPER_LOCKS` là đủ.
 
-## `/payroll` → `/api/payroll/compute`
+- **Cần MASTER triage — ba lối ra §3.2:**
+  - (a) mở hotfix K14-hf-<x>: bổ sung helper cưỡng chế cho cửa
+  - (b) ghi vào sổ miễn trừ §2.4 (kèm D-number)
+  - (c) hạ cấp: cập nhật `HELPER_LOCKS` scanner (K14z)
 
-- Edge triple: from=`/payroll` [page] · kind=`http` · to=`/api/payroll/compute` [api]
-- Doors verdict: `helper-under-labeled` · expectedLocks=`["authn","role"]`
-- Doors evidence: `src/app/api/payroll/compute/route.ts:10`
-- Hậu quả (§3.2 · nếu lỗ THẬT): call-site này đi qua cửa mà scanner đánh nhãn thiếu — kẻ ác đi vào một trong ["authn","role"] không bị chặn. Cụ thể: chủ cửa cần đọc file `src/app/api/payroll/compute/route.ts` xác nhận helper cưỡng chế đủ expectedLocks.
-- Khuyến nghị triage: mở door file · nếu 5 helper `checkSystemApi/requireApiKey/checkCrawlApi/checkFeature/checkCron` được gọi ở top-of-handler ⇒ nợ scanner (bump whitelist ở K14z); nếu KHÔNG có gate cưỡng chế ⇒ lỗ THẬT ⇒ D-decision fix.
+### 3. `/api/departments`
 
-## `/telegram` → `/api/telegram`
+- **Doors verdict:** `helper-under-labeled`
+- **expectedLocks:** `["authn","role"]`
+- **currentLocks:** `["authn"]`
+- **Doors reason:** Scanner ghi ["authn"]; thân handler còn role qua inline (await\s+require).
+- **Số cạnh chỉ vào cửa này (rổ K14c):** 1
+- **Nguồn (mẫu):**
+  - `/departments` (page) → `/api/departments` — src/app/(dash)/departments/page.tsx:11
 
-- Edge triple: from=`/telegram` [page] · kind=`http` · to=`/api/telegram` [api]
-- Doors verdict: `helper-under-labeled` · expectedLocks=`["authn","role","ws"]`
-- Doors evidence: `src/app/api/telegram/route.ts:31`
-- Hậu quả (§3.2 · nếu lỗ THẬT): call-site này đi qua cửa mà scanner đánh nhãn thiếu — kẻ ác đi vào một trong ["authn","role","ws"] không bị chặn. Cụ thể: chủ cửa cần đọc file `src/app/api/telegram/route.ts` xác nhận helper cưỡng chế đủ expectedLocks.
-- Khuyến nghị triage: mở door file · nếu 5 helper `checkSystemApi/requireApiKey/checkCrawlApi/checkFeature/checkCron` được gọi ở top-of-handler ⇒ nợ scanner (bump whitelist ở K14z); nếu KHÔNG có gate cưỡng chế ⇒ lỗ THẬT ⇒ D-decision fix.
+- **Hậu quả cụ thể nếu bị khai thác (§3.2):**
+  - Nếu cửa `/api/departments` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role"] ⇒ caller trong rổ c (page/lib/component) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
+  - Nếu cửa là scanner-nợ (70/76) ⇒ 0 ảnh hưởng runtime; K14z bump `HELPER_LOCKS` là đủ.
 
-## `/webhooks` → `/api/webhooks`
+- **Cần MASTER triage — ba lối ra §3.2:**
+  - (a) mở hotfix K14-hf-<x>: bổ sung helper cưỡng chế cho cửa
+  - (b) ghi vào sổ miễn trừ §2.4 (kèm D-number)
+  - (c) hạ cấp: cập nhật `HELPER_LOCKS` scanner (K14z)
 
-- Edge triple: from=`/webhooks` [page] · kind=`http` · to=`/api/webhooks` [api]
-- Doors verdict: `helper-under-labeled` · expectedLocks=`["authn","role","ws"]`
-- Doors evidence: `src/app/api/webhooks/route.ts:15`
-- Hậu quả (§3.2 · nếu lỗ THẬT): call-site này đi qua cửa mà scanner đánh nhãn thiếu — kẻ ác đi vào một trong ["authn","role","ws"] không bị chặn. Cụ thể: chủ cửa cần đọc file `src/app/api/webhooks/route.ts` xác nhận helper cưỡng chế đủ expectedLocks.
-- Khuyến nghị triage: mở door file · nếu 5 helper `checkSystemApi/requireApiKey/checkCrawlApi/checkFeature/checkCron` được gọi ở top-of-handler ⇒ nợ scanner (bump whitelist ở K14z); nếu KHÔNG có gate cưỡng chế ⇒ lỗ THẬT ⇒ D-decision fix.
+### 4. `/api/import/json`
 
-## `src/components/treasury/ledger/ExpenseLedger.tsx` → `/api/treasury/expense`
+- **Doors verdict:** `helper-under-labeled`
+- **expectedLocks:** `["authn","role"]`
+- **currentLocks:** `["authn"]`
+- **Doors reason:** Scanner ghi ["authn"]; thân handler còn role qua inline (await\s+require).
+- **Số cạnh chỉ vào cửa này (rổ K14c):** 1
+- **Nguồn (mẫu):**
+  - `/import` (page) → `/api/import/json` — src/app/(dash)/import/page.tsx:12
 
-- Edge triple: from=`src/components/treasury/ledger/ExpenseLedger.tsx` [component] · kind=`http` · to=`/api/treasury/expense` [api]
-- Doors verdict: `helper-under-labeled` · expectedLocks=`["authn","role","ws"]`
-- Doors evidence: `src/app/api/treasury/expense/route.ts:31`
-- Hậu quả (§3.2 · nếu lỗ THẬT): call-site này đi qua cửa mà scanner đánh nhãn thiếu — kẻ ác đi vào một trong ["authn","role","ws"] không bị chặn. Cụ thể: chủ cửa cần đọc file `src/app/api/treasury/expense/route.ts` xác nhận helper cưỡng chế đủ expectedLocks.
-- Khuyến nghị triage: mở door file · nếu 5 helper `checkSystemApi/requireApiKey/checkCrawlApi/checkFeature/checkCron` được gọi ở top-of-handler ⇒ nợ scanner (bump whitelist ở K14z); nếu KHÔNG có gate cưỡng chế ⇒ lỗ THẬT ⇒ D-decision fix.
+- **Hậu quả cụ thể nếu bị khai thác (§3.2):**
+  - Nếu cửa `/api/import/json` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role"] ⇒ caller trong rổ c (page/lib/component) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
+  - Nếu cửa là scanner-nợ (70/76) ⇒ 0 ảnh hưởng runtime; K14z bump `HELPER_LOCKS` là đủ.
+
+- **Cần MASTER triage — ba lối ra §3.2:**
+  - (a) mở hotfix K14-hf-<x>: bổ sung helper cưỡng chế cho cửa
+  - (b) ghi vào sổ miễn trừ §2.4 (kèm D-number)
+  - (c) hạ cấp: cập nhật `HELPER_LOCKS` scanner (K14z)
+
+### 5. `/api/payroll/compute`
+
+- **Doors verdict:** `helper-under-labeled`
+- **expectedLocks:** `["authn","role"]`
+- **currentLocks:** `["authn"]`
+- **Doors reason:** Scanner ghi ["authn"]; thân handler còn role qua inline (await\s+require).
+- **Số cạnh chỉ vào cửa này (rổ K14c):** 1
+- **Nguồn (mẫu):**
+  - `/payroll` (page) → `/api/payroll/compute` — src/app/(dash)/payroll/page.tsx:19
+
+- **Hậu quả cụ thể nếu bị khai thác (§3.2):**
+  - Nếu cửa `/api/payroll/compute` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role"] ⇒ caller trong rổ c (page/lib/component) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
+  - Nếu cửa là scanner-nợ (70/76) ⇒ 0 ảnh hưởng runtime; K14z bump `HELPER_LOCKS` là đủ.
+
+- **Cần MASTER triage — ba lối ra §3.2:**
+  - (a) mở hotfix K14-hf-<x>: bổ sung helper cưỡng chế cho cửa
+  - (b) ghi vào sổ miễn trừ §2.4 (kèm D-number)
+  - (c) hạ cấp: cập nhật `HELPER_LOCKS` scanner (K14z)
+
+### 6. `/api/telegram`
+
+- **Doors verdict:** `helper-under-labeled`
+- **expectedLocks:** `["authn","role","ws"]`
+- **currentLocks:** `["authn","ws"]`
+- **Doors reason:** Scanner ghi ["authn","ws"]; thân handler còn role qua inline (await\s+require,scopeWorkspaceI).
+- **Số cạnh chỉ vào cửa này (rổ K14c):** 1
+- **Nguồn (mẫu):**
+  - `/telegram` (page) → `/api/telegram` — src/app/(dash)/telegram/page.tsx:4
+
+- **Hậu quả cụ thể nếu bị khai thác (§3.2):**
+  - Nếu cửa `/api/telegram` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role","ws"] ⇒ caller trong rổ c (page/lib/component) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
+  - Nếu cửa là scanner-nợ (70/76) ⇒ 0 ảnh hưởng runtime; K14z bump `HELPER_LOCKS` là đủ.
+
+- **Cần MASTER triage — ba lối ra §3.2:**
+  - (a) mở hotfix K14-hf-<x>: bổ sung helper cưỡng chế cho cửa
+  - (b) ghi vào sổ miễn trừ §2.4 (kèm D-number)
+  - (c) hạ cấp: cập nhật `HELPER_LOCKS` scanner (K14z)
+
+### 7. `/api/webhooks`
+
+- **Doors verdict:** `helper-under-labeled`
+- **expectedLocks:** `["authn","role","ws"]`
+- **currentLocks:** `["authn","ws"]`
+- **Doors reason:** Scanner ghi ["authn","ws"]; thân handler còn role qua inline (await\s+require,scopeWorkspaceI).
+- **Số cạnh chỉ vào cửa này (rổ K14c):** 1
+- **Nguồn (mẫu):**
+  - `/webhooks` (page) → `/api/webhooks` — src/app/(dash)/webhooks/page.tsx:8
+
+- **Hậu quả cụ thể nếu bị khai thác (§3.2):**
+  - Nếu cửa `/api/webhooks` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role","ws"] ⇒ caller trong rổ c (page/lib/component) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
+  - Nếu cửa là scanner-nợ (70/76) ⇒ 0 ảnh hưởng runtime; K14z bump `HELPER_LOCKS` là đủ.
+
+- **Cần MASTER triage — ba lối ra §3.2:**
+  - (a) mở hotfix K14-hf-<x>: bổ sung helper cưỡng chế cho cửa
+  - (b) ghi vào sổ miễn trừ §2.4 (kèm D-number)
+  - (c) hạ cấp: cập nhật `HELPER_LOCKS` scanner (K14z)
+
+### 8. `/api/treasury/expense`
+
+- **Doors verdict:** `helper-under-labeled`
+- **expectedLocks:** `["authn","role","ws"]`
+- **currentLocks:** `["authn","ws"]`
+- **Doors reason:** Scanner ghi ["authn","ws"]; thân handler còn role qua inline (await\s+require,scopeWorkspaceI).
+- **Số cạnh chỉ vào cửa này (rổ K14c):** 1
+- **Nguồn (mẫu):**
+  - `src/components/treasury/ledger/ExpenseLedger.tsx` (component) → `/api/treasury/expense` — src/components/treasury/ledger/ExpenseLedger.tsx:4
+
+- **Hậu quả cụ thể nếu bị khai thác (§3.2):**
+  - Nếu cửa `/api/treasury/expense` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role","ws"] ⇒ caller trong rổ c (page/lib/component) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
+  - Nếu cửa là scanner-nợ (70/76) ⇒ 0 ảnh hưởng runtime; K14z bump `HELPER_LOCKS` là đủ.
+
+- **Cần MASTER triage — ba lối ra §3.2:**
+  - (a) mở hotfix K14-hf-<x>: bổ sung helper cưỡng chế cho cửa
+  - (b) ghi vào sổ miễn trừ §2.4 (kèm D-number)
+  - (c) hạ cấp: cập nhật `HELPER_LOCKS` scanner (K14z)

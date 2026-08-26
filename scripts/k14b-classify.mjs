@@ -10,9 +10,23 @@
 import { readFileSync, writeFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { needleInCode } from './lib/strip-comments.mjs'; // D264
 
 const __file = fileURLToPath(import.meta.url);
 const ROOT = resolve(dirname(__file), '..'); // lucky-crm/
+
+// D264 · cache source đã đọc để luật khớp-nguồn không đọc lại file mỗi cạnh.
+const _srcCache = new Map();
+function readSrc(fileRel) {
+  if (_srcCache.has(fileRel)) return _srcCache.get(fileRel);
+  let src = '';
+  try {
+    const abs = join(ROOT, fileRel);
+    if (existsSync(abs) && statSync(abs).isFile()) src = readFileSync(abs, 'utf8');
+  } catch { src = ''; }
+  _srcCache.set(fileRel, src);
+  return src;
+}
 
 const EDGES_NDJSON = join(ROOT, 'src/lib/pandora/atlas-edges.ndjson');
 const DOORS_NDJSON = join(ROOT, 'plans/20260814-kien-toan-lkcrm/K14_DOORS_VERDICTS.ndjson');
@@ -255,14 +269,21 @@ function classify(edge, evidenceCache) {
   }
 
   if (kind === 'http' && isLibFromRoute(from)) {
-    const ln = evidenceCache.line(from, to);
-    return {
-      edgeId, from, fromType, to, toType, kind,
-      verdict: 'trai-luat',
-      reason: 'lib gõ endpoint /api/... trong logic — §5/§6 endpoint phải khai TẠI MIỀN, không rải trong lib',
-      evidence: [fileLine(from, ln)],
-      ruleRef: TRAI_LUAT_RULES.LIB_HARDCODES_ENDPOINT,
-    };
+    // D264 · verify URL xuất hiện trong MÃ THẬT (không phải comment) trước
+    // khi bắn trai-luat. Bằng chứng lịch sử: job-registry.ts:5,46,60,67,69,78
+    // sáu comment nhắc /api/cron/tick khiến atlas sinh edge http; luật cũ
+    // bắn trai-luat oan (26/08 · phán MASTER).
+    if (needleInCode(readSrc(from), to)) {
+      const ln = evidenceCache.line(from, to);
+      return {
+        edgeId, from, fromType, to, toType, kind,
+        verdict: 'trai-luat',
+        reason: 'lib gõ endpoint /api/... trong logic — §5/§6 endpoint phải khai TẠI MIỀN, không rải trong lib',
+        evidence: [fileLine(from, ln)],
+        ruleRef: TRAI_LUAT_RULES.LIB_HARDCODES_ENDPOINT,
+      };
+    }
+    // URL chỉ trong comment ⇒ không phải trai-luat, chạy tiếp tới default.
   }
 
   // ---- (1) LẬU ứng viên — HTTP tới cửa helper-under-labeled ----
