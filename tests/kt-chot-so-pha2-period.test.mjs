@@ -17,7 +17,7 @@
 //
 // Chạy: `node tests/kt-chot-so-pha2-period.test.mjs` hoặc `npm test`.
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -257,6 +257,102 @@ truthy(
   !/from\s+['"](?:@\/app\/api\/lpp|.\/.*\/app\/api\/lpp)/.test(writerSrc + decisionSrc),
   '(D) writer + decision KHÔNG import từ src/app/api/lpp/* (RULE-0)',
 );
+
+// ═══════════════════════════════════════════════════════════════════════
+// (E) SỔ MỘT WRITER · MASTER FIX-1 vế 2 — nhánh UNLOCK dựa vào giả định
+//     "chỉ nhánh này set AccountStatementPeriod.closedAt". Đúng hôm nay
+//     (Q68 đã đo: 0 writer trước khối này). Nhưng Q68 lối ① nói khả năng
+//     nối writer thật từ LPP một ngày nào đó — writer thứ hai xuất hiện,
+//     UNLOCK sẽ xoá dấu của họ IM LẶNG. Assertion này là dây báo.
+//
+//     🟥 Đếm CHỖ GHI, không đếm CHỖ ĐỌC:
+//       - `SET "closedAt"` (raw SQL SET clause) = GHI
+//       - `prisma.accountStatementPeriod.<write>(...)` + `closedAt:` trong data = GHI
+//       - `findFirst({..., closedAt: {not: null}})` = ĐỌC → BỎ QUA
+//       - `select: { closedAt: true }` (route.ts:161) = ĐỌC → BỎ QUA
+//     🟥 Strip comment trước khi khớp (D264) — nhiều file đang có docstring
+//        nhắc tên cột này.
+console.log('\n[E] Sổ một writer · AccountStatementPeriod.closedAt (MASTER FIX-1 vế 2)');
+
+function walkFiles(dir, out) {
+  let entries;
+  try { entries = readdirSync(dir); } catch { return out; }
+  for (const name of entries) {
+    if (name === 'node_modules' || name === '.next' || name === 'dist' || name.startsWith('.')) continue;
+    const p = join(dir, name);
+    let st;
+    try { st = statSync(p); } catch { continue; }
+    if (st.isDirectory()) walkFiles(p, out);
+    else if (/\.(ts|tsx|mjs|js)$/.test(name)) out.push(p);
+  }
+  return out;
+}
+
+// Chỉ quét `src/` và `scripts/` theo yêu cầu FIX-1 · KHÔNG quét `tests/`,
+// `plans/`, `prisma/` (schema.prisma khai cột nhưng không phải "writer runtime").
+const scanRoots = ['src', 'scripts'];
+const scannedFiles = [];
+for (const r of scanRoots) walkFiles(join(ROOT, r), scannedFiles);
+
+// Pattern GHI cột AccountStatementPeriod.closedAt.
+// A. Raw SQL: `SET "closedAt"` (trong $executeRaw hoặc queryRaw).
+//    Neo bằng dấu ngoặc kép quanh tên cột — Postgres identifier · ARCH §8.6
+//    validator style (grep token ± context).
+// B. Prisma writer call sau `prisma.accountStatementPeriod.<write>(` với
+//    `closedAt:` xuất hiện trong ~500 ký tự tiếp theo (đủ để phủ create/upsert
+//    có nested data literal). Không cần parser đầy đủ.
+// 🟥 KHÔNG dùng regex `/g` cho `.test()` — flag global mang state (lastIndex)
+// giữa các lần gọi, dễ đưa false positive/negative khi tái dùng object regex.
+// Tạo fresh regex trong mỗi lần đánh giá.
+function fileWritesClosedAt(code) {
+  // 🟥 CẤM `\b` sau `"` (Postgres identifier quoted) — non-word ↔ non-word
+  // KHÔNG có word boundary; nó khiến regex fail im lặng. Dấu `"` đóng
+  // identifier là đủ neo.
+  if (/SET\s+"closedAt"/.test(code)) return true;
+  const iter = code.matchAll(/prisma\.accountStatementPeriod\.(?:update|updateMany|create|createMany|upsert)\b/g);
+  for (const m of iter) {
+    const window = code.slice(m.index, m.index + 500);
+    if (/\bclosedAt\s*:/.test(window)) return true;
+  }
+  return false;
+}
+
+const writerFiles = [];
+for (const f of scannedFiles) {
+  const src = readFileSync(f, 'utf8');
+  const code = stripComments(src);
+  if (fileWritesClosedAt(code)) {
+    writerFiles.push(f.slice(ROOT.length + 1).replace(/\\/g, '/'));
+  }
+}
+
+eq(
+  writerFiles.length, 1,
+  `(E1) đúng MỘT chỗ GHI AccountStatementPeriod.closedAt trong src/+scripts/ (found: ${JSON.stringify(writerFiles)})`,
+);
+eq(
+  writerFiles[0], 'src/lib/close-book/period-writer.ts',
+  '(E2) writer duy nhất là src/lib/close-book/period-writer.ts',
+);
+
+// (E-sanity) Nhánh SKIP ở statement-history/route.ts vẫn ĐỌC `closedAt` — phải
+// không bị assertion (E1) bắt nhầm (assertion chỉ đếm GHI). Kiểm dương: file đó
+// vẫn tồn tại và chứa mẫu ĐỌC. Nếu ai đó xoá nhánh SKIP thì đây là dây báo phụ.
+const routePath = join(ROOT, 'src/app/api/lpp/statement-history/route.ts');
+try {
+  const routeSrc = readFileSync(routePath, 'utf8');
+  const routeCode = stripComments(routeSrc);
+  truthy(
+    /findUnique[\s\S]*?closedAt:\s*true/.test(routeCode) || /select:\s*\{[^}]*closedAt:\s*true/.test(routeCode),
+    '(E-sanity) statement-history route.ts vẫn ĐỌC closedAt (select: closedAt: true) — nhánh SKIP chưa vỡ',
+  );
+  falsy(
+    fileWritesClosedAt(routeCode),
+    '(E-sanity-b) route.ts không GHI closedAt (chỉ đọc)',
+  );
+} catch {
+  bad('(E-sanity) không đọc được statement-history route.ts — phá nhánh SKIP D271?');
+}
 
 console.log(`\n${pass} pass · ${fail} fail`);
 if (fail > 0) process.exit(1);
