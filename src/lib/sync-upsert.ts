@@ -7,6 +7,12 @@ import { fetchWiseRate } from './util/wise-currency';
 import { invalidateDashboardBroad } from './dashboard/cache-invalidator';
 import { classifyFee, isKnownLabel } from './fees-taxonomy';
 import { SYSTEM_ROOT_SLUG } from './lpp-token';
+// §CHOT-SO · PHA 2 (2026-08-26 · D271·D273·D203). decideCloseBookPeriodAction
+// là hàm THUẦN (.mjs+.d.mts) — quyết định LOCK/UNLOCK/null. writeCloseBookPeriodAction
+// là cửa I/O — pre-check + SQL. Tách file để test import trực tiếp helper thật
+// (bài học §CHOT-SO PHA 1 FIX-1), và để hook khác dùng lại được (RULE-3 · D209).
+import { decideCloseBookPeriodAction } from './close-book/period-decision.mjs';
+import { writeCloseBookPeriodAction } from './close-book/period-writer';
 // HF-SNAPSHOT-DEDUPE · D140 · D141 (18/08 · L77) — chống trùng ở cửa ghi
 // BillingSnapshot. Helper thuần `.mjs+.d.mts` (luật 8d), một nguồn cho writer
 // + guard + script dọn (RULE-3). computeNetCostNative thay chỗ tính `netCost`
@@ -203,6 +209,13 @@ export type EnvelopeItem = {
   // via array_append into sharedWorkspaces + COALESCE stamp closedAt/By.
   // No effect if opaque (SYSTEM stealth) — no workspace to reveal to.
   closeBook?: boolean;
+  // §CHOT-SO · PHA 2 (2026-08-26 · D271·D273·D237). WHO closed the CID. Only
+  // 'manual' triggers AccountStatementPeriod.closedAt lock (D237: chốt sổ =
+  // tuyên bố NGƯỜI). 'auto' | null | undefined ⇒ hook không khoá kỳ, và nếu
+  // trước đó có period bị khoá bởi manual thì UNLOCK (D203 vế đối, xuyên
+  // Mở-lại-bằng-tay từ ext xuống server). Ext bản cũ không gửi ⇒ undefined =
+  // không khoá — an toàn.
+  closeBookSource?: 'manual' | 'auto' | null;
 };
 
 export type Envelope = {
@@ -1028,6 +1041,29 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         } catch (revealErr) {
           errors.push(`reveal-failed:${cid}:${String((revealErr as Error).message).slice(0, 80)}`);
         }
+      }
+
+      // §CHOT-SO · PHA 2 (2026-08-26 · D271·D273·D203) — AccountStatementPeriod
+      // lock/unlock. Gates trên `closeBookSource === 'manual'` (D237: chốt sổ
+      // là tuyên bố NGƯỜI). Chốt máy ('auto') KHÔNG khoá kỳ, hành vi giữ
+      // nguyên với hook `closeBook === true` ở trên. UNLOCK bảo D203 vế đối:
+      // Mở lại bằng tay ở ext (close-book-un) xuyên xuống server. Pre-check
+      // trong writer bảo assertion #6: CID chưa từng chốt ⇒ 0 lệnh ghi/xoá.
+      // Cấp thang PHA 1 · lucky-player-ext:sync-client.js:293 gửi trường này.
+      const periodAction = decideCloseBookPeriodAction({
+        closeBookSource: item.closeBookSource,
+        opaque: opts.opaque,
+        workspaceId: opts.workspaceId,
+      });
+      if (periodAction && opts.workspaceId != null) {
+        const res = await writeCloseBookPeriodAction({
+          prisma,
+          cid,
+          workspaceId: opts.workspaceId,
+          action: periodAction,
+          ownerUserId: opts.ownerUserId ?? null,
+        });
+        if (res.error) errors.push(res.error);
       }
 
       // Upsert profile-account link (v2 only)

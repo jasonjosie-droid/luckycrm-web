@@ -1,32 +1,32 @@
 {
-  "generatedAt": "2026-08-26T14:27:54+07:00",
-  "gitSha": "0439b0c",
+  "generatedAt": "2026-08-26T19:59:37+07:00",
+  "gitSha": "35c1e08",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
     "models": 94,
-    "libs": 196,
+    "libs": 197,
     "navItems": 45,
-    "lppFiles": 111,
+    "lppFiles": 112,
     "lppBackground": 26,
-    "lppLibs": 53,
+    "lppLibs": 54,
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
     "drift": 282,
-    "edges": 1239,
+    "edges": 1243,
     "gates": 283,
     "unmappedSources": 0,
     "duplicateSymbols": 112,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3219,
+    "totalLoadEdge": 3231,
     "totalLoadGate": 362,
-    "totalLoadTotal": 3581,
+    "totalLoadTotal": 3593,
     "playbookBasenameConflict": 0,
-    "found": 529,
-    "scanned": 529,
+    "found": 532,
+    "scanned": 532,
     "unreadable": 0
   },
   "pages": [
@@ -3211,6 +3211,11 @@
       "hash": "4757a566"
     },
     {
+      "path": "src/lib/close-book/period-writer.ts",
+      "loc": 115,
+      "hash": "e5c79816"
+    },
+    {
       "path": "src/lib/cockpit/fetch-data.ts",
       "loc": 803,
       "hash": "20af5134"
@@ -3782,8 +3787,8 @@
     },
     {
       "path": "src/lib/sync-upsert.ts",
-      "loc": 1371,
-      "hash": "50ef65ec"
+      "loc": 1407,
+      "hash": "0f51e6d1"
     },
     {
       "path": "src/lib/team/leaderboard.ts",
@@ -4019,8 +4024,8 @@
     },
     {
       "path": "src/background/close-book-detector.js",
-      "loc": 58,
-      "hash": "884e6425"
+      "loc": 60,
+      "hash": "fe4c8c5b"
     },
     {
       "path": "src/background/deep-sync-orchestrator.js",
@@ -4054,8 +4059,8 @@
     },
     {
       "path": "src/background/service-worker.js",
-      "loc": 1096,
-      "hash": "2cdf7bce"
+      "loc": 1099,
+      "hash": "9151771c"
     },
     {
       "path": "src/background/tab-registry.js",
@@ -4075,7 +4080,7 @@
     {
       "path": "src/config.js",
       "loc": 95,
-      "hash": "ab08b4a6"
+      "hash": "5aaed518"
     },
     {
       "path": "src/content/account-detector.js",
@@ -4129,8 +4134,8 @@
     },
     {
       "path": "src/lib/account-store.js",
-      "loc": 131,
-      "hash": "742dc4d6"
+      "loc": 204,
+      "hash": "3d788aaf"
     },
     {
       "path": "src/lib/adapters-tier3.js",
@@ -4161,6 +4166,11 @@
       "path": "src/lib/cid.js",
       "loc": 17,
       "hash": "47317650"
+    },
+    {
+      "path": "src/lib/close-book-decision.js",
+      "loc": 50,
+      "hash": "11983ec4"
     },
     {
       "path": "src/lib/command-stream.js",
@@ -4344,8 +4354,8 @@
     },
     {
       "path": "src/lib/sync-client.js",
-      "loc": 568,
-      "hash": "b92cd696"
+      "loc": 578,
+      "hash": "06d05ae7"
     },
     {
       "path": "src/lib/tier2-mode.js",
@@ -7649,6 +7659,20 @@
       "from": "src/lib/billing-snapshot/dedupe.mjs",
       "fromType": "lib",
       "to": "BillingSnapshot",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "src/lib/close-book/period-writer.ts",
+      "fromType": "lib",
+      "to": "AccountStatementPeriod",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "src/lib/close-book/period-writer.ts",
+      "fromType": "lib",
+      "to": "SyncLog",
       "toType": "model",
       "kind": "db"
     },
@@ -13483,6 +13507,14 @@
       "kind": "import"
     },
     {
+      "from": "src/lib/close-book/period-writer.ts",
+      "fromType": "lib",
+      "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
       "from": "src/lib/cockpit/fetch-data.ts",
       "fromType": "lib",
       "to": "src/lib/access.ts",
@@ -14892,6 +14924,13 @@
       "from": "src/lib/sync-upsert.ts",
       "fromType": "lib",
       "to": "src/lib/cid.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/sync-upsert.ts",
+      "fromType": "lib",
+      "to": "src/lib/close-book/period-writer.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -21917,6 +21956,24 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/close-book/period-decision.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/close-book/period-decision.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/close-book/period-decision.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/close-book/period-decision.mjs",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/close-book/period-writer.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/close-book/period-writer.ts",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/cockpit/fetch-data.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/cockpit/fetch-data.ts",
@@ -24421,7 +24478,7 @@
           },
           {
             "file": "src/lib/sync-upsert.ts",
-            "line": 228
+            "line": 241
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -24538,7 +24595,7 @@
           },
           {
             "file": "src/lib/sync-upsert.ts",
-            "line": 218
+            "line": 231
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -26714,9 +26771,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3219,
+    "edge": 3231,
     "gate": 362,
-    "total": 3581
+    "total": 3593
   },
   "playbookBasenameConflict": []
 }
