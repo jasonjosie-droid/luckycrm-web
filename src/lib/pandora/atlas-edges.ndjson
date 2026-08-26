@@ -398,6 +398,10 @@
 {"from":"/webhooks","fromType":"page","to":"/api/webhooks","toType":"api","kind":"http"}
 {"from":"/workspaces","fromType":"page","to":"/api/workspaces/switch","toType":"api","kind":"http"}
 {"from":"/workspaces","fromType":"page","to":"/api/workspaces","toType":"api","kind":"http"}
+{"from":"scripts/k14-classify-a.mjs","fromType":"script","to":"/api/lpp/2fa-code","toType":"api","kind":"http"}
+{"from":"scripts/k14-classify-a.mjs","fromType":"script","to":"/api/lpp/sync","toType":"api","kind":"http"}
+{"from":"scripts/lib/strip-comments.mjs","fromType":"script","to":"/api/cron/tick","toType":"api","kind":"http"}
+{"from":"scripts/lib/strip-comments.mjs","fromType":"script","to":"/api/foo","toType":"api","kind":"http"}
 {"from":"src/components/AiPanel.tsx","fromType":"component","to":"/api/ai/providers","toType":"api","kind":"http"}
 {"from":"src/components/CommandPalette.tsx","fromType":"component","to":"/api/v2/search/history","toType":"api","kind":"http"}
 {"from":"src/components/commission/CommissionEntryForm.tsx","fromType":"component","to":"/api/commission/manual","toType":"api","kind":"http"}

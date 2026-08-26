@@ -86,10 +86,15 @@ import { fileURLToPath } from 'node:url';
   assert.strictEqual(_xtra.length, 0, `[M1] ${_xtra.length} cạnh extra. Sample: ${_xtra.slice(0, 3).join(' | ')}`);
   _ok('0 cạnh extra');
 
-  const _nbne = _atlas.edges.filter((e) => e.kind !== 'boundary' && e.kind !== 'event');
+  // §K14-EVIDENCE V5 · MASTER phán Q2 (lối i): 14 cạnh event của atlas thuộc
+  // rổ C (không phải boundary). ATLAS §2.2 liệt event là một trong năm loại
+  // cạnh chính thức — khai "đã phủ atlas" mà bỏ trắng event là vi phạm §8.1.
+  // Trước 26/08 filter loại `event`, để lộ 14 cạnh không classifier nào chạm
+  // — kỳ này đóng lỗ đó. Guard mới: kind !== 'boundary' là ranh giới duy nhất.
+  const _nbne = _atlas.edges.filter((e) => e.kind !== 'boundary');
   const _nbneIds = new Set(_nbne.map(_mkId));
-  assert.strictEqual(_union.size, _nbneIds.size, `[M1] union 3 rổ=${_union.size} (kỳ vọng ${_nbneIds.size} = atlas non-boundary non-event unique)`);
-  _ok(`union 3 rổ = ${_union.size} = atlas non-boundary non-event unique`);
+  assert.strictEqual(_union.size, _nbneIds.size, `[M1] union 3 rổ=${_union.size} (kỳ vọng ${_nbneIds.size} = atlas non-boundary unique)`);
+  _ok(`union 3 rổ = ${_union.size} = atlas non-boundary unique`);
 
   // M5 · (K14z-α · D159 · 19/08) audit exemption ⊇ (∪ verdict non-hop-le non-dat)
   console.log('\nM5 · verdict non-hop-le non-dat ⊆ tập exempt');

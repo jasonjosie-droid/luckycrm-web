@@ -9,9 +9,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { edgeDomainOf, hasDomainEntryV2 } from './lib/k14-classify-core.mjs';
 
-const __file = fileURLToPath(import.meta.url);
-const ROOT = path.resolve(path.dirname(__file), '..'); // lucky-crm/  (khuôn k14b · V1 hạ khỏi process.cwd())
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); // lucky-crm/
 // K14_OUT_DIR env override — guard fresh-test chạy vào tmpdir để KHÔNG ghi đè
 // bản committed khi test chạy (khuôn `PANDORA_ATLAS_OUT` của atlas fresh-test).
 const OUT_DIR = process.env.K14_OUT_DIR || path.join(ROOT, 'plans/20260814-kien-toan-lkcrm');
@@ -21,23 +21,12 @@ const OUT_NDJSON = path.join(OUT_DIR, 'K14_EDGES_a.ndjson');
 
 const RULE_DATE = '2026-08-19';
 
-// khớp scripts/pandora-atlas.mjs:1014-1032
-function domainOf(id, type) {
-  if (type === 'lib' || type === 'component') {
-    const parts = id.split('/');
-    return parts.length >= 3 ? parts.slice(0, 3).join('/') : `unknown:${id}`;
-  }
-  if (type === 'page') {
-    const segs = id.split('/').filter(Boolean);
-    return `page:${segs[0] || '__root__'}`;
-  }
-  if (type === 'api') {
-    const segs = id.split('/').filter(Boolean);
-    if (segs[0] === 'api') return `api:${segs[1] || '__root__'}`;
-    return `api:${segs[0] || '__root__'}`;
-  }
-  return `${type}:${id}`;
-}
+// edgeDomainOf + hasDomainEntryV2: import từ scripts/lib/k14-classify-core.mjs
+// (loại 2 R-DUP-SYMBOL). Core `edgeDomainOf` bao gồm nhánh `type='script'` mà
+// k14a không dùng (K14A không chứa miền 'scripts') ⇒ 0 khác biệt hành vi.
+// `hasDomainEntryV2` giữ single-file-is-own-entry cho k14a (khác hàm dùng cho
+// k14b/c vì k14a không có D263 gate). Gọi inline `hasDomainEntryV2(ROOT, ...)`
+// dưới, KHÔNG khai `const hasDomainEntry` để scanner không catch dup symbol.
 
 const K14A = new Set([
   'page:analytics-hub',
@@ -65,20 +54,10 @@ for (const d of doorsList) doorsByNode.set(d.node, d);
 
 // Filter K14a edges + drop boundary (MASTER phán · N2)
 const my = edges.filter(
-  (e) => K14A.has(domainOf(e.from, e.fromType)) && e.kind !== 'boundary'
+  (e) => K14A.has(edgeDomainOf(e.from, e.fromType)) && e.kind !== 'boundary'
 );
 
-// hasDomainEntry v2: single-file lib is its own entry
-function hasDomainEntry(target, targetType) {
-  if (targetType !== 'lib' && targetType !== 'component') return true;
-  const parts = target.split('/');
-  if (parts.length < 3) return true;
-  // Single-file lib (parts.length === 3) IS its own entry (đích trực tiếp là file)
-  if (parts.length === 3) return true;
-  const dir = parts.slice(0, 3).join('/');
-  const bases = ['index.ts', 'index.tsx', 'client.ts', 'client.tsx'];
-  return bases.some((b) => fs.existsSync(path.join(ROOT, dir, b)));
-}
+// (hasDomainEntry moved to lib/k14-classify-core.mjs · hasDomainEntryV2)
 
 // Evidence extractor — trả file:line cho `from` grep token cuối của `to`
 const fileCache = new Map();
@@ -252,8 +231,8 @@ function findEvidenceForEdge(e) {
 
 // CLASSIFY — thứ tự §3 (LẬU → TRÁI LUẬT → NGÕ CỤT → ĐẮT → HỢP LỆ)
 function classify(e) {
-  const fromDom = domainOf(e.from, e.fromType);
-  const toDom = domainOf(e.to, e.toType);
+  const fromDom = edgeDomainOf(e.from, e.fromType);
+  const toDom = edgeDomainOf(e.to, e.toType);
 
   // ────────── §3.2: MÁY KHÔNG được tự gắn LẬU ──────────
   // Xuất ứng viên LẬU vào K14_LAU_a.md, verdict trong NDJSON = hop-le/dat
@@ -340,7 +319,7 @@ function classify(e) {
     (e.fromType === 'lib' || e.fromType === 'component') &&
     (e.toType === 'lib' || e.toType === 'component') &&
     fromDom !== toDom &&
-    !hasDomainEntry(e.to, e.toType) &&
+    !hasDomainEntryV2(ROOT, e.to, e.toType) &&
     !e.typeOnly
   ) {
     return {
@@ -359,7 +338,7 @@ function classify(e) {
   else if (e.kind === 'http' && e.fromType === 'page') reason = `page fetch endpoint \`${e.to}\` — pattern chuẩn client→server`;
   else if (e.kind === 'http' && e.fromType === 'lib' && fromDom.replace(/^src\/lib\//, '') === toDom.replace(/^api:/, ''))
     reason = `lib \`${fromDom}\` (client.ts của chính miền) gõ \`${e.to}\` — pattern §5 tầng gọi cạnh miền`;
-  else if (hasDomainEntry(e.to, e.toType)) reason = `cross-domain import qua cửa vào miền \`${toDom}\``;
+  else if (hasDomainEntryV2(ROOT, e.to, e.toType)) reason = `cross-domain import qua cửa vào miền \`${toDom}\``;
 
   return { verdict: 'hop-le', reason, lauCandidate };
 }

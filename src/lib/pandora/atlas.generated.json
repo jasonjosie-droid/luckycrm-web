@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-25T18:06:36+07:00",
-  "gitSha": "5ba7445",
+  "generatedAt": "2026-08-26T09:01:15+07:00",
+  "gitSha": "16a231e",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 282,
-    "edges": 1235,
+    "edges": 1239,
     "gates": 283,
     "unmappedSources": 0,
     "duplicateSymbols": 112,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3211,
+    "totalLoadEdge": 3219,
     "totalLoadGate": 362,
-    "totalLoadTotal": 3573,
+    "totalLoadTotal": 3581,
     "playbookBasenameConflict": 0,
-    "found": 523,
-    "scanned": 523,
+    "found": 529,
+    "scanned": 529,
     "unreadable": 0
   },
   "pages": [
@@ -9231,6 +9231,34 @@
       "from": "/workspaces",
       "fromType": "page",
       "to": "/api/workspaces",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
+      "from": "scripts/k14-classify-a.mjs",
+      "fromType": "script",
+      "to": "/api/lpp/2fa-code",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
+      "from": "scripts/k14-classify-a.mjs",
+      "fromType": "script",
+      "to": "/api/lpp/sync",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
+      "from": "scripts/lib/strip-comments.mjs",
+      "fromType": "script",
+      "to": "/api/cron/tick",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
+      "from": "scripts/lib/strip-comments.mjs",
+      "fromType": "script",
+      "to": "/api/foo",
       "toType": "api",
       "kind": "http"
     },
@@ -19916,9 +19944,45 @@
       "nodeType": "script"
     },
     {
+      "file": "scripts/k14-classify-a.mjs",
+      "rule": "R7_SCRIPT_FILE",
+      "node": "scripts/k14-classify-a.mjs",
+      "nodeType": "script"
+    },
+    {
+      "file": "scripts/k14-classify-b.mjs",
+      "rule": "R7_SCRIPT_FILE",
+      "node": "scripts/k14-classify-b.mjs",
+      "nodeType": "script"
+    },
+    {
+      "file": "scripts/k14-classify-c.mjs",
+      "rule": "R7_SCRIPT_FILE",
+      "node": "scripts/k14-classify-c.mjs",
+      "nodeType": "script"
+    },
+    {
       "file": "scripts/lib/contract-parser.mjs",
       "rule": "R7_SCRIPT_FILE",
       "node": "scripts/lib/contract-parser.mjs",
+      "nodeType": "script"
+    },
+    {
+      "file": "scripts/lib/k14-classify-core.mjs",
+      "rule": "R7_SCRIPT_FILE",
+      "node": "scripts/lib/k14-classify-core.mjs",
+      "nodeType": "script"
+    },
+    {
+      "file": "scripts/lib/k14-domains.mjs",
+      "rule": "R7_SCRIPT_FILE",
+      "node": "scripts/lib/k14-domains.mjs",
+      "nodeType": "script"
+    },
+    {
+      "file": "scripts/lib/strip-comments.mjs",
+      "rule": "R7_SCRIPT_FILE",
+      "node": "scripts/lib/strip-comments.mjs",
       "nodeType": "script"
     },
     {
@@ -24823,11 +24887,23 @@
         "kind": "symbol",
         "dedupeId": "symbol:ROOT",
         "name": "ROOT",
-        "count": 4,
+        "count": 7,
         "locations": [
           {
             "file": "scripts/gen-hf-ads-cost-baseline.mjs",
             "line": 15
+          },
+          {
+            "file": "scripts/k14-classify-a.mjs",
+            "line": 14
+          },
+          {
+            "file": "scripts/k14-classify-b.mjs",
+            "line": 15
+          },
+          {
+            "file": "scripts/k14-classify-c.mjs",
+            "line": 16
           },
           {
             "file": "scripts/pandora-atlas.mjs",
@@ -26639,9 +26715,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3211,
+    "edge": 3219,
     "gate": 362,
-    "total": 3573
+    "total": 3581
   },
   "playbookBasenameConflict": []
 }
