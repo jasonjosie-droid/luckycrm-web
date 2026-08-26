@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-26T19:59:37+07:00",
-  "gitSha": "35c1e08",
+  "generatedAt": "2026-08-26T23:02:33+07:00",
+  "gitSha": "f0f5dcc",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
@@ -4645,7 +4645,7 @@
   "cards": [
     {
       "id": "mask-foundation",
-      "file": "lucky-crm/docs/pandora/mask-foundation.md",
+      "file": "docs/pandora/mask-foundation.md",
       "mechanism": "pure",
       "layer": [
         "lib"
@@ -4674,7 +4674,7 @@
     },
     {
       "id": "permission-console",
-      "file": "lucky-crm/docs/pandora/permission-console.md",
+      "file": "docs/pandora/permission-console.md",
       "mechanism": "derived",
       "layer": [
         "feature"
@@ -4713,7 +4713,7 @@
     },
     {
       "id": "playbook.debug",
-      "file": "lucky-crm/docs/pandora/playbook.debug.md",
+      "file": "docs/pandora/playbook.debug.md",
       "mechanism": "derived",
       "layer": [
         "playbook"

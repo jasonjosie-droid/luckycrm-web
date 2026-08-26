@@ -357,7 +357,7 @@ function scanCards() {
     try { updatedAt = statSync(p).mtime.toISOString(); } catch {}
     out.push({
       id,
-      file: toPosix(relative(join(ROOT, '..'), p)),
+      file: toPosix(relative(ROOT, p)), // D283 · neo ROOT (khuôn 11 anh em); tránh embed basename thư mục cha (bản cũ `join(ROOT,'..')` outlier, làm CI drift giữa `lucky-crm/` local vs `luckycrm-web/` CI).
       mechanism: fm.mechanism || null,
       layer: Array.isArray(fm.layer) ? fm.layer : (fm.layer ? [fm.layer] : []),
       sealed,

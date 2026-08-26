@@ -49,7 +49,7 @@
 // như deploy hiện tại).
 
 import { readFileSync, existsSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, basename } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -193,6 +193,82 @@ try {
   }
 } finally {
   try { rmSync(tmpDir, { recursive: true, force: true }); } catch {}
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// §ATLAS-PATH · guard hai vế (D283 · D203 · D264) — 27/08
+//
+// Ca gốc: run 32991776338 (Deploy dispatch trên f0f5dcc) fail ở bước
+// `Assert atlas fresh` vì `scripts/pandora-atlas.mjs:360` neo path theo
+// `join(ROOT, '..')` — outlier duy nhất trong 12 lời gọi `relative(...)` ở
+// file. Cùng commit sinh ra hai bản kê khác nhau tuỳ thư mục CHA của repo
+// (worker `lucky-crm/` vs CI `luckycrm-web/`). D283 chốt: atlas phải tái lập
+// được từ mọi thư mục checkout ⇒ neo mọi path theo ROOT.
+//
+// Vế DỮ LIỆU  — atlas ĐÃ commit không chứa path leak (`../`) và không path
+//               nào bắt đầu bằng basename thư mục repo (chống hồi quy phía
+//               dữ liệu · rẻ, chạy mỗi test).
+// Vế NGUỒN    — hàm sinh không còn lời gọi `relative(join(ROOT, '..'), …)`
+//               (chống hồi quy phía nguồn · quan trọng hơn vì sửa atlas mà
+//               để nguyên script thì regen sau nó quay lại · D264 strip
+//               comment trước khi khớp).
+// ═══════════════════════════════════════════════════════════════════════
+console.log('');
+console.log('▶ §ATLAS-PATH · path anchor guard (D283)');
+{
+  const REPO_BASENAME = basename(ROOT); // 'lucky-crm' (local) hoặc 'luckycrm-web' (CI)
+
+  // ── Vế DỮ LIỆU · quét mọi chuỗi path trong atlas.generated.json ────
+  // Walk toàn cây JSON, thu mọi giá trị chuỗi ở các field mang path
+  // (`file`, `path`, `from`, `to`, `href` — hạt nhân của atlas). Không đếm
+  // các chuỗi khác (hash, id, description) — chúng có thể chứa `../` hợp lệ
+  // hoặc trùng basename ngẫu nhiên.
+  const PATH_KEYS = new Set(['file', 'path', 'from', 'to', 'href']);
+  const paths = [];
+  function walk(node, key = null) {
+    if (node == null) return;
+    if (typeof node === 'string') {
+      if (key && PATH_KEYS.has(key)) paths.push(node);
+      return;
+    }
+    if (Array.isArray(node)) { for (const v of node) walk(v, key); return; }
+    if (typeof node === 'object') {
+      for (const [k, v] of Object.entries(node)) walk(v, k);
+    }
+  }
+  // Đọc lại atlas commit (đã có `committed` string ở phạm vi trên nhưng
+  // block try/finally đóng scope; đọc lại để đứng độc lập, không phụ thuộc
+  // biến của kiểm trước).
+  const atlasCommit = JSON.parse(readFileSync(COMMITTED, 'utf8'));
+  walk(atlasCommit);
+
+  const withDotDot = paths.filter((p) => /(?:^|\/)\.\.\//.test(p));
+  assert(withDotDot.length === 0,
+    `[D283-DATA] không path nào chứa "../" (found: ${withDotDot.length}${withDotDot.length ? ' — ' + withDotDot.slice(0, 3).join(' · ') : ''})`);
+
+  const withRepoBasename = paths.filter((p) => p.startsWith(REPO_BASENAME + '/') || p === REPO_BASENAME);
+  assert(withRepoBasename.length === 0,
+    `[D283-DATA] không path nào bắt đầu bằng basename thư mục repo (${REPO_BASENAME}) — found: ${withRepoBasename.length}${withRepoBasename.length ? ' — ' + withRepoBasename.slice(0, 3).join(' · ') : ''}`);
+
+  // ── Vế NGUỒN · đọc pandora-atlas.mjs, strip comment (D264), grep ────
+  // Chống hồi quy: hàm sinh không còn lời gọi `relative(join(ROOT, '..'), …)`.
+  // Vế này ĐỎ = nợ regen sẽ tái xuất nếu ai đó copy-paste khuôn cũ; vế dữ
+  // liệu chỉ ĐỎ SAU khi regen; vế nguồn bắt sớm hơn.
+  function stripComments(src) {
+    return src
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1');
+  }
+  const scriptSrc = readFileSync(SCRIPT, 'utf8');
+  const scriptCode = stripComments(scriptSrc);
+  // Bắt cả biến thể (nhiều space, `path.join`, `../`): `relative(<something
+  // that contains ROOT + ..>, …)`.
+  const parentRootHits = [];
+  const parentRootRe = /relative\s*\(\s*(?:path\s*\.\s*)?join\s*\(\s*ROOT\s*,\s*['"`]\.\.[`'"]\s*(?:,[^)]*)?\)\s*,/g;
+  let m;
+  while ((m = parentRootRe.exec(scriptCode))) parentRootHits.push(m[0]);
+  assert(parentRootHits.length === 0,
+    `[D283-SOURCE] không lời gọi relative(join(ROOT,'..'), …) trong pandora-atlas.mjs (found: ${parentRootHits.length}${parentRootHits.length ? ' — ' + parentRootHits.slice(0, 2).join(' · ') : ''})`);
 }
 
 console.log('');
