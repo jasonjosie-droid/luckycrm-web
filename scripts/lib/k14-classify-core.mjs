@@ -18,7 +18,7 @@
 
 import { readFileSync, writeFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { needleInCode } from './strip-comments.mjs';
+import { needleInCode, stripComments } from './strip-comments.mjs';
 
 // ---------------- edgeDomainOf — mirror scripts/pandora-atlas.mjs:1014-1032 ----------------
 // Tên riêng `edgeDomainOf` để KHÔNG dup với `function domainOf` trong
@@ -102,7 +102,9 @@ export function makeCore(ROOT) {
     let manyFiles = false;
     try {
       if (existsSync(abs) && statSync(abs).isDirectory()) {
-        const files = readdirSync(abs).filter((n) => /\.(ts|tsx|js|jsx|mjs)$/.test(n));
+        // .sort() — deterministic cross-platform (Windows readdir ≠ Linux).
+        // Lần thứ hai của bệnh này (EXECUTOR_PROMPTS.md:6416 K14-s1 hotfix).
+        const files = readdirSync(abs).sort().filter((n) => /\.(ts|tsx|js|jsx|mjs)$/.test(n));
         manyFiles = files.length > 1;
       }
     } catch { manyFiles = false; }
@@ -181,7 +183,8 @@ export function makeCore(ROOT) {
     function walk(cur) {
       if (out.length >= maxFiles) return;
       let items;
-      try { items = readdirSync(cur); } catch { return; }
+      // .sort() — deterministic cross-platform (Windows readdir ≠ Linux).
+      try { items = readdirSync(cur).sort(); } catch { return; }
       for (const it of items) {
         const p = join(cur, it);
         let s; try { s = statSync(p); } catch { continue; }
@@ -201,21 +204,26 @@ export function makeCore(ROOT) {
   // ---- EvidenceCache ----
   class EvidenceCache {
     constructor() { this.pageFileMap = new Map(); this.apiFileMap = new Map(); }
+    // §K14-EVIDENCE FIX-1 · trả `null` khi không phân giải được from-file.
+    // KHÔNG rơi về `fromId` thô — resolver sẽ khai `unresolved:${fromId}`
+    // thay vì đoán sang file khác (vế 1 · MASTER phán 26/08).
     fromFile(fromId, fromType) {
-      if (fromType === 'lib' || fromType === 'component' || fromType === 'script') return fromId;
+      if (fromType === 'lib' || fromType === 'component' || fromType === 'script') {
+        return existsSync(join(ROOT, fromId)) ? fromId : null;
+      }
       if (fromType === 'page') {
         if (this.pageFileMap.has(fromId)) return this.pageFileMap.get(fromId);
         const f = pageFileFromId(fromId);
-        this.pageFileMap.set(fromId, f || fromId);
-        return f || fromId;
+        this.pageFileMap.set(fromId, f);
+        return f;
       }
       if (fromType === 'api') {
         if (this.apiFileMap.has(fromId)) return this.apiFileMap.get(fromId);
         const f = apiRouteFile(fromId);
-        this.apiFileMap.set(fromId, f || fromId);
-        return f || fromId;
+        this.apiFileMap.set(fromId, f);
+        return f;
       }
-      return fromId;
+      return null;
     }
     tokenFor(to, toType) {
       if (toType === 'model') return to;
@@ -231,76 +239,57 @@ export function makeCore(ROOT) {
   }
 
   // ---- resolveEvidence ----
+  // §K14-EVIDENCE FIX-1 (MASTER phán 26/08 · main đỏ CI):
+  //   ① CẤM rơi sang file khác — không phân giải được ⇒ `unresolved:<fromId>`.
+  //   ② Strip comment TRƯỚC khi khớp — dùng lại `stripComments` (D264 · RULE-3).
+  //   ③ Chỉ search trong CHÍNH from-file. Bỏ toàn bộ co-located walk (đoán
+  //      sang sibling là bệnh cũ, evidence trỏ file lạ tình cờ có token).
+  //   ④ Không match trong from-file ⇒ trả `${file}:1` (ở lại file gốc, không
+  //      rơi khác). Validator FILE (D176) bắt trùng file; validator TOKEN kiểm
+  //      window ±2 dòng.
   function resolveEvidence(edge, cache) {
     const file = cache.fromFile(edge.from, edge.fromType);
-    const token = cache.tokenFor(edge.to, edge.toType);
+    if (!file) return `unresolved:${edge.from}`;
     const abs = join(ROOT, file);
-    if (!existsSync(abs)) return `${file}:1`;
-    // §K14-EVIDENCE V5+ · DoD 5 (giữ `_validateEvidence` strict): với HTTP,
-    // thử URL FULL trước `token`. Cạnh `AiPanel|http|/api/ai/providers` phải
-    // trỏ line `fetch('/api/ai/providers')` (line 40), không phải line có
-    // string `providers` trong type union (line 10). Token last là fallback
-    // cuối, tránh dương giả từ substring collision.
-    const tries = edge.kind === 'http'
-      ? [edge.to, edge.to.replace(/^\/api\//, ''), token]
-      : [token, edge.to];
-    if (edge.toType === 'model') {
-      tries.push(token.charAt(0).toLowerCase() + token.slice(1));
-    }
-    const _find = (src, t) => {
-      let idx = src.findIndex((l) => l.includes(t));
-      if (idx >= 0) return idx;
-      const tl = t.toLowerCase();
-      idx = src.findIndex((l) => l.toLowerCase().includes(tl));
-      return idx;
-    };
-    // §K14-EVIDENCE V5+ · HTTP hai vòng:
-    //   Vòng 1 (STRICT · chỉ URL): file gốc + co-located với `edge.to` + tail.
-    //   Vòng 2 (FALLBACK · gồm token): file gốc + co-located với mọi try.
-    // Vòng 1 chống dương giả `token` khớp substring vô tình (VD 'scan' trong
-    // 'metaspy.ads-scanner'). Vòng 2 giữ fallback cho lib gọi qua helper name.
-    // STRICT chỉ dùng URL FULL (VD `/api/departments`). Tail rút gọn (`departments`)
-    // KHÔNG được dùng ở strict vì nó là 1 chuỗi ngắn dễ collision với biến/model
-    // trùng tên (VD biến `departments` khớp `prisma.<Model>.findMany` line).
-    const httpStrictTries = edge.kind === 'http' ? [edge.to] : null;
-    const _searchFile = (rel, list) => {
-      try {
-        const src = readFileSync(join(ROOT, rel), 'utf8').split(/\r?\n/);
-        for (const t of list) {
-          const idx = _find(src, t);
-          if (idx >= 0) return `${rel}:${idx + 1}`;
-        }
-      } catch { /* skip */ }
-      return null;
-    };
-    const _coLocatedDir = () => {
-      if (edge.fromType === 'page') return file.replace(/\/page\.tsx$/, '');
-      if (edge.fromType === 'api')  return file.replace(/\/route\.(ts|tsx)$/, '');
-      return null;
-    };
-    // Vòng 1 (STRICT) cho HTTP: file gốc + co-located với URL/tail ONLY
-    if (httpStrictTries) {
-      const hit = _searchFile(file, httpStrictTries);
-      if (hit) return hit;
-      const dir = _coLocatedDir();
-      if (dir) {
-        for (const rel of listCoLocated(dir)) {
-          const h = _searchFile(rel, httpStrictTries);
-          if (h) return h;
-        }
+    if (!existsSync(abs)) return `unresolved:${edge.from}`;
+
+    const token = cache.tokenFor(edge.to, edge.toType);
+    // HTTP CHỈ dùng URL FULL — bỏ token vì `scan` (last segment) collision với
+    // 'metaspy.ads-scanner' trong string literal (không phải comment nên strip
+    // không xoá). Không match URL ⇒ trả `unresolved:` (không đoán).
+    const tries = edge.kind === 'http' ? [edge.to] : [token, edge.to];
+    if (edge.toType === 'model') tries.push(token.charAt(0).toLowerCase() + token.slice(1));
+
+    let src;
+    try {
+      // ② strip comment: giữ newline (stripComments design) ⇒ line index khớp file gốc.
+      src = stripComments(readFileSync(abs, 'utf8')).split(/\r?\n/);
+    } catch { return `${file}:1`; }
+
+    const _find = (list) => {
+      for (const t of list) {
+        let idx = src.findIndex((l) => l.includes(t));
+        if (idx >= 0) return idx;
+        const tl = t.toLowerCase();
+        idx = src.findIndex((l) => l.toLowerCase().includes(tl));
+        if (idx >= 0) return idx;
       }
+      return -1;
+    };
+    // HTTP: vòng STRICT chỉ URL FULL (chống collision token).
+    if (edge.kind === 'http') {
+      const strictIdx = _find([edge.to]);
+      if (strictIdx >= 0) return `${file}:${strictIdx + 1}`;
     }
-    // Vòng 2 (FALLBACK) — tries đầy đủ (bao gồm token)
-    const hit = _searchFile(file, tries);
-    if (hit) return hit;
-    const dir = _coLocatedDir();
-    if (dir) {
-      for (const rel of listCoLocated(dir)) {
-        const h = _searchFile(rel, tries);
-        if (h) return h;
-      }
-    }
-    return `${file}:1`;
+    // Fallback: tries đầy đủ trong from-file.
+    const idx = _find(tries);
+    if (idx >= 0) return `${file}:${idx + 1}`;
+    // KHÔNG match trong from-file ⇒ evidence CHƯA phân giải được token.
+    // Trả `unresolved:` khai explicit thay `${file}:1` bịa line không có gì
+    // (validator sẽ dương giả). Bao gồm cả ca atlas gán cạnh tự động về page
+    // trong khi import thực ở co-located sibling (MASTER cấm walk co-located
+    // trong resolver — vế 1 · 26/08).
+    return `unresolved:${edge.from}`;
   }
 
   // ---- classify (thân chung k14b+k14c sau D263+D264) ----

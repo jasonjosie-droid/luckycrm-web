@@ -20,6 +20,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { makeCore } from '../scripts/lib/k14-classify-core.mjs';
+import { stripComments } from '../scripts/lib/strip-comments.mjs';
 
 await (async function main() {
   const _dir = dirname(fileURLToPath(import.meta.url));
@@ -193,25 +195,37 @@ await (async function main() {
     return last.replace(/\.(tsx?|mjs|mts|jsx?)$/, '');
   }
 
+  // §K14-EVIDENCE FIX-1 · D176 vế FILE + `unresolved:` prefix skip.
+  const _core = makeCore(_root);
+  function _expectedFromFile(r) {
+    if (r.fromType === 'lib' || r.fromType === 'component' || r.fromType === 'script') return r.from;
+    if (r.fromType === 'page') return _core.pageFileFromId(r.from);
+    if (r.fromType === 'api')  return _core.apiRouteFile(r.from);
+    return null;
+  }
   function _validateEvidence(row) {
     const ev = row.evidence[0];
+    // §K14-EVIDENCE FIX-1 · unresolved: skip (resolver khai explicit).
+    if (typeof ev === 'string' && ev.startsWith('unresolved:')) return;
     const m = /^(.+):(\d+)$/.exec(ev);
     if (!m) throw new Error(`[V4-M1] evidence '${ev}' sai định dạng 'file:line' ở ${row.edgeId}`);
     const file = m[1];
     const line = parseInt(m[2], 10);
+    // §K14-EVIDENCE FIX-1 · D176 vế FILE — evidence file phải LÀ from-file.
+    const expected = _expectedFromFile(row);
+    if (expected !== null) {
+      assert.strictEqual(file, expected,
+        `[V4-M0 · D176] evidence file '${file}' phải LÀ from-file '${expected}' (fromType=${row.fromType} · from=${row.from}). Edge: ${row.edgeId}`);
+    }
     const abs = join(_root, file);
     if (!existsSync(abs)) {
-      // File có thể là id-only (page/api id không map được sang file thật)
-      // Trong ca này bắt buộc file phải giải được sang path thật ⇒ ĐỎ nếu evidence không mở
-      // Nới nhẹ: nếu file chứa `/` và không tồn tại + không bắt đầu bằng src/ hoặc scripts/
-      // thì coi như id, không kiểm nội dung (guard sẽ chỉ soi cấu trúc). Nhưng tối thiểu:
-      // file phải khớp 1 trong 2 nhóm tồn-tại-được (src/ · scripts/).
       const looksLikeRel = file.startsWith('src/') || file.startsWith('scripts/');
       assert.ok(!looksLikeRel,
         `[V4-M2] evidence file '${file}' không tồn tại nhưng nhìn như đường dẫn thật ở ${row.edgeId}`);
-      return; // bỏ qua grep khi file là id (fromType page/api không map)
+      return;
     }
-    const src = readFileSync(abs, 'utf8').split(/\r?\n/);
+    // §K14-EVIDENCE FIX-1 · strip comment (khớp resolver strip · D264).
+    const src = stripComments(readFileSync(abs, 'utf8')).split(/\r?\n/);
     assert.ok(line >= 1 && line <= src.length,
       `[V4-M3] line ${line} ngoài phạm vi ${src.length} của ${file} ở ${row.edgeId}`);
     const token = _tokenForTo(row.to, row.toType);

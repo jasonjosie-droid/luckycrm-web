@@ -17,6 +17,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { makeCore } from '../scripts/lib/k14-classify-core.mjs';
+import { stripComments } from '../scripts/lib/strip-comments.mjs';
 
 await (async function main() {
   const _dir = dirname(fileURLToPath(import.meta.url));
@@ -183,16 +185,38 @@ await (async function main() {
   // ============================================================
   // V4 · §8.6 EVIDENCE VALIDATOR — mở file, grep ±2 dòng, khớp token theo kind
   // ============================================================
+  // §K14-EVIDENCE FIX-1 · MASTER phán 26/08 (vế 3 · D176):
+  // Validator kiểm FILE trước token. Evidence file phải LÀ from-file (map
+  // qua core.pageFileFromId/apiRouteFile). Khác ⇒ ĐỎ. `unresolved:` prefix
+  // (từ resolver vế 1) ⇒ skip validator — resolver đã khai explicit "không
+  // phân giải được", validator không bịa thêm.
+  const _core = makeCore(_root);
+  function expectedFromFile(r) {
+    if (r.fromType === 'lib' || r.fromType === 'component' || r.fromType === 'script') return r.from;
+    if (r.fromType === 'page') return _core.pageFileFromId(r.from);
+    if (r.fromType === 'api')  return _core.apiRouteFile(r.from);
+    return null;
+  }
   function assertEvidenceValid(rs) {
     for (const r of rs) {
       const ev = r.evidence?.[0];
       assert.ok(ev, `[V4-M1] evidence[0] vắng cho ${r.edgeId}`);
+      // §K14-EVIDENCE FIX-1 · unresolved: prefix skip (resolver khai explicit).
+      if (ev.startsWith('unresolved:')) continue;
       const m = ev.match(/^(.+):(\d+)$/);
       assert.ok(m, `[V4-M1] evidence format sai ở ${r.edgeId}: '${ev}' (kỳ vọng 'file:line')`);
       const [, f, lineStr] = m;
+      // §K14-EVIDENCE FIX-1 · D176 vế FILE: evidence file phải = from-file.
+      const expected = expectedFromFile(r);
+      if (expected !== null) {
+        assert.strictEqual(f, expected,
+          `[V4-M0 · D176] evidence file '${f}' phải LÀ from-file '${expected}' (fromType=${r.fromType} · from=${r.from}). Edge: ${r.edgeId}`);
+      }
       const abs = join(_root, f);
       assert.ok(existsSync(abs), `[V4-M1] evidence file không đọc được: ${abs} (edge ${r.edgeId})`);
-      const lines = readFileSync(abs, 'utf8').split('\n');
+      // §K14-EVIDENCE FIX-1 · strip comment window (khớp resolver strip · D264).
+      // Comment chứa URL/token vẫn khiến validator dương giả nếu không strip.
+      const lines = stripComments(readFileSync(abs, 'utf8')).split('\n');
       const ln = parseInt(lineStr, 10);
       const lo = Math.max(0, ln - 3);
       const hi = Math.min(lines.length, ln + 2);

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-26T10:36:28+07:00",
-  "gitSha": "869080c",
+  "generatedAt": "2026-08-26T10:59:22+07:00",
+  "gitSha": "6dd98de",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 282,
-    "edges": 1241,
+    "edges": 1239,
     "gates": 283,
     "unmappedSources": 0,
     "duplicateSymbols": 112,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3223,
+    "totalLoadEdge": 3219,
     "totalLoadGate": 362,
-    "totalLoadTotal": 3585,
+    "totalLoadTotal": 3581,
     "playbookBasenameConflict": 0,
     "found": 529,
     "scanned": 529,
@@ -9245,20 +9245,6 @@
       "from": "scripts/k14-classify-a.mjs",
       "fromType": "script",
       "to": "/api/lpp/sync",
-      "toType": "api",
-      "kind": "http"
-    },
-    {
-      "from": "scripts/lib/k14-classify-core.mjs",
-      "fromType": "script",
-      "to": "/api/ai/providers",
-      "toType": "api",
-      "kind": "http"
-    },
-    {
-      "from": "scripts/lib/k14-classify-core.mjs",
-      "fromType": "script",
-      "to": "/api/departments",
       "toType": "api",
       "kind": "http"
     },
@@ -26729,9 +26715,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3223,
+    "edge": 3219,
     "gate": 362,
-    "total": 3585
+    "total": 3581
   },
   "playbookBasenameConflict": []
 }
