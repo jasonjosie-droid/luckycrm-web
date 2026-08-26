@@ -1,12 +1,17 @@
-// K14a classifier — survey cạnh rổ A tại HEAD 18bcdaf
-// Đọc atlas-edges.ndjson + K14_DOORS_VERDICTS.ndjson · lọc 9 miền K14a
-// Phán mỗi cạnh theo §3 five-verdict (ARCHITECTURE_CONTRACT.md)
-// Output: plans/20260814-kien-toan-lkcrm/K14_EDGES_a.ndjson
-// KHÔNG commit script — chỉ output.
+// K14 classifier · rổ A — §K14-EVIDENCE sổ phán.
+// Đọc:  src/lib/pandora/atlas-edges.ndjson + plans/…/K14_DOORS_VERDICTS.ndjson
+// Ghi:  plans/…/K14_EDGES_a.ndjson
+// Chạy: mỗi khi atlas đổi (cùng nhịp `npm run pandora:atlas`) qua `npm run k14:classify`.
+// Vì sao tồn tại: phán 5 verdict ARCH §3 cho cạnh rổ A (9 miền analytics-hub /
+// settings / affiliate-offers / treasury / cockpit / treasury-lib / sync-upsert
+// / aos-sheet / crawlers). Sinh lại được ⇒ evidence tự đúng theo cấu tạo, không
+// bao giờ sửa tay (D264 · ARCH §3.3).
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = process.cwd();
+const __file = fileURLToPath(import.meta.url);
+const ROOT = path.resolve(path.dirname(__file), '..'); // lucky-crm/  (khuôn k14b · V1 hạ khỏi process.cwd())
 const ATLAS_EDGES = path.join(ROOT, 'src/lib/pandora/atlas-edges.ndjson');
 const DOORS_VERDICTS = path.join(ROOT, 'plans/20260814-kien-toan-lkcrm/K14_DOORS_VERDICTS.ndjson');
 const OUT_NDJSON = path.join(ROOT, 'plans/20260814-kien-toan-lkcrm/K14_EDGES_a.ndjson');

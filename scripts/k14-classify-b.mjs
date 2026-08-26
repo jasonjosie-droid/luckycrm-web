@@ -1,11 +1,11 @@
-// K14b classifier — filter edges by K14b domains, classify to 5 verdicts.
-// Reads:
-//   src/lib/pandora/atlas-edges.ndjson
-//   plans/20260814-kien-toan-lkcrm/K14_DOORS_VERDICTS.ndjson
-// Writes:
-//   plans/20260814-kien-toan-lkcrm/K14_EDGES_b.ndjson
-//   plans/20260814-kien-toan-lkcrm/K14_LAU_b.md
-// GỐC RỄ 0 delta — chỉ ĐỌC nguồn, GHI 2 file (+ log stats).
+// K14 classifier · rổ B — §K14-EVIDENCE sổ phán.
+// Đọc:  src/lib/pandora/atlas-edges.ndjson + plans/…/K14_DOORS_VERDICTS.ndjson
+// Ghi:  plans/…/K14_EDGES_b.ndjson + plans/…/K14_LAU_b.md
+// Chạy: mỗi khi atlas đổi (cùng nhịp `npm run pandora:atlas`) qua `npm run k14:classify`.
+// Vì sao tồn tại: phán 5 verdict ARCH §3 cho cạnh rổ B (25 miền: scripts + 13
+// page + 5 lib folder + 5 lib file + 2 component). D263 gate C4_DAT theo số
+// file miền đích; D264 verify NGUỒN THẬT (strip comment) trước khi bắn
+// trai-luat. Sinh lại được ⇒ evidence tự đúng theo cấu tạo, không sửa tay.
 
 import { readFileSync, writeFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
