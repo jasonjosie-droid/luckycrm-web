@@ -149,10 +149,15 @@ console.log('\n▪ (3) NHÃN · chuỗi "Total Bonus" còn nguyên ở 2 điểm
   // 2 điểm cockpit render nhãn "Total Bonus":
   //   1. sub tile ở KpiTile W03 (header)
   //   2. cột bảng ref (header:<th>Total Bonus</th>)
-  const hits = src.match(/Total\s+Bonus/g) ?? [];
+  // §LABEL-REGISTRY (khối ④ · D272) đã DỜI literal "Total Bonus" vào bảng
+  // src/lib/field-registry.ts — bề mặt render qua `{MONEY_LABELS.totalBonus.label}`.
+  // Chuỗi hiển thị KHÔNG đổi ký tự. Guard đếm CẢ HAI dạng (literal + reference).
+  const literalHits = (src.match(/Total\s+Bonus/g) ?? []).length;
+  const refHits     = (src.match(/MONEY_LABELS\.totalBonus\.label/g) ?? []).length;
+  const hits = literalHits + refHits;
   assert(
-    hits.length >= 2,
-    `(3-NHÃN) OfferCockpitView.tsx còn ≥2 chuỗi "Total Bonus" — thực đo ${hits.length}`,
+    hits >= 2,
+    `(3-NHÃN) OfferCockpitView.tsx còn ≥2 điểm nhãn "Total Bonus" (literal + MONEY_LABELS.totalBonus.label) — thực đo ${hits} (literal=${literalHits} · ref=${refHits})`,
   );
 
   // Bind vào totalBonusUsd, KHÔNG bind vào unpaidUsd (theo 2 điểm cụ thể).

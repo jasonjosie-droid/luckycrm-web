@@ -6,6 +6,7 @@ import { withWorkspaceScope, scopeWorkspaceId } from '@/lib/ws-scope';
 import { serialize } from '@/lib/prisma-serialized';
 import AccountsFilter from './AccountsFilter';
 import AccountsTableClient from './AccountsTableClient';
+import { MONEY_LABELS } from '@/lib/field-registry';
 
 export const dynamic = 'force-dynamic';
 
@@ -118,7 +119,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
         <div className="card p-3 mt-3 flex items-center gap-3 flex-wrap" style={{ borderColor: 'var(--status-warn-line, #d97706)', background: 'var(--status-warn-bg, #fffbeb)' }}>
           <div className="flex-1 text-sm">
             <b>{unclassifiedCount} tài khoản chưa gán Loại TK.</b>{' '}
-            <span className="muted">Loại TK (Invoice · Ngưỡng · …) là khoá quy đổi tiền — CID chưa gán sẽ KHÔNG xuất hiện trong Ads Cost VNĐ, chỉ hiện ở phần USD (D127b).</span>
+            <span className="muted">Loại TK (Invoice · Ngưỡng · …) là khoá quy đổi tiền — CID chưa gán sẽ KHÔNG xuất hiện trong {MONEY_LABELS.adsCost.label} VNĐ, chỉ hiện ở phần USD (D127b).</span>
           </div>
           <Link href="/accounts?at=null" className="lp-btn" title="Lọc để chỉ hiện CID chưa phân loại">Xem {unclassifiedCount} CID</Link>
         </div>

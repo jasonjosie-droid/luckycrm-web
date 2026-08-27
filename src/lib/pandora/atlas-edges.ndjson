@@ -433,6 +433,7 @@
 {"from":"/accounts/[cid]","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/accounts/[cid]","fromType":"page","to":"src/lib/currency-mode.tsx","toType":"lib","kind":"import"}
 {"from":"/accounts/[cid]","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"/accounts/[cid]","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/accounts/[cid]","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"/accounts/[cid]","fromType":"page","to":"src/lib/prisma-serialized.ts","toType":"lib","kind":"import"}
 {"from":"/accounts","fromType":"page","to":"/accounts","toType":"page","kind":"import"}
@@ -443,6 +444,7 @@
 {"from":"/accounts","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/accounts","fromType":"page","to":"src/lib/currency-mode.tsx","toType":"lib","kind":"import"}
 {"from":"/accounts","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"/accounts","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/accounts","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"/accounts","fromType":"page","to":"src/lib/prisma-serialized.ts","toType":"lib","kind":"import"}
 {"from":"/accounts","fromType":"page","to":"src/lib/ws-scope.ts","toType":"lib","kind":"import"}
@@ -475,6 +477,7 @@
 {"from":"/affiliate-offers","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers","fromType":"page","to":"src/lib/cockpit/fetch-data.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"/affiliate-offers","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers","fromType":"page","to":"src/lib/offers/list.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-programs","fromType":"page","to":"/affiliate-programs","toType":"page","kind":"import"}
@@ -527,6 +530,7 @@
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"/analytics-hub/net-profit","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"src/lib/access-alert.ts","toType":"lib","kind":"import"}
@@ -535,6 +539,7 @@
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"src/lib/dashboard/fetch-data.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"src/lib/dashboard/types.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"/analytics-hub/top-projects","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/total-ads","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
 {"from":"/analytics-hub/total-ads","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}
@@ -545,6 +550,7 @@
 {"from":"/analytics-hub/total-ads","fromType":"page","to":"src/lib/dashboard/fetch-data.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/total-ads","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/total-ads","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"/analytics-hub/total-ads","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/total-pay","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
 {"from":"/analytics-hub/total-pay","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/total-pay","fromType":"page","to":"src/lib/analytics/deep-link-schema.ts","toType":"lib","kind":"import"}
@@ -554,6 +560,7 @@
 {"from":"/analytics-hub/total-pay","fromType":"page","to":"src/lib/dashboard/fetch-data.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/total-pay","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/total-pay","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"/analytics-hub/total-pay","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"src/components/timeframe/TimeframeControl.tsx","toType":"component","kind":"import"}
@@ -561,6 +568,7 @@
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"/analytics-hub","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/api-keys","fromType":"page","to":"/api-keys","toType":"page","kind":"import"}
 {"from":"/api-keys","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
@@ -615,6 +623,7 @@
 {"from":"/dashboard","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"/dashboard","fromType":"page","to":"src/lib/dashboard/types.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"/dashboard","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/lib/sync-health/alerts.ts","toType":"lib","kind":"import"}
 {"from":"/departments","fromType":"page","to":"/departments","toType":"page","kind":"import"}
@@ -638,6 +647,7 @@
 {"from":"/employees/leaderboard","fromType":"page","to":"src/components/table/SortableTh.tsx","toType":"component","kind":"import"}
 {"from":"/employees/leaderboard","fromType":"page","to":"src/lib/access-alert.ts","toType":"lib","kind":"import"}
 {"from":"/employees/leaderboard","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
+{"from":"/employees/leaderboard","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/employees/leaderboard","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/employees/leaderboard","fromType":"page","to":"src/lib/team/leaderboard.ts","toType":"lib","kind":"import"}
 {"from":"/employees/leaderboard","fromType":"page","to":"src/lib/team/leaderboard.ts","toType":"lib","kind":"import","typeOnly":true}
@@ -661,6 +671,7 @@
 {"from":"/expenses","fromType":"page","to":"src/lib/access-alert.ts","toType":"lib","kind":"import"}
 {"from":"/expenses","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/expenses","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"/expenses","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/expenses","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"/expenses","fromType":"page","to":"src/lib/permissions/server.ts","toType":"lib","kind":"import"}
 {"from":"/expenses","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
@@ -790,6 +801,7 @@
 {"from":"/strategy-matrix","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"/strategy-matrix","fromType":"page","to":"src/lib/dashboard/types.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"/strategy-matrix","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"/strategy-matrix","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/telegram","fromType":"page","to":"/telegram","toType":"page","kind":"import"}
 {"from":"/telegram","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/telegram","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
@@ -809,6 +821,7 @@
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/access-alert.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"/treasury/fund","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/permissions/server.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/treasury/expense-inputs.ts","toType":"lib","kind":"import"}
@@ -823,6 +836,7 @@
 {"from":"/treasury/reconciliation","fromType":"page","to":"src/lib/access-alert.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/reconciliation","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/reconciliation","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"/treasury/reconciliation","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/reconciliation","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/reconciliation","fromType":"page","to":"src/lib/ws-scope.ts","toType":"lib","kind":"import"}
 {"from":"/users","fromType":"page","to":"/users","toType":"page","kind":"import"}
@@ -858,6 +872,7 @@
 {"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/lib/cockpit/types.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"src/components/CommandPalette.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/CurrencyToggle.tsx","fromType":"component","to":"src/lib/currency-mode.tsx","toType":"lib","kind":"import"}
 {"from":"src/components/data-health/DataHealthBanner.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}

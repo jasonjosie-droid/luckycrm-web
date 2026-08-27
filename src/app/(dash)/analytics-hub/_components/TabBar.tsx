@@ -13,14 +13,15 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useRef, type KeyboardEvent } from 'react';
+import { MONEY_LABELS } from '@/lib/field-registry';
 
 type Tab = { slug: string; href: string; label: string };
 
 const TABS: readonly Tab[] = [
   { slug: 'net-profit',   href: '/analytics-hub/net-profit',   label: 'Net Profit' },
   { slug: 'commission',   href: '/analytics-hub/commission',   label: 'Commission' },
-  { slug: 'total-pay',    href: '/analytics-hub/total-pay',    label: 'Total Pay' },
-  { slug: 'total-ads',    href: '/analytics-hub/total-ads',    label: 'Total Ads' },
+  { slug: 'total-pay',    href: '/analytics-hub/total-pay',    label: MONEY_LABELS.totalPay.label },
+  { slug: 'total-ads',    href: '/analytics-hub/total-ads',    label: MONEY_LABELS.totalAds.label },
   { slug: 'expense',      href: '/analytics-hub/expense',      label: 'Expense' },
   { slug: 'top-projects', href: '/analytics-hub/top-projects', label: 'Top Projects' },
   { slug: 'ai',           href: '/analytics-hub/ai',           label: 'AI' },

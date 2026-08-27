@@ -32,6 +32,7 @@ import ExpenseLedger, { type ExpenseRow } from '@/components/treasury/ledger/Exp
 // CẤM viết bản thứ hai (LUẬT MẸ). Component 'use client', pushRange URL, server
 // re-render mọi số theo kỳ.
 import DateRangePicker from '@/components/timeframe/DateRangePicker';
+import { MONEY_LABELS } from '@/lib/field-registry';
 
 // K3a-v2 · 5 vế đợt nạp — giữ hình dạng cũ cho Tầng 3
 type Topup = {
@@ -204,7 +205,7 @@ const KPI_DEFS: KpiDef[] = [
     // số bình thường. Thiếu vế nào ⇒ nêu TÊN vế thiếu (không phải chữ chung chung).
     render: (c) => {
       const missing: string[] = [];
-      if (!c.pnl.hasAdsData) missing.push('Ads Cost');
+      if (!c.pnl.hasAdsData) missing.push(MONEY_LABELS.adsCost.label);
       if (!c.pnl.hasCommissionData) missing.push('Commission');
       if (!c.pnl.hasOtherExpenseData) missing.push('Chi phí khác');
       if (missing.length > 0) {
@@ -397,7 +398,7 @@ export default function FundWorkspace({
             "chưa tính được" nhất quán với ô Lãi/Lỗ để user thấy đúng vế nào thiếu. */}
         <div className="text-xs text-secondary mt-2" style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <span>Commission: <b>{pnl.hasCommissionData ? fmtVnd(pnl.commissionsVnd) : <span className="muted italic">chưa tính được</span>}</b></span>
-          <span>− Ads Cost: <b>{pnl.hasAdsData ? fmtVnd(pnl.adsCostVnd) : <span className="muted italic">chưa có tỷ giá</span>}</b></span>
+          <span>− {MONEY_LABELS.adsCost.label}: <b>{pnl.hasAdsData ? fmtVnd(pnl.adsCostVnd) : <span className="muted italic">chưa có tỷ giá</span>}</b></span>
           <span>− Chi phí khác: <b>{pnl.hasOtherExpenseData ? fmtVnd(pnl.otherExpenseVnd) : <span className="muted italic">chưa tính được</span>}</b></span>
           {pnl.warnings.commissionsUnsoldCount > 0 && <span style={{ color: 'var(--data-neg)' }}>· {pnl.warnings.commissionsUnsoldCount} commission chưa bán</span>}
           {pnl.warnings.expenseNonVndCount > 0 && <span style={{ color: 'var(--data-neg)' }}>· {pnl.warnings.expenseNonVndCount} chi phí ngoài VNĐ</span>}

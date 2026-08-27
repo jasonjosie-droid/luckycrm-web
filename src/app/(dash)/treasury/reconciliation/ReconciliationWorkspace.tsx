@@ -22,6 +22,7 @@ import { WaterfallBlock, type Step } from '@/components/charts/WaterfallBlock';
 import CustodyLedger, { type CustodyRow } from './_client/CustodyLedger';
 import TreasuryAccountLedger, { type TreasuryAccountRow } from './_client/TreasuryAccountLedger';
 import TreasuryTransferLedger, { type TreasuryTransferRow } from './_client/TreasuryTransferLedger';
+import { MONEY_LABELS } from '@/lib/field-registry';
 
 type Reconciliation = {
   outflowVnd: number | null;
@@ -142,7 +143,7 @@ export default function ReconciliationWorkspace({
     s.push({ label: '− (b) Agency', delta: -(rec.b ?? 0), kind: 'sub' });
     s.push({ label: '− (c) VCC', delta: -(rec.c ?? 0), kind: 'sub' });
     s.push({ label: '− (d) GAds', delta: -(rec.d ?? 0), kind: 'sub' });
-    s.push({ label: '− (e) Total Pay', delta: -(rec.e ?? 0), kind: 'sub' });
+    s.push({ label: `− (e) ${MONEY_LABELS.totalPay.label}`, delta: -(rec.e ?? 0), kind: 'sub' });
     s.push({ label: '− (f) Phí', delta: -(rec.f ?? 0), kind: 'sub' });
     if (rec.g != null) s.push({ label: '− (g) Lệch tỷ giá', delta: -rec.g, kind: 'sub' });
     s.push({ label: '(h) Thất thoát', delta: rec.h ?? 0, kind: 'end' });
@@ -261,7 +262,7 @@ export default function ReconciliationWorkspace({
             </tr>
             <tr>
               <td>(e)</td>
-              <td>Total Pay LPP theo kỳ — <i>đã tiêu đúng mục đích</i></td>
+              <td>{MONEY_LABELS.totalPay.label} LPP theo kỳ — <i>đã tiêu đúng mục đích</i></td>
               <td style={{ textAlign: 'right' }}>{fmtVndFull(rec.e)}</td>
               <td>
                 {warnings.adsUnclassifiedCidCount > 0 && <span className="text-data-neg">{warnings.adsUnclassifiedCidCount} CID chưa gán Loại TK</span>}

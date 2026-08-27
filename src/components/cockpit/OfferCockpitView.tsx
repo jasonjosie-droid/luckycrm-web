@@ -24,6 +24,7 @@ import { parseTimeframeParam } from '@/lib/dashboard/timeframe';
 import TimeframeControl from '@/components/timeframe/TimeframeControl';
 import ExplainButton from '@/components/ExplainButton';
 import { Icon } from '@/components/shell/icons';
+import { MONEY_LABELS } from '@/lib/field-registry';
 import {
   loadCampaignsForProject,
   loadCidCards,
@@ -287,19 +288,19 @@ export async function OfferCockpitView({
         <KpiTile
           wt={wt('W03')}
           tone="action"
-          label={<span className="inline-flex items-center gap-1"><Icon name="attach_money" size={14} /> Total Ads · chi tiêu CID</span>}
+          label={<span className="inline-flex items-center gap-1"><Icon name="attach_money" size={14} /> {MONEY_LABELS.totalAds.label} · chi tiêu CID</span>}
           value={fmtUsd(header.netCostOfferUsd)}
           // D218 · HF-BONUS-SURFACE · Total Bonus = netCost − Total Pay (không
           // trừ balance). Ca âm (prepaid dư · D217) render '—' để phân biệt với
           // 0 = "không có khuyến mãi thật". §K6-β3-b-2 · D226 — null=không quyền
           // (permKey `totalBonus`) cũng render '—' bằng cùng khuôn.
-          sub={<>Total Bonus <b>{header.totalBonusUsd != null && header.totalBonusUsd >= 0 ? fmtUsd(header.totalBonusUsd) : '—'}</b></>}
+          sub={<>{MONEY_LABELS.totalBonus.label} <b>{header.totalBonusUsd != null && header.totalBonusUsd >= 0 ? fmtUsd(header.totalBonusUsd) : '—'}</b></>}
           splits={[<span key="c">{fmtCount(cidCount)} CID</span>, <span key="cpc">CPC {header.cpcAdsUsd != null ? fmtUsd(header.cpcAdsUsd) : '—'}</span>]}
         />
         <KpiTile
           wt={wt('W04')}
           tone="info"
-          label={<span className="inline-flex items-center gap-1"><Icon name="credit_card" size={14} /> Total Pay · đã settled</span>}
+          label={<span className="inline-flex items-center gap-1"><Icon name="credit_card" size={14} /> {MONEY_LABELS.totalPay.label} · đã settled</span>}
           value={fmtUsd(header.totalPayUsd)}
           sub={<>Chênh dồn tích {fmtUsd((header.netCostOfferUsd) - (header.totalPayUsd))}</>}
           splits={[<span key="cpc">CPC {header.cpcPayUsd != null ? fmtUsd(header.cpcPayUsd) : '—'}</span>]}
@@ -307,7 +308,7 @@ export async function OfferCockpitView({
         <KpiTile
           wt={wt('W05')}
           tone="good"
-          label={<span className="inline-flex items-center gap-1"><Icon name="card_giftcard" size={14} /> Hoa hồng · gồm dự kiến</span>}
+          label={<span className="inline-flex items-center gap-1"><Icon name="card_giftcard" size={14} /> {MONEY_LABELS.hoaHong.label} · gồm dự kiến</span>}
           value={totalCommAccrual != null ? fmtUsd(totalCommAccrual) : '—'}
           sub={
             totalCommAccrual != null && totalCommCash != null
@@ -368,7 +369,7 @@ export async function OfferCockpitView({
               </thead>
               <tbody>
                 <tr className="hover:bg-surface-raised">
-                  <td className="px-3 py-2 border-b border-subtle">Hoa hồng</td>
+                  <td className="px-3 py-2 border-b border-subtle">{MONEY_LABELS.hoaHong.label}</td>
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{totalCommCash != null ? fmtUsd(totalCommCash) : '—'}</td>
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{totalCommAccrual != null ? fmtUsd(totalCommAccrual) : '—'}</td>
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums text-data-pos">
@@ -449,9 +450,9 @@ export async function OfferCockpitView({
                 <th className="text-right px-3 py-2 font-medium border-b border-decorative">Impr</th>
                 <th className="text-right px-3 py-2 font-medium border-b border-decorative">Clicks</th>
                 <th className="text-right px-3 py-2 font-medium border-b border-decorative">CTR</th>
-                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Total Ads</th>
-                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Total Pay</th>
-                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Total Bonus</th>
+                <th className="text-right px-3 py-2 font-medium border-b border-decorative">{MONEY_LABELS.totalAds.label}</th>
+                <th className="text-right px-3 py-2 font-medium border-b border-decorative">{MONEY_LABELS.totalPay.label}</th>
+                <th className="text-right px-3 py-2 font-medium border-b border-decorative">{MONEY_LABELS.totalBonus.label}</th>
                 <th className="text-right px-3 py-2 font-medium border-b border-decorative">Comm (đã nhận)</th>
                 <th className="text-right px-3 py-2 font-medium border-b border-decorative">Comm (gồm dự kiến)</th>
                 <th className="text-right px-3 py-2 font-medium border-b border-decorative">EPC</th>

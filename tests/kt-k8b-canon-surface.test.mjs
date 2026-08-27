@@ -63,10 +63,13 @@ function stripComments(src) {
 
 // Ripgrep-based count of a literal string trong src/ (cả comment). Dùng cho
 // (a) "Nợ chưa trả" — đổi từ vựng D31b, comment cũng phải sạch.
+// §LABEL-REGISTRY (khối ④ · D272) — field-registry.ts chứa cột NOT documentation
+// dẫn nguyên chuỗi cấm (`'"Nợ chưa trả"'` / `'"sẽ phải trả"'`) để dạy chống nhầm.
+// Đây là DOCUMENTATION nội bộ (không render), không phải bề mặt — whitelist.
 function countHitsInSrc(needle) {
   try {
     const out = execSync(
-      `grep -rn --include='*.ts' --include='*.tsx' --include='*.mjs' --include='*.mdx' -- ${JSON.stringify(needle)} .`,
+      `grep -rn --include='*.ts' --include='*.tsx' --include='*.mjs' --include='*.mdx' --exclude='field-registry.ts' -- ${JSON.stringify(needle)} .`,
       { cwd: SRC, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
     );
     return out.split('\n').filter(Boolean).length;
@@ -134,9 +137,13 @@ assert(
   !/Threshold\s*·\s*D6/.test(lbTableSrc),
   `(c-3-ÂM) KHÔNG còn nhãn 'Threshold · D6' ở header (D34 bỏ trục hạn mức)`,
 );
+// §LABEL-REGISTRY (khối ④ · D272) đã dời literal "Total Bonus" vào bảng.
+// LeaderboardTable render qua {MONEY_LABELS.totalBonus.label}. Guard chấp nhận
+// cả hai dạng (literal + reference) — chuỗi hiển thị byte-identical.
 assert(
-  /Total\s+Bonus\s*·\s*K8b\s*·\s*D34/.test(lbTableSrc),
-  `(c-3) Có nhãn trục 'Total Bonus · K8b · D34' ở header`,
+  /Total\s+Bonus\s*·\s*K8b\s*·\s*D34/.test(lbTableSrc)
+  || /MONEY_LABELS\.totalBonus\.label\}\s*·\s*K8b\s*·\s*D34/.test(lbTableSrc),
+  `(c-3) Có nhãn trục 'Total Bonus · K8b · D34' ở header (literal hoặc reference)`,
 );
 
 // ═════════════════════════════════════════════════════════════════════════

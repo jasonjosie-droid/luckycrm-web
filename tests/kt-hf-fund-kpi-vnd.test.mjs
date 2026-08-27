@@ -213,7 +213,14 @@ console.log('\n▶ D142 · HF-FUND-KPI-VND · guard khối V5 (5 nhóm · E13 ·
   assert(/hasOtherExpenseData\s*:\s*pnlHasOtherExpenseData/.test(pageSrc), '(d4b) page.tsx GẮN hasOtherExpenseData vào pnl');
 
   // (d5-7) render nêu TÊN 3 vế khi thiếu
-  assert(/missing\.push\(['"]Ads Cost['"]\)/.test(wsSrc), '(d5) render nêu `Ads Cost` khi thiếu');
+  // §LABEL-REGISTRY (khối ④ · D272) — literal 'Ads Cost' dời vào bảng MONEY_LABELS.
+  // FundWorkspace.tsx render qua missing.push(MONEY_LABELS.adsCost.label). Chấp
+  // nhận cả literal (backwards) và reference (post-block-④).
+  assert(
+    /missing\.push\(['"]Ads Cost['"]\)/.test(wsSrc)
+    || /missing\.push\(MONEY_LABELS\.adsCost\.label\)/.test(wsSrc),
+    '(d5) render nêu `Ads Cost` khi thiếu (literal hoặc MONEY_LABELS.adsCost.label)'
+  );
   assert(/missing\.push\(['"]Commission['"]\)/.test(wsSrc), '(d6) render nêu `Commission` khi thiếu');
   assert(/missing\.push\(['"]Chi phí khác['"]\)/.test(wsSrc), '(d7) render nêu `Chi phí khác` khi thiếu');
 

@@ -141,9 +141,13 @@ assert(
   /Commissions.{0,3}·.{0,3}theo\s+k[ỳỳ]\s*\(earnedMonth\)/.test(tableSrc),
   `(b-1) header có nhãn trục 'Commissions · theo kỳ (earnedMonth)'`,
 );
+// §LABEL-REGISTRY (khối ④ · D272) đã dời literal "Total Bonus" vào bảng
+// src/lib/field-registry.ts — LeaderboardTable render qua {MONEY_LABELS.totalBonus.label}.
+// Chuỗi hiển thị KHÔNG đổi. Guard chấp nhận CẢ HAI dạng.
 assert(
-  /Total\s+Bonus.{0,3}·.{0,3}K8b.{0,3}·.{0,3}D34/.test(tableSrc),
-  `(b-2) header có nhãn trục 'Total Bonus · K8b · D34'`,
+  /Total\s+Bonus.{0,3}·.{0,3}K8b.{0,3}·.{0,3}D34/.test(tableSrc)
+  || /MONEY_LABELS\.totalBonus\.label\}.{0,5}·.{0,5}K8b.{0,5}·.{0,5}D34/.test(tableSrc),
+  `(b-2) header có nhãn trục 'Total Bonus · K8b · D34' (literal hoặc {MONEY_LABELS.totalBonus.label})`,
 );
 // (b-3) ÂM: KHÔNG còn nhãn Pay/Ads và Threshold (chống hồi quy về 3 trục).
 assert(

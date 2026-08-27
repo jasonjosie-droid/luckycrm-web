@@ -198,3 +198,68 @@ export function serverOnlyPresent(typed: Record<string, unknown> | null | undefi
     typed[meta.typedColumn] != null,
   );
 }
+
+// ─── §LABEL-REGISTRY · khối ④ · D272 ──────────────────────────────────────
+// Bảng nhãn TIỀN AGGREGATE / DERIVED — khác 63 entry per-account trên (FIELD_REGISTRY).
+// Bề mặt render các đại lượng tiền aggregate đọc `label` từ đây thay literal.
+// Chiều ngược: đổi label ⇒ 1 dòng bảng, mọi bề mặt đổi theo. HF-1 (dashboard vs
+// affiliate-offers cùng nhãn khác semantic) tái phát bằng cách "widget giữ chữ
+// cũ khi bảng đổi" — bảng này bít đúng chiều đó (D272 GUARD).
+// Whitelist DUY NHẤT ngoài file này: src/lib/permissions/registry.ts (vùng quyền
+// PC v2, ranh giới có chủ đích — không thuộc khối này).
+export type MoneyLabelMeta = {
+  key: string;   // stable id
+  label: string; // chữ hiển thị (giữ Y CHỮ hiện tại — D208 giữ quyền tên)
+  not: string;   // thứ nó hay bị NHẦM với (GLOSSARY §1 cột NOT · DEF-02 tinh thần)
+  source: string;// D-id/GLOSSARY định nghĩa nó
+};
+
+export const MONEY_LABELS: Record<'totalAds' | 'totalPay' | 'totalBonus' | 'adsCost' | 'roi' | 'hoaHong', MoneyLabelMeta> = {
+  totalAds: {
+    key: 'totalAds',
+    label: 'Total Ads',
+    not: '"spend + otherCost" (v1, đã bị SUPERSEDED bởi Total Ads v2 · GLOSSARY §1). NOT native/USD là hai đại lượng khác nhau (D218). NOT "adsCost" (thành phần bên trong netCost formula).',
+    source: 'GLOSSARY §1 v2 · D218 · D208',
+  },
+  totalPay: {
+    key: 'totalPay',
+    label: 'Total Pay',
+    not: 'suy từ Total Ads (nguồn ĐỘC LẬP · GLOSSARY §1 v2). NOT native+USD là hai đại lượng khác nhau (D218).',
+    source: 'GLOSSARY §1 v2 · D218 · D208',
+  },
+  totalBonus: {
+    key: 'totalBonus',
+    label: 'Total Bonus',
+    not: '"Nợ chưa trả" / "sẽ phải trả" (GLOSSARY §1 cấm). KHÔNG cộng vào doanh thu/P&L (double-count). Formula: Total Ads − Total Pay (D218).',
+    source: 'GLOSSARY §1 · D218 · D214 · D208',
+  },
+  adsCost: {
+    key: 'adsCost',
+    label: 'Ads Cost',
+    not: 'không phải Total Ads (Ads Cost = thành phần "ads cost" trong netCost formula `netCost = ads cost + otherCost + adj + fees` · GLOSSARY §1). "Ads Cost VNĐ" là compound đơn vị — bề mặt tự concat suffix.',
+    source: 'GLOSSARY §1 · D125c · D127b',
+  },
+  roi: {
+    key: 'roi',
+    label: 'ROI',
+    not: 'ROAS (mẫu số khác — revenue vs cost). Và roi1/roi2 khác MẪU SỐ giữa accrual vs lifetime — D207 ràng buộc mẫu số accrual (netCostAccrualUsd), xem src/lib/cockpit/formulas.mjs.',
+    source: 'D207 · D210',
+  },
+  hoaHong: {
+    key: 'hoaHong',
+    label: 'Hoa hồng',
+    not: '"Chia hoa hồng" — chiều tiền TRẢ RA (Expense outflow, danh mục D125), ngược hoàn toàn với Hoa hồng (chiều tiền THU về từ affiliate). Cấm dùng "Commission" cho chiều trả ra (bệnh sử D088·D093·D125 tái nhiễm 4 lần).',
+    source: 'D125 · GLOSSARY §1',
+  },
+};
+
+// Sanity: labels phải giữ Y CHỮ để guard render-nguyên-chữ neo được (D272 · D208).
+// Đổi label ở đây = đổi văn tự hiển thị toàn UI — phải là quyết định D-record.
+export const MONEY_LABELS_EXPECTED = {
+  totalAds:   'Total Ads',
+  totalPay:   'Total Pay',
+  totalBonus: 'Total Bonus',
+  adsCost:    'Ads Cost',
+  roi:        'ROI',
+  hoaHong:    'Hoa hồng',
+} as const;

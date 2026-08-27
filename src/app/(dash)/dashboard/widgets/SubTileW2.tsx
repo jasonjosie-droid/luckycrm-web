@@ -9,6 +9,7 @@
 
 import { fmtUsd, fmtPctSigned } from '../format';
 import { Icon } from '@/components/shell/icons';
+import { MONEY_LABELS } from '@/lib/field-registry';
 
 export default function SubTileW2({
   netCostWorkspaceUsd,
@@ -26,7 +27,7 @@ export default function SubTileW2({
   return (
     <article className="bg-surface-panel border border-decorative rounded-xl p-4 min-h-[110px] flex flex-col gap-1.5">
       <div className="text-[11px] uppercase tracking-wide text-secondary flex items-center gap-1.5">
-        <Icon name="attach_money" size={12} /> Total Ads
+        <Icon name="attach_money" size={12} /> {MONEY_LABELS.totalAds.label}
       </div>
       <div className="text-[22px] font-semibold text-primary tabular-nums">{fmtUsd(netCostWorkspaceUsd)}</div>
       <div className={`text-[11px] ${deltaClass}`}>

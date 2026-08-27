@@ -20,6 +20,7 @@ import { fmtDate, fmtMoney } from '@/lib/format';
 import { prisma } from '@/lib/db';
 import ExplainButton from '@/components/ExplainButton';
 import { Icon } from '@/components/shell/icons';
+import { MONEY_LABELS } from '@/lib/field-registry';
 
 export const dynamic = 'force-dynamic';
 
@@ -176,7 +177,7 @@ function SummaryStrip({
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-baseline gap-6 flex-wrap">
           <div>
-            <div className="text-xs text-secondary uppercase tracking-wide">Total Ads (USD)</div>
+            <div className="text-xs text-secondary uppercase tracking-wide">{MONEY_LABELS.totalAds.label} (USD)</div>
             <div className="text-lg font-semibold tabular-nums text-primary">
               {fmtMoney(summary.netCostWorkspaceUsd, 'USD')}
             </div>
@@ -184,7 +185,7 @@ function SummaryStrip({
           {summary.moneyVisible ? (
             <>
               <div>
-                <div className="text-xs text-secondary uppercase tracking-wide">Total Pay (USD)</div>
+                <div className="text-xs text-secondary uppercase tracking-wide">{MONEY_LABELS.totalPay.label} (USD)</div>
                 <div className="text-lg font-semibold tabular-nums text-primary">
                   {fmtMoney(summary.totalPayUsd, 'USD')}
                 </div>

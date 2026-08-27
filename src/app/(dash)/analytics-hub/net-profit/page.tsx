@@ -28,6 +28,7 @@ import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
 import { widenEntryDateRange, filterByEarnedMonth } from '@/lib/analytics/earned-month';
 import { fmtUsd, fmtPctSigned, fmtDeltaUsd } from '../_components/format';
 import TrackPageView from '../_components/TrackPageView';
+import { MONEY_LABELS } from '@/lib/field-registry';
 import FourTile from './_components/FourTile';
 import WaterfallChart from './_components/WaterfallChart';
 import ExplainButton from '@/components/ExplainButton';
@@ -316,7 +317,7 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               <th className="text-left px-2 py-2">Month</th>
               <th className="text-right px-2 py-2">Commission</th>
-              <th className="text-right px-2 py-2">Total Pay</th>
+              <th className="text-right px-2 py-2">{MONEY_LABELS.totalPay.label}</th>
               <th className="text-right px-2 py-2">OpCost</th>
               <th className="text-right px-2 py-2">Net Profit</th>
             </tr>

@@ -5,61 +5,46 @@
     "netCostAccrualUsd",
     "adsSpendAccrualUsd"
   ],
-  "count": 21,
+  "count": 17,
   "hits": [
     {
       "file": "src/app/(dash)/affiliate-offers/page.tsx",
-      "line": 165,
+      "line": 166,
       "field": "netCostWorkspaceUsd"
     },
     {
       "file": "src/app/(dash)/affiliate-offers/page.tsx",
-      "line": 181,
+      "line": 182,
       "field": "netCostWorkspaceUsd"
     },
     {
       "file": "src/app/(dash)/analytics-hub/net-profit/_components/WaterfallChart.tsx",
-      "line": 19,
+      "line": 20,
       "field": "netCostAccrualUsd"
     },
     {
       "file": "src/app/(dash)/analytics-hub/net-profit/_components/WaterfallChart.tsx",
-      "line": 36,
+      "line": 37,
       "field": "netCostAccrualUsd"
     },
     {
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "line": 214,
+      "line": 215,
       "field": "netCostAccrualUsd"
     },
     {
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "line": 219,
+      "line": 220,
       "field": "netCostAccrualUsd"
     },
     {
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "line": 304,
+      "line": 305,
       "field": "netCostAccrualUsd"
-    },
-    {
-      "file": "src/app/(dash)/analytics-hub/top-projects/page.tsx",
-      "line": 122,
-      "field": "adsSpendAccrualUsd"
-    },
-    {
-      "file": "src/app/(dash)/analytics-hub/top-projects/page.tsx",
-      "line": 150,
-      "field": "adsSpendAccrualUsd"
-    },
-    {
-      "file": "src/app/(dash)/analytics-hub/top-projects/page.tsx",
-      "line": 159,
-      "field": "adsSpendAccrualUsd"
     },
     {
       "file": "src/app/(dash)/analytics-hub/total-ads/page.tsx",
-      "line": 96,
+      "line": 97,
       "field": "netCostWorkspaceUsd"
     },
     {
@@ -69,47 +54,42 @@
     },
     {
       "file": "src/app/(dash)/dashboard/widgets/SubTileW2.tsx",
-      "line": 14,
+      "line": 15,
       "field": "netCostWorkspaceUsd"
     },
     {
       "file": "src/app/(dash)/dashboard/widgets/SubTileW2.tsx",
-      "line": 18,
+      "line": 19,
       "field": "netCostWorkspaceUsd"
     },
     {
       "file": "src/app/(dash)/dashboard/widgets/SubTileW2.tsx",
-      "line": 31,
+      "line": 32,
       "field": "netCostWorkspaceUsd"
     },
     {
-      "file": "src/app/(dash)/dashboard/widgets/TopProjectsW11.tsx",
-      "line": 153,
-      "field": "adsSpendAccrualUsd"
-    },
-    {
       "file": "src/components/cockpit/OfferCockpitView.tsx",
-      "line": 291,
+      "line": 292,
       "field": "netCostOfferUsd"
     },
     {
       "file": "src/components/cockpit/OfferCockpitView.tsx",
-      "line": 304,
+      "line": 305,
       "field": "netCostOfferUsd"
     },
     {
       "file": "src/components/cockpit/OfferCockpitView.tsx",
-      "line": 381,
+      "line": 382,
       "field": "netCostOfferUsd"
     },
     {
       "file": "src/components/cockpit/OfferCockpitView.tsx",
-      "line": 383,
+      "line": 384,
       "field": "netCostOfferUsd"
     },
     {
       "file": "src/components/cockpit/OfferCockpitView.tsx",
-      "line": 478,
+      "line": 479,
       "field": "netCostOfferUsd"
     }
   ]

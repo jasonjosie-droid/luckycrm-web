@@ -42,6 +42,7 @@ import { num } from '@/lib/format';
 import ExplainButton from '@/components/ExplainButton';
 import DateRangePicker from '@/components/timeframe/DateRangePicker';
 import ExpensesClient from './_client/ExpensesClient';
+import { MONEY_LABELS } from '@/lib/field-registry';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -413,7 +414,7 @@ function AdsCostPeriodSummary({ adsCost, from, to }: { adsCost: AdsCostPayload; 
   return (
     <section className="rounded-xl border border-decorative bg-surface-panel p-4">
       <div className="flex items-center justify-between mb-2">
-        <h2 className="font-semibold">Ads Cost theo kỳ · Total Pay × rate <span className="muted text-xs">(D125c nhóm ②)</span></h2>
+        <h2 className="font-semibold">{MONEY_LABELS.adsCost.label} theo kỳ · {MONEY_LABELS.totalPay.label} × rate <span className="muted text-xs">(D125c nhóm ②)</span></h2>
         <span className="text-xs text-secondary">kỳ {from} → {to}</span>
       </div>
 
@@ -421,7 +422,7 @@ function AdsCostPeriodSummary({ adsCost, from, to }: { adsCost: AdsCostPayload; 
       {!hasAnyVnd && (
         <div className="rounded-lg border border-status-warn-line bg-status-warn-bg p-3 text-xs mb-3">
           <b>Chưa có tỷ giá cho kỳ này.</b>{' '}
-          <span>Ads Cost VNĐ chỉ tính được khi có <b>đợt nạp</b> trong tháng (nguồn tỷ giá giá vốn · M2 · rate.ts).</span>{' '}
+          <span>{MONEY_LABELS.adsCost.label} VNĐ chỉ tính được khi có <b>đợt nạp</b> trong tháng (nguồn tỷ giá giá vốn · M2 · rate.ts).</span>{' '}
           <Link href="/treasury/fund" className="hover:underline" style={{ color: 'var(--data-neg)' }}>
             Nhập đợt nạp ở Fund → Tầng 3 · Nạp ngân sách →
           </Link>
@@ -439,15 +440,15 @@ function AdsCostPeriodSummary({ adsCost, from, to }: { adsCost: AdsCostPayload; 
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
         <div className="rounded-lg border border-decorative p-3">
-          <div className="text-xs text-secondary">Total Pay USD (kỳ)</div>
+          <div className="text-xs text-secondary">{MONEY_LABELS.totalPay.label} USD (kỳ)</div>
           <div className="text-lg font-bold tabular-nums">{hasAnyUsd ? fmtUsd(period.totalPaymentsUsd) : '—'}</div>
         </div>
         <div className="rounded-lg border border-decorative p-3">
-          <div className="text-xs text-secondary">Ads Cost VNĐ (kỳ · giá vốn)</div>
+          <div className="text-xs text-secondary">{MONEY_LABELS.adsCost.label} VNĐ (kỳ · giá vốn)</div>
           <div className="text-lg font-bold tabular-nums">{hasAnyVnd ? fmtVnd(period.totalVnd) : <span className="muted italic">chưa có tỷ giá</span>}</div>
         </div>
         <div className="rounded-lg border border-decorative p-3">
-          <div className="text-xs text-secondary">Bản ghi có Ads Cost</div>
+          <div className="text-xs text-secondary">Bản ghi có {MONEY_LABELS.adsCost.label}</div>
           <div className="text-lg font-bold tabular-nums">{period.coveredRowCount}</div>
         </div>
         <div className="rounded-lg border border-decorative p-3">
@@ -462,8 +463,8 @@ function AdsCostPeriodSummary({ adsCost, from, to }: { adsCost: AdsCostPayload; 
         <thead>
           <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
             <th className="text-left px-2 py-2">Loại TK</th>
-            <th className="text-right px-2 py-2">Σ Total Pay USD</th>
-            <th className="text-right px-2 py-2">Σ Ads Cost VNĐ</th>
+            <th className="text-right px-2 py-2">Σ {MONEY_LABELS.totalPay.label} USD</th>
+            <th className="text-right px-2 py-2">Σ {MONEY_LABELS.adsCost.label} VNĐ</th>
           </tr>
         </thead>
         <tbody>
@@ -497,7 +498,7 @@ function AdsCostPerCidTable({ adsCost }: { adsCost: AdsCostPayload }) {
   return (
     <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
       <div className="flex items-center justify-between mb-2">
-        <h2 className="font-semibold">Ads Cost theo dòng · per CID × tháng <span className="muted text-xs">(D125c nhóm ①)</span></h2>
+        <h2 className="font-semibold">{MONEY_LABELS.adsCost.label} theo dòng · per CID × tháng <span className="muted text-xs">(D125c nhóm ①)</span></h2>
         <span className="text-xs text-secondary">{rows.length} bản ghi</span>
       </div>
       <table className="min-w-full text-sm">
@@ -507,9 +508,9 @@ function AdsCostPerCidTable({ adsCost }: { adsCost: AdsCostPayload }) {
             <th className="text-left px-2 py-2">CID</th>
             <th className="text-left px-2 py-2">Account</th>
             <th className="text-left px-2 py-2">Loại TK</th>
-            <th className="text-right px-2 py-2">Total Pay USD</th>
+            <th className="text-right px-2 py-2">{MONEY_LABELS.totalPay.label} USD</th>
             <th className="text-right px-2 py-2">Rate ₫/USD</th>
-            <th className="text-right px-2 py-2">Ads Cost VNĐ</th>
+            <th className="text-right px-2 py-2">{MONEY_LABELS.adsCost.label} VNĐ</th>
             <th className="text-left px-2 py-2">Trạng thái</th>
           </tr>
         </thead>

@@ -10,6 +10,7 @@
 
 import { fmtUsdCompact } from '../../_components/format';
 import { WaterfallBlock, type Step } from '@/components/charts/WaterfallBlock';
+import { MONEY_LABELS } from '@/lib/field-registry';
 
 type Props = {
   commissionUsd: number;
@@ -26,14 +27,14 @@ type Props = {
 export default function WaterfallChart(props: Props) {
   const cash: Step[] = [
     { label: 'Commission', delta: props.commissionUsd, kind: 'start' },
-    { label: '- Total Pay', delta: -props.totalPayUsd, kind: 'sub' },
+    { label: `- ${MONEY_LABELS.totalPay.label}`, delta: -props.totalPayUsd, kind: 'sub' },
     { label: '- Tax + Fee', delta: -props.taxFeeUsd, kind: 'sub' },
     { label: '- OpCost', delta: -props.opCostUsd, kind: 'sub' },
     { label: 'Cash P&L', delta: props.cashPnlUsd, kind: 'end' },
   ];
   const accrual: Step[] = [
     { label: 'Commission', delta: props.commissionUsd, kind: 'start' },
-    { label: '- Total Ads', delta: -props.netCostAccrualUsd, kind: 'sub' },
+    { label: `- ${MONEY_LABELS.totalAds.label}`, delta: -props.netCostAccrualUsd, kind: 'sub' },
     { label: '- Tax + Fee', delta: -props.taxFeeUsd, kind: 'sub' },
     { label: '- OpCost', delta: -props.opCostUsd, kind: 'sub' },
     { label: 'Accrual P&L', delta: props.accrualPnlUsd, kind: 'end' },

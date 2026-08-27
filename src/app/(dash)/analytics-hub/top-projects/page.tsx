@@ -16,6 +16,7 @@ import { resolveSort } from '@/lib/analytics/whitelist-sort';
 import { fmtUsd } from '../_components/format';
 import PaginationControl from '../_components/PaginationControl';
 import TrackPageView from '../_components/TrackPageView';
+import { MONEY_LABELS } from '@/lib/field-registry';
 
 export const dynamic = 'force-dynamic';
 
@@ -80,17 +81,17 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
               {/* [HARD] G4 (11/08) · HAI cột hoa hồng (N4 hai cột lãi). ROI-1 và
                   Net Profit TÍNH TRÊN cột "gồm dự kiến" (accrual) — không phải
                   cột "đã nhận" (cash). Header ghi rõ để người xem không phải đoán. */}
-              <th className="text-right px-2 py-2" title="Hoa hồng đã nhận về ví (RECEIVED-only) — hệ tiền mặt">
-                Hoa hồng (đã nhận)
+              <th className="text-right px-2 py-2" title={`${MONEY_LABELS.hoaHong.label} đã nhận về ví (RECEIVED-only) — hệ tiền mặt`}>
+                {MONEY_LABELS.hoaHong.label} (đã nhận)
               </th>
-              <th className="text-right px-2 py-2" title="Hoa hồng gồm PENDING + APPROVED (accrual) — dùng làm tử số ROI-1/Net Profit">
-                Hoa hồng (gồm dự kiến)
+              <th className="text-right px-2 py-2" title={`${MONEY_LABELS.hoaHong.label} gồm PENDING + APPROVED (accrual) — dùng làm tử số ROI-1/Net Profit`}>
+                {MONEY_LABELS.hoaHong.label} (gồm dự kiến)
               </th>
               <th
                 className="text-right px-2 py-2"
                 title="Đã thanh toán trong các kỳ sao kê nằm trong khoảng đã chọn (đã trừ hoàn tiền)."
               >
-                Total Pay (USD)
+                {MONEY_LABELS.totalPay.label} (USD)
               </th>
               {/* §HF-2 · D207 vế ③ đóng · D235 · cột chi phí = Total Ads (netCost
                   kỳ), không phải γ spend nữa. */}
@@ -98,12 +99,12 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
                 className="text-right px-2 py-2"
                 title="netCost các kỳ sao kê nằm trong khoảng đã chọn — gồm ads cost + tax + fee + adjustment."
               >
-                Total Ads (USD)
+                {MONEY_LABELS.totalAds.label} (USD)
               </th>
-              <th className="text-right px-2 py-2" title="Tính trên cột hoa hồng GỒM DỰ KIẾN (accrual) / Total Ads">
-                ROI-1
+              <th className="text-right px-2 py-2" title={`Tính trên cột hoa hồng GỒM DỰ KIẾN (accrual) / ${MONEY_LABELS.totalAds.label}`}>
+                {MONEY_LABELS.roi.label}-1
               </th>
-              <th className="text-right px-2 py-2" title="Tính trên cột hoa hồng GỒM DỰ KIẾN (accrual) − Total Ads">
+              <th className="text-right px-2 py-2" title={`Tính trên cột hoa hồng GỒM DỰ KIẾN (accrual) − ${MONEY_LABELS.totalAds.label}`}>
                 Net Profit (USD)
               </th>
             </tr>

@@ -17,6 +17,7 @@
 import { useMemo, useState } from 'react';
 import SortableTh, { type SortDir } from '@/components/table/SortableTh';
 import type { LeaderboardRow } from '@/lib/team/leaderboard';
+import { MONEY_LABELS } from '@/lib/field-registry';
 
 const nfUsd = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 function fmtUsd(v: number): string {
@@ -78,7 +79,7 @@ export default function LeaderboardTable({ rows }: { rows: LeaderboardRow[] }) {
           <tr className="border-b border-decorative text-secondary text-[11px] uppercase tracking-wide">
             <th className="text-left px-2 py-1"></th>
             <th className="text-center px-2 py-1" colSpan={2}>Commissions · theo kỳ (earnedMonth)</th>
-            <th className="text-center px-2 py-1" colSpan={1}>Total Bonus · K8b · D34</th>
+            <th className="text-center px-2 py-1" colSpan={1}>{MONEY_LABELS.totalBonus.label} · K8b · D34</th>
             <th className="text-center px-2 py-1" colSpan={2}>Found / CID</th>
           </tr>
           {/* Header dòng 2 · tên cột dùng SortableTh */}
@@ -86,7 +87,7 @@ export default function LeaderboardTable({ rows }: { rows: LeaderboardRow[] }) {
             <SortableTh label="Employee"       sortId="name"                  activeKey={sortKey} activeDir={sortDir} onToggle={onToggle} className="text-left px-2 py-2" />
             <SortableTh label="Received (USD)" sortId="commReceivedUsd"       activeKey={sortKey} activeDir={sortDir} onToggle={onToggle} className={cellCls('commReceivedUsd')} />
             <SortableTh label="Accrual (USD)"  sortId="commAccrualUsd"        activeKey={sortKey} activeDir={sortDir} onToggle={onToggle} className={cellCls('commAccrualUsd')} />
-            <SortableTh label="Total Bonus"    sortId="totalBonusUsd"         activeKey={sortKey} activeDir={sortDir} onToggle={onToggle} className={cellCls('totalBonusUsd')} />
+            <SortableTh label={MONEY_LABELS.totalBonus.label}    sortId="totalBonusUsd"         activeKey={sortKey} activeDir={sortDir} onToggle={onToggle} className={cellCls('totalBonusUsd')} />
             <SortableTh label="Found"          sortId="foundCount"            activeKey={sortKey} activeDir={sortDir} onToggle={onToggle} className={cellCls('foundCount')} />
             <SortableTh label="CIDs"           sortId="assignedCidCount"      activeKey={sortKey} activeDir={sortDir} onToggle={onToggle} className={cellCls('assignedCidCount')} />
           </tr>

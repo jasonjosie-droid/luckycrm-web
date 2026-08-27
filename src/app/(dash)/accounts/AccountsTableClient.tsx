@@ -8,6 +8,7 @@ import { fmtMoney, relTime } from '@/lib/format';
 import { useCurrencyMode } from '@/lib/currency-mode';
 import { Icon } from '@/components/shell/icons';
 import SharedSortableTh from '@/components/table/SortableTh';
+import { MONEY_LABELS } from '@/lib/field-registry';
 
 type Row = {
   id: number; cid: string; accountName: string | null; currency: string | null;
@@ -396,7 +397,7 @@ export default function AccountsTableClient({
                   {a.accountType ? (
                     a.accountType
                   ) : (
-                    <span title="Chưa gán · CID này sẽ KHÔNG có Ads Cost VNĐ (D127b)" style={{ color: 'var(--data-neg)', fontStyle: 'italic' }}>chưa gán</span>
+                    <span title={`Chưa gán · CID này sẽ KHÔNG có ${MONEY_LABELS.adsCost.label} VNĐ (D127b)`} style={{ color: 'var(--data-neg)', fontStyle: 'italic' }}>chưa gán</span>
                   )}
                 </td>
                 {/* §ACCTYPE-2AXIS · V5 · Cell Trách nhiệm. Cùng luật với Loại TK — nhãn

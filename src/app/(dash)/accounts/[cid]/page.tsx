@@ -14,6 +14,7 @@ import { visibleAccountsFilter, visibleEmployeesFilter } from '@/lib/access';
 import { serialize } from '@/lib/prisma-serialized';
 import { recordProbe } from '@/lib/access-alert';
 import ExplainButton from '@/components/ExplainButton';
+import { MONEY_LABELS } from '@/lib/field-registry';
 
 export const dynamic = 'force-dynamic';
 
@@ -268,7 +269,7 @@ function PaymentsBreakdownSection({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
         <MoneyStat label="Đã trả (gross)"   native={gross}    usd={grossUsd}    nativeCurrency={nativeCurrency} sub="hạn mức thẻ VCC bị trừ thật" />
         <MoneyStat label="Đã hoàn"          native={refunded} usd={refundedUsd} nativeCurrency={nativeCurrency} sub="tiền Google trả về" />
-        <MoneyStat label="Thực trả (ròng)"  native={netPay}   usd={netPayUsd}   nativeCurrency={nativeCurrency} sub="Total Pay · gross − hoàn" />
+        <MoneyStat label="Thực trả (ròng)"  native={netPay}   usd={netPayUsd}   nativeCurrency={nativeCurrency} sub={`${MONEY_LABELS.totalPay.label} · gross − hoàn`} />
       </div>
       {isRefundStatus ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">

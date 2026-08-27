@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import { visibleAccountsFilter } from '@/lib/access';
 import type { Session } from '@/lib/auth';
+import { MONEY_LABELS } from '@/lib/field-registry';
 import { fmtUsd } from '../../analytics-hub/_components/format';
 import TrackPageView from '../../analytics-hub/_components/TrackPageView';
 
@@ -135,7 +136,7 @@ export default async function CellDrillDrawer({ session, strategy, audience, fro
               <th scope="col" className="text-left px-2 py-1.5">Domain / Ref</th>
               <th scope="col" className="text-right px-2 py-1.5">Ads</th>
               <th scope="col" className="text-right px-2 py-1.5">Comm</th>
-              <th scope="col" className="text-right px-2 py-1.5">ROI</th>
+              <th scope="col" className="text-right px-2 py-1.5">{MONEY_LABELS.roi.label}</th>
             </tr>
           </thead>
           <tbody>
