@@ -40,7 +40,7 @@ import { loadExpenseInputs } from '@/lib/treasury/expense-inputs';
 import { adsCostForPeriod } from '@/lib/treasury';
 import { num } from '@/lib/format';
 import ExplainButton from '@/components/ExplainButton';
-import DateRangePicker from './_client/DateRangePicker';
+import DateRangePicker from '@/components/timeframe/DateRangePicker';
 import ExpensesClient from './_client/ExpensesClient';
 
 export const dynamic = 'force-dynamic';

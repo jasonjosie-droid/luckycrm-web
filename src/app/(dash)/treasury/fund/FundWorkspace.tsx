@@ -31,7 +31,7 @@ import ExpenseLedger, { type ExpenseRow } from '@/components/treasury/ledger/Exp
 // K5b · V5 · Bộ chọn kỳ CHUNG — RULE-3 · DÙNG LẠI DateRangePicker của /expenses.
 // CẤM viết bản thứ hai (LUẬT MẸ). Component 'use client', pushRange URL, server
 // re-render mọi số theo kỳ.
-import DateRangePicker from '@/app/(dash)/expenses/_client/DateRangePicker';
+import DateRangePicker from '@/components/timeframe/DateRangePicker';
 
 // K3a-v2 · 5 vế đợt nạp — giữ hình dạng cũ cho Tầng 3
 type Topup = {

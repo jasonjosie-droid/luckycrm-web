@@ -15,8 +15,14 @@
 // Hàng tổng ĐẶT TRÊN dữ liệu (V3 · D115a①).
 
 import { useMemo } from 'react';
-import { sumStillHoldingByUser } from '@/lib/treasury/fund-still-holding.mjs';
-import type { ContributionRow, ProfitSplitRow, WithdrawalRow, PersonalAdvanceRow } from '@/lib/treasury';
+// §TREASURY-2-DOORS · D275 · nhập qua cửa client-safe, không sâu vào miền.
+import {
+  sumStillHoldingByUser,
+  type ContributionRow,
+  type ProfitSplitRow,
+  type WithdrawalRow,
+  type PersonalAdvanceRow,
+} from '@/lib/treasury/client';
 import type { FounderOption } from '../_client/ContributionLedger';
 
 type Props = {

@@ -14,7 +14,7 @@
 // >200$) — CẤM dựng ngưỡng thứ hai (RULE-3).
 
 import { useMemo, useState } from 'react';
-import DateRangePicker from '@/app/(dash)/expenses/_client/DateRangePicker';
+import DateRangePicker from '@/components/timeframe/DateRangePicker';
 // K9a · V3-FIX-1 (§0.1e vế 3): WaterfallBlock đã dời sang shared components,
 // CẤM import chéo private `_components/` của route khác — hiện tại `treasury/
 // reconciliation` KHÔNG còn phụ thuộc `analytics-hub/net-profit/_components/`.

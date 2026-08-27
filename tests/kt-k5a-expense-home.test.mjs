@@ -59,7 +59,8 @@ const SRC = join(ROOT, 'src');
 
 const EXPENSES_PAGE = join(SRC, 'app', '(dash)', 'expenses', 'page.tsx');
 const EXPENSES_CLIENT = join(SRC, 'app', '(dash)', 'expenses', '_client', 'ExpensesClient.tsx');
-const DATE_PICKER = join(SRC, 'app', '(dash)', 'expenses', '_client', 'DateRangePicker.tsx');
+// §TREASURY-2-DOORS · D279 · GUARD ĐỔI CÓ CHỦ ĐÍCH · picker dời khỏi thư mục route.
+const DATE_PICKER = join(SRC, 'components', 'timeframe', 'DateRangePicker.tsx');
 const FUND_PAGE = join(SRC, 'app', '(dash)', 'treasury', 'fund', 'page.tsx');
 const FUND_WORKSPACE = join(SRC, 'app', '(dash)', 'treasury', 'fund', 'FundWorkspace.tsx');
 const SHARED_EXPENSE_LEDGER = join(SRC, 'components', 'treasury', 'ledger', 'ExpenseLedger.tsx');

@@ -516,7 +516,13 @@ assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1
 // `src/lib/close-book/period-writer.ts` (V2 · I/O side của LOCK/UNLOCK kỳ).
 // `period-decision.mjs` là hàm thuần .mjs+.d.mts (luật 8e), scanner đếm .ts
 // khác .mjs — không cộng vào libs. apiRoutes/pages/models giữ.
-const OLD_9_LKCRM = { pages: 75, apiRoutes: 202, models: 94, libs: 197, navItems: 45 };
+// §TREASURY-2-DOORS (D275 · 27/08): libs 197→198 vì thêm cửa client-safe
+// `src/lib/treasury/client.ts` — trả nợ ARCH §5 mệnh đề "HAI CỬA, KHÔNG PHẢI
+// MỘT BARREL" cho miền treasury. index.ts nay `import 'server-only'`. YAGNI
+// (ARCH §5 · D275 GUARD): client.ts CHỈ re-export symbol đang có consumer thật.
+// D279 · dời DateRangePicker vào src/components/timeframe/ — RENAME thuần
+// (R100), 0 file lib mới sinh ra vì việc dời. apiRoutes/pages/models giữ.
+const OLD_9_LKCRM = { pages: 75, apiRoutes: 202, models: 94, libs: 198, navItems: 45 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).

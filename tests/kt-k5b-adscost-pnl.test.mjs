@@ -85,7 +85,8 @@ const ACCOUNTS_TABLE = join(SRC, 'app', '(dash)', 'accounts', 'AccountsTableClie
 const ACCOUNTS_FILTER = join(SRC, 'app', '(dash)', 'accounts', 'AccountsFilter.tsx');
 const ACCOUNTS_BULK_API = join(SRC, 'app', 'api', 'accounts', 'bulk', 'route.ts');
 const NAV_DATA = join(SRC, 'components', 'shell', 'nav-data.ts');
-const DATE_PICKER = join(SRC, 'app', '(dash)', 'expenses', '_client', 'DateRangePicker.tsx');
+// §TREASURY-2-DOORS · D279 · GUARD ĐỔI CÓ CHỦ ĐÍCH · picker dời khỏi thư mục route.
+const DATE_PICKER = join(SRC, 'components', 'timeframe', 'DateRangePicker.tsx');
 
 let pass = 0, fail = 0;
 function ok(m)  { console.log(`  ✓ ${m}`); pass++; }
@@ -312,8 +313,9 @@ assert(/contributionsInPeriod/.test(fundPageSrc), '(f) fund/page.tsx tính contr
 // ─── (g) MỘT BỘ CHỌN KỲ ──────────────────────────────────────────────────
 console.log('\n▪ (g) Fund dùng LẠI DateRangePicker của /expenses (0 bản thứ hai)');
 
-assert(/from\s+['"]@\/app\/\(dash\)\/expenses\/_client\/DateRangePicker['"]/.test(fundWorkspaceSrc),
-  '(g) FundWorkspace import DateRangePicker từ /expenses/_client');
+// §TREASURY-2-DOORS · D279 · GUARD ĐỔI CÓ CHỦ ĐÍCH · specifier dời khỏi thư mục route.
+assert(/from\s+['"]@\/components\/timeframe\/DateRangePicker['"]/.test(fundWorkspaceSrc),
+  '(g) FundWorkspace import DateRangePicker từ @/components/timeframe (D279)');
 const datePickerDefs = allTs.filter((p) => {
   const s = stripComments(readFileSync(p, 'utf8'));
   return /export\s+default\s+function\s+DateRangePicker\b/.test(s);

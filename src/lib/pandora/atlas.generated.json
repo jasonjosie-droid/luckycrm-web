@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-27T00:17:28+07:00",
-  "gitSha": "bdb1ec7",
+  "generatedAt": "2026-08-27T01:09:42+07:00",
+  "gitSha": "d1ae325",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
     "models": 94,
-    "libs": 197,
+    "libs": 198,
     "navItems": 45,
     "lppFiles": 112,
     "lppBackground": 26,
@@ -21,12 +21,12 @@
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3231,
+    "totalLoadEdge": 3234,
     "totalLoadGate": 362,
-    "totalLoadTotal": 3593,
+    "totalLoadTotal": 3596,
     "playbookBasenameConflict": 0,
-    "found": 532,
-    "scanned": 532,
+    "found": 533,
+    "scanned": 533,
     "unreadable": 0
   },
   "pages": [
@@ -203,7 +203,7 @@
     {
       "href": "/expenses",
       "file": "src/app/(dash)/expenses/page.tsx",
-      "hash": "d1194559"
+      "hash": "2c46e6f1"
     },
     {
       "href": "/extension-guide",
@@ -3811,14 +3811,19 @@
       "hash": "0aa8c4e1"
     },
     {
+      "path": "src/lib/treasury/client.ts",
+      "loc": 57,
+      "hash": "0c5b447c"
+    },
+    {
       "path": "src/lib/treasury/expense-inputs.ts",
       "loc": 61,
       "hash": "d5bc54eb"
     },
     {
       "path": "src/lib/treasury/index.ts",
-      "loc": 30,
-      "hash": "f05a7840"
+      "loc": 32,
+      "hash": "5ded1fd8"
     },
     {
       "path": "src/lib/treasury/rate.ts",
@@ -11067,6 +11072,13 @@
     {
       "from": "/expenses",
       "fromType": "page",
+      "to": "src/components/timeframe/DateRangePicker.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/expenses",
+      "fromType": "page",
       "to": "src/lib/access-alert.ts",
       "toType": "lib",
       "kind": "import"
@@ -12061,13 +12073,6 @@
     {
       "from": "/treasury/fund",
       "fromType": "page",
-      "to": "/expenses",
-      "toType": "page",
-      "kind": "import"
-    },
-    {
-      "from": "/treasury/fund",
-      "fromType": "page",
       "to": "/treasury/fund",
       "toType": "page",
       "kind": "import"
@@ -12091,6 +12096,13 @@
       "from": "/treasury/fund",
       "fromType": "page",
       "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/treasury/fund",
+      "fromType": "page",
+      "to": "src/components/timeframe/DateRangePicker.tsx",
       "toType": "component",
       "kind": "import"
     },
@@ -12160,23 +12172,8 @@
     {
       "from": "/treasury/fund",
       "fromType": "page",
-      "to": "src/lib/treasury/index.ts",
-      "toType": "lib",
-      "kind": "import",
-      "typeOnly": true
-    },
-    {
-      "from": "/treasury/fund",
-      "fromType": "page",
       "to": "src/lib/ws-scope.ts",
       "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/treasury/reconciliation",
-      "fromType": "page",
-      "to": "/expenses",
-      "toType": "page",
       "kind": "import"
     },
     {
@@ -12205,6 +12202,13 @@
       "from": "/treasury/reconciliation",
       "fromType": "page",
       "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/treasury/reconciliation",
+      "fromType": "page",
+      "to": "src/components/timeframe/DateRangePicker.tsx",
       "toType": "component",
       "kind": "import"
     },
@@ -20720,12 +20724,6 @@
       "nodeType": "page"
     },
     {
-      "file": "src/app/(dash)/expenses/_client/DateRangePicker.tsx",
-      "rule": "R3_APP_CHILD_FILE",
-      "node": "/expenses",
-      "nodeType": "page"
-    },
-    {
       "file": "src/app/(dash)/expenses/_client/ExpensesClient.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/expenses",
@@ -21467,6 +21465,12 @@
       "file": "src/components/table/SortableTh.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/table/SortableTh.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/timeframe/DateRangePicker.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/timeframe/DateRangePicker.tsx",
       "nodeType": "component"
     },
     {
@@ -22904,6 +22908,12 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/treasury/client.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/treasury/client.ts",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/treasury/compute-fx-diff.d.mts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/treasury/compute-fx-diff.d.mts",
@@ -24050,7 +24060,7 @@
           },
           {
             "file": "src/app/(dash)/treasury/fund/_components/HoldingsPanel.tsx",
-            "line": 34
+            "line": 40
           },
           {
             "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
@@ -26771,9 +26781,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3231,
+    "edge": 3234,
     "gate": 362,
-    "total": 3593
+    "total": 3596
   },
   "playbookBasenameConflict": []
 }

@@ -1,5 +1,7 @@
-// P6 Treasury — Public entrypoint.
-// Consumers: import { fundRepo, expenseRepo, ..., cashFlowSummary } from '@/lib/treasury';
+import 'server-only';
+// P6 Treasury — Public entrypoint SERVER-ONLY.
+// D275 · ARCH §5 · Cửa client-safe ở `./client.ts` (chỉ hàm thuần).
+// Server consumers: import { fundRepo, expenseRepo, ..., cashFlowSummary } from '@/lib/treasury';
 
 export * from './types';
 export { fundRepo, profitSplitRepo, expenseRepo, topupRepo, cardRepo, assignmentRepo } from './repo';
