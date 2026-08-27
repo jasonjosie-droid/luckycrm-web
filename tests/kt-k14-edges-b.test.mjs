@@ -212,10 +212,30 @@ await (async function main() {
     const file = m[1];
     const line = parseInt(m[2], 10);
     // §K14-EVIDENCE FIX-1 · D176 vế FILE — evidence file phải LÀ from-file.
+    // §K14-UNRESOLVED (28/08 · MASTER phán :16472) — NỚI cho fromType=page:
+    // evidence được nằm trong cây dirname(pageFileFromId(from)) (ánh-xạ-ngược
+    // phép cuộn atlas). fromType KHÁC giữ strictEqual.
+    //
+    // 🟥 TRỌNG-TÀI-ĐỘC-LẬP (§8.5 · MASTER phán 28/08): phép kiểm INLINE ở
+    // đây, KHÔNG import helper bound từ core (nếu chia sẻ, mutation nới-bound
+    // trong core làm cả hai cùng nới → xanh vô nghĩa). Resolver phía core có
+    // bound RIÊNG của nó — hai bản có chủ đích hai phía.
     const expected = _expectedFromFile(row);
     if (expected !== null) {
-      assert.strictEqual(file, expected,
-        `[V4-M0 · D176] evidence file '${file}' phải LÀ from-file '${expected}' (fromType=${row.fromType} · from=${row.from}). Edge: ${row.edgeId}`);
+      if (row.fromType === 'page') {
+        const routeDir = expected.replace(/\/[^/]+$/, '');
+        const fNorm = file.replace(/\\/g, '/');
+        const inTree =
+          fNorm === expected ||
+          (fNorm.startsWith(routeDir + '/') &&
+           !fNorm.includes('/../') &&
+           !fNorm.slice(routeDir.length + 1).startsWith('..'));
+        assert.ok(inTree,
+          `[V4-M0 · D176-nới · K14-UNRESOLVED] evidence file '${file}' phải LÀ from-file '${expected}' HOẶC nằm trong cây thư mục route '${routeDir}/' (fromType=page). Edge: ${row.edgeId}`);
+      } else {
+        assert.strictEqual(file, expected,
+          `[V4-M0 · D176] evidence file '${file}' phải LÀ from-file '${expected}' (fromType=${row.fromType} · from=${row.from}). Edge: ${row.edgeId}`);
+      }
     }
     const abs = join(_root, file);
     if (!existsSync(abs)) {

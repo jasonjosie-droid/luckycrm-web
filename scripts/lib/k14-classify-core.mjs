@@ -203,14 +203,69 @@ export function makeCore(ROOT) {
     return out;
   }
 
+  // ---- routeFileSet — §K14-UNRESOLVED (28/08) ----
+  // ÁNH-XẠ-NGƯỢC PHÉP CUỘN CỦA CHÍNH ATLAS: atlas cuộn mọi file co-located của
+  // route thành node ảo `page` (đo 28/08: atlas-edges.ndjson 0 cạnh `_components`
+  // trong `to`; pages[] chỉ page.tsx). MASTER phán 28/08 (EXECUTOR_PROMPTS.md:16458):
+  // gốc = dirname(pageFileFromId(pageId)) đọc từ atlas; đệ quy CHỈ trong thư mục
+  // đó; bộ đuôi khớp scanner (.tsx/.ts/.mjs); sort tất định (Windows readdir ≠
+  // Linux ⇒ .sort() bắt buộc). Đây KHÔNG phải walk-đoán mà vế ① phán 26/08 cấm
+  // (vế ① cấm evidence rơi sang file TÌNH CỜ không ranh giới; đây là ranh giới
+  // atlas-khai).
+  const _routeFileSetCache = new Map();
+  function routeFileSet(pageId) {
+    if (_routeFileSetCache.has(pageId)) return _routeFileSetCache.get(pageId);
+    const pf = pageFileFromId(pageId);
+    if (!pf) { _routeFileSetCache.set(pageId, { rootFile: null, files: [] }); return _routeFileSetCache.get(pageId); }
+    const parts = pf.split('/');
+    parts.pop(); // bỏ page.tsx
+    const dirRel = parts.join('/');
+    // §K14-UNRESOLVED (28/08) · SAFEGUARD ranh giới: root page (dirRel='src/app')
+    // sẽ walk hàng nghìn file khác route ⇒ trở thành "walk-đoán" vế ① cấm. Skip:
+    // root page (`src/app/page.tsx`) thân CHỈ là nó, không có route tree con.
+    // 2 ca `/page.tsx → *` (đo 28/08 tại f19e245) chấp nhận `unresolved:` phí §8.7.
+    if (dirRel === 'src/app') {
+      const out = { rootFile: pf, files: [] };
+      _routeFileSetCache.set(pageId, out);
+      return out;
+    }
+    const files = listCoLocated(dirRel, 128);
+    // sort path tất định (defense-in-depth — listCoLocated đã .sort() nhưng
+    // depth-first hợp thành có thể phá tất định).
+    files.sort();
+    const rootFile = pf;
+    const out = { rootFile, files };
+    _routeFileSetCache.set(pageId, out);
+    return out;
+  }
+
   // ---- EvidenceCache ----
   class EvidenceCache {
-    constructor() { this.pageFileMap = new Map(); this.apiFileMap = new Map(); }
+    constructor() {
+      this.pageFileMap = new Map();
+      this.apiFileMap = new Map();
+      // §K14-UNRESOLVED (28/08) · multi-match log — accumulator cho ship report.
+      // Push {edgeId, matches:[{file,line},...], chosen:{file,line}} khi resolver
+      // bounded walk route tree tìm được ≥2 file match. Runner in ra STDOUT +
+      // ghi list vào ship report. KHÔNG thêm field vào ndjson (schema đóng · phán
+      // MASTER 28/08).
+      this.multiMatchLog = [];
+      // §K14-UNRESOLVED (28/08) · resolvedByTree — đếm ca bounded walk giải được
+      // (multi=1 hoặc single) để logStats in phân bố.
+      this.resolvedByTreeCount = 0;
+    }
     // §K14-EVIDENCE FIX-1 · trả `null` khi không phân giải được from-file.
     // KHÔNG rơi về `fromId` thô — resolver sẽ khai `unresolved:${fromId}`
     // thay vì đoán sang file khác (vế 1 · MASTER phán 26/08).
     fromFile(fromId, fromType) {
       if (fromType === 'lib' || fromType === 'component' || fromType === 'script') {
+        return existsSync(join(ROOT, fromId)) ? fromId : null;
+      }
+      // §K14-UNRESOLVED · L8 vá hồi quy 28/08: middleware là fromType nhánh riêng.
+      // Bug cũ: fromFile trước 28/08 không có nhánh này ⇒ fall-through null ⇒ mọi
+      // cạnh from=middleware ĐEM evidence `unresolved:src/middleware.ts` bịa (dù
+      // file THẬT tồn tại). Sửa trong scope khối ⑥ (bug thuần, không nới luật).
+      if (fromType === 'middleware') {
         return existsSync(join(ROOT, fromId)) ? fromId : null;
       }
       if (fromType === 'page') {
@@ -291,11 +346,55 @@ export function makeCore(ROOT) {
     // Fallback: tries đầy đủ trong from-file.
     const idx = _find(tries);
     if (idx >= 0) return `${file}:${idx + 1}`;
-    // KHÔNG match trong from-file ⇒ evidence CHƯA phân giải được token.
-    // Trả `unresolved:` khai explicit thay `${file}:1` bịa line không có gì
-    // (validator sẽ dương giả). Bao gồm cả ca atlas gán cạnh tự động về page
-    // trong khi import thực ở co-located sibling (MASTER cấm walk co-located
-    // trong resolver — vế 1 · 26/08).
+
+    // §K14-UNRESOLVED (MASTER phán 28/08 · EXECUTOR_PROMPTS.md:16458) — mở rộng
+    // ⑥ khối D267: fromType=page KHÔNG match trong page.tsx ⇒ thử bounded walk
+    // ROUTE TREE (dirname(from-file) đọc từ atlas · sort tất định · bộ đuôi
+    // khớp scanner). ĐÂY LÀ ÁNH-XẠ-NGƯỢC PHÉP CUỘN ATLAS — cạnh atlas gán về
+    // page node đại diện cho THÂN route folder; walk NGƯỢC về thân là dùng
+    // đúng thông tin atlas đã gộp, KHÔNG phải walk-đoán vế ① cấm (vế ① cấm
+    // rơi sang file TÌNH CỜ ngoài ranh giới — đây trong ranh giới atlas-khai).
+    // Luật chọn khi ≥2 file match (phán 28/08): TIEBREAK sort-first tất định,
+    // log qua cache.multiMatchLog (KHÔNG thêm field vào ndjson — schema đóng).
+    if (edge.fromType === 'page') {
+      const rfs = routeFileSet(edge.from);
+      const matches = [];
+      for (const rf of rfs.files) {
+        if (rf === rfs.rootFile) continue; // đã search rồi trong vòng trên
+        let rSrc;
+        try { rSrc = stripComments(readFileSync(join(ROOT, rf), 'utf8')).split(/\r?\n/); } catch { continue; }
+        let hit = -1;
+        // §K14-UNRESOLVED (28/08) · BOUNDED WALK CHỈ CASE-SENSITIVE.
+        // Bệnh nền: case-insensitive fallback trong vòng in-file cũ an toàn vì
+        // scope hẹp; bounded walk phạm vi 100+ file mỗi route ⇒ `User` (model
+        // PascalCase) sẽ match `useRouter`/`useState` (`.toLowerCase()` chứa
+        // 'user'). Đo 28/08: /affiliate-offers/[id] → User bắn nhầm vào
+        // AssignEmployeeButton.tsx:15 (`import { useRouter } from 'next/navigation'`)
+        // — SAI. `tries` đã có PascalCase model + camelCase (`db|prisma.<x>`),
+        // đủ độ phủ mà không đẻ false-match.
+        if (edge.kind === 'http') {
+          hit = rSrc.findIndex((l) => l.includes(edge.to));
+        } else {
+          for (const t of tries) {
+            const i2 = rSrc.findIndex((l) => l.includes(t));
+            if (i2 >= 0) { hit = i2; break; }
+          }
+        }
+        if (hit >= 0) matches.push({ file: rf, line: hit + 1 });
+      }
+      if (matches.length > 0) {
+        const chosen = matches[0]; // sort-first tất định
+        if (matches.length >= 2) {
+          cache.multiMatchLog.push({ edgeId: `${edge.from}|${edge.kind}|${edge.to}`, matches, chosen });
+        }
+        cache.resolvedByTreeCount++;
+        return `${chosen.file}:${chosen.line}`;
+      }
+    }
+
+    // KHÔNG match trong from-file (và không giải được qua route tree) ⇒ evidence
+    // CHƯA phân giải được token. Trả `unresolved:` khai explicit thay `${file}:1`
+    // bịa line không có gì (validator sẽ dương giả).
     return `unresolved:${edge.from}`;
   }
 

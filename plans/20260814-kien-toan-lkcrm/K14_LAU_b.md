@@ -15,7 +15,7 @@
 - **Doors reason:** Scanner ghi ["authn","ws"]; thân handler còn role qua inline (await\s+require,scopeWorkspaceI).
 - **Số cạnh chỉ vào cửa này (rổ K14b):** 1
 - **Nguồn (mẫu):**
-  - `/accounts` (page) → `/api/accounts/bulk` — unresolved:/accounts
+  - `/accounts` (page) → `/api/accounts/bulk` — src/app/(dash)/accounts/AccountsTableClient.tsx:191
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
   - Nếu cửa `/api/accounts/bulk` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role","ws"] ⇒ caller trong rổ b (page/lib/script) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
@@ -34,7 +34,7 @@
 - **Doors reason:** Scanner ghi ["authn"]; thân handler còn role qua inline (await\s+require).
 - **Số cạnh chỉ vào cửa này (rổ K14b):** 1
 - **Nguồn (mẫu):**
-  - `/attendance` (page) → `/api/attendance` — unresolved:/attendance
+  - `/attendance` (page) → `/api/attendance` — src/app/(dash)/attendance/AttendanceClient.tsx:42
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
   - Nếu cửa `/api/attendance` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role"] ⇒ caller trong rổ b (page/lib/script) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
@@ -53,7 +53,7 @@
 - **Doors reason:** Scanner miss helper cưỡng chế: checkSystemApi — nằm ngoài whitelist §2.3.
 - **Số cạnh chỉ vào cửa này (rổ K14b):** 2
 - **Nguồn (mẫu):**
-  - `/dashboard` (page) → `/api/settings/view-mode` — unresolved:/dashboard
+  - `/dashboard` (page) → `/api/settings/view-mode` — src/app/(dash)/dashboard/SystemLensBanner.tsx:19
   - `src/components/shell/ViewModeSwitcher.tsx` (component) → `/api/settings/view-mode` — src/components/shell/ViewModeSwitcher.tsx:18
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
@@ -73,7 +73,7 @@
 - **Doors reason:** Scanner ghi ["authn"]; thân handler còn role qua inline (await\s+require).
 - **Số cạnh chỉ vào cửa này (rổ K14b):** 1
 - **Nguồn (mẫu):**
-  - `/employees` (page) → `/api/employees` — unresolved:/employees
+  - `/employees` (page) → `/api/employees` — src/app/(dash)/employees/EmployeesClient.tsx:27
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
   - Nếu cửa `/api/employees` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role"] ⇒ caller trong rổ b (page/lib/script) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
@@ -92,7 +92,7 @@
 - **Doors reason:** Scanner ghi ["authn"]; thân handler còn role qua inline (await\s+require).
 - **Số cạnh chỉ vào cửa này (rổ K14b):** 1
 - **Nguồn (mẫu):**
-  - `/gamification` (page) → `/api/badges` — unresolved:/gamification
+  - `/gamification` (page) → `/api/badges` — src/app/(dash)/gamification/GamificationClient.tsx:25
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
   - Nếu cửa `/api/badges` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role"] ⇒ caller trong rổ b (page/lib/script) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
@@ -111,7 +111,7 @@
 - **Doors reason:** Scanner ghi ["authn"]; thân handler còn role qua inline (await\s+require).
 - **Số cạnh chỉ vào cửa này (rổ K14b):** 1
 - **Nguồn (mẫu):**
-  - `/gamification` (page) → `/api/gamification/award` — unresolved:/gamification
+  - `/gamification` (page) → `/api/gamification/award` — src/app/(dash)/gamification/GamificationClient.tsx:134
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
   - Nếu cửa `/api/gamification/award` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role"] ⇒ caller trong rổ b (page/lib/script) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
@@ -130,7 +130,7 @@
 - **Doors reason:** Scanner ghi ["authn"]; thân handler còn role qua inline (await\s+require).
 - **Số cạnh chỉ vào cửa này (rổ K14b):** 1
 - **Nguồn (mẫu):**
-  - `/gamification` (page) → `/api/gamification/xp` — unresolved:/gamification
+  - `/gamification` (page) → `/api/gamification/xp` — src/app/(dash)/gamification/GamificationClient.tsx:156
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
   - Nếu cửa `/api/gamification/xp` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role"] ⇒ caller trong rổ b (page/lib/script) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
@@ -149,7 +149,7 @@
 - **Doors reason:** Scanner ghi ["authn"]; thân handler còn role qua inline (await\s+require).
 - **Số cạnh chỉ vào cửa này (rổ K14b):** 1
 - **Nguồn (mẫu):**
-  - `/kpi` (page) → `/api/goals` — unresolved:/kpi
+  - `/kpi` (page) → `/api/goals` — src/app/(dash)/kpi/GoalsClient.tsx:18
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
   - Nếu cửa `/api/goals` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role"] ⇒ caller trong rổ b (page/lib/script) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
@@ -168,7 +168,7 @@
 - **Doors reason:** Scanner ghi ["authn","ws"]; thân handler còn role qua inline (await\s+require,scopeWorkspaceI).
 - **Số cạnh chỉ vào cửa này (rổ K14b):** 1
 - **Nguồn (mẫu):**
-  - `/reports` (page) → `/api/reports` — unresolved:/reports
+  - `/reports` (page) → `/api/reports` — src/app/(dash)/reports/ReportsClient.tsx:58
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
   - Nếu cửa `/api/reports` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role","ws"] ⇒ caller trong rổ b (page/lib/script) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.
