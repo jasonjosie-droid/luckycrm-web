@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-27T19:59:32+07:00",
-  "gitSha": "807a07e",
+  "generatedAt": "2026-08-27T23:15:02+07:00",
+  "gitSha": "5cf2e20",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
@@ -25066,7 +25066,7 @@
           },
           {
             "file": "scripts/k14-classify-a.mjs",
-            "line": 14
+            "line": 31
           },
           {
             "file": "scripts/k14-classify-b.mjs",

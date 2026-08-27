@@ -12,9 +12,11 @@
 // trai-luat.
 // D153 · Plan A': dedupe tất định theo edgeId trước khi ghi.
 //
-// Ghi chú về k14a: k14-classify-a.mjs KHÔNG dùng core này. Luật classify của
-// nó khác (return shape khác, reason wording khác), extract sang core sẽ đổi
-// hành vi ⇒ sổ K14_EDGES_a lệch bit. MASTER cấm.
+// Ghi chú về k14a (từ khối ⑤ §K14-A-MERGE · 2026-08-27): a nay ĐI QUA core
+// như b/c, khác biệt hành vi được khai bằng RULE PACK dữ liệu sống TRONG
+// k14-classify-a.mjs (MASTER duyệt Q2 · D267 GIỮ HÀNH VI A, không "sửa cho
+// đúng hơn"). Nghiệm thu 0-delta bit-for-bit trên 3 NDJSON + 3 LAU committed
+// đóng vòng.
 
 import { readFileSync, writeFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -422,6 +424,98 @@ export function makeCore(ROOT) {
   };
 }
 
+// ---------------- Rule-pack adapter · MASTER Q2 duyệt 27/08 ----------------
+// Khối §K14-A-MERGE: k14-classify-a.mjs khai RULE PACK dữ liệu (bảng thuần
+// ưu tiên; hàm chỉ khi matcher không khai nổi bằng data — vd regex extract
+// group, downgrade condition, hasDomainEntryV2 gate). Adapter chạy pack:
+//   1. LAU candidate flag (§3.2 D189: máy CHỈ flag, KHÔNG verdict)
+//   2. TRÁI LUẬT — first-match wins
+//   3. ĐẮT — first-match wins, cộng downgrade→hop-le tuỳ chọn (sổ miễn trừ)
+//   4. HỢP LỆ — pack.hopLeReason builder (nếu không có → reason cứng)
+//
+// Adapter KHÔNG mang chữ "rổ A" — nó nhận pack qua config, pack sống ngoài
+// (điều kiện Q2). B/c KHÔNG truyền rulePack ⇒ vẫn dùng core.classify cứng ⇒
+// 0-delta cho b/c.
+function _predicateMatch(edge, pred) {
+  for (const key of Object.keys(pred)) {
+    const want = pred[key];
+    const got = edge[key];
+    if (Array.isArray(want)) {
+      if (!want.includes(got)) return false;
+    } else if (want !== got) {
+      return false;
+    }
+  }
+  return true;
+}
+function _ruleMatch(rule, edge, ctx) {
+  if (typeof rule.match === 'function') return rule.match(edge, ctx);
+  return _predicateMatch(edge, rule.match) ? {} : null;
+}
+function _resolveReason(reason, edge, ctx) {
+  return typeof reason === 'function' ? reason(edge, ctx) : reason;
+}
+
+export function classifyWithRulePack(edge, doorsByNode, pack, ctxHelpers) {
+  const { from, fromType, to, toType, kind } = edge;
+  const edgeId = `${from}|${kind}|${to}`;
+  const fromDom = edgeDomainOf(from, fromType);
+  const toDom = edgeDomainOf(to, toType);
+  const ctx = { fromDom, toDom, ...ctxHelpers };
+
+  // ①  LẬU CANDIDATE — chỉ FLAG (§3.2 D189)
+  let lauCandidate = false;
+  if (pack.lauCandidate) {
+    const door = doorsByNode.get(to);
+    if (pack.lauCandidate.match(edge, door, ctx)) lauCandidate = true;
+  }
+
+  // ②  TRÁI LUẬT
+  for (const rule of pack.traiLuatRules || []) {
+    const m = _ruleMatch(rule, edge, ctx);
+    if (m) {
+      const mCtx = m === true ? {} : (typeof m === 'object' ? m : {});
+      const reason = _resolveReason(rule.reason, edge, { ...ctx, ...mCtx });
+      return {
+        edgeId, from, fromType, to, toType, kind,
+        verdict: 'trai-luat', reason, ruleRef: rule.id, lauCandidate,
+      };
+    }
+  }
+
+  // ③  ĐẮT
+  for (const rule of pack.datRules || []) {
+    const m = _ruleMatch(rule, edge, ctx);
+    if (m) {
+      const mCtx = m === true ? {} : (typeof m === 'object' ? m : {});
+      const rCtx = { ...ctx, ...mCtx };
+      if (rule.downgrade) {
+        const dg = rule.downgrade(edge, rCtx);
+        if (dg) {
+          return {
+            edgeId, from, fromType, to, toType, kind,
+            verdict: dg.verdict, reason: dg.reason, lauCandidate,
+          };
+        }
+      }
+      const reason = _resolveReason(rule.reason, edge, rCtx);
+      return {
+        edgeId, from, fromType, to, toType, kind,
+        verdict: 'dat', reason, lauCandidate,
+      };
+    }
+  }
+
+  // ④  HỢP LỆ
+  const reason = pack.hopLeReason
+    ? pack.hopLeReason(edge, ctx)
+    : `${kind} same-flow — mặc định lành (không match mẫu §5/§6/§3.2)`;
+  return {
+    edgeId, from, fromType, to, toType, kind,
+    verdict: 'hop-le', reason, lauCandidate,
+  };
+}
+
 // ---------------- buildPaths — path constants cho 3 caller ----------------
 // Loại 5 dup-symbol path const (OUT_DIR/EDGES_NDJSON/DOORS_NDJSON/OUT_EDGES/
 // OUT_LAU) khi 3 caller inline spread `...buildPaths(ROOT, kind)` vào
@@ -468,6 +562,11 @@ export function runClassifier(cfg) {
     ROOT, label, edgesNdjsonPath, doorsNdjsonPath,
     outEdges, outLau, lauTitle, scopeLabel, scopeMemberDesc,
     filterEdge, headLabel,
+    // Hook mở rộng cho §K14-A-MERGE (MASTER Q1+Q2 duyệt 27/08 · D267 GIỮ HÀNH VI A):
+    //   rulePack        — nếu truyền, dùng classifyWithRulePack thay core.classify
+    //   onLauEmit       — nếu truyền, gọi (lauCandidates, doorsByNode) thay markdown writer
+    //   suppressLauFile — nếu true, KHÔNG viết outLau (bảo vệ K14_LAU_a.md bản 19/08 đông cứng)
+    rulePack, onLauEmit, suppressLauFile,
   } = cfg;
 
   const core = makeCore(ROOT);
@@ -489,11 +588,19 @@ export function runClassifier(cfg) {
   const cache = new core.EvidenceCache();
   const results = [];
   const pilotTimes = [];
+  const ctxHelpers = rulePack
+    ? { hasDomainEntryV2: (target, targetType) => hasDomainEntryV2(ROOT, target, targetType) }
+    : null;
   for (let i = 0; i < scopedEdges.length; i++) {
     const e = scopedEdges[i];
     const tStart = Date.now();
-    const evCache = { line: () => 1 };
-    const rec = core.classify(e, evCache, doorsByNode);
+    let rec;
+    if (rulePack) {
+      rec = classifyWithRulePack(e, doorsByNode, rulePack, ctxHelpers);
+    } else {
+      const evCache = { line: () => 1 };
+      rec = core.classify(e, evCache, doorsByNode);
+    }
     rec.evidence = [core.resolveEvidence(e, cache)];
     results.push(rec);
     if (i < 50) pilotTimes.push(Date.now() - tStart);
@@ -528,12 +635,18 @@ export function runClassifier(cfg) {
   });
   writeFileSync(outEdges, lines.join('\n') + '\n', 'utf8');
 
-  // Write LAU markdown
-  const lauCandidates = results.filter((r) => {
-    if (r.kind !== 'http' || r.toType !== 'api') return false;
-    const d = doorsByNode.get(r.to);
-    return d && d.verdict === 'helper-under-labeled';
-  });
+  // LAU candidates — rule pack tự khai matcher qua cờ rec.lauCandidate.
+  // Nếu không có rulePack ⇒ filter mặc định (b/c) HTTP→api tới helper-under-labeled.
+  const lauCandidates = (rulePack && rulePack.lauCandidate)
+    ? results.filter((r) => r.lauCandidate)
+    : results.filter((r) => {
+        if (r.kind !== 'http' || r.toType !== 'api') return false;
+        const d = doorsByNode.get(r.to);
+        return d && d.verdict === 'helper-under-labeled';
+      });
+
+  // Hook onLauEmit — a truyền để in stdout JSON theo format riêng (khối §K14-A-MERGE Q1)
+  if (onLauEmit) onLauEmit(lauCandidates, doorsByNode);
 
   const dedupedByTo = new Map();
   for (const r of lauCandidates) {
@@ -581,7 +694,8 @@ export function runClassifier(cfg) {
     }
   }
 
-  writeFileSync(outLau, lauMd.join('\n'), 'utf8');
+  // suppressLauFile — a bật để bảo vệ K14_LAU_a.md bản 19/08 đông cứng (LAU sink stdout riêng)
+  if (!suppressLauFile) writeFileSync(outLau, lauMd.join('\n'), 'utf8');
 
   // Stats
   const dist = {};
@@ -589,11 +703,14 @@ export function runClassifier(cfg) {
   const distDeduped = {};
   for (const r of dedupedResults) distDeduped[r.verdict] = (distDeduped[r.verdict] || 0) + 1;
   const elapsedMs = Date.now() - t0;
-  const pilotAvgSec = pilotTimes.length ? (pilotTimes.reduce((a, b) => a + b, 0) / pilotTimes.length / 1000).toFixed(4) : 0;
+  const pilotTotalMs = pilotTimes.reduce((a, b) => a + b, 0);
+  const pilotCount = pilotTimes.length;
+  const pilotAvgSec = pilotCount ? (pilotTotalMs / pilotCount / 1000).toFixed(4) : 0;
 
   return {
     allEdges, scopedEdges, results, dedupedResults, dist, distDeduped,
-    lauCandidates, elapsedMs, pilotAvgSec, headLabel, label,
+    lauCandidates, elapsedMs, pilotAvgSec, pilotTotalMs, pilotCount,
+    headLabel, label,
     outEdges, outLau, // để logStats không cần opts.outEdges/outLau
   };
 }

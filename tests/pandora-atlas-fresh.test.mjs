@@ -296,6 +296,14 @@ console.log('▶ §ATLAS-PATH · path anchor guard (D283)');
 // được quét SẠCH. Chạy `git status --porcelain` trong LPP_ROOT; có file
 // tracked bẩn ⇒ ĐỎ, kèm tên file.
 //
+// §K14-A-MERGE · vế MỞ RỘNG Q83 (MASTER quyết 27/08, ghép vào ⑤ · D287):
+// vế trên chỉ đếm tracked-dirty. Một file nguồn UNTRACKED (`??`) dưới
+// `LPP_ROOT/src/` với đuôi {`.js`, `.mjs`, `.ts`} vẫn được `scanLpp` duyệt
+// bằng filesystem → bản kê lệch giữa máy có file / máy không có file. Cùng
+// lớp bệnh D283. Nới đúng vế: `??` dưới `src/` + đuôi nguồn ⇒ ĐỎ; `??` ở
+// gốc repo hoặc đuôi khác vẫn THA (đó là quyền vận hành, không ảnh hưởng
+// scan). Message ĐỎ nêu file lạ + trỏ chuỗi thao tác (git-add hoặc gitignore).
+//
 // 🟥 Bỏ qua ÊM khi LPP_ROOT vắng (CI test job không có ext sibling · thà mù
 // một vế còn hơn dựng lỗi mới ở môi trường không có ext).
 // ═══════════════════════════════════════════════════════════════════════
@@ -315,11 +323,11 @@ console.log('▶ §ATLAS-PATH · [D284-CLEAN] · repo ext phải sạch trước
       // `git status --porcelain` XY-format:
       //   ' M path'  = tracked & modified in worktree
       //   'MM path'  = staged + more mods
-      //   '?? path'  = untracked (bỏ qua — không phải "cây bẩn" đe doạ atlas)
+      //   '?? path'  = untracked
       //   '!! path'  = ignored (thường không xuất hiện trừ khi --ignored)
-      // Đếm tracked-dirty: mọi dòng có 2 char đầu KHÔNG bằng '??' hoặc '!!'.
-      const dirtyLines = res.stdout.split('\n').filter((line) => {
-        if (line.length < 3) return false;
+      const lines = res.stdout.split('\n').filter((l) => l.length >= 3);
+      // Vế 1: tracked-dirty (mọi XY KHÔNG phải `??`/`!!`)
+      const dirtyLines = lines.filter((line) => {
         const xy = line.slice(0, 2);
         return xy !== '??' && xy !== '!!';
       });
@@ -327,6 +335,26 @@ console.log('▶ §ATLAS-PATH · [D284-CLEAN] · repo ext phải sạch trước
         ok(`[D284-CLEAN] LPP_ROOT sạch (0 file tracked bẩn) — bản kê hợp lệ`);
       } else {
         bad(`[D284-CLEAN] LPP_ROOT có ${dirtyLines.length} file tracked bẩn — bản kê không tái lập được:\n    ${dirtyLines.join('\n    ')}`);
+      }
+      // Vế 2 (Q83 · §K14-A-MERGE 27/08): untracked NGUỒN dưới `src/`
+      // XY-format `?? path`: cắt bỏ 3 ký tự đầu, unquote nếu là chuỗi có
+      // dấu (git quote path chứa space/utf8).
+      const untrackedSource = [];
+      for (const line of lines) {
+        if (line.slice(0, 2) !== '??') continue;
+        let raw = line.slice(3);
+        if (raw.startsWith('"') && raw.endsWith('"')) {
+          try { raw = JSON.parse(raw); } catch { /* keep raw */ }
+        }
+        const norm = raw.replace(/\\/g, '/');
+        if (!norm.startsWith('src/')) continue;
+        if (!/\.(js|mjs|ts)$/i.test(norm)) continue;
+        untrackedSource.push(norm);
+      }
+      if (untrackedSource.length === 0) {
+        ok(`[D284-CLEAN] LPP_ROOT không có file nguồn untracked dưới src/ (bản kê giữa máy khớp)`);
+      } else {
+        bad(`[D284-CLEAN] LPP_ROOT có ${untrackedSource.length} file nguồn untracked dưới cây quét (src/**/{js,mjs,ts}) — bản kê sẽ lệch giữa máy (D283/D284 · Q83 · §K14-A-MERGE):\n    ${untrackedSource.join('\n    ')}\n  → git add (nếu là code cần tracked) hoặc .gitignore (nếu là artifact local)`);
       }
     }
   }

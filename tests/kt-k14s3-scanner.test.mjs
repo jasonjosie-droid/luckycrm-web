@@ -669,4 +669,26 @@ function runMutS3(patchFn, label) {
     `[DET-M1] LPP boundary edges byte-identical giữa 2 lần chạy`);
 }
 
-console.log(`OK: K14-s3 scanner — 2 pattern mới + PUBLIC_PAGES + LPP→LKCRM boundary + totalLoad guard (D153 · Fable R3 P3+P5) · V1-M0 anchor 2 ca · 4 mutations ⑳㉑㉒㉓ · DET.`);
+// ============================================================
+// A-MERGE-M1 (§K14-A-MERGE khối ⑤ D267 · 27/08 · MASTER Q3 duyệt) ·
+// KHUÔN "0 thân classify trong file rổ" — 3 script k14-classify-{a,b,c}.mjs
+// CHỈ khai filter + config + gọi runClassifier; không được có `function
+// classify(` cục bộ (RULE-3 · bản-thứ-hai bao giờ cũng drift). Strip comment
+// TRƯỚC khi match (D264 · comment nhắc "function classify" không phải vi phạm).
+// Đột biến ⓑ (thân riêng chèn tạm vào a) chứng minh guard ĐỎ được.
+// ============================================================
+{
+  const { stripComments } = await import('../scripts/lib/strip-comments.mjs');
+  const AME_FILES = ['scripts/k14-classify-a.mjs', 'scripts/k14-classify-b.mjs', 'scripts/k14-classify-c.mjs'];
+  const AME_RE = /\bfunction\s+classify\s*\(/;
+  for (const rel of AME_FILES) {
+    const abs = join(ROOT, rel);
+    assert.ok(existsSync(abs), `[A-MERGE-M1] file rổ tồn tại: ${rel}`);
+    const raw = readFileSync(abs, 'utf8');
+    const stripped = stripComments(raw);
+    assert.ok(!AME_RE.test(stripped),
+      `[A-MERGE-M1] ${rel} KHÔNG được chứa \`function classify(\` cục bộ (sau strip comments). Cả 3 rổ phải đi qua core. RULE-3: bản-thứ-hai của luật phán bao giờ cũng drift.`);
+  }
+}
+
+console.log(`OK: K14-s3 scanner — 2 pattern mới + PUBLIC_PAGES + LPP→LKCRM boundary + totalLoad guard (D153 · Fable R3 P3+P5) · V1-M0 anchor 2 ca · 4 mutations ⑳㉑㉒㉓ · DET · A-MERGE-M1 (§K14-A-MERGE).`);
