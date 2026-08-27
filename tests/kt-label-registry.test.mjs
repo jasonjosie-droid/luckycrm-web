@@ -270,6 +270,66 @@ for (const rel of TOUCHED) {
 if (l3Missing === 0) ok(`L3 · toàn bộ ${TOUCHED.length} file touched import MONEY_LABELS`);
 
 // ═══════════════════════════════════════════════════════════════════════════
+// §L4 · CHỐNG RENDER `.not` (FIX-2 · lỗ Q83)
+// ═══════════════════════════════════════════════════════════════════════════
+// k8b `countHitsInSrc` exclude field-registry.ts (hợp lệ cho NOT-column
+// documentation). Nhưng bề mặt nào render `MONEY_LABELS.<k>.not` sẽ đưa
+// NGUYÊN CHUỖI CẤM ("Nợ chưa trả" · "sẽ phải trả" · …) lên UI qua REF mà
+// KHÔNG grep literal nào bắt được. Khoá khi lỗ còn rỗng (bài Q83).
+console.log('\n▪ §L4 · CHỐNG RENDER `.not` (Q83 · lỗ ref đưa chuỗi cấm lên UI)');
+
+const NOT_REF_RE = /MONEY_LABELS\.\w+\.not\b/g;
+let l4Hits = [];
+for (const full of tsxFiles) {
+  const rel = relative(ROOT, full).split('\\').join('/');
+  if (rel === relREGISTRY) continue; // bảng ở đây khai chính field .not, không cấm.
+
+  const raw = readFileSync(full, 'utf8');
+  const src = stripComments(raw);
+  const matches = src.match(NOT_REF_RE);
+  if (matches && matches.length > 0) {
+    l4Hits.push({ file: rel, count: matches.length });
+  }
+}
+
+// Cũng quét .ts file trong src/ (không chỉ .tsx) — render logic có thể chảy
+// qua module .ts trung gian (helper, hook) và vẫn đưa chuỗi lên UI cuối cùng.
+function walkTs(dir, files = []) {
+  const excludeDirs = new Set(['node_modules', '.next', 'dist', 'build', 'coverage']);
+  let entries;
+  try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return files; }
+  for (const e of entries) {
+    const full = join(dir, e.name);
+    if (e.isDirectory()) {
+      if (!excludeDirs.has(e.name)) walkTs(full, files);
+      continue;
+    }
+    if (e.name.endsWith('.ts') && !e.name.endsWith('.d.ts')) files.push(full);
+  }
+  return files;
+}
+const tsFiles = walkTs(join(ROOT, 'src'));
+for (const full of tsFiles) {
+  const rel = relative(ROOT, full).split('\\').join('/');
+  if (rel === relREGISTRY) continue;
+  const raw = readFileSync(full, 'utf8');
+  const src = stripComments(raw);
+  const matches = src.match(NOT_REF_RE);
+  if (matches && matches.length > 0) {
+    l4Hits.push({ file: rel, count: matches.length });
+  }
+}
+
+if (l4Hits.length === 0) {
+  ok(`L4 · 0 render \`.not\` trong src/ ngoài field-registry.ts (${tsxFiles.length + tsFiles.length} file quét · tests/ đã tha)`);
+} else {
+  bad(`L4 · ${l4Hits.length} file render \`MONEY_LABELS.<k>.not\` — LỖ Q83 mở, chuỗi cấm sẽ lên UI qua ref`);
+  for (const v of l4Hits.slice(0, 30)) {
+    console.log(`    ✗ ${v.file}  MONEY_LABELS.*.not × ${v.count}`);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
 // KẾT
 // ═══════════════════════════════════════════════════════════════════════════
 console.log(`\n▶ kt-label-registry · pass=${pass} · fail=${fail}`);
