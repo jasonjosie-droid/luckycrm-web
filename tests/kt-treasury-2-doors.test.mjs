@@ -128,8 +128,13 @@ for (const [name, p] of [
     `B2 · ${name} import @/components/timeframe/DateRangePicker`);
 }
 
-console.log('\n▪ B3 · 0 file NGOÀI /expenses/ import từ @/app/(dash)/expenses/_client (cạnh chéo tuyệt chủng)');
-const CROSS_ROUTE_RE = /from\s+['"]@\/app\/\(dash\)\/expenses\/_client\//;
+console.log('\n▪ B3 · 0 file NGOÀI /expenses/ import từ expenses/_client (mọi specifier: alias + relative)');
+// FIX-1 · F1 · trước đây regex neo cứng prefix `@/app/(dash)/` ⇒ import RELATIVE chéo route
+// (VD `../../app/(dash)/expenses/_client/DateRangePicker`) không match. Nay bắt MỌI specifier
+// trỏ vào `expenses/_client/` bất kể prefix (`@/`, `../`, `./`, tuyệt đối) — chuỗi
+// `expenses/_client/` là đặc hiệu trong repo (một thư mục duy nhất). File BÊN TRONG cây
+// expenses đã được skip ở dòng ngay dưới nên nội-route hợp lệ không bị oan.
+const CROSS_ROUTE_RE = /from\s+['"][^'"]*expenses\/_client\//;
 const crossHits = [];
 for (const p of allTs) {
   if (p.startsWith(EXPENSES_DIR)) continue;
@@ -137,7 +142,7 @@ for (const p of allTs) {
   if (CROSS_ROUTE_RE.test(src)) crossHits.push(rel(p));
 }
 assert(crossHits.length === 0,
-  `B3 · 0 file NGOÀI /expenses/ import từ (dash)/expenses/_client (đo ${crossHits.length}${crossHits.length ? ': ' + crossHits.join(' · ') : ''})`);
+  `B3 · 0 file NGOÀI /expenses/ import từ expenses/_client (mọi specifier: alias + relative) (đo ${crossHits.length}${crossHits.length ? ': ' + crossHits.join(' · ') : ''})`);
 
 // ── TỔNG KẾT ─────────────────────────────────────────────────────────────
 console.log(`\n▶ kt/§TREASURY-2-DOORS: pass=${pass} fail=${fail}`);
