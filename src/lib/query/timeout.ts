@@ -1,3 +1,8 @@
+// §HF-3 · HF-ACCOUNT-SET-PARITY (28/08) — DI DỜI từ dashboard/query-timeout.ts
+// sang nhà chung src/lib/query/. Nội dung nguyên bản; chỉ đổi đường dẫn
+// import của consumer (dashboard/fetch-data.ts + cockpit/fetch-data.ts +
+// take-with-warn.ts cùng nhà).
+//
 // Dashboard v1 Phase B · per-query timeout wrapper (patch P15).
 // Wraps a Prisma callback in a mini-transaction that sets a session-scoped
 // statement_timeout. SET LOCAL is bounded to the enclosing txn so it never
@@ -6,6 +11,7 @@
 // Overhead: one extra roundtrip per query (~1-2ms). At 11 parallel dashboard
 // reads this is ~15-20ms wall-clock — acceptable per PLAN §6.B.1.
 
+import 'server-only';
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { prisma } from '../db';
 
@@ -42,3 +48,5 @@ export async function withTimeoutFallback<T>(
     throw err;
   }
 }
+
+export type { TxClient };

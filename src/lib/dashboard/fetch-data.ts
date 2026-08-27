@@ -18,7 +18,23 @@ import { visibleAccountsFilter, visibleEmployeesFilter } from '../access';
 import { computeRoiTerms, aggregateByGateway, num } from './compute-metrics';
 import { computeBudgetFromNetCost } from './budget-terms.mjs';
 import { moneyRisk } from '../money-risk';
-import { withTimeoutFallback } from './query-timeout';
+// §HF-3 (28/08) · DI DỜI: query-timeout dời sang nhà chung src/lib/query/;
+// takeWithWarn + hằng CAP_* mới ở cùng nhà (ARCH §5 · D148 THỪA KẾ).
+import { withTimeoutFallback } from '../query/timeout';
+import { takeWithWarn } from '../query/take-with-warn';
+import {
+  CAP_ACCOUNTS,
+  CAP_COMMISSION,
+  CAP_EXPENSES,
+  CAP_ROLLUP,
+  CAP_ROLLUP_BY_OFFER,
+  CAP_STATEMENT_ROWS,
+  CAP_EMPLOYEES,
+  CAP_TASKS,
+  CAP_ALERTS_TOP,
+  CAP_NEW_PROJECTS,
+  CAP_SYNC_LOG_ACTIVITY,
+} from '../query/caps';
 import {
   resolveTimeframe,
   previousRange,
@@ -236,8 +252,22 @@ function buildCacheKey(ctx: Ctx): string[] {
 // ─── Widget query slices ─────────────────────────────────────────────────
 
 async function queryVisibleAccounts(ctx: Ctx) {
-  return withTimeoutFallback(
-    (tx) => tx.googleAdsAccount.findMany({
+  // §HF-3 (28/08) · CẶP ACCOUNT: dùng CAP_ACCOUNTS chung với cockpit
+  // `loadCidsOfRefs` + `fetchWorkspaceSummary` (trước HF-3 gõ cứng 500 lệch
+  // 10 lần trần cockpit 5000 · Q64 · D268 gỡ mốc). Bọc takeWithWarn để dashboard
+  // cũng cảnh báo chạm trần (đóng bệnh vế 3 D211).
+  return takeWithWarn<{
+    id: number; cid: string; currency: string | null;
+    computedStatus: string | null; status: string | null;
+    workspaceId: number | null;
+    loginEmail: { loginEmail: string } | null;
+    balanceAmount: unknown; balanceAmountUsd: unknown;
+    paymentsTotalUsd: unknown; spendTotalUsd: unknown; netCostUsd: unknown;
+    taxAmountUsd: unknown; feeAmountUsd: unknown; feesTotalUsd: unknown;
+    otherCostUsd: unknown;
+    adjustmentTotalUsd: unknown;
+  }>('queryVisibleAccounts', CAP_ACCOUNTS, (tx) =>
+    tx.googleAdsAccount.findMany({
       where: ctx.accountsFilter,
       select: {
         id: true, cid: true, currency: true, computedStatus: true, status: true,
@@ -260,19 +290,11 @@ async function queryVisibleAccounts(ctx: Ctx) {
         // bằng adj.
         adjustmentTotalUsd: true,
       },
-      take: 500,
+      // §HF-3 · D211 vế 1: take + orderBy tất định. Khuôn `{id:'asc'}` cùng
+      // cockpit + queryTopProjects :735.
+      orderBy: { id: 'asc' },
+      take: CAP_ACCOUNTS,
     }),
-    [] as Array<{
-      id: number; cid: string; currency: string | null;
-      computedStatus: string | null; status: string | null;
-      workspaceId: number | null;
-      loginEmail: { loginEmail: string } | null;
-      balanceAmount: unknown; balanceAmountUsd: unknown;
-      paymentsTotalUsd: unknown; spendTotalUsd: unknown; netCostUsd: unknown;
-      taxAmountUsd: unknown; feeAmountUsd: unknown; feesTotalUsd: unknown;
-      otherCostUsd: unknown;
-      adjustmentTotalUsd: unknown;
-    }>,
   );
 }
 
@@ -293,8 +315,21 @@ async function queryCommissionForPeriod(ctx: Ctx, range: TimeframeRange, visible
   const wide = widenEntryDateRange(fromYmd, toYmd);
   const fromYm = fromYmd.slice(0, 7);
   const toYm = toYmd.slice(0, 7);
-  const rows = await withTimeoutFallback(
-    (tx) => tx.commissionEntry.findMany({
+  // §HF-3 · CAP_COMMISSION + orderBy tất định + warn (D211 · D203).
+  const rows = await takeWithWarn<{
+    entryDate: string;
+    earnedMonth: string | null;
+    status: string;
+    grossAmount: unknown;
+    currency: string;
+    gatewayType: string | null;
+    gatewayFee: unknown;
+    gatewayFeeUsd: unknown;
+    currencyId: number | null;
+    saleRateVnd: unknown;
+    soldAt: Date | null;
+  }>('queryCommissionForPeriod', CAP_COMMISSION, (tx) =>
+    tx.commissionEntry.findMany({
       where: {
         ...wsFilter(ctx),
         entryDate: { gte: wide.from, lte: wide.to },
@@ -306,21 +341,11 @@ async function queryCommissionForPeriod(ctx: Ctx, range: TimeframeRange, visible
         // K3b V5 · 3 field mới cho ctx-path — không rớt dòng non-USD.
         currencyId: true, saleRateVnd: true, soldAt: true,
       },
-      take: 10_000,
+      // §HF-3 · D211: khoá nghiệp vụ entryDate + tie-break id (kỳ trải nhiều
+      // ngày → order theo ngày trước; tie-break bảo tất định).
+      orderBy: [{ entryDate: 'asc' }, { id: 'asc' }],
+      take: CAP_COMMISSION,
     }),
-    [] as Array<{
-      entryDate: string;
-      earnedMonth: string | null;
-      status: string;
-      grossAmount: unknown;
-      currency: string;
-      gatewayType: string | null;
-      gatewayFee: unknown;
-      gatewayFeeUsd: unknown;
-      currencyId: number | null;
-      saleRateVnd: unknown;
-      soldAt: Date | null;
-    }>,
   );
   return filterByEarnedMonth(rows, fromYm, toYm);
 }
@@ -349,13 +374,16 @@ function gatewayFeeUsd(r: CommissionRow): number {
 async function queryExpenseTotals(ctx: Ctx, range: TimeframeRange) {
   const fromYmd = ymdVN(new Date(range.from));
   const toYmd = ymdVN(new Date(range.to));
-  return withTimeoutFallback(
-    (tx) => tx.expense.findMany({
+  // §HF-3 · CAP_EXPENSES + orderBy [date, id] + warn (D211 · D203).
+  return takeWithWarn<{
+    amount: unknown; amountUsd: unknown; currency: string; category: string;
+  }>('queryExpenseTotals', CAP_EXPENSES, (tx) =>
+    tx.expense.findMany({
       where: { ...wsFilter(ctx), date: { gte: fromYmd, lte: toYmd } },
       select: { amount: true, amountUsd: true, currency: true, category: true },
-      take: 5000,
+      orderBy: [{ date: 'asc' }, { id: 'asc' }],
+      take: CAP_EXPENSES,
     }),
-    [],
   );
 }
 
@@ -386,37 +414,48 @@ async function queryAlertsSummary(visibleCids: string[] | null) {
       },
       [],
     ),
-    withTimeoutFallback(
-      (tx) => tx.alert.findMany({
+    // §HF-3 · CAP_ALERTS_TOP + orderBy tất định (thêm tie-break id).
+    takeWithWarn<{ id: number; relatedCid: string | null; title: string; message: string | null; severity: string }>(
+      'queryAlertsSummary.top', CAP_ALERTS_TOP, (tx) =>
+      tx.alert.findMany({
         where: { status: 'OPEN', ...cidFilter },
         select: { id: true, relatedCid: true, title: true, message: true, severity: true },
-        orderBy: [{ severity: 'asc' }, { lastSeenAt: 'desc' }],
-        take: 3,
+        orderBy: [{ severity: 'asc' }, { lastSeenAt: 'desc' }, { id: 'asc' }],
+        take: CAP_ALERTS_TOP,
       }),
-      [] as Array<{ id: number; relatedCid: string | null; title: string; message: string | null; severity: string }>,
     ),
   ]);
   return { grouped, top };
 }
 
 async function querySideTasks(ctx: Ctx) {
-  const empIds = await withTimeoutFallback(
-    (tx) => tx.employee.findMany({ where: ctx.employeesFilter, select: { id: true, name: true }, take: 500 }),
-    [],
+  // §HF-3 · CAP_EMPLOYEES + orderBy tất định + warn (D211 · D203).
+  const empIds = await takeWithWarn<{ id: number; name: string }>(
+    'querySideTasks.employees', CAP_EMPLOYEES, (tx) =>
+      tx.employee.findMany({
+        where: ctx.employeesFilter,
+        select: { id: true, name: true },
+        orderBy: { id: 'asc' },
+        take: CAP_EMPLOYEES,
+      }),
   );
   if (empIds.length === 0) return [] as SideTask[];
   const idMap = new Map(empIds.map((e) => [e.id, e.name]));
-  const tasks = await withTimeoutFallback(
-    (tx) => tx.task.findMany({
+  // §HF-3 · CAP_TASKS + warn (orderBy đã có sẵn priority/dueDate — thêm
+  // tie-break id để tuyệt đối tất định khi cùng priority+dueDate).
+  const tasks = await takeWithWarn<{
+    id: number; title: string; priority: string;
+    assignedEmployeeId: number | null; dueDate: string | null; status: string;
+  }>('querySideTasks.tasks', CAP_TASKS, (tx) =>
+    tx.task.findMany({
       where: {
         assignedEmployeeId: { in: empIds.map((e) => e.id) },
         status: { not: 'DONE' },
       },
       select: { id: true, title: true, priority: true, assignedEmployeeId: true, dueDate: true, status: true },
-      orderBy: [{ priority: 'asc' }, { dueDate: 'asc' }],
-      take: 8,
+      orderBy: [{ priority: 'asc' }, { dueDate: 'asc' }, { id: 'asc' }],
+      take: CAP_TASKS,
     }),
-    [],
   );
   return tasks.map<SideTask>((t) => ({
     id: t.id,
@@ -505,17 +544,20 @@ function riskAccounts(accs: VisibleAcc[], role: DashboardRole): CidRiskRow[] {
 async function queryNewProjects(ctx: Ctx): Promise<NewProjectRow[]> {
   // AffiliateProgram is not workspace-scoped in schema — same pool for now.
   const since = new Date(Date.now() - 24 * 3600 * 1000);
-  const rows = await withTimeoutFallback(
-    (tx) => tx.affiliateProgram.findMany({
+  // §HF-3 · CAP_NEW_PROJECTS + orderBy tất định (thêm tie-break id).
+  const rows = await takeWithWarn<{
+    id: string; platform: string; name: string; domain: string | null;
+    commissionType: string | null; commissionRate: string | null; currency: string | null; crawledAt: Date;
+  }>('queryNewProjects', CAP_NEW_PROJECTS, (tx) =>
+    tx.affiliateProgram.findMany({
       where: { crawledAt: { gte: since }, status: 'active' },
       select: {
         id: true, platform: true, name: true, domain: true,
         commissionType: true, commissionRate: true, currency: true, crawledAt: true,
       },
-      orderBy: { crawledAt: 'desc' },
-      take: 10,
+      orderBy: [{ crawledAt: 'desc' }, { id: 'asc' }],
+      take: CAP_NEW_PROJECTS,
     }),
-    [],
   );
   return rows.map((r) => ({
     id: r.id,
@@ -536,14 +578,15 @@ async function queryTeamActivity(_ctx: Ctx, visibleCids: string[] | null): Promi
   // visibleCidList — that helper reads cookies and would break unstable_cache.
   const cidFilter = visibleCids ? { cid: { in: visibleCids } } : {};
   const since = new Date(Date.now() - 24 * 3600 * 1000);
-  const rows = await withTimeoutFallback(
-    (tx) => tx.syncLog.findMany({
-      where: { ...cidFilter, startedAt: { gte: since } },
-      select: { source: true, cid: true, status: true, recordsReceived: true, startedAt: true },
-      orderBy: { startedAt: 'desc' },
-      take: 10,
-    }),
-    [] as Array<{ source: string | null; cid: string | null; status: string; recordsReceived: number; startedAt: Date }>,
+  // §HF-3 · CAP_SYNC_LOG_ACTIVITY + orderBy tất định (thêm tie-break id).
+  const rows = await takeWithWarn<{ source: string | null; cid: string | null; status: string; recordsReceived: number; startedAt: Date }>(
+    'queryTeamActivity', CAP_SYNC_LOG_ACTIVITY, (tx) =>
+      tx.syncLog.findMany({
+        where: { ...cidFilter, startedAt: { gte: since } },
+        select: { source: true, cid: true, status: true, recordsReceived: true, startedAt: true },
+        orderBy: [{ startedAt: 'desc' }, { id: 'asc' }],
+        take: CAP_SYNC_LOG_ACTIVITY,
+      }),
   );
   return rows.map<TeamActivityRow>((r) => ({
     employeeName: '',
@@ -569,40 +612,44 @@ async function queryMonthlyPL(ctx: Ctx, visibleCids: string[] | null): Promise<M
   const startYmd = ymdVN(start);
   const endYmd = ymdVN(end);
 
+  // §HF-3 · CAP_* + orderBy tất định + warn cho 3 truy vấn (D211 · D203).
   const [rollup, expense, commission] = await Promise.all([
-    withTimeoutFallback(
-      (tx) => tx.dailyRollup.findMany({
-        where: { ...wsFilter(ctx), date: { gte: startYmd, lte: endYmd } },
-        select: { date: true, costUsd: true, commissionUsd: true },
-        take: 20_000,
-      }),
-      [],
+    takeWithWarn<{ date: string; costUsd: unknown; commissionUsd: unknown }>(
+      'queryMonthlyPL.rollup', CAP_ROLLUP, (tx) =>
+        tx.dailyRollup.findMany({
+          where: { ...wsFilter(ctx), date: { gte: startYmd, lte: endYmd } },
+          select: { date: true, costUsd: true, commissionUsd: true },
+          orderBy: [{ date: 'asc' }, { id: 'asc' }],
+          take: CAP_ROLLUP,
+        }),
     ),
-    withTimeoutFallback(
-      (tx) => tx.expense.findMany({
-        where: { ...wsFilter(ctx), date: { gte: startYmd, lte: endYmd } },
-        select: { date: true, amount: true, amountUsd: true, currency: true, category: true },
-        take: 5000,
-      }),
-      [] as Array<ExpenseRow & { date: string }>,
+    takeWithWarn<ExpenseRow & { date: string }>(
+      'queryMonthlyPL.expense', CAP_EXPENSES, (tx) =>
+        tx.expense.findMany({
+          where: { ...wsFilter(ctx), date: { gte: startYmd, lte: endYmd } },
+          select: { date: true, amount: true, amountUsd: true, currency: true, category: true },
+          orderBy: [{ date: 'asc' }, { id: 'asc' }],
+          take: CAP_EXPENSES,
+        }),
     ),
-    withTimeoutFallback(
-      (tx) => tx.commissionEntry.findMany({
-        where: {
-          ...wsFilter(ctx),
-          // N2 · widen entryDate WHERE so earnedMonth-derived rows survive; JS filter tightens.
-          entryDate: { gte: widenEntryDateRange(startYmd, endYmd).from, lte: widenEntryDateRange(startYmd, endYmd).to },
-          ...(visibleCids ? { OR: [{ matchedCid: { in: visibleCids } }, { matchedCid: null }] } : {}),
-        },
-        select: {
-          entryDate: true, earnedMonth: true, status: true,
-          grossAmount: true, currency: true, gatewayType: true, gatewayFee: true, gatewayFeeUsd: true,
-          // K3b V5 · 3 field mới cho ctx-path.
-          currencyId: true, saleRateVnd: true, soldAt: true,
-        },
-        take: 10_000,
-      }),
-      [] as Array<CommissionRow & { entryDate: string }>,
+    takeWithWarn<CommissionRow & { entryDate: string }>(
+      'queryMonthlyPL.commission', CAP_COMMISSION, (tx) =>
+        tx.commissionEntry.findMany({
+          where: {
+            ...wsFilter(ctx),
+            // N2 · widen entryDate WHERE so earnedMonth-derived rows survive; JS filter tightens.
+            entryDate: { gte: widenEntryDateRange(startYmd, endYmd).from, lte: widenEntryDateRange(startYmd, endYmd).to },
+            ...(visibleCids ? { OR: [{ matchedCid: { in: visibleCids } }, { matchedCid: null }] } : {}),
+          },
+          select: {
+            entryDate: true, earnedMonth: true, status: true,
+            grossAmount: true, currency: true, gatewayType: true, gatewayFee: true, gatewayFeeUsd: true,
+            // K3b V5 · 3 field mới cho ctx-path.
+            currencyId: true, saleRateVnd: true, soldAt: true,
+          },
+          orderBy: [{ entryDate: 'asc' }, { id: 'asc' }],
+          take: CAP_COMMISSION,
+        }),
     ),
   ]);
 
@@ -693,17 +740,23 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
   // `roi` cột không consumer nào đọc — bỏ luôn để select tối thiểu.
   const startYmd = ymdVN(new Date(ctx.range.from));
   const endYmd = ymdVN(new Date(ctx.range.to));
-  const rollup = await withTimeoutFallback(
-    (tx) => tx.dailyRollupByOffer.findMany({
+  // §HF-3 · CAP_ROLLUP_BY_OFFER + orderBy tất định + warn (bổ sung theo P3
+  // điều kiện 1 — trước HF-3 site này thiếu cả orderBy lẫn warn).
+  const rollup = await takeWithWarn<{
+    affiliateOfferId: number;
+    commissionUsd: unknown;
+    commissionUsdAccrual: unknown;
+  }>('queryTopProjects.rollup', CAP_ROLLUP_BY_OFFER, (tx) =>
+    tx.dailyRollupByOffer.findMany({
       where: { ...wsFilter(ctx), date: { gte: startYmd, lte: endYmd } },
       select: {
         affiliateOfferId: true,
         commissionUsd: true,        // RECEIVED · cash · hiển thị cột "Đã về"
         commissionUsdAccrual: true, // ACCRUAL · tử số roi1/pnl
       },
-      take: 5000,
+      orderBy: [{ date: 'asc' }, { affiliateOfferId: 'asc' }, { id: 'asc' }],
+      take: CAP_ROLLUP_BY_OFFER,
     }),
-    [],
   );
   if (rollup.length === 0) return { mode: ctx.tpMode, rows: [] };
 
@@ -723,38 +776,36 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
   // D233 · quy chi phí per-project từ `affiliateOfferId` HIỆN TẠI của CID
   // (cấm chia tỷ lệ theo thời gian). Select mở rộng: thêm `id`+`cid`
   // (khoá vào statement query) và `closedAt` (D251/D253 · nhãn "đang chạy").
-  // Cùng luật D211 — có `take` phải có `orderBy` + cảnh báo trần.
-  const PAY_ACCOUNTS_TAKE = 5000;
-  const payAccounts = await withTimeoutFallback(
-    (tx) => tx.googleAdsAccount.findMany({
-      where: {
-        ...ctx.accountsFilter,
-        affiliateOfferId: { in: offerIds },
-      },
-      select: { id: true, cid: true, affiliateOfferId: true, closedAt: true },
-      orderBy: { id: 'asc' }, // D211 · take + orderBy = xác định
-      take: PAY_ACCOUNTS_TAKE,
-    }),
-    [] as PayAccount[],
+  // §HF-3 · thay hằng cục bộ `PAY_ACCOUNTS_TAKE` bằng CAP_ACCOUNTS chung
+  // (P2 · cùng model, cùng giá trị 5000). takeWithWarn thay khối warn tay.
+  const payAccounts = await takeWithWarn<PayAccount>(
+    'queryTopProjects.payAccounts', CAP_ACCOUNTS, (tx) =>
+      tx.googleAdsAccount.findMany({
+        where: {
+          ...ctx.accountsFilter,
+          affiliateOfferId: { in: offerIds },
+        },
+        select: { id: true, cid: true, affiliateOfferId: true, closedAt: true },
+        orderBy: { id: 'asc' }, // D211 · take + orderBy = xác định
+        take: CAP_ACCOUNTS,
+      }),
   );
-  if (payAccounts.length === PAY_ACCOUNTS_TAKE) {
-    console.warn(
-      `[queryTopProjects] payAccounts chạm trần take=${PAY_ACCOUNTS_TAKE} · ` +
-      `ws=${ctx.workspaceIds.join(',') || 'ALL'} · offerIds=${offerIds.length} · ` +
-      `số sao kê thật có thể bị cắt ⇒ netCostPeriodUsd/totalPayPeriodUsd per-ref thấp hơn thực`,
-    );
-  }
   if (payAccounts.length === 0) return { mode: ctx.tpMode, rows: [] };
 
   // ── BƯỚC 4 · Sao kê AccountStatementPeriod ──────────────────────────
   // Truy vấn theo (accountId, year, month). Trần cứng có tên + cảnh báo
   // (D211). Trong prod hiện tại: 61 dòng/61 CID · phần lớn 1 tháng — trần
   // 20000 dư sức, nhưng khai để cook đúng luật, không cho độ phủ hôm nay.
-  const STATEMENT_ROWS_TAKE = 20000;
+  // §HF-3 · thay hằng cục bộ `STATEMENT_ROWS_TAKE` bằng CAP_STATEMENT_ROWS
+  // chung + takeWithWarn (P2 · giữ giá trị 20000).
   const visibleAccountIds = payAccounts.map((a) => a.id);
   const yearMonthPairs = monthsInfo.months;
-  const statementRows = await withTimeoutFallback(
-    (tx) => tx.accountStatementPeriod.findMany({
+  const statementRows = await takeWithWarn<{
+    accountId: number; cid: string; year: number; month: number;
+    spendTotal: unknown; otherCost: unknown; adjustmentTotal: unknown; feesTotal: unknown;
+    paymentsTotal: unknown; convRateUsd: unknown;
+  }>('queryTopProjects.statementRows', CAP_STATEMENT_ROWS, (tx) =>
+    tx.accountStatementPeriod.findMany({
       where: {
         accountId: { in: visibleAccountIds },
         OR: yearMonthPairs.map((ym) => ({ year: ym.year, month: ym.month })),
@@ -765,21 +816,9 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
         paymentsTotal: true, convRateUsd: true,
       },
       orderBy: [{ accountId: 'asc' }, { year: 'asc' }, { month: 'asc' }],
-      take: STATEMENT_ROWS_TAKE,
+      take: CAP_STATEMENT_ROWS,
     }),
-    [] as Array<{
-      accountId: number; cid: string; year: number; month: number;
-      spendTotal: unknown; otherCost: unknown; adjustmentTotal: unknown; feesTotal: unknown;
-      paymentsTotal: unknown; convRateUsd: unknown;
-    }>,
   );
-  if (statementRows.length === STATEMENT_ROWS_TAKE) {
-    console.warn(
-      `[queryTopProjects] statementRows chạm trần take=${STATEMENT_ROWS_TAKE} · ` +
-      `accounts=${visibleAccountIds.length} · months=${yearMonthPairs.length} · ` +
-      `netCostPeriodUsd/totalPayPeriodUsd per-ref có thể thấp hơn thực`,
-    );
-  }
 
   // ── BƯỚC 5 · Counter offer-ngoài-rollup (RD-04 · không im lặng) ─────
   // CID có sao kê trong kỳ mà offer của nó KHÔNG nằm trong `offerIds`

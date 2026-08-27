@@ -451,13 +451,18 @@ console.log('\n▪ (11) truy vấn statement có `orderBy` + `take` + cảnh bá
 {
   assert(/accountStatementPeriod\.findMany/.test(queryTopProjectsBlock),
     '(11a) có truy vấn accountStatementPeriod.findMany');
-  assert(/STATEMENT_ROWS_TAKE|take:\s*20000/.test(queryTopProjectsBlock),
+  // §HF-3 (28/08) · hằng dời sang `../query/caps.ts` với tên `CAP_STATEMENT_ROWS`.
+  assert(/STATEMENT_ROWS_TAKE|CAP_STATEMENT_ROWS|take:\s*20000/.test(queryTopProjectsBlock),
     '(11b) truy vấn statement có `take` bằng hằng có tên');
   // Neo chặt: orderBy phải là array bắt đầu với { accountId: ... }
   assert(/orderBy:\s*\[\s*\{\s*accountId\s*:/.test(queryTopProjectsBlock),
     '(11c) truy vấn statement có `orderBy: [{ accountId: ... }, ...]`');
-  assert(/statementRows\.length\s*===\s*STATEMENT_ROWS_TAKE[\s\S]{0,200}console\.warn/.test(queryTopProjectsBlock),
-    '(11d) có console.warn khi statementRows chạm trần');
+  // §HF-3 · vế warn ĐÓNG qua nhà chung `takeWithWarn` (query/take-with-warn.ts).
+  // Guard neo cả hai khuôn: inline hoặc dùng helper.
+  const HAS_INLINE = /statementRows\.length\s*===\s*STATEMENT_ROWS_TAKE[\s\S]{0,200}console\.warn/.test(queryTopProjectsBlock);
+  const HAS_TWW    = /takeWithWarn<[^>]+>\(\s*['"]queryTopProjects\.statementRows['"]/.test(queryTopProjectsBlock);
+  assert(HAS_INLINE || HAS_TWW,
+    '(11d) có cảnh báo khi statementRows chạm trần — inline hoặc dùng takeWithWarn (D211)');
 }
 function assert(cond, msg) { if (cond) ok(msg); else bad(msg); }
 

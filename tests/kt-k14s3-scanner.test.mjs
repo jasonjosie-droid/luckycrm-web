@@ -522,7 +522,14 @@ assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1
 // (ARCH §5 · D275 GUARD): client.ts CHỈ re-export symbol đang có consumer thật.
 // D279 · dời DateRangePicker vào src/components/timeframe/ — RENAME thuần
 // (R100), 0 file lib mới sinh ra vì việc dời. apiRoutes/pages/models giữ.
-const OLD_9_LKCRM = { pages: 75, apiRoutes: 202, models: 94, libs: 198, navItems: 45 };
+// §HF-3 · HF-ACCOUNT-SET-PARITY (D268·D211·D148 · 28/08): libs 198→200 vì
+// nhà chung `src/lib/query/` sinh 3 file `.ts` (caps.ts + take-with-warn.ts
+// + timeout.ts) và DỜI `dashboard/query-timeout.ts` sang `query/timeout.ts`:
+// +3 (query/*.ts) -1 (dashboard/query-timeout.ts) = +2. Sidecar
+// `cockpit/aggregate-accounts.mjs/.d.mts` KHÔNG cộng vào libs (scanner đếm
+// `.ts` khác `.mjs`, cùng luật với close-book-decision/formulas/budget-terms).
+// apiRoutes/pages/models/navItems giữ.
+const OLD_9_LKCRM = { pages: 75, apiRoutes: 202, models: 94, libs: 200, navItems: 45 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).

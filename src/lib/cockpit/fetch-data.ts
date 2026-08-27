@@ -23,7 +23,7 @@
 // readWorkspaceCookie() thô. Guard workspace-resolution-parity ghi lại luật.
 
 import { unstable_cache } from 'next/cache';
-import type { Prisma, PrismaClient } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../db';
 import { getEffectiveRole, type Session } from '../auth';
 import { hasPermission } from '../permissions/server';
@@ -32,7 +32,16 @@ import { getViewMode, type ViewMode } from '../view-mode';
 import { getSystemRootWorkspaceId } from '../lpp-auth';
 import { visibleAccountsFilter } from '../access';
 import { num } from '../dashboard/compute-metrics';
-import { withTimeoutFallback } from '../dashboard/query-timeout';
+// §HF-3 (28/08) · DI DỜI: takeWithWarn/withTimeoutFallback dời sang nhà chung
+// src/lib/query/ để dashboard + cockpit cùng đọc (ARCH §5 · D148 THỪA KẾ).
+// Hằng CAP_* cũng ở đó (thay 3 hằng LIMIT_* cục bộ bên dưới).
+import {
+  CAP_ACCOUNTS,
+  CAP_COMMISSION,
+  CAP_INV1_UNRESOLVED,
+} from '../query/caps';
+import { takeWithWarn } from '../query/take-with-warn';
+import { withTimeoutFallback } from '../query/timeout';
 import {
   resolveTimeframe,
   timeframeCacheKey,
@@ -46,7 +55,6 @@ import {
 import type {
   CockpitCidRow,
   CockpitInv1Flag,
-  CockpitMoneyRow,
   CockpitPayload,
   CockpitProjectHeader,
   CockpitRefRow,
@@ -54,7 +62,10 @@ import type {
   CockpitScope,
   CockpitViewMode,
 } from './types';
-import { deriveMetrics } from './formulas.mjs';
+// §HF-3 · aggregateAccounts DỜI sang sidecar `.mjs` cạnh formulas.mjs
+// (ARCH §5 · MASTER phán P1-(c)-REV) để parity test import HÀNG THẬT
+// từ node ESM (D281). deriveMetrics/bonusFromAmounts giờ dùng trong sidecar.
+import { aggregateAccounts } from './aggregate-accounts.mjs';
 import { maskLoginEmail, maskPayload } from './mask';
 
 // Re-export the membership error used by dashboard endpoint — keep 1 error type.
@@ -182,47 +193,13 @@ function buildCacheKey(ctx: Ctx): string[] {
   ];
 }
 
-// ─── take-limit helper (F3 · 2026-08-11) ─────────────────────────────────
+// ─── take-limit helper (F3 · 2026-08-11 · §HF-3 28/08) ────────────────────
 //
-// 🟥 Trước F3, ba call-site đều `take: <literal>` mà KHÔNG cảnh báo khi chạm
-// trần → cắt âm thầm (ca `take: 500` là câu đếm $13.87 mà DoD Cockpit A2
-// đối chiếu ⇒ nếu chạm trần thì con số verify sai lệch không ai biết).
-// Commit `034d1f9` từng lập luật "chạm trần thì console.warn" nhưng chỉ áp
-// 1 chỗ ở `dashboard/queryTopProjects` — chép sang đây thành 3 bản là mở
-// cửa cho drift ([[second-copy-always-drifts]]). Helper ép 1 nguồn.
-//
-// Constants ở đây là NGUỒN DUY NHẤT — Prisma `take:` và guard cùng đọc.
-
-const LIMIT_CIDS_OF_REFS = 5000;
-const LIMIT_COMMISSION = 10_000;
-const LIMIT_INV1_UNRESOLVED = 500;
-
-type TxClient = Omit<
-  PrismaClient,
-  '$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'
->;
-
-/**
- * Chạy findMany với timeout + cảnh báo khi kết quả CHẠM TRẦN `take`.
- *
- * 🟥 So sánh `rows.length >= limit` (không `===`) — Prisma đôi khi trả về
- * đúng `take` items khi có sẵn đúng số đó, nhưng nếu >= thì chắc chắn đã
- * cắt. Cảnh báo là dấu hiệu "cần tăng `take` hoặc paginate", KHÔNG phải
- * lỗi runtime — nên `console.warn`, không throw (giữ dashboard render).
- */
-async function takeWithWarn<T>(
-  label: string,
-  limit: number,
-  fetch: (tx: TxClient) => Promise<T[]>,
-): Promise<T[]> {
-  const rows = await withTimeoutFallback(fetch, [] as T[]);
-  if (rows.length >= limit) {
-    console.warn(
-      `[cockpit/${label}] rows.length=${rows.length} >= take limit ${limit} — có thể cắt âm thầm, cân nhắc tăng take hoặc paginate`,
-    );
-  }
-  return rows;
-}
+// 🟥 §HF-3 DI DỜI: 3 hằng `LIMIT_*` cục bộ VÀ hàm `takeWithWarn` chuyển
+// sang nhà chung `../query/*` (ARCH §5 · D148 THỪA KẾ). Dashboard cũng
+// đọc cùng ba tài sản này → hai đường CẶP-ACCOUNT dùng CÙNG hằng
+// `CAP_ACCOUNTS = 5000` + cùng warn (đóng bệnh vế 3 D211 · Q64).
+// Nguồn duy nhất giờ ở `src/lib/query/caps.ts` + `take-with-warn.ts`.
 
 // ─── Query slices ────────────────────────────────────────────────────────
 
@@ -240,6 +217,13 @@ type AccountRow = {
   otherCostUsd: unknown;
   adjustmentTotalUsd: unknown;
   feesTotalUsd: unknown;
+  // §HF-3 (28/08) · Cột lưu netCostUsd (LPP ghi thẳng từ Billing Details
+  // Google — nguồn Total Ads canon v2 · D31/K8a · dashboard :1147 đã đọc).
+  // Trước HF-3 cockpit tự cộng 4 vế thành `deriveMetrics` → bản-thứ-hai
+  // phép tính (D210 RULE-3). Payload/hiển thị nay đọc CỘT LƯU; chỉ số dẫn
+  // xuất (roi/margin/accrualPL) vẫn qua 4-vế của deriveMetrics — seam ≤1e-6
+  // đo prod (Q64 §9) là sai số làm tròn Decimal(18,6), không phải lệch nghĩa.
+  netCostUsd: unknown;
   campaignsClicks: number | null;
   campaignsImpressions: number | null;
   topAds: string | null;
@@ -259,6 +243,8 @@ const ACCOUNT_SELECT = {
   otherCostUsd: true,
   adjustmentTotalUsd: true,
   feesTotalUsd: true,
+  // §HF-3 (28/08) · CỘT LƯU netCost cùng dashboard :247 — vế 4 Q64 khép.
+  netCostUsd: true,
   campaignsClicks: true,
   campaignsImpressions: true,
   topAds: true,
@@ -301,14 +287,17 @@ async function loadRefsOfProject(ctx: Ctx, offerId: number) {
 
 async function loadCidsOfRefs(ctx: Ctx, refIds: number[]): Promise<AccountRow[]> {
   if (refIds.length === 0) return [];
-  return takeWithWarn<AccountRow>('loadCidsOfRefs', LIMIT_CIDS_OF_REFS, (tx) =>
+  // §HF-3 · CAP_ACCOUNTS dùng chung với dashboard :263 + cockpit :731 (Q64 · D268).
+  // D211 vế 1 (orderBy): {id:'asc'} sàn tất định — cùng khuôn queryTopProjects :735.
+  return takeWithWarn<AccountRow>('loadCidsOfRefs', CAP_ACCOUNTS, (tx) =>
     tx.googleAdsAccount.findMany({
       where: {
         ...ctx.accountsFilter,
         affiliateOfferId: { in: refIds },
       },
       select: ACCOUNT_SELECT,
-      take: LIMIT_CIDS_OF_REFS,
+      orderBy: { id: 'asc' },
+      take: CAP_ACCOUNTS,
     }),
   );
 }
@@ -338,7 +327,7 @@ async function loadCommission(
     status: string;
     grossAmount: unknown;
     currency: string;
-  }>('loadCommission', LIMIT_COMMISSION, (tx) =>
+  }>('loadCommission', CAP_COMMISSION, (tx) =>
     tx.commissionEntry.findMany({
       where,
       select: {
@@ -346,7 +335,10 @@ async function loadCommission(
         grossAmount: true,
         currency: true,
       },
-      take: LIMIT_COMMISSION,
+      // §HF-3 · D211: take + orderBy tất định (không có khoá nghiệp vụ hiển
+      // nhiên cho aggregate → sàn id).
+      orderBy: { id: 'asc' },
+      take: CAP_COMMISSION,
     }),
   );
   let commAccrualUsd = 0;
@@ -401,11 +393,12 @@ async function computeInv1Flag(scope: Inv1Scope): Promise<CockpitInv1Flag> {
 
   // Unresolved = CID có topAds NOT NULL nhưng affiliateOfferId IS NULL.
   // (topAds NULL ⇒ CID chưa sync deep-billing ⇒ không tính là "chưa gán").
+  // §HF-3 · CAP_INV1_UNRESOLVED giữ RIÊNG (mục đích + tập nhỏ · P5 cấm đổi giá trị).
   const unresolved = await takeWithWarn<{
     cid: string;
     spendTotalUsd: unknown;
     otherCostUsd: unknown;
-  }>('computeInv1Flag.unresolved', LIMIT_INV1_UNRESOLVED, (tx) =>
+  }>('computeInv1Flag.unresolved', CAP_INV1_UNRESOLVED, (tx) =>
     tx.googleAdsAccount.findMany({
       where: {
         ...scope.accountsFilter,
@@ -413,7 +406,9 @@ async function computeInv1Flag(scope: Inv1Scope): Promise<CockpitInv1Flag> {
         topAds: { not: null },
       },
       select: { cid: true, spendTotalUsd: true, otherCostUsd: true },
-      take: LIMIT_INV1_UNRESOLVED,
+      // §HF-3 · D211: take + orderBy tất định.
+      orderBy: { id: 'asc' },
+      take: CAP_INV1_UNRESOLVED,
     }),
   );
   const unresolvedCids = unresolved.map((u) => u.cid);
@@ -432,86 +427,11 @@ async function computeInv1Flag(scope: Inv1Scope): Promise<CockpitInv1Flag> {
 
 // ─── Aggregation helpers ─────────────────────────────────────────────────
 
-/** Cộng CIDs → MoneyRow theo hệ USD frozen (không tính lại tỷ giá).
- * §K6-β3-b-2 · D226 · `totalBonusVisible` gate cho field `totalBonusUsd`
- * tại chính điểm build MoneyRow (embed site level dữ liệu — hàm này ĐƯỢC
- * gọi ở mọi loại hàng: header/ref/cid). Truyền BOOLEAN thay vì hasPermission
- * (RULE-3 hàm thuần không đọc session; caller đã tính 1 lần ở buildContext).
- */
-function aggregateAccounts(
-  accs: AccountRow[],
-  comm: { commAccrualUsd: number; commCashUsd: number },
-  gates: { totalBonusVisible: boolean },
-): CockpitMoneyRow {
-  let spendTotalUsd = 0;
-  let otherCostUsd = 0;
-  let adjustmentTotalUsd = 0;
-  let feesTotalUsd = 0;
-  let paymentsTotalUsd = 0;
-  let unpaidUsd = 0;             // Σ max(0, balance) theo TỪNG CID (CANON §4b cách A)
-  let clicks = 0;
-  let impressions = 0;
-  for (const a of accs) {
-    spendTotalUsd += num(a.spendTotalUsd);
-    otherCostUsd += num(a.otherCostUsd);
-    adjustmentTotalUsd += num(a.adjustmentTotalUsd);
-    feesTotalUsd += num(a.feesTotalUsd);
-    paymentsTotalUsd += num(a.paymentsTotalUsd);
-    // 🟥 CANON §4b cách A: max(0, balance) THEO TỪNG CID rồi mới cộng. Cấm
-    // Σbalance trước rồi max(0). Bằng chứng: CID-1 nợ +5k, CID-2 dư -5k ⇒
-    // Σbalance = 0 ⇒ max(0, 0) = 0 (SAI); cách A = 5k + 0 = 5k (ĐÚNG).
-    unpaidUsd += Math.max(0, num(a.balanceAmountUsd));
-    clicks += a.campaignsClicks ?? 0;
-    impressions += a.campaignsImpressions ?? 0;
-  }
-  const money = {
-    spendTotalUsd,
-    otherCostUsd,
-    adjustmentTotalUsd,
-    feesTotalUsd,
-    paymentsTotalUsd,
-    unpaidUsd,
-  };
-  const derived = deriveMetrics(
-    money,
-    comm,
-    { clicks, impressions },
-    { gatewayFeeUsd: 0, opCostUsd: 0 }, // v1: chưa tách gatewayFee/opCost theo ref
-  );
-  const ctr = impressions > 0 ? (clicks / impressions) * 100 : null;
-  const cpcAdsUsd = clicks > 0 ? derived.netCostOfferUsd / clicks : null;
-  const cpcPayUsd = clicks > 0 ? derived.totalPayUsd / clicks : null;
-  return {
-    netCostOfferUsd: derived.netCostOfferUsd,
-    totalPayUsd: derived.totalPayUsd,
-    netCostUsd: derived.netCostUsd,
-    // D218 · HF-BONUS-SURFACE — Total Bonus derived từ MỘT nguồn (formulas.mjs
-    // bonusFromAmounts). §K6-β3-b-2 · D226 — gate `totalBonus` tại embed site.
-    // null = không quyền (phân biệt với âm=prepaid dư D217). UI ở
-    // OfferCockpitView.tsx kẹp cả hai: null → '—', âm → '—'.
-    totalBonusUsd: gates.totalBonusVisible ? derived.totalBonusUsd : null,
-    clicks,
-    impressions,
-    ctr,
-    cpcAdsUsd,
-    cpcPayUsd,
-    commAccrualUsd: comm.commAccrualUsd,
-    commCashUsd: comm.commCashUsd,
-    epcUsd: derived.epcUsd,
-    marginPerClickAccrualUsd: derived.marginPerClickAccrualUsd,
-    marginPerClickCashUsd: derived.marginPerClickCashUsd,
-    roiAccrual: derived.roiAccrual,
-    roiCash: derived.roiCash,
-    accrualPLUsd: derived.accrualPLUsd,
-    cashPLUsd: derived.cashPLUsd,
-    unpaidUsd: derived.unpaidUsd,
-    // 🟥 W18 fix (2026-08-11) — phơi 2 cấu phần chi phí ra payload để UI hiện
-    // số THẬT thay biểu thức tự chế. Cùng maskPayload/STAFF_MASKED_KEYS — xem
-    // mask.ts + types.ts nhóm 3.
-    feesTotalUsd,
-    adjustmentTotalUsd,
-  };
-}
+// §HF-3 (28/08) · aggregateAccounts đã DỜI sang `./aggregate-accounts.mjs`
+// (ARCH §5 sidecar · MASTER phán P1-(c)-REV). Import ở đầu file dùng cho
+// `assemble` + `fetchWorkspaceSummaryUncached`; parity test import THẲNG từ
+// `.mjs` (D281). File này KHÔNG còn re-export vì chưa có consumer ngoài
+// hai path trên (YAGNI · ARCH §5 §7).
 
 // ─── Payload assembly ────────────────────────────────────────────────────
 
@@ -721,14 +641,17 @@ async function fetchWorkspaceSummaryUncached(scope: {
   workspaceIds: number[];
   accountsFilter: Prisma.GoogleAdsAccountWhereInput;
 }): Promise<WorkspaceSummary> {
-  // Load tất cả CID thấy được trong workspace scope (đã bao workspace + role
-  // filter qua visibleAccountsFilter). Không dùng LIMIT_CIDS_OF_REFS vì
-  // ở đây không lọc theo ref — dùng cùng trần LIMIT_INV1_UNRESOLVED tăng lên.
-  const accs = await takeWithWarn<AccountRow>('workspaceSummary.cids', LIMIT_CIDS_OF_REFS, (tx) =>
+  // §HF-3 (28/08) · CAP_ACCOUNTS dùng chung với dashboard :263 + cockpit
+  // loadCidsOfRefs (Q64 · D268 gỡ mốc kích hoạt). Đường CẶP-ACCOUNT: hai
+  // đường workspace-scope KHỚP hằng + KHỚP warn (đóng bệnh vế 3 D211).
+  // Comment cũ tại đây (nói "dùng LIMIT_INV1_UNRESOLVED tăng lên") nói dối
+  // về dòng ngay dưới nó — thay bằng dòng thực về vai trò của cap chung.
+  const accs = await takeWithWarn<AccountRow>('workspaceSummary.cids', CAP_ACCOUNTS, (tx) =>
     tx.googleAdsAccount.findMany({
       where: scope.accountsFilter,
       select: ACCOUNT_SELECT,
-      take: LIMIT_CIDS_OF_REFS,
+      orderBy: { id: 'asc' }, // D211 vế 1: take + orderBy tất định.
+      take: CAP_ACCOUNTS,
     }),
   );
 
@@ -749,10 +672,11 @@ async function fetchWorkspaceSummaryUncached(scope: {
 
   const summary: WorkspaceSummary = {
     moneyVisible: scope.moneyVisible,
-    // HF-1 (Lát 1 + Lát 3): LHS grain per-workspace (D208 aggregate mọi CID visible)
-    // · RHS `money.netCostOfferUsd` (per-offer helper reuse) — cùng số netCost,
-    // chỉ khác grain scope. WorkspaceSummary path aggregate MỌI account của
-    // workspace ⇒ về mặt số bằng per-offer helper khi caller là workspaceSummary.
+    // HF-1 (Lát 1 + Lát 3) · §HF-3 (28/08): LHS grain per-workspace (D208
+    // aggregate mọi CID visible) · RHS `money.netCostOfferUsd` — sau HF-3
+    // giá trị của nó là `netCostUsdStored` (Σ cột lưu) trong path này (không
+    // còn "per-offer helper reuse" theo nghĩa 4-vế). WorkspaceSummary path
+    // aggregate MỌI account của workspace ⇒ về số bằng dashboard :1147.
     netCostWorkspaceUsd: money.netCostOfferUsd,
     totalPayUsd: money.totalPayUsd,
     netCostUsd: money.netCostUsd,

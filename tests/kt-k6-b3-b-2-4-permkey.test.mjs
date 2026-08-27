@@ -47,10 +47,13 @@ console.log('\n▪ (V1a) totalBonus gate · cockpit + leaderboard');
     /totalBonusVisible\s*=\s*await\s+hasPermission\s*\(\s*session\s*,\s*['"]totalBonus['"]\s*\)/.test(cockpitFetch),
     `(V1a-1) cockpit/fetch-data.ts có totalBonusVisible = await hasPermission(session,'totalBonus') — đột biến ⓐ (xoá gate) ĐỎ`,
   );
-  // aggregateAccounts return `totalBonusUsd: gates.totalBonusVisible ? … : null`
+  // §HF-3 (28/08) · aggregateAccounts DỜI sang sidecar `.mjs` (P1-(c)-REV
+  // lối α). Đọc source THẬT ở nhà mới; ternary `gates.totalBonusVisible ? …
+  // : null` nay khai trong `cockpit/aggregate-accounts.mjs`.
+  const aggregateSrc = readSrc('lib/cockpit/aggregate-accounts.mjs');
   assert(
-    /totalBonusUsd\s*:\s*gates\.totalBonusVisible\s*\?\s*[^:]+?:\s*null/.test(cockpitFetch),
-    `(V1a-2) aggregateAccounts return totalBonusUsd = ternary null — đột biến ⓐ (bind trực tiếp derived.totalBonusUsd) ĐỎ`,
+    /totalBonusUsd\s*:\s*gates\.totalBonusVisible\s*\?\s*[^:]+?:\s*null/.test(aggregateSrc),
+    `(V1a-2) aggregate-accounts.mjs return totalBonusUsd = ternary null (D226 gate) — đột biến ⓐ (bind trực tiếp derived.totalBonusUsd) ĐỎ`,
   );
 }
 

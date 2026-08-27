@@ -30,6 +30,13 @@ console.log('\n▶ cockpit-f · axis-guard + take-limit warn (source-truth)');
 
 const fetchSrc = readFileSync(join(SRC, 'lib', 'cockpit', 'fetch-data.ts'), 'utf8');
 const typesSrc = readFileSync(join(SRC, 'lib', 'cockpit', 'types.ts'), 'utf8');
+// §HF-3 (28/08) · takeWithWarn dời sang nhà chung `../query/take-with-warn.ts`
+// (ARCH §5 · D148 · MASTER phán). Đọc source thật từ đó.
+const twwSrc   = readFileSync(join(SRC, 'lib', 'query',   'take-with-warn.ts'), 'utf8');
+const capsSrc  = readFileSync(join(SRC, 'lib', 'query',   'caps.ts'), 'utf8');
+// §HF-3 · aggregateAccounts dời sang sidecar `./aggregate-accounts.mjs`
+// (P1-(c)-REV lối α). Đọc source thật từ đó cho F1 (loadCommission GIỮ nguyên
+// ở fetch-data.ts — chỉ aggregate dời).
 
 // Bỏ comment `// …` để check chuỗi CODE — comment giải thích lịch sử phải
 // được phép (không phải false-positive).
@@ -161,10 +168,14 @@ console.log('\n▪ §F3 · takeWithWarn helper + 3 call-site không còn take: l
 // mình vừa làm ⇒ gỡ guard (L4). Guard chỉ chấm 3 thứ đo được: (i) `>=`
 // so `rows.length` với 1 identifier, (ii) có `console.warn`, (iii) message
 // nội suy đúng 3 template expression (identifier tuỳ ý).
-const helperMatch = fetchCode.match(
-  /async function takeWithWarn<[^>]+>\([\s\S]*?\n\}\n/,
+//
+// §HF-3 (28/08) · helper DỜI sang `../query/take-with-warn.ts` (ARCH §5).
+// Đọc source THẬT ở nhà mới; sig đổi từ `async function` sang
+// `export async function` — regex vẫn khớp ở phần `async function ...`.
+const helperMatch = twwSrc.match(
+  /async function takeWithWarn<[^>]+>\([\s\S]*?\n\}/,
 );
-assert(!!helperMatch, '(F3-a) trích được async function takeWithWarn<T>(…) { … }');
+assert(!!helperMatch, '(F3-a) trích được async function takeWithWarn<T>(…) { … } ở nhà chung ../query/');
 if (helperMatch) {
   const body = helperMatch[0];
   // 🟥 `rows.length` — neo cú pháp property access + neo tới `)` đóng
@@ -189,30 +200,41 @@ if (helperMatch) {
     '(F3-a) warn message nhắc chữ `take` (grep-able)');
 }
 
-// (F3-b) 3 call-site literal `take: <number>` phải KHÔNG CÒN — chỉ còn
-// `take: LIMIT_*` (nguồn duy nhất). Đếm literal-number-only.
+// (F3-b) 4 call-site literal `take: <number>` phải KHÔNG CÒN — chỉ còn
+// `take: CAP_*` (nguồn duy nhất, nhà chung). Đếm literal-number-only.
+//
+// §HF-3 (28/08) · tên hằng đổi `LIMIT_*` → `CAP_*` và dời sang
+// `../query/caps.ts`. Hằng cũ đã xoá cùng khối HF-3.
 const literalTakeCount = (fetchCode.match(/\btake\s*:\s*\d[\d_]*\b/g) || []).length;
 assert(literalTakeCount === 0,
   `(F3-b) fetch-data.ts KHÔNG còn \`take: <literal number>\` — đếm: ${literalTakeCount}`);
-// 3 constants PHẢI được dùng làm `take:` — chống ai đó xoá `take:` luôn.
-for (const name of ['LIMIT_CIDS_OF_REFS', 'LIMIT_COMMISSION', 'LIMIT_INV1_UNRESOLVED']) {
+// 3 constants CAP_ACCOUNTS · CAP_COMMISSION · CAP_INV1_UNRESOLVED phải được
+// dùng làm `take:` — chống ai đó xoá `take:` luôn.
+for (const name of ['CAP_ACCOUNTS', 'CAP_COMMISSION', 'CAP_INV1_UNRESOLVED']) {
   const re = new RegExp(`\\btake\\s*:\\s*${name}\\b`);
   assert(re.test(fetchCode),
     `(F3-b) có \`take: ${name}\` trong 1 findMany call`);
+  // Hằng khai ở caps.ts.
+  const defRe = new RegExp(`\\bexport\\s+const\\s+${name}\\s*=`);
+  assert(defRe.test(capsSrc),
+    `(F3-b-def) ${name} khai ở nhà chung ../query/caps.ts`);
 }
 
 // (F3-c) 4 call-site PHẢI đi qua `takeWithWarn` (không `withTimeoutFallback`
-// trực tiếp cho findMany). Đếm callers = tổng occurrences trừ 1 khai báo.
-// IA/N1b-1 (2026-08-12): bump 3→4 vì thêm caller `workspaceSummary.cids`
-// (fetchWorkspaceSummary — nguồn cho summary strip /affiliate-offers). Nếu bump
-// lại, đồng bộ cả expectedLabels dưới.
+// trực tiếp cho findMany).
+//
+// §HF-3 (28/08) · khai báo helper nay ở `../query/take-with-warn.ts`; consumer
+// import lại. Đếm caller trong fetch-data.ts (không có định nghĩa nội bộ).
 const totalTakeWithWarn = (fetchCode.match(/\btakeWithWarn\s*</g) || []).length;
-const defTakeWithWarn = (fetchCode.match(/\bfunction\s+takeWithWarn\s*</g) || []).length;
-const takeWithWarnCallers = totalTakeWithWarn - defTakeWithWarn;
-assert(defTakeWithWarn === 1,
-  `(F3-c) đúng 1 khai báo \`function takeWithWarn<…>\` — thấy ${defTakeWithWarn}`);
-assert(takeWithWarnCallers === 4,
-  `(F3-c) đúng 4 chỗ GỌI takeWithWarn<…>(…) — thấy ${takeWithWarnCallers}`);
+const defTakeWithWarnInCockpit = (fetchCode.match(/\bfunction\s+takeWithWarn\s*</g) || []).length;
+const takeWithWarnCallersInCockpit = totalTakeWithWarn - defTakeWithWarnInCockpit;
+assert(defTakeWithWarnInCockpit === 0,
+  `(F3-c) cockpit/fetch-data.ts KHÔNG khai lại takeWithWarn (dời sang ../query) — thấy ${defTakeWithWarnInCockpit}`);
+const defTakeWithWarnInTww = (twwSrc.match(/\bfunction\s+takeWithWarn\s*</g) || []).length;
+assert(defTakeWithWarnInTww === 1,
+  `(F3-c) đúng 1 khai báo \`function takeWithWarn<…>\` ở ../query/take-with-warn.ts — thấy ${defTakeWithWarnInTww}`);
+assert(takeWithWarnCallersInCockpit === 4,
+  `(F3-c) đúng 4 chỗ GỌI takeWithWarn<…>(…) trong cockpit/fetch-data.ts — thấy ${takeWithWarnCallersInCockpit}`);
 
 // (F3-d) Mỗi label PHẢI có đúng 1 caller (đối xứng debug log). Chấp nhận
 // dấu `.` trong label như `computeInv1Flag.unresolved`.

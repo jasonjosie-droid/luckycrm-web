@@ -188,10 +188,18 @@ if (topProjFn) {
 }
 
 // ─── (0-g) §HF-2 · payAccounts chạm trần vẫn phải cảnh báo (D211) ─────
-assert(/payAccounts\.length\s*===\s*PAY_ACCOUNTS_TAKE/.test(dashFetchSrc),
-  '(0-g) có guard `payAccounts.length === PAY_ACCOUNTS_TAKE` (D211 · không thiếu âm thầm)');
-assert(/console\.warn\([\s\S]*?queryTopProjects[\s\S]*?PAY_ACCOUNTS_TAKE/.test(dashFetchSrc),
-  '(0-g) có console.warn khi chạm trần (D211)');
+// §HF-3 (28/08) · vế warn ĐÓNG qua nhà chung `takeWithWarn` (query/take-with-warn.ts)
+// — trước HF-3 warn viết inline `payAccounts.length === PAY_ACCOUNTS_TAKE`, HF-3
+// dời cùng khuôn `takeWithWarn('queryTopProjects.payAccounts', CAP_ACCOUNTS, …)`
+// (D211 vế warn giữ hiệu lực, nguồn đóng chuyển). Guard neo cả hai khuôn hợp lệ.
+const HAS_INLINE_TAKE_GUARD = /payAccounts\.length\s*===\s*PAY_ACCOUNTS_TAKE/.test(dashFetchSrc);
+const HAS_TAKE_WITH_WARN    = /takeWithWarn<[^>]+>\(\s*['"]queryTopProjects\.payAccounts['"]/.test(dashFetchSrc);
+assert(HAS_INLINE_TAKE_GUARD || HAS_TAKE_WITH_WARN,
+  '(0-g) có guard chạm trần cho payAccounts — inline PAY_ACCOUNTS_TAKE HOẶC takeWithWarn wrap (D211 · không thiếu âm thầm)');
+const HAS_INLINE_WARN = /console\.warn\([\s\S]*?queryTopProjects[\s\S]*?PAY_ACCOUNTS_TAKE/.test(dashFetchSrc);
+const HAS_TWW_IMPORT  = /takeWithWarn/.test(dashFetchSrc) && /from\s+['"]\.\.\/query\/take-with-warn['"]/.test(dashFetchSrc);
+assert(HAS_INLINE_WARN || HAS_TWW_IMPORT,
+  '(0-g) có console.warn khi chạm trần — inline HOẶC dùng takeWithWarn (D211)');
 
 // ─── (0-h) §HF-2 · giữ bất đối xứng khoá ws (D228) · offers select có ws ──
 // offers select cần workspaceId (D228 · byRef tách theo ws).

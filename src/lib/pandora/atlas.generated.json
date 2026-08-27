@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-27T23:15:02+07:00",
-  "gitSha": "5cf2e20",
+  "generatedAt": "2026-08-28T01:39:57+07:00",
+  "gitSha": "529ed51",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
     "models": 94,
-    "libs": 198,
+    "libs": 200,
     "navItems": 45,
     "lppFiles": 112,
     "lppBackground": 26,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 282,
-    "edges": 1258,
+    "edges": 1262,
     "gates": 283,
     "unmappedSources": 0,
     "duplicateSymbols": 112,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3279,
+    "totalLoadEdge": 3289,
     "totalLoadGate": 362,
-    "totalLoadTotal": 3641,
+    "totalLoadTotal": 3651,
     "playbookBasenameConflict": 0,
-    "found": 533,
-    "scanned": 533,
+    "found": 537,
+    "scanned": 537,
     "unreadable": 0
   },
   "pages": [
@@ -3217,8 +3217,8 @@
     },
     {
       "path": "src/lib/cockpit/fetch-data.ts",
-      "loc": 803,
-      "hash": "20af5134"
+      "loc": 727,
+      "hash": "700dc196"
     },
     {
       "path": "src/lib/cockpit/mask.ts",
@@ -3432,13 +3432,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1585,
-      "hash": "53cc2d48"
-    },
-    {
-      "path": "src/lib/dashboard/query-timeout.ts",
-      "loc": 45,
-      "hash": "3ed290a2"
+      "loc": 1624,
+      "hash": "f16467cf"
     },
     {
       "path": "src/lib/dashboard/scale-ngang.ts",
@@ -3739,6 +3734,21 @@
       "path": "src/lib/prisma-serialized.ts",
       "loc": 35,
       "hash": "8b875750"
+    },
+    {
+      "path": "src/lib/query/caps.ts",
+      "loc": 55,
+      "hash": "a21f7f12"
+    },
+    {
+      "path": "src/lib/query/take-with-warn.ts",
+      "loc": 37,
+      "hash": "7e0d62d9"
+    },
+    {
+      "path": "src/lib/query/timeout.ts",
+      "loc": 53,
+      "hash": "08d5cbff"
     },
     {
       "path": "src/lib/rate-limit.ts",
@@ -13624,6 +13634,14 @@
       "typeOnly": true
     },
     {
+      "from": "src/lib/cockpit/aggregate-accounts.d.mts",
+      "fromType": "lib",
+      "to": "src/lib/cockpit/types.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
       "from": "src/lib/cockpit/fetch-data.ts",
       "fromType": "lib",
       "to": "src/lib/access.ts",
@@ -13654,13 +13672,6 @@
     {
       "from": "src/lib/cockpit/fetch-data.ts",
       "fromType": "lib",
-      "to": "src/lib/dashboard/query-timeout.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/cockpit/fetch-data.ts",
-      "fromType": "lib",
       "to": "src/lib/db.ts",
       "toType": "lib",
       "kind": "import"
@@ -13676,6 +13687,20 @@
       "from": "src/lib/cockpit/fetch-data.ts",
       "fromType": "lib",
       "to": "src/lib/permissions/server.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/cockpit/fetch-data.ts",
+      "fromType": "lib",
+      "to": "src/lib/query/take-with-warn.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/cockpit/fetch-data.ts",
+      "fromType": "lib",
+      "to": "src/lib/query/timeout.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -14260,13 +14285,6 @@
     {
       "from": "src/lib/dashboard/fetch-data.ts",
       "fromType": "lib",
-      "to": "src/lib/dashboard/query-timeout.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/dashboard/fetch-data.ts",
-      "fromType": "lib",
       "to": "src/lib/db.ts",
       "toType": "lib",
       "kind": "import"
@@ -14295,6 +14313,20 @@
     {
       "from": "src/lib/dashboard/fetch-data.ts",
       "fromType": "lib",
+      "to": "src/lib/query/take-with-warn.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/dashboard/fetch-data.ts",
+      "fromType": "lib",
+      "to": "src/lib/query/timeout.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/dashboard/fetch-data.ts",
+      "fromType": "lib",
       "to": "src/lib/view-mode.ts",
       "toType": "lib",
       "kind": "import"
@@ -14303,13 +14335,6 @@
       "from": "src/lib/dashboard/fetch-data.ts",
       "fromType": "lib",
       "to": "src/lib/workspace.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/dashboard/query-timeout.ts",
-      "fromType": "lib",
-      "to": "src/lib/db.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -14840,6 +14865,20 @@
     },
     {
       "from": "src/lib/permissions/server.ts",
+      "fromType": "lib",
+      "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/query/take-with-warn.ts",
+      "fromType": "lib",
+      "to": "src/lib/query/timeout.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/query/timeout.ts",
       "fromType": "lib",
       "to": "src/lib/db.ts",
       "toType": "lib",
@@ -22083,6 +22122,18 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/cockpit/aggregate-accounts.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/cockpit/aggregate-accounts.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/cockpit/aggregate-accounts.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/cockpit/aggregate-accounts.mjs",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/cockpit/fetch-data.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/cockpit/fetch-data.ts",
@@ -22368,12 +22419,6 @@
       "file": "src/lib/dashboard/fetch-data.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/dashboard/fetch-data.ts",
-      "nodeType": "lib"
-    },
-    {
-      "file": "src/lib/dashboard/query-timeout.ts",
-      "rule": "R4_LIB_FILE",
-      "node": "src/lib/dashboard/query-timeout.ts",
       "nodeType": "lib"
     },
     {
@@ -22854,6 +22899,24 @@
       "file": "src/lib/prisma-serialized.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/prisma-serialized.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/query/caps.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/query/caps.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/query/take-with-warn.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/query/take-with-warn.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/query/timeout.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/query/timeout.ts",
       "nodeType": "lib"
     },
     {
@@ -23367,11 +23430,11 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 518
+            "line": 438
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 1093
+            "line": 1132
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23435,11 +23498,11 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 170
+            "line": 181
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 209
+            "line": 225
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23452,11 +23515,11 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 119
+            "line": 130
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 152
+            "line": 168
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23469,11 +23532,11 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 96
+            "line": 107
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 131
+            "line": 147
           },
           {
             "file": "src/lib/permissions/server.ts",
@@ -23807,11 +23870,11 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 647
+            "line": 567
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 1566
+            "line": 1605
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25016,7 +25079,7 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 101
+            "line": 112
           },
           {
             "file": "src/lib/cockpit/unresolved-detail.ts",
@@ -25024,7 +25087,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 136
+            "line": 152
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25582,11 +25645,11 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 115
+            "line": 126
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 148
+            "line": 164
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -26886,9 +26949,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3279,
+    "edge": 3289,
     "gate": 362,
-    "total": 3641
+    "total": 3651
   },
   "playbookBasenameConflict": []
 }
