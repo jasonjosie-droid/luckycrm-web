@@ -233,6 +233,21 @@ truthy(
   '(D-owned-derived) can-clear return derive `!!owned` (chống Ⓜⓔ mutation luôn-TRUE)',
 );
 
+// (D-role-gate-literal) role gate PHẢI kiểm literal `CLEARING_ROLES.has(membership.role)`
+// TRONG NHÁNH GATE — CẤM literal `if (true) return true;` bypass (Ⓜⓕ mutation).
+// MASTER V6 giáng dòng :68 `if (CLEARING_ROLES.has(membership.role)) return true;` →
+// `if (true) return true;`; assertion cũ (D-role) chỉ soi Set khai báo, không soi
+// nhánh gate ⇒ mutation lọt (36/36 vẫn xanh, vi phạm D177/D281). Assertion này
+// neo TOKEN nhánh, không neo khai báo Set — đóng lỗ.
+//
+// Ranh giới: dùng `[\s\S]{0,80}` giữa `if(` và `return true` để cho phép format
+// khác nhau, nhưng CẤN thân điều kiện phải CHỨA `membership.role` — mutation
+// `if (true)` không có token này, ĐỎ ngay.
+truthy(
+  /if\s*\([\s\S]{0,80}?membership\.role[\s\S]{0,80}?\)\s*return\s+true\s*;/.test(canClrCode),
+  '(D-role-gate-literal) role gate `if (…membership.role…) return true;` (chống Ⓜⓕ mutation `if (true) return true;`)',
+);
+
 // ═══════════════════════════════════════════════════════════════════════
 // LỚP F · access.ts export ownCidWhere (F6 · D278 GUARD)
 // ═══════════════════════════════════════════════════════════════════════
