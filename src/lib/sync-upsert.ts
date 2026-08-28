@@ -11,8 +11,12 @@ import { SYSTEM_ROOT_SLUG } from './lpp-token';
 // là hàm THUẦN (.mjs+.d.mts) — quyết định LOCK/UNLOCK/null. writeCloseBookPeriodAction
 // là cửa I/O — pre-check + SQL. Tách file để test import trực tiếp helper thật
 // (bài học §CHOT-SO PHA 1 FIX-1), và để hook khác dùng lại được (RULE-3 · D209).
-import { decideCloseBookPeriodAction } from './close-book/period-decision.mjs';
-import { writeCloseBookPeriodAction } from './close-book/period-writer';
+import { decideCloseBookPeriodAction, decideCloseBookReopen } from './close-book/period-decision.mjs';
+import { writeCloseBookPeriodAction, logCloseBookUnlockDenied } from './close-book/period-writer';
+// §CHOT-SO-SERVER · D278 · D288 (2026-08-28) — cửa quyền gỡ khoá kỳ chốt sổ.
+// Predicate THUẦN (trả boolean); writer thật vẫn là writeCloseBookPeriodAction —
+// assertion [E] "ONE writer cho AccountStatementPeriod.closedAt" GIỮ.
+import { canClearCloseBookLock } from './close-book/can-clear-close-book-lock';
 // HF-SNAPSHOT-DEDUPE · D140 · D141 (18/08 · L77) — chống trùng ở cửa ghi
 // BillingSnapshot. Helper thuần `.mjs+.d.mts` (luật 8d), một nguồn cho writer
 // + guard + script dọn (RULE-3). computeNetCostNative thay chỗ tính `netCost`
@@ -218,6 +222,16 @@ export type EnvelopeItem = {
   closeBookSource?: 'manual' | 'auto' | null;
 };
 
+// §CHOT-SO-SERVER (2026-08-28 · D288 · F3 §6-CHAM). Record chở CỜ ĐỘC LẬP-ITEM.
+// Ext bấm "Mở lại" trên CID không có snapshot pending ⇒ items[] không carry
+// được — record ở đây chở tín hiệu DƯƠNG. Precedence: `'manual'|'auto'` KHÔNG
+// bao giờ đi qua records (items path đã lo), `'manual-reopen'` CHỈ đi qua đây.
+export type EnvelopeCloseBookRecord = {
+  cid: string;
+  source: 'manual' | 'auto' | 'manual-reopen' | null;
+  closedAt?: string | null; // audit only — writer server tự stamp thời điểm gỡ
+};
+
 export type Envelope = {
   envelopeVersion?: 1 | 2;
   deviceId?: string;
@@ -226,6 +240,9 @@ export type Envelope = {
   source?: string;
   gpmProfile?: (EnvelopeGpmProfileV1 & EnvelopeGpmProfileV2) | null;
   items?: EnvelopeItem[];
+  // §CHOT-SO-SERVER · D288 (2026-08-28). Ext bản cũ không gửi ⇒ undefined ⇒
+  // vòng records-loop 0 iteration (backward-compat cứng, không phá hành vi).
+  closeBookRecords?: EnvelopeCloseBookRecord[];
 };
 
 function num(v: unknown): number | null {
@@ -1357,6 +1374,86 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
       await prisma.syncLog.create({
         data: { deviceId, cid, source: item.source, status: 'ERROR', errorMessage: (err as Error).message },
       }).catch(() => {});
+    }
+  }
+
+  // §CHOT-SO-SERVER · D288 (2026-08-28) — RECORDS PATH (envelope.closeBookRecords[]).
+  //
+  // Chạy SAU vòng items — độc lập item, không phụ thuộc CID có snapshot pending
+  // hay không. Backward-compat cứng: envelope thiếu trường ⇒ `?? []` ⇒ vòng 0
+  // iteration, hành vi cũ không đổi.
+  //
+  // Precedence với items path (F3 · §6-CHAM): `manual`/`auto` KHÔNG bao giờ đi
+  // qua đây (items path đã lo); records CHỈ chở `manual-reopen`. Nếu ext bản
+  // sau vô ý gửi `manual` ở records ⇒ decideCloseBookReopen trả null, bỏ qua
+  // (không double-lock).
+  //
+  // D288 cửa quyền: canClearCloseBookLock TRUE ⇒ writeCloseBookPeriodAction
+  // (REUSE writer khối ② — assertion [E] ONE writer cho closedAt GIỮ) · FALSE
+  // ⇒ logCloseBookUnlockDenied (đếm, không im — ARCH §8.2).
+  for (const record of body.closeBookRecords ?? []) {
+    const rawCid = normalizeCid(record?.cid);
+    if (!rawCid) continue;
+    const reopenAction = decideCloseBookReopen({
+      source: record?.source,
+      opaque: opts.opaque,
+      workspaceId: opts.workspaceId,
+    });
+    if (reopenAction !== 'unlock-request') continue;
+    if (opts.workspaceId == null) continue; // narrowed for TS — decideCloseBookReopen đã trả null nếu null
+    // D288 GUARD vế 3 — opaque KHÔNG BAO GIỜ tới đây (decideCloseBookReopen
+    // đã trả null). Cửa quyền đọc userId từ token phía route đã resolve; nếu
+    // không có userId (opaque leak) ⇒ FALSE luôn (canClearCloseBookLock đọc
+    // membership sẽ trả false vì userId=undefined → skip).
+    if (opts.ownerUserId == null) {
+      // D288 · D278: cửa gỡ ĐÒI danh tính; opaque hoặc token thiếu ⇒ log denied.
+      try {
+        await logCloseBookUnlockDenied({
+          prisma,
+          cid: rawCid,
+          workspaceId: opts.workspaceId,
+          ownerUserId: null,
+        });
+      } catch { /* non-fatal */ }
+      continue;
+    }
+    let allowed = false;
+    try {
+      allowed = await canClearCloseBookLock({
+        prisma,
+        userId: opts.ownerUserId,
+        workspaceId: opts.workspaceId,
+        cid: rawCid,
+        employeeId: null, // sync-owner path — không thao employee context ở đây
+      });
+    } catch (err) {
+      errors.push(`close-book-reopen-check ${rawCid}: ${(err as Error).message}`);
+      continue;
+    }
+    if (!allowed) {
+      try {
+        await logCloseBookUnlockDenied({
+          prisma,
+          cid: rawCid,
+          workspaceId: opts.workspaceId,
+          ownerUserId: opts.ownerUserId ?? null,
+        });
+      } catch { /* non-fatal */ }
+      continue;
+    }
+    // TRUE ⇒ REUSE writer khối ② action 'unlock' — cùng pre-check existsLocked,
+    // cùng SET closedAt=NULL + closedByUserId=NULL, cùng syncLog audit.
+    try {
+      const res = await writeCloseBookPeriodAction({
+        prisma,
+        cid: rawCid,
+        workspaceId: opts.workspaceId,
+        action: 'unlock',
+        ownerUserId: opts.ownerUserId ?? null,
+      });
+      if (res.error) errors.push(res.error);
+    } catch (err) {
+      errors.push(`close-book-reopen-write ${rawCid}: ${(err as Error).message}`);
     }
   }
 

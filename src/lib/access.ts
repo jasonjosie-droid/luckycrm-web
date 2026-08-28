@@ -82,9 +82,29 @@ async function roleBasedFilter(session: Session): Promise<Prisma.GoogleAdsAccoun
   if (membership?.canViewTeam) return {};
 
   // (5) canViewTeam=false ⇒ own-CID (ownerUserId=self OR assignedEmployee=self).
-  const or: Prisma.GoogleAdsAccountWhereInput[] = [{ ownerUserId: session.sub }];
   const empId = await getActiveEmployeeId(session);
-  if (empId) or.push({ assignedEmployeeId: empId });
+  return ownCidWhere({ userId: session.sub, employeeId: empId });
+}
+
+// §CHOT-SO-SERVER (2026-08-28 · D278 GUARD) — predicate own-CID EXPORT MỘT LẦN.
+// Trước đây `roleBasedFilter` inline OR-clause ở nhánh (5); D278 mở cửa gỡ khoá
+// chốt sổ cho STAFF sở hữu CID, cửa đó CẤM viết ownership câu THỨ HAI (RULE-3).
+// Ai cần trả lời "user X có sở hữu CID này không" ⇒ compose filter này rồi
+// findFirst — KHÔNG chép hai dòng OR vào helper mới.
+//
+// Hình dạng: OR của các nhánh sở hữu.
+//   - ownerUserId = user            (P-R3 · sync-owner-first)
+//   - assignedEmployeeId = employee (K1 · assignment)
+// `employeeId` null ⇒ chỉ còn nhánh ownerUserId — vẫn hợp lệ.
+export function ownCidWhere({
+  userId,
+  employeeId,
+}: {
+  userId: number;
+  employeeId: number | null;
+}): Prisma.GoogleAdsAccountWhereInput {
+  const or: Prisma.GoogleAdsAccountWhereInput[] = [{ ownerUserId: userId }];
+  if (employeeId != null) or.push({ assignedEmployeeId: employeeId });
   return { OR: or };
 }
 

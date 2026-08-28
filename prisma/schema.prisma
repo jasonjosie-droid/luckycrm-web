@@ -697,6 +697,11 @@ model AccountStatementPeriod {
   cards        Json?
   // N3 · Non-null closedAt = period locked. rollup.ts + sync-upsert.ts MUST NOT overwrite.
   closedAt     DateTime?
+  // §CHOT-SO-SERVER (2026-08-28 · D277 · D278). Nhớ ai chốt kỳ này — nguồn quyền
+  // để cửa gỡ (canClearCloseBookLock) kiểm own-CID không phải suy từ payload.
+  // Nullable additive · single-write via COALESCE (first close wins) — cùng khuôn
+  // GoogleAdsAccount.closedByUserId:378. Opaque sync ⇒ NULL literal ::int, không stamp.
+  closedByUserId Int?
   lastSyncAt   DateTime  @default(now())
 
   @@unique([cid, year, month])

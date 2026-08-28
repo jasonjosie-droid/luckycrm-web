@@ -46,3 +46,33 @@ export function decideCloseBookPeriodAction({ closeBookSource, opaque, workspace
   if (closeBookSource === 'manual') return 'lock';
   return 'unlock';
 }
+
+/**
+ * §CHOT-SO-SERVER · D288 (2026-08-28) — RECORDS PATH (envelope.closeBookRecords[]).
+ *
+ * Precedence với items path (F3 · §6-CHAM): ext CẤM set `item.closeBookSource
+ * = 'manual-reopen'`. `manual-reopen` CHỈ đến qua envelope.closeBookRecords[]
+ * ĐỘC LẬP-ITEM (CID không có snapshot pending vẫn chở được cờ). Hai writer
+ * TÁCH THẬT — hàm này gate riêng cho records path.
+ *
+ * D288 GUARD vế 1: absence ⇒ null (reinstall/mất data KHÔNG gỡ khoá).
+ * D288 GUARD vế 3: opaque ⇒ null (không có ws, không có identity).
+ * D277: "manual" trên records path KHÔNG khoá lại (khoá là chuyện items path
+ * đã lo — records path chỉ mang UNLOCK-REQUEST). Nếu record source='manual'
+ * đi lạc vào đây ⇒ null (bỏ qua, không double-lock).
+ *
+ *   'unlock-request' — record.source === 'manual-reopen' AND workspaceId + non-opaque.
+ *                      Người gọi CÒN phải qua canClearCloseBookLock trước khi
+ *                      thi hành — quyết định của hàm thuần này KHÔNG bao gồm
+ *                      quyền, chỉ nói "đây là ý định hợp lệ trên đường này".
+ *   null             — mọi cái khác (opaque · null ws · source ≠ manual-reopen).
+ *
+ * @param {{source?: string | null | undefined, opaque?: boolean, workspaceId?: number | null | undefined}} input
+ * @returns {'unlock-request' | null}
+ */
+export function decideCloseBookReopen({ source, opaque, workspaceId }) {
+  if (opaque === true) return null;
+  if (workspaceId == null) return null;
+  if (source === 'manual-reopen') return 'unlock-request';
+  return null;
+}

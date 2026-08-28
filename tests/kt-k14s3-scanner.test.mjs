@@ -529,7 +529,13 @@ assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1
 // `cockpit/aggregate-accounts.mjs/.d.mts` KHÔNG cộng vào libs (scanner đếm
 // `.ts` khác `.mjs`, cùng luật với close-book-decision/formulas/budget-terms).
 // apiRoutes/pages/models/navItems giữ.
-const OLD_9_LKCRM = { pages: 75, apiRoutes: 202, models: 94, libs: 200, navItems: 45 };
+// §CHOT-SO-SERVER (D278 · 28/08): libs 200→201 vì thêm nhà mới
+// `src/lib/close-book/can-clear-close-book-lock.ts` — predicate thuần
+// server-side cửa gỡ khoá kỳ (REUSE `ownCidWhere` export từ access.ts,
+// KHÔNG chép — D278 GUARD "CẤM predicate thứ hai"). Test file
+// `kt-chot-so-server.test.mjs` ở `tests/**` KHÔNG cộng libs (scanner
+// đếm `src/lib/**`). apiRoutes/pages/models/navItems giữ.
+const OLD_9_LKCRM = { pages: 75, apiRoutes: 202, models: 94, libs: 201, navItems: 45 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -583,8 +589,13 @@ function runMutS3(patchFn, label) {
   // (nhà chuông đọc SyncLog · V5 · lib mới cạnh miền).
   // §CHOT-SO PHA 2 (D271·D273 · 26/08) +2: src/lib/close-book/period-writer.ts
   //   |db|AccountStatementPeriod (LOCK/UNLOCK kỳ) + |db|SyncLog (audit tag).
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 302,
-    `[MUT⑳] shift phải bằng ĐÚNG 302 db edges (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 · §HF-GRANT-MODEL +2 · HF-BONUS-SURFACE -1 · §HF-SYNC-SILENT +1 · §CHOT-SO PHA 2 +2). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  // §CHOT-SO-SERVER (D278 · 28/08) +2: src/lib/close-book/can-clear-close-book-lock.ts
+  //   |db|Membership (role gate FOUNDER/LEADER) + |db|GoogleAdsAccount (own-CID
+  //   scope via ownCidWhere REUSE). logCloseBookUnlockDenied.syncLog dedupe với
+  //   period-writer edge SẴN ⇒ 0 bump SyncLog. sync-upsert.ts records loop chỉ
+  //   gọi helper ⇒ 0 bump sync-upsert-side.
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 304,
+    `[MUT⑳] shift phải bằng ĐÚNG 304 db edges (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 · §HF-GRANT-MODEL +2 · HF-BONUS-SURFACE -1 · §HF-SYNC-SILENT +1 · §CHOT-SO PHA 2 +2 · §CHOT-SO-SERVER +2). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

@@ -20,7 +20,16 @@ export type CloseBookPeriodWriterArgs = {
   cid: string;
   workspaceId: number;
   action: Exclude<CloseBookPeriodAction, null>;
-  /** ownerUserId từ opts.ownerUserId; chỉ để đính vào syncLog.deviceId (audit). */
+  /**
+   * ownerUserId từ opts.ownerUserId (resolveLppToken.userId cho authenticated).
+   * — 'lock' path: stamp vào cột `closedByUserId` (§CHOT-SO-SERVER · D277 · COALESCE
+   *   first-close-wins theo tiền lệ sync-upsert.ts:1021-1028). Opaque không đi vào
+   *   nhánh này (decideCloseBookPeriodAction trả null cho opaque). null literal
+   *   cast ::int cho khớp cột INTEGER.
+   * — 'unlock' path: KHÔNG đọc — SET NULL luôn cả `closedByUserId` (mất khoá =
+   *   mất record ai chốt; ghi lại phải qua 'lock' round mới).
+   * — Cũng đính vào syncLog.deviceId (audit).
+   */
   ownerUserId?: number | null;
 };
 
@@ -56,9 +65,13 @@ export async function writeCloseBookPeriodAction({
 
   if (action === 'lock') {
     try {
+      // §CHOT-SO-SERVER · D277 (2026-08-28) — cột `closedByUserId` mới, cùng
+      // COALESCE first-close-wins theo tiền lệ sync-upsert.ts:1021-1028.
+      // ownerUserId undefined ⇒ null literal, cast ::int cho khớp cột INTEGER.
       const affected = await prisma.$executeRaw`
         UPDATE "AccountStatementPeriod"
-        SET "closedAt" = COALESCE("closedAt", NOW())
+        SET "closedAt"       = COALESCE("closedAt", NOW()),
+            "closedByUserId" = COALESCE("closedByUserId", ${ownerUserId ?? null}::int)
         WHERE "cid" = ${cid} AND "workspaceId" = ${workspaceId}
       `;
       await prisma.syncLog.create({
@@ -91,9 +104,12 @@ export async function writeCloseBookPeriodAction({
     return { applied: false, affected: 0, error: null };
   }
   try {
+    // §CHOT-SO-SERVER · D277 (2026-08-28) — SET NULL cả `closedByUserId` cùng
+    // `closedAt`. Mất khoá = mất record ai chốt; ghi lại chỉ qua 'lock' round mới.
     const affected = await prisma.$executeRaw`
       UPDATE "AccountStatementPeriod"
-      SET "closedAt" = NULL
+      SET "closedAt"       = NULL,
+          "closedByUserId" = NULL
       WHERE "cid" = ${cid} AND "workspaceId" = ${workspaceId} AND "closedAt" IS NOT NULL
     `;
     await prisma.syncLog.create({
@@ -111,4 +127,36 @@ export async function writeCloseBookPeriodAction({
   } catch (err) {
     return { applied: false, affected: 0, error: `period-unlock-failed:${cid}:${String((err as Error).message).slice(0, 80)}` };
   }
+}
+
+// §CHOT-SO-SERVER · D288 GUARD (2026-08-28) — records path unlock DENIED audit.
+// Khi decideCloseBookReopen ⇒ 'unlock-request' NHƯNG canClearCloseBookLock ⇒
+// FALSE, cửa BỎ QUA request và log RIÊNG — đếm, không im (ARCH §8.2 · "cửa dữ
+// liệu phải có người ghi", vế phủ định cũng ghi).
+//
+// KHÔNG chạm `AccountStatementPeriod.closedAt` — assertion [E] "ONE writer"
+// GIỮ. Chỉ ghi syncLog. syncLog failure là non-fatal (catch → nuốt) — mất log
+// ≠ vỡ hành vi.
+export async function logCloseBookUnlockDenied({
+  prisma,
+  cid,
+  workspaceId,
+  ownerUserId,
+}: {
+  prisma: PrismaLike;
+  cid: string;
+  workspaceId: number;
+  ownerUserId?: number | null;
+}): Promise<void> {
+  const deviceId = `lpp:${workspaceId}:${ownerUserId ?? 'null'}`;
+  await prisma.syncLog.create({
+    data: {
+      cid,
+      deviceId,
+      source: 'lpp-close-book-period-unlock-denied',
+      status: 'success', // request nhận + xử lý xong; "denied" là kết quả xử lý, không phải lỗi
+      recordsReceived: 1,
+      errorMessage: null,
+    },
+  }).catch(() => {});
 }
