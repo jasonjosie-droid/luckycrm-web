@@ -76,3 +76,36 @@ export function decideCloseBookReopen({ source, opaque, workspaceId }) {
   if (source === 'manual-reopen') return 'unlock-request';
   return null;
 }
+
+/**
+ * §CHOT-SO-SERVER · FIX-C rev3 (2026-08-28) — RECORDS PATH VẾ LOCK ĐỐI XỨNG.
+ *
+ * BUG PHA B (Jason KIEM_TAY QUICK PATH phát hiện 28/08): records path chỉ
+ * handle unlock, không handle lock. Chốt sổ tay CHỈ xuyên xuống server khi
+ * CID có snapshot pending trong items path — panel Chốt sổ + không quét lại
+ * = miss hoàn toàn.
+ *
+ * FIX: thêm hàm riêng (tách khỏi `decideCloseBookReopen` để phân biệt semantic).
+ *
+ * Precedence F3 giữ nguyên: items path lo 'manual' KHI CÓ snapshot; records
+ * path lo 'manual' KHI KHÔNG CÓ snapshot. Cùng CID/cùng flush thì writer 'lock'
+ * idempotent qua COALESCE first-lock-wins (writeCloseBookPeriodAction khối ②).
+ *
+ * KHÔNG cần cửa quyền (canClear) cho lock: ai có ext + LppToken authenticated
+ * đều chốt được CID mình đang xem; ext KHÔNG hiển thị CID người khác nên không
+ * có đường lock CID người khác. D277 GUARD opaque đã chặn ở opaque check.
+ *
+ *   'lock-request' — record.source === 'manual' AND workspaceId + non-opaque.
+ *                    Người gọi thi hành writer action='lock' NGAY (không gate).
+ *   null           — mọi cái khác (opaque · null ws · source ≠ manual).
+ *                    'manual-reopen' RƠI vào đây ⇒ decideCloseBookReopen xử.
+ *
+ * @param {{source?: string | null | undefined, opaque?: boolean, workspaceId?: number | null | undefined}} input
+ * @returns {'lock-request' | null}
+ */
+export function decideCloseBookLockRecord({ source, opaque, workspaceId }) {
+  if (opaque === true) return null;
+  if (workspaceId == null) return null;
+  if (source === 'manual') return 'lock-request';
+  return null;
+}

@@ -11,7 +11,7 @@ import { SYSTEM_ROOT_SLUG } from './lpp-token';
 // là hàm THUẦN (.mjs+.d.mts) — quyết định LOCK/UNLOCK/null. writeCloseBookPeriodAction
 // là cửa I/O — pre-check + SQL. Tách file để test import trực tiếp helper thật
 // (bài học §CHOT-SO PHA 1 FIX-1), và để hook khác dùng lại được (RULE-3 · D209).
-import { decideCloseBookPeriodAction, decideCloseBookReopen } from './close-book/period-decision.mjs';
+import { decideCloseBookPeriodAction, decideCloseBookReopen, decideCloseBookLockRecord } from './close-book/period-decision.mjs';
 import { writeCloseBookPeriodAction, logCloseBookUnlockDenied } from './close-book/period-writer';
 // §CHOT-SO-SERVER · D278 · D288 (2026-08-28) — cửa quyền gỡ khoá kỳ chốt sổ.
 // Predicate THUẦN (trả boolean); writer thật vẫn là writeCloseBookPeriodAction —
@@ -1394,6 +1394,36 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
   for (const record of body.closeBookRecords ?? []) {
     const rawCid = normalizeCid(record?.cid);
     if (!rawCid) continue;
+    // §CHOT-SO-SERVER · FIX-C rev3 (2026-08-28) — records path VẾ LOCK ĐỐI XỨNG.
+    // Bug PHA B (Jason KIEM_TAY QUICK PATH 28/08): panel Chốt sổ bấm CID KHÔNG
+    // có snapshot pending trong `allItems` ⇒ items[].closeBookSource='manual'
+    // không tới server; records path CHỈ handle unlock ⇒ lock miss hoàn toàn.
+    // Nhánh này thi hành lock KHI records[].source='manual' — cùng writer khối
+    // ②, cùng COALESCE first-lock-wins nên idempotent với items path (nếu CID
+    // có snapshot pending thì cả hai bắn cùng lệnh 'lock' → COALESCE giữ mốc
+    // lần đầu). KHÔNG cần gate quyền: ext chỉ hiển thị CID của LppToken owner,
+    // không có đường lock CID người khác. D277 GUARD opaque + workspaceId đã
+    // chặn ở decideCloseBookLockRecord (opaque=true ⇒ null · ws=null ⇒ null).
+    const lockAction = decideCloseBookLockRecord({
+      source: record?.source,
+      opaque: opts.opaque,
+      workspaceId: opts.workspaceId,
+    });
+    if (lockAction === 'lock-request' && opts.workspaceId != null) {
+      try {
+        const res = await writeCloseBookPeriodAction({
+          prisma,
+          cid: rawCid,
+          workspaceId: opts.workspaceId,
+          action: 'lock',
+          ownerUserId: opts.ownerUserId ?? null,
+        });
+        if (res.error) errors.push(res.error);
+      } catch (err) {
+        errors.push(`close-book-lock-record ${rawCid}: ${(err as Error).message}`);
+      }
+      continue;
+    }
     const reopenAction = decideCloseBookReopen({
       source: record?.source,
       opaque: opts.opaque,

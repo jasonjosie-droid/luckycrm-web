@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-28T21:04:06+07:00",
-  "gitSha": "dde87f6",
+  "generatedAt": "2026-08-28T21:46:33+07:00",
+  "gitSha": "0af8db7",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
@@ -3802,8 +3802,8 @@
     },
     {
       "path": "src/lib/sync-upsert.ts",
-      "loc": 1504,
-      "hash": "8f6103fc"
+      "loc": 1534,
+      "hash": "91a6882d"
     },
     {
       "path": "src/lib/team/leaderboard.ts",

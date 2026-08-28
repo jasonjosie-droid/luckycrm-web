@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { decideCloseBookReopen } from '../src/lib/close-book/period-decision.mjs';
+import { decideCloseBookReopen, decideCloseBookLockRecord } from '../src/lib/close-book/period-decision.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -109,6 +109,52 @@ eq(
 );
 
 // ═══════════════════════════════════════════════════════════════════════
+// LỚP A4 · FIX-C rev3 · decideCloseBookLockRecord (records path VẾ LOCK)
+// ═══════════════════════════════════════════════════════════════════════
+console.log('\n[A4-lock-record] decideCloseBookLockRecord (pure) · FIX-C rev3 · D277 records path lock');
+
+// (A4-1) source='manual' + ws + non-opaque ⇒ 'lock-request'
+eq(
+  decideCloseBookLockRecord({ source: 'manual', opaque: false, workspaceId: 1 }),
+  'lock-request',
+  '(A4-1) manual + ws + non-opaque ⇒ lock-request (bug PHA B fix: panel Chốt sổ CID không snapshot pending vẫn tới server)',
+);
+eq(
+  decideCloseBookLockRecord({ source: 'manual', opaque: false, workspaceId: 42 }),
+  'lock-request',
+  '(A4-1b) manual với workspaceId khác vẫn lock-request',
+);
+
+// (A4-2) 'manual-reopen' KHÔNG rơi vào nhánh lock (mutually exclusive với decideCloseBookReopen)
+eq(
+  decideCloseBookLockRecord({ source: 'manual-reopen', opaque: false, workspaceId: 1 }),
+  null,
+  '(A4-2) manual-reopen ⇒ null (mutually exclusive · decideCloseBookReopen handle)',
+);
+
+// (A4-3) opaque/absence/auto ⇒ null (D288 vế 3 kế thừa)
+eq(
+  decideCloseBookLockRecord({ source: 'manual', opaque: true, workspaceId: 1 }),
+  null,
+  '(A4-3-opaque) opaque=true thắng manual (D288 vế 3)',
+);
+eq(
+  decideCloseBookLockRecord({ source: 'manual', opaque: false, workspaceId: null }),
+  null,
+  '(A4-3-ws) workspaceId=null ⇒ null',
+);
+eq(
+  decideCloseBookLockRecord({ source: null, opaque: false, workspaceId: 1 }),
+  null,
+  '(A4-3-null) source null ⇒ null (records[] không nên rơi vào đây)',
+);
+eq(
+  decideCloseBookLockRecord({ source: 'auto', opaque: false, workspaceId: 1 }),
+  null,
+  '(A4-3-auto) source auto trên records ⇒ null (auto không cần lock server-side)',
+);
+
+// ═══════════════════════════════════════════════════════════════════════
 // LỚP B · NGUỒN THẬT — grep sync-upsert + period-writer + can-clear + access
 // ═══════════════════════════════════════════════════════════════════════
 console.log('\n[B] source-truth grep · period-writer + sync-upsert + can-clear + access');
@@ -188,6 +234,31 @@ truthy(
   /writeCloseBookPeriodAction\s*\(\s*\{[\s\S]{0,200}?action:\s*['"]unlock['"]/.test(upsertCode),
   '(B-writer-reuse) records path REUSE writer khối ② action="unlock" (assertion [E] ONE writer GIỮ)',
 );
+
+// (B-lock-record-writer-called) FIX-C rev3: records path có nhánh 'lock-request'
+// gọi writer action='lock'. Chống Ⓜⓗ mutation bỏ nhánh.
+truthy(
+  /decideCloseBookLockRecord\s*\(/.test(upsertCode),
+  '(B-lock-record-decide) sync-upsert gọi decideCloseBookLockRecord (FIX-C rev3 · vế lock đối xứng)',
+);
+truthy(
+  /lockAction\s*===\s*['"]lock-request['"]/.test(upsertCode),
+  '(B-lock-record-branch) sync-upsert có nhánh `lockAction === "lock-request"`',
+);
+truthy(
+  /writeCloseBookPeriodAction\s*\(\s*\{[\s\S]{0,200}?action:\s*['"]lock['"]/.test(upsertCode),
+  '(B-lock-record-writer-called) records path lock nhánh gọi writer action="lock" (assertion [E] REUSE, không viết writer thứ 2)',
+);
+// Precedence: lock branch đứng TRƯỚC reopen branch (else records manual sẽ bị
+// reopen check trước ⇒ null, không tới lock — thứ tự quan trọng).
+{
+  const lockIdx = upsertCode.search(/lockAction\s*===\s*['"]lock-request['"]/);
+  const reopenIdx = upsertCode.search(/reopenAction\s*!==\s*['"]unlock-request['"]/);
+  truthy(
+    lockIdx >= 0 && reopenIdx >= 0 && lockIdx < reopenIdx,
+    '(B-lock-record-order) lock nhánh đứng TRƯỚC reopen check (records[].source=manual xử ở lock trước khi tới reopen)',
+  );
+}
 
 // ═══════════════════════════════════════════════════════════════════════
 // LỚP D · can-clear-close-book-lock · D278 GUARD
