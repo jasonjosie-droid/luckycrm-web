@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-28T20:37:20+07:00",
-  "gitSha": "872d5ac",
+  "generatedAt": "2026-08-28T21:04:06+07:00",
+  "gitSha": "dde87f6",
   "counts": {
     "pages": 75,
     "apiRoutes": 202,
@@ -4079,8 +4079,8 @@
     },
     {
       "path": "src/background/service-worker.js",
-      "loc": 1099,
-      "hash": "9151771c"
+      "loc": 1113,
+      "hash": "6b01e3b6"
     },
     {
       "path": "src/background/tab-registry.js",
@@ -4154,8 +4154,8 @@
     },
     {
       "path": "src/lib/account-store.js",
-      "loc": 204,
-      "hash": "3d788aaf"
+      "loc": 275,
+      "hash": "bf8ba1f2"
     },
     {
       "path": "src/lib/adapters-tier3.js",
@@ -4189,8 +4189,8 @@
     },
     {
       "path": "src/lib/close-book-decision.js",
-      "loc": 50,
-      "hash": "11983ec4"
+      "loc": 59,
+      "hash": "b056e93d"
     },
     {
       "path": "src/lib/command-stream.js",
@@ -4374,8 +4374,8 @@
     },
     {
       "path": "src/lib/sync-client.js",
-      "loc": 578,
-      "hash": "06d05ae7"
+      "loc": 628,
+      "hash": "23e2a0b2"
     },
     {
       "path": "src/lib/tier2-mode.js",
