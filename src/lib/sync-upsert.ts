@@ -12,7 +12,7 @@ import { SYSTEM_ROOT_SLUG } from './lpp-token';
 // là cửa I/O — pre-check + SQL. Tách file để test import trực tiếp helper thật
 // (bài học §CHOT-SO PHA 1 FIX-1), và để hook khác dùng lại được (RULE-3 · D209).
 import { decideCloseBookPeriodAction, decideCloseBookReopen, decideCloseBookLockRecord } from './close-book/period-decision.mjs';
-import { writeCloseBookPeriodAction, logCloseBookUnlockDenied } from './close-book/period-writer';
+import { writeCloseBookPeriodAction, logCloseBookUnlockDenied, logCloseBookLockDenied } from './close-book/period-writer';
 // §CHOT-SO-SERVER · D278 · D288 (2026-08-28) — cửa quyền gỡ khoá kỳ chốt sổ.
 // Predicate THUẦN (trả boolean); writer thật vẫn là writeCloseBookPeriodAction —
 // assertion [E] "ONE writer cho AccountStatementPeriod.closedAt" GIỮ.
@@ -1394,27 +1394,75 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
   for (const record of body.closeBookRecords ?? []) {
     const rawCid = normalizeCid(record?.cid);
     if (!rawCid) continue;
+    // §CHOT-SO-SERVER · FIX-D rev4 (2026-08-28 · D289) — WORKSPACE LOOKUP.
+    // Bug FIX-C rev3 (Jason KIEM_TAY QUICK PATH lần 2 phát hiện): writer 'lock'
+    // bắn 58 lần nhưng bảng periods vẫn 0 rows `closedAt IS NOT NULL`. Diagnostic
+    // SyncLog: deviceId `lpp:3:1` → writer chạy với ws=3, nhưng period CID Jason
+    // bấm ở ws=1 (sync từ 26/08). `UPDATE ... WHERE cid=X AND workspaceId=3`
+    // → 0 rows affected (period ở ws=1). `opts.workspaceId` từ ext-token KHÔNG
+    // NHẤT THIẾT bằng workspaceId period thật; schema `@@unique([cid, year,
+    // month])` cấm 2 period cho cùng (cid, tháng) khác ws — 1 CID có DUY NHẤT
+    // 1 period per tháng, workspaceId của period là ws sở hữu GỐC (ws đầu sync).
+    //
+    // D289 vế 1: lookup từ period thật, không dùng opts.workspaceId. Nếu KHÔNG
+    // có period nào cho CID ⇒ skip record (D289 GUARD: KHÔNG INSERT period mới
+    // trong records loop).
+    const existingPeriod = await prisma.accountStatementPeriod.findFirst({
+      where: { cid: rawCid },
+      select: { workspaceId: true },
+    });
+    if (!existingPeriod) continue;
+    const targetWorkspaceId = existingPeriod.workspaceId;
+
     // §CHOT-SO-SERVER · FIX-C rev3 (2026-08-28) — records path VẾ LOCK ĐỐI XỨNG.
-    // Bug PHA B (Jason KIEM_TAY QUICK PATH 28/08): panel Chốt sổ bấm CID KHÔNG
-    // có snapshot pending trong `allItems` ⇒ items[].closeBookSource='manual'
-    // không tới server; records path CHỈ handle unlock ⇒ lock miss hoàn toàn.
-    // Nhánh này thi hành lock KHI records[].source='manual' — cùng writer khối
-    // ②, cùng COALESCE first-lock-wins nên idempotent với items path (nếu CID
-    // có snapshot pending thì cả hai bắn cùng lệnh 'lock' → COALESCE giữ mốc
-    // lần đầu). KHÔNG cần gate quyền: ext chỉ hiển thị CID của LppToken owner,
-    // không có đường lock CID người khác. D277 GUARD opaque + workspaceId đã
-    // chặn ở decideCloseBookLockRecord (opaque=true ⇒ null · ws=null ⇒ null).
+    // Bug PHA B: panel Chốt sổ bấm CID KHÔNG có snapshot pending ⇒ items path
+    // miss. Records path xử `manual` bắn writer 'lock' — cùng writer khối ②,
+    // COALESCE first-lock-wins idempotent với items path.
+    //
+    // D289 vế 2 (FIX-D): gate `canClearCloseBookLock` ĐỐI XỨNG cho lock (rev3
+    // không gate — chấp nhận trên giả định "ext chỉ hiển thị CID token owner",
+    // nhưng bug ws mismatch chứng minh giả định đó không đủ + tương lai STAFF/
+    // LEADER cần scope). Gate dùng `targetWorkspaceId` (từ period), không dùng
+    // `opts.workspaceId`.
     const lockAction = decideCloseBookLockRecord({
       source: record?.source,
       opaque: opts.opaque,
       workspaceId: opts.workspaceId,
     });
-    if (lockAction === 'lock-request' && opts.workspaceId != null) {
+    if (lockAction === 'lock-request') {
+      if (opts.ownerUserId == null) {
+        // opaque narrowed (decideCloseBookLockRecord đã trả null) — belt-and-suspenders.
+        continue;
+      }
+      let allowedLock = false;
+      try {
+        allowedLock = await canClearCloseBookLock({
+          prisma,
+          userId: opts.ownerUserId,
+          workspaceId: targetWorkspaceId, // D289 · dùng ws của period, KHÔNG ws ext-token
+          cid: rawCid,
+          employeeId: null,
+        });
+      } catch (err) {
+        errors.push(`close-book-lock-check ${rawCid}: ${(err as Error).message}`);
+        continue;
+      }
+      if (!allowedLock) {
+        try {
+          await logCloseBookLockDenied({
+            prisma,
+            cid: rawCid,
+            workspaceId: targetWorkspaceId,
+            ownerUserId: opts.ownerUserId ?? null,
+          });
+        } catch { /* non-fatal */ }
+        continue;
+      }
       try {
         const res = await writeCloseBookPeriodAction({
           prisma,
           cid: rawCid,
-          workspaceId: opts.workspaceId,
+          workspaceId: targetWorkspaceId, // D289
           action: 'lock',
           ownerUserId: opts.ownerUserId ?? null,
         });
@@ -1430,18 +1478,15 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
       workspaceId: opts.workspaceId,
     });
     if (reopenAction !== 'unlock-request') continue;
-    if (opts.workspaceId == null) continue; // narrowed for TS — decideCloseBookReopen đã trả null nếu null
-    // D288 GUARD vế 3 — opaque KHÔNG BAO GIỜ tới đây (decideCloseBookReopen
-    // đã trả null). Cửa quyền đọc userId từ token phía route đã resolve; nếu
-    // không có userId (opaque leak) ⇒ FALSE luôn (canClearCloseBookLock đọc
-    // membership sẽ trả false vì userId=undefined → skip).
+    // D289: dùng targetWorkspaceId thay opts.workspaceId cho unlock nhánh cũ.
+    // D288 GUARD vế 3 — opaque KHÔNG BAO GIỜ tới đây. Cửa quyền đọc userId
+    // từ token phía route đã resolve.
     if (opts.ownerUserId == null) {
-      // D288 · D278: cửa gỡ ĐÒI danh tính; opaque hoặc token thiếu ⇒ log denied.
       try {
         await logCloseBookUnlockDenied({
           prisma,
           cid: rawCid,
-          workspaceId: opts.workspaceId,
+          workspaceId: targetWorkspaceId, // D289
           ownerUserId: null,
         });
       } catch { /* non-fatal */ }
@@ -1452,9 +1497,9 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
       allowed = await canClearCloseBookLock({
         prisma,
         userId: opts.ownerUserId,
-        workspaceId: opts.workspaceId,
+        workspaceId: targetWorkspaceId, // D289
         cid: rawCid,
-        employeeId: null, // sync-owner path — không thao employee context ở đây
+        employeeId: null,
       });
     } catch (err) {
       errors.push(`close-book-reopen-check ${rawCid}: ${(err as Error).message}`);
@@ -1465,7 +1510,7 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
         await logCloseBookUnlockDenied({
           prisma,
           cid: rawCid,
-          workspaceId: opts.workspaceId,
+          workspaceId: targetWorkspaceId, // D289
           ownerUserId: opts.ownerUserId ?? null,
         });
       } catch { /* non-fatal */ }
@@ -1477,7 +1522,7 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
       const res = await writeCloseBookPeriodAction({
         prisma,
         cid: rawCid,
-        workspaceId: opts.workspaceId,
+        workspaceId: targetWorkspaceId, // D289
         action: 'unlock',
         ownerUserId: opts.ownerUserId ?? null,
       });

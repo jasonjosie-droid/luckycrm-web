@@ -235,6 +235,88 @@ truthy(
   '(B-writer-reuse) records path REUSE writer khối ② action="unlock" (assertion [E] ONE writer GIỮ)',
 );
 
+// (B-lock-workspace-lookup) FIX-D rev4 · D289 vế 1: records loop TRƯỚC gate/writer
+// phải lookup `prisma.accountStatementPeriod.findFirst({where:{cid: rawCid}})` để
+// lấy workspaceId thật của period. Bug FIX-C rev3: dùng opts.workspaceId (ws ext
+// token) mismatched với ws period ⇒ writer 'lock' chạy 58 lần với ws sai ⇒ 0 rows
+// affected. Assertion neo token `findFirst` cạnh `cid: rawCid` trong records loop.
+truthy(
+  /prisma\.accountStatementPeriod\.findFirst\s*\(\s*\{\s*where:\s*\{\s*cid:\s*rawCid[\s\S]{0,120}?workspaceId:\s*true/.test(upsertCode),
+  '(B-lock-workspace-lookup) records loop lookup existingPeriod.workspaceId từ AccountStatementPeriod TRƯỚC gate/writer (D289 vế 1)',
+);
+// D289 GUARD: existingPeriod NULL ⇒ continue (không INSERT period mới trong records).
+truthy(
+  /if\s*\(\s*!existingPeriod\s*\)\s*continue\s*;/.test(upsertCode),
+  '(B-lock-no-period-skip) records loop `if (!existingPeriod) continue` (D289 GUARD: KHÔNG INSERT period mới)',
+);
+// targetWorkspaceId khai biến — không dùng lại opts.workspaceId trong writer/gate.
+truthy(
+  /const\s+targetWorkspaceId\s*=\s*existingPeriod\.workspaceId\s*;/.test(upsertCode),
+  '(B-lock-target-ws-decl) `const targetWorkspaceId = existingPeriod.workspaceId` — biến trung gian rõ ràng',
+);
+
+// (B-lock-canClear-gate) FIX-D rev4 · D289 vế 2: nhánh 'lock-request' PHẢI có
+// canClearCloseBookLock (đối xứng với unlock). Rev3 KHÔNG gate ⇒ bug ws mismatch
+// leo quyền chéo tenant tiềm năng. Đếm số lần canClearCloseBookLock xuất hiện
+// trong upsertCode: PHẢI ≥2 (1 cho lock branch + 1 cho unlock branch).
+{
+  const canClearCalls = (upsertCode.match(/canClearCloseBookLock\s*\(/g) || []).length;
+  truthy(
+    canClearCalls >= 2,
+    `(B-lock-canClear-gate) canClearCloseBookLock gọi ≥2 lần (lock + unlock đối xứng); got ${canClearCalls}`,
+  );
+}
+// logCloseBookLockDenied phải xuất hiện (đối xứng logCloseBookUnlockDenied).
+truthy(
+  /logCloseBookLockDenied\s*\(/.test(upsertCode),
+  '(B-lock-denied-log) sync-upsert gọi logCloseBookLockDenied cho FALSE path (đối xứng unlock-denied)',
+);
+
+// (B-lock-uses-target-ws) FIX-D rev4 Ⓜⓘ core: writer 'lock' PHẢI nhận targetWorkspaceId,
+// KHÔNG opts.workspaceId. Neo cụ thể call site writer với action='lock'.
+truthy(
+  /writeCloseBookPeriodAction\s*\(\s*\{[\s\S]{0,300}?workspaceId:\s*targetWorkspaceId[\s\S]{0,200}?action:\s*['"]lock['"]/.test(upsertCode),
+  '(B-lock-uses-target-ws) writer action="lock" nhận `workspaceId: targetWorkspaceId` (chống Ⓜⓘ mutation về opts.workspaceId)',
+);
+// Đối xứng: writer 'unlock' cũng dùng targetWorkspaceId (D289 áp cho cả hai nhánh).
+truthy(
+  /writeCloseBookPeriodAction\s*\(\s*\{[\s\S]{0,300}?workspaceId:\s*targetWorkspaceId[\s\S]{0,200}?action:\s*['"]unlock['"]/.test(upsertCode),
+  '(B-unlock-uses-target-ws) writer action="unlock" cũng nhận `workspaceId: targetWorkspaceId` (D289 đối xứng)',
+);
+// Belt-and-suspenders D289 GUARD: trong RECORDS LOOP BODY, KHÔNG có
+// `writeCloseBookPeriodAction({..., workspaceId: opts.workspaceId, ...})` —
+// cấm quay lại bug FIX-C. (Items path :1076 GIỮ opts.workspaceId hợp lệ vì
+// item ws khớp token ws; records path bug là vì record không mang ws.)
+// Trích thân for-loop `for (const record of body.closeBookRecords ...)` bằng
+// balanced-brace, chỉ kiểm phạm vi đó.
+{
+  const loopStart = upsertCode.search(/for\s*\(\s*const\s+record\s+of\s+body\.closeBookRecords/);
+  truthy(loopStart >= 0, '(B-no-opts-ws-anchor) tìm thấy records loop trong upsertCode');
+  // Bỏ tới `{` mở body của for-loop, rồi balanced-brace.
+  let i = loopStart;
+  while (i < upsertCode.length && upsertCode[i] !== '{') i++;
+  let depth = 0;
+  const bodyStart = i;
+  for (; i < upsertCode.length; i++) {
+    if (upsertCode[i] === '{') depth++;
+    else if (upsertCode[i] === '}') { depth--; if (depth === 0) break; }
+  }
+  const loopBody = upsertCode.slice(bodyStart, i + 1);
+  falsy(
+    /writeCloseBookPeriodAction\s*\(\s*\{[\s\S]{0,300}?workspaceId:\s*opts\.workspaceId/.test(loopBody),
+    '(B-no-opts-ws) records loop body 0 lời gọi writer dùng `opts.workspaceId` (D289 GUARD chống quay lại bug FIX-C)',
+  );
+}
+// period-writer.ts export logCloseBookLockDenied — source truth cho helper mới.
+truthy(
+  /export\s+async\s+function\s+logCloseBookLockDenied\s*\(/.test(writerCode),
+  '(D-writer-lock-denied) period-writer.ts export logCloseBookLockDenied',
+);
+truthy(
+  /source:\s*['"]lpp-close-book-period-lock-denied['"]/.test(writerCode),
+  '(D-writer-lock-denied-src) syncLog source "lpp-close-book-period-lock-denied" (audit tách bạch unlock-denied)',
+);
+
 // (B-lock-record-writer-called) FIX-C rev3: records path có nhánh 'lock-request'
 // gọi writer action='lock'. Chống Ⓜⓗ mutation bỏ nhánh.
 truthy(

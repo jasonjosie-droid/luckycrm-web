@@ -160,3 +160,35 @@ export async function logCloseBookUnlockDenied({
     },
   }).catch(() => {});
 }
+
+// §CHOT-SO-SERVER · FIX-D rev4 · D289 (2026-08-28) — records path LOCK DENIED audit.
+// Đối xứng `logCloseBookUnlockDenied` — khi `decideCloseBookLockRecord ⇒ 'lock-request'`
+// NHƯNG `canClearCloseBookLock ⇒ FALSE`, cửa BỎ QUA request và log RIÊNG. Đếm,
+// không im (ARCH §8.2). Dấu vết audit tách bạch với unlock-denied ⇒ operator
+// đọc SyncLog biết ngay ai bị chặn ở đường nào.
+//
+// KHÔNG chạm `AccountStatementPeriod` — assertion [E] "ONE writer cho closedAt"
+// GIỮ. Chỉ ghi SyncLog. syncLog failure là non-fatal.
+export async function logCloseBookLockDenied({
+  prisma,
+  cid,
+  workspaceId,
+  ownerUserId,
+}: {
+  prisma: PrismaLike;
+  cid: string;
+  workspaceId: number;
+  ownerUserId?: number | null;
+}): Promise<void> {
+  const deviceId = `lpp:${workspaceId}:${ownerUserId ?? 'null'}`;
+  await prisma.syncLog.create({
+    data: {
+      cid,
+      deviceId,
+      source: 'lpp-close-book-period-lock-denied',
+      status: 'success',
+      recordsReceived: 1,
+      errorMessage: null,
+    },
+  }).catch(() => {});
+}
