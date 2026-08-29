@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-29T15:09:02+07:00",
-  "gitSha": "667310a",
+  "generatedAt": "2026-08-29T15:10:07+07:00",
+  "gitSha": "520c72a",
   "counts": {
     "pages": 76,
     "apiRoutes": 202,
@@ -25,8 +25,8 @@
     "totalLoadGate": 363,
     "totalLoadTotal": 3700,
     "playbookBasenameConflict": 0,
-    "found": 544,
-    "scanned": 544,
+    "found": 548,
+    "scanned": 548,
     "unreadable": 0
   },
   "pages": [
@@ -53,7 +53,7 @@
     {
       "href": "/affiliate-offers/[id]",
       "file": "src/app/(dash)/affiliate-offers/[id]/page.tsx",
-      "hash": "a4be2e7a"
+      "hash": "efb86dfe"
     },
     {
       "href": "/affiliate-offers/new",
@@ -19121,24 +19121,24 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@79"
+        "helper:requireSession@80"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 82
+          "line": 83
         },
         {
           "signal": "page-redirect-gate",
-          "line": 95
+          "line": 96
         },
         {
           "signal": "page-redirect-gate",
-          "line": 102
+          "line": 103
         },
         {
           "signal": "page-redirect-gate",
-          "line": 115
+          "line": 116
         }
       ]
     },
@@ -20354,6 +20354,12 @@
       "nodeType": "script"
     },
     {
+      "file": "scripts/measure-ttfb-offer.mjs",
+      "rule": "R7_SCRIPT_FILE",
+      "node": "scripts/measure-ttfb-offer.mjs",
+      "nodeType": "script"
+    },
+    {
       "file": "scripts/pandora-atlas.mjs",
       "rule": "R7_SCRIPT_FILE",
       "node": "scripts/pandora-atlas.mjs",
@@ -20516,6 +20522,12 @@
       "nodeType": "page"
     },
     {
+      "file": "src/app/(dash)/affiliate-offers/[id]/_components/OfferSpine.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/affiliate-offers/[id]",
+      "nodeType": "page"
+    },
+    {
       "file": "src/app/(dash)/affiliate-offers/[id]/_components/ProfileForm.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/affiliate-offers/[id]",
@@ -20523,6 +20535,18 @@
     },
     {
       "file": "src/app/(dash)/affiliate-offers/[id]/_components/ProfileTab.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/affiliate-offers/[id]",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/affiliate-offers/[id]/deriveStepStatus.d.mts",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/affiliate-offers/[id]",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/affiliate-offers/[id]/deriveStepStatus.mjs",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/affiliate-offers/[id]",
       "nodeType": "page"
@@ -23570,7 +23594,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:args",
         "name": "args",
-        "count": 12,
+        "count": 13,
         "locations": [
           {
             "file": "scripts/backfill-affiliate-offer-id.mjs",
@@ -23599,6 +23623,10 @@
           {
             "file": "scripts/import-research-sheet.mjs",
             "line": 52
+          },
+          {
+            "file": "scripts/measure-ttfb-offer.mjs",
+            "line": 23
           },
           {
             "file": "scripts/pandora-baseline.mjs",
@@ -24181,7 +24209,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/affiliate-offers/[id]/page.tsx",
-            "line": 62
+            "line": 63
           },
           {
             "file": "src/app/(dash)/campaigns/overview/page.tsx",
@@ -25585,7 +25613,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/affiliate-offers/[id]/page.tsx",
-            "line": 251
+            "line": 259
           },
           {
             "file": "src/app/(dash)/cid-risk/page.tsx",

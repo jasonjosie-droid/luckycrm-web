@@ -35,6 +35,7 @@ import { AdsTab } from './_components/AdsTab';
 import { CommissionTab } from './_components/CommissionTab';
 import { CashflowTab } from './_components/CashflowTab';
 import { HistoryTab } from './_components/HistoryTab';
+import { OfferSpine } from './_components/OfferSpine';
 import { BlacklistButton } from './_components/BlacklistButton';
 import { AssignEmployeeButton } from './_components/AssignEmployeeButton';
 
@@ -192,6 +193,13 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
           )}
         </div>
       </header>
+
+      {/* §K1b-SPINE (2026-08-29 · D291 · D302 · D303) — stepper vòng đời 5 step
+          `profile→ads→commission→cashflow→history` ĐẶT TRÊN tab bar sẵn có.
+          Bấm step = `?tab=<slug>` (mô hình tab hiện có · KHÔNG màn thứ hai ·
+          RULE-3). Dot suy từ data đã fetch (0 query mới). Ẩn khi tab=cockpit
+          (MASTER c6 phán lối α · Cockpit là tab tổng D19, ngoài vòng đời). */}
+      <OfferSpine offerId={offerId} activeTab={tab} data={offer} />
 
       {/* TAB BAR — thứ tự phải KHỚP mảng TABS whitelist */}
       <nav className="flex items-center gap-1 flex-wrap border-b border-decorative -mb-px">
