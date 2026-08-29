@@ -41,6 +41,14 @@ export type NavItem = {
   systemOnly?: boolean;   // filtered out unless isSystem (respects elevation)
   founderOnly?: boolean;  // KT K1b (D45): SYSTEM/FOUNDER only
   leaderOnly?: boolean;   // SYSTEM/FOUNDER/LEADER only
+  // K3c-ACT-UI (2026-08-29 · D297·D301·D067 · Lối B MASTER phán) — 2-lớp gate
+  // qua flag DỮ LIỆU (không rework kiến trúc). Khi item mang `founderOnly:true`
+  // và người dùng KHÔNG FOUNDER+, gate MỞ override NẾU permKey nêu ở đây có
+  // trong `grantedPermKeys` (superset user permKeys tại workspace hiện tại).
+  // Vd: `/management` `founderOnly:true` + `overrideByPermKey:'activity_log'`
+  // ⇒ LEADER thấy KHI có tick `activity_log` (D067 vế tick per-user); STAFF
+  // không seed default (D307) nên không thấy trừ khi Founder cấp tick.
+  overrideByPermKey?: string;
 };
 
 export type NavSection = {
@@ -116,7 +124,7 @@ export const SECTIONS: NavSection[] = [
       { href: '/payroll', label: 'Payroll', icon: 'account_balance_wallet', leaderOnly: true },
       { href: '/gamification', label: 'Gamification', icon: 'emoji_events' },
       { href: '/departments', label: 'Departments', icon: 'account_tree', leaderOnly: true },
-      { href: '/management', label: 'Activity Log', icon: 'article', founderOnly: true },
+      { href: '/management', label: 'Activity Log', icon: 'article', founderOnly: true, overrideByPermKey: 'activity_log' },
     ],
   },
   {
@@ -171,6 +179,13 @@ export function visibleSectionsForRole(
   isSystem = false,
   grantedHrefs: string[] = [],
   grantedToolPermKeys: string[] = [],
+  // K3c-ACT-UI (2026-08-29 · D297·D301·D067 · Lối B) — superset user permKeys
+  // (tất cả permKey user có tại workspace hiện tại, KHÔNG chỉ subset TOOLS).
+  // Dùng cho check `NavItem.overrideByPermKey` (mở override khi item mang
+  // `founderOnly:true` mà user có tick permKey cụ thể — vd activity_log).
+  // Layout server (src/app/(dash)/layout.tsx) truyền nguyên `grantedPerms` từ
+  // `getGrantedPermissions(session)`. RULE-7 wire boundary = string[].
+  grantedPermKeys: string[] = [],
 ): NavSection[] {
   const isLeaderOrAbove = isSystem || hasAtLeastRank(role, 'LEADER');
   const isFounderOrAbove = isSystem || hasAtLeastRank(role, 'FOUNDER');
@@ -178,6 +193,7 @@ export function visibleSectionsForRole(
   const granted = new Set(grantedHrefs);
   const gated = new Set(GATED_HREFS);
   const toolPermKeys = new Set(grantedToolPermKeys);
+  const permKeys = new Set(grantedPermKeys);
   return SECTIONS
     .filter((s) => !s.adminOnly || isAdmin)
     // §5-D · Section Tools ẨN nếu vắng `tools_menu` (MASTER phán a). SYSTEM bypass.
@@ -186,7 +202,12 @@ export function visibleSectionsForRole(
       ...s,
       items: s.items.filter((it) => {
         if (it.systemOnly && !isSystem) return false;
-        if (it.founderOnly && !isFounderOrAbove) return false;
+        // K3c-ACT-UI (Lối B) · pre-compute override open state — giữ shape
+        // `if (founderOnly && !isFounderOrAbove ...) return false;` để landed
+        // regex (K1b · kt-k1b-role-tier) không đứt (feedback_source_truth_guard
+        // _regex_anchors: neo cú pháp không neo phong cách).
+        const overrideOpen = !!(it.overrideByPermKey && permKeys.has(it.overrideByPermKey));
+        if (it.founderOnly && !isFounderOrAbove && !overrideOpen) return false;
         if (it.leaderOnly && !isLeaderOrAbove) return false;
         if (gated.has(it.href) && !isSystem) {
           // Layer 1 · D073 · workspace grant

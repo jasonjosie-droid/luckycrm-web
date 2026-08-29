@@ -69,7 +69,7 @@ const LEADER_DEFAULTS: readonly PermissionKey[] = [
   'tools_menu',
 ] as const;
 
-// FOUNDER seed = toàn bộ 21 quyền (D67 · D45 · D71). Liệt kê tường minh, KHÔNG
+// FOUNDER seed = toàn bộ 22 quyền (D67 · D45 · D71 · D297 activity_log). Liệt kê tường minh, KHÔNG
 // import PERMISSIONS_ALL spread — vì:
 //   (a) spread ẩn ý định (đọc file này không biết FOUNDER thật sự có quyền gì
 //       mà không phải mở registry);
@@ -77,7 +77,7 @@ const LEADER_DEFAULTS: readonly PermissionKey[] = [
 //       tường minh, spread thì phải viết lại.
 // Trade-off: thêm 1 dòng ở PERMISSIONS_METRICS/TOOLS/FEATURES ⇒ phải nhớ
 // thêm vào đây nếu muốn FOUNDER seed sẵn. Ràng buộc bằng V5 sàn test
-// (K6-β1 · V3-P3c-full assert count === 21).
+// (K6-β1 · V3-P3c-full assert count === 22 sau K3c-ACT-UI bump).
 const FOUNDER_DEFAULTS: readonly PermissionKey[] = [
   // Metrics — 8/8
   'commission',
@@ -96,13 +96,15 @@ const FOUNDER_DEFAULTS: readonly PermissionKey[] = [
   'metaspy.affiliate-programs',
   'metaspy.spy-hub',
   'settings.discovery-schedule',
-  // Features — 6/6
+  // Features — 7/7 (K3c-ACT-UI D297·D301 · activity_log seed FOUNDER; LEADER
+  // via tick; STAFF không có · D307 no staff notice)
   'create_offer',
   'edit_offer',
   'blacklist_offer',
   'assign_cid',
   'commission_entry',
   'export_sheet',
+  'activity_log',
 ] as const;
 
 export const ROLE_DEFAULT_GRANTS: Record<Role, readonly PermissionKey[]> = {

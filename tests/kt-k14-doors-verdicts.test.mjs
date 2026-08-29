@@ -41,7 +41,7 @@ await (async function main() {
   const _exemptListed = new Set(['/api/lpp/2fa-code', '/api/lpp/sync']);
 
   // ---- Token whitelist cho §8.6 validator (grep trong ±2 dòng quanh line) ----
-  const _authTokens = /getSession|requireSession|requireRole|hasWsRole|hasAtLeast|checkSystemApi|requireSystem|requireApiKey|checkFeatureApi|checkCrawlApiRole|checkApiRole|requireFounderPower|resolveLppToken|resolveEffectiveWorkspaceId|scopeWorkspaceId|withWorkspaceScope|checkCronToken|assertCron|CRON_TOKEN|isSystem|getEffectiveRole|export\s+async\s+function/;
+  const _authTokens = /getSession|requireSession|requireRole|hasWsRole|hasAtLeast|checkSystemApi|requireSystem|requireApiKey|checkFeatureApi|checkCrawlApiRole|checkApiRole|requireFounderPower|resolveLppToken|resolveEffectiveWorkspaceId|scopeWorkspaceId|withWorkspaceScope|checkCronToken|assertCron|CRON_TOKEN|isSystem|getEffectiveRole|requireTreasuryWrite|requireTreasuryRead|requireCustodyWrite|requireActivityLogRead|requireActivityDigestEdit|export\s+async\s+function/;
 
   // ---- Đọc BASELINE ----
   assert.ok(existsSync(_ndjsonPath), `[bootstrap] verdicts NDJSON phải tồn tại: ${_ndjsonPath}`);

@@ -157,8 +157,8 @@ assert(
   '(c-vi) DashChrome DESTRUCTURE prop `grantedToolPermKeys` với default = []',
 );
 assert(
-  /visibleSectionsForRole\s*\(\s*session\.role,[^)]*grantedHrefs,\s*grantedToolPermKeys\s*\)/.test(chromeSrc),
-  '(c-vi) DashChrome forward `grantedToolPermKeys` vào visibleSectionsForRole (đúng vị trí param 4)',
+  /visibleSectionsForRole\s*\(\s*session\.role,[^)]*grantedHrefs,\s*grantedToolPermKeys[\s,\w]*\)/.test(chromeSrc),
+  '(c-vi) DashChrome forward `grantedToolPermKeys` vào visibleSectionsForRole (đúng vị trí param 4 · K3c-ACT-UI thêm grantedPermKeys param 5 Lối B)',
 );
 
 // ── (d) BEHAVIORAL · mirror visibleSectionsForRole để đo per-role ───────

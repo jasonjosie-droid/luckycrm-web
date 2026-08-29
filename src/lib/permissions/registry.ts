@@ -1,4 +1,6 @@
-// K6-α · V1 · PC v2 REGISTRY — 21 quyền · 3 nhóm (data-only · client-safe)
+// K6-α · V1 · PC v2 REGISTRY — 22 quyền · 3 nhóm (data-only · client-safe)
+// (K3c-ACT-UI · 2026-08-29 · D297·D301·D307·D308 · bump 21→22 CÓ CHỦ ĐÍCH khuôn
+//  D108 · thêm 'activity_log' vào PERMISSIONS_FEATURES · seed FOUNDER only.)
 //
 // D44 · D71 · §3.3 INTENT_LOG. Khai nguồn sự thật cho PC v2 · K6-β dùng cho
 // (a) Prisma Permission model (M11), (b) UI ma trận `/settings/permissions`,
@@ -17,7 +19,7 @@
 export type PermissionGroup = 'metrics' | 'tools' | 'features';
 
 // Union chặt — const array [number] type dưới lấy `typeof … [number]` để tsc
-// canh chính xác 21 key (không nới thành `string`).
+// canh chính xác 22 key (không nới thành `string`).
 export const PERMISSIONS_METRICS = [
   'commission',
   'totalPay',
@@ -46,13 +48,19 @@ export const PERMISSIONS_FEATURES = [
   'assign_cid',
   'commission_entry',
   'export_sheet',
-] as const; // 6
+  // K3c-ACT-UI (2026-08-29 · D297·D301·D307·D308): Activity Log surface at
+  // /management. FOUNDER seed default (defaults.ts); LEADER/STAFF nhận qua tick
+  // PC v2 (D067 vế tick per-user · D073 workspace grant beats role floor).
+  // Nav gate 2-lớp qua Lối B (NavItem.overrideByPermKey field · nav-data.ts:119
+  // · visibleSectionsForRole check grantedPermKeys superset).
+  'activity_log',
+] as const; // 7
 
 export const PERMISSIONS_ALL = [
   ...PERMISSIONS_METRICS,
   ...PERMISSIONS_TOOLS,
   ...PERMISSIONS_FEATURES,
-] as const; // 21 total
+] as const; // 22 total
 
 export type PermissionMetric = (typeof PERMISSIONS_METRICS)[number];
 export type PermissionTool = (typeof PERMISSIONS_TOOLS)[number];
@@ -93,6 +101,9 @@ export const PERMISSION_META: Record<PermissionKey, PermissionMeta> = {
   assign_cid: { key: 'assign_cid', group: 'features', label: 'Assign CID' },
   commission_entry: { key: 'commission_entry', group: 'features', label: 'Nhập hoa hồng' },
   export_sheet: { key: 'export_sheet', group: 'features', label: 'Xuất sheet' },
+  // K3c-ACT-UI (D297·D301) — quyền xem Nhật ký hoạt động (/management). Seed
+  // FOUNDER; LEADER via tick PC v2; STAFF không có (D307 no staff notice).
+  activity_log: { key: 'activity_log', group: 'features', label: 'Nhật ký hoạt động' },
 };
 
 export function isPermissionKey(k: string): k is PermissionKey {

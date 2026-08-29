@@ -59,9 +59,9 @@ function extractArrayLiteral(src, constName) {
   const features = extractArrayLiteral(src, 'PERMISSIONS_FEATURES');
   assert(metrics && metrics.length === 8, `M1a · PERMISSIONS_METRICS.length === 8 (got ${metrics?.length})`);
   assert(tools && tools.length === 7, `M1b · PERMISSIONS_TOOLS.length === 7 (tools_menu + 6 · D71)`);
-  assert(features && features.length === 6, `M1c · PERMISSIONS_FEATURES.length === 6`);
+  assert(features && features.length === 7, `M1c · PERMISSIONS_FEATURES.length === 7 (K3c-ACT-UI D297 · +activity_log)`);
   const totalCount = (metrics?.length || 0) + (tools?.length || 0) + (features?.length || 0);
-  assert(totalCount === 21, `M1d · tổng 3 nhóm = 21 (got ${totalCount})`);
+  assert(totalCount === 22, `M1d · tổng 3 nhóm = 22 (K3c-ACT-UI bump 21→22 · got ${totalCount})`);
 
   // PERMISSIONS_ALL spread khai đủ 3 array — regex neo `...PERMISSIONS_METRICS ... PERMISSIONS_TOOLS ... PERMISSIONS_FEATURES`.
   assert(
@@ -72,7 +72,7 @@ function extractArrayLiteral(src, constName) {
   // PERMISSION_META đủ 21 entry — đếm khoá dạng `key: 'x'` bên trong object.
   const metaBlock = src.match(/export const PERMISSION_META[\s\S]*?=\s*\{([\s\S]*?)^\};/m);
   const metaKeyCount = metaBlock ? (metaBlock[1].match(/\bkey:\s*['"][^'"]+['"]/g) || []).length : 0;
-  assert(metaKeyCount === 21, `M1f · PERMISSION_META có 21 entry (got ${metaKeyCount})`);
+  assert(metaKeyCount === 22, `M1f · PERMISSION_META có 22 entry (K3c-ACT-UI +activity_log · got ${metaKeyCount})`);
 
   // §3.1 CANON v2 · CẤM key `netCostDebt` (Total Bonus là khuyến mãi · D31b).
   const allKeys = [...(metrics || []), ...(tools || []), ...(features || [])];
@@ -118,7 +118,10 @@ function extractArrayLiteral(src, constName) {
 
   const bodyOk = /if\s*\(\s*!allowed\s*\)\s*\{[\s\S]{0,80}return new Response\(/g;
   const bodyMatches = [...src.matchAll(bodyOk)];
-  assert(bodyMatches.length === 3, `M3b · 3 helper thân TỪ CHỐI trực tiếp bằng new Response(...) khi !allowed (§2.3)`);
+  // K3c-ACT-UI (2026-08-29 · D297): +1 requireActivityDigestEdit (FOUNDER-only body
+  // dùng chung shape `if (!allowed) { return new Response(...)`) ⇒ 3→4. requireActivityLogRead
+  // dùng shape khác (2-lớp FOUNDER-or-LEADER+permKey) nên KHÔNG cộng thêm ở đây.
+  assert(bodyMatches.length === 4, `M3b · 4 helper thân TỪ CHỐI trực tiếp bằng new Response(...) khi !allowed (§2.3 · K3c-ACT-UI +requireActivityDigestEdit)`);
 
   const predicateReturn = /:\s*Promise<\{\s*allowed:\s*true\s*\}\s*\|\s*\{\s*allowed:\s*false;\s*error:\s*string\s*\}>/g;
   const predMatches = [...src.matchAll(predicateReturn)];
@@ -138,7 +141,9 @@ function extractArrayLiteral(src, constName) {
   );
   const mutatedRequire3 = mutated.match(/Promise<Session\s*\|\s*Response>/g) || [];
   const mutatedPred = mutated.match(/:\s*Promise<\{\s*allowed:\s*true\s*\}\s*\|\s*\{\s*allowed:\s*false;\s*error:\s*string\s*\}>/g) || [];
-  assert(mutatedRequire3.length === 2, `M4a · đột biến predicate 1 helper ⇒ chỉ 2/3 helper khớp shape TỪ CHỐI (guard M3a bắt được)`);
+  // K3c-ACT-UI: baseline 3 helpers + 2 K3c helpers (requireActivityLogRead + requireActivityDigestEdit)
+  // = 5 helpers with Promise<Session | Response> sig. Mutate 1 treasury → 4 remaining.
+  assert(mutatedRequire3.length === 4, `M4a · đột biến predicate 1 helper ⇒ 4/5 helper khớp shape TỪ CHỐI (K3c-ACT-UI +2 helpers · guard M3a bắt được)`);
   assert(mutatedPred.length === 1, `M4b · đột biến predicate 1 helper ⇒ 1 hit shape predicate (guard M3c bắt được)`);
 }
 

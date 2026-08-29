@@ -8,7 +8,22 @@ export type StreamEvent =
   | { type: 'notification'; userId: number; severity: string; title: string; body?: string; link?: string }
   | { type: 'sync-received'; cid: string | null; deviceId?: string; recordsReceived: number }
   | { type: 'alert-created'; cid: string | null; severity: string; alertId: number; type_: string }
-  | { type: 'cycle-progress'; done: number; total: number; currentCid?: string | null };
+  | { type: 'cycle-progress'; done: number; total: number; currentCid?: string | null }
+  // K3c-ACT-UI (2026-08-29 · D297·D301) — realtime activity feed cho /management.
+  // serverTime ISO string trên wire (client Date-coerce · feedback_unstable_cache HARD).
+  | {
+      type: 'activity';
+      workspaceId: number;
+      activity: {
+        id: number;
+        kind: string;
+        source: string;
+        targetKind: string | null;
+        targetRef: string | null;
+        actorUserId: number | null;
+        serverTime: string;
+      };
+    };
 
 export function useEventStream(onEvent: (e: StreamEvent) => void) {
   const cbRef = useRef(onEvent);

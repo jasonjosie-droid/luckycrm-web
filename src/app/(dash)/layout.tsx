@@ -32,6 +32,9 @@ export default async function DashLayout({ children }: { children: React.ReactNo
       workspace={workspace ? { id: workspace.id, name: workspace.name } : null}
       grantedHrefs={grantedHrefs}
       grantedToolPermKeys={grantedToolPermKeys}
+      // K3c-ACT-UI (D297·D301·D067 Lối B): full user permKey set for
+      // NavItem.overrideByPermKey check (activity_log on /management).
+      grantedPermKeys={grantedPerms}
       viewMode={viewMode}
     >
       {children}

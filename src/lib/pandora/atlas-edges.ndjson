@@ -278,6 +278,7 @@
 {"from":"src/lib/team/leaderboard.ts","fromType":"lib","to":"CommissionEntry","toType":"model","kind":"db"}
 {"from":"src/lib/team/leaderboard.ts","fromType":"lib","to":"Employee","toType":"model","kind":"db"}
 {"from":"src/lib/team/leaderboard.ts","fromType":"lib","to":"GoogleAdsAccount","toType":"model","kind":"db"}
+{"from":"src/lib/telegram.ts","fromType":"lib","to":"ActivityEvent","toType":"model","kind":"db"}
 {"from":"src/lib/telegram.ts","fromType":"lib","to":"GoogleAdsAccount","toType":"model","kind":"db"}
 {"from":"src/lib/telegram.ts","fromType":"lib","to":"TelegramConfig","toType":"model","kind":"db"}
 {"from":"src/lib/telegram.ts","fromType":"lib","to":"TelegramMessageLog","toType":"model","kind":"db"}
@@ -414,6 +415,7 @@
 {"from":"src/components/AiPanel.tsx","fromType":"component","to":"/api/ai/providers","toType":"api","kind":"http"}
 {"from":"src/components/CommandPalette.tsx","fromType":"component","to":"/api/v2/search/history","toType":"api","kind":"http"}
 {"from":"src/components/commission/CommissionEntryForm.tsx","fromType":"component","to":"/api/commission/manual","toType":"api","kind":"http"}
+{"from":"src/components/management/DigestConfigPanel.tsx","fromType":"component","to":"/api/management/digest","toType":"api","kind":"http"}
 {"from":"src/components/shell/AppBar.tsx","fromType":"component","to":"/api/auth/logout","toType":"api","kind":"http"}
 {"from":"src/components/shell/ViewModeSwitcher.tsx","fromType":"component","to":"/api/settings/view-mode","toType":"api","kind":"http"}
 {"from":"src/components/treasury/ledger/ExpenseLedger.tsx","fromType":"component","to":"/api/treasury/expense","toType":"api","kind":"http"}
@@ -710,7 +712,11 @@
 {"from":"/limbo","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/limbo","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/limbo","fromType":"page","to":"src/lib/workspace.ts","toType":"lib","kind":"import"}
+{"from":"/management","fromType":"page","to":"src/components/management/ActivityLogView.tsx","toType":"component","kind":"import"}
+{"from":"/management","fromType":"page","to":"src/components/management/DigestConfigPanel.tsx","toType":"component","kind":"import"}
+{"from":"/management","fromType":"page","to":"src/lib/audit.ts","toType":"lib","kind":"import"}
 {"from":"/management","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
+{"from":"/management","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/management","fromType":"page","to":"src/lib/workspace.ts","toType":"lib","kind":"import"}
 {"from":"/notifications","fromType":"page","to":"/notifications","toType":"page","kind":"import"}
 {"from":"/notifications","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
@@ -896,6 +902,9 @@
 {"from":"src/components/data-health/DataHealthBanner.tsx","fromType":"component","to":"src/lib/sync-health/alerts.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/components/ExplainButton.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/LiveIndicator.tsx","fromType":"component","to":"src/components/useEventStream.ts","toType":"component","kind":"import"}
+{"from":"src/components/management/ActivityLogView.tsx","fromType":"component","to":"src/components/useEventStream.ts","toType":"component","kind":"import"}
+{"from":"src/components/management/ActivityLogView.tsx","fromType":"component","to":"src/lib/format.ts","toType":"lib","kind":"import"}
+{"from":"src/components/management/DigestConfigPanel.tsx","fromType":"component","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"src/components/MoneyStat.tsx","fromType":"component","to":"src/lib/currency-mode.tsx","toType":"lib","kind":"import"}
 {"from":"src/components/MoneyStat.tsx","fromType":"component","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"src/components/NotificationBell.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
@@ -943,6 +952,7 @@
 {"from":"src/lib/access/crawler-gate.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/activity/emit.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/activity/emit.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/activity/emit.ts","fromType":"lib","to":"src/lib/event-bus.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/activity/purge.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/affiliate-kpi.ts","fromType":"lib","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/affiliate-kpi.ts","fromType":"lib","to":"src/lib/format.ts","toType":"lib","kind":"import","typeOnly":true}
@@ -1216,6 +1226,7 @@
 {"from":"src/lib/query/timeout.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/rbac-gate.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/rbac-gate.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/lib/rbac-gate.ts","fromType":"lib","to":"src/lib/permissions/server.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/report-engine.ts","fromType":"lib","to":"src/lib/affiliate-kpi.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/report-engine.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/report-engine.ts","fromType":"lib","to":"src/lib/format.ts","toType":"lib","kind":"import"}

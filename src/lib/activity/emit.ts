@@ -21,6 +21,7 @@
 
 import { prisma } from '../db';
 import type { Session } from '../auth';
+import { emitEvent } from '../event-bus';
 import {
   isActivityKind,
   PAYLOAD_JSON_CAP_BYTES,
@@ -114,6 +115,22 @@ async function writeActivityRow(
         dedupeKey,
       },
       select: { id: true },
+    });
+    // K3c-ACT-UI (2026-08-29 · D297·D301) — publish realtime bus event cho
+    // /management ActivityLogView. Stream route filter theo workspaceId (D073
+    // scope). Date serialize sang ISO — client parse lại (khuôn D2 unstable_cache).
+    emitEvent({
+      type: 'activity',
+      workspaceId: input.workspaceId,
+      activity: {
+        id: row.id,
+        kind: input.kind,
+        source: 'lkcrm',
+        targetKind: input.targetKind ?? null,
+        targetRef: input.targetRef ?? null,
+        actorUserId,
+        serverTime: serverTime.toISOString(),
+      },
     });
     return { ok: true, id: row.id };
   } catch (err) {

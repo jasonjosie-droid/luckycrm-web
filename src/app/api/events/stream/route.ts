@@ -1,6 +1,8 @@
 import { requireSession } from '@/lib/auth';
 import { subscribe, type BusEvent } from '@/lib/event-bus';
 import { visibleCidList } from '@/lib/access';
+import { resolveActiveWorkspace } from '@/lib/workspace';
+import { hasPermission } from '@/lib/permissions/server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -12,6 +14,13 @@ export async function GET() {
   // Notification events already filtered by userId; other events filtered by cid.
   const visibleCids = await visibleCidList(session);
   const cidSet = visibleCids ? new Set(visibleCids) : null;
+  // K3c-ACT-UI (2026-08-29 · D297·D301·D073) — activity events filter:
+  //   · workspaceId TỪ SERVER (resolveActiveWorkspace) — CẤM nhận từ client (ARCH §2.3).
+  //   · non-SYSTEM chỉ nhận activity của ws mình VÀ có permKey activity_log.
+  //   · SYSTEM bypass (workspaceIdForActivity=null · nhận tất cả).
+  const activityWs = session.isSystem ? null : await resolveActiveWorkspace(session);
+  const activityWsId = activityWs?.id ?? null;
+  const canReadActivity = session.isSystem || (await hasPermission(session, 'activity_log'));
 
   const stream = new ReadableStream({
     start(controller) {
@@ -36,6 +45,12 @@ export async function GET() {
             if (ev.currentCid && !cidSet.has(ev.currentCid)) return;
             // cycle-progress without currentCid = general progress → allow for non-SYSTEM.
           }
+        }
+        // K3c-ACT-UI (D297·D301·D073) — activity events: only to viewers with
+        // activity_log permKey AND ws match. SYSTEM bypass (activityWsId===null).
+        if (ev.type === 'activity') {
+          if (!canReadActivity) return;
+          if (activityWsId !== null && ev.workspaceId !== activityWsId) return;
         }
         send(ev);
       });

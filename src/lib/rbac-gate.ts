@@ -15,6 +15,7 @@
 
 import type { Session } from './auth';
 import { getEffectiveRole, hasAtLeast, type Role } from './auth';
+import { hasPermission } from './permissions/server';
 
 // ─── evaluateWsRole · BUILDING BLOCK (KHÔNG phải cửa) ────────────────
 // Trả predicate + wsRole thô cho các bề mặt cần cả hai (UI toggle, logging,
@@ -138,5 +139,57 @@ export async function requireCustodyWrite(session: Session): Promise<Session | R
 // FOUNDER+ CAO HƠN treasury (LEADER+) — page KHÔNG biết bậc nào cả, chỉ hỏi TÊN VIỆC.
 export async function canWriteCustody(session: Session): Promise<boolean> {
   const { allowed } = await evaluateWsRole(session, CUSTODY_WRITE_MIN);
+  return allowed;
+}
+
+// ─── K3c-ACT-UI (2026-08-29 · D297·D301·D307·D067·D226) ──────────────────
+//
+// Activity Log read = 2-lớp gate (Lối B): FOUNDER+ pass · LEADER pass NẾU
+// hasPermission(activity_log) · STAFF từ chối. K6-α M5 guard cưỡng chế: 0
+// inline `isSystem || hasAtLeast(...LEADER)` — mọi caller đọc /management,
+// /api/management/activity, /api/management/digest, SSE stream activity filter
+// gọi các helper dưới đây (RULE-3 nhà chung · feedback_second_copy_always_drifts).
+//
+// KHÔNG dùng `TREASURY_READ_MIN` — activity_log là feature permKey (D308 hai sổ),
+// không chung nguồn với treasury. Đổi tầng nguồn (VD permKey → cột User.can*)
+// sửa THÂN helper, call-site không dòng.
+
+export async function requireActivityLogRead(session: Session): Promise<Session | Response> {
+  const { allowed: isFounder } = await evaluateWsRole(session, 'FOUNDER');
+  if (isFounder) return session;
+  const { allowed: isLeader } = await evaluateWsRole(session, 'LEADER');
+  if (isLeader && (await hasPermission(session, 'activity_log'))) return session;
+  return new Response(
+    JSON.stringify({ ok: false, error: 'forbidden', need: 'activity_log', reason: 'D297' }),
+    { status: 403, headers: { 'Content-Type': 'application/json' } },
+  );
+}
+
+export async function canReadActivityLog(session: Session): Promise<boolean> {
+  const { allowed: isFounder } = await evaluateWsRole(session, 'FOUNDER');
+  if (isFounder) return true;
+  const { allowed: isLeader } = await evaluateWsRole(session, 'LEADER');
+  if (!isLeader) return false;
+  return await hasPermission(session, 'activity_log');
+}
+
+// Digest CRUD edit = FOUNDER only (D307 · sensitive: sending to external channel).
+// SSE stream filter reuses canReadActivityLog (đọc dòng chảy realtime).
+
+const ACTIVITY_DIGEST_EDIT_MIN: Role = 'FOUNDER'; // K3c-ACT-UI · D297·D307
+
+export async function requireActivityDigestEdit(session: Session): Promise<Session | Response> {
+  const { allowed } = await evaluateWsRole(session, ACTIVITY_DIGEST_EDIT_MIN);
+  if (!allowed) {
+    return new Response(
+      JSON.stringify({ ok: false, error: 'forbidden', need: ACTIVITY_DIGEST_EDIT_MIN, reason: 'D297' }),
+      { status: 403, headers: { 'Content-Type': 'application/json' } },
+    );
+  }
+  return session;
+}
+
+export async function canEditActivityDigest(session: Session): Promise<boolean> {
+  const { allowed } = await evaluateWsRole(session, ACTIVITY_DIGEST_EDIT_MIN);
   return allowed;
 }

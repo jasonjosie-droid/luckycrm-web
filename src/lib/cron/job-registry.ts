@@ -45,6 +45,18 @@ const CRAWLER_JOB_ENTRIES: Array<[string, JobDefinition]> = CRAWLER_PLATFORMS.ma
 // sống mà lastSyncAt > 1h + expireEventAlerts đóng SỰ KIỆN > 7 ngày.
 // Đường vào tay: /api/cron/alerts (giữ nguyên cho debug). Đường tự động: /tick.
 const SYSTEM_JOB_ENTRIES: Array<[string, JobDefinition]> = [
+  // K3c-ACT-UI (2026-08-29 · D297·D301·D307 · PLAN §14.3 G4) — daily activity
+  // digest per workspace at scheduleTime (default 13:00 Asia/Ho_Chi_Minh).
+  // Cron tick every 5 min ⇒ handler checks per-workspace scheduleTime window
+  // and dispatches via telegram sender (single sender · RULE-3 no bản 2).
+  ['activity-digest', {
+    label: 'Digest nhật ký hoạt động (13:00 hằng ngày · per-workspace)',
+    kind: 'system',
+    run: async () => {
+      const { dispatchActivityDigests } = await import('../telegram');
+      return await dispatchActivityDigests();
+    },
+  }],
   ['alerts', {
     label: 'Vòng đời alert (staleness + expire event)',
     kind: 'system',

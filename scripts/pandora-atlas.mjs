@@ -603,6 +603,19 @@ const HELPER_LOCKS = {
   // opaque `{reason:'D40'}`. `min` = hằng CUSTODY_WRITE_MIN. ⇒ authn + role
   // (tier gate 'FOUNDER' — cao hơn treasury 'LEADER').
   requireCustodyWrite: ['authn', 'role'],
+
+  // K3c-ACT-UI (2026-08-29 · D297·D301·D307·D067·D226 · rbac-gate.ts:145+
+  // requireActivityLogRead) · 2-lớp gate FOUNDER-or-(LEADER+permKey activity_log).
+  // evaluateWsRole(session,'FOUNDER') → allowed pass ELSE evaluateWsRole(session,
+  // 'LEADER') && hasPermission(session,'activity_log') pass ELSE 403 opaque
+  // `{reason:'D297'}`. ⇒ authn (session verify) + role (tier gate) + ent (permKey).
+  requireActivityLogRead: ['authn', 'role', 'ent'],
+
+  // K3c-ACT-UI (2026-08-29 · D297·D307 · rbac-gate.ts:172+ requireActivityDigestEdit)
+  // · FOUNDER only edit digest config. evaluateWsRole(session,'FOUNDER') → false
+  // ⇒ 403 opaque `{reason:'D297'}`. `min` = ACTIVITY_DIGEST_EDIT_MIN hằng module scope.
+  // ⇒ authn + role.
+  requireActivityDigestEdit: ['authn', 'role'],
 };
 
 // FIX-4 (D153 · luật 8g): ONE signal list, one meaning. Gỡ hẳn `session` and

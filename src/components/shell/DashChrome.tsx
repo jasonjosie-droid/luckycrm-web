@@ -18,6 +18,7 @@ export default function DashChrome({
   workspace,
   grantedHrefs = [],
   grantedToolPermKeys = [],
+  grantedPermKeys = [],
   viewMode,
   children,
 }: {
@@ -28,11 +29,14 @@ export default function DashChrome({
   // workspace hiện tại (layout server tính). Nav filter dùng để wire tick
   // per-user cho LEADER/STAFF (D067) + gate section Tools bằng `tools_menu`.
   grantedToolPermKeys?: string[];
+  // K3c-ACT-UI (2026-08-29 · D297·D301·D067 · Lối B) — superset user permKeys
+  // (dùng cho check NavItem.overrideByPermKey · vd activity_log cho /management).
+  grantedPermKeys?: string[];
   viewMode?: string;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const sections = visibleSectionsForRole(session.role, !!session.isSystem, grantedHrefs, grantedToolPermKeys);
+  const sections = visibleSectionsForRole(session.role, !!session.isSystem, grantedHrefs, grantedToolPermKeys, grantedPermKeys);
 
   // Active section: sync với URL bằng useEffect (không compute trong render để tránh hydration mismatch)
   const [activeSection, setActiveSection] = useState<string>(() => sections[0]?.key || 'overview');

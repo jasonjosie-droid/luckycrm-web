@@ -20,7 +20,9 @@ export function readTelegramBotToken(row: { botTokenEnc?: string | null; botToke
 
 // IA/N0 (2026-08-12): PROJECT kind removed with the Project model. Alerts are
 // now scoped by workspaceId (DEFAULT) or platform-wide (SECURITY, SYSTEM only).
-export const ALLOWED_TELEGRAM_KINDS = ['DEFAULT', 'SECURITY'] as const;
+// K3c-ACT-UI (2026-08-29 · D297·D301): ACTIVITY_DIGEST kind added — daily digest
+// per-workspace of ActivityEvent rollup, scheduled by TelegramConfig.scheduleTime.
+export const ALLOWED_TELEGRAM_KINDS = ['DEFAULT', 'SECURITY', 'ACTIVITY_DIGEST'] as const;
 export type TelegramKind = typeof ALLOWED_TELEGRAM_KINDS[number];
 export function isTelegramKind(k: unknown): k is TelegramKind {
   return typeof k === 'string' && (ALLOWED_TELEGRAM_KINDS as readonly string[]).includes(k);
@@ -122,6 +124,117 @@ export async function dispatchAlertTelegram(alert: AlertLike): Promise<void> {
       }
     }),
   );
+}
+
+// K3c-ACT-UI (2026-08-29 · D297·D301·D307 · PLAN §14.3): dispatch daily activity
+// digest per workspace. Reads TelegramConfig kind='ACTIVITY_DIGEST' rows within
+// scheduleTime window (±5 min) that have not lastSentAt today. Sends summary,
+// updates lastSentAt. Called by cron 'activity-digest' job (job-registry.ts).
+export async function dispatchActivityDigests(nowUtc: Date = new Date()): Promise<{
+  scanned: number;
+  sent: number;
+  skippedAlreadySent: number;
+  skippedOutOfWindow: number;
+  failed: number;
+}> {
+  const stats = { scanned: 0, sent: 0, skippedAlreadySent: 0, skippedOutOfWindow: 0, failed: 0 };
+  const configs = await prisma.telegramConfig.findMany({
+    where: { enabled: true, kind: 'ACTIVITY_DIGEST' },
+  }).catch(() => [] as Awaited<ReturnType<typeof prisma.telegramConfig.findMany>>);
+  stats.scanned = configs.length;
+  for (const c of configs) {
+    if (c.workspaceId == null) continue; // ACTIVITY_DIGEST requires workspace scope
+    if (!c.scheduleTime || !/^\d{2}:\d{2}$/.test(c.scheduleTime)) continue;
+    const nowHcm = shiftToHcm(nowUtc);
+    if (!withinScheduleWindow(nowHcm, c.scheduleTime, 5)) {
+      stats.skippedOutOfWindow++;
+      continue;
+    }
+    // Dedupe: same day already sent
+    if (c.lastSentAt && sameHcmDay(c.lastSentAt, nowUtc)) {
+      stats.skippedAlreadySent++;
+      continue;
+    }
+    try {
+      const digestText = await buildActivityDigestText(c.workspaceId, nowUtc);
+      const token = readTelegramBotToken(c);
+      await sendTelegram(token, c.chatId, digestText);
+      await prisma.telegramConfig.update({
+        where: { id: c.id },
+        data: { lastSentAt: nowUtc },
+      });
+      await prisma.telegramMessageLog.create({
+        data: { alertId: null, chatId: c.chatId, status: 'SENT' },
+      }).catch(() => {});
+      stats.sent++;
+    } catch (err) {
+      const msg = String((err as Error).message || err);
+      await prisma.telegramMessageLog.create({
+        data: { alertId: null, chatId: c.chatId, status: 'FAILED', errorMessage: `activity-digest: ${msg}` },
+      }).catch(() => {});
+      stats.failed++;
+    }
+  }
+  return stats;
+}
+
+// UTC → Asia/Ho_Chi_Minh (UTC+7 fixed, no DST). Returns HCM wall-clock Date.
+function shiftToHcm(utc: Date): Date {
+  return new Date(utc.getTime() + 7 * 60 * 60 * 1000);
+}
+
+function sameHcmDay(a: Date, b: Date): boolean {
+  const aHcm = shiftToHcm(a);
+  const bHcm = shiftToHcm(b);
+  return (
+    aHcm.getUTCFullYear() === bHcm.getUTCFullYear() &&
+    aHcm.getUTCMonth() === bHcm.getUTCMonth() &&
+    aHcm.getUTCDate() === bHcm.getUTCDate()
+  );
+}
+
+function withinScheduleWindow(nowHcm: Date, scheduleTime: string, toleranceMin: number): boolean {
+  const [hh, mm] = scheduleTime.split(':').map(Number);
+  if (!Number.isFinite(hh) || !Number.isFinite(mm)) return false;
+  const scheduledMin = hh * 60 + mm;
+  const nowMin = nowHcm.getUTCHours() * 60 + nowHcm.getUTCMinutes();
+  const diff = Math.abs(nowMin - scheduledMin);
+  return diff <= toleranceMin;
+}
+
+async function buildActivityDigestText(workspaceId: number, nowUtc: Date): Promise<string> {
+  // Digest = last 24h activity for this workspace.
+  const since = new Date(nowUtc.getTime() - 24 * 60 * 60 * 1000);
+  const events = await prisma.activityEvent.findMany({
+    where: { workspaceId, serverTime: { gte: since } },
+    orderBy: [{ serverTime: 'desc' }],
+    take: 200,
+    select: { type: true, actorUserId: true },
+  });
+  const total = events.length;
+  const byType = new Map<string, number>();
+  const byActor = new Map<number | 'system', number>();
+  for (const e of events) {
+    byType.set(e.type, (byType.get(e.type) ?? 0) + 1);
+    const actorKey = e.actorUserId ?? 'system';
+    byActor.set(actorKey, (byActor.get(actorKey) ?? 0) + 1);
+  }
+  const topTypes = Array.from(byType.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([t, n]) => `  · <code>${escapeHtml(t)}</code>: ${n}`)
+    .join('\n');
+  const lines = [
+    `📊 <b>Nhật ký hoạt động — Digest 24h</b>`,
+    `Workspace: <code>${workspaceId}</code>`,
+    `Tổng sự kiện: <b>${total}</b>`,
+    ``,
+    `Top loại:`,
+    topTypes || '  (không có sự kiện)',
+    ``,
+    `Xem chi tiết: /management`,
+  ];
+  return lines.join('\n');
 }
 
 function formatAlert(a: AlertLike) {

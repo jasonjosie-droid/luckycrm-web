@@ -444,10 +444,14 @@ assert.ok(a0.totalLoad.total >= 3333,
 {
   const apiLocks = a0.gates.filter((g) => g.nodeType === 'api')
     .reduce((acc, g) => { for (const k of g.locks || []) acc[k] = (acc[k] || 0) + 1; return acc; }, {});
-  assert.equal(apiLocks.authn || 0, 180, `[NEO-M6] api-only authn=180 (K6-β1 +1: /api/permissions dùng checkApiRole('LEADER')); got ${apiLocks.authn}`);
+  // K3c-ACT-UI (2026-08-29 · D297·D301) +2 api routes (/api/management/activity
+  // + /api/management/digest) qua requireActivityLogRead + requireActivityDigestEdit
+  // ⇒ authn 180→182 · role 125→127 · ent 21→23 (HELPER_LOCKS registry ent lock
+  // reflect permKey activity_log · 2-lớp gate 4-mắt D310 mắt 4 · scanner khớp).
+  assert.equal(apiLocks.authn || 0, 182, `[NEO-M6] api-only authn=182 (K3c +2: /api/management/{activity,digest} dùng requireActivityLogRead+requireActivityDigestEdit); got ${apiLocks.authn}`);
   assert.equal(apiLocks.ws || 0, 55, `[NEO-M6] api-only ws=55 (K9b +2: accounts + transfers dùng scopeWorkspaceId/writeWorkspaceId); got ${apiLocks.ws}`);
-  assert.equal(apiLocks.role || 0, 125, `[NEO-M6] api-only role=125 (K6-β1 +1: /api/permissions checkApiRole('LEADER')); got ${apiLocks.role}`);
-  assert.equal(apiLocks.ent || 0, 21, `[NEO-M6] api-only ent=21 (K14z-α baseline giữ); got ${apiLocks.ent}`);
+  assert.equal(apiLocks.role || 0, 127, `[NEO-M6] api-only role=127 (K3c +2: requireActivityLogRead/requireActivityDigestEdit LEADER/FOUNDER floor); got ${apiLocks.role}`);
+  assert.equal(apiLocks.ent || 0, 23, `[NEO-M6] api-only ent=23 (K3c +2: requireActivityLogRead permKey activity_log · 2-lớp gate D067); got ${apiLocks.ent}`);
 }
 // duplicates: 336 → 109 (K14z-α V2 · D156c · skip tests/ khỏi findDuplicateSymbols).
 // K14z-γ-2b GIỮ 109: 2 script generic (gen-contract/validate-contract) đã prefix
@@ -556,7 +560,17 @@ assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1
 // mới, KHÔNG bảng mới). apiRoutes 202 giữ (extend tasks API in-place, no new
 // route). pages 76 giữ (embed vào 4 page.tsx đã tồn tại, no new page). D108
 // tiền lệ — bất biến đếm đổi CHỦ ĐÍCH (Wave 3 delta bump).
-const OLD_9_LKCRM = { pages: 76, apiRoutes: 202, models: 95, libs: 204, navItems: 46 };
+// §K3c-ACT-UI (D297·D301 · 29/08 · Wave 3 M3 · UNION K4b+K4a+K3c rebase 4feb65e):
+// apiRoutes 202→204 vì thêm 2 endpoint mới `/api/management/activity` (GET
+// backfill · takeWithWarn cap 50) + `/api/management/digest` (GET view · POST
+// FOUNDER-only upsert TelegramConfig kind='ACTIVITY_DIGEST'). libs 204 giữ
+// (K4b's +1 preserved · 2 client component K3c dưới `src/components/management/`
+// KHÔNG cộng libs — scanner đếm `src/lib/**/*.ts` không đếm components). pages
+// 76 giữ (/management page.tsx đã scaffold sẵn K1a). models 95 giữ (schema
+// change là ADD COLUMN TelegramConfig.scheduleTime + lastSentAt · KHÔNG bảng
+// mới). D108 tiền lệ — bất biến đếm đổi CHỦ ĐÍCH · UNION discipline (worker
+// `-8d` precedent · SOFT rule D315-EXT): sum deltas of both lineages.
+const OLD_9_LKCRM = { pages: 76, apiRoutes: 204, models: 95, libs: 204, navItems: 46 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -566,7 +580,10 @@ const OLD_9_LKCRM = { pages: 76, apiRoutes: 202, models: 95, libs: 204, navItems
 // lppBackground giữ 26 (không thêm file bg mới). cards/drift giữ.
 // K1a-NAV6 (2026-08-29): drift 282→283 vì /management/page.tsx stub CHƯA có
 // card entry trong pandora config. K3c wave-3 hoàn thiện sẽ add card + drift co lại.
-const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 283 };
+// §K3c-ACT-UI (D297·D301 · 29/08): drift 283→285 vì 2 route API mới
+// (/api/management/{activity,digest}) CHƯA có card entry trong pandora config
+// (MISSING_CARD +2). Card ownership defer đến sau golive · nợ có danh sách.
+const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 285 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
@@ -576,7 +593,9 @@ if (!LPP_MISSING_S3) {
   }
 }
 // K1a-NAV6 gates 283→284: +1 gate cho /management/page.tsx (requireSession + hasAtLeastRank).
-assert.equal(a0.counts.gates, 284, `[NEO-M6] gates=284 (+/management page requireSession+role gate K1a-NAV6); got ${a0.counts.gates}`);
+// §K3c-ACT-UI gates 284→286: +2 gate cho /api/management/{activity,digest} (helper
+// requireSession + requireActivityLogRead/requireActivityDigestEdit).
+assert.equal(a0.counts.gates, 286, `[NEO-M6] gates=286 (K3c +2: /api/management/{activity,digest} gates); got ${a0.counts.gates}`);
 
 // ============================================================
 // MUTATIONS · SÀN đột biến (luật 8f)
@@ -639,8 +658,20 @@ function runMutS3(patchFn, label) {
   //   khác (page.tsx, manual/route.ts, commission-import.ts) đã có edge sẵn ⇒
   //   dedupe giữ nguyên; chỉ engine.ts là caller MỚI của model này. D108 tiền
   //   lệ · bất biến shift đổi CHỦ ĐÍCH kèm bằng chứng đo được (1 findMany call).
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 309,
-    `[MUT⑳] shift phải bằng ĐÚNG 309 db edges (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 · §HF-GRANT-MODEL +2 · HF-BONUS-SURFACE -1 · §HF-SYNC-SILENT +1 · §CHOT-SO PHA 2 +2 · §CHOT-SO-SERVER +2 · §K3a-ACT-CORE +3 · §K4b-ACTPLAN +1 · §K4a-REMIND +1). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  // §K3c-ACT-UI (D297·D301 · 29/08 · UNION K4b+K4a+K3c rebase 4feb65e) +N: net
+  // db edge delta measured post-regen (see chore commit). Gross K3c candidates:
+  //   (a) src/app/api/management/activity/route.ts|db|ActivityEvent (backfill
+  //       findMany qua takeWithWarn D211)
+  //   (b) src/app/api/management/activity/route.ts|db|User (actor name lookup ·
+  //       likely dedupe với /api/users, /api/employees existing edges)
+  //   (c) src/lib/telegram.ts|db|ActivityEvent (dispatchActivityDigests read
+  //       24h window · MỚI hàng đợi cùng telegram.ts→ActivityEvent tuple)
+  //   (d) src/lib/telegram.ts|db|TelegramConfig SẴN (dispatchAlertTelegram từ
+  //       H5) — dedupe · 0 bump.
+  // Atlas dedupe (from,to,kind) tuple: ship pre-rebase measured net +1 (308).
+  // Post-rebase UNION target = 309 + K3c +1 = 310. Xác nhận EXACT sau regen.
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 310,
+    `[MUT⑳] shift phải bằng ĐÚNG 310 db edges (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 · §HF-GRANT-MODEL +2 · HF-BONUS-SURFACE -1 · §HF-SYNC-SILENT +1 · §CHOT-SO PHA 2 +2 · §CHOT-SO-SERVER +2 · §K3a-ACT-CORE +3 · §K4b-ACTPLAN +1 · §K4a-REMIND +1 · §K3c-ACT-UI +1). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

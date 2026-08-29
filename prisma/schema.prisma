@@ -772,6 +772,14 @@ model TelegramConfig {
   // IA/N0 (2026-08-12): `projectId` gỡ cùng model Project (kind='PROJECT'
   // scope biến mất — scope alerts giờ chỉ theo workspaceId).
   enabled     Boolean    @default(true)
+  // K3c-ACT-UI (2026-08-29 · D297·D301·D307 · PLAN §14.3 G4): giờ gửi digest
+  // per-row cho kind='ACTIVITY_DIGEST'. Format "HH:MM" Asia/Ho_Chi_Minh.
+  // NULL cho kind khác (DEFAULT/SECURITY không dùng scheduleTime). Cron
+  // reader /api/cron/tick match 5-min window.
+  scheduleTime String?    @default("13:00")
+  // K3c-ACT-UI (2026-08-29 · D297): last digest run timestamp — chống double-
+  // send trong cùng ngày. Cron writer set sau khi gửi thành công.
+  lastSentAt   DateTime?
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
