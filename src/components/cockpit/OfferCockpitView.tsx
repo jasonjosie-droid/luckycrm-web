@@ -25,6 +25,7 @@ import TimeframeControl from '@/components/timeframe/TimeframeControl';
 import ExplainButton from '@/components/ExplainButton';
 import { Icon } from '@/components/shell/icons';
 import { MONEY_LABELS } from '@/lib/field-registry';
+import { fmtDate } from '@/lib/format';
 import {
   loadCampaignsForProject,
   loadCidCards,
@@ -426,7 +427,7 @@ export async function OfferCockpitView({
                   </div>
                   <div className="text-secondary text-[10.5px] mt-0.5">
                     {c.count} dòng
-                    {c.lastReceivedAt && ` · nhận cuối ${c.lastReceivedAt.toISOString().slice(0, 10)}`}
+                    {c.lastReceivedAt && ` · nhận cuối ${fmtDate(c.lastReceivedAt)}`}
                   </div>
                 </div>
               ))
