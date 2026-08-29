@@ -58,6 +58,9 @@ export default function CommissionEntryForm({ pinnedOffer }: CommissionEntryForm
 
   // 11 useState của form — trước tách sống ở CommissionClient.tsx:99-109.
   const [entryReceivedAt, setEntryReceivedAt] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  // K4a-REMIND (2026-08-30) · NGÀY DỰ KIẾN nhận — tuỳ chọn. Rỗng ⇒ không gửi (server để NULL).
+  // Nuôi rule ruleCommissionOverdue3d (alert khi PENDING quá hạn 3 ngày · GATE §14 G5).
+  const [entryExpectedAt, setEntryExpectedAt] = useState<string>('');
   const [entryEarnedMonth, setEntryEarnedMonth] = useState<string>(() => defaultEarnedMonthNow());
   const [entryStatus, setEntryStatus] = useState<'RECEIVED' | 'PENDING' | 'APPROVED' | 'DECLINED'>('RECEIVED');
   const [entryOfferName, setEntryOfferName] = useState(pinnedOffer?.offerName ?? '');
@@ -90,6 +93,8 @@ export default function CommissionEntryForm({ pinnedOffer }: CommissionEntryForm
           notes: entryNotes.trim() || null,
           earnedMonth: entryEarnedMonth,
           receivedAt: entryReceivedAt,
+          // K4a-REMIND · gửi expectedAt khi user điền · rỗng ⇒ omit ⇒ server để NULL.
+          ...(entryExpectedAt ? { expectedAt: entryExpectedAt } : {}),
           status: entryStatus,
         }),
       });
@@ -101,6 +106,7 @@ export default function CommissionEntryForm({ pinnedOffer }: CommissionEntryForm
         setEntryAmount('');
         setEntryMatchedCid('');
         setEntryNotes('');
+        setEntryExpectedAt('');
         setTimeout(() => router.refresh(), 500);
       }
     } catch (err) {
@@ -173,6 +179,16 @@ export default function CommissionEntryForm({ pinnedOffer }: CommissionEntryForm
             const pm = priorMonthOfDate(e.target.value);
             if (pm) setEntryEarnedMonth(pm);
           }}
+        />
+      </label>
+      <label className="text-xs" title="K4a-REMIND · NGÀY DỰ KIẾN nhận (tuỳ chọn). Sau 3 ngày quá hạn mà PENDING sẽ bắn alert nhắc.">
+        Ngày dự kiến nhận (tuỳ chọn)
+        <input
+          className="lp-input w-full mt-1 font-mono"
+          type="date"
+          value={entryExpectedAt}
+          onChange={(e) => setEntryExpectedAt(e.target.value)}
+          placeholder="Ngày dự kiến nhận (tuỳ chọn)"
         />
       </label>
       <label className="text-xs" title="RECEIVED = chia tiền dùng cột này. PENDING/APPROVED = dự kiến. DECLINED = loại.">

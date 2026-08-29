@@ -42,6 +42,8 @@ type ManualBody = {
   notes?: string | null;
   earnedMonth?: string;
   receivedAt?: string;
+  // K4a-REMIND (2026-08-30) · NGÀY DỰ KIẾN nhận · tuỳ chọn. Omit ⇒ NULL persist.
+  expectedAt?: string;
   status?: string;
 };
 
@@ -86,6 +88,8 @@ export async function POST(req: Request) {
   const notes = body.notes ? String(body.notes).trim() : null;
   const earnedMonth = String(body.earnedMonth || '').trim();
   const receivedAt = String(body.receivedAt || '').trim();
+  // K4a-REMIND · optional · rỗng/undefined ⇒ NULL persist. Validate YYYY-MM-DD only when present.
+  const expectedAt = body.expectedAt ? String(body.expectedAt).trim() : '';
   const status = String(body.status || 'RECEIVED').trim().toUpperCase();
 
   // IA/N1a (2026-08-12) — offerId? có ⇒ bỏ qua yêu cầu offerName; không thì
@@ -116,6 +120,10 @@ export async function POST(req: Request) {
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(receivedAt)) {
     return NextResponse.json({ ok: false, error: 'receivedAt must be YYYY-MM-DD' }, { status: 400 });
+  }
+  // K4a-REMIND · expectedAt optional; validate ONLY when non-empty (empty ⇒ NULL persist).
+  if (expectedAt && !/^\d{4}-\d{2}-\d{2}$/.test(expectedAt)) {
+    return NextResponse.json({ ok: false, error: 'expectedAt must be YYYY-MM-DD when provided' }, { status: 400 });
   }
   if (!VALID_STATUSES.has(status)) {
     return NextResponse.json({ ok: false, error: `invalid-status (allowed: ${[...VALID_STATUSES].join('|')})` }, { status: 400 });
@@ -214,6 +222,8 @@ export async function POST(req: Request) {
         notes,
         earnedMonth,
         receivedAt: new Date(receivedAt),
+        // K4a-REMIND · undefined ⇒ Prisma omits ⇒ column stays NULL (feedback_prisma_json_null_omit_update khuôn).
+        expectedAt: expectedAt ? new Date(expectedAt) : undefined,
         status,
         // Explicit user input — never a backfill.
         backfilled: false,

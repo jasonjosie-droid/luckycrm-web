@@ -10,7 +10,7 @@
 import { NextResponse } from 'next/server';
 import { checkCronToken } from '@/lib/cron/secret';
 import { runAsSystem } from '@/lib/ws-context';
-import { evaluateAllAccountsForStaleness } from '@/lib/alerts/engine';
+import { evaluateAllAccountsForStaleness, evaluateCommissionsForOverdue } from '@/lib/alerts/engine';
 import { expireEventAlerts } from '@/lib/alerts/lifecycle';
 
 export const runtime = 'nodejs';
@@ -25,11 +25,16 @@ export async function GET(req: Request) {
   // qua workspace filter (khớp pattern đã dùng ở /api/alerts/run).
   const created = await runAsSystem(() => evaluateAllAccountsForStaleness());
   const eventExpired = await expireEventAlerts();
+  // K4a-REMIND (2026-08-30) · scan PENDING commission entry quá hạn 3 ngày;
+  // auto-resolve alerts cho entry không còn quá hạn (status thay đổi hoặc dời expectedAt).
+  const commission = await runAsSystem(() => evaluateCommissionsForOverdue());
 
   return NextResponse.json({
     ok: true,
     ts: new Date().toISOString(),
     staleCreated: created.length,
     eventExpired,
+    commissionOverdueCreated: commission.created.length,
+    commissionOverdueResolved: commission.resolvedCount,
   });
 }

@@ -718,6 +718,11 @@ model Alert {
   message           String?
   relatedCid        String?
   relatedCampaignId Int?
+  // K4a-REMIND (2026-08-30) · nullable soft FK to CommissionEntry for commission-scoped
+  // alerts (e.g. COMMISSION_OVERDUE_3D). Same shape as `relatedCampaignId` (typed FK-ish
+  // reference, no @relation, no cascade — accounting-safety pattern). Fill for
+  // commission-scoped alerts; NULL for account/campaign-scoped ones.
+  relatedCommissionEntryId Int?
   status            String    @default("OPEN")
   firstSeenAt       DateTime  @default(now())
   lastSeenAt        DateTime  @default(now())
@@ -1427,6 +1432,11 @@ model CommissionEntry {
   // by monthOf(entryDate) - 1 with backfilled=true flag (see migration).
   earnedMonth String?   @db.VarChar(7)
   receivedAt  DateTime?
+  // K4a-REMIND (2026-08-30) · optional NGÀY DỰ KIẾN nhận (data-entry hint · GATE §14 G5).
+  // Distinct from `receivedAt` (ngày thực nhận). NULL = legacy row or user opted out;
+  // legacy rows stay NULL per D079 (pre-golive · no backfill). Feeds alert rule
+  // ruleCommissionOverdue3d only — GUARD ÂM: KHÔNG chảy vào bất kỳ công thức tiền nào.
+  expectedAt  DateTime?
   status      String    @default("RECEIVED") @db.VarChar(16)
   backfilled  Boolean   @default(false)
 

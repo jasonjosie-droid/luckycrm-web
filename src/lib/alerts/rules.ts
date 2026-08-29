@@ -9,6 +9,11 @@ export type AlertCandidate = {
   message?: string;
   relatedCid: string;
   relatedCampaignId?: number | null;
+  // K4a-REMIND (2026-08-30) · soft FK to CommissionEntry.id, nullable. Non-null
+  // ⇒ commission-scoped alert (COMMISSION_OVERDUE_3D); dedupe by this + type,
+  // not (cid, campaignId). Existing account/campaign rules leave it undefined
+  // ⇒ null persist ⇒ existing dedupe behaviour unchanged.
+  relatedCommissionEntryId?: number | null;
 };
 
 type AccountLike = {
@@ -149,6 +154,45 @@ export function ruleCtrDrop(c: CampaignLike, avgCtrLast3: number, cid: string): 
     message: `Hôm nay ${ctr.toFixed(2)}% · 3-day avg ${avgCtrLast3.toFixed(2)}%`,
     relatedCid: cid,
     relatedCampaignId: c.id,
+  };
+}
+
+// K4a-REMIND (2026-08-30) · Commission entry TRẠNG THÁI: PENDING quá hạn 3 ngày sau expectedAt.
+// Ngưỡng 3 ngày = PLAN §14 G5 (Jason PASS 29/08). RULE-3 pattern: kèm entryId
+// vào candidate ⇒ upsertAndDispatch dedupe theo (type, relatedCommissionEntryId)
+// ⇒ mỗi entry đúng 1 alert OPEN cùng lúc; auto-resolve khi status ≠ 'PENDING'
+// hoặc expectedAt bị dời (lifecycle::resolveClearedForCommission).
+export type CommissionEntryLike = {
+  id: number;
+  status: string;
+  expectedAt?: Date | null;
+  offerName?: string | null;
+  grossAmount?: number | null;
+  currency?: string | null;
+  matchedCid?: string | null;
+};
+
+export const COMMISSION_OVERDUE_DAYS = 3;
+
+export function ruleCommissionOverdue3d(e: CommissionEntryLike, now: Date = new Date()): AlertCandidate | null {
+  if (e.status !== 'PENDING') return null;
+  if (!e.expectedAt) return null;
+  const cutoff = now.getTime() - COMMISSION_OVERDUE_DAYS * 24 * 60 * 60 * 1000;
+  const expectedMs = new Date(e.expectedAt).getTime();
+  if (expectedMs >= cutoff) return null;
+  const daysLate = Math.floor((now.getTime() - expectedMs) / (24 * 60 * 60 * 1000));
+  const label = e.offerName || `entry #${e.id}`;
+  return {
+    type: 'COMMISSION_OVERDUE_3D',
+    severity: 'MEDIUM',
+    title: `Hoa hồng PENDING quá hạn ${daysLate} ngày · ${label}`,
+    message: e.grossAmount != null && e.currency
+      ? `${fmtMoney(Number(e.grossAmount), e.currency)} · dự kiến ${new Date(e.expectedAt).toISOString().slice(0, 10)}`
+      : `Dự kiến ${new Date(e.expectedAt).toISOString().slice(0, 10)}`,
+    // relatedCid dùng matchedCid nếu có (giữ nhất quán khuôn cũ · để /alerts filter theo CID còn ra),
+    // rỗng ⇒ chuỗi rỗng (không cản dedupe · relatedCommissionEntryId mới là khoá thật).
+    relatedCid: e.matchedCid || '',
+    relatedCommissionEntryId: e.id,
   };
 }
 

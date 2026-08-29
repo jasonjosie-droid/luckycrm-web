@@ -10,6 +10,7 @@ import {
   SILENT_TYPES,
   campaignKey,
   resolveClearedForAccount,
+  resolveClearedForCommission,
 } from './lifecycle';
 
 const STATE_ACCOUNT_SET: Set<string> = new Set(STATE_TYPES_ACCOUNT);
@@ -92,6 +93,56 @@ export async function evaluateAccount(accountId: number, ctx: EvalContext) {
   return candidates;
 }
 
+// K4a-REMIND (2026-08-30) · scan cross-workspace CommissionEntry cho PENDING quá hạn 3 ngày.
+// Gọi từ /api/cron/alerts (runAsSystem để bỏ workspace filter · khớp evaluateAllAccountsForStaleness khuôn).
+// Auto-resolve alert cho entry không còn quá hạn qua resolveClearedForCommission (khuôn D1).
+export async function evaluateCommissionsForOverdue() {
+  // Chỉ đọc entry có status='PENDING' AND expectedAt IS NOT NULL (rule tự lọc thêm ngưỡng 3 ngày).
+  // 🟥 D211: query có ORDER BY (id asc) + limit cứng để tránh runaway trong ca có vài chục nghìn dòng
+  // (khuôn takeWithWarn không dùng ở đây vì evaluate cross-workspace chạy trong cron, không phải render).
+  const pending = await prisma.commissionEntry.findMany({
+    where: {
+      status: 'PENDING',
+      expectedAt: { not: null },
+    },
+    select: {
+      id: true,
+      status: true,
+      expectedAt: true,
+      grossAmount: true,
+      currency: true,
+      matchedCid: true,
+      offer: { select: { offerName: true } },
+    },
+    orderBy: { id: 'asc' },
+    take: 5000, // trần cứng · pre-golive dataset nhỏ · alert lookup không phải scan-hot
+  });
+  const now = new Date();
+  const created: rules.AlertCandidate[] = [];
+  const stillOverdueIds = new Set<number>();
+  for (const e of pending) {
+    const cand = rules.ruleCommissionOverdue3d(
+      {
+        id: e.id,
+        status: e.status,
+        expectedAt: e.expectedAt,
+        offerName: e.offer?.offerName ?? null,
+        grossAmount: e.grossAmount != null ? Number(e.grossAmount) : null,
+        currency: e.currency,
+        matchedCid: e.matchedCid,
+      },
+      now,
+    );
+    if (cand) {
+      created.push(cand);
+      stillOverdueIds.add(e.id);
+      await upsertAndDispatch(cand);
+    }
+  }
+  const resolvedCount = await resolveClearedForCommission(stillOverdueIds);
+  return { created, resolvedCount };
+}
+
 export async function evaluateAllAccountsForStaleness() {
   const accounts = await prisma.googleAdsAccount.findMany({
     select: { id: true, cid: true, lastSyncAt: true, computedStatus: true },
@@ -112,14 +163,26 @@ export async function evaluateAllAccountsForStaleness() {
 }
 
 async function upsertAndDispatch(candidate: rules.AlertCandidate) {
-  const existing = await prisma.alert.findFirst({
-    where: {
-      type: candidate.type,
-      relatedCid: candidate.relatedCid,
-      relatedCampaignId: candidate.relatedCampaignId ?? null,
-      status: 'OPEN',
-    },
-  });
+  // K4a-REMIND (2026-08-30) · dedupe khoá phụ thuộc trục:
+  //   commission-scoped (relatedCommissionEntryId != null) ⇒ (type, relatedCommissionEntryId)
+  //   account/campaign      (relatedCommissionEntryId == null) ⇒ (type, relatedCid, relatedCampaignId)
+  // Alert row cũ (pre-K4a) luôn relatedCommissionEntryId=null ⇒ nhánh cũ giữ nguyên hành vi.
+  const isCommissionScoped = candidate.relatedCommissionEntryId != null;
+  const dedupeWhere = isCommissionScoped
+    ? {
+        type: candidate.type,
+        relatedCommissionEntryId: candidate.relatedCommissionEntryId ?? null,
+        status: 'OPEN',
+      }
+    : {
+        type: candidate.type,
+        relatedCid: candidate.relatedCid,
+        relatedCampaignId: candidate.relatedCampaignId ?? null,
+        // Luôn khớp NULL cho non-commission alerts (rows cũ + rows mới không set field này).
+        relatedCommissionEntryId: null,
+        status: 'OPEN',
+      };
+  const existing = await prisma.alert.findFirst({ where: dedupeWhere });
   if (existing) {
     await prisma.alert.update({
       where: { id: existing.id },
@@ -139,6 +202,7 @@ async function upsertAndDispatch(candidate: rules.AlertCandidate) {
       message: candidate.message,
       relatedCid: candidate.relatedCid,
       relatedCampaignId: candidate.relatedCampaignId,
+      relatedCommissionEntryId: candidate.relatedCommissionEntryId ?? null,
       status: 'OPEN',
     },
   });

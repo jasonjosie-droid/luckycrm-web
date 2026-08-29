@@ -633,8 +633,14 @@ function runMutS3(patchFn, label) {
   // (from, to, kind) tuple). Task.relatedDomain field extend + chip embed
   // vào 4 page.tsx sẵn có KHÔNG bump db edge (page chỉ import chip
   // component, không truy db trực tiếp). D108 tiền lệ.
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 308,
-    `[MUT⑳] shift phải bằng ĐÚNG 308 db edges (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 · §HF-GRANT-MODEL +2 · HF-BONUS-SURFACE -1 · §HF-SYNC-SILENT +1 · §CHOT-SO PHA 2 +2 · §CHOT-SO-SERVER +2 · §K3a-ACT-CORE +3 · §K4b-ACTPLAN +1). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  // §K4a-REMIND (2026-08-30 · kỳ 20260829-lkcrm-v2) +1: 1 db edge mới
+  //   src/lib/alerts/engine.ts|db|CommissionEntry (evaluateCommissionsForOverdue
+  //   scan PENDING quá hạn 3 ngày · GATE §14 G5). Các consumer CommissionEntry
+  //   khác (page.tsx, manual/route.ts, commission-import.ts) đã có edge sẵn ⇒
+  //   dedupe giữ nguyên; chỉ engine.ts là caller MỚI của model này. D108 tiền
+  //   lệ · bất biến shift đổi CHỦ ĐÍCH kèm bằng chứng đo được (1 findMany call).
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 309,
+    `[MUT⑳] shift phải bằng ĐÚNG 309 db edges (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 · §HF-GRANT-MODEL +2 · HF-BONUS-SURFACE -1 · §HF-SYNC-SILENT +1 · §CHOT-SO PHA 2 +2 · §CHOT-SO-SERVER +2 · §K3a-ACT-CORE +3 · §K4b-ACTPLAN +1 · §K4a-REMIND +1). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

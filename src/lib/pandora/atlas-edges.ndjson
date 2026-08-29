@@ -154,6 +154,7 @@
 {"from":"src/lib/alerts/crawl-events.ts","fromType":"lib","to":"User","toType":"model","kind":"db"}
 {"from":"src/lib/alerts/engine.ts","fromType":"lib","to":"Alert","toType":"model","kind":"db"}
 {"from":"src/lib/alerts/engine.ts","fromType":"lib","to":"CampaignDailyMetric","toType":"model","kind":"db"}
+{"from":"src/lib/alerts/engine.ts","fromType":"lib","to":"CommissionEntry","toType":"model","kind":"db"}
 {"from":"src/lib/alerts/engine.ts","fromType":"lib","to":"GoogleAdsAccount","toType":"model","kind":"db"}
 {"from":"src/lib/alerts/lifecycle.ts","fromType":"lib","to":"Alert","toType":"model","kind":"db"}
 {"from":"src/lib/analytics/commission-usd-context.ts","fromType":"lib","to":"CommissionEntry","toType":"model","kind":"db"}

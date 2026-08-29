@@ -47,6 +47,17 @@ export default async function CommissionPage() {
     where: { ...wsWhere, currencyId: null },
   });
 
+  // K4a-REMIND (2026-08-30) · counter chống-im-lặng (D127b khuôn). Đếm dòng
+  // PENDING mà chưa điền expectedAt ⇒ báo cho LEADER+ biết còn bao nhiêu row
+  // đang "trống lịch dự kiến" — không có cột này thì alert 3-ngày không có
+  // căn cứ để bắn. Gate theo canManualEntry: LEADER+ mới thấy (D226 khuôn ·
+  // STAFF không có commission write perm ⇒ counter cũng không cần thấy).
+  const pendingMissingExpectedCount = canManualEntry
+    ? await prisma.commissionEntry.count({
+        where: { ...wsWhere, status: 'PENDING', expectedAt: null },
+      })
+    : 0;
+
   // L-4 N4 · Offer summary now splits totalGross into two columns:
   //   totalReceived = sum(grossAmount) WHERE status = 'RECEIVED'
   //   totalPending  = sum(grossAmount) WHERE status IN ('RECEIVED','PENDING','APPROVED')
@@ -104,6 +115,7 @@ export default async function CommissionPage() {
         canManualEntry={canManualEntry}
         canBulkSell={canBulkSell}
         unresolvedCount={unresolvedCount}
+        pendingMissingExpectedCount={pendingMissingExpectedCount}
         recent={recent.map((r) => ({
           id: r.id,
           entryDate: r.entryDate,

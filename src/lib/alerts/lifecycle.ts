@@ -21,6 +21,14 @@ export const STATE_TYPES_ACCOUNT = [
 
 export const STATE_TYPES_CAMPAIGN = ['CAMPAIGN_ENABLED_NO_SPEND'] as const;
 
+// K4a-REMIND (2026-08-30) · STATE cấp commission-entry.
+// Loại TRẠNG THÁI: điều kiện còn ⇒ alert giữ mở; điều kiện tan ⇒ auto-resolve (khuôn D1).
+//   COMMISSION_OVERDUE_3D — CommissionEntry status='PENDING' AND expectedAt < NOW − 3 ngày.
+// Auto-resolve khi status ≠ 'PENDING' (RECEIVED/APPROVED/DECLINED) hoặc expectedAt bị bỏ / dời sau NOW.
+// Khoá dedupe: (type, relatedCommissionEntryId). Không dùng relatedCid — dòng
+// commission có thể không mang matchedCid.
+export const STATE_TYPES_COMMISSION = ['COMMISSION_OVERDUE_3D'] as const;
+
 export const EVENT_TYPES = [
   'NEW_CAMPAIGN_DETECTED',
   'CAMPAIGN_SPEND_SPIKE',
@@ -118,6 +126,46 @@ export async function resolveClearedForAccount(
   }
 
   return resolvedCount;
+}
+
+/**
+ * K4a-REMIND (2026-08-30) · Auto-resolve COMMISSION_OVERDUE_3D cho các entry
+ * không còn quá hạn (status thay đổi khỏi PENDING, hoặc user đã điền expectedAt
+ * ≥ NOW, hoặc entry đã bị xoá). Gọi sau evaluateCommissionsForOverdue.
+ *
+ * @param stillOverdueEntryIds  Set commissionEntryId vẫn còn thoả điều kiện quá hạn.
+ *                              Mọi alert OPEN thuộc STATE_TYPES_COMMISSION có
+ *                              relatedCommissionEntryId NGOÀI set này ⇒ resolve.
+ * @returns số alert được resolve.
+ */
+export async function resolveClearedForCommission(
+  stillOverdueEntryIds: Set<number>,
+): Promise<number> {
+  const now = new Date();
+  const openAlerts = await prisma.alert.findMany({
+    where: {
+      status: 'OPEN',
+      type: { in: STATE_TYPES_COMMISSION as unknown as string[] },
+      relatedCommissionEntryId: { not: null },
+    },
+    select: { id: true, relatedCommissionEntryId: true },
+  });
+  const idsToResolve: number[] = [];
+  for (const a of openAlerts) {
+    if (a.relatedCommissionEntryId != null && !stillOverdueEntryIds.has(a.relatedCommissionEntryId)) {
+      idsToResolve.push(a.id);
+    }
+  }
+  if (idsToResolve.length === 0) return 0;
+  const r = await prisma.alert.updateMany({
+    where: { id: { in: idsToResolve } },
+    data: {
+      status: 'RESOLVED',
+      resolvedAt: now,
+      resolvedBy: 'auto:rule-cleared',
+    },
+  });
+  return r.count;
 }
 
 /**

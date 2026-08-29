@@ -70,12 +70,16 @@ export default function CommissionClient({
   canBulkSell,
   // K3b V6-f · D-gate: số dòng có `currencyId=NULL` — hiện banner cảnh báo.
   unresolvedCount,
+  // K4a-REMIND (2026-08-30) · counter chống-im-lặng · số dòng PENDING chưa điền
+  // expectedAt. LEADER+ thấy (D226 khuôn); STAFF nhận 0 từ server (page.tsx gate).
+  pendingMissingExpectedCount,
 }: {
   recent: Recent[];
   offerSummary: OfferSummary[];
   canManualEntry: boolean;
   canBulkSell: boolean;
   unresolvedCount: number;
+  pendingMissingExpectedCount: number;
 }) {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -471,6 +475,19 @@ export default function CommissionClient({
       {/* Recent entries — K3b V4: hai trạng thái tách bạch (đã bán / chưa bán · float) */}
       <div className="card p-4">
         <h2 className="text-lg font-semibold mb-3">Recent entries (100)</h2>
+
+        {/* K4a-REMIND (2026-08-30) · counter chống-im-lặng · N dòng PENDING chưa
+            điền expectedAt. Hiện với LEADER+ · STAFF không thấy (server gate ⇒ 0). */}
+        {pendingMissingExpectedCount > 0 && (
+          <div
+            className="mb-3 p-2 rounded text-xs"
+            style={{ background: 'var(--status-info-bg, #cff4fc)', color: 'var(--status-info-fg, #055160)', border: '1px solid var(--status-info-fg, #055160)' }}
+            title="PENDING mà không có ngày dự kiến ⇒ alert 3-ngày không có căn cứ để bắn. Điền ngày dự kiến ở form nhập tay hoặc mở nhanh dòng để bổ sung."
+          >
+            <Icon name="warning" size={12} /> <b>{pendingMissingExpectedCount.toLocaleString()}</b> entry PENDING thiếu ngày dự kiến —
+            alert nhắc quá hạn 3 ngày sẽ không bắn cho các dòng này (K4a-REMIND · GATE §14 G5)
+          </div>
+        )}
 
         {/* K3b V6-f · D-gate người ĐỌC counter unresolved — dòng chưa gán đơn vị hoặc mã lạ. */}
         {unresolvedCount > 0 && (
