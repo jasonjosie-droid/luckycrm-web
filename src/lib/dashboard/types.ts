@@ -376,19 +376,4 @@ export type DashboardV1Payload = {
   w11_topProjects: TopProjectsBlock;
   w17_strategyMatrix: StrategyMatrixBlock;
   dataHealth: DataHealth;
-  // K2b · D304 · widget Commission ghim kỳ-chọn − 1 tháng cùng độ dài
-  // (previousRange). Block RỜI, KHÔNG đè MoneyBlock/CompareMoneyBlock —
-  // hero W6 giữ nguyên gate `?cmp=1`, widget này compute LUÔN không đợi tick.
-  // null khi !moneyVisible (STAFF không tick commission ⇒ widget ẨN client-side).
-  // receivedUsd = Σ commissionRowUsdReceivedWithCtx (status='RECEIVED' literal)
-  // earnedUsd   = Σ commissionRowUsdPendingWithCtx  (P+A+R accrual gộp)
-  // PENDING/APPROVED gộp compute inline widget = earnedUsd − receivedUsd (D304 Jason "PENDING/APPROVED" đọc gộp 2 status literal).
-  commissionWidget: CommissionWidgetBlock | null;
-};
-
-// K2b · D304 · Payload block cho widget Commission trên /dashboard.
-export type CommissionWidgetBlock = {
-  receivedUsd: number | null;
-  earnedUsd: number | null;
-  range: TimeframeRange;
 };

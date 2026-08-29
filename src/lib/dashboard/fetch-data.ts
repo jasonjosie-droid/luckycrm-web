@@ -1258,22 +1258,6 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
   const opCostPrevUsd = expensePrev.reduce((s, r) => s + expenseRowUsd(r), 0);
   const commissionPrevUsd = commissionPrev.reduce((s, r) => s + commissionRowUsdWithCtx(r, usdCtx).usd, 0);
 
-  // K2b · D304 · widget Commission ghim kỳ = ctx.prev = previousRange (dịch lùi
-  // 1 tháng cùng độ dài). Compute LUÔN không gate `if (ctx.compare)` — widget
-  // cần kỳ trước mặc định, không đợi user tick `?cmp=1`. Reuse commissionPrev
-  // + helper sẵn (RULE-3 · cấm chép công thức). Widget hiển 3 số theo D304 R1:
-  //   headline = receivedUsd (RECEIVED literal)
-  //   Total    = earnedUsd  (P+A+R accrual gộp)
-  //   PENDING/APPROVED gộp = earnedUsd − receivedUsd (compute INLINE widget)
-  const commissionWidgetReceivedUsd = commissionPrev.reduce(
-    (s, r) => s + commissionRowUsdReceivedWithCtx(r, usdCtx),
-    0,
-  );
-  const commissionWidgetEarnedUsd = commissionPrev.reduce(
-    (s, r) => s + commissionRowUsdPendingWithCtx(r, usdCtx),
-    0,
-  );
-
   const dataHealth: DataHealth = {
     commissionEntriesTotal: commissionCur.length,
     commissionEntriesNonUsd: commissionCur.filter(isCommissionNonUsd).length,
@@ -1609,14 +1593,6 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     w11_topProjects: topProjectsFinal,
     w17_strategyMatrix: matrix,
     dataHealth,
-    // K2b · D304 · widget Commission cho kỳ dịch-lùi-1-tháng cùng độ dài.
-    // Redact server-side: !moneyVisible ⇒ null (STAFF không tick commission ⇒
-    // widget ẨN client-side · D292 GUARD component không tự đọc quyền).
-    commissionWidget: mv ? {
-      receivedUsd: commissionWidgetReceivedUsd,
-      earnedUsd: commissionWidgetEarnedUsd,
-      range: ctx.prev,
-    } : null,
   };
 }
 
