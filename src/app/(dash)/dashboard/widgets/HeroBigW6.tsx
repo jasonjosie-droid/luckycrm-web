@@ -41,9 +41,20 @@ import { Icon } from '@/components/shell/icons';
 // Format kỳ hiển thị: đơn tháng ⇒ "Tháng M/YYYY"; nhiều tháng cùng năm ⇒
 // "Tháng M1-M2/YYYY"; custom cross-year ⇒ "YYYY-MM-DD → YYYY-MM-DD".
 // Pure-fn route-scoped — test giáng đột biến vào chính hàm này.
+//
+// K2b-v2-FIX (29/08 · workflow multi-agent w7ff03uu8 HIGH confidence):
+// prevRange xuyên `unstable_cache` (fetch-data.ts:9) + biên client (`'use client'`
+// DashboardV1Client.tsx:1 → HeroBigW6.tsx:1) bị serialize `Date → ISO string`.
+// Signature union chưa cover string case → `from.getUTCFullYear()` throw
+// `TypeError` khi state='prev' (mount mặc định) → React error boundary
+// "Có lỗi khi tổng hợp số liệu". Try/catch server-side K2b v2 (fetch-data.ts:
+// 1279-1305) KHÔNG cứu vì lỗi ở CLIENT render sau khi payload trả OK.
+// Coerce `instanceof Date ? x : new Date(x)` ở CLIENT — 2 dòng minimum delta,
+// KHÔNG đụng shape server (timeframe.ts:120-124 giữ Date · fetch-data.ts:1575
+// assemble giữ · types.ts:61-65 5 field K2b v2 giữ · A0 GUARD giữ).
 export function formatPeriodLabel(range: TimeframeRange | { fromDate: Date; toDate: Date }): string {
-  const from = range.fromDate;
-  const to = range.toDate;
+  const from = range.fromDate instanceof Date ? range.fromDate : new Date(range.fromDate as unknown as string);
+  const to = range.toDate instanceof Date ? range.toDate : new Date(range.toDate as unknown as string);
   const fY = from.getUTCFullYear();
   const fM = from.getUTCMonth() + 1;
   const tY = to.getUTCFullYear();
@@ -75,7 +86,13 @@ export default function HeroBigW6({
   const isPrevMode = mode === 'prev';
   const headlineUsd = isPrevMode ? (w6.receivedUsd ?? null) : w6.commissionUsd;
   const headlineLabelSuffix = isPrevMode ? 'thu về' : 'kỳ chọn';
-  const periodLabel = isPrevMode && w6.prevRange ? formatPeriodLabel(w6.prevRange) : 'kỳ chọn';
+  // K2b-v2-FIX · V2 null-guard belt-and-braces trước formatPeriodLabel.
+  // Nếu prevRange thiếu fromDate/toDate (payload malformed hoặc pre-K2b v2 shape
+  // shape sau invalidate cache), fallback "—" thay vì cho formatPeriodLabel throw.
+  const periodLabel =
+    isPrevMode && w6.prevRange?.fromDate && w6.prevRange?.toDate
+      ? formatPeriodLabel(w6.prevRange)
+      : (isPrevMode ? '—' : 'kỳ chọn');
 
   return (
     <article
