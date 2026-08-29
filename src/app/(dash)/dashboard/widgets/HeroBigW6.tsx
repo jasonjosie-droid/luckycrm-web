@@ -1,3 +1,5 @@
+'use client';
+
 // W6 · Commission hero (big). Green gradient card per mockup (alt variant).
 // USD-frozen — payload already USD-summed, no currency-mode swap needed.
 //
@@ -8,11 +10,49 @@
 //     "+12.4% vs kỳ trước ($34,567)"
 // Không có `prevAbs` → dòng Δ hiện như cũ, không dấu vết.
 // KHÔNG dùng `compare.money.commissionEarnedUsd` (non-DECLINED) — khác hệ.
+//
+// K2b v2 · D311 clarify D304 (29/08 · sau rollback K2b v1) · MỞ RỘNG shape:
+// - Mặc định state='prev' → hiển 4 số của kỳ picker−1-tháng:
+//     headline: receivedUsd (RECEIVED literal · status='RECEIVED')
+//     hàng phụ: Total (all-status · totalUsd) · Approved (APPROVED literal) · Pending (PENDING literal)
+//     nhãn kỳ: "Tháng M/YYYY · thu về" từ w6.prevRange
+// - Toggle "Xem đúng kỳ" client state → state='current' hiển commissionUsd
+//   (all-status kỳ picker) như hero W6 gốc · 3 số phụ ẨN (Lối P fallback ·
+//   4 số current đối xứng defer wave 3 nếu Jason request).
+// - 5 D294: Trung tính (giữ token màu) · Thoáng (gap-3) · Focus (headline
+//   font-34 primary weight) · Mobile (3 số phụ stack) · Reduced-motion (0
+//   animation motion-safe).
+// - Hiệu ứng thị giác Jason nhấn: RECEIVED headline emphasis · Approved
+//   green success · Pending amber warn · Total neutral.
+// - null → "—" (D142 · fmtUsd null-safe).
+// - showChip GIỮ (data health signal quan trọng · line 41 · MASTER nhắc).
+//
+// KHÔNG rename `commissionUsd` (backward-compat consumer
+// `analytics-hub/commission/page.tsx:154`).
+// KHÔNG đẻ widget mới (RULE-3 · bài học K2b v1 rollback lần 5).
 
+import { useState } from 'react';
 import type { HeroW6, DataHealth } from '@/lib/dashboard/types';
+import type { TimeframeRange } from '@/lib/dashboard/timeframe';
 import { fmtUsd, fmtPctSigned } from '../format';
 import DataHealthChip from './DataHealthChip';
 import { Icon } from '@/components/shell/icons';
+
+// Format kỳ hiển thị: đơn tháng ⇒ "Tháng M/YYYY"; nhiều tháng cùng năm ⇒
+// "Tháng M1-M2/YYYY"; custom cross-year ⇒ "YYYY-MM-DD → YYYY-MM-DD".
+// Pure-fn route-scoped — test giáng đột biến vào chính hàm này.
+export function formatPeriodLabel(range: TimeframeRange | { fromDate: Date; toDate: Date }): string {
+  const from = range.fromDate;
+  const to = range.toDate;
+  const fY = from.getUTCFullYear();
+  const fM = from.getUTCMonth() + 1;
+  const tY = to.getUTCFullYear();
+  const tM = to.getUTCMonth() + 1;
+  if (fY === tY && fM === tM) return `Tháng ${fM}/${fY}`;
+  if (fY === tY) return `Tháng ${fM}-${tM}/${fY}`;
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  return `${iso(from)} → ${iso(to)}`;
+}
 
 export default function HeroBigW6({
   w6,
@@ -25,24 +65,60 @@ export default function HeroBigW6({
 }) {
   // L-2c · HeroBigW6 is only rendered by DashboardV1Client when moneyVisible.
   // Guard here as belt-and-braces for the nullable fields (roi1Avg, byGateway).
+  const [mode, setMode] = useState<'prev' | 'current'>('prev');
+
   const showChip = w6.commissionUsd === 0 && dataHealth.commissionEntriesNonUsd > 0;
   const bg = w6.byGateway;
   const showPrev = prevAbs != null;
+
+  // K2b v2 · state='prev' → 4 số kỳ picker−1-tháng · state='current' → 1 số commissionUsd all-status.
+  const isPrevMode = mode === 'prev';
+  const headlineUsd = isPrevMode ? (w6.receivedUsd ?? null) : w6.commissionUsd;
+  const headlineLabelSuffix = isPrevMode ? 'thu về' : 'kỳ chọn';
+  const periodLabel = isPrevMode && w6.prevRange ? formatPeriodLabel(w6.prevRange) : 'kỳ chọn';
+
   return (
     <article
       aria-labelledby="w6-label"
       className="rounded-xl p-5 min-h-[150px] text-white bg-gradient-to-br from-badge-good to-badge-good-hover flex flex-col"
     >
-      <div id="w6-label" className="text-[11px] uppercase tracking-wider text-white/90 mb-2 flex items-center gap-1.5">
-        <Icon name="card_giftcard" size={12} /> Commission thu về (USD)
+      <div className="flex items-start justify-between gap-2 mb-2">
+        <div id="w6-label" className="text-[11px] uppercase tracking-wider text-white/90 flex items-center gap-1.5">
+          <Icon name="card_giftcard" size={12} /> Commission {headlineLabelSuffix} (USD)
+        </div>
+        {/* Toggle "Xem đúng kỳ" — client state, không đổi URL (D304 vế 3). */}
+        <button
+          type="button"
+          onClick={() => setMode((m) => (m === 'prev' ? 'current' : 'prev'))}
+          className="text-[10px] uppercase tracking-wide text-white/85 hover:text-white underline underline-offset-2 whitespace-nowrap"
+          aria-label={isPrevMode ? 'Xem đúng kỳ đang chọn' : 'Về kỳ mặc định (dịch lùi 1 tháng)'}
+        >
+          {isPrevMode ? 'Xem đúng kỳ' : 'Về kỳ mặc định'}
+        </button>
       </div>
-      <div className="text-[34px] leading-tight font-semibold tabular-nums">{fmtUsd(w6.commissionUsd)}</div>
+      {/* Headline: RECEIVED literal (state='prev') hoặc commissionUsd all-status (state='current'). */}
+      <div className="text-[34px] leading-tight font-semibold tabular-nums">{fmtUsd(headlineUsd)}</div>
       <div className="text-xs text-white/85 mt-1.5">
-        ROI-1 trung bình {w6.roi1Avg == null ? '—' : `${w6.roi1Avg.toFixed(2)}x`}
-        {' · '}
-        {fmtPctSigned(w6.delta30dPct)} vs kỳ trước
-        {showPrev ? ` (${fmtUsd(prevAbs)})` : ''}
+        {isPrevMode ? periodLabel : (
+          <>
+            ROI-1 trung bình {w6.roi1Avg == null ? '—' : `${w6.roi1Avg.toFixed(2)}x`}
+            {' · '}
+            {fmtPctSigned(w6.delta30dPct)} vs kỳ trước
+            {showPrev ? ` (${fmtUsd(prevAbs)})` : ''}
+          </>
+        )}
       </div>
+      {/* K2b v2 · 3 số phụ font nhỏ CHỈ khi state='prev' (D311 · 4 số kỳ prev).
+          state='current' ẩn 3 số phụ (Lối P fallback · 4 số current đối xứng
+          defer wave 3 nếu Jason request). Mobile stack vertical · sm:flex-row. */}
+      {isPrevMode && (
+        <div className="flex flex-col sm:flex-row flex-wrap gap-x-3.5 gap-y-1 mt-2.5 text-[11px]">
+          <span className="text-white/85">Total <span className="tabular-nums">{fmtUsd(w6.totalUsd ?? null)}</span></span>
+          <span className="text-status-good-fg" aria-label="Approved">Approved <span className="tabular-nums">{fmtUsd(w6.approvedUsd ?? null)}</span></span>
+          <span className="text-status-warn-fg" aria-label="Pending">Pending <span className="tabular-nums">{fmtUsd(w6.pendingUsd ?? null)}</span></span>
+        </div>
+      )}
+      {/* Gateway breakdown giữ (Phase E · consumer legacy). */}
       <div className="flex flex-wrap gap-x-3.5 gap-y-1 mt-2.5 text-[11px] text-white/80">
         <span>PayPal {fmtUsd(bg?.PAYPAL)}</span>
         <span>Wise {fmtUsd(bg?.WISE)}</span>

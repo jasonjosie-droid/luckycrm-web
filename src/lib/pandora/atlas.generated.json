@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-29T16:22:04+07:00",
-  "gitSha": "a71b367",
+  "generatedAt": "2026-08-29T16:23:31+07:00",
+  "gitSha": "8ef0a61",
   "counts": {
     "pages": 76,
     "apiRoutes": 202,
@@ -3464,8 +3464,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1624,
-      "hash": "f16467cf"
+      "loc": 1677,
+      "hash": "b829555b"
     },
     {
       "path": "src/lib/dashboard/scale-ngang.ts",
@@ -3479,8 +3479,8 @@
     },
     {
       "path": "src/lib/dashboard/types.ts",
-      "loc": 380,
-      "hash": "5d3c4a5b"
+      "loc": 407,
+      "hash": "626e64fd"
     },
     {
       "path": "src/lib/db.ts",
@@ -24114,7 +24114,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 1605
+            "line": 1658
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"

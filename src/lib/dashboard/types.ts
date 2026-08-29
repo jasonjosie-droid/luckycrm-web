@@ -36,6 +36,33 @@ export type HeroW6 = {
   // vào dòng Δ gốc: "+X% vs kỳ trước ($Z)". KHÔNG dùng compare.money.commissionEarnedUsd
   // (hệ dồn tích, non-DECLINED) — khác hệ với Δ hero → ghép = vi phạm CANON §5.
   prevCommissionUsd?: number | null;
+  // K2b v2 · D311 clarify D304 · 4 số widget Commission MỞ RỘNG hero W6.
+  // Kỳ picker−1-tháng mặc định (D304 vế 1&2 · reuse commissionPrev hoisted
+  // ở Promise.all fetch-data.ts:1147 · 0 fetch mới · 0 round-trip). Compute
+  // LUÔN không gate `?cmp=1` (khác `prevCommissionUsd` chỉ khi ctx.compare)
+  // — widget cần kỳ trước mặc định, không đợi user tick.
+  //
+  // Bọc try/catch defensive trong assemble compute (bài học K2b v1 crash) —
+  // nếu 1 row bất thường (usdCtx invalid, saleRateVnd throw), 4 field null
+  // fallback · UI ẩn 4 số phụ · commissionUsd cũ vẫn hiển thị.
+  //
+  // KHÔNG rename `commissionUsd` (backward-compat consumer
+  // `analytics-hub/commission/page.tsx:154` giữ nguyên).
+  // KHÔNG đẻ widget mới (RULE-3 · bài học K2b v1 rollback lần 5 · D311 GUARD).
+  //
+  // Enum literal đóng (schema.prisma:1420 · PENDING | APPROVED | DECLINED | RECEIVED):
+  //   receivedUsd  = filter status='RECEIVED' → reduce grossAmount USD
+  //   totalUsd     = reduce all-status grossAmount USD (alias commissionUsd cho kỳ prev)
+  //   approvedUsd  = filter status='APPROVED' literal → reduce (NOT gộp với PENDING)
+  //   pendingUsd   = filter status='PENDING'  literal → reduce (NOT gộp với APPROVED)
+  //   prevRange    = ctx.prev (previousRange metadata cho nhãn kỳ "Tháng M/YYYY")
+  //
+  // Redact: `mv=false` (STAFF không tick commission) ⇒ 4 field null · UI ẩn.
+  receivedUsd?: number | null;
+  totalUsd?: number | null;
+  approvedUsd?: number | null;
+  pendingUsd?: number | null;
+  prevRange?: TimeframeRange;
 };
 
 // Empty-state signal for widgets that render USD aggregates. When these

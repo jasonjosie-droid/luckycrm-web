@@ -1258,6 +1258,52 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
   const opCostPrevUsd = expensePrev.reduce((s, r) => s + expenseRowUsd(r), 0);
   const commissionPrevUsd = commissionPrev.reduce((s, r) => s + commissionRowUsdWithCtx(r, usdCtx).usd, 0);
 
+  // K2b v2 · D311 clarify D304 · 4 số Commission MỞ RỘNG hero W6 cho kỳ
+  // picker−1-tháng (D304 vế 1&2). Compute LUÔN không gate `if (ctx.compare)`
+  // (widget cần kỳ trước mặc định · không đợi user tick `?cmp=1`). Reuse
+  // `commissionPrev` HOISTED ở Promise.all line 1147 (0 fetch mới · 0 query
+  // mới · 0 round-trip · 0 network cost).
+  //
+  // Try/catch defensive (bài học K2b v1 rollback sha 520c72a crash /dashboard):
+  // nếu 1 row bất thường (usdCtx invalid, saleRateVnd throw, status object
+  // bất ngờ), fallback 4 field null · console.error log · KHÔNG crash
+  // fetchDashboardData · `commissionUsd` cũ (line 1249) vẫn hiển UI.
+  //
+  // Enum literal filter đúng schema.prisma:1420: 'RECEIVED' · 'APPROVED' ·
+  // 'PENDING' (không SETTLED — K2b v1 drift). Pattern `r.status === 'X'`
+  // literal string (không dùng helper isReceivedStatus/isPendingLikeStatus
+  // vì các helper đó có unknown-default RECEIVED semantic khác literal · D142).
+  let w6ReceivedUsd: number | null = null;
+  let w6TotalUsd: number | null = null;
+  let w6ApprovedUsd: number | null = null;
+  let w6PendingUsd: number | null = null;
+  if (ctx.moneyVisible) {
+    try {
+      w6ReceivedUsd = commissionPrev.reduce(
+        (s, r) => (r?.status === 'RECEIVED' ? s + commissionRowUsdWithCtx(r, usdCtx).usd : s),
+        0,
+      );
+      w6TotalUsd = commissionPrev.reduce(
+        (s, r) => s + commissionRowUsdWithCtx(r, usdCtx).usd,
+        0,
+      );
+      w6ApprovedUsd = commissionPrev.reduce(
+        (s, r) => (r?.status === 'APPROVED' ? s + commissionRowUsdWithCtx(r, usdCtx).usd : s),
+        0,
+      );
+      w6PendingUsd = commissionPrev.reduce(
+        (s, r) => (r?.status === 'PENDING' ? s + commissionRowUsdWithCtx(r, usdCtx).usd : s),
+        0,
+      );
+    } catch (e) {
+      console.error('[K2b-v2] hero W6 4-số compute failed, fallback null:', e);
+      w6ReceivedUsd = null;
+      w6TotalUsd = null;
+      w6ApprovedUsd = null;
+      w6PendingUsd = null;
+    }
+  }
+
   const dataHealth: DataHealth = {
     commissionEntriesTotal: commissionCur.length,
     commissionEntriesNonUsd: commissionCur.filter(isCommissionNonUsd).length,
@@ -1520,6 +1566,13 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
         delta30dPct: w6_delta30dPct,
         byGateway: w6_byGateway,
         prevCommissionUsd: w6_prevCommissionUsd,
+        // K2b v2 · D311 · 4 số kỳ prev + metadata range (compute LUÔN không
+        // gate compare · null khi !mv · try/catch defensive fallback null).
+        receivedUsd: w6ReceivedUsd,
+        totalUsd: w6TotalUsd,
+        approvedUsd: w6ApprovedUsd,
+        pendingUsd: w6PendingUsd,
+        prevRange: ctx.prev,
       },
       w5: {
         netProfitUsd: w5_netProfitUsd,
