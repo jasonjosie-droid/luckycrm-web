@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-08-29T11:29:19+07:00",
-  "gitSha": "ebb528f",
+  "generatedAt": "2026-08-29T11:34:50+07:00",
+  "gitSha": "f1de967",
   "counts": {
     "pages": 76,
     "apiRoutes": 202,
     "models": 95,
     "libs": 203,
     "navItems": 46,
-    "lppFiles": 112,
+    "lppFiles": 113,
     "lppBackground": 26,
-    "lppLibs": 54,
+    "lppLibs": 55,
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
@@ -4185,6 +4185,11 @@
       "hash": "bf8ba1f2"
     },
     {
+      "path": "src/lib/activity-collector.js",
+      "loc": 194,
+      "hash": "182f4cdf"
+    },
+    {
       "path": "src/lib/adapters-tier3.js",
       "loc": 145,
       "hash": "e81391fc"
@@ -4256,8 +4261,8 @@
     },
     {
       "path": "src/lib/gpm-detect.js",
-      "loc": 391,
-      "hash": "6a23530e"
+      "loc": 418,
+      "hash": "b5c9d5d0"
     },
     {
       "path": "src/lib/log-buffer.js",
@@ -4401,8 +4406,8 @@
     },
     {
       "path": "src/lib/sync-client.js",
-      "loc": 628,
-      "hash": "23e2a0b2"
+      "loc": 649,
+      "hash": "edeb075b"
     },
     {
       "path": "src/lib/tier2-mode.js",

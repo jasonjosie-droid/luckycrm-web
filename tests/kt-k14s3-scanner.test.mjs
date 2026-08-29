@@ -551,10 +551,13 @@ const OLD_9_LKCRM = { pages: 76, apiRoutes: 202, models: 95, libs: 203, navItems
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
+// K3b-ACT-LPP (D308+D309 · 29/08 · lucky-player-ext 4d078d0): lppFiles 112→113
+// vì thêm `lucky-player-ext/src/lib/activity-collector.js` (5 LPP kind whitelist
+// bám K3a landed · 6 FORBIDDEN_PATTERN reject dual-write · D310 4 mắt gate PASS).
 // lppBackground giữ 26 (không thêm file bg mới). cards/drift giữ.
 // K1a-NAV6 (2026-08-29): drift 282→283 vì /management/page.tsx stub CHƯA có
 // card entry trong pandora config. K3c wave-3 hoàn thiện sẽ add card + drift co lại.
-const OLD_9_LPP = { lppFiles: 112, lppBackground: 26, cards: 3, drift: 283 };
+const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 283 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
