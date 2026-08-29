@@ -7,6 +7,8 @@ import { expenseRepo } from '@/lib/treasury';
 import { prisma } from '@/lib/db';
 import { positiveAmount } from '@/lib/money-safety';
 import { invalidateDashboardBroad } from '@/lib/dashboard/cache-invalidator';
+// K3a-ACT-CORE · D308 (2026-08-29) — nhật ký EXPENSE_CREATE (dòng tiền · PLAN §5-K3a).
+import { emitActivity } from '@/lib/activity/emit';
 
 export const runtime = 'nodejs';
 
@@ -95,5 +97,20 @@ export async function POST(req: Request) {
   });
   // Dashboard v1 patch P13 · new expense changes W13 chips + W5 netProfit.
   invalidateDashboardBroad();
+  // K3a-ACT-CORE · D308 — ghi 1 dòng ActivityEvent EXPENSE_CREATE. actorUserId
+  // LOOKUP từ session.sub (D308 GUARD b) · workspaceId từ writeWsId đã resolve
+  // server-side (không lấy từ body). Payload whitelist: category+amount+currency
+  // — CẤM đưa description/note (có thể chứa PII/secret · EV-02 · D296).
+  if (writeWsId != null) {
+    try {
+      await emitActivity(session, {
+        workspaceId: writeWsId,
+        kind: 'EXPENSE_CREATE',
+        targetKind: 'expense',
+        targetRef: String(created?.id ?? ''),
+        payload: { category: String(body.category), amount, currency: body.currency ? String(body.currency) : null },
+      });
+    } catch { /* non-fatal */ }
+  }
   return NextResponse.json({ ok: true, row: created });
 }

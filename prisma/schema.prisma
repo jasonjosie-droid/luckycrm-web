@@ -51,6 +51,7 @@ model Workspace {
   scheduledReports          ScheduledReport[]
   treasuryAccounts          TreasuryAccount[] // K9b · sổ ký quỹ 2 chân (D32 nhịp 2)
   treasuryTransfers         TreasuryTransfer[]
+  activityEvents            ActivityEvent[] // K3a-ACT-CORE · D308 nhật ký hoạt động (ws-scoped, 3-month purge D307)
 }
 
 // Per-workspace opt-in access to a gated feature. Absence of a row = no access.
@@ -676,7 +677,7 @@ model AccountStatementPeriod {
   convRateAt    DateTime?
   spendTotalUsd Decimal?  @db.Decimal(18, 6)
 
-  transactions Json?
+  transactions   Json?
   // project-cockpit Phase A (2026-08-09 · DATA_CONTRACT §6b). Chi tiêu từng
   // campaign do Google chốt trong kỳ, từ RPC root[6]. Shape:
   //   [{id: string, name: string, cost: number}]
@@ -684,7 +685,7 @@ model AccountStatementPeriod {
   // (sai số ≤ 0.01). Ghi ở Phase B của cockpit (sync-upsert.ts). Nullable —
   // ext bản cũ không gửi → null, không side-effect. N3: closedAt != null →
   // KHÔNG ghi đè.
-  campaigns    Json?
+  campaigns      Json?
   // project-cockpit Phase B (2026-08-10 · DATA_CONTRACT §4.4 · D14 hướng (a)).
   // Thẻ thanh toán quan sát được TRONG KỲ (không phải "thẻ hiện hành"). Shape:
   //   [{brand: string, last4: string, lastSeen: string|null}]
@@ -694,15 +695,15 @@ model AccountStatementPeriod {
   // join (brand,last4) với PrepaidCard.brand/last4. Không backfill được —
   // Google chỉ hiện thẻ trong mô tả giao dịch của kỳ đang xem. N3: closedAt
   // != null → KHÔNG ghi đè. Nullable — ext bản cũ không gửi thì null.
-  cards        Json?
+  cards          Json?
   // N3 · Non-null closedAt = period locked. rollup.ts + sync-upsert.ts MUST NOT overwrite.
-  closedAt     DateTime?
+  closedAt       DateTime?
   // §CHOT-SO-SERVER (2026-08-28 · D277 · D278). Nhớ ai chốt kỳ này — nguồn quyền
   // để cửa gỡ (canClearCloseBookLock) kiểm own-CID không phải suy từ payload.
   // Nullable additive · single-write via COALESCE (first close wins) — cùng khuôn
   // GoogleAdsAccount.closedByUserId:378. Opaque sync ⇒ NULL literal ::int, không stamp.
   closedByUserId Int?
-  lastSyncAt   DateTime  @default(now())
+  lastSyncAt     DateTime  @default(now())
 
   @@unique([cid, year, month])
   @@index([workspaceId, year, month])
@@ -2419,4 +2420,74 @@ model PandoraSealed {
   updatedBy Int
   updatedAt DateTime @updatedAt
   createdAt DateTime @default(now())
+}
+
+// K3a-ACT-CORE · D308 (2026-08-29 · MULTI:2 data+permissions) — nhật ký hoạt động
+// v1 (D297·D301). Nhà chung cho sự kiện SỐNG (không phải audit/security).
+//
+// LKCRM v2 UX học ProjectOS — Staff làm việc, Founder/Leader theo dõi qua bảng
+// realtime + digest Telegram. Hai sổ hai vai (PLAN §7 row 2):
+//   · AuditLog/SystemAuditLog: quản trị/bảo mật (login/logout/2FA/feature-grant),
+//     KHÔNG dời — activity view ĐỌC audit-log rồi project vào view (D308 GUARD c).
+//   · ActivityEvent (bảng này): CÔNG VIỆC — chốt sổ/mở lại, dòng tiền (expense,
+//     fund, commission), offer status transitions, export, LPP events (GPM profile
+//     start/end, campaigns pushed, CID verified/payment) — Founder/Leader xem
+//     (Staff không, D307 vế "no staff notice").
+//
+// Contract cứng — vi phạm ⇒ D308 GUARD ĐỎ:
+//   (a) mọi ingest đi qua src/lib/sync-upsert.ts (LPP · records path khuôn D288)
+//       hoặc src/lib/activity/emit.ts (LKCRM hooks) — CẤM /api/lpp/* hay
+//       /api/activity endpoint mới (RULE-0 PLAN §2).
+//   (b) actorUserId LOOKUP server-side từ session/token — CẤM lấy từ payload
+//       (ARCH §2.3 luật ÂM tối thượng · leo thang quyền chéo tenant).
+//   (c) sự kiện quyền (LOGIN/LOGOUT/2FA/FEATURE_GRANT/FOUNDER_POWER) đã có
+//       audit() ghi vào AuditLog — CẤM emitActivity() cho các sự kiện đó
+//       (dual-write · sổ lệch nhau silent).
+//   (d) opaque=SYSTEM sync (D243 stealth) ⇒ SKIP + count, KHÔNG ghi activity
+//       (parity với closeBookRecords khuôn D288 GUARD vế 3).
+//
+// Purge 3 tháng (D307): src/lib/cron/job-registry.ts entry 'activity-purge'
+// chạy handler xoá WHERE serverTime < now - 90d. Writer thật + guard purge-
+// có-writer (memory feedback_data_gate_needs_a_writer HARD).
+//
+// dedupeKey: unique per (workspaceId, dedupeKey) — chống flood D141 khuôn.
+// Emit tính key = hash-like (kind + targetRef + serverTime rounded to N seconds)
+// stringify vào key. Prisma reject duplicate P2002 ⇒ skip + count (không throw).
+model ActivityEvent {
+  id          Int       @id @default(autoincrement())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId Int
+  // D308 GUARD b: LOOKUP server-side từ session.sub (LKCRM hooks) hoặc
+  // LppToken.userId → Membership (LPP path · khuôn D289). CẤM từ payload.
+  // Nullable: sự kiện system-generated (VD cron auto-close-book) actor=null
+  // được phép — vế "cấm payload" vẫn giữ (null từ server, không phải payload).
+  actorUserId Int?
+  // 'lpp' | 'lkcrm' — whitelist runtime tại emit()/upsertEnvelope activityEvents branch.
+  source      String
+  // ActivityKind whitelist đóng — enum-esque runtime guard tại src/lib/activity/kinds.ts.
+  // Danh mục D301 + PLAN §5-K3a: CLOSE_BOOK_LOCK · CLOSE_BOOK_UNLOCK · EXPENSE_CREATE
+  // · EXPENSE_EDIT · FUND_CONTRIBUTION · COMMISSION_ENTRY · OFFER_STATUS_CHANGE
+  // · EXPORT_SHEET_SYNC · EXPORT_XLSX · LPP_GPM_PROFILE_START · LPP_GPM_PROFILE_END
+  // · LPP_CAMPAIGNS_PUSHED · LPP_CID_VERIFIED · LPP_CID_PAYMENT.
+  type        String
+  // 'cid' | 'offer' | 'expense' | 'commission' | 'fund' | 'sheet' | 'gpm_profile'
+  // — thư mục target loại, dùng để filter view (K3c).
+  targetKind  String?
+  // ID/slug tham chiếu (VD cid='123-456-7890' hoặc offerId='42').
+  targetRef   String?
+  // JSON stringified — field-level whitelist per type (P5). CẤM credential/số
+  // thẻ/password (EV-02 + D296). Cap 4KB — flood defense.
+  payloadJson String?
+  // Server authoritative time (giờ ghi sổ · khuôn D289 vế "server holds truth").
+  serverTime  DateTime  @default(now())
+  // Metadata thời gian ext báo (source='lpp' mới có · nullable cho lkcrm).
+  extTime     DateTime?
+  // dedupeKey: (workspaceId, dedupeKey) unique. Prisma P2002 ⇒ skip + count.
+  dedupeKey   String
+  createdAt   DateTime  @default(now())
+
+  @@unique([workspaceId, dedupeKey])
+  @@index([workspaceId, serverTime])
+  @@index([workspaceId, actorUserId, serverTime])
+  @@index([workspaceId, type, serverTime])
 }

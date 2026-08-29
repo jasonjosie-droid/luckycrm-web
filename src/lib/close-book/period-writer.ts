@@ -8,6 +8,12 @@
 
 import type { prisma as prismaSingleton } from '../db';
 import type { CloseBookPeriodAction } from './period-decision.mjs';
+// K3a-ACT-CORE · D308 (2026-08-29) — nhật ký hoạt động cho close-book actions.
+// Hook tại WRITER là nhà chung một-nguồn (D209/RULE-3): cả LPP-path (sync-upsert
+// records/items loop) lẫn LKCRM route/action tương lai đều đi qua đây → 1 chỗ
+// emit. Dedupe by (kind, cid, serverTime rounded 10s) chống double-emit trong
+// cùng envelope tick.
+import { emitActivityByUserId } from '../activity/emit';
 
 // Kiểu prisma hàm này chấp nhận = ĐÚNG kiểu singleton `prisma` sync-upsert đang
 // dùng. Không cố dựng union `PrismaClient | TransactionClient` — Prisma extend
@@ -87,6 +93,22 @@ export async function writeCloseBookPeriodAction({
           errorMessage: null,
         },
       }).catch(() => {});
+      // K3a-ACT-CORE · D308 — emit CLOSE_BOOK_LOCK sau writer success. ownerUserId
+      // đã RESOLVE server-side (LppToken hoặc session route). Dedupe 10s window
+      // chống double-emit khi cùng CID chạy items+records path cùng envelope.
+      // Number(affected)===0 nghĩa là idempotent no-op (COALESCE giữ mốc cũ) —
+      // vẫn emit vì hành động USER là "bấm chốt", không phải state change.
+      if (ownerUserId != null) {
+        try {
+          await emitActivityByUserId(ownerUserId, {
+            workspaceId,
+            kind: 'CLOSE_BOOK_LOCK',
+            targetKind: 'cid',
+            targetRef: cid,
+            payload: { affected: Number(affected ?? 0) },
+          });
+        } catch { /* non-fatal — mất activity ≠ mất khoá */ }
+      }
       return { applied: true, affected: Number(affected ?? 0), error: null };
     } catch (err) {
       return { applied: false, affected: 0, error: `period-lock-failed:${cid}:${String((err as Error).message).slice(0, 80)}` };
@@ -123,6 +145,19 @@ export async function writeCloseBookPeriodAction({
         errorMessage: null,
       },
     }).catch(() => {});
+    // K3a-ACT-CORE · D308 — emit CLOSE_BOOK_UNLOCK sau writer success. Chỉ vào
+    // đây khi existsLocked+affected>0 (pre-check ngay trên đã trả về nếu skip).
+    if (ownerUserId != null) {
+      try {
+        await emitActivityByUserId(ownerUserId, {
+          workspaceId,
+          kind: 'CLOSE_BOOK_UNLOCK',
+          targetKind: 'cid',
+          targetRef: cid,
+          payload: { affected: Number(affected ?? 0) },
+        });
+      } catch { /* non-fatal */ }
+    }
     return { applied: true, affected: Number(affected ?? 0), error: null };
   } catch (err) {
     return { applied: false, affected: 0, error: `period-unlock-failed:${cid}:${String((err as Error).message).slice(0, 80)}` };

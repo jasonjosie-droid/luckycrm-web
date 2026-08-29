@@ -538,7 +538,16 @@ assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1
 // K1a-NAV6 (2026-08-29 · D291·D302): pages 75→76 (+ /management/page.tsx stub),
 // navItems 45→46 (+/management nav entry · gộp section Ads vào Operations).
 // libs/apiRoutes/models không đổi.
-const OLD_9_LKCRM = { pages: 76, apiRoutes: 202, models: 94, libs: 201, navItems: 46 };
+// §K3a-ACT-CORE (D308 · 29/08 · kỳ 20260829-lkcrm-v2): models 94→95 vì thêm
+// `ActivityEvent` (nền nhật ký hoạt động · D297·D301·D308 · migration
+// `20260829000000_activity_event_v1`); libs 201→203 vì thêm 2 file `.ts` mới
+// dưới nhà `src/lib/activity/`: `emit.ts` (hooks LKCRM · emitActivity + variant
+// emitActivityByUserId) + `purge.ts` (writer thật 3-month retention · D307 ·
+// gọi từ cron `SYSTEM_JOB_ENTRIES['activity-purge']`). Sidecar
+// `kinds.mjs+kinds.d.mts` KHÔNG cộng libs (scanner đếm `.ts` khác `.mjs`,
+// cùng luật với close-book-decision/formulas/budget-terms).
+// apiRoutes giữ. D108 tiền lệ — bất biến đếm đổi CHỦ ĐÍCH (rebase merge K1a+K3a).
+const OLD_9_LKCRM = { pages: 76, apiRoutes: 202, models: 95, libs: 203, navItems: 46 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -600,8 +609,14 @@ function runMutS3(patchFn, label) {
   //   scope via ownCidWhere REUSE). logCloseBookUnlockDenied.syncLog dedupe với
   //   period-writer edge SẴN ⇒ 0 bump SyncLog. sync-upsert.ts records loop chỉ
   //   gọi helper ⇒ 0 bump sync-upsert-side.
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 304,
-    `[MUT⑳] shift phải bằng ĐÚNG 304 db edges (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 · §HF-GRANT-MODEL +2 · HF-BONUS-SURFACE -1 · §HF-SYNC-SILENT +1 · §CHOT-SO PHA 2 +2 · §CHOT-SO-SERVER +2). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  // §K3a-ACT-CORE (D308 · 29/08 · kỳ 20260829-lkcrm-v2) +3: 3 db edges tới
+  // ActivityEvent model — (a) src/lib/sync-upsert.ts|db|ActivityEvent (envelope
+  // records path activityEvents branch), (b) src/lib/activity/emit.ts|db|
+  // ActivityEvent (LKCRM hooks writer), (c) src/lib/activity/purge.ts|db|
+  // ActivityEvent (cron purge 3-month · D307). D108 tiền lệ — bất biến shift
+  // đổi CHỦ ĐÍCH kèm bằng chứng đo được (3 emit call sites + 1 deleteMany).
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 307,
+    `[MUT⑳] shift phải bằng ĐÚNG 307 db edges (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 · §HF-GRANT-MODEL +2 · HF-BONUS-SURFACE -1 · §HF-SYNC-SILENT +1 · §CHOT-SO PHA 2 +2 · §CHOT-SO-SERVER +2 · §K3a-ACT-CORE +3). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

@@ -26,6 +26,13 @@ import {
   pickIncomingBusinessValues,
   sameBusinessValues,
 } from './billing-snapshot/dedupe.mjs';
+// §K3a-ACT-CORE · D308 (2026-08-29) — whitelist ĐÓNG cho activity kind + caps.
+// Sidecar .mjs+.d.mts (ARCH §5 · luật 8e KHÔNG có .ts trùng basename).
+import {
+  isActivityKind,
+  ACTIVITY_EVENTS_PER_ENVELOPE_CAP,
+  PAYLOAD_JSON_CAP_BYTES,
+} from './activity/kinds.mjs';
 
 // billings-usd (2026-08-02) · Historical USD lock helper.
 // Called from sync-upsert per-account. Priority:
@@ -232,6 +239,19 @@ export type EnvelopeCloseBookRecord = {
   closedAt?: string | null; // audit only — writer server tự stamp thời điểm gỡ
 };
 
+// §K3a-ACT-CORE · D308 (2026-08-29 · MULTI:2 data+permissions). Envelope extend
+// piggyback nhật ký hoạt động từ LPP (K3b sender). CẤM khai actorUserId/source/
+// workspaceId ở đây — server LOOKUP từ opts (khuôn D289 vế 1: existing target's
+// ws thắng opts; luật ÂM tối thượng ARCH §2.3 · D308 GUARD b).
+export type EnvelopeActivityEvent = {
+  type: string;                         // ActivityKind whitelist — server enforce runtime (kinds.ts)
+  targetKind?: string | null;
+  targetRef?: string | null;
+  payloadJson?: string | null;          // ext stringify sẵn (server cap size)
+  extTime?: string | null;              // ISO — thời điểm ext báo (metadata)
+  dedupeKey: string;                    // ext-derived; server RESPECT (P2002 ⇒ skip + count · D141)
+};
+
 export type Envelope = {
   envelopeVersion?: 1 | 2;
   deviceId?: string;
@@ -243,6 +263,9 @@ export type Envelope = {
   // §CHOT-SO-SERVER · D288 (2026-08-28). Ext bản cũ không gửi ⇒ undefined ⇒
   // vòng records-loop 0 iteration (backward-compat cứng, không phá hành vi).
   closeBookRecords?: EnvelopeCloseBookRecord[];
+  // §K3a-ACT-CORE · D308 (2026-08-29). Ext bản cũ không gửi ⇒ undefined ⇒
+  // vòng activity-loop 0 iteration (backward-compat cứng).
+  activityEvents?: EnvelopeActivityEvent[];
 };
 
 function num(v: unknown): number | null {
@@ -476,6 +499,16 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
   // phiên opaque không ai đọc HTTP response ⇒ im lặng hoàn toàn. Đếm ở đây,
   // chảy ra `return` cuối hàm qua `...result` route (RULE-0 · 0 delta).
   let alertEngineErrors = 0;
+  // §K3a-ACT-CORE · D308 (2026-08-29) — counter cho activityEvents branch.
+  // Opaque path SKIP toàn bộ (D308 GUARD d parity với closeBookRecords) → count.
+  // Authenticated path: ingested + duplicate skip (D141 khuôn) + invalid kind
+  // (D308 GUARD c chống sáng tác kind ngoài whitelist) + cap-exceeded (P5).
+  let activityIngested = 0;
+  let activitySkippedOpaque = 0;
+  let activitySkippedDuplicate = 0;
+  let activitySkippedInvalidKind = 0;
+  let activitySkippedCap = 0;
+  let activitySkippedPayloadSize = 0;
   const errors: string[] = [];
 
   for (const item of body.items) {
@@ -1559,6 +1592,88 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
     }).catch(() => {});
   }
 
+  // §K3a-ACT-CORE · D308 (2026-08-29) — ACTIVITY EVENTS PATH (envelope.activityEvents[]).
+  //
+  // Chạy SAU vòng items + closeBookRecords + SyncLog TỔNG. Backward-compat cứng:
+  // envelope thiếu trường ⇒ `?? []` ⇒ 0 iteration, hành vi cũ không đổi.
+  //
+  // D308 GUARD d (opaque skip parity với closeBookRecords vế 3): opaque=SYSTEM
+  // sync (D243 stealth) ⇒ SKIP TOÀN BỘ activity events, count → return. KHÔNG
+  // ghi activity cho stealth (source='lpp' authenticated là điều kiện cứng).
+  //
+  // D308 GUARD b (actor LOOKUP server-side · ARCH §2.3 luật ÂM tối thượng):
+  // actorUserId = opts.ownerUserId (LppToken.userId resolved ở route.ts trước
+  // khi gọi upsertEnvelope · khuôn D289). CẤM lấy từ payload event. Nếu
+  // ownerUserId null (dev-time bug) ⇒ skip all events, log error (không ghi
+  // activity với actor=null từ LPP path — chỉ system-generated LKCRM hooks
+  // được phép actor=null).
+  //
+  // D308 GUARD a (workspaceId từ opts, không từ payload): opts.workspaceId
+  // resolved từ LppToken.workspaceId (route.ts D109 khuôn). Nếu null ⇒ skip.
+  //
+  // Cap ACTIVITY_EVENTS_PER_ENVELOPE_CAP (P5 flood defense · D141 khuôn).
+  const activityEventsInput = body.activityEvents ?? [];
+  if (opts.opaque) {
+    activitySkippedOpaque = activityEventsInput.length;
+  } else if (activityEventsInput.length > 0) {
+    // Authenticated path — validate opts trước khi loop (fail-fast).
+    if (opts.workspaceId == null || opts.ownerUserId == null) {
+      // Không đúng contract authenticated ingest → skip all + note error.
+      errors.push(`activity-events skip: opts.workspaceId=${opts.workspaceId} opts.ownerUserId=${opts.ownerUserId} (authenticated ingest cần cả hai · D308 GUARD a+b)`);
+      activitySkippedInvalidKind = 0; // giữ 0 (không phải invalid kind, là contract lỗi)
+    } else {
+      // Cap: cắt ngang tại CAP, đếm phần vượt (P5 · D141).
+      const eventsToProcess = activityEventsInput.slice(0, ACTIVITY_EVENTS_PER_ENVELOPE_CAP);
+      activitySkippedCap = Math.max(0, activityEventsInput.length - eventsToProcess.length);
+      const targetWorkspaceId = opts.workspaceId;
+      const targetActorUserId = opts.ownerUserId;
+      for (const evt of eventsToProcess) {
+        // D308 GUARD c: kind whitelist (chống sáng tác kind ngoài ACTIVITY_KINDS
+        // · chống dual-write cho sự kiện quyền đã có audit()).
+        if (!isActivityKind(evt?.type)) {
+          activitySkippedInvalidKind++;
+          continue;
+        }
+        // Payload cap size (P5). Ext có thể gửi payload lớn (chi tiết campaign),
+        // cắt tại đây trước khi ghi.
+        const rawPayload = typeof evt.payloadJson === 'string' ? evt.payloadJson : null;
+        if (rawPayload != null && Buffer.byteLength(rawPayload, 'utf8') > PAYLOAD_JSON_CAP_BYTES) {
+          activitySkippedPayloadSize++;
+          continue;
+        }
+        const dedupeKey = typeof evt.dedupeKey === 'string' && evt.dedupeKey.length > 0
+          ? evt.dedupeKey
+          : `lpp:${evt.type}:${evt.targetRef ?? '-'}:${Date.now()}`; // fallback nếu ext bug
+        const extTime = typeof evt.extTime === 'string' ? new Date(evt.extTime) : null;
+        try {
+          await prisma.activityEvent.create({
+            data: {
+              workspaceId: targetWorkspaceId,       // D308 GUARD a · từ opts
+              actorUserId: targetActorUserId,        // D308 GUARD b · từ opts (KHÔNG payload)
+              source: 'lpp',                         // D308 GUARD parity · envelope path luôn 'lpp'
+              type: evt.type,
+              targetKind: typeof evt.targetKind === 'string' ? evt.targetKind : null,
+              targetRef: typeof evt.targetRef === 'string' ? evt.targetRef : null,
+              payloadJson: rawPayload,
+              serverTime: new Date(),                // Server authoritative (khuôn D289 vế "server holds truth")
+              extTime: extTime != null && !isNaN(extTime.getTime()) ? extTime : null,
+              dedupeKey,
+            },
+            select: { id: true },
+          });
+          activityIngested++;
+        } catch (err) {
+          if ((err as { code?: unknown })?.code === 'P2002') {
+            // D141 khuôn: duplicate dedupeKey → skip + count (không throw).
+            activitySkippedDuplicate++;
+          } else {
+            errors.push(`activity-event ${evt.type}: ${(err as Error).message}`);
+          }
+        }
+      }
+    }
+  }
+
   return {
     upsertedAccounts,
     upsertedCampaigns,
@@ -1571,6 +1686,14 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
     // đường lộ (route `...result`, 0 delta). Bề mặt tiêu thụ: chuông sync-health
     // đọc SyncLog `source='alert-engine-throw'` qua `readSyncAlerts24h` (D245).
     alertEngineErrors,
+    // §K3a-ACT-CORE · D308 (2026-08-29) — activity counters. Route spread
+    // `...result` ⇒ tự lộ ở JSON response, RULE-0 giữ 0 delta.
+    activityIngested,
+    activitySkippedOpaque,
+    activitySkippedDuplicate,
+    activitySkippedInvalidKind,
+    activitySkippedCap,
+    activitySkippedPayloadSize,
     envelopeVersion: body.envelopeVersion || 1,
     gpmProfileBound: !!gpmProfileRef,
     errors,

@@ -3,6 +3,7 @@ import { checkApiRole } from '@/lib/auth';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { prisma } from '@/lib/db';
 import { audit, ipFromRequest } from '@/lib/audit';
+import { emitActivity } from '@/lib/activity/emit'; // K3a-ACT-CORE · D308 (2026-08-29)
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -118,6 +119,21 @@ export async function POST(req: Request) {
         tx,
       );
     });
+    // K3a-ACT-CORE · D308 — actorUserId từ session.sub (D308 GUARD b) · ws từ
+    // row.workspaceId (đã visible-scope pass ở findFirst trên · không từ payload).
+    // CommissionEntry.workspaceId là Int? nullable — skip emit khi null (row cũ
+    // legacy chưa tag ws). RULE-2 cấm ghi ActivityEvent thiếu ws.
+    if (row.workspaceId != null) {
+      try {
+        await emitActivity(s, {
+          workspaceId: row.workspaceId,
+          kind: 'COMMISSION_ENTRY_EDIT',
+          targetKind: 'commission',
+          targetRef: String(entryId),
+          payload: { oldSaleRateVnd: oldRate, newSaleRateVnd: newRate },
+        });
+      } catch { /* non-fatal */ }
+    }
     return NextResponse.json({ ok: true });
   } catch (err) {
     return NextResponse.json({

@@ -142,6 +142,8 @@
 {"from":"src/lib/access-alert.ts","fromType":"lib","to":"TelegramConfig","toType":"model","kind":"db"}
 {"from":"src/lib/access.ts","fromType":"lib","to":"GoogleAdsAccount","toType":"model","kind":"db"}
 {"from":"src/lib/access.ts","fromType":"lib","to":"Membership","toType":"model","kind":"db"}
+{"from":"src/lib/activity/emit.ts","fromType":"lib","to":"ActivityEvent","toType":"model","kind":"db"}
+{"from":"src/lib/activity/purge.ts","fromType":"lib","to":"ActivityEvent","toType":"model","kind":"db"}
 {"from":"src/lib/ai/analyze.ts","fromType":"lib","to":"AiInsight","toType":"model","kind":"db"}
 {"from":"src/lib/ai/analyze.ts","fromType":"lib","to":"Alert","toType":"model","kind":"db"}
 {"from":"src/lib/ai/analyze.ts","fromType":"lib","to":"CampaignDailyMetric","toType":"model","kind":"db"}
@@ -256,6 +258,7 @@
 {"from":"src/lib/search.ts","fromType":"lib","to":"Task","toType":"model","kind":"db"}
 {"from":"src/lib/sync-health/alerts.ts","fromType":"lib","to":"SyncLog","toType":"model","kind":"db"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"AccountStatementPeriod","toType":"model","kind":"db"}
+{"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"ActivityEvent","toType":"model","kind":"db"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"Alert","toType":"model","kind":"db"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"BillingSnapshot","toType":"model","kind":"db"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"Campaign","toType":"model","kind":"db"}
@@ -929,6 +932,9 @@
 {"from":"src/lib/access.ts","fromType":"lib","to":"src/lib/view-mode.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/access/crawler-gate.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/access/crawler-gate.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/lib/activity/emit.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/lib/activity/emit.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/activity/purge.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/affiliate-kpi.ts","fromType":"lib","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/affiliate-kpi.ts","fromType":"lib","to":"src/lib/format.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/ai/analyze.ts","fromType":"lib","to":"src/lib/ai/claude.ts","toType":"lib","kind":"import"}
@@ -1023,6 +1029,7 @@
 {"from":"src/lib/bulk-campaign/xlsx-builder.ts","fromType":"lib","to":"src/lib/bulk-campaign/templates.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/close-book/can-clear-close-book-lock.ts","fromType":"lib","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/close-book/can-clear-close-book-lock.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/lib/close-book/period-writer.ts","fromType":"lib","to":"src/lib/activity/emit.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/close-book/period-writer.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/cockpit/aggregate-accounts.d.mts","fromType":"lib","to":"src/lib/cockpit/types.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/cockpit/fetch-data.ts","fromType":"lib","to":"src/lib/access.ts","toType":"lib","kind":"import"}

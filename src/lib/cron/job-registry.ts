@@ -86,6 +86,25 @@ const SYSTEM_JOB_ENTRIES: Array<[string, JobDefinition]> = [
       return result as unknown as JobRunResult;
     },
   }],
+  // K3a-ACT-CORE · D308 + D307 (2026-08-29) — Activity retention purge.
+  // 3-month rolling window, xoá row `ActivityEvent` với serverTime < now-90d.
+  // Writer thật ở `src/lib/activity/purge.ts` (memory feedback_data_gate_needs
+  // _a_writer HARD · guard test giáng đột biến DELETE → return null).
+  // Cross-workspace bằng thiết kế (retention áp toàn bảng, không per-ws) — bọc
+  // runAsSystem đồng nhất scope với cron khác (nếu tương lai purge join user-
+  // scoped model, 2 đường tick+manual khớp).
+  ['activity-purge', {
+    label: 'Activity purge (3-month retention · D307)',
+    kind: 'system',
+    run: async () => {
+      const [{ purgeExpiredActivity }, { runAsSystem }] = await Promise.all([
+        import('../activity/purge'),
+        import('../ws-context'),
+      ]);
+      const result = await runAsSystem(() => purgeExpiredActivity());
+      return result as unknown as JobRunResult;
+    },
+  }],
 ];
 
 export const JOB_REGISTRY: Record<string, JobDefinition> = Object.fromEntries([

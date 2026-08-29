@@ -5,6 +5,8 @@ import { prisma } from '@/lib/db';
 import { createHash } from 'crypto';
 import { rateLimitCheck, ipFromHeaders } from '@/lib/rate-limit';
 import { visibleCidList } from '@/lib/access';
+// K3a-ACT-CORE · D308 (2026-08-29) — nhật ký COMMISSION_ENTRY_CREATE.
+import { emitActivity } from '@/lib/activity/emit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -221,6 +223,18 @@ export async function POST(req: Request) {
         createdById: s.sub,
       },
     });
+    // K3a-ACT-CORE · D308 — actor từ session (s.sub, D308 GUARD b) · workspaceId
+    // đã resolve server-side. Payload whitelist: gross+currency+earnedMonth+status
+    // — CẤM notes (có thể chứa thông tin cá nhân · EV-02).
+    try {
+      await emitActivity(s, {
+        workspaceId,
+        kind: 'COMMISSION_ENTRY_CREATE',
+        targetKind: 'commission',
+        targetRef: String(created.id),
+        payload: { grossAmount, currency, earnedMonth, status },
+      });
+    } catch { /* non-fatal */ }
     return NextResponse.json({ ok: true, entryId: created.id });
   } catch (err) {
     return NextResponse.json(
