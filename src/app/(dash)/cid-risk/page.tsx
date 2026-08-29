@@ -20,6 +20,7 @@ import { fetchUnresolvedCidsDetail, type UnresolvedCidDetail } from '@/lib/cockp
 import { fmtUsd, fmtDate, fmtNative } from '../analytics-hub/_components/format';
 import PaginationControl from '../analytics-hub/_components/PaginationControl';
 import TrackPageView from '../analytics-hub/_components/TrackPageView';
+import DomainPlanChip from '@/components/tasks/DomainPlanChip';
 
 export const dynamic = 'force-dynamic';
 
@@ -182,8 +183,13 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
             Danh sách CID cần chú ý · balance thấp, status bất thường, gần close. Click CID để mở account chi tiết.
           </div>
         </div>
-        <div className="rounded-lg border border-decorative bg-surface-panel px-3 py-1.5 text-xs text-secondary">
-          Hero: <span className="font-semibold text-primary">{headerCount}</span> CID nổi cờ (payload snapshot)
+        <div className="flex items-center gap-2 flex-wrap">
+          {/* §K4b-ACTPLAN · D226: requireSession + evaluateWsRole above are
+              THIS surface's permission gate; DomainPlanChip is data-view helper. */}
+          <DomainPlanChip domain="cid-risk" />
+          <div className="rounded-lg border border-decorative bg-surface-panel px-3 py-1.5 text-xs text-secondary">
+            Hero: <span className="font-semibold text-primary">{headerCount}</span> CID nổi cờ (payload snapshot)
+          </div>
         </div>
       </header>
 

@@ -792,6 +792,7 @@ model Task {
   assignedEmployeeId Int?
   relatedCid         String?
   relatedCampaignId  Int?
+  relatedDomain      String?
   dueDate            String?
   completedAt        DateTime?
   createdById        Int?
@@ -801,6 +802,7 @@ model Task {
   @@index([status])
   @@index([assignedEmployeeId])
   @@index([relatedCid])
+  @@index([relatedDomain])
 }
 
 model Goal {

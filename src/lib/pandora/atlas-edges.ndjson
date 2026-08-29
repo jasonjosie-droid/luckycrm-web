@@ -272,6 +272,7 @@
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"LoginEmail","toType":"model","kind":"db"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"SyncLog","toType":"model","kind":"db"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"Workspace","toType":"model","kind":"db"}
+{"from":"src/lib/tasks/plan-counts.ts","fromType":"lib","to":"Task","toType":"model","kind":"db"}
 {"from":"src/lib/team/leaderboard.ts","fromType":"lib","to":"AffiliateOffer","toType":"model","kind":"db"}
 {"from":"src/lib/team/leaderboard.ts","fromType":"lib","to":"CommissionEntry","toType":"model","kind":"db"}
 {"from":"src/lib/team/leaderboard.ts","fromType":"lib","to":"Employee","toType":"model","kind":"db"}
@@ -455,6 +456,7 @@
 {"from":"/accounts","fromType":"page","to":"src/lib/ws-scope.ts","toType":"lib","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"/ads-scanner","toType":"page","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"/ads-scanner","fromType":"page","to":"src/components/tasks/DomainPlanChip.tsx","toType":"component","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/lib/entitlements.ts","toType":"lib","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/lib/log-console.tsx","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"/affiliate-offers/[id]","toType":"page","kind":"import"}
@@ -601,6 +603,7 @@
 {"from":"/campaigns/bulk-generator","fromType":"page","to":"src/lib/log-console.tsx","toType":"lib","kind":"import"}
 {"from":"/cid-risk","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
 {"from":"/cid-risk","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"/cid-risk","fromType":"page","to":"src/components/tasks/DomainPlanChip.tsx","toType":"component","kind":"import"}
 {"from":"/cid-risk","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"/cid-risk","fromType":"page","to":"src/lib/analytics/deep-link-schema.ts","toType":"lib","kind":"import"}
 {"from":"/cid-risk","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
@@ -797,6 +800,7 @@
 {"from":"/signup","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/spy-hub","fromType":"page","to":"/spy-hub","toType":"page","kind":"import"}
 {"from":"/spy-hub","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"/spy-hub","fromType":"page","to":"src/components/tasks/DomainPlanChip.tsx","toType":"component","kind":"import"}
 {"from":"/spy-hub","fromType":"page","to":"src/lib/entitlements.ts","toType":"lib","kind":"import"}
 {"from":"/strategy-matrix","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
 {"from":"/strategy-matrix","fromType":"page","to":"/strategy-matrix","toType":"page","kind":"import"}
@@ -819,6 +823,7 @@
 {"from":"/telegram","fromType":"page","to":"src/lib/ws-scope.ts","toType":"lib","kind":"import"}
 {"from":"/traffic-analysis","fromType":"page","to":"/traffic-analysis","toType":"page","kind":"import"}
 {"from":"/traffic-analysis","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"/traffic-analysis","fromType":"page","to":"src/components/tasks/DomainPlanChip.tsx","toType":"component","kind":"import"}
 {"from":"/traffic-analysis","fromType":"page","to":"src/lib/entitlements.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"/treasury/fund","toType":"page","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"/treasury/fund","toType":"page","kind":"import","typeOnly":true}
@@ -913,6 +918,8 @@
 {"from":"src/components/shell/RailNav.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/shell/RailNav.tsx","fromType":"component","to":"src/components/shell/nav-data.ts","toType":"component","kind":"import","typeOnly":true}
 {"from":"src/components/table/SortableTh.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"src/components/tasks/DomainPlanChip.tsx","fromType":"component","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
+{"from":"src/components/tasks/DomainPlanChip.tsx","fromType":"component","to":"src/lib/tasks/plan-counts.ts","toType":"lib","kind":"import"}
 {"from":"src/components/timeframe/TimeframeControl.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/timeframe/TimeframeControl.tsx","fromType":"component","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
 {"from":"src/components/treasury/ledger/ExpenseLedger.tsx","fromType":"component","to":"src/components/treasury/ledger/LedgerRowInput.tsx","toType":"component","kind":"import"}
@@ -1241,6 +1248,10 @@
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"src/lib/fees-taxonomy.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"src/lib/lpp-token.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"src/lib/util/wise-currency.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/tasks/plan-counts.ts","fromType":"lib","to":"src/lib/access.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/tasks/plan-counts.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/tasks/plan-counts.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/tasks/plan-counts.ts","fromType":"lib","to":"src/lib/employee-context.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/team/leaderboard.ts","fromType":"lib","to":"src/lib/analytics/commission-usd-context.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/team/leaderboard.ts","fromType":"lib","to":"src/lib/analytics/earned-month.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/team/leaderboard.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}

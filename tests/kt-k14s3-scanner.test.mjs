@@ -547,7 +547,16 @@ assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1
 // `kinds.mjs+kinds.d.mts` KHÔNG cộng libs (scanner đếm `.ts` khác `.mjs`,
 // cùng luật với close-book-decision/formulas/budget-terms).
 // apiRoutes giữ. D108 tiền lệ — bất biến đếm đổi CHỦ ĐÍCH (rebase merge K1a+K3a).
-const OLD_9_LKCRM = { pages: 76, apiRoutes: 202, models: 95, libs: 203, navItems: 46 };
+// §K4b-ACTPLAN (D295 v iii · 29/08 · Wave 3 M4): libs 203→204 vì thêm 1 file
+// `.ts` mới dưới nhà `src/lib/tasks/`: `plan-counts.ts` (server-only helper
+// getPlanCountsByDomain · scope workspace qua visibleEmployeesFilter · ARCH §5
+// nhà chung · MASTER approve Lối α task-reuse via `Task.relatedDomain String?`
+// column · MASTER APPROVE 4 scan surfaces spy-hub/ads-scanner/traffic-analysis/
+// cid-risk · anomalies DROP tombstone). models 95 giữ (relatedDomain là field
+// mới, KHÔNG bảng mới). apiRoutes 202 giữ (extend tasks API in-place, no new
+// route). pages 76 giữ (embed vào 4 page.tsx đã tồn tại, no new page). D108
+// tiền lệ — bất biến đếm đổi CHỦ ĐÍCH (Wave 3 delta bump).
+const OLD_9_LKCRM = { pages: 76, apiRoutes: 202, models: 95, libs: 204, navItems: 46 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -618,8 +627,14 @@ function runMutS3(patchFn, label) {
   // ActivityEvent (LKCRM hooks writer), (c) src/lib/activity/purge.ts|db|
   // ActivityEvent (cron purge 3-month · D307). D108 tiền lệ — bất biến shift
   // đổi CHỦ ĐÍCH kèm bằng chứng đo được (3 emit call sites + 1 deleteMany).
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 307,
-    `[MUT⑳] shift phải bằng ĐÚNG 307 db edges (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 · §HF-GRANT-MODEL +2 · HF-BONUS-SURFACE -1 · §HF-SYNC-SILENT +1 · §CHOT-SO PHA 2 +2 · §CHOT-SO-SERVER +2 · §K3a-ACT-CORE +3). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  // §K4b-ACTPLAN (D295 v iii · 29/08 · Wave 3 M4) +1: 1 db edge mới
+  // src/lib/tasks/plan-counts.ts|db|Task (getPlanCountsByDomain · 3 count
+  // calls Promise.all trên Task model được atlas gộp thành 1 edge per
+  // (from, to, kind) tuple). Task.relatedDomain field extend + chip embed
+  // vào 4 page.tsx sẵn có KHÔNG bump db edge (page chỉ import chip
+  // component, không truy db trực tiếp). D108 tiền lệ.
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 308,
+    `[MUT⑳] shift phải bằng ĐÚNG 308 db edges (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 · §HF-GRANT-MODEL +2 · HF-BONUS-SURFACE -1 · §HF-SYNC-SILENT +1 · §CHOT-SO PHA 2 +2 · §CHOT-SO-SERVER +2 · §K3a-ACT-CORE +3 · §K4b-ACTPLAN +1). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

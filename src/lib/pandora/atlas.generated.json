@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-29T22:37:52+07:00",
-  "gitSha": "2c241df",
+  "generatedAt": "2026-08-29T22:38:08+07:00",
+  "gitSha": "154231d",
   "counts": {
     "pages": 76,
     "apiRoutes": 202,
     "models": 95,
-    "libs": 203,
+    "libs": 204,
     "navItems": 46,
     "lppFiles": 113,
     "lppBackground": 26,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 283,
-    "edges": 1279,
+    "edges": 1290,
     "gates": 284,
     "unmappedSources": 0,
     "duplicateSymbols": 112,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3340,
+    "totalLoadEdge": 3373,
     "totalLoadGate": 363,
-    "totalLoadTotal": 3703,
+    "totalLoadTotal": 3736,
     "playbookBasenameConflict": 0,
-    "found": 547,
-    "scanned": 547,
+    "found": 549,
+    "scanned": 549,
     "unreadable": 0
   },
   "pages": [
@@ -43,7 +43,7 @@
     {
       "href": "/ads-scanner",
       "file": "src/app/(dash)/ads-scanner/page.tsx",
-      "hash": "721245e7"
+      "hash": "55403248"
     },
     {
       "href": "/affiliate-offers",
@@ -158,7 +158,7 @@
     {
       "href": "/cid-risk",
       "file": "src/app/(dash)/cid-risk/page.tsx",
-      "hash": "8be08293"
+      "hash": "1ff1cc62"
     },
     {
       "href": "/commission",
@@ -358,7 +358,7 @@
     {
       "href": "/spy-hub",
       "file": "src/app/(dash)/spy-hub/page.tsx",
-      "hash": "535a0c9c"
+      "hash": "21e4acf2"
     },
     {
       "href": "/strategy-matrix",
@@ -378,7 +378,7 @@
     {
       "href": "/traffic-analysis",
       "file": "src/app/(dash)/traffic-analysis/page.tsx",
-      "hash": "4380fd84"
+      "hash": "11acb850"
     },
     {
       "href": "/treasury/fund",
@@ -1750,7 +1750,7 @@
     {
       "path": "/api/tasks",
       "file": "src/app/api/tasks/route.ts",
-      "hash": "6204b5e5",
+      "hash": "3a3b3433",
       "methods": [
         "GET",
         "POST"
@@ -1759,7 +1759,7 @@
     {
       "path": "/api/tasks/[id]",
       "file": "src/app/api/tasks/[id]/route.ts",
-      "hash": "0d5077f5",
+      "hash": "c12748ba",
       "methods": [
         "PUT",
         "DELETE"
@@ -2129,7 +2129,7 @@
     {
       "name": "AccountDevice",
       "fields": 12,
-      "line": 2357
+      "line": 2359
     },
     {
       "name": "AccountStatementPeriod",
@@ -2139,62 +2139,62 @@
     {
       "name": "ActivityEvent",
       "fields": 13,
-      "line": 2456
+      "line": 2458
     },
     {
       "name": "AdCreative",
       "fields": 15,
-      "line": 2017
+      "line": 2019
     },
     {
       "name": "AdGroupEntity",
       "fields": 13,
-      "line": 2220
+      "line": 2222
     },
     {
       "name": "AdInventoryItem",
       "fields": 14,
-      "line": 2260
+      "line": 2262
     },
     {
       "name": "AdsScanSession",
       "fields": 16,
-      "line": 2153
+      "line": 2155
     },
     {
       "name": "AffiliateOffer",
       "fields": 50,
-      "line": 1274
+      "line": 1276
     },
     {
       "name": "AffiliateOfferCriterion",
       "fields": 6,
-      "line": 1370
+      "line": 1372
     },
     {
       "name": "AffiliateProgram",
       "fields": 24,
-      "line": 1948
+      "line": 1950
     },
     {
       "name": "AiInsight",
       "fields": 15,
-      "line": 1117
+      "line": 1119
     },
     {
       "name": "AiKey",
       "fields": 13,
-      "line": 1515
+      "line": 1517
     },
     {
       "name": "AiKeyGrant",
       "fields": 10,
-      "line": 1534
+      "line": 1536
     },
     {
       "name": "AiKeyUsage",
       "fields": 12,
-      "line": 1552
+      "line": 1554
     },
     {
       "name": "Alert",
@@ -2204,42 +2204,42 @@
     {
       "name": "AnomalyBaseline",
       "fields": 11,
-      "line": 1045
+      "line": 1047
     },
     {
       "name": "AnomalyDetection",
       "fields": 14,
-      "line": 1077
+      "line": 1079
     },
     {
       "name": "ApiKey",
       "fields": 13,
-      "line": 905
+      "line": 907
     },
     {
       "name": "AssetItem",
       "fields": 12,
-      "line": 2280
+      "line": 2282
     },
     {
       "name": "AttendanceRecord",
       "fields": 11,
-      "line": 822
+      "line": 824
     },
     {
       "name": "AudienceItem",
       "fields": 13,
-      "line": 2298
+      "line": 2300
     },
     {
       "name": "AuditLog",
       "fields": 9,
-      "line": 1139
+      "line": 1141
     },
     {
       "name": "Badge",
       "fields": 10,
-      "line": 865
+      "line": 867
     },
     {
       "name": "BillingSnapshot",
@@ -2254,7 +2254,7 @@
     {
       "name": "CampaignBatchJob",
       "fields": 13,
-      "line": 2190
+      "line": 2192
     },
     {
       "name": "CampaignDailyMetric",
@@ -2264,62 +2264,62 @@
     {
       "name": "CampaignOfferMap",
       "fields": 9,
-      "line": 1449
+      "line": 1451
     },
     {
       "name": "CampaignTopup",
       "fields": 21,
-      "line": 1773
+      "line": 1775
     },
     {
       "name": "CardAssignment",
       "fields": 8,
-      "line": 1871
+      "line": 1873
     },
     {
       "name": "CommissionEntry",
       "fields": 25,
-      "line": 1392
+      "line": 1394
     },
     {
       "name": "CrawlerToken",
       "fields": 8,
-      "line": 2105
+      "line": 2107
     },
     {
       "name": "CrawlJob",
       "fields": 14,
-      "line": 1981
+      "line": 1983
     },
     {
       "name": "CrawlSchedule",
       "fields": 10,
-      "line": 2057
+      "line": 2059
     },
     {
       "name": "CrawlSnapshot",
       "fields": 7,
-      "line": 2002
+      "line": 2004
     },
     {
       "name": "Currency",
       "fields": 11,
-      "line": 1834
+      "line": 1836
     },
     {
       "name": "CustodyBalanceSnapshot",
       "fields": 12,
-      "line": 1652
+      "line": 1654
     },
     {
       "name": "DailyRollup",
       "fields": 16,
-      "line": 1463
+      "line": 1465
     },
     {
       "name": "DailyRollupByOffer",
       "fields": 13,
-      "line": 1485
+      "line": 1487
     },
     {
       "name": "Department",
@@ -2329,12 +2329,12 @@
     {
       "name": "DeviceCommand",
       "fields": 11,
-      "line": 1028
+      "line": 1030
     },
     {
       "name": "DunsRecord",
       "fields": 8,
-      "line": 2089
+      "line": 2091
     },
     {
       "name": "EmailOtp",
@@ -2349,12 +2349,12 @@
     {
       "name": "EmployeeBadge",
       "fields": 8,
-      "line": 878
+      "line": 880
     },
     {
       "name": "Expense",
       "fields": 19,
-      "line": 1730
+      "line": 1732
     },
     {
       "name": "ExtensionDevice",
@@ -2374,17 +2374,17 @@
     {
       "name": "FundContribution",
       "fields": 12,
-      "line": 1583
+      "line": 1585
     },
     {
       "name": "GmailAccountAccess",
       "fields": 12,
-      "line": 1255
+      "line": 1257
     },
     {
       "name": "Goal",
       "fields": 10,
-      "line": 806
+      "line": 808
     },
     {
       "name": "GoogleAdsAccount",
@@ -2394,17 +2394,17 @@
     {
       "name": "GpmProfile",
       "fields": 15,
-      "line": 1192
+      "line": 1194
     },
     {
       "name": "GpmProfileAccountLink",
       "fields": 11,
-      "line": 1213
+      "line": 1215
     },
     {
       "name": "GpmProfileGmailLink",
       "fields": 10,
-      "line": 1239
+      "line": 1241
     },
     {
       "name": "Invite",
@@ -2414,17 +2414,17 @@
     {
       "name": "KeywordEntity",
       "fields": 14,
-      "line": 2239
+      "line": 2241
     },
     {
       "name": "LocationTarget",
       "fields": 13,
-      "line": 2317
+      "line": 2319
     },
     {
       "name": "LoginAttempt",
       "fields": 7,
-      "line": 1015
+      "line": 1017
     },
     {
       "name": "LoginEmail",
@@ -2439,12 +2439,12 @@
     {
       "name": "MailResource",
       "fields": 17,
-      "line": 1889
+      "line": 1891
     },
     {
       "name": "MailResourceAssignment",
       "fields": 11,
-      "line": 1920
+      "line": 1922
     },
     {
       "name": "Membership",
@@ -2454,27 +2454,27 @@
     {
       "name": "Notification",
       "fields": 13,
-      "line": 1098
+      "line": 1100
     },
     {
       "name": "PandoraDraft",
       "fields": 7,
-      "line": 2402
+      "line": 2404
     },
     {
       "name": "PandoraSealed",
       "fields": 8,
-      "line": 2414
+      "line": 2416
     },
     {
       "name": "PaymentMethodEntity",
       "fields": 16,
-      "line": 2375
+      "line": 2377
     },
     {
       "name": "Payroll",
       "fields": 19,
-      "line": 839
+      "line": 841
     },
     {
       "name": "Permission",
@@ -2484,67 +2484,67 @@
     {
       "name": "PolicyIssue",
       "fields": 15,
-      "line": 2336
+      "line": 2338
     },
     {
       "name": "PrepaidCard",
       "fields": 16,
-      "line": 1849
+      "line": 1851
     },
     {
       "name": "ProfitSplit",
       "fields": 9,
-      "line": 1610
+      "line": 1612
     },
     {
       "name": "ProxyPool",
       "fields": 10,
-      "line": 2041
+      "line": 2043
     },
     {
       "name": "ReportRun",
       "fields": 12,
-      "line": 998
+      "line": 1000
     },
     {
       "name": "ScheduledReport",
       "fields": 17,
-      "line": 972
+      "line": 974
     },
     {
       "name": "SearchHistory",
       "fields": 6,
-      "line": 1066
+      "line": 1068
     },
     {
       "name": "SpyAdvertiser",
       "fields": 9,
-      "line": 2136
+      "line": 2138
     },
     {
       "name": "SpyDomain",
       "fields": 8,
-      "line": 2120
+      "line": 2122
     },
     {
       "name": "SyncLog",
       "fields": 10,
-      "line": 1175
+      "line": 1177
     },
     {
       "name": "SystemAuditLog",
       "fields": 9,
-      "line": 1159
+      "line": 1161
     },
     {
       "name": "Task",
-      "fields": 14,
+      "fields": 15,
       "line": 785
     },
     {
       "name": "Taxonomy",
       "fields": 11,
-      "line": 1810
+      "line": 1812
     },
     {
       "name": "TelegramConfig",
@@ -2559,22 +2559,22 @@
     {
       "name": "TrafficBatch",
       "fields": 6,
-      "line": 2178
+      "line": 2180
     },
     {
       "name": "TrafficSnapshot",
       "fields": 11,
-      "line": 2071
+      "line": 2073
     },
     {
       "name": "TreasuryAccount",
       "fields": 11,
-      "line": 1678
+      "line": 1680
     },
     {
       "name": "TreasuryTransfer",
       "fields": 17,
-      "line": 1706
+      "line": 1708
     },
     {
       "name": "User",
@@ -2584,12 +2584,12 @@
     {
       "name": "Webhook",
       "fields": 17,
-      "line": 927
+      "line": 929
     },
     {
       "name": "WebhookDelivery",
       "fields": 11,
-      "line": 956
+      "line": 958
     },
     {
       "name": "Workspace",
@@ -2599,7 +2599,7 @@
     {
       "name": "XpLog",
       "fields": 8,
-      "line": 892
+      "line": 894
     }
   ],
   "navItems": [
@@ -3831,6 +3831,11 @@
       "path": "src/lib/sync-upsert.ts",
       "loc": 1702,
       "hash": "dfa7bc98"
+    },
+    {
+      "path": "src/lib/tasks/plan-counts.ts",
+      "loc": 61,
+      "hash": "a0c8173f"
     },
     {
       "path": "src/lib/team/leaderboard.ts",
@@ -8407,6 +8412,13 @@
       "kind": "db"
     },
     {
+      "from": "src/lib/tasks/plan-counts.ts",
+      "fromType": "lib",
+      "to": "Task",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
       "from": "src/lib/team/leaderboard.ts",
       "fromType": "lib",
       "to": "AffiliateOffer",
@@ -9704,6 +9716,13 @@
     {
       "from": "/ads-scanner",
       "fromType": "page",
+      "to": "src/components/tasks/DomainPlanChip.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
       "to": "src/lib/entitlements.ts",
       "toType": "lib",
       "kind": "import"
@@ -10724,6 +10743,13 @@
       "from": "/cid-risk",
       "fromType": "page",
       "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/cid-risk",
+      "fromType": "page",
+      "to": "src/components/tasks/DomainPlanChip.tsx",
       "toType": "component",
       "kind": "import"
     },
@@ -12110,6 +12136,13 @@
     {
       "from": "/spy-hub",
       "fromType": "page",
+      "to": "src/components/tasks/DomainPlanChip.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/spy-hub",
+      "fromType": "page",
       "to": "src/lib/entitlements.ts",
       "toType": "lib",
       "kind": "import"
@@ -12260,6 +12293,13 @@
       "from": "/traffic-analysis",
       "fromType": "page",
       "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/traffic-analysis",
+      "fromType": "page",
+      "to": "src/components/tasks/DomainPlanChip.tsx",
       "toType": "component",
       "kind": "import"
     },
@@ -12927,6 +12967,20 @@
       "fromType": "component",
       "to": "src/components/shell/icons.tsx",
       "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/tasks/DomainPlanChip.tsx",
+      "fromType": "component",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/tasks/DomainPlanChip.tsx",
+      "fromType": "component",
+      "to": "src/lib/tasks/plan-counts.ts",
+      "toType": "lib",
       "kind": "import"
     },
     {
@@ -15285,6 +15339,34 @@
       "from": "src/lib/sync-upsert.ts",
       "fromType": "lib",
       "to": "src/lib/util/wise-currency.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/tasks/plan-counts.ts",
+      "fromType": "lib",
+      "to": "src/lib/access.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/tasks/plan-counts.ts",
+      "fromType": "lib",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/tasks/plan-counts.ts",
+      "fromType": "lib",
+      "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/tasks/plan-counts.ts",
+      "fromType": "lib",
+      "to": "src/lib/employee-context.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -18273,7 +18355,7 @@
       ],
       "evidence": [
         "helper:requireSession@14",
-        "helper:checkApiRole@44"
+        "helper:checkApiRole@46"
       ],
       "inlineSignals": []
     },
@@ -19482,16 +19564,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@47"
+        "helper:requireSession@48"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 72
+          "line": 73
         },
         {
           "signal": "page-redirect-gate",
-          "line": 312
+          "line": 318
         }
       ]
     },
@@ -21825,6 +21907,12 @@
       "nodeType": "component"
     },
     {
+      "file": "src/components/tasks/DomainPlanChip.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/tasks/DomainPlanChip.tsx",
+      "nodeType": "component"
+    },
+    {
       "file": "src/components/timeframe/DateRangePicker.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/timeframe/DateRangePicker.tsx",
@@ -23235,6 +23323,12 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/tasks/plan-counts.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/tasks/plan-counts.ts",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/taxonomy/catalog-rules.d.mts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/taxonomy/catalog-rules.d.mts",
@@ -24176,7 +24270,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/cid-risk/page.tsx",
-            "line": 391
+            "line": 397
           },
           {
             "file": "src/app/(dash)/employees/tasks/page.tsx",
@@ -25618,7 +25712,7 @@
           },
           {
             "file": "src/app/(dash)/cid-risk/page.tsx",
-            "line": 283
+            "line": 289
           },
           {
             "file": "src/app/(dash)/employees/tasks/page.tsx",
@@ -27196,9 +27290,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3340,
+    "edge": 3373,
     "gate": 363,
-    "total": 3703
+    "total": 3736
   },
   "playbookBasenameConflict": []
 }

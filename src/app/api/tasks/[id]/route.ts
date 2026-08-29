@@ -41,7 +41,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   }
 
   const data: Record<string, unknown> = {};
-  for (const k of ['title', 'description', 'priority', 'dueDate', 'relatedCid'] as const) {
+  for (const k of ['title', 'description', 'priority', 'dueDate', 'relatedCid', 'relatedDomain'] as const) {
     if (body[k] !== undefined) data[k] = body[k];
   }
   // F-03: if reassigning, new employee must also be visible.

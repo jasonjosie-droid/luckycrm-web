@@ -16,6 +16,7 @@ export async function GET(req: Request) {
   const status = searchParams.get('status') || undefined;
   const employee = searchParams.get('employee') || undefined;
   const cid = searchParams.get('cid') || undefined;
+  const relatedDomain = searchParams.get('relatedDomain') || undefined;
 
   // audit-wave-1 F-03: LEADER path was unscoped → cross-tenant leak.
   // Scope tasks via assignedEmployee.workspace (mirror SSR /tasks/page.tsx).
@@ -32,6 +33,7 @@ export async function GET(req: Request) {
         status ? { status } : {},
         employee ? { assignedEmployeeId: Number(employee) } : {},
         cid ? { relatedCid: cid } : {},
+        relatedDomain ? { relatedDomain } : {},
       ],
     },
     include: { assignedEmployee: { select: { name: true } } },
@@ -45,7 +47,7 @@ export async function POST(req: Request) {
   if (guard instanceof Response) return guard;
   const session = guard;
   const body = await req.json().catch(() => ({}));
-  const { title, description, priority, assignedEmployeeId, relatedCid, relatedCampaignId, dueDate } = body || {};
+  const { title, description, priority, assignedEmployeeId, relatedCid, relatedCampaignId, relatedDomain, dueDate } = body || {};
   if (!title) return NextResponse.json({ ok: false, error: 'title-required' }, { status: 400 });
   if (priority && !PRIORITY.includes(priority)) return NextResponse.json({ ok: false, error: 'bad-priority' }, { status: 400 });
   // audit-wave-1 F-03: validate assignedEmployeeId + relatedCid belong to caller's workspace.
@@ -68,11 +70,12 @@ export async function POST(req: Request) {
         assignedEmployeeId: assignedEmployeeId ?? null,
         relatedCid: relatedCid || null,
         relatedCampaignId: relatedCampaignId ?? null,
+        relatedDomain: relatedDomain || null,
         dueDate: dueDate || null,
         createdById: session.sub,
       },
     });
-    await audit(session, { action: 'TASK.CREATE', target: 'task', targetId: task.id, meta: { title, assignedEmployeeId, relatedCid }, ip: ipFromRequest(req) });
+    await audit(session, { action: 'TASK.CREATE', target: 'task', targetId: task.id, meta: { title, assignedEmployeeId, relatedCid, relatedDomain }, ip: ipFromRequest(req) });
     return NextResponse.json({ ok: true, task });
   } catch (err) {
     return NextResponse.json({ ok: false, error: String((err as Error).message) }, { status: 400 });
