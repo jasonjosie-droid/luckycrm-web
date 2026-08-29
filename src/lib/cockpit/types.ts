@@ -28,7 +28,7 @@ export type CockpitScope = {
   refId: number | null;
   viewMode: CockpitViewMode;
   timeframe: TimeframeInput;
-  range: TimeframeRange;
+  range: Omit<TimeframeRange, 'fromDate' | 'toDate'>;   // FIX-1: same
   role: CockpitRole;
   /**
    * L-2b · STAFF = false → mask tại server. Bật lên payload để client biết

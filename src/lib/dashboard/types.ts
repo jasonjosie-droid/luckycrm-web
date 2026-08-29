@@ -341,7 +341,7 @@ export type DashboardV1Payload = {
   // rõ ràng, không phải parse chuỗi "tfC:".
   timeframe: string;
   timeframeCustom?: { from: string; to: string };
-  timeframeRange: TimeframeRange;
+  timeframeRange: Omit<TimeframeRange, 'fromDate' | 'toDate'>;   // FIX-1: strip Date (chống unstable_cache serialize trap)
   // Timeframe v2 · CANON §B9 · 'DAY' = kỳ theo ngày (chỉ tin cột chi tiêu),
   // 'PERIOD' = kỳ theo tháng/quý (mở khoá hoa hồng + P&L). UI dùng để hiện
   // badge "kỳ theo ngày — hoa hồng/P&L tính theo tháng, xem ở kỳ Tháng/Quý".
@@ -390,7 +390,7 @@ export type DashboardV1Payload = {
   // FIX-D (2026-08-07) · money là `CompareMoneyBlock` (khác `MoneyBlock`) — 7
   // field cumulative null tường minh; 6 field time-scoped giữ `number | null`.
   compare?: {
-    range: TimeframeRange;
+    range: Omit<TimeframeRange, 'fromDate' | 'toDate'>;   // FIX-1: same
     money: CompareMoneyBlock;
   };
   w8_monthlyPL: MonthlyPLRow[];
