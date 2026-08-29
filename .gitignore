@@ -40,3 +40,6 @@ tests/e2e/.auth
 *.tmp
 tsconfig.tsbuildinfo
 scratchpad/
+
+# K7-CRUD-AUDIT audit script output — run artifact (timestamp changes every run · re-generate via `node scripts/k7-crud-audit.mjs`)
+k7-audit-output.json
