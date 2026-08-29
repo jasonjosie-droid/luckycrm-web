@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-29T18:05:33+07:00",
-  "gitSha": "b85cf98",
+  "generatedAt": "2026-08-29T19:26:28+07:00",
+  "gitSha": "38095ad",
   "counts": {
     "pages": 76,
     "apiRoutes": 202,
@@ -3265,7 +3265,7 @@
     {
       "path": "src/lib/cockpit/types.ts",
       "loc": 178,
-      "hash": "237fa55c"
+      "hash": "0f9a4ce3"
     },
     {
       "path": "src/lib/cockpit/unresolved-detail.ts",
@@ -3480,7 +3480,7 @@
     {
       "path": "src/lib/dashboard/types.ts",
       "loc": 407,
-      "hash": "626e64fd"
+      "hash": "c19f8b5b"
     },
     {
       "path": "src/lib/db.ts",
