@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-29T19:27:13+07:00",
-  "gitSha": "7303e89",
+  "generatedAt": "2026-08-29T22:37:52+07:00",
+  "gitSha": "2c241df",
   "counts": {
     "pages": 76,
     "apiRoutes": 202,
@@ -3480,7 +3480,7 @@
     {
       "path": "src/lib/dashboard/types.ts",
       "loc": 407,
-      "hash": "c19f8b5b"
+      "hash": "60231bb0"
     },
     {
       "path": "src/lib/db.ts",
