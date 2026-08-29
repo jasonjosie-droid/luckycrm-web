@@ -7,25 +7,13 @@ test.describe('Alerts page', () => {
   });
 });
 
-test.describe('Anomaly detection', () => {
-  test('page renders 2 tabs + run scan button', async ({ loggedInPage: page }) => {
-    await page.goto('/anomalies');
-    await expect(page.getByRole('heading', { name: /anomaly detection/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /detection/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /baselines/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /chạy scan ngay/i })).toBeVisible();
-  });
-
-  test('manual anomaly scan API returns ok', async ({ loggedInPage: page }) => {
-    const res = await page.request.post('/api/anomaly-scan');
-    expect(res.ok()).toBeTruthy();
-    const j = await res.json();
-    expect(j.ok).toBe(true);
-    expect(j).toHaveProperty('accountsScanned');
-    expect(j).toHaveProperty('baselinesUpdated');
-    expect(j).toHaveProperty('anomaliesDetected');
-  });
-});
+// §HF-TOMBSTONE-SWEEP (30/08 · Jason α · consistent policy pre-golive risk=0):
+// `test.describe('Anomaly detection')` removed — /anomalies tombstone page.tsx
+// deleted (UI merged into /alerts per D15/D16). page.goto('/anomalies') would
+// 404. Anomaly scan API `/api/anomaly-scan` still lives (lib/anomaly.ts + cron
+// giữ nguyên) — moved to anomaly-scan-api.spec.ts if reinstate desired.
+//
+// Original describe block preserved in scratchpad backup for restoration.
 
 test.describe('Notifications', () => {
   test('bell endpoint returns unread count', async ({ loggedInPage: page }) => {

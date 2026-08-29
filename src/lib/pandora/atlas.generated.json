@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-08-30T00:58:26+07:00",
-  "gitSha": "77b42de",
+  "generatedAt": "2026-08-30T02:40:50+07:00",
+  "gitSha": "fd62528",
   "counts": {
-    "pages": 76,
+    "pages": 70,
     "apiRoutes": 204,
     "models": 95,
     "libs": 204,
@@ -13,20 +13,20 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
-    "drift": 285,
+    "drift": 279,
     "edges": 1302,
-    "gates": 286,
+    "gates": 280,
     "unmappedSources": 0,
-    "duplicateSymbols": 112,
+    "duplicateSymbols": 111,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
     "totalLoadEdge": 3408,
-    "totalLoadGate": 365,
-    "totalLoadTotal": 3773,
+    "totalLoadGate": 347,
+    "totalLoadTotal": 3755,
     "playbookBasenameConflict": 0,
-    "found": 552,
-    "scanned": 552,
+    "found": 546,
+    "scanned": 546,
     "unreadable": 0
   },
   "pages": [
@@ -64,11 +64,6 @@
       "href": "/affiliate-programs",
       "file": "src/app/(dash)/affiliate-programs/page.tsx",
       "hash": "6cf9ba6b"
-    },
-    {
-      "href": "/ai",
-      "file": "src/app/(dash)/ai/page.tsx",
-      "hash": "da7d8405"
     },
     {
       "href": "/alerts",
@@ -116,11 +111,6 @@
       "hash": "01b4b39c"
     },
     {
-      "href": "/anomalies",
-      "file": "src/app/(dash)/anomalies/page.tsx",
-      "hash": "3142948c"
-    },
-    {
       "href": "/api-keys",
       "file": "src/app/(dash)/api-keys/page.tsx",
       "hash": "f6a290ee"
@@ -141,19 +131,9 @@
       "hash": "d4d3ab58"
     },
     {
-      "href": "/campaigns",
-      "file": "src/app/(dash)/campaigns/page.tsx",
-      "hash": "51b00c27"
-    },
-    {
       "href": "/campaigns/bulk-generator",
       "file": "src/app/(dash)/campaigns/bulk-generator/page.tsx",
       "hash": "408d072f"
-    },
-    {
-      "href": "/campaigns/overview",
-      "file": "src/app/(dash)/campaigns/overview/page.tsx",
-      "hash": "e44ce0be"
     },
     {
       "href": "/cid-risk",
@@ -261,11 +241,6 @@
       "hash": "37ab7b87"
     },
     {
-      "href": "/operations",
-      "file": "src/app/(dash)/operations/page.tsx",
-      "hash": "47422aad"
-    },
-    {
       "href": "/page.tsx",
       "file": "src/app/page.tsx",
       "hash": "439288b9"
@@ -364,11 +339,6 @@
       "href": "/strategy-matrix",
       "file": "src/app/(dash)/strategy-matrix/page.tsx",
       "hash": "9d02e4ed"
-    },
-    {
-      "href": "/tasks",
-      "file": "src/app/(dash)/tasks/page.tsx",
-      "hash": "c7c7bb28"
     },
     {
       "href": "/telegram",
@@ -1697,7 +1667,7 @@
     {
       "path": "/api/search",
       "file": "src/app/api/search/route.ts",
-      "hash": "c0f28461",
+      "hash": "85fbbfc5",
       "methods": [
         "GET"
       ]
@@ -3827,7 +3797,7 @@
     {
       "path": "src/lib/search.ts",
       "loc": 187,
-      "hash": "4b1f9d19"
+      "hash": "1e11d886"
     },
     {
       "path": "src/lib/sheets-sync.ts",
@@ -4855,12 +4825,6 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
-      "subject": "/ai",
-      "detail": "route có trong Atlas, không card nào owns_routes cover"
-    },
-    {
-      "type": "MISSING_CARD",
-      "severity": "red",
       "subject": "/alerts",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
@@ -4915,12 +4879,6 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
-      "subject": "/anomalies",
-      "detail": "route có trong Atlas, không card nào owns_routes cover"
-    },
-    {
-      "type": "MISSING_CARD",
-      "severity": "red",
       "subject": "/api-keys",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
@@ -4945,19 +4903,7 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
-      "subject": "/campaigns",
-      "detail": "route có trong Atlas, không card nào owns_routes cover"
-    },
-    {
-      "type": "MISSING_CARD",
-      "severity": "red",
       "subject": "/campaigns/bulk-generator",
-      "detail": "route có trong Atlas, không card nào owns_routes cover"
-    },
-    {
-      "type": "MISSING_CARD",
-      "severity": "red",
-      "subject": "/campaigns/overview",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -5089,12 +5035,6 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
-      "subject": "/operations",
-      "detail": "route có trong Atlas, không card nào owns_routes cover"
-    },
-    {
-      "type": "MISSING_CARD",
-      "severity": "red",
       "subject": "/page.tsx",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
@@ -5198,12 +5138,6 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/strategy-matrix",
-      "detail": "route có trong Atlas, không card nào owns_routes cover"
-    },
-    {
-      "type": "MISSING_CARD",
-      "severity": "red",
-      "subject": "/tasks",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -19423,16 +19357,6 @@
       "inlineSignals": []
     },
     {
-      "node": "/ai",
-      "nodeType": "page",
-      "file": "src/app/(dash)/ai/page.tsx",
-      "publicPolicy": null,
-      "gateStyle": "none",
-      "locks": [],
-      "evidence": [],
-      "inlineSignals": []
-    },
-    {
       "node": "/alerts",
       "nodeType": "page",
       "file": "src/app/(dash)/alerts/page.tsx",
@@ -19607,16 +19531,6 @@
       "inlineSignals": []
     },
     {
-      "node": "/anomalies",
-      "nodeType": "page",
-      "file": "src/app/(dash)/anomalies/page.tsx",
-      "publicPolicy": null,
-      "gateStyle": "none",
-      "locks": [],
-      "evidence": [],
-      "inlineSignals": []
-    },
-    {
       "node": "/api-keys",
       "nodeType": "page",
       "file": "src/app/(dash)/api-keys/page.tsx",
@@ -19676,26 +19590,6 @@
       "node": "/campaigns/bulk-generator",
       "nodeType": "page",
       "file": "src/app/(dash)/campaigns/bulk-generator/page.tsx",
-      "publicPolicy": null,
-      "gateStyle": "none",
-      "locks": [],
-      "evidence": [],
-      "inlineSignals": []
-    },
-    {
-      "node": "/campaigns/overview",
-      "nodeType": "page",
-      "file": "src/app/(dash)/campaigns/overview/page.tsx",
-      "publicPolicy": null,
-      "gateStyle": "none",
-      "locks": [],
-      "evidence": [],
-      "inlineSignals": []
-    },
-    {
-      "node": "/campaigns",
-      "nodeType": "page",
-      "file": "src/app/(dash)/campaigns/page.tsx",
       "publicPolicy": null,
       "gateStyle": "none",
       "locks": [],
@@ -20042,16 +19936,6 @@
       ]
     },
     {
-      "node": "/operations",
-      "nodeType": "page",
-      "file": "src/app/(dash)/operations/page.tsx",
-      "publicPolicy": null,
-      "gateStyle": "none",
-      "locks": [],
-      "evidence": [],
-      "inlineSignals": []
-    },
-    {
       "node": "/page.tsx",
       "nodeType": "page",
       "file": "src/app/page.tsx",
@@ -20347,16 +20231,6 @@
           "line": 79
         }
       ]
-    },
-    {
-      "node": "/tasks",
-      "nodeType": "page",
-      "file": "src/app/(dash)/tasks/page.tsx",
-      "publicPolicy": null,
-      "gateStyle": "none",
-      "locks": [],
-      "evidence": [],
-      "inlineSignals": []
     },
     {
       "node": "/telegram",
@@ -20831,12 +20705,6 @@
       "nodeType": "page"
     },
     {
-      "file": "src/app/(dash)/ai/page.tsx",
-      "rule": "R1_APP_PAGE_FILE",
-      "node": "/ai",
-      "nodeType": "page"
-    },
-    {
       "file": "src/app/(dash)/alerts/AlertsClient.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/alerts",
@@ -20975,12 +20843,6 @@
       "nodeType": "page"
     },
     {
-      "file": "src/app/(dash)/anomalies/page.tsx",
-      "rule": "R1_APP_PAGE_FILE",
-      "node": "/anomalies",
-      "nodeType": "page"
-    },
-    {
       "file": "src/app/(dash)/api-keys/ApiKeysClient.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/api-keys",
@@ -21032,18 +20894,6 @@
       "file": "src/app/(dash)/campaigns/bulk-generator/page.tsx",
       "rule": "R1_APP_PAGE_FILE",
       "node": "/campaigns/bulk-generator",
-      "nodeType": "page"
-    },
-    {
-      "file": "src/app/(dash)/campaigns/overview/page.tsx",
-      "rule": "R1_APP_PAGE_FILE",
-      "node": "/campaigns/overview",
-      "nodeType": "page"
-    },
-    {
-      "file": "src/app/(dash)/campaigns/page.tsx",
-      "rule": "R1_APP_PAGE_FILE",
-      "node": "/campaigns",
       "nodeType": "page"
     },
     {
@@ -21401,12 +21251,6 @@
       "nodeType": "page"
     },
     {
-      "file": "src/app/(dash)/operations/page.tsx",
-      "rule": "R1_APP_PAGE_FILE",
-      "node": "/operations",
-      "nodeType": "page"
-    },
-    {
       "file": "src/app/(dash)/payroll/page.tsx",
       "rule": "R1_APP_PAGE_FILE",
       "node": "/payroll",
@@ -21668,12 +21512,6 @@
       "file": "src/app/(dash)/strategy-matrix/page.tsx",
       "rule": "R1_APP_PAGE_FILE",
       "node": "/strategy-matrix",
-      "nodeType": "page"
-    },
-    {
-      "file": "src/app/(dash)/tasks/page.tsx",
-      "rule": "R1_APP_PAGE_FILE",
-      "node": "/tasks",
       "nodeType": "page"
     },
     {
@@ -24458,23 +24296,6 @@
           {
             "file": "src/app/api/webhooks/[id]/route.ts",
             "line": 11
-          }
-        ],
-        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
-      },
-      {
-        "kind": "symbol",
-        "dedupeId": "symbol:firstParam",
-        "name": "firstParam",
-        "count": 2,
-        "locations": [
-          {
-            "file": "src/app/(dash)/affiliate-offers/[id]/page.tsx",
-            "line": 63
-          },
-          {
-            "file": "src/app/(dash)/campaigns/overview/page.tsx",
-            "line": 22
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -27465,8 +27286,8 @@
   ],
   "totalLoad": {
     "edge": 3408,
-    "gate": 365,
-    "total": 3773
+    "gate": 347,
+    "total": 3755
   },
   "playbookBasenameConflict": []
 }

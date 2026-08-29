@@ -70,7 +70,7 @@ export async function GET(req: Request) {
       { key: 'accounts', label: 'Accounts', items: accounts.map((a) => ({ label: a.accountName || a.cid, sub: a.cid + ' · ' + (a.computedStatus || '?'), href: `/accounts/${a.cid}` })) },
       { key: 'campaigns', label: 'Campaigns', items: campaigns.map((c) => ({ label: c.campaignName, sub: c.account.cid + ' · ' + (c.status || '?'), href: `/accounts/${c.account.cid}` })) },
       { key: 'employees', label: 'Employees', items: employees.map((e) => ({ label: e.name, sub: e.email + ' · ' + e.role, href: '/employees' })) },
-      { key: 'tasks', label: 'Tasks', items: tasks.map((t) => ({ label: t.title, sub: t.status, href: '/tasks' })) },
+      { key: 'tasks', label: 'Tasks', items: tasks.map((t) => ({ label: t.title, sub: t.status, href: '/employees/tasks' })) },
       { key: 'alerts', label: 'Alerts', items: alerts.map((a) => ({ label: a.title, sub: a.severity + (a.relatedCid ? ' · ' + a.relatedCid : ''), href: a.relatedCid ? `/accounts/${a.relatedCid}` : '/alerts' })) },
     ].filter((g) => g.items.length > 0),
   });

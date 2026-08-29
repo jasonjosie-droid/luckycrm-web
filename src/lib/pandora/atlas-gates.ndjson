@@ -215,7 +215,6 @@
 {"node":"/affiliate-offers/new","nodeType":"page","file":"src/app/(dash)/affiliate-offers/new/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@28"],"inlineSignals":[{"signal":"page-redirect-gate","line":30}]}
 {"node":"/affiliate-offers","nodeType":"page","file":"src/app/(dash)/affiliate-offers/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@46"],"inlineSignals":[]}
 {"node":"/affiliate-programs","nodeType":"page","file":"src/app/(dash)/affiliate-programs/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
-{"node":"/ai","nodeType":"page","file":"src/app/(dash)/ai/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
 {"node":"/alerts","nodeType":"page","file":"src/app/(dash)/alerts/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@9"],"inlineSignals":[]}
 {"node":"/analytics-hub/ai","nodeType":"page","file":"src/app/(dash)/analytics-hub/ai/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@16"],"inlineSignals":[]}
 {"node":"/analytics-hub/commission","nodeType":"page","file":"src/app/(dash)/analytics-hub/commission/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@38"],"inlineSignals":[{"signal":"page-redirect-gate","line":44},{"signal":"page-redirect-gate","line":54}]}
@@ -225,14 +224,11 @@
 {"node":"/analytics-hub/total-ads","nodeType":"page","file":"src/app/(dash)/analytics-hub/total-ads/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@24"],"inlineSignals":[{"signal":"page-redirect-gate","line":33}]}
 {"node":"/analytics-hub/total-pay","nodeType":"page","file":"src/app/(dash)/analytics-hub/total-pay/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@25"],"inlineSignals":[{"signal":"page-redirect-gate","line":34}]}
 {"node":"/analytics-hub","nodeType":"page","file":"src/app/(dash)/analytics-hub/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
-{"node":"/anomalies","nodeType":"page","file":"src/app/(dash)/anomalies/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
 {"node":"/api-keys","nodeType":"page","file":"src/app/(dash)/api-keys/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","role","ws"],"evidence":["helper:requireRole@9","helper:scopeWorkspaceId@11"],"inlineSignals":[]}
 {"node":"/attendance","nodeType":"page","file":"src/app/(dash)/attendance/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@16"],"inlineSignals":[]}
 {"node":"/audit-log","nodeType":"page","file":"src/app/(dash)/audit-log/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","role"],"evidence":["helper:requireRole@24"],"inlineSignals":[]}
 {"node":"/backups","nodeType":"page","file":"src/app/(dash)/backups/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
 {"node":"/campaigns/bulk-generator","nodeType":"page","file":"src/app/(dash)/campaigns/bulk-generator/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
-{"node":"/campaigns/overview","nodeType":"page","file":"src/app/(dash)/campaigns/overview/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
-{"node":"/campaigns","nodeType":"page","file":"src/app/(dash)/campaigns/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
 {"node":"/cid-risk","nodeType":"page","file":"src/app/(dash)/cid-risk/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@48"],"inlineSignals":[{"signal":"page-redirect-gate","line":73},{"signal":"page-redirect-gate","line":318}]}
 {"node":"/commission","nodeType":"page","file":"src/app/(dash)/commission/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","role","ws"],"evidence":["helper:requireRole@11","helper:scopeWorkspaceId@28"],"inlineSignals":[{"signal":"getEffectiveRole","line":23}]}
 {"node":"/dashboard","nodeType":"page","file":"src/app/(dash)/dashboard/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@35"],"inlineSignals":[{"signal":"page-redirect-gate","line":54}]}
@@ -254,7 +250,6 @@
 {"node":"/management","nodeType":"page","file":"src/app/(dash)/management/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@33"],"inlineSignals":[{"signal":"page-redirect-gate","line":40}]}
 {"node":"/notifications","nodeType":"page","file":"src/app/(dash)/notifications/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@8"],"inlineSignals":[]}
 {"node":"/onboarding/create-workspace","nodeType":"page","file":"src/app/onboarding/create-workspace/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@9"],"inlineSignals":[{"signal":"page-redirect-gate","line":15}]}
-{"node":"/operations","nodeType":"page","file":"src/app/(dash)/operations/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
 {"node":"/page.tsx","nodeType":"page","file":"src/app/page.tsx","publicPolicy":null,"gateStyle":"inline-nghi","locks":[],"evidence":["inline:getSession@5","inline:page-redirect-gate@6","inline:page-redirect-gate@7"],"inlineSignals":[{"signal":"getSession","line":5},{"signal":"page-redirect-gate","line":6},{"signal":"page-redirect-gate","line":7}]}
 {"node":"/payroll","nodeType":"page","file":"src/app/(dash)/payroll/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@16"],"inlineSignals":[]}
 {"node":"/profile-review","nodeType":"page","file":"src/app/(dash)/profile-review/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","role"],"evidence":["helper:requireRole@9"],"inlineSignals":[]}
@@ -275,7 +270,6 @@
 {"node":"/signup","nodeType":"page","file":"src/app/signup/page.tsx","publicPolicy":"allowlisted","gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
 {"node":"/spy-hub","nodeType":"page","file":"src/app/(dash)/spy-hub/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
 {"node":"/strategy-matrix","nodeType":"page","file":"src/app/(dash)/strategy-matrix/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@31"],"inlineSignals":[{"signal":"getEffectiveRole","line":32},{"signal":"page-redirect-gate","line":79}]}
-{"node":"/tasks","nodeType":"page","file":"src/app/(dash)/tasks/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
 {"node":"/telegram","nodeType":"page","file":"src/app/(dash)/telegram/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","ws"],"evidence":["helper:requireSession@14","helper:scopeWorkspaceId@17"],"inlineSignals":[]}
 {"node":"/traffic-analysis","nodeType":"page","file":"src/app/(dash)/traffic-analysis/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
 {"node":"/treasury/fund","nodeType":"page","file":"src/app/(dash)/treasury/fund/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","ws"],"evidence":["helper:requireSession@49","helper:scopeWorkspaceId@107"],"inlineSignals":[]}

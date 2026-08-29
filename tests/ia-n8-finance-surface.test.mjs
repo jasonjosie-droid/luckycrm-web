@@ -8,11 +8,10 @@
 // analytics-hub tab (baseline 8 tab · slug thứ tự · tab AI redirect) — không
 // dính /revenue-expense.
 //
-// Bất biến kiểm 2 điều (thu hẹp từ 6 sau D125b):
+// Bất biến kiểm 1 điều (thu hẹp từ 2 sau §HF-TOMBSTONE-SWEEP 30/08 · Jason
+// phán α · /ai/page.tsx bia mộ ĐÃ XOÁ · (f) BONUS redirect guard defunct):
 //   (d) TabBar.tsx có ĐÚNG 8 tab, 7 slug đầu ĐÚNG TÊN + ĐÚNG THỨ TỰ
 //       (whitelist mảng), tab 8 = 'ai'.
-//   (f) BONUS · /ai/page.tsx là redirect thuần → /analytics-hub/ai (nhánh V3).
-//       KHÔNG import prisma nữa (nội dung đã bê sang analytics-hub/ai/).
 
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -24,7 +23,6 @@ const SRC = join(ROOT, 'src');
 
 const TAB_BAR = join(SRC, 'app', '(dash)', 'analytics-hub', '_components', 'TabBar.tsx');
 const HUB_AI = join(SRC, 'app', '(dash)', 'analytics-hub', 'ai', 'page.tsx');
-const AI_LEGACY = join(SRC, 'app', '(dash)', 'ai', 'page.tsx');
 
 let pass = 0, fail = 0;
 function ok(m)  { console.log(`  ✓ ${m}`); pass++; }
@@ -43,8 +41,6 @@ console.log('\n▶ ia/N8 · Analytics Hub tab source-truth guard (thu hẹp sau 
 const tabBarSrcRaw = readFileSync(TAB_BAR, 'utf8');
 const tabBarSrc = stripComments(tabBarSrcRaw);
 const hubAiSrcRaw = readFileSync(HUB_AI, 'utf8');
-const aiLegacySrcRaw = readFileSync(AI_LEGACY, 'utf8');
-const aiLegacySrc = stripComments(aiLegacySrcRaw);
 
 // ─── (d) TabBar đúng 8 tab · 7 slug đầu ĐÚNG TÊN + ĐÚNG THỨ TỰ ─────────
 console.log('\n▪ (d) TabBar đúng 7 tab · 6 slug baseline đúng tên + đúng thứ tự (whitelist mảng)');
@@ -85,19 +81,8 @@ assert(
   'analytics-hub/ai/page.tsx bê nguyên query prisma.aiInsight.findMany',
 );
 
-// ─── (f) BONUS · /ai redirect thuần ────────────────────────────────────
-console.log('\n▪ (f) /ai/page.tsx redirect thuần → /analytics-hub/ai (V3 CUỐI)');
-
-const REDIRECT_TARGET_RE = /redirect\(\s*['"]\/analytics-hub\/ai['"]\s*\)/;
-assert(
-  REDIRECT_TARGET_RE.test(aiLegacySrc),
-  "/ai/page.tsx gọi redirect('/analytics-hub/ai')",
-);
-const AI_PRISMA_RE = /prisma\./;
-assert(
-  !AI_PRISMA_RE.test(aiLegacySrc),
-  '/ai/page.tsx KHÔNG còn import/dùng prisma (nội dung đã bê sang analytics-hub/ai/)',
-);
+// (f) BONUS · /ai redirect guard REMOVED by §HF-TOMBSTONE-SWEEP (30/08 · α'').
+// Guard target /ai/page.tsx deleted per Jason phán α consistent policy.
 
 // ─── SUMMARY ────────────────────────────────────────────────────────────
 console.log(`\n▶ ia/N8 · finance-surface guard: ${pass} pass, ${fail} fail`);

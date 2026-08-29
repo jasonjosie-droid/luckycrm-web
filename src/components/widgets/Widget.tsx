@@ -156,7 +156,7 @@ export function ListMyTasks({ d }: { d: { items: { id: number; title: string; st
       {d.items.map((t) => (
         <li key={t.id} className="flex items-start gap-2">
           <span className="text-xs font-mono muted" style={{ minWidth: 55 }}>{t.priority}</span>
-          <Link href="/tasks" className="hover:underline flex-1 min-w-0" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.title}</Link>
+          <Link href="/employees/tasks" className="hover:underline flex-1 min-w-0" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.title}</Link>
           {t.dueDate && <span className="text-xs muted">{new Date(t.dueDate).toLocaleDateString('vi-VN')}</span>}
         </li>
       ))}
@@ -172,7 +172,7 @@ export function ListOverdueTasks({ d }: { d: { items: { id: number; title: strin
         <li key={t.id} className="flex items-start gap-2">
           <span style={{ width: 6, height: 6, borderRadius: 999, background: '#dc2626', flexShrink: 0, marginTop: 7 }} />
           <div className="flex-1 min-w-0">
-            <Link href="/tasks" className="hover:underline block" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.title}</Link>
+            <Link href="/employees/tasks" className="hover:underline block" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.title}</Link>
             <span className="text-xs muted">{t.assignee || 'chưa gán'} · {t.dueDate ? relTime(t.dueDate) : 'no due'}</span>
           </div>
         </li>

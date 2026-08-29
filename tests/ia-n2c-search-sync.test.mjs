@@ -183,7 +183,10 @@ console.log('\n▪ (c) MỌI href trong 3 nguồn có page.tsx thật (luật 24
 // Đột biến "khai lại const PAGES = [...]" trong api → hrefs vượt whitelist →
 // ĐỎ (kèm assertion (a) bắt const-declare — hai assertion cùng luật).
 {
-  const RESPONSE_WHITELIST = new Set(['/employees', '/tasks']);
+  // §HF-TOMBSTONE-SWEEP (30/08): api/search/route.ts task item href updated
+  // '/tasks' → '/employees/tasks' (tombstone /tasks/page.tsx deleted, direct
+  // link to canonical /employees/tasks route). Employees item still '/employees'.
+  const RESPONSE_WHITELIST = new Set(['/employees', '/employees/tasks']);
   const apiHrefs = extractHrefs(apiCode);
   const extra = apiHrefs.filter((h) => !RESPONSE_WHITELIST.has(h));
   assert(
@@ -263,12 +266,14 @@ assert(
   !existsSync(ANOMALIES_CLIENT),
   'src/app/(dash)/anomalies/AnomaliesClient.tsx KHÔNG tồn tại (đã xoá ở N2c V3.5)',
 );
-// Control DƯƠNG: anomalies/page.tsx VẪN tồn tại (bia mộ N2b) — existsSync biết kêu.
+// §HF-TOMBSTONE-SWEEP (30/08): anomalies/page.tsx bia mộ ĐÃ XOÁ (Jason phán α).
+// Sanity control cũ ("bia mộ VẪN tồn tại") gỡ vì target đã chết. Control mới:
+// một file GIỮ (dashboard/page.tsx) tồn tại — chứng minh existsSync biết kêu.
 {
-  const tombstone = join(APP_DASH, 'anomalies', 'page.tsx');
+  const controlLive = join(APP_DASH, 'dashboard', 'page.tsx');
   assert(
-    existsSync(tombstone),
-    '(sanity) anomalies/page.tsx VẪN tồn tại (bia mộ N2b — control dương cho existsSync)',
+    existsSync(controlLive),
+    '(sanity) /dashboard/page.tsx tồn tại (control dương cho existsSync sau khi anomalies bia mộ chết)',
   );
 }
 

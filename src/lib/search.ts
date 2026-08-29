@@ -142,7 +142,7 @@ export async function searchAll(query: string, session: Session, opts: { categor
   }
   for (const t of tasks) {
     const score = scoreText(t.title, tokens, 1.0) + scoreText(t.description, tokens, 0.4);
-    if (score > 0) hits.push({ id: `task:${t.id}`, type: 'task', title: t.title, sub: `${t.priority} · ${t.status}`, href: '/tasks', score, snippet: snippet(t.description, tokens) });
+    if (score > 0) hits.push({ id: `task:${t.id}`, type: 'task', title: t.title, sub: `${t.priority} · ${t.status}`, href: '/employees/tasks', score, snippet: snippet(t.description, tokens) });
   }
   for (const a of alerts) {
     const score = scoreText(a.title, tokens, 1.0) + scoreText(a.message, tokens, 0.4) + scoreText(a.type, tokens, 0.6);
