@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-30T00:55:35+07:00",
-  "gitSha": "2695ce4",
+  "generatedAt": "2026-08-30T00:58:26+07:00",
+  "gitSha": "77b42de",
   "counts": {
     "pages": 76,
     "apiRoutes": 204,
@@ -25,8 +25,8 @@
     "totalLoadGate": 365,
     "totalLoadTotal": 3773,
     "playbookBasenameConflict": 0,
-    "found": 551,
-    "scanned": 551,
+    "found": 552,
+    "scanned": 552,
     "unreadable": 0
   },
   "pages": [
@@ -20561,6 +20561,12 @@
       "nodeType": "script"
     },
     {
+      "file": "scripts/k7-crud-audit.mjs",
+      "rule": "R7_SCRIPT_FILE",
+      "node": "scripts/k7-crud-audit.mjs",
+      "nodeType": "script"
+    },
+    {
       "file": "scripts/lib/contract-parser.mjs",
       "rule": "R7_SCRIPT_FILE",
       "node": "scripts/lib/contract-parser.mjs",
@@ -24864,7 +24870,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:main",
         "name": "main",
-        "count": 13,
+        "count": 14,
         "locations": [
           {
             "file": "scripts/backfill-affiliate-offer-id.mjs",
@@ -24893,6 +24899,10 @@
           {
             "file": "scripts/dedupe-billing-snapshots.mjs",
             "line": 35
+          },
+          {
+            "file": "scripts/k7-crud-audit.mjs",
+            "line": 288
           },
           {
             "file": "scripts/pandora-atlas.mjs",
@@ -26091,11 +26101,15 @@
         "kind": "symbol",
         "dedupeId": "symbol:walk",
         "name": "walk",
-        "count": 2,
+        "count": 3,
         "locations": [
           {
             "file": "scripts/gen-hf-ads-cost-baseline.mjs",
             "line": 50
+          },
+          {
+            "file": "scripts/k7-crud-audit.mjs",
+            "line": 56
           },
           {
             "file": "scripts/pandora-atlas.mjs",
