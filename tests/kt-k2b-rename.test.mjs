@@ -147,11 +147,11 @@ assert(
   NAV_HREF_LITERAL_RE.test(navCode),
   'nav-data.ts có `href: \'/affiliate-offers\'` (neo value literal, sau stripComments)',
 );
-// Tổng href = 45 (K6-β2b-2 D178·D179 +/settings/permissions).
+// Tổng href = 46 (K1a-NAV6 · D291·D302 +/management · xoá section Ads gộp 4 item Operations).
 const navHrefMatches = navCode.match(/href:\s*['"][^'"]+['"]/g) || [];
 assert(
-  navHrefMatches.length === 45,
-  `tổng href trong nav-data.ts = ${navHrefMatches.length} (kỳ vọng 45 · K6-β2b-2 +/settings/permissions)`,
+  navHrefMatches.length === 46,
+  `tổng href trong nav-data.ts = ${navHrefMatches.length} (kỳ vọng 46 · K1a-NAV6 D291·D302)`,
 );
 // ÂM: KHÔNG được có href '/projects' trong nav.
 const NAV_LEGACY_RE = /href:\s*['"]\/projects['"]/;

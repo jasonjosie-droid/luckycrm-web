@@ -320,11 +320,12 @@ assert(
   `(d2) systemOnly count = 6 (từ 7 baseline K1b · thấy ${systemOnlyCount})`,
 );
 
-// (d3) founderOnly count = 8 (từ 6 ở K1b · +/audit-log K1c · +/settings/catalog K7a-v2)
+// (d3) founderOnly count. K1a-NAV6 (2026-08-29 · D291·D302 §5-B γ): +/management
+// founderOnly TẠM ⇒ 8 → 9. K3c wave-3 UPGRADE sang gate 2-layer permKey activity_log.
 const founderOnlyCount = [...navCode.matchAll(/\bfounderOnly:\s*true\b/g)].length;
 assert(
-  founderOnlyCount === 8,
-  `(d3) founderOnly count = 8 (K1b 6 + K1c /audit-log + K7a-v2 /settings/catalog · thấy ${founderOnlyCount})`,
+  founderOnlyCount === 9,
+  `(d3) founderOnly count = 9 (K1b 6 + K1c /audit-log + K7a-v2 /settings/catalog + K1a-NAV6 /management · thấy ${founderOnlyCount})`,
 );
 
 // ─── (e) ÂM · chống hồi quy D78: 6 mục kia vẫn systemOnly ────────────────────

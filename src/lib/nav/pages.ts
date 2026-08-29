@@ -54,6 +54,10 @@ export const PAGES: SearchPage[] = [
   { label: 'Payroll', href: '/payroll', hint: 'payroll lương compute approve paid' },
   { label: 'Gamification', href: '/gamification', hint: 'gamification badge xp level leaderboard' },
   { label: 'Departments', href: '/departments', hint: 'departments phòng ban bộ phận role default' },
+  // K1a-NAV6 (2026-08-29 · D291·D302·D297·D301): Activity Log route — trong nav
+  // là section Team + founderOnly TẠM; search PAGES chở role=undefined để không
+  // filter thêm tại search (server route stub sẽ redirect nếu vai thiếu).
+  { label: 'Activity Log', href: '/management', hint: 'activity log nhật ký hoạt động staff founder timeline' },
 
   // System (18) — nav-data.ts SECTIONS[6].adminOnly = true ⇒ role: 'LEADER'
   { label: 'Users', href: '/users', hint: 'users user account đăng nhập role', role: 'LEADER' },

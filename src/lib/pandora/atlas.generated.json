@@ -1,32 +1,32 @@
 {
-  "generatedAt": "2026-08-28T23:05:40+07:00",
-  "gitSha": "a0ba7a8",
+  "generatedAt": "2026-08-28T23:50:45+07:00",
+  "gitSha": "457b2f2",
   "counts": {
-    "pages": 75,
+    "pages": 76,
     "apiRoutes": 202,
     "models": 94,
     "libs": 201,
-    "navItems": 45,
+    "navItems": 46,
     "lppFiles": 112,
     "lppBackground": 26,
     "lppLibs": 54,
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
-    "drift": 282,
-    "edges": 1267,
-    "gates": 283,
+    "drift": 283,
+    "edges": 1271,
+    "gates": 284,
     "unmappedSources": 0,
     "duplicateSymbols": 112,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3304,
-    "totalLoadGate": 362,
-    "totalLoadTotal": 3666,
+    "totalLoadEdge": 3316,
+    "totalLoadGate": 363,
+    "totalLoadTotal": 3679,
     "playbookBasenameConflict": 0,
-    "found": 538,
-    "scanned": 538,
+    "found": 539,
+    "scanned": 539,
     "unreadable": 0
   },
   "pages": [
@@ -244,6 +244,11 @@
       "href": "/login",
       "file": "src/app/login/page.tsx",
       "hash": "9828fc93"
+    },
+    {
+      "href": "/management",
+      "file": "src/app/(dash)/management/page.tsx",
+      "hash": "c03f97fd"
     },
     {
       "href": "/notifications",
@@ -2615,6 +2620,34 @@
       "leaderOnly": false
     },
     {
+      "href": "/accounts",
+      "label": "Accounts",
+      "section": "operations",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/cid-risk",
+      "label": "CID Risk",
+      "section": "operations",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/profile-review",
+      "label": "Profile Review",
+      "section": "operations",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/import",
+      "label": "Import JSON",
+      "section": "operations",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
       "href": "/commission",
       "label": "Commissions",
       "section": "operations",
@@ -2622,9 +2655,37 @@
       "leaderOnly": false
     },
     {
-      "href": "/settings/mail-resources",
-      "label": "Mail Resources",
-      "section": "operations",
+      "href": "/analytics-hub",
+      "label": "Analytics Hub",
+      "section": "finance",
+      "systemOnly": false,
+      "leaderOnly": true
+    },
+    {
+      "href": "/treasury/fund",
+      "label": "Fund",
+      "section": "finance",
+      "systemOnly": false,
+      "leaderOnly": true
+    },
+    {
+      "href": "/expenses",
+      "label": "Expenses",
+      "section": "finance",
+      "systemOnly": false,
+      "leaderOnly": true
+    },
+    {
+      "href": "/reports",
+      "label": "Scheduled Reports",
+      "section": "finance",
+      "systemOnly": false,
+      "leaderOnly": true
+    },
+    {
+      "href": "/help/money",
+      "label": "Money Guide",
+      "section": "finance",
       "systemOnly": false,
       "leaderOnly": false
     },
@@ -2671,240 +2732,191 @@
       "leaderOnly": false
     },
     {
-      "href": "/accounts",
-      "label": "Accounts",
-      "section": "ads",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/cid-risk",
-      "label": "CID Risk",
-      "section": "ads",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/profile-review",
-      "label": "Profile Review",
-      "section": "ads",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/import",
-      "label": "Import JSON",
-      "section": "ads",
-      "systemOnly": false,
-      "leaderOnly": false
-    },
-    {
-      "href": "/analytics-hub",
-      "label": "Analytics Hub",
-      "section": "finance",
-      "systemOnly": false,
-      "leaderOnly": true
-    },
-    {
-      "href": "/treasury/fund",
-      "label": "Fund",
-      "section": "finance",
-      "systemOnly": false,
-      "leaderOnly": true
-    },
-    {
-      "href": "/expenses",
-      "label": "Expenses",
-      "section": "finance",
-      "systemOnly": false,
-      "leaderOnly": true
-    },
-    {
-      "href": "/reports",
-      "label": "Scheduled Reports",
-      "section": "finance",
-      "systemOnly": false,
-      "leaderOnly": true
-    },
-    {
       "href": "/employees",
       "label": "Employees",
-      "section": "management",
+      "section": "team",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/kpi",
       "label": "KPI",
-      "section": "management",
+      "section": "team",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/attendance",
       "label": "Attendance",
-      "section": "management",
+      "section": "team",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/payroll",
       "label": "Payroll",
-      "section": "management",
+      "section": "team",
       "systemOnly": false,
       "leaderOnly": true
     },
     {
       "href": "/gamification",
       "label": "Gamification",
-      "section": "management",
+      "section": "team",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/departments",
       "label": "Departments",
-      "section": "management",
+      "section": "team",
       "systemOnly": false,
       "leaderOnly": true
     },
     {
+      "href": "/management",
+      "label": "Activity Log",
+      "section": "team",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
       "href": "/users",
       "label": "Users",
-      "section": "system",
+      "section": "admin",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/workspaces",
       "label": "Workspaces",
-      "section": "system",
+      "section": "admin",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/settings/feature-access",
       "label": "Feature Access",
-      "section": "system",
+      "section": "admin",
       "systemOnly": true,
       "leaderOnly": false
     },
     {
       "href": "/audit-log",
       "label": "Audit Log",
-      "section": "system",
+      "section": "admin",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/api-keys",
       "label": "API Keys",
-      "section": "system",
+      "section": "admin",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/webhooks",
       "label": "Webhooks",
-      "section": "system",
+      "section": "admin",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/backups",
       "label": "Backups",
-      "section": "system",
+      "section": "admin",
       "systemOnly": true,
       "leaderOnly": false
     },
     {
       "href": "/notifications",
       "label": "Notifications",
-      "section": "system",
+      "section": "admin",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/settings",
       "label": "Settings",
-      "section": "system",
+      "section": "admin",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/extension-guide",
       "label": "Extension Guide",
-      "section": "system",
+      "section": "admin",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/telegram",
       "label": "Telegram",
-      "section": "system",
+      "section": "admin",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/settings/crawler-tokens",
       "label": "Crawler Tokens",
-      "section": "system",
+      "section": "admin",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/security",
       "label": "Security",
-      "section": "system",
+      "section": "admin",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/devices",
       "label": "Devices",
-      "section": "system",
+      "section": "admin",
       "systemOnly": true,
       "leaderOnly": false
     },
     {
       "href": "/settings/founder-powers",
       "label": "Founder Powers",
-      "section": "system",
+      "section": "admin",
       "systemOnly": true,
       "leaderOnly": false
     },
     {
       "href": "/settings/permissions",
       "label": "Permission Console",
-      "section": "system",
+      "section": "admin",
       "systemOnly": false,
       "leaderOnly": true
     },
     {
       "href": "/settings/catalog",
       "label": "Catalog",
-      "section": "system",
+      "section": "admin",
       "systemOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/settings/pandora",
       "label": "Pandora",
-      "section": "system",
+      "section": "admin",
       "systemOnly": true,
       "leaderOnly": false
     },
     {
       "href": "/settings/debug-playbook",
       "label": "Debug Playbook",
-      "section": "system",
+      "section": "admin",
       "systemOnly": true,
       "leaderOnly": false
     },
     {
-      "href": "/help/money",
-      "label": "Money Guide",
-      "section": "system",
+      "href": "/settings/mail-resources",
+      "label": "Mail Resources",
+      "section": "admin",
       "systemOnly": false,
       "leaderOnly": false
     }
@@ -3517,8 +3529,8 @@
     },
     {
       "path": "src/lib/features.ts",
-      "loc": 34,
-      "hash": "f91f2238"
+      "loc": 47,
+      "hash": "561fa8fe"
     },
     {
       "path": "src/lib/fees-taxonomy.ts",
@@ -3607,8 +3619,8 @@
     },
     {
       "path": "src/lib/nav/pages.ts",
-      "loc": 80,
-      "hash": "d7a2a508"
+      "loc": 84,
+      "hash": "43f82cb9"
     },
     {
       "path": "src/lib/notifications.ts",
@@ -5012,6 +5024,12 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/login",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/management",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -11407,6 +11425,20 @@
       "kind": "import"
     },
     {
+      "from": "/management",
+      "fromType": "page",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/management",
+      "fromType": "page",
+      "to": "src/lib/workspace.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
       "from": "/notifications",
       "fromType": "page",
       "to": "/notifications",
@@ -11480,6 +11512,20 @@
       "from": "/page.tsx",
       "fromType": "page",
       "to": "src/lib/entitlements.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/page.tsx",
+      "fromType": "page",
+      "to": "src/lib/permissions/registry.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/page.tsx",
+      "fromType": "page",
+      "to": "src/lib/permissions/server.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -18870,12 +18916,12 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@9"
+        "helper:requireSession@11"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 13
+          "line": 15
         }
       ]
     },
@@ -19635,6 +19681,25 @@
       "locks": [],
       "evidence": [],
       "inlineSignals": []
+    },
+    {
+      "node": "/management",
+      "nodeType": "page",
+      "file": "src/app/(dash)/management/page.tsx",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@26"
+      ],
+      "inlineSignals": [
+        {
+          "signal": "page-redirect-gate",
+          "line": 32
+        }
+      ]
     },
     {
       "node": "/notifications",
@@ -20978,6 +21043,12 @@
       "file": "src/app/(dash)/layout.tsx",
       "rule": "R2_APP_LAYOUT_FILE",
       "node": "/page.tsx",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/management/page.tsx",
+      "rule": "R1_APP_PAGE_FILE",
+      "node": "/management",
       "nodeType": "page"
     },
     {
@@ -26996,9 +27067,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3304,
-    "gate": 362,
-    "total": 3666
+    "edge": 3316,
+    "gate": 363,
+    "total": 3679
   },
   "playbookBasenameConflict": []
 }

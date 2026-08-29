@@ -100,8 +100,8 @@ assert(
 );
 const hrefMatches = [...navCode.matchAll(/href:\s*'([^']+)'/g)].map((m) => m[1]);
 assert(
-  hrefMatches.length === 45,
-  `Tổng href trong nav-data.ts = 45 (K6-β2b-2 D178·D179 +/settings/permissions · đếm được ${hrefMatches.length})`,
+  hrefMatches.length === 46,
+  `Tổng href trong nav-data.ts = 46 (K1a-NAV6 · D291·D302 +/management · xoá section Ads gộp 4 item Operations · đếm được ${hrefMatches.length})`,
 );
 // Đối chứng: /alerts đúng trong danh sách (chống assertion (c) qua nhờ khai
 // literal trong docstring — dù đã stripComments, đây là double-check)

@@ -200,7 +200,7 @@
 {"node":"/api/workspaces/[id]/members","nodeType":"api","file":"src/app/api/workspaces/[id]/members/route.ts","publicPolicy":null,"gateStyle":"helper","locks":["authn","role","ws"],"evidence":["helper:checkApiRoleForWorkspace@29","helper:requireSession@42"],"inlineSignals":[]}
 {"node":"/api/workspaces/switch","nodeType":"api","file":"src/app/api/workspaces/switch/route.ts","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@11"],"inlineSignals":[]}
 {"node":"/api/workspaces","nodeType":"api","file":"src/app/api/workspaces/route.ts","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@18"],"inlineSignals":[]}
-{"node":"/","nodeType":"layout","file":"src/app/(dash)/layout.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@9"],"inlineSignals":[{"signal":"page-redirect-gate","line":13}]}
+{"node":"/","nodeType":"layout","file":"src/app/(dash)/layout.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@11"],"inlineSignals":[{"signal":"page-redirect-gate","line":15}]}
 {"node":"/analytics-hub","nodeType":"layout","file":"src/app/(dash)/analytics-hub/layout.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@28"],"inlineSignals":[]}
 {"node":"/employees","nodeType":"layout","file":"src/app/(dash)/employees/layout.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@21"],"inlineSignals":[{"signal":"getEffectiveRole","line":22}]}
 {"node":"/layout.tsx","nodeType":"layout","file":"src/app/layout.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
@@ -249,6 +249,7 @@
 {"node":"/kpi","nodeType":"page","file":"src/app/(dash)/kpi/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@17"],"inlineSignals":[]}
 {"node":"/limbo","nodeType":"page","file":"src/app/limbo/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@10"],"inlineSignals":[{"signal":"page-redirect-gate","line":16},{"signal":"page-redirect-gate","line":18}]}
 {"node":"/login","nodeType":"page","file":"src/app/login/page.tsx","publicPolicy":"allowlisted","gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
+{"node":"/management","nodeType":"page","file":"src/app/(dash)/management/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@26"],"inlineSignals":[{"signal":"page-redirect-gate","line":32}]}
 {"node":"/notifications","nodeType":"page","file":"src/app/(dash)/notifications/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@8"],"inlineSignals":[]}
 {"node":"/onboarding/create-workspace","nodeType":"page","file":"src/app/onboarding/create-workspace/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@9"],"inlineSignals":[{"signal":"page-redirect-gate","line":15}]}
 {"node":"/operations","nodeType":"page","file":"src/app/(dash)/operations/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}

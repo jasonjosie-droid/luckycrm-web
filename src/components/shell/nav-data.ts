@@ -1,24 +1,34 @@
-// IA v2 (2026-08-12 · N2a) — nav v4: 7 section · 43 item · English (D11).
-// Source of truth: plans/20260811-ia-brainstorm/PLAN.md §3 (BẢN CHUẨN).
+// K1a-NAV6 (2026-08-29 · D291·D302·D067·D073·D198·D299) — 6 section EN · 46 item.
+// Source of truth: plans/20260829-lkcrm-v2/PLAN.md §5-K1a · BẢNG V0 MASTER duyệt.
+// Regroup 7→6 section theo D302 ("Overview·Operations·Finance·Tools·Team·Admin"):
+//   · rename 'management' → 'team' · rename 'system' → 'admin'
+//   · XÓA section 'ads' — 4 item (accounts·cid-risk·profile-review·import) gộp
+//     vào 'operations' (Jason phán α · Ads = tab trong offer detail, section
+//     nav gộp lại theo trục ProjectOS)
+//   · MOVE '/help/money' (Money Guide) : admin → finance
+//   · MOVE '/settings/mail-resources' (Mail Resources) : operations → admin
+//   · ADD '/management' (Activity Log) vào team · founderOnly: true TẠM (K1a);
+//     K3c wave-3 UPGRADE sang gate 2-layer sau khi cấp permKey activity_log.
+// Route path 0 đổi (D291) — chỉ regroup data.
+//
 // 2-tier layout (RailNav + DrawerNav) GIỮ NGUYÊN — luật 15 chỉ đổi data.
-// Gates giữ y nguyên bộ đang có (§3 khối "GATE NAV" · luật 16 · O-20 chưa chốt).
-// KT K2a (2026-08-14 · D49): +Alerts trong Overview → 43 item.
-// KT K2b (2026-08-14 · D64): đổi tên item Operations sang /affiliate-offers.
-//   RailNav click section = router.push(items[0].href) ⇒ Operations click đã tới
-//   /affiliate-offers. /operations page.tsx = redirect fallback cho deep-link ngoài.
-// KT K1b (2026-08-14 · D45+D71+D73): bậc `founderOnly` cho 6 mục admin nhạy cảm
-//   trong section System (Users/Workspaces/API Keys/Webhooks/Security/Crawler Tokens).
-//   Công cụ gated: gác 2 LỚP — (a) workspace phải được cấp (nhóm THẮNG - D73) VÀ
-//   (b) role ≥ FOUNDER (D67). STAFF/LEADER chỉ thấy công cụ khi được tick per-user
-//   ở K6 (PC v2).
-// KT K1c (2026-08-14 · D78): /audit-log chuyển systemOnly → founderOnly (Founder
-//   cần xem để quản người). 6 mục còn lại (feature-access · founder-powers · pandora
-//   · debug-playbook · backups · devices) GIỮ systemOnly. Nhật ký Mastermind tách
-//   sang bảng riêng `SystemAuditLog` (D61), page.tsx đọc bảng chung + nhánh riêng
-//   khi session.isSystem — Founder không bao giờ thấy dấu vết Mastermind.
+// Gate model D198·D299: nav ẨN HẲN nếu ngoài quyền, KHÔNG lock-mờ.
+// Per-item flags GIỮ NGUYÊN từ IA v2 · K1b/K1c/K11 (systemOnly/founderOnly/leaderOnly).
+//
+// K1a-NAV6 V3 (2026-08-29) — WIRE TICK PER-USER (D067·D044·D183):
+//   Signature `visibleSectionsForRole` mở rộng thêm param `grantedToolPermKeys`
+//   (Set<string> — subset của PERMISSIONS_TOOLS cấp cho user). Filter mới:
+//     (i)  section Tools ẨN nếu vắng `tools_menu` permKey (§5-D MASTER phán a);
+//     (ii) mỗi gated tool item hiện KHI:
+//          (workspace grant href · D073) ∧ (isSystem HOẶC per-user tick permKey
+//          tương ứng — D067 vế tick per-user cho LEADER/STAFF).
+//   Bảng map `href → permKey` = `GATED_FEATURES` (features.ts) qua helper
+//   `hrefToToolPermKey`. Layout server (src/app/(dash)/layout.tsx) call
+//   `getGrantedPermissions(session)` → filter `PERMISSIONS_TOOLS` subset →
+//   pass prop. RULE-7: nav-data.ts client-reachable, KHÔNG import server-only.
 
 import type { IconName } from './icons';
-import { GATED_HREFS } from '@/lib/features';
+import { GATED_HREFS, hrefToToolPermKey } from '@/lib/features';
 // K11 (D95): dẫn xuất từ helper thuần — nav-data.ts là client-reachable, KHÔNG import
 // auth.ts (kéo theo prisma/cookies/jose). role-rank.mjs sidecar chỉ toán học, bundle được.
 import { hasAtLeastRank } from '@/lib/role-rank.mjs';
@@ -48,8 +58,8 @@ export type NavSection = {
   prefetch?: boolean;
 };
 
-// 7 section · 43 item = 2+3+6+4+4+6+18. Đếm KHÔNG bao gồm Leaderboard (nested
-// tab của /employees — N3) và Permission Console (backlog D20 — chưa bật).
+// 6 section · 46 item = 2+6+5+6+7+20. K1a-NAV6 · BẢNG V0 duyệt.
+// Đếm KHÔNG bao gồm Leaderboard (nested tab của /employees — N3).
 export const SECTIONS: NavSection[] = [
   {
     key: 'overview', icon: 'view_apps', label: 'Overview',
@@ -59,12 +69,28 @@ export const SECTIONS: NavSection[] = [
     ],
   },
   {
-    // PERF-01α · V2 · MỘT DÒNG thay đổi (Jason L26 · section-level prefetch flag).
+    // PERF-01α · V2 · MỘT DÒNG (Jason L26 · section-level prefetch flag).
+    // K1a-NAV6: gộp 4 item Ads cũ (accounts·cid-risk·profile-review·import) vào đây.
+    // Thứ tự theo trục ProjectOS: offer → account → risk/review → import → commission.
     key: 'operations', icon: 'business_chip', label: 'Operations', prefetch: false,
     items: [
       { href: '/affiliate-offers', label: 'Affiliate Offers', icon: 'handshake' },
+      { href: '/accounts', label: 'Accounts', icon: 'badge' },
+      { href: '/cid-risk', label: 'CID Risk', icon: 'shield' },
+      { href: '/profile-review', label: 'Profile Review', icon: 'how_to_reg' },
+      { href: '/import', label: 'Import JSON', icon: 'file_upload' },
       { href: '/commission', label: 'Commissions', icon: 'receipt_long' },
-      { href: '/settings/mail-resources', label: 'Mail Resources', icon: 'mail' },
+    ],
+  },
+  {
+    // K1a-NAV6: + '/help/money' dời từ Admin (section System cũ) sang đây.
+    key: 'finance', icon: 'finance_mode', label: 'Finance',
+    items: [
+      { href: '/analytics-hub', label: 'Analytics Hub', icon: 'bar_chart_4_bars', leaderOnly: true },
+      { href: '/treasury/fund', label: 'Fund', icon: 'garage_money', leaderOnly: true },
+      { href: '/expenses', label: 'Expenses', icon: 'checkbook', leaderOnly: true },
+      { href: '/reports', label: 'Scheduled Reports', icon: 'assessment', leaderOnly: true },
+      { href: '/help/money', label: 'Money Guide', icon: 'help' },
     ],
   },
   {
@@ -79,25 +105,10 @@ export const SECTIONS: NavSection[] = [
     ],
   },
   {
-    key: 'ads', icon: 'campaign', label: 'Ads',
-    items: [
-      { href: '/accounts', label: 'Accounts', icon: 'badge' },
-      { href: '/cid-risk', label: 'CID Risk', icon: 'shield' },
-      { href: '/profile-review', label: 'Profile Review', icon: 'how_to_reg' },
-      { href: '/import', label: 'Import JSON', icon: 'file_upload' },
-    ],
-  },
-  {
-    key: 'finance', icon: 'finance_mode', label: 'Finance',
-    items: [
-      { href: '/analytics-hub', label: 'Analytics Hub', icon: 'bar_chart_4_bars', leaderOnly: true },
-      { href: '/treasury/fund', label: 'Fund', icon: 'garage_money', leaderOnly: true },
-      { href: '/expenses', label: 'Expenses', icon: 'checkbook', leaderOnly: true },
-      { href: '/reports', label: 'Scheduled Reports', icon: 'assessment', leaderOnly: true },
-    ],
-  },
-  {
-    key: 'management', icon: 'diversity_2', label: 'Management',
+    // K1a-NAV6: rename 'management' → 'team' + ADD '/management' (Activity Log)
+    // với founderOnly: true TẠM. K3c wave-3 UPGRADE sang gate 2-layer khi cấp
+    // permKey activity_log.
+    key: 'team', icon: 'diversity_2', label: 'Team',
     items: [
       { href: '/employees', label: 'Employees', icon: 'group' },
       { href: '/kpi', label: 'KPI', icon: 'target' },
@@ -105,10 +116,12 @@ export const SECTIONS: NavSection[] = [
       { href: '/payroll', label: 'Payroll', icon: 'account_balance_wallet', leaderOnly: true },
       { href: '/gamification', label: 'Gamification', icon: 'emoji_events' },
       { href: '/departments', label: 'Departments', icon: 'account_tree', leaderOnly: true },
+      { href: '/management', label: 'Activity Log', icon: 'article', founderOnly: true },
     ],
   },
   {
-    key: 'system', icon: 'api', label: 'System',
+    // K1a-NAV6: rename 'system' → 'admin' + '/help/money' dời đi + '/settings/mail-resources' dời vào.
+    key: 'admin', icon: 'api', label: 'Admin',
     adminOnly: true,
     items: [
       // 10 item demo có route thật (thứ tự demo R2)
@@ -130,11 +143,13 @@ export const SECTIONS: NavSection[] = [
       { href: '/settings/founder-powers', label: 'Founder Powers', icon: 'admin_panel_settings', systemOnly: true },
       // §K6-β2b-2 · Permission Console (PC v2 · D178·D179 hình A′). Cờ `leaderOnly`
       // đã có sẵn (dùng ở 8 chỗ khác) — STAFF không thấy (D179/L36).
+      // K1a-NAV6 §5-C Jason phán α: giữ ở Admin.
       { href: '/settings/permissions', label: 'Permission Console', icon: 'verified_user', leaderOnly: true },
       { href: '/settings/catalog', label: 'Catalog', icon: 'layers', founderOnly: true },
       { href: '/settings/pandora', label: 'Pandora', icon: 'inventory_2', systemOnly: true },
       { href: '/settings/debug-playbook', label: 'Debug Playbook', icon: 'bug_report', systemOnly: true },
-      { href: '/help/money', label: 'Money Guide', icon: 'help' },
+      // K1a-NAV6: dời từ Operations sang Admin.
+      { href: '/settings/mail-resources', label: 'Mail Resources', icon: 'mail' },
     ],
   },
 ];
@@ -143,28 +158,43 @@ export const SECTIONS: NavSection[] = [
 // systemOnly items are filtered out unless isSystem (respects elevation).
 // founderOnly items (KT K1b · D45) hidden from LEADER-tier; only SYSTEM/FOUNDER see them.
 // LEADER retains section-level visibility (adminOnly, D27).
-// Gated feature hrefs (GATED_HREFS) hidden by TWO layers (KT K1b · D71+D73):
-//   (a) workspace must be granted the tool (nhóm THẮNG — D73: not granted ⇒ hidden
-//       even from Founder), AND
-//   (b) session role must be ≥ FOUNDER (D67).
+// Gated feature hrefs (GATED_HREFS) — K1a-NAV6 V3 wire GATE 2-LAYER cho MỌI vai:
+//   (a) workspace phải được cấp (nhóm THẮNG — D73: not granted ⇒ hidden even from Founder), AND
+//   (b) per-user tick permKey tương ứng qua PC v2 (D67·D44·D183 · seed defaults
+//       thành Permission rows: FOUNDER seed đủ tools_menu + 6 tools tại seed
+//       point, LEADER/STAFF phải được tick per-user thì mới thấy).
+// Section Tools ẨN cho vai NGOÀI-SYSTEM nếu vắng permKey `tools_menu` (§5-D · MASTER phán a).
 // isSystem shortcut ensures a missing/empty grant list never hides a route from the
 // system identity. Dẫn xuất bậc từ role-rank.mjs (client-safe, không I/O).
-export function visibleSectionsForRole(role: string, isSystem = false, grantedHrefs: string[] = []): NavSection[] {
+export function visibleSectionsForRole(
+  role: string,
+  isSystem = false,
+  grantedHrefs: string[] = [],
+  grantedToolPermKeys: string[] = [],
+): NavSection[] {
   const isLeaderOrAbove = isSystem || hasAtLeastRank(role, 'LEADER');
   const isFounderOrAbove = isSystem || hasAtLeastRank(role, 'FOUNDER');
   const isAdmin = isLeaderOrAbove;
   const granted = new Set(grantedHrefs);
   const gated = new Set(GATED_HREFS);
+  const toolPermKeys = new Set(grantedToolPermKeys);
   return SECTIONS
     .filter((s) => !s.adminOnly || isAdmin)
+    // §5-D · Section Tools ẨN nếu vắng `tools_menu` (MASTER phán a). SYSTEM bypass.
+    .filter((s) => s.key !== 'tools' || isSystem || toolPermKeys.has('tools_menu'))
     .map((s) => ({
       ...s,
       items: s.items.filter((it) => {
         if (it.systemOnly && !isSystem) return false;
         if (it.founderOnly && !isFounderOrAbove) return false;
         if (it.leaderOnly && !isLeaderOrAbove) return false;
-        if (gated.has(it.href) && !isSystem && !granted.has(it.href)) return false;
-        if (gated.has(it.href) && !isSystem && !isFounderOrAbove) return false;
+        if (gated.has(it.href) && !isSystem) {
+          // Layer 1 · D073 · workspace grant
+          if (!granted.has(it.href)) return false;
+          // Layer 2 · D067 · per-user tick permKey (SYSTEM đã bypass isSystem check trên)
+          const permKey = hrefToToolPermKey(it.href);
+          if (!permKey || !toolPermKeys.has(permKey)) return false;
+        }
         return true;
       }),
     }))

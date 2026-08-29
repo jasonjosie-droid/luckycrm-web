@@ -703,6 +703,8 @@
 {"from":"/limbo","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/limbo","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/limbo","fromType":"page","to":"src/lib/workspace.ts","toType":"lib","kind":"import"}
+{"from":"/management","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
+{"from":"/management","fromType":"page","to":"src/lib/workspace.ts","toType":"lib","kind":"import"}
 {"from":"/notifications","fromType":"page","to":"/notifications","toType":"page","kind":"import"}
 {"from":"/notifications","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/notifications","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
@@ -714,6 +716,8 @@
 {"from":"/page.tsx","fromType":"page","to":"src/components/shell/DashChrome.tsx","toType":"component","kind":"import"}
 {"from":"/page.tsx","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/page.tsx","fromType":"page","to":"src/lib/entitlements.ts","toType":"lib","kind":"import"}
+{"from":"/page.tsx","fromType":"page","to":"src/lib/permissions/registry.ts","toType":"lib","kind":"import"}
+{"from":"/page.tsx","fromType":"page","to":"src/lib/permissions/server.ts","toType":"lib","kind":"import"}
 {"from":"/page.tsx","fromType":"page","to":"src/lib/view-mode.ts","toType":"lib","kind":"import"}
 {"from":"/page.tsx","fromType":"page","to":"src/lib/webhook-boot.ts","toType":"lib","kind":"import"}
 {"from":"/page.tsx","fromType":"page","to":"src/lib/workspace.ts","toType":"lib","kind":"import"}

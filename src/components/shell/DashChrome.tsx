@@ -17,17 +17,22 @@ export default function DashChrome({
   session,
   workspace,
   grantedHrefs = [],
+  grantedToolPermKeys = [],
   viewMode,
   children,
 }: {
   session: { name: string; role: string; isSystem?: boolean };
   workspace: ChromeWorkspace;
   grantedHrefs?: string[];
+  // K1a-NAV6 V3 (D067·D044·D183): subset PERMISSIONS_TOOLS cấp per-user tại
+  // workspace hiện tại (layout server tính). Nav filter dùng để wire tick
+  // per-user cho LEADER/STAFF (D067) + gate section Tools bằng `tools_menu`.
+  grantedToolPermKeys?: string[];
   viewMode?: string;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const sections = visibleSectionsForRole(session.role, !!session.isSystem, grantedHrefs);
+  const sections = visibleSectionsForRole(session.role, !!session.isSystem, grantedHrefs, grantedToolPermKeys);
 
   // Active section: sync với URL bằng useEffect (không compute trong render để tránh hydration mismatch)
   const [activeSection, setActiveSection] = useState<string>(() => sections[0]?.key || 'overview');

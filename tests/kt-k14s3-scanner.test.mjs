@@ -535,12 +535,17 @@ assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1
 // KHÔNG chép — D278 GUARD "CẤM predicate thứ hai"). Test file
 // `kt-chot-so-server.test.mjs` ở `tests/**` KHÔNG cộng libs (scanner
 // đếm `src/lib/**`). apiRoutes/pages/models/navItems giữ.
-const OLD_9_LKCRM = { pages: 75, apiRoutes: 202, models: 94, libs: 201, navItems: 45 };
+// K1a-NAV6 (2026-08-29 · D291·D302): pages 75→76 (+ /management/page.tsx stub),
+// navItems 45→46 (+/management nav entry · gộp section Ads vào Operations).
+// libs/apiRoutes/models không đổi.
+const OLD_9_LKCRM = { pages: 76, apiRoutes: 202, models: 94, libs: 201, navItems: 46 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
 // lppBackground giữ 26 (không thêm file bg mới). cards/drift giữ.
-const OLD_9_LPP = { lppFiles: 112, lppBackground: 26, cards: 3, drift: 282 };
+// K1a-NAV6 (2026-08-29): drift 282→283 vì /management/page.tsx stub CHƯA có
+// card entry trong pandora config. K3c wave-3 hoàn thiện sẽ add card + drift co lại.
+const OLD_9_LPP = { lppFiles: 112, lppBackground: 26, cards: 3, drift: 283 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
@@ -549,7 +554,8 @@ if (!LPP_MISSING_S3) {
     assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
   }
 }
-assert.equal(a0.counts.gates, 283, `[NEO-M6] gates=283 (HF-BONUS-SURFACE -1: xoá /analytics-hub/budget-ring/page.tsx requireSession gate); got ${a0.counts.gates}`);
+// K1a-NAV6 gates 283→284: +1 gate cho /management/page.tsx (requireSession + hasAtLeastRank).
+assert.equal(a0.counts.gates, 284, `[NEO-M6] gates=284 (+/management page requireSession+role gate K1a-NAV6); got ${a0.counts.gates}`);
 
 // ============================================================
 // MUTATIONS · SÀN đột biến (luật 8f)

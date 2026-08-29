@@ -31,3 +31,16 @@ export function isGatedHref(href: string): boolean {
 export function isFeatureKey(k: string): k is FeatureKey {
   return Object.prototype.hasOwnProperty.call(GATED_FEATURES, k);
 }
+
+// K1a-NAV6 V3 (2026-08-29 · D067·D044·D183): map gated href → permKey PC v2.
+// Nav filter (nav-data.ts:visibleSectionsForRole) tra để wire tick per-user cho
+// LEADER/STAFF. Reverse-lookup của GATED_FEATURES (client-safe, không I/O).
+// Trả `null` nếu href không phải gated tool — caller phải xử lý (ẩn theo tinh
+// thần D198 "vắng bản ghi cấp quyền = TỪ CHỐI").
+const HREF_TO_PERM_KEY: Readonly<Record<string, FeatureKey>> = Object.fromEntries(
+  FEATURE_KEYS.map((k) => [GATED_FEATURES[k].href, k]),
+);
+
+export function hrefToToolPermKey(href: string): FeatureKey | null {
+  return HREF_TO_PERM_KEY[href] ?? null;
+}

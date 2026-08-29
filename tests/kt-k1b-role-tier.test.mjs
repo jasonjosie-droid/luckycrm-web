@@ -91,9 +91,13 @@ const founderOnlyHrefs = items
   .sort();
 
 // K7a-v2 (2026-08-16 · D101a): +/settings/catalog founderOnly ⇒ danh sách +1 = 8.
+// K1a-NAV6 (2026-08-29 · D291·D302 §5-B MASTER phán γ): +/management (Activity
+// Log) founderOnly TẠM ⇒ danh sách +1 = 9. K3c wave-3 UPGRADE sang gate 2-layer
+// permKey activity_log.
 const expectedFounderOnly = [
   '/api-keys',
   '/audit-log',
+  '/management',
   '/security',
   '/settings/catalog',
   '/settings/crawler-tokens',
@@ -103,12 +107,12 @@ const expectedFounderOnly = [
 ].sort();
 
 assert(
-  founderOnlyHrefs.length === 8,
-  `nav-data.ts có ĐÚNG 8 mục founderOnly (thấy ${founderOnlyHrefs.length}: ${JSON.stringify(founderOnlyHrefs)})`,
+  founderOnlyHrefs.length === 9,
+  `nav-data.ts có ĐÚNG 9 mục founderOnly (K1a-NAV6 +/management · thấy ${founderOnlyHrefs.length}: ${JSON.stringify(founderOnlyHrefs)})`,
 );
 assert(
   JSON.stringify(founderOnlyHrefs) === JSON.stringify(expectedFounderOnly),
-  `8 href founderOnly khớp danh sách chốt: ${JSON.stringify(expectedFounderOnly)}`,
+  `9 href founderOnly khớp danh sách chốt: ${JSON.stringify(expectedFounderOnly)}`,
 );
 
 // ─── (c) GATED_FEATURES = 6 · discovery-schedule trong GATED_HREFS ───────────
@@ -135,18 +139,34 @@ assert(
 // ─── (d) Gác 2 lớp cho gated · ÂM showMoney ──────────────────────────────────
 console.log('\n▪ (d) visibleSectionsForRole gát 2 LỚP cho gated · ÂM không dùng showMoney');
 
-// (d1) Lớp workspace (nhóm THẮNG · D73): giữ nguyên từ baseline
-const grantedBranchRe = /if\s*\(\s*gated\.has\s*\(\s*it\.href\s*\)\s*&&\s*!\s*isSystem\s*&&\s*!\s*granted\.has\s*\(\s*it\.href\s*\)\s*\)\s*return\s+false\s*;/;
+// K1a-NAV6 V3 (2026-08-29 · D067·D044·D183 · MASTER phán): gated 2 LỚP nay =
+// (workspace grant D073) + (per-user tick permKey D067·D044·D183). Bậc FOUNDER
+// KHÔNG còn là floor cho gated — LEADER/STAFF có tick per-user THẤY được. Cấu
+// trúc code chuyển từ 2 điều kiện phẳng (grant + role) sang khối lồng:
+//   if (gated.has(it.href) && !isSystem) {
+//     if (!granted.has(it.href)) return false;  // Layer 1 · workspace grant
+//     const permKey = hrefToToolPermKey(it.href);
+//     if (!permKey || !toolPermKeys.has(permKey)) return false;  // Layer 2 tick
+//   }
+// (d1) Lớp workspace (nhóm THẮNG · D73)
+const grantedGuardRe = /if\s*\(\s*gated\.has\s*\(\s*it\.href\s*\)\s*&&\s*!\s*isSystem\s*\)\s*\{[\s\S]{0,200}?if\s*\(\s*!\s*granted\.has\s*\(\s*it\.href\s*\)\s*\)\s*return\s+false\s*;/;
 assert(
-  grantedBranchRe.test(navCode),
-  '(d1) LỚP 1 (workspace grant): `if (gated.has(it.href) && !isSystem && !granted.has(it.href)) return false;`',
+  grantedGuardRe.test(navCode),
+  '(d1) LỚP 1 (workspace grant D073): trong khối `if (gated.has && !isSystem)` có `if (!granted.has) return false;`',
 );
 
-// (d2) Lớp role (K1b thêm mới · D67+D71): trong phạm vi gated, role phải ≥ FOUNDER
-const roleBranchRe = /if\s*\(\s*gated\.has\s*\(\s*it\.href\s*\)\s*&&\s*!\s*isSystem\s*&&\s*!\s*isFounderOrAbove\s*\)\s*return\s+false\s*;/;
+// (d2) Lớp tick per-user (K1a-NAV6 V3 · D067 vế "LEADER/STAFF cần tick"):
+// dùng hrefToToolPermKey → toolPermKeys.has. THAY thế floor FOUNDER cũ.
+const permKeyGuardRe = /const\s+permKey\s*=\s*hrefToToolPermKey\s*\(\s*it\.href\s*\)[\s\S]{0,120}?toolPermKeys\.has\s*\(\s*permKey\s*\)/;
 assert(
-  roleBranchRe.test(navCode),
-  '(d2) LỚP 2 (role tier): `if (gated.has(it.href) && !isSystem && !isFounderOrAbove) return false;`',
+  permKeyGuardRe.test(navCode),
+  '(d2) LỚP 2 (tick per-user D067·D044·D183): dùng hrefToToolPermKey + toolPermKeys.has(permKey)',
+);
+// (d2b) ÂM: KHÔNG còn floor `!isFounderOrAbove` cho gated (K1a-NAV6 V3 đảo)
+const oldRoleFloorRe = /if\s*\(\s*gated\.has\s*\(\s*it\.href\s*\)\s*&&\s*!\s*isSystem\s*&&\s*!\s*isFounderOrAbove\s*\)\s*return\s+false\s*;/;
+assert(
+  !oldRoleFloorRe.test(navCode),
+  '(d2b) ÂM · KHÔNG còn floor `!isFounderOrAbove` cho gated (K1a-NAV6 V3 đảo · thay bằng tick per-user)',
 );
 
 // (d3) ÂM: KHÔNG dùng showMoney trong nav-data.ts (chống mượn vai — lần 8)
@@ -158,11 +178,11 @@ assert(
 // ─── (e) ÂM · chống hồi quy D27: section System vẫn adminOnly = LEADER+ ──────
 console.log('\n▪ (e) ÂM · D27: section System vẫn adminOnly · isAdmin vẫn LEADER-trở-lên');
 
-// (e1) section 'system' có adminOnly: true
-const systemSectionRe = /\bkey:\s*'system'[\s\S]{0,500}?\badminOnly:\s*true\b/;
+// (e1) K1a-NAV6 rename 'system' → 'admin'; adminOnly giữ nguyên trên section.
+const adminSectionRe = /\bkey:\s*'admin'[\s\S]{0,500}?\badminOnly:\s*true\b/;
 assert(
-  systemSectionRe.test(navCode),
-  '(e1) section key=\'system\' có adminOnly: true (D27 — section hiện cho LEADER+)',
+  adminSectionRe.test(navCode),
+  '(e1) section key=\'admin\' (K1a-NAV6 rename từ \'system\' · D302) có adminOnly: true (D27 giữ)',
 );
 
 // (e2) isAdmin vẫn = isLeaderOrAbove (KHÔNG siết nhầm sang isSystem hay

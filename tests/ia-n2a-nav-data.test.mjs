@@ -1,4 +1,7 @@
-// IA/N2a (2026-08-12) · SOURCE-TRUTH GUARD cho nav v4.
+// IA/N2a (2026-08-12) · SOURCE-TRUTH GUARD cho nav.
+// K1a-NAV6 (2026-08-29): 7→6 section D302, 45→46 item — cập nhật hằng số.
+// Kịch bản behavioral per-role + wire tick per-user chuyển sang tests/kt-k1a-nav-snapshot.test.mjs
+// (RULE-3 không dựng bản 2 — hai test chức năng khác nhau, không trùng).
 //
 // Đọc source thật bằng readFileSync (KHÔNG mirror hằng số — luật mẹ
 // second-copy-always-drifts). Bất biến kiểm 5 điều (EXECUTOR §4a V4):
@@ -56,7 +59,9 @@ const navCode = stripComments(nav);
 // ─── (a) 7 key section đúng + đúng THỨ TỰ ─────────────────────────────────
 console.log('\n▪ (a) 7 key section theo THỨ TỰ nav v4');
 
-const EXPECTED_KEYS = ['overview', 'operations', 'tools', 'ads', 'finance', 'management', 'system'];
+// K1a-NAV6 (2026-08-29 · D291·D302): 7→6 section, 'ads' XOÁ (gộp Operations),
+// rename 'management'→'team', 'system'→'admin', thứ tự mới per BẢNG V0.
+const EXPECTED_KEYS = ['overview', 'operations', 'finance', 'tools', 'team', 'admin'];
 const keyMatches = [...navCode.matchAll(/key:\s*'([a-z_]+)'/g)].map((m) => m[1]);
 assert(
   keyMatches.length === EXPECTED_KEYS.length,
@@ -73,8 +78,8 @@ console.log('\n▪ (b) 44 item tổng đếm từ SECTIONS (K2a · D49 · +Alert
 // Đếm href occurrence trong SECTIONS (mỗi item có 1 href).
 const hrefMatches = [...navCode.matchAll(/href:\s*'([^']+)'/g)].map((m) => m[1]);
 assert(
-  hrefMatches.length === 45,
-  `Tổng item = 45 (K6-β2b-2 · D178·D179 · +Permission Console · đếm được ${hrefMatches.length})`,
+  hrefMatches.length === 46,
+  `Tổng item = 46 (K1a-NAV6 · D291·D302 · 45 cũ + /management mới; xoá section Ads gộp 4 item vào Operations · đếm được ${hrefMatches.length})`,
 );
 // Đối chứng: KHÔNG có href trùng lặp (luật 22 — mỗi item chỉ ở 1 nơi)
 {
@@ -97,8 +102,8 @@ console.log('\n▪ (c) mỗi item có icon và tên icon tồn tại trong regis
 const iconRefs = [...navCode.matchAll(/icon:\s*'([a-z_0-9]+)'/g)].map((m) => m[1]);
 // Số icon ref = 44 (items) + 7 (section rails) = 50
 assert(
-  iconRefs.length === 45 + 7 /* K6-β2b-2 (D178): +1 /settings/permissions */,
-  `Số icon references = 52 (45 item + 7 rail; đếm được ${iconRefs.length})`,
+  iconRefs.length === 46 + 6 /* K1a-NAV6: 46 item + 6 section rail */,
+  `Số icon references = 52 (46 item + 6 rail; đếm được ${iconRefs.length})`,
 );
 
 // Parse tên icon từ IconName union trong icons.tsx
@@ -129,8 +134,8 @@ console.log('\n▪ (d) label ASCII in được /^[\\x20-\\x7E]+$/ (D11 English)'
 const labelMatches = [...navCode.matchAll(/label:\s*'([^']+)'/g)].map((m) => m[1]);
 // nav v4 có 44 item + 7 section = 50 label (K2a · D49 · +Alerts)
 assert(
-  labelMatches.length === 45 + 7 /* K6-β2b-2 (D178): +1 /settings/permissions */,
-  `Số label = 52 (45 item + 7 section; đếm được ${labelMatches.length})`,
+  labelMatches.length === 46 + 6 /* K1a-NAV6: 46 item + 6 section */,
+  `Số label = 52 (46 item + 6 section; đếm được ${labelMatches.length})`,
 );
 
 const ASCII_PRINTABLE = /^[\x20-\x7E]+$/;
