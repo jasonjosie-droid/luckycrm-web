@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-29T19:26:28+07:00",
-  "gitSha": "38095ad",
+  "generatedAt": "2026-08-29T19:27:13+07:00",
+  "gitSha": "7303e89",
   "counts": {
     "pages": 76,
     "apiRoutes": 202,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 283,
-    "edges": 1278,
+    "edges": 1279,
     "gates": 284,
     "unmappedSources": 0,
     "duplicateSymbols": 112,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3337,
+    "totalLoadEdge": 3340,
     "totalLoadGate": 363,
-    "totalLoadTotal": 3700,
+    "totalLoadTotal": 3703,
     "playbookBasenameConflict": 0,
     "found": 547,
     "scanned": 547,
@@ -12705,6 +12705,13 @@
       "from": "src/components/cockpit/OfferCockpitView.tsx",
       "fromType": "component",
       "to": "src/lib/field-registry.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/cockpit/OfferCockpitView.tsx",
+      "fromType": "component",
+      "to": "src/lib/format.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -27189,9 +27196,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3337,
+    "edge": 3340,
     "gate": 363,
-    "total": 3700
+    "total": 3703
   },
   "playbookBasenameConflict": []
 }
