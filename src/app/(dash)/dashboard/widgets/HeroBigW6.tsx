@@ -87,11 +87,20 @@ export default function HeroBigW6({
   const headlineUsd = isPrevMode ? (w6.receivedUsd ?? null) : w6.commissionUsd;
   const headlineLabelSuffix = isPrevMode ? 'thu về' : 'kỳ chọn';
   // K2b-v2-FIX · V2 null-guard belt-and-braces trước formatPeriodLabel.
-  // Nếu prevRange thiếu fromDate/toDate (payload malformed hoặc pre-K2b v2 shape
-  // shape sau invalidate cache), fallback "—" thay vì cho formatPeriodLabel throw.
+  // FIX-3 · Lối β · null-guard now checks `.from/.to` string form (seam #4
+  // narrowed via `Omit<TimeframeRange, 'fromDate' | 'toDate'>` at types.ts:65).
+  // Nếu prevRange thiếu 2 field string (payload malformed hoặc pre-K2b v2 shape
+  // sau invalidate cache), fallback "—" thay vì cho formatPeriodLabel throw.
+  // Bridge construction: consumer builds Date instances from strings and hands
+  // formatPeriodLabel the existing `{ fromDate: Date; toDate: Date }` shape —
+  // formatPeriodLabel body unchanged (K2b-v2-FIX defensive coerce still guards
+  // hypothetical bad-Date callers · A1/A2 landed assertions preserved).
   const periodLabel =
-    isPrevMode && w6.prevRange?.fromDate && w6.prevRange?.toDate
-      ? formatPeriodLabel(w6.prevRange)
+    isPrevMode && w6.prevRange?.from && w6.prevRange?.to
+      ? formatPeriodLabel({
+          fromDate: new Date(w6.prevRange.from),
+          toDate: new Date(w6.prevRange.to),
+        })
       : (isPrevMode ? '—' : 'kỳ chọn');
 
   return (

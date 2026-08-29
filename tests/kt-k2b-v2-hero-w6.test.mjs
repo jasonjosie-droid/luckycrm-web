@@ -47,7 +47,9 @@ test('K2b-v2-A1 · HeroW6 shape mở 5 field optional (KHÔNG rename commissionU
   assert.match(T_CODE, /totalUsd\?:\s*number\s*\|\s*null/, 'totalUsd optional nullable');
   assert.match(T_CODE, /approvedUsd\?:\s*number\s*\|\s*null/, 'approvedUsd optional nullable');
   assert.match(T_CODE, /pendingUsd\?:\s*number\s*\|\s*null/, 'pendingUsd optional nullable');
-  assert.match(T_CODE, /prevRange\?:\s*TimeframeRange/, 'prevRange optional TimeframeRange');
+  // FIX-3 (seam #4) narrows to Omit<TimeframeRange, 'fromDate' | 'toDate'>; both raw and narrowed shapes accepted here.
+  assert.match(T_CODE, /prevRange\?:\s*(?:Omit<\s*TimeframeRange|TimeframeRange)/,
+    'prevRange optional TimeframeRange (or narrowed via Omit<> per FIX-3 seam #4)');
   // Backward-compat: commissionUsd GIỮ nguyên (consumer analytics-hub/commission/page.tsx:154)
   assert.match(T_CODE, /commissionUsd:\s*number\s*\|\s*null/,
     'commissionUsd giữ nguyên (backward-compat consumer analytics-hub)');

@@ -63,10 +63,24 @@ test('K2b-v2-FIX-A2 · V1 patch coerce toDate `instanceof Date ? x : new Date(x)
     'formatPeriodLabel body có coerce toDate instanceof Date');
 });
 
-test('K2b-v2-FIX-A3 · V2 null-guard `w6.prevRange?.fromDate && ?.toDate` hiện diện', () => {
-  // Ⓜ3 target: sed xoá `?.fromDate && w6.prevRange?.toDate` → assertion đỏ.
+test('K2b-v2-FIX-A3 · V2 null-guard `w6.prevRange?.from && ?.to` hiện diện (FIX-3 · seam #4 narrowed)', () => {
+  // Ⓜ3 target: sed xoá `?.from && w6.prevRange?.to` → assertion đỏ.
   // Belt-and-braces trước gọi formatPeriodLabel: nếu prevRange thiếu 2 field,
   // fallback "—" thay vì cho formatPeriodLabel throw.
-  assert.match(W_CODE, /isPrevMode\s*&&\s*w6\.prevRange\?\.fromDate\s*&&\s*w6\.prevRange\?\.toDate\s*[\s\S]{0,80}\?\s*formatPeriodLabel\(w6\.prevRange\)/,
-    'V2 null-guard belt-and-braces trước formatPeriodLabel với ?.fromDate + ?.toDate');
+  //
+  // FIX-3 (2026-08-29) narrowed HeroW6.prevRange via `Omit<TimeframeRange,
+  // 'fromDate' | 'toDate'>` at types.ts:65 — the Date fields no longer exist
+  // on the payload seam. Null-guard intent preserved by checking the string
+  // fields (.from, .to) that stay on the narrowed shape. K2b-v2-FIX runtime
+  // coerce at HeroBigW6.tsx:55-57 remains — Lối α extends the signature to
+  // accept the string-form shape and adds one branch to construct Date from
+  // strings when the narrowed shape is passed in.
+  // Tail matches `formatPeriodLabel(` open-paren only (Lối β bridge construction
+  // changes the arg from `w6.prevRange` pass-through to
+  // `{ fromDate: new Date(w6.prevRange.from), toDate: new Date(w6.prevRange.to) }`).
+  // Bridge presence is covered by tests/kt-date-serialize-fix3.test.mjs A4'.
+  // A3's job here stays: verify the guard-then-call chain exists · Ⓜ that
+  // removes the guard chain still red-turns.
+  assert.match(W_CODE, /isPrevMode\s*&&\s*w6\.prevRange\?\.from\s*&&\s*w6\.prevRange\?\.to\s*[\s\S]{0,120}\?\s*formatPeriodLabel\(/,
+    'V2 null-guard belt-and-braces trước formatPeriodLabel với ?.from + ?.to (FIX-3 seam #4 narrowed shape · Lối β bridge tail)');
 });

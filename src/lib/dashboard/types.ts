@@ -62,7 +62,7 @@ export type HeroW6 = {
   totalUsd?: number | null;
   approvedUsd?: number | null;
   pendingUsd?: number | null;
-  prevRange?: TimeframeRange;
+  prevRange?: Omit<TimeframeRange, 'fromDate' | 'toDate'>;   // FIX-3: strip Date (chống unstable_cache serialize trap · seam #4 · sibling of FIX-1 :344/:393 + cockpit/types.ts:31)
 };
 
 // Empty-state signal for widgets that render USD aggregates. When these
