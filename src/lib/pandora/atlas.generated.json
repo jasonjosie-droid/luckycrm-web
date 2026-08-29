@@ -25,8 +25,8 @@
     "totalLoadGate": 363,
     "totalLoadTotal": 3700,
     "playbookBasenameConflict": 0,
-    "found": 543,
-    "scanned": 543,
+    "found": 544,
+    "scanned": 544,
     "unreadable": 0
   },
   "pages": [
@@ -3464,8 +3464,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1624,
-      "hash": "f16467cf"
+      "loc": 1648,
+      "hash": "eb715b66"
     },
     {
       "path": "src/lib/dashboard/scale-ngang.ts",
@@ -3479,8 +3479,8 @@
     },
     {
       "path": "src/lib/dashboard/types.ts",
-      "loc": 380,
-      "hash": "5d3c4a5b"
+      "loc": 395,
+      "hash": "051453a3"
     },
     {
       "path": "src/lib/db.ts",
@@ -20858,6 +20858,12 @@
       "nodeType": "page"
     },
     {
+      "file": "src/app/(dash)/dashboard/widgets/CommissionWidget.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/dashboard",
+      "nodeType": "page"
+    },
+    {
       "file": "src/app/(dash)/dashboard/widgets/DataHealthChip.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/dashboard",
@@ -24086,7 +24092,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 1605
+            "line": 1629
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"

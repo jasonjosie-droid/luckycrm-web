@@ -25,6 +25,7 @@ import SubTileW3 from './widgets/SubTileW3';
 import SubTileW2 from './widgets/SubTileW2';
 import MonthlyPLBarsW8 from './widgets/MonthlyPLBarsW8';
 import ExpenseChipsW13 from './widgets/ExpenseChipsW13';
+import CommissionWidget from './widgets/CommissionWidget';
 import TasksCard from './widgets/side/TasksCard';
 import CidRiskW12 from './widgets/side/CidRiskW12';
 import NewProjectsW18 from './widgets/side/NewProjectsW18';
@@ -106,6 +107,18 @@ export default function DashboardV1Client({
           ) : null}
           <SubTileW3 totalPayUsd={data.sub.w3.totalPayUsd} delta30dPct={data.sub.w3.delta30dPct} source={data.sub.w3.source} />
           <SubTileW2 netCostWorkspaceUsd={data.sub.w2.netCostWorkspaceUsd} delta30dPct={data.sub.w2.delta30dPct} activeCid={data.sub.w2.activeCid} />
+        </div>
+
+        {/* K2b · D304 · widget Hoa hồng ghim kỳ-chọn − 1 tháng cùng độ dài
+             (previousRange). Server đã redact: commissionWidget = null khi
+             !moneyVisible ⇒ component tự return null (D292 GUARD component
+             không tự đọc quyền). */}
+        <div className="grid grid-cols-1 lg:grid-cols-1 gap-3.5 mb-3.5">
+          <CommissionWidget
+            widget={data.commissionWidget}
+            currentRange={data.timeframeRange}
+            currentMoney={data.money}
+          />
         </div>
 
         {/* W8 monthly P&L bars — L-2b · hidden when !moneyVisible (fully revenue-derived). */}
