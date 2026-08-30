@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-08-30T02:40:50+07:00",
-  "gitSha": "fd62528",
+  "generatedAt": "2026-08-30T10:22:39+07:00",
+  "gitSha": "648f27d",
   "counts": {
     "pages": 70,
     "apiRoutes": 204,
     "models": 95,
     "libs": 204,
-    "navItems": 46,
+    "navItems": 47,
     "lppFiles": 113,
     "lppBackground": 26,
     "lppLibs": 55,
@@ -2661,6 +2661,13 @@
       "leaderOnly": true
     },
     {
+      "href": "/treasury/reconciliation",
+      "label": "Reconciliation",
+      "section": "finance",
+      "systemOnly": false,
+      "leaderOnly": true
+    },
+    {
       "href": "/expenses",
       "label": "Expenses",
       "section": "finance",
@@ -3621,8 +3628,8 @@
     },
     {
       "path": "src/lib/nav/pages.ts",
-      "loc": 84,
-      "hash": "43f82cb9"
+      "loc": 85,
+      "hash": "5cd3045d"
     },
     {
       "path": "src/lib/notifications.ts",
