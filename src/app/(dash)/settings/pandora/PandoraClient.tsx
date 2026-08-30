@@ -110,7 +110,7 @@ function AtlasTab({ atlas }: { atlas: PandoraAtlas }) {
 
       <details className="border rounded p-3" style={{ borderColor: 'var(--border-subtle)' }}>
         <summary className="cursor-pointer font-semibold text-sm">LPP columns ({atlas.lppColumns.length})</summary>
-        <table className="mt-2 text-xs w-full">
+        <table className="lp-table mt-2 text-xs w-full">
           <thead className="text-left muted">
             <tr>
               <th className="pr-3 py-1">key</th>

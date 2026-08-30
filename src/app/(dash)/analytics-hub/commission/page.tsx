@@ -181,7 +181,7 @@ export default async function CommissionPage({ searchParams }: PgProps) {
       </section>
 
       <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
-        <table className="min-w-full text-sm">
+        <table className="lp-table min-w-full text-sm">
           <thead>
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               {/* L-4 N2 · earnedMonth = KỲ PHÁT SINH (accounting axis). */}

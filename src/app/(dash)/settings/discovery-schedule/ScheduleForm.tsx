@@ -57,7 +57,7 @@ export default function ScheduleForm({ jobs }: { jobs: JobDef[] }) {
       <h1 className="text-2xl font-bold mb-2 inline-flex items-center gap-1.5"><Icon name="schedule" size={20} /> Job Schedule</h1>
       <p className="muted text-sm mb-6">SYSTEM + FOUNDER cấu hình cadence per jobKey (crawler hoặc system job). Cron chạy `/api/cron/tick` mỗi 5min sẽ dispatch job theo lịch qua registry (M6 · D13).</p>
 
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+      <table className="lp-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
         <thead>
           <tr style={{ background: 'var(--surface-raised)' }}>
             <th style={{ padding: 10, textAlign: 'left' }}>Job Key</th>

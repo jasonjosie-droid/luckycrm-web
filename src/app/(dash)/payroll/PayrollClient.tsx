@@ -1,7 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+// K5c V2β-3 · DataTable adoption (opportunistic 3/3 · γ substitute for AccountsTable · verdict c8bf6b67)
+import DataTable, { type Column } from '@/components/skin/DataTable';
 
 type Payroll = {
   id: number; employeeId: number; period: string;
@@ -83,47 +85,125 @@ export default function PayrollClient({ initial, period, isManager, isAdmin }: {
         ))}
       </div>
 
-      <div className="card overflow-hidden">
-        <table className="lp-table">
-          <thead><tr><th>Employee</th><th>Salary type</th><th>Base</th><th>Worked / Expected</th><th>Hourly rate</th><th>Bonus</th><th>Deduction</th><th>Total</th><th>Status</th><th>Paid at</th>{isManager && <th>Actions</th>}</tr></thead>
-          <tbody>
-            {payrolls.map((p) => (
-              <tr key={p.id}>
-                <td className="font-medium">{p.employee.name}</td>
-                <td className="text-xs">{p.salaryType}</td>
-                <td className="font-mono text-xs">{fmtMoney(p.baseSalary, p.currency)}</td>
-                <td className="font-mono text-xs">{p.workedHours.toFixed(1)}h / {p.expectedHours}h</td>
-                <td className="font-mono text-xs">{p.hourlyRate ? fmtMoney(p.hourlyRate, p.currency) : '—'}</td>
-                <td>
-                  {isManager && p.status !== 'PAID' ? (
-                    <input className="lp-input" type="number" defaultValue={p.bonus} style={{ height: 28, padding: '0 6px', fontSize: 12, width: 100 }}
-                      onBlur={(e) => { const v = Number(e.target.value) || 0; if (v !== p.bonus) update(p, { bonus: v }); }} />
-                  ) : <span className="font-mono text-xs">{fmtMoney(p.bonus, p.currency)}</span>}
-                </td>
-                <td>
-                  {isManager && p.status !== 'PAID' ? (
-                    <input className="lp-input" type="number" defaultValue={p.deduction} style={{ height: 28, padding: '0 6px', fontSize: 12, width: 100 }}
-                      onBlur={(e) => { const v = Number(e.target.value) || 0; if (v !== p.deduction) update(p, { deduction: v }); }} />
-                  ) : <span className="font-mono text-xs">{fmtMoney(p.deduction, p.currency)}</span>}
-                </td>
-                <td className="font-mono font-semibold">{fmtMoney(p.totalPay, p.currency)}</td>
-                <td><span className="text-xs font-bold" style={{ color: statusColor(p.status) }}>{p.status}</span></td>
-                <td className="text-xs muted">{p.paidAt ? new Date(p.paidAt).toLocaleDateString('vi-VN') : '—'}</td>
-                {isManager && (
-                  <td>
-                    <div className="flex gap-1">
-                      {p.status === 'DRAFT' && <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => update(p, { status: 'APPROVED' })}>Approve</button>}
-                      {p.status === 'APPROVED' && isAdmin && <button className="lp-btn lp-btn-primary" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => update(p, { status: 'PAID' })}>Mark paid</button>}
-                      {p.status === 'APPROVED' && <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => update(p, { status: 'DRAFT' })}>Back to draft</button>}
-                    </div>
-                  </td>
-                )}
-              </tr>
-            ))}
-            {payrolls.length === 0 && <tr><td colSpan={isManager ? 11 : 10} className="text-center muted py-8">Chưa compute payroll period này. {isManager && 'Bấm "Compute payroll" ở trên.'}</td></tr>}
-          </tbody>
-        </table>
-      </div>
+      <PayrollTable payrolls={payrolls} isManager={isManager} isAdmin={isAdmin} onUpdate={update} />
     </>
+  );
+}
+
+function PayrollTable({
+  payrolls,
+  isManager,
+  isAdmin,
+  onUpdate,
+}: {
+  payrolls: Payroll[];
+  isManager: boolean;
+  isAdmin: boolean;
+  onUpdate: (p: Payroll, patch: Partial<Payroll>) => void;
+}) {
+  const cols: Column<Payroll>[] = useMemo(() => {
+    const base: Column<Payroll>[] = [
+      { key: 'employee', header: 'Employee', className: 'font-medium', render: (p) => p.employee.name },
+      { key: 'salaryType', header: 'Salary type', className: 'text-xs', render: (p) => p.salaryType },
+      { key: 'base', header: 'Base', className: 'font-mono text-xs', render: (p) => fmtMoney(p.baseSalary, p.currency) },
+      {
+        key: 'worked',
+        header: 'Worked / Expected',
+        className: 'font-mono text-xs',
+        render: (p) => `${p.workedHours.toFixed(1)}h / ${p.expectedHours}h`,
+      },
+      {
+        key: 'hourlyRate',
+        header: 'Hourly rate',
+        className: 'font-mono text-xs',
+        render: (p) => p.hourlyRate ? fmtMoney(p.hourlyRate, p.currency) : '—',
+      },
+      {
+        key: 'bonus',
+        header: 'Bonus',
+        render: (p) => isManager && p.status !== 'PAID' ? (
+          <input
+            className="lp-input"
+            type="number"
+            defaultValue={p.bonus}
+            style={{ height: 28, padding: '0 6px', fontSize: 12, width: 100 }}
+            onBlur={(e) => { const v = Number(e.target.value) || 0; if (v !== p.bonus) onUpdate(p, { bonus: v }); }}
+          />
+        ) : <span className="font-mono text-xs">{fmtMoney(p.bonus, p.currency)}</span>,
+      },
+      {
+        key: 'deduction',
+        header: 'Deduction',
+        render: (p) => isManager && p.status !== 'PAID' ? (
+          <input
+            className="lp-input"
+            type="number"
+            defaultValue={p.deduction}
+            style={{ height: 28, padding: '0 6px', fontSize: 12, width: 100 }}
+            onBlur={(e) => { const v = Number(e.target.value) || 0; if (v !== p.deduction) onUpdate(p, { deduction: v }); }}
+          />
+        ) : <span className="font-mono text-xs">{fmtMoney(p.deduction, p.currency)}</span>,
+      },
+      {
+        key: 'total',
+        header: 'Total',
+        className: 'font-mono font-semibold',
+        render: (p) => fmtMoney(p.totalPay, p.currency),
+      },
+      {
+        key: 'status',
+        header: 'Status',
+        render: (p) => (
+          <span className="text-xs font-bold" style={{ color: statusColor(p.status) }}>
+            {p.status}
+          </span>
+        ),
+      },
+      {
+        key: 'paidAt',
+        header: 'Paid at',
+        className: 'text-xs muted',
+        render: (p) => p.paidAt ? new Date(p.paidAt).toLocaleDateString('vi-VN') : '—',
+      },
+    ];
+    if (isManager) {
+      base.push({
+        key: 'actions',
+        header: 'Actions',
+        render: (p) => (
+          <div className="flex gap-1">
+            {p.status === 'DRAFT' && (
+              <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => onUpdate(p, { status: 'APPROVED' })}>
+                Approve
+              </button>
+            )}
+            {p.status === 'APPROVED' && isAdmin && (
+              <button className="lp-btn lp-btn-primary" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => onUpdate(p, { status: 'PAID' })}>
+                Mark paid
+              </button>
+            )}
+            {p.status === 'APPROVED' && (
+              <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => onUpdate(p, { status: 'DRAFT' })}>
+                Back to draft
+              </button>
+            )}
+          </div>
+        ),
+      });
+    }
+    return base;
+  }, [isManager, isAdmin, onUpdate]);
+
+  return (
+    <DataTable
+      columns={cols}
+      rows={payrolls}
+      getRowKey={(p) => p.id}
+      emptyState={
+        <p className="text-center text-secondary">
+          Chưa compute payroll period này.{isManager && ' Bấm "Compute payroll" ở trên.'}
+        </p>
+      }
+    />
   );
 }

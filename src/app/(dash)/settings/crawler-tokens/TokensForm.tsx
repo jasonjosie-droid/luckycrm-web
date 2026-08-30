@@ -62,7 +62,7 @@ export default function TokensForm() {
         <button onClick={add} disabled={!token.trim()} style={{ padding: 8, background: 'var(--action-primary-bg)', color: 'white', border: 0, cursor: 'pointer' }}>+ Add</button>
       </div>
 
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+      <table className="lp-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
         <thead>
           <tr style={{ background: 'var(--surface-raised)' }}>
             <th style={{ padding: 10, textAlign: 'left' }}>Platform</th>

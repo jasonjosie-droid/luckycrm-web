@@ -1,6 +1,6 @@
 # K14_LAU_c — ỨNG VIÊN LẬU rổ c · sinh lại tại HEAD hiện tại
 
-- Rổ K14c · complement(K14a ∪ K14b) · 108 miền · 446 cạnh scan (kind ≠ boundary)
+- Rổ K14c · complement(K14a ∪ K14b) · 108 miền · 448 cạnh scan (kind ≠ boundary)
 - Ứng viên LẬU máy-flag: **8** cạnh (unique target: 8)
 
 > **Giao thức §3.2:** đầu ra của phép trừ máy là ỨNG VIÊN LẬU, KHÔNG phải LẬU. Chủ cửa mở cửa thật đọc rồi mới xác nhận. Đối chiếu memory `project_kt_k14_doors_shipped` (N3): 70/76 `helper-under-labeled` là scanner-nợ (K14z bump `HELPER_LOCKS`), 6 là lỗ THẬT. Danh sách 6 lỗ nằm ở `K14_LAU_doors.md` workspace-root (ngoài worktree cook) — MASTER triage.
@@ -91,7 +91,7 @@
 - **Doors reason:** Scanner ghi ["authn"]; thân handler còn role qua inline (await\s+require).
 - **Số cạnh chỉ vào cửa này (rổ K14c):** 1
 - **Nguồn (mẫu):**
-  - `/payroll` (page) → `/api/payroll/compute` — src/app/(dash)/payroll/PayrollClient.tsx:35
+  - `/payroll` (page) → `/api/payroll/compute` — src/app/(dash)/payroll/PayrollClient.tsx:37
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
   - Nếu cửa `/api/payroll/compute` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role"] ⇒ caller trong rổ c (page/lib/component) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-30T13:18:21+07:00",
-  "gitSha": "9e93479",
+  "generatedAt": "2026-08-30T17:44:46+07:00",
+  "gitSha": "4d6dcd7",
   "counts": {
     "pages": 68,
     "apiRoutes": 204,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 277,
-    "edges": 1286,
+    "edges": 1289,
     "gates": 278,
     "unmappedSources": 0,
     "duplicateSymbols": 110,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3365,
+    "totalLoadEdge": 3374,
     "totalLoadGate": 345,
-    "totalLoadTotal": 3710,
+    "totalLoadTotal": 3719,
     "playbookBasenameConflict": 0,
     "found": 542,
     "scanned": 542,
@@ -48,7 +48,7 @@
     {
       "href": "/affiliate-offers",
       "file": "src/app/(dash)/affiliate-offers/page.tsx",
-      "hash": "612fbafb"
+      "hash": "0e29e2f4"
     },
     {
       "href": "/affiliate-offers/[id]",
@@ -83,32 +83,32 @@
     {
       "href": "/analytics-hub/commission",
       "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
-      "hash": "5699c118"
+      "hash": "88d0e80f"
     },
     {
       "href": "/analytics-hub/expense",
       "file": "src/app/(dash)/analytics-hub/expense/page.tsx",
-      "hash": "d498ef2a"
+      "hash": "b62fcc53"
     },
     {
       "href": "/analytics-hub/net-profit",
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "hash": "7991ca5f"
+      "hash": "e0bd0f13"
     },
     {
       "href": "/analytics-hub/top-projects",
       "file": "src/app/(dash)/analytics-hub/top-projects/page.tsx",
-      "hash": "091ff6a3"
+      "hash": "ad8d3139"
     },
     {
       "href": "/analytics-hub/total-ads",
       "file": "src/app/(dash)/analytics-hub/total-ads/page.tsx",
-      "hash": "ec3364da"
+      "hash": "f4738458"
     },
     {
       "href": "/analytics-hub/total-pay",
       "file": "src/app/(dash)/analytics-hub/total-pay/page.tsx",
-      "hash": "01b4b39c"
+      "hash": "8464e3c8"
     },
     {
       "href": "/api-keys",
@@ -138,7 +138,7 @@
     {
       "href": "/cid-risk",
       "file": "src/app/(dash)/cid-risk/page.tsx",
-      "hash": "1ff1cc62"
+      "hash": "ab1eaaf6"
     },
     {
       "href": "/commission",
@@ -168,7 +168,7 @@
     {
       "href": "/employees/activity",
       "file": "src/app/(dash)/employees/activity/page.tsx",
-      "hash": "4d1ec411"
+      "hash": "37b40e89"
     },
     {
       "href": "/employees/leaderboard",
@@ -178,12 +178,12 @@
     {
       "href": "/employees/tasks",
       "file": "src/app/(dash)/employees/tasks/page.tsx",
-      "hash": "d510d5a0"
+      "hash": "9a90c5e5"
     },
     {
       "href": "/expenses",
       "file": "src/app/(dash)/expenses/page.tsx",
-      "hash": "16a3756d"
+      "hash": "403b1d9a"
     },
     {
       "href": "/extension-guide",
@@ -11169,6 +11169,13 @@
     {
       "from": "/employees",
       "fromType": "page",
+      "to": "src/components/skin/DataTable.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/employees",
+      "fromType": "page",
       "to": "src/lib/auth.ts",
       "toType": "lib",
       "kind": "import"
@@ -11612,6 +11619,13 @@
       "fromType": "page",
       "to": "/payroll",
       "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "/payroll",
+      "fromType": "page",
+      "to": "src/components/skin/DataTable.tsx",
+      "toType": "component",
       "kind": "import"
     },
     {
@@ -12382,6 +12396,13 @@
       "fromType": "page",
       "to": "/users",
       "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "/users",
+      "fromType": "page",
+      "to": "src/components/skin/DataTable.tsx",
+      "toType": "component",
       "kind": "import"
     },
     {
@@ -24181,7 +24202,7 @@
           },
           {
             "file": "src/app/(dash)/payroll/PayrollClient.tsx",
-            "line": 22
+            "line": 24
           },
           {
             "file": "src/lib/format.ts",
@@ -25229,11 +25250,11 @@
           },
           {
             "file": "src/app/(dash)/employees/EmployeesClient.tsx",
-            "line": 18
+            "line": 20
           },
           {
             "file": "src/app/(dash)/users/UsersClient.tsx",
-            "line": 12
+            "line": 14
           },
           {
             "file": "src/lib/auth.ts",
@@ -25513,7 +25534,7 @@
           },
           {
             "file": "src/app/(dash)/payroll/PayrollClient.tsx",
-            "line": 16
+            "line": 18
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -27074,9 +27095,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3365,
+    "edge": 3374,
     "gate": 345,
-    "total": 3710
+    "total": 3719
   },
   "playbookBasenameConflict": []
 }

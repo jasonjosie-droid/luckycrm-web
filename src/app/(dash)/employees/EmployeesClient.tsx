@@ -1,6 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+// K11 (V4): danh sách vai dẫn xuất từ role-rank.mjs.
+import { ROLES_LADDER } from '@/lib/role-rank.mjs';
+// K5c V2β-2 · DataTable adoption (opportunistic 2/3 per §MASTER decisions #2 · verdict 0a8259a4)
+import DataTable, { type Column } from '@/components/skin/DataTable';
 
 type Employee = {
   id: number; name: string; email: string | null; phone: string | null;
@@ -13,8 +17,6 @@ type Employee = {
 
 type Department = { id: number; name: string; code: string };
 
-// K11 (V4): danh sách vai dẫn xuất từ role-rank.mjs.
-import { ROLES_LADDER } from '@/lib/role-rank.mjs';
 const ROLES = ROLES_LADDER;
 
 export default function EmployeesClient({ initial, departments, canWrite, canDelete }: { initial: Employee[]; departments: Department[]; canWrite: boolean; canDelete: boolean }) {
@@ -91,50 +93,118 @@ export default function EmployeesClient({ initial, departments, canWrite, canDel
         </div>
       )}
 
-      <div className="card overflow-hidden">
-        <table className="lp-table">
-          <thead><tr><th>Tên</th><th>Email</th><th>Dept</th><th>Role</th><th>Status</th><th>Logins</th><th>CIDs</th>{canWrite && <th>Actions</th>}</tr></thead>
-          <tbody>
-            {employees.map((e) => (
-              <tr key={e.id}>
-                <td className="font-medium">{e.name}</td>
-                <td className="font-mono text-xs">{e.email || '—'}</td>
-                <td>
-                  {canWrite ? (
-                    <select className="lp-input" style={{ height: 28, padding: '0 8px', fontSize: 12 }}
-                      value={e.departmentId || ''} onChange={(ev) => update(e, { departmentId: ev.target.value ? Number(ev.target.value) : null })}>
-                      <option value="">—</option>
-                      {departments.map((d) => <option key={d.id} value={d.id}>{d.code}</option>)}
-                    </select>
-                  ) : (e.department?.code || '—')}
-                </td>
-                <td>
-                  {canWrite ? (
-                    <select className="lp-input" style={{ height: 28, padding: '0 8px', fontSize: 12 }}
-                      value={e.role} onChange={(ev) => update(e, { role: ev.target.value })}>
-                      {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
-                    </select>
-                  ) : e.role}
-                </td>
-                <td><span className="text-xs font-semibold" style={{ color: e.status === 'ACTIVE' ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{e.status}</span></td>
-                <td className="text-center">{e._count.loginEmails}</td>
-                <td className="text-center">{e._count.accounts}</td>
-                {canWrite && (
-                  <td>
-                    <div className="flex gap-1">
-                      {canDelete && e.status === 'ACTIVE' &&
-                        <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => disable(e)}>Disable</button>}
-                      {e.status !== 'ACTIVE' &&
-                        <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-pos)' }} onClick={() => update(e, { status: 'ACTIVE' })}>Active</button>}
-                    </div>
-                  </td>
-                )}
-              </tr>
-            ))}
-            {employees.length === 0 && <tr><td colSpan={canWrite ? 9 : 8} className="text-center muted py-8">Chưa có employee.</td></tr>}
-          </tbody>
-        </table>
-      </div>
+      <EmployeesTable
+        employees={employees}
+        departments={departments}
+        canWrite={canWrite}
+        canDelete={canDelete}
+        onUpdate={update}
+        onDisable={disable}
+      />
     </>
+  );
+}
+
+function EmployeesTable({
+  employees,
+  departments,
+  canWrite,
+  canDelete,
+  onUpdate,
+  onDisable,
+}: {
+  employees: Employee[];
+  departments: Department[];
+  canWrite: boolean;
+  canDelete: boolean;
+  onUpdate: (e: Employee, patch: Partial<Employee>) => void;
+  onDisable: (e: Employee) => void;
+}) {
+  const cols: Column<Employee>[] = useMemo(() => {
+    const base: Column<Employee>[] = [
+      { key: 'name', header: 'Tên', className: 'font-medium', render: (e) => e.name },
+      { key: 'email', header: 'Email', className: 'font-mono text-xs', render: (e) => e.email || '—' },
+      {
+        key: 'dept',
+        header: 'Dept',
+        render: (e) => canWrite ? (
+          <select
+            className="lp-input"
+            style={{ height: 28, padding: '0 8px', fontSize: 12 }}
+            value={e.departmentId || ''}
+            onChange={(ev) => onUpdate(e, { departmentId: ev.target.value ? Number(ev.target.value) : null })}
+          >
+            <option value="">—</option>
+            {departments.map((d) => <option key={d.id} value={d.id}>{d.code}</option>)}
+          </select>
+        ) : (e.department?.code || '—'),
+      },
+      {
+        key: 'role',
+        header: 'Role',
+        render: (e) => canWrite ? (
+          <select
+            className="lp-input"
+            style={{ height: 28, padding: '0 8px', fontSize: 12 }}
+            value={e.role}
+            onChange={(ev) => onUpdate(e, { role: ev.target.value })}
+          >
+            {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
+          </select>
+        ) : e.role,
+      },
+      {
+        key: 'status',
+        header: 'Status',
+        render: (e) => (
+          <span
+            className="text-xs font-semibold"
+            style={{ color: e.status === 'ACTIVE' ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}
+          >
+            {e.status}
+          </span>
+        ),
+      },
+      { key: 'logins', header: 'Logins', className: 'text-center', render: (e) => e._count.loginEmails },
+      { key: 'cids', header: 'CIDs', className: 'text-center', render: (e) => e._count.accounts },
+    ];
+    if (canWrite) {
+      base.push({
+        key: 'actions',
+        header: 'Actions',
+        render: (e) => (
+          <div className="flex gap-1">
+            {canDelete && e.status === 'ACTIVE' && (
+              <button
+                className="lp-btn"
+                style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }}
+                onClick={() => onDisable(e)}
+              >
+                Disable
+              </button>
+            )}
+            {e.status !== 'ACTIVE' && (
+              <button
+                className="lp-btn"
+                style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-pos)' }}
+                onClick={() => onUpdate(e, { status: 'ACTIVE' })}
+              >
+                Active
+              </button>
+            )}
+          </div>
+        ),
+      });
+    }
+    return base;
+  }, [departments, canWrite, canDelete, onUpdate, onDisable]);
+
+  return (
+    <DataTable
+      columns={cols}
+      rows={employees}
+      getRowKey={(e) => e.id}
+      emptyState={<p className="text-center text-secondary">Chưa có employee.</p>}
+    />
   );
 }

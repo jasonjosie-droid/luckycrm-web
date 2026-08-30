@@ -311,7 +311,7 @@ export default async function ExpensesPage(
           <h2 className="font-semibold">Theo danh mục</h2>
           <span className="text-xs text-secondary">{catList.length} nhóm · kỳ {from} → {to}</span>
         </div>
-        <table className="min-w-full text-sm">
+        <table className="lp-table min-w-full text-sm">
           <thead>
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               <th className="text-left px-2 py-2">Danh mục</th>
@@ -345,7 +345,7 @@ export default async function ExpensesPage(
           <h2 className="font-semibold">Theo tháng</h2>
           <span className="text-xs text-secondary">{monList.length} tháng trong kỳ</span>
         </div>
-        <table className="min-w-full text-sm">
+        <table className="lp-table min-w-full text-sm">
           <thead>
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               <th className="text-left px-2 py-2">Tháng</th>
@@ -459,7 +459,7 @@ function AdsCostPeriodSummary({ adsCost, from, to }: { adsCost: AdsCostPayload; 
         </div>
       </div>
 
-      <table className="min-w-full text-sm">
+      <table className="lp-table min-w-full text-sm">
         <thead>
           <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
             <th className="text-left px-2 py-2">Loại TK</th>
@@ -501,7 +501,7 @@ function AdsCostPerCidTable({ adsCost }: { adsCost: AdsCostPayload }) {
         <h2 className="font-semibold">{MONEY_LABELS.adsCost.label} theo dòng · per CID × tháng <span className="muted text-xs">(D125c nhóm ①)</span></h2>
         <span className="text-xs text-secondary">{rows.length} bản ghi</span>
       </div>
-      <table className="min-w-full text-sm">
+      <table className="lp-table min-w-full text-sm">
         <thead>
           <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
             <th className="text-left px-2 py-2">Tháng</th>

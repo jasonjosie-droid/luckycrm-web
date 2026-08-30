@@ -306,7 +306,7 @@ export default function KindPanel({ kind, parentValue = null, title, subtitle, w
           <div className="text-sm text-secondary py-4">Đang tải…</div>
         ) : (
           <div className="overflow-x-auto rounded-lg border border-decorative">
-            <table className="min-w-full text-sm">
+            <table className="lp-table min-w-full text-sm">
               <thead className="bg-surface-raised">
                 <tr>
                   <th className="px-3 py-2 text-center" style={{ width: 64 }}>STT</th>

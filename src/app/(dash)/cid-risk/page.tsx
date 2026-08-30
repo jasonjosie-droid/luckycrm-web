@@ -197,7 +197,7 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
       <FiltersRow status={parsed.status ?? 'risk'} currency={parsed.currency ?? ''} />
 
       <section className="rounded-xl border border-decorative bg-surface-panel overflow-x-auto">
-        <table className="min-w-full text-sm">
+        <table className="lp-table min-w-full text-sm">
           <thead>
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               <th scope="col" className="text-left px-3 py-2">CID</th>
@@ -338,7 +338,7 @@ async function UnresolvedView({ session }: { session: Awaited<ReturnType<typeof 
       <FiltersRow status="unresolved" currency="" />
 
       <section className="rounded-xl border border-decorative bg-surface-panel overflow-x-auto">
-        <table className="min-w-full text-sm">
+        <table className="lp-table min-w-full text-sm">
           <thead>
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               <th scope="col" className="text-left px-3 py-2">CID</th>

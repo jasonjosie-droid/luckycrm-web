@@ -700,7 +700,7 @@ export default function BulkGenerator() {
       <div style={panel}>
         <div style={sectionTitle}>Danh sách domain ({rows.length})</div>
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, minWidth: 1200 }}>
+          <table className="lp-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, minWidth: 1200 }}>
             <thead>
               <tr style={{ background: 'var(--surface-page)' }}>
                 <th style={th}><input type="checkbox" checked={rows.length > 0 && selectedCount === rows.length} onChange={(e) => toggleAll(e.target.checked)} /></th>

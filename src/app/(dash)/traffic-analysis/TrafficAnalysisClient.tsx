@@ -403,7 +403,7 @@ export default function TrafficAnalysisClient() {
 
           <div style={panel}>
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ ...tableStyle, minWidth: 1100 }}>
+              <table className="lp-table" style={{ ...tableStyle, minWidth: 1100 }}>
                 <thead><tr style={tableHead}>
                   <th style={th}><input type="checkbox" checked={paged.length > 0 && paged.every((i) => selected.has(i.domain))} onChange={(e) => toggleAll(e.target.checked)} /></th>
                   <th style={th}>Domain</th><th style={th}>Status</th>

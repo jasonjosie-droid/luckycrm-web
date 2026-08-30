@@ -88,7 +88,7 @@ export default function TopProjectsW11({
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-xs border-collapse">
+          <table className="lp-table w-full text-xs border-collapse">
             <caption className="sr-only">
               Top projects sorted by ads spend, {block.mode === 'AGGREGATE_DOMAIN' ? 'aggregate by domain' : 'detail per ref code'}
             </caption>

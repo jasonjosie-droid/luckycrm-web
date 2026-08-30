@@ -269,12 +269,78 @@ body { font-family: var(--m11-font); }
 table.lp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
 table.lp-table th { text-align: left; padding: 10px 12px; color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; border-bottom: 1px solid var(--border); background: var(--surface-raised); }
 table.lp-table td { padding: 12px; border-bottom: 1px solid var(--border); color: var(--ink); }
-table.lp-table tbody tr { transition: background 0.12s; }
+table.lp-table tbody tr { transition: background 0.12s, transform 0.12s; }
 @media (prefers-reduced-motion: reduce) { table.lp-table tbody tr { transition: none; } }
 table.lp-table tbody tr:hover td { background: var(--surface-sunken); }
+/* K5c V1 · row-lift = subtle translate on hover · hairline discipline (D316 clause 7 GUARD "NO shadow") */
+@media (prefers-reduced-motion: no-preference) {
+  table.lp-table tbody tr:hover { transform: translateY(-1px); }
+}
 /* K5b V3 · opt-in card frame per D316 clause 5 · usage: <div class="lp-table-card"><table class="lp-table">…</table></div> */
 .lp-table-card { background: var(--surface-panel); border: 1px solid var(--border-decorative); border-radius: 8px; overflow: hidden; }
 .lp-table-card > .lp-table-scroll { overflow-x: auto; }
+
+/* K5c V1 · Table toolbar 52px · unified search + filter + action row above table
+   Usage: <div class="lp-table-card"><div class="lp-table-toolbar">…</div><table class="lp-table">…</table></div> */
+.lp-table-toolbar {
+  min-height: 52px;
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 12px;
+  background: var(--surface-panel);
+  border-bottom: 1px solid var(--border-decorative);
+}
+.lp-table-toolbar .lp-table-toolbar-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+.lp-table-toolbar .lp-table-toolbar-spacer { flex: 1; }
+.lp-table-toolbar .lp-table-toolbar-actions { display: flex; align-items: center; gap: 8px; }
+
+/* K5c V1 · Avatar cell pattern · rounded 32px + fallback initial · use inside td
+   Usage: <td><div class="lp-avatar-cell"><span class="lp-avatar">JD</span><span>John Doe</span></div></td>
+   Or with image: <span class="lp-avatar"><img src="…" alt="" /></span> */
+.lp-avatar-cell { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; }
+.lp-avatar {
+  width: 32px; height: 32px; flex: 0 0 32px;
+  border-radius: 50%; background: var(--surface-raised); color: var(--ink);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 500; text-transform: uppercase;
+  overflow: hidden;
+}
+.lp-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lp-avatar-sm { width: 24px; height: 24px; flex-basis: 24px; font-size: 10px; }
+.lp-avatar-lg { width: 40px; height: 40px; flex-basis: 40px; font-size: 14px; }
+
+/* K5c V1 · Custom checkbox styling · opt-in class for native input[type="checkbox"]
+   Usage: <input type="checkbox" class="lp-checkbox" /> · replaces browser default ugly */
+input[type="checkbox"].lp-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px; height: 16px; margin: 0; padding: 0;
+  border: 1px solid var(--border-decorative); border-radius: 4px;
+  background: var(--surface-panel);
+  cursor: pointer;
+  display: inline-grid; place-content: center;
+  transition: background 0.12s, border-color 0.12s;
+  vertical-align: middle;
+}
+input[type="checkbox"].lp-checkbox:hover { border-color: var(--ink); }
+input[type="checkbox"].lp-checkbox:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+input[type="checkbox"].lp-checkbox:checked { background: var(--ink); border-color: var(--ink); }
+input[type="checkbox"].lp-checkbox:checked::before {
+  content: "";
+  width: 10px; height: 10px;
+  background: var(--bg);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%);
+}
+input[type="checkbox"].lp-checkbox:indeterminate { background: var(--ink); border-color: var(--ink); }
+input[type="checkbox"].lp-checkbox:indeterminate::before {
+  content: "";
+  width: 10px; height: 2px;
+  background: var(--bg);
+  clip-path: none;
+}
+input[type="checkbox"].lp-checkbox:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  input[type="checkbox"].lp-checkbox { transition: none; }
+}
 
 input.lp-input, select.lp-input {
   width: 100%; height: 36px; padding: 0 12px;

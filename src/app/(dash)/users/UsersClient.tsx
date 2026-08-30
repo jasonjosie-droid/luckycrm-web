@@ -1,9 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 // K11 (V4): danh sách vai dẫn xuất từ role-rank.mjs — không chép tay, không ràng tên cũ.
 import { ROLES_LADDER } from '@/lib/role-rank.mjs';
+// K5c V2β-1 · DataTable adoption (opportunistic 3/3 per §MASTER decisions #2 · verdict 0a8259a4)
+import DataTable, { type Column } from '@/components/skin/DataTable';
 
 type User = { id: number; email: string; name: string; role: string; status: string; lastLoginAt: string | Date | null; employeeId: number | null };
 type Employee = { id: number; name: string; email: string | null };
@@ -48,47 +50,148 @@ export default function UsersClient({ initial, employees, sessionRole, sessionUs
         {employees.length > 0 && <div className="text-xs muted mt-3">Có <strong>{employees.length}</strong> hồ sơ nhân sự HR-only ở <Link href="/employees" className="hover:underline">/employees</Link>. Muốn nhân sự đó có tài khoản đăng nhập? Mời họ qua /workspaces với đúng email.</div>}
       </div>
 
-      <div className="card overflow-hidden">
-        <table className="lp-table">
-          <thead><tr><th>Email</th><th>Tên</th><th>Role</th><th>Employee</th><th>Status</th><th>Last login</th><th>Actions</th></tr></thead>
-          <tbody>
-            {users.map((u) => {
-              const isSelf = u.id === sessionUserId;
-              const isFounderTarget = u.role === 'FOUNDER';
-              const editable = !isFounderTarget || isFounder;
-              return (
-                <tr key={u.id}>
-                  <td className="font-mono text-xs">{u.email}</td>
-                  <td className="font-medium">{u.name}{isSelf && <span className="muted text-xs ml-1">(bạn)</span>}</td>
-                  <td>
-                    <select className="lp-input" style={{ height: 28, padding: '0 8px', fontSize: 12 }}
-                      value={u.role} disabled={!editable || isSelf}
-                      onChange={(e) => update(u, { role: e.target.value })}>
-                      {ROLES.filter((r) => isFounder || r !== 'FOUNDER').map((r) => <option key={r} value={r}>{r}</option>)}
-                    </select>
-                  </td>
-                  <td>
-                    <select className="lp-input" style={{ height: 28, padding: '0 8px', fontSize: 12 }}
-                      value={u.employeeId || ''} disabled={!editable}
-                      onChange={(e) => update(u, { employeeId: e.target.value ? Number(e.target.value) : null })}>
-                      <option value="">—</option>
-                      {employees.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-                    </select>
-                  </td>
-                  <td><span className="text-xs font-semibold" style={{ color: u.status === 'ACTIVE' ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{u.status}</span></td>
-                  <td className="text-xs muted">{u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString('vi-VN') : '—'}</td>
-                  <td>
-                    {editable && !isSelf && u.status === 'ACTIVE' &&
-                      <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => disable(u)}>Vô hiệu hoá</button>}
-                    {editable && u.status !== 'ACTIVE' &&
-                      <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-pos)' }} onClick={() => update(u, { status: 'ACTIVE' })}>Kích hoạt</button>}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <UsersTable
+        users={users}
+        employees={employees}
+        isFounder={isFounder}
+        sessionUserId={sessionUserId}
+        onUpdate={update}
+        onDisable={disable}
+      />
     </>
+  );
+}
+
+function UsersTable({
+  users,
+  employees,
+  isFounder,
+  sessionUserId,
+  onUpdate,
+  onDisable,
+}: {
+  users: User[];
+  employees: Employee[];
+  isFounder: boolean;
+  sessionUserId: number;
+  onUpdate: (u: User, patch: Partial<User>) => void;
+  onDisable: (u: User) => void;
+}) {
+  const cols: Column<User>[] = useMemo(() => [
+    {
+      key: 'email',
+      header: 'Email',
+      className: 'font-mono text-xs',
+      render: (u) => u.email,
+    },
+    {
+      key: 'name',
+      header: 'Tên',
+      className: 'font-medium',
+      render: (u) => (
+        <>
+          {u.name}
+          {u.id === sessionUserId && <span className="muted text-xs ml-1">(bạn)</span>}
+        </>
+      ),
+    },
+    {
+      key: 'role',
+      header: 'Role',
+      render: (u) => {
+        const isSelf = u.id === sessionUserId;
+        const editable = u.role !== 'FOUNDER' || isFounder;
+        return (
+          <select
+            className="lp-input"
+            style={{ height: 28, padding: '0 8px', fontSize: 12 }}
+            value={u.role}
+            disabled={!editable || isSelf}
+            onChange={(e) => onUpdate(u, { role: e.target.value })}
+          >
+            {ROLES.filter((r) => isFounder || r !== 'FOUNDER').map((r) => (
+              <option key={r} value={r}>{r}</option>
+            ))}
+          </select>
+        );
+      },
+    },
+    {
+      key: 'employee',
+      header: 'Employee',
+      render: (u) => {
+        const editable = u.role !== 'FOUNDER' || isFounder;
+        return (
+          <select
+            className="lp-input"
+            style={{ height: 28, padding: '0 8px', fontSize: 12 }}
+            value={u.employeeId || ''}
+            disabled={!editable}
+            onChange={(e) => onUpdate(u, { employeeId: e.target.value ? Number(e.target.value) : null })}
+          >
+            <option value="">—</option>
+            {employees.map((e) => (
+              <option key={e.id} value={e.id}>{e.name}</option>
+            ))}
+          </select>
+        );
+      },
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (u) => (
+        <span
+          className="text-xs font-semibold"
+          style={{ color: u.status === 'ACTIVE' ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}
+        >
+          {u.status}
+        </span>
+      ),
+    },
+    {
+      key: 'lastLogin',
+      header: 'Last login',
+      className: 'text-xs muted',
+      render: (u) => (u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString('vi-VN') : '—'),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      render: (u) => {
+        const isSelf = u.id === sessionUserId;
+        const editable = u.role !== 'FOUNDER' || isFounder;
+        return (
+          <>
+            {editable && !isSelf && u.status === 'ACTIVE' && (
+              <button
+                className="lp-btn"
+                style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }}
+                onClick={() => onDisable(u)}
+              >
+                Vô hiệu hoá
+              </button>
+            )}
+            {editable && u.status !== 'ACTIVE' && (
+              <button
+                className="lp-btn"
+                style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-pos)' }}
+                onClick={() => onUpdate(u, { status: 'ACTIVE' })}
+              >
+                Kích hoạt
+              </button>
+            )}
+          </>
+        );
+      },
+    },
+  ], [employees, isFounder, sessionUserId, onUpdate, onDisable]);
+
+  return (
+    <DataTable
+      columns={cols}
+      rows={users}
+      getRowKey={(u) => u.id}
+    />
   );
 }

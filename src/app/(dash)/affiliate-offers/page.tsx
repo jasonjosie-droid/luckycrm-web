@@ -247,7 +247,7 @@ function OffersTable({
           ? <>Hiển thị <span className="font-semibold text-primary tabular-nums">{filteredCount}</span> offer</>
           : <>Hiển thị <span className="font-semibold text-primary tabular-nums">{filteredCount}</span>/{totalRaw} offer (lọc theo stage)</>}
       </div>
-      <table className="min-w-full text-sm">
+      <table className="lp-table min-w-full text-sm">
         <thead>
           <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
             <th scope="col" className="text-left px-3 py-2">Offer</th>

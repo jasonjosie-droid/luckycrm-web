@@ -532,7 +532,7 @@ export default function AffiliateProgramsClient() {
         )}
 
         {view === 'history' && (
-          <table style={tableStyle}>
+          <table className="lp-table" style={tableStyle}>
             <thead><tr style={tableHead}>
               <th style={th}>Job</th><th style={th}>Trigger</th><th style={th}>Status</th>
               <th style={{ ...th, textAlign: 'right' }}>Found</th>
@@ -640,7 +640,7 @@ function ProgramsTable({ platform, items, loading, selected, toggle, toggleAll }
   if (platform === 'rewardful') {
     // 9 <th> (checkbox + Program + Domain + Commission + Type + Cookie + Status + Last checked + APPLY)
     return (
-      <table style={tableStyle}>
+      <table className="lp-table" style={tableStyle}>
         <thead><tr style={tableHead}>
           <th style={th}><input type="checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
           <th style={th}>Program</th><th style={th}>Domain</th><th style={th}>Commission</th>
@@ -671,7 +671,7 @@ function ProgramsTable({ platform, items, loading, selected, toggle, toggleAll }
   if (platform === 'goaffpro') {
     // 9 <th> (checkbox + Program + Website + Commission + Cookie + Currency + Registration + Instant + APPLY)
     return (
-      <table style={tableStyle}>
+      <table className="lp-table" style={tableStyle}>
         <thead><tr style={tableHead}>
           <th style={th}><input type="checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
           <th style={th}>Program</th><th style={th}>Website</th><th style={th}>Commission</th>
@@ -701,7 +701,7 @@ function ProgramsTable({ platform, items, loading, selected, toggle, toggleAll }
 
   // uppromote — 11 <th> (checkbox + Program + Commission + Cookie + Category + Orders30d + Orders7d + Score + Approval + Payout + APPLY)
   return (
-    <table style={tableStyle}>
+    <table className="lp-table" style={tableStyle}>
       <thead><tr style={tableHead}>
         <th style={th}><input type="checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
         <th style={th}>Program</th><th style={th}>Commission</th><th style={th}>Cookie</th>
@@ -744,7 +744,7 @@ function CandidatesTable({ items, loading, selected, toggle, toggleAll }: {
   selected: Set<string>; toggle: (id: string) => void; toggleAll: (v: boolean) => void;
 }) {
   return (
-    <table style={tableStyle}>
+    <table className="lp-table" style={tableStyle}>
       <thead><tr style={tableHead}>
         <th style={th}><input type="checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
         <th style={th}>Candidate</th><th style={th}>Type</th>

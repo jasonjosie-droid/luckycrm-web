@@ -670,6 +670,7 @@
 {"from":"/employees/tasks","fromType":"page","to":"src/lib/employee-context.ts","toType":"lib","kind":"import"}
 {"from":"/employees/tasks","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/employees","fromType":"page","to":"/employees","toType":"page","kind":"import"}
+{"from":"/employees","fromType":"page","to":"src/components/skin/DataTable.tsx","toType":"component","kind":"import"}
 {"from":"/employees","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/employees","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/employees","fromType":"page","to":"src/lib/prisma-serialized.ts","toType":"lib","kind":"import"}
@@ -734,6 +735,7 @@
 {"from":"/page.tsx","fromType":"page","to":"src/lib/webhook-boot.ts","toType":"lib","kind":"import"}
 {"from":"/page.tsx","fromType":"page","to":"src/lib/workspace.ts","toType":"lib","kind":"import"}
 {"from":"/payroll","fromType":"page","to":"/payroll","toType":"page","kind":"import"}
+{"from":"/payroll","fromType":"page","to":"src/components/skin/DataTable.tsx","toType":"component","kind":"import"}
 {"from":"/payroll","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"/payroll","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/payroll","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
@@ -843,6 +845,7 @@
 {"from":"/treasury/reconciliation","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/reconciliation","fromType":"page","to":"src/lib/ws-scope.ts","toType":"lib","kind":"import"}
 {"from":"/users","fromType":"page","to":"/users","toType":"page","kind":"import"}
+{"from":"/users","fromType":"page","to":"src/components/skin/DataTable.tsx","toType":"component","kind":"import"}
 {"from":"/users","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"/users","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/users","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}

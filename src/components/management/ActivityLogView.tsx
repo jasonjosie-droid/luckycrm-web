@@ -168,7 +168,7 @@ export default function ActivityLogView({
         <p style={emptyStyle}>Không có sự kiện trong khoảng này.</p>
       ) : (
         <>
-          <table style={tableStyle}>
+          <table className="lp-table" style={tableStyle}>
             <thead>
               <tr>
                 <th style={thStyle}>Thời gian</th>

@@ -256,7 +256,7 @@ export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session, ca
           </a>
         </header>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="lp-table w-full text-sm">
             <thead>
               <tr className="bg-surface-raised text-secondary text-xs uppercase tracking-wide">
                 <th className="text-left px-3 py-2 font-medium">Status</th>

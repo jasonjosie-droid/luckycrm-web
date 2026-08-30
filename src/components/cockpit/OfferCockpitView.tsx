@@ -359,7 +359,7 @@ export async function OfferCockpitView({
         <Card wt={wt('W12-bridge')}>
           <CardHead title="Cầu nối Cash ↔ Accrual" sub="hai hệ song song · N1/N2" />
           <div className="overflow-x-auto">
-            <table className="w-full text-[12.5px]">
+            <table className="lp-table w-full text-[12.5px]">
               <thead>
                 <tr className="bg-surface-raised text-secondary text-[11px] uppercase tracking-wide">
                   <th className="text-left px-3 py-2 font-medium border-b border-decorative">Khoản mục</th>
@@ -443,7 +443,7 @@ export async function OfferCockpitView({
           sub={isRefView ? '(đang xem 1 ref)' : `${refs?.length ?? 0} ref`}
         />
         <div className="overflow-x-auto">
-          <table className="w-full text-[12.5px]">
+          <table className="lp-table w-full text-[12.5px]">
             <thead>
               <tr className="bg-surface-raised text-secondary text-[11px] uppercase tracking-wide">
                 <th className="text-left px-3 py-2 font-medium border-b border-decorative">Link ref</th>
@@ -508,7 +508,7 @@ export async function OfferCockpitView({
             sub={`${campaigns.length} · latest-per-campaign`}
           />
           <div className="max-h-[300px] overflow-y-auto">
-            <table className="w-full text-[12px]">
+            <table className="lp-table w-full text-[12px]">
               <thead>
                 <tr className="bg-surface-raised text-secondary text-[11px] uppercase tracking-wide">
                   <th className="text-left px-2.5 py-1.5 font-medium border-b border-decorative">Campaign</th>
@@ -600,7 +600,7 @@ export async function OfferCockpitView({
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-[12px]">
+              <table className="lp-table w-full text-[12px]">
                 <thead>
                   <tr className="bg-surface-raised text-secondary text-[11px] uppercase tracking-wide">
                     <th className="text-left px-2.5 py-1.5 font-medium border-b border-decorative">Người</th>

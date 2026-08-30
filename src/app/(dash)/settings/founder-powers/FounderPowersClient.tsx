@@ -74,7 +74,7 @@ export default function FounderPowersClient() {
         <div className="muted text-sm">Loading…</div>
       ) : (
         <div style={{ overflowX: 'auto' }}>
-          <table className="w-full text-sm" style={{ borderCollapse: 'collapse', minWidth: 900 }}>
+          <table className="lp-table w-full text-sm" style={{ borderCollapse: 'collapse', minWidth: 900 }}>
             <thead>
               <tr>
                 <th className="text-left p-2" style={{ borderBottom: '1px solid var(--border)', position: 'sticky', left: 0, background: 'var(--bg)' }}>

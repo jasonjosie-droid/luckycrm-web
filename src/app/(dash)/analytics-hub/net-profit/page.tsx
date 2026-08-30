@@ -312,7 +312,7 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
       {/* Monthly P&L breakdown (from payload) */}
       <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
         <div className="text-sm font-semibold text-primary mb-3">Monthly P&L (7 tháng gần nhất)</div>
-        <table className="min-w-full text-sm">
+        <table className="lp-table min-w-full text-sm">
           <thead>
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               <th className="text-left px-2 py-2">Month</th>

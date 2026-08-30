@@ -177,7 +177,7 @@ export default function MailResourcesWorkspace(props: Props) {
       {msg && <div className="card p-3 mb-3" style={{ background: 'var(--status-warn-bg)' }}>{msg}</div>}
 
       <div className="th-plain-table-wrap" style={{ height: 'calc(100vh - 200px)', width: '100%', overflow: 'auto', border: '1px solid var(--border-decorative)', borderRadius: 4 }}>
-        <table className="th-plain-table" style={{ borderCollapse: 'separate', borderSpacing: 0, tableLayout: 'auto', width: 'max-content', minWidth: '100%' }}>
+        <table className="lp-table th-plain-table" style={{ borderCollapse: 'separate', borderSpacing: 0, tableLayout: 'auto', width: 'max-content', minWidth: '100%' }}>
           <thead>
             <tr>
               {cols.map((c, i) => (
@@ -402,7 +402,7 @@ function RowEditor({ row, users, departments, canWrite, onClose, onSaved, onDele
 
         <hr style={{ margin: '16px 0' }} />
         <h3 style={{ marginBottom: 8 }}>Labels (RBAC assignments)</h3>
-        <table style={{ width: '100%', fontSize: 12, marginBottom: 12 }}>
+        <table className="lp-table" style={{ width: '100%', fontSize: 12, marginBottom: 12 }}>
           <thead><tr><th align="left">Role</th><th align="left">Target</th><th align="left">Name</th>{canWrite && <th></th>}</tr></thead>
           <tbody>
             {assignments.length === 0 && <tr><td colSpan={4} style={{ opacity: .5, padding: 8 }}>Chưa có assignment</td></tr>}

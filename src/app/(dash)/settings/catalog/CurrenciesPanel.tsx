@@ -182,7 +182,7 @@ export default function CurrenciesPanel({ initial }: Props) {
       <section>
         <h3 className="text-sm font-semibold mb-2">Danh sách ({rows.length})</h3>
         <div className="overflow-x-auto rounded-lg border border-decorative">
-          <table className="min-w-full text-sm">
+          <table className="lp-table min-w-full text-sm">
             <thead className="bg-surface-raised">
               <tr>
                 <th className="px-3 py-2 text-left">Code</th>

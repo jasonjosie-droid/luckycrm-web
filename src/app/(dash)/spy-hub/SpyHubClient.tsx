@@ -189,7 +189,7 @@ export default function SpyHubClient() {
           </div>
 
           <div style={panel}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+            <table className="lp-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
                 <tr style={{ background: 'var(--surface-page)' }}>
                   <th style={th}><input type="checkbox" checked={domains.length > 0 && selectedIds.size === domains.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
@@ -233,7 +233,7 @@ export default function SpyHubClient() {
           </div>
 
           <div style={panel}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+            <table className="lp-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
                 <tr style={{ background: 'var(--surface-page)' }}>
                   <th style={th}><input type="checkbox" checked={advertisers.length > 0 && selectedIds.size === advertisers.length} onChange={(e) => toggleAll(e.target.checked)} /></th>

@@ -539,7 +539,7 @@ export default function AdsScannerClient() {
           const colspan = isAdvertiser ? 12 : 10;
           const lsSortIcon = sortDir === 'desc' ? '↓' : '↑';
           return (
-            <table style={tableStyle}>
+            <table className="lp-table" style={tableStyle}>
               <thead><tr style={tableHead}>
                 <th style={th}><input type="checkbox" checked={visibleAds.length > 0 && selected.size === visibleAds.length} onChange={(e) => toggleAll(visibleAds, e.target.checked)} /></th>
                 {isAdvertiser && (
@@ -607,7 +607,7 @@ export default function AdsScannerClient() {
         })()}
 
         {view === 'domains' && (
-          <table style={tableStyle}>
+          <table className="lp-table" style={tableStyle}>
             <thead><tr style={tableHead}>
               <th style={th}><input type="checkbox" checked={domainsAgg.length > 0 && selected.size === domainsAgg.length} onChange={(e) => toggleAll(domainsAgg.map((d) => ({ domain: d.domain })), e.target.checked)} /></th>
               <th style={th}>Domain</th><th style={th}>Creatives</th><th style={th}>First</th><th style={th}>Last</th>
@@ -629,7 +629,7 @@ export default function AdsScannerClient() {
         )}
 
         {view === 'advertisers' && (
-          <table style={tableStyle}>
+          <table className="lp-table" style={tableStyle}>
             <thead><tr style={tableHead}>
               <th style={th}><input type="checkbox" checked={advertisersAgg.length > 0 && selected.size === advertisersAgg.length} onChange={(e) => toggleAll(advertisersAgg.map((a) => ({ advertiserId: a.advertiserId })), e.target.checked)} /></th>
               <th style={th}>Advertiser</th><th style={th}>ID</th><th style={th}>Creatives</th><th style={th}>Last</th>
@@ -651,7 +651,7 @@ export default function AdsScannerClient() {
         )}
 
         {view === 'sessions' && (
-          <table style={tableStyle}>
+          <table className="lp-table" style={tableStyle}>
             <thead><tr style={tableHead}>
               <th style={th}>Session</th><th style={th}>Mode</th><th style={th}>Targets</th><th style={th}>Format</th>
               <th style={th}>Status</th><th style={th}>Creatives</th><th style={th}>Started</th><th style={th}>Duration</th>

@@ -488,7 +488,7 @@ function BulkForm() {
 
       {rows.length > 0 && (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm border-collapse">
+          <table className="lp-table w-full text-sm border-collapse">
             <thead>
               <tr className="border-b border-input text-left">
                 <th className="py-2 pr-2 font-medium text-secondary">#</th>

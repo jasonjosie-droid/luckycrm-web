@@ -148,7 +148,7 @@ export default async function EmployeesActivityPage({ searchParams }: PgProps) {
       </div>
 
       <section className="rounded-xl border border-decorative bg-surface-panel overflow-x-auto">
-        <table className="min-w-full text-sm">
+        <table className="lp-table min-w-full text-sm">
           <thead>
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
               <th scope="col" className="text-left px-3 py-2">Time</th>

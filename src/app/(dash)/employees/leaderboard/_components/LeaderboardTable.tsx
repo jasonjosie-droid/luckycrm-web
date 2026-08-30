@@ -73,7 +73,7 @@ export default function LeaderboardTable({ rows }: { rows: LeaderboardRow[] }) {
 
   return (
     <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
-      <table className="min-w-full text-sm">
+      <table className="lp-table min-w-full text-sm">
         <thead>
           {/* Header dòng 1 · NHÃN TRỤC cho từng nhóm cột (K8b · D34 · 2 trục) */}
           <tr className="border-b border-decorative text-secondary text-[11px] uppercase tracking-wide">
