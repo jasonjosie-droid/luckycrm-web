@@ -51,30 +51,17 @@ function stripComments(src) {
 
 console.log('\n▶ kt/K2a · ROUTE-CLEANUP guard');
 
-// ─── (a) /tasks bia mộ redirect ───────────────────────────────────────────
-console.log('\n▪ (a) tasks/page.tsx là bia mộ redirect (tolerant literal)');
+// ─── (a) /tasks tombstone đã xoá post-HF-TOMBSTONE-SWEEP (6e980cd) ───────
+// K2a lúc landing (2026-08-13): tasks/page.tsx là bia mộ redirect '/employees/tasks'.
+// §HF-TOMBSTONE-SWEEP 6e980cd (2026-08-30): Jason phán α · delete 6 tombstones ·
+// consumer fix cho 4 chỗ đọc '/tasks' (Widget.tsx, search.ts, api/search).
+// Guard (a) chuyển từ "bia mộ có nội dung redirect đúng" → "bia mộ đã được xoá".
+// Semantic giữ nguyên (kiểm route hygiene) · direction flip (existsSync → !existsSync).
+console.log('\n▪ (a) tasks/page.tsx đã xoá post-HF-TOMBSTONE-SWEEP (6e980cd · consumer /employees/tasks)');
 
-const tasksCode = stripComments(readFileSync(TASKS_PAGE_PATH, 'utf8'));
-
 assert(
-  /from\s+['"]next\/navigation['"]/.test(tasksCode) && /import\s*\{[^}]*\bredirect\b[^}]*\}\s+from\s+['"]next\/navigation['"]/.test(tasksCode),
-  'tasks/page.tsx import { redirect } từ next/navigation',
-);
-assert(
-  /\bredirect\s*\(/.test(tasksCode),
-  'tasks/page.tsx gọi redirect(...) ở body',
-);
-assert(
-  /['"]\/employees\/tasks['"]/.test(tasksCode),
-  "tasks/page.tsx có literal '/employees/tasks' (redirect trực tiếp HOẶC qua biến — tolerant)",
-);
-assert(
-  !/\bprisma\./.test(tasksCode),
-  'tasks/page.tsx KHÔNG còn prisma.* (đã gỡ query cũ)',
-);
-assert(
-  !/\bTasksClient\b/.test(tasksCode),
-  'tasks/page.tsx KHÔNG còn TasksClient (đã xoá cùng thư mục)',
+  !existsSync(TASKS_PAGE_PATH),
+  'tasks/page.tsx KHÔNG tồn tại (§HF-TOMBSTONE-SWEEP 6e980cd delete · consumer đọc /employees/tasks trực tiếp)',
 );
 assert(
   !existsSync(join(ROOT, 'src/app/(dash)/tasks/TasksClient.tsx')),

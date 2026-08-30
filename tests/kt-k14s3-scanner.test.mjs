@@ -470,7 +470,7 @@ assert.ok(a0.totalLoad.total >= 3333,
 // script pandora-baseline "sửa code cho hết trước, hoặc mở D-decision", chọn
 // sửa · giữ mệnh đề thứ tự "parseTargetInput TRƯỚC hasPermission TRƯỚC upsert"
 // khoá bằng V4-P4b/P4c/P4c-helper).
-assert.equal(a0.counts.duplicateSymbols, 112, `[NEO-M6] duplicateSymbols=112 (§HF-1 V5+V7 · +1 sidecar budget-terms + +1 script gen-hf-ads-cost-baseline · khuôn D174/D175 + generator); got ${a0.counts.duplicateSymbols}`);
+assert.equal(a0.counts.duplicateSymbols, 111, `[NEO-M6] duplicateSymbols=111 (§HF-TOMBSTONE-SWEEP 6e980cd -1: delete 6 tombstone stubs removes 1 dup redirect symbol); got ${a0.counts.duplicateSymbols}`);
 // 61 → 57 (§HF-1 · 2026-08-23 · V5/D209 · -4 blocks: xoá thân
 // computeBudgetTerms + BudgetTermsInput ở compute-metrics.ts, kèm thân đã
 // dời sang sidecar budget-terms.mjs không đối xứng với source cũ ⇒ 4 block
@@ -570,7 +570,8 @@ assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1
 // change là ADD COLUMN TelegramConfig.scheduleTime + lastSentAt · KHÔNG bảng
 // mới). D108 tiền lệ — bất biến đếm đổi CHỦ ĐÍCH · UNION discipline (worker
 // `-8d` precedent · SOFT rule D315-EXT): sum deltas of both lineages.
-const OLD_9_LKCRM = { pages: 76, apiRoutes: 204, models: 95, libs: 204, navItems: 46 };
+// §HF-TOMBSTONE-SWEEP 6e980cd (2026-08-30): pages 76→70 (-6 tombstone routes: /ai, /anomalies, /campaigns, /campaigns/overview, /operations, /tasks).
+const OLD_9_LKCRM = { pages: 70, apiRoutes: 204, models: 95, libs: 204, navItems: 46 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -583,7 +584,8 @@ const OLD_9_LKCRM = { pages: 76, apiRoutes: 204, models: 95, libs: 204, navItems
 // §K3c-ACT-UI (D297·D301 · 29/08): drift 283→285 vì 2 route API mới
 // (/api/management/{activity,digest}) CHƯA có card entry trong pandora config
 // (MISSING_CARD +2). Card ownership defer đến sau golive · nợ có danh sách.
-const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 285 };
+// §HF-TOMBSTONE-SWEEP 6e980cd: drift 285→279 (-6 MISSING_CARD entries for deleted tombstone routes).
+const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 279 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
@@ -595,7 +597,7 @@ if (!LPP_MISSING_S3) {
 // K1a-NAV6 gates 283→284: +1 gate cho /management/page.tsx (requireSession + hasAtLeastRank).
 // §K3c-ACT-UI gates 284→286: +2 gate cho /api/management/{activity,digest} (helper
 // requireSession + requireActivityLogRead/requireActivityDigestEdit).
-assert.equal(a0.counts.gates, 286, `[NEO-M6] gates=286 (K3c +2: /api/management/{activity,digest} gates); got ${a0.counts.gates}`);
+assert.equal(a0.counts.gates, 280, `[NEO-M6] gates=280 (§HF-TOMBSTONE-SWEEP 6e980cd -6: delete 6 tombstone route gates); got ${a0.counts.gates}`);
 
 // ============================================================
 // MUTATIONS · SÀN đột biến (luật 8f)

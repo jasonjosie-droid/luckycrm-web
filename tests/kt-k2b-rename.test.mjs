@@ -178,37 +178,18 @@ assert(
   'lib/nav/pages.ts KHÔNG còn entry `/projects` (D64)',
 );
 
-// ─── (e) /operations redirect tới /affiliate-offers ──────────────────────
-console.log('\n▪ (e) src/app/(dash)/operations/page.tsx redirect tới /affiliate-offers');
+// ─── (e) /operations tombstone đã xoá post-HF-TOMBSTONE-SWEEP (6e980cd) ──
+// K2b lúc landing (2026-08-13): operations/page.tsx là bia mộ redirect '/affiliate-offers'.
+// §HF-TOMBSTONE-SWEEP 6e980cd (2026-08-30): Jason phán α · delete 6 tombstones.
+// Guard (e) chuyển từ "bia mộ redirect đúng" → "bia mộ đã được xoá".
+// Semantic giữ nguyên (kiểm route rename lịch sử) · direction flip.
+console.log('\n▪ (e) src/app/(dash)/operations/page.tsx đã xoá post-HF-TOMBSTONE-SWEEP (6e980cd)');
 
 const OPS_PAGE = join(APP_DASH, 'operations', 'page.tsx');
-assert(existsSync(OPS_PAGE), 'src/app/(dash)/operations/page.tsx TỒN TẠI');
-
-if (existsSync(OPS_PAGE)) {
-  const opsRaw = readFileSync(OPS_PAGE, 'utf8');
-  const opsCode = stripComments(opsRaw);
-  // Import redirect từ next/navigation.
-  assert(
-    /import\s*\{[^}]*\bredirect\b[^}]*\}\s*from\s*['"]next\/navigation['"]/.test(opsCode),
-    'operations/page.tsx import { redirect } từ next/navigation',
-  );
-  // Có string literal '/affiliate-offers' + có gọi redirect(). Chấp nhận cả
-  // trực tiếp `redirect('/affiliate-offers')` lẫn qua biến trung gian
-  // `const t='/affiliate-offers'; redirect(t)` (dạng viết-khác hợp lệ).
-  assert(
-    /redirect\s*\(/.test(opsCode),
-    'operations/page.tsx có gọi redirect()',
-  );
-  assert(
-    /['"]\/affiliate-offers['"]/.test(opsCode),
-    'operations/page.tsx có string literal \'/affiliate-offers\' (đích redirect)',
-  );
-  // ÂM: KHÔNG được có string literal '/projects'.
-  assert(
-    !/['"]\/projects['"]/.test(opsCode),
-    'operations/page.tsx KHÔNG có string literal \'/projects\'',
-  );
-}
+assert(
+  !existsSync(OPS_PAGE),
+  'src/app/(dash)/operations/page.tsx KHÔNG tồn tại (§HF-TOMBSTONE-SWEEP delete · nav item /operations cũng gỡ)',
+);
 
 // ─── (f) ÂM: src/app/(dash)/projects/page.tsx KHÔNG tồn tại ──────────────
 console.log('\n▪ (f) ÂM: src/app/(dash)/projects/page.tsx KHÔNG tồn tại (D64 KHÔNG nuôi redirect)');
@@ -220,12 +201,15 @@ assert(
   '/projects/page.tsx KHÔNG tồn tại (nếu có thì D64 bị vi phạm — không dựng redirect)',
 );
 
-// Control DƯƠNG: /tasks/page.tsx tồn tại (K2a bia mộ hợp lệ, khác ngữ nghĩa
-// so /projects). Luật 26 — phép đo phân biệt được 2 loại tồn-tại.
-const TASKS_PAGE = join(APP_DASH, 'tasks', 'page.tsx');
+// Control DƯƠNG post-HF-TOMBSTONE-SWEEP (6e980cd): /tasks/page.tsx bia mộ đã xoá.
+// Cần control DƯƠNG mới để chứng minh phép đo phân biệt được (không phải "path
+// nào cũng KHÔNG tồn tại"). Dùng /employees/tasks/page.tsx — nơi consumer thật
+// resolve tới sau HF-TOMBSTONE-SWEEP redirect + consumer fix (Widget.tsx L159/175,
+// search.ts L145, api/search/route.ts L73 đều đổi /tasks → /employees/tasks).
+const TASKS_MOVED = join(APP_DASH, 'employees', 'tasks', 'page.tsx');
 assert(
-  existsSync(TASKS_PAGE),
-  '(control DƯƠNG) /tasks/page.tsx tồn tại (K2a bia mộ hợp lệ) — phép đo biết phân biệt',
+  existsSync(TASKS_MOVED),
+  '(control DƯƠNG) /employees/tasks/page.tsx tồn tại (HF-TOMBSTONE-SWEEP consumer redirect target) — phép đo biết phân biệt',
 );
 
 // ─── SUMMARY ────────────────────────────────────────────────────────────

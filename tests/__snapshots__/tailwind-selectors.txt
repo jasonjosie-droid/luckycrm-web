@@ -17,6 +17,7 @@
 .bg-badge-warn
 .bg-black\/50
 .bg-data-neg
+.bg-decorative
 .bg-gradient-to-br
 .bg-nav-active
 .bg-nav-active\/40
@@ -26,8 +27,10 @@
 .bg-secondary
 .bg-status-bad-bg
 .bg-status-good-bg
+.bg-status-good-fg
 .bg-status-info-bg
 .bg-status-warn-bg
+.bg-status-warn-fg
 .bg-surface
 .bg-surface-page
 .bg-surface-panel
@@ -126,6 +129,7 @@
 .grid-cols-5
 .grid-cols-6
 .grid-cols-7
+.h-1\.5
 .h-2
 .h-4
 .h-6
@@ -152,12 +156,14 @@
 .hover\:bg-status-bad-bg:hover
 .hover\:bg-surface-panel:hover
 .hover\:bg-surface-raised:hover
+.hover\:bg-surface-sunken:hover
 .hover\:bg-white\/40:hover
 .hover\:no-underline:hover
 .hover\:opacity-90:hover
 .hover\:opacity-95:hover
 .hover\:text-action-primary-hover:hover
 .hover\:text-primary:hover
+.hover\:text-white:hover
 .hover\:underline:hover
 .inline
 .inline-block
@@ -276,6 +282,9 @@
 .ml-3
 .ml-5
 .ml-auto
+.motion-safe\:hover\:-translate-y-0\.5:hover
+.motion-safe\:hover\:scale-\[1\.08\]:hover
+.motion-safe\:transition-transform
 .mr-1
 .mr-1\.5
 .mr-2
@@ -323,7 +332,6 @@
 .pl-5
 .pr-2
 .pr-3
-.pt-12
 .pt-2
 .pt-2\.5
 .pt-3
@@ -355,6 +363,9 @@
 .right-0
 .right-2
 .ring
+.ring-1
+.ring-inset
+.ring-primary
 .rounded
 .rounded-full
 .rounded-lg
@@ -367,6 +378,7 @@
 .shadow-lg
 .shadow-xl
 .shrink-0
+.sm\:flex-row
 .sm\:grid-cols-2
 .space-y-1 > :not([hidden]) ~ :not([hidden])
 .space-y-1\.5 > :not([hidden]) ~ :not([hidden])
@@ -442,6 +454,7 @@
 .uppercase
 .visible
 .w-14
+.w-1\.5
 .w-2
 .w-24
 .w-4
