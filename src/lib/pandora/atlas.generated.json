@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-08-30T10:22:39+07:00",
-  "gitSha": "648f27d",
+  "generatedAt": "2026-08-30T10:51:14+07:00",
+  "gitSha": "c2f3c92",
   "counts": {
-    "pages": 70,
+    "pages": 69,
     "apiRoutes": 204,
     "models": 95,
     "libs": 204,
@@ -13,20 +13,20 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
-    "drift": 279,
-    "edges": 1302,
-    "gates": 280,
+    "drift": 278,
+    "edges": 1298,
+    "gates": 279,
     "unmappedSources": 0,
     "duplicateSymbols": 111,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3408,
-    "totalLoadGate": 347,
-    "totalLoadTotal": 3755,
+    "totalLoadEdge": 3398,
+    "totalLoadGate": 346,
+    "totalLoadTotal": 3744,
     "playbookBasenameConflict": 0,
-    "found": 546,
-    "scanned": 546,
+    "found": 544,
+    "scanned": 544,
     "unreadable": 0
   },
   "pages": [
@@ -259,11 +259,6 @@
       "href": "/reports",
       "file": "src/app/(dash)/reports/page.tsx",
       "hash": "b47d6a0d"
-    },
-    {
-      "href": "/search",
-      "file": "src/app/(dash)/search/page.tsx",
-      "hash": "59486a88"
     },
     {
       "href": "/security",
@@ -5061,12 +5056,6 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/reports",
-      "detail": "route có trong Atlas, không card nào owns_routes cover"
-    },
-    {
-      "type": "MISSING_CARD",
-      "severity": "red",
-      "subject": "/search",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -11738,34 +11727,6 @@
       "from": "/reports",
       "fromType": "page",
       "to": "src/lib/format.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/search",
-      "fromType": "page",
-      "to": "/search",
-      "toType": "page",
-      "kind": "import"
-    },
-    {
-      "from": "/search",
-      "fromType": "page",
-      "to": "src/components/shell/icons.tsx",
-      "toType": "component",
-      "kind": "import"
-    },
-    {
-      "from": "/search",
-      "fromType": "page",
-      "to": "src/lib/auth.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/search",
-      "fromType": "page",
-      "to": "src/lib/search.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -20014,20 +19975,6 @@
       "inlineSignals": []
     },
     {
-      "node": "/search",
-      "nodeType": "page",
-      "file": "src/app/(dash)/search/page.tsx",
-      "publicPolicy": null,
-      "gateStyle": "helper",
-      "locks": [
-        "authn"
-      ],
-      "evidence": [
-        "helper:requireSession@8"
-      ],
-      "inlineSignals": []
-    },
-    {
       "node": "/security",
       "nodeType": "page",
       "file": "src/app/(dash)/security/page.tsx",
@@ -21291,18 +21238,6 @@
       "file": "src/app/(dash)/reports/ReportsClient.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/reports",
-      "nodeType": "page"
-    },
-    {
-      "file": "src/app/(dash)/search/page.tsx",
-      "rule": "R1_APP_PAGE_FILE",
-      "node": "/search",
-      "nodeType": "page"
-    },
-    {
-      "file": "src/app/(dash)/search/SearchClient.tsx",
-      "rule": "R3_APP_CHILD_FILE",
-      "node": "/search",
       "nodeType": "page"
     },
     {
@@ -27292,9 +27227,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3408,
-    "gate": 347,
-    "total": 3755
+    "edge": 3398,
+    "gate": 346,
+    "total": 3744
   },
   "playbookBasenameConflict": []
 }

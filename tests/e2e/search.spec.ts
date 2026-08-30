@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures';
 
-test.describe('Search v2 (Cmd+K + /search)', () => {
+test.describe('Search v2 (Cmd+K)', () => {
   test('Ctrl+K opens command palette', async ({ loggedInPage: page }) => {
     await page.goto('/dashboard');
     await page.keyboard.press('Control+K');
@@ -21,11 +21,12 @@ test.describe('Search v2 (Cmd+K + /search)', () => {
     await expect(page.getByRole('button', { name: /pages · /i }).first()).toBeVisible({ timeout: 5000 });
   });
 
-  test('/search page URL-driven with query', async ({ loggedInPage: page }) => {
-    await page.goto('/search?q=dashboard');
-    await expect(page.getByRole('heading', { name: /^search$/i })).toBeVisible();
-    await expect(page.locator('table.lp-table')).toBeVisible({ timeout: 5000 });
-  });
+  // §HF-SEARCH (30/08 · Jason phán α · CommandPalette Ctrl+K covers 100% search
+  // use case · one UX paradigm): /search full-page + SearchClient DELETED.
+  // Previous test('/search page URL-driven with query') removed here — guard
+  // target `src/app/(dash)/search/page.tsx` gone. Palette tests above (Ctrl+K
+  // opens · empty state · facet chips) + /api/v2/search API test below
+  // (endpoint stays alive since palette calls it) cover full functionality.
 
   test('/api/v2/search returns ranked hits', async ({ loggedInPage: page }) => {
     const res = await page.request.get('/api/v2/search?q=dashboard');

@@ -4,16 +4,19 @@
 //   consistent policy pre-golive risk=0). Guard sections (a)(b)(c) removed —
 //   guard target files (campaigns/page.tsx · anomalies/page.tsx · ai/page.tsx)
 //   deleted, guard purpose defunct. KEEP list bumped: /tasks + /operations
-//   moved to DEAD_LINKS (dead-link after delete, kept for 404-check).
+//   moved to DEAD_LINKS.
+// §HF-SEARCH (2026-08-30) · /search deleted (CommandPalette Ctrl+K covers
+//   100%). /search moved KEEP → DEAD_LINKS.
 //
 // Đọc source thật bằng readFileSync (KHÔNG mirror hằng số — luật mẹ
 // second-copy-always-drifts). Bất biến kiểm 2 điều (post-sweep):
 //
 //   (d) dead-link (§2.1b-a) KHÔNG có page.tsx thật (control: /dashboard tồn tại).
-//       Sau §HF-TOMBSTONE-SWEEP: +6 dead-link (/ai · /anomalies · /campaigns ·
-//       /campaigns/overview · /operations · /tasks) — legacy bookmarks 404.
+//       Sau §HF-TOMBSTONE-SWEEP + §HF-SEARCH: +7 dead-link (/ai · /anomalies
+//       · /campaigns · /campaigns/overview · /operations · /tasks · /search)
+//       — legacy bookmarks 404.
 //   (e) route trong danh sách "GIỮ" đều còn page.tsx
-//       (/alerts · /search · /treasury/fund · /affiliate-offers)
+//       (/alerts · /treasury/fund · /affiliate-offers)
 //
 // Nghiệm thu ĐỎ→XANH bằng đột biến 2 chiều:
 //   • SAI: xoá /alerts/page.tsx → ĐỎ (e) ·
@@ -57,6 +60,8 @@ const DEAD_LINKS = [
   '/campaigns/overview',
   '/operations',
   '/tasks',
+  // §HF-SEARCH (30/08 · Jason α · CommandPalette Ctrl+K covers 100%): /search deleted.
+  '/search',
 ];
 
 for (const dead of DEAD_LINKS) {
@@ -78,7 +83,6 @@ console.log('\n▪ (e) route trong danh sách "GIỮ" đều còn page.tsx');
 
 const KEEP = [
   '/alerts',           // rời nav · bell AppBar link đến · route giữ
-  '/search',           // rời nav · CommandPalette Ctrl+K vẫn mở · route giữ
   '/treasury/fund',    // Finance section · route sống (khác /treasury)
   '/affiliate-offers', // KT/K2b · D64 · đổi tên từ /projects
 ];

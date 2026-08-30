@@ -572,7 +572,8 @@ assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1
 // `-8d` precedent · SOFT rule D315-EXT): sum deltas of both lineages.
 // §HF-TOMBSTONE-SWEEP 6e980cd (2026-08-30): pages 76→70 (-6 tombstone routes: /ai, /anomalies, /campaigns, /campaigns/overview, /operations, /tasks).
 // §HF-NAV-RECON (2026-08-30): navItems 46→47 (+/treasury/reconciliation Finance). UNION merge per D315 vế 4 — two deltas different keys same object.
-const OLD_9_LKCRM = { pages: 70, apiRoutes: 204, models: 95, libs: 204, navItems: 47 };
+// §HF-SEARCH (2026-08-30): pages 70→69 (-1 /search route: page.tsx + SearchClient.tsx · CommandPalette Ctrl+K covers 100%). UNION merge extend per D315 vế 4.
+const OLD_9_LKCRM = { pages: 69, apiRoutes: 204, models: 95, libs: 204, navItems: 47 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -586,7 +587,8 @@ const OLD_9_LKCRM = { pages: 70, apiRoutes: 204, models: 95, libs: 204, navItems
 // (/api/management/{activity,digest}) CHƯA có card entry trong pandora config
 // (MISSING_CARD +2). Card ownership defer đến sau golive · nợ có danh sách.
 // §HF-TOMBSTONE-SWEEP 6e980cd: drift 285→279 (-6 MISSING_CARD entries for deleted tombstone routes).
-const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 279 };
+// §HF-SEARCH (2026-08-30): drift 279→278 (-1 MISSING_CARD entry for /search deleted route). UNION extend D315 vế 4.
+const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 278 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
@@ -598,7 +600,7 @@ if (!LPP_MISSING_S3) {
 // K1a-NAV6 gates 283→284: +1 gate cho /management/page.tsx (requireSession + hasAtLeastRank).
 // §K3c-ACT-UI gates 284→286: +2 gate cho /api/management/{activity,digest} (helper
 // requireSession + requireActivityLogRead/requireActivityDigestEdit).
-assert.equal(a0.counts.gates, 280, `[NEO-M6] gates=280 (§HF-TOMBSTONE-SWEEP 6e980cd -6: delete 6 tombstone route gates); got ${a0.counts.gates}`);
+assert.equal(a0.counts.gates, 279, `[NEO-M6] gates=279 (§HF-TOMBSTONE-SWEEP 6e980cd -6 + §HF-SEARCH -1 /search: 280→279 UNION extend D315 vế 4); got ${a0.counts.gates}`);
 
 // ============================================================
 // MUTATIONS · SÀN đột biến (luật 8f)

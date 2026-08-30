@@ -749,10 +749,6 @@
 {"from":"/reports","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/reports","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/reports","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
-{"from":"/search","fromType":"page","to":"/search","toType":"page","kind":"import"}
-{"from":"/search","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
-{"from":"/search","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
-{"from":"/search","fromType":"page","to":"src/lib/search.ts","toType":"lib","kind":"import"}
 {"from":"/security","fromType":"page","to":"/security","toType":"page","kind":"import"}
 {"from":"/security","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/security","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}

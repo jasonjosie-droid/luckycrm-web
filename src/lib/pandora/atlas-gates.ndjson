@@ -254,7 +254,6 @@
 {"node":"/payroll","nodeType":"page","file":"src/app/(dash)/payroll/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@16"],"inlineSignals":[]}
 {"node":"/profile-review","nodeType":"page","file":"src/app/(dash)/profile-review/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","role"],"evidence":["helper:requireRole@9"],"inlineSignals":[]}
 {"node":"/reports","nodeType":"page","file":"src/app/(dash)/reports/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","role"],"evidence":["helper:requireRole@8"],"inlineSignals":[]}
-{"node":"/search","nodeType":"page","file":"src/app/(dash)/search/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@8"],"inlineSignals":[]}
 {"node":"/security","nodeType":"page","file":"src/app/(dash)/security/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@9"],"inlineSignals":[]}
 {"node":"/settings/catalog","nodeType":"page","file":"src/app/(dash)/settings/catalog/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","ws"],"evidence":["helper:requireSession@24","helper:scopeWorkspaceId@55"],"inlineSignals":[]}
 {"node":"/settings/crawler-tokens","nodeType":"page","file":"src/app/(dash)/settings/crawler-tokens/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","role"],"evidence":["helper:requireRole@7"],"inlineSignals":[]}
