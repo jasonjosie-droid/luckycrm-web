@@ -112,7 +112,7 @@ export default async function EmployeesTasksPage({ searchParams }: PgProps) {
         emps={visibleEmps}
       />
 
-      <section className="rounded-xl border border-decorative bg-surface-panel overflow-x-auto mt-3">
+      <section className="rounded-xl border border-decorative bg-surface-panel overflow-x-auto mt-3 hidden md:block">
         <table className="lp-table min-w-full text-sm">
           <thead>
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
@@ -169,6 +169,50 @@ export default async function EmployeesTasksPage({ searchParams }: PgProps) {
           </tbody>
         </table>
       </section>
+
+      <ul className="lp-mobile-card-list md:hidden mt-3">
+        {rows.length === 0 ? (
+          <li className="lp-mobile-card muted text-center py-8">
+            {isMember ? 'Chưa có task nào được giao cho bạn.' : 'Không có task nào khớp filter.'}
+          </li>
+        ) : rows.map((t) => {
+          const emp = t.assignedEmployeeId ? idToEmp.get(t.assignedEmployeeId) : null;
+          const empName = emp?.name ?? (t.assignedEmployeeId ? DELETED_EMP_LABEL : '—');
+          return (
+            <li key={t.id} className="lp-mobile-card">
+              <div className="lp-mobile-card-header">
+                <span>{t.title}</span>
+                <PriorityChip priority={t.priority} />
+              </div>
+              <div className="lp-mobile-card-row">
+                <span className="lp-mobile-card-label">Assignee</span>
+                <span className="lp-mobile-card-value text-primary">{empName}</span>
+              </div>
+              <div className="lp-mobile-card-row">
+                <span className="lp-mobile-card-label">Due</span>
+                <span className="lp-mobile-card-value text-secondary tabular-nums">{t.dueDate ?? '—'}</span>
+              </div>
+              <div className="lp-mobile-card-row">
+                <span className="lp-mobile-card-label">Status</span>
+                <span className="lp-mobile-card-value"><StatusChip status={t.status} /></span>
+              </div>
+              <div className="lp-mobile-card-row">
+                <span className="lp-mobile-card-label">CID</span>
+                <span className="lp-mobile-card-value text-secondary">
+                  {t.relatedCid ? (
+                    <Link
+                      href={`/accounts/${t.relatedCid}`}
+                      className="text-link hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    >
+                      {t.relatedCid}
+                    </Link>
+                  ) : '—'}
+                </span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
 
       <PaginationControl page={parsed.page} pageSize={parsed.pageSize} totalRows={totalRows} />
     </div>

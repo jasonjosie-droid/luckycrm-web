@@ -147,7 +147,7 @@ export default async function EmployeesActivityPage({ searchParams }: PgProps) {
         </p>
       </div>
 
-      <section className="rounded-xl border border-decorative bg-surface-panel overflow-x-auto">
+      <section className="rounded-xl border border-decorative bg-surface-panel overflow-x-auto hidden md:block">
         <table className="lp-table min-w-full text-sm">
           <thead>
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
@@ -185,6 +185,31 @@ export default async function EmployeesActivityPage({ searchParams }: PgProps) {
           </tbody>
         </table>
       </section>
+
+      <ul className="lp-mobile-card-list md:hidden">
+        {paged.length === 0 ? (
+          <li className="lp-mobile-card muted text-center py-8">Chưa có event nào khớp filter.</li>
+        ) : paged.map((f) => (
+          <li key={f.id} className="lp-mobile-card">
+            <div className="lp-mobile-card-header">
+              <span className="text-secondary tabular-nums text-xs">{f.at.toISOString().slice(0, 19).replace('T', ' ')}</span>
+              <SourceChip source={f.source} />
+            </div>
+            <div className="lp-mobile-card-row">
+              <span className="lp-mobile-card-label">Actor</span>
+              <span className="lp-mobile-card-value text-primary">{f.actorLabel}</span>
+            </div>
+            <div className="lp-mobile-card-row">
+              <span className="lp-mobile-card-label">Action</span>
+              <span className="lp-mobile-card-value"><code className="text-xs text-primary">{f.action}</code></span>
+            </div>
+            <div className="lp-mobile-card-row">
+              <span className="lp-mobile-card-label">Target</span>
+              <span className="lp-mobile-card-value text-secondary">{f.target}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
 
       <PaginationControl page={parsed.page} pageSize={parsed.pageSize} totalRows={totalRows} />
     </div>

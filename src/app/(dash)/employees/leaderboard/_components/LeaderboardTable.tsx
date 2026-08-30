@@ -73,7 +73,7 @@ export default function LeaderboardTable({ rows }: { rows: LeaderboardRow[] }) {
 
   return (
     <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
-      <table className="lp-table min-w-full text-sm">
+      <table className="lp-table min-w-full text-sm hidden md:table">
         <thead>
           {/* Header dòng 1 · NHÃN TRỤC cho từng nhóm cột (K8b · D34 · 2 trục) */}
           <tr className="border-b border-decorative text-secondary text-[11px] uppercase tracking-wide">
@@ -115,6 +115,40 @@ export default function LeaderboardTable({ rows }: { rows: LeaderboardRow[] }) {
           )}
         </tbody>
       </table>
+      <ul className="lp-mobile-card-list md:hidden">
+        {sorted.length === 0 ? (
+          <li className="lp-mobile-card muted text-center py-6 italic">
+            Chưa có nhân viên nào — cổng dữ liệu chưa mở.
+          </li>
+        ) : sorted.map((r) => (
+          <li key={r.employeeId} className="lp-mobile-card">
+            <div className="lp-mobile-card-header">
+              <span className="font-medium text-primary">{r.name}</span>
+              <span className="text-xs text-secondary">{r.role} · {r.status}</span>
+            </div>
+            <div className="lp-mobile-card-row">
+              <span className="lp-mobile-card-label">Received (USD)</span>
+              <span className="lp-mobile-card-value tabular-nums">{fmtUsd(r.commReceivedUsd)}</span>
+            </div>
+            <div className="lp-mobile-card-row">
+              <span className="lp-mobile-card-label">Accrual (USD)</span>
+              <span className="lp-mobile-card-value tabular-nums">{fmtUsd(r.commAccrualUsd)}</span>
+            </div>
+            <div className="lp-mobile-card-row">
+              <span className="lp-mobile-card-label">{MONEY_LABELS.totalBonus.label}</span>
+              <span className="lp-mobile-card-value tabular-nums">{fmtUsdNullable(r.totalBonusUsd)}</span>
+            </div>
+            <div className="lp-mobile-card-row">
+              <span className="lp-mobile-card-label">Found</span>
+              <span className="lp-mobile-card-value tabular-nums">{fmtInt(r.foundCount)}</span>
+            </div>
+            <div className="lp-mobile-card-row">
+              <span className="lp-mobile-card-label">CIDs</span>
+              <span className="lp-mobile-card-value tabular-nums">{fmtInt(r.assignedCidCount)}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

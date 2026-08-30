@@ -232,6 +232,7 @@
 .mb-5
 .mb-6
 .mb-8
+.md\:block
 .md\:border-b-0
 .md\:border-r
 .md\:col-span-1
@@ -247,6 +248,7 @@
 .md\:grid-cols-8
 .md\:grid-cols-\[180px_1fr\]
 .md\:h-auto
+.md\:hidden
 .md\:inline
 .md\:items-center
 .md\:max-h-\[90vh\]
@@ -262,6 +264,7 @@
 .md\:px-4
 .md\:px-5
 .md\:rounded-xl
+.md\:table
 .md\:text-sm
 .md\:w-full
 .min-h-\[110px\]

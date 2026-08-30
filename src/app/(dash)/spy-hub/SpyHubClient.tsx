@@ -193,10 +193,22 @@ export default function SpyHubClient() {
               <thead>
                 <tr style={{ background: 'var(--surface-page)' }}>
                   <th style={th}><input type="checkbox" checked={domains.length > 0 && selectedIds.size === domains.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
-                  <th style={{ ...th, cursor: 'pointer' }} onClick={() => toggleSort('domain')}>Domain {sortIcon(sortBy, sortDir, 'domain')}</th>
-                  <th style={{ ...th, cursor: 'pointer' }} onClick={() => toggleSort('source')}>Nguồn {sortIcon(sortBy, sortDir, 'source')}</th>
+                  <th aria-sort={ariaSort(sortBy === 'domain', sortDir)} style={th}>
+                    <button type="button" onClick={() => toggleSort('domain')} style={sortBtn} className="focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                      Domain {sortIcon(sortBy, sortDir, 'domain')}
+                    </button>
+                  </th>
+                  <th aria-sort={ariaSort(sortBy === 'source', sortDir)} style={th}>
+                    <button type="button" onClick={() => toggleSort('source')} style={sortBtn} className="focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                      Nguồn {sortIcon(sortBy, sortDir, 'source')}
+                    </button>
+                  </th>
                   <th style={th}>Notes</th>
-                  <th style={{ ...th, cursor: 'pointer' }} onClick={() => toggleSort('createdAt')}>Đã thêm {sortIcon(sortBy, sortDir, 'createdAt')}</th>
+                  <th aria-sort={ariaSort(sortBy === 'createdAt', sortDir)} style={th}>
+                    <button type="button" onClick={() => toggleSort('createdAt')} style={sortBtn} className="focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                      Đã thêm {sortIcon(sortBy, sortDir, 'createdAt')}
+                    </button>
+                  </th>
                   <th style={th}></th>
                 </tr>
               </thead>
@@ -237,10 +249,22 @@ export default function SpyHubClient() {
               <thead>
                 <tr style={{ background: 'var(--surface-page)' }}>
                   <th style={th}><input type="checkbox" checked={advertisers.length > 0 && selectedIds.size === advertisers.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
-                  <th style={{ ...th, cursor: 'pointer' }} onClick={() => toggleSort('advertiserName')}>Nhà quảng cáo {sortIcon(sortBy, sortDir, 'advertiserName')}</th>
+                  <th aria-sort={ariaSort(sortBy === 'advertiserName', sortDir)} style={th}>
+                    <button type="button" onClick={() => toggleSort('advertiserName')} style={sortBtn} className="focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                      Nhà quảng cáo {sortIcon(sortBy, sortDir, 'advertiserName')}
+                    </button>
+                  </th>
                   <th style={th}>Advertiser ID</th>
-                  <th style={{ ...th, cursor: 'pointer' }} onClick={() => toggleSort('country')}>Quốc gia {sortIcon(sortBy, sortDir, 'country')}</th>
-                  <th style={{ ...th, cursor: 'pointer' }} onClick={() => toggleSort('createdAt')}>Đã thêm {sortIcon(sortBy, sortDir, 'createdAt')}</th>
+                  <th aria-sort={ariaSort(sortBy === 'country', sortDir)} style={th}>
+                    <button type="button" onClick={() => toggleSort('country')} style={sortBtn} className="focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                      Quốc gia {sortIcon(sortBy, sortDir, 'country')}
+                    </button>
+                  </th>
+                  <th aria-sort={ariaSort(sortBy === 'createdAt', sortDir)} style={th}>
+                    <button type="button" onClick={() => toggleSort('createdAt')} style={sortBtn} className="focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                      Đã thêm {sortIcon(sortBy, sortDir, 'createdAt')}
+                    </button>
+                  </th>
                   <th style={th}></th>
                 </tr>
               </thead>
@@ -297,6 +321,18 @@ function sortIcon(sortBy: string, sortDir: SortDir, col: string) {
   if (sortBy !== col) return <span style={{ color: 'var(--text-secondary)' }}>↕</span>;
   return <span style={{ color: 'var(--data-pos)' }}>{sortDir === 'asc' ? '↑' : '↓'}</span>;
 }
+
+// K5b-A11Y-MOBILE V11-a · aria-sort helper + focusable sort button.
+// Bare <th onClick> is not keyboard-reachable and emits no aria-sort → WAI-ARIA fail.
+// Wrap clickable target in <button> inside <th> and expose ariaSort per sortable column.
+function ariaSort(active: boolean, dir: SortDir): 'ascending' | 'descending' | 'none' {
+  return active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none';
+}
+const sortBtn: React.CSSProperties = {
+  border: 0, background: 'transparent', padding: 0, cursor: 'pointer',
+  color: 'inherit', font: 'inherit',
+  display: 'inline-flex', alignItems: 'center', gap: 4,
+};
 
 function PagerBar({ page, totalPages, pageSize, setPage, setPageSize, total }: { page: number; totalPages: number; pageSize: string; setPage: (n: number) => void; setPageSize: (s: string) => void; total: number }) {
   return (

@@ -342,6 +342,47 @@ input[type="checkbox"].lp-checkbox:disabled { opacity: 0.5; cursor: not-allowed;
   input[type="checkbox"].lp-checkbox { transition: none; }
 }
 
+/* K5b-A11Y-MOBILE V1 · Mobile card list · Lối c HYBRID (D298 mobile bảng→card · D294 5 nguyên tắc)
+   Sibling markup pattern — consumer flips visibility via Tailwind at md breakpoint:
+     <div class="hidden md:block"><table class="lp-table">…</table></div>
+     <ul class="lp-mobile-card-list md:hidden">
+       <li class="lp-mobile-card">
+         <div class="lp-mobile-card-header">Row title</div>
+         <div class="lp-mobile-card-row">
+           <span class="lp-mobile-card-label">CID</span>
+           <span class="lp-mobile-card-value">1234567890</span>
+         </div>
+         <div class="lp-mobile-card-footer"><button>…</button></div>
+       </li>
+     </ul>
+   Consumes Tier 2 semantic tokens · zero hex per V5b §1g HARD invariant. */
+.lp-mobile-card-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.lp-mobile-card {
+  background: var(--surface-panel);
+  border: 1px solid var(--border-decorative);
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: box-shadow 0.12s, transform 0.12s;
+}
+@media (prefers-reduced-motion: reduce) { .lp-mobile-card { transition: none; } }
+.lp-mobile-card:hover { box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+@media (prefers-reduced-motion: no-preference) {
+  .lp-mobile-card:hover { transform: translateY(-1px); }
+}
+.lp-mobile-card-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);
+  font-size: 15px; font-weight: 600; color: var(--text-primary);
+}
+.lp-mobile-card-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; min-height: 20px; }
+.lp-mobile-card-row--stack { flex-direction: column; align-items: stretch; }
+.lp-mobile-card-label { color: var(--text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; flex-shrink: 0; }
+.lp-mobile-card-value { color: var(--text-primary); text-align: right; word-break: break-word; }
+.lp-mobile-card-footer { display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); }
+
 input.lp-input, select.lp-input {
   width: 100%; height: 36px; padding: 0 12px;
   background: var(--bg); color: var(--ink);
@@ -551,6 +592,9 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   font-family: inherit;
   transition: background 0.15s, box-shadow 0.15s;
 }
+/* K5b-A11Y-MOBILE V11-c · motion-reduce guard per D294 (transitions kill focus for
+   vestibular-sensitive users). Extends V1 pattern (.lp-mobile-card guard). */
+@media (prefers-reduced-motion: reduce) { .gag-workspace-btn { transition: none; } }
 .gag-workspace-btn:hover { background: var(--gag-accent-hover); }
 .gag-drawer-nav { flex: 1; overflow-y: auto; padding: 0 8px 8px; scrollbar-width: thin; }
 .gag-drawer-nav::-webkit-scrollbar { width: 4px; }
@@ -565,6 +609,7 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   text-decoration: none;
   white-space: nowrap; overflow: hidden;
 }
+@media (prefers-reduced-motion: reduce) { .gag-drawer-item { transition: none; } }
 .gag-drawer-item:hover:not(.active) { background: var(--gag-hover); }
 .gag-drawer-label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 .gag-badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gag-neg); flex-shrink: 0; }

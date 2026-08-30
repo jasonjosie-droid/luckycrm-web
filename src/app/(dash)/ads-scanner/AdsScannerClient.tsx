@@ -576,8 +576,20 @@ export default function AdsScannerClient() {
                 <th style={{ ...th, textAlign: 'center' }}>Creative ID</th>
                 <th style={{ ...th, textAlign: 'center' }}>Format</th>
                 <th style={{ ...th, textAlign: 'center' }}>Hiển thị lần đầu</th>
-                <th style={{ ...th, textAlign: 'center', cursor: 'pointer', userSelect: 'none' }} onClick={() => setSortDir(sortDir === 'desc' ? 'asc' : 'desc')} title="Click để đảo chiều sort theo Last shown">
-                  Hiển thị gần nhất <span style={{ opacity: 0.6, fontSize: 10 }}>{lsSortIcon}</span>
+                <th
+                  aria-sort={sortDir === 'asc' ? 'ascending' : 'descending'}
+                  style={{ ...th, textAlign: 'center', userSelect: 'none' }}
+                >
+                  {/* K5b-A11Y-MOBILE V11-a · <button> wrap for keyboard reach + aria-sort per WAI-ARIA (was bare <th onClick>). */}
+                  <button
+                    type="button"
+                    onClick={() => setSortDir(sortDir === 'desc' ? 'asc' : 'desc')}
+                    title="Click để đảo chiều sort theo Last shown"
+                    style={{ border: 0, background: 'transparent', padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                    className="focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  >
+                    Hiển thị gần nhất <span style={{ opacity: 0.6, fontSize: 10 }}>{lsSortIcon}</span>
+                  </button>
                 </th>
                 <th style={{ ...th, textAlign: 'center' }}>Ngày</th>
                 <th style={{ ...th, textAlign: 'center' }}></th>

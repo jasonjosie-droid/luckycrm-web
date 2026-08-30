@@ -434,41 +434,79 @@ export default function CommissionClient({
         {offerSummary.length === 0 ? (
           <div className="muted text-sm">Chưa có commission nào. Import XLSX ở trên.</div>
         ) : (
-          <table className="lp-table">
-            <thead>
-              <tr>
-                <th>Offer</th>
-                <th>Network</th>
-                <th>Currency</th>
-                {/* L-4 N4 · Two revenue columns. "đã nhận" = chia tiền chỉ dùng cột này. */}
-                <th className="text-right" title="RECEIVED only — chia tiền Founder dùng cột này">Lãi (đã nhận)</th>
-                <th className="text-right" title="RECEIVED + PENDING + APPROVED — quan sát trạng thái">Lãi (gồm dự kiến)</th>
-                <th className="text-right">Entries</th>
-              </tr>
-            </thead>
-            <tbody>
-              {offerSummary.map((o) => (
-                <tr key={`${o.offerId}-${o.currency}`}>
-                  <td className="font-medium">{o.offerName}</td>
-                  <td className="muted text-xs">{o.network || '—'}</td>
-                  <td className="font-mono">{o.currency}</td>
-                  <td className="font-mono text-right">{o.totalReceived.toLocaleString()}</td>
-                  <td className="font-mono text-right">
-                    {o.totalPending.toLocaleString()}
-                    {o.totalPending > o.totalReceived && (
-                      <span
-                        className="ml-1 text-xs muted"
-                        title={`+${(o.totalPending - o.totalReceived).toLocaleString()} chưa nhận (PENDING/APPROVED)`}
-                      >
-                        (+{(o.totalPending - o.totalReceived).toLocaleString()})
-                      </span>
-                    )}
-                  </td>
-                  <td className="font-mono text-right">{o.entries}</td>
+          <>
+            <table className="lp-table hidden md:table">
+              <thead>
+                <tr>
+                  <th>Offer</th>
+                  <th>Network</th>
+                  <th>Currency</th>
+                  {/* L-4 N4 · Two revenue columns. "đã nhận" = chia tiền chỉ dùng cột này. */}
+                  <th className="text-right" title="RECEIVED only — chia tiền Founder dùng cột này">Lãi (đã nhận)</th>
+                  <th className="text-right" title="RECEIVED + PENDING + APPROVED — quan sát trạng thái">Lãi (gồm dự kiến)</th>
+                  <th className="text-right">Entries</th>
                 </tr>
+              </thead>
+              <tbody>
+                {offerSummary.map((o) => (
+                  <tr key={`${o.offerId}-${o.currency}`}>
+                    <td className="font-medium">{o.offerName}</td>
+                    <td className="muted text-xs">{o.network || '—'}</td>
+                    <td className="font-mono">{o.currency}</td>
+                    <td className="font-mono text-right">{o.totalReceived.toLocaleString()}</td>
+                    <td className="font-mono text-right">
+                      {o.totalPending.toLocaleString()}
+                      {o.totalPending > o.totalReceived && (
+                        <span
+                          className="ml-1 text-xs muted"
+                          title={`+${(o.totalPending - o.totalReceived).toLocaleString()} chưa nhận (PENDING/APPROVED)`}
+                        >
+                          (+{(o.totalPending - o.totalReceived).toLocaleString()})
+                        </span>
+                      )}
+                    </td>
+                    <td className="font-mono text-right">{o.entries}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <ul className="lp-mobile-card-list md:hidden">
+              {offerSummary.map((o) => (
+                <li key={`${o.offerId}-${o.currency}`} className="lp-mobile-card">
+                  <div className="lp-mobile-card-header">
+                    <span>{o.offerName}</span>
+                    <span className="font-mono text-xs muted">{o.currency}</span>
+                  </div>
+                  <div className="lp-mobile-card-row">
+                    <span className="lp-mobile-card-label">Network</span>
+                    <span className="lp-mobile-card-value muted text-xs">{o.network || '—'}</span>
+                  </div>
+                  <div className="lp-mobile-card-row">
+                    <span className="lp-mobile-card-label" title="RECEIVED only — chia tiền Founder dùng cột này">Lãi (đã nhận)</span>
+                    <span className="lp-mobile-card-value font-mono">{o.totalReceived.toLocaleString()}</span>
+                  </div>
+                  <div className="lp-mobile-card-row">
+                    <span className="lp-mobile-card-label" title="RECEIVED + PENDING + APPROVED — quan sát trạng thái">Lãi (gồm dự kiến)</span>
+                    <span className="lp-mobile-card-value font-mono">
+                      {o.totalPending.toLocaleString()}
+                      {o.totalPending > o.totalReceived && (
+                        <span
+                          className="ml-1 text-xs muted"
+                          title={`+${(o.totalPending - o.totalReceived).toLocaleString()} chưa nhận (PENDING/APPROVED)`}
+                        >
+                          (+{(o.totalPending - o.totalReceived).toLocaleString()})
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  <div className="lp-mobile-card-row">
+                    <span className="lp-mobile-card-label">Entries</span>
+                    <span className="lp-mobile-card-value font-mono">{o.entries}</span>
+                  </div>
+                </li>
               ))}
-            </tbody>
-          </table>
+            </ul>
+          </>
         )}
       </div>
 
@@ -566,7 +604,8 @@ export default function CommissionClient({
         {recent.length === 0 ? (
           <div className="muted text-sm">Chưa có commission entry nào.</div>
         ) : (
-          <table className="lp-table">
+          <>
+          <table className="lp-table hidden md:table">
             <thead>
               <tr>
                 {canBulkSell && <th style={{ width: 30 }}></th>}
@@ -679,6 +718,94 @@ export default function CommissionClient({
               })}
             </tbody>
           </table>
+          <ul className="lp-mobile-card-list md:hidden">
+            {recent.map((r) => {
+              const sold = r.soldAt != null && r.saleRateVnd != null;
+              const vndSold = sold ? r.grossAmount * (r.saleRateVnd as number) : null;
+              const statusCls = r.status === 'RECEIVED' ? 'bg-status-good-bg text-status-good-fg'
+                : r.status === 'PENDING'  ? 'bg-status-warn-bg text-status-warn-fg'
+                : r.status === 'APPROVED' ? 'bg-status-info-bg text-status-info-fg'
+                : r.status === 'DECLINED' ? 'bg-status-bad-bg text-status-bad-fg'
+                : 'muted';
+              return (
+                <li key={r.id} className="lp-mobile-card">
+                  <div className="lp-mobile-card-header">
+                    <span className="font-mono">
+                      {r.earnedMonth}
+                      {r.backfilled && (
+                        <span className="ml-1 text-xs muted" title="Suy diễn: tháng trước entryDate (net-30 assumption). Sửa tay nếu sai.">~</span>
+                      )}
+                    </span>
+                    <span className={`text-xs px-1.5 py-0.5 rounded ${statusCls}`}>{r.status}</span>
+                  </div>
+                  <div className="font-medium">{r.offerName}</div>
+                  <div className="lp-mobile-card-row">
+                    <span className="lp-mobile-card-label">Amount</span>
+                    <span className="lp-mobile-card-value font-mono">
+                      {r.grossAmount.toLocaleString()} <span className="text-xs muted">{r.currencyCode ?? r.currency}</span>
+                      {r.currencyId == null && (
+                        <span className="ml-1 inline-flex align-middle" style={{ color: 'var(--status-warn-fg)' }} title="currencyId=NULL — chưa gán trong bảng Currency"><Icon name="warning" size={11} /></span>
+                      )}
+                    </span>
+                  </div>
+                  <div className="lp-mobile-card-row">
+                    <span className="lp-mobile-card-label">Date · Received</span>
+                    <span className="lp-mobile-card-value text-xs">{r.entryDate} · <span className="muted">{r.receivedAt ? r.receivedAt.slice(0, 10) : '—'}</span></span>
+                  </div>
+                  <div className="lp-mobile-card-row">
+                    <span className="lp-mobile-card-label">Sold · VNĐ</span>
+                    <span className="lp-mobile-card-value font-mono text-xs">
+                      {sold ? (
+                        <>
+                          {(r.soldAt as string).slice(0, 10)} · <span title={`giá bán (D30a) · rate ${(r.saleRateVnd as number).toLocaleString()} ₫/${r.currencyCode ?? r.currency}`}>
+                            {vndSold != null ? Math.round(vndSold).toLocaleString() : '—'} ₫
+                          </span>
+                        </>
+                      ) : (
+                        <span className="muted" title="Chưa bán — float của chuỗi ký quỹ (§3.2)">float · CẤM quy VNĐ (D84 H1)</span>
+                      )}
+                    </span>
+                  </div>
+                  <div className="lp-mobile-card-row">
+                    <span className="lp-mobile-card-label">CID · Source</span>
+                    <span className="lp-mobile-card-value font-mono text-xs">{r.matchedCid || '—'} · <span className="muted">{r.importSource}</span></span>
+                  </div>
+                  {r.notes ? (
+                    <div className="lp-mobile-card-row lp-mobile-card-row--stack">
+                      <span className="lp-mobile-card-label">Notes</span>
+                      <span className="text-xs muted">{r.notes}</span>
+                    </div>
+                  ) : null}
+                  {canBulkSell && (
+                    <div className="lp-mobile-card-footer">
+                      {sold ? (
+                        <button
+                          type="button"
+                          className="lp-btn lp-btn-xs"
+                          onClick={() => openEdit(r)}
+                          title="Đã bán = khoá (D91). Bấm để mở cửa SỬA riêng — 2 bước, retype tỷ giá, có audit."
+                        >
+                          Sửa
+                        </button>
+                      ) : (
+                        <label className="flex items-center gap-2 text-xs">
+                          <input
+                            type="checkbox"
+                            checked={selectedIds.has(r.id)}
+                            onChange={() => toggleSelect(r.id)}
+                            disabled={r.currencyId == null}
+                            title={r.currencyId == null ? 'Chưa gán đơn vị — không bán được' : 'Tick để bán'}
+                          />
+                          <span className="muted">Tick để bán</span>
+                        </label>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          </>
         )}
       </div>
 

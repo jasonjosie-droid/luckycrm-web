@@ -87,7 +87,7 @@ export default function TopProjectsW11({
           Chưa có dữ liệu offer trong kỳ. Rollup cron cần chạy tối thiểu 1 chu kỳ.
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto hidden md:block">
           <table className="lp-table w-full text-xs border-collapse">
             <caption className="sr-only">
               Top projects sorted by ads spend, {block.mode === 'AGGREGATE_DOMAIN' ? 'aggregate by domain' : 'detail per ref code'}
@@ -191,6 +191,62 @@ export default function TopProjectsW11({
             </tbody>
           </table>
         </div>
+      )}
+      {block.rows.length > 0 && (
+        <ul className="lp-mobile-card-list md:hidden p-3">
+          {block.rows.map((r) => {
+            const roi = r.roi1 ?? 0;
+            const pnl = r.pnlUsd ?? 0;
+            const roiCls = roi >= 1 ? 'text-data-pos font-medium' : 'text-data-neg font-medium';
+            const pnlCls = pnl >= 0 ? 'text-data-pos font-medium' : 'text-data-neg font-medium';
+            const runningPart = r.runningMonth ? ` · ${MONTH_LABEL_VI[r.runningMonth.month - 1]} · đang chạy` : '';
+            const missingPart = r.missingCidCount > 0 ? ` · ${r.missingCidCount} CID thiếu sao kê` : '';
+            const traceSubtext = `gồm ${r.statementPeriodCount} kỳ · ${r.statementCidCount} CID${missingPart}${runningPart}`;
+            return (
+              <li key={r.key} className="lp-mobile-card">
+                <div className="lp-mobile-card-header">
+                  <span>{r.landingDomain}</span>
+                  <span className="text-[10px] text-secondary">{r.refCodes.length} ref{r.refCodes.length === 1 ? '' : 's'}</span>
+                </div>
+                <div className="lp-mobile-card-row lp-mobile-card-row--stack">
+                  <span className="lp-mobile-card-label">Refs</span>
+                  <span className="text-secondary text-[11px] break-all">
+                    {block.mode === 'DETAIL_REF' && r.refCode ? `?${r.refCode}` : r.refCodes.map((c) => `?${c}`).join(' · ')}
+                  </span>
+                </div>
+                <div className="lp-mobile-card-row">
+                  <span className="lp-mobile-card-label">{MONEY_LABELS.totalPay.label}</span>
+                  <span className="lp-mobile-card-value tabular-nums">{r.totalPayPeriodUsd == null ? '—' : fmtUsd(r.totalPayPeriodUsd)}</span>
+                </div>
+                <div className="lp-mobile-card-row">
+                  <span className="lp-mobile-card-label">{MONEY_LABELS.totalAds.label}</span>
+                  <span className="lp-mobile-card-value tabular-nums">{r.netCostPeriodUsd == null ? '—' : fmtUsd(r.netCostPeriodUsd)}</span>
+                </div>
+                <div className="text-[10px] text-secondary" title={traceSubtext}>{traceSubtext}</div>
+                {moneyVisible ? (
+                  <>
+                    <div className="lp-mobile-card-row">
+                      <span className="lp-mobile-card-label">Comm (đã nhận)</span>
+                      <span className="lp-mobile-card-value tabular-nums">{fmtUsd(r.commissionUsd)}</span>
+                    </div>
+                    <div className="lp-mobile-card-row">
+                      <span className="lp-mobile-card-label">Comm (dự kiến)</span>
+                      <span className="lp-mobile-card-value tabular-nums">{fmtUsd(r.commissionAccrualUsd)}</span>
+                    </div>
+                    <div className="lp-mobile-card-row">
+                      <span className="lp-mobile-card-label">ROI-1</span>
+                      <span className={`lp-mobile-card-value tabular-nums ${roiCls}`}>{roi.toFixed(2)}x</span>
+                    </div>
+                    <div className="lp-mobile-card-row">
+                      <span className="lp-mobile-card-label">Lãi/Lỗ</span>
+                      <span className={`lp-mobile-card-value tabular-nums ${pnlCls}`}>{pnl >= 0 ? '+' : '−'}{fmtUsd(Math.abs(pnl)).replace('-', '')}</span>
+                    </div>
+                  </>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
       )}
     </section>
   );

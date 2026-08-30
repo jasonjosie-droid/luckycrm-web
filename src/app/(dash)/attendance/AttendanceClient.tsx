@@ -156,7 +156,7 @@ export default function AttendanceClient({
       )}
 
       <div className="card overflow-hidden">
-        <table className="lp-table">
+        <table className="lp-table hidden md:table">
           <thead><tr><th>Date</th><th>Employee</th><th>Status</th><th>Check-in</th><th>Check-out</th><th>Hours</th><th>Note</th>{isManager && <th>Actions</th>}</tr></thead>
           <tbody>
             {records.map((r) => (
@@ -181,6 +181,45 @@ export default function AttendanceClient({
             {records.length === 0 && <tr><td colSpan={isManager ? 8 : 7} className="text-center muted py-8">Không có record.</td></tr>}
           </tbody>
         </table>
+        <ul className="lp-mobile-card-list md:hidden">
+          {records.map((r) => (
+            <li key={r.id} className="lp-mobile-card">
+              <div className="lp-mobile-card-header">
+                <span className="font-mono text-xs">{r.date}</span>
+                {isManager ? (
+                  <select className="lp-input" style={{ height: 28, padding: '0 6px', fontSize: 12, color: statusColor(r.status), fontWeight: 600 }}
+                    value={r.status} onChange={(e) => updateStatus(r, e.target.value)}>
+                    {STATUS.map((s) => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                ) : <span style={{ color: statusColor(r.status), fontWeight: 600 }}>{r.status}</span>}
+              </div>
+              <div className="lp-mobile-card-row">
+                <span className="lp-mobile-card-label">Employee</span>
+                <span className="lp-mobile-card-value">{r.employee?.name ?? '?'}</span>
+              </div>
+              <div className="lp-mobile-card-row">
+                <span className="lp-mobile-card-label">Check-in / out</span>
+                <span className="lp-mobile-card-value text-xs font-mono">{fmtTime(r.checkInAt)} / {fmtTime(r.checkOutAt)}</span>
+              </div>
+              <div className="lp-mobile-card-row">
+                <span className="lp-mobile-card-label">Hours</span>
+                <span className="lp-mobile-card-value font-mono">{r.hoursWorked.toFixed(2)}</span>
+              </div>
+              {r.note ? (
+                <div className="lp-mobile-card-row">
+                  <span className="lp-mobile-card-label">Note</span>
+                  <span className="lp-mobile-card-value text-xs muted">{r.note}</span>
+                </div>
+              ) : null}
+              {isManager && (
+                <div className="lp-mobile-card-footer">
+                  <button className="lp-btn" style={{ height: 32, padding: '0 12px', fontSize: 12, color: 'var(--data-neg)' }} onClick={() => del(r)}>Xoá</button>
+                </div>
+              )}
+            </li>
+          ))}
+          {records.length === 0 && <li className="lp-mobile-card muted text-center py-8">Không có record.</li>}
+        </ul>
       </div>
     </>
   );

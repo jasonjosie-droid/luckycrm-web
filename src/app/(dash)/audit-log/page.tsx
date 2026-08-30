@@ -53,7 +53,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
 function LogTable({ rows }: { rows: LogRow[] }) {
   return (
     <div className="card overflow-hidden">
-      <table className="lp-table">
+      <table className="lp-table hidden md:table">
         <thead><tr><th>Khi nào</th><th>User</th><th>Action</th><th>Target</th><th>IP</th><th>Meta</th></tr></thead>
         <tbody>
           {rows.map((l) => (
@@ -69,6 +69,35 @@ function LogTable({ rows }: { rows: LogRow[] }) {
           {rows.length === 0 && <tr><td colSpan={6} className="text-center muted py-8">Không có log phù hợp.</td></tr>}
         </tbody>
       </table>
+      <ul className="lp-mobile-card-list md:hidden">
+        {rows.map((l) => (
+          <li key={l.id} className="lp-mobile-card">
+            <div className="lp-mobile-card-header">
+              <span>{fmtDateTime(l.createdAt)}</span>
+              <code className="text-xs" style={{ color: l.action.startsWith('AUTH.LOGIN_FAIL') ? 'var(--badge-bad-bg)' : undefined }}>{l.action}</code>
+            </div>
+            <div className="lp-mobile-card-row">
+              <span className="lp-mobile-card-label">User</span>
+              <span className="lp-mobile-card-value font-mono text-xs">{l.userEmail || <span className="muted">(anon)</span>}</span>
+            </div>
+            <div className="lp-mobile-card-row">
+              <span className="lp-mobile-card-label">Target</span>
+              <span className="lp-mobile-card-value text-xs">{l.target ? `${l.target}#${l.targetId || ''}` : '—'}</span>
+            </div>
+            <div className="lp-mobile-card-row">
+              <span className="lp-mobile-card-label">IP</span>
+              <span className="lp-mobile-card-value font-mono text-xs muted">{l.ipAddress || '—'}</span>
+            </div>
+            {l.metaJson ? (
+              <div className="lp-mobile-card-row lp-mobile-card-row--stack">
+                <span className="lp-mobile-card-label">Meta</span>
+                <pre className="font-mono text-xs muted" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', margin: 0 }}>{l.metaJson}</pre>
+              </div>
+            ) : null}
+          </li>
+        ))}
+        {rows.length === 0 && <li className="lp-mobile-card muted text-center py-8">Không có log phù hợp.</li>}
+      </ul>
     </div>
   );
 }

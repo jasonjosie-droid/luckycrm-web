@@ -103,7 +103,7 @@ export default function ReportsClient({ reports, users, telegramConfigs, recentR
 
       {tab === 'list' && (
         <div className="card overflow-hidden">
-          <table className="lp-table">
+          <table className="lp-table hidden md:table">
             <thead><tr><th>Name</th><th>Kind</th><th>Cron</th><th>Channels</th><th>Last run</th><th>Next due</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>
               {reports.map((r) => {
@@ -130,6 +130,45 @@ export default function ReportsClient({ reports, users, telegramConfigs, recentR
               {reports.length === 0 && <tr><td colSpan={8} className="text-center muted py-8">Chưa có scheduled report. Bấm <strong>Thêm report</strong> ở trên.</td></tr>}
             </tbody>
           </table>
+          <ul className="lp-mobile-card-list md:hidden">
+            {reports.map((r) => {
+              const channels = JSON.parse(r.channels || '[]') as string[];
+              return (
+                <li key={r.id} className="lp-mobile-card" style={r.enabled ? undefined : { opacity: 0.5 }}>
+                  <div className="lp-mobile-card-header">
+                    <span>{r.name}</span>
+                    <span className="text-xs font-semibold" style={{ color: r.enabled ? 'var(--badge-good-bg)' : 'var(--text-secondary)' }}>{r.enabled ? 'ENABLED' : 'DISABLED'}</span>
+                  </div>
+                  <div className="lp-mobile-card-row">
+                    <span className="lp-mobile-card-label">Kind</span>
+                    <span className="lp-mobile-card-value font-mono text-xs">{r.kind}</span>
+                  </div>
+                  <div className="lp-mobile-card-row">
+                    <span className="lp-mobile-card-label">Cron</span>
+                    <span className="lp-mobile-card-value font-mono text-xs">{r.cron}</span>
+                  </div>
+                  <div className="lp-mobile-card-row">
+                    <span className="lp-mobile-card-label">Channels</span>
+                    <span className="lp-mobile-card-value text-xs">{channels.join(' · ')}</span>
+                  </div>
+                  <div className="lp-mobile-card-row">
+                    <span className="lp-mobile-card-label">Last run</span>
+                    <span className="lp-mobile-card-value text-xs muted">{r.lastRunAt ? `${relTime(r.lastRunAt)} (${r.lastRunStatus || '?'})` : '—'}</span>
+                  </div>
+                  <div className="lp-mobile-card-row">
+                    <span className="lp-mobile-card-label">Next due</span>
+                    <span className="lp-mobile-card-value text-xs muted">{r.nextDueAt ? fmtDateTime(r.nextDueAt) : '—'}</span>
+                  </div>
+                  <div className="lp-mobile-card-footer">
+                    <button className="lp-btn" style={{ height: 32, padding: '0 12px', fontSize: 12 }} onClick={() => runNow(r)} disabled={busy}>Run now</button>
+                    <button className="lp-btn" style={{ height: 32, padding: '0 12px', fontSize: 12 }} onClick={() => toggle(r)}>{r.enabled ? 'Disable' : 'Enable'}</button>
+                    <button className="lp-btn" style={{ height: 32, padding: '0 12px', fontSize: 12, color: 'var(--data-neg)' }} onClick={() => del(r)}>Xoá</button>
+                  </div>
+                </li>
+              );
+            })}
+            {reports.length === 0 && <li className="lp-mobile-card muted text-center py-8">Chưa có scheduled report. Bấm <strong>Thêm report</strong> ở trên.</li>}
+          </ul>
         </div>
       )}
 
@@ -196,7 +235,7 @@ export default function ReportsClient({ reports, users, telegramConfigs, recentR
 
       {tab === 'runs' && (
         <div className="card overflow-hidden">
-          <table className="lp-table">
+          <table className="lp-table hidden md:table">
             <thead><tr><th>When</th><th>Report</th><th>Status</th><th>Duration</th><th>Sent</th><th>Error</th></tr></thead>
             <tbody>
               {recentRuns.map((r) => (
@@ -212,6 +251,35 @@ export default function ReportsClient({ reports, users, telegramConfigs, recentR
               {recentRuns.length === 0 && <tr><td colSpan={6} className="text-center muted py-8">Chưa có run nào.</td></tr>}
             </tbody>
           </table>
+          <ul className="lp-mobile-card-list md:hidden">
+            {recentRuns.map((r) => (
+              <li key={r.id} className="lp-mobile-card">
+                <div className="lp-mobile-card-header">
+                  <span className="text-xs muted">{fmtDateTime(r.createdAt)}</span>
+                  <span className="text-xs font-bold" style={{ color: r.status === 'OK' ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{r.status}</span>
+                </div>
+                <div className="lp-mobile-card-row">
+                  <span className="lp-mobile-card-label">Report</span>
+                  <span className="lp-mobile-card-value font-medium">{r.reportName}</span>
+                </div>
+                <div className="lp-mobile-card-row">
+                  <span className="lp-mobile-card-label">Duration</span>
+                  <span className="lp-mobile-card-value text-xs muted font-mono">{r.durationMs}ms</span>
+                </div>
+                <div className="lp-mobile-card-row">
+                  <span className="lp-mobile-card-label">Sent</span>
+                  <span className="lp-mobile-card-value text-xs font-mono">{r.emailsSent} email · {r.telegramSent} tg · {r.inappSent} bell</span>
+                </div>
+                {r.errorMessage ? (
+                  <div className="lp-mobile-card-row lp-mobile-card-row--stack">
+                    <span className="lp-mobile-card-label">Error</span>
+                    <span className="text-xs muted">{r.errorMessage}</span>
+                  </div>
+                ) : null}
+              </li>
+            ))}
+            {recentRuns.length === 0 && <li className="lp-mobile-card muted text-center py-8">Chưa có run nào.</li>}
+          </ul>
         </div>
       )}
     </>

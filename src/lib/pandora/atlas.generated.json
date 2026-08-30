@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-30T17:44:46+07:00",
-  "gitSha": "4d6dcd7",
+  "generatedAt": "2026-08-30T18:58:31+07:00",
+  "gitSha": "19c02d9",
   "counts": {
     "pages": 68,
     "apiRoutes": 204,
@@ -123,7 +123,7 @@
     {
       "href": "/audit-log",
       "file": "src/app/(dash)/audit-log/page.tsx",
-      "hash": "7da511c4"
+      "hash": "85cf4c03"
     },
     {
       "href": "/backups",
@@ -168,7 +168,7 @@
     {
       "href": "/employees/activity",
       "file": "src/app/(dash)/employees/activity/page.tsx",
-      "hash": "37b40e89"
+      "hash": "eb68af3c"
     },
     {
       "href": "/employees/leaderboard",
@@ -178,7 +178,7 @@
     {
       "href": "/employees/tasks",
       "file": "src/app/(dash)/employees/tasks/page.tsx",
-      "hash": "9a90c5e5"
+      "hash": "076ebfe7"
     },
     {
       "href": "/expenses",
@@ -23877,7 +23877,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/ads-scanner/AdsScannerClient.tsx",
-            "line": 711
+            "line": 723
           },
           {
             "file": "src/app/(dash)/traffic-analysis/TrafficAnalysisClient.tsx",
@@ -24080,7 +24080,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/ads-scanner/AdsScannerClient.tsx",
-            "line": 721
+            "line": 733
           },
           {
             "file": "src/app/(dash)/affiliate-offers/[id]/_components/ProfileForm.tsx",
@@ -24109,7 +24109,7 @@
           },
           {
             "file": "src/app/(dash)/employees/tasks/page.tsx",
-            "line": 203
+            "line": 247
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25517,7 +25517,7 @@
           },
           {
             "file": "src/app/(dash)/employees/tasks/page.tsx",
-            "line": 191
+            "line": 235
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25564,7 +25564,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/ads-scanner/AdsScannerClient.tsx",
-            "line": 724
+            "line": 736
           },
           {
             "file": "src/app/(dash)/affiliate-programs/AffiliateProgramsClient.tsx",
@@ -25572,7 +25572,7 @@
           },
           {
             "file": "src/app/(dash)/spy-hub/SpyHubClient.tsx",
-            "line": 316
+            "line": 352
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"

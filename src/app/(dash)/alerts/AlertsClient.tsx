@@ -97,7 +97,7 @@ export default function AlertsClient({ initial, canWrite }: { initial: Alert[]; 
       </div>
 
       <div className="card overflow-hidden">
-        <table className="lp-table">
+        <table className="lp-table hidden md:table">
           <thead>
             <tr><th>Severity</th><th>Type</th><th>Title</th><th>CID</th><th>Status</th><th>First</th><th>Last</th><th>Actions</th></tr>
           </thead>
@@ -132,6 +132,44 @@ export default function AlertsClient({ initial, canWrite }: { initial: Alert[]; 
             {filtered.length === 0 && <tr><td colSpan={8} className="text-center muted py-8">Không có alert phù hợp filter.</td></tr>}
           </tbody>
         </table>
+        <ul className="lp-mobile-card-list md:hidden">
+          {filtered.map((a) => (
+            <li key={a.id} className="lp-mobile-card">
+              <div className="lp-mobile-card-header">
+                <span className="text-xs font-bold" style={{ color: sevColor(a.severity) }}>{a.severity}</span>
+                {statusBadge(a.status)}
+              </div>
+              <div className="font-medium">{a.title}</div>
+              {a.message && <div className="text-xs muted">{a.message}</div>}
+              <div className="lp-mobile-card-row">
+                <span className="lp-mobile-card-label">Type</span>
+                <span className="lp-mobile-card-value font-mono text-xs">{a.type}</span>
+              </div>
+              <div className="lp-mobile-card-row">
+                <span className="lp-mobile-card-label">CID</span>
+                <span className="lp-mobile-card-value font-mono text-xs muted">{a.relatedCid || '—'}</span>
+              </div>
+              <div className="lp-mobile-card-row">
+                <span className="lp-mobile-card-label">First / Last</span>
+                <span className="lp-mobile-card-value text-xs muted">{fmtRel(a.firstSeenAt)} / {fmtRel(a.lastSeenAt)}</span>
+              </div>
+              {canWrite && (
+                <div className="lp-mobile-card-footer">
+                  {ACTIONS.filter((act) => act.show(a.status)).map((act) => (
+                    <button key={act.key}
+                      className="lp-btn"
+                      style={{ height: 32, padding: '0 12px', fontSize: 12 }}
+                      disabled={busy === a.id}
+                      onClick={() => actOnAlert(a.id, act.key)}>
+                      {act.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </li>
+          ))}
+          {filtered.length === 0 && <li className="lp-mobile-card muted text-center py-8">Không có alert phù hợp filter.</li>}
+        </ul>
       </div>
     </>
   );
