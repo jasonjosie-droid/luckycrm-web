@@ -107,12 +107,12 @@ const pagesHrefs = extractHrefs(pagesCode);
 const navHrefs   = extractHrefs(navCode);
 
 assert(
-  pagesHrefs.length === 46 /* K1a-NAV6 (D291·D302): +/management */,
-  `PAGES có 45 entry (K6-β2b-2 · đếm được ${pagesHrefs.length})`,
+  pagesHrefs.length === 47 /* §HF-NAV-RECON: +/treasury/reconciliation */,
+  `PAGES có 47 entry (§HF-NAV-RECON · đếm được ${pagesHrefs.length})`,
 );
 assert(
-  navHrefs.length === 46 /* K1a-NAV6 (D291·D302): +/management */,
-  `nav-data.ts SECTIONS có 45 entry (K6-β2b-2 · đếm được ${navHrefs.length})`,
+  navHrefs.length === 47 /* §HF-NAV-RECON: +/treasury/reconciliation */,
+  `nav-data.ts SECTIONS có 47 entry (§HF-NAV-RECON · đếm được ${navHrefs.length})`,
 );
 {
   const pagesSet = new Set(pagesHrefs);

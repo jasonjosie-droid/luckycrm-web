@@ -571,7 +571,8 @@ assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1
 // mới). D108 tiền lệ — bất biến đếm đổi CHỦ ĐÍCH · UNION discipline (worker
 // `-8d` precedent · SOFT rule D315-EXT): sum deltas of both lineages.
 // §HF-TOMBSTONE-SWEEP 6e980cd (2026-08-30): pages 76→70 (-6 tombstone routes: /ai, /anomalies, /campaigns, /campaigns/overview, /operations, /tasks).
-const OLD_9_LKCRM = { pages: 70, apiRoutes: 204, models: 95, libs: 204, navItems: 46 };
+// §HF-NAV-RECON (2026-08-30): navItems 46→47 (+/treasury/reconciliation Finance). UNION merge per D315 vế 4 — two deltas different keys same object.
+const OLD_9_LKCRM = { pages: 70, apiRoutes: 204, models: 95, libs: 204, navItems: 47 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).

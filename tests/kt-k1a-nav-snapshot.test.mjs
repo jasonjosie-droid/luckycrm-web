@@ -87,8 +87,8 @@ console.log('\n▪ (b) 46 item tổng (45 cũ + /management; xoá section Ads g�
 
 const hrefMatches = [...navCode.matchAll(/href:\s*'([^']+)'/g)].map((m) => m[1]);
 assert(
-  hrefMatches.length === 46,
-  `Tổng item = 46 (đếm được ${hrefMatches.length})`,
+  hrefMatches.length === 47,
+  `Tổng item = 47 (§HF-NAV-RECON · +/treasury/reconciliation · đếm được ${hrefMatches.length})`,
 );
 {
   const seen = new Set();
@@ -219,7 +219,7 @@ function parseSections(code) {
 const parsed = parseSections(navCode);
 assert(parsed.length === 6, `(d·parse) SECTIONS parse ra ${parsed.length} section (kỳ vọng 6)`);
 const parsedItemsTotal = parsed.reduce((s, x) => s + x.items.length, 0);
-assert(parsedItemsTotal === 46, `(d·parse) tổng item parsed = 46 (được ${parsedItemsTotal})`);
+assert(parsedItemsTotal === 47, `(d·parse) tổng item parsed = 47 (§HF-NAV-RECON · được ${parsedItemsTotal})`);
 
 // Mirror role rank + filter — GIỮ ĐỒNG BỘ với role-rank.mjs + nav-data.ts.
 const ROLE_RANK = { SYSTEM: 9, FOUNDER: 5, LEADER: 3, STAFF: 1 };
@@ -274,22 +274,22 @@ function total(role, isSystem, gh, gtk) {
 
 const TOOL_KEYS_FULL = ['tools_menu', ...GATED_HREFS.map((h) => HREF_TO_PERM[h])];
 
-// (d)(1) SYSTEM: 46 tổng — bypass mọi filter
+// (d)(1) SYSTEM: 47 tổng — bypass mọi filter (§HF-NAV-RECON +/treasury/reconciliation)
 {
   const t = total('SYSTEM', true);
-  assert(t === 46, `(d·1) SYSTEM (bypass): total=46 (được ${t})`);
+  assert(t === 47, `(d·1) SYSTEM (bypass): total=47 (được ${t})`);
 }
 
-// (d)(2) FOUNDER · workspace grant 6 tools + tick full 7 permkeys: 40
+// (d)(2) FOUNDER · workspace grant 6 tools + tick full 7 permkeys: 41 (§HF-NAV-RECON +1 leaderOnly item shows for FOUNDER)
 {
   const t = total('FOUNDER', false, GATED_HREFS, TOOL_KEYS_FULL);
-  assert(t === 40, `(d·2) FOUNDER · grant+tick full: total=40 (được ${t})`);
+  assert(t === 41, `(d·2) FOUNDER · grant+tick full: total=41 (được ${t})`);
 }
 
-// (d)(3) LEADER · grant full + tick full: 31 (bỏ /management founderOnly + Admin 14 founderOnly + 6 systemOnly)
+// (d)(3) LEADER · grant full + tick full: 32 (§HF-NAV-RECON +1 leaderOnly item shows for LEADER · bỏ /management founderOnly + Admin 14 founderOnly + 6 systemOnly)
 {
   const t = total('LEADER', false, GATED_HREFS, TOOL_KEYS_FULL);
-  assert(t === 31, `(d·3) LEADER · grant+tick full: total=31 (được ${t})`);
+  assert(t === 32, `(d·3) LEADER · grant+tick full: total=32 (được ${t})`);
 }
 
 // (d)(4) STAFF · KHÔNG tick nào (workspace grant có/không không quan trọng): 13
@@ -327,7 +327,7 @@ console.log('\n▪ (e) /management gate · founderOnly TẠM K1a (chờ K3c upgr
 // ── (f) Section counts per BẢNG V0 MASTER duyệt ─────────────────────────
 console.log('\n▪ (f) Section counts hiện diện per BẢNG V0 (mỗi section · SYSTEM bypass full)');
 
-const SYSTEM_EXPECTED = { overview: 2, operations: 6, finance: 5, tools: 6, team: 7, admin: 20 };
+const SYSTEM_EXPECTED = { overview: 2, operations: 6, finance: 6, tools: 6, team: 7, admin: 20 };  // §HF-NAV-RECON: finance 5→6 (+/treasury/reconciliation)
 {
   const secs = visible('SYSTEM', true);
   for (const [key, expected] of Object.entries(SYSTEM_EXPECTED)) {
