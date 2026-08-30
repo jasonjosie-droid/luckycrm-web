@@ -17,7 +17,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
             <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', margin: 0, color: 'var(--text-secondary)' }}>{error.stack}</pre>
           </div>
           <div style={{ marginTop: 16, display: 'flex', gap: 8 }}>
-            <button onClick={reset} style={{ height: 34, padding: '0 14px', background: '#111', color: 'var(--text-on-solid)', border: 0, borderRadius: 6, cursor: 'pointer', fontWeight: 500 }}>Thử lại</button>
+            <button onClick={reset} style={{ height: 34, padding: '0 14px', background: 'var(--text-primary)', color: 'var(--text-on-solid)', border: 0, borderRadius: 6, cursor: 'pointer', fontWeight: 500 }}>Thử lại</button>
             <a href="/login" style={{ height: 34, padding: '0 14px', border: '1px solid var(--border)', borderRadius: 6, display: 'inline-flex', alignItems: 'center', textDecoration: 'none', color: 'var(--text-primary)' }}>Về trang login</a>
           </div>
         </div>

@@ -15,7 +15,7 @@ const STATUS = ['PRESENT', 'LATE', 'ABSENT', 'HALF_DAY', 'LEAVE', 'HOLIDAY'];
 
 function statusColor(s: string) {
   if (s === 'PRESENT') return 'var(--badge-good-bg)';
-  if (s === 'LATE' || s === 'HALF_DAY') return '#111';
+  if (s === 'LATE' || s === 'HALF_DAY') return 'var(--text-primary)';
   if (s === 'ABSENT') return 'var(--badge-bad-bg)';
   return 'var(--text-secondary)';
 }

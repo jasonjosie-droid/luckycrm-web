@@ -378,7 +378,7 @@ export default function AccountsTableClient({
                 <td><Badge status={a.computedStatus} /></td>
                 <td className="font-mono text-xs"><Link href={`/accounts/${a.cid}`} className="hover:underline">{a.cid}</Link></td>
                 {isExpert && (
-                  <td>{a.isManager ? <span className="text-xs" style={{ background: 'var(--chart-series-8)', color: '#fff', padding: '1px 6px', borderRadius: 4 }}>MCC</span> : <span className="muted text-xs">—</span>}</td>
+                  <td>{a.isManager ? <span className="text-xs" style={{ background: 'var(--chart-series-8)', color: 'var(--text-on-solid)', padding: '1px 6px', borderRadius: 4 }}>MCC</span> : <span className="muted text-xs">—</span>}</td>
                 )}
                 <td className="font-medium">{a.accountName || '—'}</td>
                 {isExpert && <td className="text-xs muted">{a.businessName || '—'}</td>}
@@ -442,7 +442,7 @@ export default function AccountsTableClient({
                 {isExpert && (
                   <td className="text-center">
                     {a.alertsTotal ? (
-                      <span className="text-xs" style={{ background: (a.alertsTotal || 0) > 0 ? 'var(--badge-bad-bg)' : 'transparent', color: (a.alertsTotal || 0) > 0 ? '#fff' : 'inherit', padding: '1px 6px', borderRadius: 4, fontFamily: 'monospace' }}>
+                      <span className="text-xs" style={{ background: (a.alertsTotal || 0) > 0 ? 'var(--badge-bad-bg)' : 'transparent', color: (a.alertsTotal || 0) > 0 ? 'var(--text-on-solid)' : 'inherit', padding: '1px 6px', borderRadius: 4, fontFamily: 'monospace' }}>
                         {a.alertsTotal}
                       </span>
                     ) : <span className="muted text-xs">0</span>}

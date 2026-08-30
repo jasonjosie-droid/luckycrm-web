@@ -80,7 +80,7 @@ function RateMatrixByAccountType({ accountType, rows }: { accountType: string; r
                       style={{
                         textAlign: 'right',
                         fontStyle: isFallback ? 'italic' : 'normal',
-                        color: isFallback ? 'var(--text-muted, #888)' : 'inherit',
+                        color: isFallback ? 'var(--text-secondary)' : 'inherit',
                       }}
                       title={isFallback ? `Kế thừa từ tháng ${cell.sourceMonth} (fallback · V3)` : `Rate của chính tháng ${m}`}
                     >

@@ -58,7 +58,7 @@ export default function WorkspaceSwitcher({ activeId, activeName }: { activeId: 
         aria-expanded={open}
         aria-label={`Switch workspace (current: ${activeName})`}
       >
-        <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: 999, background: '#16a34a' }} />
+        <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: 999, background: 'var(--badge-good-bg)' }} />
         <span style={{ maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{activeName}</span>
         <span style={{ opacity: 0.6, display: "inline-flex" }}><Icon name="expand_more" size={10} /></span>
       </button>
@@ -73,7 +73,7 @@ export default function WorkspaceSwitcher({ activeId, activeName }: { activeId: 
                   role="menuitem"
                   aria-current={m.workspace.id === activeId ? 'true' : undefined}
                   style={{ width: '100%', textAlign: 'left', padding: '10px 14px', border: 0, background: m.workspace.id === activeId ? 'var(--surface)' : 'transparent', color: 'var(--ink)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10, fontSize: 13 }}>
-                  <span style={{ width: 6, height: 6, borderRadius: 999, background: m.workspace.id === activeId ? '#16a34a' : 'var(--border)', flexShrink: 0 }} />
+                  <span style={{ width: 6, height: 6, borderRadius: 999, background: m.workspace.id === activeId ? 'var(--data-pos)' : 'var(--border)', flexShrink: 0 }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontWeight: m.workspace.id === activeId ? 600 : 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.workspace.name}</div>
                     <div className="muted text-xs">{m.role}{m.isDefault ? ' · default' : ''}</div>

@@ -1,15 +1,16 @@
-const COLORS: Record<string, { bg: string; fg: string }> = {
-  INFO:   { bg: '#f4f4f5', fg: '#6b7280' },
-  WATCH:  { bg: '#fff7ed', fg: '#9a3412' },
-  ACTION: { bg: '#fee2e2', fg: '#dc2626' },
-  URGENT: { bg: '#fee2e2', fg: '#991b1b' },
+import StatusPill, { type StatusTone } from '@/components/skin/StatusPill';
+
+// K5b V8 · Hex sweep · InsightBadge now delegates to skin/StatusPill (D316 clause 5 nhà chung).
+// Tone mapping (semantic role clear · Lối B MIXED tier 1 · OUR tokens):
+//   INFO   → neutral (grays)   · WATCH  → warn (amber/orange)
+//   ACTION → bad (red-600 tint) · URGENT → bad (red-800 tint via status-bad-fg = --bad-800)
+const TONE: Record<string, StatusTone> = {
+  INFO:   'neutral',
+  WATCH:  'warn',
+  ACTION: 'bad',
+  URGENT: 'bad',
 };
 
 export default function InsightBadge({ severity }: { severity: string }) {
-  const c = COLORS[severity] || COLORS.INFO;
-  return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold" style={{ background: c.bg, color: c.fg }}>
-      {severity}
-    </span>
-  );
+  return <StatusPill tone={TONE[severity] ?? 'neutral'}>{severity}</StatusPill>;
 }

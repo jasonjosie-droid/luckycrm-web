@@ -19,8 +19,8 @@ export default function AffiliateTrend({ data }: { data: Datum[] }) {
           <YAxis stroke="var(--muted)" fontSize={11} />
           <Tooltip contentStyle={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }} />
           <Legend wrapperStyle={{ fontSize: 11 }} />
-          <Line type="monotone" dataKey="spend" stroke="#dc2626" strokeWidth={2} dot={false} name="Spend" />
-          <Line type="monotone" dataKey="commission" stroke="#16a34a" strokeWidth={2} dot={false} name="Commission" />
+          <Line type="monotone" dataKey="spend" stroke="var(--data-neg)" strokeWidth={2} dot={false} name="Spend" />
+          <Line type="monotone" dataKey="commission" stroke="var(--data-pos)" strokeWidth={2} dot={false} name="Commission" />
         </LineChart>
       </ResponsiveContainer>
     </div>

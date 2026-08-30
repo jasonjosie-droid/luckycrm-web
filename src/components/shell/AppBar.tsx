@@ -74,7 +74,7 @@ export default function AppBar({
           {menuOpen && (
             <>
               <div onClick={() => setMenuOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 50 }} />
-              <div className="card" role="menu" aria-label="Account menu" style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', width: 200, zIndex: 51, boxShadow: '0 8px 24px rgba(0,0,0,.1)' }}>
+              <div className="card" role="menu" aria-label="Account menu" style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', width: 200, zIndex: 51, boxShadow: 'var(--shadow-panel)' }}>
                 <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)' }}>
                   <div style={{ fontWeight: 600, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{session.name}</div>
                   <div className="muted text-xs">{session.role}</div>

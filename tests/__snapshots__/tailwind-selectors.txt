@@ -9,6 +9,7 @@
 .align-middle
 .align-top
 .animate-pulse
+.backdrop-filter
 .bg-action-primary
 .bg-action-quiet-bg
 .bg-badge-bad
@@ -86,6 +87,7 @@
 .disabled\:opacity-50:disabled
 .disabled\:opacity-60:disabled
 .divide-decorative > :not([hidden]) ~ :not([hidden])
+.divide-subtle > :not([hidden]) ~ :not([hidden])
 .divide-y > :not([hidden]) ~ :not([hidden])
 .fill-emerald-600
 .fill-primary
@@ -105,6 +107,8 @@
 .focus-visible\:ring-focus:focus-visible
 .focus-visible\:ring-rose-400:focus-visible
 .focus\:outline-none:focus
+.focus\:ring-2:focus
+.focus\:ring-focus:focus
 .font-bold
 .font-medium
 .font-mono
@@ -280,11 +284,13 @@
 .min-w-\[80px\]
 .min-w-full
 .ml-0
+.ml-0\.5
 .ml-1
 .ml-2
 .ml-3
 .ml-5
 .ml-auto
+.motion-reduce\:transition-none
 .motion-safe\:hover\:-translate-y-0\.5:hover
 .motion-safe\:hover\:scale-\[1\.08\]:hover
 .motion-safe\:transition-transform
@@ -468,6 +474,7 @@
 .w-4
 .w-48
 .w-6
+.w-8
 .w-\[88px\]
 .w-fit
 .w-full

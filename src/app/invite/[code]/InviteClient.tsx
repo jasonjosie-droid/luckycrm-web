@@ -132,7 +132,7 @@ export default function InviteClient({
         {isLoggedIn && (
           <>
             <div className="text-xs muted mb-3">Đang đăng nhập với <strong>{currentEmail}</strong>.</div>
-            {err && <div className="text-xs mb-3" style={{ color: '#dc2626' }}>{err}</div>}
+            {err && <div className="text-xs mb-3" style={{ color: 'var(--data-neg)' }}>{err}</div>}
             <button className="lp-btn lp-btn-primary w-full mb-2" onClick={acceptLoggedIn} disabled={busy}>
               {busy ? 'Đang nhận…' : 'Nhận lời mời'}
             </button>
@@ -155,7 +155,7 @@ export default function InviteClient({
               <label className="text-xs muted block mb-1">Mật khẩu (≥ {PASSWORD_MIN_LENGTH} ký tự)</label>
               <input className="lp-input w-full" type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={PASSWORD_MIN_LENGTH} />
             </div>
-            {err && <div className="text-xs mb-3" style={{ color: '#dc2626' }}>{err}</div>}
+            {err && <div className="text-xs mb-3" style={{ color: 'var(--data-neg)' }}>{err}</div>}
             <button className="lp-btn lp-btn-primary w-full mb-2" onClick={acceptWithPassword} disabled={busy || password.length < PASSWORD_MIN_LENGTH || name.length < 2}>
               {busy ? 'Đang tạo tài khoản…' : 'Đặt mật khẩu & nhận lời mời'}
             </button>

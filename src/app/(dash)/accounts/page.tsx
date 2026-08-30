@@ -116,7 +116,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
           Trạng thái RỖNG hôm nay là bình thường (155/155 rỗng, D127) — hiện tường
           minh, KHÔNG bịa loại. FOUNDER+ thấy nút "Gán ngay"; vai thấp chỉ đọc. */}
       {unclassifiedCount > 0 && (
-        <div className="card p-3 mt-3 flex items-center gap-3 flex-wrap" style={{ borderColor: 'var(--status-warn-line, #d97706)', background: 'var(--status-warn-bg, #fffbeb)' }}>
+        <div className="card p-3 mt-3 flex items-center gap-3 flex-wrap" style={{ borderColor: 'var(--status-warn-border)', background: 'var(--status-warn-bg)' }}>
           <div className="flex-1 text-sm">
             <b>{unclassifiedCount} tài khoản chưa gán Loại TK.</b>{' '}
             <span className="muted">Loại TK (Invoice · Ngưỡng · …) là khoá quy đổi tiền — CID chưa gán sẽ KHÔNG xuất hiện trong {MONEY_LABELS.adsCost.label} VNĐ, chỉ hiện ở phần USD (D127b).</span>

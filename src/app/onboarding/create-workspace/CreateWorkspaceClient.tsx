@@ -56,7 +56,7 @@ export default function CreateWorkspaceClient({ userName }: { userName: string }
             placeholder={`Ví dụ: ${hint}`}
           />
           <div className="text-xs muted mb-4">Gợi ý: đặt theo tên team/đội nhóm cho dễ nhớ. Đổi tên sau lúc nào cũng được.</div>
-          {err && <div className="text-xs mb-3" style={{ color: '#dc2626' }}>{err}</div>}
+          {err && <div className="text-xs mb-3" style={{ color: 'var(--data-neg)' }}>{err}</div>}
           <button className="lp-btn lp-btn-primary w-full" type="submit" disabled={busy || !name.trim()}>
             {busy ? 'Đang tạo…' : 'Tạo workspace và vào Lucky CRM →'}
           </button>

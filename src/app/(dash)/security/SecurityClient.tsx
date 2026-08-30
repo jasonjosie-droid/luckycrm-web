@@ -98,7 +98,7 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
           <div className="mt-5 pt-5" style={{ borderTop: '1px solid var(--border)' }}>
             <div className="text-sm mb-3">1. Mở app authenticator (Google Authenticator / Authy / 1Password / Bitwarden) → quét QR hoặc paste secret:</div>
             <div className="flex gap-5 items-start">
-              {qrSrc && <img src={qrSrc} alt="QR" width={220} height={220} style={{ border: '1px solid var(--border)', borderRadius: 4, background: '#fff' }} />}
+              {qrSrc && <img src={qrSrc} alt="QR" width={220} height={220} style={{ border: '1px solid var(--border)', borderRadius: 4, background: 'var(--surface-panel)' }} />}
               <div className="flex-1">
                 <div className="text-xs muted mb-1">Secret (paste manual nếu không quét được):</div>
                 <input readOnly value={secret} className="lp-input font-mono" style={{ fontSize: 13 }} onFocus={(e) => e.currentTarget.select()} />

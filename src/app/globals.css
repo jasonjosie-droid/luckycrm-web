@@ -260,16 +260,21 @@ body { font-family: var(--m11-font); }
    auto-generated content · user names · project codes · dates) — Instrument Serif has NO vietnamese subset. */
 .en { font-family: var(--font-serif); }
 
-.card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
-.card-soft { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
+.card-soft { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .divider { border-color: var(--border); }
 .muted { color: var(--muted); }
 .soft { color: var(--soft); }
 
-table.lp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-table.lp-table th { text-align: left; padding: 10px 12px; color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; border-bottom: 1px solid var(--border); background: var(--surface); }
-table.lp-table td { padding: 12px; border-bottom: 1px solid var(--border); }
-table.lp-table tr:hover td { background: var(--surface); }
+table.lp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.lp-table th { text-align: left; padding: 10px 12px; color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; border-bottom: 1px solid var(--border); background: var(--surface-raised); }
+table.lp-table td { padding: 12px; border-bottom: 1px solid var(--border); color: var(--ink); }
+table.lp-table tbody tr { transition: background 0.12s; }
+@media (prefers-reduced-motion: reduce) { table.lp-table tbody tr { transition: none; } }
+table.lp-table tbody tr:hover td { background: var(--surface-sunken); }
+/* K5b V3 · opt-in card frame per D316 clause 5 · usage: <div class="lp-table-card"><table class="lp-table">…</table></div> */
+.lp-table-card { background: var(--surface-panel); border: 1px solid var(--border-decorative); border-radius: 8px; overflow: hidden; }
+.lp-table-card > .lp-table-scroll { overflow-x: auto; }
 
 input.lp-input, select.lp-input {
   width: 100%; height: 36px; padding: 0 12px;
@@ -409,7 +414,7 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   margin-left: 4px; border: 0; cursor: pointer;
   transition: transform 0.15s, box-shadow 0.15s;
 }
-.gag-avatar:hover { transform: scale(1.05); box-shadow: 0 1px 3px rgba(0,0,0,0.16); }
+.gag-avatar:hover { transform: scale(1.05); }
 
 /* ─── Shell grid ───────────────────────────────────────────────── */
 .gag-shell {
@@ -480,7 +485,7 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   font-family: inherit;
   transition: background 0.15s, box-shadow 0.15s;
 }
-.gag-workspace-btn:hover { background: var(--gag-accent-hover); box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+.gag-workspace-btn:hover { background: var(--gag-accent-hover); }
 .gag-drawer-nav { flex: 1; overflow-y: auto; padding: 0 8px 8px; scrollbar-width: thin; }
 .gag-drawer-nav::-webkit-scrollbar { width: 4px; }
 .gag-drawer-nav::-webkit-scrollbar-thumb { background: var(--gag-border); border-radius: 2px; }
@@ -498,7 +503,7 @@ button.lp-btn-primary:hover { opacity: 0.92; }
 .gag-drawer-label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 .gag-badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gag-neg); flex-shrink: 0; }
 .gag-badge-new {
-  font-family: 'Google Sans Mono', ui-monospace, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 10px; padding: 2px 6px;
   background: var(--gag-info-bg); color: var(--gag-info);
   border-radius: 6px; font-weight: 600; letter-spacing: 0.4px;

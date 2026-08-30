@@ -22,12 +22,13 @@ export default function TrendChart({ data, showCompare }: { data: Datum[]; showC
           <YAxis stroke="var(--muted)" fontSize={11} />
           <Tooltip contentStyle={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }} />
           <Legend wrapperStyle={{ fontSize: 11 }} />
-          <Line type="monotone" dataKey="clicks" stroke="#16a34a" strokeWidth={2} dot={false} name="Clicks" />
-          <Line type="monotone" dataKey="impressions" stroke="#dc2626" strokeWidth={2} dot={false} name="Impressions" />
+          {/* K5b V8 · chart Recharts stroke → semantic data tokens (Lối B MIXED tier 1 · OUR tokens for chart domain). */}
+          <Line type="monotone" dataKey="clicks" stroke="var(--data-pos)" strokeWidth={2} dot={false} name="Clicks" />
+          <Line type="monotone" dataKey="impressions" stroke="var(--data-neg)" strokeWidth={2} dot={false} name="Impressions" />
           {showCompare && (
             <>
-              <Line type="monotone" dataKey="prevClicks" stroke="#16a34a" strokeWidth={1.5} dot={false} strokeDasharray="4 4" name="Clicks (kỳ trước)" />
-              <Line type="monotone" dataKey="prevImpressions" stroke="#dc2626" strokeWidth={1.5} dot={false} strokeDasharray="4 4" name="Impressions (kỳ trước)" />
+              <Line type="monotone" dataKey="prevClicks" stroke="var(--data-pos)" strokeWidth={1.5} dot={false} strokeDasharray="4 4" name="Clicks (kỳ trước)" />
+              <Line type="monotone" dataKey="prevImpressions" stroke="var(--data-neg)" strokeWidth={1.5} dot={false} strokeDasharray="4 4" name="Impressions (kỳ trước)" />
             </>
           )}
         </LineChart>

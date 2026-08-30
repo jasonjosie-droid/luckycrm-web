@@ -108,7 +108,7 @@ export default function TopupFormModal({ accountTypes, currencies, affiliateOffe
     >
       <div
         className="card p-5 w-full mx-4"
-        style={{ maxWidth: 680, background: 'var(--surface, #fff)' }}
+        style={{ maxWidth: 680, background: 'var(--surface-panel)' }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 mb-3">
@@ -166,13 +166,13 @@ export default function TopupFormModal({ accountTypes, currencies, affiliateOffe
         </div>
 
         {/* Suy ra sống — Phí + TT VNĐ. KHÔNG có ô nhập, hiện readonly. */}
-        <div className="p-3 mb-3 rounded text-sm" style={{ background: 'var(--surface-raised, #f5f5f5)', border: '1px solid var(--border, #ddd)' }}>
+        <div className="p-3 mb-3 rounded text-sm" style={{ background: 'var(--surface-raised)', border: '1px solid var(--border)' }}>
           <div className="mb-1"><b>Phí (suy ra):</b> <span className="font-mono">{feeDerived == null ? '—' : `${feeDerived.toLocaleString()} ${currencyCode}`}</span></div>
           <div><b>TT VNĐ (suy ra · giá mua):</b> <span className="font-mono">{ttVndDerived == null ? '—' : `₫${Math.round(ttVndDerived).toLocaleString()}`}</span></div>
         </div>
 
         {error && (
-          <div className="text-xs mb-3" style={{ color: 'var(--status-bad-fg, #842029)' }}>{error}</div>
+          <div className="text-xs mb-3" style={{ color: 'var(--status-bad-fg)' }}>{error}</div>
         )}
 
         <div className="flex justify-end gap-2">

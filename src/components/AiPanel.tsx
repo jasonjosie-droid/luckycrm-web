@@ -72,7 +72,7 @@ export default function AiPanel({ accounts }: { accounts: AccountOption[] }) {
           {anyAvailable ? (
             providers.filter((p) => p.available).map((p) => p.name).join(' · ')
           ) : (
-            <span style={{ color: '#dc2626' }}>Chưa cấu hình AI key</span>
+            <span style={{ color: 'var(--data-neg)' }}>Chưa cấu hình AI key</span>
           )}
         </div>
       </div>
@@ -118,7 +118,7 @@ export default function AiPanel({ accounts }: { accounts: AccountOption[] }) {
       {result && (
         <div className="rounded p-3" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
           {!result.ok ? (
-            <div className="text-sm" style={{ color: '#dc2626' }}>
+            <div className="text-sm" style={{ color: 'var(--data-neg)' }}>
               Error: {result.error || 'unknown'}
             </div>
           ) : (
@@ -129,8 +129,8 @@ export default function AiPanel({ accounts }: { accounts: AccountOption[] }) {
                 </div>
                 {result.insight?.scoreOutOf100 != null && (
                   <div className="font-mono" style={{
-                    color: result.insight.scoreOutOf100 >= 70 ? '#16a34a' :
-                           result.insight.scoreOutOf100 >= 40 ? undefined : '#dc2626',
+                    color: result.insight.scoreOutOf100 >= 70 ? 'var(--data-pos)' :
+                           result.insight.scoreOutOf100 >= 40 ? undefined : 'var(--data-neg)',
                   }}>
                     Score: {result.insight.scoreOutOf100}/100
                   </div>
@@ -150,13 +150,13 @@ export default function AiPanel({ accounts }: { accounts: AccountOption[] }) {
               ) : null}
               {result.insight?.risks?.length ? (
                 <div>
-                  <div className="font-semibold text-xs uppercase mb-1" style={{ color: '#dc2626' }}>Risks</div>
+                  <div className="font-semibold text-xs uppercase mb-1" style={{ color: 'var(--data-neg)' }}>Risks</div>
                   <ul className="list-disc ml-5">{result.insight.risks.map((h, i) => <li key={i}>{h}</li>)}</ul>
                 </div>
               ) : null}
               {result.insight?.actions?.length ? (
                 <div>
-                  <div className="font-semibold text-xs uppercase mb-1" style={{ color: '#16a34a' }}>Actions</div>
+                  <div className="font-semibold text-xs uppercase mb-1" style={{ color: 'var(--data-pos)' }}>Actions</div>
                   <ul className="list-disc ml-5">{result.insight.actions.map((h, i) => <li key={i}>{h}</li>)}</ul>
                 </div>
               ) : null}

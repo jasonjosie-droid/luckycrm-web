@@ -83,7 +83,7 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
                             <span className="font-mono">{fmtNumber(g.achieved)} / {fmtNumber(g.targetValue)}</span>
                           </div>
                           <div style={{ height: 4, background: 'var(--border-decorative)', borderRadius: 2, overflow: 'hidden' }}>
-                            <div style={{ width: Math.min(100, g.pct) + '%', height: '100%', background: g.pct >= 100 ? 'var(--badge-good-bg)' : (g.pct >= 70 ? '#111' : 'var(--badge-bad-bg)') }} />
+                            <div style={{ width: Math.min(100, g.pct) + '%', height: '100%', background: g.pct >= 100 ? 'var(--badge-good-bg)' : (g.pct >= 70 ? 'var(--text-primary)' : 'var(--badge-bad-bg)') }} />
                           </div>
                         </div>
                       ))}

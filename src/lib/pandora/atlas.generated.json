@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-30T11:12:40+07:00",
-  "gitSha": "e215b12",
+  "generatedAt": "2026-08-30T13:18:21+07:00",
+  "gitSha": "9e93479",
   "counts": {
     "pages": 68,
     "apiRoutes": 204,
@@ -14,31 +14,31 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 277,
-    "edges": 1284,
+    "edges": 1286,
     "gates": 278,
     "unmappedSources": 0,
     "duplicateSymbols": 110,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3359,
+    "totalLoadEdge": 3365,
     "totalLoadGate": 345,
-    "totalLoadTotal": 3704,
+    "totalLoadTotal": 3710,
     "playbookBasenameConflict": 0,
-    "found": 538,
-    "scanned": 538,
+    "found": 542,
+    "scanned": 542,
     "unreadable": 0
   },
   "pages": [
     {
       "href": "/accounts",
       "file": "src/app/(dash)/accounts/page.tsx",
-      "hash": "a8fd0381"
+      "hash": "8db4a60d"
     },
     {
       "href": "/accounts/[cid]",
       "file": "src/app/(dash)/accounts/[cid]/page.tsx",
-      "hash": "bc347bd0"
+      "hash": "1cc95a89"
     },
     {
       "href": "/ads-scanner",
@@ -213,7 +213,7 @@
     {
       "href": "/kpi",
       "file": "src/app/(dash)/kpi/page.tsx",
-      "hash": "a3d449e1"
+      "hash": "aff4d522"
     },
     {
       "href": "/limbo",
@@ -223,12 +223,12 @@
     {
       "href": "/login",
       "file": "src/app/login/page.tsx",
-      "hash": "9828fc93"
+      "hash": "0ddd04e4"
     },
     {
       "href": "/management",
       "file": "src/app/(dash)/management/page.tsx",
-      "hash": "a70590e3"
+      "hash": "52a74983"
     },
     {
       "href": "/notifications",
@@ -323,7 +323,7 @@
     {
       "href": "/signup",
       "file": "src/app/signup/page.tsx",
-      "hash": "b23b67cc"
+      "hash": "b4643a24"
     },
     {
       "href": "/spy-hub",
@@ -358,7 +358,7 @@
     {
       "href": "/verify",
       "file": "src/app/verify/page.tsx",
-      "hash": "dc928811"
+      "hash": "26901efe"
     },
     {
       "href": "/webhooks",
@@ -3494,7 +3494,7 @@
     {
       "path": "src/lib/email.ts",
       "loc": 211,
-      "hash": "feb49bdf"
+      "hash": "f4f9684b"
     },
     {
       "path": "src/lib/employee-context.ts",
@@ -12668,6 +12668,13 @@
       "kind": "import"
     },
     {
+      "from": "src/components/InsightBadge.tsx",
+      "fromType": "component",
+      "to": "src/components/skin/StatusPill.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
       "from": "src/components/LiveIndicator.tsx",
       "fromType": "component",
       "to": "src/components/useEventStream.ts",
@@ -12851,6 +12858,13 @@
       "toType": "component",
       "kind": "import",
       "typeOnly": true
+    },
+    {
+      "from": "src/components/skin/DataTable.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
     },
     {
       "from": "src/components/table/SortableTh.tsx",
@@ -21665,6 +21679,30 @@
       "nodeType": "component"
     },
     {
+      "file": "src/components/skin/DataTable.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/skin/DataTable.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/skin/EmptyState.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/skin/EmptyState.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/skin/FormField.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/skin/FormField.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/skin/StatusPill.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/skin/StatusPill.tsx",
+      "nodeType": "component"
+    },
+    {
       "file": "src/components/StatCard.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/StatCard.tsx",
@@ -27036,9 +27074,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3359,
+    "edge": 3365,
     "gate": 345,
-    "total": 3704
+    "total": 3710
   },
   "playbookBasenameConflict": []
 }

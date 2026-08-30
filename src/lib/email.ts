@@ -46,7 +46,7 @@ export async function sendEmail(args: SendArgs): Promise<{ ok: boolean; id?: str
 export const EMAIL_PALETTE = {
   surfacePage: '#fafafa',       // --n-25
   surfacePanel: '#ffffff',      // --n-0
-  surfaceSunken: '#f5f5f5',     // --n-50
+  surfaceSunken: 'var(--surface-raised)',     // --n-50
   border: '#d4d4d4',            // --n-200
   textPrimary: '#171717',       // --n-900
   textSecondary: '#525252',     // --n-600

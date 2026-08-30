@@ -101,10 +101,10 @@ export default async function AccountDetail({
         <h1 className="text-2xl font-bold">{account.accountName || '(no name)'}</h1>
         <Badge status={account.computedStatus} />
         {account.isManager && (
-          <span className="text-xs" style={{ background: 'var(--chart-series-8)', color: '#fff', padding: '2px 8px', borderRadius: 4 }}>MCC · Manager</span>
+          <span className="text-xs" style={{ background: 'var(--chart-series-8)', color: 'var(--text-on-solid)', padding: '2px 8px', borderRadius: 4 }}>MCC · Manager</span>
         )}
         {(account.alertsTotal || 0) > 0 && (
-          <span className="text-xs" style={{ background: 'var(--badge-bad-bg)', color: '#fff', padding: '2px 8px', borderRadius: 4 }}>
+          <span className="text-xs" style={{ background: 'var(--badge-bad-bg)', color: 'var(--text-on-solid)', padding: '2px 8px', borderRadius: 4 }}>
             {account.alertsTotal} alert{(account.alertsTotal || 0) > 1 ? 's' : ''}
           </span>
         )}

@@ -400,7 +400,7 @@ export default function WorkspacesClient({
               {newlyCreatedToken && (
                 <div className="mt-3 p-3" style={{ background: 'var(--status-warn-bg)', border: '1px solid var(--badge-warn-bg)', borderRadius: 6 }}>
                   <div className="text-xs font-semibold mb-1" style={{ color: 'var(--status-warn-fg)', display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="warning" size={12} /> Token plaintext — SHOW 1 LẦN, copy ngay:</div>
-                  <code className="text-xs font-mono block break-all" style={{ background: '#fff', padding: 8, borderRadius: 4 }}>{newlyCreatedToken}</code>
+                  <code className="text-xs font-mono block break-all" style={{ background: 'var(--surface-panel)', padding: 8, borderRadius: 4 }}>{newlyCreatedToken}</code>
                   <div className="flex gap-2 mt-2">
                     <button className="lp-btn" style={{ height: 26, fontSize: 11 }} onClick={() => copyToken(newlyCreatedToken)}>Copy</button>
                     <button className="lp-btn" style={{ height: 26, fontSize: 11 }} onClick={() => setNewlyCreatedToken(null)}>Đã lưu, ẩn</button>

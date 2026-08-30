@@ -15,7 +15,7 @@ type Payroll = {
 
 function statusColor(s: string) {
   if (s === 'PAID') return 'var(--badge-good-bg)';
-  if (s === 'APPROVED') return '#111';
+  if (s === 'APPROVED') return 'var(--text-primary)';
   return 'var(--text-secondary)';
 }
 

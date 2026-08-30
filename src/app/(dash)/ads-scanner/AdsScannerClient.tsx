@@ -731,7 +731,7 @@ function TabBtn({ active, onClick, children }: { active: boolean; onClick: () =>
 function FormatBadge({ f }: { f: string }) {
   const map: Record<string, string> = { text: 'var(--action-quiet-bg)', image: 'var(--status-warn-bg)', video: 'var(--status-warn-bg)' };
   const fg: Record<string, string> = { text: 'var(--action-primary-bg-hover)', image: 'var(--chart-series-6)', video: 'var(--status-warn-fg)' };
-  return <span style={{ padding: '2px 6px', borderRadius: 4, background: map[f] || '#eee', color: fg[f] || '#333', fontSize: 10, fontWeight: 600 }}>{f?.toUpperCase()}</span>;
+  return <span style={{ padding: '2px 6px', borderRadius: 4, background: map[f] || 'var(--border-decorative)', color: fg[f] || 'var(--text-primary)', fontSize: 10, fontWeight: 600 }}>{f?.toUpperCase()}</span>;
 }
 // Nt-3 P3 · Format monthly visits as SimilarWeb style: 1.2M, 100K, 3.4K, 950, — nếu null.
 function formatTraffic(v: number | null | undefined): string {

@@ -883,6 +883,7 @@
 {"from":"src/components/data-health/DataHealthBanner.tsx","fromType":"component","to":"src/lib/sync-health/alerts.ts","toType":"lib","kind":"import"}
 {"from":"src/components/data-health/DataHealthBanner.tsx","fromType":"component","to":"src/lib/sync-health/alerts.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/components/ExplainButton.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"src/components/InsightBadge.tsx","fromType":"component","to":"src/components/skin/StatusPill.tsx","toType":"component","kind":"import"}
 {"from":"src/components/LiveIndicator.tsx","fromType":"component","to":"src/components/useEventStream.ts","toType":"component","kind":"import"}
 {"from":"src/components/management/ActivityLogView.tsx","fromType":"component","to":"src/components/useEventStream.ts","toType":"component","kind":"import"}
 {"from":"src/components/management/ActivityLogView.tsx","fromType":"component","to":"src/lib/format.ts","toType":"lib","kind":"import"}
@@ -909,6 +910,7 @@
 {"from":"src/components/shell/nav-data.ts","fromType":"component","to":"src/lib/features.ts","toType":"lib","kind":"import"}
 {"from":"src/components/shell/RailNav.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/shell/RailNav.tsx","fromType":"component","to":"src/components/shell/nav-data.ts","toType":"component","kind":"import","typeOnly":true}
+{"from":"src/components/skin/DataTable.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/table/SortableTh.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/tasks/DomainPlanChip.tsx","fromType":"component","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"src/components/tasks/DomainPlanChip.tsx","fromType":"component","to":"src/lib/tasks/plan-counts.ts","toType":"lib","kind":"import"}

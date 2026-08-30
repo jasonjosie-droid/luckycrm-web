@@ -22,19 +22,31 @@ export default function SortableTh({
   className,
 }: Props) {
   const active = activeKey === sortId;
+  // K5b V3 · a11y aria-sort per D294. Keyboard: Enter/Space triggers sort via native button semantics inside th.
+  const ariaSort: 'ascending' | 'descending' | 'none' = active ? (activeDir === 'asc' ? 'ascending' : 'descending') : 'none';
   return (
     <th
-      onClick={() => onToggle(sortId)}
+      aria-sort={ariaSort}
       className={className}
-      style={{ cursor: 'pointer', userSelect: 'none' }}
-      title="Click để sort"
+      style={{ userSelect: 'none' }}
     >
-      {label}
-      {active && (
-        <span style={{ marginLeft: 4, display: 'inline-flex' }}>
-          <Icon name={activeDir === 'asc' ? 'expand_less' : 'expand_more'} size={10} />
-        </span>
-      )}
+      <button
+        type="button"
+        onClick={() => onToggle(sortId)}
+        title="Click để sort"
+        style={{
+          display: 'inline-flex', alignItems: 'center', gap: 4,
+          border: 0, background: 'transparent', padding: 0, cursor: 'pointer',
+          color: 'inherit', font: 'inherit',
+        }}
+      >
+        {label}
+        {active && (
+          <span aria-hidden="true" style={{ display: 'inline-flex' }}>
+            <Icon name={activeDir === 'asc' ? 'expand_less' : 'expand_more'} size={10} />
+          </span>
+        )}
+      </button>
     </th>
   );
 }

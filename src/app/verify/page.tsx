@@ -113,8 +113,8 @@ function VerifyInner() {
             autoFocus
             required
           />
-          {err && <div className="text-xs mb-3" style={{ color: '#dc2626' }}>{err}</div>}
-          {info && <div className="text-xs mb-3" style={{ color: '#16a34a' }}>{info}</div>}
+          {err && <div className="text-xs mb-3" style={{ color: 'var(--data-neg)' }}>{err}</div>}
+          {info && <div className="text-xs mb-3" style={{ color: 'var(--data-pos)' }}>{info}</div>}
           <button className="lp-btn lp-btn-primary w-full mb-2" type="submit" disabled={busy || otp.length !== 6}>{busy ? 'Đang xác thực…' : 'Xác thực'}</button>
           <button type="button" className="text-xs muted hover:underline w-full text-center" onClick={resend} disabled={resendCooldown > 0}>
             {resendCooldown > 0 ? `Gửi lại mã sau ${resendCooldown}s` : 'Không nhận được mã? Gửi lại'}

@@ -4,7 +4,7 @@ export default function StatCard({ label, value, sub, accent }: {
   sub?: string;
   accent?: 'green' | 'red' | 'plain';
 }) {
-  const color = accent === 'green' ? '#16a34a' : accent === 'red' ? '#dc2626' : undefined;
+  const color = accent === 'green' ? 'var(--data-pos)' : accent === 'red' ? 'var(--data-neg)' : undefined;
   return (
     <div className="card px-5 py-4">
       <div className="muted text-xs uppercase tracking-wide font-medium">{label}</div>

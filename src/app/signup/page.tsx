@@ -89,7 +89,7 @@ function SignupInner() {
           <input className="lp-input mb-3" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
           <label className="text-xs muted">Mật khẩu (tối thiểu 8 ký tự)</label>
           <input className="lp-input mb-4" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete="new-password" />
-          {err && <div className="text-xs mb-3" style={{ color: '#dc2626' }}>{err}</div>}
+          {err && <div className="text-xs mb-3" style={{ color: 'var(--data-neg)' }}>{err}</div>}
           <button className="lp-btn lp-btn-primary w-full mb-3" type="submit" disabled={busy}>{busy ? 'Đang gửi OTP…' : 'Tạo tài khoản'}</button>
           <div className="text-xs muted text-center">
             Đã có tài khoản? <Link href={invite ? `/login?invite=${encodeURIComponent(invite)}&next=${encodeURIComponent('/invite/' + invite)}` : '/login'} className="hover:underline">Đăng nhập</Link>

@@ -1012,6 +1012,58 @@ for (const file of files) {
   }
 }
 
+// ─── §1g · V5b HARD invariant — arbitrary hex Tailwind bracket + literal hex ban ────
+// (K5b close deliverable · K5a §DEFERRED handoff · MASTER Ⓜmaster K5a Ⓜ3 spec).
+// Bans (in .tsx/.ts source):
+//   - `bg-[#hex]` / `text-[#hex]` / `border-[#hex]` / any color-prefix arbitrary hex bracket
+//   - `bg-[rgb(...)] / text-[rgba(...)] / border-[hsl(...)] / -[oklch(...)]` arbitrary color fn
+//   - literal `#[0-9a-fA-F]{3,8}` in `.tsx/.ts` source
+// Allowlist:
+//   - `src/app/globals.css` (Tier 1 palette source · legal home for hex definitions)
+//   - `src/lib/email.ts` (D123 hf-email-brand palette-mirror · required for email rendering off-app)
+// Nghiệm thu:
+//   - Thêm `bg-[#123456]` vào 1 file .tsx ⇒ FAIL
+//   - Thêm `color: '#dc2626'` vào 1 file .tsx ⇒ FAIL
+//   - Sửa `#dc2626` trong globals.css palette definition ⇒ PASS (allowlisted)
+const V5B_ARBITRARY_HEX_BRACKET_RE = /\b(?:bg|text|border|ring|divide|from|to|via|fill|stroke|outline|shadow|accent|caret|decoration|placeholder)-\[#[0-9a-fA-F]+\]/;
+const V5B_ARBITRARY_COLOR_FN_RE   = /\b(?:bg|text|border|ring|fill|stroke)-\[(?:rgb|rgba|hsl|hsla|oklch|oklab)\(/;
+const V5B_LITERAL_HEX_RE          = /#[0-9a-fA-F]{3,8}\b/;
+const V5B_ALLOWLIST_PATHS = new Set([
+  'src/app/globals.css',
+  'src/lib/email.ts',
+]);
+const v5bViolations = [];
+for (const file of files) {
+  if (!/\.(?:tsx?)$/.test(file)) continue;
+  const rel = relative(ROOT, file).replace(/\\/g, '/');
+  if (V5B_ALLOWLIST_PATHS.has(rel)) continue;
+  const lines = fs.readFileSync(file, 'utf8').split('\n');
+  let inBlockComment = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (inBlockComment) {
+      if (line.includes('*/')) inBlockComment = false;
+      continue;
+    }
+    const trimmed = line.trim();
+    if (trimmed.startsWith('//')) continue;
+    if (trimmed.startsWith('*')) continue;
+    if (trimmed.startsWith('/*')) {
+      if (!trimmed.includes('*/')) inBlockComment = true;
+      continue;
+    }
+    if (V5B_ARBITRARY_HEX_BRACKET_RE.test(line)) {
+      v5bViolations.push({ file: rel, line: i + 1, kind: 'arbitrary-hex-bracket', snippet: line.trim().slice(0, 120) });
+    }
+    if (V5B_ARBITRARY_COLOR_FN_RE.test(line)) {
+      v5bViolations.push({ file: rel, line: i + 1, kind: 'arbitrary-color-fn', snippet: line.trim().slice(0, 120) });
+    }
+    if (V5B_LITERAL_HEX_RE.test(line)) {
+      v5bViolations.push({ file: rel, line: i + 1, kind: 'literal-hex', snippet: line.trim().slice(0, 120) });
+    }
+  }
+}
+
 // ─── Report ─────────────────────────────────────────────────────────────
 const TAG = '[theme-guard v4]';
 console.log(`${TAG} content: ${normalizedContent.length} entries · ${normalizedContent[0]}${normalizedContent.length > 1 ? ' +' + (normalizedContent.length - 1) : ''}`);
@@ -1056,6 +1108,7 @@ console.log(`${TAG}   skipped-no-resolve ${cssSkippedNoResolve} · skipped-color
 console.log(`${TAG} rule contrast (§1e inline JSX style): kiểm cặp bg+color trong CÙNG MỘT style={{...}} object literal.`);
 console.log(`${TAG}   checked ${inlineChecked} · skipped-only-color ${inlineSkippedOnlyColor} · skipped-only-bg ${inlineSkippedOnlyBg} · skipped-no-resolve ${inlineSkippedNoResolve} · skipped-non-literal ${inlineSkippedNonLiteral}`);
 console.log(`${TAG} rule §1f: class Tailwind color-prefix (bg/text/border/ring/from/to/via/fill/stroke/outline/shadow/accent/caret/decoration/placeholder) dùng nhưng KHÔNG có selector compile ⇒ FAIL (bug im lặng: khoá sai tên → JIT không sinh utility).`);
+console.log(`${TAG} rule §1g (V5b HARD · K5b close): cấm arbitrary-hex Tailwind bracket (bg-[#x] · text-[#x] · border-[#x]) + arbitrary color-fn (bg-[rgb(...)] · text-[hsl(...)] · text-[oklch(...)]) + literal #hex trong .tsx/.ts. Allow: src/app/globals.css + src/lib/email.ts (D123).`);
 for (const [f, p] of Object.entries(cssPerFile)) {
   console.log(`${TAG}   ${f.padEnd(50)} same=${p.sameBlock} onlyC=${p.onlyColor} onlyB=${p.onlyBg} prefix=${p.prefix} pfSkip=${p.prefixSkip} nRes=${p.noResolve} cMix=${p.colorMix}`);
 }
@@ -1195,6 +1248,25 @@ ${TAG} Cách sửa: đổi tên class về khoá đúng đã khai trong tailwind
 `);
 }
 
+// §1g FAIL — arbitrary-hex Tailwind bracket + literal hex outside allowlist
+if (v5bViolations.length > 0) {
+  ok = false;
+  console.error(`\n${TAG} FAIL · ${v5bViolations.length} vi phạm §1g (V5b HARD · K5b close · arbitrary-hex/literal-hex outside palette source):`);
+  for (const h of v5bViolations) {
+    console.error(`  ${h.file}:${h.line}  [${h.kind}]  ${h.snippet}`);
+  }
+  console.error(`
+${TAG} CẤM: (a) bg-[#hex] · text-[#hex] · border-[#hex] Tailwind arbitrary hex bracket
+              (b) bg-[rgb(...)] · text-[hsl(...)] · text-[oklch(...)] arbitrary color-fn
+              (c) literal #[0-9a-fA-F]{3,8} trong .tsx/.ts
+${TAG} Allow: src/app/globals.css (palette source) · src/lib/email.ts (D123 palette-mirror).
+${TAG} Cách sửa: đổi sang Tailwind class có key theme (bg-status-good-bg, text-primary, ...)
+              hoặc inline CSS var (var(--data-neg), var(--text-secondary), ...).
+              Nếu thực sự cần hex mới (rare · new palette anchor) → khai vào globals.css :root Tier 1
+              rồi expose Tier 2 alias, KHÔNG dán trực tiếp vào component.
+`);
+}
+
 // §1b unused-entry WARN — hit=0 ⇒ entry không chặn FAIL nào, nên gỡ
 const unusedEntries = allowlist.filter((e) => e.hits === 0);
 if (unusedEntries.length > 0) {
@@ -1205,7 +1277,7 @@ if (unusedEntries.length > 0) {
 }
 
 if (ok) {
-  console.log(`\n${TAG} PASS · 0 utility mất · 0 legacy · 0 selector regression · 0 contrast fail · 0 tier1 violation · 0 allowlist mục nát · 0 css contrast fail · 0 inline-style fail · 0 missing-class-selector`);
+  console.log(`\n${TAG} PASS · 0 utility mất · 0 legacy · 0 selector regression · 0 contrast fail · 0 tier1 violation · 0 allowlist mục nát · 0 css contrast fail · 0 inline-style fail · 0 missing-class-selector · 0 §1g arbitrary-hex/literal-hex violation`);
   process.exit(0);
 }
 process.exit(1);
