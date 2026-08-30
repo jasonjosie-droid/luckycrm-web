@@ -95,7 +95,7 @@ export default async function TotalPayPage({ searchParams }: PgProps) {
       <TrackPageView action="analytics-hub.total-pay.view" />
 
       <section className="rounded-xl border border-decorative bg-surface-panel p-5">
-        <div className="text-xs text-secondary uppercase tracking-wide">{MONEY_LABELS.totalPay.label} · Hero (USD, aggregate)</div>
+        <div className="text-xs text-secondary uppercase tracking-wide">{MONEY_LABELS.totalPay.label} (USD)</div>
         <div className="mt-2 text-3xl font-semibold tabular-nums text-primary">{fmtUsd(w3.totalPayUsd)}</div>
         <div className="mt-1 text-sm text-secondary">Source {w3.source} · Δ vs kỳ trước {w3.delta30dPct == null ? '—' : `${w3.delta30dPct.toFixed(2)}%`}</div>
       </section>

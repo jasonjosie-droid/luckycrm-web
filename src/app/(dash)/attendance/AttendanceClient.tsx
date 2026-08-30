@@ -13,6 +13,10 @@ type Employee = { id: number; name: string };
 
 const STATUS = ['PRESENT', 'LATE', 'ABSENT', 'HALF_DAY', 'LEAVE', 'HOLIDAY'];
 
+const STATUS_LABEL: Record<string, string> = {
+  PRESENT: 'Có mặt', LATE: 'Đi trễ', ABSENT: 'Vắng', HALF_DAY: 'Nửa ngày', LEAVE: 'Nghỉ phép', HOLIDAY: 'Nghỉ lễ',
+};
+
 function statusColor(s: string) {
   if (s === 'PRESENT') return 'var(--badge-good-bg)';
   if (s === 'LATE' || s === 'HALF_DAY') return 'var(--text-primary)';
@@ -120,7 +124,7 @@ export default function AttendanceClient({
         {STATUS.map((s) => (
           <div key={s} className="card px-3 py-3 text-center">
             <div className="text-2xl font-bold font-mono" style={{ color: statusColor(s) }}>{summary[s] || 0}</div>
-            <div className="text-xs muted">{s}</div>
+            <div className="text-xs muted">{STATUS_LABEL[s] ?? s}</div>
           </div>
         ))}
       </div>
@@ -147,7 +151,7 @@ export default function AttendanceClient({
             </select>
             <input className="lp-input" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
             <select className="lp-input" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
-              {STATUS.map((s) => <option key={s} value={s}>{s}</option>)}
+              {STATUS.map((s) => <option key={s} value={s}>{STATUS_LABEL[s] ?? s}</option>)}
             </select>
             <input className="lp-input" type="number" step="0.25" placeholder="Hours" value={form.hoursWorked} onChange={(e) => setForm({ ...form, hoursWorked: e.target.value })} />
             <button className="lp-btn lp-btn-primary" onClick={manual}>Lưu</button>
@@ -167,9 +171,9 @@ export default function AttendanceClient({
                   {isManager ? (
                     <select className="lp-input" style={{ height: 28, padding: '0 6px', fontSize: 12, color: statusColor(r.status), fontWeight: 600 }}
                       value={r.status} onChange={(e) => updateStatus(r, e.target.value)}>
-                      {STATUS.map((s) => <option key={s} value={s}>{s}</option>)}
+                      {STATUS.map((s) => <option key={s} value={s}>{STATUS_LABEL[s] ?? s}</option>)}
                     </select>
-                  ) : <span style={{ color: statusColor(r.status), fontWeight: 600 }}>{r.status}</span>}
+                  ) : <span style={{ color: statusColor(r.status), fontWeight: 600 }}>{STATUS_LABEL[r.status] ?? r.status}</span>}
                 </td>
                 <td className="text-xs font-mono">{fmtTime(r.checkInAt)}</td>
                 <td className="text-xs font-mono">{fmtTime(r.checkOutAt)}</td>
@@ -189,9 +193,9 @@ export default function AttendanceClient({
                 {isManager ? (
                   <select className="lp-input" style={{ height: 28, padding: '0 6px', fontSize: 12, color: statusColor(r.status), fontWeight: 600 }}
                     value={r.status} onChange={(e) => updateStatus(r, e.target.value)}>
-                    {STATUS.map((s) => <option key={s} value={s}>{s}</option>)}
+                    {STATUS.map((s) => <option key={s} value={s}>{STATUS_LABEL[s] ?? s}</option>)}
                   </select>
-                ) : <span style={{ color: statusColor(r.status), fontWeight: 600 }}>{r.status}</span>}
+                ) : <span style={{ color: statusColor(r.status), fontWeight: 600 }}>{STATUS_LABEL[r.status] ?? r.status}</span>}
               </div>
               <div className="lp-mobile-card-row">
                 <span className="lp-mobile-card-label">Employee</span>

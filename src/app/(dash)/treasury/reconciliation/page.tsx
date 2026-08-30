@@ -91,7 +91,7 @@ export default async function ReconciliationPage(
           <div className="flex justify-center mb-3 text-secondary"><Icon name="lock" size={36} /></div>
           <div className="text-lg font-semibold text-status-bad-fg mb-1">403 · Không đủ quyền</div>
           <p className="text-sm text-data-neg">
-            Đối soát ký quỹ chỉ dành cho LEADER trở lên. Cửa NHẬP số dư = FOUNDER+ (D40).
+            Đối soát ký quỹ chỉ dành cho LEADER trở lên. Cửa NHẬP số dư = FOUNDER+.
           </p>
           <div className="mt-6">
             <Link href="/dashboard" className="inline-flex items-center min-h-[44px] px-5 rounded-md border border-status-bad-line bg-white text-data-neg font-semibold hover:bg-status-bad-bg">

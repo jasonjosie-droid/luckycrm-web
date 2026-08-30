@@ -141,10 +141,10 @@ const fmtVnd = (v: number | null | undefined) =>
 // K4b · Tầng khai DẠNG DỮ LIỆU (guard b1 · D115c)
 const TIER_DEFS: TierDef[] = [
   { id: 'tier-0-kpi',       label: 'KPI · Dải chỉ số',        pinned: true },
-  { id: 'tier-1-holdings',  label: 'Quỹ & Người (D69 · D116)', defaultCollapsed: false },
+  { id: 'tier-1-holdings',  label: 'Quỹ & Người', defaultCollapsed: false },
   { id: 'tier-2-flow',      label: 'Dòng tiền quỹ · Góp | Rút', defaultCollapsed: false },
-  { id: 'tier-3-topup',     label: 'Nạp ngân sách (K3a-v2)',   defaultCollapsed: true },
-  { id: 'tier-4-summary',   label: 'Tổng hợp tháng · Rate + Δ (K9a đầy đủ)', defaultCollapsed: true },
+  { id: 'tier-3-topup',     label: 'Nạp ngân sách',            defaultCollapsed: true },
+  { id: 'tier-4-summary',   label: 'Tổng hợp tháng · Rate + Δ', defaultCollapsed: true },
 ];
 
 // D142 · V4 · KPI Tầng 0 khai BẰNG DỮ LIỆU (§0.1e · di dời được · D133b · Jason
@@ -361,7 +361,7 @@ export default function FundWorkspace({
             <h1 className="th-title">Treasury · <span className="th-title-accent">Tổng Quỹ</span></h1>
             <ExplainButton topic="billing-canon" />
           </div>
-          <div className="th-breadcrumb">Dashboard › Treasury › Fund · 4 tầng dọc · nhập kiểu sổ</div>
+          <div className="th-breadcrumb">Dashboard › Treasury › Fund</div>
         </div>
         <TierToolbar onExpandAll={expandAll} onCollapseAll={collapseAll} />
       </div>
@@ -415,7 +415,7 @@ export default function FundWorkspace({
         <div className="text-xs text-secondary mb-2" style={{ fontStyle: 'italic' }}>
           <b>Kỳ đang xem:</b> {period.from} → {period.to} · áp cho Tầng 2 (dòng chảy),
           Tầng 3 (đợt nạp), Tầng 4 (tháng), <b>và</b> ô "Lãi/Lỗ kỳ" ở Tầng 0. Số
-          luỹ kế phía trên KHÔNG cắt (D126).
+          luỹ kế phía trên KHÔNG cắt.
         </div>
         <DateRangePicker initialFrom={period.from} initialTo={period.to} />
       </section>
@@ -456,7 +456,7 @@ export default function FundWorkspace({
 
         {/* ProfitSplit đứng cạnh HoldingsPanel — cùng tầng "Quỹ & Người" */}
         <div className="th-tier-subblock">
-          <div className="th-tier-subblock-title">Chia lãi tháng × người (D38 · D72)</div>
+          <div className="th-tier-subblock-title">Chia lãi tháng × người</div>
           <ProfitSplitPanel
             initialRows={profitSplits}
             founders={founders}
@@ -475,7 +475,7 @@ export default function FundWorkspace({
             aria-selected={flowTab === 'contrib'}
             className={`th-tab ${flowTab === 'contrib' ? 'active' : ''}`}
             onClick={() => setFlowTab('contrib')}
-            title={`Trong kỳ ${period.from} → ${period.to} (D126)`}
+            title={`Trong kỳ ${period.from} → ${period.to}`}
           >
             Góp quỹ ({contributionsInPeriodView.length}{contributionsInPeriodView.length !== contributions.length ? `/${contributions.length}` : ''})
           </button>
@@ -485,7 +485,7 @@ export default function FundWorkspace({
             aria-selected={flowTab === 'withdraw'}
             className={`th-tab ${flowTab === 'withdraw' ? 'active' : ''}`}
             onClick={() => setFlowTab('withdraw')}
-            title={`Trong kỳ ${period.from} → ${period.to} (D126)`}
+            title={`Trong kỳ ${period.from} → ${period.to}`}
           >
             Rút tiền ({withdrawalsInPeriodView.length}{withdrawalsInPeriodView.length !== withdrawals.length ? `/${withdrawals.length}` : ''})
           </button>
@@ -549,7 +549,7 @@ export default function FundWorkspace({
         <div className="th-ledger-head" style={{ marginTop: 12 }}>
           <div className="th-ledger-summary">
             <span className="th-ledger-summary-count">
-              {topupsInPeriodView.length}{topupsInPeriodView.length !== topups.length ? `/${topups.length}` : ''} đợt nạp trong kỳ · form modal (Topup 8 fields — giữ modal)
+              {topupsInPeriodView.length}{topupsInPeriodView.length !== topups.length ? `/${topups.length}` : ''} đợt nạp trong kỳ
             </span>
           </div>
           <div className="th-ledger-actions">

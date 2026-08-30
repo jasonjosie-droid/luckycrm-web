@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   };
   if (body.confirmed !== true) {
     return NextResponse.json(
-      { ok: false, error: 'not-confirmed', message: 'Cần xác nhận tường minh (D131c): body phải có `confirmed: true`' },
+      { ok: false, error: 'not-confirmed', message: 'Cần xác nhận tường minh: body phải có `confirmed: true`' },
       { status: 400 },
     );
   }

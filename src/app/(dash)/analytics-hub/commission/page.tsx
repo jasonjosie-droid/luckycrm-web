@@ -150,7 +150,7 @@ export default async function CommissionPage({ searchParams }: PgProps) {
       <TrackPageView action="analytics-hub.commission.view" />
 
       <section className="rounded-xl border border-decorative bg-surface-panel p-5">
-        <div className="text-xs text-secondary uppercase tracking-wide">Commission · Hero (USD)</div>
+        <div className="text-xs text-secondary uppercase tracking-wide">Commission (USD)</div>
         <div className="mt-2 text-3xl font-semibold tabular-nums text-primary">{fmtUsd(w6.commissionUsd)}</div>
         <div className="mt-1 text-sm text-secondary">
           {/* L-2c · w6.roi1Avg + w6.delta30dPct nullable at payload boundary; this

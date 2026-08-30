@@ -17,7 +17,7 @@ export default async function ApiKeysPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold mb-1">API Keys</h1>
-      <p className="muted text-sm mb-6">Cấp token cho integration ngoài truy cập <code>/api/v1/*</code>. Gồm 8 scope: <code>accounts:read</code>, <code>accounts:write</code>, <code>campaigns:read</code>, <code>alerts:read</code>, <code>alerts:write</code>, <code>notifications:read</code>, <code>webhooks:manage</code>, <code>*</code>.</p>
+      <p className="muted text-sm mb-6 max-w-[65ch]">Cấp token cho tích hợp bên ngoài truy cập public API.</p>
       <ApiKeysClient initial={keys} />
     </div>
   );

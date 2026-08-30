@@ -15,8 +15,8 @@ export default async function DepartmentsPage() {
   });
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Departments / Bộ phận</h1>
-      <p className="muted text-sm mb-6">Nhóm nhân viên cùng vai trò để set quyền chung. Mỗi employee có thể thuộc 1 dept; nếu có, role mặc định lấy từ dept.</p>
+      <h1 className="text-2xl font-bold mb-1">Departments</h1>
+      <p className="muted text-sm mb-6">Nhóm nhân viên cùng vai trò để cấp quyền chung.</p>
       <DepartmentsClient initial={departments} canWrite={await hasWsRole(session, 'LEADER')} />
     </div>
   );

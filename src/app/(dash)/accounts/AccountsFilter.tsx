@@ -3,7 +3,7 @@
 type Option = { id: number; name: string; code?: string };
 
 const STATUS = ['', 'OK', 'PAYMENT_DUE_SOON', 'PAYMENT_ISSUE', 'SUSPENDED', 'CANCELLED', 'LIMITED', 'NO_DATA', 'SYNC_ERROR'];
-const STATUS_LABEL: Record<string, string> = {
+export const STATUS_LABEL: Record<string, string> = {
   '': 'All statuses', OK: 'OK', PAYMENT_DUE_SOON: 'Sắp đến hạn', PAYMENT_ISSUE: 'Lỗi thanh toán',
   SUSPENDED: 'Bị khoá', CANCELLED: 'Đã huỷ · chờ hoàn', LIMITED: 'Giới hạn', NO_DATA: 'Chưa sync', SYNC_ERROR: 'Sync lỗi',
 };
@@ -14,7 +14,7 @@ export default function AccountsFilter({ employees, countries, accountTypes, sp 
 }) {
   return (
     <form method="GET" className="card p-3 flex gap-2 flex-wrap items-center">
-      <input name="q" defaultValue={sp.q || ''} placeholder="Search CID hoặc tên account…" className="lp-input flex-1" style={{ minWidth: 240 }} />
+      <input name="q" defaultValue={sp.q || ''} placeholder="Tìm CID hoặc tên tài khoản…" className="lp-input flex-1" style={{ minWidth: 240 }} />
       <select name="status" defaultValue={sp.status || ''} className="lp-input" style={{ width: 160 }}>
         {STATUS.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
       </select>
@@ -36,7 +36,7 @@ export default function AccountsFilter({ employees, countries, accountTypes, sp 
       {/* K5b · V0 · D127a·c · Filter Loại TK. 'null' = chưa phân loại (tường minh).
           Danh sách MỞ đọc từ Taxonomy(ACCOUNT_TYPE) — CẤM hằng (D90 · guard K7a-v2). */}
       <select name="at" defaultValue={sp.at || ''} className="lp-input" style={{ width: 160 }} title="Loại TK — Invoice · Ngưỡng · … (Taxonomy MỞ · D90)">
-        <option value="">All loại TK</option>
+        <option value="">All account types</option>
         <option value="null">(Chưa phân loại)</option>
         {accountTypes.map((t) => <option key={t} value={t}>{t}</option>)}
       </select>

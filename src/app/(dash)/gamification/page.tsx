@@ -25,7 +25,7 @@ export default async function GamificationPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold mb-1">Gamification</h1>
-      <p className="muted text-sm mb-6">XP, level, badge — tự compute từ tasks / goals / attendance + manual award + badge auto-rule.</p>
+      <p className="muted text-sm mb-6">Bảng xếp hạng XP và huy hiệu của nhân sự.</p>
       <GamificationClient
         board={board}
         badges={badges}

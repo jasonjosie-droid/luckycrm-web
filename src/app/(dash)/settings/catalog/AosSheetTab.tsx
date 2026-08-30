@@ -160,7 +160,7 @@ export default function AosSheetTab({
       <div>
         <h2 className="text-lg font-semibold">AOS Sheet · Bản COPY của nhóm {workspaceName ? `"${workspaceName}"` : ''}</h2>
         <p className="text-sm text-secondary mt-1">
-          LKCRM ghi số vào một <b>bản COPY</b> của Google Sheet mẫu để đối chiếu độ chính xác (D131). Sheet AOS thật vẫn do ProjectOS ghi — LKCRM tuyệt đối không đụng.
+          LKCRM ghi số vào một <b>bản COPY</b> của Google Sheet mẫu để đối chiếu độ chính xác. Sheet AOS thật vẫn do ProjectOS ghi — LKCRM tuyệt đối không đụng.
         </p>
       </div>
 
@@ -336,7 +336,7 @@ export default function AosSheetTab({
             </button>
             {!canConfirm && preview.projectOsSignal.hasSignal && (
               <div className="mt-2 text-xs text-data-neg">
-                Có dấu hiệu ProjectOS ⇒ mặc định KHÔNG cho bật (D131c) — nếu vẫn chắc chắn, hỏi Master.
+                Có dấu hiệu ProjectOS ⇒ mặc định KHÔNG cho bật — nếu vẫn chắc chắn, hỏi Master.
               </div>
             )}
           </div>

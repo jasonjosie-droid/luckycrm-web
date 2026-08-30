@@ -250,7 +250,7 @@ export default function WorkspacesClient({
         <div className="card overflow-hidden mb-4">
           <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)' }}>My workspaces ({memberships.length})</div>
           <table className="lp-table">
-            <thead><tr><th></th><th>Name</th><th>Role</th><th>Actions</th></tr></thead>
+            <thead><tr><th></th><th>Tên</th><th>Vai trò</th><th>Hành động</th></tr></thead>
             <tbody>
               {memberships.map((m) => (
                 <tr key={m.workspace.id} onClick={() => setSelected(m.workspace.id)} style={{ cursor: 'pointer', background: selected === m.workspace.id ? 'var(--surface)' : undefined }}>
@@ -282,7 +282,7 @@ export default function WorkspacesClient({
               <Icon name="verified_user" size={14} /> All workspaces (SYSTEM view) — {allWorkspaces.length}
             </div>
             <table className="lp-table">
-              <thead><tr><th>Name</th><th>Slug</th><th>Members</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Tên</th><th>Slug</th><th>Thành viên</th><th>Trạng thái</th><th>Tạo lúc</th><th>Hành động</th></tr></thead>
               <tbody>
                 {allWorkspaces.map((ws) => {
                   const isMember = memberships.some((m) => m.workspace.id === ws.id);
@@ -318,7 +318,7 @@ export default function WorkspacesClient({
               Members ({members.length}) {canManage && <span className="text-xs muted font-normal">— bạn quản lý được workspace này</span>}
             </div>
             <table className="lp-table">
-              <thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Chức vụ</th><th>View team</th><th>Status</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Email</th><th>Tên</th><th>Vai trò</th><th>Chức vụ</th><th>Xem đội</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
               <tbody>
                 {members.map((m) => {
                   const isFounderOrLeader = m.role === 'FOUNDER' || m.role === 'LEADER';

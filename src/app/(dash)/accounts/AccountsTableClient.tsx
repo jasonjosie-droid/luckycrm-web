@@ -397,7 +397,7 @@ export default function AccountsTableClient({
                   {a.accountType ? (
                     a.accountType
                   ) : (
-                    <span title={`Chưa gán · CID này sẽ KHÔNG có ${MONEY_LABELS.adsCost.label} VNĐ (D127b)`} style={{ color: 'var(--data-neg)', fontStyle: 'italic' }}>chưa gán</span>
+                    <span title={`Chưa gán · CID này sẽ KHÔNG có ${MONEY_LABELS.adsCost.label} VNĐ`} style={{ color: 'var(--data-neg)', fontStyle: 'italic' }}>chưa gán</span>
                   )}
                 </td>
                 {/* §ACCTYPE-2AXIS · V5 · Cell Trách nhiệm. Cùng luật với Loại TK — nhãn

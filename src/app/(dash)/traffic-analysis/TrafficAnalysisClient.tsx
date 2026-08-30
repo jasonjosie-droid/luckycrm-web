@@ -313,7 +313,7 @@ export default function TrafficAnalysisClient() {
     <div style={{ padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
         <h1 className="text-2xl font-bold inline-flex items-center gap-2" style={{ margin: 0 }}><Icon name="trending_up" size={20} /> Traffic Analysis</h1>
-        <span className="muted text-sm">SimilarWeb + trend detection · Port LuckyAds researchModule</span>
+        <span className="muted text-sm">Phân tích traffic domain và phát hiện xu hướng.</span>
       </div>
 
       <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
@@ -382,7 +382,7 @@ export default function TrafficAnalysisClient() {
           )}
 
           <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-            <span style={muted}>{selected.size} / {filtered.length} selected · {items.length} total</span>
+            <span style={muted}>Đã chọn {selected.size}/{filtered.length} · Tổng {items.length}</span>
             <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} style={inp}>
               <option value="all">Tất cả trạng thái</option>
               <option value="pending">Pending (chưa enrich)</option>
@@ -397,7 +397,7 @@ export default function TrafficAnalysisClient() {
             <Link href={bulkCampaignHref} style={{ ...(selected.size ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="rocket_launch" size={13} /> Bulk Campaign</Link>
             <Link href={createProjectHref} style={{ ...(selected.size ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="add_circle" size={13} /> Tạo dự án</Link>
             <button type="button" onClick={exportCsv} disabled={!items.length} style={btnSm}>CSV</button>
-            <button type="button" onClick={exportGoogleSheet} disabled={!items.length} style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="description" size={12} /> XLSX (F→Q)</button>
+            <button type="button" onClick={exportGoogleSheet} disabled={!items.length} title="Xuất Excel định dạng cột F→Q cho Google Sheet" style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="description" size={12} /> XLSX cho Google Sheet</button>
             <button type="button" onClick={removeSelected} disabled={!selected.size} style={btnDanger}>Xóa đã chọn</button>
           </div>
 

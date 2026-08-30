@@ -158,7 +158,7 @@ export default function ExpenseLedger({ rows, categories, founders, canAdd, canD
     }
     // D30b: Lương KHÔNG được loại trừ (server cũng chặn — client đỡ ma sát).
     if (excludeFromFund && isSalary) {
-      setError('Lương KHÔNG được loại trừ khỏi quỹ (D30b)');
+      setError('Lương KHÔNG được loại trừ khỏi quỹ');
       return;
     }
     // paidBy text mềm: nếu ứng cá nhân, dùng tên founder đã chọn; nếu không, mặc định "Quỹ CK".
@@ -312,7 +312,7 @@ export default function ExpenseLedger({ rows, categories, founders, canAdd, canD
                   />
                 </td>
                 <td>
-                  <label className="th-ledger-tick-inline" title="Tick = khoản này do cá nhân bỏ tiền ra ⇒ Quỹ Giữ của họ tăng thêm (D117)">
+                  <label className="th-ledger-tick-inline" title="Tick = khoản này do cá nhân bỏ tiền ra ⇒ Quỹ Giữ của họ tăng thêm">
                     <input
                       type="checkbox"
                       className="lp-checkbox"

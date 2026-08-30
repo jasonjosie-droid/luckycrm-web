@@ -17,7 +17,7 @@ export default async function SecurityPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold mb-1">Bảo mật tài khoản</h1>
-      <p className="muted text-sm mb-6">Quản lý xác thực 2 lớp (TOTP) và xem login history của tài khoản <code>{session.email}</code>.</p>
+      <p className="muted text-sm mb-6">Quản lý xác thực 2 lớp và xem lịch sử đăng nhập.</p>
       <SecurityClient
         totpEnabled={user.totpEnabled}
         totpEnabledAt={user.totpEnabledAt?.toISOString() || null}

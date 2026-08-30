@@ -570,7 +570,7 @@ export default function BulkGenerator() {
     <div style={pageWrap}>
       <div style={topRow}>
         <h1 className="text-2xl font-bold inline-flex items-center gap-2" style={{ margin: 0 }}><Icon name="layers" size={22} /> Bulk Campaign Generator</h1>
-        <span className="muted text-sm">Port từ LuckyAds — 5 template × 29 currency × AI · Yêu cầu Gemini/OpenAI key (Settings → AI Keys)</span>
+        <span className="muted text-sm">Sinh chiến dịch hàng loạt bằng template và AI.</span>
       </div>
 
       <div style={panel}>

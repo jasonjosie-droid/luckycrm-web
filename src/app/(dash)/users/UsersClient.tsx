@@ -45,9 +45,9 @@ export default function UsersClient({ initial, employees, sessionRole, sessionUs
           Đường mới: /workspaces gửi mail mời, người nhận tự đặt mật khẩu. */}
       <div className="card p-5 mb-6" style={{ borderLeft: '3px solid var(--badge-good-bg)' }}>
         <div className="font-semibold mb-1">Cần thêm người mới? → dùng cửa mời</div>
-        <div className="text-sm muted mb-3">Vào <Link href="/workspaces" className="hover:underline" style={{ color: 'var(--text-primary)', fontWeight: 500 }}>/workspaces</Link> → tạo <strong>invite link</strong> có gắn email. Người được mời tự đặt mật khẩu qua email — bạn không đặt mật khẩu hộ họ nữa (D122c).</div>
-        <Link href="/workspaces" className="lp-btn lp-btn-primary inline-block text-sm">→ Đi đến /workspaces</Link>
-        {employees.length > 0 && <div className="text-xs muted mt-3">Có <strong>{employees.length}</strong> hồ sơ nhân sự HR-only ở <Link href="/employees" className="hover:underline">/employees</Link>. Muốn nhân sự đó có tài khoản đăng nhập? Mời họ qua /workspaces với đúng email.</div>}
+        <div className="text-sm muted mb-3">Vào <Link href="/workspaces" className="hover:underline" style={{ color: 'var(--text-primary)', fontWeight: 500 }}>Workspaces</Link> → tạo lời mời có gắn email. Người được mời tự đặt mật khẩu qua email.</div>
+        <Link href="/workspaces" className="lp-btn lp-btn-primary inline-block text-sm">Tạo lời mời</Link>
+        {employees.length > 0 && <div className="text-xs muted mt-3">Có <strong>{employees.length}</strong> hồ sơ nhân sự ở <Link href="/employees" className="hover:underline">Employees</Link>. Muốn nhân sự đó có tài khoản đăng nhập, mời họ qua Workspaces với đúng email.</div>}
       </div>
 
       <UsersTable
@@ -81,7 +81,7 @@ function UsersTable({
     {
       key: 'email',
       header: 'Email',
-      className: 'font-mono text-xs',
+      className: 'text-xs',
       render: (u) => u.email,
     },
     {
@@ -97,7 +97,7 @@ function UsersTable({
     },
     {
       key: 'role',
-      header: 'Role',
+      header: 'Vai trò',
       render: (u) => {
         const isSelf = u.id === sessionUserId;
         const editable = u.role !== 'FOUNDER' || isFounder;
@@ -118,7 +118,7 @@ function UsersTable({
     },
     {
       key: 'employee',
-      header: 'Employee',
+      header: 'Nhân sự',
       render: (u) => {
         const editable = u.role !== 'FOUNDER' || isFounder;
         return (
@@ -139,7 +139,7 @@ function UsersTable({
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'Trạng thái',
       render: (u) => (
         <span
           className="text-xs font-semibold"
@@ -151,13 +151,13 @@ function UsersTable({
     },
     {
       key: 'lastLogin',
-      header: 'Last login',
+      header: 'Lần đăng nhập cuối',
       className: 'text-xs muted',
       render: (u) => (u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString('vi-VN') : '—'),
     },
     {
       key: 'actions',
-      header: 'Actions',
+      header: 'Hành động',
       render: (u) => {
         const isSelf = u.id === sessionUserId;
         const editable = u.role !== 'FOUNDER' || isFounder;

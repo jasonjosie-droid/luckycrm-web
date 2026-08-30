@@ -44,7 +44,7 @@ export default function GamificationClient({ board, badges, employees, canManage
           <button key={t} className="lp-btn"
             style={{ background: tab === t ? 'var(--ink)' : 'var(--bg)', color: tab === t ? 'var(--bg)' : 'var(--ink)' }}
             onClick={() => setTab(t)}>
-            {t === 'leaderboard' ? 'Leaderboard' : t === 'badges' ? 'Badge catalog' : 'Award / Auto-eval'}
+            {t === 'leaderboard' ? 'Leaderboard' : t === 'badges' ? 'Badge catalog' : 'Trao thưởng'}
           </button>
         ))}
         {canAdmin && tab === 'badges' && (

@@ -73,7 +73,7 @@ export default function ProfileReviewClient({ items, allProfiles }: { items: Ite
   if (items.length === 0) {
     return (
       <div className="card p-8 text-center muted">
-        Không có CID nào cần xác nhận. Tất cả link CID ↔ Profile đang HIGH confidence.
+        Không có CID nào cần xác nhận. Mọi CID đều đã khớp đúng một profile.
       </div>
     );
   }

@@ -8,8 +8,8 @@
 
 Ba con số **độc lập**. Đừng bắc cầu.
 
-- **Total Ads** = **NetCost** trong billing details Google Ads (gồm cả `spend + otherCost + adjustment + fees`). Cột DB: `netCostUsd`. 1 tên, 1 số.
-- **Total Pay** = payment **đã settled** (tiền THẬT đã trả Google, số ròng đã trừ hoàn tiền). Cột DB: `paymentsTotalUsd`.
+- **Total Ads** = **NetCost** trong billing details Google Ads (gồm cả `spend + otherCost + adjustment + fees`). Một tên, một số.
+- **Total Pay** = payment **đã settled** (tiền THẬT đã trả Google, số ròng đã trừ hoàn tiền).
 - **Nạp thẻ VCC** = deposit vào nền tảng VCC, KHÔNG phải Total Ads. Sẽ có ở phần đối soát VCC (chưa ship).
 
 Đọc "Ads" mà đoán "Pay" (hoặc ngược lại) sẽ luôn lệch — Google thu ngưỡng/theo tháng, không thu ngay.
@@ -22,7 +22,7 @@ Ba con số **độc lập**. Đừng bắc cầu.
 Total Bonus = Total Ads − Total Pay
 ```
 
-Đây là phần Google **đã cho phép chi tiêu mà chưa thu tiền** — trong tài liệu vận hành Google gọi là *"promotional credit"* / *"threshold buffer"*. Sau khi Jason làm việc với Google Agency, phần chênh này được xác nhận là **khuyến mãi** cho CK Team, không phải khoản còn phải trả.
+Đây là phần Google **đã cho phép chi tiêu mà chưa thu tiền** — trong tài liệu vận hành Google gọi là *"promotional credit"* / *"threshold buffer"*. Phần chênh này được xác nhận là **khuyến mãi**, không phải khoản còn phải trả.
 
 **Hệ quả kế toán:**
 

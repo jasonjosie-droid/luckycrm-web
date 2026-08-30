@@ -64,7 +64,7 @@ export async function POST(req: Request) {
     select: { role: true },
   });
   if (!membership || !hasAtLeast(membership.role, CONTRIB_MIN)) {
-    return NextResponse.json({ ok: false, error: 'contributor must be FOUNDER+ of this workspace (D114)' }, { status: 400 });
+    return NextResponse.json({ ok: false, error: 'contributor must be FOUNDER+ of this workspace' }, { status: 400 });
   }
 
   const created = await fundRepo.create({

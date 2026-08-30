@@ -83,8 +83,8 @@ export default function ImportClient() {
       </div>
 
       <div className="flex items-center gap-3">
-        <button className="lp-btn lp-btn-primary" onClick={submit} disabled={busy}>{busy ? 'Đang import…' : 'Import → Upsert + Alert engine'}</button>
-        <span className="muted text-xs">CID sẽ xuất hiện trong /accounts. Alert engine tự fire nếu thoả rule.</span>
+        <button className="lp-btn lp-btn-primary" onClick={submit} disabled={busy}>{busy ? 'Đang nhập…' : 'Nhập dữ liệu'}</button>
+        <span className="muted text-xs">CID sẽ xuất hiện trong <a href="/accounts">Accounts</a>; cảnh báo tự bắn nếu vi phạm rule.</span>
       </div>
 
       {result && (

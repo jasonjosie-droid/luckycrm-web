@@ -11,60 +11,60 @@ const GROUPS: Array<{ title: string; cards: Card[] }> = [
   {
     title: 'Tổ chức',
     cards: [
-      { href: '/employees',   icon: 'group',       label: 'Employees',   description: 'Tạo/sửa nhân sự + role + salary' },
-      { href: '/departments', icon: 'business',    label: 'Departments', description: 'Bộ phận + role default' },
-      { href: '/affiliate-offers', icon: 'handshake', label: 'Affiliate Offers', description: 'Vòng đời offer + ref + gán CID + hoa hồng' },
+      { href: '/employees',   icon: 'group',       label: 'Employees',   description: 'Quản lý hồ sơ, vai trò và lương nhân sự.' },
+      { href: '/departments', icon: 'business',    label: 'Departments', description: 'Bộ phận và vai trò mặc định.' },
+      { href: '/affiliate-offers', icon: 'handshake', label: 'Affiliate Offers', description: 'Trục dự án của toàn bộ offer.' },
     ],
   },
   {
     title: 'Quyền & user',
     cards: [
-      { href: '/users',       icon: 'admin_panel_settings', label: 'User accounts', description: 'Tài khoản đăng nhập + role', minRole: 'FOUNDER' },
+      { href: '/users',       icon: 'admin_panel_settings', label: 'User accounts', description: 'Tài khoản đăng nhập và vai trò.', minRole: 'FOUNDER' },
     ],
   },
   {
     title: 'Workflow',
     cards: [
-      { href: '/attendance',    icon: 'event_available',          label: 'Attendance',  description: 'Check-in/out + monthly grid' },
-      { href: '/payroll',       icon: 'account_balance_wallet',   label: 'Payroll',     description: 'Compute lương + approve + paid' },
-      { href: '/kpi',           icon: 'target',                   label: 'KPI & goals', description: 'Performance + manager target' },
-      { href: '/gamification',  icon: 'emoji_events',             label: 'Gamification', description: 'XP, level, badge leaderboard' },
+      { href: '/attendance',    icon: 'event_available',          label: 'Attendance',  description: 'Chấm công và lịch tháng.' },
+      { href: '/payroll',       icon: 'account_balance_wallet',   label: 'Payroll',     description: 'Tính lương và ghi nhận đã trả.' },
+      { href: '/kpi',           icon: 'target',                   label: 'KPI & goals', description: 'Chỉ tiêu hiệu suất theo quý.' },
+      { href: '/gamification',  icon: 'emoji_events',             label: 'Gamification', description: 'Bảng xếp hạng XP và huy hiệu.' },
     ],
   },
   {
     title: 'Quan sát',
     cards: [
-      { href: '/dashboard',  icon: 'donut_small',            label: 'Dashboard',   description: 'Tổng quan + period comparison' },
-      { href: '/accounts',   icon: 'badge',                  label: 'Accounts',    description: 'CID + filter + bulk + export' },
-      { href: '/alerts',     icon: 'notification_important', label: 'Alerts',      description: 'Engine 9 rule + Ack/Resolve' },
+      { href: '/dashboard',  icon: 'donut_small',            label: 'Dashboard',   description: 'Tổng quan và so sánh theo kỳ.' },
+      { href: '/accounts',   icon: 'badge',                  label: 'Accounts',    description: 'Quản lý CID và xuất báo cáo.' },
+      { href: '/alerts',     icon: 'notification_important', label: 'Alerts',      description: 'Cảnh báo cần xử lý.' },
     ],
   },
   {
     title: 'Tích hợp & dữ liệu',
     cards: [
-      { href: '/telegram',        icon: 'send',        label: 'Telegram',    description: 'Bot config + test', minRole: 'FOUNDER' },
-      { href: '/import',          icon: 'file_upload', label: 'Import JSON',  description: 'Manual import envelope' },
-      { href: '/extension-guide', icon: 'extension',   label: 'Extension',    description: 'Hướng dẫn cài Lucky Player' },
+      { href: '/telegram',        icon: 'send',        label: 'Telegram',    description: 'Cấu hình bot Telegram.', minRole: 'FOUNDER' },
+      { href: '/import',          icon: 'file_upload', label: 'Import JSON',  description: 'Dán dữ liệu để nhập thủ công.' },
+      { href: '/extension-guide', icon: 'extension',   label: 'Extension',    description: 'Hướng dẫn cài Lucky Player.' },
     ],
   },
   {
     title: 'Audit & vận hành',
     cards: [
-      { href: '/audit-log',  icon: 'description', label: 'Audit log',   description: 'Tracking mọi hành động', systemOnly: true },
-      { href: '/api/health', icon: 'favorite',    label: 'Healthcheck', description: 'DB + provider status (JSON)' },
+      { href: '/audit-log',  icon: 'description', label: 'Audit log',   description: 'Nhật ký mọi hành động.', systemOnly: true },
+      { href: '/api/health', icon: 'favorite',    label: 'Healthcheck', description: 'Trạng thái database và các dịch vụ.' },
     ],
   },
   {
     title: 'Tài nguyên chung',
     cards: [
-      { href: '/settings/mail-resources', icon: 'mail', label: 'Mail Resources', description: 'Gmail + 2FA + label RBAC. Mọi role import được — view cascade upward theo dept.' },
-      { href: '/settings/catalog', icon: 'layers', label: 'Catalog · Danh mục', description: 'Danh sách lựa chọn dùng chung: Database (16 mục) · Đơn vị tiền · Chức vụ · Khoản chi', minRole: 'FOUNDER' },
+      { href: '/settings/mail-resources', icon: 'mail', label: 'Mail Resources', description: 'Kho email dùng chung có xác thực 2 lớp.' },
+      { href: '/settings/catalog', icon: 'layers', label: 'Catalog · Danh mục', description: 'Danh mục lựa chọn dùng chung của toàn hệ.', minRole: 'FOUNDER' },
     ],
   },
   {
     title: 'SYSTEM',
     cards: [
-      { href: '/settings/debug-playbook', icon: 'science', label: 'Debug Playbook', description: 'Full-flow fix/upgrade/debug mọi panel — KISS scope narrow', systemOnly: true },
+      { href: '/settings/debug-playbook', icon: 'science', label: 'Debug Playbook', description: 'Playbook debug và nâng cấp từng panel.', systemOnly: true },
     ],
   },
 ];
@@ -79,7 +79,7 @@ export default async function SettingsPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold mb-1">Settings</h1>
-      <p className="muted text-sm mb-6">Trung tâm cấu hình Lucky CRM. Hiện {visibleGroups.reduce((s, g) => s + g.cards.length, 0)} mục cho role <strong>{role}</strong>.</p>
+      <p className="muted text-sm mb-6">Trung tâm cấu hình Lucky CRM.</p>
 
       {visibleGroups.map((g) => (
         <section key={g.title} className="mb-8">

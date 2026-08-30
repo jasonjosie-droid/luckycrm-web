@@ -84,7 +84,7 @@ export default function TopProjectsW11({
       </div>
       {block.rows.length === 0 ? (
         <div className="p-6 text-center text-sm text-secondary italic border-t border-subtle">
-          Chưa có dữ liệu offer trong kỳ. Rollup cron cần chạy tối thiểu 1 chu kỳ.
+          Chưa có dữ liệu offer trong kỳ này.
         </div>
       ) : (
         <div className="overflow-x-auto hidden md:block">

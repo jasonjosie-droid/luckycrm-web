@@ -21,13 +21,13 @@ export default function FourTile({ cashPnlUsd, accrualPnlUsd, advantage, matrix 
         label="Cash P&L"
         value={fmtUsd(cashPnlUsd)}
         tone={cashPnlUsd >= 0 ? 'good' : 'bad'}
-        hint="commission − totalPay − taxFee − opCost"
+        hint={`${MONEY_LABELS.hoaHong.label} − ${MONEY_LABELS.totalPay.label} − thuế/phí − chi vận hành`}
       />
       <Tile
         label="Accrual P&L"
         value={fmtUsd(accrualPnlUsd)}
         tone={accrualPnlUsd >= 0 ? 'good' : 'bad'}
-        hint="commission − totalAds − taxFee − opCost"
+        hint={`${MONEY_LABELS.hoaHong.label} − ${MONEY_LABELS.totalAds.label} − thuế/phí − chi vận hành`}
       />
       <AdvantageTile advantage={advantage} />
       <MatrixTile matrix={matrix} />
@@ -70,7 +70,7 @@ function AdvantageTile({ advantage }: { advantage: ThresholdAdvantageResult }) {
       <div className={`mt-2 text-2xl font-semibold tabular-nums ${positive ? 'text-status-warn-line' : 'text-secondary'}`}>
         {fmtUsd(advantage.advantageUsd)}
       </div>
-      <div className="mt-1 text-[11px] text-secondary">totalAds − totalPay</div>
+      <div className="mt-1 text-[11px] text-secondary">{MONEY_LABELS.totalAds.label} − {MONEY_LABELS.totalPay.label}</div>
     </div>
   );
 }

@@ -152,7 +152,7 @@ export default function ContributionLedger({ rows, founders, canAdd, canDelete, 
 
       {noFounders && canAdd && (
         <div className="th-ledger-warn">
-          <b>CẢNH BÁO:</b> Workspace này chưa có FOUNDER — tạo tài khoản ở /users rồi gán vai FOUNDER ở /workspaces (D114d).
+          <b>CẢNH BÁO:</b> Workspace này chưa có FOUNDER — tạo tài khoản ở /users rồi gán vai FOUNDER ở /workspaces.
         </div>
       )}
 

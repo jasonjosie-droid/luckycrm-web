@@ -8,9 +8,9 @@ import { Icon } from '@/components/shell/icons';
 import { MONEY_LABELS } from '@/lib/field-registry';
 
 const SOURCE_LABEL: Record<string, string> = {
-  PO_CARDS: 'via PO cards',
-  INVOICE: 'via Invoice',
-  MIXED: 'mixed source',
+  PO_CARDS: 'từ PO cards',
+  INVOICE: 'từ hoá đơn',
+  MIXED: 'hỗn hợp',
 };
 
 export default function SubTileW3({

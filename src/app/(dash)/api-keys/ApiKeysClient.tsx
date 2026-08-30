@@ -106,7 +106,7 @@ export default function ApiKeysClient({ initial }: { initial: KeyRow[] }) {
         <h3 className="font-semibold mb-2">Cách dùng</h3>
         <pre className="card-soft p-3 font-mono text-xs" style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{`curl -H "Authorization: Bearer lp_live_YOUR_KEY" \\
   ${typeof window !== 'undefined' ? window.location.origin : 'https://crm.example.com'}/api/v1/accounts?limit=10`}</pre>
-        <div className="mt-3 text-xs muted">Public API: <code>/api/v1/health</code> · <code>/api/v1/accounts</code> · <code>/api/v1/accounts/[cid]</code> · <code>/api/v1/campaigns</code> · <code>/api/v1/alerts</code> (GET + POST)</div>
+        <div className="mt-3 text-xs muted">Public API: <code>/api/v1/health</code> · <code>/api/v1/accounts</code> · <code>/api/v1/accounts/:cid</code> · <code>/api/v1/campaigns</code> · <code>/api/v1/alerts</code> (GET + POST)</div>
       </div>
     </>
   );

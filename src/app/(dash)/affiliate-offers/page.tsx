@@ -75,7 +75,7 @@ export default async function ProjectsPage({ searchParams }: PgProps) {
         <div>
           <h1 className="text-2xl font-semibold text-primary">Affiliate Offers</h1>
           <p className="text-xs text-secondary mt-1">
-            Trục dự án — vòng đời AffiliateOffer, ref con, gán CID, hoa hồng.
+            Trục dự án
           </p>
         </div>
         <Link

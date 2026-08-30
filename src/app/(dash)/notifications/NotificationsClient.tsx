@@ -87,7 +87,7 @@ export default function NotificationsClient({ initial, email, emailNotifications
 
       <div className="card p-4 mb-4 flex items-center gap-3 flex-wrap text-sm">
         <input type="checkbox" className="lp-checkbox" checked={optIn} onChange={toggleEmailOptIn} disabled={busy} id="emailOptIn" />
-        <label htmlFor="emailOptIn">Nhận email notification cho alert ACTION/URGENT</label>
+        <label htmlFor="emailOptIn">Nhận email cho cảnh báo cần xử lý và khẩn cấp</label>
         <span className="muted text-xs">→ {email || '(chưa có email)'}</span>
       </div>
 

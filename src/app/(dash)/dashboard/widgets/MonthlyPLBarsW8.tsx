@@ -36,7 +36,7 @@ export default function MonthlyPLBarsW8({ rows }: { rows: MonthlyPLRow[] }) {
       </header>
       {rows.length === 0 ? (
         <div className="h-[220px] flex items-center justify-center text-sm text-secondary">
-          Chưa có dữ liệu tháng — rollup cron cần chạy tối thiểu 1 chu kỳ.
+          Chưa có dữ liệu tháng.
         </div>
       ) : (
         <>

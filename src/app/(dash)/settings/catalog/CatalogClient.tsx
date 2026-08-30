@@ -57,7 +57,7 @@ export default function CatalogClient({
       <div className="mb-4">
         <h1 className="text-2xl font-bold">Danh mục · Catalog</h1>
         <p className="text-sm text-secondary mt-1">
-          Tất cả danh sách lựa chọn ở một nơi. Thêm giá trị mới = nhập một dòng, không sửa code.
+          Tất cả danh mục lựa chọn dùng chung ở một chỗ.
         </p>
       </div>
 
@@ -98,7 +98,7 @@ export default function CatalogClient({
             title="Chức vụ · Job Titles"
             subtitle={
               <>
-                Áp cho <b>mọi bậc</b>, danh sách <b>MỞ</b>, không bắt buộc (D95). Chức vụ <b>KHÔNG</b> quyết định quyền — chỉ mô tả *làm nghề gì*.
+                Áp cho <b>mọi bậc</b>, danh sách <b>MỞ</b>, không bắt buộc. Chức vụ <b>KHÔNG</b> quyết định quyền — chỉ mô tả *làm nghề gì*.
               </>
             }
             allowGlobalDefault={true}

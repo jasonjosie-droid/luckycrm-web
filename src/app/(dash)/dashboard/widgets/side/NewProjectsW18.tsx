@@ -32,7 +32,7 @@ export default function NewProjectsW18({ projects }: { projects: NewProjectRow[]
       </header>
       <ul className="flex-1 overflow-y-auto max-h-[460px] list-none">
         {projects.length === 0 ? (
-          <li className="px-4 py-8 text-center text-sm text-secondary italic">Crawler chưa phát hiện project mới trong 24h qua</li>
+          <li className="px-4 py-8 text-center text-sm text-secondary italic">Chưa có offer mới trong 24h qua.</li>
         ) : (
           projects.map((p) => {
             /* L2 fix: fallback source unknown → utility Tier 2. */

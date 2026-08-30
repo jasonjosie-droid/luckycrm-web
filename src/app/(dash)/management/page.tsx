@@ -57,7 +57,7 @@ export default async function ManagementPage({
       <header style={{ marginBottom: '20px' }}>
         <h1 style={{ fontSize: '20px', marginBottom: '4px' }}>Nhật ký hoạt động</h1>
         <p style={{ color: 'var(--gag-muted)', margin: 0 }}>
-          Bảng sự kiện làm việc của đội — realtime, giữ 90 ngày (D307).
+          Bảng sự kiện làm việc của đội — thời gian thực, giữ 90 ngày.
         </p>
       </header>
       <section aria-label="Activity table" style={{ marginBottom: '32px' }}>

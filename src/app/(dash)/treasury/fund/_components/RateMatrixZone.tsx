@@ -58,7 +58,7 @@ function RateMatrixByAccountType({ accountType, rows }: { accountType: string; r
                 </th>
               ))}
               {activeCurrencies.map((cur) => (
-                <th key={`chenh-${cur}`} style={{ textAlign: 'right', minWidth: 140 }} title="Chênh lệch rút gọn: rate của chính tháng vs rate SUY RA (K3a-v2). K9a làm đầy đủ 8 số hạng.">
+                <th key={`chenh-${cur}`} style={{ textAlign: 'right', minWidth: 140 }} title="Chênh lệch rút gọn: rate của chính tháng vs rate suy ra.">
                   Δ ₫/{cur}
                 </th>
               ))}

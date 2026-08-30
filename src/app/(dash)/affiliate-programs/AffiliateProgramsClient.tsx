@@ -42,7 +42,7 @@ type CrawlJob = {
 };
 
 const PLATFORMS: Array<{ key: Platform; label: string; hint: string; supportsSources: boolean }> = [
-  { key: 'rewardful', label: 'REWARDFUL', hint: 'Incremental discovery từ seed + CT logs', supportsSources: true },
+  { key: 'rewardful', label: 'REWARDFUL', hint: 'Bổ sung dần từ danh sách hạt giống và chương trình đã bắt được trước đó.', supportsSources: true },
   { key: 'goaffpro', label: 'GOAFFPRO', hint: 'Public program list crawl', supportsSources: false },
   { key: 'uppromote', label: 'UPPROMOTE', hint: 'Marketplace crawl (cần Bearer token · Settings → Crawler tokens)', supportsSources: false },
 ];
@@ -357,7 +357,7 @@ export default function AffiliateProgramsClient() {
     <div style={{ padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
         <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8 }}><Icon name="handshake" size={22} /> Affiliate Programs</h1>
-        <span style={muted}>Rewardful + GoAffPro + UpPromote discovery · Port LuckyAds affiliateModule</span>
+        <span style={muted}>Tìm chương trình affiliate mới.</span>
       </div>
 
       <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border-decorative)' }}>

@@ -173,7 +173,7 @@ export default function TreasuryAccountLedger({ rows, canWrite, onChange }: Prop
         )}
         {!canWrite && (
           <span className="text-xs muted" title="D40 · FOUNDER+ mới thêm được nơi giữ">
-            Chỉ FOUNDER+ (D40)
+            Chỉ FOUNDER+
           </span>
         )}
       </div>

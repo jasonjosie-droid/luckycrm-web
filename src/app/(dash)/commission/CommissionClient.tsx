@@ -523,7 +523,7 @@ export default function CommissionClient({
             title="PENDING mà không có ngày dự kiến ⇒ alert 3-ngày không có căn cứ để bắn. Điền ngày dự kiến ở form nhập tay hoặc mở nhanh dòng để bổ sung."
           >
             <Icon name="warning" size={12} /> <b>{pendingMissingExpectedCount.toLocaleString()}</b> entry PENDING thiếu ngày dự kiến —
-            alert nhắc quá hạn 3 ngày sẽ không bắn cho các dòng này (K4a-REMIND · GATE §14 G5)
+            alert nhắc quá hạn 3 ngày sẽ không bắn cho các dòng này
           </div>
         )}
 
@@ -618,8 +618,8 @@ export default function CommissionClient({
                 <th className="text-right">Amount</th>
                 <th>Đơn vị</th>
                 {/* K3b V4 · 2 trạng thái tách bạch: đã bán ↔ chưa bán. CẤM gộp thành 1 số. */}
-                <th title="Ngày bán USD/USDT/… ra VNĐ. NULL = float chưa bán (D32)">Ngày bán</th>
-                <th className="text-right" title="Nhãn hệ 'giá bán' (D30a). VNĐ = amount × rate của DÒNG (E9). NULL = float">
+                <th title="Ngày bán USD/USDT/… ra VNĐ. NULL = chưa bán.">Ngày bán</th>
+                <th className="text-right" title="VNĐ = amount × rate của dòng. NULL = chưa bán.">
                   VNĐ đã bán
                 </th>
                 <th>CID</th>
@@ -643,7 +643,7 @@ export default function CommissionClient({
                             type="button"
                             className="lp-btn lp-btn-xs"
                             onClick={() => openEdit(r)}
-                            title="Đã bán = khoá (D91). Bấm để mở cửa SỬA riêng — 2 bước, retype tỷ giá, có audit."
+                            title="Đã bán = khoá. Bấm để mở cửa SỬA riêng — 2 bước, retype tỷ giá, có audit."
                           >
                             Sửa
                           </button>
@@ -704,7 +704,7 @@ export default function CommissionClient({
                     </td>
                     <td className="font-mono text-right">
                       {sold && vndSold != null ? (
-                        <span title={`giá bán (D30a) · rate ${(r.saleRateVnd as number).toLocaleString()} ₫/${r.currencyCode ?? r.currency}`}>
+                        <span title={`giá bán · rate ${(r.saleRateVnd as number).toLocaleString()} ₫/${r.currencyCode ?? r.currency}`}>
                           {Math.round(vndSold).toLocaleString()}
                         </span>
                       ) : (
@@ -758,7 +758,7 @@ export default function CommissionClient({
                     <span className="lp-mobile-card-value font-mono text-xs">
                       {sold ? (
                         <>
-                          {(r.soldAt as string).slice(0, 10)} · <span title={`giá bán (D30a) · rate ${(r.saleRateVnd as number).toLocaleString()} ₫/${r.currencyCode ?? r.currency}`}>
+                          {(r.soldAt as string).slice(0, 10)} · <span title={`giá bán · rate ${(r.saleRateVnd as number).toLocaleString()} ₫/${r.currencyCode ?? r.currency}`}>
                             {vndSold != null ? Math.round(vndSold).toLocaleString() : '—'} ₫
                           </span>
                         </>
@@ -784,7 +784,7 @@ export default function CommissionClient({
                           type="button"
                           className="lp-btn lp-btn-xs"
                           onClick={() => openEdit(r)}
-                          title="Đã bán = khoá (D91). Bấm để mở cửa SỬA riêng — 2 bước, retype tỷ giá, có audit."
+                          title="Đã bán = khoá. Bấm để mở cửa SỬA riêng — 2 bước, retype tỷ giá, có audit."
                         >
                           Sửa
                         </button>
@@ -835,7 +835,7 @@ export default function CommissionClient({
               <h3 className="text-lg font-semibold">Sửa tỷ giá bán · {editRow.offerName}</h3>
             </div>
             <div className="text-xs muted mb-4">
-              <b>Đã bán = khoá (D91)</b>. Sửa được, nhưng có dấu vết vĩnh viễn (audit).
+              <b>Đã bán = khoá</b>. Sửa được, nhưng có dấu vết vĩnh viễn (audit).
               Bấm nhầm không được phép dẫn tới sửa số tiền đã chốt.
             </div>
 

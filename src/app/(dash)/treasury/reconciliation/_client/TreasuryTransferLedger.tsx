@@ -168,7 +168,7 @@ export default function TreasuryTransferLedger({ rows, accounts, canWrite, onCha
           </button>
         )}
         {!canWrite && (
-          <span className="text-xs muted" title="D40 · FOUNDER+">Chỉ FOUNDER+ (D40)</span>
+          <span className="text-xs muted" title="Chỉ FOUNDER+">Chỉ FOUNDER+</span>
         )}
       </div>
 

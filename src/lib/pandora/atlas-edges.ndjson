@@ -377,7 +377,6 @@
 {"from":"/settings/catalog","fromType":"page","to":"/api/admin/currencies","toType":"api","kind":"http"}
 {"from":"/settings/catalog","fromType":"page","to":"/api/admin/taxonomy","toType":"api","kind":"http"}
 {"from":"/settings/crawler-tokens","fromType":"page","to":"/api/crawler-tokens","toType":"api","kind":"http"}
-{"from":"/settings/discovery-schedule","fromType":"page","to":"/api/cron/tick","toType":"api","kind":"http"}
 {"from":"/settings/discovery-schedule","fromType":"page","to":"/api/schedule","toType":"api","kind":"http"}
 {"from":"/settings/feature-access","fromType":"page","to":"/api/admin/feature-grants","toType":"api","kind":"http"}
 {"from":"/settings/founder-powers","fromType":"page","to":"/api/admin/founder-powers","toType":"api","kind":"http"}
@@ -498,6 +497,7 @@
 {"from":"/alerts","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"/alerts","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/alerts","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"/alerts","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/ai","fromType":"page","to":"src/components/InsightBadge.tsx","toType":"component","kind":"import"}
 {"from":"/analytics-hub/ai","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/ai","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}

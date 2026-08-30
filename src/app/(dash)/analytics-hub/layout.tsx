@@ -48,7 +48,7 @@ export default async function AnalyticsHubLayout({
         <div>
           <h1 className="text-2xl font-semibold text-primary">Analytics Hub</h1>
           <div className="text-xs text-secondary mt-1">
-            Drill-down 17 widget về data granular per-entry, per-CID, per-refCode, per-category.
+            Soi số theo từng dòng, từng CID, từng ref, từng danh mục.
           </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">

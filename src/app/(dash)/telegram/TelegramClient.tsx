@@ -109,12 +109,11 @@ export default function TelegramClient({ initial, envConfigured }: { initial: Cf
         <ol className="list-decimal pl-5 space-y-1 muted">
           <li>Chat với <code>@BotFather</code> trên Telegram → <code>/newbot</code> → lấy bot token.</li>
           <li>Thêm bot vào group/channel → gửi 1 message bất kỳ.</li>
-          <li>Lấy chat ID: gọi <code>https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code> → tìm <code>chat.id</code>.</li>
+          <li>Lấy chat ID theo hướng dẫn của Telegram cho bot của bạn.</li>
           <li>Quay lại đây → Thêm config → Test.</li>
         </ol>
         <p className="muted mt-3">
-          <b>SECURITY</b>: kênh riêng cho access alert (cảnh báo khi có người mò CID lạ hoặc route ẩn).
-          Dùng một chat riêng chỉ mình bạn — cảnh báo bảo mật sẽ <b>không</b> gửi vào kênh alert chung của team.
+          <b>Kênh bảo mật</b>: dùng chat riêng chỉ mình bạn cho cảnh báo bảo mật — sẽ không gửi vào kênh chung của team.
         </p>
       </div>
     </>

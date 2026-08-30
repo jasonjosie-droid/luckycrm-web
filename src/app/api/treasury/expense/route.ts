@@ -58,13 +58,13 @@ export async function POST(req: Request) {
   const excludeFromFund = Boolean(body.excludeFromFund);
   // D30b · Lương KHÔNG được loại trừ (server chốt — client đỡ ma sát).
   if (excludeFromFund && String(body.category).trim().toLowerCase() === 'lương') {
-    return NextResponse.json({ ok: false, error: 'Lương KHÔNG được loại trừ khỏi quỹ (D30b)' }, { status: 400 });
+    return NextResponse.json({ ok: false, error: 'Lương KHÔNG được loại trừ khỏi quỹ' }, { status: 400 });
   }
   const writeWsId = await writeWorkspaceId(session);
   if (isPersonalAdvance) {
     // D117(a) · tick ⇒ khoản này SUY vào Quỹ Giữ của paidByUserId. Bắt buộc có id.
     if (!Number.isFinite(paidByUserId) || paidByUserId == null) {
-      return NextResponse.json({ ok: false, error: 'paidByUserId required when isPersonalAdvance=true (D117)' }, { status: 400 });
+      return NextResponse.json({ ok: false, error: 'paidByUserId required when isPersonalAdvance=true' }, { status: 400 });
     }
     // D116(b) · ô chọn ai ứng chỉ liệt kê FOUNDER+; server kiểm lại (D99 vế 1 · khuôn fund route).
     if (writeWsId == null) {

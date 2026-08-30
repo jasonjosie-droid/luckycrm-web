@@ -55,7 +55,7 @@ export default function ScheduleForm({ jobs }: { jobs: JobDef[] }) {
   return (
     <div style={{ padding: 24, maxWidth: 1000, margin: '0 auto' }}>
       <h1 className="text-2xl font-bold mb-2 inline-flex items-center gap-1.5"><Icon name="schedule" size={20} /> Job Schedule</h1>
-      <p className="muted text-sm mb-6">SYSTEM + FOUNDER cấu hình cadence per jobKey (crawler hoặc system job). Cron chạy `/api/cron/tick` mỗi 5min sẽ dispatch job theo lịch qua registry (M6 · D13).</p>
+      <p className="muted text-sm mb-6">Đặt tần suất chạy cho từng job.</p>
 
       <table className="lp-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
         <thead>
@@ -141,10 +141,10 @@ export default function ScheduleForm({ jobs }: { jobs: JobDef[] }) {
         </tbody>
       </table>
 
+      {/* M8 · in-process scheduler tick endpoint /api/cron/tick — chạy trong app. */}
       <div style={{ marginTop: 24, padding: 12, background: 'var(--status-warn-bg)', border: '1px solid var(--badge-warn-bg)', fontSize: 13 }}>
-        <b>Lịch chạy tự động</b> — bên trong ứng dụng (M8 · 2026-08-07). Không cần cấu hình gì thêm trên droplet.
-        Chỉ cần bật job ở bảng phía trên là hệ thống tự tick theo <code>SCHEDULER_INTERVAL_MS</code> (mặc định 60s).
-        Muốn tắt toàn bộ scheduler thì đặt biến môi trường <code>SCHEDULER_DISABLED=1</code> rồi restart container.
+        <b>Bật job ở bảng phía trên</b> là hệ thống tự chạy theo lịch đã đặt.
+        Muốn tắt toàn bộ scheduler, đặt biến môi trường <code>SCHEDULER_DISABLED=1</code>.
       </div>
     </div>
   );

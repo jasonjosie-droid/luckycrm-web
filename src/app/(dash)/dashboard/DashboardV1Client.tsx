@@ -133,7 +133,7 @@ export default function DashboardV1Client({
 
         {/* Footer meta · cached-at + cache key debug */}
         <footer className="text-[10px] text-secondary text-right mt-6 opacity-70">
-          Cached {new Date(data.cachedAt).toLocaleTimeString('vi-VN')} · {data.cacheKey}
+          Cập nhật lúc {new Date(data.cachedAt).toLocaleTimeString('vi-VN')}
         </footer>
       </div>
     </>

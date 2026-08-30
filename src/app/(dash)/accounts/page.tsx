@@ -4,7 +4,7 @@ import { requireSession, canWrite, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { visibleAccountsFilter, visibleEmployeesFilter } from '@/lib/access';
 import { withWorkspaceScope, scopeWorkspaceId } from '@/lib/ws-scope';
 import { serialize } from '@/lib/prisma-serialized';
-import AccountsFilter from './AccountsFilter';
+import AccountsFilter, { STATUS_LABEL } from './AccountsFilter';
 import AccountsTableClient from './AccountsTableClient';
 import { MONEY_LABELS } from '@/lib/field-registry';
 
@@ -105,7 +105,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
         {STATUS_OPTIONS.map((s) => (
           <Link key={s} href={`/accounts?status=${s}`} className="card px-3 py-2 text-center hover:opacity-90" style={{ borderColor: sp.status === s ? 'var(--ink)' : undefined }}>
             <div className="text-xl font-bold font-mono" style={{ color: ['SUSPENDED', 'CANCELLED', 'PAYMENT_ISSUE', 'LIMITED', 'PAYMENT_DUE_SOON', 'SYNC_ERROR'].includes(s) ? 'var(--badge-bad-bg)' : (s === 'OK' ? 'var(--badge-good-bg)' : 'var(--text-secondary)') }}>{counts[s] || 0}</div>
-            <div className="text-xs muted">{s.replace(/_/g, ' ')}</div>
+            <div className="text-xs muted">{STATUS_LABEL[s] ?? s.replace(/_/g, ' ')}</div>
           </Link>
         ))}
       </div>
@@ -119,7 +119,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
         <div className="card p-3 mt-3 flex items-center gap-3 flex-wrap" style={{ borderColor: 'var(--status-warn-border)', background: 'var(--status-warn-bg)' }}>
           <div className="flex-1 text-sm">
             <b>{unclassifiedCount} tài khoản chưa gán Loại TK.</b>{' '}
-            <span className="muted">Loại TK (Invoice · Ngưỡng · …) là khoá quy đổi tiền — CID chưa gán sẽ KHÔNG xuất hiện trong {MONEY_LABELS.adsCost.label} VNĐ, chỉ hiện ở phần USD (D127b).</span>
+            <span className="muted">Loại TK (Invoice · Ngưỡng · …) là khoá quy đổi tiền — CID chưa gán sẽ KHÔNG xuất hiện trong {MONEY_LABELS.adsCost.label} VNĐ, chỉ hiện ở phần USD.</span>
           </div>
           <Link href="/accounts?at=null" className="lp-btn" title="Lọc để chỉ hiện CID chưa phân loại">Xem {unclassifiedCount} CID</Link>
         </div>

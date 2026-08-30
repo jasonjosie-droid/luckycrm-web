@@ -176,8 +176,7 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
       </div>
 
       <div className="card-soft p-4 mt-5 text-xs muted">
-        <strong className="ink">Cơ chế bảo vệ:</strong> Sau 5 lần fail login trong 15 phút (theo email) hoặc 15 lần (theo IP) → tài khoản bị lock trong 15 phút.
-        Khi bật 2FA, đăng nhập cần thêm code 6 số từ authenticator app (chuẩn RFC 6238 TOTP, window ±1 step). Secret encrypt AES-256-GCM key derived từ AUTH_SECRET.
+        <strong className="ink">Cơ chế bảo vệ:</strong> Sau 5 lần đăng nhập sai trong 15 phút (theo email) hoặc 15 lần (theo IP) → tài khoản bị khoá trong 15 phút.
       </div>
     </>
   );

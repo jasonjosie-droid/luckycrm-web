@@ -93,7 +93,7 @@ export default async function TotalAdsPage({ searchParams }: PgProps) {
       <TrackPageView action="analytics-hub.total-ads.view" />
 
       <section className="rounded-xl border border-decorative bg-surface-panel p-5">
-        <div className="text-xs text-secondary uppercase tracking-wide">{MONEY_LABELS.totalAds.label} · Hero (USD, aggregate)</div>
+        <div className="text-xs text-secondary uppercase tracking-wide">{MONEY_LABELS.totalAds.label} (USD)</div>
         <div className="mt-2 text-3xl font-semibold tabular-nums text-primary">{fmtUsd(w2.netCostWorkspaceUsd)}</div>
         <div className="mt-1 text-sm text-secondary">Active CID {w2.activeCid} · Δ vs kỳ trước {w2.delta30dPct == null ? '—' : `${w2.delta30dPct.toFixed(2)}%`}</div>
       </section>

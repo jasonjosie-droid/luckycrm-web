@@ -384,7 +384,7 @@ export default function AdsScannerClient() {
     <div style={{ padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
         <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8 }}><Icon name="radar" size={22} /> Ads Scanner</h1>
-        <span style={muted}>Google Ads Transparency scanner · Port LuckyAds trackerModule</span>
+        <span style={muted}>Quét quảng cáo và transparency của Google Ads.</span>
       </div>
 
       <div style={panel}>
@@ -419,7 +419,7 @@ export default function AdsScannerClient() {
               {Object.keys(presets).map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           )}
-          <span style={{ ...muted, alignSelf: 'center' }}>Phase: <strong>{phase}</strong></span>
+          {scanning && <span style={{ ...muted, alignSelf: 'center' }}>Đang chạy…</span>}
         </div>
       </div>
 

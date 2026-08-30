@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { MONEY_LABELS } from '@/lib/field-registry';
 
 type Alert = {
   id: number;
@@ -17,11 +18,19 @@ type Alert = {
 };
 
 const ACTIONS: Array<{ key: string; label: string; show: (s: string) => boolean }> = [
-  { key: 'ACKNOWLEDGED', label: 'Ack',     show: (s) => s === 'OPEN' },
-  { key: 'RESOLVED',     label: 'Resolve', show: (s) => s !== 'RESOLVED' },
-  { key: 'IGNORED',      label: 'Ignore',  show: (s) => s === 'OPEN' || s === 'ACKNOWLEDGED' },
-  { key: 'OPEN',         label: 'Re-open', show: (s) => s !== 'OPEN' },
+  { key: 'ACKNOWLEDGED', label: 'Đã ghi nhận', show: (s) => s === 'OPEN' },
+  { key: 'RESOLVED',     label: 'Đã xử lý',    show: (s) => s !== 'RESOLVED' },
+  { key: 'IGNORED',      label: 'Bỏ qua',      show: (s) => s === 'OPEN' || s === 'ACKNOWLEDGED' },
+  { key: 'OPEN',         label: 'Mở lại',      show: (s) => s !== 'OPEN' },
 ];
+
+const TYPE_LABELS: Record<string, string> = {
+  ACCOUNT_STALE: 'Tài khoản chưa sync',
+  COMMISSION_OVERDUE_3D: `${MONEY_LABELS.hoaHong.label} quá hạn 3 ngày`,
+  BALANCE_LOW: 'Số dư thấp',
+  BALANCE_ZERO: 'Hết số dư',
+  SPEND_ANOMALY: 'Chi tiêu bất thường',
+};
 
 function sevColor(s: string) {
   if (s === 'CRITICAL') return 'var(--badge-bad-bg)';
@@ -93,7 +102,7 @@ export default function AlertsClient({ initial, canWrite }: { initial: Alert[]; 
           </button>
         ))}
         <div className="flex-1" />
-        {canWrite && <button className="lp-btn" onClick={runStale} disabled={busy === -1}>{busy === -1 ? 'Đang quét…' : 'Quét lại stale accounts'}</button>}
+        {canWrite && <button className="lp-btn" onClick={runStale} disabled={busy === -1}>{busy === -1 ? 'Đang quét…' : 'Quét lại tài khoản chưa sync'}</button>}
       </div>
 
       <div className="card overflow-hidden">
@@ -105,7 +114,7 @@ export default function AlertsClient({ initial, canWrite }: { initial: Alert[]; 
             {filtered.map((a) => (
               <tr key={a.id}>
                 <td><span className="text-xs font-bold" style={{ color: sevColor(a.severity) }}>{a.severity}</span></td>
-                <td className="font-mono text-xs">{a.type}</td>
+                <td className="text-xs">{TYPE_LABELS[a.type] ?? a.type}</td>
                 <td>
                   <div className="font-medium">{a.title}</div>
                   {a.message && <div className="text-xs muted mt-0.5">{a.message}</div>}
@@ -143,7 +152,7 @@ export default function AlertsClient({ initial, canWrite }: { initial: Alert[]; 
               {a.message && <div className="text-xs muted">{a.message}</div>}
               <div className="lp-mobile-card-row">
                 <span className="lp-mobile-card-label">Type</span>
-                <span className="lp-mobile-card-value font-mono text-xs">{a.type}</span>
+                <span className="lp-mobile-card-value text-xs">{TYPE_LABELS[a.type] ?? a.type}</span>
               </div>
               <div className="lp-mobile-card-row">
                 <span className="lp-mobile-card-label">CID</span>

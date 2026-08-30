@@ -34,7 +34,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
   return (
     <div>
       <h1 className="text-2xl font-bold mb-1">Audit Log</h1>
-      <p className="muted text-sm mb-6">200 dòng gần nhất. Filter qua query string <code>?action=ALERT</code> hoặc <code>?userEmail=owner</code>.</p>
+      <p className="muted text-sm mb-6">200 dòng gần nhất.</p>
 
       <form method="GET" className="flex gap-2 mb-4">
         <input name="action" defaultValue={sp.action || ''} className="lp-input flex-1" placeholder="Filter action (AUTH / ALERT / USER / TELEGRAM…)" />
@@ -54,7 +54,7 @@ function LogTable({ rows }: { rows: LogRow[] }) {
   return (
     <div className="card overflow-hidden">
       <table className="lp-table hidden md:table">
-        <thead><tr><th>Khi nào</th><th>User</th><th>Action</th><th>Target</th><th>IP</th><th>Meta</th></tr></thead>
+        <thead><tr><th>Khi nào</th><th>Người dùng</th><th>Hành động</th><th>Đối tượng</th><th>IP</th><th>Chi tiết</th></tr></thead>
         <tbody>
           {rows.map((l) => (
             <tr key={l.id}>
@@ -77,11 +77,11 @@ function LogTable({ rows }: { rows: LogRow[] }) {
               <code className="text-xs" style={{ color: l.action.startsWith('AUTH.LOGIN_FAIL') ? 'var(--badge-bad-bg)' : undefined }}>{l.action}</code>
             </div>
             <div className="lp-mobile-card-row">
-              <span className="lp-mobile-card-label">User</span>
+              <span className="lp-mobile-card-label">Người dùng</span>
               <span className="lp-mobile-card-value font-mono text-xs">{l.userEmail || <span className="muted">(anon)</span>}</span>
             </div>
             <div className="lp-mobile-card-row">
-              <span className="lp-mobile-card-label">Target</span>
+              <span className="lp-mobile-card-label">Đối tượng</span>
               <span className="lp-mobile-card-value text-xs">{l.target ? `${l.target}#${l.targetId || ''}` : '—'}</span>
             </div>
             <div className="lp-mobile-card-row">
@@ -90,7 +90,7 @@ function LogTable({ rows }: { rows: LogRow[] }) {
             </div>
             {l.metaJson ? (
               <div className="lp-mobile-card-row lp-mobile-card-row--stack">
-                <span className="lp-mobile-card-label">Meta</span>
+                <span className="lp-mobile-card-label">Chi tiết</span>
                 <pre className="font-mono text-xs muted" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', margin: 0 }}>{l.metaJson}</pre>
               </div>
             ) : null}

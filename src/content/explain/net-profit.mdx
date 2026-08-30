@@ -1,7 +1,6 @@
-# Net Profit — 4 tile · giải thích
+{/* MDX render config: disallowRawHtml=true — chỉ Markdown + component whitelist. */}
 
-> Nội dung này hiển thị trong Dialog "?" cạnh tiêu đề tab Net Profit (Phase B).
-> MDX được cấu hình `disallowRawHtml: true` (FIX-F9) — chỉ Markdown + component whitelist.
+# Net Profit — 4 tile · giải thích
 
 ## 1. Terminology
 
@@ -25,7 +24,7 @@ với reveal filter áp dụng.
 
 **Threshold Advantage** = Total Ads − Total Pay. Số dư âm nghĩa là bạn
 đang "vay" Google (chưa bill hết). Cảnh báo (⚠) khi vượt 80% của Total
-Pay kỳ hiện tại (D21 · FIX-F7).
+Pay kỳ hiện tại.
 
 ## 2. Ví dụ SciSpace
 
@@ -65,7 +64,7 @@ Matrix 2×2 kết hợp 2 trường phái cho từng refCode:
 | **Cash ≥ 0** | **Safe** — có tiền, có lãi | **Illusion** — có tiền nhờ Google gánh, chưa lãi |
 | **Cash < 0** | **Impossible** — hụt tiền nhưng vẫn lãi kế toán (hiếm) | **Dead** — thua toàn diện |
 
-Empty state (0 refCode) → chip "Chưa có dự án khớp scope" (FIX-F8).
+Empty state (0 refCode) → chip "Chưa có dự án khớp scope".
 
 ## 4. Metric derived
 
@@ -77,10 +76,5 @@ Các số derived từ 4 tile (Phase B):
 - **Payback** = Total Pay / Commission per day
 - **Margin** = Cash P&L / Commission
 
-Xem widget W6/W5 trên Dashboard cho aggregate hero. Hub tab drill xuống
-per-refCode + per-domain waterfall (Phase B).
-
----
-
-*Nguồn: [PLAN.md §6.B.2 + §7.1 · DATA_CONTRACT.md §§4-5 · Brainstorm session
-20260805-0900 A.1-A.4].*
+Xem widget hero trên Dashboard. Hub tab drill xuống per-refCode và
+per-domain waterfall.

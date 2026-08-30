@@ -160,8 +160,7 @@ export default function MailResourcesWorkspace(props: Props) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
         <h1 className="text-2xl font-bold">Mail Resources</h1>
         <span className="muted text-sm">
-          {items.length} rows · role <strong>{props.sessionRole}</strong>
-          {props.canWrite ? '' : ' · read-only'}
+          {items.length} dòng{props.canWrite ? '' : ' · chỉ đọc'}
         </span>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
           <button className="btn" onClick={refresh} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="refresh" size={14} /> Reload</button>

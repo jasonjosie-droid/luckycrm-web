@@ -142,7 +142,7 @@ export default function SpyHubClient() {
     <div style={{ padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
         <h1 className="text-2xl font-bold inline-flex items-center gap-2" style={{ margin: 0 }}><Icon name="visibility" size={20} /> SpyHub</h1>
-        <span className="muted text-sm">Central library — cross-link Ads Scanner ↔ Traffic ↔ Affiliate ↔ Bulk Campaign · Port LuckyAds libraryModule</span>
+        <span className="muted text-sm">Kho ngữ cảnh chung — mở nhanh sang Ads Scanner, Traffic, Affiliate và Bulk Campaign.</span>
       </div>
 
       <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border-decorative)' }}>

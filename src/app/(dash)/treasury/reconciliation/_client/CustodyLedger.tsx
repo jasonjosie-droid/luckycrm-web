@@ -179,7 +179,7 @@ export default function CustodyLedger({
         )}
         {!canWrite && (
           <span className="text-xs muted" title="D40 · nhập số dư = FOUNDER+">
-            Chỉ FOUNDER+ nhập được (D40)
+            Chỉ FOUNDER+ nhập được
           </span>
         )}
       </div>

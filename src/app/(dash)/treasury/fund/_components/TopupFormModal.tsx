@@ -115,7 +115,7 @@ export default function TopupFormModal({ accountTypes, currencies, affiliateOffe
           <h3 className="text-lg font-semibold">+ Đợt nạp mới · <span className="muted text-sm font-normal">5 vế (D86 · SHEET §1)</span></h3>
         </div>
         <div className="text-xs muted mb-4">
-          Phí và TT VNĐ <b>không có ô nhập</b> — hiện tính sống. Rate là <b>giá mua</b> (D30a).
+          Phí và TT VNĐ <b>không có ô nhập</b> — hiện tính sống. Rate là <b>giá mua</b>.
         </div>
 
         <div className="grid grid-cols-2 gap-3 mb-3">

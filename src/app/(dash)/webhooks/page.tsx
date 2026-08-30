@@ -21,7 +21,7 @@ export default async function WebhooksPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold mb-1">Webhooks</h1>
-      <p className="muted text-sm mb-6">Outgoing HTTP hook khi event xảy ra trong Lucky CRM (alert / sync / notification). Payload có HMAC-SHA256 signature ở header <code>X-Lucky-Signature</code>. Retry 3 lần exponential backoff 1s→5s→30s, timeout 10s.</p>
+      <p className="muted text-sm mb-6 max-w-[65ch]">Gửi HTTP hook tới hệ thống ngoài khi có sự kiện trong Lucky CRM.</p>
       <WebhooksClient initial={webhooks} recentDeliveries={recentDeliveries} />
     </div>
   );

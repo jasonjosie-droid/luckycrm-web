@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-30T19:14:35+07:00",
-  "gitSha": "aa90fb1",
+  "generatedAt": "2026-08-31T06:57:39+07:00",
+  "gitSha": "df94341",
   "counts": {
     "pages": 68,
     "apiRoutes": 204,
@@ -21,9 +21,9 @@
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3374,
+    "totalLoadEdge": 3375,
     "totalLoadGate": 345,
-    "totalLoadTotal": 3719,
+    "totalLoadTotal": 3720,
     "playbookBasenameConflict": 0,
     "found": 542,
     "scanned": 542,
@@ -33,7 +33,7 @@
     {
       "href": "/accounts",
       "file": "src/app/(dash)/accounts/page.tsx",
-      "hash": "8db4a60d"
+      "hash": "350c5ae6"
     },
     {
       "href": "/accounts/[cid]",
@@ -48,7 +48,7 @@
     {
       "href": "/affiliate-offers",
       "file": "src/app/(dash)/affiliate-offers/page.tsx",
-      "hash": "0e29e2f4"
+      "hash": "b7bb5bae"
     },
     {
       "href": "/affiliate-offers/[id]",
@@ -68,7 +68,7 @@
     {
       "href": "/alerts",
       "file": "src/app/(dash)/alerts/page.tsx",
-      "hash": "dfb7e1f2"
+      "hash": "06e343fa"
     },
     {
       "href": "/analytics-hub",
@@ -83,47 +83,47 @@
     {
       "href": "/analytics-hub/commission",
       "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
-      "hash": "88d0e80f"
+      "hash": "95aa5fd2"
     },
     {
       "href": "/analytics-hub/expense",
       "file": "src/app/(dash)/analytics-hub/expense/page.tsx",
-      "hash": "b62fcc53"
+      "hash": "466d5ced"
     },
     {
       "href": "/analytics-hub/net-profit",
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "hash": "e0bd0f13"
+      "hash": "3f08b868"
     },
     {
       "href": "/analytics-hub/top-projects",
       "file": "src/app/(dash)/analytics-hub/top-projects/page.tsx",
-      "hash": "ad8d3139"
+      "hash": "de14713c"
     },
     {
       "href": "/analytics-hub/total-ads",
       "file": "src/app/(dash)/analytics-hub/total-ads/page.tsx",
-      "hash": "f4738458"
+      "hash": "afe25385"
     },
     {
       "href": "/analytics-hub/total-pay",
       "file": "src/app/(dash)/analytics-hub/total-pay/page.tsx",
-      "hash": "8464e3c8"
+      "hash": "d12e5930"
     },
     {
       "href": "/api-keys",
       "file": "src/app/(dash)/api-keys/page.tsx",
-      "hash": "f6a290ee"
+      "hash": "0786d4b8"
     },
     {
       "href": "/attendance",
       "file": "src/app/(dash)/attendance/page.tsx",
-      "hash": "db8a4db8"
+      "hash": "77509c1f"
     },
     {
       "href": "/audit-log",
       "file": "src/app/(dash)/audit-log/page.tsx",
-      "hash": "85cf4c03"
+      "hash": "f89c1074"
     },
     {
       "href": "/backups",
@@ -138,7 +138,7 @@
     {
       "href": "/cid-risk",
       "file": "src/app/(dash)/cid-risk/page.tsx",
-      "hash": "ab1eaaf6"
+      "hash": "d0f1511c"
     },
     {
       "href": "/commission",
@@ -153,7 +153,7 @@
     {
       "href": "/departments",
       "file": "src/app/(dash)/departments/page.tsx",
-      "hash": "122a09e4"
+      "hash": "d06ecf64"
     },
     {
       "href": "/devices",
@@ -183,17 +183,17 @@
     {
       "href": "/expenses",
       "file": "src/app/(dash)/expenses/page.tsx",
-      "hash": "403b1d9a"
+      "hash": "775112fb"
     },
     {
       "href": "/extension-guide",
       "file": "src/app/(dash)/extension-guide/page.tsx",
-      "hash": "cc1aa70c"
+      "hash": "3313ff35"
     },
     {
       "href": "/gamification",
       "file": "src/app/(dash)/gamification/page.tsx",
-      "hash": "afb28e04"
+      "hash": "e81c78cb"
     },
     {
       "href": "/help/money",
@@ -203,7 +203,7 @@
     {
       "href": "/import",
       "file": "src/app/(dash)/import/page.tsx",
-      "hash": "1254dc14"
+      "hash": "8c5662f4"
     },
     {
       "href": "/invite/[code]",
@@ -228,7 +228,7 @@
     {
       "href": "/management",
       "file": "src/app/(dash)/management/page.tsx",
-      "hash": "52a74983"
+      "hash": "67e6d829"
     },
     {
       "href": "/notifications",
@@ -248,27 +248,27 @@
     {
       "href": "/payroll",
       "file": "src/app/(dash)/payroll/page.tsx",
-      "hash": "b9f7a826"
+      "hash": "111b62f5"
     },
     {
       "href": "/profile-review",
       "file": "src/app/(dash)/profile-review/page.tsx",
-      "hash": "5a85dfa9"
+      "hash": "d435bb30"
     },
     {
       "href": "/reports",
       "file": "src/app/(dash)/reports/page.tsx",
-      "hash": "b47d6a0d"
+      "hash": "df3a68b5"
     },
     {
       "href": "/security",
       "file": "src/app/(dash)/security/page.tsx",
-      "hash": "9b2e85ea"
+      "hash": "4ad65d0a"
     },
     {
       "href": "/settings",
       "file": "src/app/(dash)/settings/page.tsx",
-      "hash": "a6813549"
+      "hash": "b2dc043e"
     },
     {
       "href": "/settings/catalog",
@@ -348,7 +348,7 @@
     {
       "href": "/treasury/reconciliation",
       "file": "src/app/(dash)/treasury/reconciliation/page.tsx",
-      "hash": "8091f6ef"
+      "hash": "4bba4b18"
     },
     {
       "href": "/users",
@@ -363,12 +363,12 @@
     {
       "href": "/webhooks",
       "file": "src/app/(dash)/webhooks/page.tsx",
-      "hash": "97f74d38"
+      "hash": "5395939b"
     },
     {
       "href": "/workspaces",
       "file": "src/app/(dash)/workspaces/page.tsx",
-      "hash": "a77522b5"
+      "hash": "beff4e07"
     }
   ],
   "apiRoutes": [
@@ -629,7 +629,7 @@
     {
       "path": "/api/aos-sheet/confirm",
       "file": "src/app/api/aos-sheet/confirm/route.ts",
-      "hash": "3026f16d",
+      "hash": "0c302a3b",
       "methods": [
         "POST"
       ]
@@ -1859,7 +1859,7 @@
     {
       "path": "/api/treasury/expense",
       "file": "src/app/api/treasury/expense/route.ts",
-      "hash": "03700955",
+      "hash": "63eb0582",
       "methods": [
         "GET",
         "POST"
@@ -1876,7 +1876,7 @@
     {
       "path": "/api/treasury/fund",
       "file": "src/app/api/treasury/fund/route.ts",
-      "hash": "4ee4c4dd",
+      "hash": "bb2fd909",
       "methods": [
         "GET",
         "POST"
@@ -1893,7 +1893,7 @@
     {
       "path": "/api/treasury/profit-split",
       "file": "src/app/api/treasury/profit-split/route.ts",
-      "hash": "76b3a610",
+      "hash": "a6e7e495",
       "methods": [
         "GET",
         "POST"
@@ -9111,13 +9111,6 @@
     {
       "from": "/settings/discovery-schedule",
       "fromType": "page",
-      "to": "/api/cron/tick",
-      "toType": "api",
-      "kind": "http"
-    },
-    {
-      "from": "/settings/discovery-schedule",
-      "fromType": "page",
       "to": "/api/schedule",
       "toType": "api",
       "kind": "http"
@@ -9953,6 +9946,13 @@
       "from": "/alerts",
       "fromType": "page",
       "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/alerts",
+      "fromType": "page",
+      "to": "src/lib/field-registry.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -24299,7 +24299,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/alerts/AlertsClient.tsx",
-            "line": 44
+            "line": 53
           },
           {
             "file": "src/app/(dash)/dashboard/format.ts",
@@ -25534,7 +25534,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/attendance/AttendanceClient.tsx",
-            "line": 16
+            "line": 20
           },
           {
             "file": "src/app/(dash)/payroll/PayrollClient.tsx",
@@ -27099,9 +27099,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3374,
+    "edge": 3375,
     "gate": 345,
-    "total": 3719
+    "total": 3720
   },
   "playbookBasenameConflict": []
 }

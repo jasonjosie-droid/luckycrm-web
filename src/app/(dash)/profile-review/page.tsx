@@ -69,9 +69,9 @@ export default async function ProfileReviewPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Xác nhận Profile GPM</h1>
+      <h1 className="text-2xl font-bold mb-1">Profile Review · Xác nhận</h1>
       <p className="muted text-sm mb-6">
-        CID được thấy trên nhiều profile khác nhau → cần anh chọn đúng profile chủ. Sau confirm, các link khác của cùng CID sẽ bị xoá.
+        Một CID xuất hiện trên nhiều profile — chọn profile chủ. Các liên kết còn lại của CID đó sẽ bị xoá.
       </p>
       <ProfileReviewClient items={items} allProfiles={allProfiles} />
     </div>

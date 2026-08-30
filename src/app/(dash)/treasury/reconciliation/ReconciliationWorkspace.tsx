@@ -175,7 +175,7 @@ export default function ReconciliationWorkspace({
         <div>
           <h1 className="th-title">Đối soát <span className="th-title-accent">ký quỹ</span></h1>
           <div className="th-breadcrumb">
-            Dashboard › Treasury › Reconciliation · Phương trình đóng 8 số hạng (D32 · §K.2)
+            Dashboard › Treasury › Reconciliation
           </div>
         </div>
       </div>
@@ -183,8 +183,8 @@ export default function ReconciliationWorkspace({
       {/* Nhãn dải hệ + kỳ (D126c · nhãn đặt ở NHÓM, không rải từng số) */}
       <section className="rounded-xl border border-decorative bg-surface-panel p-3">
         <div className="text-xs text-secondary mb-2" style={{ fontStyle: 'italic' }}>
-          <b>Hệ VNĐ</b> (D30a · giá vốn · KHÔNG Wise-frozen). Kỳ đang xem: <b>{period.from} → {period.to}</b>.
-          Số dư cuối kỳ tại các nơi giữ = FLOAT — <b>tiền còn đó, chưa tiêu</b> (§K.2 luật đọc).
+          <b>Hệ VNĐ.</b> Kỳ đang xem: <b>{period.from} → {period.to}</b>.
+          Số dư cuối kỳ tại các nơi giữ = FLOAT — <b>tiền còn đó, chưa tiêu</b>.
         </div>
         <DateRangePicker initialFrom={period.from} initialTo={period.to} />
       </section>
@@ -200,7 +200,7 @@ export default function ReconciliationWorkspace({
             <b className="text-data-neg">Chưa đủ dữ liệu · thiếu vế:</b>{' '}
             <span className="text-data-neg">{rec.missing.join(' · ')}</span>
             <div className="text-xs text-secondary mt-1">
-              (h) chưa tính được cho tới khi các vế trên có dữ liệu (D127b · CẤM bịa 0 · CẤM `?? 0`).
+              (h) chỉ tính được khi các vế trên đã có dữ liệu.
             </div>
           </div>
         )}
@@ -330,13 +330,12 @@ export default function ReconciliationWorkspace({
           tồn đọng — CẤM tính tồn đọng lần thứ hai (RULE-3 · prompt V4). */}
       <section className="rounded-xl border border-decorative bg-surface-panel p-4">
         <div className="text-sm font-semibold text-primary mb-2">
-          Đợt nạp trong kỳ (nhóm ③ · D125c) — kiểm khớp với FLOAT tồn đọng
+          Đợt nạp trong kỳ — kiểm khớp với FLOAT tồn đọng
         </div>
         <div className="text-xs text-secondary mb-2" style={{ fontStyle: 'italic' }}>
           <b>{topupsInPeriod.length}</b> đợt nạp trong <b>{period.from} → {period.to}</b>. Nếu tổng {' '}
           <b>Tiền Chuyển × Rate ₫/đơn vị</b> khớp với vế "Quỹ ra" ở bảng trên thì cửa ghi
-          topup không rò dữ liệu. FLOAT (a)(b)(c)(d) hiện <b>ở bảng trên</b> — CẤM tính lần
-          hai ở màn này (Jason L60 · <i>"không dùng nữa thì rút về cho khớp"</i>).
+          topup không rò dữ liệu.
         </div>
         <div className="th-ledger-table-wrap">
           <table className="th-ledger-table">
@@ -384,12 +383,11 @@ export default function ReconciliationWorkspace({
       {/* V1/V3 · Custody ledger — sổ nhập tại chỗ, FOUNDER+ (D40 · D92b) */}
       <section className="rounded-xl border border-decorative bg-surface-panel p-4">
         <div className="text-sm font-semibold text-primary mb-2">
-          Sổ nhập số dư nơi giữ (nhịp 1 · D32)
+          Sổ nhập số dư nơi giữ
         </div>
         <div className="text-xs text-secondary mb-2" style={{ fontStyle: 'italic' }}>
-          Nhập số dư cuối tháng của từng ví/agency/provider (D40 · quyền FOUNDER+ ·
-          tần suất linh động). Đổi số dư cùng (kỳ × nơi giữ × đơn vị) ⇒ UPDATE dòng
-          cũ, KHÔNG đẻ dòng thứ hai (@@unique). K9b sẽ SUY RA số dư từ TreasuryTransfer.
+          Nhập số dư cuối tháng của từng ví/agency/provider (quyền FOUNDER+, tần suất linh động).
+          Nhập lại số dư của cùng một nơi giữ trong cùng kỳ sẽ ghi đè dòng cũ.
         </div>
         {hasCustodyWarnings && (
           <div className="rounded-md border border-status-bad-line bg-status-bad-bg p-2 mb-2 text-xs text-data-neg">
@@ -411,11 +409,11 @@ export default function ReconciliationWorkspace({
       {/* K9b · V6 · sổ ký quỹ 2 chân (nhịp 2 · D32) — 2 tab: NƠI GIỮ + CHUYỂN TIỀN */}
       <section className="rounded-xl border border-decorative bg-surface-panel p-4">
         <div className="text-sm font-semibold text-primary mb-2">
-          Sổ ký quỹ 2 chân (nhịp 2 · D32 · K9b)
+          Sổ ký quỹ 2 chân
         </div>
         <div className="text-xs text-secondary mb-2" style={{ fontStyle: 'italic' }}>
-          Danh mục nơi giữ tiền (D41 · MỞ) + lịch sử chuyển tiền 2-chân (D42 · phí 2 dạng).
-          Số dư SUY RA (Σ vào − Σ ra), KHÔNG lưu. Nguồn tính (g) lệch tỷ giá cho phương trình 8 vế trên.
+          Danh mục nơi giữ tiền + lịch sử chuyển tiền 2-chân (phí 2 dạng).
+          Số dư suy ra (Σ vào − Σ ra), KHÔNG lưu.
         </div>
         <div className="th-tabs" style={{ display: 'flex', gap: 8, marginBottom: 12, borderBottom: '1px solid var(--decorative)' }}>
           <button

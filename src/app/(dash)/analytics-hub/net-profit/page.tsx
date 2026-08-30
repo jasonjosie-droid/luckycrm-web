@@ -275,7 +275,7 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
             <div className="text-xs text-secondary uppercase tracking-wide flex items-center gap-2">
-              Net Profit · Hero (USD, aggregate)
+              Net Profit (USD)
               <ExplainButton topic="net-profit" />
             </div>
             <div className="mt-2 text-3xl font-semibold tabular-nums text-primary">

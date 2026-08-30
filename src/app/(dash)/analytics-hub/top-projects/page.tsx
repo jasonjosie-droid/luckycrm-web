@@ -63,13 +63,7 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
       <TrackPageView action="analytics-hub.top-projects.view" />
 
       <section className="rounded-xl border border-decorative bg-surface-panel p-5">
-        <div className="text-xs text-secondary uppercase tracking-wide">
-          Top Projects · Mode {w11.mode === 'DETAIL_REF' ? 'DETAIL (per-ref)' : 'AGGREGATE (per-domain)'}
-        </div>
-        <div className="mt-2 text-sm text-secondary">
-          Toggle mode qua URL: <code>?tp_mode=agg</code> hoặc <code>?tp_mode=detail</code>.
-          Aggregate luôn USD (H2).
-        </div>
+        <div className="text-xs text-secondary uppercase tracking-wide">Top Projects</div>
       </section>
 
       <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">

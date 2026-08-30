@@ -128,12 +128,11 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
   return (
     <div className="th-holdings">
       <div className="th-holdings-help">
-        <b>Ba nguồn CỘNG vào Quỹ Giữ (D69 · D114f · D117):</b>
+        <b>Ba nguồn CỘNG vào Quỹ Giữ:</b>
         <span> · <b>Đã góp</b> tiền mặt vào quỹ</span>
-        <span> · <b>Lãi vào vốn</b> (D72 tick từng lần)</span>
-        <span> · <b>Ứng CN</b> = chi cá nhân tick "Ứng cá nhân" (D117 · MỚI)</span>
-        <span> · <b>Còn giữ</b> = Quỹ Giữ − Đã rút (D116 · MỚI)</span>
-        <span className="th-holdings-help-warn"> · KHÁC ô cùng tên trong Google Sheet (sheet tính công nợ tương đối, sai — D69 · RULE-4)</span>
+        <span> · <b>Lãi vào vốn</b> tick từng lần</span>
+        <span> · <b>Ứng CN</b> = chi cá nhân tick "Ứng cá nhân"</span>
+        <span> · <b>Còn giữ</b> = Quỹ Giữ − Đã rút</span>
       </div>
 
       {/* K5b · V5 · D126b · NHÃN NHÓM cột: 3 cột đầu + Quỹ Giữ + Còn giữ = LUỸ KẾ
@@ -144,20 +143,20 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
           <thead>
             <tr>
               <th rowSpan={2} style={{ minWidth: 140, verticalAlign: 'bottom' }}>Người</th>
-              <th colSpan={5} style={{ textAlign: 'center', fontStyle: 'italic', fontSize: 11, color: 'var(--muted)' }}>Luỹ kế · từ đầu tới nay (D69 · KHÔNG cắt kỳ)</th>
+              <th colSpan={5} style={{ textAlign: 'center', fontStyle: 'italic', fontSize: 11, color: 'var(--muted)' }}>Luỹ kế · từ đầu tới nay</th>
               <th colSpan={1} style={{ textAlign: 'center', fontStyle: 'italic', fontSize: 11, color: 'var(--muted)', background: 'var(--m11-panel-alt)' }}>
-                Trong kỳ{period ? ` · ${period.from} → ${period.to}` : ''} (D126b)
+                Trong kỳ{period ? ` · ${period.from} → ${period.to}` : ''}
               </th>
               <th colSpan={1} style={{ textAlign: 'center', fontStyle: 'italic', fontSize: 11, color: 'var(--muted)' }}>Luỹ kế</th>
             </tr>
             <tr>
               <th style={{ minWidth: 120, textAlign: 'right' }}>Đã Góp</th>
               <th style={{ minWidth: 120, textAlign: 'right' }}>Lãi vào vốn</th>
-              <th style={{ minWidth: 120, textAlign: 'right' }} title="D117 · chi cá nhân tick Ứng cá nhân — suy vào Quỹ Giữ">Ứng CN (D117)</th>
-              <th style={{ minWidth: 140, textAlign: 'right', background: 'var(--m11-panel-alt)' }}>Quỹ Giữ (D69)</th>
+              <th style={{ minWidth: 120, textAlign: 'right' }} title="Chi cá nhân tick Ứng cá nhân — suy vào Quỹ Giữ">Ứng CN</th>
+              <th style={{ minWidth: 140, textAlign: 'right', background: 'var(--m11-panel-alt)' }}>Quỹ Giữ</th>
               <th style={{ minWidth: 120, textAlign: 'right' }}>Đã rút</th>
-              <th style={{ minWidth: 130, textAlign: 'right', background: 'var(--m11-panel-alt)' }} title="D126b · Góp trong kỳ đã chọn — KHÔNG đưa vào Quỹ Giữ (Quỹ Giữ luôn LUỸ KẾ · D69)">Góp trong kỳ</th>
-              <th style={{ minWidth: 140, textAlign: 'right', background: 'var(--m11-panel-alt)' }}>Còn giữ (D116)</th>
+              <th style={{ minWidth: 130, textAlign: 'right', background: 'var(--m11-panel-alt)' }} title="Góp trong kỳ đã chọn — KHÔNG đưa vào Quỹ Giữ (Quỹ Giữ luôn LUỸ KẾ)">Góp trong kỳ</th>
+              <th style={{ minWidth: 140, textAlign: 'right', background: 'var(--m11-panel-alt)' }}>Còn giữ</th>
             </tr>
             {/* Hàng tổng ĐẶT TRÊN dữ liệu · V3 · D115a① */}
             <tr className="th-ledger-total-top">
@@ -175,7 +174,7 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={8} className="th-ledger-empty">
-                  Chưa có FOUNDER nào trong workspace này (D114d).
+                  Chưa có FOUNDER nào trong workspace này.
                 </td>
               </tr>
             ) : rows.map((r) => (

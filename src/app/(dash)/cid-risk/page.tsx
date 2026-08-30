@@ -180,7 +180,7 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
         <div>
           <h1 className="text-2xl font-semibold text-primary">CID Risk</h1>
           <div className="text-xs text-secondary mt-1">
-            Danh sách CID cần chú ý · balance thấp, status bất thường, gần close. Click CID để mở account chi tiết.
+            CID cần chú ý · số dư thấp, trạng thái bất thường, sắp đóng.
           </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -188,7 +188,7 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
               THIS surface's permission gate; DomainPlanChip is data-view helper. */}
           <DomainPlanChip domain="cid-risk" />
           <div className="rounded-lg border border-decorative bg-surface-panel px-3 py-1.5 text-xs text-secondary">
-            Hero: <span className="font-semibold text-primary">{headerCount}</span> CID nổi cờ (payload snapshot)
+            <span className="font-semibold text-primary">{headerCount}</span> CID đang nổi cờ
           </div>
         </div>
       </header>

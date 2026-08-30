@@ -16,16 +16,16 @@ export default function AccountTypesPanel() {
       subtitle={
         <div className="text-xs text-secondary space-y-1">
           <p>
-            Loại TK là DANH SÁCH MỞ (D90). Ba giá trị đang dùng sau §ACCTYPE-2AXIS:
+            Loại TK là DANH SÁCH MỞ. Ba giá trị đang dùng:
             <code className="mx-1">TKCN</code>·<code className="mx-1">MCC</code>·<code className="mx-1">Invoice</code>.
           </p>
           <p>
             Trục <b>Trách nhiệm thanh toán</b> (Ngưỡng / Thanh Toán Đầy Đủ) nay là thuộc tính
-            của TỪNG TÀI KHOẢN — quản ở <code>/accounts</code>, không ở đây (D260).
+            của TỪNG TÀI KHOẢN — quản ở <code>/accounts</code>, không ở đây.
           </p>
         </div>
       }
-      warningNote="Đang được CampaignTopup dùng (K3a wire). Sửa/xoá có ảnh hưởng dòng nạp hiện có — xoá sẽ tự soft-delete nếu còn tham chiếu."
+      warningNote="Đang được đợt nạp dùng. Sửa/xoá có ảnh hưởng dòng nạp hiện có — xoá sẽ tự soft-delete nếu còn tham chiếu."
       allowGlobalDefault={true}
     />
   );

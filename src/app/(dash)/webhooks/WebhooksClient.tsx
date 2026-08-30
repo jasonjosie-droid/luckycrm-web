@@ -142,12 +142,12 @@ export default function WebhooksClient({ initial, recentDeliveries }: { initial:
         </table>
       </div>
 
-      <div className="card p-5 mt-6 text-sm">
-        <h3 className="font-semibold mb-2">Verify HMAC signature ở endpoint của bạn (Node.js)</h3>
-        <pre className="card-soft p-3 font-mono text-xs" style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{`import { createHmac } from 'crypto';
+      <details className="card p-5 mt-6 text-sm">
+        <summary className="font-semibold cursor-pointer">Xác thực chữ ký HMAC ở endpoint của bạn (Node.js)</summary>
+        <pre className="card-soft p-3 font-mono text-xs mt-2" style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{`import { createHmac } from 'crypto';
 
 function verify(secret, headers, rawBody) {
-  const sigHeader = headers['x-lucky-signature'];      // "t=<ts>,v1=<hex>"
+  const sigHeader = headers['x-lucky-signature'];
   const timestamp = Number(headers['x-lucky-timestamp']);
   const [_, sig] = sigHeader.match(/v1=([0-9a-f]+)/) || [];
   const expected = createHmac('sha256', secret)
@@ -157,7 +157,7 @@ function verify(secret, headers, rawBody) {
   if (Math.abs(Date.now()/1000 - timestamp) > 300) throw new Error('replay');
   return true;
 }`}</pre>
-      </div>
+      </details>
     </>
   );
 }

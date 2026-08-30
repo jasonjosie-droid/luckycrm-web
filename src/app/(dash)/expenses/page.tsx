@@ -257,8 +257,7 @@ export default async function ExpensesPage(
           <ExplainButton topic="billing-canon" />
         </div>
         <p className="muted text-sm mt-1">
-          Nhà của DÒNG RA (D119). Nhập tại chỗ · phân tích theo danh mục và tháng ·
-          cờ <b>Loại khỏi quỹ</b> (D30b · CHỈ đầu tư tài sản, KHÔNG áp cho Lương).
+          Nhập chi tiêu và phân tích theo danh mục và tháng.
         </p>
       </div>
 
@@ -281,11 +280,11 @@ export default async function ExpensesPage(
           <div className="text-lg font-bold tabular-nums">{fmtUsd(totalUsd)}</div>
         </div>
         <div className="rounded-xl border border-decorative bg-surface-panel p-3">
-          <div className="text-xs text-secondary">Ứng cá nhân · VNĐ (D117)</div>
+          <div className="text-xs text-secondary">Ứng cá nhân · VNĐ</div>
           <div className="text-lg font-bold tabular-nums">{fmtVnd(totalAdvanceVnd)}</div>
         </div>
         <div className="rounded-xl border border-decorative bg-surface-panel p-3">
-          <div className="text-xs text-secondary">Loại khỏi quỹ · VNĐ (D30b)</div>
+          <div className="text-xs text-secondary">Loại khỏi quỹ · VNĐ</div>
           <div className="text-lg font-bold tabular-nums">{fmtVnd(totalExcludeVnd)}</div>
         </div>
       </section>
@@ -371,7 +370,7 @@ export default async function ExpensesPage(
       <section className="rounded-xl border border-decorative bg-surface-panel p-4">
         <div className="flex items-center justify-between mb-2">
           <h2 className="font-semibold">Sổ nhập chi phí</h2>
-          <span className="text-xs text-secondary">Ergonomic phím tắt: Enter=lưu · Esc=huỷ · Tab=ô kế</span>
+          <span className="text-xs text-secondary">Phím tắt: Enter lưu · Esc huỷ · Tab sang ô kế</span>
         </div>
         <ExpensesClient
           initialRows={serialize(expenseRows)}
@@ -414,7 +413,7 @@ function AdsCostPeriodSummary({ adsCost, from, to }: { adsCost: AdsCostPayload; 
   return (
     <section className="rounded-xl border border-decorative bg-surface-panel p-4">
       <div className="flex items-center justify-between mb-2">
-        <h2 className="font-semibold">{MONEY_LABELS.adsCost.label} theo kỳ · {MONEY_LABELS.totalPay.label} × rate <span className="muted text-xs">(D125c nhóm ②)</span></h2>
+        <h2 className="font-semibold">{MONEY_LABELS.adsCost.label} theo kỳ · {MONEY_LABELS.totalPay.label} × rate</h2>
         <span className="text-xs text-secondary">kỳ {from} → {to}</span>
       </div>
 
@@ -422,7 +421,7 @@ function AdsCostPeriodSummary({ adsCost, from, to }: { adsCost: AdsCostPayload; 
       {!hasAnyVnd && (
         <div className="rounded-lg border border-status-warn-line bg-status-warn-bg p-3 text-xs mb-3">
           <b>Chưa có tỷ giá cho kỳ này.</b>{' '}
-          <span>{MONEY_LABELS.adsCost.label} VNĐ chỉ tính được khi có <b>đợt nạp</b> trong tháng (nguồn tỷ giá giá vốn · M2 · rate.ts).</span>{' '}
+          <span>{MONEY_LABELS.adsCost.label} VNĐ chỉ tính được khi có <b>đợt nạp</b> trong tháng (nguồn tỷ giá giá vốn).</span>{' '}
           <Link href="/treasury/fund" className="hover:underline" style={{ color: 'var(--data-neg)' }}>
             Nhập đợt nạp ở Fund → Tầng 3 · Nạp ngân sách →
           </Link>
@@ -480,7 +479,7 @@ function AdsCostPeriodSummary({ adsCost, from, to }: { adsCost: AdsCostPayload; 
         </tbody>
       </table>
       <p className="muted text-xs mt-2">
-        Quy đổi <b>PER Loại TK</b> rồi cộng (D90). Bonus × 0 (D31b · SHEET §2). Thiếu tỷ giá ⇒ loại + đếm, <b>KHÔNG bịa</b> (R4).
+        Quy đổi <b>PER Loại TK</b> rồi cộng. Bonus × 0. Thiếu tỷ giá ⇒ loại + đếm, <b>KHÔNG bịa</b>.
       </p>
     </section>
   );
@@ -498,7 +497,7 @@ function AdsCostPerCidTable({ adsCost }: { adsCost: AdsCostPayload }) {
   return (
     <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
       <div className="flex items-center justify-between mb-2">
-        <h2 className="font-semibold">{MONEY_LABELS.adsCost.label} theo dòng · per CID × tháng <span className="muted text-xs">(D125c nhóm ①)</span></h2>
+        <h2 className="font-semibold">{MONEY_LABELS.adsCost.label} theo dòng · per CID × tháng</h2>
         <span className="text-xs text-secondary">{rows.length} bản ghi</span>
       </div>
       <table className="lp-table min-w-full text-sm">
