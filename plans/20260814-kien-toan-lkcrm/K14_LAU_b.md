@@ -1,6 +1,6 @@
 # K14_LAU_b — ỨNG VIÊN LẬU rổ b · HEAD 18bcdaf
 
-- Rổ K14b · 26 miền · 445 cạnh scan (kind ≠ boundary)
+- Rổ K14b · 25 miền · 431 cạnh scan (kind ≠ boundary)
 - Ứng viên LẬU máy-flag: **10** cạnh (unique target: 9)
 
 > **Giao thức §3.2:** đầu ra của phép trừ máy là ỨNG VIÊN LẬU, KHÔNG phải LẬU. Chủ cửa mở cửa thật đọc rồi mới xác nhận. Đối chiếu memory `project_kt_k14_doors_shipped` (N3): 70/76 `helper-under-labeled` là scanner-nợ (K14z bump `HELPER_LOCKS`), 6 là lỗ THẬT. Danh sách 6 lỗ nằm ở `K14_LAU_doors.md` workspace-root (ngoài worktree cook) — MASTER triage.

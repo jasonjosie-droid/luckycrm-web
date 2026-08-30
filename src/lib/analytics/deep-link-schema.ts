@@ -22,7 +22,6 @@ export type TabSlug =
   | 'total-ads'
   | 'expense'
   | 'top-projects'
-  | 'strategy-matrix'
   | 'cid-risk'
   | 'employees-tasks'
   | 'employees-activity';
@@ -58,7 +57,6 @@ export const SORT_COLS: Record<TabSlug, readonly string[]> = {
   // KHÔNG được tràn ngoài TopProjectRow — 'total-pay' và 'total-ads' tab khác
   // vẫn giữ tên lifetime `totalPayUsd`/`spendTotalUsd`).
   'top-projects':       ['pnlUsd', 'totalPayPeriodUsd', 'netCostPeriodUsd', 'commissionUsd', 'commissionAccrualUsd', 'roi1'],
-  'strategy-matrix':    [],
   'cid-risk':           ['balanceUsd', 'balanceNative', 'lastPaymentDate', 'closedAt', 'cid'],
   'employees-tasks':    ['dueAt', 'priority', 'title'],
   'employees-activity': ['at'],
@@ -73,7 +71,6 @@ export const DEFAULT_SORT: Record<TabSlug, { col: string; order: Order }> = {
   'total-ads':          { col: 'spendTotalUsd',    order: 'desc' },
   'expense':            { col: 'amountUsd',        order: 'desc' },
   'top-projects':       { col: 'pnlUsd',           order: 'desc' },
-  'strategy-matrix':    { col: '',                 order: 'desc' },
   'cid-risk':           { col: 'balanceUsd',       order: 'asc' },
   'employees-tasks':    { col: 'dueAt',            order: 'asc' },
   'employees-activity': { col: 'at',               order: 'desc' },
@@ -120,11 +117,6 @@ export type TopProjectsParams = ParsedTimeframe & ParsedPagination & ParsedSort<
   domain?: string;
 };
 
-export type StrategyMatrixParams = ParsedTimeframe & {
-  strategy?: string;
-  audience?: string;
-};
-
 export type CidRiskParams = ParsedPagination & ParsedSort<'cid-risk'> & {
   status?: typeof CID_RISK_STATUS[number];
   currency?: string;
@@ -150,7 +142,6 @@ export type ParseResult<S extends TabSlug> =
   S extends 'total-ads'          ? TotalAdsParams :
   S extends 'expense'            ? ExpenseParams :
   S extends 'top-projects'       ? TopProjectsParams :
-  S extends 'strategy-matrix'    ? StrategyMatrixParams :
   S extends 'cid-risk'           ? CidRiskParams :
   S extends 'employees-tasks'    ? TasksParams :
   S extends 'employees-activity' ? ActivityParams :
@@ -258,14 +249,6 @@ export function parseDeepLink<S extends TabSlug>(tab: S, sp: URLSearchParams): P
         tf, compare, page, pageSize, sort, order, _tab: 'top-projects',
         tp_mode: mode,
         domain: sp.get('domain') ?? undefined,
-      };
-      return v as ParseResult<S>;
-    }
-    case 'strategy-matrix': {
-      const v: StrategyMatrixParams = {
-        tf, compare,
-        strategy: sp.get('strategy') ?? undefined,
-        audience: sp.get('audience') ?? undefined,
       };
       return v as ParseResult<S>;
     }

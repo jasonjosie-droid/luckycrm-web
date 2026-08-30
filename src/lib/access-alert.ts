@@ -76,7 +76,7 @@ export async function recordProbe(
 }
 
 // Analytics Hub Phase C · FIX-F1 · role-escalation attempt (STAFF hits a
-// LEADER+ route like /strategy-matrix). Distinct from RESTRICTED_ROUTE because
+// LEADER+ route). Distinct from RESTRICTED_ROUTE because
 // the route IS visible to the user (they can see it in nav via other means,
 // screenshots, deep-links) — the failure mode is role-not-role-of-route, not
 // route-does-not-exist. Records `role.escalation.attempt` in audit (per

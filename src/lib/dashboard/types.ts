@@ -1,7 +1,7 @@
 // Dashboard v1 Phase B · payload shape (DATA_CONTRACT §3).
 // Widget slug map: hero(w5,w6) · sub(w2,w3,w5,w9) · w8_monthlyPL · w13_expense
 // · side(tasks,cidRisk,newProjects,teamActivity) · w10_gateway · w15_alerts
-// · w11_topProjects · w17_strategyMatrix. See mockup_M11_v2.html for layout.
+// · w11_topProjects. See mockup_M11_v2.html for layout.
 
 import type { TimeframeRange, TimeframeGranularity } from './timeframe';
 import type { ViewMode } from '../view-mode';
@@ -261,18 +261,6 @@ export type TopProjectsBlock = {
   rows: TopProjectRow[];
 };
 
-export type StrategyMatrixBlock = {
-  rows: string[];
-  cols: string[];
-  cells: number[][];
-  winners: Array<{ strategy: string; audience: string; roi: number; rank: 1 | 2 | 3 }>;
-  dataAvailability: {
-    totalCampaignsWithProfile: number;
-    profileFilledRatio: number;
-    lowDataWarning: boolean;
-  };
-} | null; // null when STAFF role (D17) — widget hidden
-
 // CANON §4 · canonical money block (2026-08-06 money hotfix).
 // New consumers should read from `money.*`.
 // Revenue-side fields (commissionEarned/Received, roiAccrual/roiCash,
@@ -401,6 +389,5 @@ export type DashboardV1Payload = {
   w10_gateway: GatewaySplitRow[];
   w15_alerts: AlertSummary;
   w11_topProjects: TopProjectsBlock;
-  w17_strategyMatrix: StrategyMatrixBlock;
   dataHealth: DataHealth;
 };

@@ -17,9 +17,7 @@ const ALLOWED_ACTIONS = new Set([
   'analytics-hub.total-ads.view',
   'analytics-hub.expense.view',
   'analytics-hub.top-projects.view',
-  // Analytics Hub Phase C · FIX-P5 · 5 slug/pages beyond the hub itself.
-  'campaigns.strategy-matrix.view',
-  'campaigns.strategy-matrix.cell_drill',
+  // Analytics Hub Phase C · FIX-P5 · slug/pages beyond the hub itself.
   'accounts.cid-risk.view',
   'hr.employees.tasks.view',
   'hr.employees.activity.view',

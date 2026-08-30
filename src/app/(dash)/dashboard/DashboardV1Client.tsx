@@ -2,10 +2,10 @@
 
 // Dashboard V1 · Phase C · client shell.
 // IA/N5 (2026-08-12 · D13): bỏ render W10 (GatewaySplitW10) + W17 (StrategyMatrixW17).
-// Payload fetch-data.ts GIỮ NGUYÊN: w17 nuôi /strategy-matrix (route sống D4,
-// leaderOnly — strategy-matrix/page.tsx:81 đọc payload.w17_strategyMatrix);
-// w10 không còn consumer sau khối này (đo bằng grep trong report), khối kế
-// tiếp có thể xoá khỏi fetch-data. Đây là khối UI THUẦN — không đụng fetch-data.
+// W10 payload wiring KEPT (GatewaySplit block still exists · D13 render-only removal).
+// W17 removed entirely by HF-STRATEGY-DROP (30/08) — page /strategy-matrix +
+// widget file + payload field w17_strategyMatrix + StrategyMatrixBlock type +
+// deep-link schema all deleted in same block.
 //
 // Marked 'use client' so children can use hooks (useCurrencyMode, useRouter).
 // Payload comes from Phase B fetchDashboardData — already USD-frozen, filtered,
@@ -116,7 +116,8 @@ export default function DashboardV1Client({
 
         {/* IA/N5 (D13) · sau W13 Expense → TopProjectsW11 (đổi label "Top Offers")
              → cụm 2×2 [Tasks · TeamActivity / CidRiskW12 · NewProjectsW18].
-             W10 (GatewaySplit) và W17 (StrategyMatrix) đã bỏ render (D13). */}
+             W10 (GatewaySplit) đã bỏ render (D13). W17 (StrategyMatrix) đã xoá
+             cả file + payload (HF-STRATEGY-DROP 30/08). */}
 
         {/* W11 top projects with W16 aggregate/detail toggle — moneyVisible drops
              "Comm / ROI-1 / Lãi-Lỗ" columns for STAFF; spend cols still show. */}

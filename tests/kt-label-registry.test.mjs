@@ -251,7 +251,6 @@ const TOUCHED = [
   'src/app/(dash)/dashboard/widgets/TopProjectsW11.tsx',
   'src/app/(dash)/employees/leaderboard/_components/LeaderboardTable.tsx',
   'src/app/(dash)/expenses/page.tsx',
-  'src/app/(dash)/strategy-matrix/_components/CellDrillDrawer.tsx',
   'src/app/(dash)/treasury/fund/FundWorkspace.tsx',
   'src/app/(dash)/treasury/reconciliation/ReconciliationWorkspace.tsx',
   'src/components/cockpit/OfferCockpitView.tsx',

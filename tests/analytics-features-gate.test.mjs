@@ -1,18 +1,17 @@
 // Analytics Hub · features.ts gate lock — cập nhật cho IA v2 nav v4 (N2a).
-// LOCK 5 gated slug (`GATED_FEATURES` Feature-Access console) + 3 slug ĐẶC BIỆT
-// non-gated (`/analytics-hub`, `/strategy-matrix`, `/cid-risk`) — nếu 1 trong 3
-// bị move vào `GATED_HREFS`, Analytics Hub biến khỏi nav mọi vai trò non-system.
+// LOCK 5 gated slug (`GATED_FEATURES` Feature-Access console) + 2 slug ĐẶC BIỆT
+// non-gated (`/analytics-hub`, `/cid-risk`) — nếu 1 trong 2 bị move vào
+// `GATED_HREFS`, Analytics Hub biến khỏi nav mọi vai trò non-system.
 //
 // Nav-v4 sync (N2a 2026-08-12):
-//   · GỠ assertion "NEW badge" cho 3 slug — nav v4 không dùng badge NEW cho
+//   · GỠ assertion "NEW badge" cho 2 slug — nav v4 không dùng badge NEW cho
 //     bộ item này (Jason chốt danh sách 7 section English, không có nhãn NEW
 //     nào trong PLAN-IA §3).
-//   · GỠ assertion "/strategy-matrix có leaderOnly" — item RỜI NAV theo D4
-//     (hạ khỏi cấp 1). Route giữ `leaderOnly` ở tầng route; nav-data.ts KHÔNG
-//     còn advertise item này.
-//   · GIỮ nav-data.ts phải có `/analytics-hub` + `/cid-risk` (2/3 slug ở lại
-//     nav v4 — Finance/Ads section). `/strategy-matrix` KHÔNG kiểm nav.
+//   · GIỮ nav-data.ts phải có `/analytics-hub` + `/cid-risk` (nav v4 —
+//     Finance/Ads section).
 //   · GIỮ `/analytics-hub` phải có `leaderOnly: true` (PLAN-IA §3 GATE NAV).
+// HF-STRATEGY-DROP (30/08): `/strategy-matrix` slug removed entirely (page +
+// widget + payload + schema deleted); dropped from MUST_NOT_GATE list.
 
 let pass = 0, fail = 0;
 function ok(m)  { console.log(`  ✓ ${m}`); pass++; }
@@ -42,7 +41,6 @@ for (const slug of MUST_GATE) {
 // Slugs that MUST NOT be gated (Analytics Hub Phase A additions — non-gated).
 const MUST_NOT_GATE = [
   '/analytics-hub',
-  '/strategy-matrix',
   '/cid-risk',
 ];
 
@@ -51,8 +49,7 @@ for (const slug of MUST_NOT_GATE) {
   else ok(`R5 preserved: ${slug} absent from GATED_HREFS`);
 }
 
-// Nav-data.ts assertion — 2/3 slug ở lại nav v4 (Finance/Ads). `/strategy-matrix`
-// KHÔNG kiểm nav vì đã rời nav theo D4.
+// Nav-data.ts assertion — 2 slug ở lại nav v4 (Finance/Ads).
 const nav = readFileSync(resolve(process.cwd(), 'src/components/shell/nav-data.ts'), 'utf8');
 const NAV_MUST_ADVERTISE = ['/analytics-hub', '/cid-risk'];
 for (const slug of NAV_MUST_ADVERTISE) {
@@ -60,8 +57,7 @@ for (const slug of NAV_MUST_ADVERTISE) {
   else bad(`nav-data.ts missing ${slug} — nav v4 patch incomplete`);
 }
 
-// `/analytics-hub` phải giữ `leaderOnly: true` (PLAN-IA §3 GATE NAV — chỉ mình
-// slug này còn leaderOnly, `/strategy-matrix` đã rời nav).
+// `/analytics-hub` phải giữ `leaderOnly: true` (PLAN-IA §3 GATE NAV).
 {
   const hasLeaderOnlyForHub =
     /\{\s*href:\s*'\/analytics-hub',[^}]*leaderOnly:\s*true/.test(nav);

@@ -87,7 +87,6 @@ import type {
   TeamActivityRow,
   TopProjectRow,
   TopProjectsMode,
-  StrategyMatrixBlock,
 } from './types';
 
 export class MembershipInactiveError extends Error {
@@ -1036,97 +1035,6 @@ async function queryTopProjects(ctx: Ctx): Promise<{ mode: TopProjectsMode; rows
   return { mode: 'AGGREGATE_DOMAIN', rows: rows.slice(0, 10) };
 }
 
-async function queryStrategyMatrix(ctx: Ctx): Promise<StrategyMatrixBlock> {
-  if (ctx.role === 'STAFF') return null; // D17
-
-  const startYmd = ymdVN(new Date(ctx.range.from));
-  const endYmd = ymdVN(new Date(ctx.range.to));
-
-  // Patch P12 · guard NULL / non-object / missing keys via raw SQL. Prisma
-  // JSONB filters can't express `jsonb_typeof = 'object'`, so use $queryRaw.
-  type MatrixRow = { strategy: string; audience: string; roi_avg: number; n: number };
-  const wsClause = ctx.workspaceIds.length
-    ? `ao."workspaceId" IN (${ctx.workspaceIds.join(',')})`
-    : `TRUE`;
-  const rows = await withTimeoutFallback<MatrixRow[]>(
-    (tx) => tx.$queryRawUnsafe<MatrixRow[]>(`
-      SELECT
-        ao."setupProfile"->>'bidStrategy' AS strategy,
-        aud AS audience,
-        AVG(dro."roi")::float AS roi_avg,
-        COUNT(*)::int AS n
-      FROM "AffiliateOffer" ao
-      CROSS JOIN LATERAL jsonb_array_elements_text(ao."setupProfile"->'audience') AS aud
-      JOIN "DailyRollupByOffer" dro ON dro."affiliateOfferId" = ao.id
-      WHERE ${wsClause}
-        AND dro."date" BETWEEN '${startYmd}' AND '${endYmd}'
-        AND ao."setupProfile" IS NOT NULL
-        AND jsonb_typeof(ao."setupProfile") = 'object'
-        AND ao."setupProfile" ? 'bidStrategy'
-        AND ao."setupProfile" ? 'audience'
-        AND jsonb_typeof(ao."setupProfile"->'audience') = 'array'
-        AND ao."setupProfile"->>'bidStrategy' IS NOT NULL
-        AND dro."roi" IS NOT NULL
-      GROUP BY strategy, audience
-      HAVING COUNT(*) >= 3
-    `),
-    [],
-  );
-
-  const totalWithProfile = await withTimeoutFallback(
-    (tx) => tx.affiliateOffer.count({
-      where: { ...wsFilter(ctx), setupProfile: { not: Prisma_JsonNull() } as any },
-    }),
-    0,
-  );
-
-  const totalCells = rows.length;
-  if (totalCells === 0) {
-    return {
-      rows: [], cols: [], cells: [], winners: [],
-      dataAvailability: {
-        totalCampaignsWithProfile: totalWithProfile,
-        profileFilledRatio: 0,
-        lowDataWarning: true,
-      },
-    };
-  }
-
-  const rowsUniq = Array.from(new Set(rows.map((r) => r.strategy))).sort();
-  const colsUniq = Array.from(new Set(rows.map((r) => r.audience))).sort();
-  const cells: number[][] = rowsUniq.map(() => colsUniq.map(() => 0));
-  for (const r of rows) {
-    const ri = rowsUniq.indexOf(r.strategy);
-    const ci = colsUniq.indexOf(r.audience);
-    if (ri >= 0 && ci >= 0) cells[ri][ci] = r.roi_avg;
-  }
-  const flat = rows
-    .slice()
-    .sort((a, b) => b.roi_avg - a.roi_avg)
-    .slice(0, 3);
-  return {
-    rows: rowsUniq, cols: colsUniq, cells,
-    winners: flat.map((f, idx) => ({
-      strategy: f.strategy,
-      audience: f.audience,
-      roi: f.roi_avg,
-      rank: (idx + 1) as 1 | 2 | 3,
-    })),
-    dataAvailability: {
-      totalCampaignsWithProfile: totalWithProfile,
-      profileFilledRatio: totalWithProfile > 0 ? Math.min(1, rows.length / totalWithProfile) : 0,
-      lowDataWarning: rows.reduce((s, r) => s + r.n, 0) < 30,
-    },
-  };
-}
-
-// tiny inline import shim so we don't pull the whole Prisma namespace on hot path
-function Prisma_JsonNull() {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const { Prisma } = require('@prisma/client') as { Prisma: { JsonNull: unknown } };
-  return Prisma.JsonNull;
-}
-
 // ─── Payload assembly ────────────────────────────────────────────────────
 
 async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
@@ -1140,7 +1048,6 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     topProjects,
     alerts,
     tasks, newProjects, teamActivity,
-    matrix,
     usdCtx, // K3b V5 · saleRateMap 1 lần per query — cùng scope wsFilter với commissionCur/Prev.
   ] = await Promise.all([
     queryCommissionForPeriod(ctx, ctx.range, visibleCids),
@@ -1158,7 +1065,6 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     querySideTasks(ctx),
     queryNewProjects(ctx),
     queryTeamActivity(ctx, visibleCids),
-    queryStrategyMatrix(ctx),
     getCommissionUsdContext(wsFilter(ctx)),
   ]) as [
     Awaited<ReturnType<typeof queryCommissionForPeriod>>,
@@ -1171,7 +1077,6 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
     Awaited<ReturnType<typeof querySideTasks>>,
     Awaited<ReturnType<typeof queryNewProjects>>,
     Awaited<ReturnType<typeof queryTeamActivity>>,
-    Awaited<ReturnType<typeof queryStrategyMatrix>>,
     CommissionUsdCtx,
   ];
 
@@ -1644,7 +1549,6 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
       topThree: topAlerts,
     },
     w11_topProjects: topProjectsFinal,
-    w17_strategyMatrix: matrix,
     dataHealth,
   };
 }

@@ -25,7 +25,7 @@ export type _MembershipInactiveErrorRef = typeof MembershipInactiveError;
 
 export const DASHBOARD_CONTRACTS: readonly ContractEntry[] = [
   {
-    want: 'RSC · fetch full dashboard aggregated data (rollup + expense + commission + top-projects + strategy-matrix) cho 1 workspace + timeframe',
+    want: 'RSC · fetch full dashboard aggregated data (rollup + expense + commission + top-projects) cho 1 workspace + timeframe',
     callee: {
       module: 'src/lib/dashboard/fetch-data.ts',
       symbol: 'fetchDashboardData',
@@ -35,7 +35,7 @@ export const DASHBOARD_CONTRACTS: readonly ContractEntry[] = [
     identity: { server: 'session-cookie+role-tier', client: 'none' },
     returns: {
       type: 'Promise<DashboardV1Payload>',
-      okShape: 'DashboardV1Payload {rollup, expense, commission, topProjects, strategyMatrix, newProjects, teamActivity, viewMode, ...}',
+      okShape: 'DashboardV1Payload {rollup, expense, commission, topProjects, newProjects, teamActivity, viewMode, ...}',
       failShape: 'throws MembershipInactiveError khi non-SYSTEM và không có active workspace (RSC caller catch → redirect /limbo)',
     },
     refuses: [

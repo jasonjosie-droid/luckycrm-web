@@ -339,8 +339,7 @@ export async function rollupDaily(dateFrom: string, dateTo: string): Promise<Rol
       b = { workspaceId, date: c.entryDate, affiliateOfferId: c.affiliateOfferId, currency: c.currency, clicks: 0, cost: 0, costUsd: 0, commissionAmount: 0, commissionUsd: 0, commissionUsdAccrual: 0 };
       offerBuckets.set(key, b);
     }
-    // commissionAmount native — mọi status (behavior gốc, không đổi để không phá
-    // consumer strategy-matrix đọc `roi = paybackRatio(commissionAmount, cost)`).
+    // commissionAmount native — mọi status (behavior gốc).
     b.commissionAmount += num(c.grossAmount);
     // R vòng SỬA (2026-08-11) · HAI CỘT commission — Jason chốt Option C.
     //   commissionUsd        = RECEIVED-only           → hệ TIỀN MẶT (BILLING_CANON §5)

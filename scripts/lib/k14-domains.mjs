@@ -17,7 +17,6 @@ export const K14B_DOMAINS = new Set([
   'scripts',
   'page:employees',
   'page:accounts',
-  'page:strategy-matrix',
   'page:commission',
   'page:expenses',
   'page:cid-risk',

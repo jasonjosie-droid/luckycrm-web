@@ -191,7 +191,6 @@
 .lg\:grid-cols-4
 .lg\:grid-cols-\[1\.55fr_1fr\]
 .lg\:grid-cols-\[1fr_400px\]
-.lg\:grid-cols-\[minmax\(0\2c 1fr\)_minmax\(320px\2c 420px\)\]
 .list-decimal
 .list-disc
 .list-none
@@ -273,7 +272,6 @@
 .min-w-\[28px\]
 .min-w-\[36px\]
 .min-w-\[480px\]
-.min-w-\[600px\]
 .min-w-\[80px\]
 .min-w-full
 .ml-0
@@ -286,7 +284,6 @@
 .motion-safe\:hover\:scale-\[1\.08\]:hover
 .motion-safe\:transition-transform
 .mr-1
-.mr-1\.5
 .mr-2
 .mt-0\.5
 .mt-1
@@ -460,7 +457,6 @@
 .w-4
 .w-48
 .w-6
-.w-64
 .w-\[88px\]
 .w-fit
 .w-full

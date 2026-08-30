@@ -78,7 +78,6 @@
 {"from":"/settings/mail-resources","fromType":"page","to":"Department","toType":"model","kind":"db"}
 {"from":"/settings/mail-resources","fromType":"page","to":"MailResource","toType":"model","kind":"db"}
 {"from":"/settings/mail-resources","fromType":"page","to":"User","toType":"model","kind":"db"}
-{"from":"/strategy-matrix","fromType":"page","to":"GoogleAdsAccount","toType":"model","kind":"db"}
 {"from":"/telegram","fromType":"page","to":"TelegramConfig","toType":"model","kind":"db"}
 {"from":"/treasury/fund","fromType":"page","to":"AffiliateOffer","toType":"model","kind":"db"}
 {"from":"/treasury/fund","fromType":"page","to":"CommissionEntry","toType":"model","kind":"db"}
@@ -805,19 +804,6 @@
 {"from":"/spy-hub","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/spy-hub","fromType":"page","to":"src/components/tasks/DomainPlanChip.tsx","toType":"component","kind":"import"}
 {"from":"/spy-hub","fromType":"page","to":"src/lib/entitlements.ts","toType":"lib","kind":"import"}
-{"from":"/strategy-matrix","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
-{"from":"/strategy-matrix","fromType":"page","to":"/strategy-matrix","toType":"page","kind":"import"}
-{"from":"/strategy-matrix","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
-{"from":"/strategy-matrix","fromType":"page","to":"src/lib/access-alert.ts","toType":"lib","kind":"import"}
-{"from":"/strategy-matrix","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}
-{"from":"/strategy-matrix","fromType":"page","to":"src/lib/analytics/deep-link-schema.ts","toType":"lib","kind":"import"}
-{"from":"/strategy-matrix","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
-{"from":"/strategy-matrix","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
-{"from":"/strategy-matrix","fromType":"page","to":"src/lib/dashboard/fetch-data.ts","toType":"lib","kind":"import"}
-{"from":"/strategy-matrix","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
-{"from":"/strategy-matrix","fromType":"page","to":"src/lib/dashboard/types.ts","toType":"lib","kind":"import","typeOnly":true}
-{"from":"/strategy-matrix","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
-{"from":"/strategy-matrix","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/telegram","fromType":"page","to":"/telegram","toType":"page","kind":"import"}
 {"from":"/telegram","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/telegram","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}

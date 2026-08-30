@@ -470,7 +470,10 @@ assert.ok(a0.totalLoad.total >= 3333,
 // script pandora-baseline "sửa code cho hết trước, hoặc mở D-decision", chọn
 // sửa · giữ mệnh đề thứ tự "parseTargetInput TRƯỚC hasPermission TRƯỚC upsert"
 // khoá bằng V4-P4b/P4c/P4c-helper).
-assert.equal(a0.counts.duplicateSymbols, 111, `[NEO-M6] duplicateSymbols=111 (§HF-TOMBSTONE-SWEEP 6e980cd -1: delete 6 tombstone stubs removes 1 dup redirect symbol); got ${a0.counts.duplicateSymbols}`);
+// UNION merge (D315 vế 4): HF-TOMBSTONE-SWEEP -1 (6 tombstone stubs remove 1 dup
+// redirect symbol) + HF-STRATEGY-DROP -1 (StrategyMatrixW17 removes 1 dup pair
+// with MatrixGrid/CellDrillDrawer). Additive: 112 → 111 → 110.
+assert.equal(a0.counts.duplicateSymbols, 110, `[NEO-M6] duplicateSymbols=110 (§HF-1 V5+V7 khuôn D174/D175 + generator · HF-TOMBSTONE-SWEEP -1 · HF-STRATEGY-DROP -1); got ${a0.counts.duplicateSymbols}`);
 // 61 → 57 (§HF-1 · 2026-08-23 · V5/D209 · -4 blocks: xoá thân
 // computeBudgetTerms + BudgetTermsInput ở compute-metrics.ts, kèm thân đã
 // dời sang sidecar budget-terms.mjs không đối xứng với source cũ ⇒ 4 block
@@ -570,10 +573,12 @@ assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1
 // change là ADD COLUMN TelegramConfig.scheduleTime + lastSentAt · KHÔNG bảng
 // mới). D108 tiền lệ — bất biến đếm đổi CHỦ ĐÍCH · UNION discipline (worker
 // `-8d` precedent · SOFT rule D315-EXT): sum deltas of both lineages.
-// §HF-TOMBSTONE-SWEEP 6e980cd (2026-08-30): pages 76→70 (-6 tombstone routes: /ai, /anomalies, /campaigns, /campaigns/overview, /operations, /tasks).
-// §HF-NAV-RECON (2026-08-30): navItems 46→47 (+/treasury/reconciliation Finance). UNION merge per D315 vế 4 — two deltas different keys same object.
-// §HF-SEARCH (2026-08-30): pages 70→69 (-1 /search route: page.tsx + SearchClient.tsx · CommandPalette Ctrl+K covers 100%). UNION merge extend per D315 vế 4.
-const OLD_9_LKCRM = { pages: 69, apiRoutes: 204, models: 95, libs: 204, navItems: 47 };
+// §HF-TOMBSTONE-SWEEP 6e980cd (2026-08-30): pages 76→70 (-6 tombstone routes).
+// §HF-NAV-RECON (2026-08-30): navItems 46→47 (+/treasury/reconciliation Finance).
+// §HF-SEARCH (2026-08-30): pages 70→69 (-1 /search route: page.tsx + SearchClient.tsx).
+// §HF-STRATEGY-DROP (2026-08-30): pages 69→68 (-1 /strategy-matrix page · α widen).
+// UNION merge extend per D315 vế 4 — all 4 K7-fix chain blocks accumulate here.
+const OLD_9_LKCRM = { pages: 68, apiRoutes: 204, models: 95, libs: 204, navItems: 47 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -586,9 +591,11 @@ const OLD_9_LKCRM = { pages: 69, apiRoutes: 204, models: 95, libs: 204, navItems
 // §K3c-ACT-UI (D297·D301 · 29/08): drift 283→285 vì 2 route API mới
 // (/api/management/{activity,digest}) CHƯA có card entry trong pandora config
 // (MISSING_CARD +2). Card ownership defer đến sau golive · nợ có danh sách.
-// §HF-TOMBSTONE-SWEEP 6e980cd: drift 285→279 (-6 MISSING_CARD entries for deleted tombstone routes).
-// §HF-SEARCH (2026-08-30): drift 279→278 (-1 MISSING_CARD entry for /search deleted route). UNION extend D315 vế 4.
-const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 278 };
+// §HF-TOMBSTONE-SWEEP 6e980cd: drift 285→279 (-6 MISSING_CARD tombstone routes).
+// §HF-SEARCH (2026-08-30): drift 279→278 (-1 MISSING_CARD /search route).
+// §HF-STRATEGY-DROP (2026-08-30): drift 278→277 (-1 MISSING_CARD /strategy-matrix page).
+// UNION extend D315 vế 4 — 4 K7-fix chain deltas accumulate.
+const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 277 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
@@ -600,7 +607,10 @@ if (!LPP_MISSING_S3) {
 // K1a-NAV6 gates 283→284: +1 gate cho /management/page.tsx (requireSession + hasAtLeastRank).
 // §K3c-ACT-UI gates 284→286: +2 gate cho /api/management/{activity,digest} (helper
 // requireSession + requireActivityLogRead/requireActivityDigestEdit).
-assert.equal(a0.counts.gates, 279, `[NEO-M6] gates=279 (§HF-TOMBSTONE-SWEEP 6e980cd -6 + §HF-SEARCH -1 /search: 280→279 UNION extend D315 vế 4); got ${a0.counts.gates}`);
+// §HF-TOMBSTONE-SWEEP -6 (6 tombstone route gates) · §HF-SEARCH -1 (/search gate)
+// · §HF-STRATEGY-DROP -1 (/strategy-matrix helper gate {locks:['authn']}).
+// UNION extend D315 vế 4 — 4 K7-fix chain deltas: 286→280→279→278.
+assert.equal(a0.counts.gates, 278, `[NEO-M6] gates=278 (K3c +2: /api/management/{activity,digest} gates · HF-TOMBSTONE-SWEEP -6 · HF-SEARCH -1 · HF-STRATEGY-DROP -1); got ${a0.counts.gates}`);
 
 // ============================================================
 // MUTATIONS · SÀN đột biến (luật 8f)
@@ -675,8 +685,10 @@ function runMutS3(patchFn, label) {
   //       H5) — dedupe · 0 bump.
   // Atlas dedupe (from,to,kind) tuple: ship pre-rebase measured net +1 (308).
   // Post-rebase UNION target = 309 + K3c +1 = 310. Xác nhận EXACT sau regen.
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 310,
-    `[MUT⑳] shift phải bằng ĐÚNG 310 db edges (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 · §HF-GRANT-MODEL +2 · HF-BONUS-SURFACE -1 · §HF-SYNC-SILENT +1 · §CHOT-SO PHA 2 +2 · §CHOT-SO-SERVER +2 · §K3a-ACT-CORE +3 · §K4b-ACTPLAN +1 · §K4a-REMIND +1 · §K3c-ACT-UI +1). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  // HF-STRATEGY-DROP (30/08): -1 vì xoá strategy-matrix/_components/CellDrillDrawer.tsx
+  // db edge → GoogleAdsAccount. Target: 309.
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 309,
+    `[MUT⑳] shift phải bằng ĐÚNG 309 db edges (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 · §HF-GRANT-MODEL +2 · HF-BONUS-SURFACE -1 · §HF-SYNC-SILENT +1 · §CHOT-SO PHA 2 +2 · §CHOT-SO-SERVER +2 · §K3a-ACT-CORE +3 · §K4b-ACTPLAN +1 · §K4a-REMIND +1 · §K3c-ACT-UI +1 · HF-STRATEGY-DROP -1). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

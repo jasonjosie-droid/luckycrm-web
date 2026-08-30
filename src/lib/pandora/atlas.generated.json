@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-08-30T10:51:14+07:00",
-  "gitSha": "c2f3c92",
+  "generatedAt": "2026-08-30T11:05:01+07:00",
+  "gitSha": "b270fb4",
   "counts": {
-    "pages": 69,
+    "pages": 68,
     "apiRoutes": 204,
     "models": 95,
     "libs": 204,
@@ -13,20 +13,20 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
-    "drift": 278,
-    "edges": 1298,
-    "gates": 279,
+    "drift": 277,
+    "edges": 1284,
+    "gates": 278,
     "unmappedSources": 0,
-    "duplicateSymbols": 111,
+    "duplicateSymbols": 110,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3398,
-    "totalLoadGate": 346,
-    "totalLoadTotal": 3744,
+    "totalLoadEdge": 3359,
+    "totalLoadGate": 345,
+    "totalLoadTotal": 3704,
     "playbookBasenameConflict": 0,
-    "found": 544,
-    "scanned": 544,
+    "found": 538,
+    "scanned": 538,
     "unreadable": 0
   },
   "pages": [
@@ -329,11 +329,6 @@
       "href": "/spy-hub",
       "file": "src/app/(dash)/spy-hub/page.tsx",
       "hash": "21e4acf2"
-    },
-    {
-      "href": "/strategy-matrix",
-      "file": "src/app/(dash)/strategy-matrix/page.tsx",
-      "hash": "9d02e4ed"
     },
     {
       "href": "/telegram",
@@ -725,7 +720,7 @@
     {
       "path": "/api/audit/log",
       "file": "src/app/api/audit/log/route.ts",
-      "hash": "19f36ad5",
+      "hash": "417d199a",
       "methods": [
         "POST"
       ]
@@ -2919,7 +2914,7 @@
     {
       "path": "src/lib/access-alert.ts",
       "loc": 110,
-      "hash": "cdb7e99d"
+      "hash": "34395cbc"
     },
     {
       "path": "src/lib/access.ts",
@@ -3048,8 +3043,8 @@
     },
     {
       "path": "src/lib/analytics/deep-link-schema.ts",
-      "loc": 308,
-      "hash": "29ec437e"
+      "loc": 291,
+      "hash": "133c467e"
     },
     {
       "path": "src/lib/analytics/earned-month.ts",
@@ -3439,7 +3434,7 @@
     {
       "path": "src/lib/dashboard-contract.ts",
       "loc": 52,
-      "hash": "ba398e91"
+      "hash": "d7dc0e26"
     },
     {
       "path": "src/lib/dashboard/cache-invalidator.ts",
@@ -3453,8 +3448,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1677,
-      "hash": "b829555b"
+      "loc": 1581,
+      "hash": "2b31a026"
     },
     {
       "path": "src/lib/dashboard/scale-ngang.ts",
@@ -3468,8 +3463,8 @@
     },
     {
       "path": "src/lib/dashboard/types.ts",
-      "loc": 407,
-      "hash": "60231bb0"
+      "loc": 394,
+      "hash": "171d0474"
     },
     {
       "path": "src/lib/db.ts",
@@ -3793,8 +3788,8 @@
     },
     {
       "path": "src/lib/rollup.ts",
-      "loc": 432,
-      "hash": "63ce153a"
+      "loc": 431,
+      "hash": "093c00a8"
     },
     {
       "path": "src/lib/search.ts",
@@ -5128,12 +5123,6 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/spy-hub",
-      "detail": "route có trong Atlas, không card nào owns_routes cover"
-    },
-    {
-      "type": "MISSING_CARD",
-      "severity": "red",
-      "subject": "/strategy-matrix",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -7009,13 +6998,6 @@
       "from": "/settings/mail-resources",
       "fromType": "page",
       "to": "User",
-      "toType": "model",
-      "kind": "db"
-    },
-    {
-      "from": "/strategy-matrix",
-      "fromType": "page",
-      "to": "GoogleAdsAccount",
       "toType": "model",
       "kind": "db"
     },
@@ -12128,99 +12110,6 @@
       "kind": "import"
     },
     {
-      "from": "/strategy-matrix",
-      "fromType": "page",
-      "to": "/analytics-hub",
-      "toType": "page",
-      "kind": "import"
-    },
-    {
-      "from": "/strategy-matrix",
-      "fromType": "page",
-      "to": "/strategy-matrix",
-      "toType": "page",
-      "kind": "import"
-    },
-    {
-      "from": "/strategy-matrix",
-      "fromType": "page",
-      "to": "src/components/shell/icons.tsx",
-      "toType": "component",
-      "kind": "import"
-    },
-    {
-      "from": "/strategy-matrix",
-      "fromType": "page",
-      "to": "src/lib/access-alert.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/strategy-matrix",
-      "fromType": "page",
-      "to": "src/lib/access.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/strategy-matrix",
-      "fromType": "page",
-      "to": "src/lib/analytics/deep-link-schema.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/strategy-matrix",
-      "fromType": "page",
-      "to": "src/lib/auth.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/strategy-matrix",
-      "fromType": "page",
-      "to": "src/lib/auth.ts",
-      "toType": "lib",
-      "kind": "import",
-      "typeOnly": true
-    },
-    {
-      "from": "/strategy-matrix",
-      "fromType": "page",
-      "to": "src/lib/dashboard/fetch-data.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/strategy-matrix",
-      "fromType": "page",
-      "to": "src/lib/dashboard/timeframe.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/strategy-matrix",
-      "fromType": "page",
-      "to": "src/lib/dashboard/types.ts",
-      "toType": "lib",
-      "kind": "import",
-      "typeOnly": true
-    },
-    {
-      "from": "/strategy-matrix",
-      "fromType": "page",
-      "to": "src/lib/db.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/strategy-matrix",
-      "fromType": "page",
-      "to": "src/lib/field-registry.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
       "from": "/telegram",
       "fromType": "page",
       "to": "/telegram",
@@ -16346,12 +16235,12 @@
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
-        "inline:getSession@29"
+        "inline:getSession@27"
       ],
       "inlineSignals": [
         {
           "signal": "getSession",
-          "line": 29
+          "line": 27
         }
       ]
     },
@@ -20164,29 +20053,6 @@
       "inlineSignals": []
     },
     {
-      "node": "/strategy-matrix",
-      "nodeType": "page",
-      "file": "src/app/(dash)/strategy-matrix/page.tsx",
-      "publicPolicy": null,
-      "gateStyle": "helper",
-      "locks": [
-        "authn"
-      ],
-      "evidence": [
-        "helper:requireSession@31"
-      ],
-      "inlineSignals": [
-        {
-          "signal": "getEffectiveRole",
-          "line": 32
-        },
-        {
-          "signal": "page-redirect-gate",
-          "line": 79
-        }
-      ]
-    },
-    {
       "node": "/telegram",
       "nodeType": "page",
       "file": "src/app/(dash)/telegram/page.tsx",
@@ -20995,12 +20861,6 @@
       "nodeType": "page"
     },
     {
-      "file": "src/app/(dash)/dashboard/widgets/StrategyMatrixW17.tsx",
-      "rule": "R3_APP_CHILD_FILE",
-      "node": "/dashboard",
-      "nodeType": "page"
-    },
-    {
       "file": "src/app/(dash)/dashboard/widgets/SubTileW2.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/dashboard",
@@ -21424,36 +21284,6 @@
       "file": "src/app/(dash)/spy-hub/SpyHubClient.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/spy-hub",
-      "nodeType": "page"
-    },
-    {
-      "file": "src/app/(dash)/strategy-matrix/_components/CellDrillDrawer.tsx",
-      "rule": "R3_APP_CHILD_FILE",
-      "node": "/strategy-matrix",
-      "nodeType": "page"
-    },
-    {
-      "file": "src/app/(dash)/strategy-matrix/_components/MatrixGrid.tsx",
-      "rule": "R3_APP_CHILD_FILE",
-      "node": "/strategy-matrix",
-      "nodeType": "page"
-    },
-    {
-      "file": "src/app/(dash)/strategy-matrix/error.tsx",
-      "rule": "R3_APP_CHILD_FILE",
-      "node": "/strategy-matrix",
-      "nodeType": "page"
-    },
-    {
-      "file": "src/app/(dash)/strategy-matrix/loading.tsx",
-      "rule": "R3_APP_CHILD_FILE",
-      "node": "/strategy-matrix",
-      "nodeType": "page"
-    },
-    {
-      "file": "src/app/(dash)/strategy-matrix/page.tsx",
-      "rule": "R1_APP_PAGE_FILE",
-      "node": "/strategy-matrix",
       "nodeType": "page"
     },
     {
@@ -23721,7 +23551,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 1132
+            "line": 1040
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23789,7 +23619,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 225
+            "line": 224
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23806,7 +23636,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 168
+            "line": 167
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -23823,7 +23653,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 147
+            "line": 146
           },
           {
             "file": "src/lib/permissions/server.ts",
@@ -24161,7 +23991,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 1658
+            "line": 1562
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -24411,23 +24241,6 @@
           {
             "file": "src/app/(dash)/dashboard/format.ts",
             "line": 52
-          }
-        ],
-        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
-      },
-      {
-        "kind": "symbol",
-        "dedupeId": "symbol:fmtRoi",
-        "name": "fmtRoi",
-        "count": 2,
-        "locations": [
-          {
-            "file": "src/app/(dash)/strategy-matrix/_components/MatrixGrid.tsx",
-            "line": 36
-          },
-          {
-            "file": "src/components/cockpit/CockpitPrimitives.tsx",
-            "line": 33
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25224,7 +25037,7 @@
           },
           {
             "file": "src/lib/analytics/deep-link-schema.ts",
-            "line": 41
+            "line": 40
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25361,7 +25174,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 152
+            "line": 151
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25500,7 +25313,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:Skel",
         "name": "Skel",
-        "count": 6,
+        "count": 5,
         "locations": [
           {
             "file": "src/app/(dash)/analytics-hub/loading.tsx",
@@ -25520,10 +25333,6 @@
           },
           {
             "file": "src/app/(dash)/employees/tasks/loading.tsx",
-            "line": 1
-          },
-          {
-            "file": "src/app/(dash)/strategy-matrix/loading.tsx",
             "line": 1
           }
         ],
@@ -25927,7 +25736,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 164
+            "line": 163
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -27227,9 +27036,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3398,
-    "gate": 346,
-    "total": 3744
+    "edge": 3359,
+    "gate": 345,
+    "total": 3704
   },
   "playbookBasenameConflict": []
 }

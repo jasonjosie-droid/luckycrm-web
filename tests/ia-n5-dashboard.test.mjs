@@ -4,7 +4,8 @@
 // second-copy-always-drifts). Bất biến kiểm 5 điều (EXECUTOR §10 V4):
 //
 //   (a)  WHITELIST import trong DashboardV1Client — bộ widget còn lại + ExplainButton
-//        (luật 23) · KHÔNG import GatewaySplitW10 · KHÔNG import StrategyMatrixW17
+//        (luật 23) · KHÔNG import GatewaySplitW10 (StrategyMatrixW17 file removed
+//        by HF-STRATEGY-DROP 30/08 — no path to re-import; guard dropped)
 //   (a2) file còn đúng 1 `<ExplainButton topic="billing-canon" ...` (dòng 67 hiện tại) —
 //        đột biến xoá dòng đó phải ĐỎ (luật 23 · call-site tài sản)
 //   (b)  thứ tự render: W13 → W11 → Tasks → Team → W12 → W18
@@ -65,8 +66,9 @@ console.log('\n▪ (a) DashboardV1Client · WHITELIST import + no W10/W17');
 const clientSrc = readFileSync(CLIENT_FILE, 'utf8');
 const clientCode = stripComments(clientSrc);
 
-// Bộ widget CÒN LẠI sau D13 (bỏ GatewaySplitW10 + StrategyMatrixW17) + ExplainButton
+// Bộ widget CÒN LẠI sau D13 (bỏ GatewaySplitW10 render) + ExplainButton
 // (luật 23 · nút `?` là tài sản, không được rơi mất trong sweep).
+// HF-STRATEGY-DROP (30/08): StrategyMatrixW17 file removed entirely.
 const EXPECTED_IMPORTS = [
   'TimeframeControl',
   'GranularityBadge',
@@ -89,7 +91,7 @@ const EXPECTED_IMPORTS = [
   'ExplainButton',
 ];
 
-const FORBIDDEN_IMPORTS = ['GatewaySplitW10', 'StrategyMatrixW17'];
+const FORBIDDEN_IMPORTS = ['GatewaySplitW10'];
 
 for (const name of EXPECTED_IMPORTS) {
   const re = new RegExp(`import\\s+${name}\\s+from\\s+['"]`);

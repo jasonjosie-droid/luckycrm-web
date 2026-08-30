@@ -39,7 +39,7 @@ await (async function main() {
   // ---- Rổ K14b (26 miền) — LOẠI khỏi K14c ----
   const _K14B = new Set([
     'scripts', 'page:employees', 'page:accounts', 'src/lib/offers', 'src/lib/ai',
-    'src/lib/reports.ts', 'src/lib/alerts', 'src/components/shell', 'page:strategy-matrix',
+    'src/lib/reports.ts', 'src/lib/alerts', 'src/components/shell',
     'src/lib/search.ts', 'src/lib/widget-data.ts', 'src/lib/dashboard', 'page:commission',
     'page:expenses', 'src/components/cockpit', 'src/lib/rollup.ts', 'page:cid-risk',
     'page:gamification', 'page:dashboard', 'src/lib/context-library', 'page:reports',

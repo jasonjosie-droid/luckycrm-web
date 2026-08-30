@@ -86,11 +86,10 @@ export default function TimeframeControl(
   // từ URL params — active prop chỉ là gợi ý khi URL chưa gắn ?tf/?from/?to.
   //
   // FIX-D (2026-08-07) · `showCompare`: mặc định true (dashboard v1 tiêu thụ ?cmp
-  // qua fetchDashboardData(..., compare)). Analytics-hub tabs + strategy-matrix
-  // chưa nối 8 call site, tick sẽ đổi URL nhưng không đổi số → truyền
-  // `showCompare={false}` để KHÔNG render khối checkbox tránh hứa hẹn dối.
-  // Phase E gỡ `showCompare={false}` ở TimeframePillShared sau khi wire 8 call
-  // site + render delta ở hero của analytics-hub tabs.
+  // qua fetchDashboardData(..., compare)). Analytics-hub tabs chưa nối call site,
+  // tick sẽ đổi URL nhưng không đổi số → truyền `showCompare={false}` để KHÔNG
+  // render khối checkbox tránh hứa hẹn dối. Phase E gỡ `showCompare={false}` ở
+  // TimeframePillShared sau khi wire call site + render delta ở hero của tab.
   props: { active?: TimeframeInput; showCompare?: boolean } = {},
 ) {
   const showCompare = props.showCompare !== false;
@@ -459,9 +458,9 @@ function PanelBody({
 
         {/* Compare toggle — Phase D (2026-08-07) · đã nối 4 mắt hạ nguồn cho
              /dashboard + /api/dashboard/v1. FIX-D (2026-08-07): CHỈ hiển thị ở
-             nơi tiêu thụ ?cmp (showCompare=true). Analytics-hub + strategy-matrix
-             truyền showCompare={false} qua TimeframePillShared → khối này không
-             render, không chừa chỗ trống. Phase E gỡ khi 8 call site nối xong. */}
+             nơi tiêu thụ ?cmp (showCompare=true). Analytics-hub truyền
+             showCompare={false} qua TimeframePillShared → khối này không render,
+             không chừa chỗ trống. Phase E gỡ khi call site nối xong. */}
         {showCompare ? (
           <label className="flex items-center gap-2 text-sm text-primary cursor-pointer">
             <input

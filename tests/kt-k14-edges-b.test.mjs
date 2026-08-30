@@ -52,7 +52,7 @@ await (async function main() {
   // -----------------------------------------------------------
   const _k14bDomains = new Set([
     'scripts',
-    'page:employees', 'page:accounts', 'page:strategy-matrix', 'page:commission',
+    'page:employees', 'page:accounts', 'page:commission',
     'page:expenses', 'page:cid-risk', 'page:gamification', 'page:dashboard',
     'page:reports', 'page:security', 'page:workspaces', 'page:attendance', 'page:kpi',
     'src/lib/offers', 'src/lib/ai', 'src/lib/alerts', 'src/lib/dashboard',
