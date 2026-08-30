@@ -78,7 +78,8 @@ export default function ExplainButton({ topic = 'billing-canon' }: { topic?: Top
           <div
             ref={dialogRef}
             tabIndex={-1}
-            className="max-w-2xl w-full max-h-[85vh] overflow-y-auto rounded-xl border border-decorative bg-surface-panel shadow-xl focus:outline-none"
+            className="max-w-2xl w-full max-h-[85vh] overflow-y-auto rounded-xl border border-decorative bg-surface-panel focus:outline-none"
+            style={{ boxShadow: 'var(--shadow-panel)' }}
           >
             <div className="sticky top-0 flex items-center justify-between gap-3 border-b border-decorative bg-surface-panel px-5 py-3">
               <h2 id="explain-title" className="text-base font-semibold text-primary">{title}</h2>

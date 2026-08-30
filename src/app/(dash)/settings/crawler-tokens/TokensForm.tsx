@@ -43,7 +43,7 @@ export default function TokensForm() {
   }
 
   return (
-    <div style={{ padding: 24, maxWidth: 900, margin: '0 auto', fontFamily: 'system-ui, sans-serif' }}>
+    <div style={{ padding: 24, maxWidth: 900, margin: '0 auto' }}>
       <h1 style={{ fontSize: 24, marginBottom: 8, display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name="lock" size={20} /> Crawler Tokens</h1>
       <p style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>SYSTEM+FOUNDER thêm token authentication cho platform crawler cần auth (UpPromote Bearer). Encrypted AES-256-GCM at rest.</p>
 
@@ -80,7 +80,7 @@ export default function TokensForm() {
               <td style={{ padding: 10, fontFamily: 'monospace' }}>{t.preview}</td>
               <td style={{ padding: 10, color: 'var(--text-secondary)' }}>{t.label || '—'}</td>
               <td style={{ padding: 10 }}>
-                <input type="checkbox" checked={t.active} onChange={(e) => toggle(t.id, e.target.checked)} />
+                <input type="checkbox" className="lp-checkbox" checked={t.active} onChange={(e) => toggle(t.id, e.target.checked)} />
               </td>
               <td style={{ padding: 10, fontSize: 12, color: 'var(--text-secondary)' }}>{new Date(t.createdAt).toLocaleString()}</td>
               <td style={{ padding: 10 }}>

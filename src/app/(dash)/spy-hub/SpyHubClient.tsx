@@ -192,7 +192,7 @@ export default function SpyHubClient() {
             <table className="lp-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
                 <tr style={{ background: 'var(--surface-page)' }}>
-                  <th style={th}><input type="checkbox" checked={domains.length > 0 && selectedIds.size === domains.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
+                  <th style={th}><input type="checkbox" className="lp-checkbox" checked={domains.length > 0 && selectedIds.size === domains.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
                   <th aria-sort={ariaSort(sortBy === 'domain', sortDir)} style={th}>
                     <button type="button" onClick={() => toggleSort('domain')} style={sortBtn} className="focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
                       Domain {sortIcon(sortBy, sortDir, 'domain')}
@@ -219,7 +219,7 @@ export default function SpyHubClient() {
                 )}
                 {domains.map((d) => (
                   <tr key={d.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td style={td}><input type="checkbox" checked={selectedIds.has(d.id)} onChange={() => toggle(d.id)} /></td>
+                    <td style={td}><input type="checkbox" className="lp-checkbox" checked={selectedIds.has(d.id)} onChange={() => toggle(d.id)} /></td>
                     <td style={{ ...td, fontFamily: 'monospace' }}>{d.domain}</td>
                     <td style={td}><SourceBadge source={d.source} /></td>
                     <td style={{ ...td, fontSize: 12, color: 'var(--text-secondary)' }}>{d.notes || '—'}</td>
@@ -248,7 +248,7 @@ export default function SpyHubClient() {
             <table className="lp-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
                 <tr style={{ background: 'var(--surface-page)' }}>
-                  <th style={th}><input type="checkbox" checked={advertisers.length > 0 && selectedIds.size === advertisers.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
+                  <th style={th}><input type="checkbox" className="lp-checkbox" checked={advertisers.length > 0 && selectedIds.size === advertisers.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
                   <th aria-sort={ariaSort(sortBy === 'advertiserName', sortDir)} style={th}>
                     <button type="button" onClick={() => toggleSort('advertiserName')} style={sortBtn} className="focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
                       Nhà quảng cáo {sortIcon(sortBy, sortDir, 'advertiserName')}
@@ -275,7 +275,7 @@ export default function SpyHubClient() {
                 )}
                 {advertisers.map((a) => (
                   <tr key={a.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td style={td}><input type="checkbox" checked={selectedIds.has(a.id)} onChange={() => toggle(a.id)} /></td>
+                    <td style={td}><input type="checkbox" className="lp-checkbox" checked={selectedIds.has(a.id)} onChange={() => toggle(a.id)} /></td>
                     <td style={{ ...td, fontWeight: 600 }}>{a.advertiserName}</td>
                     <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{a.advertiserId}</td>
                     <td style={td}>{a.country || '—'}</td>

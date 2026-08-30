@@ -310,7 +310,8 @@ function PanelButton({
           <div
             ref={dialogRef}
             tabIndex={-1}
-            className="tf-panel-open w-full h-full md:h-auto md:max-w-[720px] md:w-full md:max-h-[90vh] overflow-y-auto rounded-none md:rounded-xl border border-decorative bg-surface-panel shadow-xl focus:outline-none"
+            className="tf-panel-open w-full h-full md:h-auto md:max-w-[720px] md:w-full md:max-h-[90vh] overflow-y-auto rounded-none md:rounded-xl border border-decorative bg-surface-panel focus:outline-none"
+            style={{ boxShadow: 'var(--shadow-panel)' }}
           >
             <PanelHeader onClose={onClose} />
             <PanelBody
@@ -467,7 +468,7 @@ function PanelBody({
               type="checkbox"
               checked={cmpOn}
               onChange={(e) => onToggleCompare(e.target.checked)}
-              className="w-4 h-4 accent-action-primary"
+              className="lp-checkbox w-4 h-4 accent-action-primary"
             />
             <span>So với kỳ trước (cùng độ dài, kết thúc trước kỳ hiện tại)</span>
           </label>

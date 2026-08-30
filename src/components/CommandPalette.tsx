@@ -123,7 +123,7 @@ export default function CommandPalette() {
     <>
       <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.4)', zIndex: 100 }} />
       <div style={{ position: 'fixed', top: '8vh', left: '50%', transform: 'translateX(-50%)', width: 'calc(100vw - 16px)', maxWidth: 680, zIndex: 101 }}>
-        <div className="card" style={{ boxShadow: '0 24px 48px rgba(0,0,0,.2)', overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '75vh' }}>
+        <div className="card" style={{ boxShadow: 'var(--shadow-panel)', overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '75vh' }}>
           <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 10 }}>
             <Icon name="search" size={18} />
             <input

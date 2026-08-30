@@ -386,8 +386,6 @@
 .rounded-xl
 .scroll-mt-24
 .self-center
-.shadow-lg
-.shadow-xl
 .shrink-0
 .sm\:flex-row
 .sm\:grid-cols-2

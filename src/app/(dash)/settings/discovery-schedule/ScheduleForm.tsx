@@ -102,7 +102,7 @@ export default function ScheduleForm({ jobs }: { jobs: JobDef[] }) {
                   )}
                 </td>
                 <td style={{ padding: 10 }}>
-                  <input type="checkbox" checked={enabled} onChange={(e) => save(j.jobKey, { enabled: e.target.checked })} disabled={saving === j.jobKey} />
+                  <input type="checkbox" className="lp-checkbox" checked={enabled} onChange={(e) => save(j.jobKey, { enabled: e.target.checked })} disabled={saving === j.jobKey} />
                 </td>
                 <td className="muted" style={{ padding: 10, fontSize: 12 }}>
                   {s?.lastRunAt ? new Date(s.lastRunAt).toLocaleString() : '—'}

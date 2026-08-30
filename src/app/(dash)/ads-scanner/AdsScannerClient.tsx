@@ -541,7 +541,7 @@ export default function AdsScannerClient() {
           return (
             <table className="lp-table" style={tableStyle}>
               <thead><tr style={tableHead}>
-                <th style={th}><input type="checkbox" checked={visibleAds.length > 0 && selected.size === visibleAds.length} onChange={(e) => toggleAll(visibleAds, e.target.checked)} /></th>
+                <th style={th}><input type="checkbox" className="lp-checkbox" checked={visibleAds.length > 0 && selected.size === visibleAds.length} onChange={(e) => toggleAll(visibleAds, e.target.checked)} /></th>
                 {isAdvertiser && (
                   <th style={th}>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -599,7 +599,7 @@ export default function AdsScannerClient() {
                 {!loadingResults && visibleAds.length === 0 && <tr><td colSpan={colspan} style={emptyRow}>Không có creative match filter.</td></tr>}
                 {visibleAds.map((a) => (
                   <tr key={a.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td style={td}><input type="checkbox" checked={selected.has(a.id)} onChange={() => toggle(a.id)} /></td>
+                    <td style={td}><input type="checkbox" className="lp-checkbox" checked={selected.has(a.id)} onChange={() => toggle(a.id)} /></td>
                     {isAdvertiser && <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{a.domain || '—'}</td>}
                     {isAdvertiser && <td style={{ ...td, textAlign: 'center', fontSize: 12 }}>{formatTraffic(a.monthlyVisits)}</td>}
                     <td style={td}><PreviewCell url={a.imageUrl} isOwner={a.isOwner} advertiser={a.advertiserName} /></td>
@@ -621,7 +621,7 @@ export default function AdsScannerClient() {
         {view === 'domains' && (
           <table className="lp-table" style={tableStyle}>
             <thead><tr style={tableHead}>
-              <th style={th}><input type="checkbox" checked={domainsAgg.length > 0 && selected.size === domainsAgg.length} onChange={(e) => toggleAll(domainsAgg.map((d) => ({ domain: d.domain })), e.target.checked)} /></th>
+              <th style={th}><input type="checkbox" className="lp-checkbox" checked={domainsAgg.length > 0 && selected.size === domainsAgg.length} onChange={(e) => toggleAll(domainsAgg.map((d) => ({ domain: d.domain })), e.target.checked)} /></th>
               <th style={th}>Domain</th><th style={th}>Creatives</th><th style={th}>First</th><th style={th}>Last</th>
             </tr></thead>
             <tbody>
@@ -629,7 +629,7 @@ export default function AdsScannerClient() {
               {!loadingResults && domainsAgg.length === 0 && <tr><td colSpan={5} style={emptyRow}>Không có domain.</td></tr>}
               {domainsAgg.map((d) => (
                 <tr key={d.domain} style={{ borderBottom: '1px solid var(--border)' }}>
-                  <td style={td}><input type="checkbox" checked={selected.has(d.domain)} onChange={() => toggle(d.domain)} /></td>
+                  <td style={td}><input type="checkbox" className="lp-checkbox" checked={selected.has(d.domain)} onChange={() => toggle(d.domain)} /></td>
                   <td style={{ ...td, fontFamily: 'monospace' }}>{d.domain}</td>
                   <td style={{ ...td, textAlign: 'right' }}>{d.creatives}</td>
                   <td style={{ ...td, fontSize: 12 }}>{d.firstShown ? new Date(d.firstShown).toLocaleDateString('vi-VN') : '—'}</td>
@@ -643,7 +643,7 @@ export default function AdsScannerClient() {
         {view === 'advertisers' && (
           <table className="lp-table" style={tableStyle}>
             <thead><tr style={tableHead}>
-              <th style={th}><input type="checkbox" checked={advertisersAgg.length > 0 && selected.size === advertisersAgg.length} onChange={(e) => toggleAll(advertisersAgg.map((a) => ({ advertiserId: a.advertiserId })), e.target.checked)} /></th>
+              <th style={th}><input type="checkbox" className="lp-checkbox" checked={advertisersAgg.length > 0 && selected.size === advertisersAgg.length} onChange={(e) => toggleAll(advertisersAgg.map((a) => ({ advertiserId: a.advertiserId })), e.target.checked)} /></th>
               <th style={th}>Advertiser</th><th style={th}>ID</th><th style={th}>Creatives</th><th style={th}>Last</th>
             </tr></thead>
             <tbody>
@@ -651,7 +651,7 @@ export default function AdsScannerClient() {
               {!loadingResults && advertisersAgg.length === 0 && <tr><td colSpan={5} style={emptyRow}>Không có advertiser.</td></tr>}
               {advertisersAgg.map((a) => (
                 <tr key={a.advertiserId} style={{ borderBottom: '1px solid var(--border)' }}>
-                  <td style={td}><input type="checkbox" checked={selected.has(a.advertiserId)} onChange={() => toggle(a.advertiserId)} /></td>
+                  <td style={td}><input type="checkbox" className="lp-checkbox" checked={selected.has(a.advertiserId)} onChange={() => toggle(a.advertiserId)} /></td>
                   <td style={{ ...td, fontWeight: 600 }}>{a.advertiserName || '—'}</td>
                   <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{a.advertiserId}</td>
                   <td style={{ ...td, textAlign: 'right' }}>{a.creatives}</td>

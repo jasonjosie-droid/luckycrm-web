@@ -282,6 +282,7 @@ export default function KindPanel({ kind, parentValue = null, title, subtitle, w
           <label className="flex items-center gap-2 text-sm md:col-span-3">
             <input
               type="checkbox"
+              className="lp-checkbox"
               checked={draft.global}
               onChange={(e) => setDraft({ ...draft, global: e.target.checked })}
             />
@@ -364,7 +365,7 @@ export default function KindPanel({ kind, parentValue = null, title, subtitle, w
                         {r.workspaceId == null ? 'Global' : `WS #${r.workspaceId}`}
                       </td>
                       <td className="px-3 py-2 text-center">
-                        <input type="checkbox" checked={r.active} onChange={() => toggleActive(r)} disabled={busy} />
+                        <input type="checkbox" className="lp-checkbox" checked={r.active} onChange={() => toggleActive(r)} disabled={busy} />
                       </td>
                       <td className="px-3 py-2 text-right">
                         {confirmRowId === r.id ? (

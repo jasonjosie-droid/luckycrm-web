@@ -428,7 +428,7 @@ export default function AffiliateProgramsClient() {
           {platform === 'rewardful' && (
             <Field label="Full refresh">
               <label style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px' }}>
-                <input type="checkbox" checked={fullRefresh} onChange={(e) => setFullRefresh(e.target.checked)} /> Re-crawl toàn bộ
+                <input type="checkbox" className="lp-checkbox" checked={fullRefresh} onChange={(e) => setFullRefresh(e.target.checked)} /> Re-crawl toàn bộ
               </label>
             </Field>
           )}
@@ -440,7 +440,7 @@ export default function AffiliateProgramsClient() {
             <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8 }}>
               {DISCOVERY_SOURCES.map((s) => (
                 <label key={s.v} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, cursor: 'pointer' }} title={s.hint}>
-                  <input type="checkbox" checked={enabledSources.has(s.v)} onChange={() => toggleSource(s.v)} /> {s.l}
+                  <input type="checkbox" className="lp-checkbox" checked={enabledSources.has(s.v)} onChange={() => toggleSource(s.v)} /> {s.l}
                 </label>
               ))}
             </div>
@@ -642,7 +642,7 @@ function ProgramsTable({ platform, items, loading, selected, toggle, toggleAll }
     return (
       <table className="lp-table" style={tableStyle}>
         <thead><tr style={tableHead}>
-          <th style={th}><input type="checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
+          <th style={th}><input type="checkbox" className="lp-checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
           <th style={th}>Program</th><th style={th}>Domain</th><th style={th}>Commission</th>
           <th style={th}>Type</th><th style={th}>Cookie</th><th style={th}>Status</th>
           <th style={th}>Last checked</th><th style={{ ...th, textAlign: 'center' }}>Action</th>
@@ -652,7 +652,7 @@ function ProgramsTable({ platform, items, loading, selected, toggle, toggleAll }
           {!loading && items.length === 0 && <tr><td colSpan={9} style={emptyRow}>Chưa có program.</td></tr>}
           {items.map((p) => (
             <tr key={p.id} style={{ borderBottom: '1px solid var(--border)' }}>
-              <td style={td}><input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
+              <td style={td}><input type="checkbox" className="lp-checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
               <td style={{ ...td, fontWeight: 600 }}>{nameCell(p)}</td>
               <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{p.domain || '—'}</td>
               <td style={td}>{p.commission || '—'}</td>
@@ -673,7 +673,7 @@ function ProgramsTable({ platform, items, loading, selected, toggle, toggleAll }
     return (
       <table className="lp-table" style={tableStyle}>
         <thead><tr style={tableHead}>
-          <th style={th}><input type="checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
+          <th style={th}><input type="checkbox" className="lp-checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
           <th style={th}>Program</th><th style={th}>Website</th><th style={th}>Commission</th>
           <th style={th}>Cookie</th><th style={th}>Currency</th><th style={th}>Registration</th>
           <th style={th}>Instant</th><th style={{ ...th, textAlign: 'center' }}>Action</th>
@@ -683,7 +683,7 @@ function ProgramsTable({ platform, items, loading, selected, toggle, toggleAll }
           {!loading && items.length === 0 && <tr><td colSpan={9} style={emptyRow}>Chưa có program.</td></tr>}
           {items.map((p) => (
             <tr key={p.id} style={{ borderBottom: '1px solid var(--border)' }}>
-              <td style={td}><input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
+              <td style={td}><input type="checkbox" className="lp-checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
               <td style={{ ...td, fontWeight: 600 }}>{nameCell(p)}</td>
               <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{p.domain || '—'}</td>
               <td style={td}>{p.commission || '—'}</td>
@@ -703,7 +703,7 @@ function ProgramsTable({ platform, items, loading, selected, toggle, toggleAll }
   return (
     <table className="lp-table" style={tableStyle}>
       <thead><tr style={tableHead}>
-        <th style={th}><input type="checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
+        <th style={th}><input type="checkbox" className="lp-checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
         <th style={th}>Program</th><th style={th}>Commission</th><th style={th}>Cookie</th>
         <th style={th}>Category</th>
         <th style={{ ...th, textAlign: 'right' }}>Orders 30d</th>
@@ -718,7 +718,7 @@ function ProgramsTable({ platform, items, loading, selected, toggle, toggleAll }
         {!loading && items.length === 0 && <tr><td colSpan={11} style={emptyRow}>Chưa có program.</td></tr>}
         {items.map((p) => (
           <tr key={p.id} style={{ borderBottom: '1px solid var(--border)' }}>
-            <td style={td}><input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
+            <td style={td}><input type="checkbox" className="lp-checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
             <td style={{ ...td, fontWeight: 600 }}>{nameCell(p)}</td>
             <td style={td}>{p.commission || '—'}</td>
             <td style={td}>{p.cookieDuration || '—'}</td>
@@ -746,7 +746,7 @@ function CandidatesTable({ items, loading, selected, toggle, toggleAll }: {
   return (
     <table className="lp-table" style={tableStyle}>
       <thead><tr style={tableHead}>
-        <th style={th}><input type="checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
+        <th style={th}><input type="checkbox" className="lp-checkbox" checked={items.length > 0 && selected.size === items.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
         <th style={th}>Candidate</th><th style={th}>Type</th>
         <th style={th}>Verification</th>
         <th style={{ ...th, textAlign: 'right' }}>Confidence</th>
@@ -761,7 +761,7 @@ function CandidatesTable({ items, loading, selected, toggle, toggleAll }: {
           const url = safeHttpUrl(p.signupUrl);
           return (
             <tr key={p.id} style={{ borderBottom: '1px solid var(--border)' }}>
-              <td style={td}><input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
+              <td style={td}><input type="checkbox" className="lp-checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
               <td style={{ ...td, fontWeight: 600 }}>{url ? <a href={url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--data-pos)' }}>{p.name} ↗</a> : p.name}</td>
               <td style={td}>{p.commissionType || '—'}</td>
               <td style={td}><StatusBadge status={v?.status || 'unverified'} /></td>

@@ -201,7 +201,7 @@ export default function CurrenciesPanel({ initial }: Props) {
                   <td className="px-3 py-2 text-right">{r.decimals}</td>
                   <td className="px-3 py-2 text-right">{r.order}</td>
                   <td className="px-3 py-2 text-center">
-                    <input type="checkbox" checked={r.active} onChange={() => toggleActive(r)} disabled={busy} />
+                    <input type="checkbox" className="lp-checkbox" checked={r.active} onChange={() => toggleActive(r)} disabled={busy} />
                   </td>
                   <td className="px-3 py-2 text-right">
                     {confirmRowId === r.id ? (

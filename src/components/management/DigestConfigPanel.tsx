@@ -168,6 +168,7 @@ export default function DigestConfigPanel({ canEdit }: Props) {
           <label style={{ ...labelStyle, flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
             <input
               type="checkbox"
+              className="lp-checkbox"
               checked={enabled}
               onChange={(e) => setEnabled(e.target.checked)}
             />

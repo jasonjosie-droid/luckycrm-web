@@ -65,7 +65,7 @@ export default function WorkspaceSwitcher({ activeId, activeName }: { activeId: 
       {open && (
         <>
           <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 50 }} />
-          <div className="card" role="menu" aria-label="Workspace switcher" style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', width: 260, zIndex: 51, boxShadow: '0 8px 24px rgba(0,0,0,.1)' }}>
+          <div className="card" role="menu" aria-label="Workspace switcher" style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', width: 260, zIndex: 51, boxShadow: 'var(--shadow-panel)' }}>
             <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)', fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--muted)', fontWeight: 700 }}>Workspaces ({items.length})</div>
             <div style={{ maxHeight: 320, overflowY: 'auto' }}>
               {items.map((m) => (

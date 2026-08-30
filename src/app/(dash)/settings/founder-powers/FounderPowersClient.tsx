@@ -109,6 +109,7 @@ export default function FounderPowersClient() {
                       <td key={p.key} className="p-2 text-center" style={{ borderBottom: '1px solid var(--border)', background: p.danger && on ? 'rgba(220,38,38,0.08)' : undefined }}>
                         <input
                           type="checkbox"
+                          className="lp-checkbox"
                           checked={on}
                           disabled={pending.has(cellId)}
                           onChange={(e) => toggle(ws, p.key, e.target.checked, p.danger)}

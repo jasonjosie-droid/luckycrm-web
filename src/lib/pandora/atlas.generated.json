@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-30T18:58:31+07:00",
-  "gitSha": "19c02d9",
+  "generatedAt": "2026-08-30T19:14:35+07:00",
+  "gitSha": "aa90fb1",
   "counts": {
     "pages": 68,
     "apiRoutes": 204,
@@ -24152,7 +24152,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:fmtDate",
         "name": "fmtDate",
-        "count": 4,
+        "count": 5,
         "locations": [
           {
             "file": "src/app/(dash)/affiliate-offers/[id]/_components/CashflowTab.tsx",
@@ -24161,6 +24161,10 @@
           {
             "file": "src/app/(dash)/analytics-hub/_components/format.ts",
             "line": 48
+          },
+          {
+            "file": "src/app/(dash)/dashboard/format.ts",
+            "line": 77
           },
           {
             "file": "src/lib/crawlers/google-ads-transparency.ts",
@@ -25848,8 +25852,8 @@
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
-            "startLine": 355,
-            "endLine": 374
+            "startLine": 357,
+            "endLine": 376
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -26005,8 +26009,8 @@
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
-            "startLine": 354,
-            "endLine": 373
+            "startLine": 356,
+            "endLine": 375
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -26026,8 +26030,8 @@
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
-            "startLine": 395,
-            "endLine": 415
+            "startLine": 397,
+            "endLine": 417
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -26139,27 +26143,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:4567788341f294b5",
-        "hash": "4567788341f294b5",
-        "size": 20,
-        "count": 2,
-        "preview": "<td className=\"px-3 py-2 text-center\">",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/catalog/CurrenciesPanel.tsx",
-            "startLine": 203,
-            "endLine": 222
-          },
-          {
-            "file": "src/app/(dash)/settings/catalog/KindPanel.tsx",
-            "startLine": 366,
-            "endLine": 385
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:476df765504ac19c",
         "hash": "476df765504ac19c",
         "size": 20,
@@ -26196,27 +26179,6 @@
             "file": "src/app/(dash)/dashboard/format.ts",
             "startLine": 23,
             "endLine": 48
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:52bd2e73e3162b6e",
-        "hash": "52bd2e73e3162b6e",
-        "size": 20,
-        "count": 2,
-        "preview": "<input type=\"checkbox\" checked={r.active} onChange={() => toggleActive(r)} disab",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/catalog/CurrenciesPanel.tsx",
-            "startLine": 204,
-            "endLine": 223
-          },
-          {
-            "file": "src/app/(dash)/settings/catalog/KindPanel.tsx",
-            "startLine": 367,
-            "endLine": 386
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -26288,8 +26250,8 @@
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
-            "startLine": 359,
-            "endLine": 378
+            "startLine": 361,
+            "endLine": 380
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -26361,8 +26323,8 @@
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
-            "startLine": 360,
-            "endLine": 380
+            "startLine": 362,
+            "endLine": 382
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -26382,8 +26344,8 @@
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
-            "startLine": 400,
-            "endLine": 420
+            "startLine": 402,
+            "endLine": 422
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -26434,8 +26396,8 @@
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
-            "startLine": 361,
-            "endLine": 381
+            "startLine": 363,
+            "endLine": 383
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -26465,8 +26427,8 @@
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
-            "startLine": 356,
-            "endLine": 375
+            "startLine": 358,
+            "endLine": 377
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -26654,8 +26616,8 @@
           },
           {
             "file": "src/app/(dash)/settings/catalog/KindPanel.tsx",
-            "startLine": 368,
-            "endLine": 387
+            "startLine": 369,
+            "endLine": 388
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -26685,8 +26647,8 @@
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
-            "startLine": 358,
-            "endLine": 377
+            "startLine": 360,
+            "endLine": 379
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -26706,8 +26668,8 @@
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
-            "startLine": 396,
-            "endLine": 416
+            "startLine": 398,
+            "endLine": 418
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -26863,8 +26825,8 @@
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
-            "startLine": 357,
-            "endLine": 376
+            "startLine": 359,
+            "endLine": 378
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -26884,8 +26846,8 @@
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
-            "startLine": 398,
-            "endLine": 418
+            "startLine": 400,
+            "endLine": 420
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -26955,6 +26917,27 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:ec48c900f952ea1a",
+        "hash": "ec48c900f952ea1a",
+        "size": 20,
+        "count": 2,
+        "preview": "<td className=\"px-3 py-2 text-center\">",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/catalog/CurrenciesPanel.tsx",
+            "startLine": 203,
+            "endLine": 222
+          },
+          {
+            "file": "src/app/(dash)/settings/catalog/KindPanel.tsx",
+            "startLine": 367,
+            "endLine": 386
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:f6308404537e9b8c",
         "hash": "f6308404537e9b8c",
         "size": 20,
@@ -26968,8 +26951,8 @@
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
-            "startLine": 397,
-            "endLine": 417
+            "startLine": 399,
+            "endLine": 419
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27031,8 +27014,8 @@
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
-            "startLine": 399,
-            "endLine": 419
+            "startLine": 401,
+            "endLine": 421
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27073,8 +27056,29 @@
           },
           {
             "file": "src/app/(dash)/settings/catalog/KindPanel.tsx",
-            "startLine": 369,
-            "endLine": 388
+            "startLine": 370,
+            "endLine": 389
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:ffd249a20d537515",
+        "hash": "ffd249a20d537515",
+        "size": 20,
+        "count": 2,
+        "preview": "<input type=\"checkbox\" className=\"lp-checkbox\" checked={r.active} onChange={() =",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/catalog/CurrenciesPanel.tsx",
+            "startLine": 204,
+            "endLine": 223
+          },
+          {
+            "file": "src/app/(dash)/settings/catalog/KindPanel.tsx",
+            "startLine": 368,
+            "endLine": 387
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"

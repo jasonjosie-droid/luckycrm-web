@@ -376,7 +376,7 @@ function TierPicker({ options, onPick }: { options: TaxonomyValue[]; onPick: (v:
         <Icon name="expand_more" size={12} /> Bậc
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-1 z-10 rounded-md border border-decorative bg-surface-raised shadow-lg py-1 min-w-[120px]">
+        <div className="absolute right-0 top-full mt-1 z-10 rounded-md border border-decorative bg-surface-raised py-1 min-w-[120px]" style={{ boxShadow: 'var(--shadow-panel)' }}>
           {options.map((o) => (
             <button
               key={o.value}

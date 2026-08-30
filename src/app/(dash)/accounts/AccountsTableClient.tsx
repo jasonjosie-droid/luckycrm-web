@@ -333,7 +333,7 @@ export default function AccountsTableClient({
             <tr>
               {canWrite && (
                 <th style={{ width: 32 }}>
-                  <input type="checkbox" checked={allSelected} onChange={toggleAll} />
+                  <input type="checkbox" className="lp-checkbox" checked={allSelected} onChange={toggleAll} />
                 </th>
               )}
               <th>Status</th>
@@ -373,7 +373,7 @@ export default function AccountsTableClient({
               return (
               <tr key={a.id} style={selected.has(a.cid) ? { background: 'var(--surface)' } : undefined}>
                 {canWrite && (
-                  <td><input type="checkbox" checked={selected.has(a.cid)} onChange={() => toggle(a.cid)} /></td>
+                  <td><input type="checkbox" className="lp-checkbox" checked={selected.has(a.cid)} onChange={() => toggle(a.cid)} /></td>
                 )}
                 <td><Badge status={a.computedStatus} /></td>
                 <td className="font-mono text-xs"><Link href={`/accounts/${a.cid}`} className="hover:underline">{a.cid}</Link></td>

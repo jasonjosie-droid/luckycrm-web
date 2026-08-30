@@ -1,0 +1,550 @@
+// kt-ui-law · seven UI_LAW guards (K-UI-BUGFIX · Wave 6 · 2026-08-30).
+//
+// Guards born here (UI_LAW §6 nợ guard chain):
+//   G-01 · S-11 · radius outside {4,6,8}          → forbids rounded-xl/2xl/3xl + rounded-[Npx]
+//   G-02 · S-12 · no shadow, hairline only        → forbids shadow-* · boxShadow · ring-* · @keyframes box-shadow
+//   G-03 · S-03 · semantic color as chrome        → forbids gradient/hero backgrounds carrying good/bad/warn (info exempt)
+//   G-04 · S-13 · gradient as content-block bg    → forbids bg-gradient-* on JSX; CSS .gag-brand-logo exempt (STOP-5 α)
+//   G-07 · X-12 · ISO thô ra UI                   → forbids date.slice(0,10) rendered inside JSX
+//   G-08 · S-07 · Instrument Serif on VI text     → forbids font-serif className + inline serif fontFamily
+//   G-09 · asset loaded but unused                → asserts Google Fonts URL declares only Geist + Geist Mono
+//
+// Strip-comments preprocessor is reused from tests/_lib/strip-comments.mjs
+// (identical bytes across parallel workers · Wave 6 · not the 71 hand-rolled copies).
+//
+// Baseline ratchet per ARCHITECTURE_CONTRACT §3.3 :
+//   - one baseline file per guard at tests/__baselines__/ui-law-<name>.txt
+//   - guard is RED when currentHits has any entry not in baseline
+//   - guard is GREEN when currentHits ⊆ baseline
+//   - baseline entries that no longer match (fixed) emit a WARN so ratchet can co
+//
+// SHADOW_ALLOWLIST is exported at top (STOP-1 escalated to Jason · currently empty).
+// When Jason rules keep --shadow-panel, add the 5 real consumers here and remove
+// them from baseline; that is a ONE-LINE edit, not a guard rewrite.
+//
+// Ⓜ RED→GREEN evidence per guard lives in the ship report, not this file
+// (D177/D281 · guard proves mechanism; ship report proves the mutation cycle).
+
+import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { stripComments } from './_lib/strip-comments.mjs';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(__dirname, '..');
+const SRC = join(ROOT, 'src');
+const BASELINE_DIR = join(__dirname, '__baselines__');
+const LAYOUT_TSX = join(ROOT, 'src', 'app', 'layout.tsx');
+const GLOBALS_CSS = join(ROOT, 'src', 'app', 'globals.css');
+
+// ─── G-02 shadow allowlist (STOP-1 · Jason ruled β on 2026-08-30) ────────────
+// Rule: --shadow-panel is the ONLY legal shadow in the codebase. --m11-shadow-panel
+// is its Wave-1 legacy alias, kept alive at globals.css:244. Any line that
+// references either token is allowed (both the token DEFINITION and its
+// consumption via var(...)). Everything else — Tailwind shadow-*, drop-shadow,
+// ring-*, hardcoded rgba box-shadow — is a violation.
+// SOURCE: STOP-1 β (Jason ruling 2026-08-30, D-record pending from MASTER).
+// Adding a third token here weakens the law; new entries require a new D-record.
+export const SHADOW_ALLOWLIST = ['--shadow-panel', '--m11-shadow-panel'];
+
+// ─── G-04 gradient allowlist (STOP-5 α: brand-logo is not a content block) ──────
+export const GRADIENT_ALLOWLIST_SELECTORS = [
+  '.gag-brand-logo', // globals.css:498 · 24×24 decorative brand mark, not "khối nội dung" per S-13
+];
+
+// ─── G-10 checkbox allowlist (STOP-3 β · DataTable is deferred to a merge block) ─
+// Two <input type="checkbox"> sites inside src/components/skin/DataTable.tsx use
+// their own Tailwind palette (accent-*) instead of .lp-checkbox because DataTable
+// itself is deferred to a future L-02 merge block (DataTable-vs-lp-table). Once
+// that merge happens, these entries come out of the allowlist. Add new entries
+// here ONLY with a new D-record naming the reason.
+export const CHECKBOX_LP_ALLOWLIST_FILES = [
+  'src/components/skin/DataTable.tsx',
+];
+
+// ═════════════════ helpers ═════════════════
+
+function walkFiles(dir, exts) {
+  const out = [];
+  const entries = readdirSync(dir);
+  for (const name of entries) {
+    const p = join(dir, name);
+    const st = statSync(p);
+    if (st.isDirectory()) {
+      if (name === 'node_modules' || name === '.next' || name === '__snapshots__') continue;
+      out.push(...walkFiles(p, exts));
+    } else if (exts.some((e) => name.endsWith(e))) {
+      out.push(p);
+    }
+  }
+  return out;
+}
+
+function relPath(p) {
+  return relative(ROOT, p).replace(/\\/g, '/');
+}
+
+function loadBaseline(name) {
+  const path = join(BASELINE_DIR, `ui-law-${name}.txt`);
+  if (!existsSync(path)) return new Set();
+  const raw = readFileSync(path, 'utf8');
+  return new Set(
+    raw
+      .split('\n')
+      .map((l) => l.trim())
+      .filter((l) => l && !l.startsWith('#')),
+  );
+}
+
+function writeBaseline(name, hits, comment) {
+  const path = join(BASELINE_DIR, `ui-law-${name}.txt`);
+  const sorted = [...hits].sort();
+  const header = `# baseline for UI_LAW guard ${name}\n# generated by tests/kt-ui-law.test.mjs UI_LAW_WRITE_BASELINES=1 · ${new Date().toISOString()}\n# ${comment}\n\n`;
+  writeFileSync(path, header + sorted.join('\n') + '\n', 'utf8');
+  console.log(`[UI_LAW] wrote baseline ${name}: ${sorted.length} entries`);
+}
+
+/**
+ * Return the set of new-violation entries (in `hits` but not in `baseline`).
+ * Also returns fixed entries (in baseline but not hits) so the caller can WARN.
+ */
+function ratchet(hits, baseline) {
+  const newHits = [];
+  for (const h of hits) if (!baseline.has(h)) newHits.push(h);
+  const fixed = [];
+  for (const b of baseline) if (!hits.has(b)) fixed.push(b);
+  return { newHits, fixed };
+}
+
+// State-machine extractor for JSX <input ...> opening tags.
+// Brace/string/comment aware — necessary because a line-based grep or a naive
+// regex `<input[^>]*?>` terminates at the first `>` character it sees, including
+// the `>` inside JSX expression arrows like `onChange={(e) => …}`. That is the
+// bug MASTER's k14s2 audit exposed: my initial STOP-2γ sweep missed 10 sites
+// on files where `<input` and `className` sit on different lines. This extractor
+// tracks brace depth, string quotes, and comment scope; the closing `>` only
+// counts when depth === 0. Returns an array of `{ tag, startLine }`.
+export function extractInputTags(src) {
+  const out = [];
+  let i = 0;
+  while ((i = src.indexOf('<input', i)) !== -1) {
+    const after = src.charCodeAt(i + 6);
+    if (!(after === 32 || after === 9 || after === 10 || after === 47 || after === 62)) {
+      i += 6;
+      continue;
+    }
+    let j = i + 6;
+    let depth = 0;
+    let inString = null;
+    let inLineComment = false;
+    let inBlockComment = false;
+    while (j < src.length) {
+      const c = src[j];
+      const c2 = src[j + 1];
+      if (inLineComment) {
+        if (c === '\n') inLineComment = false;
+      } else if (inBlockComment) {
+        if (c === '*' && c2 === '/') { inBlockComment = false; j += 2; continue; }
+      } else if (inString) {
+        if (c === '\\') { j += 2; continue; }
+        if (c === inString) inString = null;
+      } else {
+        if (c === '/' && c2 === '/') { inLineComment = true; j += 2; continue; }
+        if (c === '/' && c2 === '*') { inBlockComment = true; j += 2; continue; }
+        if (c === '"' || c === "'" || c === '`') { inString = c; }
+        else if (c === '{') depth++;
+        else if (c === '}') depth--;
+        else if (c === '>' && depth === 0) {
+          // startLine = 1-indexed line of the '<' at src[i]
+          const before = src.slice(0, i);
+          const startLine = (before.match(/\n/g)?.length ?? 0) + 1;
+          out.push({ tag: src.slice(i, j + 1), startLine });
+          j++;
+          break;
+        }
+      }
+      j++;
+    }
+    i = j;
+  }
+  return out;
+}
+
+function scanLines(files, matcher, opts = {}) {
+  const hits = new Set();
+  for (const f of files) {
+    const raw = readFileSync(f, 'utf8');
+    const stripped = opts.stripComments === false ? raw : stripComments(raw);
+    const lines = stripped.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (matcher(line, i + 1, f)) {
+        hits.add(`${relPath(f)}:${i + 1}`);
+      }
+    }
+  }
+  return hits;
+}
+
+// ═════════════════ file inventories ═════════════════
+
+// Only .tsx/.ts under src/app + src/components (production code).
+// tests/ · scripts/ · prisma/ · third-party · fixtures out of scope.
+const TSX_FILES = [
+  ...(existsSync(join(SRC, 'app')) ? walkFiles(join(SRC, 'app'), ['.tsx', '.ts']) : []),
+  ...(existsSync(join(SRC, 'components')) ? walkFiles(join(SRC, 'components'), ['.tsx', '.ts']) : []),
+].filter((f) => !f.includes(`${'src' + '/'}lib`));
+
+const CSS_FILES = [
+  join(SRC, 'app', 'globals.css'),
+  ...walkFiles(join(SRC, 'app'), ['.css']),
+  ...walkFiles(join(SRC, 'components'), ['.css']),
+].filter((f, i, arr) => arr.indexOf(f) === i && existsSync(f));
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  G-01 · S-11 radius outside {4,6,8}
+// ═════════════════════════════════════════════════════════════════════════════
+
+const G01_RE = /\brounded-(?:xl|2xl|3xl|\[[^\]]+\])\b/;
+
+test('G-01 · S-11 · radius outside {4,6,8} scale is forbidden (rounded-xl/2xl/3xl/[Npx])', () => {
+  const hits = scanLines(TSX_FILES, (line) => G01_RE.test(line));
+  if (process.env.UI_LAW_WRITE_BASELINES === '1') {
+    writeBaseline('g01-radius', hits, 'S-11 · pre-existing rounded-xl/2xl/3xl/[Npx]; ratchet only');
+    return;
+  }
+  const baseline = loadBaseline('g01-radius');
+  const { newHits, fixed } = ratchet(hits, baseline);
+  if (fixed.length > 0) {
+    console.warn(`[G-01] baseline can be shrunk — ${fixed.length} entries no longer match:\n  ${fixed.slice(0, 10).join('\n  ')}`);
+  }
+  assert.deepEqual(
+    newHits,
+    [],
+    `[G-01 RED] ${newHits.length} new radius violation(s) outside baseline. ` +
+      `Add rounded-* on {4,6,8} scale (rounded, rounded-md, rounded-lg) instead of xl/2xl/3xl/[Npx]. First 10:\n  ${newHits.slice(0, 10).join('\n  ')}`,
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  G-02 · S-12 no shadow · ring-* is a Tailwind back-door for box-shadow
+// ═════════════════════════════════════════════════════════════════════════════
+
+// Tailwind class families: shadow-*, drop-shadow, ring-* (compiles to box-shadow).
+// Inline style: boxShadow: ...
+// CSS: box-shadow: (inside @keyframes counts).
+const G02_TSX_RE = /\b(?:shadow-(?:sm|md|lg|xl|2xl|inner|none|\[[^\]]+\])|drop-shadow(?:-(?:sm|md|lg|xl|2xl|none|\[[^\]]+\]))?|ring-[a-z0-9])\b/;
+const G02_INLINE_RE = /\bboxShadow\s*:/;
+const G02_CSS_RE = /\bbox-shadow\s*:/;
+
+test('G-02 · S-12 · no shadow / no ring-* Tailwind back-door — hairline only', () => {
+  // Walk TSX/TS + CSS collecting shadow hits, filter out lines that reference
+  // any allowlisted token (--shadow-panel / --m11-shadow-panel per Jason β).
+  const filtered = new Set();
+  for (const f of TSX_FILES) {
+    const raw = readFileSync(f, 'utf8');
+    const stripped = stripComments(raw);
+    const lines = stripped.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!G02_TSX_RE.test(line) && !G02_INLINE_RE.test(line)) continue;
+      if (SHADOW_ALLOWLIST.some((token) => line.includes(token))) continue;
+      filtered.add(`${relPath(f)}:${i + 1}`);
+    }
+  }
+  for (const f of CSS_FILES) {
+    const raw = readFileSync(f, 'utf8');
+    const lines = raw.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!G02_CSS_RE.test(line)) continue;
+      if (SHADOW_ALLOWLIST.some((token) => line.includes(token))) continue;
+      filtered.add(`${relPath(f)}:${i + 1}`);
+    }
+  }
+  if (process.env.UI_LAW_WRITE_BASELINES === '1') {
+    writeBaseline('g02-shadow', filtered, 'S-12 · shadow/ring pre-existing after --shadow-panel allowlist (STOP-1 β)');
+    return;
+  }
+  const baseline = loadBaseline('g02-shadow');
+  const { newHits, fixed } = ratchet(filtered, baseline);
+  if (fixed.length > 0) {
+    console.warn(`[G-02] baseline can be shrunk — ${fixed.length} entries no longer match:\n  ${fixed.slice(0, 10).join('\n  ')}`);
+  }
+  assert.deepEqual(
+    newHits,
+    [],
+    `[G-02 RED] ${newHits.length} new shadow violation(s) outside baseline. ` +
+      `Remove shadow-* / drop-shadow / ring-* / boxShadow / box-shadow, or add to SHADOW_ALLOWLIST in this file with a D-record justification. First 10:\n  ${newHits.slice(0, 10).join('\n  ')}`,
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  G-03 · S-03 semantic color as chrome
+//
+//  Semantic color (good/bad/warn) may only appear on chip/pill/dot/badge — never
+//  as a hero/panel/card/section background. Info is DELIBERATE chrome (K5a "KEEP info blue"),
+//  exempted here.
+//
+//  Detection strategy: forbid gradient stops and full-background classes that
+//  use badge-good/bad/warn or good-*/bad-*/warn-* families. Chips are typically
+//  bg-status-good / bg-badge-good on a <span>, which is scanned but permitted
+//  because those small elements are on the ALLOW_CHIP_TAGS list further below.
+//  For simplicity we forbid the DANGEROUS pattern: gradient from-{good|bad|warn}
+//  or from-badge-{good|bad|warn}. That is the surface Wave 5 shipped a violation on.
+// ═════════════════════════════════════════════════════════════════════════════
+
+const G03_RE = /\b(?:from|to|via)-(?:badge-)?(?:good|bad|warn)(?:-[a-z0-9-]+)?\b/;
+
+test('G-03 · S-03 · semantic color (good/bad/warn) forbidden as gradient chrome — info exempt', () => {
+  const hits = scanLines(TSX_FILES, (line) => G03_RE.test(line));
+  if (process.env.UI_LAW_WRITE_BASELINES === '1') {
+    writeBaseline('g03-semantic-chrome', hits, 'S-03 · pre-existing semantic-color gradients (HeroBigW6 pending MASTER call on restructure); ratchet only');
+    return;
+  }
+  const baseline = loadBaseline('g03-semantic-chrome');
+  const { newHits, fixed } = ratchet(hits, baseline);
+  if (fixed.length > 0) {
+    console.warn(`[G-03] baseline can be shrunk — ${fixed.length} entries no longer match:\n  ${fixed.slice(0, 10).join('\n  ')}`);
+  }
+  assert.deepEqual(
+    newHits,
+    [],
+    `[G-03 RED] ${newHits.length} new semantic-color-as-chrome violation(s). ` +
+      `Semantic color (good/bad/warn) is for chips/pills/dots only, never gradient chrome. Info is exempt (--info-* is deliberate). First 10:\n  ${newHits.slice(0, 10).join('\n  ')}`,
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  G-04 · S-13 gradient as content-block background
+//
+//  TSX: any bg-gradient-* class is forbidden.
+//  CSS: linear-gradient() as background is forbidden EXCEPT on selectors in
+//  GRADIENT_ALLOWLIST_SELECTORS (per STOP-5 α — .gag-brand-logo is a 24×24
+//  decorative brand mark, not "khối nội dung").
+// ═════════════════════════════════════════════════════════════════════════════
+
+const G04_TSX_RE = /\bbg-gradient-(?:to-[tblr]{1,2}|conic|radial)\b/;
+const G04_CSS_RE = /\blinear-gradient\s*\(/;
+
+test('G-04 · S-13 · gradient as content-block background is forbidden (JSX + CSS)', () => {
+  const tsxHits = scanLines(TSX_FILES, (line) => G04_TSX_RE.test(line));
+
+  // CSS: only flag lines that are NOT preceded by an allowlisted selector nearby.
+  // For simplicity we treat globals.css line 498 (.gag-brand-logo) as exempt by
+  // scanning ~10 lines back for the allowlisted selector.
+  const cssHits = new Set();
+  for (const f of CSS_FILES) {
+    const raw = readFileSync(f, 'utf8');
+    const lines = raw.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      if (!G04_CSS_RE.test(lines[i])) continue;
+      // Walk backward up to 10 lines looking for one of the allowlist selectors
+      // as the enclosing block's opening selector.
+      const window = lines.slice(Math.max(0, i - 10), i + 1).join('\n');
+      const exempt = GRADIENT_ALLOWLIST_SELECTORS.some((sel) => window.includes(sel));
+      if (!exempt) cssHits.add(`${relPath(f)}:${i + 1}`);
+    }
+  }
+
+  const all = new Set([...tsxHits, ...cssHits]);
+  if (process.env.UI_LAW_WRITE_BASELINES === '1') {
+    writeBaseline('g04-gradient', all, 'S-13 · pre-existing hero gradients (HeroBigW5 frozen per D16 kỳ-local 20260804 · HeroBigW6 pending MASTER call); ratchet only');
+    return;
+  }
+  const baseline = loadBaseline('g04-gradient');
+  const { newHits, fixed } = ratchet(all, baseline);
+  if (fixed.length > 0) {
+    console.warn(`[G-04] baseline can be shrunk — ${fixed.length} entries no longer match:\n  ${fixed.slice(0, 10).join('\n  ')}`);
+  }
+  assert.deepEqual(
+    newHits,
+    [],
+    `[G-04 RED] ${newHits.length} new gradient-background violation(s). ` +
+      `Content blocks use flat tokens; only decorative brand marks may use gradient (edit GRADIENT_ALLOWLIST_SELECTORS with a D-record). First 10:\n  ${newHits.slice(0, 10).join('\n  ')}`,
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  G-07 · X-12 raw ISO date rendered inside JSX
+//
+//  Detection: line contains .slice(0, 10) OR .slice(0,10) inside a JSX expression
+//  (a { ... } context on the same line). We heuristically flag any JSX line that
+//  BOTH opens a `{...` expression AND contains .slice(0, 10). lib/ code that uses
+//  slice for lookup keys is excluded because TSX_FILES scope skips src/lib.
+// ═════════════════════════════════════════════════════════════════════════════
+
+const G07_RE = /\.slice\s*\(\s*0\s*,\s*10\s*\)/;
+const G07_JSX_CONTEXT_RE = /[{>]/;
+
+test('G-07 · X-12 · raw ISO date .slice(0,10) forbidden in rendered JSX', () => {
+  const hits = scanLines(TSX_FILES.filter((f) => f.endsWith('.tsx')), (line) => {
+    if (!G07_RE.test(line)) return false;
+    // Rough JSX-context filter: line must contain { or > (indicating JSX expr or child)
+    // and must NOT be a `const foo = ...slice(0,10);` variable assignment (those are
+    // in lib helpers already skipped, but be safe).
+    if (/^\s*(const|let|var|return|function|export)\s/.test(line)) {
+      // Still flag return-of-render lines that emit JSX with slice inline:
+      // e.g., `return <span>{d.slice(0,10)}</span>`.
+      return /<[a-zA-Z]/.test(line) && G07_JSX_CONTEXT_RE.test(line);
+    }
+    return G07_JSX_CONTEXT_RE.test(line);
+  });
+  if (process.env.UI_LAW_WRITE_BASELINES === '1') {
+    writeBaseline('g07-iso-date', hits, 'X-12 · pre-existing raw ISO renders (ExpenseChipsW13:48 fixed via fmtDate); ratchet only');
+    return;
+  }
+  const baseline = loadBaseline('g07-iso-date');
+  const { newHits, fixed } = ratchet(hits, baseline);
+  if (fixed.length > 0) {
+    console.warn(`[G-07] baseline can be shrunk — ${fixed.length} entries no longer match:\n  ${fixed.slice(0, 10).join('\n  ')}`);
+  }
+  assert.deepEqual(
+    newHits,
+    [],
+    `[G-07 RED] ${newHits.length} new raw-ISO-date render violation(s). ` +
+      `Use the app-wide date formatter; do not print .slice(0,10) of a date into UI. First 10:\n  ${newHits.slice(0, 10).join('\n  ')}`,
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  G-08 · S-07 Instrument Serif touching Vietnamese text
+//
+//  Two back doors:
+//    (a) className="font-serif" — Tailwind maps `serif` family to Instrument Serif
+//        in tailwind.config.ts:99. Any JSX using font-serif on VI-capable content
+//        will render broken (no vietnamese subset).
+//    (b) inline `fontFamily: 'Instrument Serif'` or `family: 'serif'` in a style
+//        object.
+//
+//  ALLOWED: `.en` className (declared globals.css:261) — controlled EN-only span.
+// ═════════════════════════════════════════════════════════════════════════════
+
+const G08_TSX_RE = /\bfont-serif\b/;
+// Match only explicit Instrument Serif inline, NOT `sans-serif` (default sans) or `serif`
+// (browser-default serif — bypasses the tailwind mapping and does not load Instrument Serif).
+const G08_INLINE_RE = /fontFamily\s*:\s*['"`][^'"`]*Instrument Serif/i;
+
+test('G-08 · S-07 · Instrument Serif must not touch Vietnamese text (no font-serif className, no inline serif family)', () => {
+  const hits = scanLines(TSX_FILES, (line) => G08_TSX_RE.test(line) || G08_INLINE_RE.test(line));
+  if (process.env.UI_LAW_WRITE_BASELINES === '1') {
+    writeBaseline('g08-instrument-serif', hits, 'S-07 · Instrument Serif pre-existing violations (currently 0 after TokensForm fix); ratchet only');
+    return;
+  }
+  const baseline = loadBaseline('g08-instrument-serif');
+  const { newHits, fixed } = ratchet(hits, baseline);
+  if (fixed.length > 0) {
+    console.warn(`[G-08] baseline can be shrunk — ${fixed.length} entries no longer match:\n  ${fixed.slice(0, 10).join('\n  ')}`);
+  }
+  assert.deepEqual(
+    newHits,
+    [],
+    `[G-08 RED] ${newHits.length} new Instrument-Serif-on-VI violation(s). ` +
+      `Use .en class only on EN-only spans; never font-serif or fontFamily:'serif' on VI-capable content. First 10:\n  ${newHits.slice(0, 10).join('\n  ')}`,
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  G-09 · asset loaded but zero MEANINGFUL consumer
+//
+//  Assert the Google Fonts URL in src/app/layout.tsx declares ONLY the two
+//  families with real coverage (Geist + Geist Mono). Loading Instrument Serif
+//  without a real consumer is a network+bytes cost that renders zero characters
+//  (MASTER: "I would rather have lối α than a decorative span invented to make
+//  a test pass").
+// ═════════════════════════════════════════════════════════════════════════════
+
+test('G-09 · Google Fonts URL declares only families with real consumers (Geist + Geist Mono)', () => {
+  const src = readFileSync(LAYOUT_TSX, 'utf8');
+  const linkMatch = src.match(/href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)"/);
+  assert.ok(linkMatch, 'src/app/layout.tsx: expected a Google Fonts <link> in <head>');
+
+  const url = linkMatch[1];
+  // Extract every family=XXX parameter
+  const familyRe = /[?&]family=([^&]+)/g;
+  const families = [];
+  let m;
+  while ((m = familyRe.exec(url)) !== null) {
+    const name = decodeURIComponent(m[1]).split(':')[0].replace(/\+/g, ' ');
+    families.push(name);
+  }
+  assert.ok(families.length >= 1, `G-09: no font families parsed from URL ${url}`);
+
+  const FORBIDDEN = ['Instrument Serif'];
+  const violations = families.filter((f) => FORBIDDEN.includes(f));
+  assert.deepEqual(
+    violations,
+    [],
+    `[G-09 RED] Google Fonts URL declares ${violations.join(', ')} but no meaningful consumer exists in src/. ` +
+      `Either remove the family from the URL or wire ≥3 real consumers via .en class and update this guard's FORBIDDEN list.`,
+  );
+
+  // Positive coverage: assert the families we DO expect are declared.
+  const REQUIRED = ['Geist', 'Geist Mono'];
+  for (const req of REQUIRED) {
+    assert.ok(
+      families.includes(req),
+      `[G-09] Google Fonts URL missing required family "${req}". Current families: ${families.join(', ')}`,
+    );
+  }
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  G-10 · every <input type="checkbox"> in JSX carries lp-checkbox
+//
+//  Born after MASTER's k14s2-audit FIX-1 discovery that the initial STOP-2γ pass
+//  missed 10 multi-line JSX inputs (my line-based grep saw `type="checkbox"` on
+//  its own line and no `className` on the same line, so no match). The next
+//  `<input type="checkbox">` someone adds MUST NOT go back to the OS-default
+//  blue silently — this guard now flags it.
+//
+//  🟥 MULTILINE state-machine extractor is mandatory. A line-based or naive
+//  `<input[^>]*?>` regex reproduces the bug this guard exists to prevent —
+//  it stops at the first `>` in an arrow function inside a JSX expression.
+//  See `extractInputTags` above for the brace/string-aware implementation.
+//
+//  ALLOWLIST — CHECKBOX_LP_ALLOWLIST_FILES · currently only src/components/skin/DataTable.tsx
+//  because that file is on the STOP-3 defer list. Do NOT add new files without
+//  a new D-record.
+// ═════════════════════════════════════════════════════════════════════════════
+
+test('G-10 · every JSX <input type="checkbox"> carries lp-checkbox (DataTable.tsx exempt per STOP-3 β defer)', () => {
+  const bare = [];
+  for (const f of TSX_FILES.filter((p) => p.endsWith('.tsx'))) {
+    const rel = relPath(f);
+    if (CHECKBOX_LP_ALLOWLIST_FILES.includes(rel)) continue;
+    const src = readFileSync(f, 'utf8');
+    for (const { tag, startLine } of extractInputTags(src)) {
+      if (!/type=["']checkbox["']/.test(tag)) continue;
+      if (!/\blp-checkbox\b/.test(tag)) {
+        bare.push(`${rel}:${startLine}`);
+      }
+    }
+  }
+  assert.deepEqual(
+    bare,
+    [],
+    `[G-10 RED] ${bare.length} bare <input type="checkbox"> without .lp-checkbox class. ` +
+      `Add className="lp-checkbox" (or extend an existing className with lp-checkbox). ` +
+      `If the input intentionally uses a different palette, add its file path to ` +
+      `CHECKBOX_LP_ALLOWLIST_FILES at the top of this guard file with a D-record justification. First 10:\n  ${bare.slice(0, 10).join('\n  ')}`,
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  Debug helper — set UI_LAW_WRITE_BASELINES=1 to (re)generate baselines
+//  from current hits. Use once per intentional promotion; then commit the
+//  baseline files so future runs are ratchet-only.
+// ═════════════════════════════════════════════════════════════════════════════
+
+if (process.env.UI_LAW_WRITE_BASELINES === '1') {
+  // The tests above will already have collected hits and asserted; if you need
+  // a from-scratch baseline write, run this file with the env var set AFTER
+  // manually deleting the existing baselines. The tests will fail once because
+  // baselines are empty; the failure output contains the exact violation list
+  // you paste into tests/__baselines__/ui-law-<name>.txt.
+  console.log('[UI-LAW] baseline (re)generation mode — read the FAIL output above and paste into tests/__baselines__/ui-law-<name>.txt');
+}

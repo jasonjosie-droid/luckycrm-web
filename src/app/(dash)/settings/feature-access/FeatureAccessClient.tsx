@@ -87,6 +87,7 @@ export default function FeatureAccessClient() {
                       <td key={f.key} className="p-2 text-center" style={{ borderBottom: '1px solid var(--border)' }}>
                         <input
                           type="checkbox"
+                          className="lp-checkbox"
                           checked={on}
                           disabled={pending.has(cellId)}
                           onChange={(e) => toggle(ws, f.key, e.target.checked)}

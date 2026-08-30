@@ -351,7 +351,7 @@ export default function WorkspacesClient({
                           <span className="muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>auto <Icon name="check" size={11} /></span>
                         ) : canManage ? (
                           <label style={{ cursor: 'pointer' }}>
-                            <input type="checkbox" checked={!!m.canViewTeam} onChange={(e) => toggleCanViewTeam(m.user.id, e.target.checked)} disabled={busy} />
+                            <input type="checkbox" className="lp-checkbox" checked={!!m.canViewTeam} onChange={(e) => toggleCanViewTeam(m.user.id, e.target.checked)} disabled={busy} />
                             <span className="ml-1">{m.canViewTeam ? 'ON' : 'OFF'}</span>
                           </label>
                         ) : (

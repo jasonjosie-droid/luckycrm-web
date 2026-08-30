@@ -315,6 +315,7 @@ export default function ExpenseLedger({ rows, categories, founders, canAdd, canD
                   <label className="th-ledger-tick-inline" title="Tick = khoản này do cá nhân bỏ tiền ra ⇒ Quỹ Giữ của họ tăng thêm (D117)">
                     <input
                       type="checkbox"
+                      className="lp-checkbox"
                       checked={isPersonalAdvance}
                       onChange={(e) => setIsPersonalAdvance(e.target.checked)}
                       disabled={busy}
@@ -345,6 +346,7 @@ export default function ExpenseLedger({ rows, categories, founders, canAdd, canD
                   >
                     <input
                       type="checkbox"
+                      className="lp-checkbox"
                       checked={excludeFromFund}
                       onChange={(e) => setExcludeFromFund(e.target.checked)}
                       disabled={busy || isSalary}

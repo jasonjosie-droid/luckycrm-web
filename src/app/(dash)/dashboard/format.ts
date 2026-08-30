@@ -70,3 +70,16 @@ export function fmtMonthShort(ym: string): string {
   if (!y || !m) return ym;
   return `${m}/${y.slice(2)}`;
 }
+
+// K-UI-BUGFIX (Wave 6 · X-12): app-wide date-only render "d/m/yyyy".
+// Accepts an ISO-8601 date string (yyyy-mm-dd... or full ISO with time) or a Date.
+// Returns "—" for empty/invalid input. Never prints raw ISO to the UI.
+export function fmtDate(iso: string | Date | null | undefined): string {
+  if (iso == null || iso === '') return '—';
+  const d = typeof iso === 'string' ? new Date(iso) : iso;
+  if (!(d instanceof Date) || Number.isNaN(d.getTime())) return '—';
+  const day = d.getDate();
+  const month = d.getMonth() + 1;
+  const year = d.getFullYear();
+  return `${day}/${month}/${year}`;
+}

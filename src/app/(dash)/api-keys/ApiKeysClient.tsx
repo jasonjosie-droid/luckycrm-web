@@ -68,7 +68,7 @@ export default function ApiKeysClient({ initial }: { initial: KeyRow[] }) {
         <div className="flex gap-2 flex-wrap">
           {SCOPES.map((s) => (
             <label key={s} className="flex items-center gap-1.5 text-xs cursor-pointer">
-              <input type="checkbox" checked={form.scopes.includes(s)} onChange={() => toggleScope(s)} />
+              <input type="checkbox" className="lp-checkbox" checked={form.scopes.includes(s)} onChange={() => toggleScope(s)} />
               <code>{s}</code>
             </label>
           ))}

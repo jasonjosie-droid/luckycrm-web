@@ -650,6 +650,7 @@ export default function CommissionClient({
                         ) : (
                           <input
                             type="checkbox"
+                            className="lp-checkbox"
                             checked={selectedIds.has(r.id)}
                             onChange={() => toggleSelect(r.id)}
                             disabled={r.currencyId == null}
@@ -791,6 +792,7 @@ export default function CommissionClient({
                         <label className="flex items-center gap-2 text-xs">
                           <input
                             type="checkbox"
+                            className="lp-checkbox"
                             checked={selectedIds.has(r.id)}
                             onChange={() => toggleSelect(r.id)}
                             disabled={r.currencyId == null}

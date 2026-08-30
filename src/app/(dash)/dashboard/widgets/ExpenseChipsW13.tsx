@@ -6,7 +6,7 @@
 // giữ nguyên số + nhãn + màu hash-bucket. KHÔNG trỏ sang route khác.
 
 import type { ExpenseBlock, DataHealth } from '@/lib/dashboard/types';
-import { fmtUsd } from '../format';
+import { fmtUsd, fmtDate } from '../format';
 import DataHealthChip from './DataHealthChip';
 import { Icon } from '@/components/shell/icons';
 
@@ -45,7 +45,7 @@ export default function ExpenseChipsW13({
           <Icon name="receipt_long" size={14} /> Chi phí vận hành
         </h2>
         <span className="text-[11px] text-secondary">
-          Nguồn Treasury · {expense.periodStart.slice(0, 10)} → {expense.periodEnd.slice(0, 10)}
+          Nguồn Treasury · {fmtDate(expense.periodStart)} → {fmtDate(expense.periodEnd)}
         </span>
       </header>
       <div className="text-[13px] text-secondary mb-2">

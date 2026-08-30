@@ -41,7 +41,7 @@ export default function AccountsFilter({ employees, countries, accountTypes, sp 
         {accountTypes.map((t) => <option key={t} value={t}>{t}</option>)}
       </select>
       <label className="flex items-center gap-1 text-xs muted" title="Ẩn CID có spendTotal + campaignsCost + totalSpendAmount đều = 0 hoặc null">
-        <input type="checkbox" name="hideZero" value="1" defaultChecked={sp.hideZero === '1'} />
+        <input type="checkbox" className="lp-checkbox" name="hideZero" value="1" defaultChecked={sp.hideZero === '1'} />
         Ẩn zero-spend
       </label>
       <button className="lp-btn lp-btn-primary">Lọc</button>

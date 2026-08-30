@@ -214,7 +214,7 @@ export default function ProfitSplitPanel({ initialRows, founders, canManage, onR
                 </td>
                 <td>
                   <label className="text-sm flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" checked={toCapital} onChange={(e) => setToCapital(e.target.checked)} disabled={busy} />
+                    <input type="checkbox" className="lp-checkbox" checked={toCapital} onChange={(e) => setToCapital(e.target.checked)} disabled={busy} />
                     <span>{toCapital ? 'Vốn góp (D72)' : 'Chia về túi'}</span>
                   </label>
                 </td>
@@ -287,7 +287,7 @@ export default function ProfitSplitPanel({ initialRows, founders, canManage, onR
                   <td style={{ textAlign: 'right' }}>{fmtVnd(r.amount)}</td>
                   <td>
                     <label className="text-sm flex items-center gap-2" style={{ cursor: canManage ? 'pointer' : 'default' }}>
-                      <input type="checkbox" checked={r.toCapital} onChange={() => toggleCapital(r)} disabled={!canManage || busy} />
+                      <input type="checkbox" className="lp-checkbox" checked={r.toCapital} onChange={() => toggleCapital(r)} disabled={!canManage || busy} />
                       <span>{r.toCapital ? 'Vốn góp' : 'Chia về túi'}</span>
                     </label>
                   </td>

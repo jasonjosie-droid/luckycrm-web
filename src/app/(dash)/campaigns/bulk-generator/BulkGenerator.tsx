@@ -648,18 +648,18 @@ export default function BulkGenerator() {
           </Field>
           <Field label="PENDING (Campaign start date)">
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <label style={checkLabel}><input type="checkbox" checked={pending} onChange={(e) => setPending(e.target.checked)} /> PENDING</label>
+              <label style={checkLabel}><input type="checkbox" className="lp-checkbox" checked={pending} onChange={(e) => setPending(e.target.checked)} /> PENDING</label>
               <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} disabled={!pending} style={{ ...inp, flex: 1 }} />
             </div>
           </Field>
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 12 }}>
-          <label style={checkLabel}><input type="checkbox" checked={includeHeadlinePositions} onChange={(e) => setIncludeHeadlinePositions(e.target.checked)} /> Thêm 3 cột Headline Position 1/2/3</label>
-          <label style={checkLabel}><input type="checkbox" checked={includeSamples} onChange={(e) => setIncludeSamples(e.target.checked)} /> Kèm 3–5 headlines mẫu</label>
+          <label style={checkLabel}><input type="checkbox" className="lp-checkbox" checked={includeHeadlinePositions} onChange={(e) => setIncludeHeadlinePositions(e.target.checked)} /> Thêm 3 cột Headline Position 1/2/3</label>
+          <label style={checkLabel}><input type="checkbox" className="lp-checkbox" checked={includeSamples} onChange={(e) => setIncludeSamples(e.target.checked)} /> Kèm 3–5 headlines mẫu</label>
           <button type="button" onClick={() => setSamplesOpen(true)} style={{ ...btnSm, ...btnLink, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="edit" size={12} /> Sửa mẫu (Physical/SaaS)</button>
-          <label style={checkLabel}><input type="checkbox" checked={negatives} onChange={(e) => setNegatives(e.target.checked)} /> Kèm Negative keywords</label>
-          <label style={checkLabel}><input type="checkbox" checked={autoDownload} onChange={(e) => setAutoDownload(e.target.checked)} /> Tự tải zip khi xong</label>
+          <label style={checkLabel}><input type="checkbox" className="lp-checkbox" checked={negatives} onChange={(e) => setNegatives(e.target.checked)} /> Kèm Negative keywords</label>
+          <label style={checkLabel}><input type="checkbox" className="lp-checkbox" checked={autoDownload} onChange={(e) => setAutoDownload(e.target.checked)} /> Tự tải zip khi xong</label>
         </div>
       </div>
 
@@ -703,7 +703,7 @@ export default function BulkGenerator() {
           <table className="lp-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, minWidth: 1200 }}>
             <thead>
               <tr style={{ background: 'var(--surface-page)' }}>
-                <th style={th}><input type="checkbox" checked={rows.length > 0 && selectedCount === rows.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
+                <th style={th}><input type="checkbox" className="lp-checkbox" checked={rows.length > 0 && selectedCount === rows.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
                 <th style={th}>DOMAIN</th>
                 <th style={th}>LOẠI</th>
                 <th style={th}>LINK REF</th>
@@ -855,7 +855,7 @@ function DomainRowLine({
   };
   return (
     <tr style={{ borderBottom: '1px solid var(--border-decorative)', background: row.status === 'error' ? 'var(--status-bad-bg)' : 'transparent' }}>
-      <td style={td}><input type="checkbox" checked={row.selected} onChange={onToggle} /></td>
+      <td style={td}><input type="checkbox" className="lp-checkbox" checked={row.selected} onChange={onToggle} /></td>
       <td style={{ ...td, fontWeight: 600 }}>
         <div>{row.domain}</div>
         {row.site?.brand && <div style={{ fontSize: 11, color: 'var(--status-good-fg)', fontWeight: 500 }}>{row.site.brand}</div>}

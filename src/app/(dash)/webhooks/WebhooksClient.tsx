@@ -82,7 +82,7 @@ export default function WebhooksClient({ initial, recentDeliveries }: { initial:
         <div className="flex gap-3 flex-wrap mb-3">
           {EVENTS.map((e) => (
             <label key={e} className="flex items-center gap-1.5 text-xs cursor-pointer">
-              <input type="checkbox" checked={form.events.includes(e)} onChange={() => setForm({ ...form, events: form.events.includes(e) ? form.events.filter((x) => x !== e) : [...form.events, e] })} />
+              <input type="checkbox" className="lp-checkbox" checked={form.events.includes(e)} onChange={() => setForm({ ...form, events: form.events.includes(e) ? form.events.filter((x) => x !== e) : [...form.events, e] })} />
               <code>{e}</code>
             </label>
           ))}

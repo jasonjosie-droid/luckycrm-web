@@ -276,37 +276,10 @@ table.lp-table tbody tr:hover td { background: var(--surface-sunken); }
 @media (prefers-reduced-motion: no-preference) {
   table.lp-table tbody tr:hover { transform: translateY(-1px); }
 }
-/* K5b V3 · opt-in card frame per D316 clause 5 · usage: <div class="lp-table-card"><table class="lp-table">…</table></div> */
-.lp-table-card { background: var(--surface-panel); border: 1px solid var(--border-decorative); border-radius: 8px; overflow: hidden; }
-.lp-table-card > .lp-table-scroll { overflow-x: auto; }
-
-/* K5c V1 · Table toolbar 52px · unified search + filter + action row above table
-   Usage: <div class="lp-table-card"><div class="lp-table-toolbar">…</div><table class="lp-table">…</table></div> */
-.lp-table-toolbar {
-  min-height: 52px;
-  display: flex; align-items: center; gap: 12px;
-  padding: 8px 12px;
-  background: var(--surface-panel);
-  border-bottom: 1px solid var(--border-decorative);
-}
-.lp-table-toolbar .lp-table-toolbar-title { font-size: 14px; font-weight: 600; color: var(--ink); }
-.lp-table-toolbar .lp-table-toolbar-spacer { flex: 1; }
-.lp-table-toolbar .lp-table-toolbar-actions { display: flex; align-items: center; gap: 8px; }
-
-/* K5c V1 · Avatar cell pattern · rounded 32px + fallback initial · use inside td
-   Usage: <td><div class="lp-avatar-cell"><span class="lp-avatar">JD</span><span>John Doe</span></div></td>
-   Or with image: <span class="lp-avatar"><img src="…" alt="" /></span> */
-.lp-avatar-cell { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; }
-.lp-avatar {
-  width: 32px; height: 32px; flex: 0 0 32px;
-  border-radius: 50%; background: var(--surface-raised); color: var(--ink);
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: 12px; font-weight: 500; text-transform: uppercase;
-  overflow: hidden;
-}
-.lp-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.lp-avatar-sm { width: 24px; height: 24px; flex-basis: 24px; font-size: 10px; }
-.lp-avatar-lg { width: 40px; height: 40px; flex-basis: 40px; font-size: 14px; }
+/* K-UI-BUGFIX (Wave 6 · STOP-2γ · 30/08) · deleted 6 dead K5b/K5c selectors:
+   .lp-table-card · .lp-table-scroll · .lp-table-toolbar (+ 3 sub) · .lp-avatar (+ 3 variant).
+   Re-verified 0 consumers at delete time. Wiring these to consumers is its own
+   future block (K-LEGACY-CLEANUP §DEFERRED per K5c ship report). */
 
 /* K5c V1 · Custom checkbox styling · opt-in class for native input[type="checkbox"]
    Usage: <input type="checkbox" class="lp-checkbox" /> · replaces browser default ugly */
@@ -395,24 +368,14 @@ button.lp-btn:hover { background: var(--surface); }
 button.lp-btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 button.lp-btn-primary:hover { opacity: 0.92; }
 
-.lp-nav-link { padding-top: 8px; padding-bottom: 8px; }
-@media (min-width: 768px) { .lp-nav-link { padding-top: 6px; padding-bottom: 6px; } }
-
-.lp-sidebar { width: 240px; display: flex; flex-direction: column; min-height: 100vh; }
-.lp-hamburger { display: none !important; }
-.lp-mobile-close { display: none; }
-.lp-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 45; }
+/* K-UI-BUGFIX (Wave 6 · STOP-2γ · 30/08) · deleted 6 dead legacy shell selectors:
+   .lp-nav-link (+ 768px override) · .lp-sidebar · .lp-hamburger · .lp-mobile-close ·
+   .lp-backdrop · .lp-main. All 0 consumers repo-wide (shell now uses AppBar /
+   RailNav / DrawerNav / DashChrome on the .gag-* namespace). The @media 767 block
+   below is preserved but the dead shell selectors inside it are stripped; live
+   .lp-table / .lp-input / .lp-btn / .grid-cols-* stay. */
 
 @media (max-width: 767px) {
-  .lp-sidebar {
-    position: fixed; top: 0; left: 0; bottom: 0; z-index: 50;
-    transform: translateX(-100%); transition: transform 220ms ease;
-    box-shadow: 4px 0 24px rgba(0,0,0,.15); width: 260px;
-  }
-  .lp-sidebar.open { transform: translateX(0); }
-  .lp-hamburger { display: inline-flex !important; align-items: center; justify-content: center; }
-  .lp-mobile-close { display: inline-flex !important; align-items: center; justify-content: center; height: 32px; width: 32px; padding: 0; font-size: 16px; }
-  .lp-main { padding-top: 56px; }
   table.lp-table { font-size: 12px; }
   table.lp-table th, table.lp-table td { padding: 8px 10px; }
 

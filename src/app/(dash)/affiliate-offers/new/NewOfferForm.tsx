@@ -524,6 +524,7 @@ function BulkForm() {
                   <td className="py-2 pr-2">
                     <input
                       type="checkbox"
+                      className="lp-checkbox"
                       checked={r.create}
                       disabled={r.status === 'invalid' || !!r.outcome}
                       onChange={(e) => toggleCreate(i, e.target.checked)}

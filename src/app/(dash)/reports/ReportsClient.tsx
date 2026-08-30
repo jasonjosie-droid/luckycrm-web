@@ -197,9 +197,9 @@ export default function ReportsClient({ reports, users, telegramConfigs, recentR
             <div>
               <span className="text-xs muted">Channels</span>
               <div className="flex gap-3 mt-1">
-                <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.email} onChange={(e) => setForm({ ...form, email: e.target.checked })} /> Email (Resend)</label>
-                <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.telegram} onChange={(e) => setForm({ ...form, telegram: e.target.checked })} /> Telegram</label>
-                <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.inapp} onChange={(e) => setForm({ ...form, inapp: e.target.checked })} /> In-app</label>
+                <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="lp-checkbox" checked={form.email} onChange={(e) => setForm({ ...form, email: e.target.checked })} /> Email (Resend)</label>
+                <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="lp-checkbox" checked={form.telegram} onChange={(e) => setForm({ ...form, telegram: e.target.checked })} /> Telegram</label>
+                <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="lp-checkbox" checked={form.inapp} onChange={(e) => setForm({ ...form, inapp: e.target.checked })} /> In-app</label>
               </div>
             </div>
 

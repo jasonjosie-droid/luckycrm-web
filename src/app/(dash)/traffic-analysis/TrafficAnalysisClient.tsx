@@ -405,7 +405,7 @@ export default function TrafficAnalysisClient() {
             <div style={{ overflowX: 'auto' }}>
               <table className="lp-table" style={{ ...tableStyle, minWidth: 1100 }}>
                 <thead><tr style={tableHead}>
-                  <th style={th}><input type="checkbox" checked={paged.length > 0 && paged.every((i) => selected.has(i.domain))} onChange={(e) => toggleAll(e.target.checked)} /></th>
+                  <th style={th}><input type="checkbox" className="lp-checkbox" checked={paged.length > 0 && paged.every((i) => selected.has(i.domain))} onChange={(e) => toggleAll(e.target.checked)} /></th>
                   <th style={th}>Domain</th><th style={th}>Status</th>
                   <th style={{ ...th, textAlign: 'right' }}>Monthly visits</th>
                   <th style={th}>Trend</th><th style={{ ...th, textAlign: 'right' }}>Bounce</th>
@@ -419,7 +419,7 @@ export default function TrafficAnalysisClient() {
                     const m = matches[it.domain];
                     return (
                       <tr key={it.domain} style={{ borderBottom: '1px solid var(--border)' }}>
-                        <td style={td}><input type="checkbox" checked={selected.has(it.domain)} onChange={() => toggle(it.domain)} /></td>
+                        <td style={td}><input type="checkbox" className="lp-checkbox" checked={selected.has(it.domain)} onChange={() => toggle(it.domain)} /></td>
                         <td style={{ ...td, fontFamily: 'monospace' }}>{it.domain}</td>
                         <td style={td}><StatusBadge status={it.snapshot?.status || 'pending'} /></td>
                         <td style={{ ...td, textAlign: 'right' }}>{fmtNumber(it.snapshot?.metrics?.monthlyVisits)}</td>
