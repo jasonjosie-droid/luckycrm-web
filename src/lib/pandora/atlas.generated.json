@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-30T11:05:01+07:00",
-  "gitSha": "b270fb4",
+  "generatedAt": "2026-08-30T11:12:40+07:00",
+  "gitSha": "e215b12",
   "counts": {
     "pages": 68,
     "apiRoutes": 204,
@@ -3493,8 +3493,8 @@
     },
     {
       "path": "src/lib/email.ts",
-      "loc": 209,
-      "hash": "385b0c24"
+      "loc": 211,
+      "hash": "feb49bdf"
     },
     {
       "path": "src/lib/employee-context.ts",
@@ -23890,7 +23890,7 @@
           },
           {
             "file": "src/lib/email.ts",
-            "line": 132
+            "line": 134
           },
           {
             "file": "src/lib/notifications.ts",

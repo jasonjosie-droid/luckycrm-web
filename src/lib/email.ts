@@ -41,22 +41,24 @@ export async function sendEmail(args: SendArgs): Promise<{ ok: boolean; id?: str
 // biến CSS nên bắt buộc là bản chép; guard hf-email-brand.test.mjs neo hai nguồn
 // (mọi hex ở đây phải thuộc tập token đọc từ globals.css) — đổi accent trong app
 // mà quên đây ⇒ CI đỏ.
+// K5a-TOKEN-SWEEP (30/08 · D316 clause 1): palette rev 2 = Tailwind neutral gray + atomic-tangerine
+// accent + Tailwind red bad. Values remirror globals.css TIER 1 post-K5a rewrite.
 export const EMAIL_PALETTE = {
-  surfacePage: '#fff9f3',       // --n-25
-  surfacePanel: '#fffdfb',      // --n-0
-  surfaceSunken: '#fdf4eb',     // --n-50
-  border: '#e9dccd',            // --n-200
-  textPrimary: '#1f1913',       // --n-900
-  textSecondary: '#6d6153',     // --n-600
-  textMuted: '#8b7e6e',         // --n-500
-  accent: '#905300',            // --accent-700 · nút / dải mặc định / link
-  accentBg: '#fff4e2',          // --accent-50  · nền pill / khối mã
-  accentBorder: '#f3bb7d',      // --accent-300 · viền pill / khối mã
-  accentOn: '#723d00',          // --accent-800 · chữ trên nền accent
-  bad: '#b02928',               // --bad-700 · dải cảnh báo
-  badBg: '#ffede8',             // --bad-50
-  badBorder: '#ffa296',         // --bad-300
-  badOn: '#8d1518',             // --bad-800
+  surfacePage: '#fafafa',       // --n-25
+  surfacePanel: '#ffffff',      // --n-0
+  surfaceSunken: '#f5f5f5',     // --n-50
+  border: '#d4d4d4',            // --n-200
+  textPrimary: '#171717',       // --n-900
+  textSecondary: '#525252',     // --n-600
+  textMuted: '#737373',         // --n-500
+  accent: '#b0421f',            // --accent-700 · nút / dải mặc định / link
+  accentBg: '#fef2eb',          // --accent-50  · nền pill / khối mã (accent-100 = #fee5d3 not used here)
+  accentBorder: '#f59d6c',      // --accent-300 · viền pill / khối mã
+  accentOn: '#8a3218',          // --accent-800 · chữ trên nền accent
+  bad: '#b91c1c',               // --bad-700 · dải cảnh báo
+  badBg: '#fef2f2',             // --bad-50
+  badBorder: '#fca5a5',         // --bad-300
+  badOn: '#991b1b',             // --bad-800
 } as const;
 
 // D123 (17/08) — MỘT vỏ thư dùng chung. Sau khối này, trong toàn repo chỉ còn

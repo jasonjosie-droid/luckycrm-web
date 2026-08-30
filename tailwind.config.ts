@@ -91,8 +91,12 @@ const config: Config = {
         'input':               m11('--border-input'),        // n-500
       },
       fontFamily: {
-        sans: ['Google Sans Text', 'Google Sans', 'Product Sans', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        mono: ['ui-monospace', 'SF Mono', 'Consolas', 'monospace'],
+        // K5a-TOKEN-SWEEP · D316 clause 1 refinement (2026-08-30). Geist has vietnamese subset covering
+        // U+1EA0-1EF1 (full VI precomposed vowels); Instrument Serif does NOT have vietnamese subset →
+        // reserved for EN-only via `.en` helper class. Geist Mono for code/hex/route/timestamp.
+        sans:  ['Geist', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        mono:  ['Geist Mono', 'ui-monospace', 'SF Mono', 'Menlo', 'Consolas', 'Liberation Mono', 'monospace'],
+        serif: ['Instrument Serif', 'Georgia', 'Times New Roman', 'serif'],  // EN-only via `.en` helper (no VI subset)
       },
     },
   },

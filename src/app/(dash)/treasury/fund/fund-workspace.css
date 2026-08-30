@@ -197,13 +197,13 @@
   border-color: color-mix(in srgb, var(--m11-accent-2) 88%, black);
 }
 .th-btn-danger {
-  background: var(--m11-bad, #dc2626);
+  background: var(--m11-bad);
   color: var(--m11-panel);
-  border-color: var(--m11-bad, #dc2626);
+  border-color: var(--m11-bad);
 }
 .th-btn-danger:hover {
-  background: color-mix(in srgb, var(--m11-bad, #dc2626) 88%, black);
-  border-color: color-mix(in srgb, var(--m11-bad, #dc2626) 88%, black);
+  background: color-mix(in srgb, var(--m11-bad) 88%, black);
+  border-color: color-mix(in srgb, var(--m11-bad) 88%, black);
 }
 
 /* ─── Ledger table (dùng cho tất cả bảng K4b · nhập kiểu sổ) ───────────── */
@@ -326,8 +326,8 @@
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--m11-accent) 30%, transparent);
 }
 .th-ledger-input-error td {
-  background: var(--status-bad-bg, #fef2f2);
-  color: var(--status-bad-fg, #991b1b);
+  background: var(--status-bad-bg);
+  color: var(--status-bad-fg);
   padding: 6px 10px;
   font-size: 11px;
   font-weight: 500;
@@ -344,7 +344,7 @@
 /* K4c · V6 F2 · CẤM display:flex trên <td> — nó làm colSpan không kéo hết chiều rộng.
    Bọc nội dung xác nhận trong .th-ledger-confirm-inner (div) rồi flex ở đó. */
 .th-ledger-confirm-row td {
-  background: color-mix(in srgb, var(--status-warn-bg, #fef3c7) 95%, var(--m11-panel));
+  background: color-mix(in srgb, var(--status-warn-bg) 95%, var(--m11-panel));
   padding: 8px 10px;
 }
 .th-ledger-confirm-inner {
@@ -358,7 +358,7 @@
 .th-ledger-confirm-msg {
   font-size: 12px;
   font-weight: 500;
-  color: var(--status-warn-fg, #78350f);
+  color: var(--status-warn-fg);
   flex: 1 1 auto;
   min-width: 200px;
 }
@@ -406,15 +406,15 @@
 }
 .th-ledger-error {
   padding: 8px 12px;
-  background: var(--status-bad-bg, #fef2f2);
-  color: var(--status-bad-fg, #991b1b);
+  background: var(--status-bad-bg);
+  color: var(--status-bad-fg);
   font-size: 11px;
   font-weight: 500;
 }
 .th-ledger-warn {
   padding: 8px 12px;
-  background: var(--status-warn-bg, #fef3c7);
-  color: var(--status-warn-fg, #78350f);
+  background: var(--status-warn-bg);
+  color: var(--status-warn-fg);
   font-size: 11px;
   border-radius: 4px;
 }
@@ -452,7 +452,7 @@
   line-height: 1.6;
 }
 .th-holdings-help-warn {
-  color: var(--status-warn-fg, #78350f);
+  color: var(--status-warn-fg);
 }
 
 /* ─── Rate matrix (Tầng 4) ─────────────────────────────────────────────── */

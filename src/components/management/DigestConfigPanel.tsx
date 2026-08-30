@@ -183,7 +183,7 @@ export default function DigestConfigPanel({ canEdit }: Props) {
             <button type="submit" disabled={saving} style={btnPrimaryStyle}>
               {saving ? 'Đang lưu…' : 'Lưu cấu hình'}
             </button>
-            {savedNote && <span style={{ color: '#166534' }}>{savedNote}</span>}
+            {savedNote && <span style={{ color: 'var(--status-good-fg)' }}>{savedNote}</span>}
           </div>
         </form>
       )}
@@ -192,14 +192,14 @@ export default function DigestConfigPanel({ canEdit }: Props) {
 }
 
 const panelStyle: React.CSSProperties = {
-  border: '1px solid var(--gag-border, #ddd)',
+  border: '1px solid var(--gag-border)',
   borderRadius: '6px',
   padding: '16px',
-  background: 'var(--gag-bg-secondary, #fafafa)',
+  background: 'var(--surface-raised)',
 };
 const h2Style: React.CSSProperties = { fontSize: '16px', margin: '0 0 8px 0' };
-const hintStyle: React.CSSProperties = { color: 'var(--gag-text-muted, #666)', fontSize: '13px', margin: '4px 0' };
-const errorStyle: React.CSSProperties = { color: '#b91c1c', fontSize: '13px', margin: '4px 0' };
+const hintStyle: React.CSSProperties = { color: 'var(--gag-muted)', fontSize: '13px', margin: '4px 0' };
+const errorStyle: React.CSSProperties = { color: 'var(--status-bad-fg)', fontSize: '13px', margin: '4px 0' };
 const formStyle: React.CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
@@ -211,11 +211,11 @@ const labelStyle: React.CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
   fontSize: '13px',
-  color: 'var(--gag-text, #333)',
+  color: 'var(--gag-ink)',
 };
 const inputStyle: React.CSSProperties = {
   padding: '6px 8px',
-  border: '1px solid var(--gag-border, #ddd)',
+  border: '1px solid var(--gag-border)',
   borderRadius: '4px',
   marginTop: '4px',
   fontSize: '14px',
@@ -224,16 +224,16 @@ const btnPrimaryStyle: React.CSSProperties = {
   padding: '8px 16px',
   border: 'none',
   borderRadius: '4px',
-  background: 'var(--gag-accent, #2563eb)',
+  background: 'var(--gag-accent)',
   color: 'white',
   cursor: 'pointer',
   fontSize: '14px',
 };
 const bannerStyle: React.CSSProperties = {
-  background: '#fef2f2',
-  border: '1px solid #fca5a5',
+  background: 'var(--status-bad-bg)',
+  border: '1px solid var(--status-bad-border)',
   padding: '8px 12px',
   borderRadius: '4px',
-  color: '#991b1b',
+  color: 'var(--status-bad-fg)',
   fontSize: '13px',
 };

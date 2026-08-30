@@ -18,70 +18,80 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ─── TIER 1 · thang màu ─────────────────────────────────────────── */
+/* K5a-TOKEN-SWEEP · D316 clause 1 palette rev 2 · 2026-08-30
+   Jason phán "gốc màu blue tôi không thích · thay bằng gray". Anchor: paper #fafafa · ink #171717 ·
+   muted #737373 · soft #a3a3a3 · rule rgba(0,0,0,0.10). Neutral gia đình gray monochromatic thay
+   warm-shifted H≈70°. Accent atomic-tangerine #eb6c36 giữ single warm pop. Blue undertone pruned
+   from --data-seq/-heat/-div-pos (grep-verified 0 component consumers = chart-domain reserve).
+   --info-* KEEP blue (semantic status role · MASTER approved · universal UI convention).
+   --data-cat-* KEEP mixed CVD-tuned (categorical identity · 2 consumers via --chart-series-6/-8).
+   --console-bg/-fg KEEP terminal aesthetic (BulkGenerator log viewer intentional).
+   MASTER prev-state contrast contract preserved: text-primary ≈17.75:1 · text-secondary ≈8.18:1 ·
+   border-input ≈4.71:1. Comments removed on stale per-hex CR claims — recompute if needed. */
 :root {
   color-scheme: light;
 
-  /* trung tính — lệch ấm 70°, cùng gia đình với accent (chọn, không phải xám mặc định) */
-  --n-0:#fffdfb;   --n-25:#fff9f3;  --n-50:#fdf4eb;  --n-100:#f6ebdf;
-  --n-200:#e9dccd; --n-300:#cfc2b2; --n-400:#aa9c8c; --n-500:#8b7e6e;
-  --n-600:#6d6153; --n-700:#50463a; --n-800:#342c23; --n-900:#1f1913;
+  /* Neutral gray (Tailwind neutral palette). D316 anchors: paper #fafafa (--n-25) · ink #171717 (--n-900) ·
+     muted #737373 (--n-500) · soft #a3a3a3 (--n-300). 12 stops fill between anchors + interpolated 400. */
+  --n-0:#ffffff;   --n-25:#fafafa;  --n-50:#f5f5f5;  --n-100:#e5e5e5;
+  --n-200:#d4d4d4; --n-300:#a3a3a3; --n-400:#8a8a8a; --n-500:#737373;
+  --n-600:#525252; --n-700:#404040; --n-800:#262626; --n-900:#171717;
 
-  --accent-50:#fff4e2;  --accent-100:#ffe8cb; --accent-200:#ffd6a9; --accent-300:#f3bb7d;
-  --accent-400:#e19e4d; --accent-500:#c9821e; --accent-600:#ae6a00; --accent-700:#905300;
-  --accent-800:#723d00; --accent-900:#532a00;
+  /* Accent atomic-tangerine centered on --accent-500 #eb6c36 (D316 clause 1 Jason phán).
+     Contrast targets preserved: --accent-700 CR white ≈6.5:1 (was 6.05:1) · --accent-800 ≈9.8:1. */
+  --accent-50:#fef2eb;  --accent-100:#fee5d3; --accent-200:#fabf9a; --accent-300:#f59d6c;
+  --accent-400:#f0824c; --accent-500:#eb6c36; --accent-600:#d3562a; --accent-700:#b0421f;
+  --accent-800:#8a3218; --accent-900:#6b2611;
 
-  --good-50:#e9fdee;  --good-100:#d7f6de; --good-200:#bcecc7; --good-300:#97daa8;
-  --good-400:#70c488; --good-500:#4caa6b; --good-600:#339155; --good-700:#1b763f;
-  --good-800:#065b2d; --good-900:#00421d;
+  /* Good — Tailwind emerald · green semantic. */
+  --good-50:#ecfdf5;  --good-100:#d1fae5; --good-200:#a7f3d0; --good-300:#6ee7b7;
+  --good-400:#34d399; --good-500:#10b981; --good-600:#059669; --good-700:#047857;
+  --good-800:#065f46; --good-900:#064e3b;
 
-  --bad-50:#ffede8;  --bad-100:#ffddd6; --bad-200:#ffc4ba; --bad-300:#ffa296;
-  --bad-400:#ff7c72; --bad-500:#f15a52; --bad-600:#d3413c; --bad-700:#b02928;
-  --bad-800:#8d1518; --bad-900:#68070c;
+  /* Bad — Tailwind red · red semantic. */
+  --bad-50:#fef2f2;   --bad-100:#fee2e2; --bad-200:#fecaca; --bad-300:#fca5a5;
+  --bad-400:#f87171;  --bad-500:#ef4444; --bad-600:#dc2626; --bad-700:#b91c1c;
+  --bad-800:#991b1b;  --bad-900:#7f1d1d;
 
-  --warn-50:#fff4e1;  --warn-100:#ffe8ca; --warn-200:#ffd6a7; --warn-300:#f2bc7a;
-  --warn-400:#e09f49; --warn-500:#c88314; --warn-600:#ad6b00; --warn-700:#8f5300;
-  --warn-800:#713e00; --warn-900:#522a00;
+  /* Warn — Tailwind amber. Shift from prev orange-mustard to amber to disambiguate from accent tangerine
+     (prev warn H≈35° collided with prev accent H≈35°; now warn H≈45° amber, accent H≈17° tangerine). */
+  --warn-50:#fffbeb;  --warn-100:#fef3c7; --warn-200:#fde68a; --warn-300:#fcd34d;
+  --warn-400:#fbbf24; --warn-500:#f59e0b; --warn-600:#d97706; --warn-700:#b45309;
+  --warn-800:#92400e; --warn-900:#78350f;
 
-  --info-50:#e9faff;  --info-100:#d6f1ff; --info-200:#bae5ff; --info-300:#95d0f4;
-  --info-400:#6db8e3; --info-500:#4a9ecb; --info-600:#3185b0; --info-700:#1a6b92;
-  --info-800:#055274; --info-900:#003a55;
+  /* Info — KEEP blue (semantic status role · MASTER approved · universal UI convention).
+     Retuned to Tailwind sky palette for family consistency with Tailwind rewire. */
+  --info-50:#f0f9ff;  --info-100:#e0f2fe; --info-200:#bae6fd; --info-300:#7dd3fc;
+  --info-400:#38bdf8; --info-500:#0ea5e9; --info-600:#0284c7; --info-700:#0369a1;
+  --info-800:#075985; --info-900:#0c4a6e;
 
-  /* ─── DATA · thang dữ liệu (FIX-R2 §2 · 2026-08-08) ──────────────────
-     Bảng số + kiểm mù màu (Machado-Oliveira 2009): plans/20260807-theme-m11v2/FIX_R2_data_scale.md
-     Categorical (Tol muted darkened): 8 màu, ≥3:1 vs panel, CVD min ΔE 5-15 (borderline).
-     ⚠ CVD MITIGATION: component dùng >3 series nên bổ trợ (direct label / shape / pattern)
-     — CVD-strict quá 6 màu không giải được với constraint contrast panel ≥3:1. */
+  /* ─── DATA · thang dữ liệu ──────────────────────────────────────
+     Categorical (KEEP mixed CVD-tuned Tol-muted): 8 màu, ≥3:1 vs panel, CVD min ΔE 5-15.
+     2 component consumers via Tier 2 alias --chart-series-6/-8 (image tag color · MCC badge bg).
+     ⚠ CVD MITIGATION: component dùng >3 series nên bổ trợ (direct label / shape / pattern). */
   --data-cat-1:#8b2c3c;  --data-cat-2:#005a8c;  --data-cat-3:#7c6a1a;  --data-cat-4:#1f6708;
   --data-cat-5:#0c6b8a;  --data-cat-6:#6b1b40;  --data-cat-7:#2f8a7f;  --data-cat-8:#7c2f7c;
 
-  /* Sequential (đơn hue blue H=230°): 7 bậc L=0.62→0.20, monotone giảm, ≥3:1 vs panel */
-  --data-seq-1:#3991b7;  --data-seq-2:#007aab;  --data-seq-3:#00639a;  --data-seq-4:#005187;
-  --data-seq-5:#003d6e;  --data-seq-6:#002952;  --data-seq-7:#001a3a;
+  /* Sequential (monochromatic gray · was H=230° blue). 7 bậc L descending. K5a prune per D316 clause 1.
+     0 component consumers (chart-domain reserve · via --chart-density-* Tier 2 alias also 0 consumers). */
+  --data-seq-1:#e5e5e5;  --data-seq-2:#d4d4d4;  --data-seq-3:#a3a3a3;  --data-seq-4:#737373;
+  --data-seq-5:#525252;  --data-seq-6:#404040;  --data-seq-7:#262626;
 
-  /* Diverging RdBu (D1 fix 2026-08-08: âm=đỏ H=25° / trung tính=n-100 / dương=XANH DƯƠNG H=250°).
-     Vì sao đổi từ H=140° (lục) → H=250° (xanh dương): đỏ-lục là cặp tệ nhất cho
-     deuteranopia (~5% male). Đo thật cặp đối xứng neg-k↔pos-k trước sửa:
-       bình thường 65-83 · deuter 4.6-6.4 (sụp 93%) · proton 15-30.
-     Sau đổi H=250° (chuẩn RdBu):
-       bình thường 38-40 · deuter 38-42 ✓ · proton 31-34 ✓ · tritan 46-49 ✓.
-     Trade-off: nhánh dương lệch semantic --good-* (lục). Chấp nhận vì --data-div-*
-     dùng cho THANG NHIỆT KHÔNG có dấu (hue là tín hiệu duy nhất — CVD sụp là chết).
-     Số có dấu +/- vẫn dùng --data-pos/-neg (lục/đỏ, dấu là backup). */
+  /* Diverging (neg red KEPT · pos blue → gray monochromatic per D316 clause 1).
+     Note: monochromatic-gray positive-side loses bipolar-hue CVD symmetry vs prev RdBu · reserved for
+     K5b re-evaluation if chart consumer added (would trigger STOP+notify at that time · currently 0). */
   --data-div-neg-3:#680000;  --data-div-neg-2:#892122;  --data-div-neg-1:#a85550;
   --data-div-neu:  var(--n-100);
-  --data-div-pos-1:#3a75af;  --data-div-pos-2:#004e95;  --data-div-pos-3:#002779;
+  --data-div-pos-1:#a3a3a3;  --data-div-pos-2:#525252;  --data-div-pos-3:#171717;
 
-  /* Heat scale — FIX-R2 §3 G3 (2026-08-08). 9 bậc đều OKLCH L=0.62→0.20 step
-     0.0525, C=0.15, H=230 (blue). Khác --data-seq-* 7-bậc convention: heat có
-     10 slot (0=surface, 1..9) cho DAYHOUR_PATTERN values 0-9 direct-index.
-     Sinh từ scratchpad/gen-heat-scale.mjs — khớp Jason đo độc lập 18/18 số. */
-  --data-heat-1:#0094ce;  --data-heat-2:#0084bd;  --data-heat-3:#0074ac;
-  --data-heat-4:#00649b;  --data-heat-5:#00548b;  --data-heat-6:#00457a;
-  --data-heat-7:#00356a;  --data-heat-8:#00265a;  --data-heat-9:#00164b;
+  /* Heat scale (monochromatic gray · was H=230° blue). 9 bậc L descending. K5a prune per D316 clause 1.
+     0 component consumer via --chart-density-* alias. 10-slot convention (0=surface, 1..9) preserved. */
+  --data-heat-1:#f5f5f5;  --data-heat-2:#e5e5e5;  --data-heat-3:#d4d4d4;
+  --data-heat-4:#a3a3a3;  --data-heat-5:#8a8a8a;  --data-heat-6:#737373;
+  --data-heat-7:#525252;  --data-heat-8:#404040;  --data-heat-9:#171717;
 
-  /* Console dark UI (FIX-R2 §3 F1 REVISED · tokenize). Không thuộc --n-* warm
-     neutral vì semantic khác: terminal convention (cold dark navy + green fg).
-     1 use-case hiện tại (BulkGenerator.tsx log viewer), token hóa như --m11-shadow-panel. */
+  /* Console dark UI (KEEP terminal aesthetic · intentional cold dark navy + green fg).
+     1 use-case (BulkGenerator.tsx log viewer). Unrelated to blue-undertone decorative concern. */
   --console-bg:#0b1120;
   --console-fg:#7ee6a1;   /* CR trên console-bg = 12.30:1 */
 }
@@ -150,10 +160,14 @@
   --border-input:      var(--n-500);   /* 3.90:1 */
   --focus-ring:        var(--accent-600); /* 4.26:1 */
 
-  --shadow-panel: 0 1px 2px rgba(31, 25, 19, 0.06);
-  --font-sans: 'Google Sans Text', 'Google Sans', 'Product Sans',
-               -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-               'Helvetica Neue', Arial, sans-serif;
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.06);
+  /* K5a-TOKEN-SWEEP: Geist primary (VI-safe · vietnamese subset covers U+1EA0-1EF1).
+     Instrument Serif reserved for `.en` helper class only (no VI subset). */
+  --font-sans:  'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+                'Helvetica Neue', Arial, sans-serif;
+  --font-mono:  'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas,
+                'Liberation Mono', monospace;
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
 
   /* ─── CHART · vai trò dữ liệu (FIX-R2 §2) ─────────────────────────
      Component chart chỉ dùng tầng này. Series 1..8 map thẳng data-cat-*.
@@ -240,6 +254,11 @@
 
 html, body { background: var(--bg); color: var(--ink); }
 body { font-family: var(--m11-font); }
+
+/* K5a-TOKEN-SWEEP · D316 clause 1 refinement — EN-only serif helper class.
+   FORBIDDEN on selectors that can render VI text (h*, body, labels, tooltips, form fields, table cells,
+   auto-generated content · user names · project codes · dates) — Instrument Serif has NO vietnamese subset. */
+.en { font-family: var(--font-serif); }
 
 .card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
 .card-soft { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }

@@ -123,7 +123,7 @@ export default function MailResourcesWorkspace(props: Props) {
     {
       label: '2FA Secret', sortId: 'totpSecret', width: 260,
       render: (r) => (
-        <span style={{ ...monoSecretStyle, ...(r.totpSecret ? { opacity: 0.85 } : { color: '#c66' }) }}>
+        <span style={{ ...monoSecretStyle, ...(r.totpSecret ? { opacity: 0.85 } : { color: 'var(--status-bad-fg)' }) }}>
           {r.totpSecret ? String(r.totpSecret) : '—'}
         </span>
       ),
@@ -299,16 +299,16 @@ function Totp2FATester({ mailResourceId, secret }: { mailResourceId: number; sec
   const copySecret = () => navigator.clipboard.writeText(secret.replace(/\s/g, '')).then(() => alert('Đã copy secret (không space) — paste vào 2fa.live'));
 
   return (
-    <div style={{ padding: 10, background: 'var(--action-quiet-bg)', borderRadius: 4, border: '1px solid #cde', fontSize: 12 }}>
+    <div style={{ padding: 10, background: 'var(--action-quiet-bg)', borderRadius: 4, border: '1px solid var(--status-info-border)', fontSize: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <div>
           <div style={{ opacity: 0.7, marginBottom: 2 }}>Code (server-computed, NTP-synced):</div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'JetBrains Mono, monospace', fontSize: 28, fontWeight: 700, letterSpacing: 4, color: err ? '#c00' : '#036' }}>{err ? (<><Icon name="warning" size={24} /> {err}</>) : code}</div>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'JetBrains Mono, monospace', fontSize: 28, fontWeight: 700, letterSpacing: 4, color: err ? 'var(--status-bad-fg)' : 'var(--status-info-fg)' }}>{err ? (<><Icon name="warning" size={24} /> {err}</>) : code}</div>
         </div>
         <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
           <div style={{ opacity: 0.7 }}>Còn {remaining}s</div>
-          <div style={{ width: 100, height: 6, background: '#dde', borderRadius: 3, overflow: 'hidden', marginTop: 2 }}>
-            <div style={{ width: `${(remaining / 30) * 100}%`, height: '100%', background: '#036', transition: 'width 1s linear' }} />
+          <div style={{ width: 100, height: 6, background: 'var(--surface-sunken)', borderRadius: 3, overflow: 'hidden', marginTop: 2 }}>
+            <div style={{ width: `${(remaining / 30) * 100}%`, height: '100%', background: 'var(--gag-info)', transition: 'width 1s linear' }} />
           </div>
         </div>
       </div>
@@ -391,7 +391,7 @@ function RowEditor({ row, users, departments, canWrite, onClose, onSaved, onDele
               <span style={{ opacity: .7 }}>{f}</span>
               <input value={form[f] || ''} disabled={!canWrite}
                 onChange={(e) => setForm({ ...form, [f]: e.target.value })}
-                style={{ padding: 6, border: '1px solid #ccc', borderRadius: 4, fontFamily: f === 'totpSecret' || f === 'email' || f === 'password' ? 'JetBrains Mono, monospace' : 'inherit', fontSize: 12 }} />
+                style={{ padding: 6, border: '1px solid var(--border-input)', borderRadius: 4, fontFamily: f === 'totpSecret' || f === 'email' || f === 'password' ? 'JetBrains Mono, monospace' : 'inherit', fontSize: 12 }} />
             </label>
           ))}
         </div>
@@ -441,7 +441,7 @@ function RowEditor({ row, users, departments, canWrite, onClose, onSaved, onDele
         )}
 
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          {canWrite && <button className="btn" onClick={del} style={{ color: '#c00', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="delete" size={14} /> Xoá</button>}
+          {canWrite && <button className="btn" onClick={del} style={{ color: 'var(--status-bad-fg)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="delete" size={14} /> Xoá</button>}
           <button className="btn" onClick={onClose}>Đóng</button>
           {canWrite && <button className="btn btn-primary" onClick={save} disabled={saving} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>{saving ? '…' : (<><Icon name="save" size={14} /> Lưu</>)}</button>}
         </div>
@@ -478,7 +478,7 @@ function RowCreate({ onClose, onSaved }: { onClose: () => void; onSaved: () => v
               <span style={{ opacity: .7 }}>{f}{f === 'email' ? ' *' : ''}</span>
               <input value={(form as Record<string, string>)[f] || ''}
                 onChange={(e) => setForm({ ...form, [f]: e.target.value })}
-                style={{ padding: 6, border: '1px solid #ccc', borderRadius: 4 }} />
+                style={{ padding: 6, border: '1px solid var(--border-input)', borderRadius: 4 }} />
             </label>
           ))}
         </div>
@@ -639,7 +639,7 @@ function ImportWizard({ users, departments, sessionRole, onClose, onDone }: {
         </div>
 
         {sessionRole !== 'SYSTEM' && parsedRows.length > 0 && (
-          <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start', background: '#eef', color: '#036', padding: 10, borderRadius: 4, marginBottom: 12, fontSize: 12 }}>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start', background: 'var(--status-info-bg)', color: 'var(--status-info-fg)', padding: 10, borderRadius: 4, marginBottom: 12, fontSize: 12 }}>
             <Icon name="info" size={14} />
             <span>Auto-assign: creator (bạn) tự động được gán vào MỌI row import → luôn thấy được trong grid.
             Default labels (nếu chọn) áp thêm cho cấp trên/dưới. Cascade upward: cấp trên trong cùng dept cũng thấy được.</span>
@@ -666,6 +666,6 @@ const backdropStyle: React.CSSProperties = {
   display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100,
 };
 const modalStyle: React.CSSProperties = {
-  background: '#fff', padding: 20, borderRadius: 8, maxWidth: 700, width: '90%',
+  background: 'var(--surface-panel)', padding: 20, borderRadius: 8, maxWidth: 700, width: '90%',
   maxHeight: '90vh', overflow: 'auto',
 };

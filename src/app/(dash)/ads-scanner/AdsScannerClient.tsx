@@ -429,7 +429,7 @@ export default function AdsScannerClient() {
             <strong>Scan Console</strong>
             <span style={muted}>{batchProgress.done}/{batchProgress.total} target</span>
           </div>
-          <div style={{ height: 8, background: '#eee', borderRadius: 4, overflow: 'hidden', marginBottom: 8 }}>
+          <div style={{ height: 8, background: 'var(--surface-sunken)', borderRadius: 4, overflow: 'hidden', marginBottom: 8 }}>
             <div style={{ height: '100%', width: `${batchProgress.total ? (batchProgress.done / batchProgress.total * 100) : 0}%`, background: 'var(--badge-good-bg)', transition: 'width 0.2s' }} />
           </div>
           <LogConsole logs={logs} />
@@ -586,7 +586,7 @@ export default function AdsScannerClient() {
                 {loadingResults && <tr><td colSpan={colspan} style={emptyRow}>Đang tải...</td></tr>}
                 {!loadingResults && visibleAds.length === 0 && <tr><td colSpan={colspan} style={emptyRow}>Không có creative match filter.</td></tr>}
                 {visibleAds.map((a) => (
-                  <tr key={a.id} style={{ borderBottom: '1px solid #eee' }}>
+                  <tr key={a.id} style={{ borderBottom: '1px solid var(--border)' }}>
                     <td style={td}><input type="checkbox" checked={selected.has(a.id)} onChange={() => toggle(a.id)} /></td>
                     {isAdvertiser && <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{a.domain || '—'}</td>}
                     {isAdvertiser && <td style={{ ...td, textAlign: 'center', fontSize: 12 }}>{formatTraffic(a.monthlyVisits)}</td>}
@@ -616,7 +616,7 @@ export default function AdsScannerClient() {
               {loadingResults && <tr><td colSpan={5} style={emptyRow}>Đang tải...</td></tr>}
               {!loadingResults && domainsAgg.length === 0 && <tr><td colSpan={5} style={emptyRow}>Không có domain.</td></tr>}
               {domainsAgg.map((d) => (
-                <tr key={d.domain} style={{ borderBottom: '1px solid #eee' }}>
+                <tr key={d.domain} style={{ borderBottom: '1px solid var(--border)' }}>
                   <td style={td}><input type="checkbox" checked={selected.has(d.domain)} onChange={() => toggle(d.domain)} /></td>
                   <td style={{ ...td, fontFamily: 'monospace' }}>{d.domain}</td>
                   <td style={{ ...td, textAlign: 'right' }}>{d.creatives}</td>
@@ -638,7 +638,7 @@ export default function AdsScannerClient() {
               {loadingResults && <tr><td colSpan={5} style={emptyRow}>Đang tải...</td></tr>}
               {!loadingResults && advertisersAgg.length === 0 && <tr><td colSpan={5} style={emptyRow}>Không có advertiser.</td></tr>}
               {advertisersAgg.map((a) => (
-                <tr key={a.advertiserId} style={{ borderBottom: '1px solid #eee' }}>
+                <tr key={a.advertiserId} style={{ borderBottom: '1px solid var(--border)' }}>
                   <td style={td}><input type="checkbox" checked={selected.has(a.advertiserId)} onChange={() => toggle(a.advertiserId)} /></td>
                   <td style={{ ...td, fontWeight: 600 }}>{a.advertiserName || '—'}</td>
                   <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{a.advertiserId}</td>
@@ -661,7 +661,7 @@ export default function AdsScannerClient() {
               {sessions.map((s) => {
                 const dur = s.finishedAt ? Math.round((new Date(s.finishedAt).getTime() - new Date(s.startedAt).getTime()) / 1000) : null;
                 return (
-                  <tr key={s.id} style={{ borderBottom: '1px solid #eee' }}>
+                  <tr key={s.id} style={{ borderBottom: '1px solid var(--border)' }}>
                     <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{s.id.slice(0, 8)}</td>
                     <td style={td}>{s.mode}</td>
                     <td style={{ ...td, textAlign: 'right' }}>{s.doneTargets}/{s.totalTargets}</td>
@@ -824,16 +824,16 @@ function SessionStatusBadge({ status }: { status: string }) {
   const map: Record<string, { bg: string; fg: string }> = {
     running: { bg: 'var(--action-quiet-bg)', fg: 'var(--action-primary-bg-hover)' }, done: { bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)' },
     cancelled: { bg: 'var(--status-warn-bg)', fg: 'var(--status-warn-fg)' }, error: { bg: 'var(--status-bad-bg)', fg: 'var(--status-bad-fg)' },
-    paused: { bg: '#eee', fg: 'var(--text-primary)' },
+    paused: { bg: 'var(--surface-sunken)', fg: 'var(--text-primary)' },
   };
-  const s = map[status] || { bg: '#eee', fg: '#333' };
+  const s = map[status] || { bg: 'var(--surface-sunken)', fg: 'var(--text-primary)' };
   return <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{status}</span>;
 }
 
 const panel: React.CSSProperties = { background: 'white', border: '1px solid var(--border-decorative)', borderRadius: 8, padding: 16 };
 const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 700, marginBottom: 10, color: 'var(--status-good-fg)', textTransform: 'uppercase', letterSpacing: 0.5 };
 const inp: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 13 };
-const btn: React.CSSProperties = { padding: '8px 14px', background: 'var(--surface-raised)', color: '#111', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
+const btn: React.CSSProperties = { padding: '8px 14px', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
 const btnPrimary: React.CSSProperties = { ...btn, background: 'var(--badge-good-bg)', color: 'white', border: '1px solid var(--status-good-fg)' };
 const btnDanger: React.CSSProperties = { ...btn, background: 'var(--badge-bad-bg)', color: 'white', border: '1px solid var(--status-bad-fg)' };
 const btnDisabled: React.CSSProperties = { ...btn, background: 'var(--border-decorative)', color: 'var(--text-secondary)', cursor: 'not-allowed', pointerEvents: 'none' };
@@ -843,6 +843,6 @@ const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSiz
 const td: React.CSSProperties = { padding: '6px', verticalAlign: 'middle' };
 const tableStyle: React.CSSProperties = { width: '100%', borderCollapse: 'collapse', fontSize: 13 };
 const tableHead: React.CSSProperties = { background: 'var(--surface-page)' };
-const emptyRow: React.CSSProperties = { padding: 20, textAlign: 'center', color: '#666' };
+const emptyRow: React.CSSProperties = { padding: 20, textAlign: 'center', color: 'var(--text-secondary)' };
 const chip: React.CSSProperties = { padding: '2px 8px', fontSize: 11, background: 'var(--surface-raised)', border: '1px solid var(--border-decorative)', borderRadius: 12, cursor: 'pointer', color: 'var(--text-primary)' };
 const chipActive: React.CSSProperties = { ...chip, background: 'var(--badge-good-bg)', color: 'white', border: '1px solid var(--status-good-fg)' };

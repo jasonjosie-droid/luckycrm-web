@@ -32,15 +32,15 @@ export function SpendTrendChart({ data }: { data: DailyMetric[] }) {
         <AreaChart data={data} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
           <defs>
             <linearGradient id="costGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#16a34a" stopOpacity={0.3} />
-              <stop offset="100%" stopColor="#16a34a" stopOpacity={0} />
+              <stop offset="0%" stopColor="var(--data-pos)" stopOpacity={0.3} />
+              <stop offset="100%" stopColor="var(--data-pos)" stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
           <XAxis dataKey="date" stroke="var(--muted)" fontSize={10} tickFormatter={(v) => v.slice(5)} />
           <YAxis stroke="var(--muted)" fontSize={10} />
           <Tooltip contentStyle={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }} />
-          <Area type="monotone" dataKey="cost" stroke="#16a34a" fill="url(#costGrad)" strokeWidth={2} name="Cost" />
+          <Area type="monotone" dataKey="cost" stroke="var(--data-pos)" fill="url(#costGrad)" strokeWidth={2} name="Cost" />
         </AreaChart>
       </ResponsiveContainer>
     </div>
@@ -58,8 +58,8 @@ export function ClicksImpressionsChart({ data }: { data: DailyMetric[] }) {
           <YAxis stroke="var(--muted)" fontSize={10} />
           <Tooltip contentStyle={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }} />
           <Legend wrapperStyle={{ fontSize: 10 }} />
-          <Line type="monotone" dataKey="clicks" stroke="#111111" strokeWidth={2} dot={false} name="Clicks" />
-          <Line type="monotone" dataKey="impressions" stroke="#dc2626" strokeWidth={1.5} dot={false} name="Impressions" />
+          <Line type="monotone" dataKey="clicks" stroke="var(--text-primary)" strokeWidth={2} dot={false} name="Clicks" />
+          <Line type="monotone" dataKey="impressions" stroke="var(--data-neg)" strokeWidth={1.5} dot={false} name="Impressions" />
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -89,7 +89,7 @@ export function BillingHistoryChart({ data }: { data: BillingSnap[] }) {
   return (
     <div style={{ width: '100%', height: 240 }}>
       {usd && usdMissing > 0 && (
-        <div className="text-xs muted mb-1" style={{ color: '#dc2626' }}>
+        <div className="text-xs text-red-600 mb-1">
           <Icon name="warning" size={13} className="inline-block align-[-2px] mr-1" /> {usdMissing}/{data.length} snapshots không có USD (pre-AU4 hoặc Wise fail) — sẽ hiện 0.
         </div>
       )}
@@ -100,9 +100,9 @@ export function BillingHistoryChart({ data }: { data: BillingSnap[] }) {
           <YAxis stroke="var(--muted)" fontSize={10} />
           <Tooltip contentStyle={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }} />
           <Legend wrapperStyle={{ fontSize: 10 }} />
-          <Line type="monotone" dataKey="balance"   stroke="#16a34a" strokeWidth={2}   dot={false} name={usd ? 'Balance (USD)'      : 'Balance'} />
-          <Line type="monotone" dataKey="threshold" stroke="#111111" strokeWidth={2}   dot={false} strokeDasharray="4 4" name="Threshold (native)" />
-          <Line type="monotone" dataKey="spend"     stroke="#dc2626" strokeWidth={1.5} dot={false} name={usd ? 'Total spend (USD)'  : 'Total spend'} />
+          <Line type="monotone" dataKey="balance"   stroke="var(--data-pos)" strokeWidth={2}   dot={false} name={usd ? 'Balance (USD)'      : 'Balance'} />
+          <Line type="monotone" dataKey="threshold" stroke="var(--text-primary)" strokeWidth={2}   dot={false} strokeDasharray="4 4" name="Threshold (native)" />
+          <Line type="monotone" dataKey="spend"     stroke="var(--data-neg)" strokeWidth={1.5} dot={false} name={usd ? 'Total spend (USD)'  : 'Total spend'} />
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -124,7 +124,7 @@ export function CampaignCostBarChart({ campaigns }: { campaigns: Campaign[] }) {
           <XAxis type="number" stroke="var(--muted)" fontSize={10} />
           <YAxis type="category" dataKey="name" stroke="var(--muted)" fontSize={10} width={120} />
           <Tooltip contentStyle={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }} />
-          <Bar dataKey="cost" fill="#16a34a" name="Cost" />
+          <Bar dataKey="cost" fill="var(--data-pos)" name="Cost" />
         </BarChart>
       </ResponsiveContainer>
     </div>

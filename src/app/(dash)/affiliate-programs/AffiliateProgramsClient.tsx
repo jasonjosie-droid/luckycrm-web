@@ -461,7 +461,7 @@ export default function AffiliateProgramsClient() {
             <span style={muted}>{progress.done}{progress.total ? `/${progress.total}` : ''}</span>
           </div>
           {progress.total > 0 && (
-            <div style={{ height: 8, background: '#eee', borderRadius: 4, overflow: 'hidden', marginBottom: 8 }}>
+            <div style={{ height: 8, background: 'var(--surface-sunken)', borderRadius: 4, overflow: 'hidden', marginBottom: 8 }}>
               <div style={{ height: '100%', width: `${(progress.done / progress.total * 100)}%`, background: 'var(--badge-good-bg)', transition: 'width 0.2s' }} />
             </div>
           )}
@@ -552,7 +552,7 @@ export default function AffiliateProgramsClient() {
                 const canPause = j.status === 'queued' || j.status === 'running';
                 const canResume = j.status === 'paused';
                 return (
-                  <tr key={j.id} style={{ borderBottom: '1px solid #eee' }}>
+                  <tr key={j.id} style={{ borderBottom: '1px solid var(--border)' }}>
                     <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{j.id.slice(0, 8)}</td>
                     <td style={td}>{j.triggerType}</td>
                     <td style={td}><JobStatusBadge status={j.status} /></td>
@@ -603,21 +603,21 @@ function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { bg: string; fg: string }> = {
     active: { bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)' }, candidate: { bg: 'var(--action-quiet-bg)', fg: 'var(--action-primary-bg-hover)' },
     confirmed: { bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)' }, unverified: { bg: 'var(--status-warn-bg)', fg: 'var(--status-warn-fg)' },
-    inactive: { bg: 'var(--status-bad-bg)', fg: 'var(--status-bad-fg)' }, unknown: { bg: '#eee', fg: '#333' },
+    inactive: { bg: 'var(--status-bad-bg)', fg: 'var(--status-bad-fg)' }, unknown: { bg: 'var(--surface-sunken)', fg: 'var(--text-primary)' },
     new: { bg: 'var(--action-quiet-bg)', fg: 'var(--action-primary-bg-hover)' }, changed: { bg: 'var(--status-warn-bg)', fg: 'var(--chart-series-6)' },
   };
-  const s = map[status] || { bg: '#eee', fg: '#333' };
+  const s = map[status] || { bg: 'var(--surface-sunken)', fg: 'var(--text-primary)' };
   return <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{status}</span>;
 }
 function JobStatusBadge({ status }: { status: string }) {
   const map: Record<string, { bg: string; fg: string }> = {
     running: { bg: 'var(--action-quiet-bg)', fg: 'var(--action-primary-bg-hover)' }, completed: { bg: 'var(--status-good-bg)', fg: 'var(--status-good-fg)' },
     cancelled: { bg: 'var(--status-warn-bg)', fg: 'var(--status-warn-fg)' }, failed: { bg: 'var(--status-bad-bg)', fg: 'var(--status-bad-fg)' },
-    queued: { bg: '#eee', fg: 'var(--text-primary)' },
+    queued: { bg: 'var(--surface-sunken)', fg: 'var(--text-primary)' },
     // Nt-3 P4 · paused status added for RESUME/PAUSE workflow (P2.3).
     paused: { bg: 'var(--status-warn-bg)', fg: 'var(--status-warn-fg)' },
   };
-  const s = map[status] || { bg: '#eee', fg: '#333' };
+  const s = map[status] || { bg: 'var(--surface-sunken)', fg: 'var(--text-primary)' };
   return <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{status}</span>;
 }
 
@@ -651,7 +651,7 @@ function ProgramsTable({ platform, items, loading, selected, toggle, toggleAll }
           {loading && <tr><td colSpan={9} style={emptyRow}>Đang tải...</td></tr>}
           {!loading && items.length === 0 && <tr><td colSpan={9} style={emptyRow}>Chưa có program.</td></tr>}
           {items.map((p) => (
-            <tr key={p.id} style={{ borderBottom: '1px solid #eee' }}>
+            <tr key={p.id} style={{ borderBottom: '1px solid var(--border)' }}>
               <td style={td}><input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
               <td style={{ ...td, fontWeight: 600 }}>{nameCell(p)}</td>
               <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{p.domain || '—'}</td>
@@ -682,7 +682,7 @@ function ProgramsTable({ platform, items, loading, selected, toggle, toggleAll }
           {loading && <tr><td colSpan={9} style={emptyRow}>Đang tải...</td></tr>}
           {!loading && items.length === 0 && <tr><td colSpan={9} style={emptyRow}>Chưa có program.</td></tr>}
           {items.map((p) => (
-            <tr key={p.id} style={{ borderBottom: '1px solid #eee' }}>
+            <tr key={p.id} style={{ borderBottom: '1px solid var(--border)' }}>
               <td style={td}><input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
               <td style={{ ...td, fontWeight: 600 }}>{nameCell(p)}</td>
               <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{p.domain || '—'}</td>
@@ -717,7 +717,7 @@ function ProgramsTable({ platform, items, loading, selected, toggle, toggleAll }
         {loading && <tr><td colSpan={11} style={emptyRow}>Đang tải...</td></tr>}
         {!loading && items.length === 0 && <tr><td colSpan={11} style={emptyRow}>Chưa có program.</td></tr>}
         {items.map((p) => (
-          <tr key={p.id} style={{ borderBottom: '1px solid #eee' }}>
+          <tr key={p.id} style={{ borderBottom: '1px solid var(--border)' }}>
             <td style={td}><input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
             <td style={{ ...td, fontWeight: 600 }}>{nameCell(p)}</td>
             <td style={td}>{p.commission || '—'}</td>
@@ -760,7 +760,7 @@ function CandidatesTable({ items, loading, selected, toggle, toggleAll }: {
           const v = p.extra?.verification;
           const url = safeHttpUrl(p.signupUrl);
           return (
-            <tr key={p.id} style={{ borderBottom: '1px solid #eee' }}>
+            <tr key={p.id} style={{ borderBottom: '1px solid var(--border)' }}>
               <td style={td}><input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
               <td style={{ ...td, fontWeight: 600 }}>{url ? <a href={url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--data-pos)' }}>{p.name} ↗</a> : p.name}</td>
               <td style={td}>{p.commissionType || '—'}</td>
@@ -781,7 +781,7 @@ function CandidatesTable({ items, loading, selected, toggle, toggleAll }: {
 
 const panel: React.CSSProperties = { background: 'white', border: '1px solid var(--border-decorative)', borderRadius: 8, padding: 16 };
 const inp: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 13 };
-const btn: React.CSSProperties = { padding: '8px 14px', background: 'var(--surface-raised)', color: '#111', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
+const btn: React.CSSProperties = { padding: '8px 14px', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
 const btnPrimary: React.CSSProperties = { ...btn, background: 'var(--badge-good-bg)', color: 'white', border: '1px solid var(--status-good-fg)' };
 const btnDanger: React.CSSProperties = { ...btn, background: 'var(--badge-bad-bg)', color: 'white', border: '1px solid var(--status-bad-fg)' };
 const btnDisabled: React.CSSProperties = { ...btn, background: 'var(--border-decorative)', color: 'var(--text-secondary)', cursor: 'not-allowed', pointerEvents: 'none' };
@@ -791,4 +791,4 @@ const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSiz
 const td: React.CSSProperties = { padding: '6px', verticalAlign: 'middle' };
 const tableStyle: React.CSSProperties = { width: '100%', borderCollapse: 'collapse', fontSize: 13 };
 const tableHead: React.CSSProperties = { background: 'var(--surface-page)' };
-const emptyRow: React.CSSProperties = { padding: 20, textAlign: 'center', color: '#666' };
+const emptyRow: React.CSSProperties = { padding: 20, textAlign: 'center', color: 'var(--text-secondary)' };

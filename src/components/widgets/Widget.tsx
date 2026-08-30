@@ -5,9 +5,16 @@ import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, R
 import { fmtMoney, fmtNumber, relTime } from '@/lib/format';
 import { Icon } from '@/components/shell/icons';
 
-const SEV_COLOR: Record<string, string> = {
-  CRITICAL: '#991b1b', URGENT: '#991b1b', HIGH: '#dc2626', ACTION: '#dc2626',
-  MEDIUM: '#9a3412', WATCH: '#9a3412', LOW: '#6b7280', INFO: '#6b7280',
+// K5a-TOKEN-SWEEP · D316 clause 1 · severity map moved from hex literal to Tailwind className
+// (semantic-chromatic hybrid: highest severity = deepest red, mid = orange, low/info = gray).
+// Used both as text color className (SEV_TEXT_CLASS) and bg dot className (SEV_DOT_CLASS).
+const SEV_TEXT_CLASS: Record<string, string> = {
+  CRITICAL: 'text-red-800', URGENT: 'text-red-800', HIGH: 'text-red-600', ACTION: 'text-red-600',
+  MEDIUM: 'text-orange-800', WATCH: 'text-orange-800', LOW: 'text-gray-500', INFO: 'text-gray-500',
+};
+const SEV_DOT_CLASS: Record<string, string> = {
+  CRITICAL: 'bg-red-800', URGENT: 'bg-red-800', HIGH: 'bg-red-600', ACTION: 'bg-red-600',
+  MEDIUM: 'bg-orange-800', WATCH: 'bg-orange-800', LOW: 'bg-gray-500', INFO: 'bg-gray-500',
 };
 
 export function WidgetShell({ title, editing, onRemove, onUp, onDown, children }: {
@@ -21,7 +28,7 @@ export function WidgetShell({ title, editing, onRemove, onUp, onDown, children }
           <div className="flex gap-1">
             <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 12 }} onClick={onUp} title="Lên">↑</button>
             <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 12 }} onClick={onDown} title="Xuống">↓</button>
-            <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: '#dc2626' }} onClick={onRemove} title="Xoá"><Icon name="close" size={11} /></button>
+            <button className="lp-btn text-red-600" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={onRemove} title="Xoá"><Icon name="close" size={11} /></button>
           </div>
         )}
       </div>
@@ -35,7 +42,7 @@ export function StatAccounts({ d }: { d: { total: number; active: number; paused
     <div>
       <div className="text-3xl font-bold">{fmtNumber(d.total)}</div>
       <div className="text-xs muted mt-1">
-        <span style={{ color: '#16a34a' }}>{d.active} active</span> · <span>{d.paused} paused</span> · <span style={{ color: '#dc2626' }}>{d.paymentIssue} payment issue</span>
+        <span className="text-green-600">{d.active} active</span> · <span>{d.paused} paused</span> · <span className="text-red-600">{d.paymentIssue} payment issue</span>
       </div>
     </div>
   );
@@ -44,10 +51,10 @@ export function StatAccounts({ d }: { d: { total: number; active: number; paused
 export function StatAlertsOpen({ d }: { d: { total: number; bySeverity: Record<string, number> } }) {
   return (
     <div>
-      <div className="text-3xl font-bold" style={{ color: d.total > 0 ? '#dc2626' : '#16a34a' }}>{d.total}</div>
+      <div className={`text-3xl font-bold ${d.total > 0 ? 'text-red-600' : 'text-green-600'}`}>{d.total}</div>
       <div className="text-xs muted mt-1 flex gap-2 flex-wrap">
         {Object.entries(d.bySeverity).map(([sev, n]) => (
-          <span key={sev} style={{ color: SEV_COLOR[sev] || '#6b7280' }}>{n} {sev.toLowerCase()}</span>
+          <span key={sev} className={SEV_TEXT_CLASS[sev] || 'text-gray-500'}>{n} {sev.toLowerCase()}</span>
         ))}
       </div>
     </div>
@@ -66,7 +73,7 @@ export function StatSpendToday({ d }: { d: { cost: number; clicks: number; impre
 export function StatActiveCampaigns({ d }: { d: { total: number; active: number } }) {
   return (
     <div>
-      <div className="text-3xl font-bold" style={{ color: '#16a34a' }}>{d.active}</div>
+      <div className="text-3xl font-bold text-green-600">{d.active}</div>
       <div className="text-xs muted mt-1">trong tổng {d.total} campaigns</div>
     </div>
   );
@@ -75,23 +82,25 @@ export function StatActiveCampaigns({ d }: { d: { total: number; active: number 
 export function StatDevicesOnline({ d }: { d: { total: number; active: number } }) {
   return (
     <div>
-      <div className="text-3xl font-bold" style={{ color: d.active > 0 ? '#16a34a' : '#dc2626' }}>{d.active}</div>
+      <div className={`text-3xl font-bold ${d.active > 0 ? 'text-green-600' : 'text-red-600'}`}>{d.active}</div>
       <div className="text-xs muted mt-1">device online / {d.total} tổng</div>
     </div>
   );
 }
 
 export function ChartSpend7d({ d }: { d: { series: { date: string; cost: number; clicks: number }[] } }) {
+  // K5a-TOKEN-SWEEP: recharts SVG stroke/fill props take string · CSS var works inline in SVG.
+  // Semantic role clear (positive-outcome cost trend line) → OUR token --data-pos (good-700).
   return (
     <div style={{ width: '100%', height: 200 }}>
       <ResponsiveContainer>
         <AreaChart data={d.series} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
-          <defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#16a34a" stopOpacity={0.3} /><stop offset="100%" stopColor="#16a34a" stopOpacity={0} /></linearGradient></defs>
+          <defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--data-pos)" stopOpacity={0.3} /><stop offset="100%" stopColor="var(--data-pos)" stopOpacity={0} /></linearGradient></defs>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
           <XAxis dataKey="date" stroke="var(--muted)" fontSize={10} tickFormatter={(v) => v.slice(5)} />
           <YAxis stroke="var(--muted)" fontSize={10} />
           <Tooltip contentStyle={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }} />
-          <Area type="monotone" dataKey="cost" stroke="#16a34a" fill="url(#gs)" strokeWidth={2} />
+          <Area type="monotone" dataKey="cost" stroke="var(--data-pos)" fill="url(#gs)" strokeWidth={2} />
         </AreaChart>
       </ResponsiveContainer>
     </div>
@@ -108,7 +117,7 @@ export function ChartAlertsSeverity({ d }: { d: { data: { severity: string; coun
           <XAxis dataKey="severity" stroke="var(--muted)" fontSize={10} />
           <YAxis stroke="var(--muted)" fontSize={10} />
           <Tooltip contentStyle={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }} />
-          <Bar dataKey="count" fill="#dc2626" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="count" fill="var(--data-neg)" radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -138,7 +147,7 @@ export function ListRecentAlerts({ d }: { d: { items: { id: number; title: strin
     <ul className="text-sm space-y-1.5">
       {d.items.map((a) => (
         <li key={a.id} className="flex items-start gap-2">
-          <span style={{ width: 6, height: 6, borderRadius: 999, background: SEV_COLOR[a.severity] || '#6b7280', flexShrink: 0, marginTop: 7 }} />
+          <span className={`${SEV_DOT_CLASS[a.severity] || 'bg-gray-500'} shrink-0 rounded-full`} style={{ width: 6, height: 6, marginTop: 7 }} />
           <div className="flex-1 min-w-0">
             <Link href={a.relatedCid ? `/accounts/${a.relatedCid}` : '/alerts'} className="hover:underline block" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.title}</Link>
             <span className="text-xs muted">{relTime(a.firstSeenAt)}{a.relatedCid && ` · ${a.relatedCid}`}</span>
@@ -170,7 +179,7 @@ export function ListOverdueTasks({ d }: { d: { items: { id: number; title: strin
     <ul className="text-sm space-y-1.5">
       {d.items.map((t) => (
         <li key={t.id} className="flex items-start gap-2">
-          <span style={{ width: 6, height: 6, borderRadius: 999, background: '#dc2626', flexShrink: 0, marginTop: 7 }} />
+          <span className="bg-red-600 shrink-0 rounded-full" style={{ width: 6, height: 6, marginTop: 7 }} />
           <div className="flex-1 min-w-0">
             <Link href="/employees/tasks" className="hover:underline block" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.title}</Link>
             <span className="text-xs muted">{t.assignee || 'chưa gán'} · {t.dueDate ? relTime(t.dueDate) : 'no due'}</span>
@@ -188,7 +197,7 @@ export function ListRecentSyncs({ d }: { d: { items: { id: number; cid: string |
       {d.items.map((s) => (
         <li key={s.id} className="flex justify-between items-center gap-2">
           <span className="flex-1 min-w-0" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            <span className="text-xs" style={{ color: s.status === 'OK' ? '#16a34a' : '#dc2626' }}>{s.status}</span>
+            <span className={`text-xs ${s.status === 'OK' ? 'text-green-600' : 'text-red-600'}`}>{s.status}</span>
             <span className="font-mono ml-2">{s.cid || '—'}</span>
             <span className="muted ml-1">· {s.recordsReceived}rec · {s.source}</span>
           </span>

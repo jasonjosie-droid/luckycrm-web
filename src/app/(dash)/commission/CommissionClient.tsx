@@ -298,7 +298,7 @@ export default function CommissionClient({
         </div>
 
         {preview && (
-          <div className="mt-4 p-3 rounded" style={{ background: 'var(--bg-alt, var(--surface-raised))', border: '1px solid var(--border, #ddd)' }}>
+          <div className="mt-4 p-3 rounded" style={{ background: 'var(--surface-raised)', border: '1px solid var(--border)' }}>
             {preview.ok ? (
               <>
                 {preview.dryRun ? (
@@ -330,7 +330,7 @@ export default function CommissionClient({
                 )}
               </>
             ) : (
-              <div className="text-sm" style={{ color: '#c33' }}>Error: {preview.error || 'unknown'}</div>
+              <div className="text-sm" style={{ color: 'var(--status-bad-fg)' }}>Error: {preview.error || 'unknown'}</div>
             )}
           </div>
         )}
@@ -392,7 +392,7 @@ export default function CommissionClient({
           </button>
         </div>
         {sheetResult && (
-          <div className="mt-4 p-3 rounded" style={{ background: 'var(--bg-alt, var(--surface-raised))', border: '1px solid var(--border, #ddd)' }}>
+          <div className="mt-4 p-3 rounded" style={{ background: 'var(--surface-raised)', border: '1px solid var(--border)' }}>
             {sheetResult.ok ? (
               <div className="text-sm">
                 {sheetResult.dryRun ? (
@@ -422,7 +422,7 @@ export default function CommissionClient({
                 )}
               </div>
             ) : (
-              <div className="text-sm" style={{ color: '#c33' }}>Error: {sheetResult.error || 'unknown'}</div>
+              <div className="text-sm" style={{ color: 'var(--status-bad-fg)' }}>Error: {sheetResult.error || 'unknown'}</div>
             )}
           </div>
         )}
@@ -481,7 +481,7 @@ export default function CommissionClient({
         {pendingMissingExpectedCount > 0 && (
           <div
             className="mb-3 p-2 rounded text-xs"
-            style={{ background: 'var(--status-info-bg, #cff4fc)', color: 'var(--status-info-fg, #055160)', border: '1px solid var(--status-info-fg, #055160)' }}
+            style={{ background: 'var(--status-info-bg)', color: 'var(--status-info-fg)', border: '1px solid var(--status-info-fg)' }}
             title="PENDING mà không có ngày dự kiến ⇒ alert 3-ngày không có căn cứ để bắn. Điền ngày dự kiến ở form nhập tay hoặc mở nhanh dòng để bổ sung."
           >
             <Icon name="warning" size={12} /> <b>{pendingMissingExpectedCount.toLocaleString()}</b> entry PENDING thiếu ngày dự kiến —
@@ -493,7 +493,7 @@ export default function CommissionClient({
         {unresolvedCount > 0 && (
           <div
             className="mb-3 p-2 rounded text-xs"
-            style={{ background: 'var(--status-warn-bg, #fff3cd)', color: 'var(--status-warn-fg, #664d03)', border: '1px solid var(--status-warn-fg, #664d03)' }}
+            style={{ background: 'var(--status-warn-bg)', color: 'var(--status-warn-fg)', border: '1px solid var(--status-warn-fg)' }}
             title="Dòng có currencyId=NULL (nhập trước K3b hoặc mã đơn vị nằm ngoài bảng Currency). Không quy đổi được, không bán được."
           >
             <Icon name="warning" size={12} /> <b>{unresolvedCount.toLocaleString()}</b> dòng hoa hồng chưa gán đơn vị (currencyId=NULL) —
@@ -505,7 +505,7 @@ export default function CommissionClient({
         {canBulkSell && selectedIds.size > 0 && (
           <div
             className="mb-3 p-3 rounded flex items-center gap-2 flex-wrap"
-            style={{ background: 'var(--surface-raised, #f5f5f5)', border: '1px solid var(--border, #ddd)' }}
+            style={{ background: 'var(--surface-raised)', border: '1px solid var(--border)' }}
           >
             <div className="text-sm font-medium">
               Bán {selectedIds.size} dòng
@@ -552,7 +552,7 @@ export default function CommissionClient({
               Bỏ tick
             </button>
             {(selectedCurrencyMixed || selectedHasNull || sellError) && (
-              <div className="text-xs w-full" style={{ color: 'var(--status-bad-fg, #c33)' }}>
+              <div className="text-xs w-full" style={{ color: 'var(--status-bad-fg)' }}>
                 {selectedHasNull
                   ? 'Có dòng chưa gán đơn vị — không bán được (nhập lại đơn vị trước · D79)'
                   : selectedCurrencyMixed
@@ -652,7 +652,7 @@ export default function CommissionClient({
                     <td className="font-mono">
                       {r.currencyCode ?? r.currency}
                       {r.currencyId == null && (
-                        <span className="ml-1 inline-flex align-middle" style={{ color: 'var(--status-warn-fg, #664d03)' }} title="currencyId=NULL — chưa gán trong bảng Currency"><Icon name="warning" size={11} /></span>
+                        <span className="ml-1 inline-flex align-middle" style={{ color: 'var(--status-warn-fg)' }} title="currencyId=NULL — chưa gán trong bảng Currency"><Icon name="warning" size={11} /></span>
                       )}
                     </td>
                     <td className="text-xs">
@@ -698,7 +698,7 @@ export default function CommissionClient({
         >
           <div
             className="card p-5 w-full mx-4"
-            style={{ maxWidth: 560, background: 'var(--surface, #fff)' }}
+            style={{ maxWidth: 560, background: 'var(--surface)' }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-2 mb-3">
@@ -712,7 +712,7 @@ export default function CommissionClient({
 
             {editStep === 1 ? (
               <>
-                <div className="p-3 mb-3 rounded text-sm" style={{ background: 'var(--surface-raised, #f5f5f5)', border: '1px solid var(--border, #ddd)' }}>
+                <div className="p-3 mb-3 rounded text-sm" style={{ background: 'var(--surface-raised)', border: '1px solid var(--border)' }}>
                   <div className="mb-1"><b>Đơn vị:</b> <span className="font-mono">{editRow.currencyCode ?? editRow.currency}</span></div>
                   <div className="mb-1"><b>Lượng:</b> <span className="font-mono">{editRow.grossAmount.toLocaleString()}</span></div>
                   <div className="mb-1"><b>Tỷ giá cũ:</b> <span className="font-mono">{oldRate.toLocaleString()}</span> ₫/{editRow.currencyCode ?? editRow.currency}</div>
@@ -738,7 +738,7 @@ export default function CommissionClient({
                     className="lp-input w-full"
                   />
                 </div>
-                <div className="p-3 mb-3 rounded text-sm" style={{ background: 'var(--status-warn-bg, #fff3cd)', color: 'var(--status-warn-fg, #664d03)' }}>
+                <div className="p-3 mb-3 rounded text-sm" style={{ background: 'var(--status-warn-bg)', color: 'var(--status-warn-fg)' }}>
                   <div className="mb-1"><b>VNĐ đã bán MỚI (dự kiến):</b> <span className="font-mono">{
                     newVndPreview != null ? Math.round(newVndPreview).toLocaleString() : '—'
                   }</span> ₫</div>
@@ -767,7 +767,7 @@ export default function CommissionClient({
               </>
             ) : (
               <>
-                <div className="p-3 mb-3 rounded text-sm" style={{ background: 'var(--status-bad-bg, #f8d7da)', color: 'var(--status-bad-fg, #842029)' }}>
+                <div className="p-3 mb-3 rounded text-sm" style={{ background: 'var(--status-bad-bg)', color: 'var(--status-bad-fg)' }}>
                   <div className="mb-2"><b>Xác nhận (V7c · gõ LẠI đúng tỷ giá mới)</b></div>
                   <div className="mb-1">Bạn sắp ghi đè bản ghi <b>đã bán</b>. Hành động này ghi vào audit vĩnh viễn.</div>
                   <div className="mb-1"><b>Tỷ giá:</b> {oldRate.toLocaleString()} → <b>{Number(editRate).toLocaleString()}</b> ₫/{editRow.currencyCode ?? editRow.currency}</div>
@@ -786,7 +786,7 @@ export default function CommissionClient({
                   />
                 </div>
                 {editError && (
-                  <div className="text-xs mb-2" style={{ color: 'var(--status-bad-fg, #842029)' }}>{editError}</div>
+                  <div className="text-xs mb-2" style={{ color: 'var(--status-bad-fg)' }}>{editError}</div>
                 )}
                 <div className="flex justify-end gap-2">
                   <button className="lp-btn" onClick={() => setEditStep(1)} disabled={editBusy}>← Quay lại</button>

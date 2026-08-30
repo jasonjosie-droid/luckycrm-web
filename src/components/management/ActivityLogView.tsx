@@ -162,7 +162,7 @@ export default function ActivityLogView({
       {loading ? (
         <p style={emptyStyle}>Đang tải…</p>
       ) : error ? (
-        <p style={{ ...emptyStyle, color: '#b91c1c' }}>Lỗi tải nhật ký: {error}</p>
+        <p style={{ ...emptyStyle, color: 'var(--status-bad-fg)' }}>Lỗi tải nhật ký: {error}</p>
       ) : rows.length === 0 ? (
         // D238 khuôn: "khoảng im lặng" hiển thị trung tính · CẤM suy "không làm việc"
         <p style={emptyStyle}>Không có sự kiện trong khoảng này.</p>
@@ -217,20 +217,20 @@ const labelStyle: React.CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
   fontSize: '13px',
-  color: 'var(--gag-text-muted, #555)',
+  color: 'var(--gag-muted)',
 };
 const inputStyle: React.CSSProperties = {
   padding: '6px 8px',
-  border: '1px solid var(--gag-border, #ddd)',
+  border: '1px solid var(--gag-border)',
   borderRadius: '4px',
   minWidth: '180px',
   marginTop: '4px',
 };
 const btnStyle: React.CSSProperties = {
   padding: '8px 16px',
-  border: '1px solid var(--gag-border, #ccc)',
+  border: '1px solid var(--gag-border)',
   borderRadius: '4px',
-  background: 'var(--gag-bg-secondary, #f5f5f5)',
+  background: 'var(--surface-raised)',
   cursor: 'pointer',
   fontSize: '14px',
 };
@@ -242,15 +242,15 @@ const tableStyle: React.CSSProperties = {
 const thStyle: React.CSSProperties = {
   textAlign: 'left',
   padding: '8px',
-  borderBottom: '2px solid var(--gag-border, #ddd)',
+  borderBottom: '2px solid var(--gag-border)',
   fontWeight: 600,
 };
 const tdStyle: React.CSSProperties = {
   padding: '8px',
-  borderBottom: '1px solid var(--gag-border-light, #eee)',
+  borderBottom: '1px solid var(--gag-border-soft)',
 };
 const emptyStyle: React.CSSProperties = {
-  color: 'var(--gag-text-muted, #666)',
+  color: 'var(--gag-muted)',
   padding: '24px 0',
   textAlign: 'center',
   fontStyle: 'italic',
