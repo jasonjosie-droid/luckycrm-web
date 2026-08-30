@@ -53,7 +53,7 @@
     {
       "href": "/affiliate-offers/[id]",
       "file": "src/app/(dash)/affiliate-offers/[id]/page.tsx",
-      "hash": "efb86dfe"
+      "hash": "51c71fb8"
     },
     {
       "href": "/affiliate-offers/new",
@@ -19184,24 +19184,24 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@80"
+        "helper:requireSession@72"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 83
+          "line": 75
         },
         {
           "signal": "page-redirect-gate",
-          "line": 96
+          "line": 88
         },
         {
           "signal": "page-redirect-gate",
-          "line": 103
+          "line": 95
         },
         {
           "signal": "page-redirect-gate",
-          "line": 116
+          "line": 108
         }
       ]
     },
@@ -25513,7 +25513,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/affiliate-offers/[id]/page.tsx",
-            "line": 259
+            "line": 236
           },
           {
             "file": "src/app/(dash)/cid-risk/page.tsx",

@@ -102,13 +102,38 @@ function mk(overrides) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-// V4 · LỚP A · deriveStepStatus pure fn — 15 case (5 step × 3 status)
+// V4 · LỚP A · deriveStepStatus pure fn
+// D319 (30/08) SUPERSEDES §K1b vế "ĐẶT TRÊN tab bar sẵn có": spine and tab
+// bar merged into ONE diagram axis. 5 steps → 6 (cockpit/Tổng quan joined
+// the axis). 12 pure-fn assertions preserved (D317 a · SEMANTIC UNION), 3
+// reach + 1 non-reach cockpit assertions ADDED to cover the new case.
+// Nav-shape assertion moved to tests/kt-axis-single-nav.test.mjs (MASTER
+// ruling: nav-shape lives in exactly ONE file to avoid second-copy drift).
 // ═══════════════════════════════════════════════════════════════════════
 console.log('\n[V4-A] SPINE_STEPS + SPINE_SLUGS shape');
 
-eq(SPINE_STEPS.length, 5, '(V4-shape-count) SPINE_STEPS = 5 step');
-eq(SPINE_SLUGS.join(','), 'profile,ads,commission,cashflow,history',
-   '(V4-shape-order) slug order = profile→ads→commission→cashflow→history (MASTER c6 phán)');
+// D319 (30/08) SUPERSEDES §K1b 5-step: cockpit joined axis as slug 1.
+eq(SPINE_STEPS.length, 6, '(V4-shape-count) SPINE_STEPS = 6 step');
+// D319 (30/08) SUPERSEDES §K1b 5-slug order: cockpit joined at position 0.
+eq(SPINE_SLUGS.join(','), 'cockpit,profile,ads,commission,cashflow,history',
+   '(V4-shape-order) slug order = cockpit→profile→ads→commission→cashflow→history (D319 · D318)');
+
+console.log('\n[V4-A · cockpit] 2 case reach + 1 non-reach attention');
+// D319 · cockpit reuses ads predicate (MASTER phán 30/08 · APPROXIMATES CockpitTab
+// SQL count — see deriveStepStatus.mjs cockpit case comment). 2 reach (complete/empty)
+// + 1 non-reach attention (same shape as ads).
+// (V4-cockpit-complete) ≥1 CID assigned to project ⇒ complete
+eq(deriveStepStatus('cockpit', mk({ _count: { assignedAccounts: 1 } })),
+   'complete', '(V4-cockpit-complete) _count.assignedAccounts=1 ⇒ complete');
+// (V4-cockpit-complete-via-child) ref con gán ⇒ complete
+eq(deriveStepStatus('cockpit', mk({ _count: { childOffers: 2 } })),
+   'complete', '(V4-cockpit-complete-via-child) _count.childOffers=2 ⇒ complete');
+// (V4-cockpit-empty) 0 CID
+eq(deriveStepStatus('cockpit', mk()),
+   'empty', '(V4-cockpit-empty) _count.assignedAccounts=0 · childOffers=0 ⇒ empty');
+// (V4-cockpit-attention-non-reach) cockpit shares ads shape: no attention branch
+ne(deriveStepStatus('cockpit', mk({ _count: { assignedAccounts: 4, childOffers: 1 } })),
+   'attention', '(V4-cockpit-attention-non-reach) cockpit không có nhánh attention (chia sẻ hình ads)');
 
 console.log('\n[V4-A · profile] 3 case reach');
 // (V4-profile-complete) 3 field cơ bản đủ ⇒ complete
@@ -214,9 +239,14 @@ const deriveImports = deriveSrc.match(/^\s*import[^;]*from\s+['"][^'"]+['"]/gm) 
 eq(deriveImports.length, 0, '(V3-ext-no-external-import) deriveStepStatus.mjs 0 import (pure fn hoàn toàn)');
 
 // ═══════════════════════════════════════════════════════════════════════
-// V3-B WIRE · page.tsx render OfferSpine trước tab bar
+// V3-B WIRE · page.tsx renders OfferSpine
+// D319 (30/08) SUPERSEDES §K1b vế "ĐẶT TRÊN tab bar sẵn có": tab bar
+// deleted, OfferSpine is now the SOLE lifecycle nav. Wire-order assertion
+// (Anchor C) removed — a wire-order between one thing and a deleted thing
+// is meaningless. Nav-shape assertion (exactly-one-nav) lives in
+// tests/kt-axis-single-nav.test.mjs (MASTER ruling · avoid second-copy).
 // ═══════════════════════════════════════════════════════════════════════
-console.log('\n[V3-B-wire] page.tsx wire OfferSpine trước TAB BAR (5 D294 focus)');
+console.log('\n[V3-B-wire] page.tsx wires OfferSpine as the sole lifecycle nav');
 
 const PAGE_PATH = join(ROOT, 'src/app/(dash)/affiliate-offers/[id]/page.tsx');
 const pageSrc = stripComments(readFileSync(PAGE_PATH, 'utf8'));
@@ -225,13 +255,6 @@ truthy(/import\s+\{\s*OfferSpine\s*\}\s+from\s+['"]\.\/_components\/OfferSpine['
        '(V3-wire-import) page.tsx import OfferSpine từ _components/OfferSpine');
 truthy(/<OfferSpine\s+offerId=\{offerId\}\s+activeTab=\{tab\}\s+data=\{offer\}/.test(pageSrc),
        '(V3-wire-render) page.tsx render <OfferSpine offerId={offerId} activeTab={tab} data={offer}>');
-
-// Vị trí wire: OfferSpine PHẢI xuất hiện TRƯỚC `<nav ... TABS.map` (tab bar).
-// Không match comment "TAB BAR" vì stripComments đã xoá JSX comment `{/* */}`.
-const spineIdx = pageSrc.indexOf('<OfferSpine');
-const navTabsIdx = pageSrc.search(/<nav[^>]*>\s*\{TABS\.map/);
-truthy(spineIdx > -1 && navTabsIdx > -1 && spineIdx < navTabsIdx,
-       '(V3-wire-order) <OfferSpine> render TRƯỚC <nav>{TABS.map} (đặt-TRÊN tab bar hiện có)');
 
 // ═══════════════════════════════════════════════════════════════════════
 // V3-B TABS SOURCE UNCHANGED · MASTER c6 GUARD "KHÔNG sửa TABS array"

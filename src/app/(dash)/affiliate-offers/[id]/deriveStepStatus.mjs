@@ -1,40 +1,46 @@
-// §K1b-SPINE · kỳ 20260829-lkcrm-v2 · route-scoped pure fn.
+// §K-AXIS-DIAGRAM · kỳ 20260829-lkcrm-v2 · route-scoped pure fn.
 //
 // Sidecar `.mjs + .d.mts` (ARCH §5 "helper cần test hành vi ⇒ .mjs + .d.mts
-// sidecar"). Lý do: V4 test `tests/kt-k1b-derive-step-status.test.mjs` cần
-// IMPORT hàm THẬT để kiểm hành vi (LỚP A khuôn §K3a) — Node ESM không nạp
-// `.ts` trực tiếp; sidecar cho phép import mà không mirror (D209 RULE-3).
-// Cấm sibling `.ts` cùng basename (bẫy 8e — memory
-// feedback_mjs_ts_sibling_basename_collision · LKCRM đã tắt output:'standalone'
-// 2026-08-06 · next.config.mjs:9).
+// sidecar"). Test kt-k1b-spine.test.mjs imports the real function to check
+// behaviour (D209 RULE-3, no mirror). Cấm sibling `.ts` cùng basename
+// (feedback_mjs_ts_sibling_basename_collision · LKCRM tắt output:'standalone').
 //
-// Suy trạng thái dot của 5 step spine từ DATA đã fetch ở page.tsx (0 query
-// mới · 0 fetch mới trong OfferSpine · MASTER c6 phán 5 step bám source
-// page.tsx:45 HARD whitelist · bỏ Cockpit tab tổng · D23 Research đã gộp
-// Profile).
+// Suy trạng thái dot của 6 step spine từ DATA đã fetch ở page.tsx (L-03 · 0
+// query mới trong OfferSpine).
 //
-// SpineData shape = subset OFFER_SELECT_FULL (page.tsx:107-114) · offer đã
-// masked (page.tsx:125). Attention sâu cho Commission (VD saleRateVnd=null)
-// là ROUND 2 · cần extend OFFER_SELECT_FULL._count filtered hoặc query bổ
-// sung — nằm ngoài scope K1b "0 query mới".
+// D319 (30/08) SUPERSEDES §K1b vế "ĐẶT TRÊN tab bar sẵn có": spine and tab bar
+// merged into ONE diagram axis. 5 steps → 6 (cockpit/Tổng quan joined the axis).
+// Labels move from EN → VI per D302 + D318 (chữ hiển thị VI, slug máy giữ EN).
 
 export const SPINE_STEPS = Object.freeze([
-  Object.freeze({ slug: 'profile', label: 'Profile' }),
-  Object.freeze({ slug: 'ads', label: 'Ads' }),
-  Object.freeze({ slug: 'commission', label: 'Commission' }),
-  Object.freeze({ slug: 'cashflow', label: 'Cashflow' }),
-  Object.freeze({ slug: 'history', label: 'History' }),
+  Object.freeze({ slug: 'cockpit', label: 'Tổng quan' }),
+  Object.freeze({ slug: 'profile', label: 'Hồ sơ' }),
+  Object.freeze({ slug: 'ads', label: 'Quảng cáo' }),
+  Object.freeze({ slug: 'commission', label: 'Hoa hồng' }),
+  Object.freeze({ slug: 'cashflow', label: 'Dòng tiền' }),
+  Object.freeze({ slug: 'history', label: 'Lịch sử' }),
 ]);
 
 export const SPINE_SLUGS = Object.freeze(SPINE_STEPS.map((s) => s.slug));
 
 /**
- * @param {'profile'|'ads'|'commission'|'cashflow'|'history'} slug
+ * @param {'cockpit'|'profile'|'ads'|'commission'|'cashflow'|'history'} slug
  * @param {import('./deriveStepStatus').SpineData} data
  * @returns {'complete'|'attention'|'empty'}
  */
 export function deriveStepStatus(slug, data) {
   switch (slug) {
+    case 'cockpit': {
+      // MASTER phán 30/08: cockpit reuses the `ads` predicate — "is there
+      // anything to show here" reduces to "does the project have at least one
+      // CID assigned (own or via a child ref)". This APPROXIMATES the SQL
+      // count CockpitTab.tsx runs (GoogleAdsAccount WHERE affiliateOfferId
+      // matches parent OR child); edge divergence possible, tracked as ship
+      // §OUTCOME follow-up, not a blocker for this block.
+      const cid = data._count.assignedAccounts + data._count.childOffers;
+      if (cid > 0) return 'complete';
+      return 'empty';
+    }
     case 'profile': {
       const hasName = Boolean(data.offerName);
       const hasDomain = Boolean(data.landingDomain);

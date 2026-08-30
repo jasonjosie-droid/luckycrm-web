@@ -51,8 +51,8 @@ export async function CockpitTab({
       <div className="rounded-xl border border-decorative bg-surface-panel p-8 text-center space-y-3">
         <div className="text-primary text-base font-semibold">Chưa có CID gán vào dự án này</div>
         <div className="text-secondary text-sm max-w-xl mx-auto">
-          Cockpit chỉ có số khi có ít nhất 1 CID chạy quảng cáo cho dự án. Trong
-          thời gian đó, hãy hoàn thiện Profile hoặc tạo ref con ở Ads.
+          Tổng quan chỉ có số khi có ít nhất 1 CID chạy quảng cáo cho dự án. Trong
+          thời gian đó, hãy hoàn thiện Hồ sơ hoặc tạo ref con ở Quảng cáo.
         </div>
         <div className="flex justify-center gap-2 flex-wrap pt-2">
           <Link

@@ -42,18 +42,10 @@ import { AssignEmployeeButton } from './_components/AssignEmployeeButton';
 export const dynamic = 'force-dynamic';
 
 // [HARD] WHITELIST 6 TAB SLUG — guard (a) canh mảng này y hệt luật. Đổi/xoá 1 slug
-// ⇒ guard ĐỎ. Thêm slug ⇒ cũng ĐỎ (mảng cố định).
+// ⇒ guard ĐỎ. Thêm slug ⇒ cũng ĐỎ (mảng cố định). URL slug là hợp đồng deep-link
+// đã chia sẻ (D318 GUARD · UI_LAW X-05) — GIỮ NGUYÊN kể cả khi chữ hiển thị đổi.
 const TABS = ['cockpit', 'profile', 'ads', 'commission', 'cashflow', 'history'] as const;
 type Tab = typeof TABS[number];
-
-const TAB_LABELS: Record<Tab, string> = {
-  cockpit: 'Cockpit',
-  profile: 'Profile',
-  ads: 'Ads',
-  commission: 'Commission',
-  cashflow: 'Cashflow',
-  history: 'History',
-};
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -194,33 +186,18 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
         </div>
       </header>
 
-      {/* §K1b-SPINE (2026-08-29 · D291 · D302 · D303) — stepper vòng đời 5 step
-          `profile→ads→commission→cashflow→history` ĐẶT TRÊN tab bar sẵn có.
-          Bấm step = `?tab=<slug>` (mô hình tab hiện có · KHÔNG màn thứ hai ·
-          RULE-3). Dot suy từ data đã fetch (0 query mới). Ẩn khi tab=cockpit
-          (MASTER c6 phán lối α · Cockpit là tab tổng D19, ngoài vòng đời). */}
+      {/* §K-AXIS-DIAGRAM (30/08 · D318 · D319 · D320 · SUPERSEDES §K1b vế
+          "ĐẶT TRÊN tab bar sẵn có"). MỘT trục điều hướng vòng đời vẽ theo
+          ngữ pháp sơ đồ (D319 · UI_LAW X-01 · X-02): 6 chặng — Tổng quan
+          (cockpit) → Hồ sơ → Quảng cáo → Hoa hồng → Dòng tiền → Lịch sử.
+          Bấm chặng = `?tab=<slug>` (URL contract L-02 · slug GIỮ NGUYÊN
+          D318 GUARD · X-05). Trạng thái từng chặng suy từ `offer` đã fetch
+          (L-03 · 0 query mới). Ngữ pháp học type-process.md §1/§2/§3
+          (numbered chip · exactly-one focal · single-bend right-angle
+          connector), khước từ blue-slate muted + payload-chip 5-hue
+          palette + swimlane multi-lane (chi tiết + hex source-repo
+          citations ở §PORT-DIET ship report). */}
       <OfferSpine offerId={offerId} activeTab={tab} data={offer} />
-
-      {/* TAB BAR — thứ tự phải KHỚP mảng TABS whitelist */}
-      <nav className="flex items-center gap-1 flex-wrap border-b border-decorative -mb-px">
-        {TABS.map((slug) => {
-          const active = slug === tab;
-          const href = `/affiliate-offers/${offerId}?tab=${slug}`;
-          return (
-            <Link
-              key={slug}
-              href={href}
-              className={
-                active
-                  ? 'px-4 py-2 text-sm font-semibold text-primary border-b-2 border-action-primary -mb-px'
-                  : 'px-4 py-2 text-sm text-secondary hover:text-primary border-b-2 border-transparent'
-              }
-            >
-              {TAB_LABELS[slug]}
-            </Link>
-          );
-        })}
-      </nav>
 
       {/* TAB DISPATCH */}
       <div>

@@ -50,13 +50,13 @@
 .border
 .border-2
 .border-\[1\.5px\]
-.border-action-primary
 .border-b
 .border-b-2
 .border-collapse
 .border-dashed
 .border-decorative
 .border-decorative\/60
+.border-focus
 .border-input
 .border-input\/50
 .border-l
@@ -100,6 +100,7 @@
 .flex
 .flex-1
 .flex-col
+.flex-nowrap
 .flex-row
 .flex-shrink-0
 .flex-wrap
@@ -165,8 +166,8 @@
 .hover\:bg-status-bad-bg:hover
 .hover\:bg-surface-panel:hover
 .hover\:bg-surface-raised:hover
-.hover\:bg-surface-sunken:hover
 .hover\:bg-white\/40:hover
+.hover\:border-ink:hover
 .hover\:no-underline:hover
 .hover\:opacity-90:hover
 .hover\:opacity-95:hover
@@ -185,6 +186,7 @@
 .items-center
 .items-end
 .items-start
+.items-stretch
 .justify-between
 .justify-center
 .justify-end
@@ -280,11 +282,13 @@
 .min-h-screen
 .min-w-0
 .min-w-\[120px\]
+.min-w-\[128px\]
 .min-w-\[280px\]
 .min-w-\[28px\]
 .min-w-\[36px\]
 .min-w-\[480px\]
 .min-w-\[80px\]
+.min-w-fit
 .min-w-full
 .ml-0
 .ml-0\.5
@@ -341,6 +345,7 @@
 .pb-2
 .pl-3
 .pl-5
+.pl-6
 .pr-2
 .pr-3
 .pt-2
@@ -423,6 +428,7 @@
 .text-data-neg
 .text-data-pos
 .text-decorative
+.text-focus
 .text-fuchsia-700
 .text-gray-500
 .text-green-500
