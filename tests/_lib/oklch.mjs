@@ -68,6 +68,32 @@ export function compositeOnPaper(overHex, alpha, underHex = '#fafafa') {
 }
 
 /**
+ * WCAG 2.x relative luminance for an sRGB hex color.
+ * Formula: 0.2126·R_lin + 0.7152·G_lin + 0.0722·B_lin where each channel
+ * is srgbToLinear(component/255). Validated against WCAG reference pairs
+ * (black/white 21.00, #767676/white 4.54, #949494/white 3.02).
+ * Added by K-CR-TRUTH for G-15; consumer guards may import too. No L-02
+ * second copy — this is the single home.
+ */
+export function luminanceSRGB(hex) {
+  const [r, g, b] = hexToRGB(hex);
+  return 0.2126 * srgbToLinear(r / 255) + 0.7152 * srgbToLinear(g / 255) + 0.0722 * srgbToLinear(b / 255);
+}
+
+/**
+ * WCAG 2.x contrast ratio between two sRGB hex colors. Returns NaN on
+ * unparseable input (callers can `Number.isFinite()` guard). Formula
+ * (L_hi + 0.05) / (L_lo + 0.05). Also validated against known pairs.
+ */
+export function contrastRatio(hexA, hexB) {
+  const La = luminanceSRGB(hexA);
+  const Lb = luminanceSRGB(hexB);
+  if (!Number.isFinite(La) || !Number.isFinite(Lb)) return NaN;
+  const [hi, lo] = La > Lb ? [La, Lb] : [Lb, La];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
  * Absolute per-channel distance between two sRGB hexes (Chebyshev). Returns
  * Infinity on unparseable input. Callers pick a tolerance appropriate to the
  * intended use — a rounding-tolerant check permits 1-2 units, a coarse check

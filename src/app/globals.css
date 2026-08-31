@@ -26,8 +26,13 @@
    --info-* KEEP blue (semantic status role · MASTER approved · universal UI convention).
    --data-cat-* KEEP mixed CVD-tuned (categorical identity · 2 consumers via --chart-series-6/-8).
    --console-bg/-fg KEEP terminal aesthetic (BulkGenerator log viewer intentional).
-   MASTER prev-state contrast contract preserved: text-primary ≈17.75:1 · text-secondary ≈8.18:1 ·
-   border-input ≈4.71:1. Comments removed on stale per-hex CR claims — recompute if needed. */
+   Per-token CR annotations use the K-CR-TRUTH convention (G-15 machine-parses and
+   recomputes). Each annotation is a comment whose body starts with the marker "CR ",
+   names a token pair joined by the leftright arrow, a colon-one contrast ratio, and
+   an optional trailing "space middot space prose" note (e.g. "non-text >=3.0 ok" or
+   "S-19 SAFE"). See any per-token line below for the concrete shape. Header carries
+   NO CR numbers — L-02 forbids two homes for one value; the per-token line is the
+   source of truth. */
 :root {
   color-scheme: light;
 
@@ -144,46 +149,42 @@
   /* Console dark UI (KEEP terminal aesthetic · intentional cold dark navy + green fg).
      1 use-case (BulkGenerator.tsx log viewer). Unrelated to blue-undertone decorative concern. */
   --console-bg:#0b1120;
-  --console-fg:#7ee6a1;   /* CR trên console-bg = 12.30:1 */
+  --console-fg:#7ee6a1;   /* CR --console-fg ↔ --console-bg = 12.30:1 */
 }
 
 /* ─── TIER 2 · vai trò (component CHỈ dùng tầng này) ─────────────── */
 :root {
-  /* bề mặt + chữ — hệ chỉ có HAI bậc chữ. Bậc thứ ba không tồn tại:
-     --n-500 chỉ đạt 3.90:1, không đủ làm chữ; nó được giao việc viền input. */
+  /* bề mặt + chữ — hệ chỉ có HAI bậc chữ. --n-500 giữ việc viền input — đó là
+     lựa chọn thiết kế, không phải ràng buộc tương phản. */
   --surface-page:      var(--n-25);
   --surface-panel:     var(--n-0);
   --surface-raised:    var(--n-50);
   --surface-sunken:    var(--n-100);
-  --text-primary:      var(--n-900);   /* 17.15:1 trên panel */
-  --text-secondary:    var(--n-600);   /*  5.94:1 trên panel */
+  --text-primary:      var(--n-900);   /* CR --text-primary ↔ --surface-panel = 17.93:1 */
+  --text-secondary:    var(--n-600);   /* CR --text-secondary ↔ --surface-panel = 7.81:1 */
   --text-on-solid:     var(--n-0);
 
-  /* hành động · CR numbers K-PALETTE-ROOT (Wave 6 · D327 α) all RECOMPUTED with proper
-     WCAG srgbToLinear formula — every legacy accent CR in this file was overstated by
-     0.24-1.99 due to a missing linearisation step. Old-claimed vs new-real published in
-     ship report §CR-AUDIT so the correction is visible not silent. */
-  --action-primary-bg:       var(--accent-700);  /* 7.35:1 với text-on-solid (was claimed 6.05, real OLD 5.76) */
-  --action-primary-bg-hover: var(--accent-800);  /* 9.95:1 với white (was claimed 8.68, real OLD 8.24) */
+  /* hành động */
+  --action-primary-bg:       var(--accent-700);  /* CR --action-primary-bg ↔ --text-on-solid = 7.35:1 */
+  --action-primary-bg-hover: var(--accent-800);  /* CR --action-primary-bg-hover ↔ --n-0 = 9.95:1 */
   --action-primary-fg:       var(--n-0);
   --action-quiet-bg:         var(--accent-100);
   --action-quiet-bg-strong:  var(--accent-200);  /* FIX-R2 §3 · highlight tint (cell hi, chip strong).
-                                                    ⚠ Nếu ĐI VỚI CHỮ:
-                                                      --action-quiet-fg (accent-800) → 6.24:1 (SAFE · WCAG AA text)
-                                                      --action-primary-bg (accent-700) → 4.61:1 (marginal · MEETS 4.5 floor,
-                                                        no headroom; prefer -fg unless you need button chrome)
-                                                    Numbers K-PALETTE-ROOT-recomputed; legacy comment claimed
-                                                    "6.48 / 4.51 borderline" — both overstated (real OLD ramp:
-                                                    5.09 / 3.56 · accent-700 was UNDER 4.5, dangerous). */
-  --action-quiet-fg:         var(--accent-800);  /* 7.87:1 với action-quiet-bg (was claimed 7.41, real OLD 6.81) */
+                                                    🟥 CHỮ TRÊN NỀN NÀY = --action-quiet-fg. RULE (S-19 · Vietnamese
+                                                    diacritic floor 5.5 · KHÔNG phải WCAG 4.5). --action-primary-bg
+                                                    trên nền này = 4.61 · CLEARS WCAG 4.5 BUT FAILS S-19 — chrome only,
+                                                    KHÔNG dùng cho chữ tiếng Việt. */
+  /* CR --action-quiet-fg ↔ --action-quiet-bg-strong = 6.24:1 · S-19 SAFE (≥5.5 VN diacritic floor) */
+  /* CR --action-primary-bg ↔ --action-quiet-bg-strong = 4.61:1 · FAILS S-19 · chrome-only usage */
+  --action-quiet-fg:         var(--accent-800);  /* CR --action-quiet-fg ↔ --action-quiet-bg = 7.87:1 */
 
   /* điều hướng — phương án A (Jason chốt 2026-08-08): nền accent-100, ΔE76 19.1 */
   --nav-active-bg:     var(--accent-100);
-  --nav-active-fg:     var(--accent-800);        /* 7.87:1 (was claimed 7.41, real OLD 6.81) */
+  --nav-active-fg:     var(--accent-800);        /* CR --nav-active-fg ↔ --nav-active-bg = 7.87:1 */
   --nav-idle-fg:       var(--text-secondary);
   --nav-hover-bg:      var(--surface-raised);
 
-  --link-fg:           var(--accent-700);        /* 7.04:1 paper · 6.74:1 raised (was claimed 6.05/5.64, real OLD 5.76/5.52) */
+  --link-fg:           var(--accent-700);        /* CR --link-fg ↔ --surface-page = 7.04:1 */ /* CR --link-fg ↔ --surface-raised = 6.74:1 */
 
   /* trạng thái — tint (nền hue-100 + chữ hue-800) */
   --status-good-bg: var(--good-100); --status-good-fg: var(--good-800);
@@ -200,15 +201,15 @@
   --badge-warn-bg: var(--warn-700); --badge-info-bg: var(--info-700);
   --badge-fg:      var(--n-0);
   /* FIX-R2 §3 · hover cho button-bad (aw-btn-red:hover) — solid deeper */
-  --badge-bad-bg-hover:  var(--bad-800);   /* 8.98:1 với text-on-solid trắng */
+  --badge-bad-bg-hover:  var(--bad-800);   /* CR --badge-bad-bg-hover ↔ --text-on-solid = 8.31:1 */
   /* FIX-R2 §3 G4 · hover cho miniBtnWarn border (BulkGenerator.tsx:1059) */
-  --badge-warn-bg-hover: var(--warn-800);  /* CR trắng 9.07:1 */
+  --badge-warn-bg-hover: var(--warn-800);  /* CR --badge-warn-bg-hover ↔ --text-on-solid = 7.09:1 */
   /* FIX-R2 §5 · gradient hero-good stop 2 (HeroBigW6 `to-` stop) — solid deeper */
-  --badge-good-bg-hover: var(--good-800);  /* CR trắng 8.44:1 · gradient max-lum stop tại đây */
+  --badge-good-bg-hover: var(--good-800);  /* CR --badge-good-bg-hover ↔ --text-on-solid = 7.68:1 · gradient max-lum stop tại đây */
 
   /* số liệu */
-  --data-pos: var(--good-700);  /* 5.58:1 trên panel */
-  --data-neg: var(--bad-700);   /* 6.48:1 trên panel */
+  --data-pos: var(--good-700);  /* CR --data-pos ↔ --surface-panel = 5.48:1 */
+  --data-neg: var(--bad-700);   /* CR --data-neg ↔ --surface-panel = 6.47:1 */
 
   /* viền — TÁCH trang trí khỏi định danh.
      decorative: card đã phân biệt bằng nền + bóng ⇒ WCAG 1.4.11 KHÔNG áp.
@@ -216,8 +217,8 @@
   --border-decorative: var(--n-200);
   --border-subtle:     var(--n-100);
   --border-strong:     var(--n-300);
-  --border-input:      var(--n-500);   /* 3.90:1 */
-  --focus-ring:        var(--accent-500); /* K-PALETTE-ROOT · was accent-600 · re-point so Jason's #e14a0e renders (non-text ≥3.0 · #e14a0e/paper 3.88 · on pure white 4.05) */
+  --border-input:      var(--n-500);   /* CR --border-input ↔ --surface-panel = 4.74:1 · non-text ≥3.0 ✓ */
+  --focus-ring:        var(--accent-500); /* CR --focus-ring ↔ --surface-page = 3.88:1 · non-text ≥3.0 ✓ */ /* CR --focus-ring ↔ --n-0 = 4.05:1 · non-text ≥3.0 ✓ */
 
   --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.06);
   /* K5a-TOKEN-SWEEP: Geist primary (VI-safe · vietnamese subset covers U+1EA0-1EF1).
@@ -233,8 +234,8 @@
      Sequential/diverging component tự chọn scale (data-seq-* / data-div-*) —
      không cần vai trò riêng vì thang là chuỗi có thứ tự. */
   --chart-grid:      var(--n-100);          /* viền lưới nhẹ, không đọc */
-  --chart-axis:      var(--n-500);          /* trục, 3.90:1 non-text OK */
-  --chart-label:     var(--text-secondary); /* nhãn chữ trục, 5.94:1 */
+  --chart-axis:      var(--n-500);          /* CR --chart-axis ↔ --surface-panel = 4.74:1 · non-text ≥3.0 ✓ */
+  --chart-label:     var(--text-secondary); /* CR --chart-label ↔ --surface-panel = 7.81:1 */
   --chart-series-1:  var(--data-cat-1);
   --chart-series-2:  var(--data-cat-2);
   --chart-series-3:  var(--data-cat-3);
@@ -266,11 +267,9 @@
   --chart-delta-pos-2: var(--data-div-pos-2);
   --chart-delta-pos-3: var(--data-div-pos-3);
 
-  /* Icon accent — FIX-R2 §3 G2. Illustration icon strokes (aw-expert-illust
-     SVG rects). accent-600 (#c03d09 NEW under K-PALETTE-ROOT α) non-text:
-       5.37:1 panel (white)     (was legacy claim 4.26 — overstated)
-       4.25:1 action-quiet-bg   (was legacy claim 3.63 — overstated)
-     All ≥3.0 non-text WCAG 1.4.11 ✓. Numbers K-PALETTE-ROOT-recomputed. */
+  /* Icon accent — FIX-R2 §3 G2. Illustration icon strokes (aw-expert-illust SVG rects). */
+  /* CR --icon-stroke ↔ --surface-panel = 5.37:1 · non-text ≥3.0 ✓ */
+  /* CR --icon-stroke ↔ --action-quiet-bg = 4.25:1 · non-text ≥3.0 ✓ */
   --icon-stroke: var(--accent-600);
 
   /* Console UI — FIX-R2 §3 F1 REVISED. */
@@ -478,11 +477,11 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   --gag-hover:       color-mix(in srgb, var(--n-900) 8%, transparent);
   /* Phase A-R: trỏ thẳng vai trò. Nút Workspace + avatar là action.primary
      (nền + chữ trắng), rail/drawer active là nav.active (nền tint + chữ đậm). */
-  --gag-accent:       var(--action-primary-bg);        /* 7.35:1 với --gag-accent-fg (K-PALETTE-ROOT recompute · was claimed 6.05) */
-  --gag-accent-hover: var(--action-primary-bg-hover);  /* 9.95:1 (was claimed 8.68) */
+  --gag-accent:       var(--action-primary-bg);        /* CR --gag-accent ↔ --gag-accent-fg = 7.35:1 */
+  --gag-accent-hover: var(--action-primary-bg-hover);  /* CR --gag-accent-hover ↔ --gag-accent-fg = 9.95:1 */
   --gag-accent-fg:    var(--action-primary-fg);
   --gag-accent-soft:  var(--nav-active-bg);            /* phương án A */
-  --gag-accent-ink:   var(--nav-active-fg);            /* 7.87:1 trên nav-active-bg (was claimed 7.41) */
+  --gag-accent-ink:   var(--nav-active-fg);            /* CR --gag-accent-ink ↔ --gag-accent-soft = 7.87:1 */
   --gag-pos:         var(--data-pos);
   --gag-neg:         var(--data-neg);
   --gag-info:        var(--info-700);
