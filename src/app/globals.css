@@ -160,9 +160,13 @@
   --surface-panel:     var(--n-0);
   --surface-raised:    var(--n-50);
   --surface-sunken:    var(--n-100);
-  --text-primary:      var(--n-900);   /* CR --text-primary ↔ --surface-panel = 17.93:1 */
-  --text-secondary:    var(--n-600);   /* CR --text-secondary ↔ --surface-panel = 7.81:1 */
-  --text-on-solid:     var(--n-0);
+  --text-primary:            var(--n-900);   /* CR --text-primary ↔ --surface-panel = 17.93:1 */
+  --text-secondary:          var(--n-600);   /* CR --text-secondary ↔ --surface-panel = 7.81:1 */
+  --text-secondary-on-tint:  var(--n-700);   /* Sub-line role · dùng trên --cat-*-fill khi --text-secondary
+                                                fails S-19 (--text-secondary trên rose fill dưới ngưỡng VI 5.5);
+                                                --n-700 clears every --cat-*-fill với margin · CR pairs measured
+                                                in SHIP_K-AXIS-DIAGRAM-FIX-2 §CONTRAST-TABLE */
+  --text-on-solid:           var(--n-0);
 
   /* hành động */
   --action-primary-bg:       var(--accent-700);  /* CR --action-primary-bg ↔ --text-on-solid = 7.35:1 */

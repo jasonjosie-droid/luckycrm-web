@@ -21,6 +21,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { stripComments } from './_lib/strip-comments.mjs';
+import { hueDistanceOKLCH } from './_lib/oklch.mjs';
 import {
   SPINE_STEPS,
   SPINE_SLUGS,
@@ -159,6 +160,55 @@ for (const step of SPINE_STEPS) {
   });
   truthy(['complete', 'attention', 'empty'].includes(status),
          `(G-06-#4-derive-total) deriveStepStatus('${step.slug}', maxData) returned a valid status (${status})`);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ASSERTION 5 · D327 FIX-2 · slug → hueSlot whitelist (6 assertions)
+// ═══════════════════════════════════════════════════════════════════════
+console.log('\n[G-06 #5] Per-slug hueSlot whitelist · D327 FIX-2 · MASTER-ruled mapping');
+
+const EXPECTED_HUE_SLOT = Object.freeze({
+  cockpit:    null,        // aggregate summary, absence of hue IS the design
+  profile:    'cyan',      // entry / identity
+  ads:        'orange',    // anchor hue on the busiest stage
+  commission: 'violet',    // accrued ledger value
+  cashflow:   'green',     // settlement / cash actually moving
+  history:    'rose',      // the trail
+});
+
+for (const step of SPINE_STEPS) {
+  eq(step.hueSlot, EXPECTED_HUE_SLOT[step.slug],
+     `(G-06-#5-hueSlot-${step.slug}) SPINE_STEPS[${step.slug}].hueSlot = ${JSON.stringify(EXPECTED_HUE_SLOT[step.slug])}`);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ASSERTION 6 · S-17 adjacency · consumer-side (G-13 is mint-only helper)
+// ═══════════════════════════════════════════════════════════════════════
+console.log('\n[G-06 #6] S-17 adjacency · every adjacent hued pair must clear 25° OKLCH distance');
+
+// Slot → stroke hex table (mirrors globals.css :91-95 · re-measured against
+// SHIPPED tokens · if these drift the consumer guard fails to enforce the real
+// constraint · MASTER measurement note in ship report).
+const SHIPPED_STROKE = Object.freeze({
+  cyan:   '#0891b2',
+  orange: '#e14a0e',
+  violet: '#6d28d9',
+  green:  '#047857',
+  rose:   '#be123c',
+});
+
+const ADJ_FLOOR = 25;  // S-17 · degrees · below which two hues become confusable
+
+for (let i = 1; i < SPINE_STEPS.length; i++) {
+  const prev = SPINE_STEPS[i - 1];
+  const curr = SPINE_STEPS[i];
+  // Skip pairs where either side is neutral (null slot) — no hue to compare.
+  if (!prev.hueSlot || !curr.hueSlot) continue;
+  const dist = hueDistanceOKLCH(SHIPPED_STROKE[prev.hueSlot], SHIPPED_STROKE[curr.hueSlot]);
+  truthy(
+    Number.isFinite(dist) && dist >= ADJ_FLOOR,
+    `(G-06-#6-adj-${prev.slug}-${curr.slug}) ${prev.hueSlot}↔${curr.hueSlot} OKLCH distance ${dist?.toFixed?.(1) ?? dist}° ≥ ${ADJ_FLOOR}° (S-17)`
+  );
 }
 
 // ═══════════════════════════════════════════════════════════════════════

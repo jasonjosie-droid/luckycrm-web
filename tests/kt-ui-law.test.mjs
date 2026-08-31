@@ -784,18 +784,22 @@ test('G-13 · S-17 helper · pairwise OKLCH hue distance is finite for every cat
 //  Both are FUTURE consumers; nothing in src today should reference --cat-* yet.
 // ═════════════════════════════════════════════════════════════════════════════
 
-// 🟥 THE EMPTY ARRAY IS DELIBERATE. K-PALETTE-ROOT is mint-only per §CẤM — this
-// block mints the tokens; NO consumer touches them yet. Two future blocks will
-// need entries here (both requiring a new D-record when they land):
-//   K-AXIS-DIAGRAM  → src/app/(dash)/affiliate-offers/[id]/_components/OfferSpine.tsx
-//                     (or wherever `-bd`'s axis renders the coloured stage nodes)
-//   K-DASH-HEADLINE → the four money headline card components (D324/D325 area)
-// Do NOT preemptively add commented-out entries hoping to "make life easier for
-// -bd" — a commented-out allowlist entry is a live loaded gun (someone uncomments
-// without reading D-record). Add per commit, per D-record, per surface.
+// K-PALETTE-ROOT minted the tokens with an empty allowlist. K-AXIS-DIAGRAM FIX-2
+// (D327 · worker -bd) is the FIRST consumer to land, adding OfferSpine.tsx below.
+// Second future consumer will be K-DASH-HEADLINE (four money headline cards ·
+// D324/D325 area) — that block adds its own path with its own D-record entry.
+// Do NOT preemptively add commented-out entries — a commented-out allowlist
+// entry is a live loaded gun (someone uncomments without reading D-record).
+// Add per commit, per D-record, per surface.
 // Deny-by-default per MASTER's inversion note: a shell component added next month
 // is unguarded if we hardcode a FORBIDDEN list, so we allowlist PERMITTED paths.
-export const CAT_HUE_ALLOWED_PATHS = [];
+export const CAT_HUE_ALLOWED_PATHS = [
+  // D327 FIX-2 (31/08) · K-AXIS-DIAGRAM · MASTER-ruled per-stage hue mapping (cockpit
+  // neutral · profile cyan · ads orange · commission violet · cashflow green · history
+  // rose · adjacencies all clear S-17 25° floor · verified by G-06 #6 in
+  // tests/kt-axis-single-nav.test.mjs).
+  'src/app/(dash)/affiliate-offers/[id]/_components/OfferSpine.tsx',
+];
 
 const G14_CAT_HUE_RE = /\bcat-(?:cyan|orange|violet|green|rose)-(?:stroke|fill|text)\b/;
 

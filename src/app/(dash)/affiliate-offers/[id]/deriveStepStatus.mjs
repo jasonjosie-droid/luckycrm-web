@@ -12,13 +12,18 @@
 // merged into ONE diagram axis. 5 steps → 6 (cockpit/Tổng quan joined the axis).
 // Labels move from EN → VI per D302 + D318 (chữ hiển thị VI, slug máy giữ EN).
 
+// hueSlot per stage · D327 FIX-2 · MASTER ruled mapping · S-17 adjacency-safe.
+// cockpit → null (aggregate summary is NOT a lifecycle phase, absence of hue is
+// the design · MASTER-approved reasoning). Adjacent-pair OKLCH distances all
+// clear the S-17 25° floor: cyan↔orange 176° · orange↔violet 105° · violet↔green
+// 127° · green↔rose 148°. Enforced by G-06 S-17 assertions below.
 export const SPINE_STEPS = Object.freeze([
-  Object.freeze({ slug: 'cockpit', label: 'Tổng quan' }),
-  Object.freeze({ slug: 'profile', label: 'Hồ sơ' }),
-  Object.freeze({ slug: 'ads', label: 'Quảng cáo' }),
-  Object.freeze({ slug: 'commission', label: 'Hoa hồng' }),
-  Object.freeze({ slug: 'cashflow', label: 'Dòng tiền' }),
-  Object.freeze({ slug: 'history', label: 'Lịch sử' }),
+  Object.freeze({ slug: 'cockpit',    label: 'Tổng quan', hueSlot: null }),
+  Object.freeze({ slug: 'profile',    label: 'Hồ sơ',      hueSlot: 'cyan' }),
+  Object.freeze({ slug: 'ads',        label: 'Quảng cáo',  hueSlot: 'orange' }),
+  Object.freeze({ slug: 'commission', label: 'Hoa hồng',   hueSlot: 'violet' }),
+  Object.freeze({ slug: 'cashflow',   label: 'Dòng tiền',  hueSlot: 'green' }),
+  Object.freeze({ slug: 'history',    label: 'Lịch sử',    hueSlot: 'rose' }),
 ]);
 
 export const SPINE_SLUGS = Object.freeze(SPINE_STEPS.map((s) => s.slug));

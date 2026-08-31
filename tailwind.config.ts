@@ -63,6 +63,7 @@ const config: Config = {
         // Text roles (chỉ 2 bậc: primary n-900 · secondary n-600 · on-solid n-0).
         'primary':             m11('--text-primary'),        // thay dash-ink / dash-ink-strong / dash-muted-2 (mượn vai trò)
         'secondary':           m11('--text-secondary'),      // n-600 (đã có, giữ)
+        'secondary-on-tint':   m11('--text-secondary-on-tint'), // n-700 · S-19 · text-secondary FAILS 5.5 on rose fill (5.464), --n-700 clears 5.5 on all --cat-*-fill (7.25–8.04)
         'on-solid':            m11('--text-on-solid'),       // n-0 (chữ trên badge/hero solid, alias cho text-white)
         // Action roles (button primary + accent-quiet chip).
         'action-primary':      m11('--action-primary-bg'),        // accent-700 (thay bg-dash-accent)
