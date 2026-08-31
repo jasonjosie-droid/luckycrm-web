@@ -1,6 +1,13 @@
 'use client';
 
-// W6 · Commission hero (big). Green gradient card per mockup (alt variant).
+// W6 · Commission hero (big). Paper card with an inner --cat-orange-stroke
+// hero band carrying only the 34px number. Every small-text element
+// (label · toggle · sub-line · 3 sub-numbers · gateway breakdown) sits on
+// paper — K-DASH-HEADLINE vế 2 executed properly (D333 · MASTER FIX round).
+// The hero band uses Jason's anchor #e14a0e; a large-text allowlist entry
+// with threshold 3.0 (WCAG 1.4.3 large-text floor) legalises the 4.05 CR
+// of white on that ground for the 34px semibold numeral only.
+// D327 category triple · D332 mode-aware label refinement.
 // USD-frozen — payload already USD-summed, no currency-mode swap needed.
 //
 // Phase E (2026-08-07 · dọn Δ · A) · MỘT dòng Δ duy nhất, nhãn "vs kỳ trước"
@@ -85,7 +92,12 @@ export default function HeroBigW6({
   // K2b v2 · state='prev' → 4 số kỳ picker−1-tháng · state='current' → 1 số commissionUsd all-status.
   const isPrevMode = mode === 'prev';
   const headlineUsd = isPrevMode ? (w6.receivedUsd ?? null) : w6.commissionUsd;
-  const headlineLabelSuffix = isPrevMode ? 'thu về' : 'kỳ chọn';
+  // D332 (K-DASH-HEADLINE) · label conveys WHICH QUANTITY: `Commission Received`
+  // for the RECEIVED literal (state='prev'), plain `Commission` for the all-status
+  // number (state='current') per GLOSSARY §1. Do not collapse to a constant —
+  // stating "Received" over an all-status figure is the same shared-word disease
+  // GLOSSARY §1 documents (L24 · D088 · D093 · D125).
+  const headlineLabel = isPrevMode ? 'Commission Received' : 'Commission';
   // K2b-v2-FIX · V2 null-guard belt-and-braces trước formatPeriodLabel.
   // FIX-3 · Lối β · null-guard now checks `.from/.to` string form (seam #4
   // narrowed via `Omit<TimeframeRange, 'fromDate' | 'toDate'>` at types.ts:65).
@@ -106,25 +118,33 @@ export default function HeroBigW6({
   return (
     <article
       aria-labelledby="w6-label"
-      className="rounded-xl p-5 min-h-[150px] text-white bg-gradient-to-br from-badge-good to-badge-good-hover flex flex-col"
+      className="rounded-lg p-5 min-h-[150px] bg-surface-panel border border-cat-orange-stroke flex flex-col gap-3"
     >
-      <div className="flex items-start justify-between gap-2 mb-2">
-        <div id="w6-label" className="text-[11px] uppercase tracking-wider text-white/90 flex items-center gap-1.5">
-          <Icon name="card_giftcard" size={12} /> Commission {headlineLabelSuffix} (USD)
+      {/* Header · label + toggle on paper (small text off the coloured band). */}
+      <div className="flex items-start justify-between gap-2">
+        <div id="w6-label" className="text-[11px] uppercase tracking-wider text-secondary flex items-center gap-1.5">
+          <Icon name="card_giftcard" size={12} /> {headlineLabel}
         </div>
         {/* Toggle "Xem đúng kỳ" — client state, không đổi URL (D304 vế 3). */}
         <button
           type="button"
           onClick={() => setMode((m) => (m === 'prev' ? 'current' : 'prev'))}
-          className="text-[10px] uppercase tracking-wide text-white/85 hover:text-white underline underline-offset-2 whitespace-nowrap"
+          className="text-[10px] uppercase tracking-wide text-secondary hover:text-primary underline underline-offset-2 whitespace-nowrap"
           aria-label={isPrevMode ? 'Xem đúng kỳ đang chọn' : 'Về kỳ mặc định (dịch lùi 1 tháng)'}
         >
           {isPrevMode ? 'Xem đúng kỳ' : 'Về kỳ mặc định'}
         </button>
       </div>
-      {/* Headline: RECEIVED literal (state='prev') hoặc commissionUsd all-status (state='current'). */}
-      <div className="text-[34px] leading-tight font-semibold tabular-nums">{fmtUsd(headlineUsd)}</div>
-      <div className="text-xs text-white/85 mt-1.5">
+      {/* Hero band · 34px semibold number on --cat-orange-stroke (Jason anchor
+          hex per D327). White text CR = 4.05; WCAG 1.4.3 large-text 3.0 floor
+          governs (24px+ regular or 18.66px+ bold); allowlisted at threshold 3.0
+          per D333 — snippet anchors THIS line so any restyle invalidates the
+          entry. See tests/theme-allowlist.json for the full reason lineage. */}
+      <div className="rounded-md px-4 py-2 bg-cat-orange-stroke">
+        <div className="text-[34px] leading-tight font-semibold tabular-nums text-white">{fmtUsd(headlineUsd)}</div>
+      </div>
+      {/* Sub-line on paper · period label (prev) or ROI-1 + delta (current). */}
+      <div className="text-xs text-secondary">
         {isPrevMode ? periodLabel : (
           <>
             ROI-1 trung bình {w6.roi1Avg == null ? '—' : `${w6.roi1Avg.toFixed(2)}x`}
@@ -136,16 +156,17 @@ export default function HeroBigW6({
       </div>
       {/* K2b v2 · 3 số phụ font nhỏ CHỈ khi state='prev' (D311 · 4 số kỳ prev).
           state='current' ẩn 3 số phụ (Lối P fallback · 4 số current đối xứng
-          defer wave 3 nếu Jason request). Mobile stack vertical · sm:flex-row. */}
+          defer wave 3 nếu Jason request). Now on paper (K-DASH-HEADLINE vế 2
+          · off the coloured band); phân biệt bằng aria-label + LABEL text. */}
       {isPrevMode && (
-        <div className="flex flex-col sm:flex-row flex-wrap gap-x-3.5 gap-y-1 mt-2.5 text-[11px]">
-          <span className="text-white/85">Total <span className="tabular-nums">{fmtUsd(w6.totalUsd ?? null)}</span></span>
-          <span className="text-status-good-fg" aria-label="Approved">Approved <span className="tabular-nums">{fmtUsd(w6.approvedUsd ?? null)}</span></span>
-          <span className="text-status-warn-fg" aria-label="Pending">Pending <span className="tabular-nums">{fmtUsd(w6.pendingUsd ?? null)}</span></span>
+        <div className="flex flex-col sm:flex-row flex-wrap gap-x-3.5 gap-y-1 text-[11px] text-secondary">
+          <span>Total <span className="tabular-nums text-primary">{fmtUsd(w6.totalUsd ?? null)}</span></span>
+          <span aria-label="Approved">Approved <span className="tabular-nums text-primary">{fmtUsd(w6.approvedUsd ?? null)}</span></span>
+          <span aria-label="Pending">Pending <span className="tabular-nums text-primary">{fmtUsd(w6.pendingUsd ?? null)}</span></span>
         </div>
       )}
-      {/* Gateway breakdown giữ (Phase E · consumer legacy). */}
-      <div className="flex flex-wrap gap-x-3.5 gap-y-1 mt-2.5 text-[11px] text-white/80">
+      {/* Gateway breakdown on paper (Phase E · consumer legacy). */}
+      <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[11px] text-secondary">
         <span>PayPal {fmtUsd(bg?.PAYPAL)}</span>
         <span>Wise {fmtUsd(bg?.WISE)}</span>
         <span>Payoneer {fmtUsd(bg?.PAYONEER)}</span>

@@ -129,18 +129,30 @@ test('K2b-v2-A9 · HeroBigW6 UI: headline = receivedUsd khi state=prev, commissi
     '3 số phụ CHỈ hiển khi isPrevMode=true');
 });
 
-test('K2b-v2-A10 · HeroBigW6 render 3 số phụ: Total/Approved/Pending (D311 4 số RỜI + hiệu ứng thị giác)', () => {
+test('K2b-v2-A10 · HeroBigW6 render 3 số phụ: Total/Approved/Pending (D311 4 số RỜI + phân biệt bằng nhãn)', () => {
   assert.match(W_CODE, /Total\s*<span[^>]*tabular-nums[^>]*>\{fmtUsd\(w6\.totalUsd/,
     'render "Total" + fmtUsd(w6.totalUsd) tabular-nums');
   assert.match(W_CODE, /Approved\s*<span[^>]*tabular-nums[^>]*>\{fmtUsd\(w6\.approvedUsd/,
     'render "Approved" + fmtUsd(w6.approvedUsd) tabular-nums');
   assert.match(W_CODE, /Pending\s*<span[^>]*tabular-nums[^>]*>\{fmtUsd\(w6\.pendingUsd/,
     'render "Pending" + fmtUsd(w6.pendingUsd) tabular-nums');
-  // Hiệu ứng thị giác Jason nhấn · Approved xanh success · Pending vàng warn.
-  assert.match(W_CODE, /text-status-good-fg[^>]*aria-label="Approved"/,
-    'Approved màu status-good-fg (xanh success · hiệu ứng thị giác)');
-  assert.match(W_CODE, /text-status-warn-fg[^>]*aria-label="Pending"/,
-    'Pending màu status-warn-fg (vàng warn · hiệu ứng thị giác)');
+  // K-DASH-HEADLINE (D323/D327/D333 · 31/08) đưa toàn bộ sub-line xuống PAPER
+  // — chỉ 34px number ở lại trên coloured band (WCAG 1.4.3 large-text 3.0 floor).
+  // Phân biệt semantic Approved/Pending chuyển kênh: từ MÀU sang aria-label
+  // (rõ hơn cho screen reader). Số dùng text-primary (đậm) trên paper để nổi
+  // bật; label pattern dùng text-secondary. Assertion kiểm aria-label còn đủ
+  // trên hai span + số dùng text-primary trong tabular-nums.
+  assert.match(W_CODE, /aria-label="Approved"/,
+    'Approved giữ aria-label (semantic distinction · screen reader vẫn phân biệt)');
+  assert.match(W_CODE, /aria-label="Pending"/,
+    'Pending giữ aria-label');
+  // K-DASH-HEADLINE vế 2 · cả ba số phụ nằm trên paper với text-primary (đọc
+  // rõ trên bg-surface-panel · CR 17.93 per globals.css:163).
+  const subLines = W_CODE.split('\n').filter((l) => /aria-label="(Approved|Pending)"/.test(l) || /Total\s*<span[^>]*tabular-nums/.test(l));
+  assert.ok(
+    subLines.every((l) => /tabular-nums text-primary/.test(l)),
+    'Total/Approved/Pending sub-number dùng text-primary trên paper (K-DASH-HEADLINE vế 2 · off the coloured band)',
+  );
 });
 
 test('K2b-v2-A11 · HeroBigW6 GIỮ showChip logic (data health signal · MASTER nhắc)', () => {

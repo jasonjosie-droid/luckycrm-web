@@ -34,7 +34,7 @@
 - **Doors reason:** Scanner ghi ["authn"]; thân handler còn role qua inline (await\s+require).
 - **Số cạnh chỉ vào cửa này (rổ K14b):** 1
 - **Nguồn (mẫu):**
-  - `/attendance` (page) → `/api/attendance` — src/app/(dash)/attendance/AttendanceClient.tsx:42
+  - `/attendance` (page) → `/api/attendance` — src/app/(dash)/attendance/AttendanceClient.tsx:46
 
 - **Hậu quả cụ thể nếu bị khai thác (§3.2):**
   - Nếu cửa `/api/attendance` là 1 trong 6 lỗ THẬT (K14-doors) mà không gác đủ ["authn","role"] ⇒ caller trong rổ b (page/lib/script) có thể gọi thẳng, bỏ qua kiểm role/ws đáng lẽ. Trường hợp xấu nhất: rò rỉ dữ liệu workspace khác, hoặc leo thang từ STAFF sang FOUNDER/SYSTEM.

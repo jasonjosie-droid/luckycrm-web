@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-31T08:08:35+07:00",
-  "gitSha": "4b9b077",
+  "generatedAt": "2026-08-31T09:56:21+07:00",
+  "gitSha": "8cbf4a0",
   "counts": {
     "pages": 68,
     "apiRoutes": 204,
@@ -25,8 +25,8 @@
     "totalLoadGate": 345,
     "totalLoadTotal": 3720,
     "playbookBasenameConflict": 0,
-    "found": 542,
-    "scanned": 542,
+    "found": 541,
+    "scanned": 541,
     "unreadable": 0
   },
   "pages": [
@@ -3448,8 +3448,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1581,
-      "hash": "2b31a026"
+      "loc": 1577,
+      "hash": "6d7d3bdb"
     },
     {
       "path": "src/lib/dashboard/scale-ngang.ts",
@@ -3463,8 +3463,8 @@
     },
     {
       "path": "src/lib/dashboard/types.ts",
-      "loc": 394,
-      "hash": "171d0474"
+      "loc": 392,
+      "hash": "2f0a6eec"
     },
     {
       "path": "src/lib/db.ts",
@@ -20908,12 +20908,6 @@
       "nodeType": "page"
     },
     {
-      "file": "src/app/(dash)/dashboard/widgets/SubTileW5.tsx",
-      "rule": "R3_APP_CHILD_FILE",
-      "node": "/dashboard",
-      "nodeType": "page"
-    },
-    {
       "file": "src/app/(dash)/dashboard/widgets/TopProjectsW11.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/dashboard",
@@ -24050,7 +24044,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 1562
+            "line": 1558
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"

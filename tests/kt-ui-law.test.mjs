@@ -427,7 +427,7 @@ const G03_RE = /\b(?:from|to|via)-(?:badge-)?(?:good|bad|warn)(?:-[a-z0-9-]+)?\b
 test('G-03 · S-03 · semantic color (good/bad/warn) forbidden as gradient chrome — info exempt', () => {
   const hits = scanLines(TSX_FILES, (line) => G03_RE.test(line));
   if (process.env.UI_LAW_WRITE_BASELINES === '1') {
-    writeBaseline('g03-semantic-chrome', hits, 'S-03 · pre-existing semantic-color gradients (HeroBigW6 pending MASTER call on restructure); ratchet only');
+    writeBaseline('g03-semantic-chrome', hits, 'S-03 · pre-existing semantic-color gradients; ratchet only (HeroBigW6 badge-good gradient retired at K-DASH-HEADLINE 31/08 · D323/D327 category triple)');
     return;
   }
   const baseline = loadBaseline('g03-semantic-chrome');
@@ -477,7 +477,7 @@ test('G-04 · S-13 · gradient as content-block background is forbidden (JSX + C
 
   const all = new Set([...tsxHits, ...cssHits]);
   if (process.env.UI_LAW_WRITE_BASELINES === '1') {
-    writeBaseline('g04-gradient', all, 'S-13 · pre-existing hero gradients (HeroBigW5 frozen per D16 kỳ-local 20260804 · HeroBigW6 pending MASTER call); ratchet only');
+    writeBaseline('g04-gradient', all, 'S-13 · pre-existing hero gradients; ratchet only (both dashboard heros retired at K-DASH-HEADLINE 31/08 · D323 supersedes D16@20260804 · D327 solid category-token backgrounds)');
     return;
   }
   const baseline = loadBaseline('g04-gradient');
@@ -799,6 +799,19 @@ export const CAT_HUE_ALLOWED_PATHS = [
   // rose · adjacencies all clear S-17 25° floor · verified by G-06 #6 in
   // tests/kt-axis-single-nav.test.mjs).
   'src/app/(dash)/affiliate-offers/[id]/_components/OfferSpine.tsx',
+  // D323/D324/D325/D327/D332 (31/08) · K-DASH-HEADLINE · four money headline cards
+  // adopt per-slot hues: HeroBigW6 orange (Commission Received/Commission per D332
+  // mode-aware · Jason phán #e14a0e) · HeroBigW5 green (Net Profit · Business ·
+  // profit convention + on Jason's chosen 4) · SubTileW3 rose (Total Pay · payment-
+  // out) · SubTileW2 violet (Total Ads). Row 1 solid `bg-cat-<slot>-text` cõng chữ
+  // trắng (D331 · white on -text clears 7+ all five hues); row 2 nền giấy + viền
+  // `border-cat-<slot>-stroke` + số `text-cat-<slot>-text`. Cross-row and in-row
+  // adjacency: orange↔green 146° · rose↔violet 84° · orange↔violet 116° · green↔
+  // rose 182° — all clear S-17 25° floor with wide margin.
+  'src/app/(dash)/dashboard/widgets/HeroBigW6.tsx',
+  'src/app/(dash)/dashboard/widgets/HeroBigW5.tsx',
+  'src/app/(dash)/dashboard/widgets/SubTileW3.tsx',
+  'src/app/(dash)/dashboard/widgets/SubTileW2.tsx',
 ];
 
 const G14_CAT_HUE_RE = /\bcat-(?:cyan|orange|violet|green|rose)-(?:stroke|fill|text)\b/;

@@ -20,7 +20,6 @@ import GranularityBadge from './widgets/GranularityBadge';
 import AlertStripW15 from './widgets/AlertStripW15';
 import HeroBigW6 from './widgets/HeroBigW6';
 import HeroBigW5 from './widgets/HeroBigW5';
-import SubTileW5 from './widgets/SubTileW5';
 import SubTileW3 from './widgets/SubTileW3';
 import SubTileW2 from './widgets/SubTileW2';
 import MonthlyPLBarsW8 from './widgets/MonthlyPLBarsW8';
@@ -98,12 +97,11 @@ export default function DashboardV1Client({
           </div>
         ) : null}
 
-        {/* Row 2 · Sub tiles W5 / W3 / W2
-            L-2b · SubTileW5 hidden when !moneyVisible; other tiles stay (spend-side). */}
-        <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
-          {data.moneyVisible ? (
-            <SubTileW5 netProfitUsd={data.sub.w5.netProfitUsd} marginPct={data.sub.w5.marginPct} />
-          ) : null}
+        {/* Row 2 · Total Pay + Total Ads · D324 same-card-style as row 1.
+            SubTileW5 deleted at K-DASH-HEADLINE (D323 SUPERSEDES D16@20260804 —
+            Net Profit no longer duplicates the hero). Row grid mirrors row 1
+            (grid-cols-1 lg:grid-cols-2 gap-3.5) so both rows read as one system. */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 mb-4">
           <SubTileW3 totalPayUsd={data.sub.w3.totalPayUsd} delta30dPct={data.sub.w3.delta30dPct} source={data.sub.w3.source} />
           <SubTileW2 netCostWorkspaceUsd={data.sub.w2.netCostWorkspaceUsd} delta30dPct={data.sub.w2.delta30dPct} activeCid={data.sub.w2.activeCid} />
         </div>

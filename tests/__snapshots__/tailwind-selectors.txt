@@ -19,8 +19,10 @@
 .bg-cat-cyan-fill
 .bg-cat-cyan-text
 .bg-cat-green-fill
+.bg-cat-green-stroke
 .bg-cat-green-text
 .bg-cat-orange-fill
+.bg-cat-orange-stroke
 .bg-cat-orange-text
 .bg-cat-rose-fill
 .bg-cat-rose-text
@@ -29,7 +31,6 @@
 .bg-data-neg
 .bg-decorative
 .bg-fuchsia-100
-.bg-gradient-to-br
 .bg-gray-500
 .bg-nav-active
 .bg-nav-active\/40
@@ -128,8 +129,6 @@
 .font-mono
 .font-normal
 .font-semibold
-.from-action-primary
-.from-badge-good
 .gap-0
 .gap-0\.5
 .gap-1
@@ -186,7 +185,6 @@
 .hover\:opacity-95:hover
 .hover\:text-action-primary-hover:hover
 .hover\:text-primary:hover
-.hover\:text-white:hover
 .hover\:underline:hover
 .inline
 .inline-block
@@ -284,7 +282,6 @@
 .md\:table
 .md\:text-sm
 .md\:w-full
-.min-h-\[110px\]
 .min-h-\[132px\]
 .min-h-\[150px\]
 .min-h-\[24px\]
@@ -475,13 +472,8 @@
 .text-status-warn-fg
 .text-status-warn-line
 .text-white
-.text-white\/80
-.text-white\/85
-.text-white\/90
 .text-xl
 .text-xs
-.to-action-primary-hover
-.to-badge-good-hover
 .top-0
 .top-full
 .tracking-wide
@@ -510,6 +502,5 @@
 .xl\:grid-cols-4
 .xl\:grid-cols-5
 .xl\:min-h-\[500px\]
-.xs\:grid-cols-2
 .z-10
 .z-50

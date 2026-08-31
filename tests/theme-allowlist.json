@@ -2,7 +2,15 @@
   "$schema": "guard v4 (FIX-R2 §1b): mỗi entry 5 trường bắt buộc — file, line, snippet, reason, threshold. 'snippet' là CHÂN LÝ (chuỗi con duy nhất trong file), 'line' chỉ là gợi ý (drift ⇒ WARN, không FAIL). Guard in toàn bộ list mỗi lần chạy — cửa thoát phải hiện hình. Entry snippet biến mất khỏi file ⇒ FAIL (mất neo thật). Entry hits=0 ⇒ WARN (thừa, nên gỡ). threshold 0 = tắt hoàn toàn rule ratio cho dòng đó; N > 0 = PASS nếu ratio >= N.",
   "$notes": [
     "FIX-R2 §4.4 (2026-08-08): Entry .gag-brand-logo gỡ hẳn — chọn Option (a) đổi gradient Google Green → M11 accent. LKCRM brand identity = M11 accent (không phải Google Green legacy). Không cần WCAG 1.4.3 exemption vì contrast pass (chữ 'L' trắng trên gradient max-lum accent-600 = 5.94:1 ≥ 4.5).",
-    "Allowlist rỗng entries sau §4 là TRẠNG THÁI ĐÚNG (mục tiêu R2). Cơ chế snippet + hit-tracking giữ nguyên trong guard để dùng về sau khi thật sự cần opt-out (logotype third-party, non-text đặc thù)."
+    "K-DASH-HEADLINE (Wave 6 · 31/08 · D333): allowlist đi từ 0 → 1 entry. REVERSAL có chủ đích của FIX-R2 §4.4 end-state (empty). Entry duy nhất là HeroBigW6 hero band bg-cat-orange-stroke (#e14a0e = Jason anchor per D327) mang chữ trắng ở text-[34px] font-semibold — WCAG 1.4.3 large-text 3.0 floor áp, không phải 4.5. Chỉ HeroBigW6 cần vì #e14a0e nằm trong contrast valley (L*≈0.209 · CR white = 4.05); HeroBigW5 dùng --cat-green-stroke #047857 (L*≈0.142 · CR white = 5.48) clears 4.5 outright nên KHÔNG có entry (hits=0 ⇒ WARN, vô ích). D333 GUARD giới hạn: entry threshold=3.0 CHỈ được cấp cho element ≥24px hoặc ≥18.66px bold, snippet neo đúng element đó, reason nêu số đo. Bất kỳ entry cho normal-size text = BLOCK."
   ],
-  "entries": []
+  "entries": [
+    {
+      "file": "src/app/(dash)/dashboard/widgets/HeroBigW6.tsx",
+      "line": 143,
+      "snippet": "<div className=\"rounded-md px-4 py-2 bg-cat-orange-stroke\">",
+      "reason": "K-DASH-HEADLINE vế 2 · D333 · hero band with 34px semibold currency number on Jason's anchor #e14a0e = --cat-orange-stroke = --accent-500 (D327). White numeral on this ground measures 4.05 CR (verified via tests/_lib/oklch.mjs); WCAG 2.1 SC 1.4.3 large-text floor is 3.0 (governed element is 34px, well above the 24px large-text threshold), so 4.05 clears the applicable floor with 1.05 margin. §1a-2 as written applies the 4.5 text floor uniformly to all sizes — this is a defect in the guard (parked as K-GUARD-LARGE-TEXT-FLOOR under §NÂNG-LUẬT of SHIP_K-DASH-HEADLINE). The snippet anchors the parent bg-element specifically; any restyle of that line invalidates this entry. Ground content invariant: --cat-orange-stroke may carry the 34px numeral only; small text on this ground must move to paper.",
+      "threshold": 3.0
+    }
+  ]
 }

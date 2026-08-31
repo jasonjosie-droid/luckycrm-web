@@ -75,7 +75,6 @@ const EXPECTED_IMPORTS = [
   'AlertStripW15',
   'HeroBigW6',
   'HeroBigW5',
-  'SubTileW5',
   'SubTileW3',
   'SubTileW2',
   // D215 · HF-BONUS-SURFACE · BudgetRingW9 đã xoá (bind sai unpaidUsd).

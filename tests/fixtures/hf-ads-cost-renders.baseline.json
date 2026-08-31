@@ -49,22 +49,22 @@
     },
     {
       "file": "src/app/(dash)/dashboard/DashboardV1Client.tsx",
-      "line": 108,
+      "line": 106,
       "field": "netCostWorkspaceUsd"
     },
     {
       "file": "src/app/(dash)/dashboard/widgets/SubTileW2.tsx",
-      "line": 15,
+      "line": 18,
       "field": "netCostWorkspaceUsd"
     },
     {
       "file": "src/app/(dash)/dashboard/widgets/SubTileW2.tsx",
-      "line": 19,
+      "line": 22,
       "field": "netCostWorkspaceUsd"
     },
     {
       "file": "src/app/(dash)/dashboard/widgets/SubTileW2.tsx",
-      "line": 32,
+      "line": 35,
       "field": "netCostWorkspaceUsd"
     },
     {

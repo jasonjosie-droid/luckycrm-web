@@ -479,12 +479,26 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   --gag-border:      var(--border-decorative);
   --gag-border-soft: var(--border-subtle);
   --gag-hover:       color-mix(in srgb, var(--n-900) 8%, transparent);
-  /* Phase A-R: trỏ thẳng vai trò. Nút Workspace + avatar là action.primary
-     (nền + chữ trắng), rail/drawer active là nav.active (nền tint + chữ đậm). */
-  --gag-accent:       var(--action-primary-bg);        /* CR --gag-accent ↔ --gag-accent-fg = 7.35:1 */
-  --gag-accent-hover: var(--action-primary-bg-hover);  /* CR --gag-accent-hover ↔ --gag-accent-fg = 9.95:1 */
+  /* Sidebar chrome tokens · K-DASH-HEADLINE vế 6 (31/08) · D302 + X-04 split.
+     Retargeted from --action-primary-bg (accent-700 · #9d3005 · CR 7.35, S-19
+     5.5 VN diacritic floor mandatory for body-content buttons) to accent-600
+     (#c03d09 · CR 5.37) because sidebar chrome carries ENGLISH labels only
+     (D302 6-block: Overview · Operations · Finance · Tools · Team · Admin +
+     X-04 chrome-EN vs body-VN). Latin 4.5 floor is what applies here. Splitting
+     sidebar chrome from --action-primary-bg prevents widening that VN-safe
+     token globally (an accent-600 body-content button would trip S-19 on
+     "Hồ sơ", "Dòng tiền" etc.). Jason phán 31/08: "nút Overview ra nâu bùn" —
+     accent-700 too dark for the chrome-EN role; accent-600 is the fit.
+     --gag-accent-focal added for icon-active glyph + hairline indicator
+     (accent-500 = #e14a0e = Jason's anchor; non-text 3.0 floor · 4.05 on
+     white). "The only place the anchor legitimately renders on the sidebar"
+     per prompt vế 6 — glyphs go on -text family per D331, but a hairline
+     stroke can carry the anchor because it is not a solid glyph field. */
+  --gag-accent:       var(--accent-600);               /* CR --gag-accent ↔ --gag-accent-fg = 5.37:1 · EN chrome 4.5 ✓ */
+  --gag-accent-hover: var(--accent-700);               /* CR --gag-accent-hover ↔ --gag-accent-fg = 7.35:1 */
   --gag-accent-fg:    var(--action-primary-fg);
-  --gag-accent-soft:  var(--nav-active-bg);            /* phương án A */
+  --gag-accent-focal: var(--accent-500);               /* CR --gag-accent-focal ↔ --gag-accent-soft = 3.20:1 · non-text ≥3.0 ✓ */
+  --gag-accent-soft:  var(--nav-active-bg);
   --gag-accent-ink:   var(--nav-active-fg);            /* CR --gag-accent-ink ↔ --gag-accent-soft = 7.87:1 */
   --gag-pos:         var(--data-pos);
   --gag-neg:         var(--data-neg);
@@ -647,10 +661,16 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   border-radius: 6px; font-weight: 600; letter-spacing: 0.4px;
   flex-shrink: 0;
 }
+/* K-DASH-HEADLINE vế 6 · "gạch chỉ báo" for active drawer item.
+   3px left border in --gag-accent-focal (Jason's anchor #e14a0e). Non-text
+   surface (WCAG 1.4.11 3.0 floor); CR anchor-vs-accent-100 = 3.20 · clears 3.0.
+   padding-left compensates the border so the label text stays at x=24 as before. */
 .gag-drawer-item.active {
   background: var(--gag-accent-soft);
   color: var(--gag-accent-ink);
   font-weight: 500;
+  border-left: 3px solid var(--gag-accent-focal);
+  padding-left: 21px;
 }
 .gag-drawer-item.active .gag-badge-new { background: rgba(255,255,255,0.4); }
 

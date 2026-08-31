@@ -1493,17 +1493,13 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
       },
     },
     sub: {
-      w5: { netProfitUsd: w5_netProfitUsd, marginPct: w5_marginPct },
       // Phase E (2026-08-07 · dọn Δ · S3) — trước Phase E hard-code `delta30dPct: 0`
       // với UI SubTileW2/W3 tô XANH mọi lần render (>=0 = good). Nguồn
       // spendTotalUsd/paymentsTotalUsd trên GoogleAdsAccount là snapshot luỹ kế,
       // không có bảng lịch sử theo kỳ ⇒ khẳng định "không đổi vs kỳ trước" là bịa.
       // null = nói thật "không suy ra được". UI đổi sang render '—' + màu trung tính.
-      // Types.ts SubTiles.w2/w3.delta30dPct đã nới `number → number | null`
-      // (NGOẠI LỆ R3 CÓ CHỦ Ý — ghi PLAN §6 Phase E).
       w3: { totalPayUsd: budget.totalPayUsd, delta30dPct: null, source: 'MIXED' },
       w2: { netCostWorkspaceUsd, delta30dPct: null, activeCid: accounts.filter((a) => (a.computedStatus || a.status) === 'ACTIVE').length },
-      // KHÔNG để field mồ côi (D215 GUARD).
     },
     // CANON §4 · canonical money block. New consumers read from here.
     money: {

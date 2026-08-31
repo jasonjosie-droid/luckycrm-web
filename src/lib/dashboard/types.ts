@@ -106,8 +106,6 @@ export type HeroW5 = {
 };
 
 export type SubTiles = {
-  // L-2b · w5 mini tile mirrors HeroW5 → both nullable together.
-  w5: { netProfitUsd: number | null; marginPct: number | null };
   // Phase E (2026-08-07 · dọn Δ) — `delta30dPct` NỚI `number → number | null`.
   // NGOẠI LỆ R3 CÓ CHỦ Ý (ghi PLAN §6 · Phase E · dọn Δ): trước Phase E, cả
   // w2 và w3 đều hard-code `delta30dPct: 0` ở fetch-data.ts:1111-1112 vì
@@ -349,7 +347,7 @@ export type DashboardV1Payload = {
   //   MonthlyPLRow.{netProfitUsd,commissionUsd}
   //   GatewaySplitRow.{grossUsd,feeUsd,netUsd}
   //   TopProjectRow.{commissionUsd,commissionAccrualUsd,roi1,pnlUsd}
-  // UI hides HeroBigW5/HeroBigW6/GatewaySplitW10/MonthlyPLBarsW8/SubTileW5 +
+  // UI hides HeroBigW5/HeroBigW6/GatewaySplitW10/MonthlyPLBarsW8 +
   // "Lãi/Lỗ" and "ROI-1" columns of TopProjectsW11.
   // L-3 will migrate this predicate to hasGrant(session,'money.profit.view').
   moneyVisible: boolean;
