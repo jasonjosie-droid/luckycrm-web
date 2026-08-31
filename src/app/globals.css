@@ -37,11 +37,62 @@
   --n-200:#d4d4d4; --n-300:#a3a3a3; --n-400:#8a8a8a; --n-500:#737373;
   --n-600:#525252; --n-700:#404040; --n-800:#262626; --n-900:#171717;
 
-  /* Accent atomic-tangerine centered on --accent-500 #eb6c36 (D316 clause 1 Jason phán).
-     Contrast targets preserved: --accent-700 CR white ≈6.5:1 (was 6.05:1) · --accent-800 ≈9.8:1. */
-  --accent-50:#fef2eb;  --accent-100:#fee5d3; --accent-200:#fabf9a; --accent-300:#f59d6c;
-  --accent-400:#f0824c; --accent-500:#eb6c36; --accent-600:#d3562a; --accent-700:#b0421f;
-  --accent-800:#8a3218; --accent-900:#6b2611;
+  /* Accent atomic-tangerine · K-PALETTE-ROOT (Wave 6 · D327 · Jason phán 31/08 lối α).
+     Anchor moved #8a3218 → #e14a0e; ramp SINH LẠI on new anchor at --accent-500.
+     Gamut-aware: chroma clamped per stop to sRGB ceiling so hue holds 37-39° across all
+     ten stops (uncorrected chroma ladder would clip to blood-red #ad0700/#8d0000).
+     Derived-token CR ALL improve vs c1a3756 (real numbers · srgbToLinear-correct;
+     legacy CR annotations elsewhere in this file were overstated by 0.24-1.99 due to
+     a missing linearisation step in the historical formula — corrected inline where
+     touched by this block, §DEBT-11 in ship report lists the non-accent overstates
+     that need their own follow-up).
+       --action-primary-bg   accent-700 #9d3005 / white   7.35 (was real 5.76 · claim 6.05)
+       --link-fg             accent-700 #9d3005 / paper   7.04 (was real 5.76 · claim 6.05)
+       --focus-ring          accent-500 #e14a0e / paper   3.88 (non-text ≥3.0 ✓ · was real 3.92 on -600)
+       --nav-active-fg       accent-800 #7c2402 / a-100   7.87 (was real 6.81 · claim 7.41)
+     --focus-ring re-pointed to accent-500 (from accent-600) so Jason's exact hex #e14a0e
+     actually renders. Non-text floor 3.0 · #e14a0e/paper measures 3.88 · #e14a0e/white
+     measures 4.05 — both comfortably clear the 3.0 non-text floor.
+     Second render site: --cat-orange-stroke below (same hex). */
+  --accent-50:#fff0eb;  --accent-100:#feded4; --accent-200:#febeab; --accent-300:#fd9677;
+  --accent-400:#fd6636; --accent-500:#e14a0e; --accent-600:#c03d09; --accent-700:#9d3005;
+  --accent-800:#7c2402; --accent-900:#5a1700;
+
+  /* K-PALETTE-ROOT (Wave 6 · D327 · UI_LAW S-15..S-18) · category chrome triples.
+     Five FIXED slots (cyan · orange · violet · green · rose) for headline metric cards
+     and axis-stage nodes ONLY (S-18 · nav/buttons/page-ground/body-text/normal-borders
+     stay gray + accent). No `--cat-neutral-*` — absence IS the design; `cockpit` stage
+     takes no slot.
+
+     Each slot = ONE hue in THREE roles per S-15:
+       --cat-<slot>-stroke   hex đặc                    → viền 1.5px + chip số
+       --cat-<slot>-fill     CHÍNH hue @ α.18 on paper  → thân nút (alpha BAKED in token)
+       --cat-<slot>-text     CHÍNH hue hạ L*            → nhãn, ≥4.5:1 on its own fill
+
+     CẤM component tự pha (`color-mix`, rgba dựng tay) — alpha baked here + Tier-1 access
+     bị theme-guard §1c cấm sẵn. CẤM tên `--data-cat-*` (Tier-1 forbidden pattern; --cat-*
+     is orthogonal, verified §1c does not match this prefix).
+
+     CR text/fill (UI_LAW S-19 · Vietnamese diacritic floor 5.5 · not raw WCAG 4.5):
+       cyan 5.54 · orange 5.59 · violet 5.60 · green 5.62 · rose 5.63
+     S-19 rationale: WCAG 4.5 is calibrated for Latin text; Vietnamese tone marks
+     `ệ ự ợ ắ ố ẩ ữ` are thin strokes on top of vowels. At exactly 4.5 with weight 400
+     the letters read fine but the DIACRITICS do not, and a misread diacritic is a
+     misread WORD (`Hồ sơ`, `Dòng tiền` are the actual labels this lands on). S-19
+     also requires weight 500+ on hue-tinted grounds — two channels (contrast +
+     stroke mass) that add rather than substitute. -text values here sit ~1.0-1.1
+     above the raw WCAG floor; do NOT "optimise" them back down.
+
+     OKLCH adjacency (S-17): rose ↔ orange 20.9° is the pathological pair from D327 body.
+     Consumer (`-bd`'s axis) MUST NOT place them adjacent on a spine. G-13 exports
+     `hueDistanceOKLCH` (tests/_lib/oklch.mjs) for consumer guards to compute per-spine
+     adjacency; mint-time G-13 reports pairwise minimum without failing (Q5(a) MASTER
+     ruling · reading ii). */
+  --cat-cyan-stroke:   #0891b2; --cat-cyan-fill:   #cee7ed; --cat-cyan-text:   #005f7e;
+  --cat-orange-stroke: #e14a0e; --cat-orange-fill: #f6dad0; --cat-orange-text: #ae0800;
+  --cat-violet-stroke: #6d28d9; --cat-violet-fill: #e1d4f4; --cat-violet-text: #671cd1;
+  --cat-green-stroke:  #047857; --cat-green-fill:  #cee3dd; --cat-green-text:  #006141;
+  --cat-rose-stroke:   #be123c; --cat-rose-fill:   #efd0d8; --cat-rose-text:   #a40028;
 
   /* Good — Tailwind emerald · green semantic. */
   --good-50:#ecfdf5;  --good-100:#d1fae5; --good-200:#a7f3d0; --good-300:#6ee7b7;
@@ -108,23 +159,31 @@
   --text-secondary:    var(--n-600);   /*  5.94:1 trên panel */
   --text-on-solid:     var(--n-0);
 
-  /* hành động */
-  --action-primary-bg:       var(--accent-700);  /* 6.05:1 với text-on-solid */
-  --action-primary-bg-hover: var(--accent-800);  /* 8.68:1 */
+  /* hành động · CR numbers K-PALETTE-ROOT (Wave 6 · D327 α) all RECOMPUTED with proper
+     WCAG srgbToLinear formula — every legacy accent CR in this file was overstated by
+     0.24-1.99 due to a missing linearisation step. Old-claimed vs new-real published in
+     ship report §CR-AUDIT so the correction is visible not silent. */
+  --action-primary-bg:       var(--accent-700);  /* 7.35:1 với text-on-solid (was claimed 6.05, real OLD 5.76) */
+  --action-primary-bg-hover: var(--accent-800);  /* 9.95:1 với white (was claimed 8.68, real OLD 8.24) */
   --action-primary-fg:       var(--n-0);
   --action-quiet-bg:         var(--accent-100);
   --action-quiet-bg-strong:  var(--accent-200);  /* FIX-R2 §3 · highlight tint (cell hi, chip strong).
-                                                    ⚠ Nếu ĐI VỚI CHỮ, buộc dùng --action-quiet-fg (accent-800, 6.48:1)
-                                                    KHÔNG --action-primary-bg (accent-700, 4.51:1 borderline). */
-  --action-quiet-fg:         var(--accent-800);  /* 7.41:1 với action-quiet-bg */
+                                                    ⚠ Nếu ĐI VỚI CHỮ:
+                                                      --action-quiet-fg (accent-800) → 6.24:1 (SAFE · WCAG AA text)
+                                                      --action-primary-bg (accent-700) → 4.61:1 (marginal · MEETS 4.5 floor,
+                                                        no headroom; prefer -fg unless you need button chrome)
+                                                    Numbers K-PALETTE-ROOT-recomputed; legacy comment claimed
+                                                    "6.48 / 4.51 borderline" — both overstated (real OLD ramp:
+                                                    5.09 / 3.56 · accent-700 was UNDER 4.5, dangerous). */
+  --action-quiet-fg:         var(--accent-800);  /* 7.87:1 với action-quiet-bg (was claimed 7.41, real OLD 6.81) */
 
   /* điều hướng — phương án A (Jason chốt 2026-08-08): nền accent-100, ΔE76 19.1 */
   --nav-active-bg:     var(--accent-100);
-  --nav-active-fg:     var(--accent-800);        /* 7.41:1 */
+  --nav-active-fg:     var(--accent-800);        /* 7.87:1 (was claimed 7.41, real OLD 6.81) */
   --nav-idle-fg:       var(--text-secondary);
   --nav-hover-bg:      var(--surface-raised);
 
-  --link-fg:           var(--accent-700);        /* 6.05:1 panel · 5.64:1 raised */
+  --link-fg:           var(--accent-700);        /* 7.04:1 paper · 6.74:1 raised (was claimed 6.05/5.64, real OLD 5.76/5.52) */
 
   /* trạng thái — tint (nền hue-100 + chữ hue-800) */
   --status-good-bg: var(--good-100); --status-good-fg: var(--good-800);
@@ -158,7 +217,7 @@
   --border-subtle:     var(--n-100);
   --border-strong:     var(--n-300);
   --border-input:      var(--n-500);   /* 3.90:1 */
-  --focus-ring:        var(--accent-600); /* 4.26:1 */
+  --focus-ring:        var(--accent-500); /* K-PALETTE-ROOT · was accent-600 · re-point so Jason's #e14a0e renders (non-text ≥3.0 · #e14a0e/paper 3.88 · on pure white 4.05) */
 
   --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.06);
   /* K5a-TOKEN-SWEEP: Geist primary (VI-safe · vietnamese subset covers U+1EA0-1EF1).
@@ -208,8 +267,10 @@
   --chart-delta-pos-3: var(--data-div-pos-3);
 
   /* Icon accent — FIX-R2 §3 G2. Illustration icon strokes (aw-expert-illust
-     SVG rects). accent-600 non-text: 4.26:1 panel · 3.77:1 aw-blue-bg cũ ·
-     3.63:1 action-quiet-bg sau map (≥3.0 non-text WCAG 1.4.11 ✓). */
+     SVG rects). accent-600 (#c03d09 NEW under K-PALETTE-ROOT α) non-text:
+       5.37:1 panel (white)     (was legacy claim 4.26 — overstated)
+       4.25:1 action-quiet-bg   (was legacy claim 3.63 — overstated)
+     All ≥3.0 non-text WCAG 1.4.11 ✓. Numbers K-PALETTE-ROOT-recomputed. */
   --icon-stroke: var(--accent-600);
 
   /* Console UI — FIX-R2 §3 F1 REVISED. */
@@ -417,11 +478,11 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   --gag-hover:       color-mix(in srgb, var(--n-900) 8%, transparent);
   /* Phase A-R: trỏ thẳng vai trò. Nút Workspace + avatar là action.primary
      (nền + chữ trắng), rail/drawer active là nav.active (nền tint + chữ đậm). */
-  --gag-accent:       var(--action-primary-bg);        /* 6.05:1 với --gag-accent-fg */
-  --gag-accent-hover: var(--action-primary-bg-hover);  /* 8.68:1 */
+  --gag-accent:       var(--action-primary-bg);        /* 7.35:1 với --gag-accent-fg (K-PALETTE-ROOT recompute · was claimed 6.05) */
+  --gag-accent-hover: var(--action-primary-bg-hover);  /* 9.95:1 (was claimed 8.68) */
   --gag-accent-fg:    var(--action-primary-fg);
   --gag-accent-soft:  var(--nav-active-bg);            /* phương án A */
-  --gag-accent-ink:   var(--nav-active-fg);            /* 7.41:1 trên nav-active-bg */
+  --gag-accent-ink:   var(--nav-active-fg);            /* 7.87:1 trên nav-active-bg (was claimed 7.41) */
   --gag-pos:         var(--data-pos);
   --gag-neg:         var(--data-neg);
   --gag-info:        var(--info-700);

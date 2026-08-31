@@ -206,14 +206,56 @@ const CSS_FILES = [
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  G-01 · S-11 radius outside {4,6,8}
+//
+//  TSX scan (K-UI-BUGFIX): Tailwind class `rounded-xl/2xl/3xl/[Npx]`.
+//  CSS scan (K-PALETTE-ROOT · MASTER caught a blind spot): raw
+//  `border-radius: <Npx>` outside {4,6,8}. `50%` and `≥999px` are
+//  allowlisted (unambiguously "make this circular" — legit for avatars/dots).
+//  Any other value: baseline or fix. Baseline the 4 existing hits found in
+//  globals.css (549 12px · 557 16px · 591 20px · 606 24px); do NOT fix in
+//  this block — visible change belongs to K-DASH-HEADLINE / consumer work.
 // ═════════════════════════════════════════════════════════════════════════════
 
-const G01_RE = /\brounded-(?:xl|2xl|3xl|\[[^\]]+\])\b/;
+const G01_TSX_RE = /\brounded-(?:xl|2xl|3xl|\[[^\]]+\])\b/;
+// Matches `border-radius: 12px`, `border-radius: 16px 4px`, `border-radius: 20px 20px 0 0`
+// Rejects anything with only 0/{4,6,8}px values and `50%`/`999px` (legit circular).
+const G01_CSS_RADIUS_RE = /\bborder-radius\s*:\s*([^;{}]+)/g;
 
-test('G-01 · S-11 · radius outside {4,6,8} scale is forbidden (rounded-xl/2xl/3xl/[Npx])', () => {
-  const hits = scanLines(TSX_FILES, (line) => G01_RE.test(line));
+function isAllowedRadiusValue(valuesRaw) {
+  const tokens = valuesRaw.replace(/\/\*[\s\S]*?\*\//g, '').trim().split(/\s+/);
+  for (const t of tokens) {
+    if (t === '0' || t === '0px') continue;
+    if (/^(4|6|8)px$/.test(t)) continue;
+    if (/^50%$/.test(t)) continue;
+    if (/^9{3,}(?:px)?$/.test(t)) continue; // 999+ = circular
+    if (/^var\(/.test(t)) continue;         // token reference — trusted
+    if (/^inherit$/.test(t)) continue;      // inherits from parent's allowed value
+    if (/^unset$/.test(t)) continue;
+    return false;
+  }
+  return true;
+}
+
+test('G-01 · S-11 · radius outside {4,6,8} scale is forbidden (TSX Tailwind + CSS border-radius)', () => {
+  const tsxHits = scanLines(TSX_FILES, (line) => G01_TSX_RE.test(line));
+  const cssHits = new Set();
+  for (const f of CSS_FILES) {
+    const raw = readFileSync(f, 'utf8');
+    const lines = raw.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      G01_CSS_RADIUS_RE.lastIndex = 0;
+      let m;
+      while ((m = G01_CSS_RADIUS_RE.exec(line)) !== null) {
+        if (!isAllowedRadiusValue(m[1])) {
+          cssHits.add(`${relPath(f)}:${i + 1}`);
+        }
+      }
+    }
+  }
+  const hits = new Set([...tsxHits, ...cssHits]);
   if (process.env.UI_LAW_WRITE_BASELINES === '1') {
-    writeBaseline('g01-radius', hits, 'S-11 · pre-existing rounded-xl/2xl/3xl/[Npx]; ratchet only');
+    writeBaseline('g01-radius', hits, 'S-11 · pre-existing rounded-xl/2xl/3xl/[Npx] + CSS border-radius outside {4,6,8}; ratchet only');
     return;
   }
   const baseline = loadBaseline('g01-radius');
@@ -225,7 +267,8 @@ test('G-01 · S-11 · radius outside {4,6,8} scale is forbidden (rounded-xl/2xl/
     newHits,
     [],
     `[G-01 RED] ${newHits.length} new radius violation(s) outside baseline. ` +
-      `Add rounded-* on {4,6,8} scale (rounded, rounded-md, rounded-lg) instead of xl/2xl/3xl/[Npx]. First 10:\n  ${newHits.slice(0, 10).join('\n  ')}`,
+      `Use rounded-* on {4,6,8} scale (rounded, rounded-md, rounded-lg) in TSX; ` +
+      `use border-radius on {4px,6px,8px} (or 50% / 999px for circular) in CSS. First 10:\n  ${newHits.slice(0, 10).join('\n  ')}`,
   );
 });
 
@@ -531,6 +574,168 @@ test('G-10 · every JSX <input type="checkbox"> carries lp-checkbox (DataTable.t
       `Add className="lp-checkbox" (or extend an existing className with lp-checkbox). ` +
       `If the input intentionally uses a different palette, add its file path to ` +
       `CHECKBOX_LP_ALLOWLIST_FILES at the top of this guard file with a D-record justification. First 10:\n  ${bare.slice(0, 10).join('\n  ')}`,
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  G-11 · S-15 · category triple integrity
+//
+//  For every FIXED slot: assert 3 tokens (-stroke, -fill, -text) exist in
+//  globals.css AND fill's OKLCH hue matches stroke's OKLCH hue within tolerance
+//  (fill is stroke @ α.18 on paper — the archify idiom). Catches "typed the
+//  wrong hex for fill" cases where fill would drift off-hue.
+// ═════════════════════════════════════════════════════════════════════════════
+
+import { hexToOKLCH, hueDistanceOKLCH, compositeOnPaper, channelDistanceSRGB } from './_lib/oklch.mjs';
+
+const HUE_SLOTS = ['cyan', 'orange', 'violet', 'green', 'rose'];
+
+function extractCssVarHex(css, tokenName) {
+  const re = new RegExp(`${tokenName.replace(/[-]/g, '\\-')}\\s*:\\s*(#[0-9a-fA-F]{3,8})`);
+  const m = css.match(re);
+  return m ? m[1] : null;
+}
+
+test('G-11 · S-15 · every --cat-<slot>-* is a complete triple; fill IS stroke @ α.18 on paper', () => {
+  const css = readFileSync(GLOBALS_CSS, 'utf8');
+  const paper = '#fafafa';
+  const alpha = 0.18;
+  const errors = [];
+  for (const slot of HUE_SLOTS) {
+    const stroke = extractCssVarHex(css, `--cat-${slot}-stroke`);
+    const fill = extractCssVarHex(css, `--cat-${slot}-fill`);
+    const text = extractCssVarHex(css, `--cat-${slot}-text`);
+    if (!stroke) errors.push(`missing --cat-${slot}-stroke`);
+    if (!fill) errors.push(`missing --cat-${slot}-fill`);
+    if (!text) errors.push(`missing --cat-${slot}-text`);
+    if (!stroke || !fill) continue;
+    // Fill IS the stroke @ α.18 composited on paper #fafafa (what CSS actually does
+    // when it paints rgba(stroke, .18) on #fafafa ground). A typo would exceed
+    // 2-unit per-channel drift; the 3-unit tolerance permits rounding of 8-bit
+    // channels but rejects a wrong hex.
+    const expected = compositeOnPaper(stroke, alpha, paper);
+    const drift = channelDistanceSRGB(expected, fill);
+    if (!Number.isFinite(drift) || drift > 3) {
+      errors.push(`--cat-${slot}: fill ${fill} not stroke ${stroke} @ α${alpha} on ${paper} (expected ${expected}, per-channel drift ${drift})`);
+    }
+  }
+  assert.deepEqual(errors, [], `[G-11 RED] triple integrity failed:\n  ${errors.join('\n  ')}`);
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  G-12 · S-16 · focal = ĐỘ DÀY only, not sắc
+//
+//  Forbid combining --focus-ring / --nav-active-* semantics with a category
+//  slot on the SAME JSX className. If both appear on the same className, a
+//  category-colored node is asked to render focus/active as a HUE (the accent),
+//  which S-16 forbids — focus must be a WEIGHT change (1px→2px border /
+//  1.0→1.2 SVG stroke).
+// ═════════════════════════════════════════════════════════════════════════════
+
+const G12_CAT_RE = /\bcat-(?:cyan|orange|violet|green|rose)-(?:stroke|fill|text)\b/;
+const G12_FOCUS_RE = /\b(?:focus|nav-active|nav-active-fg)\b/;
+
+test('G-12 · S-16 · focal is ĐỘ DÀY (border weight), not sắc — cấm --focus-ring/--nav-active on cat-* node', () => {
+  const bad = [];
+  for (const f of TSX_FILES.filter((p) => p.endsWith('.tsx'))) {
+    const raw = readFileSync(f, 'utf8');
+    const stripped = stripComments(raw);
+    const lines = stripped.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      if (G12_CAT_RE.test(lines[i]) && G12_FOCUS_RE.test(lines[i])) {
+        bad.push(`${relPath(f)}:${i + 1}`);
+      }
+    }
+  }
+  assert.deepEqual(
+    bad,
+    [],
+    `[G-12 RED] ${bad.length} identity-token (--focus-ring / --nav-active) mixed with a category slot on the same className. ` +
+      `S-16: focus/active is a WEIGHT change (border 1px→2px, SVG stroke 1.0→1.2), NEVER a hue change. First 10:\n  ${bad.slice(0, 10).join('\n  ')}`,
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  G-13 · S-17 helper · OKLCH hue-distance computable + pairwise minimum report
+//
+//  Q5(a) MASTER ruling · reading (ii): S-17 is CONSUMER-time adjacency, not
+//  MINT-time all-pairs. This guard REPORTS the pairwise minimum from minted
+//  tokens (does not fail on distance); adjacency enforcement lives in the
+//  consumer's own guard where a spine sequence actually exists. Export
+//  `hueDistanceOKLCH` from tests/_lib/oklch.mjs so consumer guards import it.
+// ═════════════════════════════════════════════════════════════════════════════
+
+test('G-13 · S-17 helper · pairwise OKLCH hue distance is finite for every cat slot (report only)', () => {
+  const css = readFileSync(GLOBALS_CSS, 'utf8');
+  const strokes = HUE_SLOTS.map((s) => ({ slot: s, hex: extractCssVarHex(css, `--cat-${s}-stroke`) }));
+  const missing = strokes.filter((s) => !s.hex).map((s) => s.slot);
+  assert.deepEqual(missing, [], `[G-13] --cat-<slot>-stroke missing for: ${missing.join(', ')}`);
+
+  const pairs = [];
+  for (let i = 0; i < strokes.length; i++) {
+    for (let j = i + 1; j < strokes.length; j++) {
+      const d = hueDistanceOKLCH(strokes[i].hex, strokes[j].hex);
+      pairs.push({ a: strokes[i].slot, b: strokes[j].slot, d });
+    }
+  }
+  pairs.sort((x, y) => x.d - y.d);
+  console.log(`[G-13] pairwise OKLCH hue distances (sorted asc, first 3):`);
+  for (const p of pairs.slice(0, 3)) console.log(`   ${p.a} ↔ ${p.b}: ${p.d.toFixed(2)}°`);
+  console.log(`[G-13] consumer S-17: adjacent stage assignments must have distance ≥25°.`);
+  assert.ok(
+    pairs.every((p) => Number.isFinite(p.d)),
+    `[G-13 RED] hueDistanceOKLCH returned non-finite for a pair — check hex format in --cat-*-stroke tokens.`,
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  G-14 · S-18 · category hues stay on headline cards + axis stages ONLY
+//
+//  DENY-BY-DEFAULT allowlist (MASTER's inversion note): a shell component added
+//  next month is unguarded if we hardcode a FORBIDDEN scope list, so we allowlist
+//  the two places category hues are PERMITTED and forbid everywhere else. Adding
+//  a new consumer to the allowlist requires a new D-record.
+//
+//  Currently permitted (K-PALETTE-ROOT is mint-only; no consumer touches yet):
+//    - the offer axis (K-AXIS-DIAGRAM territory · worker `-bd`)
+//    - the four headline metric cards (K-DASH-HEADLINE territory · D324/D325)
+//  Both are FUTURE consumers; nothing in src today should reference --cat-* yet.
+// ═════════════════════════════════════════════════════════════════════════════
+
+// 🟥 THE EMPTY ARRAY IS DELIBERATE. K-PALETTE-ROOT is mint-only per §CẤM — this
+// block mints the tokens; NO consumer touches them yet. Two future blocks will
+// need entries here (both requiring a new D-record when they land):
+//   K-AXIS-DIAGRAM  → src/app/(dash)/affiliate-offers/[id]/_components/OfferSpine.tsx
+//                     (or wherever `-bd`'s axis renders the coloured stage nodes)
+//   K-DASH-HEADLINE → the four money headline card components (D324/D325 area)
+// Do NOT preemptively add commented-out entries hoping to "make life easier for
+// -bd" — a commented-out allowlist entry is a live loaded gun (someone uncomments
+// without reading D-record). Add per commit, per D-record, per surface.
+// Deny-by-default per MASTER's inversion note: a shell component added next month
+// is unguarded if we hardcode a FORBIDDEN list, so we allowlist PERMITTED paths.
+export const CAT_HUE_ALLOWED_PATHS = [];
+
+const G14_CAT_HUE_RE = /\bcat-(?:cyan|orange|violet|green|rose)-(?:stroke|fill|text)\b/;
+
+test('G-14 · S-18 · category hues used ONLY inside allowlisted consumer paths (deny-by-default)', () => {
+  const bad = [];
+  for (const f of TSX_FILES.filter((p) => p.endsWith('.tsx') || p.endsWith('.ts'))) {
+    const rel = relPath(f);
+    if (CAT_HUE_ALLOWED_PATHS.some((allowed) => rel === allowed || rel.startsWith(allowed + '/'))) continue;
+    const raw = readFileSync(f, 'utf8');
+    const stripped = stripComments(raw);
+    const lines = stripped.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      if (G14_CAT_HUE_RE.test(lines[i])) {
+        bad.push(`${relPath(f)}:${i + 1}`);
+      }
+    }
+  }
+  assert.deepEqual(
+    bad,
+    [],
+    `[G-14 RED] ${bad.length} category-hue usage outside allowlist. S-18: category hues stay on headline cards + axis stages ONLY. ` +
+      `To add a new consumer path, extend CAT_HUE_ALLOWED_PATHS at the top of this guard file with a D-record justification. First 10:\n  ${bad.slice(0, 10).join('\n  ')}`,
   );
 });
 

@@ -89,6 +89,27 @@ const config: Config = {
         'subtle':              m11('--border-subtle'),       // n-100 (thay border-dash-border-soft)
         'strong':              m11('--border-strong'),       // n-300
         'input':               m11('--border-input'),        // n-500
+        // Category chrome triples · K-PALETTE-ROOT (Wave 6 · D327 · S-15/S-18).
+        // 15 color entries → 20 literal utilities consumers use (bg-*-fill · border-*-stroke ·
+        // text-*-text · bg-*-stroke for focal chip). Consumer contract: literal
+        // Record<HueSlot,string> only — NEVER `bg-cat-${slot}-fill` template (Tailwind extractor
+        // sees only literals; template goes silently unemitted and §1f stays green while nothing
+        // renders). See src/app/globals.css `--cat-*-*` block for full commentary.
+        'cat-cyan-stroke':     m11('--cat-cyan-stroke'),
+        'cat-cyan-fill':       m11('--cat-cyan-fill'),
+        'cat-cyan-text':       m11('--cat-cyan-text'),
+        'cat-orange-stroke':   m11('--cat-orange-stroke'),
+        'cat-orange-fill':     m11('--cat-orange-fill'),
+        'cat-orange-text':     m11('--cat-orange-text'),
+        'cat-violet-stroke':   m11('--cat-violet-stroke'),
+        'cat-violet-fill':     m11('--cat-violet-fill'),
+        'cat-violet-text':     m11('--cat-violet-text'),
+        'cat-green-stroke':    m11('--cat-green-stroke'),
+        'cat-green-fill':      m11('--cat-green-fill'),
+        'cat-green-text':      m11('--cat-green-text'),
+        'cat-rose-stroke':     m11('--cat-rose-stroke'),
+        'cat-rose-fill':       m11('--cat-rose-fill'),
+        'cat-rose-text':       m11('--cat-rose-text'),
       },
       fontFamily: {
         // K5a-TOKEN-SWEEP · D316 clause 1 refinement (2026-08-30). Geist has vietnamese subset covering
