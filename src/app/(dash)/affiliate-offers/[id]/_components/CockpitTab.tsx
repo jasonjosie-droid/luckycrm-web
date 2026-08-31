@@ -1,12 +1,12 @@
 // IA/N1b-2 (2026-08-12) · Tab 1 · Cockpit
 // KT/K2b (2026-08-14) — đổi tên route sang /affiliate-offers (D64).
+// K-WT-BADGE-DROP (2026-08-31 · D329) — nhánh badge W** cũ gỡ khỏi
+// OfferCockpitView cùng prop `showBadgeWt`; route /campaigns/overview đã
+// xoá ở HF-TOMBSTONE-SWEEP 6e980cd (Wave 4).
 //
 // [HARD] Ràng buộc §4.5b:
-//   · Nhúng CÙNG <OfferCockpitView> mà /campaigns/overview dùng (KHÔNG chép).
-//   · showBadgeWt=FALSE ⇒ 0 badge W** trên UI (guard b canh — KHÔNG có literal
-//     `wt=` trong file này). Luật 20 + 25 (mã widget là meta-text kỹ thuật).
-//   · basePath="/affiliate-offers/<id>" ⇒ ref switcher URL đổi (`?p=` tan vào path
-//     segment, `?r=` giữ nguyên tên — §3 bảng deep-link).
+//   · Nhúng CÙNG <OfferCockpitView>.
+//   · basePath="/affiliate-offers/<id>" ⇒ ref switcher URL (`?r=` giữ nguyên tên — §3 bảng deep-link).
 //   · Empty-state theo COUNT CID gán, KHÔNG theo status (guard d — DEMO_NOTES
 //     ghi status ≠ RUNNING SAI, PLAN thắng luật 21). status là cột nhập tay ⇒
 //     offer có số thật vẫn bị giấu nếu ai quên đổi status.
@@ -81,7 +81,6 @@ export async function CockpitTab({
       refId={refId}
       workspaceIds={workspaceIds}
       searchParamsSource={searchParamsSource}
-      showBadgeWt={false}
       basePath={`/affiliate-offers/${offerId}`}
       totalRefHref={`/affiliate-offers/${offerId}?tab=cockpit`}
       buildRefHref={(r) => `/affiliate-offers/${offerId}?tab=cockpit&r=${r}`}

@@ -68,9 +68,16 @@ const helperSrc       = readFileSync(join(SRC, 'lib', 'analytics', 'campaign-met
 // module bởi IA/N1b-2 (12/08): shared bởi tab Cockpit của /affiliate-offers/[id] và
 // /campaigns/overview thông qua <OfferCockpitView>.
 const tabLoadersSrc   = readFileSync(join(SRC, 'lib', 'cockpit', 'tab-view-loaders.ts'), 'utf8');
-// UI invariants của cockpit (E · F · G · băng đỏ INV-1 · scope.moneyAxis · W18)
-// nằm trong OfferCockpitView.tsx (dời từ campaigns/overview/page.tsx cùng lượt).
+// UI invariants của cockpit (F · G · scope.moneyAxis · W18) nằm trong OfferCockpitView.tsx
+// (dời từ campaigns/overview/page.tsx cùng lượt).
 const cockpitViewSrc  = readFileSync(join(SRC, 'components', 'cockpit', 'OfferCockpitView.tsx'), 'utf8');
+// (e) băng đỏ INV-1 · SỐNG ở /affiliate-offers/page.tsx Summary strip (K-WT-BADGE-DROP
+// 2026-08-31): trước đây (e) đọc cockpitViewSrc và message ghi "page.tsx" — nhắm nhầm
+// file, target đã dời cùng dịp N1b-1 (D19) không ai đổi. K-WT-BADGE-DROP gỡ bản CHẾT
+// trong OfferCockpitView (L-02 second-copy) và re-point (e) tới bản SỐNG. Lối δ · MASTER
+// 31/08 · anchor object-agnostic để đứng qua rename prop `summary` (§NÂNG-LUẬT ứng viên
+// ở ship report: assertion message phải khai đúng file guard thật sự đọc).
+const affiliateOffersListSrc = readFileSync(join(SRC, 'app', '(dash)', 'affiliate-offers', 'page.tsx'), 'utf8');
 
 // ═════════════════════════════════════════════════════════════════════════
 // §(a) 4 CALL-SITE KHÔNG còn `_sum: { cost` trực tiếp trên campaignDailyMetric
@@ -192,30 +199,35 @@ for (const [name, path] of yellowDebtPaths) {
 // bẫy L4 "guard sai nguy hiểm hơn không guard". Nguồn đo được là `unresolvedCids`/
 // `unresolvedUsd` (prod 11/08: 6 CID · $13.87).
 // ═════════════════════════════════════════════════════════════════════════
-console.log('\n▪ (e) cockpit page.tsx: băng đỏ đọc inv1.unresolvedCids/Usd (đo được), CẤM đọc violated (rỗng theo cấu trúc)');
+console.log('\n▪ (e) affiliate-offers/page.tsx: Summary strip băng đỏ đọc unresolvedCids/Usd (đo được), CẤM đọc violated (rỗng theo cấu trúc)');
+
+// K-WT-BADGE-DROP (2026-08-31 · MASTER δ · D317(c)-family field-name coupling):
+// re-point (e) từ cockpitViewSrc (bản CHẾT, gỡ ở khối này theo L-02) sang
+// affiliateOffersListSrc (Summary strip SỐNG · D19 · N1b-1). Anchor object-agnostic
+// `\.\s*<field>\b` để đứng qua rename prop từ `inv1` → `summary` (live) mà vẫn
+// đòi dấu chấm giữa (ý gốc :198 · không nhầm với var đồng tên).
 
 // e1 · Có đọc unresolvedCids (positive — banner logic tồn tại).
-// Neo tới `inv1.unresolvedCids` — dấu chấm giữa để không nhầm với var đồng tên.
-const readUnresolvedCidsRe = /\binv1\s*\.\s*unresolvedCids\b/;
-assert(readUnresolvedCidsRe.test(cockpitViewSrc),
-  '(e) page.tsx CÓ đọc `inv1.unresolvedCids` (banner W09 dựa trên phép đo được)');
+const readUnresolvedCidsRe = /\.\s*unresolvedCids\b/;
+assert(readUnresolvedCidsRe.test(affiliateOffersListSrc),
+  '(e) affiliate-offers/page.tsx CÓ đọc `.unresolvedCids` (Summary strip băng đỏ dựa trên phép đo được · D19)');
 
 // e2 · Có đọc unresolvedUsd (positive — hiện thành số tiền).
-const readUnresolvedUsdRe = /\binv1\s*\.\s*unresolvedUsd\b/;
-assert(readUnresolvedUsdRe.test(cockpitViewSrc),
-  '(e) page.tsx CÓ đọc `inv1.unresolvedUsd` (băng đỏ nói THÀNH SỐ · DATA_CONTRACT §1)');
+const readUnresolvedUsdRe = /\.\s*unresolvedUsd\b/;
+assert(readUnresolvedUsdRe.test(affiliateOffersListSrc),
+  '(e) affiliate-offers/page.tsx CÓ đọc `.unresolvedUsd` (băng đỏ nói THÀNH SỐ · DATA_CONTRACT §1)');
 
-// e3 · KHÔNG đọc `inv1.violated` — dùng nó = banner chết vì phép đo cấu trúc
+// e3 · KHÔNG đọc `.violated` — dùng nó = banner chết vì phép đo cấu trúc
 // không-thể-khác-0 (F2). Neo tới `.violated` chứ không `violated` chung để
 // tránh nhầm với text `!violated` trong comment/prose.
-const readViolatedRe = /\binv1\s*\.\s*violated\b/;
-assert(!readViolatedRe.test(cockpitViewSrc),
-  '(e) page.tsx KHÔNG đọc `inv1.violated` (rỗng theo cấu trúc → banner chết)');
+const readViolatedRe = /\.\s*violated\b/;
+assert(!readViolatedRe.test(affiliateOffersListSrc),
+  '(e) affiliate-offers/page.tsx KHÔNG đọc `.violated` (rỗng theo cấu trúc → banner chết)');
 
-// e4 · KHÔNG đọc `inv1.violatingCids` — cùng lý do.
-const readViolatingCidsRe = /\binv1\s*\.\s*violatingCids\b/;
-assert(!readViolatingCidsRe.test(cockpitViewSrc),
-  '(e) page.tsx KHÔNG đọc `inv1.violatingCids` (rỗng theo cấu trúc → banner chết)');
+// e4 · KHÔNG đọc `.violatingCids` — cùng lý do.
+const readViolatingCidsRe = /\.\s*violatingCids\b/;
+assert(!readViolatingCidsRe.test(affiliateOffersListSrc),
+  '(e) affiliate-offers/page.tsx KHÔNG đọc `.violatingCids` (rỗng theo cấu trúc → banner chết)');
 
 // ═════════════════════════════════════════════════════════════════════════
 // §(f) COCKPIT page.tsx · Rẽ nhánh theo `scope.moneyAxis`, KHÔNG hard-code
@@ -269,10 +281,23 @@ assert(moneyAxisBranchRe.test(cockpitViewSrc),
 // ═════════════════════════════════════════════════════════════════════════
 console.log('\n▪ (g) cockpit page.tsx W18: argument fmtUsd PHẢI là ĐÚNG `header.<ident>` (không toán tử/||/??/hàm bọc)');
 
-// Extract block W18 — anchor: `wt="W18"` (legacy literal) hoặc `wt('W18')`
-// (helper call · IA/N1b-2 refactor: showBadgeWt gated). Đến `</Card>` đầu tiên.
-const w18Match = cockpitViewSrc.match(/wt\s*(?:=\s*['"]W18['"]|\(\s*['"]W18['"]\s*\))[\s\S]*?<\/Card>/);
-assert(!!w18Match, '(g) tìm được khối W18 trong OfferCockpitView.tsx (marker wt="W18" hoặc wt(\'W18\'))');
+// Extract block W18 — anchor: JSX comment marker `{/* W18 <sep> fmtUsd argument gate ... */}`.
+// K-WT-BADGE-DROP (2026-08-31 · D317(c) · D329): the previous anchor was the literal
+// `wt("W18")` / `wt('W18')` prop passed to Card, which coupled this test to the
+// showBadgeWt dev-badge machinery. That machinery got removed with the /campaigns/
+// overview legacy route; the anchor is now a stable JSX comment that renders nothing.
+// Separator between `W18` and `fmtUsd argument gate` is intentionally tolerant
+// (`[^*]*?`) so an editor slip on the middle dot does not break the assertion,
+// while still requiring BOTH tokens — a real removal turns this RED with a
+// message naming the anchor.
+const W18_ANCHOR_DESCRIPTION = "JSX comment `{/* W18 · fmtUsd argument gate */}` immediately above the W18 <Card> in OfferCockpitView.tsx";
+const w18Match = cockpitViewSrc.match(/\{\/\*[^*]*?\bW18\b[^*]*?fmtUsd argument gate[^*]*?\*\/\}[\s\S]*?<\/Card>/);
+assert(
+  !!w18Match,
+  `(g) tìm được khối W18 trong OfferCockpitView.tsx qua ${W18_ANCHOR_DESCRIPTION}. `
+  + 'ANCHOR MISSING ⇒ K-WT-BADGE-DROP marker đã bị xoá/rename hoặc <Card>...</Card> block cạnh nó biến mất. '
+  + 'Khôi phục marker theo shape `{/* W18 · fmtUsd argument gate */}` ngay trước Card.',
+);
 
 if (w18Match) {
   const w18 = w18Match[0];

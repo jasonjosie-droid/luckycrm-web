@@ -121,13 +121,21 @@ assert(
   !WT_PROP_RE.test(cockpitTabSrc),
   'CockpitTab.tsx KHÔNG có prop JSX `wt=...` trong CODE (0 badge W** trên tab · §4.5b + luật 20+25)',
 );
-// (sanity control) đảm bảo pattern kêu được — kiểm ngược trong OfferCockpitView.
+// (sanity control) — mutation-based, not source-based.
+// K-WT-BADGE-DROP (2026-08-31 · D329) gỡ mọi prop `wt=` khỏi OfferCockpitView cùng
+// nhánh showBadgeWt (route /campaigns/overview đã xoá ở 6e980cd Wave 4). Sanity
+// cũ đọc source OfferCockpitView và đòi có `wt=` để "chứng minh regex kêu được"
+// — sau K-WT-BADGE-DROP không còn `wt=` nào ⇒ sanity control cũ chuyển sang lỗi
+// dương giả. Đổi sang chứng minh regex bằng chuỗi mock — cùng ý (regex bites),
+// không còn phụ thuộc vào source có wt= hay không (D329 · lối tương tự
+// EXEMPTIONS.verify: chèn fixture thay vì grep tree).
+assert(
+  WT_PROP_RE.test('<Card wt={someExpr}>'),
+  '(sanity) regex WT_PROP_RE kêu được với chuỗi mock `<Card wt={someExpr}>` — chứng minh assertion trên không phải dương giả',
+);
+// Giữ đọc offerViewSrc cho (c) ref switcher assertions dưới.
 const offerViewSrcRaw = readFileSync(OFFER_VIEW, 'utf8');
 const offerViewSrc = stripComments(offerViewSrcRaw);
-assert(
-  WT_PROP_RE.test(offerViewSrc),
-  '(sanity) OfferCockpitView.tsx CÓ prop `wt=` (bên trong shared component, conditional theo showBadgeWt) — chứng minh regex kêu được',
-);
 
 // ─── (c) OfferCockpitView.tsx CHỨA ref switcher ────────────────────────────
 console.log('\n▪ (c) OfferCockpitView.tsx CHỨA ref switcher + link "Quay lại tổng ref"');

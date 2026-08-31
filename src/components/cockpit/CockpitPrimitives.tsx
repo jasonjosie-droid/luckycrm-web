@@ -58,30 +58,19 @@ export function Tag({
 
 // ─── Card ───────────────────────────────────────────────────────────────────
 //
-// [HARD] IA/N1b-2 · Badge `wt` render chỉ khi prop `wt` được truyền. Tab Cockpit
-// của /affiliate-offers/[id] KHÔNG truyền wt ⇒ 0 badge W** (§4.5b mục 3 · §0 luật 20+25
-// — badge là meta-text kỹ thuật cho dev, không dành cho UI người dùng cuối, và
-// mã widget là namespace riêng per-trang nên mang sang chỗ mới càng loạn nghĩa).
+// K-WT-BADGE-DROP (2026-08-31 · D329) — `wt` prop gỡ bỏ. Nhánh badge cũ chỉ
+// phục vụ /campaigns/overview đã xoá ở HF-TOMBSTONE-SWEEP 6e980cd (Wave 4);
+// mọi consumer hiện tại của Card KHÔNG truyền wt.
 
 export function Card({
   children,
-  wt,
   className = '',
 }: {
   children: ReactNode;
-  wt?: string;
   className?: string;
 }) {
   return (
     <div className={`relative bg-surface-panel border border-decorative rounded-xl ${className}`}>
-      {wt && (
-        <span
-          aria-hidden="true"
-          className="absolute -top-2 right-2 bg-badge-good text-on-solid text-[9px] font-mono px-1.5 py-px rounded z-10"
-        >
-          {wt}
-        </span>
-      )}
       {children}
     </div>
   );
@@ -110,17 +99,15 @@ export function CardHead({
 // ─── KpiTile ────────────────────────────────────────────────────────────────
 //
 // 5 tone (4 vai trò status/badge có nghĩa · 1 neutral cho tile "độ tươi dữ
-// liệu"). Badge `wt` cũng conditional như Card.
+// liệu"). K-WT-BADGE-DROP (2026-08-31 · D329) — `wt` prop gỡ bỏ cùng lý do Card.
 
 export function KpiTile({
-  wt,
   label,
   value,
   sub,
   splits,
   tone,
 }: {
-  wt?: string;
   label: ReactNode;
   value: ReactNode;
   sub?: ReactNode;
@@ -136,14 +123,6 @@ export function KpiTile({
   const subCls = tone === 'neutral' ? 'text-secondary' : 'text-on-solid/85';
   return (
     <div className={`relative rounded-xl p-4 min-h-[132px] flex flex-col ${bgFg}`}>
-      {wt && (
-        <span
-          aria-hidden="true"
-          className="absolute -top-2 right-2 bg-badge-good text-on-solid text-[9px] font-mono px-1.5 py-px rounded z-10"
-        >
-          {wt}
-        </span>
-      )}
       <div className={`text-[11px] uppercase tracking-wide mb-1.5 ${subCls}`}>{label}</div>
       <div className="text-[29px] font-semibold leading-tight tabular-nums">{value}</div>
       {sub && <div className={`text-[11.5px] mt-1 ${subCls}`}>{sub}</div>}

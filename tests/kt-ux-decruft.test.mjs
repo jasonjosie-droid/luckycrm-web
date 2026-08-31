@@ -13,6 +13,9 @@
 //   (e) ghi chú port — Port LuckyAds · Port từ LuckyAds · *Module
 //   (f) hướng dẫn tự sửa query string — "query string" · "Toggle mode qua URL" · "?tp_mode="
 //   (g) mã widget nội bộ — Hero (USD · Mode AGGREGATE · Mode DETAIL
+//   (g') mã widget hiển thị dạng `<span>W<n></span>` — bổ sung ở K-WT-BADGE-DROP
+//        (2026-08-31 · D329). Ca gốc collected: showBadgeWt dev-badge + legacy
+//        /campaigns/overview route bị xoá ở HF-TOMBSTONE-SWEEP 6e980cd (Wave 4).
 //   (h) trạng thái rỗng nói máy móc (X-07 con)
 //       — "rollup cron" · "Crawler chưa phát hiện" · "mixed source"
 //
@@ -21,16 +24,8 @@
 //   * String colour / radius / shadow / layout — routed to K-UI-BUGFIX.
 //   * D-record id trong COMMENT source — comment là nhà đúng của nó.
 //   * D-record id trong console.* / logger.* — nhật ký vận hành, không phải UI.
-//   * `wt={wt('W<n>')}` prop — machine identifier, không phải chữ hiển thị.
-//   * `<span>W<n></span>` visible widget-code label — §DEBT: PLAN 20260811 §4.5b Row 3
-//     says "BỎ khi nhúng vào tab, KHÔNG đụng /campaigns/overview" (route sắp redirect,
-//     đang là nguồn tái dùng của N1b). Three real instances in
-//     src/components/cockpit/OfferCockpitView.tsx :186 (W10) · :664 · :673 (W09) sit
-//     inside `showBadgeWt &&`; showBadgeWt=false on the affiliate route (hidden) and
-//     true on /campaigns/overview. Adding this pattern to G-05 today = whitelist
-//     three lines on birth-day for a file that will change under N1b — MASTER ruling
-//     α on 30/08 ca 4: drop the pattern, ship the badge cleanup with the /campaigns/
-//     overview redirect. Guard picks the family up then, no birth-day exemption.
+//     Cơ chế: `blankOperatorLogs` blank thân call trước khi scan. Miễn trừ này
+//     có mục trong `EXEMPTIONS` bên dưới với `verify()` chạy được (D329).
 //
 // Cưỡng chế cách đọc: chạy stripComments trước, rồi blank thêm console.*/logger.*
 // call body. Còn lại là chữ chạm người dùng. Match 1 pattern nào ⇒ FAIL.
@@ -43,6 +38,7 @@ import { readdirSync, statSync, readFileSync } from 'node:fs';
 import { join, dirname, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stripComments } from './_lib/strip-comments.mjs';
+import { assertExemptions } from './_lib/exemptions.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -64,6 +60,7 @@ export const FORBIDDEN_PATTERNS = [
   { id: 'X-11(f) query-string self-help',re: /query\s+string|Toggle\s+mode\s+qua\s+URL/,             hint: 'hướng dẫn tự gõ query string — dev-note, không thuộc UI (X-11 f)' },
   { id: 'X-11(g) Hero (USD',             re: /Hero\s*\(USD/,                                         hint: 'mã widget nội bộ Hero (USD…) không thuộc nhãn hiển thị (X-11 g)' },
   { id: 'X-11(g) Mode AGGREGATE/DETAIL', re: /Mode\s+(AGGREGATE|DETAIL)/,                            hint: 'nhãn chế độ nội bộ, không thuộc UI (X-11 g)' },
+  { id: 'X-11(g\') <span>W<n></span> widget-code label', re: />\s*W\d{1,2}[a-z\d-]*\s*</,             hint: 'mã widget nội bộ dạng <span>W<n></span> — thuộc dev debug, không phải UI người dùng (X-11 g · K-WT-BADGE-DROP D329)' },
   { id: 'X-07 rollup cron in JSX text',  re: /rollup\s+cron|Rollup\s+cron/,                          hint: 'trạng thái rỗng nói máy móc "rollup cron" — thay bằng NGƯỜI DÙNG LÀM GÌ TIẾP (X-07)' },
   { id: 'X-07 crawler in JSX text',      re: /Crawler\s+chưa\s+phát\s+hiện|crawler\s+chưa\s+phát\s+hiện/, hint: 'trạng thái rỗng nói máy móc "crawler" — thay bằng NGƯỜI DÙNG LÀM GÌ TIẾP (X-07)' },
   { id: 'X-07 mixed source in JSX text', re: /mixed\s+source|Mixed\s+source|MIXED\s+source/,         hint: '"mixed source" là từ vựng dev — dịch sang chữ người dùng hiểu (X-07)' },
@@ -129,8 +126,37 @@ for (const f of files) {
   }
 }
 
+// EXEMPTIONS · SOURCE: D329 · UI_LAW §6 NỢ-02 · shared runner in tests/_lib/exemptions.mjs.
+// Every miễn trừ this guard carries lives here with an executable `verify()` so a stale
+// deferral turns RED. See tests/_lib/exemptions.mjs for the principle.
+export const EXEMPTIONS = [
+  {
+    id: 'console-logger-bodies-not-user-surface',
+    condition:
+      'D-record ids and internal tokens inside console.*/logger.* call bodies are operator '
+      + 'context (server logs / dev output), not UI. blankOperatorLogs blanks those call bodies '
+      + 'before pattern scan so the guard does not flag them. verify() asserts the mechanism '
+      + 'is live by scanning a synthetic fixture that would fire (D999) if the blanker were '
+      + 'absent; a return of false means the mechanism is broken or missing.',
+    verify: () => {
+      const fixture = `function f() {\n  console.error('(D999) fake violation for exemption self-check');\n}`;
+      const scanned = blankOperatorLogs(stripComments(fixture));
+      // Must NOT contain the D-record token after blanking.
+      return !/\(D\d+\)/.test(scanned);
+    },
+  },
+];
+
+try {
+  assertExemptions(EXEMPTIONS, { label: 'kt-ux-decruft · G-05' });
+} catch (err) {
+  console.error(`\n${TAG} FAIL · EXEMPTIONS self-check (D329 · UI_LAW §6 NỢ-02):`);
+  console.error(`  ${err && err.message ? err.message : err}`);
+  process.exit(1);
+}
+
 if (hits.length === 0) {
-  console.log(`${TAG} PASS · scanned ${files.length} file · 0 vi phạm X-11/X-07 (${FORBIDDEN_PATTERNS.length} pattern gia phả kiểm)`);
+  console.log(`${TAG} PASS · scanned ${files.length} file · 0 vi phạm X-11/X-07 (${FORBIDDEN_PATTERNS.length} pattern gia phả kiểm · ${EXEMPTIONS.length} exemption tự kiểm xanh)`);
   process.exit(0);
 }
 

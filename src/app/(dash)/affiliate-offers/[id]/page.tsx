@@ -2,7 +2,7 @@
 // KT/K2b (2026-08-14) — route đổi tên sang /affiliate-offers (D64).
 //
 // Chuỗi tab (§4.5 hàng 1, thứ tự bắt buộc — guard (a) canh):
-//   1. cockpit   — nhúng OfferCockpitView (showBadgeWt=false, basePath=/affiliate-offers/<id>)
+//   1. cockpit   — nhúng OfferCockpitView (basePath=/affiliate-offers/<id>)
 //   2. profile   — gộp Research + form (D23)
 //   3. ads       — ref list + campaign table 12 cột + Export CSV + Assign ref
 //   4. commission— Offers rollup + CommissionEntryForm (V0 tách sẵn)

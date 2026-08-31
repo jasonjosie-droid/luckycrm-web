@@ -69,27 +69,27 @@
     },
     {
       "file": "src/components/cockpit/OfferCockpitView.tsx",
-      "line": 293,
+      "line": 279,
       "field": "netCostOfferUsd"
     },
     {
       "file": "src/components/cockpit/OfferCockpitView.tsx",
-      "line": 306,
+      "line": 291,
       "field": "netCostOfferUsd"
     },
     {
       "file": "src/components/cockpit/OfferCockpitView.tsx",
-      "line": 383,
+      "line": 365,
       "field": "netCostOfferUsd"
     },
     {
       "file": "src/components/cockpit/OfferCockpitView.tsx",
-      "line": 385,
+      "line": 367,
       "field": "netCostOfferUsd"
     },
     {
       "file": "src/components/cockpit/OfferCockpitView.tsx",
-      "line": 480,
+      "line": 462,
       "field": "netCostOfferUsd"
     }
   ]

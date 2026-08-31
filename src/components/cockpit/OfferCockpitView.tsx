@@ -1,15 +1,12 @@
 // IA/N1b-2 (2026-08-12) · OfferCockpitView — full cockpit render, ONE source
 // KT/K2b (2026-08-14) — đổi tên route con sang /affiliate-offers (D64).
-// dùng cho:
-//   · /campaigns/overview  (legacy · showBadgeWt=true · basePath=/campaigns/overview)
-//   · /affiliate-offers/[id]?tab=cockpit (mới · showBadgeWt=false · basePath=/affiliate-offers/<id>)
+// K-WT-BADGE-DROP (2026-08-31 · D329) — legacy /campaigns/overview route bị xoá
+// ở HF-TOMBSTONE-SWEEP 6e980cd (Wave 4). Prop `showBadgeWt` cùng nhánh badge
+// dev-only theo đó đã chết; toàn bộ họ badge W** gỡ khỏi UI.
+// Dùng cho: /affiliate-offers/[id]?tab=cockpit (basePath=/affiliate-offers/<id>).
 //
-// Trước tách: campaigns/overview/page.tsx (:607-1130) ~525 dòng render inline.
-// Sau tách: cùng render, hai chỗ gọi, không second-copy [[second-copy-always-drifts]].
-//
-// [HARD] 6 ràng buộc UI cockpit-D (project_cockpit_d_shipped) giữ nguyên vì UI
-// cùng file. Prop `showBadgeWt` chỉ bật/tắt <span wt="W**"> — badge, không
-// đổi số/logic. `basePath` chỉ đổi target của ref switcher.
+// [HARD] 6 ràng buộc UI cockpit-D (project_cockpit_d_shipped) giữ nguyên.
+// `basePath` chỉ đổi target của ref switcher.
 //
 // KHÔNG viết lại query/formula. Tất cả loader ở lib/cockpit/tab-view-loaders.
 
@@ -50,11 +47,8 @@ export type OfferCockpitViewProps = {
   refId: number | null;
   workspaceIds: number[];
   searchParamsSource: { get(k: string): string | null };
-  /** Bật badge W** góc phải Card (legacy /campaigns/overview). Tab cockpit ở
-   *  /affiliate-offers/[id] để FALSE — 0 badge trên UI (§4.5b mục 3 · luật 20+25). */
-  showBadgeWt: boolean;
-  /** Base path cho ref switcher — `/campaigns/overview` (giữ `?p=`) hoặc
-   *  `/affiliate-offers/<offerId>` (offerId tan vào path segment, `?r=` giữ). */
+  /** Base path cho ref switcher — `/affiliate-offers/<offerId>` (offerId tan
+   *  vào path segment, `?r=` giữ). */
   basePath: string;
   /** Cách build URL "tổng ref" (bỏ ref filter). campaigns dùng `?p=<id>`,
    *  affiliate-offers dùng basePath thuần. */
@@ -73,7 +67,6 @@ export async function OfferCockpitView({
   refId,
   workspaceIds,
   searchParamsSource,
-  showBadgeWt,
   basePath: _basePath,
   totalRefHref,
   buildRefHref,
@@ -141,9 +134,6 @@ export async function OfferCockpitView({
       ? 'Luỹ kế toàn thời — KHÔNG đổi theo khung thời gian'
       : 'Theo kỳ đã chọn';
 
-  // Helper: bật/tắt badge wt dựa trên prop.
-  const wt = (code: string): string | undefined => (showBadgeWt ? code : undefined);
-
   return (
     <div className="mx-auto max-w-[1560px] px-5 py-4 pb-16 text-primary">
       {/* Thanh trên: ref switcher + timeframe + explain */}
@@ -182,16 +172,13 @@ export async function OfferCockpitView({
           )}
           <TimeframeControl showCompare={false} />
           <ExplainButton topic="billing-canon" />
-          {showBadgeWt && (
-            <span className="font-mono text-[11px] bg-surface-sunken text-secondary px-1.5 py-0.5 rounded">W10</span>
-          )}
         </div>
       </div>
 
       {/* HÀNG 1: W02 (identity) + W07 (EPC gauge) */}
       <div className="grid gap-3 mb-3 lg:grid-cols-[1fr_400px]">
         {/* W02 · Identity */}
-        <Card className="p-4.5 pl-5 border-l-4 border-l-action-primary" wt={wt('W02')}>
+        <Card className="p-4.5 pl-5 border-l-4 border-l-action-primary">
           <h2 className="text-[30px] font-semibold text-primary flex items-center gap-2.5 flex-wrap leading-tight">
             {isRefView
               ? (header as import('@/lib/cockpit/types').CockpitRefRow).offerName
@@ -228,7 +215,7 @@ export async function OfferCockpitView({
         </Card>
 
         {/* W07 · EPC gauge vs 2 CPC */}
-        <Card wt={wt('W07')}>
+        <Card>
           <CardHead title="Biên trên mỗi click" sub="EPC vs 2 loại CPC" />
           <div className="p-3.5 flex gap-3.5 items-center">
             <svg viewBox="0 0 100 100" className="w-[88px] h-[88px] flex-shrink-0" aria-hidden="true">
@@ -287,7 +274,6 @@ export async function OfferCockpitView({
       {/* HÀNG 2: 5 KPI hero */}
       <div className="grid gap-3 mb-5 sm:grid-cols-2 xl:grid-cols-5">
         <KpiTile
-          wt={wt('W03')}
           tone="action"
           label={<span className="inline-flex items-center gap-1"><Icon name="attach_money" size={14} /> {MONEY_LABELS.totalAds.label} · chi tiêu CID</span>}
           value={fmtUsd(header.netCostOfferUsd)}
@@ -299,7 +285,6 @@ export async function OfferCockpitView({
           splits={[<span key="c">{fmtCount(cidCount)} CID</span>, <span key="cpc">CPC {header.cpcAdsUsd != null ? fmtUsd(header.cpcAdsUsd) : '—'}</span>]}
         />
         <KpiTile
-          wt={wt('W04')}
           tone="info"
           label={<span className="inline-flex items-center gap-1"><Icon name="credit_card" size={14} /> {MONEY_LABELS.totalPay.label} · đã settled</span>}
           value={fmtUsd(header.totalPayUsd)}
@@ -307,7 +292,6 @@ export async function OfferCockpitView({
           splits={[<span key="cpc">CPC {header.cpcPayUsd != null ? fmtUsd(header.cpcPayUsd) : '—'}</span>]}
         />
         <KpiTile
-          wt={wt('W05')}
           tone="good"
           label={<span className="inline-flex items-center gap-1"><Icon name="card_giftcard" size={14} /> {MONEY_LABELS.hoaHong.label} · gồm dự kiến</span>}
           value={totalCommAccrual != null ? fmtUsd(totalCommAccrual) : '—'}
@@ -322,7 +306,6 @@ export async function OfferCockpitView({
           ]}
         />
         <KpiTile
-          wt={wt('W06')}
           tone={pnlTone}
           label={<span className="inline-flex items-center gap-1"><Icon name="trending_down" size={14} /> Lãi ròng · dồn tích</span>}
           value={accrualPL != null ? fmtUsd(accrualPL) : '—'}
@@ -333,7 +316,6 @@ export async function OfferCockpitView({
           ]}
         />
         <KpiTile
-          wt={wt('W19')}
           tone="neutral"
           label={<span className="inline-flex items-center gap-1"><Icon name="sync" size={14} /> Kỳ dữ liệu mới nhất</span>}
           value={latestPeriodStr ?? '—'}
@@ -356,7 +338,7 @@ export async function OfferCockpitView({
       {/* HÀNG 3: W12-bridge + W16 */}
       <div className="grid gap-3 mb-3 lg:grid-cols-[1.55fr_1fr]">
         {/* W12-bridge · Cash ↔ Accrual */}
-        <Card wt={wt('W12-bridge')}>
+        <Card>
           <CardHead title="Cầu nối Cash ↔ Accrual" sub="hai hệ song song · N1/N2" />
           <div className="overflow-x-auto">
             <table className="lp-table w-full text-[12.5px]">
@@ -407,7 +389,7 @@ export async function OfferCockpitView({
         </Card>
 
         {/* W16 · Dòng hoa hồng theo kỳ */}
-        <Card wt={wt('W16')}>
+        <Card>
           <CardHead title="Dòng hoa hồng theo kỳ" sub="kỳ phát sinh → trạng thái" />
           <div className="max-h-[300px] overflow-y-auto">
             {commByPeriod.length === 0 ? (
@@ -437,7 +419,7 @@ export async function OfferCockpitView({
       </div>
 
       {/* HÀNG 4: W13 · Bảng ref */}
-      <Card className="mb-3" wt={wt('W13')}>
+      <Card className="mb-3">
         <CardHead
           title={<>Bảng link ref · bấm dòng để mở ref riêng</>}
           sub={isRefView ? '(đang xem 1 ref)' : `${refs?.length ?? 0} ref`}
@@ -502,7 +484,7 @@ export async function OfferCockpitView({
       {/* HÀNG 5: W22 (campaigns) + W14 (CID sức khoẻ + cards) + W15 (Team) + W18 (Fees) */}
       <div className="grid gap-3 mb-3 lg:grid-cols-4">
         {/* W22 · Campaign (KHÔNG comm — Jason chốt 11/08) */}
-        <Card wt={wt('W22')}>
+        <Card>
           <CardHead
             title="Campaign"
             sub={`${campaigns.length} · latest-per-campaign`}
@@ -547,7 +529,7 @@ export async function OfferCockpitView({
         </Card>
 
         {/* W14 · Sức khoẻ CID + thẻ */}
-        <Card wt={wt('W14')}>
+        <Card>
           <CardHead title="Sức khoẻ CID + Thẻ" sub={`${cids.length} CID`} />
           <div className="max-h-[300px] overflow-y-auto">
             {cids.length === 0 ? (
@@ -585,7 +567,7 @@ export async function OfferCockpitView({
         </Card>
 
         {/* W15 · Team (LEADER+) */}
-        <Card wt={wt('W15')}>
+        <Card>
           <CardHead
             title="Team trong dự án"
             right={canSeeTeam ? <Tag tone="info">LEADER+</Tag> : <Tag>ẩn</Tag>}
@@ -622,8 +604,8 @@ export async function OfferCockpitView({
           )}
         </Card>
 
-        {/* W18 · Tax + Fees + Adjustment (số thật từ payload, KHÔNG biểu thức tự chế) */}
-        <Card wt={wt('W18')}>
+        {/* W18 · fmtUsd argument gate — Tax + Fees + Adjustment (số thật từ payload, KHÔNG biểu thức tự chế) */}
+        <Card>
           <CardHead title="Tax · Fee · Adjustment" sub="cấu phần chi phí phụ" />
           <div className="p-3.5">
             <div className="flex justify-between border-b border-dashed border-subtle py-1.5 text-[12.5px]">
@@ -645,37 +627,6 @@ export async function OfferCockpitView({
         </Card>
       </div>
 
-      {/* ĐÁY: W09-tương-đương băng cảnh báo đỏ CHỈ hiển thị ở /campaigns/overview
-          (showBadgeWt=true). Trong tab Cockpit /affiliate-offers/[id], băng này đã lên
-          Summary strip của list `/affiliate-offers` (D19 · N1b-1 · KT/K2b đổi tên).
-          §4.5b: "BỎ đúng 2: W01 + W09". */}
-      {showBadgeWt && (
-        <div className="rounded-lg border p-3.5 flex gap-2.5 items-center flex-wrap text-[12.5px]">
-          {inv1.unresolvedCids.length > 0 ? (
-            <>
-              <span aria-hidden="true" className="text-data-neg font-bold"><Icon name="warning" size={14} /></span>
-              <b className="text-primary">
-                INV-1 · {inv1.unresolvedCids.length} CID chưa gán ref trong workspace này · {fmtUsd(inv1.unresolvedUsd)} chưa vào dự án nào
-              </b>
-              <span className="text-secondary">
-                (backfill để affiliateOfferId NULL — xem scripts/reports/inv1-violations-*.csv · SYSTEM viewMode=&apos;all&apos; sẽ thấy tổng toàn hệ khác số này)
-              </span>
-              <span aria-hidden="true" className="font-mono text-[11px] bg-surface-sunken text-secondary px-1.5 py-0.5 rounded ml-auto">
-                W09
-              </span>
-            </>
-          ) : (
-            <>
-              <span aria-hidden="true" className="text-data-pos"><Icon name="check" size={14} /></span>
-              <b className="text-primary">Không có CID chưa gán ref trong workspace này</b>
-              <span className="text-secondary">(<code>unresolvedCids</code> rỗng · tổng theo ref = tổng workspace này)</span>
-              <span aria-hidden="true" className="font-mono text-[11px] bg-surface-sunken text-secondary px-1.5 py-0.5 rounded ml-auto">
-                W09
-              </span>
-            </>
-          )}
-        </div>
-      )}
     </div>
   );
 }
