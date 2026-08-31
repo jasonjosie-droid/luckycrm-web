@@ -201,7 +201,7 @@ function PayrollTable({
       getRowKey={(p) => p.id}
       emptyState={
         <p className="text-center text-secondary">
-          Chưa tính lương cho kỳ này.{isManager && ` Bấm "Compute payroll ${period}" ở trên.`}
+          Chưa tính lương cho kỳ này.{isManager && ' Bấm "Compute payroll" ở trên.'}
         </p>
       }
     />
