@@ -1,0 +1,139 @@
+#!/usr/bin/env node
+// kt-ds-ratchet-pair · K-DS-GUARD · 0.d ratchet content-pairing fix (MASTER B+ addendum).
+//
+// Purpose: Ⓜ RED→GREEN for the multiset-consume behaviour of writeBaseline pairing.
+//   · Correction 2 (MASTER): the pool must be a MULTISET (Map<content, count>) built
+//     from REMOVED entries only, and each paired new entry CONSUMES one count.
+//     Consequence: N identical-content new entries can only pair against N removed
+//     entries — the (N+1)th is UNPAIRED and refused unless KT_DS_BASELINE_ALLOW_NEW=1.
+//   · Correction 2 (also): an entry whose resolved content is empty/null is treated as
+//     UNPAIRED, not silently skipped — otherwise a `getContent: () => ''` caller could
+//     smuggle in unbounded new entries.
+//   · Existing behaviours preserved: bootstrap (prev.size === 0) allows any new entries;
+//     exact-key pair (same file:line) needs no content match.
+//
+// This test writes a temporary baseline file under tests/__baselines__/ with a unique
+// prefix so no other test can be affected, and cleans it up in both success and failure
+// paths. Runs in default `npm test` mode.
+
+import { writeBaseline, loadBaselineWithContent } from './_lib/ratchet.mjs';
+import { existsSync, unlinkSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+
+const TAG = '[kt-ds-ratchet-pair · 0.d]';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = resolve(HERE, '..');
+const TMP_DIR = resolve(REPO_ROOT, 'tests', '__baselines__');
+if (!existsSync(TMP_DIR)) mkdirSync(TMP_DIR, { recursive: true });
+const TMP = resolve(TMP_DIR, '_kt-ds-ratchet-pair-tmp.txt');
+
+function cleanup() {
+  if (existsSync(TMP)) unlinkSync(TMP);
+}
+function fail(msg) {
+  cleanup();
+  console.error(`${TAG} FAIL · ${msg}`);
+  process.exit(1);
+}
+
+// Fixed content per key so the pool works entirely by content.
+const CONTENT = {
+  'fake.css:10': ':root { --a: red; }',
+  'fake.css:20': ':root { --a: red; }', // identical content to line 10
+  'fake.css:30': '.only-me { color: blue; }',
+};
+const getContent = (e) => CONTENT[e] || '';
+const opts = { rootDir: REPO_ROOT, getContent };
+
+cleanup();
+
+// -------------------------------------------------------------------------------------
+// Case 1 · bootstrap (prev empty) — any new entries allowed unconditionally.
+// -------------------------------------------------------------------------------------
+try {
+  writeBaseline(TMP, new Set(['fake.css:10']), 'kt-ds-ratchet-pair · 0.d bootstrap', opts);
+} catch (err) {
+  fail(`bootstrap should accept any new entries, threw: ${err.message}`);
+}
+{
+  const b = loadBaselineWithContent(TMP);
+  if (!b.has('fake.css:10') || b.get('fake.css:10') !== CONTENT['fake.css:10']) {
+    fail('bootstrap did not persist the entry with its content');
+  }
+}
+
+// -------------------------------------------------------------------------------------
+// Case 2 · pure line shift (removed :10, added :20 with identical content) — ACCEPTED.
+// -------------------------------------------------------------------------------------
+try {
+  writeBaseline(TMP, new Set(['fake.css:20']), 'kt-ds-ratchet-pair · 0.d shift', opts);
+} catch (err) {
+  fail(`pure line shift should pair (1 removed identical content ↔ 1 new), threw: ${err.message}`);
+}
+
+// -------------------------------------------------------------------------------------
+// Case 3 · TWO new identical-content entries where prev had ONE removed identical entry
+//          — MUST REFUSE (this is the exact G-25b hole 0.d closes).
+// -------------------------------------------------------------------------------------
+// Reset baseline to a single entry so the multiset pool has count=1 for the content.
+cleanup();
+writeBaseline(TMP, new Set(['fake.css:10']), 'kt-ds-ratchet-pair · 0.d reset', opts);
+let refusedRed3 = false;
+try {
+  // Remove :10, add TWO new entries with the same content. Old pool: 1 removed
+  // identical entry. New identical-content entries needing pair: 2. The 2nd must fail.
+  writeBaseline(TMP, new Set(['fake.css:20', 'fake.css:30 · dup:root']), 'kt-ds-ratchet-pair · 0.d red3', {
+    rootDir: REPO_ROOT,
+    getContent: (e) => {
+      if (e === 'fake.css:20') return ':root { --a: red; }';
+      if (e === 'fake.css:30 · dup:root') return ':root { --a: red; }';
+      return '';
+    },
+  });
+} catch (err) {
+  if (/unpaired new entry/.test(err.message)) refusedRed3 = true;
+  else fail(`Case 3 threw unexpected message: ${err.message}`);
+}
+if (!refusedRed3) fail('Case 3 (two identical-content new entries vs one removed) should have been REFUSED but was accepted');
+
+// -------------------------------------------------------------------------------------
+// Case 4 · same as 3 but with KT_DS_BASELINE_ALLOW_NEW=1 — ACCEPTED (escape hatch).
+// -------------------------------------------------------------------------------------
+process.env.KT_DS_BASELINE_ALLOW_NEW = '1';
+try {
+  writeBaseline(TMP, new Set(['fake.css:20', 'fake.css:40']), 'kt-ds-ratchet-pair · 0.d allow-new', {
+    rootDir: REPO_ROOT,
+    getContent: (e) => {
+      if (e === 'fake.css:20') return ':root { --a: red; }';
+      if (e === 'fake.css:40') return ':root { --a: red; }';
+      return '';
+    },
+  });
+} catch (err) {
+  delete process.env.KT_DS_BASELINE_ALLOW_NEW;
+  fail(`Case 4 with ALLOW_NEW=1 should accept, threw: ${err.message}`);
+}
+delete process.env.KT_DS_BASELINE_ALLOW_NEW;
+
+// -------------------------------------------------------------------------------------
+// Case 5 · empty-content new entry — must REFUSE (the smuggle-in via getContent:()=>'').
+// -------------------------------------------------------------------------------------
+cleanup();
+writeBaseline(TMP, new Set(['fake.css:10']), 'kt-ds-ratchet-pair · 0.d reset2', opts);
+let refusedRed5 = false;
+try {
+  writeBaseline(TMP, new Set(['fake.css:10', 'new-empty:1']), 'kt-ds-ratchet-pair · 0.d red5', {
+    rootDir: REPO_ROOT,
+    getContent: (e) => (e === 'fake.css:10' ? CONTENT['fake.css:10'] : ''),
+  });
+} catch (err) {
+  if (/empty content/.test(err.message)) refusedRed5 = true;
+  else fail(`Case 5 threw unexpected message: ${err.message}`);
+}
+if (!refusedRed5) fail('Case 5 (empty-content new entry) should have been REFUSED but was accepted');
+
+cleanup();
+console.log(`${TAG} PASS · 5 cases: bootstrap OK · line-shift OK · multiset REFUSE · ALLOW_NEW override OK · empty-content REFUSE`);
+process.exit(0);

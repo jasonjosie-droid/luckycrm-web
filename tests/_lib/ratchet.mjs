@@ -106,22 +106,38 @@ export function writeBaseline(path, hits, comment, opts) {
   const prev = loadBaselineWithContent(path);
   const isBootstrap = prev.size === 0;
   if (!isBootstrap) {
-    // Pool of previously-baselined contents per file (only entries with known content).
-    const prevContentByFile = new Map();
+    // K-DS-GUARD LÔ 0 · 0.d correction (MASTER B+ addendum):
+    // The pool must be a MULTISET (Map<content, count>) built from REMOVED entries only
+    // (prev entries not present in current hits). Each paired new entry CONSUMES one
+    // count. This closes the "N identical-content new entries pair against ONE removed"
+    // hole — exactly the shape G-25b (dup-selector) exists to catch.
+    // Correction also: an entry whose resolved content is empty/null is treated as
+    // UNPAIRED (refuse unless KT_DS_BASELINE_ALLOW_NEW=1), not silently skipped.
+    const prevRemovedByFile = new Map(); // rel -> Map<content, count>
     for (const [entry, content] of prev.entries()) {
       if (content == null) continue;
+      if (hits.has(entry)) continue; // still present in current hits — NOT removed
       const [rel] = entry.split(':');
-      if (!prevContentByFile.has(rel)) prevContentByFile.set(rel, new Set());
-      prevContentByFile.get(rel).add(content);
+      if (!prevRemovedByFile.has(rel)) prevRemovedByFile.set(rel, new Map());
+      const pool = prevRemovedByFile.get(rel);
+      pool.set(content, (pool.get(content) || 0) + 1);
     }
     const unpaired = [];
     for (const e of sorted) {
-      if (prev.has(e)) continue; // exact same file:line = drift-zero pair
+      if (prev.has(e)) continue; // exact same key = drift-zero pair, no pool consumption
       const content = currentContentByEntry.get(e);
-      if (!content) continue;
+      if (!content) {
+        unpaired.push(`${e} · <empty content, cannot pair>`);
+        continue;
+      }
       const [rel] = e.split(':');
-      const pool = prevContentByFile.get(rel);
-      if (!pool || !pool.has(content)) unpaired.push(`${e} · ${content.slice(0, 100)}`);
+      const pool = prevRemovedByFile.get(rel);
+      const remaining = pool ? (pool.get(content) || 0) : 0;
+      if (remaining <= 0) {
+        unpaired.push(`${e} · ${content.slice(0, 100)}`);
+        continue;
+      }
+      pool.set(content, remaining - 1); // CONSUME one count
     }
     if (unpaired.length > 0 && process.env.KT_DS_BASELINE_ALLOW_NEW !== '1') {
       throw new Error(
