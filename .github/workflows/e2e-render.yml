@@ -1,0 +1,126 @@
+# .github/workflows/e2e-render.yml
+# K-DS-GUARD · M5 render-guard CI · LÔ 0 · 0.e (D341 · Q86 = β · Jason ruled 02/09).
+#
+# SOURCE: K-DS_EXECUTOR §DS-3 · MASTER B+ addendum (D341 workflow scope).
+# This is the ONLY sanctioned path to bootstrap and re-run the six-viewport render
+# assertions (G-R1..G-R5) — the local dev host has no Postgres, so M5 was blocked at
+# 02/09 (Q86); D341 β = "Run render guards on CI with a Postgres service" resolves that.
+#
+# Rails preserved:
+#   · deploy.yml `paths` does NOT list this file — deploy is unaffected
+#   · test.yml (pure-fn matrix) is unaffected — anchor's default mode still exits 0
+#   · destructive `prisma db push --force-reset` is routed through
+#     `node tests/_lib/test-db-reset.mjs`, which enforces the DATABASE_URL_TEST safety
+#     rail (unset / equals DATABASE_URL / name lacks `_test` ⇒ REFUSE exit 2)
+#   · baselines under tests/__baselines__/kt-ds-render-*.txt NEVER come from a
+#     developer machine (D341 GUARD) — the `bootstrap` variant of this job uploads
+#     an artifact for the human to download and commit
+
+name: E2E Render Guards (K-DS M5)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/e2e/**'
+      - 'tests/_lib/**'
+      - 'tests/kt-ds-render-viewports.test.mjs'
+      - 'playwright.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/e2e-render.yml'
+  workflow_dispatch:
+    inputs:
+      bootstrap:
+        description: 'Bootstrap render baselines (upload tests/__baselines__/kt-ds-render-*.txt as artifact for a human to commit)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: e2e-render
+  cancel-in-progress: true
+
+jobs:
+  e2e-render:
+    name: chromium-desktop · 6 viewports
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: luckycrm
+          POSTGRES_PASSWORD: luckycrm
+          POSTGRES_DB: luckycrm_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U luckycrm -d luckycrm_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      # DATABASE_URL_TEST is the ONLY URL any test-db-facing helper accepts. Its db
+      # name ends `_test`, differs from any prod/dev URL — the rail refuses otherwise.
+      DATABASE_URL_TEST: postgresql://luckycrm:luckycrm@localhost:5432/luckycrm_test
+      # These mirror playwright.config.ts webServer.env for parity with local runs.
+      JWT_SECRET: test-jwt-secret-32-chars-minimum-ok
+      AUTH_SECRET: test-auth-secret-32-chars-minimum-ok
+      EXTENSION_DEVICE_TOKEN: test-device-token
+      SEED_ADMIN_EMAIL: e2e-owner@luckycrm.local
+      SEED_ADMIN_PASSWORD: e2e-lucky-123
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Install Playwright browsers (chromium)
+        run: npx playwright install --with-deps chromium
+
+      - name: Build (Next.js)
+        run: npm run build
+
+      - name: Reset test database (via rail)
+        # test-db-reset.mjs enforces DATABASE_URL_TEST invariants then spawns
+        # `npm run reset` with DATABASE_URL bound to the test URL.
+        run: node tests/_lib/test-db-reset.mjs
+
+      - name: Render guards (ratchet mode — default)
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.bootstrap }}
+        run: KT_DS_RENDER=1 node tests/kt-ds-render-viewports.test.mjs
+
+      - name: Render guards (bootstrap mode — write baselines)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.bootstrap }}
+        run: KT_DS_RENDER=1 UPDATE_KT_DS_BASELINES=1 node tests/kt-ds-render-viewports.test.mjs
+
+      - name: Upload render baselines artifact (bootstrap only)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.bootstrap }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: kt-ds-render-baselines
+          path: tests/__baselines__/kt-ds-render-*.txt
+          if-no-files-found: warn
+
+      - name: Upload playwright-report on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
