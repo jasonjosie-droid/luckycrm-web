@@ -5,16 +5,31 @@
 //        · K-DS_EXECUTOR "Phán ca 9 · LÔ 0-S" (guard order: G-20 · G-22 · G-22b · ...)
 //
 // LUẬT (G-20): a .tsx/.ts file MUST NOT read a Tier-1 COLOR token via `var(--...)`.
-// Colour must come from Tier-2 semantic aliases (--action, --fg, --bg, --border,
-// --text-*, --status-*, --badge-*, --surface-raised, --chrome-*, --drawer-*, ...
-// or the L3 component-facing tokens). Non-color L1 axes (--sp-*, --type-*,
-// --radius-*, --motion-*, --ease-*, --z-*, --bp-*, --font-*, --lh-*, --ls-*,
-// --ctl-*, --sel-*, --shadow-panel, --weight-*) are LEGIT for components.
+// This guard is ONE HALF of BD-02/BD-03 enforcement — it catches L1 colour reads
+// only. Per K-DS_PLAN §2.1 BD-03: components take colour from an L3 component
+// class (`.lp-*` + `data-palette=…`), NEVER from `var(--L1)` — and NOT from
+// `var(--L2)` either. An L2 alias like `--action` or `--surface-raised` is NOT
+// a valid fix for a G-20 hit; migrating an L1 read to an L2 read still violates
+// BD-03. The proper fix is to drop `style={{ … var(--…) … }}` and use the L3
+// class (which internally reads L2 · which internally reads L1 · single chain).
+// Non-color L1 axes (--sp-* · --type-* · --radius-* · --motion-* · --ease-* ·
+// --z-* · --bp-* · --font-* · --lh-* · --ls-* · --ctl-* · --sel-* · --shadow-panel
+// · --weight-*) ARE LEGIT for components — those are the structural axes that
+// components rightly compose via inline style or Tailwind arbitrary values.
 //
-// Rationale (K-DS_PLAN R1 · G1): if components pin themselves to L1 raw palette
-// (e.g. --accent-700), swapping the theme (edit L1) will NOT flow because
-// consumers are bypassing the L2 semantic layer. G-20 pushes every colour
-// consumer through L2, so `G1 đổi THEME → sửa L1 → 0 file component` holds.
+// Coverage note: L2-read violations (--action · --fg · --bg · --border ·
+// --status-* · --badge-* · --surface-raised · --text-primary · --chrome-* ·
+// --drawer-* · legacy business tokens · --n-*) are a SEPARATE guard scope —
+// a second-tier G-20 (or G-20b) whose bootstrap baseline is the BD-03 red map.
+// That guard is STOP+notify-pending on MASTER's ruling; the four-family
+// var(--…) count is being computed for correction 2 · report #2.
+//
+// Rationale (K-DS_PLAN R1 · G1 · G2): if components pin themselves to L1 raw
+// palette (e.g. --accent-700), swapping the theme (edit L1) will NOT flow
+// because consumers bypass the whole cascade. G-20 catches the L1 half; BD-03
+// (via the pending L2/legacy-business guard) catches the L2 half. Together
+// they enforce `G1 đổi THEME → sửa L1 → 0 file component` AND `G2 đổi KIỂU
+// NÚT → sửa L3 → 0 file consumer`.
 //
 // L1 color token families (enumerated from globals.css section headers · L1 §1.1,
 // §1.2, §1.3, §1.4, §1.14, §1.15, §1.16 · plus the Neutral gray palette declared
@@ -131,10 +146,13 @@ if (newHits.length > 0) {
   for (const h of newHits.slice(0, 40)) console.error(`  · ${h}`);
   if (newHits.length > 40) console.error(`  … and ${newHits.length - 40} more`);
   console.error(`
-${TAG} BD-02: components MUST read colour via L2 semantic aliases, never L1 raw palette.
-Fix: replace 'var(--accent-N)' / 'var(--good-N)' / 'var(--c-*)' / etc. with the
-matching L2 alias (--action · --status-good-fg · --fg · --bg · --border · --text-primary ·
---surface-raised · ...). Non-color L1 axes (--sp-* · --type-* · --radius-* · ...) are LEGIT.
+${TAG} BD-02/BD-03: a component takes colour from an L3 class (\`.lp-*\` + \`data-palette=…\`),
+NEVER from var(--L1) — AND NOT from var(--L2) either; an L2 alias is not a fix.
+Drop the \`style={{ …color: 'var(--accent-N)'… }}\` (or similar inline var read)
+and let the L3 component class carry the colour semantic. The L2 layer exists
+to insulate L3 from L1 rotation — consumers stay on L3.
+Non-color L1 axes (--sp-* · --type-* · --radius-* · --motion-* · --z-* · --bp-* ·
+--font-* · --lh-* · --ls-* · --ctl-* · --sel-* · --shadow-panel · --weight-*) ARE LEGIT.
 `);
   process.exit(1);
 }
