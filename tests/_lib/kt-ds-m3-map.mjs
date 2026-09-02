@@ -107,6 +107,20 @@ export const CONTENT_CAT_GATE = Object.freeze({
   '2e-dup-selector': { ext: Object.freeze(new Set(['.css'])), rx: null },
 });
 
+// Per-cat post-processor applied to the value component of the key BEFORE the
+// final normVal() strips whitespace + lowercases. Only registered when survey
+// and guard formats diverge enough that raw text won't pair — the normalizer
+// trims the divergent bits so a semantic identity survives.
+//
+// 2e-dup-selector: survey rollup format ":root ×4 lines 36,156,288,469"
+//                  vs guard source line   ":root {" → both trim to ":root".
+//                  MASTER phán ca 9 · 03/09 report-#1 correction 3.
+export const CONTENT_CAT_VALUE_NORM = Object.freeze({
+  '2e-dup-selector': (text) => String(text)
+    .replace(/\s*×\d+\s+lines\s+[\d,\s]*$/i, '') // strip survey rollup suffix
+    .replace(/\s*\{[\s\S]*$/, ''),               // strip everything from opening brace onward
+});
+
 // ── Helpers ─────────────────────────────────────────────────────────────────
 export function normVal(v) { return String(v || '').replace(/\s+/g, '').toLowerCase(); }
 export function extOf(fileRel) { const m = /\.\w+$/.exec(fileRel); return m ? m[0].toLowerCase() : ''; }
@@ -170,10 +184,15 @@ export function keyForCat(cat, fileRel, line, currentValue, repoRoot) {
     text = readSourceLine(f, line, repoRoot);
     if (!text) return null;
   }
+  let extracted;
   if (gate && gate.rx) {
     const m = text.match(gate.rx);
     if (!m) return null;
-    return `${cat}::${f}::${normVal(m[0])}`;
+    extracted = m[0];
+  } else {
+    extracted = text;
   }
-  return `${cat}::${f}::${normVal(text)}`;
+  const postNorm = CONTENT_CAT_VALUE_NORM[cat];
+  if (postNorm) extracted = postNorm(extracted);
+  return `${cat}::${f}::${normVal(extracted)}`;
 }

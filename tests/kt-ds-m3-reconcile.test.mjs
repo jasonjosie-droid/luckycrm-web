@@ -95,9 +95,25 @@ function main() {
   }
 
   // ── Report per guard ────────────────────────────────────────────────────
+  //
+  // MULTISET semantics (phán ca 9 · 03/09 report-#1 correction 3):
+  //   both sides count each key by OCCURRENCE, not just membership. A guard
+  //   that misses 1 of 3 identical `!important` lines in one file must show
+  //   Δ 1 · not Δ 0 · so the missing occurrence lands as a real signal even
+  //   when the key text collapses. Same lesson as the 0.d ratchet multiset
+  //   consume that closed the "N identical-content new entries pair against
+  //   ONE removed" hole.
+  //
+  // Survey side dedup: multiple pass rows (pass-1 marker + pass-2 fuller value)
+  // at the SAME (file, line) are ONE occurrence — otherwise pass doubling
+  // would double every count. Dedup by the (cat, file, line, key) quad.
+  //
+  // Guard side: each baseline entry is already unique by (file:line) — one
+  // count per baseline entry, keyed by the cat's extracted+normalized value.
   const rows = [];
   let overallExtra = 0;
   let overallMissing = 0;
+  const g25bMissingReport = []; // for the "khảo sát sót" ĐỀ XUẤT list
   for (const [slug, cats] of Object.entries(GUARD_TO_SURVEY_CATS)) {
     const baselineFile = resolve(BASELINE_DIR, `kt-ds-${slug}.txt`);
     const guardHits = existsSync(baselineFile) ? loadBaseline(baselineFile) : new Set();
@@ -105,15 +121,48 @@ function main() {
       rows.push({ slug, guardRed: guardHits.size, survey: null, missing: null, extra: null, note: 'no direct survey cat (K-DS-only structural guard)' });
       continue;
     }
-    const surveyKeys = new Set();
+    // Per-side dedup + multiset counting.
+    //
+    // Class-cat keying already drops the line (`${cat}::${file}::${norm(value)}`),
+    // so multiple survey rows at DIFFERENT lines carrying the SAME extracted
+    // value in the same file are the pass-A + pass-B artefact of ONE real
+    // finding (BLIND_ZONES §3 · scan/merge.mjs 5C parked). For class-cats we
+    // therefore dedup by (cat, file, key) — pass rows collapse to one
+    // occurrence; the multiset degenerates to a set. Guard baseline entries
+    // are unique-by-file:line by ratchet design; same-file-same-value at two
+    // different lines is not present in any current class-cat baseline (would
+    // be flagged as a scanner defect if observed).
+    //
+    // Content-cat keying preserves per-line multiplicity because the SAME
+    // key can legitimately recur on many lines in one file (e.g. `!important`
+    // on 9 different declarations in globals.css). Dedup here is by
+    // (cat, file, line, key) — pass rows at the LITERAL same file:line
+    // collapse; 9 separate lines with `!important` count 9. This is the
+    // shape MASTER's correction 3 requires: a guard that misses 1 of 3
+    // identical lines shows Δ 1, not Δ 0.
+    const isClass = cats.some((c) => CLASS_CAT.has(c));
+    const dedupKey = isClass
+      ? (c, r, k) => `${c}::${r.file.replace(/\\/g,'/')}::${k}`
+      : (c, r, k) => `${c}::${r.file.replace(/\\/g,'/')}::${r.line}::${k}`;
+    const surveyCounts = new Map();
+    const surveyKeyToOrigins = new Map();
+    const seenSurveyTriple = new Set();
     for (const c of cats) {
       const surveyRows = surveyByCat.get(c) || [];
       for (const r of surveyRows) {
         const k = keyForCat(c, r.file, r.line, r.current, REPO_ROOT);
-        if (k) surveyKeys.add(k);
+        if (!k) continue;
+        const dk = dedupKey(c, r, k);
+        if (seenSurveyTriple.has(dk)) continue;
+        seenSurveyTriple.add(dk);
+        surveyCounts.set(k, (surveyCounts.get(k) || 0) + 1);
+        if (!surveyKeyToOrigins.has(k)) surveyKeyToOrigins.set(k, []);
+        surveyKeyToOrigins.get(k).push({ file: r.file, line: r.line, current: r.current });
       }
     }
-    const guardKeys = new Set();
+    const guardCounts = new Map();
+    const guardKeyToOrigins = new Map();
+    const seenGuardTriple = new Set();
     for (const hit of guardHits) {
       const idx = hit.lastIndexOf(':');
       if (idx < 0) continue;
@@ -122,25 +171,50 @@ function main() {
       if (!Number.isFinite(line)) continue;
       for (const c of cats) {
         const k = keyForCat(c, file, line, null, REPO_ROOT);
-        if (k) guardKeys.add(k);
+        if (k) {
+          const dk = dedupKey(c, { file, line }, k);
+          if (seenGuardTriple.has(dk)) break;
+          seenGuardTriple.add(dk);
+          guardCounts.set(k, (guardCounts.get(k) || 0) + 1);
+          if (!guardKeyToOrigins.has(k)) guardKeyToOrigins.set(k, []);
+          guardKeyToOrigins.get(k).push(hit);
+          break;
+        }
       }
     }
+    // Multiset delta
     let missing = 0;
     let extra = 0;
     const missingSample = [];
     const extraSample = [];
-    for (const g of guardKeys) {
-      if (!surveyKeys.has(g)) { missing += 1; if (missingSample.length < 5) missingSample.push(g); }
+    const keys = new Set([...guardCounts.keys(), ...surveyCounts.keys()]);
+    for (const k of keys) {
+      const g = guardCounts.get(k) || 0;
+      const s = surveyCounts.get(k) || 0;
+      if (g > s) {
+        missing += g - s;
+        if (missingSample.length < 5) missingSample.push(`${k}  (guard=${g}, survey=${s})`);
+        // Khảo sát sót ĐỀ XUẤT · list the guard origins that survey didn't cover
+        if (slug === 'g25b-dup-selector') {
+          const origins = guardKeyToOrigins.get(k) || [];
+          for (const o of origins) g25bMissingReport.push({ key: k, origin: o });
+        }
+      }
+      if (s > g) {
+        extra += s - g;
+        if (extraSample.length < 5) extraSample.push(`${k}  (survey=${s}, guard=${g})`);
+      }
     }
-    for (const s of surveyKeys) {
-      if (!guardKeys.has(s)) { extra += 1; if (extraSample.length < 5) extraSample.push(s); }
-    }
+    // Sum of occurrences displayed as guard-red / survey (was |set|; now |multiset|)
+    let guardOcc = 0, surveyOcc = 0;
+    for (const v of guardCounts.values()) guardOcc += v;
+    for (const v of surveyCounts.values()) surveyOcc += v;
     overallMissing += missing;
     overallExtra += extra;
     rows.push({
       slug,
-      guardRed: guardKeys.size,
-      survey: surveyKeys.size,
+      guardRed: guardOcc,
+      survey: surveyOcc,
       missing, extra, missingSample, extraSample,
       cats: [...cats].join(','),
     });
@@ -170,6 +244,21 @@ function main() {
       for (const s of r.extraSample) console.log(`  · ${s}`);
       if (r.extra > r.extraSample.length) console.log(`  … and ${r.extra - r.extraSample.length} more`);
     }
+  }
+
+  // ── g25b · khảo sát sót ĐỀ XUẤT (correction 3 · MASTER phán ca 9 · 03/09) ──
+  // Multiset-missing on g25b means: guard found the dup at file:line but survey
+  // has no matching (cat, file, line, key) row. Not an unexplained "missing" —
+  // survey's rollup format for 2e-dup-selector rolls occurrences into one row
+  // per selector, so a specific guard hit line may not be enumerated. Emit as
+  // ĐỀ XUẤT (candidate rows to add to ds-survey.ndjson · doc-repo `-95`/DS-2
+  // owner does the write · this session never edits ndjson per §CẤM).
+  if (g25bMissingReport.length > 0) {
+    console.log(`\n${TAG} g25b · khảo sát sót · ĐỀ XUẤT for ds-survey.ndjson (doc-repo write):`);
+    for (const { key, origin } of g25bMissingReport) {
+      console.log(`  · ${origin}  ⇐  guard multiset key ${key}`);
+    }
+    console.log(`${TAG} (${g25bMissingReport.length} guard hit(s) missing a survey row · not "missing=N unexplained")`);
   }
 
   // ── g25b vòng 3 · verified exemption for 2e-dup-selector extras ─────────
