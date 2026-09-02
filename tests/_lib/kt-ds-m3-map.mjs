@@ -85,14 +85,24 @@ export const CLASS_CAT_EXTRACT = Object.freeze({
   },
 });
 
-// Content-cat gate: per-cat (extension allowlist + optional line-pattern rx)
-// that says whether a given (file, source-line) pair BELONGS to this cat.
-// Gates the guard side so a .tsx z-index hit is not double-counted as both
-// 1l-zindex and 1l-zindex-css. Also applied to the survey side for symmetry.
+// Content-cat gate: per-cat (extension allowlist + optional identifying rx)
+// - `ext` gates the file type (so a .tsx z-index hit is not double-counted as
+//   1l-zindex-css). Applied to BOTH sides for symmetry.
+// - `rx` (when present) is used as an EXTRACTOR for BOTH sides so a short
+//   survey `r.current` fragment and a long guard source line converge to the
+//   same key — the key is `norm(rx.match[0])` from either side. This is
+//   line-shift tolerant by construction: it never re-reads the source at the
+//   SURVEY row's line (only at the guard's own line, which the guard produced).
+//   Ruling: MASTER phán ca 9 · 03/09 M3 drift fix (rebase-fixup follow-up).
+// - `rx: null` (only 2e-dup-selector today) falls through to `norm(r.current)`
+//   on survey side and `norm(source-at-guard-line)` on guard side; the cat's
+//   Ⓜ-D2 A-semantic reconcile is handled by verify2eDupExempt() downstream,
+//   so a nominally-large delta here is not a coverage gap — residual after
+//   verify is the number that matters.
 export const CONTENT_CAT_GATE = Object.freeze({
-  '1l-zindex-css':   { ext: Object.freeze(new Set(['.css'])), rx: /\bz-index\s*:/i },
+  '1l-zindex-css':   { ext: Object.freeze(new Set(['.css'])), rx: /\bz-index\s*:\s*(?:auto|\d+)/i },
   '2c-important':    { ext: Object.freeze(new Set(['.css'])), rx: /!important/ },
-  '2e-dup-selector': { ext: Object.freeze(new Set(['.css'])), rx: null }, // dup is cross-line
+  '2e-dup-selector': { ext: Object.freeze(new Set(['.css'])), rx: null },
 });
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
@@ -114,10 +124,22 @@ export function readSourceLine(fileRel, line, repoRoot) {
 // Given a cat + (file, line, currentValue?), produce the key used for that cat's
 // reconcile. `currentValue` is provided on the survey side (from `r.current`),
 // null on the guard side (must be extracted from source).
-//   CLASS_CAT     : `${cat}::${file}::${norm(value)}` — line dropped, pair pass-A/pass-B
+//   CLASS_CAT     : `${cat}::${file}::${norm(extract-from-source-or-value)}`
+//                   Line dropped · pairs pass-A/pass-B duplicates.
 //                   Guard-side skips if CLASS_CAT_EXTRACT[cat] returns null.
-//   non-CLASS_CAT : `${cat}::${file}::${norm(source-line-content)}` — line-shift-tolerant
-//                   Skips if CONTENT_CAT_GATE[cat] rejects (file ext or per-line rx).
+//   CONTENT_CAT   : line-shift-tolerant. Survey side keys from `r.current` (NEVER
+//                   re-reads source at the survey's line — that path went stale on
+//                   every DS-2 lot). Guard side reads source at guard's OWN line.
+//                   If the cat has an `rx`, extract via rx from BOTH sides so a
+//                   short survey `r.current` fragment and a long guard line
+//                   converge (rx = /!important/ · both sides → "!important" key;
+//                   rx = /z-index:\s*N/ · both sides → "z-index:40" key). Rows
+//                   whose current does not match rx are reported as unmatched at
+//                   the caller (`list RAW`, no invented fallback).
+//                   `rx: null` uses norm(current) on survey and norm(source-line)
+//                   on guard — the two sides can differ (e.g. 2e-dup-selector
+//                   survey rollups vs guard's dup-line source); MASTER accepts
+//                   this because the residual is handled by a separate verifier.
 // Returns null if the (cat, file, line) trio is not in this cat.
 export function keyForCat(cat, fileRel, line, currentValue, repoRoot) {
   const f = fileRel.replace(/\\/g, '/');
@@ -137,8 +159,19 @@ export function keyForCat(cat, fileRel, line, currentValue, repoRoot) {
   if (gate) {
     if (!gate.ext.has(extOf(f))) return null;
   }
-  const src = readSourceLine(f, line, repoRoot);
-  if (!src) return null;
-  if (gate && gate.rx && !gate.rx.test(src)) return null;
-  return `${cat}::${f}::${normVal(src)}`;
+  // Survey side: use `r.current` directly (never re-read source at survey's line).
+  // Guard side: read source at GUARD's own line (the guard produced this line).
+  let text;
+  if (currentValue) {
+    text = String(currentValue);
+  } else {
+    text = readSourceLine(f, line, repoRoot);
+    if (!text) return null;
+  }
+  if (gate && gate.rx) {
+    const m = text.match(gate.rx);
+    if (!m) return null;
+    return `${cat}::${f}::${normVal(m[0])}`;
+  }
+  return `${cat}::${f}::${normVal(text)}`;
 }
