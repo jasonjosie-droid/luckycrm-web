@@ -36,6 +36,222 @@
 :root {
   color-scheme: light;
 
+  /* ═══ K-DS L1 · PRIMITIVE · BẢN KHẮC · begin ═══
+     SOURCE: D334 · D336..D340 · L1-SPEC.css post-D340 · MASTER ca 8 ruling · placed
+     INSIDE the first :root (no new :root selector); 17 sub-blocks with names, values,
+     comments verbatim per R18. Delimiters `K-DS L1 · begin/end` are load-bearing:
+     M1 kt-ds-swap-L1.test.mjs swaps the content between them to prove G1. */
+
+  /* ── 1.1 · MỰC · alpha trên nền SÁNG ────────────────────────  DR-30 · DR-38
+     🟥 Mực trung tính là ALPHA, KHÔNG phải xám đục.
+     Lý do (Ant Design v6): xám đục PHÁ nền tint; đen trong suốt HOÀ vào tint.
+     Hệ quả: chữ trên --cat-*-fill tự động là "sắc đó đậm hơn", không cần
+     đúc thêm token cho từng nền. FIX-E chết theo nếu bản này chạy (D338).
+     🟥 RANH GIỚI: alpha chỉ dùng trên nền SÁNG. Trên nền ĐẶC TỐI phải dùng
+     token `-on` ở khối 1.2 (D335). Hai cơ chế bổ sung nhau, không thay nhau. */
+  --ink-1: rgb(0 0 0 / 0.88);   /* chữ chính */
+  --ink-2: rgb(0 0 0 / 0.65);   /* chữ phụ */
+  --ink-3: rgb(0 0 0 / 0.45);   /* chữ mô tả */
+  --ink-4: rgb(0 0 0 / 0.25);   /* placeholder · disabled */
+  --ink-line:   rgb(0 0 0 / 0.12); /* đường tóc */
+  --ink-hover:  rgb(0 0 0 / 0.04); /* phủ hover trung tính · L2 §2.1 dùng · α D3/H1 */
+  --ink-strong: rgb(0 0 0 / 0.20); /* viền mạnh · L2 §2.3 dùng · α D3/H1 */
+
+  /* ── 1.2 · CẶP NỀN-MỰC · mọi nền ĐẶC phải có mực đi kèm ────  DR-01 · DR-44
+     🟥 BD-09: khai `--c-<vai>` mà thiếu `--c-<vai>-on` ⇒ G-22 ĐỎ.
+     Năm nguồn độc lập cùng cơ chế này: daisy `-content` · uupm `on_*`
+     · Ant `*-content` · Chakra `contrast` · shadcn `-foreground`.
+     LKCRM tự đo ra nó ở D335 trước khi đọc nguồn nào. */
+  --c-anchor:        #e14a0e;   /* neo cam Jason phán · D327 */
+  --c-anchor-on:     #0a0a0a;   /* 4.89:1 · KHÔNG phải trắng (4.05 trượt) · D335 */
+  --c-action:        #9d3005;   /* accent-700 · nút mang chữ TIẾNG VIỆT */
+  --c-action-on:     #ffffff;   /* 7.35:1 · qua sàn S-19 5.5 */
+  --c-chrome-en:     #c03d09;   /* accent-600 · chrome tiếng ANH (D302 · X-04) */
+  --c-chrome-en-on:  #ffffff;   /* 5.37:1 · qua 4.5, KHÔNG dùng cho chữ Việt */
+
+  /* ── 1.3 · THANG CAM · neo #e14a0e ở nấc 500 ───────────────────────  D327
+     🟥 L1 authoritative; legacy K-PALETTE-ROOT --accent-* declarations moved here.
+     Values identical to prior K-PALETTE-ROOT block. */
+  --accent-50:  #fff0eb;  --accent-100: #feded4;  --accent-200: #febeab;
+  --accent-300: #fd9677;  --accent-400: #fd6636;  --accent-500: #e14a0e;
+  --accent-600: #c03d09;  --accent-700: #9d3005;  --accent-800: #7c2402;
+  --accent-900: #5a1700;
+
+  /* ── 1.4 · BỀ MẶT · ba lớp ─────────────────────────────────  DR-08 · DR-31
+     🟥 elevated CÙNG HEX với container, phân biệt bằng BÓNG, không bằng màu.
+     Đó là thứ cho phép đổi cả thang bề mặt mà bố cục không vỡ (Ant v6). */
+  --surface-layout:   #f5f5f5;  /* nền trang, bao mọi thứ */
+  --surface-container:#ffffff;  /* card · panel · bảng · form */
+  --surface-elevated: #ffffff;  /* modal · dropdown · popover — phân biệt bằng bóng */
+  --surface-sunken:   #e5e5e5;  /* ô lõm · vùng cuộn · GIỮ GIÁ TRỊ = --n-100 (legacy declaration removed) */
+
+  /* ── 1.5 · CHỮ ────────────────────────────────────  DR-06 · DR-26 · DR-27
+     🟥 Thang này ánh xạ 20 giá trị đang có của LKCRM về 9 nấc (§2.6-A). Bảng
+     ánh xạ đầy đủ ở K-DS_PLAN §2.6 — worker KHÔNG tự chọn nấc.
+     🟥 Thân thật của LKCRM là 11–13px (LKCRM DÀY HƠN Ant, và đó là đúng —
+     ta là công cụ vận hành, không phải console tổng quát).
+     Không nấc nào dịch quá 2px. Bảng ánh xạ từng dòng: K-DS_PLAN §2.6-A. */
+  --type-2xs:  10px;  /*  67 lượt ←  9(6)  10(50)  10.5(11)   · meta · badge */
+  --type-xs:   11px;  /* 175 lượt ← 11(172) 11.5(3)           · NHIỀU NHẤT · nhãn · ô bảng · dòng phụ */
+  --type-sm:   12px;  /* 155 lượt ← 12(147) 12.5(8)           · chữ phụ */
+  --type-base: 13px;  /*  78 lượt ← 13(78)                    · THÂN thật của LKCRM */
+  --type-md:   14px;  /*  17 lượt ← 14(13) 15(4)              · điều khiển · thân bảng thoáng */
+  --type-lg:   16px;  /*   6 lượt ← 16(1) 17(1) 18(4)         · tiêu đề mục */
+  --type-xl:   20px;  /*   6 lượt ← 20(2) 22(4)               · tiêu đề trang */
+  --type-2xl:  28px;  /*   6 lượt ← 24(2) 28(1) 29(1) 30(2)   */
+  --type-3xl:  34px;  /*   4 lượt ← 34(4)                     · số hero */
+
+  /* 🟥 ĐÚNG BA nét. Ant v6: "nhấn mạnh đến từ MÀU và NÉT VIỀN, không từ độ đậm."
+     500 là NGOẠI LỆ DUY NHẤT, chỉ cho chữ Việt trên nền có sắc (S-19 · dấu
+     thanh là nét mảnh cần khối lượng). Nét thứ tư ⇒ G-16b ĐỎ. */
+  --weight-regular: 400;
+  --weight-vi-tint: 500;   /* CHỈ chữ Việt trên nền có sắc · S-19 */
+  --weight-strong:  600;
+
+  /* ── 1.5b · CHIỀU CAO DÒNG · KHOẢNG CHỮ ─────────────────────────  DR-61 · DR-62
+     🟥 Hai trục này TRƯỚC ĐÂY KHÔNG AI ĐO. MASTER đo 31/08:
+        line-height    16 lượt · 9 giá trị · hầu hết là Tailwind `leading-tight`
+        letter-spacing 97 lượt · 18 giá trị · 66 lượt là `tracking-wide`
+     Ít lượt ⇒ token hoá RẺ và rủi ro thấp. Làm luôn, đừng để thành nợ. */
+  --lh-tight:   1.25;   /* số · tiêu đề · ô bảng */
+  --lh-normal:  1.45;   /* thân */
+  --lh-relaxed: 1.6;    /* đoạn dài · mô tả */
+  --ls-tight:  -0.01em; /* số lớn · tiêu đề */
+  --ls-normal:  0;
+  --ls-wide:    0.04em; /* NHÃN VIẾT HOA — 66 lượt `tracking-wide` hiện tại về đây */
+
+  /* 🟥 Font stack CHÉP nguyên từ globals.css legacy TIER 2 (K5a VI-safe). Legacy
+     declarations at former lines 230-233 removed; L1 is the single home. */
+  --font-sans:  'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+                'Helvetica Neue', Arial, sans-serif;
+  --font-mono:  'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas,
+                'Liberation Mono', monospace;
+  --font-display: 'Instrument Serif', Georgia, serif;  /* CHỈ qua .en · S-07 */
+
+  /* ── 1.6 · KHOẢNG CÁCH · Dense/Dashboard ───────────  DR-04 · DR-28 · DR-36 · D340
+     🟥 Thang này KHỚP số đo LKCRM, không phải bịa: 8px×675 · 12px×475
+     · 16px×194 · 20px×95 · 32px×60 · 24px×33.
+     🟥 β D340 (Jason phán 02/09 ca 7): THÊM `--sp-2b: 6px` — gap chính giữa
+     4 và 8, dispersed 90 lượt / 7 context (W1 SURVEY audit). 10px KHÔNG được
+     thêm (snap 8 hoặc 12 chấp nhận được). Muốn 10px nấc riêng ⇒ D-record mới.
+     🟥 SNAP còn lại: 10→8 hoặc 12 · 14→12 hoặc 16 · 22→20 · 28→24 hoặc 32
+     · 36→32 · 44→40 (bảng ở K-DS_PLAN §2.6-B + MAPPING_SPACING.md). */
+  --sp-0: 0;      --sp-1: 2px;    --sp-2: 4px;    --sp-2b: 6px;   --sp-3: 8px;
+  --sp-4: 12px;   --sp-5: 16px;   --sp-6: 20px;   --sp-7: 24px;
+  --sp-8: 32px;   --sp-9: 40px;   --sp-10: 48px;
+
+  /* ── 1.7 · BÁN KÍNH · theo VAI TRÒ, sinh từ MỘT seed ──  DR-02 · DR-32 · DR-45
+     🟥 Component KHÔNG CÒN GÌ ĐỂ BỐC. 26 giá trị hiện tại sập về 5.
+     Ant v6: "trộn bán kính ở hai phần tử kề nhau là mùi hôi." */
+  --radius: 6px;                                    /* seed */
+  --radius-selector: calc(var(--radius) * 0.667);   /* 4px · checkbox·chip·badge·tag */
+  --radius-field:    var(--radius);                 /* 6px · nút·input·select·tab */
+  --radius-box:      calc(var(--radius) * 1.333);   /* 8px · card·modal·panel */
+  --radius-pill:     999px;                         /* CHỈ avatar·dot·status pill */
+  --radius-flat:     0;                             /* bảng · cạnh trong segmented */
+
+  /* ── 1.8 · KÍCH THƯỚC ĐIỀU KHIỂN · THUẬT TOÁN ───────────────  DR-03 · DR-29
+     🟥 Mật độ là MỘT SỐ, không phải bảng thứ hai. Đổi --size-unit ⇒ cả app
+     nén/giãn. Ant v6 nén bằng `sizeStep − 2`; ta nén bằng chính --size-unit. */
+  --size-unit: 4px;
+  --ctl-xs: calc(var(--size-unit) * 6);    /* 24px */
+  --ctl-sm: calc(var(--size-unit) * 7);    /* 28px */
+  --ctl-md: calc(var(--size-unit) * 8);    /* 32px · MẶC ĐỊNH · = control-height Ant */
+  --ctl-lg: calc(var(--size-unit) * 10);   /* 40px */
+  --sel-sm: calc(var(--size-unit) * 4);    /* 16px · checkbox nhỏ */
+  --sel-md: calc(var(--size-unit) * 5);    /* 20px · checkbox */
+
+  /* ── 1.9 · CHUYỂN ĐỘNG ───────────────────  DR-05 · DR-33 · DR-34 · DR-57 · DR-58
+     🟥 BA thời lượng theo VIỆC, không theo cỡ (Ant v6).
+     🟥 VÀO CHẬM HƠN RA (MUI): thứ rời đi phải nhường đường nhanh hơn thứ đang tới.
+     🟥 CẤM tự chế cubic-bezier. Không khớp cái nào ⇒ dùng --ease-standard. */
+  --motion-fast:  100ms;   /* trạng thái: hover · focus · press */
+  --motion-base:  200ms;   /* nội bộ component: collapse · fade */
+  --motion-slow:  300ms;   /* bề mặt: modal · drawer */
+  --motion-enter: 225ms;   /* vật ĐI VÀO màn */
+  --motion-leave: 195ms;   /* vật RỜI màn — nhanh hơn vào */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);   /* dùng khi không chắc */
+  --ease-out:      cubic-bezier(0.0, 0, 0.2, 1);   /* vật đi vào, giảm tốc */
+  --ease-in:       cubic-bezier(0.4, 0, 1, 1);     /* vật rời đi, không giảm tốc */
+  --ease-sharp:    cubic-bezier(0.4, 0, 0.6, 1);   /* vật có thể quay lại bất cứ lúc nào */
+
+  /* ── 1.10 · Z-INDEX · tập trung ────────────────────────────  DR-07 · DR-56 */
+  --z-base:     0;
+  --z-sticky:   1000;
+  --z-rail:     1050;
+  --z-appbar:   1100;
+  --z-drawer:   1200;
+  --z-dropdown: 1250;
+  --z-modal:    1300;
+  --z-toast:    1400;
+  --z-tooltip:  1500;
+
+  /* ── 1.11 · BREAKPOINT LÀ TOKEN ────────────────────────  DR-46 · DR-59 · DR-60 */
+  --bp-sm:  480px;
+  --bp-md:  768px;
+  --bp-lg:  1024px;
+  --bp-xl:  1440px;
+  --bp-2xl: 1920px;
+
+  /* ── 1.12 · BÓNG · ĐÚNG MỘT token ──────────────────────────  S-12 · DR-08
+     🟥 Phẳng trước. Đường tóc và tương phản nền mang phân cấp.
+     Bóng CHỈ cho bề mặt thật sự nổi. Mở rộng danh sách = QUYẾT ĐỊNH (D321).
+     Legacy declaration at former line 227 removed; L1 is single home. */
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.06);
+
+  /* ── 1.14 · TRẠNG THÁI · 40 token (10 nấc × 4 họ) ─────────────  D2·H3·H42
+     🟥 CHÉP TỪ globals.css (Tailwind emerald/red/amber/sky). Legacy declarations
+     at former lines 103-122 removed; L1 is single home. Values verbatim. */
+  --good-50:  #ecfdf5;  --good-100: #d1fae5;  --good-200: #a7f3d0;
+  --good-300: #6ee7b7;  --good-400: #34d399;  --good-500: #10b981;
+  --good-600: #059669;  --good-700: #047857;  --good-800: #065f46;
+  --good-900: #064e3b;
+  --bad-50:   #fef2f2;  --bad-100:  #fee2e2;  --bad-200:  #fecaca;
+  --bad-300:  #fca5a5;  --bad-400:  #f87171;  --bad-500:  #ef4444;
+  --bad-600:  #dc2626;  --bad-700:  #b91c1c;  --bad-800:  #991b1b;
+  --bad-900:  #7f1d1d;
+  --warn-50:  #fffbeb;  --warn-100: #fef3c7;  --warn-200: #fde68a;
+  --warn-300: #fcd34d;  --warn-400: #fbbf24;  --warn-500: #f59e0b;
+  --warn-600: #d97706;  --warn-700: #b45309;  --warn-800: #92400e;
+  --warn-900: #78350f;
+  --info-50:  #f0f9ff;  --info-100: #e0f2fe;  --info-200: #bae6fd;
+  --info-300: #7dd3fc;  --info-400: #38bdf8;  --info-500: #0ea5e9;
+  --info-600: #0284c7;  --info-700: #0369a1;  --info-800: #075985;
+  --info-900: #0c4a6e;
+
+  /* ── 1.15 · MÀU HẠNG MỤC · RAW HEX ───────────────────────  D3·H1·H2·H50·α
+     🟥 40 primitive dùng cho L2 §2.5. Ranh giới: hex CHỈ ở đây; L2 §2.5 chỉ var(). */
+  --raw-cat-cyan-solid:      #0891b2;  --raw-cat-cyan-contrast:   #0a0a0a;
+  --raw-cat-cyan-fg:         #005f7e;  --raw-cat-cyan-subtle:     #e1f2f6;
+  --raw-cat-cyan-muted:      #cee9f0;  --raw-cat-cyan-emphasized: #b0dce6;
+  --raw-cat-cyan-border:     #0891b2;  --raw-cat-cyan-focus:      #0891b2;
+  --raw-cat-orange-solid:      #e14a0e;  --raw-cat-orange-contrast:   #0a0a0a;
+  --raw-cat-orange-fg:         #ae0800;  --raw-cat-orange-subtle:     #fbe9e2;
+  --raw-cat-orange-muted:      #f9dbcf;  --raw-cat-orange-emphasized: #f5c5b2;
+  --raw-cat-orange-border:     #e14a0e;  --raw-cat-orange-focus:      #e14a0e;
+  --raw-cat-violet-solid:      #6d28d9;  --raw-cat-violet-contrast:   #ffffff;
+  --raw-cat-violet-fg:         #671cd1;  --raw-cat-violet-subtle:     #ede5fa;
+  --raw-cat-violet-muted:      #e2d4f7;  --raw-cat-violet-emphasized: #d0baf3;
+  --raw-cat-violet-border:     #6d28d9;  --raw-cat-violet-focus:      #6d28d9;
+  --raw-cat-green-solid:      #047857;  --raw-cat-green-contrast:   #ffffff;
+  --raw-cat-green-fg:         #006141;  --raw-cat-green-subtle:     #e1efeb;
+  --raw-cat-green-muted:      #cde4dd;  --raw-cat-green-emphasized: #afd4c9;
+  --raw-cat-green-border:     #047857;  --raw-cat-green-focus:      #047857;
+  --raw-cat-rose-solid:      #be123c;  --raw-cat-rose-contrast:   #ffffff;
+  --raw-cat-rose-fg:         #a40028;  --raw-cat-rose-subtle:     #f7e3e8;
+  --raw-cat-rose-muted:      #f2d0d8;  --raw-cat-rose-emphasized: #eab3c1;
+  --raw-cat-rose-border:     #be123c;  --raw-cat-rose-focus:      #be123c;
+
+  /* ── 1.16 · MIX PRIMITIVES · dành cho color-mix trạng thái ─────  H4·L3
+     🟥 Đưa `#000` và magic percent 7%/12% khỏi L3 vào L1 (H4). Ba token này
+     bổ trợ cho công thức color-mix trạng thái ở L3 (hover/active). Cấm dùng
+     ngoài phạm vi này. */
+  --tint-black:   #000000;  /* mực trộn tối (hover/active depth) */
+  --depth-hover:  7%;       /* độ nhấn hover trên nút solid */
+  --depth-active: 12%;      /* độ nhấn active trên nút solid */
+
+  /* ═══ K-DS L1 · PRIMITIVE · BẢN KHẮC · end ═══ */
+
   /* Neutral gray (Tailwind neutral palette). D316 anchors: paper #fafafa (--n-25) · ink #171717 (--n-900) ·
      muted #737373 (--n-500) · soft #a3a3a3 (--n-300). 12 stops fill between anchors + interpolated 400. */
   --n-0:#ffffff;   --n-25:#fafafa;  --n-50:#f5f5f5;  --n-100:#e5e5e5;
@@ -59,9 +275,8 @@
      actually renders. Non-text floor 3.0 · #e14a0e/paper measures 3.88 · #e14a0e/white
      measures 4.05 — both comfortably clear the 3.0 non-text floor.
      Second render site: --cat-orange-stroke below (same hex). */
-  --accent-50:#fff0eb;  --accent-100:#feded4; --accent-200:#febeab; --accent-300:#fd9677;
-  --accent-400:#fd6636; --accent-500:#e14a0e; --accent-600:#c03d09; --accent-700:#9d3005;
-  --accent-800:#7c2402; --accent-900:#5a1700;
+  /* --accent-50..900 declarations moved to L1 §1.3 above (MASTER ca 8 · dedupe-by-name).
+     Legacy block previously at these lines; L1 §1.3 is now the single home with identical values. */
 
   /* K-PALETTE-ROOT (Wave 6 · D327 · UI_LAW S-15..S-18) · category chrome triples.
      Five FIXED slots (cyan · orange · violet · green · rose) for headline metric cards
@@ -99,27 +314,9 @@
   --cat-green-stroke:  #047857; --cat-green-fill:  #cee3dd; --cat-green-text:  #006141;
   --cat-rose-stroke:   #be123c; --cat-rose-fill:   #efd0d8; --cat-rose-text:   #a40028;
 
-  /* Good — Tailwind emerald · green semantic. */
-  --good-50:#ecfdf5;  --good-100:#d1fae5; --good-200:#a7f3d0; --good-300:#6ee7b7;
-  --good-400:#34d399; --good-500:#10b981; --good-600:#059669; --good-700:#047857;
-  --good-800:#065f46; --good-900:#064e3b;
-
-  /* Bad — Tailwind red · red semantic. */
-  --bad-50:#fef2f2;   --bad-100:#fee2e2; --bad-200:#fecaca; --bad-300:#fca5a5;
-  --bad-400:#f87171;  --bad-500:#ef4444; --bad-600:#dc2626; --bad-700:#b91c1c;
-  --bad-800:#991b1b;  --bad-900:#7f1d1d;
-
-  /* Warn — Tailwind amber. Shift from prev orange-mustard to amber to disambiguate from accent tangerine
-     (prev warn H≈35° collided with prev accent H≈35°; now warn H≈45° amber, accent H≈17° tangerine). */
-  --warn-50:#fffbeb;  --warn-100:#fef3c7; --warn-200:#fde68a; --warn-300:#fcd34d;
-  --warn-400:#fbbf24; --warn-500:#f59e0b; --warn-600:#d97706; --warn-700:#b45309;
-  --warn-800:#92400e; --warn-900:#78350f;
-
-  /* Info — KEEP blue (semantic status role · MASTER approved · universal UI convention).
-     Retuned to Tailwind sky palette for family consistency with Tailwind rewire. */
-  --info-50:#f0f9ff;  --info-100:#e0f2fe; --info-200:#bae6fd; --info-300:#7dd3fc;
-  --info-400:#38bdf8; --info-500:#0ea5e9; --info-600:#0284c7; --info-700:#0369a1;
-  --info-800:#075985; --info-900:#0c4a6e;
+  /* State family (--good/--bad/--warn/--info-{50..900} = 40 tokens) moved to L1 §1.14
+     above (MASTER ca 8 · dedupe-by-name). L1 §1.14 is now the single home with identical
+     values verbatim (Tailwind emerald/red/amber/sky). See L1 §1.14 comment for family notes. */
 
   /* ─── DATA · thang dữ liệu ──────────────────────────────────────
      Categorical (KEEP mixed CVD-tuned Tol-muted): 8 màu, ≥3:1 vs panel, CVD min ΔE 5-15.
@@ -159,7 +356,8 @@
   --surface-page:      var(--n-25);
   --surface-panel:     var(--n-0);
   --surface-raised:    var(--n-50);
-  --surface-sunken:    var(--n-100);
+  /* --surface-sunken declaration moved to L1 §1.4 (MASTER ca 8 · dedupe-by-name).
+     Value #e5e5e5 = --n-100 verbatim. */
   --text-primary:            var(--n-900);   /* CR --text-primary ↔ --surface-panel = 17.93:1 */
   --text-secondary:          var(--n-600);   /* CR --text-secondary ↔ --surface-panel = 7.81:1 */
   --text-secondary-on-tint:  var(--n-700);   /* Sub-line role · dùng trên --cat-*-fill khi --text-secondary
@@ -224,13 +422,11 @@
   --border-input:      var(--n-500);   /* CR --border-input ↔ --surface-panel = 4.74:1 · non-text ≥3.0 ✓ */
   --focus-ring:        var(--accent-500); /* CR --focus-ring ↔ --surface-page = 3.88:1 · non-text ≥3.0 ✓ */ /* CR --focus-ring ↔ --n-0 = 4.05:1 · non-text ≥3.0 ✓ */
 
-  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.06);
-  /* K5a-TOKEN-SWEEP: Geist primary (VI-safe · vietnamese subset covers U+1EA0-1EF1).
-     Instrument Serif reserved for `.en` helper class only (no VI subset). */
-  --font-sans:  'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-                'Helvetica Neue', Arial, sans-serif;
-  --font-mono:  'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas,
-                'Liberation Mono', monospace;
+  /* --shadow-panel, --font-sans, --font-mono declarations moved to L1 §1.12/§1.5
+     (MASTER ca 8 · dedupe-by-name). L1 is single home; values verbatim.
+     --font-serif KEPT here — not in L1-SPEC. L1 declares --font-display for same
+     Instrument Serif face; --font-serif remains a legacy alias consumed by existing
+     Tailwind fontFamily config. LÔ 2a/3 will reconcile. */
   --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
 
   /* ─── CHART · vai trò dữ liệu (FIX-R2 §2) ─────────────────────────
@@ -743,5 +939,11 @@ button.lp-btn-primary:hover { opacity: 0.92; }
     animation: none;
     opacity: .08;
     transform: scale(1);
+  }
+  /* K-DS L1 §1.13 · X-16 · DR-05 · CHÉP từ L1-SPEC · MASTER ca 8 ruling: merge INTO
+     an existing reduced-motion block (R-05 · "MỞ RỘNG cho đủ, KHÔNG dựng lại từ đầu"). */
+  :root {
+    --motion-fast: 0.01ms;  --motion-base: 0.01ms;  --motion-slow: 0.01ms;
+    --motion-enter: 0.01ms; --motion-leave: 0.01ms;
   }
 }

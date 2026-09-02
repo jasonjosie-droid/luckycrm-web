@@ -111,7 +111,169 @@ const config: Config = {
         'cat-rose-stroke':     m11('--cat-rose-stroke'),
         'cat-rose-fill':       m11('--cat-rose-fill'),
         'cat-rose-text':       m11('--cat-rose-text'),
+        // ═══ K-DS L1 · PRIMITIVE bridge (DS-2 LÔ 1) · SOURCE: L1-SPEC.css §1.1..1.16 + 1.5b ═══
+        // ĐỔI theme = SỬA giá trị token trong globals.css §1.1..1.16; các entry dưới đây
+        // tự động follow qua Tailwind classes. Guard M4 kiểm hai chiều token định nghĩa ⇄ consumer.
+        // §1.1 alpha ink
+        'ink-1':               m11('--ink-1'),
+        'ink-2':               m11('--ink-2'),
+        'ink-3':               m11('--ink-3'),
+        'ink-4':               m11('--ink-4'),
+        'ink-line':            m11('--ink-line'),
+        'ink-hover':           m11('--ink-hover'),
+        'ink-strong':          m11('--ink-strong'),
+        // §1.2 name-baked pair (--c-<vai> + --c-<vai>-on) · BD-09
+        'c-anchor':            m11('--c-anchor'),
+        'c-anchor-on':         m11('--c-anchor-on'),
+        'c-action':            m11('--c-action'),
+        'c-action-on':         m11('--c-action-on'),
+        'c-chrome-en':         m11('--c-chrome-en'),
+        'c-chrome-en-on':      m11('--c-chrome-en-on'),
+        // §1.4 surface tokens (L1 layer · distinct from TIER 2 --surface-*)
+        'surface-layout':      m11('--surface-layout'),
+        'surface-container':   m11('--surface-container'),
+        'surface-elevated':    m11('--surface-elevated'),
+        // --surface-sunken already bridged above (legacy TIER 2); L1 §1.4 declares same value directly.
+        // §1.15 category raw hex primitives (L2 §2.5 consumes these · BD-01 keeps L2 pure)
+        'raw-cat-cyan-solid':      m11('--raw-cat-cyan-solid'),
+        'raw-cat-cyan-contrast':   m11('--raw-cat-cyan-contrast'),
+        'raw-cat-cyan-fg':         m11('--raw-cat-cyan-fg'),
+        'raw-cat-cyan-subtle':     m11('--raw-cat-cyan-subtle'),
+        'raw-cat-cyan-muted':      m11('--raw-cat-cyan-muted'),
+        'raw-cat-cyan-emphasized': m11('--raw-cat-cyan-emphasized'),
+        'raw-cat-cyan-border':     m11('--raw-cat-cyan-border'),
+        'raw-cat-cyan-focus':      m11('--raw-cat-cyan-focus'),
+        'raw-cat-orange-solid':      m11('--raw-cat-orange-solid'),
+        'raw-cat-orange-contrast':   m11('--raw-cat-orange-contrast'),
+        'raw-cat-orange-fg':         m11('--raw-cat-orange-fg'),
+        'raw-cat-orange-subtle':     m11('--raw-cat-orange-subtle'),
+        'raw-cat-orange-muted':      m11('--raw-cat-orange-muted'),
+        'raw-cat-orange-emphasized': m11('--raw-cat-orange-emphasized'),
+        'raw-cat-orange-border':     m11('--raw-cat-orange-border'),
+        'raw-cat-orange-focus':      m11('--raw-cat-orange-focus'),
+        'raw-cat-violet-solid':      m11('--raw-cat-violet-solid'),
+        'raw-cat-violet-contrast':   m11('--raw-cat-violet-contrast'),
+        'raw-cat-violet-fg':         m11('--raw-cat-violet-fg'),
+        'raw-cat-violet-subtle':     m11('--raw-cat-violet-subtle'),
+        'raw-cat-violet-muted':      m11('--raw-cat-violet-muted'),
+        'raw-cat-violet-emphasized': m11('--raw-cat-violet-emphasized'),
+        'raw-cat-violet-border':     m11('--raw-cat-violet-border'),
+        'raw-cat-violet-focus':      m11('--raw-cat-violet-focus'),
+        'raw-cat-green-solid':       m11('--raw-cat-green-solid'),
+        'raw-cat-green-contrast':    m11('--raw-cat-green-contrast'),
+        'raw-cat-green-fg':          m11('--raw-cat-green-fg'),
+        'raw-cat-green-subtle':      m11('--raw-cat-green-subtle'),
+        'raw-cat-green-muted':       m11('--raw-cat-green-muted'),
+        'raw-cat-green-emphasized':  m11('--raw-cat-green-emphasized'),
+        'raw-cat-green-border':      m11('--raw-cat-green-border'),
+        'raw-cat-green-focus':       m11('--raw-cat-green-focus'),
+        'raw-cat-rose-solid':      m11('--raw-cat-rose-solid'),
+        'raw-cat-rose-contrast':   m11('--raw-cat-rose-contrast'),
+        'raw-cat-rose-fg':         m11('--raw-cat-rose-fg'),
+        'raw-cat-rose-subtle':     m11('--raw-cat-rose-subtle'),
+        'raw-cat-rose-muted':      m11('--raw-cat-rose-muted'),
+        'raw-cat-rose-emphasized': m11('--raw-cat-rose-emphasized'),
+        'raw-cat-rose-border':     m11('--raw-cat-rose-border'),
+        'raw-cat-rose-focus':      m11('--raw-cat-rose-focus'),
+        // §1.16 mix primitives (for color-mix state derivation in L3)
+        'tint-black':          m11('--tint-black'),
       },
+      // ═══ K-DS L1 · non-color bridges (DS-2 LÔ 1) ═══
+      // §1.5 typography
+      fontSize: {
+        '2xs':  'var(--type-2xs)',
+        // 'xs', 'sm', 'base', 'md', 'lg', 'xl', '2xl', '3xl' below override Tailwind defaults
+        // to point at L1 tokens; consumers using text-xs, text-sm, etc. now follow theme swap.
+        'xs':   'var(--type-xs)',
+        'sm':   'var(--type-sm)',
+        'base': 'var(--type-base)',
+        'md':   'var(--type-md)',
+        'lg':   'var(--type-lg)',
+        'xl':   'var(--type-xl)',
+        '2xl':  'var(--type-2xl)',
+        '3xl':  'var(--type-3xl)',
+      },
+      fontWeight: {
+        'regular':  'var(--weight-regular)',
+        'vi-tint':  'var(--weight-vi-tint)',
+        'strong':   'var(--weight-strong)',
+      },
+      // §1.5b line-height / letter-spacing
+      lineHeight: {
+        'tight':   'var(--lh-tight)',
+        'normal':  'var(--lh-normal)',
+        'relaxed': 'var(--lh-relaxed)',
+      },
+      letterSpacing: {
+        'tight':   'var(--ls-tight)',
+        'normal':  'var(--ls-normal)',
+        'wide':    'var(--ls-wide)',
+      },
+      // §1.6 spacing (12 nấc + --sp-2b β D340) + §1.8 control/selector sizes
+      // Prefixed to avoid collision with Tailwind's default spacing scale.
+      spacing: {
+        'sp-0':  'var(--sp-0)',
+        'sp-1':  'var(--sp-1)',
+        'sp-2':  'var(--sp-2)',
+        'sp-2b': 'var(--sp-2b)',
+        'sp-3':  'var(--sp-3)',
+        'sp-4':  'var(--sp-4)',
+        'sp-5':  'var(--sp-5)',
+        'sp-6':  'var(--sp-6)',
+        'sp-7':  'var(--sp-7)',
+        'sp-8':  'var(--sp-8)',
+        'sp-9':  'var(--sp-9)',
+        'sp-10': 'var(--sp-10)',
+        'ctl-xs': 'var(--ctl-xs)',
+        'ctl-sm': 'var(--ctl-sm)',
+        'ctl-md': 'var(--ctl-md)',
+        'ctl-lg': 'var(--ctl-lg)',
+        'sel-sm': 'var(--sel-sm)',
+        'sel-md': 'var(--sel-md)',
+        'size-unit': 'var(--size-unit)',
+      },
+      // §1.7 border radius (5 role tokens + seed)
+      borderRadius: {
+        'radius':   'var(--radius)',
+        'selector': 'var(--radius-selector)',
+        'field':    'var(--radius-field)',
+        'box':      'var(--radius-box)',
+        'pill':     'var(--radius-pill)',
+        'flat':     'var(--radius-flat)',
+      },
+      // §1.9 motion (durations + easing)
+      transitionDuration: {
+        'fast':    'var(--motion-fast)',
+        'base':    'var(--motion-base)',
+        'slow':    'var(--motion-slow)',
+        'enter':   'var(--motion-enter)',
+        'leave':   'var(--motion-leave)',
+      },
+      transitionTimingFunction: {
+        'standard': 'var(--ease-standard)',
+        'out':      'var(--ease-out)',
+        'in':       'var(--ease-in)',
+        'sharp':    'var(--ease-sharp)',
+      },
+      // §1.10 z-index (9-tier centralized)
+      zIndex: {
+        'base':     'var(--z-base)',
+        'sticky':   'var(--z-sticky)',
+        'rail':     'var(--z-rail)',
+        'appbar':   'var(--z-appbar)',
+        'drawer':   'var(--z-drawer)',
+        'dropdown': 'var(--z-dropdown)',
+        'modal':    'var(--z-modal)',
+        'toast':    'var(--z-toast)',
+        'tooltip':  'var(--z-tooltip)',
+      },
+      // §1.12 shadow (single token · D321)
+      boxShadow: {
+        'panel': 'var(--shadow-panel)',
+      },
+      // §1.11 breakpoints as CSS custom properties (Tailwind screens updated in LÔ 5)
+      // Note: --bp-* are read via var() in CSS at runtime; LÔ 5 will align Tailwind screens
+      // to L1 §1.11 five nấc per R9-3 (drop xs:375 · xl 1200→1440 · 2xl 1440→1920).
       fontFamily: {
         // K5a-TOKEN-SWEEP · D316 clause 1 refinement (2026-08-30). Geist has vietnamese subset covering
         // U+1EA0-1EF1 (full VI precomposed vowels); Instrument Serif does NOT have vietnamese subset →
