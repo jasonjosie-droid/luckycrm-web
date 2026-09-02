@@ -389,6 +389,9 @@
   --action:            var(--c-action);        /* nút mang chữ Việt */
   --action-on:         var(--c-action-on);
   --action-hover:      var(--accent-800);
+  --action-subtle:     var(--accent-100);   /* ô palette action · vá ca 9 (BD-02: L3 không đọc L1) */
+  --action-muted:      var(--accent-200);   /* dùng chung cho palette chrome-en (cùng họ neo) */
+  --action-emphasized: var(--accent-300);
   --chrome-en:         var(--c-chrome-en);     /* sidebar · menu tiếng Anh */
   --chrome-en-on:      var(--c-chrome-en-on);
   --anchor:            var(--c-anchor);        /* icon active · gạch chỉ báo */
