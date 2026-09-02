@@ -1,0 +1,3 @@
+# baseline for kt-ds-derivation row count · M6 DRV-04
+# generated 2026-09-02T05:21:02.517Z
+62
