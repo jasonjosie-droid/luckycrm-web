@@ -45,6 +45,7 @@ export const GUARD_TO_SURVEY_CATS = Object.freeze({
   'g20-component-l1-color':   Object.freeze([]), // K-DS-only structural (BD-02) · no direct survey cat
   'g22-pair-bg-ink':          Object.freeze([]), // K-DS-only structural (BD-09 · D316 cơ chế ①) · no direct survey cat
   'g22b-ink-opaque':          Object.freeze([]), // K-DS-only structural (D338 · alpha over surface) · no direct survey cat
+  'g22c-cat-cells':           Object.freeze([]), // K-DS-only structural (L2-SPEC §2.5 · 5×8 palette) · no direct survey cat
   'g24b-classname-override':  Object.freeze([]),
   'g24c-template-ternary':    Object.freeze([]),
   'g25-important':            Object.freeze(['2c-important']),
