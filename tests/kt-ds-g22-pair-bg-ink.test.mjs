@@ -28,8 +28,8 @@
 // Expected at db35a61: 0 unpaired (all 3 L1 §1.2 pairs + all 5 L2 §2.5
 // solid+contrast pairs are complete per MASTER spot-check).
 
-import { readFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { readdirSync, statSync, readFileSync } from 'node:fs';
+import { join, dirname, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertExemptions } from './_lib/exemptions.mjs';
 import { loadBaseline, ratchet, writeBaseline } from './_lib/ratchet.mjs';
@@ -38,9 +38,24 @@ import { stripComments } from './_lib/strip-comments.mjs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const ROOT = join(__dirname, '..');
-const GLOBALS = join(ROOT, 'src', 'app', 'globals.css');
+const SRC = join(ROOT, 'src');
 const BASELINE = join(__dirname, '__baselines__', 'kt-ds-g22-pair-bg-ink.txt');
 const TAG = '[kt-ds-g22-pair-bg-ink · G-22]';
+
+// Walk src/**/*.css per MASTER notice 03/09 (DS-2 lô 4 will introduce
+// ds-layers.css · guards must not hard-code globals.css). L1/L2 tokens SHOULD
+// live only in globals.css by §5 nhà chung, but if any other .css file
+// declares an L1 `--c-<role>:` or L2 `--cat-<hue>-solid:` without its ink
+// companion, G-22 catches it wherever it lands.
+function walkCss(dir, out) {
+  let entries; try { entries = readdirSync(dir); } catch { return; }
+  for (const name of entries) {
+    const p = join(dir, name);
+    let st; try { st = statSync(p); } catch { continue; }
+    if (st.isDirectory()) walkCss(p, out);
+    else if (extname(name).toLowerCase() === '.css') out.push(p);
+  }
+}
 
 // Pure fn: scan a CSS text (already-stripped of comments recommended). Returns
 // Array<{ line, name, expected }> — one entry per solid-BG declaration whose
@@ -95,12 +110,19 @@ const invokedAsMain = typeof process.argv[1] === 'string'
   && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (invokedAsMain) {
-  const raw = readFileSync(GLOBALS, 'utf8');
-  const scanned = stripComments(raw);
-  const rel = 'src/app/globals.css';
-  const violations = scanForPairViolations(scanned);
+  const files = [];
+  walkCss(SRC, files);
   const hits = new Set();
-  for (const v of violations) hits.add(`${rel}:${v.line}`);
+  const violationsByFile = new Map();
+  for (const f of files) {
+    let raw; try { raw = readFileSync(f, 'utf8'); } catch { continue; }
+    const scanned = stripComments(raw);
+    const violations = scanForPairViolations(scanned);
+    if (violations.length === 0) continue;
+    const rel = relative(ROOT, f).replace(/\\/g, '/');
+    violationsByFile.set(rel, violations);
+    for (const v of violations) hits.add(`${rel}:${v.line}`);
+  }
 
   if (process.env.UPDATE_KT_DS_BASELINES === '1') {
     const n = writeBaseline(BASELINE, hits, 'G-22 · pre-existing solid-BG tokens without paired -on/-contrast (bootstrap = DS-4 red map)', { rootDir: ROOT });
@@ -113,21 +135,24 @@ if (invokedAsMain) {
     console.warn(`${TAG} baseline can be shrunk · ${fixed.length} entries — rerun with UPDATE_KT_DS_BASELINES=1`);
   }
   if (newHits.length > 0) {
-    console.error(`\n${TAG} FAIL · ${newHits.length} new solid-BG token without paired ink (globals.css):`);
+    console.error(`\n${TAG} FAIL · ${newHits.length} new solid-BG token without paired ink:`);
     for (const h of newHits) {
-      const line = Number(h.split(':').pop());
-      const v = violations.find((x) => x.line === line);
+      const idx = h.lastIndexOf(':');
+      const rel = h.slice(0, idx);
+      const line = Number(h.slice(idx + 1));
+      const vs = violationsByFile.get(rel) || [];
+      const v = vs.find((x) => x.line === line);
       const detail = v ? ` (${v.name} expects ${v.expected})` : '';
       console.error(`  · ${h}${detail}`);
     }
     console.error(`
 ${TAG} BD-09 (D316 cơ chế ①): mọi nền ĐẶC phải có mực đi kèm.
-Fix: add the missing '-on' / '-contrast' companion in globals.css at the same
-declaration section, so consumers painting a solid surface with this token can
-pin readable text without guessing contrast.
+Fix: add the missing '-on' / '-contrast' companion in the SAME .css file at the
+same declaration section, so consumers painting a solid surface with this token
+can pin readable text without guessing contrast.
 `);
     process.exit(1);
   }
-  console.log(`${TAG} PASS · scanned 1 .css file (globals.css) · 0 unpaired solid-BG · ${baseline.size} baseline`);
+  console.log(`${TAG} PASS · scanned ${files.length} .css file · 0 unpaired solid-BG · ${baseline.size} baseline`);
   process.exit(0);
 }
