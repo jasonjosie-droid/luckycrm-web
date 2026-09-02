@@ -421,6 +421,63 @@
   --drawer-item-selected-bg: var(--bg-selected);
   --drawer-item-selected-fg: var(--accent-800);
 
+  /* ── 2.5 · HỌ MÀU HẠNG MỤC · 5 họ × 8 ô ────────────────  DR-38 · D327 · D331
+     🟥 α (D3 · 02/09): hex đã CHUYỂN xuống L1 §1.15 (--raw-cat-*). L2 §2.5 chỉ
+     var(--raw-cat-*). BD-01 nguyên vẹn "L2 chỉ var()".
+     🟥 MỌI họ cài ĐỦ TÁM Ô, cùng tên, cùng thứ tự. Họ thiếu ô ⇒ G-22c ĐỎ.
+     Sinh từ `solid` bằng alpha trên giấy trắng: subtle α.12 · muted α.20
+     · emphasized α.32. `fg` và `solid` đã chốt ở D327/D331, KHÔNG đổi.
+     🟥 `contrast` KHÁC NHAU giữa các họ — đó là ĐÚNG, không phải bất nhất:
+     mỗi họ tự khai mực của mình. cyan/orange quá sáng cho chữ trắng.
+     ĐO 31/08 · mọi ô đều qua sàn:
+        contrast/solid  5.38 · 4.89 · 7.10 · 5.48 · 6.29   (sàn 4.5)
+        fg/subtle       6.21 · 6.30 · 6.45 · 6.37 · 6.56   (sàn S-19 5.5)
+        ink-2/subtle    6.59 · 6.53 · 6.47 · 6.52 · 6.50   (sàn S-19 5.5) */
+  --cat-cyan-solid:      var(--raw-cat-cyan-solid);
+  --cat-cyan-contrast:   var(--raw-cat-cyan-contrast);
+  --cat-cyan-fg:         var(--raw-cat-cyan-fg);
+  --cat-cyan-subtle:     var(--raw-cat-cyan-subtle);
+  --cat-cyan-muted:      var(--raw-cat-cyan-muted);
+  --cat-cyan-emphasized: var(--raw-cat-cyan-emphasized);
+  --cat-cyan-border:     var(--raw-cat-cyan-border);
+  --cat-cyan-focus:      var(--raw-cat-cyan-focus);
+
+  --cat-orange-solid:      var(--raw-cat-orange-solid);
+  --cat-orange-contrast:   var(--raw-cat-orange-contrast);
+  --cat-orange-fg:         var(--raw-cat-orange-fg);
+  --cat-orange-subtle:     var(--raw-cat-orange-subtle);
+  --cat-orange-muted:      var(--raw-cat-orange-muted);
+  --cat-orange-emphasized: var(--raw-cat-orange-emphasized);
+  --cat-orange-border:     var(--raw-cat-orange-border);
+  --cat-orange-focus:      var(--raw-cat-orange-focus);
+
+  --cat-violet-solid:      var(--raw-cat-violet-solid);
+  --cat-violet-contrast:   var(--raw-cat-violet-contrast);
+  --cat-violet-fg:         var(--raw-cat-violet-fg);
+  --cat-violet-subtle:     var(--raw-cat-violet-subtle);
+  --cat-violet-muted:      var(--raw-cat-violet-muted);
+  --cat-violet-emphasized: var(--raw-cat-violet-emphasized);
+  --cat-violet-border:     var(--raw-cat-violet-border);
+  --cat-violet-focus:      var(--raw-cat-violet-focus);
+
+  --cat-green-solid:      var(--raw-cat-green-solid);
+  --cat-green-contrast:   var(--raw-cat-green-contrast);
+  --cat-green-fg:         var(--raw-cat-green-fg);
+  --cat-green-subtle:     var(--raw-cat-green-subtle);
+  --cat-green-muted:      var(--raw-cat-green-muted);
+  --cat-green-emphasized: var(--raw-cat-green-emphasized);
+  --cat-green-border:     var(--raw-cat-green-border);
+  --cat-green-focus:      var(--raw-cat-green-focus);
+
+  --cat-rose-solid:      var(--raw-cat-rose-solid);
+  --cat-rose-contrast:   var(--raw-cat-rose-contrast);
+  --cat-rose-fg:         var(--raw-cat-rose-fg);
+  --cat-rose-subtle:     var(--raw-cat-rose-subtle);
+  --cat-rose-muted:      var(--raw-cat-rose-muted);
+  --cat-rose-emphasized: var(--raw-cat-rose-emphasized);
+  --cat-rose-border:     var(--raw-cat-rose-border);
+  --cat-rose-focus:      var(--raw-cat-rose-focus);
+
   /* ═══ K-DS L2 · SEMANTIC · BẢN KHẮC · end ═══ */
 }
 
