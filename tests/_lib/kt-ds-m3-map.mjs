@@ -41,6 +41,7 @@ import { resolve } from 'node:path';
 // cross-media-query dups postcss counts (B semantic) stay OUT per Jason phán;
 // scan/merge.mjs is not edited (5C parked per BLIND_ZONES §3).
 export const GUARD_TO_SURVEY_CATS = Object.freeze({
+  'g16-fontsize':             Object.freeze([]), // K-DS-only structural (L1-SPEC §1.5 · R9-1 9-nấc) · no direct survey cat (1g-fontsize-inline covered by DS-1 verify · G-16 focuses on off-scale values not shape)
   'g19b-zindex-manual':       Object.freeze(['1l-zindex', '1l-zindex-css']),
   'g20-component-l1-color':   Object.freeze([]), // K-DS-only structural (BD-02) · no direct survey cat
   'g20b-component-l2-color':  Object.freeze([]), // K-DS-only structural (BD-03) · no direct survey cat · L2 + legacy business tokens · chart/data exempt
