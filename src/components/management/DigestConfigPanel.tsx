@@ -225,8 +225,8 @@ const btnPrimaryStyle: React.CSSProperties = {
   padding: '8px 16px',
   border: 'none',
   borderRadius: '4px',
-  background: 'var(--chrome-en)',
-  color: 'white',
+  background: 'var(--action)',
+  color: 'var(--action-on)',
   cursor: 'pointer',
   fontSize: '14px',
 };

@@ -66,8 +66,8 @@
   --c-anchor-on:     #0a0a0a;   /* 4.89:1 · KHÔNG phải trắng (4.05 trượt) · D335 */
   --c-action:        #9d3005;   /* accent-700 · nút mang chữ TIẾNG VIỆT */
   --c-action-on:     #ffffff;   /* 7.35:1 · qua sàn S-19 5.5 */
-  --c-chrome-en:     #c03d09;   /* accent-600 · chrome tiếng ANH (D302 · X-04) */
-  --c-chrome-en-on:  #ffffff;   /* 5.37:1 · qua 4.5, KHÔNG dùng cho chữ Việt */
+  --c-chrome-en:     #e14a0e;   /* accent-500 = NEO · chrome tiếng ANH (D335 ĐẢO accent-600 · D302 · X-04) · vá LÔ 1-FIX 03/09 */
+  --c-chrome-en-on:  #0a0a0a;   /* 4.89:1 · mực gần-đen trên neo (D335 · R11) · qua 4.5 · KHÔNG dùng cho chữ Việt (sàn S-19 5.5) */
 
   /* ── 1.3 · THANG CAM · neo #e14a0e ở nấc 500 ───────────────────────  D327
      🟥 L1 authoritative; legacy K-PALETTE-ROOT --accent-* declarations moved here.
@@ -762,7 +762,7 @@ button.lp-btn-primary:hover { opacity: 0.92; }
 .gag-appbar-btn:hover { background: color-mix(in srgb, var(--n-900) 8%, transparent); color: var(--text-primary); }
 .gag-avatar {
   width: 32px; height: 32px; border-radius: 50%;
-  background: var(--chrome-en); color: var(--action-primary-fg);
+  background: var(--chrome-en); color: var(--chrome-en-on);
   display: grid; place-items: center;
   font-weight: 500; font-size: 14px;
   margin-left: 4px; border: 0; cursor: pointer;
@@ -833,7 +833,7 @@ button.lp-btn-primary:hover { opacity: 0.92; }
 .gag-workspace-btn {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 10px 14px;
-  background: var(--chrome-en); color: var(--action-primary-fg);
+  background: var(--chrome-en); color: var(--chrome-en-on);
   font-size: 14px; font-weight: 500;
   border-radius: 20px; width: 100%; border: 0; cursor: pointer;
   font-family: inherit;
