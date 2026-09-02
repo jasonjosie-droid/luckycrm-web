@@ -79,7 +79,7 @@ export default function ScheduleForm({ jobs }: { jobs: JobDef[] }) {
             const dayOfWeek = s?.dayOfWeek ?? 1;
             const enabled = s?.enabled ?? true;
             return (
-              <tr key={j.jobKey} style={{ borderBottom: '1px solid var(--border)' }}>
+              <tr key={j.jobKey} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
                 <td style={{ padding: 10, fontWeight: 600 }}>{j.jobKey}</td>
                 <td className="muted" style={{ padding: 10, fontSize: 13 }}>{j.label}</td>
                 <td style={{ padding: 10 }}>

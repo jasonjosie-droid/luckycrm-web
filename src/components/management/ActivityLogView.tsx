@@ -217,18 +217,18 @@ const labelStyle: React.CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
   fontSize: '13px',
-  color: 'var(--gag-muted)',
+  color: 'var(--text-secondary)',
 };
 const inputStyle: React.CSSProperties = {
   padding: '6px 8px',
-  border: '1px solid var(--gag-border)',
+  border: '1px solid var(--border-decorative)',
   borderRadius: '4px',
   minWidth: '180px',
   marginTop: '4px',
 };
 const btnStyle: React.CSSProperties = {
   padding: '8px 16px',
-  border: '1px solid var(--gag-border)',
+  border: '1px solid var(--border-decorative)',
   borderRadius: '4px',
   background: 'var(--surface-raised)',
   cursor: 'pointer',
@@ -242,15 +242,15 @@ const tableStyle: React.CSSProperties = {
 const thStyle: React.CSSProperties = {
   textAlign: 'left',
   padding: '8px',
-  borderBottom: '2px solid var(--gag-border)',
+  borderBottom: '2px solid var(--border-decorative)',
   fontWeight: 600,
 };
 const tdStyle: React.CSSProperties = {
   padding: '8px',
-  borderBottom: '1px solid var(--gag-border-soft)',
+  borderBottom: '1px solid var(--border-subtle)',
 };
 const emptyStyle: React.CSSProperties = {
-  color: 'var(--gag-muted)',
+  color: 'var(--text-secondary)',
   padding: '24px 0',
   textAlign: 'center',
   fontStyle: 'italic',

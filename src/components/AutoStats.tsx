@@ -100,7 +100,7 @@ function renderValue(meta: FieldMeta, v: unknown, currency: string | null): Reac
       return (
         <div className="flex flex-wrap gap-1">
           {arr.slice(0, 20).map((it, i) => (
-            <span key={i} className="text-xs" style={{ background: 'var(--surface)', padding: '2px 6px', borderRadius: 4, border: '1px solid var(--border)' }}>
+            <span key={i} className="text-xs" style={{ background: 'var(--surface)', padding: '2px 6px', borderRadius: 4, border: '1px solid var(--border-decorative)' }}>
               {String(it)}
             </span>
           ))}
@@ -225,13 +225,13 @@ export default function AutoStats({
         if (!rows || rows.length === 0) return null;
         return (
           <div key={cat} className="card overflow-hidden">
-            <div className="px-4 py-2 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface)' }}>
+            <div className="px-4 py-2 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border-decorative)', background: 'var(--surface)' }}>
               {CATEGORY_LABEL[cat]} <span className="muted font-normal">· {rows.length} field</span>
               {cat === 'money' && mode === 'usd' && <span className="muted font-normal text-xs ml-2">· USD frozen</span>}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-0" style={{ borderTop: 0 }}>
               {rows.map(({ meta, value }) => (
-                <div key={meta.key} className="px-4 py-3" style={{ borderRight: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
+                <div key={meta.key} className="px-4 py-3" style={{ borderRight: '1px solid var(--border-decorative)', borderBottom: '1px solid var(--border-decorative)' }}>
                   <div className="muted text-xs uppercase tracking-wide flex items-center gap-1" title={meta.hint || undefined}>
                     <span>{meta.label}</span>
                     {meta.typedColumn && <span title="Typed column" style={{ color: 'var(--muted)', fontSize: 9 }}><Icon name="star" size={9} /></span>}
@@ -253,14 +253,14 @@ export default function AutoStats({
               accent for status) AND broke dark theme (low contrast). Now uses
               --surface + red-tinted --ink to match the existing red-accent status
               badges elsewhere; both themes respect the token. */}
-          <div className="px-4 py-2 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--data-neg)' }}>
+          <div className="px-4 py-2 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border-decorative)', background: 'var(--surface)', color: 'var(--data-neg)' }}>
             <Icon name="warning" size={13} className="inline-block align-[-2px] mr-1" /> Unknown fields ({grouped.unknown.length}) — chưa có trong Field Registry
           </div>
           <div className="p-3 text-xs">
             <div className="muted mb-2">Ext gửi các field này nhưng registry chưa mô tả — cần add row vào <code>src/lib/field-registry.ts</code>:</div>
             <div className="flex flex-wrap gap-1">
               {grouped.unknown.map((k) => (
-                <span key={k} className="font-mono" style={{ background: 'var(--surface)', padding: '2px 6px', borderRadius: 4, border: '1px solid var(--border)' }}>
+                <span key={k} className="font-mono" style={{ background: 'var(--surface)', padding: '2px 6px', borderRadius: 4, border: '1px solid var(--border-decorative)' }}>
                   {k}
                 </span>
               ))}

@@ -366,7 +366,7 @@ export default function TrafficAnalysisClient() {
                 <strong>Enrich progress</strong>
                 <span style={muted}>{progress.done}/{progress.total}</span>
               </div>
-              <div style={{ height: 8, background: 'var(--border)', borderRadius: 4, overflow: 'hidden', marginBottom: 8 }}>
+              <div style={{ height: 8, background: 'var(--border-decorative)', borderRadius: 4, overflow: 'hidden', marginBottom: 8 }}>
                 <div style={{ height: '100%', width: `${progress.total ? (progress.done / progress.total * 100) : 0}%`, background: 'var(--badge-good-bg)', transition: 'width 0.2s' }} />
               </div>
               <div style={{ background: 'var(--surface-console)', color: 'var(--text-on-console)', padding: 10, fontFamily: 'monospace', fontSize: 11, height: 160, overflow: 'auto', borderRadius: 6 }}>
@@ -418,7 +418,7 @@ export default function TrafficAnalysisClient() {
                   {paged.map((it) => {
                     const m = matches[it.domain];
                     return (
-                      <tr key={it.domain} style={{ borderBottom: '1px solid var(--border)' }}>
+                      <tr key={it.domain} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
                         <td style={td}><input type="checkbox" className="lp-checkbox" checked={selected.has(it.domain)} onChange={() => toggle(it.domain)} /></td>
                         <td style={{ ...td, fontFamily: 'monospace' }}>{it.domain}</td>
                         <td style={td}><StatusBadge status={it.snapshot?.status || 'pending'} /></td>

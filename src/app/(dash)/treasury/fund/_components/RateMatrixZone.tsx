@@ -101,7 +101,7 @@ function RateMatrixByAccountType({ accountType, rows }: { accountType: string; r
                   }
                   // Rút gọn: rate của chính tháng đã bằng rate hiện dùng ⇒ chênh = 0.
                   // K9a sẽ so với rate ĐỢT nạp thực để ra chênh có ý nghĩa.
-                  return <td key={`chenh-${cur}`} style={{ textAlign: 'right', color: 'var(--m11-muted)' }}>0</td>;
+                  return <td key={`chenh-${cur}`} style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>0</td>;
                 })}
               </tr>
             ))}

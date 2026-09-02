@@ -17,7 +17,7 @@ export default function CurrencyToggle() {
   return (
     <div
       className="inline-flex items-center rounded border overflow-hidden"
-      style={{ borderColor: 'var(--border)', height: 32 }}
+      style={{ borderColor: 'var(--border-decorative)', height: 32 }}
       title="Chuyển đổi hiển thị Native / USD (dashboard, accounts, detail)"
     >
       {opts.map((o) => {
@@ -32,7 +32,7 @@ export default function CurrencyToggle() {
             className="text-xs px-3"
             style={{
               background: active ? 'var(--ink)' : 'transparent',
-              color: active ? 'var(--bg)' : 'var(--muted)',
+              color: active ? 'var(--surface-panel)' : 'var(--muted)',
               border: 0,
               cursor: hydrated ? 'pointer' : 'wait',
               height: '100%',

@@ -66,14 +66,14 @@ export default function WorkspaceSwitcher({ activeId, activeName }: { activeId: 
         <>
           <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 50 }} />
           <div className="card" role="menu" aria-label="Workspace switcher" style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', width: 260, zIndex: 51, boxShadow: 'var(--shadow-panel)' }}>
-            <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)', fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--muted)', fontWeight: 700 }}>Workspaces ({items.length})</div>
+            <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border-decorative)', fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--muted)', fontWeight: 700 }}>Workspaces ({items.length})</div>
             <div style={{ maxHeight: 320, overflowY: 'auto' }}>
               {items.map((m) => (
                 <button key={m.workspace.id} onClick={() => switchTo(m.workspace.id)} disabled={busy}
                   role="menuitem"
                   aria-current={m.workspace.id === activeId ? 'true' : undefined}
                   style={{ width: '100%', textAlign: 'left', padding: '10px 14px', border: 0, background: m.workspace.id === activeId ? 'var(--surface)' : 'transparent', color: 'var(--ink)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10, fontSize: 13 }}>
-                  <span style={{ width: 6, height: 6, borderRadius: 999, background: m.workspace.id === activeId ? 'var(--data-pos)' : 'var(--border)', flexShrink: 0 }} />
+                  <span style={{ width: 6, height: 6, borderRadius: 999, background: m.workspace.id === activeId ? 'var(--data-pos)' : 'var(--border-decorative)', flexShrink: 0 }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontWeight: m.workspace.id === activeId ? 600 : 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.workspace.name}</div>
                     <div className="muted text-xs">{m.role}{m.isDefault ? ' · default' : ''}</div>
@@ -86,7 +86,7 @@ export default function WorkspaceSwitcher({ activeId, activeName }: { activeId: 
                 </div>
               )}
             </div>
-            <div style={{ padding: '8px 14px', borderTop: '1px solid var(--border)' }}>
+            <div style={{ padding: '8px 14px', borderTop: '1px solid var(--border-decorative)' }}>
               <button className="text-xs hover:underline muted" onClick={() => { setOpen(false); router.push('/workspaces'); }}>{items.length === 0 ? 'Setup workspace →' : 'Manage workspaces →'}</button>
             </div>
           </div>

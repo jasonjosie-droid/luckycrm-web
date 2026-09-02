@@ -30,8 +30,8 @@ export default function ViewModeSwitcher({ mode }: { mode: string }) {
       aria-label="Data lens"
       style={{
         display: 'inline-flex', alignItems: 'center', height: 28,
-        border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden',
-        background: 'var(--bg)', opacity: busy ? 0.6 : 1,
+        border: '1px solid var(--border-decorative)', borderRadius: 8, overflow: 'hidden',
+        background: 'var(--surface-panel)', opacity: busy ? 0.6 : 1,
       }}
     >
       {MODES.map((m, i) => {
@@ -45,9 +45,9 @@ export default function ViewModeSwitcher({ mode }: { mode: string }) {
             title={m.hint}
             style={{
               height: '100%', padding: '0 10px', fontSize: 11, fontWeight: active ? 700 : 500,
-              border: 0, borderLeft: i === 0 ? 0 : '1px solid var(--border)',
+              border: 0, borderLeft: i === 0 ? 0 : '1px solid var(--border-decorative)',
               background: active ? 'var(--ink)' : 'transparent',
-              color: active ? 'var(--bg)' : 'var(--muted)',
+              color: active ? 'var(--surface-panel)' : 'var(--muted)',
               cursor: busy ? 'default' : 'pointer', whiteSpace: 'nowrap',
             }}
           >

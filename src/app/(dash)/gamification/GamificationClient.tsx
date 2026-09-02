@@ -42,7 +42,7 @@ export default function GamificationClient({ board, badges, employees, canManage
       <div className="flex gap-2 mb-4">
         {(['leaderboard', 'badges', 'award'] as const).map((t) => (
           <button key={t} className="lp-btn"
-            style={{ background: tab === t ? 'var(--ink)' : 'var(--bg)', color: tab === t ? 'var(--bg)' : 'var(--ink)' }}
+            style={{ background: tab === t ? 'var(--ink)' : 'var(--surface-panel)', color: tab === t ? 'var(--surface-panel)' : 'var(--ink)' }}
             onClick={() => setTab(t)}>
             {t === 'leaderboard' ? 'Leaderboard' : t === 'badges' ? 'Badge catalog' : 'Trao thưởng'}
           </button>

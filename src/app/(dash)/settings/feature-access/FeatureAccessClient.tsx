@@ -63,11 +63,11 @@ export default function FeatureAccessClient() {
           <table className="lp-table w-full text-sm" style={{ borderCollapse: 'collapse', minWidth: 640 }}>
             <thead>
               <tr>
-                <th className="text-left p-2" style={{ borderBottom: '1px solid var(--border)', position: 'sticky', left: 0, background: 'var(--bg)' }}>
+                <th className="text-left p-2" style={{ borderBottom: '1px solid var(--border-decorative)', position: 'sticky', left: 0, background: 'var(--surface-panel)' }}>
                   Workspace
                 </th>
                 {features.map((f) => (
-                  <th key={f.key} className="p-2 text-xs font-medium" style={{ borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' }}>
+                  <th key={f.key} className="p-2 text-xs font-medium" style={{ borderBottom: '1px solid var(--border-decorative)', whiteSpace: 'nowrap' }}>
                     {f.label}
                   </th>
                 ))}
@@ -76,7 +76,7 @@ export default function FeatureAccessClient() {
             <tbody>
               {workspaces.map((ws) => (
                 <tr key={ws.id}>
-                  <td className="p-2" style={{ borderBottom: '1px solid var(--border)', position: 'sticky', left: 0, background: 'var(--bg)' }}>
+                  <td className="p-2" style={{ borderBottom: '1px solid var(--border-decorative)', position: 'sticky', left: 0, background: 'var(--surface-panel)' }}>
                     <div className="font-medium">{ws.name}</div>
                     <div className="text-xs muted font-mono">{ws.slug}</div>
                   </td>
@@ -84,7 +84,7 @@ export default function FeatureAccessClient() {
                     const on = ws.grants.includes(f.key);
                     const cellId = `${ws.id}:${f.key}`;
                     return (
-                      <td key={f.key} className="p-2 text-center" style={{ borderBottom: '1px solid var(--border)' }}>
+                      <td key={f.key} className="p-2 text-center" style={{ borderBottom: '1px solid var(--border-decorative)' }}>
                         <input
                           type="checkbox"
                           className="lp-checkbox"

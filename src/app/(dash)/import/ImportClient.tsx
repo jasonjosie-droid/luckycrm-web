@@ -77,7 +77,7 @@ export default function ImportClient() {
           style={{
             width: '100%', minHeight: 360, fontFamily: 'ui-monospace, "SF Mono", Consolas, monospace',
             fontSize: 12, padding: 12, background: 'var(--surface)', color: 'var(--ink)',
-            border: '1px solid var(--border)', borderRadius: 6, resize: 'vertical',
+            border: '1px solid var(--border-decorative)', borderRadius: 6, resize: 'vertical',
           }}
         />
       </div>

@@ -64,7 +64,7 @@ export default function NotificationBell() {
         <>
           <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 50 }} />
           <div className="card" style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', width: 'min(360px, calc(100vw - 20px))', zIndex: 51, boxShadow: 'var(--shadow-panel)', maxHeight: 480, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-            <div style={{ padding: '12px 14px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ padding: '12px 14px', borderBottom: '1px solid var(--border-decorative)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div className="font-semibold text-sm">Notifications {unread > 0 && <span className="muted">({unread} chưa đọc)</span>}</div>
               <div className="flex items-center gap-3">
                 {/* IA v2 · N2b (2026-08-12) · D16 — bell là entry-point tới Alerts v2
@@ -78,7 +78,7 @@ export default function NotificationBell() {
               {items.length === 0 ? (
                 <div style={{ padding: 32, textAlign: 'center' }} className="muted text-sm">Không có notification chưa đọc</div>
               ) : items.map((n) => (
-                <div key={n.id} style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)' }}>
+                <div key={n.id} style={{ padding: '10px 14px', borderBottom: '1px solid var(--border-decorative)' }}>
                   <div className="flex items-start gap-2">
                     <div style={{ width: 6, height: 6, borderRadius: 999, background: SEV_COLORS[n.severity] || 'var(--text-secondary)', flexShrink: 0, marginTop: 7 }} />
                     <div className="flex-1 min-w-0">

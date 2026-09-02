@@ -166,7 +166,7 @@ export default function TopupFormModal({ accountTypes, currencies, affiliateOffe
         </div>
 
         {/* Suy ra sống — Phí + TT VNĐ. KHÔNG có ô nhập, hiện readonly. */}
-        <div className="p-3 mb-3 rounded text-sm" style={{ background: 'var(--surface-raised)', border: '1px solid var(--border)' }}>
+        <div className="p-3 mb-3 rounded text-sm" style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-decorative)' }}>
           <div className="mb-1"><b>Phí (suy ra):</b> <span className="font-mono">{feeDerived == null ? '—' : `${feeDerived.toLocaleString()} ${currencyCode}`}</span></div>
           <div><b>TT VNĐ (suy ra · giá mua):</b> <span className="font-mono">{ttVndDerived == null ? '—' : `₫${Math.round(ttVndDerived).toLocaleString()}`}</span></div>
         </div>

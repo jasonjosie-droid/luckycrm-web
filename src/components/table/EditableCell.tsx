@@ -94,16 +94,16 @@ export default function EditableCell({
           style={{
             width: '100%',
             padding: '2px 6px',
-            border: '1px solid var(--m11-accent)',
+            border: '1px solid var(--action)',
             borderRadius: 3,
             fontSize: 12,
-            background: 'var(--m11-panel)',
-            color: 'var(--m11-ink)',
+            background: 'var(--surface-panel)',
+            color: 'var(--text-primary)',
             outline: 'none',
           }}
         />
         {saving && <span style={{ fontSize: 10, opacity: 0.6 }}>…</span>}
-        {error && <span title={error} style={{ fontSize: 10, color: 'var(--m11-bad)' }}>!</span>}
+        {error && <span title={error} style={{ fontSize: 10, color: 'var(--state-bad)' }}>!</span>}
       </span>
     );
   }

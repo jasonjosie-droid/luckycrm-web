@@ -2,9 +2,9 @@
    Token M11 v2 (globals.css :root). */
 
 .th-workspace {
-  font-family: var(--m11-font);
-  background: var(--m11-bg);
-  color: var(--m11-ink);
+  font-family: var(--font-sans);
+  background: var(--surface-page);
+  color: var(--text-primary);
   min-height: 100%;
   padding: 16px;
   margin: -16px;
@@ -17,7 +17,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 12px 16px 16px;
-  border-bottom: 1px solid var(--m11-border);
+  border-bottom: 1px solid var(--border-decorative);
   margin-bottom: 16px;
   flex-wrap: wrap;
 }
@@ -26,16 +26,16 @@
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.015em;
-  color: var(--m11-ink);
+  color: var(--text-primary);
 }
 .th-title-accent {
-  color: var(--m11-accent-2);
+  color: var(--action-hover);
   padding: 0 3px;
-  border-bottom: 2px solid var(--m11-accent);
+  border-bottom: 2px solid var(--action);
 }
 .th-breadcrumb {
   font-size: 11px;
-  color: var(--m11-muted);
+  color: var(--text-secondary);
   margin-top: 3px;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -43,10 +43,10 @@
 
 /* ─── Tier accordion (K4b · D115c) ─────────────────────────────────────── */
 .th-tier {
-  background: var(--m11-panel);
-  border: 1px solid var(--m11-border);
+  background: var(--surface-panel);
+  border: 1px solid var(--border-decorative);
   border-radius: 6px;
-  box-shadow: var(--m11-shadow-panel);
+  box-shadow: var(--shadow-panel);
   overflow: hidden;              /* clip inner shadows/borders — KHÔNG scroll */
   margin-bottom: 12px;
 }
@@ -55,13 +55,13 @@
   align-items: center;
   gap: 10px;
   padding: 12px 16px;
-  background: var(--m11-panel-alt);
-  border-bottom: 1px solid var(--m11-accent);
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--action);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--m11-ink);
+  color: var(--text-primary);
   cursor: default;
   user-select: none;
 }
@@ -69,12 +69,12 @@
   cursor: pointer;
 }
 .th-tier-head[role="button"]:hover {
-  background: color-mix(in srgb, var(--m11-panel-alt) 85%, var(--m11-accent));
+  background: color-mix(in srgb, var(--surface-raised) 85%, var(--action));
 }
 .th-tier-chevron {
   width: 14px;
   display: inline-block;
-  color: var(--m11-muted);
+  color: var(--text-secondary);
   font-size: 12px;
 }
 .th-tier-label {
@@ -85,7 +85,7 @@
   font-weight: 500;
   text-transform: none;
   letter-spacing: 0;
-  color: var(--m11-muted-2);
+  color: var(--fg-muted);
   font-size: 11px;
 }
 .th-tier-body {
@@ -96,12 +96,12 @@
 }
 .th-tier-subblock {
   padding: 8px 0 0;
-  border-top: 1px dashed var(--m11-border-soft);
+  border-top: 1px dashed var(--border-subtle);
 }
 .th-tier-subblock-title {
   font-size: 11px;
   font-weight: 600;
-  color: var(--m11-muted-2);
+  color: var(--fg-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-bottom: 6px;
@@ -129,41 +129,41 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--m11-muted);
+  color: var(--text-secondary);
 }
 .th-stat-val {
-  font-family: var(--m11-font);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
   font-size: 20px;
   font-weight: 700;
-  color: var(--m11-ink);
+  color: var(--text-primary);
   letter-spacing: -0.02em;
 }
-.th-stat-val.muted { color: var(--m11-muted); font-weight: 500; }
+.th-stat-val.muted { color: var(--text-secondary); font-weight: 500; }
 
 /* ─── Tabs (Tầng 2) ─────────────────────────────────────────────────────── */
 .th-tabs {
   display: flex;
   gap: 4px;
-  border-bottom: 1px solid var(--m11-border-soft);
+  border-bottom: 1px solid var(--border-subtle);
   margin-bottom: 8px;
 }
 .th-tab {
   padding: 8px 14px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--m11-muted-2);
+  color: var(--fg-muted);
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
   cursor: pointer;
-  font-family: var(--m11-font);
+  font-family: var(--font-sans);
 }
-.th-tab:hover { color: var(--m11-ink); }
+.th-tab:hover { color: var(--text-primary); }
 .th-tab.active {
-  color: var(--m11-ink);
-  border-bottom-color: var(--m11-accent);
+  color: var(--text-primary);
+  border-bottom-color: var(--action);
 }
 
 /* ─── Nút mini (dùng chung header + hàng nhập) ─────────────────────────── */
@@ -172,38 +172,38 @@
   font-size: 11px;
   font-weight: 500;
   border-radius: 4px;
-  border: 1px solid var(--m11-border);
+  border: 1px solid var(--border-decorative);
   background: transparent;
-  color: var(--m11-ink);
+  color: var(--text-primary);
   cursor: pointer;
   transition: all 0.15s ease;
-  font-family: var(--m11-font);
+  font-family: var(--font-sans);
 }
 .th-btn-mini:hover {
-  background: var(--m11-panel-alt);
-  border-color: var(--m11-accent);
+  background: var(--surface-raised);
+  border-color: var(--action);
 }
 .th-btn-mini:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 .th-btn-primary {
-  background: var(--m11-accent-2);
-  color: var(--m11-panel);
-  border-color: var(--m11-accent-2);
+  background: var(--action-hover);
+  color: var(--surface-panel);
+  border-color: var(--action-hover);
 }
 .th-btn-primary:hover {
-  background: color-mix(in srgb, var(--m11-accent-2) 88%, black);
-  border-color: color-mix(in srgb, var(--m11-accent-2) 88%, black);
+  background: color-mix(in srgb, var(--action-hover) 88%, black);
+  border-color: color-mix(in srgb, var(--action-hover) 88%, black);
 }
 .th-btn-danger {
-  background: var(--m11-bad);
-  color: var(--m11-panel);
-  border-color: var(--m11-bad);
+  background: var(--state-bad);
+  color: var(--surface-panel);
+  border-color: var(--state-bad);
 }
 .th-btn-danger:hover {
-  background: color-mix(in srgb, var(--m11-bad) 88%, black);
-  border-color: color-mix(in srgb, var(--m11-bad) 88%, black);
+  background: color-mix(in srgb, var(--state-bad) 88%, black);
+  border-color: color-mix(in srgb, var(--state-bad) 88%, black);
 }
 
 /* ─── Ledger table (dùng cho tất cả bảng K4b · nhập kiểu sổ) ───────────── */
@@ -229,29 +229,29 @@
   align-items: baseline;
   gap: 10px;
   font-size: 11px;
-  color: var(--m11-muted-2);
+  color: var(--fg-muted);
 }
 .th-ledger-summary-label {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-size: 10px;
-  color: var(--m11-muted);
+  color: var(--text-secondary);
 }
 .th-ledger-summary-val {
-  font-family: var(--m11-font);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
   font-size: 15px;
   font-weight: 700;
-  color: var(--m11-ink);
+  color: var(--text-primary);
 }
 .th-ledger-summary-count {
   font-size: 11px;
-  color: var(--m11-muted);
+  color: var(--text-secondary);
 }
 .th-ledger-table-wrap {
-  border-top: 1px solid var(--m11-border-soft);
+  border-top: 1px solid var(--border-subtle);
   overflow-y: auto;
   max-height: 460px;
 }
@@ -259,23 +259,23 @@
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-family: var(--m11-font);
+  font-family: var(--font-sans);
   font-size: 12px;
-  color: var(--m11-ink);
+  color: var(--text-primary);
   table-layout: fixed;         /* cưỡng chế cột co lại thay vì tràn */
 }
 .th-ledger-table thead th {
   position: sticky;
   top: 0;
-  background: var(--m11-panel-alt);
-  color: var(--m11-muted-2);
+  background: var(--surface-raised);
+  color: var(--fg-muted);
   font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   padding: 8px 10px;
   height: 32px;
-  border-bottom: 1px solid var(--m11-border-soft);
+  border-bottom: 1px solid var(--border-subtle);
   z-index: 1;
   text-align: left;
   overflow: hidden;
@@ -283,47 +283,47 @@
 }
 .th-ledger-table tbody td {
   padding: 6px 10px;
-  border-bottom: 1px solid var(--m11-border-soft);
+  border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
   overflow: hidden;
   text-overflow: ellipsis;
   word-break: break-word;
 }
 .th-ledger-table tbody tr:hover {
-  background: var(--m11-panel-alt);
+  background: var(--surface-raised);
 }
 .th-ledger-empty {
   padding: 24px 12px !important;
   text-align: center;
-  color: var(--m11-muted);
+  color: var(--text-secondary);
   font-style: italic;
 }
 .th-ledger-total-top th {
-  background: color-mix(in srgb, var(--m11-panel-alt) 75%, var(--m11-accent)) !important;
-  color: var(--m11-ink) !important;
+  background: color-mix(in srgb, var(--surface-raised) 75%, var(--action)) !important;
+  color: var(--text-primary) !important;
   font-weight: 700 !important;
   font-size: 11px !important;
-  border-bottom: 2px solid var(--m11-accent) !important;
+  border-bottom: 2px solid var(--action) !important;
 }
 
 /* Hàng nhập kiểu sổ */
 .th-ledger-input-row td {
-  background: color-mix(in srgb, var(--m11-panel-alt) 90%, var(--m11-accent) 10%);
+  background: color-mix(in srgb, var(--surface-raised) 90%, var(--action) 10%);
   padding: 6px 8px;
 }
 .th-ledger-input-row .lp-input {
   width: 100%;
   padding: 4px 6px;
   font-size: 12px;
-  border: 1px solid var(--m11-border);
+  border: 1px solid var(--border-decorative);
   border-radius: 3px;
-  background: var(--m11-panel);
-  color: var(--m11-ink);
+  background: var(--surface-panel);
+  color: var(--text-primary);
 }
 .th-ledger-input-row .lp-input:focus {
   outline: none;
-  border-color: var(--m11-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--m11-accent) 30%, transparent);
+  border-color: var(--action);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--action) 30%, transparent);
 }
 .th-ledger-input-error td {
   background: var(--status-bad-bg);
@@ -344,7 +344,7 @@
 /* K4c · V6 F2 · CẤM display:flex trên <td> — nó làm colSpan không kéo hết chiều rộng.
    Bọc nội dung xác nhận trong .th-ledger-confirm-inner (div) rồi flex ở đó. */
 .th-ledger-confirm-row td {
-  background: color-mix(in srgb, var(--status-warn-bg) 95%, var(--m11-panel));
+  background: color-mix(in srgb, var(--status-warn-bg) 95%, var(--surface-panel));
   padding: 8px 10px;
 }
 .th-ledger-confirm-inner {
@@ -375,8 +375,8 @@
   display: inline-block;
   padding: 1px 6px;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--m11-accent) 15%, var(--m11-panel-alt));
-  color: var(--m11-ink);
+  background: color-mix(in srgb, var(--action) 15%, var(--surface-raised));
+  color: var(--text-primary);
   font-size: 11px;
   font-weight: 500;
 }
@@ -386,23 +386,23 @@
   display: inline-block;
   padding: 1px 6px;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--m11-muted-2) 15%, var(--m11-panel-alt));
-  color: var(--m11-muted-2);
+  background: color-mix(in srgb, var(--fg-muted) 15%, var(--surface-raised));
+  color: var(--fg-muted);
   font-size: 11px;
   font-weight: 500;
-  border: 1px dashed var(--m11-border-soft);
+  border: 1px dashed var(--border-subtle);
 }
 .th-ledger-help {
   padding: 8px 12px;
-  background: var(--m11-panel-alt);
-  border: 1px dashed var(--m11-border-soft);
+  background: var(--surface-raised);
+  border: 1px dashed var(--border-subtle);
   border-radius: 4px;
-  color: var(--m11-muted-2);
+  color: var(--fg-muted);
   font-size: 11px;
   margin-bottom: 8px;
 }
 .th-ledger-help b {
-  color: var(--m11-ink);
+  color: var(--text-primary);
 }
 .th-ledger-error {
   padding: 8px 12px;
@@ -419,7 +419,7 @@
   border-radius: 4px;
 }
 .th-ledger-extend-row td {
-  background: var(--m11-panel-alt);
+  background: var(--surface-raised);
   padding: 10px 14px;
 }
 .th-ledger-extend-grid {
@@ -427,13 +427,13 @@
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 8px 16px;
   font-size: 11px;
-  color: var(--m11-muted-2);
+  color: var(--fg-muted);
 }
 .th-ledger-extend-label {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--m11-muted);
+  color: var(--text-secondary);
   margin-right: 4px;
 }
 
@@ -445,9 +445,9 @@
 }
 .th-holdings-help {
   font-size: 11px;
-  color: var(--m11-muted-2);
+  color: var(--fg-muted);
   padding: 8px 12px;
-  background: var(--m11-panel-alt);
+  background: var(--surface-raised);
   border-radius: 4px;
   line-height: 1.6;
 }
@@ -463,16 +463,16 @@
 }
 .th-rate-help {
   font-size: 11px;
-  color: var(--m11-muted-2);
+  color: var(--fg-muted);
   padding: 8px 12px;
-  background: var(--m11-panel-alt);
+  background: var(--surface-raised);
   border-radius: 4px;
   line-height: 1.5;
 }
 .th-rate-block-title {
   font-size: 11px;
   font-weight: 600;
-  color: var(--m11-muted-2);
+  color: var(--fg-muted);
   margin-bottom: 4px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -481,16 +481,16 @@
   display: inline-block;
   padding: 1px 6px;
   border-radius: 3px;
-  background: var(--m11-pill);
-  color: var(--m11-ink);
-  font-family: var(--m11-font);
+  background: var(--bg-selected);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
   font-weight: 700;
   font-size: 10.5px;
 }
 
 /* ─── Utility (giữ từ bản cũ) ──────────────────────────────────────────── */
 .th-num {
-  font-family: var(--m11-font);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
   text-align: right;
@@ -498,9 +498,9 @@
   font-size: 12px;
   letter-spacing: 0;
 }
-.th-num.pos { color: var(--m11-good); font-weight: 600; }
-.th-num.neg { color: var(--m11-bad); font-weight: 600; }
-.th-num.zero { color: var(--m11-muted); opacity: 0.5; }
+.th-num.pos { color: var(--state-good); font-weight: 600; }
+.th-num.neg { color: var(--state-bad); font-weight: 600; }
+.th-num.zero { color: var(--text-secondary); opacity: 0.5; }
 .th-badge {
   display: inline-block;
   padding: 2px 6px;
@@ -508,9 +508,9 @@
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.03em;
-  background: var(--m11-pill);
-  color: var(--m11-muted-2);
-  font-family: var(--m11-font);
+  background: var(--bg-selected);
+  color: var(--fg-muted);
+  font-family: var(--font-sans);
 }
 
 @media (max-width: 900px) {

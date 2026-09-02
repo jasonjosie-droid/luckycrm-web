@@ -95,10 +95,10 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
         </div>
 
         {step === 'setup' && (
-          <div className="mt-5 pt-5" style={{ borderTop: '1px solid var(--border)' }}>
+          <div className="mt-5 pt-5" style={{ borderTop: '1px solid var(--border-decorative)' }}>
             <div className="text-sm mb-3">1. Mở app authenticator (Google Authenticator / Authy / 1Password / Bitwarden) → quét QR hoặc paste secret:</div>
             <div className="flex gap-5 items-start">
-              {qrSrc && <img src={qrSrc} alt="QR" width={220} height={220} style={{ border: '1px solid var(--border)', borderRadius: 4, background: 'var(--surface-panel)' }} />}
+              {qrSrc && <img src={qrSrc} alt="QR" width={220} height={220} style={{ border: '1px solid var(--border-decorative)', borderRadius: 4, background: 'var(--surface-panel)' }} />}
               <div className="flex-1">
                 <div className="text-xs muted mb-1">Secret (paste manual nếu không quét được):</div>
                 <input readOnly value={secret} className="lp-input font-mono" style={{ fontSize: 13 }} onFocus={(e) => e.currentTarget.select()} />
@@ -116,7 +116,7 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
         )}
 
         {step === 'backup' && backupCodes.length > 0 && (
-          <div className="mt-5 pt-5" style={{ borderTop: '1px solid var(--border)' }}>
+          <div className="mt-5 pt-5" style={{ borderTop: '1px solid var(--border-decorative)' }}>
             <div className="font-semibold text-sm mb-1 inline-flex items-center gap-1" style={{ color: 'var(--data-pos)' }}><Icon name="check" size={13} /> Backup codes — copy ngay, mỗi code chỉ dùng 1 lần</div>
             <div className="text-xs muted mb-3">Dùng khi mất điện thoại. Khi hết → phải Regen (sẽ vô hiệu bộ cũ).</div>
             <div className="grid grid-cols-2 gap-2 mb-3">
@@ -132,7 +132,7 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
         )}
 
         {step === 'disable' && (
-          <div className="mt-5 pt-5" style={{ borderTop: '1px solid var(--border)' }}>
+          <div className="mt-5 pt-5" style={{ borderTop: '1px solid var(--border-decorative)' }}>
             <div className="text-sm mb-2 inline-flex items-center gap-1" style={{ color: 'var(--data-neg)' }}><Icon name="warning" size={13} /> Tắt 2FA sẽ giảm bảo mật. Nhập password để xác nhận:</div>
             <div className="flex gap-2">
               <input className="lp-input" type="password" placeholder="Password hiện tại" value={password} onChange={(e) => setPassword(e.target.value)} />
@@ -143,7 +143,7 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
         )}
 
         {step === 'regen' && (
-          <div className="mt-5 pt-5" style={{ borderTop: '1px solid var(--border)' }}>
+          <div className="mt-5 pt-5" style={{ borderTop: '1px solid var(--border-decorative)' }}>
             <div className="text-sm mb-2 muted">Regenerate 10 backup codes mới — codes cũ sẽ bị vô hiệu ngay. Nhập password:</div>
             <div className="flex gap-2">
               <input className="lp-input" type="password" placeholder="Password hiện tại" value={password} onChange={(e) => setPassword(e.target.value)} />
@@ -157,7 +157,7 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
       </div>
 
       <div className="card overflow-hidden">
-        <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)' }}>Login history (20 gần nhất)</div>
+        <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border-decorative)' }}>Login history (20 gần nhất)</div>
         <table className="lp-table">
           <thead><tr><th>When</th><th>Status</th><th>Reason</th><th>IP</th><th>User agent</th></tr></thead>
           <tbody>

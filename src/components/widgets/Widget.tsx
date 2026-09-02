@@ -21,7 +21,7 @@ export function WidgetShell({ title, editing, onRemove, onUp, onDown, children }
   title: string; editing: boolean; onRemove?: () => void; onUp?: () => void; onDown?: () => void; children: React.ReactNode;
 }) {
   return (
-    <div className="card p-5 relative" style={editing ? { outline: '2px dashed var(--border)' } : undefined}>
+    <div className="card p-5 relative" style={editing ? { outline: '2px dashed var(--border-decorative)' } : undefined}>
       <div className="flex items-center justify-between mb-3">
         <div className="font-semibold text-sm">{title}</div>
         {editing && (
@@ -96,10 +96,10 @@ export function ChartSpend7d({ d }: { d: { series: { date: string; cost: number;
       <ResponsiveContainer>
         <AreaChart data={d.series} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
           <defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--data-pos)" stopOpacity={0.3} /><stop offset="100%" stopColor="var(--data-pos)" stopOpacity={0} /></linearGradient></defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--border-decorative)" />
           <XAxis dataKey="date" stroke="var(--muted)" fontSize={10} tickFormatter={(v) => v.slice(5)} />
           <YAxis stroke="var(--muted)" fontSize={10} />
-          <Tooltip contentStyle={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }} />
+          <Tooltip contentStyle={{ background: 'var(--surface-panel)', border: '1px solid var(--border-decorative)', borderRadius: 6, fontSize: 12 }} />
           <Area type="monotone" dataKey="cost" stroke="var(--data-pos)" fill="url(#gs)" strokeWidth={2} />
         </AreaChart>
       </ResponsiveContainer>
@@ -113,10 +113,10 @@ export function ChartAlertsSeverity({ d }: { d: { data: { severity: string; coun
     <div style={{ width: '100%', height: 200 }}>
       <ResponsiveContainer>
         <BarChart data={d.data} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--border-decorative)" />
           <XAxis dataKey="severity" stroke="var(--muted)" fontSize={10} />
           <YAxis stroke="var(--muted)" fontSize={10} />
-          <Tooltip contentStyle={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }} />
+          <Tooltip contentStyle={{ background: 'var(--surface-panel)', border: '1px solid var(--border-decorative)', borderRadius: 6, fontSize: 12 }} />
           <Bar dataKey="count" fill="var(--data-neg)" radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>

@@ -56,7 +56,7 @@ export default async function ManagementPage({
     <div className="gag-management" style={{ padding: '24px', maxWidth: '1280px' }}>
       <header style={{ marginBottom: '20px' }}>
         <h1 style={{ fontSize: '20px', marginBottom: '4px' }}>Nhật ký hoạt động</h1>
-        <p style={{ color: 'var(--gag-muted)', margin: 0 }}>
+        <p style={{ color: 'var(--text-secondary)', margin: 0 }}>
           Bảng sự kiện làm việc của đội — thời gian thực, giữ 90 ngày.
         </p>
       </header>

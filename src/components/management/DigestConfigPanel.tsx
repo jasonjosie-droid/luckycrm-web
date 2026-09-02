@@ -193,13 +193,13 @@ export default function DigestConfigPanel({ canEdit }: Props) {
 }
 
 const panelStyle: React.CSSProperties = {
-  border: '1px solid var(--gag-border)',
+  border: '1px solid var(--border-decorative)',
   borderRadius: '6px',
   padding: '16px',
   background: 'var(--surface-raised)',
 };
 const h2Style: React.CSSProperties = { fontSize: '16px', margin: '0 0 8px 0' };
-const hintStyle: React.CSSProperties = { color: 'var(--gag-muted)', fontSize: '13px', margin: '4px 0' };
+const hintStyle: React.CSSProperties = { color: 'var(--text-secondary)', fontSize: '13px', margin: '4px 0' };
 const errorStyle: React.CSSProperties = { color: 'var(--status-bad-fg)', fontSize: '13px', margin: '4px 0' };
 const formStyle: React.CSSProperties = {
   display: 'flex',
@@ -212,11 +212,11 @@ const labelStyle: React.CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
   fontSize: '13px',
-  color: 'var(--gag-ink)',
+  color: 'var(--text-primary)',
 };
 const inputStyle: React.CSSProperties = {
   padding: '6px 8px',
-  border: '1px solid var(--gag-border)',
+  border: '1px solid var(--border-decorative)',
   borderRadius: '4px',
   marginTop: '4px',
   fontSize: '14px',
@@ -225,7 +225,7 @@ const btnPrimaryStyle: React.CSSProperties = {
   padding: '8px 16px',
   border: 'none',
   borderRadius: '4px',
-  background: 'var(--gag-accent)',
+  background: 'var(--chrome-en)',
   color: 'white',
   cursor: 'pointer',
   fontSize: '14px',

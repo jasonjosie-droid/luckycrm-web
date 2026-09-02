@@ -307,7 +307,7 @@ function Totp2FATester({ mailResourceId, secret }: { mailResourceId: number; sec
         <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
           <div style={{ opacity: 0.7 }}>Còn {remaining}s</div>
           <div style={{ width: 100, height: 6, background: 'var(--surface-sunken)', borderRadius: 3, overflow: 'hidden', marginTop: 2 }}>
-            <div style={{ width: `${(remaining / 30) * 100}%`, height: '100%', background: 'var(--gag-info)', transition: 'width 1s linear' }} />
+            <div style={{ width: `${(remaining / 30) * 100}%`, height: '100%', background: 'var(--state-info)', transition: 'width 1s linear' }} />
           </div>
         </div>
       </div>

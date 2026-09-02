@@ -552,7 +552,7 @@ export default function AffiliateProgramsClient() {
                 const canPause = j.status === 'queued' || j.status === 'running';
                 const canResume = j.status === 'paused';
                 return (
-                  <tr key={j.id} style={{ borderBottom: '1px solid var(--border)' }}>
+                  <tr key={j.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
                     <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{j.id.slice(0, 8)}</td>
                     <td style={td}>{j.triggerType}</td>
                     <td style={td}><JobStatusBadge status={j.status} /></td>
@@ -651,7 +651,7 @@ function ProgramsTable({ platform, items, loading, selected, toggle, toggleAll }
           {loading && <tr><td colSpan={9} style={emptyRow}>Đang tải...</td></tr>}
           {!loading && items.length === 0 && <tr><td colSpan={9} style={emptyRow}>Chưa có program.</td></tr>}
           {items.map((p) => (
-            <tr key={p.id} style={{ borderBottom: '1px solid var(--border)' }}>
+            <tr key={p.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
               <td style={td}><input type="checkbox" className="lp-checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
               <td style={{ ...td, fontWeight: 600 }}>{nameCell(p)}</td>
               <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{p.domain || '—'}</td>
@@ -682,7 +682,7 @@ function ProgramsTable({ platform, items, loading, selected, toggle, toggleAll }
           {loading && <tr><td colSpan={9} style={emptyRow}>Đang tải...</td></tr>}
           {!loading && items.length === 0 && <tr><td colSpan={9} style={emptyRow}>Chưa có program.</td></tr>}
           {items.map((p) => (
-            <tr key={p.id} style={{ borderBottom: '1px solid var(--border)' }}>
+            <tr key={p.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
               <td style={td}><input type="checkbox" className="lp-checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
               <td style={{ ...td, fontWeight: 600 }}>{nameCell(p)}</td>
               <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{p.domain || '—'}</td>
@@ -717,7 +717,7 @@ function ProgramsTable({ platform, items, loading, selected, toggle, toggleAll }
         {loading && <tr><td colSpan={11} style={emptyRow}>Đang tải...</td></tr>}
         {!loading && items.length === 0 && <tr><td colSpan={11} style={emptyRow}>Chưa có program.</td></tr>}
         {items.map((p) => (
-          <tr key={p.id} style={{ borderBottom: '1px solid var(--border)' }}>
+          <tr key={p.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
             <td style={td}><input type="checkbox" className="lp-checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
             <td style={{ ...td, fontWeight: 600 }}>{nameCell(p)}</td>
             <td style={td}>{p.commission || '—'}</td>
@@ -760,7 +760,7 @@ function CandidatesTable({ items, loading, selected, toggle, toggleAll }: {
           const v = p.extra?.verification;
           const url = safeHttpUrl(p.signupUrl);
           return (
-            <tr key={p.id} style={{ borderBottom: '1px solid var(--border)' }}>
+            <tr key={p.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
               <td style={td}><input type="checkbox" className="lp-checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
               <td style={{ ...td, fontWeight: 600 }}>{url ? <a href={url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--data-pos)' }}>{p.name} ↗</a> : p.name}</td>
               <td style={td}>{p.commissionType || '—'}</td>

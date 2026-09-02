@@ -107,7 +107,7 @@ export default function ProfileReviewClient({ items, allProfiles }: { items: Ite
               </div>
             ))}
           </div>
-          <div className="mt-3 pt-3" style={{ borderTop: '1px solid var(--border)' }}>
+          <div className="mt-3 pt-3" style={{ borderTop: '1px solid var(--border-decorative)' }}>
             <label className="text-xs muted">Hoặc chuyển CID này sang profile khác:</label>
             <div className="flex items-center gap-2 mt-1">
               <select

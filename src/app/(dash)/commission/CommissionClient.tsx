@@ -298,7 +298,7 @@ export default function CommissionClient({
         </div>
 
         {preview && (
-          <div className="mt-4 p-3 rounded" style={{ background: 'var(--surface-raised)', border: '1px solid var(--border)' }}>
+          <div className="mt-4 p-3 rounded" style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-decorative)' }}>
             {preview.ok ? (
               <>
                 {preview.dryRun ? (
@@ -392,7 +392,7 @@ export default function CommissionClient({
           </button>
         </div>
         {sheetResult && (
-          <div className="mt-4 p-3 rounded" style={{ background: 'var(--surface-raised)', border: '1px solid var(--border)' }}>
+          <div className="mt-4 p-3 rounded" style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-decorative)' }}>
             {sheetResult.ok ? (
               <div className="text-sm">
                 {sheetResult.dryRun ? (
@@ -543,7 +543,7 @@ export default function CommissionClient({
         {canBulkSell && selectedIds.size > 0 && (
           <div
             className="mb-3 p-3 rounded flex items-center gap-2 flex-wrap"
-            style={{ background: 'var(--surface-raised)', border: '1px solid var(--border)' }}
+            style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-decorative)' }}
           >
             <div className="text-sm font-medium">
               Bán {selectedIds.size} dòng
@@ -841,7 +841,7 @@ export default function CommissionClient({
 
             {editStep === 1 ? (
               <>
-                <div className="p-3 mb-3 rounded text-sm" style={{ background: 'var(--surface-raised)', border: '1px solid var(--border)' }}>
+                <div className="p-3 mb-3 rounded text-sm" style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-decorative)' }}>
                   <div className="mb-1"><b>Đơn vị:</b> <span className="font-mono">{editRow.currencyCode ?? editRow.currency}</span></div>
                   <div className="mb-1"><b>Lượng:</b> <span className="font-mono">{editRow.grossAmount.toLocaleString()}</span></div>
                   <div className="mb-1"><b>Tỷ giá cũ:</b> <span className="font-mono">{oldRate.toLocaleString()}</span> ₫/{editRow.currencyCode ?? editRow.currency}</div>

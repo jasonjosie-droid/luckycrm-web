@@ -116,7 +116,7 @@ export default function AiPanel({ accounts }: { accounts: AccountOption[] }) {
       </div>
 
       {result && (
-        <div className="rounded p-3" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
+        <div className="rounded p-3" style={{ background: 'var(--surface)', border: '1px solid var(--border-decorative)' }}>
           {!result.ok ? (
             <div className="text-sm" style={{ color: 'var(--data-neg)' }}>
               Error: {result.error || 'unknown'}

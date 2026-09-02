@@ -91,7 +91,7 @@ export default function IdentityRevealClient({ elevated, elevExp }: Props) {
             inputMode="numeric"
             placeholder="000000"
             className="font-mono w-full mb-3 px-3 py-2"
-            style={{ border: '1px solid var(--border)', borderRadius: 6, letterSpacing: 4 }}
+            style={{ border: '1px solid var(--border-decorative)', borderRadius: 6, letterSpacing: 4 }}
             onKeyDown={(e) => e.key === 'Enter' && submit()}
           />
           <button className="lp-btn" onClick={submit} disabled={busy || code.length !== 6} style={{ height: 34, padding: '0 16px' }}>

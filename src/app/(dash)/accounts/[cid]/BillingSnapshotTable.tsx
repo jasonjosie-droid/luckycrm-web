@@ -58,7 +58,7 @@ export default function BillingSnapshotTable({
 
   return (
     <div className="card overflow-hidden mt-6">
-      <div className="px-5 py-4 font-semibold flex items-center justify-between" style={{ borderBottom: '1px solid var(--border)' }}>
+      <div className="px-5 py-4 font-semibold flex items-center justify-between" style={{ borderBottom: '1px solid var(--border-decorative)' }}>
         <span>
           {showingAll ? 'Billing snapshots · tất cả lần thay đổi' : 'Billing snapshots · 10 lần thay đổi gần nhất'}
         </span>

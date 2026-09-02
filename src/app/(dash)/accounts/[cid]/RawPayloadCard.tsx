@@ -53,7 +53,7 @@ export default function RawPayloadCard({
       <button
         onClick={() => setOpen(!open)}
         className="w-full px-5 py-3 flex items-center justify-between"
-        style={{ borderBottom: open ? '1px solid var(--border)' : undefined, background: 'transparent', border: 0, cursor: 'pointer' }}
+        style={{ borderBottom: open ? '1px solid var(--border-decorative)' : undefined, background: 'transparent', border: 0, cursor: 'pointer' }}
       >
         <div className="flex items-center gap-3">
           <span className="font-semibold">Ext raw payload</span>

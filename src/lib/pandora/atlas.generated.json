@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-31T09:56:21+07:00",
-  "gitSha": "8cbf4a0",
+  "generatedAt": "2026-09-02T20:01:32+07:00",
+  "gitSha": "2920cdf",
   "counts": {
     "pages": 68,
     "apiRoutes": 204,
@@ -38,7 +38,7 @@
     {
       "href": "/accounts/[cid]",
       "file": "src/app/(dash)/accounts/[cid]/page.tsx",
-      "hash": "1cc95a89"
+      "hash": "4f5751d1"
     },
     {
       "href": "/ads-scanner",
@@ -78,7 +78,7 @@
     {
       "href": "/analytics-hub/ai",
       "file": "src/app/(dash)/analytics-hub/ai/page.tsx",
-      "hash": "a12b5e3f"
+      "hash": "09238ea4"
     },
     {
       "href": "/analytics-hub/commission",
@@ -228,7 +228,7 @@
     {
       "href": "/management",
       "file": "src/app/(dash)/management/page.tsx",
-      "hash": "67e6d829"
+      "hash": "6b02a119"
     },
     {
       "href": "/notifications",

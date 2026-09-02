@@ -122,7 +122,7 @@ export default function WebhooksClient({ initial, recentDeliveries }: { initial:
       </div>
 
       <div className="card overflow-hidden">
-        <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)' }}>Recent deliveries (30 gần nhất)</div>
+        <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border-decorative)' }}>Recent deliveries (30 gần nhất)</div>
         <table className="lp-table">
           <thead><tr><th>When</th><th>Webhook</th><th>Event</th><th>Status</th><th>HTTP</th><th>Attempts</th><th>Error / body</th></tr></thead>
           <tbody>

@@ -327,8 +327,9 @@
 
   /* Sequential (monochromatic gray · was H=230° blue). 7 bậc L descending. K5a prune per D316 clause 1.
      0 component consumers (chart-domain reserve · via --chart-density-* Tier 2 alias also 0 consumers). */
-  --data-seq-1:#e5e5e5;  --data-seq-2:#d4d4d4;  --data-seq-3:#a3a3a3;  --data-seq-4:#737373;
-  --data-seq-5:#525252;  --data-seq-6:#404040;  --data-seq-7:#262626;
+  /* --data-seq-1 and --data-seq-5 retired at K-DS DS-2 LÔ 2b · 0 consumers · BD-05. */
+  --data-seq-2:#d4d4d4;  --data-seq-3:#a3a3a3;  --data-seq-4:#737373;
+  --data-seq-6:#404040;  --data-seq-7:#262626;
 
   /* Diverging (neg red KEPT · pos blue → gray monochromatic per D316 clause 1).
      Note: monochromatic-gray positive-side loses bipolar-hue CVD symmetry vs prev RdBu · reserved for
@@ -347,6 +348,80 @@
      1 use-case (BulkGenerator.tsx log viewer). Unrelated to blue-undertone decorative concern. */
   --console-bg:#0b1120;
   --console-fg:#7ee6a1;   /* CR --console-fg ↔ --console-bg = 12.30:1 */
+
+  /* ═══ K-DS L2 · SEMANTIC · BẢN KHẮC · begin ═══
+     SOURCE: L2-SPEC.css §2.1..§2.4 + §2.6..§2.8 · MASTER ca 8 C′ ruling ·
+     landed at LÔ 2b (originally scheduled for LÔ 3) to prevent silent Tier-1
+     refs in components after mechanical alias rewire · §2.5 (5×8 color families)
+     stays deferred to LÔ 3 with D338 alpha confirmation. BD-01 GUARD: L2 block
+     CHỈ chứa var(--<L1>); hex/px/ms/rgb() ⇒ VI PHẠM. */
+
+  /* ── 2.1 · BỀ MẶT · vai trò ────────────────────────────────  DR-08 · DR-31 */
+  --bg:            var(--surface-layout);     /* nền trang */
+  --bg-panel:      var(--surface-container);  /* card · bảng · form */
+  --bg-elevated:   var(--surface-elevated);   /* modal · dropdown — phân biệt bằng BÓNG */
+  --bg-sunken:     var(--surface-sunken);     /* ô lõm · vùng cuộn */
+  --bg-hover:      var(--ink-hover);          /* phủ hover trung tính · α D3 */
+  --bg-selected:   var(--accent-100);         /* hàng/mục đang chọn */
+
+  /* ── 2.2 · CHỮ · trục VAI × MỨC ────────────────────  DR-30 · DR-41 · D338
+     🟥 Dùng ALPHA, không dùng xám đục. Chữ trên nền có sắc tự động thành
+     "sắc đó đậm hơn" ⇒ tương phản đi theo nền.
+     ĐO 31/08: --ink-2 trên cả năm `-subtle` cho 6.47–6.59, dư sàn S-19 5.5.
+     ⇒ `--text-secondary-on-tint` (FIX-E) CHẾT. D338 giải quyết xong, không
+       cần khối ARCH thử lại — chỉ cần XÁC NHẬN bằng chính phép đo này. */
+  --fg:            var(--ink-1);   /* chữ chính */
+  --fg-muted:      var(--ink-2);   /* chữ phụ — THAY --text-secondary-on-tint */
+  --fg-subtle:     var(--ink-3);   /* mô tả */
+  --fg-disabled:   var(--ink-4);   /* placeholder · disabled */
+
+  /* ── 2.3 · VIỀN ────────────────────────────────────────────────  DR-41 */
+  --border:         var(--ink-line);
+  --border-strong:  var(--ink-strong);          /* α D3 */
+  --border-focus:   var(--c-anchor);   /* #e14a0e · phi-văn-bản, sàn 3.0 */
+
+  /* ── 2.4 · HÀNH ĐỘNG · mọi nền ĐẶC có mực đi kèm ────────  DR-01 · BD-09
+     🟥 Ba nhánh, ranh giới ĐO ĐƯỢC, không phải sở thích (D335 · D336):
+        chữ TIẾNG VIỆT trên nền đặc  → sàn S-19 5.5 → accent-700
+        chrome TIẾNG ANH             → sàn 4.5      → accent-600
+        neo #e14a0e                  → chỉ icon · viền · nền SỐ LỚN (sàn 3.0)
+     CẤM gộp ba nhánh lại "cho gọn". Gộp là quay lại đúng lỗi 31/08. */
+  --action:            var(--c-action);        /* nút mang chữ Việt */
+  --action-on:         var(--c-action-on);
+  --action-hover:      var(--accent-800);
+  --chrome-en:         var(--c-chrome-en);     /* sidebar · menu tiếng Anh */
+  --chrome-en-on:      var(--c-chrome-en-on);
+  --anchor:            var(--c-anchor);        /* icon active · gạch chỉ báo */
+  --anchor-on:         var(--c-anchor-on);
+
+  /* ── 2.6 · TRẠNG THÁI ──────────────────────────────────────────  DR-41
+     🟥 Bốn họ này CHỈ cho vật mang trạng thái cỡ nhỏ: chip · pill · dot ·
+     badge · viền ô. CẤM làm nền panel/hero/card/section (S-03). */
+  --state-good:      var(--good-700);     --state-good-bg:   var(--good-50);
+  --state-bad:       var(--bad-700);      --state-bad-bg:    var(--bad-50);
+  --state-warn:      var(--warn-700);     --state-warn-bg:   var(--warn-50);
+  --state-info:      var(--info-700);     --state-info-bg:   var(--info-50);
+
+  /* ── 2.7 · SỐ LIỆU · chỉ cho CON SỐ có dấu ─────────────────────  D335
+     Đây là kênh TRẠNG THÁI, tách khỏi kênh DANH TÍNH ở 2.5. Không trộn.
+     Legacy declarations for --data-pos/--data-neg (identical values) removed
+     from TIER 2 block below; L2 §2.7 is now the single home. */
+  --data-pos: var(--good-700);
+  --data-neg: var(--bad-700);
+
+  /* ── 2.8 · BỀ MẶT CÓ PHẠM VI ──────────────────────────────────  DR-47
+     🟥 HỢP LỆ vì phạm vi theo BỀ MẶT (shadcn `--sidebar-*`).
+     BẤT HỢP LỆ nếu phạm vi theo THẾ HỆ (`--m11-*` · `--gag-*`) — hai cái đó
+     chết ở lô 2b. Ranh giới này là luật, không phải sở thích. */
+  --rail-bg:        var(--bg-panel);
+  --rail-fg:        var(--fg-muted);
+  --rail-active:    var(--anchor);        /* icon active · #e14a0e hợp lệ, icon là đồ hoạ */
+  --drawer-bg:      var(--bg-panel);
+  --drawer-item-fg: var(--fg);
+  --drawer-item-selected-bg: var(--bg-selected);
+  --drawer-item-selected-fg: var(--accent-800);
+
+  /* ═══ K-DS L2 · SEMANTIC · BẢN KHẮC · end ═══ */
 }
 
 /* ─── TIER 2 · vai trò (component CHỈ dùng tầng này) ─────────────── */
@@ -383,8 +458,6 @@
   /* điều hướng — phương án A (Jason chốt 2026-08-08): nền accent-100, ΔE76 19.1 */
   --nav-active-bg:     var(--accent-100);
   --nav-active-fg:     var(--accent-800);        /* CR --nav-active-fg ↔ --nav-active-bg = 7.87:1 */
-  --nav-idle-fg:       var(--text-secondary);
-  --nav-hover-bg:      var(--surface-raised);
 
   --link-fg:           var(--accent-700);        /* CR --link-fg ↔ --surface-page = 7.04:1 */ /* CR --link-fg ↔ --surface-raised = 6.74:1 */
 
@@ -410,15 +483,18 @@
   --badge-good-bg-hover: var(--good-800);  /* CR --badge-good-bg-hover ↔ --text-on-solid = 7.68:1 · gradient max-lum stop tại đây */
 
   /* số liệu */
-  --data-pos: var(--good-700);  /* CR --data-pos ↔ --surface-panel = 5.48:1 */
-  --data-neg: var(--bad-700);   /* CR --data-neg ↔ --surface-panel = 6.47:1 */
+  /* --data-pos and --data-neg declarations moved to L2 §2.7 above (K-DS DS-2 LÔ 2b
+     C′ ruling). Values identical (var(--good-700) / var(--bad-700)); L2 §2.7 is
+     the single home now. */
 
   /* viền — TÁCH trang trí khỏi định danh.
      decorative: card đã phân biệt bằng nền + bóng ⇒ WCAG 1.4.11 KHÔNG áp.
      input:      viền là ranh giới DUY NHẤT ⇒ bắt buộc ≥3:1. */
   --border-decorative: var(--n-200);
   --border-subtle:     var(--n-100);
-  --border-strong:     var(--n-300);
+  /* --border-strong retired at K-DS DS-2 LÔ 2b · 4 consumers rewired to var(--n-300)
+     (its legacy RHS) · MASTER ca 8 ruling A · avoids silent repaint when L2-SPEC
+     replaces the token at LÔ 3 with a different resolved value (rgb(0 0 0 / .20)). */
   --border-input:      var(--n-500);   /* CR --border-input ↔ --surface-panel = 4.74:1 · non-text ≥3.0 ✓ */
   --focus-ring:        var(--accent-500); /* CR --focus-ring ↔ --surface-page = 3.88:1 · non-text ≥3.0 ✓ */ /* CR --focus-ring ↔ --n-0 = 4.05:1 · non-text ≥3.0 ✓ */
 
@@ -433,39 +509,18 @@
      Component chart chỉ dùng tầng này. Series 1..8 map thẳng data-cat-*.
      Sequential/diverging component tự chọn scale (data-seq-* / data-div-*) —
      không cần vai trò riêng vì thang là chuỗi có thứ tự. */
-  --chart-grid:      var(--n-100);          /* viền lưới nhẹ, không đọc */
   --chart-axis:      var(--n-500);          /* CR --chart-axis ↔ --surface-panel = 4.74:1 · non-text ≥3.0 ✓ */
   --chart-label:     var(--text-secondary); /* CR --chart-label ↔ --surface-panel = 7.81:1 */
   --chart-series-1:  var(--data-cat-1);
   --chart-series-2:  var(--data-cat-2);
-  --chart-series-3:  var(--data-cat-3);
   --chart-series-4:  var(--data-cat-4);
-  --chart-series-5:  var(--data-cat-5);
   --chart-series-6:  var(--data-cat-6);
-  --chart-series-7:  var(--data-cat-7);
   --chart-series-8:  var(--data-cat-8);
   /* FIX-R2 §3 apply · vai trò chart-density (heatmap 10-slot) + chart-delta (diverging).
      Component .tsx bị §1c cấm dùng --data-seq/heat/div trực tiếp; khai vai trò
      Tier 2 để inline var() được. Bậc 0 = surface (điểm rỗng, value=0), 1..9 = data-heat.
      G3 refactor 2026-08-08: chart-density-1..7 (data-seq) → chart-density-1..9 (data-heat).
      data-heat 9 bậc đều đảm bảo HEAT_PALETTE 10 slots + DEMOGRAPHICS_CELLS rank-mapped. */
-  --chart-density-0: var(--surface-page);   /* value=0, near-white "no data" */
-  --chart-density-1: var(--data-heat-1);
-  --chart-density-2: var(--data-heat-2);
-  --chart-density-3: var(--data-heat-3);
-  --chart-density-4: var(--data-heat-4);
-  --chart-density-5: var(--data-heat-5);
-  --chart-density-6: var(--data-heat-6);
-  --chart-density-7: var(--data-heat-7);
-  --chart-density-8: var(--data-heat-8);
-  --chart-density-9: var(--data-heat-9);
-  --chart-delta-neg-3: var(--data-div-neg-3);
-  --chart-delta-neg-2: var(--data-div-neg-2);
-  --chart-delta-neg-1: var(--data-div-neg-1);
-  --chart-delta-neu:   var(--data-div-neu);
-  --chart-delta-pos-1: var(--data-div-pos-1);
-  --chart-delta-pos-2: var(--data-div-pos-2);
-  --chart-delta-pos-3: var(--data-div-pos-3);
 
   /* Icon accent — FIX-R2 §3 G2. Illustration icon strokes (aw-expert-illust SVG rects). */
   /* CR --icon-stroke ↔ --surface-panel = 5.37:1 · non-text ≥3.0 ✓ */
@@ -477,58 +532,43 @@
   --text-on-console:  var(--console-fg);
 }
 
-/* ─── LEGACY · ba hệ cũ hạ cấp thành alias mỏng ──────────────────────
-   Không file component nào phải sửa ở bước này. Rút dần ở Phase B/C.
-   --m11-accent → accent-700 (không phải 500): bậc solid, an toàn cả hai
-   chiều, nên mọi nơi từng đặt chữ lên nó đều tự đạt ngưỡng. */
+/* ─── LEGACY singletons · retained until DS-4 rewires consumers.
+   The `m11` alias family (21 declarations) was retired at K-DS DS-2 LÔ 2b:
+   164 consumer sites rewired mechanically to their RHS primitive
+   (mapping table in ship report); the alias declarations were deleted here. Six single-name aliases below
+   (--bg · --surface · --border · --ink · --muted · --soft) remain: they carry
+   consumers whose semantic rewire lands at DS-4 APPLY per L2-SPEC §2.1/2.2/2.3. */
 :root {
-  --m11-bg:           var(--surface-page);
-  --m11-ink:          var(--text-primary);
-  --m11-ink-strong:   var(--text-primary);
-  --m11-muted:        var(--text-secondary);
-  --m11-muted-2:      var(--n-700);
-  --m11-border:       var(--border-decorative);
-  --m11-border-soft:  var(--border-subtle);
-  --m11-panel:        var(--surface-panel);
-  --m11-panel-alt:    var(--surface-raised);
-  --m11-accent:       var(--accent-700);
-  --m11-accent-2:     var(--accent-800);
-  --m11-accent-3:     var(--accent-800);
-  --m11-good:         var(--good-700);
-  --m11-good-2:       var(--good-800);
-  --m11-bad:          var(--bad-700);
-  --m11-bad-2:        var(--bad-800);
-  --m11-warn:         var(--warn-700);
-  --m11-info:         var(--info-700);
-  --m11-pill:         var(--accent-100);
-  --m11-shadow-panel: var(--shadow-panel);
-  --m11-font:         var(--font-sans);
-
-  --bg:      var(--surface-panel);
+  /* --bg retired at K-DS DS-2 LÔ 2b · 42 consumers rewired to var(--surface-panel)
+     (its legacy RHS) · MASTER ca 8 ruling A · L2-SPEC would repaint --bg to
+     var(--surface-layout) = #f5f5f5; deleting here + rewiring consumers avoids
+     that silent 42-site meaning change. LÔ 3 lands L2-SPEC --bg clean. */
   --surface: var(--surface-raised);
-  --border:  var(--border-decorative);
+  /* --border retired at K-DS DS-2 LÔ 2b · 113 consumers rewired to
+     var(--border-decorative) · same rationale as --bg (L2-SPEC would repaint
+     to rgb(0 0 0 / .12)). LÔ 3 lands L2-SPEC --border clean. */
   --ink:     var(--text-primary);
   --muted:   var(--text-secondary);
   --soft:    var(--text-secondary);   /* hệ chỉ có 2 bậc chữ — xem TIER 2 */
 }
 
-html, body { background: var(--bg); color: var(--ink); }
-body { font-family: var(--m11-font); }
+html, body { background: var(--surface-panel); color: var(--ink); }
+body { font-family: var(--font-sans); }
 
 /* K5a-TOKEN-SWEEP · D316 clause 1 refinement — EN-only serif helper class.
    FORBIDDEN on selectors that can render VI text (h*, body, labels, tooltips, form fields, table cells,
    auto-generated content · user names · project codes · dates) — Instrument Serif has NO vietnamese subset. */
 .en { font-family: var(--font-serif); }
 
-.card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
-.card-soft { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
-.divider { border-color: var(--border); }
+.card { background: var(--surface-panel); border: 1px solid var(--border-decorative); border-radius: 8px; }
+.card-soft { background: var(--surface); border: 1px solid var(--border-decorative); border-radius: 8px; }
+.divider { border-color: var(--border-decorative); }
 .muted { color: var(--muted); }
 .soft { color: var(--soft); }
 
 table.lp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-table.lp-table th { text-align: left; padding: 10px 12px; color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; border-bottom: 1px solid var(--border); background: var(--surface-raised); }
-table.lp-table td { padding: 12px; border-bottom: 1px solid var(--border); color: var(--ink); }
+table.lp-table th { text-align: left; padding: 10px 12px; color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; border-bottom: 1px solid var(--border-decorative); background: var(--surface-raised); }
+table.lp-table td { padding: 12px; border-bottom: 1px solid var(--border-decorative); color: var(--ink); }
 table.lp-table tbody tr { transition: background 0.12s, transform 0.12s; }
 @media (prefers-reduced-motion: reduce) { table.lp-table tbody tr { transition: none; } }
 table.lp-table tbody tr:hover td { background: var(--surface-sunken); }
@@ -560,14 +600,14 @@ input[type="checkbox"].lp-checkbox:checked { background: var(--ink); border-colo
 input[type="checkbox"].lp-checkbox:checked::before {
   content: "";
   width: 10px; height: 10px;
-  background: var(--bg);
+  background: var(--surface-panel);
   clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%);
 }
 input[type="checkbox"].lp-checkbox:indeterminate { background: var(--ink); border-color: var(--ink); }
 input[type="checkbox"].lp-checkbox:indeterminate::before {
   content: "";
   width: 10px; height: 2px;
-  background: var(--bg);
+  background: var(--surface-panel);
   clip-path: none;
 }
 input[type="checkbox"].lp-checkbox:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -618,14 +658,14 @@ input[type="checkbox"].lp-checkbox:disabled { opacity: 0.5; cursor: not-allowed;
 
 input.lp-input, select.lp-input {
   width: 100%; height: 36px; padding: 0 12px;
-  background: var(--bg); color: var(--ink);
-  border: 1px solid var(--border); border-radius: 6px; font-size: 13px;
+  background: var(--surface-panel); color: var(--ink);
+  border: 1px solid var(--border-decorative); border-radius: 6px; font-size: 13px;
 }
 input.lp-input:focus, select.lp-input:focus { outline: 1px solid var(--ink); border-color: var(--ink); }
 
-button.lp-btn { height: 36px; padding: 0 14px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; }
+button.lp-btn { height: 36px; padding: 0 14px; border: 1px solid var(--border-decorative); background: var(--surface-panel); color: var(--ink); border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; }
 button.lp-btn:hover { background: var(--surface); }
-button.lp-btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+button.lp-btn-primary { background: var(--ink); color: var(--surface-panel); border-color: var(--ink); }
 button.lp-btn-primary:hover { opacity: 0.92; }
 
 /* K-UI-BUGFIX (Wave 6 · STOP-2γ · 30/08) · deleted 6 dead legacy shell selectors:
@@ -658,49 +698,19 @@ button.lp-btn-primary:hover { opacity: 0.92; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   GAG · Google Ads Material Green shell (2026-08-01 P12 sidebar port)
-   CSS var namespace (--gag-*) — nay alias vào --m11-* (M11 v2 theme).
-   AppBar + Rail + Drawer + Main components.
+   GAG · Google Ads Material Green shell namespace (--gag-*) was retired at
+   K-DS DS-2 LÔ 2b: 22 declarations deleted after mechanical rewire of all
+   consumers to their RHS primitives (163 consumer sites rewritten in-place
+   across shell markup). The .gag-* class-based selectors (below) remain the
+   sidebar shell markup; they now read L1/legacy TIER 2 tokens directly.
+   Original design notes preserved: AppBar + Rail + Drawer + Main components
+   (2026-08-01 P12 sidebar port · K-DASH-HEADLINE vế 6 chrome-EN split · D302
+   + X-04 + D331 + D335 anchor rules). Sidebar chrome hue swap (accent-700 →
+   accent-600 for EN-only labels · Latin 4.5 floor) will re-land at DS-4 LÔ A
+   as part of D335 EN-chrome application (MASTER ca 8 ruling on LÔ 2b: "lô 2b
+   changes no computed value"). --gag-accent-focal (accent-500 = Jason's anchor)
+   was inlined at its one consumer per D331.
    ═══════════════════════════════════════════════════════════════════ */
-:root {
-  --gag-ground:      var(--surface-page);
-  --gag-surface:     var(--surface-panel);
-  --gag-rail-bg:     var(--surface-panel);
-  --gag-drawer-bg:   var(--surface-panel);
-  --gag-appbar-bg:   var(--surface-panel);
-  --gag-ink:         var(--text-primary);
-  --gag-ink-2:       var(--n-700);
-  --gag-muted:       var(--text-secondary);
-  --gag-soft:        var(--text-secondary);
-  --gag-border:      var(--border-decorative);
-  --gag-border-soft: var(--border-subtle);
-  --gag-hover:       color-mix(in srgb, var(--n-900) 8%, transparent);
-  /* Sidebar chrome tokens · K-DASH-HEADLINE vế 6 (31/08) · D302 + X-04 split.
-     Retargeted from --action-primary-bg (accent-700 · #9d3005 · CR 7.35, S-19
-     5.5 VN diacritic floor mandatory for body-content buttons) to accent-600
-     (#c03d09 · CR 5.37) because sidebar chrome carries ENGLISH labels only
-     (D302 6-block: Overview · Operations · Finance · Tools · Team · Admin +
-     X-04 chrome-EN vs body-VN). Latin 4.5 floor is what applies here. Splitting
-     sidebar chrome from --action-primary-bg prevents widening that VN-safe
-     token globally (an accent-600 body-content button would trip S-19 on
-     "Hồ sơ", "Dòng tiền" etc.). Jason phán 31/08: "nút Overview ra nâu bùn" —
-     accent-700 too dark for the chrome-EN role; accent-600 is the fit.
-     --gag-accent-focal added for icon-active glyph + hairline indicator
-     (accent-500 = #e14a0e = Jason's anchor; non-text 3.0 floor · 4.05 on
-     white). "The only place the anchor legitimately renders on the sidebar"
-     per prompt vế 6 — glyphs go on -text family per D331, but a hairline
-     stroke can carry the anchor because it is not a solid glyph field. */
-  --gag-accent:       var(--accent-600);               /* CR --gag-accent ↔ --gag-accent-fg = 5.37:1 · EN chrome 4.5 ✓ */
-  --gag-accent-hover: var(--accent-700);               /* CR --gag-accent-hover ↔ --gag-accent-fg = 7.35:1 */
-  --gag-accent-fg:    var(--action-primary-fg);
-  --gag-accent-focal: var(--accent-500);               /* CR --gag-accent-focal ↔ --gag-accent-soft = 3.20:1 · non-text ≥3.0 ✓ */
-  --gag-accent-soft:  var(--nav-active-bg);
-  --gag-accent-ink:   var(--nav-active-fg);            /* CR --gag-accent-ink ↔ --gag-accent-soft = 7.87:1 */
-  --gag-pos:         var(--data-pos);
-  --gag-neg:         var(--data-neg);
-  --gag-info:        var(--info-700);
-  --gag-info-bg:     var(--status-info-bg);
-}
 /* SVG icon sharpness — apply chỉ trong shell scope */
 .gag-appbar svg, .gag-rail svg, .gag-drawer svg, .gag-main svg { shape-rendering: geometricPrecision; }
 .gag-appbar svg :is(path, rect, circle, polyline, polygon, line, ellipse),
@@ -714,17 +724,17 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   height: 48px;
   display: flex; align-items: center; gap: 12px;
   padding: 0 12px 0 8px;
-  background: var(--gag-appbar-bg);
-  border-bottom: 1px solid var(--gag-border);
+  background: var(--surface-panel);
+  border-bottom: 1px solid var(--border-decorative);
   position: sticky; top: 0; z-index: 40;
 }
 .gag-menu-btn {
   width: 40px; height: 40px; border-radius: 50%;
   display: grid; place-items: center;
-  color: var(--gag-muted); background: none; border: 0; cursor: pointer;
+  color: var(--text-secondary); background: none; border: 0; cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
-.gag-menu-btn:hover { background: var(--gag-hover); color: var(--gag-ink); }
+.gag-menu-btn:hover { background: color-mix(in srgb, var(--n-900) 8%, transparent); color: var(--text-primary); }
 .gag-brand { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
 .gag-brand-logo {
   /* FIX-R2 §4.4 (2026-08-08): Option (a) — đổi gradient Google Green sang M11 accent.
@@ -737,8 +747,8 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   display: grid; place-items: center;
   color: var(--n-0); font-weight: 700; font-size: 12px;
 }
-.gag-brand-text { font-size: 18px; color: var(--gag-ink-2); font-weight: 400; letter-spacing: -0.01em; }
-.gag-brand-text b { color: var(--gag-ink); font-weight: 500; }
+.gag-brand-text { font-size: 18px; color: var(--fg-muted); font-weight: 400; letter-spacing: -0.01em; }
+.gag-brand-text b { color: var(--text-primary); font-weight: 500; }
 .gag-appbar-mid {
   flex: 1; display: flex; align-items: center; gap: 12px; margin-left: 16px; min-width: 0;
 }
@@ -746,13 +756,13 @@ button.lp-btn-primary:hover { opacity: 0.92; }
 .gag-appbar-btn {
   width: 40px; height: 40px; border-radius: 50%;
   display: grid; place-items: center;
-  color: var(--gag-muted); background: none; border: 0; cursor: pointer;
+  color: var(--text-secondary); background: none; border: 0; cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
-.gag-appbar-btn:hover { background: var(--gag-hover); color: var(--gag-ink); }
+.gag-appbar-btn:hover { background: color-mix(in srgb, var(--n-900) 8%, transparent); color: var(--text-primary); }
 .gag-avatar {
   width: 32px; height: 32px; border-radius: 50%;
-  background: var(--gag-accent); color: var(--gag-accent-fg);
+  background: var(--chrome-en); color: var(--action-primary-fg);
   display: grid; place-items: center;
   font-weight: 500; font-size: 14px;
   margin-left: 4px; border: 0; cursor: pointer;
@@ -765,15 +775,15 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   display: grid;
   grid-template-columns: 72px 260px 1fr;
   min-height: calc(100vh - 48px);
-  background: var(--gag-ground);
+  background: var(--surface-page);
 }
 .gag-shell.rail-only { grid-template-columns: 72px 1fr; }
 .gag-shell.rail-only .gag-drawer { display: none; }
 
 /* ─── Rail 72px ────────────────────────────────────────────────── */
 .gag-rail {
-  background: var(--gag-rail-bg);
-  border-right: 1px solid var(--gag-border);
+  background: var(--surface-panel);
+  border-right: 1px solid var(--border-decorative);
   display: flex; flex-direction: column;
   padding-top: 8px;
 }
@@ -782,12 +792,12 @@ button.lp-btn-primary:hover { opacity: 0.92; }
 .gag-rail-item {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
   padding: 8px 4px 6px; margin: 1px 8px;
-  color: var(--gag-muted);
+  color: var(--text-secondary);
   border-radius: 12px;
   background: none; border: 0; cursor: pointer; width: calc(100% - 16px);
   transition: background 0.12s, color 0.12s;
 }
-.gag-rail-item:hover:not(.active) { background: var(--gag-hover); color: var(--gag-ink-2); }
+.gag-rail-item:hover:not(.active) { background: color-mix(in srgb, var(--n-900) 8%, transparent); color: var(--fg-muted); }
 .gag-rail-icon-wrap {
   width: 56px; height: 32px;
   display: grid; place-items: center;
@@ -799,23 +809,23 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   max-width: 64px; text-align: center; line-height: 1.25;
   letter-spacing: 0.1px;
 }
-.gag-rail-item.active { color: var(--gag-accent-ink); }
-.gag-rail-item.active .gag-rail-icon-wrap { background: var(--gag-accent-soft); color: var(--gag-accent-ink); }
-.gag-rail-footer { border-top: 1px solid var(--gag-border); padding: 6px; }
+.gag-rail-item.active { color: var(--nav-active-fg); }
+.gag-rail-item.active .gag-rail-icon-wrap { background: var(--nav-active-bg); color: var(--nav-active-fg); }
+.gag-rail-footer { border-top: 1px solid var(--border-decorative); padding: 6px; }
 .gag-rail-collapse {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
   padding: 6px 4px;
-  color: var(--gag-muted); font-size: 11px; font-family: inherit;
+  color: var(--text-secondary); font-size: 11px; font-family: inherit;
   border-radius: 8px; width: 100%;
   background: none; border: 0; cursor: pointer;
   transition: background 0.12s, color 0.12s;
 }
-.gag-rail-collapse:hover { background: var(--gag-hover); color: var(--gag-ink); }
+.gag-rail-collapse:hover { background: color-mix(in srgb, var(--n-900) 8%, transparent); color: var(--text-primary); }
 
 /* ─── Drawer 260px ─────────────────────────────────────────────── */
 .gag-drawer {
-  background: var(--gag-drawer-bg);
-  border-right: 1px solid var(--gag-border);
+  background: var(--surface-panel);
+  border-right: 1px solid var(--border-decorative);
   display: flex; flex-direction: column;
   overflow: hidden;
 }
@@ -823,7 +833,7 @@ button.lp-btn-primary:hover { opacity: 0.92; }
 .gag-workspace-btn {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 10px 14px;
-  background: var(--gag-accent); color: var(--gag-accent-fg);
+  background: var(--chrome-en); color: var(--action-primary-fg);
   font-size: 14px; font-weight: 500;
   border-radius: 20px; width: 100%; border: 0; cursor: pointer;
   font-family: inherit;
@@ -832,14 +842,14 @@ button.lp-btn-primary:hover { opacity: 0.92; }
 /* K5b-A11Y-MOBILE V11-c · motion-reduce guard per D294 (transitions kill focus for
    vestibular-sensitive users). Extends V1 pattern (.lp-mobile-card guard). */
 @media (prefers-reduced-motion: reduce) { .gag-workspace-btn { transition: none; } }
-.gag-workspace-btn:hover { background: var(--gag-accent-hover); }
+.gag-workspace-btn:hover { background: var(--accent-700); }
 .gag-drawer-nav { flex: 1; overflow-y: auto; padding: 0 8px 8px; scrollbar-width: thin; }
 .gag-drawer-nav::-webkit-scrollbar { width: 4px; }
-.gag-drawer-nav::-webkit-scrollbar-thumb { background: var(--gag-border); border-radius: 2px; }
+.gag-drawer-nav::-webkit-scrollbar-thumb { background: var(--border-decorative); border-radius: 2px; }
 .gag-drawer-item {
   display: flex; align-items: center; gap: 8px;
   padding: 10px 20px 10px 24px;
-  color: var(--gag-ink); font-size: 14px; font-weight: 400;
+  color: var(--text-primary); font-size: 14px; font-weight: 400;
   border-radius: 24px;
   margin: 1px 0;
   transition: background 0.12s;
@@ -847,13 +857,13 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   white-space: nowrap; overflow: hidden;
 }
 @media (prefers-reduced-motion: reduce) { .gag-drawer-item { transition: none; } }
-.gag-drawer-item:hover:not(.active) { background: var(--gag-hover); }
+.gag-drawer-item:hover:not(.active) { background: color-mix(in srgb, var(--n-900) 8%, transparent); }
 .gag-drawer-label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
-.gag-badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gag-neg); flex-shrink: 0; }
+.gag-badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--data-neg); flex-shrink: 0; }
 .gag-badge-new {
   font-family: var(--font-mono);
   font-size: 10px; padding: 2px 6px;
-  background: var(--gag-info-bg); color: var(--gag-info);
+  background: var(--status-info-bg); color: var(--info-700);
   border-radius: 6px; font-weight: 600; letter-spacing: 0.4px;
   flex-shrink: 0;
 }
@@ -862,16 +872,16 @@ button.lp-btn-primary:hover { opacity: 0.92; }
    surface (WCAG 1.4.11 3.0 floor); CR anchor-vs-accent-100 = 3.20 · clears 3.0.
    padding-left compensates the border so the label text stays at x=24 as before. */
 .gag-drawer-item.active {
-  background: var(--gag-accent-soft);
-  color: var(--gag-accent-ink);
+  background: var(--nav-active-bg);
+  color: var(--nav-active-fg);
   font-weight: 500;
-  border-left: 3px solid var(--gag-accent-focal);
+  border-left: 3px solid var(--accent-500);
   padding-left: 21px;
 }
 .gag-drawer-item.active .gag-badge-new { background: rgba(255,255,255,0.4); }
 
 /* ─── Main content ─────────────────────────────────────────────── */
-.gag-main { overflow-y: auto; padding: 24px 32px 40px; background: var(--gag-ground); min-width: 0; }
+.gag-main { overflow-y: auto; padding: 24px 32px 40px; background: var(--surface-page); min-width: 0; }
 .gag-main-inner { max-width: 1400px; margin: 0 auto; }
 
 /* Responsive */

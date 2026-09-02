@@ -218,7 +218,7 @@ export default function SpyHubClient() {
                   <tr><td colSpan={6} className="muted" style={{ padding: 20, textAlign: 'center' }}>Chưa có domain. Thêm ở ô trên, hoặc gửi từ Ads Scanner / Traffic / Affiliate.</td></tr>
                 )}
                 {domains.map((d) => (
-                  <tr key={d.id} style={{ borderBottom: '1px solid var(--border)' }}>
+                  <tr key={d.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
                     <td style={td}><input type="checkbox" className="lp-checkbox" checked={selectedIds.has(d.id)} onChange={() => toggle(d.id)} /></td>
                     <td style={{ ...td, fontFamily: 'monospace' }}>{d.domain}</td>
                     <td style={td}><SourceBadge source={d.source} /></td>
@@ -274,7 +274,7 @@ export default function SpyHubClient() {
                   <tr><td colSpan={6} className="muted" style={{ padding: 20, textAlign: 'center' }}>Chưa có advertiser. Gửi từ Ads Scanner.</td></tr>
                 )}
                 {advertisers.map((a) => (
-                  <tr key={a.id} style={{ borderBottom: '1px solid var(--border)' }}>
+                  <tr key={a.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
                     <td style={td}><input type="checkbox" className="lp-checkbox" checked={selectedIds.has(a.id)} onChange={() => toggle(a.id)} /></td>
                     <td style={{ ...td, fontWeight: 600 }}>{a.advertiserName}</td>
                     <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{a.advertiserId}</td>

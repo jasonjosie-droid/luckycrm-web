@@ -61,7 +61,7 @@ export default function CreateWorkspaceClient({ userName }: { userName: string }
             {busy ? 'Đang tạo…' : 'Tạo workspace và vào Lucky CRM →'}
           </button>
         </form>
-        <div className="mt-6 pt-4 text-xs muted" style={{ borderTop: '1px solid var(--border)' }}>
+        <div className="mt-6 pt-4 text-xs muted" style={{ borderTop: '1px solid var(--border-decorative)' }}>
           Bạn sẽ là <strong>FOUNDER</strong> của workspace vừa tạo. Sau đó có thể invite thêm member qua trang <em>Workspaces</em>.
         </div>
       </div>

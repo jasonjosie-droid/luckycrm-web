@@ -73,10 +73,10 @@ export default function NotificationsClient({ initial, email, emailNotifications
   return (
     <>
       <div className="card p-4 mb-4 flex items-center gap-2 flex-wrap">
-        <button className="lp-btn" style={{ background: filter === 'unread' ? 'var(--ink)' : 'var(--bg)', color: filter === 'unread' ? 'var(--bg)' : 'var(--ink)' }} onClick={() => setFilter('unread')}>
+        <button className="lp-btn" style={{ background: filter === 'unread' ? 'var(--ink)' : 'var(--surface-panel)', color: filter === 'unread' ? 'var(--surface-panel)' : 'var(--ink)' }} onClick={() => setFilter('unread')}>
           Chưa đọc ({unreadCount})
         </button>
-        <button className="lp-btn" style={{ background: filter === 'all' ? 'var(--ink)' : 'var(--bg)', color: filter === 'all' ? 'var(--bg)' : 'var(--ink)' }} onClick={() => setFilter('all')}>
+        <button className="lp-btn" style={{ background: filter === 'all' ? 'var(--ink)' : 'var(--surface-panel)', color: filter === 'all' ? 'var(--surface-panel)' : 'var(--ink)' }} onClick={() => setFilter('all')}>
           Tất cả ({items.length})
         </button>
         <div className="flex-1" />

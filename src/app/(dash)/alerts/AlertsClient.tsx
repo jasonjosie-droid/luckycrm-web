@@ -96,7 +96,7 @@ export default function AlertsClient({ initial, canWrite }: { initial: Alert[]; 
         {(['OPEN', 'ACKNOWLEDGED', 'RESOLVED', 'IGNORED', 'ALL'] as const).map((f) => (
           <button key={f}
             className="lp-btn"
-            style={{ background: filter === f ? 'var(--ink)' : 'var(--bg)', color: filter === f ? 'var(--bg)' : 'var(--ink)' }}
+            style={{ background: filter === f ? 'var(--ink)' : 'var(--surface-panel)', color: filter === f ? 'var(--surface-panel)' : 'var(--ink)' }}
             onClick={() => setFilter(f)}>
             {f} {f === 'ALL' ? `(${alerts.length})` : `(${alerts.filter((a) => a.status === f).length})`}
           </button>

@@ -56,7 +56,7 @@ export default function DevicesClient({ devices, recentCommands }: { devices: De
     <>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
         <div className="lg:col-span-2 card overflow-hidden">
-          <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)' }}>Devices ({devices.length})</div>
+          <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border-decorative)' }}>Devices ({devices.length})</div>
           <div className="lp-table-wrap">
             <table className="lp-table">
               <thead><tr><th></th><th>Device ID</th><th>Version</th><th>GPM Profile</th><th>Syncs</th><th>Last seen</th></tr></thead>
@@ -105,7 +105,7 @@ export default function DevicesClient({ devices, recentCommands }: { devices: De
       </div>
 
       <div className="card overflow-hidden">
-        <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)' }}>Recent commands (50 gần nhất)</div>
+        <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border-decorative)' }}>Recent commands (50 gần nhất)</div>
         <div className="lp-table-wrap">
           <table className="lp-table">
             <thead><tr><th>Khi</th><th>Device</th><th>Kind</th><th>Status</th><th>Delivered</th><th>Acked</th><th>Payload / Result</th></tr></thead>

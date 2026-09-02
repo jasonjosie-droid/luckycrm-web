@@ -385,7 +385,7 @@ export default function FundWorkspace({
               <div className="th-stat-label">
                 {def.label}
                 {def.period === 'in-period' && (
-                  <span style={{ fontSize: 10, padding: '0 4px', borderRadius: 3, background: 'var(--m11-panel-alt)', marginLeft: 4 }}>trong kỳ</span>
+                  <span style={{ fontSize: 10, padding: '0 4px', borderRadius: 3, background: 'var(--surface-raised)', marginLeft: 4 }}>trong kỳ</span>
                 )}
               </div>
               <div className="th-stat-val">

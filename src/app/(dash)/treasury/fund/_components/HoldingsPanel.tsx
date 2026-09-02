@@ -144,7 +144,7 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
             <tr>
               <th rowSpan={2} style={{ minWidth: 140, verticalAlign: 'bottom' }}>Người</th>
               <th colSpan={5} style={{ textAlign: 'center', fontStyle: 'italic', fontSize: 11, color: 'var(--muted)' }}>Luỹ kế · từ đầu tới nay</th>
-              <th colSpan={1} style={{ textAlign: 'center', fontStyle: 'italic', fontSize: 11, color: 'var(--muted)', background: 'var(--m11-panel-alt)' }}>
+              <th colSpan={1} style={{ textAlign: 'center', fontStyle: 'italic', fontSize: 11, color: 'var(--muted)', background: 'var(--surface-raised)' }}>
                 Trong kỳ{period ? ` · ${period.from} → ${period.to}` : ''}
               </th>
               <th colSpan={1} style={{ textAlign: 'center', fontStyle: 'italic', fontSize: 11, color: 'var(--muted)' }}>Luỹ kế</th>
@@ -153,10 +153,10 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
               <th style={{ minWidth: 120, textAlign: 'right' }}>Đã Góp</th>
               <th style={{ minWidth: 120, textAlign: 'right' }}>Lãi vào vốn</th>
               <th style={{ minWidth: 120, textAlign: 'right' }} title="Chi cá nhân tick Ứng cá nhân — suy vào Quỹ Giữ">Ứng CN</th>
-              <th style={{ minWidth: 140, textAlign: 'right', background: 'var(--m11-panel-alt)' }}>Quỹ Giữ</th>
+              <th style={{ minWidth: 140, textAlign: 'right', background: 'var(--surface-raised)' }}>Quỹ Giữ</th>
               <th style={{ minWidth: 120, textAlign: 'right' }}>Đã rút</th>
-              <th style={{ minWidth: 130, textAlign: 'right', background: 'var(--m11-panel-alt)' }} title="Góp trong kỳ đã chọn — KHÔNG đưa vào Quỹ Giữ (Quỹ Giữ luôn LUỸ KẾ)">Góp trong kỳ</th>
-              <th style={{ minWidth: 140, textAlign: 'right', background: 'var(--m11-panel-alt)' }}>Còn giữ</th>
+              <th style={{ minWidth: 130, textAlign: 'right', background: 'var(--surface-raised)' }} title="Góp trong kỳ đã chọn — KHÔNG đưa vào Quỹ Giữ (Quỹ Giữ luôn LUỸ KẾ)">Góp trong kỳ</th>
+              <th style={{ minWidth: 140, textAlign: 'right', background: 'var(--surface-raised)' }}>Còn giữ</th>
             </tr>
             {/* Hàng tổng ĐẶT TRÊN dữ liệu · V3 · D115a① */}
             <tr className="th-ledger-total-top">

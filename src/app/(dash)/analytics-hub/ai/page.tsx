@@ -36,12 +36,12 @@ export default async function AnalyticsHubAiPage({ searchParams }: { searchParam
 
       <div className="flex gap-2 mb-4 flex-wrap">
         <Link href="/analytics-hub/ai" className="lp-btn"
-          style={{ height: 30, padding: '0 12px', fontSize: 12, background: !sp.kind ? 'var(--ink)' : 'var(--bg)', color: !sp.kind ? 'var(--bg)' : 'var(--ink)' }}>
+          style={{ height: 30, padding: '0 12px', fontSize: 12, background: !sp.kind ? 'var(--ink)' : 'var(--surface-panel)', color: !sp.kind ? 'var(--surface-panel)' : 'var(--ink)' }}>
           ALL ({counts._all || 0})
         </Link>
         {KINDS.map((k) => (
           <Link key={k} href={`/analytics-hub/ai?kind=${k}`} className="lp-btn"
-            style={{ height: 30, padding: '0 12px', fontSize: 12, background: sp.kind === k ? 'var(--ink)' : 'var(--bg)', color: sp.kind === k ? 'var(--bg)' : 'var(--ink)' }}>
+            style={{ height: 30, padding: '0 12px', fontSize: 12, background: sp.kind === k ? 'var(--ink)' : 'var(--surface-panel)', color: sp.kind === k ? 'var(--surface-panel)' : 'var(--ink)' }}>
             {k} ({counts[k] || 0})
           </Link>
         ))}

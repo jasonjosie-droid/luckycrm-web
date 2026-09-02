@@ -299,13 +299,13 @@ export default function AccountsTableClient({
       <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
         <span className="text-xs muted">{rows.length} tài khoản hiển thị {selected.size > 0 && `· ${selected.size} chọn`}</span>
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded border" style={{ borderColor: 'var(--border)', overflow: 'hidden' }}>
+          <div className="inline-flex rounded border" style={{ borderColor: 'var(--border-decorative)', overflow: 'hidden' }}>
             <button
               onClick={() => changeView('standard')}
               className="text-xs px-3 py-1"
               style={{
                 background: !isExpert ? 'var(--ink)' : 'transparent',
-                color: !isExpert ? 'var(--bg)' : 'var(--muted)',
+                color: !isExpert ? 'var(--surface-panel)' : 'var(--muted)',
                 border: 0, cursor: 'pointer',
               }}
               title="14 cột — ops daily"
@@ -315,7 +315,7 @@ export default function AccountsTableClient({
               className="text-xs px-3 py-1"
               style={{
                 background: isExpert ? 'var(--ink)' : 'transparent',
-                color: isExpert ? 'var(--bg)' : 'var(--muted)',
+                color: isExpert ? 'var(--surface-panel)' : 'var(--muted)',
                 border: 0, cursor: 'pointer',
               }}
               title="+ Country, Manager, Business, Domain, Spend/Payments, Alerts. Scroll ngang."

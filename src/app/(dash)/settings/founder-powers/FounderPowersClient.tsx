@@ -77,19 +77,19 @@ export default function FounderPowersClient() {
           <table className="lp-table w-full text-sm" style={{ borderCollapse: 'collapse', minWidth: 900 }}>
             <thead>
               <tr>
-                <th className="text-left p-2" style={{ borderBottom: '1px solid var(--border)', position: 'sticky', left: 0, background: 'var(--bg)' }}>
+                <th className="text-left p-2" style={{ borderBottom: '1px solid var(--border-decorative)', position: 'sticky', left: 0, background: 'var(--surface-panel)' }}>
                   Workspace
                 </th>
                 {grouped.map(([group, list]) => (
-                  <th key={group} colSpan={list.length} className="p-2 text-xs font-bold text-center" style={{ borderBottom: '1px solid var(--border)', background: 'var(--muted-bg, transparent)' }}>
+                  <th key={group} colSpan={list.length} className="p-2 text-xs font-bold text-center" style={{ borderBottom: '1px solid var(--border-decorative)', background: 'var(--muted-bg, transparent)' }}>
                     {group}
                   </th>
                 ))}
               </tr>
               <tr>
-                <th style={{ borderBottom: '1px solid var(--border)' }}></th>
+                <th style={{ borderBottom: '1px solid var(--border-decorative)' }}></th>
                 {grouped.flatMap(([, list]) => list).map((p) => (
-                  <th key={p.key} className="p-2 text-xs font-medium" style={{ borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap', color: p.danger ? 'var(--badge-bad-bg)' : undefined }} title={p.key}>
+                  <th key={p.key} className="p-2 text-xs font-medium" style={{ borderBottom: '1px solid var(--border-decorative)', whiteSpace: 'nowrap', color: p.danger ? 'var(--badge-bad-bg)' : undefined }} title={p.key}>
                     {p.label}
                   </th>
                 ))}
@@ -98,7 +98,7 @@ export default function FounderPowersClient() {
             <tbody>
               {workspaces.map((ws) => (
                 <tr key={ws.id}>
-                  <td className="p-2" style={{ borderBottom: '1px solid var(--border)', position: 'sticky', left: 0, background: 'var(--bg)' }}>
+                  <td className="p-2" style={{ borderBottom: '1px solid var(--border-decorative)', position: 'sticky', left: 0, background: 'var(--surface-panel)' }}>
                     <div className="font-medium">{ws.name}</div>
                     <div className="text-xs muted font-mono">{ws.slug}</div>
                   </td>
@@ -106,7 +106,7 @@ export default function FounderPowersClient() {
                     const on = ws.grants.includes(p.key);
                     const cellId = `${ws.id}:${p.key}`;
                     return (
-                      <td key={p.key} className="p-2 text-center" style={{ borderBottom: '1px solid var(--border)', background: p.danger && on ? 'rgba(220,38,38,0.08)' : undefined }}>
+                      <td key={p.key} className="p-2 text-center" style={{ borderBottom: '1px solid var(--border-decorative)', background: p.danger && on ? 'rgba(220,38,38,0.08)' : undefined }}>
                         <input
                           type="checkbox"
                           className="lp-checkbox"

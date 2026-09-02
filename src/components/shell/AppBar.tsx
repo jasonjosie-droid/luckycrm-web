@@ -75,7 +75,7 @@ export default function AppBar({
             <>
               <div onClick={() => setMenuOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 50 }} />
               <div className="card" role="menu" aria-label="Account menu" style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', width: 200, zIndex: 51, boxShadow: 'var(--shadow-panel)' }}>
-                <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)' }}>
+                <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border-decorative)' }}>
                   <div style={{ fontWeight: 600, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{session.name}</div>
                   <div className="muted text-xs">{session.role}</div>
                 </div>
@@ -87,7 +87,7 @@ export default function AppBar({
                   type="button"
                   role="menuitem"
                   onClick={() => { setMenuOpen(false); logout(); }}
-                  style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', padding: '10px 14px', border: 0, background: 'transparent', color: 'var(--ink)', cursor: 'pointer', fontSize: 13, borderTop: '1px solid var(--border)' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', padding: '10px 14px', border: 0, background: 'transparent', color: 'var(--ink)', cursor: 'pointer', fontSize: 13, borderTop: '1px solid var(--border-decorative)' }}
                 >
                   <Icon name="power_settings_new" size={16} /> Đăng xuất
                 </button>

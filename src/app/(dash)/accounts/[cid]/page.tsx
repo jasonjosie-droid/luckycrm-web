@@ -154,7 +154,7 @@ export default async function AccountDetail({
       />
 
       <div className="card overflow-hidden mb-6">
-        <div className="px-5 py-4 font-semibold" style={{ borderBottom: '1px solid var(--border)' }}>Campaigns ({account.campaigns.length})</div>
+        <div className="px-5 py-4 font-semibold" style={{ borderBottom: '1px solid var(--border-decorative)' }}>Campaigns ({account.campaigns.length})</div>
         <table className="lp-table">
           <thead>
             <tr><th>Status</th><th>Campaign</th><th>Budget</th><th>Clicks</th><th>Impr.</th><th>CTR</th><th>CPC</th><th>Cost</th><th>Updated</th></tr>

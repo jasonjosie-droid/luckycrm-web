@@ -90,7 +90,7 @@ export default function CommandPalette() {
         display: 'flex', alignItems: 'center', gap: 8,
         width: '100%', maxWidth: 360, minWidth: 0,
         height: 34, padding: '0 10px',
-        border: '1px solid var(--border)', borderRadius: 8,
+        border: '1px solid var(--border-decorative)', borderRadius: 8,
         background: 'var(--surface)', color: 'var(--muted)',
         fontSize: 13, textAlign: 'left', cursor: 'pointer',
       }}
@@ -100,8 +100,8 @@ export default function CommandPalette() {
         Search offers, CIDs, employees…
       </span>
       <span style={{ display: 'inline-flex', gap: 2, flexShrink: 0 }}>
-        <kbd style={{ fontSize: 10, padding: '1px 5px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--bg)', color: 'var(--muted)' }}>Ctrl</kbd>
-        <kbd style={{ fontSize: 10, padding: '1px 5px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--bg)', color: 'var(--muted)' }}>K</kbd>
+        <kbd style={{ fontSize: 10, padding: '1px 5px', border: '1px solid var(--border-decorative)', borderRadius: 3, background: 'var(--surface-panel)', color: 'var(--muted)' }}>Ctrl</kbd>
+        <kbd style={{ fontSize: 10, padding: '1px 5px', border: '1px solid var(--border-decorative)', borderRadius: 3, background: 'var(--surface-panel)', color: 'var(--muted)' }}>K</kbd>
       </span>
     </button>
   );
@@ -124,7 +124,7 @@ export default function CommandPalette() {
       <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.4)', zIndex: 100 }} />
       <div style={{ position: 'fixed', top: '8vh', left: '50%', transform: 'translateX(-50%)', width: 'calc(100vw - 16px)', maxWidth: 680, zIndex: 101 }}>
         <div className="card" style={{ boxShadow: 'var(--shadow-panel)', overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '75vh' }}>
-          <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border-decorative)', display: 'flex', alignItems: 'center', gap: 10 }}>
             <Icon name="search" size={18} />
             <input
               ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onInputKey}
@@ -132,16 +132,16 @@ export default function CommandPalette() {
               style={{ flex: 1, border: 0, outline: 'none', background: 'transparent', color: 'var(--ink)', fontSize: 15 }}
             />
             {busy && <span className="text-xs muted">…</span>}
-            <kbd style={{ fontSize: 10, padding: '2px 6px', border: '1px solid var(--border)', borderRadius: 4, color: 'var(--muted)' }}>ESC</kbd>
+            <kbd style={{ fontSize: 10, padding: '2px 6px', border: '1px solid var(--border-decorative)', borderRadius: 4, color: 'var(--muted)' }}>ESC</kbd>
           </div>
 
           {q.trim() && hits.length > 0 && (
-            <div style={{ padding: '8px 12px', borderBottom: '1px solid var(--border)', display: 'flex', gap: 6, overflowX: 'auto' }}>
+            <div style={{ padding: '8px 12px', borderBottom: '1px solid var(--border-decorative)', display: 'flex', gap: 6, overflowX: 'auto' }}>
               {facetChips.map((f) => (
                 <button key={f.id} onClick={() => setCategory(f.id === 'all' ? 'all' : f.id)}
                   className="lp-btn" style={{ height: 24, padding: '0 8px', fontSize: 11, whiteSpace: 'nowrap',
-                    background: (category === 'all' && f.id === 'all') || category === f.id ? 'var(--ink)' : 'var(--bg)',
-                    color: (category === 'all' && f.id === 'all') || category === f.id ? 'var(--bg)' : 'var(--ink)' }}>
+                    background: (category === 'all' && f.id === 'all') || category === f.id ? 'var(--ink)' : 'var(--surface-panel)',
+                    color: (category === 'all' && f.id === 'all') || category === f.id ? 'var(--surface-panel)' : 'var(--ink)' }}>
                   {f.label} · {f.count}
                 </button>
               ))}
@@ -192,10 +192,10 @@ export default function CommandPalette() {
             ))}
           </div>
 
-          <div style={{ padding: '8px 14px', borderTop: '1px solid var(--border)', fontSize: 10, color: 'var(--muted)', display: 'flex', gap: 12 }}>
-            <span><kbd style={{ padding: '1px 4px', border: '1px solid var(--border)', borderRadius: 3 }}>Up/Down</kbd> điều hướng</span>
-            <span><kbd style={{ padding: '1px 4px', border: '1px solid var(--border)', borderRadius: 3 }}>Enter</kbd> chọn</span>
-            <span><kbd style={{ padding: '1px 4px', border: '1px solid var(--border)', borderRadius: 3 }}>ESC</kbd> đóng</span>
+          <div style={{ padding: '8px 14px', borderTop: '1px solid var(--border-decorative)', fontSize: 10, color: 'var(--muted)', display: 'flex', gap: 12 }}>
+            <span><kbd style={{ padding: '1px 4px', border: '1px solid var(--border-decorative)', borderRadius: 3 }}>Up/Down</kbd> điều hướng</span>
+            <span><kbd style={{ padding: '1px 4px', border: '1px solid var(--border-decorative)', borderRadius: 3 }}>Enter</kbd> chọn</span>
+            <span><kbd style={{ padding: '1px 4px', border: '1px solid var(--border-decorative)', borderRadius: 3 }}>ESC</kbd> đóng</span>
             {q.trim() && <span style={{ marginLeft: 'auto' }}>{hits.length} hits · {tookMs}ms</span>}
           </div>
         </div>

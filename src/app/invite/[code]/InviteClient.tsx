@@ -183,7 +183,7 @@ export default function InviteClient({
           </>
         )}
 
-        <div className="mt-6 pt-4 text-xs muted" style={{ borderTop: '1px solid var(--border)' }}>
+        <div className="mt-6 pt-4 text-xs muted" style={{ borderTop: '1px solid var(--border-decorative)' }}>
           Hết hạn: {new Date(invite.expiresAt).toLocaleString('vi-VN')}.
         </div>
       </div>

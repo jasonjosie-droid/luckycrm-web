@@ -248,13 +248,13 @@ export default function WorkspacesClient({
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div>
         <div className="card overflow-hidden mb-4">
-          <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)' }}>My workspaces ({memberships.length})</div>
+          <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border-decorative)' }}>My workspaces ({memberships.length})</div>
           <table className="lp-table">
             <thead><tr><th></th><th>Tên</th><th>Vai trò</th><th>Hành động</th></tr></thead>
             <tbody>
               {memberships.map((m) => (
                 <tr key={m.workspace.id} onClick={() => setSelected(m.workspace.id)} style={{ cursor: 'pointer', background: selected === m.workspace.id ? 'var(--surface)' : undefined }}>
-                  <td><span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 999, background: m.workspace.id === activeId ? 'var(--badge-good-bg)' : 'var(--border)' }} /></td>
+                  <td><span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 999, background: m.workspace.id === activeId ? 'var(--badge-good-bg)' : 'var(--border-decorative)' }} /></td>
                   <td className="font-medium">{m.workspace.name}<div className="text-xs muted">{m.workspace.slug}</div></td>
                   <td className="text-xs">{m.role}{m.isDefault && ' · default'}</td>
                   <td>{m.workspace.id !== activeId && <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={(e) => { e.stopPropagation(); switchTo(m.workspace.id); }} disabled={busy}>Switch</button>}</td>
@@ -278,7 +278,7 @@ export default function WorkspacesClient({
 
         {isSystem && allWorkspaces.length > 0 && (
           <div className="card overflow-hidden mt-4">
-            <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface)', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border-decorative)', background: 'var(--surface)', display: 'flex', alignItems: 'center', gap: 6 }}>
               <Icon name="verified_user" size={14} /> All workspaces (SYSTEM view) — {allWorkspaces.length}
             </div>
             <table className="lp-table">
@@ -306,7 +306,7 @@ export default function WorkspacesClient({
                 })}
               </tbody>
             </table>
-            <div className="text-xs muted p-2" style={{ borderTop: '1px solid var(--border)' }}>SYSTEM thấy tất cả workspaces trong hệ thống. Owner khác không thấy list này.</div>
+            <div className="text-xs muted p-2" style={{ borderTop: '1px solid var(--border-decorative)' }}>SYSTEM thấy tất cả workspaces trong hệ thống. Owner khác không thấy list này.</div>
           </div>
         )}
       </div>
@@ -314,7 +314,7 @@ export default function WorkspacesClient({
       <div>
         {selected ? (
           <div className="card overflow-hidden">
-            <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)' }}>
+            <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border-decorative)' }}>
               Members ({members.length}) {canManage && <span className="text-xs muted font-normal">— bạn quản lý được workspace này</span>}
             </div>
             <table className="lp-table">
@@ -367,7 +367,7 @@ export default function WorkspacesClient({
             </table>
             {/* K13 · V6 (D121a) — STAFF hoặc vai không hợp lệ ⇒ ẩn khu "Add trực tiếp". */}
             {canManage && allowedInviteTargets(myRoleInWs || '').length > 0 && (
-              <div style={{ borderTop: '1px solid var(--border)', padding: 12 }}>
+              <div style={{ borderTop: '1px solid var(--border-decorative)', padding: 12 }}>
                 <div className="text-xs muted mb-2">Add trực tiếp (user phải đã có account):</div>
                 <div className="flex gap-2">
                   <input className="lp-input flex-1" placeholder="user@example.com" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} />
@@ -388,10 +388,10 @@ export default function WorkspacesClient({
 
         {selected && (
           <div className="card overflow-hidden mt-4">
-            <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border-decorative)', display: 'flex', alignItems: 'center', gap: 6 }}>
               <Icon name="key" size={14} /> LPP tokens của tôi ({lppTokens.filter((t) => !t.revokedAt).length} active)
             </div>
-            <div style={{ padding: 12, borderBottom: '1px solid var(--border)' }}>
+            <div style={{ padding: 12, borderBottom: '1px solid var(--border-decorative)' }}>
               <div className="text-xs muted mb-2">Tạo token mới để paste vào <code className="font-mono">config.js</code> của LPP Extension:</div>
               <div className="flex gap-2">
                 <input className="lp-input flex-1" placeholder="Label (vd: 'Antidetect batch 1')" value={newTokenLabel} onChange={(e) => setNewTokenLabel(e.target.value)} maxLength={60} />
@@ -427,17 +427,17 @@ export default function WorkspacesClient({
                 {lppTokens.length === 0 && <tr><td colSpan={6} className="text-center muted py-6 text-xs">Chưa có token nào.</td></tr>}
               </tbody>
             </table>
-            <div className="text-xs muted p-2" style={{ borderTop: '1px solid var(--border)' }}>1 token = 1 workspace. LPP sync với token này sẽ tag data vào workspace hiện tại.</div>
+            <div className="text-xs muted p-2" style={{ borderTop: '1px solid var(--border-decorative)' }}>1 token = 1 workspace. LPP sync với token này sẽ tag data vào workspace hiện tại.</div>
           </div>
         )}
 
         {/* K13 · V6 (D121a) — STAFF không thấy khu vực mời. */}
         {selected && canManage && allowedInviteTargets(myRoleInWs || '').length > 0 && (
           <div className="card overflow-hidden mt-4">
-            <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border)' }}>
+            <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border-decorative)' }}>
               Invite links ({invites.length})
             </div>
-            <div style={{ padding: 12, borderBottom: '1px solid var(--border)' }}>
+            <div style={{ padding: 12, borderBottom: '1px solid var(--border-decorative)' }}>
               <div className="text-xs muted mb-2">Tạo invite link mới. Nhập email → hệ thống gửi mail tự động; để trống → chỉ sinh mã copy tay.</div>
               <div className="flex gap-2 flex-wrap items-center">
                 <input className="lp-input" style={{ flex: '1 1 200px', minWidth: 180 }} type="email" placeholder="Email (tuỳ chọn)" value={newInviteEmail} onChange={(e) => setNewInviteEmail(e.target.value)} />

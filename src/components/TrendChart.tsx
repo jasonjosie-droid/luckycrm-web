@@ -17,10 +17,10 @@ export default function TrendChart({ data, showCompare }: { data: Datum[]; showC
     <div style={{ width: '100%', height: 320 }}>
       <ResponsiveContainer>
         <LineChart data={data} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--border-decorative)" />
           <XAxis dataKey="date" stroke="var(--muted)" fontSize={11} tickFormatter={(v) => v.slice(5)} />
           <YAxis stroke="var(--muted)" fontSize={11} />
-          <Tooltip contentStyle={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }} />
+          <Tooltip contentStyle={{ background: 'var(--surface-panel)', border: '1px solid var(--border-decorative)', borderRadius: 6, fontSize: 12 }} />
           <Legend wrapperStyle={{ fontSize: 11 }} />
           {/* K5b V8 · chart Recharts stroke → semantic data tokens (Lối B MIXED tier 1 · OUR tokens for chart domain). */}
           <Line type="monotone" dataKey="clicks" stroke="var(--data-pos)" strokeWidth={2} dot={false} name="Clicks" />

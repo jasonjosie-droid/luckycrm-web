@@ -36,10 +36,10 @@ export function SpendTrendChart({ data }: { data: DailyMetric[] }) {
               <stop offset="100%" stopColor="var(--data-pos)" stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--border-decorative)" />
           <XAxis dataKey="date" stroke="var(--muted)" fontSize={10} tickFormatter={(v) => v.slice(5)} />
           <YAxis stroke="var(--muted)" fontSize={10} />
-          <Tooltip contentStyle={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }} />
+          <Tooltip contentStyle={{ background: 'var(--surface-panel)', border: '1px solid var(--border-decorative)', borderRadius: 6, fontSize: 12 }} />
           <Area type="monotone" dataKey="cost" stroke="var(--data-pos)" fill="url(#costGrad)" strokeWidth={2} name="Cost" />
         </AreaChart>
       </ResponsiveContainer>
@@ -53,10 +53,10 @@ export function ClicksImpressionsChart({ data }: { data: DailyMetric[] }) {
     <div style={{ width: '100%', height: 220 }}>
       <ResponsiveContainer>
         <LineChart data={data} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--border-decorative)" />
           <XAxis dataKey="date" stroke="var(--muted)" fontSize={10} tickFormatter={(v) => v.slice(5)} />
           <YAxis stroke="var(--muted)" fontSize={10} />
-          <Tooltip contentStyle={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }} />
+          <Tooltip contentStyle={{ background: 'var(--surface-panel)', border: '1px solid var(--border-decorative)', borderRadius: 6, fontSize: 12 }} />
           <Legend wrapperStyle={{ fontSize: 10 }} />
           <Line type="monotone" dataKey="clicks" stroke="var(--text-primary)" strokeWidth={2} dot={false} name="Clicks" />
           <Line type="monotone" dataKey="impressions" stroke="var(--data-neg)" strokeWidth={1.5} dot={false} name="Impressions" />
@@ -95,10 +95,10 @@ export function BillingHistoryChart({ data }: { data: BillingSnap[] }) {
       )}
       <ResponsiveContainer>
         <LineChart data={series} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--border-decorative)" />
           <XAxis dataKey="at" stroke="var(--muted)" fontSize={10} tickFormatter={(v) => v.slice(5, 10)} />
           <YAxis stroke="var(--muted)" fontSize={10} />
-          <Tooltip contentStyle={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }} />
+          <Tooltip contentStyle={{ background: 'var(--surface-panel)', border: '1px solid var(--border-decorative)', borderRadius: 6, fontSize: 12 }} />
           <Legend wrapperStyle={{ fontSize: 10 }} />
           <Line type="monotone" dataKey="balance"   stroke="var(--data-pos)" strokeWidth={2}   dot={false} name={usd ? 'Balance (USD)'      : 'Balance'} />
           <Line type="monotone" dataKey="threshold" stroke="var(--text-primary)" strokeWidth={2}   dot={false} strokeDasharray="4 4" name="Threshold (native)" />
@@ -120,10 +120,10 @@ export function CampaignCostBarChart({ campaigns }: { campaigns: Campaign[] }) {
     <div style={{ width: '100%', height: 280 }}>
       <ResponsiveContainer>
         <BarChart data={data} layout="vertical" margin={{ top: 10, right: 16, bottom: 0, left: 100 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--border-decorative)" />
           <XAxis type="number" stroke="var(--muted)" fontSize={10} />
           <YAxis type="category" dataKey="name" stroke="var(--muted)" fontSize={10} width={120} />
-          <Tooltip contentStyle={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }} />
+          <Tooltip contentStyle={{ background: 'var(--surface-panel)', border: '1px solid var(--border-decorative)', borderRadius: 6, fontSize: 12 }} />
           <Bar dataKey="cost" fill="var(--data-pos)" name="Cost" />
         </BarChart>
       </ResponsiveContainer>
