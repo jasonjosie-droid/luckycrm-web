@@ -1,0 +1,144 @@
+// SHARED · M3 (guard ≡ survey) reconcile map + keying rules · K-DS-GUARD block.
+//
+// SOURCE: K-DS_EXECUTOR §DS-3 · "Phán ca 9 · LÔ 0-S" (Q5-B):
+//   · class-based cats reconcile by `${cat}::${file}::${norm(value)}` with LINE IGNORED
+//     (survey pass-A ghi dòng utility · pass-B ghi dòng mở JSX ⇒ khoá này pair chúng về một)
+//   · globals.css cats reconcile by NỘI DUNG dòng (drift-tolerant to line shift)
+//   CLASS_CAT list ported verbatim from HANDOFF_worker-07-DS-4.md §2 (worker `-07`'s M3
+//   keyOf refactor recommendation); scan/merge.mjs sweep-side keyOf stays parked.
+//
+// L-02 CONTRACT: this module is the SINGLE source of truth for the map and the keyer.
+//   · tests/kt-ds-m3-reconcile.test.mjs imports both here (and re-exports for legacy)
+//   · DS-4 counter / any future reader imports directly from this file
+//   · zero side effects: no top-level file I/O, no process.exit, no console output.
+//     `import('./tests/_lib/kt-ds-m3-map.mjs')` is safe from any importer.
+//
+// Adding a new class-cat extractor or a new content-cat gate happens HERE only.
+
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+// ── Guard ↔ survey `cat` map ────────────────────────────────────────────────
+// Each landed KHUNG guard maps to zero-or-more ds-survey.ndjson `cat` slugs.
+// `[]` means "no direct survey category" (K-DS-only structural guard; M3 reconcile
+// prints N/A). Slugs match the on-disk baseline basename (kt-ds-<slug>.txt).
+//
+// G-02 alias · NGƯỠNG LÔ 0 vòng 2 · 0.c β (MASTER phán ca 9 · 03/09):
+// G-02 (shadow · S-12 · DR-08 · DR-31) has its canonical scanner at
+// `tests/kt-ui-law.test.mjs` (with `SHADOW_ALLOWLIST` + `ui-law-g02-shadow.txt`
+// baseline). DRV-02 recognises it via `GUARD_ALIAS = { 'G-02': 'kt-ui-law.test.mjs' }`
+// in tests/kt-ds-derivation.test.mjs. NO `kt-ds-g02*.test.mjs` file is created
+// (L-02 — no second scanner) and no entry for G-02 appears in this map because
+// G-02's cat-side reconcile lives in kt-ui-law's own baseline; adding it here
+// would fork the source of truth for shadow coverage.
+//
+// g25b · 2e-dup-selector note (Ⓜ-D2 A semantic · MASTER_ADJUDICATIONS §2 +
+// phán ca 9 · 03/09): survey rollup rows record the FIRST occurrence per file
+// with a summary like ".th-workspace ×2 lines 4,517"; guard records intra-scope
+// 2nd+ dups (correct A semantic). Content-line pairing (below) tolerates line
+// shifts but does NOT collapse the shape difference — a non-zero delta for
+// g25b is EXPECTED and part of the Ⓜ-D2 record, not a coverage gap. The
+// cross-media-query dups postcss counts (B semantic) stay OUT per Jason phán;
+// scan/merge.mjs is not edited (5C parked per BLIND_ZONES §3).
+export const GUARD_TO_SURVEY_CATS = Object.freeze({
+  'g19b-zindex-manual':      Object.freeze(['1l-zindex', '1l-zindex-css']),
+  'g24b-classname-override': Object.freeze([]),
+  'g24c-template-ternary':   Object.freeze([]),
+  'g25-important':           Object.freeze(['2c-important']),
+  'g25b-dup-selector':       Object.freeze(['2e-dup-selector']),
+  'g27-dark-variant':        Object.freeze([]),
+  'g28-focus-within':        Object.freeze([]),
+  'g29b-space-size':         Object.freeze([]),
+  'g30b-data-aria':          Object.freeze([]),
+  'r8-exemptions':           Object.freeze([]),
+  'r15-system-extension':    Object.freeze([]),
+  'render-viewports':        Object.freeze([]), // G-R* — render-time, no static survey
+});
+
+// ── CLASS_CAT · line-dropped keying for class-based survey cats ─────────────
+// Verbatim from plans/_ship-reports/20260829-lkcrm-v2/HANDOFF_worker-07-DS-4.md §2.
+export const CLASS_CAT = Object.freeze(new Set([
+  '1h-fontsize-arbitrary', '1i-fontweight-class',
+  '1j-lineheight-class',   '1k-letterspacing-class',
+  '1l-zindex',             '1m-radius-class',
+  '1n-shadow-class',       '1n-ring-backdoor',
+  '1o-opacity-class',      '1p-spacing-arbitrary',
+  '6b-transition-class',   '6b-animate-class',
+  '6c-hover-pseudo',       '6c-focus-pseudo', '6c-active-pseudo',
+]));
+
+// Per-class-cat value extractor. Runs against a trimmed source line and returns
+// the matched substring (used for the `norm(value)` key component). Returns null
+// if the line does not carry the cat's pattern (hit is NOT in this cat). Only
+// cats with a currently-landed guard need an extractor; the rest return null on
+// the guard side (safe to skip).
+export const CLASS_CAT_EXTRACT = Object.freeze({
+  '1l-zindex': (line) => {
+    // Same three shapes the g19b guard catches for .tsx/.ts:
+    //   Tailwind arbitrary  z-[N] / z-[Npx]  (with optional leading `-` for negative)
+    //   Tailwind bare       z-N / z-auto     (bounded to avoid mid-identifier matches)
+    //   Inline style        zIndex: N
+    // The CSS shape (z-index:) lives in cat 1l-zindex-css.
+    const m = line.match(/(-?z-\[\d+(?:\.\d+)?(?:px)?\]|(?:^|[^\w-])-?z-(?:auto|\d+)(?![\w-])|\bzIndex\s*:\s*(?:\d+|['"`]?\d+px['"`]?))/);
+    if (!m) return null;
+    return m[1].replace(/^[^-\w]/, '').trim(); // strip boundary prefix if any
+  },
+});
+
+// Content-cat gate: per-cat (extension allowlist + optional line-pattern rx)
+// that says whether a given (file, source-line) pair BELONGS to this cat.
+// Gates the guard side so a .tsx z-index hit is not double-counted as both
+// 1l-zindex and 1l-zindex-css. Also applied to the survey side for symmetry.
+export const CONTENT_CAT_GATE = Object.freeze({
+  '1l-zindex-css':   { ext: Object.freeze(new Set(['.css'])), rx: /\bz-index\s*:/i },
+  '2c-important':    { ext: Object.freeze(new Set(['.css'])), rx: /!important/ },
+  '2e-dup-selector': { ext: Object.freeze(new Set(['.css'])), rx: null }, // dup is cross-line
+});
+
+// ── Helpers ─────────────────────────────────────────────────────────────────
+export function normVal(v) { return String(v || '').replace(/\s+/g, '').toLowerCase(); }
+export function extOf(fileRel) { const m = /\.\w+$/.exec(fileRel); return m ? m[0].toLowerCase() : ''; }
+
+// Read a specific line from a source file rooted at `repoRoot`. Returns the
+// trimmed line, or null if the file/line is missing. `repoRoot` MUST be
+// passed by the caller (this module is pure — it does not derive REPO_ROOT).
+export function readSourceLine(fileRel, line, repoRoot) {
+  const abs = resolve(repoRoot, fileRel);
+  if (!existsSync(abs)) return null;
+  try {
+    const src = readFileSync(abs, 'utf8').split('\n');
+    return (src[line - 1] || '').trim();
+  } catch { return null; }
+}
+
+// Given a cat + (file, line, currentValue?), produce the key used for that cat's
+// reconcile. `currentValue` is provided on the survey side (from `r.current`),
+// null on the guard side (must be extracted from source).
+//   CLASS_CAT     : `${cat}::${file}::${norm(value)}` — line dropped, pair pass-A/pass-B
+//                   Guard-side skips if CLASS_CAT_EXTRACT[cat] returns null.
+//   non-CLASS_CAT : `${cat}::${file}::${norm(source-line-content)}` — line-shift-tolerant
+//                   Skips if CONTENT_CAT_GATE[cat] rejects (file ext or per-line rx).
+// Returns null if the (cat, file, line) trio is not in this cat.
+export function keyForCat(cat, fileRel, line, currentValue, repoRoot) {
+  const f = fileRel.replace(/\\/g, '/');
+  if (CLASS_CAT.has(cat)) {
+    let value = currentValue;
+    if (!value) {
+      const src = readSourceLine(f, line, repoRoot);
+      if (!src) return null;
+      const extractor = CLASS_CAT_EXTRACT[cat];
+      if (!extractor) return null; // no extractor · guard side cannot classify
+      value = extractor(src);
+      if (!value) return null;      // line does not carry cat's pattern
+    }
+    return `${cat}::${f}::${normVal(value)}`;
+  }
+  const gate = CONTENT_CAT_GATE[cat];
+  if (gate) {
+    if (!gate.ext.has(extOf(f))) return null;
+  }
+  const src = readSourceLine(f, line, repoRoot);
+  if (!src) return null;
+  if (gate && gate.rx && !gate.rx.test(src)) return null;
+  return `${cat}::${f}::${normVal(src)}`;
+}
