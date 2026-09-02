@@ -1,8 +1,13 @@
 #!/usr/bin/env node
-// kt-ds-m3-reconcile · K-DS-GUARD · LÔ 0 · 0.b · M3 (guard ≡ survey) vòng 2.
+// kt-ds-m3-reconcile · K-DS-GUARD · LÔ 0 · 0.b · M3 (guard ≡ survey) vòng 3.
 //
 // SOURCE: K-DS_EXECUTOR §DS-3 · LÔ 0 · 0.b · §P-3 (M3 lệch lần đầu là KỲ VỌNG, max 3 vòng)
-//        · K-DS_PLAN §2.2 M3 · MASTER phán ca 9 · 03/09 "Phán ca 9 · LÔ 0-S" (Q5-B).
+//        · K-DS_PLAN §2.2 M3 · MASTER phán ca 9 · 03/09 "Phán ca 9 · LÔ 0-S" (Q5-B)
+//        + vòng 3 add: UI_LAW §6 NỢ-02 · D329 — an "expected" residual must be a
+//        RUNNABLE VERIFIED exemption, not a note. For g25b's cat 2e-dup-selector
+//        each extra survey row is verified via the shared CSS scope parser
+//        (tests/_lib/css-scope.mjs); cross-scope dup ⇒ EXEMPT (Ⓜ-D2 A semantic);
+//        same-scope ⇒ real residual, listed for MASTER's ruling.
 //
 // This test is a THIN RUNNER. The map + keying rules live in the pure-data module
 // `tests/_lib/kt-ds-m3-map.mjs` (SOURCE: MASTER queue-add · 03/09 · so DS-4's
@@ -39,6 +44,7 @@ import {
   readSourceLine,
   keyForCat,
 } from './_lib/kt-ds-m3-map.mjs';
+import { verify2eDupExempt } from './_lib/css-scope.mjs';
 
 // Legacy re-exports so any consumer that already imports from this file keeps
 // working while the source of truth lives in _lib/kt-ds-m3-map.mjs.
@@ -53,7 +59,7 @@ export {
   keyForCat,
 };
 
-const TAG = '[kt-ds-m3-reconcile · 0.b · M3 vòng 2]';
+const TAG = '[kt-ds-m3-reconcile · 0.b · M3 vòng 3]';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, '..');
@@ -140,7 +146,7 @@ function main() {
     });
   }
 
-  console.log(`${TAG} vòng 2 · reconciled ${Object.keys(GUARD_TO_SURVEY_CATS).length} landed KHUNG guards · key = class-cat drop-line + content-cat line-content`);
+  console.log(`${TAG} vòng 3 · reconciled ${Object.keys(GUARD_TO_SURVEY_CATS).length} landed KHUNG guards · key = class-cat drop-line + content-cat line-content · g25b extras verified via scope parser`);
   console.log('  guard                            | guard-red | survey | Δ missing | Δ extra | note');
   console.log('  ---------------------------------|-----------|--------|-----------|---------|-----');
   for (const r of rows) {
@@ -166,8 +172,69 @@ function main() {
     }
   }
 
+  // ── g25b vòng 3 · verified exemption for 2e-dup-selector extras ─────────
+  // For every survey extra of cat 2e-dup-selector, parse the CSS file and check
+  // if the selector's occurrences sit in ≥2 different at-rule scopes (Ⓜ-D2 A
+  // semantic · cross-media dup ⇒ EXEMPT) or all in one scope (real gap ⇒ residual).
+  // Prints: extra_raw · exempt_verified · residual. residual > 0 ⇒ MASTER ruling.
+  const g25bRow = rows.find((r) => r.slug === 'g25b-dup-selector');
+  if (g25bRow && g25bRow.extra > 0) {
+    console.log(`\n${TAG} g25b vòng 3 · verify each extra survey row via shared CSS scope parser (tests/_lib/css-scope.mjs)`);
+    // Rebuild the extra set (need full rows, not just keys, so we can re-verify)
+    const surveyRows = surveyByCat.get('2e-dup-selector') || [];
+    const guardKeysForG25b = new Set();
+    const g25bBaseline = existsSync(resolve(BASELINE_DIR, 'kt-ds-g25b-dup-selector.txt'))
+      ? loadBaseline(resolve(BASELINE_DIR, 'kt-ds-g25b-dup-selector.txt'))
+      : new Set();
+    for (const hit of g25bBaseline) {
+      const idx = hit.lastIndexOf(':');
+      if (idx < 0) continue;
+      const file = hit.slice(0, idx);
+      const line = Number(hit.slice(idx + 1));
+      const k = keyForCat('2e-dup-selector', file, line, null, REPO_ROOT);
+      if (k) guardKeysForG25b.add(k);
+    }
+    const cssTextByFile = new Map();
+    // Count by UNIQUE key (matches table's Δ extra), not by raw row (duplicate
+    // survey rows collapse into one content-line key so the "22" here matches
+    // the reported extra column exactly).
+    const seenKeys = new Set();
+    let extraRaw = 0, exemptVerified = 0;
+    const residual = [];
+    for (const r of surveyRows) {
+      const k = keyForCat('2e-dup-selector', r.file, r.line, r.current, REPO_ROOT);
+      if (!k || guardKeysForG25b.has(k)) continue; // in intersection · not extra
+      if (seenKeys.has(k)) continue; // duplicate content-line key · verify once
+      seenKeys.add(k);
+      extraRaw += 1;
+      let css = cssTextByFile.get(r.file);
+      if (css === undefined) {
+        const abs = resolve(REPO_ROOT, r.file);
+        css = existsSync(abs) ? readFileSync(abs, 'utf8') : null;
+        cssTextByFile.set(r.file, css);
+      }
+      if (!css) { residual.push({ file: r.file, line: r.line, current: r.current, reason: 'source file missing' }); continue; }
+      const result = verify2eDupExempt(r, css);
+      if (result.exempt) {
+        exemptVerified += 1;
+      } else {
+        residual.push({ file: r.file, line: r.line, current: r.current, reason: result.reason, scopes: result.scopes });
+      }
+    }
+    console.log(`${TAG} g25b vòng 3: extra_raw=${extraRaw} · exempt_verified=${exemptVerified} · residual=${extraRaw - exemptVerified}`);
+    if (residual.length > 0) {
+      console.log(`${TAG} residual rows (need MASTER ruling · not exempt by Ⓜ-D2 A semantic):`);
+      for (const r of residual) {
+        const s = r.scopes ? ` · scopes=${JSON.stringify(r.scopes)}` : '';
+        console.log(`  · ${r.file}:${r.line} · ${r.current} · reason=${r.reason}${s}`);
+      }
+    } else {
+      console.log(`${TAG} g25b vòng 3 · residual=0 · every 2e-dup-selector extra verified as Ⓜ-D2 A semantic cross-scope dup (EXEMPT).`);
+    }
+  }
+
   // Vòng lệch is EXPECTED (§P-3) — this test always exits 0 as a reporter.
-  console.log(`\n${TAG} PASS · vòng 2 report emitted · delta interpretation is MASTER's per §P-3 (max 3 vòng)`);
+  console.log(`\n${TAG} PASS · vòng 3 report emitted · residual (if any) is MASTER's ruling per §P-3 (max 3 vòng)`);
   return 0;
 }
 

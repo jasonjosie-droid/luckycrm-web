@@ -25,7 +25,7 @@ import { join, dirname, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertExemptions } from './_lib/exemptions.mjs';
 import { loadBaseline, ratchet, writeBaseline } from './_lib/ratchet.mjs';
-import { stripComments } from './_lib/strip-comments.mjs';
+import { scanCssSelectorScopes, groupDupSelectors } from './_lib/css-scope.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -45,64 +45,19 @@ function walk(dir) {
 }
 walk(SRC);
 
-// Parse selectors with brace-depth-tracked scope. A scope = the ancestor at-rule
-// (or 'top' at depth 0). Two selectors clash only when they share BOTH file and scope.
-//
-// 0.b brace-loop fix (MASTER B+ addendum · G-25b false-positive):
-//   Original code pushed a frame ONLY when the selector started with `@`, but popped on
-//   EVERY `}`. Inside `@media { .a{} .b{} }`, the closing `}` of `.a` popped the @media
-//   scope and every subsequent selector in the block was attributed to `top`.
-//   Fix: push a frame for EVERY `{` (marked at-rule or plain); pop every `}`; the
-//   scope of a selector is the nearest AT-RULE ancestor in the stack (or 'top').
+// Brace-depth scope parser lives in tests/_lib/css-scope.mjs · L-02 (shared with
+// kt-ds-m3-reconcile for the vòng 3 verified exemption of 2e-dup-selector).
+// The 0.b brace-loop fix (MASTER B+ addendum · G-25b false-positive · push a
+// frame for EVERY `{`, mark at/plain, pop every `}`, scope = nearest at-rule
+// ancestor) is the canonical implementation there.
 const hits = new Set();
 for (const f of files) {
   let raw;
   try { raw = readFileSync(f, 'utf8'); } catch { continue; }
-  const scanned = stripComments(raw);
-  const lines = scanned.split('\n');
   const rel = relative(ROOT, f).replace(/\\/g, '/');
-  // Frame stack: each entry is { kind: 'at'|'plain', label }. 'top' is implicit floor.
-  const frames = [];
-  const nearestAtScope = () => {
-    for (let k = frames.length - 1; k >= 0; k--) if (frames[k].kind === 'at') return frames[k].label;
-    return 'top';
-  };
-  const selectorsBySame = new Map(); // key = `${scope}::${selector}` → array of line nums
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    let j = 0;
-    while (j < line.length) {
-      const openIdx = line.indexOf('{', j);
-      const closeIdx = line.indexOf('}', j);
-      let next = -1; let ch;
-      if (openIdx >= 0 && (closeIdx < 0 || openIdx < closeIdx)) { next = openIdx; ch = '{'; }
-      else if (closeIdx >= 0) { next = closeIdx; ch = '}'; }
-      else break;
-      if (ch === '{') {
-        const selRaw = line.slice(j, next).trim().replace(/\s+/g, ' ');
-        const selector = selRaw;
-        if (selector.startsWith('@')) {
-          // At-rule opens a new scope AND pushes an at-frame.
-          frames.push({ kind: 'at', label: selector });
-        } else {
-          // Plain selector: still push a frame so the matching `}` pops something,
-          // but DO NOT change the ancestor at-rule scope.
-          frames.push({ kind: 'plain', label: selector });
-          if (selector.length > 0) {
-            const scope = nearestAtScope();
-            const key = `${scope}::${selector}`;
-            if (!selectorsBySame.has(key)) selectorsBySame.set(key, []);
-            selectorsBySame.get(key).push(i + 1);
-          }
-        }
-      } else {
-        // Pop one frame per `}` (never dip below the implicit 'top').
-        if (frames.length > 0) frames.pop();
-      }
-      j = next + 1;
-    }
-  }
-  for (const [key, lineNums] of selectorsBySame.entries()) {
+  const records = scanCssSelectorScopes(raw);
+  const grouped = groupDupSelectors(records);
+  for (const [, lineNums] of grouped.entries()) {
     if (lineNums.length <= 1) continue;
     // A-semantic hit: every duplicate occurrence past the first is reported.
     for (let k = 1; k < lineNums.length; k++) {
