@@ -47,6 +47,13 @@ walk(SRC);
 
 // Parse selectors with brace-depth-tracked scope. A scope = the ancestor at-rule
 // (or 'top' at depth 0). Two selectors clash only when they share BOTH file and scope.
+//
+// 0.b brace-loop fix (MASTER B+ addendum · G-25b false-positive):
+//   Original code pushed a frame ONLY when the selector started with `@`, but popped on
+//   EVERY `}`. Inside `@media { .a{} .b{} }`, the closing `}` of `.a` popped the @media
+//   scope and every subsequent selector in the block was attributed to `top`.
+//   Fix: push a frame for EVERY `{` (marked at-rule or plain); pop every `}`; the
+//   scope of a selector is the nearest AT-RULE ancestor in the stack (or 'top').
 const hits = new Set();
 for (const f of files) {
   let raw;
@@ -54,43 +61,43 @@ for (const f of files) {
   const scanned = stripComments(raw);
   const lines = scanned.split('\n');
   const rel = relative(ROOT, f).replace(/\\/g, '/');
-  // scope stack: 'top' initially; each @rule opening pushes its identity, closing pops.
-  const scopeStack = ['top'];
+  // Frame stack: each entry is { kind: 'at'|'plain', label }. 'top' is implicit floor.
+  const frames = [];
+  const nearestAtScope = () => {
+    for (let k = frames.length - 1; k >= 0; k--) if (frames[k].kind === 'at') return frames[k].label;
+    return 'top';
+  };
   const selectorsBySame = new Map(); // key = `${scope}::${selector}` → array of line nums
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    // detect @rule opening or plain selector opening on this line.
-    // strategy: iterate braces on the line, update stack when we see `{` or `}`.
     let j = 0;
     while (j < line.length) {
       const openIdx = line.indexOf('{', j);
       const closeIdx = line.indexOf('}', j);
-      // Whichever comes first
       let next = -1; let ch;
       if (openIdx >= 0 && (closeIdx < 0 || openIdx < closeIdx)) { next = openIdx; ch = '{'; }
       else if (closeIdx >= 0) { next = closeIdx; ch = '}'; }
       else break;
       if (ch === '{') {
-        // The chunk before this `{` on this line (plus any wrap from prior lines) is the selector.
-        // For simplicity, take selector as the substring of this line up to `{` (trimmed).
-        const selRaw = line.slice(j, next).trim();
-        // Merge continuation from prior lines: walk back until we hit `;` or `{` or `}` (very simple).
-        // For guard-quality detection we accept single-line selectors; multi-line selectors
-        // count in whichever line the `{` appears on.
-        const selector = selRaw.replace(/\s+/g, ' ').trim();
+        const selRaw = line.slice(j, next).trim().replace(/\s+/g, ' ');
+        const selector = selRaw;
         if (selector.startsWith('@')) {
-          // At-rule (opens a new scope). Push a scope id from the @rule head.
-          scopeStack.push(selector);
-        } else if (selector.length > 0) {
-          // Real selector at current scope. Record.
-          const scope = scopeStack[scopeStack.length - 1];
-          const key = `${scope}::${selector}`;
-          if (!selectorsBySame.has(key)) selectorsBySame.set(key, []);
-          selectorsBySame.get(key).push(i + 1);
+          // At-rule opens a new scope AND pushes an at-frame.
+          frames.push({ kind: 'at', label: selector });
+        } else {
+          // Plain selector: still push a frame so the matching `}` pops something,
+          // but DO NOT change the ancestor at-rule scope.
+          frames.push({ kind: 'plain', label: selector });
+          if (selector.length > 0) {
+            const scope = nearestAtScope();
+            const key = `${scope}::${selector}`;
+            if (!selectorsBySame.has(key)) selectorsBySame.set(key, []);
+            selectorsBySame.get(key).push(i + 1);
+          }
         }
       } else {
-        // `}` — pop scope. Only pop if we're inside an at-rule (never pop below 'top').
-        if (scopeStack.length > 1) scopeStack.pop();
+        // Pop one frame per `}` (never dip below the implicit 'top').
+        if (frames.length > 0) frames.pop();
       }
       j = next + 1;
     }
