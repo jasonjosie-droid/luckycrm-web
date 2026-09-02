@@ -139,10 +139,26 @@ for (const r of landedRows) {
 //   G-Rn (n∈1..5)                          → tests/kt-ds-render*.mjs   (same harness)
 //   R8, R15 (meta)                         → tests/kt-ds-r<n>*.test.mjs
 // If future guards land, extend GUARD_TO_TEST_PATTERN below.
+//
+// GUARD_ALIAS · NGƯỠNG LÔ 0 vòng 2 · 0.c β (MASTER phán ca 9 · 03/09 · Q5-A):
+// Some guards live in a sister test file whose basename does NOT match the
+// `kt-ds-<slug>*` convention. Consult this alias BEFORE the naming convention
+// and resolve via existsSync (never widen TEST_FILES beyond `kt-ds-*`, per
+// MASTER's Q5-A ruling — that would leak non-K-DS names into the naming
+// branch). L-02: no second scanner is created; the aliased test remains the
+// single canonical scanner for its guard.
 import { readdirSync } from 'node:fs';
 const TESTS_DIR = __dirname;
 const TEST_FILES = readdirSync(TESTS_DIR).filter((f) => f.startsWith('kt-ds-') && f.endsWith('.mjs'));
+const GUARD_ALIAS = Object.freeze({
+  'G-02': 'kt-ui-law.test.mjs', // G-02 (shadow · S-12) canonical scanner lives in kt-ui-law
+});
 function guardToTestFile(guard) {
+  const upper = String(guard).toUpperCase();
+  const aliased = GUARD_ALIAS[upper];
+  if (aliased) {
+    return existsSync(join(TESTS_DIR, aliased)) ? aliased : null;
+  }
   const g = String(guard).toLowerCase();
   if (g === 'g-r*' || /^g-r\d$/.test(g)) {
     return TEST_FILES.find((f) => /^kt-ds-render/.test(f)) || null;

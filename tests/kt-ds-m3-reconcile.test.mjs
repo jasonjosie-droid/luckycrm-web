@@ -41,6 +41,15 @@ const NDJSON_SURVEY = resolve(DOC_KY_DIR, '_survey', 'ds-survey.ndjson');
 // NB: slugs match the actual on-disk basename `tests/__baselines__/kt-ds-<slug>.txt`
 // which is `g19b` (no hyphen between letter and digit), not `g-19b`. Same convention
 // as the guard test file names (kt-ds-g19b-zindex-manual.test.mjs).
+//
+// G-02 alias · NGƯỠNG LÔ 0 vòng 2 · 0.c β (MASTER phán ca 9 · 03/09):
+// G-02 (shadow · S-12 · DR-08 · DR-31) has its canonical scanner at
+// `tests/kt-ui-law.test.mjs` (with `SHADOW_ALLOWLIST` + `ui-law-g02-shadow.txt`
+// baseline). DRV-02 recognises it via `GUARD_ALIAS = { 'G-02': 'kt-ui-law.test.mjs' }`
+// in tests/kt-ds-derivation.test.mjs. NO `kt-ds-g02*.test.mjs` file is created
+// (L-02 — no second scanner) and no entry for G-02 appears in this map because
+// G-02's cat-side reconcile lives in kt-ui-law's own baseline; adding it here
+// would fork the source of truth for shadow coverage.
 export const GUARD_TO_SURVEY_CATS = Object.freeze({
   'g19b-zindex-manual':     Object.freeze(['1l-zindex', '1l-zindex-css']),
   'g24b-classname-override': Object.freeze([]),
