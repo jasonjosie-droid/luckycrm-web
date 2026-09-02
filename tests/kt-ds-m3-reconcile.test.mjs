@@ -310,7 +310,11 @@ function main() {
         residual.push({ file: r.file, line: r.line, current: r.current, reason: result.reason, scopes: result.scopes });
       }
     }
-    console.log(`${TAG} g25b vòng 3: extra_raw=${extraRaw} · exempt_verified=${exemptVerified} · residual=${extraRaw - exemptVerified}`);
+    // Report both labeled counts so the table's Δ (multiset · occurrences) and
+    // the vòng-3 line's `unique_keys` (SET after dedup by content-line key)
+    // reconcile explicitly. MASTER report-#2 accept · label clarification.
+    const tableExtra = (rows.find((r) => r.slug === 'g25b-dup-selector') || {}).extra ?? '?';
+    console.log(`${TAG} g25b vòng 3: unique_keys=${extraRaw} · exempt_verified=${exemptVerified} · residual=${extraRaw - exemptVerified}  (table Δ extra ${tableExtra} = multiset occurrences · unique_keys is that same set collapsed by identical content)`);
     if (residual.length > 0) {
       console.log(`${TAG} residual rows (need MASTER ruling · not exempt by Ⓜ-D2 A semantic):`);
       for (const r of residual) {
