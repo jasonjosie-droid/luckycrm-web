@@ -4,13 +4,26 @@
 // SOURCE: §DS-3 BỔ SUNG G-19b · UI_LAW §1.3 S-10 z-index scale · DR-07 · DR-56 · MUI z-index rationale
 // ("z-index acts as a browser-wide GLOBAL VALUE, must be centralised").
 //
-// LUẬT (G-19b): raw z-index numbers in .tsx/.ts are forbidden — z-index values MUST come
-// from the --z-* token scale (--z-base|sticky|rail|appbar|drawer|dropdown|modal|toast|tooltip).
-// 22 raw occurrences currently exist (per INTAKE §2 · 10 A∩B + 12 singleton) — baseline
-// ratchet allows them until DS-4 lands the token scale, forbids NEW additions.
+// LUẬT (G-19b): raw z-index numbers are forbidden across .tsx/.ts AND .css — z-index values
+// MUST come from the --z-* token scale (--z-base|sticky|rail|appbar|drawer|dropdown|modal|
+// toast|tooltip). 24 raw occurrences currently exist (22 in `.tsx/.ts` per cat 1l-zindex + 2
+// in `.css` per cat 1l-zindex-css) — baseline ratchet allows them until DS-4 lands the token
+// scale, forbids NEW additions.
+//
+// NGƯỠNG LÔ 0 vòng 2 · 0.b widen (MASTER phán ca 9 · 03/09):
+// The KHUNG-landed regex caught only `z-[N]` arbitrary Tailwind + `zIndex:` inline; it missed
+// (a) the bare Tailwind form `z-N` / `-z-N` (Tailwind's fixed scale z-0..z-50 · z-auto) and
+// (b) CSS `z-index:` in raw `.css` files. Widen to all three shapes; extend EXTS to include
+// `.css`. Hand-verified 12 M3 vòng 1 extras against source at 9c1c5ab: 7 THẬT rows are on
+// lines a source-line scanner CAN see (5 Tailwind bare + 2 CSS), 5 SAI rows are pass-B/pass-A
+// scanner artifacts on JSX-open lines where no z-* utility physically appears (they collapse
+// with their pass-A THẬT sibling once kt-ds-m3-reconcile keys by `${cat}::${file}::${value}`
+// per phán Q5-B). Regen baseline with KT_DS_BASELINE_ALLOW_NEW=1 · every added entry pairs
+// 1:1 with a hand-verified survey row (see SHIP report).
 //
 // Ⓜ RED→GREEN:
-//   RED   · add `<div style={{ zIndex: 9999 }} />` or `<div className="z-[9999]">` to any .tsx
+//   RED   · add `<div className="z-10">` or `<div style={{ zIndex: 9999 }} />` or
+//           `.foo { z-index: 42; }` in a .css file
 //   GREEN · remove the raw value and use `--z-*` token via CSS class
 
 import { readdirSync, statSync, readFileSync } from 'node:fs';
@@ -26,7 +39,7 @@ const ROOT = join(__dirname, '..');
 const BASELINE = join(__dirname, '__baselines__', 'kt-ds-g19b-zindex-manual.txt');
 const TAG = '[kt-ds-g19b-zindex-manual · G-19b]';
 
-const EXTS = new Set(['.tsx', '.ts']);
+const EXTS = new Set(['.tsx', '.ts', '.css']);
 const ROOTS = [join(ROOT, 'src', 'app'), join(ROOT, 'src', 'components')];
 const files = [];
 function walk(dir) {
@@ -40,21 +53,34 @@ function walk(dir) {
 for (const r of ROOTS) if (readdirSync.length && dirExists(r)) walk(r);
 function dirExists(p) { try { return statSync(p).isDirectory(); } catch { return false; } }
 
-// Match: z-[Npx] · z-[N] · zIndex: N · zIndex:N · style attr z-index: N
-const RX_TAILWIND_Z = /(?:^|[^\w-])z-\[\d+(?:\.\d+)?(?:px)?\]/;
+// Match: z-[N] arbitrary Tailwind · z-N bare Tailwind (z-0/10/20/30/40/50/auto plus negatives)
+// · zIndex: N inline React style · z-index: N in CSS (files + JSX style attr)
+// Bare-form uses `(?:^|[^\w-])` prefix + `(?![\w-])` suffix to avoid matching mid-identifier
+// or Tailwind opacity suffix chains like `z-30-foo` (rare / non-standard).
+const RX_TAILWIND_Z_ARBITRARY = /(?:^|[^\w-])-?z-\[\d+(?:\.\d+)?(?:px)?\]/;
+const RX_TAILWIND_Z_BARE = /(?:^|[^\w-])-?z-(?:auto|\d+)(?![\w-])/;
 const RX_INLINE_Z = /\bzIndex\s*:\s*(?:\d+|['"`]?\d+px['"`]?)/;
-const RX_CSS_STYLE_Z = /style\s*=\s*\{\{[^}]*z-index\s*:\s*\d+/i;
+const RX_CSS_ZINDEX = /\bz-index\s*:\s*(?:auto|\d+)/i;
+
+function lineHit(line, ext) {
+  if (ext === '.css') return RX_CSS_ZINDEX.test(line);
+  // .tsx/.ts — any of the four (JSX style attr with `z-index:` is also caught by RX_CSS_ZINDEX)
+  return RX_TAILWIND_Z_ARBITRARY.test(line)
+      || RX_TAILWIND_Z_BARE.test(line)
+      || RX_INLINE_Z.test(line)
+      || RX_CSS_ZINDEX.test(line);
+}
 
 const hits = new Set();
 for (const f of files) {
   let raw; try { raw = readFileSync(f, 'utf8'); } catch { continue; }
+  const ext = extname(f);
+  // stripComments handles JS/TS/CSS-style comments uniformly; safe for both file kinds.
   const scanned = stripComments(raw);
   const lines = scanned.split('\n');
   const rel = relative(ROOT, f).replace(/\\/g, '/');
   for (let i = 0; i < lines.length; i++) {
-    if (RX_TAILWIND_Z.test(lines[i]) || RX_INLINE_Z.test(lines[i]) || RX_CSS_STYLE_Z.test(lines[i])) {
-      hits.add(`${rel}:${i + 1}`);
-    }
+    if (lineHit(lines[i], ext)) hits.add(`${rel}:${i + 1}`);
   }
 }
 
@@ -64,7 +90,7 @@ try { assertExemptions(EXEMPTIONS, { label: TAG }); } catch (err) {
 }
 
 if (process.env.UPDATE_KT_DS_BASELINES === '1') {
-  const n = writeBaseline(BASELINE, hits, 'G-19b · pre-existing raw z-index in .tsx/.ts; ratchet only', { rootDir: ROOT });
+  const n = writeBaseline(BASELINE, hits, 'G-19b · pre-existing raw z-index in .tsx/.ts/.css; ratchet only', { rootDir: ROOT });
   console.log(`${TAG} baseline written · ${n} entries`); process.exit(0);
 }
 const baseline = loadBaseline(BASELINE);
