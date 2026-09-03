@@ -56,13 +56,55 @@ function loadTypeScale() {
   } catch { return FALLBACK_SCALE; }
 }
 
+// Reads the bridged fontSize KEYS from tailwind.config.ts. Any Tailwind named
+// class `text-<key>` whose <key> is bridged points at var(--type-*) and is
+// ON-scale by construction (MASTER phán ca 10 · báo cáo #3 FIX-1). Falls back
+// to the R7 default extend key set if the config is unreadable.
+const FALLBACK_TW_FONTSIZE_KEYS = new Set(['2xs', 'xs', 'sm', 'base', 'md', 'lg', 'xl', '2xl', '3xl']);
+function loadTailwindFontSizeBridge() {
+  const cfgPath = join(ROOT, 'tailwind.config.ts');
+  try {
+    const raw = readFileSync(cfgPath, 'utf8');
+    // Find `fontSize: { ... }` inside extend. Simple brace-matched extraction.
+    const start = raw.search(/\bfontSize\s*:\s*\{/);
+    if (start < 0) return FALLBACK_TW_FONTSIZE_KEYS;
+    const bodyStart = raw.indexOf('{', start) + 1;
+    let depth = 1;
+    let i = bodyStart;
+    while (i < raw.length && depth > 0) {
+      const ch = raw[i];
+      if (ch === '{') depth++;
+      else if (ch === '}') depth--;
+      i++;
+    }
+    const body = raw.slice(bodyStart, i - 1);
+    const keys = new Set();
+    const rxKey = /['"]([^'"]+)['"]\s*:/g;
+    let m;
+    while ((m = rxKey.exec(body)) !== null) keys.add(m[1]);
+    return keys.size > 0 ? keys : FALLBACK_TW_FONTSIZE_KEYS;
+  } catch { return FALLBACK_TW_FONTSIZE_KEYS; }
+}
+
+// Tailwind v3 DEFAULT font-size values (px), for named classes NOT in the
+// bridge. Used only when a class name is present in this map but absent from
+// the bridge set — then we compare the default px value against `scale`.
+const TAILWIND_DEFAULT_FONTSIZE_PX = Object.freeze({
+  'xs': 12, 'sm': 14, 'base': 16, 'lg': 18, 'xl': 20,
+  '2xl': 24, '3xl': 30, '4xl': 36, '5xl': 48,
+  '6xl': 60, '7xl': 72, '8xl': 96, '9xl': 128,
+});
+
 // Pure fn: given a text (line or fragment), return
 //   Array<{ index, match, value }>
 // for every font-size literal whose numeric value is NOT in `scale`.
-// Matches all three shapes (Tailwind arbitrary, inline React style, CSS decl).
-// `scale` defaults to the current --type-* set read from globals.css.
-export function extractFontSizeOffScale(text, scale) {
+// Matches four shapes (Tailwind arbitrary, Tailwind NAMED, inline React
+// style, CSS decl). `scale` defaults to the current --type-* set read from
+// globals.css; `bridgeKeys` defaults to the current fontSize bridge KEYS
+// read from tailwind.config.ts (MASTER phán ca 10 · báo cáo #3 FIX-1).
+export function extractFontSizeOffScale(text, scale, bridgeKeys) {
   const s = scale || loadTypeScale();
+  const bk = bridgeKeys || loadTailwindFontSizeBridge();
   const out = [];
   // Tailwind arbitrary: text-[Npx] · text-[N.Mpx]. Requires an alphanumeric
   // boundary before `text-[` to avoid mid-identifier hits.
@@ -71,6 +113,21 @@ export function extractFontSizeOffScale(text, scale) {
   while ((m = rxTailwind.exec(text)) !== null) {
     const v = Number(m[1]);
     if (!s.has(v)) out.push({ index: m.index, match: m[0], value: m[1] });
+  }
+  // Tailwind NAMED: text-<name>. Names in the bridge are ON-scale by construction
+  // (var(--type-*)); names NOT in the bridge but present in Tailwind's default
+  // fontSize map are checked against `scale`. Unknown names are skipped.
+  // Match keys with digits+letters (2xs, 3xl) via [\w]+; exclude the arbitrary
+  // form (`text-[...]`) already handled above and colour utilities `text-<name>`
+  // where <name> is a colour (colours are alphanumeric — differentiator: we
+  // only check names in TAILWIND_DEFAULT_FONTSIZE_PX + bridge).
+  const rxTwNamed = /(?:^|[^\w-])text-([a-z0-9]+)(?![\w-])/gi;
+  while ((m = rxTwNamed.exec(text)) !== null) {
+    const key = m[1].toLowerCase();
+    if (bk.has(key)) continue;                                   // bridged ⇒ on-scale
+    if (!(key in TAILWIND_DEFAULT_FONTSIZE_PX)) continue;        // not a size name
+    const v = TAILWIND_DEFAULT_FONTSIZE_PX[key];
+    if (!s.has(v)) out.push({ index: m.index, match: m[0], value: String(v) });
   }
   // Inline React style: fontSize: N | fontSize: 'Npx' | fontSize: "Npx" etc.
   const rxInline = /\bfontSize\s*:\s*['"`]?(\d+(?:\.\d+)?)(?:px)?['"`]?/g;
@@ -98,6 +155,7 @@ const invokedAsMain = typeof process.argv[1] === 'string'
 
 if (invokedAsMain) {
   const scale = loadTypeScale();
+  const bridgeKeys = loadTailwindFontSizeBridge();
   const files = [];
   const EXTS = new Set(['.tsx', '.ts', '.css']);
   (function walk(dir) {
@@ -117,7 +175,7 @@ if (invokedAsMain) {
     const lines = scanned.split('\n');
     const rel = relative(ROOT, f).replace(/\\/g, '/');
     for (let i = 0; i < lines.length; i++) {
-      const violations = extractFontSizeOffScale(lines[i], scale);
+      const violations = extractFontSizeOffScale(lines[i], scale, bridgeKeys);
       if (violations.length > 0) hits.add(`${rel}:${i + 1}`);
     }
   }

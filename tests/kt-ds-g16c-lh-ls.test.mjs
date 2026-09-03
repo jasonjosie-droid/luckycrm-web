@@ -82,6 +82,76 @@ function loadScales() {
   };
 }
 
+// Reads the bridged lineHeight and letterSpacing KEYS from tailwind.config.ts.
+// Any Tailwind named class whose <key> is bridged points at var(--lh-*) /
+// var(--ls-*) and is ON-scale by construction (MASTER phán ca 10 · báo cáo #3
+// FIX-1). Falls back to the R7 default extend key sets if unreadable.
+const FALLBACK_TW_LH_KEYS = new Set(['tight', 'normal', 'relaxed']);
+const FALLBACK_TW_LS_KEYS = new Set(['tight', 'normal', 'wide']);
+function loadTailwindBridge() {
+  const cfgPath = join(ROOT, 'tailwind.config.ts');
+  const bridge = { lh: new Set(), ls: new Set() };
+  const readObj = (raw, key) => {
+    const start = raw.search(new RegExp(`\\b${key}\\s*:\\s*\\{`));
+    if (start < 0) return new Set();
+    const bodyStart = raw.indexOf('{', start) + 1;
+    let depth = 1, i = bodyStart;
+    while (i < raw.length && depth > 0) {
+      const ch = raw[i];
+      if (ch === '{') depth++;
+      else if (ch === '}') depth--;
+      i++;
+    }
+    const body = raw.slice(bodyStart, i - 1);
+    const keys = new Set();
+    const rxKey = /['"]([^'"]+)['"]\s*:/g;
+    let m;
+    while ((m = rxKey.exec(body)) !== null) keys.add(m[1]);
+    return keys;
+  };
+  try {
+    const raw = readFileSync(cfgPath, 'utf8');
+    bridge.lh = readObj(raw, 'lineHeight');
+    bridge.ls = readObj(raw, 'letterSpacing');
+  } catch {}
+  if (bridge.lh.size === 0) bridge.lh = FALLBACK_TW_LH_KEYS;
+  if (bridge.ls.size === 0) bridge.ls = FALLBACK_TW_LS_KEYS;
+  return bridge;
+}
+
+// Tailwind v3 default value maps for named classes NOT in the bridge. Only
+// checked when a class name is present in these maps but absent from the
+// bridge — then compared to the token scale like any other shape.
+// lineHeight numeric values 'none/tight/…/loose' are unitless multipliers;
+// numeric-name keys ('3'..'10') expand to rem values that convert to unitless
+// only via a fixed body-size, so those are conservative-OFF (not equal to a
+// unitless scale value); mark them as off-scale with the rem representation.
+const TAILWIND_DEFAULT_LH = Object.freeze({
+  'none':     { unit: 'unitless', value: 1 },
+  'tight':    { unit: 'unitless', value: 1.25 },
+  'snug':     { unit: 'unitless', value: 1.375 },
+  'normal':   { unit: 'unitless', value: 1.5 },
+  'relaxed':  { unit: 'unitless', value: 1.625 },
+  'loose':    { unit: 'unitless', value: 2 },
+  '3':        { unit: 'rem', value: 0.75 },
+  '4':        { unit: 'rem', value: 1 },
+  '5':        { unit: 'rem', value: 1.25 },
+  '6':        { unit: 'rem', value: 1.5 },
+  '7':        { unit: 'rem', value: 1.75 },
+  '8':        { unit: 'rem', value: 2 },
+  '9':        { unit: 'rem', value: 2.25 },
+  '10':       { unit: 'rem', value: 2.5 },
+});
+// letterSpacing default values are all em-suffixed.
+const TAILWIND_DEFAULT_LS = Object.freeze({
+  'tighter':  '-0.05em',
+  'tight':    '-0.025em',
+  'normal':   '0em',
+  'wide':     '0.025em',
+  'wider':    '0.05em',
+  'widest':   '0.1em',
+});
+
 // Canonicalize an ls value string: strip whitespace, lowercase, `0` → `0em`
 // so scale membership is unit-consistent.
 function normLs(v) {
@@ -93,8 +163,11 @@ function normLs(v) {
 // Pure fn: given a text (line or fragment), return
 //   Array<{ index, match, kind: 'lh'|'ls', value }>
 // for every line-height/letter-spacing literal whose value is NOT in scale.
-export function extractLhLsOffScale(text, scales) {
+// `bridge` defaults to the Tailwind extend key sets loaded from
+// tailwind.config.ts (MASTER phán ca 10 · báo cáo #3 FIX-1).
+export function extractLhLsOffScale(text, scales, bridge) {
   const sc = scales || loadScales();
+  const br = bridge || loadTailwindBridge();
   // Rebuild ls scale as normalized set for compare
   const lsScale = new Set([...sc.ls].map(normLs));
   const out = [];
@@ -110,11 +183,37 @@ export function extractLhLsOffScale(text, scales) {
       out.push({ index: m.index, match: m[0], kind: 'lh', value: v }); // has unit → OFF
     }
   }
+  // Tailwind NAMED line-height: leading-<name>. Names in the bridge are ON-scale
+  // by construction; names NOT in the bridge but present in Tailwind defaults
+  // are compared to the token scale. Unknown names skipped.
+  const rxLhTwNamed = /(?:^|[^\w-])leading-([a-z0-9]+)(?![\w-])/gi;
+  while ((m = rxLhTwNamed.exec(text)) !== null) {
+    const key = m[1].toLowerCase();
+    if (br.lh.has(key)) continue;                            // bridged ⇒ on-scale
+    if (!(key in TAILWIND_DEFAULT_LH)) continue;             // not a known lh name
+    const def = TAILWIND_DEFAULT_LH[key];
+    const isMatch = def.unit === 'unitless' && sc.lh.has(def.value);
+    if (!isMatch) {
+      const shown = def.unit === 'rem' ? `${def.value}rem` : String(def.value);
+      out.push({ index: m.index, match: m[0], kind: 'lh', value: shown });
+    }
+  }
   // Tailwind arbitrary letter-spacing: tracking-[Xem] / tracking-[N]
   const rxLsTw = /(?:^|[^\w-])tracking-\[([^\]]+)\]/g;
   while ((m = rxLsTw.exec(text)) !== null) {
     const v = m[1].trim();
     if (!lsScale.has(normLs(v))) out.push({ index: m.index, match: m[0], kind: 'ls', value: v });
+  }
+  // Tailwind NAMED letter-spacing: tracking-<name>. Bridge-first, then default.
+  const rxLsTwNamed = /(?:^|[^\w-])tracking-([a-z]+)(?![\w-])/gi;
+  while ((m = rxLsTwNamed.exec(text)) !== null) {
+    const key = m[1].toLowerCase();
+    if (br.ls.has(key)) continue;                            // bridged ⇒ on-scale
+    if (!(key in TAILWIND_DEFAULT_LS)) continue;             // not a known ls name
+    const def = TAILWIND_DEFAULT_LS[key];
+    if (!lsScale.has(normLs(def))) {
+      out.push({ index: m.index, match: m[0], kind: 'ls', value: def });
+    }
   }
   // Inline React style: lineHeight: N | lineHeight: 'Npx' | lineHeight: "N"
   const rxLhInline = /\blineHeight\s*:\s*['"`]?(-?\d+(?:\.\d+)?(?:px|em|rem|%)?)['"`]?/g;
@@ -164,6 +263,7 @@ const invokedAsMain = typeof process.argv[1] === 'string'
 
 if (invokedAsMain) {
   const scales = loadScales();
+  const bridge = loadTailwindBridge();
   const files = [];
   const EXTS = new Set(['.tsx', '.ts', '.css']);
   (function walk(dir) {
@@ -183,7 +283,7 @@ if (invokedAsMain) {
     const lines = scanned.split('\n');
     const rel = relative(ROOT, f).replace(/\\/g, '/');
     for (let i = 0; i < lines.length; i++) {
-      const violations = extractLhLsOffScale(lines[i], scales);
+      const violations = extractLhLsOffScale(lines[i], scales, bridge);
       if (violations.length > 0) hits.add(`${rel}:${i + 1}`);
     }
   }
