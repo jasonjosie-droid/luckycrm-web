@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-09-03T22:50:17+07:00",
-  "gitSha": "404e78d",
+  "generatedAt": "2026-09-03T23:40:43+07:00",
+  "gitSha": "829e2d0",
   "counts": {
     "pages": 68,
     "apiRoutes": 204,
     "models": 95,
-    "libs": 204,
+    "libs": 205,
     "navItems": 47,
     "lppFiles": 113,
     "lppBackground": 26,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 277,
-    "edges": 1289,
+    "edges": 1290,
     "gates": 278,
     "unmappedSources": 0,
     "duplicateSymbols": 110,
     "duplicateBlocks": 59,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3375,
+    "totalLoadEdge": 3378,
     "totalLoadGate": 345,
-    "totalLoadTotal": 3720,
+    "totalLoadTotal": 3723,
     "playbookBasenameConflict": 0,
-    "found": 541,
-    "scanned": 541,
+    "found": 542,
+    "scanned": 542,
     "unreadable": 0
   },
   "pages": [
@@ -3800,6 +3800,11 @@
       "path": "src/lib/sheets-sync.ts",
       "loc": 233,
       "hash": "88f3d1ee"
+    },
+    {
+      "path": "src/lib/shell/surface-map.ts",
+      "loc": 119,
+      "hash": "92fd7576"
     },
     {
       "path": "src/lib/sse.ts",
@@ -12832,6 +12837,13 @@
       "from": "src/components/shell/DashChrome.tsx",
       "fromType": "component",
       "to": "src/lib/currency-mode.tsx",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/shell/DashChrome.tsx",
+      "fromType": "component",
+      "to": "src/lib/shell/surface-map.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -23134,6 +23146,12 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/shell/surface-map.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/shell/surface-map.ts",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/sse.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/sse.ts",
@@ -27135,9 +27153,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3375,
+    "edge": 3378,
     "gate": 345,
-    "total": 3720
+    "total": 3723
   },
   "playbookBasenameConflict": []
 }

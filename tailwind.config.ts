@@ -21,16 +21,15 @@ const m11 = (v: string): any => (arg: OpacityArg = {}) => {
 const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
-    // Dashboard V1 M11 v2 custom breakpoints (Phase C · F5 patch)
-    // Aligns with mockup_M11_v2.html media queries + adds explicit 375 + 1440.
+    // K-DS DS-4 lô A · Path β' · align Tailwind screens to L1 §1.11 five nấc per R9-3.
+    // Values verbatim from _survey/L1-SPEC.css §1.11 (--bp-sm/md/lg/xl/2xl).
     // Order matters: Tailwind uses mobile-first prefixes → smallest first.
     screens: {
-      xs: '375px',   // mobile S (iPhone SE portrait)
-      sm: '480px',   // mobile L (mockup line 159)
-      md: '768px',   // tablet portrait (mockup line 143)
-      lg: '1024px',  // tablet landscape (mockup line 139)
-      xl: '1200px',  // desktop (mockup line 135)
-      '2xl': '1440px', // wide
+      sm: '480px',   // --bp-sm
+      md: '768px',   // --bp-md · L4 sanctioned boundary (down = 767.95px)
+      lg: '1024px',  // --bp-lg · L4 sanctioned boundary (down = 1023.95px)
+      xl: '1440px',  // --bp-xl
+      '2xl': '1920px', // --bp-2xl
     },
     extend: {
       colors: {
@@ -271,9 +270,8 @@ const config: Config = {
       boxShadow: {
         'panel': 'var(--shadow-panel)',
       },
-      // §1.11 breakpoints as CSS custom properties (Tailwind screens updated in LÔ 5)
-      // Note: --bp-* are read via var() in CSS at runtime; LÔ 5 will align Tailwind screens
-      // to L1 §1.11 five nấc per R9-3 (drop xs:375 · xl 1200→1440 · 2xl 1440→1920).
+      // §1.11 breakpoints: Tailwind screens aligned to L1 §1.11 at DS-4 lô A (R9-3).
+      // Values above match --bp-* declared in globals.css §1.11 (theme swap = one place).
       fontFamily: {
         // K5a-TOKEN-SWEEP · D316 clause 1 refinement (2026-08-30). Geist has vietnamese subset covering
         // U+1EA0-1EF1 (full VI precomposed vowels); Instrument Serif does NOT have vietnamese subset →

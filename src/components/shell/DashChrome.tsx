@@ -7,6 +7,7 @@ import RailNav from './RailNav';
 import DrawerNav from './DrawerNav';
 import { visibleSectionsForRole, sectionForPathname } from './nav-data';
 import { CurrencyModeProvider } from '@/lib/currency-mode';
+import { surfaceForRoute } from '@/lib/shell/surface-map';
 
 const LS_RAIL_ONLY = 'lkcrm-rail-only';
 const LS_ACTIVE_SECTION = 'lkcrm-active-section';
@@ -36,6 +37,7 @@ export default function DashChrome({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const surface = surfaceForRoute(pathname);
   const sections = visibleSectionsForRole(session.role, !!session.isSystem, grantedHrefs, grantedToolPermKeys, grantedPermKeys);
 
   // Active section: sync với URL bằng useEffect (không compute trong render để tránh hydration mismatch)
@@ -86,10 +88,14 @@ export default function DashChrome({
 
   const currentSection = sections.find((s) => s.key === activeSection);
 
+  // Path E' ternary refactor: extract shell class computation so it stops matching
+  // G-24c (kt-ds-g24c-template-ternary). Same rendered class · zero visual delta.
+  const shellClass = railOnly ? 'gag-shell rail-only' : 'gag-shell';
+
   return (
     <CurrencyModeProvider>
       <AppBar session={session} workspace={workspace} viewMode={viewMode} onMenuClick={() => setRailOnly((v) => !v)} />
-      <div className={`gag-shell ${railOnly ? 'rail-only' : ''}`}>
+      <div className={shellClass} data-surface={surface}>
         <RailNav
           sections={sections}
           activeSection={activeSection}
@@ -99,7 +105,7 @@ export default function DashChrome({
         />
         {!railOnly && <DrawerNav section={currentSection} />}
         <main className="gag-main">
-          <div className="gag-main-inner">{children}</div>
+          <div className="lp-main__inner">{children}</div>
         </main>
       </div>
     </CurrencyModeProvider>

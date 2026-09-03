@@ -907,6 +907,7 @@
 {"from":"src/components/shell/DashChrome.tsx","fromType":"component","to":"src/components/shell/nav-data.ts","toType":"component","kind":"import"}
 {"from":"src/components/shell/DashChrome.tsx","fromType":"component","to":"src/components/shell/RailNav.tsx","toType":"component","kind":"import"}
 {"from":"src/components/shell/DashChrome.tsx","fromType":"component","to":"src/lib/currency-mode.tsx","toType":"lib","kind":"import"}
+{"from":"src/components/shell/DashChrome.tsx","fromType":"component","to":"src/lib/shell/surface-map.ts","toType":"lib","kind":"import"}
 {"from":"src/components/shell/DrawerNav.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/shell/DrawerNav.tsx","fromType":"component","to":"src/components/shell/nav-data.ts","toType":"component","kind":"import","typeOnly":true}
 {"from":"src/components/shell/nav-data.ts","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import","typeOnly":true}

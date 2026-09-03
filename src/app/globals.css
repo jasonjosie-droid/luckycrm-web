@@ -950,8 +950,8 @@ button.lp-btn-primary:hover { opacity: 0.92; }
 
 /* ─── Main content ─────────────────────────────────────────────── */
 .gag-main { overflow-y: auto; padding: 24px 32px 40px; background: var(--surface-page); min-width: 0; }
-/* LEGACY · chết ở DS-4 lô A cùng .gag-* (phán ca 9) */
-.gag-main-inner { max-width: 1400px; margin: 0 auto; }
+/* .gag-main-inner rule DELETED at DS-4 lô A (Path E' · phán ca 9) · consumer rewired
+   to .lp-main__inner (ds-layers.css §4.5 · max-width var(--w-mixed) + data-surface). */
 
 /* Responsive */
 /* LEGACY · chết ở DS-4 lô A cùng .gag-* (phán ca 9) */

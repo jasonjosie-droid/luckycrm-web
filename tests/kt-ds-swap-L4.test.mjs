@@ -154,17 +154,25 @@ for (const f of cssFiles) {
   }
 }
 
-// --- EXEMPTIONS · D329 · 3 LEGACY tags in globals.css (already correct shape) ---
+// --- EXEMPTIONS · D329 · 2 LEGACY tags remain in globals.css after DS-4 lô A · Path E' ---
+// Ruling (MASTER ca 12 · Q5-1 (4) · revised to Path E'): only tag 2 (:953 .gag-main-inner rule)
+// died at lô A (consumer DashChrome.tsx:104 rewired to .lp-main__inner in ds-layers.css).
+// Tag 1 (@media 767 table/form/grid) and tag 3 (@media 900 shell mobile) BOTH STAY:
+//   · Tag 1: no ds-layers.css replacement for .lp-table/.lp-input/.grid-cols-* mobile shape.
+//   · Tag 3: DOM still emits .gag-shell/.gag-main/.gag-drawer at lô A (shell parent rewire
+//            deferred to a future lô bundling CSS-move-to-ds-layers.css atomically per
+//            kt-ds-swap-L4 (d) SINGLE HOME rule). Mobile rules must stay until the DOM rewires.
+// Both deferrals are documented in the lô A ship report §HÀNG NỢ CÒN NỢ with architectural rationale.
 export const EXEMPTIONS = [
   {
-    id: 'legacy-3-tags-in-globals-pre-DS4',
-    condition: '3 LEGACY tags in globals.css mark the 3 pre-K-DS shell rules that die at DS-4 lô A cùng .gag-* → .lp-* (phán ca 9)',
+    id: 'legacy-2-tags-in-globals-post-DS4-lo-A',
+    condition: '2 LEGACY tags remain in globals.css post-lô-A: (1) @media (max-width: 767px) table/form/grid mobile block (no ds-layers.css replacement yet) and (3) @media (max-width: 900px) .gag-shell/.gag-drawer/.gag-main mobile block (DOM still uses .gag-* shell parents; rewire deferred pending shell-CSS-move to ds-layers.css).',
     verify: () => {
       const src = readFileSync(GLOBALS, 'utf8');
       const tag = '/* LEGACY · chết ở DS-4 lô A cùng .gag-* (phán ca 9) */';
       let n = 0, idx = 0;
       while ((idx = src.indexOf(tag, idx)) !== -1) { n++; idx += tag.length; }
-      return n === 3;
+      return n === 2;
     },
   },
 ];

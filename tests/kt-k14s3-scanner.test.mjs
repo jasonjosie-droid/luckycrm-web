@@ -585,7 +585,11 @@ assert.equal(a0.counts.duplicateBlocks, 59, `[NEO-M6] duplicateBlocks=59 (§HF-1
 // §HF-SEARCH (2026-08-30): pages 70→69 (-1 /search route: page.tsx + SearchClient.tsx).
 // §HF-STRATEGY-DROP (2026-08-30): pages 69→68 (-1 /strategy-matrix page · α widen).
 // UNION merge extend per D315 vế 4 — all 4 K7-fix chain blocks accumulate here.
-const OLD_9_LKCRM = { pages: 68, apiRoutes: 204, models: 95, libs: 204, navItems: 47 };
+// §DS-4 lô A (Path E' · phán ca 12): libs 204→205 (+1 new lib src/lib/shell/surface-map.ts ·
+// 68-entry SURFACE_MAP + surfaceForRoute matcher · shell-driven data-surface plumbing via
+// DashChrome usePathname lookup · ds-layers.css :266-267 selector activation for L4 layer).
+// UNION extend per D315 vế 4.
+const OLD_9_LKCRM = { pages: 68, apiRoutes: 204, models: 95, libs: 205, navItems: 47 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).

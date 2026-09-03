@@ -40,6 +40,8 @@ const TAG        = '[kt-ds-swap-L3 · M1 · G2]';
 
 const L3_BEGIN = '/* ═══ K-DS L3 · COMPONENT · BẢN KHẮC · begin ═══ */';
 const L3_END   = '/* ═══ K-DS L3 · COMPONENT · BẢN KHẮC · end ═══ */';
+const L4_BEGIN = '/* ═══ K-DS L4 · LAYOUT · BẢN KHẮC · begin ═══ */';
+const L4_END   = '/* ═══ K-DS L4 · LAYOUT · BẢN KHẮC · end ═══ */';
 
 function readBlock(src, begin, end) {
   const i = src.indexOf(begin);
@@ -88,6 +90,16 @@ const FIXTURE_L3_CLASSES = extractLpSelectors(fixtureL3Body);
 const globalsSrc = readFileSync(GLOBALS, 'utf8');
 const LEGACY_LP_CLASSES = extractLpSelectors(globalsSrc);
 
+// --- Extract L4 .lp-* class definitions from ds-layers.css (guard-scope fix · DS-4 lô A) ---
+// Path E' fix: kt-ds-swap-L3 CONSUMER RESOLVES formerly checked only L3 fixture + globals legacy,
+// firing false-positive when DOM emits an L4 shell class (e.g., .lp-main__inner used in DashChrome).
+// L4 shell classes are validated by kt-ds-swap-L4 (a)(c) — they're legitimate consumer targets from
+// the L4 layer. Include them here so CONSUMER RESOLVES accepts L3 ∪ LEGACY ∪ L4.
+// Written reason (D287 carve-out spirit): latent guard-scope defect surfaced by the first DOM emission
+// of an L4 shell class in DS-4 lô A · bounded 1-file guard fix · no bản khắc touched.
+const l4Body = readBlock(dsSrc, L4_BEGIN, L4_END);
+const L4_LP_CLASSES = l4Body ? extractLpSelectors(l4Body) : new Set();
+
 // --- Scan .tsx/.ts for `className` containing `.lp-*` classes ------------
 const CODE_ROOTS = [join(ROOT, 'src', 'app'), join(ROOT, 'src', 'components')];
 const codeFiles = [];
@@ -119,11 +131,11 @@ for (const f of codeFiles) {
   }
 }
 
-// (b) CONSUMER RESOLVES: every consumer `lp-<name>` ∈ L3 ∪ LEGACY
+// (b) CONSUMER RESOLVES: every consumer `lp-<name>` ∈ L3 ∪ LEGACY ∪ L4
 const unresolvedConsumers = [];
 for (const [name, site] of consumerHits.entries()) {
-  if (!FIXTURE_L3_CLASSES.has(name) && !LEGACY_LP_CLASSES.has(name)) {
-    unresolvedConsumers.push(`${site} · .${name} · not in L3 fixture set (${FIXTURE_L3_CLASSES.size}) and not in globals.css legacy set (${LEGACY_LP_CLASSES.size})`);
+  if (!FIXTURE_L3_CLASSES.has(name) && !LEGACY_LP_CLASSES.has(name) && !L4_LP_CLASSES.has(name)) {
+    unresolvedConsumers.push(`${site} · .${name} · not in L3 fixture set (${FIXTURE_L3_CLASSES.size}) · not in globals.css legacy set (${LEGACY_LP_CLASSES.size}) · not in L4 fixture set (${L4_LP_CLASSES.size})`);
   }
 }
 
