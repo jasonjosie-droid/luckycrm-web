@@ -134,6 +134,54 @@ try {
 }
 if (!refusedRed5) fail('Case 5 (empty-content new entry) should have been REFUSED but was accepted');
 
+// -------------------------------------------------------------------------------------
+// Case 6 · FIX-1 · same file:line key in both prev and current, but content differs
+//          because the old content moved to another line. Before FIX-1, prev's :10
+//          entry got skipped from the removed pool (hits.has(:10) true) and current's
+//          :10 hit got skipped from pairing (prev.has(:10) true = "drift-zero"), so
+//          the old content never enters the pool and the current hit with that old
+//          content elsewhere has nothing to pair with — REFUSE. After FIX-1, the
+//          exact-key branches ALSO compare normalized content; on mismatch, prev's
+//          content enters the pool and current's hit needs content-pairing like any
+//          other. SOURCE: MASTER phán ca 10 · STOP #6 (rebase onto fca0e0c · g23).
+// -------------------------------------------------------------------------------------
 cleanup();
-console.log(`${TAG} PASS · 5 cases: bootstrap OK · line-shift OK · multiset REFUSE · ALLOW_NEW override OK · empty-content REFUSE`);
+// Setup: baseline has :10 with content X and :20 with content Y.
+writeBaseline(
+  TMP,
+  new Set(['fake.css:10', 'fake.css:20']),
+  'kt-ds-ratchet-pair · FIX-1 reset',
+  { rootDir: REPO_ROOT, getContent: (e) => (e === 'fake.css:10' ? 'z-index: X;' : 'z-index: Y;') },
+);
+// Current hits: :10 and :30 (line :20 no longer contains a hit at all).
+// Content at :10 is now Y (moved up), content at :30 is now X (moved down).
+try {
+  writeBaseline(
+    TMP,
+    new Set(['fake.css:10', 'fake.css:30']),
+    'kt-ds-ratchet-pair · FIX-1 same-key-diff-content',
+    {
+      rootDir: REPO_ROOT,
+      getContent: (e) => {
+        if (e === 'fake.css:10') return 'z-index: Y;';
+        if (e === 'fake.css:30') return 'z-index: X;';
+        return '';
+      },
+    },
+  );
+} catch (err) {
+  fail(`Case 6 · FIX-1 should PAIR (same-key diff-content · both contents in pool via new logic), threw: ${err.message}`);
+}
+{
+  const b = loadBaselineWithContent(TMP);
+  if (!b.has('fake.css:10') || b.get('fake.css:10') !== 'z-index: Y;') {
+    fail('Case 6 · FIX-1 · :10 should now hold content Y (the shifted content)');
+  }
+  if (!b.has('fake.css:30') || b.get('fake.css:30') !== 'z-index: X;') {
+    fail('Case 6 · FIX-1 · :30 should now hold content X (the shifted content)');
+  }
+}
+
+cleanup();
+console.log(`${TAG} PASS · 6 cases: bootstrap · line-shift · multiset REFUSE · ALLOW_NEW override · empty-content REFUSE · FIX-1 same-key-diff-content PAIR`);
 process.exit(0);

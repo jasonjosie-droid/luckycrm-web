@@ -113,10 +113,29 @@ export function writeBaseline(path, hits, comment, opts) {
     // hole — exactly the shape G-25b (dup-selector) exists to catch.
     // Correction also: an entry whose resolved content is empty/null is treated as
     // UNPAIRED (refuse unless KT_DS_BASELINE_ALLOW_NEW=1), not silently skipped.
+    //
+    // FIX-1 · MASTER phán ca 10 · STOP #6 (rebase onto fca0e0c · g23 case):
+    // On exact `file:line` key match, ALSO compare normalized content. When
+    // current content differs from previous content at the same key, the OLD
+    // content is treated as REMOVED (goes into the pool) and the current hit
+    // is treated as a NEW candidate that must content-pair like any other.
+    // Without this, a NEW violation landing on the line of an old, moved one
+    // silently passes as "drift-zero" — the exact ratchet hole that let
+    // g23's 16px→872 shift refuse without cause during the fca0e0c rebase.
+    const normContent = (c) => (c == null ? null : String(c).trim());
     const prevRemovedByFile = new Map(); // rel -> Map<content, count>
     for (const [entry, content] of prev.entries()) {
       if (content == null) continue;
-      if (hits.has(entry)) continue; // still present in current hits — NOT removed
+      if (hits.has(entry)) {
+        // Same key present in both. Compare content — same-key + same-content
+        // is a true drift-zero pair (skip pool). Same-key + different content
+        // means the OLD content moved elsewhere or was replaced; pool the OLD
+        // content as removed so it can pair against wherever it now appears.
+        const curr = normContent(currentContentByEntry.get(entry));
+        const prevC = normContent(content);
+        if (curr === prevC) continue; // drift-zero pair · no pool
+        // fall through: pool OLD content as removed
+      }
       const [rel] = entry.split(':');
       if (!prevRemovedByFile.has(rel)) prevRemovedByFile.set(rel, new Map());
       const pool = prevRemovedByFile.get(rel);
@@ -124,7 +143,14 @@ export function writeBaseline(path, hits, comment, opts) {
     }
     const unpaired = [];
     for (const e of sorted) {
-      if (prev.has(e)) continue; // exact same key = drift-zero pair, no pool consumption
+      if (prev.has(e)) {
+        // Same-key entry. Compare content — drift-zero pair skips pool. If
+        // content differs, current hit is a NEW candidate that needs pairing.
+        const curr = normContent(currentContentByEntry.get(e));
+        const prevC = normContent(prev.get(e));
+        if (curr === prevC) continue; // drift-zero
+        // fall through: current hit needs content-pairing like any other new
+      }
       const content = currentContentByEntry.get(e);
       if (!content) {
         unpaired.push(`${e} · <empty content, cannot pair>`);
