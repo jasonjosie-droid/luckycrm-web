@@ -182,20 +182,18 @@ export const EXEMPTIONS = [
   },
   {
     id: 'consumer-lp-accounts-view-is-localStorage-key-false-positive',
-    condition: 'AccountsTableClient.tsx line 73 uses the string `lp-accounts-view` as a localStorage KEY (VIEW_MODE_KEY constant), NOT as a CSS className. The scanner cannot distinguish string-literal contexts precisely; this exemption acknowledges the false positive and expires when the const is renamed or removed.',
+    condition: 'AccountsTableClient.tsx uses the string `lp-accounts-view` as a localStorage KEY (VIEW_MODE_KEY constant), NOT as a CSS className. The scanner cannot distinguish string-literal contexts precisely; this exemption acknowledges the false positive and expires when the const is renamed or removed.',
     verify: () => {
       const src = readFileSync(join(ROOT, 'src/app/(dash)/accounts/AccountsTableClient.tsx'), 'utf8');
-      const line = src.split('\n')[72] || '';   // 1-indexed → array[72]
-      return line.includes(`const VIEW_MODE_KEY = 'lp-accounts-view'`);
+      return /const VIEW_MODE_KEY = 'lp-accounts-view'/.test(src);
     },
   },
   {
     id: 'consumer-lp-btn-xs-real-typo-pre-DS4-fix',
-    condition: 'CommissionClient.tsx has 2 pre-existing dev typos `className="lp-btn lp-btn-xs"` (L3 declares `.lp-btn--xs` with double-dash). Real dead pointer — DS-4 lô B rewrites CommissionClient to L3 skin and fixes both. Until then, exemption acknowledges the typo. Verify asserts the typo remains at :644 AND :785; when either is fixed, exemption expires.',
+    condition: 'CommissionClient.tsx has 2 pre-existing dev typos `className="lp-btn lp-btn-xs"` (L3 declares `.lp-btn--xs` with double-dash). Real dead pointer — DS-4 lô B rewrites CommissionClient to L3 skin and fixes both. Until then, exemption acknowledges the typo. Verify asserts exactly 2 occurrences of the typo remain; when either is fixed, count drops and exemption expires.',
     verify: () => {
       const src = readFileSync(join(ROOT, 'src/app/(dash)/commission/CommissionClient.tsx'), 'utf8');
-      const lines = src.split('\n');
-      return (lines[643] || '').includes('lp-btn lp-btn-xs') && (lines[784] || '').includes('lp-btn lp-btn-xs');
+      return (src.match(/lp-btn lp-btn-xs/g) || []).length === 2;
     },
   },
 ];
