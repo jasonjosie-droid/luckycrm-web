@@ -157,6 +157,8 @@ async function main() {
         computedStatus: s.status,
       },
       create: {
+        // GoogleAdsAccount.workspaceId is NOT NULL (P2 2026-08-02); FK to Workspace, no @default.
+        workspaceId,
         cid: s.cid,
         loginEmailId: gmails[primaryGmailIdx].id,
         primaryGpmProfileId: profiles[primaryProfileIdx].id,
