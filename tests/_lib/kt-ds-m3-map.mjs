@@ -43,7 +43,8 @@ import { resolve } from 'node:path';
 export const GUARD_TO_SURVEY_CATS = Object.freeze({
   'g16-fontsize':             Object.freeze([]), // K-DS-only structural (L1-SPEC §1.5 · R9-1 9-nấc) · no direct survey cat (1g-fontsize-inline covered by DS-1 verify · G-16 focuses on off-scale values not shape)
   'g16b-fontweight':          Object.freeze([]), // K-DS-only structural (L1-SPEC §1.5 · DR-27 Ant 2-nét + S-19 vi-tint) · no direct survey cat (1i-fontweight-{class,css,inline} rows enumerate ALL weights; guard fires only on OFF-scale — same lossy shape as g16)
-  'g16c-lh-ls':               Object.freeze([]), // K-DS-only structural (L1-SPEC §1.5b · DR-61 line-height 3 nấc · DR-62 letter-spacing 3 nấc) · no direct survey cat (1j-lineheight-* and 1k-letterspacing-* enumerate ALL values; guard fires only off-scale · Tailwind NAMED classes intentionally out of scope like g16)
+  'g16c-lh-ls':               Object.freeze([]), // K-DS-only structural (L1-SPEC §1.5b · DR-61 line-height 3 nấc · DR-62 letter-spacing 3 nấc) · no direct survey cat (1j-lineheight-* and 1k-letterspacing-* enumerate ALL values; guard fires only off-scale · FIX-1: Tailwind NAMED classes now in scope · bridged keys treated as on-scale)
+  'g17-motion-duration':      Object.freeze([]), // K-DS-only structural (L1-SPEC §1.9 · DR-05 Ant 0.1/0.2/0.3s + DR-57 MUI enter/leave asymmetric) · no direct survey cat (1f-motion-{css,hardcoded} enumerate ALL durations; guard fires only off-scale · shorthand transition:/animation: parsing included)
   'g19b-zindex-manual':       Object.freeze(['1l-zindex', '1l-zindex-css']),
   'g20-component-l1-color':   Object.freeze([]), // K-DS-only structural (BD-02) · no direct survey cat
   'g20b-component-l2-color':  Object.freeze([]), // K-DS-only structural (BD-03) · no direct survey cat · L2 + legacy business tokens · chart/data exempt
