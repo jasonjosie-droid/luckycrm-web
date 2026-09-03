@@ -36,11 +36,7 @@
 :root {
   color-scheme: light;
 
-  /* ═══ K-DS L1 · PRIMITIVE · BẢN KHẮC · begin ═══
-     SOURCE: D334 · D336..D340 · L1-SPEC.css post-D340 · MASTER ca 8 ruling · placed
-     INSIDE the first :root (no new :root selector); 17 sub-blocks with names, values,
-     comments verbatim per R18. Delimiters `K-DS L1 · begin/end` are load-bearing:
-     M1 kt-ds-swap-L1.test.mjs swaps the content between them to prove G1. */
+  /* ═══ K-DS L1 · PRIMITIVE · BẢN KHẮC · begin ═══ */
 
   /* ── 1.1 · MỰC · alpha trên nền SÁNG ────────────────────────  DR-30 · DR-38
      🟥 Mực trung tính là ALPHA, KHÔNG phải xám đục.
@@ -305,8 +301,6 @@
      actually renders. Non-text floor 3.0 · #e14a0e/paper measures 3.88 · #e14a0e/white
      measures 4.05 — both comfortably clear the 3.0 non-text floor.
      Second render site: --cat-orange-stroke below (same hex). */
-  /* --accent-50..900 declarations moved to L1 §1.3 above (MASTER ca 8 · dedupe-by-name).
-     Legacy block previously at these lines; L1 §1.3 is now the single home with identical values. */
 
   /* K-PALETTE-ROOT (Wave 6 · D327 · UI_LAW S-15..S-18) · category chrome triples.
      Five FIXED slots (cyan · orange · violet · green · rose) for headline metric cards
@@ -344,10 +338,6 @@
   --cat-green-stroke:  #047857; --cat-green-fill:  #cee3dd; --cat-green-text:  #006141;
   --cat-rose-stroke:   #be123c; --cat-rose-fill:   #efd0d8; --cat-rose-text:   #a40028;
 
-  /* State family (--good/--bad/--warn/--info-{50..900} = 40 tokens) moved to L1 §1.14
-     above (MASTER ca 8 · dedupe-by-name). L1 §1.14 is now the single home with identical
-     values verbatim (Tailwind emerald/red/amber/sky). See L1 §1.14 comment for family notes. */
-
   /* ─── DATA · thang dữ liệu ──────────────────────────────────────
      Categorical (KEEP mixed CVD-tuned Tol-muted): 8 màu, ≥3:1 vs panel, CVD min ΔE 5-15.
      2 component consumers via Tier 2 alias --chart-series-6/-8 (image tag color · MCC badge bg).
@@ -379,12 +369,7 @@
   --console-bg:#0b1120;
   --console-fg:#7ee6a1;   /* CR --console-fg ↔ --console-bg = 12.30:1 */
 
-  /* ═══ K-DS L2 · SEMANTIC · BẢN KHẮC · begin ═══
-     SOURCE: L2-SPEC.css §2.1..§2.4 + §2.6..§2.8 · MASTER ca 8 C′ ruling ·
-     landed at LÔ 2b (originally scheduled for LÔ 3) to prevent silent Tier-1
-     refs in components after mechanical alias rewire · §2.5 (5×8 color families)
-     stays deferred to LÔ 3 with D338 alpha confirmation. BD-01 GUARD: L2 block
-     CHỈ chứa var(--<L1>); hex/px/ms/rgb() ⇒ VI PHẠM. */
+  /* ═══ K-DS L2 · SEMANTIC · BẢN KHẮC · begin ═══ */
 
   /* ── 2.1 · BỀ MẶT · vai trò ────────────────────────────────  DR-08 · DR-31 */
   --bg:            var(--surface-layout);     /* nền trang */
@@ -525,8 +510,6 @@
   --surface-page:      var(--n-25);
   --surface-panel:     var(--n-0);
   --surface-raised:    var(--n-50);
-  /* --surface-sunken declaration moved to L1 §1.4 (MASTER ca 8 · dedupe-by-name).
-     Value #e5e5e5 = --n-100 verbatim. */
   --text-primary:            var(--n-900);   /* CR --text-primary ↔ --surface-panel = 17.93:1 */
   --text-secondary:          var(--n-600);   /* CR --text-secondary ↔ --surface-panel = 7.81:1 */
   --text-secondary-on-tint:  var(--n-700);   /* Sub-line role · dùng trên --cat-*-fill khi --text-secondary
@@ -576,11 +559,6 @@
   /* FIX-R2 §5 · gradient hero-good stop 2 (HeroBigW6 `to-` stop) — solid deeper */
   --badge-good-bg-hover: var(--good-800);  /* CR --badge-good-bg-hover ↔ --text-on-solid = 7.68:1 · gradient max-lum stop tại đây */
 
-  /* số liệu */
-  /* --data-pos and --data-neg declarations moved to L2 §2.7 above (K-DS DS-2 LÔ 2b
-     C′ ruling). Values identical (var(--good-700) / var(--bad-700)); L2 §2.7 is
-     the single home now. */
-
   /* viền — TÁCH trang trí khỏi định danh.
      decorative: card đã phân biệt bằng nền + bóng ⇒ WCAG 1.4.11 KHÔNG áp.
      input:      viền là ranh giới DUY NHẤT ⇒ bắt buộc ≥3:1. */
@@ -592,11 +570,6 @@
   --border-input:      var(--n-500);   /* CR --border-input ↔ --surface-panel = 4.74:1 · non-text ≥3.0 ✓ */
   --focus-ring:        var(--accent-500); /* CR --focus-ring ↔ --surface-page = 3.88:1 · non-text ≥3.0 ✓ */ /* CR --focus-ring ↔ --n-0 = 4.05:1 · non-text ≥3.0 ✓ */
 
-  /* --shadow-panel, --font-sans, --font-mono declarations moved to L1 §1.12/§1.5
-     (MASTER ca 8 · dedupe-by-name). L1 is single home; values verbatim.
-     --font-serif KEPT here — not in L1-SPEC. L1 declares --font-display for same
-     Instrument Serif face; --font-serif remains a legacy alias consumed by existing
-     Tailwind fontFamily config. LÔ 2a/3 will reconcile. */
   --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
 
   /* ─── CHART · vai trò dữ liệu (FIX-R2 §2) ─────────────────────────
