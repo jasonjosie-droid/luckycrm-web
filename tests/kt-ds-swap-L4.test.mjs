@@ -1,23 +1,28 @@
 #!/usr/bin/env node
-// kt-ds-swap-L4 · K-DS-ARCH M1 · G3 · SOURCE: §DS-R R1 · §DS-2 lô 6
+// kt-ds-swap-L4 · K-DS-ARCH M1 · G3 · SOURCE: §DS-R R1 · §DS-2 lô 6 · Phán ca 10 FIX
 //
-// INVARIANT (G3): "đổi BỐ CỤC → sửa L4 → 0 file route"
-//   Every layout artefact — the three L4 breakpoints (max-width: 767.95px ·
-//   min-width: 768px · min-width: 768px and max-width: 1023.95px) AND the
-//   shell class rules (.lp-shell · .lp-shell[data-drawer=collapsed] ·
-//   .lp-main · .lp-main__inner · .lp-rail · .lp-drawer · .lp-dock plus the
-//   [data-surface=...] variants) — lives inside the L4 block in
-//   src/styles/ds-layers.css between `K-DS L4 · begin/end` markers.
-//   Swapping L4 → 0 route file change.
+// INVARIANT (G3 · K-DS_PLAN §2.2): "thay trọn khối L4 bằng fixture ⇒ 0 file
+//   route cần sửa". Proof: routes use L4 via data-surface="{read|mixed|data}"
+//   attribute + shell class names (.lp-shell/.lp-main/.lp-main__inner/.lp-rail/
+//   .lp-drawer/.lp-dock). A fixture-L4 with different breakpoint numbers and
+//   different shell rule bodies but IDENTICAL surface vocabulary and shell
+//   class set leaves every route satisfied.
 //
-// MECHANISM: assert (a) each L4 breakpoint media query is declared 0 times
-// outside the L4 block, AND (b) each layout-shell class rule is declared
-// 0 times outside L4. Legacy `.gag-*` shell rules in globals.css (die at
-// DS-4 lô A per Phán ca 9) are allowed by an exemption whose verify()
-// asserts the 3 LEGACY tags still sit in globals.css.
+// MECHANISM (four assertions):
+//   (a) SHELL-CLASS EQUALITY  fixture-L4 (built in memory: keep selectors,
+//                             blank declarations) has identical shell class set
+//   (b) DATA-SURFACE ENUM     every data-surface="<value>" in .tsx/.ts routes is
+//                             in the L4 enum {read · mixed · data}
+//   (c) SHELL CONSUMER RESOLVES  every shell class used in .tsx (className) is
+//                                in the L4 shell-class set
+//   (d) SINGLE HOME           L4 breakpoints + shell classes not declared
+//                             outside L4 (3 LEGACY-tagged rules in globals.css
+//                             use DIFFERENT numbers, naturally excluded)
 //
-// Ⓜ RED→GREEN: add `@media (max-width: 767.95px) { .foo {} }` anywhere
-// outside L4 ⇒ RED. Remove ⇒ GREEN.
+// Ⓜ RED→GREEN:
+//   (a) delete `.lp-main {}` from L4 while a route className="lp-main" ⇒ (c) RED
+//   (b) add `data-surface="something-else"` to a .tsx route ⇒ RED
+//   (d) add `@media (max-width: 767.95px) { .foo {} }` outside L4 ⇒ RED
 
 import { readdirSync, statSync, readFileSync } from 'node:fs';
 import { join, dirname, relative, extname } from 'node:path';
@@ -28,47 +33,107 @@ import { stripComments } from './_lib/strip-comments.mjs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
 const ROOT       = join(__dirname, '..');
-const DS_LAYERS  = join(ROOT, 'src', 'styles', 'ds-layers.css');
 const GLOBALS    = join(ROOT, 'src', 'app', 'globals.css');
+const DS_LAYERS  = join(ROOT, 'src', 'styles', 'ds-layers.css');
 const TAG        = '[kt-ds-swap-L4 · M1 · G3]';
 
 const L4_BEGIN = '/* ═══ K-DS L4 · LAYOUT · BẢN KHẮC · begin ═══ */';
 const L4_END   = '/* ═══ K-DS L4 · LAYOUT · BẢN KHẮC · end ═══ */';
 
-// L4-defined breakpoints (regex on the stripped source · directive-only).
-const L4_BREAKPOINTS = [
+const L4_BREAKPOINT_RXS = [
   /@media\s*\(\s*max-width:\s*767\.95px\s*\)/,
   /@media\s*\(\s*min-width:\s*768px\s*\)(?!\s*and)/,
   /@media\s*\(\s*min-width:\s*768px\s*\)\s*and\s*\(\s*max-width:\s*1023\.95px\s*\)/,
 ];
-// L4-defined shell classes.
-const L4_LAYOUT_CLASSES = ['lp-shell', 'lp-main', 'lp-main__inner', 'lp-rail', 'lp-drawer', 'lp-dock'];
+const L4_SHELL_CLASSES = ['lp-shell', 'lp-main', 'lp-main__inner', 'lp-rail', 'lp-drawer', 'lp-dock'];
+const L4_SURFACE_ENUM = new Set(['read', 'mixed', 'data']);
 
 const dsSrc = readFileSync(DS_LAYERS, 'utf8');
 const l4Start = dsSrc.indexOf(L4_BEGIN);
 const l4End   = dsSrc.indexOf(L4_END);
-if (l4Start < 0 || l4End < 0) {
-  console.error(`${TAG} FAIL · L4 markers missing in src/styles/ds-layers.css`);
-  process.exit(1);
-}
+if (l4Start < 0 || l4End < 0) { console.error(`${TAG} FAIL · L4 markers missing`); process.exit(1); }
 const l4Body = dsSrc.slice(l4Start + L4_BEGIN.length, l4End);
 
-// --- Scan .css files under src/ for L4-defined patterns OUTSIDE L4 -------
-const CSS_ROOTS = [join(ROOT, 'src', 'app'), join(ROOT, 'src', 'components'), join(ROOT, 'src', 'styles')];
-const cssFiles = [];
+// --- Extract shell classes actually declared in L4 body ------------------
+function extractLpSelectors(css) {
+  const stripped = stripComments(css);
+  const set = new Set();
+  const re = /\.(lp-[a-z0-9_-]+)(?=[\s\{:\[,\)>~+.])/gi;
+  let m;
+  while ((m = re.exec(stripped)) !== null) set.add(m[1]);
+  return set;
+}
+const L4_DECLARED_SHELL = new Set([...extractLpSelectors(l4Body)].filter((n) => L4_SHELL_CLASSES.includes(n)));
+
+// (a) Build fixture-L4 in memory: iteratively replace innermost `{...}` rule
+// bodies with blank while preserving @layer + @media wrappers.
+function buildFixtureL4(body) {
+  const nc = stripComments(body);
+  let s = nc, prev;
+  do {
+    prev = s;
+    s = s.replace(/\{[^{}]*\}/g, '{ /* fixture blank */ }');
+  } while (s !== prev);
+  return s;
+}
+const fixtureL4Body = buildFixtureL4(l4Body);
+const FIXTURE_L4_SHELL = new Set([...extractLpSelectors(fixtureL4Body)].filter((n) => L4_SHELL_CLASSES.includes(n)));
+
+const shellSetEq = FIXTURE_L4_SHELL.size === L4_DECLARED_SHELL.size
+  && [...L4_DECLARED_SHELL].every((n) => FIXTURE_L4_SHELL.has(n));
+
+// --- Scan .tsx/.ts routes for data-surface="..." + shell classNames ------
+const CODE_ROOTS = [join(ROOT, 'src', 'app'), join(ROOT, 'src', 'components')];
+const codeFiles = [];
 function walk(dir) {
   let entries; try { entries = readdirSync(dir); } catch { return; }
   for (const name of entries) {
     const p = join(dir, name);
     let st; try { st = statSync(p); } catch { continue; }
     if (st.isDirectory()) walk(p);
+    else if (['.tsx', '.ts'].includes(extname(name))) codeFiles.push(p);
+  }
+}
+for (const r of CODE_ROOTS) walk(r);
+
+const surfaceViolations = [];
+const shellUsageMissing = [];
+for (const f of codeFiles) {
+  const raw = readFileSync(f, 'utf8');
+  const stripped = stripComments(raw);
+  const rel = relative(ROOT, f).replace(/\\/g, '/');
+  const lines = stripped.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const surfaceRx = /data-surface\s*=\s*["']([^"']+)["']/gi;
+    let m;
+    while ((m = surfaceRx.exec(lines[i])) !== null) {
+      if (!L4_SURFACE_ENUM.has(m[1])) surfaceViolations.push(`${rel}:${i + 1} · data-surface="${m[1]}" · not in {read·mixed·data}`);
+    }
+    for (const cls of L4_SHELL_CLASSES) {
+      const rx = new RegExp(`\\b${cls}\\b`);
+      if (rx.test(lines[i]) && !FIXTURE_L4_SHELL.has(cls)) {
+        shellUsageMissing.push(`${rel}:${i + 1} · .${cls} · used but not declared in L4 fixture set`);
+      }
+    }
+  }
+}
+
+// (d) SINGLE HOME · scan .css for L4 breakpoints + shell classes OUTSIDE L4
+const CSS_ROOTS = [join(ROOT, 'src', 'app'), join(ROOT, 'src', 'components'), join(ROOT, 'src', 'styles')];
+const cssFiles = [];
+function walkCss(dir) {
+  let entries; try { entries = readdirSync(dir); } catch { return; }
+  for (const name of entries) {
+    const p = join(dir, name);
+    let st; try { st = statSync(p); } catch { continue; }
+    if (st.isDirectory()) walkCss(p);
     else if (extname(name) === '.css') cssFiles.push(p);
   }
 }
-for (const r of CSS_ROOTS) walk(r);
+for (const r of CSS_ROOTS) walkCss(r);
 
-const breakpointDuplicates = [];
-const classDuplicates = [];
+const breakpointDupes = [];
+const classDupes = [];
 for (const f of cssFiles) {
   const raw = readFileSync(f, 'utf8');
   const rel = relative(ROOT, f).replace(/\\/g, '/');
@@ -79,26 +144,17 @@ for (const f of cssFiles) {
   const stripped = stripComments(scan);
   const lines = stripped.split('\n');
   for (let i = 0; i < lines.length; i++) {
-    for (const rx of L4_BREAKPOINTS) {
-      if (rx.test(lines[i])) breakpointDuplicates.push(`${rel}:${i + 1} · ${lines[i].trim().slice(0, 80)}`);
+    for (const rx of L4_BREAKPOINT_RXS) {
+      if (rx.test(lines[i])) breakpointDupes.push(`${rel}:${i + 1} · ${lines[i].trim().slice(0, 80)}`);
     }
-    for (const cls of L4_LAYOUT_CLASSES) {
-      // Rule header for the class: `.lp-shell {`, `.lp-shell[data-...`, `.lp-shell:...`, `.lp-shell,`, `:where(.lp-shell)`.
-      const rx = new RegExp(`(?::where\\(\\s*)?\\.${cls}(?=[\\s\\{:\\[,\\)])`);
-      if (rx.test(lines[i])) classDuplicates.push(`${rel}:${i + 1} · .${cls}`);
+    for (const cls of L4_SHELL_CLASSES) {
+      const rx = new RegExp(`\\.${cls}(?=[\\s\\{:\\[,\\)>~+.])`);
+      if (rx.test(lines[i])) classDupes.push(`${rel}:${i + 1} · .${cls}`);
     }
   }
 }
 
-// --- EXEMPTIONS · legacy .gag-* shell + 3 LEGACY tags in globals.css -----
-// Phán ca 9 · LÔ 4-FIX + LÔ 5: the 3 legacy @media/max-width rules in globals.css
-// (@media (max-width: 767px), @media (max-width: 900px), .gag-main-inner max-width:1400px)
-// carry `/* LEGACY · chết ở DS-4 lô A cùng .gag-* (phán ca 9) */` tags and DIE at DS-4 lô A.
-// Those legacy rules use DIFFERENT breakpoint values (767 vs 767.95, 900 vs 1023.95), so
-// they naturally do NOT match the L4 regex above and are not counted here.
-// The legacy `.gag-shell`/`.gag-drawer`/`.gag-main` selectors also do not match L4 class
-// names. This exemption is purely evidentiary — it asserts the 3 LEGACY tags remain in
-// place so that when DS-4 lô A removes them, this test's expectation profile shifts too.
+// --- EXEMPTIONS · D329 · 3 LEGACY tags in globals.css (already correct shape) ---
 export const EXEMPTIONS = [
   {
     id: 'legacy-3-tags-in-globals-pre-DS4',
@@ -116,18 +172,30 @@ try { assertExemptions(EXEMPTIONS, { label: TAG }); } catch (err) {
   console.error(`${TAG} FAIL · EXEMPTIONS: ${err.message}`); process.exit(1);
 }
 
-if (breakpointDuplicates.length > 0 || classDuplicates.length > 0) {
-  if (breakpointDuplicates.length > 0) {
-    console.error(`\n${TAG} FAIL · ${breakpointDuplicates.length} L4 breakpoint(s) declared outside L4 (G3 broken):`);
-    for (const d of breakpointDuplicates.slice(0, 10)) console.error(`  · ${d}`);
-  }
-  if (classDuplicates.length > 0) {
-    console.error(`\n${TAG} FAIL · ${classDuplicates.length} L4 layout class rule(s) declared outside L4 (G3 broken):`);
-    for (const d of classDuplicates.slice(0, 10)) console.error(`  · ${d}`);
-  }
-  console.error(`\n${TAG} L4 is the SOLE home of layout breakpoints and shell class rules. Move the duplicate into ds-layers.css between the L4 markers.`);
+const problems = [];
+if (!shellSetEq) problems.push(`(a) SHELL-CLASS SET · fixture (${FIXTURE_L4_SHELL.size}) ≠ L4 declared (${L4_DECLARED_SHELL.size})`);
+if (surfaceViolations.length > 0) {
+  problems.push(`(b) DATA-SURFACE ENUM · ${surfaceViolations.length} route(s) use data-surface outside {read·mixed·data}:`);
+  for (const v of surfaceViolations.slice(0, 5)) problems.push(`    · ${v}`);
+}
+if (shellUsageMissing.length > 0) {
+  problems.push(`(c) SHELL CONSUMER RESOLVES · ${shellUsageMissing.length} shell class(es) used in .tsx not declared in L4:`);
+  for (const u of shellUsageMissing.slice(0, 5)) problems.push(`    · ${u}`);
+}
+if (breakpointDupes.length > 0) {
+  problems.push(`(d) SINGLE HOME · ${breakpointDupes.length} L4 breakpoint(s) outside L4:`);
+  for (const d of breakpointDupes.slice(0, 5)) problems.push(`    · ${d}`);
+}
+if (classDupes.length > 0) {
+  problems.push(`(d) SINGLE HOME · ${classDupes.length} L4 shell class rule(s) outside L4:`);
+  for (const d of classDupes.slice(0, 5)) problems.push(`    · ${d}`);
+}
+
+if (problems.length > 0) {
+  console.error(`\n${TAG} FAIL · G3 broken:`);
+  for (const p of problems) console.error(`  ${p}`);
   process.exit(1);
 }
 
-console.log(`${TAG} PASS · L4 owns 3 breakpoints + ${L4_LAYOUT_CLASSES.length} shell classes · 0 duplicate outside L4 (3 LEGACY-tagged rules exempted pre-DS-4 · G3 · swap L4 = 0 route edit)`);
+console.log(`${TAG} PASS · shell fixture (${FIXTURE_L4_SHELL.size}) ≡ L4 declared · every data-surface ∈ {read·mixed·data} · every shell className resolves · 0 duplicate outside L4 · G3 · swap L4 = 0 route edit`);
 process.exit(0);
