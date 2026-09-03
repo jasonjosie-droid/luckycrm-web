@@ -196,3 +196,102 @@
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* ═══ K-DS L3 · COMPONENT · BẢN KHẮC · end ═══ */
+
+/* ═══ K-DS L4 · LAYOUT · BẢN KHẮC · begin ═══ */
+
+:root {
+  /* ── 4.1 · VỎ SHELL ────────────────────────────────────────────────────
+     Giữ hình dạng đang chạy — nó KHÔNG phải chỗ hỏng. Chỗ hỏng là 4.2. */
+  --shell-rail:   72px;    /* dải icon trái */
+  --shell-drawer: 260px;   /* ngăn kéo mục */
+  --shell-pad-x:  var(--sp-8);   /* 32px */
+  --shell-pad-t:  var(--sp-7);   /* 24px */
+  --shell-pad-b:  var(--sp-9);   /* 40px */
+
+  /* ── 4.2 · 🟥 max-width THEO LOẠI BỀ MẶT — đây là chỗ Jason chỉ ra ─────
+     Ca gốc đo được: `.gag-main-inner { max-width: 1400px }` là HẰNG SỐ TOÀN CỤC
+     áp cho MỌI route. Hậu quả:
+         màn 1920 → chết  124px hai bên
+         màn 2560 → chết  764px hai bên
+     trong khi /ads-scanner 8 cột bị bóp. Trang thẻ số ĐƯỢC LỢI vì có trần đọc;
+     bảng dữ liệu THIỆT vì bị trần chặn. Một hằng số không thể phục vụ cả hai.
+
+     ⇒ Trần là thuộc tính của LOẠI BỀ MẶT, không phải của ứng dụng. */
+  --w-read:   1200px;   /* bề mặt ĐỌC: thẻ số · form · cài đặt · tài liệu
+                           lý do: giữ dòng chữ trong tầm quét mắt */
+  --w-mixed:  1600px;   /* bề mặt HỖN HỢP: dashboard có cả thẻ và bảng */
+  --w-data:   none;     /* bề mặt DỮ LIỆU: bảng nhiều cột · scanner · nhật ký
+                           🟥 KHÔNG TRẦN. Dùng trọn khung nhìn. */
+
+  /* ── 4.3 · NGƯỠNG · MỘT hệ duy nhất ──────────────  DR-46 · DR-59 · DR-60
+     🟥 H6/H43 · Token --bp-* KHAI Ở L1 §1.11, KHÔNG khai lại ở đây (một nguồn sự
+     thật). L4 chỉ THAM CHIẾU chúng qua var() và Tailwind config đã bắc cầu.
+     Ranh giới ba luật giữ nguyên:
+         Tailwind md=768 · @media (max-width:767px) · @media (max-width:900px)
+         → cả ba chết ở khối APPLY.
+     🟥 LOẠI TRỪ TẠI BIÊN (MUI `step`): cận trên là N − 0.05px. */
+
+  /* ── 4.4 · MẬT ĐỘ ──────────────────────────────────────────  DR-29
+     Một số điều khiển cả app. Đổi --size-unit ⇒ mọi chiều cao điều khiển
+     nén/giãn theo. KHÔNG có bảng mật độ thứ hai cho mobile. */
+  --density-unit-desktop: 4px;
+  --density-unit-touch:   5px;   /* mobile: đích chạm ≥44px (DR-21) */
+}
+
+/* ── 4.5 · SHELL · lưới ─────────────────────────────────────────────────
+   🟥 CẤM `!important`. Hiện `.gag-shell` ở ≤900px phải dùng !important để
+   thắng chính nó — đó là triệu chứng thiếu kỷ luật layer (BD-08), không phải
+   giải pháp. Với @layer, khai sau thắng khai trước mà không cần !important. */
+@layer lp.layout {
+  :where(.lp-shell) {
+    display: grid;
+    grid-template-columns: var(--shell-rail) var(--shell-drawer) 1fr;
+    min-height: 100dvh;
+  }
+  :where(.lp-shell[data-drawer="collapsed"]) {
+    grid-template-columns: var(--shell-rail) 1fr;
+  }
+  :where(.lp-main) {
+    overflow-y: auto; min-width: 0;
+    background: var(--bg);
+    padding: var(--shell-pad-t) var(--shell-pad-x) var(--shell-pad-b);
+  }
+
+  /* 🟥 TRẦN THEO LOẠI BỀ MẶT — route khai loại của mình bằng data-surface.
+     Không khai ⇒ mặc định `mixed`. CẤM đặt max-width thẳng trong component. */
+  :where(.lp-main__inner)                        { max-width: var(--w-mixed); margin-inline: auto; }
+  :where([data-surface="read"] .lp-main__inner)  { max-width: var(--w-read); }
+  :where([data-surface="data"] .lp-main__inner)  { max-width: var(--w-data); margin-inline: 0; }
+}
+
+/* ── 4.6 · NGƯỠNG · điểm dùng DUY NHẤT ──────────────────────────────────
+   🟥 Đây là những @media hợp lệ DUY NHẤT của L4. Component CẤM tự viết @media
+   với số thô — dùng biến thể Tailwind (md: lg: …) hoặc lớp tiện ích ở đây.
+   Tailwind config phải khai ĐÚNG năm ngưỡng L1 §1.11, không thêm không bớt.
+   🟥 H13/H51 · CSS @media conditions KHÔNG resolve var() — buộc phải viết
+   số px thô ở tầng L4. Đây là NGOẠI LỆ CƠ HỌC (giới hạn CSS), không phải
+   drift. Guard G-19c chỉ quét OUTSIDE L4-SPEC.css và OUTSIDE Tailwind config,
+   phát hiện @media raw ở component/L3 ⇒ ĐỎ. Ba số dưới đây (767.95 · 768
+   · 1023.95) chính là điểm nút của --bp-md và --bp-lg. */
+@layer lp.layout {
+  /* ≤ md — điện thoại và tablet dọc */
+  @media (max-width: 767.95px) {
+    :where(.lp-shell) { grid-template-columns: 1fr; }
+    :where(.lp-rail), :where(.lp-drawer) { display: none; }
+    :where(.lp-main) { padding: var(--sp-4); }
+    :where(.lp-main__inner) { max-width: none; margin-inline: 0; }
+    :root { --size-unit: var(--density-unit-touch); }   /* H14 · đích chạm ≥44px · CHỦ Ý ghi đè L1 token khi mobile — density swap là mục đích của mật-độ-là-một-số. Không phải layer inversion. */
+    :where(.lp-dock) { display: flex; }                  /* điều hướng đáy */
+  }
+  /* > md — có rail, ẩn dock */
+  @media (min-width: 768px) {
+    :where(.lp-dock) { display: none; }
+  }
+  /* ≤ lg — thu drawer, giữ rail */
+  @media (min-width: 768px) and (max-width: 1023.95px) {
+    :where(.lp-shell) { grid-template-columns: var(--shell-rail) 1fr; }
+    :where(.lp-drawer) { display: none; }
+  }
+}
+
+/* ═══ K-DS L4 · LAYOUT · BẢN KHẮC · end ═══ */

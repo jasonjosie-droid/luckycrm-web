@@ -735,6 +735,7 @@ button.lp-btn-primary:hover { opacity: 0.92; }
    below is preserved but the dead shell selectors inside it are stripped; live
    .lp-table / .lp-input / .lp-btn / .grid-cols-* stay. */
 
+/* LEGACY · chết ở DS-4 lô A cùng .gag-* (phán ca 9) */
 @media (max-width: 767px) {
   table.lp-table { font-size: 12px; }
   table.lp-table th, table.lp-table td { padding: 8px 10px; }
@@ -942,9 +943,11 @@ button.lp-btn-primary:hover { opacity: 0.92; }
 
 /* ─── Main content ─────────────────────────────────────────────── */
 .gag-main { overflow-y: auto; padding: 24px 32px 40px; background: var(--surface-page); min-width: 0; }
+/* LEGACY · chết ở DS-4 lô A cùng .gag-* (phán ca 9) */
 .gag-main-inner { max-width: 1400px; margin: 0 auto; }
 
 /* Responsive */
+/* LEGACY · chết ở DS-4 lô A cùng .gag-* (phán ca 9) */
 @media (max-width: 900px) {
   .gag-shell { grid-template-columns: 60px 1fr !important; }
   .gag-drawer { display: none; }
