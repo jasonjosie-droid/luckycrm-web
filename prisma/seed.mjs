@@ -55,10 +55,12 @@ async function main() {
   const workspaceId = workspace.id;
 
   // User before Employee so Employee.userId (reverse-N per go-live-3f X1c 2026-08-03) can point at it.
+  // role='FOUNDER' matches K11 D95 3-tier ladder (STAFF < LEADER < FOUNDER) and the Membership role below.
+  // emailVerified=true bypasses login POST 401 at src/app/api/auth/login/route.ts:50 so /dashboard is reachable.
   const user = await prisma.user.upsert({
     where: { email },
-    update: { passwordHash, name: 'Owner', role: 'OWNER' },
-    create: { email, passwordHash, name: 'Owner', role: 'OWNER' },
+    update: { passwordHash, name: 'Owner', role: 'FOUNDER', emailVerified: true },
+    create: { email, passwordHash, name: 'Owner', role: 'FOUNDER', emailVerified: true },
   });
 
   // Employee Owner uses composite unique per M1 2026-08-03; link back to User via userId.
