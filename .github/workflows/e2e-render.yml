@@ -94,6 +94,14 @@ jobs:
 
       - name: Build (Next.js)
         run: npm run build
+        env:
+          # Bump V8 old-generation heap to 6144MB — default ~7GB was insufficient
+          # at HEAD 1184a3d (68 pages + 204 API routes · run 33754288469 OOMed
+          # with "FATAL: Ineffective mark-compacts near heap limit"). Local build
+          # (worker + MASTER self-runs) exit 0 with default heap; only the CI
+          # runner's constrained memory needed the explicit lift. Not a code
+          # regression · CI-runner-class fix per MASTER ca 11 ruling.
+          NODE_OPTIONS: --max-old-space-size=6144
 
       - name: Reset test database (via rail)
         # test-db-reset.mjs enforces DATABASE_URL_TEST invariants then spawns
