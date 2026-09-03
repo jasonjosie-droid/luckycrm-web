@@ -7,7 +7,18 @@
 /* ═══ K-DS L3 · COMPONENT · BẢN KHẮC · begin ═══ */
 
 /* ─────────────────────────────────────────────────────────────────────────
-   3.0 · NÚT · L1 → L2 → L3 → consumer  (BẢN KHẮC · DR-11 · DR-39)
+   3.0 · VÍ DỤ CHẠY THẲNG · NÚT · L1 → L2 → L3 → consumer
+   🟥 Đây là khuôn MẪU cho mọi thành phần còn lại. Đọc hết mục này trước khi
+   viết bất kỳ component nào. Nếu component của bạn không khớp hình dạng này,
+   STOP+notify — đừng phát minh hình dạng thứ hai.
+
+     L1  --size-unit 4px · --radius 6px · --motion-fast 100ms · --accent-700
+     L2  --action: var(--c-action)  ·  --action-on: var(--c-action-on)
+     L3  .lp-btn (khung) + .lp-btn--<size> (hình học) + .lp-btn--<variant> (mức nhấn)
+     use <button class="lp-btn lp-btn--md lp-btn--solid" data-palette="action">
+
+   43 biến thể nút hiện tại sập về: 4 size × 6 variant × N palette,
+   dựng từ ~30 dòng CSS thay vì 43 định nghĩa rải ở 94 file.
    ───────────────────────────────────────────────────────────────────────── */
 
 @layer lp.component {
@@ -34,7 +45,9 @@
                 color var(--motion-fast) var(--ease-standard);
   }
 
-  /* trạng thái SUY RA · #000 và 7%/12% đã ở L1 §1.16 (--tint-black/--depth-*) */
+  /* trạng thái SUY RA — không viết tay từng biến thể (DR-11 · H4)
+     🟥 #000 và 7%/12% đã CHUYỂN xuống L1 §1.16 (--tint-black/--depth-*).
+     L3 không còn hex/magic percent. */
   :where(.lp-btn:hover:not(:disabled))  { --btn-bg: color-mix(in oklab, var(--btn-bg), var(--tint-black) var(--depth-hover)); }
   :where(.lp-btn:active:not(:disabled)) { --btn-bg: color-mix(in oklab, var(--btn-bg), var(--tint-black) var(--depth-active)); }
   :where(.lp-btn:focus-visible)         { outline: 2px solid var(--border-focus); outline-offset: 2px; }
@@ -48,7 +61,7 @@
 }
 
 @layer lp.variant {
-  /* MỨC NHẤN — chỉ ô palette, KHÔNG màu thô (DR-39 · G-24 · BD-10 ĐÚNG HAI THAM SỐ) */
+  /* MỨC NHẤN — chỉ ô palette, KHÔNG màu thô (DR-39 · G-24) */
   :where(.lp-btn--solid)   { --btn-bg: var(--p-solid);   --btn-fg: var(--p-contrast); }
   :where(.lp-btn--subtle)  { --btn-bg: var(--p-subtle);  --btn-fg: var(--p-fg); }
   :where(.lp-btn--surface) { --btn-bg: var(--p-subtle);  --btn-fg: var(--p-fg);
@@ -61,9 +74,9 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   3.1 · CẦU PALETTE · `data-palette` bơm tám ô vào bốn biến --p-*  (BD-10)
-   🟥 [data-palette="action"]/["chrome-en"] đọc --action-subtle/-muted/-emphasized
-   (L2 §2.4 · patched ca 9). BD-02: L3 chỉ đọc L2, không đọc Tier 1 trực tiếp.
+   3.1 · CẦU PALETTE — `data-palette` bơm tám ô vào bốn biến --p-*
+   🟥 Đây là cách MỘT khối variant phục vụ MỌI họ màu. Thêm họ mới = thêm
+   một khối [data-palette=…] tám dòng, KHÔNG sửa dòng nào ở 3.0 (vế ③).
    ───────────────────────────────────────────────────────────────────────── */
 @layer lp.base {
   [data-palette="action"] { --p-solid: var(--action); --p-contrast: var(--action-on);
@@ -94,7 +107,7 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   3.2 · THẺ · MỘT khung + ba lát  (DR-54 · shadcn addressing)
+   3.2 · THẺ · 122 biến thể → MỘT khung + ba lát
    ───────────────────────────────────────────────────────────────────────── */
 @layer lp.component {
   :where(.lp-card) {
@@ -109,6 +122,7 @@
   :where(.lp-card__desc)   { font-size: var(--type-xs); color: var(--fg-muted); }
   :where(.lp-card__body)   { display:flex; flex-direction:column; gap: var(--sp-3); }
   :where(.lp-card__footer) { display:flex; align-items:center; gap: var(--sp-3); }
+  /* 🟥 CẤM đổ hết vào body — dùng đủ bộ phận (DR-54 · shadcn) */
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -183,17 +197,6 @@
 @media (prefers-reduced-motion: reduce) {
   :where(.lp-skeleton) { animation: none; }
 }
-
-/* ══════════════════════════════════════════════════════════════════════════
-   3.9 · Ô TRỐNG · MASTER phán 02/09 sau W1 SHIP DS-1 (R9-4 · defer)
-   Bốn thành phần KHÔNG khắc ở lô 4:
-     .lp-dropdown  — 0 instances · scanner MISS Radix Menu/Select/Popover · defer
-     .lp-modal     — 2 instances (ExplainButton + TimeframeControl) · LOW · defer
-     .lp-toast     — 0 instances · YAGNI · re-open bằng D-record
-     .lp-dock      — element name chưa khai · defer
-   Cũng KHÔNG khắc: .lp-pagination (0 instances · YAGNI · defer cùng toast).
-   Cần khắc lại ⇒ D-record mới (D077 Jason quyết).
-   ══════════════════════════════════════════════════════════════════════════ */
 
 /* ═══ K-DS L3 · COMPONENT · BẢN KHẮC · end ═══ */
 

@@ -66,12 +66,10 @@
   --c-anchor-on:     #0a0a0a;   /* 4.89:1 · KHÔNG phải trắng (4.05 trượt) · D335 */
   --c-action:        #9d3005;   /* accent-700 · nút mang chữ TIẾNG VIỆT */
   --c-action-on:     #ffffff;   /* 7.35:1 · qua sàn S-19 5.5 */
-  --c-chrome-en:     #e14a0e;   /* accent-500 = NEO · chrome tiếng ANH (D335 ĐẢO accent-600 · D302 · X-04) · vá LÔ 1-FIX 03/09 */
-  --c-chrome-en-on:  #0a0a0a;   /* 4.89:1 · mực gần-đen trên neo (D335 · R11) · qua 4.5 · KHÔNG dùng cho chữ Việt (sàn S-19 5.5) */
+  --c-chrome-en:     #e14a0e;   /* accent-500 = NEO · chrome tiếng ANH (D335 ĐẢO accent-600 · D302 · X-04) · vá ca 9 02/09 */
+  --c-chrome-en-on:  #0a0a0a;   /* 4.89:1 · mực gần-đen trên neo (D335 · R11) · qua 4.5 · KHÔNG dùng cho chữ Việt (sàn 5.5) */
 
-  /* ── 1.3 · THANG CAM · neo #e14a0e ở nấc 500 ───────────────────────  D327
-     🟥 L1 authoritative; legacy K-PALETTE-ROOT --accent-* declarations moved here.
-     Values identical to prior K-PALETTE-ROOT block. */
+  /* ── 1.3 · THANG CAM · neo #e14a0e ở nấc 500 ───────────────────────  D327 */
   --accent-50:  #fff0eb;  --accent-100: #feded4;  --accent-200: #febeab;
   --accent-300: #fd9677;  --accent-400: #fd6636;  --accent-500: #e14a0e;
   --accent-600: #c03d09;  --accent-700: #9d3005;  --accent-800: #7c2402;
@@ -83,13 +81,21 @@
   --surface-layout:   #f5f5f5;  /* nền trang, bao mọi thứ */
   --surface-container:#ffffff;  /* card · panel · bảng · form */
   --surface-elevated: #ffffff;  /* modal · dropdown · popover — phân biệt bằng bóng */
-  --surface-sunken:   #e5e5e5;  /* ô lõm · vùng cuộn · GIỮ GIÁ TRỊ = --n-100 (legacy declaration removed) */
+  --surface-sunken:   #e5e5e5;  /* ô lõm · vùng cuộn · GIỮ GIÁ TRỊ ĐANG CHẠY (= --n-100)
+                                   🟥 ĐÍNH CHÍNH bản khắc v1: tôi viết #fafafa, mà #fafafa SÁNG HƠN
+                                   --surface-layout #f5f5f5 ⇒ lật ngược thang bề mặt.
+                                   Lõm phải TỐI hơn nền bao nó. */
 
   /* ── 1.5 · CHỮ ────────────────────────────────────  DR-06 · DR-26 · DR-27
+     🟥 Nền 14px, KHÔNG phải 16. Lý do (Ant v6): cửa sổ 1440px phải chứa
+     sidebar + header + bảng 8 cột + panel chi tiết.
      🟥 Thang này ánh xạ 20 giá trị đang có của LKCRM về 9 nấc (§2.6-A). Bảng
-     ánh xạ đầy đủ ở K-DS_PLAN §2.6 — worker KHÔNG tự chọn nấc.
-     🟥 Thân thật của LKCRM là 11–13px (LKCRM DÀY HƠN Ant, và đó là đúng —
-     ta là công cụ vận hành, không phải console tổng quát).
+     ánh xạ đầy đủ ở K-DS_PLAN §2.6 — worker KHÔNG tự chọn nấc. */
+  /* 🟥 ĐÍNH CHÍNH bản khắc v1: tôi đặt --type-md 14px là "THÂN" theo Ant v6.
+     ĐO LẠI toàn app (514 lượt · 20 giá trị): 14px chỉ có 13 lượt.
+     Thân thật của LKCRM là 11–13px. LKCRM DÀY HƠN Ant, và đó là đúng —
+     ta là công cụ vận hành, không phải console tổng quát.
+     Thang dưới đây GIỮ thực tế đo được, chỉ gom 20 giá trị về 9 nấc.
      Không nấc nào dịch quá 2px. Bảng ánh xạ từng dòng: K-DS_PLAN §2.6-A. */
   --type-2xs:  10px;  /*  67 lượt ←  9(6)  10(50)  10.5(11)   · meta · badge */
   --type-xs:   11px;  /* 175 lượt ← 11(172) 11.5(3)           · NHIỀU NHẤT · nhãn · ô bảng · dòng phụ */
@@ -120,13 +126,15 @@
   --ls-normal:  0;
   --ls-wide:    0.04em; /* NHÃN VIẾT HOA — 66 lượt `tracking-wide` hiện tại về đây */
 
-  /* 🟥 Font stack CHÉP nguyên từ globals.css legacy TIER 2 (K5a VI-safe). Legacy
-     declarations at former lines 230-233 removed; L1 is the single home. */
+  /* 🟥 HAI DÒNG NÀY GIỮ NGUYÊN CHUỖI ĐANG CHẠY trong globals.css.
+     Bản khắc KHÔNG đổi font stack — stack hiện tại đã qua K5a và đã kiểm VI-safe.
+     Worker CHÉP TỪ globals.css sang đúng vị trí này, không gõ lại:
+         grep -n -- "--font-sans:\|--font-mono:" src/app/globals.css                */
   --font-sans:  'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
                 'Helvetica Neue', Arial, sans-serif;
   --font-mono:  'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas,
                 'Liberation Mono', monospace;
-  --font-display: 'Instrument Serif', Georgia, serif;  /* CHỈ qua .en · S-07 */
+  --font-display: "Instrument Serif", Georgia, serif;  /* CHỈ qua .en · S-07 */
 
   /* ── 1.6 · KHOẢNG CÁCH · Dense/Dashboard ───────────  DR-04 · DR-28 · DR-36 · D340
      🟥 Thang này KHỚP số đo LKCRM, không phải bịa: 8px×675 · 12px×475
@@ -175,7 +183,10 @@
   --ease-in:       cubic-bezier(0.4, 0, 1, 1);     /* vật rời đi, không giảm tốc */
   --ease-sharp:    cubic-bezier(0.4, 0, 0.6, 1);   /* vật có thể quay lại bất cứ lúc nào */
 
-  /* ── 1.10 · Z-INDEX · tập trung ────────────────────────────  DR-07 · DR-56 */
+  /* ── 1.10 · Z-INDEX · tập trung ────────────────────────────  DR-07 · DR-56
+     🟥 Lý do MUI ghi: z-index hoạt động như GIÁ TRỊ TOÀN CỤC của trình duyệt,
+     nên phải tập trung. 17 chỗ rời rạc của LKCRM đúng bệnh này.
+     Bước 100 để còn chỗ chèn về sau. */
   --z-base:     0;
   --z-sticky:   1000;
   --z-rail:     1050;
@@ -186,7 +197,11 @@
   --z-toast:    1400;
   --z-tooltip:  1500;
 
-  /* ── 1.11 · BREAKPOINT LÀ TOKEN ────────────────────────  DR-46 · DR-59 · DR-60 */
+  /* ── 1.11 · BREAKPOINT LÀ TOKEN ────────────────────────  DR-46 · DR-59 · DR-60
+     🟥 MỘT hệ ngưỡng duy nhất. LKCRM hiện có BA hệ đá nhau
+     (Tailwind md=768 · @media 767 · @media 900) — cả ba chết ở khối APPLY.
+     🟥 LOẠI TRỪ tại biên: down(md) ⇒ max-width 767.95px, KHÔNG phải 768.
+     Không có .95 thì tại đúng 768px cả hai vế cùng khớp. */
   --bp-sm:  480px;
   --bp-md:  768px;
   --bp-lg:  1024px;
@@ -196,12 +211,21 @@
   /* ── 1.12 · BÓNG · ĐÚNG MỘT token ──────────────────────────  S-12 · DR-08
      🟥 Phẳng trước. Đường tóc và tương phản nền mang phân cấp.
      Bóng CHỈ cho bề mặt thật sự nổi. Mở rộng danh sách = QUYẾT ĐỊNH (D321).
-     Legacy declaration at former line 227 removed; L1 is single home. */
+     🟥 --shadow-panel: GIỮ NGUYÊN giá trị đang chạy `0 1px 2px rgba(0,0,0,0.06)`.
+     Bản khắc v1 đề xuất bóng ba tầng của Ant — ĐÃ RÚT LẠI. Lý do: D321 cho ĐÚNG
+     MỘT token bóng, và mở rộng danh sách là MỘT QUYẾT ĐỊNH, không phải dọn dẹp.
+     Nếu khối ARCH thấy thật sự cần tầng bóng thứ hai cho overlay ⇒ STOP+notify,
+     KHÔNG tự thêm. Đo trước: grep -rn "shadow-panel" src | wc -l */
   --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.06);
 
-  /* ── 1.14 · TRẠNG THÁI · 40 token (10 nấc × 4 họ) ─────────────  D2·H3·H42
-     🟥 CHÉP TỪ globals.css (Tailwind emerald/red/amber/sky). Legacy declarations
-     at former lines 103-122 removed; L1 is single home. Values verbatim. */
+  /* ── 1.14 · TRẠNG THÁI · CHÉP TỪ globals.css ─────────────────  D2·H3·H42
+     🟥 4 họ good/bad/warn/info đã tồn tại trong globals.css hiện tại (K5a).
+     Bản khắc L1 KHÔNG khai giá trị mới — worker CHÉP từ globals.css sang đây:
+        grep -n -- "--good-\|--bad-\|--warn-\|--info-" src/app/globals.css
+     🟥 ĐO 02/09 ca 6 MASTER: consumer trong src/ dùng nấc 100, 600, 700, 800
+     (không chỉ 50 và 700 như bản khắc v1). ⇒ khai đủ 10 nấc mỗi họ cho khớp
+     accent-* pattern và tránh mồ côi khi M4 chạy. Nếu globals.css thiếu bất kỳ
+     token nào trong 40 dưới đây ⇒ STOP+notify. */
   --good-50:  #ecfdf5;  --good-100: #d1fae5;  --good-200: #a7f3d0;
   --good-300: #6ee7b7;  --good-400: #34d399;  --good-500: #10b981;
   --good-600: #059669;  --good-700: #047857;  --good-800: #065f46;
@@ -220,23 +244,29 @@
   --info-900: #0c4a6e;
 
   /* ── 1.15 · MÀU HẠNG MỤC · RAW HEX ───────────────────────  D3·H1·H2·H50·α
-     🟥 40 primitive dùng cho L2 §2.5. Ranh giới: hex CHỈ ở đây; L2 §2.5 chỉ var(). */
+     🟥 40 primitive dùng cho L2 §2.5. Ranh giới: hex CHỈ ở đây; L2 §2.5 chỉ var().
+     α (D3): move hex ra khỏi L2 nên BD-01 nguyên vẹn "L2 chỉ var()".
+     Tương phản đo 31/08 giữ nguyên ở L2 comment §2.5. */
   --raw-cat-cyan-solid:      #0891b2;  --raw-cat-cyan-contrast:   #0a0a0a;
   --raw-cat-cyan-fg:         #005f7e;  --raw-cat-cyan-subtle:     #e1f2f6;
   --raw-cat-cyan-muted:      #cee9f0;  --raw-cat-cyan-emphasized: #b0dce6;
   --raw-cat-cyan-border:     #0891b2;  --raw-cat-cyan-focus:      #0891b2;
+
   --raw-cat-orange-solid:      #e14a0e;  --raw-cat-orange-contrast:   #0a0a0a;
   --raw-cat-orange-fg:         #ae0800;  --raw-cat-orange-subtle:     #fbe9e2;
   --raw-cat-orange-muted:      #f9dbcf;  --raw-cat-orange-emphasized: #f5c5b2;
   --raw-cat-orange-border:     #e14a0e;  --raw-cat-orange-focus:      #e14a0e;
+
   --raw-cat-violet-solid:      #6d28d9;  --raw-cat-violet-contrast:   #ffffff;
   --raw-cat-violet-fg:         #671cd1;  --raw-cat-violet-subtle:     #ede5fa;
   --raw-cat-violet-muted:      #e2d4f7;  --raw-cat-violet-emphasized: #d0baf3;
   --raw-cat-violet-border:     #6d28d9;  --raw-cat-violet-focus:      #6d28d9;
+
   --raw-cat-green-solid:      #047857;  --raw-cat-green-contrast:   #ffffff;
   --raw-cat-green-fg:         #006141;  --raw-cat-green-subtle:     #e1efeb;
   --raw-cat-green-muted:      #cde4dd;  --raw-cat-green-emphasized: #afd4c9;
   --raw-cat-green-border:     #047857;  --raw-cat-green-focus:      #047857;
+
   --raw-cat-rose-solid:      #be123c;  --raw-cat-rose-contrast:   #ffffff;
   --raw-cat-rose-fg:         #a40028;  --raw-cat-rose-subtle:     #f7e3e8;
   --raw-cat-rose-muted:      #f2d0d8;  --raw-cat-rose-emphasized: #eab3c1;
@@ -383,8 +413,8 @@
   /* ── 2.4 · HÀNH ĐỘNG · mọi nền ĐẶC có mực đi kèm ────────  DR-01 · BD-09
      🟥 Ba nhánh, ranh giới ĐO ĐƯỢC, không phải sở thích (D335 · D336):
         chữ TIẾNG VIỆT trên nền đặc  → sàn S-19 5.5 → accent-700
-        chrome TIẾNG ANH             → sàn 4.5      → accent-600
-        neo #e14a0e                  → chỉ icon · viền · nền SỐ LỚN (sàn 3.0)
+        chrome TIẾNG ANH             → sàn 4.5      → accent-500 = NEO, mực gần-đen #0a0a0a 4.89 (D335 · vá ca 9)
+        neo #e14a0e                  → icon · viền · nền SỐ LỚN (sàn 3.0) · và chrome EN có mực đi kèm (D335)
      CẤM gộp ba nhánh lại "cho gọn". Gộp là quay lại đúng lỗi 31/08. */
   --action:            var(--c-action);        /* nút mang chữ Việt */
   --action-on:         var(--c-action-on);
@@ -396,33 +426,6 @@
   --chrome-en-on:      var(--c-chrome-en-on);
   --anchor:            var(--c-anchor);        /* icon active · gạch chỉ báo */
   --anchor-on:         var(--c-anchor-on);
-
-  /* ── 2.6 · TRẠNG THÁI ──────────────────────────────────────────  DR-41
-     🟥 Bốn họ này CHỈ cho vật mang trạng thái cỡ nhỏ: chip · pill · dot ·
-     badge · viền ô. CẤM làm nền panel/hero/card/section (S-03). */
-  --state-good:      var(--good-700);     --state-good-bg:   var(--good-50);
-  --state-bad:       var(--bad-700);      --state-bad-bg:    var(--bad-50);
-  --state-warn:      var(--warn-700);     --state-warn-bg:   var(--warn-50);
-  --state-info:      var(--info-700);     --state-info-bg:   var(--info-50);
-
-  /* ── 2.7 · SỐ LIỆU · chỉ cho CON SỐ có dấu ─────────────────────  D335
-     Đây là kênh TRẠNG THÁI, tách khỏi kênh DANH TÍNH ở 2.5. Không trộn.
-     Legacy declarations for --data-pos/--data-neg (identical values) removed
-     from TIER 2 block below; L2 §2.7 is now the single home. */
-  --data-pos: var(--good-700);
-  --data-neg: var(--bad-700);
-
-  /* ── 2.8 · BỀ MẶT CÓ PHẠM VI ──────────────────────────────────  DR-47
-     🟥 HỢP LỆ vì phạm vi theo BỀ MẶT (shadcn `--sidebar-*`).
-     BẤT HỢP LỆ nếu phạm vi theo THẾ HỆ (`--m11-*` · `--gag-*`) — hai cái đó
-     chết ở lô 2b. Ranh giới này là luật, không phải sở thích. */
-  --rail-bg:        var(--bg-panel);
-  --rail-fg:        var(--fg-muted);
-  --rail-active:    var(--anchor);        /* icon active · #e14a0e hợp lệ, icon là đồ hoạ */
-  --drawer-bg:      var(--bg-panel);
-  --drawer-item-fg: var(--fg);
-  --drawer-item-selected-bg: var(--bg-selected);
-  --drawer-item-selected-fg: var(--accent-800);
 
   /* ── 2.5 · HỌ MÀU HẠNG MỤC · 5 họ × 8 ô ────────────────  DR-38 · D327 · D331
      🟥 α (D3 · 02/09): hex đã CHUYỂN xuống L1 §1.15 (--raw-cat-*). L2 §2.5 chỉ
@@ -480,6 +483,37 @@
   --cat-rose-emphasized: var(--raw-cat-rose-emphasized);
   --cat-rose-border:     var(--raw-cat-rose-border);
   --cat-rose-focus:      var(--raw-cat-rose-focus);
+
+  /* 🟥 PHẠM VI (S-18 · D327): sắc hạng mục CHỈ cho thẻ số tổng và chặng trục.
+     Nav · nút · nền trang · chữ thân giữ xám + cam. Rò ra ngoài ⇒ G-14 ĐỎ.
+     🟥 LIỀN KỀ (S-17): hai chặng cạnh nhau ≥25° OKLCH. orange↔rose chỉ 20.9°
+     ⇒ CẤM đặt kề. Đã tách sẵn ở thứ tự chặng hiện tại. */
+
+  /* ── 2.6 · TRẠNG THÁI ──────────────────────────────────────────  DR-41
+     🟥 Bốn họ này CHỈ cho vật mang trạng thái cỡ nhỏ: chip · pill · dot ·
+     badge · viền ô. CẤM làm nền panel/hero/card/section (S-03).
+     Ca gốc đã bắt: AdsScannerClient btnPrimary dùng --badge-good-bg. */
+  --state-good:      var(--good-700);     --state-good-bg:   var(--good-50);
+  --state-bad:       var(--bad-700);      --state-bad-bg:    var(--bad-50);
+  --state-warn:      var(--warn-700);     --state-warn-bg:   var(--warn-50);
+  --state-info:      var(--info-700);     --state-info-bg:   var(--info-50);
+
+  /* ── 2.7 · SỐ LIỆU · chỉ cho CON SỐ có dấu ─────────────────────  D335
+     Đây là kênh TRẠNG THÁI, tách khỏi kênh DANH TÍNH ở 2.5. Không trộn. */
+  --data-pos: var(--good-700);
+  --data-neg: var(--bad-700);
+
+  /* ── 2.8 · BỀ MẶT CÓ PHẠM VI ──────────────────────────────────  DR-47
+     🟥 HỢP LỆ vì phạm vi theo BỀ MẶT (shadcn `--sidebar-*`).
+     BẤT HỢP LỆ nếu phạm vi theo THẾ HỆ (`--m11-*` · `--gag-*`) — hai cái đó
+     chết ở lô 2b. Ranh giới này là luật, không phải sở thích. */
+  --rail-bg:        var(--bg-panel);
+  --rail-fg:        var(--fg-muted);
+  --rail-active:    var(--anchor);        /* icon active · #e14a0e hợp lệ, icon là đồ hoạ */
+  --drawer-bg:      var(--bg-panel);
+  --drawer-item-fg: var(--fg);
+  --drawer-item-selected-bg: var(--bg-selected);
+  --drawer-item-selected-fg: var(--accent-800);
 
   /* ═══ K-DS L2 · SEMANTIC · BẢN KHẮC · end ═══ */
 }
