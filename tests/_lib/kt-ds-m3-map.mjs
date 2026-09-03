@@ -63,6 +63,7 @@ export const GUARD_TO_SURVEY_CATS = Object.freeze({
   'g28-focus-within':         Object.freeze([]),
   'g29-component-anatomy':    Object.freeze([]), // K-DS-only structural (BD-10 · DR-14..DR-18 chakra+premium-lib+ui-ux-pro-max component anatomy contracts) · no direct survey cat · scans .tsx/.ts for hand-rolled divider (<hr> · fires on ANY hr regardless of className/style) + hand-rolled skeleton (animate-pulse without lp-skeleton compose) · starter shape; widening to lonely-border-divider / empty-state / chip / nav-item deferred pending DS-4 evidence
   'g29b-space-size':          Object.freeze([]),
+  'g30-info-by-color':        Object.freeze([]), // K-DS-only structural (DR-19 · WCAG 1.4.1 info not by colour alone · D330/D331 · UI_LAW S-15) · no direct survey cat · scans .tsx/.ts for self-closing <span>/<div>/<i> carrying bg-*/text-* colour class (Tailwind chromatic + neutral + LKCRM semantic {good|bad|warn|danger|success|info|badge-*|state-*|status-*|cat-*}) WITHOUT accessibility hook (aria-label/labelledby/describedby/hidden · title · role={status|alert|img|separator} · sr-only class) · aria-hidden accepted as decorative-delegation per MASTER ca 11 ruling
   'g30b-data-aria':           Object.freeze([]),
   'r8-exemptions':            Object.freeze([]),
   'r15-system-extension':     Object.freeze([]),
