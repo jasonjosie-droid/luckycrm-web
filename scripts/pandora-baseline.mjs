@@ -17,9 +17,10 @@
 //       = ratchet ĐỎ GIẢ mỗi lần CI chạy → người ta tắt trong một tuần.
 //
 // Cách dùng:
-//   node scripts/pandora-baseline.mjs            # check mode (default) — exit 1 nếu có hit ngoài baseline
-//   node scripts/pandora-baseline.mjs --update   # write mode — cập nhật baseline (chỉ khi current ⊆ baseline)
-//   node scripts/pandora-baseline.mjs --report   # in báo cáo (trong baseline vs ngoài baseline)
+//   node scripts/pandora-baseline.mjs                          # check mode (default) — exit 1 nếu có hit ngoài baseline
+//   node scripts/pandora-baseline.mjs --update                 # write mode — cập nhật baseline (chỉ khi current ⊆ baseline)
+//   node scripts/pandora-baseline.mjs --update --allow-new     # D317 vế a shared-META UNION — accept NEW items (MASTER-approved · git commit body carries the reason · stderr audit prints each addition)
+//   node scripts/pandora-baseline.mjs --report                 # in báo cáo (trong baseline vs ngoài baseline)
 //
 // File: src/lib/pandora/baselines/duplicates.baseline.json  (SINH RA · cấm gõ tay)
 
@@ -36,6 +37,7 @@ const BASELINE = join(BASELINE_DIR, 'duplicates.baseline.json');
 const args = new Set(process.argv.slice(2));
 const UPDATE = args.has('--update');
 const REPORT = args.has('--report');
+const ALLOW_NEW = args.has('--allow-new'); // D317 vế a HARD · shared-META UNION escape hatch
 
 function loadCurrent() {
   if (!existsSync(ATLAS)) {
@@ -149,14 +151,24 @@ function run() {
     // (b) SO TẬP, KHÔNG SO SỐ. Xoá 1 thêm 1 (số đếm không đổi) ⇒ VẪN ĐỎ vì
     // current NOT ⊆ baseline.
     if (newInCurrent.length > 0) {
-      console.error(`[pandora-baseline] REFUSE UPDATE: ${newInCurrent.length} item(s) NGOÀI baseline (phình — luật cấm)`);
-      for (const it of newInCurrent.slice(0, 10)) console.error(`  + ${it.ruleRef}  ${it.id}`);
-      if (newInCurrent.length > 10) console.error(`  … +${newInCurrent.length - 10} nữa`);
-      console.error(`[pandora-baseline] muốn thêm mục ⇒ sửa code cho hết trước, hoặc mở D-decision`);
-      process.exit(1);
+      if (!ALLOW_NEW) {
+        console.error(`[pandora-baseline] REFUSE UPDATE: ${newInCurrent.length} item(s) NGOÀI baseline (phình — luật cấm)`);
+        for (const it of newInCurrent.slice(0, 10)) console.error(`  + ${it.ruleRef}  ${it.id}`);
+        if (newInCurrent.length > 10) console.error(`  … +${newInCurrent.length - 10} nữa`);
+        console.error(`[pandora-baseline] muốn thêm mục ⇒ sửa code cho hết trước, hoặc mở D-decision, hoặc pass --allow-new (D317 vế a shared-META UNION)`);
+        process.exit(1);
+      }
+      // --allow-new · D317 vế a HARD escape · audit-log every addition to stderr
+      // so the UNION is visible in CI/local logs. MASTER approval discipline
+      // lives in the git commit body (the record); this stderr line makes the
+      // mechanism-invocation observable at run time.
+      console.error(`[pandora-baseline] --allow-new · adding ${newInCurrent.length} new item(s) to baseline (D317 vế a shared-META UNION)`);
+      console.error(`[pandora-baseline] · MASTER must have D-approved this UNION per D317 vế a HARD (shared-META convention)`);
+      console.error(`[pandora-baseline] · reason (from commit body / MASTER instruction) is the audit trail; git commit is the record`);
+      for (const it of newInCurrent) console.error(`  + ${it.ruleRef}  ${it.id}`);
     }
     writeBaseline(current);
-    console.log(`[pandora-baseline] baseline UPDATED (${current.items.length} items, ${removedFromBaseline.length} shrunk)`);
+    console.log(`[pandora-baseline] baseline UPDATED (${current.items.length} items, ${removedFromBaseline.length} shrunk${newInCurrent.length > 0 ? ', ' + newInCurrent.length + ' added via --allow-new' : ''})`);
     process.exit(0);
   }
 
