@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-02T20:01:32+07:00",
-  "gitSha": "2920cdf",
+  "generatedAt": "2026-09-03T18:03:34+07:00",
+  "gitSha": "4d9efba",
   "counts": {
     "pages": 68,
     "apiRoutes": 204,
@@ -18,7 +18,7 @@
     "gates": 278,
     "unmappedSources": 0,
     "duplicateSymbols": 110,
-    "duplicateBlocks": 57,
+    "duplicateBlocks": 59,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
     "totalLoadEdge": 3375,
@@ -23472,7 +23472,7 @@
           },
           {
             "file": "scripts/pandora-baseline.mjs",
-            "line": 30
+            "line": 31
           },
           {
             "file": "scripts/run-tests.mjs",
@@ -23554,7 +23554,7 @@
           },
           {
             "file": "scripts/pandora-baseline.mjs",
-            "line": 36
+            "line": 37
           },
           {
             "file": "scripts/read-aos-xlsx.mjs",
@@ -25289,7 +25289,7 @@
           },
           {
             "file": "scripts/pandora-baseline.mjs",
-            "line": 31
+            "line": 32
           },
           {
             "file": "scripts/seed-permissions.mjs",
@@ -26137,6 +26137,27 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:45080518f42a98ae",
+        "hash": "45080518f42a98ae",
+        "size": 20,
+        "count": 2,
+        "preview": "}",
+        "locations": [
+          {
+            "file": "tests/kt-ds-g29-component-anatomy.test.mjs",
+            "startLine": 102,
+            "endLine": 124
+          },
+          {
+            "file": "tests/kt-ds-g30-info-by-color.test.mjs",
+            "startLine": 117,
+            "endLine": 139
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:476df765504ac19c",
         "hash": "476df765504ac19c",
         "size": 20,
@@ -26361,6 +26382,27 @@
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
             "startLine": 173,
             "endLine": 192
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:837896b54f2c3beb",
+        "hash": "837896b54f2c3beb",
+        "size": 20,
+        "count": 2,
+        "preview": "}",
+        "locations": [
+          {
+            "file": "tests/kt-ds-g29-component-anatomy.test.mjs",
+            "startLine": 101,
+            "endLine": 123
+          },
+          {
+            "file": "tests/kt-ds-g30-info-by-color.test.mjs",
+            "startLine": 116,
+            "endLine": 138
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"

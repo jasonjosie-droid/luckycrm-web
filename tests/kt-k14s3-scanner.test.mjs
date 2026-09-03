@@ -478,7 +478,14 @@ assert.equal(a0.counts.duplicateSymbols, 110, `[NEO-M6] duplicateSymbols=110 (§
 // computeBudgetTerms + BudgetTermsInput ở compute-metrics.ts, kèm thân đã
 // dời sang sidecar budget-terms.mjs không đối xứng với source cũ ⇒ 4 block
 // duplicate cũ (thân hàm + type + comment CANON §4 lặp) hết đối tượng).
-assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1 V5 -4: xoá computeBudgetTerms thân + BudgetTermsInput type khỏi compute-metrics.ts); got ${a0.counts.duplicateBlocks}`);
+// 57 → 59 (§K-DS G-30 · 2026-09-03 · D315 vế 4 shared-META UNION · +2 blocks:
+// G-30 (kt-ds-g30-info-by-color.test.mjs) adopting the walkTsx-runner pattern
+// first landed by G-29 (kt-ds-g29-component-anatomy.test.mjs) creates 2 overlapping
+// 20-line sliding-window dup-hashes for the shared boilerplate (walkTsx call +
+// EXEMPTIONS assertion + invokedAsMain gate + file loop head). L-02 shared-runner
+// convention preserved; NÂNG-LUẬT #4 candidate deferred (extract runner to
+// tests/_lib/kt-ds-runner.mjs in a future K-DS-GUARD-REFACTOR block).
+assert.equal(a0.counts.duplicateBlocks, 59, `[NEO-M6] duplicateBlocks=59 (§HF-1 V5 -4 · §K-DS G-30 +2 D315 vế 4); got ${a0.counts.duplicateBlocks}`);
 // 9 khoá cũ · gates 278 (s2 đo)
 // K14-s3-FIX-1 (2026-08-19): lppFiles/lppBackground/cards/drift phụ thuộc LPP
 // & DOCS_DIR — CI test job không có sibling repo, các số này về 0. Tách hai
