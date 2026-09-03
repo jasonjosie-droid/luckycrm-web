@@ -39,40 +39,47 @@ async function main() {
   // Giá trị chuẩn duy nhất — phải khớp docker-compose.yml + .env.example.
   // Lệch email giữa các tài liệu là đẻ tài khoản quản trị thừa (sự cố 29/07 · KT K1d).
   const email = process.env.SEED_ADMIN_EMAIL || 'owner@luckycrm.local';
+  const workspaceSlug = process.env.SEED_WORKSPACE_SLUG || 'default';
   const password = process.env.SEED_ADMIN_PASSWORD;
   if (!password) {
     throw new Error('SEED_ADMIN_PASSWORD phải được đặt trước khi seed — không có mặc định. Chạy lại: SEED_ADMIN_PASSWORD=<mật khẩu> npx prisma db seed');
   }
   const passwordHash = await bcrypt.hash(password, 10);
 
-  const owner = await prisma.employee.upsert({
-    where: { email },
+  // Workspace first — Employee.workspaceId is NOT NULL (P2.C 2026-08-03).
+  const workspace = await prisma.workspace.upsert({
+    where: { slug: workspaceSlug },
     update: {},
-    create: { name: 'Owner', email, role: 'OWNER' },
+    create: { slug: workspaceSlug, name: 'Default Workspace' },
   });
-  await prisma.user.upsert({
+  const workspaceId = workspace.id;
+
+  // User before Employee so Employee.userId (reverse-N per go-live-3f X1c 2026-08-03) can point at it.
+  const user = await prisma.user.upsert({
     where: { email },
-    update: { passwordHash, name: 'Owner', role: 'OWNER', employeeId: owner.id },
-    create: { email, passwordHash, name: 'Owner', role: 'OWNER', employeeId: owner.id },
+    update: { passwordHash, name: 'Owner', role: 'OWNER' },
+    create: { email, passwordHash, name: 'Owner', role: 'OWNER' },
+  });
+
+  // Employee Owner uses composite unique per M1 2026-08-03; link back to User via userId.
+  const owner = await prisma.employee.upsert({
+    where: { Employee_workspaceId_email_key: { workspaceId, email } },
+    update: { userId: user.id },
+    create: { workspaceId, name: 'Owner', email, role: 'OWNER', userId: user.id },
   });
 
   const employees = [];
   for (const n of ['Alex Reyes', 'Priya Sharma', 'Jordan Kim', 'Maya Chen']) {
+    const empEmail = n.toLowerCase().replace(/\s+/g, '.') + '@luckycrm.local';
     const emp = await prisma.employee.upsert({
-      where: { email: n.toLowerCase().replace(/\s+/g, '.') + '@luckycrm.local' },
+      where: { Employee_workspaceId_email_key: { workspaceId, email: empEmail } },
       update: {},
-      create: { name: n, email: n.toLowerCase().replace(/\s+/g, '.') + '@luckycrm.local', role: 'MEDIA_BUYER' },
+      create: { workspaceId, name: n, email: empEmail, role: 'MEDIA_BUYER' },
     });
     employees.push(emp);
   }
 
-  const projects = [];
-  for (const [code, name] of [['PRJ-A', 'Alpha Squad'], ['PRJ-B', 'Beta Squad'], ['PRJ-C', 'Gamma Squad']]) {
-    const p = await prisma.project.upsert({
-      where: { code }, update: {}, create: { code, name, ownerEmployeeId: employees[0].id },
-    });
-    projects.push(p);
-  }
+  // Project model was dropped IA/N0 2026-08-12 — the 3-project loop that lived here is gone.
 
   // v1 Gmail identity: 3 gmails owned by different employees (M:M testing).
   const gmails = [];
@@ -153,7 +160,6 @@ async function main() {
         cid: s.cid,
         loginEmailId: gmails[primaryGmailIdx].id,
         primaryGpmProfileId: profiles[primaryProfileIdx].id,
-        projectId: projects[i % projects.length].id,
         assignedEmployeeId: employees[i % employees.length].id,
         accountName: s.name,
         currency: s.currency,
@@ -272,7 +278,7 @@ async function main() {
   }
 
   console.log(`Seed v2 done. Login: ${email} (dùng SEED_ADMIN_PASSWORD của bạn)`);
-  console.log(`Employees: ${employees.length} · Projects: ${projects.length} · Gmails: ${gmails.length} · Profiles: ${profiles.length} · CIDs: ${SAMPLE_CIDS.length}`);
+  console.log(`Workspace: ${workspace.slug} · Employees: ${employees.length} · Gmails: ${gmails.length} · Profiles: ${profiles.length} · CIDs: ${SAMPLE_CIDS.length}`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); }).finally(() => prisma.$disconnect());
