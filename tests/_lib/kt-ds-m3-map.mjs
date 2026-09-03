@@ -65,6 +65,7 @@ export const GUARD_TO_SURVEY_CATS = Object.freeze({
   'g29b-space-size':          Object.freeze([]),
   'g30-info-by-color':        Object.freeze([]), // K-DS-only structural (DR-19 · WCAG 1.4.1 info not by colour alone · D330/D331 · UI_LAW S-15) · no direct survey cat · scans .tsx/.ts for self-closing <span>/<div>/<i> carrying bg-*/text-* colour class (Tailwind chromatic + neutral + LKCRM semantic {good|bad|warn|danger|success|info|badge-*|state-*|status-*|cat-*}) WITHOUT accessibility hook (aria-label/labelledby/describedby/hidden · title · role={status|alert|img|separator} · sr-only class) · aria-hidden accepted as decorative-delegation per MASTER ca 11 ruling
   'g30b-data-aria':           Object.freeze([]),
+  'g31-accent-uniqueness':    Object.freeze([]), // K-DS-only structural (DR-20 · accent uniqueness · WCAG-adjacent semantic emphasis rule) · no direct survey cat · scans .tsx/.ts JSX lowercase tags for className containing lp-btn--solid token · RED when a file has >1 such tag · forward-looking (bootstrap=0 · fires when DS-4 migration adopts L3 button classes · precedent G-17b easing shape)
   'r8-exemptions':            Object.freeze([]),
   'r15-system-extension':     Object.freeze([]),
   'render-viewports':         Object.freeze([]), // G-R* — render-time, no static survey
