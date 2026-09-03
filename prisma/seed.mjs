@@ -68,6 +68,15 @@ async function main() {
     create: { workspaceId, name: 'Owner', email, role: 'OWNER', userId: user.id },
   });
 
+  // Membership: link Owner User to Default Workspace as FOUNDER + isDefault=true.
+  // Without this, resolveActiveWorkspace(session) throws "limbo" (memberships=0) and
+  // /dashboard is unreachable — blocks Playwright e2e-render fixtures.ts:12 waitForURL(/\/dashboard/).
+  await prisma.membership.upsert({
+    where: { userId_workspaceId: { userId: user.id, workspaceId } },
+    update: { role: 'FOUNDER' },
+    create: { userId: user.id, workspaceId, role: 'FOUNDER', isDefault: true },
+  });
+
   const employees = [];
   for (const n of ['Alex Reyes', 'Priya Sharma', 'Jordan Kim', 'Maya Chen']) {
     const empEmail = n.toLowerCase().replace(/\s+/g, '.') + '@luckycrm.local';

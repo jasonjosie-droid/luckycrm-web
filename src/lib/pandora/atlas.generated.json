@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-03T18:35:12+07:00",
-  "gitSha": "a98e038",
+  "generatedAt": "2026-09-03T22:50:17+07:00",
+  "gitSha": "404e78d",
   "counts": {
     "pages": 68,
     "apiRoutes": 204,
@@ -223,7 +223,7 @@
     {
       "href": "/login",
       "file": "src/app/login/page.tsx",
-      "hash": "0ddd04e4"
+      "hash": "d2b976ac"
     },
     {
       "href": "/management",
