@@ -187,25 +187,34 @@ export function extractRadiusOffScale(text, scale, bridgeKeys) {
     if (!isPillLike(v, s)) out.push({ index: m.index, match: m[0], value: String(v) });
   }
   // Inline React style: borderRadius | borderTopLeftRadius etc.
-  // Also capture the unit so `50%` isn't parsed as 50px (both `%` and `em/rem`
-  // for radius are pill-like intent — the container-relative sizing that gives
-  // a circle or a full-height pill — and are treated ON-scale).
-  const rxInline = /\bborder(?:Top(?:Left|Right)?|Bottom(?:Left|Right)?)?Radius\s*:\s*['"`]?(0|-?\d+(?:\.\d+)?)(px|%|em|rem|vh|vw)?['"`]?/g;
+  // MASTER phán ca 10 · báo cáo #5 FIX-1: only `%` and ≥999px count as pill;
+  // em/rem/vh/vw are OFF-scale (were previously silently exempted — a silent
+  // exemption violates R8/D329 which require an EXEMPTIONS entry with verify()).
+  // src has 0 em/rem radius literals today, so this tightens now at zero cost.
+  const rxInline = /\bborder(?:Top(?:Left|Right)?|Bottom(?:Left|Right)?)?Radius\s*:\s*['"`]?(-?\d+(?:\.\d+)?)(px|%|em|rem|vh|vw)?['"`]?/g;
   while ((m = rxInline.exec(text)) !== null) {
     const raw = m[1];
     const unit = m[2] || 'px'; // React inline numeric → px
-    if (unit !== 'px') continue; // %, em, rem, vh, vw = pill-like/container-relative, ON
+    if (unit === '%') continue; // percentage = pill/circle intent, ON
+    if (unit !== 'px') { // em/rem/vh/vw are raw values ⇒ OFF-scale
+      out.push({ index: m.index, match: m[0], value: raw + unit });
+      continue;
+    }
     const v = raw === '0' ? 0 : Number(raw);
     if (!Number.isFinite(v) || !isPillLike(Math.abs(v), s)) {
       out.push({ index: m.index, match: m[0], value: raw + (m[2] || '') });
     }
   }
   // CSS declaration: border-radius | border-top-left-radius etc.
-  const rxCss = /\bborder(?:-(?:top|bottom)(?:-(?:left|right))?)?-radius\s*:\s*(0|-?\d+(?:\.\d+)?)(px|%|em|rem|vh|vw)?/gi;
+  const rxCss = /\bborder(?:-(?:top|bottom)(?:-(?:left|right))?)?-radius\s*:\s*(-?\d+(?:\.\d+)?)(px|%|em|rem|vh|vw)?/gi;
   while ((m = rxCss.exec(text)) !== null) {
     const raw = m[1];
     const unit = m[2] || 'px';
-    if (unit !== 'px') continue;
+    if (unit === '%') continue;
+    if (unit !== 'px') {
+      out.push({ index: m.index, match: m[0], value: raw + unit });
+      continue;
+    }
     const v = raw === '0' ? 0 : Number(raw);
     if (!Number.isFinite(v) || !isPillLike(Math.abs(v), s)) {
       out.push({ index: m.index, match: m[0], value: raw + (m[2] || '') });

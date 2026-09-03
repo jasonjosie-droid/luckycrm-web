@@ -78,24 +78,89 @@ function loadSpacingScale() {
   } catch { return FALLBACK_SCALE_PX; }
 }
 
+// Reads the bridged spacing KEYS from tailwind.config.ts extend.spacing.
+// Any Tailwind named class `p-<key>` / `m-<key>` / `gap-<key>` / etc. where
+// <key> is bridged (sp-0..sp-10, sp-2b, ctl-xs..lg, sel-sm..md, size-unit)
+// points at var(--sp-*|--ctl-*|--sel-*) and is ON-scale by construction
+// (MASTER phán ca 10 · báo cáo #5 FIX-1 · same class as #3 G-16/G-16c hole).
+const FALLBACK_TW_SPACING_KEYS = new Set([
+  'sp-0','sp-1','sp-2','sp-2b','sp-3','sp-4','sp-5','sp-6','sp-7','sp-8','sp-9','sp-10',
+  'ctl-xs','ctl-sm','ctl-md','ctl-lg','sel-sm','sel-md','size-unit',
+]);
+function loadTailwindSpacingBridge() {
+  const cfgPath = join(ROOT, 'tailwind.config.ts');
+  try {
+    const raw = readFileSync(cfgPath, 'utf8');
+    const start = raw.search(/\bspacing\s*:\s*\{/);
+    if (start < 0) return FALLBACK_TW_SPACING_KEYS;
+    const bodyStart = raw.indexOf('{', start) + 1;
+    let depth = 1, i = bodyStart;
+    while (i < raw.length && depth > 0) {
+      const ch = raw[i];
+      if (ch === '{') depth++;
+      else if (ch === '}') depth--;
+      i++;
+    }
+    const body = raw.slice(bodyStart, i - 1);
+    const keys = new Set();
+    const rxKey = /['"]([^'"]+)['"]\s*:/g;
+    let m;
+    while ((m = rxKey.exec(body)) !== null) keys.add(m[1]);
+    return keys.size > 0 ? keys : FALLBACK_TW_SPACING_KEYS;
+  } catch { return FALLBACK_TW_SPACING_KEYS; }
+}
+
+// Tailwind default spacing key → px value. The convention is `n × 4`, with
+// the `px` special case = 1, `0.5` = 2, `1.5` = 6, etc. Half-steps continue
+// through 3.5 (14px). Standard integer steps go up to 96 (384px).
+// Any key here NOT in the bridge is compared against the token scale.
+function tailwindDefaultSpacingPx(key) {
+  if (key === '0') return 0;
+  if (key === 'px') return 1;
+  const n = Number(key);
+  if (!Number.isFinite(n)) return null;
+  return n * 4;
+}
+
 // Pure fn: return Array<{ index, match, value }> for every off-scale spacing
 // literal in `text`. Matches four shapes: Tailwind arbitrary p/m/gap/space
-// utilities, inline React style (camelCase padding/margin/gap variants),
-// CSS declarations (kebab padding/margin/gap variants). `padding: 0` and
-// `margin: 0` are allowed (0 is in the scale).
-export function extractSpacingOffScale(text, scale) {
+// utilities, Tailwind NAMED classes (FIX-1 · MASTER phán ca 10 · báo cáo #5),
+// inline React style (camelCase padding/margin/gap variants), CSS declarations
+// (kebab padding/margin/gap variants). `padding: 0` and `margin: 0` are
+// allowed (0 is in the scale). `bridgeKeys` defaults to the current spacing
+// bridge KEYS read from tailwind.config.ts.
+export function extractSpacingOffScale(text, scale, bridgeKeys) {
   const s = scale || loadSpacingScale();
+  const bk = bridgeKeys || loadTailwindSpacingBridge();
   const out = [];
   // Tailwind arbitrary: (p|m|gap|space) + optional axis + -[Npx]
   //   padding : p, px, py, pt, pr, pb, pl
   //   margin  : m, mx, my, mt, mr, mb, ml
   //   gap     : gap, gap-x, gap-y
   //   space   : space-x, space-y
-  const rxTwArb = /(?:^|[^\w-])(p[trblxy]?|m[trblxy]?|gap(?:-[xy])?|space-[xy])-\[(-?\d+(?:\.\d+)?)px\]/g;
+  const rxTwArb = /(?:^|[^\w-])-?(p[trblxy]?|m[trblxy]?|gap(?:-[xy])?|space-[xy])-\[(-?\d+(?:\.\d+)?)px\]/g;
   let m;
   while ((m = rxTwArb.exec(text)) !== null) {
     const v = Number(m[2]);
     if (!s.has(Math.abs(v))) out.push({ index: m.index, match: m[0], value: m[2] });
+  }
+  // Tailwind NAMED spacing: (prefix)-(name)  where name is either a bridged
+  // key (ON-scale) or a Tailwind default numeric (converted via n×4 rule).
+  // Leading `-` allowed (negative margins e.g. -mt-4). Names with dashes
+  // (sp-2b, ctl-md, size-unit) require the extended pattern.
+  //   Match tail must be a NON-word-non-hyphen boundary (or EOL) so
+  //   `p-4-red` doesn't match `p-4`.
+  const rxTwNamed = /(?:^|[^\w-])-?(p[trblxy]?|m[trblxy]?|gap(?:-[xy])?|space-[xy])-([a-z0-9]+(?:\.[0-9]+)?(?:-[a-z0-9]+(?:\.[0-9]+)?)*)(?![\w.-])/g;
+  while ((m = rxTwNamed.exec(text)) !== null) {
+    const rawKey = m[2];
+    // Skip if the arbitrary form (matched above): would have `[` after prefix
+    if (text[m.index + m[0].length] === '[') continue;
+    if (bk.has(rawKey)) continue;                                // bridged ⇒ ON
+    const px = tailwindDefaultSpacingPx(rawKey);
+    if (px == null) continue;                                    // not a numeric name (skip: e.g. 'auto' handled below)
+    if (!s.has(Math.abs(px))) {
+      out.push({ index: m.index, match: m[0], value: `${px}` });
+    }
   }
   // Inline React style: {padding|margin|gap}[Axis]?: N | 'Npx' | 0
   //   Handles paddingTop, marginLeft, rowGap, columnGap, gap, etc.
@@ -133,6 +198,7 @@ const invokedAsMain = typeof process.argv[1] === 'string'
 
 if (invokedAsMain) {
   const scale = loadSpacingScale();
+  const bridgeKeys = loadTailwindSpacingBridge();
   const files = [];
   const EXTS = new Set(['.tsx', '.ts', '.css']);
   (function walk(dir) {
@@ -152,7 +218,7 @@ if (invokedAsMain) {
     const lines = scanned.split('\n');
     const rel = relative(ROOT, f).replace(/\\/g, '/');
     for (let i = 0; i < lines.length; i++) {
-      const violations = extractSpacingOffScale(lines[i], scale);
+      const violations = extractSpacingOffScale(lines[i], scale, bridgeKeys);
       if (violations.length > 0) hits.add(`${rel}:${i + 1}`);
     }
   }
