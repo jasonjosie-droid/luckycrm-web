@@ -81,10 +81,10 @@ function LoginPageInner() {
         </div>
         {step === 'password' && (
           <form onSubmit={submit}>
-            <label className="text-xs muted">Email</label>
-            <input className="lp-input mb-3" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
-            <label className="text-xs muted">Password</label>
-            <input className="lp-input mb-4" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <label className="text-xs muted" htmlFor="login-email">Email</label>
+            <input id="login-email" className="lp-input mb-3" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
+            <label className="text-xs muted" htmlFor="login-password">Password</label>
+            <input id="login-password" className="lp-input mb-4" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
             {err && <div className="text-xs mb-3" style={{ color: 'var(--data-neg)' }}>{err}</div>}
             <button className="lp-btn lp-btn-primary w-full mb-3" type="submit" disabled={busy}>{busy ? '…' : 'Đăng nhập'}</button>
             <div className="text-xs muted text-center">
@@ -101,6 +101,7 @@ function LoginPageInner() {
                 : 'Mở authenticator app và nhập code 6 chữ số.'}
             </div>
             <input
+              aria-label={useBackup ? 'Backup code' : 'Mã xác thực 2 lớp'}
               className="lp-input mb-3 font-mono"
               style={{ fontSize: useBackup ? 15 : 20, letterSpacing: useBackup ? 2 : 6, textAlign: 'center' }}
               placeholder={useBackup ? 'XXXX-XXXX' : '000000'}
