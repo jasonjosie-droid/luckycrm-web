@@ -81,7 +81,7 @@ export default function FounderPowersClient() {
                   Workspace
                 </th>
                 {grouped.map(([group, list]) => (
-                  <th key={group} colSpan={list.length} className="p-2 text-xs font-strong text-center" style={{ borderBottom: '1px solid var(--border-decorative)', background: 'var(--surface-sunken)' }}>
+                  <th key={group} colSpan={list.length} className="p-2 text-xs font-strong text-center" style={{ borderBottom: '1px solid var(--border-decorative)', background: 'var(--surface-raised)' }}>
                     {group}
                   </th>
                 ))}

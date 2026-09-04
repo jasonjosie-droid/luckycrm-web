@@ -316,7 +316,7 @@ function CardTab({
                 onClick={() => { setSelectedNodeId(it.nodeId); setEditorMode('view'); }}
                 className="w-full text-left px-2 py-1 rounded hover:bg-black/5"
                 style={{
-                  background: it.nodeId === selectedNodeId ? 'var(--surface-sunken)' : 'transparent',
+                  background: it.nodeId === selectedNodeId ? 'var(--surface-raised)' : 'transparent',
                 }}
               >
                 <span className="font-mono text-xs">{it.nodeId}</span>
@@ -338,7 +338,7 @@ function CardTab({
             <div className="flex items-baseline gap-2">
               <code className="font-semibold">{selectedNodeId}</code>
               {selectedCard?.sealed && (
-                <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: 'var(--surface-sunken)', color: 'var(--fg-muted)' }}>
+                <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: 'var(--surface-raised)', color: 'var(--fg-muted)' }}>
                   sealed
                 </span>
               )}
@@ -423,7 +423,7 @@ function BodyView({ draft, card }: { draft: DraftPreview | null; card: PandoraCa
     return (
       <pre
         className="text-xs p-3 rounded overflow-auto whitespace-pre-wrap"
-        style={{ background: 'var(--surface-sunken)', maxHeight: '50vh' }}
+        style={{ background: 'var(--surface-raised)', maxHeight: '50vh' }}
       >
         {draft.body || '(nháp trống)'}
       </pre>
@@ -431,7 +431,7 @@ function BodyView({ draft, card }: { draft: DraftPreview | null; card: PandoraCa
   }
   if (card?.sealed) {
     return (
-      <div className="p-3 rounded muted text-sm" style={{ background: 'var(--surface-sunken)' }}>
+      <div className="p-3 rounded muted text-sm" style={{ background: 'var(--surface-raised)' }}>
         Card này là <strong>sealed</strong>. Body nằm ở <code>PandoraSealed</code>, chỉ đọc qua API /api/pandora/sealed sau step-up TOTP.
       </div>
     );
@@ -441,14 +441,14 @@ function BodyView({ draft, card }: { draft: DraftPreview | null; card: PandoraCa
     return (
       <pre
         className="text-xs p-3 rounded overflow-auto whitespace-pre-wrap"
-        style={{ background: 'var(--surface-sunken)', maxHeight: '50vh' }}
+        style={{ background: 'var(--surface-raised)', maxHeight: '50vh' }}
       >
         {card.body}
       </pre>
     );
   }
   return (
-    <div className="p-3 rounded muted text-sm" style={{ background: 'var(--surface-sunken)' }}>
+    <div className="p-3 rounded muted text-sm" style={{ background: 'var(--surface-raised)' }}>
       Không có nội dung.
     </div>
   );
@@ -576,7 +576,7 @@ function FilterChip({ active, onClick, label, count }: { active: boolean; onClic
       className="text-xs px-2 py-1 rounded border transition-colors"
       style={{
         borderColor: active ? 'var(--badge-bad-bg)' : 'var(--border-subtle)',
-        background: active ? 'var(--surface-sunken)' : 'transparent',
+        background: active ? 'var(--surface-raised)' : 'transparent',
       }}
     >
       {label} <span className="muted">({count})</span>
