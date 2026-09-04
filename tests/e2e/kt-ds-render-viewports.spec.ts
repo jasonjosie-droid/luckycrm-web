@@ -106,6 +106,13 @@ for (const v of VIEWPORTS) {
       }
       // Some routes stream via SSE and never idle. 3s ceiling is enough for layout.
       await page.waitForLoadState('networkidle', { timeout: 3_000 }).catch(() => { /* pages with SSE never idle */ });
+      // D351 · Edit 1 · Await document.fonts.ready + one paint tick before any
+      // measurement: `networkidle` alone doesn't wait for CSS-chunk load or the
+      // font-swap paint, so the G-R5 ancestor-bg walker used to climb while
+      // `.lp-btn` CSS hadn't cascaded yet — non-deterministic bg across renders.
+      // SOURCE-CASE: K-CI-E2E-PATHS-GATE ca 15 · push CI 33895287695 retries 1→5→5.
+      await page.evaluate(() => document.fonts.ready).catch(() => { /* fonts.ready may reject on rare pages */ });
+      await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 
       // ── G-R1 · touch target ≥ 44×44 at ≤480px ───────────────────────────
       if (v.width <= 480) {
@@ -199,12 +206,19 @@ for (const v of VIEWPORTS) {
       }
 
       // ── G-R5 · text contrast on real background after cascade ──────────
-      // Walk the first ~80 text-bearing elements, resolve rgb→hex, walk up to first
-      // non-transparent background, then feed to contrastRatio() from oklch.mjs.
-      const contrastSamples = await page.evaluate(() => {
+      // D351 · Edit 2 · Full walk + sort + slice(300) instead of the old
+      // `if (out.length >= 80) return` early-return. The old cap fired at
+      // different DFS depths across identical renders when hydration timing
+      // perturbed which text nodes were "text-bearing" first — 2 of 6 viewports
+      // for /security span.text-xs were baselined and the other 4 flapped between
+      // discovered and missed. Sort-then-slice makes the kept 300 leaves
+      // viewport-invariant.
+      // D351 · Edit 3 · One extra rAF pair inside the evaluate right before the
+      // walk — belt+braces with Edit 1's outer rAF against any final settling.
+      const contrastSamples = await page.evaluate(async () => {
+        await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
         const out: Array<{ sel: string; fg: string; bg: string }> = [];
         const walk = (node: Element) => {
-          if (out.length >= 80) return;
           const hasText = Array.from(node.childNodes).some(
             (c) => c.nodeType === 3 && (c.textContent || '').trim().length > 0,
           );
@@ -228,7 +242,14 @@ for (const v of VIEWPORTS) {
           for (const c of Array.from(node.children)) walk(c);
         };
         walk(document.body);
-        return out;
+        // Deterministic cap: sort by (sel, fg, bg) then slice — same DOM ⇒ same
+        // 300 leaves selected regardless of walk timing.
+        out.sort((a, b) => {
+          if (a.sel !== b.sel) return a.sel.localeCompare(b.sel);
+          if (a.fg !== b.fg) return a.fg.localeCompare(b.fg);
+          return a.bg.localeCompare(b.bg);
+        });
+        return out.slice(0, 300);
       });
       const rgbToHex = (rgb: string): string | null => {
         const m = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)/);
