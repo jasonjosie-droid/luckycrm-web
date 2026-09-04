@@ -124,11 +124,45 @@ export function scanForOpaqueInk(cssText) {
 }
 
 // Top-level EXEMPTIONS + runner (R8/D329 pairing).
-export const EXEMPTIONS = [];
+// K-TEXT-ALPHA-SWEEP Wave 1 · D352 (MULTI:2 · exemption mechanism 1 of 2) · two
+// exemptions for D335 `-on` companion tokens. Mechanism 2 lives in
+// tests/kt-ui-law.test.mjs (G-15 allowlist) + tests/theme-guard.test.mjs (§1d
+// allowlist). Both mechanisms honor D329 discipline (runnable verify()).
+// D338 GUARD (verbatim): "dùng alpha cho chữ TRÊN NỀN ĐẶC tối (nơi alpha đen biến
+// mất) ⇒ FIX, chỗ đó vẫn cần token `-on` tường minh (D335). Hai cơ chế bổ sung
+// nhau, không thay nhau." — the two --text-on-* tokens below are the D335
+// companion mechanism, LEGITIMATE opaque per D338 boundary, not FIX-E patches.
+//
+// Each verify() reads globals.css and asserts the -on declaration still exists
+// in its D335 companion shape. If future refactor deletes the declaration or
+// changes its RHS away from the -on companion contract, verify returns false
+// ⇒ assertExemptions throws ⇒ guard RED (per D329 anti-drift principle: an
+// exemption whose condition has been COLLECTED must FAIL, not silently pass).
+const GLOBALS_CSS = join(SRC, 'app', 'globals.css');
+function readGlobals() { return readFileSync(GLOBALS_CSS, 'utf8'); }
+export const EXEMPTIONS = [
+  {
+    id: 'text-on-solid',
+    condition: 'D335 companion opaque token — white text on solid/dark backgrounds (--action-primary-bg accent-700, chip focal, badge solids). Alpha-black disappears on dark solids per D338 ranh giới clause; -on tường minh is the D335 mechanism this token exists to serve.',
+    verify: () => /--text-on-solid\s*:\s*var\(\s*--n-0\s*\)\s*;/.test(readGlobals()),
+  },
+  {
+    id: 'text-on-console',
+    condition: 'D335 companion opaque token — monochrome console text on --surface-console (dark terminal aesthetic, BulkGenerator log viewer). Alpha-black would fade on the console background per D338 boundary; the console pair (--surface-console + --text-on-console) is the D335 tường-minh companion for this dark surface.',
+    verify: () => /--text-on-console\s*:\s*var\(\s*--console-fg\s*\)\s*;/.test(readGlobals()),
+  },
+];
 try { assertExemptions(EXEMPTIONS, { label: TAG }); } catch (err) {
   console.error(`${TAG} FAIL · EXEMPTIONS: ${err.message}`);
   process.exit(1);
 }
+// Name-based filter: hits whose token name matches an EXEMPTIONS.id (with `--`
+// prefix) are dropped from the scan set. This is what carries the exemption
+// through the ratchet — assertExemptions above proves the -on companion state
+// still holds (D329), and this Set removes those tokens from the guarded set so
+// the baseline can reach 0. Removing an entry from EXEMPTIONS shrinks this Set
+// automatically ⇒ the token re-enters scan ⇒ baseline miss ⇒ RED.
+export const EXEMPT_NAMES = new Set(EXEMPTIONS.map((e) => `--${e.id}`));
 
 const invokedAsMain = typeof process.argv[1] === 'string'
   && import.meta.url === pathToFileURL(process.argv[1]).href;
@@ -144,8 +178,10 @@ if (invokedAsMain) {
     const violations = scanForOpaqueInk(scanned);
     if (violations.length === 0) continue;
     const rel = relative(ROOT, f).replace(/\\/g, '/');
-    violationsByFile.set(rel, violations);
-    for (const v of violations) hits.add(`${rel}:${v.line}`);
+    const kept = violations.filter((v) => !EXEMPT_NAMES.has(v.name));
+    if (kept.length === 0) continue;
+    violationsByFile.set(rel, kept);
+    for (const v of kept) hits.add(`${rel}:${v.line}`);
   }
 
   if (process.env.UPDATE_KT_DS_BASELINES === '1') {

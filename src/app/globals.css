@@ -510,12 +510,12 @@
   --surface-page:      var(--n-25);
   --surface-panel:     var(--n-0);
   --surface-raised:    var(--n-50);
-  --text-primary:            var(--n-900);   /* CR --text-primary ↔ --surface-panel = 17.93:1 */
-  --text-secondary:          var(--n-600);   /* CR --text-secondary ↔ --surface-panel = 7.81:1 */
-  --text-secondary-on-tint:  var(--n-700);   /* Sub-line role · dùng trên --cat-*-fill khi --text-secondary
-                                                fails S-19 (--text-secondary trên rose fill dưới ngưỡng VI 5.5);
-                                                --n-700 clears every --cat-*-fill với margin · CR pairs measured
-                                                in SHIP_K-AXIS-DIAGRAM-FIX-2 §CONTRAST-TABLE */
+  --text-primary:            var(--ink-1);   /* CR --text-primary ↔ --surface-panel = 16.48:1 · Wave 1 · D347→LANDED · alpha 0.88 black composited over #fff = #1f1f1f (was var(--n-900) = #171717 · 17.93:1) */
+  --text-secondary:          var(--ink-2);   /* CR --text-secondary ↔ --surface-panel = 7.00:1 · Wave 1 · D347→LANDED · alpha 0.65 black composited over #fff = #595959 (was var(--n-600) = #525252 · 7.81:1); on --cat-*-subtle dư sàn S-19 5.5 per globals.css:385 */
+  --text-secondary-on-tint:  var(--ink-2);   /* 🟥 TOMBSTONE post-D338 · Wave 1 · aliased to --ink-2 (identical to
+                                                --text-secondary post-rewire). FIX-E CHẾT per D338 (see :386-387).
+                                                Kept as alias because tailwind.config.ts:65 still maps
+                                                `secondary-on-tint` utility here. Wave 2 removes both atomically. */
   --text-on-solid:           var(--n-0);
 
   /* hành động */
@@ -577,7 +577,7 @@
      Sequential/diverging component tự chọn scale (data-seq-* / data-div-*) —
      không cần vai trò riêng vì thang là chuỗi có thứ tự. */
   --chart-axis:      var(--n-500);          /* CR --chart-axis ↔ --surface-panel = 4.74:1 · non-text ≥3.0 ✓ */
-  --chart-label:     var(--text-secondary); /* CR --chart-label ↔ --surface-panel = 7.81:1 */
+  --chart-label:     var(--text-secondary); /* CR --chart-label ↔ --surface-panel = 7.00:1 · updated Wave 1 (transitively via --text-secondary → --ink-2 alpha; was 7.81 pre-rewire) */
   --chart-series-1:  var(--data-cat-1);
   --chart-series-2:  var(--data-cat-2);
   --chart-series-4:  var(--data-cat-4);

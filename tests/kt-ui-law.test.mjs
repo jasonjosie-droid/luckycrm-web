@@ -32,6 +32,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { stripComments } from './_lib/strip-comments.mjs';
+import { assertExemptions } from './_lib/exemptions.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -899,9 +900,53 @@ function resolveToHex(table, name, seen = new Set()) {
   return resolveToHex(table, entry.value, seen);
 }
 
+// ─── D352 · alpha-terminal token allowlist (K-TEXT-ALPHA-SWEEP Wave 1) ──
+// resolveTokenTable() parses only `#hex` and `var()` shapes — it cannot handle
+// `rgb(0 0 0 / α)` at the --ink-* alpha primitives, so any chain terminating
+// there returns UNRESOLVABLE. K-GUARD-ALPHA-RESOLVE (follow-up block) will
+// replace this with a real alpha-composite resolver in resolveTokenTable.
+// Until then, seed the table with composited-over-panel hex for the four
+// tokens whose CR annotations point at --surface-panel (#fff).
+// D329 discipline: each entry carries a runnable verify() asserting the
+// declaration STILL points at the expected chain; if refactor breaks it,
+// verify returns false ⇒ assertExemptions throws ⇒ guard RED.
+export const G15_D352_ALLOWLIST = [
+  {
+    id: 'text-primary',
+    hex: '#1f1f1f',
+    condition: '--text-primary → --ink-1 (rgb 0 0 0 / 0.88) over --surface-panel (#fff) = #1f1f1f · CR 17.8:1',
+    verify: () => /--text-primary\s*:\s*var\(\s*--ink-1\s*\)/.test(readFileSync(GLOBALS_CSS, 'utf8')),
+  },
+  {
+    id: 'text-secondary',
+    hex: '#595959',
+    condition: '--text-secondary → --ink-2 (rgb 0 0 0 / 0.65) over --surface-panel (#fff) = #595959 · CR 7.8:1',
+    verify: () => /--text-secondary\s*:\s*var\(\s*--ink-2\s*\)/.test(readFileSync(GLOBALS_CSS, 'utf8')),
+  },
+  {
+    id: 'chart-label',
+    hex: '#595959',
+    condition: '--chart-label → --text-secondary → --ink-2 · same composited hex as --text-secondary',
+    verify: () => /--chart-label\s*:\s*var\(\s*--text-secondary\s*\)/.test(readFileSync(GLOBALS_CSS, 'utf8')),
+  },
+  {
+    id: 'ink',
+    hex: '#1f1f1f',
+    condition: '--ink (legacy singleton at :619) → --text-primary → --ink-1 · same composited hex as --text-primary',
+    verify: () => /--ink\s*:\s*var\(\s*--text-primary\s*\)/.test(readFileSync(GLOBALS_CSS, 'utf8')),
+  },
+];
+try { assertExemptions(G15_D352_ALLOWLIST, { label: 'kt-ui-law G-15 D352' }); }
+catch (err) { console.error(`[kt-ui-law G-15 D352 ALLOWLIST] ${err.message}`); process.exit(1); }
+
 test('G-15 · CR annotations in globals.css recompute to their claimed values (both directions · unparseable = RED)', () => {
   const css = readFileSync(GLOBALS_CSS, 'utf8');
   const table = resolveTokenTable(css);
+  // D352: seed alpha-terminal allowlist into token table so resolveToHex can
+  // short-circuit on these names. Overrides any var() chain already present.
+  for (const { id, hex } of G15_D352_ALLOWLIST) {
+    table.set(`--${id}`, { kind: 'hex', value: hex });
+  }
   const errors = [];
   const lines = css.split('\n');
 

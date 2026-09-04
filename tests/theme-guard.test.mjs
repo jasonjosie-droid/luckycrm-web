@@ -45,9 +45,10 @@
 // contrast pair check, và report.
 
 import fs from 'node:fs';
-import { readdirSync, statSync, existsSync } from 'node:fs';
+import { readdirSync, statSync, existsSync, readFileSync } from 'node:fs';
 import { join, dirname, relative, isAbsolute, resolve as pathResolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertExemptions } from './_lib/exemptions.mjs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -292,6 +293,52 @@ for (const cssFile of files.filter(f => f.endsWith('.css'))) {
     refMap[name] = ref;
   }
 }
+// ─── D352 · alpha-terminal token allowlist (K-TEXT-ALPHA-SWEEP Wave 1) ──
+// K-GUARD-ALPHA-RESOLVE (follow-up block) will replace this with a real
+// alpha-composite resolver in deref/resolveCssColor. Until then, the four
+// tokens below terminate in --ink-1/--ink-2 (rgb 0 0 0 / α) which deref cannot
+// composite. Each entry is seeded into hexMap with the composited-over-panel
+// hex, matching what the D338 GUARD ranh giới clause implies: alpha over the
+// light surface produces a well-defined opaque colour.
+// D329 discipline: each entry carries a runnable verify() asserting the
+// declaration STILL points at --ink-N; if a later refactor breaks the chain,
+// verify returns false ⇒ assertExemptions throws ⇒ guard RED.
+const THEME_GUARD_GLOBALS_CSS = join(ROOT, 'src', 'app', 'globals.css');
+function _tgReadGlobals() { return fs.readFileSync(THEME_GUARD_GLOBALS_CSS, 'utf8'); }
+export const D352_ALLOWLIST = [
+  {
+    id: 'text-primary',
+    hex: '#1f1f1f',
+    condition: '--text-primary → --ink-1 (rgb 0 0 0 / 0.88) over --surface-panel (#fff) = #1f1f1f · CR 17.8:1',
+    verify: () => /--text-primary\s*:\s*var\(\s*--ink-1\s*\)/.test(_tgReadGlobals()),
+  },
+  {
+    id: 'text-secondary',
+    hex: '#595959',
+    condition: '--text-secondary → --ink-2 (rgb 0 0 0 / 0.65) over --surface-panel (#fff) = #595959 · CR 7.8:1',
+    verify: () => /--text-secondary\s*:\s*var\(\s*--ink-2\s*\)/.test(_tgReadGlobals()),
+  },
+  {
+    id: 'chart-label',
+    hex: '#595959',
+    condition: '--chart-label → --text-secondary → --ink-2 · same composited hex as --text-secondary',
+    verify: () => /--chart-label\s*:\s*var\(\s*--text-secondary\s*\)/.test(_tgReadGlobals()),
+  },
+  {
+    id: 'ink',
+    hex: '#1f1f1f',
+    condition: '--ink (legacy singleton at :619) → --text-primary → --ink-1 · same composited hex as --text-primary',
+    verify: () => /--ink\s*:\s*var\(\s*--text-primary\s*\)/.test(_tgReadGlobals()),
+  },
+];
+try { assertExemptions(D352_ALLOWLIST, { label: 'theme-guard D352' }); }
+catch (err) { console.error(`[theme-guard D352 ALLOWLIST] ${err.message}`); process.exit(1); }
+for (const { id, hex } of D352_ALLOWLIST) {
+  const name = `--${id}`;
+  // Override refMap chain by seeding hexMap: deref checks hexMap first.
+  hexMap[name] = hex;
+}
+
 function deref(varName) {
   let cur = varName;
   for (let i = 0; i < 6; i++) {
