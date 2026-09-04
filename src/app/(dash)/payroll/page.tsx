@@ -32,7 +32,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Payroll</h1>
+      <h1 className="text-2xl font-strong mb-1">Payroll</h1>
       <p className="muted text-sm mb-4">Tính lương theo tháng.</p>
       <PayrollClient initial={serialize(payrolls)} period={period} isManager={isLeader} isAdmin={isFounder} />
     </div>

@@ -95,7 +95,7 @@ export default function EditableCell({
             width: '100%',
             padding: '2px 6px',
             border: '1px solid var(--action)',
-            borderRadius: 3,
+            borderRadius: 'var(--radius-selector)',
             fontSize: 12,
             background: 'var(--surface-panel)',
             color: 'var(--text-primary)',

@@ -103,7 +103,7 @@ export default function NotificationsClient({ initial, email, emailNotifications
               <div style={{ lineHeight: 1, display: 'inline-flex' }}>{KIND_ICONS[n.kind] ? <Icon name={KIND_ICONS[n.kind]} size={22} /> : <span>•</span>}</div>
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: c.bg, color: c.fg }}>{n.severity}</span>
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-strong" style={{ background: c.bg, color: c.fg }}>{n.severity}</span>
                   <span className="font-mono text-xs muted">{n.kind}</span>
                   {n.emailSent && <span className="text-xs muted inline-flex"><Icon name="mail" size={11} /></span>}
                   <span className="text-xs muted ml-auto">{relTime(n.createdAt)}</span>

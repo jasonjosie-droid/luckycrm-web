@@ -385,7 +385,7 @@ export default function FundWorkspace({
               <div className="th-stat-label">
                 {def.label}
                 {def.period === 'in-period' && (
-                  <span style={{ fontSize: 10, padding: '0 4px', borderRadius: 3, background: 'var(--surface-raised)', marginLeft: 4 }}>trong kỳ</span>
+                  <span style={{ fontSize: 10, padding: '0 4px', borderRadius: 'var(--radius-selector)', background: 'var(--surface-raised)', marginLeft: 4 }}>trong kỳ</span>
                 )}
               </div>
               <div className="th-stat-val">
@@ -411,7 +411,7 @@ export default function FundWorkspace({
       {/* K5b · V5 · D125f · D126c · BỘ CHỌN KỲ đặt NGAY TRONG VÙNG NÓ ĐIỀU KHIỂN
           (giữa vùng luỹ kế Tầng 1 và vùng "chảy" Tầng 2/3/4). Vị trí tự nói phạm
           vi — không tag từng số. DÙNG LẠI DateRangePicker của /expenses (RULE-3). */}
-      <section className="rounded-xl border border-decorative bg-surface-panel p-3">
+      <section className="rounded-box border border-decorative bg-surface-panel p-3">
         <div className="text-xs text-secondary mb-2" style={{ fontStyle: 'italic' }}>
           <b>Kỳ đang xem:</b> {period.from} → {period.to} · áp cho Tầng 2 (dòng chảy),
           Tầng 3 (đợt nạp), Tầng 4 (tháng), <b>và</b> ô "Lãi/Lỗ kỳ" ở Tầng 0. Số

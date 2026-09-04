@@ -107,7 +107,7 @@ export default async function CommissionPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Commission</h1>
+      <h1 className="text-2xl font-strong mb-1">Commission</h1>
       <p className="muted text-sm mb-6">
         Import commission từ affiliate network qua XLSX. Auto-detect duplicate. Group theo offer.
       </p>

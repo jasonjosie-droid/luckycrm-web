@@ -33,7 +33,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
   });
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Audit Log</h1>
+      <h1 className="text-2xl font-strong mb-1">Audit Log</h1>
       <p className="muted text-sm mb-6">200 dòng gần nhất.</p>
 
       <form method="GET" className="flex gap-2 mb-4">
@@ -117,7 +117,7 @@ async function MastermindSection({ sp }: { sp: FilterParams }) {
   });
   return (
     <div className="mt-8">
-      <h2 className="text-xl font-bold mb-1">System Audit Log</h2>
+      <h2 className="text-xl font-strong mb-1">System Audit Log</h2>
       <p className="muted text-sm mb-4">Mastermind-only.</p>
       <LogTable rows={systemLogs} />
     </div>

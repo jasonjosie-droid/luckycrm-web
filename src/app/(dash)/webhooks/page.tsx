@@ -20,7 +20,7 @@ export default async function WebhooksPage() {
   ]);
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Webhooks</h1>
+      <h1 className="text-2xl font-strong mb-1">Webhooks</h1>
       <p className="muted text-sm mb-6 max-w-[65ch]">Gửi HTTP hook tới hệ thống ngoài khi có sự kiện trong Lucky CRM.</p>
       <WebhooksClient initial={webhooks} recentDeliveries={recentDeliveries} />
     </div>

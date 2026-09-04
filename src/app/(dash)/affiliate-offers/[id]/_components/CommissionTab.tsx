@@ -62,7 +62,7 @@ export async function CommissionTab({ offerId, offerName, canManualEntry }: Comm
   return (
     <div className="space-y-4">
       {/* Panel doanh thu · 2 cột đã nhận / gồm dự kiến */}
-      <section className="rounded-xl border border-decorative bg-surface-panel">
+      <section className="rounded-box border border-decorative bg-surface-panel">
         <header className="px-4 py-3 border-b border-decorative">
           <h2 className="text-sm font-semibold text-primary">Doanh thu commission</h2>
           <div className="text-xs text-secondary mt-0.5">
@@ -130,7 +130,7 @@ export async function CommissionTab({ offerId, offerName, canManualEntry }: Comm
 
       {/* Nút "+ Entry" mở form TẠI CHỖ — 1 component (CommissionEntryForm) */}
       {canManualEntry ? (
-        <section className="rounded-xl border border-decorative bg-surface-panel p-4 space-y-3">
+        <section className="rounded-box border border-decorative bg-surface-panel p-4 space-y-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <h2 className="text-sm font-semibold text-primary">＋ Entry mới</h2>
             <div className="text-xs text-secondary">
@@ -143,7 +143,7 @@ export async function CommissionTab({ offerId, offerName, canManualEntry }: Comm
           <CommissionEntryForm pinnedOffer={{ offerId, offerName }} />
         </section>
       ) : (
-        <div className="rounded-xl border border-decorative bg-surface-panel p-4 text-secondary text-sm italic">
+        <div className="rounded-box border border-decorative bg-surface-panel p-4 text-secondary text-sm italic">
           Nhập tay 1 dòng commission dành cho LEADER+ (theo MED-1 · 2026-08-05).
         </div>
       )}

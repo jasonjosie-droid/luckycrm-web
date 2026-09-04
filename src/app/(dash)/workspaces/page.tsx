@@ -41,7 +41,7 @@ export default async function WorkspacesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Workspaces</h1>
+      <h1 className="text-2xl font-strong mb-1">Workspaces</h1>
       <p className="muted text-sm mb-4 max-w-prose">
         Mỗi workspace giữ dữ liệu độc lập. Bạn có thể tham gia nhiều workspace với vai trò khác nhau.
       </p>

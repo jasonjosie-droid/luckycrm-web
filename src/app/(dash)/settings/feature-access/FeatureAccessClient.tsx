@@ -50,7 +50,7 @@ export default function FeatureAccessClient() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Feature access</h1>
+      <h1 className="text-2xl font-strong mb-1">Feature access</h1>
       <p className="muted text-sm mb-6">
         Gated modules are hidden from every workspace by default. Grant a module to a workspace
         and it appears in that workspace&apos;s navigation.

@@ -12,7 +12,7 @@ export default async function NotificationsPage() {
   ]);
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Notifications</h1>
+      <h1 className="text-2xl font-strong mb-1">Notifications</h1>
       <p className="muted text-sm mb-6">Hộp thư trong app + cấu hình email.</p>
       <NotificationsClient initial={items} email={user?.email || ''} emailNotifications={user?.emailNotifications ?? true} />
     </div>

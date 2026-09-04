@@ -296,7 +296,7 @@ export default function ReconciliationWorkspace({
             </tr>
             <tr style={{
               background: hAlert === 'warn' ? 'var(--status-bad-bg)' : undefined,
-              borderTop: '2px solid var(--decorative)',
+              borderTop: '2px solid var(--border-decorative)',
             }}>
               <td><b>(h)</b></td>
               <td>
@@ -415,7 +415,7 @@ export default function ReconciliationWorkspace({
           Danh mục nơi giữ tiền + lịch sử chuyển tiền 2-chân (phí 2 dạng).
           Số dư suy ra (Σ vào − Σ ra), KHÔNG lưu.
         </div>
-        <div className="th-tabs" style={{ display: 'flex', gap: 8, marginBottom: 12, borderBottom: '1px solid var(--decorative)' }}>
+        <div className="th-tabs" style={{ display: 'flex', gap: 8, marginBottom: 12, borderBottom: '1px solid var(--border-decorative)' }}>
           <button
             type="button"
             className={`th-btn-mini ${k9bTab === 'accounts' ? 'th-btn-primary' : ''}`}

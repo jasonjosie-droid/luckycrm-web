@@ -45,7 +45,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Attendance</h1>
+      <h1 className="text-2xl font-strong mb-1">Attendance</h1>
       <p className="muted text-sm mb-4">Chấm công hằng ngày của toàn bộ nhân sự.</p>
       <AttendanceClient
         myToday={serialize(myToday)}

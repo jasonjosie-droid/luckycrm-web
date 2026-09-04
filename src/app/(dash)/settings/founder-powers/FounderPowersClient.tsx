@@ -64,7 +64,7 @@ export default function FounderPowersClient() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Founder powers</h1>
+      <h1 className="text-2xl font-strong mb-1">Founder powers</h1>
       <p className="muted text-sm mb-4">
         Default OFF. Grant per-workspace để Founder được thực hiện. System identity bypass toàn bộ.
         Danger power (viền đỏ) yêu cầu confirm.
@@ -81,7 +81,7 @@ export default function FounderPowersClient() {
                   Workspace
                 </th>
                 {grouped.map(([group, list]) => (
-                  <th key={group} colSpan={list.length} className="p-2 text-xs font-bold text-center" style={{ borderBottom: '1px solid var(--border-decorative)', background: 'var(--muted-bg, transparent)' }}>
+                  <th key={group} colSpan={list.length} className="p-2 text-xs font-strong text-center" style={{ borderBottom: '1px solid var(--border-decorative)', background: 'var(--surface-sunken)' }}>
                     {group}
                   </th>
                 ))}

@@ -14,7 +14,7 @@ export default async function ReportsPage() {
   ]);
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Scheduled reports</h1>
+      <h1 className="text-2xl font-strong mb-1">Scheduled reports</h1>
       <p className="muted text-sm mb-6">Tự gửi báo cáo tổng hợp hằng ngày, hằng tuần và hằng tháng qua Email, Telegram và thông báo trong ứng dụng.</p>
       <ReportsClient reports={reports} users={users} telegramConfigs={telegramConfigs} recentRuns={recentRuns} />
     </div>

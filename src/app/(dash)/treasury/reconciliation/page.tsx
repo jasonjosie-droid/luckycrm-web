@@ -86,8 +86,8 @@ export default async function ReconciliationPage(
       actualRole: wsRole ?? session.role ?? 'STAFF',
     }).catch(() => {});
     return (
-      <div className="max-w-2xl mx-auto py-16 px-4">
-        <div className="rounded-xl border border-status-bad-line bg-status-bad-bg p-8 text-center">
+      <div className="max-w-2xl mx-auto py-sp-10 px-sp-2">
+        <div className="rounded-box border border-status-bad-line bg-status-bad-bg p-8 text-center">
           <div className="flex justify-center mb-3 text-secondary"><Icon name="lock" size={36} /></div>
           <div className="text-lg font-semibold text-status-bad-fg mb-1">403 · Không đủ quyền</div>
           <p className="text-sm text-data-neg">
@@ -115,9 +115,9 @@ export default async function ReconciliationPage(
   // Prompt §K9a V2 "Chạy PER WORKSPACE · (h) của nhóm A không bù trừ nhóm B".
   if (ws === undefined && session.isSystem) {
     return (
-      <div className="max-w-3xl mx-auto py-16 px-4">
-        <h1 className="text-2xl font-bold text-primary mb-3">Đối soát ký quỹ</h1>
-        <div className="rounded-xl border border-decorative bg-surface-panel p-6">
+      <div className="max-w-3xl mx-auto py-sp-10 px-sp-2">
+        <h1 className="text-2xl font-strong text-primary mb-3">Đối soát ký quỹ</h1>
+        <div className="rounded-box border border-decorative bg-surface-panel p-6">
           <p className="text-secondary">
             Phương trình đóng 8 số hạng (D32 · §K.2) chạy <b>per workspace</b>. Ở chế độ
             SYSTEM view=all số của một nhóm sẽ bù trừ nhóm khác — vi phạm RULE-2.
@@ -130,9 +130,9 @@ export default async function ReconciliationPage(
   if (ws === -1) {
     // scopeWorkspaceId fail-safe → không thấy dữ liệu, tránh render bảng rỗng gây hiểu nhầm.
     return (
-      <div className="max-w-3xl mx-auto py-16 px-4">
-        <h1 className="text-2xl font-bold text-primary mb-3">Đối soát ký quỹ</h1>
-        <div className="rounded-xl border border-status-bad-line bg-status-bad-bg p-6 text-data-neg">
+      <div className="max-w-3xl mx-auto py-sp-10 px-sp-2">
+        <h1 className="text-2xl font-strong text-primary mb-3">Đối soát ký quỹ</h1>
+        <div className="rounded-box border border-status-bad-line bg-status-bad-bg p-6 text-data-neg">
           Không xác định được workspace hiện tại. Đăng xuất và đăng nhập lại, hoặc liên hệ Owner.
         </div>
       </div>

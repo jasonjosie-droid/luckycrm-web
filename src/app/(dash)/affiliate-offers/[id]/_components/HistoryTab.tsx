@@ -47,7 +47,7 @@ export async function HistoryTab({ offerId }: HistoryTabProps) {
   const userMap = new Map(users.map((u) => [u.id, u.name || u.email || `user#${u.id}`]));
 
   return (
-    <section className="rounded-xl border border-decorative bg-surface-panel">
+    <section className="rounded-box border border-decorative bg-surface-panel">
       <header className="px-4 py-3 border-b border-decorative">
         <h2 className="text-sm font-semibold text-primary">
           Audit log · <span className="text-secondary font-normal">{logs.length}</span>

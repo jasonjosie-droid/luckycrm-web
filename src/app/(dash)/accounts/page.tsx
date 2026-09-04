@@ -98,13 +98,13 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Accounts</h1>
+      <h1 className="text-2xl font-strong mb-1">Accounts</h1>
       <p className="muted text-sm mb-4">Quản lý CID, billing, threshold, payment. {total} tài khoản trong phạm vi quyền của bạn.</p>
 
       <div className="grid grid-cols-4 md:grid-cols-8 gap-2 mb-4">
         {STATUS_OPTIONS.map((s) => (
           <Link key={s} href={`/accounts?status=${s}`} className="card px-3 py-2 text-center hover:opacity-90" style={{ borderColor: sp.status === s ? 'var(--ink)' : undefined }}>
-            <div className="text-xl font-bold font-mono" style={{ color: ['SUSPENDED', 'CANCELLED', 'PAYMENT_ISSUE', 'LIMITED', 'PAYMENT_DUE_SOON', 'SYNC_ERROR'].includes(s) ? 'var(--badge-bad-bg)' : (s === 'OK' ? 'var(--badge-good-bg)' : 'var(--text-secondary)') }}>{counts[s] || 0}</div>
+            <div className="text-xl font-strong font-mono" style={{ color: ['SUSPENDED', 'CANCELLED', 'PAYMENT_ISSUE', 'LIMITED', 'PAYMENT_DUE_SOON', 'SYNC_ERROR'].includes(s) ? 'var(--badge-bad-bg)' : (s === 'OK' ? 'var(--badge-good-bg)' : 'var(--text-secondary)') }}>{counts[s] || 0}</div>
             <div className="text-xs muted">{STATUS_LABEL[s] ?? s.replace(/_/g, ' ')}</div>
           </Link>
         ))}

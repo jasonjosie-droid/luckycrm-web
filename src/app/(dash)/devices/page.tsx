@@ -28,7 +28,7 @@ export default async function DevicesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Extension devices</h1>
+      <h1 className="text-2xl font-strong mb-1">Extension devices</h1>
       <p className="muted text-sm mb-6">
         Remote command channel — CRM push lệnh <code>sync-now</code>, <code>refresh-cid</code>, <code>open-cid</code>, <code>cycle-all</code>, <code>ping</code>, <code>restart</code> tới extension qua SSE.
         Không thay HTTP polling hoàn toàn — extension vẫn có alarm sync 5–15 phút, nhưng push commands realtime khi cần.

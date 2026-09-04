@@ -113,7 +113,7 @@ export default function AlertsClient({ initial, canWrite }: { initial: Alert[]; 
           <tbody>
             {filtered.map((a) => (
               <tr key={a.id}>
-                <td><span className="text-xs font-bold" style={{ color: sevColor(a.severity) }}>{a.severity}</span></td>
+                <td><span className="text-xs font-strong" style={{ color: sevColor(a.severity) }}>{a.severity}</span></td>
                 <td className="text-xs">{TYPE_LABELS[a.type] ?? a.type}</td>
                 <td>
                   <div className="font-medium">{a.title}</div>
@@ -145,7 +145,7 @@ export default function AlertsClient({ initial, canWrite }: { initial: Alert[]; 
           {filtered.map((a) => (
             <li key={a.id} className="lp-mobile-card">
               <div className="lp-mobile-card-header">
-                <span className="text-xs font-bold" style={{ color: sevColor(a.severity) }}>{a.severity}</span>
+                <span className="text-xs font-strong" style={{ color: sevColor(a.severity) }}>{a.severity}</span>
                 {statusBadge(a.status)}
               </div>
               <div className="font-medium">{a.title}</div>

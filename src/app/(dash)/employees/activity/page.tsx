@@ -138,7 +138,7 @@ export default async function EmployeesActivityPage({ searchParams }: PgProps) {
       <TrackPageView action="hr.employees.activity.view" />
 
       <div className="mb-4">
-        <h1 className="text-2xl font-bold text-primary mb-1">Activity</h1>
+        <h1 className="text-2xl font-strong text-primary mb-1">Activity</h1>
         <p className="muted text-sm">
           Nhật ký hành động (audit) + sync log gần đây.
           {isMember && (
@@ -147,7 +147,7 @@ export default async function EmployeesActivityPage({ searchParams }: PgProps) {
         </p>
       </div>
 
-      <section className="rounded-xl border border-decorative bg-surface-panel overflow-x-auto hidden md:block">
+      <section className="rounded-box border border-decorative bg-surface-panel overflow-x-auto hidden md:block">
         <table className="lp-table min-w-full text-sm">
           <thead>
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">

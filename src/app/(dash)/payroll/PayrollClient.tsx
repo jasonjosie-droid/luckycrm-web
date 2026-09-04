@@ -75,11 +75,11 @@ export default function PayrollClient({ initial, period, isManager, isAdmin }: {
       <div className="grid grid-cols-4 gap-2 mb-4">
         <div className="card px-3 py-3">
           <div className="muted text-xs uppercase tracking-wide">Tổng chi trả</div>
-          <div className="text-2xl font-bold mt-1 font-mono">{payrolls[0] ? fmtMoney(total, payrolls[0].currency) : '—'}</div>
+          <div className="text-2xl font-strong mt-1 font-mono">{payrolls[0] ? fmtMoney(total, payrolls[0].currency) : '—'}</div>
         </div>
         {['DRAFT', 'APPROVED', 'PAID'].map((s) => (
           <div key={s} className="card px-3 py-3 text-center">
-            <div className="text-2xl font-bold font-mono" style={{ color: statusColor(s) }}>{summary[s] || 0}</div>
+            <div className="text-2xl font-strong font-mono" style={{ color: statusColor(s) }}>{summary[s] || 0}</div>
             <div className="text-xs muted">{s}</div>
           </div>
         ))}
@@ -154,7 +154,7 @@ function PayrollTable({
         key: 'status',
         header: 'Status',
         render: (p) => (
-          <span className="text-xs font-bold" style={{ color: statusColor(p.status) }}>
+          <span className="text-xs font-strong" style={{ color: statusColor(p.status) }}>
             {p.status}
           </span>
         ),

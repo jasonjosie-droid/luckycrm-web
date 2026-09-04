@@ -115,7 +115,7 @@ export default function DevicesClient({ devices, recentCommands }: { devices: De
                   <td className="text-xs muted">{relTime(c.issuedAt)}</td>
                   <td className="font-mono text-xs">{c.deviceId.slice(0, 12)}…</td>
                   <td className="text-xs font-mono">{c.kind}</td>
-                  <td><span className="text-xs font-bold" style={{ color: STATUS_COLOR[c.status] || 'var(--text-secondary)' }}>{c.status}</span></td>
+                  <td><span className="text-xs font-strong" style={{ color: STATUS_COLOR[c.status] || 'var(--text-secondary)' }}>{c.status}</span></td>
                   <td className="text-xs muted">{c.deliveredAt ? relTime(c.deliveredAt) : '—'}</td>
                   <td className="text-xs muted">{c.ackedAt ? relTime(c.ackedAt) : '—'}</td>
                   <td className="text-xs font-mono muted" style={{ maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.result || c.payload || '—'}</td>

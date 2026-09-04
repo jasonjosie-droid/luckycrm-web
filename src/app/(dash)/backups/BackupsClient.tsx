@@ -104,8 +104,8 @@ export default function BackupsClient({ initial, dbKind, canManage }: { initial:
 
       {restoreHint && (
         <>
-          <div onClick={() => setRestoreHint(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.5)', zIndex: 60 }} />
-          <div className="card" style={{ position: 'fixed', top: '10vh', left: '50%', transform: 'translateX(-50%)', width: 'calc(100vw - 32px)', maxWidth: 720, zIndex: 61 }}>
+          <div onClick={() => setRestoreHint(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.5)', zIndex: 'var(--z-modal)' }} />
+          <div className="card" style={{ position: 'fixed', top: '10vh', left: '50%', transform: 'translateX(-50%)', width: 'calc(100vw - 32px)', maxWidth: 720, zIndex: 'var(--z-modal)' }}>
             <div className="p-5" style={{ borderBottom: '1px solid var(--border-decorative)' }}>
               <div className="flex justify-between items-start">
                 <div>

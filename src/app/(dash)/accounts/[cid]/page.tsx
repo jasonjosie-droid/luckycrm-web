@@ -98,7 +98,7 @@ export default async function AccountDetail({
     <div>
       <div className="muted text-xs mb-1">Accounts › {account.cid}</div>
       <div className="flex items-center gap-3 mb-1 flex-wrap">
-        <h1 className="text-2xl font-bold">{account.accountName || '(no name)'}</h1>
+        <h1 className="text-2xl font-strong">{account.accountName || '(no name)'}</h1>
         <Badge status={account.computedStatus} />
         {account.isManager && (
           <span className="text-xs" style={{ background: 'var(--chart-series-8)', color: 'var(--text-on-solid)', padding: '2px 8px', borderRadius: 4 }}>MCC · Manager</span>

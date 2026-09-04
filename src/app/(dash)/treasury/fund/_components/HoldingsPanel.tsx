@@ -164,10 +164,10 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
               <th style={{ textAlign: 'right' }}>{fmtVnd(totals.contribVnd)}</th>
               <th style={{ textAlign: 'right' }}>{fmtVnd(totals.profitVnd)}</th>
               <th style={{ textAlign: 'right' }}>{fmtVnd(totals.advanceVnd)}</th>
-              <th style={{ textAlign: 'right', fontWeight: 700 }}>{fmtVnd(totals.quyGiuVnd)}</th>
+              <th style={{ textAlign: 'right', fontWeight: 'var(--weight-strong)' }}>{fmtVnd(totals.quyGiuVnd)}</th>
               <th style={{ textAlign: 'right' }}>{fmtVnd(totals.withdrawnVnd)}</th>
               <th style={{ textAlign: 'right', fontWeight: 600 }}>{fmtVnd(totals.contribInPeriodVnd)}</th>
-              <th style={{ textAlign: 'right', fontWeight: 700 }}>{fmtSigned(totals.conGiuVnd)}</th>
+              <th style={{ textAlign: 'right', fontWeight: 'var(--weight-strong)' }}>{fmtSigned(totals.conGiuVnd)}</th>
             </tr>
           </thead>
           <tbody>
@@ -186,7 +186,7 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
                 <td style={{ textAlign: 'right', fontWeight: 600 }}>{fmtVnd(r.quyGiuVnd)}</td>
                 <td style={{ textAlign: 'right' }}>{fmtVnd(r.withdrawnVnd)}</td>
                 <td style={{ textAlign: 'right', fontWeight: 600 }} title="D126b · Góp trong kỳ đã chọn — chỉ cột này theo kỳ">{fmtVnd(r.contribInPeriodVnd)}</td>
-                <td style={{ textAlign: 'right', fontWeight: 700 }}>{fmtSigned(r.conGiuVnd)}</td>
+                <td style={{ textAlign: 'right', fontWeight: 'var(--weight-strong)' }}>{fmtSigned(r.conGiuVnd)}</td>
               </tr>
             ))}
           </tbody>

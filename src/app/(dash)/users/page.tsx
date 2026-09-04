@@ -41,7 +41,7 @@ export default async function UsersPage() {
   }));
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Users & Roles</h1>
+      <h1 className="text-2xl font-strong mb-1">Users & Roles</h1>
       <p className="muted text-sm mb-6">FOUNDER quản lý user. Chỉ FOUNDER tạo/đổi được vai FOUNDER khác.</p>
       <UsersClient initial={users} employees={employees} sessionRole={session.role} sessionUserId={session.sub} />
     </div>

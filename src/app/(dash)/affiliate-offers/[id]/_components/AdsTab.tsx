@@ -179,7 +179,7 @@ export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session, ca
   return (
     <div className="space-y-4">
       {/* Khối ref con */}
-      <section className="rounded-xl border border-decorative bg-surface-panel">
+      <section className="rounded-box border border-decorative bg-surface-panel">
         <header className="px-4 py-3 border-b border-decorative flex items-center justify-between gap-2 flex-wrap">
           <h2 className="text-sm font-semibold text-primary">
             Ref con · <span className="text-secondary font-normal">{refs.length}</span>
@@ -236,7 +236,7 @@ export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session, ca
       </section>
 
       {/* Bảng campaign · 12 cột · Export CSV */}
-      <section className="rounded-xl border border-decorative bg-surface-panel overflow-hidden">
+      <section className="rounded-box border border-decorative bg-surface-panel overflow-hidden">
         <header className="px-4 py-3 border-b border-decorative flex items-center justify-between gap-2 flex-wrap">
           <div>
             <h2 className="text-sm font-semibold text-primary">

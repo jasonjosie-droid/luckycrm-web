@@ -821,7 +821,7 @@ export default function CommissionClient({
         const newVndPreview = Number.isFinite(newRateNum) && newRateNum > 0 ? editRow.grossAmount * newRateNum : null;
         return (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center"
+          className="fixed inset-0 z-modal flex items-center justify-center"
           style={{ background: 'rgba(0,0,0,0.5)' }}
           onClick={closeEdit}
         >

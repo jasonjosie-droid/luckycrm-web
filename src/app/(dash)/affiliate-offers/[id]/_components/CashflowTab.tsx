@@ -61,7 +61,7 @@ export async function CashflowTab({ offerId, workspaceIds }: CashflowTabProps) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {/* Expense theo offer */}
-      <section className="rounded-xl border border-decorative bg-surface-panel">
+      <section className="rounded-box border border-decorative bg-surface-panel">
         <header className="px-4 py-3 border-b border-decorative">
           <h2 className="text-sm font-semibold text-primary">
             Expense · <span className="text-secondary font-normal">{expenses.length}</span>
@@ -101,7 +101,7 @@ export async function CashflowTab({ offerId, workspaceIds }: CashflowTabProps) {
       </section>
 
       {/* CampaignTopup theo offer */}
-      <section className="rounded-xl border border-decorative bg-surface-panel">
+      <section className="rounded-box border border-decorative bg-surface-panel">
         <header className="px-4 py-3 border-b border-decorative">
           <h2 className="text-sm font-semibold text-primary">
             Campaign Topup · <span className="text-secondary font-normal">{topups.length}</span>

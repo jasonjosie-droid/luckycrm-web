@@ -30,7 +30,7 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">KPI</h1>
+      <h1 className="text-2xl font-strong mb-1">KPI</h1>
       <p className="muted text-sm mb-4">Tổng hợp performance per employee — period {period}. {isManager ? 'Bạn thấy mọi nhân sự.' : 'Bạn chỉ thấy KPI của mình.'}</p>
 
       <form method="GET" className="card p-3 mb-4 flex gap-2 items-center">
@@ -72,7 +72,7 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
                 <td className="text-center text-xs" style={{ color: 'var(--data-neg)' }}>{k.tasksTodo}</td>
                 <td className="text-center text-xs">{k.tasksInProgress}</td>
                 <td className="text-center text-xs" style={{ color: 'var(--data-pos)' }}>{k.tasksDone}</td>
-                <td className="text-center text-xs font-bold" style={{ color: k.tasksOverdue ? 'var(--badge-bad-bg)' : 'var(--text-secondary)' }}>{k.tasksOverdue}</td>
+                <td className="text-center text-xs font-strong" style={{ color: k.tasksOverdue ? 'var(--badge-bad-bg)' : 'var(--text-secondary)' }}>{k.tasksOverdue}</td>
                 <td style={{ minWidth: 240 }}>
                   {k.goals.length === 0 ? <span className="text-xs muted">—</span> : (
                     <div className="space-y-1">
@@ -82,7 +82,7 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
                             <span className="muted">{g.type}</span>
                             <span className="font-mono">{fmtNumber(g.achieved)} / {fmtNumber(g.targetValue)}</span>
                           </div>
-                          <div style={{ height: 4, background: 'var(--border-decorative)', borderRadius: 2, overflow: 'hidden' }}>
+                          <div style={{ height: 4, background: 'var(--border-decorative)', borderRadius: 'var(--radius-selector)', overflow: 'hidden' }}>
                             <div style={{ width: Math.min(100, g.pct) + '%', height: '100%', background: g.pct >= 100 ? 'var(--badge-good-bg)' : (g.pct >= 70 ? 'var(--text-primary)' : 'var(--badge-bad-bg)') }} />
                           </div>
                         </div>

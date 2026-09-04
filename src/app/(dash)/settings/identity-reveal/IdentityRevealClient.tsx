@@ -48,7 +48,7 @@ export default function IdentityRevealClient({ elevated, elevExp }: Props) {
 
   return (
     <div style={{ maxWidth: 460 }}>
-      <h1 className="text-2xl font-bold mb-1">System diagnostics</h1>
+      <h1 className="text-2xl font-strong mb-1">System diagnostics</h1>
       <p className="muted text-sm mb-6">Step-up verification.</p>
 
       {elevated && (
@@ -77,7 +77,7 @@ export default function IdentityRevealClient({ elevated, elevExp }: Props) {
         <div className="card p-4 mb-4">
           <div className="text-sm font-semibold mb-2">First-time setup</div>
           <p className="text-xs muted mb-2">Add this secret to your authenticator app (separate from login 2FA), then enter the current code to confirm.</p>
-          <div className="font-mono text-xs break-all mb-2 p-2" style={{ background: 'var(--bg-soft, var(--surface-raised))', borderRadius: 6 }}>{secret}</div>
+          <div className="font-mono text-xs break-all mb-2 p-2" style={{ background: 'var(--surface-raised)', borderRadius: 'var(--radius-field)' }}>{secret}</div>
           <div className="font-mono text-[10px] break-all muted mb-1">{otpauth}</div>
         </div>
       )}
@@ -91,7 +91,7 @@ export default function IdentityRevealClient({ elevated, elevExp }: Props) {
             inputMode="numeric"
             placeholder="000000"
             className="font-mono w-full mb-3 px-3 py-2"
-            style={{ border: '1px solid var(--border-decorative)', borderRadius: 6, letterSpacing: 4 }}
+            style={{ border: '1px solid var(--border-decorative)', borderRadius: 'var(--radius-field)', letterSpacing: 'var(--ls-wide)' }}
             onKeyDown={(e) => e.key === 'Enter' && submit()}
           />
           <button className="lp-btn" onClick={submit} disabled={busy || code.length !== 6} style={{ height: 34, padding: '0 16px' }}>
