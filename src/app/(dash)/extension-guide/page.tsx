@@ -5,7 +5,7 @@ export default function ExtensionGuide() {
   const token = process.env.NEXT_PUBLIC_DEVICE_TOKEN_HINT || '(liên hệ admin để lấy device token)';
   return (
     <div className="max-w-3xl">
-      <h1 className="text-2xl font-bold mb-1">Extension Guide</h1>
+      <h1 className="text-2xl font-strong mb-1">Extension Guide</h1>
       <p className="muted text-sm mb-6">Cài Lucky Player extension và trỏ về Lucky CRM.</p>
 
       <div className="card p-5 space-y-3 mb-4">

@@ -72,13 +72,13 @@ export default function ExplainButton({ topic = 'billing-canon' }: { topic?: Top
           role="dialog"
           aria-modal="true"
           aria-labelledby="explain-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-modal flex items-center justify-center bg-black/50 p-4"
           onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}
         >
           <div
             ref={dialogRef}
             tabIndex={-1}
-            className="max-w-2xl w-full max-h-[85vh] overflow-y-auto rounded-xl border border-decorative bg-surface-panel focus:outline-none"
+            className="max-w-2xl w-full max-h-[85vh] overflow-y-auto rounded-box border border-decorative bg-surface-panel focus:outline-none"
             style={{ boxShadow: 'var(--shadow-panel)' }}
           >
             <div className="sticky top-0 flex items-center justify-between gap-3 border-b border-decorative bg-surface-panel px-5 py-3">

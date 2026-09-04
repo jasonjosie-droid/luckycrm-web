@@ -21,7 +21,7 @@ export default async function LimboPage() {
     <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--surface)' }}>
       <div className="card p-8" style={{ width: 460 }}>
         <div className="text-xs muted uppercase tracking-wide">Lucky CRM</div>
-        <div className="font-bold text-xl mt-1 mb-3" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name="hourglass_top" size={20} /> Chờ Founder duyệt</div>
+        <div className="font-strong text-xl mt-1 mb-3" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name="hourglass_top" size={20} /> Chờ Founder duyệt</div>
         <div className="text-sm mb-4">
           Xin chào <strong>{session.name}</strong>. Tài khoản đã xác thực email nhưng chưa thuộc workspace nào.
         </div>

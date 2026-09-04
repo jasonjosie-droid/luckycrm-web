@@ -142,7 +142,7 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
             <span className="mx-1.5">›</span>
             <span className="text-primary">{offer.offerName || `Offer #${offerId}`}</span>
           </div>
-          <h1 className="text-2xl font-semibold text-primary flex items-center gap-2.5 flex-wrap">
+          <h1 className="text-2xl font-semibold text-primary flex items-center gap-sp-3 flex-wrap">
             {offer.offerName || '—'}
             {offer.projectCode && (
               <span className="font-mono text-sm bg-surface-sunken text-secondary px-2 py-0.5 rounded">

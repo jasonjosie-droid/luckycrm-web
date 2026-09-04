@@ -35,7 +35,7 @@ export default function PandoraClient({
           )}
         </TabButton>
         <TabButton active={tab === 'drift'} onClick={() => setTab('drift')}>
-          Drift <span className="ml-1 text-xs" style={{ color: 'var(--fire, var(--badge-bad-bg))' }}>({atlas.counts.drift})</span>
+          Drift <span className="ml-1 text-xs" style={{ color: 'var(--badge-bad-bg)' }}>({atlas.counts.drift})</span>
         </TabButton>
       </div>
 
@@ -54,7 +54,7 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
       onClick={onClick}
       className="px-3 py-2 text-sm font-medium border-b-2 transition-colors"
       style={{
-        borderColor: active ? 'var(--fire, var(--badge-bad-bg))' : 'transparent',
+        borderColor: active ? 'var(--badge-bad-bg)' : 'transparent',
         color: active ? 'var(--fg)' : 'var(--fg-muted)',
       }}
     >
@@ -316,14 +316,14 @@ function CardTab({
                 onClick={() => { setSelectedNodeId(it.nodeId); setEditorMode('view'); }}
                 className="w-full text-left px-2 py-1 rounded hover:bg-black/5"
                 style={{
-                  background: it.nodeId === selectedNodeId ? 'var(--surface-2)' : 'transparent',
+                  background: it.nodeId === selectedNodeId ? 'var(--surface-sunken)' : 'transparent',
                 }}
               >
                 <span className="font-mono text-xs">{it.nodeId}</span>
                 {it.draft && (
                   <span
                     className="ml-1 text-[10px]"
-                    style={{ color: it.draft.stale ? 'var(--fire, var(--badge-bad-bg))' : 'var(--badge-warn-bg)' }}                  ><span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: 999, background: 'currentColor' }} /></span>
+                    style={{ color: it.draft.stale ? 'var(--badge-bad-bg)' : 'var(--badge-warn-bg)' }}                  ><span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: 999, background: 'currentColor' }} /></span>
                 )}
                 {!it.hasCard && <span className="ml-1 text-[10px] muted">(chỉ nháp)</span>}
               </button>
@@ -338,7 +338,7 @@ function CardTab({
             <div className="flex items-baseline gap-2">
               <code className="font-semibold">{selectedNodeId}</code>
               {selectedCard?.sealed && (
-                <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: 'var(--surface-2)', color: 'var(--fg-muted)' }}>
+                <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: 'var(--surface-sunken)', color: 'var(--fg-muted)' }}>
                   sealed
                 </span>
               )}
@@ -370,7 +370,7 @@ function CardTab({
                       onClick={deleteDraft}
                       disabled={busy}
                       className="text-xs px-2 py-1 rounded border"
-                      style={{ borderColor: 'var(--fire, var(--badge-bad-bg))', color: 'var(--fire, var(--badge-bad-bg))' }}
+                      style={{ borderColor: 'var(--badge-bad-bg)', color: 'var(--badge-bad-bg)' }}
                     >
                       Xoá nháp
                     </button>
@@ -410,7 +410,7 @@ function DraftBadge({ draft }: { draft: DraftPreview }) {
       className="text-xs px-2 py-1 rounded inline-block"
       style={{
         background: stale ? 'rgba(217,79,74,0.1)' : 'rgba(224,160,32,0.15)',
-        color: stale ? 'var(--fire, var(--badge-bad-bg))' : 'var(--status-warn-fg)',
+        color: stale ? 'var(--badge-bad-bg)' : 'var(--status-warn-fg)',
       }}
     >
       <span className="inline-flex items-center gap-1">{stale && <Icon name="warning" size={11} />}{stale ? 'BẢN NHÁP QUÁ 7 NGÀY' : 'BẢN NHÁP'}</span> · sửa {hh}:{mm} · chưa commit
@@ -423,7 +423,7 @@ function BodyView({ draft, card }: { draft: DraftPreview | null; card: PandoraCa
     return (
       <pre
         className="text-xs p-3 rounded overflow-auto whitespace-pre-wrap"
-        style={{ background: 'var(--surface-2)', maxHeight: '50vh' }}
+        style={{ background: 'var(--surface-sunken)', maxHeight: '50vh' }}
       >
         {draft.body || '(nháp trống)'}
       </pre>
@@ -431,7 +431,7 @@ function BodyView({ draft, card }: { draft: DraftPreview | null; card: PandoraCa
   }
   if (card?.sealed) {
     return (
-      <div className="p-3 rounded muted text-sm" style={{ background: 'var(--surface-2)' }}>
+      <div className="p-3 rounded muted text-sm" style={{ background: 'var(--surface-sunken)' }}>
         Card này là <strong>sealed</strong>. Body nằm ở <code>PandoraSealed</code>, chỉ đọc qua API /api/pandora/sealed sau step-up TOTP.
       </div>
     );
@@ -441,14 +441,14 @@ function BodyView({ draft, card }: { draft: DraftPreview | null; card: PandoraCa
     return (
       <pre
         className="text-xs p-3 rounded overflow-auto whitespace-pre-wrap"
-        style={{ background: 'var(--surface-2)', maxHeight: '50vh' }}
+        style={{ background: 'var(--surface-sunken)', maxHeight: '50vh' }}
       >
         {card.body}
       </pre>
     );
   }
   return (
-    <div className="p-3 rounded muted text-sm" style={{ background: 'var(--surface-2)' }}>
+    <div className="p-3 rounded muted text-sm" style={{ background: 'var(--surface-sunken)' }}>
       Không có nội dung.
     </div>
   );
@@ -483,7 +483,7 @@ function Editor({
           value={nodeIdInput}
           onChange={(e) => setNodeIdInput(e.target.value)}
           className="w-full text-sm font-mono px-2 py-1 rounded border"
-          style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-1)' }}
+          style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-panel)' }}
           disabled={!allowNodeIdEdit}
           placeholder="section.feature-name"
         />
@@ -494,7 +494,7 @@ function Editor({
           value={bodyInput}
           onChange={(e) => setBodyInput(e.target.value)}
           className="w-full text-xs font-mono px-2 py-2 rounded border"
-          style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-1)', minHeight: '40vh' }}
+          style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-panel)', minHeight: '40vh' }}
           placeholder={`## Hoạt động được là nhờ gì\n<diễn giải>\n\n## Vì sao thiết kế thế này\n<ý đồ>\n\n## Đụng vào thì hỏng gì\n<landmine>`}
         />
       </div>
@@ -503,7 +503,7 @@ function Editor({
           onClick={onSave}
           disabled={busy}
           className="text-xs px-3 py-1 rounded border font-semibold"
-          style={{ borderColor: 'var(--fire, var(--badge-bad-bg))', background: 'var(--fire, var(--badge-bad-bg))', color: 'white' }}
+          style={{ borderColor: 'var(--badge-bad-bg)', background: 'var(--badge-bad-bg)', color: 'white' }}
         >
           {busy ? '…' : 'Lưu nháp'}
         </button>
@@ -554,7 +554,7 @@ function DriftTab({ drift }: { drift: PandoraDrift[] }) {
             <li
               key={i}
               className="border-l-2 pl-3 py-1"
-              style={{ borderColor: d.severity === 'red' ? 'var(--fire, var(--badge-bad-bg))' : 'var(--badge-warn-bg)' }}
+              style={{ borderColor: d.severity === 'red' ? 'var(--badge-bad-bg)' : 'var(--badge-warn-bg)' }}
             >
               <span className="text-xs uppercase font-mono mr-2" style={{ color: 'var(--fg-muted)' }}>
                 {d.type}
@@ -575,8 +575,8 @@ function FilterChip({ active, onClick, label, count }: { active: boolean; onClic
       onClick={onClick}
       className="text-xs px-2 py-1 rounded border transition-colors"
       style={{
-        borderColor: active ? 'var(--fire, var(--badge-bad-bg))' : 'var(--border-subtle)',
-        background: active ? 'var(--surface-2)' : 'transparent',
+        borderColor: active ? 'var(--badge-bad-bg)' : 'var(--border-subtle)',
+        background: active ? 'var(--surface-sunken)' : 'transparent',
       }}
     >
       {label} <span className="muted">({count})</span>
@@ -588,7 +588,7 @@ function StatTile({ label, value }: { label: string; value: number }) {
   return (
     <div className="border rounded p-3" style={{ borderColor: 'var(--border-subtle)' }}>
       <div className="text-xs muted">{label}</div>
-      <div className="text-2xl font-bold font-mono">{value}</div>
+      <div className="text-2xl font-strong font-mono">{value}</div>
     </div>
   );
 }
