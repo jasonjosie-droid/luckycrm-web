@@ -118,12 +118,12 @@ export default function AttendanceClient({
 
       <div className="grid grid-cols-6 gap-2 mb-4">
         <div className="card px-3 py-3 text-center">
-          <div className="text-2xl font-bold font-mono">{summary.totalHours.toFixed(1)}</div>
+          <div className="text-2xl font-semibold font-mono">{summary.totalHours.toFixed(1)}</div>
           <div className="text-xs muted">Tổng giờ tháng</div>
         </div>
         {STATUS.map((s) => (
           <div key={s} className="card px-3 py-3 text-center">
-            <div className="text-2xl font-bold font-mono" style={{ color: statusColor(s) }}>{summary[s] || 0}</div>
+            <div className="text-2xl font-semibold font-mono" style={{ color: statusColor(s) }}>{summary[s] || 0}</div>
             <div className="text-xs muted">{STATUS_LABEL[s] ?? s}</div>
           </div>
         ))}

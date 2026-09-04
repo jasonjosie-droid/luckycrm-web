@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-04T11:51:55+07:00",
-  "gitSha": "ec666b8",
+  "generatedAt": "2026-09-04T15:29:40+07:00",
+  "gitSha": "5671b7a",
   "counts": {
     "pages": 68,
     "apiRoutes": 204,
@@ -48,7 +48,7 @@
     {
       "href": "/affiliate-offers",
       "file": "src/app/(dash)/affiliate-offers/page.tsx",
-      "hash": "b7bb5bae"
+      "hash": "2f786190"
     },
     {
       "href": "/affiliate-offers/[id]",
@@ -138,7 +138,7 @@
     {
       "href": "/cid-risk",
       "file": "src/app/(dash)/cid-risk/page.tsx",
-      "hash": "d0f1511c"
+      "hash": "141a0b53"
     },
     {
       "href": "/commission",
@@ -173,17 +173,17 @@
     {
       "href": "/employees/leaderboard",
       "file": "src/app/(dash)/employees/leaderboard/page.tsx",
-      "hash": "8a3302e1"
+      "hash": "e8503678"
     },
     {
       "href": "/employees/tasks",
       "file": "src/app/(dash)/employees/tasks/page.tsx",
-      "hash": "076ebfe7"
+      "hash": "50258323"
     },
     {
       "href": "/expenses",
       "file": "src/app/(dash)/expenses/page.tsx",
-      "hash": "775112fb"
+      "hash": "fc8c4c04"
     },
     {
       "href": "/extension-guide",
@@ -343,7 +343,7 @@
     {
       "href": "/treasury/fund",
       "file": "src/app/(dash)/treasury/fund/page.tsx",
-      "hash": "d609ed88"
+      "hash": "a01e1a83"
     },
     {
       "href": "/treasury/reconciliation",

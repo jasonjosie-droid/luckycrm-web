@@ -131,7 +131,7 @@ export default function WebhooksClient({ initial, recentDeliveries }: { initial:
                 <td className="text-xs muted">{relTime(d.deliveredAt)}</td>
                 <td className="font-medium">{d.webhook.name}</td>
                 <td className="font-mono text-xs">{d.event}</td>
-                <td><span className="text-xs font-bold" style={{ color: d.status === 'OK' ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{d.status}</span></td>
+                <td><span className="text-xs font-semibold" style={{ color: d.status === 'OK' ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{d.status}</span></td>
                 <td className="font-mono text-xs">{d.httpStatus || '—'}</td>
                 <td className="text-center font-mono text-xs">{d.attempts}</td>
                 <td className="text-xs muted" style={{ maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.errorMessage || d.responseBody || '—'}</td>

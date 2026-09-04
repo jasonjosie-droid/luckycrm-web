@@ -34,7 +34,7 @@ export default function SortableTh({
         type="button"
         onClick={() => onToggle(sortId)}
         title="Click để sort"
-        className="focus:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded-sm"
+        className="focus:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded-field"
         style={{
           display: 'inline-flex', alignItems: 'center', gap: 4,
           border: 0, background: 'transparent', padding: 0, cursor: 'pointer',

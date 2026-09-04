@@ -123,7 +123,7 @@ export default async function ExpensesPage(
 
     return (
       <div className="max-w-2xl mx-auto py-16 px-4">
-        <div className="rounded-xl border border-status-bad-line bg-status-bad-bg p-8 text-center">
+        <div className="rounded-box border border-status-bad-line bg-status-bad-bg p-8 text-center">
           <div className="flex justify-center mb-3 text-secondary"><Icon name="lock" size={36} /></div>
           <div className="text-lg font-semibold text-status-bad-fg mb-1">403 · Không đủ quyền</div>
           <p className="text-sm text-data-neg">
@@ -132,7 +132,7 @@ export default async function ExpensesPage(
           <div className="mt-6">
             <Link
               href="/dashboard"
-              className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-md border border-status-bad-line bg-white text-data-neg font-semibold hover:bg-status-bad-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+              className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-field border border-status-bad-line bg-white text-data-neg font-semibold hover:bg-status-bad-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
             >
               ← Dashboard
             </Link>
@@ -253,7 +253,7 @@ export default async function ExpensesPage(
     <div className="space-y-4">
       <div>
         <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-bold">Expenses</h1>
+          <h1 className="text-2xl font-semibold">Expenses</h1>
           <ExplainButton topic="billing-canon" />
         </div>
         <p className="muted text-sm mt-1">
@@ -262,7 +262,7 @@ export default async function ExpensesPage(
       </div>
 
       {/* V2 · Date picker THẬT (bỏ last12Months() đóng cứng) */}
-      <section className="rounded-xl border border-decorative bg-surface-panel p-3">
+      <section className="rounded-box border border-decorative bg-surface-panel p-3">
         <DateRangePicker initialFrom={from} initialTo={to} />
         <p className="muted text-xs mt-2">
           Kỳ đang xem: <b>{from}</b> → <b>{to}</b> · MỌI số dưới đây tính trong kỳ này.
@@ -271,26 +271,26 @@ export default async function ExpensesPage(
 
       {/* KPI · TỔNG kỳ (chỉ VND đã cộng — nhãn rõ, KHÔNG bịa số) */}
       <section className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="rounded-xl border border-decorative bg-surface-panel p-3">
+        <div className="rounded-box border border-decorative bg-surface-panel p-3">
           <div className="text-xs text-secondary">Tổng chi VNĐ</div>
-          <div className="text-lg font-bold tabular-nums">{fmtVnd(totalVnd)}</div>
+          <div className="text-lg font-semibold tabular-nums">{fmtVnd(totalVnd)}</div>
         </div>
-        <div className="rounded-xl border border-decorative bg-surface-panel p-3">
+        <div className="rounded-box border border-decorative bg-surface-panel p-3">
           <div className="text-xs text-secondary">Tổng chi USD (đã quy)</div>
-          <div className="text-lg font-bold tabular-nums">{fmtUsd(totalUsd)}</div>
+          <div className="text-lg font-semibold tabular-nums">{fmtUsd(totalUsd)}</div>
         </div>
-        <div className="rounded-xl border border-decorative bg-surface-panel p-3">
+        <div className="rounded-box border border-decorative bg-surface-panel p-3">
           <div className="text-xs text-secondary">Ứng cá nhân · VNĐ</div>
-          <div className="text-lg font-bold tabular-nums">{fmtVnd(totalAdvanceVnd)}</div>
+          <div className="text-lg font-semibold tabular-nums">{fmtVnd(totalAdvanceVnd)}</div>
         </div>
-        <div className="rounded-xl border border-decorative bg-surface-panel p-3">
+        <div className="rounded-box border border-decorative bg-surface-panel p-3">
           <div className="text-xs text-secondary">Loại khỏi quỹ · VNĐ</div>
-          <div className="text-lg font-bold tabular-nums">{fmtVnd(totalExcludeVnd)}</div>
+          <div className="text-lg font-semibold tabular-nums">{fmtVnd(totalExcludeVnd)}</div>
         </div>
       </section>
 
       {nonConvertibleCount > 0 && (
-        <section className="rounded-xl border border-status-warn-line bg-status-warn-bg p-3 text-xs text-status-warn-fg">
+        <section className="rounded-box border border-status-warn-line bg-status-warn-bg p-3 text-xs text-status-warn-fg">
           <b>CẢNH BÁO:</b> có {nonConvertibleCount} dòng chi ngoài VND CHƯA có
           {' '}<code>amountUsd</code>{' '}
           — không quy đổi được (bịa là <b>vỡ CANON v2</b>). Loại tiền gặp: {[...currenciesSeen].join(', ')}.
@@ -305,7 +305,7 @@ export default async function ExpensesPage(
       <AdsCostPerCidTable adsCost={adsCost} />
 
       {/* Phân tích theo DANH MỤC */}
-      <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
+      <section className="rounded-box border border-decorative bg-surface-panel p-4 overflow-x-auto">
         <div className="flex items-center justify-between mb-2">
           <h2 className="font-semibold">Theo danh mục</h2>
           <span className="text-xs text-secondary">{catList.length} nhóm · kỳ {from} → {to}</span>
@@ -339,7 +339,7 @@ export default async function ExpensesPage(
       </section>
 
       {/* Phân tích theo THÁNG */}
-      <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
+      <section className="rounded-box border border-decorative bg-surface-panel p-4 overflow-x-auto">
         <div className="flex items-center justify-between mb-2">
           <h2 className="font-semibold">Theo tháng</h2>
           <span className="text-xs text-secondary">{monList.length} tháng trong kỳ</span>
@@ -367,7 +367,7 @@ export default async function ExpensesPage(
       </section>
 
       {/* Sổ nhập tại chỗ · dùng lại ExpenseLedger K4c (LUẬT MẸ) */}
-      <section className="rounded-xl border border-decorative bg-surface-panel p-4">
+      <section className="rounded-box border border-decorative bg-surface-panel p-4">
         <div className="flex items-center justify-between mb-2">
           <h2 className="font-semibold">Sổ nhập chi phí</h2>
           <span className="text-xs text-secondary">Phím tắt: Enter lưu · Esc huỷ · Tab sang ô kế</span>
@@ -411,7 +411,7 @@ function AdsCostPeriodSummary({ adsCost, from, to }: { adsCost: AdsCostPayload; 
   const unclassifiedCidCount = period.unclassifiedAccountIds.length;
 
   return (
-    <section className="rounded-xl border border-decorative bg-surface-panel p-4">
+    <section className="rounded-box border border-decorative bg-surface-panel p-4">
       <div className="flex items-center justify-between mb-2">
         <h2 className="font-semibold">{MONEY_LABELS.adsCost.label} theo kỳ · {MONEY_LABELS.totalPay.label} × rate</h2>
         <span className="text-xs text-secondary">kỳ {from} → {to}</span>
@@ -440,19 +440,19 @@ function AdsCostPeriodSummary({ adsCost, from, to }: { adsCost: AdsCostPayload; 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
         <div className="rounded-lg border border-decorative p-3">
           <div className="text-xs text-secondary">{MONEY_LABELS.totalPay.label} USD (kỳ)</div>
-          <div className="text-lg font-bold tabular-nums">{hasAnyUsd ? fmtUsd(period.totalPaymentsUsd) : '—'}</div>
+          <div className="text-lg font-semibold tabular-nums">{hasAnyUsd ? fmtUsd(period.totalPaymentsUsd) : '—'}</div>
         </div>
         <div className="rounded-lg border border-decorative p-3">
           <div className="text-xs text-secondary">{MONEY_LABELS.adsCost.label} VNĐ (kỳ · giá vốn)</div>
-          <div className="text-lg font-bold tabular-nums">{hasAnyVnd ? fmtVnd(period.totalVnd) : <span className="muted italic">chưa có tỷ giá</span>}</div>
+          <div className="text-lg font-semibold tabular-nums">{hasAnyVnd ? fmtVnd(period.totalVnd) : <span className="muted italic">chưa có tỷ giá</span>}</div>
         </div>
         <div className="rounded-lg border border-decorative p-3">
           <div className="text-xs text-secondary">Bản ghi có {MONEY_LABELS.adsCost.label}</div>
-          <div className="text-lg font-bold tabular-nums">{period.coveredRowCount}</div>
+          <div className="text-lg font-semibold tabular-nums">{period.coveredRowCount}</div>
         </div>
         <div className="rounded-lg border border-decorative p-3">
           <div className="text-xs text-secondary">Thiếu tỷ giá · thiếu Loại TK</div>
-          <div className="text-lg font-bold tabular-nums" style={{ color: (period.missingRateRowCount + period.unclassifiedRowCount) > 0 ? 'var(--data-neg)' : undefined }}>
+          <div className="text-lg font-semibold tabular-nums" style={{ color: (period.missingRateRowCount + period.unclassifiedRowCount) > 0 ? 'var(--data-neg)' : undefined }}>
             {period.missingRateRowCount} · {period.unclassifiedRowCount}
           </div>
         </div>
@@ -495,7 +495,7 @@ function AdsCostPerCidTable({ adsCost }: { adsCost: AdsCostPayload }) {
     return b.paymentsUsd - a.paymentsUsd;
   });
   return (
-    <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
+    <section className="rounded-box border border-decorative bg-surface-panel p-4 overflow-x-auto">
       <div className="flex items-center justify-between mb-2">
         <h2 className="font-semibold">{MONEY_LABELS.adsCost.label} theo dòng · per CID × tháng</h2>
         <span className="text-xs text-secondary">{rows.length} bản ghi</span>

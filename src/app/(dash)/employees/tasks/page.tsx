@@ -95,7 +95,7 @@ export default async function EmployeesTasksPage({ searchParams }: PgProps) {
 
       <div className="flex items-start justify-between gap-3 flex-wrap mb-4">
         <div>
-          <h1 className="text-2xl font-bold text-primary mb-1">Tasks</h1>
+          <h1 className="text-2xl font-semibold text-primary mb-1">Tasks</h1>
           <p className="muted text-sm">
             {isMember
               ? 'Nhiệm vụ được giao cho bạn. LEADER+ mở rộng ra toàn team.'
@@ -112,7 +112,7 @@ export default async function EmployeesTasksPage({ searchParams }: PgProps) {
         emps={visibleEmps}
       />
 
-      <section className="rounded-xl border border-decorative bg-surface-panel overflow-x-auto mt-3 hidden md:block">
+      <section className="rounded-box border border-decorative bg-surface-panel overflow-x-auto mt-3 hidden md:block">
         <table className="lp-table min-w-full text-sm">
           <thead>
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
@@ -226,7 +226,7 @@ function PriorityChip({ priority }: { priority: string }) {
     : 'border-status-warn-line bg-status-warn-bg text-status-warn-fg';
   const label = p === 'MEDIUM' ? 'MED' : p;
   return (
-    <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${cls}`}>
+    <span className={`inline-flex items-center rounded-field border px-2 py-0.5 text-xs font-semibold ${cls}`}>
       {label}
     </span>
   );
@@ -238,7 +238,7 @@ function StatusChip({ status }: { status: string }) {
     : s === 'IN_PROGRESS' ? 'border-status-info-line bg-status-info-bg text-status-info-fg'
     : 'border-decorative bg-surface-raised text-secondary';
   return (
-    <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${cls}`}>
+    <span className={`inline-flex items-center rounded-field border px-2 py-0.5 text-xs font-semibold ${cls}`}>
       {s}
     </span>
   );
@@ -284,8 +284,8 @@ function FiltersRow({
               href={build({ priority: p })}
               className={
                 active
-                  ? 'min-h-[32px] px-3 py-1 rounded-md bg-action-primary text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
-                  : 'min-h-[32px] px-3 py-1 rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+                  ? 'min-h-[32px] px-3 py-1 rounded-field bg-action-primary text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+                  : 'min-h-[32px] px-3 py-1 rounded-field border border-decorative bg-surface-panel text-primary hover:bg-surface-raised flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
               }
             >
               {p || 'All'}
@@ -304,8 +304,8 @@ function FiltersRow({
               href={build({ done: d.value })}
               className={
                 active
-                  ? 'min-h-[32px] px-3 py-1 rounded-md bg-action-primary text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
-                  : 'min-h-[32px] px-3 py-1 rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+                  ? 'min-h-[32px] px-3 py-1 rounded-field bg-action-primary text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+                  : 'min-h-[32px] px-3 py-1 rounded-field border border-decorative bg-surface-panel text-primary hover:bg-surface-raised flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
               }
             >
               {d.label}
@@ -321,8 +321,8 @@ function FiltersRow({
             href={build({ assignee: '' })}
             className={
               !assignee
-                ? 'min-h-[32px] px-3 py-1 rounded-md bg-action-primary text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
-                : 'min-h-[32px] px-3 py-1 rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+                ? 'min-h-[32px] px-3 py-1 rounded-field bg-action-primary text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+                : 'min-h-[32px] px-3 py-1 rounded-field border border-decorative bg-surface-panel text-primary hover:bg-surface-raised flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
             }
           >
             All
@@ -335,8 +335,8 @@ function FiltersRow({
                 href={build({ assignee: String(e.id) })}
                 className={
                   active
-                    ? 'min-h-[32px] px-3 py-1 rounded-md bg-action-primary text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
-                    : 'min-h-[32px] px-3 py-1 rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+                    ? 'min-h-[32px] px-3 py-1 rounded-field bg-action-primary text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+                    : 'min-h-[32px] px-3 py-1 rounded-field border border-decorative bg-surface-panel text-primary hover:bg-surface-raised flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
                 }
               >
                 {e.name}

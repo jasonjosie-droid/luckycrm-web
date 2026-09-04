@@ -101,8 +101,8 @@ export default async function ProjectsPage({ searchParams }: PgProps) {
               href={href}
               className={
                 active
-                  ? 'min-h-[32px] px-3 py-1 rounded-md bg-action-primary text-white font-semibold flex items-center justify-center'
-                  : 'min-h-[32px] px-3 py-1 rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised flex items-center justify-center'
+                  ? 'min-h-[32px] px-3 py-1 rounded-field bg-action-primary text-white font-semibold flex items-center justify-center'
+                  : 'min-h-[32px] px-3 py-1 rounded-field border border-decorative bg-surface-panel text-primary hover:bg-surface-raised flex items-center justify-center'
               }
             >
               {label}
@@ -173,7 +173,7 @@ function SummaryStrip({
   const unresolvedCount = summary.unresolvedCids.length;
   const hasUnresolved = unresolvedCount > 0;
   return (
-    <section className="rounded-xl border border-decorative bg-surface-panel p-4 space-y-3">
+    <section className="rounded-box border border-decorative bg-surface-panel p-4 space-y-3">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-baseline gap-6 flex-wrap">
           <div>
@@ -207,7 +207,7 @@ function SummaryStrip({
 
       {/* [HARD] Băng đỏ INV-1 — đọc unresolvedCids/Usd, CẤM violatingCids */}
       {hasUnresolved && (
-        <div className="rounded-md border border-status-bad-line bg-status-bad-bg text-status-bad-fg px-3 py-2 flex items-center justify-between flex-wrap gap-2">
+        <div className="rounded-field border border-status-bad-line bg-status-bad-bg text-status-bad-fg px-3 py-2 flex items-center justify-between flex-wrap gap-2">
           <div className="text-sm font-medium inline-flex items-center gap-1.5">
             <Icon name="warning" size={14} /> <span className="tabular-nums">{unresolvedCount}</span> CID chưa gán ref ·{' '}
             <span className="tabular-nums">{fmtMoney(summary.unresolvedUsd, 'USD')}</span> chưa vào dự án nào
@@ -241,7 +241,7 @@ function OffersTable({
   filteredCount: number;
 }) {
   return (
-    <section className="rounded-xl border border-decorative bg-surface-panel overflow-x-auto">
+    <section className="rounded-box border border-decorative bg-surface-panel overflow-x-auto">
       <div className="px-3 py-2 text-xs text-secondary border-b border-decorative">
         {filteredCount === totalRaw
           ? <>Hiển thị <span className="font-semibold text-primary tabular-nums">{filteredCount}</span> offer</>
@@ -287,7 +287,7 @@ function OffersTable({
                     </Link>
                     <StatusBadge status={r.status} />
                     {tab === 'all' && r.hasEmptyDomain && (
-                      <span className="inline-flex items-center rounded-md border border-status-warn-line bg-status-warn-bg text-status-warn-fg px-1.5 py-0.5 text-xs font-medium">
+                      <span className="inline-flex items-center rounded-field border border-status-warn-line bg-status-warn-bg text-status-warn-fg px-1.5 py-0.5 text-xs font-medium">
                         thiếu domain
                       </span>
                     )}
@@ -344,7 +344,7 @@ function StatusBadge({ status }: { status: string }) {
     ? 'border-status-warn-line bg-status-warn-bg text-status-warn-fg'
     : 'border-status-good-line bg-status-good-bg text-status-good-fg';
   return (
-    <span className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-xs font-medium ${cls}`}>
+    <span className={`inline-flex items-center rounded-field border px-1.5 py-0.5 text-xs font-medium ${cls}`}>
       {s}
     </span>
   );

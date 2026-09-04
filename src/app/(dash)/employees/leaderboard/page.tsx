@@ -40,7 +40,7 @@ export default async function LeaderboardPage() {
 
     return (
       <div className="max-w-2xl mx-auto py-16 px-4">
-        <div className="rounded-xl border border-status-bad-line bg-status-bad-bg p-8 text-center">
+        <div className="rounded-box border border-status-bad-line bg-status-bad-bg p-8 text-center">
           <div className="flex justify-center mb-3 text-secondary"><Icon name="lock" size={36} /></div>
           <div className="text-lg font-semibold text-status-bad-fg mb-1">403 · Không đủ quyền</div>
           <p className="text-sm text-data-neg">
@@ -49,7 +49,7 @@ export default async function LeaderboardPage() {
           <div className="mt-6">
             <Link
               href="/employees"
-              className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-md border border-status-bad-line bg-white text-data-neg font-semibold hover:bg-status-bad-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+              className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-field border border-status-bad-line bg-white text-data-neg font-semibold hover:bg-status-bad-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
             >
               ← Employees
             </Link>
@@ -69,14 +69,14 @@ export default async function LeaderboardPage() {
     <div className="space-y-4">
       <div>
         <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-bold">Leaderboard</h1>
+          <h1 className="text-2xl font-semibold">Leaderboard</h1>
           <ExplainButton topic="billing-canon" />
         </div>
         <p className="muted text-sm mt-1">
           Ba trục khác hệ — không cộng thành điểm tổng. Commission theo kỳ ({period.fromYm} → {period.toYm}).
           Pay/Ads/Threshold là luỹ kế snapshot (ảnh chụp kỳ mới nhất).
         </p>
-        <div className="mt-2 inline-flex items-center gap-2 rounded-md border border-decorative bg-surface-panel px-2 py-1 text-xs text-secondary">
+        <div className="mt-2 inline-flex items-center gap-2 rounded-field border border-decorative bg-surface-panel px-2 py-1 text-xs text-secondary">
           <Icon name="info" size={12} />
           <span>D6 tạm chốt (ii) · 12/08 — bổ sung sau · RBAC conservative default — RBAC pending</span>
         </div>

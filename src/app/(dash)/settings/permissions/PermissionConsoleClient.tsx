@@ -164,22 +164,22 @@ export default function PermissionConsoleClient() {
 
   if (loading && !data) {
     return (
-      <div style={{ padding: '1rem' }}>
-        <h1 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.25rem' }}>
+      <div style={{ padding: 'var(--sp-5)' }}>
+        <h1 style={{ fontSize: 'var(--type-xl)', fontWeight: 600, marginBottom: 'var(--sp-2)' }}>
           Permission Console
         </h1>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Loading…</p>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--type-md)' }}>Loading…</p>
       </div>
     );
   }
 
   if (!data || !data.ok) {
     return (
-      <div style={{ padding: '1rem' }}>
-        <h1 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.25rem' }}>
+      <div style={{ padding: 'var(--sp-5)' }}>
+        <h1 style={{ fontSize: 'var(--type-xl)', fontWeight: 600, marginBottom: 'var(--sp-2)' }}>
           Permission Console
         </h1>
-        <p style={{ color: 'var(--status-bad-fg)', fontSize: '0.875rem' }}>
+        <p style={{ color: 'var(--status-bad-fg)', fontSize: 'var(--type-md)' }}>
           {msg || data?.error || 'unavailable'}
         </p>
       </div>
@@ -190,12 +190,12 @@ export default function PermissionConsoleClient() {
   const visibleKeySet = new Set(permKeys);
 
   return (
-    <div style={{ padding: '1rem', maxWidth: '1200px' }}>
+    <div style={{ padding: 'var(--sp-5)', maxWidth: '1200px' }}>
       {/* ─── Header ─────────────────────────────────────────────────── */}
-      <h1 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.25rem', color: 'var(--text-primary)' }}>
+      <h1 style={{ fontSize: 'var(--type-xl)', fontWeight: 600, marginBottom: 'var(--sp-2)', color: 'var(--text-primary)' }}>
         Permission Console
       </h1>
-      <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginBottom: '1rem' }}>
+      <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--type-md)', marginBottom: 'var(--sp-5)' }}>
         Vai của bạn: <strong style={{ color: 'var(--text-primary)' }}>{callerRole}</strong>
       </p>
 
@@ -204,11 +204,11 @@ export default function PermissionConsoleClient() {
           role="alert"
           style={{
             padding: '0.5rem 0.75rem',
-            marginBottom: '0.75rem',
+            marginBottom: 'var(--sp-4)',
             background: 'var(--status-bad-bg)',
             color: 'var(--status-bad-fg)',
             borderRadius: '4px',
-            fontSize: '0.875rem',
+            fontSize: 'var(--type-md)',
           }}
         >
           {msg}
@@ -222,18 +222,18 @@ export default function PermissionConsoleClient() {
           background: 'var(--surface-panel)',
           border: '1px solid var(--border-decorative)',
           borderRadius: '6px',
-          padding: '1rem',
-          marginBottom: '1.5rem',
+          padding: 'var(--sp-5)',
+          marginBottom: 'var(--sp-7)',
           boxShadow: 'var(--shadow-panel)',
         }}
       >
         <h2
           id="tier1-heading"
-          style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.75rem', color: 'var(--text-primary)' }}
+          style={{ fontSize: 'var(--type-lg)', fontWeight: 600, marginBottom: 'var(--sp-4)', color: 'var(--text-primary)' }}
         >
           Tầng 1 · Bảng so sánh vai
         </h2>
-        <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
+        <p style={{ fontSize: 'var(--type-sm)', color: 'var(--text-secondary)', marginBottom: 'var(--sp-4)' }}>
           Xem 21 quyền × bậc bạn quản được ({manageableRoles.length}
           {manageableRoles.length === 1 ? ' bậc' : ' bậc'}). Chỉ xem, không tick.
         </p>
@@ -247,13 +247,13 @@ export default function PermissionConsoleClient() {
           background: 'var(--surface-panel)',
           border: '1px solid var(--border-decorative)',
           borderRadius: '6px',
-          padding: '1rem',
+          padding: 'var(--sp-5)',
           boxShadow: 'var(--shadow-panel)',
         }}
       >
         <h2
           id="tier2-heading"
-          style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.75rem', color: 'var(--text-primary)' }}
+          style={{ fontSize: 'var(--type-lg)', fontWeight: 600, marginBottom: 'var(--sp-4)', color: 'var(--text-primary)' }}
         >
           Tầng 2 · Panel người
         </h2>
@@ -271,7 +271,7 @@ export default function PermissionConsoleClient() {
           />
         )}
         {!selectedMember && (
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
+          <p style={{ fontSize: 'var(--type-md)', color: 'var(--text-secondary)', marginTop: 'var(--sp-3)' }}>
             Chọn người ở trên để xem/chỉnh quyền.
           </p>
         )}
@@ -284,7 +284,7 @@ export default function PermissionConsoleClient() {
 function Tier1Grid({ manageableRoles }: { manageableRoles: readonly string[] }) {
   if (manageableRoles.length === 0) {
     return (
-      <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+      <p style={{ fontSize: 'var(--type-md)', color: 'var(--text-secondary)' }}>
         Vai hiện tại không quản bậc nào (bạn là STAFF hoặc góc xem không hợp lệ).
       </p>
     );
@@ -295,17 +295,17 @@ function Tier1Grid({ manageableRoles }: { manageableRoles: readonly string[] }) 
   const gridCols = `minmax(0, 1fr) repeat(${manageableRoles.length}, minmax(72px, 96px))`;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}>
       {/* Header row */}
       <div
         role="row"
         style={{
           display: 'grid',
           gridTemplateColumns: gridCols,
-          gap: '0.5rem',
+          gap: 'var(--sp-3)',
           padding: '0.5rem 0',
           borderBottom: '2px solid var(--border-strong)',
-          fontSize: '0.75rem',
+          fontSize: 'var(--type-sm)',
           fontWeight: 600,
           color: 'var(--text-secondary)',
         }}
@@ -318,14 +318,14 @@ function Tier1Grid({ manageableRoles }: { manageableRoles: readonly string[] }) 
 
       {/* Body: 3 groups × N perms each */}
       {GROUPS.map((group) => (
-        <div key={group.title} style={{ display: 'flex', flexDirection: 'column', gap: '0.125rem' }}>
+        <div key={group.title} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)' }}>
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '0.5rem',
+              gap: 'var(--sp-3)',
               padding: '0.25rem 0',
-              marginTop: '0.25rem',
+              marginTop: 'var(--sp-2)',
             }}
           >
             <span
@@ -338,7 +338,7 @@ function Tier1Grid({ manageableRoles }: { manageableRoles: readonly string[] }) 
               }}
               aria-hidden="true"
             />
-            <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+            <span style={{ fontSize: 'var(--type-sm)', fontWeight: 600, color: 'var(--text-primary)' }}>
               {group.title} ({group.keys.length})
             </span>
           </div>
@@ -351,10 +351,10 @@ function Tier1Grid({ manageableRoles }: { manageableRoles: readonly string[] }) 
                 style={{
                   display: 'grid',
                   gridTemplateColumns: gridCols,
-                  gap: '0.5rem',
+                  gap: 'var(--sp-3)',
                   padding: '0.375rem 0.5rem',
                   borderBottom: '1px solid var(--border-subtle)',
-                  fontSize: '0.813rem',
+                  fontSize: 'var(--type-base)',
                   color: 'var(--text-primary)',
                   alignItems: 'center',
                 }}
@@ -407,21 +407,21 @@ function MemberSelector({
 }) {
   if (members.length === 0) {
     return (
-      <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+      <p style={{ fontSize: 'var(--type-md)', color: 'var(--text-secondary)' }}>
         Không có thành viên nào ở bậc bạn quản được.
       </p>
     );
   }
 
   return (
-    <div style={{ marginBottom: '0.75rem' }}>
+    <div style={{ marginBottom: 'var(--sp-4)' }}>
       <label
         htmlFor="member-select"
         style={{
           display: 'block',
-          fontSize: '0.75rem',
+          fontSize: 'var(--type-sm)',
           color: 'var(--text-secondary)',
-          marginBottom: '0.25rem',
+          marginBottom: 'var(--sp-2)',
         }}
       >
         Chọn người ({members.length}):
@@ -432,7 +432,7 @@ function MemberSelector({
         onChange={(e) => onSelect(e.target.value ? Number(e.target.value) : null)}
         style={{
           padding: '0.375rem 0.5rem',
-          fontSize: '0.875rem',
+          fontSize: 'var(--type-md)',
           background: 'var(--surface-panel)',
           color: 'var(--text-primary)',
           border: '1px solid var(--border-input)',
@@ -465,8 +465,8 @@ function MemberPermissions({
   onToggle: (userId: number, permKey: string, currentlyGranted: boolean) => Promise<void> | void;
 }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.75rem' }}>
-      <div style={{ fontSize: '0.875rem', color: 'var(--text-primary)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', marginTop: 'var(--sp-4)' }}>
+      <div style={{ fontSize: 'var(--type-md)', color: 'var(--text-primary)' }}>
         <strong>{member.name || member.email || `#${member.userId}`}</strong>{' '}
         <span style={{ color: 'var(--text-secondary)' }}>· vai {member.role}</span>
       </div>
@@ -481,9 +481,9 @@ function MemberPermissions({
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.5rem',
+                gap: 'var(--sp-3)',
                 padding: '0.25rem 0',
-                marginBottom: '0.25rem',
+                marginBottom: 'var(--sp-2)',
               }}
             >
               <span
@@ -496,7 +496,7 @@ function MemberPermissions({
                 }}
                 aria-hidden="true"
               />
-              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+              <span style={{ fontSize: 'var(--type-sm)', fontWeight: 600, color: 'var(--text-primary)' }}>
                 {group.title}
               </span>
             </div>
@@ -517,11 +517,11 @@ function MemberPermissions({
                   style={{
                     display: 'grid',
                     gridTemplateColumns: 'minmax(0, 1fr) minmax(120px, 180px) minmax(120px, 200px)',
-                    gap: '0.5rem',
+                    gap: 'var(--sp-3)',
                     alignItems: 'center',
                     padding: '0.375rem 0.5rem',
                     borderBottom: '1px solid var(--border-subtle)',
-                    fontSize: '0.813rem',
+                    fontSize: 'var(--type-base)',
                   }}
                 >
                   <div style={{ minWidth: 0, color: 'var(--text-primary)' }}>{meta?.label ?? permKey}</div>
@@ -532,7 +532,7 @@ function MemberPermissions({
                       onClick={() => onToggle(member.userId, permKey, isOn)}
                       style={{
                         padding: '0.25rem 0.625rem',
-                        fontSize: '0.75rem',
+                        fontSize: 'var(--type-sm)',
                         fontWeight: 500,
                         background: isOn ? 'var(--badge-good-bg)' : 'var(--surface-raised)',
                         color: isOn ? 'var(--text-on-solid)' : 'var(--text-primary)',
@@ -547,7 +547,7 @@ function MemberPermissions({
                       {isOn ? 'ON' : 'OFF'}
                     </button>
                   </div>
-                  <div style={{ fontSize: '0.688rem', color: 'var(--text-secondary)' }}>
+                  <div style={{ fontSize: 'var(--type-xs)', color: 'var(--text-secondary)' }}>
                     {sourceLabel}
                   </div>
                 </div>

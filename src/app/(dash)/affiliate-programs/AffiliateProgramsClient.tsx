@@ -356,14 +356,14 @@ export default function AffiliateProgramsClient() {
   return (
     <div style={{ padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8 }}><Icon name="handshake" size={22} /> Affiliate Programs</h1>
+        <h1 style={{ margin: 0, fontSize: 20, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8 }}><Icon name="handshake" size={22} /> Affiliate Programs</h1>
         <span style={muted}>Tìm chương trình affiliate mới.</span>
       </div>
 
       <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border-decorative)' }}>
         {PLATFORMS.map((p) => (
           <button key={p.key} type="button" onClick={() => setPlatform(p.key)} style={{
-            padding: '10px 16px',
+            padding: '8px 16px',
             background: platform === p.key ? 'white' : 'transparent',
             border: 0,
             borderBottom: platform === p.key ? '2px solid var(--badge-good-bg)' : '2px solid transparent',
@@ -377,7 +377,7 @@ export default function AffiliateProgramsClient() {
       <div style={panel}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 12 }}>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--status-good-fg)' }}>{platform.toUpperCase()} CRAWLER</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--status-good-fg)' }}>{platform.toUpperCase()} CRAWLER</div>
             <div style={muted}>{currentPlatform?.hint}</div>
           </div>
           <button type="button" onClick={startCrawl} disabled={crawling} style={{ ...btnPrimary, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="play_arrow" size={14} /> START CRAWL</button>
@@ -388,7 +388,7 @@ export default function AffiliateProgramsClient() {
             dashboard.html:393-395 (ENABLE / VERIFY CANDIDATES / CONTINUE). LKCRM
             server-side verify (P2.2), consent flag chỉ dùng cho UX parity. */}
         {platform === 'rewardful' && (
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10, padding: 10, background: 'var(--surface-page)', borderRadius: 4, border: '1px solid var(--border-decorative)' }}>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8, padding: 8, background: 'var(--surface-page)', borderRadius: 4, border: '1px solid var(--border-decorative)' }}>
             <button type="button" onClick={toggleVerifyEnabled} style={{ ...btn, background: verifyEnabled ? 'var(--status-good-bg)' : 'var(--surface-raised)', color: verifyEnabled ? 'var(--status-good-fg)' : 'var(--text-primary)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
               <Icon name={verifyEnabled ? 'check_circle' : 'verified_user'} size={13} /> {verifyEnabled ? 'BROWSER VERIFY ENABLED' : 'ENABLE BROWSER VERIFY'}
             </button>
@@ -406,13 +406,13 @@ export default function AffiliateProgramsClient() {
             /settings/crawler-tokens page + endpoint — panel này chỉ link tới đó
             + gợi ý mở marketplace. Không quản token inline (giữ security surface). */}
         {platform === 'uppromote' && (
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10, padding: 10, background: 'var(--surface-page)', borderRadius: 4, border: '1px solid var(--border-decorative)' }}>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8, padding: 8, background: 'var(--surface-page)', borderRadius: 4, border: '1px solid var(--border-decorative)' }}>
             <span style={{ ...muted, alignSelf: 'center' }}>Bearer token yêu cầu bởi UpPromote crawler.</span>
             <Link href="/settings/crawler-tokens" style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="vpn_key" size={13} /> Quản lý tokens →</Link>
             <a href="https://app.uppromote.com" target="_blank" rel="noopener noreferrer" style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="open_in_new" size={13} /> OPEN MARKETPLACE</a>
           </div>
         )}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8 }}>
           <Field label="Mode">
             <select value={mode} onChange={(e) => setMode(e.target.value)} style={inp}>
               <option value="discover">Incremental Discovery</option>
@@ -435,16 +435,16 @@ export default function AffiliateProgramsClient() {
         </div>
 
         {currentPlatform?.supportsSources && (
-          <details style={{ marginTop: 12, borderTop: '1px solid var(--border-decorative)', paddingTop: 10 }}>
+          <details style={{ marginTop: 12, borderTop: '1px solid var(--border-decorative)', paddingTop: 8 }}>
             <summary style={{ fontWeight: 600, fontSize: 12, cursor: 'pointer', color: 'var(--status-good-fg)' }}>REWARDFUL DISCOVERY SOURCES / IMPORT</summary>
-            <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8 }}>
+            <div style={{ marginTop: 8, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8 }}>
               {DISCOVERY_SOURCES.map((s) => (
                 <label key={s.v} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, cursor: 'pointer' }} title={s.hint}>
                   <input type="checkbox" className="lp-checkbox" checked={enabledSources.has(s.v)} onChange={() => toggleSource(s.v)} /> {s.l}
                 </label>
               ))}
             </div>
-            <div style={{ marginTop: 10 }}>
+            <div style={{ marginTop: 8 }}>
               <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Import candidates (portal hoặc merchant domain)</div>
               <textarea value={candidatesInput} onChange={(e) => setCandidatesInput(e.target.value)} rows={3}
                 placeholder="try.rewardful.com&#10;portal.rewardful.com&#10;merchant1.com"
@@ -480,7 +480,7 @@ export default function AffiliateProgramsClient() {
 
         {view === 'programs' && (
           <>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 10 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 8 }}>
               <span style={muted}>{selected.size} / {items.length} selected · {total} total {platform}</span>
               <select value={status} onChange={(e) => setStatus(e.target.value)} style={inp}>
                 {STATUS_OPTIONS.map((s) => <option key={s.v} value={s.v}>{s.l}</option>)}
@@ -519,7 +519,7 @@ export default function AffiliateProgramsClient() {
             Bulk VERIFY selected qua runVerify(pendingOnly=false, selection). */}
         {view === 'candidates' && (
           <>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 10 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 8 }}>
               <span style={muted}>{selectedCandidates.size} / {items.length} selected · candidates cần verify</span>
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search candidates..." style={{ ...inp, flex: 1, minWidth: 200 }} />
               <span style={{ flex: 1 }} />
@@ -563,8 +563,8 @@ export default function AffiliateProgramsClient() {
                     <td style={{ ...td, fontSize: 12 }}>{new Date(j.startedAt).toLocaleString('vi-VN')}</td>
                     <td style={{ ...td, fontSize: 12 }}>{dur !== null ? `${dur}s` : (j.status === 'running' ? 'running...' : '—')}</td>
                     <td style={{ ...td, textAlign: 'center' }}>
-                      {canPause && <button type="button" onClick={() => jobAction(j.id, 'pause')} style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icon name="stop" size={11} /> PAUSE</button>}
-                      {canResume && <button type="button" onClick={() => jobAction(j.id, 'resume')} style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 3, background: 'var(--status-good-bg)', color: 'var(--status-good-fg)' }}><Icon name="play_arrow" size={11} /> RESUME</button>}
+                      {canPause && <button type="button" onClick={() => jobAction(j.id, 'pause')} style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 2 }}><Icon name="stop" size={11} /> PAUSE</button>}
+                      {canResume && <button type="button" onClick={() => jobAction(j.id, 'resume')} style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 2, background: 'var(--status-good-bg)', color: 'var(--status-good-fg)' }}><Icon name="play_arrow" size={11} /> RESUME</button>}
                     </td>
                   </tr>
                 );
@@ -576,7 +576,7 @@ export default function AffiliateProgramsClient() {
 
       <details style={panel}>
         <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 13 }}>DATA MANAGEMENT</summary>
-        <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
           <button type="button" onClick={() => exportProgramsXlsx('rewardful')} style={btn}>XLSX REWARDFUL ({counts.rewardful || 0})</button>
           <button type="button" onClick={() => exportProgramsXlsx('goaffpro')} style={btn}>XLSX GOAFFPRO ({counts.goaffpro || 0})</button>
           <button type="button" onClick={() => exportProgramsXlsx('uppromote')} style={btn}>XLSX UPPROMOTE ({counts.uppromote || 0})</button>
@@ -634,7 +634,7 @@ function ProgramsTable({ platform, items, loading, selected, toggle, toggleAll }
   };
   const applyCell = (p: Program) => {
     const url = safeHttpUrl(p.signupUrl);
-    return url ? <a href={url} target="_blank" rel="noopener noreferrer" style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icon name="open_in_new" size={11} /> APPLY</a> : <span style={{ color: 'var(--text-secondary)' }}>—</span>;
+    return url ? <a href={url} target="_blank" rel="noopener noreferrer" style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 2 }}><Icon name="open_in_new" size={11} /> APPLY</a> : <span style={{ color: 'var(--text-secondary)' }}>—</span>;
   };
 
   if (platform === 'rewardful') {
@@ -769,7 +769,7 @@ function CandidatesTable({ items, loading, selected, toggle, toggleAll }: {
               <td style={{ ...td, fontSize: 11, color: 'var(--text-secondary)' }}>{v?.sources?.length ? v.sources.join(', ') : '—'}</td>
               <td style={{ ...td, fontSize: 12, color: 'var(--text-secondary)' }}>{v?.lastVerifiedAt ? new Date(v.lastVerifiedAt).toLocaleDateString('vi-VN') : '—'}</td>
               <td style={{ ...td, textAlign: 'center' }}>
-                {url && <a href={url} target="_blank" rel="noopener noreferrer" style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icon name="open_in_new" size={11} /> Mở</a>}
+                {url && <a href={url} target="_blank" rel="noopener noreferrer" style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 2 }}><Icon name="open_in_new" size={11} /> Mở</a>}
               </td>
             </tr>
           );
@@ -785,7 +785,7 @@ const btn: React.CSSProperties = { padding: '8px 14px', background: 'var(--surfa
 const btnPrimary: React.CSSProperties = { ...btn, background: 'var(--badge-good-bg)', color: 'white', border: '1px solid var(--status-good-fg)' };
 const btnDanger: React.CSSProperties = { ...btn, background: 'var(--badge-bad-bg)', color: 'white', border: '1px solid var(--status-bad-fg)' };
 const btnDisabled: React.CSSProperties = { ...btn, background: 'var(--border-decorative)', color: 'var(--text-secondary)', cursor: 'not-allowed', pointerEvents: 'none' };
-const btnSm: React.CSSProperties = { ...btn, padding: '5px 10px', fontSize: 12 };
+const btnSm: React.CSSProperties = { ...btn, padding: '4px 8px', fontSize: 12 };
 const muted: React.CSSProperties = { color: 'var(--text-secondary)', fontSize: 12 };
 const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' };
 const td: React.CSSProperties = { padding: '6px', verticalAlign: 'middle' };

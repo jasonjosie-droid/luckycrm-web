@@ -181,7 +181,7 @@ export default function ReconciliationWorkspace({
       </div>
 
       {/* Nhãn dải hệ + kỳ (D126c · nhãn đặt ở NHÓM, không rải từng số) */}
-      <section className="rounded-xl border border-decorative bg-surface-panel p-3">
+      <section className="rounded-box border border-decorative bg-surface-panel p-3">
         <div className="text-xs text-secondary mb-2" style={{ fontStyle: 'italic' }}>
           <b>Hệ VNĐ.</b> Kỳ đang xem: <b>{period.from} → {period.to}</b>.
           Số dư cuối kỳ tại các nơi giữ = FLOAT — <b>tiền còn đó, chưa tiêu</b>.
@@ -190,13 +190,13 @@ export default function ReconciliationWorkspace({
       </section>
 
       {/* Bảng 8 vế + waterfall */}
-      <section className="rounded-xl border border-decorative bg-surface-panel p-4">
+      <section className="rounded-box border border-decorative bg-surface-panel p-4">
         <div className="text-sm font-semibold text-primary mb-3">
           8 số hạng · phương trình đóng
         </div>
 
         {rec.missing.length > 0 && (
-          <div className="rounded-md border border-status-bad-line bg-status-bad-bg p-3 mb-3 text-sm">
+          <div className="rounded-field border border-status-bad-line bg-status-bad-bg p-3 mb-3 text-sm">
             <b className="text-data-neg">Chưa đủ dữ liệu · thiếu vế:</b>{' '}
             <span className="text-data-neg">{rec.missing.join(' · ')}</span>
             <div className="text-xs text-secondary mt-1">
@@ -328,7 +328,7 @@ export default function ReconciliationWorkspace({
       {/* V4 · Nhóm ③ D125c — MỘT nguồn hai bề mặt (K5b `/expenses` là nguồn thứ
           nhất; đây là bề mặt thứ hai của cùng dữ liệu). Đợt nạp trong kỳ + custody
           tồn đọng — CẤM tính tồn đọng lần thứ hai (RULE-3 · prompt V4). */}
-      <section className="rounded-xl border border-decorative bg-surface-panel p-4">
+      <section className="rounded-box border border-decorative bg-surface-panel p-4">
         <div className="text-sm font-semibold text-primary mb-2">
           Đợt nạp trong kỳ — kiểm khớp với FLOAT tồn đọng
         </div>
@@ -381,7 +381,7 @@ export default function ReconciliationWorkspace({
       </section>
 
       {/* V1/V3 · Custody ledger — sổ nhập tại chỗ, FOUNDER+ (D40 · D92b) */}
-      <section className="rounded-xl border border-decorative bg-surface-panel p-4">
+      <section className="rounded-box border border-decorative bg-surface-panel p-4">
         <div className="text-sm font-semibold text-primary mb-2">
           Sổ nhập số dư nơi giữ
         </div>
@@ -390,7 +390,7 @@ export default function ReconciliationWorkspace({
           Nhập lại số dư của cùng một nơi giữ trong cùng kỳ sẽ ghi đè dòng cũ.
         </div>
         {hasCustodyWarnings && (
-          <div className="rounded-md border border-status-bad-line bg-status-bad-bg p-2 mb-2 text-xs text-data-neg">
+          <div className="rounded-field border border-status-bad-line bg-status-bad-bg p-2 mb-2 text-xs text-data-neg">
             {warnings.currencyRatesMissing.length > 0 && (
               <div>Chưa có rate giá vốn cho: <b>{warnings.currencyRatesMissing.join(', ')}</b> — thêm ít nhất một đợt nạp có Rate ở Fund Tầng 3.</div>
             )}
@@ -407,7 +407,7 @@ export default function ReconciliationWorkspace({
       </section>
 
       {/* K9b · V6 · sổ ký quỹ 2 chân (nhịp 2 · D32) — 2 tab: NƠI GIỮ + CHUYỂN TIỀN */}
-      <section className="rounded-xl border border-decorative bg-surface-panel p-4">
+      <section className="rounded-box border border-decorative bg-surface-panel p-4">
         <div className="text-sm font-semibold text-primary mb-2">
           Sổ ký quỹ 2 chân
         </div>

@@ -242,7 +242,7 @@ export default function ReportsClient({ reports, users, telegramConfigs, recentR
                 <tr key={r.id}>
                   <td className="text-xs muted">{fmtDateTime(r.createdAt)}</td>
                   <td className="font-medium">{r.reportName}</td>
-                  <td><span className="text-xs font-bold" style={{ color: r.status === 'OK' ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{r.status}</span></td>
+                  <td><span className="text-xs font-semibold" style={{ color: r.status === 'OK' ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{r.status}</span></td>
                   <td className="text-xs muted font-mono">{r.durationMs}ms</td>
                   <td className="text-xs font-mono">{r.emailsSent} email · {r.telegramSent} tg · {r.inappSent} bell</td>
                   <td className="text-xs muted" style={{ maxWidth: 300 }}>{r.errorMessage || '—'}</td>
@@ -256,7 +256,7 @@ export default function ReportsClient({ reports, users, telegramConfigs, recentR
               <li key={r.id} className="lp-mobile-card">
                 <div className="lp-mobile-card-header">
                   <span className="text-xs muted">{fmtDateTime(r.createdAt)}</span>
-                  <span className="text-xs font-bold" style={{ color: r.status === 'OK' ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{r.status}</span>
+                  <span className="text-xs font-semibold" style={{ color: r.status === 'OK' ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{r.status}</span>
                 </div>
                 <div className="lp-mobile-card-row">
                   <span className="lp-mobile-card-label">Report</span>

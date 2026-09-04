@@ -66,7 +66,7 @@ export default async function FundPage(
 
     return (
       <div className="max-w-2xl mx-auto py-16 px-4">
-        <div className="rounded-xl border border-status-bad-line bg-status-bad-bg p-8 text-center">
+        <div className="rounded-box border border-status-bad-line bg-status-bad-bg p-8 text-center">
           <div className="flex justify-center mb-3 text-secondary"><Icon name="lock" size={36} /></div>
           <div className="text-lg font-semibold text-status-bad-fg mb-1">403 · Không đủ quyền</div>
           <p className="text-sm text-data-neg">
@@ -75,7 +75,7 @@ export default async function FundPage(
           <div className="mt-6">
             <Link
               href="/dashboard"
-              className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-md border border-status-bad-line bg-white text-data-neg font-semibold hover:bg-status-bad-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+              className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-field border border-status-bad-line bg-white text-data-neg font-semibold hover:bg-status-bad-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
             >
               ← Dashboard
             </Link>

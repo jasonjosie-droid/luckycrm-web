@@ -196,7 +196,7 @@ export default async function CidRiskPage({ searchParams }: PgProps) {
       {/* Filters row */}
       <FiltersRow status={parsed.status ?? 'risk'} currency={parsed.currency ?? ''} />
 
-      <section className="rounded-xl border border-decorative bg-surface-panel overflow-x-auto">
+      <section className="rounded-box border border-decorative bg-surface-panel overflow-x-auto">
         <table className="lp-table min-w-full text-sm">
           <thead>
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
@@ -301,7 +301,7 @@ function StatusChip({ status }: { status: string }) {
     : s === 'DEACTIVE' ? 'border-decorative bg-surface-raised text-secondary'
     : 'border-status-good-line bg-status-good-bg text-status-good-fg';
   return (
-    <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${cls}`}>
+    <span className={`inline-flex items-center rounded-field border px-2 py-0.5 text-xs font-semibold ${cls}`}>
       {s}
     </span>
   );
@@ -337,7 +337,7 @@ async function UnresolvedView({ session }: { session: Awaited<ReturnType<typeof 
 
       <FiltersRow status="unresolved" currency="" />
 
-      <section className="rounded-xl border border-decorative bg-surface-panel overflow-x-auto">
+      <section className="rounded-box border border-decorative bg-surface-panel overflow-x-auto">
         <table className="lp-table min-w-full text-sm">
           <thead>
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
@@ -388,7 +388,7 @@ function UnresolvedReasonChip({ reason }: { reason: UnresolvedCidDetail['reason'
     ? 'border-status-warn-line bg-status-warn-bg text-status-warn-fg'
     : 'border-decorative bg-surface-raised text-secondary';
   return (
-    <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${cls}`}>
+    <span className={`inline-flex items-center rounded-field border px-2 py-0.5 text-xs font-medium ${cls}`}>
       {reason}
     </span>
   );
@@ -411,8 +411,8 @@ function FiltersRow({ status, currency }: { status: string; currency: string }) 
             href={`/cid-risk?status=${encodeURIComponent(s)}${currency ? `&currency=${encodeURIComponent(currency)}` : ''}`}
             className={
               active
-                ? 'min-h-[32px] px-3 py-1 rounded-md bg-action-primary text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
-                : 'min-h-[32px] px-3 py-1 rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+                ? 'min-h-[32px] px-3 py-1 rounded-field bg-action-primary text-white font-semibold flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+                : 'min-h-[32px] px-3 py-1 rounded-field border border-decorative bg-surface-panel text-primary hover:bg-surface-raised flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus'
             }
           >
             {s}

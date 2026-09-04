@@ -384,12 +384,12 @@
 .ring-primary
 .rounded
 .rounded-box
+.rounded-field
 .rounded-full
 .rounded-lg
 .rounded-md
 .rounded-none
 .rounded-selector
-.rounded-sm
 .rounded-xl
 .scroll-mt-24
 .self-center
