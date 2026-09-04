@@ -114,7 +114,7 @@ jobs:
 
       - name: Render guards (bootstrap mode — write baselines)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.bootstrap }}
-        run: KT_DS_RENDER=1 UPDATE_KT_DS_BASELINES=1 node tests/kt-ds-render-viewports.test.mjs
+        run: KT_DS_RENDER=1 UPDATE_KT_DS_BASELINES=1 KT_DS_BASELINE_ALLOW_NEW=1 node tests/kt-ds-render-viewports.test.mjs
 
       - name: Upload render baselines artifact (bootstrap only)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.bootstrap }}
