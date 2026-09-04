@@ -33,7 +33,7 @@ export default async function Page() {
 
     return (
       <div className="max-w-2xl mx-auto py-16 px-4">
-        <div className="rounded-xl border border-status-bad-line bg-status-bad-bg p-8 text-center">
+        <div className="rounded-box border border-status-bad-line bg-status-bad-bg p-8 text-center">
           <div className="flex justify-center mb-3 text-secondary">
             <Icon name="lock" size={36} />
           </div>

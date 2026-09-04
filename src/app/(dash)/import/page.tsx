@@ -9,7 +9,7 @@ export default async function ImportPage() {
   if (!await hasWsRole(session, 'STAFF')) redirect('/dashboard');
   return (
     <div className="max-w-4xl">
-      <h1 className="text-2xl font-bold mb-1">Manual JSON Import</h1>
+      <h1 className="text-2xl font-strong mb-1">Manual JSON Import</h1>
       <p className="muted text-sm mb-6">Dán dữ liệu JSON để nhập tài khoản và chiến dịch thủ công.</p>
       <ImportClient />
     </div>

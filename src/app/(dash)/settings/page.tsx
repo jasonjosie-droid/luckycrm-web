@@ -78,12 +78,12 @@ export default async function SettingsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Settings</h1>
+      <h1 className="text-2xl font-strong mb-1">Settings</h1>
       <p className="muted text-sm mb-6">Trung tâm cấu hình Lucky CRM.</p>
 
       {visibleGroups.map((g) => (
         <section key={g.title} className="mb-8">
-          <h2 className="text-sm font-semibold uppercase tracking-wider muted mb-3">{g.title}</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wide muted mb-3">{g.title}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {g.cards.map((c) => (
               <Link key={c.href} href={c.href} className="card p-5 hover:opacity-95 flex items-start gap-4">

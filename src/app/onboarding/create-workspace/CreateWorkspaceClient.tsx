@@ -38,7 +38,7 @@ export default function CreateWorkspaceClient({ userName }: { userName: string }
       <div className="card p-8" style={{ width: 460 }}>
         <div className="mb-6">
           <div className="text-xs muted uppercase tracking-wide">Lucky CRM · Bước cuối</div>
-          <div className="font-bold text-xl mt-1">Tạo workspace đầu tiên</div>
+          <div className="font-strong text-xl mt-1">Tạo workspace đầu tiên</div>
           <div className="muted text-sm mt-2">
             Xin chào <strong>{userName}</strong>. Workspace là khu vực làm việc riêng biệt của team bạn — accounts, campaigns, member đều thuộc về workspace này.
           </div>

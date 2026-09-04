@@ -26,9 +26,9 @@ export default function DatabaseTab({ items }: Props) {
             <li key={it.id}>
               <button
                 onClick={() => setSelectedId(it.id)}
-                className={`w-full text-left px-3 py-2 text-sm hover:bg-surface-raised ${
+                className={'w-full text-left px-3 py-2 text-sm hover:bg-surface-raised ' + (
                   it.id === selected?.id ? 'bg-surface-raised font-semibold' : ''
-                }`}
+                )}
               >
                 {it.label}
               </button>

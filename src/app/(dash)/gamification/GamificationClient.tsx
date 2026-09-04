@@ -60,14 +60,14 @@ export default function GamificationClient({ board, badges, employees, canManage
             <tbody>
               {board.map((s, i) => (
                 <tr key={s.employeeId}>
-                  <td className="font-mono text-center">{i < 3 ? <span className="inline-flex items-center gap-1 text-status-good-fg font-bold">#{i + 1}</span> : i + 1}</td>
+                  <td className="font-mono text-center">{i < 3 ? <span className="inline-flex items-center gap-1 text-status-good-fg font-strong">#{i + 1}</span> : i + 1}</td>
                   <td className="font-medium">{s.name}</td>
-                  <td><span className="font-mono text-sm font-bold" style={{ color: s.level >= 5 ? 'var(--badge-good-bg)' : s.level >= 3 ? 'var(--text-primary)' : 'var(--text-secondary)' }}>Lv {s.level}</span></td>
+                  <td><span className="font-mono text-sm font-strong" style={{ color: s.level >= 5 ? 'var(--badge-good-bg)' : s.level >= 3 ? 'var(--text-primary)' : 'var(--text-secondary)' }}>Lv {s.level}</span></td>
                   <td className="font-mono font-semibold">{s.xp.toLocaleString()}</td>
                   <td style={{ minWidth: 140 }}>
                     {s.nextLevelXp ? (
                       <>
-                        <div style={{ height: 6, background: 'var(--border-decorative)', borderRadius: 3, overflow: 'hidden' }}>
+                        <div style={{ height: 6, background: 'var(--border-decorative)', borderRadius: 'var(--radius-selector)', overflow: 'hidden' }}>
                           <div style={{ width: s.progress + '%', height: '100%', background: 'var(--badge-good-bg)' }} />
                         </div>
                         <div className="text-xs muted mt-0.5">{s.xp} / {s.nextLevelXp}</div>
@@ -100,17 +100,17 @@ export default function GamificationClient({ board, badges, employees, canManage
             <div key={b.id} className="card p-4">
               <div className="flex items-start justify-between mb-2">
                 <div className="text-3xl">{b.icon || <Icon name="star" size={28} />}</div>
-                <span className="text-xs font-bold" style={{ color: RARITY_COLORS[b.rarity] }}>{b.rarity}</span>
+                <span className="text-xs font-strong" style={{ color: RARITY_COLORS[b.rarity] }}>{b.rarity}</span>
               </div>
               <div className="font-semibold mb-1">{b.name}</div>
               <div className="text-xs muted mb-2">{b.description || 'Không mô tả'}</div>
               <div className="flex justify-between text-xs">
                 <span className="font-mono muted">{b.key}</span>
-                <span className="font-mono font-bold">+{b.points} XP</span>
+                <span className="font-mono font-strong">+{b.points} XP</span>
               </div>
               {b.autoRule && <div className="text-xs muted mt-1">Auto rule: <code>{b.autoRule}</code></div>}
               {canAdmin && (
-                <button className="lp-btn mt-3" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => deleteBadge(b.id)}>Xoá</button>
+                <button className="lp-btn mt-3" style={{ height: 'var(--ctl-sm)', padding: 'var(--sp-0) var(--sp-3)', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => deleteBadge(b.id)}>Xoá</button>
               )}
             </div>
           ))}

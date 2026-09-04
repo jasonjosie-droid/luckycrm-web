@@ -20,7 +20,7 @@ function SignupInner() {
       <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--surface)' }}>
         <div className="card p-8" style={{ width: 420 }}>
           <div className="text-xs muted uppercase tracking-wide">Lucky CRM</div>
-          <div className="font-bold text-lg mt-1 mb-3" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name="lock" size={18} /> Cần invite code</div>
+          <div className="font-strong text-lg mt-1 mb-3" style={{ display: "inline-flex", alignItems: "center", gap: 'var(--sp-2b)' }}><Icon name="lock" size={18} /> Cần invite code</div>
           <div className="text-sm mb-4">
             Đăng ký Lucky CRM chỉ khả dụng qua invite link. Liên hệ FOUNDER của team để nhận link mời.
           </div>
@@ -74,7 +74,7 @@ function SignupInner() {
     <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--surface)' }}>
       <div className="card p-8" style={{ width: 380 }}>
         <div className="mb-6">
-          <div className="font-bold text-lg">Đăng ký Lucky CRM</div>
+          <div className="font-strong text-lg">Đăng ký Lucky CRM</div>
           <div className="muted text-xs">Quản lý Google Ads đa workspace</div>
           {invite && (
             <div className="text-xs mt-3 p-2" style={{ background: 'var(--surface)', borderRadius: 6 }}>

@@ -62,11 +62,11 @@ function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
       type="button"
       onClick={() => onChange(m)}
       aria-pressed={mode === m}
-      className={`flex-1 px-3 py-2 rounded border text-sm text-left ${
+      className={'flex-1 px-3 py-2 rounded border text-sm text-left ' + (
         mode === m
           ? 'border-primary bg-primary/5 text-primary'
           : 'border-input bg-surface text-secondary hover:text-primary'
-      }`}
+      )}
     >
       <div className="font-medium">{label}</div>
       <div className="text-xs text-secondary mt-0.5">{hint}</div>
@@ -260,7 +260,7 @@ function SingleForm({ initialDomain }: { initialDomain: string }) {
             onClick={handleSuggest}
             disabled={!suggestion}
             className="lp-btn"
-            style={{ padding: '6px 14px', fontSize: 13 }}
+            style={{ padding: 'var(--sp-2b) var(--sp-4)', fontSize: 13 }}
             title={suggestion ? `Gợi ý: ${suggestion}` : 'Nhập domain trước để gợi ý'}
           >
             Gợi ý{suggestion ? `: ${suggestion}` : ''}
@@ -280,7 +280,7 @@ function SingleForm({ initialDomain }: { initialDomain: string }) {
           type="submit"
           disabled={!canSubmit}
           className="lp-btn lp-btn-primary"
-          style={{ padding: '8px 20px', fontSize: 14 }}
+          style={{ padding: 'var(--sp-3) var(--sp-6)', fontSize: 14 }}
         >
           {submitting ? 'Đang tạo…' : 'Tạo dự án'}
         </button>
@@ -469,7 +469,7 @@ function BulkForm() {
           onClick={parseAndPreview}
           disabled={previewing || !raw.trim() || creating}
           className="lp-btn"
-          style={{ padding: '6px 14px', fontSize: 13 }}
+          style={{ padding: 'var(--sp-2b) var(--sp-4)', fontSize: 13 }}
         >
           {previewing ? 'Đang xem trước…' : 'Xem trước'}
         </button>
@@ -479,7 +479,7 @@ function BulkForm() {
             onClick={createSelected}
             disabled={creating || selectedCount === 0}
             className="lp-btn lp-btn-primary"
-            style={{ padding: '6px 14px', fontSize: 13 }}
+            style={{ padding: 'var(--sp-2b) var(--sp-4)', fontSize: 13 }}
           >
             {creating ? 'Đang tạo…' : `Tạo ${selectedCount} dự án`}
           </button>
@@ -567,5 +567,5 @@ function HintLine({ hint }: { hint: { text: string; kind: 'ok' | 'err' | 'idle' 
       : hint.kind === 'ok'
       ? 'text-green-500'
       : 'text-secondary';
-  return <p className={`text-xs mt-1 ${cls}`}>{hint.text}</p>;
+  return <p className={'text-xs mt-1 ' + cls}>{hint.text}</p>;
 }

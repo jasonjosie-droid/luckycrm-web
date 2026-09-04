@@ -381,34 +381,34 @@ export default function AdsScannerClient() {
   const totalPages = pageSize === 'all' ? 1 : Math.max(1, Math.ceil(total / Number(pageSize)));
 
   return (
-    <div style={{ padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8 }}><Icon name="radar" size={22} /> Ads Scanner</h1>
+    <div style={{ padding: 'var(--sp-6)', maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 'var(--sp-4)' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--sp-4)' }}>
+        <h1 style={{ margin: 'var(--sp-0)', fontSize: 'var(--type-xl)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-3)' }}><Icon name="radar" size={22} /> Ads Scanner</h1>
         <span style={muted}>Quét quảng cáo và transparency của Google Ads.</span>
       </div>
 
       <div style={panel}>
         <div style={sectionTitle}>Bắt đầu scan</div>
-        <div style={{ display: 'flex', gap: 4, marginBottom: 8 }}>
+        <div style={{ display: 'flex', gap: 'var(--sp-2)', marginBottom: 'var(--sp-3)' }}>
           <TabBtn active={mode === 'domain'} onClick={() => setMode('domain')}>Domain</TabBtn>
           <TabBtn active={mode === 'advertiser'} onClick={() => setMode('advertiser')}>Advertiser</TabBtn>
         </div>
         <textarea value={targetsInput} onChange={(e) => setTargetsInput(e.target.value)} rows={4}
           placeholder={mode === 'domain' ? 'heygen.com\nexample.com' : 'AR12345678\nAR98765432'}
           style={{ ...inp, fontFamily: 'monospace', fontSize: 13 }} />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginTop: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 'var(--sp-3)', marginTop: 'var(--sp-3)' }}>
           <Field label="Format"><select value={format} onChange={(e) => setFormat(e.target.value)} style={inp} disabled={mode === 'advertiser'}>{FORMATS.map((f) => <option key={f}>{f}</option>)}</select></Field>
           <Field label="Giới hạn"><select value={limit} onChange={(e) => setLimit(e.target.value)} style={inp}>{LIMITS.map((l) => <option key={l.v} value={l.v}>{l.l}</option>)}</select></Field>
           <Field label="Từ ngày (DD/MM/YYYY)"><input value={startDate} onChange={(e) => setStartDate(e.target.value)} placeholder="01/01/2026" style={inp} disabled={mode === 'advertiser'} /></Field>
           <Field label="Đến ngày (DD/MM/YYYY)"><input value={endDate} onChange={(e) => setEndDate(e.target.value)} placeholder="31/12/2026" style={inp} disabled={mode === 'advertiser'} /></Field>
           <Field label="Country"><select value={country} onChange={(e) => setCountry(e.target.value)} style={inp} disabled={mode === 'advertiser'}>{COUNTRIES.map((c) => <option key={c.v} value={c.v}>{c.l}</option>)}</select></Field>
         </div>
-        {mode === 'advertiser' && <div style={{ ...muted, marginTop: 6 }}>Advertiser scan luôn lấy toàn bộ; Format/date/country chỉ áp dụng Domain.</div>}
-        <div style={{ display: 'flex', gap: 8, marginTop: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+        {mode === 'advertiser' && <div style={{ ...muted, marginTop: 'var(--sp-2b)' }}>Advertiser scan luôn lấy toàn bộ; Format/date/country chỉ áp dụng Domain.</div>}
+        <div style={{ display: 'flex', gap: 'var(--sp-3)', marginTop: 'var(--sp-3)', alignItems: 'center', flexWrap: 'wrap' }}>
           <button type="button" onClick={startScan} disabled={scanning || !targetsInput.trim()} style={btnPrimary}>Scan tất cả</button>
-          {scanning && <button type="button" onClick={cancel} style={{ ...btnDanger, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="stop" size={14} /> STOP</button>}
+          {scanning && <button type="button" onClick={cancel} style={{ ...btnDanger, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="stop" size={14} /> STOP</button>}
           <span style={{ flex: 1, minWidth: 20 }} />
-          <button type="button" onClick={savePreset} style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="save" size={12} /> Lưu preset</button>
+          <button type="button" onClick={savePreset} style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="save" size={12} /> Lưu preset</button>
           <select onChange={(e) => e.target.value && loadPreset(e.target.value)} value="" style={inp}>
             <option value="">Load preset...</option>
             {Object.keys(presets).map((n) => <option key={n} value={n}>{n}</option>)}
@@ -425,11 +425,11 @@ export default function AdsScannerClient() {
 
       {(scanning || batchProgress.total > 0) && (
         <div style={panel}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, fontSize: 13 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 'var(--sp-2b)', fontSize: 13 }}>
             <strong>Scan Console</strong>
             <span style={muted}>{batchProgress.done}/{batchProgress.total} target</span>
           </div>
-          <div style={{ height: 8, background: 'var(--surface-sunken)', borderRadius: 4, overflow: 'hidden', marginBottom: 8 }}>
+          <div style={{ height: 8, background: 'var(--surface-sunken)', borderRadius: 4, overflow: 'hidden', marginBottom: 'var(--sp-3)' }}>
             <div style={{ height: '100%', width: `${batchProgress.total ? (batchProgress.done / batchProgress.total * 100) : 0}%`, background: 'var(--badge-good-bg)', transition: 'width 0.2s' }} />
           </div>
           <LogConsole logs={logs} />
@@ -438,7 +438,7 @@ export default function AdsScannerClient() {
       )}
 
       <div style={panel}>
-        <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border-decorative)', marginBottom: 12 }}>
+        <div style={{ display: 'flex', gap: 'var(--sp-2)', borderBottom: '1px solid var(--border-decorative)', marginBottom: 'var(--sp-4)' }}>
           <TabBtn active={view === 'ads'} onClick={() => setView('ads')}>Ads</TabBtn>
           <TabBtn active={view === 'domains'} onClick={() => setView('domains')}>Domains</TabBtn>
           <TabBtn active={view === 'advertisers'} onClick={() => setView('advertisers')}>Advertisers</TabBtn>
@@ -447,12 +447,12 @@ export default function AdsScannerClient() {
 
         {view !== 'sessions' && (
           <>
-            <div style={{ display: 'flex', gap: 4, marginBottom: 10, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 'var(--sp-2)', marginBottom: 'var(--sp-3)', flexWrap: 'wrap' }}>
               {STATUS_TABS.map((s) => (
                 <button key={s.v} type="button" onClick={() => setStatusMode(s.v)} title={s.hint}
                   style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 4,
-                    padding: '5px 12px', fontSize: 12,
+                    display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)',
+                    padding: 'var(--sp-2) var(--sp-4)', fontSize: 12,
                     background: statusMode === s.v ? 'var(--status-good-bg)' : 'var(--surface-raised)',
                     color: statusMode === s.v ? 'var(--status-good-fg)' : 'var(--text-primary)',
                     border: statusMode === s.v ? '1px solid var(--status-good-border)' : '1px solid var(--border-decorative)',
@@ -462,37 +462,37 @@ export default function AdsScannerClient() {
             </div>
 
             {statusMode === 'active' && (
-              <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+              <div style={{ display: 'flex', gap: 'var(--sp-3)', marginBottom: 'var(--sp-3)' }}>
                 <label style={{ fontSize: 12, fontWeight: 600, alignSelf: 'center' }}>Last shown ≤ ngày:</label>
                 <input value={activeDays} onChange={(e) => setActiveDays(e.target.value)} type="number" min={1} style={{ ...inp, width: 100 }} />
               </div>
             )}
             {statusMode === 'new' && (
-              <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+              <div style={{ display: 'flex', gap: 'var(--sp-3)', marginBottom: 'var(--sp-3)' }}>
                 <label style={{ fontSize: 12, fontWeight: 600, alignSelf: 'center' }}>First shown ≤ ngày:</label>
                 <input value={newDays} onChange={(e) => setNewDays(e.target.value)} type="number" min={1} style={{ ...inp, width: 100 }} />
               </div>
             )}
             {statusMode === 'winner' && (
-              <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
-                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600, alignSelf: 'center' }}><Icon name="rocket_launch" size={12} /> Days running ≥:</label>
+              <div style={{ display: 'flex', gap: 'var(--sp-3)', marginBottom: 'var(--sp-3)' }}>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)', fontSize: 12, fontWeight: 600, alignSelf: 'center' }}><Icon name="rocket_launch" size={12} /> Days running ≥:</label>
                 <input value={winnerDays} onChange={(e) => setWinnerDays(e.target.value)} type="number" min={1} style={{ ...inp, width: 100 }} />
               </div>
             )}
             {statusMode === 'vip' && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600 }}><Icon name="star" size={12} /> Số creative ≥</span>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--sp-3)', marginBottom: 'var(--sp-3)' }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)', fontSize: 12, fontWeight: 600 }}><Icon name="star" size={12} /> Số creative ≥</span>
                   <input value={vipAds} onChange={(e) => setVipAds(e.target.value)} type="number" min={1} style={inp} />
                 </label>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600 }}><Icon name="star" size={12} /> Last shown ≤ ngày</span>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)', fontSize: 12, fontWeight: 600 }}><Icon name="star" size={12} /> Last shown ≤ ngày</span>
                   <input value={vipDays} onChange={(e) => setVipDays(e.target.value)} type="number" min={1} style={inp} />
                 </label>
               </div>
             )}
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-3)', alignItems: 'center', marginBottom: 'var(--sp-4)' }}>
               <select value={filterFormat} onChange={(e) => setFilterFormat(e.target.value)} style={inp}>
                 <option value="all">Mọi format</option>
                 <option value="text">TEXT</option><option value="image">IMAGE</option><option value="video">VIDEO</option>
@@ -501,14 +501,14 @@ export default function AdsScannerClient() {
               <span style={{ flex: 1 }} />
               {(view === 'ads' || view === 'domains') && (
                 <>
-                  <button type="button" onClick={() => sendSelectedToSpyHub('domains')} disabled={!selected.size} style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="push_pin" size={13} /> SpyHub ({selected.size})</button>
-                  <Link href={trafficHref} style={{ ...(selectedDomainsForCampaign.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="trending_up" size={13} /> Traffic</Link>
-                  <Link href={bulkCampaignHref} style={{ ...(selectedDomainsForCampaign.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="rocket_launch" size={13} /> Bulk Campaign</Link>
-                  <Link href={createProjectHref} style={{ ...(selectedDomainsForCampaign.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="add_circle" size={13} /> Tạo dự án</Link>
+                  <button type="button" onClick={() => sendSelectedToSpyHub('domains')} disabled={!selected.size} style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="push_pin" size={13} /> SpyHub ({selected.size})</button>
+                  <Link href={trafficHref} style={{ ...(selectedDomainsForCampaign.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="trending_up" size={13} /> Traffic</Link>
+                  <Link href={bulkCampaignHref} style={{ ...(selectedDomainsForCampaign.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="rocket_launch" size={13} /> Bulk Campaign</Link>
+                  <Link href={createProjectHref} style={{ ...(selectedDomainsForCampaign.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="add_circle" size={13} /> Tạo dự án</Link>
                 </>
               )}
               {view === 'advertisers' && (
-                <button type="button" onClick={() => sendSelectedToSpyHub('advertisers')} disabled={!selected.size} style={{ ...btnPrimary, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="push_pin" size={13} /> Gửi {selected.size} advertiser sang SpyHub</button>
+                <button type="button" onClick={() => sendSelectedToSpyHub('advertisers')} disabled={!selected.size} style={{ ...btnPrimary, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="push_pin" size={13} /> Gửi {selected.size} advertiser sang SpyHub</button>
               )}
               <span style={muted} title="Ext parity: nếu tick > 0 → chỉ export selected; nếu 0 tick → export tất cả current view">Export ({exportLabelSuffix}):</span>
               <button type="button" onClick={exportCsv} disabled={exportCount === 0} style={btnSm}>CSV</button>
@@ -518,7 +518,7 @@ export default function AdsScannerClient() {
             </div>
 
             {view === 'ads' && advertiserChips.length > 0 && (
-              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 10 }}>
+              <div style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', marginBottom: 'var(--sp-3)' }}>
                 <span style={muted}>Advertiser filter:</span>
                 <button type="button" onClick={() => setAdvertiserFilter('')} style={advertiserFilter === '' ? chipActive : chip}>All</button>
                 {advertiserChips.map(([id, name]) => (
@@ -544,9 +544,9 @@ export default function AdsScannerClient() {
                 <th style={th}><input type="checkbox" className="lp-checkbox" checked={visibleAds.length > 0 && selected.size === visibleAds.length} onChange={(e) => toggleAll(visibleAds, e.target.checked)} /></th>
                 {isAdvertiser && (
                   <th style={th}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2b)' }}>
                       Domain
-                      <button type="button" onClick={extractAllDomains} disabled={!ads.length} title="Extract toàn bộ domain từ Creative ID (LuckyAds Ext parity)" style={{ ...btnSm, padding: '2px 6px', fontSize: 10, display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                      <button type="button" onClick={extractAllDomains} disabled={!ads.length} title="Extract toàn bộ domain từ Creative ID (LuckyAds Ext parity)" style={{ ...btnSm, padding: 'var(--sp-1) var(--sp-2b)', fontSize: 10, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
                         <Icon name="bolt" size={11} /> Extract all
                       </button>
                     </span>
@@ -554,9 +554,9 @@ export default function AdsScannerClient() {
                 )}
                 {isAdvertiser && (
                   <th style={{ ...th, textAlign: 'center' }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2b)' }}>
                       Traffic/mo
-                      <select value={trafficFilter} onChange={(e) => setTrafficFilter(e.target.value as typeof trafficFilter)} style={{ ...inp, padding: '1px 4px', fontSize: 10 }} title="Lọc theo Traffic/mo">
+                      <select value={trafficFilter} onChange={(e) => setTrafficFilter(e.target.value as typeof trafficFilter)} style={{ ...inp, padding: 'var(--sp-0) var(--sp-2)', fontSize: 10 }} title="Lọc theo Traffic/mo">
                         <option value="">Tất cả</option>
                         <option value="1m">≥ 1M/mo</option>
                         <option value="100k">≥ 100K/mo</option>
@@ -564,7 +564,7 @@ export default function AdsScannerClient() {
                         <option value="lt10k">&lt; 10K/mo</option>
                         <option value="none">Chưa có dữ liệu</option>
                       </select>
-                      <button type="button" onClick={bulkExtractTraffic} disabled={!ads.length} title="Bulk enrich SimilarWeb cho domain hiển thị" style={{ ...btnSm, padding: '2px 4px', fontSize: 10 }}>
+                      <button type="button" onClick={bulkExtractTraffic} disabled={!ads.length} title="Bulk enrich SimilarWeb cho domain hiển thị" style={{ ...btnSm, padding: 'var(--sp-1) var(--sp-2)', fontSize: 10 }}>
                         <Icon name="bolt" size={11} />
                       </button>
                     </span>
@@ -585,7 +585,7 @@ export default function AdsScannerClient() {
                     type="button"
                     onClick={() => setSortDir(sortDir === 'desc' ? 'asc' : 'desc')}
                     title="Click để đảo chiều sort theo Last shown"
-                    style={{ border: 0, background: 'transparent', padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                    style={{ border: 0, background: 'transparent', padding: 'var(--sp-0)', cursor: 'pointer', color: 'inherit', font: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}
                     className="focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
                     Hiển thị gần nhất <span style={{ opacity: 0.6, fontSize: 10 }}>{lsSortIcon}</span>
@@ -690,9 +690,9 @@ export default function AdsScannerClient() {
         )}
 
         {view !== 'sessions' && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, borderTop: '1px solid var(--border-decorative)', paddingTop: 12 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'var(--sp-4)', borderTop: '1px solid var(--border-decorative)', paddingTop: 'var(--sp-4)' }}>
             <span style={muted}>Trang {page}/{totalPages} · {total} record</span>
-            <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: 'var(--sp-2b)', alignItems: 'center' }}>
               <button type="button" onClick={() => setPage(Math.max(1, page - 1))} disabled={page <= 1} style={btnSm}>Trước</button>
               <select value={pageSize} onChange={(e) => setPageSize(e.target.value)} style={inp}>
                 {PAGE_SIZES.map((v) => <option key={v} value={v}>{v}</option>)}
@@ -705,7 +705,7 @@ export default function AdsScannerClient() {
 
       <details style={panel}>
         <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 13 }}>Quản lý dữ liệu Ads Scanner</summary>
-        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+        <div style={{ display: 'flex', gap: 'var(--sp-3)', marginTop: 'var(--sp-3)' }}>
           <button type="button" onClick={deleteSelected} disabled={!selected.size} style={btnDanger}>Xoá {selected.size} đã chọn</button>
           <button type="button" onClick={deleteAll} style={btnDanger}>Xoá toàn bộ AdCreative</button>
         </div>
@@ -731,11 +731,11 @@ function downloadBlob(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' }}>{label}</span>{children}</label>;
+  return <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' }}><span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' }}>{label}</span>{children}</label>;
 }
 function TabBtn({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return <button type="button" onClick={onClick} style={{
-    padding: '8px 14px', background: active ? 'var(--badge-good-bg)' : 'transparent', color: active ? 'white' : 'var(--text-primary)',
+    padding: 'var(--sp-3) var(--sp-4)', background: active ? 'var(--badge-good-bg)' : 'transparent', color: active ? 'white' : 'var(--text-primary)',
     border: 0, borderBottom: active ? '2px solid var(--badge-good-bg)' : '2px solid transparent',
     fontWeight: active ? 700 : 500, cursor: 'pointer', fontSize: 13, borderRadius: 4,
   }}>{children}</button>;
@@ -743,7 +743,7 @@ function TabBtn({ active, onClick, children }: { active: boolean; onClick: () =>
 function FormatBadge({ f }: { f: string }) {
   const map: Record<string, string> = { text: 'var(--action-quiet-bg)', image: 'var(--status-warn-bg)', video: 'var(--status-warn-bg)' };
   const fg: Record<string, string> = { text: 'var(--action-primary-bg-hover)', image: 'var(--chart-series-6)', video: 'var(--status-warn-fg)' };
-  return <span style={{ padding: '2px 6px', borderRadius: 4, background: map[f] || 'var(--border-decorative)', color: fg[f] || 'var(--text-primary)', fontSize: 10, fontWeight: 600 }}>{f?.toUpperCase()}</span>;
+  return <span style={{ padding: 'var(--sp-1) var(--sp-2b)', borderRadius: 4, background: map[f] || 'var(--border-decorative)', color: fg[f] || 'var(--text-primary)', fontSize: 10, fontWeight: 600 }}>{f?.toUpperCase()}</span>;
 }
 // Nt-3 P3 · Format monthly visits as SimilarWeb style: 1.2M, 100K, 3.4K, 950, — nếu null.
 function formatTraffic(v: number | null | undefined): string {
@@ -782,21 +782,21 @@ function PreviewCell({ url, isOwner, advertiser }: { url: string | null | undefi
   return (
     <div style={{ position: 'relative', width: 180, minHeight: 48 }}>
       {isOwner && (
-        <span style={{ position: 'absolute', top: -4, right: -4, background: 'var(--status-good-bg)', color: 'var(--status-good-fg)', borderRadius: '50%', padding: 2, display: 'inline-flex' }} title="Owner (isOwner=true)">
+        <span style={{ position: 'absolute', top: -4, right: -4, background: 'var(--status-good-bg)', color: 'var(--status-good-fg)', borderRadius: '50%', padding: 'var(--sp-1)', display: 'inline-flex' }} title="Owner (isOwner=true)">
           <Icon name="check_circle" size={12} />
         </span>
       )}
       {safe ? (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: 4, border: '1px solid var(--border-decorative)', borderRadius: 4, background: 'var(--surface-raised)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2b)', padding: 'var(--sp-2)', border: '1px solid var(--border-decorative)', borderRadius: 4, background: 'var(--surface-raised)' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={safe} alt="" style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 3 }} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+          <img src={safe} alt="" style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 'var(--radius-selector)' }} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
           <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             <span style={{ fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{advertiser || '—'}</span>
             <span style={{ fontSize: 10, color: 'var(--text-secondary)' }}>Preview</span>
           </div>
         </div>
       ) : (
-        <div style={{ padding: '8px 10px', border: '1px dashed var(--border-decorative)', borderRadius: 4, fontSize: 11, color: 'var(--text-secondary)', fontStyle: 'italic' }}>
+        <div style={{ padding: 'var(--sp-3) var(--sp-3)', border: '1px dashed var(--border-decorative)', borderRadius: 4, fontSize: 11, color: 'var(--text-secondary)', fontStyle: 'italic' }}>
           Dynamic preview
         </div>
       )}
@@ -809,12 +809,12 @@ function CreativeIdCell({ id, firstShown }: { id: string | null | undefined; fir
   if (!id) return <span style={{ color: 'var(--text-secondary)' }}>—</span>;
   const isNew = firstShown ? (Date.now() - new Date(firstShown).getTime()) < 7 * 24 * 60 * 60 * 1000 : false;
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
       <span style={{ fontFamily: 'monospace', fontSize: 11 }}>{id}</span>
-      <button type="button" onClick={() => navigator.clipboard.writeText(id).catch(() => {})} title="Copy Creative ID" style={{ padding: 2, background: 'transparent', border: 0, cursor: 'pointer', color: 'var(--text-secondary)' }}>
+      <button type="button" onClick={() => navigator.clipboard.writeText(id).catch(() => {})} title="Copy Creative ID" style={{ padding: 'var(--sp-1)', background: 'transparent', border: 0, cursor: 'pointer', color: 'var(--text-secondary)' }}>
         <Icon name="content_copy" size={11} />
       </button>
-      {isNew && <span style={{ padding: '1px 5px', background: 'var(--status-good-bg)', color: 'var(--status-good-fg)', fontSize: 9, fontWeight: 700, borderRadius: 3 }}>Mới</span>}
+      {isNew && <span style={{ padding: 'var(--sp-0) var(--sp-2)', background: 'var(--status-good-bg)', color: 'var(--status-good-fg)', fontSize: 'var(--type-2xs)', fontWeight: 600, borderRadius: 'var(--radius-selector)' }}>Mới</span>}
     </span>
   );
 }
@@ -826,7 +826,7 @@ function OpenCreativeBtn({ advertiserId, creativeId, imageUrl }: { advertiserId:
     : (imageUrl && /^https?:\/\//i.test(imageUrl) ? imageUrl : null);
   if (!href) return <span style={{ color: 'var(--text-secondary)' }}>—</span>;
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" title="Mở creative trên Google Ads Transparency" style={{ display: 'inline-flex', alignItems: 'center', gap: 3, padding: '3px 8px', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 11, textDecoration: 'none' }}>
+    <a href={href} target="_blank" rel="noopener noreferrer" title="Mở creative trên Google Ads Transparency" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)', padding: 'var(--sp-1) var(--sp-3)', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 11, textDecoration: 'none' }}>
       <Icon name="open_in_new" size={11} /> Mở
     </a>
   );
@@ -839,22 +839,22 @@ function SessionStatusBadge({ status }: { status: string }) {
     paused: { bg: 'var(--surface-sunken)', fg: 'var(--text-primary)' },
   };
   const s = map[status] || { bg: 'var(--surface-sunken)', fg: 'var(--text-primary)' };
-  return <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{status}</span>;
+  return <span style={{ padding: 'var(--sp-1) var(--sp-3)', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{status}</span>;
 }
 
-const panel: React.CSSProperties = { background: 'white', border: '1px solid var(--border-decorative)', borderRadius: 8, padding: 16 };
-const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 700, marginBottom: 10, color: 'var(--status-good-fg)', textTransform: 'uppercase', letterSpacing: 0.5 };
-const inp: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 13 };
-const btn: React.CSSProperties = { padding: '8px 14px', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
+const panel: React.CSSProperties = { background: 'white', border: '1px solid var(--border-decorative)', borderRadius: 8, padding: 'var(--sp-5)' };
+const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 600, marginBottom: 'var(--sp-3)', color: 'var(--status-good-fg)', textTransform: 'uppercase', letterSpacing: 'var(--ls-normal)' };
+const inp: React.CSSProperties = { padding: 'var(--sp-2b) var(--sp-3)', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 13 };
+const btn: React.CSSProperties = { padding: 'var(--sp-3) var(--sp-4)', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
 const btnPrimary: React.CSSProperties = { ...btn, background: 'var(--badge-good-bg)', color: 'white', border: '1px solid var(--status-good-fg)' };
 const btnDanger: React.CSSProperties = { ...btn, background: 'var(--badge-bad-bg)', color: 'white', border: '1px solid var(--status-bad-fg)' };
 const btnDisabled: React.CSSProperties = { ...btn, background: 'var(--border-decorative)', color: 'var(--text-secondary)', cursor: 'not-allowed', pointerEvents: 'none' };
-const btnSm: React.CSSProperties = { ...btn, padding: '5px 10px', fontSize: 12 };
+const btnSm: React.CSSProperties = { ...btn, padding: 'var(--sp-2) var(--sp-3)', fontSize: 12 };
 const muted: React.CSSProperties = { color: 'var(--text-secondary)', fontSize: 12 };
-const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' };
-const td: React.CSSProperties = { padding: '6px', verticalAlign: 'middle' };
+const th: React.CSSProperties = { padding: 'var(--sp-3) var(--sp-2b)', textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' };
+const td: React.CSSProperties = { padding: 'var(--sp-2b)', verticalAlign: 'middle' };
 const tableStyle: React.CSSProperties = { width: '100%', borderCollapse: 'collapse', fontSize: 13 };
 const tableHead: React.CSSProperties = { background: 'var(--surface-page)' };
-const emptyRow: React.CSSProperties = { padding: 20, textAlign: 'center', color: 'var(--text-secondary)' };
-const chip: React.CSSProperties = { padding: '2px 8px', fontSize: 11, background: 'var(--surface-raised)', border: '1px solid var(--border-decorative)', borderRadius: 12, cursor: 'pointer', color: 'var(--text-primary)' };
+const emptyRow: React.CSSProperties = { padding: 'var(--sp-6)', textAlign: 'center', color: 'var(--text-secondary)' };
+const chip: React.CSSProperties = { padding: 'var(--sp-1) var(--sp-3)', fontSize: 11, background: 'var(--surface-raised)', border: '1px solid var(--border-decorative)', borderRadius: 'var(--radius-box)', cursor: 'pointer', color: 'var(--text-primary)' };
 const chipActive: React.CSSProperties = { ...chip, background: 'var(--badge-good-bg)', color: 'white', border: '1px solid var(--status-good-fg)' };

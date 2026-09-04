@@ -121,7 +121,6 @@
 .focus\:outline-none:focus
 .focus\:ring-2:focus
 .focus\:ring-focus:focus
-.font-bold
 .font-medium
 .font-mono
 .font-normal
@@ -274,7 +273,7 @@
 .md\:pr-3
 .md\:px-4
 .md\:px-5
-.md\:rounded-xl
+.md\:rounded-box
 .md\:table
 .md\:text-sm
 .md\:w-full
@@ -460,7 +459,6 @@
 .top-0
 .top-full
 .tracking-wide
-.tracking-wider
 .transform
 .transition
 .transition-colors
@@ -485,6 +483,5 @@
 .xl\:grid-cols-4
 .xl\:grid-cols-5
 .xl\:min-h-\[500px\]
-.z-10
-.z-50
+.z-dropdown
 .z-modal

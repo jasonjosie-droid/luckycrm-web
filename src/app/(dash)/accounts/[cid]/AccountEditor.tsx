@@ -51,7 +51,7 @@ export default function AccountEditor({
       </div>
       <label className="block mt-3">
         <span className="muted text-xs">Ghi chú nội bộ</span>
-        <textarea className="lp-input mt-1" rows={3} value={note} onChange={(e) => setNote(e.target.value)} disabled={!canWrite} style={{ height: 'auto', padding: 10 }} />
+        <textarea className="lp-input mt-1" rows={3} value={note} onChange={(e) => setNote(e.target.value)} disabled={!canWrite} style={{ height: 'auto', padding: 'var(--sp-3)' }} />
       </label>
       {canWrite && (
         <div className="flex items-center gap-3 mt-4">

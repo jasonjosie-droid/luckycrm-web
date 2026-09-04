@@ -31,7 +31,7 @@ export default function FormField({ label, hint, error, required, children, clas
     : children;
 
   return (
-    <div className={`flex flex-col gap-2 ${className ?? ''}`}>
+    <div className={'flex flex-col gap-2 ' + (className ?? '')}>
       <label htmlFor={inputId} className="text-primary text-xs font-medium">
         {label}
         {required && <span aria-hidden="true" className="text-status-bad-fg ml-0.5">*</span>}

@@ -100,7 +100,7 @@ export default function InviteClient({
       <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--surface)' }}>
         <div className="card p-8" style={{ width: 420 }}>
           <div className="text-xs muted uppercase tracking-wide">Lucky CRM</div>
-          <div className="font-bold text-lg mt-1 mb-2">Không thể nhận lời mời</div>
+          <div className="font-strong text-lg mt-1 mb-2">Không thể nhận lời mời</div>
           <div className="text-sm mb-4">{msg}</div>
           <div className="text-xs muted mb-4">Liên hệ người mời để nhận mã mời mới.</div>
           <Link href="/login" className="lp-btn lp-btn-primary w-full inline-block text-center">Về trang đăng nhập</Link>
@@ -122,11 +122,11 @@ export default function InviteClient({
     <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--surface)' }}>
       <div className="card p-8" style={{ width: 480 }}>
         <div className="text-xs muted uppercase tracking-wide">Lucky CRM · Lời mời</div>
-        <div className="font-bold text-xl mt-1 mb-4">
+        <div className="font-strong text-xl mt-1 mb-4">
           Bạn được mời {targetLabel}
         </div>
         <div className="text-sm mb-5">
-          <div><strong>{invite.inviterName}</strong> mời bạn với vai <span className="font-mono text-xs" style={{ background: 'var(--surface)', padding: '2px 6px', borderRadius: 4 }}>{invite.invitedRole}</span>.</div>
+          <div><strong>{invite.inviterName}</strong> mời bạn với vai <span className="font-mono text-xs" style={{ background: 'var(--surface)', padding: 'var(--sp-1) var(--sp-2b)', borderRadius: 4 }}>{invite.invitedRole}</span>.</div>
         </div>
 
         {isLoggedIn && (

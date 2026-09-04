@@ -92,9 +92,9 @@ export default function TelegramClient({ initial, envConfigured }: { initial: Cf
                 <td>{c.enabled ? <Icon name="check" size={12} /> : '—'}</td>
                 <td>
                   <div className="flex gap-1">
-                    <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => test(c)}>Test</button>
-                    <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11 }} onClick={() => toggle(c)}>{c.enabled ? 'Disable' : 'Enable'}</button>
-                    <button className="lp-btn" style={{ height: 26, padding: '0 8px', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => del(c.id)}>Xoá</button>
+                    <button className="lp-btn" style={{ height: 'var(--ctl-sm)', padding: 'var(--sp-0) var(--sp-3)', fontSize: 11 }} onClick={() => test(c)}>Test</button>
+                    <button className="lp-btn" style={{ height: 'var(--ctl-sm)', padding: 'var(--sp-0) var(--sp-3)', fontSize: 11 }} onClick={() => toggle(c)}>{c.enabled ? 'Disable' : 'Enable'}</button>
+                    <button className="lp-btn" style={{ height: 'var(--ctl-sm)', padding: 'var(--sp-0) var(--sp-3)', fontSize: 11, color: 'var(--data-neg)' }} onClick={() => del(c.id)}>Xoá</button>
                   </div>
                 </td>
               </tr>

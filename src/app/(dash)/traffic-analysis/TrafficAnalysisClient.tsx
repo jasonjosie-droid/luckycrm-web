@@ -310,13 +310,13 @@ export default function TrafficAnalysisClient() {
   }
 
   return (
-    <div style={{ padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-        <h1 className="text-2xl font-bold inline-flex items-center gap-2" style={{ margin: 0 }}><Icon name="trending_up" size={20} /> Traffic Analysis</h1>
+    <div style={{ padding: 'var(--sp-6)', maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 'var(--sp-4)' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--sp-4)', flexWrap: 'wrap' }}>
+        <h1 className="text-2xl font-strong inline-flex items-center gap-2" style={{ margin: 'var(--sp-0)' }}><Icon name="trending_up" size={20} /> Traffic Analysis</h1>
         <span className="muted text-sm">Phân tích traffic domain và phát hiện xu hướng.</span>
       </div>
 
-      <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+      <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-3)', alignItems: 'center' }}>
         <select value={activeBatchId} onChange={(e) => setActiveBatchId(e.target.value)} style={inp}>
           <option value="">— Chọn batch —</option>
           {batches.map((b) => <option key={b.id} value={b.id}>{b.name} ({b.domains.length})</option>)}
@@ -324,10 +324,10 @@ export default function TrafficAnalysisClient() {
         <button type="button" onClick={createBatch} style={btn}>+ Batch mới</button>
         <button type="button" onClick={deleteBatch} disabled={!activeBatchId} style={btnDanger}>Xóa batch</button>
         <span style={{ flex: 1 }} />
-        <button type="button" onClick={loadMatching} disabled={!activeBatchId || !items.length} style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="link" size={14} /> Matching record</button>
-        <button type="button" onClick={() => enrichAll(true)} disabled={enriching || !items.length} style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="refresh" size={14} /> Retry failed</button>
-        <button type="button" onClick={() => enrichAll(false)} disabled={enriching || !items.length} style={{ ...btnPrimary, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="rocket_launch" size={14} /> Enrich all ({items.length})</button>
-        {enriching && <button type="button" onClick={cancel} style={{ ...btnDanger, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="stop" size={14} /> Dừng</button>}
+        <button type="button" onClick={loadMatching} disabled={!activeBatchId || !items.length} style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="link" size={14} /> Matching record</button>
+        <button type="button" onClick={() => enrichAll(true)} disabled={enriching || !items.length} style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="refresh" size={14} /> Retry failed</button>
+        <button type="button" onClick={() => enrichAll(false)} disabled={enriching || !items.length} style={{ ...btnPrimary, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="rocket_launch" size={14} /> Enrich all ({items.length})</button>
+        {enriching && <button type="button" onClick={cancel} style={{ ...btnDanger, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="stop" size={14} /> Dừng</button>}
       </div>
 
       {activeBatchId && (
@@ -337,7 +337,7 @@ export default function TrafficAnalysisClient() {
             <textarea value={manualInput} onChange={(e) => setManualInput(e.target.value)} rows={3}
               placeholder="everbee.com&#10;heygen.com"
               style={{ ...inp, width: '100%', fontFamily: 'monospace', fontSize: 13 }} />
-            <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
+            <div style={{ marginTop: 'var(--sp-3)', display: 'flex', gap: 'var(--sp-3)' }}>
               <button type="button" onClick={addDomains} disabled={!manualInput.trim()} style={btnPrimary}>+ Thêm vào batch</button>
             </div>
             <label
@@ -349,29 +349,29 @@ export default function TrafficAnalysisClient() {
                 if (f) handleFile(f);
               }}
               style={{
-                marginTop: 10, display: 'block', padding: 20, textAlign: 'center',
+                marginTop: 'var(--sp-3)', display: 'block', padding: 'var(--sp-6)', textAlign: 'center',
                 border: dragOver ? '2px dashed var(--badge-good-bg)' : '2px dashed var(--border-decorative)',
                 background: dragOver ? 'var(--status-good-bg)' : 'var(--surface-raised)',
                 borderRadius: 6, cursor: 'pointer',
               }}>
               <strong style={{ fontSize: 13 }}>Thả Excel/CSV vào đây hoặc bấm để chọn file</strong>
-              <div style={{ ...muted, marginTop: 4 }}>.xlsx · .xls · .csv — auto detect column Domain/URL/Website/Host</div>
+              <div style={{ ...muted, marginTop: 'var(--sp-2)' }}>.xlsx · .xls · .csv — auto detect column Domain/URL/Website/Host</div>
               <input type="file" accept=".xlsx,.xls,.csv" onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])} style={{ display: 'none' }} />
             </label>
           </div>
 
           {(enriching || progress.total > 0) && (
             <div style={panel}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, fontSize: 13 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 'var(--sp-2b)', fontSize: 13 }}>
                 <strong>Enrich progress</strong>
                 <span style={muted}>{progress.done}/{progress.total}</span>
               </div>
-              <div style={{ height: 8, background: 'var(--border-decorative)', borderRadius: 4, overflow: 'hidden', marginBottom: 8 }}>
+              <div style={{ height: 8, background: 'var(--border-decorative)', borderRadius: 4, overflow: 'hidden', marginBottom: 'var(--sp-3)' }}>
                 <div style={{ height: '100%', width: `${progress.total ? (progress.done / progress.total * 100) : 0}%`, background: 'var(--badge-good-bg)', transition: 'width 0.2s' }} />
               </div>
-              <div style={{ background: 'var(--surface-console)', color: 'var(--text-on-console)', padding: 10, fontFamily: 'monospace', fontSize: 11, height: 160, overflow: 'auto', borderRadius: 6 }}>
+              <div style={{ background: 'var(--surface-console)', color: 'var(--text-on-console)', padding: 'var(--sp-3)', fontFamily: 'monospace', fontSize: 11, height: 160, overflow: 'auto', borderRadius: 6 }}>
                 {logs.map((l, i) => (
-                  <div key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, width: '100%' }}>
+                  <div key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)', width: '100%' }}>
                     <Icon name={LEVEL_SLUG[l.level]} size={11} />
                     <span style={{ opacity: 0.6 }}>{l.ts ? new Date(l.ts).toLocaleTimeString() : ''}</span>
                     <span>{l.text}</span>
@@ -381,7 +381,7 @@ export default function TrafficAnalysisClient() {
             </div>
           )}
 
-          <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+          <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-3)', alignItems: 'center' }}>
             <span style={muted}>Đã chọn {selected.size}/{filtered.length} · Tổng {items.length}</span>
             <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} style={inp}>
               <option value="all">Tất cả trạng thái</option>
@@ -392,12 +392,12 @@ export default function TrafficAnalysisClient() {
             </select>
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm domain..." style={{ ...inp, flex: 1, minWidth: 200 }} />
             <span style={{ flex: 1 }} />
-            <button type="button" onClick={sendToSpyHub} disabled={!selected.size} style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="push_pin" size={13} /> SpyHub ({selected.size})</button>
-            <Link href={adsScannerHref} style={{ ...(selected.size ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="radar" size={13} /> Quét Affiliate</Link>
-            <Link href={bulkCampaignHref} style={{ ...(selected.size ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="rocket_launch" size={13} /> Bulk Campaign</Link>
-            <Link href={createProjectHref} style={{ ...(selected.size ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="add_circle" size={13} /> Tạo dự án</Link>
+            <button type="button" onClick={sendToSpyHub} disabled={!selected.size} style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="push_pin" size={13} /> SpyHub ({selected.size})</button>
+            <Link href={adsScannerHref} style={{ ...(selected.size ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="radar" size={13} /> Quét Affiliate</Link>
+            <Link href={bulkCampaignHref} style={{ ...(selected.size ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="rocket_launch" size={13} /> Bulk Campaign</Link>
+            <Link href={createProjectHref} style={{ ...(selected.size ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="add_circle" size={13} /> Tạo dự án</Link>
             <button type="button" onClick={exportCsv} disabled={!items.length} style={btnSm}>CSV</button>
-            <button type="button" onClick={exportGoogleSheet} disabled={!items.length} title="Xuất Excel định dạng cột F→Q cho Google Sheet" style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="description" size={12} /> XLSX cho Google Sheet</button>
+            <button type="button" onClick={exportGoogleSheet} disabled={!items.length} title="Xuất Excel định dạng cột F→Q cho Google Sheet" style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="description" size={12} /> XLSX cho Google Sheet</button>
             <button type="button" onClick={removeSelected} disabled={!selected.size} style={btnDanger}>Xóa đã chọn</button>
           </div>
 
@@ -438,9 +438,9 @@ export default function TrafficAnalysisClient() {
                 </tbody>
               </table>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, borderTop: '1px solid var(--border-decorative)', paddingTop: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'var(--sp-4)', borderTop: '1px solid var(--border-decorative)', paddingTop: 'var(--sp-4)' }}>
               <span style={muted}>Trang {page}/{totalPages} · {filtered.length} filtered</span>
-              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+              <div style={{ display: 'flex', gap: 'var(--sp-2b)', alignItems: 'center' }}>
                 <button type="button" onClick={() => setPage(Math.max(1, page - 1))} disabled={page <= 1} style={btnSm}>Trước</button>
                 <select value={pageSize} onChange={(e) => { setPageSize(e.target.value); setPage(1); }} style={inp}>
                   {PAGE_SIZES.map((v) => <option key={v} value={v}>{v}</option>)}
@@ -453,7 +453,7 @@ export default function TrafficAnalysisClient() {
       )}
 
       {!activeBatchId && (
-        <div style={{ ...panel, textAlign: 'center', color: 'var(--text-secondary)', padding: 40 }}>
+        <div style={{ ...panel, textAlign: 'center', color: 'var(--text-secondary)', padding: 'var(--sp-9)' }}>
           Chưa có batch nào. Bấm <strong>+ Batch mới</strong> hoặc gửi domain từ SpyHub / Ads Scanner.
         </div>
       )}
@@ -483,7 +483,7 @@ function StatusBadge({ status }: { status: string }) {
     error: { bg: 'var(--status-bad-bg)', fg: 'var(--status-bad-fg)', label: 'Error' },
   };
   const s = map[status] || { bg: 'var(--surface-raised)', fg: 'var(--text-primary)', label: status };
-  return <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{s.label}</span>;
+  return <span style={{ padding: 'var(--sp-1) var(--sp-3)', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{s.label}</span>;
 }
 function TrendBadge({ trend }: { trend: string | null }) {
   if (!trend) return <span>—</span>;
@@ -495,7 +495,7 @@ function TrendBadge({ trend }: { trend: string | null }) {
   };
   const s = meta[trend] || { bg: 'var(--surface-raised)', fg: 'var(--text-primary)' };
   return (
-    <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+    <span style={{ padding: 'var(--sp-1) var(--sp-3)', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
       {trend === 'Uptrend' ? <Icon name="trending_up" size={11} />
         : trend === 'Downtrend' ? <Icon name="trending_down" size={11} />
         : trend === 'Neutral' ? <Icon name="trending_flat" size={11} />
@@ -505,17 +505,17 @@ function TrendBadge({ trend }: { trend: string | null }) {
   );
 }
 
-const panel: React.CSSProperties = { background: 'white', border: '1px solid var(--border-decorative)', borderRadius: 8, padding: 16 };
-const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 700, marginBottom: 10, color: 'var(--status-good-fg)', textTransform: 'uppercase', letterSpacing: 0.5 };
-const inp: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 13 };
-const btn: React.CSSProperties = { padding: '8px 14px', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
+const panel: React.CSSProperties = { background: 'white', border: '1px solid var(--border-decorative)', borderRadius: 8, padding: 'var(--sp-5)' };
+const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 600, marginBottom: 'var(--sp-3)', color: 'var(--status-good-fg)', textTransform: 'uppercase', letterSpacing: 'var(--ls-normal)' };
+const inp: React.CSSProperties = { padding: 'var(--sp-2b) var(--sp-3)', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 13 };
+const btn: React.CSSProperties = { padding: 'var(--sp-3) var(--sp-4)', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
 const btnPrimary: React.CSSProperties = { ...btn, background: 'var(--badge-good-bg)', color: 'white', border: '1px solid var(--status-good-fg)' };
 const btnDanger: React.CSSProperties = { ...btn, background: 'var(--badge-bad-bg)', color: 'white', border: '1px solid var(--status-bad-fg)' };
 const btnDisabled: React.CSSProperties = { ...btn, background: 'var(--border-decorative)', color: 'var(--text-secondary)', cursor: 'not-allowed', pointerEvents: 'none' };
-const btnSm: React.CSSProperties = { ...btn, padding: '5px 10px', fontSize: 12 };
+const btnSm: React.CSSProperties = { ...btn, padding: 'var(--sp-2) var(--sp-3)', fontSize: 12 };
 const muted: React.CSSProperties = { color: 'var(--text-secondary)', fontSize: 12 };
-const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' };
-const td: React.CSSProperties = { padding: '6px', verticalAlign: 'middle' };
+const th: React.CSSProperties = { padding: 'var(--sp-3) var(--sp-2b)', textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' };
+const td: React.CSSProperties = { padding: 'var(--sp-2b)', verticalAlign: 'middle' };
 const tableStyle: React.CSSProperties = { width: '100%', borderCollapse: 'collapse', fontSize: 13 };
 const tableHead: React.CSSProperties = { background: 'var(--surface-page)' };
-const emptyRow: React.CSSProperties = { padding: 20, textAlign: 'center', color: 'var(--muted)' };
+const emptyRow: React.CSSProperties = { padding: 'var(--sp-6)', textAlign: 'center', color: 'var(--muted)' };

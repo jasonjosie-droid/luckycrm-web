@@ -186,7 +186,7 @@ export default function AosSheetTab({
               onClick={onDismissAlert}
               disabled={busy === 'dismiss'}
               aria-label="Tắt cảnh báo đổi link"
-              className="shrink-0 rounded-md border border-status-bad-line bg-white px-3 py-1 text-lg font-bold text-status-bad-fg hover:bg-status-bad-bg disabled:opacity-50"
+              className="shrink-0 rounded-md border border-status-bad-line bg-white px-3 py-1 text-lg font-strong text-status-bad-fg hover:bg-status-bad-bg disabled:opacity-50"
             >
               {busy === 'dismiss' ? '…' : '×'}
             </button>

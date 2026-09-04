@@ -157,17 +157,17 @@ export default function MailResourcesWorkspace(props: Props) {
 
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-        <h1 className="text-2xl font-bold">Mail Resources</h1>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-4)', marginBottom: 'var(--sp-4)' }}>
+        <h1 className="text-2xl font-strong">Mail Resources</h1>
         <span className="muted text-sm">
           {items.length} dòng{props.canWrite ? '' : ' · chỉ đọc'}
         </span>
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
-          <button className="btn" onClick={refresh} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="refresh" size={14} /> Reload</button>
+        <div style={{ marginLeft: 'auto', display: 'flex', gap: 'var(--sp-3)' }}>
+          <button className="btn" onClick={refresh} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="refresh" size={14} /> Reload</button>
           {props.canWrite && (
             <>
               <button className="btn" onClick={() => setShowCreate(true)}>+ Tạo mới</button>
-              <button className="btn btn-primary" onClick={() => setShowImport(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="upload" size={14} /> Import CSV / XLSX</button>
+              <button className="btn btn-primary" onClick={() => setShowImport(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="upload" size={14} /> Import CSV / XLSX</button>
             </>
           )}
         </div>
@@ -200,7 +200,7 @@ export default function MailResourcesWorkspace(props: Props) {
             {sortedItems.map((r) => (
               <tr key={r.id} onClick={() => setSelectedRow(r)} style={{ cursor: 'pointer' }}>
                 {cols.map((c) => (
-                  <td key={c.label} className={c.pinned ? 'th-pinned-left' : undefined} style={{ minWidth: c.width, padding: '4px 10px', fontSize: 12 }}>
+                  <td key={c.label} className={c.pinned ? 'th-pinned-left' : undefined} style={{ minWidth: c.width, padding: 'var(--sp-2) var(--sp-3)', fontSize: 12 }}>
                     {c.render(r)}
                   </td>
                 ))}
@@ -293,31 +293,31 @@ function Totp2FATester({ mailResourceId, secret }: { mailResourceId: number; sec
     return () => { cancel = true; clearInterval(id); };
   }, [secret, mailResourceId]);
 
-  if (!secret) return <div style={{ padding: 8, background: 'var(--surface-raised)', borderRadius: 4, fontSize: 12, color: 'var(--text-secondary)' }}>Chưa có totpSecret</div>;
+  if (!secret) return <div style={{ padding: 'var(--sp-3)', background: 'var(--surface-raised)', borderRadius: 4, fontSize: 12, color: 'var(--text-secondary)' }}>Chưa có totpSecret</div>;
 
   const copySecret = () => navigator.clipboard.writeText(secret.replace(/\s/g, '')).then(() => alert('Đã copy secret (không space) — paste vào 2fa.live'));
 
   return (
-    <div style={{ padding: 10, background: 'var(--action-quiet-bg)', borderRadius: 4, border: '1px solid var(--status-info-border)', fontSize: 12 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+    <div style={{ padding: 'var(--sp-3)', background: 'var(--action-quiet-bg)', borderRadius: 4, border: '1px solid var(--status-info-border)', fontSize: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-4)' }}>
         <div>
-          <div style={{ opacity: 0.7, marginBottom: 2 }}>Code (server-computed, NTP-synced):</div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'JetBrains Mono, monospace', fontSize: 28, fontWeight: 700, letterSpacing: 4, color: err ? 'var(--status-bad-fg)' : 'var(--status-info-fg)' }}>{err ? (<><Icon name="warning" size={24} /> {err}</>) : code}</div>
+          <div style={{ opacity: 0.7, marginBottom: 'var(--sp-1)' }}>Code (server-computed, NTP-synced):</div>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2b)', fontFamily: 'JetBrains Mono, monospace', fontSize: 28, fontWeight: 600, letterSpacing: 4, color: err ? 'var(--status-bad-fg)' : 'var(--status-info-fg)' }}>{err ? (<><Icon name="warning" size={24} /> {err}</>) : code}</div>
         </div>
         <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
           <div style={{ opacity: 0.7 }}>Còn {remaining}s</div>
-          <div style={{ width: 100, height: 6, background: 'var(--surface-sunken)', borderRadius: 3, overflow: 'hidden', marginTop: 2 }}>
+          <div style={{ width: 100, height: 6, background: 'var(--surface-sunken)', borderRadius: 'var(--radius-selector)', overflow: 'hidden', marginTop: 'var(--sp-1)' }}>
             <div style={{ width: `${(remaining / 30) * 100}%`, height: '100%', background: 'var(--state-info)', transition: 'width 1s linear' }} />
           </div>
         </div>
       </div>
-      <div style={{ marginTop: 8, opacity: 0.6 }}>{nowStr}{source ? ' · match=' + source : ''}</div>
-      <div style={{ marginTop: 6, display: 'flex', gap: 6 }}>
-        <button className="btn btn-sm" onClick={copySecret} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="description" size={12} /> Copy secret</button>
-        <a href="https://2fa.live" target="_blank" rel="noreferrer" className="btn btn-sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="link" size={12} /> Open 2fa.live</a>
-        <a href="https://totp.danhersam.com/" target="_blank" rel="noreferrer" className="btn btn-sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="link" size={12} /> Open totp.danhersam</a>
+      <div style={{ marginTop: 'var(--sp-3)', opacity: 0.6 }}>{nowStr}{source ? ' · match=' + source : ''}</div>
+      <div style={{ marginTop: 'var(--sp-2b)', display: 'flex', gap: 'var(--sp-2b)' }}>
+        <button className="btn btn-sm" onClick={copySecret} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="description" size={12} /> Copy secret</button>
+        <a href="https://2fa.live" target="_blank" rel="noreferrer" className="btn btn-sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="link" size={12} /> Open 2fa.live</a>
+        <a href="https://totp.danhersam.com/" target="_blank" rel="noreferrer" className="btn btn-sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="link" size={12} /> Open totp.danhersam</a>
       </div>
-      <div style={{ marginTop: 6, opacity: 0.7 }}>
+      <div style={{ marginTop: 'var(--sp-2b)', opacity: 0.7 }}>
         Code trên = code LPP fill (cùng server compute). Nếu KHÁC 2fa.live/Google Auth → bug data hoặc secret có ký tự lạ.
       </div>
     </div>
@@ -383,28 +383,28 @@ function RowEditor({ row, users, departments, canWrite, onClose, onSaved, onDele
   return (
     <div style={backdropStyle} onClick={onClose}>
       <div style={{ ...modalStyle, maxWidth: 900 }} onClick={(e) => e.stopPropagation()}>
-        <h2 style={{ marginBottom: 12 }}>Row #{row.id} · {row.email}</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginBottom: 16 }}>
+        <h2 style={{ marginBottom: 'var(--sp-4)' }}>Row #{row.id} · {row.email}</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--sp-3)', marginBottom: 'var(--sp-5)' }}>
           {(['seller', 'ownerName', 'profileName', 'createdDay', 'email', 'password', 'totpSecret', 'recoveryEmail', 'helloAlias', 'progress', 'note'] as const).map((f) => (
             <label key={f} style={{ display: 'flex', flexDirection: 'column', fontSize: 12 }}>
               <span style={{ opacity: .7 }}>{f}</span>
               <input value={form[f] || ''} disabled={!canWrite}
                 onChange={(e) => setForm({ ...form, [f]: e.target.value })}
-                style={{ padding: 6, border: '1px solid var(--border-input)', borderRadius: 4, fontFamily: f === 'totpSecret' || f === 'email' || f === 'password' ? 'JetBrains Mono, monospace' : 'inherit', fontSize: 12 }} />
+                style={{ padding: 'var(--sp-2b)', border: '1px solid var(--border-input)', borderRadius: 4, fontFamily: f === 'totpSecret' || f === 'email' || f === 'password' ? 'JetBrains Mono, monospace' : 'inherit', fontSize: 12 }} />
             </label>
           ))}
         </div>
 
-        <hr style={{ margin: '16px 0' }} />
-        <h3 style={{ marginBottom: 8, display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="lock" size={16} /> TOTP Live Tester</h3>
+        <hr style={{ margin: 'var(--sp-5) var(--sp-0)' }} />
+        <h3 style={{ marginBottom: 'var(--sp-3)', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2b)' }}><Icon name="lock" size={16} /> TOTP Live Tester</h3>
         <Totp2FATester mailResourceId={row.id} secret={form.totpSecret} />
 
-        <hr style={{ margin: '16px 0' }} />
-        <h3 style={{ marginBottom: 8 }}>Labels (RBAC assignments)</h3>
-        <table className="lp-table" style={{ width: '100%', fontSize: 12, marginBottom: 12 }}>
+        <hr style={{ margin: 'var(--sp-5) var(--sp-0)' }} />
+        <h3 style={{ marginBottom: 'var(--sp-3)' }}>Labels (RBAC assignments)</h3>
+        <table className="lp-table" style={{ width: '100%', fontSize: 12, marginBottom: 'var(--sp-4)' }}>
           <thead><tr><th align="left">Role</th><th align="left">Target</th><th align="left">Name</th>{canWrite && <th></th>}</tr></thead>
           <tbody>
-            {assignments.length === 0 && <tr><td colSpan={4} style={{ opacity: .5, padding: 8 }}>Chưa có assignment</td></tr>}
+            {assignments.length === 0 && <tr><td colSpan={4} style={{ opacity: .5, padding: 'var(--sp-3)' }}>Chưa có assignment</td></tr>}
             {assignments.map((a) => (
               <tr key={a.id}>
                 <td>{labelForRole(a.assignedRole)}</td>
@@ -417,7 +417,7 @@ function RowEditor({ row, users, departments, canWrite, onClose, onSaved, onDele
         </table>
 
         {canWrite && (
-          <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 16 }}>
+          <div style={{ display: 'flex', gap: 'var(--sp-2b)', alignItems: 'center', marginBottom: 'var(--sp-5)' }}>
             <select value={newAssignRole} onChange={(e) => setNewAssignRole(e.target.value as 'FOUNDER' | 'LEADER' | 'STAFF' | 'DEPT')}>
               <option value="FOUNDER">Founder</option>
               <option value="LEADER">Leader</option>
@@ -439,10 +439,10 @@ function RowEditor({ row, users, departments, canWrite, onClose, onSaved, onDele
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          {canWrite && <button className="btn" onClick={del} style={{ color: 'var(--status-bad-fg)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="delete" size={14} /> Xoá</button>}
+        <div style={{ display: 'flex', gap: 'var(--sp-3)', justifyContent: 'flex-end' }}>
+          {canWrite && <button className="btn" onClick={del} style={{ color: 'var(--status-bad-fg)', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="delete" size={14} /> Xoá</button>}
           <button className="btn" onClick={onClose}>Đóng</button>
-          {canWrite && <button className="btn btn-primary" onClick={save} disabled={saving} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>{saving ? '…' : (<><Icon name="save" size={14} /> Lưu</>)}</button>}
+          {canWrite && <button className="btn btn-primary" onClick={save} disabled={saving} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>{saving ? '…' : (<><Icon name="save" size={14} /> Lưu</>)}</button>}
         </div>
       </div>
     </div>
@@ -470,20 +470,20 @@ function RowCreate({ onClose, onSaved }: { onClose: () => void; onSaved: () => v
   return (
     <div style={backdropStyle} onClick={onClose}>
       <div style={modalStyle} onClick={(e) => e.stopPropagation()}>
-        <h2 style={{ marginBottom: 12 }}>Tạo Mail Resource</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
+        <h2 style={{ marginBottom: 'var(--sp-4)' }}>Tạo Mail Resource</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--sp-3)' }}>
           {(['seller', 'ownerName', 'profileName', 'createdDay', 'email', 'password', 'totpSecret', 'recoveryEmail', 'helloAlias', 'progress', 'note'] as const).map((f) => (
             <label key={f} style={{ display: 'flex', flexDirection: 'column', fontSize: 12 }}>
               <span style={{ opacity: .7 }}>{f}{f === 'email' ? ' *' : ''}</span>
               <input value={(form as Record<string, string>)[f] || ''}
                 onChange={(e) => setForm({ ...form, [f]: e.target.value })}
-                style={{ padding: 6, border: '1px solid var(--border-input)', borderRadius: 4 }} />
+                style={{ padding: 'var(--sp-2b)', border: '1px solid var(--border-input)', borderRadius: 4 }} />
             </label>
           ))}
         </div>
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 }}>
+        <div style={{ display: 'flex', gap: 'var(--sp-3)', justifyContent: 'flex-end', marginTop: 'var(--sp-5)' }}>
           <button className="btn" onClick={onClose}>Huỷ</button>
-          <button className="btn btn-primary" onClick={save} disabled={saving} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>{saving ? '…' : (<><Icon name="save" size={14} /> Tạo</>)}</button>
+          <button className="btn btn-primary" onClick={save} disabled={saving} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>{saving ? '…' : (<><Icon name="save" size={14} /> Tạo</>)}</button>
         </div>
       </div>
     </div>
@@ -586,39 +586,39 @@ function ImportWizard({ users, departments, sessionRole, onClose, onDone }: {
   return (
     <div style={backdropStyle} onClick={onClose}>
       <div style={{ ...modalStyle, maxWidth: 900 }} onClick={(e) => e.stopPropagation()}>
-        <h2 style={{ marginBottom: 12 }}>Import Mail Resources</h2>
-        <div style={{ marginBottom: 12 }}>
-          <label style={{ marginRight: 12 }}><input type="radio" checked={source === 'xlsx'} onChange={() => setSource('xlsx')} /> XLSX upload</label>
+        <h2 style={{ marginBottom: 'var(--sp-4)' }}>Import Mail Resources</h2>
+        <div style={{ marginBottom: 'var(--sp-4)' }}>
+          <label style={{ marginRight: 'var(--sp-4)' }}><input type="radio" checked={source === 'xlsx'} onChange={() => setSource('xlsx')} /> XLSX upload</label>
           <label><input type="radio" checked={source === 'csv'} onChange={() => setSource('csv')} /> CSV/TSV paste</label>
         </div>
 
         {source === 'xlsx' ? (
-          <div style={{ marginBottom: 12 }}>
+          <div style={{ marginBottom: 'var(--sp-4)' }}>
             <input type="file" accept=".xlsx,.xls" onChange={(e) => e.target.files?.[0] && onXlsxFile(e.target.files[0])} />
-            <span className="muted text-sm" style={{ marginLeft: 8 }}>Ưu tiên sheet tên "Mail". Column names khớp sheet gốc (Seller, Người Dùng, Profile, Email, Password, 2FA, ...)</span>
+            <span className="muted text-sm" style={{ marginLeft: 'var(--sp-3)' }}>Ưu tiên sheet tên "Mail". Column names khớp sheet gốc (Seller, Người Dùng, Profile, Email, Password, 2FA, ...)</span>
           </div>
         ) : (
-          <div style={{ marginBottom: 12 }}>
+          <div style={{ marginBottom: 'var(--sp-4)' }}>
             <textarea value={csvText} onChange={(e) => setCsvText(e.target.value)}
               placeholder="Paste CSV/TSV (row 1 = headers)..."
-              style={{ width: '100%', height: 120, fontFamily: 'JetBrains Mono, monospace', fontSize: 11, padding: 6 }} />
-            <button className="btn btn-sm" onClick={preview} style={{ marginTop: 4, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="visibility" size={12} /> Parse preview</button>
+              style={{ width: '100%', height: 120, fontFamily: 'JetBrains Mono, monospace', fontSize: 11, padding: 'var(--sp-2b)' }} />
+            <button className="btn btn-sm" onClick={preview} style={{ marginTop: 'var(--sp-2)', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="visibility" size={12} /> Parse preview</button>
           </div>
         )}
 
-        <div style={{ marginBottom: 12, fontSize: 13 }}>
+        <div style={{ marginBottom: 'var(--sp-4)', fontSize: 13 }}>
           <strong>Preview:</strong> {parsedRows.length} rows sẽ import.
           {parsedRows[0] && (
-            <div className="muted text-xs" style={{ marginTop: 4 }}>Sample: {parsedRows[0].email} · profile={parsedRows[0].profileName || '—'} · totpSecret={parsedRows[0].totpSecret ? 'có' : '—'}</div>
+            <div className="muted text-xs" style={{ marginTop: 'var(--sp-2)' }}>Sample: {parsedRows[0].email} · profile={parsedRows[0].profileName || '—'} · totpSecret={parsedRows[0].totpSecret ? 'có' : '—'}</div>
           )}
           {xlsxDebug && (
-            <pre style={{ marginTop: 6, fontSize: 10, padding: 6, background: 'var(--surface-raised)', borderRadius: 4, whiteSpace: 'pre-wrap', maxHeight: 120, overflow: 'auto' }}>{xlsxDebug}</pre>
+            <pre style={{ marginTop: 'var(--sp-2b)', fontSize: 10, padding: 'var(--sp-2b)', background: 'var(--surface-raised)', borderRadius: 4, whiteSpace: 'pre-wrap', maxHeight: 120, overflow: 'auto' }}>{xlsxDebug}</pre>
           )}
         </div>
 
-        <hr style={{ margin: '12px 0' }} />
-        <h3 style={{ marginBottom: 8 }}>Default labels (áp cho MỌI row import)</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginBottom: 16 }}>
+        <hr style={{ margin: 'var(--sp-4) var(--sp-0)' }} />
+        <h3 style={{ marginBottom: 'var(--sp-3)' }}>Default labels (áp cho MỌI row import)</h3>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--sp-3)', marginBottom: 'var(--sp-5)' }}>
           {[
             { label: 'Owner', setter: setLabelOwnerUserId, val: labelOwnerUserId, isDept: false },
             { label: 'Leader', setter: setLabelLeaderUserId, val: labelLeaderUserId, isDept: false },
@@ -638,16 +638,16 @@ function ImportWizard({ users, departments, sessionRole, onClose, onDone }: {
         </div>
 
         {sessionRole !== 'SYSTEM' && parsedRows.length > 0 && (
-          <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start', background: 'var(--status-info-bg)', color: 'var(--status-info-fg)', padding: 10, borderRadius: 4, marginBottom: 12, fontSize: 12 }}>
+          <div style={{ display: 'flex', gap: 'var(--sp-2b)', alignItems: 'flex-start', background: 'var(--status-info-bg)', color: 'var(--status-info-fg)', padding: 'var(--sp-3)', borderRadius: 4, marginBottom: 'var(--sp-4)', fontSize: 12 }}>
             <Icon name="info" size={14} />
             <span>Auto-assign: creator (bạn) tự động được gán vào MỌI row import → luôn thấy được trong grid.
             Default labels (nếu chọn) áp thêm cho cấp trên/dưới. Cascade upward: cấp trên trong cùng dept cũng thấy được.</span>
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', gap: 'var(--sp-3)', justifyContent: 'flex-end' }}>
           <button className="btn" onClick={onClose}>Huỷ</button>
-          <button className="btn btn-primary" onClick={run} disabled={importing || !parsedRows.length} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          <button className="btn btn-primary" onClick={run} disabled={importing || !parsedRows.length} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
             {importing ? (<><Icon name="hourglass_top" size={14} /> Importing…</>) : (<><Icon name="upload" size={14} /> Import {parsedRows.length} rows</>)}
           </button>
         </div>
@@ -662,9 +662,9 @@ function ImportWizard({ users, departments, sessionRole, onClose, onDone }: {
 
 const backdropStyle: React.CSSProperties = {
   position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)',
-  display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100,
+  display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 'var(--z-modal)',
 };
 const modalStyle: React.CSSProperties = {
-  background: 'var(--surface-panel)', padding: 20, borderRadius: 8, maxWidth: 700, width: '90%',
+  background: 'var(--surface-panel)', padding: 'var(--sp-6)', borderRadius: 8, maxWidth: 700, width: '90%',
   maxHeight: '90vh', overflow: 'auto',
 };

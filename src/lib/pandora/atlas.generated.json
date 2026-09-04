@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-04T20:38:56+07:00",
-  "gitSha": "cdc3a9a",
+  "generatedAt": "2026-09-04T21:30:57+07:00",
+  "gitSha": "72655b9",
   "counts": {
     "pages": 68,
     "apiRoutes": 204,
@@ -193,7 +193,7 @@
     {
       "href": "/gamification",
       "file": "src/app/(dash)/gamification/page.tsx",
-      "hash": "e81c78cb"
+      "hash": "03da70cd"
     },
     {
       "href": "/help/money",
@@ -203,7 +203,7 @@
     {
       "href": "/import",
       "file": "src/app/(dash)/import/page.tsx",
-      "hash": "8c5662f4"
+      "hash": "d3ff4042"
     },
     {
       "href": "/invite/[code]",
@@ -223,7 +223,7 @@
     {
       "href": "/login",
       "file": "src/app/login/page.tsx",
-      "hash": "d2b976ac"
+      "hash": "f89e3e12"
     },
     {
       "href": "/management",
@@ -253,7 +253,7 @@
     {
       "href": "/profile-review",
       "file": "src/app/(dash)/profile-review/page.tsx",
-      "hash": "d435bb30"
+      "hash": "dd9643a0"
     },
     {
       "href": "/reports",
@@ -263,17 +263,17 @@
     {
       "href": "/security",
       "file": "src/app/(dash)/security/page.tsx",
-      "hash": "4ad65d0a"
+      "hash": "e1a3325c"
     },
     {
       "href": "/settings",
       "file": "src/app/(dash)/settings/page.tsx",
-      "hash": "b2dc043e"
+      "hash": "5dcf6df8"
     },
     {
       "href": "/settings/catalog",
       "file": "src/app/(dash)/settings/catalog/page.tsx",
-      "hash": "4197337e"
+      "hash": "489b754f"
     },
     {
       "href": "/settings/crawler-tokens",
@@ -313,7 +313,7 @@
     {
       "href": "/settings/pandora",
       "file": "src/app/(dash)/settings/pandora/page.tsx",
-      "hash": "3b3b994d"
+      "hash": "864e19f2"
     },
     {
       "href": "/settings/permissions",
@@ -323,7 +323,7 @@
     {
       "href": "/signup",
       "file": "src/app/signup/page.tsx",
-      "hash": "b4643a24"
+      "hash": "65eb3fcd"
     },
     {
       "href": "/spy-hub",
@@ -333,7 +333,7 @@
     {
       "href": "/telegram",
       "file": "src/app/(dash)/telegram/page.tsx",
-      "hash": "44788676"
+      "hash": "ec433ff6"
     },
     {
       "href": "/traffic-analysis",
@@ -358,7 +358,7 @@
     {
       "href": "/verify",
       "file": "src/app/verify/page.tsx",
-      "hash": "26901efe"
+      "hash": "9238fc4c"
     },
     {
       "href": "/webhooks",

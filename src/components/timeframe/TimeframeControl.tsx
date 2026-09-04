@@ -202,6 +202,7 @@ function QuickRow({
             type="button"
             role="tab"
             aria-selected={on}
+            data-selected={on ? '' : undefined}
             disabled={pending}
             onClick={() => onPick(q.key)}
             className={
@@ -290,6 +291,7 @@ function PanelButton({
         disabled={pending}
         aria-haspopup="dialog"
         aria-expanded={open}
+        data-expanded={open ? '' : undefined}
         className={
           (isCustomActive
             ? 'min-h-[32px] px-3 text-xs rounded-md bg-action-primary text-white font-semibold whitespace-nowrap'
@@ -304,13 +306,13 @@ function PanelButton({
           role="dialog"
           aria-modal="true"
           aria-labelledby="tf-panel-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-0 md:p-4"
+          className="fixed inset-0 z-modal flex items-center justify-center bg-black/50 p-0 md:p-4"
           onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
         >
           <div
             ref={dialogRef}
             tabIndex={-1}
-            className="tf-panel-open w-full h-full md:h-auto md:max-w-[720px] md:w-full md:max-h-[90vh] overflow-y-auto rounded-none md:rounded-xl border border-decorative bg-surface-panel focus:outline-none"
+            className="tf-panel-open w-full h-full md:h-auto md:max-w-[720px] md:w-full md:max-h-[90vh] overflow-y-auto rounded-none md:rounded-box border border-decorative bg-surface-panel focus:outline-none"
             style={{ boxShadow: 'var(--shadow-panel)' }}
           >
             <PanelHeader onClose={onClose} />
@@ -572,6 +574,7 @@ function PresetColumn({
             type="button"
             role="radio"
             aria-checked={on}
+            data-checked={on ? '' : undefined}
             tabIndex={isFocused ? 0 : -1}
             onClick={() => onPick(p.key)}
             onKeyDown={(e) => onKeyDown(e, idx)}
@@ -788,6 +791,7 @@ function MonthGrid({
                 type="button"
                 role="gridcell"
                 aria-selected={inRange}
+                data-selected={inRange ? '' : undefined}
                 aria-current={isToday ? 'date' : undefined}
                 aria-label={cellStr}
                 tabIndex={isFocused ? 0 : -1}

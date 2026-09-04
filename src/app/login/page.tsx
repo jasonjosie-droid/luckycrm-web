@@ -76,7 +76,7 @@ function LoginPageInner() {
     <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--surface)' }}>
       <div className="card p-8" style={{ width: 380 }}>
         <div className="mb-6">
-          <div className="font-bold text-lg">Lucky CRM</div>
+          <div className="font-strong text-lg">Lucky CRM</div>
           <div className="muted text-xs">Google Ads management</div>
         </div>
         {step === 'password' && (

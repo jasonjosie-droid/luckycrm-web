@@ -55,7 +55,7 @@ export default function CatalogClient({
   return (
     <div className="max-w-6xl mx-auto py-8 px-4">
       <div className="mb-4">
-        <h1 className="text-2xl font-bold">Danh mục · Catalog</h1>
+        <h1 className="text-2xl font-strong">Danh mục · Catalog</h1>
         <p className="text-sm text-secondary mt-1">
           Tất cả danh mục lựa chọn dùng chung ở một chỗ.
         </p>
@@ -68,12 +68,13 @@ export default function CatalogClient({
             key={t.id}
             role="tab"
             aria-selected={t.id === activeId}
+            data-selected={t.id === activeId ? '' : undefined}
             onClick={() => setActiveId(t.id)}
-            className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px ${
+            className={'px-4 py-2 text-sm font-medium border-b-2 -mb-px ' + (
               t.id === activeId
                 ? 'border-primary text-primary'
                 : 'border-transparent text-secondary hover:text-primary'
-            }`}
+            )}
           >
             {t.label}
           </button>

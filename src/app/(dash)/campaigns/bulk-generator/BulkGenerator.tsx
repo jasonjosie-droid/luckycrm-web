@@ -569,7 +569,7 @@ export default function BulkGenerator() {
   return (
     <div style={pageWrap}>
       <div style={topRow}>
-        <h1 className="text-2xl font-bold inline-flex items-center gap-2" style={{ margin: 0 }}><Icon name="layers" size={22} /> Bulk Campaign Generator</h1>
+        <h1 className="text-2xl font-strong inline-flex items-center gap-2" style={{ margin: 'var(--sp-0)' }}><Icon name="layers" size={22} /> Bulk Campaign Generator</h1>
         <span className="muted text-sm">Sinh chiến dịch hàng loạt bằng template và AI.</span>
       </div>
 
@@ -618,7 +618,7 @@ export default function BulkGenerator() {
             <input value={maxCpc} onChange={(e) => setMaxCpc(e.target.value)} placeholder="VD: 0.68" disabled={bidStrategy !== 'manual'} style={inp} />
           </Field>
           <Field label={`Budget (trống → ${currency} ${suggestedBudget})`}>
-            <div style={{ display: 'flex', gap: 6 }}>
+            <div style={{ display: 'flex', gap: 'var(--sp-2b)' }}>
               <input value={budget} onChange={(e) => setBudget(e.target.value)} placeholder={suggestedBudget} style={{ ...inp, flex: 1 }} />
               <button type="button" onClick={applyCurrencyBudget} style={btnSm} title="Lấy budget mặc định theo currency"><Icon name="refresh" size={14} /></button>
             </div>
@@ -626,9 +626,9 @@ export default function BulkGenerator() {
         </div>
 
         {devicesMode === 'custom' && (
-          <div style={{ marginTop: 12 }}>
+          <div style={{ marginTop: 'var(--sp-4)' }}>
             <div style={muted}>Device bid % (PC / Mobile / Tablet — có thể để trống)</div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginTop: 6 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 'var(--sp-3)', marginTop: 'var(--sp-2b)' }}>
               <input value={deviceComputers} onChange={(e) => setDeviceComputers(e.target.value)} placeholder="PC (vd +10)" style={inp} />
               <input value={deviceMobile} onChange={(e) => setDeviceMobile(e.target.value)} placeholder="Mobile" style={inp} />
               <input value={deviceTablet} onChange={(e) => setDeviceTablet(e.target.value)} placeholder="Tablet" style={inp} />
@@ -636,7 +636,7 @@ export default function BulkGenerator() {
           </div>
         )}
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--sp-4)', marginTop: 'var(--sp-4)' }}>
           <Field label="Location (trống = default theo loại)">
             <textarea value={location} onChange={(e) => setLocation(e.target.value)} rows={2} placeholder="Germany; Italy; ..." style={{ ...inp, fontFamily: 'inherit' }} />
           </Field>
@@ -647,17 +647,17 @@ export default function BulkGenerator() {
             <input value={locationBid} onChange={(e) => setLocationBid(e.target.value)} placeholder="VD: 23 → +23%" style={inp} />
           </Field>
           <Field label="PENDING (Campaign start date)">
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: 'var(--sp-3)', alignItems: 'center' }}>
               <label style={checkLabel}><input type="checkbox" className="lp-checkbox" checked={pending} onChange={(e) => setPending(e.target.checked)} /> PENDING</label>
               <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} disabled={!pending} style={{ ...inp, flex: 1 }} />
             </div>
           </Field>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 12 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-5)', marginTop: 'var(--sp-4)' }}>
           <label style={checkLabel}><input type="checkbox" className="lp-checkbox" checked={includeHeadlinePositions} onChange={(e) => setIncludeHeadlinePositions(e.target.checked)} /> Thêm 3 cột Headline Position 1/2/3</label>
           <label style={checkLabel}><input type="checkbox" className="lp-checkbox" checked={includeSamples} onChange={(e) => setIncludeSamples(e.target.checked)} /> Kèm 3–5 headlines mẫu</label>
-          <button type="button" onClick={() => setSamplesOpen(true)} style={{ ...btnSm, ...btnLink, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="edit" size={12} /> Sửa mẫu (Physical/SaaS)</button>
+          <button type="button" onClick={() => setSamplesOpen(true)} style={{ ...btnSm, ...btnLink, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="edit" size={12} /> Sửa mẫu (Physical/SaaS)</button>
           <label style={checkLabel}><input type="checkbox" className="lp-checkbox" checked={negatives} onChange={(e) => setNegatives(e.target.checked)} /> Kèm Negative keywords</label>
           <label style={checkLabel}><input type="checkbox" className="lp-checkbox" checked={autoDownload} onChange={(e) => setAutoDownload(e.target.checked)} /> Tự tải zip khi xong</label>
         </div>
@@ -672,13 +672,13 @@ export default function BulkGenerator() {
           placeholder="everbee.com&#10;heygen.com&#10;jasper.ai?ref=xxx"
           style={{ ...inp, fontFamily: 'monospace', fontSize: 13 }}
         />
-        <div style={{ marginTop: 8 }}>
+        <div style={{ marginTop: 'var(--sp-3)' }}>
           <button type="button" onClick={addDomains} disabled={!domainsInput.trim()} style={btnPrimary}>+ Thêm domain</button>
         </div>
       </div>
 
-      <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-        <span style={{ ...muted, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+      <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-3)', alignItems: 'center' }}>
+        <span style={{ ...muted, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2b)' }}>
           {selectedCount} / {rows.length} domain đã chọn ·
           <Icon name="check_circle" size={14} /> {doneCount} ·
           <Icon name="cancel" size={14} /> {errorCount}
@@ -690,7 +690,7 @@ export default function BulkGenerator() {
         <button type="button" onClick={regenerateErrors} disabled={parsing || generating || !errorCount} style={btnInline(btn)}><Icon name="refresh" size={14} /> Tạo lại lỗi ({errorCount})</button>
         <button type="button" onClick={removeSelected} disabled={!selectedCount} style={btnDanger}>Xóa đã chọn</button>
         {downloadUrl && (
-          <a ref={autoDownloadRef} href={downloadUrl} download={downloadName} style={{ ...btnPrimary, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="inventory_2" size={14} /> Tải zip ({downloadName})</a>
+          <a ref={autoDownloadRef} href={downloadUrl} download={downloadName} style={{ ...btnPrimary, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="inventory_2" size={14} /> Tải zip ({downloadName})</a>
         )}
       </div>
 
@@ -716,7 +716,7 @@ export default function BulkGenerator() {
             </thead>
             <tbody>
               {rows.length === 0 && (
-                <tr><td colSpan={9} style={{ padding: 20, textAlign: 'center', color: 'var(--text-secondary)' }}>Chưa có domain nào. Nhập ở ô trên và bấm &quot;+ Thêm domain&quot;.</td></tr>
+                <tr><td colSpan={9} style={{ padding: 'var(--sp-6)', textAlign: 'center', color: 'var(--text-secondary)' }}>Chưa có domain nào. Nhập ở ô trên và bấm &quot;+ Thêm domain&quot;.</td></tr>
               )}
               {rows.map((r) => (
                 <DomainRowLine
@@ -765,7 +765,7 @@ export default function BulkGenerator() {
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' }}>
       <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' }}>{label}</span>
       {children}
     </label>
@@ -776,8 +776,8 @@ function ProgressBar({ label, done, total, color, iconName }: { label: string; d
   const pct = total ? Math.round((done / total) * 100) : 0;
   return (
     <div style={panel}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
-        <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>{iconName && <Icon name={iconName} size={14} />}{label}</strong>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 'var(--sp-2b)' }}>
+        <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2b)' }}>{iconName && <Icon name={iconName} size={14} />}{label}</strong>
         <span style={muted}>{done}/{total} · {pct}%</span>
       </div>
       <div style={{ height: 8, background: 'var(--surface-raised)', borderRadius: 4, overflow: 'hidden' }}>
@@ -799,7 +799,7 @@ function StatusBadge({ status, error }: { status: RowStatus; error?: string }) {
   };
   const s = map[status];
   return (
-    <span title={error} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>
+    <span title={error} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)', padding: 'var(--sp-1) var(--sp-3)', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>
       {s.icon && <Icon name={s.icon} size={12} />} {s.label}
     </span>
   );
@@ -861,7 +861,7 @@ function DomainRowLine({
         {row.site?.brand && <div style={{ fontSize: 11, color: 'var(--status-good-fg)', fontWeight: 500 }}>{row.site.brand}</div>}
       </td>
       <td style={td}>
-        <select value={row.override.type || ''} onChange={(e) => onTypeChange(e.target.value)} style={{ padding: '4px 6px', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 12, background: 'var(--surface-panel)' }}>
+        <select value={row.override.type || ''} onChange={(e) => onTypeChange(e.target.value)} style={{ padding: 'var(--sp-2) var(--sp-2b)', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 12, background: 'var(--surface-panel)' }}>
           <option value="">— default —</option>
           {Object.entries(TYPE_SHORT_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
@@ -870,17 +870,17 @@ function DomainRowLine({
         <div style={{ fontSize: 11, color: 'var(--text-primary)', fontFamily: 'monospace', maxWidth: 240, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={ref.full}>
           {ref.full}
         </div>
-        <div style={{ marginTop: 3, display: 'inline-block', padding: '2px 6px', background: 'var(--status-good-bg)', color: 'var(--status-good-fg)', fontSize: 10, borderRadius: 3, fontFamily: 'monospace', border: '1px dashed var(--status-good-border)' }} title={ref.short}>
+        <div style={{ marginTop: 'var(--sp-1)', display: 'inline-block', padding: 'var(--sp-1) var(--sp-2b)', background: 'var(--status-good-bg)', color: 'var(--status-good-fg)', fontSize: 10, borderRadius: 'var(--radius-selector)', fontFamily: 'monospace', border: '1px dashed var(--status-good-border)' }} title={ref.short}>
           {ref.short.length > 32 ? ref.short.slice(0, 32) + '…' : ref.short}
         </div>
       </td>
       <td style={td}>
-        <div style={{ display: 'flex', gap: 3, alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: 'var(--sp-1)', alignItems: 'center' }}>
           <OverrideBadge letter="B" active={hasOverride.budget} title={`Budget: ${row.override.budget || '(default)'}`} />
           <OverrideBadge letter="L" active={hasOverride.location} title={`Location: ${row.override.location || '(default)'}`} />
           <OverrideBadge letter="E" active={hasOverride.exclusion} title={`Exclusion: ${row.override.exclusion || '(default)'}`} />
           <OverrideBadge letter="D" active={hasOverride.devices} title={`Devices: ${row.override.devicesMode || 'default'}`} />
-          <button type="button" onClick={onEdit} style={{ marginLeft: 4, background: 'transparent', border: 0, color: 'var(--link-fg)', textDecoration: 'underline', cursor: 'pointer', fontSize: 12, padding: 0 }}>sửa</button>
+          <button type="button" onClick={onEdit} style={{ marginLeft: 'var(--sp-2)', background: 'transparent', border: 0, color: 'var(--link-fg)', textDecoration: 'underline', cursor: 'pointer', fontSize: 12, padding: 'var(--sp-0)' }}>sửa</button>
         </div>
       </td>
       <td style={td}>
@@ -894,12 +894,12 @@ function DomainRowLine({
       </td>
       <td style={td}>
         {counts ? (
-          <div style={{ display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' }}>
             <span style={{ fontSize: 12, color: 'var(--text-primary)' }}>
               <strong>{counts.headlines}</strong>H · <strong>{counts.descriptions}</strong>D · <strong>{counts.callouts}</strong>C · <strong>{counts.keywords}</strong>K
             </span>
             {warningCount > 0 && (
-              <span title={row.warnings?.join('\n')} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, padding: '1px 6px', background: 'var(--status-warn-bg)', color: 'var(--status-warn-fg)', borderRadius: 3, fontSize: 10, fontWeight: 700 }}>
+              <span title={row.warnings?.join('\n')} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)', padding: 'var(--sp-0) var(--sp-2b)', background: 'var(--status-warn-bg)', color: 'var(--status-warn-fg)', borderRadius: 'var(--radius-selector)', fontSize: 10, fontWeight: 600 }}>
                 <Icon name="warning" size={10} /> {warningCount}
               </span>
             )}
@@ -923,7 +923,7 @@ function OverrideBadge({ letter, active, title }: { letter: string; active: bool
   return (
     <span title={title} style={{
       display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-      width: 20, height: 20, borderRadius: 3, fontSize: 11, fontWeight: 700,
+      width: 20, height: 20, borderRadius: 'var(--radius-selector)', fontSize: 11, fontWeight: 600,
       background: active ? 'var(--action-primary-bg)' : 'var(--surface-raised)',
       color: active ? 'var(--action-primary-fg)' : 'var(--text-secondary)',
       border: active ? '1px solid var(--action-primary-bg-hover)' : '1px solid var(--border-decorative)',
@@ -945,25 +945,25 @@ function EditModal({ row, onClose, onSaveOverride }: { row: DomainRow; onClose: 
   return (
     <div style={modalOverlay} onClick={onClose}>
       <div style={modalBox} onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <h3 style={{ margin: 0 }}>{row.domain}</h3>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--sp-4)' }}>
+          <h3 style={{ margin: 'var(--sp-0)' }}>{row.domain}</h3>
           <button type="button" onClick={onClose} style={btnSm}><Icon name="close" size={12} /></button>
         </div>
         {row.site && (
           <>
             <div style={sectionTitle}>Site parsed</div>
-            <div style={{ display: 'grid', gap: 6, marginBottom: 16 }}>
+            <div style={{ display: 'grid', gap: 'var(--sp-2b)', marginBottom: 'var(--sp-5)' }}>
               <div><strong>Brand:</strong> {row.site.brand || '—'}</div>
               <div><strong>Final URL:</strong> {row.site.finalUrl || '—'}</div>
               <div><strong>Sitelinks ({row.site.sitelinks?.length || 0}):</strong>
-                <ul style={{ margin: '4px 0 0 16px', fontSize: 13 }}>
+                <ul style={{ margin: 'var(--sp-2) var(--sp-0) var(--sp-0) var(--sp-5)', fontSize: 13 }}>
                   {row.site.sitelinks?.map((s, i) => (
                     <li key={i}>{s.text} → {s.url}{s.score ? ` (score ${s.score})` : ''}</li>
                   ))}
                 </ul>
               </div>
               <div><strong>Keywords ({row.site.keywords?.length || 0}):</strong>
-                <div style={{ fontSize: 12, color: 'var(--text-primary)', marginTop: 4 }}>{row.site.keywords?.join(', ')}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-primary)', marginTop: 'var(--sp-2)' }}>{row.site.keywords?.join(', ')}</div>
               </div>
               {row.site.callouts && row.site.callouts.length > 0 && (
                 <div><strong>Callouts:</strong> {row.site.callouts.join(' · ')}</div>
@@ -974,17 +974,17 @@ function EditModal({ row, onClose, onSaveOverride }: { row: DomainRow; onClose: 
         {row.generated && (
           <>
             <div style={sectionTitle}>Generated content</div>
-            <div style={{ display: 'grid', gap: 6 }}>
+            <div style={{ display: 'grid', gap: 'var(--sp-2b)' }}>
               {row.generated.headlines && (
                 <div><strong>Headlines:</strong>
-                  <ol style={{ margin: '4px 0 0 20px', fontSize: 13 }}>
+                  <ol style={{ margin: 'var(--sp-2) var(--sp-0) var(--sp-0) var(--sp-6)', fontSize: 13 }}>
                     {row.generated.headlines.map((h, i) => <li key={i}>{h}</li>)}
                   </ol>
                 </div>
               )}
               {row.generated.descriptions && (
                 <div><strong>Descriptions:</strong>
-                  <ol style={{ margin: '4px 0 0 20px', fontSize: 13 }}>
+                  <ol style={{ margin: 'var(--sp-2) var(--sp-0) var(--sp-0) var(--sp-6)', fontSize: 13 }}>
                     {row.generated.descriptions.map((d, i) => <li key={i}>{d}</li>)}
                   </ol>
                 </div>
@@ -992,32 +992,32 @@ function EditModal({ row, onClose, onSaveOverride }: { row: DomainRow; onClose: 
             </div>
           </>
         )}
-        {row.error && <div style={{ color: 'var(--status-bad-fg)', marginTop: 12 }}>Error: {row.error}</div>}
+        {row.error && <div style={{ color: 'var(--status-bad-fg)', marginTop: 'var(--sp-4)' }}>Error: {row.error}</div>}
         {!row.site && !row.generated && !row.error && <div style={muted}>Chưa parse. Bấm Parse ở row để lấy site info.</div>}
 
         <div style={sectionTitle}>Config override cho row này</div>
-        <div style={{ ...muted, marginBottom: 8 }}>Trống = dùng config global. Điền vào để override chỉ cho domain này.</div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <div style={{ ...muted, marginBottom: 'var(--sp-3)' }}>Trống = dùng config global. Điền vào để override chỉ cho domain này.</div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--sp-3)' }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' }}>
             <span style={{ fontSize: 12, fontWeight: 600 }}>Loại</span>
             <select value={override.type || ''} onChange={(e) => setOverride({ ...override, type: e.target.value || undefined })} style={inp}>
               <option value="">— default —</option>
               {Object.entries(TYPE_SHORT_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' }}>
             <span style={{ fontSize: 12, fontWeight: 600 }}>Budget</span>
             <input value={override.budget || ''} onChange={(e) => setOverride({ ...override, budget: e.target.value || undefined })} placeholder="Global" style={inp} />
           </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, gridColumn: '1 / span 2' }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)', gridColumn: '1 / span 2' }}>
             <span style={{ fontSize: 12, fontWeight: 600 }}>Location</span>
             <textarea value={override.location || ''} onChange={(e) => setOverride({ ...override, location: e.target.value || undefined })} rows={2} placeholder="Trống = dùng global" style={{ ...inp, fontFamily: 'inherit' }} />
           </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, gridColumn: '1 / span 2' }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)', gridColumn: '1 / span 2' }}>
             <span style={{ fontSize: 12, fontWeight: 600 }}>Exclusion</span>
             <textarea value={override.exclusion || ''} onChange={(e) => setOverride({ ...override, exclusion: e.target.value || undefined })} rows={2} placeholder="Trống = dùng global" style={{ ...inp, fontFamily: 'inherit' }} />
           </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' }}>
             <span style={{ fontSize: 12, fontWeight: 600 }}>Devices mode</span>
             <select value={override.devicesMode || 'default'} onChange={(e) => setOverride({ ...override, devicesMode: e.target.value === 'default' ? undefined : e.target.value })} style={inp}>
               <option value="default">Global</option>
@@ -1029,16 +1029,16 @@ function EditModal({ row, onClose, onSaveOverride }: { row: DomainRow; onClose: 
             </select>
           </label>
           {override.devicesMode === 'custom' && (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6, gridColumn: '1 / span 2' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 'var(--sp-2b)', gridColumn: '1 / span 2' }}>
               <input value={override.deviceComputers || ''} onChange={(e) => setOverride({ ...override, deviceComputers: e.target.value })} placeholder="PC %" style={inp} />
               <input value={override.deviceMobile || ''} onChange={(e) => setOverride({ ...override, deviceMobile: e.target.value })} placeholder="Mobile %" style={inp} />
               <input value={override.deviceTablet || ''} onChange={(e) => setOverride({ ...override, deviceTablet: e.target.value })} placeholder="Tablet %" style={inp} />
             </div>
           )}
         </div>
-        <div style={{ display: 'flex', gap: 8, marginTop: 14, justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', gap: 'var(--sp-3)', marginTop: 'var(--sp-4)', justifyContent: 'flex-end' }}>
           <button type="button" onClick={reset} style={btn}>Reset overrides</button>
-          <button type="button" onClick={save} disabled={!dirty} style={{ ...(dirty ? btnPrimary : { ...btnPrimary, opacity: 0.5, cursor: 'not-allowed' }), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="save" size={14} /> Lưu override</button>
+          <button type="button" onClick={save} disabled={!dirty} style={{ ...(dirty ? btnPrimary : { ...btnPrimary, opacity: 0.5, cursor: 'not-allowed' }), display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="save" size={14} /> Lưu override</button>
         </div>
       </div>
     </div>
@@ -1062,15 +1062,15 @@ function SamplesModal({
   return (
     <div style={modalOverlay} onClick={onClose}>
       <div style={{ ...modalBox, maxWidth: 720 }} onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <h3 style={{ margin: 0 }}>Sample headlines</h3>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--sp-4)' }}>
+          <h3 style={{ margin: 'var(--sp-0)' }}>Sample headlines</h3>
           <button type="button" onClick={onClose} style={btnSm}><Icon name="close" size={12} /></button>
         </div>
-        <div style={{ display: 'flex', gap: 4, marginBottom: 12 }}>
+        <div style={{ display: 'flex', gap: 'var(--sp-2)', marginBottom: 'var(--sp-4)' }}>
           <button type="button" onClick={() => setTab('physical')} style={{ ...btn, background: tab === 'physical' ? 'var(--action-primary-bg)' : 'var(--surface-raised)', color: tab === 'physical' ? 'var(--action-primary-fg)' : 'var(--text-primary)' }}>PHYSICAL PRODUCT</button>
           <button type="button" onClick={() => setTab('saas')} style={{ ...btn, background: tab === 'saas' ? 'var(--action-primary-bg)' : 'var(--surface-raised)', color: tab === 'saas' ? 'var(--action-primary-fg)' : 'var(--text-primary)' }}>AI SAAS DIGITAL PRODUCT</button>
         </div>
-        <div style={{ fontSize: 12, marginBottom: 6, color: 'var(--text-primary)' }}>Mỗi dòng 1 headline · dùng <strong>XXXX</strong> làm chỗ thay brand · mỗi dòng ≤ 30 ký tự</div>
+        <div style={{ fontSize: 12, marginBottom: 'var(--sp-2b)', color: 'var(--text-primary)' }}>Mỗi dòng 1 headline · dùng <strong>XXXX</strong> làm chỗ thay brand · mỗi dòng ≤ 30 ký tự</div>
         <textarea
           value={currentText}
           onChange={(e) => setLocal({ ...local, [tab]: e.target.value })}
@@ -1079,41 +1079,41 @@ function SamplesModal({
           style={{ ...inp, fontFamily: 'monospace', fontSize: 13 }}
         />
         {invalid.length > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--status-bad-bg)', color: 'var(--status-bad-fg)', padding: 8, borderRadius: 4, marginTop: 8, fontSize: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2b)', background: 'var(--status-bad-bg)', color: 'var(--status-bad-fg)', padding: 'var(--sp-3)', borderRadius: 4, marginTop: 'var(--sp-3)', fontSize: 12 }}>
             <Icon name="warning" size={14} /> {invalid.length} dòng vượt 30 ký tự — sẽ bị cắt khi gen.
           </div>
         )}
-        <div style={{ display: 'flex', gap: 8, marginTop: 12, justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', gap: 'var(--sp-3)', marginTop: 'var(--sp-4)', justifyContent: 'flex-end' }}>
           <button type="button" onClick={() => setLocal(DEFAULT_SAMPLES)} style={btn}>Khôi phục mặc định</button>
-          <button type="button" onClick={() => onSave(local)} style={{ ...btnPrimary, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="save" size={14} /> Lưu</button>
+          <button type="button" onClick={() => onSave(local)} style={{ ...btnPrimary, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="save" size={14} /> Lưu</button>
         </div>
       </div>
     </div>
   );
 }
 
-const btnInline = (base: React.CSSProperties): React.CSSProperties => ({ ...base, display: 'inline-flex', alignItems: 'center', gap: 4 });
-const pageWrap: React.CSSProperties = { padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 };
-const topRow: React.CSSProperties = { display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' };
-const panel: React.CSSProperties = { background: 'var(--surface-panel)', border: '1px solid var(--border-decorative)', borderRadius: 8, padding: 16 };
-const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 700, marginBottom: 10, color: 'var(--action-quiet-fg)', textTransform: 'uppercase', letterSpacing: 0.5 };
-const configGrid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 };
+const btnInline = (base: React.CSSProperties): React.CSSProperties => ({ ...base, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' });
+const pageWrap: React.CSSProperties = { padding: 'var(--sp-6)', maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 'var(--sp-4)' };
+const topRow: React.CSSProperties = { display: 'flex', alignItems: 'baseline', gap: 'var(--sp-4)', flexWrap: 'wrap' };
+const panel: React.CSSProperties = { background: 'var(--surface-panel)', border: '1px solid var(--border-decorative)', borderRadius: 8, padding: 'var(--sp-5)' };
+const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 600, marginBottom: 'var(--sp-3)', color: 'var(--action-quiet-fg)', textTransform: 'uppercase', letterSpacing: 'var(--ls-normal)' };
+const configGrid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--sp-3)' };
 // FIX-R2 §3 apply (2026-08-08) · style constants → Tier 2 role tokens.
 // G1: btnPrimary/miniBtnPrimary bg=action-primary-bg, border=action-primary-bg-hover.
 // G4: miniBtnWarn border=badge-warn-bg-hover.
-const inp: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 13, width: '100%' };
-const btn: React.CSSProperties = { padding: '8px 14px', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500 };
+const inp: React.CSSProperties = { padding: 'var(--sp-2b) var(--sp-3)', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 13, width: '100%' };
+const btn: React.CSSProperties = { padding: 'var(--sp-3) var(--sp-4)', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500 };
 const btnPrimary: React.CSSProperties = { ...btn, background: 'var(--action-primary-bg)', color: 'var(--action-primary-fg)', border: '1px solid var(--action-primary-bg-hover)' };
 const btnDanger: React.CSSProperties = { ...btn, background: 'var(--badge-bad-bg)', color: 'var(--badge-fg)', border: '1px solid var(--badge-bad-bg-hover)' };
-const btnSm: React.CSSProperties = { ...btn, padding: '4px 8px', fontSize: 12 };
-const btnLink: React.CSSProperties = { background: 'transparent', border: 0, color: 'var(--link-fg)', textDecoration: 'underline', padding: 4 };
+const btnSm: React.CSSProperties = { ...btn, padding: 'var(--sp-2) var(--sp-3)', fontSize: 12 };
+const btnLink: React.CSSProperties = { background: 'transparent', border: 0, color: 'var(--link-fg)', textDecoration: 'underline', padding: 'var(--sp-2)' };
 const muted: React.CSSProperties = { color: 'var(--text-secondary)', fontSize: 12 };
-const checkLabel: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer' };
-const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' };
-const td: React.CSSProperties = { padding: '6px', verticalAlign: 'middle' };
-const modalOverlay: React.CSSProperties = { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 };
-const modalBox: React.CSSProperties = { background: 'var(--surface-panel)', borderRadius: 8, padding: 20, maxWidth: 640, width: '100%', maxHeight: '85vh', overflow: 'auto' };
-const miniBtn: React.CSSProperties = { padding: '3px 8px', margin: '0 2px', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 3, cursor: 'pointer', fontSize: 11, fontWeight: 600 };
+const checkLabel: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2b)', fontSize: 13, cursor: 'pointer' };
+const th: React.CSSProperties = { padding: 'var(--sp-3) var(--sp-2b)', textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' };
+const td: React.CSSProperties = { padding: 'var(--sp-2b)', verticalAlign: 'middle' };
+const modalOverlay: React.CSSProperties = { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 'var(--z-sticky)', padding: 'var(--sp-5)' };
+const modalBox: React.CSSProperties = { background: 'var(--surface-panel)', borderRadius: 8, padding: 'var(--sp-6)', maxWidth: 640, width: '100%', maxHeight: '85vh', overflow: 'auto' };
+const miniBtn: React.CSSProperties = { padding: 'var(--sp-1) var(--sp-3)', margin: 'var(--sp-0) var(--sp-1)', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 'var(--radius-selector)', cursor: 'pointer', fontSize: 11, fontWeight: 600 };
 const miniBtnPrimary: React.CSSProperties = { ...miniBtn, background: 'var(--action-primary-bg)', color: 'var(--action-primary-fg)', border: '1px solid var(--action-primary-bg-hover)' };
 const miniBtnWarn: React.CSSProperties = { ...miniBtn, background: 'var(--badge-warn-bg)', color: 'var(--badge-fg)', border: '1px solid var(--badge-warn-bg-hover)' };
 const miniBtnDanger: React.CSSProperties = { ...miniBtn, background: 'var(--badge-bad-bg)', color: 'var(--badge-fg)', border: '1px solid var(--badge-bad-bg-hover)' };

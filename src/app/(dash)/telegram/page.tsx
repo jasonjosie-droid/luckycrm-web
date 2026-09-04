@@ -24,7 +24,7 @@ export default async function TelegramPage() {
   const envConfigured = Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_DEFAULT_CHAT_ID);
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Telegram</h1>
+      <h1 className="text-2xl font-strong mb-1">Telegram</h1>
       <p className="muted text-sm mb-6">Cấu hình bot + chat ID. Mỗi alert sẽ gửi tới mọi config DEFAULT đang enabled cho workspace tương ứng.</p>
       <TelegramClient initial={configs} envConfigured={envConfigured} />
     </div>

@@ -76,7 +76,7 @@ export default function ImportClient() {
           spellCheck={false}
           style={{
             width: '100%', minHeight: 360, fontFamily: 'ui-monospace, "SF Mono", Consolas, monospace',
-            fontSize: 12, padding: 12, background: 'var(--surface)', color: 'var(--ink)',
+            fontSize: 12, padding: 'var(--sp-4)', background: 'var(--surface)', color: 'var(--ink)',
             border: '1px solid var(--border-decorative)', borderRadius: 6, resize: 'vertical',
           }}
         />
@@ -90,7 +90,7 @@ export default function ImportClient() {
       {result && (
         <div className="card p-4 mt-4">
           <div className="font-semibold mb-2" style={{ color: result.ok ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{result.ok ? 'Import thành công' : 'Fail'}</div>
-          <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', margin: 0, fontFamily: 'ui-monospace, "SF Mono", Consolas, monospace', fontSize: 12 }}>
+          <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', margin: 'var(--sp-0)', fontFamily: 'ui-monospace, "SF Mono", Consolas, monospace', fontSize: 12 }}>
             {JSON.stringify(result.body, null, 2)}
           </pre>
         </div>

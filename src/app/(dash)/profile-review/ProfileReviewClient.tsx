@@ -84,7 +84,7 @@ export default function ProfileReviewClient({ items, allProfiles }: { items: Ite
       {items.map((item) => (
         <div key={item.cid} className="card p-4">
           <div className="flex items-baseline gap-3 mb-3">
-            <div className="font-mono font-bold">{item.cid}</div>
+            <div className="font-mono font-strong">{item.cid}</div>
             <div className="font-medium">{item.accountName || '(no name)'}</div>
             <div className="muted text-xs">{item.currency || '—'}</div>
           </div>

@@ -91,7 +91,7 @@ function VerifyInner() {
     <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--surface)' }}>
       <div className="card p-8" style={{ width: 380 }}>
         <div className="mb-6">
-          <div className="font-bold text-lg">Xác thực email</div>
+          <div className="font-strong text-lg">Xác thực email</div>
           <div className="muted text-xs">Nhập mã 6 chữ số đã gửi qua email.</div>
           {inviteCode && (
             <div className="text-xs mt-3 p-2" style={{ background: 'var(--surface)', borderRadius: 6 }}>
@@ -105,7 +105,7 @@ function VerifyInner() {
           <label className="text-xs muted">Mã OTP</label>
           <input
             className="lp-input mb-4 font-mono"
-            style={{ fontSize: 22, letterSpacing: 8, textAlign: 'center' }}
+            style={{ fontSize: 'var(--type-xl)', letterSpacing: 8, textAlign: 'center' }}
             placeholder="000000"
             maxLength={6}
             value={otp}

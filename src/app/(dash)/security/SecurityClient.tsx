@@ -108,7 +108,7 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
             </div>
             <div className="text-sm mt-4 mb-2">2. Nhập code 6 số hiển thị trong app để xác nhận:</div>
             <div className="flex gap-2 items-center">
-              <input className="lp-input font-mono" style={{ width: 140, fontSize: 18, letterSpacing: 4, textAlign: 'center' }} placeholder="000000" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+              <input className="lp-input font-mono" style={{ width: 140, fontSize: 'var(--type-lg)', letterSpacing: 4, textAlign: 'center' }} placeholder="000000" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
               <button className="lp-btn lp-btn-primary" onClick={confirmEnable} disabled={busy || code.length !== 6}>Xác nhận & bật</button>
               <button className="lp-btn" onClick={() => { setStep('idle'); setCode(''); setMsg(null); }}>Huỷ</button>
             </div>
@@ -164,7 +164,7 @@ export default function SecurityClient(props: { totpEnabled: boolean; totpEnable
             {props.loginHistory.map((h) => (
               <tr key={h.id}>
                 <td className="text-xs muted">{relTime(h.createdAt)}</td>
-                <td><span className="text-xs font-bold" style={{ color: h.success ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{h.success ? 'OK' : 'FAIL'}</span></td>
+                <td><span className="text-xs font-strong" style={{ color: h.success ? 'var(--badge-good-bg)' : 'var(--badge-bad-bg)' }}>{h.success ? 'OK' : 'FAIL'}</span></td>
                 <td className="text-xs font-mono">{h.reason}</td>
                 <td className="text-xs">{h.ip || '—'}</td>
                 <td className="text-xs muted" style={{ maxWidth: 320, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h.userAgent || '—'}</td>

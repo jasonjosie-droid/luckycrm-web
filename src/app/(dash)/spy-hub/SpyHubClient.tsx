@@ -139,21 +139,21 @@ export default function SpyHubClient() {
   const totalPages = pageSize === 'all' ? 1 : Math.max(1, Math.ceil(total / Number(pageSize)));
 
   return (
-    <div style={{ padding: 20, maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 12 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-        <h1 className="text-2xl font-bold inline-flex items-center gap-2" style={{ margin: 0 }}><Icon name="visibility" size={20} /> SpyHub</h1>
+    <div style={{ padding: 'var(--sp-6)', maxWidth: 1400, margin: '0 auto', display: 'grid', gap: 'var(--sp-4)' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--sp-4)', flexWrap: 'wrap' }}>
+        <h1 className="text-2xl font-strong inline-flex items-center gap-2" style={{ margin: 'var(--sp-0)' }}><Icon name="visibility" size={20} /> SpyHub</h1>
         <span className="muted text-sm">Kho ngữ cảnh chung — mở nhanh sang Ads Scanner, Traffic, Affiliate và Bulk Campaign.</span>
       </div>
 
-      <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border-decorative)' }}>
+      <div style={{ display: 'flex', gap: 'var(--sp-2)', borderBottom: '1px solid var(--border-decorative)' }}>
         <TabBtn active={tab === 'domains'} onClick={() => setTab('domains')}>Domain library</TabBtn>
         <TabBtn active={tab === 'advertisers'} onClick={() => setTab('advertisers')}>Advertisers library</TabBtn>
         <div style={{ flex: 1 }} />
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm..." style={{ padding: '6px 10px', border: '1px solid var(--border-decorative)', borderRadius: 4 }} />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm..." style={{ padding: 'var(--sp-2b) var(--sp-3)', border: '1px solid var(--border-decorative)', borderRadius: 4 }} />
       </div>
 
       {/* Source filter chip row */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)', alignItems: 'center' }}>
         <span style={muted}>Source:</span>
         {SOURCES.map((s) => {
           const count = s.v === 'all' ? total : (sourceCounts[s.v] || 0);
@@ -169,20 +169,20 @@ export default function SpyHubClient() {
       {tab === 'domains' && (
         <>
           <div style={panel}>
-            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8, color: 'var(--status-good-fg)' }}>Thêm domain thủ công</div>
+            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 'var(--sp-3)', color: 'var(--status-good-fg)' }}>Thêm domain thủ công</div>
             <textarea value={manualInput} onChange={(e) => setManualInput(e.target.value)} rows={3} placeholder="everbee.com&#10;heygen.com" style={{ ...inp, fontFamily: 'monospace', fontSize: 13, width: '100%' }} />
-            <div style={{ marginTop: 8, display: 'flex', gap: 8, alignItems: 'center' }}>
+            <div style={{ marginTop: 'var(--sp-3)', display: 'flex', gap: 'var(--sp-3)', alignItems: 'center' }}>
               <button type="button" onClick={addDomains} disabled={!manualInput.trim()} style={btnPrimary}>+ Thêm vào SpyHub</button>
               {msg && <span style={{ color: 'var(--text-primary)', fontSize: 12 }}>{msg}</span>}
             </div>
           </div>
 
-          <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+          <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-3)', alignItems: 'center' }}>
             <span style={muted}>{selectedIds.size} / {domains.length} selected · {total} total {sourceFilter !== 'all' ? `(source: ${sourceFilter})` : ''}</span>
             <span style={{ flex: 1 }} />
-            <Link href={trafficHref} style={{ ...(selectedDomains.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="trending_up" size={13} /> Traffic ({selectedIds.size})</Link>
-            <Link href={bulkCampaignHref} style={{ ...(selectedDomains.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="rocket_launch" size={13} /> Bulk Campaign</Link>
-            <Link href={createProjectHref} style={{ ...(selectedDomains.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="add_circle" size={13} /> Tạo dự án</Link>
+            <Link href={trafficHref} style={{ ...(selectedDomains.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="trending_up" size={13} /> Traffic ({selectedIds.size})</Link>
+            <Link href={bulkCampaignHref} style={{ ...(selectedDomains.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="rocket_launch" size={13} /> Bulk Campaign</Link>
+            <Link href={createProjectHref} style={{ ...(selectedDomains.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="add_circle" size={13} /> Tạo dự án</Link>
             <button type="button" onClick={deleteSelected} disabled={!selectedIds.size} style={btnDanger}>Xoá đã chọn</button>
             {sourceFilter !== 'all' && <button type="button" onClick={clearBySource} style={btnDanger}>Xoá source {sourceFilter}</button>}
             <button type="button" onClick={() => clearAll('domains')} disabled={!domains.length} style={btnDanger}>Xoá tất cả</button>
@@ -213,9 +213,9 @@ export default function SpyHubClient() {
                 </tr>
               </thead>
               <tbody>
-                {loading && <tr><td colSpan={6} className="muted" style={{ padding: 20, textAlign: 'center' }}>Đang tải...</td></tr>}
+                {loading && <tr><td colSpan={6} className="muted" style={{ padding: 'var(--sp-6)', textAlign: 'center' }}>Đang tải...</td></tr>}
                 {!loading && domains.length === 0 && (
-                  <tr><td colSpan={6} className="muted" style={{ padding: 20, textAlign: 'center' }}>Chưa có domain. Thêm ở ô trên, hoặc gửi từ Ads Scanner / Traffic / Affiliate.</td></tr>
+                  <tr><td colSpan={6} className="muted" style={{ padding: 'var(--sp-6)', textAlign: 'center' }}>Chưa có domain. Thêm ở ô trên, hoặc gửi từ Ads Scanner / Traffic / Affiliate.</td></tr>
                 )}
                 {domains.map((d) => (
                   <tr key={d.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
@@ -236,10 +236,10 @@ export default function SpyHubClient() {
 
       {tab === 'advertisers' && (
         <>
-          <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+          <div style={{ ...panel, display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-3)', alignItems: 'center' }}>
             <span style={muted}>{selectedIds.size} / {advertisers.length} selected · {total} total · Nhận từ Ads Scanner tab Advertisers</span>
             <span style={{ flex: 1 }} />
-            <Link href={rescanHref} style={{ ...(selectedAdvertiserIds.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="refresh" size={13} /> Rescan ({selectedIds.size})</Link>
+            <Link href={rescanHref} style={{ ...(selectedAdvertiserIds.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><Icon name="refresh" size={13} /> Rescan ({selectedIds.size})</Link>
             <button type="button" onClick={deleteSelected} disabled={!selectedIds.size} style={btnDanger}>Xoá đã chọn</button>
             <button type="button" onClick={() => clearAll('advertisers')} disabled={!advertisers.length} style={btnDanger}>Xoá tất cả</button>
           </div>
@@ -269,9 +269,9 @@ export default function SpyHubClient() {
                 </tr>
               </thead>
               <tbody>
-                {loading && <tr><td colSpan={6} className="muted" style={{ padding: 20, textAlign: 'center' }}>Đang tải...</td></tr>}
+                {loading && <tr><td colSpan={6} className="muted" style={{ padding: 'var(--sp-6)', textAlign: 'center' }}>Đang tải...</td></tr>}
                 {!loading && advertisers.length === 0 && (
-                  <tr><td colSpan={6} className="muted" style={{ padding: 20, textAlign: 'center' }}>Chưa có advertiser. Gửi từ Ads Scanner.</td></tr>
+                  <tr><td colSpan={6} className="muted" style={{ padding: 'var(--sp-6)', textAlign: 'center' }}>Chưa có advertiser. Gửi từ Ads Scanner.</td></tr>
                 )}
                 {advertisers.map((a) => (
                   <tr key={a.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
@@ -292,9 +292,9 @@ export default function SpyHubClient() {
 
       <details style={panel}>
         <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 13 }}>API endpoint (cho Chrome extension context-menu)</summary>
-        <div style={{ marginTop: 10, fontSize: 12, color: 'var(--text-primary)' }}>
+        <div style={{ marginTop: 'var(--sp-3)', fontSize: 12, color: 'var(--text-primary)' }}>
           <div>Chrome extension có thể POST vào endpoint dưới để thêm domain vào SpyHub từ context-menu:</div>
-          <pre style={{ background: 'var(--surface-console)', color: 'var(--text-on-console)', padding: 10, fontFamily: 'monospace', fontSize: 11, borderRadius: 4, overflow: 'auto', marginTop: 6 }}>{`POST /api/spy-hub/domains
+          <pre style={{ background: 'var(--surface-console)', color: 'var(--text-on-console)', padding: 'var(--sp-3)', fontFamily: 'monospace', fontSize: 11, borderRadius: 4, overflow: 'auto', marginTop: 'var(--sp-2b)' }}>{`POST /api/spy-hub/domains
 Content-Type: application/json
 Cookie: (session cookie)
 
@@ -303,8 +303,8 @@ Cookie: (session cookie)
   "source": "extension",
   "notes": "Thêm từ context-menu"
 }`}</pre>
-          <div style={{ marginTop: 6 }}>Advertiser (khi scan xong):</div>
-          <pre style={{ background: 'var(--surface-console)', color: 'var(--text-on-console)', padding: 10, fontFamily: 'monospace', fontSize: 11, borderRadius: 4, overflow: 'auto', marginTop: 6 }}>{`POST /api/spy-hub/advertisers
+          <div style={{ marginTop: 'var(--sp-2b)' }}>Advertiser (khi scan xong):</div>
+          <pre style={{ background: 'var(--surface-console)', color: 'var(--text-on-console)', padding: 'var(--sp-3)', fontFamily: 'monospace', fontSize: 11, borderRadius: 4, overflow: 'auto', marginTop: 'var(--sp-2b)' }}>{`POST /api/spy-hub/advertisers
 Content-Type: application/json
 
 {
@@ -329,16 +329,16 @@ function ariaSort(active: boolean, dir: SortDir): 'ascending' | 'descending' | '
   return active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none';
 }
 const sortBtn: React.CSSProperties = {
-  border: 0, background: 'transparent', padding: 0, cursor: 'pointer',
+  border: 0, background: 'transparent', padding: 'var(--sp-0)', cursor: 'pointer',
   color: 'inherit', font: 'inherit',
-  display: 'inline-flex', alignItems: 'center', gap: 4,
+  display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)',
 };
 
 function PagerBar({ page, totalPages, pageSize, setPage, setPageSize, total }: { page: number; totalPages: number; pageSize: string; setPage: (n: number) => void; setPageSize: (s: string) => void; total: number }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, borderTop: '1px solid var(--border-decorative)', paddingTop: 12 }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'var(--sp-4)', borderTop: '1px solid var(--border-decorative)', paddingTop: 'var(--sp-4)' }}>
       <span style={muted}>Trang {page}/{totalPages} · {total} total</span>
-      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+      <div style={{ display: 'flex', gap: 'var(--sp-2b)', alignItems: 'center' }}>
         <button type="button" onClick={() => setPage(Math.max(1, page - 1))} disabled={page <= 1} style={btnSm}>Trước</button>
         <select value={pageSize} onChange={(e) => { setPageSize(e.target.value); setPage(1); }} style={inp}>
           {PAGE_SIZES.map((v) => <option key={v} value={v}>{v}</option>)}
@@ -351,7 +351,7 @@ function PagerBar({ page, totalPages, pageSize, setPage, setPageSize, total }: {
 
 function TabBtn({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return <button type="button" onClick={onClick} style={{
-    padding: '10px 16px', background: active ? 'white' : 'transparent',
+    padding: 'var(--sp-3) var(--sp-5)', background: active ? 'white' : 'transparent',
     border: 0, borderBottom: active ? '2px solid var(--badge-good-bg)' : '2px solid transparent',
     color: active ? 'var(--status-good-fg)' : 'var(--text-secondary)', fontWeight: active ? 700 : 500,
     cursor: 'pointer', fontSize: 13,
@@ -366,18 +366,18 @@ function SourceBadge({ source }: { source: string }) {
     affiliate: { bg: 'var(--status-warn-bg)', fg: 'var(--chart-series-6)', label: 'Affiliate' },
   };
   const s = map[source] || { bg: 'var(--surface-raised)', fg: 'var(--text-primary)', label: source };
-  return <span style={{ padding: '2px 8px', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{s.label}</span>;
+  return <span style={{ padding: 'var(--sp-1) var(--sp-3)', borderRadius: 4, background: s.bg, color: s.fg, fontSize: 11, fontWeight: 600 }}>{s.label}</span>;
 }
 
-const panel: React.CSSProperties = { background: 'white', border: '1px solid var(--border-decorative)', borderRadius: 8, padding: 16 };
-const inp: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 13 };
-const btn: React.CSSProperties = { padding: '8px 14px', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
+const panel: React.CSSProperties = { background: 'white', border: '1px solid var(--border-decorative)', borderRadius: 8, padding: 'var(--sp-5)' };
+const inp: React.CSSProperties = { padding: 'var(--sp-2b) var(--sp-3)', border: '1px solid var(--border-decorative)', borderRadius: 4, fontSize: 13 };
+const btn: React.CSSProperties = { padding: 'var(--sp-3) var(--sp-4)', background: 'var(--surface-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer', fontSize: 13, fontWeight: 500, textDecoration: 'none', display: 'inline-block' };
 const btnPrimary: React.CSSProperties = { ...btn, background: 'var(--badge-good-bg)', color: 'white', border: '1px solid var(--status-good-fg)' };
 const btnDanger: React.CSSProperties = { ...btn, background: 'var(--badge-bad-bg)', color: 'white', border: '1px solid var(--status-bad-fg)' };
 const btnDisabled: React.CSSProperties = { ...btn, background: 'var(--border-decorative)', color: 'var(--text-secondary)', cursor: 'not-allowed', pointerEvents: 'none' };
-const btnSm: React.CSSProperties = { ...btn, padding: '4px 8px', fontSize: 12 };
-const th: React.CSSProperties = { padding: '8px 6px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' };
-const td: React.CSSProperties = { padding: '6px', verticalAlign: 'middle' };
+const btnSm: React.CSSProperties = { ...btn, padding: 'var(--sp-2) var(--sp-3)', fontSize: 12 };
+const th: React.CSSProperties = { padding: 'var(--sp-3) var(--sp-2b)', textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' };
+const td: React.CSSProperties = { padding: 'var(--sp-2b)', verticalAlign: 'middle' };
 const muted: React.CSSProperties = { color: 'var(--text-secondary)', fontSize: 12 };
-const chip: React.CSSProperties = { padding: '3px 10px', fontSize: 11, background: 'var(--surface-raised)', border: '1px solid var(--border-decorative)', borderRadius: 12, cursor: 'pointer', color: 'var(--text-primary)', fontWeight: 500 };
+const chip: React.CSSProperties = { padding: 'var(--sp-1) var(--sp-3)', fontSize: 11, background: 'var(--surface-raised)', border: '1px solid var(--border-decorative)', borderRadius: 'var(--radius-box)', cursor: 'pointer', color: 'var(--text-primary)', fontWeight: 500 };
 const chipActive: React.CSSProperties = { ...chip, color: 'white' };

@@ -24,7 +24,7 @@ export default async function GamificationPage() {
   const canAdmin = canManage;
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Gamification</h1>
+      <h1 className="text-2xl font-strong mb-1">Gamification</h1>
       <p className="muted text-sm mb-6">Bảng xếp hạng XP và huy hiệu của nhân sự.</p>
       <GamificationClient
         board={board}

@@ -174,7 +174,7 @@ export function ProfileForm({ offerId, initial, taxonomies, showMoney, canSeeSec
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       {/* HỒ SƠ DỰ ÁN (V1 · V2) */}
-      <section className="rounded-xl border border-decorative bg-surface-panel">
+      <section className="rounded-box border border-decorative bg-surface-panel">
         <header className="px-4 py-3 border-b border-decorative">
           <h2 className="text-sm font-semibold text-primary">Hồ sơ dự án</h2>
           <div className="text-xs text-secondary mt-0.5">
@@ -247,7 +247,7 @@ export function ProfileForm({ offerId, initial, taxonomies, showMoney, canSeeSec
       </section>
 
       {/* TÀI KHOẢN AFFILIATE (V4 · D51·D104) */}
-      <section className="rounded-xl border border-decorative bg-surface-panel">
+      <section className="rounded-box border border-decorative bg-surface-panel">
         <header className="px-4 py-3 border-b border-decorative">
           <h2 className="text-sm font-semibold text-primary">Tài khoản affiliate</h2>
           <div className="text-xs text-secondary mt-0.5">
@@ -297,7 +297,7 @@ export function ProfileForm({ offerId, initial, taxonomies, showMoney, canSeeSec
       </section>
 
       {/* TIÊU CHÍ ĐÃ TICK (V3) — chỉ hiển thị link mở, phần tick full ở khối V3 sau */}
-      <section className="rounded-xl border border-decorative bg-surface-panel">
+      <section className="rounded-box border border-decorative bg-surface-panel">
         <header className="px-4 py-3 border-b border-decorative">
           <h2 className="text-sm font-semibold text-primary">Tiêu chí đánh giá</h2>
           <div className="text-xs text-secondary mt-0.5">
@@ -317,7 +317,7 @@ export function ProfileForm({ offerId, initial, taxonomies, showMoney, canSeeSec
 
       {/* Save bar */}
       <div className="flex items-center gap-3 flex-wrap">
-        <button type="submit" className="lp-btn lp-btn-primary" disabled={pending} style={{ padding: '8px 18px', fontSize: 13 }}>
+        <button type="submit" className="lp-btn lp-btn-primary" disabled={pending} style={{ padding: 'var(--sp-3) var(--sp-5)', fontSize: 13 }}>
           {pending ? 'Đang lưu…' : 'Lưu thay đổi'}
         </button>
         {msg && (
@@ -372,11 +372,11 @@ function TierPicker({ options, onPick }: { options: TaxonomyValue[]; onPick: (v:
   if (options.length === 0) return null;
   return (
     <div className="relative">
-      <button type="button" onClick={() => setOpen((o) => !o)} className="lp-btn inline-flex items-center gap-1" style={{ height: 32, padding: '0 8px', fontSize: 11 }} title="Bấm bậc để điền nhanh">
+      <button type="button" onClick={() => setOpen((o) => !o)} className="lp-btn inline-flex items-center gap-1" style={{ height: 32, padding: 'var(--sp-0) var(--sp-3)', fontSize: 11 }} title="Bấm bậc để điền nhanh">
         <Icon name="expand_more" size={12} /> Bậc
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-1 z-10 rounded-md border border-decorative bg-surface-raised py-1 min-w-[120px]" style={{ boxShadow: 'var(--shadow-panel)' }}>
+        <div className="absolute right-0 top-full mt-1 z-dropdown rounded-md border border-decorative bg-surface-raised py-1 min-w-[120px]" style={{ boxShadow: 'var(--shadow-panel)' }}>
           {options.map((o) => (
             <button
               key={o.value}

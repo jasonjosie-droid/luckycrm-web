@@ -112,7 +112,7 @@ export async function ProfileTab({ offer, showMoney, session }: ProfileTabProps)
   return (
     <div className="space-y-4">
       {/* (TRÊN) · Khối Research — enrich từ Tools intel (stub, N1a chưa full) */}
-      <section className="rounded-xl border border-decorative bg-surface-panel">
+      <section className="rounded-box border border-decorative bg-surface-panel">
         <header className="px-4 py-3 border-b border-decorative">
           <h2 className="text-sm font-semibold text-primary">Research · enrichment từ Tools intel</h2>
           <div className="text-xs text-secondary mt-0.5">
@@ -140,10 +140,10 @@ export async function ProfileTab({ offer, showMoney, session }: ProfileTabProps)
           </div>
         </div>
         <footer className="px-4 py-3 border-t border-decorative flex items-center gap-2 flex-wrap">
-          <button type="button" className="lp-btn" style={{ padding: '6px 14px', fontSize: 13 }} title="Truy vấn TrafficSnapshot/AffiliateProgram/AdCreative theo landingDomain">
+          <button type="button" className="lp-btn" style={{ padding: 'var(--sp-2b) var(--sp-4)', fontSize: 13 }} title="Truy vấn TrafficSnapshot/AffiliateProgram/AdCreative theo landingDomain">
             Fetch from Tools
           </button>
-          <button type="button" className="lp-btn lp-btn-primary" style={{ padding: '6px 14px', fontSize: 13 }} title="Chỉ ghi vào ô đang NULL — không đè giá trị nhập tay" disabled>
+          <button type="button" className="lp-btn lp-btn-primary" style={{ padding: 'var(--sp-2b) var(--sp-4)', fontSize: 13 }} title="Chỉ ghi vào ô đang NULL — không đè giá trị nhập tay" disabled>
             Apply
           </button>
           <span className="text-xs text-secondary">Chỉ ghi vào ô đang NULL — không đè giá trị nhập tay</span>
