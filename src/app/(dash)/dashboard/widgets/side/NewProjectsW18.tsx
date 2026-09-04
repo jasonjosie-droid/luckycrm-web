@@ -22,7 +22,7 @@ export default function NewProjectsW18({ projects }: { projects: NewProjectRow[]
   return (
     <section
       aria-labelledby="w18-title"
-      className="bg-surface-panel border border-decorative rounded-xl flex flex-col min-h-[500px] xl:min-h-[500px] md:min-h-[420px] max-md:min-h-[340px]"
+      className="bg-surface-panel border border-decorative rounded-box flex flex-col min-h-[500px] xl:min-h-[500px] md:min-h-[420px] max-md:min-h-[340px]"
     >
       <header className="px-4 py-3 border-b border-decorative flex justify-between items-center gap-2">
         <h2 id="w18-title" className="text-sm font-semibold text-primary inline-flex items-center gap-1.5">
@@ -42,9 +42,9 @@ export default function NewProjectsW18({ projects }: { projects: NewProjectRow[]
               ? p.payoutModel === 'CPS' ? `${p.payoutModel} ${p.payoutAmount}%` : `${p.payoutModel} $${p.payoutAmount}`
               : p.payoutModel;
             return (
-              <li key={p.id} className="px-3.5 py-2.5 border-b border-subtle last:border-b-0 text-xs text-primary">
+              <li key={p.id} className="px-3 py-2.5 border-b border-subtle last:border-b-0 text-xs text-primary">
                 <div className="flex items-center gap-1.5">
-                  <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded ${cls}`}>{lbl}</span>
+                  <span className={'text-2xs font-semibold px-1.5 py-0.5 rounded ' + cls}>{lbl}</span>
                   <b className="text-primary truncate">{p.landingDomain || p.offerName}</b>
                   <span className="ml-auto text-[10px] text-secondary tabular-nums">{payout}</span>
                 </div>

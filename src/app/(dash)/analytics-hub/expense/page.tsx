@@ -96,7 +96,7 @@ export default async function ExpensePage({ searchParams }: PgProps) {
     <div className="space-y-4">
       <TrackPageView action="analytics-hub.expense.view" />
 
-      <section className="rounded-xl border border-decorative bg-surface-panel p-5">
+      <section className="rounded-box border border-decorative bg-surface-panel p-5">
         <div className="text-xs text-secondary uppercase tracking-wide">Expense (USD)</div>
         <div className="mt-2 text-3xl font-semibold tabular-nums text-primary">{fmtUsd(w13.totalUsd)}</div>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -116,7 +116,7 @@ export default async function ExpensePage({ searchParams }: PgProps) {
         </div>
       </section>
 
-      <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
+      <section className="rounded-box border border-decorative bg-surface-panel p-4 overflow-x-auto">
         <table className="lp-table min-w-full text-sm">
           <thead>
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">

@@ -28,7 +28,7 @@ export default function GatewaySplitW10({
   return (
     <section
       aria-labelledby="w10-title"
-      className="bg-surface-panel border border-decorative rounded-xl p-4 mb-4"
+      className="bg-surface-panel border border-decorative rounded-box p-4 mb-4"
     >
       <header className="flex justify-between items-center gap-2 mb-3 flex-wrap">
         <h2 id="w10-title" className="text-sm font-semibold text-primary inline-flex items-center gap-1.5">

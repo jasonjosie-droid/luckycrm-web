@@ -234,7 +234,7 @@ export default function AutoStats({
                 <div key={meta.key} className="px-4 py-3" style={{ borderRight: '1px solid var(--border-decorative)', borderBottom: '1px solid var(--border-decorative)' }}>
                   <div className="muted text-xs uppercase tracking-wide flex items-center gap-1" title={meta.hint || undefined}>
                     <span>{meta.label}</span>
-                    {meta.typedColumn && <span title="Typed column" style={{ color: 'var(--muted)', fontSize: 9 }}><Icon name="star" size={9} /></span>}
+                    {meta.typedColumn && <span title="Typed column" style={{ color: 'var(--muted)', fontSize: 10 }}><Icon name="star" size={9} /></span>}
                   </div>
                   <div className="mt-1 text-sm">
                     {renderValue(meta, value, currency)}

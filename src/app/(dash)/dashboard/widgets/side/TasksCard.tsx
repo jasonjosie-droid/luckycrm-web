@@ -14,7 +14,7 @@ export default function TasksCard({ tasks }: { tasks: SideTask[] }) {
   return (
     <section
       aria-labelledby="tasks-title"
-      className="bg-surface-panel border border-decorative rounded-xl flex flex-col min-h-[500px] xl:min-h-[500px] md:min-h-[420px] max-md:min-h-[340px]"
+      className="bg-surface-panel border border-decorative rounded-box flex flex-col min-h-[500px] xl:min-h-[500px] md:min-h-[420px] max-md:min-h-[340px]"
     >
       <header className="px-4 py-3 border-b border-decorative flex justify-between items-center gap-2">
         <h2 id="tasks-title" className="text-sm font-semibold text-primary inline-flex items-center gap-1.5">
@@ -27,15 +27,15 @@ export default function TasksCard({ tasks }: { tasks: SideTask[] }) {
           <li className="px-4 py-8 text-center text-sm text-secondary italic">Không có task đang mở</li>
         ) : (
           tasks.map((t) => (
-            <li key={t.id} className="px-3.5 py-2.5 border-b border-subtle flex gap-2.5 items-start last:border-b-0">
+            <li key={t.id} className="px-3.5 py-2 border-b border-subtle flex gap-2 items-start last:border-b-0">
               <span
                 aria-hidden
-                className="w-4 h-4 mt-0.5 border-[1.5px] border-decorative rounded-sm bg-surface-page flex-shrink-0"
+                className="w-4 h-4 mt-0.5 border-[1.5px] border-decorative rounded-selector bg-surface-page flex-shrink-0"
               />
               <div className="flex-1 min-w-0">
                 <div className="text-xs text-primary truncate">{t.title}</div>
                 <div className="text-[10px] text-secondary mt-0.5 flex items-center gap-1.5">
-                  <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded ${PRIO_CLASS[t.priority]}`}>
+                  <span className={'text-2xs font-semibold px-1.5 py-0.5 rounded ' + PRIO_CLASS[t.priority]}>
                     {t.priority}
                   </span>
                   · <span>{t.assigneeName || '—'}</span>

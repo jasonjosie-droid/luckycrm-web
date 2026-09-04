@@ -56,7 +56,7 @@ export default function DataHealthBanner({ staleCount, alerts }: Props) {
         <div
           role="status"
           aria-live="polite"
-          className="flex items-center justify-between gap-3 rounded-lg border border-status-warn-line bg-status-warn-bg px-4 py-2 text-sm"
+          className="flex items-center justify-between gap-3 rounded-box border border-status-warn-line bg-status-warn-bg px-4 py-2 text-sm"
         >
           <div className="flex items-center gap-2 text-status-warn-fg">
             <Icon name="warning" size={14} />
@@ -73,7 +73,7 @@ export default function DataHealthBanner({ staleCount, alerts }: Props) {
         <div
           role="status"
           aria-live="polite"
-          className="flex items-center justify-between gap-3 rounded-lg border border-status-warn-line bg-status-warn-bg px-4 py-2 text-sm"
+          className="flex items-center justify-between gap-3 rounded-box border border-status-warn-line bg-status-warn-bg px-4 py-2 text-sm"
         >
           <div className="flex items-center gap-2 text-status-warn-fg">
             <Icon name="warning" size={14} />
@@ -96,7 +96,7 @@ function StalePanel({ staleCount, withMargin }: { staleCount: number; withMargin
     <div
       role="status"
       aria-live="polite"
-      className={`${withMargin ? 'mb-3 ' : ''}flex items-center justify-between gap-3 rounded-lg border border-status-warn-line bg-status-warn-bg px-4 py-2 text-sm`}
+      className={(withMargin ? 'mb-3 ' : '') + 'flex items-center justify-between gap-3 rounded-box border border-status-warn-line bg-status-warn-bg px-4 py-2 text-sm'}
     >
       <div className="flex items-center gap-2 text-status-warn-fg">
         <Icon name="warning" size={14} />

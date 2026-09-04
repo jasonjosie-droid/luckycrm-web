@@ -149,7 +149,7 @@ export default async function CommissionPage({ searchParams }: PgProps) {
     <div className="space-y-4">
       <TrackPageView action="analytics-hub.commission.view" />
 
-      <section className="rounded-xl border border-decorative bg-surface-panel p-5">
+      <section className="rounded-box border border-decorative bg-surface-panel p-5">
         <div className="text-xs text-secondary uppercase tracking-wide">Commission (USD)</div>
         <div className="mt-2 text-3xl font-semibold tabular-nums text-primary">{fmtUsd(w6.commissionUsd)}</div>
         <div className="mt-1 text-sm text-secondary">
@@ -180,7 +180,7 @@ export default async function CommissionPage({ searchParams }: PgProps) {
         </div>
       </section>
 
-      <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
+      <section className="rounded-box border border-decorative bg-surface-panel p-4 overflow-x-auto">
         <table className="lp-table min-w-full text-sm">
           <thead>
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
@@ -215,13 +215,13 @@ export default async function CommissionPage({ searchParams }: PgProps) {
                 </td>
                 <td className="text-left px-2 py-1.5">
                   <span
-                    className={`text-[11px] px-1.5 py-0.5 rounded ${
+                    className={'text-[11px] px-1.5 py-0.5 rounded ' + (
                       r.status === 'RECEIVED' ? 'bg-status-good-bg text-status-good-fg' :
                       r.status === 'PENDING'  ? 'bg-status-warn-bg text-status-warn-fg' :
                       r.status === 'APPROVED' ? 'bg-status-info-bg text-status-info-fg' :
                       r.status === 'DECLINED' ? 'bg-status-bad-bg text-status-bad-fg' :
                       'text-secondary'
-                    }`}
+                    )}
                   >
                     {r.status}
                   </span>

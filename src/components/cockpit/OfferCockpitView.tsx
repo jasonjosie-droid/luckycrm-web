@@ -135,14 +135,14 @@ export async function OfferCockpitView({
       : 'Theo kỳ đã chọn';
 
   return (
-    <div className="mx-auto max-w-[1560px] px-5 py-4 pb-16 text-primary">
+    <div className="mx-auto max-w-[1560px] px-5 py-4 pb-12 text-primary">
       {/* Thanh trên: ref switcher + timeframe + explain */}
       <div className="flex justify-between mb-3 gap-3 flex-wrap items-center">
         {/* Ref switcher — link-based, no client state.
             §4.5b mục 1: mọi số trong Cockpit đổi theo ref đang chọn. */}
         <div className="flex items-center gap-3 flex-wrap ml-auto">
           {!isRefView && refs && refs.length > 0 && (
-            <div className="inline-flex border border-decorative rounded-lg overflow-hidden text-[12px] bg-surface-panel">
+            <div className="inline-flex border border-decorative rounded-box overflow-hidden text-[12px] bg-surface-panel">
               <a
                 href={totalRefHref}
                 className={
@@ -178,13 +178,13 @@ export async function OfferCockpitView({
       {/* HÀNG 1: W02 (identity) + W07 (EPC gauge) */}
       <div className="grid gap-3 mb-3 lg:grid-cols-[1fr_400px]">
         {/* W02 · Identity */}
-        <Card className="p-4.5 pl-5 border-l-4 border-l-action-primary">
-          <h2 className="text-[30px] font-semibold text-primary flex items-center gap-2.5 flex-wrap leading-tight">
+        <Card className="p-5 pl-5 border-l-4 border-l-action-primary">
+          <h2 className="text-2xl font-semibold text-primary flex items-center gap-2 flex-wrap leading-tight">
             {isRefView
               ? (header as import('@/lib/cockpit/types').CockpitRefRow).offerName
               : projectHeader?.offerName}
             {projectHeader?.projectCode && (
-              <span className="font-mono text-[15px] bg-surface-sunken text-secondary px-2.5 py-0.5 rounded">{projectHeader.projectCode}</span>
+              <span className="font-mono text-md bg-surface-sunken text-secondary px-2 py-0.5 rounded">{projectHeader.projectCode}</span>
             )}
             {projectHeader?.regStatus && (
               <Tag tone={projectHeader.regStatus === 'Approved' ? 'good' : projectHeader.regStatus === 'Rejected' ? 'bad' : 'warn'}>{projectHeader.regStatus}</Tag>
@@ -199,7 +199,7 @@ export async function OfferCockpitView({
               }>{projectHeader.stage}</Tag>
             )}
           </h2>
-          <div className="text-secondary text-[17px] mt-2.5 flex gap-2.5 flex-wrap items-center leading-relaxed">
+          <div className="text-secondary text-lg mt-2 flex gap-2 flex-wrap items-center leading-relaxed">
             {projectHeader?.niche && <span>Ngách <b className="text-primary">{projectHeader.niche}</b></span>}
             {projectHeader?.landingDomain && (
               <>
@@ -217,7 +217,7 @@ export async function OfferCockpitView({
         {/* W07 · EPC gauge vs 2 CPC */}
         <Card>
           <CardHead title="Biên trên mỗi click" sub="EPC vs 2 loại CPC" />
-          <div className="p-3.5 flex gap-3.5 items-center">
+          <div className="p-3 flex gap-3 items-center">
             <svg viewBox="0 0 100 100" className="w-[88px] h-[88px] flex-shrink-0" aria-hidden="true">
               <circle cx="50" cy="50" r="40" fill="none" stroke="var(--surface-sunken)" strokeWidth={11} />
               {header.epcUsd != null && header.cpcAdsUsd != null && header.cpcAdsUsd > 0 && (
@@ -240,14 +240,14 @@ export async function OfferCockpitView({
                 EPC
               </text>
             </svg>
-            <div className="flex-1 text-[12.5px]">
+            <div className="flex-1 text-sm">
               <div className="flex justify-between border-b border-dashed border-subtle py-1.5">
                 <span>CPC theo <b>chi tiêu</b></span>
                 <b className="tabular-nums text-primary">{header.cpcAdsUsd != null ? fmtUsd(header.cpcAdsUsd) : '—'}</b>
               </div>
               <div className="flex justify-between border-b border-dashed border-subtle py-1.5">
                 <span>→ biên/click phát sinh</span>
-                <b className={`tabular-nums ${(header.marginPerClickAccrualUsd ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg'}`}>
+                <b className={'tabular-nums ' + ((header.marginPerClickAccrualUsd ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg')}>
                   {header.marginPerClickAccrualUsd != null ? fmtUsd(header.marginPerClickAccrualUsd) : '—'}
                 </b>
               </div>
@@ -257,14 +257,14 @@ export async function OfferCockpitView({
               </div>
               <div className="flex justify-between py-1.5">
                 <span>→ biên/click tiền mặt</span>
-                <b className={`tabular-nums ${(header.marginPerClickCashUsd ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg'}`}>
+                <b className={'tabular-nums ' + ((header.marginPerClickCashUsd ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg')}>
                   {header.marginPerClickCashUsd != null ? fmtUsd(header.marginPerClickCashUsd) : '—'}
                 </b>
               </div>
             </div>
           </div>
           {header.epcUsd == null && header.cpcAdsUsd == null && (
-            <div className="mx-3.5 mb-3 p-2.5 bg-status-warn-bg text-status-warn-fg text-[11.5px] rounded">
+            <div className="mx-3 mb-3 p-2 bg-status-warn-bg text-status-warn-fg text-xs rounded">
               Chưa có dữ liệu clicks cho ref/dự án này — không đo được EPC/CPC. Không phải bug (CANON §4b): dấu — nghĩa là &quot;không đo được&quot;, khác 0.
             </div>
           )}
@@ -330,7 +330,7 @@ export async function OfferCockpitView({
 
       {/* Nhãn trục tiền — bắt buộc khi cumulative (§3i F1 · ràng buộc cockpit-D #2) */}
       {scope.moneyAxis === 'cumulative' && (
-        <div className="mb-3 px-3.5 py-2 bg-status-info-bg text-status-info-fg text-[12px] rounded-lg border border-decorative">
+        <div className="mb-3 px-3 py-2 bg-status-info-bg text-status-info-fg text-[12px] rounded-box border border-decorative">
           <span className="inline-flex items-center gap-1"><Icon name="info" size={12} /><b>Trục tiền · </b></span>{moneyAxisNote}. Áp dụng cho EPC · biên/click × 2 · ROI × 2 · Lãi × 2 vì money (spend/pay) là luỹ kế toàn thời — kéo comm về cùng trục để 7 chỉ số suy diễn có nghĩa. Khi AccountStatementPeriod.campaigns có dữ liệu, sẽ mở lại theo kỳ.
         </div>
       )}
@@ -341,7 +341,7 @@ export async function OfferCockpitView({
         <Card>
           <CardHead title="Cầu nối Cash ↔ Accrual" sub="hai hệ song song · N1/N2" />
           <div className="overflow-x-auto">
-            <table className="lp-table w-full text-[12.5px]">
+            <table className="lp-table w-full text-sm">
               <thead>
                 <tr className="bg-surface-raised text-secondary text-[11px] uppercase tracking-wide">
                   <th className="text-left px-3 py-2 font-medium border-b border-decorative">Khoản mục</th>
@@ -369,10 +369,10 @@ export async function OfferCockpitView({
                 </tr>
                 <tr className="bg-surface-raised font-semibold">
                   <td className="px-3 py-2">Lãi</td>
-                  <td className={`px-3 py-2 text-right tabular-nums ${(cashPL ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg'}`}>
+                  <td className={'px-3 py-2 text-right tabular-nums ' + ((cashPL ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg')}>
                     {cashPL != null ? fmtUsd(cashPL) : '—'}
                   </td>
-                  <td className={`px-3 py-2 text-right tabular-nums ${(accrualPL ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg'}`}>
+                  <td className={'px-3 py-2 text-right tabular-nums ' + ((accrualPL ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg')}>
                     {accrualPL != null ? fmtUsd(accrualPL) : '—'}
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums text-secondary">—</td>
@@ -380,8 +380,8 @@ export async function OfferCockpitView({
               </tbody>
             </table>
           </div>
-          <div className="p-3.5 pt-2.5">
-            <div className="p-2.5 bg-status-warn-bg text-status-warn-fg text-[11.5px] rounded flex items-start gap-2">
+          <div className="p-3 pt-2">
+            <div className="p-2 bg-status-warn-bg text-status-warn-fg text-xs rounded flex items-start gap-2">
               <Icon name="notification_important" size={14} />
               <span><b>Đọc kỹ trước khi chia tiền:</b> Chênh Cash↔Accrual chủ yếu vì <b>tiền quảng cáo đã tiêu nhưng chưa tới ngưỡng Google charge</b>. Chỉ phần CID chết/khoá vĩnh viễn mới thành lãi thật. Xem CANON §5.</span>
             </div>
@@ -393,12 +393,12 @@ export async function OfferCockpitView({
           <CardHead title="Dòng hoa hồng theo kỳ" sub="kỳ phát sinh → trạng thái" />
           <div className="max-h-[300px] overflow-y-auto">
             {commByPeriod.length === 0 ? (
-              <div className="px-3.5 py-6 text-center text-secondary text-[12px]">
+              <div className="px-3 py-6 text-center text-secondary text-[12px]">
                 Không có CommissionEntry (USD) cho dự án/ref này.
               </div>
             ) : (
               commByPeriod.map((c) => (
-                <div key={`${c.earnedMonth}|${c.status}`} className="px-3.5 py-2.5 border-b border-subtle text-[12.5px]">
+                <div key={`${c.earnedMonth}|${c.status}`} className="px-3 py-2 border-b border-subtle text-sm">
                   <div className="flex justify-between items-center gap-2 flex-wrap">
                     <span>
                       Kỳ <b>{c.earnedMonth}</b> · <b>{fmtUsd(c.grossUsd)}</b>
@@ -407,7 +407,7 @@ export async function OfferCockpitView({
                       {c.status}
                     </Tag>
                   </div>
-                  <div className="text-secondary text-[10.5px] mt-0.5">
+                  <div className="text-secondary text-2xs mt-0.5">
                     {c.count} dòng
                     {c.lastReceivedAt && ` · nhận cuối ${fmtDate(c.lastReceivedAt)}`}
                   </div>
@@ -425,7 +425,7 @@ export async function OfferCockpitView({
           sub={isRefView ? '(đang xem 1 ref)' : `${refs?.length ?? 0} ref`}
         />
         <div className="overflow-x-auto">
-          <table className="lp-table w-full text-[12.5px]">
+          <table className="lp-table w-full text-sm">
             <thead>
               <tr className="bg-surface-raised text-secondary text-[11px] uppercase tracking-wide">
                 <th className="text-left px-3 py-2 font-medium border-b border-decorative">Link ref</th>
@@ -468,10 +468,10 @@ export async function OfferCockpitView({
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.commCashUsd != null ? fmtUsd(r.commCashUsd) : '—'}</td>
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.commAccrualUsd != null ? fmtUsd(r.commAccrualUsd) : '—'}</td>
                   <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.epcUsd != null ? fmtUsd(r.epcUsd) : '—'}</td>
-                  <td className={`px-3 py-2 border-b border-subtle text-right tabular-nums ${(r.accrualPLUsd ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg'}`}>
+                  <td className={'px-3 py-2 border-b border-subtle text-right tabular-nums ' + ((r.accrualPLUsd ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg')}>
                     {r.accrualPLUsd != null ? fmtUsd(r.accrualPLUsd) : '—'}
                   </td>
-                  <td className={`px-3 py-2 border-b border-subtle text-right tabular-nums ${(r.cashPLUsd ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg'}`}>
+                  <td className={'px-3 py-2 border-b border-subtle text-right tabular-nums ' + ((r.cashPLUsd ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg')}>
                     {r.cashPLUsd != null ? fmtUsd(r.cashPLUsd) : '—'}
                   </td>
                 </tr>
@@ -493,28 +493,28 @@ export async function OfferCockpitView({
             <table className="lp-table w-full text-[12px]">
               <thead>
                 <tr className="bg-surface-raised text-secondary text-[11px] uppercase tracking-wide">
-                  <th className="text-left px-2.5 py-1.5 font-medium border-b border-decorative">Campaign</th>
-                  <th className="text-right px-2.5 py-1.5 font-medium border-b border-decorative">Chi tiêu (luỹ kế)</th>
-                  <th className="text-right px-2.5 py-1.5 font-medium border-b border-decorative">Clicks</th>
-                  <th className="text-right px-2.5 py-1.5 font-medium border-b border-decorative">CPC</th>
+                  <th className="text-left px-2 py-1.5 font-medium border-b border-decorative">Campaign</th>
+                  <th className="text-right px-2 py-1.5 font-medium border-b border-decorative">Chi tiêu (luỹ kế)</th>
+                  <th className="text-right px-2 py-1.5 font-medium border-b border-decorative">Clicks</th>
+                  <th className="text-right px-2 py-1.5 font-medium border-b border-decorative">CPC</th>
                 </tr>
               </thead>
               <tbody>
                 {campaigns.length === 0 ? (
-                  <tr><td colSpan={4} className="px-2.5 py-4 text-center text-secondary">Không có campaign trong scope.</td></tr>
+                  <tr><td colSpan={4} className="px-2 py-4 text-center text-secondary">Không có campaign trong scope.</td></tr>
                 ) : campaigns.map((c) => (
                   <tr key={c.id} className="hover:bg-surface-raised">
-                    <td className="px-2.5 py-1.5 border-b border-subtle">
+                    <td className="px-2 py-1.5 border-b border-subtle">
                       <div className="font-medium">{c.campaignName}</div>
-                      <div className="text-secondary text-[10.5px]">{c.biddingStrategyType ?? '—'}{c.status ? ` · ${c.status}` : ''}</div>
+                      <div className="text-secondary text-2xs">{c.biddingStrategyType ?? '—'}{c.status ? ` · ${c.status}` : ''}</div>
                     </td>
-                    <td className="px-2.5 py-1.5 border-b border-subtle text-right tabular-nums">
+                    <td className="px-2 py-1.5 border-b border-subtle text-right tabular-nums">
                       {c.costCumulative != null
                         ? `${c.currency ? c.currency + ' ' : ''}${c.costCumulative.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
                         : '—'}
                     </td>
-                    <td className="px-2.5 py-1.5 border-b border-subtle text-right tabular-nums">{fmtCount(c.clicks)}</td>
-                    <td className="px-2.5 py-1.5 border-b border-subtle text-right tabular-nums">
+                    <td className="px-2 py-1.5 border-b border-subtle text-right tabular-nums">{fmtCount(c.clicks)}</td>
+                    <td className="px-2 py-1.5 border-b border-subtle text-right tabular-nums">
                       {c.cpcNative != null ? c.cpcNative.toFixed(2) : '—'}
                     </td>
                   </tr>
@@ -522,8 +522,8 @@ export async function OfferCockpitView({
               </tbody>
             </table>
           </div>
-          <div className="px-3.5 py-2 border-t border-decorative text-[10.5px] text-secondary flex items-start gap-1.5">
-            <Icon name="warning" size={11} className="mt-[1px] text-status-warn-fg" />
+          <div className="px-3 py-2 border-t border-decorative text-2xs text-secondary flex items-start gap-1.5">
+            <Icon name="warning" size={11} className="mt-0.5 text-status-warn-fg" />
             <span>Cột &quot;Chi tiêu (luỹ kế)&quot; đọc <code>latestMetricPerCampaign</code> (khối S) vì <code>CampaignDailyMetric.cost</code> là snapshot lặp — SUM chéo ngày = nhân số lần sync. KHÔNG hiện hoa hồng ở cấp campaign (Jason chốt 11/08 · CommissionEntry không có <code>campaignId</code>).</span>
           </div>
         </Card>
@@ -533,7 +533,7 @@ export async function OfferCockpitView({
           <CardHead title="Sức khoẻ CID + Thẻ" sub={`${cids.length} CID`} />
           <div className="max-h-[300px] overflow-y-auto">
             {cids.length === 0 ? (
-              <div className="px-3.5 py-6 text-center text-secondary text-[12px]">Không có CID trong scope.</div>
+              <div className="px-3 py-6 text-center text-secondary text-[12px]">Không có CID trong scope.</div>
             ) : cids.slice(0, 20).map((c) => {
               const cardData = cidCards.get(c.cid);
               const tone: 'good' | 'bad' | 'warn' | 'neutral' =
@@ -541,24 +541,24 @@ export async function OfferCockpitView({
                 : c.computedStatus === 'WARNING' ? 'warn'
                 : c.computedStatus === 'ACTIVE' ? 'good' : 'neutral';
               return (
-                <div key={c.cid} className="px-3.5 py-2.5 border-b border-subtle text-[12.5px]">
+                <div key={c.cid} className="px-3 py-2 border-b border-subtle text-sm">
                   <div className="flex justify-between items-center flex-wrap gap-2">
                     <b className="font-mono">{c.cid}</b>
                     <Tag tone={tone}>{c.computedStatus ?? c.status ?? '—'}</Tag>
                   </div>
-                  <div className="text-secondary text-[10.5px] mt-0.5">{c.loginEmailMasked}{c.currency ? ` · ${c.currency}` : ''}</div>
+                  <div className="text-secondary text-2xs mt-0.5">{c.loginEmailMasked}{c.currency ? ` · ${c.currency}` : ''}</div>
                   {cardData && cardData.cards.length > 0 && (
                     <div className="mt-1 flex flex-wrap gap-1">
                       {cardData.cards.slice(0, 3).map((cd, i) => (
-                        <span key={i} className="inline-block bg-surface-sunken text-secondary px-1.5 py-0.5 rounded text-[10.5px] font-mono">
+                        <span key={i} className="inline-block bg-surface-sunken text-secondary px-1.5 py-0.5 rounded text-2xs font-mono">
                           {cd.brand} ••{cd.last4}
                         </span>
                       ))}
-                      <span className="text-[10.5px] text-secondary">kỳ {cardData.lastPeriod}</span>
+                      <span className="text-2xs text-secondary">kỳ {cardData.lastPeriod}</span>
                     </div>
                   )}
                   {c.unresolvedRef && (
-                    <div className="mt-1 text-[10.5px] text-data-neg flex items-center gap-1"><Icon name="warning" size={10} /> chưa gán ref (nằm ngoài tầng)</div>
+                    <div className="mt-1 text-2xs text-data-neg flex items-center gap-1"><Icon name="warning" size={10} /> chưa gán ref (nằm ngoài tầng)</div>
                   )}
                 </div>
               );
@@ -573,11 +573,11 @@ export async function OfferCockpitView({
             right={canSeeTeam ? <Tag tone="info">LEADER+</Tag> : <Tag>ẩn</Tag>}
           />
           {!canSeeTeam ? (
-            <div className="px-3.5 py-6 text-center text-secondary text-[12px]">
+            <div className="px-3 py-6 text-center text-secondary text-[12px]">
               Cần vai trò LEADER trở lên để xem xếp hạng team.
             </div>
           ) : team.length === 0 ? (
-            <div className="px-3.5 py-6 text-center text-secondary text-[12px]">
+            <div className="px-3 py-6 text-center text-secondary text-[12px]">
               Chưa có ref nào có <code>assignedEmployeeId</code> — dùng hộp thoại giao ref để gán.
             </div>
           ) : (
@@ -585,17 +585,17 @@ export async function OfferCockpitView({
               <table className="lp-table w-full text-[12px]">
                 <thead>
                   <tr className="bg-surface-raised text-secondary text-[11px] uppercase tracking-wide">
-                    <th className="text-left px-2.5 py-1.5 font-medium border-b border-decorative">Người</th>
-                    <th className="text-right px-2.5 py-1.5 font-medium border-b border-decorative">Ref</th>
-                    <th className="text-right px-2.5 py-1.5 font-medium border-b border-decorative">CID</th>
+                    <th className="text-left px-2 py-1.5 font-medium border-b border-decorative">Người</th>
+                    <th className="text-right px-2 py-1.5 font-medium border-b border-decorative">Ref</th>
+                    <th className="text-right px-2 py-1.5 font-medium border-b border-decorative">CID</th>
                   </tr>
                 </thead>
                 <tbody>
                   {team.map((t) => (
                     <tr key={t.employeeId} className="hover:bg-surface-raised">
-                      <td className="px-2.5 py-1.5 border-b border-subtle">{t.name}</td>
-                      <td className="px-2.5 py-1.5 border-b border-subtle text-right tabular-nums">{t.refCount}</td>
-                      <td className="px-2.5 py-1.5 border-b border-subtle text-right tabular-nums">{t.cidCount}</td>
+                      <td className="px-2 py-1.5 border-b border-subtle">{t.name}</td>
+                      <td className="px-2 py-1.5 border-b border-subtle text-right tabular-nums">{t.refCount}</td>
+                      <td className="px-2 py-1.5 border-b border-subtle text-right tabular-nums">{t.cidCount}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -607,20 +607,20 @@ export async function OfferCockpitView({
         {/* W18 · fmtUsd argument gate — Tax + Fees + Adjustment (số thật từ payload, KHÔNG biểu thức tự chế) */}
         <Card>
           <CardHead title="Tax · Fee · Adjustment" sub="cấu phần chi phí phụ" />
-          <div className="p-3.5">
-            <div className="flex justify-between border-b border-dashed border-subtle py-1.5 text-[12.5px]">
+          <div className="p-3">
+            <div className="flex justify-between border-b border-dashed border-subtle py-1.5 text-sm">
               <span>Tổng phí (feesTotalUsd)</span>
               <b className="text-primary tabular-nums">{fmtUsd(header.feesTotalUsd)}</b>
             </div>
-            <div className="flex justify-between border-b border-dashed border-subtle py-1.5 text-[12.5px]">
+            <div className="flex justify-between border-b border-dashed border-subtle py-1.5 text-sm">
               <span>Điều chỉnh (adjustmentTotalUsd)</span>
               <b className="text-primary tabular-nums">{fmtUsd(header.adjustmentTotalUsd)}</b>
             </div>
-            <div className="flex justify-between border-b border-dashed border-subtle py-1.5 text-[12.5px]">
+            <div className="flex justify-between border-b border-dashed border-subtle py-1.5 text-sm">
               <span>netCost (Ads + otherCost + adj + fees)</span>
               <b className="text-primary tabular-nums">{fmtUsd(header.netCostUsd)}</b>
             </div>
-            <div className="mt-2 text-[10.5px] text-secondary">
+            <div className="mt-2 text-2xs text-secondary">
               Phân bổ chi tiết VAT/DST/Reg theo từng loại chưa tách ra — chờ luồng L-5 đối soát VCC + parser phí chi tiết. Xem CANON §4c.
             </div>
           </div>

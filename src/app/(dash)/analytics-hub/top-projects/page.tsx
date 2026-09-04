@@ -62,11 +62,11 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
     <div className="space-y-4">
       <TrackPageView action="analytics-hub.top-projects.view" />
 
-      <section className="rounded-xl border border-decorative bg-surface-panel p-5">
+      <section className="rounded-box border border-decorative bg-surface-panel p-5">
         <div className="text-xs text-secondary uppercase tracking-wide">Top Projects</div>
       </section>
 
-      <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
+      <section className="rounded-box border border-decorative bg-surface-panel p-4 overflow-x-auto">
         <table className="lp-table min-w-full text-sm">
           <thead>
             <tr className="border-b border-decorative text-secondary text-xs uppercase tracking-wide">
@@ -129,7 +129,7 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
                 {/* L-2c · r.roi1 + r.pnlUsd nullable at payload boundary; page
                      is LEADER-gated so values are numeric here, coalesce for TS. */}
                 <td className="text-right px-2 py-1.5 tabular-nums">{((r.roi1 ?? 0) * 100).toFixed(2)}%</td>
-                <td className={`text-right px-2 py-1.5 tabular-nums font-semibold ${(r.pnlUsd ?? 0) >= 0 ? 'text-status-good-line' : 'text-status-bad-line'}`}>
+                <td className={'text-right px-2 py-1.5 tabular-nums font-semibold ' + ((r.pnlUsd ?? 0) >= 0 ? 'text-status-good-line' : 'text-status-bad-line')}>
                   {fmtUsd(r.pnlUsd)}
                 </td>
               </tr>

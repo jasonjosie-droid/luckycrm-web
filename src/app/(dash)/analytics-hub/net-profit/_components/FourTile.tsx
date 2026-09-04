@@ -44,9 +44,9 @@ function Tile({
     ? 'text-status-bad-line'
     : 'text-primary';
   return (
-    <div className="rounded-xl border border-decorative bg-surface-panel p-4">
+    <div className="rounded-box border border-decorative bg-surface-panel p-4">
       <div className="text-xs text-secondary uppercase tracking-wide">{label}</div>
-      <div className={`mt-2 text-2xl font-semibold tabular-nums ${toneClass}`}>{value}</div>
+      <div className={'mt-2 text-2xl font-semibold tabular-nums ' + toneClass}>{value}</div>
       {hint ? <div className="mt-1 text-[11px] text-secondary">{hint}</div> : null}
     </div>
   );
@@ -55,19 +55,19 @@ function Tile({
 function AdvantageTile({ advantage }: { advantage: ThresholdAdvantageResult }) {
   const positive = advantage.advantageUsd >= 0;
   return (
-    <div className="rounded-xl border border-decorative bg-surface-panel p-4">
+    <div className="rounded-box border border-decorative bg-surface-panel p-4">
       <div className="text-xs text-secondary uppercase tracking-wide flex items-center gap-2">
         Threshold Advantage
         {advantage.warning ? (
           <span
-            className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase text-data-neg bg-status-bad-bg border border-status-bad-line rounded-sm px-1.5 py-0.5"
+            className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase text-data-neg bg-status-bad-bg border border-status-bad-line rounded-selector px-1.5 py-0.5"
             aria-label={`Cảnh báo vượt 80% ${MONEY_LABELS.totalPay.label}`}
           >
             <Icon name="warning" size={10} /> Vượt 80%
           </span>
         ) : null}
       </div>
-      <div className={`mt-2 text-2xl font-semibold tabular-nums ${positive ? 'text-status-warn-line' : 'text-secondary'}`}>
+      <div className={'mt-2 text-2xl font-semibold tabular-nums ' + (positive ? 'text-status-warn-line' : 'text-secondary')}>
         {fmtUsd(advantage.advantageUsd)}
       </div>
       <div className="mt-1 text-[11px] text-secondary">{MONEY_LABELS.totalAds.label} − {MONEY_LABELS.totalPay.label}</div>
@@ -78,14 +78,14 @@ function AdvantageTile({ advantage }: { advantage: ThresholdAdvantageResult }) {
 function MatrixTile({ matrix }: { matrix: ProjectHealthMatrixResult }) {
   if (matrix.total === 0) {
     return (
-      <div className="rounded-xl border border-decorative bg-surface-panel p-4">
+      <div className="rounded-box border border-decorative bg-surface-panel p-4">
         <div className="text-xs text-secondary uppercase tracking-wide">Project Health</div>
         <div className="mt-2 text-sm text-secondary italic">Chưa có dự án khớp scope</div>
       </div>
     );
   }
   return (
-    <div className="rounded-xl border border-decorative bg-surface-panel p-4">
+    <div className="rounded-box border border-decorative bg-surface-panel p-4">
       <div className="text-xs text-secondary uppercase tracking-wide">Project Health · {matrix.total} refCode</div>
       <div className="mt-2 grid grid-cols-2 gap-1 text-sm">
         <MatrixCell label="Safe" count={matrix.safe} tone="good" />
@@ -105,7 +105,7 @@ function MatrixCell({ label, count, tone }: { label: string; count: number; tone
     : 'text-data-neg bg-status-bad-bg border-status-bad-line';
   const shown = count > 0 ? String(count) : '—'; // E7 · impossible=0 → "—"
   return (
-    <div className={`rounded-md border px-2 py-1.5 flex items-center justify-between ${cls}`}>
+    <div className={'rounded-selector border px-2 py-1.5 flex items-center justify-between ' + cls}>
       <span className="text-[11px] font-medium uppercase">{label}</span>
       <span className="tabular-nums font-semibold">{shown}</span>
     </div>

@@ -8,7 +8,7 @@ export default function StatCard({ label, value, sub, accent }: {
   return (
     <div className="card px-5 py-4">
       <div className="muted text-xs uppercase tracking-wide font-medium">{label}</div>
-      <div className="text-2xl font-bold mt-1.5 font-mono" style={{ color }}>{value}</div>
+      <div className="text-2xl font-strong mt-1.5 font-mono" style={{ color }}>{value}</div>
       {sub && <div className="muted text-xs mt-1">{sub}</div>}
     </div>
   );

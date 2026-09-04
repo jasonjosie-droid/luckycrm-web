@@ -32,11 +32,11 @@ export default function SubTileW3({
       : delta30dPct >= 0 ? 'text-data-pos' : 'text-data-neg';
   return (
     <article className="rounded-lg p-5 min-h-[150px] bg-surface-panel border border-cat-rose-stroke flex flex-col gap-1.5">
-      <div className="text-[11px] uppercase tracking-wider text-secondary flex items-center gap-1.5">
+      <div className="text-[11px] uppercase tracking-wide text-secondary flex items-center gap-1.5">
         <Icon name="credit_card" size={12} /> {MONEY_LABELS.totalPay.label}
       </div>
       <div className="text-[34px] leading-tight font-semibold text-cat-rose-text tabular-nums">{fmtUsd(totalPayUsd)}</div>
-      <div className={`text-xs ${deltaClass}`}>
+      <div className={'text-xs ' + deltaClass}>
         {delta30dPct == null ? '—' : fmtPctSigned(delta30dPct)} vs kỳ trước · {SOURCE_LABEL[source] ?? source}
       </div>
     </article>

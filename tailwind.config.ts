@@ -84,6 +84,7 @@ const config: Config = {
         // Data (chữ số dương/âm trên panel).
         'data-pos':            m11('--data-pos'),            // good-700 (thay text-dash-good)
         'data-neg':            m11('--data-neg'),            // bad-700  (thay text-dash-bad)
+        'n-500':               m11('--n-500'),               // D344 · neutral dot marker (thay bg-gray-500)
         // Border roles.
         'decorative':          m11('--border-decorative'),   // n-200 (đã có, thay border-dash-border)
         'subtle':              m11('--border-subtle'),       // n-100 (thay border-dash-border-soft)

@@ -38,7 +38,7 @@ export function WaterfallBlock({
   const scale = (midY - 20) / maxAbs;
 
   return (
-    <div className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
+    <div className="rounded-box border border-decorative bg-surface-panel p-4 overflow-x-auto">
       <div className="text-sm font-semibold text-primary mb-2">{title}</div>
       <div className="min-w-[480px]">
         <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${title} waterfall chart`} className="w-full h-auto">

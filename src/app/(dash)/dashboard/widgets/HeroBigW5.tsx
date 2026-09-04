@@ -30,15 +30,15 @@ export default function HeroBigW5({ w5 }: { w5: HeroW5 }) {
   return (
     <article
       aria-labelledby="w5-label"
-      className="rounded-lg p-5 min-h-[150px] bg-surface-panel border border-cat-green-stroke flex flex-col gap-3"
+      className="rounded-box p-5 min-h-[150px] bg-surface-panel border border-cat-green-stroke flex flex-col gap-3"
     >
-      <div id="w5-label" className="text-[11px] uppercase tracking-wider text-secondary flex items-center gap-1.5">
+      <div id="w5-label" className="text-[11px] uppercase tracking-wide text-secondary flex items-center gap-1.5">
         <Icon name="trending_up" size={12} /> Net Profit · Business
       </div>
       {/* Hero band · 34px semibold number on --cat-green-stroke.
           White text CR = 5.48; clears WCAG 4.5 outright (no allowlist entry
           needed). See file-header note re: VN-diacritic S-19 5.5 miss-by-0.02. */}
-      <div className="rounded-md px-4 py-2 bg-cat-green-stroke">
+      <div className="rounded-selector px-4 py-2 bg-cat-green-stroke">
         <div className="text-[34px] leading-tight font-semibold tabular-nums text-white">{fmtUsd(w5.netProfitUsd)}</div>
       </div>
       {/* Sub-line on paper. */}
@@ -50,7 +50,7 @@ export default function HeroBigW5({ w5 }: { w5: HeroW5 }) {
         {fmtDeltaUsd(w5.delta30dUsd)} vs kỳ trước
       </div>
       {/* Breakdown on paper. */}
-      <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[11px] text-secondary">
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-secondary">
         <span>+ Commission {fmtUsd(w5.breakdown.commissionUsd)}</span>
         <span>− Pay {fmtUsd(w5.breakdown.totalPayUsd)}</span>
         <span>− Fee {fmtUsd(w5.breakdown.gatewayFeeUsd)}</span>

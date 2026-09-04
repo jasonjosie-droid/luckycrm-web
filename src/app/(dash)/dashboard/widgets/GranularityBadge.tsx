@@ -13,7 +13,7 @@ export default function GranularityBadge({ granularity }: { granularity: Timefra
     <div
       role="note"
       aria-label="Ghi chú granularity"
-      className="mb-3 inline-flex items-center gap-2 text-[11px] px-2.5 py-1 rounded-full bg-nav-active text-nav-active-fg border border-decorative"
+      className="mb-3 inline-flex items-center gap-2 text-[11px] px-2 py-1 rounded-full bg-nav-active text-nav-active-fg border border-decorative"
     >
       <Icon name="info" size={11} />
       <span>Kỳ theo ngày — chỉ số hoa hồng/lợi nhuận tính theo tháng, xem ở kỳ Tháng/Quý.</span>

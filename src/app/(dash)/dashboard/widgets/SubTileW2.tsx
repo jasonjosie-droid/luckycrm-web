@@ -29,11 +29,11 @@ export default function SubTileW2({
       : delta30dPct >= 0 ? 'text-data-pos' : 'text-data-neg';
   return (
     <article className="rounded-lg p-5 min-h-[150px] bg-surface-panel border border-cat-violet-stroke flex flex-col gap-1.5">
-      <div className="text-[11px] uppercase tracking-wider text-secondary flex items-center gap-1.5">
+      <div className="text-[11px] uppercase tracking-wide text-secondary flex items-center gap-1.5">
         <Icon name="attach_money" size={12} /> {MONEY_LABELS.totalAds.label}
       </div>
       <div className="text-[34px] leading-tight font-semibold text-cat-violet-text tabular-nums">{fmtUsd(netCostWorkspaceUsd)}</div>
-      <div className={`text-xs ${deltaClass}`}>
+      <div className={'text-xs ' + deltaClass}>
         {delta30dPct == null ? '—' : fmtPctSigned(delta30dPct)} vs kỳ trước · {activeCid} CID active
       </div>
     </article>

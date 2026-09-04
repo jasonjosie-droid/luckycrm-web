@@ -72,7 +72,7 @@ export default function LeaderboardTable({ rows }: { rows: LeaderboardRow[] }) {
     + (sortKey === key ? ' bg-nav-active/40' : '');
 
   return (
-    <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
+    <section className="rounded-box border border-decorative bg-surface-panel p-4 overflow-x-auto">
       <table className="lp-table min-w-full text-sm hidden md:table">
         <thead>
           {/* Header dòng 1 · NHÃN TRỤC cho từng nhóm cột (K8b · D34 · 2 trục) */}

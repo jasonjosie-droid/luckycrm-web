@@ -34,7 +34,7 @@ export default function CidRiskW12({ rows }: { rows: CidRiskRow[] }) {
   return (
     <section
       aria-labelledby="w12-title"
-      className="bg-surface-panel border border-decorative rounded-xl flex flex-col min-h-[500px] xl:min-h-[500px] md:min-h-[420px] max-md:min-h-[340px]"
+      className="bg-surface-panel border border-decorative rounded-box flex flex-col min-h-[500px] xl:min-h-[500px] md:min-h-[420px] max-md:min-h-[340px]"
     >
       <header className="px-4 py-3 border-b border-decorative flex justify-between items-center gap-2">
         <h2 id="w12-title" className="text-sm font-semibold text-primary inline-flex items-center gap-1.5">
@@ -53,14 +53,14 @@ export default function CidRiskW12({ rows }: { rows: CidRiskRow[] }) {
               ? fmtUsd(row.balanceUsd)
               : fmtNative(row.balanceNative, row.currency);
             return (
-              <li key={row.cid} className="px-3.5 py-2.5 border-b border-subtle last:border-b-0">
+              <li key={row.cid} className="px-3.5 py-2 border-b border-subtle last:border-b-0">
                 <div className="font-mono text-xs font-semibold text-primary">{row.cid}</div>
                 <div className="text-[10px] text-secondary mt-0.5 truncate">
                   {row.loginEmail} · {row.currency} · Bal {balance}
                 </div>
                 <div className="mt-1 flex justify-between items-center text-[11px]">
-                  <span className={`inline-flex items-center gap-1 ${txt}`}>
-                    <span className={`inline-block w-2 h-2 rounded-full ${dot}`} aria-hidden />
+                  <span className={'inline-flex items-center gap-1 ' + txt}>
+                    <span className={'inline-block w-2 h-2 rounded-full ' + dot} aria-hidden />
                     {row.status}
                   </span>
                   <span className="text-[10px] text-secondary truncate ml-2 max-w-[60%]">{row.reason}</span>

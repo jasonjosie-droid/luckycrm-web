@@ -26,7 +26,7 @@ export default function MonthlyPLBarsW8({ rows }: { rows: MonthlyPLRow[] }) {
   return (
     <section
       aria-labelledby="w8-title"
-      className="bg-surface-panel border border-decorative rounded-xl p-4 mb-4"
+      className="bg-surface-panel border border-decorative rounded-box p-4 mb-4"
     >
       <header className="flex justify-between items-center gap-2 flex-wrap mb-3">
         <h2 id="w8-title" className="text-sm font-semibold text-primary inline-flex items-center gap-1.5">
@@ -88,7 +88,7 @@ export default function MonthlyPLBarsW8({ rows }: { rows: MonthlyPLRow[] }) {
                 return (
                   <li
                     key={`v-${r.month}`}
-                    className={`flex-1 text-center ${np >= 0 ? 'text-data-pos' : 'text-data-neg'}`}
+                    className={'flex-1 text-center ' + (np >= 0 ? 'text-data-pos' : 'text-data-neg')}
                   >
                     {np >= 0 ? '+' : '−'}${Math.abs(Math.round(np)).toLocaleString('en-US')}
                   </li>

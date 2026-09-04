@@ -43,8 +43,8 @@ export default function MoneyStat({
     <div className="card px-4 py-3">
       <div className="muted text-xs uppercase tracking-wide">
         {label}
-        {usingUsd && <span className="ml-1 text-[9px]" style={{ opacity: 0.6 }}>· USD</span>}
-        {usdFallback && <span className="ml-1 text-[9px]" title="USD unavailable (Wise fail) — showing native" style={{ color: 'var(--data-neg)', opacity: 0.7 }}>· USD n/a</span>}
+        {usingUsd && <span className="ml-1 text-2xs" style={{ opacity: 0.6 }}>· USD</span>}
+        {usdFallback && <span className="ml-1 text-2xs" title="USD unavailable (Wise fail) — showing native" style={{ color: 'var(--data-neg)', opacity: 0.7 }}>· USD n/a</span>}
       </div>
       <div className="text-base font-semibold mt-1 font-mono" style={{ color, opacity: usdFallback ? 0.7 : 1 }}>
         {fmtMoney(displayValue, displayCurrency)}

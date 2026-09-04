@@ -271,7 +271,7 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
       <TrackPageView action="analytics-hub.net-profit.view" />
 
       {/* Header KPI + Explain */}
-      <section className="rounded-xl border border-decorative bg-surface-panel p-5">
+      <section className="rounded-box border border-decorative bg-surface-panel p-5">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
             <div className="text-xs text-secondary uppercase tracking-wide flex items-center gap-2">
@@ -310,7 +310,7 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
       />
 
       {/* Monthly P&L breakdown (from payload) */}
-      <section className="rounded-xl border border-decorative bg-surface-panel p-4 overflow-x-auto">
+      <section className="rounded-box border border-decorative bg-surface-panel p-4 overflow-x-auto">
         <div className="text-sm font-semibold text-primary mb-3">Monthly P&L (7 tháng gần nhất)</div>
         <table className="lp-table min-w-full text-sm">
           <thead>
@@ -333,7 +333,7 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(m.commissionUsd)}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(m.totalPayUsd)}</td>
                 <td className="text-right px-2 py-1.5 tabular-nums">{fmtUsd(m.opCostUsd)}</td>
-                <td className={`text-right px-2 py-1.5 tabular-nums font-semibold ${np >= 0 ? 'text-status-good-line' : 'text-status-bad-line'}`}>
+                <td className={'text-right px-2 py-1.5 tabular-nums font-semibold ' + (np >= 0 ? 'text-status-good-line' : 'text-status-bad-line')}>
                   {fmtUsd(m.netProfitUsd)}
                 </td>
               </tr>

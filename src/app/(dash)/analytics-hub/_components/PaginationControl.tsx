@@ -53,7 +53,7 @@ export default function PaginationControl({ page, pageSize, totalRows }: Props) 
             value={pageSize}
             onChange={(e) => go(1, Number(e.target.value))}
             disabled={pending}
-            className="min-h-[32px] rounded-md border border-decorative bg-surface-panel px-2 py-1 text-xs text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            className="min-h-[32px] rounded-selector border border-decorative bg-surface-panel px-2 py-1 text-xs text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             {PAGE_SIZES.map((n) => (
               <option key={n} value={n}>{n}</option>
@@ -64,7 +64,7 @@ export default function PaginationControl({ page, pageSize, totalRows }: Props) 
           type="button"
           onClick={() => go(cur - 1)}
           disabled={pending || cur <= 1}
-          className="min-h-[32px] px-3 rounded-md border border-decorative bg-surface-panel hover:bg-surface-raised disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          className="min-h-[32px] px-3 rounded-selector border border-decorative bg-surface-panel hover:bg-surface-raised disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           ← Prev
         </button>
@@ -72,7 +72,7 @@ export default function PaginationControl({ page, pageSize, totalRows }: Props) 
           type="button"
           onClick={() => go(cur + 1)}
           disabled={pending || cur >= totalPages}
-          className="min-h-[32px] px-3 rounded-md border border-decorative bg-surface-panel hover:bg-surface-raised disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          className="min-h-[32px] px-3 rounded-selector border border-decorative bg-surface-panel hover:bg-surface-raised disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           Next →
         </button>

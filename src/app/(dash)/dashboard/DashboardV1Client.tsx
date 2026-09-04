@@ -54,11 +54,11 @@ export default function DashboardV1Client({
         {/* Header · title + role tag + timeframe pill */}
         <header className="flex justify-between items-start gap-4 flex-wrap mb-4">
           <div>
-            <h1 className="text-[22px] font-semibold text-primary leading-tight">Dashboard</h1>
+            <h1 className="text-xl font-semibold text-primary leading-tight">Dashboard</h1>
             <div className="text-xs text-secondary mt-0.5 flex items-center gap-1.5 flex-wrap">
               <span>Executive · {data.workspaceName || 'Workspace'}</span>
               <span aria-hidden>·</span>
-              <span className="bg-nav-active text-nav-active-fg text-[11px] px-2.5 py-0.5 rounded-full font-semibold uppercase tracking-wide">
+              <span className="bg-nav-active text-nav-active-fg text-[11px] px-2 py-0.5 rounded-full font-semibold uppercase tracking-wide">
                 {data.role}
               </span>
               <span aria-hidden>·</span>
@@ -87,7 +87,7 @@ export default function DashboardV1Client({
             totalPayUsd LUỸ KẾ + opCostUsd kỳ hiện tại) — chỉ hợp lệ trong hiệu
             số. Xem widget HeroBigW5.tsx comment header. */}
         {data.moneyVisible ? (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 mb-3.5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
             <HeroBigW6
               w6={data.hero.w6}
               dataHealth={data.dataHealth}
@@ -100,8 +100,8 @@ export default function DashboardV1Client({
         {/* Row 2 · Total Pay + Total Ads · D324 same-card-style as row 1.
             SubTileW5 deleted at K-DASH-HEADLINE (D323 SUPERSEDES D16@20260804 —
             Net Profit no longer duplicates the hero). Row grid mirrors row 1
-            (grid-cols-1 lg:grid-cols-2 gap-3.5) so both rows read as one system. */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 mb-4">
+            (grid-cols-1 lg:grid-cols-2 gap-3) so both rows read as one system. */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-4">
           <SubTileW3 totalPayUsd={data.sub.w3.totalPayUsd} delta30dPct={data.sub.w3.delta30dPct} source={data.sub.w3.source} />
           <SubTileW2 netCostWorkspaceUsd={data.sub.w2.netCostWorkspaceUsd} delta30dPct={data.sub.w2.delta30dPct} activeCid={data.sub.w2.activeCid} />
         </div>

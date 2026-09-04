@@ -38,7 +38,7 @@ export default function ExpenseChipsW13({
   return (
     <section
       aria-labelledby="w13-title"
-      className="bg-surface-panel border border-decorative rounded-xl p-4 mb-4"
+      className="bg-surface-panel border border-decorative rounded-box p-4 mb-4"
     >
       <header className="flex justify-between items-center gap-2 flex-wrap mb-2">
         <h2 id="w13-title" className="text-sm font-semibold text-primary inline-flex items-center gap-1.5">
@@ -60,7 +60,7 @@ export default function ExpenseChipsW13({
           {expense.byCategory.map((chip) => (
             <li
               key={chip.category}
-              className={`inline-block px-3 py-1 rounded-full text-xs font-medium tabular-nums ${chipClass(chip.category)}`}
+              className={'inline-block px-3 py-1 rounded-full text-xs font-medium tabular-nums ' + chipClass(chip.category)}
               title={`${(chip.ratio * 100).toFixed(1)}% tổng chi`}
             >
               {chip.category} {fmtUsd(chip.usd)}

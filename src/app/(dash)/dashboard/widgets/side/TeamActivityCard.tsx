@@ -15,7 +15,7 @@ export default function TeamActivityCard({ rows }: { rows: TeamActivityRow[] }) 
   return (
     <section
       aria-labelledby="team-title"
-      className="bg-surface-panel border border-decorative rounded-xl flex flex-col min-h-[500px] xl:min-h-[500px] md:min-h-[420px] max-md:min-h-[340px]"
+      className="bg-surface-panel border border-decorative rounded-box flex flex-col min-h-[500px] xl:min-h-[500px] md:min-h-[420px] max-md:min-h-[340px]"
     >
       <header className="px-4 py-3 border-b border-decorative flex justify-between items-center gap-2">
         <h2 id="team-title" className="text-sm font-semibold text-primary inline-flex items-center gap-1.5">
@@ -28,7 +28,7 @@ export default function TeamActivityCard({ rows }: { rows: TeamActivityRow[] }) 
           <li className="px-4 py-8 text-center text-sm text-secondary italic">Chưa có hoạt động trong 24h</li>
         ) : (
           rows.map((r, i) => (
-            <li key={`${r.action}-${r.at}-${i}`} className="px-3.5 py-2.5 border-b border-subtle last:border-b-0 flex gap-2 items-start text-xs">
+            <li key={`${r.action}-${r.at}-${i}`} className="px-3.5 py-2 border-b border-subtle last:border-b-0 flex gap-2 items-start text-xs">
               <span aria-hidden className="w-6 h-6 rounded-full bg-nav-active text-nav-active-fg flex items-center justify-center text-[11px] font-semibold flex-shrink-0">
                 {initial(r.employeeName || r.action)}
               </span>

@@ -48,7 +48,7 @@ export async function CockpitTab({
 
   if (cidCount === 0) {
     return (
-      <div className="rounded-xl border border-decorative bg-surface-panel p-8 text-center space-y-3">
+      <div className="rounded-box border border-decorative bg-surface-panel p-8 text-center space-y-3">
         <div className="text-primary text-base font-semibold">Chưa có CID gán vào dự án này</div>
         <div className="text-secondary text-sm max-w-xl mx-auto">
           Tổng quan chỉ có số khi có ít nhất 1 CID chạy quảng cáo cho dự án. Trong

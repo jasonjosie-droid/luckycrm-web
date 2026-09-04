@@ -9,16 +9,16 @@ export default function AlertStripW15({ alerts }: { alerts: AlertSummary }) {
     <div
       role="region"
       aria-label="Cảnh báo hệ thống"
-      className="bg-surface-panel border border-decorative rounded-lg px-3.5 py-2.5 mb-4 flex items-center gap-3 flex-wrap"
+      className="bg-surface-panel border border-decorative rounded-lg px-3 py-2 mb-4 flex items-center gap-3 flex-wrap"
     >
       <span className="text-xs font-semibold text-secondary inline-flex items-center gap-1"><Icon name="notifications" size={12} /> Cảnh báo:</span>
-      <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-status-bad-bg text-data-neg">
+      <span className="px-2 py-1 rounded-full text-[11px] font-semibold bg-status-bad-bg text-data-neg">
         {alerts.critical} Critical
       </span>
-      <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-status-warn-bg text-status-warn-fg">
+      <span className="px-2 py-1 rounded-full text-[11px] font-semibold bg-status-warn-bg text-status-warn-fg">
         {alerts.warning} Warning
       </span>
-      <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-status-info-bg text-status-info-fg">
+      <span className="px-2 py-1 rounded-full text-[11px] font-semibold bg-status-info-bg text-status-info-fg">
         {alerts.info} Info
       </span>
       {alerts.topThree.length > 0 && (

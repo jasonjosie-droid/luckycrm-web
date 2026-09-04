@@ -52,7 +52,7 @@ export function Tag({
     : tone === 'info' ? 'bg-status-info-bg text-status-info-fg'
     : 'bg-surface-sunken text-secondary';
   return (
-    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium ${cls}`}>{children}</span>
+    <span className={'inline-block px-2 py-0.5 rounded-full text-[11px] font-medium ' + cls}>{children}</span>
   );
 }
 
@@ -70,7 +70,7 @@ export function Card({
   className?: string;
 }) {
   return (
-    <div className={`relative bg-surface-panel border border-decorative rounded-xl ${className}`}>
+    <div className={'relative bg-surface-panel border border-decorative rounded-box ' + className}>
       {children}
     </div>
   );
@@ -86,7 +86,7 @@ export function CardHead({
   right?: ReactNode;
 }) {
   return (
-    <div className="px-3.5 py-2.5 border-b border-decorative flex justify-between items-center gap-2 flex-wrap text-[13px] font-semibold text-primary">
+    <div className="px-3 py-2 border-b border-decorative flex justify-between items-center gap-2 flex-wrap text-base font-semibold text-primary">
       <span className="flex items-center gap-2 flex-wrap">
         {title}
         {sub && <span className="text-[11px] font-normal text-secondary">{sub}</span>}
@@ -122,12 +122,12 @@ export function KpiTile({
     : 'bg-surface-sunken text-primary';
   const subCls = tone === 'neutral' ? 'text-secondary' : 'text-on-solid/85';
   return (
-    <div className={`relative rounded-xl p-4 min-h-[132px] flex flex-col ${bgFg}`}>
-      <div className={`text-[11px] uppercase tracking-wide mb-1.5 ${subCls}`}>{label}</div>
-      <div className="text-[29px] font-semibold leading-tight tabular-nums">{value}</div>
-      {sub && <div className={`text-[11.5px] mt-1 ${subCls}`}>{sub}</div>}
+    <div className={'relative rounded-box p-4 min-h-[132px] flex flex-col ' + bgFg}>
+      <div className={'text-[11px] uppercase tracking-wide mb-1.5 ' + subCls}>{label}</div>
+      <div className="text-2xl font-semibold leading-tight tabular-nums">{value}</div>
+      {sub && <div className={'text-xs mt-1 ' + subCls}>{sub}</div>}
       {splits && splits.length > 0 && (
-        <div className={`flex gap-2.5 mt-auto pt-2 text-[10.5px] flex-wrap border-t ${tone === 'neutral' ? 'border-decorative' : 'border-white/20'} ${subCls}`}>
+        <div className={'flex gap-2 mt-auto pt-2 text-2xs flex-wrap border-t ' + (tone === 'neutral' ? 'border-decorative' : 'border-white/20') + ' ' + subCls}>
           {splits.map((s, i) => (
             <span key={i}>{s}</span>
           ))}

@@ -8,7 +8,7 @@
     {
       "file": "src/app/(dash)/dashboard/widgets/HeroBigW6.tsx",
       "line": 143,
-      "snippet": "<div className=\"rounded-md px-4 py-2 bg-cat-orange-stroke\">",
+      "snippet": "<div className=\"rounded-selector px-4 py-2 bg-cat-orange-stroke\">",
       "reason": "K-DASH-HEADLINE vế 2 · D333 · hero band with 34px semibold currency number on Jason's anchor #e14a0e = --cat-orange-stroke = --accent-500 (D327). White numeral on this ground measures 4.05 CR (verified via tests/_lib/oklch.mjs); WCAG 2.1 SC 1.4.3 large-text floor is 3.0 (governed element is 34px, well above the 24px large-text threshold), so 4.05 clears the applicable floor with 1.05 margin. §1a-2 as written applies the 4.5 text floor uniformly to all sizes — this is a defect in the guard (parked as K-GUARD-LARGE-TEXT-FLOOR under §NÂNG-LUẬT of SHIP_K-DASH-HEADLINE). The snippet anchors the parent bg-element specifically; any restyle of that line invalidates this entry. Ground content invariant: --cat-orange-stroke may carry the 34px numeral only; small text on this ground must move to paper.",
       "threshold": 3.0
     }

@@ -45,23 +45,24 @@ export default function TopProjectsW11({
   return (
     <section
       aria-labelledby="w11-title"
-      className="bg-surface-panel border border-decorative rounded-xl mb-4 overflow-hidden"
+      className="bg-surface-panel border border-decorative rounded-box mb-4 overflow-hidden"
     >
       <div className="p-4 flex justify-between items-center gap-3 flex-wrap">
         <h2 id="w11-title" className="text-sm font-semibold text-primary inline-flex items-center gap-1.5">
           <Icon name="emoji_events" size={14} /> Top Offers
         </h2>
-        <div role="tablist" aria-label="Aggregate mode" className="bg-nav-active p-0.5 rounded-md inline-flex gap-0.5">
+        <div role="tablist" aria-label="Aggregate mode" className="bg-nav-active p-0.5 rounded-selector inline-flex gap-0.5">
           <button
             type="button"
             role="tab"
             aria-selected={activeMode === 'AGGREGATE_DOMAIN'}
+            data-selected={activeMode === 'AGGREGATE_DOMAIN' ? 'true' : 'false'}
             disabled={pending}
             onClick={() => switchMode('AGGREGATE_DOMAIN')}
             className={
               activeMode === 'AGGREGATE_DOMAIN'
-                ? 'min-h-[28px] px-2.5 text-[11px] rounded bg-white text-link font-semibold'
-                : 'min-h-[28px] px-2.5 text-[11px] rounded text-secondary hover:bg-white/40'
+                ? 'min-h-[28px] px-2 text-[11px] rounded bg-white text-link font-semibold'
+                : 'min-h-[28px] px-2 text-[11px] rounded text-secondary hover:bg-white/40'
             }
           >
             Aggregate Domain
@@ -70,12 +71,13 @@ export default function TopProjectsW11({
             type="button"
             role="tab"
             aria-selected={activeMode === 'DETAIL_REF'}
+            data-selected={activeMode === 'DETAIL_REF' ? 'true' : 'false'}
             disabled={pending}
             onClick={() => switchMode('DETAIL_REF')}
             className={
               activeMode === 'DETAIL_REF'
-                ? 'min-h-[28px] px-2.5 text-[11px] rounded bg-white text-link font-semibold'
-                : 'min-h-[28px] px-2.5 text-[11px] rounded text-secondary hover:bg-white/40'
+                ? 'min-h-[28px] px-2 text-[11px] rounded bg-white text-link font-semibold'
+                : 'min-h-[28px] px-2 text-[11px] rounded text-secondary hover:bg-white/40'
             }
           >
             Detail Ref
@@ -94,11 +96,11 @@ export default function TopProjectsW11({
             </caption>
             <thead>
               <tr className="bg-surface-raised">
-                <th scope="col" className="text-left px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Domain</th>
-                <th scope="col" className="text-left px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Refs</th>
+                <th scope="col" className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Domain</th>
+                <th scope="col" className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative">Refs</th>
                 <th
                   scope="col"
-                  className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
+                  className="text-right px-3 py-2 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
                   title="Đã thanh toán trong các kỳ sao kê nằm trong khoảng đã chọn (đã trừ hoàn tiền)."
                 >
                   {MONEY_LABELS.totalPay.label}
@@ -107,7 +109,7 @@ export default function TopProjectsW11({
                     của các kỳ sao kê Google chốt), không phải γ spend nữa. */}
                 <th
                   scope="col"
-                  className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
+                  className="text-right px-3 py-2 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
                   title="netCost các kỳ sao kê nằm trong khoảng đã chọn — gồm ads cost + tax + fee + adjustment."
                 >
                   {MONEY_LABELS.totalAds.label}
@@ -119,19 +121,19 @@ export default function TopProjectsW11({
                         ROI-1 và Lãi/Lỗ TÍNH TRÊN cột "dự kiến" (accrual, cùng
                         hệ với Ads). Title tooltip nói rõ hệ của TỪNG cột — không
                         để người đọc tự đoán (bài học W11 chéo hệ vòng 8fdf159). */}
-                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
+                    <th scope="col" className="text-right px-3 py-2 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
                         title={`${MONEY_LABELS.hoaHong.label} đã nhận về ví (RECEIVED-only) — hệ TIỀN MẶT. KHÔNG tham gia phép tính ${MONEY_LABELS.roi.label}-1/Lãi-Lỗ trên bảng.`}>
                       Comm (đã nhận)
                     </th>
-                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
+                    <th scope="col" className="text-right px-3 py-2 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
                         title={`${MONEY_LABELS.hoaHong.label} gồm PENDING + APPROVED + RECEIVED — hệ DỒN TÍCH. ${MONEY_LABELS.roi.label}-1 và Lãi/Lỗ tính TRÊN cột này (cùng hệ Ads).`}>
                       Comm (dự kiến)
                     </th>
-                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
+                    <th scope="col" className="text-right px-3 py-2 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
                         title="Tính trên cột Comm (dự kiến) / Ads — dồn tích.">
                       ROI-1
                     </th>
-                    <th scope="col" className="text-right px-3.5 py-2.5 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
+                    <th scope="col" className="text-right px-3 py-2 text-[11px] uppercase tracking-wide text-secondary font-medium border-b border-decorative"
                         title="Tính trên cột Comm (dự kiến) − Ads — dồn tích. Chưa gồm gwFee/opCost (thuộc L-5).">
                       Lãi/Lỗ
                     </th>
@@ -159,30 +161,30 @@ export default function TopProjectsW11({
                 const traceSubtext = `gồm ${r.statementPeriodCount} kỳ · ${r.statementCidCount} CID${missingPart}${runningPart}`;
                 return (
                   <tr key={r.key} className="border-b border-subtle last:border-b-0">
-                    <td className="px-3.5 py-3">
+                    <td className="px-3 py-3">
                       <b className="text-primary">{r.landingDomain}</b>
                       <div className="text-[10px] text-secondary mt-0.5">{r.refCodes.length} ref{r.refCodes.length === 1 ? '' : 's'}</div>
                     </td>
-                    <td className="px-3.5 py-3 text-secondary text-[11px] max-w-[240px] truncate" title={r.refCodes.join(' · ')}>
+                    <td className="px-3 py-3 text-secondary text-[11px] max-w-[240px] truncate" title={r.refCodes.join(' · ')}>
                       {block.mode === 'DETAIL_REF' && r.refCode ? `?${r.refCode}` : r.refCodes.map((c) => `?${c}`).join(' · ')}
                     </td>
-                    <td className="px-3.5 py-3 text-right tabular-nums text-primary">
+                    <td className="px-3 py-3 text-right tabular-nums text-primary">
                       {r.totalPayPeriodUsd == null ? '—' : fmtUsd(r.totalPayPeriodUsd)}
                     </td>
                     {/* §HF-2 · D235 · Total Ads = netCost kỳ. null khi gate
                         `hasPermission('totalAds')` = false (D062/D202) hoặc kỳ
                         thiếu sao kê/rate (D142 · D232). Dòng phụ D244: mỗi
                         con số phải truy được về (cid,năm,tháng). */}
-                    <td className="px-3.5 py-3 text-right tabular-nums text-primary">
+                    <td className="px-3 py-3 text-right tabular-nums text-primary">
                       <div>{r.netCostPeriodUsd == null ? '—' : fmtUsd(r.netCostPeriodUsd)}</div>
                       <div className="text-[10px] text-secondary mt-0.5" title={traceSubtext}>{traceSubtext}</div>
                     </td>
                     {moneyVisible ? (
                       <>
-                        <td className="px-3.5 py-3 text-right tabular-nums text-primary">{fmtUsd(r.commissionUsd)}</td>
-                        <td className="px-3.5 py-3 text-right tabular-nums text-primary">{fmtUsd(r.commissionAccrualUsd)}</td>
-                        <td className={`px-3.5 py-3 text-right tabular-nums ${roiCls}`}>{roi.toFixed(2)}x</td>
-                        <td className={`px-3.5 py-3 text-right tabular-nums ${pnlCls}`}>{pnl >= 0 ? '+' : '−'}{fmtUsd(Math.abs(pnl)).replace('-', '')}</td>
+                        <td className="px-3 py-3 text-right tabular-nums text-primary">{fmtUsd(r.commissionUsd)}</td>
+                        <td className="px-3 py-3 text-right tabular-nums text-primary">{fmtUsd(r.commissionAccrualUsd)}</td>
+                        <td className={'px-3 py-3 text-right tabular-nums ' + roiCls}>{roi.toFixed(2)}x</td>
+                        <td className={'px-3 py-3 text-right tabular-nums ' + pnlCls}>{pnl >= 0 ? '+' : '−'}{fmtUsd(Math.abs(pnl)).replace('-', '')}</td>
                       </>
                     ) : null}
                   </tr>
@@ -235,11 +237,11 @@ export default function TopProjectsW11({
                     </div>
                     <div className="lp-mobile-card-row">
                       <span className="lp-mobile-card-label">ROI-1</span>
-                      <span className={`lp-mobile-card-value tabular-nums ${roiCls}`}>{roi.toFixed(2)}x</span>
+                      <span className={'lp-mobile-card-value tabular-nums ' + roiCls}>{roi.toFixed(2)}x</span>
                     </div>
                     <div className="lp-mobile-card-row">
                       <span className="lp-mobile-card-label">Lãi/Lỗ</span>
-                      <span className={`lp-mobile-card-value tabular-nums ${pnlCls}`}>{pnl >= 0 ? '+' : '−'}{fmtUsd(Math.abs(pnl)).replace('-', '')}</span>
+                      <span className={'lp-mobile-card-value tabular-nums ' + pnlCls}>{pnl >= 0 ? '+' : '−'}{fmtUsd(Math.abs(pnl)).replace('-', '')}</span>
                     </div>
                   </>
                 ) : null}

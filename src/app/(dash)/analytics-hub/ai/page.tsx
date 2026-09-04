@@ -31,7 +31,7 @@ export default async function AnalyticsHubAiPage({ searchParams }: { searchParam
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">AI insights</h1>
+      <h1 className="text-2xl font-strong mb-1">AI insights</h1>
       <p className="muted text-sm mb-4">Insight do Claude / Gemini generate. Bấm vào card để xem chi tiết, hoặc vào account detail để generate mới.</p>
 
       <div className="flex gap-2 mb-4 flex-wrap">

@@ -118,11 +118,11 @@ export default function HeroBigW6({
   return (
     <article
       aria-labelledby="w6-label"
-      className="rounded-lg p-5 min-h-[150px] bg-surface-panel border border-cat-orange-stroke flex flex-col gap-3"
+      className="rounded-box p-5 min-h-[150px] bg-surface-panel border border-cat-orange-stroke flex flex-col gap-3"
     >
       {/* Header · label + toggle on paper (small text off the coloured band). */}
       <div className="flex items-start justify-between gap-2">
-        <div id="w6-label" className="text-[11px] uppercase tracking-wider text-secondary flex items-center gap-1.5">
+        <div id="w6-label" className="text-[11px] uppercase tracking-wide text-secondary flex items-center gap-1.5">
           <Icon name="card_giftcard" size={12} /> {headlineLabel}
         </div>
         {/* Toggle "Xem đúng kỳ" — client state, không đổi URL (D304 vế 3). */}
@@ -140,7 +140,7 @@ export default function HeroBigW6({
           governs (24px+ regular or 18.66px+ bold); allowlisted at threshold 3.0
           per D333 — snippet anchors THIS line so any restyle invalidates the
           entry. See tests/theme-allowlist.json for the full reason lineage. */}
-      <div className="rounded-md px-4 py-2 bg-cat-orange-stroke">
+      <div className="rounded-selector px-4 py-2 bg-cat-orange-stroke">
         <div className="text-[34px] leading-tight font-semibold tabular-nums text-white">{fmtUsd(headlineUsd)}</div>
       </div>
       {/* Sub-line on paper · period label (prev) or ROI-1 + delta (current). */}
@@ -159,14 +159,14 @@ export default function HeroBigW6({
           defer wave 3 nếu Jason request). Now on paper (K-DASH-HEADLINE vế 2
           · off the coloured band); phân biệt bằng aria-label + LABEL text. */}
       {isPrevMode && (
-        <div className="flex flex-col sm:flex-row flex-wrap gap-x-3.5 gap-y-1 text-[11px] text-secondary">
+        <div className="flex flex-col sm:flex-row flex-wrap gap-x-3 gap-y-1 text-[11px] text-secondary">
           <span>Total <span className="tabular-nums text-primary">{fmtUsd(w6.totalUsd ?? null)}</span></span>
           <span aria-label="Approved">Approved <span className="tabular-nums text-primary">{fmtUsd(w6.approvedUsd ?? null)}</span></span>
           <span aria-label="Pending">Pending <span className="tabular-nums text-primary">{fmtUsd(w6.pendingUsd ?? null)}</span></span>
         </div>
       )}
       {/* Gateway breakdown on paper (Phase E · consumer legacy). */}
-      <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[11px] text-secondary">
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-secondary">
         <span>PayPal {fmtUsd(bg?.PAYPAL)}</span>
         <span>Wise {fmtUsd(bg?.WISE)}</span>
         <span>Payoneer {fmtUsd(bg?.PAYONEER)}</span>
