@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-09-04T21:30:57+07:00",
-  "gitSha": "72655b9",
+  "generatedAt": "2026-09-05T20:23:04+07:00",
+  "gitSha": "0cb31bb",
   "counts": {
     "pages": 68,
-    "apiRoutes": 204,
+    "apiRoutes": 205,
     "models": 95,
     "libs": 205,
     "navItems": 47,
@@ -13,17 +13,17 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
-    "drift": 277,
-    "edges": 1290,
-    "gates": 278,
+    "drift": 278,
+    "edges": 1292,
+    "gates": 279,
     "unmappedSources": 0,
     "duplicateSymbols": 110,
     "duplicateBlocks": 59,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3378,
-    "totalLoadGate": 345,
-    "totalLoadTotal": 3723,
+    "totalLoadEdge": 3383,
+    "totalLoadGate": 346,
+    "totalLoadTotal": 3729,
     "playbookBasenameConflict": 0,
     "found": 542,
     "scanned": 542,
@@ -343,7 +343,7 @@
     {
       "href": "/treasury/fund",
       "file": "src/app/(dash)/treasury/fund/page.tsx",
-      "hash": "b2d449c7"
+      "hash": "2815de54"
     },
     {
       "href": "/treasury/reconciliation",
@@ -1919,10 +1919,19 @@
     {
       "path": "/api/treasury/topup",
       "file": "src/app/api/treasury/topup/route.ts",
-      "hash": "8624231e",
+      "hash": "e48a15ea",
       "methods": [
         "GET",
         "POST"
+      ]
+    },
+    {
+      "path": "/api/treasury/topup/[id]",
+      "file": "src/app/api/treasury/topup/[id]/route.ts",
+      "hash": "c3db204c",
+      "methods": [
+        "PATCH",
+        "DELETE"
       ]
     },
     {
@@ -2106,7 +2115,7 @@
     {
       "name": "AccountDevice",
       "fields": 12,
-      "line": 2377
+      "line": 2382
     },
     {
       "name": "AccountStatementPeriod",
@@ -2116,27 +2125,27 @@
     {
       "name": "ActivityEvent",
       "fields": 13,
-      "line": 2476
+      "line": 2481
     },
     {
       "name": "AdCreative",
       "fields": 15,
-      "line": 2037
+      "line": 2042
     },
     {
       "name": "AdGroupEntity",
       "fields": 13,
-      "line": 2240
+      "line": 2245
     },
     {
       "name": "AdInventoryItem",
       "fields": 14,
-      "line": 2280
+      "line": 2285
     },
     {
       "name": "AdsScanSession",
       "fields": 16,
-      "line": 2173
+      "line": 2178
     },
     {
       "name": "AffiliateOffer",
@@ -2151,7 +2160,7 @@
     {
       "name": "AffiliateProgram",
       "fields": 24,
-      "line": 1968
+      "line": 1973
     },
     {
       "name": "AiInsight",
@@ -2196,7 +2205,7 @@
     {
       "name": "AssetItem",
       "fields": 12,
-      "line": 2300
+      "line": 2305
     },
     {
       "name": "AttendanceRecord",
@@ -2206,7 +2215,7 @@
     {
       "name": "AudienceItem",
       "fields": 13,
-      "line": 2318
+      "line": 2323
     },
     {
       "name": "AuditLog",
@@ -2231,7 +2240,7 @@
     {
       "name": "CampaignBatchJob",
       "fields": 13,
-      "line": 2210
+      "line": 2215
     },
     {
       "name": "CampaignDailyMetric",
@@ -2245,13 +2254,13 @@
     },
     {
       "name": "CampaignTopup",
-      "fields": 21,
-      "line": 1793
+      "fields": 23,
+      "line": 1795
     },
     {
       "name": "CardAssignment",
       "fields": 8,
-      "line": 1891
+      "line": 1896
     },
     {
       "name": "CommissionEntry",
@@ -2261,27 +2270,27 @@
     {
       "name": "CrawlerToken",
       "fields": 8,
-      "line": 2125
+      "line": 2130
     },
     {
       "name": "CrawlJob",
       "fields": 14,
-      "line": 2001
+      "line": 2006
     },
     {
       "name": "CrawlSchedule",
       "fields": 10,
-      "line": 2077
+      "line": 2082
     },
     {
       "name": "CrawlSnapshot",
       "fields": 7,
-      "line": 2022
+      "line": 2027
     },
     {
       "name": "Currency",
       "fields": 11,
-      "line": 1854
+      "line": 1859
     },
     {
       "name": "CustodyBalanceSnapshot",
@@ -2311,7 +2320,7 @@
     {
       "name": "DunsRecord",
       "fields": 8,
-      "line": 2109
+      "line": 2114
     },
     {
       "name": "EmailOtp",
@@ -2331,7 +2340,7 @@
     {
       "name": "Expense",
       "fields": 19,
-      "line": 1750
+      "line": 1752
     },
     {
       "name": "ExtensionDevice",
@@ -2391,12 +2400,12 @@
     {
       "name": "KeywordEntity",
       "fields": 14,
-      "line": 2259
+      "line": 2264
     },
     {
       "name": "LocationTarget",
       "fields": 13,
-      "line": 2337
+      "line": 2342
     },
     {
       "name": "LoginAttempt",
@@ -2416,12 +2425,12 @@
     {
       "name": "MailResource",
       "fields": 17,
-      "line": 1909
+      "line": 1914
     },
     {
       "name": "MailResourceAssignment",
       "fields": 11,
-      "line": 1940
+      "line": 1945
     },
     {
       "name": "Membership",
@@ -2436,17 +2445,17 @@
     {
       "name": "PandoraDraft",
       "fields": 7,
-      "line": 2422
+      "line": 2427
     },
     {
       "name": "PandoraSealed",
       "fields": 8,
-      "line": 2434
+      "line": 2439
     },
     {
       "name": "PaymentMethodEntity",
       "fields": 16,
-      "line": 2395
+      "line": 2400
     },
     {
       "name": "Payroll",
@@ -2461,12 +2470,12 @@
     {
       "name": "PolicyIssue",
       "fields": 15,
-      "line": 2356
+      "line": 2361
     },
     {
       "name": "PrepaidCard",
       "fields": 16,
-      "line": 1869
+      "line": 1874
     },
     {
       "name": "ProfitSplit",
@@ -2476,7 +2485,7 @@
     {
       "name": "ProxyPool",
       "fields": 10,
-      "line": 2061
+      "line": 2066
     },
     {
       "name": "ReportRun",
@@ -2496,12 +2505,12 @@
     {
       "name": "SpyAdvertiser",
       "fields": 9,
-      "line": 2156
+      "line": 2161
     },
     {
       "name": "SpyDomain",
       "fields": 8,
-      "line": 2140
+      "line": 2145
     },
     {
       "name": "SyncLog",
@@ -2521,7 +2530,7 @@
     {
       "name": "Taxonomy",
       "fields": 11,
-      "line": 1830
+      "line": 1835
     },
     {
       "name": "TelegramConfig",
@@ -2536,22 +2545,22 @@
     {
       "name": "TrafficBatch",
       "fields": 6,
-      "line": 2198
+      "line": 2203
     },
     {
       "name": "TrafficSnapshot",
       "fields": 11,
-      "line": 2091
+      "line": 2096
     },
     {
       "name": "TreasuryAccount",
-      "fields": 11,
+      "fields": 12,
       "line": 1698
     },
     {
       "name": "TreasuryTransfer",
       "fields": 17,
-      "line": 1726
+      "line": 1728
     },
     {
       "name": "User",
@@ -3868,8 +3877,8 @@
     },
     {
       "path": "src/lib/treasury/repo.ts",
-      "loc": 257,
-      "hash": "0d2f6f72"
+      "loc": 298,
+      "hash": "0b6e7758"
     },
     {
       "path": "src/lib/treasury/service.ts",
@@ -3878,8 +3887,8 @@
     },
     {
       "path": "src/lib/treasury/types.ts",
-      "loc": 141,
-      "hash": "caaff567"
+      "loc": 145,
+      "hash": "907ee309"
     },
     {
       "path": "src/lib/url-safety.ts",
@@ -6279,6 +6288,12 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/api/treasury/topup/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/api/treasury/transfers",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
@@ -7052,6 +7067,13 @@
       "from": "/treasury/fund",
       "fromType": "page",
       "to": "Taxonomy",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "/treasury/fund",
+      "fromType": "page",
+      "to": "TreasuryAccount",
       "toType": "model",
       "kind": "db"
     },
@@ -9229,6 +9251,13 @@
       "from": "/traffic-analysis",
       "fromType": "page",
       "to": "/api/traffic-batches",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
+      "from": "/treasury/fund",
+      "fromType": "page",
+      "to": "/api/treasury/accounts",
       "toType": "api",
       "kind": "http"
     },
@@ -18719,6 +18748,22 @@
       "inlineSignals": []
     },
     {
+      "node": "/api/treasury/topup/[id]",
+      "nodeType": "api",
+      "file": "src/app/api/treasury/topup/[id]/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn",
+        "role"
+      ],
+      "evidence": [
+        "helper:requireSession@24",
+        "helper:requireTreasuryWrite@25"
+      ],
+      "inlineSignals": []
+    },
+    {
       "node": "/api/treasury/topup",
       "nodeType": "api",
       "file": "src/app/api/treasury/topup/route.ts",
@@ -18730,10 +18775,10 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@30",
-        "helper:requireTreasuryRead@32",
-        "helper:scopeWorkspaceId@35",
-        "helper:requireTreasuryWrite@51"
+        "helper:requireSession@14",
+        "helper:requireTreasuryRead@16",
+        "helper:scopeWorkspaceId@19",
+        "helper:requireTreasuryWrite@35"
       ],
       "inlineSignals": []
     },
@@ -20133,11 +20178,13 @@
       "gateStyle": "helper",
       "locks": [
         "authn",
+        "role",
         "ws"
       ],
       "evidence": [
         "helper:requireSession@49",
-        "helper:scopeWorkspaceId@107"
+        "helper:checkApiRole@107",
+        "helper:scopeWorkspaceId@112"
       ],
       "inlineSignals": []
     },
@@ -24394,7 +24441,7 @@
           },
           {
             "file": "src/app/(dash)/treasury/fund/FundWorkspace.tsx",
-            "line": 135
+            "line": 149
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -25626,7 +25673,7 @@
           },
           {
             "file": "src/app/(dash)/treasury/fund/_components/TopupFormModal.tsx",
-            "line": 28
+            "line": 62
           },
           {
             "file": "src/components/timeframe/TimeframeControl.tsx",
@@ -27153,9 +27200,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3378,
-    "gate": 345,
-    "total": 3723
+    "edge": 3383,
+    "gate": 346,
+    "total": 3729
   },
   "playbookBasenameConflict": []
 }

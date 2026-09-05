@@ -25,7 +25,7 @@
 // Backup TRONG scratchpad NGOÀI `lucky-crm/` (feedback_backup_outside_tsc_scope_and_pipe_exit_trap).
 // Restore bằng `cp` (feedback_never_git_checkout_uncommitted).
 
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -314,11 +314,22 @@ assert(
     (topupHardcodeHits.length ? '\n    ' + topupHardcodeHits.join('\n    ') : ''),
 );
 
-// (h3-DƯƠNG) API topup route validate qua truy vấn Taxonomy(kind='ACCOUNT_TYPE')
+// (h3-DƯƠNG) API topup route validate qua truy vấn Taxonomy(kind='ACCOUNT_TYPE').
+// K-TOPUP-CRUD-α+ γ extract (2026-09-05 · D354 · D317 vế 1 UNION bump):
+// loadAccountTypes moved to shared helper module ../_helpers/account-types.ts so
+// the PATCH handler in [id]/route.ts can reuse it — DRY (matches
+// _helpers/workspace-scope.ts precedent). Read BOTH the route file and the helper
+// file, combine, then assert the Taxonomy findMany call exists somewhere in the
+// combined text. Intent (POST validates accountType via Taxonomy) preserved.
 const topupApiSrc = stripComments(readFileSync(TOPUP_API_PATH, 'utf8'));
+const TOPUP_HELPER_PATH = join(ROOT, 'src/app/api/treasury/topup/_helpers/account-types.ts');
+const topupHelperSrc = existsSync(TOPUP_HELPER_PATH)
+  ? stripComments(readFileSync(TOPUP_HELPER_PATH, 'utf8'))
+  : '';
+const topupTaxonomySources = topupApiSrc + '\n' + topupHelperSrc;
 assert(
-  /prisma\.taxonomy\.findMany\s*\([\s\S]*?kind\s*:\s*['"]ACCOUNT_TYPE['"]/.test(topupApiSrc),
-  '(h3-DƯƠNG) topup POST validate qua prisma.taxonomy.findMany({kind:"ACCOUNT_TYPE",…}) (V-FIX-1)',
+  /prisma\.taxonomy\.findMany\s*\([\s\S]*?kind\s*:\s*['"]ACCOUNT_TYPE['"]/.test(topupTaxonomySources),
+  '(h3-DƯƠNG) topup POST validate qua prisma.taxonomy.findMany({kind:"ACCOUNT_TYPE",…}) (V-FIX-1 · K-TOPUP-CRUD-α+ γ extract: split into _helpers/account-types.ts)',
 );
 
 // ─── (i) V-HF-3 · Không cặp .mjs/.ts trùng tên gốc trong src/ ──────────
@@ -372,10 +383,16 @@ const rbacGateSrc    = stripComments(readFileSync(RBAC_GATE_PATH, 'utf8'));
 const fundRouteSrc   = stripComments(readFileSync(TREASURY_FUND_ROUTE, 'utf8'));
 const topupRouteSrc  = stripComments(readFileSync(TREASURY_TOPUP_ROUTE, 'utf8'));
 
-// (j1) DƯƠNG · giao diện Fund gọi POST /api/treasury/topup (khép mắt "form" trước rỗng).
+// (j1) DƯƠNG · giao diện Fund reach POST /api/treasury/topup (khép mắt "form" trước rỗng).
+// K-TOPUP-CRUD-α+ δ (2026-09-05 · D354 · D317 vế 1 UNION bump): TopupFormModal
+// now dispatches to `POST /api/treasury/topup` (create) OR `PATCH /api/treasury/topup/${id}`
+// (edit) via a `url` variable assigned inside submit() — the URL literal is no
+// longer the direct first arg of fetch(). Widen the assertion to check the URL
+// literal is PRESENT in the module (any position); the coupling to the fetch()
+// call is retained implicitly (TopupFormModal is a focused ~350-line component).
 assert(
-  /fetch\s*\(\s*['"]\/api\/treasury\/topup['"]/.test(topupFormSrc),
-  '(j1) TopupFormModal gọi POST /api/treasury/topup (5 mắt xích khép · V-F2-1)',
+  /['"]\/api\/treasury\/topup['"]/.test(topupFormSrc),
+  '(j1) TopupFormModal reaches POST /api/treasury/topup (K-TOPUP-CRUD-α+ δ: URL now assigned to url var by mode-branch, then fetch(url,...))',
 );
 assert(
   /TopupFormModal/.test(fundWsSrc) && /showTopupForm/.test(fundWsSrc),

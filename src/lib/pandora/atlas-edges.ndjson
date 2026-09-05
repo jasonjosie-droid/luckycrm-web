@@ -85,6 +85,7 @@
 {"from":"/treasury/fund","fromType":"page","to":"Expense","toType":"model","kind":"db"}
 {"from":"/treasury/fund","fromType":"page","to":"Membership","toType":"model","kind":"db"}
 {"from":"/treasury/fund","fromType":"page","to":"Taxonomy","toType":"model","kind":"db"}
+{"from":"/treasury/fund","fromType":"page","to":"TreasuryAccount","toType":"model","kind":"db"}
 {"from":"/treasury/reconciliation","fromType":"page","to":"BillingSnapshot","toType":"model","kind":"db"}
 {"from":"/treasury/reconciliation","fromType":"page","to":"CampaignTopup","toType":"model","kind":"db"}
 {"from":"/treasury/reconciliation","fromType":"page","to":"Currency","toType":"model","kind":"db"}
@@ -394,6 +395,7 @@
 {"from":"/telegram","fromType":"page","to":"/api/telegram","toType":"api","kind":"http"}
 {"from":"/traffic-analysis","fromType":"page","to":"/api/spy-hub/domains","toType":"api","kind":"http"}
 {"from":"/traffic-analysis","fromType":"page","to":"/api/traffic-batches","toType":"api","kind":"http"}
+{"from":"/treasury/fund","fromType":"page","to":"/api/treasury/accounts","toType":"api","kind":"http"}
 {"from":"/treasury/fund","fromType":"page","to":"/api/treasury/expense","toType":"api","kind":"http"}
 {"from":"/treasury/fund","fromType":"page","to":"/api/treasury/fund","toType":"api","kind":"http"}
 {"from":"/treasury/fund","fromType":"page","to":"/api/treasury/profit-split","toType":"api","kind":"http"}
