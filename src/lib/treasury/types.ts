@@ -66,9 +66,13 @@ export type ExpenseInput = {
 //   currency      = code (denorm — resolved từ currencyId ở writer)
 //   rateVndPerUnit = ₫ per 1 đơn vị (nhập tay từng đợt)
 // accountType whitelist DB CHECK: 'Invoice' | 'Ngưỡng' (D88)
+// K-TOPUP-CRUD-α+ (2026-09-05 · D354 · MULTI:3):
+//   · affiliateOfferId now `number | null` — Dự án tùy chọn (vế iii).
+//   · destinationAccountId added — nơi giữ tiền FK (vế ii · D058 · D041).
 export type CampaignTopupInput = {
   date: string;
-  affiliateOfferId: number;
+  affiliateOfferId: number | null;
+  destinationAccountId?: number | null;
   cid?: string | null;
   accountType?: string; // Taxonomy kind='ACCOUNT_TYPE' — validate ở writer/API (D90 · V-FIX-1)
   amount: number;

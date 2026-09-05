@@ -164,7 +164,8 @@ export const topupRepo = {
       data: {
         workspaceId: input.workspaceId ?? null,
         date: input.date,
-        affiliateOfferId: input.affiliateOfferId,
+        affiliateOfferId: input.affiliateOfferId ?? null,     // D354 vế iii · Dự án tùy chọn
+        destinationAccountId: input.destinationAccountId ?? null, // D354 vế ii · nơi giữ tiền FK
         cid: input.cid ?? null,
         accountType,
         amount: input.amount,                                 // lượng ĐÍCH (Quỹ Ads)
@@ -182,6 +183,46 @@ export const topupRepo = {
   },
   async updateStatus(id: number, status: string) {
     return prisma.campaignTopup.update({ where: { id }, data: { status } });
+  },
+  // K-TOPUP-CRUD-α+ β (2026-09-05 · D354): PATCH+DELETE khuôn từ expense/[id].
+  async findById(id: number) {
+    return prisma.campaignTopup.findUnique({
+      where: { id },
+      include: {
+        affiliateOffer: { select: { offerName: true, landingDomain: true } },
+        destinationAccount: { select: { id: true, kind: true, name: true, active: true } },
+      },
+    });
+  },
+  async update(id: number, input: Partial<CampaignTopupInput>) {
+    // Nếu client đưa currency code (không kèm currencyId), resolve từ Currency table (D89).
+    let currencyId = input.currencyId;
+    if (currencyId === undefined && input.currency) {
+      const cur = await prisma.currency.findUnique({ where: { code: input.currency } });
+      if (cur) currencyId = cur.id;
+    }
+    return prisma.campaignTopup.update({
+      where: { id },
+      data: {
+        ...(input.date !== undefined ? { date: input.date } : {}),
+        ...(input.affiliateOfferId !== undefined ? { affiliateOfferId: input.affiliateOfferId } : {}),
+        ...(input.destinationAccountId !== undefined ? { destinationAccountId: input.destinationAccountId } : {}),
+        ...(input.cid !== undefined ? { cid: input.cid } : {}),
+        ...(input.accountType !== undefined ? { accountType: input.accountType } : {}),
+        ...(input.amount !== undefined ? { amount: input.amount } : {}),
+        ...(input.amountSource !== undefined ? { amountSource: input.amountSource } : {}),
+        ...(input.currency !== undefined ? { currency: input.currency } : {}),
+        ...(currencyId !== undefined ? { currencyId } : {}),
+        ...(input.rateVndPerUnit !== undefined ? { rateVndPerUnit: input.rateVndPerUnit } : {}),
+        ...(input.status !== undefined ? { status: input.status } : {}),
+        ...(input.fundContributionId !== undefined ? { fundContributionId: input.fundContributionId } : {}),
+        ...(input.paidBy !== undefined ? { paidBy: input.paidBy } : {}),
+        ...(input.note !== undefined ? { note: input.note } : {}),
+      },
+    });
+  },
+  async delete(id: number) {
+    return prisma.campaignTopup.delete({ where: { id } });
   },
 };
 
