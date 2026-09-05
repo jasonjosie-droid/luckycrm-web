@@ -34,6 +34,10 @@ import ExpenseLedger, { type ExpenseRow } from '@/components/treasury/ledger/Exp
 // re-render mọi số theo kỳ.
 import DateRangePicker from '@/components/timeframe/DateRangePicker';
 import { MONEY_LABELS } from '@/lib/field-registry';
+// K-TOPUP-CRUD-α+ ε' (D354 · ζ round-1 fix · UI_LAW X-12): app-wide date
+// formatter for rendered UI dates. Raw .slice(0,10) on ISO strings is BLOCKED
+// by kt-ui-law G-07 (UI_LAW X-12 · "one date format for the whole app").
+import { fmtDate } from '@/lib/format';
 
 // K3a-v2 · 5 vế đợt nạp — giữ hình dạng cũ cho Tầng 3.
 // K-TOPUP-CRUD-α+ δ (D354): affiliateOfferId nay nullable + thêm destinationAccountId
@@ -531,6 +535,7 @@ export default function FundWorkspace({
             type="button"
             role="tab"
             aria-selected={flowTab === 'contrib'}
+            data-selected={flowTab === 'contrib' ? 'true' : 'false'}
             className={`th-tab ${flowTab === 'contrib' ? 'active' : ''}`}
             onClick={() => setFlowTab('contrib')}
             title={`Trong kỳ ${period.from} → ${period.to}`}
@@ -541,6 +546,7 @@ export default function FundWorkspace({
             type="button"
             role="tab"
             aria-selected={flowTab === 'withdraw'}
+            data-selected={flowTab === 'withdraw' ? 'true' : 'false'}
             className={`th-tab ${flowTab === 'withdraw' ? 'active' : ''}`}
             onClick={() => setFlowTab('withdraw')}
             title={`Trong kỳ ${period.from} → ${period.to}`}
@@ -555,6 +561,7 @@ export default function FundWorkspace({
               type="button"
               role="tab"
               aria-selected={flowTab === 'expense'}
+              data-selected={flowTab === 'expense' ? 'true' : 'false'}
               className={`th-tab ${flowTab === 'expense' ? 'active' : ''}`}
               onClick={() => setFlowTab('expense')}
               title={`D117 · chi phí thường + ứng cá nhân. Rút quỹ không hiện ở đây. Trong kỳ ${period.from} → ${period.to}`}
@@ -697,7 +704,8 @@ function DeleteTopupConfirmModal({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
-  const dateStr = row.date ? String(row.date).slice(0, 10) : '—';
+  // K-TOPUP-CRUD-α+ ε' (UI_LAW X-12): fmtDate handles null/undefined/invalid.
+  const dateStr = fmtDate(row.date);
   const amountStr = `${Number(row.amount).toLocaleString('en-US')} ${row.currency}`;
   const monthKey = row.date ? String(row.date).slice(0, 7) : null;
   return (
@@ -724,7 +732,7 @@ function DeleteTopupConfirmModal({
           <button className="lp-btn" onClick={onCancel} disabled={busy}>Huỷ</button>
           <button
             className="lp-btn"
-            style={{ background: 'var(--status-bad-bg)', color: 'var(--status-bad-fg)', borderColor: 'var(--status-bad-line)' }}
+            style={{ background: 'var(--status-bad-bg)', color: 'var(--status-bad-fg)', borderColor: 'var(--status-bad-border)' }}
             onClick={onConfirm}
             disabled={busy}
           >
@@ -802,7 +810,7 @@ function TopupSummaryTable({
                         {isExpanded ? '−' : '+'}
                       </button>
                     </td>
-                    <td>{r.date ? String(r.date).slice(0, 10) : ''}</td>
+                    <td>{fmtDate(r.date)}</td>
                     <td>{r.accountType || '—'}</td>
                     <td style={{ textAlign: 'right' }}>{Number(r.amount).toLocaleString('en-US')} {r.currency}</td>
                     <td style={{ textAlign: 'right' }}>{src == null ? '—' : `${src.toLocaleString('en-US')} ${r.currency}`}</td>

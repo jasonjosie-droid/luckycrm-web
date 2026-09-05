@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-05T20:23:04+07:00",
-  "gitSha": "0cb31bb",
+  "generatedAt": "2026-09-05T20:35:07+07:00",
+  "gitSha": "c8dd503",
   "counts": {
     "pages": 68,
     "apiRoutes": 205,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 278,
-    "edges": 1292,
+    "edges": 1293,
     "gates": 279,
     "unmappedSources": 0,
     "duplicateSymbols": 110,
     "duplicateBlocks": 59,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3383,
+    "totalLoadEdge": 3386,
     "totalLoadGate": 346,
-    "totalLoadTotal": 3729,
+    "totalLoadTotal": 3732,
     "playbookBasenameConflict": 0,
     "found": 542,
     "scanned": 542,
@@ -12308,6 +12308,13 @@
     {
       "from": "/treasury/fund",
       "fromType": "page",
+      "to": "src/lib/format.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/treasury/fund",
+      "fromType": "page",
       "to": "src/lib/permissions/server.ts",
       "toType": "lib",
       "kind": "import"
@@ -24441,7 +24448,7 @@
           },
           {
             "file": "src/app/(dash)/treasury/fund/FundWorkspace.tsx",
-            "line": 149
+            "line": 153
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -27200,9 +27207,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3383,
+    "edge": 3386,
     "gate": 346,
-    "total": 3729
+    "total": 3732
   },
   "playbookBasenameConflict": []
 }

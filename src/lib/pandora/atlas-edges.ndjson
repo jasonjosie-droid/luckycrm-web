@@ -829,6 +829,7 @@
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
+{"from":"/treasury/fund","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/permissions/server.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/treasury/expense-inputs.ts","toType":"lib","kind":"import"}
