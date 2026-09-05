@@ -32,7 +32,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { stripComments } from './_lib/strip-comments.mjs';
-import { assertExemptions } from './_lib/exemptions.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -875,15 +874,26 @@ const G15_CR_PREFIX_RE = /\/\*\s*CR\s+[^*]*\*\//g;
 
 function resolveTokenTable(css) {
   const lines = css.split('\n');
-  const table = new Map(); // name → {kind:'hex'|'var', value}
+  const table = new Map(); // name → {kind:'hex'|'var'|'alpha', value}
   const HEX_RE = /^\s*(--[\w-]+):\s*(#[0-9a-fA-F]{3,8})\s*(?:;|$)/;
   const VAR_RE = /^\s*(--[\w-]+):\s*var\((--[\w-]+)\)/;
+  // K-GUARD-ALPHA-RESOLVE (D353): parse CSS Color 4 alpha syntax so alpha-terminal
+  // tokens like `--ink-1: rgb(0 0 0 / 0.88)` become first-class table entries.
+  // Covers all four variants: `rgb(r g b / a)` · `rgb(r,g,b,a)` · `rgba(r,g,b,a)` · `rgb(r g b / N%)`.
+  const ALPHA_RE = /^\s*(--[\w-]+):\s*rgba?\(\s*(\d+)\s*[,\s]\s*(\d+)\s*[,\s]\s*(\d+)\s*[,/]\s*(\d+(?:\.\d+)?%?)\s*\)/;
   for (const line of lines) {
     // Handle multi-declaration lines like `--n-0:#fff; --n-25:#fafafa;` by
     // splitting on `;` first.
     for (const chunk of line.split(';')) {
       let m = chunk.match(HEX_RE) ?? chunk.match(/^\s*(--[\w-]+):\s*(#[0-9a-fA-F]{3,8})\s*$/);
       if (m) { table.set(m[1], { kind: 'hex', value: m[2].toLowerCase() }); continue; }
+      m = chunk.match(ALPHA_RE);
+      if (m) {
+        const alphaStr = m[5];
+        const a = alphaStr.endsWith('%') ? Number(alphaStr.slice(0, -1)) / 100 : Number(alphaStr);
+        table.set(m[1], { kind: 'alpha', value: { r: Number(m[2]), g: Number(m[3]), b: Number(m[4]), a } });
+        continue;
+      }
       m = chunk.match(VAR_RE);
       if (m) { table.set(m[1], { kind: 'var', value: m[2] }); continue; }
     }
@@ -891,62 +901,64 @@ function resolveTokenTable(css) {
   return table;
 }
 
-function resolveToHex(table, name, seen = new Set()) {
+// K-GUARD-ALPHA-RESOLVE (D353): Porter-Duff source-over composite of an alpha rgb
+// over an opaque hex background. `alpha = {r,g,b,a}` with rgb 0-255 and a 0-1.
+// Formula per-channel: out = round(bg + (fg - bg) * a) = round(fg*a + bg*(1-a)).
+// Reproduces Worker B_new's Wave-1 allowlist hex exactly: --ink-1 (α=0.88) over
+// #fff = #1f1f1f · --ink-2 (α=0.65) over #fff = #595959.
+function compositeAlphaOverHex(alpha, bgHex) {
+  const bg = bgHex.replace('#', '');
+  const bgR = parseInt(bg.slice(0, 2), 16);
+  const bgG = parseInt(bg.slice(2, 4), 16);
+  const bgB = parseInt(bg.slice(4, 6), 16);
+  const oR = Math.round(bgR + (alpha.r - bgR) * alpha.a);
+  const oG = Math.round(bgG + (alpha.g - bgG) * alpha.a);
+  const oB = Math.round(bgB + (alpha.b - bgB) * alpha.a);
+  const toHex = (n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0');
+  return `#${toHex(oR)}${toHex(oG)}${toHex(oB)}`;
+}
+
+// K-GUARD-ALPHA-RESOLVE (D353): peek the terminal entry kind of a var() chain
+// so the CR loop can detect alpha-vs-alpha pairs (adversarial #1) BEFORE calling
+// resolveToHex — an alpha-vs-alpha pair cannot composite against a hex surface
+// on either side and must fail deterministically.
+function terminalKind(table, name, seen = new Set()) {
+  if (seen.has(name)) return null;
+  seen.add(name);
+  const entry = table.get(name);
+  if (!entry) return null;
+  if (entry.kind === 'hex' || entry.kind === 'alpha') return entry.kind;
+  return terminalKind(table, entry.value, seen);
+}
+
+// K-GUARD-ALPHA-RESOLVE (D353): resolveToHex with optional surfaceHex. When the
+// var() chain terminates in an alpha entry, composite it over surfaceHex and
+// return the resulting opaque hex. Without a surfaceHex, an alpha terminal
+// returns null (backward-compatible UNRESOLVABLE). Callers that pair two tokens
+// (e.g. the G-15 CR loop) pass the partner's opaque hex as the surface.
+function resolveToHex(table, name, surfaceHex = null, seen = new Set()) {
   if (seen.has(name)) return null; // cycle
   seen.add(name);
   const entry = table.get(name);
   if (!entry) return null;
   if (entry.kind === 'hex') return entry.value;
-  return resolveToHex(table, entry.value, seen);
+  if (entry.kind === 'alpha') {
+    if (!surfaceHex) return null;
+    return compositeAlphaOverHex(entry.value, surfaceHex);
+  }
+  return resolveToHex(table, entry.value, surfaceHex, seen);
 }
 
-// ─── D352 · alpha-terminal token allowlist (K-TEXT-ALPHA-SWEEP Wave 1) ──
-// resolveTokenTable() parses only `#hex` and `var()` shapes — it cannot handle
-// `rgb(0 0 0 / α)` at the --ink-* alpha primitives, so any chain terminating
-// there returns UNRESOLVABLE. K-GUARD-ALPHA-RESOLVE (follow-up block) will
-// replace this with a real alpha-composite resolver in resolveTokenTable.
-// Until then, seed the table with composited-over-panel hex for the four
-// tokens whose CR annotations point at --surface-panel (#fff).
-// D329 discipline: each entry carries a runnable verify() asserting the
-// declaration STILL points at the expected chain; if refactor breaks it,
-// verify returns false ⇒ assertExemptions throws ⇒ guard RED.
-export const G15_D352_ALLOWLIST = [
-  {
-    id: 'text-primary',
-    hex: '#1f1f1f',
-    condition: '--text-primary → --ink-1 (rgb 0 0 0 / 0.88) over --surface-panel (#fff) = #1f1f1f · CR 17.8:1',
-    verify: () => /--text-primary\s*:\s*var\(\s*--ink-1\s*\)/.test(readFileSync(GLOBALS_CSS, 'utf8')),
-  },
-  {
-    id: 'text-secondary',
-    hex: '#595959',
-    condition: '--text-secondary → --ink-2 (rgb 0 0 0 / 0.65) over --surface-panel (#fff) = #595959 · CR 7.8:1',
-    verify: () => /--text-secondary\s*:\s*var\(\s*--ink-2\s*\)/.test(readFileSync(GLOBALS_CSS, 'utf8')),
-  },
-  {
-    id: 'chart-label',
-    hex: '#595959',
-    condition: '--chart-label → --text-secondary → --ink-2 · same composited hex as --text-secondary',
-    verify: () => /--chart-label\s*:\s*var\(\s*--text-secondary\s*\)/.test(readFileSync(GLOBALS_CSS, 'utf8')),
-  },
-  {
-    id: 'ink',
-    hex: '#1f1f1f',
-    condition: '--ink (legacy singleton at :619) → --text-primary → --ink-1 · same composited hex as --text-primary',
-    verify: () => /--ink\s*:\s*var\(\s*--text-primary\s*\)/.test(readFileSync(GLOBALS_CSS, 'utf8')),
-  },
-];
-try { assertExemptions(G15_D352_ALLOWLIST, { label: 'kt-ui-law G-15 D352' }); }
-catch (err) { console.error(`[kt-ui-law G-15 D352 ALLOWLIST] ${err.message}`); process.exit(1); }
+// K-GUARD-ALPHA-RESOLVE (D353) removed D352 mechanism 2 allowlist atomically with
+// the alpha-composite resolver landing. The four alpha-terminal tokens
+// (--text-primary · --text-secondary · --chart-label · --ink) now resolve via
+// resolveToHex(table, name, surfaceHex) with surfaceHex sourced from the CR
+// annotation's paired token — no per-token allowlist entry required. Adding one
+// would recreate the drift D352 GUARD "no half-life" clause forbade.
 
 test('G-15 · CR annotations in globals.css recompute to their claimed values (both directions · unparseable = RED)', () => {
   const css = readFileSync(GLOBALS_CSS, 'utf8');
   const table = resolveTokenTable(css);
-  // D352: seed alpha-terminal allowlist into token table so resolveToHex can
-  // short-circuit on these names. Overrides any var() chain already present.
-  for (const { id, hex } of G15_D352_ALLOWLIST) {
-    table.set(`--${id}`, { kind: 'hex', value: hex });
-  }
   const errors = [];
   const lines = css.split('\n');
 
@@ -967,8 +979,18 @@ test('G-15 · CR annotations in globals.css recompute to their claimed values (b
       }
       const [, a, b, claimedStr] = gm;
       const claimed = Number(claimedStr);
-      const hexA = resolveToHex(table, a);
-      const hexB = resolveToHex(table, b);
+      // D353: alpha-terminal tokens composite over the paired token's opaque hex.
+      // Two alpha terminals in one pair is undefined behaviour → fail deterministically.
+      const kindA = terminalKind(table, a);
+      const kindB = terminalKind(table, b);
+      if (kindA === 'alpha' && kindB === 'alpha') {
+        errors.push(`${relPath(GLOBALS_CSS)}:${i + 1} · UNRESOLVABLE alpha-vs-alpha pair for ${a} ↔ ${b} (no defined composite surface)`);
+        continue;
+      }
+      const surfaceForA = kindA === 'alpha' ? resolveToHex(table, b) : null;
+      const surfaceForB = kindB === 'alpha' ? resolveToHex(table, a) : null;
+      const hexA = resolveToHex(table, a, surfaceForA);
+      const hexB = resolveToHex(table, b, surfaceForB);
       if (!hexA) { errors.push(`${relPath(GLOBALS_CSS)}:${i + 1} · UNRESOLVABLE token ${a} in annotation`); continue; }
       if (!hexB) { errors.push(`${relPath(GLOBALS_CSS)}:${i + 1} · UNRESOLVABLE token ${b} in annotation`); continue; }
       const real = contrastRatio(hexA, hexB);

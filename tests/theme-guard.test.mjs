@@ -48,7 +48,6 @@ import fs from 'node:fs';
 import { readdirSync, statSync, existsSync, readFileSync } from 'node:fs';
 import { join, dirname, relative, isAbsolute, resolve as pathResolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertExemptions } from './_lib/exemptions.mjs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -284,6 +283,11 @@ if (!existsSync(SNAPSHOT_FILE)) {
 // riêng --aw-*/--m11-*/--th-*/--n-* nên không xung đột thực tế).
 const hexMap = {};   // --x → #hex
 const refMap = {};   // --x → --y  (alias)
+const alphaMap = {}; // --x → {r,g,b,a}  (K-GUARD-ALPHA-RESOLVE · D353)
+// K-GUARD-ALPHA-RESOLVE (D353): parse CSS Color 4 alpha syntax so alpha-terminal
+// tokens like `--ink-1: rgb(0 0 0 / 0.88)` become first-class map entries.
+// Covers all four variants: `rgb(r g b / a)` · `rgb(r,g,b,a)` · `rgba(r,g,b,a)` · `rgb(r g b / N%)`.
+const ALPHA_DECL_RE = /(--[a-z0-9-]+)\s*:\s*rgba?\(\s*(\d+)\s*[,\s]\s*(\d+)\s*[,\s]\s*(\d+)\s*[,/]\s*(\d+(?:\.\d+)?%?)\s*\)\s*[;}]/g;
 for (const cssFile of files.filter(f => f.endsWith('.css'))) {
   const src = fs.readFileSync(cssFile, 'utf8');
   for (const [, name, hex] of src.matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,8})\s*[;}]/g)) {
@@ -292,60 +296,70 @@ for (const cssFile of files.filter(f => f.endsWith('.css'))) {
   for (const [, name, ref] of src.matchAll(/(--[a-z0-9-]+)\s*:\s*var\(\s*(--[a-z0-9-]+)\s*\)\s*[;}]/g)) {
     refMap[name] = ref;
   }
-}
-// ─── D352 · alpha-terminal token allowlist (K-TEXT-ALPHA-SWEEP Wave 1) ──
-// K-GUARD-ALPHA-RESOLVE (follow-up block) will replace this with a real
-// alpha-composite resolver in deref/resolveCssColor. Until then, the four
-// tokens below terminate in --ink-1/--ink-2 (rgb 0 0 0 / α) which deref cannot
-// composite. Each entry is seeded into hexMap with the composited-over-panel
-// hex, matching what the D338 GUARD ranh giới clause implies: alpha over the
-// light surface produces a well-defined opaque colour.
-// D329 discipline: each entry carries a runnable verify() asserting the
-// declaration STILL points at --ink-N; if a later refactor breaks the chain,
-// verify returns false ⇒ assertExemptions throws ⇒ guard RED.
-const THEME_GUARD_GLOBALS_CSS = join(ROOT, 'src', 'app', 'globals.css');
-function _tgReadGlobals() { return fs.readFileSync(THEME_GUARD_GLOBALS_CSS, 'utf8'); }
-export const D352_ALLOWLIST = [
-  {
-    id: 'text-primary',
-    hex: '#1f1f1f',
-    condition: '--text-primary → --ink-1 (rgb 0 0 0 / 0.88) over --surface-panel (#fff) = #1f1f1f · CR 17.8:1',
-    verify: () => /--text-primary\s*:\s*var\(\s*--ink-1\s*\)/.test(_tgReadGlobals()),
-  },
-  {
-    id: 'text-secondary',
-    hex: '#595959',
-    condition: '--text-secondary → --ink-2 (rgb 0 0 0 / 0.65) over --surface-panel (#fff) = #595959 · CR 7.8:1',
-    verify: () => /--text-secondary\s*:\s*var\(\s*--ink-2\s*\)/.test(_tgReadGlobals()),
-  },
-  {
-    id: 'chart-label',
-    hex: '#595959',
-    condition: '--chart-label → --text-secondary → --ink-2 · same composited hex as --text-secondary',
-    verify: () => /--chart-label\s*:\s*var\(\s*--text-secondary\s*\)/.test(_tgReadGlobals()),
-  },
-  {
-    id: 'ink',
-    hex: '#1f1f1f',
-    condition: '--ink (legacy singleton at :619) → --text-primary → --ink-1 · same composited hex as --text-primary',
-    verify: () => /--ink\s*:\s*var\(\s*--text-primary\s*\)/.test(_tgReadGlobals()),
-  },
-];
-try { assertExemptions(D352_ALLOWLIST, { label: 'theme-guard D352' }); }
-catch (err) { console.error(`[theme-guard D352 ALLOWLIST] ${err.message}`); process.exit(1); }
-for (const { id, hex } of D352_ALLOWLIST) {
-  const name = `--${id}`;
-  // Override refMap chain by seeding hexMap: deref checks hexMap first.
-  hexMap[name] = hex;
+  for (const [, name, r, g, b, aStr] of src.matchAll(ALPHA_DECL_RE)) {
+    const a = aStr.endsWith('%') ? Number(aStr.slice(0, -1)) / 100 : Number(aStr);
+    alphaMap[name] = { r: Number(r), g: Number(g), b: Number(b), a };
+  }
 }
 
-function deref(varName) {
+// K-GUARD-ALPHA-RESOLVE (D353): Porter-Duff source-over composite of an alpha rgb
+// over an opaque hex background. Formula per-channel: out = round(bg + (fg - bg) * a).
+// Reproduces Worker B_new's Wave-1 hex exactly: --ink-1 (α=0.88) over #fff = #1f1f1f;
+// --ink-2 (α=0.65) over #fff = #595959.
+function compositeAlphaOverHex(alpha, bgHex) {
+  const bg = bgHex.replace('#', '');
+  const bgR = parseInt(bg.slice(0, 2), 16);
+  const bgG = parseInt(bg.slice(2, 4), 16);
+  const bgB = parseInt(bg.slice(4, 6), 16);
+  const oR = Math.round(bgR + (alpha.r - bgR) * alpha.a);
+  const oG = Math.round(bgG + (alpha.g - bgG) * alpha.a);
+  const oB = Math.round(bgB + (alpha.b - bgB) * alpha.a);
+  const toHex2 = (n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0');
+  return `#${toHex2(oR)}${toHex2(oG)}${toHex2(oB)}`;
+}
+
+// K-GUARD-ALPHA-RESOLVE (D353): peek the terminal kind of a var() chain — 'hex',
+// 'alpha', or null (dangling / cycle). Callers use this to decide whether to
+// pass a partner-hex surface into deref.
+function terminalKind(varName) {
   let cur = varName;
+  const seen = new Set();
   for (let i = 0; i < 6; i++) {
-    if (hexMap[cur]) return hexMap[cur];
+    if (seen.has(cur)) return null;
+    seen.add(cur);
+    if (hexMap[cur]) return 'hex';
+    if (alphaMap[cur]) return 'alpha';
     if (!refMap[cur]) return null;
     cur = refMap[cur];
   }
+  return null;
+}
+
+// K-GUARD-ALPHA-RESOLVE (D353): deref with optional surfaceHex. When the chain
+// terminates in alphaMap, composite the alpha over surfaceHex and return the
+// resulting opaque hex. Without a surfaceHex, an alpha terminal returns null
+// (backward-compatible UNRESOLVABLE behaviour). Callers that pair two colours
+// (§1d same-block, §1d prefix-pair, §1e inline) re-deref with the partner's
+// resolved hex as surfaceHex.
+function deref(varName, surfaceHex = null) {
+  let cur = varName;
+  for (let i = 0; i < 6; i++) {
+    if (hexMap[cur]) return hexMap[cur];
+    if (alphaMap[cur]) return surfaceHex ? compositeAlphaOverHex(alphaMap[cur], surfaceHex) : null;
+    if (!refMap[cur]) return null;
+    cur = refMap[cur];
+  }
+  return null;
+}
+
+// K-GUARD-ALPHA-RESOLVE (D353): resolveCssColor variant that threads surfaceHex
+// into deref for alpha-terminal composite. Used at contrast-check time when
+// a rule's bg or color didn't resolve because the token chain ended in an alpha
+// primitive, and the partner side is a known opaque hex.
+function resolveCssColorOverSurface(value, surfaceHex) {
+  const v = value.trim();
+  const varMatch = v.match(/var\(\s*(--[a-z0-9-]+)\s*\)/);
+  if (varMatch) return deref(varMatch[1], surfaceHex);
   return null;
 }
 function resolveKeyToHex(key) {
@@ -779,9 +793,13 @@ for (const file of cssFiles) {
   const relFile = relative(ROOT, file).replace(/\\/g, '/');
   root.walkRules((rule) => {
     let bgHex = null, colorHex = null, isGradient = false, localCM = 0, localNR = 0;
+    // D353: keep raw values so §1d contrast-check can re-deref alpha-terminal
+    // sides against the partner's opaque hex (bg/color composite).
+    let bgVal = null, colorVal = null;
     for (const decl of rule.nodes.filter(n => n.type === 'decl')) {
       const prop = decl.prop, val = decl.value;
       if (prop === 'background' || prop === 'background-color') {
+        bgVal = val;
         if (/gradient\(/.test(val)) {
           const gm = gradientMaxLum(val);
           if (gm) { bgHex = gm; isGradient = true; }
@@ -795,6 +813,7 @@ for (const file of cssFiles) {
           else if (val.trim() !== 'transparent' && val.trim() !== 'none' && val.trim() !== 'inherit') localNR++;
         }
       } else if (prop === 'color') {
+        colorVal = val;
         if (val.includes('color-mix')) {
           const cm = computeColorMix(val);
           if (cm) colorHex = cm; else localCM++;
@@ -809,12 +828,26 @@ for (const file of cssFiles) {
     cssSkippedNoResolve += localNR;
     perFile.colorMix += localCM;
     perFile.noResolve += localNR;
-    if (bgHex !== null || colorHex !== null) {
+    if (bgHex !== null || colorHex !== null || bgVal !== null || colorVal !== null) {
       for (const sel of rule.selectors) {
-        rules.push({ file: relFile, sel: sel.trim(), bgHex, colorHex, isGradient, line: rule.source.start.line });
+        rules.push({ file: relFile, sel: sel.trim(), bgHex, colorHex, bgVal, colorVal, isGradient, line: rule.source.start.line });
       }
     }
   });
+
+  // D353: Alpha rescue pass — for rules where one side is null and the other
+  // opaque, re-deref the null side against the opaque partner's hex. This is
+  // exactly the pairing the D352 mechanism 2 allowlist hand-seeded; the resolver
+  // upgrade generalises it to any alpha-terminal token against any opaque partner.
+  for (const r of rules) {
+    if (r.bgHex !== null && r.colorHex === null && r.colorVal) {
+      const rescued = resolveCssColorOverSurface(r.colorVal, r.bgHex);
+      if (rescued) r.colorHex = rescued;
+    } else if (r.colorHex !== null && r.bgHex === null && r.bgVal) {
+      const rescued = resolveCssColorOverSurface(r.bgVal, r.colorHex);
+      if (rescued) r.bgHex = rescued;
+    }
+  }
 
   // Pass 1: same-block
   for (const r of rules) {
@@ -839,8 +872,11 @@ for (const file of cssFiles) {
 
   // Pass 2 (ĐK-1b): prefix pairing.
   // Rule chỉ-color: tìm rule chỉ-bg có selector TIỀN TỐ dài nhất, next char ∈ {-, ., :, ' '}.
+  // D353: include alpha-terminal color rules (colorHex null despite colorVal set)
+  // so they pair with the prefix parent bg — the alpha composites against the
+  // parent's opaque hex.
   const onlyBg = rules.filter(r => r.bgHex !== null && r.colorHex === null);
-  const onlyColor = rules.filter(r => r.bgHex === null && r.colorHex !== null);
+  const onlyColor = rules.filter(r => r.bgHex === null && (r.colorHex !== null || r.colorVal !== null));
   for (const cr of onlyColor) {
     const candidates = onlyBg.filter(br => {
       if (br.sel === cr.sel) return false;
@@ -851,15 +887,22 @@ for (const file of cssFiles) {
     if (candidates.length === 0) { cssPrefixSkipped++; perFile.prefixSkip++; continue; }
     candidates.sort((a, b) => b.sel.length - a.sel.length);
     const parent = candidates[0];
+    // D353: rescue alpha-terminal color against parent bg. If cr.colorHex is
+    // null (alpha) and rescue fails, skip — no defined composite surface.
+    let effColor = cr.colorHex;
+    if (effColor === null && cr.colorVal) {
+      effColor = resolveCssColorOverSurface(cr.colorVal, parent.bgHex);
+    }
+    if (effColor === null) { cssPrefixSkipped++; perFile.prefixSkip++; continue; }
     cssPrefixChecked++; perFile.prefix++;
-    const ratio = contrast(cr.colorHex, parent.bgHex);
+    const ratio = contrast(effColor, parent.bgHex);
     const allow = inAllowlist(cr.file, cr.line);
     const threshold = allow ? allow.threshold : 4.5;
     if (ratio < threshold) {
       cssContrastFail.push({
         file: cr.file, line: cr.line,
         sel: `${cr.sel} (color) đè ${parent.sel} (bg @${parent.line})`,
-        bg: parent.bgHex, color: cr.colorHex,
+        bg: parent.bgHex, color: effColor,
         ratio: ratio.toFixed(2), threshold, rule: '§1d prefix-pair',
       });
     }
