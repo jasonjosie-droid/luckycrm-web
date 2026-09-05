@@ -17,6 +17,7 @@
 // [HARD] Chống cuộn ngang (V2) · hàng tổng TRÊN dữ liệu (V3) · nhập kiểu sổ (V5).
 
 import { useMemo, useState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 import './fund-workspace.css';
 import ExplainButton from '@/components/ExplainButton';
 import { useCollapsedTiers, type TierDef } from './_client/useCollapsedTiers';
@@ -34,11 +35,16 @@ import ExpenseLedger, { type ExpenseRow } from '@/components/treasury/ledger/Exp
 import DateRangePicker from '@/components/timeframe/DateRangePicker';
 import { MONEY_LABELS } from '@/lib/field-registry';
 
-// K3a-v2 · 5 vế đợt nạp — giữ hình dạng cũ cho Tầng 3
+// K3a-v2 · 5 vế đợt nạp — giữ hình dạng cũ cho Tầng 3.
+// K-TOPUP-CRUD-α+ δ (D354): affiliateOfferId nay nullable + thêm destinationAccountId
+// (nơi giữ tiền · D058 · D041). Optional include: destinationAccount (id/kind/name/active)
+// từ topupRepo.findById cho hiển thị chi tiết.
 type Topup = {
   id: number;
   date: string;
-  affiliateOfferId: number;
+  affiliateOfferId: number | null;
+  destinationAccountId: number | null;
+  destinationAccount?: { id: number; kind: string; name: string; active: boolean } | null;
   cid: string | null;
   accountType: string;
   amount: string;
@@ -50,6 +56,9 @@ type Topup = {
   paidBy: string | null;
   note: string | null;
 };
+
+// K-TOPUP-CRUD-α+ δ (D354 vế ii): nơi giữ tiền option shape from page.tsx server fetch.
+type TreasuryAccountOpt = { id: number; kind: string; name: string; active: boolean };
 
 type Summary = {
   totalContributionsUsd: number;
@@ -119,6 +128,11 @@ type Props = {
   accountTypes: string[];
   expenseCategories: string[]; // K4c · V4 · Taxonomy EXPENSE_CATEGORY
   affiliateOffers: OfferOpt[];
+  // K-TOPUP-CRUD-α+ δ (D354 vế ii + D356): nơi giữ tiền list + client gate cho
+  // inline "+ Tạo mới" (server-derived · ARCH §2.3 luật âm tối thượng: client
+  // KHÔNG tự tính role, nhận boolean prop).
+  treasuryAccounts: TreasuryAccountOpt[];
+  canCreateTreasuryAccount: boolean;
   canWrite: boolean;           // LEADER+ · TREASURY_WRITE (D92)
   // §K6-β3-b-2 · D226 · permKey `expense` gate ExpenseLedger embed tại
   // Tầng 2. false ⇒ ẨN tab "Chi phí" khỏi TabList (D226 "hidden tab", không
@@ -239,6 +253,8 @@ export default function FundWorkspace({
   accountTypes,
   expenseCategories,
   affiliateOffers,
+  treasuryAccounts,
+  canCreateTreasuryAccount,
   canWrite,
   expenseVisible,
   currentUserId,
@@ -261,6 +277,14 @@ export default function FundWorkspace({
   // thiếu quyền. Guard neo dòng render `{expenseVisible && ...}`.
   const [flowTab, setFlowTab] = useState<'contrib' | 'withdraw' | 'expense'>('contrib');
   const [showTopupForm, setShowTopupForm] = useState(false);
+  // K-TOPUP-CRUD-α+ δ (D354 vế i): edit + delete state cho Topup rows.
+  //   editingTopup !== null ⇒ TopupFormModal render trong mode='edit', preload từ initialRow.
+  //   deletingTopup !== null ⇒ DeleteConfirmModal render (D092 CẤM window.confirm).
+  const [editingTopup, setEditingTopup] = useState<Topup | null>(null);
+  const [deletingTopup, setDeletingTopup] = useState<Topup | null>(null);
+  const [topupBusy, setTopupBusy] = useState(false);
+  const [topupError, setTopupError] = useState<string | null>(null);
+  const router = useRouter();
 
   const { collapsed, toggle, collapseAll, expandAll } = useCollapsedTiers(
     TIER_DEFS,
@@ -351,6 +375,40 @@ export default function FundWorkspace({
 
   function onTopupCreated(row: unknown) {
     setTopups((prev) => [row as Topup, ...prev]);
+    // K-TOPUP-CRUD-α+ δ (D355): rate giá vốn recompute live — reload rateMatrix
+    // + P&L widgets from server after any Topup write.
+    router.refresh();
+  }
+
+  // K-TOPUP-CRUD-α+ δ (D354 vế i): edit-mode success — swap row in local state
+  // (instant UI) + router.refresh() for rateMatrix recompute (D355 accepted drift).
+  function onTopupUpdated(row: unknown) {
+    const updated = row as Topup;
+    setTopups((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+    router.refresh();
+  }
+
+  // K-TOPUP-CRUD-α+ δ (D354 vế i): delete flow — fetch DELETE, local remove,
+  // router.refresh. D092: no window.confirm — DeleteConfirmModal handles the ask.
+  async function confirmDeleteTopup() {
+    if (!deletingTopup) return;
+    setTopupBusy(true);
+    setTopupError(null);
+    try {
+      const res = await fetch(`/api/treasury/topup/${deletingTopup.id}`, { method: 'DELETE' });
+      const j = await res.json();
+      if (!j.ok) {
+        setTopupError(j.error || 'Lỗi xoá');
+        return;
+      }
+      setTopups((prev) => prev.filter((t) => t.id !== deletingTopup.id));
+      setDeletingTopup(null);
+      router.refresh();
+    } catch (e) {
+      setTopupError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setTopupBusy(false);
+    }
   }
 
   return (
@@ -545,7 +603,12 @@ export default function FundWorkspace({
 
       {/* Tầng 3 · Nạp ngân sách — kỳ (D126) */}
       <TierAccordion tier={TIER_DEFS[3]} collapsed={collapsed[TIER_DEFS[3].id]} onToggle={toggle}>
-        <TopupSummaryTable rows={topupsInPeriodView} />
+        <TopupSummaryTable
+          rows={topupsInPeriodView}
+          canWrite={canWrite}
+          onEdit={(r) => setEditingTopup(r)}
+          onDelete={(r) => setDeletingTopup(r)}
+        />
         <div className="th-ledger-head" style={{ marginTop: 12 }}>
           <div className="th-ledger-summary">
             <span className="th-ledger-summary-count">
@@ -575,20 +638,117 @@ export default function FundWorkspace({
 
       {showTopupForm && (
         <TopupFormModal
+          mode="create"
           accountTypes={accountTypes}
           currencies={currencies}
           affiliateOffers={affiliateOffers}
+          treasuryAccounts={treasuryAccounts}
+          canCreateTreasuryAccount={canCreateTreasuryAccount}
           onCreated={onTopupCreated}
           onClose={() => setShowTopupForm(false)}
+        />
+      )}
+      {/* K-TOPUP-CRUD-α+ δ (D354 vế i): edit-mode reuses the same modal shell with
+          initialRow preload + PATCH-URL routing inside the component. */}
+      {editingTopup && (
+        <TopupFormModal
+          mode="edit"
+          initialRow={editingTopup}
+          accountTypes={accountTypes}
+          currencies={currencies}
+          affiliateOffers={affiliateOffers}
+          treasuryAccounts={treasuryAccounts}
+          canCreateTreasuryAccount={canCreateTreasuryAccount}
+          onCreated={onTopupUpdated}
+          onClose={() => setEditingTopup(null)}
+        />
+      )}
+      {/* K-TOPUP-CRUD-α+ δ (D092 CẤM window.confirm): in-page delete confirm. */}
+      {deletingTopup && (
+        <DeleteTopupConfirmModal
+          row={deletingTopup}
+          busy={topupBusy}
+          error={topupError}
+          onCancel={() => {
+            if (topupBusy) return;
+            setDeletingTopup(null);
+            setTopupError(null);
+          }}
+          onConfirm={confirmDeleteTopup}
         />
       )}
     </div>
   );
 }
 
+// K-TOPUP-CRUD-α+ δ (D092 · D115): inline delete-confirm modal cho Topup rows.
+// D092 cấm window.confirm cho money entry ⇒ modal in-page với 2 nút Huỷ/Xoá.
+// Chữ hiển thị bằng ngôn ngữ nghiệp vụ, KHÔNG chèn D-code (UI_LAW X-11).
+function DeleteTopupConfirmModal({
+  row,
+  busy,
+  error,
+  onCancel,
+  onConfirm,
+}: {
+  row: Topup;
+  busy: boolean;
+  error: string | null;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const dateStr = row.date ? String(row.date).slice(0, 10) : '—';
+  const amountStr = `${Number(row.amount).toLocaleString('en-US')} ${row.currency}`;
+  const monthKey = row.date ? String(row.date).slice(0, 7) : null;
+  return (
+    <div
+      className="fixed inset-0 z-modal flex items-center justify-center bg-black/50"
+      onClick={busy ? undefined : onCancel}
+    >
+      <div
+        className="card p-5 w-full mx-4"
+        style={{ maxWidth: 480, background: 'var(--surface-panel)' }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h3 className="text-lg font-semibold mb-3">Xoá đợt nạp?</h3>
+        <p className="text-sm mb-2">
+          Xoá đợt nạp ngày <b>{dateStr}</b>, <b>{amountStr}</b>?
+        </p>
+        <p className="text-xs muted mb-3">
+          Rate giá vốn tháng {monthKey ?? 'đó'} sẽ tính lại theo dữ liệu mới. Bản in cũ của tháng đó có thể lệch số VNĐ.
+        </p>
+        {error && (
+          <div className="text-xs mb-3" style={{ color: 'var(--status-bad-fg)' }}>{error}</div>
+        )}
+        <div className="flex justify-end gap-2">
+          <button className="lp-btn" onClick={onCancel} disabled={busy}>Huỷ</button>
+          <button
+            className="lp-btn"
+            style={{ background: 'var(--status-bad-bg)', color: 'var(--status-bad-fg)', borderColor: 'var(--status-bad-line)' }}
+            onClick={onConfirm}
+            disabled={busy}
+          >
+            {busy ? 'Đang xoá…' : 'Xoá'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // Tầng 3 · Nạp ngân sách · bảng 6 cột cốt lõi (V1 Tier 3).
 // Cột phụ (Phí · Status · Pay · Note) vào hàng mở rộng (bấm +).
-function TopupSummaryTable({ rows }: { rows: Topup[] }) {
+function TopupSummaryTable({
+  rows,
+  canWrite = false,
+  onEdit,
+  onDelete,
+}: {
+  rows: Topup[];
+  canWrite?: boolean;
+  onEdit?: (row: Topup) => void;
+  onDelete?: (row: Topup) => void;
+}) {
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const total = useMemo(() => {
     let s = 0;
@@ -599,6 +759,8 @@ function TopupSummaryTable({ rows }: { rows: Topup[] }) {
     }
     return s;
   }, [rows]);
+  // K-TOPUP-CRUD-α+ δ (D354 vế i): +1 column for Sửa/Xoá affordances when canWrite.
+  const cols = canWrite ? 8 : 7;
   return (
     <div className="th-ledger">
       <div className="th-ledger-head">
@@ -619,11 +781,12 @@ function TopupSummaryTable({ rows }: { rows: Topup[] }) {
               <th style={{ width: 130, textAlign: 'right' }}>Tiền Chuyển</th>
               <th style={{ width: 140, textAlign: 'right' }}>Rate ₫/đơn vị</th>
               <th style={{ textAlign: 'right' }}>TT VNĐ (suy ra)</th>
+              {canWrite && <th style={{ width: 84 }}></th>}
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td colSpan={7} className="th-ledger-empty">Chưa có đợt nạp nào.</td></tr>
+              <tr><td colSpan={cols} className="th-ledger-empty">Chưa có đợt nạp nào.</td></tr>
             )}
             {rows.map((r) => {
               const src = r.amountSource == null ? null : Number(r.amountSource);
@@ -645,13 +808,38 @@ function TopupSummaryTable({ rows }: { rows: Topup[] }) {
                     <td style={{ textAlign: 'right' }}>{src == null ? '—' : `${src.toLocaleString('en-US')} ${r.currency}`}</td>
                     <td style={{ textAlign: 'right' }}>{rate == null ? '—' : rate.toLocaleString('en-US')}</td>
                     <td style={{ textAlign: 'right', fontWeight: 600 }}>{ttVnd == null ? '—' : fmtVnd(ttVnd)}</td>
+                    {canWrite && (
+                      <td>
+                        <div className="flex gap-1 justify-end">
+                          <button
+                            type="button"
+                            className="th-btn-mini"
+                            onClick={() => onEdit?.(r)}
+                            aria-label="Sửa đợt nạp"
+                            title="Sửa"
+                          >
+                            Sửa
+                          </button>
+                          <button
+                            type="button"
+                            className="th-btn-mini"
+                            onClick={() => onDelete?.(r)}
+                            aria-label="Xoá đợt nạp"
+                            title="Xoá"
+                          >
+                            Xoá
+                          </button>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                   {isExpanded && (
                     <tr key={`${r.id}-ext`} className="th-ledger-extend-row">
-                      <td colSpan={7}>
+                      <td colSpan={cols}>
                         <div className="th-ledger-extend-grid">
                           <div><span className="th-ledger-extend-label">CID:</span> {r.cid || '—'}</div>
                           <div><span className="th-ledger-extend-label">Đơn vị:</span> {r.currency}</div>
+                          <div><span className="th-ledger-extend-label">Nạp vào:</span> {r.destinationAccount ? `${r.destinationAccount.name} (${r.destinationAccount.kind})` : '—'}</div>
                           <div><span className="th-ledger-extend-label">Phí (suy ra):</span> {fee == null ? '—' : `${fee.toLocaleString('en-US')} ${r.currency}`}</div>
                           <div><span className="th-ledger-extend-label">Trạng thái:</span> {r.status || '—'}</div>
                           <div><span className="th-ledger-extend-label">Pay:</span> {r.paidBy || '—'}</div>

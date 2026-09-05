@@ -103,6 +103,11 @@ export default async function FundPage(
         select: { role: true },
       });
   const canManageContrib = session.isSystem || (founderMembership?.role === 'FOUNDER');
+  // K-TOPUP-CRUD-α+ δ (D356 · Jason phán 05/09 Q86 = FOUNDER-only): mirrors K9b
+  // server sàn (checkApiRole('FOUNDER')). Same predicate as canManageContrib —
+  // both are workspace-scoped FOUNDER+, kept as a separate name so the intent
+  // (client gate for inline "+ Tạo mới nơi giữ tiền") is legible at the callsite.
+  const canCreateTreasuryAccount = canManageContrib;
 
   const ws = await scopeWorkspaceId(session);
 
@@ -127,7 +132,7 @@ export default async function FundPage(
   const fromMonth = from.slice(0, 7);
   const toMonth = to.slice(0, 7);
 
-  const [contributions, topups, withdrawals, expenses, summary, rateMatrix, profitSplits, currencies, accountTypes, inputs, affiliateOffers, contributionsInPeriod, commissionsInPeriod, adsCost] = await Promise.all([
+  const [contributions, topups, withdrawals, expenses, summary, rateMatrix, profitSplits, currencies, accountTypes, inputs, affiliateOffers, treasuryAccounts, contributionsInPeriod, commissionsInPeriod, adsCost] = await Promise.all([
     fundRepo.list({ workspaceId: ws }),
     topupRepo.list({ workspaceId: ws }),
     expenseRepo.list({ category: 'Rút quỹ', workspaceId: ws }),
@@ -153,6 +158,14 @@ export default async function FundPage(
       select: { id: true, offerName: true },
       orderBy: { offerName: 'asc' },
       take: 500,
+    }),
+    // K-TOPUP-CRUD-α+ δ (D354 vế ii · D058 · D041): TreasuryAccount list feeds
+    // the new "Nạp vào" dropdown in TopupFormModal + delete-confirm modal shows
+    // the destinationAccount name. Only active accounts + scoped to current ws.
+    prisma.treasuryAccount.findMany({
+      where: { ...(ws != null ? { workspaceId: ws } : {}), active: true },
+      select: { id: true, kind: true, name: true, active: true },
+      orderBy: [{ kind: 'asc' }, { name: 'asc' }],
     }),
     // K5b · V5 · D126b · "Góp trong kỳ" cho HoldingsPanel — subset contributions
     // theo `date` trong [from,to]. KHÔNG dùng để tính Quỹ Giữ (đó là luỹ kế).
@@ -252,6 +265,8 @@ export default async function FundPage(
       accountTypes={accountTypes.map((t) => t.value)}
       expenseCategories={expenseCategories}
       affiliateOffers={affiliateOffers}
+      treasuryAccounts={treasuryAccounts}
+      canCreateTreasuryAccount={canCreateTreasuryAccount}
       founders={founderOptions}
       canWrite={canWrite}
       canManageContrib={canManageContrib}
