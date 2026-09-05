@@ -6,25 +6,9 @@ import { topupRepo } from '@/lib/treasury';
 import { TOPUP_STATUSES } from '@/lib/context-library';
 import { prisma } from '@/lib/db';
 import { positiveAmount } from '@/lib/money-safety';
+import { loadAccountTypes } from './_helpers/account-types';
 
 export const runtime = 'nodejs';
-
-// K3a-v2 · V-FIX-1 · D90: Loại TK là DANH SÁCH MỞ — nguồn duy nhất là bảng `Taxonomy`
-// (kind='ACCOUNT_TYPE'). CẤM hằng danh sách trong code + CẤM CHECK constraint (buộc sửa
-// code/migration để thêm loại mới). Validate qua truy vấn Taxonomy — active + scope
-// GLOBAL (workspaceId IS NULL) hoặc per-workspace của người ghi.
-async function loadAccountTypes(workspaceId: number | null): Promise<Set<string>> {
-  const rows = await prisma.taxonomy.findMany({
-    where: {
-      kind: 'ACCOUNT_TYPE',
-      active: true,
-      OR: [{ workspaceId: null }, ...(workspaceId != null ? [{ workspaceId }] : [])],
-    },
-    select: { value: true },
-    orderBy: { order: 'asc' },
-  });
-  return new Set(rows.map((r) => r.value));
-}
 
 export async function GET(req: Request) {
   const session = await requireSession();
@@ -51,8 +35,9 @@ export async function POST(req: Request) {
   const guard = await requireTreasuryWrite(session);
   if (guard instanceof Response) return guard;
   const body = await req.json().catch(() => ({}));
-  if (!body?.date || body?.amount == null || !body?.affiliateOfferId) {
-    return NextResponse.json({ ok: false, error: 'date+amount+affiliateOfferId required' }, { status: 400 });
+  // K-TOPUP-CRUD-α+ γ' (D354 vế iii): affiliateOfferId dropped from required set.
+  if (!body?.date || body?.amount == null) {
+    return NextResponse.json({ ok: false, error: 'date+amount required' }, { status: 400 });
   }
   // H1 fix: reject negative/NaN. Negative topup would decrease reported topups
   // in cashFlowSummary; negative amountSource would silently subtract from account cost.
@@ -78,9 +63,31 @@ export async function POST(req: Request) {
   if (amountSource != null && amountSource < amount) {
     return NextResponse.json({ ok: false, error: 'amountSource (Tiền Chuyển) must be ≥ amount (Quỹ Ads) — phí không âm' }, { status: 400 });
   }
+  // K-TOPUP-CRUD-α+ γ' (D354 vế ii): destinationAccountId REQUIRED at API layer,
+  // FK-validated (active + ws-scoped) — semantic mirror of destinationAccount NOT NULL
+  // constraint we deliberately did NOT put in schema per D079 (pre-golive grandfathered).
+  if (body.destinationAccountId == null) {
+    return NextResponse.json({ ok: false, error: 'destinationAccountId required (Nạp vào phải chọn nơi giữ tiền)' }, { status: 400 });
+  }
+  const destId = Number(body.destinationAccountId);
+  if (!Number.isFinite(destId)) {
+    return NextResponse.json({ ok: false, error: 'destinationAccountId must be a valid id' }, { status: 400 });
+  }
+  const destAcc = await prisma.treasuryAccount.findFirst({
+    where: {
+      id: destId,
+      active: true,
+      ...(ws != null ? { workspaceId: ws } : {}),
+    },
+    select: { id: true },
+  });
+  if (!destAcc) {
+    return NextResponse.json({ ok: false, error: 'destinationAccountId not found or inactive in this workspace' }, { status: 400 });
+  }
   const created = await topupRepo.create({
     date: String(body.date),
-    affiliateOfferId: Number(body.affiliateOfferId),
+    affiliateOfferId: body.affiliateOfferId != null ? Number(body.affiliateOfferId) : null,
+    destinationAccountId: destId,
     cid: body.cid ? String(body.cid) : null,
     accountType: rawAt,
     amount,
