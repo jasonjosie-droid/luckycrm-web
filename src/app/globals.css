@@ -516,6 +516,7 @@
   --drawer-bg:      var(--bg-panel);
   --drawer-item-fg: var(--fg);
   --drawer-item-selected-bg: var(--bg-selected);
+  /* CR --drawer-item-selected-fg ↔ --drawer-item-selected-bg = 9.23:1 · S-19 SAFE (≥5.5 VN diacritic floor) · D369 (new · no prior CR line; K-CR-TRUTH G-15 machine-parseable) */
   --drawer-item-selected-fg: var(--accent-800);
 
   /* ═══ K-DS L2 · SEMANTIC · BẢN KHẮC · end ═══ */
@@ -537,8 +538,8 @@
   --text-on-solid:           var(--n-0);
 
   /* hành động */
-  --action-primary-bg:       var(--accent-700);  /* CR --action-primary-bg ↔ --text-on-solid = 7.35:1 */
-  --action-primary-bg-hover: var(--accent-800);  /* CR --action-primary-bg-hover ↔ --n-0 = 9.95:1 */
+  --action-primary-bg:       var(--accent-700);  /* CR --action-primary-bg ↔ --text-on-solid = 8.98:1 · D369 (was 7.35 orange) */
+  --action-primary-bg-hover: var(--accent-800);  /* CR --action-primary-bg-hover ↔ --n-0 = 10.95:1 · D369 (was 9.95 orange) */
   --action-primary-fg:       var(--n-0);
   --action-quiet-bg:         var(--accent-100);
   --action-quiet-bg-strong:  var(--accent-200);  /* FIX-R2 §3 · highlight tint (cell hi, chip strong).
@@ -546,15 +547,15 @@
                                                     diacritic floor 5.5 · KHÔNG phải WCAG 4.5). --action-primary-bg
                                                     trên nền này = 4.61 · CLEARS WCAG 4.5 BUT FAILS S-19 — chrome only,
                                                     KHÔNG dùng cho chữ tiếng Việt. */
-  /* CR --action-quiet-fg ↔ --action-quiet-bg-strong = 6.24:1 · S-19 SAFE (≥5.5 VN diacritic floor) */
-  /* CR --action-primary-bg ↔ --action-quiet-bg-strong = 4.61:1 · FAILS S-19 · chrome-only usage */
-  --action-quiet-fg:         var(--accent-800);  /* CR --action-quiet-fg ↔ --action-quiet-bg = 7.87:1 */
+  /* CR --action-quiet-fg ↔ --action-quiet-bg-strong = 7.89:1 · S-19 SAFE (≥5.5 VN diacritic floor) · D369 (was 6.24 orange) */
+  /* CR --action-primary-bg ↔ --action-quiet-bg-strong = 6.47:1 · S-19 SAFE (≥5.5) · D369 (was 4.61 FAILS S-19 chrome-only pre-D369 · purple lift removes chrome-only restriction) */
+  --action-quiet-fg:         var(--accent-800);  /* CR --action-quiet-fg ↔ --action-quiet-bg = 9.23:1 · D369 (was 7.87 orange) */
 
   /* điều hướng — phương án A (Jason chốt 2026-08-08): nền accent-100, ΔE76 19.1 */
   --nav-active-bg:     var(--accent-100);
-  --nav-active-fg:     var(--accent-800);        /* CR --nav-active-fg ↔ --nav-active-bg = 7.87:1 */
+  --nav-active-fg:     var(--accent-800);        /* CR --nav-active-fg ↔ --nav-active-bg = 9.23:1 · D369 (was 7.87 orange) */
 
-  --link-fg:           var(--accent-700);        /* CR --link-fg ↔ --surface-page = 7.04:1 */ /* CR --link-fg ↔ --surface-raised = 6.74:1 */
+  --link-fg:           var(--accent-700);        /* CR --link-fg ↔ --surface-page = 8.61:1 · D369 (was 7.04) */ /* CR --link-fg ↔ --surface-raised = 8.24:1 · D369 (was 6.74) */
 
   /* trạng thái — tint (nền hue-100 + chữ hue-800) */
   --status-good-bg: var(--good-100); --status-good-fg: var(--good-800);
@@ -586,7 +587,7 @@
      (its legacy RHS) · MASTER ca 8 ruling A · avoids silent repaint when L2-SPEC
      replaces the token at LÔ 3 with a different resolved value (rgb(0 0 0 / .20)). */
   --border-input:      var(--n-500);   /* CR --border-input ↔ --surface-panel = 4.74:1 · non-text ≥3.0 ✓ */
-  --focus-ring:        var(--accent-500); /* CR --focus-ring ↔ --surface-page = 3.88:1 · non-text ≥3.0 ✓ */ /* CR --focus-ring ↔ --n-0 = 4.05:1 · non-text ≥3.0 ✓ */
+  --focus-ring:        var(--accent-500); /* CR --focus-ring ↔ --surface-page = 5.46:1 · non-text ≥3.0 ✓ · D369 (was 3.88) */ /* CR --focus-ring ↔ --n-0 = 5.70:1 · non-text ≥3.0 ✓ · D369 (was 4.05) */
 
   --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
 
@@ -608,8 +609,9 @@
      data-heat 9 bậc đều đảm bảo HEAT_PALETTE 10 slots + DEMOGRAPHICS_CELLS rank-mapped. */
 
   /* Icon accent — FIX-R2 §3 G2. Illustration icon strokes (aw-expert-illust SVG rects). */
-  /* CR --icon-stroke ↔ --surface-panel = 5.37:1 · non-text ≥3.0 ✓ */
-  /* CR --icon-stroke ↔ --action-quiet-bg = 4.25:1 · non-text ≥3.0 ✓ */
+  /* CR --icon-stroke ↔ --surface-panel = 7.10:1 · non-text ≥3.0 ✓ · D369 (was 5.37 orange) */
+  /* CR --icon-stroke ↔ --surface-page  = 6.81:1 · non-text ≥3.0 ✓ · D369 (new · MASTER 8-list requested this pair) */
+  /* CR --icon-stroke ↔ --action-quiet-bg = 5.98:1 · non-text ≥3.0 ✓ · D369 (was 4.25 orange) */
   --icon-stroke: var(--accent-600);
 
   /* Console UI — FIX-R2 §3 F1 REVISED. */
