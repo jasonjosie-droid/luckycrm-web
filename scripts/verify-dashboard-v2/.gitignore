@@ -1,0 +1,5 @@
+# Playwright session state — per-machine, contains cookies
+verify-storage-state.json
+
+# Per-run artifacts (also ignored by repo-root .gitignore `out` rule, restated for clarity)
+out/
