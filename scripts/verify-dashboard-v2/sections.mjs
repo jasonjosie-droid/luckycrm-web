@@ -269,10 +269,17 @@ export const STRUCTURAL_ASSERTIONS = [
 // Viewport used for both baseline and actual captures.
 export const VIEWPORT = { width: 1440, height: 900, deviceScaleFactor: 1 };
 
-// Where files live.
+// Where files live. Prefer the baked HTML (all template tokens resolved with
+// spec-sample values via bake.mjs) — falls back to the clean source if the
+// baked file is absent. Override with DASHBOARD_V2_MOCKUP env var to point
+// at any custom rendering.
+import fs from 'node:fs';
+const SCRATCHPAD = 'C:/Users/TGC/AppData/Local/Temp/claude/k--CBC-CODE-LuckyCRM-and-LuckyPlayer/ee55fb51-d2b5-410c-8e2c-50de5488b34e/scratchpad/dashv2-workflow';
+const BAKED = `${SCRATCHPAD}/Dashboard-v2.baked.html`;
+const CLEAN = `${SCRATCHPAD}/Dashboard-v2.clean.html`;
 export const PATHS = {
   mockupHtml: process.env.DASHBOARD_V2_MOCKUP
-    ?? 'C:/Users/TGC/AppData/Local/Temp/claude/k--CBC-CODE-LuckyCRM-and-LuckyPlayer/ee55fb51-d2b5-410c-8e2c-50de5488b34e/scratchpad/dashv2-workflow/Dashboard-v2.clean.html',
+    ?? (fs.existsSync(BAKED) ? BAKED : CLEAN),
   baselineDir: 'scripts/verify-dashboard-v2/baseline',
   outDir: 'scripts/verify-dashboard-v2/out',
 };

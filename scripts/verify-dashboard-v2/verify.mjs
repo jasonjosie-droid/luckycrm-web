@@ -32,6 +32,33 @@ import os from 'node:os';
 import assert from 'node:assert/strict';
 import { SECTIONS, TOKEN_ASSERTIONS, STRUCTURAL_ASSERTIONS, VIEWPORT, PATHS } from './sections.mjs';
 
+// Resolve which chromium binary to launch. Newer Playwright defaults to
+// `chromium_headless_shell-<rev>` for headless=true; if that isn't installed
+// (e.g. Windows dev machine with only the full `chromium-<rev>` present) we
+// fall back to launching the full build via `executablePath`. Documented
+// prereq is `npx playwright install chromium` — this fallback only trips
+// when the shell build is missing.
+function resolveChromiumLaunch() {
+  const isWin = process.platform === 'win32';
+  const home = process.env.LOCALAPPDATA
+    ?? (isWin ? path.join(process.env.USERPROFILE ?? '', 'AppData', 'Local') : path.join(process.env.HOME ?? '', '.cache'));
+  const root = path.join(home, 'ms-playwright');
+  const entries = fs.existsSync(root) ? fs.readdirSync(root) : [];
+  const shellDir = entries.find((e) => /^chromium_headless_shell-\d+$/.test(e));
+  if (shellDir) return {}; // default launcher works
+  const fullDir = entries.find((e) => /^chromium-\d+$/.test(e));
+  if (!fullDir) return {}; // neither present; let default launcher throw its clear error
+  const fullExe = isWin
+    ? path.join(root, fullDir, 'chrome-win', 'chrome.exe')
+    : path.join(root, fullDir, 'chrome-linux', 'chrome');
+  if (fs.existsSync(fullExe)) {
+    console.warn(`  chromium_headless_shell not installed — falling back to full chromium at ${fullExe}`);
+    return { executablePath: fullExe };
+  }
+  return {};
+}
+const CHROMIUM_LAUNCH = resolveChromiumLaunch();
+
 const args = new Set(process.argv.slice(2));
 const CAPTURE = args.has('--capture-baseline');
 const CHECK = args.has('--check');
@@ -127,7 +154,7 @@ async function captureBaseline() {
   const { server, port } = await serveDir(tmp);
   console.log(`Serving mockup at http://127.0.0.1:${port}`);
 
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(CHROMIUM_LAUNCH);
   const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: VIEWPORT.deviceScaleFactor });
   const page = await context.newPage();
 
@@ -190,7 +217,7 @@ async function checkLkcrm() {
     process.exit(2);
   }
 
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(CHROMIUM_LAUNCH);
   const ctxOpts = await loadContextOptions();
   const context = await browser.newContext(ctxOpts);
   const page = await context.newPage();
