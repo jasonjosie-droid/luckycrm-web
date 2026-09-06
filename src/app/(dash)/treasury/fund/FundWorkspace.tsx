@@ -817,8 +817,8 @@ function TopupSummaryTable({
                     <td style={{ textAlign: 'right' }}>{rate == null ? '—' : rate.toLocaleString('en-US')}</td>
                     <td style={{ textAlign: 'right', fontWeight: 600 }}>{ttVnd == null ? '—' : fmtVnd(ttVnd)}</td>
                     {canWrite && (
-                      <td>
-                        <div className="flex gap-1 justify-end">
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <div className="th-ledger-actions" style={{ justifyContent: 'flex-end' }}>
                           <button
                             type="button"
                             className="th-btn-mini"
