@@ -789,7 +789,7 @@ function TopupSummaryTable({
               <th style={{ width: 130, textAlign: 'right' }}>Tiền Chuyển</th>
               <th style={{ width: 140, textAlign: 'right' }}>Rate ₫/đơn vị</th>
               <th style={{ textAlign: 'right' }}>TT VNĐ (suy ra)</th>
-              {canWrite && <th style={{ width: 84 }}></th>}
+              {canWrite && <th style={{ width: 120 }}></th>}
             </tr>
           </thead>
           <tbody>
@@ -817,7 +817,7 @@ function TopupSummaryTable({
                     <td style={{ textAlign: 'right' }}>{rate == null ? '—' : rate.toLocaleString('en-US')}</td>
                     <td style={{ textAlign: 'right', fontWeight: 600 }}>{ttVnd == null ? '—' : fmtVnd(ttVnd)}</td>
                     {canWrite && (
-                      <td style={{ whiteSpace: 'nowrap' }}>
+                      <td style={{ whiteSpace: 'nowrap', paddingLeft: 12 }}>
                         <div className="th-ledger-actions" style={{ justifyContent: 'flex-end' }}>
                           <button
                             type="button"
