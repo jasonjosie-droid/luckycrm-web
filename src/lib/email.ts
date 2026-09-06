@@ -51,10 +51,10 @@ export const EMAIL_PALETTE = {
   textPrimary: '#171717',       // --n-900
   textSecondary: '#525252',     // --n-600
   textMuted: '#737373',         // --n-500
-  accent: '#9d3005',            // --accent-700 · nút / dải mặc định / link (K-PALETTE-ROOT D327 α · was #b0421f)
-  accentBg: '#fff0eb',          // --accent-50  · nền pill / khối mã (K-PALETTE-ROOT · was #fef2eb)
-  accentBorder: '#fd9677',      // --accent-300 · viền pill / khối mã (K-PALETTE-ROOT · was #f59d6c)
-  accentOn: '#7c2402',          // --accent-800 · chữ trên nền accent (K-PALETTE-ROOT · was #8a3218)
+  accent: '#5b21b6',            // --accent-700 · nút / dải mặc định / link (K-PALETTE-REV3-PURPLE D369 · was #9d3005 K5a orange · was #b0421f original)
+  accentBg: '#f5f3ff',          // --accent-50  · nền pill / khối mã (D369 · was #fff0eb K5a · was #fef2eb original)
+  accentBorder: '#c4b5fd',      // --accent-300 · viền pill / khối mã (D369 · was #fd9677 K5a · was #f59d6c original)
+  accentOn: '#4c1d95',          // --accent-800 · chữ trên nền accent (D369 · was #7c2402 K5a · was #8a3218 original)
   bad: '#b91c1c',               // --bad-700 · dải cảnh báo
   badBg: '#fef2f2',             // --bad-50
   badBorder: '#fca5a5',         // --bad-300
