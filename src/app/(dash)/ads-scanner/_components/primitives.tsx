@@ -43,7 +43,7 @@ export function FormatBadge({ f }: { f: string }) {
   const map: Record<string, string> = { text: 'var(--action-quiet-bg)', image: 'var(--status-warn-bg)', video: 'var(--status-warn-bg)' };
   const fg: Record<string, string> = { text: 'var(--action-primary-bg-hover)', image: 'var(--chart-series-6)', video: 'var(--status-warn-fg)' };
   return (
-    <span style={{ padding: 'var(--sp-1) var(--sp-2b)', borderRadius: 4, background: map[f] || 'var(--border-decorative)', color: fg[f] || 'var(--text-primary)', fontSize: 10, fontWeight: 600 }}>
+    <span style={{ padding: 'var(--sp-1) var(--sp-2b)', borderRadius: 4, background: map[f] || 'var(--border-decorative)', color: fg[f] || 'var(--text-primary)', fontSize: 11, fontWeight: 600 }}>
       {f?.toUpperCase()}
     </span>
   );
@@ -70,7 +70,7 @@ export function CreativeIdCell({ id, firstShown }: { id: string | null | undefin
   const isNew = firstShown ? (Date.now() - new Date(firstShown).getTime()) < 7 * 24 * 60 * 60 * 1000 : false;
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
-      <span style={{ fontFamily: 'monospace', fontSize: 11 }}>{id}</span>
+      <span className="font-mono text-xs">{id}</span>
       <button
         type="button"
         onClick={() => navigator.clipboard.writeText(id).catch(() => {})}

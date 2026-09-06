@@ -344,7 +344,8 @@ export function ExtractAllModal({ open, onClose, advertiserIds = [], creativeIds
               role="status"
               aria-live="polite"
               aria-atomic="true"
-              style={{ background: 'var(--surface-sunken)', color: 'var(--text-primary)', padding: 'var(--sp-3)', fontFamily: 'monospace', fontSize: 11, borderRadius: 4, minHeight: 120, maxHeight: 200, overflowY: 'auto', border: '1px solid var(--border-decorative)' }}
+              className="font-mono text-xs"
+              style={{ background: 'var(--surface-sunken)', color: 'var(--text-primary)', padding: 'var(--sp-3)', borderRadius: 4, minHeight: 120, maxHeight: 200, overflowY: 'auto', border: '1px solid var(--border-decorative)' }}
             >
               {logs.map((l, i) => <div key={i}>{l}</div>)}
             </div>

@@ -4,6 +4,7 @@
 'use client';
 
 import { emptyRow, tableHead, tableStyle, td, th } from './styles';
+import { CopyBtn } from '@/components/copy/CopyBtn';
 import { FormatBadge, SessionStatusBadge } from './primitives';
 import type { ScanSession } from './types';
 
@@ -30,14 +31,14 @@ export function SessionsView({ sessions }: SessionsViewProps) {
           const dur = s.finishedAt ? Math.round((new Date(s.finishedAt).getTime() - new Date(s.startedAt).getTime()) / 1000) : null;
           return (
             <tr key={s.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
-              <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{s.id.slice(0, 8)}</td>
-              <td style={td}>{s.mode}</td>
-              <td style={{ ...td, textAlign: 'right' }}>{s.doneTargets}/{s.totalTargets}</td>
+              <td style={td} className="font-mono text-xs">{s.id.slice(0, 8)}<CopyBtn value={s.id} /></td>
+              <td style={td}>{s.mode}<CopyBtn value={s.mode} /></td>
+              <td style={{ ...td, textAlign: 'right' }}>{s.doneTargets}/{s.totalTargets}<CopyBtn value={`${s.doneTargets}/${s.totalTargets}`} /></td>
               <td style={td}><FormatBadge f={s.format.toLowerCase()} /></td>
               <td style={td}><SessionStatusBadge status={s.status} /></td>
-              <td style={{ ...td, textAlign: 'right' }}>{s.totalCreatives}</td>
-              <td style={{ ...td, fontSize: 12 }}>{new Date(s.startedAt).toLocaleString('vi-VN')}</td>
-              <td style={{ ...td, fontSize: 12 }}>{dur !== null ? `${dur}s` : '—'}</td>
+              <td style={{ ...td, textAlign: 'right' }}>{s.totalCreatives}<CopyBtn value={s.totalCreatives} /></td>
+              <td style={{ ...td, fontSize: 12 }}>{new Date(s.startedAt).toLocaleString('vi-VN')}<CopyBtn value={new Date(s.startedAt).toLocaleString('vi-VN')} /></td>
+              <td style={{ ...td, fontSize: 12 }}>{dur !== null ? `${dur}s` : '—'}{dur !== null && <CopyBtn value={`${dur}s`} />}</td>
             </tr>
           );
         })}

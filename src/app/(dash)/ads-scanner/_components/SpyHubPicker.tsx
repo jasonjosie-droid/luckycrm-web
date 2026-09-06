@@ -48,7 +48,7 @@ export function SpyHubPicker({ onAppend }: SpyHubPickerProps) {
       renderRow={(a) => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontSize: 12, fontWeight: 500 }}>{a.advertiserName}{a.country ? ` (${a.country})` : ''}</span>
-          <span style={{ fontSize: 10, color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
+          <span className="font-mono text-xs" style={{ color: 'var(--text-secondary)' }}>
             {a.advertiserId} · {a.source}
           </span>
         </div>

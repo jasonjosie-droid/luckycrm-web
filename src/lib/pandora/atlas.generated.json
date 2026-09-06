@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-06T15:35:15+07:00",
-  "gitSha": "c439a7b",
+  "generatedAt": "2026-09-06T19:02:48+07:00",
+  "gitSha": "64be842",
   "counts": {
     "pages": 69,
     "apiRoutes": 212,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 286,
-    "edges": 1331,
+    "edges": 1337,
     "gates": 287,
     "unmappedSources": 0,
     "duplicateSymbols": 112,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3485,
+    "totalLoadEdge": 3503,
     "totalLoadGate": 354,
-    "totalLoadTotal": 3839,
+    "totalLoadTotal": 3857,
     "playbookBasenameConflict": 0,
-    "found": 589,
-    "scanned": 589,
+    "found": 591,
+    "scanned": 591,
     "unreadable": 0
   },
   "pages": [
@@ -3646,8 +3646,8 @@
     },
     {
       "path": "src/lib/format.ts",
-      "loc": 68,
-      "hash": "ad835156"
+      "loc": 78,
+      "hash": "785f1824"
     },
     {
       "path": "src/lib/founder-powers-server.ts",
@@ -9957,6 +9957,13 @@
     {
       "from": "/ads-scanner",
       "fromType": "page",
+      "to": "src/components/copy/CopyBtn.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
       "to": "src/components/filter-chips/StatusChipRow.tsx",
       "toType": "component",
       "kind": "import"
@@ -10008,6 +10015,13 @@
     {
       "from": "/ads-scanner",
       "fromType": "page",
+      "to": "src/components/toast/InlineToast.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
       "to": "src/lib/ai/extract-errors.vi.ts",
       "toType": "lib",
       "kind": "import"
@@ -10016,6 +10030,13 @@
       "from": "/ads-scanner",
       "fromType": "page",
       "to": "src/lib/entitlements.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
+      "to": "src/lib/format.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -13032,6 +13053,20 @@
       "kind": "import"
     },
     {
+      "from": "src/components/copy/CopyBtn.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/copy/CopyBtn.tsx",
+      "fromType": "component",
+      "to": "src/components/toast/InlineToast.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
       "from": "src/components/CurrencyToggle.tsx",
       "fromType": "component",
       "to": "src/lib/currency-mode.tsx",
@@ -13327,6 +13362,13 @@
       "fromType": "component",
       "to": "src/lib/dashboard/timeframe.ts",
       "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/toast/InlineToast.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
       "kind": "import"
     },
     {
@@ -22430,6 +22472,12 @@
       "nodeType": "component"
     },
     {
+      "file": "src/components/copy/CopyBtn.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/copy/CopyBtn.tsx",
+      "nodeType": "component"
+    },
+    {
       "file": "src/components/CurrencyToggle.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/CurrencyToggle.tsx",
@@ -22601,6 +22649,12 @@
       "file": "src/components/timeframe/TimeframeControl.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/timeframe/TimeframeControl.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/toast/InlineToast.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/toast/InlineToast.tsx",
       "nodeType": "component"
     },
     {
@@ -25893,7 +25947,7 @@
           },
           {
             "file": "src/lib/format.ts",
-            "line": 65
+            "line": 75
           },
           {
             "file": "src/lib/kpi.ts",
@@ -28089,9 +28143,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3485,
+    "edge": 3503,
     "gate": 354,
-    "total": 3839
+    "total": 3857
   },
   "playbookBasenameConflict": []
 }

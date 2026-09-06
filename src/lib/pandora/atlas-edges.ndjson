@@ -473,6 +473,7 @@
 {"from":"/ads-scanner","fromType":"page","to":"/ads-scanner","toType":"page","kind":"import","typeOnly":true}
 {"from":"/ads-scanner","fromType":"page","to":"src/components/accordion/AccordionListView.tsx","toType":"component","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/components/batch/BatchStatusBanner.tsx","toType":"component","kind":"import"}
+{"from":"/ads-scanner","fromType":"page","to":"src/components/copy/CopyBtn.tsx","toType":"component","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/components/filter-chips/StatusChipRow.tsx","toType":"component","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/components/filter-chips/StatusChipRow.tsx","toType":"component","kind":"import","typeOnly":true}
 {"from":"/ads-scanner","fromType":"page","to":"src/components/pickers/PickerPanel.tsx","toType":"component","kind":"import"}
@@ -480,8 +481,10 @@
 {"from":"/ads-scanner","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import","typeOnly":true}
 {"from":"/ads-scanner","fromType":"page","to":"src/components/tasks/DomainPlanChip.tsx","toType":"component","kind":"import"}
+{"from":"/ads-scanner","fromType":"page","to":"src/components/toast/InlineToast.tsx","toType":"component","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/lib/ai/extract-errors.vi.ts","toType":"lib","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/lib/entitlements.ts","toType":"lib","kind":"import"}
+{"from":"/ads-scanner","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/lib/log-console.tsx","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"/affiliate-offers/[id]","toType":"page","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/components/cockpit/CockpitPrimitives.tsx","toType":"component","kind":"import"}
@@ -910,6 +913,8 @@
 {"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"src/components/CommandPalette.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"src/components/copy/CopyBtn.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"src/components/copy/CopyBtn.tsx","fromType":"component","to":"src/components/toast/InlineToast.tsx","toType":"component","kind":"import"}
 {"from":"src/components/CurrencyToggle.tsx","fromType":"component","to":"src/lib/currency-mode.tsx","toType":"lib","kind":"import"}
 {"from":"src/components/data-health/DataHealthBanner.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/data-health/DataHealthBanner.tsx","fromType":"component","to":"src/lib/sync-health/alerts.ts","toType":"lib","kind":"import"}
@@ -952,6 +957,7 @@
 {"from":"src/components/tasks/DomainPlanChip.tsx","fromType":"component","to":"src/lib/tasks/plan-counts.ts","toType":"lib","kind":"import"}
 {"from":"src/components/timeframe/TimeframeControl.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/timeframe/TimeframeControl.tsx","fromType":"component","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
+{"from":"src/components/toast/InlineToast.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/treasury/ledger/ExpenseLedger.tsx","fromType":"component","to":"src/components/treasury/ledger/LedgerRowInput.tsx","toType":"component","kind":"import"}
 {"from":"src/components/widgets/Widget.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/widgets/Widget.tsx","fromType":"component","to":"src/lib/format.ts","toType":"lib","kind":"import"}

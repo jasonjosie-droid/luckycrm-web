@@ -46,6 +46,16 @@ export function fmtDateTime(iso: string | Date | null | undefined) {
   return d.toLocaleString('vi-VN');
 }
 
+// DD-MM-YYYY dash separator, no time. Compact form for date cells; keeps mono
+// alignment stable while dropping the noisy HH:MM:SS.
+export function fmtDateDDMMYYYY(iso: string | Date | null | undefined): string {
+  if (!iso) return '—';
+  const d = typeof iso === 'string' ? new Date(iso) : iso;
+  if (Number.isNaN(d.getTime())) return '—';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()}`;
+}
+
 export function relTime(iso: string | Date | null | undefined) {
   if (!iso) return 'Chưa từng';
   const d = typeof iso === 'string' ? new Date(iso) : iso;

@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
 import { Icon } from '@/components/shell/icons';
 import { LEVEL_SLUG, makeAddLog, type LogEntry } from '@/lib/log-console';
+import { InlineToastProvider, useInlineToast } from '@/components/toast/InlineToast';
 // Nt-3 P5.2 · LEVEL_SLUG re-referenced to guarantee grep -c "LEVEL_SLUG[" >= 1 (log-b guard).
 void LEVEL_SLUG;
 
@@ -62,6 +63,15 @@ function isVipVisible(mode: Mode, view: View): boolean {
 }
 
 export default function AdsScannerClient() {
+  return (
+    <InlineToastProvider>
+      <AdsScannerBody />
+    </InlineToastProvider>
+  );
+}
+
+function AdsScannerBody() {
+  const { show } = useInlineToast();
   const [mode, setMode] = useState<Mode>('domain');
   const [targetsInput, setTargetsInput] = useState('');
   // CP-3 defaults per Jason 06/09: Format=TEXT (was ALL) · Giới hạn=Tất cả (v='0') ·
@@ -284,24 +294,32 @@ export default function AdsScannerClient() {
       const domains = view === 'ads'
         ? [...new Set(ads.filter((a) => selected.has(a.id)).map((a) => a.domain).filter(Boolean))] as string[]
         : domainsAgg.filter((d) => selected.has(d.domain)).map((d) => d.domain);
-      if (!domains.length) { alert('Chọn ít nhất 1 domain.'); return; }
+      if (!domains.length) { show('Chọn ít nhất 1 domain.', 'warn'); return; }
       const res = await fetch('/api/spy-hub/domains', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ domains, source: 'ads_scanner' }),
       });
       const data = await res.json();
-      alert(data.ok ? `${data.created.length} sang SpyHub (${data.skipped.length} skipped).` : `Error: ${data.error}`);
+      if (data.ok) {
+        show(`${data.created.length} sang SpyHub (${data.skipped.length} skipped).`);
+      } else {
+        show(`Error: ${data.error}`, 'error');
+      }
     } else {
       const items = advertisersAgg.filter((a) => selected.has(a.advertiserId)).map((a) => ({
         advertiserId: a.advertiserId, advertiserName: a.advertiserName,
       }));
-      if (!items.length) { alert('Chọn ít nhất 1 advertiser.'); return; }
+      if (!items.length) { show('Chọn ít nhất 1 advertiser.', 'warn'); return; }
       const res = await fetch('/api/spy-hub/advertisers', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ items, source: 'ads_scanner' }),
       });
       const data = await res.json();
-      alert(data.ok ? `${data.created.length} advertiser sang SpyHub.` : `Error: ${data.error}`);
+      if (data.ok) {
+        show(`${data.created.length} advertiser sang SpyHub.`);
+      } else {
+        show(`Error: ${data.error}`, 'error');
+      }
     }
   }
 
@@ -332,9 +350,9 @@ export default function AdsScannerClient() {
 
   async function bulkExtractTraffic() {
     const domains = [...new Set(ads.filter((a) => a.domain && a.monthlyVisits == null).map((a) => a.domain as string))];
-    if (!domains.length) { alert('Không có domain cần enrich (tất cả đã có cache Traffic/mo).'); return; }
+    if (!domains.length) { show('Không có domain cần enrich (tất cả đã có cache Traffic/mo).', 'warn'); return; }
     addLog('run', `Bulk enrich Traffic/mo: ${domains.length} domain — gợi ý mở Traffic Analysis batch.`);
-    alert(`Đã ghi nhận ${domains.length} domain cần enrich. Mở Traffic Analysis để tạo batch enrich.`);
+    show(`Đã ghi nhận ${domains.length} domain cần enrich. Mở Traffic Analysis để tạo batch enrich.`);
   }
 
   function getExportData(): Array<Record<string, unknown>> {
@@ -348,14 +366,14 @@ export default function AdsScannerClient() {
 
   function exportJson() {
     const data = getExportData();
-    if (!data.length) { alert('Không có data.'); return; }
+    if (!data.length) { show('Không có data.', 'warn'); return; }
     const suffix = selected.size > 0 ? 'selected' : 'all';
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     downloadBlob(blob, `ads-scanner-${view}-${suffix}-${Date.now()}.json`);
   }
   function exportCsv() {
     const data = getExportData();
-    if (!data.length) { alert('Không có data.'); return; }
+    if (!data.length) { show('Không có data.', 'warn'); return; }
     const suffix = selected.size > 0 ? 'selected' : 'all';
     const keys = Object.keys(data[0]);
     const rows = [keys.join(','), ...data.map((row) => keys.map((k) => JSON.stringify(row[k] ?? '')).join(','))];
@@ -364,7 +382,7 @@ export default function AdsScannerClient() {
   }
   function exportXlsx() {
     const data = getExportData();
-    if (!data.length) { alert('Không có data.'); return; }
+    if (!data.length) { show('Không có data.', 'warn'); return; }
     const suffix = selected.size > 0 ? 'selected' : 'all';
     const flat = data.map((row) =>
       Object.fromEntries(Object.entries(row).map(([k, v]) => [k, v != null && typeof v === 'object' ? JSON.stringify(v) : v])),
@@ -433,9 +451,7 @@ export default function AdsScannerClient() {
 
       <ExtractStatusBanner />
 
-      {(scanning || batchProgress.total > 0) && (
-        <ScanConsolePanel batchProgress={batchProgress} logs={logs} />
-      )}
+      <ScanConsolePanel batchProgress={batchProgress} logs={logs} />
 
       {extractModalOpen && (
         <ExtractAllModal

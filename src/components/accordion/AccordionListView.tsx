@@ -15,7 +15,7 @@
 
 'use client';
 
-import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Icon } from '@/components/shell/icons';
 
 export type AccordionParentCtx = {
@@ -32,6 +32,16 @@ export type AccordionListViewProps<TParent, TChild> = {
   renderParentRow: (parent: TParent, ctx: AccordionParentCtx) => ReactNode;
   renderChildRow: (child: TChild, parent: TParent) => ReactNode;
   childColSpan: number;
+  // Caller-supplied <colgroup> for the parent table — lets a sibling header
+  // table declared outside AccordionListView pin the same column widths so
+  // the two tables read as one grid (A4 alignment fix).
+  renderParentColgroup?: () => ReactNode;
+  // Caller-supplied <thead> for the child table (dropped implicitly before —
+  // Jason's "không thấy các header cho các cột dữ liệu đó" complaint).
+  renderChildHeader?: () => ReactNode;
+  // Override the child table's style (default drops the surface-sunken tint
+  // per Jason's "tô màu xám khó nhìn" complaint — inherit panel background).
+  childTableStyle?: CSSProperties;
   emptyChildText?: string;
   loadingChildText?: string;
   emptyParentContent?: ReactNode;
@@ -52,6 +62,9 @@ export function AccordionListView<TParent, TChild>({
   renderParentRow,
   renderChildRow,
   childColSpan,
+  renderParentColgroup,
+  renderChildHeader,
+  childTableStyle,
   emptyChildText = 'Không có mục con.',
   loadingChildText = 'Đang tải…',
   emptyParentContent = 'Không có mục nào.',
@@ -124,7 +137,8 @@ export function AccordionListView<TParent, TChild>({
       {parents.length === 0
         ? <div style={{ padding: 'var(--sp-6)', textAlign: 'center', color: 'var(--text-secondary)' }}>{emptyParentContent}</div>
         : (
-          <table className="lp-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+          <table className="lp-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, tableLayout: 'fixed' }}>
+            {renderParentColgroup?.()}
             <tbody>
               {parents.map((p) => {
                 const key = keyOfParent(p);
@@ -148,7 +162,8 @@ export function AccordionListView<TParent, TChild>({
                             <div style={childInfoStyle}>{emptyChildText}</div>
                           )}
                           {state?.status === 'ready' && state.rows.length > 0 && (
-                            <table className="lp-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, background: 'var(--surface-sunken)' }}>
+                            <table className="lp-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, ...(childTableStyle ?? {}) }}>
+                              {renderChildHeader?.()}
                               <tbody>
                                 {state.rows.map((c) => renderChildRow(c, p))}
                               </tbody>

@@ -1,14 +1,20 @@
-// K-ADS-SCANNER-UX-EXTRACT · CP-2 · Ads flat view table (moved from AdsScannerClient.tsx lines 532-619).
-// Behavior-preserve: identical 12-col advertiser mode / 10-col domain mode table.
-// PreviewCell now imported from src/components/preview/AdPreviewCell.tsx (O7 extract).
+// Ads flat view table.
+// Advertiser mode: 10 cols (checkbox · DOMAIN · TRAFFIC · PREVIEW · ADVERTISER ·
+//   dates ×2 · NGÀY · open). CREATIVE ID + FORMAT hidden in this mode (A6) —
+//   still persisted + exported unchanged.
+// Domain mode: 10 cols (checkbox · PREVIEW · DOMAIN · ADVERTISER · CREATIVE ID ·
+//   FORMAT · dates ×2 · NGÀY · open).
+// PreviewCell imported from src/components/preview/AdPreviewCell.tsx.
 
 'use client';
 
 import { Icon } from '@/components/shell/icons';
 import { PreviewCell } from '@/components/preview/AdPreviewCell';
+import { CopyBtn } from '@/components/copy/CopyBtn';
 import { btnSm, emptyRow, inp, tableHead, tableStyle, td, th } from './styles';
 import { CreativeIdCell, FormatBadge, OpenCreativeBtn } from './primitives';
-import { formatDateTime, formatTraffic, matchTrafficFilter } from './helpers';
+import { formatTraffic, matchTrafficFilter } from './helpers';
+import { fmtDateDDMMYYYY } from '@/lib/format';
 import type { AdCreative, Mode, TrafficFilter } from './types';
 
 export type AdsFlatViewProps = {
@@ -29,7 +35,7 @@ export type AdsFlatViewProps = {
 export function AdsFlatView(p: AdsFlatViewProps) {
   const isAdvertiser = p.mode === 'advertiser';
   const visibleAds = p.trafficFilter === '' ? p.ads : p.ads.filter((a) => matchTrafficFilter(a.monthlyVisits, p.trafficFilter));
-  const colspan = isAdvertiser ? 12 : 10;
+  const colspan = 10;
   const lsSortIcon = p.sortDir === 'desc' ? '↓' : '↑';
 
   return (
@@ -92,8 +98,8 @@ export function AdsFlatView(p: AdsFlatViewProps) {
           <th style={th}>PREVIEW</th>
           {!isAdvertiser && <th style={th}>DOMAIN</th>}
           <th style={th}>ADVERTISER</th>
-          <th style={{ ...th, textAlign: 'center' }}>CREATIVE ID</th>
-          <th style={{ ...th, textAlign: 'center' }}>FORMAT</th>
+          {!isAdvertiser && <th style={{ ...th, textAlign: 'center' }}>CREATIVE ID</th>}
+          {!isAdvertiser && <th style={{ ...th, textAlign: 'center' }}>FORMAT</th>}
           <th style={{ ...th, textAlign: 'center' }}>HIỂN THỊ LẦN ĐẦU</th>
           <th
             aria-sort={p.sortDir === 'asc' ? 'ascending' : 'descending'}
@@ -106,7 +112,7 @@ export function AdsFlatView(p: AdsFlatViewProps) {
               style={{ border: 0, background: 'transparent', padding: 'var(--sp-0)', cursor: 'pointer', color: 'inherit', font: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}
               className="focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
-              HIỂN THỊ GẦN NHẤT <span style={{ opacity: 0.6, fontSize: 10 }}>{lsSortIcon}</span>
+              HIỂN THỊ GẦN NHẤT <span style={{ opacity: 0.6, fontSize: 11 }}>{lsSortIcon}</span>
             </button>
           </th>
           <th style={{ ...th, textAlign: 'center' }}>NGÀY</th>
@@ -121,16 +127,16 @@ export function AdsFlatView(p: AdsFlatViewProps) {
             <td style={td}>
               <input type="checkbox" className="lp-checkbox" checked={p.selected.has(a.id)} onChange={() => p.onToggle(a.id)} />
             </td>
-            {isAdvertiser && <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{a.domain || '—'}</td>}
-            {isAdvertiser && <td style={{ ...td, textAlign: 'center', fontSize: 12 }}>{formatTraffic(a.monthlyVisits)}</td>}
+            {isAdvertiser && <td style={td} className="font-mono text-sm">{a.domain || '—'}<CopyBtn value={a.domain} /></td>}
+            {isAdvertiser && <td style={{ ...td, textAlign: 'center' }} className="text-sm">{formatTraffic(a.monthlyVisits)}<CopyBtn value={a.monthlyVisits} /></td>}
             <td style={td}><PreviewCell url={a.imageUrl} isOwner={a.isOwner} advertiser={a.advertiserName} /></td>
-            {!isAdvertiser && <td style={{ ...td, fontFamily: 'monospace', fontSize: 12 }}>{a.domain || '—'}</td>}
-            <td style={td}>{a.advertiserName || '—'}</td>
-            <td style={{ ...td, textAlign: 'center' }}><CreativeIdCell id={a.creativeId} firstShown={a.firstShown} /></td>
-            <td style={{ ...td, textAlign: 'center' }}><FormatBadge f={a.format} /></td>
-            <td style={{ ...td, fontSize: 11, textAlign: 'center', fontFamily: 'monospace' }}>{formatDateTime(a.firstShown)}</td>
-            <td style={{ ...td, fontSize: 11, textAlign: 'center', fontFamily: 'monospace' }}>{formatDateTime(a.lastShown)}</td>
-            <td style={{ ...td, textAlign: 'center' }}>{a.daysRunning ?? '—'}</td>
+            {!isAdvertiser && <td style={td} className="font-mono text-sm">{a.domain || '—'}<CopyBtn value={a.domain} /></td>}
+            <td style={td}>{a.advertiserName || '—'}<CopyBtn value={a.advertiserName} /></td>
+            {!isAdvertiser && <td style={{ ...td, textAlign: 'center' }}><CreativeIdCell id={a.creativeId} firstShown={a.firstShown} /></td>}
+            {!isAdvertiser && <td style={{ ...td, textAlign: 'center' }}><FormatBadge f={a.format} /></td>}
+            <td style={{ ...td, textAlign: 'center' }} className="font-mono text-xs">{fmtDateDDMMYYYY(a.firstShown)}{a.firstShown && <CopyBtn value={fmtDateDDMMYYYY(a.firstShown)} />}</td>
+            <td style={{ ...td, textAlign: 'center' }} className="font-mono text-xs">{fmtDateDDMMYYYY(a.lastShown)}{a.lastShown && <CopyBtn value={fmtDateDDMMYYYY(a.lastShown)} />}</td>
+            <td style={{ ...td, textAlign: 'center' }}>{a.daysRunning ?? '—'}<CopyBtn value={a.daysRunning} /></td>
             <td style={{ ...td, textAlign: 'center' }}>
               <OpenCreativeBtn advertiserId={a.advertiserId} creativeId={a.creativeId} imageUrl={a.imageUrl} />
             </td>

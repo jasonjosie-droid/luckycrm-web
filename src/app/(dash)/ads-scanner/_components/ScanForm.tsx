@@ -1,10 +1,16 @@
-// K-ADS-SCANNER-UX-EXTRACT · CP-3 · scan form panel (refactored from CP-2 monolith split).
+// Scan form panel.
 //
-// mode='domain'     → textarea + AdvancedDrawer (Format/Giới hạn/Country · collapsed) + DateRangeRow + Scan
-// mode='advertiser' → textarea + Scan (Format/Giới hạn/Country/Date UNMOUNTED per H16)
-//
+// Layout (Q1(d) · 3-col equal grid, mobile stacks):
+//   Col 1 · textarea (rows=10 fixed height, internal scroll for overflow).
+//   Col 2 · mode-conditional picker (OfferPicker for mode=domain, SpyHubPicker for mode=advertiser).
+//   Col 3 · control cluster — sub-sections divided by <div role="separator"
+//                             className="border-t border-decorative" /> (G-29 forbids
+//                             native <hr>; Divider L3 pending K-DS DS-4 lô A):
+//     (a) date range + presets (mode=domain only; muted note for mode=advertiser).
+//     (b) AdvancedDrawer (mode=domain only).
+//     (c) save/load/delete preset controls.
+//     (d) SCAN + STOP buttons.
 // Mode labels EN GUARD (H17): "Scan by Ads" and "Scan by Advertiser" literals preserved.
-// Rename per Jason 06/09: primary CTA is "Scan" (not "Scan tất cả").
 
 'use client';
 
@@ -53,58 +59,68 @@ export function ScanForm(p: ScanFormProps) {
         <TabBtn active={isDomain} onClick={() => p.setMode('domain')} disabled={p.scanning}>Scan by Ads</TabBtn>
         <TabBtn active={!isDomain} onClick={() => p.setMode('advertiser')} disabled={p.scanning}>Scan by Advertiser</TabBtn>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(280px, 380px)', gap: 'var(--sp-3)', alignItems: 'stretch' }}>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+        {/* Col 1 · textarea */}
         <textarea
           value={p.targetsInput}
           onChange={(e) => p.setTargetsInput(e.target.value)}
-          rows={4}
+          rows={10}
           placeholder={isDomain ? 'heygen.com\nexample.com' : 'AR12345678\nAR98765432'}
-          style={{ ...inp, fontFamily: 'monospace', fontSize: 13, width: '100%' }}
+          className="font-mono overflow-y-auto resize-none"
+          style={{ ...inp, width: '100%' }}
         />
+        {/* Col 2 · mode-conditional picker */}
         {isDomain
           ? <OfferPicker onAppend={(lines) => p.appendTargets(lines)} />
           : <SpyHubPicker onAppend={(lines) => p.appendTargets(lines)} />}
-      </div>
-      {isDomain && (
-        <>
-          <DateRangeRow
-            startDate={p.startDate} endDate={p.endDate}
-            setStartDate={p.setStartDate} setEndDate={p.setEndDate}
-          />
-          <AdvancedDrawer
-            format={p.format} setFormat={p.setFormat}
-            limit={p.limit} setLimit={p.setLimit}
-            country={p.country} setCountry={p.setCountry}
-          />
-        </>
-      )}
-      {!isDomain && (
-        <div style={{ ...muted, marginTop: 'var(--sp-2b)' }}>
-          Advertiser scan luôn lấy toàn bộ.
+        {/* Col 3 · control cluster */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' }}>
+          {isDomain && (
+            <DateRangeRow
+              startDate={p.startDate} endDate={p.endDate}
+              setStartDate={p.setStartDate} setEndDate={p.setEndDate}
+            />
+          )}
+          {!isDomain && (
+            <div style={muted}>Advertiser scan luôn lấy toàn bộ.</div>
+          )}
+          {isDomain && (
+            <>
+              <div role="separator" className="border-t border-decorative" />
+              <AdvancedDrawer
+                format={p.format} setFormat={p.setFormat}
+                limit={p.limit} setLimit={p.setLimit}
+                country={p.country} setCountry={p.setCountry}
+              />
+            </>
+          )}
+          <div role="separator" className="border-t border-decorative" />
+          <div style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>
+            <button type="button" onClick={p.onSavePreset} style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+              <Icon name="save" size={12} /> Lưu preset
+            </button>
+            <select onChange={(e) => e.target.value && p.onLoadPreset(e.target.value)} value="" style={inp}>
+              <option value="">Load preset...</option>
+              {Object.keys(p.presets).map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+            {Object.keys(p.presets).length > 0 && (
+              <select onChange={(e) => e.target.value && p.onDeletePreset(e.target.value)} value="" style={inp}>
+                <option value="">Xoá preset...</option>
+                {Object.keys(p.presets).map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            )}
+          </div>
+          <div role="separator" className="border-t border-decorative" />
+          <div style={{ display: 'flex', gap: 'var(--sp-3)', alignItems: 'center' }}>
+            <button type="button" onClick={p.onScan} disabled={p.scanning || !p.targetsInput.trim()} style={{ ...btnPrimary, flex: 1 }}>SCAN</button>
+            {p.scanning && (
+              <button type="button" onClick={p.onCancel} style={{ ...btnDanger, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+                <Icon name="stop" size={14} /> STOP
+              </button>
+            )}
+          </div>
+          {p.scanning && <span style={muted}>Đang chạy…</span>}
         </div>
-      )}
-      <div style={{ display: 'flex', gap: 'var(--sp-3)', marginTop: 'var(--sp-3)', alignItems: 'center', flexWrap: 'wrap' }}>
-        <button type="button" onClick={p.onScan} disabled={p.scanning || !p.targetsInput.trim()} style={btnPrimary}>Scan</button>
-        {p.scanning && (
-          <button type="button" onClick={p.onCancel} style={{ ...btnDanger, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
-            <Icon name="stop" size={14} /> STOP
-          </button>
-        )}
-        <span style={{ flex: 1, minWidth: 20 }} />
-        <button type="button" onClick={p.onSavePreset} style={{ ...btnSm, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
-          <Icon name="save" size={12} /> Lưu preset
-        </button>
-        <select onChange={(e) => e.target.value && p.onLoadPreset(e.target.value)} value="" style={inp}>
-          <option value="">Load preset...</option>
-          {Object.keys(p.presets).map((n) => <option key={n} value={n}>{n}</option>)}
-        </select>
-        {Object.keys(p.presets).length > 0 && (
-          <select onChange={(e) => e.target.value && p.onDeletePreset(e.target.value)} value="" style={inp}>
-            <option value="">Xoá preset...</option>
-            {Object.keys(p.presets).map((n) => <option key={n} value={n}>{n}</option>)}
-          </select>
-        )}
-        {p.scanning && <span style={{ ...muted, alignSelf: 'center' }}>Đang chạy…</span>}
       </div>
     </div>
   );

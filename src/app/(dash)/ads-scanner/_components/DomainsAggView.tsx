@@ -4,6 +4,8 @@
 'use client';
 
 import { emptyRow, tableHead, tableStyle, td, th } from './styles';
+import { CopyBtn } from '@/components/copy/CopyBtn';
+import { fmtDateDDMMYYYY } from '@/lib/format';
 import type { DomainAgg } from './types';
 
 export type DomainsAggViewProps = {
@@ -39,10 +41,10 @@ export function DomainsAggView({ domainsAgg, loadingResults, selected, onToggle,
         {domainsAgg.map((d) => (
           <tr key={d.domain} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
             <td style={td}><input type="checkbox" className="lp-checkbox" checked={selected.has(d.domain)} onChange={() => onToggle(d.domain)} /></td>
-            <td style={{ ...td, fontFamily: 'monospace' }}>{d.domain}</td>
-            <td style={{ ...td, textAlign: 'right' }}>{d.creatives}</td>
-            <td style={{ ...td, fontSize: 12 }}>{d.firstShown ? new Date(d.firstShown).toLocaleDateString('vi-VN') : '—'}</td>
-            <td style={{ ...td, fontSize: 12 }}>{d.lastShown ? new Date(d.lastShown).toLocaleDateString('vi-VN') : '—'}</td>
+            <td style={td} className="font-mono">{d.domain}<CopyBtn value={d.domain} /></td>
+            <td style={{ ...td, textAlign: 'right' }}>{d.creatives}<CopyBtn value={d.creatives} /></td>
+            <td style={td} className="font-mono">{fmtDateDDMMYYYY(d.firstShown)}{d.firstShown && <CopyBtn value={fmtDateDDMMYYYY(d.firstShown)} />}</td>
+            <td style={td} className="font-mono">{fmtDateDDMMYYYY(d.lastShown)}{d.lastShown && <CopyBtn value={fmtDateDDMMYYYY(d.lastShown)} />}</td>
           </tr>
         ))}
       </tbody>

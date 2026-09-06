@@ -1,8 +1,11 @@
-// K-ADS-SCANNER-UX-EXTRACT · CP-4 · D360 view=advertisers accordion for mode=domain.
-// Q92 A · child row 7 cột with PreviewCell (D362 v1 · CP-8 rewrites for parity).
+// D360 view=advertisers accordion for mode=domain.
 //
 // Parent row 7 cols: checkbox · chevron · ADVERTISER · ID · # CR · HIỂN THỊ GẦN NHẤT (sort DESC) · actions
-// Child row 7 cols: checkbox · PREVIEW · AD NAME · HIỂN THỊ LẦN ĐẦU · HIỂN THỊ GẦN NHẤT · NGÀY · open-external
+// Child row 5 cols: PREVIEW · HIỂN THỊ LẦN ĐẦU · HIỂN THỊ GẦN NHẤT · ACTIVE DAY · Mở
+//
+// Column widths pinned via <colgroup> on BOTH parent tables (header + body owned
+// by AccordionListView) so widths align across the two-table split.
+// Child <thead> supplied so users can read what each column means.
 //
 // Child fetch reuses /api/ads-scanner/creatives?advertiserId=<id>&view=ads&limit=500.
 
@@ -11,10 +14,42 @@
 import { Icon } from '@/components/shell/icons';
 import { AccordionListView } from '@/components/accordion/AccordionListView';
 import { PreviewCell } from '@/components/preview/AdPreviewCell';
+import { CopyBtn } from '@/components/copy/CopyBtn';
 import { emptyRow, tableHead, td, th } from './styles';
-import { CreativeIdCell, OpenCreativeBtn } from './primitives';
-import { formatDateTime } from './helpers';
+import { OpenCreativeBtn } from './primitives';
+import { fmtDateDDMMYYYY } from '@/lib/format';
 import type { AdCreative, AdvertiserAgg } from './types';
+
+// Shared <colgroup> pinning parent column widths (checkbox · chevron · ADVERTISER
+// flex · ID 220px · # CR 70px · HIỂN THỊ GẦN NHẤT 150px · actions).
+function ParentColgroup() {
+  return (
+    <colgroup>
+      <col style={{ width: 44 }} />
+      <col style={{ width: 40 }} />
+      <col />
+      <col style={{ width: 220 }} />
+      <col style={{ width: 70 }} />
+      <col style={{ width: 150 }} />
+      <col style={{ width: 44 }} />
+    </colgroup>
+  );
+}
+
+// Child <thead> — 5 cols (PREVIEW · HIỂN THỊ LẦN ĐẦU · HIỂN THỊ GẦN NHẤT · ACTIVE DAY · Mở).
+function ChildHeader() {
+  return (
+    <thead style={tableHead}>
+      <tr>
+        <th style={{ ...th, width: 240 }}>PREVIEW</th>
+        <th style={{ ...th, textAlign: 'center', width: 140 }}>HIỂN THỊ LẦN ĐẦU</th>
+        <th style={{ ...th, textAlign: 'center', width: 140 }}>HIỂN THỊ GẦN NHẤT</th>
+        <th style={{ ...th, textAlign: 'center', width: 110 }}>ACTIVE DAY</th>
+        <th style={{ ...th, textAlign: 'center', width: 60 }} aria-label="Mở"></th>
+      </tr>
+    </thead>
+  );
+}
 
 export type AdvertisersAccordionViewProps = {
   advertisersAgg: AdvertiserAgg[];
@@ -39,7 +74,8 @@ export function AdvertisersAccordionView(props: AdvertisersAccordionViewProps) {
 
   return (
     <>
-      <table className="lp-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, marginBottom: 'var(--sp-3)' }}>
+      <table className="lp-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, marginBottom: 'var(--sp-3)', tableLayout: 'fixed' }}>
+        <ParentColgroup />
         <thead>
           <tr style={tableHead}>
             <th style={th}>
@@ -55,7 +91,7 @@ export function AdvertisersAccordionView(props: AdvertisersAccordionViewProps) {
             <th style={{ ...th, textAlign: 'left' }}>ID</th>
             <th style={{ ...th, textAlign: 'right' }}># CR</th>
             <th style={{ ...th, textAlign: 'left' }}>HIỂN THỊ GẦN NHẤT ↓</th>
-            <th style={{ ...th, textAlign: 'center', width: 32 }} aria-label="Menu"></th>
+            <th style={{ ...th, textAlign: 'center' }} aria-label="Menu"></th>
           </tr>
         </thead>
         <tbody>
@@ -67,6 +103,8 @@ export function AdvertisersAccordionView(props: AdvertisersAccordionViewProps) {
         keyOfParent={(a) => a.advertiserId}
         fetchChildren={fetchChildrenForAdvertiser}
         childColSpan={7}
+        renderParentColgroup={() => <ParentColgroup />}
+        renderChildHeader={() => <ChildHeader />}
         emptyChildText="Không có creative nào cho advertiser này."
         loadingChildText="Đang tải creative..."
         emptyParentContent={loadingResults ? '' : 'Không có advertiser nào phù hợp.'}
@@ -99,9 +137,9 @@ export function AdvertisersAccordionView(props: AdvertisersAccordionViewProps) {
             >
               {adv.advertiserName || '—'}
             </td>
-            <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{adv.advertiserId}</td>
-            <td style={{ ...td, textAlign: 'right' }}>{adv.creatives}</td>
-            <td style={{ ...td, fontSize: 12 }}>{adv.lastShown ? new Date(adv.lastShown).toLocaleString('vi-VN') : '—'}</td>
+            <td style={td} className="font-mono text-xs">{adv.advertiserId}<CopyBtn value={adv.advertiserId} /></td>
+            <td style={{ ...td, textAlign: 'right' }}>{adv.creatives}<CopyBtn value={adv.creatives} /></td>
+            <td style={td} className="font-mono">{fmtDateDDMMYYYY(adv.lastShown)}{adv.lastShown && <CopyBtn value={fmtDateDDMMYYYY(adv.lastShown)} />}</td>
             <td style={{ ...td, textAlign: 'center' }}>
               <button
                 type="button"
@@ -116,14 +154,10 @@ export function AdvertisersAccordionView(props: AdvertisersAccordionViewProps) {
         )}
         renderChildRow={(ad) => (
           <tr key={ad.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
-            <td style={td}>
-              <input type="checkbox" className="lp-checkbox" checked={selected.has(ad.id)} onChange={() => onToggle(ad.id)} />
-            </td>
             <td style={td}><PreviewCell url={ad.imageUrl} isOwner={ad.isOwner} advertiser={ad.advertiserName} /></td>
-            <td style={td}>{ad.advertiserName || '—'}</td>
-            <td style={{ ...td, fontSize: 11, fontFamily: 'monospace' }}>{formatDateTime(ad.firstShown)}</td>
-            <td style={{ ...td, fontSize: 11, fontFamily: 'monospace' }}>{formatDateTime(ad.lastShown)}</td>
-            <td style={{ ...td, textAlign: 'center' }}><CreativeIdCell id={ad.creativeId} firstShown={ad.firstShown} /></td>
+            <td style={{ ...td, textAlign: 'center' }} className="font-mono text-xs">{fmtDateDDMMYYYY(ad.firstShown)}{ad.firstShown && <CopyBtn value={fmtDateDDMMYYYY(ad.firstShown)} />}</td>
+            <td style={{ ...td, textAlign: 'center' }} className="font-mono text-xs">{fmtDateDDMMYYYY(ad.lastShown)}{ad.lastShown && <CopyBtn value={fmtDateDDMMYYYY(ad.lastShown)} />}</td>
+            <td style={{ ...td, textAlign: 'center' }}>{ad.daysRunning ?? '—'}<CopyBtn value={ad.daysRunning} /></td>
             <td style={{ ...td, textAlign: 'center' }}>
               <OpenCreativeBtn advertiserId={ad.advertiserId} creativeId={ad.creativeId} imageUrl={ad.imageUrl} />
             </td>

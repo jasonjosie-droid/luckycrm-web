@@ -56,7 +56,7 @@ export function OfferPicker({ onAppend }: OfferPickerProps) {
       renderRow={(o) => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontSize: 12, fontWeight: 500 }}>{o.offerName}</span>
-          <span style={{ fontSize: 10, color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
+          <span className="font-mono text-xs" style={{ color: 'var(--text-secondary)' }}>
             {o.landingDomain}
             {o.assignedEmployeeName ? ` · ${o.assignedEmployeeName}` : ''}
           </span>
