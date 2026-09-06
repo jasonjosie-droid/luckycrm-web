@@ -23,16 +23,14 @@
    Ramp mapped bit-per-bit to Tailwind violet 50-950 shift-1 (skip violet-500 #8b5cf6 so
    --accent-500 == Tailwind violet-600 == #7c3aed == Dashboard v2 primary anchor).
    SUPERSEDES D316 clause 1 (rev 2 atomic-tangerine) + D327 (accent ramp on #e14a0e).
-   Consumer chain intact through Tier 2 (--action-primary-bg, --nav-active-bg,
-   --link-fg, --focus-ring, --icon-stroke, --drawer-item-selected-fg, --bg-selected,
-   --border-focus, --action-* + --nav-* + --action-quiet-*). Contrast reannotated below.
-   D373 PARTIAL:D369 · MASTER cook-time correction: D369 SPEC est ink #0a0a0a on --c-anchor
-   at 4.53 vs 1 · measured 3.47 vs 1 (WCAG luminance geometry differs for purple vs orange) FAILS
-   4.5 English floor. -on ink swapped to #ffffff (5.70 vs 1 · pass 4.5 English · English chrome
-   only per D335 boundary · Vietnamese labels use --c-action-on 10.95 vs 1). K5a rev 2 block
-   below KEPT AS AUDIT HISTORY (D195/D199) — do not delete.
-   G1 SINGLE-HOME guard reads `--<name>:` pattern as declaration outside L1 · this comment
-   uses prose form "ink #X on --token" not "--token: #X" to avoid the collision. */
+   Consumer chain intact through Tier 2 (--action-primary-bg / --nav-active-bg /
+   --link-fg / --focus-ring / --icon-stroke / --drawer-item-selected-fg / --bg-selected /
+   --border-focus / --action-*/--nav-*/--action-quiet-*). Contrast reannotated below.
+   D373 PARTIAL:D369 · MASTER cook-time correction: D369 SPEC est `--c-anchor-on: #0a0a0a`
+   at 4.53:1 · measured 3.47:1 (WCAG luminance geometry differs for purple vs orange) FAILS
+   4.5 English floor. `-on` ink swapped to #ffffff (5.70:1 · pass 4.5 English · English chrome
+   only per D335 boundary · Vietnamese labels use --c-action-on 10.95:1). K5a rev 2 block
+   below KEPT AS AUDIT HISTORY (D195/D199) — do not delete. */
 /* K5a-TOKEN-SWEEP · D316 clause 1 palette rev 2 · 2026-08-30
    Jason phán "gốc màu blue tôi không thích · thay bằng gray". Anchor: paper #fafafa · ink #171717 ·
    muted #737373 · soft #a3a3a3 · rule rgba(0,0,0,0.10). Neutral gia đình gray monochromatic thay
