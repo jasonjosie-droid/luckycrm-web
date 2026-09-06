@@ -23,9 +23,9 @@
    Ramp mapped bit-per-bit to Tailwind violet 50-950 shift-1 (skip violet-500 #8b5cf6 so
    --accent-500 == Tailwind violet-600 == #7c3aed == Dashboard v2 primary anchor).
    SUPERSEDES D316 clause 1 (rev 2 atomic-tangerine) + D327 (accent ramp on #e14a0e).
-   Consumer chain intact through Tier 2 (--action-primary-bg / --nav-active-bg /
-   --link-fg / --focus-ring / --icon-stroke / --drawer-item-selected-fg / --bg-selected /
-   --border-focus / --action-*/--nav-*/--action-quiet-*). Contrast reannotated below.
+   Consumer chain intact through Tier 2 (--action-primary-bg, --nav-active-bg,
+   --link-fg, --focus-ring, --icon-stroke, --drawer-item-selected-fg, --bg-selected,
+   --border-focus, --action-* + --nav-* + --action-quiet-*). Contrast reannotated below.
    D373 PARTIAL:D369 · MASTER cook-time correction: D369 SPEC est `--c-anchor-on: #0a0a0a`
    at 4.53:1 · measured 3.47:1 (WCAG luminance geometry differs for purple vs orange) FAILS
    4.5 English floor. `-on` ink swapped to #ffffff (5.70:1 · pass 4.5 English · English chrome
