@@ -18,6 +18,19 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ─── TIER 1 · thang màu ─────────────────────────────────────────── */
+/* K-PALETTE-REV3-PURPLE · D369 clause palette rev 3 · 2026-09-07
+   Jason phán 06/09 turn 14: "Màu sắc phải hoàn toàn đi theo Dashboard v2.dc.html · GLOBAL palette purple".
+   Ramp mapped bit-per-bit to Tailwind violet 50-950 shift-1 (skip violet-500 #8b5cf6 so
+   --accent-500 == Tailwind violet-600 == #7c3aed == Dashboard v2 primary anchor).
+   SUPERSEDES D316 clause 1 (rev 2 atomic-tangerine) + D327 (accent ramp on #e14a0e).
+   Consumer chain intact through Tier 2 (--action-primary-bg / --nav-active-bg /
+   --link-fg / --focus-ring / --icon-stroke / --drawer-item-selected-fg / --bg-selected /
+   --border-focus / --action-*/--nav-*/--action-quiet-*). Contrast reannotated below.
+   D373 PARTIAL:D369 · MASTER cook-time correction: D369 SPEC est `--c-anchor-on: #0a0a0a`
+   at 4.53:1 · measured 3.47:1 (WCAG luminance geometry differs for purple vs orange) FAILS
+   4.5 English floor. `-on` ink swapped to #ffffff (5.70:1 · pass 4.5 English · English chrome
+   only per D335 boundary · Vietnamese labels use --c-action-on 10.95:1). K5a rev 2 block
+   below KEPT AS AUDIT HISTORY (D195/D199) — do not delete. */
 /* K5a-TOKEN-SWEEP · D316 clause 1 palette rev 2 · 2026-08-30
    Jason phán "gốc màu blue tôi không thích · thay bằng gray". Anchor: paper #fafafa · ink #171717 ·
    muted #737373 · soft #a3a3a3 · rule rgba(0,0,0,0.10). Neutral gia đình gray monochromatic thay
@@ -58,18 +71,18 @@
      Năm nguồn độc lập cùng cơ chế này: daisy `-content` · uupm `on_*`
      · Ant `*-content` · Chakra `contrast` · shadcn `-foreground`.
      LKCRM tự đo ra nó ở D335 trước khi đọc nguồn nào. */
-  --c-anchor:        #e14a0e;   /* neo cam Jason phán · D327 */
-  --c-anchor-on:     #0a0a0a;   /* 4.89:1 · KHÔNG phải trắng (4.05 trượt) · D335 */
-  --c-action:        #9d3005;   /* accent-700 · nút mang chữ TIẾNG VIỆT */
-  --c-action-on:     #ffffff;   /* 7.35:1 · qua sàn S-19 5.5 */
-  --c-chrome-en:     #e14a0e;   /* accent-500 = NEO · chrome tiếng ANH (D335 ĐẢO accent-600 · D302 · X-04) · vá ca 9 02/09 */
-  --c-chrome-en-on:  #0a0a0a;   /* 4.89:1 · mực gần-đen trên neo (D335 · R11) · qua 4.5 · KHÔNG dùng cho chữ Việt (sàn 5.5) */
+  --c-anchor:        #7c3aed;   /* neo purple · D369 · was #e14a0e */
+  --c-anchor-on:     #ffffff;   /* CR --c-anchor-on ↔ --c-anchor = 5.70:1 · pass WCAG 4.5 English · English chrome only · D335 boundary · D373 PARTIAL:D369 (D369 SPEC #0a0a0a est 4.53 measured 3.47 fail 4.5 · swap #ffffff verified 5.70) */
+  --c-action:        #4c1d95;   /* accent-800 · nút mang chữ TIẾNG VIỆT · sàn S-19 5.5 · D369 */
+  --c-action-on:     #ffffff;   /* CR --c-action-on ↔ --c-action = 10.95:1 · qua sàn S-19 5.5 Vietnamese */
+  --c-chrome-en:     #7c3aed;   /* accent-500 = NEO · chrome tiếng ANH (D369 · D335 · D302 · X-04) */
+  --c-chrome-en-on:  #ffffff;   /* CR --c-chrome-en-on ↔ --c-chrome-en = 5.70:1 · pass 4.5 English · English chrome only · NOT for Vietnamese (sàn 5.5) · D373 PARTIAL:D369 (D369 SPEC #0a0a0a est 4.53 measured 3.47 fail · swap #ffffff verified 5.70) */
 
-  /* ── 1.3 · THANG CAM · neo #e14a0e ở nấc 500 ───────────────────────  D327 */
-  --accent-50:  #fff0eb;  --accent-100: #feded4;  --accent-200: #febeab;
-  --accent-300: #fd9677;  --accent-400: #fd6636;  --accent-500: #e14a0e;
-  --accent-600: #c03d09;  --accent-700: #9d3005;  --accent-800: #7c2402;
-  --accent-900: #5a1700;
+  /* ── 1.3 · THANG TÍM · neo #7c3aed ở nấc 500 (Tailwind violet shift-1) ─── D369 */
+  --accent-50:  #f5f3ff;  --accent-100: #ede9fe;  --accent-200: #ddd6fe;
+  --accent-300: #c4b5fd;  --accent-400: #a78bfa;  --accent-500: #7c3aed;
+  --accent-600: #6d28d9;  --accent-700: #5b21b6;  --accent-800: #4c1d95;
+  --accent-900: #2e1065;
 
   /* ── 1.4 · BỀ MẶT · ba lớp ─────────────────────────────────  DR-08 · DR-31
      🟥 elevated CÙNG HEX với container, phân biệt bằng BÓNG, không bằng màu.
@@ -126,7 +139,12 @@
      Bản khắc KHÔNG đổi font stack — stack hiện tại đã qua K5a và đã kiểm VI-safe.
      Worker CHÉP TỪ globals.css sang đúng vị trí này, không gõ lại:
          grep -n -- "--font-sans:\|--font-mono:" src/app/globals.css                */
-  --font-sans:  'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+  /* D370 · font-sans GLOBAL Inter Tight (was Geist) · Jason phán GLOBAL font · 2026-09-07.
+     next/font/google loader chained via layout.tsx --font-inter-tight variable.
+     K5a comment ABOVE (lines 125-128) KEPT AS AUDIT HISTORY per D195/D199 — the
+     "KHÔNG đổi font stack" line applied to K5a era; D370 supersedes for --font-sans only.
+     --font-mono (Geist Mono) + --font-display (Instrument Serif) UNCHANGED per D370 GUARD. */
+  --font-sans:  var(--font-inter-tight), 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
                 'Helvetica Neue', Arial, sans-serif;
   --font-mono:  'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas,
                 'Liberation Mono', monospace;
