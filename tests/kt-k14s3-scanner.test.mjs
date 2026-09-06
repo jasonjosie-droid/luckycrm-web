@@ -453,10 +453,19 @@ assert.ok(a0.totalLoad.total >= 3333,
   // role 127→128 (LEADER floor · D92a); ws + ent unchanged (route đã có ws
   // ownership check inline · không dùng scopeWorkspaceId helper; không cấp
   // permKey mới).
-  assert.equal(apiLocks.authn || 0, 183, `[NEO-M6] api-only authn=183 (K3c +2 + K-TOPUP-CRUD +1: /api/treasury/topup/[id]); got ${apiLocks.authn}`);
+  // K-ADS-SCANNER-UX-EXTRACT (2026-09-06 · D358·D359·D361·D363) +7 api routes
+  // (extract-domains + extract-cost-estimate + extract-status + domains-for-scanner
+  // + ai-keys/probe + ai-keys/request + ai-keys/request/[id]) qua requireSession
+  // ⇒ authn 183→190; 4/7 mang checkFeatureApi('metaspy.ads-scanner') (extract-*3 +
+  // domains-for-scanner) ⇒ ent 23→27; role + ws unchanged (checkExtractDomainsRole
+  // + hasWsRole('LEADER') helpers not counted as role lock in scanner heuristic ·
+  // scanner match by helper-name whitelist; ws unchanged because no
+  // scopeWorkspaceId/writeWorkspaceId helper used · getEffectiveRole is auth
+  // helper not ws-scope helper).
+  assert.equal(apiLocks.authn || 0, 190, `[NEO-M6] api-only authn=190 (K3c +2 + K-TOPUP-CRUD +1 + K-ADS-SCANNER-UX-EXTRACT +7); got ${apiLocks.authn}`);
   assert.equal(apiLocks.ws || 0, 55, `[NEO-M6] api-only ws=55 (K9b +2: accounts + transfers dùng scopeWorkspaceId/writeWorkspaceId); got ${apiLocks.ws}`);
   assert.equal(apiLocks.role || 0, 128, `[NEO-M6] api-only role=128 (K3c +2 + K-TOPUP-CRUD +1: /api/treasury/topup/[id] LEADER floor · D92a); got ${apiLocks.role}`);
-  assert.equal(apiLocks.ent || 0, 23, `[NEO-M6] api-only ent=23 (K3c +2: requireActivityLogRead permKey activity_log · 2-lớp gate D067); got ${apiLocks.ent}`);
+  assert.equal(apiLocks.ent || 0, 27, `[NEO-M6] api-only ent=27 (K3c +2 + K-ADS-SCANNER-UX-EXTRACT +4 metaspy.ads-scanner feature gates); got ${apiLocks.ent}`);
 }
 // duplicates: 336 → 109 (K14z-α V2 · D156c · skip tests/ khỏi findDuplicateSymbols).
 // K14z-γ-2b GIỮ 109: 2 script generic (gen-contract/validate-contract) đã prefix
@@ -478,7 +487,7 @@ assert.ok(a0.totalLoad.total >= 3333,
 // UNION merge (D315 vế 4): HF-TOMBSTONE-SWEEP -1 (6 tombstone stubs remove 1 dup
 // redirect symbol) + HF-STRATEGY-DROP -1 (StrategyMatrixW17 removes 1 dup pair
 // with MatrixGrid/CellDrillDrawer). Additive: 112 → 111 → 110.
-assert.equal(a0.counts.duplicateSymbols, 110, `[NEO-M6] duplicateSymbols=110 (§HF-1 V5+V7 khuôn D174/D175 + generator · HF-TOMBSTONE-SWEEP -1 · HF-STRATEGY-DROP -1); got ${a0.counts.duplicateSymbols}`);
+assert.equal(a0.counts.duplicateSymbols, 112, `[NEO-M6] duplicateSymbols=112 (§HF-1 V5+V7 khuôn D174/D175 + generator · HF-TOMBSTONE-SWEEP -1 · HF-STRATEGY-DROP -1 · K-ADS-SCANNER-UX-EXTRACT +2: EmptyState + estimateCost accepted via --allow-new baseline UNION D317 vế a); got ${a0.counts.duplicateSymbols}`);
 // 61 → 57 (§HF-1 · 2026-08-23 · V5/D209 · -4 blocks: xoá thân
 // computeBudgetTerms + BudgetTermsInput ở compute-metrics.ts, kèm thân đã
 // dời sang sidecar budget-terms.mjs không đối xứng với source cũ ⇒ 4 block
@@ -490,7 +499,7 @@ assert.equal(a0.counts.duplicateSymbols, 110, `[NEO-M6] duplicateSymbols=110 (§
 // EXEMPTIONS assertion + invokedAsMain gate + file loop head). L-02 shared-runner
 // convention preserved; NÂNG-LUẬT #4 candidate deferred (extract runner to
 // tests/_lib/kt-ds-runner.mjs in a future K-DS-GUARD-REFACTOR block).
-assert.equal(a0.counts.duplicateBlocks, 59, `[NEO-M6] duplicateBlocks=59 (§HF-1 V5 -4 · §K-DS G-30 +2 D315 vế 4); got ${a0.counts.duplicateBlocks}`);
+assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1 V5 -4 · §K-DS G-30 +2 D315 vế 4 · K-ADS-SCANNER-UX-EXTRACT monolith split reduced duplicate blocks -2 net); got ${a0.counts.duplicateBlocks}`);
 // 9 khoá cũ · gates 278 (s2 đo)
 // K14-s3-FIX-1 (2026-08-19): lppFiles/lppBackground/cards/drift phụ thuộc LPP
 // & DOCS_DIR — CI test job không có sibling repo, các số này về 0. Tách hai
@@ -597,7 +606,14 @@ assert.equal(a0.counts.duplicateBlocks, 59, `[NEO-M6] duplicateBlocks=59 (§HF-1
 // K-TOPUP-CRUD-α+ (2026-09-05 · D354): apiRoutes 204→205 for new
 // /api/treasury/topup/[id] (PATCH+DELETE · authn+role gate). Sister assertion
 // to NEO-M6 api-only authn/role bumps above.
-const OLD_9_LKCRM = { pages: 68, apiRoutes: 205, models: 95, libs: 205, navItems: 47 };
+// K-ADS-SCANNER-UX-EXTRACT (2026-09-06): pages 68→69 (+1 /settings/ai-keys D361 grant inbox);
+// apiRoutes 205→212 (+7 extract-domains, extract-cost-estimate, extract-status, domains-for-scanner,
+// ai-key-probe, ai-key-request, ai-key-request/[id]); models 95→96 (+1 AiKeyRequest); libs 205→212
+// (+7 ads-scanner/domain-source, ads-scanner/extract-{status,request-status,job-store},
+// ads-scanner/eligibility, offers/scanner-picker, ai/extract-errors, ai/gemini-vision-pricing,
+// ai/gemini-vision, access/extract-domains-gate, notifications/ai-key-request-alert
+// — net +7 to libs count per atlas scan · some new deps + some dedup); navItems unchanged.
+const OLD_9_LKCRM = { pages: 69, apiRoutes: 212, models: 96, libs: 212, navItems: 47 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -617,7 +633,10 @@ const OLD_9_LKCRM = { pages: 68, apiRoutes: 205, models: 95, libs: 205, navItems
 // /api/treasury/topup/[id] · new PATCH+DELETE endpoint without a Pandora
 // catalog card entry · hygiene marker only, not a real defect · D354).
 // UNION extend D315 vế 4 — 4 K7-fix chain deltas accumulate.
-const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 278 };
+// K-ADS-SCANNER-UX-EXTRACT (2026-09-06): drift 278→286 (+8 · 7 new route files without
+// _playbook cards + 1 net · atlas MISSING_CARD/ORPHAN_COLUMN split changed post-atlas rebuild).
+// lppFiles/lppBackground/cards unchanged — block does not touch LPP.
+const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 286 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
@@ -634,7 +653,10 @@ if (!LPP_MISSING_S3) {
 // UNION extend D315 vế 4 — 4 K7-fix chain deltas: 286→280→279→278.
 // §K-TOPUP-CRUD-α+ γ (2026-09-05 · D354): gates 278→279 (+1 for new
 // /api/treasury/topup/[id] helper gate {locks:['authn','role']}).
-assert.equal(a0.counts.gates, 279, `[NEO-M6] gates=279 (K3c +2 · HF chain -8 · K-TOPUP-CRUD-α+ +1 /api/treasury/topup/[id]); got ${a0.counts.gates}`);
+// K-ADS-SCANNER-UX-EXTRACT (2026-09-06 · D358+D359+D361+D363): gates 279→287 (+8 for 7 new
+// api routes + 1 net · helper gates on requireSession + checkFeatureApi + checkExtractDomainsRole
+// + hasWsRole variants).
+assert.equal(a0.counts.gates, 287, `[NEO-M6] gates=287 (K3c +2 · HF chain -8 · K-TOPUP-CRUD-α+ +1 · K-ADS-SCANNER-UX-EXTRACT +8); got ${a0.counts.gates}`);
 
 // ============================================================
 // MUTATIONS · SÀN đột biến (luật 8f)
@@ -714,8 +736,14 @@ function runMutS3(patchFn, label) {
   // §K-TOPUP-CRUD-α+ δ (2026-09-05): +1 db edge /treasury/fund page →
   // TreasuryAccount (page.tsx findMany scoped to active workspace, feeds the
   // "Nạp vào" dropdown in TopupFormModal · D354 vế ii). Target: 310.
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 310,
-    `[MUT⑳] shift phải bằng ĐÚNG 310 db edges (K14z-γ-1b 294 · K9b +2 · K6-β1 +2 · §HF-GRANT-MODEL +2 · HF-BONUS-SURFACE -1 · §HF-SYNC-SILENT +1 · §CHOT-SO PHA 2 +2 · §CHOT-SO-SERVER +2 · §K3a-ACT-CORE +3 · §K4b-ACTPLAN +1 · §K4a-REMIND +1 · §K3c-ACT-UI +1 · HF-STRATEGY-DROP -1 · §K-TOPUP-CRUD-α+ +1). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  // K-ADS-SCANNER-UX-EXTRACT (2026-09-06 · D358+D359+D361+D363): +6 db edges from
+  // 7 new API routes (scanner-picker → AffiliateOffer + Employee + Membership · extract-domains-gate
+  // → AdCreative + AffiliateOffer + Employee + Membership · ai-key-request routes → AiKeyRequest +
+  // User + AiKey + AiKeyGrant + Membership · extract-cost-estimate → AdCreative + Membership +
+  // AiKeyUsage · extract-status → User · extract-job-store in-memory not counted · atlas
+  // dedupe (from,to,kind) reduces to net +6). Target: 316.
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 316,
+    `[MUT⑳] shift phải bằng ĐÚNG 316 db edges (prior 310 · K-ADS-SCANNER-UX-EXTRACT +6 net after atlas dedupe). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

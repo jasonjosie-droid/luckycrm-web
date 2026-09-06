@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-03T18:03:34+07:00",
-  "gitSha": "4d9efba",
+  "generatedAt": "2026-09-06T15:35:15+07:00",
+  "gitSha": "c439a7b",
   "rules": [
     "R-DUP-BLOCK@2026-08-19",
     "R-DUP-SYMBOL@2026-08-20"
@@ -63,10 +63,6 @@
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
     {
-      "id": "block:37b4173443e859f5",
-      "ruleRef": "R-DUP-BLOCK@2026-08-19"
-    },
-    {
       "id": "block:45080518f42a98ae",
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
@@ -76,10 +72,6 @@
     },
     {
       "id": "block:50620c6171360e8d",
-      "ruleRef": "R-DUP-BLOCK@2026-08-19"
-    },
-    {
-      "id": "block:55e2f0601cf858e3",
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
     {
@@ -327,6 +319,10 @@
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
     {
+      "id": "symbol:EmptyState",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
       "id": "symbol:ENV_TOKEN",
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
@@ -340,6 +336,10 @@
     },
     {
       "id": "symbol:escapeHtml",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:estimateCost",
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
     {

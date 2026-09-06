@@ -142,6 +142,8 @@
 {"from":"src/lib/access-alert.ts","fromType":"lib","to":"TelegramConfig","toType":"model","kind":"db"}
 {"from":"src/lib/access.ts","fromType":"lib","to":"GoogleAdsAccount","toType":"model","kind":"db"}
 {"from":"src/lib/access.ts","fromType":"lib","to":"Membership","toType":"model","kind":"db"}
+{"from":"src/lib/access/extract-domains-gate.ts","fromType":"lib","to":"Employee","toType":"model","kind":"db"}
+{"from":"src/lib/access/extract-domains-gate.ts","fromType":"lib","to":"Membership","toType":"model","kind":"db"}
 {"from":"src/lib/activity/emit.ts","fromType":"lib","to":"ActivityEvent","toType":"model","kind":"db"}
 {"from":"src/lib/activity/purge.ts","fromType":"lib","to":"ActivityEvent","toType":"model","kind":"db"}
 {"from":"src/lib/ai/analyze.ts","fromType":"lib","to":"AiInsight","toType":"model","kind":"db"}
@@ -216,6 +218,7 @@
 {"from":"src/lib/notifications.ts","fromType":"lib","to":"GoogleAdsAccount","toType":"model","kind":"db"}
 {"from":"src/lib/notifications.ts","fromType":"lib","to":"Notification","toType":"model","kind":"db"}
 {"from":"src/lib/notifications.ts","fromType":"lib","to":"User","toType":"model","kind":"db"}
+{"from":"src/lib/notifications/ai-key-request-alert.ts","fromType":"lib","to":"Alert","toType":"model","kind":"db"}
 {"from":"src/lib/offer-matcher.ts","fromType":"lib","to":"AffiliateOffer","toType":"model","kind":"db"}
 {"from":"src/lib/offer-matcher.ts","fromType":"lib","to":"Campaign","toType":"model","kind":"db"}
 {"from":"src/lib/offer-matcher.ts","fromType":"lib","to":"CampaignOfferMap","toType":"model","kind":"db"}
@@ -228,6 +231,9 @@
 {"from":"src/lib/offers/enrich.ts","fromType":"lib","to":"TrafficSnapshot","toType":"model","kind":"db"}
 {"from":"src/lib/offers/list.ts","fromType":"lib","to":"AffiliateOffer","toType":"model","kind":"db"}
 {"from":"src/lib/offers/list.ts","fromType":"lib","to":"User","toType":"model","kind":"db"}
+{"from":"src/lib/offers/scanner-picker.ts","fromType":"lib","to":"AffiliateOffer","toType":"model","kind":"db"}
+{"from":"src/lib/offers/scanner-picker.ts","fromType":"lib","to":"Employee","toType":"model","kind":"db"}
+{"from":"src/lib/offers/scanner-picker.ts","fromType":"lib","to":"Membership","toType":"model","kind":"db"}
 {"from":"src/lib/pandora/drafts.ts","fromType":"lib","to":"PandoraDraft","toType":"model","kind":"db"}
 {"from":"src/lib/payroll.ts","fromType":"lib","to":"Employee","toType":"model","kind":"db"}
 {"from":"src/lib/payroll.ts","fromType":"lib","to":"Payroll","toType":"model","kind":"db"}
@@ -314,6 +320,7 @@
 {"from":"src/lib/widget-data.ts","fromType":"lib","to":"Task","toType":"model","kind":"db"}
 {"from":"src/lib/workspace.ts","fromType":"lib","to":"Membership","toType":"model","kind":"db"}
 {"from":"src/lib/workspace.ts","fromType":"lib","to":"Workspace","toType":"model","kind":"db"}
+{"from":"/api/ads-scanner/extract-domains","fromType":"api","to":"/api/ads-scanner/extract-domains","toType":"api","kind":"event","trigger":"sse"}
 {"from":"/api/cron/alerts","fromType":"api","to":"/api/cron/alerts","toType":"api","kind":"event","trigger":"cron"}
 {"from":"/api/cron/anomaly-scan","fromType":"api","to":"/api/cron/anomaly-scan","toType":"api","kind":"event","trigger":"cron"}
 {"from":"/api/cron/discovery","fromType":"api","to":"/api/cron/discovery","toType":"api","kind":"event","trigger":"cron"}
@@ -330,8 +337,12 @@
 {"from":"/api/webhooks","fromType":"api","to":"/api/webhooks","toType":"api","kind":"event","trigger":"webhook"}
 {"from":"/accounts","fromType":"page","to":"/api/accounts/bulk","toType":"api","kind":"http"}
 {"from":"/ads-scanner","fromType":"page","to":"/api/ads-scanner/creatives","toType":"api","kind":"http"}
+{"from":"/ads-scanner","fromType":"page","to":"/api/ads-scanner/extract-cost-estimate","toType":"api","kind":"http"}
+{"from":"/ads-scanner","fromType":"page","to":"/api/ads-scanner/extract-domains","toType":"api","kind":"http"}
+{"from":"/ads-scanner","fromType":"page","to":"/api/ads-scanner/extract-status","toType":"api","kind":"http"}
 {"from":"/ads-scanner","fromType":"page","to":"/api/ads-scanner/scan","toType":"api","kind":"http"}
 {"from":"/ads-scanner","fromType":"page","to":"/api/ads-scanner/sessions","toType":"api","kind":"http"}
+{"from":"/ads-scanner","fromType":"page","to":"/api/ai/keys/request","toType":"api","kind":"http"}
 {"from":"/ads-scanner","fromType":"page","to":"/api/spy-hub/advertisers","toType":"api","kind":"http"}
 {"from":"/ads-scanner","fromType":"page","to":"/api/spy-hub/domains","toType":"api","kind":"http"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"/api/export/campaigns","toType":"api","kind":"http"}
@@ -375,6 +386,7 @@
 {"from":"/security","fromType":"page","to":"/api/2fa/enable","toType":"api","kind":"http"}
 {"from":"/security","fromType":"page","to":"/api/2fa/regenerate-backup","toType":"api","kind":"http"}
 {"from":"/security","fromType":"page","to":"/api/2fa/setup","toType":"api","kind":"http"}
+{"from":"/settings/ai-keys","fromType":"page","to":"/api/ai/keys/request","toType":"api","kind":"http"}
 {"from":"/settings/catalog","fromType":"page","to":"/api/admin/currencies","toType":"api","kind":"http"}
 {"from":"/settings/catalog","fromType":"page","to":"/api/admin/taxonomy","toType":"api","kind":"http"}
 {"from":"/settings/crawler-tokens","fromType":"page","to":"/api/crawler-tokens","toType":"api","kind":"http"}
@@ -458,8 +470,17 @@
 {"from":"/accounts","fromType":"page","to":"src/lib/prisma-serialized.ts","toType":"lib","kind":"import"}
 {"from":"/accounts","fromType":"page","to":"src/lib/ws-scope.ts","toType":"lib","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"/ads-scanner","toType":"page","kind":"import"}
+{"from":"/ads-scanner","fromType":"page","to":"/ads-scanner","toType":"page","kind":"import","typeOnly":true}
+{"from":"/ads-scanner","fromType":"page","to":"src/components/accordion/AccordionListView.tsx","toType":"component","kind":"import"}
+{"from":"/ads-scanner","fromType":"page","to":"src/components/batch/BatchStatusBanner.tsx","toType":"component","kind":"import"}
+{"from":"/ads-scanner","fromType":"page","to":"src/components/filter-chips/StatusChipRow.tsx","toType":"component","kind":"import"}
+{"from":"/ads-scanner","fromType":"page","to":"src/components/filter-chips/StatusChipRow.tsx","toType":"component","kind":"import","typeOnly":true}
+{"from":"/ads-scanner","fromType":"page","to":"src/components/pickers/PickerPanel.tsx","toType":"component","kind":"import"}
+{"from":"/ads-scanner","fromType":"page","to":"src/components/preview/AdPreviewCell.tsx","toType":"component","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"/ads-scanner","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import","typeOnly":true}
 {"from":"/ads-scanner","fromType":"page","to":"src/components/tasks/DomainPlanChip.tsx","toType":"component","kind":"import"}
+{"from":"/ads-scanner","fromType":"page","to":"src/lib/ai/extract-errors.vi.ts","toType":"lib","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/lib/entitlements.ts","toType":"lib","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/lib/log-console.tsx","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"/affiliate-offers/[id]","toType":"page","kind":"import"}
@@ -758,6 +779,9 @@
 {"from":"/security","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/security","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"/security","fromType":"page","to":"src/lib/login-history.ts","toType":"lib","kind":"import"}
+{"from":"/settings/ai-keys","fromType":"page","to":"/settings/ai-keys","toType":"page","kind":"import"}
+{"from":"/settings/ai-keys","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"/settings/ai-keys","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/settings/catalog","fromType":"page","to":"/settings/catalog","toType":"page","kind":"import"}
 {"from":"/settings/catalog","fromType":"page","to":"/settings/catalog","toType":"page","kind":"import","typeOnly":true}
 {"from":"/settings/catalog","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
@@ -866,9 +890,11 @@
 {"from":"/workspaces","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/workspaces","fromType":"page","to":"src/lib/lpp-token.ts","toType":"lib","kind":"import"}
 {"from":"/workspaces","fromType":"page","to":"src/lib/workspace.ts","toType":"lib","kind":"import"}
+{"from":"src/components/accordion/AccordionListView.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/AutoStats.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/AutoStats.tsx","fromType":"component","to":"src/lib/currency-mode.tsx","toType":"lib","kind":"import"}
 {"from":"src/components/AutoStats.tsx","fromType":"component","to":"src/lib/format.ts","toType":"lib","kind":"import"}
+{"from":"src/components/batch/BatchStatusBanner.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/CidCharts.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/CidCharts.tsx","fromType":"component","to":"src/lib/currency-mode.tsx","toType":"lib","kind":"import"}
 {"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/components/ExplainButton.tsx","toType":"component","kind":"import"}
@@ -889,6 +915,7 @@
 {"from":"src/components/data-health/DataHealthBanner.tsx","fromType":"component","to":"src/lib/sync-health/alerts.ts","toType":"lib","kind":"import"}
 {"from":"src/components/data-health/DataHealthBanner.tsx","fromType":"component","to":"src/lib/sync-health/alerts.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/components/ExplainButton.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"src/components/filter-chips/StatusChipRow.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/InsightBadge.tsx","fromType":"component","to":"src/components/skin/StatusPill.tsx","toType":"component","kind":"import"}
 {"from":"src/components/LiveIndicator.tsx","fromType":"component","to":"src/components/useEventStream.ts","toType":"component","kind":"import"}
 {"from":"src/components/management/ActivityLogView.tsx","fromType":"component","to":"src/components/useEventStream.ts","toType":"component","kind":"import"}
@@ -898,6 +925,8 @@
 {"from":"src/components/MoneyStat.tsx","fromType":"component","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"src/components/NotificationBell.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/NotificationBell.tsx","fromType":"component","to":"src/components/useEventStream.ts","toType":"component","kind":"import"}
+{"from":"src/components/pickers/PickerPanel.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"src/components/preview/AdPreviewCell.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/shell/AppBar.tsx","fromType":"component","to":"src/components/CommandPalette.tsx","toType":"component","kind":"import"}
 {"from":"src/components/shell/AppBar.tsx","fromType":"component","to":"src/components/CurrencyToggle.tsx","toType":"component","kind":"import"}
 {"from":"src/components/shell/AppBar.tsx","fromType":"component","to":"src/components/LiveIndicator.tsx","toType":"component","kind":"import"}
@@ -941,6 +970,9 @@
 {"from":"src/lib/access.ts","fromType":"lib","to":"src/lib/view-mode.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/access/crawler-gate.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/access/crawler-gate.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/lib/access/extract-domains-gate.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/access/extract-domains-gate.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/lib/access/extract-domains-gate.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/activity/emit.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/activity/emit.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/activity/emit.ts","fromType":"lib","to":"src/lib/event-bus.ts","toType":"lib","kind":"import"}
@@ -954,6 +986,8 @@
 {"from":"src/lib/ai/analyze.ts","fromType":"lib","to":"src/lib/prisma-serialized.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/ai/batch.ts","fromType":"lib","to":"src/lib/ai/core.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/ai/claude.ts","fromType":"lib","to":"src/lib/ai/prompts.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/ai/gemini-vision.ts","fromType":"lib","to":"src/lib/ai/key-resolver.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/ai/gemini-vision.ts","fromType":"lib","to":"src/lib/ai/providers.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/ai/gemini.ts","fromType":"lib","to":"src/lib/ai/claude.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/ai/gemini.ts","fromType":"lib","to":"src/lib/ai/prompts.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/ai/key-resolver.ts","fromType":"lib","to":"src/lib/ai/key-encryptor.ts","toType":"lib","kind":"import"}
@@ -1180,6 +1214,7 @@
 {"from":"src/lib/notifications.ts","fromType":"lib","to":"src/lib/email.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/notifications.ts","fromType":"lib","to":"src/lib/event-bus.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/notifications.ts","fromType":"lib","to":"src/lib/logger.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/notifications/ai-key-request-alert.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/offer-matcher.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/offers/blacklist-check.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/offers/blacklist-check.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
@@ -1193,6 +1228,9 @@
 {"from":"src/lib/offers/list.ts","fromType":"lib","to":"src/lib/ws-scope.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/offers/mask.ts","fromType":"lib","to":"src/lib/offers/constants.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/offers/mask.ts","fromType":"lib","to":"src/lib/permissions/mask.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/offers/scanner-picker.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/offers/scanner-picker.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/lib/offers/scanner-picker.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/pandora/atlas-runtime.ts","fromType":"lib","to":"src/lib/pandora/atlas.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/pandora/atlas-runtime.ts","fromType":"lib","to":"src/lib/pandora/drafts.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/pandora/atlas-runtime.ts","fromType":"lib","to":"src/lib/pandora/types.ts","toType":"lib","kind":"import","typeOnly":true}

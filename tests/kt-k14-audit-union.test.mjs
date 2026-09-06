@@ -63,8 +63,8 @@ import { fileURLToPath } from 'node:url';
   const _ev = _atlas.edges.filter((e) => e.kind === 'event');
   assert.strictEqual(_bd.length, 6, `[M4] atlas boundary=${_bd.length} (kỳ vọng 6 tại HEAD 18bcdaf; nếu dịch → cập nhật K14_MASTER_VERDICTS.md §1)`);
   _ok('atlas boundary = 6');
-  assert.strictEqual(_ev.length, 14, `[M4] atlas event=${_ev.length} (kỳ vọng 14 tại HEAD 18bcdaf; nếu dịch → cập nhật K14_MASTER_VERDICTS.md §2)`);
-  _ok('atlas event = 14');
+  assert.strictEqual(_ev.length, 15, `[M4] atlas event=${_ev.length} (kỳ vọng 15 sau K-ADS-SCANNER-UX-EXTRACT · SSE event edge +1 for /api/ads-scanner/extract-domains ReadableStream)`);
+  _ok('atlas event = 15');
 
   const _tc = { cron: 0, sse: 0, webhook: 0 };
   for (const e of _ev) {

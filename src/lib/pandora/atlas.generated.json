@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-09-05T20:35:07+07:00",
-  "gitSha": "c8dd503",
+  "generatedAt": "2026-09-06T15:35:15+07:00",
+  "gitSha": "c439a7b",
   "counts": {
-    "pages": 68,
-    "apiRoutes": 205,
-    "models": 95,
-    "libs": 205,
+    "pages": 69,
+    "apiRoutes": 212,
+    "models": 96,
+    "libs": 212,
     "navItems": 47,
     "lppFiles": 113,
     "lppBackground": 26,
@@ -13,20 +13,20 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
-    "drift": 278,
-    "edges": 1293,
-    "gates": 279,
+    "drift": 286,
+    "edges": 1331,
+    "gates": 287,
     "unmappedSources": 0,
-    "duplicateSymbols": 110,
-    "duplicateBlocks": 59,
+    "duplicateSymbols": 112,
+    "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3386,
-    "totalLoadGate": 346,
-    "totalLoadTotal": 3732,
+    "totalLoadEdge": 3485,
+    "totalLoadGate": 354,
+    "totalLoadTotal": 3839,
     "playbookBasenameConflict": 0,
-    "found": 542,
-    "scanned": 542,
+    "found": 589,
+    "scanned": 589,
     "unreadable": 0
   },
   "pages": [
@@ -268,7 +268,12 @@
     {
       "href": "/settings",
       "file": "src/app/(dash)/settings/page.tsx",
-      "hash": "5dcf6df8"
+      "hash": "d0659bbb"
+    },
+    {
+      "href": "/settings/ai-keys",
+      "file": "src/app/(dash)/settings/ai-keys/page.tsx",
+      "hash": "3a9287eb"
     },
     {
       "href": "/settings/catalog",
@@ -494,6 +499,31 @@
       ]
     },
     {
+      "path": "/api/ads-scanner/extract-cost-estimate",
+      "file": "src/app/api/ads-scanner/extract-cost-estimate/route.ts",
+      "hash": "857b11a3",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/ads-scanner/extract-domains",
+      "file": "src/app/api/ads-scanner/extract-domains/route.ts",
+      "hash": "fc7b58ad",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/ads-scanner/extract-status",
+      "file": "src/app/api/ads-scanner/extract-status/route.ts",
+      "hash": "97f9ee12",
+      "methods": [
+        "GET",
+        "DELETE"
+      ]
+    },
+    {
       "path": "/api/ads-scanner/scan",
       "file": "src/app/api/ads-scanner/scan/route.ts",
       "hash": "0c45654f",
@@ -505,6 +535,14 @@
       "path": "/api/ads-scanner/sessions",
       "file": "src/app/api/ads-scanner/sessions/route.ts",
       "hash": "44561d27",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/affiliate-offers/domains-for-scanner",
+      "file": "src/app/api/affiliate-offers/domains-for-scanner/route.ts",
+      "hash": "61f459f0",
       "methods": [
         "GET"
       ]
@@ -582,6 +620,32 @@
       "file": "src/app/api/ai/keys/[id]/route.ts",
       "hash": "73d905e4",
       "methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/ai/keys/probe",
+      "file": "src/app/api/ai/keys/probe/route.ts",
+      "hash": "813558a5",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/ai/keys/request",
+      "file": "src/app/api/ai/keys/request/route.ts",
+      "hash": "6d1597c2",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/ai/keys/request/[id]",
+      "file": "src/app/api/ai/keys/request/[id]/route.ts",
+      "hash": "1d2cd506",
+      "methods": [
+        "PATCH",
         "DELETE"
       ]
     },
@@ -1683,7 +1747,7 @@
     {
       "path": "/api/spy-hub/advertisers",
       "file": "src/app/api/spy-hub/advertisers/route.ts",
-      "hash": "c40b31f0",
+      "hash": "69eb0c06",
       "methods": [
         "GET",
         "POST",
@@ -2115,237 +2179,242 @@
     {
       "name": "AccountDevice",
       "fields": 12,
-      "line": 2382
+      "line": 2417
     },
     {
       "name": "AccountStatementPeriod",
       "fields": 25,
-      "line": 654
+      "line": 657
     },
     {
       "name": "ActivityEvent",
       "fields": 13,
-      "line": 2481
+      "line": 2516
     },
     {
       "name": "AdCreative",
-      "fields": 15,
-      "line": 2042
+      "fields": 21,
+      "line": 2066
     },
     {
       "name": "AdGroupEntity",
       "fields": 13,
-      "line": 2245
+      "line": 2280
     },
     {
       "name": "AdInventoryItem",
       "fields": 14,
-      "line": 2285
+      "line": 2320
     },
     {
       "name": "AdsScanSession",
       "fields": 16,
-      "line": 2178
+      "line": 2213
     },
     {
       "name": "AffiliateOffer",
       "fields": 50,
-      "line": 1289
+      "line": 1292
     },
     {
       "name": "AffiliateOfferCriterion",
       "fields": 6,
-      "line": 1385
+      "line": 1388
     },
     {
       "name": "AffiliateProgram",
       "fields": 24,
-      "line": 1973
+      "line": 1997
     },
     {
       "name": "AiInsight",
       "fields": 15,
-      "line": 1132
+      "line": 1135
     },
     {
       "name": "AiKey",
       "fields": 13,
-      "line": 1535
+      "line": 1538
     },
     {
       "name": "AiKeyGrant",
       "fields": 10,
-      "line": 1554
+      "line": 1557
+    },
+    {
+      "name": "AiKeyRequest",
+      "fields": 10,
+      "line": 1579
     },
     {
       "name": "AiKeyUsage",
       "fields": 12,
-      "line": 1572
+      "line": 1596
     },
     {
       "name": "Alert",
       "fields": 18,
-      "line": 713
+      "line": 716
     },
     {
       "name": "AnomalyBaseline",
       "fields": 11,
-      "line": 1060
+      "line": 1063
     },
     {
       "name": "AnomalyDetection",
       "fields": 14,
-      "line": 1092
+      "line": 1095
     },
     {
       "name": "ApiKey",
       "fields": 13,
-      "line": 920
+      "line": 923
     },
     {
       "name": "AssetItem",
       "fields": 12,
-      "line": 2305
+      "line": 2340
     },
     {
       "name": "AttendanceRecord",
       "fields": 11,
-      "line": 837
+      "line": 840
     },
     {
       "name": "AudienceItem",
       "fields": 13,
-      "line": 2323
+      "line": 2358
     },
     {
       "name": "AuditLog",
       "fields": 9,
-      "line": 1154
+      "line": 1157
     },
     {
       "name": "Badge",
       "fields": 10,
-      "line": 880
+      "line": 883
     },
     {
       "name": "BillingSnapshot",
       "fields": 20,
-      "line": 604
+      "line": 607
     },
     {
       "name": "Campaign",
       "fields": 29,
-      "line": 541
+      "line": 544
     },
     {
       "name": "CampaignBatchJob",
       "fields": 13,
-      "line": 2215
+      "line": 2250
     },
     {
       "name": "CampaignDailyMetric",
       "fields": 13,
-      "line": 585
+      "line": 588
     },
     {
       "name": "CampaignOfferMap",
       "fields": 9,
-      "line": 1469
+      "line": 1472
     },
     {
       "name": "CampaignTopup",
       "fields": 23,
-      "line": 1795
+      "line": 1819
     },
     {
       "name": "CardAssignment",
       "fields": 8,
-      "line": 1896
+      "line": 1920
     },
     {
       "name": "CommissionEntry",
       "fields": 26,
-      "line": 1407
+      "line": 1410
     },
     {
       "name": "CrawlerToken",
       "fields": 8,
-      "line": 2130
+      "line": 2165
     },
     {
       "name": "CrawlJob",
       "fields": 14,
-      "line": 2006
+      "line": 2030
     },
     {
       "name": "CrawlSchedule",
       "fields": 10,
-      "line": 2082
+      "line": 2117
     },
     {
       "name": "CrawlSnapshot",
       "fields": 7,
-      "line": 2027
+      "line": 2051
     },
     {
       "name": "Currency",
       "fields": 11,
-      "line": 1859
+      "line": 1883
     },
     {
       "name": "CustodyBalanceSnapshot",
       "fields": 12,
-      "line": 1672
+      "line": 1696
     },
     {
       "name": "DailyRollup",
       "fields": 16,
-      "line": 1483
+      "line": 1486
     },
     {
       "name": "DailyRollupByOffer",
       "fields": 13,
-      "line": 1505
+      "line": 1508
     },
     {
       "name": "Department",
       "fields": 12,
-      "line": 247
+      "line": 250
     },
     {
       "name": "DeviceCommand",
       "fields": 11,
-      "line": 1043
+      "line": 1046
     },
     {
       "name": "DunsRecord",
       "fields": 8,
-      "line": 2114
+      "line": 2149
     },
     {
       "name": "EmailOtp",
       "fields": 8,
-      "line": 179
+      "line": 182
     },
     {
       "name": "Employee",
       "fields": 32,
-      "line": 270
+      "line": 273
     },
     {
       "name": "EmployeeBadge",
       "fields": 8,
-      "line": 893
+      "line": 896
     },
     {
       "name": "Expense",
       "fields": 19,
-      "line": 1752
+      "line": 1776
     },
     {
       "name": "ExtensionDevice",
       "fields": 10,
-      "line": 739
+      "line": 742
     },
     {
       "name": "FeatureGrant",
@@ -2360,77 +2429,77 @@
     {
       "name": "FundContribution",
       "fields": 12,
-      "line": 1603
+      "line": 1627
     },
     {
       "name": "GmailAccountAccess",
       "fields": 12,
-      "line": 1270
+      "line": 1273
     },
     {
       "name": "Goal",
       "fields": 10,
-      "line": 821
+      "line": 824
     },
     {
       "name": "GoogleAdsAccount",
       "fields": 118,
-      "line": 347
+      "line": 350
     },
     {
       "name": "GpmProfile",
       "fields": 15,
-      "line": 1207
+      "line": 1210
     },
     {
       "name": "GpmProfileAccountLink",
       "fields": 11,
-      "line": 1228
+      "line": 1231
     },
     {
       "name": "GpmProfileGmailLink",
       "fields": 10,
-      "line": 1254
+      "line": 1257
     },
     {
       "name": "Invite",
       "fields": 14,
-      "line": 194
+      "line": 197
     },
     {
       "name": "KeywordEntity",
       "fields": 14,
-      "line": 2264
+      "line": 2299
     },
     {
       "name": "LocationTarget",
       "fields": 13,
-      "line": 2342
+      "line": 2377
     },
     {
       "name": "LoginAttempt",
       "fields": 7,
-      "line": 1030
+      "line": 1033
     },
     {
       "name": "LoginEmail",
       "fields": 16,
-      "line": 328
+      "line": 331
     },
     {
       "name": "LppToken",
       "fields": 13,
-      "line": 228
+      "line": 231
     },
     {
       "name": "MailResource",
       "fields": 17,
-      "line": 1914
+      "line": 1938
     },
     {
       "name": "MailResourceAssignment",
       "fields": 11,
-      "line": 1945
+      "line": 1969
     },
     {
       "name": "Membership",
@@ -2440,27 +2509,27 @@
     {
       "name": "Notification",
       "fields": 13,
-      "line": 1113
+      "line": 1116
     },
     {
       "name": "PandoraDraft",
       "fields": 7,
-      "line": 2427
+      "line": 2462
     },
     {
       "name": "PandoraSealed",
       "fields": 8,
-      "line": 2439
+      "line": 2474
     },
     {
       "name": "PaymentMethodEntity",
       "fields": 16,
-      "line": 2400
+      "line": 2435
     },
     {
       "name": "Payroll",
       "fields": 19,
-      "line": 854
+      "line": 857
     },
     {
       "name": "Permission",
@@ -2470,112 +2539,112 @@
     {
       "name": "PolicyIssue",
       "fields": 15,
-      "line": 2361
+      "line": 2396
     },
     {
       "name": "PrepaidCard",
       "fields": 16,
-      "line": 1874
+      "line": 1898
     },
     {
       "name": "ProfitSplit",
       "fields": 9,
-      "line": 1630
+      "line": 1654
     },
     {
       "name": "ProxyPool",
       "fields": 10,
-      "line": 2066
+      "line": 2101
     },
     {
       "name": "ReportRun",
       "fields": 12,
-      "line": 1013
+      "line": 1016
     },
     {
       "name": "ScheduledReport",
       "fields": 17,
-      "line": 987
+      "line": 990
     },
     {
       "name": "SearchHistory",
       "fields": 6,
-      "line": 1081
+      "line": 1084
     },
     {
       "name": "SpyAdvertiser",
       "fields": 9,
-      "line": 2161
+      "line": 2196
     },
     {
       "name": "SpyDomain",
       "fields": 8,
-      "line": 2145
+      "line": 2180
     },
     {
       "name": "SyncLog",
       "fields": 10,
-      "line": 1190
+      "line": 1193
     },
     {
       "name": "SystemAuditLog",
       "fields": 9,
-      "line": 1174
+      "line": 1177
     },
     {
       "name": "Task",
       "fields": 15,
-      "line": 798
+      "line": 801
     },
     {
       "name": "Taxonomy",
       "fields": 11,
-      "line": 1835
+      "line": 1859
     },
     {
       "name": "TelegramConfig",
       "fields": 13,
-      "line": 758
+      "line": 761
     },
     {
       "name": "TelegramMessageLog",
       "fields": 6,
-      "line": 789
+      "line": 792
     },
     {
       "name": "TrafficBatch",
       "fields": 6,
-      "line": 2203
+      "line": 2238
     },
     {
       "name": "TrafficSnapshot",
       "fields": 11,
-      "line": 2096
+      "line": 2131
     },
     {
       "name": "TreasuryAccount",
       "fields": 12,
-      "line": 1698
+      "line": 1722
     },
     {
       "name": "TreasuryTransfer",
       "fields": 17,
-      "line": 1728
+      "line": 1752
     },
     {
       "name": "User",
-      "fields": 30,
+      "fields": 32,
       "line": 136
     },
     {
       "name": "Webhook",
       "fields": 17,
-      "line": 942
+      "line": 945
     },
     {
       "name": "WebhookDelivery",
       "fields": 11,
-      "line": 971
+      "line": 974
     },
     {
       "name": "Workspace",
@@ -2585,7 +2654,7 @@
     {
       "name": "XpLog",
       "fields": 8,
-      "line": 907
+      "line": 910
     }
   ],
   "navItems": [
@@ -2936,6 +3005,11 @@
       "hash": "6425c5ce"
     },
     {
+      "path": "src/lib/access/extract-domains-gate.ts",
+      "loc": 83,
+      "hash": "8199e191"
+    },
+    {
       "path": "src/lib/activity/emit.ts",
       "loc": 165,
       "hash": "d78532d6"
@@ -2944,6 +3018,16 @@
       "path": "src/lib/activity/purge.ts",
       "loc": 36,
       "hash": "4995a29e"
+    },
+    {
+      "path": "src/lib/ads-scanner/eligibility.ts",
+      "loc": 34,
+      "hash": "2aed7310"
+    },
+    {
+      "path": "src/lib/ads-scanner/extract-job-store.ts",
+      "loc": 75,
+      "hash": "aea8cd78"
     },
     {
       "path": "src/lib/affiliate-kpi.ts",
@@ -2969,6 +3053,16 @@
       "path": "src/lib/ai/core.ts",
       "loc": 73,
       "hash": "587f1191"
+    },
+    {
+      "path": "src/lib/ai/extract-errors.vi.ts",
+      "loc": 41,
+      "hash": "1365376a"
+    },
+    {
+      "path": "src/lib/ai/gemini-vision.ts",
+      "loc": 277,
+      "hash": "8d0304e4"
     },
     {
       "path": "src/lib/ai/gemini.ts",
@@ -3636,6 +3730,11 @@
       "hash": "c0ab2d41"
     },
     {
+      "path": "src/lib/notifications/ai-key-request-alert.ts",
+      "loc": 62,
+      "hash": "a9d3c29e"
+    },
+    {
       "path": "src/lib/offer-matcher.ts",
       "loc": 169,
       "hash": "4f554c69"
@@ -3669,6 +3768,11 @@
       "path": "src/lib/offers/mask.ts",
       "loc": 18,
       "hash": "25f5a329"
+    },
+    {
+      "path": "src/lib/offers/scanner-picker.ts",
+      "loc": 100,
+      "hash": "4dacaf07"
     },
     {
       "path": "src/lib/otp.ts",
@@ -5082,6 +5186,12 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/settings/ai-keys",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/settings/catalog",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
@@ -5274,6 +5384,24 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/api/ads-scanner/extract-cost-estimate",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/ads-scanner/extract-domains",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/ads-scanner/extract-status",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/api/ads-scanner/scan",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
@@ -5281,6 +5409,12 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/ads-scanner/sessions",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/affiliate-offers/domains-for-scanner",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -5335,6 +5469,24 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/ai/keys/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/ai/keys/probe",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/ai/keys/request",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/ai/keys/request/[id]",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -7470,6 +7622,20 @@
       "kind": "db"
     },
     {
+      "from": "src/lib/access/extract-domains-gate.ts",
+      "fromType": "lib",
+      "to": "Employee",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "src/lib/access/extract-domains-gate.ts",
+      "fromType": "lib",
+      "to": "Membership",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
       "from": "src/lib/activity/emit.ts",
       "fromType": "lib",
       "to": "ActivityEvent",
@@ -7988,6 +8154,13 @@
       "kind": "db"
     },
     {
+      "from": "src/lib/notifications/ai-key-request-alert.ts",
+      "fromType": "lib",
+      "to": "Alert",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
       "from": "src/lib/offer-matcher.ts",
       "fromType": "lib",
       "to": "AffiliateOffer",
@@ -8068,6 +8241,27 @@
       "from": "src/lib/offers/list.ts",
       "fromType": "lib",
       "to": "User",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "src/lib/offers/scanner-picker.ts",
+      "fromType": "lib",
+      "to": "AffiliateOffer",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "src/lib/offers/scanner-picker.ts",
+      "fromType": "lib",
+      "to": "Employee",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "src/lib/offers/scanner-picker.ts",
+      "fromType": "lib",
+      "to": "Membership",
       "toType": "model",
       "kind": "db"
     },
@@ -8674,6 +8868,14 @@
       "kind": "db"
     },
     {
+      "from": "/api/ads-scanner/extract-domains",
+      "fromType": "api",
+      "to": "/api/ads-scanner/extract-domains",
+      "toType": "api",
+      "kind": "event",
+      "trigger": "sse"
+    },
+    {
       "from": "/api/cron/alerts",
       "fromType": "api",
       "to": "/api/cron/alerts",
@@ -8802,6 +9004,27 @@
     {
       "from": "/ads-scanner",
       "fromType": "page",
+      "to": "/api/ads-scanner/extract-cost-estimate",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
+      "to": "/api/ads-scanner/extract-domains",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
+      "to": "/api/ads-scanner/extract-status",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
       "to": "/api/ads-scanner/scan",
       "toType": "api",
       "kind": "http"
@@ -8810,6 +9033,13 @@
       "from": "/ads-scanner",
       "fromType": "page",
       "to": "/api/ads-scanner/sessions",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
+      "to": "/api/ai/keys/request",
       "toType": "api",
       "kind": "http"
     },
@@ -9111,6 +9341,13 @@
       "from": "/security",
       "fromType": "page",
       "to": "/api/2fa/setup",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
+      "from": "/settings/ai-keys",
+      "fromType": "page",
+      "to": "/api/ai/keys/request",
       "toType": "api",
       "kind": "http"
     },
@@ -9698,6 +9935,57 @@
     {
       "from": "/ads-scanner",
       "fromType": "page",
+      "to": "/ads-scanner",
+      "toType": "page",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
+      "to": "src/components/accordion/AccordionListView.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
+      "to": "src/components/batch/BatchStatusBanner.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
+      "to": "src/components/filter-chips/StatusChipRow.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
+      "to": "src/components/filter-chips/StatusChipRow.tsx",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
+      "to": "src/components/pickers/PickerPanel.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
+      "to": "src/components/preview/AdPreviewCell.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
       "to": "src/components/shell/icons.tsx",
       "toType": "component",
       "kind": "import"
@@ -9705,8 +9993,23 @@
     {
       "from": "/ads-scanner",
       "fromType": "page",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
       "to": "src/components/tasks/DomainPlanChip.tsx",
       "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
+      "to": "src/lib/ai/extract-errors.vi.ts",
+      "toType": "lib",
       "kind": "import"
     },
     {
@@ -11803,6 +12106,27 @@
       "kind": "import"
     },
     {
+      "from": "/settings/ai-keys",
+      "fromType": "page",
+      "to": "/settings/ai-keys",
+      "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "/settings/ai-keys",
+      "fromType": "page",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/settings/ai-keys",
+      "fromType": "page",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
       "from": "/settings/catalog",
       "fromType": "page",
       "to": "/settings/catalog",
@@ -12566,6 +12890,13 @@
       "kind": "import"
     },
     {
+      "from": "src/components/accordion/AccordionListView.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
       "from": "src/components/AutoStats.tsx",
       "fromType": "component",
       "to": "src/components/shell/icons.tsx",
@@ -12584,6 +12915,13 @@
       "fromType": "component",
       "to": "src/lib/format.ts",
       "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/batch/BatchStatusBanner.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
       "kind": "import"
     },
     {
@@ -12730,6 +13068,13 @@
       "kind": "import"
     },
     {
+      "from": "src/components/filter-chips/StatusChipRow.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
       "from": "src/components/InsightBadge.tsx",
       "fromType": "component",
       "to": "src/components/skin/StatusPill.tsx",
@@ -12789,6 +13134,20 @@
       "from": "src/components/NotificationBell.tsx",
       "fromType": "component",
       "to": "src/components/useEventStream.ts",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/pickers/PickerPanel.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/preview/AdPreviewCell.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
       "toType": "component",
       "kind": "import"
     },
@@ -13100,6 +13459,28 @@
       "typeOnly": true
     },
     {
+      "from": "src/lib/access/extract-domains-gate.ts",
+      "fromType": "lib",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/access/extract-domains-gate.ts",
+      "fromType": "lib",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/lib/access/extract-domains-gate.ts",
+      "fromType": "lib",
+      "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
       "from": "src/lib/activity/emit.ts",
       "fromType": "lib",
       "to": "src/lib/auth.ts",
@@ -13192,6 +13573,21 @@
       "to": "src/lib/ai/prompts.ts",
       "toType": "lib",
       "kind": "import"
+    },
+    {
+      "from": "src/lib/ai/gemini-vision.ts",
+      "fromType": "lib",
+      "to": "src/lib/ai/key-resolver.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/ai/gemini-vision.ts",
+      "fromType": "lib",
+      "to": "src/lib/ai/providers.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
     },
     {
       "from": "src/lib/ai/gemini.ts",
@@ -14823,6 +15219,13 @@
       "kind": "import"
     },
     {
+      "from": "src/lib/notifications/ai-key-request-alert.ts",
+      "fromType": "lib",
+      "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
       "from": "src/lib/offer-matcher.ts",
       "fromType": "lib",
       "to": "src/lib/db.ts",
@@ -14911,6 +15314,28 @@
       "from": "src/lib/offers/mask.ts",
       "fromType": "lib",
       "to": "src/lib/permissions/mask.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/offers/scanner-picker.ts",
+      "fromType": "lib",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/offers/scanner-picker.ts",
+      "fromType": "lib",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/lib/offers/scanner-picker.ts",
+      "fromType": "lib",
+      "to": "src/lib/db.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -15845,6 +16270,73 @@
       ]
     },
     {
+      "node": "/api/ads-scanner/extract-cost-estimate",
+      "nodeType": "api",
+      "file": "src/app/api/ads-scanner/extract-cost-estimate/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn",
+        "ent"
+      ],
+      "evidence": [
+        "helper:checkFeatureApi@23",
+        "helper:requireSession@25"
+      ],
+      "inlineSignals": [
+        {
+          "signal": "getEffectiveRole",
+          "line": 26
+        }
+      ]
+    },
+    {
+      "node": "/api/ads-scanner/extract-domains",
+      "nodeType": "api",
+      "file": "src/app/api/ads-scanner/extract-domains/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn",
+        "ent"
+      ],
+      "evidence": [
+        "helper:checkFeatureApi@58",
+        "helper:requireSession@60"
+      ],
+      "inlineSignals": [
+        {
+          "signal": "getEffectiveRole",
+          "line": 61
+        }
+      ]
+    },
+    {
+      "node": "/api/ads-scanner/extract-status",
+      "nodeType": "api",
+      "file": "src/app/api/ads-scanner/extract-status/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn",
+        "ent"
+      ],
+      "evidence": [
+        "helper:checkFeatureApi@15",
+        "helper:requireSession@17"
+      ],
+      "inlineSignals": [
+        {
+          "signal": "getEffectiveRole",
+          "line": 18
+        },
+        {
+          "signal": "getEffectiveRole",
+          "line": 47
+        }
+      ]
+    },
+    {
       "node": "/api/ads-scanner/scan",
       "nodeType": "api",
       "file": "src/app/api/ads-scanner/scan/route.ts",
@@ -15885,6 +16377,27 @@
         {
           "signal": "getSession",
           "line": 15
+        }
+      ]
+    },
+    {
+      "node": "/api/affiliate-offers/domains-for-scanner",
+      "nodeType": "api",
+      "file": "src/app/api/affiliate-offers/domains-for-scanner/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn",
+        "ent"
+      ],
+      "evidence": [
+        "helper:checkFeatureApi@14",
+        "helper:requireSession@17"
+      ],
+      "inlineSignals": [
+        {
+          "signal": "getEffectiveRole",
+          "line": 18
         }
       ]
     },
@@ -16031,6 +16544,67 @@
         "helper:requireSession@9"
       ],
       "inlineSignals": []
+    },
+    {
+      "node": "/api/ai/keys/probe",
+      "nodeType": "api",
+      "file": "src/app/api/ai/keys/probe/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@15"
+      ],
+      "inlineSignals": [
+        {
+          "signal": "getEffectiveRole",
+          "line": 24
+        }
+      ]
+    },
+    {
+      "node": "/api/ai/keys/request/[id]",
+      "nodeType": "api",
+      "file": "src/app/api/ai/keys/request/[id]/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@16"
+      ],
+      "inlineSignals": [
+        {
+          "signal": "getEffectiveRole",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "node": "/api/ai/keys/request",
+      "nodeType": "api",
+      "file": "src/app/api/ai/keys/request/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@16"
+      ],
+      "inlineSignals": [
+        {
+          "signal": "getEffectiveRole",
+          "line": 17
+        },
+        {
+          "signal": "getEffectiveRole",
+          "line": 46
+        }
+      ]
     },
     {
       "node": "/api/ai/keys",
@@ -18241,21 +18815,25 @@
         "role"
       ],
       "evidence": [
-        "helper:checkFeatureApi@13",
-        "helper:checkCrawlApiRole@16"
+        "helper:checkFeatureApi@16",
+        "helper:checkCrawlApiRole@19"
       ],
       "inlineSignals": [
         {
           "signal": "getSession",
-          "line": 15
+          "line": 18
+        },
+        {
+          "signal": "getEffectiveRole",
+          "line": 37
         },
         {
           "signal": "getSession",
-          "line": 44
+          "line": 60
         },
         {
           "signal": "getSession",
-          "line": 79
+          "line": 95
         }
       ]
     },
@@ -19977,6 +20555,20 @@
       "inlineSignals": []
     },
     {
+      "node": "/settings/ai-keys",
+      "nodeType": "page",
+      "file": "src/app/(dash)/settings/ai-keys/page.tsx",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@11"
+      ],
+      "inlineSignals": []
+    },
+    {
       "node": "/settings/catalog",
       "nodeType": "page",
       "file": "src/app/(dash)/settings/catalog/page.tsx",
@@ -20122,12 +20714,12 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@73"
+        "helper:requireSession@74"
       ],
       "inlineSignals": [
         {
           "signal": "getEffectiveRole",
-          "line": 74
+          "line": 75
         }
       ]
     },
@@ -20503,6 +21095,156 @@
       "file": "src/app/(dash)/accounts/page.tsx",
       "rule": "R1_APP_PAGE_FILE",
       "node": "/accounts",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/AdsFlatView.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/AdvancedDrawer.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/AdvertiserChipRow.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/AdvertisersAccordionView.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/DataManagementDrawer.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/DateRangeRow.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/DomainsAggView.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/EmptyState.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/ExtractAllModal.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/ExtractStatusBanner.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/FilterToolbar.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/GrantRequestButton.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/helpers.ts",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/index.ts",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/OfferPicker.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/PaginationRow.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/primitives.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/ScanConsolePanel.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/ScanForm.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/SessionsView.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/SpyHubPicker.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/StatusModeDetail.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/styles.ts",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/types.ts",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/ads-scanner/_components/ViewTabRow.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
       "nodeType": "page"
     },
     {
@@ -21208,6 +21950,18 @@
       "nodeType": "page"
     },
     {
+      "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/settings/ai-keys",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/settings/ai-keys/page.tsx",
+      "rule": "R1_APP_PAGE_FILE",
+      "node": "/settings/ai-keys",
+      "nodeType": "page"
+    },
+    {
       "file": "src/app/(dash)/settings/catalog/AccountTypesPanel.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/settings/catalog",
@@ -21604,6 +22358,12 @@
       "nodeType": "page"
     },
     {
+      "file": "src/components/accordion/AccordionListView.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/accordion/AccordionListView.tsx",
+      "nodeType": "component"
+    },
+    {
       "file": "src/components/AffiliateTrend.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/AffiliateTrend.tsx",
@@ -21625,6 +22385,12 @@
       "file": "src/components/Badge.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/Badge.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/batch/BatchStatusBanner.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/batch/BatchStatusBanner.tsx",
       "nodeType": "component"
     },
     {
@@ -21682,6 +22448,12 @@
       "nodeType": "component"
     },
     {
+      "file": "src/components/filter-chips/StatusChipRow.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/filter-chips/StatusChipRow.tsx",
+      "nodeType": "component"
+    },
+    {
       "file": "src/components/InsightBadge.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/InsightBadge.tsx",
@@ -21715,6 +22487,18 @@
       "file": "src/components/NotificationBell.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/NotificationBell.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/pickers/PickerPanel.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/pickers/PickerPanel.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/preview/AdPreviewCell.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/preview/AdPreviewCell.tsx",
       "nodeType": "component"
     },
     {
@@ -21874,6 +22658,12 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/access/extract-domains-gate.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/access/extract-domains-gate.ts",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/activity/emit.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/activity/emit.ts",
@@ -21895,6 +22685,54 @@
       "file": "src/lib/activity/purge.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/activity/purge.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/ads-scanner/domain-source.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/ads-scanner/domain-source.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/ads-scanner/domain-source.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/ads-scanner/domain-source.mjs",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/ads-scanner/eligibility.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/ads-scanner/eligibility.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/ads-scanner/extract-job-store.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/ads-scanner/extract-job-store.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/ads-scanner/extract-request-status.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/ads-scanner/extract-request-status.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/ads-scanner/extract-request-status.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/ads-scanner/extract-request-status.mjs",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/ads-scanner/extract-status.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/ads-scanner/extract-status.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/ads-scanner/extract-status.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/ads-scanner/extract-status.mjs",
       "nodeType": "lib"
     },
     {
@@ -21925,6 +22763,30 @@
       "file": "src/lib/ai/core.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/ai/core.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/ai/extract-errors.vi.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/ai/extract-errors.vi.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/ai/gemini-vision-pricing.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/ai/gemini-vision-pricing.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/ai/gemini-vision-pricing.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/ai/gemini-vision-pricing.mjs",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/ai/gemini-vision.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/ai/gemini-vision.ts",
       "nodeType": "lib"
     },
     {
@@ -22894,6 +23756,12 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/notifications/ai-key-request-alert.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/notifications/ai-key-request-alert.ts",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/offer-matcher.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/offer-matcher.ts",
@@ -22957,6 +23825,12 @@
       "file": "src/lib/offers/project-code-rules.mjs",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/offers/project-code-rules.mjs",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/offers/scanner-picker.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/offers/scanner-picker.ts",
       "nodeType": "lib"
     },
     {
@@ -23942,8 +24816,8 @@
         "count": 2,
         "locations": [
           {
-            "file": "src/app/(dash)/ads-scanner/AdsScannerClient.tsx",
-            "line": 723
+            "file": "src/app/(dash)/ads-scanner/_components/helpers.ts",
+            "line": 21
           },
           {
             "file": "src/app/(dash)/traffic-analysis/TrafficAnalysisClient.tsx",
@@ -23965,6 +24839,23 @@
           {
             "file": "scripts/backfill-commission-earned-month.mjs",
             "line": 28
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
+        "dedupeId": "symbol:EmptyState",
+        "name": "EmptyState",
+        "count": 2,
+        "locations": [
+          {
+            "file": "src/app/(dash)/ads-scanner/_components/EmptyState.tsx",
+            "line": 42
+          },
+          {
+            "file": "src/components/skin/EmptyState.tsx",
+            "line": 16
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -24049,6 +24940,27 @@
           {
             "file": "src/lib/telegram.ts",
             "line": 252
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
+        "dedupeId": "symbol:estimateCost",
+        "name": "estimateCost",
+        "count": 3,
+        "locations": [
+          {
+            "file": "src/lib/ai/gemini-vision-pricing.d.mts",
+            "line": 5
+          },
+          {
+            "file": "src/lib/ai/gemini-vision-pricing.mjs",
+            "line": 17
+          },
+          {
+            "file": "src/lib/ai/pricing.ts",
+            "line": 33
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -24145,8 +25057,8 @@
         "count": 4,
         "locations": [
           {
-            "file": "src/app/(dash)/ads-scanner/AdsScannerClient.tsx",
-            "line": 733
+            "file": "src/app/(dash)/ads-scanner/_components/primitives.tsx",
+            "line": 9
           },
           {
             "file": "src/app/(dash)/affiliate-offers/[id]/_components/ProfileForm.tsx",
@@ -24557,7 +25469,7 @@
         "count": 3,
         "locations": [
           {
-            "file": "src/app/(dash)/ads-scanner/AdsScannerClient.tsx",
+            "file": "src/app/(dash)/ads-scanner/_components/types.ts",
             "line": 37
           },
           {
@@ -25023,11 +25935,15 @@
         "kind": "symbol",
         "dedupeId": "symbol:Page",
         "name": "Page",
-        "count": 4,
+        "count": 5,
         "locations": [
           {
             "file": "src/app/(dash)/campaigns/bulk-generator/page.tsx",
             "line": 6
+          },
+          {
+            "file": "src/app/(dash)/settings/ai-keys/page.tsx",
+            "line": 10
           },
           {
             "file": "src/app/(dash)/settings/catalog/page.tsx",
@@ -25051,8 +25967,8 @@
         "count": 4,
         "locations": [
           {
-            "file": "src/app/(dash)/ads-scanner/AdsScannerClient.tsx",
-            "line": 38
+            "file": "src/app/(dash)/ads-scanner/_components/types.ts",
+            "line": 41
           },
           {
             "file": "src/app/(dash)/affiliate-programs/AffiliateProgramsClient.tsx",
@@ -25471,11 +26387,19 @@
         "kind": "symbol",
         "dedupeId": "symbol:sleep",
         "name": "sleep",
-        "count": 6,
+        "count": 8,
         "locations": [
+          {
+            "file": "src/app/api/ads-scanner/extract-domains/route.ts",
+            "line": 278
+          },
           {
             "file": "src/lib/ai/core.ts",
             "line": 42
+          },
+          {
+            "file": "src/lib/ai/gemini-vision.ts",
+            "line": 263
           },
           {
             "file": "src/lib/bulk-campaign/site-parser.ts",
@@ -25633,8 +26557,8 @@
         "count": 3,
         "locations": [
           {
-            "file": "src/app/(dash)/ads-scanner/AdsScannerClient.tsx",
-            "line": 736
+            "file": "src/app/(dash)/ads-scanner/_components/primitives.tsx",
+            "line": 18
           },
           {
             "file": "src/app/(dash)/affiliate-programs/AffiliateProgramsClient.tsx",
@@ -26188,27 +27112,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:37b4173443e859f5",
-        "hash": "37b4173443e859f5",
-        "size": 20,
-        "count": 2,
-        "preview": "import { NextRequest, NextResponse } from 'next/server';",
-        "locations": [
-          {
-            "file": "src/app/api/spy-hub/advertisers/route.ts",
-            "startLine": 3,
-            "endLine": 24
-          },
-          {
-            "file": "src/app/api/spy-hub/domains/route.ts",
-            "startLine": 3,
-            "endLine": 24
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:45080518f42a98ae",
         "hash": "45080518f42a98ae",
         "size": 20,
@@ -26272,27 +27175,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:55e2f0601cf858e3",
-        "hash": "55e2f0601cf858e3",
-        "size": 20,
-        "count": 2,
-        "preview": "import { getSession } from '@/lib/auth';",
-        "locations": [
-          {
-            "file": "src/app/api/spy-hub/advertisers/route.ts",
-            "startLine": 4,
-            "endLine": 25
-          },
-          {
-            "file": "src/app/api/spy-hub/domains/route.ts",
-            "startLine": 4,
-            "endLine": 25
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:5bb3451125906ce6",
         "hash": "5bb3451125906ce6",
         "size": 20,
@@ -26301,8 +27183,8 @@
         "locations": [
           {
             "file": "src/app/api/spy-hub/advertisers/route.ts",
-            "startLine": 5,
-            "endLine": 27
+            "startLine": 8,
+            "endLine": 30
           },
           {
             "file": "src/app/api/spy-hub/domains/route.ts",
@@ -27207,9 +28089,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3386,
-    "gate": 346,
-    "total": 3732
+    "edge": 3485,
+    "gate": 354,
+    "total": 3839
   },
   "playbookBasenameConflict": []
 }

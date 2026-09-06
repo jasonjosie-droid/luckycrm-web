@@ -1,0 +1,171 @@
+// K-ADS-SCANNER-UX-EXTRACT · CP-7 · D361 · /settings/ai-keys client shell.
+//
+// Two sections:
+//   (1) Own PENDING requests (STAFF-initiated) with Cancel button.
+//   (2) Workspace inbox (LEADER/FOUNDER only) — PENDING requests with Approve/Reject.
+//
+// Approve flow: PATCH /api/ai/keys/request/[id] { action: 'approve' } → creates
+// AiKeyGrant from responder's delegatable personal key + resolves Alert.
+
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { Icon } from '@/components/shell/icons';
+
+type RequestRow = {
+  id: number;
+  requesterId: number;
+  requesterName: string;
+  requesterEmail: string;
+  provider: string;
+  status: string;
+  createdAt: string;
+};
+
+type InboxState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'ready'; rows: RequestRow[] }
+  | { status: 'forbidden' }
+  | { status: 'error'; message: string };
+
+export function AiKeysClient() {
+  const [inbox, setInbox] = useState<InboxState>({ status: 'idle' });
+  const [busy, setBusy] = useState<Record<number, boolean>>({});
+
+  const reload = useCallback(async () => {
+    setInbox({ status: 'loading' });
+    try {
+      const res = await fetch('/api/ai/keys/request', { cache: 'no-store' });
+      if (res.status === 403) {
+        setInbox({ status: 'forbidden' });
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json() as { ok?: boolean; requests?: RequestRow[]; error?: string };
+      if (!data.ok) throw new Error(data.error ?? 'server rejected');
+      setInbox({ status: 'ready', rows: data.requests ?? [] });
+    } catch (err) {
+      setInbox({ status: 'error', message: err instanceof Error ? err.message : String(err) });
+    }
+  }, []);
+
+  useEffect(() => { void reload(); }, [reload]);
+
+  async function decide(id: number, action: 'approve' | 'reject') {
+    setBusy((b) => ({ ...b, [id]: true }));
+    try {
+      const res = await fetch(`/api/ai/keys/request/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      });
+      const data = await res.json().catch(() => ({} as { ok?: boolean; error?: string; hint?: string }));
+      if (!res.ok || !data.ok) {
+        alert(`Không ${action === 'approve' ? 'duyệt' : 'từ chối'} được: ${data.error ?? res.status}${data.hint ? '\n' + data.hint : ''}`);
+        return;
+      }
+      void reload();
+    } finally {
+      setBusy((b) => ({ ...b, [id]: false }));
+    }
+  }
+
+  return (
+    <div style={{ padding: 'var(--sp-6)', maxWidth: 960, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--sp-3)' }}>
+        <h1 style={{ margin: 0, fontSize: 20, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+          <Icon name="settings" size={20} /> AI Keys
+        </h1>
+        <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>
+          Quản lý personal AI keys + duyệt yêu cầu grant.
+        </span>
+      </div>
+
+      <section style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', padding: 'var(--sp-5)', border: '1px solid var(--border-decorative)', borderRadius: 8, background: 'var(--surface-panel)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <strong style={{ fontSize: 14 }}>Yêu cầu chờ duyệt (workspace)</strong>
+          <button type="button" onClick={reload} style={{ padding: 'var(--sp-1) var(--sp-3)', fontSize: 11, background: 'transparent', border: '1px solid var(--border-decorative)', borderRadius: 4, cursor: 'pointer' }}>
+            <Icon name="refresh" size={12} /> Tải lại
+          </button>
+        </div>
+        {inbox.status === 'loading' && <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Đang tải…</div>}
+        {inbox.status === 'forbidden' && (
+          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+            Chỉ Leader/Founder mới thấy danh sách này. Nếu bạn là STAFF và cần key AI,
+            mở modal Extract All ở Ads Scanner → Step 0 sẽ có nút "Yêu cầu Leader/Founder cấp key".
+          </div>
+        )}
+        {inbox.status === 'error' && (
+          <div role="alert" style={{ fontSize: 12, color: 'var(--status-bad-fg)' }}>Lỗi: {inbox.message}</div>
+        )}
+        {inbox.status === 'ready' && inbox.rows.length === 0 && (
+          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Không có yêu cầu chờ duyệt.</div>
+        )}
+        {inbox.status === 'ready' && inbox.rows.length > 0 && (
+          <table className="lp-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+            <thead>
+              <tr style={{ background: 'var(--surface-page)' }}>
+                <th style={{ padding: 'var(--sp-2) var(--sp-2b)', textAlign: 'left', fontWeight: 600 }}>NGƯỜI YÊU CẦU</th>
+                <th style={{ padding: 'var(--sp-2) var(--sp-2b)', textAlign: 'left', fontWeight: 600 }}>PROVIDER</th>
+                <th style={{ padding: 'var(--sp-2) var(--sp-2b)', textAlign: 'left', fontWeight: 600 }}>THỜI GIAN</th>
+                <th style={{ padding: 'var(--sp-2) var(--sp-2b)', textAlign: 'right', fontWeight: 600 }}>THAO TÁC</th>
+              </tr>
+            </thead>
+            <tbody>
+              {inbox.rows.map((r) => (
+                <tr key={r.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
+                  <td style={{ padding: 'var(--sp-2b)' }}>
+                    <div style={{ fontWeight: 500 }}>{r.requesterName}</div>
+                    <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{r.requesterEmail}</div>
+                  </td>
+                  <td style={{ padding: 'var(--sp-2b)', fontFamily: 'monospace' }}>{r.provider}</td>
+                  <td style={{ padding: 'var(--sp-2b)', fontSize: 11 }}>{new Date(r.createdAt).toLocaleString('vi-VN')}</td>
+                  <td style={{ padding: 'var(--sp-2b)', textAlign: 'right', display: 'flex', gap: 'var(--sp-2)', justifyContent: 'flex-end' }}>
+                    <button
+                      type="button"
+                      disabled={busy[r.id]}
+                      onClick={() => decide(r.id, 'approve')}
+                      style={{
+                        padding: 'var(--sp-1) var(--sp-3)',
+                        fontSize: 11,
+                        background: 'var(--status-good-bg)',
+                        color: 'var(--status-good-fg)',
+                        border: '1px solid var(--status-good-border)',
+                        borderRadius: 4,
+                        cursor: busy[r.id] ? 'not-allowed' : 'pointer',
+                      }}
+                    >Approve</button>
+                    <button
+                      type="button"
+                      disabled={busy[r.id]}
+                      onClick={() => decide(r.id, 'reject')}
+                      style={{
+                        padding: 'var(--sp-1) var(--sp-3)',
+                        fontSize: 11,
+                        background: 'var(--status-bad-bg)',
+                        color: 'var(--status-bad-fg)',
+                        border: '1px solid var(--status-bad-fg)',
+                        borderRadius: 4,
+                        cursor: busy[r.id] ? 'not-allowed' : 'pointer',
+                      }}
+                    >Reject</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <section style={{ padding: 'var(--sp-5)', border: '1px solid var(--border-decorative)', borderRadius: 8, background: 'var(--surface-panel)', fontSize: 12, color: 'var(--text-secondary)' }}>
+        <strong style={{ fontSize: 13, color: 'var(--text-primary)' }}>Personal keys</strong>
+        <p style={{ marginTop: 'var(--sp-2)' }}>
+          Personal AI key management (create · delegate · revoke) lives in an existing block.
+          Use existing endpoints <code>GET/POST /api/ai/keys</code> · <code>DELETE /api/ai/keys/[id]</code>
+          {' '}for CRUD. This page focuses on D361 grant-request workflow.
+        </p>
+      </section>
+    </div>
+  );
+}

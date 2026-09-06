@@ -39,13 +39,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readAdsScannerSurface } from './_lib/ads-scanner-source.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const GLOBALS_CSS = join(ROOT, 'src', 'app', 'globals.css');
 const SORTABLE_TH = join(ROOT, 'src', 'components', 'table', 'SortableTh.tsx');
 const SPY_HUB = join(ROOT, 'src', 'app', '(dash)', 'spy-hub', 'SpyHubClient.tsx');
-const ADS_SCANNER = join(ROOT, 'src', 'app', '(dash)', 'ads-scanner', 'AdsScannerClient.tsx');
 
 function read(path) {
   return readFileSync(path, 'utf8');
@@ -71,12 +71,15 @@ test('a11y·(b)·spy-hub-aria-sort-min-6 · spy-hub emits aria-sort on ≥6 sort
   );
 });
 
-test('a11y·(b)·ads-scanner-aria-sort-min-1 · ads-scanner emits aria-sort on ≥1 sortable column', () => {
-  const src = read(ADS_SCANNER);
+test('a11y·(b)·ads-scanner-aria-sort-min-1 · ads-scanner surface emits aria-sort on ≥1 sortable column', () => {
+  // K-ADS-SCANNER-UX-EXTRACT CP-2 · monolith split moved <th aria-sort> from
+  // AdsScannerClient.tsx into _components/AdsFlatView.tsx. Grep the aggregated
+  // ads-scanner surface (D315 vế 4 shared-META-UNION).
+  const src = readAdsScannerSurface();
   const hits = src.match(/aria-sort=/g) || [];
   assert.ok(
     hits.length >= 1,
-    `expected ≥1 aria-sort attribute in ads-scanner (Last shown sortable col), got ${hits.length}`
+    `expected ≥1 aria-sort attribute across ads-scanner surface (Last shown sortable col), got ${hits.length}`
   );
 });
 

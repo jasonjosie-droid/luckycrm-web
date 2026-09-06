@@ -1,7 +1,10 @@
 // SpyHub advertisers — CRUD API. Auth: view/trigger role.
+// K-ADS-SCANNER-UX-EXTRACT CP-5 · Q88 A interim workspaceScope=1 param — soft-filter
+// via `addedBy IN (userIds of current workspace)` because SpyAdvertiser table lacks
+// workspaceId column (GLOBAL). Real fix ships in K-SPYHUB-WORKSPACE-SCOPE block.
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getSession } from '@/lib/auth';
+import { getSession, getEffectiveRole } from '@/lib/auth';
 import { checkFeatureApi } from '@/lib/entitlements';
 import { checkCrawlApiRole } from '@/lib/access/crawler-gate';
 import { prisma } from '@/lib/db';
@@ -27,6 +30,19 @@ export async function GET(req: NextRequest) {
   const where: Record<string, unknown> = {};
   if (q) where.advertiserName = { contains: q, mode: 'insensitive' };
   if (source && source !== 'all') where.source = source;
+
+  // Q88 A interim workspace soft-filter — scope by addedBy ∈ current workspace users.
+  // Silent no-op if session/workspace unresolvable (matches endpoint's existing behavior).
+  if (p.get('workspaceScope') === '1' && session) {
+    const eff = await getEffectiveRole(session);
+    if (eff.wsId) {
+      const wsUsers = await prisma.membership.findMany({
+        where: { workspaceId: eff.wsId },
+        select: { userId: true },
+      });
+      where.addedBy = { in: wsUsers.map((m) => m.userId) };
+    }
+  }
 
   const validSort = ['advertiserName', 'source', 'country', 'createdAt'];
   const orderBy = { [validSort.includes(sortBy) ? sortBy : 'createdAt']: sortDir };

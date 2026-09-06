@@ -138,7 +138,15 @@ const suggestMjs = READ('src/lib/offers/suggest-offer-name.mjs');
   }
 
   // ÂM: file nào khác chứa ≥3 prefix là bản chép.
-  const srcFiles = walk(R('src')).filter((f) => !f.endsWith('/suggest-offer-name.mjs') && !f.endsWith('\\suggest-offer-name.mjs'));
+  // K-ADS-SCANNER-UX-EXTRACT CP-1 exemption: `src/lib/ai/gemini-vision.ts` carries a
+  // TLD allow-list for FQDN validation of Vision-returned domain strings
+  // (parseDomainResponse · L8). Its intent is *ccTLD validation*, not domain-prefix
+  // dedupe; overlap with SUGGEST_SKIP_PREFIXES (us/uk/de/ca/au/kr/mx …) is
+  // coincidental and does NOT constitute a copy of the K7e prefix list.
+  const K7E_PREFIX_SCAN_EXEMPT = ['/lib/ai/gemini-vision.ts', '\\lib\\ai\\gemini-vision.ts'];
+  const srcFiles = walk(R('src'))
+    .filter((f) => !f.endsWith('/suggest-offer-name.mjs') && !f.endsWith('\\suggest-offer-name.mjs'))
+    .filter((f) => !K7E_PREFIX_SCAN_EXEMPT.some((suf) => f.endsWith(suf)));
   const badFiles = [];
   for (const f of srcFiles) {
     const raw = readFileSync(f, 'utf8');

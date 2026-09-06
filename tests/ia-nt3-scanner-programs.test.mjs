@@ -40,10 +40,10 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readAdsScannerSurface, readAdsScannerContainer } from './_lib/ads-scanner-source.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
-const ADS_FILE = join(ROOT, 'src', 'app', '(dash)', 'ads-scanner', 'AdsScannerClient.tsx');
 const AFF_FILE = join(ROOT, 'src', 'app', '(dash)', 'affiliate-programs', 'AffiliateProgramsClient.tsx');
 const ICONS_FILE = join(ROOT, 'src', 'components', 'shell', 'icons.tsx');
 const LOG_FILE = join(ROOT, 'src', 'lib', 'log-console.tsx');
@@ -62,7 +62,12 @@ function assert(cond, msg) { cond ? ok(msg) : bad(msg); }
 
 console.log('\n▶ ia/Nt-3 · AdsScanner + Programs port from LuckyAds Ext — source-truth guard');
 
-const adsSrc = stripComments(readFileSync(ADS_FILE, 'utf8'));
+// K-ADS-SCANNER-UX-EXTRACT CP-2 · monolith split. `adsSrc` = the WHOLE ads-scanner
+// surface (container + _components/* + O7/O10 extracts) so grep intent survives
+// the JSX-block moves. `adsContainer` = only AdsScannerClient.tsx for assertions
+// scoped to state hooks + handler functions that stayed in the container.
+const adsSrc = stripComments(readAdsScannerSurface());
+const adsContainer = stripComments(readAdsScannerContainer());
 const affSrc = stripComments(readFileSync(AFF_FILE, 'utf8'));
 const iconsSrc = readFileSync(ICONS_FILE, 'utf8');
 const logSrc = readFileSync(LOG_FILE, 'utf8');
@@ -71,11 +76,15 @@ const logSrc = readFileSync(LOG_FILE, 'utf8');
 // Guard đo bằng label search — mỗi label phải xuất hiện trong nội dung file
 // (đủ cho intent). Đột biến cắt cột hoặc rename sẽ ĐỎ.
 {
+  // CP-3 · L2 uppercase data-table headers per Jason 06/09; grep case-insensitive to
+  // survive future toggle between Title Case and UPPERCASE. Intent is "label present",
+  // not "label case-exact".
   const adsAdvertiserLabels = [
     'Domain', 'Traffic/mo', 'Preview', 'Advertiser', 'Creative ID',
     'Format', 'Hiển thị lần đầu', 'Hiển thị gần nhất', 'Ngày',
   ];
-  const missing = adsAdvertiserLabels.filter((l) => !adsSrc.includes(l));
+  const adsSrcLower = adsSrc.toLowerCase();
+  const missing = adsAdvertiserLabels.filter((l) => !adsSrcLower.includes(l.toLowerCase()));
   assert(missing.length === 0, `(a) AdsScanner Ads Advertiser mode: đủ label — thiếu ${missing.join(', ') || 'none'}`);
   // Extract all button + Traffic filter select là 2 marker của Advertiser mode.
   assert(/extract-all-btn|Extract all/.test(adsSrc), '(a) AdsScanner có Extract all btn (Advertiser mode)');
@@ -98,12 +107,17 @@ const logSrc = readFileSync(LOG_FILE, 'utf8');
   }
 }
 
-// ── (d) 5 status chip whitelist ──────────────────────────────────────────
+// ── (d) 4 status chip whitelist post-CP-3 D357 (dropped Mới Nhú) ─────────
+// Jason 06/09 Q92-adjacent: dropped "Mới Nhú" chip per D357 chip set
+// (Tất cả + Đang chạy + Winner + VIP). CreativeIdCell per-row 'Mới' badge
+// preserved (M25 · data affordance). Was 5 chips including 'new'; now 4.
 {
-  const statuses = ['all', 'active', 'new', 'winner', 'vip'];
+  const statuses = ['all', 'active', 'winner', 'vip'];
   for (const s of statuses) {
     assert(new RegExp(`v:\\s*['"]${s}['"]`).test(adsSrc), `(d) AdsScanner status chip '${s}'`);
   }
+  // Negative assertion: 'new' chip must NOT be present post-D357.
+  assert(!/v:\s*['"]new['"]/.test(adsSrc), `(d) AdsScanner 'new' chip must be dropped per D357/CP-3`);
 }
 
 // ── (e) AffiliateProgramsClient · 3 view whitelist ───────────────────────
@@ -162,8 +176,8 @@ const logSrc = readFileSync(LOG_FILE, 'utf8');
   // AffiliateProgramsClient
   const affDelBlock = affSrc.match(/deleteAll\(\)[\s\S]*?method:\s*['"]DELETE['"][^}]*}/);
   assert(affDelBlock && (affDelBlock[0].match(/confirm\(/g) || []).length >= 2, '(k) Programs deleteAll có confirm 2 bước');
-  // AdsScannerClient
-  const adsDelBlock = adsSrc.match(/deleteAll\(\)[\s\S]*?method:\s*['"]DELETE['"][^}]*}/);
+  // AdsScannerClient — deleteAll handler stayed in the container after CP-2 split.
+  const adsDelBlock = adsContainer.match(/deleteAll\(\)[\s\S]*?method:\s*['"]DELETE['"][^}]*}/);
   assert(adsDelBlock && (adsDelBlock[0].match(/confirm\(/g) || []).length >= 2, '(k) AdsScanner deleteAll có confirm 2 bước');
 }
 
@@ -178,7 +192,8 @@ const logSrc = readFileSync(LOG_FILE, 'utf8');
 
 // ── (log-b) LEVEL_SLUG import per file ───────────────────────────────────
 {
-  assert(/LEVEL_SLUG/.test(adsSrc), '(log-b) AdsScanner import LEVEL_SLUG từ shared lib');
+  // Container-scoped: LEVEL_SLUG import lives in AdsScannerClient.tsx.
+  assert(/LEVEL_SLUG/.test(adsContainer), '(log-b) AdsScanner import LEVEL_SLUG từ shared lib');
   assert(/LEVEL_SLUG/.test(affSrc), '(log-b) Programs import LEVEL_SLUG từ shared lib');
   assert(/LEVEL_SLUG\[/.test(logSrc), '(log-b) log-console.tsx có LEVEL_SLUG[level] access');
 }

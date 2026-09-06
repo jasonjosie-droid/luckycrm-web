@@ -1,0 +1,47 @@
+// K-ADS-SCANNER-UX-EXTRACT · CP-2 · Scan history sessions view (moved from AdsScannerClient.tsx lines 665-690).
+// Behavior-preserve: identical 8-col table + duration formatting.
+
+'use client';
+
+import { emptyRow, tableHead, tableStyle, td, th } from './styles';
+import { FormatBadge, SessionStatusBadge } from './primitives';
+import type { ScanSession } from './types';
+
+export type SessionsViewProps = { sessions: ScanSession[] };
+
+export function SessionsView({ sessions }: SessionsViewProps) {
+  return (
+    <table className="lp-table" style={tableStyle}>
+      <thead>
+        <tr style={tableHead}>
+          <th style={th}>SESSION</th>
+          <th style={th}>MODE</th>
+          <th style={th}>TARGETS</th>
+          <th style={th}>FORMAT</th>
+          <th style={th}>STATUS</th>
+          <th style={th}>CREATIVES</th>
+          <th style={th}>STARTED</th>
+          <th style={th}>DURATION</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sessions.length === 0 && <tr><td colSpan={8} style={emptyRow}>Chưa có scan history.</td></tr>}
+        {sessions.map((s) => {
+          const dur = s.finishedAt ? Math.round((new Date(s.finishedAt).getTime() - new Date(s.startedAt).getTime()) / 1000) : null;
+          return (
+            <tr key={s.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
+              <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{s.id.slice(0, 8)}</td>
+              <td style={td}>{s.mode}</td>
+              <td style={{ ...td, textAlign: 'right' }}>{s.doneTargets}/{s.totalTargets}</td>
+              <td style={td}><FormatBadge f={s.format.toLowerCase()} /></td>
+              <td style={td}><SessionStatusBadge status={s.status} /></td>
+              <td style={{ ...td, textAlign: 'right' }}>{s.totalCreatives}</td>
+              <td style={{ ...td, fontSize: 12 }}>{new Date(s.startedAt).toLocaleString('vi-VN')}</td>
+              <td style={{ ...td, fontSize: 12 }}>{dur !== null ? `${dur}s` : '—'}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}

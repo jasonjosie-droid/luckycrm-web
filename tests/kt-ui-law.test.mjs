@@ -812,6 +812,13 @@ export const CAT_HUE_ALLOWED_PATHS = [
   'src/app/(dash)/dashboard/widgets/HeroBigW5.tsx',
   'src/app/(dash)/dashboard/widgets/SubTileW3.tsx',
   'src/app/(dash)/dashboard/widgets/SubTileW2.tsx',
+  // D357 (2026-09-06) · K-ADS-SCANNER-UX-EXTRACT CP-3+CP-6 · S-18 EXCEPTION for filter
+  // chip rows ≤6 (StatusChipRow · Đang chạy=cat-orange · Winner=cat-green · VIP=cat-violet ·
+  // Tất cả chrome mono) + status banner (BatchStatusBanner · Extract All uses cat-orange
+  // as the running-batch highlight, matching Đang chạy semantic). PARTIAL D316 clause 1 +
+  // PARTIAL UI_LAW S-18. Adjacency measured OKLCH ≥25° (G-13 tests/ads-scanner/g13-hue-adjacency).
+  'src/components/filter-chips/StatusChipRow.tsx',
+  'src/components/batch/BatchStatusBanner.tsx',
 ];
 
 const G14_CAT_HUE_RE = /\bcat-(?:cyan|orange|violet|green|rose)-(?:stroke|fill|text)\b/;

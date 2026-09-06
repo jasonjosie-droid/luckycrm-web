@@ -30,10 +30,10 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readAdsScannerSurface, readAdsScannerContainer } from './_lib/ads-scanner-source.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
-const ADS_FILE = join(ROOT, 'src', 'app', '(dash)', 'ads-scanner', 'AdsScannerClient.tsx');
 const AFF_FILE = join(ROOT, 'src', 'app', '(dash)', 'affiliate-programs', 'AffiliateProgramsClient.tsx');
 
 function stripComments(src) {
@@ -50,16 +50,27 @@ function assert(cond, msg) { cond ? ok(msg) : bad(msg); }
 
 console.log('\n▶ ia/Nt-3-x · XLSX export hotfix (Ext parity) — AdsScanner + Programs');
 
-const adsRaw = readFileSync(ADS_FILE, 'utf8');
+// K-ADS-SCANNER-UX-EXTRACT CP-2 · monolith split.
+// `adsSrc` = aggregate surface (container + _components/* + O7/O10 extracts) so
+// grep intent survives JSX-block moves (button labels + toolbar trio now live in
+// _components/FilterToolbar.tsx). `adsContainer` = only AdsScannerClient.tsx for
+// assertions scoped to hook/handler declarations that stayed in the container.
+const adsSrc = stripComments(readAdsScannerSurface());
+const adsContainer = stripComments(readAdsScannerContainer());
 const affRaw = readFileSync(AFF_FILE, 'utf8');
-const adsSrc = stripComments(adsRaw);
 const affSrc = stripComments(affRaw);
 
 // ── (a) AdsScanner exportXlsx function + button + XLSX.write + import ─────
 {
-  assert(/function\s+exportXlsx\s*\(/.test(adsSrc) || /const\s+exportXlsx\s*=/.test(adsSrc),
-    '(a) AdsScanner exportXlsx function definition');
-  assert(/onClick=\{exportXlsx\}[^>]*>XLSX</.test(adsSrc), '(a) AdsScanner button onClick={exportXlsx} label "XLSX"');
+  assert(/function\s+exportXlsx\s*\(/.test(adsContainer) || /const\s+exportXlsx\s*=/.test(adsContainer),
+    '(a) AdsScanner exportXlsx function definition (container)');
+  // Post-CP-2: the XLSX button lives in _components/FilterToolbar.tsx and receives the
+  // handler via the `onExportXlsx` prop; wired from container as `onExportXlsx={exportXlsx}`.
+  // Both wire and button live inside the aggregated ads-scanner surface.
+  const wireInContainer = /onExportXlsx=\{exportXlsx\}/.test(adsContainer);
+  const buttonInSurface = /onClick=\{(?:p\.)?(?:on)?[Ee]xportXlsx\}[^>]*>XLSX</.test(adsSrc);
+  assert(wireInContainer && buttonInSurface,
+    '(a) AdsScanner XLSX button reachable — container wires `onExportXlsx={exportXlsx}` + toolbar renders `<button ...>XLSX</button>`');
   const writeHits = (adsSrc.match(/XLSX\.write\(/g) || []).length;
   assert(writeHits >= 1, `(a) AdsScanner XLSX.write( call ≥ 1 — got ${writeHits}`);
   assert(/import\s*\*\s*as\s+XLSX\s+from\s+['"]xlsx['"]/.test(adsSrc), '(a) AdsScanner import * as XLSX from xlsx');
