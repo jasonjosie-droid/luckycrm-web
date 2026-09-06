@@ -23,7 +23,11 @@ export async function GET(req: Request) {
   // 1) personal key (effective workspace role, aligned with existing /api/ai/keys POST)
   const eff = await getEffectiveRole(session);
   const effectiveRoleForOwn = session.isSystem ? 'SYSTEM' : (eff.wsRole ?? '');
-  if (canOwnAiKey(effectiveRoleForOwn)) {
+  // D368 · surface canOwn on every response so the client can pick between the
+  // STAFF request-grant flow and the LEADER+ install-personal-key flow without
+  // trusting a self-reported role or piggy-backing a new session fetch.
+  const canOwn = canOwnAiKey(effectiveRoleForOwn);
+  if (canOwn) {
     const personal = await prisma.aiKey.findFirst({
       where: { ownerUserId: session.sub, provider, revokedAt: null },
       select: { id: true },
@@ -34,6 +38,7 @@ export async function GET(req: Request) {
         available: true,
         source: 'personal',
         keyId: personal.id,
+        canOwn,
       });
     }
   }
@@ -59,6 +64,7 @@ export async function GET(req: Request) {
       source: 'delegated',
       keyId: grant.aiKey.id,
       granter: grant.granter,
+      canOwn,
     });
   }
 
@@ -66,7 +72,7 @@ export async function GET(req: Request) {
   const strict = process.env.LP_AI_KEY_STRICT === 'true' || process.env.LP_AI_KEY_STRICT === '1';
   if (!strict) {
     const env = envKey(provider);
-    if (env) return NextResponse.json({ ok: true, available: true, source: 'env', keyId: null });
+    if (env) return NextResponse.json({ ok: true, available: true, source: 'env', keyId: null, canOwn });
   }
 
   // Not available — surface whether a PENDING request exists so the UI can render
@@ -82,6 +88,7 @@ export async function GET(req: Request) {
     source: null,
     keyId: null,
     pendingRequest: pending,
+    canOwn,
   });
 }
 

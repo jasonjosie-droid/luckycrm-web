@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-06T19:02:48+07:00",
-  "gitSha": "64be842",
+  "generatedAt": "2026-09-06T23:16:41+07:00",
+  "gitSha": "fc8bb1a",
   "counts": {
     "pages": 69,
     "apiRoutes": 212,
@@ -626,7 +626,7 @@
     {
       "path": "/api/ai/keys/probe",
       "file": "src/app/api/ai/keys/probe/route.ts",
-      "hash": "813558a5",
+      "hash": "d3bbeeda",
       "methods": [
         "GET"
       ]
@@ -634,7 +634,7 @@
     {
       "path": "/api/ai/keys/request",
       "file": "src/app/api/ai/keys/request/route.ts",
-      "hash": "6d1597c2",
+      "hash": "54b48e75",
       "methods": [
         "GET",
         "POST"
@@ -3581,8 +3581,8 @@
     },
     {
       "path": "src/lib/detectors/owner.ts",
-      "loc": 117,
-      "hash": "10458a79"
+      "loc": 150,
+      "hash": "e06495d9"
     },
     {
       "path": "src/lib/device-bus.ts",
@@ -16644,7 +16644,7 @@
         },
         {
           "signal": "getEffectiveRole",
-          "line": 46
+          "line": 81
         }
       ]
     },
@@ -21146,6 +21146,12 @@
       "nodeType": "page"
     },
     {
+      "file": "src/app/(dash)/ads-scanner/_components/AdsScannerFilters.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/ads-scanner",
+      "nodeType": "page"
+    },
+    {
       "file": "src/app/(dash)/ads-scanner/_components/AdvancedDrawer.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/ads-scanner",
@@ -21261,12 +21267,6 @@
     },
     {
       "file": "src/app/(dash)/ads-scanner/_components/SpyHubPicker.tsx",
-      "rule": "R3_APP_CHILD_FILE",
-      "node": "/ads-scanner",
-      "nodeType": "page"
-    },
-    {
-      "file": "src/app/(dash)/ads-scanner/_components/StatusModeDetail.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/ads-scanner",
       "nodeType": "page"
@@ -25524,7 +25524,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/ads-scanner/_components/types.ts",
-            "line": 37
+            "line": 38
           },
           {
             "file": "src/app/(dash)/affiliate-programs/AffiliateProgramsClient.tsx",
@@ -26022,7 +26022,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/ads-scanner/_components/types.ts",
-            "line": 41
+            "line": 42
           },
           {
             "file": "src/app/(dash)/affiliate-programs/AffiliateProgramsClient.tsx",

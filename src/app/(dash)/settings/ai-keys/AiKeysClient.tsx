@@ -1,4 +1,8 @@
 // K-ADS-SCANNER-UX-EXTRACT · CP-7 · D361 · /settings/ai-keys client shell.
+// K-ADS-SCANNER-HF-β · CP-2b · D368 SPEC clause 2 · Approve pre-check UX —
+// disable the Approve button per-row when the approver has no delegatable key
+// for that request's provider; the post-click `alert(hint)` fallback below
+// (decide() catch) is kept as a safety net for races between load and click.
 //
 // Two sections:
 //   (1) Own PENDING requests (STAFF-initiated) with Cancel button.
@@ -25,7 +29,7 @@ type RequestRow = {
 type InboxState =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'ready'; rows: RequestRow[] }
+  | { status: 'ready'; rows: RequestRow[]; approverHasKey: Record<string, boolean> }
   | { status: 'forbidden' }
   | { status: 'error'; message: string };
 
@@ -42,9 +46,9 @@ export function AiKeysClient() {
         return;
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json() as { ok?: boolean; requests?: RequestRow[]; error?: string };
+      const data = await res.json() as { ok?: boolean; requests?: RequestRow[]; approverHasKey?: Record<string, boolean>; error?: string };
       if (!data.ok) throw new Error(data.error ?? 'server rejected');
-      setInbox({ status: 'ready', rows: data.requests ?? [] });
+      setInbox({ status: 'ready', rows: data.requests ?? [], approverHasKey: data.approverHasKey ?? {} });
     } catch (err) {
       setInbox({ status: 'error', message: err instanceof Error ? err.message : String(err) });
     }
@@ -113,46 +117,60 @@ export function AiKeysClient() {
               </tr>
             </thead>
             <tbody>
-              {inbox.rows.map((r) => (
-                <tr key={r.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
-                  <td style={{ padding: 'var(--sp-2b)' }}>
-                    <div style={{ fontWeight: 500 }}>{r.requesterName}</div>
-                    <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{r.requesterEmail}</div>
-                  </td>
-                  <td style={{ padding: 'var(--sp-2b)', fontFamily: 'monospace' }}>{r.provider}</td>
-                  <td style={{ padding: 'var(--sp-2b)', fontSize: 11 }}>{new Date(r.createdAt).toLocaleString('vi-VN')}</td>
-                  <td style={{ padding: 'var(--sp-2b)', textAlign: 'right', display: 'flex', gap: 'var(--sp-2)', justifyContent: 'flex-end' }}>
-                    <button
-                      type="button"
-                      disabled={busy[r.id]}
-                      onClick={() => decide(r.id, 'approve')}
-                      style={{
-                        padding: 'var(--sp-1) var(--sp-3)',
-                        fontSize: 11,
-                        background: 'var(--status-good-bg)',
-                        color: 'var(--status-good-fg)',
-                        border: '1px solid var(--status-good-border)',
-                        borderRadius: 4,
-                        cursor: busy[r.id] ? 'not-allowed' : 'pointer',
-                      }}
-                    >Approve</button>
-                    <button
-                      type="button"
-                      disabled={busy[r.id]}
-                      onClick={() => decide(r.id, 'reject')}
-                      style={{
-                        padding: 'var(--sp-1) var(--sp-3)',
-                        fontSize: 11,
-                        background: 'var(--status-bad-bg)',
-                        color: 'var(--status-bad-fg)',
-                        border: '1px solid var(--status-bad-fg)',
-                        borderRadius: 4,
-                        cursor: busy[r.id] ? 'not-allowed' : 'pointer',
-                      }}
-                    >Reject</button>
-                  </td>
-                </tr>
-              ))}
+              {inbox.rows.map((r) => {
+                // D368 SPEC clause 2 · pre-check the approver has a delegatable
+                // key for this row's provider. Server returns approverHasKey
+                // keyed by provider; missing key ⇒ disable + inline hint.
+                const canApproveThisRow = inbox.approverHasKey[r.provider] === true;
+                return (
+                  <tr key={r.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
+                    <td style={{ padding: 'var(--sp-2b)' }}>
+                      <div style={{ fontWeight: 500 }}>{r.requesterName}</div>
+                      <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{r.requesterEmail}</div>
+                    </td>
+                    <td style={{ padding: 'var(--sp-2b)', fontFamily: 'monospace' }}>{r.provider}</td>
+                    <td style={{ padding: 'var(--sp-2b)', fontSize: 11 }}>{new Date(r.createdAt).toLocaleString('vi-VN')}</td>
+                    <td style={{ padding: 'var(--sp-2b)', textAlign: 'right' }}>
+                      <div style={{ display: 'flex', gap: 'var(--sp-2)', justifyContent: 'flex-end' }}>
+                        <button
+                          type="button"
+                          disabled={busy[r.id] || !canApproveThisRow}
+                          onClick={() => decide(r.id, 'approve')}
+                          title={canApproveThisRow ? undefined : `Cài Personal Key ${r.provider} scope=delegatable trước để approve`}
+                          style={{
+                            padding: 'var(--sp-1) var(--sp-3)',
+                            fontSize: 11,
+                            background: canApproveThisRow ? 'var(--status-good-bg)' : 'var(--surface-sunken)',
+                            color: canApproveThisRow ? 'var(--status-good-fg)' : 'var(--text-secondary)',
+                            border: '1px solid ' + (canApproveThisRow ? 'var(--status-good-border)' : 'var(--border-decorative)'),
+                            borderRadius: 4,
+                            cursor: (busy[r.id] || !canApproveThisRow) ? 'not-allowed' : 'pointer',
+                          }}
+                        >Approve</button>
+                        <button
+                          type="button"
+                          disabled={busy[r.id]}
+                          onClick={() => decide(r.id, 'reject')}
+                          style={{
+                            padding: 'var(--sp-1) var(--sp-3)',
+                            fontSize: 11,
+                            background: 'var(--status-bad-bg)',
+                            color: 'var(--status-bad-fg)',
+                            border: '1px solid var(--status-bad-fg)',
+                            borderRadius: 4,
+                            cursor: busy[r.id] ? 'not-allowed' : 'pointer',
+                          }}
+                        >Reject</button>
+                      </div>
+                      {!canApproveThisRow && (
+                        <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 'var(--sp-1)', textAlign: 'right' }}>
+                          Cài Personal Key {r.provider} scope=delegatable trước để approve.
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         )}

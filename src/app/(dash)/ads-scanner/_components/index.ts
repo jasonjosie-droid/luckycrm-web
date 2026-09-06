@@ -16,7 +16,9 @@ export { SpyHubPicker, isValidAdvertiserId } from './SpyHubPicker';
 export { ExtractAllModal } from './ExtractAllModal';
 export { ExtractStatusBanner } from './ExtractStatusBanner';
 export { GrantRequestButton } from './GrantRequestButton';
-export { StatusModeDetail } from './StatusModeDetail';
+// StatusModeDetail deleted at CP-6 · D367 · replaced by always-visible AdsScannerFilters
+// (superset: 4 thresholds always exposed vs 3 thresholds gated by selected chip).
+export { AdsScannerFilters, type AdsScannerFiltersProps } from './AdsScannerFilters';
 export { FilterToolbar } from './FilterToolbar';
 export { AdvertiserChipRow } from './AdvertiserChipRow';
 export { AdsFlatView } from './AdsFlatView';

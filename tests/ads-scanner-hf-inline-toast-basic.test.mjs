@@ -1,10 +1,11 @@
-// K-ADS-SCANNER-HF-α · CP-1 · D364 · InlineToast smoke.
+// D364 (as partial-superseded by D366) · InlineToast smoke.
 //
 // Grep-based per Ⓜ3 precedent (LKCRM has no RTL DOM-render infra; tests are
 // Node-mjs source-truth assertions). Verifies contract points that would
-// silently drift if refactored: viewport-local anchor (D364 GUARD), 3s
-// auto-dismiss, three semantic types with distinct stripes, a11y attributes,
-// and the reduced-motion no-op override.
+// silently drift if refactored: viewport-fixed anchor at bottom-center
+// (D366 GUARD, replacing D364's positioned-parent anchor), 1.5s auto-dismiss
+// (D366 timing, replacing D364's 3s), three semantic types with distinct
+// stripes, a11y attributes, and the reduced-motion no-op override.
 
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -25,18 +26,21 @@ test('D364 · exports InlineToastProvider + useInlineToast', () => {
   assert.match(src, /export function useInlineToast/, 'hook named export');
 });
 
-test('D364 · toast anchors LOCAL to nearest positioned parent (absolute, not viewport-fixed)', () => {
+test('D366 · toast is viewport-fixed at bottom-center (partial-supersedes D364 anchor)', () => {
   // Static class constant carries the anchoring intent.
   const staticMatch = src.match(/TOAST_STATIC_CLASSES\s*=\s*([\s\S]+?);/);
   assert.ok(staticMatch, 'TOAST_STATIC_CLASSES constant must exist');
   const classes = staticMatch[1];
-  assert.match(classes, /\babsolute\b/, 'position: absolute in TOAST_STATIC_CLASSES');
-  assert.doesNotMatch(classes, /\bfixed\b/, 'viewport-fixed forbidden (D364 GUARD)');
+  assert.match(classes, /\bfixed\b/, 'position: fixed in TOAST_STATIC_CLASSES (D366)');
+  assert.match(classes, /\bbottom-4\b/, 'bottom-4 anchor');
+  assert.match(classes, /\bleft-1\/2\b/, 'left-1/2 + -translate-x-1/2 centering');
+  assert.doesNotMatch(classes, /\babsolute\b/, 'D364 absolute anchor dropped by D366');
 });
 
-test('D364 · auto-dismisses after 3000ms via setTimeout', () => {
+test('D366 · auto-dismisses after 1500ms via setTimeout (partial-supersedes D364 timing)', () => {
   // Non-greedy body match so the arrow function `() => setToast(null)` is allowed.
-  assert.match(src, /setTimeout\([\s\S]+?,\s*3000\s*\)/, '3s auto-dismiss timer');
+  assert.match(src, /setTimeout\([\s\S]+?,\s*1500\s*\)/, '1.5s auto-dismiss timer (D366)');
+  assert.doesNotMatch(src, /setTimeout\([\s\S]+?,\s*3000\s*\)/, 'D364 3s timing dropped by D366');
 });
 
 test('D364 · exports the three semantic types (ok | warn | error)', () => {

@@ -1,6 +1,6 @@
 // D360 view=advertisers accordion for mode=domain.
 //
-// Parent row 7 cols: checkbox · chevron · ADVERTISER · ID · # CR · HIỂN THỊ GẦN NHẤT (sort DESC) · actions
+// Parent row 7 cols: checkbox · chevron · ADVERTISER · ID · ADS · HIỂN THỊ GẦN NHẤT (sort DESC) · actions
 // Child row 5 cols: PREVIEW · HIỂN THỊ LẦN ĐẦU · HIỂN THỊ GẦN NHẤT · ACTIVE DAY · Mở
 //
 // Column widths pinned via <colgroup> on BOTH parent tables (header + body owned
@@ -21,15 +21,18 @@ import { fmtDateDDMMYYYY } from '@/lib/format';
 import type { AdCreative, AdvertiserAgg } from './types';
 
 // Shared <colgroup> pinning parent column widths (checkbox · chevron · ADVERTISER
-// flex · ID 220px · # CR 70px · HIỂN THỊ GẦN NHẤT 150px · actions).
+// clamped · ID 220px · ADS 80px · HIỂN THỊ GẦN NHẤT 150px · actions).
+// D366-adjacent (β1): ADVERTISER was fully flex — long names ate the row and
+// left ID / ADS / date squeezed. Cap it at 320 with a 240 floor so ID / count /
+// date have room to breathe; ADS bumps 70→80 to fit the 3-digit range.
 function ParentColgroup() {
   return (
     <colgroup>
       <col style={{ width: 44 }} />
       <col style={{ width: 40 }} />
-      <col />
+      <col style={{ minWidth: 240, maxWidth: 320 }} />
       <col style={{ width: 220 }} />
-      <col style={{ width: 70 }} />
+      <col style={{ width: 80 }} />
       <col style={{ width: 150 }} />
       <col style={{ width: 44 }} />
     </colgroup>
@@ -89,7 +92,7 @@ export function AdvertisersAccordionView(props: AdvertisersAccordionViewProps) {
             <th style={th} aria-hidden="true"></th>
             <th style={th}>ADVERTISER</th>
             <th style={{ ...th, textAlign: 'left' }}>ID</th>
-            <th style={{ ...th, textAlign: 'right' }}># CR</th>
+            <th style={{ ...th, textAlign: 'right' }}>ADS</th>
             <th style={{ ...th, textAlign: 'left' }}>HIỂN THỊ GẦN NHẤT ↓</th>
             <th style={{ ...th, textAlign: 'center' }} aria-label="Menu"></th>
           </tr>
@@ -137,9 +140,10 @@ export function AdvertisersAccordionView(props: AdvertisersAccordionViewProps) {
             >
               {adv.advertiserName || '—'}
             </td>
-            <td style={td} className="font-mono text-xs">{adv.advertiserId}<CopyBtn value={adv.advertiserId} /></td>
+            {/* D366 · keep font-mono on 22-char AR advertiserId for cross-row char alignment */}
+            <td style={td} className="font-mono text-sm">{adv.advertiserId}<CopyBtn value={adv.advertiserId} /></td>
             <td style={{ ...td, textAlign: 'right' }}>{adv.creatives}<CopyBtn value={adv.creatives} /></td>
-            <td style={td} className="font-mono">{fmtDateDDMMYYYY(adv.lastShown)}{adv.lastShown && <CopyBtn value={fmtDateDDMMYYYY(adv.lastShown)} />}</td>
+            <td style={td} className="text-sm tabular-nums">{fmtDateDDMMYYYY(adv.lastShown)}{adv.lastShown && <CopyBtn value={fmtDateDDMMYYYY(adv.lastShown)} />}</td>
             <td style={{ ...td, textAlign: 'center' }}>
               <button
                 type="button"
@@ -155,8 +159,8 @@ export function AdvertisersAccordionView(props: AdvertisersAccordionViewProps) {
         renderChildRow={(ad) => (
           <tr key={ad.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>
             <td style={td}><PreviewCell url={ad.imageUrl} isOwner={ad.isOwner} advertiser={ad.advertiserName} /></td>
-            <td style={{ ...td, textAlign: 'center' }} className="font-mono text-xs">{fmtDateDDMMYYYY(ad.firstShown)}{ad.firstShown && <CopyBtn value={fmtDateDDMMYYYY(ad.firstShown)} />}</td>
-            <td style={{ ...td, textAlign: 'center' }} className="font-mono text-xs">{fmtDateDDMMYYYY(ad.lastShown)}{ad.lastShown && <CopyBtn value={fmtDateDDMMYYYY(ad.lastShown)} />}</td>
+            <td style={{ ...td, textAlign: 'center' }} className="text-sm tabular-nums">{fmtDateDDMMYYYY(ad.firstShown)}{ad.firstShown && <CopyBtn value={fmtDateDDMMYYYY(ad.firstShown)} />}</td>
+            <td style={{ ...td, textAlign: 'center' }} className="text-sm tabular-nums">{fmtDateDDMMYYYY(ad.lastShown)}{ad.lastShown && <CopyBtn value={fmtDateDDMMYYYY(ad.lastShown)} />}</td>
             <td style={{ ...td, textAlign: 'center' }}>{ad.daysRunning ?? '—'}<CopyBtn value={ad.daysRunning} /></td>
             <td style={{ ...td, textAlign: 'center' }}>
               <OpenCreativeBtn advertiserId={ad.advertiserId} creativeId={ad.creativeId} imageUrl={ad.imageUrl} />

@@ -1,8 +1,10 @@
 // K-ADS-SCANNER-UX-EXTRACT · CP-6 · ExtractAllModal 4-step flow (D358).
+// K-ADS-SCANNER-HF-β · CP-2 · D368 preflight role gate (server-authoritative
+// via probe.canOwn — no client-side role assertion, no prop-drill).
 //
-// Step 0 · preflight (C6): /api/ai/keys/probe?provider=gemini
-//   available=false + STAFF → GrantRequestButton + /settings/ai-keys link
-//   available=false + LEADER+ → /settings/ai-keys link only
+// Step 0 · preflight (C6 · D368): /api/ai/keys/probe?provider=gemini
+//   available=false + !canOwn (STAFF) → GrantRequestButton + /settings/ai-keys link
+//   available=false + canOwn (LEADER/FOUNDER/SYSTEM) → /settings/ai-keys install prompt only
 //   available=true → proceed
 // Step 1 · config: model selector (4 options, default gemini-2.5-flash-lite),
 //   POST /api/ads-scanner/extract-cost-estimate for eligibleCount + estimate,
@@ -42,7 +44,7 @@ type ExtractAllModalProps = {
 type ProbeState =
   | { status: 'checking' }
   | { status: 'available'; source: string }
-  | { status: 'unavailable'; pendingRequest: boolean }
+  | { status: 'unavailable'; pendingRequest: boolean; canOwn: boolean }
   | { status: 'error'; message: string };
 
 type EstimateState =
@@ -83,12 +85,13 @@ export function ExtractAllModal({ open, onClose, advertiserIds = [], creativeIds
       try {
         const res = await fetch('/api/ai/keys/probe?provider=gemini', { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json() as { ok?: boolean; available?: boolean; source?: string; pendingRequest?: unknown };
+        const data = await res.json() as { ok?: boolean; available?: boolean; source?: string; pendingRequest?: unknown; canOwn?: boolean };
         if (data.available) {
           setProbe({ status: 'available', source: String(data.source ?? '') });
           setStep('config');
         } else {
-          setProbe({ status: 'unavailable', pendingRequest: !!data.pendingRequest });
+          // D368 · canOwn defaults to false (STAFF flow) if the server omitted the field.
+          setProbe({ status: 'unavailable', pendingRequest: !!data.pendingRequest, canOwn: !!data.canOwn });
         }
       } catch (err) {
         setProbe({ status: 'error', message: err instanceof Error ? err.message : String(err) });
@@ -277,14 +280,35 @@ export function ExtractAllModal({ open, onClose, advertiserIds = [], creativeIds
             {probe.status === 'unavailable' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' }}>
                 <div>Bạn chưa có key AI Vision cho provider Gemini.</div>
-                <GrantRequestButton provider="gemini" onRequested={() => setProbe({ status: 'unavailable', pendingRequest: true })} />
-                <a href="/settings/ai-keys" style={{ fontSize: 12, textDecoration: 'underline', color: 'var(--action-primary-bg)' }}>
-                  Hoặc cài key cá nhân → /settings/ai-keys
-                </a>
-                <div style={muted}>
-                  STAFF: gửi yêu cầu Leader/Founder qua nút trên (server sẽ tạo AiKeyRequest).
-                  LEADER/FOUNDER: mở /settings/ai-keys để cài key cá nhân với scope=delegatable.
-                </div>
+                {/* D368 · STAFF-only per D361 spec; LEADER+ get direct install prompt
+                    (fixes Jason 06/09 FOUNDER chicken-and-egg). canOwn source = server
+                    probe (canOwnAiKey guard), never client-asserted role. */}
+                {probe.canOwn ? (
+                  <>
+                    <a
+                      href="/settings/ai-keys"
+                      style={{ ...btnPrimary, fontSize: 12, alignSelf: 'flex-start', textDecoration: 'none', display: 'inline-block' }}
+                    >
+                      Cài Personal Key tại /settings/ai-keys
+                    </a>
+                    <div style={muted}>
+                      LEADER/FOUNDER: mở /settings/ai-keys để cài Personal Key với scope=delegatable.
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <GrantRequestButton
+                      provider="gemini"
+                      onRequested={() => setProbe((p) => (p.status === 'unavailable' ? { ...p, pendingRequest: true } : p))}
+                    />
+                    <a href="/settings/ai-keys" style={{ fontSize: 12, textDecoration: 'underline', color: 'var(--action-primary-bg)' }}>
+                      Hoặc cài key cá nhân → /settings/ai-keys
+                    </a>
+                    <div style={muted}>
+                      STAFF: gửi yêu cầu Leader/Founder qua nút trên (server sẽ tạo AiKeyRequest).
+                    </div>
+                  </>
+                )}
               </div>
             )}
           </div>

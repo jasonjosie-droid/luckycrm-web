@@ -107,17 +107,19 @@ const logSrc = readFileSync(LOG_FILE, 'utf8');
   }
 }
 
-// ── (d) 4 status chip whitelist post-CP-3 D357 (dropped Mới Nhú) ─────────
-// Jason 06/09 Q92-adjacent: dropped "Mới Nhú" chip per D357 chip set
-// (Tất cả + Đang chạy + Winner + VIP). CreativeIdCell per-row 'Mới' badge
-// preserved (M25 · data affordance). Was 5 chips including 'new'; now 4.
+// ── (d) 3 status chip whitelist post-D367 (dropped Đang chạy) ────────────
+// D357/CP-3 dropped 'new' (Mới Nhú); D367/CP-6 (HF-β) drops 'active' (Đang
+// chạy) — the activity thresholds are now surfaced in the always-visible
+// AdsScannerFilters panel instead of a chip. CreativeIdCell per-row 'Mới'
+// badge remains (M25 · data affordance).
 {
-  const statuses = ['all', 'active', 'winner', 'vip'];
+  const statuses = ['all', 'winner', 'vip'];
   for (const s of statuses) {
     assert(new RegExp(`v:\\s*['"]${s}['"]`).test(adsSrc), `(d) AdsScanner status chip '${s}'`);
   }
-  // Negative assertion: 'new' chip must NOT be present post-D357.
+  // Negative assertions: 'new' (D357) and 'active' (D367) chips must be gone.
   assert(!/v:\s*['"]new['"]/.test(adsSrc), `(d) AdsScanner 'new' chip must be dropped per D357/CP-3`);
+  assert(!/v:\s*['"]active['"]/.test(adsSrc), `(d) AdsScanner 'active' chip must be dropped per D367/CP-6`);
 }
 
 // ── (e) AffiliateProgramsClient · 3 view whitelist ───────────────────────

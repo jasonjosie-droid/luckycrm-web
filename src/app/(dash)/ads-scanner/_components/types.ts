@@ -3,10 +3,11 @@
 
 export type Mode = 'domain' | 'advertiser';
 export type View = 'ads' | 'domains' | 'advertisers' | 'sessions';
-// K-ADS-SCANNER-UX-EXTRACT · CP-3 · D357/D316 clause 2 · dropped 'new' (Mới Nhú) chip
-// per Jason 06/09 palette 4-hue (Tất cả · Đang chạy · Winner · VIP). "Mới" data affordance
-// preserved as per-row CreativeIdCell badge (M25).
-export type StatusMode = 'all' | 'active' | 'winner' | 'vip';
+// D357/D316 clause 2 · CP-3 dropped 'new' (Mới Nhú). D367 · CP-6 drops 'active'
+// (Đang chạy) per Jason 06/09 ca 13 — the Filters section now surfaces the
+// threshold levers directly, so the "activity" affordance is a threshold column
+// (winnerDays / vipDays / vipMinActiveAdvertisers) rather than a chip.
+export type StatusMode = 'all' | 'winner' | 'vip';
 
 export type AdCreative = {
   id: string; advertiserId: string; creativeId?: string | null; advertiserName?: string | null;
@@ -50,12 +51,12 @@ export const COUNTRIES = [
 import type { IconName } from '@/components/shell/icons';
 import type { ChipHueSlot } from '@/components/filter-chips/StatusChipRow';
 
-// D357 4-hue palette (Q88 B chrome mono for reset). "Mới Nhú" dropped CP-3 per Jason 06/09.
+// D357 palette (chrome mono for reset). "Mới Nhú" dropped CP-3 (D357). "Đang
+// chạy" dropped CP-6 (D367) — the threshold is now a Filters-panel column.
 export const STATUS_TABS: Array<{ v: StatusMode; l: string; icon?: IconName; hint: string; hueSlot?: ChipHueSlot }> = [
-  { v: 'all',    l: 'Tất cả',   hint: 'Không filter' },                        // chrome mono
-  { v: 'active', l: 'Đang chạy', hint: 'Last shown trong X ngày', hueSlot: 'orange' },
-  { v: 'winner', l: 'Winner',   icon: 'rocket_launch', hint: 'Days running ≥ N', hueSlot: 'green' },
-  { v: 'vip',    l: 'VIP',      icon: 'star', hint: 'Advertiser có ≥N creative & ≥M ngày (chỉ view Advertisers)', hueSlot: 'violet' },
+  { v: 'all',    l: 'Tất cả', hint: 'Không filter' },                                                              // chrome mono
+  { v: 'winner', l: 'Winner', icon: 'rocket_launch', hint: 'Days running ≥ winnerDays', hueSlot: 'green' },
+  { v: 'vip',    l: 'VIP',    icon: 'star',          hint: 'Advertiser ≥ vipAds creative & ≥ vipDays days (Owner excluded)', hueSlot: 'violet' },
 ];
 
 export const LS_SCAN_CONFIG = 'lkcrm-ads-scanner-config';

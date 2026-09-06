@@ -51,48 +51,56 @@ export function AdsFlatView(p: AdsFlatViewProps) {
             />
           </th>
           {isAdvertiser && (
+            /* β5 · drop `title` on Extract all button (label already legible).
+             * β6 · stack DOMAIN + Extract all vertically so the label reads
+             * cleanly and the action isn't crowded off the row on narrow widths. */
             <th style={th}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2b)' }}>
-                DOMAIN
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)', alignItems: 'flex-start' }}>
+                <span>DOMAIN</span>
                 <button
                   type="button"
                   onClick={p.onExtractAllDomains}
                   disabled={!p.ads.length}
-                  title="Extract toàn bộ domain từ Creative ID (LuckyAds Ext parity)"
                   style={{ ...btnSm, padding: 'var(--sp-1) var(--sp-2b)', fontSize: 10, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' }}
                 >
                   <Icon name="bolt" size={11} /> Extract all
                 </button>
-              </span>
+              </div>
             </th>
           )}
           {isAdvertiser && (
+            /* β7 · rename `TRAFFIC/MO` → `TRAFFIC` (parity with LuckyAds Ext label).
+             * β8 · stack TRAFFIC + (select + bulk-enrich button) so the header
+             *      cell fits the same vertical rhythm as DOMAIN.
+             * β5 · drop `title` on the bulk-enrich button. Select's title kept
+             *      — it labels the numeric range picker (not a button). */
             <th style={{ ...th, textAlign: 'center' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2b)' }}>
-                TRAFFIC/MO
-                <select
-                  value={p.trafficFilter}
-                  onChange={(e) => p.setTrafficFilter(e.target.value as TrafficFilter)}
-                  style={{ ...inp, padding: 'var(--sp-0) var(--sp-2)', fontSize: 10 }}
-                  title="Lọc theo Traffic/mo"
-                >
-                  <option value="">Tất cả</option>
-                  <option value="1m">≥ 1M/mo</option>
-                  <option value="100k">≥ 100K/mo</option>
-                  <option value="10k">≥ 10K/mo</option>
-                  <option value="lt10k">&lt; 10K/mo</option>
-                  <option value="none">Chưa có dữ liệu</option>
-                </select>
-                <button
-                  type="button"
-                  onClick={p.onBulkExtractTraffic}
-                  disabled={!p.ads.length}
-                  title="Bulk enrich SimilarWeb cho domain hiển thị"
-                  style={{ ...btnSm, padding: 'var(--sp-1) var(--sp-2)', fontSize: 10 }}
-                >
-                  <Icon name="bolt" size={11} />
-                </button>
-              </span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)', alignItems: 'center' }}>
+                <span>TRAFFIC</span>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
+                  <select
+                    value={p.trafficFilter}
+                    onChange={(e) => p.setTrafficFilter(e.target.value as TrafficFilter)}
+                    style={{ ...inp, padding: 'var(--sp-0) var(--sp-2)', fontSize: 10 }}
+                    title="Lọc theo Traffic/mo"
+                  >
+                    <option value="">Tất cả</option>
+                    <option value="1m">≥ 1M/mo</option>
+                    <option value="100k">≥ 100K/mo</option>
+                    <option value="10k">≥ 10K/mo</option>
+                    <option value="lt10k">&lt; 10K/mo</option>
+                    <option value="none">Chưa có dữ liệu</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={p.onBulkExtractTraffic}
+                    disabled={!p.ads.length}
+                    style={{ ...btnSm, padding: 'var(--sp-1) var(--sp-2)', fontSize: 10 }}
+                  >
+                    <Icon name="bolt" size={11} />
+                  </button>
+                </div>
+              </div>
             </th>
           )}
           <th style={th}>PREVIEW</th>
@@ -127,15 +135,15 @@ export function AdsFlatView(p: AdsFlatViewProps) {
             <td style={td}>
               <input type="checkbox" className="lp-checkbox" checked={p.selected.has(a.id)} onChange={() => p.onToggle(a.id)} />
             </td>
-            {isAdvertiser && <td style={td} className="font-mono text-sm">{a.domain || '—'}<CopyBtn value={a.domain} /></td>}
+            {isAdvertiser && <td style={td} className="text-sm">{a.domain || '—'}<CopyBtn value={a.domain} /></td>}
             {isAdvertiser && <td style={{ ...td, textAlign: 'center' }} className="text-sm">{formatTraffic(a.monthlyVisits)}<CopyBtn value={a.monthlyVisits} /></td>}
             <td style={td}><PreviewCell url={a.imageUrl} isOwner={a.isOwner} advertiser={a.advertiserName} /></td>
-            {!isAdvertiser && <td style={td} className="font-mono text-sm">{a.domain || '—'}<CopyBtn value={a.domain} /></td>}
+            {!isAdvertiser && <td style={td} className="text-sm">{a.domain || '—'}<CopyBtn value={a.domain} /></td>}
             <td style={td}>{a.advertiserName || '—'}<CopyBtn value={a.advertiserName} /></td>
             {!isAdvertiser && <td style={{ ...td, textAlign: 'center' }}><CreativeIdCell id={a.creativeId} firstShown={a.firstShown} /></td>}
             {!isAdvertiser && <td style={{ ...td, textAlign: 'center' }}><FormatBadge f={a.format} /></td>}
-            <td style={{ ...td, textAlign: 'center' }} className="font-mono text-xs">{fmtDateDDMMYYYY(a.firstShown)}{a.firstShown && <CopyBtn value={fmtDateDDMMYYYY(a.firstShown)} />}</td>
-            <td style={{ ...td, textAlign: 'center' }} className="font-mono text-xs">{fmtDateDDMMYYYY(a.lastShown)}{a.lastShown && <CopyBtn value={fmtDateDDMMYYYY(a.lastShown)} />}</td>
+            <td style={{ ...td, textAlign: 'center' }} className="text-sm tabular-nums">{fmtDateDDMMYYYY(a.firstShown)}{a.firstShown && <CopyBtn value={fmtDateDDMMYYYY(a.firstShown)} />}</td>
+            <td style={{ ...td, textAlign: 'center' }} className="text-sm tabular-nums">{fmtDateDDMMYYYY(a.lastShown)}{a.lastShown && <CopyBtn value={fmtDateDDMMYYYY(a.lastShown)} />}</td>
             <td style={{ ...td, textAlign: 'center' }}>{a.daysRunning ?? '—'}<CopyBtn value={a.daysRunning} /></td>
             <td style={{ ...td, textAlign: 'center' }}>
               <OpenCreativeBtn advertiserId={a.advertiserId} creativeId={a.creativeId} imageUrl={a.imageUrl} />

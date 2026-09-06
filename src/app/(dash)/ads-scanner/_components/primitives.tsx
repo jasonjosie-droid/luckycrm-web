@@ -70,7 +70,8 @@ export function CreativeIdCell({ id, firstShown }: { id: string | null | undefin
   const isNew = firstShown ? (Date.now() - new Date(firstShown).getTime()) < 7 * 24 * 60 * 60 * 1000 : false;
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
-      <span className="font-mono text-xs">{id}</span>
+      {/* D366 · keep font-mono on 22-char creativeId for cross-row char alignment */}
+      <span className="font-mono text-sm">{id}</span>
       <button
         type="button"
         onClick={() => navigator.clipboard.writeText(id).catch(() => {})}

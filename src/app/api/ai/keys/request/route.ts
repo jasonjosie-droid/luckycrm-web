@@ -27,6 +27,26 @@ export async function GET() {
     orderBy: { createdAt: 'desc' },
   });
 
+  // D368 SPEC clause 2 · pre-check per-provider whether the approver has a
+  // delegatable personal key. The Approve PATCH already refuses with a hint
+  // when the key is missing; surfacing the boolean here lets the client
+  // disable the button up-front instead of alerting after the click.
+  const providersInInbox = Array.from(new Set(rows.map((r) => r.provider)));
+  const approverKeys = providersInInbox.length === 0
+    ? []
+    : await prisma.aiKey.findMany({
+        where: {
+          ownerUserId: session.sub,
+          scope: 'delegatable',
+          revokedAt: null,
+          provider: { in: providersInInbox },
+        },
+        select: { provider: true },
+      });
+  const approverHasKey: Record<string, boolean> = {};
+  for (const provider of providersInInbox) approverHasKey[provider] = false;
+  for (const k of approverKeys) approverHasKey[k.provider] = true;
+
   return NextResponse.json({
     ok: true,
     requests: rows.map((r) => ({
@@ -38,11 +58,26 @@ export async function GET() {
       status: r.status,
       createdAt: r.createdAt,
     })),
+    approverHasKey,
   });
 }
 
 export async function POST(req: Request) {
   const session = await requireSession();
+
+  // D368 · defense-in-depth · the STAFF-request flow is meaningless for
+  // roles that already can own personal keys — LEADER/FOUNDER/SYSTEM hitting
+  // this endpoint is either the pre-D368 chicken-and-egg bug or a scripted
+  // caller bypassing the client gate. Refuse with a hint pointing at the
+  // install path so the client can render the same instruction the modal does.
+  const canOwn = await hasWsRole(session, 'LEADER');
+  if (canOwn) {
+    return NextResponse.json(
+      { ok: false, error: 'role-cannot-request', hint: 'LEADER/FOUNDER cài Personal Key tại /settings/ai-keys thay vì gửi yêu cầu.' },
+      { status: 403 },
+    );
+  }
+
   const { wsId } = await getEffectiveRole(session);
   if (!wsId) return NextResponse.json({ ok: false, error: 'no-workspace' }, { status: 400 });
 

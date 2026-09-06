@@ -1,7 +1,8 @@
-// K-ADS-SCANNER-HF-α · CP-1 · D364.
-// LKCRM canonical ephemeral feedback — inline toast local to the nearest
-// positioned parent (main body). Never viewport-fixed. 3s auto-dismiss.
-// Semantic type triple (ok / warn / error) with --status-*-fg left-stripe.
+// D364 · D366 (partial-supersede D364 anchor + timing + Ⓜ7a Provider wrapper).
+// LKCRM canonical ephemeral feedback — subtle self-dismissing toast pinned to
+// the viewport bottom-center so it stays visible regardless of scroll position.
+// 1.5s auto-dismiss. Semantic type triple (ok / warn / error) with
+// --status-*-fg left-stripe. TOP-fixed and full-viewport overlays remain BUG.
 'use client';
 
 import { createContext, useCallback, useContext, useRef, useState } from 'react';
@@ -23,25 +24,26 @@ export function InlineToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback((msg: string, type: ToastType = 'ok') => {
     if (timerRef.current) clearTimeout(timerRef.current);
     setToast({ msg, type, key: Date.now() });
-    timerRef.current = setTimeout(() => setToast(null), 3000);
+    // D366 partial-supersede D364 SPEC · timing 3s → 1.5s (Jason 06/09).
+    timerRef.current = setTimeout(() => setToast(null), 1500);
   }, []);
 
-  // Wrap in a positioned div so the toast auto-anchors to this subtree instead
-  // of falling back to <body> (viewport-fixed) — enforces D364 GUARD "local to
-  // main body" by component construction rather than consumer discipline.
+  // D366 partial-supersede Ⓜ7a HF-α · the positioned-parent wrapper is dropped
+  // because it made the toast anchor to the tallest ancestor (main body) rather
+  // than the viewport — invisible whenever the user was scrolled anywhere but
+  // page-bottom. The toast is now viewport-fixed at bottom-center (subtle,
+  // self-dismissing) so it stays visible regardless of scroll.
   return (
     <InlineToastContext.Provider value={{ show }}>
-      <div style={{ position: 'relative' }}>
-        {children}
-        {toast && (
-          <InlineToastView
-            key={toast.key}
-            msg={toast.msg}
-            type={toast.type}
-            onDismiss={() => setToast(null)}
-          />
-        )}
-      </div>
+      {children}
+      {toast && (
+        <InlineToastView
+          key={toast.key}
+          msg={toast.msg}
+          type={toast.type}
+          onDismiss={() => setToast(null)}
+        />
+      )}
     </InlineToastContext.Provider>
   );
 }
@@ -73,8 +75,11 @@ const STRIPE_BY_TYPE: Record<ToastType, string> = {
 // Static className built by string concatenation (NOT a template literal with
 // `${}`) so K-DS G-24c template-ternary guard stays green — extractor sees
 // literal strings and the stripe swap picks from the lookup above.
+// D366 partial-supersede D364 GUARD · `fixed` (was `absolute`) pins the toast
+// to the viewport bottom-center instead of the tallest positioned ancestor.
+// TOP-fixed and full-viewport overlays remain BUG per the updated GUARD.
 const TOAST_STATIC_CLASSES =
-  'lp-toast-anim absolute bottom-4 left-1/2 -translate-x-1/2 z-toast ' +
+  'lp-toast-anim fixed bottom-4 left-1/2 -translate-x-1/2 z-toast ' +
   'flex items-center gap-2 px-4 py-2 rounded-box ' +
   'bg-surface-panel border border-decorative border-l-4 shadow-panel ' +
   'pointer-events-auto text-sm';

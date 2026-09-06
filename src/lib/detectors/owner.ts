@@ -1,6 +1,15 @@
-// Owner detection — port từ LuckyAds core.js detectOwnerSignals.
-// 6 weighted signals (tokenAnchor 50 + fullSimAnchor 45 + jaccard 15/8 + imageOrVideo 18 + manyCreatives 10 + longRunning 8).
-// Anchor requirement: chỉ true khi có ≥1 anchor signal (token OR levenshtein-strong).
+// D367 · Owner detection — port from LuckyAds Extension core.js.
+//
+// SOURCE  : K:/CBC/CODE/LuckyAds/luckyads-extension/lib/core.js L138-280
+// EXT-SHA : a3662b9151ce42443e5a5f8427df0b2bfeca01e4 (v0.32.38)
+// P6-02   : pure heuristic + constants straight-port (PORT_FOREIGN_SOURCE
+//           exception · citing source + hash per P1-04).
+//
+// 6 weighted signals (tokenAnchor 50 + fullSimAnchor 45 + jaccard 15/8 +
+// imageOrVideo 18 + manyCreatives 10 + longRunning 8). Anchor requirement:
+// isOwner is only true when at least one anchor signal (tokenAnchor OR
+// fullSimAnchor) fires AND the total score ≥ 70. Without an anchor the
+// classifier flags every advertiser bidding on the brand name.
 
 const LEGAL_SUFFIX_PATTERN = /\b(inc|llc|ltd|limited|corp|corporation|co|gmbh|srl|s\.r\.l\.|bv|b\.v\.|plc|pty|ag|oy|ab|pte|sa|s\.a\.|kk|kabushiki\s+kaisha)\.?\b/gi;
 const GENERIC_DECORATOR_PATTERN = /\b(official|store|shop|shops|online|website|web|hq|company|brand|group|labs?|studio|technologies|technology|tech|systems?|solutions?|platform|media|digital|global|international|inc|usa|uk|eu|us|holdings?|industries|enterprises?)\b/gi;
@@ -114,3 +123,27 @@ export function detectOwnerSignals(opts: {
   const isOwner = anchored && score >= 70;
   return { isOwner, score, signals, brandLabel, cleanedName, fullSim, jaccard, reasons: Object.keys(signals) };
 }
+
+// Boolean detector · signature-compatible with the Extension callers
+// (advertiserName, domain, formats) plus optional opts for the count/days
+// signals. Preferred entry point for callers that only need the flag.
+export function detectOwner(
+  advertiserName?: string,
+  domain?: string,
+  formats?: string[],
+  opts: { creativeCount?: number; daysShown?: number } = {},
+): boolean {
+  return detectOwnerSignals({
+    advertiserName, domain, formats,
+    creativeCount: opts.creativeCount, daysShown: opts.daysShown,
+  }).isOwner;
+}
+
+// D367 · default thresholds ported from Extension DEFAULT_SETTINGS
+// (core.js L1-28). Applied when the UI Filters panel has not overridden them.
+export const DEFAULT_THRESHOLDS = {
+  winnerDays: 100,
+  vipAds: 10,
+  vipDays: 30,
+  vipMinActiveAdvertisers: 2,
+} as const;

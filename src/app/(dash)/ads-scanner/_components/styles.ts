@@ -13,9 +13,11 @@ export const btnDanger: CSSProperties = { ...btn, background: 'var(--badge-bad-b
 export const btnDisabled: CSSProperties = { ...btn, background: 'var(--border-decorative)', color: 'var(--text-secondary)', cursor: 'not-allowed', pointerEvents: 'none' };
 export const btnSm: CSSProperties = { ...btn, padding: 'var(--sp-2) var(--sp-3)', fontSize: 12 };
 export const muted: CSSProperties = { color: 'var(--text-secondary)', fontSize: 12 };
-export const th: CSSProperties = { padding: 'var(--sp-3) var(--sp-2b)', textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' };
+export const th: CSSProperties = { padding: 'var(--sp-3) var(--sp-2b)', textAlign: 'left', fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' };
 export const td: CSSProperties = { padding: 'var(--sp-2b)', verticalAlign: 'middle' };
-export const tableStyle: CSSProperties = { width: '100%', borderCollapse: 'collapse', fontSize: 12 };
+// D366 · cell baseline 14 (was 12) · font-mono replaced by tabular-nums on
+// numeric columns per D366 GUARD; column-family coherence stays for dates.
+export const tableStyle: CSSProperties = { width: '100%', borderCollapse: 'collapse', fontSize: 14 };
 export const tableHead: CSSProperties = { background: 'var(--surface-page)' };
 export const emptyRow: CSSProperties = { padding: 'var(--sp-6)', textAlign: 'center', color: 'var(--text-secondary)' };
 export const chip: CSSProperties = { padding: 'var(--sp-1) var(--sp-3)', fontSize: 11, background: 'var(--surface-raised)', border: '1px solid var(--border-decorative)', borderRadius: 'var(--radius-box)', cursor: 'pointer', color: 'var(--text-primary)' };

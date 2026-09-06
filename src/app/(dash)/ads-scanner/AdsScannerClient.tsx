@@ -30,7 +30,7 @@ import {
   ScanConsolePanel,
   ScanForm,
   SessionsView,
-  StatusModeDetail,
+  AdsScannerFilters,
   ViewTabRow,
   defaultViewForMode,
   viewsForMode,
@@ -103,13 +103,29 @@ function AdsScannerBody() {
   // CP-4 · post-scan latch — pre-scan empty state vs post-scan-zero empty state.
   const [hasScanned, setHasScanned] = useState(false);
 
-  const [statusMode, setStatusMode] = useState<StatusMode>('all');
+  // D367 · CP-6 · statusMode narrowed to 'all' | 'winner' | 'vip'; the pre-HF-β
+  // 'active' chip is retired (thresholds are now surfaced in the always-visible
+  // Filters panel). Migrate any localStorage-persisted 'active' selection to
+  // 'all' so returning users don't see an unknown-mode fallback (PLAN §9 R5).
+  const [statusMode, setStatusMode] = useState<StatusMode>(() => {
+    if (typeof window === 'undefined') return 'all';
+    try {
+      const persisted = window.localStorage.getItem('ads-scanner-status-mode');
+      if (persisted === 'winner' || persisted === 'vip') return persisted;
+      return 'all';
+    } catch {
+      return 'all';
+    }
+  });
   const [filterFormat, setFilterFormat] = useState('all');
-  const [activeDays, setActiveDays] = useState('7');
-  // CP-3 · D357 drop "Mới Nhú" chip → newDays/onlyNew state removed (M25 badge stays per-row).
+  // D367 · CP-6 · the pre-HF-β 'active' chip threshold is retired. Winner + VIP
+  // threshold state kept + a new min-other-active-advertisers lever added to
+  // match the Extension DEFAULT_SETTINGS shape ported to
+  // `src/lib/detectors/owner.ts`.
   const [winnerDays, setWinnerDays] = useState('30');
   const [vipAds, setVipAds] = useState('5');
   const [vipDays, setVipDays] = useState('60');
+  const [vipMinActiveAdvertisers, setVipMinActiveAdvertisers] = useState('2');
   const [advertiserFilter, setAdvertiserFilter] = useState('');
   const [searchFilter, setSearchFilter] = useState('');
 
@@ -164,10 +180,10 @@ function AdsScannerBody() {
       p.set('view', view);
       p.set('statusMode', statusMode);
       if (filterFormat !== 'all') p.set('format', filterFormat);
-      if (activeDays) p.set('activeDays', activeDays);
       if (winnerDays) p.set('winnerDays', winnerDays);
       if (vipAds) p.set('vipAds', vipAds);
       if (vipDays) p.set('vipDays', vipDays);
+      if (vipMinActiveAdvertisers) p.set('vipMinActiveAdvertisers', vipMinActiveAdvertisers);
       if (searchFilter) p.set('q', searchFilter);
       if (advertiserFilter) p.set('advertiserId', advertiserFilter);
       const limitNum = pageSize === 'all' ? 1000 : pageSize;
@@ -185,8 +201,12 @@ function AdsScannerBody() {
     } finally { setLoadingResults(false); }
   }
 
-  useEffect(() => { setPage(1); }, [view, statusMode, filterFormat, activeDays, winnerDays, vipAds, vipDays, searchFilter, advertiserFilter, sortDir]);
-  useEffect(() => { loadResults(); setSelected(new Set()); /* eslint-disable-next-line */ }, [view, statusMode, filterFormat, activeDays, winnerDays, vipAds, vipDays, searchFilter, advertiserFilter, page, pageSize, sortDir]);
+  useEffect(() => { setPage(1); }, [view, statusMode, filterFormat, winnerDays, vipAds, vipDays, vipMinActiveAdvertisers, searchFilter, advertiserFilter, sortDir]);
+  useEffect(() => { loadResults(); setSelected(new Set()); /* eslint-disable-next-line */ }, [view, statusMode, filterFormat, winnerDays, vipAds, vipDays, vipMinActiveAdvertisers, searchFilter, advertiserFilter, page, pageSize, sortDir]);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try { window.localStorage.setItem('ads-scanner-status-mode', statusMode); } catch { /* noop */ }
+  }, [statusMode]);
 
   async function startScan() {
     const targets = targetsInput.split(/[\r\n,;]+/).map((s) => s.trim()).filter(Boolean);
@@ -477,12 +497,15 @@ function AdsScannerBody() {
               active={statusMode}
               onChange={setStatusMode}
             />
-            <StatusModeDetail
-              statusMode={statusMode}
-              activeDays={activeDays} setActiveDays={setActiveDays}
-              winnerDays={winnerDays} setWinnerDays={setWinnerDays}
-              vipAds={vipAds} setVipAds={setVipAds}
-              vipDays={vipDays} setVipDays={setVipDays}
+            <AdsScannerFilters
+              winnerDays={winnerDays}
+              vipAds={vipAds}
+              vipDays={vipDays}
+              vipMinActiveAdvertisers={vipMinActiveAdvertisers}
+              onWinnerDaysChange={setWinnerDays}
+              onVipAdsChange={setVipAds}
+              onVipDaysChange={setVipDays}
+              onVipMinActiveAdvertisersChange={setVipMinActiveAdvertisers}
             />
             <FilterToolbar
               view={view}
