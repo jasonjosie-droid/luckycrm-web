@@ -1,16 +1,22 @@
 // IA/N1b-1 (2026-08-12) — SOURCE-TRUTH GUARD cho khối N1b-1.
 // KT/K2b (2026-08-14) · V5 rebase: /projects → /affiliate-offers (D64).
+// K-AFFOFF-V2-β (2026-09-08 · D380 §STAGE-VOCAB + §COMMISSION-ACCRUAL · D381):
+//   Assertion (a) rewritten from TABS array to WorkflowLadderChips import +
+//   7 stage vocab (research/testing/scale/pause/stop/rejected/scam per D055).
+//   Assertion (c) retired — ExplainButton removed per spec baked (Jason "100%
+//   spec parity" · D371 precedent · D380 GUARD). Grep guarantees zero call site.
+//   Assertion (d) label updated to spec:164 "Chi tiết →" (was "Xem chi tiết →").
 //
 // 7 bất biến (đọc file thật bằng readFileSync — feedback-test-guard-reads-source):
 //
-//   (a) list `/affiliate-offers` còn đủ 4 tab: research/running/blacklist/all
-//       (whitelist enum).
+//   (a) list `/affiliate-offers` import WorkflowLadderChips + declare 7-stage
+//       vocab (research/testing/scale/pause/stop/rejected/scam · D055 whitelist).
 //   (b) SummaryStrip đọc `inv1.unresolvedCids`/`unresolvedUsd` từ
 //       fetchWorkspaceSummary — CẤM đọc `violatingCids`/`violated`
 //       (rỗng theo cấu trúc — cockpit-d-shipped ràng buộc #1).
-//   (c) nút <ExplainButton topic="billing-canon" /> tồn tại ở summary strip
-//       (D24 · 1/4 bề mặt tiền mới).
-//   (d) nhãn nút "Xem chi tiết →" tồn tại, CẤM "Resolve →"
+//   (c) ExplainButton KHÔNG còn ở /affiliate-offers (spec-parity D380 · Jason
+//       phán 100% spec · ExplainButton absent from spec baked).
+//   (d) nhãn alert link "Chi tiết →" tồn tại (spec:164), CẤM "Resolve →"
 //       (§4.5e · không hứa thứ hệ không làm được).
 //   (e) `/accounts` cột "Offer" NẰM GIỮA "Login email" và "Employee"
 //       (§4.5c · thay vị trí cột Project mà N0 gỡ).
@@ -52,20 +58,23 @@ function stripComments(src) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-// (a) list /affiliate-offers: 4 tab enum
+// (a) list /affiliate-offers · K-AFFOFF-V2-β: WorkflowLadderChips + 7 stage vocab
 // ═══════════════════════════════════════════════════════════════════════
-console.log('\n▪ (a) /affiliate-offers · 4 tab enum');
+console.log('\n▪ (a) /affiliate-offers · WorkflowLadderChips + 7-stage vocab (D055 · D380)');
 {
   const src = read('src/app/(dash)/affiliate-offers/page.tsx');
-  // Phải có TABS array chứa cả 4 key (regex neo cú pháp tránh substring giả)
-  const tabsMatch = src.match(/TABS[^=]*=\s*\[([\s\S]*?)\]/);
-  assert(tabsMatch, 'affiliate-offers/page.tsx có TABS array');
-  if (tabsMatch) {
-    const body = tabsMatch[1];
-    for (const key of ['research', 'running', 'blacklist', 'all']) {
-      // Regex neo `key:` không chỉ substring — chống ca chèn key giả trong comment
-      const re = new RegExp(`key:\\s*['\"]${key}['\"]`);
-      assert(re.test(body), `TABS có key: '${key}'`);
+  // Import WorkflowLadderChips (β spec-first replacement for TABS)
+  assert(/from ['"]@\/components\/filter-chips\/WorkflowLadderChips['"]/.test(src),
+    'import WorkflowLadderChips từ @/components/filter-chips/WorkflowLadderChips');
+  // 7-stage vocab (D055 whitelist · D380 §STAGE-VOCAB English chip filter row)
+  const stageMapMatch = src.match(/STAGE_KEY_TO_VN[^=]*=\s*\{([\s\S]*?)\}/);
+  assert(stageMapMatch, 'affiliate-offers/page.tsx có STAGE_KEY_TO_VN mapping');
+  if (stageMapMatch) {
+    const body = stageMapMatch[1];
+    for (const key of ['research', 'testing', 'scale', 'pause', 'stop', 'rejected', 'scam']) {
+      // Regex neo `key:` chống ca chèn key giả trong comment
+      const re = new RegExp(`\\b${key}:\\s*['\"]`);
+      assert(re.test(body), `STAGE_KEY_TO_VN có key: '${key}'`);
     }
   }
 }
@@ -83,25 +92,25 @@ console.log('\n▪ (b) SummaryStrip nguồn INV-1 đúng (unresolved*, cấm vio
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-// (c) ExplainButton topic="billing-canon" ở strip (D24)
+// (c) ExplainButton RETIRED · K-AFFOFF-V2-β spec-parity (D380 · Jason 100% spec)
 // ═══════════════════════════════════════════════════════════════════════
-console.log('\n▪ (c) ExplainButton topic="billing-canon" tồn tại');
+console.log('\n▪ (c) ExplainButton KHÔNG còn ở /affiliate-offers (D380 spec-parity)');
 {
-  const src = read('src/app/(dash)/affiliate-offers/page.tsx');
-  // Neo cả 2: import ExplainButton + gắn topic="billing-canon" (JSX)
-  assert(/from ['"]@\/components\/ExplainButton['"]/.test(src),
-    'import ExplainButton từ @/components/ExplainButton');
-  assert(/<ExplainButton\s+topic=["']billing-canon["']/.test(src),
-    '<ExplainButton topic="billing-canon" ...> có mặt');
+  const src = stripComments(read('src/app/(dash)/affiliate-offers/page.tsx'));
+  // Retire pre-D380 assertion — spec baked has no ExplainButton on this route.
+  assert(!/from ['"]@\/components\/ExplainButton['"]/.test(src),
+    'KHÔNG import ExplainButton (D380 spec-parity removes it)');
+  assert(!/<ExplainButton\b/.test(src),
+    'KHÔNG có <ExplainButton ...> JSX (D380 spec-parity)');
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-// (d) nhãn "Xem chi tiết →", CẤM "Resolve →"
+// (d) nhãn alert link "Chi tiết →" (spec:164), CẤM "Resolve →"
 // ═══════════════════════════════════════════════════════════════════════
-console.log('\n▪ (d) nhãn nút "Xem chi tiết →" · CẤM "Resolve →"');
+console.log('\n▪ (d) nhãn link alert "Chi tiết →" (spec:164) · CẤM "Resolve →"');
 {
   const src = stripComments(read('src/app/(dash)/affiliate-offers/page.tsx'));
-  assert(/Xem chi tiết →/.test(src), 'nhãn "Xem chi tiết →" có mặt');
+  assert(/Chi tiết →/.test(src), 'nhãn "Chi tiết →" có mặt (spec:164)');
   assert(!/Resolve →/.test(src), 'nhãn "Resolve →" KHÔNG có (code, không tính comment)');
   // Neo đích: link phải trỏ /cid-risk?status=unresolved
   assert(/\/cid-risk\?status=unresolved/.test(src),

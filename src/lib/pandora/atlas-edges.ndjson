@@ -21,7 +21,6 @@
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"GoogleAdsAccount","toType":"model","kind":"db"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"Taxonomy","toType":"model","kind":"db"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"User","toType":"model","kind":"db"}
-{"from":"/affiliate-offers","fromType":"page","to":"Taxonomy","toType":"model","kind":"db"}
 {"from":"/alerts","fromType":"page","to":"Alert","toType":"model","kind":"db"}
 {"from":"/analytics-hub/ai","fromType":"page","to":"AiInsight","toType":"model","kind":"db"}
 {"from":"/analytics-hub/commission","fromType":"page","to":"CommissionEntry","toType":"model","kind":"db"}
@@ -506,11 +505,10 @@
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/ws-scope.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers/new","fromType":"page","to":"/affiliate-offers/new","toType":"page","kind":"import"}
 {"from":"/affiliate-offers/new","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
-{"from":"/affiliate-offers","fromType":"page","to":"src/components/ExplainButton.tsx","toType":"component","kind":"import"}
+{"from":"/affiliate-offers","fromType":"page","to":"src/components/filter-chips/WorkflowLadderChips.tsx","toType":"component","kind":"import"}
 {"from":"/affiliate-offers","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/affiliate-offers","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers","fromType":"page","to":"src/lib/cockpit/fetch-data.ts","toType":"lib","kind":"import"}
-{"from":"/affiliate-offers","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers","fromType":"page","to":"src/lib/offers/list.ts","toType":"lib","kind":"import"}
@@ -921,6 +919,7 @@
 {"from":"src/components/data-health/DataHealthBanner.tsx","fromType":"component","to":"src/lib/sync-health/alerts.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/components/ExplainButton.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/filter-chips/StatusChipRow.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"src/components/filter-chips/WorkflowLadderChips.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/InsightBadge.tsx","fromType":"component","to":"src/components/skin/StatusPill.tsx","toType":"component","kind":"import"}
 {"from":"src/components/LiveIndicator.tsx","fromType":"component","to":"src/components/useEventStream.ts","toType":"component","kind":"import"}
 {"from":"src/components/management/ActivityLogView.tsx","fromType":"component","to":"src/components/useEventStream.ts","toType":"component","kind":"import"}

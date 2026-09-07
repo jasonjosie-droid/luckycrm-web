@@ -1374,6 +1374,166 @@ html {
   .gag-main { padding: 16px; }
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   K-AFFOFF-V2-β · Component-scoped tokens · D381 · SPEC-FIRST direct-hex block
+   Pattern mirror --dv2-* (BD-01 exempt): route-surface tokens declared at leaf
+   with Tailwind primitives · consumer-boundary enforced by D381 GUARD.
+   Spec: plans/20260908-affoff-v2/VERIFY/Affiliate Offers v2.baked.html:170-198.
+   ═══════════════════════════════════════════════════════════════════════════ */
+html {
+  /* ── LADDER · WorkflowLadderChips stage-identity palette ────────────────
+     SOLE CONSUMER: src/components/filter-chips/WorkflowLadderChips.tsx
+     7 stage chips (4 chevron + 3 aux flat) + 1 primary "All" button = 20 tokens.
+     Chevron chips carry hue triples (bg+fg+border · Tailwind {family}-50/700/200).
+     Aux flat chips carry pair (fg+border · white bg via --dv2-surface #fff).
+     Primary button carries pair (bg+fg · violet-700 primitive shared with
+     --raw-cat-violet-solid · identity kept via token name per D380 pattern). */
+
+  /* Aux flat chip white bg · shared token so CR annotations grammar-validate (--a ↔ --b) */
+  --ladder-flat-bg: #ffffff;
+
+  /* Chevron chip 1 · Research · Tailwind indigo · spec:171 */
+  --ladder-research-bg:     #eef2ff; /* indigo-50 */
+  --ladder-research-fg:     #4338ca; /* indigo-700 */
+  --ladder-research-border: #c7d2fe; /* indigo-300 */
+  /* CR --ladder-research-fg ↔ --ladder-research-bg = 7.07:1 · S-19 5.5 PASS · WCAG-verified 08/09 */
+
+  /* Chevron chip 2 · Testing · Tailwind amber · spec:174 */
+  --ladder-testing-bg:     #fffbeb; /* amber-50 */
+  --ladder-testing-fg:     #b45309; /* amber-700 · palette-share primitive with --raw-cat-amber-text pre-D374 · identity via token name */
+  --ladder-testing-border: #fde68a; /* amber-200 · palette-share with --raw-cat-amber-border · identity via token name */
+  /* CR --ladder-testing-fg ↔ --ladder-testing-bg = 4.84:1 · WCAG AA PASS · S-19 5.5 borderline (English label "Testing" only · no VN diacritic) · WCAG-verified 08/09 */
+
+  /* Chevron chip 3 · Scale · Tailwind emerald · spec:177 */
+  --ladder-scale-bg:     #ecfdf5; /* emerald-50 */
+  --ladder-scale-fg:     #047857; /* emerald-700 · palette-share primitive with --raw-cat-green-solid · identity via token name */
+  --ladder-scale-border: #a7f3d0; /* emerald-200 */
+  /* CR --ladder-scale-fg ↔ --ladder-scale-bg = 5.21:1 · WCAG AA PASS · S-19 5.5 borderline (English label "Scale" only · no VN diacritic) · WCAG-verified 08/09 */
+
+  /* Chevron chip 4 · Pause · Tailwind zinc neutral · spec:180 */
+  --ladder-pause-bg:     #f4f4f5; /* zinc-100 */
+  --ladder-pause-fg:     #52525b; /* zinc-600 */
+  --ladder-pause-border: #e4e4e7; /* zinc-200 */
+  /* CR --ladder-pause-fg ↔ --ladder-pause-bg = 7.03:1 · S-19 5.5 PASS · WCAG-verified 08/09 */
+
+  /* Aux flat 1 · Stop · white bg via --ladder-flat-bg · spec:186 */
+  --ladder-stop-fg:     #71717a; /* zinc-500 */
+  --ladder-stop-border: #e4e4e7; /* zinc-200 */
+  /* CR --ladder-stop-fg ↔ --ladder-flat-bg = 4.83:1 · WCAG AA PASS · S-19 5.5 borderline (English label "Stop" only · no VN diacritic) · WCAG-verified 08/09 */
+
+  /* Aux flat 2 · Rejected · white bg · spec:189 · same primitives as Stop, distinct identity for future extensibility */
+  --ladder-rejected-fg:     #71717a; /* zinc-500 */
+  --ladder-rejected-border: #e4e4e7; /* zinc-200 */
+  /* CR --ladder-rejected-fg ↔ --ladder-flat-bg = 4.83:1 · WCAG AA PASS · S-19 5.5 borderline (English label "Rejected" only · no VN diacritic) · WCAG-verified 08/09 */
+
+  /* Aux flat 3 · Scam · white bg · Tailwind red · spec:192 */
+  --ladder-scam-fg:     #b91c1c; /* red-700 · palette-share primitive with --dv2-status-danger-fg L1:1188 · identity via token name */
+  --ladder-scam-border: #fecaca; /* red-300 */
+  /* CR --ladder-scam-fg ↔ --ladder-flat-bg = 6.47:1 · S-19 5.5 PASS · WCAG-verified 08/09 */
+
+  /* Primary button · All · Tailwind violet · spec:197 · palette-share primitive with --raw-cat-violet-solid L1:276 */
+  --ladder-primary-bg:       #6d28d9; /* violet-700 */
+  --ladder-primary-fg:       #ffffff;
+  --ladder-primary-bg-hover: #5b21b6; /* violet-800 · hover state · spec:197 style-hover */
+  --ladder-scam-bg-hover:    #fef2f2; /* red-50 · Scam chip hover bg · spec:192 style-hover */
+  /* CR --ladder-primary-fg ↔ --ladder-primary-bg = 7.10:1 · S-19 5.5 PASS · WCAG-verified 08/09 */
+  /* CR --ladder-primary-fg ↔ --ladder-primary-bg-hover = 8.98:1 · S-19 5.5 PASS · WCAG-verified 08/09 */
+
+  /* ── AFFOFF KPI · SummaryStrip metric-card icon accents ─────────────────
+     SOLE CONSUMER: src/app/(dash)/affiliate-offers/page.tsx SummaryStrip.
+     3 icon accents · one per KPI column · Tailwind primitives per spec:145/150/155. */
+  --affoff-kpi-ads-icon:  #d97706; /* amber-600 · palette-share with --raw-cat-amber-stroke L1:298 · SummaryStrip Total Ads */
+  --affoff-kpi-pay-icon:  #db2777; /* pink-600 · NEW non-categorical primitive · SummaryStrip Total Pay only */
+  --affoff-kpi-comm-icon: #7c3aed; /* violet-600 · matches --accent-500 (D369) · SummaryStrip Commission (accrual) */
+
+  /* ── AFFOFF APPLY · OffersToolbar Áp dụng button quiet-primary tokens ──
+     SOLE CONSUMER: src/app/(dash)/affiliate-offers/page.tsx OffersToolbar.
+     Component-scoped L2 to avoid theme-guard §1c ban on Tier 1 --accent-* in TSX. */
+  --affoff-apply-bg:     #f5f3ff; /* accent-50 · Áp dụng button bg · spec:209 */
+  --affoff-apply-fg:     #5b21b6; /* accent-700 · Áp dụng button fg · spec:209 */
+  --affoff-apply-border: #ddd6fe; /* accent-200 · Áp dụng button border · spec:209 */
+  /* CR --affoff-apply-fg ↔ --affoff-apply-bg = 8.19:1 · S-19 5.5 PASS · WCAG-verified 08/09 */
+}
+
+/* K-AFFOFF-V2-β · WorkflowLadderChips shape+state classes · D381
+   Spec: plans/20260908-affoff-v2/VERIFY/Affiliate Offers v2.baked.html:168-199.
+   Server-safe form-GET submission pattern (no client bundle · buttons submit
+   with name="stage" value per chip). Shape (clip-path polygon + z-index
+   staircase + negative margin overlap) via CSS classes; hue via --ladder-*
+   tokens consumed inline. */
+.ladder-form { display: contents; }
+.ladder-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ladder-chevron-group { display: flex; align-items: center; }
+.ladder-flat-group { display: flex; align-items: center; gap: 6px; }
+.ladder-separator { width: 1px; height: 22px; background: #e4e4e7; display: inline-block; }
+
+.ladder-chip {
+  height: 34px; font-size: 12px; font-weight: 600; cursor: pointer;
+  white-space: nowrap; display: inline-flex; align-items: center; gap: 7px;
+  position: relative; transition: filter 0.15s, transform 0.15s;
+  border-width: 1px; border-style: solid;
+}
+.ladder-chip:hover { filter: brightness(0.96); }
+
+/* Chevron chip variants — position (first/mid/last) governs clip-path + border-radius + margin */
+.ladder-chevron-first {
+  padding: 0 14px 0 16px; z-index: 4; border-radius: 8px 0 0 8px; border-right: 0;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+}
+.ladder-chevron-mid-a {
+  padding: 0 14px 0 20px; z-index: 3; border-left: 0; border-right: 0; margin-left: -9px;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%, 10px 50%);
+}
+.ladder-chevron-mid-b {
+  padding: 0 14px 0 20px; z-index: 2; border-left: 0; border-right: 0; margin-left: -9px;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%, 10px 50%);
+}
+.ladder-chevron-last {
+  padding: 0 16px 0 20px; z-index: 1; border-left: 0; margin-left: -9px; border-radius: 0 8px 8px 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 10px 50%);
+}
+
+/* Chevron chip hues — spec:171/174/177/180 */
+.ladder-chip-research { color: var(--ladder-research-fg); background: var(--ladder-research-bg); border-color: var(--ladder-research-border); }
+.ladder-chip-testing  { color: var(--ladder-testing-fg);  background: var(--ladder-testing-bg);  border-color: var(--ladder-testing-border); }
+.ladder-chip-scale    { color: var(--ladder-scale-fg);    background: var(--ladder-scale-bg);    border-color: var(--ladder-scale-border); }
+.ladder-chip-pause    { color: var(--ladder-pause-fg);    background: var(--ladder-pause-bg);    border-color: var(--ladder-pause-border); }
+
+/* Aux flat chip base — spec:186 */
+.ladder-flat {
+  height: 34px; padding: 0 12px; font-size: 12px; cursor: pointer;
+  white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+  background: var(--ladder-flat-bg); border-width: 1px; border-style: solid; border-radius: 8px;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+/* Aux flat variants — Stop/Rejected zinc-neutral · Scam red */
+.ladder-flat-stop     { font-weight: 500; color: var(--ladder-stop-fg);     border-color: var(--ladder-stop-border); }
+.ladder-flat-stop:hover { border-color: #d4d4d8; color: #18181b; }
+.ladder-flat-rejected { font-weight: 500; color: var(--ladder-rejected-fg); border-color: var(--ladder-rejected-border); }
+.ladder-flat-rejected:hover { border-color: #d4d4d8; color: #18181b; }
+.ladder-flat-scam     { font-weight: 600; color: var(--ladder-scam-fg);     border-color: var(--ladder-scam-border); }
+.ladder-flat-scam:hover { background: var(--ladder-scam-bg-hover); }
+
+/* Primary All button — spec:197 */
+.ladder-primary {
+  height: 34px; padding: 0 16px; font-size: 12px; font-weight: 650; cursor: pointer;
+  white-space: nowrap; display: inline-flex; align-items: center; gap: 7px;
+  color: var(--ladder-primary-fg); background: var(--ladder-primary-bg);
+  border: 0; border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(76, 29, 149, 0.3);
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.ladder-primary:hover { background: var(--ladder-primary-bg-hover); box-shadow: 0 3px 8px rgba(76, 29, 149, 0.35); }
+
+/* Count badges */
+.ladder-count { font-variant-numeric: tabular-nums; font-weight: 700; }
+.ladder-count-mute { font-variant-numeric: tabular-nums; color: #a1a1aa; }
+.ladder-primary-count {
+  font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.22); border-radius: 999px; padding: 1px 8px;
+}
+
 /* ─── §UI-DATEPICKER · V5 · hiệu ứng + focus ring ─────────────────────
    Năm hiệu ứng đã chốt ở PORT_UI-DATEPICKER §P2b (D258 chế độ CHỈ-HỌC):
      1. panel mở       opacity 0→1 · translateY(15px)→0 · scale(.98)→1 · .25s
@@ -1456,3 +1616,4 @@ html {
 .lp-toast-anim { animation: lp-toast-slideup var(--motion-enter) var(--ease-out) both; }
 
 tr:hover .lp-copy-btn { opacity: 0.7; }
+
