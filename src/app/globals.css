@@ -1013,8 +1013,13 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+@keyframes v2grow {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
 @media (prefers-reduced-motion: reduce) {
-  [class*="v2fade"], [style*="v2fade"], [style*="v2brand"] { animation: none !important; }
+  [class*="v2fade"], [style*="v2fade"], [style*="v2brand"],
+  [class*="v2grow"], [style*="v2grow"] { animation: none !important; }
 }
 
 /* ═════════════════════════════════════════════════════════════════════
