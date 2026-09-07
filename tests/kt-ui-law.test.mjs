@@ -63,6 +63,10 @@ export const SHADOW_ALLOWLIST = [
   '--dv2-shadow-tip',
   // K-DASH-V2-CHART additions · chart card + donut card + chart tooltip
   '.dv2-chart-card', '.dv2-donut-card', '.dv2-chart-tip',
+  // K-DASH-V2-BOTTOM · v2ring alert-icon pulse (globals.css keyframe) +
+  // AlertStrip card boxShadow inline (D371 spec §alert-banner elevation).
+  '--dv2-ring-v2ring-a', '--dv2-ring-v2ring-b', '--dv2-ring-v2ring-c',
+  '--dv2-shadow-alert-card',
   // K-DASH-V2-SHELL · CSS class-based hovers in globals.css :root chrome block
   // use box-shadow directly (no per-hover token). Include the class names as
   // allowlist tokens: any hover style line references the class name.

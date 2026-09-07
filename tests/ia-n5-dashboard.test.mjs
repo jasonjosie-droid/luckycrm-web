@@ -218,9 +218,16 @@ assert(
 );
 
 const newProjCode = stripComments(readFileSync(NEW_PROJECTS_FILE, 'utf8'));
+// K-DASH-V2-BOTTOM · D371 §bottom-new-offers §11 partial-super D13 (per D199):
+// header text is "New Offers" (no separator) + separate caption "24h qua"
+// (Vietnamese time span). Old "New Offers · last 24h" concatenation retired.
 assert(
-  /New Offers · last 24h/.test(newProjCode),
-  'NewProjectsW18.tsx header "New Offers · last 24h"',
+  />\s*New Offers\s*</.test(newProjCode),
+  'NewProjectsW18.tsx header "New Offers" (D371 §bottom-new-offers §11)',
+);
+assert(
+  /24h qua/.test(newProjCode),
+  'NewProjectsW18.tsx has "24h qua" caption (D371 §bottom-new-offers §11)',
 );
 assert(
   !/Dự án mới 24h/.test(newProjCode),
@@ -228,9 +235,12 @@ assert(
 );
 
 const tasksCode2 = stripComments(readFileSync(TASKS_CARD_FILE, 'utf8'));
+// K-DASH-V2-BOTTOM · D371 §bottom-tasks §1 partial-super D13 (per D199):
+// header text is "Tasks" (H2) + separate count pill <span>{tasks.length}</span>.
+// Old "Tasks (N)" paren concatenation retired.
 assert(
-  /Tasks \(/.test(tasksCode2),
-  'TasksCard.tsx header "Tasks (…)" (bỏ "Nhiệm vụ")',
+  /Tasks\s*</.test(tasksCode2),
+  'TasksCard.tsx header "Tasks" (D371 §bottom-tasks §1 · pill separate)',
 );
 assert(
   !/Nhiệm vụ/.test(tasksCode2),

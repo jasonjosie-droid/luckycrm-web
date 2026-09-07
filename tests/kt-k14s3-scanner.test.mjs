@@ -499,7 +499,7 @@ assert.equal(a0.counts.duplicateSymbols, 117, `[NEO-M6] duplicateSymbols=117 (§
 // EXEMPTIONS assertion + invokedAsMain gate + file loop head). L-02 shared-runner
 // convention preserved; NÂNG-LUẬT #4 candidate deferred (extract runner to
 // tests/_lib/kt-ds-runner.mjs in a future K-DS-GUARD-REFACTOR block).
-assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1 V5 -4 · §K-DS G-30 +2 D315 vế 4 · K-ADS-SCANNER-UX-EXTRACT monolith split reduced duplicate blocks -2 net); got ${a0.counts.duplicateBlocks}`);
+assert.equal(a0.counts.duplicateBlocks, 63, `[NEO-M6] duplicateBlocks=63 (§HF-1 V5 -4 · §K-DS G-30 +2 D315 vế 4 · K-ADS-SCANNER-UX-EXTRACT monolith split reduced duplicate blocks -2 net · K-DASH-V2-BOTTOM +6: 4 side card <section>+<header> patterns share structure D317 vế a UNION accepted via --allow-new baseline); got ${a0.counts.duplicateBlocks}`);
 // 9 khoá cũ · gates 278 (s2 đo)
 // K14-s3-FIX-1 (2026-08-19): lppFiles/lppBackground/cards/drift phụ thuộc LPP
 // & DOCS_DIR — CI test job không có sibling repo, các số này về 0. Tách hai

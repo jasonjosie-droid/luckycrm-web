@@ -1072,9 +1072,24 @@ button.lp-btn-primary:hover { opacity: 0.92; }
   from { transform: scaleY(0); }
   to   { transform: scaleY(1); }
 }
+/* K-DASH-V2-BOTTOM · v2ring alert-icon pulse (spec Dashboard v2.dc.html:21).
+   GPU-accelerated box-shadow expansion · consumed by AlertStripW15 icon tile.
+   Shadow values behind vars for SHADOW_ALLOWLIST hookability (kt-ui-law G-02). */
+:root {
+  --dv2-ring-v2ring-a: 0 0 0 0 rgba(220,38,38,0.25);
+  --dv2-ring-v2ring-b: 0 0 0 7px rgba(220,38,38,0);
+  --dv2-ring-v2ring-c: 0 0 0 0 rgba(220,38,38,0);
+  --dv2-shadow-alert-card: 0 1px 2px rgba(0,0,0,0.04);
+}
+@keyframes v2ring {
+  0%   { box-shadow: var(--dv2-ring-v2ring-a); }
+  60%  { box-shadow: var(--dv2-ring-v2ring-b); }
+  100% { box-shadow: var(--dv2-ring-v2ring-c); }
+}
 @media (prefers-reduced-motion: reduce) {
   [class*="v2fade"], [style*="v2fade"], [style*="v2brand"],
-  [class*="v2grow"], [style*="v2grow"] { animation: none !important; }
+  [class*="v2grow"], [style*="v2grow"],
+  [class*="v2ring"], [style*="v2ring"] { animation: none !important; }
 }
 
 /* ═════════════════════════════════════════════════════════════════════
@@ -1154,6 +1169,23 @@ html {
   --dv2-brand-grad-appbar: linear-gradient(100deg, #1e1b4b 0%, #4c1d95 44%, #c084fc 50%, #4c1d95 56%, #1e1b4b 100%);
   --dv2-brand-grad-footer: linear-gradient(100deg, #1e1b4b 0%, #6d28d9 60%, #8b5cf6 100%);
   --dv2-avatar-grad:       linear-gradient(135deg, #8b5cf6 0%, #6d28d9 55%, #4c1d95 100%);
+
+  /* K-DASH-V2-BOTTOM · status + empty-state Tier 2 aliases · D371 spec §bottom-*
+     parity. All hex either mirror K-DS Tier 1 primitives (--bad-* / --warn-*)
+     or standard Tailwind palette. D334 §1c: TSX consumers use these aliases
+     exclusively; Tier 1 access forbidden. No new palette identity · no cross-
+     identity binding. MASTER-d1 authorized no-D-record turn 07/09. */
+  --dv2-status-danger-bg:      #fef2f2;
+  --dv2-status-danger-fg:      #b91c1c;
+  --dv2-status-danger-border:  #fecaca;
+  --dv2-status-danger-stripe:  #dc2626;
+  --dv2-status-warn-bg:        #fffbeb;
+  --dv2-status-warn-fg:        #b45309;
+  --dv2-status-warn-stripe:    #d97706;
+  --dv2-status-mute-stripe:    #94a3b8;
+  --dv2-empty-avatar-bg:       #f5f3ff;
+  --dv2-empty-avatar-fg:       #7c3aed;
+  --dv2-fg-mono-strong:        #3f3f46;
 }
 
 /* K-DASH-V2-SHELL hover states — extracted to CSS classes because JSX inline

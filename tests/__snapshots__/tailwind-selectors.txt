@@ -36,7 +36,6 @@
 .bg-primary
 .bg-primary\/5
 .bg-red-500\/5
-.bg-secondary
 .bg-status-bad-bg
 .bg-status-good-bg
 .bg-status-good-fg
@@ -55,7 +54,6 @@
 .blur
 .border
 .border-2
-.border-\[1\.5px\]
 .border-b
 .border-b-2
 .border-cat-cyan-stroke
@@ -156,7 +154,6 @@
 .h-1\.5
 .h-2
 .h-4
-.h-6
 .h-\[110px\]
 .h-\[150px\]
 .h-\[180px\]
@@ -222,10 +219,8 @@
 .list-none
 .lowercase
 .max-h-\[300px\]
-.max-h-\[460px\]
 .max-h-\[70vh\]
 .max-h-\[85vh\]
-.max-md\:min-h-\[340px\]
 .max-w-2xl
 .max-w-3xl
 .max-w-4xl
@@ -233,7 +228,6 @@
 .max-w-\[1400px\]
 .max-w-\[1560px\]
 .max-w-\[1600px\]
-.max-w-\[60\%\]
 .max-w-\[65ch\]
 .max-w-\[720px\]
 .max-w-full
@@ -266,14 +260,12 @@
 .md\:grid-cols-\[180px_1fr\]
 .md\:h-auto
 .md\:hidden
-.md\:inline
 .md\:items-center
 .md\:max-h-\[90vh\]
 .md\:max-w-\[720px\]
 .md\:max-w-none
 .md\:min-h-\[32px\]
 .md\:min-h-\[36px\]
-.md\:min-h-\[420px\]
 .md\:overflow-visible
 .md\:p-4
 .md\:pb-0
@@ -286,12 +278,10 @@
 .md\:w-full
 .min-h-\[132px\]
 .min-h-\[150px\]
-.min-h-\[24px\]
 .min-h-\[28px\]
 .min-h-\[32px\]
 .min-h-\[36px\]
 .min-h-\[44px\]
-.min-h-\[500px\]
 .min-h-full
 .min-h-screen
 .min-w-0
@@ -369,7 +359,6 @@
 .px-1\.5
 .px-2
 .px-3
-.px-3\.5
 .px-4
 .px-5
 .px-sp-2
@@ -489,7 +478,6 @@
 .w-24
 .w-4
 .w-48
-.w-6
 .w-8
 .w-\[88px\]
 .w-fit
@@ -498,7 +486,6 @@
 .whitespace-pre-wrap
 .xl\:grid-cols-4
 .xl\:grid-cols-5
-.xl\:min-h-\[500px\]
 .z-dropdown
 .z-modal
 .z-toast
