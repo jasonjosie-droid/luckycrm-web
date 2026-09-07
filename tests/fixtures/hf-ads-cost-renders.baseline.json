@@ -49,7 +49,7 @@
     },
     {
       "file": "src/app/(dash)/dashboard/DashboardV1Client.tsx",
-      "line": 106,
+      "line": 134,
       "field": "netCostWorkspaceUsd"
     },
     {
