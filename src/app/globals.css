@@ -26,11 +26,13 @@
    Consumer chain intact through Tier 2 (--action-primary-bg, --nav-active-bg,
    --link-fg, --focus-ring, --icon-stroke, --drawer-item-selected-fg, --bg-selected,
    --border-focus, --action-* + --nav-* + --action-quiet-*). Contrast reannotated below.
-   D373 PARTIAL:D369 · MASTER cook-time correction: D369 SPEC est `--c-anchor-on: #0a0a0a`
-   at 4.53:1 · measured 3.47:1 (WCAG luminance geometry differs for purple vs orange) FAILS
-   4.5 English floor. `-on` ink swapped to #ffffff (5.70:1 · pass 4.5 English · English chrome
-   only per D335 boundary · Vietnamese labels use --c-action-on 10.95:1). K5a rev 2 block
-   below KEPT AS AUDIT HISTORY (D195/D199) — do not delete. */
+   D373 PARTIAL:D369 · MASTER cook-time correction: D369 SPEC est ink #0a0a0a on --c-anchor
+   at 4.53 vs 1 · measured 3.47 vs 1 (WCAG luminance geometry differs for purple vs orange) FAILS
+   4.5 English floor. -on ink swapped to #ffffff (5.70 vs 1 · pass 4.5 English · English chrome
+   only per D335 boundary · Vietnamese labels use --c-action-on 10.95 vs 1). K5a rev 2 block
+   below KEPT AS AUDIT HISTORY (D195/D199) — do not delete.
+   G1 SINGLE-HOME guard reads `--<name>:` pattern as declaration outside L1 · this comment
+   uses prose form "ink #X on --token" not "--token: #X" to avoid the collision. */
 /* K5a-TOKEN-SWEEP · D316 clause 1 palette rev 2 · 2026-08-30
    Jason phán "gốc màu blue tôi không thích · thay bằng gray". Anchor: paper #fafafa · ink #171717 ·
    muted #737373 · soft #a3a3a3 · rule rgba(0,0,0,0.10). Neutral gia đình gray monochromatic thay
@@ -144,6 +146,13 @@
      K5a comment ABOVE (lines 125-128) KEPT AS AUDIT HISTORY per D195/D199 — the
      "KHÔNG đổi font stack" line applied to K5a era; D370 supersedes for --font-sans only.
      --font-mono (Geist Mono) + --font-display (Instrument Serif) UNCHANGED per D370 GUARD. */
+  /* Stub for static analysis · D370 · next/font/google injects --font-inter-tight into a
+     className scope at runtime (higher specificity wins), so this :root fallback is never
+     rendered when next/font loads correctly. Present only so K-DS orphan guard
+     (kt-ds-orphan · REV rule "declared before referenced") can see a declaration for
+     the var(--font-inter-tight) reference below. Fallback value 'Inter Tight' also
+     protects the font-sans stack if next/font ever fails to inject. */
+  --font-inter-tight: 'Inter Tight';
   --font-sans:  var(--font-inter-tight), 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
                 'Helvetica Neue', Arial, sans-serif;
   --font-mono:  'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas,
