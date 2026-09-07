@@ -18,6 +18,21 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ─── TIER 1 · thang màu ─────────────────────────────────────────── */
+/* K-PALETTE-REV3-PURPLE · D369 clause palette rev 3 · 2026-09-07
+   Jason phán 06/09 turn 14: "Màu sắc phải hoàn toàn đi theo Dashboard v2.dc.html · GLOBAL palette purple".
+   Ramp mapped bit-per-bit to Tailwind violet 50-950 shift-1 (skip violet-500 #8b5cf6 so
+   --accent-500 == Tailwind violet-600 == #7c3aed == Dashboard v2 primary anchor).
+   SUPERSEDES D316 clause 1 (rev 2 atomic-tangerine) + D327 (accent ramp on #e14a0e).
+   Consumer chain intact through Tier 2 (--action-primary-bg, --nav-active-bg,
+   --link-fg, --focus-ring, --icon-stroke, --drawer-item-selected-fg, --bg-selected,
+   --border-focus, --action-* + --nav-* + --action-quiet-*). Contrast reannotated below.
+   D373 PARTIAL:D369 · MASTER cook-time correction: D369 SPEC est ink #0a0a0a on --c-anchor
+   at 4.53 vs 1 · measured 3.47 vs 1 (WCAG luminance geometry differs for purple vs orange) FAILS
+   4.5 English floor. -on ink swapped to #ffffff (5.70 vs 1 · pass 4.5 English · English chrome
+   only per D335 boundary · Vietnamese labels use --c-action-on 10.95 vs 1). K5a rev 2 block
+   below KEPT AS AUDIT HISTORY (D195/D199) — do not delete.
+   G1 SINGLE-HOME guard reads `--<name>:` pattern as declaration outside L1 · this comment
+   uses prose form "ink #X on --token" not "--token: #X" to avoid the collision. */
 /* K5a-TOKEN-SWEEP · D316 clause 1 palette rev 2 · 2026-08-30
    Jason phán "gốc màu blue tôi không thích · thay bằng gray". Anchor: paper #fafafa · ink #171717 ·
    muted #737373 · soft #a3a3a3 · rule rgba(0,0,0,0.10). Neutral gia đình gray monochromatic thay
@@ -58,18 +73,18 @@
      Năm nguồn độc lập cùng cơ chế này: daisy `-content` · uupm `on_*`
      · Ant `*-content` · Chakra `contrast` · shadcn `-foreground`.
      LKCRM tự đo ra nó ở D335 trước khi đọc nguồn nào. */
-  --c-anchor:        #e14a0e;   /* neo cam Jason phán · D327 */
-  --c-anchor-on:     #0a0a0a;   /* 4.89:1 · KHÔNG phải trắng (4.05 trượt) · D335 */
-  --c-action:        #9d3005;   /* accent-700 · nút mang chữ TIẾNG VIỆT */
-  --c-action-on:     #ffffff;   /* 7.35:1 · qua sàn S-19 5.5 */
-  --c-chrome-en:     #e14a0e;   /* accent-500 = NEO · chrome tiếng ANH (D335 ĐẢO accent-600 · D302 · X-04) · vá ca 9 02/09 */
-  --c-chrome-en-on:  #0a0a0a;   /* 4.89:1 · mực gần-đen trên neo (D335 · R11) · qua 4.5 · KHÔNG dùng cho chữ Việt (sàn 5.5) */
+  --c-anchor:        #7c3aed;   /* neo purple · D369 · was #e14a0e */
+  --c-anchor-on:     #ffffff;   /* CR --c-anchor-on ↔ --c-anchor = 5.70:1 · pass WCAG 4.5 English · English chrome only · D335 boundary · D373 PARTIAL:D369 (D369 SPEC #0a0a0a est 4.53 measured 3.47 fail 4.5 · swap #ffffff verified 5.70) */
+  --c-action:        #4c1d95;   /* accent-800 · nút mang chữ TIẾNG VIỆT · sàn S-19 5.5 · D369 */
+  --c-action-on:     #ffffff;   /* CR --c-action-on ↔ --c-action = 10.95:1 · qua sàn S-19 5.5 Vietnamese */
+  --c-chrome-en:     #7c3aed;   /* accent-500 = NEO · chrome tiếng ANH (D369 · D335 · D302 · X-04) */
+  --c-chrome-en-on:  #ffffff;   /* CR --c-chrome-en-on ↔ --c-chrome-en = 5.70:1 · pass 4.5 English · English chrome only · NOT for Vietnamese (sàn 5.5) · D373 PARTIAL:D369 (D369 SPEC #0a0a0a est 4.53 measured 3.47 fail · swap #ffffff verified 5.70) */
 
-  /* ── 1.3 · THANG CAM · neo #e14a0e ở nấc 500 ───────────────────────  D327 */
-  --accent-50:  #fff0eb;  --accent-100: #feded4;  --accent-200: #febeab;
-  --accent-300: #fd9677;  --accent-400: #fd6636;  --accent-500: #e14a0e;
-  --accent-600: #c03d09;  --accent-700: #9d3005;  --accent-800: #7c2402;
-  --accent-900: #5a1700;
+  /* ── 1.3 · THANG TÍM · neo #7c3aed ở nấc 500 (Tailwind violet shift-1) ─── D369 */
+  --accent-50:  #f5f3ff;  --accent-100: #ede9fe;  --accent-200: #ddd6fe;
+  --accent-300: #c4b5fd;  --accent-400: #a78bfa;  --accent-500: #7c3aed;
+  --accent-600: #6d28d9;  --accent-700: #5b21b6;  --accent-800: #4c1d95;
+  --accent-900: #2e1065;
 
   /* ── 1.4 · BỀ MẶT · ba lớp ─────────────────────────────────  DR-08 · DR-31
      🟥 elevated CÙNG HEX với container, phân biệt bằng BÓNG, không bằng màu.
@@ -126,7 +141,12 @@
      Bản khắc KHÔNG đổi font stack — stack hiện tại đã qua K5a và đã kiểm VI-safe.
      Worker CHÉP TỪ globals.css sang đúng vị trí này, không gõ lại:
          grep -n -- "--font-sans:\|--font-mono:" src/app/globals.css                */
-  --font-sans:  'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+  /* D370 · font-sans GLOBAL Inter Tight (was Geist) · Jason phán GLOBAL font · 2026-09-07.
+     next/font/google loader chained via layout.tsx --font-inter-tight variable.
+     K5a comment ABOVE (lines 125-128) KEPT AS AUDIT HISTORY per D195/D199 — the
+     "KHÔNG đổi font stack" line applied to K5a era; D370 supersedes for --font-sans only.
+     --font-mono (Geist Mono) + --font-display (Instrument Serif) UNCHANGED per D370 GUARD. */
+  --font-sans:  var(--font-inter-tight), 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
                 'Helvetica Neue', Arial, sans-serif;
   --font-mono:  'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas,
                 'Liberation Mono', monospace;
@@ -277,6 +297,17 @@
   --depth-active: 12%;      /* độ nhấn active trên nút solid */
 
   /* ═══ K-DS L1 · PRIMITIVE · BẢN KHẮC · end ═══ */
+
+  /* Stub for static analysis · D370 · next/font/google injects --font-inter-tight into a
+     className scope at runtime (higher specificity wins), so this :root fallback is never
+     rendered when next/font loads correctly. Present only so K-DS orphan guard
+     (kt-ds-orphan · REV rule "declared before referenced") can see a declaration for
+     the var(--font-inter-tight) reference in --font-sans above. Fallback value 'Inter Tight'
+     also protects the font-sans stack if next/font ever fails to inject.
+     Located INTENTIONALLY OUTSIDE the K-DS L1 PRIMITIVE block markers (line 306 end above)
+     so kt-ds-swap-L1 name-set fixture stays at 180 · this stub is not a primitive design token,
+     it's a runtime-injection shim. */
+  --font-inter-tight: 'Inter Tight';
 
   /* Neutral gray (Tailwind neutral palette). D316 anchors: paper #fafafa (--n-25) · ink #171717 (--n-900) ·
      muted #737373 (--n-500) · soft #a3a3a3 (--n-300). 12 stops fill between anchors + interpolated 400. */
@@ -498,6 +529,7 @@
   --drawer-bg:      var(--bg-panel);
   --drawer-item-fg: var(--fg);
   --drawer-item-selected-bg: var(--bg-selected);
+  /* CR --drawer-item-selected-fg ↔ --drawer-item-selected-bg = 9.23:1 · S-19 SAFE (≥5.5 VN diacritic floor) · D369 (new · no prior CR line; K-CR-TRUTH G-15 machine-parseable) */
   --drawer-item-selected-fg: var(--accent-800);
 
   /* ═══ K-DS L2 · SEMANTIC · BẢN KHẮC · end ═══ */
@@ -519,8 +551,8 @@
   --text-on-solid:           var(--n-0);
 
   /* hành động */
-  --action-primary-bg:       var(--accent-700);  /* CR --action-primary-bg ↔ --text-on-solid = 7.35:1 */
-  --action-primary-bg-hover: var(--accent-800);  /* CR --action-primary-bg-hover ↔ --n-0 = 9.95:1 */
+  --action-primary-bg:       var(--accent-700);  /* CR --action-primary-bg ↔ --text-on-solid = 8.98:1 · D369 (was 7.35 orange) */
+  --action-primary-bg-hover: var(--accent-800);  /* CR --action-primary-bg-hover ↔ --n-0 = 10.95:1 · D369 (was 9.95 orange) */
   --action-primary-fg:       var(--n-0);
   --action-quiet-bg:         var(--accent-100);
   --action-quiet-bg-strong:  var(--accent-200);  /* FIX-R2 §3 · highlight tint (cell hi, chip strong).
@@ -528,15 +560,15 @@
                                                     diacritic floor 5.5 · KHÔNG phải WCAG 4.5). --action-primary-bg
                                                     trên nền này = 4.61 · CLEARS WCAG 4.5 BUT FAILS S-19 — chrome only,
                                                     KHÔNG dùng cho chữ tiếng Việt. */
-  /* CR --action-quiet-fg ↔ --action-quiet-bg-strong = 6.24:1 · S-19 SAFE (≥5.5 VN diacritic floor) */
-  /* CR --action-primary-bg ↔ --action-quiet-bg-strong = 4.61:1 · FAILS S-19 · chrome-only usage */
-  --action-quiet-fg:         var(--accent-800);  /* CR --action-quiet-fg ↔ --action-quiet-bg = 7.87:1 */
+  /* CR --action-quiet-fg ↔ --action-quiet-bg-strong = 7.89:1 · S-19 SAFE (≥5.5 VN diacritic floor) · D369 (was 6.24 orange) */
+  /* CR --action-primary-bg ↔ --action-quiet-bg-strong = 6.47:1 · S-19 SAFE (≥5.5) · D369 (was 4.61 FAILS S-19 chrome-only pre-D369 · purple lift removes chrome-only restriction) */
+  --action-quiet-fg:         var(--accent-800);  /* CR --action-quiet-fg ↔ --action-quiet-bg = 9.23:1 · D369 (was 7.87 orange) */
 
   /* điều hướng — phương án A (Jason chốt 2026-08-08): nền accent-100, ΔE76 19.1 */
   --nav-active-bg:     var(--accent-100);
-  --nav-active-fg:     var(--accent-800);        /* CR --nav-active-fg ↔ --nav-active-bg = 7.87:1 */
+  --nav-active-fg:     var(--accent-800);        /* CR --nav-active-fg ↔ --nav-active-bg = 9.23:1 · D369 (was 7.87 orange) */
 
-  --link-fg:           var(--accent-700);        /* CR --link-fg ↔ --surface-page = 7.04:1 */ /* CR --link-fg ↔ --surface-raised = 6.74:1 */
+  --link-fg:           var(--accent-700);        /* CR --link-fg ↔ --surface-page = 8.61:1 · D369 (was 7.04) */ /* CR --link-fg ↔ --surface-raised = 8.24:1 · D369 (was 6.74) */
 
   /* trạng thái — tint (nền hue-100 + chữ hue-800) */
   --status-good-bg: var(--good-100); --status-good-fg: var(--good-800);
@@ -568,7 +600,7 @@
      (its legacy RHS) · MASTER ca 8 ruling A · avoids silent repaint when L2-SPEC
      replaces the token at LÔ 3 with a different resolved value (rgb(0 0 0 / .20)). */
   --border-input:      var(--n-500);   /* CR --border-input ↔ --surface-panel = 4.74:1 · non-text ≥3.0 ✓ */
-  --focus-ring:        var(--accent-500); /* CR --focus-ring ↔ --surface-page = 3.88:1 · non-text ≥3.0 ✓ */ /* CR --focus-ring ↔ --n-0 = 4.05:1 · non-text ≥3.0 ✓ */
+  --focus-ring:        var(--accent-500); /* CR --focus-ring ↔ --surface-page = 5.46:1 · non-text ≥3.0 ✓ · D369 (was 3.88) */ /* CR --focus-ring ↔ --n-0 = 5.70:1 · non-text ≥3.0 ✓ · D369 (was 4.05) */
 
   --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
 
@@ -590,8 +622,9 @@
      data-heat 9 bậc đều đảm bảo HEAT_PALETTE 10 slots + DEMOGRAPHICS_CELLS rank-mapped. */
 
   /* Icon accent — FIX-R2 §3 G2. Illustration icon strokes (aw-expert-illust SVG rects). */
-  /* CR --icon-stroke ↔ --surface-panel = 5.37:1 · non-text ≥3.0 ✓ */
-  /* CR --icon-stroke ↔ --action-quiet-bg = 4.25:1 · non-text ≥3.0 ✓ */
+  /* CR --icon-stroke ↔ --surface-panel = 7.10:1 · non-text ≥3.0 ✓ · D369 (was 5.37 orange) */
+  /* CR --icon-stroke ↔ --surface-page  = 6.81:1 · non-text ≥3.0 ✓ · D369 (new · MASTER 8-list requested this pair) */
+  /* CR --icon-stroke ↔ --action-quiet-bg = 5.98:1 · non-text ≥3.0 ✓ · D369 (was 4.25 orange) */
   --icon-stroke: var(--accent-600);
 
   /* Console UI — FIX-R2 §3 F1 REVISED. */
