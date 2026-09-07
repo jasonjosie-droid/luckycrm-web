@@ -1,28 +1,34 @@
-// W13-detail · Expense category chips. Uses hash-based color bucketing so
-// chips look consistent per category without inline style.
-
-// IA/N5 (2026-08-12 · vòng rà 7 · PLAN §4.5i): bỏ 3 link tới Treasury root
-// (route KHÔNG có page.tsx — 404 hôm nay). Chip thành phần tử không bấm được,
-// giữ nguyên số + nhãn + màu hash-bucket. KHÔNG trỏ sang route khác.
+// W13 · opCost donut + legend list.
+// K-DASH-V2-CHART (2026-09-07 · D371 spec §opcost-donut · paradigm shift):
+//   Chip layout retired · replaced with inline SVG donut chart + right-side
+//   legend list per Dashboard v2 spec.
+//   - Donut: 5 concentric SVG <circle> (track + up to 4 segments) with
+//     stroke-dasharray tricks for arc lengths (circumference 2π·40 ≈ 251.33).
+//   - Segment colors: violet-700 · amber-600 · cyan-600 · slate-400 (spec
+//     §opcost-donut §3 · fixed palette by legend order · categories > 4
+//     truncated per spec sample cap).
+//   - Center overlay: total USD + "TỔNG CHI" caption.
+//   - Legend: 4 rows (dot + name + amount + percent) · right-side · hover
+//     background tint.
+// RSC-compatible (no client hooks needed for donut render; hover uses CSS).
+//
+// Preserved: permKey gate (expense === null → return null), DataHealthChip
+// when totalUsd=0 && nonUsd>0 signal, empty state fallback.
 
 import type { ExpenseBlock, DataHealth } from '@/lib/dashboard/types';
 import { fmtUsd, fmtDate } from '../format';
 import DataHealthChip from './DataHealthChip';
-import { Icon } from '@/components/shell/icons';
 
-// Deterministic pastel bucket from category name → 4 palette classes.
-function chipClass(cat: string): string {
-  let h = 0;
-  for (let i = 0; i < cat.length; i++) h = (h * 31 + cat.charCodeAt(i)) >>> 0;
-  const palette = [
-    'bg-status-warn-bg text-status-warn-fg',
-    'bg-status-info-bg text-status-info-fg',
-    'bg-status-good-bg text-status-good-fg',
-    /* L2 fix: fallback muted 5th slot — utility Tier 2, giữ 2 bậc chữ. */
-    'bg-surface-raised text-secondary',
-  ];
-  return palette[h % palette.length];
-}
+// Fixed palette per spec order (slot 1..4). Extra categories beyond 4 are
+// truncated per Dashboard v2 sample cap (spec doesn't cover >4 case).
+const DONUT_PALETTE = [
+  { seg: 'var(--dv2-chart-donut-1)', dot: 'var(--dv2-chart-donut-1)' },
+  { seg: 'var(--dv2-chart-donut-2)', dot: 'var(--dv2-chart-donut-2)' },
+  { seg: 'var(--dv2-chart-donut-3)', dot: 'var(--dv2-chart-donut-3)' },
+  { seg: 'var(--dv2-chart-donut-4)', dot: 'var(--dv2-chart-donut-4)' },
+];
+
+const CIRC = 2 * Math.PI * 40; // ≈ 251.327 · circle r=40
 
 export default function ExpenseChipsW13({
   expense,
@@ -31,43 +37,83 @@ export default function ExpenseChipsW13({
   expense: ExpenseBlock | null;
   dataHealth: DataHealth;
 }) {
-  // §K6-β3-b-2 · D226 · null = caller không có permKey `expense` → widget
-  // KHÔNG render. Component thuần: KHÔNG đọc session, gate ở embed site.
+  // §K6-β3-b-2 · D226 · permKey gate at embed site.
   if (!expense) return null;
+
   const showChip = expense.totalUsd === 0 && dataHealth.expenseEntriesNonUsd > 0;
+  const cats = expense.byCategory.slice(0, 4);
+
+  // Compute stroke-dasharray + stroke-dashoffset per segment (cumulative).
+  let cumOffset = 0;
+  const segments = cats.map((c, i) => {
+    const arc = c.ratio * CIRC;
+    const seg = {
+      color: DONUT_PALETTE[i]?.seg ?? 'var(--dv2-chart-donut-4)',
+      dotColor: DONUT_PALETTE[i]?.dot ?? 'var(--dv2-chart-donut-4)',
+      dashArr: `${arc.toFixed(2)} ${CIRC.toFixed(2)}`,
+      offset: (-cumOffset).toFixed(2),
+      category: c.category,
+      usd: c.usd,
+      pct: c.ratio * 100,
+    };
+    cumOffset += arc;
+    return seg;
+  });
+
+  const ariaLabel = cats.length > 0
+    ? `Biểu đồ chi phí vận hành: ${cats.map((c) => `${c.category} ${(c.ratio * 100).toFixed(1)}% ${fmtUsd(c.usd)}`).join(', ')}`
+    : 'Biểu đồ chi phí vận hành: chưa có dữ liệu';
+
   return (
     <section
+      data-widget="w13"
       aria-labelledby="w13-title"
-      className="bg-surface-panel border border-decorative rounded-box p-4 mb-4"
+      className="dv2-donut-card"
     >
-      <header className="flex justify-between items-center gap-2 flex-wrap mb-2">
-        <h2 id="w13-title" className="text-sm font-semibold text-primary inline-flex items-center gap-1.5">
-          <Icon name="receipt_long" size={14} /> Chi phí vận hành
-        </h2>
-        <span className="text-[11px] text-secondary">
+      <header className="dv2-donut-header">
+        <h2 id="w13-title" className="dv2-donut-title">CHI PHÍ VẬN HÀNH (opCost)</h2>
+        <span className="dv2-donut-caption">
           Nguồn Treasury · {fmtDate(expense.periodStart)} → {fmtDate(expense.periodEnd)}
         </span>
       </header>
-      <div className="text-[13px] text-secondary mb-2">
-        Tổng: <b className="text-primary tabular-nums">{fmtUsd(expense.totalUsd)}</b>
-      </div>
-      {expense.byCategory.length === 0 ? (
-        <div className="text-sm text-secondary italic">
-          Chưa có khoản chi trong kỳ.
-        </div>
+
+      {cats.length === 0 ? (
+        <div className="dv2-donut-empty">Chưa có khoản chi trong kỳ.</div>
       ) : (
-        <ul className="flex flex-wrap gap-1.5 list-none">
-          {expense.byCategory.map((chip) => (
-            <li
-              key={chip.category}
-              className={'inline-block px-3 py-1 rounded-full text-xs font-medium tabular-nums ' + chipClass(chip.category)}
-              title={`${(chip.ratio * 100).toFixed(1)}% tổng chi`}
-            >
-              {chip.category} {fmtUsd(chip.usd)}
-            </li>
-          ))}
-        </ul>
+        <div className="dv2-donut-body">
+          <div className="dv2-donut-plot">
+            <svg viewBox="0 0 100 100" className="dv2-donut-svg" role="img" aria-label={ariaLabel}>
+              <circle cx="50" cy="50" r="40" className="dv2-donut-track" />
+              {segments.map((s, i) => (
+                <circle
+                  key={i}
+                  cx="50" cy="50" r="40"
+                  fill="none"
+                  stroke={s.color}
+                  strokeWidth="13"
+                  strokeDasharray={s.dashArr}
+                  strokeDashoffset={s.offset}
+                />
+              ))}
+            </svg>
+            <div className="dv2-donut-center">
+              <span className="dv2-donut-total">{fmtUsd(expense.totalUsd)}</span>
+              <span className="dv2-donut-total-label">Tổng chi</span>
+            </div>
+          </div>
+          <div className="dv2-donut-legend">
+            {segments.map((s, i) => (
+              <div key={s.category} className={i < segments.length - 1 ? 'dv2-donut-row dv2-donut-row-divide' : 'dv2-donut-row'}>
+                <span className="dv2-donut-dot" style={{ background: s.dotColor }} aria-hidden="true" />
+                <span className="dv2-donut-name">{s.category}</span>
+                <span className="dv2-donut-amount">{fmtUsd(s.usd)}</span>
+                <span className="dv2-donut-pct">{s.pct.toFixed(1)}%</span>
+              </div>
+            ))}
+          </div>
+        </div>
       )}
+
       {showChip && (
         <DataHealthChip
           nonUsdCount={dataHealth.expenseEntriesNonUsd}

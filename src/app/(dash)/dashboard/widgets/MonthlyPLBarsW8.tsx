@@ -1,108 +1,194 @@
-// W8 · Monthly P&L bars (7 months rolling). SVG-based rendering so bar
-// heights are attribute-driven (not inline style — passes Rule D grep gate).
-// Negative months rendered below zero-line with red gradient per mockup.
+'use client';
 
+// W8 · Monthly P&L 7-month rolling bar chart.
+// K-DASH-V2-CHART (2026-09-07 · D371 spec §monthly-pl-chart · Flag 4):
+//   REWRITE from inline-SVG <rect> bars → div-based bars per Dashboard v2 spec.
+//   - Each bar column is a positioned <div> with transform:scaleY animation
+//     (v2grow keyframe · 0.6s ease-out · delay staggered 0.35 + i*0.06s ·
+//     transform-origin bottom for positive · top for negative).
+//   - Prev-period overlay bars: wider fainter <div> rendered BEHIND current
+//     bar (uses new `prevNetProfitUsd` field per Ambig-3 schema extension ·
+//     null when no prev data).
+//   - Hover tooltip: dark <div> follower · onMouseMove computes bar index
+//     from cursor X, sets state · tracks month/current/prev formatted.
+//   - Zero-line: absolute <div> at zero% top (dynamic per data range).
+//   - sr-only <table> sibling: exposes bar data to screen readers (spec §9
+//     ARIA · a11y equivalent to SVG title/desc).
+// Client component required for tooltip state · was RSC-compatible pre-cook.
+//
+// L-2b · netProfitUsd + prevNetProfitUsd both nullable · coalesced ?? 0 for
+// range math. STAFF payload masks both to null · widget still renders (bars
+// collapse to 0-height · empty state fallback for zero-length rows).
+
+import { useRef, useState } from 'react';
 import type { MonthlyPLRow } from '@/lib/dashboard/types';
-import { fmtUsd, fmtMonthShort } from '../format';
-import { Icon } from '@/components/shell/icons';
+import { fmtMonthShort } from '../format';
+
+function fmtSigned(v: number): string {
+  const sign = v < 0 ? '−' : '+';
+  return `${sign}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
+}
+
+type Tip = { i: number; left: number; month: string; cur: string; prev: string } | null;
 
 export default function MonthlyPLBarsW8({ rows }: { rows: MonthlyPLRow[] }) {
-  // L-2b · netProfitUsd nullable when caller lacks money visibility (widget is
-  // hidden at shell level, but coalesce here for type-safety belt-and-braces).
-  const values = rows.map((r) => r.netProfitUsd ?? 0);
-  const maxPos = Math.max(0, ...values);
-  const maxNeg = Math.min(0, ...values);
-  const range = Math.max(1, maxPos - maxNeg); // avoid div-by-zero
-  const zeroY = maxPos / range;                // fraction from top where 0 sits
+  const chartRef = useRef<HTMLDivElement>(null);
+  const [tip, setTip] = useState<Tip>(null);
 
-  // SVG uses viewBox 0..100 wide × 0..100 tall (percent-like), bars laid out
-  // uniformly. All positions expressed as attribute numbers → no inline style.
-  const W = 100;
-  const H = 100;
-  const N = Math.max(1, rows.length);
-  const gap = 2;
-  const barW = (W - gap * (N - 1)) / N;
+  if (rows.length === 0) {
+    return (
+      <section
+        data-widget="w8"
+        aria-labelledby="w8-title"
+        className="dv2-chart-card"
+      >
+        <header className="dv2-chart-header">
+          <h2 id="w8-title" className="dv2-chart-title">Monthly P&amp;L</h2>
+          <span className="dv2-chart-caption">Commission − Pay − Fee − OpCost · USD</span>
+        </header>
+        <div className="dv2-chart-empty">Chưa có dữ liệu tháng.</div>
+      </section>
+    );
+  }
+
+  const N = rows.length;
+  const values = rows.map((r) => r.netProfitUsd ?? 0);
+  const prevs = rows.map((r) => r.prevNetProfitUsd ?? 0);
+  const allValues = [...values, ...prevs];
+  const maxPos = Math.max(0, ...allValues);
+  const maxNeg = Math.min(0, ...allValues);
+  const range = Math.max(1, maxPos - maxNeg);
+  const zeroPct = (maxPos / range) * 100; // % top of zero line
+
+  const hasPrev = prevs.some((v) => v !== 0);
+
+  const bars = rows.map((r, i) => {
+    const v = r.netProfitUsd ?? 0;
+    const h = (Math.abs(v) / range) * 100;
+    const top = v >= 0 ? zeroPct - h : zeroPct;
+    const gv = r.prevNetProfitUsd ?? 0;
+    const gH = (Math.abs(gv) / range) * 100;
+    const gTop = gv >= 0 ? zeroPct - gH : zeroPct;
+    return {
+      i,
+      v,
+      gv,
+      top: top.toFixed(2),
+      h: h.toFixed(2),
+      gTop: gTop.toFixed(2),
+      gH: gH.toFixed(2),
+      isPos: v >= 0,
+      origin: v >= 0 ? '50% 100%' : '50% 0%',
+      delay: (0.35 + i * 0.06).toFixed(2) + 's',
+      month: r.month,
+      valStr: fmtSigned(v),
+      prevStr: fmtSigned(gv),
+    };
+  });
+
+  function onMove(e: React.MouseEvent<HTMLDivElement>) {
+    const el = chartRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const i = Math.max(0, Math.min(N - 1, Math.floor((x / rect.width) * N)));
+    const left = ((i + 0.5) * rect.width) / N;
+    const b = bars[i];
+    if (!b) return;
+    setTip((prev) => (prev?.i === i ? prev : {
+      i, left, month: `Tháng ${b.month}`, cur: b.valStr, prev: b.prevStr,
+    }));
+  }
+
+  function onLeave() { setTip(null); }
 
   return (
     <section
+      data-widget="w8"
       aria-labelledby="w8-title"
-      className="bg-surface-panel border border-decorative rounded-box p-4 mb-4"
+      className="dv2-chart-card"
     >
-      <header className="flex justify-between items-center gap-2 flex-wrap mb-3">
-        <h2 id="w8-title" className="text-sm font-semibold text-primary inline-flex items-center gap-1.5">
-          <Icon name="trending_up" size={14} /> Monthly P&amp;L trend
-        </h2>
-        <span className="text-[11px] text-secondary">Commission − Pay − Fee − OpCost · USD</span>
-      </header>
-      {rows.length === 0 ? (
-        <div className="h-[220px] flex items-center justify-center text-sm text-secondary">
-          Chưa có dữ liệu tháng.
+      <header className="dv2-chart-header">
+        <h2 id="w8-title" className="dv2-chart-title">Monthly P&amp;L</h2>
+        <div className="dv2-chart-legend-group">
+          <span className="dv2-chart-legend-item">
+            <span className="dv2-chart-legend-swatch dv2-chart-swatch-pos" />
+            Kỳ này
+          </span>
+          {hasPrev && (
+            <span className="dv2-chart-legend-item">
+              <span className="dv2-chart-legend-swatch dv2-chart-swatch-prev" />
+              Kỳ trước
+            </span>
+          )}
+          <span className="dv2-chart-caption">Commission − Pay − Fee − OpCost · USD</span>
         </div>
-      ) : (
-        <>
-          <div className="relative">
-            <svg
-              role="img"
-              aria-labelledby="w8-svg-title"
-              viewBox={`0 0 ${W} ${H}`}
-              preserveAspectRatio="none"
-              className="w-full h-[220px] block"
-            >
-              <title id="w8-svg-title">Net profit trend across 7 months</title>
-              <defs>
-                <linearGradient id="w8-pos" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--action-primary-bg)" />
-                  <stop offset="100%" stopColor="var(--badge-warn-bg)" />
-                </linearGradient>
-                <linearGradient id="w8-neg" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--badge-bad-bg)" />
-                  <stop offset="100%" stopColor="var(--badge-bad-bg)" />
-                </linearGradient>
-              </defs>
-              {/* Zero line */}
-              <line x1="0" x2={W} y1={zeroY * H} y2={zeroY * H} stroke='var(--surface-sunken)' strokeWidth="0.5" />
-              {rows.map((r, i) => {
-                const np = r.netProfitUsd ?? 0;
-                const x = i * (barW + gap);
-                const isPos = np >= 0;
-                const h = (Math.abs(np) / range) * H;
-                const y = isPos ? zeroY * H - h : zeroY * H;
-                return (
-                  <rect
-                    key={r.month}
-                    x={x}
-                    y={y}
-                    width={barW}
-                    height={h}
-                    rx="1"
-                    fill={isPos ? 'url(#w8-pos)' : 'url(#w8-neg)'}
-                  />
-                );
-              })}
-            </svg>
+      </header>
+
+      <div ref={chartRef} onMouseMove={onMove} onMouseLeave={onLeave} className="dv2-chart-plot">
+        <div className="dv2-chart-bars">
+          <div className="dv2-chart-zeroline" style={{ top: `${zeroPct.toFixed(2)}%` }} />
+          {bars.map((b) => (
+            <div key={b.i} className="dv2-chart-col">
+              {hasPrev && (
+                <div
+                  className="dv2-chart-prev"
+                  style={{ top: `${b.gTop}%`, height: `${b.gH}%` }}
+                  aria-hidden="true"
+                />
+              )}
+              <div
+                data-chart-bar
+                className={b.isPos ? 'dv2-chart-bar dv2-chart-bar-pos' : 'dv2-chart-bar dv2-chart-bar-neg'}
+                style={{ top: `${b.top}%`, height: `${b.h}%`, animationDelay: b.delay, transformOrigin: b.origin }}
+                aria-hidden="true"
+              />
+            </div>
+          ))}
+        </div>
+
+        {tip && (
+          <div className="dv2-chart-tip" style={{ left: `${tip.left}px` }} aria-hidden="true">
+            <div className="dv2-chart-tip-month">{tip.month}</div>
+            <div>Kỳ này <b className="dv2-tabular">{tip.cur}</b></div>
+            {hasPrev && (
+              <div className="dv2-chart-tip-prev">Kỳ trước <span className="dv2-tabular">{tip.prev}</span></div>
+            )}
           </div>
-          <div className="grid gap-1 mt-2">
-            <ul className="flex justify-between text-[11px] tabular-nums list-none">
-              {rows.map((r) => {
-                const np = r.netProfitUsd ?? 0;
-                return (
-                  <li
-                    key={`v-${r.month}`}
-                    className={'flex-1 text-center ' + (np >= 0 ? 'text-data-pos' : 'text-data-neg')}
-                  >
-                    {np >= 0 ? '+' : '−'}${Math.abs(Math.round(np)).toLocaleString('en-US')}
-                  </li>
-                );
-              })}
-            </ul>
-            <ul className="flex justify-between text-[11px] text-secondary list-none">
-              {rows.map((r) => (
-                <li key={`l-${r.month}`} className="flex-1 text-center">{fmtMonthShort(r.month)}</li>
-              ))}
-            </ul>
+        )}
+
+        <div className="dv2-chart-labels">
+          <div className="dv2-chart-values-row">
+            {bars.map((b) => (
+              <span key={`v-${b.i}`} className={b.isPos ? 'dv2-chart-val dv2-chart-val-pos' : 'dv2-chart-val dv2-chart-val-neg'}>
+                {b.valStr}
+              </span>
+            ))}
           </div>
-        </>
-      )}
+          <div className="dv2-chart-months-row">
+            {bars.map((b) => (
+              <span key={`m-${b.i}`} className="dv2-chart-month">{fmtMonthShort(b.month)}</span>
+            ))}
+          </div>
+        </div>
+
+        {/* Screen-reader alternate table (spec §monthly-pl-chart §9 · a11y) */}
+        <table className="dv2-sr-only">
+          <caption>Monthly P&amp;L across {N} months</caption>
+          <thead>
+            <tr><th scope="col">Tháng</th><th scope="col">Kỳ này</th>{hasPrev && <th scope="col">Kỳ trước</th>}</tr>
+          </thead>
+          <tbody>
+            {bars.map((b) => (
+              <tr key={`t-${b.i}`}>
+                <th scope="row">{fmtMonthShort(b.month)}</th>
+                <td>{b.valStr}</td>
+                {hasPrev && <td>{b.prevStr}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

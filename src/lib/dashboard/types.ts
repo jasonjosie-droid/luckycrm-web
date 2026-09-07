@@ -128,6 +128,12 @@ export type MonthlyPLRow = {
   totalPayUsd: number;
   taxFeeUsd: number;
   opCostUsd: number;
+  // K-DASH-V2-CHART · Ambig-3 phán · previous-period NP for MonthlyPLBarsW8
+  // prev-overlay bars. null when: (a) no prev-period data (rolling window
+  // truncated) OR (b) prev-period is entirely masked by permission gate.
+  // Optional so downstream consumers pre-K-DASH-V2-CHART do not break; the
+  // widget guards `?? 0` (see MonthlyPLBarsW8 range math).
+  prevNetProfitUsd?: number | null;
 };
 
 export type ExpenseChip = { category: string; usd: number; ratio: number };

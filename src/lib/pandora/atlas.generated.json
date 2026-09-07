@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-07T08:26:43+07:00",
-  "gitSha": "019197a",
+  "generatedAt": "2026-09-07T09:40:02+07:00",
+  "gitSha": "7765b2c",
   "counts": {
     "pages": 69,
     "apiRoutes": 212,
@@ -3551,8 +3551,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1577,
-      "hash": "6d7d3bdb"
+      "loc": 1593,
+      "hash": "8d933fc9"
     },
     {
       "path": "src/lib/dashboard/scale-ngang.ts",
@@ -3566,8 +3566,8 @@
     },
     {
       "path": "src/lib/dashboard/types.ts",
-      "loc": 392,
-      "hash": "2f0a6eec"
+      "loc": 398,
+      "hash": "8f2c46bd"
     },
     {
       "path": "src/lib/db.ts",
@@ -24626,7 +24626,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 1040
+            "line": 1056
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25121,7 +25121,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 1558
+            "line": 1574
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25387,11 +25387,15 @@
         "kind": "symbol",
         "dedupeId": "symbol:fmtSigned",
         "name": "fmtSigned",
-        "count": 2,
+        "count": 3,
         "locations": [
           {
             "file": "scripts/verify-dashboard-v2/bake.mjs",
             "line": 41
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/MonthlyPLBarsW8.tsx",
+            "line": 27
           },
           {
             "file": "src/app/(dash)/treasury/fund/_components/HoldingsPanel.tsx",

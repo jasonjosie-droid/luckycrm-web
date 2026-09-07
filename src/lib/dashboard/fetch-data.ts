@@ -596,10 +596,15 @@ async function queryTeamActivity(_ctx: Ctx, visibleCids: string[] | null): Promi
 }
 
 async function queryMonthlyPL(ctx: Ctx, visibleCids: string[] | null): Promise<MonthlyPLRow[]> {
-  // Last 7 months rolling — DailyRollup as fast path.
+  // K-DASH-V2-CHART · Ambig-3 phán · widen window from 7→14 months so the
+  // prior 7 (first slice) can drive `prevNetProfitUsd` for the LAST 7 (the
+  // rows we actually return · same-index shift-7 pairing = "month M − 7"
+  // prev-period comparison, matching Dashboard v2 spec §monthly-pl-chart §7).
+  // Single scan · same rollup/expense/commission query with widened date
+  // range · Prisma takes care of the index.
   const now = new Date();
   const months: Array<{ ym: string; start: Date; end: Date }> = [];
-  for (let i = 6; i >= 0; i--) {
+  for (let i = 13; i >= 0; i--) {
     const anchor = new Date(now.getFullYear(), now.getMonth() - i, 1);
     const nextMonth = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 1);
     const ym = `${anchor.getFullYear()}-${String(anchor.getMonth() + 1).padStart(2, '0')}`;
@@ -679,19 +684,30 @@ async function queryMonthlyPL(ctx: Ctx, visibleCids: string[] | null): Promise<M
     }
   }
 
-  return months.map<MonthlyPLRow>((m) => {
+  // K-DASH-V2-CHART · Ambig-3 · compute netProfitUsd for ALL 14 months,
+  // then slice last 7 as "current" + first 7 as "prev" · shift-7 pair.
+  const allRows = months.map((m) => {
     const b = acc[m.ym];
-    // N4 · netProfit uses RECEIVED only (Jason chốt: chia tiền dùng cột đã nhận).
-    const netProfitUsd = b.comm - b.pay - b.op;
     return {
-      month: m.ym,
-      netProfitUsd,
+      ym: m.ym,
+      netProfitUsd: b.comm - b.pay - b.op, // N4 · RECEIVED only
       commissionUsd: b.comm,
       totalPayUsd: b.pay,
-      taxFeeUsd: 0, // not decomposed in monthly rollup — surfaces at hero/sub level
       opCostUsd: b.op,
     };
   });
+  const currentSlice = allRows.slice(7); // last 7 · returned to widget
+  const prevSlice = allRows.slice(0, 7); // first 7 · fills prevNetProfitUsd
+
+  return currentSlice.map<MonthlyPLRow>((r, i) => ({
+    month: r.ym,
+    netProfitUsd: r.netProfitUsd,
+    commissionUsd: r.commissionUsd,
+    totalPayUsd: r.totalPayUsd,
+    taxFeeUsd: 0, // not decomposed in monthly rollup — surfaces at hero/sub level
+    opCostUsd: r.opCostUsd,
+    prevNetProfitUsd: prevSlice[i]?.netProfitUsd ?? null,
+  }));
 }
 
 // §HF-2 (25/08) · Top Projects đọc SAO KÊ (D232/D235) · Total Pay period diff
@@ -1344,7 +1360,7 @@ async function assemble(ctx: Ctx): Promise<DashboardV1Payload> {
   // lịch sử tiền (§4b). Thuộc Phase F/cockpit, KHÔNG phải fix nhỏ.
   const w5_prevNetProfitUsd: number | null = null;
   const monthlyMasked = mv ? monthly : monthly.map((m) => ({
-    ...m, netProfitUsd: null, commissionUsd: null,
+    ...m, netProfitUsd: null, commissionUsd: null, prevNetProfitUsd: null,
   }));
   const gatewayMasked = mv ? gatewayRows : gatewayRows.map((g) => ({
     ...g, grossUsd: null, feeUsd: null, netUsd: null,                      // L-2c · feeUsd nulled

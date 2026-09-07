@@ -1,0 +1,3 @@
+# Baseline PNGs are populated by `verify.mjs --capture-baseline`.
+# Once captured, PNGs get committed alongside code; this .gitkeep is
+# removed on the same commit.
