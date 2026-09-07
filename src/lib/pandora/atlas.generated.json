@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-07T19:05:48+07:00",
-  "gitSha": "1ce92cb",
+  "generatedAt": "2026-09-07T19:22:02+07:00",
+  "gitSha": "c32c640",
   "counts": {
     "pages": 69,
     "apiRoutes": 212,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 286,
-    "edges": 1338,
+    "edges": 1337,
     "gates": 287,
     "unmappedSources": 0,
     "duplicateSymbols": 117,
     "duplicateBlocks": 63,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3506,
+    "totalLoadEdge": 3503,
     "totalLoadGate": 354,
-    "totalLoadTotal": 3860,
+    "totalLoadTotal": 3857,
     "playbookBasenameConflict": 0,
     "found": 595,
     "scanned": 595,
@@ -3556,8 +3556,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1593,
-      "hash": "8d933fc9"
+      "loc": 1597,
+      "hash": "103c12d3"
     },
     {
       "path": "src/lib/dashboard/scale-ngang.ts",
@@ -11201,13 +11201,6 @@
       "from": "/dashboard",
       "fromType": "page",
       "to": "src/components/data-health/DataHealthBanner.tsx",
-      "toType": "component",
-      "kind": "import"
-    },
-    {
-      "from": "/dashboard",
-      "fromType": "page",
-      "to": "src/components/ExplainButton.tsx",
       "toType": "component",
       "kind": "import"
     },
@@ -24644,7 +24637,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 1056
+            "line": 1060
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25139,7 +25132,7 @@
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 1574
+            "line": 1578
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25413,7 +25406,7 @@
           },
           {
             "file": "src/app/(dash)/dashboard/widgets/MonthlyPLBarsW8.tsx",
-            "line": 27
+            "line": 30
           },
           {
             "file": "src/app/(dash)/treasury/fund/_components/HoldingsPanel.tsx",
@@ -28466,9 +28459,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3506,
+    "edge": 3503,
     "gate": 354,
-    "total": 3860
+    "total": 3857
   },
   "playbookBasenameConflict": []
 }

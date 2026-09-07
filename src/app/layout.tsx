@@ -41,6 +41,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap"
           rel="stylesheet"
         />
+        {/* K-DASH-V2-HF-α (2026-09-07 · Jason phán · Issue 5 sidebar icons parity):
+            Load Material Symbols Outlined font for pixel-perfect icon rendering
+            matching Dashboard v2.dc.html spec (rail/drawer nav glyphs). Existing
+            inline SVG paths in components/shell/icons.tsx are hand-drawn approximations
+            (`DEMO_NOTES §4`) and read as blurry vs spec. This CDN link overrides the
+            prior "KHÔNG icon-font/CDN" restriction in icons.tsx comment; new MSIcon
+            component consumes this font per §rail-nav §7 spec. */}
+        <link
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+          rel="stylesheet"
+        />
       </head>
       <body suppressHydrationWarning>{children}</body>
     </html>

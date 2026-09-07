@@ -49,10 +49,12 @@ function stripComments(src) {
 console.log('\n▪ (a) call-site <ExplainButton — whitelist đúng file');
 
 // D215 · HF-BONUS-SURFACE · 'analytics-hub/budget-ring/page.tsx' đã xoá.
+// K-DASH-V2-HF-α (2026-09-07 · Jason phán · Issue 3): 'dashboard/DashboardV1Client.tsx'
+// REMOVED · dashboard uses AppBar chrome help chip instead of inline ExplainButton
+// (avoids duplicate ? · one help entry point per shell surface).
 const EXPECTED_CALL_SITES = [
   'src/app/(dash)/accounts/[cid]/page.tsx',
   'src/app/(dash)/analytics-hub/net-profit/page.tsx',
-  'src/app/(dash)/dashboard/DashboardV1Client.tsx',
   'src/app/(dash)/affiliate-offers/page.tsx',    // KT/K2b · D64 · đổi tên từ /projects
   'src/app/(dash)/treasury/fund/FundWorkspace.tsx',   // N7 V5
   'src/components/cockpit/OfferCockpitView.tsx',

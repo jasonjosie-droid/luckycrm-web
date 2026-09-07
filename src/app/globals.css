@@ -1276,8 +1276,8 @@ html {
 .dv2-chart-bars { position: relative; height: 220px; display: flex; gap: 10px; }
 .dv2-chart-zeroline { position: absolute; left: 0; right: 0; height: 1px; background: var(--dv2-chart-zeroline); }
 .dv2-chart-col { flex: 1; position: relative; height: 100%; }
-.dv2-chart-prev { position: absolute; left: 8%; width: 84%; border-radius: 4px; background: var(--dv2-chart-prev-fill); }
-.dv2-chart-bar { position: absolute; left: 24%; width: 52%; border-radius: 4px; animation: v2grow 0.6s ease-out backwards; }
+.dv2-chart-prev { position: absolute; left: 8%; width: 84%; border-radius: 6px; background: var(--dv2-chart-prev-fill); }
+.dv2-chart-bar { position: absolute; left: 24%; width: 52%; border-radius: 6px; animation: v2grow 0.6s ease-out backwards; }
 .dv2-chart-bar-pos { background: var(--dv2-chart-bar-pos); }
 .dv2-chart-bar-neg { background: var(--dv2-chart-bar-neg); }
 

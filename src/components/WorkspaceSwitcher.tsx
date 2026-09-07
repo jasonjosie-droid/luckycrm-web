@@ -10,7 +10,7 @@ import { useRouter } from 'next/navigation';
 
 type Membership = { role: string; isDefault: boolean; workspace: { id: number; slug: string; name: string } };
 
-export default function WorkspaceSwitcher({ activeId, activeName }: { activeId: number | null; activeName: string | null }) {
+export default function WorkspaceSwitcher({ activeId, activeName, activeRole }: { activeId: number | null; activeName: string | null; activeRole?: string | null }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Membership[]>([]);
@@ -68,7 +68,13 @@ export default function WorkspaceSwitcher({ activeId, activeName }: { activeId: 
       >
         <span style={{ display: 'inline-block', width: 7, height: 7, borderRadius: 999, background: 'var(--dv2-live-dot)', boxShadow: '0 0 0 3px var(--dv2-ring-emerald)', flexShrink: 0 }} />
         <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--dv2-fg-strong)', maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{activeName}</span>
-        <span style={{ display: 'inline-flex', color: 'var(--dv2-fg-mute-3)' }}><Icon name="expand_more" size={14} /></span>
+        {/* K-DASH-V2-HF-α (Jason phán · Issue 1): add role tier + inset 1px separator per spec line 39. */}
+        {activeRole && (
+          <span style={{ fontSize: 11, fontWeight: 500, color: 'var(--dv2-fg-mute-3)', borderLeft: '1px solid var(--dv2-border)', paddingLeft: 8 }}>
+            {activeRole.charAt(0).toUpperCase() + activeRole.slice(1).toLowerCase()}
+          </span>
+        )}
+        <span style={{ display: 'inline-flex', color: 'var(--dv2-fg-mute-3)' }}><Icon name="unfold_more" size={14} /></span>
       </button>
       {open && (
         <>

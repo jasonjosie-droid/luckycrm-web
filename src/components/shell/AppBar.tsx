@@ -83,7 +83,7 @@ export default function AppBar({
 
       {/* Center · flex:1 · workspace + optional ViewMode + CommandPalette */}
       <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-        <WorkspaceSwitcher activeId={workspace?.id ?? null} activeName={workspace?.name ?? null} />
+        <WorkspaceSwitcher activeId={workspace?.id ?? null} activeName={workspace?.name ?? null} activeRole={session.role} />
         {session.isSystem && <ViewModeSwitcher mode={viewMode ?? 'all'} />}
         <CommandPalette />
       </div>

@@ -2,8 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Icon } from './icons';
+import { MSIcon } from './icons';
 import type { NavSection } from './nav-data';
+
+// K-DASH-V2-HF-α (2026-09-07 · Jason phán · Issue 5): drawer item icons render as
+// MSIcon (Material Symbols Outlined font glyph · pixel-perfect vs prior SVG).
 
 export default function DrawerNav({ section }: { section: NavSection | undefined }) {
   const pathname = usePathname();
@@ -28,7 +31,7 @@ export default function DrawerNav({ section }: { section: NavSection | undefined
               className={`gag-drawer-item ${active ? 'active' : ''}`}
               aria-current={active ? 'page' : undefined}
             >
-              {it.icon && <Icon name={it.icon} size={17} />}
+              {it.icon && <MSIcon name={it.icon} size={17} />}
               <span className="gag-drawer-label">{it.label}</span>
               {it.badge === 'dot' && <span className="gag-badge-dot" aria-label="Có thông báo mới" />}
               {it.badge === 'NEW' && <span className="gag-badge-new">NEW</span>}

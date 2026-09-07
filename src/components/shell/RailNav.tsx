@@ -1,8 +1,12 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Icon } from './icons';
+import { Icon, MSIcon } from './icons';
 import type { NavSection } from './nav-data';
+
+// K-DASH-V2-HF-α (2026-09-07 · Jason phán · Issue 5): Rail section icons use MSIcon
+// (Material Symbols Outlined font glyph · pixel-perfect vs prior SVG approximation).
+// Collapse-chevron kept as SVG Icon (visual polish OK · not on hot path for spec parity).
 
 export default function RailNav({
   sections,
@@ -38,7 +42,7 @@ export default function RailNav({
               aria-current={active ? 'page' : undefined}
             >
               <span className="gag-rail-icon-wrap">
-                <Icon name={s.icon} size={20} />
+                <MSIcon name={s.icon} size={20} />
               </span>
               <span className="gag-rail-label">{s.label}</span>
             </button>
