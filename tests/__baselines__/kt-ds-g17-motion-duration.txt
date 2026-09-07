@@ -6,8 +6,8 @@
 src/app/(dash)/dashboard/DashboardV1Client.tsx:60 · animation: `v2fade 0.45s ease-out ${delay} backwards`,
 src/app/(dash)/settings/mail-resources/MailResourcesWorkspace.tsx:310 · <div style={{ width: `${(remaining / 30) * 100}%`, height: '100%', background: 'var(--state-info)', transition: 'width 1s linear' }} />
 src/app/(dash)/treasury/fund/fund-workspace.css:179 · transition: all 0.15s ease;
-src/app/globals.css:1141 · .tf-panel-open { animation: tf-panel-open .25s ease-out; }
-src/app/globals.css:1158 · animation: tf-cell-overlay .3s ease-out forwards;
+src/app/globals.css:1145 · .tf-panel-open { animation: tf-panel-open .25s ease-out; }
+src/app/globals.css:1162 · animation: tf-cell-overlay .3s ease-out forwards;
 src/app/globals.css:676 · table.lp-table tbody tr { transition: background 0.12s, transform 0.12s; }
 src/app/globals.css:698 · transition: background 0.12s, border-color 0.12s;
 src/app/globals.css:745 · transition: box-shadow 0.12s, transform 0.12s;
@@ -17,7 +17,7 @@ src/app/globals.css:875 · transition: transform 0.15s, box-shadow 0.15s;
 src/app/globals.css:906 · transition: background 0.12s, color 0.12s;
 src/app/globals.css:913 · transition: background 0.15s, color 0.15s;
 src/app/globals.css:929 · transition: background 0.12s, color 0.12s;
-src/app/globals.css:962 · transition: background 0.12s;
+src/app/globals.css:966 · transition: background 0.12s;
 src/components/CommandPalette.tsx:99 · transition: 'border 0.15s, box-shadow 0.15s',
 src/components/LiveIndicator.tsx:33 · transition: 'background 0.15s',
 src/components/NotificationBell.tsx:67 · transition: 'transform 200ms ease, border 0.15s, color 0.15s, box-shadow 0.15s',

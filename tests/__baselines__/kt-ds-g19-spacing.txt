@@ -29,8 +29,8 @@ src/app/globals.css:741 · padding: 14px 16px;
 src/app/globals.css:895 · padding-top: 10px;
 src/app/globals.css:924 · display: flex; flex-direction: column; align-items: center; gap: 3px;
 src/app/globals.css:943 · .gag-drawer-workspace { padding: 14px 14px 8px; }
-src/app/globals.css:958 · display: flex; align-items: center; gap: 10px;
-src/app/globals.css:959 · padding: 9px 12px;
+src/app/globals.css:962 · display: flex; align-items: center; gap: 10px;
+src/app/globals.css:963 · padding: 9px 12px;
 src/components/CommandPalette.tsx:107 · <span style={{ display: 'inline-flex', gap: 3, flexShrink: 0 }}>
 src/components/CommandPalette.tsx:132 · <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border-decorative)', display: 'flex', alignItems: 'center', gap: 10 }}>
 src/components/CommandPalette.tsx:159 · <div style={{ padding: '14px 14px 4px', fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.6, color: 'var(--muted)', fontWeight: 700, display: 'flex', justifyContent: 'space-between' }}>
