@@ -209,7 +209,15 @@ export function Icon({ name, size = 20, ...rest }: { name: IconName; size?: numb
 // rail + drawer nav (Dashboard v2.dc.html spec §rail-nav §7 · §drawer-nav §5).
 // IconName slug (100+) maps 1:1 to fonts.google.com/icons slug — no translation needed.
 // FILL 0 · wght 400 · GRAD 0 · opsz 20 (default MS Outlined variant · D371 spec-parity).
-export function MSIcon({ name, size = 20, ...rest }: { name: IconName; size?: number } & Omit<React.HTMLAttributes<HTMLSpanElement>, 'name'>) {
+//
+// K-AFFOFF-V2-β (2026-09-08 · D379 §MSICON-SCOPE extension per D380): MSIconName is
+// a SUPERSET of IconName carrying route-surface MS glyphs that don't need SVG fallback
+// (D379 §MSICON-SCOPE sunset allows route-level MS binding · SVG Icon() consumer set
+// is separate concern per Option-y split). Real Material Symbols Outlined slugs
+// verified against fonts.google.com/icons registry. CẤM invent slug (D379 Error J).
+export type MSIconName = IconName | 'add' | 'block' | 'experiment' | 'gpp_bad' | 'pause_circle' | 'redeem' | 'stop_circle';
+
+export function MSIcon({ name, size = 20, ...rest }: { name: MSIconName; size?: number } & Omit<React.HTMLAttributes<HTMLSpanElement>, 'name'>) {
   return (
     <span
       aria-hidden="true"

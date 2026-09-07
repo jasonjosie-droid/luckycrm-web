@@ -1,162 +1,177 @@
 // IA/N1b-1 (2026-08-12) — List Affiliate Offers + Summary strip (D19).
-//
-// V1: 4 tab vòng đời (Research/Running/Blacklist/All) + search + stage filter
-//     + 12 cột + badge status + badge "thiếu domain" ở tab All.
-// V2: Summary strip đầu trang — tổng Ads/Pay/Comm (moneyVisible) + băng đỏ
-//     `inv1.unresolvedCids/Usd` + <ExplainButton topic="billing-canon" />
-//     + nút "Xem chi tiết →" → /cid-risk?status=unresolved.
+// K-AFFOFF-V2-β (2026-09-08 · D380 + D381): top-half rewrite bit-per-bit against
+// spec baked Affiliate Offers v2.dc.html. TAB NAV retired · WorkflowLadderChips
+// (7 stage chips + All) replaces stage+tab controls · SummaryStrip repaints as
+// 3-col KPI grid + alert INSIDE section · Toolbar becomes search-pill + Status
+// dummy + Áp dụng button. γ region (OffersTable + StatusBadge below) untouched.
 //
 // [HARD] Ràng buộc:
-//   · Băng đỏ ĐỌC `inv1.unresolvedCids/Usd`, CẤM `violatingCids` (rỗng theo
+//   · Alert stripe ĐỌC `inv1.unresolvedCids/Usd`, CẤM `violatingCids` (rỗng theo
 //     cấu trúc — memory `project_cockpit_d_shipped` ràng buộc #1).
-//   · Nút "Xem chi tiết →", CẤM nhãn "Resolve →" (§4.5e).
+//   · Alert link nhãn "Chi tiết →" (spec:164 · replaces V2 "Xem chi tiết →").
+//     CẤM nhãn "Resolve →" (§4.5e).
 //   · STAFF: mask cột `commissionPct` + strip Pay/Comm (đã null server-side).
 
 import Link from 'next/link';
 import { requireSession } from '@/lib/auth';
-import { listOffers, type OfferTab, type OfferListItem } from '@/lib/offers/list';
+import { listOffers, type OfferListItem, type OfferTab } from '@/lib/offers/list';
 import { fetchWorkspaceSummary } from '@/lib/cockpit/fetch-data';
 import { fmtDate, fmtMoney } from '@/lib/format';
-import { prisma } from '@/lib/db';
-import ExplainButton from '@/components/ExplainButton';
-import { Icon } from '@/components/shell/icons';
+import { MSIcon, type MSIconName } from '@/components/shell/icons';
 import { MONEY_LABELS } from '@/lib/field-registry';
+import { WorkflowLadderChips, type LadderChip, type LadderStageKey } from '@/components/filter-chips/WorkflowLadderChips';
 
 export const dynamic = 'force-dynamic';
 
 type PgProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-const TABS: Array<{ key: OfferTab; label: string }> = [
-  { key: 'research', label: 'Nghiên cứu' },
-  { key: 'running', label: 'Đang chạy' },
-  { key: 'blacklist', label: 'Blacklist' },
-  { key: 'all', label: 'Tất cả' },
-];
+// D380 §STAGE-VOCAB · English chip filter axis paired with Vietnamese Taxonomy cell.
+// URL param `stage` carries English key; filter compares to VN Taxonomy value via map.
+const STAGE_KEY_TO_VN: Record<LadderStageKey, string> = {
+  research: 'Nghiên cứu',
+  testing: 'Đang Test',
+  scale: 'Scale',
+  pause: 'Tạm dừng',
+  stop: 'Dừng Test',
+  rejected: 'Từ chối',
+  scam: 'Scam',
+};
 
-// K7b (2026-08-17 · V2): dropdown Stage ĐỌC `Taxonomy` kind='STAGE' — bỏ hằng
-// `['Dừng Test', 'Đang Test', 'Scale']` (bộ CŨ · D55 đã bỏ). Guard K7a-v2 (d)/(i)
-// sẽ ĐỎ nếu tái phát mảng cứng.
+const STAGE_ORDER: readonly LadderStageKey[] = ['research', 'testing', 'scale', 'pause', 'stop', 'rejected', 'scam'];
 
-function coerceTab(raw: string | undefined): OfferTab {
-  if (raw === 'research' || raw === 'running' || raw === 'blacklist' || raw === 'all') return raw;
-  return 'all';
+const STAGE_LABEL: Record<LadderStageKey, string> = {
+  research: 'Research',
+  testing: 'Testing',
+  scale: 'Scale',
+  pause: 'Pause',
+  stop: 'Stop',
+  rejected: 'Rejected',
+  scam: 'Scam',
+};
+
+// D380 §MSICON-SCOPE · Material Symbols Outlined slugs per spec:172/175/178/181/187/190/193.
+const STAGE_ICON: Record<LadderStageKey, MSIconName> = {
+  research: 'science',
+  testing: 'experiment',
+  scale: 'trending_up',
+  pause: 'pause_circle',
+  stop: 'stop_circle',
+  rejected: 'block',
+  scam: 'gpp_bad',
+};
+
+function isLadderKey(v: string): v is LadderStageKey {
+  return (STAGE_ORDER as readonly string[]).includes(v);
 }
 
 export default async function ProjectsPage({ searchParams }: PgProps) {
   const session = await requireSession();
   const sp = await searchParams;
 
-  const tab = coerceTab(typeof sp.tab === 'string' ? sp.tab : undefined);
   const q = typeof sp.q === 'string' ? sp.q.trim() : '';
-  const stage = typeof sp.stage === 'string' ? sp.stage : '';
+  const stageKeyRaw = typeof sp.stage === 'string' ? sp.stage : '';
+  const stageKey: LadderStageKey | '' = isLadderKey(stageKeyRaw) ? stageKeyRaw : '';
+  const vnStage = stageKey ? STAGE_KEY_TO_VN[stageKey] : '';
 
-  const [{ items, showMoney }, summary, stageOptions] = await Promise.all([
+  const tab: OfferTab = 'all';
+
+  const [{ items, showMoney }, summary] = await Promise.all([
     listOffers(session, { tab, q }),
     fetchWorkspaceSummary(session),
-    prisma.taxonomy.findMany({
-      where: { kind: 'STAGE', active: true, workspaceId: null },
-      orderBy: { order: 'asc' },
-      select: { value: true },
-    }),
   ]);
 
-  // Stage filter làm client-side (bảng ≤500 hàng · trần listOffers). Tránh
-  // đè lên tab semantics (tab = vòng đời SQL; stage = nhãn nhập tay).
-  const filtered = stage ? items.filter((r) => r.stage === stage) : items;
+  const filtered = vnStage ? items.filter((r) => r.stage === vnStage) : items;
 
-  const preserveQs = new URLSearchParams();
-  if (q) preserveQs.set('q', q);
-  if (stage) preserveQs.set('stage', stage);
-  const preserveSuffix = preserveQs.toString();
+  // Chip counts: how many offers per stage across the UN-filtered pool.
+  const stageCounts = new Map<string, number>();
+  for (const r of items) {
+    if (r.stage) stageCounts.set(r.stage, (stageCounts.get(r.stage) ?? 0) + 1);
+  }
+  const ladderChips: LadderChip[] = STAGE_ORDER.map((k) => ({
+    key: k,
+    label: STAGE_LABEL[k],
+    count: stageCounts.get(STAGE_KEY_TO_VN[k]) ?? 0,
+    active: stageKey === k,
+    icon: STAGE_ICON[k],
+  }));
+
+  const ladderHidden: Record<string, string> = {};
+  if (q) ladderHidden.q = q;
 
   return (
-    <div className="max-w-[1400px] mx-auto px-3 md:px-5 py-5 space-y-4">
-      <header className="flex items-start justify-between gap-3 flex-wrap">
+    <main style={{ maxWidth: 1560, margin: '0 auto', padding: '28px 36px 48px' }}>
+      {/* Header · spec:128-141 · H1 21px/650/Inter Tight + Dự án mới violet primary button */}
+      <header
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          gap: 16,
+          flexWrap: 'wrap',
+          marginBottom: 20,
+        }}
+      >
         <div>
-          <h1 className="text-2xl font-semibold text-primary">Affiliate Offers</h1>
-          <p className="text-xs text-secondary mt-1">
-            Trục dự án
-          </p>
+          <h1
+            style={{
+              margin: 0,
+              fontSize: 21,
+              fontWeight: 650,
+              letterSpacing: '-0.015em',
+              lineHeight: 1.25,
+              color: 'var(--text-primary)',
+            }}
+          >
+            Affiliate Offers
+          </h1>
         </div>
         <Link
           href="/affiliate-offers/new"
-          className="lp-btn"
-          style={{ height: 32, padding: '0 14px', fontSize: 13 }}
+          className="ladder-primary"
+          style={{ minHeight: 36, textDecoration: 'none' }}
         >
-          ＋ Dự án mới
+          <MSIcon name="add" size={17} />
+          Dự án mới
         </Link>
       </header>
 
-      {/* V2 · SUMMARY STRIP — 4 số + băng đỏ + ExplainButton (D19 · §4.6 1/4 bề mặt mới) */}
+      {/* SummaryStrip · spec:142-167 · 3-col KPI grid + alert stripe INSIDE section */}
       <SummaryStrip summary={summary} />
 
-      {/* V1 · TAB NAV */}
-      <div className="flex items-center gap-2 flex-wrap text-xs">
-        {TABS.map(({ key, label }) => {
-          const active = key === tab;
-          const href = `/affiliate-offers?tab=${key}${preserveSuffix ? '&' + preserveSuffix : ''}`;
-          return (
-            <Link
-              key={key}
-              href={href}
-              className={
-                active
-                  ? 'min-h-[32px] px-3 py-1 rounded-field bg-action-primary text-white font-semibold flex items-center justify-center'
-                  : 'min-h-[32px] px-3 py-1 rounded-field border border-decorative bg-surface-panel text-primary hover:bg-surface-raised flex items-center justify-center'
-              }
-            >
-              {label}
-            </Link>
-          );
-        })}
+      {/* Filter row · spec:168-211 · WorkflowLadderChips (left) + Toolbar (right) */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+          flexWrap: 'wrap',
+          marginBottom: 14,
+        }}
+      >
+        <WorkflowLadderChips
+          chips={ladderChips}
+          allActive={!stageKey}
+          allCount={items.length}
+          action="/affiliate-offers"
+          hiddenParams={ladderHidden}
+        />
+        <OffersToolbar q={q} stageKey={stageKey} />
       </div>
 
-      {/* V1 · Toolbar: search + stage filter (form GET, preserve tab) */}
-      <form method="GET" className="flex items-center gap-2 flex-wrap text-xs">
-        <input type="hidden" name="tab" value={tab} />
-        <input
-          type="text"
-          name="q"
-          defaultValue={q}
-          placeholder="Tìm projectCode / domain / offer name…"
-          className="lp-input"
-          style={{ height: 32, minWidth: 260, padding: '0 10px' }}
-        />
-        <select
-          name="stage"
-          defaultValue={stage}
-          className="lp-input"
-          style={{ height: 32, padding: '0 8px' }}
-        >
-          <option value="">Stage: tất cả</option>
-          {stageOptions.map((s) => (
-            <option key={s.value} value={s.value}>{s.value}</option>
-          ))}
-        </select>
-        <button
-          type="submit"
-          className="lp-btn"
-          style={{ height: 32, padding: '0 12px', fontSize: 12 }}
-        >
-          Áp dụng
-        </button>
-        {(q || stage) && (
-          <Link
-            href={`/affiliate-offers?tab=${tab}`}
-            className="text-secondary hover:underline"
-          >
-            Xoá filter
-          </Link>
-        )}
-      </form>
-
-      {/* V1 · TABLE — 12 cột */}
-      <OffersTable rows={filtered} tab={tab} showMoney={showMoney} totalRaw={items.length} filteredCount={filtered.length} />
-    </div>
+      {/* γ region · TABLE — untouched by β */}
+      <OffersTable
+        rows={filtered}
+        tab={tab}
+        showMoney={showMoney}
+        totalRaw={items.length}
+        filteredCount={filtered.length}
+      />
+    </main>
   );
 }
 
-// ─── SummaryStrip (V2) ──────────────────────────────────────────────────
+// ─── SummaryStrip · K-AFFOFF-V2-β · spec:142-167 ────────────────────────
 
 function SummaryStrip({
   summary,
@@ -172,56 +187,223 @@ function SummaryStrip({
 }) {
   const unresolvedCount = summary.unresolvedCids.length;
   const hasUnresolved = unresolvedCount > 0;
+  const kpiLabelStyle: React.CSSProperties = {
+    fontSize: 11,
+    fontWeight: 600,
+    textTransform: 'uppercase',
+    letterSpacing: '0.07em',
+    color: 'var(--text-secondary)',
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 6,
+  };
+  const kpiValueStyle: React.CSSProperties = {
+    fontSize: 24,
+    fontWeight: 650,
+    letterSpacing: '-0.015em',
+    fontVariantNumeric: 'tabular-nums',
+    color: 'var(--text-primary)',
+  };
   return (
-    <section className="rounded-box border border-decorative bg-surface-panel p-4 space-y-3">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div className="flex items-baseline gap-6 flex-wrap">
-          <div>
-            <div className="text-xs text-secondary uppercase tracking-wide">{MONEY_LABELS.totalAds.label} (USD)</div>
-            <div className="text-lg font-semibold tabular-nums text-primary">
-              {fmtMoney(summary.netCostWorkspaceUsd, 'USD')}
-            </div>
-          </div>
+    <section
+      style={{
+        background: 'var(--surface-panel)',
+        border: '1px solid var(--dv2-border)',
+        borderRadius: 12,
+        padding: '18px 22px',
+        marginBottom: 16,
+        boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
+      }}
+    >
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 0 }}>
+        {/* Column 1 · Total Ads · spec:144-148 */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingRight: 24 }}>
+          <span style={kpiLabelStyle}>
+            <MSIcon name="attach_money" size={14} style={{ color: 'var(--affoff-kpi-ads-icon)' }} />
+            {' '}{MONEY_LABELS.totalAds.label} (USD)
+          </span>
+          <span style={kpiValueStyle}>{fmtMoney(summary.netCostWorkspaceUsd, 'USD')}</span>
+        </div>
+
+        {/* Column 2 · Total Pay · spec:149-153 · gated moneyVisible */}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 4,
+            padding: '0 24px',
+            borderLeft: '1px solid var(--dv2-hairline)',
+          }}
+        >
+          <span style={kpiLabelStyle}>
+            <MSIcon name="credit_card" size={14} style={{ color: 'var(--affoff-kpi-pay-icon)' }} />
+            {' '}{MONEY_LABELS.totalPay.label} (USD)
+          </span>
           {summary.moneyVisible ? (
-            <>
-              <div>
-                <div className="text-xs text-secondary uppercase tracking-wide">{MONEY_LABELS.totalPay.label} (USD)</div>
-                <div className="text-lg font-semibold tabular-nums text-primary">
-                  {fmtMoney(summary.totalPayUsd, 'USD')}
-                </div>
-              </div>
-              <div>
-                <div className="text-xs text-secondary uppercase tracking-wide">Commission (accrual, USD)</div>
-                <div className="text-lg font-semibold tabular-nums text-primary">
-                  {fmtMoney(summary.commAccrualUsd, 'USD')}
-                </div>
-              </div>
-            </>
+            <span style={kpiValueStyle}>{fmtMoney(summary.totalPayUsd, 'USD')}</span>
           ) : (
-            <div className="text-xs text-secondary italic">Pay/Commission ẩn với vai trò STAFF</div>
+            <span style={{ ...kpiValueStyle, fontStyle: 'italic', fontSize: 13, color: 'var(--text-secondary)' }}>—</span>
           )}
         </div>
-        {/* D24 · 1/4 bề mặt tiền mới — nút Explain topic billing-canon */}
-        <ExplainButton topic="billing-canon" />
+
+        {/* Column 3 · Commission (accrual) · spec:154-158 · gated moneyVisible */}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 4,
+            paddingLeft: 24,
+            borderLeft: '1px solid var(--dv2-hairline)',
+          }}
+        >
+          <span style={kpiLabelStyle}>
+            <MSIcon name="redeem" size={14} style={{ color: 'var(--affoff-kpi-comm-icon)' }} />
+            {' '}Commission (accrual)
+          </span>
+          {summary.moneyVisible ? (
+            <span style={kpiValueStyle}>{fmtMoney(summary.commAccrualUsd, 'USD')}</span>
+          ) : (
+            <span style={{ ...kpiValueStyle, fontStyle: 'italic', fontSize: 13, color: 'var(--text-secondary)' }}>—</span>
+          )}
+        </div>
       </div>
 
-      {/* [HARD] Băng đỏ INV-1 — đọc unresolvedCids/Usd, CẤM violatingCids */}
+      {/* Alert stripe · spec:161-165 · v2ring warning icon + count/USD + Chi tiết → link
+          [HARD] Uses inv1.unresolvedCids/Usd via fetchWorkspaceSummary contract. */}
       {hasUnresolved && (
-        <div className="rounded-field border border-status-bad-line bg-status-bad-bg text-status-bad-fg px-3 py-2 flex items-center justify-between flex-wrap gap-2">
-          <div className="text-sm font-medium inline-flex items-center gap-1.5">
-            <Icon name="warning" size={14} /> <span className="tabular-nums">{unresolvedCount}</span> CID chưa gán ref ·{' '}
-            <span className="tabular-nums">{fmtMoney(summary.unresolvedUsd, 'USD')}</span> chưa vào dự án nào
-          </div>
-          {/* [HARD] §4.5e · Nhãn "Xem chi tiết →" — CẤM "Resolve →" (không có UI gán tay) */}
+        <div
+          style={{
+            marginTop: 14,
+            border: '1px solid var(--dv2-status-danger-border)',
+            borderLeft: '3px solid var(--dv2-status-danger-stripe)',
+            background: 'var(--dv2-status-danger-bg)',
+            borderRadius: 8,
+            padding: '9px 14px 9px 12px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            flexWrap: 'wrap',
+          }}
+        >
+          <span
+            style={{
+              width: 26,
+              height: 26,
+              borderRadius: 7,
+              background: 'var(--surface-panel)',
+              color: 'var(--dv2-status-danger-stripe)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              animation: 'v2ring 2.5s ease-out infinite',
+            }}
+          >
+            <MSIcon name="warning" size={15} />
+          </span>
+          <span style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--dv2-status-danger-fg)' }}>
+            <b style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700 }}>{unresolvedCount}</b>
+            {' '}CID chưa gán ref ·{' '}
+            <b style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700 }}>{fmtMoney(summary.unresolvedUsd, 'USD')}</b>
+            {' '}chưa vào dự án nào
+          </span>
           <Link
             href="/cid-risk?status=unresolved"
-            className="text-sm font-semibold underline hover:no-underline"
+            style={{
+              marginLeft: 'auto',
+              fontSize: 12,
+              fontWeight: 600,
+              color: 'var(--dv2-status-danger-fg)',
+              textDecoration: 'none',
+            }}
           >
-            Xem chi tiết →
+            Chi tiết →
           </Link>
         </div>
       )}
     </section>
+  );
+}
+
+// ─── OffersToolbar · K-AFFOFF-V2-β · spec:201-209 ───────────────────────
+// Search pill + Status dummy + Áp dụng · form GET preserves stage.
+// Status button spec-parity UI only (backend filter deferred to γ · A55/A72 covered).
+
+function OffersToolbar({ q, stageKey }: { q: string; stageKey: LadderStageKey | '' }) {
+  return (
+    <form method="GET" action="/affiliate-offers" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+      {stageKey && <input type="hidden" name="stage" value={stageKey} />}
+      <label
+        style={{
+          height: 34,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 8,
+          background: 'var(--surface-panel)',
+          border: '1px solid var(--dv2-border)',
+          borderRadius: 999,
+          padding: '0 12px',
+          minWidth: 250,
+          color: 'var(--text-secondary)',
+          fontSize: 12.5,
+          boxShadow: 'inset 0 1px 2px rgba(24,24,27,0.03)',
+          cursor: 'text',
+        }}
+      >
+        <MSIcon name="search" size={15} style={{ color: 'var(--dv2-fg-mute-3)' }} />
+        <input
+          type="text"
+          name="q"
+          defaultValue={q}
+          placeholder="Tìm kiếm..."
+          style={{
+            flex: 1,
+            minWidth: 0,
+            border: 0,
+            outline: 'none',
+            background: 'transparent',
+            fontSize: 12.5,
+            color: 'var(--text-primary)',
+          }}
+        />
+      </label>
+      <button
+        type="button"
+        style={{
+          height: 34,
+          padding: '0 12px',
+          fontSize: 12,
+          fontWeight: 500,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          background: 'var(--surface-panel)',
+          border: '1px solid var(--dv2-border)',
+          borderRadius: 999,
+          color: 'var(--text-primary)',
+          cursor: 'pointer',
+        }}
+      >
+        Status: All
+        <MSIcon name="expand_more" size={14} style={{ color: 'var(--dv2-fg-mute-3)' }} />
+      </button>
+      <button
+        type="submit"
+        style={{
+          height: 34,
+          padding: '0 14px',
+          fontSize: 12,
+          fontWeight: 600,
+          borderRadius: 999,
+          border: '1px solid var(--affoff-apply-border)',
+          background: 'var(--affoff-apply-bg)',
+          color: 'var(--affoff-apply-fg)',
+          cursor: 'pointer',
+        }}
+      >
+        Áp dụng
+      </button>
+    </form>
   );
 }
 

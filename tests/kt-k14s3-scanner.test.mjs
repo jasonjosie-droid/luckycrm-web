@@ -746,8 +746,12 @@ function runMutS3(patchFn, label) {
   // User + AiKey + AiKeyGrant + Membership · extract-cost-estimate → AdCreative + Membership +
   // AiKeyUsage · extract-status → User · extract-job-store in-memory not counted · atlas
   // dedupe (from,to,kind) reduces to net +6). Target: 316.
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 316,
-    `[MUT⑳] shift phải bằng ĐÚNG 316 db edges (prior 310 · K-ADS-SCANNER-UX-EXTRACT +6 net after atlas dedupe). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  // K-AFFOFF-V2-β (2026-09-08 · D380): -1 db edge because affiliate-offers/page.tsx retired
+  // prisma.taxonomy.findMany({kind:'STAGE'}) call — Taxonomy STAGE options moved from server
+  // fetch to STAGE_KEY_TO_VN static map (spec-first English chip + VN Taxonomy cell 2-axis).
+  // Target: 315.
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 315,
+    `[MUT⑳] shift phải bằng ĐÚNG 315 db edges (prior 316 · K-AFFOFF-V2-β -1 net after retiring prisma.taxonomy findMany in page.tsx). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

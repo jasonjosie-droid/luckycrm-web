@@ -52,10 +52,11 @@ console.log('\n▪ (a) call-site <ExplainButton — whitelist đúng file');
 // K-DASH-V2-HF-α (2026-09-07 · Jason phán · Issue 3): 'dashboard/DashboardV1Client.tsx'
 // REMOVED · dashboard uses AppBar chrome help chip instead of inline ExplainButton
 // (avoids duplicate ? · one help entry point per shell surface).
+// K-AFFOFF-V2-β (2026-09-08 · D380 spec-parity): 'affiliate-offers/page.tsx'
+// REMOVED · spec baked has no ExplainButton on this route (Jason "100% spec parity").
 const EXPECTED_CALL_SITES = [
   'src/app/(dash)/accounts/[cid]/page.tsx',
   'src/app/(dash)/analytics-hub/net-profit/page.tsx',
-  'src/app/(dash)/affiliate-offers/page.tsx',    // KT/K2b · D64 · đổi tên từ /projects
   'src/app/(dash)/treasury/fund/FundWorkspace.tsx',   // N7 V5
   'src/components/cockpit/OfferCockpitView.tsx',
 ];
@@ -86,7 +87,7 @@ function walkCallSites(dir) {
   }
 }
 walkCallSites(SRC);
-assert(totalCallSites >= 6, `Tổng <ExplainButton trong src >= 6 (mốc N7) — đếm được ${totalCallSites}`);
+assert(totalCallSites >= 5, `Tổng <ExplainButton trong src >= 5 (mốc N7 · K-AFFOFF-V2-β lowered from 6 after D380 spec-parity removed affiliate-offers call site) — đếm được ${totalCallSites}`);
 
 // ─── (b) /help/money page.tsx KHÔNG import .mdx ────────────────────────────
 console.log('\n▪ (b) /help/money page.tsx KHÔNG chứa .mdx (chặn RSC-import-MDX)');
