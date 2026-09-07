@@ -47,15 +47,41 @@ function resolveChromiumLaunch() {
   const shellDir = entries.find((e) => /^chromium_headless_shell-\d+$/.test(e));
   if (shellDir) return {}; // default launcher works
   const fullDir = entries.find((e) => /^chromium-\d+$/.test(e));
-  if (!fullDir) return {}; // neither present; let default launcher throw its clear error
-  const fullExe = isWin
-    ? path.join(root, fullDir, 'chrome-win', 'chrome.exe')
-    : path.join(root, fullDir, 'chrome-linux', 'chrome');
-  if (fs.existsSync(fullExe)) {
-    console.warn(`  chromium_headless_shell not installed — falling back to full chromium at ${fullExe}`);
-    return { executablePath: fullExe };
+  if (fullDir) {
+    const fullExe = isWin
+      ? path.join(root, fullDir, 'chrome-win', 'chrome.exe')
+      : path.join(root, fullDir, 'chrome-linux', 'chrome');
+    if (fs.existsSync(fullExe)) {
+      console.warn(`  chromium_headless_shell not installed — falling back to full chromium at ${fullExe}`);
+      return { executablePath: fullExe };
+    }
   }
-  return {};
+  // Last resort: system-installed Chrome (Playwright supports `channel: 'chrome'`).
+  // Works when Playwright's bundled chromium extraction is broken (Windows fsync
+  // race, antivirus quarantine, etc.).
+  if (isWin) {
+    const chromeCandidates = [
+      path.join('C:\\', 'Program Files', 'Google', 'Chrome', 'Application', 'chrome.exe'),
+      path.join('C:\\', 'Program Files (x86)', 'Google', 'Chrome', 'Application', 'chrome.exe'),
+    ];
+    for (const c of chromeCandidates) {
+      if (fs.existsSync(c)) {
+        console.warn(`  Playwright bundled chromium unavailable — using system Chrome at ${c}`);
+        return { channel: 'chrome' };
+      }
+    }
+    const edgeCandidates = [
+      path.join('C:\\', 'Program Files', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+      path.join('C:\\', 'Program Files (x86)', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+    ];
+    for (const c of edgeCandidates) {
+      if (fs.existsSync(c)) {
+        console.warn(`  Playwright bundled chromium unavailable — using system Edge at ${c}`);
+        return { channel: 'msedge' };
+      }
+    }
+  }
+  return {}; // neither present; let default launcher throw its clear error
 }
 const CHROMIUM_LAUNCH = resolveChromiumLaunch();
 
@@ -112,20 +138,17 @@ async function copyMockupToTmp() {
   return tmp;
 }
 
-async function screenshotSection(page, selector, outFile, options = {}) {
+async function screenshotSection(page, selector, outFile) {
   const el = await page.$(selector);
   if (!el) { console.warn(`SKIP: selector "${selector}" not found`); return false; }
   const box = await el.boundingBox();
-  if (!box) { console.warn(`SKIP: no boundingBox for "${selector}"`); return false; }
-  // Round to integer pixels for pixelmatch reproducibility
-  const clip = {
-    x: Math.round(box.x),
-    y: Math.round(box.y),
-    width: Math.round(box.width),
-    height: Math.round(box.height),
-  };
-  if (clip.width < 1 || clip.height < 1) return false;
-  await page.screenshot({ path: outFile, clip, ...options });
+  if (!box || box.width < 1 || box.height < 1) {
+    console.warn(`SKIP: no valid boundingBox for "${selector}"`);
+    return false;
+  }
+  // elementHandle.screenshot() scrolls the element into view automatically —
+  // works for below-fold sections that page.screenshot({clip}) cannot reach.
+  await el.screenshot({ path: outFile });
   return true;
 }
 
