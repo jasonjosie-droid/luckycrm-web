@@ -1,6 +1,9 @@
 'use client';
 
-// W8 · Monthly P&L 7-month rolling bar chart.
+// W8 · Monthly P&L 12-month current-year bar chart.
+// K-DASH-V2-HF-α (2026-09-07 · Jason phán · Issue 4): widget renders whatever
+// N months the `rows` prop supplies; data source now yields 12 (currentYear
+// Jan-Dec) instead of 7 rolling · see fetch-data.ts queryMonthlyPL for window.
 // K-DASH-V2-CHART (2026-09-07 · D371 spec §monthly-pl-chart · Flag 4):
 //   REWRITE from inline-SVG <rect> bars → div-based bars per Dashboard v2 spec.
 //   - Each bar column is a positioned <div> with transform:scaleY animation

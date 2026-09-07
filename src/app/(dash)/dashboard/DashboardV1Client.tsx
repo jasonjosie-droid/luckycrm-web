@@ -2,7 +2,9 @@
 
 // Dashboard V1 · Phase C · client shell.
 // K-DASH-V2-SHELL (2026-09-07): rebuilt per Dashboard v2.dc.html spec (D371).
-// - H1 "Tổng quan" (D318 · was "Dashboard").
+// K-DASH-V2-HF-α (2026-09-07): revert H1 back to "Dashboard" per spec line 122 (Jason phán).
+//   D318 "Tổng quan" refers to project sub-tab (superseding "Cockpit"), NOT dashboard landing page.
+// - H1 "Dashboard" (spec parity · was misapplied to "Tổng quan" in SHELL cook).
 // - Subtitle: workspace + role pill + CID count (drops legacy "Executive · " prefix).
 // - Widget composition wrapped in max-width:1560px + padding:28/36/48 (Ambig-4 · /dashboard-scoped ·
 //   attribute `data-page="dashboard-v2"` activates the .gag-main:has(...) padding-zero
@@ -41,7 +43,9 @@ import TopProjectsW11 from './widgets/TopProjectsW11';
 
 import SystemLensBanner from './SystemLensBanner';
 import TrackPageView from './TrackPageView';
-import ExplainButton from '@/components/ExplainButton';
+// K-DASH-V2-HF-α (Jason phán · Issue 3): ExplainButton removed from date range picker.
+// Header already has help chip (AppBar `dv2-chrome-btn` /help/money link) · no duplicate.
+// import ExplainButton from '@/components/ExplainButton';
 
 // v2fade cascade delays per spec §composition-shell §7.
 // Kept as constants so worker cook + verify harness align on values.
@@ -83,12 +87,12 @@ export default function DashboardV1Client({
         data-page="dashboard-v2"
         style={{ maxWidth: 1560, margin: '0 auto', padding: '28px 36px 48px', background: 'var(--dv2-canvas)', minHeight: '100%', color: 'var(--dv2-fg-strong)' }}
       >
-        {/* Header · H1 "Tổng quan" + subtitle + timeframe segmented + Tuỳ chọn */}
+        {/* Header · H1 "Dashboard" + subtitle + timeframe segmented + Tuỳ chọn */}
         <header
           style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap', marginBottom: 20, ...v2fade(FADE.header) }}
         >
           <div>
-            <h1 style={{ margin: 0, fontSize: 21, fontWeight: 650, letterSpacing: '-0.015em', lineHeight: 1.25, color: 'var(--dv2-fg-strong)' }}>Tổng quan</h1>
+            <h1 style={{ margin: 0, fontSize: 21, fontWeight: 650, letterSpacing: '-0.015em', lineHeight: 1.25, color: 'var(--dv2-fg-strong)' }}>Dashboard</h1>
             <div style={{ fontSize: 12, color: 'var(--dv2-fg-mute-2)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <span>{data.workspaceName || 'Workspace'}</span>
               <span style={{ background: 'var(--dv2-role-pill-bg)', color: 'var(--dv2-role-pill-fg)', fontSize: 10, padding: '2px 8px', borderRadius: 999, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
@@ -98,7 +102,6 @@ export default function DashboardV1Client({
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <ExplainButton topic="billing-canon" />
             <TimeframeControl active={timeframe} />
           </div>
         </header>

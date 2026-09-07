@@ -596,19 +596,23 @@ async function queryTeamActivity(_ctx: Ctx, visibleCids: string[] | null): Promi
 }
 
 async function queryMonthlyPL(ctx: Ctx, visibleCids: string[] | null): Promise<MonthlyPLRow[]> {
-  // K-DASH-V2-CHART · Ambig-3 phán · widen window from 7→14 months so the
-  // prior 7 (first slice) can drive `prevNetProfitUsd` for the LAST 7 (the
-  // rows we actually return · same-index shift-7 pairing = "month M − 7"
-  // prev-period comparison, matching Dashboard v2 spec §monthly-pl-chart §7).
-  // Single scan · same rollup/expense/commission query with widened date
-  // range · Prisma takes care of the index.
+  // K-DASH-V2-CHART Ambig-3 (superseded) + K-DASH-V2-HF-α (2026-09-07 · Jason phán · Issue 4):
+  //   Monthly P&L must show ALL 12 MONTHS of current year (Jan–Dec) — NOT last 7 rolling —
+  //   with prev-year overlay (Jan–Dec of currentYear-1) index-paired.
+  // Window: 24 months = Jan of (currentYear-1) through Dec of currentYear.
+  // Return: current-year 12 rows as `bars`; prev-year 12 rows fill `prevNetProfitUsd`
+  // shift-12 index-pair (Jan-2026 curr vs Jan-2025 prev, etc).
   const now = new Date();
+  const currentYear = now.getFullYear();
   const months: Array<{ ym: string; start: Date; end: Date }> = [];
-  for (let i = 13; i >= 0; i--) {
-    const anchor = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const nextMonth = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 1);
-    const ym = `${anchor.getFullYear()}-${String(anchor.getMonth() + 1).padStart(2, '0')}`;
-    months.push({ ym, start: anchor, end: new Date(nextMonth.getTime() - 1) });
+  // 24 months: [currentYear-1 Jan .. currentYear Dec]
+  for (let y = currentYear - 1; y <= currentYear; y++) {
+    for (let m = 0; m < 12; m++) {
+      const anchor = new Date(y, m, 1);
+      const nextMonth = new Date(y, m + 1, 1);
+      const ym = `${y}-${String(m + 1).padStart(2, '0')}`;
+      months.push({ ym, start: anchor, end: new Date(nextMonth.getTime() - 1) });
+    }
   }
 
   const start = months[0].start;
@@ -684,8 +688,8 @@ async function queryMonthlyPL(ctx: Ctx, visibleCids: string[] | null): Promise<M
     }
   }
 
-  // K-DASH-V2-CHART · Ambig-3 · compute netProfitUsd for ALL 14 months,
-  // then slice last 7 as "current" + first 7 as "prev" · shift-7 pair.
+  // K-DASH-V2-HF-α · compute netProfitUsd for ALL 24 months (2 full years),
+  // then slice last 12 (current year Jan-Dec) as current + first 12 (prev year Jan-Dec) as prev · shift-12 pair.
   const allRows = months.map((m) => {
     const b = acc[m.ym];
     return {
@@ -696,8 +700,8 @@ async function queryMonthlyPL(ctx: Ctx, visibleCids: string[] | null): Promise<M
       opCostUsd: b.op,
     };
   });
-  const currentSlice = allRows.slice(7); // last 7 · returned to widget
-  const prevSlice = allRows.slice(0, 7); // first 7 · fills prevNetProfitUsd
+  const currentSlice = allRows.slice(12); // last 12 · currentYear Jan-Dec returned to widget
+  const prevSlice = allRows.slice(0, 12); // first 12 · prevYear Jan-Dec fills prevNetProfitUsd
 
   return currentSlice.map<MonthlyPLRow>((r, i) => ({
     month: r.ym,

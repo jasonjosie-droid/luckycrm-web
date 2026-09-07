@@ -28,7 +28,7 @@ export type IconName =
   | 'webhook' | 'backup' | 'notifications' | 'settings' | 'extension'
   | 'send' | 'vpn_key' | 'lock' | 'devices' | 'inventory_2' | 'bug_report'
   // AppBar / DrawerNav / RailNav utility
-  | 'help' | 'menu' | 'search' | 'expand_more' | 'chevron_left' | 'chevron_right'
+  | 'help' | 'menu' | 'search' | 'expand_more' | 'unfold_more' | 'chevron_left' | 'chevron_right'
   // ── N6 sweep additions (D10) — DEMO_NOTES §1 + call-site derived ──────
   // Tool body actions (Jason chốt 12/08 · DEMO_NOTES §1 Tool body)
   | 'play_arrow' | 'stop' | 'save' | 'folder_open' | 'refresh' | 'delete'
@@ -116,6 +116,7 @@ const P: Record<IconName, React.ReactElement> = {
   menu: <path d="M4 6h16M4 12h16M4 18h16"/>,
   search: (<><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></>),
   expand_more: <path d="m6 9 6 6 6-6"/>,
+  unfold_more: (<><path d="m8 9 4-4 4 4"/><path d="m16 15-4 4-4-4"/></>),
   chevron_left: <path d="m15 18-6-6 6-6"/>,
   chevron_right: <path d="m9 18 6-6-6-6"/>,
 
@@ -199,5 +200,23 @@ export function Icon({ name, size = 20, ...rest }: { name: IconName; size?: numb
     >
       {P[name]}
     </svg>
+  );
+}
+
+// K-DASH-V2-HF-α (2026-09-07 · Jason phán · Issue 5): Material Symbols Outlined font glyph icon.
+// Renders as `<span>` consuming the MS Outlined font loaded in root layout (src/app/layout.tsx).
+// Pixel-perfect vector glyphs replacing hand-drawn SVG approximations for /dashboard
+// rail + drawer nav (Dashboard v2.dc.html spec §rail-nav §7 · §drawer-nav §5).
+// IconName slug (100+) maps 1:1 to fonts.google.com/icons slug — no translation needed.
+// FILL 0 · wght 400 · GRAD 0 · opsz 20 (default MS Outlined variant · D371 spec-parity).
+export function MSIcon({ name, size = 20, ...rest }: { name: IconName; size?: number } & Omit<React.HTMLAttributes<HTMLSpanElement>, 'name'>) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{ fontFamily: "'Material Symbols Outlined'", fontSize: size, lineHeight: 1, fontVariationSettings: "'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20", display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: size, height: size, ...(rest as { style?: React.CSSProperties }).style }}
+      {...(rest as Omit<React.HTMLAttributes<HTMLSpanElement>, 'name' | 'style'>)}
+    >
+      {name}
+    </span>
   );
 }

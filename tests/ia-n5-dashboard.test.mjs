@@ -66,9 +66,12 @@ console.log('\n▪ (a) DashboardV1Client · WHITELIST import + no W10/W17');
 const clientSrc = readFileSync(CLIENT_FILE, 'utf8');
 const clientCode = stripComments(clientSrc);
 
-// Bộ widget CÒN LẠI sau D13 (bỏ GatewaySplitW10 render) + ExplainButton
-// (luật 23 · nút `?` là tài sản, không được rơi mất trong sweep).
+// Bộ widget CÒN LẠI sau D13 (bỏ GatewaySplitW10 render).
 // HF-STRATEGY-DROP (30/08): StrategyMatrixW17 file removed entirely.
+// K-DASH-V2-HF-α (2026-09-07 · Jason phán · Issue 3): ExplainButton REMOVED from
+// dashboard (duplicate with AppBar `dv2-chrome-btn` /help/money link). Luật 23
+// nút `?` là tài sản vẫn giữ Ở CÁC MÀN KHÁC (fund/net-profit/offer/etc — see
+// ia-n7-explain whitelist) · chỉ dashboard drop the duplicate.
 const EXPECTED_IMPORTS = [
   'TimeframeControl',
   'GranularityBadge',
@@ -87,7 +90,6 @@ const EXPECTED_IMPORTS = [
   'TopProjectsW11',
   'SystemLensBanner',
   'TrackPageView',
-  'ExplainButton',
 ];
 
 const FORBIDDEN_IMPORTS = ['GatewaySplitW10'];
@@ -108,13 +110,14 @@ for (const name of FORBIDDEN_IMPORTS) {
   assert(!re.test(clientCode), `DashboardV1Client KHÔNG render <${name}/> (D13)`);
 }
 
-// ─── (a2) Đúng 1 <ExplainButton topic="billing-canon" ──────────────────────
-console.log('\n▪ (a2) call-site ExplainButton topic="billing-canon" (luật 23)');
+// ─── (a2) K-DASH-V2-HF-α: DashboardV1Client KHÔNG chứa <ExplainButton ──────
+// Jason phán · Issue 3 · nút `?` duplicate với AppBar help chip · drop từ dashboard.
+console.log('\n▪ (a2) DashboardV1Client KHÔNG có <ExplainButton (HF-α · Issue 3)');
 
-const explainHits = [...clientCode.matchAll(/<ExplainButton\s+topic=["']billing-canon["']/g)];
+const explainHits = [...clientCode.matchAll(/<ExplainButton\b/g)];
 assert(
-  explainHits.length === 1,
-  `DashboardV1Client có đúng 1 <ExplainButton topic="billing-canon" (đếm=${explainHits.length})`,
+  explainHits.length === 0,
+  `DashboardV1Client KHÔNG có <ExplainButton (đếm=${explainHits.length} · HF-α removed · AppBar chip covers /help/money)`,
 );
 
 // ─── (b) Thứ tự render W13 → W11 → Tasks → Team → W12 → W18 ────────────────
