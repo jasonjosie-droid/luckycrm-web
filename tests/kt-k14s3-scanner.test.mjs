@@ -487,7 +487,7 @@ assert.ok(a0.totalLoad.total >= 3333,
 // UNION merge (D315 vế 4): HF-TOMBSTONE-SWEEP -1 (6 tombstone stubs remove 1 dup
 // redirect symbol) + HF-STRATEGY-DROP -1 (StrategyMatrixW17 removes 1 dup pair
 // with MatrixGrid/CellDrillDrawer). Additive: 112 → 111 → 110.
-assert.equal(a0.counts.duplicateSymbols, 112, `[NEO-M6] duplicateSymbols=112 (§HF-1 V5+V7 khuôn D174/D175 + generator · HF-TOMBSTONE-SWEEP -1 · HF-STRATEGY-DROP -1 · K-ADS-SCANNER-UX-EXTRACT +2: EmptyState + estimateCost accepted via --allow-new baseline UNION D317 vế a); got ${a0.counts.duplicateSymbols}`);
+assert.equal(a0.counts.duplicateSymbols, 117, `[NEO-M6] duplicateSymbols=117 (§HF-1 V5+V7 khuôn D174/D175 + generator · HF-TOMBSTONE-SWEEP -1 · HF-STRATEGY-DROP -1 · K-ADS-SCANNER-UX-EXTRACT +2: EmptyState + estimateCost · K-DASH-V2-VERIFY +5: BASELINE_DIR + fmtSigned + OUT + REPO_ROOT + TARGETS all accepted via --allow-new baseline UNION D317 vế a); got ${a0.counts.duplicateSymbols}`);
 // 61 → 57 (§HF-1 · 2026-08-23 · V5/D209 · -4 blocks: xoá thân
 // computeBudgetTerms + BudgetTermsInput ở compute-metrics.ts, kèm thân đã
 // dời sang sidecar budget-terms.mjs không đối xứng với source cũ ⇒ 4 block

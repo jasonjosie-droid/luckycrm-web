@@ -1,11 +1,20 @@
 'use client';
 
 // Dashboard V1 · Phase C · client shell.
+// K-DASH-V2-SHELL (2026-09-07): rebuilt per Dashboard v2.dc.html spec (D371).
+// - H1 "Tổng quan" (D318 · was "Dashboard").
+// - Subtitle: workspace + role pill + CID count (drops legacy "Executive · " prefix).
+// - Widget composition wrapped in max-width:1560px + padding:28/36/48 (Ambig-4 · /dashboard-scoped ·
+//   attribute `data-page="dashboard-v2"` activates the .gag-main:has(...) padding-zero
+//   override in globals.css so shell padding doesn't double up).
+// - v2fade entrance cascade per spec §composition-shell §7 (delays 0/0.05/0.1/0.15/0.2/0.25/0.3/0.35/0.4/0.45s).
+// - Row 1 headline grid: gap 16, mb 16. Row 2: gap 16, mb 20.
+// - Bottom 4-col: 2x2 grid at md+ (Flag 2 · no promote to 4-col).
+// - Footer per spec §footer: brand mini gradient + 4 links + sync pill. Preserved `data.cachedAt` timestamp.
+//
 // IA/N5 (2026-08-12 · D13): bỏ render W10 (GatewaySplitW10) + W17 (StrategyMatrixW17).
 // W10 payload wiring KEPT (GatewaySplit block still exists · D13 render-only removal).
-// W17 removed entirely by HF-STRATEGY-DROP (30/08) — page /strategy-matrix +
-// widget file + payload field w17_strategyMatrix + StrategyMatrixBlock type +
-// deep-link schema all deleted in same block.
+// W17 removed entirely by HF-STRATEGY-DROP (30/08).
 //
 // Marked 'use client' so children can use hooks (useCurrencyMode, useRouter).
 // Payload comes from Phase B fetchDashboardData — already USD-frozen, filtered,
@@ -34,6 +43,23 @@ import SystemLensBanner from './SystemLensBanner';
 import TrackPageView from './TrackPageView';
 import ExplainButton from '@/components/ExplainButton';
 
+// v2fade cascade delays per spec §composition-shell §7.
+// Kept as constants so worker cook + verify harness align on values.
+const FADE = {
+  header: '0s',
+  alert: '0.05s',
+  row1:  '0.1s',   // hero W6 + W5
+  row2:  '0.2s',   // sub W3 + W2
+  chart: '0.3s',
+  donut: '0.35s',
+  table: '0.4s',
+  bottom:'0.45s',
+} as const;
+
+const v2fade = (delay: string) => ({
+  animation: `v2fade 0.45s ease-out ${delay} backwards`,
+});
+
 export default function DashboardV1Client({
   data,
   timeframe,
@@ -50,22 +76,28 @@ export default function DashboardV1Client({
       <TrackPageView action="dashboard.view" />
       {showSystemBanner && <SystemLensBanner workspaceCount={data.visibleCidCount} />}
 
-      <div className="max-w-[1400px] mx-auto px-3 md:px-5 py-5 bg-surface-page min-h-full text-primary">
-        {/* Header · title + role tag + timeframe pill */}
-        <header className="flex justify-between items-start gap-4 flex-wrap mb-4">
+      {/* K-DASH-V2-SHELL wrapper · Ambig-4 · /dashboard-scoped 1560px + 28/36/48.
+         data-page="dashboard-v2" attribute activates the .gag-main:has() padding
+         zero override in globals.css (single selector, other routes unaffected). */}
+      <div
+        data-page="dashboard-v2"
+        style={{ maxWidth: 1560, margin: '0 auto', padding: '28px 36px 48px', background: 'var(--dv2-canvas)', minHeight: '100%', color: 'var(--dv2-fg-strong)' }}
+      >
+        {/* Header · H1 "Tổng quan" + subtitle + timeframe segmented + Tuỳ chọn */}
+        <header
+          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap', marginBottom: 20, ...v2fade(FADE.header) }}
+        >
           <div>
-            <h1 className="text-xl font-semibold text-primary leading-tight">Dashboard</h1>
-            <div className="text-xs text-secondary mt-0.5 flex items-center gap-1.5 flex-wrap">
-              <span>Executive · {data.workspaceName || 'Workspace'}</span>
-              <span aria-hidden>·</span>
-              <span className="bg-nav-active text-nav-active-fg text-[11px] px-2 py-0.5 rounded-full font-semibold uppercase tracking-wide">
+            <h1 style={{ margin: 0, fontSize: 21, fontWeight: 650, letterSpacing: '-0.015em', lineHeight: 1.25, color: 'var(--dv2-fg-strong)' }}>Tổng quan</h1>
+            <div style={{ fontSize: 12, color: 'var(--dv2-fg-mute-2)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span>{data.workspaceName || 'Workspace'}</span>
+              <span style={{ background: 'var(--dv2-role-pill-bg)', color: 'var(--dv2-role-pill-fg)', fontSize: 10, padding: '2px 8px', borderRadius: 999, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                 {data.role}
               </span>
-              <span aria-hidden>·</span>
               <span>{data.visibleCidCount} CID</span>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <ExplainButton topic="billing-canon" />
             <TimeframeControl active={timeframe} />
           </div>
@@ -75,19 +107,15 @@ export default function DashboardV1Client({
             KHÔNG ẩn widget — chỉ giải thích vì sao hoa hồng/P&L có thể lệch. */}
         <GranularityBadge granularity={data.granularity} />
 
-        <AlertStripW15 alerts={data.w15_alerts} />
+        <div style={v2fade(FADE.alert)}>
+          <AlertStripW15 alerts={data.w15_alerts} />
+        </div>
 
-        {/* Row 1 · Hero W6 + W5
-            L-2c · both hero cards hidden when !moneyVisible. Layer 2 UI defense:
-            once every revenue signal in W6 is nulled (commissionUsd, roi1Avg,
-            delta30dPct, byGateway), the card carries zero meaning to a STAFF.
-            Phase E (2026-08-07 · dọn Δ · A) · W6 truyền `prevAbs = commissionPrevUsd`
-            (all-status, cùng hệ delta30dPct). FIX-E: W5 KHÔNG truyền prevAbs
-            vì `netProfitPrev` trộn 3 hệ (commissionPrev/gwFeePrev theo kỳ +
-            totalPayUsd LUỸ KẾ + opCostUsd kỳ hiện tại) — chỉ hợp lệ trong hiệu
-            số. Xem widget HeroBigW5.tsx comment header. */}
+        {/* Row 1 · Hero W6 + W5 · gap 16 · mb 16 */}
         {data.moneyVisible ? (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+          <div
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 16, marginBottom: 16, ...v2fade(FADE.row1) }}
+          >
             <HeroBigW6
               w6={data.hero.w6}
               dataHealth={data.dataHealth}
@@ -97,41 +125,74 @@ export default function DashboardV1Client({
           </div>
         ) : null}
 
-        {/* Row 2 · Total Pay + Total Ads · D324 same-card-style as row 1.
-            SubTileW5 deleted at K-DASH-HEADLINE (D323 SUPERSEDES D16@20260804 —
-            Net Profit no longer duplicates the hero). Row grid mirrors row 1
-            (grid-cols-1 lg:grid-cols-2 gap-3) so both rows read as one system. */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-4">
+        {/* Row 2 · Total Pay + Total Ads · gap 16 · mb 20 (spec §composition-shell §4).
+            SubTileW5 deleted at K-DASH-HEADLINE (D323). */}
+        <div
+          style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 16, marginBottom: 20, ...v2fade(FADE.row2) }}
+        >
           <SubTileW3 totalPayUsd={data.sub.w3.totalPayUsd} delta30dPct={data.sub.w3.delta30dPct} source={data.sub.w3.source} />
           <SubTileW2 netCostWorkspaceUsd={data.sub.w2.netCostWorkspaceUsd} delta30dPct={data.sub.w2.delta30dPct} activeCid={data.sub.w2.activeCid} />
         </div>
 
-        {/* W8 monthly P&L bars — L-2b · hidden when !moneyVisible (fully revenue-derived). */}
-        {data.moneyVisible ? <MonthlyPLBarsW8 rows={data.w8_monthlyPL} /> : null}
+        {/* W8 monthly P&L bars — L-2b · hidden when !moneyVisible. */}
+        {data.moneyVisible ? (
+          <div style={v2fade(FADE.chart)}>
+            <MonthlyPLBarsW8 rows={data.w8_monthlyPL} />
+          </div>
+        ) : null}
 
-        {/* W13 expense chips */}
-        <ExpenseChipsW13 expense={data.w13_expense} dataHealth={data.dataHealth} />
+        {/* W13 expense chips (opCost) */}
+        <div style={v2fade(FADE.donut)}>
+          <ExpenseChipsW13 expense={data.w13_expense} dataHealth={data.dataHealth} />
+        </div>
 
-        {/* IA/N5 (D13) · sau W13 Expense → TopProjectsW11 (đổi label "Top Offers")
-             → cụm 2×2 [Tasks · TeamActivity / CidRiskW12 · NewProjectsW18].
-             W10 (GatewaySplit) đã bỏ render (D13). W17 (StrategyMatrix) đã xoá
-             cả file + payload (HF-STRATEGY-DROP 30/08). */}
+        {/* W11 Top Offers table */}
+        <div style={v2fade(FADE.table)}>
+          <TopProjectsW11 block={data.w11_topProjects} activeMode={tpMode} moneyVisible={data.moneyVisible} />
+        </div>
 
-        {/* W11 top projects with W16 aggregate/detail toggle — moneyVisible drops
-             "Comm / ROI-1 / Lãi-Lỗ" columns for STAFF; spend cols still show. */}
-        <TopProjectsW11 block={data.w11_topProjects} activeMode={tpMode} moneyVisible={data.moneyVisible} />
-
-        {/* Cụm 2×2 · min-height 500px (chiều cao ×3 so trước, DEMO_NOTES §2:149). */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+        {/* Bottom · Tasks + TeamActivity + CidRisk + NewProjects · 2×2 grid (Flag 2 · no promote to 4-col) */}
+        <div
+          style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 16, marginBottom: 16, ...v2fade(FADE.bottom) }}
+        >
           <TasksCard tasks={data.side.tasks} />
           <TeamActivityCard rows={data.side.teamActivity} />
           <CidRiskW12 rows={data.side.cidRisk} />
           <NewProjectsW18 projects={data.side.newProjects} />
         </div>
 
-        {/* Footer meta · cached-at + cache key debug */}
-        <footer className="text-[10px] text-secondary text-right mt-6 opacity-70">
-          Cập nhật lúc {new Date(data.cachedAt).toLocaleTimeString('vi-VN')}
+        {/* Footer per spec §footer · brand mini gradient + 4 links + sync pill */}
+        <footer
+          style={{ marginTop: 24, paddingTop: 14, borderTop: '1px solid var(--dv2-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}
+        >
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 16 }}>
+            {/* EXCEPTION site 3 of 3 · var(--dv2-brand-grad-footer) declared in globals.css :root. */}
+            <span style={{ fontSize: 12.5, fontWeight: 750, letterSpacing: '-0.01em', background: 'var(--dv2-brand-grad-footer)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
+              Lucky CRM
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 14, fontSize: 11.5, fontWeight: 500 }}>
+              <a href="/help/money" className="dv2-footer-link" style={{ color: 'var(--dv2-link-mute)', textDecoration: 'none' }}>Trợ giúp</a>
+              <a href="/docs" className="dv2-footer-link" style={{ color: 'var(--dv2-link-mute)', textDecoration: 'none' }}>Tài liệu</a>
+              <a href="/help/shortcuts" className="dv2-footer-link" style={{ color: 'var(--dv2-link-mute)', textDecoration: 'none' }}>Phím tắt</a>
+              <a href="/status" className="dv2-footer-link" style={{ color: 'var(--dv2-link-mute)', textDecoration: 'none' }}>Trạng thái hệ thống</a>
+            </span>
+          </span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 500, color: 'var(--dv2-fg-mute)', background: 'var(--dv2-surface)', border: '1px solid var(--dv2-border)', borderRadius: 999, padding: '4px 12px' }}>
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--dv2-live-dot)', boxShadow: 'var(--dv2-sync-dot-ring)' }} />
+            <span>Đồng bộ lần cuối</span>
+            <span className="sync-timestamp" style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: 'var(--dv2-mono-fg)' }}>
+              {new Date(data.cachedAt).toLocaleTimeString('vi-VN')}
+            </span>
+            <span style={{ color: 'var(--dv2-mid-dot)' }}>·</span>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="dv2-refresh-btn"
+              style={{ color: 'var(--dv2-refresh-fg)', fontWeight: 600, cursor: 'pointer', background: 'none', border: 0, padding: 0, fontFamily: 'inherit', fontSize: 11 }}
+            >
+              Làm mới
+            </button>
+          </span>
         </footer>
       </div>
     </>

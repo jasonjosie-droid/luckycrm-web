@@ -81,27 +81,32 @@ export default function CommandPalette() {
   // [HARD] KHÔNG render kết quả inline (chặn 2 nguồn search — luật
   //    second-copy-always-drifts). Guard N7 (e) canh: hits.map <= 1 nhánh.
   // Placeholder + chip: tiếng Anh theo D11.
+  // K-DASH-V2-SHELL · D371 spec §app-bar §3 · search pill trigger (Ctrl+K).
   if (!open) return (
     <button
       type="button"
       onClick={() => setOpen(true)}
       aria-label="Open search"
+      className="dv2-search-btn"
       style={{
-        display: 'flex', alignItems: 'center', gap: 8,
-        width: '100%', maxWidth: 360, minWidth: 0,
-        height: 34, padding: '0 10px',
-        border: '1px solid var(--border-decorative)', borderRadius: 8,
-        background: 'var(--surface)', color: 'var(--muted)',
-        fontSize: 13, textAlign: 'left', cursor: 'pointer',
+        display: 'inline-flex', alignItems: 'center', gap: 8,
+        height: 34, padding: '0 6px 0 12px',
+        border: '1px solid var(--dv2-border)', borderRadius: 999,
+        background: 'var(--dv2-surface)', color: 'var(--dv2-fg-mute-2)',
+        fontSize: 12.5, textAlign: 'left', cursor: 'pointer',
+        boxShadow: 'var(--dv2-shadow-search)',
+        minWidth: 280, maxWidth: 440, flex: 1,
+        transition: 'border 0.15s, box-shadow 0.15s',
+        fontFamily: 'inherit',
       }}
     >
-      <Icon name="search" size={16} />
+      <span style={{ display: 'inline-flex', color: 'var(--dv2-fg-mute-3)' }}><Icon name="search" size={16} /></span>
       <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-        Search offers, CIDs, employees…
+        Tìm CID, offer, nhân sự...
       </span>
-      <span style={{ display: 'inline-flex', gap: 2, flexShrink: 0 }}>
-        <kbd style={{ fontSize: 10, padding: '1px 5px', border: '1px solid var(--border-decorative)', borderRadius: 3, background: 'var(--surface-panel)', color: 'var(--muted)' }}>Ctrl</kbd>
-        <kbd style={{ fontSize: 10, padding: '1px 5px', border: '1px solid var(--border-decorative)', borderRadius: 3, background: 'var(--surface-panel)', color: 'var(--muted)' }}>K</kbd>
+      <span style={{ display: 'inline-flex', gap: 3, flexShrink: 0 }}>
+        <kbd style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 600, padding: '2px 5px', border: '1px solid var(--dv2-border)', borderBottomWidth: 2, borderRadius: 5, background: 'var(--dv2-surface-hover)', color: 'var(--dv2-fg-mute)', lineHeight: 1 }}>Ctrl</kbd>
+        <kbd style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 600, padding: '2px 6px', border: '1px solid var(--dv2-border)', borderBottomWidth: 2, borderRadius: 5, background: 'var(--dv2-surface-hover)', color: 'var(--dv2-fg-mute)', lineHeight: 1 }}>K</kbd>
       </span>
     </button>
   );

@@ -26,20 +26,24 @@ export default function RailNav({
   return (
     <aside className="gag-rail">
       <div className="gag-rail-items">
-        {sections.map((s) => (
-          <button
-            key={s.key}
-            type="button"
-            className={`gag-rail-item ${s.key === activeSection ? 'active' : ''}`}
-            onClick={() => handleRailClick(s)}
-            title={s.label}
-          >
-            <span className="gag-rail-icon-wrap">
-              <Icon name={s.icon} size={22} />
-            </span>
-            <span className="gag-rail-label">{s.label}</span>
-          </button>
-        ))}
+        {sections.map((s) => {
+          const active = s.key === activeSection;
+          return (
+            <button
+              key={s.key}
+              type="button"
+              className={`gag-rail-item ${active ? 'active' : ''}`}
+              onClick={() => handleRailClick(s)}
+              title={s.label}
+              aria-current={active ? 'page' : undefined}
+            >
+              <span className="gag-rail-icon-wrap">
+                <Icon name={s.icon} size={20} />
+              </span>
+              <span className="gag-rail-label">{s.label}</span>
+            </button>
+          );
+        })}
       </div>
       <div className="gag-rail-footer">
         <button
@@ -49,7 +53,7 @@ export default function RailNav({
           title={railOnly ? 'Mở rộng drawer' : 'Thu gọn drawer (Ctrl+B)'}
         >
           <Icon name={railOnly ? 'chevron_right' : 'chevron_left'} size={20} />
-          <span>{railOnly ? 'Expand' : 'Collapse'}</span>
+          <span>{railOnly ? 'Mở rộng' : 'Thu gọn'}</span>
         </button>
       </div>
     </aside>

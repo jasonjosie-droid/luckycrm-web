@@ -52,10 +52,32 @@ export default function NotificationBell() {
 
   return (
     <div style={{ position: 'relative' }}>
-      <button onClick={() => setOpen(!open)} className="lp-btn" style={{ height: 32, padding: '0 10px', position: 'relative', transform: pulse ? 'scale(1.15)' : 'scale(1)', transition: 'transform 200ms ease' }} aria-label="Notifications">
-        <Icon name="notifications" size={14} />
+      {/* K-DASH-V2-SHELL · D371 spec §app-bar §3 · 36×36 pill button. */}
+      <button
+        onClick={() => setOpen(!open)}
+        aria-label="Notifications"
+        className="dv2-notif-btn"
+        style={{
+          width: 36, height: 36, borderRadius: 999,
+          display: 'grid', placeItems: 'center',
+          color: 'var(--dv2-fg-mute)', background: 'var(--dv2-surface)',
+          border: '1px solid var(--dv2-border)', cursor: 'pointer',
+          position: 'relative',
+          transform: pulse ? 'scale(1.15)' : 'scale(1)',
+          transition: 'transform 200ms ease, border 0.15s, color 0.15s, box-shadow 0.15s',
+        }}
+      >
+        <Icon name="notifications" size={19} />
         {unread > 0 && (
-          <span style={{ position: 'absolute', top: -4, right: -4, background: 'var(--badge-bad-bg)', color: 'var(--text-on-solid)', fontSize: 10, fontWeight: 700, borderRadius: 999, minWidth: 16, height: 16, padding: '0 4px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{
+            position: 'absolute', top: -3, right: -3,
+            background: 'var(--dv2-badge-bg)', color: 'var(--dv2-badge-fg)',
+            fontSize: 9, fontWeight: 700,
+            borderRadius: 999, minWidth: 16, height: 16, padding: '0 3px',
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            border: '2px solid var(--dv2-badge-border)',
+            boxShadow: 'var(--dv2-shadow-badge)',
+          }}>
             {unread > 99 ? '99+' : unread}
           </span>
         )}

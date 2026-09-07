@@ -48,19 +48,27 @@ export default function WorkspaceSwitcher({ activeId, activeName }: { activeId: 
     );
   }
 
+  // K-DASH-V2-SHELL · D371 spec §app-bar §3 · workspace pill (tokens declared in globals.css).
   return (
     <div style={{ position: 'relative' }}>
       <button
-        className="lp-btn"
-        style={{ height: 28, padding: '0 10px', fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 6 }}
+        className="dv2-workspace-btn"
+        style={{
+          height: 34, padding: '0 10px 0 12px', fontSize: 12,
+          display: 'inline-flex', alignItems: 'center', gap: 8,
+          background: 'var(--dv2-surface)', border: '1px solid var(--dv2-border)', borderRadius: 999,
+          color: 'var(--dv2-fg-strong)', fontWeight: 600, cursor: 'pointer',
+          transition: 'border 0.15s, box-shadow 0.15s, background 0.15s',
+          fontFamily: 'inherit',
+        }}
         onClick={() => setOpen(!open)}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Switch workspace (current: ${activeName})`}
       >
-        <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: 999, background: 'var(--badge-good-bg)' }} />
-        <span style={{ maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{activeName}</span>
-        <span style={{ opacity: 0.6, display: "inline-flex" }}><Icon name="expand_more" size={10} /></span>
+        <span style={{ display: 'inline-block', width: 7, height: 7, borderRadius: 999, background: 'var(--dv2-live-dot)', boxShadow: '0 0 0 3px var(--dv2-ring-emerald)', flexShrink: 0 }} />
+        <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--dv2-fg-strong)', maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{activeName}</span>
+        <span style={{ display: 'inline-flex', color: 'var(--dv2-fg-mute-3)' }}><Icon name="expand_more" size={14} /></span>
       </button>
       {open && (
         <>

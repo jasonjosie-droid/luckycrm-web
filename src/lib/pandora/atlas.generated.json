@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-07T08:14:22+07:00",
-  "gitSha": "a92f92a",
+  "generatedAt": "2026-09-07T08:26:43+07:00",
+  "gitSha": "019197a",
   "counts": {
     "pages": 69,
     "apiRoutes": 212,
@@ -17,7 +17,7 @@
     "edges": 1337,
     "gates": 287,
     "unmappedSources": 0,
-    "duplicateSymbols": 112,
+    "duplicateSymbols": 117,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
@@ -25,8 +25,8 @@
     "totalLoadGate": 354,
     "totalLoadTotal": 3857,
     "playbookBasenameConflict": 0,
-    "found": 591,
-    "scanned": 591,
+    "found": 594,
+    "scanned": 594,
     "unreadable": 0
   },
   "pages": [
@@ -21086,6 +21086,24 @@
       "nodeType": "script"
     },
     {
+      "file": "scripts/verify-dashboard-v2/bake.mjs",
+      "rule": "R7_SCRIPT_FILE",
+      "node": "scripts/verify-dashboard-v2/bake.mjs",
+      "nodeType": "script"
+    },
+    {
+      "file": "scripts/verify-dashboard-v2/sections.mjs",
+      "rule": "R7_SCRIPT_FILE",
+      "node": "scripts/verify-dashboard-v2/sections.mjs",
+      "nodeType": "script"
+    },
+    {
+      "file": "scripts/verify-dashboard-v2/verify.mjs",
+      "rule": "R7_SCRIPT_FILE",
+      "node": "scripts/verify-dashboard-v2/verify.mjs",
+      "nodeType": "script"
+    },
+    {
       "file": "scripts/wipe-mockup.mjs",
       "rule": "R7_SCRIPT_FILE",
       "node": "scripts/wipe-mockup.mjs",
@@ -24518,7 +24536,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:args",
         "name": "args",
-        "count": 13,
+        "count": 14,
         "locations": [
           {
             "file": "scripts/backfill-affiliate-offer-id.mjs",
@@ -24571,6 +24589,10 @@
           {
             "file": "scripts/verify-3f-bootstrap.mjs",
             "line": 11
+          },
+          {
+            "file": "scripts/verify-dashboard-v2/verify.mjs",
+            "line": 88
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -24656,6 +24678,23 @@
           {
             "file": "src/lib/totp.ts",
             "line": 16
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
+        "dedupeId": "symbol:BASELINE_DIR",
+        "name": "BASELINE_DIR",
+        "count": 2,
+        "locations": [
+          {
+            "file": "scripts/pandora-baseline.mjs",
+            "line": 34
+          },
+          {
+            "file": "scripts/verify-dashboard-v2/verify.mjs",
+            "line": 100
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25167,8 +25206,12 @@
         "kind": "symbol",
         "dedupeId": "symbol:fmt",
         "name": "fmt",
-        "count": 2,
+        "count": 3,
         "locations": [
+          {
+            "file": "scripts/verify-dashboard-v2/bake.mjs",
+            "line": 40
+          },
           {
             "file": "src/lib/ai/prompts.ts",
             "line": 121
@@ -25336,6 +25379,23 @@
           {
             "file": "src/app/(dash)/dashboard/format.ts",
             "line": 52
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
+        "dedupeId": "symbol:fmtSigned",
+        "name": "fmtSigned",
+        "count": 2,
+        "locations": [
+          {
+            "file": "scripts/verify-dashboard-v2/bake.mjs",
+            "line": 41
+          },
+          {
+            "file": "src/app/(dash)/treasury/fund/_components/HoldingsPanel.tsx",
+            "line": 43
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25541,7 +25601,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:main",
         "name": "main",
-        "count": 14,
+        "count": 15,
         "locations": [
           {
             "file": "scripts/backfill-affiliate-offer-id.mjs",
@@ -25594,6 +25654,10 @@
           {
             "file": "scripts/verify-3f-bootstrap.mjs",
             "line": 21
+          },
+          {
+            "file": "scripts/verify-dashboard-v2/bake.mjs",
+            "line": 146
           },
           {
             "file": "scripts/wipe-mockup.mjs",
@@ -25962,6 +26026,23 @@
       },
       {
         "kind": "symbol",
+        "dedupeId": "symbol:OUT",
+        "name": "OUT",
+        "count": 2,
+        "locations": [
+          {
+            "file": "scripts/pandora-atlas.mjs",
+            "line": 36
+          },
+          {
+            "file": "scripts/verify-dashboard-v2/bake.mjs",
+            "line": 31
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
         "dedupeId": "symbol:pad",
         "name": "pad",
         "count": 4,
@@ -26253,6 +26334,23 @@
           {
             "file": "src/lib/dashboard/scale-ngang.ts",
             "line": 36
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
+        "dedupeId": "symbol:REPO_ROOT",
+        "name": "REPO_ROOT",
+        "count": 2,
+        "locations": [
+          {
+            "file": "scripts/k7-crud-audit.mjs",
+            "line": 10
+          },
+          {
+            "file": "scripts/verify-dashboard-v2/verify.mjs",
+            "line": 99
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -26621,6 +26719,23 @@
           {
             "file": "src/app/(dash)/spy-hub/SpyHubClient.tsx",
             "line": 352
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
+        "dedupeId": "symbol:TARGETS",
+        "name": "TARGETS",
+        "count": 2,
+        "locations": [
+          {
+            "file": "scripts/backfill-payments-sign.mjs",
+            "line": 52
+          },
+          {
+            "file": "scripts/verify-dashboard-v2/bake.mjs",
+            "line": 35
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
