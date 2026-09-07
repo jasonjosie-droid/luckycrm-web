@@ -60,6 +60,9 @@ export const SHADOW_ALLOWLIST = [
   '--dv2-shadow-badge', '--dv2-shadow-avatar', '--dv2-shadow-avatar-hi',
   '--dv2-shadow-appbar', '--dv2-drawer-active-shadow', '--dv2-sync-dot-ring',
   '--dv2-ring-accent', '--dv2-ring-emerald', '--dv2-ring-emerald-soft',
+  '--dv2-shadow-tip',
+  // K-DASH-V2-CHART additions · chart card + donut card + chart tooltip
+  '.dv2-chart-card', '.dv2-donut-card', '.dv2-chart-tip',
   // K-DASH-V2-SHELL · CSS class-based hovers in globals.css :root chrome block
   // use box-shadow directly (no per-hover token). Include the class names as
   // allowlist tokens: any hover style line references the class name.
@@ -78,6 +81,9 @@ export const GRADIENT_ALLOWLIST_SELECTORS = [
   '--dv2-brand-grad-appbar',  // D371 3-site EXCEPTION site 1 · app-bar brand text
   '--dv2-brand-grad-footer',  // D371 3-site EXCEPTION site 3 · footer brand text
   '--dv2-avatar-grad',        // D371 3-site EXCEPTION site 2 · avatar
+  '--dv2-chart-bar-pos',      // K-DASH-V2-CHART · bar gradient token (emerald)
+  '--dv2-chart-bar-neg',      // K-DASH-V2-CHART · bar gradient token (red)
+  '--dv2-chart-legend-pos-grad', // K-DASH-V2-CHART · legend swatch mirror
 ];
 
 // ─── G-10 checkbox allowlist (STOP-3 β · DataTable is deferred to a merge block) ─

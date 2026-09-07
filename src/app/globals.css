@@ -1062,6 +1062,7 @@ html {
   --dv2-shadow-avatar:     0 1px 4px rgba(76,29,149,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
   --dv2-shadow-avatar-hi:  0 3px 10px rgba(76,29,149,0.4), inset 0 1px 0 rgba(255,255,255,0.25);
   --dv2-shadow-appbar:     0 1px 3px rgba(24,24,27,0.04);
+  --dv2-shadow-tip:        0 6px 20px rgba(0,0,0,0.2);
   /* Hover accent-ink for interactive chrome */
   --dv2-hover-fg-accent:   #6d28d9; /* accent-600 · notif/help icon hover */
   /* Drawer inset shadow (active row) */
@@ -1107,6 +1108,162 @@ html {
 .dv2-avatar:hover             { transform: scale(1.06); box-shadow: var(--dv2-shadow-avatar-hi); }
 .dv2-footer-link:hover        { color: var(--dv2-hover-fg-accent); text-decoration: underline; }
 .dv2-refresh-btn:hover        { text-decoration: underline; }
+
+/* K-DASH-V2-CHART · D371 spec §monthly-pl-chart + §opcost-donut tokens
+   Chart-specific tokens declared once here per theme-guard v4. Consumers:
+   MonthlyPLBarsW8 (bars · overlay · tooltip · zero-line · labels) +
+   ExpenseChipsW13 (donut segments · center overlay · legend rows). */
+html {
+  /* Bar chart · positive gradient (emerald spec §monthly-pl-chart §3) */
+  --dv2-chart-bar-pos: linear-gradient(180deg, #34d399 0%, #059669 100%);
+  /* Bar chart · negative gradient (red spec) */
+  --dv2-chart-bar-neg: linear-gradient(180deg, #f87171, #dc2626);
+  /* Prev-period overlay bar (violet-100 flat) */
+  --dv2-chart-prev-fill: #ede9fe;
+  /* Zero-line separator */
+  --dv2-chart-zeroline: #e4e4e7;
+  /* Tooltip surface */
+  --dv2-chart-tip-bg: #18181b;
+  --dv2-chart-tip-fg: #ffffff;
+  --dv2-chart-tip-prev-fg: #c4b5fd;
+  /* Value text colors (pos/neg semantic · P&L status hue) */
+  --dv2-chart-val-pos: #047857;
+  --dv2-chart-val-neg: #b91c1c;
+  --dv2-chart-month-label: #a1a1aa;
+  /* Legend swatch colors (mirror bar palette) */
+  --dv2-chart-legend-pos-grad: linear-gradient(180deg, #34d399, #059669);
+  --dv2-chart-legend-prev-flat: #ede9fe;
+  /* Donut palette (spec §opcost-donut §3 · slot 1..4 fixed order) */
+  --dv2-chart-donut-track: #f4f4f5;
+  --dv2-chart-donut-1: #6d28d9;   /* violet-700 · slot 1 */
+  --dv2-chart-donut-2: #d97706;   /* amber-600 · slot 2 */
+  --dv2-chart-donut-3: #0891b2;   /* cyan-600 · slot 3 */
+  --dv2-chart-donut-4: #94a3b8;   /* slate-400 · slot 4 */
+  /* Donut card typography colors */
+  --dv2-donut-caption: #a1a1aa;
+  --dv2-donut-total: #18181b;
+  --dv2-donut-total-label: #a1a1aa;
+  --dv2-donut-row-hover: #fafafa;
+  --dv2-donut-row-divider: #f4f4f5;
+  --dv2-donut-name: #18181b;
+  --dv2-donut-amount: #18181b;
+  --dv2-donut-pct: #71717a;
+}
+
+/* Chart card shell (used by both w8 chart + w13 donut) */
+.dv2-chart-card,
+.dv2-donut-card {
+  background: var(--dv2-surface);
+  border: 1px solid var(--dv2-border);
+  /* K-DASH-V2-CHART · spec §monthly-pl-chart §5 called 12 · snapped to G-01
+     {4,6,8} scale · 8px closest visually (matches .gag-rail-item pattern). */
+  border-radius: 8px;
+  padding: 20px 22px;
+  margin-bottom: 20px;
+  box-shadow: var(--dv2-shadow-appbar);
+}
+
+/* Chart header */
+.dv2-chart-header,
+.dv2-donut-header {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
+}
+.dv2-chart-title,
+.dv2-donut-title { margin: 0; font-size: 14px; font-weight: 600; color: var(--dv2-fg-strong); }
+.dv2-chart-caption,
+.dv2-donut-caption { font-size: 11px; color: var(--dv2-donut-caption); }
+.dv2-chart-legend-group { display: flex; align-items: center; gap: 14px; font-size: 11px; color: var(--dv2-fg-mute-2); }
+.dv2-chart-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.dv2-chart-legend-swatch { width: 10px; height: 10px; border-radius: 4px; display: inline-block; }
+.dv2-chart-swatch-pos { background: var(--dv2-chart-legend-pos-grad); }
+.dv2-chart-swatch-prev { background: var(--dv2-chart-legend-prev-flat); }
+
+/* Chart plot */
+.dv2-chart-plot { position: relative; }
+.dv2-chart-bars { position: relative; height: 220px; display: flex; gap: 10px; }
+.dv2-chart-zeroline { position: absolute; left: 0; right: 0; height: 1px; background: var(--dv2-chart-zeroline); }
+.dv2-chart-col { flex: 1; position: relative; height: 100%; }
+.dv2-chart-prev { position: absolute; left: 8%; width: 84%; border-radius: 4px; background: var(--dv2-chart-prev-fill); }
+.dv2-chart-bar { position: absolute; left: 24%; width: 52%; border-radius: 4px; animation: v2grow 0.6s ease-out backwards; }
+.dv2-chart-bar-pos { background: var(--dv2-chart-bar-pos); }
+.dv2-chart-bar-neg { background: var(--dv2-chart-bar-neg); }
+
+/* Tooltip */
+.dv2-chart-tip {
+  position: absolute; top: 8px; pointer-events: none;
+  background: var(--dv2-chart-tip-bg); color: var(--dv2-chart-tip-fg);
+  border-radius: 8px; padding: 8px 12px; font-size: 11px; line-height: 1.6;
+  box-shadow: var(--dv2-shadow-tip); white-space: nowrap;
+  transition: left 0.12s ease-out; transform: translateX(-50%);
+}
+.dv2-chart-tip-month { font-weight: 600; font-size: 12px; }
+.dv2-chart-tip-prev { color: var(--dv2-chart-tip-prev-fg); }
+.dv2-tabular { font-variant-numeric: tabular-nums; }
+
+/* Chart labels below bars */
+.dv2-chart-labels { display: grid; gap: 4px; margin-top: 10px; }
+.dv2-chart-values-row { display: flex; gap: 10px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dv2-chart-val { flex: 1; text-align: center; }
+.dv2-chart-val-pos { color: var(--dv2-chart-val-pos); }
+.dv2-chart-val-neg { color: var(--dv2-chart-val-neg); }
+.dv2-chart-months-row { display: flex; gap: 10px; font-size: 11px; color: var(--dv2-chart-month-label); }
+.dv2-chart-month { flex: 1; text-align: center; }
+
+/* Empty state */
+.dv2-chart-empty,
+.dv2-donut-empty {
+  height: 220px; display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: var(--dv2-fg-mute-2); font-style: italic;
+}
+
+/* Donut card body */
+.dv2-donut-body {
+  display: grid; grid-template-columns: 170px minmax(0, 1fr);
+  gap: 32px; align-items: center;
+}
+.dv2-donut-plot { position: relative; width: 150px; height: 150px; margin: 0 auto; }
+.dv2-donut-svg { width: 100%; height: 100%; display: block; transform: rotate(-90deg); }
+.dv2-donut-track { fill: none; stroke: var(--dv2-chart-donut-track); stroke-width: 13; }
+.dv2-donut-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1px;
+}
+.dv2-donut-total {
+  font-size: 17px; font-weight: 650; letter-spacing: -0.01em;
+  color: var(--dv2-donut-total); font-variant-numeric: tabular-nums;
+}
+.dv2-donut-total-label {
+  font-size: 10px; font-weight: 500; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--dv2-donut-total-label);
+}
+
+/* Donut legend list */
+.dv2-donut-legend { display: flex; flex-direction: column; }
+.dv2-donut-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 8px;
+  transition: background 0.12s;
+}
+.dv2-donut-row:hover { background: var(--dv2-donut-row-hover); }
+.dv2-donut-row-divide { border-bottom: 1px solid var(--dv2-donut-row-divider); }
+.dv2-donut-dot { width: 9px; height: 9px; border-radius: 4px; flex-shrink: 0; }
+.dv2-donut-name { font-size: 13px; font-weight: 500; color: var(--dv2-donut-name); }
+.dv2-donut-amount {
+  margin-left: auto; font-size: 13px; font-weight: 600;
+  font-variant-numeric: tabular-nums; color: var(--dv2-donut-amount);
+}
+.dv2-donut-pct {
+  width: 44px; text-align: right; font-size: 12px;
+  font-variant-numeric: tabular-nums; color: var(--dv2-donut-pct);
+}
+
+/* sr-only utility for a11y table sibling of chart (spec §monthly-pl-chart §9) */
+.dv2-sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
 
 /* Responsive */
 /* LEGACY · chết ở DS-4 lô A cùng .gag-* (phán ca 9) */

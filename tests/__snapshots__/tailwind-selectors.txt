@@ -1,4 +1,5 @@
 .-mb-px
+.-translate-x-1\/2
 .\!block
 .\!filter
 .\!visible
@@ -74,6 +75,9 @@
 .border-l-2
 .border-l-4
 .border-l-action-primary
+.border-l-status-bad-fg
+.border-l-status-good-fg
+.border-l-status-warn-fg
 .border-primary
 .border-red-500\/40
 .border-status-bad-line
@@ -84,6 +88,8 @@
 .border-t
 .border-transparent
 .border-white\/20
+.bottom-4
+.box-border
 .break-all
 .col-span-1
 .col-span-2
@@ -100,6 +106,7 @@
 .divide-decorative > :not([hidden]) ~ :not([hidden])
 .divide-subtle > :not([hidden]) ~ :not([hidden])
 .divide-y > :not([hidden]) ~ :not([hidden])
+.ease-out
 .fill-emerald-600
 .fill-primary
 .fill-rose-600
@@ -124,6 +131,7 @@
 .font-medium
 .font-mono
 .font-normal
+.font-sans
 .font-semibold
 .font-strong
 .gap-0
@@ -155,7 +163,6 @@
 .h-\[150px\]
 .h-\[180px\]
 .h-\[200px\]
-.h-\[220px\]
 .h-\[260px\]
 .h-\[28px\]
 .h-\[320px\]
@@ -177,6 +184,7 @@
 .hover\:bg-white\/40:hover
 .hover\:border-ink:hover
 .hover\:no-underline:hover
+.hover\:opacity-100:hover
 .hover\:opacity-90:hover
 .hover\:opacity-95:hover
 .hover\:text-action-primary-hover:hover
@@ -187,6 +195,7 @@
 .inline-flex
 .inset-0
 .invert
+.invisible
 .isolate
 .italic
 .items-baseline
@@ -201,6 +210,7 @@
 .last\:border-b-0:last-child
 .leading-relaxed
 .leading-tight
+.left-1\/2
 .lg\:col-span-2
 .lg\:col-span-3
 .lg\:col-span-4
@@ -327,6 +337,8 @@
 .mx-auto
 .my-10
 .not-italic
+.object-contain
+.opacity-40
 .opacity-50
 .opacity-70
 .opacity-75
@@ -349,6 +361,7 @@
 .pl-3
 .pl-5
 .pl-6
+.pointer-events-auto
 .pr-2
 .pr-3
 .pt-2
@@ -378,6 +391,7 @@
 .py-sp-10
 .relative
 .resize
+.resize-none
 .right-0
 .ring
 .ring-1
@@ -395,7 +409,9 @@
 .scroll-mt-24
 .self-center
 .shadow
+.shadow-panel
 .shrink-0
+.size-5
 .sm\:flex-row
 .sm\:grid-cols-2
 .space-y-1 > :not([hidden]) ~ :not([hidden])
@@ -426,6 +442,7 @@
 .text-cat-rose-text
 .text-cat-violet-text
 .text-center
+.text-clip
 .text-data-neg
 .text-data-pos
 .text-decorative
@@ -457,11 +474,13 @@
 .text-xl
 .text-xs
 .top-0
+.top-20
 .top-full
 .tracking-wide
 .transform
 .transition
 .transition-colors
+.transition-opacity
 .truncate
 .underline
 .underline-offset-2
@@ -485,3 +504,4 @@
 .xl\:min-h-\[500px\]
 .z-dropdown
 .z-modal
+.z-toast

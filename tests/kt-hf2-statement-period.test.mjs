@@ -517,9 +517,13 @@ console.log('\n▪ (14) totalPayPeriodUsd 0 hit ngoài TopProjectRow (D227 GUARD
   eq(hits.length, 0, `(14) 0 hit \`totalPayPeriodUsd\` ngoài TopProjectRow (thấy: ${hits.join(',')})`);
 }
 
-// (15) grep -c totalPayUsd fetch-data.ts ngoài queryTopProjects = 17
+// (15) grep -c totalPayUsd fetch-data.ts ngoài queryTopProjects = 18
 // (D227 · giữ nguyên lifetime ngoài — CẤM tràn rename ra ngoài TopProjectRow)
-console.log('\n▪ (15) totalPayUsd đếm-dòng NGOÀI queryTopProjects = 17 (D227 GUARD)');
+// K-DASH-V2-CHART (2026-09-07 · Ambig-3) · queryMonthlyPL rewritten with
+// 14-month window split into current+prev slices · adds 1 totalPayUsd
+// reference at the intermediate allRows.map (spread into currentSlice.map
+// return). 17→18 accepted per D317 vế a · line-count-based ratchet.
+console.log('\n▪ (15) totalPayUsd đếm-dòng NGOÀI queryTopProjects = 18 (D227 GUARD)');
 {
   // Đo DÒNG khớp (grep -c), KHÔNG đếm hit — MASTER FIX-1 dùng awk đếm dòng.
   const lines = dashFetchSrc.split('\n');
@@ -537,8 +541,8 @@ console.log('\n▪ (15) totalPayUsd đếm-dòng NGOÀI queryTopProjects = 17 (D
   }
   const outsideLines = lines.filter((_, i) => i < startIdx || i > endIdx);
   const outsideMatchLines = outsideLines.filter((l) => /\btotalPayUsd\b/.test(l));
-  eq(outsideMatchLines.length, 17,
-    `(15) totalPayUsd dòng NGOÀI queryTopProjects = 17 (thấy: ${outsideMatchLines.length}) · đụng vào là số này đổi`);
+  eq(outsideMatchLines.length, 18,
+    `(15) totalPayUsd dòng NGOÀI queryTopProjects = 18 (thấy: ${outsideMatchLines.length}) · đụng vào là số này đổi`);
 }
 
 // (20) 0 lần đọc AccountStatementPeriod.closedAt trong đường tính Top Projects
