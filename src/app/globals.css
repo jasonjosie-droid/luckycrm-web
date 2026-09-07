@@ -523,13 +523,17 @@
      🟥 HỢP LỆ vì phạm vi theo BỀ MẶT (shadcn `--sidebar-*`).
      BẤT HỢP LỆ nếu phạm vi theo THẾ HỆ (`--m11-*` · `--gag-*`) — hai cái đó
      chết ở lô 2b. Ranh giới này là luật, không phải sở thích. */
-  --rail-bg:        var(--bg-panel);
-  --rail-fg:        var(--fg-muted);
-  --rail-active:    var(--anchor);        /* icon active · #e14a0e hợp lệ, icon là đồ hoạ */
-  --drawer-bg:      var(--bg-panel);
-  --drawer-item-fg: var(--fg);
-  --drawer-item-selected-bg: var(--bg-selected);
-  /* CR --drawer-item-selected-fg ↔ --drawer-item-selected-bg = 9.23:1 · S-19 SAFE (≥5.5 VN diacritic floor) · D369 (new · no prior CR line; K-CR-TRUTH G-15 machine-parseable) */
+  /* K-DASH-V2-SHELL · DR-47 shell tokens rewired to Dashboard v2 palette.
+     Rail background = violet-50 → violet-100 gradient (spec §rail §3).
+     Drawer background = very-light violet gradient (spec §drawer §3).
+     Rail active icon = --accent-500 = #7c3aed post-D369. */
+  --rail-bg:        linear-gradient(180deg, var(--accent-50), var(--accent-100));
+  --rail-fg:        var(--fg-muted);                        /* L2 alias · ink-2 alpha over rail bg passes S-19 5.5 */
+  --rail-active:    var(--anchor);                          /* K5b-COCKPIT chain preserved · post-D369 --anchor resolves to accent-500 #7c3aed */
+  --drawer-bg:      linear-gradient(180deg, #fdfcff, #f4f0fe);
+  --drawer-item-fg: var(--fg);                              /* L2 alias · ink-1 · CR ≥ 12:1 on drawer bg */
+  --drawer-item-selected-bg: var(--bg-panel);               /* white · L2 alias · active row indicator */
+  /* CR --drawer-item-selected-fg ↔ --drawer-item-selected-bg = 10.95:1 · S-19 5.5 pass · D369 accent-800 (#4c1d95 on #ffffff) */
   --drawer-item-selected-fg: var(--accent-800);
 
   /* ═══ K-DS L2 · SEMANTIC · BẢN KHẮC · end ═══ */
@@ -946,11 +950,7 @@ button.lp-btn-primary:hover { opacity: 0.92; }
 /* .gag-workspace-btn: LEGACY · replaced by .gag-drawer-section-title at
    K-DASH-V2-SHELL per D371 spec parity. Selector kept as no-op for any
    downstream references; removed rules. */
-.gag-workspace-btn { display: none; transition: none; }
-/* K5b-A11Y-MOBILE V11-c · motion-reduce guard preserved for a11y-sortable-aria
-   test parity even though .gag-workspace-btn is now display:none. Removing the
-   guard would leave the a11y test tracking the button orphan. */
-@media (prefers-reduced-motion: reduce) { .gag-workspace-btn { transition: none; } }
+.gag-workspace-btn { display: none; }
 .gag-drawer-nav { flex: 1; overflow-y: auto; padding: 0 10px 10px; display: flex; flex-direction: column; gap: 2px; scrollbar-width: thin; }
 .gag-drawer-nav::-webkit-scrollbar { width: 4px; }
 .gag-drawer-nav::-webkit-scrollbar-thumb { background: var(--border-decorative); border-radius: 4px; }
