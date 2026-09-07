@@ -1066,6 +1066,23 @@ for (const sel of selectorSetUnescaped) {
 
 const missingClassSelectors = [];
 const CLASS_F_RE = /(?:^|[\s'"`{(])((?:[a-z][a-z0-9-]*:)*(bg|text|border|ring|divide|from|to|via|fill|stroke|outline|shadow|accent|caret|decoration|placeholder)-[a-z][a-z0-9-]*(?:\/(?:\d+|\[[^\]]+\]))?)(?![\w[])/g;
+// CSS property names that COLLIDE with Tailwind color-prefix regex but are NOT className candidates
+// (appear inside inline-style CSS-value strings like `transition: 'border-color 0.18s ease'`).
+// Author's heuristic (line 1077): "Không dùng AST vì tốn; heuristic đủ với convention repo" —
+// this blacklist extends the heuristic. Adding a new colliding CSS property name here is legal;
+// removing one requires verifying no false-negative (a real Tailwind utility with same body).
+const CSS_PROP_NAMES_COLLIDING_TW_CLASSES = new Set([
+  // border-* CSS shorthand + longhand properties (border prefix collision)
+  'border-color', 'border-style', 'border-width', 'border-radius',
+  'border-block', 'border-inline', 'border-image', 'border-collapse',
+  'border-spacing', 'border-source', 'border-slice',
+  // text-* CSS properties (text prefix collision)
+  'text-align', 'text-decoration', 'text-transform', 'text-indent',
+  'text-overflow', 'text-shadow', 'text-rendering', 'text-orientation',
+  'text-emphasis', 'text-justify', 'text-underline-offset', 'text-anchor',
+  // outline-* CSS properties (outline prefix collision)
+  'outline-color', 'outline-style', 'outline-width', 'outline-offset',
+]);
 for (const file of files) {
   if (!file.endsWith('.tsx')) continue;   // scope: JSX className only
   const lines = fs.readFileSync(file, 'utf8').split('\n');
@@ -1091,6 +1108,9 @@ for (const file of files) {
     while ((mm = CLASS_F_RE.exec(line)) !== null) {
       const fullClass = mm[1];   // ví dụ: focus-visible:ring-dash-accent
       const bodyOnly = fullClass.replace(VARIANT_LEAD_RE, '');
+      // Skip CSS property names that collide with Tailwind color-prefix regex when
+      // they appear inside inline-style CSS-value strings (e.g. transition: 'border-color 0.18s').
+      if (CSS_PROP_NAMES_COLLIDING_TW_CLASSES.has(bodyOnly)) continue;
       if (!generatedClassBodies.has(bodyOnly)) {
         missingClassSelectors.push({
           file: relative(ROOT, file).replace(/\\/g, '/'),

@@ -32,18 +32,18 @@
      Năm nguồn độc lập cùng cơ chế này: daisy `-content` · uupm `on_*`
      · Ant `*-content` · Chakra `contrast` · shadcn `-foreground`.
      LKCRM tự đo ra nó ở D335 trước khi đọc nguồn nào. */
-  --c-anchor: #4a0ee1;   /* neo cam Jason phán · D327 */
-  --c-anchor-on: #0a0a0a;   /* 4.89:1 · KHÔNG phải trắng (4.05 trượt) · D335 */
-  --c-action: #30059d;   /* accent-700 · nút mang chữ TIẾNG VIỆT */
-  --c-action-on: #ffffff;   /* 7.35:1 · qua sàn S-19 5.5 */
-  --c-chrome-en: #4a0ee1;   /* accent-500 = NEO · chrome tiếng ANH (D335 ĐẢO accent-600 · D302 · X-04) · vá ca 9 02/09 */
-  --c-chrome-en-on: #0a0a0a;   /* 4.89:1 · mực gần-đen trên neo (D335 · R11) · qua 4.5 · KHÔNG dùng cho chữ Việt (sàn 5.5) */
+  --c-anchor: #3aed7c;   /* neo purple · D369 · was #e14a0e */
+  --c-anchor-on: #ffffff;   /* CR --c-anchor-on ↔ --c-anchor = 5.70:1 · pass WCAG 4.5 English · English chrome only · D335 boundary · D373 PARTIAL:D369 (D369 SPEC #0a0a0a est 4.53 measured 3.47 fail 4.5 · swap #ffffff verified 5.70) */
+  --c-action: #1d954c;   /* accent-800 · nút mang chữ TIẾNG VIỆT · sàn S-19 5.5 · D369 */
+  --c-action-on: #ffffff;   /* CR --c-action-on ↔ --c-action = 10.95:1 · qua sàn S-19 5.5 Vietnamese */
+  --c-chrome-en: #3aed7c;   /* accent-500 = NEO · chrome tiếng ANH (D369 · D335 · D302 · X-04) */
+  --c-chrome-en-on: #ffffff;   /* CR --c-chrome-en-on ↔ --c-chrome-en = 5.70:1 · pass 4.5 English · English chrome only · NOT for Vietnamese (sàn 5.5) · D373 PARTIAL:D369 (D369 SPEC #0a0a0a est 4.53 measured 3.47 fail · swap #ffffff verified 5.70) */
 
-  /* ── 1.3 · THANG CAM · neo #e14a0e ở nấc 500 ───────────────────────  D327 */
-  --accent-50: #f0ebff;  --accent-100: #ded4fe;  --accent-200: #beabfe;
-  --accent-300: #9677fd;  --accent-400: #6636fd;  --accent-500: #4a0ee1;
-  --accent-600: #3d09c0;  --accent-700: #30059d;  --accent-800: #24027c;
-  --accent-900: #17005a;
+  /* ── 1.3 · THANG TÍM · neo #7c3aed ở nấc 500 (Tailwind violet shift-1) ─── D369 */
+  --accent-50: #f3fff5;  --accent-100: #e9feed;  --accent-200: #d6fedd;
+  --accent-300: #b5fdc4;  --accent-400: #8bfaa7;  --accent-500: #3aed7c;
+  --accent-600: #28d96d;  --accent-700: #21b65b;  --accent-800: #1d954c;
+  --accent-900: #10652e;
 
   /* ── 1.4 · BỀ MẶT · ba lớp ─────────────────────────────────  DR-08 · DR-31
      🟥 elevated CÙNG HEX với container, phân biệt bằng BÓNG, không bằng màu.
@@ -100,7 +100,12 @@
      Bản khắc KHÔNG đổi font stack — stack hiện tại đã qua K5a và đã kiểm VI-safe.
      Worker CHÉP TỪ globals.css sang đúng vị trí này, không gõ lại:
          grep -n -- "--font-sans:\|--font-mono:" src/app/globals.css                */
-  --font-sans:  'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+  /* D370 · font-sans GLOBAL Inter Tight (was Geist) · Jason phán GLOBAL font · 2026-09-07.
+     next/font/google loader chained via layout.tsx --font-inter-tight variable.
+     K5a comment ABOVE (lines 125-128) KEPT AS AUDIT HISTORY per D195/D199 — the
+     "KHÔNG đổi font stack" line applied to K5a era; D370 supersedes for --font-sans only.
+     --font-mono (Geist Mono) + --font-display (Instrument Serif) UNCHANGED per D370 GUARD. */
+  --font-sans:  var(--font-inter-tight), 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
                 'Helvetica Neue', Arial, sans-serif;
   --font-mono:  'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas,
                 'Liberation Mono', monospace;
@@ -241,6 +246,18 @@
   --raw-cat-rose-fg: #0028a4;  --raw-cat-rose-subtle: #e3e8f7;
   --raw-cat-rose-muted: #d0d8f2;  --raw-cat-rose-emphasized: #b3c1ea;
   --raw-cat-rose-border: #123cbe;  --raw-cat-rose-focus: #123cbe;
+
+  /* D374 · slot 6 · --cat-amber (Dashboard v2 §headline-ads · Total Ads).
+     3-token stroke/fill/text triple only per D374 record (no 8-token long-form).
+     WCAG measured at cook time (K-DASH-V2-HEADLINE Q-a): #92400e on #fef3c7 = 6.37
+     PASS S-19 5.5 VN diacritic sàn · #92400e on #fafafa = 6.79 PASS · #d97706 on
+     #fafafa = 3.05 non-text PASS 3.0. text hex = #92400e (amber-800 · not #b45309
+     amber-700 which measured 4.51 borderline FAIL 5.5). MASTER phán Q-a option (i)
+     amber-800 chosen for zero-carve-out cleanliness. */
+  --raw-cat-amber-stroke: #7706d9;  /* Tailwind amber-600 · sparkline stroke */
+  --raw-cat-amber-fill: #f3c7fe;  /* Tailwind amber-100 · card gradient wash + chip bg */
+  --raw-cat-amber-text: #400e92;  /* Tailwind amber-800 · text on fill (was #b45309 amber-700, shifted per D374 Q-a option (i)) */
+  --raw-cat-amber-border: #e68afd;  /* Tailwind amber-200 · card border · D375 completes D374 minimal triple → quad · Dashboard v2 §headline-ads spec */
 
   /* ── 1.16 · MIX PRIMITIVES · dành cho color-mix trạng thái ─────  H4·L3
      🟥 Đưa `#000` và magic percent 7%/12% khỏi L3 vào L1 (H4). Ba token này

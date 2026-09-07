@@ -20,10 +20,8 @@
 .bg-cat-cyan-fill
 .bg-cat-cyan-text
 .bg-cat-green-fill
-.bg-cat-green-stroke
 .bg-cat-green-text
 .bg-cat-orange-fill
-.bg-cat-orange-stroke
 .bg-cat-orange-text
 .bg-cat-rose-fill
 .bg-cat-rose-text
@@ -433,7 +431,7 @@
 .text-\[11px\]
 .text-\[12px\]
 .text-\[13px\]
-.text-\[34px\]
+.text-\[var\(--link-fg\)\]
 .text-action-quiet-fg
 .text-base
 .text-cat-cyan-text
