@@ -575,14 +575,16 @@ test('G-08 · S-07 · Instrument Serif must not touch Vietnamese text (no font-s
 // ═════════════════════════════════════════════════════════════════════════════
 //  G-09 · asset loaded but zero MEANINGFUL consumer
 //
-//  Assert the Google Fonts URL in src/app/layout.tsx declares ONLY the two
-//  families with real coverage (Geist + Geist Mono). Loading Instrument Serif
-//  without a real consumer is a network+bytes cost that renders zero characters
-//  (MASTER: "I would rather have lối α than a decorative span invented to make
-//  a test pass").
+//  Assert the Google Fonts URL in src/app/layout.tsx declares ONLY families with
+//  real coverage. Post-D370 (K-PALETTE-REV3-PURPLE) the URL declares Geist Mono
+//  only — Inter Tight (--font-sans consumer) is loaded via next/font/google in
+//  layout.tsx (not via this bare <link>), and Geist regular was retired.
+//  Loading Instrument Serif without a real consumer is a network+bytes cost that
+//  renders zero characters (MASTER: "I would rather have lối α than a decorative
+//  span invented to make a test pass").
 // ═════════════════════════════════════════════════════════════════════════════
 
-test('G-09 · Google Fonts URL declares only families with real consumers (Geist + Geist Mono)', () => {
+test('G-09 · Google Fonts URL declares only families with real consumers (Geist Mono · D370)', () => {
   const src = readFileSync(LAYOUT_TSX, 'utf8');
   const linkMatch = src.match(/href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)"/);
   assert.ok(linkMatch, 'src/app/layout.tsx: expected a Google Fonts <link> in <head>');
@@ -608,7 +610,8 @@ test('G-09 · Google Fonts URL declares only families with real consumers (Geist
   );
 
   // Positive coverage: assert the families we DO expect are declared.
-  const REQUIRED = ['Geist', 'Geist Mono'];
+  // D370 · Inter Tight moved to next/font/google (not in Google Fonts URL) · Geist retired.
+  const REQUIRED = ['Geist Mono'];
   for (const req of REQUIRED) {
     assert.ok(
       families.includes(req),
