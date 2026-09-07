@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-07T16:30:35+07:00",
-  "gitSha": "570126a",
+  "generatedAt": "2026-09-07T19:05:48+07:00",
+  "gitSha": "1ce92cb",
   "counts": {
     "pages": 69,
     "apiRoutes": 212,
@@ -18,7 +18,7 @@
     "gates": 287,
     "unmappedSources": 0,
     "duplicateSymbols": 117,
-    "duplicateBlocks": 57,
+    "duplicateBlocks": 63,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
     "totalLoadEdge": 3506,
@@ -27512,6 +27512,37 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:7f768dbede1c7f94",
+        "hash": "7f768dbede1c7f94",
+        "size": 20,
+        "count": 4,
+        "preview": "style={{",
+        "locations": [
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/CidRiskW12.tsx",
+            "startLine": 41,
+            "endLine": 60
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/NewProjectsW18.tsx",
+            "startLine": 28,
+            "endLine": 47
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/TasksCard.tsx",
+            "startLine": 22,
+            "endLine": 41
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/TeamActivityCard.tsx",
+            "startLine": 23,
+            "endLine": 42
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:82318ebbf11b0c1e",
         "hash": "82318ebbf11b0c1e",
         "size": 20,
@@ -27679,6 +27710,37 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:a32f57526f8b8f70",
+        "hash": "a32f57526f8b8f70",
+        "size": 20,
+        "count": 4,
+        "preview": "flexDirection: 'column',",
+        "locations": [
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/CidRiskW12.tsx",
+            "startLine": 46,
+            "endLine": 65
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/NewProjectsW18.tsx",
+            "startLine": 33,
+            "endLine": 52
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/TasksCard.tsx",
+            "startLine": 27,
+            "endLine": 46
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/TeamActivityCard.tsx",
+            "startLine": 28,
+            "endLine": 47
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:a824221862924dc3",
         "hash": "a824221862924dc3",
         "size": 20,
@@ -27757,6 +27819,37 @@
             "file": "src/app/(dash)/dashboard/format.ts",
             "startLine": 22,
             "endLine": 47
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:b94053643d500d70",
+        "hash": "b94053643d500d70",
+        "size": 20,
+        "count": 4,
+        "preview": "display: 'flex',",
+        "locations": [
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/CidRiskW12.tsx",
+            "startLine": 45,
+            "endLine": 64
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/NewProjectsW18.tsx",
+            "startLine": 32,
+            "endLine": 51
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/TasksCard.tsx",
+            "startLine": 26,
+            "endLine": 45
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/TeamActivityCard.tsx",
+            "startLine": 27,
+            "endLine": 46
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28056,6 +28149,37 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:e7f7656782e9a3ae",
+        "hash": "e7f7656782e9a3ae",
+        "size": 20,
+        "count": 4,
+        "preview": "border: '1px solid var(--dv2-border)',",
+        "locations": [
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/CidRiskW12.tsx",
+            "startLine": 43,
+            "endLine": 62
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/NewProjectsW18.tsx",
+            "startLine": 30,
+            "endLine": 49
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/TasksCard.tsx",
+            "startLine": 24,
+            "endLine": 43
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/TeamActivityCard.tsx",
+            "startLine": 25,
+            "endLine": 44
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:e999f1fafce18a4a",
         "hash": "e999f1fafce18a4a",
         "size": 20,
@@ -28155,6 +28279,68 @@
             "file": "src/app/(dash)/dashboard/format.ts",
             "startLine": 8,
             "endLine": 31
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:f90c37bce8b4c0ef",
+        "hash": "f90c37bce8b4c0ef",
+        "size": 20,
+        "count": 4,
+        "preview": "borderRadius: 12,",
+        "locations": [
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/CidRiskW12.tsx",
+            "startLine": 44,
+            "endLine": 63
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/NewProjectsW18.tsx",
+            "startLine": 31,
+            "endLine": 50
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/TasksCard.tsx",
+            "startLine": 25,
+            "endLine": 44
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/TeamActivityCard.tsx",
+            "startLine": 26,
+            "endLine": 45
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:faabb2c62b07a73a",
+        "hash": "faabb2c62b07a73a",
+        "size": 20,
+        "count": 4,
+        "preview": "background: 'var(--dv2-surface)',",
+        "locations": [
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/CidRiskW12.tsx",
+            "startLine": 42,
+            "endLine": 61
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/NewProjectsW18.tsx",
+            "startLine": 29,
+            "endLine": 48
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/TasksCard.tsx",
+            "startLine": 23,
+            "endLine": 42
+          },
+          {
+            "file": "src/app/(dash)/dashboard/widgets/side/TeamActivityCard.tsx",
+            "startLine": 24,
+            "endLine": 43
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
