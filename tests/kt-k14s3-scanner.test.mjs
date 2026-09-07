@@ -519,7 +519,11 @@ assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1
 // mask 1 nguồn thuần · D170·D175·D202·D203 · consumer thin ở offers/mask.ts +
 // cockpit/mask.ts). File `.ts` trong `src/lib/` ⇒ match scanLibs filter
 // `/\.(ts|tsx)$/` ⇒ bump libs (memory `pandora-atlas-filter-groups`)).
-// 🟥 NEO-M6 libs BUMP TAY LẦN THỨ 7 — cơ chế `arch_expansions` (D165) vẫn
+// → 213 (K-DASH-V2-TABLE · 2026-09-07 · +1 file: color-hash.ts (Ambig-5 shared
+// avatar hue utility · deterministic name→CatSlot mapping · consumes D376
+// avatar palette Tier 2 tokens · single-consumer identity discipline per D376
+// GUARD)). Delta from prior baseline 212 · K-DASH-V2 chain first libs bump.
+// 🟥 NEO-M6 libs BUMP TAY LẦN THỨ 8 — cơ chế `arch_expansions` (D165) vẫn
 // chưa dựng ⇒ §K14-BASELINE-V2 giữ nợ, priority tăng.
 // apiRoutes: 200 → 201 (K9b · treasury/accounts + transfers) → 202 (K6-β1 ·
 // +1 route: /api/permissions).
@@ -613,7 +617,7 @@ assert.equal(a0.counts.duplicateBlocks, 57, `[NEO-M6] duplicateBlocks=57 (§HF-1
 // ads-scanner/eligibility, offers/scanner-picker, ai/extract-errors, ai/gemini-vision-pricing,
 // ai/gemini-vision, access/extract-domains-gate, notifications/ai-key-request-alert
 // — net +7 to libs count per atlas scan · some new deps + some dedup); navItems unchanged.
-const OLD_9_LKCRM = { pages: 69, apiRoutes: 212, models: 96, libs: 212, navItems: 47 };
+const OLD_9_LKCRM = { pages: 69, apiRoutes: 212, models: 96, libs: 213, navItems: 47 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).

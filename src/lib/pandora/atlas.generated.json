@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-09-07T14:16:34+07:00",
-  "gitSha": "1be0feb",
+  "generatedAt": "2026-09-07T16:30:35+07:00",
+  "gitSha": "570126a",
   "counts": {
     "pages": 69,
     "apiRoutes": 212,
     "models": 96,
-    "libs": 212,
+    "libs": 213,
     "navItems": 47,
     "lppFiles": 113,
     "lppBackground": 26,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 286,
-    "edges": 1337,
+    "edges": 1338,
     "gates": 287,
     "unmappedSources": 0,
     "duplicateSymbols": 117,
     "duplicateBlocks": 57,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3503,
+    "totalLoadEdge": 3506,
     "totalLoadGate": 354,
-    "totalLoadTotal": 3857,
+    "totalLoadTotal": 3860,
     "playbookBasenameConflict": 0,
-    "found": 594,
-    "scanned": 594,
+    "found": 595,
+    "scanned": 595,
     "unreadable": 0
   },
   "pages": [
@@ -3358,6 +3358,11 @@
       "path": "src/lib/cockpit/unresolved-detail.ts",
       "loc": 123,
       "hash": "438a28cd"
+    },
+    {
+      "path": "src/lib/color-hash.ts",
+      "loc": 44,
+      "hash": "889dbf72"
     },
     {
       "path": "src/lib/commission-import.ts",
@@ -11224,6 +11229,13 @@
       "from": "/dashboard",
       "fromType": "page",
       "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/dashboard",
+      "fromType": "page",
+      "to": "src/lib/color-hash.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -23336,6 +23348,12 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/color-hash.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/color-hash.ts",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/commission-import.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/commission-import.ts",
@@ -28262,9 +28280,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3503,
+    "edge": 3506,
     "gate": 354,
-    "total": 3857
+    "total": 3860
   },
   "playbookBasenameConflict": []
 }
