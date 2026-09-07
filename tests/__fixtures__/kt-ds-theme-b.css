@@ -267,4 +267,22 @@
   --depth-hover: 8%;       /* độ nhấn hover trên nút solid */
   --depth-active: 13%;      /* độ nhấn active trên nút solid */
 
+  /* ── 1.17 · AVATAR HUE PRIMITIVES · D376 · K-DASH-V2-TABLE/BOTTOM ──
+     5 hue pairs (cyan/orange/violet/green/rose) × 2 semantics (bg/fg) = 10 tokens.
+     Consumed EXCLUSIVELY by src/lib/color-hash.ts HUE_STYLES map (single-consumer
+     identity discipline per D376 GUARD). Amber slot 6 EXCLUDED — D374/D375 reserve.
+     Tailwind source: cyan-100/700 · orange-200/700 · violet-100/800 · emerald-100/800 · pink-100/700.
+     Semantic overlap: avatar-violet + avatar-rose share primitive hex with --action-quiet-bg/-fg
+     and --link-fg — semantic distinction preserved via separate Tier 2 aliases. */
+  --raw-avatar-cyan-bg: #fafecf;  /* Tailwind cyan-100 */
+  --raw-avatar-cyan-fg: #74900e;  /* Tailwind cyan-700 */
+  --raw-avatar-orange-bg: #d7aafe;  /* Tailwind orange-200 */
+  --raw-avatar-orange-fg: #410cc2;  /* Tailwind orange-700 */
+  --raw-avatar-violet-bg: #e9feed;  /* Tailwind violet-100 · same hex as --action-quiet-bg · semantic-distinct */
+  --raw-avatar-violet-fg: #21b65b;  /* Tailwind violet-800 · same hex as --link-fg · semantic-distinct */
+  --raw-avatar-green-bg: #fae5d1;  /* Tailwind emerald-100 */
+  --raw-avatar-green-fg: #5f4606;  /* Tailwind emerald-800 */
+  --raw-avatar-rose-bg: #e7f0fc;  /* Tailwind pink-100 */
+  --raw-avatar-rose-fg: #185dbe;  /* Tailwind pink-700 */
+
   

@@ -308,6 +308,24 @@
   --depth-hover:  7%;       /* độ nhấn hover trên nút solid */
   --depth-active: 12%;      /* độ nhấn active trên nút solid */
 
+  /* ── 1.17 · AVATAR HUE PRIMITIVES · D376 · K-DASH-V2-TABLE/BOTTOM ──
+     5 hue pairs (cyan/orange/violet/green/rose) × 2 semantics (bg/fg) = 10 tokens.
+     Consumed EXCLUSIVELY by src/lib/color-hash.ts HUE_STYLES map (single-consumer
+     identity discipline per D376 GUARD). Amber slot 6 EXCLUDED — D374/D375 reserve.
+     Tailwind source: cyan-100/700 · orange-200/700 · violet-100/800 · emerald-100/800 · pink-100/700.
+     Semantic overlap: avatar-violet + avatar-rose share primitive hex with --action-quiet-bg/-fg
+     and --link-fg — semantic distinction preserved via separate Tier 2 aliases. */
+  --raw-avatar-cyan-bg:    #cffafe;  /* Tailwind cyan-100 */
+  --raw-avatar-cyan-fg:    #0e7490;  /* Tailwind cyan-700 */
+  --raw-avatar-orange-bg:  #fed7aa;  /* Tailwind orange-200 */
+  --raw-avatar-orange-fg:  #c2410c;  /* Tailwind orange-700 */
+  --raw-avatar-violet-bg:  #ede9fe;  /* Tailwind violet-100 · same hex as --action-quiet-bg · semantic-distinct */
+  --raw-avatar-violet-fg:  #5b21b6;  /* Tailwind violet-800 · same hex as --link-fg · semantic-distinct */
+  --raw-avatar-green-bg:   #d1fae5;  /* Tailwind emerald-100 */
+  --raw-avatar-green-fg:   #065f46;  /* Tailwind emerald-800 */
+  --raw-avatar-rose-bg:    #fce7f0;  /* Tailwind pink-100 */
+  --raw-avatar-rose-fg:    #be185d;  /* Tailwind pink-700 */
+
   /* ═══ K-DS L1 · PRIMITIVE · BẢN KHẮC · end ═══ */
 
   /* Stub for static analysis · D370 · next/font/google injects --font-inter-tight into a
@@ -556,6 +574,22 @@
   --drawer-item-selected-bg: var(--bg-panel);               /* white · L2 alias · active row indicator */
   /* CR --drawer-item-selected-fg ↔ --drawer-item-selected-bg = 10.95:1 · S-19 5.5 pass · D369 accent-800 (#4c1d95 on #ffffff) */
   --drawer-item-selected-fg: var(--accent-800);
+
+  /* ── 2.9 · AVATAR HUE SEMANTIC · D376 · K-DASH-V2-TABLE/BOTTOM ──
+     5 hue pairs × bg/fg = 10 Tier 2 semantic aliases · consumed EXCLUSIVELY by
+     src/lib/color-hash.ts HUE_STYLES map per D376 GUARD. Chain: L2 semantic →
+     L1 §1.17 raw primitives → Tailwind pairs (see L1 §1.17 comment for source hex).
+     Amber slot 6 excluded (D374/D375 reserve). */
+  --avatar-cyan-bg:   var(--raw-avatar-cyan-bg);
+  --avatar-cyan-fg:   var(--raw-avatar-cyan-fg);
+  --avatar-orange-bg: var(--raw-avatar-orange-bg);
+  --avatar-orange-fg: var(--raw-avatar-orange-fg);
+  --avatar-violet-bg: var(--raw-avatar-violet-bg);
+  --avatar-violet-fg: var(--raw-avatar-violet-fg);
+  --avatar-green-bg:  var(--raw-avatar-green-bg);
+  --avatar-green-fg:  var(--raw-avatar-green-fg);
+  --avatar-rose-bg:   var(--raw-avatar-rose-bg);
+  --avatar-rose-fg:   var(--raw-avatar-rose-fg);
 
   /* ═══ K-DS L2 · SEMANTIC · BẢN KHẮC · end ═══ */
 }

@@ -233,7 +233,6 @@
 .max-w-\[1400px\]
 .max-w-\[1560px\]
 .max-w-\[1600px\]
-.max-w-\[240px\]
 .max-w-\[60\%\]
 .max-w-\[65ch\]
 .max-w-\[720px\]

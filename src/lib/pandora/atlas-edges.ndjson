@@ -654,6 +654,7 @@
 {"from":"/dashboard","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/components/timeframe/TimeframeControl.tsx","toType":"component","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
+{"from":"/dashboard","fromType":"page","to":"src/lib/color-hash.ts","toType":"lib","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/lib/currency-mode.tsx","toType":"lib","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/lib/dashboard/fetch-data.ts","toType":"lib","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
