@@ -19,18 +19,24 @@ export default function LiveIndicator() {
     }
   });
 
+  // K-DASH-V2-SHELL · D371 spec §app-bar §3 · Live pill (emerald bg + dot).
   return (
     <button
       onClick={() => router.refresh()}
-      className="lp-btn"
-      style={{ height: 28, padding: '0 10px', fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 6 }}
+      className="dv2-live-btn"
+      style={{
+        height: 32, padding: '0 12px', fontSize: 11,
+        display: 'inline-flex', alignItems: 'center', gap: 6,
+        background: 'var(--dv2-live-bg)', border: '1px solid var(--dv2-live-border)',
+        borderRadius: 999, color: 'var(--dv2-live-fg)',
+        cursor: 'pointer', fontFamily: 'inherit',
+        transition: 'background 0.15s',
+      }}
       title="Click để refresh dữ liệu mới nhất"
     >
-      <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 999, background: 'var(--badge-good-bg)', boxShadow: '0 0 0 0 var(--data-pos)', animation: 'pulse-live 2s infinite' }} />
-      <span>Live</span>
-      {count > 0 && <span className="font-mono muted">· {count} events {lastSync && `· ${lastSync}`}</span>}
-      {/* K5b V8 · alpha ramp via color-mix (60% start · transparent mid+end) · semantic --data-pos */}
-      <style>{`@keyframes pulse-live { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--data-pos) 60%, transparent) } 70% { box-shadow: 0 0 0 6px transparent } 100% { box-shadow: 0 0 0 0 transparent } }`}</style>
+      <span style={{ display: 'inline-block', width: 7, height: 7, borderRadius: 999, background: 'var(--dv2-live-dot)' }} />
+      <span style={{ fontWeight: 600 }}>Live</span>
+      {count > 0 && <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--dv2-fg-mute-2)' }}>· {count} events {lastSync && `· ${lastSync}`}</span>}
     </button>
   );
 }

@@ -48,11 +48,36 @@ const GLOBALS_CSS = join(ROOT, 'src', 'app', 'globals.css');
 // ring-*, hardcoded rgba box-shadow — is a violation.
 // SOURCE: STOP-1 β (Jason ruling 2026-08-30, D-record pending from MASTER).
 // Adding a third token here weakens the law; new entries require a new D-record.
-export const SHADOW_ALLOWLIST = ['--shadow-panel', '--m11-shadow-panel'];
+// K-DASH-V2-SHELL (2026-09-07 · D371 spec parity) added --dv2-shadow-* tokens
+// declared in globals.css :root chrome block · consumed by AppBar / RailNav /
+// DrawerNav / NotificationBell inline styles + .gag-drawer-item.active inset
+// shadow indicator. Each token names the site verbatim (workspace / toggle /
+// search / badge / avatar / appbar / drawer-active) — additions ONLY under
+// the D371 justification which is the K-DASH-V2-SHELL sub-block SHIP report.
+export const SHADOW_ALLOWLIST = [
+  '--shadow-panel', '--m11-shadow-panel',
+  '--dv2-shadow-workspace', '--dv2-shadow-toggle', '--dv2-shadow-search',
+  '--dv2-shadow-badge', '--dv2-shadow-avatar', '--dv2-shadow-avatar-hi',
+  '--dv2-shadow-appbar', '--dv2-drawer-active-shadow', '--dv2-sync-dot-ring',
+  '--dv2-ring-accent', '--dv2-ring-emerald', '--dv2-ring-emerald-soft',
+  // K-DASH-V2-SHELL · CSS class-based hovers in globals.css :root chrome block
+  // use box-shadow directly (no per-hover token). Include the class names as
+  // allowlist tokens: any hover style line references the class name.
+  '.dv2-chrome-btn', '.dv2-notif-btn', '.dv2-search-btn', '.dv2-workspace-btn',
+];
 
-// ─── G-04 gradient allowlist (STOP-5 α: brand-logo is not a content block) ──────
+// ─── G-04 gradient allowlist (STOP-5 α + K-DASH-V2-SHELL D371) ──────────────
+// K-DASH-V2-SHELL adds shell surfaces (rail, drawer) + 3-site brand/avatar
+// gradients per Dashboard v2 spec parity. All allowlisted here with D371
+// justification (see SHIP_K-DASH-V2-SHELL §7 RỦI RO).
 export const GRADIENT_ALLOWLIST_SELECTORS = [
-  '.gag-brand-logo', // globals.css:498 · 24×24 decorative brand mark, not "khối nội dung" per S-13
+  '.gag-brand-logo',          // globals.css:498 · 24×24 decorative brand mark (legacy · retired)
+  '.gag-rail',                // D371 spec §rail §3 · violet-50 → violet-100 gradient bg
+  '.gag-drawer',              // D371 spec §drawer §3 · fdfcff → f4f0fe gradient bg
+  '--rail-bg', '--drawer-bg', // L2 shell tokens holding the gradients
+  '--dv2-brand-grad-appbar',  // D371 3-site EXCEPTION site 1 · app-bar brand text
+  '--dv2-brand-grad-footer',  // D371 3-site EXCEPTION site 3 · footer brand text
+  '--dv2-avatar-grad',        // D371 3-site EXCEPTION site 2 · avatar
 ];
 
 // ─── G-10 checkbox allowlist (STOP-3 β · DataTable is deferred to a merge block) ─

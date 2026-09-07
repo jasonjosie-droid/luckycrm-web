@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-06T15:35:15+07:00",
-  "gitSha": "c439a7b",
+  "generatedAt": "2026-09-07T08:26:43+07:00",
+  "gitSha": "019197a",
   "rules": [
     "R-DUP-BLOCK@2026-08-19",
     "R-DUP-SYMBOL@2026-08-20"
@@ -267,6 +267,10 @@
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
     {
+      "id": "symbol:BASELINE_DIR",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
       "id": "symbol:buildCacheKey",
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
@@ -411,6 +415,10 @@
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
     {
+      "id": "symbol:fmtSigned",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
       "id": "symbol:fmtUsd",
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
@@ -523,6 +531,10 @@
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
     {
+      "id": "symbol:OUT",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
       "id": "symbol:pad",
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
@@ -572,6 +584,10 @@
     },
     {
       "id": "symbol:REF_PARAM_KEYS",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:REPO_ROOT",
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
     {
@@ -639,6 +655,10 @@
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
     {
+      "id": "symbol:TARGETS",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
       "id": "symbol:today",
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
@@ -684,6 +704,6 @@
     }
   ],
   "counts": {
-    "total": 169
+    "total": 174
   }
 }

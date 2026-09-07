@@ -12,13 +12,12 @@ export default function DrawerNav({ section }: { section: NavSection | undefined
   const sectionPrefetch = section.prefetch ?? true;
   return (
     <aside className="gag-drawer">
+      {/* K-DASH-V2-SHELL · D371 spec §drawer §11 · plain section-title heading
+         (workspace switcher lives in app-bar only, per Ambig-4 removal). */}
       <div className="gag-drawer-workspace">
-        <button type="button" className="gag-workspace-btn" title="Workspace hiện tại">
-          <span>{section.label}</span>
-          <Icon name="expand_more" size={18} />
-        </button>
+        <div className="gag-drawer-section-title">{section.label}</div>
       </div>
-      <nav className="gag-drawer-nav">
+      <nav className="gag-drawer-nav" aria-label={`${section.label} section`}>
         {section.items.map((it) => {
           const active = pathname === it.href || pathname.startsWith(it.href + '/');
           return (
@@ -27,7 +26,9 @@ export default function DrawerNav({ section }: { section: NavSection | undefined
               href={it.href}
               prefetch={sectionPrefetch}
               className={`gag-drawer-item ${active ? 'active' : ''}`}
+              aria-current={active ? 'page' : undefined}
             >
+              {it.icon && <Icon name={it.icon} size={17} />}
               <span className="gag-drawer-label">{it.label}</span>
               {it.badge === 'dot' && <span className="gag-badge-dot" aria-label="Có thông báo mới" />}
               {it.badge === 'NEW' && <span className="gag-badge-new">NEW</span>}
