@@ -111,6 +111,10 @@ const config: Config = {
         'cat-rose-stroke':     m11('--cat-rose-stroke'),
         'cat-rose-fill':       m11('--cat-rose-fill'),
         'cat-rose-text':       m11('--cat-rose-text'),
+        // D374 · slot 6 · Total Ads headline · WCAG-verified #92400e text · #fef3c7 fill · #d97706 stroke
+        'cat-amber-stroke':    m11('--cat-amber-stroke'),
+        'cat-amber-fill':      m11('--cat-amber-fill'),
+        'cat-amber-text':      m11('--cat-amber-text'),
         // ═══ K-DS L1 · PRIMITIVE bridge (DS-2 LÔ 1) · SOURCE: L1-SPEC.css §1.1..1.16 + 1.5b ═══
         // ĐỔI theme = SỬA giá trị token trong globals.css §1.1..1.16; các entry dưới đây
         // tự động follow qua Tailwind classes. Guard M4 kiểm hai chiều token định nghĩa ⇄ consumer.

@@ -288,6 +288,18 @@
   --raw-cat-rose-muted:      #f2d0d8;  --raw-cat-rose-emphasized: #eab3c1;
   --raw-cat-rose-border:     #be123c;  --raw-cat-rose-focus:      #be123c;
 
+  /* D374 · slot 6 · --cat-amber (Dashboard v2 §headline-ads · Total Ads).
+     3-token stroke/fill/text triple only per D374 record (no 8-token long-form).
+     WCAG measured at cook time (K-DASH-V2-HEADLINE Q-a): #92400e on #fef3c7 = 6.37
+     PASS S-19 5.5 VN diacritic sàn · #92400e on #fafafa = 6.79 PASS · #d97706 on
+     #fafafa = 3.05 non-text PASS 3.0. text hex = #92400e (amber-800 · not #b45309
+     amber-700 which measured 4.51 borderline FAIL 5.5). MASTER phán Q-a option (i)
+     amber-800 chosen for zero-carve-out cleanliness. */
+  --raw-cat-amber-stroke: #d97706;  /* Tailwind amber-600 · sparkline stroke */
+  --raw-cat-amber-fill:   #fef3c7;  /* Tailwind amber-100 · card gradient wash + chip bg */
+  --raw-cat-amber-text:   #92400e;  /* Tailwind amber-800 · text on fill (was #b45309 amber-700, shifted per D374 Q-a option (i)) */
+  --raw-cat-amber-border: #fde68a;  /* Tailwind amber-200 · card border · D375 completes D374 minimal triple → quad · Dashboard v2 §headline-ads spec */
+
   /* ── 1.16 · MIX PRIMITIVES · dành cho color-mix trạng thái ─────  H4·L3
      🟥 Đưa `#000` và magic percent 7%/12% khỏi L3 vào L1 (H4). Ba token này
      bổ trợ cho công thức color-mix trạng thái ở L3 (hover/active). Cấm dùng
@@ -499,6 +511,15 @@
   --cat-rose-emphasized: var(--raw-cat-rose-emphasized);
   --cat-rose-border:     var(--raw-cat-rose-border);
   --cat-rose-focus:      var(--raw-cat-rose-focus);
+
+  /* D374 · slot 6 · Total Ads headline (SubTileW2 sole consumer per D374 GUARD) · var() from L1 §1.15
+     D375 (PARTIAL:D374) · adds --cat-amber-border quad slot · SubTileW2 border sole consumer */
+  --cat-amber-stroke:  var(--raw-cat-amber-stroke); --cat-amber-fill:  var(--raw-cat-amber-fill); --cat-amber-text:  var(--raw-cat-amber-text);
+  --cat-amber-border:  var(--raw-cat-amber-border);
+  /* CR --cat-amber-text ↔ --cat-amber-fill = 6.37:1 · PASS S-19 5.5 VI · D374 · WCAG-verified 07/09 */
+  /* CR --cat-amber-text ↔ --surface-page   = 6.79:1 · PASS S-19 5.5 VI · D374 · WCAG-verified 07/09 */
+  /* CR --cat-amber-stroke ↔ --surface-page = 3.05:1 · non-text ≥3.0 PASS · sparkline stroke only · D374 · WCAG-verified 07/09 */
+  /* --cat-amber-border · decorative border only (no text CR floor) · D375 · Tailwind amber-200 #fde68a */
 
   /* 🟥 PHẠM VI (S-18 · D327): sắc hạng mục CHỈ cho thẻ số tổng và chặng trục.
      Nav · nút · nền trang · chữ thân giữ xám + cam. Rò ra ngoài ⇒ G-14 ĐỎ.
