@@ -267,13 +267,14 @@
   --depth-hover: 8%;       /* độ nhấn hover trên nút solid */
   --depth-active: 13%;      /* độ nhấn active trên nút solid */
 
-  /* ── 1.17 · AVATAR HUE PRIMITIVES · D376 · K-DASH-V2-TABLE/BOTTOM ──
-     5 hue pairs (cyan/orange/violet/green/rose) × 2 semantics (bg/fg) = 10 tokens.
+  /* ── 1.17 · AVATAR HUE PRIMITIVES · D376 · K-DASH-V2-TABLE/BOTTOM · D380 (K-AFFOFF-V2-α) ──
+     6 hue pairs (cyan/orange/violet/green/rose/amber) × 2 semantics (bg/fg) = 12 tokens.
      Consumed EXCLUSIVELY by src/lib/color-hash.ts HUE_STYLES map (single-consumer
-     identity discipline per D376 GUARD). Amber slot 6 EXCLUDED — D374/D375 reserve.
-     Tailwind source: cyan-100/700 · orange-200/700 · violet-100/800 · emerald-100/800 · pink-100/700.
+     identity discipline per D376 GUARD). Amber slot 6 INCLUDED via D380 K-AFFOFF-V2-α.
+     Tailwind source: cyan-100/700 · orange-200/700 · violet-100/800 · emerald-100/800 · pink-100/700 · amber-100/700.
      Semantic overlap: avatar-violet + avatar-rose share primitive hex with --action-quiet-bg/-fg
-     and --link-fg — semantic distinction preserved via separate Tier 2 aliases. */
+     and --link-fg · avatar-amber shares primitive hex with --raw-cat-amber-fill — semantic
+     distinction preserved via separate Tier 2 aliases and token-name discipline. */
   --raw-avatar-cyan-bg: #fafecf;  /* Tailwind cyan-100 */
   --raw-avatar-cyan-fg: #74900e;  /* Tailwind cyan-700 */
   --raw-avatar-orange-bg: #d7aafe;  /* Tailwind orange-200 */
@@ -284,5 +285,7 @@
   --raw-avatar-green-fg: #5f4606;  /* Tailwind emerald-800 */
   --raw-avatar-rose-bg: #e7f0fc;  /* Tailwind pink-100 */
   --raw-avatar-rose-fg: #185dbe;  /* Tailwind pink-700 */
+  --raw-avatar-amber-bg: #f3c7fe;  /* Tailwind amber-100 · byte-rotated per fixture convention (D380 K-AFFOFF-V2-α) */
+  --raw-avatar-amber-fg: #5309b4;  /* Tailwind amber-700 · byte-rotated per fixture convention */
 
   
