@@ -215,7 +215,21 @@ export function Icon({ name, size = 20, ...rest }: { name: IconName; size?: numb
 // (D379 §MSICON-SCOPE sunset allows route-level MS binding · SVG Icon() consumer set
 // is separate concern per Option-y split). Real Material Symbols Outlined slugs
 // verified against fonts.google.com/icons registry. CẤM invent slug (D379 Error J).
-export type MSIconName = IconName | 'add' | 'block' | 'experiment' | 'gpp_bad' | 'pause_circle' | 'redeem' | 'stop_circle';
+//
+// K-TREASURY-FUND-V2-α (2026-09-08 · D383): +14 slugs verified against the
+// Material Symbols Outlined codepoints registry (google/material-design-icons)
+// for Treasury Fund v2.dc.html spec parity. `redeem` already present above.
+// grid_view·memory·payments = rail nav icons (shared shell, spec:70/74/78).
+// account_balance·balance·savings·output·functions·calendar_month·sync_alt·
+// business_center·table_chart·unfold_more_double·unfold_less_double = route
+// content icons (KPI cards · formula strip · date pill · tier headers ·
+// toolbar) spec:107/111/136/137/151/157/180/213/322/384/421.
+export type MSIconName =
+  | IconName
+  | 'add' | 'block' | 'experiment' | 'gpp_bad' | 'pause_circle' | 'redeem' | 'stop_circle'
+  | 'grid_view' | 'memory' | 'payments' | 'account_balance' | 'balance'
+  | 'unfold_more_double' | 'unfold_less_double' | 'savings' | 'output' | 'functions'
+  | 'calendar_month' | 'sync_alt' | 'business_center' | 'table_chart';
 
 export function MSIcon({ name, size = 20, ...rest }: { name: MSIconName; size?: number } & Omit<React.HTMLAttributes<HTMLSpanElement>, 'name'>) {
   return (

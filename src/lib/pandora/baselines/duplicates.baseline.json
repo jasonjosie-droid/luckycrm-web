@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-07T08:26:43+07:00",
-  "gitSha": "019197a",
+  "generatedAt": "2026-09-08T11:32:36+07:00",
+  "gitSha": "8a3c38e",
   "rules": [
     "R-DUP-BLOCK@2026-08-19",
     "R-DUP-SYMBOL@2026-08-20"
@@ -16,6 +16,18 @@
     },
     {
       "id": "block:07a617add66ff1ab",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:104760cdfa5feb3f",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:16025aec7fce094c",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:1e879854dd4f1ce5",
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
     {
@@ -63,7 +75,15 @@
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
     {
+      "id": "block:3d9f8a00d28a27b8",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
       "id": "block:45080518f42a98ae",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:451a7b5d6744e75f",
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
     {
@@ -72,6 +92,10 @@
     },
     {
       "id": "block:50620c6171360e8d",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
+      "id": "block:5b33082af99d9ecd",
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
     {
@@ -87,15 +111,7 @@
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
     {
-      "id": "block:75e5b18c267591cf",
-      "ruleRef": "R-DUP-BLOCK@2026-08-19"
-    },
-    {
       "id": "block:7865b03c78db31c0",
-      "ruleRef": "R-DUP-BLOCK@2026-08-19"
-    },
-    {
-      "id": "block:7d0cbf3c446d30c8",
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
     {
@@ -159,6 +175,10 @@
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
     {
+      "id": "block:c14af2e3aa8f9ecd",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
       "id": "block:cc93de2c9d6e2938",
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
@@ -168,10 +188,6 @@
     },
     {
       "id": "block:d366961d8324b70f",
-      "ruleRef": "R-DUP-BLOCK@2026-08-19"
-    },
-    {
-      "id": "block:d60f44dc5e4f1ca2",
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
     {
@@ -187,6 +203,10 @@
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
     {
+      "id": "block:dc9f4eb501625ab0",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
       "id": "block:e0c67439e1a0657f",
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
@@ -195,11 +215,11 @@
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
     {
-      "id": "block:e27bc0794d893332",
+      "id": "block:e25e84e37b4ddc16",
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
     {
-      "id": "block:e6053287f137442d",
+      "id": "block:e27bc0794d893332",
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
     {
@@ -235,15 +255,15 @@
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
     {
+      "id": "block:fa29ddcf31323b80",
+      "ruleRef": "R-DUP-BLOCK@2026-08-19"
+    },
+    {
       "id": "block:faabb2c62b07a73a",
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
     {
       "id": "block:fb231921b68c1422",
-      "ruleRef": "R-DUP-BLOCK@2026-08-19"
-    },
-    {
-      "id": "block:fce87f7428579469",
       "ruleRef": "R-DUP-BLOCK@2026-08-19"
     },
     {
@@ -571,6 +591,10 @@
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
     {
+      "id": "symbol:PageFooter",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
       "id": "symbol:parseIds",
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
@@ -728,6 +752,6 @@
     }
   ],
   "counts": {
-    "total": 174
+    "total": 186
   }
 }

@@ -15,6 +15,12 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { LedgerRowInputTr, useInRowDeleteConfirm } from '@/components/treasury/ledger/LedgerRowInput';
+// K-TREASURY-FUND-V2-α (D383): name-hashed avatar bubble — REUSE (vế⑤), same
+// utility ContributionLedger.tsx now consumes for spec:236/276 avatar parity.
+import { avatarHue, HUE_STYLES } from '@/lib/color-hash';
+// K-TREASURY-FUND-V2-α (D383 · kt-ui-law G-07 · UI_LAW X-12): app-wide date
+// formatter — raw `.slice(0,10)` on an ISO string rendered into UI is BLOCKED.
+import { fmtDate } from '@/lib/format';
 
 export type FounderOption = { id: number; name: string; email: string };
 
@@ -148,7 +154,7 @@ export default function WithdrawalLedger({ rows, founders, canAdd, canDelete, on
         </div>
         {canAdd && !adding && (
           <button type="button" className="th-btn-mini th-btn-primary" onClick={openAddRow} disabled={noFounders}>
-            + Thêm
+            + Thêm dòng
           </button>
         )}
       </div>
@@ -288,11 +294,21 @@ export default function WithdrawalLedger({ rows, founders, canAdd, canDelete, on
               const payerDisplay = r.paidByUserId != null
                 ? (namesByUid.get(r.paidByUserId) ?? `người dùng đã xoá (#${r.paidByUserId})`)
                 : (r.paidBy || '—');
+              const hue = HUE_STYLES[avatarHue(payerDisplay)];
               return (
                 <tr key={r.id}>
-                  <td>{r.date ? String(r.date).slice(0, 10) : ''}</td>
-                  <td>{payerDisplay}</td>
-                  <td style={{ textAlign: 'right' }}>{fmtVnd(r.amount)}</td>
+                  <td className="tfv2-mono">{fmtDate(r.date)}</td>
+                  <td>
+                    {payerDisplay !== '—' ? (
+                      <span className="tfv2-person-name">
+                        <span className="tfv2-avatar-bubble" style={{ background: hue.bg, color: hue.fg }}>{payerDisplay.charAt(0).toUpperCase()}</span>
+                        {payerDisplay}
+                      </span>
+                    ) : '—'}
+                  </td>
+                  <td style={{ textAlign: 'right' }}>
+                    <span className="tfv2-amount-pill tfv2-amount-pill--neg">↑ −{fmtVnd(r.amount)}</span>
+                  </td>
                   <td>{r.description || ''}</td>
                   <td>
                     {canDelete && (

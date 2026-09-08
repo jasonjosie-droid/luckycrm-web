@@ -295,6 +295,17 @@
     :where(.lp-shell) { grid-template-columns: var(--shell-rail) 1fr; }
     :where(.lp-drawer) { display: none; }
   }
+
+  /* K-TREASURY-FUND-V2-α (D383 · G-19c BD-12): /treasury/fund responsive
+     tweaks — component CẤM declare raw breakpoint @media, moved here per
+     L4-SPEC sole-home rule. 900px matches the pre-existing breakpoint
+     already used by fund-workspace.css's own @media (max-width: 900px)
+     (legacy .th-* cohabit family — D383 §LEGACY-CSS-COHABIT), kept for
+     visual consistency between the two cohabiting stylesheets. */
+  @media (max-width: 900px) {
+    :where(.tfv2-kpi-row) { gap: 12px; }
+    :where(.tfv2-t1-grid), :where(.tfv2-t4-grid) { grid-template-columns: 1fr; }
+  }
 }
 
 /* ═══ K-DS L4 · LAYOUT · BẢN KHẮC · end ═══ */

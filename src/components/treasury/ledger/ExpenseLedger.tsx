@@ -232,7 +232,7 @@ export default function ExpenseLedger({ rows, categories, founders, canAdd, canD
             disabled={noCategories}
             title={noCategories ? 'Chưa có danh mục — mở /settings/catalog để thêm' : ''}
           >
-            + Thêm
+            + Thêm dòng
           </button>
         )}
       </div>
@@ -425,8 +425,11 @@ export default function ExpenseLedger({ rows, categories, founders, canAdd, canD
                   <td style={{ textAlign: 'right' }}>{fmtVnd(r.amount)}</td>
                   <td>
                     {r.isPersonalAdvance ? (
-                      <span className="th-badge-advance" title="D117 · đã cộng vào Quỹ Giữ của người này">
-                        {payerDisplay} · ứng
+                      <span title="D117 · đã cộng vào Quỹ Giữ của người này" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                        {payerDisplay}
+                        {/* D383 §AVATAR-AMBER-BOUNDARY — "ứng cá nhân" badge (spec:389),
+                            NOT --cat-amber-* (D374 reserve). */}
+                        <span className="tfv2-badge-personal">ứng cá nhân</span>
                       </span>
                     ) : (
                       payerDisplay

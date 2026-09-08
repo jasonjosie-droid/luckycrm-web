@@ -847,11 +847,13 @@
 {"from":"/treasury/fund","fromType":"page","to":"/treasury/fund","toType":"page","kind":"import","typeOnly":true}
 {"from":"/treasury/fund","fromType":"page","to":"src/components/ExplainButton.tsx","toType":"component","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"/treasury/fund","fromType":"page","to":"src/components/shell/PageFooter.tsx","toType":"component","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/components/timeframe/DateRangePicker.tsx","toType":"component","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/components/treasury/ledger/ExpenseLedger.tsx","toType":"component","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/components/treasury/ledger/LedgerRowInput.tsx","toType":"component","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/access-alert.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
+{"from":"/treasury/fund","fromType":"page","to":"src/lib/color-hash.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}

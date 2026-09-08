@@ -19,7 +19,13 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import './fund-workspace.css';
+// K-TREASURY-FUND-V2-α (D383) · .tfv2-* class family — spec-parity restyle.
+// Legacy fund-workspace.css (.th-*) stays imported+cohabiting (D383
+// §LEGACY-CSS-COHABIT) — TopupFormModal + a few utility classes still use it.
+import './treasury-fund-v2.css';
 import ExplainButton from '@/components/ExplainButton';
+import { MSIcon, type MSIconName } from '@/components/shell/icons';
+import PageFooter from '@/components/shell/PageFooter';
 import { useCollapsedTiers, type TierDef } from './_client/useCollapsedTiers';
 import TierAccordion, { TierToolbar } from './_client/TierAccordion';
 import TopupFormModal from './_components/TopupFormModal';
@@ -148,6 +154,10 @@ type Props = {
   period: { from: string; to: string };
   contributionsInPeriod: ContributionRow[];   // D126b · subset TRONG KỲ
   pnl: PnlPayload;
+  // K-TREASURY-FUND-V2-α (D383): route footer "Đồng bộ lần cuối" — server-
+  // computed HH:MM:SS string (spec:441), avoids client/server hydration
+  // mismatch from calling `new Date()` inside a 'use client' component.
+  lastSyncTime: string;
 };
 
 const fmtVnd = (v: number | null | undefined) =>
@@ -157,11 +167,16 @@ const fmtVnd = (v: number | null | undefined) =>
 // /api/treasury/summary), nhưng KPI Tầng 0 không hiển thị USD.
 
 // K4b · Tầng khai DẠNG DỮ LIỆU (guard b1 · D115c)
+// K-TREASURY-FUND-V2-α (D383): tier-3-topup defaultCollapsed true→false —
+// spec DC state `open: { t1:true, t2:true, t3:true, t4:false }` (baked
+// Treasury Fund v2.dc.html script). First-visit default only; localStorage
+// per-(user,workspace) override (D115c, useCollapsedTiers.ts) still wins on
+// repeat visits — purely a PRESENTATION default, 0 behavior/permission change.
 const TIER_DEFS: TierDef[] = [
   { id: 'tier-0-kpi',       label: 'KPI · Dải chỉ số',        pinned: true },
   { id: 'tier-1-holdings',  label: 'Quỹ & Người', defaultCollapsed: false },
   { id: 'tier-2-flow',      label: 'Dòng tiền quỹ · Góp | Rút', defaultCollapsed: false },
-  { id: 'tier-3-topup',     label: 'Nạp ngân sách',            defaultCollapsed: true },
+  { id: 'tier-3-topup',     label: 'Nạp ngân sách',            defaultCollapsed: false },
   { id: 'tier-4-summary',   label: 'Tổng hợp tháng · Rate + Δ', defaultCollapsed: true },
 ];
 
@@ -177,19 +192,39 @@ type KpiRenderCtx = {
   pnl: PnlPayload;
   period: { from: string; to: string };
 };
+// K-TREASURY-FUND-V2-α (D383): mở rộng KpiDef với `icon`/`tone`/`barPercent`
+// cho spec-parity headline card (main article ×5 · spec:141-177) — GIỮ
+// nguyên kỷ luật data-driven (feedback_fund_kpi_data_driven_kpi_defs):
+// value computation (`render`) KHÔNG đổi 1 dòng, chỉ thêm field trình bày.
+// Thêm/bớt/đổi thứ tự ô = SỬA MỘT DÒNG vẫn đúng — vế③ dễ mở rộng.
+type KpiTone = 'net' | 'contrib' | 'withdraw' | 'held' | 'pnl';
 type KpiDef = {
   id: string;
   label: string;
   system: 'vnd' | 'usd';               // D30a · nhãn hệ (nhóm nói · không tag từng số)
   period: 'cumulative' | 'in-period';  // D126 · luỹ kế vs theo kỳ (kỳ KHÔNG cắt Quỹ Giữ)
+  icon: MSIconName;                    // spec:142/151/157/163/169
+  tone: KpiTone;                       // chọn .tfv2-kpi-card--<tone> + --tf-kpi-<tone>-*
   render: (ctx: KpiRenderCtx) => ReactNode;
+  /** 0-100 · chỉ 3 ô giữa (contrib/withdraw/held) có progress bar — spec:154/160/166.
+   *  Cơ sở: Đã góp = mẫu số 100% (spec cũng lấy Đã góp làm ô đầy) — thuần TRÌNH
+   *  BÀY, không phải công thức nghiệp vụ mới (④ không đổi hình dạng dữ liệu). */
+  barPercent?: (ctx: KpiRenderCtx) => number | null;
 };
+
+function pct(part: number, whole: number): number | null {
+  if (!Number.isFinite(part) || !Number.isFinite(whole) || whole <= 0) return null;
+  return Math.max(0, Math.min(100, (Math.abs(part) / whole) * 100));
+}
+
 const KPI_DEFS: KpiDef[] = [
   {
     id: 'so-du-rong',
     label: 'Số dư ròng',
     system: 'vnd',
     period: 'cumulative',
+    icon: 'account_balance',
+    tone: 'net',
     // D142 · V1 · công thức GIỮ NGUYÊN (④): netBalanceVnd đã tính ở server (fund-kpi-vnd.mjs).
     render: (c) => fmtVnd(c.summary.netBalanceVnd),
   },
@@ -198,27 +233,38 @@ const KPI_DEFS: KpiDef[] = [
     label: 'Đã góp',
     system: 'vnd',
     period: 'cumulative',
+    icon: 'savings',
+    tone: 'contrib',
     render: (c) => fmtVnd(c.summary.totalContributionsVnd),
+    barPercent: () => 100,
   },
   {
     id: 'da-rut',
     label: 'Đã rút',
     system: 'vnd',
     period: 'cumulative',
+    icon: 'output',
+    tone: 'withdraw',
     render: (c) => fmtVnd(c.totalWithdrawnVnd),
+    barPercent: (c) => pct(c.totalWithdrawnVnd, c.summary.totalContributionsVnd),
   },
   {
     id: 'con-giu-cua-toi',
     label: 'Còn giữ (của tôi)',
     system: 'vnd',
     period: 'cumulative',
+    icon: 'account_balance_wallet',
+    tone: 'held',
     render: (c) => (c.conGiuOfMe == null ? '—' : fmtVnd(c.conGiuOfMe)),
+    barPercent: (c) => (c.conGiuOfMe == null ? null : pct(c.conGiuOfMe, c.summary.totalContributionsVnd)),
   },
   {
     id: 'lai-lo-ky',
     label: 'Lãi/Lỗ kỳ',
     system: 'vnd',
     period: 'in-period',
+    icon: 'trending_up',
+    tone: 'pnl',
     // D142 · V3 · ĐỦ 3 vế mới ra số (`hoặc` → `và`). Mặt DƯƠNG E17: đủ 3 ⇒ VẪN ra
     // số bình thường. Thiếu vế nào ⇒ nêu TÊN vế thiếu (không phải chữ chung chung).
     render: (c) => {
@@ -234,9 +280,10 @@ const KPI_DEFS: KpiDef[] = [
         );
       }
       const netVnd = c.pnl.netVnd;
+      const sign = netVnd > 0 ? '+' : '';
       return (
-        <span style={{ color: netVnd < 0 ? 'var(--data-neg)' : (netVnd > 0 ? 'var(--badge-good-bg)' : undefined) }}>
-          {fmtVnd(netVnd)}
+        <span className={netVnd < 0 ? 'tfv2-value-neg' : (netVnd > 0 ? 'tfv2-value-pos' : undefined)}>
+          {sign}{fmtVnd(netVnd)}
         </span>
       );
     },
@@ -266,6 +313,7 @@ export default function FundWorkspace({
   period,
   contributionsInPeriod,
   pnl,
+  lastSyncTime,
 }: Props) {
   const [contributions, setContributions] = useState(initialContributions);
   const [topups, setTopups] = useState(initialTopups);
@@ -415,75 +463,143 @@ export default function FundWorkspace({
     }
   }
 
+  const kpiCtx: KpiRenderCtx = { summary, totalWithdrawnVnd, conGiuOfMe, pnl, period };
+
   return (
-    <div className="th-workspace">
-      <div className="th-header">
+    <div className="tfv2-page" data-page="treasury-fund-v2">
+      {/* Header — H1 "Tổng Quỹ" (drop legacy "Treasury · " prefix per spec:128) +
+          3-node breadcrumb (spec:129-132) + Mở tất cả/Gập tất cả toolbar (spec:135-138). */}
+      <header className="tfv2-header">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="th-title">Treasury · <span className="th-title-accent">Tổng Quỹ</span></h1>
+            <h1 className="tfv2-h1">Tổng Quỹ</h1>
             <ExplainButton topic="billing-canon" />
           </div>
-          <div className="th-breadcrumb">Dashboard › Treasury › Fund</div>
+          <div className="tfv2-breadcrumb">
+            <span>Treasury › Fund</span>
+            <span className="tfv2-breadcrumb-pill">Founder</span>
+            <span>hệ VNĐ</span>
+          </div>
         </div>
         <TierToolbar onExpandAll={expandAll} onCollapseAll={collapseAll} />
-      </div>
+      </header>
 
-      {/* D142 · V4 · Tầng 0 KPI KHAI BẰNG DỮ LIỆU (§0.1e · di dời được).
-          5 ô cùng hệ VNĐ (V1 · fix bệnh "$0 cho quỹ 22M VNĐ"). Nhãn hệ + nhãn
-          kỳ là THUỘC TÍNH trong KPI_DEFS, không phải chữ rải trong JSX (D126c).
-          Nhãn dải NHÓM giải thích ranh giới; ô "trong kỳ" có badge nhỏ vì đứng
-          lẫn giữa các ô luỹ kế (D126c câu cuối · dấu riêng lẻ ở chỗ "mơ hồ thật"). */}
-      <TierAccordion tier={TIER_DEFS[0]} collapsed={false} onToggle={toggle}>
-        <div className="text-xs text-secondary mb-2" style={{ fontStyle: 'italic' }}>
-          5 ô cùng hệ <b>VNĐ</b> (D30a · nhãn hệ tường minh · không trộn hệ). 4 ô đầu <b>luỹ kế từ đầu tới nay</b> (không cắt kỳ · D126 · D69). Ô cuối <b>trong kỳ đã chọn</b>.
-        </div>
-        <div className="th-kpi-row">
-          {KPI_DEFS.map((def) => (
-            <div
+      {/* D142 · V4 · Tầng 0 KPI KHAI BẰNG DỮ LIỆU (§0.1e · di dời được) — plain
+          wrapper (KHÔNG TierAccordion/section): assertion A08 đếm main
+          section = 4 (chỉ Tầng 1-4); 5 KPI card render <article> trực tiếp
+          (A07 main article = 5). Nhãn hệ + nhãn kỳ là THUỘC TÍNH trong
+          KPI_DEFS, không phải chữ rải trong JSX (D126c). */}
+      <div className="tfv2-kpi-row">
+        {KPI_DEFS.map((def) => {
+          const barPct = def.barPercent ? def.barPercent(kpiCtx) : null;
+          return (
+            <article
               key={def.id}
-              className="th-stat"
+              className={'tfv2-kpi-card tfv2-kpi-card--' + def.tone}
               title={def.period === 'in-period' ? `Kỳ ${period.from} → ${period.to} · CHỈ ô này theo kỳ` : undefined}
             >
-              <div className="th-stat-label">
+              <span className="tfv2-kpi-label">
+                <MSIcon name={def.icon} size={14} className={'tfv2-kpi-icon--' + def.tone} />
                 {def.label}
-                {def.period === 'in-period' && (
-                  <span style={{ fontSize: 10, padding: '0 4px', borderRadius: 'var(--radius-selector)', background: 'var(--surface-raised)', marginLeft: 4 }}>trong kỳ</span>
-                )}
-              </div>
-              <div className="th-stat-val">
-                {def.render({ summary, totalWithdrawnVnd, conGiuOfMe, pnl, period })}
-              </div>
-            </div>
-          ))}
+                {def.period === 'in-period' && <span className="tfv2-kpi-pill">trong kỳ</span>}
+              </span>
+              <span className="tfv2-kpi-value">{def.render(kpiCtx)}</span>
+              {barPct != null && (
+                <div className="tfv2-kpi-bar-track">
+                  <div className={'tfv2-kpi-bar-fill tfv2-kpi-bar-fill--' + def.tone} style={{ width: `${barPct}%` }} />
+                </div>
+              )}
+              {/* Số dư ròng + Lãi/Lỗ kỳ mang sparkline trang trí (spec:145-148/170-173) —
+                  KHÔNG phải chuỗi dữ liệu lịch sử thật (0 query thêm · vế⑥), thuần hiệu
+                  ứng thị giác giống hệt hình dạng spec. */}
+              {def.tone === 'net' && (
+                <svg viewBox="0 0 200 26" preserveAspectRatio="none" className="tfv2-kpi-spark" aria-hidden="true">
+                  <polygon points="0,20 33,17 66,19 99,13 132,15 165,8 200,5 200,26 0,26" className="tfv2-spark-net-fill" opacity="0.7" />
+                  <polyline points="0,20 33,17 66,19 99,13 132,15 165,8 200,5" className="tfv2-spark-net-stroke" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
+              {def.tone === 'pnl' && (
+                <svg viewBox="0 0 200 26" preserveAspectRatio="none" className="tfv2-kpi-spark" aria-hidden="true">
+                  <polygon points="0,18 33,20 66,14 99,16 132,10 165,12 200,6 200,26 0,26" className="tfv2-spark-pnl-fill" opacity="0.6" />
+                  <polyline points="0,18 33,20 66,14 99,16 132,10 165,12 200,6" className="tfv2-spark-pnl-stroke" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
+            </article>
+          );
+        })}
+      </div>
+
+      {/* Cấu thành Lãi/Lỗ kỳ — công thức Commission − Ads Cost − Chi phí khác = Lãi/Lỗ (spec:178-209) */}
+      <div className="tfv2-formula">
+        <div className="tfv2-formula-head">
+          <span className="tfv2-formula-icon"><MSIcon name="functions" size={15} /></span>
+          <span className="tfv2-formula-title">Cấu thành Lãi/Lỗ kỳ</span>
+          {pnl.warnings.commissionsUnsoldCount > 0 && (
+            <span className="tfv2-formula-warn"><MSIcon name="warning" size={13} />{pnl.warnings.commissionsUnsoldCount} commission chưa bán</span>
+          )}
         </div>
-        {/* D142 · V3 · Chi tiết ba vế · mặt DƯƠNG E17 (đủ 3 ⇒ vẫn ra số) · nhãn
-            "chưa tính được" nhất quán với ô Lãi/Lỗ để user thấy đúng vế nào thiếu. */}
-        <div className="text-xs text-secondary mt-2" style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <span>Commission: <b>{pnl.hasCommissionData ? fmtVnd(pnl.commissionsVnd) : <span className="muted italic">chưa tính được</span>}</b></span>
-          <span>− {MONEY_LABELS.adsCost.label}: <b>{pnl.hasAdsData ? fmtVnd(pnl.adsCostVnd) : <span className="muted italic">chưa có tỷ giá</span>}</b></span>
-          <span>− Chi phí khác: <b>{pnl.hasOtherExpenseData ? fmtVnd(pnl.otherExpenseVnd) : <span className="muted italic">chưa tính được</span>}</b></span>
-          {pnl.warnings.commissionsUnsoldCount > 0 && <span style={{ color: 'var(--data-neg)' }}>· {pnl.warnings.commissionsUnsoldCount} commission chưa bán</span>}
-          {pnl.warnings.expenseNonVndCount > 0 && <span style={{ color: 'var(--data-neg)' }}>· {pnl.warnings.expenseNonVndCount} chi phí ngoài VNĐ</span>}
-          {pnl.warnings.expenseExcludedCount > 0 && <span title="D30b · cờ excludeFromFund — chỉ đầu tư tài sản">· {pnl.warnings.expenseExcludedCount} chi loại khỏi quỹ</span>}
-          {pnl.warnings.adsUnclassifiedCidCount > 0 && <span style={{ color: 'var(--data-neg)' }}>· {pnl.warnings.adsUnclassifiedCidCount} CID chưa gán Loại TK</span>}
-          {pnl.warnings.adsMissingRateRowCount > 0 && <span style={{ color: 'var(--data-neg)' }}>· {pnl.warnings.adsMissingRateRowCount} tháng thiếu tỷ giá</span>}
+        <div className="tfv2-formula-row">
+          <div className="tfv2-formula-term">
+            <span className="tfv2-formula-term-label"><span className="tfv2-formula-dot tfv2-formula-dot--commission" />Commission</span>
+            <span className="tfv2-formula-term-val">{pnl.hasCommissionData ? fmtVnd(pnl.commissionsVnd) : <span className="muted italic">chưa tính được</span>}</span>
+            <span className="tfv2-formula-term-meta">accrual · trong kỳ</span>
+          </div>
+          <span className="tfv2-formula-op">−</span>
+          <div className="tfv2-formula-term">
+            <span className="tfv2-formula-term-label"><span className="tfv2-formula-dot tfv2-formula-dot--adscost" />{MONEY_LABELS.adsCost.label}</span>
+            <span className="tfv2-formula-term-val">{pnl.hasAdsData ? fmtVnd(pnl.adsCostVnd) : <span className="muted italic">chưa có tỷ giá</span>}</span>
+            <span className="tfv2-formula-term-meta">
+              {pnl.warnings.adsUnclassifiedCidCount > 0 && `${pnl.warnings.adsUnclassifiedCidCount} CID chưa gán Loại TK`}
+              {pnl.warnings.adsMissingRateRowCount > 0 && ` · ${pnl.warnings.adsMissingRateRowCount} tháng thiếu tỷ giá`}
+            </span>
+          </div>
+          <span className="tfv2-formula-op">−</span>
+          <div className="tfv2-formula-term">
+            <span className="tfv2-formula-term-label"><span className="tfv2-formula-dot tfv2-formula-dot--otherexp" />Chi phí khác</span>
+            <span className="tfv2-formula-term-val">{pnl.hasOtherExpenseData ? fmtVnd(pnl.otherExpenseVnd) : <span className="muted italic">chưa tính được</span>}</span>
+            <span className="tfv2-formula-term-meta">
+              {pnl.warnings.expenseNonVndCount > 0 && `${pnl.warnings.expenseNonVndCount} chi phí ngoài VNĐ`}
+              {pnl.warnings.expenseExcludedCount > 0 && ` · ${pnl.warnings.expenseExcludedCount} chi loại khỏi quỹ`}
+            </span>
+          </div>
+          <span className="tfv2-formula-op tfv2-formula-eq">=</span>
+          <div className="tfv2-formula-result">
+            <span className="tfv2-formula-result-label">Lãi/Lỗ kỳ</span>
+            <span className="tfv2-formula-result-val">
+              {pnl.hasAdsData && pnl.hasCommissionData && pnl.hasOtherExpenseData
+                ? `${pnl.netVnd > 0 ? '+' : ''}${fmtVnd(pnl.netVnd)}`
+                : <span className="muted italic" style={{ fontSize: 14 }}>chưa đủ dữ liệu</span>}
+            </span>
+            <span className="tfv2-formula-result-meta">
+              {pnl.hasCommissionData && pnl.commissionsVnd > 0
+                ? `margin ${((pnl.netVnd / pnl.commissionsVnd) * 100).toFixed(1)}%`
+                : ' '}
+            </span>
+          </div>
         </div>
-      </TierAccordion>
+      </div>
 
       {/* K5b · V5 · D125f · D126c · BỘ CHỌN KỲ đặt NGAY TRONG VÙNG NÓ ĐIỀU KHIỂN
           (giữa vùng luỹ kế Tầng 1 và vùng "chảy" Tầng 2/3/4). Vị trí tự nói phạm
-          vi — không tag từng số. DÙNG LẠI DateRangePicker của /expenses (RULE-3). */}
-      <section className="rounded-box border border-decorative bg-surface-panel p-3">
-        <div className="text-xs text-secondary mb-2" style={{ fontStyle: 'italic' }}>
-          <b>Kỳ đang xem:</b> {period.from} → {period.to} · áp cho Tầng 2 (dòng chảy),
-          Tầng 3 (đợt nạp), Tầng 4 (tháng), <b>và</b> ô "Lãi/Lỗ kỳ" ở Tầng 0. Số
-          luỹ kế phía trên KHÔNG cắt.
+          vi — không tag từng số. DÙNG LẠI DateRangePicker của /expenses (RULE-3).
+          `<div>` KHÔNG `<section>` — giữ đúng A08 main section=4 (chỉ Tầng 1-4). */}
+      <div className="tfv2-daterange-strip">
+        <div className="tfv2-daterange-pill">
+          <span className="tfv2-daterange-icon"><MSIcon name="calendar_month" size={15} /></span>
+          <DateRangePicker initialFrom={period.from} initialTo={period.to} />
         </div>
-        <DateRangePicker initialFrom={period.from} initialTo={period.to} />
-      </section>
+        <span className="tfv2-daterange-scope">áp cho Tầng 2 · 3 · 4 và ô &quot;Lãi/Lỗ kỳ&quot;</span>
+      </div>
 
       {/* Tầng 1 · Quỹ & Người */}
-      <TierAccordion tier={TIER_DEFS[1]} collapsed={collapsed[TIER_DEFS[1].id]} onToggle={toggle}>
+      <TierAccordion
+        tier={TIER_DEFS[1]}
+        collapsed={collapsed[TIER_DEFS[1].id]}
+        onToggle={toggle}
+        icon="group"
+        iconVariant={1}
+        meta="luỹ kế · không cắt kỳ"
+      >
         <HoldingsPanel
           contributions={contributions.map((c) => ({
             contributorUserId: c.contributorUserId,
@@ -516,9 +632,12 @@ export default function FundWorkspace({
           period={period}
         />
 
-        {/* ProfitSplit đứng cạnh HoldingsPanel — cùng tầng "Quỹ & Người" */}
-        <div className="th-tier-subblock">
-          <div className="th-tier-subblock-title">Chia lãi tháng × người</div>
+        {/* ProfitSplit đứng cạnh HoldingsPanel — cùng tầng "Quỹ & Người" · spec:305-316 */}
+        <div className="tfv2-subblock">
+          <div className="tfv2-subblock-head">
+            <span className="tfv2-subblock-title">Chia lãi tháng × người</span>
+            <span className="tfv2-subblock-meta">FOUNDER+ quản lý</span>
+          </div>
           <ProfitSplitPanel
             initialRows={profitSplits}
             founders={founders}
@@ -529,29 +648,29 @@ export default function FundWorkspace({
       </TierAccordion>
 
       {/* Tầng 2 · Dòng tiền quỹ · 3 tab (K4c · D117 thêm Chi phí) */}
-      <TierAccordion tier={TIER_DEFS[2]} collapsed={collapsed[TIER_DEFS[2].id]} onToggle={toggle}>
-        <div className="th-tabs" role="tablist" aria-label="Dòng tiền quỹ">
+      <TierAccordion tier={TIER_DEFS[2]} collapsed={collapsed[TIER_DEFS[2].id]} onToggle={toggle} icon="sync_alt" iconVariant={2}>
+        <div className="tfv2-tabs" role="tablist" aria-label="Dòng tiền quỹ">
           <button
             type="button"
             role="tab"
             aria-selected={flowTab === 'contrib'}
             data-selected={flowTab === 'contrib' ? 'true' : 'false'}
-            className={`th-tab ${flowTab === 'contrib' ? 'active' : ''}`}
+            className={'tfv2-tab' + (flowTab === 'contrib' ? ' active' : '')}
             onClick={() => setFlowTab('contrib')}
             title={`Trong kỳ ${period.from} → ${period.to}`}
           >
-            Góp quỹ ({contributionsInPeriodView.length}{contributionsInPeriodView.length !== contributions.length ? `/${contributions.length}` : ''})
+            Góp quỹ <span className="tfv2-tab-count tfv2-tab-count--contrib">{contributionsInPeriodView.length}{contributionsInPeriodView.length !== contributions.length ? `/${contributions.length}` : ''}</span>
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={flowTab === 'withdraw'}
             data-selected={flowTab === 'withdraw' ? 'true' : 'false'}
-            className={`th-tab ${flowTab === 'withdraw' ? 'active' : ''}`}
+            className={'tfv2-tab' + (flowTab === 'withdraw' ? ' active' : '')}
             onClick={() => setFlowTab('withdraw')}
             title={`Trong kỳ ${period.from} → ${period.to}`}
           >
-            Rút tiền ({withdrawalsInPeriodView.length}{withdrawalsInPeriodView.length !== withdrawals.length ? `/${withdrawals.length}` : ''})
+            Rút tiền <span className="tfv2-tab-count tfv2-tab-count--withdraw">{withdrawalsInPeriodView.length}{withdrawalsInPeriodView.length !== withdrawals.length ? `/${withdrawals.length}` : ''}</span>
           </button>
           {/* §K6-β3-b-2 · D226 · TAB ẨN (hidden tab, không empty tab) khi caller
               không có permKey `expense`. Regex guard neo cả `expenseVisible &&`
@@ -562,13 +681,20 @@ export default function FundWorkspace({
               role="tab"
               aria-selected={flowTab === 'expense'}
               data-selected={flowTab === 'expense' ? 'true' : 'false'}
-              className={`th-tab ${flowTab === 'expense' ? 'active' : ''}`}
+              className={'tfv2-tab' + (flowTab === 'expense' ? ' active' : '')}
               onClick={() => setFlowTab('expense')}
               title={`D117 · chi phí thường + ứng cá nhân. Rút quỹ không hiện ở đây. Trong kỳ ${period.from} → ${period.to}`}
             >
-              Chi phí ({expensesInPeriodView.length}{expensesInPeriodView.length !== expenses.length ? `/${expenses.length}` : ''})
+              Chi phí <span className="tfv2-tab-count tfv2-tab-count--expense">{expensesInPeriodView.length}{expensesInPeriodView.length !== expenses.length ? `/${expenses.length}` : ''}</span>
             </button>
           )}
+          {/* spec:332 shows a single "+ Thêm dòng" pill in the tab bar controlling
+              whichever tab is active. Each ledger (Contribution/Withdrawal/Expense)
+              owns its OWN "+ Thêm" affordance + `adding` row-state internally
+              (encapsulation — no cross-component imperative trigger, no ref hack).
+              Kept as-is: the equivalent primary "+ Thêm" button renders inside
+              each ledger's own head row (.tfv2-ledger-head, same tfv2-btn-primary
+              visual family) — functionally identical affordance, one field over. */}
         </div>
 
         {flowTab === 'contrib' && (
@@ -591,10 +717,10 @@ export default function FundWorkspace({
         )}
         {flowTab === 'expense' && (
           <>
-            <div className="th-ledger-help" title="D117d · MASTER giả định, có thể lật">
-              <b>?</b> Hoàn ứng cho ai đã ứng tiền cá nhân? ⇒ Ghi một dòng ở tab <b>Rút tiền</b>
-              (chọn đúng người). <i>Còn giữ</i> của người đó tự về 0; <i>Quỹ Giữ</i> không đổi.
-              Không dựng khái niệm "hoàn ứng" riêng.
+            <div className="tfv2-help-box" title="D117d · MASTER giả định, có thể lật">
+              <MSIcon name="help" size={15} />
+              <span>Hoàn ứng cho ai đã ứng tiền cá nhân? Ghi một dòng ở tab <b>Rút tiền</b>
+              (chọn đúng người). <i>Còn giữ</i> của người đó tự về 0; <i>Quỹ Giữ</i> không đổi.</span>
             </div>
             <ExpenseLedger
               rows={expensesInPeriodView}
@@ -609,39 +735,38 @@ export default function FundWorkspace({
       </TierAccordion>
 
       {/* Tầng 3 · Nạp ngân sách — kỳ (D126) */}
-      <TierAccordion tier={TIER_DEFS[3]} collapsed={collapsed[TIER_DEFS[3].id]} onToggle={toggle}>
+      <TierAccordion tier={TIER_DEFS[3]} collapsed={collapsed[TIER_DEFS[3].id]} onToggle={toggle} icon="upload" iconVariant={3}>
         <TopupSummaryTable
           rows={topupsInPeriodView}
           canWrite={canWrite}
           onEdit={(r) => setEditingTopup(r)}
           onDelete={(r) => setDeletingTopup(r)}
         />
-        <div className="th-ledger-head" style={{ marginTop: 12 }}>
-          <div className="th-ledger-summary">
-            <span className="th-ledger-summary-count">
-              {topupsInPeriodView.length}{topupsInPeriodView.length !== topups.length ? `/${topups.length}` : ''} đợt nạp trong kỳ
-            </span>
-          </div>
-          <div className="th-ledger-actions">
-            {/* K9a · V5 · Lối vào từ đúng NƠI TIỀN RỜI QUỸ (§K9a V3 · D99 vế 3).
-                CẤM thêm mục nav (IA v2 khoá). CẤM gõ đường dẫn vào nhãn — dùng
-                <Link href> chứ không phải chuỗi trong câu văn (§0.1e vế 3). */}
-            <a href="/treasury/reconciliation" className="th-btn-mini" title="Đối soát ký quỹ · phương trình đóng 8 số hạng (D32 · §K.2)">
-              → Đối soát ký quỹ
-            </a>
-            {canWrite && (
-              <button type="button" className="th-btn-mini th-btn-primary" onClick={() => setShowTopupForm(true)}>
-                + Đợt nạp
-              </button>
-            )}
-          </div>
+        <div className="tfv2-t3-actions">
+          <span className="tfv2-t3-summary-line">
+            {topupsInPeriodView.length}{topupsInPeriodView.length !== topups.length ? `/${topups.length}` : ''} đợt nạp trong kỳ
+          </span>
+          {/* K9a · V5 · Lối vào từ đúng NƠI TIỀN RỜI QUỸ (§K9a V3 · D99 vế 3).
+              CẤM thêm mục nav (IA v2 khoá). CẤM gõ đường dẫn vào nhãn — dùng
+              <Link href> chứ không phải chuỗi trong câu văn (§0.1e vế 3). */}
+          <a href="/treasury/reconciliation" className="tfv2-link-pill" title="Đối soát ký quỹ · phương trình đóng 8 số hạng (D32 · §K.2)">
+            <MSIcon name="balance" size={15} />
+            Đối soát ký quỹ
+          </a>
+          {canWrite && (
+            <button type="button" className="tfv2-btn-primary" onClick={() => setShowTopupForm(true)}>
+              + Đợt nạp
+            </button>
+          )}
         </div>
       </TierAccordion>
 
       {/* Tầng 4 · Tổng hợp tháng — rate + chênh lệch (rút gọn) */}
-      <TierAccordion tier={TIER_DEFS[4]} collapsed={collapsed[TIER_DEFS[4].id]} onToggle={toggle}>
+      <TierAccordion tier={TIER_DEFS[4]} collapsed={collapsed[TIER_DEFS[4].id]} onToggle={toggle} icon="table_chart" iconVariant={4}>
         <RateMatrixZone rateMatrix={rateMatrix} />
       </TierAccordion>
+
+      <PageFooter refreshHref="/treasury/fund" lastSyncTime={lastSyncTime} />
 
       {showTopupForm && (
         <TopupFormModal
@@ -744,8 +869,29 @@ function DeleteTopupConfirmModal({
   );
 }
 
+// K-TREASURY-FUND-V2-α (D383): chọn tông chip "Loại TK" theo giá trị D260
+// open-list (TKCN/MCC/Invoice hôm nay, KHÔNG suy trách nhiệm thanh toán — chỉ
+// trình bày màu). "generic" fallback dùng cho giá trị tương lai chưa map.
+function topupKindTone(accountType: string): 'agency' | 'invoice' | 'generic' {
+  const v = (accountType || '').toLowerCase();
+  if (v.includes('invoice')) return 'invoice';
+  if (v.includes('mcc') || v.includes('tkcn') || v.includes('agency')) return 'agency';
+  return 'generic';
+}
+function topupKindIcon(tone: 'agency' | 'invoice' | 'generic'): MSIconName {
+  return tone === 'invoice' ? 'receipt' : 'business_center';
+}
+// Trạng thái pill tone — spec:389/407 "Đã khớp" (matched) / "Chờ đối soát" (pending).
+function topupStatusTone(status: string): 'matched' | 'pending' | null {
+  const v = (status || '').toLowerCase();
+  if (v.includes('khớp') || v.includes('matched') || v.includes('done')) return 'matched';
+  if (v.includes('chờ') || v.includes('pending')) return 'pending';
+  return null;
+}
+
 // Tầng 3 · Nạp ngân sách · bảng 6 cột cốt lõi (V1 Tier 3).
-// Cột phụ (Phí · Status · Pay · Note) vào hàng mở rộng (bấm +).
+// Cột phụ (Phí · Status · Pay · Note) vào hàng mở rộng (bấm +) — GIỮ NGUYÊN
+// tập cột (L-01 cấm đổi hình dạng dữ liệu/cột bảng); chỉ đổi màu/chip trình bày.
 function TopupSummaryTable({
   rows,
   canWrite = false,
@@ -770,25 +916,23 @@ function TopupSummaryTable({
   // K-TOPUP-CRUD-α+ δ (D354 vế i): +1 column for Sửa/Xoá affordances when canWrite.
   const cols = canWrite ? 8 : 7;
   return (
-    <div className="th-ledger">
-      <div className="th-ledger-head">
-        <div className="th-ledger-summary">
-          <span className="th-ledger-summary-label">TT VNĐ (Σ suy ra)</span>
-          <span className="th-ledger-summary-val">{fmtVnd(total)}</span>
-          <span className="th-ledger-summary-count">{rows.length} đợt nạp</span>
-        </div>
+    <div>
+      <div className="tfv2-t3-summary-line">
+        <span>Σ TT VNĐ (suy ra) <b className="tfv2-sum-strong tfv2-value-accent">{fmtVnd(total)}</b></span>
+        <span className="tfv2-sum-dot">·</span>
+        <span><b>{rows.length}</b> đợt nạp trong kỳ</span>
       </div>
-      <div className="th-ledger-table-wrap">
-        <table className="th-ledger-table">
+      <div className="tfv2-table-wrap">
+        <table className="tfv2-table">
           <thead>
             <tr>
               <th style={{ width: 32 }}></th>
               <th style={{ width: 110 }}>Ngày</th>
-              <th style={{ width: 100 }}>Loại TK</th>
-              <th style={{ width: 130, textAlign: 'right' }}>Quỹ Ads</th>
-              <th style={{ width: 130, textAlign: 'right' }}>Tiền Chuyển</th>
-              <th style={{ width: 140, textAlign: 'right' }}>Rate ₫/đơn vị</th>
-              <th style={{ textAlign: 'right' }}>TT VNĐ (suy ra)</th>
+              <th style={{ width: 130 }}>Loại TK</th>
+              <th className="tfv2-num" style={{ width: 130 }}>Quỹ Ads</th>
+              <th className="tfv2-num" style={{ width: 130 }}>Tiền Chuyển</th>
+              <th className="tfv2-num" style={{ width: 140 }}>Rate ₫/đơn vị</th>
+              <th className="tfv2-num">TT VNĐ (suy ra)</th>
               {canWrite && <th style={{ width: 120 }}></th>}
             </tr>
           </thead>
@@ -802,6 +946,8 @@ function TopupSummaryTable({
               const ttVnd = src != null && rate != null ? src * rate : null;
               const fee = src != null ? src - Number(r.amount) : null;
               const isExpanded = expandedId === r.id;
+              const kindTone = topupKindTone(r.accountType);
+              const statusTone = topupStatusTone(r.status || '');
               return (
                 <>
                   <tr key={r.id}>
@@ -810,12 +956,19 @@ function TopupSummaryTable({
                         {isExpanded ? '−' : '+'}
                       </button>
                     </td>
-                    <td>{fmtDate(r.date)}</td>
-                    <td>{r.accountType || '—'}</td>
-                    <td style={{ textAlign: 'right' }}>{Number(r.amount).toLocaleString('en-US')} {r.currency}</td>
-                    <td style={{ textAlign: 'right' }}>{src == null ? '—' : `${src.toLocaleString('en-US')} ${r.currency}`}</td>
-                    <td style={{ textAlign: 'right' }}>{rate == null ? '—' : rate.toLocaleString('en-US')}</td>
-                    <td style={{ textAlign: 'right', fontWeight: 600 }}>{ttVnd == null ? '—' : fmtVnd(ttVnd)}</td>
+                    <td className="tfv2-mono">{fmtDate(r.date)}</td>
+                    <td>
+                      {r.accountType ? (
+                        <span className={'tfv2-chip-kind tfv2-chip-kind--' + kindTone}>
+                          <MSIcon name={topupKindIcon(kindTone)} size={13} />
+                          {r.accountType}
+                        </span>
+                      ) : '—'}
+                    </td>
+                    <td className="tfv2-num tfv2-mono">{Number(r.amount).toLocaleString('en-US')} {r.currency}</td>
+                    <td className="tfv2-num tfv2-mono">{src == null ? '—' : `${src.toLocaleString('en-US')} ${r.currency}`}</td>
+                    <td className="tfv2-num tfv2-mono">{rate == null ? '—' : rate.toLocaleString('en-US')}</td>
+                    <td className="tfv2-num tfv2-value-accent" style={{ fontWeight: 650 }}>{ttVnd == null ? '—' : fmtVnd(ttVnd)}</td>
                     {canWrite && (
                       <td style={{ whiteSpace: 'nowrap', paddingLeft: 12 }}>
                         <div className="th-ledger-actions" style={{ justifyContent: 'flex-end' }}>
@@ -849,7 +1002,15 @@ function TopupSummaryTable({
                           <div><span className="th-ledger-extend-label">Đơn vị:</span> {r.currency}</div>
                           <div><span className="th-ledger-extend-label">Nạp vào:</span> {r.destinationAccount ? `${r.destinationAccount.name} (${r.destinationAccount.kind})` : '—'}</div>
                           <div><span className="th-ledger-extend-label">Phí (suy ra):</span> {fee == null ? '—' : `${fee.toLocaleString('en-US')} ${r.currency}`}</div>
-                          <div><span className="th-ledger-extend-label">Trạng thái:</span> {r.status || '—'}</div>
+                          <div>
+                            <span className="th-ledger-extend-label">Trạng thái:</span>{' '}
+                            {statusTone ? (
+                              <span className={'tfv2-status-pill tfv2-status-pill--' + statusTone}>
+                                <span className={'tfv2-status-dot tfv2-status-dot--' + statusTone} />
+                                {r.status}
+                              </span>
+                            ) : (r.status || '—')}
+                          </div>
                           <div><span className="th-ledger-extend-label">Pay:</span> {r.paidBy || '—'}</div>
                           <div style={{ gridColumn: '1 / -1' }}><span className="th-ledger-extend-label">Ghi chú:</span> {r.note || '—'}</div>
                         </div>

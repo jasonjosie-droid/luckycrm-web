@@ -252,6 +252,12 @@ export default async function FundPage(
   const serialize = (rows: unknown[]) =>
     JSON.parse(JSON.stringify(rows, (_k, v) => (typeof v === 'bigint' ? String(v) : v)));
 
+  // K-TREASURY-FUND-V2-α (D383): route footer "Đồng bộ lần cuối" pill — spec:441.
+  // Computed SERVER-SIDE (0 new query, vế⑥) so SSR + client hydration render
+  // the SAME string (client `new Date()` in a 'use client' component would
+  // mismatch between server-render and hydration pass).
+  const lastSyncTime = new Date().toLocaleTimeString('en-GB', { hour12: false });
+
   return (
     <FundWorkspace
       initialContributions={serialize(contributions)}
@@ -291,6 +297,7 @@ export default async function FundPage(
           adsMissingRateRowCount: adsCost.period.missingRateRowCount,
         },
       }}
+      lastSyncTime={lastSyncTime}
     />
   );
 }
