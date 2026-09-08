@@ -9,12 +9,12 @@
   "hits": [
     {
       "file": "src/app/(dash)/affiliate-offers/page.tsx",
-      "line": 182,
+      "line": 282,
       "field": "netCostWorkspaceUsd"
     },
     {
       "file": "src/app/(dash)/affiliate-offers/page.tsx",
-      "line": 226,
+      "line": 326,
       "field": "netCostWorkspaceUsd"
     },
     {

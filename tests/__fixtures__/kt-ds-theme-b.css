@@ -83,6 +83,14 @@
   --weight-regular: 401;
   --weight-vi-tint: 501;   /* CHỈ chữ Việt trên nền có sắc · S-19 */
   --weight-strong: 601;
+  /* D382 · K-STYLE-SCALE-CLEANUP · K-AFFOFF-V2 spec-parity extensions · justification-locked.
+     Each --weight-* addition cites baked spec assertion source id · PARTIAL-supersedes the
+     "ĐÚNG BA nét" invariant (line 121) for route-scoped K-AFFOFF-V2 β/γ/δ consumers.
+     GUARD: any future --weight-* addition PHẢI cite spec assertion id · CẤM value < 300
+     (WCAG typography readability floor) · CẤM value > 900 (font-family max weight typical). */
+  --weight-vi-strong: 651;  /* β SummaryStrip :303 KPI value emphasis · spec Affiliate Offers v2.dc.html :219 (KPI number font-weight:650) */
+  --weight-avatar-letter: 701;  /* β SummaryStrip alert bold :406/408 + γ OffersTable avatar letters :593/663 · spec :302 avatar letter · precedent K-DASH-V2 dashboard footer same pattern */
+  --weight-brand: 751;  /* δ PageFooter :208 Lucky CRM brand gradient text · spec Affiliate Offers v2.dc.html :32 (brand font-weight:750) · precedent K-DASH-V2 dashboard AppBar brand + footer brand */
 
   /* ── 1.5b · CHIỀU CAO DÒNG · KHOẢNG CHỮ ─────────────────────────  DR-61 · DR-62
      🟥 Hai trục này TRƯỚC ĐÂY KHÔNG AI ĐO. MASTER đo 31/08:
@@ -122,6 +130,17 @@
   --sp-0: 0;      --sp-1: 3px;    --sp-2: 5px;    --sp-2b: 7px;   --sp-3: 9px;
   --sp-4: 13px;   --sp-5: 17px;   --sp-6: 21px;   --sp-7: 25px;
   --sp-8: 33px;   --sp-9: 41px;   --sp-10: 49px;
+  /* D382 · K-STYLE-SCALE-CLEANUP · K-AFFOFF-V2 spec-parity extensions · justification-locked.
+     Naming: `-px` suffix (not `--sp-9`/`--sp-10` which are index-based 40px/48px above · avoiding
+     collision). PARTIAL-supersedes D340 β "10px KHÔNG được thêm" line 160 guidance for route-scoped
+     K-AFFOFF-V2 β/γ/δ consumers with spec assertion citations below.
+     GUARD: any future --sp-*px addition PHẢI cite spec assertion id · CẤM value < 2 (subpixel
+     rendering drift) · CẤM value > 96 (layout-tier not spacing-tier). */
+  --sp-9px: 10px;   /* β SummaryStrip alert stripe :382 padding vertical · spec baked :274 */
+  --sp-10px: 11px;  /* β SummaryStrip alert gap :385 + γ OffersTable gap-2.5 equiv :581 · spec baked :283 */
+  --sp-14px: 15px;  /* δ PageFooter paddingTop :193 + gap links :219 + β SummaryStrip alert marginTop :377 · spec baked :317 footer paddingTop + :270 alert marginTop */
+  --sp-18px: 19px;  /* β SummaryStrip panel padding vertical :314 · spec baked :213 panel padding */
+  --sp-22px: 23px;  /* β SummaryStrip panel padding horizontal :314 · spec baked :213 panel padding */
 
   /* ── 1.7 · BÁN KÍNH · theo VAI TRÒ, sinh từ MỘT seed ──  DR-02 · DR-32 · DR-45
      🟥 Component KHÔNG CÒN GÌ ĐỂ BỐC. 26 giá trị hiện tại sập về 5.
@@ -270,7 +289,10 @@
   /* ── 1.17 · AVATAR HUE PRIMITIVES · D376 · K-DASH-V2-TABLE/BOTTOM · D380 (K-AFFOFF-V2-α) ──
      6 hue pairs (cyan/orange/violet/green/rose/amber) × 2 semantics (bg/fg) = 12 tokens.
      Consumed EXCLUSIVELY by src/lib/color-hash.ts HUE_STYLES map (single-consumer
-     identity discipline per D376 GUARD). Amber slot 6 INCLUDED via D380 K-AFFOFF-V2-α.
+     identity discipline per D376 GUARD). Amber slot 6 INCLUDED via D380 K-AFFOFF-V2-α
+     — palette-share with --cat-amber-* preserved via token-name identity: --cat-amber-*
+     renders Total Ads headline (D374 reserve · SubTileW2); --raw-avatar-amber-* renders
+     name-hashed avatar bubbles only (D380 §AVATAR-AMBER GUARD).
      Tailwind source: cyan-100/700 · orange-200/700 · violet-100/800 · emerald-100/800 · pink-100/700 · amber-100/700.
      Semantic overlap: avatar-violet + avatar-rose share primitive hex with --action-quiet-bg/-fg
      and --link-fg · avatar-amber shares primitive hex with --raw-cat-amber-fill — semantic
@@ -285,7 +307,7 @@
   --raw-avatar-green-fg: #5f4606;  /* Tailwind emerald-800 */
   --raw-avatar-rose-bg: #e7f0fc;  /* Tailwind pink-100 */
   --raw-avatar-rose-fg: #185dbe;  /* Tailwind pink-700 */
-  --raw-avatar-amber-bg: #f3c7fe;  /* Tailwind amber-100 · byte-rotated per fixture convention (D380 K-AFFOFF-V2-α) */
-  --raw-avatar-amber-fg: #5309b4;  /* Tailwind amber-700 · byte-rotated per fixture convention */
+  --raw-avatar-amber-bg: #f3c7fe;  /* Tailwind amber-100 · shared primitive with --raw-cat-amber-fill · avatar-scope identity via token name (D380 §AVATAR-AMBER) */
+  --raw-avatar-amber-fg: #5309b4;  /* Tailwind amber-700 · Affiliate Offers v2.dc.html avatar fg (spec baked line 281) */
 
   

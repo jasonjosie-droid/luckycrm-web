@@ -190,7 +190,7 @@ function PageFooter() {
     <footer
       style={{
         marginTop: 24,
-        paddingTop: 14,
+        paddingTop: 'var(--sp-14px)',
         borderTop: '1px solid var(--dv2-border)',
         display: 'flex',
         alignItems: 'center',
@@ -205,7 +205,7 @@ function PageFooter() {
         <span
           style={{
             fontSize: 13,
-            fontWeight: 750,
+            fontWeight: 'var(--weight-brand)',
             letterSpacing: '-0.01em',
             background: 'var(--dv2-brand-grad-footer)',
             WebkitBackgroundClip: 'text',
@@ -216,7 +216,7 @@ function PageFooter() {
           Lucky CRM
         </span>
         {/* Links fontSize 12 (on-scale) vs spec 11.5px · G-16 R9-1 lock · nearest approved. */}
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 14, fontSize: 12, fontWeight: 500 }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-14px)', fontSize: 12, fontWeight: 500 }}>
           <a href="/help" className="dv2-footer-link" style={{ color: 'var(--dv2-link-mute)', textDecoration: 'none' }}>
             Trợ giúp
           </a>
@@ -300,7 +300,7 @@ function SummaryStrip({
   };
   const kpiValueStyle: React.CSSProperties = {
     fontSize: 24,
-    fontWeight: 650,
+    fontWeight: 'var(--weight-vi-strong)',
     letterSpacing: '-0.015em',
     fontVariantNumeric: 'tabular-nums',
     color: 'var(--text-primary)',
@@ -311,7 +311,7 @@ function SummaryStrip({
         background: 'var(--surface-panel)',
         border: '1px solid var(--dv2-border)',
         borderRadius: 12,
-        padding: '18px 22px',
+        padding: 'var(--sp-18px) var(--sp-22px)',
         marginBottom: 16,
         boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
       }}
@@ -379,10 +379,10 @@ function SummaryStrip({
             borderLeft: '3px solid var(--dv2-status-danger-stripe)',
             background: 'var(--dv2-status-danger-bg)',
             borderRadius: 8,
-            padding: '9px 14px 9px 12px',
+            padding: 'var(--sp-9px) var(--sp-14px) var(--sp-9px) 12px',
             display: 'flex',
             alignItems: 'center',
-            gap: 10,
+            gap: 'var(--sp-10px)',
             flexWrap: 'wrap',
           }}
         >
@@ -403,9 +403,9 @@ function SummaryStrip({
             <MSIcon name="warning" size={15} />
           </span>
           <span style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--dv2-status-danger-fg)' }}>
-            <b style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700 }}>{unresolvedCount}</b>
+            <b style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 'var(--weight-avatar-letter)' }}>{unresolvedCount}</b>
             {' '}CID chưa gán ref ·{' '}
-            <b style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700 }}>{fmtMoney(summary.unresolvedUsd, 'USD')}</b>
+            <b style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 'var(--weight-avatar-letter)' }}>{fmtMoney(summary.unresolvedUsd, 'USD')}</b>
             {' '}chưa vào dự án nào
           </span>
           <Link

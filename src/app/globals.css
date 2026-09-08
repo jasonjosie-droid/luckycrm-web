@@ -124,6 +124,14 @@
   --weight-regular: 400;
   --weight-vi-tint: 500;   /* CHỈ chữ Việt trên nền có sắc · S-19 */
   --weight-strong:  600;
+  /* D382 · K-STYLE-SCALE-CLEANUP · K-AFFOFF-V2 spec-parity extensions · justification-locked.
+     Each --weight-* addition cites baked spec assertion source id · PARTIAL-supersedes the
+     "ĐÚNG BA nét" invariant (line 121) for route-scoped K-AFFOFF-V2 β/γ/δ consumers.
+     GUARD: any future --weight-* addition PHẢI cite spec assertion id · CẤM value < 300
+     (WCAG typography readability floor) · CẤM value > 900 (font-family max weight typical). */
+  --weight-vi-strong:     650;  /* β SummaryStrip :303 KPI value emphasis · spec Affiliate Offers v2.dc.html :219 (KPI number font-weight:650) */
+  --weight-avatar-letter: 700;  /* β SummaryStrip alert bold :406/408 + γ OffersTable avatar letters :593/663 · spec :302 avatar letter · precedent K-DASH-V2 dashboard footer same pattern */
+  --weight-brand:         750;  /* δ PageFooter :208 Lucky CRM brand gradient text · spec Affiliate Offers v2.dc.html :32 (brand font-weight:750) · precedent K-DASH-V2 dashboard AppBar brand + footer brand */
 
   /* ── 1.5b · CHIỀU CAO DÒNG · KHOẢNG CHỮ ─────────────────────────  DR-61 · DR-62
      🟥 Hai trục này TRƯỚC ĐÂY KHÔNG AI ĐO. MASTER đo 31/08:
@@ -163,6 +171,17 @@
   --sp-0: 0;      --sp-1: 2px;    --sp-2: 4px;    --sp-2b: 6px;   --sp-3: 8px;
   --sp-4: 12px;   --sp-5: 16px;   --sp-6: 20px;   --sp-7: 24px;
   --sp-8: 32px;   --sp-9: 40px;   --sp-10: 48px;
+  /* D382 · K-STYLE-SCALE-CLEANUP · K-AFFOFF-V2 spec-parity extensions · justification-locked.
+     Naming: `-px` suffix (not `--sp-9`/`--sp-10` which are index-based 40px/48px above · avoiding
+     collision). PARTIAL-supersedes D340 β "10px KHÔNG được thêm" line 160 guidance for route-scoped
+     K-AFFOFF-V2 β/γ/δ consumers with spec assertion citations below.
+     GUARD: any future --sp-*px addition PHẢI cite spec assertion id · CẤM value < 2 (subpixel
+     rendering drift) · CẤM value > 96 (layout-tier not spacing-tier). */
+  --sp-9px:  9px;   /* β SummaryStrip alert stripe :382 padding vertical · spec baked :274 */
+  --sp-10px: 10px;  /* β SummaryStrip alert gap :385 + γ OffersTable gap-2.5 equiv :581 · spec baked :283 */
+  --sp-14px: 14px;  /* δ PageFooter paddingTop :193 + gap links :219 + β SummaryStrip alert marginTop :377 · spec baked :317 footer paddingTop + :270 alert marginTop */
+  --sp-18px: 18px;  /* β SummaryStrip panel padding vertical :314 · spec baked :213 panel padding */
+  --sp-22px: 22px;  /* β SummaryStrip panel padding horizontal :314 · spec baked :213 panel padding */
 
   /* ── 1.7 · BÁN KÍNH · theo VAI TRÒ, sinh từ MỘT seed ──  DR-02 · DR-32 · DR-45
      🟥 Component KHÔNG CÒN GÌ ĐỂ BỐC. 26 giá trị hiện tại sập về 5.
