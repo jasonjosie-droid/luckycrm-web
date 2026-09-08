@@ -56,6 +56,11 @@ const FUND_CLIENT_FILES = [
   'src/app/(dash)/treasury/fund/FundWorkspace.tsx',
   'src/app/(dash)/treasury/fund/page.tsx',
   'src/app/(dash)/treasury/fund/fund-workspace.css',
+  // K-TREASURY-FUND-V2-α (D383): NEW spec-parity stylesheet — closes a guard
+  // blind spot found during α cook (this list didn't auto-pick-up new CSS
+  // files added to the route; a stray `overflow-x: auto` on a new wrap class
+  // would have silently escaped guard (a) chống-cuộn-ngang otherwise).
+  'src/app/(dash)/treasury/fund/treasury-fund-v2.css',
   'src/app/(dash)/treasury/fund/_components/HoldingsPanel.tsx',
   'src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx',
   'src/app/(dash)/treasury/fund/_components/RateMatrixZone.tsx',

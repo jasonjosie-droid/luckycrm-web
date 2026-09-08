@@ -1,0 +1,824 @@
+/* K-TREASURY-FUND-V2-α · D383 · .tfv2-* class family — spec-parity restyle of
+   /treasury/fund against Treasury Fund v2.dc.html (bám 100% shape/padding/
+   effect/scale/color). Consumes --tf-* route-scoped tokens minted in
+   globals.css (D383 §AVATAR-AMBER-BOUNDARY block).
+
+   NAMING: prefix is `.tfv2-*`, NOT `.tf-*` — `.tf-*` is ALREADY CLAIMED by
+   the Timeframe picker component family (globals.css ~L1591-1619:
+   .tf-panel-open/.tf-cell/.tf-focus, consumed by
+   src/components/timeframe/TimeframeControl.tsx). Colliding class names
+   would silently leak styles between two unrelated features. Custom
+   PROPERTIES stay `--tf-*` per EXECUTOR_PROMPTS.md §5 step 2 (no collision
+   there — no pre-existing --tf-* custom property).
+
+   Legacy `.th-*` family in ./fund-workspace.css stays UNTOUCHED (cohabit ·
+   D383 §LEGACY-CSS-COHABIT) — old classes remain defined but this route's
+   JSX now consumes `.tfv2-*` instead. Cleanup of the dead `.th-*` rules is a
+   deferred debt block (K-STYLE-SCALE-CLEANUP precedent), not this kỳ's job.
+
+   Keyframes v2fade/v2grow/v2brand are REUSED from globals.css (~L1090-1102,
+   K-DASH-V2-SHELL) — identical definitions to spec, RULE-3 forbids a second
+   copy.
+
+   NO `@layer components` wrapper: this file is imported directly as a
+   standalone stylesheet (Next.js per-file CSS processing), not concatenated
+   into the SAME PostCSS graph as globals.css's `@tailwind components`
+   directive — `@layer components` here fails the build ("used but no
+   matching @tailwind components directive is present"). Matches precedent
+   `fund-workspace.css` (unlayered, cohabiting in the same directory). */
+
+/* ─── Page shell — spec:125 max-width 1560 wrapper ──────────────────────── */
+.tfv2-page {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  max-width: 1560px;
+  margin: 0 auto;
+}
+
+/* ─── Header: H1 + breadcrumb + toolbar — spec:126-138 ──────────────────── */
+.tfv2-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  animation: v2fade 0.45s ease-out backwards;
+}
+.tfv2-h1 {
+  margin: 0;
+  font-size: 20px; /* G-16 R9-1: spec:128/204 21px snapped to nearest --type-xl (20) */
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+.tfv2-breadcrumb {
+  font-size: 12px;
+  color: var(--fg-muted);
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tfv2-breadcrumb-pill {
+  background: var(--tf-tier1-icon-bg);
+  color: var(--tf-tier1-icon-fg);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tfv2-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tfv2-toolbar-btn {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 999px;
+  border: 1px solid var(--border-decorative);
+  background: var(--surface-panel);
+  color: var(--fg-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.15s, color 0.15s;
+  font-family: var(--font-sans);
+}
+.tfv2-toolbar-btn:hover {
+  border-color: var(--tf-link-border-hover);
+  color: var(--tf-link-fg-hover);
+}
+
+/* ─── KPI row (Tầng 0) · main article × 5 — spec:140-177 ────────────────── */
+.tfv2-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+  animation: v2fade 0.45s ease-out 0.05s backwards;
+}
+.tfv2-kpi-card {
+  border-radius: var(--radius-box);
+  padding: 16px 18px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-decorative);
+  box-shadow: var(--shadow-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.tfv2-kpi-card:hover { transform: translateY(-2px); }
+.tfv2-kpi-card--net { background: var(--tf-kpi-net-grad); border-color: var(--tf-kpi-net-border); }
+.tfv2-kpi-card--net .tfv2-kpi-value { color: var(--tf-kpi-net-value); } /* spec:143 */
+.tfv2-kpi-card--contrib:hover { border-color: var(--tf-kpi-contrib-border-hover); }
+.tfv2-kpi-card--withdraw:hover { border-color: var(--tf-kpi-withdraw-border-hover); }
+.tfv2-kpi-card--held:hover { border-color: var(--tf-kpi-held-border-hover); }
+.tfv2-kpi-card--pnl { background: var(--tf-kpi-pnl-grad); border-color: var(--tf-kpi-pnl-border); }
+
+.tfv2-kpi-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tfv2-kpi-value {
+  font-size: clamp(16px, 1.5vw, 20px); /* G-16 R9-1: spec:143 clamp(17,22) endpoints snapped to --type-lg (16) / --type-xl (20) */
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+.tfv2-kpi-pill {
+  font-size: 10px; /* G-16 R9-1: spec 9px snapped to nearest --type-2xs (10) */
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 2px 6px;
+  text-transform: none;
+  letter-spacing: 0;
+  background: var(--tf-kpi-pnl-badge-bg);
+  color: var(--tf-kpi-pnl-badge-fg);
+}
+.tfv2-kpi-bar-track {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--tf-kpi-bar-track);
+  overflow: hidden;
+  margin-top: auto;
+}
+.tfv2-kpi-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  animation: v2grow 0.7s ease-out backwards;
+  transform-origin: 0 50%;
+}
+.tfv2-kpi-spark {
+  width: 100%;
+  height: 26px;
+  display: block;
+  margin-top: 2px;
+}
+/* G-20b: color via L3 class, never inline var() read in .tsx — icon/bar/spark
+   tone variants (5 KPI tones), consumed via template className in JSX. */
+.tfv2-kpi-icon--net { color: var(--tf-kpi-net-icon); }
+.tfv2-kpi-icon--contrib { color: var(--tf-kpi-contrib-icon); }
+.tfv2-kpi-icon--withdraw { color: var(--tf-kpi-withdraw-icon); }
+.tfv2-kpi-icon--held { color: var(--tf-kpi-held-icon); }
+.tfv2-kpi-icon--pnl { color: var(--tf-kpi-pnl-icon); }
+.tfv2-kpi-bar-fill--contrib { background: var(--tf-kpi-contrib-bar); }
+.tfv2-kpi-bar-fill--withdraw { background: var(--tf-kpi-withdraw-bar); }
+.tfv2-kpi-bar-fill--held { background: var(--tf-kpi-held-bar); }
+.tfv2-spark-net-fill { fill: var(--tf-kpi-net-spark-fill); }
+.tfv2-spark-net-stroke { fill: none; stroke: var(--tf-kpi-net-spark-stroke); }
+.tfv2-spark-pnl-fill { fill: var(--tf-kpi-pnl-spark-fill); }
+.tfv2-spark-pnl-stroke { fill: none; stroke: var(--tf-kpi-pnl-spark-stroke); }
+.tfv2-formula-dot--commission { background: var(--tf-formula-dot-commission); }
+.tfv2-formula-dot--adscost { background: var(--tf-formula-dot-adscost); }
+.tfv2-formula-dot--otherexp { background: var(--tf-formula-dot-otherexp); }
+.tfv2-value-accent { color: var(--tf-hero-value); }
+.tfv2-value-pos { color: var(--tf-kpi-pnl-value); }
+.tfv2-value-neg { color: var(--data-neg); }
+.tfv2-fg-muted-cell { color: var(--fg-muted); }
+.tfv2-rate-bar-fill--current { background: var(--tf-rate-bar-current); }
+.tfv2-rate-bar-fill--prev1 { background: var(--tf-rate-bar-prev1); }
+.tfv2-rate-bar-fill--prev2 { background: var(--tf-rate-bar-prev2); }
+
+/* ─── Formula strip "Cấu thành Lãi/Lỗ kỳ" — spec:178-209 ────────────────── */
+.tfv2-formula {
+  background: var(--surface-panel);
+  border: 1px solid var(--border-decorative);
+  border-radius: var(--radius-box);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-panel);
+  animation: v2fade 0.45s ease-out 0.08s backwards;
+}
+.tfv2-formula-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.tfv2-formula-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-box);
+  background: var(--tf-formula-icon-bg);
+  color: var(--tf-formula-icon-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.tfv2-formula-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.tfv2-formula-warn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tf-warn-fg);
+  background: var(--tf-warn-bg);
+  border: 1px solid var(--tf-warn-border);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+.tfv2-formula-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  flex-wrap: wrap;
+}
+.tfv2-formula-term {
+  flex: 1;
+  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 20px 4px 0;
+}
+.tfv2-formula-term-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tfv2-formula-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-selector);
+  display: inline-block;
+}
+.tfv2-formula-term-val {
+  font-size: 20px; /* G-16 R9-1: spec:187/193/199 19px snapped to nearest --type-xl (20) */
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.tfv2-formula-term-meta { font-size: 11px; color: var(--fg-muted); }
+.tfv2-formula-op {
+  align-self: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--tf-formula-op-bg);
+  color: var(--tf-formula-op-fg);
+  display: grid;
+  place-items: center;
+  font-size: 14px; /* G-16 R9-1: spec:190/196 15px snapped to nearest --type-md (14) */
+  font-weight: 600;
+  flex-shrink: 0;
+  margin-right: 20px;
+}
+.tfv2-formula-eq {
+  background: var(--tf-formula-eq-bg);
+  color: var(--tf-formula-eq-fg);
+  font-weight: 700;
+}
+.tfv2-formula-result {
+  flex: 1.2;
+  min-width: 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 16px;
+  border-radius: var(--radius-box);
+  background: var(--tf-formula-result-grad);
+  border: 1px solid var(--tf-formula-result-border);
+}
+.tfv2-formula-result-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--tf-formula-result-label);
+}
+.tfv2-formula-result-val {
+  font-size: 20px; /* G-16 R9-1: spec:128/204 21px snapped to nearest --type-xl (20) */
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--tf-formula-result-value);
+  white-space: nowrap;
+}
+.tfv2-formula-result-meta { font-size: 11px; color: var(--tf-formula-result-meta); }
+
+/* ─── Date range strip — spec:210-218 ────────────────────────────────────── */
+.tfv2-daterange-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  animation: v2fade 0.45s ease-out 0.1s backwards;
+}
+.tfv2-daterange-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-decorative);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px; /* G-16 R9-1: spec:212 12.5px snapped to nearest --type-base (13) */
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.tfv2-daterange-icon { color: var(--tf-daterange-icon); }
+.tfv2-daterange-scope { font-size: 11px; color: var(--fg-muted); }
+
+/* ─── Tier sections (Tầng 1-4) — shared shell — spec:219/320/358/419 ────── */
+.tfv2-tier {
+  background: var(--surface-panel);
+  border: 1px solid var(--border-decorative);
+  border-radius: var(--radius-box);
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+.tfv2-tier-head {
+  width: 100%;
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-sans);
+}
+.tfv2-tier-head:hover { background: var(--surface-page); }
+.tfv2-tier-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-box);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.tfv2-tier-icon--1 { background: var(--tf-tier1-icon-bg); color: var(--tf-tier1-icon-fg); }
+.tfv2-tier-icon--2 { background: var(--tf-tier2-icon-bg); color: var(--tf-tier2-icon-fg); }
+.tfv2-tier-icon--3 { background: var(--tf-tier3-icon-bg); color: var(--tf-tier3-icon-fg); }
+.tfv2-tier-icon--4 { background: var(--tf-tier4-icon-bg); color: var(--tf-tier4-icon-fg); }
+.tfv2-tier-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.tfv2-tier-meta { font-size: 11px; color: var(--fg-muted); }
+.tfv2-tier-chevron {
+  margin-left: auto;
+  color: var(--fg-muted);
+  transition: transform 0.2s;
+  display: inline-flex;
+}
+.tfv2-tier-chevron--open { transform: rotate(180deg); }
+.tfv2-tier-body { padding: 0 22px 20px; }
+
+/* ─── Tầng 1 hero + person progress — spec:227-251 ──────────────────────── */
+.tfv2-t1-grid {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.tfv2-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: var(--radius-box);
+  background: var(--tf-hero-grad);
+  border: 1px solid var(--tf-hero-border);
+}
+.tfv2-hero-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+}
+.tfv2-hero-value {
+  font-size: 20px; /* G-16 R9-1: spec:231/470 22px snapped to nearest --type-xl (20) */
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--tf-hero-value);
+  font-variant-numeric: tabular-nums;
+}
+.tfv2-hero-meta { font-size: 11px; color: var(--fg-muted); }
+.tfv2-person-list { display: flex; flex-direction: column; gap: 10px; }
+.tfv2-person-row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) 150px;
+  gap: 12px;
+  align-items: center;
+}
+.tfv2-person-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tfv2-avatar-bubble {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px; /* G-16 R9-1: spec 9px snapped to nearest --type-2xs (10) */
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.tfv2-avatar-bubble--md { width: 22px; height: 22px; font-size: 10px; }
+.tfv2-person-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--tf-kpi-bar-track);
+  overflow: hidden;
+}
+.tfv2-person-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  animation: v2grow 0.7s ease-out backwards;
+  transform-origin: 0 50%;
+}
+.tfv2-person-val {
+  font-size: 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.tfv2-person-pct { color: var(--fg-muted); font-weight: 500; }
+
+/* ─── Tầng 1/2/3/4 shared table (spec-parity look, real cột giữ nguyên) ───
+   🟥 [HARD V2] CẤM overflow-x trên wrap (kt-k4b-fund-ui.test.mjs guard (a) ·
+   "chống cuộn ngang"). table-layout:fixed + cell text-overflow ellipsis thay
+   thế — cột co lại thay vì đẩy bảng rộng hơn container (như .th-ledger-table
+   cũ đã làm). */
+.tfv2-table-wrap { min-width: 0; }
+.tfv2-table {
+  width: 100%;
+  font-size: 12px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.tfv2-table thead th {
+  text-align: left;
+  padding: 9px 12px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-decorative);
+  background: var(--tf-table-head-bg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tfv2-table th.tfv2-num, .tfv2-table td.tfv2-num { text-align: right; }
+.tfv2-table th.tfv2-hl { color: var(--tf-tab-count-contrib-fg); background: var(--tf-table-total-col-bg); }
+.tfv2-table tbody td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tfv2-table tbody tr:hover { background: var(--surface-page); }
+.tfv2-table tbody tr.tfv2-row-total { background: var(--tf-table-head-bg); }
+.tfv2-table tbody tr.tfv2-row-total td { font-weight: 650; }
+.tfv2-table td.tfv2-hl { color: var(--tf-table-period-fg); background: var(--tf-table-total-cell-bg); }
+.tfv2-fg-neg { color: var(--tf-table-withdrawn-fg); }
+.tfv2-fg-pos { color: var(--tf-table-held-fg); }
+.tfv2-fg-period { color: var(--tf-table-period-fg); }
+.tfv2-mono { font-family: var(--font-mono); }
+
+.tfv2-subblock {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--tf-profit-border);
+  border-radius: var(--radius-box);
+  background: var(--tf-profit-grad);
+}
+.tfv2-subblock-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.tfv2-subblock-title { font-size: 13px; /* G-16 R9-1: spec:307 12.5px snapped to --type-base (13) */ font-weight: 600; color: var(--tf-profit-title); }
+.tfv2-subblock-meta { font-size: 11px; color: var(--tf-profit-meta); }
+.tfv2-subblock-btn {
+  margin-left: auto;
+  height: 26px;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid var(--tf-profit-btn-border);
+  background: var(--surface-panel);
+  color: var(--tf-profit-btn-fg);
+  cursor: pointer;
+  transition: background 0.15s;
+  font-family: var(--font-sans);
+}
+.tfv2-subblock-btn:hover { background: var(--tf-profit-btn-bg-hover); }
+.tfv2-chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.tfv2-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  background: var(--surface-panel);
+  border: 1px solid var(--tf-profit-chip-border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  color: var(--text-primary);
+}
+.tfv2-chip-tag {
+  font-size: 10px;
+  border-radius: 999px;
+  padding: 0 6px;
+}
+.tfv2-chip-tag--in { background: var(--tf-profit-chip-tag-in-bg); color: var(--tf-profit-chip-tag-in-fg); }
+.tfv2-chip-tag--out { background: var(--tf-profit-chip-tag-out-bg); color: var(--tf-profit-chip-tag-out-fg); }
+
+/* ─── Tầng 2 tabs — spec:328-333 ─────────────────────────────────────────── */
+.tfv2-tabs {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  border-bottom: 1px solid var(--border-decorative);
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+.tfv2-tab {
+  padding: 0 2px 10px;
+  font-size: 13px; /* G-16 R9-1: spec:329-331 12.5px snapped to --type-base (13) */
+  background: none;
+  border: 0;
+  margin-bottom: -2px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  color: var(--tf-tab-inactive-fg);
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-sans);
+}
+.tfv2-tab.active {
+  font-weight: 650;
+  color: var(--tf-tab-active-fg);
+  border-bottom-color: var(--tf-tab-active-border);
+}
+.tfv2-tab-count {
+  font-size: 11px; /* G-16 R9-1: spec:329 10.5px snapped to --type-xs (11) */
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border-radius: 999px;
+  padding: 2px 8px;
+  line-height: 1.45;
+}
+.tfv2-tab-count--contrib { background: var(--tf-tab-count-contrib-bg); color: var(--tf-tab-count-contrib-fg); }
+.tfv2-tab-count--withdraw { background: var(--tf-tab-count-withdraw-bg); color: var(--tf-tab-count-withdraw-fg); }
+.tfv2-tab-count--expense { background: var(--tf-tab-count-expense-bg); color: var(--tf-tab-count-expense-fg); }
+.tfv2-btn-primary {
+  margin-left: auto;
+  margin-bottom: 6px;
+  height: 28px;
+  padding: 0 14px;
+  font-size: 12px; /* G-16 R9-1: spec:333 11.5px snapped to --type-sm (12) */
+  font-weight: 600;
+  border-radius: 999px;
+  border: 0;
+  background: var(--tf-btn-primary-bg);
+  color: var(--tf-btn-primary-fg);
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(76, 29, 149, 0.3);
+  transition: background 0.15s;
+  font-family: var(--font-sans);
+}
+.tfv2-btn-primary:hover { background: var(--tf-btn-primary-bg-hover); }
+.tfv2-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.tfv2-sum-line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 2px 4px;
+  font-size: 12px;
+  color: var(--fg-muted);
+  flex-wrap: wrap;
+}
+.tfv2-sum-strong { font-variant-numeric: tabular-nums; font-size: 14px; }
+.tfv2-sum-pos { color: var(--tf-table-held-fg); }
+.tfv2-sum-neg { color: var(--tf-table-withdrawn-fg); }
+.tfv2-sum-dot { color: var(--border-decorative); }
+.tfv2-amount-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+}
+.tfv2-amount-pill--pos { color: var(--tf-amount-pos-fg); background: var(--tf-amount-pos-bg); }
+.tfv2-amount-pill--neg { color: var(--tf-amount-neg-fg); background: var(--tf-amount-neg-bg); }
+.tfv2-help-box {
+  padding: 10px 12px;
+  margin-top: 10px;
+  border: 1px solid var(--tf-help-border);
+  border-radius: 8px;
+  background: var(--tf-help-bg);
+  font-size: 12px;
+  color: var(--tf-help-fg);
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.tfv2-badge-personal {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--tf-badge-personal-bg);
+  color: var(--tf-badge-personal-fg);
+  border: 1px solid var(--tf-badge-personal-border);
+}
+
+/* ─── Tầng 3 Nạp Ngân Sách — chips + status pills — spec:382-414 ────────── */
+.tfv2-chip-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+.tfv2-chip-kind--agency { background: var(--tf-chip-agency-bg); color: var(--tf-chip-agency-fg); }
+.tfv2-chip-kind--invoice { background: var(--tf-chip-invoice-bg); color: var(--tf-chip-invoice-fg); }
+.tfv2-chip-kind--generic { background: var(--tf-category-tools-bg); color: var(--tf-category-tools-fg); }
+.tfv2-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+.tfv2-status-pill--matched { background: var(--tf-status-matched-bg); color: var(--tf-status-matched-fg); border-color: var(--tf-status-matched-border); }
+.tfv2-status-pill--pending { background: var(--tf-status-pending-bg); color: var(--tf-status-pending-fg); border-color: var(--tf-status-pending-border); }
+.tfv2-status-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.tfv2-status-dot--matched { background: var(--tf-status-matched-dot); }
+.tfv2-status-dot--pending { background: var(--tf-status-pending-dot); }
+.tfv2-t3-summary-line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 2px 10px;
+  font-size: 12px;
+  color: var(--fg-muted);
+  flex-wrap: wrap;
+}
+.tfv2-t3-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.tfv2-link-pill {
+  margin-left: auto;
+  height: 30px;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid var(--border-decorative);
+  background: var(--surface-panel);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: border-color 0.15s, color 0.15s;
+}
+.tfv2-link-pill:hover { border-color: var(--tf-link-border-hover); color: var(--tf-link-fg-hover); text-decoration: none; }
+
+/* ─── Tầng 4 Rate/Tháng hero + progress cells — spec:466-505 ────────────── */
+.tfv2-t4-grid {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.tfv2-rate-hero-value {
+  font-size: 20px; /* G-16 R9-1: spec:231/470 22px snapped to nearest --type-xl (20) */
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--tf-rate-hero-value);
+  font-variant-numeric: tabular-nums;
+}
+.tfv2-rate-hero-unit { font-size: 12px; font-weight: 500; color: var(--tf-profit-meta); }
+.tfv2-rate-hero-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tf-rate-hero-delta-fg);
+}
+.tfv2-rate-bar-cell { padding: 10px 12px 10px 20px; }
+.tfv2-rate-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--tf-kpi-bar-track);
+  overflow: hidden;
+  min-width: 120px;
+}
+.tfv2-rate-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  animation: v2grow 0.7s ease-out backwards;
+  transform-origin: 0 50%;
+}
+.tfv2-delta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 11px;
+}
+.tfv2-delta-pill--up { color: var(--tf-rate-delta-up-fg); background: var(--tf-rate-delta-up-bg); }
+.tfv2-delta-pill--down { color: var(--tf-rate-delta-down-fg); background: var(--tf-rate-delta-down-bg); }
+.tfv2-delta-pill--neutral { color: var(--fg-muted); background: var(--tf-kpi-bar-track); }
+.tfv2-current-tag {
+  font-size: 10px; /* G-16 R9-1: spec 9px snapped to nearest --type-2xs (10) */
+  font-weight: 600;
+  color: var(--tf-rate-current-tag-fg);
+  background: var(--tf-rate-current-tag-bg);
+  border-radius: 999px;
+  padding: 2px 6px;
+  font-family: var(--font-sans);
+}
+
+/* ─── Route footer — spec:428-445 (mirrors K-AFFOFF-V2-δ PageFooter) ────── */
+.tfv2-footer {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--dv2-border, var(--border-decorative));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* K-TREASURY-FUND-V2-α (D383): breakpoint @media MOVED to
+   src/styles/ds-layers.css L4-SPEC block (G-19c BD-12 — component/L3 CẤM
+   declare raw breakpoint @media; L4-SPEC is the sole sanctioned home). See
+   `.tfv2-kpi-row`/`.tfv2-t1-grid`/`.tfv2-t4-grid` responsive rules there. */
+
+@media (prefers-reduced-motion: reduce) {
+  .tfv2-header, .tfv2-kpi-row, .tfv2-formula, .tfv2-daterange-strip,
+  .tfv2-kpi-bar-fill, .tfv2-person-bar-fill, .tfv2-rate-bar-fill {
+    animation: none;
+  }
+  .tfv2-kpi-card:hover { transform: none; }
+}

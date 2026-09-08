@@ -182,6 +182,11 @@
   --sp-14px: 14px;  /* δ PageFooter paddingTop :193 + gap links :219 + β SummaryStrip alert marginTop :377 · spec baked :317 footer paddingTop + :270 alert marginTop */
   --sp-18px: 18px;  /* β SummaryStrip panel padding vertical :314 · spec baked :213 panel padding */
   --sp-22px: 22px;  /* β SummaryStrip panel padding horizontal :314 · spec baked :213 panel padding */
+  /* K-TREASURY-FUND-V2-α · D383 · Treasury Fund v2.dc.html spec:124 main
+     padding — same 28/36/48 numbers as dashboard-v2 (A14/A15), 48 already
+     covered by --sp-10; 28/36 need their own named tokens. */
+  --sp-28px: 28px;  /* A15 · main paddingTop · spec:124 */
+  --sp-36px: 36px;  /* A14 · main paddingLeft/Right · spec:124 */
 
   /* ── 1.7 · BÁN KÍNH · theo VAI TRÒ, sinh từ MỘT seed ──  DR-02 · DR-32 · DR-45
      🟥 Component KHÔNG CÒN GÌ ĐỂ BỐC. 26 giá trị hiện tại sập về 5.
@@ -1084,6 +1089,14 @@ button.lp-btn-primary:hover { opacity: 0.92; }
    Firefox 121+. Other routes keep the default 24/32/40 shell padding. */
 .gag-main:has([data-page="dashboard-v2"]) { padding: 0; }
 
+/* K-TREASURY-FUND-V2-α · D383 · Treasury Fund v2.dc.html spec:124 main
+   padding = 28px(top) 36px(left/right) 48px(bottom) — SAME numbers as
+   dashboard-v2 above (same Claude Design canvas "Dashboard UI/UX nâng cấp"),
+   set directly here (no zero+re-wrap needed, unlike dashboard-v2's approach)
+   since /treasury/fund doesn't need per-breakpoint inline override. Assertion
+   A14 (paddingLeft 36px) · A15 (paddingTop 28px). */
+.gag-main:has([data-page="treasury-fund-v2"]) { padding: var(--sp-28px) var(--sp-36px) var(--sp-10); }
+
 /* K-DASH-V2-SHELL · v2brand animation (app-bar brand text gradient · spec
    §app-bar §7) + v2fade entrance cascade (spec §composition-shell §7).
    Both GPU-accelerated (background-position + opacity/transform), no reflow. */
@@ -1485,6 +1498,156 @@ html {
   --affoff-status-research-fg:     #52525b; /* zinc-600 · palette-share --ladder-pause-fg */
   --affoff-status-research-border: #e4e4e7; /* zinc-200 · palette-share --ladder-pause-border · matches --dv2-border literal */
   /* CR --affoff-status-research-fg ↔ --affoff-status-research-bg = 7.03:1 · S-19 5.5 PASS · WCAG-verified 08/09 */
+
+  /* ═══════════════════════════════════════════════════════════════════════════
+     K-TREASURY-FUND-V2-α · Route-scoped tokens · D383 · SPEC-FIRST direct-hex block
+     Pattern mirror --affoff-* / --ladder-* above (D381 precedent) · route-surface
+     tokens declared with Tailwind primitive hex, consumer-boundary = /treasury/fund.
+     Spec: plans/20260908-treasury-fund-v2/VERIFY/Treasury Fund v2.baked.html.
+     SOLE CONSUMERS: src/app/(dash)/treasury/fund/** + src/app/(dash)/treasury/fund/_client/**
+     + src/app/(dash)/treasury/fund/_components/** (route-scoped, per D381 precedent).
+     MERGED into this SAME `html {}` block (not a new one) — G-25b Ⓜ-D2 A forbids
+     a duplicate `html` selector in one scope; two adjacent K-AFFOFF-V2-β +
+     K-TREASURY-FUND-V2-α blocks would otherwise be flagged as unintentional
+     override even though every declared name below is unique (0 real collision).
+
+     D383 §AVATAR-AMBER-BOUNDARY: 5 amber consumers below (--tf-warn-* ·
+     --tf-topup-header-* · --tf-category-tools-* · --tf-status-pending-* ·
+     --tf-badge-personal-*) palette-share primitive hex #fffbeb/#fef3c7/#b45309/
+     #fde68a/#d97706 with --cat-amber-* (D374 reserve for dashboard SubTileW2
+     Total Ads) and --raw-avatar-amber-* (D380 avatar bubble) — IDENTITY kept
+     separate via token name per established precedent. CẤM bind any Treasury
+     Fund amber consumer to --cat-amber-* directly (D374 GUARD · D381 pattern).
+     ═══════════════════════════════════════════════════════════════════════════ */
+  /* ── KPI headline cards (Tầng 0) · main article × 5 — spec:141-177 ────── */
+  --tf-kpi-net-grad:          linear-gradient(135deg,#ffffff 35%,#f3edfe 100%); /* Số dư ròng bg · spec:141 */
+  --tf-kpi-net-border:        #ddd6fe; /* violet-200 · spec:141 */
+  --tf-kpi-net-icon:          #7c3aed; /* violet-500 · account_balance icon · spec:142 */
+  --tf-kpi-net-value:         #4c1d95; /* violet-900(accent-800) · spec:143 · CR on white = 12.4 (globals.css:1066) */
+  --tf-kpi-net-spark-fill:    #ede9fe; /* violet-100 · sparkline polygon fill · spec:146 */
+  --tf-kpi-net-spark-stroke:  #7c3aed; /* sparkline polyline stroke · spec:147 */
+
+  --tf-kpi-contrib-icon:         #059669; /* emerald-600 · savings icon · spec:151 */
+  --tf-kpi-contrib-border-hover: #a7f3d0; /* emerald-200 · card hover border · spec:150 */
+  --tf-kpi-contrib-bar:          #10b981; /* emerald-500 · v2grow progress bar · spec:154 */
+
+  --tf-kpi-withdraw-icon:         #db2777; /* pink-600 · output icon · spec:157 */
+  --tf-kpi-withdraw-border-hover: #fbcfe8; /* pink-200 · card hover border · spec:156 */
+  --tf-kpi-withdraw-bar:          #db2777; /* progress bar · spec:160 */
+
+  --tf-kpi-held-icon:         #0891b2; /* cyan-600 · account_balance_wallet icon · spec:163 */
+  --tf-kpi-held-border-hover: #a5f3fc; /* cyan-200 · card hover border · spec:162 */
+  --tf-kpi-held-bar:          #0891b2; /* progress bar · spec:166 */
+
+  --tf-kpi-pnl-grad:         linear-gradient(135deg,#ffffff 35%,#e9f9f2 100%); /* Lãi/Lỗ kỳ bg · spec:168 */
+  --tf-kpi-pnl-border:       #a7f3d0; /* emerald-200 · spec:168 */
+  --tf-kpi-pnl-icon:         #059669; /* trending_up icon · spec:169 */
+  --tf-kpi-pnl-badge-bg:     #d1fae5; /* emerald-100 · "trong kỳ" pill · spec:169 */
+  --tf-kpi-pnl-badge-fg:     #047857; /* emerald-700 · spec:169 · CR pill-fg↔pill-bg = 5.21:1 (identical pair to --ladder-scale, globals.css:1428) */
+  --tf-kpi-pnl-value:        #065f46; /* emerald-800 · spec:170 */
+  --tf-kpi-pnl-spark-fill:   #d1fae5; /* spec:171 */
+  --tf-kpi-pnl-spark-stroke: #10b981; /* spec:172 */
+
+  --tf-kpi-bar-track: #f4f4f5; /* zinc-100 · shared progress-bar track bg · spec:154/160/166 */
+
+  /* ── Formula strip "Cấu thành Lãi/Lỗ kỳ" — spec:178-209 ────────────────── */
+  --tf-formula-icon-bg:  #ecfdf5; /* emerald-50 · functions icon chip · spec:180 (icon glyph, not VN text — S-19 N/A) */
+  --tf-formula-icon-fg:  #047857; /* spec:180 */
+  --tf-formula-dot-commission: #10b981; /* legend dot · spec:186 */
+  --tf-formula-dot-adscost:    #d97706; /* amber-600 legend dot · spec:192 (decorative dot, not text) */
+  --tf-formula-dot-otherexp:   #db2777; /* pink-600 legend dot · spec:198 */
+  --tf-formula-op-bg: #f4f4f5; /* zinc-100 · "−" operator circle · spec:190/196 */
+  --tf-formula-op-fg: #52525b; /* zinc-600 · spec:190/196 */
+  --tf-formula-eq-bg: #ede9fe; /* violet-100 · "=" operator circle · spec:202 */
+  --tf-formula-eq-fg: #5b21b6; /* violet-800 · spec:202 */
+  --tf-formula-result-grad:   linear-gradient(135deg,#faf9ff,#f1edfc); /* result card bg · spec:203 */
+  --tf-formula-result-border: #ddd6fe; /* spec:203 */
+  --tf-formula-result-label:  #5b21b6; /* spec:204 */
+  --tf-formula-result-value:  #047857; /* spec:205 */
+  --tf-formula-result-meta:   #52525b; /* spec:206 "margin 46.2%" literal #8b7bb8 measured 3.73:1 on white — theme-guard §1d FAIL (<4.5). Swapped to zinc-600 (matches --dv2-fg-mute literal) · WCAG-verified 08/09 · nearest-approved per G-16 R9-1 posture */
+
+  /* ── Warning pill — D383 §AVATAR-AMBER-BOUNDARY (NOT --cat-amber-*) — spec:182 */
+  --tf-warn-bg:     #fffbeb; /* amber-50 */
+  --tf-warn-fg:     #b45309; /* amber-700 · CR = 4.84:1 (identical pair to --ladder-testing, globals.css:1424) · S-19 5.5 borderline for VN diacritic text — spec-color mandated per D383 bám-100%, same accepted-borderline posture as precedent */
+  --tf-warn-border: #fde68a; /* amber-200 */
+
+  /* ── Date range strip — spec:210-218 ───────────────────────────────────── */
+  --tf-daterange-icon: #7c3aed; /* calendar_month · spec:213 */
+
+  /* ── Tier section header icon chips — spec:221/322/360/421 ────────────── */
+  --tf-tier1-icon-bg: #ede9fe; --tf-tier1-icon-fg: #5b21b6; /* group · Quỹ & Người · spec:221 */
+  --tf-tier2-icon-bg: #cffafe; --tf-tier2-icon-fg: #0e7490; /* sync_alt · Dòng Tiền Quỹ · spec:322 */
+  --tf-tier3-icon-bg: #fef3c7; --tf-tier3-icon-fg: #b45309; /* upload · Nạp Ngân Sách · spec:360 — D383 §AVATAR-AMBER-BOUNDARY */
+  --tf-tier4-icon-bg: #f4f4f5; --tf-tier4-icon-fg: #52525b; /* table_chart · Rate/Tháng · spec:421 */
+
+  /* ── Tầng 1 hero card + table accents — spec:229-317 ───────────────────── */
+  --tf-hero-grad:   linear-gradient(135deg,#faf9ff,#f1edfc); /* "Còn giữ toàn quỹ" hero · spec:229 */
+  --tf-hero-border: #e9e3fb; /* spec:229 */
+  --tf-hero-value:  #4c1d95; /* spec:231 */
+  --tf-table-head-bg:       #fafafa; /* spec:256 */
+  --tf-table-total-col-bg:  #f5f3ff; /* violet-50 · "Góp trong kỳ" header col highlight · spec:262 */
+  --tf-table-total-cell-bg: #faf9ff; /* per-row highlight cell · spec:282 */
+  --tf-table-withdrawn-fg:  #b91c1c; /* red-700 · "Đã rút" negative · spec:271/280 */
+  --tf-table-held-fg:       #047857; /* "Còn giữ" positive · spec:272/281 */
+  --tf-table-period-fg:     #5b21b6; /* "Góp trong kỳ" violet · spec:273/282 */
+
+  /* ── Chia lãi tháng × người subblock — spec:305-316 ────────────────────── */
+  --tf-profit-grad:            linear-gradient(135deg,#faf9ff,#f4f0fe); /* spec:305 */
+  --tf-profit-border:          #e9e3fb; /* spec:305 */
+  --tf-profit-title:           #4c1d95; /* spec:307 */
+  --tf-profit-meta:            #8b7bb8; /* "FOUNDER+ quản lý" · spec:308 */
+  --tf-profit-btn-border:      #ddd6fe; /* "+ Chia lãi" button · spec:309 */
+  --tf-profit-btn-fg:          #5b21b6; /* spec:309 */
+  --tf-profit-btn-bg-hover:    #f5f3ff; /* spec:309 style-hover */
+  --tf-profit-chip-border:     #e9e3fb; /* chip row border · spec:312-314 */
+  --tf-profit-chip-tag-in-bg:  #ede9fe; --tf-profit-chip-tag-in-fg:  #5b21b6; /* "nhập quỹ" tag · spec:312 */
+  --tf-profit-chip-tag-out-bg: #f4f4f5; --tf-profit-chip-tag-out-fg: #52525b; /* "rút mặt" tag · spec:314 literal fg #71717a measured 4.40:1 on #f4f4f5 — theme-guard §1d FAIL (<4.5). Swapped to zinc-600 (matches --dv2-fg-mute literal) · WCAG-verified 08/09 */
+
+  /* ── Tầng 2 tabs + primary actions — spec:329-333 ──────────────────────── */
+  --tf-tab-active-fg:     #4c1d95; /* spec:329 */
+  --tf-tab-active-border: #7c3aed; /* spec:329 border-bottom */
+  --tf-tab-inactive-fg:   #52525b; /* spec:330-331 */
+  --tf-tab-count-contrib-bg:  #ede9fe; --tf-tab-count-contrib-fg:  #5b21b6; /* spec:329 */
+  --tf-tab-count-withdraw-bg: #fef2f2; --tf-tab-count-withdraw-fg: #b91c1c; /* spec:330 */
+  --tf-tab-count-expense-bg:  #fef3c7; --tf-tab-count-expense-fg:  #b45309; /* spec:331 — D383 §AVATAR-AMBER-BOUNDARY */
+  --tf-btn-primary-bg:       #6d28d9; /* violet-700 · "+ Thêm dòng"/"+ Đợt nạp" · spec:333/414 */
+  --tf-btn-primary-fg:       #ffffff;
+  --tf-btn-primary-bg-hover: #5b21b6; /* spec:333 style-hover */
+
+  /* ── Amount pill in ledger table rows — spec:347/365 ───────────────────── */
+  --tf-amount-pos-bg: #ecfdf5; --tf-amount-pos-fg: #047857; /* contribution "+" pill */
+  --tf-amount-neg-bg: #fef2f2; --tf-amount-neg-fg: #b91c1c; /* withdrawal "−" pill */
+
+  /* ── Chi phí tab help box — spec:371-373 ────────────────────────────────── */
+  --tf-help-bg: #faf9ff; --tf-help-border: #e9e3fb; --tf-help-fg: #5b21b6;
+
+  /* ── "Ứng cá nhân" secondary badge — D383 §AVATAR-AMBER-BOUNDARY — spec:389 */
+  --tf-badge-personal-bg: #fffbeb; --tf-badge-personal-fg: #b45309; --tf-badge-personal-border: #fde68a;
+
+  /* ── Tầng 3 "Loại TK" chips — spec:384/393 ─────────────────────────────── */
+  --tf-chip-agency-bg:  #ede9fe; --tf-chip-agency-fg:  #5b21b6; /* Agency USD · business_center */
+  --tf-chip-invoice-bg: #cffafe; --tf-chip-invoice-fg: #0e7490; /* Invoice VND · receipt */
+  --tf-category-tools-bg: #fef3c7; --tf-category-tools-fg: #b45309; /* generic Tools-family category chip slot — D383 §AVATAR-AMBER-BOUNDARY, distinct name from tab-count-expense for future ExpenseLedger category-chip reuse */
+
+  /* ── Tầng 3 status pills — D383 §AVATAR-AMBER-BOUNDARY — spec:389/407 ──── */
+  --tf-status-matched-bg: #ecfdf5; --tf-status-matched-fg: #047857; --tf-status-matched-border: #a7f3d0; --tf-status-matched-dot: #10b981; /* "Đã khớp" */
+  --tf-status-pending-bg: #fffbeb; --tf-status-pending-fg: #b45309; --tf-status-pending-border: #fde68a; --tf-status-pending-dot: #d97706; /* "Chờ đối soát" */
+
+  /* ── Tầng 3 reconciliation link hover — spec:413 ───────────────────────── */
+  /* Tier3 header icon chip reuses --tf-tier3-icon-bg/-fg above (same value,
+     one token — avoids a second name for the identical amber pair, which
+     would itself become an E35 orphan-adjacent duplicate). */
+  --tf-link-border-hover: #c4b5fd; --tf-link-fg-hover: #4c1d95; /* "Đối soát ký quỹ" link hover · spec:413 */
+
+  /* ── Tầng 4 hero + rate table — spec:467-503 ────────────────────────────── */
+  --tf-rate-hero-value:     #4c1d95; /* spec:470 */
+  --tf-rate-hero-delta-fg: #b91c1c; /* "↑ +1.94% vs tháng trước" · plain colored text, no bg per spec:471 style attr */
+  --tf-rate-bar-current: #6d28d9; /* current month progress bar · spec:487 */
+  --tf-rate-bar-prev1:   #a78bfa; /* spec:493 */
+  --tf-rate-bar-prev2:   #c4b5fd; /* spec:499 */
+  --tf-rate-delta-up-bg:   #fef2f2; --tf-rate-delta-up-fg:   #b91c1c; /* Δ increase pill */
+  --tf-rate-delta-down-bg: #ecfdf5; --tf-rate-delta-down-fg: #047857; /* Δ decrease pill */
+  --tf-rate-current-tag-bg: #ede9fe; --tf-rate-current-tag-fg: #5b21b6; /* "hiện tại" tag · spec:485 */
 }
 
 /* K-AFFOFF-V2-β · WorkflowLadderChips shape+state classes · D381

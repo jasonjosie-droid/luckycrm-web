@@ -17,6 +17,15 @@
 // D116c: gọi `rateOfMonth(...)` đủ 4 chiều (THÁNG × LOẠI TK × ĐƠN VỊ × WORKSPACE) —
 // server-side đã làm rồi trong `computeRateMatrix`. Client chỉ đọc kết quả,
 // CẤM tự cộng lại (RULE-3). CẤM Wise-frozen (§3.1) — server không trả field đó.
+//
+// K-TREASURY-FUND-V2-α (D383): spec-parity restyle — hero "Rate tháng này" +
+// progress-bar cells + delta pill (spec:466-503). GIỮ NGUYÊN cấu trúc dữ liệu
+// đa chiều (accountType × currency) — spec mockup chỉ có 1 currency, KHÔNG
+// dùng để rút gọn cột thật (L-01 cấm đổi hình dạng dữ liệu/cột bảng). Hero
+// value = tháng mới nhất của TỔ HỢP (accountType, currency) đầu tiên tìm
+// thấy — dẫn xuất từ dữ liệu ĐÃ CÓ, 0 query mới (vế⑥).
+
+import { MSIcon } from '@/components/shell/icons';
 
 type RateMatrixRow = {
   monthKey: string;
@@ -42,50 +51,77 @@ function RateMatrixByAccountType({ accountType, rows }: { accountType: string; r
   const byKey = new Map<string, RateMatrixRow>();
   for (const r of rows) byKey.set(`${r.monthKey}||${r.currencyCode}`, r);
 
+  // Max rate per currency-column — bar width baseline (per-column, không
+  // trộn đơn vị khác nhau · trình bày thuần, không phải công thức mới).
+  const maxByCurrency = new Map<string, number>();
+  for (const cur of activeCurrencies) {
+    let max = 0;
+    for (const m of months) {
+      const cell = byKey.get(`${m}||${cur}`);
+      if (cell?.rate != null && cell.rate > max) max = cell.rate;
+    }
+    maxByCurrency.set(cur, max);
+  }
+
   return (
     <div className="th-rate-block">
       <div className="th-rate-block-title">
         Loại TK: <span className="th-rate-block-badge">{accountType}</span>
       </div>
-      <div className="th-ledger-table-wrap">
-        <table className="th-ledger-table">
+      <div className="tfv2-table-wrap">
+        <table className="tfv2-table">
           <thead>
             <tr>
               <th style={{ minWidth: 90 }}>Tháng</th>
               {activeCurrencies.map((cur) => (
-                <th key={cur} style={{ textAlign: 'right', minWidth: 130 }}>
+                <th key={cur} className="tfv2-num" style={{ minWidth: 130 }}>
                   Rate ₫/{cur}
                 </th>
               ))}
               {activeCurrencies.map((cur) => (
-                <th key={`chenh-${cur}`} style={{ textAlign: 'right', minWidth: 140 }} title="Chênh lệch rút gọn: rate của chính tháng vs rate suy ra.">
+                <th key={`chenh-${cur}`} className="tfv2-num" style={{ minWidth: 140 }} title="Chênh lệch rút gọn: rate của chính tháng vs rate suy ra.">
                   Δ ₫/{cur}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {months.map((m) => (
+            {months.map((m, idx) => (
               <tr key={m}>
-                <td>{m}</td>
+                <td className="tfv2-mono">
+                  {m}
+                  {idx === 0 && <span className="tfv2-current-tag" style={{ marginLeft: 6 }}>hiện tại</span>}
+                </td>
                 {activeCurrencies.map((cur) => {
                   const cell = byKey.get(`${m}||${cur}`);
                   if (!cell || cell.rate == null) {
-                    return <td key={cur} style={{ textAlign: 'right' }}><span className="muted">—</span></td>;
+                    return <td key={cur} className="tfv2-num"><span className="muted">—</span></td>;
                   }
                   const isFallback = cell.sourceMonth != null && cell.sourceMonth !== m;
+                  const max = maxByCurrency.get(cur) || 0;
+                  const barPct = max > 0 ? Math.max(0, Math.min(100, (cell.rate / max) * 100)) : 0;
                   return (
-                    <td
-                      key={cur}
-                      style={{
-                        textAlign: 'right',
-                        fontStyle: isFallback ? 'italic' : 'normal',
-                        color: isFallback ? 'var(--text-secondary)' : 'inherit',
-                      }}
-                      title={isFallback ? `Kế thừa từ tháng ${cell.sourceMonth} (fallback · V3)` : `Rate của chính tháng ${m}`}
-                    >
-                      {fmtRate(cell.rate)}
-                      {isFallback && <span className="text-xs ml-1 muted" style={{ fontStyle: 'normal' }}>↩</span>}
+                    <td key={cur} className="tfv2-rate-bar-cell">
+                      <div className="tfv2-rate-bar-track">
+                        <div
+                          className={'tfv2-rate-bar-fill ' + (idx === 0 ? 'tfv2-rate-bar-fill--current' : (idx === 1 ? 'tfv2-rate-bar-fill--prev1' : 'tfv2-rate-bar-fill--prev2'))}
+                          style={{ width: `${barPct}%` }}
+                        />
+                      </div>
+                      <div
+                        className={isFallback ? 'muted' : undefined}
+                        style={{
+                          textAlign: 'right',
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: 12, /* G-16 R9-1: spec 11.5px snapped to --type-sm (12) */
+                          marginTop: 2,
+                          fontStyle: isFallback ? 'italic' : 'normal',
+                        }}
+                        title={isFallback ? `Kế thừa từ tháng ${cell.sourceMonth} (fallback · V3)` : `Rate của chính tháng ${m}`}
+                      >
+                        {fmtRate(cell.rate)}
+                        {isFallback && <span className="text-xs ml-1 muted" style={{ fontStyle: 'normal' }}>↩</span>}
+                      </div>
                     </td>
                   );
                 })}
@@ -93,15 +129,19 @@ function RateMatrixByAccountType({ accountType, rows }: { accountType: string; r
                 {activeCurrencies.map((cur) => {
                   const cell = byKey.get(`${m}||${cur}`);
                   if (!cell || cell.rate == null) {
-                    return <td key={`chenh-${cur}`} style={{ textAlign: 'right' }}><span className="muted">—</span></td>;
+                    return <td key={`chenh-${cur}`} className="tfv2-num"><span className="muted">—</span></td>;
                   }
                   const isFallback = cell.sourceMonth != null && cell.sourceMonth !== m;
                   if (isFallback) {
-                    return <td key={`chenh-${cur}`} style={{ textAlign: 'right' }}><span className="muted" title="Rate của chính tháng chưa có dữ liệu — không tính chênh">·</span></td>;
+                    return <td key={`chenh-${cur}`} className="tfv2-num"><span className="muted" title="Rate của chính tháng chưa có dữ liệu — không tính chênh">·</span></td>;
                   }
                   // Rút gọn: rate của chính tháng đã bằng rate hiện dùng ⇒ chênh = 0.
                   // K9a sẽ so với rate ĐỢT nạp thực để ra chênh có ý nghĩa.
-                  return <td key={`chenh-${cur}`} style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>0</td>;
+                  return (
+                    <td key={`chenh-${cur}`} className="tfv2-num">
+                      <span className="tfv2-delta-pill tfv2-delta-pill--neutral">0</span>
+                    </td>
+                  );
                 })}
               </tr>
             ))}
@@ -136,15 +176,54 @@ export default function RateMatrixZone({ rateMatrix }: Props) {
     }
   }
 
+  // Hero "Rate tháng này" — tổ hợp (accountType, currency) ĐẦU TIÊN có dữ
+  // liệu tháng mới nhất, cộng % chênh vs tháng liền trước (spec:467-471).
+  // Thuần dẫn xuất từ rateMatrix đã tải sẵn — 0 query mới.
+  let heroValue: number | null = null;
+  let heroCurrency = '';
+  let heroDeltaPct: number | null = null;
+  for (const [, rows] of byAccountType) {
+    const months = [...new Set(rows.map((r) => r.monthKey))].sort().reverse();
+    if (months.length === 0) continue;
+    const currencies = [...new Set(rows.map((r) => r.currencyCode))].sort();
+    const cur = currencies.find((c) => rows.some((r) => r.monthKey === months[0] && r.currencyCode === c && r.rate != null));
+    if (!cur) continue;
+    const current = rows.find((r) => r.monthKey === months[0] && r.currencyCode === cur)?.rate ?? null;
+    if (current == null) continue;
+    heroValue = current;
+    heroCurrency = cur;
+    if (months.length > 1) {
+      const prev = rows.find((r) => r.monthKey === months[1] && r.currencyCode === cur)?.rate ?? null;
+      if (prev != null && prev > 0) heroDeltaPct = ((current - prev) / prev) * 100;
+    }
+    break;
+  }
+
   return (
     <div className="th-rate-zone">
-      <div className="th-rate-help">
-        <b>Rate GIÁ MUA</b> — Σ TT VNĐ ÷ Σ Quỹ Ads, per tháng × loại TK × đơn vị × workspace ·
-        fallback tháng liền trước (D30a · M2 · KHÁC Wise-frozen).
-        <br />
-        <b>Δ (rút gọn)</b> — chênh lệch chỉ báo: rate chính tháng vs rate hiện dùng · phương trình
-        đối soát đầy đủ 8 số hạng là <b>K9a</b>, đừng làm sớm ở K4b.
-      </div>
+      {heroValue != null && (
+        <div className="tfv2-t4-grid" style={{ marginBottom: 8 }}>
+          <div className="tfv2-hero">
+            <span className="tfv2-hero-label">Rate tháng này</span>
+            <span className="tfv2-rate-hero-value">
+              {fmtRate(heroValue)} <span className="tfv2-rate-hero-unit">₫/{heroCurrency}</span>
+            </span>
+            {heroDeltaPct != null && (
+              <span className="tfv2-rate-hero-delta">
+                <MSIcon name={heroDeltaPct >= 0 ? 'trending_up' : 'trending_down'} size={13} />
+                {heroDeltaPct >= 0 ? '↑ +' : '↓ '}{heroDeltaPct.toFixed(2)}% vs tháng trước
+              </span>
+            )}
+          </div>
+          <div className="th-rate-help" style={{ margin: 0 }}>
+            <b>Rate GIÁ MUA</b> — Σ TT VNĐ ÷ Σ Quỹ Ads, per tháng × loại TK × đơn vị × workspace ·
+            fallback tháng liền trước (D30a · M2 · KHÁC Wise-frozen).
+            <br />
+            <b>Δ (rút gọn)</b> — chênh lệch chỉ báo: rate chính tháng vs rate hiện dùng · phương trình
+            đối soát đầy đủ 8 số hạng là <b>K9a</b>, đừng làm sớm ở K4b.
+          </div>
+        </div>
+      )}
       {[...byAccountType.entries()].map(([at, rows]) => (
         <RateMatrixByAccountType key={at} accountType={at} rows={rows} />
       ))}

@@ -88,6 +88,14 @@ export const GRADIENT_ALLOWLIST_SELECTORS = [
   '--dv2-chart-bar-pos',      // K-DASH-V2-CHART · bar gradient token (emerald)
   '--dv2-chart-bar-neg',      // K-DASH-V2-CHART · bar gradient token (red)
   '--dv2-chart-legend-pos-grad', // K-DASH-V2-CHART · legend swatch mirror
+  // K-TREASURY-FUND-V2-α (2026-09-08 · D383 spec parity) — 5 route-scoped
+  // gradient tokens, all bám 100% Treasury Fund v2.dc.html headline card /
+  // hero / formula-result / profit-subblock backgrounds (spec:141/168/229/
+  // 203/305). Same "decorative surface accent" class as the K-DASH-V2-SHELL
+  // exceptions above — not a content-block gradient, a spec-mandated card
+  // surface treatment for the /treasury/fund route only.
+  '--tf-kpi-net-grad', '--tf-kpi-pnl-grad', '--tf-hero-grad',
+  '--tf-formula-result-grad', '--tf-profit-grad',
 ];
 
 // ─── G-10 checkbox allowlist (STOP-3 β · DataTable is deferred to a merge block) ─

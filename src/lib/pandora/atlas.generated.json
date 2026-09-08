@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-08T10:25:41+07:00",
-  "gitSha": "47e39d9",
+  "generatedAt": "2026-09-08T11:32:36+07:00",
+  "gitSha": "8a3c38e",
   "counts": {
     "pages": 69,
     "apiRoutes": 212,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 286,
-    "edges": 1336,
+    "edges": 1338,
     "gates": 287,
     "unmappedSources": 0,
-    "duplicateSymbols": 117,
-    "duplicateBlocks": 63,
+    "duplicateSymbols": 118,
+    "duplicateBlocks": 68,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3500,
+    "totalLoadEdge": 3506,
     "totalLoadGate": 354,
-    "totalLoadTotal": 3854,
+    "totalLoadTotal": 3860,
     "playbookBasenameConflict": 0,
-    "found": 596,
-    "scanned": 596,
+    "found": 597,
+    "scanned": 597,
     "unreadable": 0
   },
   "pages": [
@@ -348,7 +348,7 @@
     {
       "href": "/treasury/fund",
       "file": "src/app/(dash)/treasury/fund/page.tsx",
-      "hash": "2815de54"
+      "hash": "f53d3a2e"
     },
     {
       "href": "/treasury/reconciliation",
@@ -12595,6 +12595,13 @@
     {
       "from": "/treasury/fund",
       "fromType": "page",
+      "to": "src/components/shell/PageFooter.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/treasury/fund",
+      "fromType": "page",
       "to": "src/components/timeframe/DateRangePicker.tsx",
       "toType": "component",
       "kind": "import"
@@ -12624,6 +12631,13 @@
       "from": "/treasury/fund",
       "fromType": "page",
       "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/treasury/fund",
+      "fromType": "page",
+      "to": "src/lib/color-hash.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -22602,6 +22616,12 @@
       "nodeType": "component"
     },
     {
+      "file": "src/components/shell/PageFooter.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/shell/PageFooter.tsx",
+      "nodeType": "component"
+    },
+    {
       "file": "src/components/shell/RailNav.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/shell/RailNav.tsx",
@@ -25409,7 +25429,7 @@
           },
           {
             "file": "src/app/(dash)/treasury/fund/_components/HoldingsPanel.tsx",
-            "line": 43
+            "line": 46
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25472,15 +25492,15 @@
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "line": 46
+            "line": 53
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "line": 47
+            "line": 53
           },
           {
             "file": "src/app/(dash)/treasury/fund/_components/HoldingsPanel.tsx",
-            "line": 40
+            "line": 43
           },
           {
             "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
@@ -25488,7 +25508,7 @@
           },
           {
             "file": "src/app/(dash)/treasury/fund/FundWorkspace.tsx",
-            "line": 153
+            "line": 163
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -26130,6 +26150,23 @@
           {
             "file": "src/app/(dash)/traffic-analysis/TrafficAnalysisClient.tsx",
             "line": 34
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
+        "dedupeId": "symbol:PageFooter",
+        "name": "PageFooter",
+        "count": 2,
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-offers/page.tsx",
+            "line": 188
+          },
+          {
+            "file": "src/components/shell/PageFooter.tsx",
+            "line": 23
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -26779,11 +26816,11 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "line": 41
+            "line": 48
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "line": 42
+            "line": 48
           },
           {
             "file": "src/app/(dash)/treasury/fund/_components/TopupFormModal.tsx",
@@ -26989,13 +27026,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 171,
-            "endLine": 190
+            "startLine": 178,
+            "endLine": 197
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 174,
-            "endLine": 193
+            "startLine": 180,
+            "endLine": 199
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27010,13 +27047,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 225,
-            "endLine": 244
+            "startLine": 232,
+            "endLine": 251
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 228,
-            "endLine": 247
+            "startLine": 234,
+            "endLine": 253
           },
           {
             "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
@@ -27054,6 +27091,69 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:104760cdfa5feb3f",
+        "hash": "104760cdfa5feb3f",
+        "size": 20,
+        "count": 2,
+        "preview": "fontSize: 11,",
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-offers/page.tsx",
+            "startLine": 230,
+            "endLine": 249
+          },
+          {
+            "file": "src/components/shell/PageFooter.tsx",
+            "startLine": 68,
+            "endLine": 87
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:16025aec7fce094c",
+        "hash": "16025aec7fce094c",
+        "size": 20,
+        "count": 2,
+        "preview": "</span>",
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-offers/page.tsx",
+            "startLine": 224,
+            "endLine": 243
+          },
+          {
+            "file": "src/components/shell/PageFooter.tsx",
+            "startLine": 62,
+            "endLine": 81
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:1e879854dd4f1ce5",
+        "hash": "1e879854dd4f1ce5",
+        "size": 20,
+        "count": 2,
+        "preview": "</span>",
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-offers/page.tsx",
+            "startLine": 223,
+            "endLine": 242
+          },
+          {
+            "file": "src/components/shell/PageFooter.tsx",
+            "startLine": 61,
+            "endLine": 80
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:215e5b7418bb2d8b",
         "hash": "215e5b7418bb2d8b",
         "size": 20,
@@ -27083,13 +27183,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 172,
-            "endLine": 191
+            "startLine": 179,
+            "endLine": 198
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 175,
-            "endLine": 194
+            "startLine": 181,
+            "endLine": 200
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27104,13 +27204,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 168,
-            "endLine": 187
+            "startLine": 175,
+            "endLine": 194
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 171,
-            "endLine": 190
+            "startLine": 177,
+            "endLine": 196
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27146,13 +27246,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 194,
-            "endLine": 213
+            "startLine": 201,
+            "endLine": 220
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 197,
-            "endLine": 216
+            "startLine": 203,
+            "endLine": 222
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27167,13 +27267,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 224,
-            "endLine": 243
+            "startLine": 231,
+            "endLine": 250
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 227,
-            "endLine": 246
+            "startLine": 233,
+            "endLine": 252
           },
           {
             "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
@@ -27198,8 +27298,8 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 268,
-            "endLine": 288
+            "startLine": 274,
+            "endLine": 294
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -27261,13 +27361,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 56,
-            "endLine": 79
+            "startLine": 63,
+            "endLine": 86
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 57,
-            "endLine": 80
+            "startLine": 63,
+            "endLine": 86
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27295,6 +27395,27 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:3d9f8a00d28a27b8",
+        "hash": "3d9f8a00d28a27b8",
+        "size": 20,
+        "count": 2,
+        "preview": "alignItems: 'center',",
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-offers/page.tsx",
+            "startLine": 228,
+            "endLine": 247
+          },
+          {
+            "file": "src/components/shell/PageFooter.tsx",
+            "startLine": 66,
+            "endLine": 85
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:45080518f42a98ae",
         "hash": "45080518f42a98ae",
         "size": 20,
@@ -27316,6 +27437,27 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:451a7b5d6744e75f",
+        "hash": "451a7b5d6744e75f",
+        "size": 20,
+        "count": 2,
+        "preview": "Phím tắt",
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-offers/page.tsx",
+            "startLine": 221,
+            "endLine": 240
+          },
+          {
+            "file": "src/components/shell/PageFooter.tsx",
+            "startLine": 59,
+            "endLine": 78
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:476df765504ac19c",
         "hash": "476df765504ac19c",
         "size": 20,
@@ -27324,13 +27466,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 222,
-            "endLine": 241
+            "startLine": 229,
+            "endLine": 248
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 225,
-            "endLine": 244
+            "startLine": 231,
+            "endLine": 250
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27352,6 +27494,27 @@
             "file": "src/app/(dash)/dashboard/format.ts",
             "startLine": 23,
             "endLine": 48
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:5b33082af99d9ecd",
+        "hash": "5b33082af99d9ecd",
+        "size": 20,
+        "count": 2,
+        "preview": "style={{",
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-offers/page.tsx",
+            "startLine": 226,
+            "endLine": 245
+          },
+          {
+            "file": "src/components/shell/PageFooter.tsx",
+            "startLine": 64,
+            "endLine": 83
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27387,13 +27550,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 229,
-            "endLine": 248
+            "startLine": 236,
+            "endLine": 255
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 232,
-            "endLine": 251
+            "startLine": 238,
+            "endLine": 257
           },
           {
             "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
@@ -27431,27 +27594,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:75e5b18c267591cf",
-        "hash": "75e5b18c267591cf",
-        "size": 20,
-        "count": 2,
-        "preview": "<button",
-        "locations": [
-          {
-            "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 266,
-            "endLine": 285
-          },
-          {
-            "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
-            "startLine": 265,
-            "endLine": 284
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:7865b03c78db31c0",
         "hash": "7865b03c78db31c0",
         "size": 20,
@@ -27460,13 +27602,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 230,
-            "endLine": 250
+            "startLine": 237,
+            "endLine": 257
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 233,
-            "endLine": 253
+            "startLine": 239,
+            "endLine": 259
           },
           {
             "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
@@ -27477,27 +27619,6 @@
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
             "startLine": 362,
             "endLine": 382
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:7d0cbf3c446d30c8",
-        "hash": "7d0cbf3c446d30c8",
-        "size": 20,
-        "count": 2,
-        "preview": "disabled={isDeleting}",
-        "locations": [
-          {
-            "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 273,
-            "endLine": 293
-          },
-          {
-            "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
-            "startLine": 402,
-            "endLine": 422
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27543,13 +27664,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 170,
-            "endLine": 189
+            "startLine": 177,
+            "endLine": 196
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 173,
-            "endLine": 192
+            "startLine": 179,
+            "endLine": 198
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27585,13 +27706,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 231,
-            "endLine": 251
+            "startLine": 238,
+            "endLine": 258
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 234,
-            "endLine": 254
+            "startLine": 240,
+            "endLine": 260
           },
           {
             "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
@@ -27616,13 +27737,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 226,
-            "endLine": 245
+            "startLine": 233,
+            "endLine": 252
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 229,
-            "endLine": 248
+            "startLine": 235,
+            "endLine": 254
           },
           {
             "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
@@ -27647,13 +27768,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 169,
-            "endLine": 188
+            "startLine": 176,
+            "endLine": 195
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 172,
-            "endLine": 191
+            "startLine": 178,
+            "endLine": 197
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27689,13 +27810,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 167,
-            "endLine": 186
+            "startLine": 174,
+            "endLine": 193
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 170,
-            "endLine": 189
+            "startLine": 176,
+            "endLine": 195
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27741,13 +27862,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 198,
-            "endLine": 217
+            "startLine": 205,
+            "endLine": 224
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 201,
-            "endLine": 220
+            "startLine": 207,
+            "endLine": 226
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27856,13 +27977,34 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 196,
-            "endLine": 215
+            "startLine": 203,
+            "endLine": 222
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 199,
-            "endLine": 218
+            "startLine": 205,
+            "endLine": 224
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:c14af2e3aa8f9ecd",
+        "hash": "c14af2e3aa8f9ecd",
+        "size": 20,
+        "count": 2,
+        "preview": "<span",
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-offers/page.tsx",
+            "startLine": 225,
+            "endLine": 244
+          },
+          {
+            "file": "src/components/shell/PageFooter.tsx",
+            "startLine": 63,
+            "endLine": 82
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27898,13 +28040,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 228,
-            "endLine": 247
+            "startLine": 235,
+            "endLine": 254
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 231,
-            "endLine": 250
+            "startLine": 237,
+            "endLine": 256
           },
           {
             "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
@@ -27929,34 +28071,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 269,
-            "endLine": 289
+            "startLine": 275,
+            "endLine": 295
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
             "startLine": 398,
             "endLine": 418
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:d60f44dc5e4f1ca2",
-        "hash": "d60f44dc5e4f1ca2",
-        "size": 20,
-        "count": 2,
-        "preview": "<div className=\"th-ledger-actions\">",
-        "locations": [
-          {
-            "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 265,
-            "endLine": 284
-          },
-          {
-            "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
-            "startLine": 264,
-            "endLine": 283
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27971,13 +28092,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 195,
-            "endLine": 214
+            "startLine": 202,
+            "endLine": 221
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 198,
-            "endLine": 217
+            "startLine": 204,
+            "endLine": 223
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27992,8 +28113,8 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 121,
-            "endLine": 143
+            "startLine": 127,
+            "endLine": 149
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -28026,6 +28147,27 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:dc9f4eb501625ab0",
+        "hash": "dc9f4eb501625ab0",
+        "size": 20,
+        "count": 2,
+        "preview": "</a>",
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-offers/page.tsx",
+            "startLine": 222,
+            "endLine": 241
+          },
+          {
+            "file": "src/components/shell/PageFooter.tsx",
+            "startLine": 60,
+            "endLine": 79
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:e0c67439e1a0657f",
         "hash": "e0c67439e1a0657f",
         "size": 20,
@@ -28034,8 +28176,8 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 122,
-            "endLine": 144
+            "startLine": 128,
+            "endLine": 150
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -28068,6 +28210,27 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:e25e84e37b4ddc16",
+        "hash": "e25e84e37b4ddc16",
+        "size": 20,
+        "count": 2,
+        "preview": "display: 'inline-flex',",
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-offers/page.tsx",
+            "startLine": 227,
+            "endLine": 246
+          },
+          {
+            "file": "src/components/shell/PageFooter.tsx",
+            "startLine": 65,
+            "endLine": 84
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:e27bc0794d893332",
         "hash": "e27bc0794d893332",
         "size": 20,
@@ -28076,13 +28239,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 227,
-            "endLine": 246
+            "startLine": 234,
+            "endLine": 253
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 230,
-            "endLine": 249
+            "startLine": 236,
+            "endLine": 255
           },
           {
             "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
@@ -28099,27 +28262,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:e6053287f137442d",
-        "hash": "e6053287f137442d",
-        "size": 20,
-        "count": 2,
-        "preview": "className=\"th-btn-mini th-btn-danger\"",
-        "locations": [
-          {
-            "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 271,
-            "endLine": 291
-          },
-          {
-            "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
-            "startLine": 400,
-            "endLine": 420
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:e6ae48d2fc92bbf4",
         "hash": "e6ae48d2fc92bbf4",
         "size": 20,
@@ -28128,13 +28270,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 55,
-            "endLine": 78
+            "startLine": 62,
+            "endLine": 85
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 56,
-            "endLine": 79
+            "startLine": 62,
+            "endLine": 85
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28180,13 +28322,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 223,
-            "endLine": 242
+            "startLine": 230,
+            "endLine": 249
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 226,
-            "endLine": 245
+            "startLine": 232,
+            "endLine": 251
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28243,8 +28385,8 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 270,
-            "endLine": 290
+            "startLine": 276,
+            "endLine": 296
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -28308,6 +28450,27 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:fa29ddcf31323b80",
+        "hash": "fa29ddcf31323b80",
+        "size": 20,
+        "count": 2,
+        "preview": "gap: 6,",
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-offers/page.tsx",
+            "startLine": 229,
+            "endLine": 248
+          },
+          {
+            "file": "src/components/shell/PageFooter.tsx",
+            "startLine": 67,
+            "endLine": 86
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:faabb2c62b07a73a",
         "hash": "faabb2c62b07a73a",
         "size": 20,
@@ -28347,34 +28510,13 @@
         "locations": [
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
-            "startLine": 197,
-            "endLine": 216
+            "startLine": 204,
+            "endLine": 223
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 200,
-            "endLine": 219
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:fce87f7428579469",
-        "hash": "fce87f7428579469",
-        "size": 20,
-        "count": 2,
-        "preview": "onClick={() => performDelete(r.id)}",
-        "locations": [
-          {
-            "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
-            "startLine": 272,
-            "endLine": 292
-          },
-          {
-            "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
-            "startLine": 401,
-            "endLine": 421
+            "startLine": 206,
+            "endLine": 225
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28458,9 +28600,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3500,
+    "edge": 3506,
     "gate": 354,
-    "total": 3854
+    "total": 3860
   },
   "playbookBasenameConflict": []
 }

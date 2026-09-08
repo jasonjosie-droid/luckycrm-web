@@ -15,6 +15,13 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { LedgerRowInputTr, useInRowDeleteConfirm } from '@/components/treasury/ledger/LedgerRowInput';
+// K-TREASURY-FUND-V2-α (D383): name-hashed avatar bubble — REUSE (vế⑤ dễ thừa
+// kế), same utility already consuming K-DASH-V2/K-AFFOFF-V2 tokens for person
+// avatars (spec:236/276 Jason/Minh/Hà circular initials). No new color logic.
+import { avatarHue, HUE_STYLES } from '@/lib/color-hash';
+// K-TREASURY-FUND-V2-α (D383 · kt-ui-law G-07 · UI_LAW X-12): app-wide date
+// formatter — raw `.slice(0,10)` on an ISO string rendered into UI is BLOCKED.
+import { fmtDate } from '@/lib/format';
 
 export type FounderOption = { id: number; name: string; email: string };
 
@@ -145,7 +152,7 @@ export default function ContributionLedger({ rows, founders, canAdd, canDelete, 
         </div>
         {canAdd && !adding && (
           <button type="button" className="th-btn-mini th-btn-primary" onClick={openAddRow} disabled={noFounders}>
-            + Thêm
+            + Thêm dòng
           </button>
         )}
       </div>
@@ -281,11 +288,22 @@ export default function ContributionLedger({ rows, founders, canAdd, canDelete, 
                   </tr>
                 );
               }
+              const personName = r.contributorUserId != null ? (namesByUid.get(r.contributorUserId) ?? `người dùng đã xoá (#${r.contributorUserId})`) : null;
+              const hue = HUE_STYLES[avatarHue(personName)];
               return (
                 <tr key={r.id}>
-                  <td>{r.date ? String(r.date).slice(0, 10) : ''}</td>
-                  <td>{r.contributorUserId != null ? (namesByUid.get(r.contributorUserId) ?? `người dùng đã xoá (#${r.contributorUserId})`) : '—'}</td>
-                  <td style={{ textAlign: 'right' }}>{fmtVnd(r.amount)}</td>
+                  <td className="tfv2-mono">{fmtDate(r.date)}</td>
+                  <td>
+                    {personName ? (
+                      <span className="tfv2-person-name">
+                        <span className="tfv2-avatar-bubble" style={{ background: hue.bg, color: hue.fg }}>{personName.charAt(0).toUpperCase()}</span>
+                        {personName}
+                      </span>
+                    ) : '—'}
+                  </td>
+                  <td style={{ textAlign: 'right' }}>
+                    <span className="tfv2-amount-pill tfv2-amount-pill--pos">↓ +{fmtVnd(r.amount)}</span>
+                  </td>
                   <td>{r.note || ''}</td>
                   <td>
                     {canDelete && (

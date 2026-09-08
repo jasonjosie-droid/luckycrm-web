@@ -287,15 +287,19 @@ console.log('\n▶ D142 · HF-FUND-KPI-VND · guard khối V5 (5 nhóm · E13 ·
     assert(!labelHits, `(e5) KPI_DEFS label 0 URL slug — đo: ${labelHits ? labelHits.join(', ') : 'sạch'}`);
   }
 
-  // (e6) đếm ô render KHỚP số entry KPI_DEFS — 0 `className="th-stat"` hardcode
-  // ngoài loop. Vì KPI_DEFS.map render 1 dòng src cho mỗi entry, source chỉ có
-  // ĐÚNG 1 dòng chứa `className="th-stat"` (dòng trong map callback).
-  const rawStatCount = (wsSrc.match(/className="th-stat"/g) || []).length;
-  assert(rawStatCount === 1, `(e6) chỉ 1 dòng \`className="th-stat"\` — nằm trong KPI_DEFS.map, KHÔNG hardcode ngoài. Đo: ${rawStatCount}`);
+  // (e6) đếm ô render KHỚP số entry KPI_DEFS — 0 `<article` hardcode ngoài loop.
+  // K-TREASURY-FUND-V2-α (D383): anchor MIGRATED `className="th-stat"` (div) →
+  // `<article key={def.id}` (spec:141 main article ×5 — A07). Cùng ý nghĩa gốc:
+  // source chỉ có ĐÚNG 1 dòng khai render site cho một KPI entry, nằm TRONG
+  // KPI_DEFS.map callback, không hardcode rời. `key={def.id}` là anchor CHẶT hơn
+  // bản cũ (buộc render site phải keyed đúng theo entry KPI_DEFS, không chỉ trùng
+  // tên class) — feedback_source_truth_guard_regex_anchors.
+  const rawStatCount = (wsSrc.match(/<article\s+key=\{def\.id\}/g) || []).length;
+  assert(rawStatCount === 1, `(e6) chỉ 1 dòng \`<article key={def.id}\` — nằm trong KPI_DEFS.map, KHÔNG hardcode ngoài. Đo: ${rawStatCount}`);
 
   // (e6-mut · E13): giả lập ai đó hardcode thêm 1 ô ngoài loop
-  const mutated = wsSrc + '\n<div className="th-stat">hardcoded</div>';
-  const mutCount = (mutated.match(/className="th-stat"/g) || []).length;
+  const mutated = wsSrc + '\n<article key={def.id}>hardcoded</article>';
+  const mutCount = (mutated.match(/<article\s+key=\{def\.id\}/g) || []).length;
   assert(mutCount === 2, '(e6-mut) đột biến "hardcode 1 ô ngoài loop" ⇒ count = 2 ⇒ ĐỎ');
 }
 

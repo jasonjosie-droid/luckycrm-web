@@ -487,7 +487,13 @@ assert.ok(a0.totalLoad.total >= 3333,
 // UNION merge (D315 vế 4): HF-TOMBSTONE-SWEEP -1 (6 tombstone stubs remove 1 dup
 // redirect symbol) + HF-STRATEGY-DROP -1 (StrategyMatrixW17 removes 1 dup pair
 // with MatrixGrid/CellDrillDrawer). Additive: 112 → 111 → 110.
-assert.equal(a0.counts.duplicateSymbols, 117, `[NEO-M6] duplicateSymbols=117 (§HF-1 V5+V7 khuôn D174/D175 + generator · HF-TOMBSTONE-SWEEP -1 · HF-STRATEGY-DROP -1 · K-ADS-SCANNER-UX-EXTRACT +2: EmptyState + estimateCost · K-DASH-V2-VERIFY +5: BASELINE_DIR + fmtSigned + OUT + REPO_ROOT + TARGETS all accepted via --allow-new baseline UNION D317 vế a); got ${a0.counts.duplicateSymbols}`);
+// K-TREASURY-FUND-V2-α (2026-09-08 · D383): +1 · symbol:PageFooter — new
+// shared src/components/shell/PageFooter.tsx duplicates the route-local
+// `function PageFooter()` already in src/app/(dash)/affiliate-offers/page.tsx
+// (K-AFFOFF-V2-δ). NOT a refactor of that file (different kỳ, out of scope
+// for α) — accepted transitional debt via --allow-new baseline UNION D317
+// vế a, same mechanism as every prior delta on this line. 117 → 118.
+assert.equal(a0.counts.duplicateSymbols, 118, `[NEO-M6] duplicateSymbols=118 (§HF-1 V5+V7 khuôn D174/D175 + generator · HF-TOMBSTONE-SWEEP -1 · HF-STRATEGY-DROP -1 · K-ADS-SCANNER-UX-EXTRACT +2: EmptyState + estimateCost · K-DASH-V2-VERIFY +5: BASELINE_DIR + fmtSigned + OUT + REPO_ROOT + TARGETS · K-TREASURY-FUND-V2-α +1: PageFooter all accepted via --allow-new baseline UNION D317 vế a); got ${a0.counts.duplicateSymbols}`);
 // 61 → 57 (§HF-1 · 2026-08-23 · V5/D209 · -4 blocks: xoá thân
 // computeBudgetTerms + BudgetTermsInput ở compute-metrics.ts, kèm thân đã
 // dời sang sidecar budget-terms.mjs không đối xứng với source cũ ⇒ 4 block
@@ -499,7 +505,12 @@ assert.equal(a0.counts.duplicateSymbols, 117, `[NEO-M6] duplicateSymbols=117 (§
 // EXEMPTIONS assertion + invokedAsMain gate + file loop head). L-02 shared-runner
 // convention preserved; NÂNG-LUẬT #4 candidate deferred (extract runner to
 // tests/_lib/kt-ds-runner.mjs in a future K-DS-GUARD-REFACTOR block).
-assert.equal(a0.counts.duplicateBlocks, 63, `[NEO-M6] duplicateBlocks=63 (§HF-1 V5 -4 · §K-DS G-30 +2 D315 vế 4 · K-ADS-SCANNER-UX-EXTRACT monolith split reduced duplicate blocks -2 net · K-DASH-V2-BOTTOM +6: 4 side card <section>+<header> patterns share structure D317 vế a UNION accepted via --allow-new baseline); got ${a0.counts.duplicateBlocks}`);
+// 63 → 68 (K-TREASURY-FUND-V2-α · 2026-09-08 · D383 · +5 blocks: new shared
+// src/components/shell/PageFooter.tsx shares 20-line sliding-window dup-hashes
+// with the route-local footer JSX already in affiliate-offers/page.tsx — same
+// "not a refactor of that file, out of scope for α" posture as the symbol
+// duplicate above. Accepted via --allow-new baseline UNION D317 vế a.
+assert.equal(a0.counts.duplicateBlocks, 68, `[NEO-M6] duplicateBlocks=68 (§HF-1 V5 -4 · §K-DS G-30 +2 D315 vế 4 · K-ADS-SCANNER-UX-EXTRACT monolith split reduced duplicate blocks -2 net · K-DASH-V2-BOTTOM +6: 4 side card <section>+<header> patterns share structure · K-TREASURY-FUND-V2-α +5: PageFooter shared-shell duplication D317 vế a UNION accepted via --allow-new baseline); got ${a0.counts.duplicateBlocks}`);
 // 9 khoá cũ · gates 278 (s2 đo)
 // K14-s3-FIX-1 (2026-08-19): lppFiles/lppBackground/cards/drift phụ thuộc LPP
 // & DOCS_DIR — CI test job không có sibling repo, các số này về 0. Tách hai

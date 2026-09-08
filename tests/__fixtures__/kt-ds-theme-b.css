@@ -141,6 +141,8 @@
   --sp-14px: 15px;  /* δ PageFooter paddingTop :193 + gap links :219 + β SummaryStrip alert marginTop :377 · spec baked :317 footer paddingTop + :270 alert marginTop */
   --sp-18px: 19px;  /* β SummaryStrip panel padding vertical :314 · spec baked :213 panel padding */
   --sp-22px: 23px;  /* β SummaryStrip panel padding horizontal :314 · spec baked :213 panel padding */
+  --sp-28px: 29px;  /* A15 · main paddingTop · spec:124 */
+  --sp-36px: 37px;  /* A14 · main paddingLeft/Right · spec:124 */
 
   /* ── 1.7 · BÁN KÍNH · theo VAI TRÒ, sinh từ MỘT seed ──  DR-02 · DR-32 · DR-45
      🟥 Component KHÔNG CÒN GÌ ĐỂ BỐC. 26 giá trị hiện tại sập về 5.
