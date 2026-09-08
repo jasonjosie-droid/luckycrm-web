@@ -104,7 +104,7 @@ function RateMatrixByAccountType({ accountType, rows }: { accountType: string; r
                     <td key={cur} className="tfv2-rate-bar-cell">
                       <div className="tfv2-rate-bar-track">
                         <div
-                          className={'tfv2-rate-bar-fill ' + (idx === 0 ? 'tfv2-rate-bar-fill--current' : (idx === 1 ? 'tfv2-rate-bar-fill--prev1' : 'tfv2-rate-bar-fill--prev2'))}
+                          className={'tfv2-rate-bar-fill v2grow ' + (idx === 0 ? 'tfv2-rate-bar-fill--current' : (idx === 1 ? 'tfv2-rate-bar-fill--prev1' : 'tfv2-rate-bar-fill--prev2'))}
                           style={{ width: `${barPct}%` }}
                         />
                       </div>

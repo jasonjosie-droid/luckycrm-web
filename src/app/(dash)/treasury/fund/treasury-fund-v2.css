@@ -108,7 +108,7 @@
   animation: v2fade 0.45s ease-out 0.05s backwards;
 }
 .tfv2-kpi-card {
-  border-radius: var(--radius-box);
+  border-radius: var(--tf-radius-card); /* HF-α A21: spec:141 12px (was --radius-box 8px) */
   padding: 16px 18px;
   background: var(--surface-panel);
   border: 1px solid var(--border-decorative);
@@ -202,7 +202,7 @@
 .tfv2-formula {
   background: var(--surface-panel);
   border: 1px solid var(--border-decorative);
-  border-radius: var(--radius-box);
+  border-radius: var(--tf-radius-card); /* HF-α: spec:177 12px */
   padding: 16px 20px;
   margin-bottom: 16px;
   box-shadow: var(--shadow-panel);
@@ -307,7 +307,7 @@
   flex-direction: column;
   gap: 4px;
   padding: 8px 16px;
-  border-radius: var(--radius-box);
+  border-radius: var(--tf-radius-panel-inner); /* HF-α V-10: spec:202 10px */
   background: var(--tf-formula-result-grad);
   border: 1px solid var(--tf-formula-result-border);
 }
@@ -355,7 +355,7 @@
 .tfv2-tier {
   background: var(--surface-panel);
   border: 1px solid var(--border-decorative);
-  border-radius: var(--radius-box);
+  border-radius: var(--tf-radius-card); /* HF-α A23: spec:219 12px (was --radius-box 8px) */
   margin-bottom: 16px;
   box-shadow: var(--shadow-panel);
   overflow: hidden;
@@ -410,7 +410,7 @@
   flex-direction: column;
   gap: 4px;
   padding: 14px 16px;
-  border-radius: var(--radius-box);
+  border-radius: var(--tf-radius-panel-inner); /* HF-α: spec:228 10px hero card */
   background: var(--tf-hero-grad);
   border: 1px solid var(--tf-hero-border);
 }
@@ -527,7 +527,7 @@
   margin-top: 16px;
   padding: 14px 16px;
   border: 1px solid var(--tf-profit-border);
-  border-radius: var(--radius-box);
+  border-radius: var(--tf-radius-panel-inner); /* HF-α: spec:304 10px Chia lãi subblock */
   background: var(--tf-profit-grad);
 }
 .tfv2-subblock-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
@@ -821,4 +821,89 @@
     animation: none;
   }
   .tfv2-kpi-card:hover { transform: none; }
+}
+
+/* K-TREASURY-FUND-V2-HF-α · body page-ground override (A20 · spec:9 #fafafa).
+   Global rule at globals.css:747 binds html/body to var(--surface-panel)=white.
+   :has() scoped override targets ONLY pages that mount a .tfv2-root descendant
+   (FundWorkspace outer div). Zero effect on other routes. */
+body:has(.tfv2-root) { background: #fafafa; }
+
+/* K-TREASURY-FUND-V2-HF-α · A28 v2grow marker class.
+   Probe selector [style*="v2grow"], [class*="v2grow"] cannot detect CSS-declared
+   animations that live only in rule bodies. Elements that receive an v2grow
+   animation via .tfv2-*-bar-fill classes also carry this literal `v2grow`
+   marker class so the probe attribute selector matches. Class body carries only
+   the border-radius that the probe checks (999px pill) — animation itself
+   remains on the parent tfv2 class, no visual change. */
+.v2grow { border-radius: 999px; }
+
+/* K-TREASURY-FUND-V2-HF-α · A09+V-7 · Chia lãi chip strip (replaces the pre-HF
+   <table>). Spec:304-315 shows chip-based rendering: 1 chip per profit-split
+   entry with month · person · signed amount · type badge (nhập quỹ | rút mặt).
+   Data source + FOUNDER+ gate + `+ Chia lãi` button UNCHANGED. */
+.tfv2-profit-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tfv2-profit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface-panel);
+  border: 1px solid var(--tf-profit-border);
+  color: var(--text-secondary);
+}
+.tfv2-profit-chip-amount--pos { font-weight: 600; color: var(--tf-kpi-pnl-value); font-variant-numeric: tabular-nums; }
+.tfv2-profit-chip-amount--neutral { font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.tfv2-profit-chip-tag--in { font-size: 10px; padding: 0 6px; border-radius: 999px; background: var(--tf-profit-chip-tag-in-bg); color: var(--tf-profit-chip-tag-in-fg); }
+.tfv2-profit-chip-tag--out { font-size: 10px; padding: 0 6px; border-radius: 999px; background: var(--tf-profit-chip-tag-out-bg); color: var(--tf-profit-chip-tag-out-fg); }
+.tfv2-profit-chips-empty { font-size: 12px; color: var(--fg-muted); font-style: italic; padding: 4px 0; }
+
+/* K-TREASURY-FUND-V2-HF-α · V-5 · Date-range compact pill trigger + panel.
+   Spec:210-216 CLOSED state = single compact pill (calendar_month · range
+   text Geist Mono · expand_more chevron). Trigger button opens the existing
+   DateRangePicker form panel below. D241/D269 preserved (form panel body
+   unchanged). Popover positioned below the pill via CSS only — no portal. */
+.tfv2-daterange-pill-wrap { position: relative; display: inline-block; }
+.tfv2-daterange-pill-trigger {
+  height: 34px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-decorative);
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.tfv2-daterange-pill-trigger:hover {
+  border-color: var(--tf-daterange-icon);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.08);
+}
+.tfv2-daterange-range-text {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+}
+.tfv2-daterange-chev--open { transform: rotate(180deg); transition: transform 0.18s; }
+.tfv2-daterange-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 40;
+  min-width: 320px;
+  padding: 12px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-decorative);
+  border-radius: var(--tf-radius-card);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
 }

@@ -1648,6 +1648,15 @@ html {
   --tf-rate-delta-up-bg:   #fef2f2; --tf-rate-delta-up-fg:   #b91c1c; /* Δ increase pill */
   --tf-rate-delta-down-bg: #ecfdf5; --tf-rate-delta-down-fg: #047857; /* Δ decrease pill */
   --tf-rate-current-tag-bg: #ede9fe; --tf-rate-current-tag-fg: #5b21b6; /* "hiện tại" tag · spec:485 */
+  /* K-TREASURY-FUND-V2-HF-α · radius tokens for spec-parity (fix A21/A23/V-10).
+     Baseline --radius-box=8px snapped from --radius=6px scale (globals L197)
+     was bound by α to KPI cards/sections/formula-result — measured 7.998px,
+     spec is 12px (KPI card+section) / 10px (formula result + Tầng 1 hero +
+     Chia lãi subblock). Mint route-scoped tokens per D381 precedent; identity
+     token names carry the "why" (radius-card vs radius-panel-inner) rather
+     than reusing --radius-box which owns the 8px semantic elsewhere. */
+  --tf-radius-card:         12px; /* KPI cards (spec:141) · widget sections (spec:219) · formula strip (spec:177) */
+  --tf-radius-panel-inner:  10px; /* Formula result (spec:202) · Tầng 1 hero (spec:228) · Chia lãi subblock (spec:304) */
 }
 
 /* K-AFFOFF-V2-β · WorkflowLadderChips shape+state classes · D381

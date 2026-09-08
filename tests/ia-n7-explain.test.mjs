@@ -54,10 +54,12 @@ console.log('\n▪ (a) call-site <ExplainButton — whitelist đúng file');
 // (avoids duplicate ? · one help entry point per shell surface).
 // K-AFFOFF-V2-β (2026-09-08 · D380 spec-parity): 'affiliate-offers/page.tsx'
 // REMOVED · spec baked has no ExplainButton on this route (Jason "100% spec parity").
+// K-TREASURY-FUND-V2-HF-α (2026-09-08 · D384 spec-parity V-4): 'treasury/fund/FundWorkspace.tsx'
+// REMOVED · Treasury Fund v2.dc.html spec:126-137 header block has H1 + breadcrumb +
+// Mở tất cả/Gập tất cả toolbar only, no ExplainButton (Jason "100% main body").
 const EXPECTED_CALL_SITES = [
   'src/app/(dash)/accounts/[cid]/page.tsx',
   'src/app/(dash)/analytics-hub/net-profit/page.tsx',
-  'src/app/(dash)/treasury/fund/FundWorkspace.tsx',   // N7 V5
   'src/components/cockpit/OfferCockpitView.tsx',
 ];
 
@@ -87,7 +89,7 @@ function walkCallSites(dir) {
   }
 }
 walkCallSites(SRC);
-assert(totalCallSites >= 5, `Tổng <ExplainButton trong src >= 5 (mốc N7 · K-AFFOFF-V2-β lowered from 6 after D380 spec-parity removed affiliate-offers call site) — đếm được ${totalCallSites}`);
+assert(totalCallSites >= 4, `Tổng <ExplainButton trong src >= 4 (mốc N7 · K-TREASURY-FUND-V2-HF-α lowered from 5 after D384 spec-parity removed treasury-fund call site · previously K-AFFOFF-V2-β lowered from 6 after D380 removed affiliate-offers) — đếm được ${totalCallSites}`);
 
 // ─── (b) /help/money page.tsx KHÔNG import .mdx ────────────────────────────
 console.log('\n▪ (b) /help/money page.tsx KHÔNG chứa .mdx (chặn RSC-import-MDX)');

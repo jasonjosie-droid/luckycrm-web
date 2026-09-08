@@ -138,13 +138,10 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
 
   return (
     <div className="th-holdings">
-      <div className="th-holdings-help">
-        <b>Ba nguồn CỘNG vào Quỹ Giữ:</b>
-        <span> · <b>Đã góp</b> tiền mặt vào quỹ</span>
-        <span> · <b>Lãi vào vốn</b> tick từng lần</span>
-        <span> · <b>Ứng CN</b> = chi cá nhân tick "Ứng cá nhân"</span>
-        <span> · <b>Còn giữ</b> = Quỹ Giữ − Đã rút</span>
-      </div>
+      {/* HF-α V-2: removed "Ba nguồn CỘNG vào Quỹ Giữ" explainer strip — spec:227-317
+          Tầng 1 body has only hero card + person progress + table + Chia lãi footer.
+          Discoverability copy can live in a tooltip on the "Còn giữ" column header if
+          MASTER later phán it needs to return. */}
 
       {/* Hero + person progress — spec:227-249 */}
       <div className="tfv2-t1-grid">
@@ -164,7 +161,7 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
                   {r.name}
                 </span>
                 <div className="tfv2-person-bar-track">
-                  <div className="tfv2-person-bar-fill" style={{ width: `${share}%`, background: `linear-gradient(90deg, ${hue.bg}, ${hue.fg})` }} />
+                  <div className="tfv2-person-bar-fill v2grow" style={{ width: `${share}%`, background: `linear-gradient(90deg, ${hue.bg}, ${hue.fg})` }} />
                 </div>
                 <span className="tfv2-person-val">
                   {fmtSigned(r.conGiuVnd)} <span className="tfv2-person-pct">{share.toFixed(0)}%</span>
@@ -175,28 +172,24 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
         </div>
       </div>
 
-      {/* K5b · V5 · D126b · NHÃN NHÓM cột: 3 cột đầu + Quỹ Giữ + Còn giữ = LUỸ KẾ
-          (từ đầu tới nay · D69). Cột "Góp trong kỳ" = theo kỳ đã chọn (Tầng 2/3/4).
-          Chú thích ở nhóm, KHÔNG tag từng ô. */}
+      {/* HF-α V-3 · spec-parity 7-col table (spec:253-263) · authorized by D384
+          §COL-SET GUARD (PARTIAL:D116, PRESERVES:D069). Col set:
+            Người · Đã góp · Chia lãi nhập quỹ · Ứng cá nhân · Đã rút · Còn giữ · Góp trong kỳ
+          D069 Quỹ Giữ concept preserved in "Còn giữ" value (= Quỹ Giữ − Đã rút)
+          + hero "Còn giữ toàn quỹ" total. Legacy Quỹ Giữ standalone column
+          dropped per spec. Last col "Góp trong kỳ" carries purple accent
+          background (spec:261 highlight) via existing .tfv2-hl class. */}
       <div className="tfv2-table-wrap">
         <table className="tfv2-table">
           <thead>
             <tr>
-              <th rowSpan={2} style={{ minWidth: 140, verticalAlign: 'bottom' }}>Người</th>
-              <th colSpan={5} className="tfv2-fg-muted-cell" style={{ textAlign: 'center', fontStyle: 'italic', fontSize: 11 }}>Luỹ kế · từ đầu tới nay</th>
-              <th colSpan={1} className="tfv2-hl" style={{ textAlign: 'center', fontStyle: 'italic', fontSize: 11 }}>
-                Trong kỳ{period ? ` · ${period.from} → ${period.to}` : ''}
-              </th>
-              <th colSpan={1} className="tfv2-fg-muted-cell" style={{ textAlign: 'center', fontStyle: 'italic', fontSize: 11 }}>Luỹ kế</th>
-            </tr>
-            <tr>
-              <th className="tfv2-num">Đã Góp</th>
-              <th className="tfv2-num">Lãi vào vốn</th>
-              <th className="tfv2-num" title="Chi cá nhân tick Ứng cá nhân — suy vào Quỹ Giữ">Ứng CN</th>
-              <th className="tfv2-num tfv2-hl">Quỹ Giữ</th>
+              <th style={{ minWidth: 140 }}>Người</th>
+              <th className="tfv2-num" title="D069 · Đã góp tiền mặt vào quỹ (luỹ kế)">Đã góp</th>
+              <th className="tfv2-num" title="D072 · Lãi chia đã tick nhập vào vốn góp">Chia lãi nhập quỹ</th>
+              <th className="tfv2-num" title="D117 · Chi cá nhân tick 'Ứng cá nhân' — suy vào Quỹ Giữ">Ứng cá nhân</th>
               <th className="tfv2-num">Đã rút</th>
-              <th className="tfv2-num tfv2-hl" title="Góp trong kỳ đã chọn — KHÔNG đưa vào Quỹ Giữ (Quỹ Giữ luôn LUỸ KẾ)">Góp trong kỳ</th>
-              <th className="tfv2-num">Còn giữ</th>
+              <th className="tfv2-num" title="D069 · Quỹ Giữ − Đã rút (D069 Quỹ Giữ concept preserved · D384 §COL-SET)">Còn giữ</th>
+              <th className="tfv2-num tfv2-hl" title="D126b · Góp trong kỳ đã chọn — KHÔNG đưa vào Quỹ Giữ (Quỹ Giữ luôn LUỸ KẾ)">Góp trong kỳ</th>
             </tr>
             {/* Hàng tổng ĐẶT TRÊN dữ liệu · V3 · D115a① */}
             <tr className="tfv2-row-total">
@@ -204,16 +197,15 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
               <td className="tfv2-num">{fmtVnd(totals.contribVnd)}</td>
               <td className="tfv2-num">{fmtVnd(totals.profitVnd)}</td>
               <td className="tfv2-num">{fmtVnd(totals.advanceVnd)}</td>
-              <td className="tfv2-num tfv2-fg-pos">{fmtVnd(totals.quyGiuVnd)}</td>
               <td className="tfv2-num tfv2-fg-neg">{fmtVnd(totals.withdrawnVnd)}</td>
-              <td className="tfv2-num tfv2-hl">{fmtVnd(totals.contribInPeriodVnd)}</td>
               <td className="tfv2-num tfv2-fg-pos">{fmtSigned(totals.conGiuVnd)}</td>
+              <td className="tfv2-num tfv2-hl">{fmtVnd(totals.contribInPeriodVnd)}</td>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={8} className="th-ledger-empty">
+                <td colSpan={7} className="th-ledger-empty">
                   Chưa có FOUNDER nào trong workspace này.
                 </td>
               </tr>
@@ -229,13 +221,12 @@ export default function HoldingsPanel({ contributions, profitSplits, withdrawals
                       </span>
                     ) : r.name}
                   </td>
-                  <td className="tfv2-num" title="D69 · Đã góp tiền mặt vào quỹ (luỹ kế)">{fmtVnd(r.contribVnd)}</td>
-                  <td className="tfv2-num" title="D72 · Lãi tick vào vốn góp">{fmtVnd(r.profitVnd)}</td>
-                  <td className="tfv2-num" title="D117 · Chi cá nhân tick Ứng cá nhân — suy vào Quỹ Giữ">{fmtVnd(r.advanceVnd)}</td>
-                  <td className="tfv2-num" style={{ fontWeight: 600 }}>{fmtVnd(r.quyGiuVnd)}</td>
+                  <td className="tfv2-num">{fmtVnd(r.contribVnd)}</td>
+                  <td className="tfv2-num">{fmtVnd(r.profitVnd)}</td>
+                  <td className="tfv2-num">{fmtVnd(r.advanceVnd)}</td>
                   <td className="tfv2-num tfv2-fg-neg">{fmtVnd(r.withdrawnVnd)}</td>
-                  <td className="tfv2-num tfv2-hl" style={{ fontWeight: 600 }} title="D126b · Góp trong kỳ đã chọn — chỉ cột này theo kỳ">{fmtVnd(r.contribInPeriodVnd)}</td>
                   <td className="tfv2-num tfv2-fg-pos" style={{ fontWeight: 600 }}>{fmtSigned(r.conGiuVnd)}</td>
+                  <td className="tfv2-num tfv2-hl" style={{ fontWeight: 600 }}>{fmtVnd(r.contribInPeriodVnd)}</td>
                 </tr>
               );
             })}

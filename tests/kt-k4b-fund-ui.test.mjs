@@ -201,20 +201,26 @@ function stripComments(src) {
   } else okLog('(e) hàng tổng ĐÁY (th-summary-bar) đã bỏ');
 }
 
-// ── (f) mỗi bảng ≤6 cột mặc định · Tầng 1 = 5 cột (D116) ─────────────────────
+// ── (f) HoldingsPanel column set — spec-parity 7 cols (D384 §COL-SET) ────────
+// PARTIAL:D116 · superseded by D384 (K-TREASURY-FUND-V2-HF-α · 2026-09-08).
+//   Was (D116): 5 value cols {Đã Góp · Lãi vào vốn · Quỹ Giữ · Đã rút · Còn giữ}
+//   Now (D384): 6 value cols per Treasury Fund v2.dc.html spec:256-263:
+//     {Đã góp · Chia lãi nhập quỹ · Ứng cá nhân · Đã rút · Còn giữ · Góp trong kỳ}
+//     + "Người" left col = 7 cols total.
+//   Quỹ Giữ concept preserved: per-person figure appears as the "Còn giữ" col
+//   value (= Quỹ Giữ − Đã rút · D069 semantic intact), hero card "Còn giữ toàn
+//   quỹ" = Σ Còn giữ. See D384 body in _standing/intent/D-ui.md for rationale.
 {
   const holdings = READ('src/app/(dash)/treasury/fund/_components/HoldingsPanel.tsx');
-  // Tầng 1: HoldingsPanel phải hiện 5 cột: Người · Đã Góp · Lãi vào vốn · Quỹ Giữ · Đã rút · Còn giữ
-  // (thực ra 6 cột nếu tính cột Người · lỗi chấp nhận vì D116 nói "5 cột giá trị").
-  const requiredLabels = ['Đã Góp', 'Lãi vào vốn', 'Quỹ Giữ', 'Đã rút', 'Còn giữ'];
+  const requiredLabels = ['Đã góp', 'Chia lãi nhập quỹ', 'Ứng cá nhân', 'Đã rút', 'Còn giữ', 'Góp trong kỳ'];
   let fFail = 0;
   for (const lbl of requiredLabels) {
     if (!holdings.includes(lbl)) {
-      badLog(`(f) HoldingsPanel thiếu cột "${lbl}" (D116 · 5 cột tách bạch)`);
+      badLog(`(f) HoldingsPanel thiếu cột "${lbl}" (D384 · 6 cột giá trị theo spec)`);
       fFail++;
     }
   }
-  if (fFail === 0) okLog('(f) HoldingsPanel có đủ 5 cột D116 (Đã Góp · Lãi vào vốn · Quỹ Giữ · Đã rút · Còn giữ)');
+  if (fFail === 0) okLog('(f) HoldingsPanel có đủ 6 cột D384 spec-parity (Đã góp · Chia lãi nhập quỹ · Ứng cá nhân · Đã rút · Còn giữ · Góp trong kỳ)');
 }
 
 // ── (g) 🟥 RÀO HÀNH ĐỘNG · khuôn (j) K7a-v2-HOTFIX-1 ─────────────────────────

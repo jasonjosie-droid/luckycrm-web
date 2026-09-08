@@ -23,7 +23,6 @@ import './fund-workspace.css';
 // Legacy fund-workspace.css (.th-*) stays imported+cohabiting (D383
 // §LEGACY-CSS-COHABIT) — TopupFormModal + a few utility classes still use it.
 import './treasury-fund-v2.css';
-import ExplainButton from '@/components/ExplainButton';
 import { MSIcon, type MSIconName } from '@/components/shell/icons';
 import PageFooter from '@/components/shell/PageFooter';
 import { useCollapsedTiers, type TierDef } from './_client/useCollapsedTiers';
@@ -172,12 +171,25 @@ const fmtVnd = (v: number | null | undefined) =>
 // Treasury Fund v2.dc.html script). First-visit default only; localStorage
 // per-(user,workspace) override (D115c, useCollapsedTiers.ts) still wins on
 // repeat visits — purely a PRESENTATION default, 0 behavior/permission change.
+// K-TREASURY-FUND-V2-HF-α (V-8): 4 tier titles must carry the "Tầng N ·" prefix
+// per spec:221/322/400/461. Prior labels drifted from Treasury Fund v2 spec —
+// worker HF re-anchors them exactly to spec text so probe assertions + Jason's
+// "100% main body" phán are honored.
+// K-TREASURY-FUND-V2-HF-α V-5 helper: "YYYY-MM-DD" → "DD/MM/YYYY" for the
+// compact date-range pill trigger text (spec:213). Kept inline (5 lines) to
+// avoid a shared-lib touch for a one-call site.
+function fmtRangeDDMMYYYY(iso: string): string {
+  if (!iso || typeof iso !== 'string' || iso.length < 10) return iso || '';
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
 const TIER_DEFS: TierDef[] = [
   { id: 'tier-0-kpi',       label: 'KPI · Dải chỉ số',        pinned: true },
-  { id: 'tier-1-holdings',  label: 'Quỹ & Người', defaultCollapsed: false },
-  { id: 'tier-2-flow',      label: 'Dòng tiền quỹ · Góp | Rút', defaultCollapsed: false },
-  { id: 'tier-3-topup',     label: 'Nạp ngân sách',            defaultCollapsed: false },
-  { id: 'tier-4-summary',   label: 'Tổng hợp tháng · Rate + Δ', defaultCollapsed: true },
+  { id: 'tier-1-holdings',  label: 'Tầng 1 · Quỹ & Người', defaultCollapsed: false },
+  { id: 'tier-2-flow',      label: 'Tầng 2 · Dòng Tiền Quỹ', defaultCollapsed: false },
+  { id: 'tier-3-topup',     label: 'Tầng 3 · Nạp Ngân Sách', defaultCollapsed: false },
+  { id: 'tier-4-summary',   label: 'Tầng 4 · Rate/Tháng',    defaultCollapsed: true },
 ];
 
 // D142 · V4 · KPI Tầng 0 khai BẰNG DỮ LIỆU (§0.1e · di dời được · D133b · Jason
@@ -322,6 +334,12 @@ export default function FundWorkspace({
   const [summary] = useState(initialSummary);
   const [rateMatrix] = useState(initialRateMatrix);
   const [profitSplits, setProfitSplits] = useState<ProfitSplitRow[]>(initialProfitSplits);
+  // K-TREASURY-FUND-V2-HF-α V-5: compact date-range pill trigger + expandable
+  // form panel. Spec:210-216 shows CLOSED state only (calendar_month · range
+  // text in Geist Mono · expand_more chevron). OPEN state unspecified → reuse
+  // existing DateRangePicker form unchanged (D241/D269 preserved · URL param
+  // push behavior intact).
+  const [dateRangeOpen, setDateRangeOpen] = useState(false);
 
   // §K6-β3-b-2 · D226 · union giữ đủ 3 tab để logic khớp không đổi; khi
   // !expenseVisible tab 'expense' bị ẨN khỏi TabList (không empty tab)
@@ -466,15 +484,13 @@ export default function FundWorkspace({
   const kpiCtx: KpiRenderCtx = { summary, totalWithdrawnVnd, conGiuOfMe, pnl, period };
 
   return (
-    <div className="tfv2-page" data-page="treasury-fund-v2">
+    <div className="tfv2-page tfv2-root" data-page="treasury-fund-v2">
       {/* Header — H1 "Tổng Quỹ" (drop legacy "Treasury · " prefix per spec:128) +
           3-node breadcrumb (spec:129-132) + Mở tất cả/Gập tất cả toolbar (spec:135-138). */}
       <header className="tfv2-header">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="tfv2-h1">Tổng Quỹ</h1>
-            <ExplainButton topic="billing-canon" />
-          </div>
+          {/* HF-α V-4: remove ExplainButton — spec:126-137 header block has H1 + breadcrumb only, no tooltip button */}
+          <h1 className="tfv2-h1">Tổng Quỹ</h1>
           <div className="tfv2-breadcrumb">
             <span>Treasury › Fund</span>
             <span className="tfv2-breadcrumb-pill">Founder</span>
@@ -506,7 +522,7 @@ export default function FundWorkspace({
               <span className="tfv2-kpi-value">{def.render(kpiCtx)}</span>
               {barPct != null && (
                 <div className="tfv2-kpi-bar-track">
-                  <div className={'tfv2-kpi-bar-fill tfv2-kpi-bar-fill--' + def.tone} style={{ width: `${barPct}%` }} />
+                  <div className={'tfv2-kpi-bar-fill v2grow tfv2-kpi-bar-fill--' + def.tone} style={{ width: `${barPct}%` }} />
                 </div>
               )}
               {/* Số dư ròng + Lãi/Lỗ kỳ mang sparkline trang trí (spec:145-148/170-173) —
@@ -583,10 +599,28 @@ export default function FundWorkspace({
           (giữa vùng luỹ kế Tầng 1 và vùng "chảy" Tầng 2/3/4). Vị trí tự nói phạm
           vi — không tag từng số. DÙNG LẠI DateRangePicker của /expenses (RULE-3).
           `<div>` KHÔNG `<section>` — giữ đúng A08 main section=4 (chỉ Tầng 1-4). */}
+      {/* HF-α V-5 · compact pill trigger (spec:210-216) + expandable panel with
+          existing DateRangePicker (D241/D269 preserved). CLOSED state matches
+          spec 1:1: calendar_month + range text Geist Mono + expand_more. */}
       <div className="tfv2-daterange-strip">
-        <div className="tfv2-daterange-pill">
-          <span className="tfv2-daterange-icon"><MSIcon name="calendar_month" size={15} /></span>
-          <DateRangePicker initialFrom={period.from} initialTo={period.to} />
+        <div className="tfv2-daterange-pill-wrap">
+          <button
+            type="button"
+            className="tfv2-daterange-pill-trigger"
+            onClick={() => setDateRangeOpen((v) => !v)}
+            aria-expanded={dateRangeOpen}
+            aria-controls="tfv2-daterange-panel"
+            aria-label={dateRangeOpen ? 'Đóng bộ chọn kỳ' : 'Mở bộ chọn kỳ'}
+          >
+            <span className="tfv2-daterange-icon"><MSIcon name="calendar_month" size={15} /></span>
+            <span className="tfv2-daterange-range-text">{fmtRangeDDMMYYYY(period.from)} → {fmtRangeDDMMYYYY(period.to)}</span>
+            <MSIcon name="expand_more" size={14} className={dateRangeOpen ? 'tfv2-daterange-chev--open' : undefined} />
+          </button>
+          {dateRangeOpen && (
+            <div id="tfv2-daterange-panel" className="tfv2-daterange-panel">
+              <DateRangePicker initialFrom={period.from} initialTo={period.to} />
+            </div>
+          )}
         </div>
         <span className="tfv2-daterange-scope">áp cho Tầng 2 · 3 · 4 và ô &quot;Lãi/Lỗ kỳ&quot;</span>
       </div>

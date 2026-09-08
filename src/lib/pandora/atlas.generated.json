@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-08T11:32:36+07:00",
-  "gitSha": "8a3c38e",
+  "generatedAt": "2026-09-08T15:02:33+07:00",
+  "gitSha": "b74d82a",
   "counts": {
     "pages": 69,
     "apiRoutes": 212,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 286,
-    "edges": 1338,
+    "edges": 1337,
     "gates": 287,
     "unmappedSources": 0,
     "duplicateSymbols": 118,
     "duplicateBlocks": 68,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3506,
+    "totalLoadEdge": 3503,
     "totalLoadGate": 354,
-    "totalLoadTotal": 3860,
+    "totalLoadTotal": 3857,
     "playbookBasenameConflict": 0,
     "found": 597,
     "scanned": 597,
@@ -12577,13 +12577,6 @@
       "toType": "page",
       "kind": "import",
       "typeOnly": true
-    },
-    {
-      "from": "/treasury/fund",
-      "fromType": "page",
-      "to": "src/components/ExplainButton.tsx",
-      "toType": "component",
-      "kind": "import"
     },
     {
       "from": "/treasury/fund",
@@ -25508,7 +25501,7 @@
           },
           {
             "file": "src/app/(dash)/treasury/fund/FundWorkspace.tsx",
-            "line": 163
+            "line": 162
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -27042,7 +27035,7 @@
         "dedupeId": "block:0566aec118f784a3",
         "hash": "0566aec118f784a3",
         "size": 20,
-        "count": 4,
+        "count": 3,
         "preview": "<td>",
         "locations": [
           {
@@ -27054,11 +27047,6 @@
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
             "startLine": 234,
             "endLine": 253
-          },
-          {
-            "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
-            "startLine": 224,
-            "endLine": 243
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -27262,7 +27250,7 @@
         "dedupeId": "block:2dc6a3ec6b307a70",
         "hash": "2dc6a3ec6b307a70",
         "size": 20,
-        "count": 4,
+        "count": 3,
         "preview": "</td>",
         "locations": [
           {
@@ -27274,11 +27262,6 @@
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
             "startLine": 233,
             "endLine": 252
-          },
-          {
-            "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
-            "startLine": 223,
-            "endLine": 242
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -27545,7 +27528,7 @@
         "dedupeId": "block:5dd906b96b79b403",
         "hash": "5dd906b96b79b403",
         "size": 20,
-        "count": 4,
+        "count": 3,
         "preview": "className=\"th-btn-mini th-btn-primary\"",
         "locations": [
           {
@@ -27557,11 +27540,6 @@
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
             "startLine": 238,
             "endLine": 257
-          },
-          {
-            "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
-            "startLine": 228,
-            "endLine": 247
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -27597,7 +27575,7 @@
         "dedupeId": "block:7865b03c78db31c0",
         "hash": "7865b03c78db31c0",
         "size": 20,
-        "count": 4,
+        "count": 3,
         "preview": "onClick={submitAddRow}",
         "locations": [
           {
@@ -27609,11 +27587,6 @@
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
             "startLine": 239,
             "endLine": 259
-          },
-          {
-            "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
-            "startLine": 229,
-            "endLine": 249
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -27701,7 +27674,7 @@
         "dedupeId": "block:85cbe0991ea60a84",
         "hash": "85cbe0991ea60a84",
         "size": 20,
-        "count": 4,
+        "count": 3,
         "preview": "disabled={busy}",
         "locations": [
           {
@@ -27713,11 +27686,6 @@
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
             "startLine": 240,
             "endLine": 260
-          },
-          {
-            "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
-            "startLine": 230,
-            "endLine": 250
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -27747,8 +27715,8 @@
           },
           {
             "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
-            "startLine": 225,
-            "endLine": 244
+            "startLine": 230,
+            "endLine": 249
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -28035,7 +28003,7 @@
         "dedupeId": "block:cccaacf44759c7e4",
         "hash": "cccaacf44759c7e4",
         "size": 20,
-        "count": 4,
+        "count": 3,
         "preview": "type=\"button\"",
         "locations": [
           {
@@ -28047,11 +28015,6 @@
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
             "startLine": 237,
             "endLine": 256
-          },
-          {
-            "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
-            "startLine": 227,
-            "endLine": 246
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -28234,7 +28197,7 @@
         "dedupeId": "block:e27bc0794d893332",
         "hash": "e27bc0794d893332",
         "size": 20,
-        "count": 4,
+        "count": 3,
         "preview": "<button",
         "locations": [
           {
@@ -28246,11 +28209,6 @@
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
             "startLine": 236,
             "endLine": 255
-          },
-          {
-            "file": "src/app/(dash)/treasury/fund/_components/ProfitSplitPanel.tsx",
-            "startLine": 226,
-            "endLine": 245
           },
           {
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
@@ -28600,9 +28558,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3506,
+    "edge": 3503,
     "gate": 354,
-    "total": 3860
+    "total": 3857
   },
   "playbookBasenameConflict": []
 }
