@@ -154,6 +154,14 @@ export default function ProfitSplitPanel({ initialRows, founders, canManage, onR
     }).catch((e) => setError(e instanceof Error ? e.message : String(e)));
   }
 
+  // K-TREASURY-FUND-V2-HF-α · V-7 + A09 · chip strip display (spec:304-315).
+  // Table structure was the 4th <table> on the page and drove A09 fail (spec 3).
+  // Rewritten to chip-strip <div> layout. CRUD preserved:
+  //   · "+ Chia lãi" opens inline add form as chip-shaped fieldset (not <tr>)
+  //   · Per-chip: click "Vốn góp"/"Chia về túi" pill toggles toCapital
+  //   · Per-chip trash button opens inline confirm (chip flips to confirm mode)
+  // FOUNDER+ gate (canManage) unchanged; POST /api/treasury/profit-split
+  // unchanged; row data model unchanged. Only render shape changes.
   return (
     <div className="th-ledger">
       <div className="th-ledger-head">
@@ -169,143 +177,150 @@ export default function ProfitSplitPanel({ initialRows, founders, canManage, onR
         )}
       </div>
 
-      <div className="th-ledger-table-wrap">
-        <table className="th-ledger-table">
-          <thead>
-            <tr>
-              <th style={{ width: 110 }}>Tháng</th>
-              <th style={{ width: 160 }}>Người nhận</th>
-              <th style={{ width: 150, textAlign: 'right' }}>Số tiền (VNĐ)</th>
-              <th style={{ width: 150 }}>Chuyển vốn góp?</th>
-              <th>Ghi chú</th>
-              {canManage && <th style={{ width: 88 }}></th>}
-            </tr>
-          </thead>
-          <tbody>
-            {adding && canManage && (
-              <LedgerRowInputTr
-                colCount={canManage ? 6 : 5}
-                onSubmit={submitAddRow}
-                onCancel={cancelAddRow}
-                busy={busy}
-                error={error}
-                firstInputRef={firstRef}
-              >
-                <td>
-                  <input
-                    ref={firstRef as React.RefObject<HTMLInputElement>}
-                    type="month"
-                    value={month}
-                    onChange={(e) => setMonth(e.target.value)}
-                    className="lp-input w-full"
-                    disabled={busy}
-                  />
-                </td>
-                <td>
-                  <select value={contributorUserId} onChange={(e) => setContributorUserId(e.target.value)} className="lp-input w-full" disabled={busy}>
-                    <option value="">— Chọn —</option>
-                    {founders.map((f) => (
-                      <option key={f.id} value={f.id}>{f.name}</option>
-                    ))}
-                  </select>
-                </td>
-                <td>
-                  <input type="number" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} className="lp-input w-full" style={{ textAlign: 'right' }} placeholder="0" disabled={busy} />
-                </td>
-                <td>
-                  <label className="text-sm flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" className="lp-checkbox" checked={toCapital} onChange={(e) => setToCapital(e.target.checked)} disabled={busy} />
-                    <span>{toCapital ? 'Vốn góp' : 'Chia về túi'}</span>
-                  </label>
-                </td>
-                <td>
-                  <input type="text" value={note} onChange={(e) => setNote(e.target.value)} className="lp-input w-full" placeholder="Ghi chú (tuỳ chọn)" disabled={busy} />
-                </td>
-                <td>
-                  <div className="th-ledger-actions">
-                    <button
-                      type="button"
-                      className="th-btn-mini th-btn-primary"
-                      onClick={submitAddRow}
-                      disabled={busy}
-                      title="Ctrl+Enter để lưu"
-                    >
-                      {busy ? '…' : 'Lưu'}
-                    </button>
-                    <button
-                      type="button"
-                      className="th-btn-mini"
-                      onClick={cancelAddRow}
-                      disabled={busy}
-                      title="Esc để huỷ"
-                    >
-                      Huỷ
-                    </button>
-                  </div>
-                </td>
-              </LedgerRowInputTr>
-            )}
+      {adding && canManage && (
+        <div className="tfv2-profit-add" role="group" aria-label="Thêm lần chia lãi">
+          <input
+            ref={firstRef as React.RefObject<HTMLInputElement>}
+            type="month"
+            value={month}
+            onChange={(e) => setMonth(e.target.value)}
+            className="lp-input"
+            disabled={busy}
+            aria-label="Tháng"
+            style={{ minWidth: 110 }}
+          />
+          <select
+            value={contributorUserId}
+            onChange={(e) => setContributorUserId(e.target.value)}
+            className="lp-input"
+            disabled={busy}
+            aria-label="Người nhận"
+            style={{ minWidth: 140 }}
+          >
+            <option value="">— Chọn người —</option>
+            {founders.map((f) => (
+              <option key={f.id} value={f.id}>{f.name}</option>
+            ))}
+          </select>
+          <input
+            type="number"
+            step="1"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            className="lp-input"
+            style={{ textAlign: 'right', minWidth: 130 }}
+            placeholder="Số tiền (VNĐ)"
+            disabled={busy}
+            aria-label="Số tiền"
+          />
+          <label className="text-sm flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" className="lp-checkbox" checked={toCapital} onChange={(e) => setToCapital(e.target.checked)} disabled={busy} />
+            <span>{toCapital ? 'Vốn góp' : 'Chia về túi'}</span>
+          </label>
+          <input
+            type="text"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            className="lp-input"
+            style={{ flex: 1, minWidth: 120 }}
+            placeholder="Ghi chú (tuỳ chọn)"
+            disabled={busy}
+            aria-label="Ghi chú"
+          />
+          <div className="th-ledger-actions">
+            <button
+              type="button"
+              className="th-btn-mini th-btn-primary"
+              onClick={submitAddRow}
+              disabled={busy}
+              title="Ctrl+Enter để lưu"
+            >
+              {busy ? '…' : 'Lưu'}
+            </button>
+            <button
+              type="button"
+              className="th-btn-mini"
+              onClick={cancelAddRow}
+              disabled={busy}
+              title="Esc để huỷ"
+            >
+              Huỷ
+            </button>
+          </div>
+          {error && (
+            <div className="th-ledger-error" role="alert" style={{ flexBasis: '100%' }}>{error}</div>
+          )}
+        </div>
+      )}
 
-            {rows.length === 0 && !adding && (
-              <tr>
-                <td colSpan={canManage ? 6 : 5} className="th-ledger-empty">Chưa có lần chia lãi nào.</td>
-              </tr>
-            )}
-
-            {rows.map((r) => {
-              const isConfirming = del.confirmingId === r.id;
-              const isDeleting = del.deletingId === r.id;
-              if (isConfirming) {
-                return (
-                  <tr key={r.id} className="th-ledger-confirm-row">
-                    <td colSpan={canManage ? 6 : 5}>
-                      <div className="th-ledger-confirm-inner">
-                        <span className="th-ledger-confirm-msg">Xoá lần chia lãi tháng {r.month} · {fmtVnd(r.amount)}?</span>
-                        <div className="th-ledger-actions">
-                          <button
-                            type="button"
-                            className="th-btn-mini th-btn-danger"
-                            onClick={() => performDelete(r.id)}
-                            disabled={isDeleting}
-                          >{isDeleting ? '…' : 'Xoá'}</button>
-                          <button
-                            type="button"
-                            className="th-btn-mini"
-                            onClick={del.cancel}
-                            disabled={isDeleting}
-                          >Huỷ</button>
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              }
+      {rows.length === 0 && !adding ? (
+        <div className="tfv2-profit-chips-empty">Chưa có lần chia lãi nào.</div>
+      ) : (
+        <div className="tfv2-profit-chips">
+          {rows.map((r) => {
+            const isConfirming = del.confirmingId === r.id;
+            const isDeleting = del.deletingId === r.id;
+            const name = namesByUid.get(r.contributorUserId) || `người dùng đã xoá (#${r.contributorUserId})`;
+            if (isConfirming) {
               return (
-                <tr key={r.id}>
-                  <td>{r.month}</td>
-                  <td>{namesByUid.get(r.contributorUserId) || `người dùng đã xoá (#${r.contributorUserId})`}</td>
-                  <td style={{ textAlign: 'right' }}>{fmtVnd(r.amount)}</td>
-                  <td>
-                    <label className="text-sm flex items-center gap-2" style={{ cursor: canManage ? 'pointer' : 'default' }}>
-                      <input type="checkbox" className="lp-checkbox" checked={r.toCapital} onChange={() => toggleCapital(r)} disabled={!canManage || busy} />
-                      <span>{r.toCapital ? 'Vốn góp' : 'Chia về túi'}</span>
-                    </label>
-                  </td>
-                  <td>{r.note || ''}</td>
-                  {canManage && (
-                    <td>
-                      <button type="button" className="th-btn-mini" onClick={() => del.askDelete(r.id)}>Xoá</button>
-                    </td>
-                  )}
-                </tr>
+                <span key={r.id} className="tfv2-profit-chip tfv2-profit-chip--confirm" role="alertdialog" aria-label={`Xoá lần chia ${r.month}?`}>
+                  Xoá {r.month} · {fmtVnd(r.amount)}?
+                  <button
+                    type="button"
+                    className="th-btn-mini th-btn-danger"
+                    onClick={() => performDelete(r.id)}
+                    disabled={isDeleting}
+                    style={{ marginLeft: 6 }}
+                  >{isDeleting ? '…' : 'Xoá'}</button>
+                  <button
+                    type="button"
+                    className="th-btn-mini"
+                    onClick={del.cancel}
+                    disabled={isDeleting}
+                  >Huỷ</button>
+                </span>
               );
-            })}
-          </tbody>
-        </table>
-        {error && !adding && (
-          <div className="th-ledger-error" role="alert">{error}</div>
-        )}
-      </div>
+            }
+            return (
+              <span key={r.id} className="tfv2-profit-chip">
+                {r.month} · {name}{' '}
+                <b className={r.toCapital ? 'tfv2-profit-chip-amount--pos' : 'tfv2-profit-chip-amount--neutral'}>
+                  {r.toCapital ? '+' : ''}{fmtVnd(r.amount)}
+                </b>
+                {canManage ? (
+                  <button
+                    type="button"
+                    onClick={() => toggleCapital(r)}
+                    disabled={busy}
+                    className={r.toCapital ? 'tfv2-profit-chip-tag--in' : 'tfv2-profit-chip-tag--out'}
+                    title={r.toCapital ? 'Đang tick vào vốn — click để đổi thành rút mặt' : 'Đang rút mặt — click để tick vào vốn'}
+                    style={{ cursor: 'pointer', border: 0 }}
+                  >
+                    {r.toCapital ? 'nhập quỹ' : 'rút mặt'}
+                  </button>
+                ) : (
+                  <span className={r.toCapital ? 'tfv2-profit-chip-tag--in' : 'tfv2-profit-chip-tag--out'}>
+                    {r.toCapital ? 'nhập quỹ' : 'rút mặt'}
+                  </span>
+                )}
+                {r.note && <span className="tfv2-profit-chip-note" title={r.note} style={{ color: 'var(--fg-muted)', fontSize: 11 }}>· {r.note}</span>}
+                {canManage && (
+                  <button
+                    type="button"
+                    onClick={() => del.askDelete(r.id)}
+                    aria-label="Xoá"
+                    title="Xoá"
+                    style={{ background: 'none', border: 0, cursor: 'pointer', color: 'var(--fg-muted)', padding: 0, marginLeft: 2 }}
+                  >×</button>
+                )}
+              </span>
+            );
+          })}
+        </div>
+      )}
+      {error && !adding && (
+        <div className="th-ledger-error" role="alert">{error}</div>
+      )}
     </div>
   );
 }
