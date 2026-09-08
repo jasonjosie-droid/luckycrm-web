@@ -750,8 +750,12 @@ function runMutS3(patchFn, label) {
   // prisma.taxonomy.findMany({kind:'STAGE'}) call — Taxonomy STAGE options moved from server
   // fetch to STAGE_KEY_TO_VN static map (spec-first English chip + VN Taxonomy cell 2-axis).
   // Target: 315.
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 315,
-    `[MUT⑳] shift phải bằng ĐÚNG 315 db edges (prior 316 · K-AFFOFF-V2-β -1 net after retiring prisma.taxonomy findMany in page.tsx). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  // K-AFFOFF-V2-γ (2026-09-08 · D381 §RESEARCH-STATUS amendment): -1 db edge because
+  // src/lib/offers/list.ts retired the prisma.user.findMany({where:{id:{in:createdByIds}}})
+  // batch resolver — Người tìm column dropped (spec has 11 cols · one person column Người chạy).
+  // Target: 314.
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 314,
+    `[MUT⑳] shift phải bằng ĐÚNG 314 db edges (prior 315 · K-AFFOFF-V2-γ -1 net after retiring prisma.user findMany in offers/list.ts createdBy resolver). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

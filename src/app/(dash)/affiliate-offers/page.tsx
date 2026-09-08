@@ -20,6 +20,7 @@ import { fmtDate, fmtMoney } from '@/lib/format';
 import { MSIcon, type MSIconName } from '@/components/shell/icons';
 import { MONEY_LABELS } from '@/lib/field-registry';
 import { WorkflowLadderChips, type LadderChip, type LadderStageKey } from '@/components/filter-chips/WorkflowLadderChips';
+import { avatarHue, HUE_STYLES } from '@/lib/color-hash';
 
 export const dynamic = 'force-dynamic';
 
@@ -407,7 +408,14 @@ function OffersToolbar({ q, stageKey }: { q: string; stageKey: LadderStageKey | 
   );
 }
 
-// ─── OffersTable (V1) ───────────────────────────────────────────────────
+// ─── OffersTable · K-AFFOFF-V2-γ · spec:218-315 ─────────────────────────
+// 11-column layout mirrors spec baked table region. Người tìm (createdByName)
+// dropped γ (spec has one person column · Người chạy = assignedEmployee).
+// Two avatar bubbles per row via color-hash: Offer 26px (7px radius) in Offer
+// cell · Runner 18px (50% radius) in Người chạy cell · both bind --raw-avatar-*
+// through HUE_STYLES map (D380 §AVATAR-AMBER GUARD · single-consumer identity).
+// Blacklisted row: opacity 0.75 on Offer inner + line-through on link + muted
+// --dv2-fg-mute-3 on other cells (spec:302-315).
 
 function OffersTable({
   rows,
@@ -442,75 +450,132 @@ function OffersTable({
             <th scope="col" className="text-right px-3 py-2">Refs</th>
             <th scope="col" className="text-right px-3 py-2">CIDs</th>
             <th scope="col" className="text-left px-3 py-2">Người chạy</th>
-            <th scope="col" className="text-left px-3 py-2">Người tìm</th>
             <th scope="col" className="text-left px-3 py-2">Cập nhật</th>
           </tr>
         </thead>
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={12} className="text-center text-secondary py-8">
+              <td colSpan={11} className="text-center text-secondary py-8">
                 {tab === 'blacklist'
                   ? 'Chưa có offer nào bị blacklist (chờ N4a mở luồng).'
                   : 'Không có offer nào khớp bộ lọc hiện tại.'}
               </td>
             </tr>
           ) : (
-            rows.map((r) => (
-              <tr key={r.id} className="border-b border-decorative last:border-0">
-                {/* Offer + status badge + badge "thiếu domain" nếu tab All */}
-                <td className="text-left px-3 py-2">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <Link
-                      href={`/affiliate-offers/${r.id}`}
-                      className="text-link font-semibold hover:underline"
+            rows.map((r) => {
+              const isBlacklisted = (r.status || '').toUpperCase() === 'BLACKLISTED';
+              const offerHue = HUE_STYLES[avatarHue(r.offerName)];
+              const offerLetter = ((r.offerName ?? '').trim().charAt(0) || '·').toUpperCase();
+              const runnerName = r.assignedEmployee?.name ?? null;
+              const runnerHue = HUE_STYLES[avatarHue(runnerName)];
+              const runnerLetter = ((runnerName ?? '').trim().charAt(0) || '·').toUpperCase();
+              const mutedCell = isBlacklisted
+                ? { color: 'var(--dv2-fg-mute-3)' as const }
+                : undefined;
+              return (
+                <tr key={r.id} className="border-b border-decorative last:border-0">
+                  {/* Offer cell · avatar 26px + link + status chip + optional "thiếu domain" · spec:236-247 */}
+                  <td className="text-left px-3 py-2">
+                    <div
+                      className="flex items-center gap-2.5"
+                      style={isBlacklisted ? { opacity: 0.75 } : undefined}
                     >
-                      {r.offerName || '—'}
-                    </Link>
-                    <StatusBadge status={r.status} />
-                    {tab === 'all' && r.hasEmptyDomain && (
-                      <span className="inline-flex items-center rounded-field border border-status-warn-line bg-status-warn-bg text-status-warn-fg px-1.5 py-0.5 text-xs font-medium">
-                        thiếu domain
+                      <span
+                        className="inline-flex items-center justify-center flex-shrink-0"
+                        style={{
+                          width: 26,
+                          height: 26,
+                          borderRadius: 7,
+                          background: offerHue.bg,
+                          color: offerHue.fg,
+                          fontSize: 12,
+                          fontWeight: 700,
+                        }}
+                        aria-hidden="true"
+                      >
+                        {offerLetter}
                       </span>
-                    )}
-                  </div>
-                  {r.landingDomain ? (
-                    <div className="text-xs text-secondary mt-0.5">{r.landingDomain}</div>
-                  ) : null}
-                </td>
-                <td className="text-left px-3 py-2 font-mono text-xs text-secondary">
-                  {r.projectCode || '—'}
-                </td>
-                <td className="text-left px-3 py-2 text-secondary text-xs">{r.stage || '—'}</td>
-                <td className="text-left px-3 py-2 text-secondary text-xs">{r.niche || '—'}</td>
-                <td className="text-right px-3 py-2 tabular-nums text-secondary">
-                  {r.trafficMonthly != null ? r.trafficMonthly.toLocaleString('en-US') : '—'}
-                </td>
-                <td className="text-left px-3 py-2 text-secondary text-xs">
-                  {r.affiliateNetwork || '—'}
-                </td>
-                <td className="text-right px-3 py-2 tabular-nums">
-                  {showMoney
-                    ? (r.commissionPct != null ? `${Number(r.commissionPct).toFixed(2)}%` : '—')
-                    : <span className="text-secondary italic">ẩn</span>}
-                </td>
-                <td className="text-right px-3 py-2 tabular-nums text-secondary">
-                  {r._count.childOffers}
-                </td>
-                <td className="text-right px-3 py-2 tabular-nums text-secondary">
-                  {r._count.assignedAccounts}
-                </td>
-                <td className="text-left px-3 py-2 text-secondary text-xs">
-                  {r.assignedEmployee?.name || '—'}
-                </td>
-                <td className="text-left px-3 py-2 text-secondary text-xs">
-                  {r.createdByName || '—'}
-                </td>
-                <td className="text-left px-3 py-2 text-secondary text-xs">
-                  {fmtDate(r.updatedAt)}
-                </td>
-              </tr>
-            ))
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <Link
+                            href={`/affiliate-offers/${r.id}`}
+                            className="text-link font-semibold hover:underline"
+                            style={isBlacklisted ? { textDecoration: 'line-through' } : undefined}
+                          >
+                            {r.offerName || '—'}
+                          </Link>
+                          <StatusBadge status={r.status} />
+                          {tab === 'all' && r.hasEmptyDomain && (
+                            <span className="inline-flex items-center rounded-field border border-status-warn-line bg-status-warn-bg text-status-warn-fg px-1.5 py-0.5 text-xs font-medium">
+                              thiếu domain
+                            </span>
+                          )}
+                        </div>
+                        {r.landingDomain ? (
+                          <div className="text-xs text-secondary mt-0.5">{r.landingDomain}</div>
+                        ) : null}
+                      </div>
+                    </div>
+                  </td>
+                  <td
+                    className="text-left px-3 py-2 font-mono text-xs text-secondary"
+                    style={mutedCell}
+                  >
+                    {r.projectCode || '—'}
+                  </td>
+                  <td className="text-left px-3 py-2 text-secondary text-xs" style={mutedCell}>
+                    {r.stage || '—'}
+                  </td>
+                  <td className="text-left px-3 py-2 text-secondary text-xs" style={mutedCell}>
+                    {r.niche || '—'}
+                  </td>
+                  <td className="text-right px-3 py-2 tabular-nums text-secondary" style={mutedCell}>
+                    {r.trafficMonthly != null ? r.trafficMonthly.toLocaleString('en-US') : '—'}
+                  </td>
+                  <td className="text-left px-3 py-2 text-secondary text-xs" style={mutedCell}>
+                    {r.affiliateNetwork || '—'}
+                  </td>
+                  <td className="text-right px-3 py-2 tabular-nums" style={mutedCell}>
+                    {showMoney
+                      ? (r.commissionPct != null ? `${Number(r.commissionPct).toFixed(2)}%` : '—')
+                      : <span className="text-secondary italic">ẩn</span>}
+                  </td>
+                  <td className="text-right px-3 py-2 tabular-nums text-secondary" style={mutedCell}>
+                    {r._count.childOffers}
+                  </td>
+                  <td className="text-right px-3 py-2 tabular-nums text-secondary" style={mutedCell}>
+                    {r._count.assignedAccounts}
+                  </td>
+                  {/* Người chạy cell · avatar 18px round + name · spec:246 */}
+                  <td className="text-left px-3 py-2 text-secondary text-xs" style={mutedCell}>
+                    {runnerName ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span
+                          className="inline-flex items-center justify-center flex-shrink-0"
+                          style={{
+                            width: 18,
+                            height: 18,
+                            borderRadius: '50%',
+                            background: runnerHue.bg,
+                            color: runnerHue.fg,
+                            fontSize: 9,
+                            fontWeight: 700,
+                          }}
+                          aria-hidden="true"
+                        >
+                          {runnerLetter}
+                        </span>
+                        {runnerName}
+                      </span>
+                    ) : '—'}
+                  </td>
+                  <td className="text-left px-3 py-2 text-secondary text-xs" style={mutedCell}>
+                    {fmtDate(r.updatedAt)}
+                  </td>
+                </tr>
+              );
+            })
           )}
         </tbody>
       </table>
@@ -520,13 +585,36 @@ function OffersTable({
 
 function StatusBadge({ status }: { status: string }) {
   const s = (status || 'ACTIVE').toUpperCase();
-  const cls = s === 'BLACKLISTED'
-    ? 'border-status-bad-line bg-status-bad-bg text-status-bad-fg'
-    : s === 'PAUSED'
-    ? 'border-status-warn-line bg-status-warn-bg text-status-warn-fg'
-    : 'border-status-good-line bg-status-good-bg text-status-good-fg';
+  if (s === 'BLACKLISTED') {
+    return (
+      <span className="inline-flex items-center rounded-field border border-status-bad-line bg-status-bad-bg text-status-bad-fg px-1.5 py-0.5 text-xs font-medium">
+        {s}
+      </span>
+    );
+  }
+  if (s === 'PAUSED') {
+    return (
+      <span className="inline-flex items-center rounded-field border border-status-warn-line bg-status-warn-bg text-status-warn-fg px-1.5 py-0.5 text-xs font-medium">
+        {s}
+      </span>
+    );
+  }
+  if (s === 'RESEARCH') {
+    return (
+      <span
+        className="inline-flex items-center rounded-field px-1.5 py-0.5 text-xs font-medium"
+        style={{
+          background: 'var(--affoff-status-research-bg)',
+          color: 'var(--affoff-status-research-fg)',
+          border: '1px solid var(--affoff-status-research-border)',
+        }}
+      >
+        {s}
+      </span>
+    );
+  }
   return (
-    <span className={`inline-flex items-center rounded-field border px-1.5 py-0.5 text-xs font-medium ${cls}`}>
+    <span className="inline-flex items-center rounded-field border border-status-good-line bg-status-good-bg text-status-good-fg px-1.5 py-0.5 text-xs font-medium">
       {s}
     </span>
   );

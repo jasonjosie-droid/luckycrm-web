@@ -1453,6 +1453,19 @@ html {
   --affoff-apply-fg:     #5b21b6; /* accent-700 · Áp dụng button fg · spec:209 */
   --affoff-apply-border: #ddd6fe; /* accent-200 · Áp dụng button border · spec:209 */
   /* CR --affoff-apply-fg ↔ --affoff-apply-bg = 8.19:1 · S-19 5.5 PASS · WCAG-verified 08/09 */
+
+  /* ── AFFOFF STATUS RESEARCH · OffersTable StatusBadge neutral chip ─────
+     K-AFFOFF-V2-γ · minted because --status-*-{bg,fg,border} family has no
+     `neutral` slot LKCRM-wide (only good/warn/bad/info exist L2 §2.10).
+     SOLE CONSUMER: src/app/(dash)/affiliate-offers/page.tsx StatusBadge
+     RESEARCH case (D381 §RESEARCH-STATUS · promoted to shared
+     --status-neutral-* would require MASTER phán + palette PR).
+     Palette-share zinc primitives with --ladder-pause-* (identity via
+     token name split · pause ≠ research semantically). */
+  --affoff-status-research-bg:     #f4f4f5; /* zinc-100 · spec baked row 4 body chip · palette-share --ladder-pause-bg */
+  --affoff-status-research-fg:     #52525b; /* zinc-600 · palette-share --ladder-pause-fg */
+  --affoff-status-research-border: #e4e4e7; /* zinc-200 · palette-share --ladder-pause-border · matches --dv2-border literal */
+  /* CR --affoff-status-research-fg ↔ --affoff-status-research-bg = 7.03:1 · S-19 5.5 PASS · WCAG-verified 08/09 */
 }
 
 /* K-AFFOFF-V2-β · WorkflowLadderChips shape+state classes · D381

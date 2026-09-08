@@ -135,6 +135,7 @@
 .gap-1
 .gap-1\.5
 .gap-2
+.gap-2\.5
 .gap-3
 .gap-4
 .gap-5
@@ -214,6 +215,7 @@
 .lg\:grid-cols-4
 .lg\:grid-cols-\[1\.55fr_1fr\]
 .lg\:grid-cols-\[1fr_400px\]
+.line-through
 .list-decimal
 .list-disc
 .list-none

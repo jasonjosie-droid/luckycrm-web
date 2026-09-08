@@ -15,7 +15,6 @@ export type OfferTab = 'research' | 'running' | 'blacklist' | 'all';
 
 export type OfferListItem = Awaited<ReturnType<typeof listOffersRaw>>[number] & {
   hasEmptyDomain: boolean;
-  createdByName: string | null;
 };
 
 // 🟥 Export vì POST /api/offers dùng lại cùng shape để trả offer created —
@@ -149,24 +148,9 @@ export async function listOffers(
   // ⇒ Mastermind bỏ tick commission ⇒ LEADER mất mask ngay (β3-a foundation).
   const showMoney = await hasPermission(session, 'commission');
 
-  // Resolve createdBy tên: soft FK (no @relation trong schema — theo tiền lệ
-  // CommissionEntry.createdById + 6 mô hình khác, để xoá User không cascade
-  // sang money rows). Query 1 batch, map vào items.
-  const createdByIds = Array.from(
-    new Set(rows.map((r) => r.createdById).filter((v): v is number => v != null)),
-  );
-  const users = createdByIds.length
-    ? await prisma.user.findMany({
-        where: { id: { in: createdByIds } },
-        select: { id: true, name: true, email: true },
-      })
-    : [];
-  const userMap = new Map(users.map((u) => [u.id, u.name || u.email || `user#${u.id}`]));
-
   const items = rows.map((r) => ({
     ...maskOfferForMember(r, showMoney),
     hasEmptyDomain: r.landingDomain === '',
-    createdByName: r.createdById != null ? (userMap.get(r.createdById) ?? null) : null,
   }));
 
   return { items, showMoney };
