@@ -168,7 +168,107 @@ export default async function ProjectsPage({ searchParams }: PgProps) {
         totalRaw={items.length}
         filteredCount={filtered.length}
       />
+
+      {/* δ · FOOTER — spec baked lines 317-334
+          Static timestamp per K-AFFOFF-V2-δ MASTER-5e default (câu treo #a).
+          Future dynamic bind path: workspace.syncedAt or Date.now() at SSR render → K-AFFOFF-V2-δ-HF.
+          Tokens: --dv2-border · --dv2-brand-grad-footer · --dv2-link-mute · --dv2-surface
+          · --dv2-live-dot · --dv2-sync-dot-ring · --font-mono · --dv2-mono-fg · --dv2-mid-dot
+          · --dv2-refresh-fg — all K-DASH-V2 shipped, no new tokens minted. */}
+      <PageFooter />
     </main>
+  );
+}
+
+// ─── δ · PageFooter · spec:316-334 ──────────────────────────────────────
+// Route-level footer for /affiliate-offers only (spec observation scope 1 route).
+// Placement: below OffersTable inside route <main> per MASTER-5e default.
+// Refresh: <a href> for hard nav re-fetch (page is force-dynamic — no client component needed).
+
+function PageFooter() {
+  return (
+    <footer
+      style={{
+        marginTop: 24,
+        paddingTop: 14,
+        borderTop: '1px solid var(--dv2-border)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 12,
+        flexWrap: 'wrap',
+      }}
+    >
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 16 }}>
+        {/* Brand mini gradient · reuses --dv2-brand-grad-footer (K-DASH-V2 EXCEPTION site 4)
+            fontSize 13 (on-scale) vs spec 12.5px · G-16 R9-1 lock font-size scale · nearest approved. */}
+        <span
+          style={{
+            fontSize: 13,
+            fontWeight: 750,
+            letterSpacing: '-0.01em',
+            background: 'var(--dv2-brand-grad-footer)',
+            WebkitBackgroundClip: 'text',
+            backgroundClip: 'text',
+            color: 'transparent',
+          }}
+        >
+          Lucky CRM
+        </span>
+        {/* Links fontSize 12 (on-scale) vs spec 11.5px · G-16 R9-1 lock · nearest approved. */}
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 14, fontSize: 12, fontWeight: 500 }}>
+          <a href="/help" className="dv2-footer-link" style={{ color: 'var(--dv2-link-mute)', textDecoration: 'none' }}>
+            Trợ giúp
+          </a>
+          <a href="/docs" className="dv2-footer-link" style={{ color: 'var(--dv2-link-mute)', textDecoration: 'none' }}>
+            Tài liệu
+          </a>
+          <a href="/help/shortcuts" className="dv2-footer-link" style={{ color: 'var(--dv2-link-mute)', textDecoration: 'none' }}>
+            Phím tắt
+          </a>
+        </span>
+      </span>
+      <span
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          fontSize: 11,
+          fontWeight: 500,
+          color: 'var(--dv2-fg-mute)',
+          background: 'var(--dv2-surface)',
+          border: '1px solid var(--dv2-border)',
+          borderRadius: 999,
+          padding: '4px 12px',
+        }}
+      >
+        <span
+          style={{
+            width: 6,
+            height: 6,
+            borderRadius: '50%',
+            background: 'var(--dv2-live-dot)',
+            boxShadow: 'var(--dv2-sync-dot-ring)',
+          }}
+        />
+        <span>Đồng bộ lần cuối</span>
+        <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: 'var(--dv2-mono-fg)' }}>
+          13:18:20
+        </span>
+        <span style={{ color: 'var(--dv2-mid-dot)' }}>·</span>
+        <a
+          href="/affiliate-offers"
+          style={{
+            color: 'var(--dv2-refresh-fg)',
+            fontWeight: 600,
+            textDecoration: 'none',
+            fontSize: 11,
+          }}
+        >
+          Làm mới
+        </a>
+      </span>
+    </footer>
   );
 }
 
