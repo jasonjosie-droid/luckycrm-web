@@ -59,9 +59,9 @@ function extractArrayLiteral(src, constName) {
   const features = extractArrayLiteral(src, 'PERMISSIONS_FEATURES');
   assert(metrics && metrics.length === 8, `M1a · PERMISSIONS_METRICS.length === 8 (got ${metrics?.length})`);
   assert(tools && tools.length === 7, `M1b · PERMISSIONS_TOOLS.length === 7 (tools_menu + 6 · D71)`);
-  assert(features && features.length === 7, `M1c · PERMISSIONS_FEATURES.length === 7 (K3c-ACT-UI D297 · +activity_log)`);
+  assert(features && features.length === 8, `M1c · PERMISSIONS_FEATURES.length === 8 (K-TRAFFIC-V2-β D394 · +enrich-key-approve · K3c-ACT-UI +activity_log)`);
   const totalCount = (metrics?.length || 0) + (tools?.length || 0) + (features?.length || 0);
-  assert(totalCount === 22, `M1d · tổng 3 nhóm = 22 (K3c-ACT-UI bump 21→22 · got ${totalCount})`);
+  assert(totalCount === 23, `M1d · tổng 3 nhóm = 23 (K-TRAFFIC-V2-β bump 22→23 · K3c-ACT-UI bump 21→22 · got ${totalCount})`);
 
   // PERMISSIONS_ALL spread khai đủ 3 array — regex neo `...PERMISSIONS_METRICS ... PERMISSIONS_TOOLS ... PERMISSIONS_FEATURES`.
   assert(
@@ -69,10 +69,10 @@ function extractArrayLiteral(src, constName) {
     'M1e · PERMISSIONS_ALL = [...METRICS, ...TOOLS, ...FEATURES] (spread không chép tay)',
   );
 
-  // PERMISSION_META đủ 21 entry — đếm khoá dạng `key: 'x'` bên trong object.
+  // PERMISSION_META đủ 23 entry — đếm khoá dạng `key: 'x'` bên trong object.
   const metaBlock = src.match(/export const PERMISSION_META[\s\S]*?=\s*\{([\s\S]*?)^\};/m);
   const metaKeyCount = metaBlock ? (metaBlock[1].match(/\bkey:\s*['"][^'"]+['"]/g) || []).length : 0;
-  assert(metaKeyCount === 22, `M1f · PERMISSION_META có 22 entry (K3c-ACT-UI +activity_log · got ${metaKeyCount})`);
+  assert(metaKeyCount === 23, `M1f · PERMISSION_META có 23 entry (K-TRAFFIC-V2-β +enrich-key-approve · K3c-ACT-UI +activity_log · got ${metaKeyCount})`);
 
   // §3.1 CANON v2 · CẤM key `netCostDebt` (Total Bonus là khuyến mãi · D31b).
   const allKeys = [...(metrics || []), ...(tools || []), ...(features || [])];

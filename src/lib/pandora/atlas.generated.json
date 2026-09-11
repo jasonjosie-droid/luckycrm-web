@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-09-08T18:24:48+07:00",
-  "gitSha": "8f30648",
+  "generatedAt": "2026-09-12T08:39:08+07:00",
+  "gitSha": "3d7b8c6",
   "counts": {
-    "pages": 69,
-    "apiRoutes": 212,
-    "models": 96,
-    "libs": 217,
+    "pages": 70,
+    "apiRoutes": 217,
+    "models": 100,
+    "libs": 220,
     "navItems": 47,
     "lppFiles": 113,
     "lppBackground": 26,
@@ -13,20 +13,20 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
-    "drift": 286,
-    "edges": 1344,
-    "gates": 287,
+    "drift": 292,
+    "edges": 1355,
+    "gates": 293,
     "unmappedSources": 0,
-    "duplicateSymbols": 118,
-    "duplicateBlocks": 68,
+    "duplicateSymbols": 123,
+    "duplicateBlocks": 147,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3510,
-    "totalLoadGate": 354,
-    "totalLoadTotal": 3864,
+    "totalLoadEdge": 3538,
+    "totalLoadGate": 360,
+    "totalLoadTotal": 3898,
     "playbookBasenameConflict": 0,
-    "found": 603,
-    "scanned": 603,
+    "found": 612,
+    "scanned": 612,
     "unreadable": 0
   },
   "pages": [
@@ -268,7 +268,7 @@
     {
       "href": "/settings",
       "file": "src/app/(dash)/settings/page.tsx",
-      "hash": "d0659bbb"
+      "hash": "ed500b86"
     },
     {
       "href": "/settings/ai-keys",
@@ -294,6 +294,11 @@
       "href": "/settings/discovery-schedule",
       "file": "src/app/(dash)/settings/discovery-schedule/page.tsx",
       "hash": "8d3998be"
+    },
+    {
+      "href": "/settings/enrichment-providers",
+      "file": "src/app/(dash)/settings/enrichment-providers/page.tsx",
+      "hash": "617a0e71"
     },
     {
       "href": "/settings/feature-access",
@@ -1209,6 +1214,50 @@
       "hash": "eee8789b",
       "methods": [
         "POST"
+      ]
+    },
+    {
+      "path": "/api/enrichment/keys",
+      "file": "src/app/api/enrichment/keys/route.ts",
+      "hash": "bc29b763",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/enrichment/keys/[id]",
+      "file": "src/app/api/enrichment/keys/[id]/route.ts",
+      "hash": "714d3b4e",
+      "methods": [
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/enrichment/keys/probe",
+      "file": "src/app/api/enrichment/keys/probe/route.ts",
+      "hash": "625a1c3a",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/enrichment/keys/request",
+      "file": "src/app/api/enrichment/keys/request/route.ts",
+      "hash": "c9e928fb",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/enrichment/keys/request/[id]",
+      "file": "src/app/api/enrichment/keys/request/[id]/route.ts",
+      "hash": "25c7692d",
+      "methods": [
+        "PATCH",
+        "DELETE"
       ]
     },
     {
@@ -2179,242 +2228,262 @@
     {
       "name": "AccountDevice",
       "fields": 12,
-      "line": 2417
+      "line": 2505
     },
     {
       "name": "AccountStatementPeriod",
       "fields": 25,
-      "line": 657
+      "line": 663
     },
     {
       "name": "ActivityEvent",
       "fields": 13,
-      "line": 2516
+      "line": 2604
     },
     {
       "name": "AdCreative",
       "fields": 21,
-      "line": 2066
+      "line": 2154
     },
     {
       "name": "AdGroupEntity",
       "fields": 13,
-      "line": 2280
+      "line": 2368
     },
     {
       "name": "AdInventoryItem",
       "fields": 14,
-      "line": 2320
+      "line": 2408
     },
     {
       "name": "AdsScanSession",
       "fields": 16,
-      "line": 2213
+      "line": 2301
     },
     {
       "name": "AffiliateOffer",
       "fields": 50,
-      "line": 1292
+      "line": 1298
     },
     {
       "name": "AffiliateOfferCriterion",
       "fields": 6,
-      "line": 1388
+      "line": 1394
     },
     {
       "name": "AffiliateProgram",
       "fields": 24,
-      "line": 1997
+      "line": 2085
     },
     {
       "name": "AiInsight",
       "fields": 15,
-      "line": 1135
+      "line": 1141
     },
     {
       "name": "AiKey",
       "fields": 13,
-      "line": 1538
+      "line": 1544
     },
     {
       "name": "AiKeyGrant",
       "fields": 10,
-      "line": 1557
+      "line": 1563
     },
     {
       "name": "AiKeyRequest",
       "fields": 10,
-      "line": 1579
+      "line": 1585
     },
     {
       "name": "AiKeyUsage",
       "fields": 12,
-      "line": 1596
+      "line": 1602
     },
     {
       "name": "Alert",
       "fields": 18,
-      "line": 716
+      "line": 722
     },
     {
       "name": "AnomalyBaseline",
       "fields": 11,
-      "line": 1063
+      "line": 1069
     },
     {
       "name": "AnomalyDetection",
       "fields": 14,
-      "line": 1095
+      "line": 1101
     },
     {
       "name": "ApiKey",
       "fields": 13,
-      "line": 923
+      "line": 929
     },
     {
       "name": "AssetItem",
       "fields": 12,
-      "line": 2340
+      "line": 2428
     },
     {
       "name": "AttendanceRecord",
       "fields": 11,
-      "line": 840
+      "line": 846
     },
     {
       "name": "AudienceItem",
       "fields": 13,
-      "line": 2358
+      "line": 2446
     },
     {
       "name": "AuditLog",
       "fields": 9,
-      "line": 1157
+      "line": 1163
     },
     {
       "name": "Badge",
       "fields": 10,
-      "line": 883
+      "line": 889
     },
     {
       "name": "BillingSnapshot",
       "fields": 20,
-      "line": 607
+      "line": 613
     },
     {
       "name": "Campaign",
       "fields": 29,
-      "line": 544
+      "line": 550
     },
     {
       "name": "CampaignBatchJob",
       "fields": 13,
-      "line": 2250
+      "line": 2338
     },
     {
       "name": "CampaignDailyMetric",
       "fields": 13,
-      "line": 588
+      "line": 594
     },
     {
       "name": "CampaignOfferMap",
       "fields": 9,
-      "line": 1472
+      "line": 1478
     },
     {
       "name": "CampaignTopup",
       "fields": 23,
-      "line": 1819
+      "line": 1907
     },
     {
       "name": "CardAssignment",
       "fields": 8,
-      "line": 1920
+      "line": 2008
     },
     {
       "name": "CommissionEntry",
       "fields": 26,
-      "line": 1410
+      "line": 1416
     },
     {
       "name": "CrawlerToken",
       "fields": 8,
-      "line": 2165
+      "line": 2253
     },
     {
       "name": "CrawlJob",
       "fields": 14,
-      "line": 2030
+      "line": 2118
     },
     {
       "name": "CrawlSchedule",
       "fields": 10,
-      "line": 2117
+      "line": 2205
     },
     {
       "name": "CrawlSnapshot",
       "fields": 7,
-      "line": 2051
+      "line": 2139
     },
     {
       "name": "Currency",
       "fields": 11,
-      "line": 1883
+      "line": 1971
     },
     {
       "name": "CustodyBalanceSnapshot",
       "fields": 12,
-      "line": 1696
+      "line": 1784
     },
     {
       "name": "DailyRollup",
       "fields": 16,
-      "line": 1486
+      "line": 1492
     },
     {
       "name": "DailyRollupByOffer",
       "fields": 13,
-      "line": 1508
+      "line": 1514
     },
     {
       "name": "Department",
       "fields": 12,
-      "line": 250
+      "line": 256
     },
     {
       "name": "DeviceCommand",
       "fields": 11,
-      "line": 1046
+      "line": 1052
     },
     {
       "name": "DunsRecord",
       "fields": 8,
-      "line": 2149
+      "line": 2237
     },
     {
       "name": "EmailOtp",
       "fields": 8,
-      "line": 182
+      "line": 188
     },
     {
       "name": "Employee",
       "fields": 32,
-      "line": 273
+      "line": 279
     },
     {
       "name": "EmployeeBadge",
       "fields": 8,
-      "line": 896
+      "line": 902
+    },
+    {
+      "name": "EnrichmentProviderKey",
+      "fields": 13,
+      "line": 1629
+    },
+    {
+      "name": "EnrichmentProviderKeyGrant",
+      "fields": 10,
+      "line": 1648
+    },
+    {
+      "name": "EnrichmentProviderKeyRequest",
+      "fields": 10,
+      "line": 1668
+    },
+    {
+      "name": "EnrichmentProviderKeyUsage",
+      "fields": 11,
+      "line": 1685
     },
     {
       "name": "Expense",
       "fields": 19,
-      "line": 1776
+      "line": 1864
     },
     {
       "name": "ExtensionDevice",
       "fields": 10,
-      "line": 742
+      "line": 748
     },
     {
       "name": "FeatureGrant",
@@ -2429,77 +2498,77 @@
     {
       "name": "FundContribution",
       "fields": 12,
-      "line": 1627
+      "line": 1715
     },
     {
       "name": "GmailAccountAccess",
       "fields": 12,
-      "line": 1273
+      "line": 1279
     },
     {
       "name": "Goal",
       "fields": 10,
-      "line": 824
+      "line": 830
     },
     {
       "name": "GoogleAdsAccount",
       "fields": 118,
-      "line": 350
+      "line": 356
     },
     {
       "name": "GpmProfile",
       "fields": 15,
-      "line": 1210
+      "line": 1216
     },
     {
       "name": "GpmProfileAccountLink",
       "fields": 11,
-      "line": 1231
+      "line": 1237
     },
     {
       "name": "GpmProfileGmailLink",
       "fields": 10,
-      "line": 1257
+      "line": 1263
     },
     {
       "name": "Invite",
       "fields": 14,
-      "line": 197
+      "line": 203
     },
     {
       "name": "KeywordEntity",
       "fields": 14,
-      "line": 2299
+      "line": 2387
     },
     {
       "name": "LocationTarget",
       "fields": 13,
-      "line": 2377
+      "line": 2465
     },
     {
       "name": "LoginAttempt",
       "fields": 7,
-      "line": 1033
+      "line": 1039
     },
     {
       "name": "LoginEmail",
       "fields": 16,
-      "line": 331
+      "line": 337
     },
     {
       "name": "LppToken",
       "fields": 13,
-      "line": 231
+      "line": 237
     },
     {
       "name": "MailResource",
       "fields": 17,
-      "line": 1938
+      "line": 2026
     },
     {
       "name": "MailResourceAssignment",
       "fields": 11,
-      "line": 1969
+      "line": 2057
     },
     {
       "name": "Membership",
@@ -2509,27 +2578,27 @@
     {
       "name": "Notification",
       "fields": 13,
-      "line": 1116
+      "line": 1122
     },
     {
       "name": "PandoraDraft",
       "fields": 7,
-      "line": 2462
+      "line": 2550
     },
     {
       "name": "PandoraSealed",
       "fields": 8,
-      "line": 2474
+      "line": 2562
     },
     {
       "name": "PaymentMethodEntity",
       "fields": 16,
-      "line": 2435
+      "line": 2523
     },
     {
       "name": "Payroll",
       "fields": 19,
-      "line": 857
+      "line": 863
     },
     {
       "name": "Permission",
@@ -2539,112 +2608,112 @@
     {
       "name": "PolicyIssue",
       "fields": 15,
-      "line": 2396
+      "line": 2484
     },
     {
       "name": "PrepaidCard",
       "fields": 16,
-      "line": 1898
+      "line": 1986
     },
     {
       "name": "ProfitSplit",
       "fields": 9,
-      "line": 1654
+      "line": 1742
     },
     {
       "name": "ProxyPool",
       "fields": 10,
-      "line": 2101
+      "line": 2189
     },
     {
       "name": "ReportRun",
       "fields": 12,
-      "line": 1016
+      "line": 1022
     },
     {
       "name": "ScheduledReport",
       "fields": 17,
-      "line": 990
+      "line": 996
     },
     {
       "name": "SearchHistory",
       "fields": 6,
-      "line": 1084
+      "line": 1090
     },
     {
       "name": "SpyAdvertiser",
       "fields": 9,
-      "line": 2196
+      "line": 2284
     },
     {
       "name": "SpyDomain",
       "fields": 8,
-      "line": 2180
+      "line": 2268
     },
     {
       "name": "SyncLog",
       "fields": 10,
-      "line": 1193
+      "line": 1199
     },
     {
       "name": "SystemAuditLog",
       "fields": 9,
-      "line": 1177
+      "line": 1183
     },
     {
       "name": "Task",
       "fields": 15,
-      "line": 801
+      "line": 807
     },
     {
       "name": "Taxonomy",
       "fields": 11,
-      "line": 1859
+      "line": 1947
     },
     {
       "name": "TelegramConfig",
       "fields": 13,
-      "line": 761
+      "line": 767
     },
     {
       "name": "TelegramMessageLog",
       "fields": 6,
-      "line": 792
+      "line": 798
     },
     {
       "name": "TrafficBatch",
       "fields": 6,
-      "line": 2238
+      "line": 2326
     },
     {
       "name": "TrafficSnapshot",
       "fields": 11,
-      "line": 2131
+      "line": 2219
     },
     {
       "name": "TreasuryAccount",
       "fields": 12,
-      "line": 1722
+      "line": 1810
     },
     {
       "name": "TreasuryTransfer",
       "fields": 17,
-      "line": 1752
+      "line": 1840
     },
     {
       "name": "User",
-      "fields": 32,
+      "fields": 37,
       "line": 136
     },
     {
       "name": "Webhook",
       "fields": 17,
-      "line": 945
+      "line": 951
     },
     {
       "name": "WebhookDelivery",
       "fields": 11,
-      "line": 974
+      "line": 980
     },
     {
       "name": "Workspace",
@@ -2654,7 +2723,7 @@
     {
       "name": "XpLog",
       "fields": 8,
-      "line": 910
+      "line": 916
     }
   ],
   "navItems": [
@@ -3645,6 +3714,16 @@
       "hash": "f3ae58e2"
     },
     {
+      "path": "src/lib/enrichment/key-encryptor.ts",
+      "loc": 61,
+      "hash": "0b6c309a"
+    },
+    {
+      "path": "src/lib/enrichment/key-resolver.ts",
+      "loc": 142,
+      "hash": "95820f24"
+    },
+    {
       "path": "src/lib/entitlements.ts",
       "loc": 82,
       "hash": "71b187bd"
@@ -3760,6 +3839,11 @@
       "hash": "a9d3c29e"
     },
     {
+      "path": "src/lib/notifications/enrichment-key-request-alert.ts",
+      "loc": 65,
+      "hash": "2ef9f0e1"
+    },
+    {
       "path": "src/lib/offer-matcher.ts",
       "loc": 169,
       "hash": "4f554c69"
@@ -3861,8 +3945,8 @@
     },
     {
       "path": "src/lib/permissions/defaults.ts",
-      "loc": 115,
-      "hash": "896d19fe"
+      "loc": 117,
+      "hash": "fd967ccc"
     },
     {
       "path": "src/lib/permissions/mask.ts",
@@ -3871,8 +3955,8 @@
     },
     {
       "path": "src/lib/permissions/registry.ts",
-      "loc": 112,
-      "hash": "124de2f7"
+      "loc": 123,
+      "hash": "6895c83a"
     },
     {
       "path": "src/lib/permissions/seed-writer.ts",
@@ -5235,6 +5319,12 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/settings/enrichment-providers",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/settings/feature-access",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
@@ -5920,6 +6010,36 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/enrich/batch",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/enrichment/keys",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/enrichment/keys/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/enrichment/keys/probe",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/enrichment/keys/request",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/enrichment/keys/request/[id]",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -8074,6 +8194,27 @@
       "kind": "db"
     },
     {
+      "from": "src/lib/enrichment/key-resolver.ts",
+      "fromType": "lib",
+      "to": "EnrichmentProviderKey",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "src/lib/enrichment/key-resolver.ts",
+      "fromType": "lib",
+      "to": "EnrichmentProviderKeyGrant",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "src/lib/enrichment/key-resolver.ts",
+      "fromType": "lib",
+      "to": "EnrichmentProviderKeyUsage",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
       "from": "src/lib/entitlements.ts",
       "fromType": "lib",
       "to": "FeatureGrant",
@@ -8173,6 +8314,13 @@
     },
     {
       "from": "src/lib/notifications/ai-key-request-alert.ts",
+      "fromType": "lib",
+      "to": "Alert",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "src/lib/notifications/enrichment-key-request-alert.ts",
       "fromType": "lib",
       "to": "Alert",
       "toType": "model",
@@ -9387,6 +9535,13 @@
       "from": "/settings/discovery-schedule",
       "fromType": "page",
       "to": "/api/schedule",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
+      "from": "/settings/enrichment-providers",
+      "fromType": "page",
+      "to": "/api/enrichment/keys/request",
       "toType": "api",
       "kind": "http"
     },
@@ -12295,6 +12450,27 @@
       "kind": "import"
     },
     {
+      "from": "/settings/enrichment-providers",
+      "fromType": "page",
+      "to": "/settings/enrichment-providers",
+      "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "/settings/enrichment-providers",
+      "fromType": "page",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/settings/enrichment-providers",
+      "fromType": "page",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
       "from": "/settings/feature-access",
       "fromType": "page",
       "to": "/settings/feature-access",
@@ -15166,6 +15342,20 @@
       "kind": "import"
     },
     {
+      "from": "src/lib/enrichment/key-resolver.ts",
+      "fromType": "lib",
+      "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/enrichment/key-resolver.ts",
+      "fromType": "lib",
+      "to": "src/lib/enrichment/key-encryptor.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
       "from": "src/lib/entitlements.ts",
       "fromType": "lib",
       "to": "src/lib/access-alert.ts",
@@ -15337,6 +15527,13 @@
     },
     {
       "from": "src/lib/notifications/ai-key-request-alert.ts",
+      "fromType": "lib",
+      "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/notifications/enrichment-key-request-alert.ts",
       "fromType": "lib",
       "to": "src/lib/db.ts",
       "toType": "lib",
@@ -17904,6 +18101,100 @@
         {
           "signal": "getSession",
           "line": 15
+        }
+      ]
+    },
+    {
+      "node": "/api/enrichment/keys/[id]",
+      "nodeType": "api",
+      "file": "src/app/api/enrichment/keys/[id]/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@10"
+      ],
+      "inlineSignals": []
+    },
+    {
+      "node": "/api/enrichment/keys/probe",
+      "nodeType": "api",
+      "file": "src/app/api/enrichment/keys/probe/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@17"
+      ],
+      "inlineSignals": [
+        {
+          "signal": "getEffectiveRole",
+          "line": 26
+        }
+      ]
+    },
+    {
+      "node": "/api/enrichment/keys/request/[id]",
+      "nodeType": "api",
+      "file": "src/app/api/enrichment/keys/request/[id]/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@21"
+      ],
+      "inlineSignals": [
+        {
+          "signal": "getEffectiveRole",
+          "line": 22
+        }
+      ]
+    },
+    {
+      "node": "/api/enrichment/keys/request",
+      "nodeType": "api",
+      "file": "src/app/api/enrichment/keys/request/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@21"
+      ],
+      "inlineSignals": [
+        {
+          "signal": "getEffectiveRole",
+          "line": 22
+        },
+        {
+          "signal": "getEffectiveRole",
+          "line": 92
+        }
+      ]
+    },
+    {
+      "node": "/api/enrichment/keys",
+      "nodeType": "api",
+      "file": "src/app/api/enrichment/keys/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@16"
+      ],
+      "inlineSignals": [
+        {
+          "signal": "getEffectiveRole",
+          "line": 58
         }
       ]
     },
@@ -20742,6 +21033,20 @@
       "inlineSignals": []
     },
     {
+      "node": "/settings/enrichment-providers",
+      "nodeType": "page",
+      "file": "src/app/(dash)/settings/enrichment-providers/page.tsx",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@12"
+      ],
+      "inlineSignals": []
+    },
+    {
       "node": "/settings/feature-access",
       "nodeType": "page",
       "file": "src/app/(dash)/settings/feature-access/page.tsx",
@@ -20831,12 +21136,12 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@74"
+        "helper:requireSession@75"
       ],
       "inlineSignals": [
         {
           "signal": "getEffectiveRole",
-          "line": 75
+          "line": 76
         }
       ]
     },
@@ -22178,6 +22483,18 @@
       "file": "src/app/(dash)/settings/discovery-schedule/ScheduleForm.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/settings/discovery-schedule",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/settings/enrichment-providers",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/settings/enrichment-providers/page.tsx",
+      "rule": "R1_APP_PAGE_FILE",
+      "node": "/settings/enrichment-providers",
       "nodeType": "page"
     },
     {
@@ -23813,6 +24130,42 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/enrichment/key-encryptor.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/enrichment/key-encryptor.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/enrichment/key-resolver-policy.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/enrichment/key-resolver-policy.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/enrichment/key-resolver-policy.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/enrichment/key-resolver-policy.mjs",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/enrichment/key-resolver.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/enrichment/key-resolver.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/enrichment/providers.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/enrichment/providers.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/enrichment/providers.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/enrichment/providers.mjs",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/entitlements.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/entitlements.ts",
@@ -23960,6 +24313,12 @@
       "file": "src/lib/notifications/ai-key-request-alert.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/notifications/ai-key-request-alert.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/notifications/enrichment-key-request-alert.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/notifications/enrichment-key-request-alert.ts",
       "nodeType": "lib"
     },
     {
@@ -24991,6 +25350,23 @@
       },
       {
         "kind": "symbol",
+        "dedupeId": "symbol:decryptKey",
+        "name": "decryptKey",
+        "count": 2,
+        "locations": [
+          {
+            "file": "src/lib/ai/key-encryptor.ts",
+            "line": 36
+          },
+          {
+            "file": "src/lib/enrichment/key-encryptor.ts",
+            "line": 37
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
         "dedupeId": "symbol:DEFAULT_MODEL",
         "name": "DEFAULT_MODEL",
         "count": 3,
@@ -25078,6 +25454,23 @@
           {
             "file": "src/components/skin/EmptyState.tsx",
             "line": 16
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
+        "dedupeId": "symbol:encryptKey",
+        "name": "encryptKey",
+        "count": 2,
+        "locations": [
+          {
+            "file": "src/lib/ai/key-encryptor.ts",
+            "line": 27
+          },
+          {
+            "file": "src/lib/enrichment/key-encryptor.ts",
+            "line": 28
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -25639,6 +26032,23 @@
       },
       {
         "kind": "symbol",
+        "dedupeId": "symbol:getSecret",
+        "name": "getSecret",
+        "count": 2,
+        "locations": [
+          {
+            "file": "src/lib/ai/key-encryptor.ts",
+            "line": 13
+          },
+          {
+            "file": "src/lib/enrichment/key-encryptor.ts",
+            "line": 14
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
         "dedupeId": "symbol:hashKey",
         "name": "hashKey",
         "count": 2,
@@ -25677,6 +26087,27 @@
       },
       {
         "kind": "symbol",
+        "dedupeId": "symbol:isEnrichmentProvider",
+        "name": "isEnrichmentProvider",
+        "count": 3,
+        "locations": [
+          {
+            "file": "src/lib/enrich/providers.mjs",
+            "line": 19
+          },
+          {
+            "file": "src/lib/enrichment/providers.d.mts",
+            "line": 3
+          },
+          {
+            "file": "src/lib/enrichment/providers.mjs",
+            "line": 17
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
         "dedupeId": "symbol:isoDate",
         "name": "isoDate",
         "count": 2,
@@ -25688,6 +26119,23 @@
           {
             "file": "src/lib/anomaly.ts",
             "line": 33
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
+        "dedupeId": "symbol:keyPreview",
+        "name": "keyPreview",
+        "count": 2,
+        "locations": [
+          {
+            "file": "src/lib/ai/key-encryptor.ts",
+            "line": 52
+          },
+          {
+            "file": "src/lib/enrichment/key-encryptor.ts",
+            "line": 53
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -26199,7 +26647,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:Page",
         "name": "Page",
-        "count": 5,
+        "count": 6,
         "locations": [
           {
             "file": "src/app/(dash)/campaigns/bulk-generator/page.tsx",
@@ -26220,6 +26668,10 @@
           {
             "file": "src/app/(dash)/settings/discovery-schedule/page.tsx",
             "line": 7
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/page.tsx",
+            "line": 11
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -27117,6 +27569,48 @@
     "blocks": [
       {
         "kind": "block",
+        "dedupeId": "block:004160e0b3299743",
+        "hash": "004160e0b3299743",
+        "size": 20,
+        "count": 2,
+        "preview": "scope: 'delegatable',",
+        "locations": [
+          {
+            "file": "src/app/api/ai/keys/request/route.ts",
+            "startLine": 40,
+            "endLine": 60
+          },
+          {
+            "file": "src/app/api/enrichment/keys/request/route.ts",
+            "startLine": 51,
+            "endLine": 71
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:016b9b83afd96e18",
+        "hash": "016b9b83afd96e18",
+        "size": 20,
+        "count": 2,
+        "preview": "<tr key={r.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 126,
+            "endLine": 145
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 142,
+            "endLine": 161
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:0287e0293091627d",
         "hash": "0287e0293091627d",
         "size": 20,
@@ -27132,6 +27626,27 @@
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
             "startLine": 180,
             "endLine": 199
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:02bf89b3a3f87296",
+        "hash": "02bf89b3a3f87296",
+        "size": 20,
+        "count": 2,
+        "preview": "</tr>",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 117,
+            "endLine": 139
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 133,
+            "endLine": 155
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27185,6 +27700,90 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:07ffa624979df486",
+        "hash": "07ffa624979df486",
+        "size": 20,
+        "count": 2,
+        "preview": "for (const k of approverKeys) approverHasKey[k.provider] = true;",
+        "locations": [
+          {
+            "file": "src/app/api/ai/keys/request/route.ts",
+            "startLine": 48,
+            "endLine": 75
+          },
+          {
+            "file": "src/app/api/enrichment/keys/request/route.ts",
+            "startLine": 59,
+            "endLine": 86
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:0c6cb1a9d21928db",
+        "hash": "0c6cb1a9d21928db",
+        "size": 20,
+        "count": 2,
+        "preview": "title={canApproveThisRow ? undefined : `Cài Personal Key ${r.provider} scope=del",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 139,
+            "endLine": 158
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 155,
+            "endLine": 174
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:0ecac0174c4ab851",
+        "hash": "0ecac0174c4ab851",
+        "size": 20,
+        "count": 2,
+        "preview": "<th style={{ padding: 'var(--sp-2) var(--sp-2b)', textAlign: 'left', fontWeight:",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 113,
+            "endLine": 135
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 129,
+            "endLine": 151
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:100d65d2b414ec76",
+        "hash": "100d65d2b414ec76",
+        "size": 20,
+        "count": 2,
+        "preview": "type=\"button\"",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 136,
+            "endLine": 155
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 152,
+            "endLine": 171
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:104760cdfa5feb3f",
         "hash": "104760cdfa5feb3f",
         "size": 20,
@@ -27200,6 +27799,69 @@
             "file": "src/components/shell/PageFooter.tsx",
             "startLine": 68,
             "endLine": 87
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:1334fc3c3b22f688",
+        "hash": "1334fc3c3b22f688",
+        "size": 20,
+        "count": 2,
+        "preview": "<div style={{ fontWeight: 500 }}>{r.requesterName}</div>",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 128,
+            "endLine": 147
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 144,
+            "endLine": 163
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:13d16538005f12bd",
+        "hash": "13d16538005f12bd",
+        "size": 20,
+        "count": 2,
+        "preview": "provider: { in: providersInInbox },",
+        "locations": [
+          {
+            "file": "src/app/api/ai/keys/request/route.ts",
+            "startLine": 42,
+            "endLine": 62
+          },
+          {
+            "file": "src/app/api/enrichment/keys/request/route.ts",
+            "startLine": 53,
+            "endLine": 73
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:13d954c278bcb80d",
+        "hash": "13d954c278bcb80d",
+        "size": 20,
+        "count": 2,
+        "preview": "style={{",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 154,
+            "endLine": 173
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 170,
+            "endLine": 189
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27227,6 +27889,27 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:1a77a8d87eea9269",
+        "hash": "1a77a8d87eea9269",
+        "size": 20,
+        "count": 2,
+        "preview": "type=\"button\"",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 151,
+            "endLine": 170
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 167,
+            "endLine": 186
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:1e879854dd4f1ce5",
         "hash": "1e879854dd4f1ce5",
         "size": 20,
@@ -27242,6 +27925,27 @@
             "file": "src/components/shell/PageFooter.tsx",
             "startLine": 61,
             "endLine": 80
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:1fd4e30bc37190d0",
+        "hash": "1fd4e30bc37190d0",
+        "size": 20,
+        "count": 2,
+        "preview": "<div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Không có yêu cầu c",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 107,
+            "endLine": 129
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 123,
+            "endLine": 145
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27269,6 +27973,90 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:21acd453b157b22a",
+        "hash": "21acd453b157b22a",
+        "size": 20,
+        "count": 2,
+        "preview": "{inbox.status === 'ready' && inbox.rows.length > 0 && (",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 109,
+            "endLine": 131
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 125,
+            "endLine": 147
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:23078ac26993f04b",
+        "hash": "23078ac26993f04b",
+        "size": 20,
+        "count": 2,
+        "preview": ">Approve</button>",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 149,
+            "endLine": 168
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 165,
+            "endLine": 184
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:23debe528371ca08",
+        "hash": "23debe528371ca08",
+        "size": 20,
+        "count": 2,
+        "preview": "}}",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 148,
+            "endLine": 167
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 164,
+            "endLine": 183
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:25e7e0ede3c34c5a",
+        "hash": "25e7e0ede3c34c5a",
+        "size": 20,
+        "count": 2,
+        "preview": "cursor: (busy[r.id] || !canApproveThisRow) ? 'not-allowed' : 'pointer',",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 147,
+            "endLine": 166
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 163,
+            "endLine": 182
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:26122796d37d1519",
         "hash": "26122796d37d1519",
         "size": 20,
@@ -27284,6 +28072,48 @@
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
             "startLine": 181,
             "endLine": 200
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:26c6261935885734",
+        "hash": "26c6261935885734",
+        "size": 20,
+        "count": 2,
+        "preview": "const secret = getSecret();",
+        "locations": [
+          {
+            "file": "src/lib/ai/key-encryptor.ts",
+            "startLine": 28,
+            "endLine": 48
+          },
+          {
+            "file": "src/lib/enrichment/key-encryptor.ts",
+            "startLine": 29,
+            "endLine": 49
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:277089965e88b761",
+        "hash": "277089965e88b761",
+        "size": 20,
+        "count": 2,
+        "preview": "const canApproveThisRow = inbox.approverHasKey[r.provider] === true;",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 124,
+            "endLine": 143
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 140,
+            "endLine": 159
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27332,6 +28162,27 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:2a4605235b8c12c9",
+        "hash": "2a4605235b8c12c9",
+        "size": 20,
+        "count": 2,
+        "preview": "</td>",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 130,
+            "endLine": 149
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 146,
+            "endLine": 165
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:2b0a86566c5d72ad",
         "hash": "2b0a86566c5d72ad",
         "size": 20,
@@ -27347,6 +28198,27 @@
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
             "startLine": 203,
             "endLine": 222
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:2b0bf30777b3deb6",
+        "hash": "2b0bf30777b3deb6",
+        "size": 20,
+        "count": 2,
+        "preview": "background: 'var(--status-bad-bg)',",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 157,
+            "endLine": 176
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 173,
+            "endLine": 192
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27484,6 +28356,69 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:33b96c209168955d",
+        "hash": "33b96c209168955d",
+        "size": 20,
+        "count": 2,
+        "preview": "export function encryptKey(plaintext: string): string {",
+        "locations": [
+          {
+            "file": "src/lib/ai/key-encryptor.ts",
+            "startLine": 27,
+            "endLine": 47
+          },
+          {
+            "file": "src/lib/enrichment/key-encryptor.ts",
+            "startLine": 28,
+            "endLine": 48
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:345620c5e183edd8",
+        "hash": "345620c5e183edd8",
+        "size": 20,
+        "count": 2,
+        "preview": "<div role=\"alert\" style={{ fontSize: 12, color: 'var(--status-bad-fg)' }}>Lỗi: {",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 104,
+            "endLine": 126
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 120,
+            "endLine": 142
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:367db299eb4165f8",
+        "hash": "367db299eb4165f8",
+        "size": 20,
+        "count": 2,
+        "preview": "const enc = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);",
+        "locations": [
+          {
+            "file": "src/lib/ai/key-encryptor.ts",
+            "startLine": 31,
+            "endLine": 53
+          },
+          {
+            "file": "src/lib/enrichment/key-encryptor.ts",
+            "startLine": 32,
+            "endLine": 54
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:3d9f8a00d28a27b8",
         "hash": "3d9f8a00d28a27b8",
         "size": 20,
@@ -27499,6 +28434,90 @@
             "file": "src/components/shell/PageFooter.tsx",
             "startLine": 66,
             "endLine": 85
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:3e62008d7de73a35",
+        "hash": "3e62008d7de73a35",
+        "size": 20,
+        "count": 2,
+        "preview": "padding: 'var(--sp-1) var(--sp-3)',",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 141,
+            "endLine": 160
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 157,
+            "endLine": 176
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:40a6ca7a98be6f06",
+        "hash": "40a6ca7a98be6f06",
+        "size": 20,
+        "count": 2,
+        "preview": "disabled={busy[r.id] || !canApproveThisRow}",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 137,
+            "endLine": 156
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 153,
+            "endLine": 172
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:41744e7d7189d072",
+        "hash": "41744e7d7189d072",
+        "size": 20,
+        "count": 2,
+        "preview": "padding: 'var(--sp-1) var(--sp-3)',",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 155,
+            "endLine": 174
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 171,
+            "endLine": 190
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:41dbcf3eb503af1f",
+        "hash": "41dbcf3eb503af1f",
+        "size": 20,
+        "count": 2,
+        "preview": "style={{",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 140,
+            "endLine": 159
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 156,
+            "endLine": 175
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27568,6 +28587,111 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:49b219935397d291",
+        "hash": "49b219935397d291",
+        "size": 20,
+        "count": 2,
+        "preview": "<td style={{ padding: 'var(--sp-2b)', textAlign: 'right' }}>",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 133,
+            "endLine": 152
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 149,
+            "endLine": 168
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:4a224c8f2dd71cf9",
+        "hash": "4a224c8f2dd71cf9",
+        "size": 20,
+        "count": 2,
+        "preview": "<th style={{ padding: 'var(--sp-2) var(--sp-2b)', textAlign: 'left', fontWeight:",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 115,
+            "endLine": 137
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 131,
+            "endLine": 153
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:4db26f0503d15fe6",
+        "hash": "4db26f0503d15fe6",
+        "size": 20,
+        "count": 2,
+        "preview": "{inbox.status === 'ready' && inbox.rows.length === 0 && (",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 106,
+            "endLine": 128
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 122,
+            "endLine": 144
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:500cf497bab27243",
+        "hash": "500cf497bab27243",
+        "size": 20,
+        "count": 2,
+        "preview": "<td style={{ padding: 'var(--sp-2b)', fontFamily: 'monospace' }}>{r.provider}</t",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 131,
+            "endLine": 150
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 147,
+            "endLine": 166
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:504a95588131e1d3",
+        "hash": "504a95588131e1d3",
+        "size": 20,
+        "count": 2,
+        "preview": ")}",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 102,
+            "endLine": 124
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 118,
+            "endLine": 140
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:50620c6171360e8d",
         "hash": "50620c6171360e8d",
         "size": 20,
@@ -27583,6 +28707,48 @@
             "file": "src/app/(dash)/dashboard/format.ts",
             "startLine": 23,
             "endLine": 48
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:51f8bc041952a2a4",
+        "hash": "51f8bc041952a2a4",
+        "size": 20,
+        "count": 2,
+        "preview": "}",
+        "locations": [
+          {
+            "file": "src/lib/ai/key-encryptor.ts",
+            "startLine": 25,
+            "endLine": 46
+          },
+          {
+            "file": "src/lib/enrichment/key-encryptor.ts",
+            "startLine": 26,
+            "endLine": 47
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:5a44ae1c31596eba",
+        "hash": "5a44ae1c31596eba",
+        "size": 20,
+        "count": 2,
+        "preview": "const cipher = crypto.createCipheriv(ALG, secret, iv);",
+        "locations": [
+          {
+            "file": "src/lib/ai/key-encryptor.ts",
+            "startLine": 30,
+            "endLine": 52
+          },
+          {
+            "file": "src/lib/enrichment/key-encryptor.ts",
+            "startLine": 31,
+            "endLine": 53
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27625,6 +28791,27 @@
             "file": "src/app/api/spy-hub/domains/route.ts",
             "startLine": 5,
             "endLine": 27
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:5c5f3b7677409f63",
+        "hash": "5c5f3b7677409f63",
+        "size": 20,
+        "count": 2,
+        "preview": "revokedAt: null,",
+        "locations": [
+          {
+            "file": "src/app/api/ai/keys/request/route.ts",
+            "startLine": 41,
+            "endLine": 61
+          },
+          {
+            "file": "src/app/api/enrichment/keys/request/route.ts",
+            "startLine": 52,
+            "endLine": 72
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27678,6 +28865,69 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:6511d34bf59fe0a6",
+        "hash": "6511d34bf59fe0a6",
+        "size": 20,
+        "count": 2,
+        "preview": "return `${iv.toString('base64')}:${enc.toString('base64')}:${tag.toString('base6",
+        "locations": [
+          {
+            "file": "src/lib/ai/key-encryptor.ts",
+            "startLine": 33,
+            "endLine": 55
+          },
+          {
+            "file": "src/lib/enrichment/key-encryptor.ts",
+            "startLine": 34,
+            "endLine": 56
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:65d1100bef64b694",
+        "hash": "65d1100bef64b694",
+        "size": 20,
+        "count": 2,
+        "preview": "select: { provider: true },",
+        "locations": [
+          {
+            "file": "src/app/api/ai/keys/request/route.ts",
+            "startLine": 44,
+            "endLine": 65
+          },
+          {
+            "file": "src/app/api/enrichment/keys/request/route.ts",
+            "startLine": 55,
+            "endLine": 76
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:6691a9eb0fd212aa",
+        "hash": "6691a9eb0fd212aa",
+        "size": 20,
+        "count": 2,
+        "preview": "<td style={{ padding: 'var(--sp-2b)', fontSize: 11 }}>{new Date(r.createdAt).toL",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 132,
+            "endLine": 151
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 148,
+            "endLine": 167
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:7865b03c78db31c0",
         "hash": "7865b03c78db31c0",
         "size": 20,
@@ -27698,6 +28948,69 @@
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
             "startLine": 362,
             "endLine": 382
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:7ca0333e3e0ceb63",
+        "hash": "7ca0333e3e0ceb63",
+        "size": 20,
+        "count": 2,
+        "preview": "disabled={busy[r.id]}",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 152,
+            "endLine": 171
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 168,
+            "endLine": 187
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:7d712476f7ebf645",
+        "hash": "7d712476f7ebf645",
+        "size": 20,
+        "count": 2,
+        "preview": "where: {",
+        "locations": [
+          {
+            "file": "src/app/api/ai/keys/request/route.ts",
+            "startLine": 38,
+            "endLine": 58
+          },
+          {
+            "file": "src/app/api/enrichment/keys/request/route.ts",
+            "startLine": 49,
+            "endLine": 69
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:7d88a93d300a00d3",
+        "hash": "7d88a93d300a00d3",
+        "size": 20,
+        "count": 2,
+        "preview": "}",
+        "locations": [
+          {
+            "file": "src/lib/ai/key-encryptor.ts",
+            "startLine": 34,
+            "endLine": 56
+          },
+          {
+            "file": "src/lib/enrichment/key-encryptor.ts",
+            "startLine": 35,
+            "endLine": 57
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27777,6 +29090,48 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:83b8f605ef229302",
+        "hash": "83b8f605ef229302",
+        "size": 20,
+        "count": 2,
+        "preview": "<button",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 135,
+            "endLine": 154
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 151,
+            "endLine": 170
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:83e0c5e1683535cf",
+        "hash": "83e0c5e1683535cf",
+        "size": 20,
+        "count": 2,
+        "preview": "<table className=\"lp-table\" style={{ width: '100%', borderCollapse: 'collapse', ",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 110,
+            "endLine": 132
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 126,
+            "endLine": 148
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:85cbe0991ea60a84",
         "hash": "85cbe0991ea60a84",
         "size": 20,
@@ -27797,6 +29152,27 @@
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
             "startLine": 363,
             "endLine": 383
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:877161a6c5525f40",
+        "hash": "877161a6c5525f40",
+        "size": 20,
+        "count": 2,
+        "preview": "return (",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 125,
+            "endLine": 144
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 141,
+            "endLine": 160
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27834,6 +29210,27 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:957e03d6e8ab1299",
+        "hash": "957e03d6e8ab1299",
+        "size": 20,
+        "count": 2,
+        "preview": "<th style={{ padding: 'var(--sp-2) var(--sp-2b)', textAlign: 'right', fontWeight",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 116,
+            "endLine": 138
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 132,
+            "endLine": 154
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:990b26cd07643424",
         "hash": "990b26cd07643424",
         "size": 20,
@@ -27849,6 +29246,48 @@
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
             "startLine": 178,
             "endLine": 197
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:9a91146ea081d84b",
+        "hash": "9a91146ea081d84b",
+        "size": 20,
+        "count": 2,
+        "preview": "<button",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 150,
+            "endLine": 169
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 166,
+            "endLine": 185
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:9bf5fac06c55f05d",
+        "hash": "9bf5fac06c55f05d",
+        "size": 20,
+        "count": 2,
+        "preview": ")}",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 105,
+            "endLine": 127
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 121,
+            "endLine": 143
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27922,6 +29361,48 @@
             "file": "src/app/(dash)/dashboard/widgets/side/TeamActivityCard.tsx",
             "startLine": 28,
             "endLine": 47
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:a6e6005ab90a135c",
+        "hash": "a6e6005ab90a135c",
+        "size": 20,
+        "count": 2,
+        "preview": "<td style={{ padding: 'var(--sp-2b)' }}>",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 127,
+            "endLine": 146
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 143,
+            "endLine": 162
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:a71ca2715923f1fe",
+        "hash": "a71ca2715923f1fe",
+        "size": 20,
+        "count": 2,
+        "preview": "border: '1px solid var(--status-bad-fg)',",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 159,
+            "endLine": 179
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 175,
+            "endLine": 195
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28012,6 +29493,111 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:aca496c6b4bc0065",
+        "hash": "aca496c6b4bc0065",
+        "size": 20,
+        "count": 2,
+        "preview": "const tag = cipher.getAuthTag();",
+        "locations": [
+          {
+            "file": "src/lib/ai/key-encryptor.ts",
+            "startLine": 32,
+            "endLine": 54
+          },
+          {
+            "file": "src/lib/enrichment/key-encryptor.ts",
+            "startLine": 33,
+            "endLine": 55
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:af8cc80852561b9d",
+        "hash": "af8cc80852561b9d",
+        "size": 20,
+        "count": 2,
+        "preview": "<tbody>",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 119,
+            "endLine": 141
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 135,
+            "endLine": 157
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:afb328622cd8584f",
+        "hash": "afb328622cd8584f",
+        "size": 20,
+        "count": 2,
+        "preview": "{inbox.rows.map((r) => {",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 120,
+            "endLine": 142
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 136,
+            "endLine": 158
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:b76111bfb00c0afe",
+        "hash": "b76111bfb00c0afe",
+        "size": 20,
+        "count": 2,
+        "preview": "<thead>",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 111,
+            "endLine": 133
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 127,
+            "endLine": 149
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:b8b31a7eaf8883b5",
+        "hash": "b8b31a7eaf8883b5",
+        "size": 20,
+        "count": 2,
+        "preview": "ownerUserId: session.sub,",
+        "locations": [
+          {
+            "file": "src/app/api/ai/keys/request/route.ts",
+            "startLine": 39,
+            "endLine": 59
+          },
+          {
+            "file": "src/app/api/enrichment/keys/request/route.ts",
+            "startLine": 50,
+            "endLine": 70
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:b94053643d500d70",
         "hash": "b94053643d500d70",
         "size": 20,
@@ -28064,6 +29650,69 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:be57573d7c4411c1",
+        "hash": "be57573d7c4411c1",
+        "size": 20,
+        "count": 2,
+        "preview": "for (const provider of providersInInbox) approverHasKey[provider] = false;",
+        "locations": [
+          {
+            "file": "src/app/api/ai/keys/request/route.ts",
+            "startLine": 47,
+            "endLine": 74
+          },
+          {
+            "file": "src/app/api/enrichment/keys/request/route.ts",
+            "startLine": 58,
+            "endLine": 85
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:c09ed63ff1f898ae",
+        "hash": "c09ed63ff1f898ae",
+        "size": 20,
+        "count": 2,
+        "preview": "<div style={{ display: 'flex', gap: 'var(--sp-2)', justifyContent: 'flex-end' }}",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 134,
+            "endLine": 153
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 150,
+            "endLine": 169
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:c11f11a0cb615343",
+        "hash": "c11f11a0cb615343",
+        "size": 20,
+        "count": 2,
+        "preview": "fontSize: 11,",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 156,
+            "endLine": 175
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 172,
+            "endLine": 191
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:c14af2e3aa8f9ecd",
         "hash": "c14af2e3aa8f9ecd",
         "size": 20,
@@ -28079,6 +29728,90 @@
             "file": "src/components/shell/PageFooter.tsx",
             "startLine": 63,
             "endLine": 82
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:c39e507179818da3",
+        "hash": "c39e507179818da3",
+        "size": 20,
+        "count": 2,
+        "preview": "fontSize: 11,",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 142,
+            "endLine": 161
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 158,
+            "endLine": 177
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:c53867e5f9c0cc3b",
+        "hash": "c53867e5f9c0cc3b",
+        "size": 20,
+        "count": 2,
+        "preview": "const parts = stored.split(':');",
+        "locations": [
+          {
+            "file": "src/lib/ai/key-encryptor.ts",
+            "startLine": 38,
+            "endLine": 59
+          },
+          {
+            "file": "src/lib/enrichment/key-encryptor.ts",
+            "startLine": 39,
+            "endLine": 60
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:c7381d14c486e567",
+        "hash": "c7381d14c486e567",
+        "size": 20,
+        "count": 2,
+        "preview": "border: '1px solid ' + (canApproveThisRow ? 'var(--status-good-border)' : 'var(-",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 145,
+            "endLine": 164
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 161,
+            "endLine": 180
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:c94c1b4c34135339",
+        "hash": "c94c1b4c34135339",
+        "size": 20,
+        "count": 2,
+        "preview": "</div>",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 101,
+            "endLine": 120
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 117,
+            "endLine": 136
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28132,6 +29865,48 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:d01f48a6f7e33df7",
+        "hash": "d01f48a6f7e33df7",
+        "size": 20,
+        "count": 2,
+        "preview": ")}",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 108,
+            "endLine": 130
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 124,
+            "endLine": 146
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:d2dbd657abefb411",
+        "hash": "d2dbd657abefb411",
+        "size": 20,
+        "count": 2,
+        "preview": "},",
+        "locations": [
+          {
+            "file": "src/app/api/ai/keys/request/route.ts",
+            "startLine": 43,
+            "endLine": 63
+          },
+          {
+            "file": "src/app/api/enrichment/keys/request/route.ts",
+            "startLine": 54,
+            "endLine": 74
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:d366961d8324b70f",
         "hash": "d366961d8324b70f",
         "size": 20,
@@ -28153,6 +29928,69 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:d48c86bc64da75de",
+        "hash": "d48c86bc64da75de",
+        "size": 20,
+        "count": 2,
+        "preview": "onClick={() => decide(r.id, 'reject')}",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 153,
+            "endLine": 172
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 169,
+            "endLine": 188
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:d49682f3d19d3600",
+        "hash": "d49682f3d19d3600",
+        "size": 20,
+        "count": 2,
+        "preview": "export function decryptKey(stored: string): string {",
+        "locations": [
+          {
+            "file": "src/lib/ai/key-encryptor.ts",
+            "startLine": 36,
+            "endLine": 57
+          },
+          {
+            "file": "src/lib/enrichment/key-encryptor.ts",
+            "startLine": 37,
+            "endLine": 58
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:d7e14a00525834a6",
+        "hash": "d7e14a00525834a6",
+        "size": 20,
+        "count": 2,
+        "preview": "});",
+        "locations": [
+          {
+            "file": "src/app/api/ai/keys/request/route.ts",
+            "startLine": 45,
+            "endLine": 66
+          },
+          {
+            "file": "src/app/api/enrichment/keys/request/route.ts",
+            "startLine": 56,
+            "endLine": 77
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:d840ef19ea663cbb",
         "hash": "d840ef19ea663cbb",
         "size": 20,
@@ -28168,6 +30006,27 @@
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
             "startLine": 204,
             "endLine": 223
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:d883fc7c6607f2b8",
+        "hash": "d883fc7c6607f2b8",
+        "size": 20,
+        "count": 2,
+        "preview": "<div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{r.requesterEmail}",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 129,
+            "endLine": 148
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 145,
+            "endLine": 164
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28216,6 +30075,27 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:dc90156cbb878b8d",
+        "hash": "dc90156cbb878b8d",
+        "size": 20,
+        "count": 2,
+        "preview": "onClick={() => decide(r.id, 'approve')}",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 138,
+            "endLine": 157
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 154,
+            "endLine": 173
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:dc9f4eb501625ab0",
         "hash": "dc9f4eb501625ab0",
         "size": 20,
@@ -28231,6 +30111,27 @@
             "file": "src/components/shell/PageFooter.tsx",
             "startLine": 60,
             "endLine": 79
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:dff73b8484ce7057",
+        "hash": "dff73b8484ce7057",
+        "size": 20,
+        "count": 2,
+        "preview": "<tr style={{ background: 'var(--surface-page)' }}>",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 112,
+            "endLine": 134
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 128,
+            "endLine": 150
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28279,6 +30180,27 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:e2411cce2175ab5b",
+        "hash": "e2411cce2175ab5b",
+        "size": 20,
+        "count": 2,
+        "preview": "borderRadius: 4,",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 146,
+            "endLine": 165
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 162,
+            "endLine": 181
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:e25e84e37b4ddc16",
         "hash": "e25e84e37b4ddc16",
         "size": 20,
@@ -28320,6 +30242,48 @@
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
             "startLine": 359,
             "endLine": 378
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:e3faf9f716768465",
+        "hash": "e3faf9f716768465",
+        "size": 20,
+        "count": 2,
+        "preview": "background: canApproveThisRow ? 'var(--status-good-bg)' : 'var(--surface-sunken)",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 143,
+            "endLine": 162
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 159,
+            "endLine": 178
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:e5703bf1cafddd2d",
+        "hash": "e5703bf1cafddd2d",
+        "size": 20,
+        "count": 2,
+        "preview": "const iv = crypto.randomBytes(IV_BYTES);",
+        "locations": [
+          {
+            "file": "src/lib/ai/key-encryptor.ts",
+            "startLine": 29,
+            "endLine": 49
+          },
+          {
+            "file": "src/lib/enrichment/key-encryptor.ts",
+            "startLine": 30,
+            "endLine": 50
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28378,6 +30342,27 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:e8fa34d289f1bd14",
+        "hash": "e8fa34d289f1bd14",
+        "size": 20,
+        "count": 2,
+        "preview": "<th style={{ padding: 'var(--sp-2) var(--sp-2b)', textAlign: 'left', fontWeight:",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 114,
+            "endLine": 136
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 130,
+            "endLine": 152
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:e999f1fafce18a4a",
         "hash": "e999f1fafce18a4a",
         "size": 20,
@@ -28420,6 +30405,27 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:ec25892ffbb4e8b4",
+        "hash": "ec25892ffbb4e8b4",
+        "size": 20,
+        "count": 2,
+        "preview": "const approverHasKey: Record<string, boolean> = {};",
+        "locations": [
+          {
+            "file": "src/app/api/ai/keys/request/route.ts",
+            "startLine": 46,
+            "endLine": 73
+          },
+          {
+            "file": "src/app/api/enrichment/keys/request/route.ts",
+            "startLine": 57,
+            "endLine": 84
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:ec48c900f952ea1a",
         "hash": "ec48c900f952ea1a",
         "size": 20,
@@ -28435,6 +30441,48 @@
             "file": "src/app/(dash)/settings/catalog/KindPanel.tsx",
             "startLine": 367,
             "endLine": 386
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:f44bbe2c458d3e21",
+        "hash": "f44bbe2c458d3e21",
+        "size": 20,
+        "count": 2,
+        "preview": "color: canApproveThisRow ? 'var(--status-good-fg)' : 'var(--text-secondary)',",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 144,
+            "endLine": 163
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 160,
+            "endLine": 179
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:f5fb996430b3ca90",
+        "hash": "f5fb996430b3ca90",
+        "size": 20,
+        "count": 2,
+        "preview": "</thead>",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 118,
+            "endLine": 140
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 134,
+            "endLine": 156
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28514,6 +30562,27 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:f9f9cf6027b83198",
+        "hash": "f9f9cf6027b83198",
+        "size": 20,
+        "count": 2,
+        "preview": "{inbox.status === 'error' && (",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 103,
+            "endLine": 125
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 119,
+            "endLine": 141
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:fa29ddcf31323b80",
         "hash": "fa29ddcf31323b80",
         "size": 20,
@@ -28529,6 +30598,27 @@
             "file": "src/components/shell/PageFooter.tsx",
             "startLine": 67,
             "endLine": 86
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:fa56dcc281c3d730",
+        "hash": "fa56dcc281c3d730",
+        "size": 20,
+        "count": 2,
+        "preview": "color: 'var(--status-bad-fg)',",
+        "locations": [
+          {
+            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
+            "startLine": 158,
+            "endLine": 177
+          },
+          {
+            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
+            "startLine": 174,
+            "endLine": 193
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28581,6 +30671,27 @@
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
             "startLine": 206,
             "endLine": 225
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:fbaa78b860b016ee",
+        "hash": "fbaa78b860b016ee",
+        "size": 20,
+        "count": 2,
+        "preview": "const secret = getSecret();",
+        "locations": [
+          {
+            "file": "src/lib/ai/key-encryptor.ts",
+            "startLine": 37,
+            "endLine": 58
+          },
+          {
+            "file": "src/lib/enrichment/key-encryptor.ts",
+            "startLine": 38,
+            "endLine": 59
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28664,9 +30775,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3510,
-    "gate": 354,
-    "total": 3864
+    "edge": 3538,
+    "gate": 360,
+    "total": 3898
   },
   "playbookBasenameConflict": []
 }

@@ -203,6 +203,9 @@
 {"from":"src/lib/effective-workspace-lookup.ts","fromType":"lib","to":"Membership","toType":"model","kind":"db"}
 {"from":"src/lib/employee-context.ts","fromType":"lib","to":"Employee","toType":"model","kind":"db"}
 {"from":"src/lib/enrich/pipeline.ts","fromType":"lib","to":"TrafficSnapshot","toType":"model","kind":"db"}
+{"from":"src/lib/enrichment/key-resolver.ts","fromType":"lib","to":"EnrichmentProviderKey","toType":"model","kind":"db"}
+{"from":"src/lib/enrichment/key-resolver.ts","fromType":"lib","to":"EnrichmentProviderKeyGrant","toType":"model","kind":"db"}
+{"from":"src/lib/enrichment/key-resolver.ts","fromType":"lib","to":"EnrichmentProviderKeyUsage","toType":"model","kind":"db"}
 {"from":"src/lib/entitlements.ts","fromType":"lib","to":"FeatureGrant","toType":"model","kind":"db"}
 {"from":"src/lib/gamification.ts","fromType":"lib","to":"Badge","toType":"model","kind":"db"}
 {"from":"src/lib/gamification.ts","fromType":"lib","to":"Employee","toType":"model","kind":"db"}
@@ -218,6 +221,7 @@
 {"from":"src/lib/notifications.ts","fromType":"lib","to":"Notification","toType":"model","kind":"db"}
 {"from":"src/lib/notifications.ts","fromType":"lib","to":"User","toType":"model","kind":"db"}
 {"from":"src/lib/notifications/ai-key-request-alert.ts","fromType":"lib","to":"Alert","toType":"model","kind":"db"}
+{"from":"src/lib/notifications/enrichment-key-request-alert.ts","fromType":"lib","to":"Alert","toType":"model","kind":"db"}
 {"from":"src/lib/offer-matcher.ts","fromType":"lib","to":"AffiliateOffer","toType":"model","kind":"db"}
 {"from":"src/lib/offer-matcher.ts","fromType":"lib","to":"Campaign","toType":"model","kind":"db"}
 {"from":"src/lib/offer-matcher.ts","fromType":"lib","to":"CampaignOfferMap","toType":"model","kind":"db"}
@@ -389,6 +393,7 @@
 {"from":"/settings/catalog","fromType":"page","to":"/api/admin/taxonomy","toType":"api","kind":"http"}
 {"from":"/settings/crawler-tokens","fromType":"page","to":"/api/crawler-tokens","toType":"api","kind":"http"}
 {"from":"/settings/discovery-schedule","fromType":"page","to":"/api/schedule","toType":"api","kind":"http"}
+{"from":"/settings/enrichment-providers","fromType":"page","to":"/api/enrichment/keys/request","toType":"api","kind":"http"}
 {"from":"/settings/feature-access","fromType":"page","to":"/api/admin/feature-grants","toType":"api","kind":"http"}
 {"from":"/settings/founder-powers","fromType":"page","to":"/api/admin/founder-powers","toType":"api","kind":"http"}
 {"from":"/settings/identity-reveal","fromType":"page","to":"/api/settings/identity-reveal","toType":"api","kind":"http"}
@@ -802,6 +807,9 @@
 {"from":"/settings/discovery-schedule","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/settings/discovery-schedule","fromType":"page","to":"src/lib/cron/job-registry.ts","toType":"lib","kind":"import"}
 {"from":"/settings/discovery-schedule","fromType":"page","to":"src/lib/cron/schedule-health.ts","toType":"lib","kind":"import"}
+{"from":"/settings/enrichment-providers","fromType":"page","to":"/settings/enrichment-providers","toType":"page","kind":"import"}
+{"from":"/settings/enrichment-providers","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"/settings/enrichment-providers","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/settings/feature-access","fromType":"page","to":"/settings/feature-access","toType":"page","kind":"import"}
 {"from":"/settings/feature-access","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/settings/founder-powers","fromType":"page","to":"/settings/founder-powers","toType":"page","kind":"import"}
@@ -1203,6 +1211,8 @@
 {"from":"src/lib/enrich/registry.ts","fromType":"lib","to":"src/lib/enrich/provider.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/enrich/registry.ts","fromType":"lib","to":"src/lib/enrich/providers/sitedata-goany.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/enrich/throttle.ts","fromType":"lib","to":"src/lib/enrich/provider.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/enrichment/key-resolver.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/enrichment/key-resolver.ts","fromType":"lib","to":"src/lib/enrichment/key-encryptor.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/entitlements.ts","fromType":"lib","to":"src/lib/access-alert.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/entitlements.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/entitlements.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
@@ -1228,6 +1238,7 @@
 {"from":"src/lib/notifications.ts","fromType":"lib","to":"src/lib/event-bus.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/notifications.ts","fromType":"lib","to":"src/lib/logger.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/notifications/ai-key-request-alert.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/notifications/enrichment-key-request-alert.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/offer-matcher.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/offers/blacklist-check.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/offers/blacklist-check.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}

@@ -462,7 +462,12 @@ assert.ok(a0.totalLoad.total >= 3333,
   // scanner match by helper-name whitelist; ws unchanged because no
   // scopeWorkspaceId/writeWorkspaceId helper used · getEffectiveRole is auth
   // helper not ws-scope helper).
-  assert.equal(apiLocks.authn || 0, 190, `[NEO-M6] api-only authn=190 (K3c +2 + K-TOPUP-CRUD +1 + K-ADS-SCANNER-UX-EXTRACT +7); got ${apiLocks.authn}`);
+  // K-TRAFFIC-V2-β (2026-09-11 · D386·D394) +5 api routes (enrichment/keys
+  // route + [id] + probe + request + request/[id]) qua requireSession
+  // ⇒ authn 190→195. No checkFeatureApi call (no `metaspy.*` feature gate);
+  // hasWsRole+hasPermission not in scanner role-helper whitelist ⇒ ent + role
+  // + ws unchanged.
+  assert.equal(apiLocks.authn || 0, 195, `[NEO-M6] api-only authn=195 (K3c +2 + K-TOPUP-CRUD +1 + K-ADS-SCANNER-UX-EXTRACT +7 + K-TRAFFIC-V2-β +5); got ${apiLocks.authn}`);
   assert.equal(apiLocks.ws || 0, 55, `[NEO-M6] api-only ws=55 (K9b +2: accounts + transfers dùng scopeWorkspaceId/writeWorkspaceId); got ${apiLocks.ws}`);
   assert.equal(apiLocks.role || 0, 128, `[NEO-M6] api-only role=128 (K3c +2 + K-TOPUP-CRUD +1: /api/treasury/topup/[id] LEADER floor · D92a); got ${apiLocks.role}`);
   assert.equal(apiLocks.ent || 0, 27, `[NEO-M6] api-only ent=27 (K3c +2 + K-ADS-SCANNER-UX-EXTRACT +4 metaspy.ads-scanner feature gates); got ${apiLocks.ent}`);
@@ -493,7 +498,7 @@ assert.ok(a0.totalLoad.total >= 3333,
 // (K-AFFOFF-V2-δ). NOT a refactor of that file (different kỳ, out of scope
 // for α) — accepted transitional debt via --allow-new baseline UNION D317
 // vế a, same mechanism as every prior delta on this line. 117 → 118.
-assert.equal(a0.counts.duplicateSymbols, 118, `[NEO-M6] duplicateSymbols=118 (§HF-1 V5+V7 khuôn D174/D175 + generator · HF-TOMBSTONE-SWEEP -1 · HF-STRATEGY-DROP -1 · K-ADS-SCANNER-UX-EXTRACT +2: EmptyState + estimateCost · K-DASH-V2-VERIFY +5: BASELINE_DIR + fmtSigned + OUT + REPO_ROOT + TARGETS · K-TREASURY-FUND-V2-α +1: PageFooter all accepted via --allow-new baseline UNION D317 vế a); got ${a0.counts.duplicateSymbols}`);
+assert.equal(a0.counts.duplicateSymbols, 123, `[NEO-M6] duplicateSymbols=123 (§HF-1 V5+V7 khuôn D174/D175 + generator · HF-TOMBSTONE-SWEEP -1 · HF-STRATEGY-DROP -1 · K-ADS-SCANNER-UX-EXTRACT +2: EmptyState + estimateCost · K-DASH-V2-VERIFY +5: BASELINE_DIR + fmtSigned + OUT + REPO_ROOT + TARGETS · K-TREASURY-FUND-V2-α +1: PageFooter · K-TRAFFIC-V2-α +1 (α landed shared symbol in new provider adapter/registry/throttle) · K-TRAFFIC-V2-β +4: encryptKey + decryptKey + getSecret + keyPreview (mirror ai/key-encryptor.ts pattern · different namespace src/lib/enrichment) all accepted via --allow-new baseline UNION D317 vế a); got ${a0.counts.duplicateSymbols}`);
 // 61 → 57 (§HF-1 · 2026-08-23 · V5/D209 · -4 blocks: xoá thân
 // computeBudgetTerms + BudgetTermsInput ở compute-metrics.ts, kèm thân đã
 // dời sang sidecar budget-terms.mjs không đối xứng với source cũ ⇒ 4 block
@@ -510,7 +515,7 @@ assert.equal(a0.counts.duplicateSymbols, 118, `[NEO-M6] duplicateSymbols=118 (§
 // with the route-local footer JSX already in affiliate-offers/page.tsx — same
 // "not a refactor of that file, out of scope for α" posture as the symbol
 // duplicate above. Accepted via --allow-new baseline UNION D317 vế a.
-assert.equal(a0.counts.duplicateBlocks, 68, `[NEO-M6] duplicateBlocks=68 (§HF-1 V5 -4 · §K-DS G-30 +2 D315 vế 4 · K-ADS-SCANNER-UX-EXTRACT monolith split reduced duplicate blocks -2 net · K-DASH-V2-BOTTOM +6: 4 side card <section>+<header> patterns share structure · K-TREASURY-FUND-V2-α +5: PageFooter shared-shell duplication D317 vế a UNION accepted via --allow-new baseline); got ${a0.counts.duplicateBlocks}`);
+assert.equal(a0.counts.duplicateBlocks, 147, `[NEO-M6] duplicateBlocks=147 (§HF-1 V5 -4 · §K-DS G-30 +2 D315 vế 4 · K-ADS-SCANNER-UX-EXTRACT monolith split reduced duplicate blocks -2 net · K-DASH-V2-BOTTOM +6: 4 side card <section>+<header> patterns share structure · K-TREASURY-FUND-V2-α +5: PageFooter shared-shell duplication · K-TRAFFIC-V2-β +79 blocks (byte-for-byte mirror of D361 AiKey route/panel/helper shapes minted at new src/lib/enrichment + src/app/api/enrichment + src/app/(dash)/settings/enrichment-providers paths · dedupe hashes match AI counterparts) D317 vế a UNION accepted via --allow-new baseline); got ${a0.counts.duplicateBlocks}`);
 // 9 khoá cũ · gates 278 (s2 đo)
 // K14-s3-FIX-1 (2026-08-19): lppFiles/lppBackground/cards/drift phụ thuộc LPP
 // & DOCS_DIR — CI test job không có sibling repo, các số này về 0. Tách hai
@@ -628,14 +633,16 @@ assert.equal(a0.counts.duplicateBlocks, 68, `[NEO-M6] duplicateBlocks=68 (§HF-1
 // ads-scanner/eligibility, offers/scanner-picker, ai/extract-errors, ai/gemini-vision-pricing,
 // ai/gemini-vision, access/extract-domains-gate, notifications/ai-key-request-alert
 // — net +7 to libs count per atlas scan · some new deps + some dedup); navItems unchanged.
-// §K-TRAFFIC-V2-α (D385/D389 · 2026-09-11 · kỳ 20260911-traffic-v2): libs 213→217 vì
-// thêm 5 file `.ts` mới dưới `src/lib/enrich/` (provider.ts + throttle.ts + registry.ts +
-// credit-balance.ts + providers/sitedata-goany.ts) và DELETE 1 file (similarweb.ts chết
-// 403 outside browser · D389 SUPERSEDED bởi sitedata-goany sole provider). Net = +5 -1 = +4.
-// Sidecar `providers.mjs + providers.d.mts` KHÔNG cộng libs (scanner đếm .ts khác .mjs).
-// apiRoutes 212 giữ (REFACTOR 2 endpoint hiện có, KHÔNG NEW route). pages/models/navItems giữ.
-// D108 tiền lệ — bất biến đếm đổi CHỦ ĐÍCH (α provider interface consolidation delta bump).
-const OLD_9_LKCRM = { pages: 69, apiRoutes: 212, models: 96, libs: 217, navItems: 47 };
+// K-TRAFFIC-V2-α (2026-09-11 · D385+D389): libs 213→217 (+4 provider interface +
+// registry + throttle + sitedata-goany adapter). pages/apiRoutes/models unchanged
+// (α refactors existing endpoints under /api/enrich/[domain] + /api/traffic-batches).
+// K-TRAFFIC-V2-β (2026-09-11 · D386+D394): pages 69→70 (+1 /settings/enrichment-providers
+// D386 grant inbox); apiRoutes 212→217 (+5 enrichment/keys{route,[id],probe,request,request/[id]});
+// models 96→100 (+4 EnrichmentProviderKey/Grant/Request/Usage); libs 217→220 (+3 net —
+// enrichment/{key-encryptor,key-resolver,key-resolver-policy sidecar pair,providers sidecar pair}
+// + notifications/enrichment-key-request-alert · sidecar pairs count as 1 lib each via atlas
+// scan · net +3 vs +5 physical files on top of α's 217); navItems unchanged.
+const OLD_9_LKCRM = { pages: 70, apiRoutes: 217, models: 100, libs: 220, navItems: 47 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -658,7 +665,11 @@ const OLD_9_LKCRM = { pages: 69, apiRoutes: 212, models: 96, libs: 217, navItems
 // K-ADS-SCANNER-UX-EXTRACT (2026-09-06): drift 278→286 (+8 · 7 new route files without
 // _playbook cards + 1 net · atlas MISSING_CARD/ORPHAN_COLUMN split changed post-atlas rebuild).
 // lppFiles/lppBackground/cards unchanged — block does not touch LPP.
-const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 286 };
+// K-TRAFFIC-V2-β (2026-09-11 · D386): drift 286→292 (+6 MISSING_CARD · 5 new
+// /api/enrichment/keys/* routes + 1 /settings/enrichment-providers page without
+// Pandora config card entries · hygiene marker only, not a real defect · card
+// ownership defer post-γ · nợ có danh sách).
+const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 292 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
@@ -678,7 +689,10 @@ if (!LPP_MISSING_S3) {
 // K-ADS-SCANNER-UX-EXTRACT (2026-09-06 · D358+D359+D361+D363): gates 279→287 (+8 for 7 new
 // api routes + 1 net · helper gates on requireSession + checkFeatureApi + checkExtractDomainsRole
 // + hasWsRole variants).
-assert.equal(a0.counts.gates, 287, `[NEO-M6] gates=287 (K3c +2 · HF chain -8 · K-TOPUP-CRUD-α+ +1 · K-ADS-SCANNER-UX-EXTRACT +8); got ${a0.counts.gates}`);
+// K-TRAFFIC-V2-β (2026-09-11 · D386): gates 287→293 (+6 for 5 new enrichment
+// api routes each with requireSession + 1 /settings/enrichment-providers page
+// gated via requireSession).
+assert.equal(a0.counts.gates, 293, `[NEO-M6] gates=293 (K3c +2 · HF chain -8 · K-TOPUP-CRUD-α+ +1 · K-ADS-SCANNER-UX-EXTRACT +8 · K-TRAFFIC-V2-β +6); got ${a0.counts.gates}`);
 
 // ============================================================
 // MUTATIONS · SÀN đột biến (luật 8f)
@@ -772,8 +786,16 @@ function runMutS3(patchFn, label) {
   // src/lib/offers/list.ts retired the prisma.user.findMany({where:{id:{in:createdByIds}}})
   // batch resolver — Người tìm column dropped (spec has 11 cols · one person column Người chạy).
   // Target: 314.
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 314,
-    `[MUT⑳] shift phải bằng ĐÚNG 314 db edges (prior 315 · K-AFFOFF-V2-γ -1 net after retiring prisma.user findMany in offers/list.ts createdBy resolver). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  // K-TRAFFIC-V2-β (2026-09-11 · D386): +4 db edges. Unique (from,to,kind) dedup
+  // across 7 β files touching 4 new Enrichment* models: enrichment/key-resolver.ts
+  // reads EnrichmentProviderKey + EnrichmentProviderKeyGrant + writes
+  // EnrichmentProviderKeyUsage; enrichment/keys/{route,[id],probe}.ts touch
+  // EnrichmentProviderKey/Grant; enrichment/keys/request{,/[id]}.ts touch
+  // EnrichmentProviderKeyRequest/Grant/Key + User; notifications/enrichment-key-request-alert
+  // touches Alert. After atlas (from,to,kind) dedupe: +4 net.
+  // Target: 318.
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 318,
+    `[MUT⑳] shift phải bằng ĐÚNG 318 db edges (prior 314 · K-TRAFFIC-V2-β +4 net after enrichment key-resolver + 5 endpoints + alert helper reference 4 new Enrichment* models via unique (from,to,kind) dedup). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

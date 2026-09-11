@@ -153,13 +153,18 @@ if (!/import\s+['"]\.\/entities\/affiliate-offer\.entity['"]/.test(ctxIndex)) {
 //   - key-encryptor.ts: nguồn AES-256-GCM chuẩn cho Encryptor dispatcher (AiKey, PrepaidCard, K7b regPasswordEnc)
 //   - sealed-crypto.ts: PANDORA sealed layer 3-field packing (spec DATA_CONTRACT §3, khác Encryptor)
 //   - totp.ts: TOTP 2FA (Base32 · secret ngắn · khác purpose hoàn toàn)
-// Ai thêm file crypto MỚI ngoài 3 file này ⇒ (e3) ĐỎ.
+//   - enrichment/key-encryptor.ts: K-TRAFFIC-V2-β D386 · EnrichmentProviderKey
+//     AES-256-GCM (GoAnyAPI · rotation independent from AI_KEY_ENC_SECRET · env
+//     ENRICHMENT_PROVIDER_KEY_ENC_SECRET · mirror của ai/key-encryptor.ts pattern
+//     nhưng khác namespace + env).
+// Ai thêm file crypto MỚI ngoài 4 file này ⇒ (e3) ĐỎ.
 let cipherHits = 0;
 const cipherFiles = [];
 const CIPHER_EXEMPT = new Set([
   R('src/lib/ai/key-encryptor.ts'),
   R('src/lib/pandora/sealed-crypto.ts'),
   R('src/lib/totp.ts'),
+  R('src/lib/enrichment/key-encryptor.ts'),
 ]);
 for (const f of srcFiles) {
   if (CIPHER_EXEMPT.has(f)) continue;
