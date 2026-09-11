@@ -628,7 +628,14 @@ assert.equal(a0.counts.duplicateBlocks, 68, `[NEO-M6] duplicateBlocks=68 (§HF-1
 // ads-scanner/eligibility, offers/scanner-picker, ai/extract-errors, ai/gemini-vision-pricing,
 // ai/gemini-vision, access/extract-domains-gate, notifications/ai-key-request-alert
 // — net +7 to libs count per atlas scan · some new deps + some dedup); navItems unchanged.
-const OLD_9_LKCRM = { pages: 69, apiRoutes: 212, models: 96, libs: 213, navItems: 47 };
+// §K-TRAFFIC-V2-α (D385/D389 · 2026-09-11 · kỳ 20260911-traffic-v2): libs 213→217 vì
+// thêm 5 file `.ts` mới dưới `src/lib/enrich/` (provider.ts + throttle.ts + registry.ts +
+// credit-balance.ts + providers/sitedata-goany.ts) và DELETE 1 file (similarweb.ts chết
+// 403 outside browser · D389 SUPERSEDED bởi sitedata-goany sole provider). Net = +5 -1 = +4.
+// Sidecar `providers.mjs + providers.d.mts` KHÔNG cộng libs (scanner đếm .ts khác .mjs).
+// apiRoutes 212 giữ (REFACTOR 2 endpoint hiện có, KHÔNG NEW route). pages/models/navItems giữ.
+// D108 tiền lệ — bất biến đếm đổi CHỦ ĐÍCH (α provider interface consolidation delta bump).
+const OLD_9_LKCRM = { pages: 69, apiRoutes: 212, models: 96, libs: 217, navItems: 47 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).

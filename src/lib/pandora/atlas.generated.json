@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-09-08T15:02:33+07:00",
-  "gitSha": "b74d82a",
+  "generatedAt": "2026-09-08T18:24:48+07:00",
+  "gitSha": "8f30648",
   "counts": {
     "pages": 69,
     "apiRoutes": 212,
     "models": 96,
-    "libs": 213,
+    "libs": 217,
     "navItems": 47,
     "lppFiles": 113,
     "lppBackground": 26,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 286,
-    "edges": 1337,
+    "edges": 1344,
     "gates": 287,
     "unmappedSources": 0,
     "duplicateSymbols": 118,
     "duplicateBlocks": 68,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3503,
+    "totalLoadEdge": 3510,
     "totalLoadGate": 354,
-    "totalLoadTotal": 3857,
+    "totalLoadTotal": 3864,
     "playbookBasenameConflict": 0,
-    "found": 597,
-    "scanned": 597,
+    "found": 603,
+    "scanned": 603,
     "unreadable": 0
   },
   "pages": [
@@ -1198,7 +1198,7 @@
     {
       "path": "/api/enrich/[domain]",
       "file": "src/app/api/enrich/[domain]/route.ts",
-      "hash": "522fee6a",
+      "hash": "5684f551",
       "methods": [
         "GET"
       ]
@@ -1854,7 +1854,7 @@
     {
       "path": "/api/traffic-batches/[id]/enrich",
       "file": "src/app/api/traffic-batches/[id]/enrich/route.ts",
-      "hash": "81e60856",
+      "hash": "ca44ca53",
       "methods": [
         "POST"
       ]
@@ -3610,14 +3610,34 @@
       "hash": "ff9bfc0b"
     },
     {
-      "path": "src/lib/enrich/pipeline.ts",
-      "loc": 115,
-      "hash": "62f5c235"
+      "path": "src/lib/enrich/credit-balance.ts",
+      "loc": 23,
+      "hash": "ffec5624"
     },
     {
-      "path": "src/lib/enrich/similarweb.ts",
-      "loc": 88,
-      "hash": "ec27410b"
+      "path": "src/lib/enrich/pipeline.ts",
+      "loc": 183,
+      "hash": "d338fa8c"
+    },
+    {
+      "path": "src/lib/enrich/provider.ts",
+      "loc": 99,
+      "hash": "a8feafd5"
+    },
+    {
+      "path": "src/lib/enrich/providers/sitedata-goany.ts",
+      "loc": 262,
+      "hash": "25023644"
+    },
+    {
+      "path": "src/lib/enrich/registry.ts",
+      "loc": 31,
+      "hash": "3ce20304"
+    },
+    {
+      "path": "src/lib/enrich/throttle.ts",
+      "loc": 85,
+      "hash": "c9a08433"
     },
     {
       "path": "src/lib/enrich/trend.ts",
@@ -15063,7 +15083,14 @@
     {
       "from": "src/lib/enrich/pipeline.ts",
       "fromType": "lib",
-      "to": "src/lib/enrich/similarweb.ts",
+      "to": "src/lib/enrich/provider.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/enrich/pipeline.ts",
+      "fromType": "lib",
+      "to": "src/lib/enrich/registry.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -15092,6 +15119,49 @@
       "from": "src/lib/enrich/pipeline.ts",
       "fromType": "lib",
       "to": "src/lib/parsers/site-fetch.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/enrich/providers/sitedata-goany.ts",
+      "fromType": "lib",
+      "to": "src/lib/enrich/credit-balance.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/enrich/providers/sitedata-goany.ts",
+      "fromType": "lib",
+      "to": "src/lib/enrich/throttle.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/enrich/providers/sitedata-goany.ts",
+      "fromType": "lib",
+      "to": "src/lib/enrich/trend.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/enrich/registry.ts",
+      "fromType": "lib",
+      "to": "src/lib/enrich/provider.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/lib/enrich/registry.ts",
+      "fromType": "lib",
+      "to": "src/lib/enrich/providers/sitedata-goany.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/enrich/throttle.ts",
+      "fromType": "lib",
+      "to": "src/lib/enrich/provider.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -17808,12 +17878,12 @@
         "role"
       ],
       "evidence": [
-        "helper:checkCrawlApiRole@16"
+        "helper:checkCrawlApiRole@22"
       ],
       "inlineSignals": [
         {
           "signal": "getSession",
-          "line": 15
+          "line": 21
         }
       ]
     },
@@ -19069,13 +19139,13 @@
         "role"
       ],
       "evidence": [
-        "helper:checkFeatureApi@15",
-        "helper:checkCrawlApiRole@18"
+        "helper:checkFeatureApi@18",
+        "helper:checkCrawlApiRole@21"
       ],
       "inlineSignals": [
         {
           "signal": "getSession",
-          "line": 17
+          "line": 20
         }
       ]
     },
@@ -23689,15 +23759,51 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/enrich/credit-balance.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/enrich/credit-balance.ts",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/enrich/pipeline.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/enrich/pipeline.ts",
       "nodeType": "lib"
     },
     {
-      "file": "src/lib/enrich/similarweb.ts",
+      "file": "src/lib/enrich/provider.ts",
       "rule": "R4_LIB_FILE",
-      "node": "src/lib/enrich/similarweb.ts",
+      "node": "src/lib/enrich/provider.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/enrich/providers.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/enrich/providers.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/enrich/providers.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/enrich/providers.mjs",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/enrich/providers/sitedata-goany.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/enrich/providers/sitedata-goany.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/enrich/registry.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/enrich/registry.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/enrich/throttle.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/enrich/throttle.ts",
       "nodeType": "lib"
     },
     {
@@ -25799,7 +25905,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:normalize",
         "name": "normalize",
-        "count": 4,
+        "count": 3,
         "locations": [
           {
             "file": "src/lib/ai/claude.ts",
@@ -25812,10 +25918,6 @@
           {
             "file": "src/lib/crawlers/uppromote.ts",
             "line": 84
-          },
-          {
-            "file": "src/lib/enrich/similarweb.ts",
-            "line": 30
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -26583,7 +26685,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:sleep",
         "name": "sleep",
-        "count": 8,
+        "count": 9,
         "locations": [
           {
             "file": "src/app/api/ads-scanner/extract-domains/route.ts",
@@ -26616,6 +26718,10 @@
           {
             "file": "src/lib/crawlers/uppromote.ts",
             "line": 25
+          },
+          {
+            "file": "src/lib/enrich/throttle.ts",
+            "line": 28
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -28558,9 +28664,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3503,
+    "edge": 3510,
     "gate": 354,
-    "total": 3857
+    "total": 3864
   },
   "playbookBasenameConflict": []
 }

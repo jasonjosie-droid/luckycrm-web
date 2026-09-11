@@ -1,0 +1,10 @@
+{
+  "code": "success",
+  "message": "ok",
+  "data": {
+    "domain": "mangadex.org",
+    "domain_rating": 78,
+    "ahrefs_rank": 12034,
+    "remainingCredits": 996
+  }
+}
