@@ -3,6 +3,12 @@
 // 17-col parity Extension (BRAINSTORM §2 Table B) · TC1 45-day (D390) ·
 // TC3 lifetime OR recurring≥6mo (D391) · TC1 auto-call ads-scanner (D392).
 // KHÔNG import prisma · KHÔNG import 'server-only' · client-safe.
+//
+// K-TRAFFIC-V2-HF-γ (12/09):
+//   γ-01 · self-probe /api/enrichment/keys/probe when hasActiveKey undefined
+//   γ-02 · pre-render 17-col table shell (traffic-full) before fetch
+//   γ-03 · header tooltip via <abbr>; compact-mode Card 2 label parity
+//   γ-04 · compact mode no auto-fetch; initialEnrichment mounts state=ready
 
 import type { ReactElement } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -18,11 +24,23 @@ export interface DomainEnrichmentPanelProps {
   domain: string;
   mode: EnrichmentMode;
   initialProviderId: 'sitedata-goany';
-  hasActiveKey: boolean;
+  /**
+   * γ-01: when omitted (undefined), the panel self-probes /api/enrichment/keys/probe
+   * on mount to resolve the key state client-side. Server-cửa (panel.server.tsx) still
+   * passes explicit boolean when it has already resolved server-side.
+   */
+  hasActiveKey?: boolean;
   keyLast4?: string;
   keySource?: 'personal' | 'delegated';
   writeBack?: { offerId: string | number; applyToNullOnly: true };
   batchId?: string;
+  /**
+   * γ-04: compact-mode consumers may pass a pre-populated row (mapped from
+   * AffiliateOffer stored fields via offer-enrichment-mapper). When provided,
+   * the panel mounts in `ready` state and never auto-fetches — user must click
+   * Refetch to burn provider credits.
+   */
+  initialEnrichment?: EnrichmentRow;
   /**
    * Optional href for the compact-mode "→ Xem toàn bộ" link. Consumer supplies the slug —
    * panel stays slug-agnostic (④ DI DỜI · D148 THỪA KẾ). When omitted, the link is hidden.
@@ -37,6 +55,8 @@ type PanelState =
   | { kind: 'error'; message: string; retryAfterSec?: number }
   | { kind: 'writing-back' };
 
+type ProbeState = { hasActiveKey: boolean; keyLast4?: string; probing: boolean };
+
 type ToastLevel = 'ok' | 'warn' | 'error';
 
 // Static lookup (Tailwind extractor sees literal class strings — G-24c).
@@ -45,6 +65,10 @@ const TOAST_CLASS: Record<ToastLevel, string> = {
   warn: 'text-status-warn-fg',
   error: 'text-status-bad-fg',
 };
+
+// γ-03 · label tooltip mapping for compact-mode Card 2 (parity with columns.ts).
+const NQC_TOOLTIP = 'data 45 ngày gần nhất';
+const CAMPS_TOOLTIP = 'chiến dịch quảng cáo 45 ngày gần nhất';
 
 function makeRow(
   domain: string,
@@ -82,9 +106,50 @@ function makeRow(
 }
 
 export function DomainEnrichmentPanel(props: DomainEnrichmentPanelProps): ReactElement {
-  const { domain, mode, initialProviderId, hasActiveKey, keyLast4, writeBack, viewAllHref } = props;
-  const [state, setState] = useState<PanelState>({ kind: 'idle' });
+  const { domain, mode, initialProviderId, writeBack, viewAllHref, initialEnrichment } = props;
+
+  // γ-04 · mount with initialEnrichment ⇒ state=ready; no auto-fetch.
+  const [state, setState] = useState<PanelState>(() =>
+    initialEnrichment ? { kind: 'ready', row: initialEnrichment } : { kind: 'idle' },
+  );
   const [toast, setToast] = useState<{ level: ToastLevel; text: string } | null>(null);
+
+  // γ-01 · resolve key state: prop wins when set (server-cửa path); otherwise
+  // self-probe /api/enrichment/keys/probe on mount.
+  const propHasKey = props.hasActiveKey;
+  const [probe, setProbe] = useState<ProbeState>(() => ({
+    hasActiveKey: propHasKey ?? false,
+    keyLast4: props.keyLast4,
+    probing: propHasKey === undefined,
+  }));
+
+  useEffect(() => {
+    if (propHasKey !== undefined) {
+      setProbe({ hasActiveKey: propHasKey, keyLast4: props.keyLast4, probing: false });
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/enrichment/keys/probe?provider=${encodeURIComponent(initialProviderId)}`);
+        const json = (await res.json()) as { ok?: boolean; available?: boolean; keyLast4?: string };
+        if (cancelled) return;
+        if (res.ok && json?.ok && json.available) {
+          setProbe({ hasActiveKey: true, keyLast4: json.keyLast4, probing: false });
+        } else {
+          setProbe({ hasActiveKey: false, keyLast4: undefined, probing: false });
+        }
+      } catch {
+        if (!cancelled) setProbe({ hasActiveKey: false, keyLast4: undefined, probing: false });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [propHasKey, props.keyLast4, initialProviderId]);
+
+  const hasActiveKey = probe.hasActiveKey;
+  const keyLast4 = probe.keyLast4;
 
   const fetchAll = useCallback(async () => {
     if (!hasActiveKey) {
@@ -141,11 +206,9 @@ export function DomainEnrichmentPanel(props: DomainEnrichmentPanelProps): ReactE
     }
   }, [domain, hasActiveKey, initialProviderId]);
 
-  useEffect(() => {
-    if (mode === 'profile-compact-2-cards' && state.kind === 'idle' && hasActiveKey && domain) {
-      void fetchAll();
-    }
-  }, [mode, state.kind, hasActiveKey, domain, fetchAll]);
+  // γ-04 · compact mode CẤM auto-fetch. If initialEnrichment provided, state
+  // starts ready; else stays idle until manual Refetch. traffic-full also does
+  // not auto-fetch (γ-02 pre-render shell + explicit Fetch button).
 
   const applyWriteBack = useCallback(async () => {
     if (state.kind !== 'ready' || !writeBack) return;
@@ -200,7 +263,9 @@ export function DomainEnrichmentPanel(props: DomainEnrichmentPanelProps): ReactE
             <option value="sitedata-goany">sitedata-goany</option>
           </select>
         )}
-        {hasActiveKey ? (
+        {probe.probing ? (
+          <span className="text-xs text-secondary">key ••••…</span>
+        ) : hasActiveKey ? (
           <span className="text-xs text-secondary">
             key ••••{keyLast4 ?? '????'}
           </span>
@@ -211,12 +276,12 @@ export function DomainEnrichmentPanel(props: DomainEnrichmentPanelProps): ReactE
         )}
       </div>
       <div className="flex items-center gap-2">
-        {state.kind !== 'fetching' && mode === 'traffic-full' && (
+        {state.kind !== 'fetching' && (
           <button
             type="button"
             className="rounded bg-action-primary px-3 py-1 text-xs text-on-solid disabled:opacity-50"
             onClick={fetchAll}
-            disabled={!hasActiveKey}
+            disabled={!hasActiveKey || probe.probing}
           >
             {state.kind === 'idle' ? 'Fetch' : 'Refetch'}
           </button>
@@ -226,52 +291,38 @@ export function DomainEnrichmentPanel(props: DomainEnrichmentPanelProps): ReactE
     </div>
   );
 
-  if (state.kind === 'idle' && mode === 'traffic-full') {
-    return <div className="rounded-lg border border-decorative">{header}<div className="p-3 text-sm text-secondary">Chọn Fetch để tải enrichment cho {domain || 'domain'}.</div></div>;
-  }
-
-  if (state.kind === 'error') {
-    return (
-      <div className="rounded-lg border border-decorative">
-        {header}
-        <div className="p-3 text-sm text-status-bad-fg">
-          {state.message}
-          {state.retryAfterSec ? ` (${state.retryAfterSec}s)` : null}
-          <button className="ml-3 underline" onClick={fetchAll}>Thử lại</button>
-        </div>
-      </div>
-    );
-  }
-
-  if (state.kind === 'fetching' && !activeRow) {
-    return <div className="rounded-lg border border-decorative">{header}<div className="p-3 text-sm text-secondary">Đang tải…</div></div>;
-  }
-
   if (mode === 'traffic-full') {
+    // γ-02 · pre-render 17-col shell always. Row body renders real data when
+    // state=ready, else placeholder — · error banner surfaces above table.
     return (
       <div className="rounded-lg border border-decorative">
         {header}
+        {state.kind === 'error' && (
+          <div className="border-b border-decorative bg-status-bad-fg/5 px-3 py-2 text-xs text-status-bad-fg">
+            {state.message}
+            {state.retryAfterSec ? ` (${state.retryAfterSec}s)` : null}
+            <button className="ml-3 underline" onClick={fetchAll}>Thử lại</button>
+          </div>
+        )}
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
               <tr>
                 {columns.map((c) => (
                   <th key={c.key} className="border-b border-decorative px-2 py-1 text-left font-medium" style={{ width: c.widthPx }}>
-                    {c.label}
+                    {c.tooltip ? <abbr title={c.tooltip} className="cursor-help no-underline">{c.label}</abbr> : c.label}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {activeRow && (
-                <tr>
-                  {columns.map((c) => (
-                    <td key={c.key} className="border-b border-decorative px-2 py-1" style={{ textAlign: c.align ?? 'left' }}>
-                      {c.render(activeRow)}
-                    </td>
-                  ))}
-                </tr>
-              )}
+              <tr>
+                {columns.map((c) => (
+                  <td key={c.key} className="border-b border-decorative px-2 py-1" style={{ textAlign: c.align ?? 'left' }}>
+                    {activeRow ? c.render(activeRow) : '—'}
+                  </td>
+                ))}
+              </tr>
             </tbody>
           </table>
         </div>
@@ -300,6 +351,13 @@ export function DomainEnrichmentPanel(props: DomainEnrichmentPanelProps): ReactE
   return (
     <div className="rounded-lg border border-decorative">
       {header}
+      {state.kind === 'error' && (
+        <div className="border-b border-decorative bg-status-bad-fg/5 px-3 py-2 text-xs text-status-bad-fg">
+          {state.message}
+          {state.retryAfterSec ? ` (${state.retryAfterSec}s)` : null}
+          <button className="ml-3 underline" onClick={fetchAll}>Thử lại</button>
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-3 p-3 md:grid-cols-2">
         <div className="rounded-md border border-decorative p-3">
           <div className="mb-2 text-xs font-medium">Traffic + Domain quality</div>
@@ -353,11 +411,15 @@ export function DomainEnrichmentPanel(props: DomainEnrichmentPanelProps): ReactE
               <dd>{row?.minPay || '—'}</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-secondary">NQC (45 ngày)</dt>
+              <dt className="text-secondary">
+                <abbr title={NQC_TOOLTIP} className="cursor-help no-underline">NQC</abbr>
+              </dt>
               <dd>{row?.adsAdvertiserCount ?? 0}</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-secondary">Quảng cáo (45 ngày)</dt>
+              <dt className="text-secondary">
+                <abbr title={CAMPS_TOOLTIP} className="cursor-help no-underline">CAMPs</abbr>
+              </dt>
               <dd>{row?.adsCreativeCount ?? 0}</dd>
             </div>
             <div className="flex flex-wrap items-center gap-1 pt-1">

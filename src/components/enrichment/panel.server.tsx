@@ -1,13 +1,20 @@
 // K-TRAFFIC-V2-γ · D275 (2 cửa) + D387 (sole enrichment component) + D148 THỪA KẾ.
 // Server-only. Resolve workspace enrichment key via β resolveEnrichmentKey.
 // Passes ONLY safe payload to <DomainEnrichmentPanel /> client — never raw key.
+//
+// K-TRAFFIC-V2-HF-γ-04 (12/09): compact mode reads AffiliateOffer stored fields
+// (γ Apply write-back) and hands panel.client an initialEnrichment prop — panel
+// mounts ready + refuses auto-fetch to save provider credits.
 import 'server-only';
 
 import type { ReactElement } from 'react';
 import Link from 'next/link';
 import { getSession } from '@/lib/auth';
+import { prisma } from '@/lib/db';
 import { resolveEnrichmentKey, MissingEnrichmentKeyError } from '@/lib/enrichment/key-resolver';
+import { mapOfferToEnrichmentRow } from '@/lib/enrichment/offer-enrichment-mapper';
 import type { EnrichmentProviderId } from '@/lib/enrich/providers.mjs';
+import type { EnrichmentRow } from './columns';
 import { DomainEnrichmentPanel } from './panel.client';
 
 export type EnrichmentMode = 'traffic-full' | 'profile-compact-2-cards';
@@ -83,6 +90,30 @@ export async function DomainEnrichmentPanelServer(
     );
   }
 
+  // γ-04 · compact mode + offerId ⇒ hydrate initialEnrichment from stored fields.
+  let initialEnrichment: EnrichmentRow | undefined;
+  if (mode === 'profile-compact-2-cards' && writeBack?.offerId != null) {
+    const offerIdNum = typeof writeBack.offerId === 'number'
+      ? writeBack.offerId
+      : Number(writeBack.offerId);
+    if (Number.isFinite(offerIdNum)) {
+      const offer = await prisma.affiliateOffer.findUnique({
+        where: { id: offerIdNum },
+        select: {
+          trafficMonthly: true,
+          affiliateNetwork: true,
+          payoutTerms: true,
+          commissionPct: true,
+          minPay: true,
+          payoutModel: true,
+        },
+      });
+      if (offer) {
+        initialEnrichment = mapOfferToEnrichmentRow(normalizedDomain, offer);
+      }
+    }
+  }
+
   return (
     <DomainEnrichmentPanel
       domain={normalizedDomain}
@@ -94,6 +125,7 @@ export async function DomainEnrichmentPanelServer(
       writeBack={writeBack}
       batchId={batchId}
       viewAllHref={viewAllHref}
+      initialEnrichment={initialEnrichment}
     />
   );
 }

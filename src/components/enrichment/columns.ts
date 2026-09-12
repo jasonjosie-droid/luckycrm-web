@@ -48,6 +48,8 @@ export interface EnrichmentRow {
 export interface EnrichmentColumn {
   key: ColumnKey;
   label: string;
+  /** K-TRAFFIC-V2-HF-γ-03: optional tooltip surfaced in <th> via <abbr title=...>. */
+  tooltip?: string;
   mode: ColumnMode;
   render(row: EnrichmentRow): ReactNode;
   widthPx?: number;
@@ -73,8 +75,8 @@ export const ENRICHMENT_COLUMNS: EnrichmentColumn[] = [
   { key: 'network', label: 'Network', mode: 'both', widthPx: 120, render: (row) => fallbackDash(row.network) },
   { key: 'netPayout', label: 'Net Payout', mode: 'both', widthPx: 110, render: (row) => fallbackDash(row.netPayout) },
   { key: 'minPay', label: 'Min Pay', mode: 'both', widthPx: 100, render: (row) => fallbackDash(row.minPay) },
-  { key: 'advertiser', label: 'NQC (45d)', mode: 'both', widthPx: 90, align: 'right', render: (row) => String(row.adsAdvertiserCount ?? 0) },
-  { key: 'creative', label: 'Creative (45d)', mode: 'both', widthPx: 100, align: 'right', render: (row) => String(row.adsCreativeCount ?? 0) },
+  { key: 'advertiser', label: 'NQC', tooltip: 'data 45 ngày gần nhất', mode: 'both', widthPx: 90, align: 'right', render: (row) => String(row.adsAdvertiserCount ?? 0) },
+  { key: 'creative', label: 'CAMPs', tooltip: 'chiến dịch quảng cáo 45 ngày gần nhất', mode: 'both', widthPx: 100, align: 'right', render: (row) => String(row.adsCreativeCount ?? 0) },
   { key: 'visits', label: 'Visits/mo', mode: 'both', widthPx: 100, align: 'right', render: (row) => fmtNumber(row.enrichment?.metrics?.monthlyVisits ?? null) },
   { key: 'tc1', label: 'TC1', mode: 'both', widthPx: 60, align: 'center', render: (row) => (row.tc1 ? '✓' : '—') },
   { key: 'tc2', label: 'TC2', mode: 'both', widthPx: 60, align: 'center', render: (row) => (row.tc2 ? '↑' : '—') },

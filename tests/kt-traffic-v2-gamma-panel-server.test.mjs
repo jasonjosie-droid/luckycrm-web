@@ -67,7 +67,18 @@ test('PS-11 · Header comment cites D275 + D387 + D148', () => {
   assert.match(SRC, /D148/);
 });
 
-test('PS-12 · No import of Prisma or db (γ server-cửa uses resolver, not db directly)', () => {
-  assert.doesNotMatch(SRC, /from\s*['"]@\/lib\/db['"]/);
+test('PS-12 · Prisma usage narrowly scoped to AffiliateOffer.findUnique for γ-04 initialEnrichment · no @prisma/client leak', () => {
+  // K-TRAFFIC-V2-HF-γ-04: panel.server queries AffiliateOffer stored fields to
+  // hydrate initialEnrichment for compact mode (no auto-fetch cost). Direct
+  // @prisma/client import stays forbidden (avoids types-in-server-component
+  // barrel leak); only the workspace `@/lib/db` client is legal.
   assert.doesNotMatch(SRC, /from\s*['"]@prisma\/client['"]/);
+  // If Prisma is imported at all, it MUST be through `@/lib/db` AND used only
+  // via `prisma.affiliateOffer.findUnique(...)` — no arbitrary model access.
+  if (/from\s*['"]@\/lib\/db['"]/.test(SRC)) {
+    assert.match(SRC, /prisma\.affiliateOffer\.findUnique\(/);
+    // Grep count: exactly one Prisma call in this file (γ-04 narrow use).
+    const prismaCalls = SRC.match(/prisma\.[a-zA-Z]+\./g) ?? [];
+    assert.equal(prismaCalls.length, 1, `panel.server has ${prismaCalls.length} prisma.* calls; expected 1 (γ-04 AffiliateOffer.findUnique)`);
+  }
 });
