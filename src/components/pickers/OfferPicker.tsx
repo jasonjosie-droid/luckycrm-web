@@ -1,4 +1,6 @@
-// K-ADS-SCANNER-UX-EXTRACT · CP-5 · OfferPicker (mode=domain) — D359 consumer.
+// K-TRAFFIC-V2-INTAKE-α · D396 · OfferPicker moved from
+// src/app/(dash)/ads-scanner/_components/OfferPicker.tsx to nhà chung.
+// Original K-ADS-SCANNER-UX-EXTRACT · CP-5 · D359 consumer.
 //
 // STAFF sees no scope switcher (mine forced) · LEADER+/FOUNDER see [Của tôi · N][Tất cả · K].
 // Appends selected offer.landingDomain per line to textarea (dedupe Set).

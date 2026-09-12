@@ -498,7 +498,15 @@ assert.ok(a0.totalLoad.total >= 3333,
 // (K-AFFOFF-V2-δ). NOT a refactor of that file (different kỳ, out of scope
 // for α) — accepted transitional debt via --allow-new baseline UNION D317
 // vế a, same mechanism as every prior delta on this line. 117 → 118.
-assert.equal(a0.counts.duplicateSymbols, 122, `[NEO-M6] duplicateSymbols=122 (§HF-1 V5+V7 khuôn D174/D175 + generator · HF-TOMBSTONE-SWEEP -1 · HF-STRATEGY-DROP -1 · K-ADS-SCANNER-UX-EXTRACT +2: EmptyState + estimateCost · K-DASH-V2-VERIFY +5: BASELINE_DIR + fmtSigned + OUT + REPO_ROOT + TARGETS · K-TREASURY-FUND-V2-α +1: PageFooter · K-TRAFFIC-V2-α +1 (α landed shared symbol in new provider adapter/registry/throttle) · K-TRAFFIC-V2-β +4: encryptKey + decryptKey + getSecret + keyPreview · K-TRAFFIC-V2-γ -1: TrafficAnalysisClient refactor thin gỡ shared LEVEL_SLUG / StatusBadge / TrendBadge → symbols hết duplicate); got ${a0.counts.duplicateSymbols}`);
+// K-TRAFFIC-V2-INTAKE-α (2026-09-12 · D396): +1 · symbol:parseDomains — new
+// helper at src/lib/traffic-intake/parse-domains.mjs (nhà chung sidecar per
+// ARCH §5 8e) shares name with pre-existing route-local
+// `function parseDomains()` at src/app/(dash)/accounts/AccountsTableClient.tsx:76.
+// Different bodies (mine splits/dedupes domain strings; the AccountsTableClient
+// version JSON.parses uniqueDomains array). NOT a refactor of AccountsTableClient
+// (out of scope for α) — accepted via --allow-new baseline UNION D317 vế a.
+// 122 → 123.
+assert.equal(a0.counts.duplicateSymbols, 123, `[NEO-M6] duplicateSymbols=123 (§HF-1 V5+V7 khuôn D174/D175 + generator · HF-TOMBSTONE-SWEEP -1 · HF-STRATEGY-DROP -1 · K-ADS-SCANNER-UX-EXTRACT +2: EmptyState + estimateCost · K-DASH-V2-VERIFY +5: BASELINE_DIR + fmtSigned + OUT + REPO_ROOT + TARGETS · K-TREASURY-FUND-V2-α +1: PageFooter · K-TRAFFIC-V2-α +1 (α landed shared symbol in new provider adapter/registry/throttle) · K-TRAFFIC-V2-β +4: encryptKey + decryptKey + getSecret + keyPreview · K-TRAFFIC-V2-γ -1: TrafficAnalysisClient refactor thin gỡ shared LEVEL_SLUG / StatusBadge / TrendBadge → symbols hết duplicate · K-TRAFFIC-V2-INTAKE-α +1: parseDomains shares name with AccountsTableClient route-local · different body, D317 vế a --allow-new); got ${a0.counts.duplicateSymbols}`);
 // 61 → 57 (§HF-1 · 2026-08-23 · V5/D209 · -4 blocks: xoá thân
 // computeBudgetTerms + BudgetTermsInput ở compute-metrics.ts, kèm thân đã
 // dời sang sidecar budget-terms.mjs không đối xứng với source cũ ⇒ 4 block

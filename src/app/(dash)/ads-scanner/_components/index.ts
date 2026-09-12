@@ -11,7 +11,6 @@ export { ScanConsolePanel } from './ScanConsolePanel';
 export { ViewTabRow, viewsForMode, defaultViewForMode } from './ViewTabRow';
 export { AdvertisersAccordionView } from './AdvertisersAccordionView';
 export { EmptyState, type EmptyStateVariant } from './EmptyState';
-export { OfferPicker } from './OfferPicker';
 export { SpyHubPicker, isValidAdvertiserId } from './SpyHubPicker';
 export { ExtractAllModal } from './ExtractAllModal';
 export { ExtractStatusBanner } from './ExtractStatusBanner';
