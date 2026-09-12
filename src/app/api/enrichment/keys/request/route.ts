@@ -5,6 +5,15 @@
 // D394 · capability gate — GET + PATCH require BOTH hasWsRole('LEADER') AND
 // hasPermission(session, 'enrich-key-approve'). Leader mặc định KHÔNG có
 // capability; Founder tick riêng qua PC v2. Chặt hơn D361 (LEADER-approve-default).
+//
+// K-TRAFFIC-V2-HF-β · β-03 · FOUNDER bypass for enrich-key-approve. Root cause:
+// permissions/server.ts:76-91 computeEffectivePermissions (§HF-GRANT-MODEL V1 ·
+// D183·D184) reads ONLY Permission rows, no union with ROLE_DEFAULT_GRANTS. The
+// D394 FOUNDER seed at defaults.ts:109 only applies on membership creation/reset,
+// not backfilled to memberships that predate the K-TRAFFIC-V2-β landing (15fbf38
+// on 12/09). FOUNDER role bypass here mirrors D394 semantic ("Founder mặc định có"),
+// scoped to this capability + this route family. LEADER still runs the full
+// Permission-rows check (D75 unchanged — Mastermind can still un-tick a LEADER).
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
@@ -24,7 +33,9 @@ export async function GET() {
   const canApprove = await hasWsRole(session, 'LEADER');
   if (!canApprove) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   // D394 · capability check — LEADER phải được Founder tick 'enrich-key-approve'.
-  const grantedApprove = await hasPermission(session, 'enrich-key-approve');
+  // K-TRAFFIC-V2-HF-β · β-03 · FOUNDER bypass mirrors D394 FOUNDER_DEFAULTS seed.
+  const isFounderRole = await hasWsRole(session, 'FOUNDER');
+  const grantedApprove = isFounderRole || await hasPermission(session, 'enrich-key-approve');
   if (!grantedApprove) {
     return NextResponse.json(
       { ok: false, error: 'forbidden-no-capability', hint: 'Chưa được Founder tick quyền duyệt Enrichment Provider Key.' },

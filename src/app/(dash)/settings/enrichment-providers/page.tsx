@@ -1,14 +1,21 @@
 // K-TRAFFIC-V2-β · D386 · /settings/enrichment-providers server wrapper.
-// SSR gate: requireSession. EnrichmentProvidersClient renders role-aware
-// tabs (STAFF sees own requests · LEADER+/FOUNDER sees workspace inbox +
-// own personal keys manager).
+// K-TRAFFIC-V2-HF-β · β-01 + β-02 · resolve effective workspace role at the
+// server-cửa (D275 hai cửa · D386 no-Prisma-in-client), then pass:
+//   - canOwn:            gates the CRUD form section (canOwnEnrichmentKey · D386)
+//   - viewerRoleForOwn:  gates the Founder-viewer text conditional (β-02 · text
+//                        renders ONLY when viewerRoleForOwn === 'LEADER'; SYSTEM
+//                        elevation surfaces as 'SYSTEM' via session.isSystem)
 
-import { requireSession } from '@/lib/auth';
+import { requireSession, getEffectiveRole } from '@/lib/auth';
+import { canOwnEnrichmentKey } from '@/lib/enrichment/key-resolver';
 import { EnrichmentProvidersClient } from './EnrichmentProvidersClient';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Page() {
-  await requireSession();
-  return <EnrichmentProvidersClient />;
+  const session = await requireSession();
+  const eff = await getEffectiveRole(session);
+  const viewerRoleForOwn = session.isSystem ? 'SYSTEM' : (eff.wsRole ?? '');
+  const canOwn = canOwnEnrichmentKey(viewerRoleForOwn);
+  return <EnrichmentProvidersClient canOwn={canOwn} viewerRoleForOwn={viewerRoleForOwn} />;
 }
