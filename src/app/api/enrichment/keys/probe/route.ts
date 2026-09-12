@@ -7,11 +7,20 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, getEffectiveRole } from '@/lib/auth';
 import { canOwnEnrichmentKey } from '@/lib/enrichment/key-resolver';
+import { keyPreview } from '@/lib/enrichment/key-encryptor';
 import { ENRICHMENT_PROVIDERS } from '@/lib/enrichment/providers.mjs';
 import type { EnrichmentProvider } from '@/lib/enrichment/providers.d.mts';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+// K-TRAFFIC-V2-HF-γ · γ-01 · derive the 4-char masked suffix (never plaintext).
+// keyPreview returns `••••XXXX` on success · 4 dots only if decrypt fails · we
+// surface XXXX only when a real suffix was produced (length ≥ 8).
+function computeKeyLast4(enc: string): string | undefined {
+  const preview = keyPreview(enc);
+  return preview.length >= 8 ? preview.slice(-4) : undefined;
+}
 
 export async function GET(req: Request) {
   const session = await requireSession();
@@ -32,7 +41,7 @@ export async function GET(req: Request) {
   if (canOwn) {
     const personal = await prisma.enrichmentProviderKey.findFirst({
       where: { ownerUserId: session.sub, provider, revokedAt: null },
-      select: { id: true },
+      select: { id: true, keyEnc: true },
     });
     if (personal) {
       return NextResponse.json({
@@ -40,6 +49,7 @@ export async function GET(req: Request) {
         available: true,
         source: 'personal',
         keyId: personal.id,
+        keyLast4: computeKeyLast4(personal.keyEnc),
         canOwn,
       });
     }
@@ -54,7 +64,7 @@ export async function GET(req: Request) {
       enrichmentProviderKey: { revokedAt: null, provider },
     },
     include: {
-      enrichmentProviderKey: { select: { id: true } },
+      enrichmentProviderKey: { select: { id: true, keyEnc: true } },
       granter: { select: { id: true, name: true } },
     },
     orderBy: { grantedAt: 'desc' },
@@ -65,6 +75,7 @@ export async function GET(req: Request) {
       available: true,
       source: 'delegated',
       keyId: grant.enrichmentProviderKey.id,
+      keyLast4: computeKeyLast4(grant.enrichmentProviderKey.keyEnc),
       granter: grant.granter,
       canOwn,
     });

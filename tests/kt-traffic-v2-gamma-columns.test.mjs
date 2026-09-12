@@ -71,9 +71,11 @@ test('COL-10 · Category column mode="full-only" (compact 2-card skips category 
   assert.match(SRC, /key:\s*['"]category['"],\s*label:\s*['"]Category['"],\s*mode:\s*['"]full-only['"]/);
 });
 
-test('COL-11 · Advertiser + Creative labels include "(45d)" — anchor D390 window', () => {
-  assert.match(SRC, /label:\s*['"]NQC \(45d\)['"]/);
-  assert.match(SRC, /label:\s*['"]Creative \(45d\)['"]/);
+test('COL-11 · Advertiser + Creative labels + tooltip anchor D390 45-day window (post K-TRAFFIC-V2-HF-γ-03)', () => {
+  // γ-03 renamed labels "NQC (45d)"→"NQC" + "Creative (45d)"→"CAMPs"; 45-day anchor
+  // now lives in tooltip text so D390 semantic is preserved via <abbr title=...>.
+  assert.match(SRC, /key:\s*['"]advertiser['"][\s\S]{0,200}?label:\s*['"]NQC['"][\s\S]{0,200}?tooltip:\s*['"]data 45 ngày gần nhất['"]/);
+  assert.match(SRC, /key:\s*['"]creative['"][\s\S]{0,200}?label:\s*['"]CAMPs['"][\s\S]{0,200}?tooltip:\s*['"]chiến dịch quảng cáo 45 ngày gần nhất['"]/);
 });
 
 test('COL-12 · EnrichmentRow interface exported · has tc1..tc4 booleans + status union', () => {

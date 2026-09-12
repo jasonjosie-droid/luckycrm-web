@@ -138,6 +138,7 @@
 {"from":"scripts/wipe-mockup.mjs","fromType":"script","to":"Task","toType":"model","kind":"db"}
 {"from":"scripts/wipe-mockup.mjs","fromType":"script","to":"XpLog","toType":"model","kind":"db"}
 {"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"GoogleAdsAccount","toType":"model","kind":"db"}
+{"from":"src/components/enrichment/panel.server.tsx","fromType":"component","to":"AffiliateOffer","toType":"model","kind":"db"}
 {"from":"src/lib/access-alert.ts","fromType":"lib","to":"TelegramConfig","toType":"model","kind":"db"}
 {"from":"src/lib/access.ts","fromType":"lib","to":"GoogleAdsAccount","toType":"model","kind":"db"}
 {"from":"src/lib/access.ts","fromType":"lib","to":"Membership","toType":"model","kind":"db"}
@@ -938,9 +939,12 @@
 {"from":"src/components/enrichment/panel.client.tsx","fromType":"component","to":"src/components/enrichment/tc-helpers.ts","toType":"component","kind":"import"}
 {"from":"src/components/enrichment/panel.client.tsx","fromType":"component","to":"src/lib/enrich/provider.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/components/enrichment/panel.client.tsx","fromType":"component","to":"src/lib/parsers/affiliate-policy.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/components/enrichment/panel.server.tsx","fromType":"component","to":"src/components/enrichment/columns.ts","toType":"component","kind":"import","typeOnly":true}
 {"from":"src/components/enrichment/panel.server.tsx","fromType":"component","to":"src/components/enrichment/panel.client.tsx","toType":"component","kind":"import"}
 {"from":"src/components/enrichment/panel.server.tsx","fromType":"component","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
+{"from":"src/components/enrichment/panel.server.tsx","fromType":"component","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/components/enrichment/panel.server.tsx","fromType":"component","to":"src/lib/enrichment/key-resolver.ts","toType":"lib","kind":"import"}
+{"from":"src/components/enrichment/panel.server.tsx","fromType":"component","to":"src/lib/enrichment/offer-enrichment-mapper.ts","toType":"lib","kind":"import"}
 {"from":"src/components/enrichment/register-link.ts","fromType":"component","to":"src/lib/parsers/affiliate-network.ts","toType":"lib","kind":"import"}
 {"from":"src/components/ExplainButton.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/filter-chips/StatusChipRow.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
@@ -1229,6 +1233,9 @@
 {"from":"src/lib/enrich/throttle.ts","fromType":"lib","to":"src/lib/enrich/provider.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/enrichment/key-resolver.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/enrichment/key-resolver.ts","fromType":"lib","to":"src/lib/enrichment/key-encryptor.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/enrichment/offer-enrichment-mapper.ts","fromType":"lib","to":"src/components/enrichment/columns.ts","toType":"component","kind":"import","typeOnly":true}
+{"from":"src/lib/enrichment/offer-enrichment-mapper.ts","fromType":"lib","to":"src/lib/enrich/provider.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/lib/enrichment/offer-enrichment-mapper.ts","fromType":"lib","to":"src/lib/parsers/affiliate-policy.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/entitlements.ts","fromType":"lib","to":"src/lib/access-alert.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/entitlements.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/entitlements.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}

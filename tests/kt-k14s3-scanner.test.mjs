@@ -648,7 +648,12 @@ assert.equal(a0.counts.duplicateBlocks, 147, `[NEO-M6] duplicateBlocks=147 (§HF
 // columns,tc-helpers,register-link,ads-scanner-caller}.tsx|ts BUT atlas scans components
 // under 'src/components' as its own bucket per pandora-atlas.mjs, not as libs; libs
 // count preserved). pages/models/navItems unchanged (no new route pages · no schema).
-const OLD_9_LKCRM = { pages: 70, apiRoutes: 218, models: 100, libs: 220, navItems: 47 };
+// K-TRAFFIC-V2-HF-γ (2026-09-12): libs 220→221 (+1 src/lib/enrichment/offer-enrichment-mapper.ts —
+// γ-04 pure hàm mapping AffiliateOffer stored fields → EnrichmentRow shape for compact
+// mode initialEnrichment prop · no auto-fetch cost). apiRoutes stable at 218 (γ-01
+// extends existing /api/enrichment/keys/probe response with keyLast4, does NOT add
+// a new route). pages/models/navItems unchanged.
+const OLD_9_LKCRM = { pages: 70, apiRoutes: 218, models: 100, libs: 221, navItems: 47 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -802,9 +807,11 @@ function runMutS3(patchFn, label) {
   // EnrichmentProviderKey/Grant; enrichment/keys/request{,/[id]}.ts touch
   // EnrichmentProviderKeyRequest/Grant/Key + User; notifications/enrichment-key-request-alert
   // touches Alert. After atlas (from,to,kind) dedupe: +4 net.
-  // Target: 318.
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 318,
-    `[MUT⑳] shift phải bằng ĐÚNG 318 db edges (prior 314 · K-TRAFFIC-V2-β +4 net after enrichment key-resolver + 5 endpoints + alert helper reference 4 new Enrichment* models via unique (from,to,kind) dedup). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  // K-TRAFFIC-V2-HF-γ (2026-09-12 · γ-04): +1 db edge from panel.server →
+  // AffiliateOffer (findUnique for compact-mode initialEnrichment hydration).
+  // Target: 319.
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 319,
+    `[MUT⑳] shift phải bằng ĐÚNG 319 db edges (prior 318 · K-TRAFFIC-V2-HF-γ-04 +1 panel.server → AffiliateOffer findUnique for initialEnrichment). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

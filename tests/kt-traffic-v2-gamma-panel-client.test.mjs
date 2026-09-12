@@ -53,10 +53,14 @@ test('PC-08 · HTTP 429 → retry-after header parse + retry state', () => {
   assert.match(SRC, /retryAfterSec/);
 });
 
-test('PC-09 · profile-compact-2-cards → auto-fetch on mount (useEffect)', () => {
-  assert.match(SRC, /useEffect\(/);
-  assert.match(SRC, /mode\s*===\s*['"]profile-compact-2-cards['"]/);
-  assert.match(SRC, /fetchAll\(\)/);
+test('PC-09 · profile-compact-2-cards → NO auto-fetch on mount (K-TRAFFIC-V2-HF-γ-04 · cost concern)', () => {
+  // Post-γ-04: compact mode CẤM auto-fetch. Mount either receives initialEnrichment
+  // (state=ready pre-populated from AffiliateOffer stored fields) or stays idle
+  // until manual Refetch. Old auto-fetch useEffect gate removed.
+  assert.doesNotMatch(SRC, /mode\s*===\s*['"]profile-compact-2-cards['"]\s*&&\s*state\.kind\s*===\s*['"]idle['"]\s*&&\s*hasActiveKey/);
+  // fetchAll callback still declared (manual Refetch button wire).
+  assert.match(SRC, /const\s+fetchAll\s*=\s*useCallback/);
+  assert.match(SRC, /onClick=\{fetchAll\}/);
 });
 
 test('PC-10 · traffic-full → manual Fetch button', () => {

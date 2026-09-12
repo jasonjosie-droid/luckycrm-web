@@ -48,7 +48,9 @@ export default function TrafficAnalysisClient() {
         )}
       </div>
       {activeDomain ? (
-        <DomainEnrichmentPanel domain={activeDomain} mode="traffic-full" initialProviderId="sitedata-goany" hasActiveKey batchId={activeBatchId || undefined} />
+        // γ-01: omit hasActiveKey ⇒ panel.client self-probes /api/enrichment/keys/probe.
+        // Previous hardcoded `hasActiveKey` (always true) caused keyLast4 to render `????`.
+        <DomainEnrichmentPanel domain={activeDomain} mode="traffic-full" initialProviderId="sitedata-goany" batchId={activeBatchId || undefined} />
       ) : (
         <div className="rounded-lg border border-decorative p-4 text-sm text-secondary">Chọn batch hoặc gõ domain để chạy enrichment.</div>
       )}

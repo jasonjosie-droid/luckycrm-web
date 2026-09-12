@@ -5,7 +5,7 @@
     "pages": 70,
     "apiRoutes": 218,
     "models": 100,
-    "libs": 220,
+    "libs": 221,
     "navItems": 47,
     "lppFiles": 113,
     "lppBackground": 26,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 293,
-    "edges": 1371,
+    "edges": 1378,
     "gates": 294,
     "unmappedSources": 0,
     "duplicateSymbols": 122,
     "duplicateBlocks": 147,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3571,
+    "totalLoadEdge": 3590,
     "totalLoadGate": 361,
-    "totalLoadTotal": 3932,
+    "totalLoadTotal": 3951,
     "playbookBasenameConflict": 0,
-    "found": 618,
-    "scanned": 618,
+    "found": 619,
+    "scanned": 619,
     "unreadable": 0
   },
   "pages": [
@@ -1245,7 +1245,7 @@
     {
       "path": "/api/enrichment/keys/probe",
       "file": "src/app/api/enrichment/keys/probe/route.ts",
-      "hash": "625a1c3a",
+      "hash": "7e2823e6",
       "methods": [
         "GET"
       ]
@@ -3730,6 +3730,11 @@
       "path": "src/lib/enrichment/key-resolver.ts",
       "loc": 142,
       "hash": "95820f24"
+    },
+    {
+      "path": "src/lib/enrichment/offer-enrichment-mapper.ts",
+      "loc": 105,
+      "hash": "0077a598"
     },
     {
       "path": "src/lib/entitlements.ts",
@@ -7749,6 +7754,13 @@
       "from": "src/components/cockpit/OfferCockpitView.tsx",
       "fromType": "component",
       "to": "GoogleAdsAccount",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "src/components/enrichment/panel.server.tsx",
+      "fromType": "component",
+      "to": "AffiliateOffer",
       "toType": "model",
       "kind": "db"
     },
@@ -13395,6 +13407,14 @@
     {
       "from": "src/components/enrichment/panel.server.tsx",
       "fromType": "component",
+      "to": "src/components/enrichment/columns.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/enrichment/panel.server.tsx",
+      "fromType": "component",
       "to": "src/components/enrichment/panel.client.tsx",
       "toType": "component",
       "kind": "import"
@@ -13409,7 +13429,21 @@
     {
       "from": "src/components/enrichment/panel.server.tsx",
       "fromType": "component",
+      "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/enrichment/panel.server.tsx",
+      "fromType": "component",
       "to": "src/lib/enrichment/key-resolver.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/enrichment/panel.server.tsx",
+      "fromType": "component",
+      "to": "src/lib/enrichment/offer-enrichment-mapper.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -15485,6 +15519,30 @@
       "to": "src/lib/enrichment/key-encryptor.ts",
       "toType": "lib",
       "kind": "import"
+    },
+    {
+      "from": "src/lib/enrichment/offer-enrichment-mapper.ts",
+      "fromType": "lib",
+      "to": "src/components/enrichment/columns.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/lib/enrichment/offer-enrichment-mapper.ts",
+      "fromType": "lib",
+      "to": "src/lib/enrich/provider.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/lib/enrichment/offer-enrichment-mapper.ts",
+      "fromType": "lib",
+      "to": "src/lib/parsers/affiliate-policy.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
     },
     {
       "from": "src/lib/entitlements.ts",
@@ -18276,12 +18334,12 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@17"
+        "helper:requireSession@26"
       ],
       "inlineSignals": [
         {
           "signal": "getEffectiveRole",
-          "line": 26
+          "line": 35
         }
       ]
     },
@@ -24338,6 +24396,12 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/enrichment/offer-enrichment-mapper.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/enrichment/offer-enrichment-mapper.ts",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/enrichment/providers.d.mts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/enrichment/providers.d.mts",
@@ -26012,7 +26076,7 @@
           },
           {
             "file": "src/components/enrichment/columns.ts",
-            "line": 57
+            "line": 59
           },
           {
             "file": "src/lib/format.ts",
@@ -30934,9 +30998,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3571,
+    "edge": 3590,
     "gate": 361,
-    "total": 3932
+    "total": 3951
   },
   "playbookBasenameConflict": []
 }
