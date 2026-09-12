@@ -6,7 +6,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '../db';
 import { getProvider } from './registry';
 import type { EnrichmentProviderId } from './providers.mjs';
-import { ProviderError, type TrafficScope, type NormalizedResult } from './provider';
+import { ProviderError, type TrafficScope, type NormalizedResult, type NormalizedMetrics, type NormalizedExtended, type NormalizedTrend, type NormalizedSources } from './provider';
 import { computeTrend } from './trend';
 import { normalizeDomain as canonicalNormalizeDomain } from '../domain-normalize.mjs';
 import { probeAffiliatePath } from '../parsers/site-fetch';
@@ -29,6 +29,16 @@ export interface EnrichDomainOptions {
 export type EnrichResult = {
   domain: string;
   provider: EnrichmentProviderId;
+  /**
+   * Deep NormalizedResult shape from provider — γ consumer (panel.client.tsx:122)
+   * reads this path. Populated on fresh-fetch AND cache-rehydration success.
+   */
+  normalized?: NormalizedResult;
+  /**
+   * @deprecated Flat convenience wrapper · backward-compat for non-γ consumers
+   * (traffic-batches/[id]/enrich/route.ts reads .traffic.visits/trend/growth).
+   * γ panel reads .normalized instead.
+   */
   traffic?: {
     visits: number | null;
     category: string | null;
@@ -102,16 +112,65 @@ async function fetchAndCacheTraffic(
   }
 }
 
-function rehydrateFromCache(cached: {
-  metrics: unknown; extended: unknown; trend: string | null;
-}): { metrics: NormalizedResult['metrics'] | null; extended: NormalizedResult['extended'] | null; trend: { trend: string; growth: number } } {
-  const metrics = (cached.metrics as NormalizedResult['metrics'] | null) ?? null;
-  const extended = (cached.extended as NormalizedResult['extended'] | null) ?? null;
-  const trendR = computeTrend(extended?.monthlyTrend);
+const EMPTY_SOURCES: NormalizedSources = {
+  direct: null,
+  searchOrganic: null,
+  searchPaid: null,
+  social: null,
+  referrals: null,
+  mail: null,
+  displayAds: null,
+  genAI: null,
+  affiliate: null,
+};
+
+const EMPTY_METRICS: NormalizedMetrics = {
+  monthlyVisits: null,
+  bounceRate: null,
+  pagesPerVisit: null,
+  visitDuration: null,
+  globalRank: null,
+  countryRank: null,
+  category: null,
+};
+
+const EMPTY_EXTENDED: NormalizedExtended = {
+  topCountries: [],
+  topKeywords: [],
+  monthlyTrend: {},
+  domainRating: null,
+  backlinkCount: null,
+  referringDomains: null,
+};
+
+function rehydrateNormalizedFromCache(
+  cached: {
+    metrics: unknown;
+    extended: unknown;
+    trend: string | null;
+    fetchedAt: Date;
+    domain: string;
+  },
+  providerId: EnrichmentProviderId,
+): NormalizedResult {
+  const metrics = (cached.metrics as NormalizedMetrics | null) ?? EMPTY_METRICS;
+  const extended = (cached.extended as NormalizedExtended | null) ?? EMPTY_EXTENDED;
+  const monthlyTrend = extended.monthlyTrend ?? {};
+  const computed = computeTrend(monthlyTrend);
+  const trend: NormalizedTrend = {
+    trend: (cached.trend as NormalizedTrend['trend']) || computed.trend,
+    growth: computed.growth,
+    months: Object.keys(monthlyTrend).length,
+  };
   return {
+    domain: cached.domain,
+    provider: providerId,
     metrics,
     extended,
-    trend: { trend: cached.trend || trendR.trend, growth: trendR.growth },
+    trend,
+    sources: EMPTY_SOURCES,
+    fetchedAt: cached.fetchedAt.toISOString(),
+    creditSpent: 0,
   };
 }
 
@@ -124,20 +183,16 @@ export async function enrichDomain(
   const normalized = canonicalNormalizeDomain(domain) ?? domain.toLowerCase();
 
   const cachedTraffic = await getCachedTraffic(normalized, providerId);
-  const trafficPromise: Promise<{
-    metrics: NormalizedResult['metrics'] | null;
-    extended: NormalizedResult['extended'] | null;
-    trend: { trend: string; growth: number };
-  } | null> = cachedTraffic
-    ? Promise.resolve(rehydrateFromCache({
+  const trafficPromise: Promise<NormalizedResult | null> = cachedTraffic
+    ? Promise.resolve(rehydrateNormalizedFromCache({
         metrics: cachedTraffic.metrics,
         extended: cachedTraffic.extended,
         trend: cachedTraffic.trend,
-      }))
+        fetchedAt: cachedTraffic.fetchedAt,
+        domain: cachedTraffic.domain,
+      }, providerId))
     : (opts.apiKey
-      ? fetchAndCacheTraffic(normalized, providerId, opts.apiKey, scope, opts.signal).then((r) => r
-          ? { metrics: r.metrics, extended: r.extended, trend: { trend: r.trend.trend, growth: r.trend.growth } }
-          : null)
+      ? fetchAndCacheTraffic(normalized, providerId, opts.apiKey, scope, opts.signal)
       : Promise.resolve(null));
 
   const affiliatePromise = probeAffiliatePath(normalized).then((page) => {
@@ -160,15 +215,15 @@ export async function enrichDomain(
   };
 
   if (trafficR.status === 'fulfilled' && trafficR.value) {
-    const m = trafficR.value.metrics;
-    const x = trafficR.value.extended;
+    const nr: NormalizedResult = trafficR.value;
+    out.normalized = nr;
     out.traffic = {
-      visits: m?.monthlyVisits ?? null,
-      category: m?.category ?? null,
-      trend: trafficR.value.trend?.trend || 'Insufficient',
-      growth: trafficR.value.trend?.growth ?? 0,
-      domainRating: x?.domainRating ?? null,
-      backlinkCount: x?.backlinkCount ?? null,
+      visits: nr.metrics?.monthlyVisits ?? null,
+      category: nr.metrics?.category ?? null,
+      trend: nr.trend?.trend || 'Insufficient',
+      growth: nr.trend?.growth ?? 0,
+      domainRating: nr.extended?.domainRating ?? null,
+      backlinkCount: nr.extended?.backlinkCount ?? null,
     };
   }
   if (affiliateR.status === 'fulfilled') {
