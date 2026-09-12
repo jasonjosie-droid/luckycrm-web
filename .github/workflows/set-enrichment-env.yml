@@ -40,8 +40,8 @@ jobs:
               echo "ENRICHMENT_PROVIDER_KEY_ENC_SECRET=${NEW_ENV}" >> .env
             fi
 
-            echo "[sync-env] recreating webapp container with new env"
-            docker compose up -d webapp
+            echo "[sync-env] recreating webapp container with new env (force-recreate to pick up .env change)"
+            docker compose up -d --force-recreate webapp
 
             echo "[sync-env] waiting 8s for container ready…"
             sleep 8
