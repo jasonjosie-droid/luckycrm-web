@@ -542,8 +542,8 @@ function extractModelBody(src, name) {
       (m) => m[1],
     );
     assert(
-      founderKeys.length === 22,
-      `V3-P3c-full · FOUNDER default = 22 quyền (D67 "FOUNDER LUÔN THẤY 6 công cụ" · D45 toàn quyền · K3c-ACT-UI D297·D301 bump 21→22 thêm activity_log) — got ${founderKeys.length}`,
+      founderKeys.length === 23,
+      `V3-P3c-full · FOUNDER default = 23 quyền (D67 "FOUNDER LUÔN THẤY 6 công cụ" · D45 toàn quyền · K3c-ACT-UI D297·D301 bump 21→22 thêm activity_log · K-TRAFFIC-V2-β D394 bump 22→23 thêm enrich-key-approve) — got ${founderKeys.length}`,
     );
   }
 }

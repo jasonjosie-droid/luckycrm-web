@@ -60,6 +60,7 @@ const GROUPS: Array<{ title: string; cards: Card[] }> = [
       { href: '/settings/mail-resources', icon: 'mail', label: 'Mail Resources', description: 'Kho email dùng chung có xác thực 2 lớp.' },
       { href: '/settings/catalog', icon: 'layers', label: 'Catalog · Danh mục', description: 'Danh mục lựa chọn dùng chung của toàn hệ.', minRole: 'FOUNDER' },
       { href: '/settings/ai-keys', icon: 'settings', label: 'AI Keys', description: 'Personal AI keys + duyệt yêu cầu grant cho STAFF.' },
+      { href: '/settings/enrichment-providers', icon: 'insights', label: 'Enrichment Providers', description: 'Multi-tenant key GoAnyAPI + duyệt yêu cầu grant cho STAFF.', minRole: 'LEADER' },
     ],
   },
   {

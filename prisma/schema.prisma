@@ -134,48 +134,54 @@ model Membership {
 }
 
 model User {
-  id                 Int                      @id @default(autoincrement())
-  email              String                   @unique
-  passwordHash       String
-  name               String
+  id                                     Int                            @id @default(autoincrement())
+  email                                  String                         @unique
+  passwordHash                           String
+  name                                   String
   // K11 (D95): thang 3 bậc — mặc định STAFF, đăng ký mới không tự có quyền cao.
-  role               String                   @default("STAFF")
-  emailVerified      Boolean                  @default(false)
-  isSystem           Boolean                  @default(false) @map("isMastermind")
-  systemRoleActive   Boolean                  @default(false)
-  memberships        Membership[]
-  status             String                   @default("ACTIVE")
-  lastLoginAt        DateTime?
-  emailNotifications Boolean                  @default(true)
-  totpSecret         String?
-  totpEnabled        Boolean                  @default(false)
-  totpBackupCodes    String?
-  totpEnabledAt      DateTime?
+  role                                   String                         @default("STAFF")
+  emailVerified                          Boolean                        @default(false)
+  isSystem                               Boolean                        @default(false) @map("isMastermind")
+  systemRoleActive                       Boolean                        @default(false)
+  memberships                            Membership[]
+  status                                 String                         @default("ACTIVE")
+  lastLoginAt                            DateTime?
+  emailNotifications                     Boolean                        @default(true)
+  totpSecret                             String?
+  totpEnabled                            Boolean                        @default(false)
+  totpBackupCodes                        String?
+  totpEnabledAt                          DateTime?
   // P-D (2026-08-02): step-up TOTP secret for SYSTEM elevation. SEPARATE from
   // totpSecret (login 2FA) — a leaked login 2FA must not unlock the super-role.
-  systemStepUpSecret String?                  @map("mastermindSecret")
-  dashboardLayout    String?
-  createdAt          DateTime                 @default(now())
-  updatedAt          DateTime                 @updatedAt
+  systemStepUpSecret                     String?                        @map("mastermindSecret")
+  dashboardLayout                        String?
+  createdAt                              DateTime                       @default(now())
+  updatedAt                              DateTime                       @updatedAt
   // go-live-3f X1c (2026-08-03): 1 User → N Employee (một per workspace).
   // Replaced User.employeeId @unique 1:1 with reverse-N relation. Employee.userId
   // is the FK direction. See Employee.userId + @@unique([workspaceId, userId]).
-  employees          Employee[]
-  notifications      Notification[]
-  emailOtps          EmailOtp[]
-  invitesCreated     Invite[]                 @relation("InviteCreator")
-  lppTokens          LppToken[]
+  employees                              Employee[]
+  notifications                          Notification[]
+  emailOtps                              EmailOtp[]
+  invitesCreated                         Invite[]                       @relation("InviteCreator")
+  lppTokens                              LppToken[]
   // N1 AI Key Governance (2026-07-30)
-  aiKeys             AiKey[]                  @relation("AiKeyOwner")
-  aiKeyGrantsOut     AiKeyGrant[]             @relation("AiKeyGranter")
-  aiKeyGrantsIn      AiKeyGrant[]             @relation("AiKeyGrantee")
+  aiKeys                                 AiKey[]                        @relation("AiKeyOwner")
+  aiKeyGrantsOut                         AiKeyGrant[]                   @relation("AiKeyGranter")
+  aiKeyGrantsIn                          AiKeyGrant[]                   @relation("AiKeyGrantee")
   // K-ADS-SCANNER-UX-EXTRACT · D361 grant-request workflow (2026-09-06)
-  aiKeyRequestsMade      AiKeyRequest[]       @relation("AiKeyRequestRequester")
-  aiKeyRequestsResponded AiKeyRequest[]       @relation("AiKeyRequestResponder")
+  aiKeyRequestsMade                      AiKeyRequest[]                 @relation("AiKeyRequestRequester")
+  aiKeyRequestsResponded                 AiKeyRequest[]                 @relation("AiKeyRequestResponder")
+  // K-TRAFFIC-V2-β · D386 · EnrichmentProviderKey governance (2026-09-11)
+  enrichmentProviderKeys                 EnrichmentProviderKey[]        @relation("EnrichmentProviderKeyOwner")
+  enrichmentProviderKeyGrantsOut         EnrichmentProviderKeyGrant[]   @relation("EnrichmentProviderKeyGranter")
+  enrichmentProviderKeyGrantsIn          EnrichmentProviderKeyGrant[]   @relation("EnrichmentProviderKeyGrantee")
+  enrichmentProviderKeyRequestsMade      EnrichmentProviderKeyRequest[] @relation("EnrichmentProviderKeyRequestRequester")
+  enrichmentProviderKeyRequestsResponded EnrichmentProviderKeyRequest[] @relation("EnrichmentProviderKeyRequestResponder")
   // P2 MailResource label assignments (2026-07-31)
-  mailAssignments    MailResourceAssignment[] @relation("MailAssignUser")
+  mailAssignments                        MailResourceAssignment[]       @relation("MailAssignUser")
   // K6-β1 (2026-08-21) · Permission Console v2 · per-user grants (D44 · D170 · D171)
-  permissions        Permission[]
+  permissions                            Permission[]
 }
 
 // P8 Workspace go-live (2026-08-02) — email OTP for signup verification
@@ -1611,6 +1617,88 @@ model AiKeyUsage {
   @@index([effectiveKeyId, createdAt])
 }
 
+// ─── K-TRAFFIC-V2-β · D386 · EnrichmentProviderKey governance (2026-09-11) ──
+// Mirror AiKey shape byte-for-byte (D361 precedent · lines 1538-1612), rename
+// AiKey* → EnrichmentProviderKey*. Multi-tenant key cho enrichment providers
+// (GoAnyAPI SiteData v1 · sitedata-goany D389). FOUNDER grants LEADER capability
+// 'enrich-key-approve' (D394 · permissions/registry.ts). Encryption per D104 ·
+// env ENRICHMENT_PROVIDER_KEY_ENC_SECRET (mirror LP_AI_KEY_ENC_SECRET pattern).
+// DIFF from AiKeyUsage: creditsSpent/remainingAfter (GoAnyAPI credit-based),
+// no costUsd Decimal (billing kỳ sau).
+
+model EnrichmentProviderKey {
+  id          Int                          @id @default(autoincrement())
+  ownerUserId Int
+  owner       User                         @relation("EnrichmentProviderKeyOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  provider    String // 'sitedata-goany' (D389 · whitelist ENRICHMENT_PROVIDERS)
+  keyEnc      String // AES-256-GCM encrypted, format iv:ciphertext:tag (base64) · D104
+  label       String
+  scope       String                       @default("delegatable") // 'personal' | 'delegatable'
+  lastUsedAt  DateTime?
+  usageCount  Int                          @default(0)
+  createdAt   DateTime                     @default(now())
+  updatedAt   DateTime                     @updatedAt
+  revokedAt   DateTime?
+  grants      EnrichmentProviderKeyGrant[]
+
+  @@index([ownerUserId, provider])
+  @@index([provider, revokedAt])
+}
+
+model EnrichmentProviderKeyGrant {
+  id                      Int                   @id @default(autoincrement())
+  granterId               Int
+  granter                 User                  @relation("EnrichmentProviderKeyGranter", fields: [granterId], references: [id], onDelete: Cascade)
+  granteeId               Int
+  grantee                 User                  @relation("EnrichmentProviderKeyGrantee", fields: [granteeId], references: [id], onDelete: Cascade)
+  enrichmentProviderKeyId Int
+  enrichmentProviderKey   EnrichmentProviderKey @relation(fields: [enrichmentProviderKeyId], references: [id], onDelete: Cascade)
+  enabled                 Boolean               @default(true)
+  grantedAt               DateTime              @default(now())
+  revokedAt               DateTime?
+
+  @@unique([granteeId, enrichmentProviderKeyId])
+  @@index([granteeId, enabled])
+  @@index([granterId])
+}
+
+// STAFF request grant workflow (mirror AiKeyRequest D361). Partial unique index
+// on (requesterId, provider) WHERE status='PENDING' — Prisma has no partial-unique
+// DSL, viết raw trong migration.sql (see 20260911xxxxxx_k_traffic_v2_beta_.../migration.sql).
+model EnrichmentProviderKeyRequest {
+  id            Int       @id @default(autoincrement())
+  requesterId   Int
+  requester     User      @relation("EnrichmentProviderKeyRequestRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  workspaceId   Int
+  provider      String    @db.VarChar(32) // 'sitedata-goany'
+  status        String    @default("PENDING") @db.VarChar(16) // PENDING | APPROVED | REJECTED | CANCELLED
+  respondedById Int?
+  respondedBy   User?     @relation("EnrichmentProviderKeyRequestResponder", fields: [respondedById], references: [id], onDelete: SetNull)
+  respondedAt   DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([workspaceId, status])
+  @@index([requesterId, status])
+}
+
+// Audit trail cho enrichment provider key usage. Credit-based (khác token AI).
+model EnrichmentProviderKeyUsage {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  effectiveKeyId Int // which EnrichmentProviderKey was resolved and used
+  provider       String
+  endpoint       String // 'traffic' | 'dr' | 'backlink' | ...
+  kind           String? // caller-defined tag
+  creditsSpent   Int?
+  remainingAfter Int?
+  status         String   @default("SUCCESS") // SUCCESS | ERROR
+  errorMessage   String?
+  createdAt      DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([effectiveKeyId, createdAt])
+}
+
 // ─── P6 Treasury (2026-07-30) ──────────────────────────────────────────
 // Ledger cho cash-flow xuyên team CK. Map từ 4 sheet xlsx CK Team:
 //   FundContribution  ← Sheet 1 (Tổng Quỹ) contributions log
@@ -2064,28 +2152,28 @@ model CrawlSnapshot {
 // AdCreative — creative từ Google Ads Transparency (P2 /spy module)
 // Retention: 3 tháng (orphan cleanup P9.C)
 model AdCreative {
-  id             String    @id // "{advertiserId}::{creativeId}"
-  advertiserId   String
-  creativeId     String
-  advertiserName String?
-  domain         String?
-  format         String // "text" | "image" | "video"
-  firstShown     DateTime?
-  lastShown      DateTime?
-  daysRunning    Int?
-  imageUrl       String?   @db.Text
-  region         String?
-  isOwner        Boolean   @default(false)
-  ownerScore     Int?
-  ownerSignals   Json?
-  crawledAt      DateTime  @default(now())
+  id                   String    @id // "{advertiserId}::{creativeId}"
+  advertiserId         String
+  creativeId           String
+  advertiserName       String?
+  domain               String?
+  format               String // "text" | "image" | "video"
+  firstShown           DateTime?
+  lastShown            DateTime?
+  daysRunning          Int?
+  imageUrl             String?   @db.Text
+  region               String?
+  isOwner              Boolean   @default(false)
+  ownerScore           Int?
+  ownerSignals         Json?
+  crawledAt            DateTime  @default(now())
   // K-ADS-SCANNER-UX-EXTRACT (2026-09-06) · D358 Vision extract + D362 Preview parity
   // extractedDomain sentinel 'UNEXTRACTABLE' means 3-retry Gemini Vision fail
   //   (per model — see domainExtractedModel). null = never attempted.
-  extractedDomain      String?  // TEXT (unbounded — VARCHAR risk M20)
-  domainSource         String?  @db.VarChar(32)   // 'crawl' | 'vision-gemini' (sidecar whitelist)
+  extractedDomain      String? // TEXT (unbounded — VARCHAR risk M20)
+  domainSource         String?   @db.VarChar(32) // 'crawl' | 'vision-gemini' (sidecar whitelist)
   domainExtractedAt    DateTime?
-  domainExtractedModel String?  @db.VarChar(64)   // gemini-2.5-flash-lite | ...
+  domainExtractedModel String?   @db.VarChar(64) // gemini-2.5-flash-lite | ...
   // D362 Preview parity — intrinsic dims for CLS-safe img render
   previewWidth         Int?
   previewHeight        Int?
