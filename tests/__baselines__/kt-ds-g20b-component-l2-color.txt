@@ -55,7 +55,7 @@ src/app/(dash)/ads-scanner/_components/GrantRequestButton.tsx:79 · background: 
 src/app/(dash)/ads-scanner/_components/GrantRequestButton.tsx:80 · color: pending === true ? 'var(--text-secondary)' : 'var(--action-primary-fg)',
 src/app/(dash)/ads-scanner/_components/GrantRequestButton.tsx:81 · border: '1px solid ' + (pending === true ? 'var(--border-decorative)' : 'var(--action-primary-bg)'),
 src/app/(dash)/ads-scanner/_components/GrantRequestButton.tsx:86 · {error && <div role="alert" style={{ fontSize: 11, color: 'var(--status-bad-fg)' }}>{error}</div>}
-src/app/(dash)/ads-scanner/_components/OfferPicker.tsx:59 · <span className="font-mono text-xs" style={{ color: 'var(--text-secondary)' }}>
+src/components/pickers/OfferPicker.tsx:61 · <span className="font-mono text-xs" style={{ color: 'var(--text-secondary)' }}>
 src/app/(dash)/ads-scanner/_components/PaginationRow.tsx:20 · <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'var(--sp-4)', borderTop: '1px solid var(--border-decorative)', paddingTop: 'var(--sp-4)' }}>
 src/app/(dash)/ads-scanner/_components/ScanConsolePanel.tsx:24 · <div style={{ height: '100%', width: `${batchProgress.total ? (batchProgress.done / batchProgress.total * 100) : 0}%`, background: 'var(--badge-good-bg)', transition: 'width 0.2s' }} />
 src/app/(dash)/ads-scanner/_components/SessionsView.tsx:33 · <tr key={s.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>

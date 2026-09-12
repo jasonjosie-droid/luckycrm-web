@@ -20,7 +20,7 @@ import { btnDanger, btnPrimary, btnSm, inp, muted, panel, sectionTitle } from '.
 import { TabBtn } from './primitives';
 import { AdvancedDrawer } from './AdvancedDrawer';
 import { DateRangeRow } from './DateRangeRow';
-import { OfferPicker } from './OfferPicker';
+import { OfferPicker } from '@/components/pickers/OfferPicker';
 import { SpyHubPicker } from './SpyHubPicker';
 
 export type ScanFormProps = {

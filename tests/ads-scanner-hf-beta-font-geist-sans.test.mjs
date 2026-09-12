@@ -33,7 +33,7 @@ const CELL_FILES = {
 const NON_CELL_MONO_FILES = {
   ScanForm: 'src/app/(dash)/ads-scanner/_components/ScanForm.tsx',
   ExtractAllModal: 'src/app/(dash)/ads-scanner/_components/ExtractAllModal.tsx',
-  OfferPicker: 'src/app/(dash)/ads-scanner/_components/OfferPicker.tsx',
+  OfferPicker: 'src/components/pickers/OfferPicker.tsx',
   SpyHubPicker: 'src/app/(dash)/ads-scanner/_components/SpyHubPicker.tsx',
 };
 const STYLES = 'src/app/(dash)/ads-scanner/_components/styles.ts';

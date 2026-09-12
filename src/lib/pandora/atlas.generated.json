@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-12T17:17:48+07:00",
-  "gitSha": "a3f8407",
+  "generatedAt": "2026-09-12T19:55:46+07:00",
+  "gitSha": "d3c7538",
   "counts": {
     "pages": 70,
     "apiRoutes": 218,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 293,
-    "edges": 1380,
+    "edges": 1383,
     "gates": 294,
     "unmappedSources": 0,
-    "duplicateSymbols": 122,
+    "duplicateSymbols": 123,
     "duplicateBlocks": 105,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3595,
+    "totalLoadEdge": 3602,
     "totalLoadGate": 361,
-    "totalLoadTotal": 3956,
+    "totalLoadTotal": 3963,
     "playbookBasenameConflict": 0,
-    "found": 619,
-    "scanned": 619,
+    "found": 624,
+    "scanned": 624,
     "unreadable": 0
   },
   "pages": [
@@ -10185,6 +10185,13 @@
     {
       "from": "/ads-scanner",
       "fromType": "page",
+      "to": "src/components/pickers/OfferPicker.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
       "to": "src/components/pickers/PickerPanel.tsx",
       "toType": "component",
       "kind": "import"
@@ -12802,6 +12809,13 @@
     {
       "from": "/traffic-analysis",
       "fromType": "page",
+      "to": "src/components/pickers/OfferPicker.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/traffic-analysis",
+      "fromType": "page",
       "to": "src/components/tasks/DomainPlanChip.tsx",
       "toType": "component",
       "kind": "import"
@@ -13549,6 +13563,13 @@
       "from": "src/components/NotificationBell.tsx",
       "fromType": "component",
       "to": "src/components/useEventStream.ts",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/pickers/OfferPicker.tsx",
+      "fromType": "component",
+      "to": "src/components/pickers/PickerPanel.tsx",
       "toType": "component",
       "kind": "import"
     },
@@ -21855,12 +21876,6 @@
       "nodeType": "page"
     },
     {
-      "file": "src/app/(dash)/ads-scanner/_components/OfferPicker.tsx",
-      "rule": "R3_APP_CHILD_FILE",
-      "node": "/ads-scanner",
-      "nodeType": "page"
-    },
-    {
       "file": "src/app/(dash)/ads-scanner/_components/PaginationRow.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/ads-scanner",
@@ -22827,6 +22842,12 @@
       "nodeType": "page"
     },
     {
+      "file": "src/app/(dash)/traffic-analysis/_components/IntakePanel.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/traffic-analysis",
+      "nodeType": "page"
+    },
+    {
       "file": "src/app/(dash)/traffic-analysis/page.tsx",
       "rule": "R1_APP_PAGE_FILE",
       "node": "/traffic-analysis",
@@ -23214,6 +23235,12 @@
       "file": "src/components/NotificationBell.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/NotificationBell.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/pickers/OfferPicker.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/pickers/OfferPicker.tsx",
       "nodeType": "component"
     },
     {
@@ -25002,6 +25029,30 @@
       "file": "src/lib/totp.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/totp.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/traffic-intake/fetch-queue.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/traffic-intake/fetch-queue.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/traffic-intake/fetch-queue.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/traffic-intake/fetch-queue.mjs",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/traffic-intake/parse-domains.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/traffic-intake/parse-domains.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/traffic-intake/parse-domains.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/traffic-intake/parse-domains.mjs",
       "nodeType": "lib"
     },
     {
@@ -26968,6 +27019,23 @@
       },
       {
         "kind": "symbol",
+        "dedupeId": "symbol:parseDomains",
+        "name": "parseDomains",
+        "count": 2,
+        "locations": [
+          {
+            "file": "src/app/(dash)/accounts/AccountsTableClient.tsx",
+            "line": 76
+          },
+          {
+            "file": "src/lib/traffic-intake/parse-domains.mjs",
+            "line": 19
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
         "dedupeId": "symbol:parseIds",
         "name": "parseIds",
         "count": 2,
@@ -27385,7 +27453,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:sleep",
         "name": "sleep",
-        "count": 9,
+        "count": 10,
         "locations": [
           {
             "file": "src/app/api/ads-scanner/extract-domains/route.ts",
@@ -27422,6 +27490,10 @@
           {
             "file": "src/lib/enrich/throttle.ts",
             "line": 28
+          },
+          {
+            "file": "src/lib/traffic-intake/fetch-queue.mjs",
+            "line": 30
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -30137,9 +30209,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3595,
+    "edge": 3602,
     "gate": 361,
-    "total": 3956
+    "total": 3963
   },
   "playbookBasenameConflict": []
 }

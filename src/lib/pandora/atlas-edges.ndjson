@@ -482,6 +482,7 @@
 {"from":"/ads-scanner","fromType":"page","to":"src/components/copy/CopyBtn.tsx","toType":"component","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/components/filter-chips/StatusChipRow.tsx","toType":"component","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/components/filter-chips/StatusChipRow.tsx","toType":"component","kind":"import","typeOnly":true}
+{"from":"/ads-scanner","fromType":"page","to":"src/components/pickers/OfferPicker.tsx","toType":"component","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/components/pickers/PickerPanel.tsx","toType":"component","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/components/preview/AdPreviewCell.tsx","toType":"component","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
@@ -854,6 +855,7 @@
 {"from":"/telegram","fromType":"page","to":"src/lib/ws-scope.ts","toType":"lib","kind":"import"}
 {"from":"/traffic-analysis","fromType":"page","to":"/traffic-analysis","toType":"page","kind":"import"}
 {"from":"/traffic-analysis","fromType":"page","to":"src/components/enrichment/panel.client.tsx","toType":"component","kind":"import"}
+{"from":"/traffic-analysis","fromType":"page","to":"src/components/pickers/OfferPicker.tsx","toType":"component","kind":"import"}
 {"from":"/traffic-analysis","fromType":"page","to":"src/components/tasks/DomainPlanChip.tsx","toType":"component","kind":"import"}
 {"from":"/traffic-analysis","fromType":"page","to":"src/lib/entitlements.ts","toType":"lib","kind":"import"}
 {"from":"/treasury/fund","fromType":"page","to":"/treasury/fund","toType":"page","kind":"import"}
@@ -960,6 +962,7 @@
 {"from":"src/components/MoneyStat.tsx","fromType":"component","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"src/components/NotificationBell.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/NotificationBell.tsx","fromType":"component","to":"src/components/useEventStream.ts","toType":"component","kind":"import"}
+{"from":"src/components/pickers/OfferPicker.tsx","fromType":"component","to":"src/components/pickers/PickerPanel.tsx","toType":"component","kind":"import"}
 {"from":"src/components/pickers/PickerPanel.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/preview/AdPreviewCell.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/shell/AppBar.tsx","fromType":"component","to":"src/components/CommandPalette.tsx","toType":"component","kind":"import"}
