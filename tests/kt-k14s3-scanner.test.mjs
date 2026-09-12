@@ -467,9 +467,9 @@ assert.ok(a0.totalLoad.total >= 3333,
   // ⇒ authn 190→195. No checkFeatureApi call (no `metaspy.*` feature gate);
   // hasWsRole+hasPermission not in scanner role-helper whitelist ⇒ ent + role
   // + ws unchanged.
-  assert.equal(apiLocks.authn || 0, 195, `[NEO-M6] api-only authn=195 (K3c +2 + K-TOPUP-CRUD +1 + K-ADS-SCANNER-UX-EXTRACT +7 + K-TRAFFIC-V2-β +5); got ${apiLocks.authn}`);
-  assert.equal(apiLocks.ws || 0, 55, `[NEO-M6] api-only ws=55 (K9b +2: accounts + transfers dùng scopeWorkspaceId/writeWorkspaceId); got ${apiLocks.ws}`);
-  assert.equal(apiLocks.role || 0, 128, `[NEO-M6] api-only role=128 (K3c +2 + K-TOPUP-CRUD +1: /api/treasury/topup/[id] LEADER floor · D92a); got ${apiLocks.role}`);
+  assert.equal(apiLocks.authn || 0, 196, `[NEO-M6] api-only authn=196 (K3c +2 + K-TOPUP-CRUD +1 + K-ADS-SCANNER-UX-EXTRACT +7 + K-TRAFFIC-V2-β +5 + K-TRAFFIC-V2-γ +1: /api/enrichment/apply-to-offer STAFF gate); got ${apiLocks.authn}`);
+  assert.equal(apiLocks.ws || 0, 56, `[NEO-M6] api-only ws=56 (K9b +2: accounts + transfers dùng scopeWorkspaceId/writeWorkspaceId · K-TRAFFIC-V2-γ +1: /api/enrichment/apply-to-offer scopeWorkspaceId gate); got ${apiLocks.ws}`);
+  assert.equal(apiLocks.role || 0, 129, `[NEO-M6] api-only role=129 (K3c +2 + K-TOPUP-CRUD +1: /api/treasury/topup/[id] LEADER floor · D92a · K-TRAFFIC-V2-γ +1: /api/enrichment/apply-to-offer checkApiRole('STAFF') gate); got ${apiLocks.role}`);
   assert.equal(apiLocks.ent || 0, 27, `[NEO-M6] api-only ent=27 (K3c +2 + K-ADS-SCANNER-UX-EXTRACT +4 metaspy.ads-scanner feature gates); got ${apiLocks.ent}`);
 }
 // duplicates: 336 → 109 (K14z-α V2 · D156c · skip tests/ khỏi findDuplicateSymbols).
@@ -498,7 +498,7 @@ assert.ok(a0.totalLoad.total >= 3333,
 // (K-AFFOFF-V2-δ). NOT a refactor of that file (different kỳ, out of scope
 // for α) — accepted transitional debt via --allow-new baseline UNION D317
 // vế a, same mechanism as every prior delta on this line. 117 → 118.
-assert.equal(a0.counts.duplicateSymbols, 123, `[NEO-M6] duplicateSymbols=123 (§HF-1 V5+V7 khuôn D174/D175 + generator · HF-TOMBSTONE-SWEEP -1 · HF-STRATEGY-DROP -1 · K-ADS-SCANNER-UX-EXTRACT +2: EmptyState + estimateCost · K-DASH-V2-VERIFY +5: BASELINE_DIR + fmtSigned + OUT + REPO_ROOT + TARGETS · K-TREASURY-FUND-V2-α +1: PageFooter · K-TRAFFIC-V2-α +1 (α landed shared symbol in new provider adapter/registry/throttle) · K-TRAFFIC-V2-β +4: encryptKey + decryptKey + getSecret + keyPreview (mirror ai/key-encryptor.ts pattern · different namespace src/lib/enrichment) all accepted via --allow-new baseline UNION D317 vế a); got ${a0.counts.duplicateSymbols}`);
+assert.equal(a0.counts.duplicateSymbols, 122, `[NEO-M6] duplicateSymbols=122 (§HF-1 V5+V7 khuôn D174/D175 + generator · HF-TOMBSTONE-SWEEP -1 · HF-STRATEGY-DROP -1 · K-ADS-SCANNER-UX-EXTRACT +2: EmptyState + estimateCost · K-DASH-V2-VERIFY +5: BASELINE_DIR + fmtSigned + OUT + REPO_ROOT + TARGETS · K-TREASURY-FUND-V2-α +1: PageFooter · K-TRAFFIC-V2-α +1 (α landed shared symbol in new provider adapter/registry/throttle) · K-TRAFFIC-V2-β +4: encryptKey + decryptKey + getSecret + keyPreview · K-TRAFFIC-V2-γ -1: TrafficAnalysisClient refactor thin gỡ shared LEVEL_SLUG / StatusBadge / TrendBadge → symbols hết duplicate); got ${a0.counts.duplicateSymbols}`);
 // 61 → 57 (§HF-1 · 2026-08-23 · V5/D209 · -4 blocks: xoá thân
 // computeBudgetTerms + BudgetTermsInput ở compute-metrics.ts, kèm thân đã
 // dời sang sidecar budget-terms.mjs không đối xứng với source cũ ⇒ 4 block
@@ -642,7 +642,13 @@ assert.equal(a0.counts.duplicateBlocks, 147, `[NEO-M6] duplicateBlocks=147 (§HF
 // enrichment/{key-encryptor,key-resolver,key-resolver-policy sidecar pair,providers sidecar pair}
 // + notifications/enrichment-key-request-alert · sidecar pairs count as 1 lib each via atlas
 // scan · net +3 vs +5 physical files on top of α's 217); navItems unchanged.
-const OLD_9_LKCRM = { pages: 70, apiRoutes: 217, models: 100, libs: 220, navItems: 47 };
+// K-TRAFFIC-V2-γ (2026-09-12 · D387+D390-D394): apiRoutes 217→218 (+1
+// /api/enrichment/apply-to-offer write-back endpoint); libs 220→220 (net 0 — added
+// 6 new component files under src/components/enrichment/{panel.server,panel.client,
+// columns,tc-helpers,register-link,ads-scanner-caller}.tsx|ts BUT atlas scans components
+// under 'src/components' as its own bucket per pandora-atlas.mjs, not as libs; libs
+// count preserved). pages/models/navItems unchanged (no new route pages · no schema).
+const OLD_9_LKCRM = { pages: 70, apiRoutes: 218, models: 100, libs: 220, navItems: 47 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -669,7 +675,10 @@ const OLD_9_LKCRM = { pages: 70, apiRoutes: 217, models: 100, libs: 220, navItem
 // /api/enrichment/keys/* routes + 1 /settings/enrichment-providers page without
 // Pandora config card entries · hygiene marker only, not a real defect · card
 // ownership defer post-γ · nợ có danh sách).
-const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 292 };
+// K-TRAFFIC-V2-γ (2026-09-12): drift 292→293 (+1 MISSING_CARD · new
+// /api/enrichment/apply-to-offer route CHƯA có card entry trong pandora config ·
+// nợ có danh sách per D170 pattern · card ownership defer đến sau golive).
+const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 293 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
@@ -692,7 +701,7 @@ if (!LPP_MISSING_S3) {
 // K-TRAFFIC-V2-β (2026-09-11 · D386): gates 287→293 (+6 for 5 new enrichment
 // api routes each with requireSession + 1 /settings/enrichment-providers page
 // gated via requireSession).
-assert.equal(a0.counts.gates, 293, `[NEO-M6] gates=293 (K3c +2 · HF chain -8 · K-TOPUP-CRUD-α+ +1 · K-ADS-SCANNER-UX-EXTRACT +8 · K-TRAFFIC-V2-β +6); got ${a0.counts.gates}`);
+assert.equal(a0.counts.gates, 294, `[NEO-M6] gates=294 (K3c +2 · HF chain -8 · K-TOPUP-CRUD-α+ +1 · K-ADS-SCANNER-UX-EXTRACT +8 · K-TRAFFIC-V2-β +6 · K-TRAFFIC-V2-γ +1: /api/enrichment/apply-to-offer gate); got ${a0.counts.gates}`);
 
 // ============================================================
 // MUTATIONS · SÀN đột biến (luật 8f)

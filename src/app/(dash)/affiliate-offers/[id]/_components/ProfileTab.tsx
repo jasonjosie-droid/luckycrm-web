@@ -13,6 +13,9 @@ import { prisma } from '@/lib/db';
 import { hasWsRole, type Session } from '@/lib/auth';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { ProfileForm, type TaxonomyMap, type OfferProfileInitial } from './ProfileForm';
+// K-TRAFFIC-V2-γ · D148 THỪA KẾ · D387 sole enrichment component embed.
+// Server-cửa (D275) resolves workspace key + hydrates client panel with safe payload.
+import { DomainEnrichmentPanelServer } from '@/components/enrichment/panel.server';
 
 // ProfileTab nhận raw offer (masked) — không cần thêm hasEmptyDomain /
 // createdByName (những field đó thuộc list view, không thuộc detail).
@@ -30,13 +33,6 @@ const DROPDOWN_KINDS = [
   'PAY_TERM', 'PPC_STATUS', 'NETWORK', 'WALLET_TYPE',
   'MIN_PAY_TIER', 'TRAFFIC_TIER',
 ] as const;
-
-const RESEARCH_SOURCES = [
-  'TrafficSnapshot',
-  'AffiliateProgram',
-  'AdCreative',
-  'SpyDomain',
-];
 
 export async function ProfileTab({ offer, showMoney, session }: ProfileTabProps) {
   // FOUNDER+ mới thấy password bản rõ (D51 · gác server, không CSS).
@@ -110,45 +106,17 @@ export async function ProfileTab({ offer, showMoney, session }: ProfileTabProps)
   };
 
   return (
-    <div className="space-y-4">
-      {/* (TRÊN) · Khối Research — enrich từ Tools intel (stub, N1a chưa full) */}
-      <section className="rounded-box border border-decorative bg-surface-panel">
-        <header className="px-4 py-3 border-b border-decorative">
-          <h2 className="text-sm font-semibold text-primary">Research · enrichment từ Tools intel</h2>
-          <div className="text-xs text-secondary mt-0.5">
-            Nguồn intel: {RESEARCH_SOURCES.join(' · ')} (5 module MetaSpy)
-          </div>
-        </header>
-        <div className="p-4 grid gap-4 md:grid-cols-2">
-          <div className="rounded-lg border border-decorative bg-surface-raised p-3">
-            <div className="text-xs uppercase tracking-wide text-secondary mb-2">Current values</div>
-            <dl className="space-y-1.5 text-sm">
-              <ProfileRow label="Traffic monthly" value={offer.trafficMonthly != null ? offer.trafficMonthly.toLocaleString('en-US') : '—'} />
-              <ProfileRow label="Network" value={offer.affiliateNetwork ?? '—'} />
-              <ProfileRow
-                label="Commission %"
-                value={offer.commissionPct != null ? `${Number(offer.commissionPct).toFixed(2)}%` : (showMoney ? '—' : 'ẩn')}
-              />
-              <ProfileRow label="Payout terms" value={offer.payoutTerms ?? '—'} />
-            </dl>
-          </div>
-          <div className="rounded-lg border border-decorative bg-surface-raised p-3">
-            <div className="text-xs uppercase tracking-wide text-secondary mb-2">Enrichment proposals · diff</div>
-            <div className="text-sm text-secondary italic py-4 text-center">
-              Bấm <b className="not-italic text-primary">Fetch from Tools</b> để xem diff
-            </div>
-          </div>
-        </div>
-        <footer className="px-4 py-3 border-t border-decorative flex items-center gap-2 flex-wrap">
-          <button type="button" className="lp-btn" style={{ padding: 'var(--sp-2b) var(--sp-4)', fontSize: 13 }} title="Truy vấn TrafficSnapshot/AffiliateProgram/AdCreative theo landingDomain">
-            Fetch from Tools
-          </button>
-          <button type="button" className="lp-btn lp-btn-primary" style={{ padding: 'var(--sp-2b) var(--sp-4)', fontSize: 13 }} title="Chỉ ghi vào ô đang NULL — không đè giá trị nhập tay" disabled>
-            Apply
-          </button>
-          <span className="text-xs text-secondary">Chỉ ghi vào ô đang NULL — không đè giá trị nhập tay</span>
-        </footer>
-      </section>
+    <div className="flex flex-col gap-4">
+      {/* K-TRAFFIC-V2-γ · Enrichment panel embed (D148 THỪA KẾ D387).
+          Bám 100% D275 hai-cửa: server component ProfileTab render server-cửa,
+          server-cửa resolve workspace key rồi hydrate client-cửa. `applyToNullOnly:true`
+          hardcode literal — D387 lock + server refuses false. */}
+      <DomainEnrichmentPanelServer
+        domain={offer.landingDomain ?? ''}
+        mode="profile-compact-2-cards"
+        writeBack={{ offerId: offer.id, applyToNullOnly: true }}
+        viewAllHref={`/traffic-analysis?domains=${encodeURIComponent(offer.landingDomain ?? '')}`}
+      />
 
       {/* (DƯỚI) · ProfileForm — Save flow đầy đủ, K7b V1+V2+V4+V5 */}
       <ProfileForm
@@ -158,15 +126,6 @@ export async function ProfileTab({ offer, showMoney, session }: ProfileTabProps)
         showMoney={showMoney}
         canSeeSecret={canSeeSecret}
       />
-    </div>
-  );
-}
-
-function ProfileRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between gap-3">
-      <dt className="text-secondary">{label}</dt>
-      <dd className="font-medium text-primary tabular-nums">{value}</dd>
     </div>
   );
 }

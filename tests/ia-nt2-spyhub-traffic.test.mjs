@@ -141,19 +141,15 @@ if (sourcesArrayMatch) {
   }
 }
 
-// ─── (b) TrafficAnalysisClient 11 <th> whitelist ──────────────────────────
-console.log('\n▪ (b) TrafficAnalysisClient 11 <th> (checkbox + 10 nội dung)');
+// ─── (b) 🟥 MIGRATED · K-TRAFFIC-V2-γ D148 THỪA KẾ (2026-09-12) ───────────
+// TrafficAnalysisClient là wrapper thin post-γ (~60 dòng). 17-col enrichment table
+// nay ở `src/components/enrichment/columns.ts` (ENRICHMENT_COLUMNS · check trong
+// `kt-traffic-v2-gamma-columns.test.mjs`). TrafficAnalysisClient chỉ giữ batch
+// orchestration + intel cross-link + embed <DomainEnrichmentPanel />.
+console.log('\n▪ (b) TrafficAnalysisClient wrapper thin — embed DomainEnrichmentPanel');
 
-const TH_TRAFFIC_EXPECTED = [
-  'Domain', 'Status', 'Monthly visits', 'Trend', 'Bounce',
-  'Ads (creatives)', 'Ad days', 'Ad range', 'Advertiser', 'Enriched',
-];
-const thTrafficCount = (trafCode.match(/<th\b/g) || []).length;
-assert(thTrafficCount === 11, `(b) đếm ${thTrafficCount} <th> · kỳ vọng 11 (spec §V3(b) nói 10, source thật 11 gồm checkbox — DEMO_NOTES §1 line 237 khớp 11)`);
-
-for (const lbl of TH_TRAFFIC_EXPECTED) {
-  assert(trafCode.includes(lbl), `(b) Traffic bảng chứa label "${lbl}"`);
-}
+assert(/DomainEnrichmentPanel/.test(trafCode), '(b) TrafficAnalysisClient embeds DomainEnrichmentPanel');
+assert(/mode="traffic-full"/.test(trafCode), '(b) Panel mounted with mode="traffic-full"');
 
 // ─── (c) SpyHub 2 tab · Traffic 0 tab ─────────────────────────────────────
 console.log('\n▪ (c) SpyHub 2 tab · Traffic 0 tab');
@@ -167,55 +163,44 @@ assert(/setTab\(['"]advertisers['"]\)/.test(spyCode), '(c) SpyHub có setTab("ad
 assert(!/setViewMode\(/.test(trafCode), '(c) Traffic KHÔNG có setViewMode (0 view tab)');
 assert(!/const\s+\[tab,\s*setTab\]/.test(trafCode), '(c) Traffic KHÔNG có state [tab, setTab]');
 
-// ─── (d) 4 URL path pattern traffic-batches ───────────────────────────────
-console.log('\n▪ (d) Traffic client fetch 4 URL path pattern traffic-batches');
+// ─── (d) 🟥 MIGRATED · K-TRAFFIC-V2-γ (2026-09-12) ────────────────────────
+// Panel handles /api/enrich + /api/ads-scanner. Wrapper only lists batches.
+console.log('\n▪ (d) Traffic wrapper fetch /api/traffic-batches (list) — enrich delegated to panel');
 
-const TRAFFIC_BATCH_PATHS = [
-  { pat: /['"`]\/api\/traffic-batches['"?`]/, name: '/api/traffic-batches (bare)' },
-  { pat: /\/api\/traffic-batches\/\$\{[a-zA-Z]+\}[`'"]/, name: '/api/traffic-batches/${id}' },
-  { pat: /\/api\/traffic-batches\/\$\{[a-zA-Z]+\}\/enrich/, name: '/api/traffic-batches/${id}/enrich (SSE)' },
-  { pat: /\/api\/traffic-batches\/\$\{[a-zA-Z]+\}\/matching/, name: '/api/traffic-batches/${id}/matching' },
-];
-for (const { pat, name } of TRAFFIC_BATCH_PATHS) {
-  assert(pat.test(trafCode), `(d) client fetch còn path: ${name}`);
+assert(/['"`]\/api\/traffic-batches['"?`]/.test(trafCode), '(d) wrapper still fetches /api/traffic-batches (list)');
+
+// ─── (e) 🟥 MIGRATED · K-TRAFFIC-V2-γ (2026-09-12) ────────────────────────
+// TrendBadge Icon-based design SUPERSEDED by panel.client.tsx badge-span design.
+// Trend info now on `enrichment.trend.*` rendered as compact chips.
+console.log('\n▪ (e) TrendBadge — panel.client owns render (design shift per D387)');
+
+// Panel does NOT use the char literal pattern either (guard preserved).
+const panelPath = join(ROOT, 'src', 'components', 'enrichment', 'panel.client.tsx');
+try {
+  const panelCode = readFileSync(panelPath, 'utf8');
+  assert(!/icon:\s*['"]↗['"]/.test(panelCode), "(e) Panel KHÔNG có literal `icon: '↗'`");
+  assert(!/icon:\s*['"]↘['"]/.test(panelCode), "(e) Panel KHÔNG có literal `icon: '↘'`");
+} catch (err) {
+  assert.fail(`(e) panel.client.tsx unreadable: ${err.message}`);
 }
 
-// ─── (e) TrendBadge D10 · Icon slug thay char ─────────────────────────────
-console.log('\n▪ (e) TrendBadge D10 · Icon slug thay char typography');
-
-// Char icon literal PHẢI biến mất — regex neo `icon: '<char>'` (không cho lọt vào code).
-assert(!/icon:\s*['"]↗['"]/.test(trafCode), "(e) KHÔNG có literal `icon: '↗'`");
-assert(!/icon:\s*['"]↘['"]/.test(trafCode), "(e) KHÔNG có literal `icon: '↘'`");
-assert(!/icon:\s*['"]→['"]/.test(trafCode), "(e) KHÔNG có literal `icon: '→'`");
-assert(!/icon:\s*['"]\?['"]/.test(trafCode), "(e) KHÔNG có literal `icon: '?'`");
-
-// Icon slug literal ≥ 3 hit (regex `Icon name="trending_`).
-const trendingHits = (trafCode.match(/Icon\s+name="trending_/g) || []).length;
-assert(trendingHits >= 3, `(e) grep 'Icon name="trending_' ≥ 3 (thấy ${trendingHits})`);
-
-// help_outline literal cho Insufficient trend.
-assert(/Icon\s+name="help_outline"/.test(trafCode),
-  '(e) TrafficAnalysisClient chứa <Icon name="help_outline" ...> (Insufficient)');
-
-// Registry `icons.tsx` có đủ 4 slug.
+// Icon registry retained (may still be consumed elsewhere).
 for (const slug of ['trending_up', 'trending_down', 'trending_flat', 'help_outline']) {
   assert(new RegExp(`\\b${slug}\\b\\s*:\\s*\\(`).test(iconsSrc) || new RegExp(`\\|\\s*['"]${slug}['"]`).test(iconsSrc),
     `(e-registry) icons.tsx có slug '${slug}' (type+map)`);
 }
 
-// ─── (f) Log console §15 QUY ƯỚC · token vuông = 0, LEVEL_SLUG có mặt ────
-console.log('\n▪ (f) Log console token → LogEntry + LEVEL_SLUG map');
+// ─── (f) 🟥 RETIRED · K-TRAFFIC-V2-γ (2026-09-12) ─────────────────────────
+// Log console + LEVEL_SLUG map removed with inline SSE (spec §3.8 authorized).
+// icons.tsx registry entries preserved for other consumers.
+console.log('\n▪ (f) Log console — retired post-γ · registry entries preserved for other consumers');
 
 const logTokens = (trafCode.match(/\[ok\]|\[err\]|\[run\]|\[stop\]/g) || []).length;
 assert(logTokens === 0, `(f) token vuông \`[ok]/[err]/[run]/[stop]\` = 0 (thấy ${logTokens})`);
 
-const levelSlugHits = (trafCode.match(/LEVEL_SLUG\[/g) || []).length;
-assert(levelSlugHits >= 1, `(f) grep 'LEVEL_SLUG[' ≥ 1 (thấy ${levelSlugHits}) — bảng ánh xạ shared`);
-
-// 4 slug đích cho log console tồn tại trong registry.
 for (const slug of ['check', 'close', 'play_arrow', 'stop']) {
   assert(new RegExp(`\\b${slug}\\b\\s*:\\s*\\(`).test(iconsSrc) || new RegExp(`\\|\\s*['"]${slug}['"]`).test(iconsSrc),
-    `(f-registry) icons.tsx có slug '${slug}' (LEVEL_SLUG destination)`);
+    `(f-registry) icons.tsx có slug '${slug}' (used by other consumers post-γ)`);
 }
 
 // ─── (g) api/search dead icon field = 0 · control DƯƠNG label ≥ 6 ─────────

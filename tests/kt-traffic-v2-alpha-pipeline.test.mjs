@@ -63,14 +63,20 @@ test('T5-09 · fetchAndCacheTraffic wraps provider.fetch in try/catch + Provider
   assert.match(PIPELINE, /err instanceof ProviderError/);
 });
 
-test('T5-10 · Route /api/enrich/[domain] reads SITEDATA_GOANY_API_KEY env (bootstrap comment present per M1 directive)', () => {
-  assert.match(ROUTE_ENRICH, /process\.env\.SITEDATA_GOANY_API_KEY/);
-  assert.match(ROUTE_ENRICH, /K-TRAFFIC-V2-α bootstrap env — γ will swap to resolveEnrichmentKey/);
+// K-TRAFFIC-V2-γ · post-SWAP-α-ENV (D386) · T5-10 + T5-11 flipped from α bootstrap guard
+// to γ swap guard. α bootstrap pattern (`process.env.SITEDATA_GOANY_API_KEY` + status 503)
+// removed by γ; route now consumes β `resolveEnrichmentKey` and surfaces 403 on
+// MissingEnrichmentKeyError. Original α test rows kept the SWAP anchor comment; γ closes
+// the anchor loop here so the α test file stays green post-γ land.
+test('T5-10 · Route /api/enrich/[domain] no longer reads env (post-γ SWAP-α-ENV · D386)', () => {
+  assert.doesNotMatch(ROUTE_ENRICH, /process\.env\.SITEDATA_GOANY_API_KEY/);
+  assert.match(ROUTE_ENRICH, /K-TRAFFIC-V2-γ · consumes β resolveEnrichmentKey/);
 });
 
-test('T5-11 · Route responds 503 no-api-key when env missing (β chưa land hint)', () => {
+test('T5-11 · Route responds 403 no-api-key via β MissingEnrichmentKeyError branch (post-γ SWAP)', () => {
   assert.match(ROUTE_ENRICH, /error:\s*['"]no-api-key['"]/);
-  assert.match(ROUTE_ENRICH, /status:\s*503/);
+  assert.match(ROUTE_ENRICH, /status:\s*403/);
+  assert.match(ROUTE_ENRICH, /instanceof MissingEnrichmentKeyError/);
 });
 
 test('T5-12 · Route passes scope from ?scope=full query (default traffic)', () => {
