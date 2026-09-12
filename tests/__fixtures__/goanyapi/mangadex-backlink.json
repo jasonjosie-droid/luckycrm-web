@@ -1,0 +1,13 @@
+{
+  "code": "success",
+  "message": "ok",
+  "data": {
+    "backlinks": 4820517,
+    "refdomains": 18942,
+    "dofollowBacklinks": 3651404,
+    "dofollowRefdomains": 15201,
+    "domainRating": 78,
+    "topBacklinks": [],
+    "remainingCredits": 992
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "code": "success",
+  "message": "ok",
+  "data": {
+    "Title": "MangaDex - Read Manga Online for Free",
+    "Description": "The best manga reader on the web",
+    "Category": "Books_and_Literature/Comics_and_Anime",
+    "SiteName": "mangadex.org",
+    "GlobalRank": { "Rank": 1247 },
+    "CountryRank": { "Rank": 583, "Country": 840, "CountryCode": "US" },
+    "CategoryRank": { "Category": "Books_and_Literature/Comics_and_Anime", "Rank": 3 },
+    "Engagments": {
+      "BounceRate": "0.68",
+      "Visits": "48954756",
+      "TimeOnSite": "285.4",
+      "PagePerVisit": "5.2",
+      "Month": "9",
+      "Year": "2026"
+    },
+    "EstimatedMonthlyVisits": {
+      "2026-07-01": 45120333,
+      "2026-08-01": 47210089,
+      "2026-09-01": 48954756
+    },
+    "TopCountryShares": [
+      { "Country": 840, "CountryCode": "US", "Value": 0.375 },
+      { "Country": 76, "CountryCode": "BR", "Value": 0.089 },
+      { "Country": 826, "CountryCode": "GB", "Value": 0.041 }
+    ],
+    "TopKeywords": [
+      { "Name": "mangadex", "Volume": 823000, "Cpc": 0.12, "EstimatedValue": 41500 },
+      { "Name": "manga online", "Volume": 246000, "Cpc": 0.08, "EstimatedValue": 12800 }
+    ],
+    "TrafficSources": {
+      "Direct": 0.482,
+      "Search": 0.376,
+      "Social": 0.024,
+      "Mail": 0.001,
+      "Referrals": 0.108,
+      "SocialPaid": 0.0,
+      "SearchPaid": 0.005,
+      "GenAI": 0.002,
+      "Affiliate": 0.001,
+      "DisplayAds": 0.001
+    },
+    "remainingCredits": 998
+  }
+}
