@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-12T16:08:56+07:00",
-  "gitSha": "16cbc41",
+  "generatedAt": "2026-09-12T17:17:48+07:00",
+  "gitSha": "a3f8407",
   "counts": {
     "pages": 70,
     "apiRoutes": 218,
@@ -1892,7 +1892,7 @@
     {
       "path": "/api/traffic-batches",
       "file": "src/app/api/traffic-batches/route.ts",
-      "hash": "62f04867",
+      "hash": "4970abff",
       "methods": [
         "GET",
         "POST",
@@ -2236,7 +2236,7 @@
     {
       "name": "AccountDevice",
       "fields": 12,
-      "line": 2505
+      "line": 2512
     },
     {
       "name": "AccountStatementPeriod",
@@ -2246,7 +2246,7 @@
     {
       "name": "ActivityEvent",
       "fields": 13,
-      "line": 2604
+      "line": 2611
     },
     {
       "name": "AdCreative",
@@ -2256,12 +2256,12 @@
     {
       "name": "AdGroupEntity",
       "fields": 13,
-      "line": 2368
+      "line": 2375
     },
     {
       "name": "AdInventoryItem",
       "fields": 14,
-      "line": 2408
+      "line": 2415
     },
     {
       "name": "AdsScanSession",
@@ -2331,7 +2331,7 @@
     {
       "name": "AssetItem",
       "fields": 12,
-      "line": 2428
+      "line": 2435
     },
     {
       "name": "AttendanceRecord",
@@ -2341,7 +2341,7 @@
     {
       "name": "AudienceItem",
       "fields": 13,
-      "line": 2446
+      "line": 2453
     },
     {
       "name": "AuditLog",
@@ -2366,7 +2366,7 @@
     {
       "name": "CampaignBatchJob",
       "fields": 13,
-      "line": 2338
+      "line": 2345
     },
     {
       "name": "CampaignDailyMetric",
@@ -2546,12 +2546,12 @@
     {
       "name": "KeywordEntity",
       "fields": 14,
-      "line": 2387
+      "line": 2394
     },
     {
       "name": "LocationTarget",
       "fields": 13,
-      "line": 2465
+      "line": 2472
     },
     {
       "name": "LoginAttempt",
@@ -2591,17 +2591,17 @@
     {
       "name": "PandoraDraft",
       "fields": 7,
-      "line": 2550
+      "line": 2557
     },
     {
       "name": "PandoraSealed",
       "fields": 8,
-      "line": 2562
+      "line": 2569
     },
     {
       "name": "PaymentMethodEntity",
       "fields": 16,
-      "line": 2523
+      "line": 2530
     },
     {
       "name": "Payroll",
@@ -2616,7 +2616,7 @@
     {
       "name": "PolicyIssue",
       "fields": 15,
-      "line": 2484
+      "line": 2491
     },
     {
       "name": "PrepaidCard",
@@ -2690,7 +2690,7 @@
     },
     {
       "name": "TrafficBatch",
-      "fields": 6,
+      "fields": 7,
       "line": 2326
     },
     {
@@ -19717,24 +19717,26 @@
       "locks": [
         "authn",
         "ent",
-        "role"
+        "role",
+        "ws"
       ],
       "evidence": [
-        "helper:checkFeatureApi@13",
-        "helper:checkCrawlApiRole@16"
+        "helper:checkFeatureApi@18",
+        "helper:checkCrawlApiRole@21",
+        "helper:resolveEffectiveWorkspaceId@23"
       ],
       "inlineSignals": [
         {
           "signal": "getSession",
-          "line": 15
+          "line": 20
         },
         {
           "signal": "getSession",
-          "line": 28
+          "line": 36
         },
         {
           "signal": "getSession",
-          "line": 45
+          "line": 60
         }
       ]
     },

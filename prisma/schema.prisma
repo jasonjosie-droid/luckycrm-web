@@ -2324,14 +2324,21 @@ model AdsScanSession {
 // TrafficBatch — Traffic Analysis batch grouping (P7 scope 3, module Traffic Analysis).
 // Chứa list domain, dùng để switch giữa các phân tích khác nhau.
 model TrafficBatch {
-  id        String   @id @default(cuid())
-  name      String
-  domains   Json // string[]
-  createdBy Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String   @id @default(cuid())
+  name        String
+  domains     Json // string[]
+  createdBy   Int
+  // D395 · K-TRAFFIC-V2-INTAKE-γ · MULTI-TENANT KEY pattern (D361/D386 extended).
+  // Backfilled via oldest Membership by createdAt asc; orphan rows (0-Membership
+  // users) remain NULL and are excluded by runtime GET/POST filter via Prisma
+  // `where: {workspaceId: <n>}` semantics.
+  // TODO(D395): tighten to NOT NULL after prod orphan cleanup — separate future kỳ.
+  workspaceId Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@index([createdBy])
+  @@index([workspaceId])
 }
 
 // CampaignBatchJob — Gemini batch mode job persistence (P7.F.3, resume qua restart)

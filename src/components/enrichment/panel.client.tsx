@@ -13,7 +13,7 @@
 import type { ReactElement } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { NormalizedResult } from '@/lib/enrich/provider';
-import type { CommissionInfo } from '@/lib/parsers/affiliate-policy';
+import type { CommissionInfo, PolicyResult } from '@/lib/parsers/affiliate-policy';
 import type { EnrichmentMode } from './panel.server';
 import { ENRICHMENT_COLUMNS, fmtNumber, type EnrichmentRow } from './columns';
 import { computeTC1, computeTC2, computeTC3, computeTC4, deriveStatus } from './tc-helpers';
@@ -184,21 +184,45 @@ export function DomainEnrichmentPanel(props: DomainEnrichmentPanelProps): ReactE
       }
 
       const enrichJson = await enrichRes.json() as { ok: boolean; provider: string; traffic?: unknown } & Record<string, unknown>;
-      const enrichment = (enrichJson as unknown as { normalized?: NormalizedResult }).normalized
+      // HF-α consumer contract: panel reads .normalized first (kt-traffic-v2-hf-alpha-pipeline-shape.test HF-α-14).
+      const normalized = (enrichJson as unknown as { normalized?: NormalizedResult }).normalized
         ?? (enrichJson as unknown as NormalizedResult);
 
-      const commission: CommissionInfo = { type: '', months: null };
+      // HF-δ-01 (K-TRAFFIC-V2-INTAKE-γ): the endpoint returns the FULL EnrichResult
+      // wrapper (pipeline.ts:29-55) — `.network` / `.policy` / `.affiliatePageUrl` live
+      // on the OUTER wrapper, not on NormalizedResult. Prior code silently dropped them,
+      // so cache-hit renders regressed to `—` on the wrapper columns. Extract wrapper
+      // fields explicitly and pass verbatim into makeRow. Landed PolicyResult field
+      // names are `enterprise` / `subscription` (bool) at affiliate-policy.ts:180-186.
+      const wrapper = enrichJson as unknown as {
+        network?: { name: string | null; signals: unknown };
+        policy?: PolicyResult;
+        affiliatePageUrl?: string;
+        cached?: boolean;
+        fetchedAt?: string;
+      };
+      const network = wrapper.network?.name ?? null;
+      const netPayout = wrapper.policy?.netPayout ?? '';
+      const minPay = wrapper.policy?.minPay ?? '';
+      const commissionRate = wrapper.policy?.commission?.rate ?? '';
+      const enterprise = Boolean(wrapper.policy?.enterprise);
+      const subscription = Boolean(wrapper.policy?.subscription);
+      const commission: CommissionInfo = {
+        type: wrapper.policy?.commission?.type ?? '',
+        months: wrapper.policy?.commission?.months ?? null,
+      };
+
       const row = makeRow(
         domain,
-        enrichment,
+        normalized,
         { advertisers: adsRes.advertisers, creatives: adsRes.creatives },
         commission,
-        null,
-        '',
-        '',
-        '',
-        false,
-        false,
+        network,
+        netPayout,
+        minPay,
+        commissionRate,
+        enterprise,
+        subscription,
       );
       setState({ kind: 'ready', row });
     } catch (err) {
