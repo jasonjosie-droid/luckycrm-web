@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-12T09:35:42+07:00",
-  "gitSha": "15fbf38",
+  "generatedAt": "2026-09-12T13:03:06+07:00",
+  "gitSha": "57f54bd",
   "counts": {
     "pages": 70,
     "apiRoutes": 218,
@@ -3693,8 +3693,8 @@
     },
     {
       "path": "src/lib/enrich/pipeline.ts",
-      "loc": 183,
-      "hash": "d338fa8c"
+      "loc": 238,
+      "hash": "f391e506"
     },
     {
       "path": "src/lib/enrich/provider.ts",
