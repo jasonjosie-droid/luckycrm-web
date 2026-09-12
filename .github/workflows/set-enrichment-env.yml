@@ -1,0 +1,69 @@
+name: One-shot · Sync ENRICHMENT_PROVIDER_KEY_ENC_SECRET to droplet
+
+# K-TRAFFIC-V2-γ post-Deploy env unblock (2026-09-12 · Master 2).
+# β D386 encryptor lazy-throws if this env is missing → /api/enrichment/keys 500.
+# HANDOFF §H5 warned; this workflow closes the loop by syncing the GH secret
+# into /opt/luckycrm/.env on the droplet and recreating the webapp container.
+# One-shot: dispatch once via `gh workflow run`, verify env loaded, done.
+# Reusable for future one-shot env additions by editing SECRET_NAME below.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  sync-env:
+    runs-on: ubuntu-latest
+    steps:
+      - name: SSH droplet · append env if missing · recreate webapp
+        uses: appleboy/ssh-action@v1
+        env:
+          NEW_ENV: ${{ secrets.ENRICHMENT_PROVIDER_KEY_ENC_SECRET }}
+        with:
+          host: ${{ secrets.DROPLET_HOST }}
+          username: root
+          key: ${{ secrets.DROPLET_SSH_KEY }}
+          envs: NEW_ENV
+          script: |
+            set -euo pipefail
+            cd /opt/luckycrm
+
+            if [ ! -f .env ]; then
+              echo "[sync-env] ERROR: /opt/luckycrm/.env not found."
+              exit 1
+            fi
+
+            if grep -q "^ENRICHMENT_PROVIDER_KEY_ENC_SECRET=" .env; then
+              echo "[sync-env] key already present · updating value in place"
+              sed -i "s|^ENRICHMENT_PROVIDER_KEY_ENC_SECRET=.*|ENRICHMENT_PROVIDER_KEY_ENC_SECRET=${NEW_ENV}|" .env
+            else
+              echo "[sync-env] key not present · appending"
+              echo "ENRICHMENT_PROVIDER_KEY_ENC_SECRET=${NEW_ENV}" >> .env
+            fi
+
+            echo "[sync-env] recreating webapp container with new env"
+            docker compose up -d webapp
+
+            echo "[sync-env] waiting 8s for container ready…"
+            sleep 8
+
+            echo "[sync-env] verifying env loaded in container:"
+            docker compose exec -T webapp printenv ENRICHMENT_PROVIDER_KEY_ENC_SECRET \
+              | sed 's/=.*/=<SET · 64 hex chars>/' \
+              || (echo "[sync-env] ERROR: env not present in webapp container after restart" && exit 1)
+
+            echo "[sync-env] health check…"
+            for i in {1..10}; do
+              if curl -fsS http://localhost:3000/api/ping >/dev/null; then
+                echo "[sync-env] webapp healthy"
+                break
+              fi
+              echo "[sync-env] wait ${i}/10…"
+              sleep 5
+              if [ "$i" = "10" ]; then
+                echo "[sync-env] ERROR: webapp not healthy after 50s"
+                docker compose logs --tail=50 webapp
+                exit 1
+              fi
+            done
+
+            echo "[sync-env] DONE. Env set + container recreated + health OK."
