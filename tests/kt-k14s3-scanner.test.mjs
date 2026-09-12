@@ -468,7 +468,7 @@ assert.ok(a0.totalLoad.total >= 3333,
   // hasWsRole+hasPermission not in scanner role-helper whitelist ⇒ ent + role
   // + ws unchanged.
   assert.equal(apiLocks.authn || 0, 196, `[NEO-M6] api-only authn=196 (K3c +2 + K-TOPUP-CRUD +1 + K-ADS-SCANNER-UX-EXTRACT +7 + K-TRAFFIC-V2-β +5 + K-TRAFFIC-V2-γ +1: /api/enrichment/apply-to-offer STAFF gate); got ${apiLocks.authn}`);
-  assert.equal(apiLocks.ws || 0, 56, `[NEO-M6] api-only ws=56 (K9b +2: accounts + transfers dùng scopeWorkspaceId/writeWorkspaceId · K-TRAFFIC-V2-γ +1: /api/enrichment/apply-to-offer scopeWorkspaceId gate); got ${apiLocks.ws}`);
+  assert.equal(apiLocks.ws || 0, 57, `[NEO-M6] api-only ws=57 (K9b +2: accounts + transfers dùng scopeWorkspaceId/writeWorkspaceId · K-TRAFFIC-V2-γ +1: /api/enrichment/apply-to-offer scopeWorkspaceId gate · K-TRAFFIC-V2-INTAKE-γ +1: /api/traffic-batches GET/POST/DELETE now call resolveEffectiveWorkspaceId + write workspaceId — scanner tags one ws lock per route file, all 3 handlers dedupe to a single api-locks entry per D317 UNION); got ${apiLocks.ws}`);
   assert.equal(apiLocks.role || 0, 129, `[NEO-M6] api-only role=129 (K3c +2 + K-TOPUP-CRUD +1: /api/treasury/topup/[id] LEADER floor · D92a · K-TRAFFIC-V2-γ +1: /api/enrichment/apply-to-offer checkApiRole('STAFF') gate); got ${apiLocks.role}`);
   assert.equal(apiLocks.ent || 0, 27, `[NEO-M6] api-only ent=27 (K3c +2 + K-ADS-SCANNER-UX-EXTRACT +4 metaspy.ads-scanner feature gates); got ${apiLocks.ent}`);
 }
