@@ -1,9 +1,5 @@
 name: One-shot · Sync ENRICHMENT_PROVIDER_KEY_ENC_SECRET to droplet
 
-# K-TRAFFIC-V2-γ post-Deploy env unblock (2026-09-12 · Master 2).
-# Discovers env-source of luckycrm_web service, then sets ENRICHMENT_PROVIDER_KEY_ENC_SECRET
-# via the correct mechanism (env_file vs explicit environment: block in docker-compose.yml).
-
 on:
   workflow_dispatch:
 
@@ -11,7 +7,7 @@ jobs:
   sync-env:
     runs-on: ubuntu-latest
     steps:
-      - name: SSH droplet · diagnose env source · set env · recreate
+      - name: SSH droplet · edit docker-compose.yml · recreate webapp
         uses: appleboy/ssh-action@v1
         env:
           NEW_ENV: ${{ secrets.ENRICHMENT_PROVIDER_KEY_ENC_SECRET }}
@@ -25,69 +21,59 @@ jobs:
             cd /opt/luckycrm
 
             echo "===== DIAGNOSTIC ====="
-            echo "--- docker-compose.yml (webapp service block) ---"
-            awk '/^  webapp:/{flag=1} /^  [a-z]/ && !/^  webapp:/{flag=0} flag' docker-compose.yml | head -80 || echo "(no webapp block found · trying yml layout variants)"
+            echo "--- webapp service block (first 60 lines) ---"
+            awk '/^  webapp:/{flag=1} /^  [a-z]/ && !/^  webapp:/{flag=0} flag' docker-compose.yml | head -60 || true
             echo ""
-            echo "--- docker-compose.yml file exists? ls ---"
-            ls -la docker-compose.yml
+            echo "--- .env grep ENRICH ---"
+            grep "ENRICH" .env || echo "(no ENRICH in .env)"
             echo ""
-            echo "--- .env contents (grep ENRICH + line count) ---"
-            grep -c "^" .env || echo "(.env empty)"
-            grep "ENRICH" .env || echo "(no ENRICH lines in .env)"
-            echo ""
-            echo "--- container inspect env (currently loaded) ---"
-            docker inspect luckycrm_web --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -iE "ENRICH|AI_KEY|CRON" || echo "(no matches for ENRICH|AI_KEY|CRON)"
+            echo "--- current container env ---"
+            docker inspect luckycrm_web --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -iE "ENRICH|AI_KEY|CRON" || echo "(none)"
             echo ""
 
-            echo "===== ATTEMPT FIX ====="
-            # Strategy: check if webapp service block has env_file: reference. If yes,
-            # .env append should work — retry with explicit --env-file.
-            # If no env_file:, add ENRICHMENT_PROVIDER_KEY_ENC_SECRET as explicit
-            # environment: entry in docker-compose.yml under webapp service.
-
-            HAS_ENV_FILE=$(awk '/^  webapp:/{flag=1} /^  [a-z]/ && !/^  webapp:/{flag=0} flag && /env_file/' docker-compose.yml | head -1)
-            HAS_ENV_BLOCK=$(awk '/^  webapp:/{flag=1} /^  [a-z]/ && !/^  webapp:/{flag=0} flag && /^ *environment:/' docker-compose.yml | head -1)
-            echo "HAS_ENV_FILE line: [$HAS_ENV_FILE]"
-            echo "HAS_ENV_BLOCK line: [$HAS_ENV_BLOCK]"
-
-            if [ -n "$HAS_ENV_BLOCK" ]; then
-              echo "[fix] webapp has explicit environment: block · adding ENRICHMENT_PROVIDER_KEY_ENC_SECRET as new entry"
-              # Use python for safe YAML edit (usually installed)
-              python3 <<PYEOF
-            import yaml, sys
-            with open('docker-compose.yml') as f:
-                data = yaml.safe_load(f)
-            svc = data.get('services', {}).get('webapp')
-            if svc is None:
-                print("[fix] ERROR: services.webapp not found"); sys.exit(1)
-            env = svc.setdefault('environment', {})
-            if isinstance(env, list):
-                env = [e for e in env if not (isinstance(e, str) and e.startswith('ENRICHMENT_PROVIDER_KEY_ENC_SECRET='))]
-                env.append(f'ENRICHMENT_PROVIDER_KEY_ENC_SECRET=${{ENRICHMENT_PROVIDER_KEY_ENC_SECRET}}')
-                svc['environment'] = env
-            elif isinstance(env, dict):
-                env['ENRICHMENT_PROVIDER_KEY_ENC_SECRET'] = '${ENRICHMENT_PROVIDER_KEY_ENC_SECRET}'
-            with open('docker-compose.yml', 'w') as f:
-                yaml.dump(data, f, default_flow_style=False, sort_keys=False)
-            print("[fix] docker-compose.yml updated")
-            PYEOF
-            fi
-
-            # Ensure .env has the secret (whether or not env_file is used)
+            echo "===== APPLY ====="
+            # Also update .env in case something reads it
             if grep -q "^ENRICHMENT_PROVIDER_KEY_ENC_SECRET=" .env; then
               sed -i "s|^ENRICHMENT_PROVIDER_KEY_ENC_SECRET=.*|ENRICHMENT_PROVIDER_KEY_ENC_SECRET=${NEW_ENV}|" .env
             else
               echo "ENRICHMENT_PROVIDER_KEY_ENC_SECRET=${NEW_ENV}" >> .env
             fi
 
+            # Edit docker-compose.yml directly · add literal secret to webapp environment block
+            python3 <<PYEOF
+            import yaml, sys, os
+            secret_val = os.environ['NEW_ENV']
+            with open('docker-compose.yml') as f:
+                data = yaml.safe_load(f)
+            svc = data.get('services', {}).get('webapp')
+            if svc is None:
+                print("[fix] ERROR: services.webapp not found in docker-compose.yml"); sys.exit(1)
+            env = svc.get('environment')
+            entry_key = 'ENRICHMENT_PROVIDER_KEY_ENC_SECRET'
+            if env is None:
+                svc['environment'] = {entry_key: secret_val}
+                print("[fix] created environment: block with", entry_key)
+            elif isinstance(env, list):
+                env = [e for e in env if not (isinstance(e, str) and e.startswith(entry_key + '='))]
+                env.append(f'{entry_key}={secret_val}')
+                svc['environment'] = env
+                print("[fix] appended (list-form) with", entry_key)
+            elif isinstance(env, dict):
+                env[entry_key] = secret_val
+                print("[fix] set (dict-form) with", entry_key)
+            with open('docker-compose.yml', 'w') as f:
+                yaml.dump(data, f, default_flow_style=False, sort_keys=False)
+            print("[fix] docker-compose.yml written")
+            PYEOF
+
             echo "===== RECREATE ====="
             docker compose up -d --force-recreate webapp
             sleep 8
 
             echo "===== VERIFY ====="
-            docker inspect luckycrm_web --format '{{range .Config.Env}}{{println .}}{{end}}' | grep "ENRICHMENT_PROVIDER_KEY_ENC_SECRET" | sed 's/=.*/=<SET>/' \
-              || (echo "[verify] STILL NOT PRESENT · dump env block from container config:" \
-                  && docker inspect luckycrm_web --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -iE "SECRET|AI_KEY|CRON" \
+            docker inspect luckycrm_web --format '{{range .Config.Env}}{{println .}}{{end}}' | grep "ENRICHMENT_PROVIDER_KEY_ENC_SECRET" | sed 's/=.*/=<SET · 64 hex>/' \
+              || (echo "[verify] STILL NOT PRESENT · full env dump grep secret-like:" \
+                  && docker inspect luckycrm_web --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -iE "SECRET|ENRICH|AI_KEY|CRON" \
                   && exit 1)
 
             echo "===== HEALTH ====="
