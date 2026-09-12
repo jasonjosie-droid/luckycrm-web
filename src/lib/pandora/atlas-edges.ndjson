@@ -395,6 +395,7 @@
 {"from":"/settings/crawler-tokens","fromType":"page","to":"/api/crawler-tokens","toType":"api","kind":"http"}
 {"from":"/settings/discovery-schedule","fromType":"page","to":"/api/schedule","toType":"api","kind":"http"}
 {"from":"/settings/enrichment-providers","fromType":"page","to":"/api/enrichment/keys/request","toType":"api","kind":"http"}
+{"from":"/settings/enrichment-providers","fromType":"page","to":"/api/enrichment/keys","toType":"api","kind":"http"}
 {"from":"/settings/feature-access","fromType":"page","to":"/api/admin/feature-grants","toType":"api","kind":"http"}
 {"from":"/settings/founder-powers","fromType":"page","to":"/api/admin/founder-powers","toType":"api","kind":"http"}
 {"from":"/settings/identity-reveal","fromType":"page","to":"/api/settings/identity-reveal","toType":"api","kind":"http"}
@@ -813,6 +814,7 @@
 {"from":"/settings/enrichment-providers","fromType":"page","to":"/settings/enrichment-providers","toType":"page","kind":"import"}
 {"from":"/settings/enrichment-providers","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/settings/enrichment-providers","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
+{"from":"/settings/enrichment-providers","fromType":"page","to":"src/lib/enrichment/key-resolver.ts","toType":"lib","kind":"import"}
 {"from":"/settings/feature-access","fromType":"page","to":"/settings/feature-access","toType":"page","kind":"import"}
 {"from":"/settings/feature-access","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/settings/founder-powers","fromType":"page","to":"/settings/founder-powers","toType":"page","kind":"import"}

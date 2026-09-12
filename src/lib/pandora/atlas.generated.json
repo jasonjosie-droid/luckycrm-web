@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-12T15:23:43+07:00",
-  "gitSha": "3c386a2",
+  "generatedAt": "2026-09-12T16:08:56+07:00",
+  "gitSha": "16cbc41",
   "counts": {
     "pages": 70,
     "apiRoutes": 218,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 293,
-    "edges": 1378,
+    "edges": 1380,
     "gates": 294,
     "unmappedSources": 0,
     "duplicateSymbols": 122,
-    "duplicateBlocks": 147,
+    "duplicateBlocks": 105,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3590,
+    "totalLoadEdge": 3595,
     "totalLoadGate": 361,
-    "totalLoadTotal": 3951,
+    "totalLoadTotal": 3956,
     "playbookBasenameConflict": 0,
     "found": 619,
     "scanned": 619,
@@ -298,7 +298,7 @@
     {
       "href": "/settings/enrichment-providers",
       "file": "src/app/(dash)/settings/enrichment-providers/page.tsx",
-      "hash": "617a0e71"
+      "hash": "f82e957f"
     },
     {
       "href": "/settings/feature-access",
@@ -1253,7 +1253,7 @@
     {
       "path": "/api/enrichment/keys/request",
       "file": "src/app/api/enrichment/keys/request/route.ts",
-      "hash": "c9e928fb",
+      "hash": "58ad47b7",
       "methods": [
         "GET",
         "POST"
@@ -1262,7 +1262,7 @@
     {
       "path": "/api/enrichment/keys/request/[id]",
       "file": "src/app/api/enrichment/keys/request/[id]/route.ts",
-      "hash": "25c7692d",
+      "hash": "1e137388",
       "methods": [
         "PATCH",
         "DELETE"
@@ -9572,6 +9572,13 @@
       "kind": "http"
     },
     {
+      "from": "/settings/enrichment-providers",
+      "fromType": "page",
+      "to": "/api/enrichment/keys",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
       "from": "/settings/feature-access",
       "fromType": "page",
       "to": "/api/admin/feature-grants",
@@ -12507,6 +12514,13 @@
       "from": "/settings/enrichment-providers",
       "fromType": "page",
       "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/settings/enrichment-providers",
+      "fromType": "page",
+      "to": "src/lib/enrichment/key-resolver.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -18353,12 +18367,12 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@21"
+        "helper:requireSession@25"
       ],
       "inlineSignals": [
         {
           "signal": "getEffectiveRole",
-          "line": 22
+          "line": 26
         }
       ]
     },
@@ -18372,16 +18386,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@21"
+        "helper:requireSession@30"
       ],
       "inlineSignals": [
         {
           "signal": "getEffectiveRole",
-          "line": 22
+          "line": 31
         },
         {
           "signal": "getEffectiveRole",
-          "line": 92
+          "line": 103
         }
       ]
     },
@@ -21248,9 +21262,14 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@12"
+        "helper:requireSession@16"
       ],
-      "inlineSignals": []
+      "inlineSignals": [
+        {
+          "signal": "getEffectiveRole",
+          "line": 17
+        }
+      ]
     },
     {
       "node": "/settings/feature-access",
@@ -26902,7 +26921,7 @@
           },
           {
             "file": "src/app/(dash)/settings/enrichment-providers/page.tsx",
-            "line": 11
+            "line": 15
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -27805,29 +27824,8 @@
           },
           {
             "file": "src/app/api/enrichment/keys/request/route.ts",
-            "startLine": 51,
-            "endLine": 71
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:016b9b83afd96e18",
-        "hash": "016b9b83afd96e18",
-        "size": 20,
-        "count": 2,
-        "preview": "<tr key={r.id} style={{ borderBottom: '1px solid var(--border-decorative)' }}>",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 126,
-            "endLine": 145
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 142,
-            "endLine": 161
+            "startLine": 62,
+            "endLine": 82
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27849,27 +27847,6 @@
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
             "startLine": 180,
             "endLine": 199
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:02bf89b3a3f87296",
-        "hash": "02bf89b3a3f87296",
-        "size": 20,
-        "count": 2,
-        "preview": "</tr>",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 117,
-            "endLine": 139
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 133,
-            "endLine": 155
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27936,29 +27913,8 @@
           },
           {
             "file": "src/app/api/enrichment/keys/request/route.ts",
-            "startLine": 59,
-            "endLine": 86
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:0c6cb1a9d21928db",
-        "hash": "0c6cb1a9d21928db",
-        "size": 20,
-        "count": 2,
-        "preview": "title={canApproveThisRow ? undefined : `Cài Personal Key ${r.provider} scope=del",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 139,
-            "endLine": 158
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 155,
-            "endLine": 174
+            "startLine": 70,
+            "endLine": 97
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -27978,29 +27934,8 @@
           },
           {
             "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 129,
-            "endLine": 151
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:100d65d2b414ec76",
-        "hash": "100d65d2b414ec76",
-        "size": 20,
-        "count": 2,
-        "preview": "type=\"button\"",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 136,
-            "endLine": 155
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 152,
-            "endLine": 171
+            "startLine": 485,
+            "endLine": 504
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28028,27 +27963,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:1334fc3c3b22f688",
-        "hash": "1334fc3c3b22f688",
-        "size": 20,
-        "count": 2,
-        "preview": "<div style={{ fontWeight: 500 }}>{r.requesterName}</div>",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 128,
-            "endLine": 147
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 144,
-            "endLine": 163
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:13d16538005f12bd",
         "hash": "13d16538005f12bd",
         "size": 20,
@@ -28062,29 +27976,8 @@
           },
           {
             "file": "src/app/api/enrichment/keys/request/route.ts",
-            "startLine": 53,
-            "endLine": 73
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:13d954c278bcb80d",
-        "hash": "13d954c278bcb80d",
-        "size": 20,
-        "count": 2,
-        "preview": "style={{",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 154,
-            "endLine": 173
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 170,
-            "endLine": 189
+            "startLine": 64,
+            "endLine": 84
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28106,27 +27999,6 @@
             "file": "src/components/shell/PageFooter.tsx",
             "startLine": 62,
             "endLine": 81
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:1a77a8d87eea9269",
-        "hash": "1a77a8d87eea9269",
-        "size": 20,
-        "count": 2,
-        "preview": "type=\"button\"",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 151,
-            "endLine": 170
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 167,
-            "endLine": 186
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28167,8 +28039,8 @@
           },
           {
             "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 123,
-            "endLine": 145
+            "startLine": 479,
+            "endLine": 498
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28209,71 +28081,8 @@
           },
           {
             "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 125,
-            "endLine": 147
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:23078ac26993f04b",
-        "hash": "23078ac26993f04b",
-        "size": 20,
-        "count": 2,
-        "preview": ">Approve</button>",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 149,
-            "endLine": 168
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 165,
-            "endLine": 184
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:23debe528371ca08",
-        "hash": "23debe528371ca08",
-        "size": 20,
-        "count": 2,
-        "preview": "}}",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 148,
-            "endLine": 167
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 164,
-            "endLine": 183
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:25e7e0ede3c34c5a",
-        "hash": "25e7e0ede3c34c5a",
-        "size": 20,
-        "count": 2,
-        "preview": "cursor: (busy[r.id] || !canApproveThisRow) ? 'not-allowed' : 'pointer',",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 147,
-            "endLine": 166
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 163,
-            "endLine": 182
+            "startLine": 481,
+            "endLine": 500
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28322,27 +28131,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:277089965e88b761",
-        "hash": "277089965e88b761",
-        "size": 20,
-        "count": 2,
-        "preview": "const canApproveThisRow = inbox.approverHasKey[r.provider] === true;",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 124,
-            "endLine": 143
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 140,
-            "endLine": 159
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:279444f5bf2f9f62",
         "hash": "279444f5bf2f9f62",
         "size": 20,
@@ -28385,27 +28173,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:2a4605235b8c12c9",
-        "hash": "2a4605235b8c12c9",
-        "size": 20,
-        "count": 2,
-        "preview": "</td>",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 130,
-            "endLine": 149
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 146,
-            "endLine": 165
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:2b0a86566c5d72ad",
         "hash": "2b0a86566c5d72ad",
         "size": 20,
@@ -28421,27 +28188,6 @@
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
             "startLine": 203,
             "endLine": 222
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:2b0bf30777b3deb6",
-        "hash": "2b0bf30777b3deb6",
-        "size": 20,
-        "count": 2,
-        "preview": "background: 'var(--status-bad-bg)',",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 157,
-            "endLine": 176
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 173,
-            "endLine": 192
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28613,8 +28359,8 @@
           },
           {
             "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 120,
-            "endLine": 142
+            "startLine": 476,
+            "endLine": 495
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28657,90 +28403,6 @@
             "file": "src/components/shell/PageFooter.tsx",
             "startLine": 66,
             "endLine": 85
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:3e62008d7de73a35",
-        "hash": "3e62008d7de73a35",
-        "size": 20,
-        "count": 2,
-        "preview": "padding: 'var(--sp-1) var(--sp-3)',",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 141,
-            "endLine": 160
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 157,
-            "endLine": 176
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:40a6ca7a98be6f06",
-        "hash": "40a6ca7a98be6f06",
-        "size": 20,
-        "count": 2,
-        "preview": "disabled={busy[r.id] || !canApproveThisRow}",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 137,
-            "endLine": 156
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 153,
-            "endLine": 172
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:41744e7d7189d072",
-        "hash": "41744e7d7189d072",
-        "size": 20,
-        "count": 2,
-        "preview": "padding: 'var(--sp-1) var(--sp-3)',",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 155,
-            "endLine": 174
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 171,
-            "endLine": 190
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:41dbcf3eb503af1f",
-        "hash": "41dbcf3eb503af1f",
-        "size": 20,
-        "count": 2,
-        "preview": "style={{",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 140,
-            "endLine": 159
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 156,
-            "endLine": 175
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28810,48 +28472,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:49b219935397d291",
-        "hash": "49b219935397d291",
-        "size": 20,
-        "count": 2,
-        "preview": "<td style={{ padding: 'var(--sp-2b)', textAlign: 'right' }}>",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 133,
-            "endLine": 152
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 149,
-            "endLine": 168
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:4a224c8f2dd71cf9",
-        "hash": "4a224c8f2dd71cf9",
-        "size": 20,
-        "count": 2,
-        "preview": "<th style={{ padding: 'var(--sp-2) var(--sp-2b)', textAlign: 'left', fontWeight:",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 115,
-            "endLine": 137
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 131,
-            "endLine": 153
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:4db26f0503d15fe6",
         "hash": "4db26f0503d15fe6",
         "size": 20,
@@ -28865,29 +28485,8 @@
           },
           {
             "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 122,
-            "endLine": 144
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:500cf497bab27243",
-        "hash": "500cf497bab27243",
-        "size": 20,
-        "count": 2,
-        "preview": "<td style={{ padding: 'var(--sp-2b)', fontFamily: 'monospace' }}>{r.provider}</t",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 131,
-            "endLine": 150
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 147,
-            "endLine": 166
+            "startLine": 478,
+            "endLine": 497
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -28907,8 +28506,8 @@
           },
           {
             "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 118,
-            "endLine": 140
+            "startLine": 474,
+            "endLine": 493
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -29033,8 +28632,8 @@
           },
           {
             "file": "src/app/api/enrichment/keys/request/route.ts",
-            "startLine": 52,
-            "endLine": 72
+            "startLine": 63,
+            "endLine": 83
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -29122,29 +28721,8 @@
           },
           {
             "file": "src/app/api/enrichment/keys/request/route.ts",
-            "startLine": 55,
-            "endLine": 76
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:6691a9eb0fd212aa",
-        "hash": "6691a9eb0fd212aa",
-        "size": 20,
-        "count": 2,
-        "preview": "<td style={{ padding: 'var(--sp-2b)', fontSize: 11 }}>{new Date(r.createdAt).toL",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 132,
-            "endLine": 151
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 148,
-            "endLine": 167
+            "startLine": 66,
+            "endLine": 87
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -29177,27 +28755,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:7ca0333e3e0ceb63",
-        "hash": "7ca0333e3e0ceb63",
-        "size": 20,
-        "count": 2,
-        "preview": "disabled={busy[r.id]}",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 152,
-            "endLine": 171
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 168,
-            "endLine": 187
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:7d712476f7ebf645",
         "hash": "7d712476f7ebf645",
         "size": 20,
@@ -29211,8 +28768,8 @@
           },
           {
             "file": "src/app/api/enrichment/keys/request/route.ts",
-            "startLine": 49,
-            "endLine": 69
+            "startLine": 60,
+            "endLine": 80
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -29313,27 +28870,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:83b8f605ef229302",
-        "hash": "83b8f605ef229302",
-        "size": 20,
-        "count": 2,
-        "preview": "<button",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 135,
-            "endLine": 154
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 151,
-            "endLine": 170
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:83e0c5e1683535cf",
         "hash": "83e0c5e1683535cf",
         "size": 20,
@@ -29347,8 +28883,8 @@
           },
           {
             "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 126,
-            "endLine": 148
+            "startLine": 482,
+            "endLine": 501
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -29375,27 +28911,6 @@
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
             "startLine": 363,
             "endLine": 383
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:877161a6c5525f40",
-        "hash": "877161a6c5525f40",
-        "size": 20,
-        "count": 2,
-        "preview": "return (",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 125,
-            "endLine": 144
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 141,
-            "endLine": 160
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -29433,27 +28948,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:957e03d6e8ab1299",
-        "hash": "957e03d6e8ab1299",
-        "size": 20,
-        "count": 2,
-        "preview": "<th style={{ padding: 'var(--sp-2) var(--sp-2b)', textAlign: 'right', fontWeight",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 116,
-            "endLine": 138
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 132,
-            "endLine": 154
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:990b26cd07643424",
         "hash": "990b26cd07643424",
         "size": 20,
@@ -29475,27 +28969,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:9a91146ea081d84b",
-        "hash": "9a91146ea081d84b",
-        "size": 20,
-        "count": 2,
-        "preview": "<button",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 150,
-            "endLine": 169
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 166,
-            "endLine": 185
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:9bf5fac06c55f05d",
         "hash": "9bf5fac06c55f05d",
         "size": 20,
@@ -29509,8 +28982,8 @@
           },
           {
             "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 121,
-            "endLine": 143
+            "startLine": 477,
+            "endLine": 496
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -29584,48 +29057,6 @@
             "file": "src/app/(dash)/dashboard/widgets/side/TeamActivityCard.tsx",
             "startLine": 28,
             "endLine": 47
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:a6e6005ab90a135c",
-        "hash": "a6e6005ab90a135c",
-        "size": 20,
-        "count": 2,
-        "preview": "<td style={{ padding: 'var(--sp-2b)' }}>",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 127,
-            "endLine": 146
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 143,
-            "endLine": 162
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:a71ca2715923f1fe",
-        "hash": "a71ca2715923f1fe",
-        "size": 20,
-        "count": 2,
-        "preview": "border: '1px solid var(--status-bad-fg)',",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 159,
-            "endLine": 179
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 175,
-            "endLine": 195
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -29737,48 +29168,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:af8cc80852561b9d",
-        "hash": "af8cc80852561b9d",
-        "size": 20,
-        "count": 2,
-        "preview": "<tbody>",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 119,
-            "endLine": 141
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 135,
-            "endLine": 157
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:afb328622cd8584f",
-        "hash": "afb328622cd8584f",
-        "size": 20,
-        "count": 2,
-        "preview": "{inbox.rows.map((r) => {",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 120,
-            "endLine": 142
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 136,
-            "endLine": 158
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:b76111bfb00c0afe",
         "hash": "b76111bfb00c0afe",
         "size": 20,
@@ -29792,8 +29181,8 @@
           },
           {
             "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 127,
-            "endLine": 149
+            "startLine": 483,
+            "endLine": 502
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -29813,8 +29202,8 @@
           },
           {
             "file": "src/app/api/enrichment/keys/request/route.ts",
-            "startLine": 50,
-            "endLine": 70
+            "startLine": 61,
+            "endLine": 81
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -29886,50 +29275,8 @@
           },
           {
             "file": "src/app/api/enrichment/keys/request/route.ts",
-            "startLine": 58,
-            "endLine": 85
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:c09ed63ff1f898ae",
-        "hash": "c09ed63ff1f898ae",
-        "size": 20,
-        "count": 2,
-        "preview": "<div style={{ display: 'flex', gap: 'var(--sp-2)', justifyContent: 'flex-end' }}",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 134,
-            "endLine": 153
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 150,
-            "endLine": 169
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:c11f11a0cb615343",
-        "hash": "c11f11a0cb615343",
-        "size": 20,
-        "count": 2,
-        "preview": "fontSize: 11,",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 156,
-            "endLine": 175
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 172,
-            "endLine": 191
+            "startLine": 69,
+            "endLine": 96
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -29957,27 +29304,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:c39e507179818da3",
-        "hash": "c39e507179818da3",
-        "size": 20,
-        "count": 2,
-        "preview": "fontSize: 11,",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 142,
-            "endLine": 161
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 158,
-            "endLine": 177
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:c53867e5f9c0cc3b",
         "hash": "c53867e5f9c0cc3b",
         "size": 20,
@@ -29999,27 +29325,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:c7381d14c486e567",
-        "hash": "c7381d14c486e567",
-        "size": 20,
-        "count": 2,
-        "preview": "border: '1px solid ' + (canApproveThisRow ? 'var(--status-good-border)' : 'var(-",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 145,
-            "endLine": 164
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 161,
-            "endLine": 180
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:c94c1b4c34135339",
         "hash": "c94c1b4c34135339",
         "size": 20,
@@ -30033,8 +29338,8 @@
           },
           {
             "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 117,
-            "endLine": 136
+            "startLine": 473,
+            "endLine": 492
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30101,8 +29406,8 @@
           },
           {
             "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 124,
-            "endLine": 146
+            "startLine": 480,
+            "endLine": 499
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30122,8 +29427,8 @@
           },
           {
             "file": "src/app/api/enrichment/keys/request/route.ts",
-            "startLine": 54,
-            "endLine": 74
+            "startLine": 65,
+            "endLine": 85
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30145,27 +29450,6 @@
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
             "startLine": 398,
             "endLine": 418
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:d48c86bc64da75de",
-        "hash": "d48c86bc64da75de",
-        "size": 20,
-        "count": 2,
-        "preview": "onClick={() => decide(r.id, 'reject')}",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 153,
-            "endLine": 172
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 169,
-            "endLine": 188
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30206,8 +29490,8 @@
           },
           {
             "file": "src/app/api/enrichment/keys/request/route.ts",
-            "startLine": 56,
-            "endLine": 77
+            "startLine": 67,
+            "endLine": 88
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30229,27 +29513,6 @@
             "file": "src/app/(dash)/treasury/fund/_client/WithdrawalLedger.tsx",
             "startLine": 204,
             "endLine": 223
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:d883fc7c6607f2b8",
-        "hash": "d883fc7c6607f2b8",
-        "size": 20,
-        "count": 2,
-        "preview": "<div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{r.requesterEmail}",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 129,
-            "endLine": 148
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 145,
-            "endLine": 164
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30298,27 +29561,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:dc90156cbb878b8d",
-        "hash": "dc90156cbb878b8d",
-        "size": 20,
-        "count": 2,
-        "preview": "onClick={() => decide(r.id, 'approve')}",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 138,
-            "endLine": 157
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 154,
-            "endLine": 173
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:dc9f4eb501625ab0",
         "hash": "dc9f4eb501625ab0",
         "size": 20,
@@ -30353,8 +29595,8 @@
           },
           {
             "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 128,
-            "endLine": 150
+            "startLine": 484,
+            "endLine": 503
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30403,27 +29645,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:e2411cce2175ab5b",
-        "hash": "e2411cce2175ab5b",
-        "size": 20,
-        "count": 2,
-        "preview": "borderRadius: 4,",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 146,
-            "endLine": 165
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 162,
-            "endLine": 181
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:e25e84e37b4ddc16",
         "hash": "e25e84e37b4ddc16",
         "size": 20,
@@ -30465,27 +29686,6 @@
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
             "startLine": 359,
             "endLine": 378
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:e3faf9f716768465",
-        "hash": "e3faf9f716768465",
-        "size": 20,
-        "count": 2,
-        "preview": "background: canApproveThisRow ? 'var(--status-good-bg)' : 'var(--surface-sunken)",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 143,
-            "endLine": 162
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 159,
-            "endLine": 178
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30578,8 +29778,8 @@
           },
           {
             "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 130,
-            "endLine": 152
+            "startLine": 486,
+            "endLine": 505
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30641,8 +29841,8 @@
           },
           {
             "file": "src/app/api/enrichment/keys/request/route.ts",
-            "startLine": 57,
-            "endLine": 84
+            "startLine": 68,
+            "endLine": 95
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30664,48 +29864,6 @@
             "file": "src/app/(dash)/settings/catalog/KindPanel.tsx",
             "startLine": 367,
             "endLine": 386
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:f44bbe2c458d3e21",
-        "hash": "f44bbe2c458d3e21",
-        "size": 20,
-        "count": 2,
-        "preview": "color: canApproveThisRow ? 'var(--status-good-fg)' : 'var(--text-secondary)',",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 144,
-            "endLine": 163
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 160,
-            "endLine": 179
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:f5fb996430b3ca90",
-        "hash": "f5fb996430b3ca90",
-        "size": 20,
-        "count": 2,
-        "preview": "</thead>",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 118,
-            "endLine": 140
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 134,
-            "endLine": 156
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30798,8 +29956,8 @@
           },
           {
             "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 119,
-            "endLine": 141
+            "startLine": 475,
+            "endLine": 494
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30821,27 +29979,6 @@
             "file": "src/components/shell/PageFooter.tsx",
             "startLine": 67,
             "endLine": 86
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:fa56dcc281c3d730",
-        "hash": "fa56dcc281c3d730",
-        "size": 20,
-        "count": 2,
-        "preview": "color: 'var(--status-bad-fg)',",
-        "locations": [
-          {
-            "file": "src/app/(dash)/settings/ai-keys/AiKeysClient.tsx",
-            "startLine": 158,
-            "endLine": 177
-          },
-          {
-            "file": "src/app/(dash)/settings/enrichment-providers/EnrichmentProvidersClient.tsx",
-            "startLine": 174,
-            "endLine": 193
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30998,9 +30135,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3590,
+    "edge": 3595,
     "gate": 361,
-    "total": 3951
+    "total": 3956
   },
   "playbookBasenameConflict": []
 }

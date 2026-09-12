@@ -5,6 +5,10 @@
 // D394 · capability gate — PATCH requires BOTH hasWsRole('LEADER') AND
 // hasPermission(session, 'enrich-key-approve'). Leader mặc định KHÔNG có
 // capability; Founder tick riêng qua PC v2.
+//
+// K-TRAFFIC-V2-HF-β · β-03 · FOUNDER bypass mirrors D394 seed intent (see sibling
+// route.ts for full root-cause analysis · D183·D184 no-defaults-union invariant
+// preserved because bypass is scoped to this capability + this route family).
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
@@ -24,7 +28,9 @@ export async function PATCH(req: Request, { params }: Ctx) {
   const canApprove = await hasWsRole(session, 'LEADER');
   if (!canApprove) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   // D394 · capability check — LEADER phải được Founder tick 'enrich-key-approve'.
-  const grantedApprove = await hasPermission(session, 'enrich-key-approve');
+  // K-TRAFFIC-V2-HF-β · β-03 · FOUNDER bypass mirrors D394 FOUNDER_DEFAULTS seed.
+  const isFounderRole = await hasWsRole(session, 'FOUNDER');
+  const grantedApprove = isFounderRole || await hasPermission(session, 'enrich-key-approve');
   if (!grantedApprove) {
     return NextResponse.json(
       { ok: false, error: 'forbidden-no-capability', hint: 'Chưa được Founder tick quyền duyệt Enrichment Provider Key.' },
