@@ -447,6 +447,7 @@
 {"from":"src/lib/cron/job-registry.ts","fromType":"lib","to":"/api/cron/tick","toType":"api","kind":"http"}
 {"from":"src/lib/dashboard/timeframe.ts","fromType":"lib","to":"/api/dashboard/v1","toType":"api","kind":"http"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"/api/lpp/sync","toType":"api","kind":"http"}
+{"from":"src/lib/traffic-intake/send-to-analysis.ts","fromType":"lib","to":"/api/traffic-batches","toType":"api","kind":"http"}
 {"from":"/accounts/[cid]","fromType":"page","to":"/accounts/[cid]","toType":"page","kind":"import"}
 {"from":"/accounts/[cid]","fromType":"page","to":"src/components/AutoStats.tsx","toType":"component","kind":"import"}
 {"from":"/accounts/[cid]","fromType":"page","to":"src/components/Badge.tsx","toType":"component","kind":"import"}
@@ -493,6 +494,7 @@
 {"from":"/ads-scanner","fromType":"page","to":"src/lib/entitlements.ts","toType":"lib","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"/ads-scanner","fromType":"page","to":"src/lib/log-console.tsx","toType":"lib","kind":"import"}
+{"from":"/ads-scanner","fromType":"page","to":"src/lib/traffic-intake/send-to-analysis.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"/affiliate-offers/[id]","toType":"page","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/components/cockpit/CockpitPrimitives.tsx","toType":"component","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/components/cockpit/OfferCockpitView.tsx","toType":"component","kind":"import"}
