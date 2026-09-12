@@ -613,7 +613,19 @@ function OffersTable({
                           )}
                         </div>
                         {r.landingDomain ? (
-                          <div className="text-xs text-secondary mt-0.5">{r.landingDomain}</div>
+                          <div className="text-xs text-secondary mt-0.5 flex items-center gap-2">
+                            <span>{r.landingDomain}</span>
+                            {/* K-TRAFFIC-V2-INTAKE-β · per-row deep-link. Server-rendered (RSC) —
+                                no client state introduced; static href built from landingDomain.
+                                Skipped when landingDomain absent (guard above). */}
+                            <Link
+                              href={`/traffic-analysis?domains=${encodeURIComponent(r.landingDomain)}`}
+                              className="text-link hover:underline"
+                              title={`Mở Traffic Analysis cho ${r.landingDomain}`}
+                            >
+                              → Traffic Analysis
+                            </Link>
+                          </div>
                         ) : null}
                       </div>
                     </div>

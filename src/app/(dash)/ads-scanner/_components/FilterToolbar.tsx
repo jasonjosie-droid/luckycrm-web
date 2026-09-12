@@ -14,7 +14,8 @@ export type FilterToolbarProps = {
   searchFilter: string; setSearchFilter: (v: string) => void;
   selectedSize: number;
   selectedDomainsForCampaign: string[];
-  trafficHref: string;
+  selectedDomainsForTrafficCount: number;
+  onSendToTraffic: () => void;
   bulkCampaignHref: string;
   createProjectHref: string;
   onSendDomains: () => void;
@@ -28,6 +29,18 @@ export type FilterToolbarProps = {
 };
 
 export function FilterToolbar(p: FilterToolbarProps) {
+  // K-TRAFFIC-V2-INTAKE-β · unified Traffic Analysis button. Hidden when count === 0
+  // (Master 4 amendment #4). Shown on all three views (ads/domains/advertisers);
+  // advertiser-view aggregation lives in AdsScannerClient selectedDomainsForTraffic.
+  const trafficBtn = p.selectedDomainsForTrafficCount > 0 ? (
+    <button
+      type="button"
+      onClick={p.onSendToTraffic}
+      style={{ ...btnPrimary, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}
+    >
+      <Icon name="trending_up" size={13} /> Gửi {p.selectedDomainsForTrafficCount} domain vào Traffic Analysis
+    </button>
+  ) : null;
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-3)', alignItems: 'center', marginBottom: 'var(--sp-4)' }}>
       <select value={p.filterFormat} onChange={(e) => p.setFilterFormat(e.target.value)} style={inp}>
@@ -48,9 +61,7 @@ export function FilterToolbar(p: FilterToolbarProps) {
           <button type="button" onClick={p.onSendDomains} disabled={!p.selectedSize} style={{ ...btn, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
             <Icon name="push_pin" size={13} /> SpyHub ({p.selectedSize})
           </button>
-          <Link href={p.trafficHref} style={{ ...(p.selectedDomainsForCampaign.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
-            <Icon name="trending_up" size={13} /> Traffic
-          </Link>
+          {trafficBtn}
           <Link href={p.bulkCampaignHref} style={{ ...(p.selectedDomainsForCampaign.length ? btnPrimary : btnDisabled), display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
             <Icon name="rocket_launch" size={13} /> Bulk Campaign
           </Link>
@@ -60,9 +71,12 @@ export function FilterToolbar(p: FilterToolbarProps) {
         </>
       )}
       {p.view === 'advertisers' && (
-        <button type="button" onClick={p.onSendAdvertisers} disabled={!p.selectedSize} style={{ ...btnPrimary, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
-          <Icon name="push_pin" size={13} /> Gửi {p.selectedSize} advertiser sang SpyHub
-        </button>
+        <>
+          <button type="button" onClick={p.onSendAdvertisers} disabled={!p.selectedSize} style={{ ...btnPrimary, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+            <Icon name="push_pin" size={13} /> Gửi {p.selectedSize} advertiser sang SpyHub
+          </button>
+          {trafficBtn}
+        </>
       )}
       <span style={muted} title="Ext parity: nếu tick > 0 → chỉ export selected; nếu 0 tick → export tất cả current view">
         Export ({p.exportLabelSuffix}):

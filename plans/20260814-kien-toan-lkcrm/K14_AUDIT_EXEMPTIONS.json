@@ -13,6 +13,17 @@
       "grantedBy": "D159 · Jason chốt 19/08 L20 AskUserQuestion #2 phương án A"
     },
     {
+      "edgeId": "src/lib/traffic-intake/send-to-analysis.ts|http|/api/traffic-batches",
+      "verdict": "trai-luat",
+      "ruleId": "R-lib-no-hardcoded-endpoint@2026-08-19",
+      "reason": "send-to-analysis.ts IS the client-safe tầng gọi module of the traffic-intake miền per ARCH §5 nhà chung table row 3 (canonical example: src/lib/aos-sheet/client.ts). The /api/traffic-batches endpoint literal is bestowed by that architectural pattern. Classifier rule R-lib-no-hardcoded-endpoint fires false-positive on tầng gọi. Precedent: D159 timeframe.ts same shape.",
+      "evidence": [
+        "src/lib/traffic-intake/send-to-analysis.ts:55",
+        "plans/_standing/ARCHITECTURE_CONTRACT.md §5 line 288"
+      ],
+      "grantedBy": "D397 · K-TRAFFIC-V2-INTAKE-β · Master 4 phán 2026-09-12"
+    },
+    {
       "edgeId": "/api/ai/grants|helper-under-labeled",
       "verdict": "helper-under-labeled",
       "route": "/api/ai/grants POST",

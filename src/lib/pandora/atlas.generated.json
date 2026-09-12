@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-09-12T19:55:46+07:00",
-  "gitSha": "d3c7538",
+  "generatedAt": "2026-09-12T20:15:30+07:00",
+  "gitSha": "53a4e13",
   "counts": {
     "pages": 70,
     "apiRoutes": 218,
     "models": 100,
-    "libs": 221,
+    "libs": 222,
     "navItems": 47,
     "lppFiles": 113,
     "lppBackground": 26,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 293,
-    "edges": 1383,
+    "edges": 1385,
     "gates": 294,
     "unmappedSources": 0,
     "duplicateSymbols": 123,
     "duplicateBlocks": 105,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3602,
+    "totalLoadEdge": 3607,
     "totalLoadGate": 361,
-    "totalLoadTotal": 3963,
+    "totalLoadTotal": 3968,
     "playbookBasenameConflict": 0,
-    "found": 624,
-    "scanned": 624,
+    "found": 625,
+    "scanned": 625,
     "unreadable": 0
   },
   "pages": [
@@ -48,7 +48,7 @@
     {
       "href": "/affiliate-offers",
       "file": "src/app/(dash)/affiliate-offers/page.tsx",
-      "hash": "cd02b4a1"
+      "hash": "7713f990"
     },
     {
       "href": "/affiliate-offers/[id]",
@@ -4080,6 +4080,11 @@
       "path": "src/lib/totp.ts",
       "loc": 96,
       "hash": "0aa8c4e1"
+    },
+    {
+      "path": "src/lib/traffic-intake/send-to-analysis.ts",
+      "loc": 73,
+      "hash": "d30ebfff"
     },
     {
       "path": "src/lib/treasury/client.ts",
@@ -9936,6 +9941,13 @@
       "kind": "http"
     },
     {
+      "from": "src/lib/traffic-intake/send-to-analysis.ts",
+      "fromType": "lib",
+      "to": "/api/traffic-batches",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
       "from": "/accounts/[cid]",
       "fromType": "page",
       "to": "/accounts/[cid]",
@@ -10257,6 +10269,13 @@
       "from": "/ads-scanner",
       "fromType": "page",
       "to": "src/lib/log-console.tsx",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/ads-scanner",
+      "fromType": "page",
+      "to": "src/lib/traffic-intake/send-to-analysis.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -25056,6 +25075,12 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/traffic-intake/send-to-analysis.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/traffic-intake/send-to-analysis.ts",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/treasury/ads-cost-period.d.mts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/treasury/ads-cost-period.d.mts",
@@ -27552,7 +27577,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/affiliate-offers/page.tsx",
-            "line": 686
+            "line": 698
           },
           {
             "file": "src/app/(dash)/affiliate-programs/AffiliateProgramsClient.tsx",
@@ -27662,7 +27687,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:today",
         "name": "today",
-        "count": 2,
+        "count": 3,
         "locations": [
           {
             "file": "src/lib/report-engine.ts",
@@ -27671,6 +27696,10 @@
           {
             "file": "src/lib/rollup.ts",
             "line": 56
+          },
+          {
+            "file": "src/lib/traffic-intake/send-to-analysis.ts",
+            "line": 37
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -30209,9 +30238,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3602,
+    "edge": 3607,
     "gate": 361,
-    "total": 3963
+    "total": 3968
   },
   "playbookBasenameConflict": []
 }

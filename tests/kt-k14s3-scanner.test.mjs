@@ -661,7 +661,13 @@ assert.equal(a0.counts.duplicateBlocks, 105, `[NEO-M6] duplicateBlocks=105 (§HF
 // mode initialEnrichment prop · no auto-fetch cost). apiRoutes stable at 218 (γ-01
 // extends existing /api/enrichment/keys/probe response with keyLast4, does NOT add
 // a new route). pages/models/navItems unchanged.
-const OLD_9_LKCRM = { pages: 70, apiRoutes: 218, models: 100, libs: 221, navItems: 47 };
+// K-TRAFFIC-V2-INTAKE-β (2026-09-12): libs 221→222 (+1 src/lib/traffic-intake/send-to-analysis.ts —
+// β nhà chung §5 client-safe helper. Branches ≤20 deep-link vs >20 POST /api/traffic-batches.
+// Consumer: AdsScannerClient handleSendToTraffic + future manual-paste / other-tool wires
+// via D148 THỪA KẾ). apiRoutes stable at 218 (β does NOT add routes — endpoint pre-exists;
+// γ adds workspace-scope filter, no new route path). pages/models/navItems unchanged.
+// FilterToolbar/AdsScannerClient/affiliate-offers page.tsx are components/pages — not libs.
+const OLD_9_LKCRM = { pages: 70, apiRoutes: 218, models: 100, libs: 222, navItems: 47 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).

@@ -9,10 +9,14 @@
 // verbatim inside a sub-component; only wiring + state stay here.
 
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import * as XLSX from 'xlsx';
 import { Icon } from '@/components/shell/icons';
 import { LEVEL_SLUG, makeAddLog, type LogEntry } from '@/lib/log-console';
 import { InlineToastProvider, useInlineToast } from '@/components/toast/InlineToast';
+// K-TRAFFIC-V2-INTAKE-β · Lane A augment. Replaces the landed static-href Link with a
+// unified handler that branches deep-link (≤20) vs POST batch (>20) inside the helper.
+import { sendToTrafficAnalysis } from '@/lib/traffic-intake/send-to-analysis';
 // Nt-3 P5.2 · LEVEL_SLUG re-referenced to guarantee grep -c "LEVEL_SLUG[" >= 1 (log-b guard).
 void LEVEL_SLUG;
 
@@ -72,6 +76,7 @@ export default function AdsScannerClient() {
 
 function AdsScannerBody() {
   const { show } = useInlineToast();
+  const router = useRouter();
   const [mode, setMode] = useState<Mode>('domain');
   const [targetsInput, setTargetsInput] = useState('');
   // CP-3 defaults per Jason 06/09: Format=TEXT (was ALL) · Giới hạn=Tất cả (v='0') ·
@@ -421,15 +426,36 @@ function AdsScannerBody() {
   const selectedDomainsForCampaign = view === 'ads'
     ? [...new Set(ads.filter((a) => selected.has(a.id)).map((a) => a.domain).filter(Boolean))] as string[]
     : domainsAgg.filter((d) => selected.has(d.domain)).map((d) => d.domain);
+  // K-TRAFFIC-V2-INTAKE-β · sibling aggregator: same as campaign for ads/domains, but ALSO
+  // covers the advertiser view (Lane A amendment #2). Campaign path stays ads/domains only —
+  // "Tạo dự án" needs a single landing domain, and "Bulk Campaign" was scoped that way at
+  // K-ADS-SCANNER-UX-EXTRACT. Traffic Analysis, by contrast, is happy to eat every domain
+  // reachable from the current selection.
+  const selectedDomainsForTraffic = view === 'advertisers'
+    ? [...new Set(ads.filter((a) => selected.has(a.advertiserId)).map((a) => a.domain).filter(Boolean))] as string[]
+    : selectedDomainsForCampaign;
   const bulkCampaignHref = selectedDomainsForCampaign.length
     ? `/campaigns/bulk-generator?domains=${encodeURIComponent(selectedDomainsForCampaign.join('\n'))}`
     : '/campaigns/bulk-generator';
-  const trafficHref = selectedDomainsForCampaign.length
-    ? `/traffic-analysis?domains=${encodeURIComponent(selectedDomainsForCampaign.join(','))}`
-    : '/traffic-analysis';
   const createProjectHref = selectedDomainsForCampaign.length
     ? `/affiliate-offers/new?domain=${encodeURIComponent(selectedDomainsForCampaign[0])}`
     : '/affiliate-offers/new';
+
+  async function handleSendToTraffic() {
+    if (!selectedDomainsForTraffic.length) return;
+    // No batchNameHint from caller — helper's default (`${source} ${today()}`) supplies
+    // an ISO-day suffix already, and shipping a caller-side .slice(0,10) tripped the UI-law
+    // raw-ISO-date guard (G-07). Helper's today() is centralized · one place to change format.
+    try {
+      const res = await sendToTrafficAnalysis({
+        source: 'ads-scanner',
+        domains: selectedDomainsForTraffic,
+      });
+      router.push(res.url);
+    } catch (err) {
+      show(`Không gửi được sang Traffic Analysis: ${(err as Error).message}`, 'error');
+    }
+  }
 
   const advertiserChips: Array<[string, string | null | undefined]> = view === 'ads'
     ? [...new Map(ads.filter((a) => a.advertiserName).map((a) => [a.advertiserId, a.advertiserName])).entries()].slice(0, 20)
@@ -513,7 +539,8 @@ function AdsScannerBody() {
               searchFilter={searchFilter} setSearchFilter={setSearchFilter}
               selectedSize={selected.size}
               selectedDomainsForCampaign={selectedDomainsForCampaign}
-              trafficHref={trafficHref}
+              selectedDomainsForTrafficCount={selectedDomainsForTraffic.length}
+              onSendToTraffic={handleSendToTraffic}
               bulkCampaignHref={bulkCampaignHref}
               createProjectHref={createProjectHref}
               onSendDomains={() => sendSelectedToSpyHub('domains')}
