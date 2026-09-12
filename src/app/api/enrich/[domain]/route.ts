@@ -1,5 +1,5 @@
-// K-TRAFFIC-V2-α · D385/D389 (2026-09-11) — route consume registry, apiKey via env bootstrap.
-// K-TRAFFIC-V2-α bootstrap env — γ will swap to resolveEnrichmentKey (β D386) post-land.
+// K-TRAFFIC-V2-γ · consumes β resolveEnrichmentKey · D386 · post-α SWAP (HANDOFF §H8 [SWAP-α-ENV]).
+// D275 hai-cửa · route is server-side · resolveEnrichmentKey is server-only.
 // Auth: crawl.view (bất kỳ session).
 
 import { NextResponse } from 'next/server';
@@ -8,6 +8,7 @@ import { checkCrawlApiRole } from '@/lib/access/crawler-gate';
 import { enrichDomain } from '@/lib/enrich/pipeline';
 import { ProviderError, type TrafficScope } from '@/lib/enrich/provider';
 import type { EnrichmentProviderId } from '@/lib/enrich/providers.mjs';
+import { resolveEnrichmentKey, MissingEnrichmentKeyError } from '@/lib/enrichment/key-resolver';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -23,12 +24,27 @@ export async function GET(req: Request, ctx: { params: Promise<{ domain: string 
   if (auth instanceof Response) return auth;
 
   const providerId: EnrichmentProviderId = 'sitedata-goany';
-  const apiKey = process.env.SITEDATA_GOANY_API_KEY ?? '';
-  if (!apiKey) {
-    return NextResponse.json(
-      { ok: false, error: 'no-api-key', hint: 'β chưa land · env SITEDATA_GOANY_API_KEY chưa set' },
-      { status: 503 },
+
+  let apiKey: string;
+  try {
+    const resolution = await resolveEnrichmentKey(
+      { userId: session!.sub, role: session!.role },
+      providerId,
     );
+    apiKey = resolution.key;
+  } catch (err) {
+    if (err instanceof MissingEnrichmentKeyError) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: 'no-api-key',
+          hint: 'Workspace chưa có enrichment key · yêu cầu qua /settings/enrichment-providers',
+          code: 'ENRICHMENT_KEY_UNAVAILABLE',
+        },
+        { status: 403 },
+      );
+    }
+    throw err;
   }
 
   try {

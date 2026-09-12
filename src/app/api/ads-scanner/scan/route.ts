@@ -1,5 +1,9 @@
 // Ads Scanner — SSE scan endpoint. Wraps runGoogleAdsTcCrawler + persist + tracks AdsScanSession.
-// POST body: { mode: 'domain'|'advertiser', targets: string[], format?, limit?, startDate?, endDate?, country? }
+// POST body: { mode: 'domain'|'advertiser', targets: string[], format?, limit?, startDate?, endDate?, country?, windowDays? }
+// K-TRAFFIC-V2-γ · D390/D392 · `windowDays` (1..90 · default 90 · γ TC1 caller pass 45)
+//   when set, γ derives startDate/endDate = (today - windowDays) → today in "DD/MM/YYYY"
+//   only if caller did NOT provide explicit startDate/endDate. Backward-compat preserved.
+//   No AdsScanSession column persistence (schema has no windowDays) — request-only param.
 // Auth: crawl.trigger.
 
 import { getSession } from '@/lib/auth';
@@ -13,6 +17,13 @@ import { prisma } from '@/lib/db';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 600;
+
+function formatDDMMYYYY(d: Date): string {
+  const dd = String(d.getUTCDate()).padStart(2, '0');
+  const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const yyyy = String(d.getUTCFullYear());
+  return `${dd}/${mm}/${yyyy}`;
+}
 
 export async function POST(req: Request) {
   const _gate = await checkFeatureApi('metaspy.ads-scanner');
@@ -29,11 +40,29 @@ export async function POST(req: Request) {
     startDate?: string;
     endDate?: string;
     country?: string;
+    windowDays?: number;
   } | null;
 
   const mode = body?.mode === 'advertiser' ? 'advertiser' : 'domain';
   const targets = (body?.targets || []).map((t) => String(t).trim()).filter(Boolean);
   if (!targets.length) return new Response(JSON.stringify({ ok: false, error: 'missing targets' }), { status: 400 });
+
+  // K-TRAFFIC-V2-γ · windowDays param — clamp to 1..90 · integer coerce · default 90.
+  const rawWindow = Number(body?.windowDays);
+  const windowDays = Number.isFinite(rawWindow) && rawWindow > 0
+    ? Math.max(1, Math.min(90, Math.floor(rawWindow)))
+    : 90;
+
+  let startDate = body?.startDate || null;
+  let endDate = body?.endDate || null;
+  // Derive date range from windowDays only when caller did NOT provide explicit dates
+  // AND windowDays is not the legacy default (90). γ TC1 caller passes 45 → derive.
+  if (!startDate && !endDate && Number.isFinite(rawWindow) && rawWindow > 0) {
+    const end = new Date();
+    const start = new Date(end.getTime() - windowDays * 86_400_000);
+    startDate = formatDDMMYYYY(start);
+    endDate = formatDDMMYYYY(end);
+  }
 
   const scanSession = await prisma.adsScanSession.create({
     data: {
@@ -41,8 +70,8 @@ export async function POST(req: Request) {
       targets: targets as unknown as object,
       format: body?.format || 'ALL',
       limit: Number(body?.limit) || 0,
-      startDate: body?.startDate || null,
-      endDate: body?.endDate || null,
+      startDate: startDate || null,
+      endDate: endDate || null,
       country: body?.country || null,
       status: 'running',
       totalTargets: targets.length,

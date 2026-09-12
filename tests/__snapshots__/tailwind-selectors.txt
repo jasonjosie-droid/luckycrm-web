@@ -39,6 +39,7 @@
 .bg-status-bad-bg
 .bg-status-good-bg
 .bg-status-good-fg
+.bg-status-good-fg\/10
 .bg-status-info-bg
 .bg-status-warn-bg
 .bg-status-warn-fg
@@ -48,6 +49,7 @@
 .bg-surface-raised
 .bg-surface-sunken
 .bg-surface\/50
+.bg-transparent
 .bg-white
 .bg-white\/85
 .block
@@ -325,7 +327,6 @@
 .mx-4
 .mx-auto
 .my-10
-.not-italic
 .object-contain
 .opacity-40
 .opacity-50
@@ -353,6 +354,7 @@
 .pointer-events-auto
 .pr-2
 .pr-3
+.pt-1
 .pt-2
 .pt-3
 .pt-4

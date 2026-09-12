@@ -1,4 +1,5 @@
-// K-TRAFFIC-V2-α · D385/D389 (2026-09-11) — SSE consume registry, event payload đổi shape.
+// K-TRAFFIC-V2-γ · consumes β resolveEnrichmentKey · D386 · post-α SWAP (HANDOFF §H8 [SWAP-α-ENV]).
+// SSE batch — same swap pattern; on MissingEnrichmentKeyError emit `failed` + `done` and end stream.
 // Field rename: `monthlyVisits` → `visits` (D389 · consumer γ TrafficAnalysisClient re-map).
 
 import { getSession } from '@/lib/auth';
@@ -9,6 +10,7 @@ import { prisma } from '@/lib/db';
 import { enrichDomain } from '@/lib/enrich/pipeline';
 import { ProviderError } from '@/lib/enrich/provider';
 import type { EnrichmentProviderId } from '@/lib/enrich/providers.mjs';
+import { resolveEnrichmentKey, MissingEnrichmentKeyError } from '@/lib/enrichment/key-resolver';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,14 +31,28 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!domains.length) return new Response(JSON.stringify({ ok: false, error: 'empty batch' }), { status: 400 });
 
   const providerId: EnrichmentProviderId = 'sitedata-goany';
-  const apiKey = process.env.SITEDATA_GOANY_API_KEY ?? '';
 
   return sseResponse(async (send, abortSignal) => {
-    if (!apiKey) {
-      send('failed', { error: 'no-api-key', hint: 'β chưa land · env SITEDATA_GOANY_API_KEY chưa set' });
-      send('done', { done: 0 });
-      return;
+    let apiKey: string;
+    try {
+      const resolution = await resolveEnrichmentKey(
+        { userId: session!.sub, role: session!.role },
+        providerId,
+      );
+      apiKey = resolution.key;
+    } catch (err) {
+      if (err instanceof MissingEnrichmentKeyError) {
+        send('failed', {
+          error: 'no-api-key',
+          hint: 'Workspace chưa có enrichment key active · yêu cầu qua /settings/enrichment-providers',
+          code: 'ENRICHMENT_KEY_UNAVAILABLE',
+        });
+        send('done', { done: 0 });
+        return;
+      }
+      throw err;
     }
+
     send('status', { message: `Enrich ${domains.length} domain trong batch "${batch.name}" (provider: ${providerId})...` });
     let done = 0;
     for (const domain of domains) {
