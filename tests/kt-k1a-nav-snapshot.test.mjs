@@ -280,28 +280,31 @@ const TOOL_KEYS_FULL = ['tools_menu', ...GATED_HREFS.map((h) => HREF_TO_PERM[h])
   assert(t === 49, `(d·1) SYSTEM (bypass): total=49 (được ${t})`);
 }
 
-// (d)(2) FOUNDER · workspace grant 6 tools + tick full 7 permkeys: 41 (§HF-NAV-RECON +1 leaderOnly item shows for FOUNDER)
+// K-AFFPROFILE-MODEL M2 · 2026-09-13: +2 Operations items (Affiliate Profiles +
+// Affiliate Accounts) added to nav-data · every role that sees Operations
+// section gains +2 items · counts bumped 41→43 · 32→34 · 13→15 · 19→21.
+// (d)(2) FOUNDER · workspace grant 6 tools + tick full 7 permkeys: 43 (M2 +2 Operations)
 {
   const t = total('FOUNDER', false, GATED_HREFS, TOOL_KEYS_FULL);
-  assert(t === 41, `(d·2) FOUNDER · grant+tick full: total=41 (được ${t})`);
+  assert(t === 43, `(d·2) FOUNDER · grant+tick full: total=43 (được ${t})`);
 }
 
-// (d)(3) LEADER · grant full + tick full: 32 (§HF-NAV-RECON +1 leaderOnly item shows for LEADER · bỏ /management founderOnly + Admin 14 founderOnly + 6 systemOnly)
+// (d)(3) LEADER · grant full + tick full: 34 (M2 +2 Operations · was 32)
 {
   const t = total('LEADER', false, GATED_HREFS, TOOL_KEYS_FULL);
-  assert(t === 32, `(d·3) LEADER · grant+tick full: total=32 (được ${t})`);
+  assert(t === 34, `(d·3) LEADER · grant+tick full: total=34 (được ${t})`);
 }
 
-// (d)(4) STAFF · KHÔNG tick nào (workspace grant có/không không quan trọng): 13
+// (d)(4) STAFF · KHÔNG tick nào (workspace grant có/không không quan trọng): 15 (M2 +2)
 {
   const t = total('STAFF', false, GATED_HREFS, []);
-  assert(t === 13, `(d·4) STAFF · KHÔNG tick: total=13 (được ${t})`);
+  assert(t === 15, `(d·4) STAFF · KHÔNG tick: total=15 (được ${t})`);
 }
 
-// (d)(5) STAFF · tick full 7 permkeys + workspace grant full: 19 (chứng minh D067 wire tick per-user)
+// (d)(5) STAFF · tick full 7 permkeys + workspace grant full: 21 (M2 +2 Operations · was 19)
 {
   const t = total('STAFF', false, GATED_HREFS, TOOL_KEYS_FULL);
-  assert(t === 19, `(d·5) STAFF · tick full 7 permkeys: total=19 (D067 vế tick per-user WIRE · được ${t})`);
+  assert(t === 21, `(d·5) STAFF · tick full 7 permkeys: total=21 (D067 vế tick per-user WIRE · được ${t})`);
 }
 
 // ── (e) WIRE proof · /management ẨN với LEADER (founderOnly TẠM K1a) ─────
@@ -327,7 +330,7 @@ console.log('\n▪ (e) /management gate · founderOnly TẠM K1a (chờ K3c upgr
 // ── (f) Section counts per BẢNG V0 MASTER duyệt ─────────────────────────
 console.log('\n▪ (f) Section counts hiện diện per BẢNG V0 (mỗi section · SYSTEM bypass full)');
 
-const SYSTEM_EXPECTED = { overview: 2, operations: 6, finance: 6, tools: 6, team: 7, admin: 20 };  // §HF-NAV-RECON: finance 5→6 (+/treasury/reconciliation)
+const SYSTEM_EXPECTED = { overview: 2, operations: 8, finance: 6, tools: 6, team: 7, admin: 20 };  // K-AFFPROFILE-MODEL M2 · operations 6→8 (+/affiliate-profiles +/affiliate-accounts)
 {
   const secs = visible('SYSTEM', true);
   for (const [key, expected] of Object.entries(SYSTEM_EXPECTED)) {

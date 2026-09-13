@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { requireSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { visibleProfilesFilter } from '@/lib/access';
+import { fmtDate } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,7 +53,7 @@ export default async function AffiliateProfilesPage() {
             <tr className="border-b">
               <th className="p-2 text-left">Code</th>
               <th className="p-2 text-left">Full name</th>
-              <th className="p-2 text-left">Owner (D413)</th>
+              <th className="p-2 text-left">Owner</th>
               <th className="p-2 text-left">Status</th>
               <th className="p-2 text-right">Accounts</th>
               <th className="p-2 text-right">Participations</th>
@@ -73,7 +74,7 @@ export default async function AffiliateProfilesPage() {
                 <td className="p-2 text-right font-mono text-xs">{p._count.networkAccounts}</td>
                 <td className="p-2 text-right font-mono text-xs">{p._count.participations}</td>
                 <td className="p-2 text-right text-xs opacity-70">
-                  {p.createdAt.toISOString().slice(0, 10)}
+                  {fmtDate(p.createdAt)}
                 </td>
               </tr>
             ))}

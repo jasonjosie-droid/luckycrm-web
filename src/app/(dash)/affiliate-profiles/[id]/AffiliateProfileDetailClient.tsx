@@ -170,7 +170,7 @@ export function AffiliateProfileDetailClient({ initial }: { initial: Profile }) 
         {p.networkAccounts.length === 0 ? (
           <p className="text-sm opacity-70">Chưa có account nào cho persona này.</p>
         ) : (
-          <ul className="space-y-1 text-sm">
+          <ul className="flex flex-col gap-1 text-sm">
             {p.networkAccounts.map((a) => (
               <li key={a.id}>
                 <Link href={`/affiliate-accounts/${a.id}`} className="underline">
@@ -189,7 +189,7 @@ export function AffiliateProfileDetailClient({ initial }: { initial: Profile }) 
         {p.participations.length === 0 ? (
           <p className="text-sm opacity-70">Chưa tham gia offer nào.</p>
         ) : (
-          <ul className="space-y-1 text-sm">
+          <ul className="flex flex-col gap-1 text-sm">
             {p.participations.map((pp) => (
               <li key={pp.id}>
                 <Link href={`/affiliate-offers/${pp.offer.id}`} className="font-mono underline">

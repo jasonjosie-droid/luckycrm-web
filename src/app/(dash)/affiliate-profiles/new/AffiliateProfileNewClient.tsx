@@ -106,7 +106,7 @@ export function AffiliateProfileNewClient() {
 
       <form onSubmit={submit} className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {FIELD_META.map((f) => (
-          <label key={f.k} className={`flex flex-col gap-1 ${f.type === 'textarea' ? 'md:col-span-2' : ''}`}>
+          <label key={f.k} className={f.type === 'textarea' ? 'flex flex-col gap-1 md:col-span-2' : 'flex flex-col gap-1'}>
             <span className="text-xs opacity-70">
               {f.label}{f.required ? ' *' : ''}
             </span>

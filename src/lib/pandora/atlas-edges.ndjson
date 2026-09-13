@@ -504,7 +504,6 @@
 {"from":"/affiliate-accounts/[id]","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-accounts/[id]","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-accounts/[id]","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
-{"from":"/affiliate-accounts","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/affiliate-accounts","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-accounts","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-accounts","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
@@ -546,10 +545,10 @@
 {"from":"/affiliate-profiles/[id]","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-profiles/new","fromType":"page","to":"/affiliate-profiles/new","toType":"page","kind":"import"}
 {"from":"/affiliate-profiles/new","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
-{"from":"/affiliate-profiles","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/affiliate-profiles","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-profiles","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-profiles","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"/affiliate-profiles","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-programs","fromType":"page","to":"/affiliate-programs","toType":"page","kind":"import"}
 {"from":"/affiliate-programs","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/affiliate-programs","fromType":"page","to":"src/lib/entitlements.ts","toType":"lib","kind":"import"}

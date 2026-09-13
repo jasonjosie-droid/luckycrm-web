@@ -60,7 +60,7 @@ export function AffiliateAccountDetailClient({ initial, canReveal }: { initial: 
       });
       const j = await res.json().catch(() => null);
       if (!res.ok || !j?.ok) {
-        setError(j?.error === 'forbidden' ? 'Chỉ FOUNDER+ (D104)' : (j?.error ?? `HTTP ${res.status}`));
+        setError(j?.error === 'forbidden' ? 'Chỉ Founder trở lên được xem mật khẩu' : (j?.error ?? `HTTP ${res.status}`));
         return;
       }
       setReveal(j.password);

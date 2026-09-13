@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-13T22:48:32+07:00",
-  "gitSha": "4aae505",
+  "generatedAt": "2026-09-13T23:27:13+07:00",
+  "gitSha": "1d1fefb",
   "counts": {
     "pages": 75,
     "apiRoutes": 227,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 307,
-    "edges": 1415,
+    "edges": 1414,
     "gates": 308,
     "unmappedSources": 0,
     "duplicateSymbols": 125,
     "duplicateBlocks": 110,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3687,
+    "totalLoadEdge": 3684,
     "totalLoadGate": 375,
-    "totalLoadTotal": 4062,
+    "totalLoadTotal": 4059,
     "playbookBasenameConflict": 0,
     "found": 642,
     "scanned": 642,
@@ -48,7 +48,7 @@
     {
       "href": "/affiliate-accounts",
       "file": "src/app/(dash)/affiliate-accounts/page.tsx",
-      "hash": "23e30796"
+      "hash": "3866fddc"
     },
     {
       "href": "/affiliate-accounts/[id]",
@@ -73,7 +73,7 @@
     {
       "href": "/affiliate-profiles",
       "file": "src/app/(dash)/affiliate-profiles/page.tsx",
-      "hash": "4f86f836"
+      "hash": "c5db0a83"
     },
     {
       "href": "/affiliate-profiles/[id]",
@@ -10576,13 +10576,6 @@
     {
       "from": "/affiliate-accounts",
       "fromType": "page",
-      "to": "src/components/shell/icons.tsx",
-      "toType": "component",
-      "kind": "import"
-    },
-    {
-      "from": "/affiliate-accounts",
-      "fromType": "page",
       "to": "src/lib/access.ts",
       "toType": "lib",
       "kind": "import"
@@ -10871,13 +10864,6 @@
     {
       "from": "/affiliate-profiles",
       "fromType": "page",
-      "to": "src/components/shell/icons.tsx",
-      "toType": "component",
-      "kind": "import"
-    },
-    {
-      "from": "/affiliate-profiles",
-      "fromType": "page",
       "to": "src/lib/access.ts",
       "toType": "lib",
       "kind": "import"
@@ -10893,6 +10879,13 @@
       "from": "/affiliate-profiles",
       "fromType": "page",
       "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles",
+      "fromType": "page",
+      "to": "src/lib/format.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -21099,7 +21092,7 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@15"
+        "helper:requireSession@14"
       ],
       "inlineSignals": []
     },
@@ -21214,7 +21207,7 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@15"
+        "helper:requireSession@17"
       ],
       "inlineSignals": []
     },
@@ -31143,9 +31136,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3687,
+    "edge": 3684,
     "gate": 375,
-    "total": 4062
+    "total": 4059
   },
   "playbookBasenameConflict": []
 }

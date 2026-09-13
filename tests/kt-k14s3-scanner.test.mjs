@@ -467,15 +467,15 @@ assert.ok(a0.totalLoad.total >= 3333,
   // ⇒ authn 190→195. No checkFeatureApi call (no `metaspy.*` feature gate);
   // hasWsRole+hasPermission not in scanner role-helper whitelist ⇒ ent + role
   // + ws unchanged.
-  assert.equal(apiLocks.authn || 0, 206, `[NEO-M6] api-only authn=206 (K3c +2 + K-TOPUP-CRUD +1 + K-ADS-SCANNER-UX-EXTRACT +7 + K-TRAFFIC-V2-β +5 + K-TRAFFIC-V2-γ +1 + K-AFFPROFILE-MODEL M1 +11 new doors − 1 offers/[id]/reveal-password RETIRED to 410 Gone [gate removed · D420/D426/R-M4]); got ${apiLocks.authn}`);
-  assert.equal(apiLocks.ws || 0, 57, `[NEO-M6] api-only ws=57 (K9b +2 · K-TRAFFIC-V2-γ +1 · K-TRAFFIC-V2-INTAKE-γ +1 · K-AFFPROFILE-MODEL M1: +1 /api/offers/[id]/participations gates ws via scopeWorkspaceId − 1 /api/offers/[id]/reveal-password RETIRED to 410 Gone [scopeWorkspaceId removed · D420/D426/R-M4] = net 0 for ws locks); got ${apiLocks.ws}`);
+  assert.equal(apiLocks.authn || 0, 205, `[NEO-M6] api-only authn=205 (K3c +2 + K-TOPUP-CRUD +1 + K-ADS-SCANNER-UX-EXTRACT +7 + K-TRAFFIC-V2-β +5 + K-TRAFFIC-V2-γ +1 + K-AFFPROFILE-MODEL M1 +11 new doors − 1 offers/[id]/reveal-password RETIRED to 410 Gone [D420/D426/R-M4] − 1 offers/[id]/criteria DELETED [D434 Q-AOD-12 a-FULL · M2]); got ${apiLocks.authn}`);
+  assert.equal(apiLocks.ws || 0, 56, `[NEO-M6] api-only ws=56 (K9b +2 · K-TRAFFIC-V2-γ +1 · K-TRAFFIC-V2-INTAKE-γ +1 · K-AFFPROFILE-MODEL M1: +1 /api/offers/[id]/participations gates ws via scopeWorkspaceId − 1 /api/offers/[id]/reveal-password RETIRED to 410 Gone [D420/D426/R-M4] · K-AFFPROFILE-MODEL M2: −1 /api/offers/[id]/criteria DELETED [D434 · was gating ws via scopeWorkspaceId] = net −1); got ${apiLocks.ws}`);
   // K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D399/D409/D411/D426): +11
   // api-only role gates — every new door either uses checkApiRole('STAFF') (create/
   // update paths on affiliate-profiles + affiliate-accounts + participations +
   // links) or checkApiRole('LEADER') (DELETE participations/links) or
   // checkApiRole('FOUNDER') (reveal-password). Scanner tags one role-lock per
   // route file per D317 UNION.
-  assert.equal(apiLocks.role || 0, 139, `[NEO-M6] api-only role=139 (K3c +2 + K-TOPUP-CRUD +1 + K-TRAFFIC-V2-γ +1 + K-AFFPROFILE-MODEL M1 +11 role gates − 1 offers/[id]/reveal-password RETIRED [role gate removed · D420/D426/R-M4]); got ${apiLocks.role}`);
+  assert.equal(apiLocks.role || 0, 138, `[NEO-M6] api-only role=138 (K3c +2 + K-TOPUP-CRUD +1 + K-TRAFFIC-V2-γ +1 + K-AFFPROFILE-MODEL M1 +11 role gates − 1 offers/[id]/reveal-password RETIRED [D420/D426/R-M4] − 1 offers/[id]/criteria DELETED [D434 Q-AOD-12 a-FULL · M2]); got ${apiLocks.role}`);
   assert.equal(apiLocks.ent || 0, 27, `[NEO-M6] api-only ent=27 (K3c +2 + K-ADS-SCANNER-UX-EXTRACT +4 metaspy.ads-scanner feature gates); got ${apiLocks.ent}`);
 }
 // duplicates: 336 → 109 (K14z-α V2 · D156c · skip tests/ khỏi findDuplicateSymbols).
@@ -683,7 +683,14 @@ assert.equal(a0.counts.duplicateBlocks, 110, `[NEO-M6] duplicateBlocks=110 (§HF
 //     · OfferDomainPrefix · OfferProfileParticipation · RefLink · RefLinkViaHistory).
 //   libs 222 → 224 (+2 atlas-visible: src/lib/offers/attribution.ts +
 //     src/lib/affiliate-profile/handover.ts · sidecar mjs pairs don't add to libs count).
-const OLD_9_LKCRM = { pages: 70, apiRoutes: 228, models: 106, libs: 224, navItems: 47 };
+// K-AFFPROFILE-MODEL M2 (2026-09-13 · Master 2 · D434 Q-AOD-12 a-FULL · D438 Path C):
+//   apiRoutes 228 → 227 (−1 offers/[id]/criteria route DELETED per Q-AOD-12).
+//   pages 70 → 75 (+5 new: /affiliate-profiles + /affiliate-profiles/new +
+//     /affiliate-profiles/[id] + /affiliate-accounts + /affiliate-accounts/[id]).
+//   models 106 → 105 (−1 AffiliateOfferCriterion dropped per D434).
+//   libs 224 → 223 (−1 src/lib/offers/criteria.ts DELETED per D434).
+//   navItems 47 → 49 (+2: /affiliate-profiles + /affiliate-accounts in Operations).
+const OLD_9_LKCRM = { pages: 75, apiRoutes: 227, models: 105, libs: 223, navItems: 49 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -718,7 +725,12 @@ const OLD_9_LKCRM = { pages: 70, apiRoutes: 228, models: 106, libs: 224, navItem
 // route which had a card entry that vanishes with the file · net +10 · new-page
 // cards land as debt K-AFFPROFILE-CONSUMER-SWEEP-M2, drift growth intentional
 // per pre-golive posture).
-const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 303 };
+// K-AFFPROFILE-MODEL M2 (2026-09-13 · Master 2 · D434 · D438): drift 303 → 307
+// (+5 new pages MISSING_CARD [affiliate-profiles list/new/[id] +
+// affiliate-accounts list/[id]] − 1 for deleted offers/[id]/criteria route ·
+// net +4 · pandora regen also picked up 8→8 ORPHAN_COLUMN adjustments · card
+// ownership stays as debt per pre-golive posture).
+const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 307 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
@@ -741,7 +753,7 @@ if (!LPP_MISSING_S3) {
 // K-TRAFFIC-V2-β (2026-09-11 · D386): gates 287→293 (+6 for 5 new enrichment
 // api routes each with requireSession + 1 /settings/enrichment-providers page
 // gated via requireSession).
-assert.equal(a0.counts.gates, 304, `[NEO-M6] gates=304 (K3c +2 · HF chain -8 · K-TOPUP-CRUD-α+ +1 · K-ADS-SCANNER-UX-EXTRACT +8 · K-TRAFFIC-V2-β +6 · K-TRAFFIC-V2-γ +1 · K-AFFPROFILE-MODEL M1 +10 net gates [+11 new − 1 offers/[id]/reveal-password RETIRED gate removed]); got ${a0.counts.gates}`);
+assert.equal(a0.counts.gates, 308, `[NEO-M6] gates=308 (K3c +2 · HF chain -8 · K-TOPUP-CRUD-α+ +1 · K-ADS-SCANNER-UX-EXTRACT +8 · K-TRAFFIC-V2-β +6 · K-TRAFFIC-V2-γ +1 · K-AFFPROFILE-MODEL M1 +10 net gates · K-AFFPROFILE-MODEL M2 +4 net [+5 new pages requireSession − 1 offers/[id]/criteria gate removed per D434]); got ${a0.counts.gates}`);
 
 // ============================================================
 // MUTATIONS · SÀN đột biến (luật 8f)
@@ -845,8 +857,8 @@ function runMutS3(patchFn, label) {
   // K-TRAFFIC-V2-HF-γ (2026-09-12 · γ-04): +1 db edge from panel.server →
   // AffiliateOffer (findUnique for compact-mode initialEnrichment hydration).
   // Target: 319.
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 322,
-    `[MUT⑳] shift phải bằng ĐÚNG 322 db edges (prior 319 · K-AFFPROFILE-MODEL M1 +3 db edges beyond the 6-model surface — new AffiliateProfile / AffiliateNetworkAccount / OfferProfileParticipation / RefLink / RefLinkViaHistory / OfferDomainPrefix mostly reach through the 11 new door route.ts files; the scanner deduplicates prisma.<model> calls across handlers in one route file). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 323,
+    `[MUT⑳] shift phải bằng ĐÚNG 323 db edges (prior 322 · K-AFFPROFILE-MODEL M2 +1 net db edge — 5 new pages [affiliate-profiles list/[id] + affiliate-accounts list/[id]] add prisma.affiliateProfile.findMany + prisma.affiliateNetworkAccount.findMany calls; the offers/[id]/criteria route DELETE removed −1 prisma.affiliateOfferCriterion db edge; net +1 after atlas (from,to,kind) dedupe). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

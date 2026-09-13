@@ -72,17 +72,17 @@ export function RefLinkPicker({ offerId, onSelect }: RefLinkPickerProps) {
       fetchFn={fetchFn}
       keyOf={(l) => String(l.id)}
       renderRow={(l) => (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{ fontSize: 12, fontWeight: 500 }}>
+        <div className="flex flex-col gap-0.5">
+          <span className="text-xs font-medium">
             <span className="font-mono">{l.code}</span>
             {l.currentViaCode ? (
-              <span style={{ color: 'var(--text-secondary)' }}>
+              <span className="opacity-70">
                 {' · ?via='}
                 <span className="font-mono">{l.currentViaCode}</span>
               </span>
             ) : null}
           </span>
-          <span className="font-mono text-xs" style={{ color: 'var(--text-secondary)' }}>
+          <span className="font-mono text-xs opacity-70">
             {l.profileCode} · {l.profileFullName}
           </span>
         </div>

@@ -28,7 +28,7 @@ export default async function AffiliateAccountsPage() {
       <header className="mb-4">
         <h1 className="text-xl font-semibold">Affiliate Accounts</h1>
         <p className="text-sm opacity-70">
-          Persona × Network — marketplace (shared) hoặc self-hosted (1-1 per participation · D426). Reveal password: FOUNDER+ (D104).
+          Persona × Network — marketplace (dùng chung) hoặc self-hosted (mỗi program một dòng riêng). Xem mật khẩu: chỉ Founder trở lên.
         </p>
       </header>
 
