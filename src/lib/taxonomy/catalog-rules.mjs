@@ -22,10 +22,10 @@
 // ── SỔ DỮ LIỆU ────────────────────────────────────────────────────────────────
 // Mở rộng bằng cách THÊM DÒNG, không sửa logic.
 
-/** kind → tên kind cha (khi kind là 2 bậc). K5/K7b/K9b thêm dòng nếu có kind cha mới. */
+/** kind → tên kind cha (khi kind là 2 bậc). K5/K7b/K9b thêm dòng nếu có kind cha mới.
+ * K-AFFPROFILE-MODEL M2 (2026-09-13 · D434/D438): CRITERIA row removed. */
 export const PARENT_KIND = Object.freeze({
   NICHE_MINOR: 'NICHE_MAJOR',
-  CRITERIA:    'NICHE_MAJOR',
 });
 
 /**
@@ -56,10 +56,10 @@ export const REFERENCED_BY = Object.freeze({
     renameCascade: 'reject',
   })]),
   JOB_TITLE:    Object.freeze([Object.freeze({ model: 'membership',    column: 'jobTitleId',  byValue: false })]),
-  // K7b (2026-08-17 · V3 · D52) — tiêu chí động qua bảng nối AffiliateOfferCriterion.
-  // byValue:false vì trỏ Taxonomy bằng ID (cột `taxonomyId`), không phải chuỗi.
-  // Xoá 1 tiêu chí đang được offer tick ⇒ decideDelete trả softDelete=true.
-  CRITERIA:     Object.freeze([Object.freeze({ model: 'affiliateOfferCriterion', column: 'taxonomyId', byValue: false })]),
+  // K-AFFPROFILE-MODEL M2 (2026-09-13 · D434/D438): CRITERIA row removed —
+  // AffiliateOfferCriterion table dropped this kỳ · Taxonomy CRITERIA rows
+  // DELETE'd in the same drop migration. Nothing references the taxonomy kind
+  // any more.
   // K5a · D125a · Danh mục chi tham chiếu qua chuỗi ở `Expense.category`.
   // renameCascade:'byValue' — đổi tên OK, dòng cũ cập nhật theo trong CÙNG
   // $transaction (route PATCH). Không đăng ký ⇒ refCount luôn = 0 (R8), đổi

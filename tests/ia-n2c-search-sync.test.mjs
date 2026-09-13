@@ -107,12 +107,12 @@ const pagesHrefs = extractHrefs(pagesCode);
 const navHrefs   = extractHrefs(navCode);
 
 assert(
-  pagesHrefs.length === 47 /* §HF-NAV-RECON: +/treasury/reconciliation */,
-  `PAGES có 47 entry (§HF-NAV-RECON · đếm được ${pagesHrefs.length})`,
+  pagesHrefs.length === 49 /* §HF-NAV-RECON: +/treasury/reconciliation */,
+  `PAGES có 49 entry (§HF-NAV-RECON · đếm được ${pagesHrefs.length})`,
 );
 assert(
-  navHrefs.length === 47 /* §HF-NAV-RECON: +/treasury/reconciliation */,
-  `nav-data.ts SECTIONS có 47 entry (§HF-NAV-RECON · đếm được ${navHrefs.length})`,
+  navHrefs.length === 49 /* §HF-NAV-RECON: +/treasury/reconciliation */,
+  `nav-data.ts SECTIONS có 49 entry (§HF-NAV-RECON · đếm được ${navHrefs.length})`,
 );
 {
   const pagesSet = new Set(pagesHrefs);

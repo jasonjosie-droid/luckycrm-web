@@ -78,8 +78,8 @@ console.log('\n▪ (b) 44 item tổng đếm từ SECTIONS (K2a · D49 · +Alert
 // Đếm href occurrence trong SECTIONS (mỗi item có 1 href).
 const hrefMatches = [...navCode.matchAll(/href:\s*'([^']+)'/g)].map((m) => m[1]);
 assert(
-  hrefMatches.length === 47,
-  `Tổng item = 47 (§HF-NAV-RECON · +/treasury/reconciliation Finance · đếm được ${hrefMatches.length})`,
+  hrefMatches.length === 49,
+  `Tổng item = 49 (§HF-NAV-RECON · +/treasury/reconciliation Finance · đếm được ${hrefMatches.length})`,
 );
 // Đối chứng: KHÔNG có href trùng lặp (luật 22 — mỗi item chỉ ở 1 nơi)
 {
@@ -102,8 +102,8 @@ console.log('\n▪ (c) mỗi item có icon và tên icon tồn tại trong regis
 const iconRefs = [...navCode.matchAll(/icon:\s*'([a-z_0-9]+)'/g)].map((m) => m[1]);
 // Số icon ref = 44 (items) + 7 (section rails) = 50
 assert(
-  iconRefs.length === 47 + 6 /* §HF-NAV-RECON: 47 item + 6 section rail */,
-  `Số icon references = 53 (47 item + 6 rail; §HF-NAV-RECON +/treasury/reconciliation · đếm được ${iconRefs.length})`,
+  iconRefs.length === 49 + 6 /* §HF-NAV-RECON: 49 item + 6 section rail */,
+  `Số icon references = 53 (49 item + 6 rail; §HF-NAV-RECON +/treasury/reconciliation · đếm được ${iconRefs.length})`,
 );
 
 // Parse tên icon từ IconName union trong icons.tsx
@@ -134,8 +134,8 @@ console.log('\n▪ (d) label ASCII in được /^[\\x20-\\x7E]+$/ (D11 English)'
 const labelMatches = [...navCode.matchAll(/label:\s*'([^']+)'/g)].map((m) => m[1]);
 // nav v4 có 44 item + 7 section = 50 label (K2a · D49 · +Alerts)
 assert(
-  labelMatches.length === 47 + 6 /* §HF-NAV-RECON: 47 item + 6 section */,
-  `Số label = 53 (47 item + 6 section; §HF-NAV-RECON +/treasury/reconciliation · đếm được ${labelMatches.length})`,
+  labelMatches.length === 49 + 6 /* §HF-NAV-RECON: 49 item + 6 section */,
+  `Số label = 53 (49 item + 6 section; §HF-NAV-RECON +/treasury/reconciliation · đếm được ${labelMatches.length})`,
 );
 
 const ASCII_PRINTABLE = /^[\x20-\x7E]+$/;

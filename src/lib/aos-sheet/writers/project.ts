@@ -23,7 +23,9 @@
 
 import type { sheets_v4 } from 'googleapis';
 import { prisma } from '@/lib/db';
-import { Encryptor } from '@/lib/context-library';
+// K-AFFPROFILE-MODEL M2 (2026-09-13 · D420/D426): Encryptor import DROPPED —
+// the password decrypt path retired to kỳ 4 K-MONEY-GRAIN alongside the
+// AffiliateNetworkAccount fetch.
 import type { WriteContext } from '../writer';
 import {
   checkSheetHeader,
@@ -91,15 +93,10 @@ function numOrEmpty(n: unknown): number | string {
   return Number.isFinite(v) ? v : '';
 }
 
-function decryptPasswordOrEmpty(enc: string | null | undefined, warnings: string[]): string {
-  if (!enc) return '';
-  try {
-    return Encryptor.decrypt('aes-256-gcm', enc);
-  } catch (err) {
-    warnings.push(`Project: password decrypt fail — ${(err as Error).message.slice(0, 80)}`);
-    return '';
-  }
-}
+// K-AFFPROFILE-MODEL M2 (2026-09-13 · D420/D426/R-M4): decryptPasswordOrEmpty
+// helper RETIRED. AffiliateOffer.regPasswordEnc dropped this kỳ · sheet PASSWORD
+// cell BLANK until kỳ 4 K-MONEY-GRAIN re-populates from
+// AffiliateNetworkAccount.passwordEnc via Encryptor (D104 single home).
 
 // A→'A' · Z→'Z' · AA→'AA' · AI→'AI'.
 function colLetter(idx: number): string {
@@ -127,6 +124,13 @@ async function getProjectGid(sheets: sheets_v4.Sheets, spreadsheetId: string): P
 // Chỉ dùng cho INSERT (dòng mới). UPSERT dùng partial write theo range con.
 type ProjectValueRow = (string | number)[];
 
+// K-AFFPROFILE-MODEL M2 (2026-09-13 · Master 2 · D420/D426/R-M4/D434/D438):
+// 7 fields dropped from AffiliateOffer this kỳ (regEmail · regPasswordEnc ·
+// kycName · walletType · walletAddress · registeredAt · ppcStatus). Their sheet
+// cells (V/W/X/Y/Z + PPC_STATUS + NGAY_DK) go BLANK for now. Kỳ 4 K-MONEY-GRAIN
+// re-populates from the participation's AffiliateNetworkAccount (D420 · D426).
+// D131 GUARD: sheet-header change waits for Jason to open real sheet. Until then
+// existing header columns are preserved so `checkSheetHeader` still passes.
 function buildRowValues(opts: {
   offer: {
     projectCode: string | null;
@@ -143,20 +147,12 @@ function buildRowValues(opts: {
     payoutModel: string;
     payoutTerms: string | null;
     minPay: unknown;
-    ppcStatus: string | null;
     affiliateNetwork: string | null;
     supportEmail: string | null;
     rating: number | null;
-    regEmail: string | null;
-    regPasswordEnc: string | null;
-    kycName: string | null;
     fullLandingUrl: string | null;
     refCode: string | null;
-    walletType: string | null;
-    walletAddress: string | null;
-    registeredAt: Date | null;
     createdById: number | null;
-    criteria?: { taxonomy: { value: string; order: number } | null }[];
   };
   sttValue: string | number;        // Số/công thức/'' cho ô A của dòng này
   userNameById: Map<number, string>;
@@ -179,24 +175,27 @@ function buildRowValues(opts: {
   row[IDX.LOAI_HOA_HONG] = o.payoutModel ?? '';
   row[IDX.THOI_GIAN_PAY] = o.payoutTerms ?? '';
   row[IDX.MIN_PAY]       = numOrEmpty(o.minPay);
-  row[IDX.PPC_STATUS]    = o.ppcStatus ?? '';
+  // K-AFFPROFILE-MODEL M2 (2026-09-13 · D434/D438): ppcStatus DROPPED · cell BLANK.
+  row[IDX.PPC_STATUS]    = '';
   row[IDX.NETWORK]       = o.affiliateNetwork ?? '';
-  // M9 · D135c — Tiêu chí sắp theo Taxonomy.order, join ' / '
-  const crits = (o.criteria ?? [])
-    .map((c) => c.taxonomy)
-    .filter((t): t is { value: string; order: number } => t != null)
-    .sort((a, b) => a.order - b.order)
-    .map((t) => t.value);
-  row[IDX.TIEU_CHI]      = crits.join(' / ');
+  // K-AFFPROFILE-MODEL M2 (2026-09-13 · D434/D438): AffiliateOfferCriterion
+  // table DROPPED · TIEU_CHI cell BLANK. Concept retired from LKCRM.
+  row[IDX.TIEU_CHI]      = '';
   row[IDX.EMAIL_SUPPORT] = o.supportEmail ?? '';
   row[IDX.DANH_GIA]      = numOrEmpty(o.rating);
-  row[IDX.EMAIL_DK]      = o.regEmail ?? '';
-  row[IDX.PASSWORD]      = decryptPasswordOrEmpty(o.regPasswordEnc, opts.warnings);
-  row[IDX.NGUOI_KYC]     = o.kycName ?? '';
+  // K-AFFPROFILE-MODEL M2 (2026-09-13 · D420/D426/R-M4): 5 legacy account cols
+  // DROPPED · cells BLANK. Kỳ 4 K-MONEY-GRAIN re-populates from participation's
+  // AffiliateNetworkAccount (D420 · D426). Password decrypt path retired here;
+  // kỳ 4 pulls from AffiliateNetworkAccount.passwordEnc via Encryptor (D104
+  // single home) once the 4-key-col sheet contract (Offer · Profile ·
+  // Participation · RefLink) is in place per D424.
+  row[IDX.EMAIL_DK]      = '';
+  row[IDX.PASSWORD]      = '';
+  row[IDX.NGUOI_KYC]     = '';
   row[IDX.LINK_REF]      = o.fullLandingUrl ?? (o.refCode ? `?via=${o.refCode}` : '');
-  row[IDX.LOAI_VI]       = o.walletType ?? '';
-  row[IDX.DIA_CHI_VI]    = o.walletAddress ?? '';
-  row[IDX.NGAY_DK]       = dateToSheet(o.registeredAt ?? null);
+  row[IDX.LOAI_VI]       = '';
+  row[IDX.DIA_CHI_VI]    = '';
+  row[IDX.NGAY_DK]       = '';
   // AB..AH (27..33) đã init '' — CẤM ghi, giữ nguyên cho công thức của sheet
   const nameOfCreator = o.createdById != null
     ? (opts.userNameById.get(o.createdById) ?? '')
@@ -352,11 +351,11 @@ export function projectHandler() {
     );
 
     // ── (2) Đọc offers của workspace, sort parents-first ──
+    // K-AFFPROFILE-MODEL M2 (2026-09-13 · D434/D438): `criteria` include DROPPED
+    // (AffiliateOfferCriterion table removed). parentOfferId still nullable (D438
+    // defer to kỳ 4/5) — orderBy retained.
     const offers = await prisma.affiliateOffer.findMany({
       where: { workspaceId },
-      include: {
-        criteria: { include: { taxonomy: { select: { value: true, order: true } } } },
-      },
       orderBy: [
         { parentOfferId: { sort: 'asc', nulls: 'first' } },
         { projectCode: 'asc' },
@@ -377,48 +376,13 @@ export function projectHandler() {
     const userNameById = new Map<number, string>();
     for (const u of users) userNameById.set(u.id, u.name ?? '');
 
-    // ── (4) WALLET_TYPE canonical check (Taxonomy · workspace-scoped hoặc global) ──
-    const walletTypeTaxonomy = await prisma.taxonomy.findMany({
-      where: {
-        kind: 'WALLET_TYPE',
-        active: true,
-        OR: [{ workspaceId }, { workspaceId: null }],
-      },
-      select: { value: true },
-    });
-    const walletTypeSet = new Set(walletTypeTaxonomy.map((t) => t.value));
-
-    // ── (5) KYC + walletAddress UNIQUE + WALLET_TYPE canonical (assertAffiliateUnique_) ──
-    const kycSeen = new Map<string, string>();
-    const walletSeen = new Map<string, string>();
-    for (const o of offers) {
-      const code = o.projectCode ?? '<no-code>';
-      if (o.kycName?.trim()) {
-        const key = o.kycName.trim().toLowerCase();
-        const prev = kycSeen.get(key);
-        if (prev && prev !== code) {
-          throw new Error(
-            `Project: cột "Người KYC" trùng giá trị "${o.kycName}" ở offer ${prev} và ${code} — CẤM ghi trùng toàn sheet (assertAffiliateUnique · D130)`,
-          );
-        }
-        kycSeen.set(key, code);
-      }
-      if (o.walletAddress?.trim()) {
-        const key = o.walletAddress.trim().toLowerCase();
-        const prev = walletSeen.get(key);
-        if (prev && prev !== code) {
-          throw new Error(
-            `Project: cột "Địa chỉ Ví" trùng giá trị "${o.walletAddress}" ở offer ${prev} và ${code} — CẤM ghi trùng toàn sheet (assertAffiliateUnique · D130)`,
-          );
-        }
-        walletSeen.set(key, code);
-      }
-      if (o.walletType && walletTypeSet.size > 0 && !walletTypeSet.has(o.walletType)) {
-        throw new Error(
-          `Project: cột "Loại Ví" giá trị "${o.walletType}" (offer ${code}) không có trong Taxonomy(kind='WALLET_TYPE') — CẤM ghi (canonicalDatabaseValue · D130 luật 16)`,
-        );
-      }
-    }
+    // K-AFFPROFILE-MODEL M2 (2026-09-13 · D420/D426/R-M4): Step (4) WALLET_TYPE
+    // canonical check and Step (5) KYC/walletAddress unique assertions
+    // DELETED. The three source columns (walletType · walletAddress · kycName)
+    // no longer live on AffiliateOffer — they moved to AffiliateNetworkAccount
+    // (D420 · single home per D104). Kỳ 4 K-MONEY-GRAIN re-adds the unique
+    // check on AffiliateNetworkAccount + relaxes the "wallet-type canonical"
+    // gate because network accounts hold canonical values by construction.
 
     // ── (6) Đọc sheet state: A (STT) + C (Mã dự án) từ dataStartRow..1001 ──
     const initialDataLastRow = th.dataLastRow < DATA_START_ROW ? DATA_START_ROW - 1 : th.dataLastRow;

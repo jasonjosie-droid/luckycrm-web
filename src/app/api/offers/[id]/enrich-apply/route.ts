@@ -3,7 +3,9 @@ import { prisma } from '@/lib/db';
 import { checkApiRole } from '@/lib/auth';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { audit, ipFromRequest } from '@/lib/audit';
-import { tickCriterionForOffer } from '@/lib/offers/criteria';
+// K-AFFPROFILE-MODEL M2 (2026-09-13 · Master 2 · D434/D438):
+// Criteria helper deleted (src/lib/offers/criteria.ts removed with the drop
+// migration). The 'criteria' field is no longer accepted here.
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -18,16 +20,15 @@ export const dynamic = 'force-dynamic';
 //   { apply: [{ field: 'trafficMonthly', value: 620000 }, ...] }
 // Field allowed: writable=true trong suggestEnrichment. Field ngoài whitelist ⇒ bỏ qua.
 
-// K7b V3 (2026-08-17 · D52): 'criteria' là field ĐẶC BIỆT — không update cột offer, mà
-// tick vào bảng nối AffiliateOfferCriterion qua helper tickCriterionForOffer.
-// 5 field còn lại là cột trực tiếp (khuôn N1a).
+// K-AFFPROFILE-MODEL M2 (2026-09-13 · Master 2 · D434/D438):
+// AffiliateOfferCriterion table dropped in this kỳ · 'criteria' removed from
+// ALLOWED_FIELDS. 5 direct-column fields remain (khuôn N1a).
 const ALLOWED_FIELDS = new Set([
   'trafficMonthly',
   'affiliateNetwork',
   'commissionPct',
   'payoutTerms',
   'minPay',
-  'criteria', // K7b V3 — bảng nối (KHÔNG phải cột offer)
 ]);
 
 type ApplyItem = { field: string; value: unknown };
@@ -63,7 +64,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       commissionPct: true,
       payoutTerms: true,
       minPay: true,
-      nicheMajor: true, // K7b V3: cần biết nhánh để tick CRITERIA đúng cha
     },
   });
   if (!existing) {
@@ -88,16 +88,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       skipped.push({ field: item.field, reason: 'null-suggested' });
       continue;
     }
-    // K7b V3 · 'criteria' — bảng nối, xử lý ngoài `data` (không phải update cột).
-    if (item.field === 'criteria') {
-      const result = await tickCriterionForOffer(offerId, existing.nicheMajor, String(item.value));
-      if (result.ok) {
-        applied.push(`criteria:${item.value}`);
-      } else {
-        skipped.push({ field: item.field, reason: result.skippedReason });
-      }
-      continue;
-    }
     // 🟥 MANUAL-WINS: chỉ ghi khi cột đang NULL.
     // K7b (2026-08-17): sau khi bỏ tc2Trend, 5 field cột đều nullable — kiểm `== null`
     // là đủ, không cần treat `false` như empty.
@@ -120,7 +110,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   try {
-    // K7b V3: chỉ update cột khi có ít nhất 1 field cột (không phải chỉ tick criteria).
     if (Object.keys(data).length > 0) {
       await prisma.affiliateOffer.update({
         where: { id: offerId },

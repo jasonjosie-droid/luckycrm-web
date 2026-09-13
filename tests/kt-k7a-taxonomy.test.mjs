@@ -55,8 +55,15 @@ const MIG_PATHS = [
 const insertRe = /\(\s*NULL\s*,\s*'([A-Z_]+)'\s*,\s*'((?:[^']|'')*)'\s*,\s*(NULL|'((?:[^']|'')*)')\s*,/g;
 const seeded = []; // { kind, value, parentValue }
 const MIG = MIG_PATHS.map((p) => readFileSync(resolve(CWD, p), 'utf8')).join('\n');
+// K-AFFPROFILE-MODEL M2 · 2026-09-13 · D434 Q-AOD-12 a-FULL:
+// Historical migration files still contain INSERT rows for CRITERIA + PPC_STATUS
+// (the kinds Jason phán a-FULL to drop). The M2 drop migration DELETEs those
+// rows at deploy time — skip them during static parse so PARENT_KIND lookups
+// (b) don't flag them as orphans post-drop.
+const D434_RETIRED_KINDS = new Set(['CRITERIA', 'PPC_STATUS']);
 for (const m of MIG.matchAll(insertRe)) {
   const kind = m[1];
+  if (D434_RETIRED_KINDS.has(kind)) continue;
   const value = m[2].replace(/''/g, "'");
   const parentValue = m[3] === 'NULL' ? null : m[4].replace(/''/g, "'");
   seeded.push({ kind, value, parentValue });
@@ -64,6 +71,11 @@ for (const m of MIG.matchAll(insertRe)) {
 
 // ── (a) Số dòng seed theo (kind, parentValue) khớp xlsx đã đo ───────────────
 // Bảng chuẩn đọc từ xlsx CK Team NEWEST 1508.xlsx lúc cook (V1 · V2):
+// K-AFFPROFILE-MODEL M2 · 2026-09-13 · D434 Q-AOD-12 a-FULL · Jason phán 13/09:
+// CRITERIA + PPC_STATUS taxonomy kinds DROPPED entirely (rows deleted via drop
+// migration 20260913155518_k_affprofile_model_2_drop_legacy · rows in old
+// K7a-v2/K7b migrations left in file — historical record — but do not survive
+// M2 deploy). The EXPECTED map only lists kinds that survive M2.
 const EXPECTED = /** @type {const} */ ({
   'STAGE:':            7,
   'NICHE_MAJOR:':      3,
@@ -72,11 +84,7 @@ const EXPECTED = /** @type {const} */ ({
   'NICHE_MINOR:Tài Chính': 8,
   'COMMISSION_TYPE:':  7,
   'PAY_TERM:':         8,
-  'PPC_STATUS:':       5,
   'NETWORK:':          16,
-  'CRITERIA:Vật Lý':   4,
-  'CRITERIA:Số':       5,
-  'CRITERIA:Tài Chính': 3,
   'WALLET_TYPE:':      11,
   'TOPUP_KIND:':       2,
   'FUND_STATUS:':      2,
@@ -96,7 +104,7 @@ for (const [k, want] of Object.entries(EXPECTED)) {
     badLog(`(a) count ${k} = ${got}, kỳ vọng ${want} (đo từ xlsx CK Team NEWEST 1508.xlsx)`);
   }
 }
-if (fail === 0) okLog(`(a) 18 bộ (kind, parentValue) khớp xlsx+D108b (tổng ${seeded.length} dòng seed, gộp K7a-v2+K7b)`);
+if (fail === 0) okLog(`(a) ${Object.keys(EXPECTED).length} bộ (kind, parentValue) khớp xlsx+D108b (post-D434 · CRITERIA+PPC_STATUS retired)`);
 
 // ── (b) 0 mồ côi: mọi parentValue trỏ tới value tồn tại trong kind cha ─────
 const valuesByKind = {};
@@ -228,26 +236,27 @@ for (const key of ['label:', 'scope:', 'minRole:']) {
 if (!/scopeLabel\(/.test(catalogClient)) badLog(`(e) CatalogClient.tsx phải render scopeLabel(...) — nhãn phạm vi bắt buộc (D102)`);
 if (!/Phạm vi:/.test(catalogClient)) badLog(`(e) CatalogClient.tsx phải hiển thị label "Phạm vi:" trên mỗi tab`);
 
-// e4) SINGLE_LEVEL_KINDS phải có ĐÚNG 11 mục (K7b V5 · D108b — thêm 2 tier).
-//     Đột biến CHỨNG MINH VẪN ĐỎ: xoá 1 kind khỏi SINGLE_LEVEL_KINDS ⇒ length=10 ⇒ (e4) ĐỎ.
-if (SINGLE_LEVEL_KINDS.length !== 11) {
-  badLog(`(e4) SINGLE_LEVEL_KINDS phải có ĐÚNG 11 mục, đọc từ database-items.mjs thấy ${SINGLE_LEVEL_KINDS.length}`);
+// e4) SINGLE_LEVEL_KINDS phải có ĐÚNG 10 mục (post-D434: PPC_STATUS retired · was 11).
+//     Đột biến CHỨNG MINH VẪN ĐỎ: xoá 1 kind khỏi SINGLE_LEVEL_KINDS ⇒ length=9 ⇒ (e4) ĐỎ.
+if (SINGLE_LEVEL_KINDS.length !== 10) {
+  badLog(`(e4) SINGLE_LEVEL_KINDS phải có ĐÚNG 10 mục (post-D434), đọc từ database-items.mjs thấy ${SINGLE_LEVEL_KINDS.length}`);
 } else {
-  okLog(`(e4) SINGLE_LEVEL_KINDS = 11 mục (9 kind K7a-v2 + 2 tier K7b/D108b)`);
+  okLog(`(e4) SINGLE_LEVEL_KINDS = 10 mục (post-D434 · PPC_STATUS retired · K7a-v2 8 + K7b/D108b 2 tier)`);
 }
 
 // e5) 🟥 ASSERTION THẬT trên buildDatabaseItems HÀNG THẬT (F3):
-//     buildDatabaseItems(<nhánh từ migration>).length === 11 + 1 + 2 × n.
-//     K7b V5 (D108b): công thức đổi 9 → 11 vì thêm TRAFFIC_TIER + MIN_PAY_TIER.
-//     Đột biến F6.1 (`for (const b of [])`) ⇒ items thiếu 2n dòng ⇒ ĐỎ.
+//     buildDatabaseItems(<nhánh từ migration>).length === 10 + 1 + 1 × n.
+//     Post-D434 formula: 10 SINGLE (PPC_STATUS dropped) + 1 ACCOUNT_TYPE + 1×n
+//     per branch (CRITERIA dropped · only NICHE_MINOR remains as BRANCHED_KIND).
+//     Đột biến F6.1 (`for (const b of [])`) ⇒ items thiếu n dòng ⇒ ĐỎ.
 const nicheMajors = seeded.filter((r) => r.kind === 'NICHE_MAJOR').map((r) => r.value);
 {
   const items = buildDatabaseItems(nicheMajors);
-  const expected = 11 + 1 + 2 * nicheMajors.length;
+  const expected = 10 + 1 + 1 * nicheMajors.length;
   if (items.length !== expected) {
-    badLog(`(e5) buildDatabaseItems(${nicheMajors.length} nhánh).length = ${items.length}, kỳ vọng 11+1+2×${nicheMajors.length} = ${expected}`);
+    badLog(`(e5) buildDatabaseItems(${nicheMajors.length} nhánh).length = ${items.length}, kỳ vọng 10+1+1×${nicheMajors.length} = ${expected}`);
   } else {
-    okLog(`(e5) buildDatabaseItems(${nicheMajors.length} nhánh) = ${items.length} mục (công thức 11+1+2×n · không neo hằng)`);
+    okLog(`(e5) buildDatabaseItems(${nicheMajors.length} nhánh) = ${items.length} mục (công thức 10+1+1×n · D434 CRITERIA+PPC_STATUS retired)`);
   }
   // ÂM: id phải duy nhất
   const ids = items.map((it) => it.id);
@@ -255,10 +264,12 @@ const nicheMajors = seeded.filter((r) => r.kind === 'NICHE_MAJOR').map((r) => r.
     badLog(`(e5) id trùng lặp trong buildDatabaseItems: [${ids.filter((v, i, a) => a.indexOf(v) !== i).join(', ')}]`);
   }
   // ÂM: mọi mục nhánh mang đúng parentValue
+  // Post-D434: only NICHE_MINOR remains as BRANCHED_KIND (CRITERIA dropped) so
+  // branched count is 1×n, not 2×n.
   const branchedItems = items.filter((it) => it.parentValue != null);
-  const wantBranchedCount = 2 * nicheMajors.length;
+  const wantBranchedCount = 1 * nicheMajors.length;
   if (branchedItems.length !== wantBranchedCount) {
-    badLog(`(e5) mục nhánh (parentValue != null) = ${branchedItems.length}, kỳ vọng 2×${nicheMajors.length} = ${wantBranchedCount}`);
+    badLog(`(e5) mục nhánh (parentValue != null) = ${branchedItems.length}, kỳ vọng 1×${nicheMajors.length} = ${wantBranchedCount} (post-D434)`);
   }
   for (const it of branchedItems) {
     if (!nicheMajors.includes(it.parentValue)) {
@@ -277,14 +288,15 @@ if (/for\s*\(\s*const\s+\w+\s+of\s+SINGLE_LEVEL_KINDS/.test(dbItems)) {
   badLog(`(e5) database-items.ts (adapter) không được có logic build — sổ + buildDatabaseItems nằm ở .mjs`);
 }
 
-// e6) 18 + 6 = 24 cột sheet (F4 · K7b V5 · D108b): LOADED dẫn từ EXPECTED (đã khoá ở a)
-//     trừ EXPENSE_CATEGORY (không từ sheet), cộng ACCOUNT_TYPE = 18. TRAFFIC_TIER/MIN_PAY_TIER
-//     KHÔNG loại — chúng NẠP cột Traffic(F)/MinPay(I) dưới dạng thang (D108b). SKIPPED giảm
-//     từ 8 → 6 (còn: Email·Password·KYC·WalletAddr·LoạiTiền·TeamXài).
-//     Chuỗi khoá: migration → (a) → EXPECTED → e6.
-//     Đột biến CHỨNG MINH VẪN ĐỎ: đổi SKIPPED_COLUMNS về 8 ⇒ 18+8=26 ≠ 24 ⇒ (e6) ĐỎ.
+// e6) 14 + 10 = 24 cột sheet (post-D434 Q-AOD-12 a-FULL):
+//     LOADED dẫn từ EXPECTED (đã khoá ở a) trừ EXPENSE_CATEGORY (không từ sheet)
+//     + ACCOUNT_TYPE = 14. SKIPPED giảm bao trọn 4 cột retired (PPC_STATUS +
+//     3 CRITERIA nhánh × Vật Lý/Số/Tài Chính) — Sheet còn giữ nguyên 24 cột
+//     header (D131: header unchanged trong M2 · sheet cột retired ghi BLANK).
+//     6 SKIPPED cũ (Email·Password·KYC·WalletAddr·LoạiTiền·TeamXài) + 4 D434
+//     retired = 10 SKIPPED. Chuỗi khoá: migration → (a) → EXPECTED → e6.
 const SHEET_COLUMNS = 24;
-const SKIPPED_COLUMNS = 6;
+const SKIPPED_COLUMNS = 10;
 const expectedKeysFromSheet = Object.keys(EXPECTED).filter((k) => !k.startsWith('EXPENSE_CATEGORY'));
 const LOADED_FROM_SHEET_PLUS_ACCOUNT_TYPE = expectedKeysFromSheet.length + 1; // +ACCOUNT_TYPE (K3a)
 if (LOADED_FROM_SHEET_PLUS_ACCOUNT_TYPE + SKIPPED_COLUMNS !== SHEET_COLUMNS) {
@@ -455,17 +467,17 @@ if (brokenI === 0) okLog(`(i) 0 file src/ chứa ≥2 giá trị NICHE_MAJOR (nh
 // ── TEST HÀNH VI trên catalog-rules.mjs thật (luật 8d) ──────────────────────
 console.log('\n▶ K7a-v2 · V9 · test hành vi (≥7 ca trên catalog-rules.mjs thật)');
 
-// H1: parentKindOf hoạt động
-if (parentKindOf('NICHE_MINOR') === 'NICHE_MAJOR' && parentKindOf('CRITERIA') === 'NICHE_MAJOR' && parentKindOf('STAGE') === null) {
-  okLog('H1: parentKindOf trả đúng cho NICHE_MINOR/CRITERIA/STAGE');
+// H1: parentKindOf hoạt động (post-D434 · CRITERIA retired · parentKindOf('CRITERIA')=null)
+if (parentKindOf('NICHE_MINOR') === 'NICHE_MAJOR' && parentKindOf('CRITERIA') == null && parentKindOf('STAGE') === null) {
+  okLog('H1: parentKindOf trả đúng cho NICHE_MINOR/STAGE · CRITERIA retired (D434)');
 } else {
   badLog('H1: parentKindOf sai');
 }
 
-// H2: childKindsOf('NICHE_MAJOR') = [NICHE_MINOR, CRITERIA]
+// H2: childKindsOf('NICHE_MAJOR') = [NICHE_MINOR] (post-D434 · CRITERIA dropped)
 const children = childKindsOf('NICHE_MAJOR').sort();
-if (children.length === 2 && children[0] === 'CRITERIA' && children[1] === 'NICHE_MINOR') {
-  okLog('H2: childKindsOf(NICHE_MAJOR) = [CRITERIA, NICHE_MINOR]');
+if (children.length === 1 && children[0] === 'NICHE_MINOR') {
+  okLog('H2: childKindsOf(NICHE_MAJOR) = [NICHE_MINOR] (CRITERIA retired D434)');
 } else {
   badLog(`H2: childKindsOf sai — got ${JSON.stringify(children)}`);
 }
@@ -486,10 +498,10 @@ if (!d4.ok && /not found/.test(d4.reason)) {
   badLog(`H4: sai — got ${JSON.stringify(d4)}`);
 }
 
-// H5: Tạo với cha active=false ⇒ từ chối
-const d5 = decideCreate({ kind: 'CRITERIA', parentValue: 'X', parentExists: true, parentActive: false });
+// H5: Tạo với cha active=false ⇒ từ chối (post-D434 · uses NICHE_MINOR · CRITERIA retired)
+const d5 = decideCreate({ kind: 'NICHE_MINOR', parentValue: 'X', parentExists: true, parentActive: false });
 if (!d5.ok && /inactive/.test(d5.reason)) {
-  okLog('H5: cha inactive ⇒ từ chối');
+  okLog('H5: cha inactive ⇒ từ chối (D434 · CRITERIA→NICHE_MINOR)');
 } else {
   badLog(`H5: sai — got ${JSON.stringify(d5)}`);
 }
@@ -537,25 +549,29 @@ if (d10.ok && d10.softDelete === false) {
 // ── F2 · TEST HÀNH VI trên database-items.mjs thật (luật 8d) ────────────────
 console.log('\n▶ K7a-v2 · FIX-1 · F2 · test hành vi buildDatabaseItems (≥4 ca)');
 
-// D1: 3 nhánh ⇒ 18 mục (K7b V5: 11+1+2×3)
+// K-AFFPROFILE-MODEL M2 · 2026-09-13 · D434 Q-AOD-12 a-FULL:
+// SINGLE_LEVEL_KINDS 11→10 (PPC_STATUS dropped) · BRANCHED_KINDS 2→1 (CRITERIA
+// dropped) · buildDatabaseItems formula: 10 SINGLE + 1 ACCOUNT_TYPE + 1×n
+// per NICHE_MAJOR branch (NICHE_MINOR only). D1 3 branches ⇒ 10+1+3 = 14.
+// D1: 3 nhánh ⇒ 14 mục (D434: 10+1+1×3)
 {
   const items = buildDatabaseItems(['B1', 'B2', 'B3']);
-  if (items.length === 18) okLog('D1: buildDatabaseItems(3 nhánh) = 18 mục (11+1+2×3)');
-  else badLog(`D1: 3 nhánh phải cho 18 mục, got ${items.length}`);
+  if (items.length === 14) okLog('D1: buildDatabaseItems(3 nhánh) = 14 mục (D434 · 10+1+1×3)');
+  else badLog(`D1: 3 nhánh phải cho 14 mục, got ${items.length}`);
 }
 
-// D2: 4 nhánh ⇒ 20 mục (chứng minh guard biết đo, không neo hằng)
+// D2: 4 nhánh ⇒ 15 mục (D434: 10+1+1×4)
 {
   const items = buildDatabaseItems(['B1', 'B2', 'B3', 'B4']);
-  if (items.length === 20) okLog('D2: buildDatabaseItems(4 nhánh) = 20 mục — thêm nhánh không sửa code (11+1+2×4)');
-  else badLog(`D2: 4 nhánh phải cho 20 mục, got ${items.length}`);
+  if (items.length === 15) okLog('D2: buildDatabaseItems(4 nhánh) = 15 mục (D434 · 10+1+1×4)');
+  else badLog(`D2: 4 nhánh phải cho 15 mục, got ${items.length}`);
 }
 
-// D3: 0 nhánh ⇒ 12 mục (11 single + ACCOUNT_TYPE)
+// D3: 0 nhánh ⇒ 11 mục (D434: 10 single + ACCOUNT_TYPE)
 {
   const items = buildDatabaseItems([]);
-  if (items.length === 12) okLog('D3: buildDatabaseItems(0 nhánh) = 12 mục (11 single + ACCOUNT_TYPE)');
-  else badLog(`D3: 0 nhánh phải cho 12 mục, got ${items.length}`);
+  if (items.length === 11) okLog('D3: buildDatabaseItems(0 nhánh) = 11 mục (D434 · 10 single + ACCOUNT_TYPE)');
+  else badLog(`D3: 0 nhánh phải cho 11 mục, got ${items.length}`);
 }
 
 // D4: id duy nhất + mọi mục nhánh mang parentValue khớp input

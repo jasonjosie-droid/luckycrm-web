@@ -112,19 +112,11 @@ export async function suggestEnrichment(offerId: number): Promise<{
     }
   }
 
-  // K7b V3 (2026-08-17 · D52): TrafficSnapshot.trend='Uptrend' ⇒ suggest tick
-  // CRITERIA/Trend theo nhánh offer. Field='criteria' (không phải cột schema —
-  // enrich-apply xử lý riêng, gọi helper tickCriterionForOffer).
-  // Offer chưa có nicheMajor ⇒ vẫn suggest, enrich-apply skip với reason 'no-niche-major'.
-  if (traffic?.trend === 'Uptrend') {
-    suggestions.push({
-      field: 'criteria',
-      current: null,
-      suggested: 'Trend',
-      source: 'TrafficSnapshot',
-      writable: true,
-    });
-  }
+  // K-AFFPROFILE-MODEL M2 (2026-09-13 · Master 2 · D434/D438):
+  // Criteria suggestion RETIRED. AffiliateOfferCriterion table + Taxonomy
+  // CRITERIA rows dropped in this kỳ. TrafficSnapshot.trend='Uptrend' no
+  // longer produces a suggestion here. K-TRAFFIC-V2 TC1-TC4 helpers
+  // (GLOSSARY §16 · D390/D391) are a separate concept and remain.
 
   // affiliateNetwork ← AffiliateProgram.network (fallback: platform)
   if (program) {

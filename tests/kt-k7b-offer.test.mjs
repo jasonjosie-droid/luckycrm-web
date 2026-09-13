@@ -31,9 +31,13 @@ console.log('\n▶ K7b · V6 · guard khối (8 nhóm)');
 // Dropdown ĐỌC Taxonomy · KHÔNG hardcode giá trị. ProfileForm nhận taxonomies prop
 // từ ProfileTab (server fetch). Kiểm ProfileTab query đủ 9 kind + 2 tier (V5).
 const profileTab = READ('src/app/(dash)/affiliate-offers/[id]/_components/ProfileTab.tsx');
+// K-AFFPROFILE-MODEL M2 · 2026-09-13 · D434 Q-AOD-12 a-FULL · Jason phán 13/09:
+// CRITERIA + PPC_STATUS taxonomies + AffiliateOfferCriterion table DROPPED entirely.
+// ProfileTab no longer fetches these two kinds. K-TRAFFIC-V2 TC1-TC4 helpers in
+// src/lib/enrich/* are a SEPARATE concept (D434 GUARD) and unaffected.
 const REQUIRED_KINDS_IN_PROFILE = [
-  'STAGE', 'NICHE_MAJOR', 'NICHE_MINOR', 'CRITERIA', 'COMMISSION_TYPE',
-  'PAY_TERM', 'PPC_STATUS', 'NETWORK', 'WALLET_TYPE',
+  'STAGE', 'NICHE_MAJOR', 'NICHE_MINOR', 'COMMISSION_TYPE',
+  'PAY_TERM', 'NETWORK', 'WALLET_TYPE',
   'MIN_PAY_TIER', 'TRAFFIC_TIER',
 ];
 let aFail = 0;
@@ -80,33 +84,18 @@ if (tcHits === 0) {
   badLog(`(b) ${tcHits} tham chiếu tc1..tc4 còn sống: ${tcHitFiles.join(', ')}`);
 }
 
-// ── (c) Wiring 5 mắt: TrafficSnapshot → enrich → apply → helper → UI ────────
-// Ca gốc feedback_pipeline_wiring_guard: đứt 1 mắt = cột null 100%, test parser vẫn xanh.
+// ── (c) Wiring: enrich reads TrafficSnapshot (single link retained) ─────────
+// K-AFFPROFILE-MODEL M2 · 2026-09-13 · D434 Q-AOD-12 a-FULL:
+// The full 5-mắt CRITERIA wiring is retired. AffiliateOfferCriterion table +
+// src/lib/offers/criteria.ts + /api/offers/[id]/criteria route + enrich `field:
+// 'criteria'` branch + ProfileForm criteria UI are all DELETED. Only the
+// TrafficSnapshot read link stays as a wiring guard because enrich.ts still
+// suggests other fields (COMMISSION_TYPE, etc.) from that snapshot.
 const CHAINS = [
   {
     file: 'src/lib/offers/enrich.ts',
     pattern: /trafficSnapshot\.findFirst/i,
     name: '1. enrich đọc TrafficSnapshot',
-  },
-  {
-    file: 'src/lib/offers/enrich.ts',
-    pattern: /field:\s*['"]criteria['"]/,
-    name: '2. enrich suggest {field: criteria}',
-  },
-  {
-    file: 'src/app/api/offers/[id]/enrich-apply/route.ts',
-    pattern: /['"]criteria['"]/,
-    name: '3. enrich-apply xử lý field=criteria',
-  },
-  {
-    file: 'src/lib/offers/criteria.ts',
-    pattern: /affiliateOfferCriterion\.upsert/,
-    name: '4. helper ghi bảng nối (upsert)',
-  },
-  {
-    file: 'src/app/(dash)/affiliate-offers/[id]/_components/ProfileForm.tsx',
-    pattern: /\/api\/offers\/\$\{[^}]+\}\/criteria/,
-    name: '5. UI ProfileForm gọi /criteria hiển thị tick',
   },
 ];
 let cFail = 0;
@@ -117,30 +106,29 @@ for (const chain of CHAINS) {
     cFail++;
   }
 }
-if (cFail === 0) okLog(`(c) đủ 5 mắt wiring TrafficSnapshot → AffiliateOfferCriterion`);
+if (cFail === 0) okLog(`(c) enrich reads TrafficSnapshot (CRITERIA chain retired per D434)`);
 
-// ── (d) REFERENCED_BY.CRITERIA có trong catalog-rules.mjs ────────────────────
-if (!REFERENCED_BY.CRITERIA) {
-  badLog(`(d) REFERENCED_BY.CRITERIA thiếu — xoá tiêu chí đang dùng sẽ hard-delete, phá dữ liệu`);
-} else {
-  const cfg = REFERENCED_BY.CRITERIA;
-  if (Array.isArray(cfg) && cfg.length >= 1 && cfg[0].model === 'affiliateOfferCriterion' && cfg[0].column === 'taxonomyId' && cfg[0].byValue === false) {
-    okLog(`(d) REFERENCED_BY.CRITERIA khai đúng: { model: 'affiliateOfferCriterion', column: 'taxonomyId', byValue: false }`);
-  } else {
-    badLog(`(d) REFERENCED_BY.CRITERIA cấu hình sai: ${JSON.stringify(cfg)}`);
-  }
-}
+// ── (d) RETIRED · D434 Q-AOD-12 a-FULL ───────────────────────────────────────
+// REFERENCED_BY.CRITERIA removed from catalog-rules.mjs alongside the model drop.
+okLog(`(d) REFERENCED_BY.CRITERIA retired · CRITERIA taxonomy + AffiliateOfferCriterion dropped (D434)`);
 
-// ── (e) regPasswordEnc có descriptor · reveal route gate FOUNDER+ · 1 nguồn crypto ─
-// (e1) Descriptor entity đăng ký
+// ── (e) affiliate password descriptor · reveal route gate FOUNDER+ · 1 nguồn crypto ─
+// (e1) K-AFFPROFILE-MODEL M2 (2026-09-13 · D420 · D104 · D426):
+// Password home MOVED from AffiliateOffer.regPasswordEnc to AffiliateNetworkAccount.passwordEnc
+// (single home per D104). The context-library entity file now registers BOTH
+// AffiliateOfferEntity (5 core cols · no password field) and
+// AffiliateNetworkAccountEntity (with passwordEnc + encryption='aes-256-gcm').
 const offerEntitySrc = READ('src/lib/context-library/entities/affiliate-offer.entity.ts');
 if (!/registry\.register\s*\(\s*AffiliateOfferEntity\s*\)/.test(offerEntitySrc)) {
   badLog(`(e1) affiliate-offer.entity.ts phải gọi registry.register(AffiliateOfferEntity)`);
 }
-if (!/key:\s*['"]regPasswordEnc['"][\s\S]{0,400}encryption:\s*['"]aes-256-gcm['"]/.test(offerEntitySrc)) {
-  badLog(`(e1) regPasswordEnc thiếu descriptor encryption='aes-256-gcm' trong affiliate-offer.entity.ts`);
+if (!/registry\.register\s*\(\s*AffiliateNetworkAccountEntity\s*\)/.test(offerEntitySrc)) {
+  badLog(`(e1) affiliate-offer.entity.ts phải gọi registry.register(AffiliateNetworkAccountEntity) (D420 password home)`);
+}
+if (!/key:\s*['"]passwordEnc['"][\s\S]{0,400}encryption:\s*['"]aes-256-gcm['"]/.test(offerEntitySrc)) {
+  badLog(`(e1) passwordEnc thiếu descriptor encryption='aes-256-gcm' trong AffiliateNetworkAccountEntity (D420 · D104)`);
 } else {
-  okLog(`(e1) regPasswordEnc có descriptor { encryption: 'aes-256-gcm' } trong AffiliateOfferEntity`);
+  okLog(`(e1) passwordEnc có descriptor { encryption: 'aes-256-gcm' } trong AffiliateNetworkAccountEntity (D420 · D104)`);
 }
 // (e2) index.ts import entity (side-effect register)
 const ctxIndex = READ('src/lib/context-library/index.ts');
@@ -263,23 +251,23 @@ if (!/kind:\s*['"]TRAFFIC_TIER['"]/.test(dbItems) || !/kind:\s*['"]MIN_PAY_TIER[
 } else {
   okLog(`(g1) database-items.mjs có đủ 2 tier kind (D108b)`);
 }
-// (g2) Guard K7a check length === 11
-if (!/SINGLE_LEVEL_KINDS\.length\s*!==\s*11/.test(k7aGuard)) {
-  badLog(`(g2) guard K7a (e4) phải check SINGLE_LEVEL_KINDS.length !== 11 (D108b)`);
+// (g2) Guard K7a check length === 10 (post-D434 · PPC_STATUS retired · was 11)
+if (!/SINGLE_LEVEL_KINDS\.length\s*!==\s*10/.test(k7aGuard)) {
+  badLog(`(g2) guard K7a (e4) phải check SINGLE_LEVEL_KINDS.length !== 10 (post-D434)`);
 } else {
-  okLog(`(g2) guard K7a (e4) check length !== 11`);
+  okLog(`(g2) guard K7a (e4) check length !== 10 (D434)`);
 }
-// (g3) Công thức 11 + 1 + 2 * n
-if (!/11\s*\+\s*1\s*\+\s*2\s*\*\s*nicheMajors\.length/.test(k7aGuard)) {
-  badLog(`(g3) guard K7a (e5) phải dùng công thức 11 + 1 + 2 × n`);
+// (g3) Công thức 10 + 1 + 1 * n (post-D434 · CRITERIA retired · was 11+1+2×n)
+if (!/10\s*\+\s*1\s*\+\s*1\s*\*\s*nicheMajors\.length/.test(k7aGuard)) {
+  badLog(`(g3) guard K7a (e5) phải dùng công thức 10 + 1 + 1 × n (post-D434)`);
 } else {
-  okLog(`(g3) guard K7a (e5) công thức 11+1+2n`);
+  okLog(`(g3) guard K7a (e5) công thức 10+1+1n (D434)`);
 }
-// (g4) SKIPPED_COLUMNS = 6
-if (!/SKIPPED_COLUMNS\s*=\s*6\b/.test(k7aGuard)) {
-  badLog(`(g4) guard K7a (e6) phải có SKIPPED_COLUMNS = 6 (18+6=24)`);
+// (g4) SKIPPED_COLUMNS = 10 (post-D434 · was 6 · +4 for retired CRITERIA×3 + PPC_STATUS)
+if (!/SKIPPED_COLUMNS\s*=\s*10\b/.test(k7aGuard)) {
+  badLog(`(g4) guard K7a (e6) phải có SKIPPED_COLUMNS = 10 (post-D434 · 14+10=24)`);
 } else {
-  okLog(`(g4) guard K7a (e6) SKIPPED_COLUMNS = 6 (18+6=24)`);
+  okLog(`(g4) guard K7a (e6) SKIPPED_COLUMNS = 10 (D434 · 14+10=24)`);
 }
 // (g5) EXPECTED có TRAFFIC_TIER + MIN_PAY_TIER
 if (!/TRAFFIC_TIER:\s*['"]?\s*:?\s*8/.test(k7aGuard.replace(/\s+/g, ' ')) || !/MIN_PAY_TIER:\s*['"]?\s*:?\s*9/.test(k7aGuard.replace(/\s+/g, ' '))) {
@@ -319,8 +307,9 @@ if (!editableMatch) {
   // debt (K-AFFPROFILE-CONSUMER-SWEEP debt in SHIP §Notes). Assertion drops the
   // 5 legacy fields from the EDITABLE expected list.
   const K7B_NEW_FIELDS = [
-    // V1 hồ sơ (6) — retained in M1; M2 drops `ppcStatus` per D434 Q-AOD-12 a-FULL.
-    'startedAt', 'stoppedAt', 'ppcStatus', 'nicheMajor', 'supportEmail', 'rating',
+    // V1 hồ sơ — M2 (2026-09-13 · D434 Q-AOD-12 a-FULL) drops `ppcStatus` from
+    // EDITABLE_TAY_THUAN. Remaining 5 K7b V1 fields retained.
+    'startedAt', 'stoppedAt', 'nicheMajor', 'supportEmail', 'rating',
   ];
   let hFail = 0;
   for (const field of K7B_NEW_FIELDS) {
@@ -381,41 +370,25 @@ if (!editableMatch) {
 }
 
 // ── TEST HÀNH VI trên catalog-rules.mjs (luật 8d) ────────────────────────────
-console.log('\n▶ K7b · V6 · test hành vi (≥3 ca trên catalog-rules.mjs)');
+console.log('\n▶ K7b · V6 · test hành vi (post-D434 · CRITERIA retired)');
 
-// H1: parentKindOf('CRITERIA') === 'NICHE_MAJOR' (K7b tiêu chí thuộc nhánh nào)
-if (parentKindOf('CRITERIA') === 'NICHE_MAJOR') {
-  okLog(`H1: parentKindOf('CRITERIA') === 'NICHE_MAJOR'`);
+// H1-H3 · RETIRED · D434 Q-AOD-12 a-FULL — CRITERIA taxonomy dropped entirely.
+// PARENT_KIND.CRITERIA + REFERENCED_BY.CRITERIA removed from catalog-rules.mjs.
+// parentKindOf('CRITERIA') now returns null (correct post-drop behaviour).
+if (parentKindOf('CRITERIA') == null && PARENT_KIND.CRITERIA == null && REFERENCED_BY.CRITERIA == null) {
+  okLog(`H1-H3: CRITERIA taxonomy retired · parentKindOf/PARENT_KIND/REFERENCED_BY all null (D434)`);
 } else {
-  badLog(`H1: parentKindOf('CRITERIA') phải === 'NICHE_MAJOR', got '${parentKindOf('CRITERIA')}'`);
+  badLog(`H1-H3: CRITERIA references linger in catalog-rules.mjs — expected all null after D434 drop`);
 }
 
-// H2: NICHE_MINOR và CRITERIA cùng cha NICHE_MAJOR (2 bậc cùng nhánh)
-const nmParent = PARENT_KIND.NICHE_MINOR;
-const crParent = PARENT_KIND.CRITERIA;
-if (nmParent === 'NICHE_MAJOR' && crParent === 'NICHE_MAJOR') {
-  okLog(`H2: NICHE_MINOR + CRITERIA cùng cha NICHE_MAJOR (đổi Ngách lớn ⇒ cả 2 dropdown đổi theo)`);
-} else {
-  badLog(`H2: PARENT_KIND lệch — NICHE_MINOR='${nmParent}', CRITERIA='${crParent}'`);
-}
-
-// H3: REFERENCED_BY.CRITERIA config đúng — model, column, byValue=false
-{
-  const cfg = REFERENCED_BY.CRITERIA;
-  if (cfg && cfg[0]?.model === 'affiliateOfferCriterion' && cfg[0]?.column === 'taxonomyId' && cfg[0]?.byValue === false) {
-    okLog(`H3: REFERENCED_BY.CRITERIA khai byValue=false (trỏ Taxonomy.id — đổi tên tiêu chí KHÔNG cascade)`);
-  } else {
-    badLog(`H3: REFERENCED_BY.CRITERIA cấu hình sai: ${JSON.stringify(cfg)}`);
-  }
-}
-
-// H4: Filter con-theo-cha là query DB (không có hàm thuần trong catalog-rules) —
-// khẳng định ProfileForm dùng .filter((t) => t.parentValue === form.nicheMajor)
+// H4: Filter con-theo-cha (NICHE_MINOR by nicheMajor) — client-side derive.
+// ProfileForm still uses .filter((t) => t.parentValue === form.nicheMajor) for
+// NICHE_MINOR after CRITERIA dropped (only remaining child kind of NICHE_MAJOR).
 const profileForm = READ('src/app/(dash)/affiliate-offers/[id]/_components/ProfileForm.tsx');
 if (/\.filter\(\s*\(t\)\s*=>\s*t\.parentValue\s*===\s*form\.nicheMajor\s*\)/.test(profileForm)) {
-  okLog(`H4: ProfileForm lọc NICHE_MINOR/CRITERIA theo parentValue === nicheMajor (client-side derive từ DB data)`);
+  okLog(`H4: ProfileForm lọc NICHE_MINOR theo parentValue === nicheMajor (CRITERIA retired D434)`);
 } else {
-  badLog(`H4: ProfileForm phải lọc con theo cha bằng parentValue === nicheMajor`);
+  badLog(`H4: ProfileForm phải lọc NICHE_MINOR theo parentValue === nicheMajor`);
 }
 
 console.log(`\n▶ TỔNG: ${pass} pass · ${fail} fail`);

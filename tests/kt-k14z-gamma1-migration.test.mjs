@@ -44,7 +44,10 @@ const MIGRATED = [
   { file: 'src/app/api/admin/taxonomy/route.ts',                     roles: ['STAFF', 'FOUNDER'] },
   { file: 'src/app/api/offers/route.ts',                             roles: ['LEADER'] },
   { file: 'src/app/api/offers/[id]/route.ts',                        roles: ['LEADER'] },
-  { file: 'src/app/api/offers/[id]/criteria/route.ts',               roles: ['LEADER'] },
+  // K-AFFPROFILE-MODEL M2 · 2026-09-13 · D434 Q-AOD-12 a-FULL: /api/offers/[id]/criteria
+  //   route DELETED (AffiliateOfferCriterion table + CRITERIA taxonomy retired
+  //   entirely). No migration audit needed post-drop.
+  // { file: 'src/app/api/offers/[id]/criteria/route.ts',               roles: ['LEADER'] },  // deleted D434
   { file: 'src/app/api/offers/[id]/enrich/route.ts',                 roles: ['LEADER'] },
   { file: 'src/app/api/offers/[id]/enrich-apply/route.ts',           roles: ['LEADER'] },
   // K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D420/D426 · R-M4):

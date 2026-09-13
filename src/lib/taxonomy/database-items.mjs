@@ -4,20 +4,23 @@
 // Chuyển từ .ts sang .mjs + .d.mts (khuôn `role-rank.mjs`/`formulas.mjs`):
 // tests ESM import HÀNG THẬT, không mirror inline (luật 8d).
 //
-// Công thức bất biến: N kind một-bậc + 1 (ACCOUNT_TYPE) + 2 × (số nhánh NICHE_MAJOR active).
+// Công thức bất biến: N kind một-bậc + 1 (ACCOUNT_TYPE) + M × (số nhánh NICHE_MAJOR active).
 //   K7a-v2 (2026-08-16): N = 9  → 9+1+2×3 = 16
 //   K7b    (2026-08-17): N = 11 → 11+1+2×3 = 18 (thêm 2 tier từ D108b)
-// Thêm nhánh thứ tư qua CRUD Taxonomy ⇒ tự thành 20 mục, không sửa code (E12a · D99 vế 2).
+//   K-AFFPROFILE-MODEL M2 (2026-09-13 · Master 2 · D434/D438):
+//     PPC_STATUS removed from SINGLE_LEVEL_KINDS · CRITERIA removed from BRANCHED_KINDS.
+//     N = 10 · M = 1 → 10+1+1×3 = 14 (assuming 3 active NICHE_MAJOR branches).
+// Thêm nhánh thứ tư qua CRUD Taxonomy ⇒ tự thành 15 mục, không sửa code (E12a · D99 vế 2).
 //
 // Luật 8e: file này ở `src/lib/taxonomy/`; CẤM đặt `database-items.ts` cùng thư mục.
 
-/** 11 kind một-bậc — thứ tự cố định theo cột sheet Database (A→V) + 2 tier K7b (F·I). */
+/** 10 kind một-bậc — thứ tự cố định theo cột sheet Database (A→V) + 2 tier K7b (F·I).
+ * K-AFFPROFILE-MODEL M2 (2026-09-13 · D434/D438): PPC_STATUS removed. */
 export const SINGLE_LEVEL_KINDS = Object.freeze([
   Object.freeze({ kind: 'STAGE',           label: 'Giai đoạn' }),
   Object.freeze({ kind: 'NICHE_MAJOR',     label: 'Ngách Lớn' }),
   Object.freeze({ kind: 'COMMISSION_TYPE', label: 'Loại hoa hồng' }),
   Object.freeze({ kind: 'PAY_TERM',        label: 'Thời gian Pay' }),
-  Object.freeze({ kind: 'PPC_STATUS',      label: 'PPC Status' }),
   Object.freeze({ kind: 'NETWORK',         label: 'Network' }),
   Object.freeze({
     kind: 'WALLET_TYPE',
@@ -51,10 +54,11 @@ export const ACCOUNT_TYPE_ITEM = Object.freeze({
   warningNote: 'Đang được CampaignTopup dùng (K3a). Sửa/xoá có ảnh hưởng dòng nạp hiện có.',
 });
 
-/** Multi-branch kinds (2 bậc) — nhánh SINH TỪ DỮ LIỆU (E12a). */
+/** Multi-branch kinds (2 bậc) — nhánh SINH TỪ DỮ LIỆU (E12a).
+ * K-AFFPROFILE-MODEL M2 (2026-09-13 · D434/D438): CRITERIA removed
+ * (AffiliateOfferCriterion table dropped · Taxonomy CRITERIA rows deleted). */
 export const BRANCHED_KINDS = Object.freeze([
   Object.freeze({ kind: 'NICHE_MINOR', label: 'Ngách Nhỏ' }),
-  Object.freeze({ kind: 'CRITERIA',    label: 'Tiêu chí' }),
 ]);
 
 /**

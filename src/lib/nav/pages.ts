@@ -22,8 +22,10 @@ export const PAGES: SearchPage[] = [
   { label: 'Dashboard', href: '/dashboard', hint: 'overview home tổng quan' },
   { label: 'Alerts', href: '/alerts', hint: 'alerts cảnh báo alert engine cid threshold' },
 
-  // Operations (3)
+  // Operations (5) · K-AFFPROFILE-MODEL M2 (2026-09-13 · D412/D423) +2 items
   { label: 'Affiliate Offers', href: '/affiliate-offers', hint: 'affiliate offer dự án ref commission hoa hồng' },
+  { label: 'Affiliate Profiles', href: '/affiliate-profiles', hint: 'affiliate profile persona owner nvminh registration handover' },
+  { label: 'Affiliate Accounts', href: '/affiliate-accounts', hint: 'affiliate network account impact cj login password reveal founder' },
   { label: 'Commissions', href: '/commission', hint: 'commission hoa hồng entry netpayout' },
   { label: 'Mail Resources', href: '/settings/mail-resources', hint: 'gmail 2fa mail resource label' },
 
