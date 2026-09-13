@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-09-12T21:05:36+07:00",
-  "gitSha": "ac28f11",
+  "generatedAt": "2026-09-13T20:23:44+07:00",
+  "gitSha": "430c3fe",
   "counts": {
     "pages": 70,
-    "apiRoutes": 229,
+    "apiRoutes": 228,
     "models": 106,
     "libs": 224,
     "navItems": 47,
@@ -13,17 +13,17 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
-    "drift": 304,
+    "drift": 303,
     "edges": 1392,
-    "gates": 305,
+    "gates": 304,
     "unmappedSources": 0,
     "duplicateSymbols": 125,
     "duplicateBlocks": 110,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
     "totalLoadEdge": 3628,
-    "totalLoadGate": 372,
-    "totalLoadTotal": 4000,
+    "totalLoadGate": 371,
+    "totalLoadTotal": 3999,
     "playbookBasenameConflict": 0,
     "found": 633,
     "scanned": 633,
@@ -1686,14 +1686,6 @@
       "hash": "221a887c",
       "methods": [
         "GET",
-        "POST"
-      ]
-    },
-    {
-      "path": "/api/offers/[id]/reveal-password",
-      "file": "src/app/api/offers/[id]/reveal-password/route.ts",
-      "hash": "52a65210",
-      "methods": [
         "POST"
       ]
     },
@@ -3994,8 +3986,8 @@
     },
     {
       "path": "src/lib/offers/attribution.ts",
-      "loc": 86,
-      "hash": "00a20a5f"
+      "loc": 97,
+      "hash": "b3ab0940"
     },
     {
       "path": "src/lib/offers/blacklist-check.ts",
@@ -6500,12 +6492,6 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/offers/[id]/participations",
-      "detail": "api route có trong Atlas, không card nào owns_routes cover"
-    },
-    {
-      "type": "MISSING_CARD",
-      "severity": "red",
-      "subject": "/api/offers/[id]/reveal-password",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -19456,23 +19442,6 @@
       "inlineSignals": []
     },
     {
-      "node": "/api/offers/[id]/reveal-password",
-      "nodeType": "api",
-      "file": "src/app/api/offers/[id]/reveal-password/route.ts",
-      "publicPolicy": null,
-      "gateStyle": "helper",
-      "locks": [
-        "authn",
-        "role",
-        "ws"
-      ],
-      "evidence": [
-        "helper:checkApiRole@24",
-        "helper:scopeWorkspaceId@32"
-      ],
-      "inlineSignals": []
-    },
-    {
       "node": "/api/offers/[id]",
       "nodeType": "api",
       "file": "src/app/api/offers/[id]/route.ts",
@@ -30851,8 +30820,8 @@
   ],
   "totalLoad": {
     "edge": 3628,
-    "gate": 372,
-    "total": 4000
+    "gate": 371,
+    "total": 3999
   },
   "playbookBasenameConflict": []
 }

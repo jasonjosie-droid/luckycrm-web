@@ -180,22 +180,27 @@ if (cipherHits === 0) {
 } else {
   badLog(`(e3) crypto scattered ở ${cipherHits} file mới: ${cipherFiles.join(', ')}`);
 }
-// (e4) Reveal route gate FOUNDER+, không gate LEADER
-// K14z-γ-1 (20/08): migrated hasWsRole→checkApiRole (semantic tương đương · D51 giữ nguyên).
-const revealRoute = READ('src/app/api/offers/[id]/reveal-password/route.ts');
-if (!/(hasWsRole\s*\(\s*session\s*,\s*['"]FOUNDER['"]\s*\)|checkApiRole\(['"]FOUNDER['"]\))/.test(revealRoute)) {
-  badLog(`(e4) reveal-password/route.ts phải gate FOUNDER (hasWsRole hoặc checkApiRole) — D51`);
-} else if (/(hasWsRole\s*\(\s*session\s*,\s*['"]LEADER['"]\s*\)|checkApiRole\(['"]LEADER['"]\))/.test(revealRoute)) {
-  badLog(`(e4) reveal-password/route.ts KHÔNG được gate LEADER — bản rõ chỉ FOUNDER+ (D51)`);
+// (e4) K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D420/D426 · R-M4):
+// The offer-side reveal-password route is DELETED — affiliate passwords moved
+// to AffiliateNetworkAccount (D420 · single home per D104). Reveal responsibility
+// moves to /api/affiliate-accounts/[id]/reveal-password which enforces FOUNDER+
+// (verified in tests/kt-affprofile-doors.test.mjs). No gate on offer-side needed
+// because the file no longer exists.
+import { existsSync } from 'node:fs';
+const offerRevealPath = R('src/app/api/offers/[id]/reveal-password/route.ts');
+if (existsSync(offerRevealPath)) {
+  badLog(`(e4) src/app/api/offers/[id]/reveal-password/route.ts must be DELETED (D420/D426 · reveal moved to /api/affiliate-accounts/[id]/reveal-password)`);
 } else {
-  okLog(`(e4) reveal-password gate FOUNDER+ (D51 · bản rõ không rời server cho vai <FOUNDER)`);
+  okLog(`(e4) offers/[id]/reveal-password route DELETED · reveal home is /api/affiliate-accounts/[id]/reveal-password (D420/D426 · K-AFFPROFILE-MODEL M1)`);
 }
-// (e5) Không route/RSC nào SELECT `regPasswordEnc: true` rồi trả cho client (ngoài reveal route).
-// Đơn giản hoá: chỉ có 2 file được phép select regPasswordEnc: reveal-password/route.ts + ProfileTab.tsx (chỉ để tính hasRegPassword).
+// (e5) Không route/RSC nào SELECT `regPasswordEnc: true` rồi trả cho client.
+// K-AFFPROFILE-MODEL M1 (2026-09-13): reveal-password route DELETED · reveal
+// moved to /api/affiliate-accounts/[id]/reveal-password. ProfileTab.tsx still
+// selects the column to compute hasRegPassword (γ removes in kỳ K-AOD post-M2).
+// M2 drops the column entirely (D415 · R-M4 pre-golive).
 let leakHits = 0;
 const leakFiles = [];
 const LEAK_EXEMPT = new Set([
-  R('src/app/api/offers/[id]/reveal-password/route.ts'),
   R('src/app/(dash)/affiliate-offers/[id]/_components/ProfileTab.tsx'),
   R('src/lib/context-library/entities/affiliate-offer.entity.ts'), // descriptor field khai
 ]);
@@ -343,12 +348,14 @@ if (!editableMatch) {
     okLog(`(h2) regPassword field returns 410 'regPassword-moved' — password home is AffiliateNetworkAccount.passwordEnc (M1 · D104)`);
   }
 
-  // h3 · ĐẢO CHIỀU CHÍNH: regPasswordEnc CHỈ được decrypt ở reveal-password route (gate FOUNDER+).
-  //      Không có route nào khác gọi Encryptor.decrypt('aes-256-gcm', ...regPasswordEnc...).
+  // h3 · ĐẢO CHIỀU CHÍNH: regPasswordEnc CHỈ được decrypt ở entity + AOS writer.
+  //      K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2): reveal-password route
+  //      DELETED. Legacy decrypt path remains in entity (regPasswordPlain OOP
+  //      method — γ removes in K-AOD post-M2) and AOS project writer (D108a
+  //      Jason ruling · Sheet ghi bản rõ — M2 sweep evaluates).
   let plainReadHits = 0;
   const plainReadFiles = [];
   const PLAIN_READ_EXEMPT = new Set([
-    R('src/app/api/offers/[id]/reveal-password/route.ts'),
     R('src/lib/context-library/entities/affiliate-offer.entity.ts'), // regPasswordPlain() method OOP
     // K7c-β · D108a — Jason chốt: mật khẩu ra bản chuẩn `AffiliateOS.xlsx` bản
     // RÕ (regPasswordEnc bảo vệ DATABASE, KHÔNG bảo vệ Sheet — ai xem được

@@ -13,12 +13,20 @@
 import 'server-only';
 import { prisma } from '@/lib/db';
 
+/* consumer: M2 · all four helpers below have ZERO M1 consumers on landing.
+   They exist so that M2's cockpit/list.ts/34-file consumer sweep has a single
+   attribution shim to import from (D148 THỪA KẾ · D275 two doors). Deferral
+   is intentional per Master 2 ruling (Ask 3 · 2026-09-13); K-AFFPROFILE-
+   CONSUMER-SWEEP-M2 debt block tracks the migration. Guard tests in
+   tests/kt-attribution.test.mjs assert exports + fallback behaviour. */
+
 /**
  * Resolve the AffiliateOffer id for a GoogleAdsAccount via its refLink.
  * Legacy path (affiliateOfferId) is still respected during M1 (M2 drops it) —
  * refLink takes precedence when set.
  *
  * Shape typed loosely to accept any row containing the two attribution FKs.
+ * consumer: M2 (no M1 caller · exported for the M2 consumer sweep).
  */
 export async function offerIdOfAccount(
   account: { refLinkId?: number | null; affiliateOfferId?: number | null } | null,
@@ -37,6 +45,7 @@ export async function offerIdOfAccount(
 /**
  * List RefLink ids under an offer, walking offer → participations → refLinks.
  * Empty array on unknown offer or offer with no participations yet.
+ * consumer: M2 (no M1 caller · exported for the M2 consumer sweep).
  */
 export async function linkIdsOfOffer(offerId: number): Promise<number[]> {
   const rows = await prisma.refLink.findMany({
@@ -49,6 +58,7 @@ export async function linkIdsOfOffer(offerId: number): Promise<number[]> {
 /**
  * Resolve the OfferProfileParticipation row for a link, including its offer +
  * profile + code fields. Null on unknown link.
+ * consumer: M2 (no M1 caller · exported for the M2 consumer sweep).
  */
 export async function participationOfLink(refLinkId: number) {
   const link = await prisma.refLink.findUnique({
@@ -75,6 +85,7 @@ export async function participationOfLink(refLinkId: number) {
 
 /**
  * Convenience: resolve the offerId of a participation without extra joins.
+ * consumer: M2 (no M1 caller · exported for the M2 consumer sweep).
  */
 export async function offerIdOfParticipation(participationId: number): Promise<number | null> {
   const row = await prisma.offerProfileParticipation.findUnique({
