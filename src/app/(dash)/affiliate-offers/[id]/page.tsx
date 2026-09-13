@@ -38,6 +38,14 @@ import { HistoryTab } from './_components/HistoryTab';
 import { OfferSpine } from './_components/OfferSpine';
 import { BlacklistButton } from './_components/BlacklistButton';
 import { AssignEmployeeButton } from './_components/AssignEmployeeButton';
+import TimeframeControl from '@/components/timeframe/TimeframeControl';
+import ExplainButton from '@/components/ExplainButton';
+import PageFooter from '@/components/shell/PageFooter';
+// K-AOD-α (2026-09-13 · D398): route-scoped skin stylesheet. Consumed via
+// class families .aod-* + selectors gated on data-page="affiliate-offer-detail-v2".
+// Imported at the route entry so Next.js per-file CSS ships this bundle
+// alongside the page chunk (no globals leak).
+import './affiliate-offer-detail-v2.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -132,74 +140,79 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
   const refIdRaw = firstParam(sp, 'r');
   const refId = refIdRaw && Number.isFinite(Number(refIdRaw)) && Number(refIdRaw) > 0 ? Number(refIdRaw) : null;
 
+  // K-AOD-α (2026-09-13 · D398 spec:27/29 wrap · D383 precedent from
+  // treasury/fund/page.tsx:257-259): server-computed lastSyncTime for PageFooter.
+  // Client `new Date()` in a 'use client' component would hydrate-mismatch the
+  // SSR string. `en-GB` locale outputs `HH:MM:SS` 24-hour format matching spec.
+  const lastSyncTime = new Date().toLocaleTimeString('en-GB', { hour12: false });
+
   return (
-    <div className="max-w-[1600px] mx-auto px-3 md:px-5 py-5 space-y-4">
-      {/* Header: breadcrumb + offer identity + assigned employee */}
-      <header className="flex items-start justify-between gap-3 flex-wrap">
+    // K-AOD-α · D398 §SHELL · spec:25/27/29 · wrapper carries data-page
+    // attribute so the .gag-main:has([data-page="affiliate-offer-detail-v2"])
+    // padding rule in globals.css takes over from the default shell padding.
+    // Inner .aod-page enforces max-width 1560 (spec:29).
+    <div className="aod-page" data-page="affiliate-offer-detail-v2">
+      {/* Header · spec:31-66 · breadcrumb + empty meta + right cluster */}
+      <header className="aod-header">
         <div>
-          <div className="text-xs text-secondary mb-1">
-            <Link href="/affiliate-offers" className="hover:underline">Affiliate Offers</Link>
-            <span className="mx-1.5">›</span>
-            <span className="text-primary">{offer.offerName || `Offer #${offerId}`}</span>
+          {/* Breadcrumb row · spec:33-37 · href from nav-data.ts:85, not typed */}
+          <div className="aod-crumb">
+            <Link href="/affiliate-offers">Affiliate Offers</Link>
+            <span className="aod-crumb__sep" aria-hidden="true">chevron_right</span>
+            <span className="aod-crumb__cur">{offer.offerName || `Offer #${offerId}`}</span>
           </div>
-          <h1 className="text-2xl font-semibold text-primary flex items-center gap-sp-3 flex-wrap">
-            {offer.offerName || '—'}
-            {offer.projectCode && (
-              <span className="font-mono text-sm bg-surface-sunken text-secondary px-2 py-0.5 rounded">
-                {offer.projectCode}
-              </span>
-            )}
-            <StatusChip status={offer.status} />
-          </h1>
-          <div className="text-xs text-secondary mt-1 flex gap-3 flex-wrap">
-            {offer.landingDomain && <span>Domain <b className="text-primary">{offer.landingDomain}</b></span>}
-            {offer.assignedEmployee?.name && (
-              <span>Người chạy <b className="text-primary">{offer.assignedEmployee.name}</b></span>
-            )}
-            {offer._count.assignedAccounts !== undefined && (
-              <span><b className="text-primary">{offer._count.assignedAccounts}</b> CID gán</span>
-            )}
-            {offer._count.childOffers !== undefined && (
-              <span><b className="text-primary">{offer._count.childOffers}</b> ref con</span>
-            )}
-          </div>
+          {/* Empty meta row · spec:39-44 · empty <div> preserves shell height
+              across tabs (spec-parity L-01 · shape wins over content). Offer
+              identity — projectCode, StatusChip, landingDomain, Người chạy,
+              CID/ref counts — moves to β hero (spec §identity-hero, hero card
+              in TAB:cockpit). Until β lands, meta rendered empty per spec:41. */}
+          <div className="aod-header__meta" />
         </div>
-        {/* IA/N4a + N1b-4 · action cluster · gate `canManageOffer` (KHÔNG mượn
-            showMoney — feedback-role-borrowing-antipattern R3). */}
-        <div className="flex items-center gap-3 flex-wrap">
-          {canManageOffer ? (
-            <AssignEmployeeButton
-              offerId={offerId}
-              currentEmployeeId={offer.assignedEmployee?.id ?? null}
-              currentEmployeeName={offer.assignedEmployee?.name}
-              employees={assignableEmployees}
-              label="Giao offer:"
-            />
-          ) : null}
-          {canManageOffer && (
-            <BlacklistButton
-              offerId={offerId}
-              currentStatus={offer.status || 'ACTIVE'}
-              offerName={offer.offerName || `Offer #${offerId}`}
-            />
-          )}
+        <div className="aod-header__right">
+          {/* Action cluster · spec:47 · canManage gate. β relocates
+              AssignEmployeeButton + BlacklistButton to the STAFF panel per
+              D398 §COCKPIT — until then they stay here as today (SHIP §Notes
+              lists as α→β temporary window). */}
+          <div className="aod-header__actions">
+            {canManageOffer ? (
+              <AssignEmployeeButton
+                offerId={offerId}
+                currentEmployeeId={offer.assignedEmployee?.id ?? null}
+                currentEmployeeName={offer.assignedEmployee?.name}
+                employees={assignableEmployees}
+                label="Giao offer:"
+              />
+            ) : null}
+            {canManageOffer && (
+              <BlacklistButton
+                offerId={offerId}
+                currentStatus={offer.status || 'ACTIVE'}
+                offerName={offer.offerName || `Offer #${offerId}`}
+              />
+            )}
+          </div>
+          {/* Timeframe pill row + ? explain · spec:45 D432 override wrap ·
+              rendered for EVERY role (STAFF included) per Jason phán Q-AOD-01
+              lối b. The spec `<sc-if canManage>` wrap around these two elements
+              is treated as spec-author artifact and NOT ported. */}
+          <div className="aod-header__tools">
+            <span style={{ flex: 1 }} />
+            <TimeframeControl variant="pill" showCompare={false} />
+            <ExplainButton topic="billing-canon" variant="pill" />
+          </div>
         </div>
       </header>
 
-      {/* §K-AXIS-DIAGRAM (30/08 · D318 · D319 · D320 · SUPERSEDES §K1b vế
-          "ĐẶT TRÊN tab bar sẵn có"). MỘT trục điều hướng vòng đời vẽ theo
-          ngữ pháp sơ đồ (D319 · UI_LAW X-01 · X-02): 6 chặng — Tổng quan
-          (cockpit) → Hồ sơ → Quảng cáo → Hoa hồng → Dòng tiền → Lịch sử.
-          Bấm chặng = `?tab=<slug>` (URL contract L-02 · slug GIỮ NGUYÊN
-          D318 GUARD · X-05). Trạng thái từng chặng suy từ `offer` đã fetch
-          (L-03 · 0 query mới). Ngữ pháp học type-process.md §1/§2/§3
-          (numbered chip · exactly-one focal · single-bend right-angle
-          connector), khước từ blue-slate muted + payload-chip 5-hue
-          palette + swimlane multi-lane (chi tiết + hex source-repo
-          citations ở §PORT-DIET ship report). */}
+      {/* §K-AXIS-DIAGRAM — OfferSpine restyled per D398 §SPINE (K-AOD-α · spec:
+          68-130). Slug URL contract L-02 · D318 GUARD X-05 preserved. State
+          from already-fetched offer (L-03 · 0 query mới). */}
       <OfferSpine offerId={offerId} activeTab={tab} data={offer} />
 
-      {/* TAB DISPATCH */}
+      {/* Divider · spec:131 · 1px zinc-200 with white 1px underline */}
+      <div aria-hidden="true" className="aod-divider" />
+
+      {/* TAB DISPATCH — behavior unchanged (α scope · tab body work belongs
+          to β/γ/δ/ε). */}
       <div>
         {tab === 'cockpit' && (
           <CockpitTab
@@ -229,19 +242,14 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
         {tab === 'cashflow' && <CashflowTab offerId={offerId} workspaceIds={workspaceIds} />}
         {tab === 'history' && <HistoryTab offerId={offerId} />}
       </div>
+
+      {/* Shared PageFooter · spec:922-939 · D383 precedent (treasury/fund).
+          Reuses --dv2-* tokens · zero new mint · SSR-stable lastSyncTime. */}
+      <PageFooter
+        refreshHref={`/affiliate-offers/${offerId}?tab=${tab}`}
+        lastSyncTime={lastSyncTime}
+      />
     </div>
   );
 }
 
-function StatusChip({ status }: { status: string }) {
-  const s = (status || 'ACTIVE').toUpperCase();
-  const cls =
-    s === 'BLACKLISTED' ? 'border-status-bad-line bg-status-bad-bg text-status-bad-fg'
-    : s === 'PAUSED' ? 'border-status-warn-line bg-status-warn-bg text-status-warn-fg'
-    : 'border-status-good-line bg-status-good-bg text-status-good-fg';
-  return (
-    <span className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-xs font-medium ${cls}`}>
-      {s}
-    </span>
-  );
-}

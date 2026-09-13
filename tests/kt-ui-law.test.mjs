@@ -71,6 +71,35 @@ export const SHADOW_ALLOWLIST = [
   // use box-shadow directly (no per-hover token). Include the class names as
   // allowlist tokens: any hover style line references the class name.
   '.dv2-chrome-btn', '.dv2-notif-btn', '.dv2-search-btn', '.dv2-workspace-btn',
+  // K-AOD-α (2026-09-13 · D398 spec parity) — route-scoped shadow + ring
+  // tokens for /affiliate-offers/[id]. Composite shadow values (0 1px 3px
+  // rgba(...)+inset 0 1px 0 rgba(...)) mint one token per role so any
+  // consumer references a single --aod-* token instead of raw rgba, keeping
+  // theme-guard §1c clean. See globals.css K-AOD-α block for the mint.
+  '--aod-shadow-card', '--aod-shadow-btn-pill', '--aod-shadow-btn-hover',
+  '--aod-shadow-divider-hl',
+  '--aod-ring-timeframe-hover',
+  '--aod-spine-cockpit-shadow', '--aod-spine-profile-shadow',
+  '--aod-spine-ads-shadow', '--aod-spine-commission-shadow',
+  '--aod-spine-cashflow-shadow', '--aod-spine-history-shadow',
+  '--aod-spine-cockpit-chip-ring', '--aod-spine-profile-chip-ring',
+  '--aod-spine-ads-chip-ring', '--aod-spine-commission-chip-ring',
+  '--aod-spine-cashflow-chip-ring', '--aod-spine-history-chip-ring',
+  '--aod-spine-cockpit-ring', '--aod-spine-profile-ring',
+  '--aod-spine-ads-ring', '--aod-spine-commission-ring',
+  '--aod-spine-cashflow-ring', '--aod-spine-history-ring',
+  '--aod-spine-node-shadow', '--aod-spine-track-inset',
+  // KPI hover shadows minted α · consumed β (E35 deferral marker in
+  // globals.css — still allowlisted so β's CSS lands without a second
+  // allowlist edit round trip).
+  '--aod-kpi-pay-hover-shadow', '--aod-kpi-bonus-hover-shadow',
+  '--aod-kpi-ads-hover-shadow', '--aod-kpi-comm-hover-shadow',
+  '--aod-kpi-net-hover-shadow',
+  // .aod-spine__node--focal CSS rules (affiliate-offer-detail-v2.css) use
+  // box-shadow directly with token-composed values. Include class names as
+  // allowlist tokens so those hover/focal rule lines pass the substring
+  // match without embedding a per-rule shadow token.
+  '.aod-spine__node--focal', '.aod-card',
 ];
 
 // ─── G-04 gradient allowlist (STOP-5 α + K-DASH-V2-SHELL D371) ──────────────
@@ -96,6 +125,17 @@ export const GRADIENT_ALLOWLIST_SELECTORS = [
   // surface treatment for the /treasury/fund route only.
   '--tf-kpi-net-grad', '--tf-kpi-pnl-grad', '--tf-hero-grad',
   '--tf-formula-result-grad', '--tf-profit-grad',
+  // K-AOD-α (2026-09-13 · D398 spec:72/73/82/83/92/93/102/103/112/113/122/123)
+  // — spine chip + spine label gradients for 6 slugs, one token per grad,
+  // consumed by .aod-spine__node--<slug> .aod-spine__chip / .aod-spine__label
+  // rules in affiliate-offer-detail-v2.css. Same "decorative surface accent"
+  // class as the K-DASH-V2-SHELL / K-TREASURY-FUND-V2-α exceptions above.
+  '--aod-grad-spine-cockpit-chip', '--aod-grad-spine-cockpit-label',
+  '--aod-grad-spine-profile-chip', '--aod-grad-spine-profile-label',
+  '--aod-grad-spine-ads-chip', '--aod-grad-spine-ads-label',
+  '--aod-grad-spine-commission-chip', '--aod-grad-spine-commission-label',
+  '--aod-grad-spine-cashflow-chip', '--aod-grad-spine-cashflow-label',
+  '--aod-grad-spine-history-chip', '--aod-grad-spine-history-label',
 ];
 
 // ─── G-10 checkbox allowlist (STOP-3 β · DataTable is deferred to a merge block) ─

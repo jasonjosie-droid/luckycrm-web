@@ -23,11 +23,21 @@ const CONTENT_MAP: Record<Topic, { title: string; Component: React.ComponentType
   'net-profit':    { title: 'Giải thích Net Profit',   Component: NetProfitContent },
 };
 
-export default function ExplainButton({ topic = 'billing-canon' }: { topic?: Topic }) {
+// K-AOD-α (2026-09-13 · D398 spec:63 · D432): `variant='pill'` renders the
+// trigger as the spec 32px circle with a Material Symbols `question_mark` glyph
+// child + `title="Giải thích chỉ số"` (spec-exact text · A88 asserts this title
+// literal). Default 'legacy' preserves the existing 36px trigger seen everywhere
+// else in the app — zero visual change for /dashboard + analytics-hub call
+// sites. Panel body (content + close button) is identical across variants.
+export default function ExplainButton({ topic = 'billing-canon', variant = 'legacy' }: { topic?: Topic; variant?: 'legacy' | 'pill' }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const { title, Component } = CONTENT_MAP[topic];
+  // Spec:63 tooltip is "Giải thích chỉ số" (no "tiền" suffix) · A88 asserts
+  // the literal attribute value. Panel h2 keeps the CONTENT_MAP title for
+  // dialog context.
+  const triggerTitle = variant === 'pill' ? 'Giải thích chỉ số' : title;
 
   useEffect(() => {
     if (!open) return;
@@ -57,16 +67,29 @@ export default function ExplainButton({ topic = 'billing-canon' }: { topic?: Top
 
   return (
     <>
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label={title}
-        title={title}
-        className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] rounded-full border border-decorative bg-surface-panel text-primary hover:bg-surface-raised focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-      >
-        ?
-      </button>
+      {variant === 'pill' ? (
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={triggerTitle}
+          title={triggerTitle}
+          className="aod-explain"
+        >
+          <span className="aod-explain__icon" aria-hidden="true">question_mark</span>
+        </button>
+      ) : (
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={triggerTitle}
+          title={triggerTitle}
+          className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] rounded-full border border-decorative bg-surface-panel text-primary hover:bg-surface-raised focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        >
+          ?
+        </button>
+      )}
       {open ? (
         <div
           role="dialog"
