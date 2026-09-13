@@ -83,6 +83,14 @@ export const SECTIONS: NavSection[] = [
     key: 'operations', icon: 'business_chip', label: 'Operations', prefetch: false,
     items: [
       { href: '/affiliate-offers', label: 'Affiliate Offers', icon: 'handshake' },
+      // K-AFFPROFILE-MODEL M2 (2026-09-13 · Master 2 · D412/D423) +2 items after
+      // /affiliate-offers: profiles first (persona-first per D399), then accounts
+      // (network credentials). X-03 hide handled at RSC render — items appear
+      // for every workspace member (STAFF+) since visibleProfilesFilter caps to
+      // their own rows anyway; empty visibility falls back to empty list, not
+      // hidden nav row (D412 intent: page is CRUD surface, always reachable).
+      { href: '/affiliate-profiles', label: 'Affiliate Profiles', icon: 'contact_page' },
+      { href: '/affiliate-accounts', label: 'Affiliate Accounts', icon: 'key' },
       { href: '/accounts', label: 'Accounts', icon: 'badge' },
       { href: '/cid-risk', label: 'CID Risk', icon: 'shield' },
       { href: '/profile-review', label: 'Profile Review', icon: 'how_to_reg' },
