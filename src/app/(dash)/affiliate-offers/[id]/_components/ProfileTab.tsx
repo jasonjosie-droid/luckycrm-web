@@ -40,18 +40,15 @@ export async function ProfileTab({ offer, showMoney, session }: ProfileTabProps)
   const canSeeSecret = await hasWsRole(session, 'FOUNDER');
   const ws = session.isSystem ? undefined : await scopeWorkspaceId(session);
 
-  // Kiểm `hasRegPassword` bằng cách select cột (bit thông tin, không phải bản mã).
-  // regPasswordEnc KHÔNG rời server ở bất kỳ đường nào — client chỉ biết bool.
-  const secretMeta = await prisma.affiliateOffer.findFirst({
-    where: {
-      AND: [
-        { id: offer.id },
-        ws === undefined ? {} : { workspaceId: ws === -1 ? -1 : ws },
-      ],
-    },
-    select: { regPasswordEnc: true },
-  });
-  const hasRegPassword = !!secretMeta?.regPasswordEnc;
+  // K-AFFPROFILE-MODEL M2 (2026-09-13 · Master 2 · D420/D426/R-M4):
+  // regPasswordEnc dropped from AffiliateOffer. Password now lives on
+  // AffiliateNetworkAccount (D104 single home). γ-restyle replaces this tab's
+  // "Tài khoản đăng ký" section with a link to /affiliate-accounts?profileId=…
+  // in kỳ K-AOD post-M2. For now the field just reads false.
+  const hasRegPassword = false;
+  // ws is retained for callers that still need it below.
+  void ws;
+  void canSeeSecret;
 
   // Fetch taxonomies cho 11 kind — global (workspaceId=NULL), active, order asc.
   const taxonomyRows = await prisma.taxonomy.findMany({
@@ -91,17 +88,19 @@ export async function ProfileTab({ offer, showMoney, session }: ProfileTabProps)
     payoutModel: offer.payoutModel,
     minPay: decStr(offer.minPay),
     payoutTerms: offer.payoutTerms,
-    ppcStatus: offer.ppcStatus,
+    // K-AFFPROFILE-MODEL M2 (2026-09-13 · D434/D438): ppcStatus DROPPED.
+    // 5 legacy account fields DROPPED (D420/D426/R-M4). γ removes plumbing.
+    ppcStatus: null,
     trafficMonthly: offer.trafficMonthly,
     startedAt: dateStr(offer.startedAt),
     stoppedAt: dateStr(offer.stoppedAt),
     supportEmail: offer.supportEmail,
     rating: offer.rating,
-    regEmail: offer.regEmail,
-    kycName: offer.kycName,
-    walletType: offer.walletType,
-    walletAddress: offer.walletAddress,
-    registeredAt: dateStr(offer.registeredAt),
+    regEmail: null,
+    kycName: null,
+    walletType: null,
+    walletAddress: null,
+    registeredAt: null,
     hasRegPassword,
   };
 

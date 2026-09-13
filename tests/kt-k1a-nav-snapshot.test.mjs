@@ -87,8 +87,8 @@ console.log('\n▪ (b) 46 item tổng (45 cũ + /management; xoá section Ads g�
 
 const hrefMatches = [...navCode.matchAll(/href:\s*'([^']+)'/g)].map((m) => m[1]);
 assert(
-  hrefMatches.length === 47,
-  `Tổng item = 47 (§HF-NAV-RECON · +/treasury/reconciliation · đếm được ${hrefMatches.length})`,
+  hrefMatches.length === 49,
+  `Tổng item = 49 (§HF-NAV-RECON · +/treasury/reconciliation · đếm được ${hrefMatches.length})`,
 );
 {
   const seen = new Set();
@@ -219,7 +219,7 @@ function parseSections(code) {
 const parsed = parseSections(navCode);
 assert(parsed.length === 6, `(d·parse) SECTIONS parse ra ${parsed.length} section (kỳ vọng 6)`);
 const parsedItemsTotal = parsed.reduce((s, x) => s + x.items.length, 0);
-assert(parsedItemsTotal === 47, `(d·parse) tổng item parsed = 47 (§HF-NAV-RECON · được ${parsedItemsTotal})`);
+assert(parsedItemsTotal === 49, `(d·parse) tổng item parsed = 49 (§HF-NAV-RECON · được ${parsedItemsTotal})`);
 
 // Mirror role rank + filter — GIỮ ĐỒNG BỘ với role-rank.mjs + nav-data.ts.
 const ROLE_RANK = { SYSTEM: 9, FOUNDER: 5, LEADER: 3, STAFF: 1 };
@@ -277,7 +277,7 @@ const TOOL_KEYS_FULL = ['tools_menu', ...GATED_HREFS.map((h) => HREF_TO_PERM[h])
 // (d)(1) SYSTEM: 47 tổng — bypass mọi filter (§HF-NAV-RECON +/treasury/reconciliation)
 {
   const t = total('SYSTEM', true);
-  assert(t === 47, `(d·1) SYSTEM (bypass): total=47 (được ${t})`);
+  assert(t === 49, `(d·1) SYSTEM (bypass): total=49 (được ${t})`);
 }
 
 // (d)(2) FOUNDER · workspace grant 6 tools + tick full 7 permkeys: 41 (§HF-NAV-RECON +1 leaderOnly item shows for FOUNDER)

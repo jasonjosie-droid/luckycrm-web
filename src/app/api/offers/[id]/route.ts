@@ -27,12 +27,11 @@ export const dynamic = 'force-dynamic';
 // K7b (2026-08-17): tc1..tc4 bỏ (D79) — tiêu chí động qua bảng nối
 // AffiliateOfferCriterion (V3, đường ghi riêng, KHÔNG qua PATCH này).
 //
-// K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D399/D420/R-M4):
-// The 5 account columns (regEmail · kycName · walletType · walletAddress ·
-// registeredAt) + regPasswordEnc write path are REMOVED from the offer PATCH
-// surface — that data now lives on `AffiliateNetworkAccount` (per-network,
-// per-profile). M2 drops the columns; M1 stops writing them here.
-// `ppcStatus` remains editable in M1; M2 drops it per D434 (Q-AOD-12 a-FULL).
+// K-AFFPROFILE-MODEL M2 (2026-09-13 · Master 2 · D434/D438):
+// `ppcStatus` DROPPED here (Q-AOD-12 a-FULL fold · Taxonomy PPC_STATUS retired).
+// The 5 account columns were already removed in M1. Remaining: K7b V1 hồ sơ
+// minus ppcStatus (5 fields: startedAt · stoppedAt · nicheMajor · supportEmail
+// · rating).
 const EDITABLE_TAY_THUAN = [
   'offerName',
   'niche',
@@ -43,10 +42,9 @@ const EDITABLE_TAY_THUAN = [
   'payoutModel',
   'affiliateNetwork',
   'defaultCurrency',
-  // K7b V1 · 6 cột hồ sơ
+  // K7b V1 · 5 cột hồ sơ (ppcStatus dropped M2)
   'startedAt',
   'stoppedAt',
-  'ppcStatus',
   'nicheMajor',
   'supportEmail',
   'rating',

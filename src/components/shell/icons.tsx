@@ -19,7 +19,7 @@ export type IconName =
   // Item icons — Overview / Operations / Tools / Ads / Finance / Management
   | 'donut_small' | 'handshake' | 'receipt_long' | 'mail'
   | 'radar' | 'trending_up' | 'link' | 'visibility' | 'layers' | 'schedule'
-  | 'badge' | 'shield' | 'how_to_reg' | 'file_upload'
+  | 'badge' | 'shield' | 'how_to_reg' | 'file_upload' | 'contact_page'
   | 'bar_chart_4_bars' | 'garage_money' | 'checkbook' | 'assessment'
   | 'group' | 'target' | 'event_available' | 'account_balance_wallet'
   | 'emoji_events' | 'account_tree'
@@ -99,6 +99,9 @@ const P: Record<IconName, React.ReactElement> = {
   star: (<polygon points="12 3 15 9.5 22 10.3 17 15.3 18.2 22 12 18.8 5.8 22 7 15.3 2 10.3 9 9.5"/>),
   description: (<><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="14 3 14 9 20 9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></>),
   key: (<><circle cx="8" cy="12" r="4"/><path d="m12 12 9 0"/><path d="m17 12 0 4"/><path d="m21 12 0 3"/></>),
+  // K-AFFPROFILE-MODEL M2 (2026-09-13 · Master 2 · D412): nav icon for
+  // /affiliate-profiles (Operations block). Persona-first · profile card shape.
+  contact_page: (<><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="2.5"/><path d="M8 17c.75-2 2-3 4-3s3.25 1 4 3"/></>),
   webhook: (<><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/><circle cx="12" cy="7" r="3"/><path d="M10 17h4"/><path d="m9 15 3-5"/><path d="m15 15-3-5"/></>),
   backup: (<><path d="M4 7v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-4-4H6a2 2 0 0 0-2 2z"/><circle cx="12" cy="14" r="3"/><polyline points="12 11 12 8 15 8"/></>),
   notifications: (<><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></>),

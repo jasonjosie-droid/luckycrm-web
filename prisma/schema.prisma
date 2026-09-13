@@ -1357,25 +1357,17 @@ model AffiliateOffer {
   stage              String?                   @db.VarChar(32) // S · Giai đoạn — dropdown STAGE 7 giá trị (D55 · K7a-v2 seed)
   researchMeta       Json? // T (dashboardName) + U (linkRefRaw)
   // K7b · HỒ SƠ DỰ ÁN v2 (2026-08-17 · D51·D52·D54·D55·D56·D79·D90·D93·D101a·D104·D108)
-  // 6 cột hồ sơ (V1 · M6) — 4 cột dropdown đọc Taxonomy, 2 cột free-text/number
+  // 5 cột hồ sơ (V1 · M6). K-AFFPROFILE-MODEL M2 (2026-09-13 · D434/D438):
+  // ppcStatus DROPPED (Taxonomy PPC_STATUS retired).
   startedAt          DateTime? // Ngày chạy
   stoppedAt          DateTime? // Ngày dừng
-  ppcStatus          String?                   @db.VarChar(32) // dropdown PPC_STATUS (K7a-v2)
   nicheMajor         String?                   @db.VarChar(32) // dropdown NICHE_MAJOR (D54) — CHA của niche (NICHE_MINOR)
   supportEmail       String?                   @db.VarChar(255)
   rating             Int? // Đánh giá (thang do UI định, không CHECK constraint)
-  // 6 cột tài khoản affiliate (V4 · D51·D104) — mật khẩu MÃ HOÁ AES-256-GCM
-  // (`Encryptor` · `context-library/encryptor.ts`); XEM BẢN RÕ chỉ FOUNDER+, GÁC SERVER.
-  // walletType KHÁC TreasuryAccount (K9b): đây là nhãn "mạng affiliate trả hoa hồng vào loại ví nào".
-  walletType         String?                   @db.VarChar(32) // dropdown WALLET_TYPE (K7a-v2)
-  regEmail           String?                   @db.VarChar(255)
-  regPasswordEnc     String? // AES-256-GCM ciphertext (iv:ct:tag base64); TEXT vì độ dài biến thiên
-  kycName            String?                   @db.VarChar(255)
-  walletAddress      String?                   @db.VarChar(255)
-  registeredAt       DateTime?
-  // V3 · TIÊU CHÍ ĐỘNG — bảng nối thay 4 cột tc1..tc4 (D79 · prod 0 tick khi đo)
-  // Trỏ Taxonomy(kind='CRITERIA') bằng ID — đổi tên tiêu chí không cascade dữ liệu offer.
-  criteria           AffiliateOfferCriterion[]
+  // K-AFFPROFILE-MODEL M2 (2026-09-13 · Master 2 · D420/D426/R-M4):
+  // 6 legacy account cols (regEmail · kycName · walletType · walletAddress ·
+  // registeredAt · regPasswordEnc) DROPPED. Credentials moved to AffiliateNetworkAccount.
+  // AffiliateOfferCriterion table DROPPED (D434) — criteria back-relation removed.
   // Ownership tracking (§2 rows 15-16). D9: "ai chạy" ref = assignedEmployeeId,
   // KHÔNG dùng ownerUserId (CREATE-only, sai khi bàn giao CID). createdById là
   // soft FK — no @relation — theo tiền lệ CommissionEntry.createdById line 1218
@@ -1406,23 +1398,11 @@ model AffiliateOffer {
   @@index([createdById])
 }
 
-// K7b · TIÊU CHÍ ĐỘNG (2026-08-17 · D52·D54 · V3).
-// Thay 4 cột cố định tc1Nqc·tc2Trend·tc3Lifetime·tc4Enterprise (D79 chưa golive · prod 0 tick).
-// Trỏ Taxonomy bằng ID — đổi tên tiêu chí ở /settings/catalog KHÔNG cascade dữ liệu offer.
-// Xoá tiêu chí đang được tham chiếu: cỗ máy REFERENCED_BY (K7a-v2 catalog-rules.mjs) ép soft-delete
-// ở CỬA GHI; FK Restrict ở đây là hàng rào cuối.
-// K7b V3 thêm dòng vào REFERENCED_BY: CRITERIA → { model:'affiliateOfferCriterion', column:'taxonomyId', byValue:false }
-model AffiliateOfferCriterion {
-  id         Int            @id @default(autoincrement())
-  offerId    Int
-  taxonomyId Int
-  createdAt  DateTime       @default(now())
-  offer      AffiliateOffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
-  taxonomy   Taxonomy       @relation(fields: [taxonomyId], references: [id], onDelete: Restrict)
-
-  @@unique([offerId, taxonomyId])
-  @@index([taxonomyId])
-}
+// K-AFFPROFILE-MODEL M2 (2026-09-13 · Master 2 · D434/D438):
+// model AffiliateOfferCriterion DROPPED (Q-AOD-12 a-FULL fold). Taxonomy
+// CRITERIA rows DELETE'd in the same migration. Criteria concept retired
+// from LKCRM entirely — no per-offer tick, no dropdown. K-TRAFFIC-V2 TC1-TC4
+// helpers (GLOSSARY §16 · D390/D391) are a separate concept and remain.
 
 // K3b · GIÁ BÁN hoa hồng (2026-08-15) — D84 · D86 · D87 · M16.
 // SHEET §3 khối A: `Rate bán` + `Ngày bán` là **cột của DÒNG** (E9, cấm dựng thực thể `FxSale`).
@@ -2006,8 +1986,8 @@ model Taxonomy {
 
   // K11 (D95): back-relation cho Membership.jobTitleId — chức vụ áp mọi bậc.
   memberships   Membership[]              @relation("MembershipJobTitle")
-  // K7b (D52): back-relation cho AffiliateOfferCriterion.taxonomyId — tiêu chí động theo nhánh.
-  offerCriteria AffiliateOfferCriterion[]
+  // K-AFFPROFILE-MODEL M2 (2026-09-13 · D434/D438): AffiliateOfferCriterion
+  // model DROPPED · offerCriteria back-relation removed.
 
   @@index([kind, active, order])
   @@index([workspaceId, kind])

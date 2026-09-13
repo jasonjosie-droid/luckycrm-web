@@ -50,9 +50,9 @@ export function AffiliateProfilePicker({ onSelect, applyLabel }: AffiliateProfil
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontSize: 12, fontWeight: 500 }}>
             <span className="font-mono">{p.profileCode}</span>
-            <span style={{ color: 'var(--text-secondary)' }}> · {p.fullName}</span>
+            <span className="opacity-70"> · {p.fullName}</span>
           </span>
-          <span className="font-mono text-xs" style={{ color: 'var(--text-secondary)' }}>
+          <span className="font-mono text-xs opacity-70">
             owner: {p.owner.name}
           </span>
         </div>

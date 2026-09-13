@@ -1,32 +1,32 @@
 {
-  "generatedAt": "2026-09-13T21:30:45+07:00",
-  "gitSha": "10c2b21",
+  "generatedAt": "2026-09-13T22:48:32+07:00",
+  "gitSha": "4aae505",
   "counts": {
-    "pages": 70,
-    "apiRoutes": 228,
-    "models": 106,
-    "libs": 224,
-    "navItems": 47,
+    "pages": 75,
+    "apiRoutes": 227,
+    "models": 105,
+    "libs": 223,
+    "navItems": 49,
     "lppFiles": 113,
     "lppBackground": 26,
     "lppLibs": 55,
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
-    "drift": 303,
-    "edges": 1395,
-    "gates": 304,
+    "drift": 307,
+    "edges": 1415,
+    "gates": 308,
     "unmappedSources": 0,
     "duplicateSymbols": 125,
     "duplicateBlocks": 110,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3637,
-    "totalLoadGate": 371,
-    "totalLoadTotal": 4008,
+    "totalLoadEdge": 3687,
+    "totalLoadGate": 375,
+    "totalLoadTotal": 4062,
     "playbookBasenameConflict": 0,
-    "found": 633,
-    "scanned": 633,
+    "found": 642,
+    "scanned": 642,
     "unreadable": 0
   },
   "pages": [
@@ -46,6 +46,16 @@
       "hash": "55403248"
     },
     {
+      "href": "/affiliate-accounts",
+      "file": "src/app/(dash)/affiliate-accounts/page.tsx",
+      "hash": "23e30796"
+    },
+    {
+      "href": "/affiliate-accounts/[id]",
+      "file": "src/app/(dash)/affiliate-accounts/[id]/page.tsx",
+      "hash": "2527cced"
+    },
+    {
       "href": "/affiliate-offers",
       "file": "src/app/(dash)/affiliate-offers/page.tsx",
       "hash": "7713f990"
@@ -59,6 +69,21 @@
       "href": "/affiliate-offers/new",
       "file": "src/app/(dash)/affiliate-offers/new/page.tsx",
       "hash": "7eef0e26"
+    },
+    {
+      "href": "/affiliate-profiles",
+      "file": "src/app/(dash)/affiliate-profiles/page.tsx",
+      "hash": "4f86f836"
+    },
+    {
+      "href": "/affiliate-profiles/[id]",
+      "file": "src/app/(dash)/affiliate-profiles/[id]/page.tsx",
+      "hash": "5a2498d5"
+    },
+    {
+      "href": "/affiliate-profiles/new",
+      "file": "src/app/(dash)/affiliate-profiles/new/page.tsx",
+      "hash": "2480d369"
     },
     {
       "href": "/affiliate-programs",
@@ -1649,19 +1674,9 @@
     {
       "path": "/api/offers/[id]",
       "file": "src/app/api/offers/[id]/route.ts",
-      "hash": "c61f8079",
+      "hash": "521442a9",
       "methods": [
         "PATCH"
-      ]
-    },
-    {
-      "path": "/api/offers/[id]/criteria",
-      "file": "src/app/api/offers/[id]/criteria/route.ts",
-      "hash": "32c7fd21",
-      "methods": [
-        "GET",
-        "POST",
-        "DELETE"
       ]
     },
     {
@@ -1675,7 +1690,7 @@
     {
       "path": "/api/offers/[id]/enrich-apply",
       "file": "src/app/api/offers/[id]/enrich-apply/route.ts",
-      "hash": "0998419b",
+      "hash": "47f37439",
       "methods": [
         "POST"
       ]
@@ -2324,7 +2339,7 @@
     {
       "name": "AccountDevice",
       "fields": 12,
-      "line": 2561
+      "line": 2541
     },
     {
       "name": "AccountStatementPeriod",
@@ -2334,52 +2349,47 @@
     {
       "name": "ActivityEvent",
       "fields": 13,
-      "line": 2660
+      "line": 2640
     },
     {
       "name": "AdCreative",
       "fields": 21,
-      "line": 2203
+      "line": 2183
     },
     {
       "name": "AdGroupEntity",
       "fields": 13,
-      "line": 2424
+      "line": 2404
     },
     {
       "name": "AdInventoryItem",
       "fields": 14,
-      "line": 2464
+      "line": 2444
     },
     {
       "name": "AdsScanSession",
       "fields": 16,
-      "line": 2350
+      "line": 2330
     },
     {
       "name": "AffiliateNetworkAccount",
       "fields": 18,
-      "line": 2759
+      "line": 2739
     },
     {
       "name": "AffiliateOffer",
-      "fields": 52,
+      "fields": 44,
       "line": 1315
-    },
-    {
-      "name": "AffiliateOfferCriterion",
-      "fields": 6,
-      "line": 1415
     },
     {
       "name": "AffiliateProfile",
       "fields": 31,
-      "line": 2716
+      "line": 2696
     },
     {
       "name": "AffiliateProgram",
       "fields": 24,
-      "line": 2134
+      "line": 2114
     },
     {
       "name": "AiInsight",
@@ -2389,22 +2399,22 @@
     {
       "name": "AiKey",
       "fields": 13,
-      "line": 1577
+      "line": 1557
     },
     {
       "name": "AiKeyGrant",
       "fields": 10,
-      "line": 1596
+      "line": 1576
     },
     {
       "name": "AiKeyRequest",
       "fields": 10,
-      "line": 1618
+      "line": 1598
     },
     {
       "name": "AiKeyUsage",
       "fields": 12,
-      "line": 1635
+      "line": 1615
     },
     {
       "name": "Alert",
@@ -2429,7 +2439,7 @@
     {
       "name": "AssetItem",
       "fields": 12,
-      "line": 2484
+      "line": 2464
     },
     {
       "name": "AttendanceRecord",
@@ -2439,7 +2449,7 @@
     {
       "name": "AudienceItem",
       "fields": 13,
-      "line": 2502
+      "line": 2482
     },
     {
       "name": "AuditLog",
@@ -2464,7 +2474,7 @@
     {
       "name": "CampaignBatchJob",
       "fields": 13,
-      "line": 2394
+      "line": 2374
     },
     {
       "name": "CampaignDailyMetric",
@@ -2474,62 +2484,62 @@
     {
       "name": "CampaignOfferMap",
       "fields": 9,
-      "line": 1511
+      "line": 1491
     },
     {
       "name": "CampaignTopup",
       "fields": 27,
-      "line": 1948
+      "line": 1928
     },
     {
       "name": "CardAssignment",
       "fields": 8,
-      "line": 2057
+      "line": 2037
     },
     {
       "name": "CommissionEntry",
       "fields": 31,
-      "line": 1437
+      "line": 1417
     },
     {
       "name": "CrawlerToken",
       "fields": 8,
-      "line": 2302
+      "line": 2282
     },
     {
       "name": "CrawlJob",
       "fields": 14,
-      "line": 2167
+      "line": 2147
     },
     {
       "name": "CrawlSchedule",
       "fields": 10,
-      "line": 2254
+      "line": 2234
     },
     {
       "name": "CrawlSnapshot",
       "fields": 7,
-      "line": 2188
+      "line": 2168
     },
     {
       "name": "Currency",
       "fields": 11,
-      "line": 2020
+      "line": 2000
     },
     {
       "name": "CustodyBalanceSnapshot",
       "fields": 12,
-      "line": 1817
+      "line": 1797
     },
     {
       "name": "DailyRollup",
       "fields": 16,
-      "line": 1525
+      "line": 1505
     },
     {
       "name": "DailyRollupByOffer",
       "fields": 13,
-      "line": 1547
+      "line": 1527
     },
     {
       "name": "Department",
@@ -2544,7 +2554,7 @@
     {
       "name": "DunsRecord",
       "fields": 8,
-      "line": 2286
+      "line": 2266
     },
     {
       "name": "EmailOtp",
@@ -2564,27 +2574,27 @@
     {
       "name": "EnrichmentProviderKey",
       "fields": 13,
-      "line": 1662
+      "line": 1642
     },
     {
       "name": "EnrichmentProviderKeyGrant",
       "fields": 10,
-      "line": 1681
+      "line": 1661
     },
     {
       "name": "EnrichmentProviderKeyRequest",
       "fields": 10,
-      "line": 1701
+      "line": 1681
     },
     {
       "name": "EnrichmentProviderKeyUsage",
       "fields": 11,
-      "line": 1718
+      "line": 1698
     },
     {
       "name": "Expense",
       "fields": 23,
-      "line": 1897
+      "line": 1877
     },
     {
       "name": "ExtensionDevice",
@@ -2604,7 +2614,7 @@
     {
       "name": "FundContribution",
       "fields": 12,
-      "line": 1748
+      "line": 1728
     },
     {
       "name": "GmailAccountAccess",
@@ -2644,12 +2654,12 @@
     {
       "name": "KeywordEntity",
       "fields": 14,
-      "line": 2443
+      "line": 2423
     },
     {
       "name": "LocationTarget",
       "fields": 13,
-      "line": 2521
+      "line": 2501
     },
     {
       "name": "LoginAttempt",
@@ -2669,12 +2679,12 @@
     {
       "name": "MailResource",
       "fields": 17,
-      "line": 2075
+      "line": 2055
     },
     {
       "name": "MailResourceAssignment",
       "fields": 11,
-      "line": 2106
+      "line": 2086
     },
     {
       "name": "Membership",
@@ -2689,27 +2699,27 @@
     {
       "name": "OfferDomainPrefix",
       "fields": 4,
-      "line": 2791
+      "line": 2771
     },
     {
       "name": "OfferProfileParticipation",
       "fields": 19,
-      "line": 2803
+      "line": 2783
     },
     {
       "name": "PandoraDraft",
       "fields": 7,
-      "line": 2606
+      "line": 2586
     },
     {
       "name": "PandoraSealed",
       "fields": 8,
-      "line": 2618
+      "line": 2598
     },
     {
       "name": "PaymentMethodEntity",
       "fields": 16,
-      "line": 2579
+      "line": 2559
     },
     {
       "name": "Payroll",
@@ -2724,32 +2734,32 @@
     {
       "name": "PolicyIssue",
       "fields": 15,
-      "line": 2540
+      "line": 2520
     },
     {
       "name": "PrepaidCard",
       "fields": 16,
-      "line": 2035
+      "line": 2015
     },
     {
       "name": "ProfitSplit",
       "fields": 9,
-      "line": 1775
+      "line": 1755
     },
     {
       "name": "ProxyPool",
       "fields": 10,
-      "line": 2238
+      "line": 2218
     },
     {
       "name": "RefLink",
       "fields": 18,
-      "line": 2837
+      "line": 2817
     },
     {
       "name": "RefLinkViaHistory",
       "fields": 8,
-      "line": 2867
+      "line": 2847
     },
     {
       "name": "ReportRun",
@@ -2769,12 +2779,12 @@
     {
       "name": "SpyAdvertiser",
       "fields": 9,
-      "line": 2333
+      "line": 2313
     },
     {
       "name": "SpyDomain",
       "fields": 8,
-      "line": 2317
+      "line": 2297
     },
     {
       "name": "SyncLog",
@@ -2793,8 +2803,8 @@
     },
     {
       "name": "Taxonomy",
-      "fields": 11,
-      "line": 1996
+      "fields": 10,
+      "line": 1976
     },
     {
       "name": "TelegramConfig",
@@ -2809,22 +2819,22 @@
     {
       "name": "TrafficBatch",
       "fields": 7,
-      "line": 2375
+      "line": 2355
     },
     {
       "name": "TrafficSnapshot",
       "fields": 11,
-      "line": 2268
+      "line": 2248
     },
     {
       "name": "TreasuryAccount",
       "fields": 12,
-      "line": 1843
+      "line": 1823
     },
     {
       "name": "TreasuryTransfer",
       "fields": 17,
-      "line": 1873
+      "line": 1853
     },
     {
       "name": "User",
@@ -2870,6 +2880,20 @@
     {
       "href": "/affiliate-offers",
       "label": "Affiliate Offers",
+      "section": "operations",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/affiliate-profiles",
+      "label": "Affiliate Profiles",
+      "section": "operations",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/affiliate-accounts",
+      "label": "Affiliate Accounts",
       "section": "operations",
       "systemOnly": false,
       "leaderOnly": false
@@ -3436,8 +3460,8 @@
     },
     {
       "path": "src/lib/aos-sheet/writers/project.ts",
-      "loc": 632,
-      "hash": "ffd418a2"
+      "loc": 596,
+      "hash": "48ef9312"
     },
     {
       "path": "src/lib/api-auth.ts",
@@ -3576,8 +3600,8 @@
     },
     {
       "path": "src/lib/context-library/entities/affiliate-offer.entity.ts",
-      "loc": 90,
-      "hash": "64830a62"
+      "loc": 129,
+      "hash": "6336c288"
     },
     {
       "path": "src/lib/context-library/entities/ai-key.entity.ts",
@@ -3961,8 +3985,8 @@
     },
     {
       "path": "src/lib/nav/pages.ts",
-      "loc": 85,
-      "hash": "5cd3045d"
+      "loc": 87,
+      "hash": "d9590973"
     },
     {
       "path": "src/lib/notifications.ts",
@@ -4000,19 +4024,14 @@
       "hash": "1ba79750"
     },
     {
-      "path": "src/lib/offers/criteria.ts",
-      "loc": 84,
-      "hash": "4abd3bed"
-    },
-    {
       "path": "src/lib/offers/enrich.ts",
-      "loc": 209,
-      "hash": "80da0ce4"
+      "loc": 201,
+      "hash": "1dbb092d"
     },
     {
       "path": "src/lib/offers/list.ts",
-      "loc": 158,
-      "hash": "6da16bf3"
+      "loc": 161,
+      "hash": "fe1c3b74"
     },
     {
       "path": "src/lib/offers/mask.ts",
@@ -5171,6 +5190,18 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/affiliate-accounts",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/affiliate-accounts/[id]",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/affiliate-offers",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
@@ -5184,6 +5215,24 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/affiliate-offers/new",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/affiliate-profiles",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/affiliate-profiles/[id]",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/affiliate-profiles/new",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -6473,12 +6522,6 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
-      "subject": "/api/offers/[id]/criteria",
-      "detail": "api route có trong Atlas, không card nào owns_routes cover"
-    },
-    {
-      "type": "MISSING_CARD",
-      "severity": "red",
       "subject": "/api/offers/[id]/enrich",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
@@ -7055,6 +7098,20 @@
       "kind": "db"
     },
     {
+      "from": "/affiliate-accounts/[id]",
+      "fromType": "page",
+      "to": "AffiliateNetworkAccount",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "/affiliate-accounts",
+      "fromType": "page",
+      "to": "AffiliateNetworkAccount",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
       "to": "AffiliateOffer",
@@ -7128,6 +7185,20 @@
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
       "to": "User",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "/affiliate-profiles/[id]",
+      "fromType": "page",
+      "to": "AffiliateProfile",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "/affiliate-profiles",
+      "fromType": "page",
+      "to": "AffiliateProfile",
       "toType": "model",
       "kind": "db"
     },
@@ -8198,13 +8269,6 @@
     {
       "from": "src/lib/aos-sheet/writers/project.ts",
       "fromType": "lib",
-      "to": "Taxonomy",
-      "toType": "model",
-      "kind": "db"
-    },
-    {
-      "from": "src/lib/aos-sheet/writers/project.ts",
-      "fromType": "lib",
       "to": "User",
       "toType": "model",
       "kind": "db"
@@ -8591,20 +8655,6 @@
       "from": "src/lib/offers/blacklist-check.ts",
       "fromType": "lib",
       "to": "AffiliateOffer",
-      "toType": "model",
-      "kind": "db"
-    },
-    {
-      "from": "src/lib/offers/criteria.ts",
-      "fromType": "lib",
-      "to": "AffiliateOfferCriterion",
-      "toType": "model",
-      "kind": "db"
-    },
-    {
-      "from": "src/lib/offers/criteria.ts",
-      "fromType": "lib",
-      "to": "Taxonomy",
       "toType": "model",
       "kind": "db"
     },
@@ -9474,6 +9524,13 @@
       "from": "/affiliate-offers/new",
       "fromType": "page",
       "to": "/api/offers",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
+      "from": "/affiliate-profiles/new",
+      "fromType": "page",
+      "to": "/api/affiliate-profiles",
       "toType": "api",
       "kind": "http"
     },
@@ -10489,6 +10546,62 @@
       "kind": "import"
     },
     {
+      "from": "/affiliate-accounts/[id]",
+      "fromType": "page",
+      "to": "/affiliate-accounts/[id]",
+      "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-accounts/[id]",
+      "fromType": "page",
+      "to": "src/lib/access.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-accounts/[id]",
+      "fromType": "page",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-accounts/[id]",
+      "fromType": "page",
+      "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-accounts",
+      "fromType": "page",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-accounts",
+      "fromType": "page",
+      "to": "src/lib/access.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-accounts",
+      "fromType": "page",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-accounts",
+      "fromType": "page",
+      "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
       "to": "/affiliate-offers/[id]",
@@ -10710,6 +10823,76 @@
       "from": "/affiliate-offers",
       "fromType": "page",
       "to": "src/lib/offers/list.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles/[id]",
+      "fromType": "page",
+      "to": "/affiliate-profiles/[id]",
+      "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles/[id]",
+      "fromType": "page",
+      "to": "src/lib/access.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles/[id]",
+      "fromType": "page",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles/[id]",
+      "fromType": "page",
+      "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles/new",
+      "fromType": "page",
+      "to": "/affiliate-profiles/new",
+      "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles/new",
+      "fromType": "page",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles",
+      "fromType": "page",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles",
+      "fromType": "page",
+      "to": "src/lib/access.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles",
+      "fromType": "page",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles",
+      "fromType": "page",
+      "to": "src/lib/db.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -13816,6 +13999,13 @@
       "kind": "import"
     },
     {
+      "from": "src/components/pickers/AffiliateProfilePicker.tsx",
+      "fromType": "component",
+      "to": "src/components/pickers/PickerPanel.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
       "from": "src/components/pickers/OfferPicker.tsx",
       "fromType": "component",
       "to": "src/components/pickers/PickerPanel.tsx",
@@ -13826,6 +14016,13 @@
       "from": "src/components/pickers/PickerPanel.tsx",
       "fromType": "component",
       "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/pickers/RefLinkPicker.tsx",
+      "fromType": "component",
+      "to": "src/components/pickers/PickerPanel.tsx",
       "toType": "component",
       "kind": "import"
     },
@@ -14666,13 +14863,6 @@
       "toType": "lib",
       "kind": "import",
       "typeOnly": true
-    },
-    {
-      "from": "src/lib/aos-sheet/writers/project.ts",
-      "fromType": "lib",
-      "to": "src/lib/context-library/index.ts",
-      "toType": "lib",
-      "kind": "import"
     },
     {
       "from": "src/lib/aos-sheet/writers/project.ts",
@@ -16067,13 +16257,6 @@
       "from": "src/lib/offers/blacklist-check.ts",
       "fromType": "lib",
       "to": "src/lib/ws-scope.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/offers/criteria.ts",
-      "fromType": "lib",
-      "to": "src/lib/db.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -19393,24 +19576,6 @@
       "inlineSignals": []
     },
     {
-      "node": "/api/offers/[id]/criteria",
-      "nodeType": "api",
-      "file": "src/app/api/offers/[id]/criteria/route.ts",
-      "publicPolicy": null,
-      "gateStyle": "helper",
-      "locks": [
-        "authn",
-        "role",
-        "ws"
-      ],
-      "evidence": [
-        "helper:scopeWorkspaceId@25",
-        "helper:requireSession@34",
-        "helper:checkApiRole@55"
-      ],
-      "inlineSignals": []
-    },
-    {
       "node": "/api/offers/[id]/enrich-apply",
       "nodeType": "api",
       "file": "src/app/api/offers/[id]/enrich-apply/route.ts",
@@ -19422,8 +19587,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:checkApiRole@36",
-        "helper:scopeWorkspaceId@53"
+        "helper:checkApiRole@37",
+        "helper:scopeWorkspaceId@54"
       ],
       "inlineSignals": []
     },
@@ -19474,8 +19639,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:checkApiRole@56",
-        "helper:scopeWorkspaceId@66"
+        "helper:checkApiRole@54",
+        "helper:scopeWorkspaceId@64"
       ],
       "inlineSignals": []
     },
@@ -20902,6 +21067,43 @@
       "inlineSignals": []
     },
     {
+      "node": "/affiliate-accounts/[id]",
+      "nodeType": "page",
+      "file": "src/app/(dash)/affiliate-accounts/[id]/page.tsx",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@15"
+      ],
+      "inlineSignals": [
+        {
+          "signal": "page-redirect-gate",
+          "line": 18
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "node": "/affiliate-accounts",
+      "nodeType": "page",
+      "file": "src/app/(dash)/affiliate-accounts/page.tsx",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@15"
+      ],
+      "inlineSignals": []
+    },
+    {
       "node": "/affiliate-offers/[id]",
       "nodeType": "page",
       "file": "src/app/(dash)/affiliate-offers/[id]/page.tsx",
@@ -20962,6 +21164,57 @@
       ],
       "evidence": [
         "helper:requireSession@69"
+      ],
+      "inlineSignals": []
+    },
+    {
+      "node": "/affiliate-profiles/[id]",
+      "nodeType": "page",
+      "file": "src/app/(dash)/affiliate-profiles/[id]/page.tsx",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@16"
+      ],
+      "inlineSignals": [
+        {
+          "signal": "page-redirect-gate",
+          "line": 19
+        },
+        {
+          "signal": "page-redirect-gate",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "node": "/affiliate-profiles/new",
+      "nodeType": "page",
+      "file": "src/app/(dash)/affiliate-profiles/new/page.tsx",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@13"
+      ],
+      "inlineSignals": []
+    },
+    {
+      "node": "/affiliate-profiles",
+      "nodeType": "page",
+      "file": "src/app/(dash)/affiliate-profiles/page.tsx",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@15"
       ],
       "inlineSignals": []
     },
@@ -22376,6 +22629,24 @@
       "nodeType": "page"
     },
     {
+      "file": "src/app/(dash)/affiliate-accounts/[id]/AffiliateAccountDetailClient.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/affiliate-accounts/[id]",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/affiliate-accounts/[id]/page.tsx",
+      "rule": "R1_APP_PAGE_FILE",
+      "node": "/affiliate-accounts/[id]",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/affiliate-accounts/page.tsx",
+      "rule": "R1_APP_PAGE_FILE",
+      "node": "/affiliate-accounts",
+      "nodeType": "page"
+    },
+    {
       "file": "src/app/(dash)/affiliate-offers/[id]/_components/AdsTab.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/affiliate-offers/[id]",
@@ -22469,6 +22740,36 @@
       "file": "src/app/(dash)/affiliate-offers/page.tsx",
       "rule": "R1_APP_PAGE_FILE",
       "node": "/affiliate-offers",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/affiliate-profiles/[id]/AffiliateProfileDetailClient.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/affiliate-profiles/[id]",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/affiliate-profiles/[id]/page.tsx",
+      "rule": "R1_APP_PAGE_FILE",
+      "node": "/affiliate-profiles/[id]",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/affiliate-profiles/new/AffiliateProfileNewClient.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/affiliate-profiles/new",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/affiliate-profiles/new/page.tsx",
+      "rule": "R1_APP_PAGE_FILE",
+      "node": "/affiliate-profiles/new",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/affiliate-profiles/page.tsx",
+      "rule": "R1_APP_PAGE_FILE",
+      "node": "/affiliate-profiles",
       "nodeType": "page"
     },
     {
@@ -23672,6 +23973,12 @@
       "nodeType": "component"
     },
     {
+      "file": "src/components/pickers/AffiliateProfilePicker.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/pickers/AffiliateProfilePicker.tsx",
+      "nodeType": "component"
+    },
+    {
       "file": "src/components/pickers/OfferPicker.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/pickers/OfferPicker.tsx",
@@ -23681,6 +23988,12 @@
       "file": "src/components/pickers/PickerPanel.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/pickers/PickerPanel.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/pickers/RefLinkPicker.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/pickers/RefLinkPicker.tsx",
       "nodeType": "component"
     },
     {
@@ -25118,12 +25431,6 @@
       "nodeType": "lib"
     },
     {
-      "file": "src/lib/offers/criteria.ts",
-      "rule": "R4_LIB_FILE",
-      "node": "src/lib/offers/criteria.ts",
-      "nodeType": "lib"
-    },
-    {
       "file": "src/lib/offers/enrich.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/offers/enrich.ts",
@@ -26117,7 +26424,7 @@
           },
           {
             "file": "src/lib/aos-sheet/writers/project.ts",
-            "line": 77
+            "line": 79
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -26134,7 +26441,7 @@
           },
           {
             "file": "src/lib/aos-sheet/writers/project.ts",
-            "line": 79
+            "line": 81
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -26905,7 +27212,7 @@
           },
           {
             "file": "src/lib/aos-sheet/writers/project.ts",
-            "line": 44
+            "line": 46
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -27937,7 +28244,7 @@
           },
           {
             "file": "src/lib/taxonomy/database-items.mjs",
-            "line": 15
+            "line": 19
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -30836,9 +31143,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3637,
-    "gate": 371,
-    "total": 4008
+    "edge": 3687,
+    "gate": 375,
+    "total": 4062
   },
   "playbookBasenameConflict": []
 }

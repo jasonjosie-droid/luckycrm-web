@@ -40,29 +40,32 @@ export const OFFER_SELECT_FULL = {
     payoutModel: true,
     affiliateNetwork: true,
     defaultCurrency: true,
-    // K7b (2026-08-17): tc1..tc4 đã bỏ (D79 · prod 0 tick khi đo) — thay bằng bảng
-    // nối AffiliateOfferCriterion (dropdown tiêu chí theo nhánh · V3).
-    // K7b V1 · 6 cột hồ sơ:
+    // K7b V1 · 5 cột hồ sơ. K-AFFPROFILE-MODEL M2 (2026-09-13 · Master 2 · D434/
+    // D438): ppcStatus DROPPED (Taxonomy PPC_STATUS retired · D434). AffiliateOfferCriterion
+    // table dropped in this kỳ → criteria include already gone.
     startedAt: true,
     stoppedAt: true,
-    ppcStatus: true,
     nicheMajor: true,
     supportEmail: true,
     rating: true,
-    // K7b V4 · 5 cột tài khoản (KHÔNG select regPasswordEnc — bí mật, đường đọc
-    // riêng có gate FOUNDER+ server-side; list view chỉ cần biết `hasRegPassword`).
-    regEmail: true,
-    kycName: true,
-    walletType: true,
-    walletAddress: true,
-    registeredAt: true,
+    // K-AFFPROFILE-MODEL M2 (2026-09-13 · D420/D426 · R-M4):
+    // 5 legacy account cols (regEmail · kycName · walletType · walletAddress ·
+    // registeredAt) + regPasswordEnc DROPPED. Password + credentials now live
+    // on AffiliateNetworkAccount. Consumers that displayed these fields on the
+    // offer surface (ProfileForm/ProfileTab) reach through the new picker +
+    // /affiliate-accounts page instead.
     assignedEmployee: { select: { id: true, name: true } },
     createdById: true,
     searchedAt: true,
     notes: true,
     createdAt: true,
     updatedAt: true,
-    _count: { select: { assignedAccounts: true, childOffers: true, commissions: true } },
+    // K-AFFPROFILE-MODEL M2 (2026-09-13 · D401 + D438):
+    // _count includes both `childOffers` (legacy · rows = 0 post-M2 seed DELETE
+    // · col kept nullable per D438 defer for kỳ 4/5 sweep) and `participations`
+    // (new attribution unit). Consumers should prefer `participations` count;
+    // `childOffers` is 0 for every offer post-M2 seed DELETE.
+    _count: { select: { assignedAccounts: true, childOffers: true, participations: true, commissions: true } },
 } as const;
 
 async function listOffersRaw(where: Prisma.AffiliateOfferWhereInput, take: number) {
