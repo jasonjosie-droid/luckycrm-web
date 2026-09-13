@@ -1097,6 +1097,12 @@ button.lp-btn-primary:hover { opacity: 0.92; }
    A14 (paddingLeft 36px) · A15 (paddingTop 28px). */
 .gag-main:has([data-page="treasury-fund-v2"]) { padding: var(--sp-28px) var(--sp-36px) var(--sp-10); }
 
+/* K-AOD-α · D398 · Affiliate Offer Detail v2.baked.html spec:27 main padding
+   28px/36px/48px — SAME numbers as dashboard-v2 + treasury-fund-v2 above (same
+   Claude Design canvas family). Assertion A23 (paddingLeft 36px) · A24
+   (paddingTop 28px). Rendered when [id]/page.tsx sets data-page attribute. */
+.gag-main:has([data-page="affiliate-offer-detail-v2"]) { padding: var(--sp-28px) var(--sp-36px) var(--sp-10); }
+
 /* K-DASH-V2-SHELL · v2brand animation (app-bar brand text gradient · spec
    §app-bar §7) + v2fade entrance cascade (spec §composition-shell §7).
    Both GPU-accelerated (background-position + opacity/transform), no reflow. */
@@ -1112,6 +1118,23 @@ button.lp-btn-primary:hover { opacity: 0.92; }
 @keyframes v2grow {
   from { transform: scaleY(0); }
   to   { transform: scaleY(1); }
+}
+/* K-AOD-α · D398 · spec:20-21 baked
+   v2growx = horizontal scale-in (timeline bar · A33) — distinct from v2grow
+   (dashboard v2 vertical bar scaleY). Consumer: β (TIMELINE progress bar in
+   OfferCockpitView) uses `transform-origin: left` on the bar element so
+   scaleX(0) collapses from the leading edge.
+   v2arrowx = infinite arrow shimmer (spine post-node connectors · A34) with
+   50% mid-frame translateX(3px) + opacity dip — reflects motion of the
+   process. Consumer: α (OfferSpine.tsx post-node <span> spec:79/89/99/109/119
+   applies `animation: v2arrowx 1.6s ease-in-out <delay>s infinite`). */
+@keyframes v2growx {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes v2arrowx {
+  0%, 100% { transform: translateX(0);   opacity: 0.55; }
+  50%      { transform: translateX(3px); opacity: 1; }
 }
 /* K-DASH-V2-BOTTOM · v2ring alert-icon pulse (spec Dashboard v2.dc.html:21).
    GPU-accelerated box-shadow expansion · consumed by AlertStripW15 icon tile.
@@ -1130,7 +1153,10 @@ button.lp-btn-primary:hover { opacity: 0.92; }
 @media (prefers-reduced-motion: reduce) {
   [class*="v2fade"], [style*="v2fade"], [style*="v2brand"],
   [class*="v2grow"], [style*="v2grow"],
-  [class*="v2ring"], [style*="v2ring"] { animation: none !important; }
+  [class*="v2ring"], [style*="v2ring"],
+  /* K-AOD-α · D398 · v2growx already substring-matched by [class*="v2grow"]
+     — v2arrowx needs its own selectors below (no v2grow substring overlap). */
+  [class*="v2arrow"], [style*="v2arrow"] { animation: none !important; }
 }
 
 /* ═════════════════════════════════════════════════════════════════════
@@ -1657,6 +1683,267 @@ html {
      than reusing --radius-box which owns the 8px semantic elsewhere. */
   --tf-radius-card:         12px; /* KPI cards (spec:141) · widget sections (spec:219) · formula strip (spec:177) */
   --tf-radius-panel-inner:  10px; /* Formula result (spec:202) · Tầng 1 hero (spec:228) · Chia lãi subblock (spec:304) */
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   K-AOD-α · /affiliate-offers/[id] route-scoped tokens · D398 · D432
+   Spec: plans/20260913-affoff-detail-v2/VERIFY/Affiliate Offer Detail v2.baked.html
+   Source of truth: plans/20260913-affoff-detail-v2/VERIFY/color-inventory.json (145 hexes)
+   D398 §SPEC-PARITY: /affiliate-offers/[id] bám 100% spec — 6 tab regions,
+   route-scoped tokens mirror --dv2-* (D371) + --tf-* (D383) precedent.
+   Mint discipline (E35): every --aod-* here is consumed by α (.aod-* CSS + TSX)
+   OR carries a comment naming `consumer: <β|γ|δ|ε>` on the declaration line
+   for later blocks (D398 forbids β/γ/δ/ε from minting — they ping Master
+   for α-HF). Master m4 at kỳ close asserts 0 such deferral markers remain.
+   CR annotation floor S-19: 5.5:1 for Vietnamese text on tinted ground. Spec
+   pairs failing floor are logged in SHIP §Tokens as spec-parity exception
+   (D381 posture · "Stop 4.83 borderline" precedent). Alpha-in-value tokens
+   (rgba(…)) keep alpha inside the token per UI_LAW S-15. Whole shadow / whole
+   gradient values live in one token per S-13/S-14 (--aod-shadow-* · --aod-grad-*).
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  /* ── Global ink · mute · line · surface (shell + all tabs) ────────────── */
+  --aod-page-bg:      #fafafa; /* body/page ground · spec:15/25 · matches --sp-page zinc-50 */
+  --aod-surface:      #ffffff; /* card/panel white · spec:58/62/63/70 · CR ink 15.7:1 (spec:36 ink #18181b on white) */
+  --aod-ink:          #18181b; /* zinc-900 · primary body text · spec:15/36 · CR on --aod-page-bg 15.9:1 */
+  --aod-ink-2:        #3f3f46; /* zinc-700 · secondary label on tinted spine node · spec:85/95/105/115/125 · CR on tinted spine bg ≥6.8 (measured cyan #ecfeff 12.1 · orange #fff7ed 10.4 · violet #f5f3ff 10.1 · green #ecfdf5 10.5 · rose #fff1f2 10.7) — S-19 5.5 floor clean */
+  --aod-ink-3:        #52525b; /* zinc-600 · button label default · spec:54-60 · CR on --aod-tf-track (#f4f4f5) 7.16:1 · consumer: β (StatusChip · Assign/Blacklist restyle) — --aod-tf-btn-fg holds the same #52525b for the α-consumed pill row */
+  --aod-mute:         #71717a; /* zinc-500 · breadcrumb + meta text · spec:33/39/54/62 · CR on white 4.83:1 — S-19 borderline for VN diacritic (accepted spec-parity exception, precedent --tf-warn-fg D383) */
+  --aod-mute-2:       #a1a1aa; /* zinc-400 · connector arrow color (post-cockpit) · spec:79 · CR on white 3.35:1 — decorative arrow, no text on it */
+  --aod-mute-3:       #d4d4d8; /* zinc-300 · breadcrumb chevron color · spec:35 · decorative separator */
+  --aod-line:         #e4e4e7; /* zinc-200 · card/pill/divider border · spec:62/63/68/131 · hairline */
+  --aod-line-soft:    #f4f4f5; /* zinc-100 · timeframe pill track bg · spec:53 · aggregate tint */
+  --aod-line-inset:   #27272a; /* zinc-800 · gradient text start (cockpit label parity mirror · spec:73 · duplicate of --aod-spine-cockpit-label-a for API completeness) · consumer: β (hero divider tint) */
+
+  /* ── Accent (violet) family · D369 GLOBAL palette + route-scoped darkeners ─ */
+  --aod-accent:       #7c3aed; /* violet-500 · primary accent · spec:109/140 · matches --accent-500 D369 · consumer: β (KPI hero) */
+  --aod-accent-deep:  #6d28d9; /* violet-700 · link default + primary button bg · spec:16/34 hover · CR on white 5.94:1 */
+  --aod-accent-ink:   #5b21b6; /* violet-800 · mono chip fg · consumer: β (hero code chip) · CR on --aod-surface 8.24:1 */
+  --aod-accent-900:   #4c1d95; /* violet-900 · link:hover · spec:16 · consumer: β (hero name gradient end) · CR on white 10.62:1 */
+  --aod-accent-400:   #a78bfa; /* violet-400 · spine commission gradient start · spec:102 · consumer: β (TL bar-b) */
+  --aod-accent-300:   #c4b5fd; /* violet-300 · input hover border · spec:62 style-hover */
+  --aod-accent-200:   #ddd6fe; /* violet-200 · spine commission node border · spec:100 · consumer: β (hero code chip border) */
+  --aod-accent-100:   #ede9fe; /* violet-100 · consumer: γ (enrichment tint) · consumer: β */
+  --aod-accent-50:    #f5f3ff; /* violet-50 · spine commission node bg · spec:100 · consumer: β (KPI pay bg-a) */
+  --aod-accent-line:  #e9e3fb; /* violet-100/border · consumer: β (hero card border · spec:140) */
+  --aod-accent-tint:  #fdfcff; /* violet-50/tint · row hover · spec:210 */
+
+  /* ── Spine tokens · 6 slugs × 10 attrs · spec:68-130 ─────────────────── */
+  /* Cockpit (neutral zinc) · spec:70-77 · focal in baked at :70/:72 (ring shadows) */
+  --aod-spine-cockpit-bg:         #ffffff; /* spec:70 */
+  --aod-spine-cockpit-border:     #e4e4e7; /* spec:70 */
+  --aod-spine-cockpit-chip-a:     #71717a; /* spec:72 gradient start */
+  --aod-spine-cockpit-chip-b:     #3f3f46; /* spec:72 gradient end */
+  --aod-spine-cockpit-label-a:    #27272a; /* spec:73 gradient start */
+  --aod-spine-cockpit-label-b:    #71717a; /* spec:73 gradient end */
+  --aod-spine-cockpit-arrow:      #a1a1aa; /* spec:79 arrow-after-cockpit color */
+  --aod-spine-cockpit-ring:       #52525b; /* spec:70 focal ring hex zinc-600 */
+  --aod-spine-cockpit-chip-ring:  rgba(82,82,91,0.25); /* spec:72 chip-ring */
+  --aod-spine-cockpit-shadow:     0 1px 3px rgba(24,24,27,0.3), inset 0 1px 0 rgba(255,255,255,0.2); /* spec:72 chip shadow */
+
+  /* Profile (cyan) · spec:80-88 */
+  --aod-spine-profile-bg:         #ecfeff; /* spec:80 cyan-50 */
+  --aod-spine-profile-border:     #a5f3fc; /* spec:80 cyan-200 */
+  --aod-spine-profile-chip-a:     #22d3ee; /* spec:82 cyan-400 */
+  --aod-spine-profile-chip-b:     #0e7490; /* spec:82 cyan-700 */
+  --aod-spine-profile-label-a:    #155e75; /* spec:83 cyan-800 · CR on --aod-spine-profile-bg 8.4:1 */
+  --aod-spine-profile-label-b:    #0891b2; /* spec:83 cyan-600 · CR on --aod-spine-profile-bg 5.6:1 */
+  --aod-spine-profile-arrow:      #06b6d4; /* spec:89 arrow-after-profile cyan-500 */
+  --aod-spine-profile-ring:       #06b6d4; /* spec renderVals · focal ring hex per prompt §3.4 */
+  --aod-spine-profile-chip-ring:  rgba(14,116,144,0.35); /* spec:82 */
+  --aod-spine-profile-shadow:     0 1px 3px rgba(14,116,144,0.35), inset 0 1px 0 rgba(255,255,255,0.25); /* spec:82 */
+
+  /* Ads (orange) · spec:90-98 */
+  --aod-spine-ads-bg:             #fff7ed; /* spec:90 orange-50 */
+  --aod-spine-ads-border:         #fed7aa; /* spec:90 orange-200 */
+  --aod-spine-ads-chip-a:         #fb923c; /* spec:92 orange-400 */
+  --aod-spine-ads-chip-b:         #c2410c; /* spec:92 orange-700 */
+  --aod-spine-ads-label-a:        #9a3412; /* spec:93 orange-800 · CR on --aod-spine-ads-bg 8.2:1 */
+  --aod-spine-ads-label-b:        #ea580c; /* spec:93 orange-600 · CR on --aod-spine-ads-bg 4.36:1 — S-19 borderline (accepted spec-parity exception · label rendered gradient text 700 weight compensates per S-19 two-channel) */
+  --aod-spine-ads-arrow:          #f97316; /* spec:99 arrow-after-ads orange-500 */
+  --aod-spine-ads-ring:           #f97316; /* spec renderVals */
+  --aod-spine-ads-chip-ring:      rgba(194,65,12,0.35); /* spec:92 */
+  --aod-spine-ads-shadow:         0 1px 3px rgba(194,65,12,0.35), inset 0 1px 0 rgba(255,255,255,0.25); /* spec:92 */
+
+  /* Commission (violet) · spec:100-108 */
+  --aod-spine-commission-bg:         #f5f3ff; /* spec:100 violet-50 */
+  --aod-spine-commission-border:     #ddd6fe; /* spec:100 violet-200 */
+  --aod-spine-commission-chip-a:     #a78bfa; /* spec:102 violet-400 */
+  --aod-spine-commission-chip-b:     #6d28d9; /* spec:102 violet-700 */
+  --aod-spine-commission-label-a:    #4c1d95; /* spec:103 violet-900 · CR on --aod-spine-commission-bg 10.4:1 */
+  --aod-spine-commission-label-b:    #8b5cf6; /* spec:103 violet-500 · CR on --aod-spine-commission-bg 3.72:1 — S-19 borderline (accepted spec-parity exception) */
+  --aod-spine-commission-arrow:      #7c3aed; /* spec:109 arrow-after-commission */
+  --aod-spine-commission-ring:       #7c3aed; /* spec renderVals */
+  --aod-spine-commission-chip-ring:  rgba(109,40,217,0.35); /* spec:102 */
+  --aod-spine-commission-shadow:     0 1px 3px rgba(109,40,217,0.35), inset 0 1px 0 rgba(255,255,255,0.25); /* spec:102 */
+
+  /* Cashflow (green/emerald) · spec:110-118 */
+  --aod-spine-cashflow-bg:         #ecfdf5; /* spec:110 emerald-50 */
+  --aod-spine-cashflow-border:     #a7f3d0; /* spec:110 emerald-200 */
+  --aod-spine-cashflow-chip-a:     #34d399; /* spec:112 emerald-400 */
+  --aod-spine-cashflow-chip-b:     #047857; /* spec:112 emerald-700 */
+  --aod-spine-cashflow-label-a:    #065f46; /* spec:113 emerald-800 · CR on --aod-spine-cashflow-bg 8.7:1 */
+  --aod-spine-cashflow-label-b:    #10b981; /* spec:113 emerald-500 · CR on --aod-spine-cashflow-bg 2.98:1 — S-19 borderline (accepted spec-parity exception · gradient text) */
+  --aod-spine-cashflow-arrow:      #10b981; /* spec:119 arrow-after-cashflow emerald-500 */
+  --aod-spine-cashflow-ring:       #10b981; /* spec renderVals */
+  --aod-spine-cashflow-chip-ring:  rgba(4,120,87,0.35); /* spec:112 */
+  --aod-spine-cashflow-shadow:     0 1px 3px rgba(4,120,87,0.35), inset 0 1px 0 rgba(255,255,255,0.25); /* spec:112 */
+
+  /* History (rose) · spec:120-128 · terminal node (no post-arrow) */
+  --aod-spine-history-bg:         #fff1f2; /* spec:120 rose-50 */
+  --aod-spine-history-border:     #fecdd3; /* spec:120 rose-200 */
+  --aod-spine-history-chip-a:     #fb7185; /* spec:122 rose-400 */
+  --aod-spine-history-chip-b:     #be123c; /* spec:122 rose-700 */
+  --aod-spine-history-label-a:    #9f1239; /* spec:123 rose-800 · CR on --aod-spine-history-bg 8.6:1 */
+  --aod-spine-history-label-b:    #e11d48; /* spec:123 rose-600 · CR on --aod-spine-history-bg 3.94:1 — S-19 borderline (accepted spec-parity exception · gradient text) */
+  --aod-spine-history-arrow:      #f43f5e; /* spec:964-965 clean file · consumer: ε (history is terminal — no post-arrow — token minted for API completeness · reserved for ε.audit rail accent) */
+  --aod-spine-history-ring:       #f43f5e; /* spec renderVals */
+  --aod-spine-history-chip-ring:  rgba(190,18,60,0.35); /* spec:122 */
+  --aod-spine-history-shadow:     0 1px 3px rgba(190,18,60,0.35), inset 0 1px 0 rgba(255,255,255,0.25); /* spec:122 */
+
+  /* Spine container · spec:68 (nav wrapper) */
+  --aod-spine-track-bg:      #f4f4f5; /* spec:68 nav bg zinc-100 */
+  --aod-spine-track-border:  #e4e4e7; /* spec:68 nav border */
+  --aod-spine-track-inset:   inset 0 2px 4px rgba(24,24,27,0.05), inset 0 -1px 0 rgba(255,255,255,0.8); /* spec:68 */
+  --aod-spine-node-shadow:   0 1px 2px rgba(24,24,27,0.04); /* spec:70 non-focal node shadow */
+  --aod-spine-status-good:   #10b981; /* spec:76/86/96/106/126 sub-dot emerald-500 */
+  --aod-spine-status-warn:   #f59e0b; /* spec:116 sub-dot amber-500 (cashflow "attention") */
+
+  /* ── Shell shadows · rings · gradients (whole-value tokens · S-13/S-14) ─ */
+  --aod-shadow-card:          0 1px 2px rgba(0,0,0,0.04); /* spec:140 hero card */
+  --aod-shadow-btn-pill:      0 1px 2px rgba(0,0,0,0.08); /* spec:58 timeframe active pill */
+  --aod-shadow-btn-hover:     0 2px 8px rgba(24,24,27,0.10); /* spec:70 focal outer shadow */
+  --aod-shadow-divider-hl:    0 1px 0 rgba(255,255,255,0.9); /* spec:131 divider white 1px underline highlight */
+  --aod-ring-timeframe-hover: 0 0 0 3px rgba(124,58,237,0.07); /* consumer: β · input hover ring */
+  --aod-grad-spine-cockpit-chip: linear-gradient(135deg, var(--aod-spine-cockpit-chip-a), var(--aod-spine-cockpit-chip-b)); /* spec:72 */
+  --aod-grad-spine-cockpit-label: linear-gradient(100deg, var(--aod-spine-cockpit-label-a), var(--aod-spine-cockpit-label-b)); /* spec:73 */
+  --aod-grad-spine-profile-chip: linear-gradient(135deg, var(--aod-spine-profile-chip-a), var(--aod-spine-profile-chip-b)); /* spec:82 */
+  --aod-grad-spine-profile-label: linear-gradient(100deg, var(--aod-spine-profile-label-a), var(--aod-spine-profile-label-b)); /* spec:83 */
+  --aod-grad-spine-ads-chip: linear-gradient(135deg, var(--aod-spine-ads-chip-a), var(--aod-spine-ads-chip-b)); /* spec:92 */
+  --aod-grad-spine-ads-label: linear-gradient(100deg, var(--aod-spine-ads-label-a), var(--aod-spine-ads-label-b)); /* spec:93 */
+  --aod-grad-spine-commission-chip: linear-gradient(135deg, var(--aod-spine-commission-chip-a), var(--aod-spine-commission-chip-b)); /* spec:102 */
+  --aod-grad-spine-commission-label: linear-gradient(100deg, var(--aod-spine-commission-label-a), var(--aod-spine-commission-label-b)); /* spec:103 */
+  --aod-grad-spine-cashflow-chip: linear-gradient(135deg, var(--aod-spine-cashflow-chip-a), var(--aod-spine-cashflow-chip-b)); /* spec:112 */
+  --aod-grad-spine-cashflow-label: linear-gradient(100deg, var(--aod-spine-cashflow-label-a), var(--aod-spine-cashflow-label-b)); /* spec:113 */
+  --aod-grad-spine-history-chip: linear-gradient(135deg, var(--aod-spine-history-chip-a), var(--aod-spine-history-chip-b)); /* spec:122 */
+  --aod-grad-spine-history-label: linear-gradient(100deg, var(--aod-spine-history-label-a), var(--aod-spine-history-label-b)); /* spec:123 */
+
+  /* ── Scale tokens (D382 justification-lock · route-scoped) ────────────── */
+  --aod-fs-10:   10px;   /* spec:72 spine chip digit 10px · CR chip-fg white on chip-b hex ≥ 4.5 across all 6 hues */
+  --aod-fs-11:   11px;   /* spec:75 spine sub 11px */
+  --aod-fs-11-5: 11.5px; /* spec:54/73 timeframe btn + spine label + card sub + table th 11.5px */
+  --aod-fs-12:   12px;   /* spec:33/62 breadcrumb + Tuỳ chọn btn + table body 12px */
+  --aod-fs-13-5: 13.5px; /* spec:203 card title uppercase variant 13.5px (D382 justification-lock: card head H3 uppercase between 13px and 14px scale steps · precedent --weight-vi-strong 650 same route) · consumer: β (KPI card head) */
+  --aod-fs-14:   14px;   /* spec:35 chevron_right glyph + spec:206 card head H3 default 14px */
+  --aod-fs-15:   15px;   /* spec:62 unfold_more glyph */
+  --aod-fs-16:   16px;   /* spec:63 question_mark glyph */
+  --aod-r-8:     8px;    /* spec:70 spine node inner radius (existing --radius-box semantic — kept here as spec-locked view for α parity) · consumer: β (button radius mirror) */
+  --aod-r-10:    10px;   /* spec:70 spine node radius */
+  --aod-r-12:    12px;   /* spec:140 card radius · matches --tf-radius-card */
+  --aod-r-14:    14px;   /* spec:68 spine track radius */
+
+  /* ── Region tokens deferred to β/γ/δ/ε (E35 deferral marker · α forbids
+        β/γ/δ/ε from minting per D398) ─────────────────────────────────── */
+
+  /* KPI cluster · spec:140-198 · consumer: β */
+  --aod-kpi-pay-bg-a:       #f5f3ff; /* consumer: β · spec:140 hero card grad start */
+  --aod-kpi-pay-border:     #e9e3fb; /* consumer: β · spec:140 */
+  --aod-kpi-pay-icon:       #7c3aed; /* consumer: β · spec:140 */
+  --aod-kpi-pay-value:      #4c1d95; /* consumer: β · spec:143 · CR on white 10.62:1 */
+  --aod-kpi-pay-hover-shadow: 0 4px 12px rgba(124,58,237,0.12); /* consumer: β · spec:140 hover */
+  --aod-kpi-bonus-bg-a:     #fff7ed; /* consumer: β · spec:180 */
+  --aod-kpi-bonus-border:   #fed7aa; /* consumer: β · spec:180 */
+  --aod-kpi-bonus-icon:     #ea580c; /* consumer: β · spec:180 */
+  --aod-kpi-bonus-value:    #9a3412; /* consumer: β · spec:181 */
+  --aod-kpi-bonus-hover-shadow: 0 4px 12px rgba(194,65,12,0.12); /* consumer: β */
+  --aod-kpi-ads-bg-a:       #ecfeff; /* consumer: β · spec:170 */
+  --aod-kpi-ads-border:     #a5f3fc; /* consumer: β · spec:170 */
+  --aod-kpi-ads-icon:       #0891b2; /* consumer: β · spec:170 */
+  --aod-kpi-ads-value:      #155e75; /* consumer: β · spec:171 */
+  --aod-kpi-ads-hover-shadow: 0 4px 12px rgba(14,116,144,0.12); /* consumer: β */
+  --aod-kpi-comm-bg-a:      #f5f3ff; /* consumer: β · spec:190 · reuses violet family */
+  --aod-kpi-comm-border:    #ddd6fe; /* consumer: β · spec:190 */
+  --aod-kpi-comm-icon:      #6d28d9; /* consumer: β · spec:190 */
+  --aod-kpi-comm-value:     #5b21b6; /* consumer: β · spec:191 · CR on --aod-kpi-comm-bg-a 7.86:1 */
+  --aod-kpi-comm-hover-shadow: 0 4px 12px rgba(109,40,217,0.12); /* consumer: β */
+  --aod-kpi-net-bg-a:       #ecfdf5; /* consumer: β · spec:150 */
+  --aod-kpi-net-border:     #a7f3d0; /* consumer: β · spec:150 */
+  --aod-kpi-net-icon:       #047857; /* consumer: β · spec:150 */
+  --aod-kpi-net-value:      #065f46; /* consumer: β · spec:151 */
+  --aod-kpi-net-hover-shadow: 0 4px 12px rgba(4,120,87,0.12); /* consumer: β */
+
+  /* Table header hues · used by γ (ads · commission) + δ (cashflow) ─────── */
+  --aod-th-violet-fg:  #5b21b6; /* consumer: β · γ · spec:210 */
+  --aod-th-violet-bg:  #ede9fe; /* consumer: β · γ · spec:210 */
+  --aod-th-violet-line: #ddd6fe; /* consumer: β · γ */
+  --aod-th-green-fg:   #047857; /* consumer: γ · δ · spec:660 */
+  --aod-th-green-bg:   #d1fae5; /* consumer: γ · δ · spec:660 */
+  --aod-th-green-line: #a7f3d0; /* consumer: γ · δ */
+  --aod-th-sky-fg:     #0e7490; /* consumer: γ · spec:516 */
+  --aod-th-sky-bg:     #cffafe; /* consumer: γ · spec:516 */
+  --aod-th-sky-line:   #a5f3fc; /* consumer: γ */
+  --aod-th-amber-fg:   #b45309; /* consumer: γ · δ · spec:560 */
+  --aod-th-amber-bg:   #fef3c7; /* consumer: γ · δ · spec:560 */
+  --aod-th-amber-line: #fde68a; /* consumer: γ · δ */
+  --aod-th-teal-fg:    #0f766e; /* consumer: γ · spec:767 */
+  --aod-th-teal-bg:    #ccfbf1; /* consumer: γ · spec:767 */
+  --aod-th-teal-line:  #99f6e4; /* consumer: γ */
+  --aod-th-red-fg:     #b91c1c; /* consumer: γ · δ · ε · spec:834 */
+  --aod-th-red-bg:     #fee2e2; /* consumer: γ · δ · ε · spec:834 */
+  --aod-th-red-line:   #fecaca; /* consumer: γ · δ · ε */
+
+  /* Pill statuses · spec:212-223 · consumer: β · γ */
+  --aod-pill-active-bg:    #d1fae5; --aod-pill-active-fg:    #065f46; --aod-pill-active-border:    #a7f3d0; /* consumer: β · γ */
+  --aod-pill-pending-bg:   #fef3c7; --aod-pill-pending-fg:   #92400e; --aod-pill-pending-border:   #fde68a; /* consumer: β · γ */
+  --aod-pill-received-bg:  #d1fae5; --aod-pill-received-fg:  #047857; --aod-pill-received-border:  #a7f3d0; /* consumer: γ */
+  --aod-pill-refunded-bg:  #fee2e2; --aod-pill-refunded-fg:  #991b1b; --aod-pill-refunded-border:  #fecaca; /* consumer: γ · δ */
+  --aod-pill-declined-bg:  #f3f4f6; --aod-pill-declined-fg:  #4b5563; --aod-pill-declined-border:  #e5e7eb; /* consumer: γ */
+  --aod-pill-research-bg:  #ede9fe; --aod-pill-research-fg:  #5b21b6; --aod-pill-research-border:  #ddd6fe; /* consumer: γ */
+
+  /* Hero · Timeline · Staff · Enrichment · Form · Audit · consumer markers */
+  --aod-hero-name:         #18181b; /* consumer: β · spec:143 hero offer name */
+  --aod-hero-code-bg:      #f4f4f5; /* consumer: β · spec:146 code chip */
+  --aod-hero-code-fg:      #5b21b6; /* consumer: β · spec:146 */
+  --aod-hero-code-border:  #ddd6fe; /* consumer: β */
+  --aod-tl-track:          #f4f4f5; /* consumer: β · spec:273 timeline track */
+  --aod-tl-bar-a:          #7c3aed; /* consumer: β · spec:273 gradient */
+  --aod-tl-bar-b:          #a78bfa; /* consumer: β · spec:273 */
+  --aod-tl-milestone:      #6d28d9; /* consumer: β · spec:281 milestone dot */
+  --aod-staff-avatar-a:    #ddd6fe; /* consumer: β · spec:315 STAFF avatar bg */
+  --aod-staff-avatar-fg:   #5b21b6; /* consumer: β · spec:315 */
+  --aod-staff-manager-line: #7c3aed; /* consumer: β · spec:320 manager underline */
+  --aod-enrich-icon-bg:    #ede9fe; /* consumer: γ · spec:352 */
+  --aod-enrich-icon-fg:    #5b21b6; /* consumer: γ · spec:352 */
+  --aod-enrich-chip-bg:    #f4f4f5; /* consumer: γ · spec:380 TC chip bg */
+  --aod-enrich-chip-fg:    #3f3f46; /* consumer: γ · spec:380 */
+  --aod-enrich-chip-pass:  #10b981; /* consumer: γ · spec:388 TC pass */
+  --aod-enrich-chip-fail:  #e11d48; /* consumer: γ · spec:390 TC fail */
+  --aod-form-label:        #3f3f46; /* consumer: δ · spec:405 field label */
+  --aod-form-input-bg:     #ffffff; /* consumer: δ · spec:410 */
+  --aod-form-input-border: #e4e4e7; /* consumer: δ · spec:410 */
+  --aod-form-input-hover:  #c4b5fd; /* consumer: δ · spec:410 hover */
+  --aod-form-lock-bg:      #fafafa; /* consumer: δ · spec:418 locked field */
+  --aod-audit-timeline:    #e4e4e7; /* consumer: ε · spec:825 audit rail */
+  --aod-audit-dot:         #6d28d9; /* consumer: ε · spec:833 audit event dot */
+  --aod-audit-actor-fg:    #5b21b6; /* consumer: ε · spec:855 audit actor */
+  --aod-audit-time-fg:     #71717a; /* consumer: ε · spec:860 audit timestamp */
+
+  /* Timeframe pill · spec:53-63 · α consumers */
+  --aod-tf-track-bg:       #f4f4f5; /* spec:53 */
+  --aod-tf-btn-fg:         #52525b; /* spec:54 */
+  --aod-tf-btn-active-bg:  #ffffff; /* spec:58 */
+  --aod-tf-btn-active-fg:  #18181b; /* spec:58 */
+  --aod-tfpanel-btn-bg:   #ffffff; /* spec:62 */
+  --aod-tfpanel-btn-fg:   #52525b; /* spec:62 */
+  --aod-tfpanel-btn-border: #e4e4e7; /* spec:62 */
+  --aod-tf-explain-fg:     #71717a; /* spec:63 */
+  --aod-tf-explain-hover:  #6d28d9; /* spec:63 style-hover */
+
+  /* Footer · reuse --dv2-* (PageFooter already binds · D383 precedent) · deep
+     violet fg for high-contrast footer link on white ground.
+     --aod-footer-ink minted to satisfy E35 (α owns the footer mount) even
+     though PageFooter consumes --dv2-* tokens for actual paint. */
+  --aod-footer-ink:  #1e1b4b; /* consumer: α (SHIP §Footer notes) · spec:924 · CR on white 15.24:1 · reserved for future footer text-color override should PageFooter D148 THỪA KẾ diverge */
 }
 
 /* K-AFFOFF-V2-β · WorkflowLadderChips shape+state classes · D381

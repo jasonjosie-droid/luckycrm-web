@@ -1,0 +1,431 @@
+/* K-AOD-α · D398 · .aod-* class family — spec-parity restyle of
+   /affiliate-offers/[id] against Affiliate Offer Detail v2.dc.html (bám 100%
+   shape/padding/effect/scale/color). Consumes --aod-* route-scoped tokens
+   minted in globals.css (K-AOD-α block after --tf-*). Precedent: sibling of
+   ../treasury/fund/treasury-fund-v2.css (D383) and .dv2-* family (D371).
+
+   NAMING: prefix `.aod-*`. No collision with existing families:
+     `.tf-*`     = Timeframe picker (globals.css L1747-1791). New pill variant
+                   in TimeframeControl uses `.aod-tf-*` to stay clear.
+     `.tfv2-*`   = Treasury Fund v2 skin (D383).
+     `.dv2-*`    = Dashboard v2 skin (D371).
+   Custom properties stay `--aod-*` per D398 §Tokens.
+
+   NO `@layer components` wrapper: file imported directly as standalone
+   stylesheet (Next.js per-file CSS · not concatenated into globals.css
+   PostCSS graph — `@layer components` here fails the build). Matches
+   precedent treasury-fund-v2.css.
+
+   Keyframes v2fade/v2growx/v2arrowx REUSED from globals.css K-DASH-V2-SHELL +
+   K-AOD-α blocks (identical to spec:18/20/21) — RULE-3 forbids a second copy.
+
+   BLOCK APPEND MARKERS (β/γ/δ/ε append tab-specific rules under their marker
+   below · never edit another block's rules · D303 · RULES_COMMON §1). The
+   four marker lines each read `═══ <block> · <tabs> appends ═══` and live at
+   the bottom of this file — search for them there. */
+
+/* ─── Page shell — spec:29 max-width 1560 wrapper ───────────────────────── */
+.aod-page {
+  font-family: var(--font-sans);
+  color: var(--aod-ink);
+  background: var(--aod-page-bg);
+  max-width: 1560px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+/* ─── Header — spec:31-66 (breadcrumb + empty meta + actions + tf pill + ?) ─ */
+.aod-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  animation: v2fade 0.45s ease-out backwards;
+}
+
+/* Breadcrumb row · spec:33-37 */
+.aod-crumb {
+  font-size: var(--aod-fs-12);
+  color: var(--aod-mute);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.aod-crumb a {
+  color: var(--aod-mute);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.aod-crumb a:hover { color: var(--aod-accent-deep); }
+.aod-crumb__sep {
+  font-family: 'Material Symbols Outlined';
+  font-size: var(--aod-fs-14);
+  line-height: 1;
+  color: var(--aod-mute-3);
+}
+.aod-crumb__cur {
+  color: var(--aod-ink);
+  font-weight: 500;
+}
+
+/* Empty meta row · spec:39-44 (spec renders empty <div>; presence enforces
+   consistent shell height across tabs even when no meta content — spec parity
+   L-01 · shape wins over content in spec-parity blocks) */
+.aod-header__meta {
+  font-size: var(--aod-fs-12);
+  color: var(--aod-mute);
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  min-height: 1px; /* preserve baseline when empty */
+}
+
+/* Right cluster · action cluster (β relocates Assign/Blacklist to STAFF panel)
+   + timeframe pill row + ? explain button (D432 all-role visible) */
+.aod-header__right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-end;
+}
+.aod-header__actions {
+  /* spec:47 · <div> today holds canManage cluster (AssignEmployeeButton +
+     BlacklistButton). β relocates to STAFF panel — until then this <div>
+     stays with its two buttons per current wiring. */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+/* spec:45 · D432 override wrap — canManage wrap for timeframe + ? treated as
+   spec-author artifact and NOT ported. These 2 elements render for all roles. */
+.aod-header__tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0;
+  flex-wrap: wrap;
+}
+
+/* ─── Timeframe pill · spec:53-63 (TimeframeControl variant='pill' consumes) ─ */
+.aod-tf {
+  display: inline-flex;
+  align-items: center;
+  background: var(--aod-tf-track-bg);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+.aod-tf__btn {
+  height: 26px;
+  padding: 0 11px;
+  font-size: var(--aod-fs-11-5);
+  font-weight: 500;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--aod-tf-btn-fg);
+  cursor: pointer;
+  transition: color 0.15s;
+  white-space: nowrap;
+}
+.aod-tf__btn:hover { color: var(--aod-ink); }
+.aod-tf__btn--active,
+.aod-tf__btn[aria-selected="true"],
+.aod-tf__btn[data-selected] {
+  font-weight: 600;
+  background: var(--aod-tf-btn-active-bg);
+  color: var(--aod-tf-btn-active-fg);
+  box-shadow: var(--aod-shadow-btn-pill);
+}
+.aod-tfpanel-btn {
+  /* spec:62 · Tuỳ chọn button */
+  height: 32px;
+  padding: 0 12px;
+  font-size: var(--aod-fs-11-5);
+  font-weight: 500;
+  border-radius: 999px;
+  border: 1px solid var(--aod-tfpanel-btn-border);
+  background: var(--aod-tfpanel-btn-bg);
+  color: var(--aod-tfpanel-btn-fg);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: border-color 0.15s;
+  white-space: nowrap;
+}
+.aod-tfpanel-btn:hover { border-color: var(--aod-accent-300); }
+.aod-tfpanel-btn__icon {
+  font-family: 'Material Symbols Outlined';
+  font-size: var(--aod-fs-15);
+  line-height: 1;
+  color: var(--aod-mute-2);
+}
+
+/* ─── Explain "?" button · spec:63 · 32px circle · title="Giải thích chỉ số" ─ */
+.aod-explain {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--aod-tfpanel-btn-border);
+  background: var(--aod-tfpanel-btn-bg);
+  color: var(--aod-tf-explain-fg);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.15s, color 0.15s;
+}
+.aod-explain:hover {
+  border-color: var(--aod-accent-300);
+  color: var(--aod-tf-explain-hover);
+}
+.aod-explain__icon {
+  font-family: 'Material Symbols Outlined';
+  font-size: var(--aod-fs-16);
+  line-height: 1;
+}
+
+/* ─── Divider · spec:131 (1px zinc-200 · margin 18px 0 · white 1px underline) ─ */
+.aod-divider {
+  height: 1px;
+  background: var(--aod-line);
+  margin: 18px 0;
+  box-shadow: var(--aod-shadow-divider-hl);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   Spine · spec:68-130 · 6 nodes + 5 connectors
+   Consumers: OfferSpine.tsx (α restyle) · SPINE_STEPS row order preserved.
+   ═════════════════════════════════════════════════════════════════════════ */
+.aod-spine {
+  background: var(--aod-spine-track-bg);
+  border: 1px solid var(--aod-spine-track-border);
+  border-radius: var(--aod-r-14);
+  padding: 12px 14px;
+  box-shadow: var(--aod-spine-track-inset);
+  overflow-x: auto;
+  margin-bottom: 0;
+  animation: v2fade 0.45s ease-out 0.05s backwards;
+}
+.aod-spine__row {
+  display: flex;
+  align-items: stretch;
+  min-width: fit-content;
+  width: 100%;
+  box-sizing: border-box;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+}
+.aod-spine__item {
+  display: flex;
+  align-items: center;
+}
+.aod-spine__node {
+  display: block;
+  text-align: left;
+  border-radius: var(--aod-r-10);
+  padding: 8px 12px;
+  flex: 1 1 0;
+  min-width: 138px;
+  cursor: pointer;
+  border: 1px solid var(--aod-line);
+  transition: box-shadow 0.15s, transform 0.18s ease;
+  box-shadow: var(--aod-spine-node-shadow);
+  text-decoration: none;
+}
+.aod-spine__node:hover { transform: translateY(-2px); }
+
+.aod-spine__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.aod-spine__chip {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--aod-fs-10);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--aod-surface);
+}
+.aod-spine__label {
+  font-size: var(--aod-fs-11-5);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.aod-spine__sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  padding-left: 25px;
+  font-size: var(--aod-fs-11);
+}
+.aod-spine__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.aod-spine__dot--good { background: var(--aod-spine-status-good); }
+.aod-spine__dot--warn { background: var(--aod-spine-status-warn); }
+.aod-spine__dot--empty { background: var(--aod-mute-2); }
+
+/* Per-slug node skin · spec:70/80/90/100/110/120 */
+.aod-spine__node--cockpit    { background: var(--aod-spine-cockpit-bg);    border-color: var(--aod-spine-cockpit-border); }
+.aod-spine__node--profile    { background: var(--aod-spine-profile-bg);    border-color: var(--aod-spine-profile-border); }
+.aod-spine__node--ads        { background: var(--aod-spine-ads-bg);        border-color: var(--aod-spine-ads-border); }
+.aod-spine__node--commission { background: var(--aod-spine-commission-bg); border-color: var(--aod-spine-commission-border); }
+.aod-spine__node--cashflow   { background: var(--aod-spine-cashflow-bg);   border-color: var(--aod-spine-cashflow-border); }
+.aod-spine__node--history    { background: var(--aod-spine-history-bg);    border-color: var(--aod-spine-history-border); }
+
+/* Per-slug chip gradient · spec:72/82/92/102/112/122 */
+.aod-spine__node--cockpit    .aod-spine__chip { background: var(--aod-grad-spine-cockpit-chip);    box-shadow: var(--aod-spine-cockpit-shadow); }
+.aod-spine__node--profile    .aod-spine__chip { background: var(--aod-grad-spine-profile-chip);    box-shadow: var(--aod-spine-profile-shadow); }
+.aod-spine__node--ads        .aod-spine__chip { background: var(--aod-grad-spine-ads-chip);        box-shadow: var(--aod-spine-ads-shadow); }
+.aod-spine__node--commission .aod-spine__chip { background: var(--aod-grad-spine-commission-chip); box-shadow: var(--aod-spine-commission-shadow); }
+.aod-spine__node--cashflow   .aod-spine__chip { background: var(--aod-grad-spine-cashflow-chip);   box-shadow: var(--aod-spine-cashflow-shadow); }
+.aod-spine__node--history    .aod-spine__chip { background: var(--aod-grad-spine-history-chip);    box-shadow: var(--aod-spine-history-shadow); }
+
+/* Per-slug label gradient · spec:73/83/93/103/113/123 */
+.aod-spine__node--cockpit    .aod-spine__label { background-image: var(--aod-grad-spine-cockpit-label); }
+.aod-spine__node--profile    .aod-spine__label { background-image: var(--aod-grad-spine-profile-label); }
+.aod-spine__node--ads        .aod-spine__label { background-image: var(--aod-grad-spine-ads-label); }
+.aod-spine__node--commission .aod-spine__label { background-image: var(--aod-grad-spine-commission-label); }
+.aod-spine__node--cashflow   .aod-spine__label { background-image: var(--aod-grad-spine-cashflow-label); }
+.aod-spine__node--history    .aod-spine__label { background-image: var(--aod-grad-spine-history-label); }
+
+/* Sub-line hue: cockpit uses mute, others use ink-2 with weight 500 per spec */
+.aod-spine__node--cockpit    .aod-spine__sub { color: var(--aod-mute); }
+.aod-spine__node--profile    .aod-spine__sub,
+.aod-spine__node--ads        .aod-spine__sub,
+.aod-spine__node--commission .aod-spine__sub,
+.aod-spine__node--cashflow   .aod-spine__sub,
+.aod-spine__node--history    .aod-spine__sub { color: var(--aod-ink-2); font-weight: 500; }
+
+/* Focal state · spec renderVals n()/c() · D398 PARTIAL:D327 (border stays 1px
+   — focal via ring shadow) + PARTIAL:D331 (chip renders numeric child) +
+   PARTIAL:S-16 (weight-not-hue rule scoped-out for this route only).
+   Border does NOT thicken; the focal cue is the double-ring composition. */
+.aod-spine__node--focal.aod-spine__node--cockpit    { box-shadow: 0 0 0 2px var(--aod-spine-cockpit-ring),    var(--aod-shadow-btn-hover); }
+.aod-spine__node--focal.aod-spine__node--profile    { box-shadow: 0 0 0 2px var(--aod-spine-profile-ring),    var(--aod-shadow-btn-hover); }
+.aod-spine__node--focal.aod-spine__node--ads        { box-shadow: 0 0 0 2px var(--aod-spine-ads-ring),        var(--aod-shadow-btn-hover); }
+.aod-spine__node--focal.aod-spine__node--commission { box-shadow: 0 0 0 2px var(--aod-spine-commission-ring), var(--aod-shadow-btn-hover); }
+.aod-spine__node--focal.aod-spine__node--cashflow   { box-shadow: 0 0 0 2px var(--aod-spine-cashflow-ring),   var(--aod-shadow-btn-hover); }
+.aod-spine__node--focal.aod-spine__node--history    { box-shadow: 0 0 0 2px var(--aod-spine-history-ring),    var(--aod-shadow-btn-hover); }
+.aod-spine__node--focal.aod-spine__node--cockpit    .aod-spine__chip { box-shadow: 0 0 0 3px var(--aod-spine-cockpit-chip-ring); }
+.aod-spine__node--focal.aod-spine__node--profile    .aod-spine__chip { box-shadow: 0 0 0 3px var(--aod-spine-profile-chip-ring); }
+.aod-spine__node--focal.aod-spine__node--ads        .aod-spine__chip { box-shadow: 0 0 0 3px var(--aod-spine-ads-chip-ring); }
+.aod-spine__node--focal.aod-spine__node--commission .aod-spine__chip { box-shadow: 0 0 0 3px var(--aod-spine-commission-chip-ring); }
+.aod-spine__node--focal.aod-spine__node--cashflow   .aod-spine__chip { box-shadow: 0 0 0 3px var(--aod-spine-cashflow-chip-ring); }
+.aod-spine__node--focal.aod-spine__node--history    .aod-spine__chip { box-shadow: 0 0 0 3px var(--aod-spine-history-chip-ring); }
+
+/* Connector arrow wrapper · spec:79/89/99/109/119 · hue = PREVIOUS node's
+   post-arrow token. Animation: v2arrowx infinite with staggered delay. */
+.aod-spine__arrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 4px;
+  animation: v2arrowx 1.6s ease-in-out infinite;
+}
+.aod-spine__arrow--cockpit    { color: var(--aod-spine-cockpit-arrow); }
+.aod-spine__arrow--profile    { color: var(--aod-spine-profile-arrow);    animation-delay: 0.2s; }
+.aod-spine__arrow--ads        { color: var(--aod-spine-ads-arrow);        animation-delay: 0.4s; }
+.aod-spine__arrow--commission { color: var(--aod-spine-commission-arrow); animation-delay: 0.6s; }
+.aod-spine__arrow--cashflow   { color: var(--aod-spine-cashflow-arrow);   animation-delay: 0.8s; }
+
+/* Spine node entrance cascade · spec:70/80/90/100/110/120 backwards delay */
+.aod-spine__item:nth-child(1) .aod-spine__node { animation: v2fade 0.45s ease-out 0.05s backwards; }
+.aod-spine__item:nth-child(2) .aod-spine__node { animation: v2fade 0.45s ease-out 0.1s  backwards; }
+.aod-spine__item:nth-child(3) .aod-spine__node { animation: v2fade 0.45s ease-out 0.15s backwards; }
+.aod-spine__item:nth-child(4) .aod-spine__node { animation: v2fade 0.45s ease-out 0.2s  backwards; }
+.aod-spine__item:nth-child(5) .aod-spine__node { animation: v2fade 0.45s ease-out 0.25s backwards; }
+.aod-spine__item:nth-child(6) .aod-spine__node { animation: v2fade 0.45s ease-out 0.3s  backwards; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   Common tab primitives · consumed by β/γ/δ/ε per RULES_COMMON §1
+   ═════════════════════════════════════════════════════════════════════════ */
+
+/* Card container · spec:140/203/264/315/354/… */
+.aod-card {
+  background: var(--aod-surface);
+  border: 1px solid var(--aod-line);
+  border-radius: var(--aod-r-12);
+  box-shadow: var(--aod-shadow-card);
+  overflow: hidden;
+}
+.aod-card__head {
+  padding: 13px 22px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.aod-card__title {
+  font-size: var(--aod-fs-14);
+  font-weight: 650;
+  color: var(--aod-ink);
+}
+.aod-card__title--upper {
+  font-size: var(--aod-fs-13-5);
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.aod-card__count {
+  color: var(--aod-mute);
+  font-weight: 500;
+}
+.aod-card__sub {
+  font-size: var(--aod-fs-11-5);
+  color: var(--aod-mute);
+}
+
+/* Table primitives · consumed by γ (ref/campaign/commission) + δ (topup/expense) + ε (audit) */
+.aod-table {
+  font-size: var(--aod-fs-12);
+  border-collapse: collapse;
+  width: 100%;
+}
+.aod-th {
+  font-size: var(--aod-fs-11-5);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--aod-line);
+}
+.aod-th--violet { color: var(--aod-th-violet-fg); background: var(--aod-th-violet-bg); border-bottom-color: var(--aod-th-violet-line); }
+.aod-th--green  { color: var(--aod-th-green-fg);  background: var(--aod-th-green-bg);  border-bottom-color: var(--aod-th-green-line); }
+.aod-th--sky    { color: var(--aod-th-sky-fg);    background: var(--aod-th-sky-bg);    border-bottom-color: var(--aod-th-sky-line); }
+.aod-th--amber  { color: var(--aod-th-amber-fg);  background: var(--aod-th-amber-bg);  border-bottom-color: var(--aod-th-amber-line); }
+.aod-th--teal   { color: var(--aod-th-teal-fg);   background: var(--aod-th-teal-bg);   border-bottom-color: var(--aod-th-teal-line); }
+.aod-th--red    { color: var(--aod-th-red-fg);    background: var(--aod-th-red-bg);    border-bottom-color: var(--aod-th-red-line); }
+.aod-td { padding: 10px 14px; border-bottom: 1px solid var(--aod-line-soft); vertical-align: middle; }
+.aod-td--num { font-variant-numeric: tabular-nums; text-align: right; }
+.aod-row:hover { background: var(--aod-accent-tint); }
+
+/* ═══ β · cockpit/profile appends below (KPI · hero · timeline · staff) ═══ */
+
+/* ═══ γ · ads/commission appends below (ref table · enrichment · comm form) ═══ */
+
+/* ═══ δ · cashflow appends below (topup · expense) ═══ */
+
+/* ═══ ε · history appends below (audit rail) ═══ */

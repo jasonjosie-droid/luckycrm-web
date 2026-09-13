@@ -229,7 +229,28 @@ export type MSIconName =
   | 'add' | 'block' | 'experiment' | 'gpp_bad' | 'pause_circle' | 'redeem' | 'stop_circle'
   | 'grid_view' | 'memory' | 'payments' | 'account_balance' | 'balance'
   | 'unfold_more_double' | 'unfold_less_double' | 'savings' | 'output' | 'functions'
-  | 'calendar_month' | 'sync_alt' | 'business_center' | 'table_chart';
+  | 'calendar_month' | 'sync_alt' | 'business_center' | 'table_chart'
+  // K-AOD-α (2026-09-13 · D398 · D379 §MSICON-SCOPE extension for
+  // /affiliate-offers/[id] spec parity): 37 Material Symbols Outlined slugs
+  // measured missing from MSIconName at icons.tsx:227 during BOOT-5 grep.
+  // Each verified against fonts.google.com/icons registry (Error J rule).
+  // Consumers span α (shell/spine · chevron_right/unfold_more/question_mark)
+  // + β (KPI + hero + timeline + STAFF) + γ (enrichment + campaign table)
+  // + δ (topup/expense) + ε (audit rail). Note: some slugs also live in the
+  // SVG IconName registry above (chevron_right, unfold_more, expand_more,
+  // handshake, badge, redeem, calendar_month, mail, close, download,
+  // arrow_forward, check, task_alt, dashboard, campaign, save, search,
+  // refresh, verified, sync, lock, link, block) — duplicating them in the
+  // MSIconName union is a no-op (TS unions dedupe) but keeps this list
+  // reviewable against the spec-parity assertions A39-A78.
+  | 'account_balance_wallet' | 'add_circle' | 'alt_route' | 'arrow_forward'
+  | 'assignment_ind' | 'attach_money' | 'badge' | 'campaign' | 'check'
+  | 'checklist' | 'chevron_right' | 'contact_page' | 'content_copy'
+  | 'credit_card' | 'dashboard' | 'download' | 'expand_more' | 'fingerprint'
+  | 'handshake' | 'hourglass_top' | 'language' | 'link' | 'lock' | 'mail'
+  | 'monitoring' | 'question_mark' | 'refresh' | 'save' | 'search' | 'speed'
+  | 'sync' | 'task_alt' | 'travel_explore' | 'trending_up' | 'unfold_more'
+  | 'verified' | 'workspace_premium';
 
 export function MSIcon({ name, size = 20, ...rest }: { name: MSIconName; size?: number } & Omit<React.HTMLAttributes<HTMLSpanElement>, 'name'>) {
   return (

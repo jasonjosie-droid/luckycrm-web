@@ -90,9 +90,19 @@ export default function TimeframeControl(
   // tick sẽ đổi URL nhưng không đổi số → truyền `showCompare={false}` để KHÔNG
   // render khối checkbox tránh hứa hẹn dối. Phase E gỡ `showCompare={false}` ở
   // TimeframePillShared sau khi wire call site + render delta ở hero của tab.
-  props: { active?: TimeframeInput; showCompare?: boolean } = {},
+  //
+  // K-AOD-α (2026-09-13 · D398 spec:53-62) · `variant`: opt-in skin. Default
+  // 'legacy' preserves the current Tailwind semantic-token classes (bg-nav-active
+  // pill track etc.) — every existing call site (/dashboard, analytics-hub, …)
+  // sees zero change. 'pill' switches QuickRow + Tuỳ chọn button to the .aod-tf-*
+  // classes defined in affiliate-offer-detail-v2.css so /affiliate-offers/[id]
+  // renders the header timeframe pill row per spec parity. All URL/panel/
+  // calendar/compare behavior is identical across variants (single source of
+  // truth · selectPreset/applyCustom/etc. unchanged).
+  props: { active?: TimeframeInput; showCompare?: boolean; variant?: 'legacy' | 'pill' } = {},
 ) {
   const showCompare = props.showCompare !== false;
+  const variant = props.variant ?? 'legacy';
   const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams();
@@ -159,6 +169,7 @@ export default function TimeframeControl(
         active={active}
         pending={pending}
         onPick={selectPreset}
+        variant={variant}
       />
       <PanelButton
         open={open}
@@ -172,6 +183,7 @@ export default function TimeframeControl(
         onPickQuarter={selectQuarter}
         onApplyCustom={applyCustom}
         onToggleCompare={toggleCompare}
+        variant={variant}
       />
     </div>
   );
@@ -183,19 +195,33 @@ function QuickRow({
   active,
   pending,
   onPick,
+  variant,
 }: {
   active: ReturnType<typeof detectActive>;
   pending: boolean;
   onPick: (p: TimeframePreset) => void;
+  variant: 'legacy' | 'pill';
 }) {
+  // K-AOD-α (2026-09-13 · D398 spec:53-61): pill variant renders 7 preset
+  // buttons inside the .aod-tf pill track. Active button paints via aria-selected
+  // (CSS attribute selector on .aod-tf__btn already covers it). Legacy variant
+  // keeps the existing Tailwind semantic classes — /dashboard + analytics-hub
+  // consumers see zero visual change.
+  const containerClass =
+    variant === 'pill'
+      ? 'aod-tf'
+      : 'flex gap-0.5 bg-nav-active p-0.5 rounded-lg overflow-x-auto max-w-full md:max-w-none';
   return (
-    <div
-      role="tablist"
-      aria-label="Timeframe nhanh"
-      className="flex gap-0.5 bg-nav-active p-0.5 rounded-lg overflow-x-auto max-w-full md:max-w-none"
-    >
+    <div role="tablist" aria-label="Timeframe nhanh" className={containerClass}>
       {QUICK.map((q) => {
         const on = active.kind === 'preset' && active.preset === q.key;
+        const btnClass =
+          variant === 'pill'
+            ? 'aod-tf__btn tf-focus'
+            : ((on
+                ? 'min-h-[32px] px-3 text-xs rounded-md bg-white text-link font-semibold whitespace-nowrap'
+                : 'min-h-[32px] px-3 text-xs rounded-md text-secondary hover:bg-white/40 whitespace-nowrap')
+              + ' tf-focus');
         return (
           <button
             key={q.key}
@@ -205,12 +231,7 @@ function QuickRow({
             data-selected={on ? '' : undefined}
             disabled={pending}
             onClick={() => onPick(q.key)}
-            className={
-              (on
-                ? 'min-h-[32px] px-3 text-xs rounded-md bg-white text-link font-semibold whitespace-nowrap'
-                : 'min-h-[32px] px-3 text-xs rounded-md text-secondary hover:bg-white/40 whitespace-nowrap')
-              + ' tf-focus'
-            }
+            className={btnClass}
           >
             {q.label}
           </button>
@@ -234,6 +255,7 @@ function PanelButton({
   onPickQuarter,
   onApplyCustom,
   onToggleCompare,
+  variant,
 }: {
   open: boolean;
   onOpen: () => void;
@@ -246,6 +268,7 @@ function PanelButton({
   onPickQuarter: (q: TimeframePreset, year: number) => void;
   onApplyCustom: (from: string, to: string) => void;
   onToggleCompare: (next: boolean) => void;
+  variant: 'legacy' | 'pill';
 }) {
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -282,6 +305,20 @@ function PanelButton({
     ? `${active.from} → ${active.to}`
     : 'Tuỳ chọn';
 
+  // K-AOD-α (2026-09-13 · D398 spec:62): pill variant Tuỳ chọn button uses
+  // .aod-tfpanel-btn class + Material Symbols `unfold_more` glyph (spec:62
+  // has an unfold_more icon in the trigger, not expand_more). Custom-active
+  // state (from → to shown as label) still ports over — the button turns
+  // solid violet primary via .aod-tfpanel-btn--custom to signal "custom kỳ
+  // active" while keeping the pill anatomy.
+  const legacyBtnClass =
+    (isCustomActive
+      ? 'min-h-[32px] px-3 text-xs rounded-md bg-action-primary text-white font-semibold whitespace-nowrap'
+      : 'min-h-[32px] px-3 text-xs rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised whitespace-nowrap')
+    + ' tf-focus';
+  const pillBtnClass =
+    'aod-tfpanel-btn' + (isCustomActive ? ' aod-tfpanel-btn--custom' : '') + ' tf-focus';
+
   return (
     <>
       <button
@@ -292,14 +329,16 @@ function PanelButton({
         aria-haspopup="dialog"
         aria-expanded={open}
         data-expanded={open ? '' : undefined}
-        className={
-          (isCustomActive
-            ? 'min-h-[32px] px-3 text-xs rounded-md bg-action-primary text-white font-semibold whitespace-nowrap'
-            : 'min-h-[32px] px-3 text-xs rounded-md border border-decorative bg-surface-panel text-primary hover:bg-surface-raised whitespace-nowrap')
-          + ' tf-focus'
-        }
+        className={variant === 'pill' ? pillBtnClass : legacyBtnClass}
       >
-        <span className="inline-flex items-center gap-1">{btnLabel} <Icon name="expand_more" size={12} /></span>
+        {variant === 'pill' ? (
+          <span className="inline-flex items-center gap-1">
+            {btnLabel}
+            <span className="aod-tfpanel-btn__icon" aria-hidden="true">unfold_more</span>
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1">{btnLabel} <Icon name="expand_more" size={12} /></span>
+        )}
       </button>
       {open ? (
         <div
