@@ -1,4 +1,5 @@
-// K-AFFPROFILE-MODEL M1 · types for code.mjs (D309 sidecar pattern)
+// K-AFFPROFILE-MODEL M2 · types for code.mjs (D309 sidecar pattern · D436 update)
+export declare function nameFormOf(fullName: string): string;
 export declare function buildPrefixCandidates(fullName: string, maxWide?: number): string[];
 export declare function prefixForOwner(args: {
   fullName: string;

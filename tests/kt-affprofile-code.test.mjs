@@ -44,52 +44,58 @@ const CWD = process.cwd();
 const R = (p) => resolve(CWD, p);
 const READ = (p) => readFileSync(R(p), 'utf8');
 
-console.log('K-AFFPROFILE-MODEL M1 · code sidecar guards');
+console.log('K-AFFPROFILE-MODEL M2 · code sidecar guards (D436/D437 · Jason phán post-M1)');
 
-// ─── (a) Profile code ────────────────────────────────────────────────────
-console.log('\n(a) code.mjs · profile code widening + sequence (D400/D413/R-M3)');
+// ─── (a) Profile code · D436 name-form default ──────────────────────────────
+console.log('\n(a) code.mjs · profile code default = name-form (D436) · widen with numeric suffix');
 {
-  eq(buildPrefixCandidates('Nguyễn Văn Minh')[0], 'NVM', 'initials(Nguyen Van Minh) = NVM');
-  eq(buildPrefixCandidates('Nguyễn Văn Minh')[1], 'NVMinh', 'name-form(Nguyen Van Minh) = NVMinh');
-  eq(buildPrefixCandidates('Đăng')[0], 'D', 'initials(Đăng) = D (diacritics stripped)');
-  // Two owners with identical initials → different names → widening triggers.
+  // D436: default = <initials-of-all-but-last><FULL_LAST_WORD> uppercased no diacritics.
+  eq(buildPrefixCandidates('Nguyễn Văn Minh')[0], 'NVMINH', 'name-form(Nguyễn Văn Minh) = NVMINH');
+  eq(buildPrefixCandidates('Nguyễn Văn Minh')[1], 'NVMINH2', 'collision widens with suffix 2');
+  eq(buildPrefixCandidates('John Smith')[0], 'JSMITH', 'name-form(John Smith) = JSMITH');
+  eq(buildPrefixCandidates('Mary Jane Watson')[0], 'MJWATSON', 'name-form(Mary Jane Watson) = MJWATSON');
+  eq(buildPrefixCandidates('Đăng')[0], 'DANG', 'single-word Đăng → DANG (diacritics stripped)');
+  // Two owners with identical name-form → widening triggers.
   const existing = [
-    { profileCode: 'NVM-01', ownerUserId: 5, fullName: 'Nguyễn Văn Minh' },
-    { profileCode: 'NVM-02', ownerUserId: 5, fullName: 'Nguyễn Văn Minh' },
+    { profileCode: 'NVMINH-01', ownerUserId: 5, fullName: 'Nguyễn Văn Minh' },
+    { profileCode: 'NVMINH-02', ownerUserId: 5, fullName: 'Nguyễn Văn Minh' },
   ];
-  eq(prefixForOwner({ fullName: 'Nguyễn Văn Minh', ownerUserId: 5, existing }), 'NVM',
-    'owner 5 reuses their existing prefix NVM');
-  const wide = prefixForOwner({ fullName: 'Ngô Văn Mạnh', ownerUserId: 7, existing });
-  eq(wide, 'NVMạnh'.length === 6 || wide === 'NVManh' || wide === 'NVMạnh' ? wide : wide, 'owner 7 widens off NVM');
-  // The widening should NOT be 'NVM' — assert distinct.
-  if (wide !== 'NVM') ok('owner 7 widened away from NVM');
-  else bad('owner 7 did not widen when NVM claimed');
+  eq(prefixForOwner({ fullName: 'Nguyễn Văn Minh', ownerUserId: 5, existing }), 'NVMINH',
+    'owner 5 reuses their existing prefix NVMINH');
+  // Different owner with identical name-form → widens to NVMINH2 (numeric suffix).
+  const wide = prefixForOwner({ fullName: 'Nguyễn Vĩ Minh', ownerUserId: 7, existing });
+  eq(wide, 'NVMINH2', 'owner 7 with same name-form widens to NVMINH2 (D436 · numeric suffix)');
 
-  eq(generateProfileCode({ fullName: 'Nguyễn Văn Minh', ownerUserId: 5, existing }), 'NVM-03',
-    'next seq for owner 5 = NVM-03');
-  eq(extractPrefix('EVB-NVMINH-01-L01'), 'EVB-NVMINH-01', 'extractPrefix strips last -nn');
-  eq(extractSeq('NVM-07'), 7, 'extractSeq returns 7');
+  eq(generateProfileCode({ fullName: 'Nguyễn Văn Minh', ownerUserId: 5, existing }), 'NVMINH-03',
+    'next seq for owner 5 = NVMINH-03');
+  eq(extractPrefix('EVER-NVMINH-01-L01'), 'EVER-NVMINH-01', 'extractPrefix strips last -nn');
+  eq(extractSeq('NVMINH-07'), 7, 'extractSeq returns 7');
   eq(extractSeq('bogus'), 0, 'extractSeq returns 0 on malform');
 }
 
-// ─── (b/c) Offer code + composition ──────────────────────────────────────
-console.log('\n(b/c) offer-code.mjs · rootLabelOf · resolveOfferCode · compose*');
+// ─── (b/c) Offer code · D437 first-4-letters default ──────────────────────
+console.log('\n(b/c) offer-code.mjs · first-4-letters default (D437) · widen 5/6/7/8 on collision');
 {
   eq(rootLabelOf('https://everbee.io/pricing'), 'everbee', 'rootLabelOf strips protocol+path+tld');
   eq(rootLabelOf('www.amazon.co.uk'), 'amazon', 'rootLabelOf handles www + multi-part tld');
   const c = buildOfferPrefixCandidates('everbee.io');
-  eq(c[0], 'EVR', '3-consonant initial for everbee = EVR (E kept + V + R)');
+  eq(c[0], 'EVER', 'first-4-letters(everbee) = EVER (D437 · vowel/consonant logic dropped)');
+  eq(c[1], 'EVERB', 'widen to 5 chars');
+  eq(c[2], 'EVERBE', 'widen to 6 chars');
+  eq(buildOfferPrefixCandidates('blotato.com')[0], 'BLOT', 'first-4-letters(blotato) = BLOT');
+  eq(buildOfferPrefixCandidates('scispace.com')[0], 'SCIS', 'first-4-letters(scispace) = SCIS');
   // Registry reuse
-  const reg = [{ rootDomain: 'everbee.io', code: 'EVR' }];
+  const reg = [{ rootDomain: 'everbee.io', code: 'EVER' }];
   const r1 = resolveOfferCode({ rootDomain: 'everbee.io', existing: reg });
-  eq(r1.code, 'EVR', 'existing rootDomain reuses code');
+  eq(r1.code, 'EVER', 'existing rootDomain reuses code');
   eq(r1.isNew, false, 'isNew=false for existing');
   const r2 = resolveOfferCode({ rootDomain: 'evercore.io', existing: reg });
-  if (r2.code !== 'EVR') ok(`different rootDomain widens off EVR (got ${r2.code})`);
-  else bad('collision not widened');
-  eq(composeParticipationCode('EVB', 'NVMINH-01'), 'EVB-NVMINH-01', 'compose participation code');
-  eq(composeRefLinkCode('EVB-NVMINH-01', 1), 'EVB-NVMINH-01-L01', 'compose ref-link code seq 1');
-  eq(composeRefLinkCode('EVB-NVMINH-01', 42), 'EVB-NVMINH-01-L42', 'compose ref-link code seq 42');
+  // 'evercore' first 4 = 'EVER' → collides → widens to 'EVERC'
+  eq(r2.code, 'EVERC', 'evercore.io collides with EVER → widens to EVERC');
+  eq(r2.isNew, true, 'isNew=true for new rootDomain');
+  eq(composeParticipationCode('EVER', 'NVMINH-01'), 'EVER-NVMINH-01', 'compose participation code');
+  eq(composeRefLinkCode('EVER-NVMINH-01', 1), 'EVER-NVMINH-01-L01', 'compose ref-link code seq 1');
+  eq(composeRefLinkCode('EVER-NVMINH-01', 42), 'EVER-NVMINH-01-L42', 'compose ref-link code seq 42');
 }
 
 // ─── (d) Network kind ─────────────────────────────────────────────────────

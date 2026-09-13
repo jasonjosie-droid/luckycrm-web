@@ -1,22 +1,27 @@
-// K-AFFPROFILE-MODEL M1 · 2026-09-13 · D400/D413 · R-M3 widening
-// Profile code generator — pure. Two decisions:
-//   (1) OWNER PREFIX (unique per owner across the SYSTEM): initials of fullName
-//       (max 3 letters), widened when another owner already holds the prefix.
+// K-AFFPROFILE-MODEL M2 · 2026-09-13 · D436 (Jason phán post-M1 outcome probe)
+// SUPERSEDES M1's 3-letter-initials default. Two decisions:
+//   (1) OWNER PREFIX (unique per owner across the SYSTEM): fullname NAME-FORM —
+//       initials-of-all-but-last-word concatenated with the full last word,
+//       uppercased, diacritics stripped. "Nguyễn Văn Minh" → "NVMINH".
+//       Single-word name → the word uppercased. Widen with a numeric suffix
+//       on SYSTEM collision (NVMINH · NVMINH2 · NVMINH3 …).
 //   (2) PER-OWNER SEQUENCE (2-digit, monotonic, never reused).
 // Every rendered code carries the owner name beside it (D413) — that's a UI
 // concern, not this file's; here we only build "<prefix>-<nn>".
 //
-// R-M3 widening chain (Master 2 ruling · Jason may override):
-//   candidate[0] = initials of fullName words, upper, no diacritics (NVM)
-//   candidate[1] = if collision → last-of-initials + first name form (NVMinh)
-//   candidate[2..N] = if still colliding → append two-digit owner-index
+// R-M3 UPDATED per D436 (2026-09-13 · Jason 13/09 post-M1 outcome probe):
+//   candidate[0] = <initials-of-all-but-last><FULL_LAST_WORD>, upper, no
+//                  diacritics (Nguyễn Văn Minh → NVMINH · John Smith → JSMITH)
+//   candidate[1..N] = if collision → append integer suffix (NVMINH2, NVMINH3, …)
+//   The M1 3-letter-initials default (NVM) is retired; older kỳ context files
+//   still mention "NVM-01" — those are historical examples pre-D436.
 //
 // Purity: no I/O. Door layer passes `existing` — snapshot of all AffiliateProfile
 // rows in the system (profileCode + ownerUserId + fullName). No DB helper here
 // (D275: pure logic lives in sidecar, DB access in server-only wrapper).
 //
 // Guard tests (kt-affprofile-code.test.mjs) prove:
-//   • distinct owners same initials → widening triggers deterministically
+//   • distinct owners same name-form → widening triggers deterministically
 //   • same owner → prefix reused, seq monotonic
 //   • diacritics stripped (Nguyễn → NGUYEN, Đăng → DANG)
 
@@ -52,25 +57,37 @@ function words(fullName) {
 }
 
 /**
- * Build candidate prefix chain for a given fullName. Widens on collision:
- *   [initials, initialsMinusLast + FirstName, ...that + indexN]
- * Where "initials" = first letter of each word (max 4), and FirstName = first
- * word. Chain length caps at 20 (safety) — never reached in practice.
+ * Compute the D436 name-form for a fullName: initials of all-but-last-word
+ * concatenated with the full last word, uppercased with diacritics stripped.
+ * Single-word name → the word uppercased. Empty → "XX".
+ *   "Nguyễn Văn Minh" → "NVMINH"
+ *   "John Smith"      → "JSMITH"
+ *   "Mary Jane Watson"→ "MJWATSON"
+ *   "Đăng"            → "DANG"
+ * @param {string} fullName
+ * @returns {string}
+ */
+export function nameFormOf(fullName) {
+  const ws = words(fullName);
+  if (ws.length === 0) return 'XX';
+  if (ws.length === 1) return ws[0].toUpperCase();
+  const initials = ws.slice(0, -1).map((w) => w.charAt(0)).join('').toUpperCase();
+  return initials + ws[ws.length - 1].toUpperCase();
+}
+
+/**
+ * Build candidate prefix chain for a given fullName (D436). Default = name-form
+ * (NVMINH for "Nguyễn Văn Minh"). On SYSTEM collision → append integer suffix
+ * (NVMINH · NVMINH2 · NVMINH3 …). Chain length caps at 100 (safety) — never
+ * reached in practice.
  * @param {string} fullName
  * @param {number} maxWide
  * @returns {string[]}
  */
-export function buildPrefixCandidates(fullName, maxWide = 20) {
-  const ws = words(fullName);
-  if (ws.length === 0) return ['XX'];
-  const initials = ws.map((w) => w.charAt(0)).join('').slice(0, 4).toUpperCase();
-  const nameForm = ws.length >= 2
-    ? ws.slice(0, -1).map((w) => w.charAt(0)).join('').toUpperCase() + ws[ws.length - 1]
-    : ws[0].toUpperCase();
-  const chain = [initials, nameForm];
-  for (let i = 1; i <= maxWide; i++) {
-    chain.push(`${nameForm}${i}`);
-  }
+export function buildPrefixCandidates(fullName, maxWide = 100) {
+  const base = nameFormOf(fullName);
+  const chain = [base];
+  for (let i = 2; i <= maxWide; i++) chain.push(`${base}${i}`);
   return chain;
 }
 

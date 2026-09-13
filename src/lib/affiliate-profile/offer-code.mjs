@@ -1,19 +1,18 @@
-// K-AFFPROFILE-MODEL M1 · 2026-09-13 · D402/D418 · R-M3 widening
-// Offer Code generator — pure. D418 shape: prefix-only (no sequence), one row
-// per rootDomain in the global OfferDomainPrefix registry (workspace-agnostic,
-// registry holds nothing else — D418 GUARD "registry row carrying workspace data
-// = LẬU"). Widens 3→4 letters on prefix collision (R-M3).
+// K-AFFPROFILE-MODEL M2 · 2026-09-13 · D437 (Jason phán post-M1 outcome probe)
+// SUPERSEDES M1's consonant-lead + 3-letter default. Offer Code generator — pure.
+// D437 shape: first-4-letters of root-domain label uppercased, widen to 5/6/7/8
+// on SYSTEM collision. Registry unchanged (D418 · rootDomain UNIQUE · code UNIQUE ·
+// registry holds nothing else per D418 GUARD).
 //
-// Recipe per D418:
-//   • Consonant-lead extraction: strip vowels except when the label starts with
-//     one (e.g. "everbee" → EVB; "amazon" → AMZ). Take first 3 letters.
-//   • Collision → widen to 4 letters ("EVB" busy → "EVBE").
-//   • Deeper collisions → widen with next label letter, then error.
+// Recipe per D437:
+//   • Take rootDomain label (everbee.io → "everbee").
+//   • First 4 characters uppercased: "everbee" → "EVER" · "blotato" → "BLOT" ·
+//     "scispace" → "SCIS".
+//   • SYSTEM collision → widen to 5 chars ("EVERB"), then 6 ("EVERBE"), then 7+.
+//   • Vowel/consonant logic from M1 dropped entirely (leading vowels preserved).
 //
 // Purity: no I/O. Door calls prisma.offerDomainPrefix.findMany() and passes the
 // snapshot; if the rootDomain already has a row, use its `code` verbatim.
-
-const VOWELS = new Set(['A', 'E', 'I', 'O', 'U', 'Y']);
 
 /**
  * Extract the primary label from a root domain (everbee.io → "everbee").
@@ -32,35 +31,24 @@ export function rootLabelOf(rootDomain) {
 }
 
 /**
- * Build a chain of candidate prefixes for a domain. widen 3→4→5 letters using
- * consonant-lead extraction; final fallback = raw label truncated to 8.
+ * Build a chain of candidate prefixes for a domain (D437). Default = first 4
+ * letters of the label uppercased. Widen to 5, 6, 7, 8 chars on collision.
+ * Short labels (<4 chars) pad with 'X' to 4.
+ *   "everbee.io"  → ['EVER', 'EVERB', 'EVERBE', 'EVERBEE']
+ *   "blotato.com" → ['BLOT', 'BLOTA', 'BLOTAT', 'BLOTATO']
+ *   "scispace.com"→ ['SCIS', 'SCISP', 'SCISPA', 'SCISPAC', 'SCISPACE']
  * @param {string} rootDomain
  * @returns {string[]}
  */
 export function buildOfferPrefixCandidates(rootDomain) {
   const label = rootLabelOf(rootDomain);
-  if (!label) return ['XXX'];
-  const letters = label.toUpperCase().replace(/[^A-Z]/g, '').split('');
-  if (letters.length === 0) return ['XXX'];
-
-  // Consonants-first with the leading letter always kept, then next consonants.
-  const consonantsInOrder = [];
-  consonantsInOrder.push(letters[0]); // Keep the first letter even if vowel.
-  for (let i = 1; i < letters.length; i++) {
-    if (!VOWELS.has(letters[i])) consonantsInOrder.push(letters[i]);
-  }
-  // Add all remaining letters (including vowels) as tie-break widening feed.
-  for (let i = 1; i < letters.length; i++) {
-    if (VOWELS.has(letters[i])) consonantsInOrder.push(letters[i]);
-  }
-
+  if (!label) return ['XXXX'];
+  const upper = label.toUpperCase().replace(/[^A-Z]/g, '');
+  if (upper.length === 0) return ['XXXX'];
+  if (upper.length < 4) return [upper.padEnd(4, 'X'), upper.padEnd(5, 'X'), upper.padEnd(6, 'X')];
   const chain = [];
-  for (let take = 3; take <= Math.min(8, consonantsInOrder.length); take++) {
-    chain.push(consonantsInOrder.slice(0, take).join(''));
-  }
-  // If label had <3 chars total, pad with letters as-is.
-  if (letters.length < 3) {
-    chain.unshift(letters.join('').padEnd(3, 'X'));
+  for (let take = 4; take <= Math.min(8, upper.length); take++) {
+    chain.push(upper.slice(0, take));
   }
   return chain;
 }
