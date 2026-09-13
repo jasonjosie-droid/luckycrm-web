@@ -1,15 +1,17 @@
-// IA/N1b-2 (2026-08-12) · Tab 3 · Ads
+// IA/N1b-2 (2026-08-12) · Tab 3 · Ads · K-AOD-δ (2026-09-14 · Master 3)
 //
-// §4.5 hàng 3 + §4.4 (bảng campaign per-offer):
-//   · Khối ref con (list child offers + placeholder "＋ Thêm ref")
-//   · Hộp thoại giao ref (assignedEmployeeId — vá lời hứa treo
-//     campaigns/overview/page.tsx:1054). v1 = placeholder button, N1a mở thật.
-//   · Bảng campaign của CID thuộc offer — luật §4.4:
-//     - dùng latestMetricPerCampaign (CẤM SUM chéo ngày)
-//     - GIỮ đủ 12 cột (guard f canh)
-//     - Nút "Export CSV" → /api/export/campaigns (luật 22 — bê nguyên nút
-//       không mất entry-point)
-//     - KHÔNG hiện hoa hồng · per-click null → '—' KHÔNG '0'
+// §3.1 Affiliate Profile table (spec:507-546) · 7 th · rows = child offers (ref)
+//   via existing parentOfferId filter (§3-REV-M3.2 · Path C · AdsTab data plumb
+//   deferred to kỳ 5 K-CAMPAIGN-PAY). Money per ref via +1 fetchCockpitData
+//   cached call (§6-VẾ vế ⑥ declared). STAFF cell = existing team[] employee
+//   display (owner-join deferred).
+// §3.2 Campaigns table (spec:548-621) · 14 th · latestMetricPerCampaign (§4.4 ·
+//   [HARD] CẤM SUM chéo ngày). Per-campaign Total Pay/Bonus = '—' (D405 ·
+//   kỳ 5 K-CAMPAIGN-PAY owner). GPM Profile + Profile Code + Link Ref added.
+//   Export XLSX label STANDS (D406 · endpoint stays CSV until K-EXPORT-XLSX
+//   kỳ 4 — SHIP §Notes).
+// "+ Thêm ref" LIVE (§3-REV-M3.2 · POST /api/participations/[id]/links) via
+//   AddRefLinkDialog client sibling (M3 authorized 14/09 · disclosure §Off-prompt).
 
 import { prisma } from '@/lib/db';
 import type { Session } from '@/lib/auth';
@@ -17,8 +19,12 @@ import { visibleAccountsFilter, visibleEmployeesFilter } from '@/lib/access';
 import { latestMetricPerCampaign } from '@/lib/analytics/campaign-metric-latest';
 import { num } from '@/lib/dashboard/compute-metrics';
 import { fmtCount } from '@/components/cockpit/CockpitPrimitives';
-import { Icon } from '@/components/shell/icons';
 import { AssignEmployeeButton } from './AssignEmployeeButton';
+import AddRefLinkDialog from './AddRefLinkDialog';
+import { fetchCockpitData } from '@/lib/cockpit/fetch-data';
+// D272 · label registry — money-aggregate labels come from ONE table (D203 GUARD
+// chiều ngược · kt-label-registry L2). Never repeat the literal string here.
+import { MONEY_LABELS } from '@/lib/field-registry';
 
 export type AdsTabProps = {
   offerId: number;
@@ -32,9 +38,11 @@ type CampaignRowFull = {
   campaignName: string;
   status: string | null;
   cid: string;
-  accountName: string | null;
+  refCode: string | null;
+  refLinkCode: string | null;
+  refLinkViaCode: string | null;
+  gpmProfileLabel: string | null;
   currency: string | null;
-  budgetAmount: number | null;
   clicks: number | null;
   impressions: number | null;
   ctr: number | null;
@@ -48,7 +56,9 @@ async function loadCampaignsFull(
   offerId: number,
   session: Session,
 ): Promise<CampaignRowFull[]> {
-  // Account trong workspace scope + gán offer (parent hoặc ref con).
+  // §3-REV-M3.3 · CID → Ref binding uses LEGACY GoogleAdsAccount.affiliateOfferId
+  // (still populated at M2 · Path C · kỳ 5 K-CAMPAIGN-PAY owns the refLinkId
+  // migration). CID → Link binding uses GoogleAdsAccount.refLinkId when non-null.
   const accFilter = await visibleAccountsFilter(session);
   const accs = await prisma.googleAdsAccount.findMany({
     where: {
@@ -61,9 +71,11 @@ async function loadCampaignsFull(
     select: {
       id: true,
       cid: true,
-      accountName: true,
       currency: true,
       assignedEmployee: { select: { name: true } },
+      affiliateOffer: { select: { refCode: true } },
+      refLink: { select: { code: true, currentViaCode: true } },
+      primaryGpmProfile: { select: { profileName: true } },
     },
   });
   const accById = new Map(accs.map((a) => [a.id, a]));
@@ -71,7 +83,7 @@ async function loadCampaignsFull(
   if (accountIds.length === 0) return [];
 
   // Song song: Campaign metadata + latest-per-campaign metric.
-  // [HARD] §4.4: dùng latestMetricPerCampaign (CẤM SUM chéo ngày —
+  // [HARD] §4.4: latestMetricPerCampaign (CẤM SUM chéo ngày —
   // campaign-daily-metric-is-snapshot).
   const [campaigns, metricRowsRaw] = await Promise.all([
     prisma.campaign.findMany({
@@ -81,7 +93,6 @@ async function loadCampaignsFull(
         accountId: true,
         campaignName: true,
         status: true,
-        budgetAmount: true,
         currency: true,
         lastUpdatedAt: true,
       },
@@ -101,7 +112,6 @@ async function loadCampaignsFull(
   return campaigns.map((c) => {
     const acc = accById.get(c.accountId);
     const m = byCampaign.get(c.id);
-    // [HARD] null-preserving (CANON §4b): "—" khi không có metric, KHÔNG bịa 0.
     const clicks = m?.clicks ?? null;
     const impressions = m?.impressions ?? null;
     const costCumulative = m ? num(m.cost) : null;
@@ -111,15 +121,16 @@ async function loadCampaignsFull(
     const cpcNative = clicks != null && clicks > 0 && costCumulative != null
       ? costCumulative / clicks
       : null;
-    const budgetAmount = c.budgetAmount != null ? num(c.budgetAmount) : null;
     return {
       id: c.id,
       campaignName: c.campaignName,
       status: c.status,
       cid: acc?.cid ?? '—',
-      accountName: acc?.accountName ?? null,
+      refCode: acc?.affiliateOffer?.refCode ?? null,
+      refLinkCode: acc?.refLink?.code ?? null,
+      refLinkViaCode: acc?.refLink?.currentViaCode ?? null,
+      gpmProfileLabel: acc?.primaryGpmProfile?.profileName ?? null,
       currency: c.currency ?? acc?.currency ?? null,
-      budgetAmount,
       clicks,
       impressions,
       ctr,
@@ -141,15 +152,28 @@ function fmtPct2(n: number | null): string {
   return `${n.toFixed(2)}%`;
 }
 
-function fmtDateRel(d: Date | null): string {
+function fmtUsdOrDash(n: number | null | undefined): string {
+  if (n == null || !Number.isFinite(n)) return '—';
+  return `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function fmtDateDMY(d: Date | null): string {
   if (!d) return '—';
-  return d.toISOString().slice(0, 10);
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  const mo = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const yr = d.getUTCFullYear();
+  return `${day}/${mo}/${yr}`;
 }
 
 export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session, canManageOffer }: AdsTabProps) {
   void _workspaceIds;
 
-  // Khối ref con (child offers).
+  // §3.1 · rows = child offers (ref). Path C · legacy parentOfferId filter kept
+  // at M2 (§3-REV-M3.2 · kỳ 5 K-CAMPAIGN-PAY owns the migration to participation
+  // rows). We do NOT switch to fetchCockpitData().refs as the primary row source
+  // because it aggregates by ref grain that already collapses when a ref has 0
+  // CID; the parentOfferId query surfaces ALL child offers even before their
+  // first CID assignment (empty state parity with spec:526-543).
   const refs = await prisma.affiliateOffer.findMany({
     where: { parentOfferId: offerId },
     select: {
@@ -163,9 +187,47 @@ export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session, ca
     orderBy: { refCode: 'asc' },
   });
 
-  // [HARD] IA/N1b-4 · nạp employees 1 LẦN ngoài vòng map (CẤM N+1 trong
-  // refs.map). AssignEmployeeButton client nhận qua PROPS, không tự query.
-  // Gate `canManageOffer` — STAFF không dựng nút, KHÔNG tốn query.
+  // §3.1 § money cols · +1 cached loader (declared §6-VẾ ⑥). Cumulative luỹ kế
+  // (title on th documents this per L-01 · CockpitScope.moneyAxis='cumulative'
+  // for netCostOfferUsd/totalPayUsd/totalBonusUsd) — timeframe is required by
+  // fetchCockpitData signature but does not affect the columns we consume.
+  let refMoneyByRefId = new Map<number, { totalPayUsd: number; totalBonusUsd: number | null; netCostOfferUsd: number }>();
+  try {
+    const cockpit = await fetchCockpitData(session, { offerId, refId: null, timeframe: 'YTD' });
+    if (cockpit.refs) {
+      refMoneyByRefId = new Map(
+        cockpit.refs.map((r) => [
+          r.refId,
+          {
+            totalPayUsd: r.totalPayUsd,
+            totalBonusUsd: r.totalBonusUsd,
+            netCostOfferUsd: r.netCostOfferUsd,
+          },
+        ]),
+      );
+    }
+  } catch {
+    // Cockpit unavailable (visibility / not-found) — leave money as '—' rather
+    // than break the tab. This mirrors the existing tab's behaviour for STAFF.
+    refMoneyByRefId = new Map();
+  }
+
+  // Participations for the "+ Thêm ref" dialog (server-fetched · dialog wraps
+  // one picker per participation · POST /api/participations/[id]/links).
+  const participationsForDialog = canManageOffer
+    ? await prisma.offerProfileParticipation.findMany({
+        where: { offerId },
+        orderBy: [{ createdAt: 'desc' }],
+        select: {
+          id: true,
+          code: true,
+          profile: { select: { profileCode: true, owner: { select: { name: true } } } },
+        },
+      })
+    : [];
+
+  // [HARD] IA/N1b-4 · nạp employees 1 LẦN ngoài vòng map (CẤM N+1). Gate
+  // canManageOffer — STAFF không dựng nút, KHÔNG tốn query.
   const employees = canManageOffer
     ? await prisma.employee.findMany({
         where: await visibleEmployeesFilter(session),
@@ -177,136 +239,231 @@ export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session, ca
   const campaigns = await loadCampaignsFull(offerId, session);
 
   return (
-    <div className="space-y-4">
-      {/* Khối ref con */}
-      <section className="rounded-box border border-decorative bg-surface-panel">
-        <header className="px-4 py-3 border-b border-decorative flex items-center justify-between gap-2 flex-wrap">
-          <h2 className="text-sm font-semibold text-primary">
-            Ref con · <span className="text-secondary font-normal">{refs.length}</span>
+    <div className="aod-ads-wrap">
+      {/* ═════════════════════════════════════════════════════════════════
+          Affiliate Profile table · spec:507-546 · 7 th
+          ═════════════════════════════════════════════════════════════════ */}
+      <section className="aod-card aod-card--affprof">
+        <header className="aod-card__head">
+          <h2 className="aod-card__title">
+            Affiliate Profile <span className="aod-card__count">· {refs.length}</span>
           </h2>
-          <button
-            type="button"
-            className="lp-btn"
-            style={{ padding: '4px 10px', fontSize: 12 }}
-            disabled
-            title="N1a V1b sẽ mở form thêm ref (nợ có địa chỉ)"
-          >
-            ＋ Thêm ref
-          </button>
+          {canManageOffer ? (
+            <AddRefLinkDialog offerId={offerId} participations={participationsForDialog} />
+          ) : null}
         </header>
-        {refs.length === 0 ? (
-          <div className="px-4 py-6 text-center text-secondary text-sm">
-            Chưa có ref con. Tạo ref để nhóm CID theo landing URL.
-          </div>
-        ) : (
-          <ul className="divide-y divide-decorative">
-            {refs.map((r) => (
-              <li key={r.id} className="px-4 py-2.5 flex items-center gap-3 flex-wrap text-sm">
-                <span className="font-mono text-primary">
-                  {r.refCode ? `?via=${r.refCode}` : `ref#${r.id}`}
-                </span>
-                {r.landingDomain && (
-                  <span className="text-secondary text-xs">{r.landingDomain}</span>
-                )}
-                <span className="text-secondary text-xs">
-                  <b className="text-primary">{r._count.assignedAccounts}</b> CID
-                </span>
-                <span className="ml-auto flex items-center gap-2">
-                  {canManageOffer ? (
-                    <AssignEmployeeButton
-                      offerId={r.id}
-                      currentEmployeeId={r.assignedEmployeeId}
-                      currentEmployeeName={r.assignedEmployee?.name}
-                      employees={employees}
-                    />
-                  ) : (
-                    <span className="text-xs text-secondary">
-                      {r.assignedEmployee?.name ? (
-                        <>Giao <b className="text-primary">{r.assignedEmployee.name}</b></>
-                      ) : (
-                        'chưa giao'
+        <div className="aod-card__scroll">
+          <table className="aod-table aod-table--affprof">
+            <thead>
+              <tr>
+                <th className="aod-th aod-th--violet aod-th--first">Profile code</th>
+                <th className="aod-th aod-th--violet aod-th--vsep">Link ref</th>
+                <th className="aod-th aod-th--mute aod-th--num">CID</th>
+                <th
+                  className="aod-th aod-th--mute aod-th--num"
+                  title="Luỹ kế toàn thời — không đổi theo khung ngày (X-07)"
+                >
+                  {MONEY_LABELS.totalPay.label}
+                </th>
+                <th
+                  className="aod-th aod-th--mute aod-th--num"
+                  title="Luỹ kế toàn thời — không đổi theo khung ngày (X-07)"
+                >
+                  {MONEY_LABELS.totalBonus.label}
+                </th>
+                <th
+                  className="aod-th aod-th--mute aod-th--num"
+                  title="Luỹ kế toàn thời — không đổi theo khung ngày (X-07)"
+                >
+                  {MONEY_LABELS.totalAds.label}
+                </th>
+                <th className="aod-th aod-th--mute aod-th--last">STAFF</th>
+              </tr>
+            </thead>
+            <tbody>
+              {refs.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="aod-td aod-td--empty">
+                    Chưa có ref con. Tạo ref để nhóm CID theo landing URL.
+                  </td>
+                </tr>
+              ) : refs.map((r) => {
+                const money = refMoneyByRefId.get(r.id);
+                const totalBonus = money?.totalBonusUsd ?? null;
+                return (
+                  <tr key={r.id} className="aod-row">
+                    <td className="aod-td aod-td--first aod-td--violet-tint">
+                      <span className="aod-code">
+                        <span className="aod-code__icon" aria-hidden="true">fingerprint</span>
+                        {r.refCode ?? `ref#${r.id}`}
+                      </span>
+                    </td>
+                    <td className="aod-td aod-td--violet-tint aod-td--vsep">
+                      <div className="aod-linkref">
+                        <span className="aod-linkref__icon" aria-hidden="true">link</span>
+                        {r.refCode ? `?via=${r.refCode}` : `ref#${r.id}`}
+                      </div>
+                      {r.landingDomain && (
+                        <div className="aod-linkref__sub">{r.landingDomain}</div>
                       )}
-                    </span>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
+                    </td>
+                    <td className="aod-td aod-td--num aod-td--cid">{r._count.assignedAccounts}</td>
+                    <td className="aod-td aod-td--num">{fmtUsdOrDash(money?.totalPayUsd)}</td>
+                    <td className={'aod-td aod-td--num' + (totalBonus === 0 ? ' aod-td--mute' : '')}>
+                      {totalBonus == null ? '—' : (totalBonus === 0 ? '$0.00' : fmtUsdOrDash(totalBonus))}
+                    </td>
+                    <td className="aod-td aod-td--num">{fmtUsdOrDash(money?.netCostOfferUsd)}</td>
+                    <td className="aod-td aod-td--last aod-td--staff">
+                      {canManageOffer ? (
+                        <AssignEmployeeButton
+                          offerId={r.id}
+                          currentEmployeeId={r.assignedEmployeeId}
+                          currentEmployeeName={r.assignedEmployee?.name}
+                          employees={employees}
+                        />
+                      ) : r.assignedEmployee?.name ? (
+                        <span className="aod-staff">
+                          <span className="aod-staff__avatar" aria-hidden="true">
+                            {r.assignedEmployee.name.slice(0, 1).toUpperCase()}
+                          </span>
+                          {r.assignedEmployee.name}
+                        </span>
+                      ) : (
+                        <span className="aod-pill aod-pill--unassigned">chưa giao</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      {/* Bảng campaign · 12 cột · Export CSV */}
-      <section className="rounded-box border border-decorative bg-surface-panel overflow-hidden">
-        <header className="px-4 py-3 border-b border-decorative flex items-center justify-between gap-2 flex-wrap">
-          <div>
-            <h2 className="text-sm font-semibold text-primary">
-              Campaigns · <span className="text-secondary font-normal">{campaigns.length}</span>
-            </h2>
-            <div className="text-xs text-secondary mt-0.5">
-              Chi tiêu đọc <code>latestMetricPerCampaign</code> · KHÔNG SUM chéo ngày · KHÔNG hoa hồng ở cấp campaign.
-            </div>
-          </div>
-          {/* [HARD] luật 22 · Export CSV bê nguyên từ /campaigns/page.tsx:25 */}
-          <a
-            href="/api/export/campaigns"
-            className="lp-btn"
-            style={{ padding: '4px 10px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4 }}
-          >
-            <Icon name="download" size={12} /> Export CSV
+      {/* ═════════════════════════════════════════════════════════════════
+          Campaigns table · spec:548-621 · 14 th
+          ═════════════════════════════════════════════════════════════════ */}
+      <section className="aod-card aod-card--campaigns">
+        <header className="aod-card__head">
+          <h2 className="aod-card__title">
+            Campaigns <span className="aod-card__count">· {campaigns.length}</span>
+          </h2>
+          {/* [HARD] luật 22 · Export href stays from route constant · label per
+              D406 "Export XLSX" (endpoint stays CSV until K-EXPORT-XLSX kỳ 4 —
+              SHIP §Notes). */}
+          <a href="/api/export/campaigns" className="aod-btn-ghost">
+            <span className="aod-btn-ghost__icon" aria-hidden="true">download</span>
+            Export XLSX
           </a>
         </header>
-        <div className="overflow-x-auto">
-          <table className="lp-table w-full text-sm">
+        <div className="aod-card__scroll">
+          <table className="aod-table aod-table--campaigns">
             <thead>
-              <tr className="bg-surface-raised text-secondary text-xs uppercase tracking-wide">
-                <th className="text-left px-3 py-2 font-medium">Status</th>
-                <th className="text-left px-3 py-2 font-medium">Campaign</th>
-                <th className="text-left px-3 py-2 font-medium">CID</th>
-                <th className="text-left px-3 py-2 font-medium">Account</th>
-                <th className="text-right px-3 py-2 font-medium">Budget</th>
-                <th className="text-right px-3 py-2 font-medium">Clicks</th>
-                <th className="text-right px-3 py-2 font-medium">Impr.</th>
-                <th className="text-right px-3 py-2 font-medium">CTR</th>
-                <th className="text-right px-3 py-2 font-medium">CPC</th>
-                <th className="text-right px-3 py-2 font-medium">Cost</th>
-                <th className="text-left px-3 py-2 font-medium">Employee</th>
-                <th className="text-left px-3 py-2 font-medium">Updated</th>
+              <tr>
+                <th className="aod-th aod-th--teal aod-th--first">CID</th>
+                <th className="aod-th aod-th--violet">Profile Code</th>
+                <th className="aod-th aod-th--violet aod-th--vsep">Link Ref</th>
+                <th className="aod-th aod-th--sky">Campaign</th>
+                <th className="aod-th aod-th--sky">GPM Profile</th>
+                <th className="aod-th aod-th--sky aod-th--num">Impr</th>
+                <th className="aod-th aod-th--sky aod-th--num">Clicks</th>
+                <th className="aod-th aod-th--sky aod-th--num">CTR</th>
+                <th
+                  className="aod-th aod-th--sky aod-th--num"
+                  title="Thanh toán ghi nhận theo CID — xem Tổng quan (D405 investigation · kỳ 5 K-CAMPAIGN-PAY)"
+                >
+                  {MONEY_LABELS.totalPay.label}
+                </th>
+                <th
+                  className="aod-th aod-th--sky aod-th--num"
+                  title="Bonus ghi nhận theo CID — xem Tổng quan (D405 investigation · kỳ 5 K-CAMPAIGN-PAY)"
+                >
+                  {MONEY_LABELS.totalBonus.label}
+                </th>
+                <th className="aod-th aod-th--sky aod-th--num aod-th--vsep">{MONEY_LABELS.totalAds.label}</th>
+                <th className="aod-th aod-th--amber aod-th--num">Avg.CPC</th>
+                <th className="aod-th aod-th--mute">Staff</th>
+                <th className="aod-th aod-th--mute aod-th--last">Updated</th>
               </tr>
             </thead>
             <tbody>
               {campaigns.length === 0 ? (
                 <tr>
-                  <td colSpan={12} className="text-center text-secondary py-8">
+                  <td colSpan={14} className="aod-td aod-td--empty">
                     Không có campaign gán vào offer này.
                   </td>
                 </tr>
-              ) : (
-                campaigns.map((c) => (
-                  <tr key={c.id} className="border-t border-subtle hover:bg-surface-raised">
-                    <td className="px-3 py-2 text-xs text-secondary">{c.status ?? '—'}</td>
-                    <td className="px-3 py-2 font-medium text-primary">{c.campaignName}</td>
-                    <td className="px-3 py-2 font-mono text-xs text-secondary">{c.cid}</td>
-                    <td className="px-3 py-2 text-secondary text-xs">{c.accountName ?? '—'}</td>
-                    <td className="px-3 py-2 font-mono text-right tabular-nums">
-                      {fmtNative(c.budgetAmount, c.currency)}
+              ) : campaigns.map((c) => {
+                const paused = (c.status ?? '').toUpperCase() === 'PAUSED';
+                const hasMetric = c.clicks != null || c.impressions != null || c.costCumulative != null;
+                return (
+                  <tr key={c.id} className="aod-row">
+                    <td className="aod-td aod-td--first aod-td--teal-tint">
+                      <span className="aod-cid">{c.cid}</span>
                     </td>
-                    <td className="px-3 py-2 font-mono text-right tabular-nums">{fmtCount(c.clicks)}</td>
-                    <td className="px-3 py-2 font-mono text-right tabular-nums">{fmtCount(c.impressions)}</td>
-                    <td className="px-3 py-2 font-mono text-right tabular-nums">{fmtPct2(c.ctr)}</td>
-                    <td className="px-3 py-2 font-mono text-right tabular-nums">
-                      {/* per-click null → '—' KHÔNG '0' (ràng buộc cockpit-D #5 · §4.4) */}
-                      {c.cpcNative != null
-                        ? `${c.currency ? c.currency + ' ' : ''}${c.cpcNative.toFixed(2)}`
-                        : '—'}
+                    <td className="aod-td aod-td--violet-tint">
+                      {c.refCode ? (
+                        <span className="aod-code">
+                          <span className="aod-code__icon" aria-hidden="true">fingerprint</span>
+                          {c.refCode}
+                        </span>
+                      ) : <span className="aod-cell--empty">—</span>}
                     </td>
-                    <td className="px-3 py-2 font-mono text-right tabular-nums">
-                      {fmtNative(c.costCumulative, c.currency)}
+                    <td className="aod-td aod-td--violet-tint aod-td--vsep">
+                      {c.refLinkCode || c.refLinkViaCode ? (
+                        <span className="aod-linkref">
+                          <span className="aod-linkref__icon" aria-hidden="true">link</span>
+                          {c.refLinkViaCode ? `?via=${c.refLinkViaCode}` : c.refLinkCode}
+                        </span>
+                      ) : <span className="aod-cell--empty">—</span>}
                     </td>
-                    <td className="px-3 py-2 text-secondary text-xs">{c.employeeName ?? '—'}</td>
-                    <td className="px-3 py-2 text-secondary text-xs">{fmtDateRel(c.updatedAt)}</td>
+                    <td className={'aod-td aod-td--sky-tint aod-td--campaign' + (paused ? ' aod-td--paused' : '')}>
+                      {c.campaignName}
+                    </td>
+                    <td className="aod-td aod-td--sky-tint aod-td--gpm">
+                      {c.gpmProfileLabel ?? <span className="aod-cell--empty">—</span>}
+                    </td>
+                    <td className="aod-td aod-td--sky-tint aod-td--num">
+                      {hasMetric ? fmtCount(c.impressions) : <span className="aod-cell--empty">—</span>}
+                    </td>
+                    <td className="aod-td aod-td--sky-tint aod-td--num">
+                      {hasMetric ? fmtCount(c.clicks) : <span className="aod-cell--empty">—</span>}
+                    </td>
+                    <td className="aod-td aod-td--sky-tint aod-td--num">
+                      {hasMetric ? fmtPct2(c.ctr) : <span className="aod-cell--empty">—</span>}
+                    </td>
+                    <td className="aod-td aod-td--sky-tint aod-td--num aod-td--dash">
+                      {/* D405 · Per-campaign Total Pay = '—' interim (kỳ 5 owns) */}
+                      <span className="aod-cell--empty">—</span>
+                    </td>
+                    <td className="aod-td aod-td--sky-tint aod-td--num aod-td--dash">
+                      {/* D405 · Per-campaign Total Bonus = '—' interim */}
+                      <span className="aod-cell--empty">—</span>
+                    </td>
+                    <td className="aod-td aod-td--sky-tint aod-td--num aod-td--vsep aod-td--total-ads">
+                      {hasMetric ? fmtNative(c.costCumulative, c.currency) : <span className="aod-cell--empty">—</span>}
+                    </td>
+                    <td className="aod-td aod-td--amber-tint aod-td--num">
+                      {c.cpcNative != null ? (
+                        <span className="aod-pill aod-pill--cpc">
+                          {c.currency ? `${c.currency} ` : ''}{c.cpcNative.toFixed(2)}
+                        </span>
+                      ) : <span className="aod-cell--empty">—</span>}
+                    </td>
+                    <td className="aod-td aod-td--staff">
+                      {c.employeeName ? (
+                        <span className="aod-staff">
+                          <span className="aod-staff__avatar" aria-hidden="true">
+                            {c.employeeName.slice(0, 1).toUpperCase()}
+                          </span>
+                          {c.employeeName}
+                        </span>
+                      ) : <span className="aod-cell--empty">—</span>}
+                    </td>
+                    <td className="aod-td aod-td--last aod-td--updated">{fmtDateDMY(c.updatedAt)}</td>
                   </tr>
-                ))
-              )}
+                );
+              })}
             </tbody>
           </table>
         </div>

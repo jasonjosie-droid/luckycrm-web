@@ -429,3 +429,655 @@
 /* ═══ δ · cashflow appends below (topup · expense) ═══ */
 
 /* ═══ ε · history appends below (audit rail) ═══ */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ═══ δ · ads + commission ═══
+   K-AOD-δ (2026-09-14 · Master 3 · D398 §3-REV-M3.2/M3.3/M3.4/M3.5) — skin
+   rules for AdsTab + CommissionTab + CommissionEntryForm variant. Zero new
+   `--aod-*` tokens minted here (α owns globals.css). All values reference
+   tokens α minted or spec-baked hex only where a token would collide with
+   sibling blocks. spec:504-716 (ads + commission tabs).
+   Marker legacy note: pre-D416 seed marker for this slot read "cashflow" —
+   ε rename lands in parallel to align semantic to δ = ads + commission.
+   Append-only under this marker; never edit β/γ/ε rules above. */
+
+/* ─── δ wrappers ────────────────────────────────────────────────────────── */
+.aod-ads-wrap,
+.aod-comm-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: v2fade 0.4s ease-out backwards;
+}
+
+/* ─── δ · shared table primitives (spec-parity augmentation of α .aod-table) ─ */
+.aod-table--affprof,
+.aod-table--campaigns,
+.aod-table--doanh-thu {
+  min-width: 900px;
+  font-size: var(--aod-fs-12);
+  border-collapse: collapse;
+  width: 100%;
+}
+.aod-table--campaigns { min-width: 1500px; }
+.aod-table--doanh-thu { min-width: 1300px; }
+
+.aod-card__scroll { overflow-x: auto; }
+
+/* Header row baseline — spec:514/558/659 · bg zinc-50, hairline underline */
+.aod-table--affprof thead tr,
+.aod-table--campaigns thead tr,
+.aod-table--doanh-thu thead tr {
+  background: #fafafa;
+  border-bottom: 1px solid var(--aod-line);
+}
+.aod-th {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 9px 12px;
+  text-align: left;
+}
+.aod-th--num { text-align: right; }
+.aod-th--mute { color: var(--aod-mute); font-weight: 600; }
+.aod-th--first { padding-left: 22px; }
+.aod-th--last  { padding-right: 22px; }
+.aod-th--vsep  { border-right: 1px solid var(--aod-accent-line); }
+.aod-th--violet { color: var(--aod-th-violet-fg); background: var(--aod-accent-50); }
+.aod-th--sky    { color: #075985; background: #f0f9ff; }
+.aod-th--amber  { color: #92400e; background: #fffbeb; }
+.aod-th--teal   { color: #0f766e; background: #f0fdfa; }
+.aod-th--green  { color: #047857; background: #ecfdf5; }
+.aod-th--red    { color: #b91c1c; background: #fef2f2; }
+
+/* Body cells */
+.aod-td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--aod-line-soft);
+  font-size: 12.5px;
+  vertical-align: middle;
+}
+.aod-td--first { padding-left: 22px; }
+.aod-td--last  { padding-right: 22px; }
+.aod-td--num   { text-align: right; font-variant-numeric: tabular-nums; }
+.aod-td--mute  { color: var(--aod-mute-2); }
+.aod-td--empty {
+  text-align: center;
+  padding: 28px 12px;
+  color: var(--aod-mute);
+}
+.aod-td--vsep         { border-right: 1px solid var(--aod-accent-line); }
+.aod-td--violet-tint  { background: linear-gradient(90deg, var(--aod-accent-50), rgba(245,243,255,0.4)); }
+.aod-td--teal-tint    { background: rgba(240,253,250,0.6); white-space: nowrap; }
+.aod-td--sky-tint     { background: rgba(240,249,255,0.45); }
+.aod-td--amber-tint   { background: #fffdf5; }
+.aod-td--paused       { opacity: 0.75; }
+.aod-td--period       { font-weight: 600; color: var(--aod-ink); white-space: nowrap; }
+.aod-td--total        { font-weight: 700; color: var(--aod-accent-900); background: rgba(245,243,255,0.5); }
+.aod-td--currency     { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; color: #52525b; }
+.aod-td--total-ads    { font-weight: 700; color: #075985; background: rgba(240,249,255,0.65); }
+.aod-td--received     { background: rgba(236,253,245,0.5); }
+.aod-td--pending      { background: rgba(255,251,235,0.55); }
+.aod-td--approved     { background: rgba(240,249,255,0.55); }
+.aod-td--declined     { background: rgba(254,242,242,0.5); }
+.aod-td--updated      { color: var(--aod-mute); white-space: nowrap; font-size: 11.5px; }
+.aod-td--staff        { white-space: nowrap; }
+.aod-td--gpm          { font-size: 11.5px; color: #3f6e8c; white-space: nowrap; }
+.aod-td--campaign     { font-weight: 600; color: #0c4a6e; white-space: nowrap; }
+.aod-td--cid          { color: var(--aod-ink); font-weight: 600; }
+.aod-td--dash         { color: var(--aod-mute-2); }
+
+.aod-row:hover        { background: var(--aod-accent-tint); }
+
+.aod-cell--empty {
+  color: var(--aod-mute-3);
+}
+
+/* ─── δ · Profile code chip · spec:527/579/674 ─────────────────────────── */
+.aod-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--aod-th-violet-fg);
+  background: var(--aod-surface);
+  border: 1px solid var(--aod-accent-200);
+  border-radius: 7px;
+  padding: 3px 9px;
+}
+.aod-code__icon {
+  font-family: 'Material Symbols Outlined';
+  font-size: 13px;
+  line-height: 1;
+  color: var(--aod-accent);
+}
+
+/* ─── δ · Link ref cell · spec:528/580/675 ─────────────────────────────── */
+.aod-linkref {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--aod-accent-deep);
+}
+.aod-linkref__icon {
+  font-family: 'Material Symbols Outlined';
+  font-size: 13px;
+  line-height: 1;
+  color: var(--aod-accent-400);
+}
+.aod-linkref__sub {
+  font-size: 10.5px;
+  color: var(--aod-mute-2);
+  margin-top: 1px;
+  padding-left: 18px;
+}
+
+/* ─── δ · CID cell · spec:578 ────────────────────────────────────────── */
+.aod-cid {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: #0f766e;
+}
+
+/* ─── δ · STAFF cell · spec:533/542/584/604 ────────────────────────────── */
+.aod-staff {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #3f3f46;
+  white-space: nowrap;
+}
+.aod-staff__avatar {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--aod-accent-100);
+  color: var(--aod-th-violet-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  font-weight: 700;
+}
+.aod-pill--unassigned {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #fffbeb;
+  color: #b45309;
+}
+.aod-pill--cpc {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #92400e;
+  background: #fffbeb;
+  border: 1px solid #fde9c0;
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
+/* ─── δ · Buttons ─────────────────────────────────────────────────────── */
+.aod-btn-dashed {
+  height: 30px;
+  padding: 0 12px;
+  font-size: var(--aod-fs-12);
+  font-weight: 600;
+  border-radius: var(--aod-r-8);
+  border: 1px dashed var(--aod-accent-300);
+  background: var(--aod-accent-tint);
+  color: var(--aod-accent-deep);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.15s;
+}
+.aod-btn-dashed:hover:not(:disabled) { background: var(--aod-accent-50); }
+.aod-btn-dashed:disabled { opacity: 0.55; cursor: not-allowed; }
+.aod-btn-dashed__icon {
+  font-family: 'Material Symbols Outlined';
+  font-size: var(--aod-fs-15);
+  line-height: 1;
+}
+
+.aod-btn-ghost {
+  height: 30px;
+  padding: 0 12px;
+  font-size: var(--aod-fs-12);
+  font-weight: 600;
+  border-radius: var(--aod-r-8);
+  border: 1px solid var(--aod-line);
+  background: var(--aod-surface);
+  color: var(--aod-ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: border-color 0.15s;
+  text-decoration: none;
+}
+.aod-btn-ghost:hover { border-color: var(--aod-accent-300); }
+.aod-btn-ghost__icon {
+  font-family: 'Material Symbols Outlined';
+  font-size: var(--aod-fs-15);
+  line-height: 1;
+  color: var(--aod-accent-deep);
+}
+
+.aod-btn-primary {
+  height: 34px;
+  padding: 0 13px;
+  font-size: var(--aod-fs-12);
+  font-weight: 600;
+  border-radius: var(--aod-r-8);
+  border: 0;
+  background: var(--aod-accent-deep);
+  color: var(--aod-surface);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-shadow: 0 1px 4px rgba(76,29,149,0.3);
+  transition: background 0.15s, transform 0.15s;
+}
+.aod-btn-primary:hover:not(:disabled) { background: var(--aod-accent-ink); transform: translateY(-1px); }
+.aod-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+.aod-btn-primary__icon {
+  font-family: 'Material Symbols Outlined';
+  font-size: var(--aod-fs-15);
+  line-height: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aod-btn-primary:hover:not(:disabled) { transform: none; }
+  .aod-ads-wrap, .aod-comm-wrap { animation: none; }
+}
+
+/* ─── δ · Card variants ───────────────────────────────────────────────── */
+.aod-card--comm-entry { position: relative; z-index: 20; }
+.aod-card__head--comm-entry {
+  padding: 12px 22px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.aod-card__title--with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.aod-card__title-icon {
+  font-family: 'Material Symbols Outlined';
+  font-size: 17px;
+  line-height: 1;
+  color: var(--aod-accent-deep);
+}
+.aod-card__spacer { flex: 1; }
+.aod-card--muted .aod-card__empty {
+  padding: 22px;
+  color: var(--aod-mute);
+  font-style: italic;
+  text-align: center;
+}
+.aod-card__empty {
+  padding: 28px 22px;
+  color: var(--aod-mute);
+  text-align: center;
+}
+
+/* Chip header text — mute label + strong owner name to the right (spec:633
+   renders both greys as decorative but LKCRM theme-guard §1d needs the
+   READABLE text to clear 4.5:1 vs the chip's #fafafa track. --aod-mute #71717a
+   on #fafafa = 4.86:1 · S-19 clean). */
+.aod-entered-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--aod-mute);
+  background: #fafafa;
+  border: 1px solid var(--aod-line-soft);
+  border-radius: 999px;
+  padding: 3px 10px 3px 4px;
+}
+.aod-entered-by__avatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--aod-accent-100);
+  color: var(--aod-th-violet-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  font-weight: 700;
+}
+.aod-entered-by__name {
+  color: var(--aod-mute);
+  font-weight: 600;
+}
+
+/* ─── δ · Nhập Liệu Hoa Hồng form row · spec:635-647 ─────────────────── */
+.aod-comm-entry__body {
+  padding: 14px 22px;
+}
+.aod-comm-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.aod-comm-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--aod-mute);
+  position: relative;
+}
+.aod-comm-form__field--picker { min-width: 150px; }
+.aod-comm-form__field--amount { flex: 1.4; min-width: 130px; }
+.aod-comm-form__label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--aod-mute);
+}
+.aod-comm-form__input {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--aod-line);
+  border-radius: var(--aod-r-8);
+  background: var(--aod-surface);
+  font-size: 12.5px;
+  color: var(--aod-ink);
+}
+.aod-comm-form__input--num {
+  font-variant-numeric: tabular-nums;
+}
+.aod-comm-form__input--select {
+  padding-right: 32px;
+  cursor: pointer;
+}
+.aod-comm-form__submit { align-self: flex-end; }
+.aod-comm-form__msg { width: 100%; font-size: 12px; }
+.aod-comm-form__msg--ok  { color: #047857; }
+.aod-comm-form__msg--err { color: #b91c1c; }
+
+/* Picker button (Profile code · spec:637-640) */
+.aod-picker {
+  height: 34px;
+  padding: 0 8px 0 12px;
+  border-radius: var(--aod-r-8);
+  border: 1px solid var(--aod-accent-200);
+  background: var(--aod-accent-tint);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  min-width: 150px;
+}
+.aod-picker:hover {
+  border-color: var(--aod-accent-400);
+  box-shadow: 0 0 0 3px rgba(124,58,237,0.1);
+}
+.aod-picker__value {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--aod-th-violet-fg);
+}
+.aod-picker__icon {
+  font-family: 'Material Symbols Outlined';
+  font-size: 13px;
+  line-height: 1;
+  color: var(--aod-accent);
+}
+.aod-picker__caret {
+  font-family: 'Material Symbols Outlined';
+  font-size: var(--aod-fs-15);
+  line-height: 1;
+  color: var(--aod-accent-400);
+}
+.aod-picker__panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 260px;
+  max-height: 320px;
+  background: var(--aod-surface);
+  border: 1px solid var(--aod-line);
+  border-radius: var(--aod-r-10);
+  box-shadow: var(--aod-shadow-card), 0 4px 12px rgba(24,24,27,0.06);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.aod-picker__search {
+  padding: 8px;
+  border-bottom: 1px solid var(--aod-line-soft);
+}
+.aod-picker__search-input {
+  width: 100%;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--aod-line);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--aod-ink);
+  background: var(--aod-surface);
+}
+.aod-picker__list {
+  overflow-y: auto;
+  padding: 4px;
+}
+.aod-picker__empty {
+  padding: 12px;
+  text-align: center;
+  color: var(--aod-mute);
+  font-size: 12px;
+}
+.aod-picker__group + .aod-picker__group {
+  border-top: 1px solid var(--aod-line-soft);
+  margin-top: 4px;
+  padding-top: 4px;
+}
+.aod-picker__group-head {
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--aod-mute);
+}
+.aod-picker__row {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.aod-picker__row:hover { background: var(--aod-accent-50); }
+.aod-picker__row--sel { background: var(--aod-accent-50); }
+.aod-picker__row-code {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--aod-th-violet-fg);
+}
+.aod-picker__row-meta {
+  font-size: 11px;
+  color: var(--aod-mute);
+  flex: 1;
+}
+.aod-picker__row-check {
+  font-family: 'Material Symbols Outlined';
+  font-size: 14px;
+  color: var(--aod-accent-deep);
+}
+
+/* ─── δ · Doanh Thu Hoa Hồng · status cell stat pair ───────────────────── */
+.aod-stat__amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  font-size: 12.5px;
+}
+.aod-stat__date {
+  font-size: 10px;
+  color: var(--aod-mute-2);
+  margin-top: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.aod-td--received .aod-stat__amount { color: #047857; }
+.aod-td--pending  .aod-stat__amount { color: #b45309; }
+.aod-td--approved .aod-stat__amount { color: #075985; }
+.aod-td--declined .aod-stat__amount { color: #b91c1c; }
+
+/* ─── δ · AddRefLinkDialog ─────────────────────────────────────────────── */
+.aod-add-ref { display: inline-block; }
+.aod-add-ref__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(24,24,27,0.35);
+  display: grid;
+  place-items: center;
+  z-index: 100;
+  animation: v2fade 0.15s ease-out;
+}
+.aod-add-ref__panel {
+  background: var(--aod-surface);
+  border-radius: var(--aod-r-12);
+  box-shadow: var(--aod-shadow-card), 0 8px 24px rgba(24,24,27,0.14);
+  width: min(420px, 92vw);
+  max-height: 82vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.aod-add-ref__head {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--aod-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.aod-add-ref__title {
+  margin: 0;
+  font-size: var(--aod-fs-14);
+  font-weight: 650;
+  color: var(--aod-ink);
+}
+.aod-add-ref__close {
+  border: 0;
+  background: transparent;
+  color: var(--aod-mute);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.aod-add-ref__close:hover { background: var(--aod-line-soft); }
+.aod-add-ref__body {
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.aod-add-ref__label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--aod-mute);
+}
+.aod-add-ref__field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.aod-add-ref__input {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--aod-line);
+  border-radius: var(--aod-r-8);
+  background: var(--aod-surface);
+  font-size: 12.5px;
+  color: var(--aod-ink);
+}
+.aod-add-ref__plist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.aod-add-ref__prow {
+  width: 100%;
+  border: 1px solid var(--aod-line);
+  background: var(--aod-surface);
+  padding: 8px 12px;
+  border-radius: var(--aod-r-8);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+.aod-add-ref__prow:hover { border-color: var(--aod-accent-300); background: var(--aod-accent-tint); }
+.aod-add-ref__pcode {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--aod-th-violet-fg);
+}
+.aod-add-ref__pmeta {
+  font-size: 11px;
+  color: var(--aod-mute);
+}
+.aod-add-ref__err {
+  font-size: 12px;
+  color: #b91c1c;
+}
+.aod-add-ref__ok {
+  font-size: 12px;
+  color: #047857;
+}
+.aod-add-ref__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* ─── δ · Phone width fallback (RULES_COMMON ⑥) ─────────────────────────── */
+@media (max-width: 640px) {
+  .aod-comm-form { flex-direction: column; align-items: stretch; }
+  .aod-comm-form__field,
+  .aod-comm-form__field--picker,
+  .aod-comm-form__field--amount { width: 100%; min-width: 0; }
+  .aod-picker { width: 100%; }
+  .aod-comm-form__submit { width: 100%; }
+}

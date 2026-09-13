@@ -5,8 +5,28 @@
     "netCostAccrualUsd",
     "adsSpendAccrualUsd"
   ],
-  "count": 17,
+  "count": 21,
   "hits": [
+    {
+      "file": "src/app/(dash)/affiliate-offers/[id]/_components/AdsTab.tsx",
+      "line": 192,
+      "field": "netCostOfferUsd"
+    },
+    {
+      "file": "src/app/(dash)/affiliate-offers/[id]/_components/AdsTab.tsx",
+      "line": 194,
+      "field": "netCostOfferUsd"
+    },
+    {
+      "file": "src/app/(dash)/affiliate-offers/[id]/_components/AdsTab.tsx",
+      "line": 204,
+      "field": "netCostOfferUsd"
+    },
+    {
+      "file": "src/app/(dash)/affiliate-offers/[id]/_components/AdsTab.tsx",
+      "line": 315,
+      "field": "netCostOfferUsd"
+    },
     {
       "file": "src/app/(dash)/affiliate-offers/page.tsx",
       "line": 282,
