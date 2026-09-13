@@ -6,7 +6,7 @@ import { audit, ipFromRequest } from '@/lib/audit';
 import { normalizeDomain } from '@/lib/domain-normalize.mjs';
 import { listOffers, type OfferTab, OFFER_SELECT_FULL } from '@/lib/offers/list';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
-import { validateProjectCode } from '@/lib/offers/project-code-rules.mjs';
+import { resolveOfferCode, rootLabelOf } from '@/lib/affiliate-profile/offer-code.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -81,45 +81,38 @@ export async function POST(req: Request) {
 
   const workspaceId = await writeWorkspaceId(session);
 
-  // K7d · V5 (2026-08-17 · D112): projectCode optional; nếu có, validate qua
-  // HÀM THUẦN project-code-rules.mjs (RULE-3 · dùng chung với V3 code-check).
-  // Bỏ trống ⇒ tạo với projectCode=null (như hành vi cũ). Có mà lệch luật ⇒
-  // 400 (format) hoặc 409 (duplicate/family_hijack) trước khi động vào DB.
-  const rawCodeStr = typeof rawCode === 'string' ? rawCode.trim() : '';
+  // K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D402/D418):
+  // Offer Code is MACHINE-GENERATED from the offer's rootDomain via the global
+  // OfferDomainPrefix registry (workspace-agnostic). A client-supplied
+  // projectCode is REJECTED (D402 GUARD "UI asking user to type Offer Code =
+  // FIX"). Two writes here happen inside a $transaction: (a) resolve or insert
+  // the domain-prefix row, (b) create the offer with the resolved code.
+  if (typeof rawCode === 'string' && rawCode.trim().length > 0) {
+    return NextResponse.json(
+      { ok: false, error: 'projectCode-machine-generated', message: 'Offer Code do LKCRM sinh; không nhận từ client (D402/D418)' },
+      { status: 400 },
+    );
+  }
+  const rootDomain = rootLabelOf(landingDomain) ? landingDomain.toLowerCase() : landingDomain.toLowerCase();
   let normalizedCode: string | null = null;
-  if (rawCodeStr.length > 0) {
-    const existingRows = await prisma.affiliateOffer.findMany({
-      where: { workspaceId, projectCode: { not: null } },
-      select: { projectCode: true, offerName: true, id: true },
+  try {
+    normalizedCode = await prisma.$transaction(async (tx) => {
+      const existingRows = await tx.offerDomainPrefix.findMany({
+        select: { rootDomain: true, code: true },
+      });
+      const { code, isNew } = resolveOfferCode({ rootDomain, existing: existingRows });
+      if (isNew) {
+        await tx.offerDomainPrefix.create({
+          data: { rootDomain, code },
+        });
+      }
+      return code;
     });
-    const existingCodes: string[] = [];
-    for (const r of existingRows) {
-      if (typeof r.projectCode === 'string' && r.projectCode.length > 0) {
-        existingCodes.push(r.projectCode);
-      }
-    }
-    const v = validateProjectCode(rawCodeStr, { existingCodes });
-    if (!v.ok) {
-      let conflictName: string | undefined;
-      if ('conflict' in v && v.conflict) {
-        const upper = v.conflict.toUpperCase();
-        const conflictOffer = existingRows.find(
-          (r) => (r.projectCode ?? '').toUpperCase() === upper,
-        );
-        conflictName = conflictOffer?.offerName;
-      }
-      return NextResponse.json(
-        {
-          ok: false,
-          error: v.reason === 'format' ? 'invalid-projectCode' : 'duplicate-projectCode',
-          reason: v.reason,
-          conflict: 'conflict' in v ? v.conflict : undefined,
-          conflictName,
-        },
-        { status: v.reason === 'format' ? 400 : 409 },
-      );
-    }
-    normalizedCode = rawCodeStr.toUpperCase();
+  } catch (err) {
+    return NextResponse.json(
+      { ok: false, error: 'offer-code-gen-failed', message: String((err as Error).message) },
+      { status: 500 },
+    );
   }
 
   try {

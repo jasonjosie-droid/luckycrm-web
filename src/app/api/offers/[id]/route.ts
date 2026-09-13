@@ -10,7 +10,6 @@ import {
   BLACKLIST_REASON_MAX_LEN,
 } from '@/lib/offers/constants';
 import { dispatchAlertTelegram } from '@/lib/telegram';
-import { Encryptor } from '@/lib/context-library/encryptor';
 import { parentKindOf } from '@/lib/taxonomy/catalog-rules.mjs';
 
 export const runtime = 'nodejs';
@@ -27,8 +26,13 @@ export const dynamic = 'force-dynamic';
 
 // K7b (2026-08-17): tc1..tc4 bỏ (D79) — tiêu chí động qua bảng nối
 // AffiliateOfferCriterion (V3, đường ghi riêng, KHÔNG qua PATCH này).
-// Thêm 12 cột mới của K7b V1+V4. `regPasswordEnc` KHÔNG nằm trong danh sách
-// này — có đường ghi riêng ở V4 (encrypt server-side qua Encryptor + gác FOUNDER+).
+//
+// K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D399/D420/R-M4):
+// The 5 account columns (regEmail · kycName · walletType · walletAddress ·
+// registeredAt) + regPasswordEnc write path are REMOVED from the offer PATCH
+// surface — that data now lives on `AffiliateNetworkAccount` (per-network,
+// per-profile). M2 drops the columns; M1 stops writing them here.
+// `ppcStatus` remains editable in M1; M2 drops it per D434 (Q-AOD-12 a-FULL).
 const EDITABLE_TAY_THUAN = [
   'offerName',
   'niche',
@@ -46,12 +50,6 @@ const EDITABLE_TAY_THUAN = [
   'nicheMajor',
   'supportEmail',
   'rating',
-  // K7b V4 · 5 cột tài khoản (mật khẩu ở đường ghi riêng)
-  'regEmail',
-  'kycName',
-  'walletType',
-  'walletAddress',
-  'registeredAt',
 ] as const;
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -95,7 +93,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if ((body as Record<string, unknown>)[k] !== undefined) {
       const raw = (body as Record<string, unknown>)[k];
       // Chuẩn hoá date-only string → Date cho các cột DateTime? (Prisma yêu cầu Date object).
-      if ((k === 'startedAt' || k === 'stoppedAt' || k === 'registeredAt') && typeof raw === 'string' && raw.length > 0) {
+      if ((k === 'startedAt' || k === 'stoppedAt') && typeof raw === 'string' && raw.length > 0) {
         data[k] = new Date(raw);
       } else if (k === 'rating' && typeof raw === 'string' && raw !== '') {
         data[k] = Number(raw);
@@ -147,24 +145,19 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     }
   }
 
-  // 🟥 V4 · MẬT KHẨU AFFILIATE (D51 · D104 · L21) — encrypt SERVER, KHÔNG log bản rõ.
-  // `regPassword` không nằm trong EDITABLE_TAY_THUAN vì cần transform. Empty string ⇒
-  // rõ ý "xoá mật khẩu" nhưng để tránh tai nạn, YÊU CẦU LEADER truyền chuỗi có nội dung
-  // (xoá dùng đường riêng nếu cần sau này).
+  // K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D420/D426 · R-M4):
+  // `regPassword` no longer accepted here — affiliate credentials live on
+  // AffiliateNetworkAccount (POST /api/affiliate-accounts + reveal-password).
+  // Any client that still sends `regPassword` receives 410 to force migration.
   if ((body as { regPassword?: unknown }).regPassword !== undefined) {
-    const raw = (body as { regPassword?: unknown }).regPassword;
-    if (typeof raw !== 'string' || raw.length === 0) {
-      return NextResponse.json({ ok: false, error: 'invalid-password' }, { status: 400 });
-    }
-    try {
-      // Encryptor tự throw khi thiếu LP_AI_KEY_ENC_SECRET (bài học L21).
-      data.regPasswordEnc = Encryptor.encrypt('aes-256-gcm', raw);
-    } catch (err) {
-      return NextResponse.json(
-        { ok: false, error: 'encrypt-failed', message: String((err as Error).message) },
-        { status: 500 },
-      );
-    }
+    return NextResponse.json(
+      {
+        ok: false,
+        error: 'regPassword-moved',
+        message: 'Mật khẩu affiliate nay ở /affiliate-accounts (D420 · D426)',
+      },
+      { status: 410 },
+    );
   }
 
   // 🟥 projectCode SET-ONCE — chỉ ghi khi existing.projectCode == null.

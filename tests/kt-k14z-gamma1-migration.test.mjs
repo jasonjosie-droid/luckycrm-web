@@ -47,7 +47,11 @@ const MIGRATED = [
   { file: 'src/app/api/offers/[id]/criteria/route.ts',               roles: ['LEADER'] },
   { file: 'src/app/api/offers/[id]/enrich/route.ts',                 roles: ['LEADER'] },
   { file: 'src/app/api/offers/[id]/enrich-apply/route.ts',           roles: ['LEADER'] },
-  { file: 'src/app/api/offers/[id]/reveal-password/route.ts',        roles: ['FOUNDER'] },
+  // K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D420/D426 · R-M4):
+  //   /api/offers/[id]/reveal-password RETIRED to 410 Gone (reveal moved to
+  //   /api/affiliate-accounts/[id]/reveal-password). Removed from migration
+  //   audit list; the migrated FOUNDER-gate assertion no longer applies.
+  // { file: 'src/app/api/offers/[id]/reveal-password/route.ts',        roles: ['FOUNDER'] },  // retired
   { file: 'src/app/api/reports/route.ts',                            roles: ['FOUNDER'] },
   { file: 'src/app/api/reports/[id]/route.ts',                       roles: ['FOUNDER'] },
   { file: 'src/app/api/telegram/route.ts',                           roles: ['FOUNDER'] },

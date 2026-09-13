@@ -52,6 +52,11 @@ model Workspace {
   treasuryAccounts          TreasuryAccount[] // K9b · sổ ký quỹ 2 chân (D32 nhịp 2)
   treasuryTransfers         TreasuryTransfer[]
   activityEvents            ActivityEvent[] // K3a-ACT-CORE · D308 nhật ký hoạt động (ws-scoped, 3-month purge D307)
+  // K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D399/D420/D401/D421 · D416 gate)
+  affiliateProfiles         AffiliateProfile[]
+  affiliateNetworkAccounts  AffiliateNetworkAccount[]
+  offerParticipations       OfferProfileParticipation[]
+  refLinks                  RefLink[]
 }
 
 // Per-workspace opt-in access to a gated feature. Absence of a row = no access.
@@ -182,6 +187,9 @@ model User {
   mailAssignments                        MailResourceAssignment[]       @relation("MailAssignUser")
   // K6-β1 (2026-08-21) · Permission Console v2 · per-user grants (D44 · D170 · D171)
   permissions                            Permission[]
+  // K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D409 owner=User · D421 audit changedBy)
+  ownedAffiliateProfiles                 AffiliateProfile[]              @relation("AffiliateProfileOwner")
+  refLinkViaChanges                      RefLinkViaHistory[]             @relation("RefLinkViaHistoryChangedBy")
 }
 
 // P8 Workspace go-live (2026-08-02) — email OTP for signup verification
@@ -374,6 +382,12 @@ model GoogleAdsAccount {
   // vi phạm là vấn đề vận hành, không phải bài toán làm tròn — cấm pro-rata).
   affiliateOffer            AffiliateOffer? @relation("GoogleAdsAccountAffiliateOffer", fields: [affiliateOfferId], references: [id], onDelete: SetNull)
   affiliateOfferId          Int?
+  // K-AFFPROFILE-MODEL M1 (2026-09-13 · D425) — refLink is the CID's canonical
+  // attribution (offer derived via link → participation → offer). Nullable in M1
+  // alongside affiliateOfferId; M2 backfill NOT run (D415 pre-golive) and M2
+  // drops `affiliateOfferId`. See src/lib/offers/attribution.ts for helpers.
+  refLink                   RefLink?        @relation("GoogleAdsAccountRefLink", fields: [refLinkId], references: [id], onDelete: SetNull)
+  refLinkId                 Int?
   // P-R3 (2026-08-02): user who first synced this account (LPP token owner).
   // Set on CREATE only (upsertEnvelope) — re-sync never steals ownership.
   // Used by access.ts for MEMBER "own data" scope (ownerUserId OR assignedEmployee).
@@ -543,6 +557,9 @@ model GoogleAdsAccount {
   @@index([workspaceId, assignedEmployeeId])
   @@index([workspaceId, ownerUserId])
   @@index([workspaceId, affiliateOfferId])
+  // K-AFFPROFILE-MODEL M1 (2026-09-13 · D425) — mirrors [workspaceId, affiliateOfferId]
+  // for the refLink attribution path. Both indexes co-exist until M2 drops legacy col.
+  @@index([workspaceId, refLinkId])
   @@index([sharedWorkspaces], type: Gin)
   @@index([platform])
 }
@@ -1372,6 +1389,10 @@ model AffiliateOffer {
   // để join per-ref không phải đi vòng qua Campaign.
   assignedAccounts GoogleAdsAccount[] @relation("GoogleAdsAccountAffiliateOffer")
 
+  // K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D401 participation · D426 self-hosted account)
+  participations            OfferProfileParticipation[] @relation("AffiliateOfferParticipation")
+  selfHostedNetworkAccounts AffiliateNetworkAccount[]   @relation("AffiliateNetworkAccountSelfHostedOffer")
+
   @@unique([workspaceId, landingDomain, refCode])
   // NOTE: partial unique `(workspaceId, LOWER(landingDomain)) WHERE parentOfferId
   // IS NULL AND landingDomain <> ''` sống trong migration SQL — Prisma không
@@ -1418,6 +1439,15 @@ model CommissionEntry {
   workspaceId       Int?
   affiliateOfferId  Int
   offer             AffiliateOffer @relation(fields: [affiliateOfferId], references: [id])
+  // K-AFFPROFILE-MODEL M1 (2026-09-13 · D424 grain · D421 frozen viaCode) —
+  // three nullable columns. Money aggregation moves to refLink × month; M2
+  // repoints commission writers to fill refLinkId + participationId + freeze
+  // viaCodeAtRecord at insert. See src/lib/offers/attribution.ts for rollup.
+  refLinkId         Int?
+  refLink           RefLink? @relation("CommissionEntryRefLink", fields: [refLinkId], references: [id], onDelete: SetNull)
+  participationId   Int?
+  participation     OfferProfileParticipation? @relation(fields: [participationId], references: [id], onDelete: SetNull)
+  viaCodeAtRecord   String? @db.VarChar(255)
   entryDate         String
   grossAmount       Decimal        @db.Decimal(18, 6)
   currency          String // legacy display code (denorm từ currencyRef.code)
@@ -1473,6 +1503,9 @@ model CommissionEntry {
   @@index([status])
   @@index([createdById])
   @@index([workspaceId, currencyId, soldAt]) // K3b · V5 buildSaleRateMap aggregation + counter unresolved
+  // K-AFFPROFILE-MODEL M1 (2026-09-13 · D424)
+  @@index([refLinkId, earnedMonth])
+  @@index([participationId, earnedMonth])
 }
 
 model CampaignOfferMap {
@@ -1884,6 +1917,11 @@ model Expense {
   excludeFromFund   Boolean         @default(false)
   affiliateOfferId  Int? // optional link nếu chi phí thuộc 1 project
   affiliateOffer    AffiliateOffer? @relation(fields: [affiliateOfferId], references: [id])
+  // K-AFFPROFILE-MODEL M1 (2026-09-13 · D425 attribution path)
+  refLinkId         Int?
+  refLink           RefLink?        @relation("ExpenseRefLink", fields: [refLinkId], references: [id], onDelete: SetNull)
+  participationId   Int?
+  participation     OfferProfileParticipation? @relation(fields: [participationId], references: [id], onDelete: SetNull)
   note              String?
   createdById       Int?
   createdAt         DateTime        @default(now())
@@ -1894,6 +1932,9 @@ model Expense {
   @@index([affiliateOfferId])
   @@index([workspaceId, isPersonalAdvance])
   @@index([workspaceId, excludeFromFund])
+  // K-AFFPROFILE-MODEL M1 (2026-09-13 · D425)
+  @@index([refLinkId])
+  @@index([participationId])
 }
 
 // K3a-v2 · 5 vế đợt nạp (SHEET_ANALYSIS §1 + D86 + D88 + D89):
@@ -1910,6 +1951,11 @@ model CampaignTopup {
   date                 String // "YYYY-MM-DD"
   affiliateOfferId     Int?
   affiliateOffer       AffiliateOffer?   @relation(fields: [affiliateOfferId], references: [id])
+  // K-AFFPROFILE-MODEL M1 (2026-09-13 · D407 Total Deposit · D425 attribution path)
+  refLinkId            Int?
+  refLink              RefLink?          @relation("CampaignTopupRefLink", fields: [refLinkId], references: [id], onDelete: SetNull)
+  participationId      Int?
+  participation        OfferProfileParticipation? @relation(fields: [participationId], references: [id], onDelete: SetNull)
   destinationAccountId Int?
   destinationAccount   TreasuryAccount?  @relation(fields: [destinationAccountId], references: [id], onDelete: Restrict)
   cid                  String? // optional CID nếu topup gán vào 1 Google Ads account cụ thể
@@ -1935,6 +1981,9 @@ model CampaignTopup {
   @@index([status])
   @@index([currencyId, accountType, date]) // rateOfMonth aggregation key
   @@index([destinationAccountId])
+  // K-AFFPROFILE-MODEL M1 (2026-09-13 · D425)
+  @@index([refLinkId, date])
+  @@index([participationId, date])
 }
 
 // K3a-v2 · V-FIX-1 · Taxonomy (M5) kéo lên sớm cho `kind='ACCOUNT_TYPE'` (D90).
@@ -2645,4 +2694,185 @@ model ActivityEvent {
   @@index([workspaceId, serverTime])
   @@index([workspaceId, actorUserId, serverTime])
   @@index([workspaceId, type, serverTime])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// K-AFFPROFILE-MODEL M1 · kỳ 20260913-affoff-detail-v2 · Master 2 · 2026-09-13
+// Lane 1 of chuỗi K-AFFILIATE-V2 (D428). Persona-first affiliate model.
+// D399 D400 D401 D402 D409 D410 D411 D412 D413 D415 D417 D418 D419 D420 D421
+// D422 D423 D424 D425 D426. Codes: profile NVMINH-01 · offer EVB · participation
+// EVB-NVMINH-01 · link EVB-NVMINH-01-L01. Legacy AffiliateOffer child-ref pattern
+// (parentOfferId · regEmail/kycName/walletType/walletAddress/registeredAt/
+// regPasswordEnc/ppcStatus) DROPPED in M2 (D415/D434 · pre-golive · no backfill).
+// ═══════════════════════════════════════════════════════════════════════════
+
+// D399 · Persona registered at affiliate programs. 21-field data set (Mail ·
+// PaypalMail · FullName · First/Last · Addr1/2 · Phone1/2 · 6 socials · Company
+// Name/Site · AboutMe · HowPromote · WhyJoin). Owner = User (D409). Visibility
+// via visibleProfilesFilter(session) — session-resolved D179 ladder (D411).
+// Handover DOWNWARD only (D410). Deactivate owner → returnProfilesOfUser (D417
+// R-M2 fallback). Code = <owner initials>-<per-owner seq> widened until GLOBAL
+// unique (D400/D413 · R-M3). Rendered chip carries owner name (D413).
+model AffiliateProfile {
+  id             Int       @id @default(autoincrement())
+  workspaceId    Int
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  ownerUserId    Int
+  owner          User      @relation("AffiliateProfileOwner", fields: [ownerUserId], references: [id])
+  profileCode    String    @unique @db.VarChar(32)
+  fullName       String    @db.VarChar(255)
+  firstName      String?   @db.VarChar(120)
+  lastName       String?   @db.VarChar(120)
+  mail           String?   @db.VarChar(255)
+  paypalMail     String?   @db.VarChar(255)
+  address1       String?   @db.VarChar(500)
+  phone1         String?   @db.VarChar(64)
+  address2       String?   @db.VarChar(500)
+  phone2         String?   @db.VarChar(64)
+  facebook       String?   @db.VarChar(255)
+  instagram      String?   @db.VarChar(255)
+  youtube        String?   @db.VarChar(255)
+  tiktok         String?   @db.VarChar(255)
+  twitter        String?   @db.VarChar(255)
+  linkedin       String?   @db.VarChar(255)
+  companyName    String?   @db.VarChar(255)
+  companyWebsite String?   @db.VarChar(255)
+  aboutMe        String?
+  howPromote     String?
+  whyJoin        String?
+  status         String    @default("ACTIVE") @db.VarChar(16)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  networkAccounts AffiliateNetworkAccount[]
+  participations  OfferProfileParticipation[]
+
+  @@index([workspaceId, ownerUserId])
+  @@index([workspaceId, status])
+}
+
+// D420/D426 · Network-account persona of an AffiliateProfile at a specific
+// network. Marketplace (selfHostedOfferId NULL) = ONE row shared across all
+// participations of that (profile, network). Self-hosted (selfHostedOfferId
+// NOT NULL) = 1-1 row per participation, auto-created in the same tx as the
+// participation. Password AES-256-GCM (D104 · single home) · reveal FOUNDER+.
+model AffiliateNetworkAccount {
+  id                Int              @id @default(autoincrement())
+  workspaceId       Int
+  workspace         Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  profileId         Int
+  profile           AffiliateProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  networkKey        String           @db.VarChar(64)
+  selfHostedOfferId Int?
+  selfHostedOffer   AffiliateOffer?  @relation("AffiliateNetworkAccountSelfHostedOffer", fields: [selfHostedOfferId], references: [id], onDelete: SetNull)
+  loginEmail        String?          @db.VarChar(255)
+  passwordEnc       String?
+  payoutMethod      String?          @db.VarChar(64)
+  payoutDestination String?          @db.VarChar(255)
+  approvalStatus    String?          @db.VarChar(32)
+  registeredAt      DateTime?
+  note              String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  participations OfferProfileParticipation[]
+
+  // Marketplace: one row per (profile, network) with selfHostedOfferId NULL.
+  // Self-hosted: one row per (profile, network, selfHostedOfferId) — NULL vs
+  // NOT NULL never collide in Postgres unique semantics.
+  @@unique([profileId, networkKey, selfHostedOfferId])
+  @@index([workspaceId, profileId])
+  @@index([selfHostedOfferId])
+}
+
+// D418 · Global registry rootDomain → prefix. NO workspaceId, no offer data —
+// registry rows carrying anything else = LẬU (D418 GUARD). Widens to 4 letters
+// on prefix collision (R-M3). AffiliateOffer.projectCode denorms this value.
+model OfferDomainPrefix {
+  id         Int      @id @default(autoincrement())
+  rootDomain String   @unique @db.VarChar(255)
+  code       String   @unique @db.VarChar(8)
+  createdAt  DateTime @default(now())
+}
+
+// D401/D419 · Participation = one (offer × profile). Deterministic code
+// `${offer.projectCode}-${profile.profileCode}` (EVB-NVMINH-01). Unit of Sheet
+// writes + rollup (D424: money aggregates by RefLink × month → participation →
+// profile → offer). Every participation points to ONE AffiliateNetworkAccount
+// (D426): marketplace shared, self-hosted auto-created.
+model OfferProfileParticipation {
+  id               Int                      @id @default(autoincrement())
+  workspaceId      Int
+  workspace        Workspace                @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  offerId          Int
+  offer            AffiliateOffer           @relation("AffiliateOfferParticipation", fields: [offerId], references: [id], onDelete: Cascade)
+  profileId        Int
+  profile          AffiliateProfile         @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  networkAccountId Int
+  networkAccount   AffiliateNetworkAccount  @relation(fields: [networkAccountId], references: [id])
+  code             String                   @unique @db.VarChar(64)
+  regStatus        String?                  @db.VarChar(16)
+  registeredAt     DateTime?
+  note             String?
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+
+  refLinks       RefLink[]
+  commissions    CommissionEntry[]
+  campaignTopups CampaignTopup[]
+  expenses       Expense[]
+
+  @@unique([offerId, profileId])
+  @@index([workspaceId, profileId])
+  @@index([workspaceId, offerId])
+  @@index([networkAccountId])
+}
+
+// D421/D422 · RefLink under a Participation. Stable id + code `<ParticipationCode>-L<nn>`.
+// seq NEVER re-used or re-numbered. Editing ?via= keeps id + code, closes prior
+// RefLinkViaHistory row, opens new one; historical data rows still hold their
+// viaCodeAtRecord so surface labels old→new. Delete: soft (active=false) when
+// referenced by CID/commission/topup/expense; hard only when clean.
+// CID → ONE RefLink (D425 · replaces GoogleAdsAccount.affiliateOfferId in M2).
+model RefLink {
+  id              Int                       @id @default(autoincrement())
+  workspaceId     Int
+  workspace       Workspace                 @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  participationId Int
+  participation   OfferProfileParticipation @relation(fields: [participationId], references: [id], onDelete: Cascade)
+  seq             Int
+  code            String                    @unique @db.VarChar(80)
+  currentViaCode  String?                   @db.VarChar(255)
+  fullUrl         String?                   @db.VarChar(2048)
+  label           String?                   @db.VarChar(255)
+  active          Boolean                   @default(true)
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
+
+  viaHistory     RefLinkViaHistory[]
+  adsAccounts    GoogleAdsAccount[] @relation("GoogleAdsAccountRefLink")
+  commissions    CommissionEntry[]  @relation("CommissionEntryRefLink")
+  campaignTopups CampaignTopup[]    @relation("CampaignTopupRefLink")
+  expenses       Expense[]          @relation("ExpenseRefLink")
+
+  @@unique([participationId, seq])
+  @@index([workspaceId])
+  @@index([participationId, active])
+  @@index([currentViaCode])
+}
+
+// D421 · Editing ?via= closes current row (validTo=now) and opens new row
+// (validFrom=now, validTo=NULL) — RefLink identity preserved. Existing data
+// rows keep their frozen viaCodeAtRecord; surface joins to render "old → new".
+model RefLinkViaHistory {
+  id              Int       @id @default(autoincrement())
+  refLinkId       Int
+  refLink         RefLink   @relation(fields: [refLinkId], references: [id], onDelete: Cascade)
+  viaCode         String    @db.VarChar(255)
+  validFrom       DateTime  @default(now())
+  validTo         DateTime?
+  changedByUserId Int?
+  changedBy       User?     @relation("RefLinkViaHistoryChangedBy", fields: [changedByUserId], references: [id])
+
+  @@index([refLinkId, validFrom])
 }

@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db';
 import { requireRole, ROLES, hasWsRole } from '@/lib/auth';
 import { resolveEffectiveWorkspaceId } from '@/lib/effective-workspace-lookup';
 import { audit, ipFromRequest } from '@/lib/audit';
+import { returnProfilesOfUser } from '@/lib/affiliate-profile/handover';
 
 export const runtime = 'nodejs';
 
@@ -92,7 +93,21 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
       return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
     }
   }
-  await prisma.user.update({ where: { id: userId }, data: { status: 'DISABLED' } });
-  await audit(session, { action: 'USER.DEACTIVATE', target: 'user', targetId: userId, ip: ipFromRequest(req) });
-  return NextResponse.json({ ok: true });
+  // K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D410/D417 · R-M2):
+  // On deactivate, every AffiliateProfile owned by this user is re-assigned
+  // to the workspace's single LEADER (else FOUNDER) in the SAME transaction.
+  // If the transaction throws, the user stays ACTIVE (no orphan profiles).
+  const ip = ipFromRequest(req);
+  const returnResults = await prisma.$transaction(async (tx) => {
+    await tx.user.update({ where: { id: userId }, data: { status: 'DISABLED' } });
+    return returnProfilesOfUser(tx as unknown as Parameters<typeof returnProfilesOfUser>[0], session, userId, ip);
+  });
+  await audit(session, {
+    action: 'USER.DEACTIVATE',
+    target: 'user',
+    targetId: userId,
+    meta: { affiliateProfileReturns: returnResults },
+    ip,
+  });
+  return NextResponse.json({ ok: true, affiliateProfileReturns: returnResults });
 }
