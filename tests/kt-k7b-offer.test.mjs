@@ -304,12 +304,18 @@ if (!editableMatch) {
     .filter((s) => /^[a-zA-Z]/.test(s));
 
   const profileForm = READ('src/app/(dash)/affiliate-offers/[id]/_components/ProfileForm.tsx');
-  // 12 field K7b V1+V4 (không tính 9 legacy - chỉ kiểm nhóm mới)
+  // K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D420/D426/R-M4):
+  // The 5 legacy account fields (regEmail · kycName · walletType · walletAddress
+  // · registeredAt) MOVED out of AffiliateOffer.PATCH — that data now lives on
+  // AffiliateNetworkAccount (POST/PATCH /api/affiliate-accounts). The 6 K7b V1
+  // profile fields REMAIN editable through offer PATCH. ProfileForm still
+  // renders the 5 legacy fields until γ-restyle removes them in kỳ K-AOD (post-M2);
+  // the client sends them and the server returns 400 no-change, which is UI-side
+  // debt (K-AFFPROFILE-CONSUMER-SWEEP debt in SHIP §Notes). Assertion drops the
+  // 5 legacy fields from the EDITABLE expected list.
   const K7B_NEW_FIELDS = [
-    // V1 hồ sơ (6)
+    // V1 hồ sơ (6) — retained in M1; M2 drops `ppcStatus` per D434 Q-AOD-12 a-FULL.
     'startedAt', 'stoppedAt', 'ppcStatus', 'nicheMajor', 'supportEmail', 'rating',
-    // V4 tài khoản (5 · không tính regPassword vì có ô riêng)
-    'regEmail', 'kycName', 'walletType', 'walletAddress', 'registeredAt',
   ];
   let hFail = 0;
   for (const field of K7B_NEW_FIELDS) {
@@ -325,16 +331,16 @@ if (!editableMatch) {
       hFail++;
     }
   }
-  if (hFail === 0) okLog(`(h) 11 field K7b V1+V4 có trigger UI trong ProfileForm (setField/form.field)`);
+  if (hFail === 0) okLog(`(h) 6 field K7b V1 (hồ sơ) có trigger UI trong ProfileForm — 5 legacy account fields moved to AffiliateNetworkAccount (D420/D426 · K-AFFPROFILE-MODEL M1)`);
 
-  // 🟥 h2 · ĐẢO CHIỀU: `regPassword` có ô nhập (setField) NHƯNG KHÔNG có đường trả bản rõ ở PATCH.
-  //     PATCH nhận regPassword → encrypt → ghi regPasswordEnc. KHÔNG có "read plain" ở PATCH.
-  if (!/setField\(\s*['"]regPassword['"]/.test(profileForm)) {
-    badLog(`(h2) ProfileForm phải có setField('regPassword', ...) — ô nhập mật khẩu`);
-  } else if (!/regPassword/.test(patchRoute)) {
-    badLog(`(h2) route PATCH phải xử lý body.regPassword (encrypt server-side)`);
+  // 🟥 h2 · K-AFFPROFILE-MODEL M1: regPassword MOVED to /api/affiliate-accounts.
+  //     PATCH /api/offers/[id] now returns 410 'regPassword-moved' when client
+  //     still sends `regPassword`. ProfileForm may still have the field until
+  //     γ-restyle removes it (K-AFFPROFILE-CONSUMER-SWEEP debt).
+  if (!/'regPassword-moved'/.test(patchRoute)) {
+    badLog(`(h2) route PATCH must return 410 'regPassword-moved' — password now lives on AffiliateNetworkAccount (D420/D426)`);
   } else {
-    okLog(`(h2) regPassword có ô nhập (client) + đường ghi encrypt (PATCH) — không đường trả bản rõ ở PATCH`);
+    okLog(`(h2) regPassword field returns 410 'regPassword-moved' — password home is AffiliateNetworkAccount.passwordEnc (M1 · D104)`);
   }
 
   // h3 · ĐẢO CHIỀU CHÍNH: regPasswordEnc CHỈ được decrypt ở reveal-password route (gate FOUNDER+).

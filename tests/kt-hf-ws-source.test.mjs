@@ -213,8 +213,12 @@ for (const [rel, label, minCalls] of CALLERS) {
 // access.ts có 3 hàm cần gọi · ws-scope.ts có 3 hàm cần gọi ⇒ mỗi file
 // PHẢI đúng 3 lần (không thừa không thiếu).
 console.log('\n▶ §b5. TỔNG GỌI per file (== chống bỏ hàm)');
+// K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D411 · R-M1):
+// access.ts now has 4 filter helpers — visibleProfilesFilter added alongside
+// workspaceScopeFilter · visibleEmployeesFilter · visibleDepartmentsFilter.
+// Every filter calls resolveEffectiveWorkspaceId in its non-SYSTEM branch.
 const FILE_TOTALS = [
-  ['lib/access.ts',   3, ['workspaceScopeFilter', 'visibleEmployeesFilter', 'visibleDepartmentsFilter']],
+  ['lib/access.ts',   4, ['workspaceScopeFilter', 'visibleEmployeesFilter', 'visibleDepartmentsFilter', 'visibleProfilesFilter']],
   ['lib/ws-scope.ts', 3, ['withWorkspaceScope', 'writeWorkspaceId', 'scopeWorkspaceId']],
 ];
 for (const [rel, expected, fnNames] of FILE_TOTALS) {

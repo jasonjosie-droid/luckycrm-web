@@ -146,6 +146,7 @@
 {"from":"src/lib/access/extract-domains-gate.ts","fromType":"lib","to":"Membership","toType":"model","kind":"db"}
 {"from":"src/lib/activity/emit.ts","fromType":"lib","to":"ActivityEvent","toType":"model","kind":"db"}
 {"from":"src/lib/activity/purge.ts","fromType":"lib","to":"ActivityEvent","toType":"model","kind":"db"}
+{"from":"src/lib/affiliate-profile/offer-code.mjs","fromType":"lib","to":"OfferDomainPrefix","toType":"model","kind":"db"}
 {"from":"src/lib/ai/analyze.ts","fromType":"lib","to":"AiInsight","toType":"model","kind":"db"}
 {"from":"src/lib/ai/analyze.ts","fromType":"lib","to":"Alert","toType":"model","kind":"db"}
 {"from":"src/lib/ai/analyze.ts","fromType":"lib","to":"CampaignDailyMetric","toType":"model","kind":"db"}
@@ -226,6 +227,8 @@
 {"from":"src/lib/offer-matcher.ts","fromType":"lib","to":"AffiliateOffer","toType":"model","kind":"db"}
 {"from":"src/lib/offer-matcher.ts","fromType":"lib","to":"Campaign","toType":"model","kind":"db"}
 {"from":"src/lib/offer-matcher.ts","fromType":"lib","to":"CampaignOfferMap","toType":"model","kind":"db"}
+{"from":"src/lib/offers/attribution.ts","fromType":"lib","to":"OfferProfileParticipation","toType":"model","kind":"db"}
+{"from":"src/lib/offers/attribution.ts","fromType":"lib","to":"RefLink","toType":"model","kind":"db"}
 {"from":"src/lib/offers/blacklist-check.ts","fromType":"lib","to":"AffiliateOffer","toType":"model","kind":"db"}
 {"from":"src/lib/offers/criteria.ts","fromType":"lib","to":"AffiliateOfferCriterion","toType":"model","kind":"db"}
 {"from":"src/lib/offers/criteria.ts","fromType":"lib","to":"Taxonomy","toType":"model","kind":"db"}
@@ -1020,6 +1023,9 @@
 {"from":"src/lib/activity/purge.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/affiliate-kpi.ts","fromType":"lib","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/affiliate-kpi.ts","fromType":"lib","to":"src/lib/format.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/lib/affiliate-profile/handover.ts","fromType":"lib","to":"src/lib/audit.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/affiliate-profile/handover.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/lib/affiliate-profile/handover.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/ai/analyze.ts","fromType":"lib","to":"src/lib/ai/claude.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/ai/analyze.ts","fromType":"lib","to":"src/lib/ai/prompts.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/ai/analyze.ts","fromType":"lib","to":"src/lib/ai/providers.ts","toType":"lib","kind":"import"}
@@ -1270,6 +1276,7 @@
 {"from":"src/lib/notifications/ai-key-request-alert.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/notifications/enrichment-key-request-alert.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/offer-matcher.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/offers/attribution.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/offers/blacklist-check.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/offers/blacklist-check.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/offers/blacklist-check.ts","fromType":"lib","to":"src/lib/ws-scope.ts","toType":"lib","kind":"import"}

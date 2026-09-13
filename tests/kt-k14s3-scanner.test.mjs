@@ -467,9 +467,15 @@ assert.ok(a0.totalLoad.total >= 3333,
   // ⇒ authn 190→195. No checkFeatureApi call (no `metaspy.*` feature gate);
   // hasWsRole+hasPermission not in scanner role-helper whitelist ⇒ ent + role
   // + ws unchanged.
-  assert.equal(apiLocks.authn || 0, 196, `[NEO-M6] api-only authn=196 (K3c +2 + K-TOPUP-CRUD +1 + K-ADS-SCANNER-UX-EXTRACT +7 + K-TRAFFIC-V2-β +5 + K-TRAFFIC-V2-γ +1: /api/enrichment/apply-to-offer STAFF gate); got ${apiLocks.authn}`);
-  assert.equal(apiLocks.ws || 0, 57, `[NEO-M6] api-only ws=57 (K9b +2: accounts + transfers dùng scopeWorkspaceId/writeWorkspaceId · K-TRAFFIC-V2-γ +1: /api/enrichment/apply-to-offer scopeWorkspaceId gate · K-TRAFFIC-V2-INTAKE-γ +1: /api/traffic-batches GET/POST/DELETE now call resolveEffectiveWorkspaceId + write workspaceId — scanner tags one ws lock per route file, all 3 handlers dedupe to a single api-locks entry per D317 UNION); got ${apiLocks.ws}`);
-  assert.equal(apiLocks.role || 0, 129, `[NEO-M6] api-only role=129 (K3c +2 + K-TOPUP-CRUD +1: /api/treasury/topup/[id] LEADER floor · D92a · K-TRAFFIC-V2-γ +1: /api/enrichment/apply-to-offer checkApiRole('STAFF') gate); got ${apiLocks.role}`);
+  assert.equal(apiLocks.authn || 0, 207, `[NEO-M6] api-only authn=207 (K3c +2 + K-TOPUP-CRUD +1 + K-ADS-SCANNER-UX-EXTRACT +7 + K-TRAFFIC-V2-β +5 + K-TRAFFIC-V2-γ +1 + K-AFFPROFILE-MODEL M1 +11 [4 affiliate-profiles + 3 affiliate-accounts + 1 offers/[id]/participations + 2 participations/[id]/* + 1 links/[id]]); got ${apiLocks.authn}`);
+  assert.equal(apiLocks.ws || 0, 58, `[NEO-M6] api-only ws=58 (K9b +2 · K-TRAFFIC-V2-γ +1 · K-TRAFFIC-V2-INTAKE-γ +1 · K-AFFPROFILE-MODEL M1 +1: /api/offers/[id]/participations gates ws via scopeWorkspaceId + writeWorkspaceId derives workspace from session · other new M1 doors scope through visibleProfilesFilter which resolves ws server-side without the scopeWorkspaceId helper — D317 UNION); got ${apiLocks.ws}`);
+  // K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D399/D409/D411/D426): +11
+  // api-only role gates — every new door either uses checkApiRole('STAFF') (create/
+  // update paths on affiliate-profiles + affiliate-accounts + participations +
+  // links) or checkApiRole('LEADER') (DELETE participations/links) or
+  // checkApiRole('FOUNDER') (reveal-password). Scanner tags one role-lock per
+  // route file per D317 UNION.
+  assert.equal(apiLocks.role || 0, 140, `[NEO-M6] api-only role=140 (K3c +2 + K-TOPUP-CRUD +1 + K-TRAFFIC-V2-γ +1 + K-AFFPROFILE-MODEL M1 +11 role gates: 4 affiliate-profiles + 3 affiliate-accounts + 1 offers/[id]/participations + 2 participations/[id] [route + links] + 1 links/[id]); got ${apiLocks.role}`);
   assert.equal(apiLocks.ent || 0, 27, `[NEO-M6] api-only ent=27 (K3c +2 + K-ADS-SCANNER-UX-EXTRACT +4 metaspy.ads-scanner feature gates); got ${apiLocks.ent}`);
 }
 // duplicates: 336 → 109 (K14z-α V2 · D156c · skip tests/ khỏi findDuplicateSymbols).
@@ -506,7 +512,7 @@ assert.ok(a0.totalLoad.total >= 3333,
 // version JSON.parses uniqueDomains array). NOT a refactor of AccountsTableClient
 // (out of scope for α) — accepted via --allow-new baseline UNION D317 vế a.
 // 122 → 123.
-assert.equal(a0.counts.duplicateSymbols, 123, `[NEO-M6] duplicateSymbols=123 (§HF-1 V5+V7 khuôn D174/D175 + generator · HF-TOMBSTONE-SWEEP -1 · HF-STRATEGY-DROP -1 · K-ADS-SCANNER-UX-EXTRACT +2: EmptyState + estimateCost · K-DASH-V2-VERIFY +5: BASELINE_DIR + fmtSigned + OUT + REPO_ROOT + TARGETS · K-TREASURY-FUND-V2-α +1: PageFooter · K-TRAFFIC-V2-α +1 (α landed shared symbol in new provider adapter/registry/throttle) · K-TRAFFIC-V2-β +4: encryptKey + decryptKey + getSecret + keyPreview · K-TRAFFIC-V2-γ -1: TrafficAnalysisClient refactor thin gỡ shared LEVEL_SLUG / StatusBadge / TrendBadge → symbols hết duplicate · K-TRAFFIC-V2-INTAKE-α +1: parseDomains shares name with AccountsTableClient route-local · different body, D317 vế a --allow-new); got ${a0.counts.duplicateSymbols}`);
+assert.equal(a0.counts.duplicateSymbols, 125, `[NEO-M6] duplicateSymbols=125 (§HF-1 V5+V7 khuôn D174/D175 + generator · K-ADS-SCANNER-UX-EXTRACT +2 · K-DASH-V2-VERIFY +5 · K-TREASURY-FUND-V2-α +1 · K-TRAFFIC-V2-α/β/γ deltas · K-TRAFFIC-V2-INTAKE-α +1 · K-AFFPROFILE-MODEL M1 +2: EDITABLE_FIELDS (affiliate-profiles route + [id]/route mirror the offer PATCH pattern) · FIELDS (affiliate-accounts route + [id]/route mirror the same shape) — D317 vế a --allow-new baseline UNION); got ${a0.counts.duplicateSymbols}`);
 // 61 → 57 (§HF-1 · 2026-08-23 · V5/D209 · -4 blocks: xoá thân
 // computeBudgetTerms + BudgetTermsInput ở compute-metrics.ts, kèm thân đã
 // dời sang sidecar budget-terms.mjs không đối xứng với source cũ ⇒ 4 block
@@ -523,7 +529,7 @@ assert.equal(a0.counts.duplicateSymbols, 123, `[NEO-M6] duplicateSymbols=123 (§
 // with the route-local footer JSX already in affiliate-offers/page.tsx — same
 // "not a refactor of that file, out of scope for α" posture as the symbol
 // duplicate above. Accepted via --allow-new baseline UNION D317 vế a.
-assert.equal(a0.counts.duplicateBlocks, 105, `[NEO-M6] duplicateBlocks=105 (§HF-1 V5 -4 · §K-DS G-30 +2 D315 vế 4 · K-ADS-SCANNER-UX-EXTRACT monolith split reduced duplicate blocks -2 net · K-DASH-V2-BOTTOM +6: 4 side card <section>+<header> patterns share structure · K-TREASURY-FUND-V2-α +5: PageFooter shared-shell duplication · K-TRAFFIC-V2-β +79 blocks (byte-for-byte mirror of D361 AiKey route/panel/helper shapes minted at new src/lib/enrichment + src/app/api/enrichment + src/app/(dash)/settings/enrichment-providers paths · dedupe hashes match AI counterparts) D317 vế a UNION accepted via --allow-new baseline · K-TRAFFIC-V2-HF-β -42: /settings/enrichment-providers CRUD widget rewrite dropped the byte-for-byte D361 AiKey mirror shape when adding personal-key form + list + rename + revoke inline · dedupe hashes diverged from AI counterparts because AiKeysClient itself never shipped an inline CRUD form to mirror against · net -42 blocks accepted, no regen script owns this file); got ${a0.counts.duplicateBlocks}`);
+assert.equal(a0.counts.duplicateBlocks, 110, `[NEO-M6] duplicateBlocks=110 (§HF-1 V5 -4 · §K-DS G-30 +2 D315 vế 4 · K-ADS-SCANNER-UX-EXTRACT monolith split reduced duplicate blocks -2 net · K-DASH-V2-BOTTOM +6: 4 side card <section>+<header> patterns share structure · K-TREASURY-FUND-V2-α +5: PageFooter shared-shell duplication · K-TRAFFIC-V2-β +79 blocks (byte-for-byte mirror of D361 AiKey route/panel/helper shapes minted at new src/lib/enrichment + src/app/api/enrichment + src/app/(dash)/settings/enrichment-providers paths · dedupe hashes match AI counterparts) D317 vế a UNION accepted via --allow-new baseline · K-TRAFFIC-V2-HF-β -42: /settings/enrichment-providers CRUD widget rewrite dropped the byte-for-byte D361 AiKey mirror shape · K-AFFPROFILE-MODEL M1 +5 blocks (11 new door route.ts files share the guard→body→prisma→audit pattern used by offer routes · D317 vế a --allow-new baseline UNION); got ${a0.counts.duplicateBlocks}`);
 // 9 khoá cũ · gates 278 (s2 đo)
 // K14-s3-FIX-1 (2026-08-19): lppFiles/lppBackground/cards/drift phụ thuộc LPP
 // & DOCS_DIR — CI test job không có sibling repo, các số này về 0. Tách hai
@@ -667,7 +673,15 @@ assert.equal(a0.counts.duplicateBlocks, 105, `[NEO-M6] duplicateBlocks=105 (§HF
 // via D148 THỪA KẾ). apiRoutes stable at 218 (β does NOT add routes — endpoint pre-exists;
 // γ adds workspace-scope filter, no new route path). pages/models/navItems unchanged.
 // FilterToolbar/AdsScannerClient/affiliate-offers page.tsx are components/pages — not libs.
-const OLD_9_LKCRM = { pages: 70, apiRoutes: 218, models: 100, libs: 222, navItems: 47 };
+// K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D399-D426):
+//   apiRoutes 218 → 229 (+11 new door files: 4 affiliate-profiles [route + [id] +
+//     handover + archive] · 3 affiliate-accounts [route + [id] + reveal-password] ·
+//     1 offers/[id]/participations · 2 participations/[id] [route + links] · 1 links/[id]).
+//   models 100 → 106 (+6 Prisma models: AffiliateProfile · AffiliateNetworkAccount
+//     · OfferDomainPrefix · OfferProfileParticipation · RefLink · RefLinkViaHistory).
+//   libs 222 → 224 (+2 atlas-visible: src/lib/offers/attribution.ts +
+//     src/lib/affiliate-profile/handover.ts · sidecar mjs pairs don't add to libs count).
+const OLD_9_LKCRM = { pages: 70, apiRoutes: 229, models: 106, libs: 224, navItems: 47 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -697,7 +711,11 @@ const OLD_9_LKCRM = { pages: 70, apiRoutes: 218, models: 100, libs: 222, navItem
 // K-TRAFFIC-V2-γ (2026-09-12): drift 292→293 (+1 MISSING_CARD · new
 // /api/enrichment/apply-to-offer route CHƯA có card entry trong pandora config ·
 // nợ có danh sách per D170 pattern · card ownership defer đến sau golive).
-const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 293 };
+// K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2): drift 293 → 304 (+11
+// MISSING_CARD entries — 11 new door route.ts files have no card in the
+// Pandora catalog yet · new-page cards land as debt K-AFFPROFILE-CONSUMER-SWEEP,
+// unblocking drift growth is intentional per pre-golive posture).
+const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 304 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
@@ -720,7 +738,7 @@ if (!LPP_MISSING_S3) {
 // K-TRAFFIC-V2-β (2026-09-11 · D386): gates 287→293 (+6 for 5 new enrichment
 // api routes each with requireSession + 1 /settings/enrichment-providers page
 // gated via requireSession).
-assert.equal(a0.counts.gates, 294, `[NEO-M6] gates=294 (K3c +2 · HF chain -8 · K-TOPUP-CRUD-α+ +1 · K-ADS-SCANNER-UX-EXTRACT +8 · K-TRAFFIC-V2-β +6 · K-TRAFFIC-V2-γ +1: /api/enrichment/apply-to-offer gate); got ${a0.counts.gates}`);
+assert.equal(a0.counts.gates, 305, `[NEO-M6] gates=305 (K3c +2 · HF chain -8 · K-TOPUP-CRUD-α+ +1 · K-ADS-SCANNER-UX-EXTRACT +8 · K-TRAFFIC-V2-β +6 · K-TRAFFIC-V2-γ +1 · K-AFFPROFILE-MODEL M1 +11 for 11 new door helper gates); got ${a0.counts.gates}`);
 
 // ============================================================
 // MUTATIONS · SÀN đột biến (luật 8f)
@@ -824,8 +842,8 @@ function runMutS3(patchFn, label) {
   // K-TRAFFIC-V2-HF-γ (2026-09-12 · γ-04): +1 db edge from panel.server →
   // AffiliateOffer (findUnique for compact-mode initialEnrichment hydration).
   // Target: 319.
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 319,
-    `[MUT⑳] shift phải bằng ĐÚNG 319 db edges (prior 318 · K-TRAFFIC-V2-HF-γ-04 +1 panel.server → AffiliateOffer findUnique for initialEnrichment). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 322,
+    `[MUT⑳] shift phải bằng ĐÚNG 322 db edges (prior 319 · K-AFFPROFILE-MODEL M1 +3 db edges beyond the 6-model surface — new AffiliateProfile / AffiliateNetworkAccount / OfferProfileParticipation / RefLink / RefLinkViaHistory / OfferDomainPrefix mostly reach through the 11 new door route.ts files; the scanner deduplicates prisma.<model> calls across handlers in one route file). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

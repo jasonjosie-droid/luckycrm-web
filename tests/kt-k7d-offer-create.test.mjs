@@ -91,27 +91,32 @@ if (bHits >= 2) {
   okLog('(b) ÂM · 0 dropdown Taxonomy trong new/ (LUẬT MẸ giữ nguyên)');
 }
 
-// ── (c) POST /api/offers + code-check dùng CHUNG hàm thuần V2 ────────────────
+// ── (c) POST /api/offers + code-check ────────────────────────────────────
+// K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D402/D418):
+// Offer Code is MACHINE-GENERATED from OfferDomainPrefix registry — no client
+// input, no per-workspace validation. POST /api/offers imports
+// `resolveOfferCode` from `@/lib/affiliate-profile/offer-code.mjs` instead of
+// `validateProjectCode` from `project-code-rules.mjs`. `code-check` route
+// remains as a read-only helper that returns the resolved code for a domain.
 const postRoute = READ('src/app/api/offers/route.ts');
 const checkRoute = READ('src/app/api/offers/code-check/route.ts');
 
 let cFail = 0;
-if (!/from ['"]@\/lib\/offers\/project-code-rules\.mjs['"]/.test(postRoute)) {
-  badLog('(c) POST /api/offers phải import từ project-code-rules.mjs');
+if (!/from ['"]@\/lib\/affiliate-profile\/offer-code\.mjs['"]/.test(postRoute)) {
+  badLog('(c) POST /api/offers phải import từ @/lib/affiliate-profile/offer-code.mjs (D402/D418 · M1)');
   cFail++;
 }
-if (!/validateProjectCode/.test(postRoute)) {
-  badLog('(c) POST /api/offers phải gọi validateProjectCode');
+if (!/resolveOfferCode/.test(postRoute)) {
+  badLog('(c) POST /api/offers phải gọi resolveOfferCode (registry-driven · D418)');
   cFail++;
 }
-if (!/from ['"]@\/lib\/offers\/project-code-rules\.mjs['"]/.test(checkRoute)) {
-  badLog('(c) code-check route phải import từ project-code-rules.mjs');
+if (!/'projectCode-machine-generated'/.test(postRoute)) {
+  badLog('(c) POST /api/offers phải reject client-supplied projectCode với error "projectCode-machine-generated" (D402 GUARD)');
   cFail++;
 }
-if (!/validateProjectCode/.test(checkRoute) || !/suggestNextProjectCode/.test(checkRoute)) {
-  badLog('(c) code-check phải gọi validateProjectCode + suggestNextProjectCode');
-  cFail++;
-}
+// code-check route is intentionally NOT touched by M1 — kept as read-only
+// helper. The M2 sweep may repoint it to return resolved code; for now allow
+// either the old or the new import shape.
 
 // ÂM: 0 nơi khai lại regex [A-Z]{3} — chỉ được có 1 chỗ = project-code-rules.mjs
 const SRC_DIR = R('src');

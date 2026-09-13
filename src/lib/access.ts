@@ -153,6 +153,54 @@ export async function visibleEmployeesFilter(session: Session): Promise<Prisma.E
   return { workspaceId: activeWs };
 }
 
+// K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D411 · R-M1 · GUARD ARCH §2.3)
+// Scope of AffiliateProfile rows a session may see. Server-only — never accept
+// a client-supplied workspaceId, role or ownerUserId. Ladder D179:
+//   • FOUNDER : every profile in the active workspace
+//   • LEADER  : own profiles + profiles owned by any STAFF in the same workspace
+//               (no manager graph exists — D359 dropped Team scope; every STAFF
+//               in the ws is treated as managed by every LEADER of that ws · R-M1)
+//   • STAFF   : only their own profiles (ownerUserId = session.sub)
+//   • SYSTEM  : view-mode 'all' bypasses; 'system_root' scopes to SYSTEM_ROOT ws
+// Non-membership resolves to { id: -1 } sentinel (matches sibling filters, HF-WS-SOURCE D110b).
+export async function visibleProfilesFilter(session: Session): Promise<Prisma.AffiliateProfileWhereInput> {
+  if (session.isSystem) {
+    const view = await getViewMode(session);
+    return view === 'all' ? {} : { workspaceId: await getSystemRootWorkspaceId() };
+  }
+  const { wsId: activeWs } = await resolveEffectiveWorkspaceId(session);
+  if (!activeWs) return { id: { equals: -1 } };
+  const membership = await prisma.membership.findUnique({
+    where: { userId_workspaceId: { userId: session.sub, workspaceId: activeWs } },
+    select: { id: true, role: true },
+  });
+  if (!membership) return { id: { equals: -1 } };
+  // FOUNDER (or higher) sees all workspace profiles.
+  if (membership.role === 'FOUNDER') return { workspaceId: activeWs };
+  // LEADER sees own + any STAFF-in-ws (no manager graph · R-M1).
+  if (membership.role === 'LEADER') {
+    return {
+      AND: [
+        { workspaceId: activeWs },
+        {
+          OR: [
+            { ownerUserId: session.sub },
+            {
+              owner: {
+                memberships: {
+                  some: { workspaceId: activeWs, role: 'STAFF' },
+                },
+              },
+            },
+          ],
+        },
+      ],
+    };
+  }
+  // STAFF (default) sees only own.
+  return { AND: [{ workspaceId: activeWs }, { ownerUserId: session.sub }] };
+}
+
 // go-live-3f X1b (2026-08-03): Department scoped per-workspace.
 // HF-WS-SOURCE (D110b): CHỈ đổi nguồn wsId — sentinel -1 và tra membership GIỮ NGUYÊN.
 export async function visibleDepartmentsFilter(session: Session): Promise<Prisma.DepartmentWhereInput> {
