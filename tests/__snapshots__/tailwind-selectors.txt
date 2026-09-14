@@ -28,7 +28,6 @@
 .bg-status-bad-bg
 .bg-status-bad-fg\/5
 .bg-status-good-bg
-.bg-status-good-fg\/10
 .bg-status-info-bg
 .bg-status-warn-bg
 .bg-surface
@@ -155,7 +154,6 @@
 .hover\:bg-black\/5:hover
 .hover\:bg-nav-active\/20:hover
 .hover\:bg-status-bad-bg:hover
-.hover\:bg-surface-panel:hover
 .hover\:bg-surface-raised:hover
 .hover\:bg-white\/40:hover
 .hover\:no-underline:hover
@@ -261,7 +259,6 @@
 .min-h-full
 .min-h-screen
 .min-w-0
-.min-w-\[120px\]
 .min-w-\[28px\]
 .min-w-\[36px\]
 .min-w-\[480px\]
@@ -320,7 +317,6 @@
 .pointer-events-auto
 .pr-2
 .pr-3
-.pt-1
 .pt-2
 .pt-3
 .pt-4
@@ -348,7 +344,6 @@
 .relative
 .resize
 .resize-none
-.right-0
 .ring
 .ring-1
 .ring-inset
@@ -422,7 +417,6 @@
 .text-xs
 .top-0
 .top-20
-.top-full
 .tracking-wide
 .transform
 .transition
@@ -444,6 +438,5 @@
 .whitespace-nowrap
 .whitespace-pre-wrap
 .xl\:grid-cols-4
-.z-dropdown
 .z-modal
 .z-toast

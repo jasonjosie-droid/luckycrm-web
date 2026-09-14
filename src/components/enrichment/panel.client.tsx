@@ -19,6 +19,8 @@ import { ENRICHMENT_COLUMNS, fmtNumber, type EnrichmentRow } from './columns';
 import { computeTC1, computeTC2, computeTC3, computeTC4, deriveStatus } from './tc-helpers';
 import { callAdsScannerFor } from './ads-scanner-caller';
 import { getRegisterLink } from './register-link';
+// K-AOD-γ · 2026-09-14 · w-aod-g · spec header/pill/chips glyphs.
+import { MSIcon } from '@/components/shell/icons';
 
 export interface DomainEnrichmentPanelProps {
   domain: string;
@@ -355,7 +357,11 @@ export function DomainEnrichmentPanel(props: DomainEnrichmentPanelProps): ReactE
     );
   }
 
-  // profile-compact-2-cards
+  // profile-compact-2-cards · K-AOD-γ 2026-09-14 · restyled per spec:352-403 ·
+  // Card 1 = Affiliate Program (Network·Commission·Payout Terms·Min Pay·NQC·CAMPs).
+  // Card 2 = Traffic + Keyword + Register Link (Traffic 3mo·Top 3 Country·Top 3
+  // Keyword·Category·Register Link). 4 TC chips ALWAYS rendered (met = check +
+  // green class · unmet = mute). Endpoints/state machine unchanged (§3.1 lock).
   const row = activeRow;
   const monthlyVisits = row?.enrichment?.metrics?.monthlyVisits ?? null;
   const monthlyTrend = row?.enrichment?.extended?.monthlyTrend ?? {};
@@ -365,122 +371,169 @@ export function DomainEnrichmentPanel(props: DomainEnrichmentPanelProps): ReactE
   const topCountries = (row?.enrichment?.extended?.topCountries ?? []).slice(0, 3);
   const topKeywords = (row?.enrichment?.extended?.topKeywords ?? []).slice(0, 3);
   const category = row?.enrichment?.metrics?.category ?? null;
-  const dr = row?.enrichment?.extended?.domainRating ?? null;
   const linkTarget = viewAllHref ?? '';
+  const registerLinkHref = row?.network ? (getRegisterLink(row.network, row.domain) || '') : '';
 
   const anyTargetFieldPresent = row
     ? [row.enrichment?.metrics?.monthlyVisits, row.network, row.netPayout, row.minPay, row.commission.rate].some((v) => v != null && v !== '' && Number.isFinite(Number(v)))
     : false;
 
+  // Spec header (§3.1 · spec:353-358): h2 with travel_explore glyph INSIDE the
+  // h2 (γ-03-08 test reads textContent = "travel_exploreQuét Thông Tin Dự Án").
+  // Refetch label always when hasActiveKey — compact mounts ready via
+  // initialEnrichment (HF-γ-04) or waits idle for manual click.
+  const compactHeader = (
+    <div className="aod-enrich-head">
+      <h2 className="aod-enrich-title">
+        <MSIcon name="travel_explore" size={17} className="aod-enrich-title__icon" />Quét Thông Tin Dự Án
+      </h2>
+      <div className="aod-enrich-head__right">
+        {probe.probing ? (
+          <span className="aod-keypill" aria-live="polite">key ••••…</span>
+        ) : hasActiveKey ? (
+          <span className="aod-keypill">key ••••{keyLast4 ?? '????'}</span>
+        ) : (
+          <a href="/settings/enrichment-providers" className="aod-link">Yêu cầu key</a>
+        )}
+        {state.kind !== 'fetching' && (
+          <button
+            type="button"
+            className="aod-btn-primary aod-btn-primary--h32"
+            onClick={fetchAll}
+            disabled={!hasActiveKey || probe.probing}
+          >
+            <MSIcon name="refresh" size={13} />
+            {state.kind === 'idle' ? 'Fetch' : 'Refetch'}
+          </button>
+        )}
+        {state.kind === 'fetching' && <span className="aod-em">Fetching…</span>}
+      </div>
+    </div>
+  );
+
+  const tcRow = (
+    <div className="aod-enrich-tc">
+      <span className="aod-enrich-tc__label">
+        <MSIcon name="checklist" size={11} className="aod-enrich-tc__glyph" /> Tiêu chí đánh giá
+      </span>
+      <span className={row?.tc1 ? 'aod-tc aod-tc--met' : 'aod-tc'} title="Nhà Quảng Cáo trong 45 ngày">
+        {row?.tc1 && <MSIcon name="check" size={11} />} TC1 (NQC)
+      </span>
+      <span className={row?.tc2 ? 'aod-tc aod-tc--met' : 'aod-tc'} title="Traffic đang tăng qua 3 tháng">
+        {row?.tc2 && <MSIcon name="check" size={11} />} TC2 (TREND)
+      </span>
+      <span className={row?.tc3 ? 'aod-tc aod-tc--met' : 'aod-tc'} title="Lifetime hoặc recurring ≥ 6 tháng">
+        {row?.tc3 && <MSIcon name="check" size={11} />} TC3 (Recurring/Subscription)
+      </span>
+      <span className={row?.tc4 ? 'aod-tc aod-tc--met' : 'aod-tc'} title="Enterprise/Team plan hoặc subscription physical">
+        {row?.tc4 && <MSIcon name="check" size={11} />} TC4 (Enterprise/Team)
+      </span>
+    </div>
+  );
+
   return (
-    <div className="rounded-lg border border-decorative">
-      {header}
+    <div className="aod-enrich-panel" data-mode="profile-compact-2-cards">
+      {compactHeader}
       {state.kind === 'error' && (
-        <div className="border-b border-decorative bg-status-bad-fg/5 px-3 py-2 text-xs text-status-bad-fg">
+        <div className="aod-enrich-err">
           {state.message}
           {state.retryAfterSec ? ` (${state.retryAfterSec}s)` : null}
-          <button className="ml-3 underline" onClick={fetchAll}>Thử lại</button>
+          <button type="button" className="aod-link aod-enrich-err__retry" onClick={fetchAll}>Thử lại</button>
         </div>
       )}
-      <div className="grid grid-cols-1 gap-3 p-3 md:grid-cols-2">
-        <div className="rounded-md border border-decorative p-3">
-          <div className="mb-2 text-xs font-medium">Traffic + Domain quality</div>
-          <dl className="grid grid-cols-1 gap-1 text-xs">
-            <div className="flex items-center justify-between">
-              <dt className="text-secondary">Traffic (3 tháng)</dt>
-              <dd className="flex items-center gap-2">
+      <div className="aod-enrich-body">
+        <div className="aod-enrich-card">
+          <div className="aod-enrich-card__head">
+            <span className="aod-enrich-card__icon"><MSIcon name="handshake" size={14} /></span>
+            <span className="aod-enrich-card__title">Affiliate Program</span>
+          </div>
+          <dl className="aod-enrich-dl">
+            <div className="aod-enrich-dl__row">
+              <dt>Network</dt>
+              <dd>{row?.network ?? '—'}</dd>
+            </div>
+            <div className="aod-enrich-dl__row">
+              <dt>Commission</dt>
+              <dd>{row?.commission.rate || '—'}</dd>
+            </div>
+            <div className="aod-enrich-dl__row">
+              <dt>Payout Terms</dt>
+              <dd>{row?.netPayout || '—'}</dd>
+            </div>
+            <div className="aod-enrich-dl__row">
+              <dt>Min Pay</dt>
+              <dd>{row?.minPay || '—'}</dd>
+            </div>
+            <div className="aod-enrich-dl__row">
+              <dt><abbr title={NQC_TOOLTIP} className="aod-abbr">NQC</abbr></dt>
+              <dd>{row?.adsAdvertiserCount ?? '—'}</dd>
+            </div>
+            <div className="aod-enrich-dl__row">
+              <dt><abbr title={CAMPS_TOOLTIP} className="aod-abbr">CAMPs</abbr></dt>
+              <dd>{row?.adsCreativeCount ?? '—'}</dd>
+            </div>
+          </dl>
+        </div>
+        <div className="aod-enrich-card">
+          <div className="aod-enrich-card__head">
+            <span className="aod-enrich-card__icon"><MSIcon name="monitoring" size={14} /></span>
+            <span className="aod-enrich-card__title">Traffic + Keyword + Register Link</span>
+          </div>
+          <dl className="aod-enrich-dl">
+            <div className="aod-enrich-dl__row">
+              <dt>Traffic (3 tháng)</dt>
+              <dd className="aod-enrich-traffic">
                 <span>{fmtNumber(monthlyVisits)}</span>
-                <span aria-hidden className="inline-flex items-end gap-0.5" style={{ height: 12 }}>
+                <span aria-hidden className="aod-enrich-trend">
                   {trendBars.map(([k, v]) => (
-                    <span key={k} className="inline-block bg-action-primary" style={{ width: 3, height: Math.max(2, Math.min(12, Number(v) / 100000)) }} />
+                    <span key={k} className="aod-enrich-trend__bar" style={{ height: Math.max(2, Math.min(12, Number(v) / 100000)) }} />
                   ))}
                 </span>
               </dd>
             </div>
-            <div className="flex items-center justify-between">
-              <dt className="text-secondary">Top 3 country</dt>
+            <div className="aod-enrich-dl__row">
+              <dt>Top 3 country</dt>
               <dd>{topCountries.map((c) => c.code).join(' · ') || '—'}</dd>
             </div>
-            <div className="flex items-center justify-between">
-              <dt className="text-secondary">Top 3 keyword</dt>
-              <dd className="truncate">{topKeywords.map((k) => k.keyword).join(' · ') || '—'}</dd>
+            <div className="aod-enrich-dl__row">
+              <dt>Top 3 keyword</dt>
+              <dd className="aod-enrich-kw">{topKeywords.map((k) => k.keyword).join(' · ') || '—'}</dd>
             </div>
-            <div className="flex items-center justify-between">
-              <dt className="text-secondary">Category</dt>
+            <div className="aod-enrich-dl__row">
+              <dt>Category</dt>
               <dd>{category ?? '—'}</dd>
             </div>
-            <div className="flex items-center justify-between">
-              <dt className="text-secondary">DR</dt>
-              <dd>{dr ?? '—'}</dd>
+            <div className="aod-enrich-dl__row">
+              <dt>Register Link</dt>
+              <dd>
+                {registerLinkHref ? (
+                  <a className="aod-link" href={registerLinkHref} target="_blank" rel="noreferrer">Mở →</a>
+                ) : '—'}
+              </dd>
             </div>
-          </dl>
-        </div>
-        <div className="rounded-md border border-decorative p-3">
-          <div className="mb-2 text-xs font-medium">Affiliate program</div>
-          <dl className="grid grid-cols-1 gap-1 text-xs">
-            <div className="flex items-center justify-between">
-              <dt className="text-secondary">Network</dt>
-              <dd>{row?.network ?? '—'}</dd>
-            </div>
-            <div className="flex items-center justify-between">
-              <dt className="text-secondary">Commission</dt>
-              <dd>{row?.commission.rate || '—'}</dd>
-            </div>
-            <div className="flex items-center justify-between">
-              <dt className="text-secondary">Payout</dt>
-              <dd>{row?.netPayout || '—'}</dd>
-            </div>
-            <div className="flex items-center justify-between">
-              <dt className="text-secondary">Min Pay</dt>
-              <dd>{row?.minPay || '—'}</dd>
-            </div>
-            <div className="flex items-center justify-between">
-              <dt className="text-secondary">
-                <abbr title={NQC_TOOLTIP} className="cursor-help no-underline">NQC</abbr>
-              </dt>
-              <dd>{row?.adsAdvertiserCount ?? 0}</dd>
-            </div>
-            <div className="flex items-center justify-between">
-              <dt className="text-secondary">
-                <abbr title={CAMPS_TOOLTIP} className="cursor-help no-underline">CAMPs</abbr>
-              </dt>
-              <dd>{row?.adsCreativeCount ?? 0}</dd>
-            </div>
-            <div className="flex flex-wrap items-center gap-1 pt-1">
-              {row?.tc1 && <span className="rounded bg-status-good-fg/10 px-1.5 py-0.5 text-status-good-fg">TC1</span>}
-              {row?.tc2 && <span className="rounded bg-status-good-fg/10 px-1.5 py-0.5 text-status-good-fg">TC2</span>}
-              {row?.tc3 && <span className="rounded bg-status-good-fg/10 px-1.5 py-0.5 text-status-good-fg">TC3</span>}
-              {row?.tc4 && <span className="rounded bg-status-good-fg/10 px-1.5 py-0.5 text-status-good-fg">TC4</span>}
-            </div>
-            {row?.network && (
-              <div className="pt-1">
-                <a
-                  className="text-link hover:underline"
-                  href={getRegisterLink(row.network, row.domain) || '#'}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Register link →
-                </a>
-              </div>
-            )}
           </dl>
         </div>
       </div>
+      {tcRow}
       {writeBack && (
-        <div className="flex items-center justify-between border-t border-decorative p-3 text-xs">
-          {linkTarget && <a href={linkTarget} className="text-link hover:underline">→ Xem toàn bộ trong Traffic Analysis</a>}
+        <div className="aod-enrich-foot">
+          {linkTarget && (
+            <a href={linkTarget} className="aod-link aod-enrich-foot__link">
+              <MSIcon name="arrow_forward" size={12} /> Traffic Analysis
+            </a>
+          )}
           <button
             type="button"
-            className="rounded bg-action-primary px-3 py-1 text-on-solid disabled:opacity-50"
+            className={anyTargetFieldPresent && state.kind === 'ready' ? 'aod-btn-primary aod-btn-primary--h32' : 'aod-btn-primary aod-btn-primary--h32 aod-btn-primary--disabled'}
             onClick={applyWriteBack}
             disabled={state.kind !== 'ready' || anyTargetFieldPresent === false}
+            title={anyTargetFieldPresent === false ? 'Chưa có dữ liệu enrichment để áp dụng' : undefined}
           >
-            {state.kind === 'writing-back' ? 'Đang áp dụng…' : 'Áp dụng vào Offer'}
+            {state.kind === 'writing-back' ? 'Đang áp dụng…' : 'Áp vào Offer'}
           </button>
         </div>
       )}
-      {toast && <div className={'px-3 py-2 text-xs ' + TOAST_CLASS[toast.level]}>{toast.text}</div>}
+      {toast && <div className={'aod-enrich-toast ' + TOAST_CLASS[toast.level]}>{toast.text}</div>}
     </div>
   );
 }

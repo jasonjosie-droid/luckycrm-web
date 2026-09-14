@@ -1,24 +1,25 @@
-// IA/N1b-2 (2026-08-12) · Tab 2 · Profile (GỘP Research — D23)
-// K7b (2026-08-17 · V2·V4·V5): server component fetch taxonomies từ DB rồi render
-// <ProfileForm> client với Save flow đầy đủ. Bỏ stub 16-input v1.
+import 'server-only';
+
+// K-AOD-γ · 2026-09-14 · w-aod-g · D398 · D399 · D403 · D411 · D420 · D426 · D275
+// Inherits K-TRAFFIC-V2-γ embed (D148 THỪA KẾ · D387 sole enrichment component) —
+// restyled in place per γ scope, not re-created. Server component: fetch dropdown
+// taxonomies + participations of the offer, then render <ProfileForm> (client) +
+// <DomainEnrichmentPanelServer>.
 //
-// Dropdown 9 cột đọc từ Taxonomy (D52·D54·D55 · CẤM mảng cứng — guard K7a-v2 (d)/(i))
-// + 2 kind thang bấm nhanh MIN_PAY_TIER (9) · TRAFFIC_TIER (8 · D108b).
-// Section "Tiêu chí" gọi API riêng /api/offers/[id]/criteria (bảng nối V3).
-// Section "Tài khoản" có ô password (V4 · D51·D104): FOUNDER+ mới xem bản rõ.
+// Post-M2 shape (2026-09-13 · Master 2 · D420/D426/R-M4):
+//   AffiliateOffer.regEmail/kycName/walletType/walletAddress/registeredAt +
+//   regPasswordEnc + ppcStatus DROPPED. Account fields now live on
+//   AffiliateNetworkAccount (D104 single home). ProfileTab reads participations
+//   directly via Prisma (server-cửa hai cửa D275) instead of using the sibling
+//   HTTP door — same include as GET /api/offers/[id]/participations.
 
 import type { Prisma } from '@prisma/client';
 import { OFFER_SELECT_FULL } from '@/lib/offers/list';
 import { prisma } from '@/lib/db';
 import { hasWsRole, type Session } from '@/lib/auth';
-import { scopeWorkspaceId } from '@/lib/ws-scope';
-import { ProfileForm, type TaxonomyMap, type OfferProfileInitial } from './ProfileForm';
-// K-TRAFFIC-V2-γ · D148 THỪA KẾ · D387 sole enrichment component embed.
-// Server-cửa (D275) resolves workspace key + hydrates client panel with safe payload.
+import { ProfileForm, type TaxonomyMap, type OfferProfileInitial, type ParticipationRow } from './ProfileForm';
 import { DomainEnrichmentPanelServer } from '@/components/enrichment/panel.server';
 
-// ProfileTab nhận raw offer (masked) — không cần thêm hasEmptyDomain /
-// createdByName (những field đó thuộc list view, không thuộc detail).
 type OfferShape = Prisma.AffiliateOfferGetPayload<{ select: typeof OFFER_SELECT_FULL }>;
 
 export type ProfileTabProps = {
@@ -27,52 +28,64 @@ export type ProfileTabProps = {
   session: Session;
 };
 
-// 9 dropdown kind (V2) + 2 tier kind (V5). CẤM mảng cứng — guard K7a-v2 bắt.
+// 9 dropdown kind (V2 minus PPC_STATUS + CRITERIA · dropped D434) + 2 tier kind (V5).
+// K-AOD-γ · Q-AOD-12 a-FULL: PPC_STATUS + CRITERIA folded into M2 drop · γ
+// stops fetching them. K7a-v2 taxonomy guard already flipped to reject them.
 const DROPDOWN_KINDS = [
-  'STAGE', 'NICHE_MAJOR', 'NICHE_MINOR', 'CRITERIA', 'COMMISSION_TYPE',
-  'PAY_TERM', 'PPC_STATUS', 'NETWORK', 'WALLET_TYPE',
+  'STAGE', 'NICHE_MAJOR', 'NICHE_MINOR', 'COMMISSION_TYPE',
+  'PAY_TERM', 'NETWORK', 'WALLET_TYPE',
   'MIN_PAY_TIER', 'TRAFFIC_TIER',
 ] as const;
 
 export async function ProfileTab({ offer, showMoney, session }: ProfileTabProps) {
-  // FOUNDER+ mới thấy password bản rõ (D51 · gác server, không CSS).
-  // Kiểm ở SERVER — bản rõ không bao giờ rời server nếu vai không đủ.
+  // FOUNDER+ sees password reveal · gate at server, never CSS (D51).
   const canSeeSecret = await hasWsRole(session, 'FOUNDER');
-  const ws = session.isSystem ? undefined : await scopeWorkspaceId(session);
+  // LEADER+ may create/handover profiles + edit account fields (D411 · D410).
+  const canManage = await hasWsRole(session, 'LEADER');
 
-  // K-AFFPROFILE-MODEL M2 (2026-09-13 · Master 2 · D420/D426/R-M4):
-  // regPasswordEnc dropped from AffiliateOffer. Password now lives on
-  // AffiliateNetworkAccount (D104 single home). γ-restyle replaces this tab's
-  // "Tài khoản đăng ký" section with a link to /affiliate-accounts?profileId=…
-  // in kỳ K-AOD post-M2. For now the field just reads false.
-  const hasRegPassword = false;
-  // ws is retained for callers that still need it below.
-  void ws;
-  void canSeeSecret;
+  // Fetch dropdown taxonomies + participations in parallel.
+  const [taxonomyRows, participations] = await Promise.all([
+    prisma.taxonomy.findMany({
+      where: { workspaceId: null, active: true, kind: { in: [...DROPDOWN_KINDS] } },
+      orderBy: [{ kind: 'asc' }, { order: 'asc' }],
+      select: { kind: true, value: true, parentValue: true },
+    }),
+    // Same include shape as GET /api/offers/[id]/participations · direct
+    // Prisma read from server component (D275 hai cửa · no HTTP round-trip).
+    prisma.offerProfileParticipation.findMany({
+      where: { offerId: offer.id },
+      take: 200,
+      orderBy: [{ createdAt: 'desc' }],
+      include: {
+        profile: { select: { id: true, profileCode: true, fullName: true, ownerUserId: true, owner: { select: { id: true, name: true } } } },
+        networkAccount: {
+          select: {
+            id: true, networkKey: true, loginEmail: true, payoutMethod: true,
+            payoutDestination: true, registeredAt: true, approvalStatus: true,
+            selfHostedOfferId: true, passwordEnc: true,
+          },
+        },
+        refLinks: {
+          where: { active: true },
+          select: { id: true, code: true, seq: true, currentViaCode: true, fullUrl: true, label: true, active: true },
+          orderBy: { seq: 'asc' },
+        },
+      },
+    }),
+  ]);
 
-  // Fetch taxonomies cho 11 kind — global (workspaceId=NULL), active, order asc.
-  const taxonomyRows = await prisma.taxonomy.findMany({
-    where: {
-      workspaceId: null,
-      active: true,
-      kind: { in: [...DROPDOWN_KINDS] },
-    },
-    orderBy: [{ kind: 'asc' }, { order: 'asc' }],
-    select: { kind: true, value: true, parentValue: true },
-  });
   const taxonomies: TaxonomyMap = {};
   for (const r of taxonomyRows) {
     if (!taxonomies[r.kind]) taxonomies[r.kind] = [];
     taxonomies[r.kind].push({ value: r.value, parentValue: r.parentValue });
   }
 
-  // Chuẩn hoá initial: Decimal → string · Date → 'YYYY-MM-DD' (input type=date)
-  const decStr = (v: unknown): string | null => (v == null ? null : String(v));
   const dateStr = (v: unknown): string | null => {
     if (v == null) return null;
     if (v instanceof Date) return v.toISOString().slice(0, 10);
     return String(v).slice(0, 10);
   };
+  const decStr = (v: unknown): string | null => (v == null ? null : String(v));
 
   const initial: OfferProfileInitial = {
     id: offer.id,
@@ -88,28 +101,52 @@ export async function ProfileTab({ offer, showMoney, session }: ProfileTabProps)
     payoutModel: offer.payoutModel,
     minPay: decStr(offer.minPay),
     payoutTerms: offer.payoutTerms,
-    // K-AFFPROFILE-MODEL M2 (2026-09-13 · D434/D438): ppcStatus DROPPED.
-    // 5 legacy account fields DROPPED (D420/D426/R-M4). γ removes plumbing.
-    ppcStatus: null,
     trafficMonthly: offer.trafficMonthly,
     startedAt: dateStr(offer.startedAt),
     stoppedAt: dateStr(offer.stoppedAt),
     supportEmail: offer.supportEmail,
     rating: offer.rating,
-    regEmail: null,
-    kycName: null,
-    walletType: null,
-    walletAddress: null,
-    registeredAt: null,
-    hasRegPassword,
   };
 
+  // Shape participations for client — masked password (bool only, not ciphertext).
+  const rows: ParticipationRow[] = participations.map((p) => ({
+    id: p.id,
+    code: p.code,
+    regStatus: p.regStatus,
+    profile: {
+      id: p.profile.id,
+      profileCode: p.profile.profileCode,
+      fullName: p.profile.fullName,
+      ownerUserId: p.profile.ownerUserId,
+      ownerName: p.profile.owner?.name ?? '',
+    },
+    networkAccount: p.networkAccount
+      ? {
+          id: p.networkAccount.id,
+          networkKey: p.networkAccount.networkKey,
+          loginEmail: p.networkAccount.loginEmail,
+          payoutMethod: p.networkAccount.payoutMethod,
+          payoutDestination: p.networkAccount.payoutDestination,
+          registeredAt: dateStr(p.networkAccount.registeredAt),
+          approvalStatus: p.networkAccount.approvalStatus,
+          selfHostedOfferId: p.networkAccount.selfHostedOfferId,
+          hasPassword: p.networkAccount.passwordEnc != null,
+        }
+      : null,
+    refLinks: p.refLinks.map((l) => ({
+      id: l.id,
+      code: l.code,
+      seq: l.seq,
+      currentViaCode: l.currentViaCode,
+      fullUrl: l.fullUrl,
+      label: l.label,
+    })),
+  }));
+
   return (
-    <div className="flex flex-col gap-4">
-      {/* K-TRAFFIC-V2-γ · Enrichment panel embed (D148 THỪA KẾ D387).
-          Bám 100% D275 hai-cửa: server component ProfileTab render server-cửa,
-          server-cửa resolve workspace key rồi hydrate client-cửa. `applyToNullOnly:true`
-          hardcode literal — D387 lock + server refuses false. */}
+    <div className="aod-tab-profile" data-tab="profile">
+      {/* Quét Thông Tin Dự Án · spec:352-403 · restyle in place per D387 · γ
+          owns compact branch L334-460 + TC chip labels + writeBack footer. */}
       <DomainEnrichmentPanelServer
         domain={offer.landingDomain ?? ''}
         mode="profile-compact-2-cards"
@@ -117,13 +154,15 @@ export async function ProfileTab({ offer, showMoney, session }: ProfileTabProps)
         viewAllHref={`/traffic-analysis?domains=${encodeURIComponent(offer.landingDomain ?? '')}`}
       />
 
-      {/* (DƯỚI) · ProfileForm — Save flow đầy đủ, K7b V1+V2+V4+V5 */}
+      {/* Hồ sơ dự án + Affiliate Profiles accordion + Save bar · spec:405-500. */}
       <ProfileForm
         offerId={offer.id}
         initial={initial}
         taxonomies={taxonomies}
         showMoney={showMoney}
         canSeeSecret={canSeeSecret}
+        canManage={canManage}
+        participations={rows}
       />
     </div>
   );
