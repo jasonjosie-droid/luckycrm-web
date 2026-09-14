@@ -201,6 +201,47 @@ assert(/offer=\{\{/.test(pageSrc), '(l) page.tsx passes `offer={{...}}` into <Co
 assert(/canManageOffer=\{canManageOffer\}/.test(pageSrc), '(l) page.tsx passes `canManageOffer={canManageOffer}` into <CockpitTab>');
 assert(/offer:\s*OfferCockpitViewOfferProp/.test(cockpitTabSrc), '(l) CockpitTab typed prop `offer: OfferCockpitViewOfferProp`');
 
+// ─── (m) HF-01 · defensive null-guards for offer 16 shape ────────────────
+// K-AOD-β-HF (2026-09-14 · offer 16 regression) — pre-HF β rewrite crashed
+// SSR on offer 16 (cidCount>0 · parent-only CID · 0 refs · projectCode=null
+// · possible team=null). The HF hardens every payload field read; this test
+// pins the pattern so a future refactor doesn't silently regress the guard.
+console.log('\n▪ (m) HF-01 · defensive null-guards preserved in OfferCockpitView');
+// (m-1) payload destructured with fallbacks (`?? []` or explicit safe reads)
+const payloadGuards = [
+  { pat: /payload\.refs\s*\?\?\s*\[\]/, msg: '(m-1a) refs = payload.refs ?? [] guarded' },
+  { pat: /payload\.cids\s*\?\?\s*\[\]/, msg: '(m-1b) cids = payload.cids ?? [] guarded' },
+  { pat: /'refId'\s+in\s+header/,       msg: '(m-1c) header type-narrow via `refId in header`' },
+];
+for (const { pat, msg } of payloadGuards) {
+  assert(pat.test(offerView), msg);
+}
+// (m-2) getEffectiveRole call is wrapped in try/catch (session-cache miss safe)
+assert(
+  /try\s*\{[\s\S]{0,120}?getEffectiveRole\(session\)[\s\S]{0,120}?\}\s*catch/.test(offerView),
+  '(m-2) getEffectiveRole wrapped in try/catch (SSR crash-safe on rare session shape)',
+);
+// (m-3) HeroDonut receives non-throwing null-tolerant epc/cpc values via `?? null`
+assert(
+  /HeroDonut\s+epcUsd=\{header\.epcUsd\s*\?\?\s*null\}\s+cpcAdsUsd=\{header\.cpcAdsUsd\s*\?\?\s*null\}/.test(offerView),
+  '(m-3) HeroDonut receives `header.epcUsd ?? null` / `header.cpcAdsUsd ?? null` (crash-safe on missing field)',
+);
+// (m-4) TIMELINE pct guard rejects NaN → falls back to 0
+assert(
+  /Number\.isFinite\(c\.grossUsd\)\s*\?\s*c\.grossUsd\s*:\s*0/.test(offerView),
+  '(m-4) TIMELINE bar-width computes finite gross (Number.isFinite guard) · no NaN width',
+);
+// (m-5) STAFF row iteration filters malformed team entries
+assert(
+  /if\s*\(!t\s*\|\|\s*typeof\s+t\.employeeId\s*!==\s*'number'\s*\|\|\s*!t\.name\)\s*continue/.test(offerView),
+  '(m-5) STAFF team iteration guards against null employeeId/name (crash-safe render)',
+);
+// (m-6) identityName always resolves to a non-empty string (spec:143 hero H2)
+assert(
+  /identityName\s*=[\s\S]{0,200}?\|\|\s*offer\.offerName\s*\|\|\s*`Offer\s*#\$\{offerId\}`/.test(offerView),
+  '(m-6) identityName last-resort fallback to `Offer #<id>` (no empty H2)',
+);
+
 // ─── Summary ─────────────────────────────────────────────────────────────
 console.log(`\n▶ Kết quả: ${pass} pass · ${fail} fail`);
 if (fail > 0) {

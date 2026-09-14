@@ -101,13 +101,13 @@ const KPI_CARD_CLASS: Record<'pay' | 'bonus' | 'ads' | 'comm' | 'net', string> =
   net:   'aod-kpi aod-kpi--net',
 };
 
-function iconForStatus(status: string): 'hourglass_top' | 'task_alt' | 'block' {
+function iconForStatus(status: string | null | undefined): 'hourglass_top' | 'task_alt' | 'block' {
   if (status === 'RECEIVED') return 'task_alt';
   if (status === 'DECLINED') return 'block';
-  return 'hourglass_top'; // PENDING | APPROVED | anything else
+  return 'hourglass_top'; // PENDING | APPROVED | null | anything else
 }
 
-function statusPillKey(status: string): 'pending' | 'received' | 'declined' {
+function statusPillKey(status: string | null | undefined): 'pending' | 'received' | 'declined' {
   if (status === 'RECEIVED') return 'received';
   if (status === 'DECLINED') return 'declined';
   return 'pending';
@@ -186,31 +186,54 @@ export async function OfferCockpitView({
     throw err;
   }
 
-  const { header, refs, cids, scope } = payload;
-  const isRefView = 'refId' in header;
-  const projectHeader = !isRefView
+  // K-AOD-β-HF (2026-09-14 · offer 16 regression) — defensive null-guard
+  // sweep across every payload field read. Pre-β OfferCockpitView rendered
+  // offer 16 (cidCount>0 · parent-only CID · 0 refs · projectCode=null)
+  // without 500; β's rewrite triggered digest 604258551 on that shape.
+  // Root cause not pinned via SSH log; hardening covers the plausible tips:
+  // (i) header type-narrow with unexpected refs=[] on project view; (ii)
+  // getEffectiveRole session-cache miss; (iii) cids empty array iteration;
+  // (iv) missing offer.offerName fallback when identityName resolves null.
+  const header = payload.header;
+  const refs = payload.refs ?? [];
+  const cids = payload.cids ?? [];
+  const scope = payload.scope;
+  const isRefView = header != null && 'refId' in header;
+  const projectHeader = !isRefView && header
     ? (header as import('@/lib/cockpit/types').CockpitProjectHeader)
     : null;
-  const refHeader = isRefView ? (header as CockpitRefRow) : null;
+  const refHeader = isRefView && header ? (header as CockpitRefRow) : null;
 
   // K-AOD-β · showMoney gate — STAFF sees `•••` on tinted money cells.
-  const { wsRole } = await getEffectiveRole(session);
+  // HF: getEffectiveRole guarded — cache miss on rare session shape would
+  // otherwise bubble up as an SSR throw; treat missing role as STAFF-safe
+  // (masked · no team panel) rather than crash the whole tab.
+  let wsRole: string | null = null;
+  try {
+    const eff = await getEffectiveRole(session);
+    wsRole = eff.wsRole ?? null;
+  } catch {
+    wsRole = null;
+  }
   const canSeeTeam = !!session.isSystem || wsRole === 'SYSTEM' || hasAtLeast(wsRole ?? '', 'LEADER');
   const showMoney = canSeeTeam; // same underlying gate — LEADER+ (page.tsx canManageOffer=isLeader).
 
   // Google Ads accounts kept for future ref/CID cross-checks (feed cidCards
   // membership). D438 Path C · accountIds still filter loadCidCards.
-  const accs = await prisma.googleAdsAccount.findMany({
+  const cidList = cids.map((c) => c.cid).filter((s): s is string => typeof s === 'string' && s.length > 0);
+  const accs = cidList.length === 0 ? [] : await prisma.googleAdsAccount.findMany({
     where: {
       ...(await visibleAccountsFilter(session)),
-      cid: { in: cids.map((c) => c.cid) },
+      cid: { in: cidList },
     },
     select: { id: true, cid: true, affiliateOfferId: true },
   });
   const accountIds = accs.map((a) => a.id);
   void accountIds;
 
-  const refIdsForData = isRefView ? [(refHeader as CockpitRefRow).refId] : (refs?.map((r) => r.refId) ?? []);
+  const refIdsForData = isRefView && refHeader
+    ? [refHeader.refId]
+    : refs.map((r) => r.refId);
   const offerIdsForComm = [offerId, ...refIdsForData];
 
   const [cidCards, commByPeriod, team] = await Promise.all([
@@ -219,17 +242,21 @@ export async function OfferCockpitView({
     canSeeTeam ? loadTeamLeaderboard(refIdsForData) : Promise.resolve([] as TeamRow[]),
   ]);
 
-  const cidCount = isRefView ? (refHeader as CockpitRefRow).cidCount : projectHeader?.cidCount ?? 0;
-  const refCount = isRefView ? 1 : projectHeader?.refCount ?? 0;
-  const identityName = isRefView ? (refHeader as CockpitRefRow).offerName : projectHeader?.offerName ?? offer.offerName;
+  // HF: parenthesize the mixed ternary+?? so operator precedence never lets
+  // an unexpected `null` slip through into fmtCount/JSX. Also ensure every
+  // fallback resolves to a NON-NULL final value (identityName last-resort
+  // to '—' rather than empty string · JSX renders '—' visibly).
+  const cidCount = isRefView && refHeader ? refHeader.cidCount : (projectHeader?.cidCount ?? 0);
+  const refCount = isRefView ? 1 : (projectHeader?.refCount ?? 0);
+  const identityName = (isRefView && refHeader ? refHeader.offerName : projectHeader?.offerName) || offer.offerName || `Offer #${offerId}`;
   const projectCode = projectHeader?.projectCode ?? null;
-  const landingDomain = isRefView ? (refHeader as CockpitRefRow).landingDomain : projectHeader?.landingDomain ?? null;
-  const refCodeForHero = isRefView ? (refHeader as CockpitRefRow).refCode : null;
+  const landingDomain = (isRefView && refHeader ? refHeader.landingDomain : projectHeader?.landingDomain) ?? null;
+  const refCodeForHero = isRefView && refHeader ? refHeader.refCode : null;
 
-  const rowsToRender: CockpitRefRow[] = isRefView && refHeader ? [refHeader] : refs ?? [];
+  const rowsToRender: CockpitRefRow[] = isRefView && refHeader ? [refHeader] : refs;
 
   const kpis: KpiDef[] = [
-    { key: 'pay', label: MONEY_LABELS.totalPay.label, icon: 'credit_card', value: header.totalPayUsd },
+    { key: 'pay', label: MONEY_LABELS.totalPay.label, icon: 'credit_card', value: header.totalPayUsd ?? null },
     {
       key: 'bonus',
       label: MONEY_LABELS.totalBonus.label,
@@ -237,7 +264,7 @@ export async function OfferCockpitView({
       // D218 · D226 · negative Bonus ⇒ '—' (prepaid overflow); null ⇒ '—' too.
       value: header.totalBonusUsd != null && header.totalBonusUsd >= 0 ? header.totalBonusUsd : null,
     },
-    { key: 'ads', label: MONEY_LABELS.totalAds.label, icon: 'attach_money', value: header.netCostOfferUsd },
+    { key: 'ads', label: MONEY_LABELS.totalAds.label, icon: 'attach_money', value: header.netCostOfferUsd ?? null },
     {
       key: 'comm',
       label: 'Total Commission',
@@ -245,14 +272,14 @@ export async function OfferCockpitView({
       // D431 Q-AOD-15 A · spec label "Total Commission" + tooltip carries the
       // "accrual · gồm dự kiến" accrual semantic (D125). Value falls under
       // §STAFF-MASK when showMoney=false.
-      value: showMoney ? header.commAccrualUsd : null,
+      value: showMoney ? (header.commAccrualUsd ?? null) : null,
       title: 'Commission (accrual) · gồm dự kiến',
     },
     {
       key: 'net',
       label: 'Lãi ròng · Dồn tích',
       icon: 'trending_up',
-      value: showMoney ? header.accrualPLUsd : null,
+      value: showMoney ? (header.accrualPLUsd ?? null) : null,
       signed: true,
     },
   ];
@@ -269,7 +296,10 @@ export async function OfferCockpitView({
   };
   const staffRows: StaffRow[] = [];
   const seen = new Set<number>();
-  if (canSeeTeam && offer.assignedEmployee) {
+  // HF: defensive iteration — Prisma nulls should not reach here per include
+  // typing, but any `null` `id` / `name` in the wild would blow up the
+  // `<AssignEmployeeButton>` render. Skip such rows silently.
+  if (canSeeTeam && offer.assignedEmployee && typeof offer.assignedEmployee.id === 'number' && offer.assignedEmployee.name) {
     staffRows.push({
       employeeId: offer.assignedEmployee.id,
       name: offer.assignedEmployee.name,
@@ -278,13 +308,14 @@ export async function OfferCockpitView({
     });
     seen.add(offer.assignedEmployee.id);
   }
-  if (canSeeTeam) {
+  if (canSeeTeam && Array.isArray(team)) {
     for (const t of team) {
+      if (!t || typeof t.employeeId !== 'number' || !t.name) continue;
       if (seen.has(t.employeeId)) continue;
       staffRows.push({
         employeeId: t.employeeId,
         name: t.name,
-        sub: `${t.refCount} ref · ${fmtCount(t.cidCount)} CID`,
+        sub: `${t.refCount ?? 0} ref · ${fmtCount(t.cidCount ?? 0)} CID`,
         isAssignee: false,
       });
       seen.add(t.employeeId);
@@ -360,7 +391,7 @@ export async function OfferCockpitView({
 
         {/* Col 3 · EPC donut + 2 CPC rows · spec:164-175 */}
         <div className="aod-hero__col aod-hero__col--epc">
-          <HeroDonut epcUsd={header.epcUsd} cpcAdsUsd={header.cpcAdsUsd} />
+          <HeroDonut epcUsd={header.epcUsd ?? null} cpcAdsUsd={header.cpcAdsUsd ?? null} />
           <div className="aod-hero__epc-body">
             <span className="aod-hero__label">
               <MSIcon name="monitoring" size={14} />
@@ -511,7 +542,8 @@ export async function OfferCockpitView({
         ) : (
           <div className="aod-tl__body">
             {commByPeriod.map((c, i) => {
-              const pct = Math.max(0, Math.min(100, Math.round((c.grossUsd / tlTotal) * 100)));
+              const gross = Number.isFinite(c.grossUsd) ? c.grossUsd : 0;
+              const pct = Math.max(0, Math.min(100, Math.round((gross / tlTotal) * 100)));
               const pillKey = statusPillKey(c.status);
               return (
                 <div
