@@ -1,0 +1,48 @@
+// K-AOD-ε · 2026-09-14 · Type sidecar for offer-history.mjs
+// D309 sidecar law · no sibling .ts
+
+export type Truc = 'overview' | 'profile' | 'ads' | 'commission' | 'cashflow' | null;
+
+export const TRUC_LABELS: Readonly<{
+  overview: 'Tổng quan';
+  profile: 'Hồ sơ';
+  ads: 'Quảng cáo';
+  commission: 'Hoa hồng';
+  cashflow: 'Dòng tiền';
+}>;
+
+export const TRUC_ICONS: Readonly<{
+  overview: 'dashboard';
+  profile: 'contact_page';
+  ads: 'campaign';
+  commission: 'workspace_premium';
+  cashflow: 'account_balance_wallet';
+}>;
+
+export const TRUC_HUES: Readonly<{
+  overview: 'zinc';
+  profile: 'cyan';
+  ads: 'orange';
+  commission: 'violet';
+  cashflow: 'emerald';
+}>;
+
+export type AuditRowInput = {
+  action: string;
+  metaJson?: string | null;
+  target?: string | null;
+  targetId?: string | null;
+};
+
+export type ClassifiedRow = {
+  trục: Truc;
+  trucLabel: string | null;
+  trucIcon: string | null;
+  trucHue: string | null;
+  target: string | null;
+  changeFrom: string | null;
+  changeTo: string | null;
+  deltaUsd: number | null;
+};
+
+export function classifyAuditRow(row: AuditRowInput): ClassifiedRow;

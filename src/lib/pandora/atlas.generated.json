@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-13T23:27:13+07:00",
-  "gitSha": "1d1fefb",
+  "generatedAt": "2026-09-14T00:16:36+07:00",
+  "gitSha": "3fc1b17",
   "counts": {
     "pages": 75,
     "apiRoutes": 227,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 307,
-    "edges": 1414,
+    "edges": 1417,
     "gates": 308,
     "unmappedSources": 0,
     "duplicateSymbols": 125,
     "duplicateBlocks": 110,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3684,
+    "totalLoadEdge": 3693,
     "totalLoadGate": 375,
-    "totalLoadTotal": 4059,
+    "totalLoadTotal": 4068,
     "playbookBasenameConflict": 0,
-    "found": 642,
-    "scanned": 642,
+    "found": 644,
+    "scanned": 644,
     "unreadable": 0
   },
   "pages": [
@@ -7177,6 +7177,13 @@
     {
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
+      "to": "OfferProfileParticipation",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "/affiliate-offers/[id]",
+      "fromType": "page",
       "to": "Taxonomy",
       "toType": "model",
       "kind": "db"
@@ -10703,7 +10710,21 @@
     {
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
+      "to": "src/lib/format.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-offers/[id]",
+      "fromType": "page",
       "to": "src/lib/lpp-auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-offers/[id]",
+      "fromType": "page",
+      "to": "src/lib/offers/attribution.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -24644,6 +24665,18 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/audit/offer-history.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/audit/offer-history.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/audit/offer-history.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/audit/offer-history.mjs",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/auth-contract.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/auth-contract.ts",
@@ -26874,12 +26907,8 @@
         "kind": "symbol",
         "dedupeId": "symbol:fmtDate",
         "name": "fmtDate",
-        "count": 5,
+        "count": 4,
         "locations": [
-          {
-            "file": "src/app/(dash)/affiliate-offers/[id]/_components/CashflowTab.tsx",
-            "line": 15
-          },
           {
             "file": "src/app/(dash)/analytics-hub/_components/format.ts",
             "line": 48
@@ -26903,8 +26932,12 @@
         "kind": "symbol",
         "dedupeId": "symbol:fmtDeltaUsd",
         "name": "fmtDeltaUsd",
-        "count": 2,
+        "count": 3,
         "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-offers/[id]/_components/HistoryTab.tsx",
+            "line": 40
+          },
           {
             "file": "src/app/(dash)/analytics-hub/_components/format.ts",
             "line": 32
@@ -26920,12 +26953,8 @@
         "kind": "symbol",
         "dedupeId": "symbol:fmtMoney",
         "name": "fmtMoney",
-        "count": 3,
+        "count": 2,
         "locations": [
-          {
-            "file": "src/app/(dash)/affiliate-offers/[id]/_components/CashflowTab.tsx",
-            "line": 20
-          },
           {
             "file": "src/app/(dash)/payroll/PayrollClient.tsx",
             "line": 24
@@ -31136,9 +31165,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3684,
+    "edge": 3693,
     "gate": 375,
-    "total": 4059
+    "total": 4068
   },
   "playbookBasenameConflict": []
 }

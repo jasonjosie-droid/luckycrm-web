@@ -21,6 +21,7 @@
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"Employee","toType":"model","kind":"db"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"Expense","toType":"model","kind":"db"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"GoogleAdsAccount","toType":"model","kind":"db"}
+{"from":"/affiliate-offers/[id]","fromType":"page","to":"OfferProfileParticipation","toType":"model","kind":"db"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"Taxonomy","toType":"model","kind":"db"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"User","toType":"model","kind":"db"}
 {"from":"/affiliate-profiles/[id]","fromType":"page","to":"AffiliateProfile","toType":"model","kind":"db"}
@@ -522,7 +523,9 @@
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/dashboard/compute-metrics.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
+{"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/lpp-auth.ts","toType":"lib","kind":"import"}
+{"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/offers/attribution.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/offers/constants.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/offers/list.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/offers/mask.ts","toType":"lib","kind":"import"}
