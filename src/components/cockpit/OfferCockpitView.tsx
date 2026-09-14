@@ -587,7 +587,7 @@ export async function OfferCockpitView({
         ) : staffRows.length === 0 ? (
           <div className="aod-card__empty">
             <p className="aod-card__empty-body">
-              Chưa có ref nào có <code>assignedEmployeeId</code> — dùng hộp thoại giao ref để gán.
+              Chưa có ref nào được giao — dùng hộp thoại giao ref để gán.
             </p>
           </div>
         ) : (
