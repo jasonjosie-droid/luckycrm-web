@@ -171,17 +171,29 @@ test('γ-C-02 · Core γ classes defined (.aod-profile · .aod-form-group · .ao
   }
 });
 
+// Helper: slice γ block only — bounded by γ marker start to next block marker
+// (δ · ε) or EOF, whichever comes first. Post-chain-merge collapse, this file
+// contains α + γ + δ + ε blocks; assertions must not bleed into δ/ε content.
+function gammaSlice() {
+  const start = CSS.indexOf('/* ═══ γ · profile ═══ */');
+  if (start < 0) return '';
+  const nextDelta = CSS.indexOf('/* ═══════════════════════════════════════════════════════════════════════════\n   ═══ δ', start);
+  const nextEpsilon = CSS.indexOf('/* ═══ ε ·', start);
+  let end = CSS.length;
+  if (nextDelta > 0) end = Math.min(end, nextDelta);
+  if (nextEpsilon > 0) end = Math.min(end, nextEpsilon);
+  return CSS.slice(start, end);
+}
+
 test('γ-C-03 · γ CSS consumes --aod-* tokens (E35 · 0 mint enforced by α ownership · at least 5 hits)', () => {
-  const gammaStart = CSS.indexOf('/* ═══ γ · profile ═══ */');
-  assert.ok(gammaStart > 0, 'γ block marker not found');
-  const gammaBlock = CSS.slice(gammaStart);
+  const gammaBlock = gammaSlice();
+  assert.ok(gammaBlock.length > 0, 'γ block marker not found');
   const tokenHits = (gammaBlock.match(/var\(--aod-[a-z0-9-]+\)/g) ?? []).length;
   assert.ok(tokenHits >= 5, `γ block should consume ≥5 --aod-* tokens, found ${tokenHits}`);
 });
 
 test('γ-C-04 · No hardcoded #hex/rgba in γ CSS block (S-04 · theme-guard)', () => {
-  const gammaStart = CSS.indexOf('/* ═══ γ · profile ═══ */');
-  const gammaBlock = CSS.slice(gammaStart);
+  const gammaBlock = gammaSlice();
   // Allow only #fff literal (used for text-on-solid brand pill · CR annotated).
   const stripped = gammaBlock.replace(/#fff\b/g, '');
   assert.doesNotMatch(stripped, /#[0-9a-fA-F]{3,8}\b/);
@@ -189,7 +201,6 @@ test('γ-C-04 · No hardcoded #hex/rgba in γ CSS block (S-04 · theme-guard)', 
 });
 
 test('γ-C-05 · prefers-reduced-motion honored (accessibility · ARCH §0 vế⑥)', () => {
-  const gammaStart = CSS.indexOf('/* ═══ γ · profile ═══ */');
-  const gammaBlock = CSS.slice(gammaStart);
+  const gammaBlock = gammaSlice();
   assert.match(gammaBlock, /prefers-reduced-motion/);
 });

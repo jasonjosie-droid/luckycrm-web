@@ -512,7 +512,7 @@ assert.ok(a0.totalLoad.total >= 3333,
 // version JSON.parses uniqueDomains array). NOT a refactor of AccountsTableClient
 // (out of scope for α) — accepted via --allow-new baseline UNION D317 vế a.
 // 122 → 123.
-assert.equal(a0.counts.duplicateSymbols, 124, `[NEO-M6] duplicateSymbols=124 (§HF-1 V5+V7 khuôn D174/D175 + generator · K-ADS-SCANNER-UX-EXTRACT +2 · K-DASH-V2-VERIFY +5 · K-TREASURY-FUND-V2-α +1 · K-TRAFFIC-V2-α/β/γ deltas · K-TRAFFIC-V2-INTAKE-α +1 · K-AFFPROFILE-MODEL M1 +2: EDITABLE_FIELDS + FIELDS · K-AOD-γ -1: dropped local CriteriaSection helper along with Q-AOD-12 a-FULL ppcStatus/Criteria removal — D317 vế a --allow-new baseline UNION); got ${a0.counts.duplicateSymbols}`);
+assert.equal(a0.counts.duplicateSymbols, 124, `[NEO-M6] duplicateSymbols=124 (§HF-1 V5+V7 khuôn D174/D175 + generator · K-ADS-SCANNER-UX-EXTRACT +2 · K-DASH-V2-VERIFY +5 · K-TREASURY-FUND-V2-α +1 · K-TRAFFIC-V2-α/β/γ deltas · K-TRAFFIC-V2-INTAKE-α +1 · K-AFFPROFILE-MODEL M1 +2 · K-AOD-γ -1: CriteriaSection local helper dropped alongside Q-AOD-12 a-FULL ppcStatus/Criteria removal — D317 vế a --allow-new baseline UNION); got ${a0.counts.duplicateSymbols}`);
 // 61 → 57 (§HF-1 · 2026-08-23 · V5/D209 · -4 blocks: xoá thân
 // computeBudgetTerms + BudgetTermsInput ở compute-metrics.ts, kèm thân đã
 // dời sang sidecar budget-terms.mjs không đối xứng với source cũ ⇒ 4 block
@@ -858,7 +858,7 @@ function runMutS3(patchFn, label) {
   // AffiliateOffer (findUnique for compact-mode initialEnrichment hydration).
   // Target: 319.
   assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 324,
-    `[MUT⑳] shift phải bằng ĐÚNG 324 db edges (prior 323 · UNION: K-AOD-ε HistoryTab prisma.offerProfileParticipation.findMany + K-AOD-γ ProfileTab prisma.offerProfileParticipation.findMany — both server-side reads · atlas dedupes to same (page,OfferProfileParticipation,db) edgeId · net +1 total after (from,to,kind) dedupe). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+    `[MUT⑳] shift phải bằng ĐÚNG 324 db edges (prior 323 · K-AOD-ε +1 net db edge — HistoryTab adds prisma.offerProfileParticipation.findMany for participation-scope audit query; CashflowTab adds prisma.googleAdsAccount.findMany for GPM Profile lookup but that edge already exists elsewhere so no net add; net +1 after atlas dedupe · K-AOD-δ CommissionTab prisma.offerProfileParticipation.findMany (picker groupLabel source · §3-REV-M3.4) dedupes to the SAME (from,to,kind) edge as ε's audit query → absorbed by atlas dedupe, no additional shift). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể
