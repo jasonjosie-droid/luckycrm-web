@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-14T09:55:31+07:00",
-  "gitSha": "45dc976",
+  "generatedAt": "2026-09-14T10:38:01+07:00",
+  "gitSha": "4302667",
   "counts": {
     "pages": 75,
     "apiRoutes": 227,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 307,
-    "edges": 1424,
+    "edges": 1426,
     "gates": 308,
     "unmappedSources": 0,
     "duplicateSymbols": 124,
     "duplicateBlocks": 110,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3714,
+    "totalLoadEdge": 3717,
     "totalLoadGate": 375,
-    "totalLoadTotal": 4089,
+    "totalLoadTotal": 4092,
     "playbookBasenameConflict": 0,
-    "found": 645,
-    "scanned": 645,
+    "found": 646,
+    "scanned": 646,
     "unreadable": 0
   },
   "pages": [
@@ -63,7 +63,7 @@
     {
       "href": "/affiliate-offers/[id]",
       "file": "src/app/(dash)/affiliate-offers/[id]/page.tsx",
-      "hash": "737b0836"
+      "hash": "4e0c07eb"
     },
     {
       "href": "/affiliate-offers/new",
@@ -3570,8 +3570,8 @@
     },
     {
       "path": "src/lib/cockpit/tab-view-loaders.ts",
-      "loc": 207,
-      "hash": "4319d900"
+      "loc": 218,
+      "hash": "a8a12ee5"
     },
     {
       "path": "src/lib/cockpit/types.ts",
@@ -11911,6 +11911,13 @@
     {
       "from": "/dashboard",
       "fromType": "page",
+      "to": "src/components/motion/CountUp.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/dashboard",
+      "fromType": "page",
       "to": "src/components/shell/icons.tsx",
       "toType": "component",
       "kind": "import"
@@ -13713,7 +13720,21 @@
     {
       "from": "src/components/cockpit/OfferCockpitView.tsx",
       "fromType": "component",
-      "to": "src/components/ExplainButton.tsx",
+      "to": "/affiliate-offers/[id]",
+      "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/cockpit/OfferCockpitView.tsx",
+      "fromType": "component",
+      "to": "src/components/cockpit/CockpitPrimitives.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/cockpit/OfferCockpitView.tsx",
+      "fromType": "component",
+      "to": "src/components/motion/CountUp.tsx",
       "toType": "component",
       "kind": "import"
     },
@@ -13721,13 +13742,6 @@
       "from": "src/components/cockpit/OfferCockpitView.tsx",
       "fromType": "component",
       "to": "src/components/shell/icons.tsx",
-      "toType": "component",
-      "kind": "import"
-    },
-    {
-      "from": "src/components/cockpit/OfferCockpitView.tsx",
-      "fromType": "component",
-      "to": "src/components/timeframe/TimeframeControl.tsx",
       "toType": "component",
       "kind": "import"
     },
@@ -21177,24 +21191,24 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@80"
+        "helper:requireSession@83"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 83
+          "line": 86
         },
         {
           "signal": "page-redirect-gate",
-          "line": 96
+          "line": 99
         },
         {
           "signal": "page-redirect-gate",
-          "line": 103
+          "line": 106
         },
         {
           "signal": "page-redirect-gate",
-          "line": 116
+          "line": 119
         }
       ]
     },
@@ -24034,6 +24048,12 @@
       "file": "src/components/MoneyStat.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/MoneyStat.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/motion/CountUp.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/motion/CountUp.tsx",
       "nodeType": "component"
     },
     {
@@ -31204,9 +31224,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3714,
+    "edge": 3717,
     "gate": 375,
-    "total": 4089
+    "total": 4092
   },
   "playbookBasenameConflict": []
 }

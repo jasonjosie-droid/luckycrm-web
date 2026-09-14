@@ -10,7 +10,8 @@
 // - Delta chip (green +Δ · red −Δ · neutral null · weight 500 for null · 600 for signed per spec §2).
 // - Subtitle "N CID active" on own line (drop "vs kỳ trước" per spec §headline-ads bit-perfect).
 // - Sparkline: inline SVG polyline+polygon · fixed decorative amber stroke #d97706 per Q-d phán.
-// - Count-up: requestAnimationFrame 950ms easeOutCubic · reduced-motion respected.
+// - Count-up: K-AOD-β DI DỜI to @/components/motion/CountUp (D148 THỪA KẾ ·
+//   L-02 second-copy law). Component owns rAF · reduced-motion · unmount cleanup.
 // - v2fade entrance: 0.45s ease-out 0.25s backwards (cascade last · 4th card).
 //
 // D374 CR (WCAG-verified at cook time · Q-a phán option (i)):
@@ -22,10 +23,10 @@
 //
 // Phase E null-safe delta30dPct preserved · MONEY_LABELS.totalAds.label preserved.
 
-import { useEffect, useState } from 'react';
 import { fmtUsd, fmtPctSigned } from '../format';
 import { Icon } from '@/components/shell/icons';
 import { MONEY_LABELS } from '@/lib/field-registry';
+import { CountUp } from '@/components/motion/CountUp';
 
 export default function SubTileW2({
   netCostWorkspaceUsd,
@@ -36,24 +37,6 @@ export default function SubTileW2({
   delta30dPct: number | null;
   activeCid: number;
 }) {
-  const [p, setP] = useState(0);
-
-  useEffect(() => {
-    const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) { setP(1); return; }
-    const t0 = performance.now();
-    const dur = 950;
-    let raf: number;
-    const step = (t: number) => {
-      const raw = Math.min(1, (t - t0) / dur);
-      setP(1 - Math.pow(1 - raw, 3));
-      if (raw < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
-  const displayCost = netCostWorkspaceUsd == null ? null : netCostWorkspaceUsd * p;
   const deltaPctSign = delta30dPct == null ? null : delta30dPct >= 0 ? 'pos' : 'neg';
   const chipBg = deltaPctSign === 'pos' ? 'var(--status-good-bg)' : deltaPctSign === 'neg' ? 'var(--status-bad-bg)' : 'var(--surface-layout)';
   const chipFg = deltaPctSign === 'pos' ? 'var(--status-good-fg)' : deltaPctSign === 'neg' ? 'var(--status-bad-fg)' : 'var(--fg-subtle)';
@@ -98,7 +81,7 @@ export default function SubTileW2({
             color: 'var(--text-primary)',
           }}
         >
-          {fmtUsd(displayCost)}
+          <CountUp value={netCostWorkspaceUsd} format={fmtUsd} />
         </div>
         <span
           style={{

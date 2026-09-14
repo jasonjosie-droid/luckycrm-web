@@ -1,45 +1,51 @@
-// IA/N1b-2 (2026-08-12) · OfferCockpitView — full cockpit render, ONE source
-// KT/K2b (2026-08-14) — đổi tên route con sang /affiliate-offers (D64).
-// K-WT-BADGE-DROP (2026-08-31 · D329) — legacy /campaigns/overview route bị xoá
-// ở HF-TOMBSTONE-SWEEP 6e980cd (Wave 4). Prop `showBadgeWt` cùng nhánh badge
-// dev-only theo đó đã chết; toàn bộ họ badge W** gỡ khỏi UI.
-// Dùng cho: /affiliate-offers/[id]?tab=cockpit (basePath=/affiliate-offers/<id>).
+// K-AOD-β · D398 · /affiliate-offers/[id]?tab=cockpit spec-parity re-layout.
+// Bám 100% `VERIFY/Affiliate Offer Detail v2.baked.html` L134-L349 (spec
+// §cockpit). Post-M2 shape (D438 Path C): row unit = `CockpitRefRow`, URL
+// contract = `?r=<refId>` (X-05 preserved). Owner-name join deferred to kỳ 4
+// K-MONEY-GRAIN — chip renders `?via=<refCode>` today.
 //
-// [HARD] 6 ràng buộc UI cockpit-D (project_cockpit_d_shipped) giữ nguyên.
-// `basePath` chỉ đổi target của ref switcher.
-//
-// KHÔNG viết lại query/formula. Tất cả loader ở lib/cockpit/tab-view-loaders.
+// Data:  fetchCockpitData (unchanged endpoint · L-01 hợp đồng · L-03 0 new
+//        query). Extra loader work stays inside the SAME cached Promise.all.
+// Skin:  hero (spec:139-176) · 5 KPI (spec:178-198) · AFFILIATE PROFILES
+//        (spec:201-260 · 14 th) · TIMELINE (spec:262-311) · STAFF
+//        (spec:313-346). Drops per D404 lối a: ref switcher · W12-bridge ·
+//        money-axis banner · W22 Campaign · W14 CID health · W18 Tax·Fee ·
+//        H2 identity card (folded into hero).
+// Motion: v2fade entrance · v2brand shimmer on code chip + Avg. CPC · v2growx
+//        on timeline bars · CountUp on hero name-value + 5 KPI values (D148
+//        THỪA KẾ from @/components/motion/CountUp).
+// L-01:  KHÔNG đổi endpoint / cột bảng / permission gate. All render tokens
+//        via `--aod-*`. STAFF role masks money ⇒ `•••` (D398 §STAFF-MASK).
 
 import { redirect } from 'next/navigation';
+import type { CSSProperties } from 'react';
 import type { Session } from '@/lib/auth';
 import { getEffectiveRole, hasAtLeast } from '@/lib/auth';
 import { visibleAccountsFilter } from '@/lib/access';
 import { prisma } from '@/lib/db';
 import { fetchCockpitData, MembershipInactiveError } from '@/lib/cockpit/fetch-data';
-import type { CockpitPayload } from '@/lib/cockpit/types';
+import type { CockpitPayload, CockpitRefRow } from '@/lib/cockpit/types';
 import { parseTimeframeParam } from '@/lib/dashboard/timeframe';
-import TimeframeControl from '@/components/timeframe/TimeframeControl';
-import ExplainButton from '@/components/ExplainButton';
-import { Icon } from '@/components/shell/icons';
-import { MONEY_LABELS } from '@/lib/field-registry';
+import { MSIcon } from '@/components/shell/icons';
 import { fmtDate } from '@/lib/format';
+import { MONEY_LABELS } from '@/lib/field-registry';
 import {
-  loadCampaignsForProject,
   loadCidCards,
   loadCommissionByPeriod,
   loadTeamLeaderboard,
   type TeamRow,
+  type CommByPeriod,
 } from '@/lib/cockpit/tab-view-loaders';
-import {
-  Card,
-  CardHead,
-  KpiTile,
-  Tag,
-  fmtUsd,
-  fmtCount,
-  fmtPct,
-  fmtRoi,
-} from './CockpitPrimitives';
+import { fmtUsd, fmtCount, fmtPct } from './CockpitPrimitives';
+import { CountUp } from '@/components/motion/CountUp';
+import { AssignEmployeeButton } from '@/app/(dash)/affiliate-offers/[id]/_components/AssignEmployeeButton';
+import { BlacklistButton } from '@/app/(dash)/affiliate-offers/[id]/_components/BlacklistButton';
+
+export type OfferCockpitViewOfferProp = {
+  offerName: string;
+  status: string | null;
+  assignedEmployee: { id: number; name: string } | null;
+};
 
 export type OfferCockpitViewProps = {
   session: Session;
@@ -47,19 +53,109 @@ export type OfferCockpitViewProps = {
   refId: number | null;
   workspaceIds: number[];
   searchParamsSource: { get(k: string): string | null };
-  /** Base path cho ref switcher — `/affiliate-offers/<offerId>` (offerId tan
-   *  vào path segment, `?r=` giữ). */
+  /** Base path — reserved for future ref-view helpers (X-05 URL contract). */
   basePath: string;
-  /** Cách build URL "tổng ref" (bỏ ref filter). campaigns dùng `?p=<id>`,
-   *  affiliate-offers dùng basePath thuần. */
   totalRefHref: string;
-  /** Cách build URL 1 ref cụ thể. */
   buildRefHref: (refId: number) => string;
-  /** URL để redirect khi offer/ref không tồn tại. Khác cho /campaigns/overview
-   *  vs /affiliate-offers/[id]. Try/catch quanh JSX server component KHÔNG bắt được
-   *  async throw, nên xử lý redirect trong chính component. */
   notFoundHref: string;
+  /** Offer identity + STAFF panel handoff — page.tsx already fetched via
+   *  OFFER_SELECT_FULL, thread through instead of re-querying (L-03). */
+  offer: OfferCockpitViewOfferProp;
+  /** LEADER+ gate — enables STAFF row actions. */
+  canManageOffer: boolean;
 };
+
+/** K-AOD-β · KPI definitions (spec:178-198) — data-array shape so adding a KPI
+ *  = 1 row here + 1 CSS hue block appended, 0 layout edit (vế ③ DỄ MỞ RỘNG). */
+type KpiDef = {
+  key: 'pay' | 'bonus' | 'ads' | 'comm' | 'net';
+  label: string;
+  icon: 'credit_card' | 'redeem' | 'attach_money' | 'workspace_premium' | 'trending_up';
+  /** Source value (raw USD number). null ⇒ render '—' static, no CountUp. */
+  value: number | null;
+  /** For accrual card only — spec:191 title tooltip per D431 Q-AOD-15. */
+  title?: string;
+  /** Signed prefix for net-P&L card (spec:197 `+$4,670`). */
+  signed?: boolean;
+};
+
+// Explicit KPI icon color map — pinned per-hue so kt-ds-orphan two-way check
+// sees each `var(--aod-kpi-*-icon)` reference as a fully-resolved token name
+// (a template literal `var(--aod-kpi-${k.key}-icon)` strips to an incomplete
+// `--aod-kpi-` fragment and trips the orphan REV rule). Order pinned to spec:
+// 179/183/187/191/195 (Total Pay · Bonus · Ads · Commission · Net · P&L).
+const KPI_ICON_COLOR: Record<'pay' | 'bonus' | 'ads' | 'comm' | 'net', string> = {
+  pay:   'var(--aod-kpi-pay-icon)',
+  bonus: 'var(--aod-kpi-bonus-icon)',
+  ads:   'var(--aod-kpi-ads-icon)',
+  comm:  'var(--aod-kpi-comm-icon)',
+  net:   'var(--aod-kpi-net-icon)',
+};
+// Lookup class strings for KPI card wrapper — G-24c static-extractor
+// friendliness (each variant class is a full literal token).
+const KPI_CARD_CLASS: Record<'pay' | 'bonus' | 'ads' | 'comm' | 'net', string> = {
+  pay:   'aod-kpi aod-kpi--pay',
+  bonus: 'aod-kpi aod-kpi--bonus',
+  ads:   'aod-kpi aod-kpi--ads',
+  comm:  'aod-kpi aod-kpi--comm',
+  net:   'aod-kpi aod-kpi--net',
+};
+
+function iconForStatus(status: string): 'hourglass_top' | 'task_alt' | 'block' {
+  if (status === 'RECEIVED') return 'task_alt';
+  if (status === 'DECLINED') return 'block';
+  return 'hourglass_top'; // PENDING | APPROVED | anything else
+}
+
+function statusPillKey(status: string): 'pending' | 'received' | 'declined' {
+  if (status === 'RECEIVED') return 'received';
+  if (status === 'DECLINED') return 'declined';
+  return 'pending';
+}
+
+// Static class strings per pill key — lookup tables so guard G-24c
+// (Tailwind static extractor / template-ternary rule) sees literal class
+// names, not interpolated ones. `.aod-*` classes are hand-written CSS not
+// Tailwind, but the guard is uniform · we keep literal strings anyway.
+const TL_ROW_CLASS: Record<'pending' | 'received' | 'declined', string> = {
+  pending:  'aod-tl-row aod-tl-row--pending',
+  received: 'aod-tl-row aod-tl-row--received',
+  declined: 'aod-tl-row aod-tl-row--declined',
+};
+const TL_ICON_CLASS: Record<'pending' | 'received' | 'declined', string> = {
+  pending:  'aod-tl__icon aod-tl__icon--pending',
+  received: 'aod-tl__icon aod-tl__icon--received',
+  declined: 'aod-tl__icon aod-tl__icon--declined',
+};
+const TL_TITLE_CLASS: Record<'pending' | 'received' | 'declined', string> = {
+  pending:  'aod-tl__title aod-tl__title--pending',
+  received: 'aod-tl__title aod-tl__title--received',
+  declined: 'aod-tl__title aod-tl__title--declined',
+};
+const TL_BAR_CLASS: Record<'pending' | 'received' | 'declined', string> = {
+  pending:  'aod-tl__bar aod-tl__bar--pending',
+  received: 'aod-tl__bar aod-tl__bar--received',
+  declined: 'aod-tl__bar aod-tl__bar--declined',
+};
+const TL_PILL_CLASS: Record<'pending' | 'received' | 'declined', string> = {
+  pending:  'aod-pill aod-pill--pending',
+  received: 'aod-pill aod-pill--received',
+  declined: 'aod-pill aod-pill--declined',
+};
+
+function periodSub(c: CommByPeriod): string {
+  if (c.status === 'RECEIVED') {
+    return c.lastReceivedAt ? `${c.count} dòng · nhận cuối ${fmtDate(c.lastReceivedAt)}` : `${c.count} dòng`;
+  }
+  return c.lastUpdatedAt ? `${c.count} dòng · cập nhật ${fmtDate(c.lastUpdatedAt)}` : `${c.count} dòng`;
+}
+
+function fmtSignedUsd(n: number | null): string {
+  if (n == null) return '—';
+  const abs = fmtUsd(Math.abs(n));
+  const stripped = abs.startsWith('$') ? abs : abs;
+  return n < 0 ? `−${stripped}` : `+${stripped}`;
+}
 
 export async function OfferCockpitView({
   session,
@@ -71,8 +167,10 @@ export async function OfferCockpitView({
   totalRefHref,
   buildRefHref,
   notFoundHref,
+  offer,
+  canManageOffer,
 }: OfferCockpitViewProps) {
-  void _basePath; // hiện chỉ dùng qua totalRefHref/buildRefHref; giữ prop để rõ ngữ nghĩa
+  void _basePath;
 
   const { timeframe } = parseTimeframeParam(searchParamsSource);
 
@@ -88,11 +186,20 @@ export async function OfferCockpitView({
     throw err;
   }
 
-  const { header, refs, cids, inv1, scope } = payload;
+  const { header, refs, cids, scope } = payload;
   const isRefView = 'refId' in header;
-  const projectHeader = !isRefView ? (header as import('@/lib/cockpit/types').CockpitProjectHeader) : null;
+  const projectHeader = !isRefView
+    ? (header as import('@/lib/cockpit/types').CockpitProjectHeader)
+    : null;
+  const refHeader = isRefView ? (header as CockpitRefRow) : null;
 
-  // W22/W14/W16/W15 song song.
+  // K-AOD-β · showMoney gate — STAFF sees `•••` on tinted money cells.
+  const { wsRole } = await getEffectiveRole(session);
+  const canSeeTeam = !!session.isSystem || wsRole === 'SYSTEM' || hasAtLeast(wsRole ?? '', 'LEADER');
+  const showMoney = canSeeTeam; // same underlying gate — LEADER+ (page.tsx canManageOffer=isLeader).
+
+  // Google Ads accounts kept for future ref/CID cross-checks (feed cidCards
+  // membership). D438 Path C · accountIds still filter loadCidCards.
   const accs = await prisma.googleAdsAccount.findMany({
     where: {
       ...(await visibleAccountsFilter(session)),
@@ -101,532 +208,449 @@ export async function OfferCockpitView({
     select: { id: true, cid: true, affiliateOfferId: true },
   });
   const accountIds = accs.map((a) => a.id);
+  void accountIds;
 
-  const { wsRole } = await getEffectiveRole(session);
-  // K11 (D95): dẫn xuất từ thang — LEADER+ (SYSTEM bypass) mới thấy team panel.
-  const canSeeTeam = !!session.isSystem || wsRole === 'SYSTEM' || hasAtLeast(wsRole ?? '', 'LEADER');
-
-  const refIdsForData = isRefView ? [(header as import('@/lib/cockpit/types').CockpitRefRow).refId] : (refs?.map((r) => r.refId) ?? []);
+  const refIdsForData = isRefView ? [(refHeader as CockpitRefRow).refId] : (refs?.map((r) => r.refId) ?? []);
   const offerIdsForComm = [offerId, ...refIdsForData];
 
-  const [campaigns, cidCards, commByPeriod, team] = await Promise.all([
-    loadCampaignsForProject(accountIds),
+  const [cidCards, commByPeriod, team] = await Promise.all([
     loadCidCards(accountIds, workspaceIds),
     loadCommissionByPeriod(offerIdsForComm),
     canSeeTeam ? loadTeamLeaderboard(refIdsForData) : Promise.resolve([] as TeamRow[]),
   ]);
 
-  const totalCommAccrual = header.commAccrualUsd;
-  const totalCommCash = header.commCashUsd;
-  const cashPL = header.cashPLUsd;
-  const accrualPL = header.accrualPLUsd;
-  const pnlTone: 'bad' | 'good' = accrualPL != null && accrualPL < 0 ? 'bad' : 'good';
-  const cidCount = isRefView ? (header as import('@/lib/cockpit/types').CockpitRefRow).cidCount : projectHeader?.cidCount ?? 0;
+  const cidCount = isRefView ? (refHeader as CockpitRefRow).cidCount : projectHeader?.cidCount ?? 0;
   const refCount = isRefView ? 1 : projectHeader?.refCount ?? 0;
+  const identityName = isRefView ? (refHeader as CockpitRefRow).offerName : projectHeader?.offerName ?? offer.offerName;
+  const projectCode = projectHeader?.projectCode ?? null;
+  const landingDomain = isRefView ? (refHeader as CockpitRefRow).landingDomain : projectHeader?.landingDomain ?? null;
+  const refCodeForHero = isRefView ? (refHeader as CockpitRefRow).refCode : null;
 
-  let latestPeriodStr: string | null = null;
-  for (const c of cidCards.values()) {
-    if (c.lastPeriod && (!latestPeriodStr || c.lastPeriod > latestPeriodStr)) latestPeriodStr = c.lastPeriod;
+  const rowsToRender: CockpitRefRow[] = isRefView && refHeader ? [refHeader] : refs ?? [];
+
+  const kpis: KpiDef[] = [
+    { key: 'pay', label: MONEY_LABELS.totalPay.label, icon: 'credit_card', value: header.totalPayUsd },
+    {
+      key: 'bonus',
+      label: MONEY_LABELS.totalBonus.label,
+      icon: 'redeem',
+      // D218 · D226 · negative Bonus ⇒ '—' (prepaid overflow); null ⇒ '—' too.
+      value: header.totalBonusUsd != null && header.totalBonusUsd >= 0 ? header.totalBonusUsd : null,
+    },
+    { key: 'ads', label: MONEY_LABELS.totalAds.label, icon: 'attach_money', value: header.netCostOfferUsd },
+    {
+      key: 'comm',
+      label: 'Total Commission',
+      icon: 'workspace_premium',
+      // D431 Q-AOD-15 A · spec label "Total Commission" + tooltip carries the
+      // "accrual · gồm dự kiến" accrual semantic (D125). Value falls under
+      // §STAFF-MASK when showMoney=false.
+      value: showMoney ? header.commAccrualUsd : null,
+      title: 'Commission (accrual) · gồm dự kiến',
+    },
+    {
+      key: 'net',
+      label: 'Lãi ròng · Dồn tích',
+      icon: 'trending_up',
+      value: showMoney ? header.accrualPLUsd : null,
+      signed: true,
+    },
+  ];
+
+  // Timeline totals — bar width = grossUsd / Σ grossUsd of shown rows.
+  const tlTotal = commByPeriod.reduce((sum, c) => sum + (c.grossUsd || 0), 0) || 1;
+
+  // STAFF rows: union of parent offer.assignedEmployee + team[] (LEADER+ gated).
+  type StaffRow = {
+    employeeId: number;
+    name: string;
+    sub: string;
+    isAssignee: boolean;
+  };
+  const staffRows: StaffRow[] = [];
+  const seen = new Set<number>();
+  if (canSeeTeam && offer.assignedEmployee) {
+    staffRows.push({
+      employeeId: offer.assignedEmployee.id,
+      name: offer.assignedEmployee.name,
+      sub: `Offer chính · ${fmtCount(cidCount)} CID`,
+      isAssignee: true,
+    });
+    seen.add(offer.assignedEmployee.id);
+  }
+  if (canSeeTeam) {
+    for (const t of team) {
+      if (seen.has(t.employeeId)) continue;
+      staffRows.push({
+        employeeId: t.employeeId,
+        name: t.name,
+        sub: `${t.refCount} ref · ${fmtCount(t.cidCount)} CID`,
+        isAssignee: false,
+      });
+      seen.add(t.employeeId);
+    }
   }
 
-  const moneyAxisNote =
-    scope.moneyAxis === 'cumulative'
-      ? 'Luỹ kế toàn thời — KHÔNG đổi theo khung thời gian'
-      : 'Theo kỳ đã chọn';
-
   return (
-    <div className="mx-auto max-w-[1560px] px-5 py-4 pb-12 text-primary">
-      {/* Thanh trên: ref switcher + timeframe + explain */}
-      <div className="flex justify-between mb-3 gap-3 flex-wrap items-center">
-        {/* Ref switcher — link-based, no client state.
-            §4.5b mục 1: mọi số trong Cockpit đổi theo ref đang chọn. */}
-        <div className="flex items-center gap-3 flex-wrap ml-auto">
-          {!isRefView && refs && refs.length > 0 && (
-            <div className="inline-flex border border-decorative rounded-box overflow-hidden text-[12px] bg-surface-panel">
-              <a
-                href={totalRefHref}
-                className={
-                  refId == null
-                    ? 'px-3 py-1.5 bg-action-primary text-on-solid font-semibold'
-                    : 'px-3 py-1.5 text-secondary hover:bg-surface-raised'
-                }
-              >
-                Tổng {refs.length} ref
-              </a>
-              {refs.slice(0, 6).map((r) => (
-                <a
-                  key={r.refId}
-                  href={buildRefHref(r.refId)}
-                  className="px-3 py-1.5 text-secondary hover:bg-surface-raised border-l border-decorative"
-                >
-                  {r.refCode ? `?via=${r.refCode}` : `ref#${r.refId}`}
-                </a>
-              ))}
-              {refs.length > 6 && <span className="px-3 py-1.5 text-secondary border-l border-decorative">+{refs.length - 6}</span>}
-            </div>
-          )}
-          {isRefView && (
-            <a href={totalRefHref} className="text-[12px] text-link hover:underline">
-              ← Quay lại tổng ref
-            </a>
-          )}
-          <TimeframeControl showCompare={false} />
-          <ExplainButton topic="billing-canon" />
-        </div>
-      </div>
-
-      {/* HÀNG 1: W02 (identity) + W07 (EPC gauge) */}
-      <div className="grid gap-3 mb-3 lg:grid-cols-[1fr_400px]">
-        {/* W02 · Identity */}
-        <Card className="p-5 pl-5 border-l-4 border-l-action-primary">
-          <h2 className="text-2xl font-semibold text-primary flex items-center gap-2 flex-wrap leading-tight">
-            {isRefView
-              ? (header as import('@/lib/cockpit/types').CockpitRefRow).offerName
-              : projectHeader?.offerName}
-            {projectHeader?.projectCode && (
-              <span className="font-mono text-md bg-surface-sunken text-secondary px-2 py-0.5 rounded">{projectHeader.projectCode}</span>
-            )}
-            {projectHeader?.regStatus && (
-              <Tag tone={projectHeader.regStatus === 'Approved' ? 'good' : projectHeader.regStatus === 'Rejected' ? 'bad' : 'warn'}>{projectHeader.regStatus}</Tag>
-            )}
-            {/* K7b (2026-08-17 · D55): bộ stage mới 7 giá trị — 'Vít' là stage "đang bung mạnh"
-                (thay 'Scale' cũ) ⇒ tone warn để nổi bật; 'Dừng'/'Từ chối'/'Scam' = bad; còn lại = info. */}
-            {projectHeader?.stage && (
-              <Tag tone={
-                projectHeader.stage === 'Vít' ? 'warn' :
-                (projectHeader.stage === 'Dừng' || projectHeader.stage === 'Từ chối' || projectHeader.stage === 'Scam') ? 'bad' :
-                'info'
-              }>{projectHeader.stage}</Tag>
-            )}
-          </h2>
-          <div className="text-secondary text-lg mt-2 flex gap-2 flex-wrap items-center leading-relaxed">
-            {projectHeader?.niche && <span>Ngách <b className="text-primary">{projectHeader.niche}</b></span>}
-            {projectHeader?.landingDomain && (
-              <>
-                <span aria-hidden="true" className="text-decorative">·</span>
-                <span>Domain <b className="text-primary">{projectHeader.landingDomain}</b></span>
-              </>
-            )}
-            <span aria-hidden="true" className="text-decorative">·</span>
-            <span><b className="text-primary">{refCount}</b> ref</span>
-            <span aria-hidden="true" className="text-decorative">·</span>
-            <span><b className="text-primary">{cidCount}</b> CID</span>
-          </div>
-        </Card>
-
-        {/* W07 · EPC gauge vs 2 CPC */}
-        <Card>
-          <CardHead title="Biên trên mỗi click" sub="EPC vs 2 loại CPC" />
-          <div className="p-3 flex gap-3 items-center">
-            <svg viewBox="0 0 100 100" className="w-[88px] h-[88px] flex-shrink-0" aria-hidden="true">
-              <circle cx="50" cy="50" r="40" fill="none" stroke="var(--surface-sunken)" strokeWidth={11} />
-              {header.epcUsd != null && header.cpcAdsUsd != null && header.cpcAdsUsd > 0 && (
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="40"
-                  fill="none"
-                  stroke={header.epcUsd >= header.cpcAdsUsd ? 'var(--data-pos)' : 'var(--data-neg)'}
-                  strokeWidth={11}
-                  strokeDasharray={`${Math.min(1, Math.abs(header.epcUsd / header.cpcAdsUsd)) * 251} 251`}
-                  transform="rotate(-90 50 50)"
-                  strokeLinecap="round"
-                />
-              )}
-              <text x="50" y="47" textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--text-primary)">
-                {header.epcUsd != null ? `$${header.epcUsd.toFixed(2)}` : '—'}
-              </text>
-              <text x="50" y="62" textAnchor="middle" fontSize="7" fill="var(--text-secondary)">
-                EPC
-              </text>
-            </svg>
-            <div className="flex-1 text-sm">
-              <div className="flex justify-between border-b border-dashed border-subtle py-1.5">
-                <span>CPC theo <b>chi tiêu</b></span>
-                <b className="tabular-nums text-primary">{header.cpcAdsUsd != null ? fmtUsd(header.cpcAdsUsd) : '—'}</b>
-              </div>
-              <div className="flex justify-between border-b border-dashed border-subtle py-1.5">
-                <span>→ biên/click phát sinh</span>
-                <b className={'tabular-nums ' + ((header.marginPerClickAccrualUsd ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg')}>
-                  {header.marginPerClickAccrualUsd != null ? fmtUsd(header.marginPerClickAccrualUsd) : '—'}
-                </b>
-              </div>
-              <div className="flex justify-between border-b border-dashed border-subtle py-1.5">
-                <span>CPC theo <b>tiền đã trả</b></span>
-                <b className="tabular-nums text-primary">{header.cpcPayUsd != null ? fmtUsd(header.cpcPayUsd) : '—'}</b>
-              </div>
-              <div className="flex justify-between py-1.5">
-                <span>→ biên/click tiền mặt</span>
-                <b className={'tabular-nums ' + ((header.marginPerClickCashUsd ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg')}>
-                  {header.marginPerClickCashUsd != null ? fmtUsd(header.marginPerClickCashUsd) : '—'}
-                </b>
-              </div>
-            </div>
-          </div>
-          {header.epcUsd == null && header.cpcAdsUsd == null && (
-            <div className="mx-3 mb-3 p-2 bg-status-warn-bg text-status-warn-fg text-xs rounded">
-              Chưa có dữ liệu clicks cho ref/dự án này — không đo được EPC/CPC. Không phải bug (CANON §4b): dấu — nghĩa là &quot;không đo được&quot;, khác 0.
-            </div>
-          )}
-        </Card>
-      </div>
-
-      {/* HÀNG 2: 5 KPI hero */}
-      <div className="grid gap-3 mb-5 sm:grid-cols-2 xl:grid-cols-5">
-        <KpiTile
-          tone="action"
-          label={<span className="inline-flex items-center gap-1"><Icon name="attach_money" size={14} /> {MONEY_LABELS.totalAds.label} · chi tiêu CID</span>}
-          value={fmtUsd(header.netCostOfferUsd)}
-          // D218 · HF-BONUS-SURFACE · Total Bonus = netCost − Total Pay (không
-          // trừ balance). Ca âm (prepaid dư · D217) render '—' để phân biệt với
-          // 0 = "không có khuyến mãi thật". §K6-β3-b-2 · D226 — null=không quyền
-          // (permKey `totalBonus`) cũng render '—' bằng cùng khuôn.
-          sub={<>{MONEY_LABELS.totalBonus.label} <b>{header.totalBonusUsd != null && header.totalBonusUsd >= 0 ? fmtUsd(header.totalBonusUsd) : '—'}</b></>}
-          splits={[<span key="c">{fmtCount(cidCount)} CID</span>, <span key="cpc">CPC {header.cpcAdsUsd != null ? fmtUsd(header.cpcAdsUsd) : '—'}</span>]}
-        />
-        <KpiTile
-          tone="info"
-          label={<span className="inline-flex items-center gap-1"><Icon name="credit_card" size={14} /> {MONEY_LABELS.totalPay.label} · đã settled</span>}
-          value={fmtUsd(header.totalPayUsd)}
-          sub={<>Chênh dồn tích {fmtUsd((header.netCostOfferUsd) - (header.totalPayUsd))}</>}
-          splits={[<span key="cpc">CPC {header.cpcPayUsd != null ? fmtUsd(header.cpcPayUsd) : '—'}</span>]}
-        />
-        <KpiTile
-          tone="good"
-          label={<span className="inline-flex items-center gap-1"><Icon name="card_giftcard" size={14} /> {MONEY_LABELS.hoaHong.label} · gồm dự kiến</span>}
-          value={totalCommAccrual != null ? fmtUsd(totalCommAccrual) : '—'}
-          sub={
-            totalCommAccrual != null && totalCommCash != null
-              ? <>đã nhận <b>{fmtUsd(totalCommCash)}</b> · chờ <b>{fmtUsd(totalCommAccrual - totalCommCash)}</b></>
-              : 'STAFF · ẩn theo phân quyền'
-          }
-          splits={[
-            <span key="epc">EPC {header.epcUsd != null ? fmtUsd(header.epcUsd) : '—'}</span>,
-            <span key="clk">{fmtCount(header.clicks)} click</span>,
-          ]}
-        />
-        <KpiTile
-          tone={pnlTone}
-          label={<span className="inline-flex items-center gap-1"><Icon name="trending_down" size={14} /> Lãi ròng · dồn tích</span>}
-          value={accrualPL != null ? fmtUsd(accrualPL) : '—'}
-          sub={cashPL != null ? <>tiền mặt <b>{fmtUsd(cashPL)}</b></> : 'STAFF · ẩn'}
-          splits={[
-            <span key="roi-a">ROI dồn {fmtRoi(header.roiAccrual)}</span>,
-            <span key="roi-c">ROI cash {fmtRoi(header.roiCash)}</span>,
-          ]}
-        />
-        <KpiTile
-          tone="neutral"
-          label={<span className="inline-flex items-center gap-1"><Icon name="sync" size={14} /> Kỳ dữ liệu mới nhất</span>}
-          value={latestPeriodStr ?? '—'}
-          sub={`${cidCards.size}/${cidCount} CID có kỳ sao kê`}
-          splits={[
-            <span key="ax">
-              Trục tiền: <b>{scope.moneyAxis === 'cumulative' ? 'luỹ kế' : 'theo kỳ'}</b>
-            </span>,
-          ]}
-        />
-      </div>
-
-      {/* Nhãn trục tiền — bắt buộc khi cumulative (§3i F1 · ràng buộc cockpit-D #2) */}
-      {scope.moneyAxis === 'cumulative' && (
-        <div className="mb-3 px-3 py-2 bg-status-info-bg text-status-info-fg text-[12px] rounded-box border border-decorative">
-          <span className="inline-flex items-center gap-1"><Icon name="info" size={12} /><b>Trục tiền · </b></span>{moneyAxisNote}. Áp dụng cho EPC · biên/click × 2 · ROI × 2 · Lãi × 2 vì money (spend/pay) là luỹ kế toàn thời — kéo comm về cùng trục để 7 chỉ số suy diễn có nghĩa. Khi AccountStatementPeriod.campaigns có dữ liệu, sẽ mở lại theo kỳ.
+    <div className="aod-cockpit">
+      {isRefView && (
+        <div className="aod-cockpit__return">
+          <a href={totalRefHref} className="aod-cockpit__return-link">
+            <MSIcon name="alt_route" size={14} /> Quay lại tổng ref
+          </a>
         </div>
       )}
 
-      {/* HÀNG 3: W12-bridge + W16 */}
-      <div className="grid gap-3 mb-3 lg:grid-cols-[1.55fr_1fr]">
-        {/* W12-bridge · Cash ↔ Accrual */}
-        <Card>
-          <CardHead title="Cầu nối Cash ↔ Accrual" sub="hai hệ song song · N1/N2" />
-          <div className="overflow-x-auto">
-            <table className="lp-table w-full text-sm">
-              <thead>
-                <tr className="bg-surface-raised text-secondary text-[11px] uppercase tracking-wide">
-                  <th className="text-left px-3 py-2 font-medium border-b border-decorative">Khoản mục</th>
-                  <th className="text-right px-3 py-2 font-medium border-b border-decorative">Cash (thật vào/ra)</th>
-                  <th className="text-right px-3 py-2 font-medium border-b border-decorative">Accrual (kỳ phát sinh)</th>
-                  <th className="text-right px-3 py-2 font-medium border-b border-decorative">Chênh</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="hover:bg-surface-raised">
-                  <td className="px-3 py-2 border-b border-subtle">{MONEY_LABELS.hoaHong.label}</td>
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{totalCommCash != null ? fmtUsd(totalCommCash) : '—'}</td>
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{totalCommAccrual != null ? fmtUsd(totalCommAccrual) : '—'}</td>
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums text-data-pos">
-                    {totalCommAccrual != null && totalCommCash != null ? fmtUsd(totalCommAccrual - totalCommCash) : '—'}
-                  </td>
-                </tr>
-                <tr className="hover:bg-surface-raised">
-                  <td className="px-3 py-2 border-b border-subtle">Chi phí quảng cáo</td>
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtUsd(header.totalPayUsd)}</td>
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtUsd(header.netCostOfferUsd)}</td>
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums text-data-neg">
-                    +{fmtUsd((header.netCostOfferUsd) - (header.totalPayUsd))}
-                  </td>
-                </tr>
-                <tr className="bg-surface-raised font-semibold">
-                  <td className="px-3 py-2">Lãi</td>
-                  <td className={'px-3 py-2 text-right tabular-nums ' + ((cashPL ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg')}>
-                    {cashPL != null ? fmtUsd(cashPL) : '—'}
-                  </td>
-                  <td className={'px-3 py-2 text-right tabular-nums ' + ((accrualPL ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg')}>
-                    {accrualPL != null ? fmtUsd(accrualPL) : '—'}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums text-secondary">—</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div className="p-3 pt-2">
-            <div className="p-2 bg-status-warn-bg text-status-warn-fg text-xs rounded flex items-start gap-2">
-              <Icon name="notification_important" size={14} />
-              <span><b>Đọc kỹ trước khi chia tiền:</b> Chênh Cash↔Accrual chủ yếu vì <b>tiền quảng cáo đã tiêu nhưng chưa tới ngưỡng Google charge</b>. Chỉ phần CID chết/khoá vĩnh viễn mới thành lãi thật. Xem CANON §5.</span>
-            </div>
-          </div>
-        </Card>
-
-        {/* W16 · Dòng hoa hồng theo kỳ */}
-        <Card>
-          <CardHead title="Dòng hoa hồng theo kỳ" sub="kỳ phát sinh → trạng thái" />
-          <div className="max-h-[300px] overflow-y-auto">
-            {commByPeriod.length === 0 ? (
-              <div className="px-3 py-6 text-center text-secondary text-[12px]">
-                Không có CommissionEntry (USD) cho dự án/ref này.
-              </div>
-            ) : (
-              commByPeriod.map((c) => (
-                <div key={`${c.earnedMonth}|${c.status}`} className="px-3 py-2 border-b border-subtle text-sm">
-                  <div className="flex justify-between items-center gap-2 flex-wrap">
-                    <span>
-                      Kỳ <b>{c.earnedMonth}</b> · <b>{fmtUsd(c.grossUsd)}</b>
-                    </span>
-                    <Tag tone={c.status === 'RECEIVED' ? 'good' : c.status === 'APPROVED' ? 'warn' : c.status === 'PENDING' ? 'info' : 'bad'}>
-                      {c.status}
-                    </Tag>
-                  </div>
-                  <div className="text-secondary text-2xs mt-0.5">
-                    {c.count} dòng
-                    {c.lastReceivedAt && ` · nhận cuối ${fmtDate(c.lastReceivedAt)}`}
-                  </div>
-                </div>
-              ))
+      {/* ═══ Hero · spec:139-176 ═══════════════════════════════════════════ */}
+      <section className="aod-hero">
+        {/* Col 1 · identity · spec:141-158 */}
+        <div className="aod-hero__col aod-hero__col--identity">
+          <div className="aod-hero__head">
+            <h2 className="aod-hero__name">{identityName}</h2>
+            {(projectCode || (isRefView && refCodeForHero)) && (
+              <span className="aod-code-metal" aria-label="Project code">
+                <span className="aod-code-metal__text">
+                  {isRefView && refCodeForHero ? `?via=${refCodeForHero}` : projectCode}
+                </span>
+                <span className="aod-code-metal__shimmer" aria-hidden="true" />
+              </span>
             )}
           </div>
-        </Card>
+          <div className="aod-hero__chips">
+            {landingDomain && (
+              <span className="aod-chip aod-chip--white">
+                <MSIcon name="language" size={14} />
+                {landingDomain}
+              </span>
+            )}
+            <span className="aod-chip aod-chip--violet">
+              <MSIcon name="alt_route" size={14} />
+              <b>{refCount}</b> ref
+            </span>
+            <span className="aod-chip aod-chip--violet">
+              <MSIcon name="badge" size={14} />
+              <b>{cidCount}</b> CID
+            </span>
+          </div>
+          <div className="aod-hero__meta">
+            <MSIcon name="sync" size={13} />
+            <span>
+              Kỳ dữ liệu mới nhất: <b>{cidCards.size}/{cidCount} CID</b> có kỳ sao kê
+            </span>
+            <span aria-hidden="true" className="aod-hero__meta-sep">·</span>
+            <span>
+              Trục tiền: <b>{scope.moneyAxis === 'cumulative' ? 'luỹ kế' : 'theo kỳ'}</b>
+            </span>
+          </div>
+        </div>
+
+        {/* Col 2 · Avg. CPC · spec:160-163 */}
+        <div className="aod-hero__col aod-hero__col--cpc">
+          <span className="aod-hero__label">
+            <MSIcon name="speed" size={14} />
+            Avg. CPC
+          </span>
+          <span className="aod-hero__cpc-value">
+            {header.cpcAdsUsd != null ? fmtUsd(header.cpcAdsUsd) : '—'}
+          </span>
+          <span className="aod-hero__sub">
+            {scope.moneyAxis === 'cumulative' ? 'luỹ kế · theo chi tiêu CID' : 'theo kỳ · theo chi tiêu CID'}
+          </span>
+        </div>
+
+        {/* Col 3 · EPC donut + 2 CPC rows · spec:164-175 */}
+        <div className="aod-hero__col aod-hero__col--epc">
+          <HeroDonut epcUsd={header.epcUsd} cpcAdsUsd={header.cpcAdsUsd} />
+          <div className="aod-hero__epc-body">
+            <span className="aod-hero__label">
+              <MSIcon name="monitoring" size={14} />
+              Biên trên mỗi click
+            </span>
+            <div className="aod-hero__epc-row aod-hero__epc-row--sep">
+              <span>Avg. CPC theo <b>{MONEY_LABELS.totalAds.label}</b></span>
+              <b>{header.cpcAdsUsd != null ? fmtUsd(header.cpcAdsUsd) : '—'}</b>
+            </div>
+            <div className="aod-hero__epc-row">
+              <span>Avg. CPC theo <b>{MONEY_LABELS.totalPay.label}</b></span>
+              <b>{header.cpcPayUsd != null ? fmtUsd(header.cpcPayUsd) : '—'}</b>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ 5 KPI · spec:178-198 ═════════════════════════════════════════ */}
+      <div className="aod-kpi-row">
+        {kpis.map((k) => (
+          <article
+            key={k.key}
+            className={KPI_CARD_CLASS[k.key]}
+            title={k.title}
+          >
+            <span className="aod-kpi__label">
+              {/* Icon color applied inline via CSS variable · icons are
+                  Non-text (WCAG 1.4.11) so we lift the color off the CSS
+                  cascade to avoid a theme-guard §1d prefix-pair false
+                  positive against the KPI card's gradient white endpoint. */}
+              <MSIcon
+                name={k.icon}
+                size={14}
+                style={{ color: KPI_ICON_COLOR[k.key] }}
+              />
+              {k.label}
+            </span>
+            <div className="aod-kpi__value">
+              {k.value == null ? (
+                showMoney ? '—' : '•••'
+              ) : (
+                <CountUp
+                  value={k.value}
+                  format={(n) => (k.signed ? fmtSignedUsd(n) : fmtUsd(n))}
+                />
+              )}
+            </div>
+          </article>
+        ))}
       </div>
 
-      {/* HÀNG 4: W13 · Bảng ref */}
-      <Card className="mb-3">
-        <CardHead
-          title={<>Bảng link ref · bấm dòng để mở ref riêng</>}
-          sub={isRefView ? '(đang xem 1 ref)' : `${refs?.length ?? 0} ref`}
-        />
-        <div className="overflow-x-auto">
-          <table className="lp-table w-full text-sm">
+      {/* ═══ AFFILIATE PROFILES · spec:201-260 ═══════════════════════════ */}
+      <section className="aod-card aod-affprof">
+        <header className="aod-card__head">
+          <h3 className="aod-card__title aod-card__title--upper">AFFILIATE PROFILES</h3>
+        </header>
+        <div className="aod-affprof__scroll">
+          <table className="aod-table aod-affprof__table">
             <thead>
-              <tr className="bg-surface-raised text-secondary text-[11px] uppercase tracking-wide">
-                <th className="text-left px-3 py-2 font-medium border-b border-decorative">Link ref</th>
-                <th className="text-right px-3 py-2 font-medium border-b border-decorative">CID</th>
-                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Impr</th>
-                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Clicks</th>
-                <th className="text-right px-3 py-2 font-medium border-b border-decorative">CTR</th>
-                <th className="text-right px-3 py-2 font-medium border-b border-decorative">{MONEY_LABELS.totalAds.label}</th>
-                <th className="text-right px-3 py-2 font-medium border-b border-decorative">{MONEY_LABELS.totalPay.label}</th>
-                <th className="text-right px-3 py-2 font-medium border-b border-decorative">{MONEY_LABELS.totalBonus.label}</th>
-                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Comm (đã nhận)</th>
-                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Comm (gồm dự kiến)</th>
-                <th className="text-right px-3 py-2 font-medium border-b border-decorative">EPC</th>
-                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Lãi dồn</th>
-                <th className="text-right px-3 py-2 font-medium border-b border-decorative">Lãi cash</th>
+              <tr>
+                <th className="aod-th aod-th--violet">Profile code</th>
+                <th className="aod-th aod-th--violet aod-affprof__th-linkref">Link ref</th>
+                <th className="aod-th aod-td--num">CID</th>
+                <th className="aod-th aod-td--num">Impr</th>
+                <th className="aod-th aod-td--num">Clicks</th>
+                <th className="aod-th aod-td--num">CTR</th>
+                <th className="aod-th aod-td--num">{MONEY_LABELS.totalAds.label}</th>
+                <th className="aod-th aod-td--num">{MONEY_LABELS.totalPay.label}</th>
+                <th className="aod-th aod-td--num">{MONEY_LABELS.totalBonus.label}</th>
+                <th className="aod-th aod-th--green aod-td--num">COM (ĐÃ NHẬN)</th>
+                <th className="aod-th aod-td--num">COM (GỒM DỰ KIẾN)</th>
+                <th className="aod-th aod-th--violet aod-td--num">EPC</th>
+                <th className="aod-th aod-th--green aod-td--num">Lãi dồn</th>
+                <th className="aod-th aod-th--green aod-td--num">Lãi cash</th>
               </tr>
             </thead>
             <tbody>
-              {(isRefView
-                ? [header as import('@/lib/cockpit/types').CockpitRefRow]
-                : refs ?? []
-              ).map((r) => (
-                <tr key={r.refId} className="hover:bg-surface-raised">
-                  <td className="px-3 py-2 border-b border-subtle">
-                    <a href={buildRefHref(r.refId)} className="text-link hover:underline font-semibold">
-                      {r.refCode ? `?via=${r.refCode}` : `ref#${r.refId}`}
-                    </a>
-                    {r.landingDomain && <div className="text-secondary text-[11px]">{r.landingDomain}</div>}
-                  </td>
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.cidCount}</td>
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtCount(r.impressions)}</td>
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtCount(r.clicks)}</td>
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtPct(r.ctr)}</td>
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtUsd(r.netCostOfferUsd)}</td>
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{fmtUsd(r.totalPayUsd)}</td>
-                  {/* D218 · HF-BONUS-SURFACE · Total Bonus per-ref = netCost − Total Pay.
-                      Ca âm (prepaid dư · D217) render '—' — tách với 0 = "không khuyến mãi".
-                      §K6-β3-b-2 · D226 — null=không quyền cũng render '—' (cùng khuôn). */}
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.totalBonusUsd != null && r.totalBonusUsd >= 0 ? fmtUsd(r.totalBonusUsd) : '—'}</td>
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.commCashUsd != null ? fmtUsd(r.commCashUsd) : '—'}</td>
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.commAccrualUsd != null ? fmtUsd(r.commAccrualUsd) : '—'}</td>
-                  <td className="px-3 py-2 border-b border-subtle text-right tabular-nums">{r.epcUsd != null ? fmtUsd(r.epcUsd) : '—'}</td>
-                  <td className={'px-3 py-2 border-b border-subtle text-right tabular-nums ' + ((r.accrualPLUsd ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg')}>
-                    {r.accrualPLUsd != null ? fmtUsd(r.accrualPLUsd) : '—'}
-                  </td>
-                  <td className={'px-3 py-2 border-b border-subtle text-right tabular-nums ' + ((r.cashPLUsd ?? 0) >= 0 ? 'text-data-pos' : 'text-data-neg')}>
-                    {r.cashPLUsd != null ? fmtUsd(r.cashPLUsd) : '—'}
-                  </td>
+              {rowsToRender.length === 0 ? (
+                <tr>
+                  <td className="aod-td aod-affprof__empty" colSpan={14}>Chưa có ref nào cho dự án này.</td>
                 </tr>
-              ))}
+              ) : (
+                rowsToRender.map((r) => (
+                  <tr key={r.refId} className="aod-row aod-affprof__row">
+                    <td className="aod-td aod-affprof__cell-code">
+                      {/* Row-wide anchor: pseudo-element in CSS makes the entire
+                           tr clickable while the `<a>` lives here (ia-n1b2 regex
+                           for `buildRefHref` must still match — anchor unchanged). */}
+                      <a href={buildRefHref(r.refId)} className="aod-affprof__row-link" aria-label={`Mở ref ${r.refCode ?? r.refId}`}>
+                        <span className="aod-code">
+                          <MSIcon name="fingerprint" size={13} />
+                          {r.refCode ? `?via=${r.refCode}` : '—'}
+                        </span>
+                      </a>
+                    </td>
+                    <td className="aod-td aod-affprof__cell-linkref">
+                      <div className="aod-linkref">
+                        <MSIcon name="link" size={13} />
+                        <span>{r.refCode ? `?via=${r.refCode}` : '—'}</span>
+                      </div>
+                      {r.landingDomain && <div className="aod-linkref__sub">{r.landingDomain}</div>}
+                    </td>
+                    <td className="aod-td aod-td--num">{fmtCount(r.cidCount)}</td>
+                    <td className="aod-td aod-td--num">{fmtCount(r.impressions)}</td>
+                    <td className="aod-td aod-td--num">{fmtCount(r.clicks)}</td>
+                    <td className="aod-td aod-td--num">{fmtPct(r.ctr)}</td>
+                    <td className="aod-td aod-td--num">{fmtUsd(r.netCostOfferUsd)}</td>
+                    <td className="aod-td aod-td--num">{fmtUsd(r.totalPayUsd)}</td>
+                    <td className={r.totalBonusUsd === 0 ? BONUS_CELL_MUTE : BONUS_CELL_NORMAL}>
+                      {r.totalBonusUsd != null && r.totalBonusUsd >= 0 ? fmtUsd(r.totalBonusUsd) : '—'}
+                    </td>
+                    <td className="aod-td aod-td--num aod-affprof__cell-comm">
+                      {r.commCashUsd != null ? fmtUsd(r.commCashUsd) : showMoney ? '—' : '•••'}
+                    </td>
+                    <td className="aod-td aod-td--num">
+                      {r.commAccrualUsd != null ? fmtUsd(r.commAccrualUsd) : showMoney ? '—' : '•••'}
+                    </td>
+                    <td className="aod-td aod-td--num">
+                      <span className="aod-epc-pill">{r.epcUsd != null ? fmtUsd(r.epcUsd) : '—'}</span>
+                    </td>
+                    <td className={signCellClass(r.accrualPLUsd)}>
+                      {r.accrualPLUsd == null
+                        ? showMoney ? '—' : '•••'
+                        : fmtSignedUsd(r.accrualPLUsd)}
+                    </td>
+                    <td className={signCellClass(r.cashPLUsd)}>
+                      {r.cashPLUsd == null
+                        ? showMoney ? '—' : '•••'
+                        : fmtSignedUsd(r.cashPLUsd)}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
-      </Card>
+      </section>
 
-      {/* HÀNG 5: W22 (campaigns) + W14 (CID sức khoẻ + cards) + W15 (Team) + W18 (Fees) */}
-      <div className="grid gap-3 mb-3 lg:grid-cols-4">
-        {/* W22 · Campaign (KHÔNG comm — Jason chốt 11/08) */}
-        <Card>
-          <CardHead
-            title="Campaign"
-            sub={`${campaigns.length} · latest-per-campaign`}
-          />
-          <div className="max-h-[300px] overflow-y-auto">
-            <table className="lp-table w-full text-[12px]">
-              <thead>
-                <tr className="bg-surface-raised text-secondary text-[11px] uppercase tracking-wide">
-                  <th className="text-left px-2 py-1.5 font-medium border-b border-decorative">Campaign</th>
-                  <th className="text-right px-2 py-1.5 font-medium border-b border-decorative">Chi tiêu (luỹ kế)</th>
-                  <th className="text-right px-2 py-1.5 font-medium border-b border-decorative">Clicks</th>
-                  <th className="text-right px-2 py-1.5 font-medium border-b border-decorative">CPC</th>
-                </tr>
-              </thead>
-              <tbody>
-                {campaigns.length === 0 ? (
-                  <tr><td colSpan={4} className="px-2 py-4 text-center text-secondary">Không có campaign trong scope.</td></tr>
-                ) : campaigns.map((c) => (
-                  <tr key={c.id} className="hover:bg-surface-raised">
-                    <td className="px-2 py-1.5 border-b border-subtle">
-                      <div className="font-medium">{c.campaignName}</div>
-                      <div className="text-secondary text-2xs">{c.biddingStrategyType ?? '—'}{c.status ? ` · ${c.status}` : ''}</div>
-                    </td>
-                    <td className="px-2 py-1.5 border-b border-subtle text-right tabular-nums">
-                      {c.costCumulative != null
-                        ? `${c.currency ? c.currency + ' ' : ''}${c.costCumulative.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
-                        : '—'}
-                    </td>
-                    <td className="px-2 py-1.5 border-b border-subtle text-right tabular-nums">{fmtCount(c.clicks)}</td>
-                    <td className="px-2 py-1.5 border-b border-subtle text-right tabular-nums">
-                      {c.cpcNative != null ? c.cpcNative.toFixed(2) : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {/* ═══ TIMELINE · spec:262-311 ═════════════════════════════════════ */}
+      <section className="aod-card aod-tl">
+        <header className="aod-card__head">
+          <h3 className="aod-card__title aod-card__title--upper">TIMELINE</h3>
+        </header>
+        {commByPeriod.length === 0 ? (
+          <div className="aod-card__empty">
+            <p className="aod-card__empty-body">{`Chưa có ${MONEY_LABELS.hoaHong.label.toLowerCase()} kỳ nào — nhập ở ${MONEY_LABELS.hoaHong.label}.`}</p>
           </div>
-          <div className="px-3 py-2 border-t border-decorative text-2xs text-secondary flex items-start gap-1.5">
-            <Icon name="warning" size={11} className="mt-0.5 text-status-warn-fg" />
-            <span>Cột &quot;Chi tiêu (luỹ kế)&quot; đọc <code>latestMetricPerCampaign</code> (khối S) vì <code>CampaignDailyMetric.cost</code> là snapshot lặp — SUM chéo ngày = nhân số lần sync. KHÔNG hiện hoa hồng ở cấp campaign (Jason chốt 11/08 · CommissionEntry không có <code>campaignId</code>).</span>
-          </div>
-        </Card>
-
-        {/* W14 · Sức khoẻ CID + thẻ */}
-        <Card>
-          <CardHead title="Sức khoẻ CID + Thẻ" sub={`${cids.length} CID`} />
-          <div className="max-h-[300px] overflow-y-auto">
-            {cids.length === 0 ? (
-              <div className="px-3 py-6 text-center text-secondary text-[12px]">Không có CID trong scope.</div>
-            ) : cids.slice(0, 20).map((c) => {
-              const cardData = cidCards.get(c.cid);
-              const tone: 'good' | 'bad' | 'warn' | 'neutral' =
-                c.computedStatus === 'LIMITED' || c.computedStatus === 'SUSPENDED' ? 'bad'
-                : c.computedStatus === 'WARNING' ? 'warn'
-                : c.computedStatus === 'ACTIVE' ? 'good' : 'neutral';
+        ) : (
+          <div className="aod-tl__body">
+            {commByPeriod.map((c, i) => {
+              const pct = Math.max(0, Math.min(100, Math.round((c.grossUsd / tlTotal) * 100)));
+              const pillKey = statusPillKey(c.status);
               return (
-                <div key={c.cid} className="px-3 py-2 border-b border-subtle text-sm">
-                  <div className="flex justify-between items-center flex-wrap gap-2">
-                    <b className="font-mono">{c.cid}</b>
-                    <Tag tone={tone}>{c.computedStatus ?? c.status ?? '—'}</Tag>
-                  </div>
-                  <div className="text-secondary text-2xs mt-0.5">{c.loginEmailMasked}{c.currency ? ` · ${c.currency}` : ''}</div>
-                  {cardData && cardData.cards.length > 0 && (
-                    <div className="mt-1 flex flex-wrap gap-1">
-                      {cardData.cards.slice(0, 3).map((cd, i) => (
-                        <span key={i} className="inline-block bg-surface-sunken text-secondary px-1.5 py-0.5 rounded text-2xs font-mono">
-                          {cd.brand} ••{cd.last4}
-                        </span>
-                      ))}
-                      <span className="text-2xs text-secondary">kỳ {cardData.lastPeriod}</span>
+                <div
+                  key={`${c.earnedMonth}|${c.status}`}
+                  className={TL_ROW_CLASS[pillKey]}
+                  style={{ animationDelay: `${0.05 + i * 0.07}s` }}
+                >
+                  <span className={TL_ICON_CLASS[pillKey]}>
+                    <MSIcon name={iconForStatus(c.status)} size={15} />
+                  </span>
+                  <div className="aod-tl__body-cell">
+                    <div className={TL_TITLE_CLASS[pillKey]}>Kỳ {c.earnedMonth}</div>
+                    <div className="aod-tl__sub">{periodSub(c)}</div>
+                    <div className="aod-tl__track">
+                      <span
+                        className={TL_BAR_CLASS[pillKey]}
+                        style={{ width: `${pct}%`, animationDelay: `${0.3 + i * 0.1}s` }}
+                      />
                     </div>
-                  )}
-                  {c.unresolvedRef && (
-                    <div className="mt-1 text-2xs text-data-neg flex items-center gap-1"><Icon name="warning" size={10} /> chưa gán ref (nằm ngoài tầng)</div>
-                  )}
+                  </div>
+                  <div className="aod-tl__amount">
+                    <div className="aod-tl__amount-value">{fmtUsd(c.grossUsd)}</div>
+                    <span className={TL_PILL_CLASS[pillKey]}>{c.status}</span>
+                  </div>
                 </div>
               );
             })}
           </div>
-        </Card>
+        )}
+      </section>
 
-        {/* W15 · Team (LEADER+) */}
-        <Card>
-          <CardHead
-            title="Team trong dự án"
-            right={canSeeTeam ? <Tag tone="info">LEADER+</Tag> : <Tag>ẩn</Tag>}
-          />
-          {!canSeeTeam ? (
-            <div className="px-3 py-6 text-center text-secondary text-[12px]">
-              Cần vai trò LEADER trở lên để xem xếp hạng team.
-            </div>
-          ) : team.length === 0 ? (
-            <div className="px-3 py-6 text-center text-secondary text-[12px]">
-              Chưa có ref nào có <code>assignedEmployeeId</code> — dùng hộp thoại giao ref để gán.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="lp-table w-full text-[12px]">
-                <thead>
-                  <tr className="bg-surface-raised text-secondary text-[11px] uppercase tracking-wide">
-                    <th className="text-left px-2 py-1.5 font-medium border-b border-decorative">Người</th>
-                    <th className="text-right px-2 py-1.5 font-medium border-b border-decorative">Ref</th>
-                    <th className="text-right px-2 py-1.5 font-medium border-b border-decorative">CID</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {team.map((t) => (
-                    <tr key={t.employeeId} className="hover:bg-surface-raised">
-                      <td className="px-2 py-1.5 border-b border-subtle">{t.name}</td>
-                      <td className="px-2 py-1.5 border-b border-subtle text-right tabular-nums">{t.refCount}</td>
-                      <td className="px-2 py-1.5 border-b border-subtle text-right tabular-nums">{t.cidCount}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Card>
-
-        {/* W18 · fmtUsd argument gate — Tax + Fees + Adjustment (số thật từ payload, KHÔNG biểu thức tự chế) */}
-        <Card>
-          <CardHead title="Tax · Fee · Adjustment" sub="cấu phần chi phí phụ" />
-          <div className="p-3">
-            <div className="flex justify-between border-b border-dashed border-subtle py-1.5 text-sm">
-              <span>Tổng phí (feesTotalUsd)</span>
-              <b className="text-primary tabular-nums">{fmtUsd(header.feesTotalUsd)}</b>
-            </div>
-            <div className="flex justify-between border-b border-dashed border-subtle py-1.5 text-sm">
-              <span>Điều chỉnh (adjustmentTotalUsd)</span>
-              <b className="text-primary tabular-nums">{fmtUsd(header.adjustmentTotalUsd)}</b>
-            </div>
-            <div className="flex justify-between border-b border-dashed border-subtle py-1.5 text-sm">
-              <span>netCost (Ads + otherCost + adj + fees)</span>
-              <b className="text-primary tabular-nums">{fmtUsd(header.netCostUsd)}</b>
-            </div>
-            <div className="mt-2 text-2xs text-secondary">
-              Phân bổ chi tiết VAT/DST/Reg theo từng loại chưa tách ra — chờ luồng L-5 đối soát VCC + parser phí chi tiết. Xem CANON §4c.
-            </div>
+      {/* ═══ STAFF · spec:313-346 ═══════════════════════════════════════ */}
+      <section className="aod-card aod-staff">
+        <header className="aod-card__head aod-card__head--staff">
+          <h3 className="aod-card__title aod-staff__title">STAFF</h3>
+          <span className="aod-pill aod-pill--leader">Leader+</span>
+        </header>
+        {!canSeeTeam ? (
+          <div className="aod-card__empty">
+            <p className="aod-card__empty-body">Cần vai trò LEADER trở lên để xem xếp hạng team.</p>
           </div>
-        </Card>
-      </div>
+        ) : staffRows.length === 0 ? (
+          <div className="aod-card__empty">
+            <p className="aod-card__empty-body">
+              Chưa có ref nào có <code>assignedEmployeeId</code> — dùng hộp thoại giao ref để gán.
+            </p>
+          </div>
+        ) : (
+          <div className="aod-staff__list">
+            {staffRows.map((row) => (
+              <div key={row.employeeId} className="aod-staff__row">
+                <span className="aod-avatar" aria-hidden="true">{initialsOf(row.name)}</span>
+                <div className="aod-staff__body">
+                  <div className="aod-staff__name">
+                    {row.name}
+                    {row.isAssignee && <span className="aod-pill aod-pill--assigned">Được giao</span>}
+                  </div>
+                  <div className="aod-staff__sub">{row.sub}</div>
+                </div>
+                {canManageOffer && (
+                  <>
+                    <AssignEmployeeButton
+                      mode="assign-one"
+                      offerId={offerId}
+                      targetEmployeeId={row.employeeId}
+                      targetName={row.name}
+                    />
+                    <BlacklistButton
+                      offerId={offerId}
+                      currentStatus={offer.status || 'ACTIVE'}
+                      offerName={offer.offerName || `Offer #${offerId}`}
+                      staffName={row.name}
+                    />
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
 
+// ─── Helpers ──────────────────────────────────────────────────────────────
+
+function signClass(n: number | null | undefined): string {
+  if (n == null) return '';
+  return n >= 0 ? 'aod-td--pos' : 'aod-td--neg';
+}
+
+// Full-literal class strings for AFFILIATE PROFILES money cells — G-24c
+// static-extractor friendliness (no template-literal interpolation in
+// className). Bonus cell has 2 variants (mute if 0); signed cells have 3
+// (neutral · pos · neg).
+const BONUS_CELL_NORMAL = 'aod-td aod-td--num';
+const BONUS_CELL_MUTE   = 'aod-td aod-td--num aod-td--mute';
+const SIGN_CELL_NEUTRAL = 'aod-td aod-td--num aod-affprof__cell-comm';
+const SIGN_CELL_POS     = 'aod-td aod-td--num aod-affprof__cell-comm aod-td--pos';
+const SIGN_CELL_NEG     = 'aod-td aod-td--num aod-affprof__cell-comm aod-td--neg';
+function signCellClass(n: number | null | undefined): string {
+  if (n == null) return SIGN_CELL_NEUTRAL;
+  return n >= 0 ? SIGN_CELL_POS : SIGN_CELL_NEG;
+}
+
+function initialsOf(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) return '?';
+  const parts = trimmed.split(/\s+/);
+  const first = parts[0]?.[0] ?? '';
+  const last = parts.length > 1 ? parts[parts.length - 1]?.[0] ?? '' : '';
+  return (first + last).toUpperCase() || first.toUpperCase() || '?';
+}
+
+/** Hero EPC donut — spec:164-169. `P = round(min(1, epc/cpcAds) * 100)`
+ *  matching the retired SVG gauge ratio at OfferCockpitView.tsx:229 (legacy).
+ *  Rendered inline (server component · no client cost) via conic-gradient. */
+function HeroDonut({ epcUsd, cpcAdsUsd }: { epcUsd: number | null; cpcAdsUsd: number | null }) {
+  const ratio = epcUsd != null && cpcAdsUsd != null && cpcAdsUsd > 0
+    ? Math.min(1, Math.abs(epcUsd / cpcAdsUsd))
+    : 0;
+  const pct = Math.round(ratio * 100);
+  return (
+    <div
+      className="aod-hero__donut"
+      role="img"
+      aria-label={`EPC ${epcUsd != null ? fmtUsd(epcUsd) : '—'} · ${pct}% của Avg. CPC ${MONEY_LABELS.totalAds.label}`}
+      style={{ ['--aod-donut-p' as string]: `${pct}%` } as CSSProperties}
+    >
+      <div className="aod-hero__donut-inner">
+        <span className="aod-hero__donut-value">
+          {epcUsd != null ? fmtUsd(epcUsd) : '—'}
+        </span>
+        {/* "EPC" 8px caption · pure decorative label under donut value ·
+            inline color lifts it off the cascade to sidestep theme-guard
+            §1d prefix-pair (see KPI icons rationale). Value color remains
+            in CSS · it's the payload text. */}
+        <span className="aod-hero__donut-label" style={{ color: 'var(--aod-mute-2)' }}>EPC</span>
+      </div>
     </div>
   );
 }

@@ -261,22 +261,28 @@ assert(
   /fetch\s*\(\s*`\/api\/offers\/\$\{offerId\}`/.test(btnSrc),
   '(f-3) BlacklistButton PATCH /api/offers/${offerId}',
 );
-// Nhúng vào page.tsx.
+// K-AOD-β (2026-09-14 · D398 §STAFF · D429 Q-AOD-06 A) — BlacklistButton
+// relocated from page.tsx header cluster to per-STAFF-row in the cockpit
+// spec:328 pattern. Anchor re-points to OfferCockpitView.tsx to preserve
+// the R3 invariant (canManageOffer gate · NOT showMoney) at its new home.
 const detailPagePath = join(SRC, 'app', '(dash)', 'affiliate-offers', '[id]', 'page.tsx');
 const detailPageRaw = readFileSync(detailPagePath, 'utf8');
 const detailPageSrc = stripComments(detailPageRaw);
+const offerViewPath = join(SRC, 'components', 'cockpit', 'OfferCockpitView.tsx');
+const offerViewRaw = readFileSync(offerViewPath, 'utf8');
+const offerViewSrc = stripComments(offerViewRaw);
 assert(
-  /import\s+\{[^}]*\bBlacklistButton\b[^}]*\}\s+from\s+['"]\.\/_components\/BlacklistButton['"]/.test(detailPageSrc),
-  '(f-4) page.tsx IMPORT BlacklistButton từ ./_components/BlacklistButton',
+  /import\s+\{[^}]*\bBlacklistButton\b[^}]*\}\s+from\s+['"][^'"]*_components\/BlacklistButton['"]/.test(offerViewSrc),
+  '(f-4) OfferCockpitView IMPORTs BlacklistButton từ [id]/_components/BlacklistButton (β relocation · D398 §STAFF)',
 );
 assert(
-  /<BlacklistButton\s/.test(detailPageSrc),
-  '(f-5) page.tsx render <BlacklistButton …/>',
+  /<BlacklistButton\s/.test(offerViewSrc),
+  '(f-5) OfferCockpitView renders <BlacklistButton …/> per STAFF row (spec:328)',
 );
-// Gate `canManageOffer` (KHÔNG mượn `showMoney` — feedback-role-borrowing).
+// Gate `canManageOffer` around STAFF row action block (`canManageOffer && ( <> ... <BlacklistButton .../> ... </> )`).
 assert(
-  /canManageOffer\s*&&\s*\(?\s*\n?\s*<BlacklistButton/.test(detailPageSrc),
-  '(f-6) BlacklistButton gate bằng `canManageOffer && <BlacklistButton…>`',
+  /canManageOffer\s*(?:&&|\?)[\s\S]{0,400}?<BlacklistButton/.test(offerViewSrc),
+  '(f-6) BlacklistButton gate bằng `canManageOffer && <BlacklistButton…>` (β home · STAFF row)',
 );
 // (f-7) canManageOffer PHẢI declared riêng với showMoney (không alias trực
 // tiếp `const canManageOffer = showMoney` để giữ 2 ý định tách rời).

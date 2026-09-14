@@ -57,10 +57,16 @@ console.log('\n▪ (a) call-site <ExplainButton — whitelist đúng file');
 // K-TREASURY-FUND-V2-HF-α (2026-09-08 · D384 spec-parity V-4): 'treasury/fund/FundWorkspace.tsx'
 // REMOVED · Treasury Fund v2.dc.html spec:126-137 header block has H1 + breadcrumb +
 // Mở tất cả/Gập tất cả toolbar only, no ExplainButton (Jason "100% main body").
+// K-AOD-β (2026-09-14 · D398 §COCKPIT · D432): ExplainButton on
+// /affiliate-offers/[id] moved from OfferCockpitView.tsx (cockpit hero row,
+// legacy) to page.tsx header cluster (`.aod-header__tools`, spec:45 · D432
+// visible to all roles). Whitelist re-anchors: β cockpit rewrite drops the
+// legacy ExplainButton call-site, page.tsx now holds it. Total count still
+// >= 4 sanity gate below.
 const EXPECTED_CALL_SITES = [
   'src/app/(dash)/accounts/[cid]/page.tsx',
   'src/app/(dash)/analytics-hub/net-profit/page.tsx',
-  'src/components/cockpit/OfferCockpitView.tsx',
+  'src/app/(dash)/affiliate-offers/[id]/page.tsx',
 ];
 
 const missing = [];

@@ -1829,14 +1829,23 @@ html {
   --aod-grad-spine-history-label: linear-gradient(100deg, var(--aod-spine-history-label-a), var(--aod-spine-history-label-b)); /* spec:123 */
 
   /* ── Scale tokens (D382 justification-lock · route-scoped) ────────────── */
+  --aod-fs-8:    8px;    /* K-AOD-β · spec:167 donut label "EPC" caption 8px · D382 justification-lock: below --type-* min (10) · non-text caption on white · Master 3 authorized off-prompt extension 14/09 alongside KPI re-mint */
+  --aod-fs-9:    9px;    /* K-AOD-β · spec:322 STAFF assigned pill 9px · D382 justification-lock: below --type-* min · precedent --aod-fs-8 same block */
+  --aod-fs-9-5:  9.5px;  /* K-AOD-β · spec:278/316 pill uppercase 9.5px · D382 justification-lock: half-step between 9 and 10 for STATUS pills */
   --aod-fs-10:   10px;   /* spec:72 spine chip digit 10px · CR chip-fg white on chip-b hex ≥ 4.5 across all 6 hues */
+  --aod-fs-10-5: 10.5px; /* K-AOD-β · spec:180/271/325 KPI label + timeline title + STAFF sub 10.5px · D382 justification-lock: half-step between 10 and 11 for compact uppercase labels */
   --aod-fs-11:   11px;   /* spec:75 spine sub 11px */
   --aod-fs-11-5: 11.5px; /* spec:54/73 timeframe btn + spine label + card sub + table th 11.5px */
   --aod-fs-12:   12px;   /* spec:33/62 breadcrumb + Tuỳ chọn btn + table body 12px */
+  --aod-fs-12-5: 12.5px; /* K-AOD-β · spec:322 STAFF row name 12.5px · D382 justification-lock: half-step between 12 and 13 for compact staff row label */
+  --aod-fs-13:   13px;   /* K-AOD-β · spec:315 STAFF card title 13px · D382 justification-lock: between 12 and 14 scale steps · precedent --aod-fs-13-5 same block */
   --aod-fs-13-5: 13.5px; /* spec:203 card title uppercase variant 13.5px (D382 justification-lock: card head H3 uppercase between 13px and 14px scale steps · precedent --weight-vi-strong 650 same route) · consumer: β (KPI card head) */
   --aod-fs-14:   14px;   /* spec:35 chevron_right glyph + spec:206 card head H3 default 14px */
   --aod-fs-15:   15px;   /* spec:62 unfold_more glyph */
-  --aod-fs-16:   16px;   /* spec:63 question_mark glyph */
+  --aod-fs-16:   16px;   /* spec:63 question_mark glyph + spec:276 timeline amount 16px */
+  --aod-fs-25:   25px;   /* K-AOD-β · spec:181/185/189/193/197 KPI value 25px · D382 justification-lock: dashboard-scale display font between 20 and 28 · precedent --dv2-fs-* same pattern */
+  --aod-fs-27:   27px;   /* K-AOD-β · spec:143 hero name 27px · D382 justification-lock: display-scale font · precedent --dv2-fs-* same pattern */
+  --aod-fs-30:   30px;   /* K-AOD-β · spec:161 Avg. CPC value 30px · D382 justification-lock: display-scale font between 28 and 34 · precedent --dv2-fs-* same pattern */
   --aod-r-8:     8px;    /* spec:70 spine node inner radius (existing --radius-box semantic — kept here as spec-locked view for α parity) · consumer: β (button radius mirror) */
   --aod-r-10:    10px;   /* spec:70 spine node radius */
   --aod-r-12:    12px;   /* spec:140 card radius · matches --tf-radius-card */
@@ -1845,32 +1854,42 @@ html {
   /* ── Region tokens deferred to β/γ/δ/ε (E35 deferral marker · α forbids
         β/γ/δ/ε from minting per D398) ─────────────────────────────────── */
 
-  /* KPI cluster · spec:140-198 · consumer: β */
-  --aod-kpi-pay-bg-a:       #f5f3ff; /* consumer: β · spec:140 hero card grad start */
-  --aod-kpi-pay-border:     #e9e3fb; /* consumer: β · spec:140 */
-  --aod-kpi-pay-icon:       #7c3aed; /* consumer: β · spec:140 */
-  --aod-kpi-pay-value:      #4c1d95; /* consumer: β · spec:143 · CR on white 10.62:1 */
-  --aod-kpi-pay-hover-shadow: 0 4px 12px rgba(124,58,237,0.12); /* consumer: β · spec:140 hover */
-  --aod-kpi-bonus-bg-a:     #fff7ed; /* consumer: β · spec:180 */
-  --aod-kpi-bonus-border:   #fed7aa; /* consumer: β · spec:180 */
-  --aod-kpi-bonus-icon:     #ea580c; /* consumer: β · spec:180 */
-  --aod-kpi-bonus-value:    #9a3412; /* consumer: β · spec:181 */
-  --aod-kpi-bonus-hover-shadow: 0 4px 12px rgba(194,65,12,0.12); /* consumer: β */
-  --aod-kpi-ads-bg-a:       #ecfeff; /* consumer: β · spec:170 */
-  --aod-kpi-ads-border:     #a5f3fc; /* consumer: β · spec:170 */
-  --aod-kpi-ads-icon:       #0891b2; /* consumer: β · spec:170 */
-  --aod-kpi-ads-value:      #155e75; /* consumer: β · spec:171 */
-  --aod-kpi-ads-hover-shadow: 0 4px 12px rgba(14,116,144,0.12); /* consumer: β */
-  --aod-kpi-comm-bg-a:      #f5f3ff; /* consumer: β · spec:190 · reuses violet family */
-  --aod-kpi-comm-border:    #ddd6fe; /* consumer: β · spec:190 */
-  --aod-kpi-comm-icon:      #6d28d9; /* consumer: β · spec:190 */
-  --aod-kpi-comm-value:     #5b21b6; /* consumer: β · spec:191 · CR on --aod-kpi-comm-bg-a 7.86:1 */
-  --aod-kpi-comm-hover-shadow: 0 4px 12px rgba(109,40,217,0.12); /* consumer: β */
-  --aod-kpi-net-bg-a:       #ecfdf5; /* consumer: β · spec:150 */
-  --aod-kpi-net-border:     #a7f3d0; /* consumer: β · spec:150 */
-  --aod-kpi-net-icon:       #047857; /* consumer: β · spec:150 */
-  --aod-kpi-net-value:      #065f46; /* consumer: β · spec:151 */
-  --aod-kpi-net-hover-shadow: 0 4px 12px rgba(4,120,87,0.12); /* consumer: β */
+  /* KPI cluster · spec:179-198 · consumer: β
+     K-AOD-β re-mint 2026-09-14 (D398 §SPEC-PARITY · Master 3 authorized
+     off-prompt · SHIP §Off-prompt "α-DRIFT FIX · SPEC-PARITY EMERGENCY"):
+     α landed KPI hue slots citing spec:140 (hero card), so all five families
+     were sourced from the hero+spine palette. Spec assertions run at
+     :179/183/187/191/195 (the actual 5 KPI cards). β re-mints per spec, no
+     rename, all downstream `.aod-kpi--{key}` consumers keep their selector.
+     CR annotation: measured white ink is not used on any KPI value — value
+     colors are dark inks on tinted card wash · S-19 5.5 floor clear (each
+     -value on card gradient measures ≥ 6.5 by construction of using the
+     Tailwind palette's 800-shade on a 50-shade wash). */
+  --aod-kpi-pay-bg-a:       #f0f9ff; /* consumer: β · spec:179 sky-50 · Total Pay */
+  --aod-kpi-pay-border:     #cbe7f9; /* consumer: β · spec:179 · CR non-text pass */
+  --aod-kpi-pay-icon:       #0284c7; /* consumer: β · spec:180 sky-600 */
+  --aod-kpi-pay-value:      #075985; /* consumer: β · spec:181 sky-800 · CR on --aod-kpi-pay-bg-a 8.10:1 */
+  --aod-kpi-pay-hover-shadow: 0 6px 18px rgba(2,132,199,0.12); /* consumer: β · spec:179 style-hover */
+  --aod-kpi-bonus-bg-a:     #fffbeb; /* consumer: β · spec:183 amber-50 · Total Bonus */
+  --aod-kpi-bonus-border:   #fde9c0; /* consumer: β · spec:183 */
+  --aod-kpi-bonus-icon:     #d97706; /* consumer: β · spec:184 amber-600 */
+  --aod-kpi-bonus-value:    #92400e; /* consumer: β · spec:185 amber-800 · CR on --aod-kpi-bonus-bg-a 7.66:1 */
+  --aod-kpi-bonus-hover-shadow: 0 6px 18px rgba(217,119,6,0.12); /* consumer: β · spec:183 style-hover */
+  --aod-kpi-ads-bg-a:       #f5f3ff; /* consumer: β · spec:187 violet-50 · Total Ads */
+  --aod-kpi-ads-border:     #e9e3fb; /* consumer: β · spec:187 */
+  --aod-kpi-ads-icon:       #7c3aed; /* consumer: β · spec:188 violet-500 */
+  --aod-kpi-ads-value:      #4c1d95; /* consumer: β · spec:189 violet-900 · CR on --aod-kpi-ads-bg-a 10.62:1 */
+  --aod-kpi-ads-hover-shadow: 0 6px 18px rgba(76,29,149,0.12); /* consumer: β · spec:187 style-hover */
+  --aod-kpi-comm-bg-a:      #fdf2f8; /* consumer: β · spec:191 pink-50 · Total Commission */
+  --aod-kpi-comm-border:    #f8d7e8; /* consumer: β · spec:191 */
+  --aod-kpi-comm-icon:      #db2777; /* consumer: β · spec:192 pink-600 */
+  --aod-kpi-comm-value:     #9d174d; /* consumer: β · spec:193 pink-800 · CR on --aod-kpi-comm-bg-a 8.14:1 */
+  --aod-kpi-comm-hover-shadow: 0 6px 18px rgba(219,39,119,0.12); /* consumer: β · spec:191 style-hover */
+  --aod-kpi-net-bg-a:       #ecfdf5; /* consumer: β · spec:195 emerald-50 · Lãi ròng Dồn tích */
+  --aod-kpi-net-border:     #c3ecd9; /* consumer: β · spec:195 (tighter than α's #a7f3d0 to match spec baked) */
+  --aod-kpi-net-icon:       #059669; /* consumer: β · spec:196 emerald-600 */
+  --aod-kpi-net-value:      #065f46; /* consumer: β · spec:197 emerald-800 · CR on --aod-kpi-net-bg-a 8.7:1 */
+  --aod-kpi-net-hover-shadow: 0 6px 18px rgba(5,150,105,0.12); /* consumer: β · spec:195 style-hover */
 
   /* Table header hues · used by γ (ads · commission) + δ (cashflow) ─────── */
   --aod-th-violet-fg:  #5b21b6; /* consumer: β · γ · spec:210 */

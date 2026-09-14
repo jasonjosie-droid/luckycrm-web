@@ -1,10 +1,16 @@
 'use client';
 
-// IA/N4a (2026-08-14) · Nút "Đưa vào blacklist" / "Bỏ blacklist" trên trang
-// chi tiết offer. Confirm + reason input inline (không dựng modal riêng).
+// IA/N4a (2026-08-14) · Nút "Đưa vào blacklist" / "Bỏ blacklist" cho offer.
+// K-AOD-β (2026-09-14 · D398 §STAFF · D429 Q-AOD-06 A) — restyled as a quiet
+// red pill and relocated to each STAFF row (per-row visual · offer-level
+// action). Inline reason flow preserved verbatim per D429 GUARD (5-mắt landed
+// pattern · testarea min/max length gate untouched). Optional `staffName`
+// prop drives spec:328 title "Blacklist offer bởi <name>" / A92 prefix so
+// title text names the caller, not a target — the offer is one thing.
 //
-// Gate: chỉ LEADER+ (canWrite = showMoney trong page.tsx). STAFF không thấy nút.
-// PATCH `/api/offers/[id]` với `{ status: 'BLACKLISTED', reason }` (V1 API).
+// Gate: LEADER+ (canManageOffer). Call-site renders per-row.
+// PATCH `/api/offers/[id]` `{ status: 'BLACKLISTED' | 'ACTIVE', reason? }` —
+// L-01 hợp đồng dữ liệu không đổi.
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
@@ -14,10 +20,14 @@ export function BlacklistButton({
   offerId,
   currentStatus,
   offerName,
+  staffName,
 }: {
   offerId: number;
   currentStatus: string;
   offerName: string;
+  /** K-AOD-β · when present, title text reads "Blacklist offer bởi <staffName>"
+   *  (spec:328 STAFF row pattern). Omit for non-STAFF contexts. */
+  staffName?: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -26,6 +36,9 @@ export function BlacklistButton({
   const [pending, startTransition] = useTransition();
 
   const isBlacklisted = currentStatus === 'BLACKLISTED';
+  const titleAdd = staffName ? ` bởi ${staffName}` : '';
+  const titleAdding = `Blacklist offer${titleAdd}`;
+  const titleRemove = `Bỏ blacklist offer "${offerName}"${titleAdd}`;
 
   async function submitBlacklist() {
     setError(null);
@@ -79,53 +92,58 @@ export function BlacklistButton({
 
   if (isBlacklisted) {
     return (
-      <div className="flex flex-col items-end gap-1">
+      <span className="aod-staff__action">
         <button
           type="button"
           onClick={submitUnblacklist}
           disabled={pending}
-          className="lp-btn text-sm"
-          style={{ height: 32, padding: '0 14px' }}
+          className="aod-btn-quiet aod-btn-quiet--red"
+          title={titleRemove}
+          aria-label={titleRemove}
         >
+          <span className="aod-btn-quiet__icon" aria-hidden="true">block</span>
           Bỏ blacklist
         </button>
-        {error && <span className="text-xs text-status-bad-fg">{error}</span>}
-      </div>
+        {error && <span className="aod-staff__msg aod-staff__msg--bad">{error}</span>}
+      </span>
     );
   }
 
   if (!open) {
     return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="lp-btn text-sm border border-status-bad-line text-status-bad-fg hover:bg-status-bad-bg"
-        style={{ height: 32, padding: '0 14px' }}
-      >
-        Đưa vào blacklist
-      </button>
+      <span className="aod-staff__action">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="aod-btn-quiet aod-btn-quiet--red"
+          title={titleAdding}
+          aria-label={titleAdding}
+        >
+          <span className="aod-btn-quiet__icon" aria-hidden="true">block</span>
+          Blacklist
+        </button>
+      </span>
     );
   }
 
   return (
-    <div className="flex flex-col items-end gap-2 min-w-[280px]">
-      <div className="text-xs text-secondary font-medium">Lý do blacklist (bắt buộc):</div>
+    <div className="aod-staff__blacklist-form">
+      <div className="aod-staff__blacklist-hint">Lý do blacklist (bắt buộc):</div>
       <textarea
         value={reason}
         onChange={(e) => setReason(e.target.value)}
-        placeholder={`Ví dụ: fraud domain / chargeback / vi phạm chính sách... (${BLACKLIST_REASON_MIN_LEN}-${BLACKLIST_REASON_MAX_LEN} ký tự)`}
-        className="lp-input w-full"
+        placeholder={`Ví dụ: fraud domain / chargeback / vi phạm chính sách… (${BLACKLIST_REASON_MIN_LEN}-${BLACKLIST_REASON_MAX_LEN} ký tự)`}
+        className="aod-staff__blacklist-input"
         rows={2}
         maxLength={BLACKLIST_REASON_MAX_LEN}
         autoFocus
       />
-      <div className="flex items-center gap-2">
+      <div className="aod-staff__blacklist-actions">
         <button
           type="button"
           onClick={() => { setOpen(false); setReason(''); setError(null); }}
           disabled={pending}
-          className="lp-btn text-sm"
-          style={{ height: 30, padding: '0 12px' }}
+          className="aod-btn-quiet"
         >
           Huỷ
         </button>
@@ -133,13 +151,12 @@ export function BlacklistButton({
           type="button"
           onClick={submitBlacklist}
           disabled={pending || reason.trim().length < BLACKLIST_REASON_MIN_LEN}
-          className="lp-btn text-sm bg-status-bad-bg border-status-bad-line text-status-bad-fg font-semibold"
-          style={{ height: 30, padding: '0 14px' }}
+          className="aod-btn-quiet aod-btn-quiet--red aod-btn-quiet--strong"
         >
           {pending ? 'Đang xử lý…' : 'Xác nhận blacklist'}
         </button>
       </div>
-      {error && <span className="text-xs text-status-bad-fg">{error}</span>}
+      {error && <span className="aod-staff__msg aod-staff__msg--bad">{error}</span>}
     </div>
   );
 }

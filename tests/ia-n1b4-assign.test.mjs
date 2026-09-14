@@ -188,35 +188,50 @@ assert(
 );
 
 // ═════════════════════════════════════════════════════════════════════════
-// §e · page.tsx render <AssignEmployeeButton> gate canManageOffer + assert NGƯỢC
+// §e · <AssignEmployeeButton> gate canManageOffer + assert NGƯỢC (R3 role-borrowing)
 // ═════════════════════════════════════════════════════════════════════════
-console.log('\n▪ (e) page.tsx · <AssignEmployeeButton> gate canManageOffer (KHÔNG showMoney)');
+// K-AOD-β (2026-09-14 · D398 §STAFF · Q-AOD-06 D429 sibling) — the header
+// action-cluster in page.tsx was retired; the assign action moves into the
+// cockpit STAFF panel per spec:315-343, rendered via
+// `<AssignEmployeeButton mode="assign-one" .../>` inside
+// `src/components/cockpit/OfferCockpitView.tsx`. The (e-*) guards re-anchor
+// there so the R3 invariant (canManageOffer gate · NOT showMoney) still gets
+// caught by mutation, exactly at its new home. page.tsx invariants (e-5/e-6)
+// stay because both `canManageOffer` and `showMoney` are still declared and
+// consumed by ProfileTab / AdsTab / cockpit skin.
+console.log('\n▪ (e) OfferCockpitView · <AssignEmployeeButton> gate canManageOffer (KHÔNG showMoney) · page.tsx keeps split intent constants');
 
 const pagePath = join(SRC, 'app', '(dash)', 'affiliate-offers', '[id]', 'page.tsx');
 const pageRaw = readFileSync(pagePath, 'utf8');
 const pageSrc = stripComments(pageRaw);
+const offerViewPath = join(SRC, 'components', 'cockpit', 'OfferCockpitView.tsx');
+const offerViewRaw = readFileSync(offerViewPath, 'utf8');
+const offerViewSrc = stripComments(offerViewRaw);
 
+// (e-1 · relocated) OfferCockpitView IMPORTs AssignEmployeeButton from the
+// [id]/_components sibling (β threads offer + canManageOffer down from
+// page.tsx into cockpit skin).
 assert(
-  /import\s+\{[^}]*\bAssignEmployeeButton\b[^}]*\}\s+from\s+['"]\.\/_components\/AssignEmployeeButton['"]/.test(pageSrc),
-  '(e-1) page.tsx IMPORT AssignEmployeeButton từ ./_components/AssignEmployeeButton',
+  /import\s+\{[^}]*\bAssignEmployeeButton\b[^}]*\}\s+from\s+['"][^'"]*_components\/AssignEmployeeButton['"]/.test(offerViewSrc),
+  '(e-1) OfferCockpitView IMPORTs AssignEmployeeButton từ [id]/_components/AssignEmployeeButton (β relocation · D398 §STAFF)',
 );
+// (e-2 · relocated) STAFF panel renders <AssignEmployeeButton mode="assign-one" .../>
 assert(
-  /<AssignEmployeeButton\s/.test(pageSrc),
-  '(e-2) page.tsx render <AssignEmployeeButton …/>',
+  /<AssignEmployeeButton\s[^>]*mode=["']assign-one["']/.test(offerViewSrc),
+  '(e-2) STAFF panel renders <AssignEmployeeButton mode="assign-one" .../> per spec:327',
 );
-// (e-3) Gate = canManageOffer (POSITIVE). Chấp CẢ 2 form `X && (…)` lẫn
-// `X ? (…) : null` — đều là gate cùng nghĩa, guard không bẻ code theo 1 phong.
+// (e-3 · relocated) Gate = canManageOffer (POSITIVE) — gate the STAFF row
+// actions block that contains the button. `canManageOffer && ( <> ... )`.
 assert(
-  /canManageOffer\s*(?:&&|\?)\s*[\s\S]{0,20}?<AssignEmployeeButton/.test(pageSrc),
-  '(e-3) gate `canManageOffer` (`&&` hoặc `? :`) đứng trước <AssignEmployeeButton>',
+  /canManageOffer\s*(?:&&|\?)[\s\S]{0,400}?<AssignEmployeeButton/.test(offerViewSrc),
+  '(e-3) gate `canManageOffer` (`&&` or `? :`) precedes <AssignEmployeeButton> in STAFF panel',
 );
-// (e-4) Assert NGƯỢC: KHÔNG khớp `showMoney` làm gate <AssignEmployeeButton> —
-// feedback-role-borrowing-antipattern R3 tái phát lần 5 (ca N4a 14/08).
+// (e-4 · relocated) R3 assert NGƯỢC: KHÔNG khớp `showMoney` làm gate — role-borrowing check re-anchored to β home.
 assert(
-  !/showMoney\s*(?:&&|\?)\s*[\s\S]{0,20}?<AssignEmployeeButton/.test(pageSrc),
-  '(e-4) KHÔNG gate `showMoney` trước <AssignEmployeeButton> (R3 · role-borrowing)',
+  !/showMoney\s*(?:&&|\?)\s*[\s\S]{0,120}?<AssignEmployeeButton/.test(offerViewSrc),
+  '(e-4) KHÔNG gate `showMoney` trước <AssignEmployeeButton> (R3 · role-borrowing · β home)',
 );
-// (e-5) `canManageOffer` PHẢI declared riêng, tách với `showMoney`.
+// (e-5) `canManageOffer` PHẢI declared riêng, tách với `showMoney`. page.tsx keeps the split intent.
 assert(
   /const\s+canManageOffer\s*=/.test(pageSrc),
   '(e-5) page.tsx GIỮ `const canManageOffer = …` riêng (ý định hành động nghiệp vụ)',

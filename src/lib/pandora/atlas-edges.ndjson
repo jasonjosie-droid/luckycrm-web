@@ -694,6 +694,7 @@
 {"from":"/commission","fromType":"page","to":"src/lib/ws-scope.ts","toType":"lib","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"/dashboard","toType":"page","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/components/data-health/DataHealthBanner.tsx","toType":"component","kind":"import"}
+{"from":"/dashboard","fromType":"page","to":"src/components/motion/CountUp.tsx","toType":"component","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/components/timeframe/TimeframeControl.tsx","toType":"component","kind":"import"}
 {"from":"/dashboard","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
@@ -950,9 +951,10 @@
 {"from":"src/components/batch/BatchStatusBanner.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/CidCharts.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/CidCharts.tsx","fromType":"component","to":"src/lib/currency-mode.tsx","toType":"lib","kind":"import"}
-{"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/components/ExplainButton.tsx","toType":"component","kind":"import"}
+{"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"/affiliate-offers/[id]","toType":"page","kind":"import"}
+{"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/components/cockpit/CockpitPrimitives.tsx","toType":"component","kind":"import"}
+{"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/components/motion/CountUp.tsx","toType":"component","kind":"import"}
 {"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
-{"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/components/timeframe/TimeframeControl.tsx","toType":"component","kind":"import"}
 {"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"src/components/cockpit/OfferCockpitView.tsx","fromType":"component","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}

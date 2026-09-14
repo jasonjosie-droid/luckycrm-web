@@ -5,7 +5,7 @@
     "netCostAccrualUsd",
     "adsSpendAccrualUsd"
   ],
-  "count": 21,
+  "count": 18,
   "hits": [
     {
       "file": "src/app/(dash)/affiliate-offers/[id]/_components/AdsTab.tsx",
@@ -74,42 +74,27 @@
     },
     {
       "file": "src/app/(dash)/dashboard/widgets/SubTileW2.tsx",
-      "line": 31,
+      "line": 32,
       "field": "netCostWorkspaceUsd"
     },
     {
       "file": "src/app/(dash)/dashboard/widgets/SubTileW2.tsx",
-      "line": 35,
+      "line": 36,
       "field": "netCostWorkspaceUsd"
     },
     {
       "file": "src/app/(dash)/dashboard/widgets/SubTileW2.tsx",
-      "line": 56,
+      "line": 84,
       "field": "netCostWorkspaceUsd"
     },
     {
       "file": "src/components/cockpit/OfferCockpitView.tsx",
-      "line": 279,
+      "line": 240,
       "field": "netCostOfferUsd"
     },
     {
       "file": "src/components/cockpit/OfferCockpitView.tsx",
-      "line": 291,
-      "field": "netCostOfferUsd"
-    },
-    {
-      "file": "src/components/cockpit/OfferCockpitView.tsx",
-      "line": 365,
-      "field": "netCostOfferUsd"
-    },
-    {
-      "file": "src/components/cockpit/OfferCockpitView.tsx",
-      "line": 367,
-      "field": "netCostOfferUsd"
-    },
-    {
-      "file": "src/components/cockpit/OfferCockpitView.tsx",
-      "line": 462,
+      "line": 470,
       "field": "netCostOfferUsd"
     }
   ]

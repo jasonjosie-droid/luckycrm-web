@@ -28,7 +28,9 @@ import { prisma } from '@/lib/db';
 import { OFFER_SELECT_FULL } from '@/lib/offers/list';
 import { maskOfferForMember } from '@/lib/offers/mask';
 import { hasWsRole } from '@/lib/auth';
-import { visibleEmployeesFilter } from '@/lib/access';
+// K-AOD-β (2026-09-14 · D398 §STAFF) — `visibleEmployeesFilter` no longer used
+// at page level (header AssignEmployeeButton removed). AdsTab (δ) keeps its
+// own per-ref filter fetch; STAFF panel per-row assign uses `mode="assign-one"`.
 import { CockpitTab } from './_components/CockpitTab';
 import { ProfileTab } from './_components/ProfileTab';
 import { AdsTab } from './_components/AdsTab';
@@ -36,8 +38,9 @@ import { CommissionTab } from './_components/CommissionTab';
 import { CashflowTab } from './_components/CashflowTab';
 import { HistoryTab } from './_components/HistoryTab';
 import { OfferSpine } from './_components/OfferSpine';
-import { BlacklistButton } from './_components/BlacklistButton';
-import { AssignEmployeeButton } from './_components/AssignEmployeeButton';
+// K-AOD-β (2026-09-14 · D398 §STAFF) — AssignEmployeeButton + BlacklistButton
+// relocated to STAFF panel inside OfferCockpitView. Header action cluster
+// stays as an empty <div className="aod-header__actions" /> per spec:47.
 import TimeframeControl from '@/components/timeframe/TimeframeControl';
 import ExplainButton from '@/components/ExplainButton';
 import PageFooter from '@/components/shell/PageFooter';
@@ -125,16 +128,12 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
   const canManageOffer = isLeader;    // quyền hành động nghiệp vụ (blacklist v1 · giao offer N1b-4)
   const offer = maskOfferForMember(offerRaw, showMoney);
 
-  // IA/N1b-4 · nạp employees 1 lần cho <AssignEmployeeButton> ở header (offer
-  // cha). AdsTab tự nạp riêng cho ref con — 2 khối UI độc lập, guard (d) canh
-  // riêng `visibleEmployeesFilter` xuất hiện trong AdsTab.
-  const assignableEmployees = canManageOffer
-    ? await prisma.employee.findMany({
-        where: await visibleEmployeesFilter(session),
-        select: { id: true, name: true },
-        orderBy: { name: 'asc' },
-      })
-    : [];
+  // K-AOD-β (2026-09-14 · D398 §STAFF) — β removed the header-level
+  // AssignEmployeeButton. Cockpit STAFF panel does per-row assignment via
+  // `AssignEmployeeButton mode="assign-one"` targeting already-assigned team
+  // members, so no full-employee-list fetch is needed here anymore. AdsTab
+  // (δ) still runs its OWN `visibleEmployeesFilter` fetch for the per-ref
+  // assign flow.
 
   // Ref filter (dùng cho tab cockpit).
   const refIdRaw = firstParam(sp, 'r');
@@ -169,28 +168,12 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
           <div className="aod-header__meta" />
         </div>
         <div className="aod-header__right">
-          {/* Action cluster · spec:47 · canManage gate. β relocates
-              AssignEmployeeButton + BlacklistButton to the STAFF panel per
-              D398 §COCKPIT — until then they stay here as today (SHIP §Notes
-              lists as α→β temporary window). */}
-          <div className="aod-header__actions">
-            {canManageOffer ? (
-              <AssignEmployeeButton
-                offerId={offerId}
-                currentEmployeeId={offer.assignedEmployee?.id ?? null}
-                currentEmployeeName={offer.assignedEmployee?.name}
-                employees={assignableEmployees}
-                label="Giao offer:"
-              />
-            ) : null}
-            {canManageOffer && (
-              <BlacklistButton
-                offerId={offerId}
-                currentStatus={offer.status || 'ACTIVE'}
-                offerName={offer.offerName || `Offer #${offerId}`}
-              />
-            )}
-          </div>
+          {/* Action cluster · spec:47 · empty <div> preserved for shell height
+              parity. β relocated AssignEmployeeButton + BlacklistButton to the
+              STAFF panel inside OfferCockpitView (spec:315-343 · D398 §STAFF
+              · D429). canManageOffer is now consumed inside the tab body
+              (AdsTab keeps its cluster). */}
+          <div className="aod-header__actions" />
           {/* Timeframe pill row + ? explain · spec:45 D432 override wrap ·
               rendered for EVERY role (STAFF included) per Jason phán Q-AOD-01
               lối b. The spec `<sc-if canManage>` wrap around these two elements
@@ -221,6 +204,14 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
             refId={refId}
             workspaceIds={workspaceIds}
             searchParamsSource={paramsSourceOf(sp)}
+            offer={{
+              offerName: offer.offerName ?? `Offer #${offerId}`,
+              status: offer.status,
+              assignedEmployee: offer.assignedEmployee
+                ? { id: offer.assignedEmployee.id, name: offer.assignedEmployee.name }
+                : null,
+            }}
+            canManageOffer={canManageOffer}
           />
         )}
         {tab === 'profile' && <ProfileTab offer={offer} showMoney={showMoney} session={session} />}
