@@ -512,7 +512,7 @@ assert.ok(a0.totalLoad.total >= 3333,
 // version JSON.parses uniqueDomains array). NOT a refactor of AccountsTableClient
 // (out of scope for α) — accepted via --allow-new baseline UNION D317 vế a.
 // 122 → 123.
-assert.equal(a0.counts.duplicateSymbols, 125, `[NEO-M6] duplicateSymbols=125 (§HF-1 V5+V7 khuôn D174/D175 + generator · K-ADS-SCANNER-UX-EXTRACT +2 · K-DASH-V2-VERIFY +5 · K-TREASURY-FUND-V2-α +1 · K-TRAFFIC-V2-α/β/γ deltas · K-TRAFFIC-V2-INTAKE-α +1 · K-AFFPROFILE-MODEL M1 +2: EDITABLE_FIELDS (affiliate-profiles route + [id]/route mirror the offer PATCH pattern) · FIELDS (affiliate-accounts route + [id]/route mirror the same shape) — D317 vế a --allow-new baseline UNION); got ${a0.counts.duplicateSymbols}`);
+assert.equal(a0.counts.duplicateSymbols, 124, `[NEO-M6] duplicateSymbols=124 (§HF-1 V5+V7 khuôn D174/D175 + generator · K-ADS-SCANNER-UX-EXTRACT +2 · K-DASH-V2-VERIFY +5 · K-TREASURY-FUND-V2-α +1 · K-TRAFFIC-V2-α/β/γ deltas · K-TRAFFIC-V2-INTAKE-α +1 · K-AFFPROFILE-MODEL M1 +2: EDITABLE_FIELDS + FIELDS · K-AOD-γ -1: dropped local CriteriaSection helper along with Q-AOD-12 a-FULL ppcStatus/Criteria removal — D317 vế a --allow-new baseline UNION); got ${a0.counts.duplicateSymbols}`);
 // 61 → 57 (§HF-1 · 2026-08-23 · V5/D209 · -4 blocks: xoá thân
 // computeBudgetTerms + BudgetTermsInput ở compute-metrics.ts, kèm thân đã
 // dời sang sidecar budget-terms.mjs không đối xứng với source cũ ⇒ 4 block
@@ -857,8 +857,8 @@ function runMutS3(patchFn, label) {
   // K-TRAFFIC-V2-HF-γ (2026-09-12 · γ-04): +1 db edge from panel.server →
   // AffiliateOffer (findUnique for compact-mode initialEnrichment hydration).
   // Target: 319.
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 323,
-    `[MUT⑳] shift phải bằng ĐÚNG 323 db edges (prior 322 · K-AFFPROFILE-MODEL M2 +1 net db edge — 5 new pages [affiliate-profiles list/[id] + affiliate-accounts list/[id]] add prisma.affiliateProfile.findMany + prisma.affiliateNetworkAccount.findMany calls; the offers/[id]/criteria route DELETE removed −1 prisma.affiliateOfferCriterion db edge; net +1 after atlas (from,to,kind) dedupe). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 324,
+    `[MUT⑳] shift phải bằng ĐÚNG 324 db edges (prior 323 · K-AOD-γ (2026-09-14) +1 · ProfileTab.tsx đọc prisma.offerProfileParticipation.findMany server-side [server-cửa D275 · direct read thay HTTP roundtrip]). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-13T23:27:13+07:00",
-  "gitSha": "1d1fefb",
+  "generatedAt": "2026-09-14T00:16:36+07:00",
+  "gitSha": "3fc1b17",
   "counts": {
     "pages": 75,
     "apiRoutes": 227,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 307,
-    "edges": 1414,
+    "edges": 1420,
     "gates": 308,
     "unmappedSources": 0,
-    "duplicateSymbols": 125,
+    "duplicateSymbols": 124,
     "duplicateBlocks": 110,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3684,
+    "totalLoadEdge": 3702,
     "totalLoadGate": 375,
-    "totalLoadTotal": 4059,
+    "totalLoadTotal": 4077,
     "playbookBasenameConflict": 0,
     "found": 642,
     "scanned": 642,
@@ -7177,6 +7177,13 @@
     {
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
+      "to": "OfferProfileParticipation",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "/affiliate-offers/[id]",
+      "fromType": "page",
       "to": "Taxonomy",
       "toType": "model",
       "kind": "db"
@@ -10625,6 +10632,13 @@
     {
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
+      "to": "src/components/copy/CopyBtn.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-offers/[id]",
+      "fromType": "page",
       "to": "src/components/enrichment/panel.server.tsx",
       "toType": "component",
       "kind": "import"
@@ -10633,6 +10647,13 @@
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
       "to": "src/components/ExplainButton.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-offers/[id]",
+      "fromType": "page",
+      "to": "src/components/pickers/AffiliateProfilePicker.tsx",
       "toType": "component",
       "kind": "import"
     },
@@ -10654,6 +10675,13 @@
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
       "to": "src/components/timeframe/TimeframeControl.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-offers/[id]",
+      "fromType": "page",
+      "to": "src/components/toast/InlineToast.tsx",
       "toType": "component",
       "kind": "import"
     },
@@ -10689,6 +10717,13 @@
     {
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
+      "to": "src/lib/color-hash.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-offers/[id]",
+      "fromType": "page",
       "to": "src/lib/dashboard/compute-metrics.ts",
       "toType": "lib",
       "kind": "import"
@@ -10697,6 +10732,13 @@
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
       "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-offers/[id]",
+      "fromType": "page",
+      "to": "src/lib/field-registry.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -10739,13 +10781,6 @@
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
       "to": "src/lib/workspace.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/affiliate-offers/[id]",
-      "fromType": "page",
-      "to": "src/lib/ws-scope.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -13838,6 +13873,13 @@
       "from": "src/components/enrichment/panel.client.tsx",
       "fromType": "component",
       "to": "src/components/enrichment/tc-helpers.ts",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/enrichment/panel.client.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
       "toType": "component",
       "kind": "import"
     },
@@ -26777,15 +26819,11 @@
         "kind": "symbol",
         "dedupeId": "symbol:Field",
         "name": "Field",
-        "count": 4,
+        "count": 3,
         "locations": [
           {
             "file": "src/app/(dash)/ads-scanner/_components/primitives.tsx",
             "line": 9
-          },
-          {
-            "file": "src/app/(dash)/affiliate-offers/[id]/_components/ProfileForm.tsx",
-            "line": 340
           },
           {
             "file": "src/app/(dash)/affiliate-programs/AffiliateProgramsClient.tsx",
@@ -28221,23 +28259,6 @@
           {
             "file": "src/lib/pandora/drafts.ts",
             "line": 11
-          }
-        ],
-        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
-      },
-      {
-        "kind": "symbol",
-        "dedupeId": "symbol:SINGLE_LEVEL_KINDS",
-        "name": "SINGLE_LEVEL_KINDS",
-        "count": 2,
-        "locations": [
-          {
-            "file": "src/app/(dash)/affiliate-offers/[id]/_components/ProfileForm.tsx",
-            "line": 64
-          },
-          {
-            "file": "src/lib/taxonomy/database-items.mjs",
-            "line": 19
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -31136,9 +31157,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3684,
+    "edge": 3702,
     "gate": 375,
-    "total": 4059
+    "total": 4077
   },
   "playbookBasenameConflict": []
 }
