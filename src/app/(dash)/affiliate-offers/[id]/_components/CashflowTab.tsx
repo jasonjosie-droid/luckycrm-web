@@ -118,46 +118,48 @@ export async function CashflowTab({ offerId, workspaceIds }: CashflowTabProps) {
           </div>
         </header>
         <div className="aod-card__scroll-x">
-          {expenses.length === 0 ? (
-            <div className="aod-card__empty-note">Chưa có chi phí ghi nhận cho offer này.</div>
-          ) : (
-            <table className="aod-table aod-table--cashflow-expense">
-              <thead>
+          <table className="aod-table aod-table--cashflow-expense">
+            <thead>
+              <tr>
+                <th className="aod-th">Date</th>
+                <th className="aod-th">Category</th>
+                <th className="aod-th">Description</th>
+                <th className="aod-th aod-th--right">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {expenses.length === 0 ? (
                 <tr>
-                  <th className="aod-th">Date</th>
-                  <th className="aod-th">Category</th>
-                  <th className="aod-th">Description</th>
-                  <th className="aod-th aod-th--right">Amount</th>
+                  <td colSpan={4} className="aod-td aod-td--empty">
+                    Chưa có chi phí ghi nhận cho offer này.
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {expenses.map((e) => {
-                  const amountUsd = num(e.amountUsd);
-                  const hasUsd = e.amountUsd != null && Number.isFinite(amountUsd);
-                  return (
-                    <tr key={e.id} className="aod-row">
-                      <td className="aod-td aod-td--date">{fmtDate(e.date)}</td>
-                      <td className="aod-td">
-                        {e.category ? (
-                          <span className="aod-pill aod-pill--cat">{e.category}</span>
-                        ) : (
-                          <span className="aod-mute">—</span>
-                        )}
-                      </td>
-                      <td className="aod-td">{e.description ?? '—'}</td>
-                      <td className="aod-td aod-td--num aod-td--amount aod-data-neg">
-                        {hasUsd ? (
-                          <>↑ {fmtUsdSigned(amountUsd, '-')}</>
-                        ) : (
-                          fmtMoney(e.amount, e.currency)
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          )}
+              ) : expenses.map((e) => {
+                const amountUsd = num(e.amountUsd);
+                const hasUsd = e.amountUsd != null && Number.isFinite(amountUsd);
+                return (
+                  <tr key={e.id} className="aod-row">
+                    <td className="aod-td aod-td--date">{fmtDate(e.date)}</td>
+                    <td className="aod-td">
+                      {e.category ? (
+                        <span className="aod-pill aod-pill--cat">{e.category}</span>
+                      ) : (
+                        <span className="aod-mute">—</span>
+                      )}
+                    </td>
+                    <td className="aod-td">{e.description ?? '—'}</td>
+                    <td className="aod-td aod-td--num aod-td--amount aod-data-neg">
+                      {hasUsd ? (
+                        <>↑ {fmtUsdSigned(amountUsd, '-')}</>
+                      ) : (
+                        fmtMoney(e.amount, e.currency)
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </section>
 
@@ -173,26 +175,29 @@ export async function CashflowTab({ offerId, workspaceIds }: CashflowTabProps) {
           </div>
         </header>
         <div className="aod-card__scroll-x">
-          {topups.length === 0 ? (
-            <div className="aod-card__empty-note">Chưa có topup ghi nhận cho offer này.</div>
-          ) : (
-            <table className="aod-table aod-table--cashflow-topup">
-              <thead>
+          <table className="aod-table aod-table--cashflow-topup">
+            <thead>
+              <tr>
+                <th className="aod-th">Date</th>
+                <th className="aod-th aod-th--teal">CID</th>
+                <th className="aod-th aod-th--teal aod-th--group-end">GPM Profile</th>
+                <th className="aod-th aod-th--violet">Profile Code</th>
+                <th className="aod-th aod-th--violet aod-th--group-end">Link Ref</th>
+                <th className="aod-th aod-th--sky aod-th--right aod-th--group-end">Total Deposit</th>
+                <th className="aod-th aod-th--amber aod-th--right">Refund Amount</th>
+                <th className="aod-th aod-th--amber">Refund To</th>
+                <th className="aod-th aod-th--amber aod-th--group-end">Refund Status</th>
+                <th className="aod-th">Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {topups.length === 0 ? (
                 <tr>
-                  <th className="aod-th">Date</th>
-                  <th className="aod-th aod-th--teal">CID</th>
-                  <th className="aod-th aod-th--teal aod-th--group-end">GPM Profile</th>
-                  <th className="aod-th aod-th--violet">Profile Code</th>
-                  <th className="aod-th aod-th--violet aod-th--group-end">Link Ref</th>
-                  <th className="aod-th aod-th--sky aod-th--right aod-th--group-end">Total Deposit</th>
-                  <th className="aod-th aod-th--amber aod-th--right">Refund Amount</th>
-                  <th className="aod-th aod-th--amber">Refund To</th>
-                  <th className="aod-th aod-th--amber aod-th--group-end">Refund Status</th>
-                  <th className="aod-th">Notes</th>
+                  <td colSpan={10} className="aod-td aod-td--empty">
+                    Chưa có topup ghi nhận cho offer này.
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {topups.map((t) => {
+              ) : topups.map((t) => {
                   const gpmName = t.cid ? cidToProfileName.get(t.cid) : null;
                   const profileCode = t.refLink?.participation?.profile?.profileCode ?? null;
                   const linkCode = t.refLink?.code ?? null;
@@ -276,9 +281,8 @@ export async function CashflowTab({ offerId, workspaceIds }: CashflowTabProps) {
                     </tr>
                   );
                 })}
-              </tbody>
-            </table>
-          )}
+            </tbody>
+          </table>
         </div>
       </section>
     </div>
