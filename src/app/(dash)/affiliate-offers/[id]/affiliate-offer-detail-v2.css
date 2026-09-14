@@ -1139,8 +1139,17 @@
   padding: 14px 16px; border: 1px solid var(--aod-accent-line);
   border-radius: 8px; background: var(--aod-accent-tint); position: relative;
 }
-.aod-form-group--boxed > .aod-badge--link-quet {
-  position: absolute; top: 10px; right: 12px;
+/* γ M4-HF · spec:434 · title + LIÊN KẾT QUÉT pill + gradient hairline live in
+   ONE header row of the boxed group. Kỳ 2 mounted the badge inside the grid
+   (grid-cell #1) because the CSS expected direct-child; the abs-position rule
+   never matched and the badge landed as an orphan field. Rewired as flex row. */
+.aod-form-group__head {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+}
+.aod-form-group__head > .aod-section-title { margin: 0; }
+.aod-form-group__line {
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--aod-accent-line), transparent);
 }
 /* NOTE (γ SHIP §Notes · §NÂNG-LUẬT candidate): spec:417 asks for gradient text
    (accent → ink) but theme-guard v4 §1d cannot distinguish -webkit-background-
@@ -1154,6 +1163,13 @@
 .aod-form-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px 16px;
+}
+/* γ M4-HF · spec:436 · "Hoa hồng & thanh toán" boxed group locks to exactly
+   2 columns × 3 rows (Affiliate Network / Commission Mode · Commission % /
+   Payout Terms · Min Pay / Traffic/mo). Auto-fit produced 3-col on wide
+   viewports and shifted Min Pay / Traffic/mo Bậc-buttons out of alignment. */
+.aod-form-group--boxed > .aod-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .aod-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -1190,10 +1206,33 @@
 .aod-input-icon__glyph { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--aod-ink-3); pointer-events: none; }
 .aod-input-icon > .aod-input-skin { padding-left: 30px; }
 
-.aod-rating { display: flex; gap: 8px; align-items: center; }
+/* γ M4-HF · spec:430 · rating widget = single input-shape framing a number input
+   and 5 amber stars (justify-content:space-between). Kỳ 2 rendered them as
+   separate boxes with green (--aod-enrich-chip-pass) stars — semantically wrong
+   and visually invisible against the surrounding TC-pass green chips. */
+.aod-rating-shape {
+  width: 100%; height: 36px; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 12px;
+  border: 1px solid var(--aod-form-input-border);
+  border-radius: 8px; background: var(--aod-form-input-bg);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.aod-rating-shape:focus-within {
+  outline: 3px solid var(--aod-accent-tint); outline-offset: 0;
+  border-color: var(--aod-accent);
+}
+.aod-rating-shape:hover { border-color: var(--aod-form-input-hover); }
+.aod-rating__num {
+  width: 3ch; padding: 0; border: 0; background: transparent; outline: none;
+  font-size: 13px; color: var(--aod-ink);
+  font-variant-numeric: tabular-nums; text-align: left;
+  -moz-appearance: textfield;
+}
+.aod-rating__num::-webkit-outer-spin-button,
+.aod-rating__num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .aod-rating__stars { display: inline-flex; gap: 1px; }
-.aod-rating__star { color: var(--aod-line-soft); font-size: 14px; }
-.aod-rating__star--on { color: var(--aod-enrich-chip-pass); }
+.aod-rating__star { color: var(--aod-star-off); font-size: 12px; display: inline-flex; align-items: center; }
+.aod-rating__star--on { color: var(--aod-star-on); }
 
 .aod-tier-picker { position: relative; }
 .aod-tier-picker__menu {
@@ -1393,15 +1432,19 @@
 .aod-enrich-trend__bar { display: inline-block; width: 3px; background: var(--aod-accent); }
 .aod-enrich-kw { max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* γ M4-HF · spec:385-402 · TC row lives INSIDE 2nd .aod-enrich-card, after the
+   Register Link row, with a hairline border-top separator + stacked label/chips.
+   Previously rendered as sibling of .aod-enrich-body — escaped the card box. */
 .aod-enrich-tc {
-  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-  padding: 6px 22px 14px 22px;
+  margin-top: 6px; padding-top: 10px;
+  border-top: 1px solid var(--aod-tc-sep);
 }
 .aod-enrich-tc__label {
   font-size: 10.5px; font-weight: 600; color: var(--aod-ink-3);
   text-transform: uppercase; letter-spacing: .04em;
-  display: inline-flex; align-items: center; gap: 4px; margin-right: 4px;
+  display: flex; align-items: center; gap: 6px; margin-bottom: 8px;
 }
+.aod-enrich-tc__chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .aod-enrich-tc__glyph { color: var(--aod-accent-deep); }
 .aod-tc {
   display: inline-flex; align-items: center; gap: 4px;

@@ -395,9 +395,9 @@ function HoSoDuAnCard({
             />
           </FieldSkin>
           <FieldSkin label="Đánh giá" hint="1–5 sao">
-            <div className="aod-rating">
+            <div className="aod-rating-shape">
               <input
-                className="aod-input-skin aod-input-skin--num"
+                className="aod-rating__num"
                 type="number"
                 min={1}
                 max={5}
@@ -407,7 +407,7 @@ function HoSoDuAnCard({
               <span className="aod-rating__stars" aria-hidden>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <span key={n} className={n <= (form.rating ?? 0) ? 'aod-rating__star aod-rating__star--on' : 'aod-rating__star'}>
-                    <MSIcon name="star" size={13} />
+                    <MSIcon name="star" size={12} />
                   </span>
                 ))}
               </span>
@@ -424,12 +424,21 @@ function HoSoDuAnCard({
           </FieldSkin>
         </FormGroup>
 
-        <FormGroup title={`${MONEY_LABELS.hoaHong.label} & thanh toán`} boxed delay={0.19}>
-          <span className="aod-badge aod-badge--link-quet"><MSIcon name="travel_explore" size={13} /> LIÊN KẾT QUÉT</span>
+        <FormGroup
+          title={`${MONEY_LABELS.hoaHong.label} & thanh toán`}
+          boxed
+          delay={0.19}
+          headerExtra={
+            <span className="aod-badge aod-badge--link-quet">
+              <MSIcon name="travel_explore" size={11} /> LIÊN KẾT QUÉT
+            </span>
+          }
+        >
           <FieldSkin label="Affiliate Network" enrichLinked>
             <SelectSkin value={form.affiliateNetwork ?? ''} options={taxonomies.NETWORK ?? []} onChange={(v) => setField('affiliateNetwork', v || null)} placeholder="— chưa chọn —" linked />
           </FieldSkin>
-          <FieldSkin label="Commission mode" enrichLinked>
+          {/* γ M4-HF · spec:437 · Commission Mode is the ONLY field in the boxed group without the travel_explore (enrichLinked) marker — it is not written by mapOfferToEnrichmentRow. */}
+          <FieldSkin label="Commission mode">
             <SelectSkin value={form.payoutModel ?? ''} options={taxonomies.COMMISSION_TYPE ?? []} onChange={(v) => setField('payoutModel', v || null)} placeholder="— chưa chọn —" linked />
           </FieldSkin>
           <FieldSkin label="Commission %" masked={!showMoney} enrichLinked>
@@ -633,13 +642,17 @@ function ProfileAccordionRow({
 
 // ─── Reusable field skin ──────────────────────────────────────────────
 
-function FormGroup({ title, children, boxed, delay }: { title: string; children: React.ReactNode; boxed?: boolean; delay: number }) {
+function FormGroup({ title, children, boxed, delay, headerExtra }: { title: string; children: React.ReactNode; boxed?: boolean; delay: number; headerExtra?: React.ReactNode }) {
   return (
     <div
       className={boxed ? 'aod-form-group aod-form-group--boxed' : 'aod-form-group'}
       style={{ animationDelay: `${delay}s` }}
     >
-      <h3 className="aod-section-title">{title}</h3>
+      <div className="aod-form-group__head">
+        <h3 className="aod-section-title">{title}</h3>
+        {headerExtra}
+        {boxed && <span className="aod-form-group__line" aria-hidden />}
+      </div>
       <div className="aod-form-grid">{children}</div>
     </div>
   );
