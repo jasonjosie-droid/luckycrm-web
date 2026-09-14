@@ -228,6 +228,7 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
             offerId={offerId}
             offerName={offer.offerName}
             canManualEntry={showMoney}
+            session={session}
           />
         )}
         {tab === 'cashflow' && <CashflowTab offerId={offerId} workspaceIds={workspaceIds} />}

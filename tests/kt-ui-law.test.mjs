@@ -100,6 +100,12 @@ export const SHADOW_ALLOWLIST = [
   // allowlist tokens so those hover/focal rule lines pass the substring
   // match without embedding a per-rule shadow token.
   '.aod-spine__node--focal', '.aod-card',
+  // K-AOD-ε (2026-09-14 · D398 spec:851/858 · D427 5-mắt outcome probe) —
+  // money-row inset bar for history audit table. `box-shadow: inset 3px 0 0
+  // var(--aod-spine-cashflow-arrow|--aod-th-red-fg)` is the spec-shaped
+  // per-row hue marker; adjacent .aod-spine__node--focal precedent shows the
+  // class-name-as-token pattern for α's route-scoped shadows.
+  '.aod-audit-row--pos', '.aod-audit-row--neg',
 ];
 
 // ─── G-04 gradient allowlist (STOP-5 α + K-DASH-V2-SHELL D371) ──────────────
@@ -136,6 +142,11 @@ export const GRADIENT_ALLOWLIST_SELECTORS = [
   '--aod-grad-spine-commission-chip', '--aod-grad-spine-commission-label',
   '--aod-grad-spine-cashflow-chip', '--aod-grad-spine-cashflow-label',
   '--aod-grad-spine-history-chip', '--aod-grad-spine-history-label',
+  // K-AOD-ε (2026-09-14 · D398 spec:851/858 · money-row highlight) — the
+  // audit-log positive/negative rows carry a per-hue gradient background
+  // (color-mix + arrow-hex fade to transparent) that mirrors the α spine
+  // chip precedent above. Two selectors, one per polarity.
+  '.aod-audit-row--pos', '.aod-audit-row--neg',
 ];
 
 // ─── G-10 checkbox allowlist (STOP-3 β · DataTable is deferred to a merge block) ─

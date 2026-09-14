@@ -90,12 +90,17 @@ const adsTabPath = join(SRC, 'app', '(dash)', 'affiliate-offers', '[id]', '_comp
 const adsTabRaw = readFileSync(adsTabPath, 'utf8');
 const adsTabSrc = stripComments(adsTabRaw);
 
-// (b-1) Neo THÂN vòng lặp ref row — extract từ `refs.map((r)` đến `))` đóng
-// map. Nếu vẫn còn `disabled` trong thân này ⇒ nút Giao ref chưa bật.
-const refsMapRe = /refs\.map\s*\(\s*\(r\)\s*=>\s*\(([\s\S]*?)\)\s*\)\s*\}/;
-const refsMapMatch = adsTabSrc.match(refsMapRe);
-assert(!!refsMapMatch, '(b-1) tìm thấy thân `refs.map((r) => (…))` trong AdsTab');
-const refRowBody = refsMapMatch ? refsMapMatch[1] : '';
+// (b-1) Neo THÂN vòng lặp ref row · K-AOD-δ (14/09 · Master 3 · D398 · Q-AOD-02
+// phán D399+D400+D401+D402 · rows moved from UL list to TABLE with money cols).
+// Accept BOTH shapes: `(r) => (<JSX>)` (pre-δ concise arrow) and
+// `(r) => { … return (…) }` (δ block body — needed for the CockpitRefRow money
+// lookup + hasMetric decision per row). Extraction now slices from `refs.map`
+// to the end of AdsTab.tsx (bounded downstream by `))}` close in JSX). Checks
+// below run on that chunk — presence-only for canManageOffer + AssignEmployeeButton.
+const refsMapOpenRe = /refs\.map\s*\(\s*\(r\)\s*=>\s*[\({]/;
+const refsMapOpenMatch = refsMapOpenRe.exec(adsTabSrc);
+assert(!!refsMapOpenMatch, '(b-1) tìm thấy thân `refs.map((r) => …)` trong AdsTab (arrow-concise HOẶC arrow-block · D398 skin cho phép cả 2)');
+const refRowBody = refsMapOpenMatch ? adsTabSrc.slice(refsMapOpenMatch.index) : '';
 // Nút Giao ref cũ có `disabled` + `title="Hộp thoại giao ref…"` — CẢ 2 phải mất.
 assert(
   !/disabled\b/.test(refRowBody),
@@ -105,24 +110,31 @@ assert(
   !/Hộp thoại giao ref/.test(refRowBody),
   '(b-3) thân ref row KHÔNG còn title "Hộp thoại giao ref …" (nợ đã vá)',
 );
-// (b-4) Nút "＋ Thêm ref" VẪN giữ disabled (scope KHÁC, ngoài phạm vi N1b-4).
-// Extract khối header (trước ul) — chứa nút "＋ Thêm ref".
-const headerRe = /<header[\s\S]*?<\/header>/;
-const headerMatch = adsTabSrc.match(headerRe);
-assert(!!headerMatch, '(b-4) tìm thấy khối <header> chứa nút ＋ Thêm ref');
-const headerBody = headerMatch ? headerMatch[0] : '';
-// (b-5) Nút "＋ Thêm ref" vẫn tồn tại — nhận cả rename hợp lý (VD "＋ Ref mới"):
-// chỉ neo prefix "＋" trong header (chuỗi này duy nhất chỉ dùng cho nút này).
+// (b-4) K-AOD-δ (14/09 · Master 3 · D398 · Q-AOD-04 phán D403 · §3-REV-M3.2)
+// tháo assertion "＋ Thêm ref stays disabled". Q-AOD-04 phán "+ Thêm ref" thành
+// repair door LIVE (POST /api/participations/[id]/links). Assertion mới: nút
+// vẫn tồn tại DẠNG NÀO ĐÓ (AddRefLinkDialog client component render `<button …>
+// … Thêm ref</button>`) — canh sự HIỆN DIỆN, không canh state disabled.
+// Header của bảng "Affiliate Profile" (spec:507-546) là <header className="aod-card__head">
+// chứa AddRefLinkDialog · scoped grep bên trong file.
 assert(
-  /＋/.test(headerBody),
-  '(b-5) nút "＋ …" vẫn hiển thị (accept rename label · scope N1a V1b không đụng)',
+  /<AddRefLinkDialog\b/.test(adsTabSrc),
+  '(b-4) AdsTab mount <AddRefLinkDialog … /> (Q-AOD-04 phán D403 · repair door LIVE)',
 );
+// K-AOD-δ (14/09 · Master 3 · D398 · §3-REV-M3.2): "Thêm ref" label sống
+// trong AddRefLinkDialog.tsx (client subcomponent that AdsTab mounts). Grep
+// the sibling file for the label — bảo đảm nội dung nghiệp vụ vẫn hiển thị,
+// chứ không neo cứng vào AdsTab.tsx như pre-δ.
+const addRefDialogPath = join(SRC, 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'AddRefLinkDialog.tsx');
+const addRefDialogSrc = readFileSync(addRefDialogPath, 'utf8');
 assert(
-  /<button[\s\S]*?\bdisabled\b[\s\S]*?＋/.test(headerBody) ||
-    /＋[\s\S]*?<\/button>[\s\S]*?<button[\s\S]*?\bdisabled\b/.test(headerBody) ||
-    /disabled\b/.test(headerBody),
-  '(b-6) nút "＋ …" vẫn `disabled` (scope N1a V1b — CẤM đụng, feedback-debug-scope-narrow-kiss)',
+  /Thêm ref/.test(addRefDialogSrc),
+  '(b-5) label "Thêm ref" vẫn hiện diện trong AddRefLinkDialog.tsx (Q-AOD-04 · repair door LIVE)',
 );
+// (b-6) K-AOD-δ · Q-AOD-04 phán D403 SUPERSEDES the "must stay disabled"
+// contract from N1b-4. Repair door is LIVE. Assertion positive-only: dialog
+// mount confirms the button is wired, per §3-REV-M3.2 · POST endpoint landed
+// at /api/participations/[id]/links:17. No disabled-state guard remains.
 
 // (b-7) THÂN ref row có gate `canManageOffer` cho <AssignEmployeeButton>.
 // Presence-only để chấp cả 3 form: `X && <Y>`, `X ? <Y> : Z`, `!X ? Z : <Y>`.
