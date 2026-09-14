@@ -1785,8 +1785,14 @@
   color: var(--aod-mute);
   position: relative;
 }
-.aod-comm-form__field--picker { min-width: 150px; }
-.aod-comm-form__field--amount { flex: 1.4; min-width: 130px; }
+/* δ-M4-HF · spec:641-647 form-field width parity — flex-basis + min-width per field.
+   Prod pre-HF: only picker+amount had explicit width; other 3 fields (Kỳ · Đơn vị ·
+   Status) collapsed to intrinsic content width, drifting from spec. */
+.aod-comm-form__field--picker   { min-width: 150px; }
+.aod-comm-form__field--period   { flex: 1;   min-width: 110px; }
+.aod-comm-form__field--amount   { flex: 1.4; min-width: 130px; }
+.aod-comm-form__field--currency { flex: 0.9; min-width: 90px; }
+.aod-comm-form__field--status   { flex: 1;   min-width: 110px; }
 .aod-comm-form__label {
   font-size: 11.5px;
   font-weight: 500;
@@ -1857,7 +1863,9 @@
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
-  min-width: 260px;
+  /* δ-M4-HF: bump 260→320 · row content (code + `?via=…` + owner + check) needs
+     more horizontal room; combined with row-meta ellipsis prevents wrap. */
+  min-width: 320px;
   max-height: 320px;
   background: var(--aod-surface);
   border: 1px solid var(--aod-line);
@@ -1905,6 +1913,13 @@
   letter-spacing: 0.06em;
   color: var(--aod-mute);
 }
+/* δ-M4-HF fix (candidate c): leading-tick + slot-reserve.
+   Root cause pre-HF: `.aod-picker__row-meta` had flex:1 without min-width:0, so long
+   ?via=… + owner text prevented shrink → row wrapped and check icon fell to line 2
+   (measured: sel row height=45px vs non-sel 29px). Fix: check moves BEFORE code with
+   a reserved fixed slot (visibility toggles per data-selected), meta gets min-width:0
+   + ellipsis so it truncates instead of wrapping, code + check are flex-shrink:0 so
+   they never squeeze. Row height stays constant regardless of selection state. */
 .aod-picker__row {
   width: 100%;
   border: 0;
@@ -1914,6 +1929,7 @@
   cursor: pointer;
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
   gap: 8px;
   text-align: left;
 }
@@ -1924,17 +1940,26 @@
   font-size: 11px;
   font-weight: 700;
   color: var(--aod-th-violet-fg);
+  flex-shrink: 0;
 }
 .aod-picker__row-meta {
   font-size: 11px;
   color: var(--aod-mute);
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .aod-picker__row-check {
   font-family: 'Material Symbols Outlined';
   font-size: 14px;
+  width: 14px;
   color: var(--aod-accent-deep);
+  flex-shrink: 0;
+  visibility: hidden;
 }
+.aod-picker__row-check[data-selected="true"] { visibility: visible; }
 
 /* ─── δ · Doanh Thu Hoa Hồng · status cell stat pair ───────────────────── */
 .aod-stat__amount {
@@ -2074,7 +2099,10 @@
   .aod-comm-form { flex-direction: column; align-items: stretch; }
   .aod-comm-form__field,
   .aod-comm-form__field--picker,
-  .aod-comm-form__field--amount { width: 100%; min-width: 0; }
+  .aod-comm-form__field--period,
+  .aod-comm-form__field--amount,
+  .aod-comm-form__field--currency,
+  .aod-comm-form__field--status { width: 100%; min-width: 0; flex: 0 0 auto; }
   .aod-picker { width: 100%; }
   .aod-comm-form__submit { width: 100%; }
 }
