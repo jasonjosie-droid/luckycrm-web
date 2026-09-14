@@ -428,14 +428,16 @@ export default function CommissionEntryForm({
                             setPickerQuery('');
                           }}
                         >
+                          <span
+                            className="aod-picker__row-check"
+                            aria-hidden="true"
+                            data-selected={isSelected}
+                          >check</span>
                           <span className="aod-picker__row-code">{it.code}</span>
                           <span className="aod-picker__row-meta">
                             {it.refCode ? `?via=${it.refCode}` : '—'}
                             {it.employeeName ? ` · ${it.employeeName}` : ''}
                           </span>
-                          {isSelected && (
-                            <span className="aod-picker__row-check" aria-hidden="true">check</span>
-                          )}
                         </button>
                       );
                     })}
@@ -447,7 +449,7 @@ export default function CommissionEntryForm({
         )}
       </div>
 
-      <label className="aod-comm-form__field">
+      <label className="aod-comm-form__field aod-comm-form__field--period">
         <span className="aod-comm-form__label">Kỳ</span>
         <input
           type="month"
@@ -469,7 +471,7 @@ export default function CommissionEntryForm({
         />
       </label>
 
-      <label className="aod-comm-form__field">
+      <label className="aod-comm-form__field aod-comm-form__field--currency">
         <span className="aod-comm-form__label">Đơn vị</span>
         <select
           className="aod-comm-form__input aod-comm-form__input--select"
@@ -483,7 +485,7 @@ export default function CommissionEntryForm({
         </select>
       </label>
 
-      <label className="aod-comm-form__field">
+      <label className="aod-comm-form__field aod-comm-form__field--status">
         <span className="aod-comm-form__label">Status</span>
         <select
           className="aod-comm-form__input aod-comm-form__input--select"

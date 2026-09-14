@@ -149,3 +149,76 @@ test('CommissionEntryForm · zero inline hex in TSX (theme-guard · §6-VẾ v�
   // uses of tokens.
   assert.doesNotMatch(src, /style=\{\{[^}]*#[0-9a-fA-F]{3,6}/, 'CommissionEntryForm must not embed inline #hex in style props');
 });
+
+// ─── δ-M4-HF · Jason 14/09 chiều tối ─────────────────────────────────────────
+// P4: picker row layout invariant — check icon rendered BEFORE code with a
+// reserved slot that toggles via data-selected. Guarantees row height stays
+// constant across sel/non-sel state (root cause of double-height wrap fixed).
+// P5: form field width parity with spec:641-647 — 5 modifier classes with
+// flex-basis/min-width matching baked file computed styles.
+
+const CSS_PATH = join(ROOT, 'src', 'app', '(dash)', 'affiliate-offers', '[id]', 'affiliate-offer-detail-v2.css');
+
+test('δ-P4 · CommissionEntryForm picker row markup: check comes BEFORE code (leading-tick slot-reserve)', () => {
+  const src = stripComments(read(COMM_FORM));
+  // Slice the picker row button.
+  const rowMatch = src.match(/className=\{'aod-picker__row'[\s\S]*?<\/button>/);
+  assert.ok(rowMatch, 'expected picker row <button> markup in CommissionEntryForm');
+  const row = rowMatch[0];
+  const iCheck = row.indexOf('aod-picker__row-check');
+  const iCode  = row.indexOf('aod-picker__row-code');
+  const iMeta  = row.indexOf('aod-picker__row-meta');
+  assert.ok(iCheck > -1 && iCode > -1 && iMeta > -1, 'row must contain all three row-check/row-code/row-meta spans');
+  assert.ok(iCheck < iCode, `row-check must render BEFORE row-code (leading tick) — got check@${iCheck} code@${iCode}`);
+  assert.ok(iCode  < iMeta, `row-code must render BEFORE row-meta — got code@${iCode} meta@${iMeta}`);
+  assert.match(row, /data-selected=\{isSelected\}/, 'row-check must carry data-selected={isSelected} so CSS can toggle visibility without conditional rendering');
+});
+
+test('δ-P4 · affiliate-offer-detail-v2.css asserts row-height invariants (flex-shrink 0 + min-width 0 + visibility toggle)', () => {
+  const css = read(CSS_PATH);
+  const rowCode = css.match(/\.aod-picker__row-code\s*\{[^}]*\}/);
+  assert.ok(rowCode, 'expected .aod-picker__row-code rule');
+  assert.match(rowCode[0], /flex-shrink:\s*0/, 'row-code must be flex-shrink: 0 (never squeeze the code)');
+
+  const rowMeta = css.match(/\.aod-picker__row-meta\s*\{[^}]*\}/);
+  assert.ok(rowMeta, 'expected .aod-picker__row-meta rule');
+  assert.match(rowMeta[0], /min-width:\s*0/, 'row-meta must set min-width:0 so long ?via=… text can shrink instead of wrapping');
+  assert.match(rowMeta[0], /overflow:\s*hidden/, 'row-meta must overflow:hidden for ellipsis');
+  assert.match(rowMeta[0], /text-overflow:\s*ellipsis/, 'row-meta must text-overflow:ellipsis');
+  assert.match(rowMeta[0], /white-space:\s*nowrap/, 'row-meta must white-space:nowrap');
+
+  const rowCheck = css.match(/\.aod-picker__row-check\s*\{[^}]*\}/);
+  assert.ok(rowCheck, 'expected .aod-picker__row-check rule');
+  assert.match(rowCheck[0], /flex-shrink:\s*0/, 'row-check must be flex-shrink: 0 (reserved slot)');
+  assert.match(rowCheck[0], /visibility:\s*hidden/, 'row-check must default visibility:hidden (slot reserved for stable row height)');
+
+  assert.match(css, /\.aod-picker__row-check\[data-selected="true"\]\s*\{\s*visibility:\s*visible\s*;?\s*\}/, 'CSS must show check only when data-selected="true"');
+});
+
+test('δ-P4 · picker panel min-width bumped to 320px (row content headroom)', () => {
+  const css = read(CSS_PATH);
+  const panel = css.match(/\.aod-picker__panel\s*\{[^}]*\}/);
+  assert.ok(panel, 'expected .aod-picker__panel rule');
+  assert.match(panel[0], /min-width:\s*320px/, 'panel min-width must be 320px (bumped from 260 · δ-M4-HF)');
+});
+
+test('δ-P5 · CommissionEntryForm all 5 form fields carry modifier classes (picker · period · amount · currency · status)', () => {
+  const src = stripComments(read(COMM_FORM));
+  for (const mod of ['picker', 'period', 'amount', 'currency', 'status']) {
+    assert.match(src, new RegExp(`aod-comm-form__field--${mod}\\b`), `field --${mod} modifier must be present on its <label> so the width rule can target it`);
+  }
+});
+
+test('δ-P5 · affiliate-offer-detail-v2.css declares flex + min-width for all 5 form fields (spec:641-647)', () => {
+  const css = read(CSS_PATH);
+  const expected = [
+    ['picker',   /\.aod-comm-form__field--picker\s*\{[^}]*min-width:\s*150px/],
+    ['period',   /\.aod-comm-form__field--period\s*\{[^}]*flex:\s*1[^}]*min-width:\s*110px/],
+    ['amount',   /\.aod-comm-form__field--amount\s*\{[^}]*flex:\s*1\.4[^}]*min-width:\s*130px/],
+    ['currency', /\.aod-comm-form__field--currency\s*\{[^}]*flex:\s*0\.9[^}]*min-width:\s*90px/],
+    ['status',   /\.aod-comm-form__field--status\s*\{[^}]*flex:\s*1[^}]*min-width:\s*110px/],
+  ];
+  for (const [name, re] of expected) {
+    assert.match(css, re, `field --${name} rule must declare spec-parity flex + min-width per spec:641-647`);
+  }
+});
