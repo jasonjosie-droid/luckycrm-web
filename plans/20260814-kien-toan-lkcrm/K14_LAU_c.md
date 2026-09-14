@@ -1,6 +1,6 @@
 # K14_LAU_c — ỨNG VIÊN LẬU rổ c · sinh lại tại HEAD hiện tại
 
-- Rổ K14c · complement(K14a ∪ K14b) · 123 miền · 551 cạnh scan (kind ≠ boundary)
+- Rổ K14c · complement(K14a ∪ K14b) · 123 miền · 552 cạnh scan (kind ≠ boundary)
 - Ứng viên LẬU máy-flag: **8** cạnh (unique target: 8)
 
 > **Giao thức §3.2:** đầu ra của phép trừ máy là ỨNG VIÊN LẬU, KHÔNG phải LẬU. Chủ cửa mở cửa thật đọc rồi mới xác nhận. Đối chiếu memory `project_kt_k14_doors_shipped` (N3): 70/76 `helper-under-labeled` là scanner-nợ (K14z bump `HELPER_LOCKS`), 6 là lỗ THẬT. Danh sách 6 lỗ nằm ở `K14_LAU_doors.md` workspace-root (ngoài worktree cook) — MASTER triage.

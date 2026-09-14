@@ -512,7 +512,7 @@ assert.ok(a0.totalLoad.total >= 3333,
 // version JSON.parses uniqueDomains array). NOT a refactor of AccountsTableClient
 // (out of scope for α) — accepted via --allow-new baseline UNION D317 vế a.
 // 122 → 123.
-assert.equal(a0.counts.duplicateSymbols, 125, `[NEO-M6] duplicateSymbols=125 (§HF-1 V5+V7 khuôn D174/D175 + generator · K-ADS-SCANNER-UX-EXTRACT +2 · K-DASH-V2-VERIFY +5 · K-TREASURY-FUND-V2-α +1 · K-TRAFFIC-V2-α/β/γ deltas · K-TRAFFIC-V2-INTAKE-α +1 · K-AFFPROFILE-MODEL M1 +2: EDITABLE_FIELDS (affiliate-profiles route + [id]/route mirror the offer PATCH pattern) · FIELDS (affiliate-accounts route + [id]/route mirror the same shape) — D317 vế a --allow-new baseline UNION); got ${a0.counts.duplicateSymbols}`);
+assert.equal(a0.counts.duplicateSymbols, 124, `[NEO-M6] duplicateSymbols=124 (§HF-1 V5+V7 khuôn D174/D175 + generator · K-ADS-SCANNER-UX-EXTRACT +2 · K-DASH-V2-VERIFY +5 · K-TREASURY-FUND-V2-α +1 · K-TRAFFIC-V2-α/β/γ deltas · K-TRAFFIC-V2-INTAKE-α +1 · K-AFFPROFILE-MODEL M1 +2 · K-AOD-γ -1: CriteriaSection local helper dropped alongside Q-AOD-12 a-FULL ppcStatus/Criteria removal — D317 vế a --allow-new baseline UNION); got ${a0.counts.duplicateSymbols}`);
 // 61 → 57 (§HF-1 · 2026-08-23 · V5/D209 · -4 blocks: xoá thân
 // computeBudgetTerms + BudgetTermsInput ở compute-metrics.ts, kèm thân đã
 // dời sang sidecar budget-terms.mjs không đối xứng với source cũ ⇒ 4 block

@@ -1,25 +1,28 @@
 'use client';
 
-// K7b · V2+V4 · form Profile đầy đủ với Save flow (2026-08-17 · D51·D52·D54·D55·D56·D104·D108).
-// Client component vì có state + fetch PATCH onSubmit. ProfileTab (server) fetch dữ liệu
-// dropdown từ Taxonomy rồi pass xuống làm props.
-//
-// Dropdown ĐỌC `Taxonomy` (V2 · CẤM mảng cứng — guard K7a-v2 (d)/(i) sẽ ĐỎ):
-//   STAGE · NICHE_MAJOR · NICHE_MINOR (lọc theo nicheMajor) · CRITERIA (lọc theo nicheMajor)
-//   · COMMISSION_TYPE · PAY_TERM · PPC_STATUS · NETWORK · WALLET_TYPE
-//
-// Thang bấm nhanh (V5 · D108b): TRAFFIC_TIER (8) · MIN_PAY_TIER (9) — chọn bậc ⇒ điền số vào ô;
-// người dùng sửa lại được. Mục 'Other' ⇒ không điền gì.
-//
-// Mật khẩu (V4 · D51·D104): ô nhập bên client CHỈ để GHI; bản rõ chỉ FOUNDER+ nhìn được, che
-// ở SERVER (M3b — cấm gửi bản mã xuống client rồi ẩn bằng CSS). Prop `canSeeSecret` bật thì
-// mới có nút "Xem" gọi endpoint riêng.
+// K-AOD-γ · 2026-09-14 · w-aod-g · D398 · D399 · D403 · D410 · D411 · D420 · D426
+// Hồ sơ dự án (4 groups · spec:405-452) + Affiliate Profiles accordion of
+// participations (spec:454-496) + Save bar (spec:497-500). No account fields
+// on the offer form: those live on AffiliateNetworkAccount (D420/D426 · M2
+// dropped the offer cols). ppcStatus + AffiliateOfferCriterion + Taxonomy
+// CRITERIA/PPC_STATUS folded into M2 drop migration (D434 a-FULL · γ deletes
+// their UI). "+ Thêm profile" is a live picker (D403). Handover pill per
+// accordion row (D410/D425/D411 visibility ladder). PATCH set:
+//   • offer body via PATCH /api/offers/[id] · 12 offer keys (post-M2)
+//   • dirty network-account fields via PATCH /api/affiliate-accounts/[id] ·
+//     4 editable keys (loginEmail · payoutMethod · payoutDestination ·
+//     approvalStatus · route.ts:17). registeredAt is display-only in this
+//     accordion (SHIP §Notes §NÂNG-LUẬT candidate).
 
-import { useState, useTransition } from 'react';
-import { Icon } from '@/components/shell/icons';
+import { useCallback, useMemo, useState, useTransition } from 'react';
+import Link from 'next/link';
+import { MSIcon } from '@/components/shell/icons';
+import { CopyBtn } from '@/components/copy/CopyBtn';
+import { avatarHue, HUE_STYLES } from '@/lib/color-hash';
+import { AffiliateProfilePicker } from '@/components/pickers/AffiliateProfilePicker';
+import { InlineToastProvider } from '@/components/toast/InlineToast';
+import { MONEY_LABELS } from '@/lib/field-registry';
 
-// Kiểu chuỗi giá trị taxonomy — server truyền xuống dưới dạng
-// { kind: [{ value, parentValue? }, ...] }.
 export type TaxonomyValue = { value: string; parentValue: string | null };
 export type TaxonomyMap = Record<string, TaxonomyValue[]>;
 
@@ -37,18 +40,43 @@ export type OfferProfileInitial = {
   payoutModel: string | null;
   minPay: string | null;
   payoutTerms: string | null;
-  ppcStatus: string | null;
   trafficMonthly: number | null;
   startedAt: string | null;
   stoppedAt: string | null;
   supportEmail: string | null;
   rating: number | null;
-  regEmail: string | null;
-  kycName: string | null;
-  walletType: string | null;
-  walletAddress: string | null;
-  registeredAt: string | null;
-  hasRegPassword: boolean;
+};
+
+export type ParticipationRow = {
+  id: number;
+  code: string;
+  regStatus: string | null;
+  profile: {
+    id: number;
+    profileCode: string;
+    fullName: string;
+    ownerUserId: number;
+    ownerName: string;
+  };
+  networkAccount: {
+    id: number;
+    networkKey: string;
+    loginEmail: string | null;
+    payoutMethod: string | null;
+    payoutDestination: string | null;
+    registeredAt: string | null;
+    approvalStatus: string | null;
+    selfHostedOfferId: number | null;
+    hasPassword: boolean;
+  } | null;
+  refLinks: Array<{
+    id: number;
+    code: string;
+    seq: number;
+    currentViaCode: string | null;
+    fullUrl: string | null;
+    label: string | null;
+  }>;
 };
 
 export type ProfileFormProps = {
@@ -56,41 +84,45 @@ export type ProfileFormProps = {
   initial: OfferProfileInitial;
   taxonomies: TaxonomyMap;
   showMoney: boolean;
-  canSeeSecret: boolean; // FOUNDER+ · D51
+  canSeeSecret: boolean;
+  canManage: boolean;
+  participations: ParticipationRow[];
 };
 
-type FormState = OfferProfileInitial & { regPassword: string };
+type OfferFormState = OfferProfileInitial;
+type AccountEditsMap = Record<number, Partial<{ loginEmail: string | null; payoutMethod: string | null; payoutDestination: string | null }>>;
 
-const SINGLE_LEVEL_KINDS = ['STAGE', 'NICHE_MAJOR', 'COMMISSION_TYPE', 'PAY_TERM', 'PPC_STATUS', 'NETWORK', 'WALLET_TYPE'] as const;
+const REG_STATUS_OPTIONS: TaxonomyValue[] = [
+  { value: 'Approved', parentValue: null },
+  { value: 'Pending', parentValue: null },
+  { value: 'Rejected', parentValue: null },
+];
 
-export function ProfileForm({ offerId, initial, taxonomies, showMoney, canSeeSecret }: ProfileFormProps) {
-  const [form, setForm] = useState<FormState>({ ...initial, regPassword: '' });
+export function ProfileForm({ offerId, initial, taxonomies, showMoney, canSeeSecret, canManage, participations }: ProfileFormProps) {
+  const [form, setForm] = useState<OfferFormState>(initial);
+  const [accountEdits, setAccountEdits] = useState<AccountEditsMap>({});
   const [pending, startTransition] = useTransition();
   const [msg, setMsg] = useState<{ tone: 'good' | 'bad'; text: string } | null>(null);
-  const [revealed, setRevealed] = useState<string | null>(null);
-  const [revealPending, setRevealPending] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [openParticipationId, setOpenParticipationId] = useState<number | null>(
+    participations[0]?.id ?? null,
+  );
+  const [revealed, setRevealed] = useState<Record<number, string | null>>({});
+  const [revealPendingId, setRevealPendingId] = useState<number | null>(null);
 
-  // NICHE_MINOR / CRITERIA lọc theo nhánh nicheMajor. Query đã trả về tất cả dòng
-  // của kind kèm parentValue — client lọc chỉ hiển thị đúng nhánh.
   const nicheOptions = (taxonomies.NICHE_MINOR ?? []).filter((t) => t.parentValue === form.nicheMajor);
-  const criteriaOptions = (taxonomies.CRITERIA ?? []).filter((t) => t.parentValue === form.nicheMajor);
-  // Đổi nhánh mà niche cũ không còn hợp lệ ⇒ tự trống ô (giữ nhất quán bậc cha–con).
-  const nicheStillValid = form.niche == null || nicheOptions.some((o) => o.value === form.niche);
 
-  function setField<K extends keyof FormState>(k: K, v: FormState[K]) {
+  function setField<K extends keyof OfferFormState>(k: K, v: OfferFormState[K]) {
     setForm((f) => ({ ...f, [k]: v }));
   }
 
   function pickTier(field: 'minPay' | 'trafficMonthly', tierValue: string) {
-    // MIN_PAY_TIER: '$25' → 25 · '$1000' → 1000 · 'Other' → không điền gì (D108b)
-    // TRAFFIC_TIER: '10K-50K' → 10000 · '1M-5M' → 1000000 · '10M+' → 10000000 (lấy chặn dưới)
     if (tierValue === 'Other') return;
     if (field === 'minPay') {
       const num = parseFloat(tierValue.replace(/[^\d.]/g, ''));
       if (Number.isFinite(num)) setField('minPay', String(num));
       return;
     }
-    // TRAFFIC_TIER
     const parseUnit = (s: string): number => {
       const m = s.match(/^([\d.]+)([KM])?/);
       if (!m) return 0;
@@ -100,270 +132,562 @@ export function ProfileForm({ offerId, initial, taxonomies, showMoney, canSeeSec
       if (suffix === 'M') return num * 1_000_000;
       return num;
     };
-    // '<10K' → parseUnit('10K') = 10_000, giữ đúng ngữ cảnh bậc chặn dưới không đổi vì '<10K'
-    // đại diện traffic <10K ⇒ điền 10_000 - 1 hơi vẽ vời; đơn giản: điền chặn dưới của range.
     const rangeMatch = tierValue.match(/^([\d.]+[KM]?)/);
-    if (rangeMatch) {
-      const num = parseUnit(rangeMatch[1]);
-      setField('trafficMonthly', Math.round(num));
-    }
+    if (rangeMatch) setField('trafficMonthly', Math.round(parseUnit(rangeMatch[1])));
+  }
+
+  const setAccountField = useCallback((accountId: number, key: 'loginEmail' | 'payoutMethod' | 'payoutDestination', value: string | null) => {
+    setAccountEdits((prev) => ({ ...prev, [accountId]: { ...(prev[accountId] ?? {}), [key]: value } }));
+  }, []);
+
+  function readAccountValue(row: ParticipationRow, key: 'loginEmail' | 'payoutMethod' | 'payoutDestination'): string | null {
+    const acc = row.networkAccount;
+    if (!acc) return null;
+    const edit = accountEdits[acc.id];
+    if (edit && key in edit) return edit[key] ?? null;
+    return acc[key];
   }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setMsg(null);
     startTransition(async () => {
-      // Body PATCH chỉ chứa field có thay đổi so với initial (KHÔNG gửi field không đổi).
-      const body: Record<string, unknown> = {};
-      const CMP: Array<keyof OfferProfileInitial> = [
-        'offerName', 'stage', 'regStatus', 'nicheMajor', 'niche', 'affiliateNetwork', 'commissionPct',
-        'payoutModel', 'minPay', 'payoutTerms', 'ppcStatus', 'trafficMonthly',
+      // 1 · Offer body: only changed fields.
+      const OFFER_CMP: Array<keyof OfferProfileInitial> = [
+        'offerName', 'stage', 'regStatus', 'nicheMajor', 'niche', 'affiliateNetwork',
+        'commissionPct', 'payoutModel', 'minPay', 'payoutTerms', 'trafficMonthly',
         'startedAt', 'stoppedAt', 'supportEmail', 'rating',
-        'regEmail', 'kycName', 'walletType', 'walletAddress', 'registeredAt',
       ];
-      for (const k of CMP) {
+      const body: Record<string, unknown> = {};
+      for (const k of OFFER_CMP) {
         const curr = form[k];
         const prev = initial[k];
-        // Chuẩn hoá null: '' → null
         const currNorm = curr === '' ? null : curr;
         if (currNorm !== prev) body[k] = currNorm;
       }
-      // Password chỉ gửi khi user gõ mới (empty = không đổi)
-      if (form.regPassword.length > 0) body.regPassword = form.regPassword;
 
-      if (Object.keys(body).length === 0) {
+      // 2 · Dirty network-account PATCHes.
+      const dirtyAccounts = Object.entries(accountEdits)
+        .map(([id, edits]) => ({ id: Number(id), edits }))
+        .filter((e) => Object.values(e.edits).some((v) => v !== undefined));
+
+      if (Object.keys(body).length === 0 && dirtyAccounts.length === 0) {
         setMsg({ tone: 'good', text: 'Không có thay đổi để lưu.' });
         return;
       }
 
-      try {
-        const res = await fetch(`/api/offers/${offerId}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          setMsg({ tone: 'bad', text: data.message || data.error || 'Lưu thất bại' });
-          return;
+      let offerChanges = 0;
+      let accountChanges = 0;
+      const errors: string[] = [];
+
+      if (Object.keys(body).length > 0) {
+        try {
+          const res = await fetch(`/api/offers/${offerId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) errors.push(data.message || data.error || `Offer PATCH ${res.status}`);
+          else offerChanges = Object.keys(body).length;
+        } catch (err) {
+          errors.push(String((err as Error).message));
         }
-        setMsg({ tone: 'good', text: `Đã lưu ${Object.keys(body).length} thay đổi.` });
-        // Reset password field sau khi save thành công (nếu có gửi)
-        if (body.regPassword != null) setField('regPassword', '');
-      } catch (err) {
-        setMsg({ tone: 'bad', text: String((err as Error).message) });
+      }
+
+      for (const { id: accId, edits } of dirtyAccounts) {
+        try {
+          const patchBody: Record<string, unknown> = {};
+          for (const [k, v] of Object.entries(edits)) if (v !== undefined) patchBody[k] = v === '' ? null : v;
+          const res = await fetch(`/api/affiliate-accounts/${accId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patchBody),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) errors.push(data.message || data.error || `Account ${accId} PATCH ${res.status}`);
+          else accountChanges += Object.keys(patchBody).length;
+        } catch (err) {
+          errors.push(String((err as Error).message));
+        }
+      }
+
+      if (errors.length > 0) {
+        setMsg({ tone: 'bad', text: errors.join(' · ') });
+      } else {
+        const bits: string[] = [];
+        if (offerChanges > 0) bits.push(`${offerChanges} trường hồ sơ`);
+        if (accountChanges > 0) bits.push(`${accountChanges} trường tài khoản`);
+        setMsg({ tone: 'good', text: `Đã lưu ${bits.join(' + ')}.` });
+        setAccountEdits({});
       }
     });
   }
 
-  async function revealPassword() {
+  async function revealPassword(accountId: number) {
     if (!canSeeSecret) return;
-    setRevealPending(true);
+    setRevealPendingId(accountId);
     try {
-      const res = await fetch(`/api/offers/${offerId}/reveal-password`, { method: 'POST' });
+      const res = await fetch(`/api/affiliate-accounts/${accountId}/reveal-password`, { method: 'POST' });
       const data = await res.json();
-      if (res.ok && data.ok) setRevealed(data.plain ?? '');
+      if (res.ok && data.ok) setRevealed((r) => ({ ...r, [accountId]: data.plain ?? '' }));
       else setMsg({ tone: 'bad', text: data.message || data.error || 'Không đọc được' });
     } catch (err) {
       setMsg({ tone: 'bad', text: String((err as Error).message) });
     } finally {
-      setRevealPending(false);
+      setRevealPendingId(null);
     }
   }
 
+  async function onPickerApply(items: Array<{ id: number }>) {
+    setPickerOpen(false);
+    if (items.length === 0) return;
+    // Self-hosted default. Marketplace multi-account flow deferred to
+    // /affiliate-accounts page (out of γ scope).
+    for (const it of items) {
+      try {
+        const res = await fetch(`/api/offers/${offerId}/participations`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ profileId: it.id, selfHosted: true }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          setMsg({ tone: 'bad', text: data.error || `Thêm profile ${it.id} thất bại (${res.status})` });
+        }
+      } catch (err) {
+        setMsg({ tone: 'bad', text: String((err as Error).message) });
+      }
+    }
+    // Refresh via router — call the parent server component again.
+    if (typeof window !== 'undefined') window.location.reload();
+  }
+
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
-      {/* HỒ SƠ DỰ ÁN (V1 · V2) */}
-      <section className="rounded-box border border-decorative bg-surface-panel">
-        <header className="px-4 py-3 border-b border-decorative">
-          <h2 className="text-sm font-semibold text-primary">Hồ sơ dự án</h2>
-          <div className="text-xs text-secondary mt-0.5">
-            Dropdown đọc từ Danh mục (Taxonomy) · thêm/sửa lựa chọn tại <a href="/settings/catalog" className="text-link hover:underline">/settings/catalog</a>
-          </div>
+    <InlineToastProvider>
+    <form onSubmit={onSubmit} className="aod-profile-form">
+      <HoSoDuAnCard
+        form={form}
+        setField={setField}
+        taxonomies={taxonomies}
+        nicheOptions={nicheOptions}
+        pickTier={pickTier}
+        showMoney={showMoney}
+      />
+
+      <section className="aod-card aod-profiles-card">
+        <header className="aod-card__head">
+          <h2 className="aod-card__title">
+            <MSIcon name="badge" size={17} className="aod-card__title-icon" /> Affiliate Profiles
+            <span className="aod-card__count">· {participations.length}</span>
+          </h2>
+          <button
+            type="button"
+            className="aod-btn-dashed"
+            onClick={() => setPickerOpen((v) => !v)}
+            disabled={!canManage}
+            title={canManage ? 'Thêm profile vào offer' : 'Cần LEADER trở lên'}
+          >
+            <MSIcon name="add" size={14} /> Thêm profile
+          </button>
         </header>
-        <div className="p-4 grid gap-3 md:grid-cols-2 lg:grid-cols-3 text-sm">
-          <Field label="Landing domain *" hint="cố định lúc tạo">
-            <input className="lp-input w-full" value={form.landingDomain} readOnly />
-          </Field>
-          <Field label="Offer name *">
-            <input className="lp-input w-full" value={form.offerName} onChange={(e) => setField('offerName', e.target.value)} />
-          </Field>
-          <Field label="Project code" hint="set-once — cố định sau tạo">
-            <input className="lp-input w-full font-mono" value={form.projectCode ?? ''} readOnly placeholder="—" />
-          </Field>
-
-          <SelectField label="Stage" value={form.stage ?? ''} options={taxonomies.STAGE ?? []} onChange={(v) => setField('stage', v || null)} />
-          <SelectField label="Reg status" value={form.regStatus ?? ''} options={[{ value: 'Approved', parentValue: null }, { value: 'Pending', parentValue: null }, { value: 'Rejected', parentValue: null }]} onChange={(v) => setField('regStatus', v || null)} />
-          <SelectField label="Ngách lớn" value={form.nicheMajor ?? ''} options={taxonomies.NICHE_MAJOR ?? []} onChange={(v) => {
-            setField('nicheMajor', v || null);
-            // Đổi nhánh ⇒ trống niche nếu không còn hợp lệ (giữ nhất quán 2 bậc)
-            if (form.niche != null && !(taxonomies.NICHE_MINOR ?? []).some((o) => o.parentValue === v && o.value === form.niche)) {
-              setField('niche', null);
-            }
-          }} />
-          <SelectField label="Ngách nhỏ" value={form.niche ?? ''} options={nicheOptions} onChange={(v) => setField('niche', v || null)} disabled={!form.nicheMajor} hint={form.nicheMajor ? undefined : 'Chọn Ngách lớn trước'} />
-          <SelectField label="Affiliate network" value={form.affiliateNetwork ?? ''} options={taxonomies.NETWORK ?? []} onChange={(v) => setField('affiliateNetwork', v || null)} />
-          <SelectField label="Payout model" value={form.payoutModel ?? ''} options={taxonomies.COMMISSION_TYPE ?? []} onChange={(v) => setField('payoutModel', v || null)} />
-          <SelectField label="Payout terms" value={form.payoutTerms ?? ''} options={taxonomies.PAY_TERM ?? []} onChange={(v) => setField('payoutTerms', v || null)} />
-          <SelectField label="PPC status" value={form.ppcStatus ?? ''} options={taxonomies.PPC_STATUS ?? []} onChange={(v) => setField('ppcStatus', v || null)} />
-
-          <Field label="Commission %" masked={!showMoney}>
-            {showMoney ? (
-              <input className="lp-input w-full" value={form.commissionPct ?? ''} onChange={(e) => setField('commissionPct', e.target.value || null)} placeholder="0.05 = 5%" />
-            ) : (
-              <input className="lp-input w-full" readOnly placeholder="ẩn với STAFF" />
-            )}
-          </Field>
-          <Field label="Min pay" masked={!showMoney} hint="Số thật · thang MIN_PAY_TIER để bấm nhanh">
-            {showMoney ? (
-              <div className="flex gap-1">
-                <input className="lp-input flex-1" type="number" step="0.01" value={form.minPay ?? ''} onChange={(e) => setField('minPay', e.target.value || null)} />
-                <TierPicker options={taxonomies.MIN_PAY_TIER ?? []} onPick={(t) => pickTier('minPay', t)} />
-              </div>
-            ) : (
-              <input className="lp-input w-full" readOnly placeholder="ẩn với STAFF" />
-            )}
-          </Field>
-          <Field label="Traffic/mo" hint="Số thật · thang TRAFFIC_TIER để bấm nhanh · Enrich từ TrafficSnapshot">
-            <div className="flex gap-1">
-              <input className="lp-input flex-1" type="number" value={form.trafficMonthly ?? ''} onChange={(e) => setField('trafficMonthly', e.target.value ? Number(e.target.value) : null)} />
-              <TierPicker options={taxonomies.TRAFFIC_TIER ?? []} onPick={(t) => pickTier('trafficMonthly', t)} />
-            </div>
-          </Field>
-
-          <Field label="Ngày chạy">
-            <input className="lp-input w-full" type="date" value={form.startedAt ?? ''} onChange={(e) => setField('startedAt', e.target.value || null)} />
-          </Field>
-          <Field label="Ngày dừng">
-            <input className="lp-input w-full" type="date" value={form.stoppedAt ?? ''} onChange={(e) => setField('stoppedAt', e.target.value || null)} />
-          </Field>
-          <Field label="Support email">
-            <input className="lp-input w-full" type="email" value={form.supportEmail ?? ''} onChange={(e) => setField('supportEmail', e.target.value || null)} />
-          </Field>
-          <Field label="Đánh giá" hint="Số nguyên (1-5 hoặc 1-100)">
-            <input className="lp-input w-full" type="number" value={form.rating ?? ''} onChange={(e) => setField('rating', e.target.value ? Number(e.target.value) : null)} />
-          </Field>
-        </div>
-      </section>
-
-      {/* TÀI KHOẢN AFFILIATE (V4 · D51·D104) */}
-      <section className="rounded-box border border-decorative bg-surface-panel">
-        <header className="px-4 py-3 border-b border-decorative">
-          <h2 className="text-sm font-semibold text-primary">Tài khoản affiliate</h2>
-          <div className="text-xs text-secondary mt-0.5">
-            Mật khẩu mã hoá AES-256-GCM · xem bản rõ: <b>FOUNDER trở lên</b> (gác ở máy chủ · D51)
+        {pickerOpen && canManage && (
+          <div className="aod-picker-wrap">
+            <AffiliateProfilePicker onSelect={onPickerApply} applyLabel={(n) => `+ Gắn ${n} profile`} />
           </div>
-        </header>
-        <div className="p-4 grid gap-3 md:grid-cols-2 lg:grid-cols-3 text-sm">
-          <Field label="Email đăng ký">
-            <input className="lp-input w-full" type="email" value={form.regEmail ?? ''} onChange={(e) => setField('regEmail', e.target.value || null)} />
-          </Field>
-          <Field label="Mật khẩu">
-            <div className="space-y-1">
-              <input
-                className="lp-input w-full font-mono"
-                type="password"
-                autoComplete="new-password"
-                value={form.regPassword}
-                onChange={(e) => setField('regPassword', e.target.value)}
-                placeholder={form.hasRegPassword ? '••••••••  (gõ để đổi)' : 'Chưa có — gõ để lưu'}
-              />
-              {canSeeSecret && form.hasRegPassword && (
-                <button
-                  type="button"
-                  onClick={revealPassword}
-                  disabled={revealPending}
-                  className="text-xs text-link hover:underline disabled:opacity-50"
-                >
-                  {revealed != null ? `Bản rõ: ${revealed}` : (revealPending ? 'Đang đọc…' : 'Xem bản rõ')}
-                </button>
-              )}
-              {!canSeeSecret && form.hasRegPassword && (
-                <div className="text-xs text-secondary italic">Cần vai FOUNDER trở lên để xem bản rõ</div>
-              )}
-            </div>
-          </Field>
-          <Field label="Người KYC">
-            <input className="lp-input w-full" value={form.kycName ?? ''} onChange={(e) => setField('kycName', e.target.value || null)} />
-          </Field>
-          <SelectField label="Loại ví" value={form.walletType ?? ''} options={taxonomies.WALLET_TYPE ?? []} onChange={(v) => setField('walletType', v || null)} hint="Nhãn trên hồ sơ offer (khác nơi giữ tiền)" />
-          <Field label="Địa chỉ ví">
-            <input className="lp-input w-full font-mono" value={form.walletAddress ?? ''} onChange={(e) => setField('walletAddress', e.target.value || null)} />
-          </Field>
-          <Field label="Ngày đăng ký">
-            <input className="lp-input w-full" type="date" value={form.registeredAt ?? ''} onChange={(e) => setField('registeredAt', e.target.value || null)} />
-          </Field>
-        </div>
-      </section>
-
-      {/* TIÊU CHÍ ĐÃ TICK (V3) — chỉ hiển thị link mở, phần tick full ở khối V3 sau */}
-      <section className="rounded-box border border-decorative bg-surface-panel">
-        <header className="px-4 py-3 border-b border-decorative">
-          <h2 className="text-sm font-semibold text-primary">Tiêu chí đánh giá</h2>
-          <div className="text-xs text-secondary mt-0.5">
-            {form.nicheMajor
-              ? `Nhánh: ${form.nicheMajor} · ${criteriaOptions.length} tiêu chí khả dụng`
-              : 'Chọn Ngách lớn để mở danh sách tiêu chí'}
-          </div>
-        </header>
-        <div className="p-4">
-          {form.nicheMajor && criteriaOptions.length > 0 ? (
-            <CriteriaSection offerId={offerId} nicheMajor={form.nicheMajor} options={criteriaOptions} />
-          ) : (
-            <div className="text-xs text-secondary italic">Chưa có tiêu chí nào để tick.</div>
+        )}
+        <div className="aod-card__body aod-profiles-body">
+          {participations.length === 0 && (
+            <div className="aod-empty">Chưa có profile nào gắn với offer này. Bấm <b>Thêm profile</b> ở trên.</div>
           )}
+          {participations.map((row) => (
+            <ProfileAccordionRow
+              key={row.id}
+              row={row}
+              open={openParticipationId === row.id}
+              onToggle={() => setOpenParticipationId((prev) => (prev === row.id ? null : row.id))}
+              canSeeSecret={canSeeSecret}
+              canManage={canManage}
+              readAccountValue={readAccountValue}
+              setAccountField={setAccountField}
+              revealed={revealed[row.networkAccount?.id ?? -1] ?? null}
+              revealPending={revealPendingId === (row.networkAccount?.id ?? -1)}
+              onReveal={() => row.networkAccount && revealPassword(row.networkAccount.id)}
+              taxonomies={taxonomies}
+            />
+          ))}
         </div>
       </section>
 
-      {/* Save bar */}
-      <div className="flex items-center gap-3 flex-wrap">
-        <button type="submit" className="lp-btn lp-btn-primary" disabled={pending} style={{ padding: 'var(--sp-3) var(--sp-5)', fontSize: 13 }}>
+      <div className="aod-save-bar">
+        <button type="submit" className="aod-btn-primary aod-save-btn" disabled={pending}>
+          <MSIcon name="save" size={14} />
           {pending ? 'Đang lưu…' : 'Lưu thay đổi'}
         </button>
         {msg && (
-          <span className={msg.tone === 'good' ? 'text-status-good-fg text-sm' : 'text-status-bad-fg text-sm'}>
+          <span className={msg.tone === 'good' ? 'aod-badge aod-badge--ok' : 'aod-badge aod-badge--bad'}>
             {msg.text}
-          </span>
-        )}
-        {!nicheStillValid && (
-          <span className="text-status-warn-fg text-xs italic">
-            Ngách nhỏ hiện tại không thuộc nhánh mới — đã tự trống, chọn lại.
           </span>
         )}
       </div>
     </form>
+    </InlineToastProvider>
   );
 }
 
-// ─── Sub-components ─────────────────────────────────────────────────────
+// ─── Hồ sơ dự án · spec:405-452 · 4 groups ────────────────────────────
 
-function Field({ label, hint, masked, children }: { label: string; hint?: string; masked?: boolean; children: React.ReactNode }) {
+function HoSoDuAnCard({
+  form, setField, taxonomies, nicheOptions, pickTier, showMoney,
+}: {
+  form: OfferProfileInitial;
+  setField: <K extends keyof OfferProfileInitial>(k: K, v: OfferProfileInitial[K]) => void;
+  taxonomies: TaxonomyMap;
+  nicheOptions: TaxonomyValue[];
+  pickTier: (field: 'minPay' | 'trafficMonthly', v: string) => void;
+  showMoney: boolean;
+}) {
   return (
-    <label className="block">
-      <div className="text-xs text-secondary mb-1">
+    <section className="aod-card aod-hoso-card">
+      <header className="aod-card__head">
+        <h2 className="aod-card__title">
+          <MSIcon name="contact_page" size={17} className="aod-card__title-icon" /> Hồ sơ dự án
+        </h2>
+        <div className="aod-card__sub">
+          Dropdown nhập từ Danh mục · Thêm/Sửa/Xóa lựa chọn tại <Link href="/settings/catalog" className="aod-link">/settings/catalog</Link>
+        </div>
+        <span className="aod-badge aod-badge--enrich" title="Ô đánh dấu bên dưới được tự điền từ Quét Thông Tin Dự Án khi trống">
+          <MSIcon name="travel_explore" size={13} /> = tự điền từ Quét Thông Tin Dự Án khi ô trống
+        </span>
+      </header>
+
+      <div className="aod-card__body aod-hoso-body">
+        <FormGroup title="Định danh" delay={0.05}>
+          <FieldSkin label="Mã dự án" hint="cố định lúc tạo" locked>
+            <input className="aod-input-skin aod-input-skin--locked" value={form.projectCode ?? ''} readOnly placeholder="—" />
+          </FieldSkin>
+          <FieldSkin label="Landing domain *" hint="cố định lúc tạo" locked>
+            <input className="aod-input-skin aod-input-skin--locked" value={form.landingDomain} readOnly />
+          </FieldSkin>
+          <FieldSkin label="Tên dự án *">
+            <input className="aod-input-skin" value={form.offerName} onChange={(e) => setField('offerName', e.target.value)} />
+          </FieldSkin>
+          <FieldSkin label="Giai đoạn">
+            <SelectSkin value={form.stage ?? ''} options={taxonomies.STAGE ?? []} onChange={(v) => setField('stage', v || null)} placeholder="— chưa chọn —" />
+          </FieldSkin>
+        </FormGroup>
+
+        <FormGroup title="Phân loại & trạng thái" delay={0.12}>
+          <FieldSkin label="Trạng thái đăng ký">
+            <SelectSkin value={form.regStatus ?? ''} options={REG_STATUS_OPTIONS} onChange={(v) => setField('regStatus', v || null)} placeholder="— chưa chọn —" />
+          </FieldSkin>
+          <FieldSkin label="Ngách lớn">
+            <SelectSkin
+              value={form.nicheMajor ?? ''}
+              options={taxonomies.NICHE_MAJOR ?? []}
+              onChange={(v) => {
+                setField('nicheMajor', v || null);
+                if (form.niche != null && !(taxonomies.NICHE_MINOR ?? []).some((o) => o.parentValue === v && o.value === form.niche)) {
+                  setField('niche', null);
+                }
+              }}
+              placeholder="— chưa chọn —"
+            />
+          </FieldSkin>
+          <FieldSkin label="Đánh giá" hint="1–5 sao">
+            <div className="aod-rating">
+              <input
+                className="aod-input-skin aod-input-skin--num"
+                type="number"
+                min={1}
+                max={5}
+                value={form.rating ?? ''}
+                onChange={(e) => setField('rating', e.target.value ? Number(e.target.value) : null)}
+              />
+              <span className="aod-rating__stars" aria-hidden>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <span key={n} className={n <= (form.rating ?? 0) ? 'aod-rating__star aod-rating__star--on' : 'aod-rating__star'}>
+                    <MSIcon name="star" size={13} />
+                  </span>
+                ))}
+              </span>
+            </div>
+          </FieldSkin>
+          <FieldSkin label="Ngách nhỏ" hint={form.nicheMajor ? undefined : 'Chọn Ngách lớn trước'}>
+            <SelectSkin
+              value={form.niche ?? ''}
+              options={nicheOptions}
+              onChange={(v) => setField('niche', v || null)}
+              disabled={!form.nicheMajor}
+              placeholder="— chưa chọn —"
+            />
+          </FieldSkin>
+        </FormGroup>
+
+        <FormGroup title={`${MONEY_LABELS.hoaHong.label} & thanh toán`} boxed delay={0.19}>
+          <span className="aod-badge aod-badge--link-quet"><MSIcon name="travel_explore" size={13} /> LIÊN KẾT QUÉT</span>
+          <FieldSkin label="Affiliate Network" enrichLinked>
+            <SelectSkin value={form.affiliateNetwork ?? ''} options={taxonomies.NETWORK ?? []} onChange={(v) => setField('affiliateNetwork', v || null)} placeholder="— chưa chọn —" linked />
+          </FieldSkin>
+          <FieldSkin label="Commission mode" enrichLinked>
+            <SelectSkin value={form.payoutModel ?? ''} options={taxonomies.COMMISSION_TYPE ?? []} onChange={(v) => setField('payoutModel', v || null)} placeholder="— chưa chọn —" linked />
+          </FieldSkin>
+          <FieldSkin label="Commission %" masked={!showMoney} enrichLinked>
+            {showMoney ? (
+              <input className="aod-input-skin aod-input-skin--linked aod-input-skin--num" value={form.commissionPct ?? ''} onChange={(e) => setField('commissionPct', e.target.value || null)} placeholder="0.05 = 5%" />
+            ) : (
+              <input className="aod-input-skin aod-input-skin--linked" readOnly placeholder="ẩn với STAFF" />
+            )}
+          </FieldSkin>
+          <FieldSkin label="Payout Terms" enrichLinked>
+            <SelectSkin value={form.payoutTerms ?? ''} options={taxonomies.PAY_TERM ?? []} onChange={(v) => setField('payoutTerms', v || null)} placeholder="— chưa chọn —" linked />
+          </FieldSkin>
+          <FieldSkin label="Min Pay" masked={!showMoney} enrichLinked>
+            {showMoney ? (
+              <div className="aod-input-row">
+                <input className="aod-input-skin aod-input-skin--linked aod-input-skin--num" type="number" step="0.01" value={form.minPay ?? ''} onChange={(e) => setField('minPay', e.target.value || null)} />
+                <TierPicker options={taxonomies.MIN_PAY_TIER ?? []} onPick={(t) => pickTier('minPay', t)} />
+              </div>
+            ) : (
+              <input className="aod-input-skin aod-input-skin--linked" readOnly placeholder="ẩn với STAFF" />
+            )}
+          </FieldSkin>
+          <FieldSkin label="Traffic/mo" enrichLinked>
+            <div className="aod-input-row">
+              <input className="aod-input-skin aod-input-skin--linked aod-input-skin--num" type="number" value={form.trafficMonthly ?? ''} onChange={(e) => setField('trafficMonthly', e.target.value ? Number(e.target.value) : null)} />
+              <TierPicker options={taxonomies.TRAFFIC_TIER ?? []} onPick={(t) => pickTier('trafficMonthly', t)} />
+            </div>
+          </FieldSkin>
+        </FormGroup>
+
+        <FormGroup title="Vận hành" delay={0.26}>
+          <FieldSkin label="Ngày chạy">
+            <div className="aod-input-icon">
+              <MSIcon name="calendar_month" size={14} className="aod-input-icon__glyph" />
+              <input className="aod-input-skin aod-input-skin--date" type="date" value={form.startedAt ?? ''} onChange={(e) => setField('startedAt', e.target.value || null)} />
+            </div>
+          </FieldSkin>
+          <FieldSkin label="Ngày dừng">
+            <div className="aod-input-icon">
+              <MSIcon name="calendar_month" size={14} className="aod-input-icon__glyph" />
+              <input className="aod-input-skin aod-input-skin--date" type="date" value={form.stoppedAt ?? ''} onChange={(e) => setField('stoppedAt', e.target.value || null)} />
+            </div>
+          </FieldSkin>
+          <FieldSkin label="Support email">
+            <div className="aod-input-icon">
+              <MSIcon name="mail" size={14} className="aod-input-icon__glyph" />
+              <input className="aod-input-skin aod-input-skin--email" type="email" value={form.supportEmail ?? ''} onChange={(e) => setField('supportEmail', e.target.value || null)} />
+            </div>
+          </FieldSkin>
+        </FormGroup>
+      </div>
+    </section>
+  );
+}
+
+// ─── Accordion row · spec:463-495 ──────────────────────────────────────
+
+function ProfileAccordionRow({
+  row, open, onToggle, canSeeSecret, canManage, readAccountValue, setAccountField,
+  revealed, revealPending, onReveal, taxonomies,
+}: {
+  row: ParticipationRow;
+  open: boolean;
+  onToggle: () => void;
+  canSeeSecret: boolean;
+  canManage: boolean;
+  readAccountValue: (row: ParticipationRow, key: 'loginEmail' | 'payoutMethod' | 'payoutDestination') => string | null;
+  setAccountField: (accountId: number, key: 'loginEmail' | 'payoutMethod' | 'payoutDestination', value: string | null) => void;
+  revealed: string | null;
+  revealPending: boolean;
+  onReveal: () => void;
+  taxonomies: TaxonomyMap;
+}) {
+  const nameForHue = row.profile.fullName || row.profile.ownerName || row.profile.profileCode;
+  const hue = avatarHue(nameForHue);
+  const hueStyle = useMemo(() => HUE_STYLES[hue], [hue]);
+
+  const rs = row.regStatus ?? 'Pending';
+  // Full class strings (G-24c: Tailwind extractor demands literal class values).
+  const statusPill =
+    rs === 'Approved'
+      ? { cls: 'aod-badge aod-badge--active', label: 'Active' }
+      : rs === 'Rejected'
+      ? { cls: 'aod-badge aod-badge--declined', label: 'Rejected' }
+      : { cls: 'aod-badge aod-badge--pending', label: 'Pending' };
+
+  const acc = row.networkAccount;
+
+  return (
+    <div className={open ? 'aod-profile aod-profile--open' : 'aod-profile'}>
+      <button type="button" className="aod-profile__head" onClick={onToggle} aria-expanded={open} data-expanded={open}>
+        <span className="aod-avatar" style={{ background: hueStyle.bg, color: hueStyle.fg }}>
+          {(row.profile.fullName || row.profile.profileCode).slice(0, 1).toUpperCase()}
+        </span>
+        <span className="aod-profile__name">
+          {row.profile.fullName || '—'}
+          <span className="aod-profile__owner"> · {row.profile.ownerName}</span>
+        </span>
+        <span className="aod-code" title={`Participation code: ${row.code}`}>{row.code}</span>
+        <span className={statusPill.cls}>{statusPill.label}</span>
+        {canManage && (
+          <span className="aod-btn-quiet" title="Giao Affiliate Profile cho người khác (D410 · D425)">
+            <MSIcon name="sync_alt" size={13} /> Giao
+          </span>
+        )}
+        <MSIcon name="expand_more" size={18} className="aod-profile__chev" />
+      </button>
+
+      {open && (
+        <div className="aod-profile__body">
+          <div className="aod-profile__links">
+            {row.refLinks.length === 0 && <div className="aod-empty">Chưa có link ref cho profile này.</div>}
+            {row.refLinks.map((l) => {
+              const fullHref = l.fullUrl ?? '';
+              return (
+                <div key={l.id} className="aod-link-row">
+                  <span className="aod-code aod-code--link">{l.code}</span>
+                  <a href={fullHref || '#'} className="aod-link-ref" target="_blank" rel="noreferrer">
+                    <MSIcon name="link" size={13} /> ?via={l.currentViaCode}
+                    <span className="aod-link-ref__url"> · {fullHref || '—'}</span>
+                  </a>
+                  {fullHref && <CopyBtn value={fullHref} />}
+                  {canManage && (
+                    <span className="aod-btn-quiet" title="Sửa ?via= (giữ link cũ trong lịch sử · D421)">
+                      <MSIcon name="edit" size={12} /> Sửa link
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="aod-account-grid">
+            <AccountField label="Email đăng ký">
+              {acc ? (
+                <input
+                  className="aod-input-skin"
+                  type="email"
+                  value={readAccountValue(row, 'loginEmail') ?? ''}
+                  onChange={(e) => setAccountField(acc.id, 'loginEmail', e.target.value || null)}
+                  disabled={!canManage}
+                />
+              ) : (
+                <span className="aod-em">—</span>
+              )}
+            </AccountField>
+            <AccountField label="Mật khẩu">
+              {acc ? (
+                <div className="aod-password-cell">
+                  <span className="aod-input-skin aod-input-skin--mask">{revealed != null ? revealed : (acc.hasPassword ? '••••••••' : '—')}</span>
+                  {canSeeSecret && acc.hasPassword && (
+                    <button
+                      type="button"
+                      className="aod-btn-quiet aod-btn-quiet--reveal"
+                      onClick={onReveal}
+                      disabled={revealPending}
+                    >
+                      <MSIcon name="visibility" size={12} />
+                      {revealPending ? 'Đang đọc…' : (revealed != null ? 'Đã hiện' : 'Xem bản rõ')}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <span className="aod-em">—</span>
+              )}
+            </AccountField>
+            <AccountField label="Payout Method">
+              {acc ? (
+                <SelectSkin
+                  value={readAccountValue(row, 'payoutMethod') ?? ''}
+                  options={taxonomies.WALLET_TYPE ?? []}
+                  onChange={(v) => setAccountField(acc.id, 'payoutMethod', v || null)}
+                  placeholder="— chưa chọn —"
+                  disabled={!canManage}
+                />
+              ) : (
+                <span className="aod-em">—</span>
+              )}
+            </AccountField>
+            <AccountField label="Payout Linked">
+              {acc ? (
+                <input
+                  className="aod-input-skin aod-input-skin--mono"
+                  value={readAccountValue(row, 'payoutDestination') ?? ''}
+                  onChange={(e) => setAccountField(acc.id, 'payoutDestination', e.target.value || null)}
+                  disabled={!canManage}
+                />
+              ) : (
+                <span className="aod-em">—</span>
+              )}
+            </AccountField>
+            <AccountField label="Ngày đăng ký" hint="(chỉ đọc · sửa ở trang /affiliate-accounts)">
+              <span className="aod-input-skin aod-input-skin--locked aod-input-skin--date">{acc?.registeredAt ?? '—'}</span>
+            </AccountField>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Reusable field skin ──────────────────────────────────────────────
+
+function FormGroup({ title, children, boxed, delay }: { title: string; children: React.ReactNode; boxed?: boolean; delay: number }) {
+  return (
+    <div
+      className={boxed ? 'aod-form-group aod-form-group--boxed' : 'aod-form-group'}
+      style={{ animationDelay: `${delay}s` }}
+    >
+      <h3 className="aod-section-title">{title}</h3>
+      <div className="aod-form-grid">{children}</div>
+    </div>
+  );
+}
+
+function FieldSkin({ label, hint, masked, locked, enrichLinked, children }: { label: string; hint?: string; masked?: boolean; locked?: boolean; enrichLinked?: boolean; children: React.ReactNode }) {
+  return (
+    <label className="aod-field">
+      <div className="aod-field__label">
+        {enrichLinked && <MSIcon name="travel_explore" size={11} className="aod-field__linked" />}
         {label}
-        {hint && <span className="ml-1 italic">· {hint}</span>}
-        {masked && <span className="ml-1 italic text-status-warn-fg">· ẩn với STAFF</span>}
+        {hint && <span className="aod-field__hint">· {hint}</span>}
+        {locked && <MSIcon name="lock" size={11} className="aod-field__lock" />}
+        {masked && <span className="aod-field__mask">· ẩn với STAFF</span>}
       </div>
       {children}
     </label>
   );
 }
 
-function SelectField({
-  label, value, options, onChange, disabled, hint,
-}: {
-  label: string; value: string; options: TaxonomyValue[]; onChange: (v: string) => void; disabled?: boolean; hint?: string;
-}) {
+function SelectSkin({ value, options, onChange, placeholder, disabled, linked }: { value: string; options: TaxonomyValue[]; onChange: (v: string) => void; placeholder: string; disabled?: boolean; linked?: boolean }) {
   return (
-    <Field label={label} hint={hint}>
-      <select className="lp-input w-full" value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled}>
-        <option value="">— chưa chọn —</option>
+    <div className="aod-select-wrap">
+      <select
+        className={linked ? 'aod-input-skin aod-input-skin--linked aod-input-skin--select' : 'aod-input-skin aod-input-skin--select'}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+      >
+        <option value="">{placeholder}</option>
         {options.map((o) => (
           <option key={o.value} value={o.value}>{o.value}</option>
         ))}
       </select>
-    </Field>
+      <MSIcon name="unfold_more" size={13} className="aod-select-chev" />
+    </div>
+  );
+}
+
+function AccountField({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <label className="aod-field">
+      <div className="aod-field__label">
+        {label}
+        {hint && <span className="aod-field__hint"> {hint}</span>}
+      </div>
+      {children}
+    </label>
   );
 }
 
@@ -371,90 +695,24 @@ function TierPicker({ options, onPick }: { options: TaxonomyValue[]; onPick: (v:
   const [open, setOpen] = useState(false);
   if (options.length === 0) return null;
   return (
-    <div className="relative">
-      <button type="button" onClick={() => setOpen((o) => !o)} className="lp-btn inline-flex items-center gap-1" style={{ height: 32, padding: 'var(--sp-0) var(--sp-3)', fontSize: 11 }} title="Bấm bậc để điền nhanh">
-        <Icon name="expand_more" size={12} /> Bậc
+    <div className="aod-tier-picker">
+      <button type="button" className="aod-btn-quiet aod-btn-quiet--tier" onClick={() => setOpen((o) => !o)} title="Bấm bậc để điền nhanh">
+        <MSIcon name="expand_more" size={12} /> Bậc
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-1 z-dropdown rounded-md border border-decorative bg-surface-raised py-1 min-w-[120px]" style={{ boxShadow: 'var(--shadow-panel)' }}>
+        <div className="aod-tier-picker__menu">
           {options.map((o) => (
             <button
               key={o.value}
               type="button"
+              className="aod-tier-picker__item"
               onClick={() => { onPick(o.value); setOpen(false); }}
-              className="block w-full text-left px-3 py-1 text-xs hover:bg-surface-panel"
             >
               {o.value}
             </button>
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-// V3 · TIÊU CHÍ ĐỘNG — tick nhiều tiêu chí, ghi bảng nối AffiliateOfferCriterion.
-// Component đơn giản: fetch danh sách đã tick + POST toggle. Không cần local persist.
-function CriteriaSection({ offerId, nicheMajor, options }: { offerId: number; nicheMajor: string; options: TaxonomyValue[] }) {
-  const [ticked, setTicked] = useState<Set<string>>(new Set());
-  const [loaded, setLoaded] = useState(false);
-  const [pending, setPending] = useState<string | null>(null);
-
-  // Load initial ticked set
-  if (!loaded) {
-    fetch(`/api/offers/${offerId}/criteria`)
-      .then((r) => r.json())
-      .then((d) => { if (d.ok) setTicked(new Set(d.values as string[])); })
-      .catch(() => {})
-      .finally(() => setLoaded(true));
-  }
-
-  async function toggle(value: string) {
-    if (pending) return;
-    setPending(value);
-    const willAdd = !ticked.has(value);
-    try {
-      const res = await fetch(`/api/offers/${offerId}/criteria`, {
-        method: willAdd ? 'POST' : 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ value }),
-      });
-      const data = await res.json();
-      if (res.ok && data.ok) {
-        setTicked((s) => {
-          const next = new Set(s);
-          if (willAdd) next.add(value); else next.delete(value);
-          return next;
-        });
-      }
-    } finally {
-      setPending(null);
-    }
-  }
-
-  return (
-    <div className="flex flex-wrap gap-2">
-      {options.map((o) => {
-        const isTicked = ticked.has(o.value);
-        return (
-          <button
-            key={o.value}
-            type="button"
-            onClick={() => toggle(o.value)}
-            disabled={pending === o.value}
-            className={
-              (isTicked
-                ? 'px-3 py-1 rounded-full border border-status-good-line bg-status-good-bg text-status-good-fg text-xs font-medium disabled:opacity-50'
-                : 'px-3 py-1 rounded-full border border-decorative bg-surface-raised text-secondary text-xs hover:bg-surface-panel disabled:opacity-50')
-              + ' inline-flex items-center gap-1'
-            }
-          >
-            {isTicked && <Icon name="check" size={12} />}
-            {o.value}
-          </button>
-        );
-      })}
-      {!loaded && <span className="text-xs text-secondary italic">Đang tải…</span>}
     </div>
   );
 }

@@ -51,14 +51,11 @@ const DROPPED_TOKENS = [
 const EXEMPT_PATHS = new Set([
   // Historical drop migration file — its whole purpose is dropping these tokens.
   resolve(SRC_DIR, '..', 'prisma', 'migrations', '20260913155518_k_affprofile_model_2_drop_legacy', 'migration.sql'),
-  // K-AFFPROFILE-CONSUMER-SWEEP debt owned by γ skin block per D416 · D398:
-  //   ProfileForm.tsx + ProfileTab.tsx still render the 5 legacy account fields
-  //   + ppcStatus + criteria section. γ strips them in K-AOD-γ (post-M2). M1
-  //   SHIP §Notes acknowledged this debt; the server-side EDITABLE_TAY_THUAN
-  //   already rejects the fields (400 no-change · verified by kt-k7b-offer
-  //   (h)) so the client-side render is harmless until γ lands.
-  resolve(SRC_DIR, 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'ProfileForm.tsx'),
-  resolve(SRC_DIR, 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'ProfileTab.tsx'),
+  // K-AOD-γ (2026-09-14 · w-aod-g) CLOSED the ProfileForm + ProfileTab γ debt:
+  //   both files rewrote to consume participation shape + AffiliateNetworkAccount
+  //   (D420/D426) and dropped ppcStatus + CriteriaSection JSX + 5 legacy account
+  //   inputs (regEmail/kycName/walletType/walletAddress/registeredAt). The two
+  //   EXEMPT_PATHS entries that lived here (M2 · Master 2 sign-off) are removed.
 ]);
 
 const srcFiles = walk(SRC_DIR).filter((f) => !EXEMPT_PATHS.has(f));

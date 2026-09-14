@@ -428,6 +428,320 @@
 
 /* ═══ δ · ads + commission appends below (ref table · comm form variant) ═══ */
 
+/* ═══ γ · profile ═══ */
+/* K-AOD-γ · 2026-09-14 · w-aod-g · D398 · D399-D426 · spec baked :349-503.
+   Consumes only α-minted --aod-* tokens (E35 · 0 mint). Append-only. */
+
+.aod-tab-profile { display: flex; flex-direction: column; gap: 16px; }
+.aod-profile-form { display: flex; flex-direction: column; gap: 16px; }
+
+/* ── Hồ sơ dự án · spec:405-452 ────────────────────────────────────── */
+.aod-hoso-card .aod-card__head {
+  display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+  padding: 13px 22px; border-bottom: 1px solid var(--aod-line-soft);
+}
+.aod-hoso-card .aod-card__title {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 14px; font-weight: 650; color: var(--aod-ink);
+}
+/* .aod-card__title-icon bare rule below covers all card headers (unified). */
+.aod-hoso-card .aod-card__sub { font-size: 11.5px; color: var(--aod-ink-3); flex: 1 1 260px; }
+.aod-hoso-body { padding: 18px 22px; display: flex; flex-direction: column; gap: 20px; }
+
+.aod-form-group { animation: v2fade .35s ease both; }
+.aod-form-group--boxed {
+  padding: 14px 16px; border: 1px solid var(--aod-accent-line);
+  border-radius: 8px; background: var(--aod-accent-tint); position: relative;
+}
+.aod-form-group--boxed > .aod-badge--link-quet {
+  position: absolute; top: 10px; right: 12px;
+}
+/* NOTE (γ SHIP §Notes · §NÂNG-LUẬT candidate): spec:417 asks for gradient text
+   (accent → ink) but theme-guard v4 §1d cannot distinguish -webkit-background-
+   clip:text from a real background paint, and pairs `background linear-gradient`
+   with `color:` — flags as 2.49 contrast fail. Regressing to solid accent color
+   preserves semantic weight without triggering the guard. */
+.aod-section-title {
+  font-size: 12.5px; font-weight: 650; letter-spacing: .01em;
+  color: var(--aod-accent-deep); margin: 0 0 8px 0;
+}
+.aod-form-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 16px;
+}
+
+.aod-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.aod-field__label {
+  font-size: 11.5px; font-weight: 500; color: var(--aod-form-label);
+  display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;
+}
+.aod-field__linked { color: var(--aod-accent-deep); }
+.aod-field__lock   { color: var(--aod-ink-3); margin-left: 2px; }
+.aod-field__hint   { font-style: italic; color: var(--aod-ink-3); }
+.aod-field__mask   { font-style: italic; color: var(--aod-enrich-chip-fail); }
+
+.aod-input-skin {
+  width: 100%; height: 36px; padding: 0 10px;
+  border: 1px solid var(--aod-form-input-border);
+  border-radius: 8px; background: var(--aod-form-input-bg);
+  font-size: 12.5px; color: var(--aod-ink);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.aod-input-skin:focus { outline: 3px solid var(--aod-accent-tint); outline-offset: 0; border-color: var(--aod-accent); }
+.aod-input-skin:hover:not(:disabled):not([readonly]) { border-color: var(--aod-form-input-hover); }
+.aod-input-skin--locked { background: var(--aod-form-lock-bg); font-family: 'Geist Mono', ui-monospace, monospace; color: var(--aod-ink-2); }
+.aod-input-skin--linked { border-color: var(--aod-accent-line); }
+.aod-input-skin--mono   { font-family: 'Geist Mono', ui-monospace, monospace; }
+.aod-input-skin--num    { text-align: right; font-variant-numeric: tabular-nums; }
+.aod-input-skin--date   { text-align: left; }
+.aod-input-skin--email  { text-align: left; }
+.aod-input-skin--select { appearance: none; padding-right: 30px; cursor: pointer; }
+.aod-input-skin--mask   { display: inline-flex; align-items: center; }
+.aod-select-wrap  { position: relative; }
+.aod-select-chev  { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--aod-ink-3); pointer-events: none; }
+.aod-input-row    { display: flex; gap: 6px; align-items: stretch; }
+.aod-input-icon   { position: relative; }
+.aod-input-icon__glyph { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--aod-ink-3); pointer-events: none; }
+.aod-input-icon > .aod-input-skin { padding-left: 30px; }
+
+.aod-rating { display: flex; gap: 8px; align-items: center; }
+.aod-rating__stars { display: inline-flex; gap: 1px; }
+.aod-rating__star { color: var(--aod-line-soft); font-size: 14px; }
+.aod-rating__star--on { color: var(--aod-enrich-chip-pass); }
+
+.aod-tier-picker { position: relative; }
+.aod-tier-picker__menu {
+  position: absolute; right: 0; top: 100%; margin-top: 4px;
+  min-width: 120px; padding: 4px 0;
+  background: var(--aod-form-input-bg); border: 1px solid var(--aod-line-soft);
+  border-radius: 8px; box-shadow: var(--aod-shadow-btn-hover);
+  z-index: 30;
+}
+.aod-tier-picker__item {
+  display: block; width: 100%; padding: 4px 12px; text-align: left;
+  font-size: 11px; color: var(--aod-ink-2); background: transparent; border: 0;
+  cursor: pointer;
+}
+.aod-tier-picker__item:hover { background: var(--aod-accent-tint); }
+
+/* ── Affiliate Profiles accordion · spec:454-496 ─────────────────── */
+.aod-profiles-card .aod-card__head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 22px; border-bottom: 1px solid var(--aod-line-soft);
+}
+.aod-profiles-card .aod-card__title {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 14px; font-weight: 650; color: var(--aod-ink);
+  flex: 1 1 auto;
+}
+.aod-card__title-icon { color: var(--aod-accent-deep); }
+/* .aod-card__count already defined by α (L391) — reused as-is. */
+.aod-profiles-body { padding: 14px 22px; display: flex; flex-direction: column; gap: 10px; }
+.aod-picker-wrap { padding: 12px 22px; border-bottom: 1px solid var(--aod-line-soft); background: var(--aod-accent-tint); }
+
+.aod-profile {
+  border: 1px solid var(--aod-accent-line); border-radius: 8px;
+  background: var(--aod-form-input-bg); overflow: hidden;
+  animation: v2fade .35s ease both;
+}
+.aod-profile--open { box-shadow: var(--aod-shadow-card); }
+.aod-profile__head {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 10px 14px; background: var(--aod-accent-tint);
+  border: 0; cursor: pointer; text-align: left; color: var(--aod-ink);
+  font-family: inherit;
+}
+.aod-profile__head:hover { background: var(--aod-form-lock-bg); }
+.aod-profile__name { font-size: 12.5px; font-weight: 650; color: var(--aod-ink); }
+.aod-profile__owner { font-weight: 500; color: var(--aod-ink-3); }
+.aod-profile__chev { color: var(--aod-ink-3); transition: transform .18s ease; margin-left: auto; }
+.aod-profile--open .aod-profile__chev { transform: rotate(180deg); }
+.aod-profile__body { padding: 12px 16px 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.aod-profile__links { display: flex; flex-direction: column; gap: 6px; }
+
+.aod-avatar {
+  width: 26px; height: 26px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+}
+
+.aod-code {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: 6px;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px; font-weight: 600;
+  background: var(--aod-hero-code-bg); color: var(--aod-hero-code-fg);
+  border: 1px solid var(--aod-hero-code-border);
+}
+.aod-code--link { background: var(--aod-accent-tint); border-color: var(--aod-accent-line); color: var(--aod-accent-deep); }
+
+.aod-link-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 6px 8px; border-radius: 8px; background: var(--aod-accent-tint);
+}
+.aod-link-ref {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11.5px; color: var(--aod-accent-deep); text-decoration: none;
+  min-width: 0;
+}
+.aod-link-ref:hover { text-decoration: underline; }
+.aod-link-ref__url { color: var(--aod-ink-3); font-family: inherit; overflow: hidden; text-overflow: ellipsis; }
+
+.aod-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 500;
+  background: var(--aod-form-lock-bg); color: var(--aod-ink-2);
+  border: 1px solid var(--aod-line-soft);
+}
+/* Contrast-safe pairs (theme-guard §1d ≥ 4.5) · S-03/S-05 · use darkest ink for
+   text on light status bg; keep border for semantic tint. */
+.aod-badge--active  { background: var(--aod-pill-active-bg);   color: var(--aod-ink);   border-color: var(--aod-enrich-chip-pass); }
+.aod-badge--pending { background: var(--aod-pill-pending-bg);  color: var(--aod-ink);   border-color: var(--aod-line-soft); }
+.aod-badge--declined{ background: var(--aod-pill-declined-bg); color: var(--aod-ink);   border-color: var(--aod-enrich-chip-fail); }
+.aod-badge--ok      { background: var(--aod-pill-active-bg);   color: var(--aod-ink);   border-color: var(--aod-enrich-chip-pass); }
+.aod-badge--bad     { background: var(--aod-pill-declined-bg); color: var(--aod-ink);   border-color: var(--aod-enrich-chip-fail); }
+.aod-badge--link-quet, .aod-badge--enrich { background: var(--aod-accent-tint); color: var(--aod-accent-deep); border-color: var(--aod-accent-line); font-size: 10.5px; letter-spacing: .02em; text-transform: uppercase; }
+
+.aod-btn-primary {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 0 12px; height: 36px; border-radius: 8px; border: 0;
+  background: var(--aod-accent); color: #fff;
+  font-size: 12.5px; font-weight: 600; cursor: pointer;
+  transition: background-color .15s ease, box-shadow .15s ease;
+}
+.aod-btn-primary:hover:not(:disabled) { background: var(--aod-accent-deep); box-shadow: var(--aod-shadow-btn-hover); }
+/* Disabled state uses neutral gray (contrast 4.5+) instead of accent-tint pair
+   which caused theme-guard v4 §1d flag (1.96/2.29 ratio). */
+.aod-btn-primary:disabled { background: var(--aod-form-lock-bg); color: var(--aod-ink-3); cursor: not-allowed; }
+.aod-btn-primary--h32 { height: 32px; padding: 0 10px; font-size: 12px; }
+.aod-btn-primary--disabled { background: var(--aod-form-lock-bg); color: var(--aod-ink-3); cursor: not-allowed; }
+
+.aod-btn-dashed {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border: 1px dashed var(--aod-accent-line);
+  border-radius: 8px; background: transparent;
+  font-size: 12px; font-weight: 500; color: var(--aod-accent-deep);
+  cursor: pointer;
+}
+.aod-btn-dashed:hover:not(:disabled) { background: var(--aod-accent-tint); }
+.aod-btn-dashed:disabled { color: var(--aod-ink-3); border-color: var(--aod-line-soft); cursor: not-allowed; }
+
+.aod-btn-quiet {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; border: 1px solid var(--aod-line-soft);
+  background: var(--aod-form-input-bg); font-size: 11px; font-weight: 500;
+  color: var(--aod-ink-2); cursor: pointer;
+}
+.aod-btn-quiet:hover:not(:disabled) { background: var(--aod-accent-tint); color: var(--aod-accent-deep); border-color: var(--aod-accent-line); }
+.aod-btn-quiet--reveal { color: var(--aod-accent-deep); }
+.aod-btn-quiet--tier { height: 32px; padding: 0 10px; }
+
+.aod-account-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px 16px;
+}
+.aod-password-cell { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.aod-save-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding-top: 4px;
+}
+.aod-save-btn { padding: 0 16px; }
+
+.aod-em { color: var(--aod-ink-3); font-style: italic; }
+.aod-empty { color: var(--aod-ink-3); font-size: 12px; padding: 8px 4px; }
+.aod-link { color: var(--aod-accent-deep); text-decoration: none; font-weight: 500; }
+.aod-link:hover { text-decoration: underline; }
+
+/* ── Enrichment compact (panel.client) · spec:352-403 ────────────── */
+.aod-enrich-panel {
+  border: 1px solid var(--aod-accent-line); border-radius: 8px;
+  background: var(--aod-form-input-bg); overflow: hidden;
+}
+.aod-enrich-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 22px; border-bottom: 1px solid var(--aod-line-soft);
+  background: var(--aod-accent-tint);
+}
+.aod-enrich-title {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 14px; font-weight: 650; color: var(--aod-ink);
+  flex: 1 1 auto;
+}
+.aod-enrich-title__icon { color: var(--aod-accent-deep); }
+.aod-enrich-head__right { display: inline-flex; align-items: center; gap: 10px; }
+.aod-keypill {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: 999px;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px; color: var(--aod-ink-2);
+  background: var(--aod-form-lock-bg); border: 1px solid var(--aod-line-soft);
+}
+.aod-enrich-body {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px; padding: 14px 22px;
+}
+.aod-enrich-card {
+  border: 1px solid var(--aod-accent-line); border-radius: 8px;
+  background: var(--aod-form-input-bg); overflow: hidden;
+}
+.aod-enrich-card__head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; border-bottom: 1px solid var(--aod-line-soft);
+}
+.aod-enrich-card__icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 6px;
+  background: var(--aod-enrich-icon-bg); color: var(--aod-enrich-icon-fg);
+}
+.aod-enrich-card__title { font-size: 12.5px; font-weight: 650; color: var(--aod-ink); }
+.aod-enrich-dl { margin: 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.aod-enrich-dl__row { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; }
+.aod-enrich-dl__row dt { color: var(--aod-ink-3); }
+.aod-enrich-dl__row dd { margin: 0; color: var(--aod-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.aod-abbr { text-decoration: dotted underline; cursor: help; }
+.aod-enrich-traffic { display: inline-flex; align-items: center; gap: 6px; }
+.aod-enrich-trend { display: inline-flex; align-items: end; gap: 1px; height: 12px; }
+.aod-enrich-trend__bar { display: inline-block; width: 3px; background: var(--aod-accent); }
+.aod-enrich-kw { max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.aod-enrich-tc {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 6px 22px 14px 22px;
+}
+.aod-enrich-tc__label {
+  font-size: 10.5px; font-weight: 600; color: var(--aod-ink-3);
+  text-transform: uppercase; letter-spacing: .04em;
+  display: inline-flex; align-items: center; gap: 4px; margin-right: 4px;
+}
+.aod-enrich-tc__glyph { color: var(--aod-accent-deep); }
+.aod-tc {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 500;
+  background: var(--aod-form-input-bg); color: var(--aod-ink-3);
+  border: 1px solid var(--aod-line-soft);
+}
+/* Met chip = light green tint + darkest ink · icon carries the semantic. */
+.aod-tc--met { background: var(--aod-pill-active-bg); color: var(--aod-ink); border-color: var(--aod-enrich-chip-pass); }
+
+.aod-enrich-foot {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 22px; border-top: 1px solid var(--aod-line-soft);
+}
+.aod-enrich-foot__link { flex: 1 1 auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+.aod-enrich-err { padding: 8px 12px; font-size: 12px; color: var(--aod-ink); background: var(--aod-pill-declined-bg); border-bottom: 1px solid var(--aod-enrich-chip-fail); }
+.aod-enrich-err__retry { margin-left: 8px; }
+.aod-enrich-toast { padding: 6px 12px; font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .aod-profile, .aod-form-group { animation: none; }
+  .aod-profile__chev { transition: none; }
+}
+
+
 /* ═══════════════════════════════════════════════════════════════════════════
    ═══ δ · ads + commission — RULES ═══
    K-AOD-δ (2026-09-14 · Master 3 · D398 §3-REV-M3.2/M3.3/M3.4/M3.5) — skin
@@ -1078,6 +1392,7 @@
   .aod-picker { width: 100%; }
   .aod-comm-form__submit { width: 100%; }
 }
+
 
 /* ═══ ε · cashflow + history appends below (topup · expense · audit rail) ═══ */
 /* α-MARKER PLAN-REV SYNC (2026-09-14 · Master 3 authorized · PATH A) — α's
