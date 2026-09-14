@@ -413,21 +413,23 @@ export function DomainEnrichmentPanel(props: DomainEnrichmentPanelProps): ReactE
 
   const tcRow = (
     <div className="aod-enrich-tc">
-      <span className="aod-enrich-tc__label">
+      <div className="aod-enrich-tc__label">
         <MSIcon name="checklist" size={11} className="aod-enrich-tc__glyph" /> Tiêu chí đánh giá
-      </span>
-      <span className={row?.tc1 ? 'aod-tc aod-tc--met' : 'aod-tc'} title="Nhà Quảng Cáo trong 45 ngày">
-        {row?.tc1 && <MSIcon name="check" size={11} />} TC1 (NQC)
-      </span>
-      <span className={row?.tc2 ? 'aod-tc aod-tc--met' : 'aod-tc'} title="Traffic đang tăng qua 3 tháng">
-        {row?.tc2 && <MSIcon name="check" size={11} />} TC2 (TREND)
-      </span>
-      <span className={row?.tc3 ? 'aod-tc aod-tc--met' : 'aod-tc'} title="Lifetime hoặc recurring ≥ 6 tháng">
-        {row?.tc3 && <MSIcon name="check" size={11} />} TC3 (Recurring/Subscription)
-      </span>
-      <span className={row?.tc4 ? 'aod-tc aod-tc--met' : 'aod-tc'} title="Enterprise/Team plan hoặc subscription physical">
-        {row?.tc4 && <MSIcon name="check" size={11} />} TC4 (Enterprise/Team)
-      </span>
+      </div>
+      <div className="aod-enrich-tc__chips">
+        <span className={row?.tc1 ? 'aod-tc aod-tc--met' : 'aod-tc'} title="Nhà Quảng Cáo trong 45 ngày">
+          {row?.tc1 && <MSIcon name="check" size={11} />} TC1 (NQC)
+        </span>
+        <span className={row?.tc2 ? 'aod-tc aod-tc--met' : 'aod-tc'} title="Traffic đang tăng qua 3 tháng">
+          {row?.tc2 && <MSIcon name="check" size={11} />} TC2 (TREND)
+        </span>
+        <span className={row?.tc3 ? 'aod-tc aod-tc--met' : 'aod-tc'} title="Lifetime hoặc recurring ≥ 6 tháng">
+          {row?.tc3 && <MSIcon name="check" size={11} />} TC3 (Recurring/Subscription)
+        </span>
+        <span className={row?.tc4 ? 'aod-tc aod-tc--met' : 'aod-tc'} title="Enterprise/Team plan hoặc subscription physical">
+          {row?.tc4 && <MSIcon name="check" size={11} />} TC4 (Enterprise/Team)
+        </span>
+      </div>
     </div>
   );
 
@@ -512,9 +514,9 @@ export function DomainEnrichmentPanel(props: DomainEnrichmentPanelProps): ReactE
               </dd>
             </div>
           </dl>
+          {tcRow}
         </div>
       </div>
-      {tcRow}
       {writeBack && (
         <div className="aod-enrich-foot">
           {linkTarget && (

@@ -1946,6 +1946,12 @@ html {
   --aod-audit-dot:         #6d28d9; /* consumer: ε · spec:833 audit event dot */
   --aod-audit-actor-fg:    #5b21b6; /* consumer: ε · spec:855 audit actor */
   --aod-audit-time-fg:     #71717a; /* consumer: ε · spec:860 audit timestamp */
+  /* γ M4-HF · spec:430 rating stars amber + spec:385 TC card-inline separator.
+     `--aod-enrich-chip-pass` (green) was miscast onto stars in kỳ 2; amber
+     tokens split the semantic so stars render distinct from TC-pass chips. */
+  --aod-star-on:           #f59e0b; /* consumer: γ · spec:430 rating filled star (amber-500) */
+  --aod-star-off:          #e4e4e7; /* consumer: γ · spec:430 rating unfilled star (zinc-200) */
+  --aod-tc-sep:            #f4f0fd; /* consumer: γ · spec:385 TC row border-top separator (violet-tinted hairline inside enrich card) */
 
   /* Timeframe pill · spec:53-63 · α consumers */
   --aod-tf-track-bg:       #f4f4f5; /* spec:53 */
