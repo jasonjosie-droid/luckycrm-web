@@ -422,26 +422,23 @@
 .aod-td--num { font-variant-numeric: tabular-nums; text-align: right; }
 .aod-row:hover { background: var(--aod-accent-tint); }
 
-/* ═══ β · cockpit/profile appends below (KPI · hero · timeline · staff) ═══ */
+/* ═══ β · cockpit appends below (KPI · hero · timeline · staff) ═══ */
 
-/* ═══ γ · ads/commission appends below (ref table · enrichment · comm form) ═══ */
+/* ═══ γ · profile appends below (enrichment compact · form) ═══ */
 
-/* ═══ δ · cashflow appends below (topup · expense) ═══ */
-
-/* ═══ ε · history appends below (audit rail) ═══ */
+/* ═══ δ · ads + commission appends below (ref table · comm form variant) ═══ */
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   ═══ δ · ads + commission ═══
+   ═══ δ · ads + commission — RULES ═══
    K-AOD-δ (2026-09-14 · Master 3 · D398 §3-REV-M3.2/M3.3/M3.4/M3.5) — skin
    rules for AdsTab + CommissionTab + CommissionEntryForm variant. Zero new
    `--aod-*` tokens minted here (α owns globals.css). All values reference
    tokens α minted or spec-baked hex only where a token would collide with
    sibling blocks. spec:504-716 (ads + commission tabs).
-   Marker legacy note: pre-D416 seed marker for this slot read "cashflow" —
-   ε rename lands in parallel to align semantic to δ = ads + commission.
-   Append-only under this marker; never edit β/γ/ε rules above. */
+   Chain-merge collapse UNION (14/09 · Master 3 authorized) — ε renamed the
+   4 markers at L425-430 as canonical; δ rules re-consolidated directly
+   under the canonical δ marker at L429. Zero rule changed at collapse. */
 
-/* ─── δ wrappers ────────────────────────────────────────────────────────── */
 .aod-ads-wrap,
 .aod-comm-wrap {
   display: flex;
@@ -1080,4 +1077,244 @@
   .aod-comm-form__field--amount { width: 100%; min-width: 0; }
   .aod-picker { width: 100%; }
   .aod-comm-form__submit { width: 100%; }
+}
+
+/* ═══ ε · cashflow + history appends below (topup · expense · audit rail) ═══ */
+/* α-MARKER PLAN-REV SYNC (2026-09-14 · Master 3 authorized · PATH A) — α's
+   original 4 markers cited pre-D416 plan; current plan per RULES_COMMON §1
+   shuffled block ownership. Marker text renamed to match current ownership;
+   ZERO α CSS rule deleted or modified. See SHIP §Off-prompt. */
+
+/* K-AOD-ε · pill classes consumed by both cashflow tables and history rows.
+   Tokens minted by α at globals.css K-AOD-α block (lines 1896-1928). */
+.aod-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--aod-fs-10);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.aod-pill--cat {
+  background: var(--aod-line-soft);
+  color: var(--aod-ink-3);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 2px 8px;
+  border-color: var(--aod-line);
+}
+.aod-pill--refunded {
+  background: var(--aod-pill-refunded-bg);
+  color: var(--aod-pill-refunded-fg);
+  border-color: var(--aod-pill-refunded-border);
+}
+.aod-pill--declined {
+  background: var(--aod-pill-declined-bg);
+  color: var(--aod-pill-declined-fg);
+  border-color: var(--aod-pill-declined-border);
+}
+.aod-pill--code {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: var(--aod-fs-10);
+  font-weight: 700;
+  color: var(--aod-accent-ink);
+  background: var(--aod-surface);
+  border: 1px solid var(--aod-accent-200);
+  border-radius: 6px;
+  padding: 2px 8px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.aod-mute { color: var(--aod-mute-3); }
+
+/* Data-tone colors — apply to text of a money cell. Positive for inflow
+   (topup · deposit · approved commission); negative for outflow (expense
+   · refund · rejected commission). */
+.aod-data-pos { color: var(--aod-spine-cashflow-label-a); font-variant-numeric: tabular-nums; font-weight: 700; }
+.aod-data-neg { color: var(--aod-th-red-fg); font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* Card head for ε tabs · spec:723/764/826. Named .aod-tab-head* to avoid
+   colliding with α's .aod-card__head (which is a horizontal flex row for
+   β's KPI cards); ε needs h2-above-sub block layout. */
+.aod-tab-head {
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--aod-line-soft);
+}
+.aod-tab-head__title {
+  margin: 0;
+  font-size: var(--aod-fs-14);
+  font-weight: 650;
+  color: var(--aod-ink);
+}
+.aod-tab-head__count { color: var(--aod-mute-2); font-weight: 500; }
+.aod-tab-head__sub {
+  font-size: var(--aod-fs-11-5);
+  color: var(--aod-mute);
+  margin-top: 2px;
+}
+.aod-tab-head__sub-link {
+  color: var(--aod-accent-deep);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.aod-tab-head__sub-link:hover { color: var(--aod-accent); text-decoration: underline; }
+.aod-card__scroll-x { overflow-x: auto; }
+.aod-card__empty-note {
+  padding: 24px 22px;
+  text-align: center;
+  font-size: var(--aod-fs-12);
+  color: var(--aod-mute);
+}
+.aod-card--cashflow { background: var(--aod-surface); border: 1px solid var(--aod-line); border-radius: var(--aod-r-12); box-shadow: var(--aod-shadow-card); overflow: hidden; }
+.aod-card--cashflow + .aod-card--cashflow { margin-top: 16px; }
+.aod-card--history  { background: var(--aod-surface); border: 1px solid var(--aod-line); border-radius: var(--aod-r-12); box-shadow: var(--aod-shadow-card); overflow: hidden; animation: v2fade 0.3s ease-out backwards; }
+
+.aod-th--right { text-align: right; }
+.aod-th--group-end { border-right: 1px solid var(--aod-line); }
+
+/* ─── Cashflow · Chi Phí Khác table ───────────────────────────────────── */
+.aod-table--cashflow-expense .aod-td--date { font-size: var(--aod-fs-11-5); color: var(--aod-mute); }
+.aod-table--cashflow-expense .aod-td--amount { padding-right: 22px; }
+
+/* ─── Cashflow · Thống Kê Nạp Tiền table (10 cols) ──────────────────────
+   Column-family hue tinting per spec:767-776. Wide table; min-width lets
+   the 10 cols keep readable width on 1280 viewports. */
+.aod-table--cashflow-topup { min-width: 1400px; }
+.aod-table--cashflow-topup .aod-td--teal-bg    { background: color-mix(in srgb, var(--aod-th-teal-bg) 55%, transparent); }
+.aod-table--cashflow-topup .aod-td--violet-tint { background: color-mix(in srgb, var(--aod-th-violet-bg) 45%, transparent); }
+.aod-table--cashflow-topup .aod-td--sky-bg    { background: color-mix(in srgb, var(--aod-th-sky-bg) 55%, transparent); }
+.aod-table--cashflow-topup .aod-td--amber-bg  { background: color-mix(in srgb, var(--aod-th-amber-bg) 40%, transparent); }
+.aod-table--cashflow-topup .aod-td--cid       { color: var(--aod-th-teal-fg); font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 600; }
+.aod-table--cashflow-topup .aod-td--gpm       { color: var(--aod-th-teal-fg); font-size: var(--aod-fs-11-5); }
+.aod-table--cashflow-topup .aod-td--deposit   { color: var(--aod-th-sky-fg); }
+.aod-table--cashflow-topup .aod-td--notes     { color: var(--aod-mute); font-size: var(--aod-fs-11-5); padding-right: 22px; }
+.aod-table--cashflow-topup .aod-td--refund-amount { color: var(--aod-th-amber-fg); font-weight: 650; }
+.aod-linkref {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: var(--aod-fs-11);
+  font-weight: 600;
+  color: var(--aod-accent-deep);
+}
+.aod-linkref__code { color: var(--aod-accent-deep); }
+.aod-linkref__via  { color: var(--aod-accent); }
+.aod-refund-to__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--aod-fs-11-5);
+  font-weight: 600;
+  color: var(--aod-ink);
+}
+.aod-refund-to__meta {
+  font-size: var(--aod-fs-10);
+  color: var(--aod-mute-2);
+  margin-top: 2px;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+}
+
+/* ─── History · Audit log table (7 cols) · spec:825-919 ─────────────────
+   Money rows carry inset-bar + gradient bg via .aod-audit-row--{pos,neg}. */
+.aod-table--history { min-width: 1250px; }
+.aod-audit-row td { transition: background 0.1s; }
+.aod-audit-row--pos {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--aod-spine-cashflow-bg) 90%, transparent), transparent 70%);
+  box-shadow: inset 3px 0 0 var(--aod-spine-cashflow-arrow);
+}
+.aod-audit-row--neg {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--aod-th-red-bg) 70%, transparent), transparent 70%);
+  box-shadow: inset 3px 0 0 var(--aod-th-red-fg);
+}
+.aod-audit-row:hover { background: var(--aod-accent-tint); }
+
+.aod-td--audit-time  { font-family: 'Geist Mono', ui-monospace, monospace; font-size: var(--aod-fs-11); color: var(--aod-mute); white-space: nowrap; padding-left: 22px; }
+.aod-td--audit-delta { padding-right: 22px; font-size: var(--aod-fs-12); }
+
+.aod-actor {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--aod-ink-2);
+  white-space: nowrap;
+}
+.aod-actor__avatar {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Spec:855 literally 8px on a 17px circle; DS scale floor is --aod-fs-10
+     (10px). We accept the 2px drift up — a 17px avatar letter at 10px is
+     still legible and stays inside the circle. SHIP §Guards notes the
+     spec-parity drift. */
+  font-size: var(--aod-fs-10);
+  font-weight: 700;
+}
+.aod-actor__avatar--violet  { background: var(--aod-staff-avatar-a); color: var(--aod-staff-avatar-fg); }
+.aod-actor__avatar--cyan    { background: var(--aod-spine-profile-bg); color: var(--aod-spine-profile-label-a); }
+.aod-actor__avatar--emerald { background: var(--aod-spine-cashflow-bg); color: var(--aod-spine-cashflow-label-a); }
+.aod-actor__avatar--orange  { background: var(--aod-spine-ads-bg); color: var(--aod-spine-ads-label-a); }
+.aod-actor__avatar--rose    { background: var(--aod-spine-history-bg); color: var(--aod-spine-history-label-a); }
+.aod-actor__avatar--zinc    { background: var(--aod-line-soft); color: var(--aod-ink-3); }
+
+/* Trục chip · one hue class per axis · row = 1 line = ③ vế DỄ MỞ RỘNG */
+.aod-audit-truc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--aod-fs-10);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.aod-audit-truc--zinc    { background: var(--aod-line-soft);         color: var(--aod-ink-2); }
+.aod-audit-truc--cyan    { background: var(--aod-spine-profile-bg);  color: var(--aod-spine-profile-chip-b); }
+.aod-audit-truc--orange  { background: var(--aod-spine-ads-bg);      color: var(--aod-spine-ads-chip-b); }
+.aod-audit-truc--violet  { background: var(--aod-spine-commission-bg); color: var(--aod-spine-commission-chip-b); }
+.aod-audit-truc--emerald { background: var(--aod-spine-cashflow-bg); color: var(--aod-spine-cashflow-chip-b); }
+
+/* Action chip — mono, hue-matched to trục */
+.aod-audit-action {
+  display: inline-block;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  /* Spec:842 uses 10.5px; DS scale nearest is --aod-fs-10 (10px). 0.5px
+     drift is imperceptible for a mono chip. */
+  font-size: var(--aod-fs-10);
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.aod-audit-action--zinc    { background: var(--aod-line-soft);         color: var(--aod-ink-2); }
+.aod-audit-action--cyan    { background: var(--aod-spine-profile-bg);  color: var(--aod-spine-profile-chip-b); }
+.aod-audit-action--orange  { background: var(--aod-spine-ads-bg);      color: var(--aod-spine-ads-chip-b); }
+.aod-audit-action--violet  { background: var(--aod-spine-commission-bg); color: var(--aod-spine-commission-chip-b); }
+.aod-audit-action--emerald { background: var(--aod-spine-cashflow-bg); color: var(--aod-spine-cashflow-chip-b); }
+
+.aod-audit-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--aod-fs-11-5);
+  white-space: nowrap;
+}
+.aod-audit-change__from { color: var(--aod-mute-2); }
+.aod-audit-change__to   { color: var(--aod-ink); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .aod-card--history { animation: none; }
+  .aod-audit-row td { transition: none; }
 }

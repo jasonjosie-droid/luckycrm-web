@@ -133,9 +133,11 @@ test('AdsTab · zero inline hex/rgba in TSX (theme-guard · §6-VẾ vế ② ·
 
 test('CSS · δ marker present and δ appends land under it', () => {
   const css = read(SKIN_CSS);
-  assert.match(css, /═══ δ · ads \+ commission ═══/, 'expected marker `/* ═══ δ · ads + commission ═══ */` (post-ε rename target)');
-  // Sanity: rule counts under δ are non-trivial (spec surface is large).
-  const deltaIdx = css.indexOf('═══ δ · ads + commission ═══');
+  // Post-chain-merge-collapse (14/09 · Master 3 UNION): ε renamed the marker
+  // to `/* ═══ δ · ads + commission appends below (ref table · comm form
+  // variant) ═══ */`. Match the semantic prefix "δ · ads + commission".
+  assert.match(css, /═══ δ · ads \+ commission[^═]*═══/, 'expected δ marker with "ads + commission" semantic (post-ε rename · post-collapse)');
+  const deltaIdx = css.search(/═══ δ · ads \+ commission[^═]*═══/);
   assert.ok(deltaIdx > 0, 'δ marker must be findable');
   const afterMarker = css.slice(deltaIdx);
   const ruleCount = (afterMarker.match(/^\.aod-/gm) ?? []).length;

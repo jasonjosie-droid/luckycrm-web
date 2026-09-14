@@ -858,7 +858,7 @@ function runMutS3(patchFn, label) {
   // AffiliateOffer (findUnique for compact-mode initialEnrichment hydration).
   // Target: 319.
   assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 324,
-    `[MUT⑳] shift phải bằng ĐÚNG 324 db edges (prior 323 · K-AOD-δ 14/09 · Master 3 · CommissionTab thêm 1 net db edge: offerProfileParticipation.findMany (picker groupLabel source · §3-REV-M3.4) — after atlas (from,to,kind) dedupe with existing offerProfileParticipation.findMany from other consumers, net +1). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+    `[MUT⑳] shift phải bằng ĐÚNG 324 db edges (prior 323 · K-AOD-ε +1 net db edge — HistoryTab adds prisma.offerProfileParticipation.findMany for participation-scope audit query; CashflowTab adds prisma.googleAdsAccount.findMany for GPM Profile lookup but that edge already exists elsewhere so no net add; net +1 after atlas dedupe · K-AOD-δ CommissionTab prisma.offerProfileParticipation.findMany (picker groupLabel source · §3-REV-M3.4) dedupes to the SAME (from,to,kind) edge as ε's audit query → absorbed by atlas dedupe, no additional shift). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

@@ -1,50 +1,63 @@
-// IA/N1b-2 (2026-08-12) · Tab 5 · Cashflow (read-only v1)
+// K-AOD-ε (2026-09-14 · D398 §Cashflow · D407 Total Deposit · D421 via history · D433 kỳ 4 refund debt)
 //
-// §4.5 hàng 5:
-//   · Expense (affiliateOfferId schema:1454) + CampaignTopup (:1470) theo offer
-//   · KHÔNG form nhập — nhập vẫn ở /treasury (P6). Model có sẵn, không thêm mới.
+// Tab: /affiliate-offers/[id]?tab=cashflow. Two cards per spec:717-822:
+//   1. "Chi Phí Khác"  · 4 cols  · Expense scoped to offer   · spec:720-756
+//   2. "Thống Kê Nạp Tiền" · 10 cols · CampaignTopup scoped to offer · spec:758-820
+//
+// Data path (§3-REV-M3.2 · measured at 3fc1b17 · Path C · writer repoint kỳ 4):
+//   · Expense    → offer via existing `affiliateOfferId` legacy col (nullable).
+//   · Topup      → offer via existing `affiliateOfferId` (nullable). New cols
+//                  `refLinkId` / `participationId` are landed but the writer
+//                  still fills only the legacy col (K-TOPUP-REFUND · K-MONEY-
+//                  GRAIN kỳ 4). When `refLinkId` IS present we render the Link
+//                  Ref cell + `?via=<currentViaCode>` per D421; otherwise `—`.
+//   · GPM Profile lookup → separate `googleAdsAccount.findMany` on distinct
+//                  CIDs, keyed by CID (+1 query · declared in ⑥ vế).
+//
+// Refund cells (Amount + To) stay `—` until K-TOPUP-REFUND kỳ 4 wires the
+// per-topup refund payload writer. Refund Status renders `topup.status` when
+// value ∈ {REFUNDED, FAILED} (D407 note); other values collapse to `—`.
 
+import 'server-only';
 import { prisma } from '@/lib/db';
+import { fmtDate, fmtMoney, num } from '@/lib/format';
+import { MSIcon } from '@/components/shell/icons';
 
 export type CashflowTabProps = {
   offerId: number;
   workspaceIds: number[];
 };
 
-// Expense.date + CampaignTopup.date là String "YYYY-MM-DD" (schema:1431, 1454).
-function fmtDate(d: string | null | undefined): string {
-  if (!d) return '—';
-  return d.slice(0, 10);
-}
+const TREASURY_HREF = '/treasury/fund';
 
-function fmtMoney(n: number | null | undefined, ccy: string | null | undefined): string {
-  if (n == null || !Number.isFinite(n)) return '—';
-  return `${ccy ? ccy + ' ' : ''}${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+function fmtUsdSigned(n: number, sign: '+' | '-'): string {
+  const magnitude = Math.abs(n).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  return `${sign}$${magnitude}`;
 }
 
 export async function CashflowTab({ offerId, workspaceIds }: CashflowTabProps) {
+  const wsFilter = workspaceIds.length ? { workspaceId: { in: workspaceIds } } : {};
+
   const [expenses, topups] = await Promise.all([
     prisma.expense.findMany({
-      where: {
-        affiliateOfferId: offerId,
-        ...(workspaceIds.length ? { workspaceId: { in: workspaceIds } } : {}),
-      },
+      where: { affiliateOfferId: offerId, ...wsFilter },
       select: {
         id: true,
         date: true,
         category: true,
         description: true,
         amount: true,
+        amountUsd: true,
         currency: true,
       },
       orderBy: { date: 'desc' },
       take: 100,
     }),
     prisma.campaignTopup.findMany({
-      where: {
-        affiliateOfferId: offerId,
-        ...(workspaceIds.length ? { workspaceId: { in: workspaceIds } } : {}),
-      },
+      where: { affiliateOfferId: offerId, ...wsFilter },
       select: {
         id: true,
         date: true,
@@ -52,92 +65,221 @@ export async function CashflowTab({ offerId, workspaceIds }: CashflowTabProps) {
         amount: true,
         currency: true,
         note: true,
+        status: true,
+        destinationAccount: { select: { id: true, name: true, kind: true } },
+        affiliateOffer: { select: { id: true, projectCode: true } },
+        refLink: {
+          select: {
+            id: true,
+            code: true,
+            currentViaCode: true,
+            participation: {
+              select: {
+                code: true,
+                profile: { select: { profileCode: true, fullName: true } },
+              },
+            },
+          },
+        },
       },
       orderBy: { date: 'desc' },
       take: 100,
     }),
   ]);
 
+  // Distinct non-null CIDs → GPM Profile lookup (⑥ vế +1 query declared).
+  const cids = Array.from(
+    new Set(topups.map((t) => t.cid).filter((c): c is string => c != null && c.length > 0)),
+  );
+  const cidToProfileName = new Map<string, string>();
+  if (cids.length) {
+    const accounts = await prisma.googleAdsAccount.findMany({
+      where: { cid: { in: cids } },
+      select: { cid: true, primaryGpmProfile: { select: { profileName: true } } },
+    });
+    for (const a of accounts) {
+      if (a.cid && a.primaryGpmProfile?.profileName) {
+        cidToProfileName.set(a.cid, a.primaryGpmProfile.profileName);
+      }
+    }
+  }
+
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      {/* Expense theo offer */}
-      <section className="rounded-box border border-decorative bg-surface-panel">
-        <header className="px-4 py-3 border-b border-decorative">
-          <h2 className="text-sm font-semibold text-primary">
-            Expense · <span className="text-secondary font-normal">{expenses.length}</span>
+    <div className="aod-cashflow">
+      {/* ─── Card 1 · Chi Phí Khác · spec:720-756 ─────────────────────────── */}
+      <section className="aod-card aod-card--cashflow">
+        <header className="aod-tab-head">
+          <h2 className="aod-tab-head__title">
+            Chi Phí Khác<span className="aod-tab-head__count"> · {expenses.length}</span>
           </h2>
-          <div className="text-xs text-secondary mt-0.5">
-            Chi phí attributed cho offer. Nhập ở <code>/treasury</code>.
+          <div className="aod-tab-head__sub">
+            Chi phí ghi nhận cho Offer · Nhập liệu ở{' '}
+            <a href={TREASURY_HREF} className="aod-tab-head__sub-link">/treasury</a>
           </div>
         </header>
-        {expenses.length === 0 ? (
-          <div className="px-4 py-6 text-center text-secondary text-sm">Chưa có expense.</div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="lp-table w-full text-sm">
+        <div className="aod-card__scroll-x">
+          {expenses.length === 0 ? (
+            <div className="aod-card__empty-note">Chưa có chi phí ghi nhận cho offer này.</div>
+          ) : (
+            <table className="aod-table aod-table--cashflow-expense">
               <thead>
-                <tr className="bg-surface-raised text-secondary text-xs uppercase tracking-wide">
-                  <th className="text-left px-3 py-2 font-medium">Date</th>
-                  <th className="text-left px-3 py-2 font-medium">Category</th>
-                  <th className="text-left px-3 py-2 font-medium">Description</th>
-                  <th className="text-right px-3 py-2 font-medium">Amount</th>
+                <tr>
+                  <th className="aod-th">Date</th>
+                  <th className="aod-th">Category</th>
+                  <th className="aod-th">Description</th>
+                  <th className="aod-th aod-th--right">Amount</th>
                 </tr>
               </thead>
               <tbody>
-                {expenses.map((e) => (
-                  <tr key={e.id} className="border-t border-subtle">
-                    <td className="px-3 py-2 text-xs text-secondary">{fmtDate(e.date)}</td>
-                    <td className="px-3 py-2 text-secondary text-xs">{e.category ?? '—'}</td>
-                    <td className="px-3 py-2 text-sm">{e.description ?? '—'}</td>
-                    <td className="px-3 py-2 font-mono text-right tabular-nums">
-                      {fmtMoney(e.amount == null ? null : Number(e.amount), e.currency)}
-                    </td>
-                  </tr>
-                ))}
+                {expenses.map((e) => {
+                  const amountUsd = num(e.amountUsd);
+                  const hasUsd = e.amountUsd != null && Number.isFinite(amountUsd);
+                  return (
+                    <tr key={e.id} className="aod-row">
+                      <td className="aod-td aod-td--date">{fmtDate(e.date)}</td>
+                      <td className="aod-td">
+                        {e.category ? (
+                          <span className="aod-pill aod-pill--cat">{e.category}</span>
+                        ) : (
+                          <span className="aod-mute">—</span>
+                        )}
+                      </td>
+                      <td className="aod-td">{e.description ?? '—'}</td>
+                      <td className="aod-td aod-td--num aod-td--amount aod-data-neg">
+                        {hasUsd ? (
+                          <>↑ {fmtUsdSigned(amountUsd, '-')}</>
+                        ) : (
+                          fmtMoney(e.amount, e.currency)
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
-          </div>
-        )}
+          )}
+        </div>
       </section>
 
-      {/* CampaignTopup theo offer */}
-      <section className="rounded-box border border-decorative bg-surface-panel">
-        <header className="px-4 py-3 border-b border-decorative">
-          <h2 className="text-sm font-semibold text-primary">
-            Campaign Topup · <span className="text-secondary font-normal">{topups.length}</span>
+      {/* ─── Card 2 · Thống Kê Nạp Tiền · spec:758-820 ────────────────────── */}
+      <section className="aod-card aod-card--cashflow">
+        <header className="aod-tab-head">
+          <h2 className="aod-tab-head__title">
+            Thống Kê Nạp Tiền<span className="aod-tab-head__count"> · {topups.length}</span>
           </h2>
-          <div className="text-xs text-secondary mt-0.5">
-            Nạp tiền CID cho offer. Nhập ở <code>/treasury</code>.
+          <div className="aod-tab-head__sub">
+            Ghi chép nạp tiền CID cho Offer · nhập ở{' '}
+            <a href={TREASURY_HREF} className="aod-tab-head__sub-link">/treasury</a>
           </div>
         </header>
-        {topups.length === 0 ? (
-          <div className="px-4 py-6 text-center text-secondary text-sm">Chưa có topup.</div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="lp-table w-full text-sm">
+        <div className="aod-card__scroll-x">
+          {topups.length === 0 ? (
+            <div className="aod-card__empty-note">Chưa có topup ghi nhận cho offer này.</div>
+          ) : (
+            <table className="aod-table aod-table--cashflow-topup">
               <thead>
-                <tr className="bg-surface-raised text-secondary text-xs uppercase tracking-wide">
-                  <th className="text-left px-3 py-2 font-medium">Date</th>
-                  <th className="text-left px-3 py-2 font-medium">CID</th>
-                  <th className="text-right px-3 py-2 font-medium">Amount</th>
-                  <th className="text-left px-3 py-2 font-medium">Notes</th>
+                <tr>
+                  <th className="aod-th">Date</th>
+                  <th className="aod-th aod-th--teal">CID</th>
+                  <th className="aod-th aod-th--teal aod-th--group-end">GPM Profile</th>
+                  <th className="aod-th aod-th--violet">Profile Code</th>
+                  <th className="aod-th aod-th--violet aod-th--group-end">Link Ref</th>
+                  <th className="aod-th aod-th--sky aod-th--right aod-th--group-end">Total Deposit</th>
+                  <th className="aod-th aod-th--amber aod-th--right">Refund Amount</th>
+                  <th className="aod-th aod-th--amber">Refund To</th>
+                  <th className="aod-th aod-th--amber aod-th--group-end">Refund Status</th>
+                  <th className="aod-th">Notes</th>
                 </tr>
               </thead>
               <tbody>
-                {topups.map((t) => (
-                  <tr key={t.id} className="border-t border-subtle">
-                    <td className="px-3 py-2 text-xs text-secondary">{fmtDate(t.date)}</td>
-                    <td className="px-3 py-2 font-mono text-xs">{t.cid ?? '—'}</td>
-                    <td className="px-3 py-2 font-mono text-right tabular-nums">
-                      {fmtMoney(t.amount == null ? null : Number(t.amount), t.currency)}
-                    </td>
-                    <td className="px-3 py-2 text-xs text-secondary">{t.note ?? '—'}</td>
-                  </tr>
-                ))}
+                {topups.map((t) => {
+                  const gpmName = t.cid ? cidToProfileName.get(t.cid) : null;
+                  const profileCode = t.refLink?.participation?.profile?.profileCode ?? null;
+                  const linkCode = t.refLink?.code ?? null;
+                  const viaCode = t.refLink?.currentViaCode ?? null;
+                  const amountUsd = num(t.amount);
+                  const isRefunded = t.status === 'REFUNDED';
+                  const isFailed = t.status === 'FAILED';
+                  const dest = isRefunded ? t.destinationAccount : null;
+                  // Refund Amount + Refund To payload lives on a
+                  // per-topup refund row landed later — K-TOPUP-REFUND kỳ 4.
+                  // The render slot exists (dest resolves when status=REFUNDED)
+                  // but the money value stays `—` until the writer lands.
+                  const refundAmountCell: string | null = null;
+                  return (
+                    <tr key={t.id} className="aod-row aod-row--topup">
+                      <td className="aod-td aod-td--date aod-td--mono">{fmtDate(t.date)}</td>
+                      <td className="aod-td aod-td--teal-bg aod-td--mono aod-td--cid">
+                        {t.cid ?? '—'}
+                      </td>
+                      <td className="aod-td aod-td--teal-bg aod-td--group-end aod-td--gpm">
+                        {gpmName ?? '—'}
+                      </td>
+                      <td className="aod-td aod-td--violet-tint aod-td--profilecode">
+                        {profileCode ? (
+                          <span className="aod-pill aod-pill--code">
+                            <MSIcon name="fingerprint" size={12} />
+                            {profileCode}
+                          </span>
+                        ) : (
+                          <span className="aod-mute">—</span>
+                        )}
+                      </td>
+                      <td className="aod-td aod-td--violet-tint aod-td--group-end aod-td--linkref">
+                        {linkCode ? (
+                          <span className="aod-linkref">
+                            <MSIcon name="link" size={12} />
+                            <span className="aod-linkref__code">{linkCode}</span>
+                            {viaCode ? (
+                              <span className="aod-linkref__via">?via={viaCode}</span>
+                            ) : null}
+                          </span>
+                        ) : (
+                          <span className="aod-mute">—</span>
+                        )}
+                      </td>
+                      <td className="aod-td aod-td--sky-bg aod-td--num aod-td--group-end aod-data-pos aod-td--deposit">
+                        {Number.isFinite(amountUsd) ? (
+                          <>↓ {fmtUsdSigned(amountUsd, '+')}</>
+                        ) : (
+                          fmtMoney(t.amount, t.currency)
+                        )}
+                      </td>
+                      <td className="aod-td aod-td--amber-bg aod-td--num aod-td--refund-amount">
+                        {refundAmountCell ?? <span className="aod-mute">—</span>}
+                      </td>
+                      <td className="aod-td aod-td--amber-bg aod-td--refund-to">
+                        {dest ? (
+                          <div className="aod-refund-to">
+                            <div className="aod-refund-to__name">
+                              <MSIcon name="account_balance_wallet" size={13} />
+                              {dest.name}
+                            </div>
+                            <div className="aod-refund-to__meta">
+                              Nơi giữ tiền: {dest.kind}
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="aod-mute">—</span>
+                        )}
+                      </td>
+                      <td className="aod-td aod-td--amber-bg aod-td--group-end aod-td--refund-status">
+                        {isRefunded ? (
+                          <span className="aod-pill aod-pill--refunded">REFUNDED</span>
+                        ) : isFailed ? (
+                          <span className="aod-pill aod-pill--declined">FAILED</span>
+                        ) : (
+                          <span className="aod-mute">—</span>
+                        )}
+                      </td>
+                      <td className="aod-td aod-td--notes">{t.note ?? '—'}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
-          </div>
-        )}
+          )}
+        </div>
       </section>
     </div>
   );
