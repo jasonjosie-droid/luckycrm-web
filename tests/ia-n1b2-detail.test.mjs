@@ -15,8 +15,10 @@
 //   (e) CommissionTab.tsx IMPORT CommissionEntryForm từ path chuẩn
 //       `@/components/commission/CommissionEntryForm` và KHÔNG khai lại
 //       `<input>` cho earnedMonth/grossAmount (§4.5g chốt 3 · luật mẹ).
-//   (f) AdsTab.tsx có bảng campaign 12 cột (12 `<th>`) + nút Export CSV trỏ
-//       `/api/export/campaigns` (§4.4 + luật 22 — không mồ côi endpoint).
+//   (f) AdsTab.tsx bám spec §3.1 + §3.2 · Affiliate Profile table (7 <th>) +
+//       Campaigns table (14 <th>) · tổng = 21 <th> · nút "Export XLSX" trỏ
+//       `/api/export/campaigns` (D406 · Q-AOD-08 phán 13/09 · endpoint vẫn
+//       CSV đến K-EXPORT-XLSX kỳ 4 · luật 22 giữ entry-point).
 //
 // Nghiệm thu ĐỎ→XANH bằng đột biến 2 chiều (EXECUTOR §3b V2 mẫu):
 //   • SAI: xoá 1 tab (giảm 5) → ĐỎ (a) · ĐÚNG-VIẾT-KHÁC: đổi thứ tự nội dung
@@ -29,8 +31,8 @@
 //     ĐÚNG-VIẾT-KHÁC: rename biến COUNT `cidCount → cnt` → XANH.
 //   • SAI: dán lại `<input placeholder="Kỳ">` vào Commission tab → ĐỎ (e) ·
 //     ĐÚNG-VIẾT-KHÁC: import với alias khác vẫn cùng path → XANH.
-//   • SAI: xoá 1 <th> khỏi AdsTab (còn 11) → ĐỎ (f) · ĐÚNG-VIẾT-KHÁC: đổi thứ
-//     tự cột → XANH.
+//   • SAI: xoá 1 <th> khỏi AdsTab (còn 20 tổng thay vì 21) → ĐỎ (f) ·
+//     ĐÚNG-VIẾT-KHÁC: đổi thứ tự cột nội bộ 1 bảng → XANH.
 // Revert đột biến bằng `cp` backup — TUYỆT ĐỐI KHÔNG `git checkout --`.
 
 import { readFileSync } from 'node:fs';
@@ -208,30 +210,39 @@ assert(
   'CommissionTab KHÔNG chứa `<input placeholder="1500.00">` (dấu hiệu paste form gross amount inline)',
 );
 
-// ─── (f) AdsTab bảng 12 cột + nút Export CSV ──────────────────────────────
-console.log('\n▪ (f) AdsTab bảng campaign 12 cột + Export CSV → /api/export/campaigns');
+// ─── (f) AdsTab bảng campaigns + Affiliate Profile + nút Export XLSX ──────
+// K-AOD-δ (2026-09-14 · Master 3 · D398 · D405 · D406 · Q-AOD-08 phán):
+//   · Campaigns table lên 14 cột (spec:560-573 · +Profile Code · +Link Ref)
+//   · Affiliate Profile table thêm mới với 7 cột (spec:516-522)
+//     ⇒ tổng <th> = 14 + 7 = 21
+//   · Nút "Export XLSX" (D406) — endpoint vẫn CSV `/api/export/campaigns`
+//     đến khi K-EXPORT-XLSX kỳ 4 (SHIP §Notes ghi lại debt anchor).
+console.log('\n▪ (f) AdsTab · 7 + 14 <th> = 21 · Export XLSX → /api/export/campaigns (D406 · luật 22)');
 
 const adsTabSrcRaw = readFileSync(ADS_TAB, 'utf8');
 const adsTabSrc = stripComments(adsTabSrcRaw);
-// Đếm `<th` (headers) trong file — bảng campaigns có 12 th; bảng ref-con có
-// 0 th (dùng ul-list). Nếu ai đó thêm bảng ref con dạng table thì assertion
-// cần sửa; hiện tại là danh sách UL nên 12 là đủ.
+// Đếm `<th` (headers) trong file — Affiliate Profile (7) + Campaigns (14) = 21.
 const thMatches = adsTabSrc.match(/<th\b/g) ?? [];
 assert(
-  thMatches.length === 12,
-  `AdsTab có đúng 12 <th> (đọc được: ${thMatches.length}) — 12 cột thật của /campaigns/page.tsx:31 (§4.4)`,
+  thMatches.length === 21,
+  `AdsTab đúng 21 <th> tổng cộng — Affiliate Profile (7) + Campaigns (14) — spec:516-522 + 560-573 (đọc được: ${thMatches.length})`,
 );
-// Nút Export CSV trỏ đúng endpoint /api/export/campaigns (luật 22).
-const EXPORT_CSV_RE = /href\s*=\s*["']\/api\/export\/campaigns["']/;
+// Nút Export XLSX trỏ đúng endpoint /api/export/campaigns (luật 22 · endpoint
+// giữ CSV đến K-EXPORT-XLSX kỳ 4 · D406 chỉ thay label ngay hôm nay).
+const EXPORT_HREF_RE = /href\s*=\s*["']\/api\/export\/campaigns["']/;
 assert(
-  EXPORT_CSV_RE.test(adsTabSrc),
-  'AdsTab có nút Export CSV trỏ `/api/export/campaigns` (luật 22 — không mồ côi endpoint sau redirect /campaigns)',
+  EXPORT_HREF_RE.test(adsTabSrc),
+  'AdsTab có nút Export trỏ `/api/export/campaigns` (luật 22 — không mồ côi entry-point sau redirect /campaigns)',
 );
-// (sanity control) Nút Export CSV có text/icon nhận diện được — kiểm đơn giản
-// có chuỗi "Export CSV" trong file để giá trị khớp đúng nghĩa.
+// Nhãn "Export XLSX" theo D406 (Q-AOD-08 phán 13/09) — label đổi ngay hôm
+// nay dù endpoint vẫn CSV; K-EXPORT-XLSX kỳ 4 sẽ nối format.
 assert(
-  /Export CSV/.test(adsTabSrc),
-  '(sanity) AdsTab có text "Export CSV" trên nút (§4.4 chốt)',
+  /Export XLSX/.test(adsTabSrc),
+  'AdsTab dùng nhãn "Export XLSX" (D406 · Q-AOD-08 phán 13/09 · endpoint CSV nợ K-EXPORT-XLSX kỳ 4)',
+);
+assert(
+  !/Export CSV/.test(adsTabSrc),
+  'AdsTab KHÔNG còn nhãn "Export CSV" — bị D406 supersede (nhãn XLSX everywhere)',
 );
 
 // ─── SUMMARY ──────────────────────────────────────────────────────────────

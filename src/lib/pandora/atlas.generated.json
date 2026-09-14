@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-14T00:16:36+07:00",
-  "gitSha": "3fc1b17",
+  "generatedAt": "2026-09-14T02:25:18+07:00",
+  "gitSha": "b7e1966",
   "counts": {
     "pages": 75,
     "apiRoutes": 227,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 307,
-    "edges": 1417,
+    "edges": 1421,
     "gates": 308,
     "unmappedSources": 0,
     "duplicateSymbols": 125,
     "duplicateBlocks": 110,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3693,
+    "totalLoadEdge": 3705,
     "totalLoadGate": 375,
-    "totalLoadTotal": 4068,
+    "totalLoadTotal": 4080,
     "playbookBasenameConflict": 0,
-    "found": 644,
-    "scanned": 644,
+    "found": 645,
+    "scanned": 645,
     "unreadable": 0
   },
   "pages": [
@@ -63,7 +63,7 @@
     {
       "href": "/affiliate-offers/[id]",
       "file": "src/app/(dash)/affiliate-offers/[id]/page.tsx",
-      "hash": "6602b916"
+      "hash": "737b0836"
     },
     {
       "href": "/affiliate-offers/new",
@@ -10632,6 +10632,14 @@
     {
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
+      "to": "src/components/commission/CommissionEntryForm.tsx",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "/affiliate-offers/[id]",
+      "fromType": "page",
       "to": "src/components/enrichment/panel.server.tsx",
       "toType": "component",
       "kind": "import"
@@ -10640,6 +10648,13 @@
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
       "to": "src/components/ExplainButton.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-offers/[id]",
+      "fromType": "page",
+      "to": "src/components/pickers/AffiliateProfilePicker.tsx",
       "toType": "component",
       "kind": "import"
     },
@@ -10696,6 +10711,13 @@
     {
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
+      "to": "src/lib/cockpit/fetch-data.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-offers/[id]",
+      "fromType": "page",
       "to": "src/lib/dashboard/compute-metrics.ts",
       "toType": "lib",
       "kind": "import"
@@ -10704,6 +10726,13 @@
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
       "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-offers/[id]",
+      "fromType": "page",
+      "to": "src/lib/field-registry.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -22661,6 +22690,12 @@
       "nodeType": "page"
     },
     {
+      "file": "src/app/(dash)/affiliate-offers/[id]/_components/AddRefLinkDialog.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/affiliate-offers/[id]",
+      "nodeType": "page"
+    },
+    {
       "file": "src/app/(dash)/affiliate-offers/[id]/_components/AdsTab.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/affiliate-offers/[id]",
@@ -26907,8 +26942,12 @@
         "kind": "symbol",
         "dedupeId": "symbol:fmtDate",
         "name": "fmtDate",
-        "count": 4,
+        "count": 5,
         "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-offers/[id]/_components/CommissionTab.tsx",
+            "line": 70
+          },
           {
             "file": "src/app/(dash)/analytics-hub/_components/format.ts",
             "line": 48
@@ -26974,7 +27013,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/affiliate-offers/[id]/_components/AdsTab.tsx",
-            "line": 134
+            "line": 145
           },
           {
             "file": "src/app/(dash)/analytics-hub/_components/format.ts",
@@ -28012,7 +28051,7 @@
         "locations": [
           {
             "file": "src/components/commission/CommissionEntryForm.tsx",
-            "line": 35
+            "line": 43
           },
           {
             "file": "src/lib/sheets-sync.ts",
@@ -31165,9 +31204,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3693,
+    "edge": 3705,
     "gate": 375,
-    "total": 4068
+    "total": 4080
   },
   "playbookBasenameConflict": []
 }
