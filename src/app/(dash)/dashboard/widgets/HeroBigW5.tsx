@@ -74,7 +74,7 @@ export default function HeroBigW5({ w5 }: { w5: HeroW5 }) {
             color: 'var(--cat-green-fg)',
           }}
         >
-          <CountUp value={w5.netProfitUsd} format={fmtUsd} />
+          <CountUp value={w5.netProfitUsd} formatKind="usd" />
         </div>
         {deltaUsd != null && (
           <span

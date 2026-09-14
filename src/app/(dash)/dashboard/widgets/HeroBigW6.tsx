@@ -134,7 +134,7 @@ export default function HeroBigW6({
             color: 'var(--action-quiet-fg)',
           }}
         >
-          <CountUp value={headlineUsd} format={fmtUsd} />
+          <CountUp value={headlineUsd} formatKind="usd" />
         </div>
         {deltaPct != null && (
           <span
