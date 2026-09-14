@@ -172,12 +172,22 @@ export async function OfferCockpitView({
 }: OfferCockpitViewProps) {
   void _basePath;
 
+  // K-AOD-β-HF2 (2026-09-14 · offer 16 diagnostic breadcrumbs · REVERT after
+  // root cause pinned in prod Docker log). Each `[BETA-HF2-BC-NN]` line
+  // records the last-known safe checkpoint before the SSR throw at digest
+  // 604258551. grep prod log for the LAST BC index emitted to localize the
+  // throw to a specific step. All breadcrumbs use `console.error` so they
+  // are captured by Next.js server-side stderr regardless of NODE_ENV.
+  console.error('[BETA-HF2-BC-01] enter OfferCockpitView', { offerId, refId, workspaceIds });
+
   const { timeframe } = parseTimeframeParam(searchParamsSource);
+  console.error('[BETA-HF2-BC-02] parsed timeframe · about to fetchCockpitData');
 
   let payload: CockpitPayload;
   try {
     payload = await fetchCockpitData(session, { offerId, refId, timeframe });
   } catch (err) {
+    console.error('[BETA-HF2-BC-02e] fetchCockpitData threw', err instanceof Error ? err.message : String(err));
     if (err instanceof MembershipInactiveError) redirect('/limbo');
     const msg = err instanceof Error ? err.message : String(err);
     if (msg.startsWith('COCKPIT_PROJECT_NOT_FOUND') || msg.startsWith('COCKPIT_REF_NOT_IN_PROJECT')) {
@@ -185,6 +195,13 @@ export async function OfferCockpitView({
     }
     throw err;
   }
+  console.error('[BETA-HF2-BC-03] fetchCockpitData returned', {
+    hasHeader: !!payload?.header,
+    refsLen: payload?.refs?.length ?? -1,
+    cidsLen: payload?.cids?.length ?? -1,
+    scopeMoneyAxis: payload?.scope?.moneyAxis,
+    headerKind: payload?.header && 'refId' in payload.header ? 'ref' : 'project',
+  });
 
   // K-AOD-β-HF (2026-09-14 · offer 16 regression) — defensive null-guard
   // sweep across every payload field read. Pre-β OfferCockpitView rendered
@@ -208,18 +225,22 @@ export async function OfferCockpitView({
   // HF: getEffectiveRole guarded — cache miss on rare session shape would
   // otherwise bubble up as an SSR throw; treat missing role as STAFF-safe
   // (masked · no team panel) rather than crash the whole tab.
+  console.error('[BETA-HF2-BC-04] before getEffectiveRole');
   let wsRole: string | null = null;
   try {
     const eff = await getEffectiveRole(session);
     wsRole = eff.wsRole ?? null;
-  } catch {
+  } catch (roleErr) {
+    console.error('[BETA-HF2-BC-04e] getEffectiveRole threw', roleErr instanceof Error ? roleErr.message : String(roleErr));
     wsRole = null;
   }
   const canSeeTeam = !!session.isSystem || wsRole === 'SYSTEM' || hasAtLeast(wsRole ?? '', 'LEADER');
   const showMoney = canSeeTeam; // same underlying gate — LEADER+ (page.tsx canManageOffer=isLeader).
+  console.error('[BETA-HF2-BC-05] wsRole=', wsRole, 'canSeeTeam=', canSeeTeam);
 
   // Google Ads accounts kept for future ref/CID cross-checks (feed cidCards
   // membership). D438 Path C · accountIds still filter loadCidCards.
+  console.error('[BETA-HF2-BC-06] before prisma.googleAdsAccount.findMany · cids sample=', cids.slice(0, 2));
   const cidList = cids.map((c) => c.cid).filter((s): s is string => typeof s === 'string' && s.length > 0);
   const accs = cidList.length === 0 ? [] : await prisma.googleAdsAccount.findMany({
     where: {
@@ -230,17 +251,20 @@ export async function OfferCockpitView({
   });
   const accountIds = accs.map((a) => a.id);
   void accountIds;
+  console.error('[BETA-HF2-BC-07] accs.length=', accs.length, 'cidList.length=', cidList.length);
 
   const refIdsForData = isRefView && refHeader
     ? [refHeader.refId]
     : refs.map((r) => r.refId);
   const offerIdsForComm = [offerId, ...refIdsForData];
+  console.error('[BETA-HF2-BC-08] before Promise.all loaders · refIdsForData=', refIdsForData, 'offerIdsForComm=', offerIdsForComm);
 
   const [cidCards, commByPeriod, team] = await Promise.all([
     loadCidCards(accountIds, workspaceIds),
     loadCommissionByPeriod(offerIdsForComm),
     canSeeTeam ? loadTeamLeaderboard(refIdsForData) : Promise.resolve([] as TeamRow[]),
   ]);
+  console.error('[BETA-HF2-BC-09] loaders done · cidCards.size=', cidCards.size, 'commByPeriod.length=', commByPeriod.length, 'team.length=', team.length);
 
   // HF: parenthesize the mixed ternary+?? so operator precedence never lets
   // an unexpected `null` slip through into fmtCount/JSX. Also ensure every
@@ -252,6 +276,7 @@ export async function OfferCockpitView({
   const projectCode = projectHeader?.projectCode ?? null;
   const landingDomain = (isRefView && refHeader ? refHeader.landingDomain : projectHeader?.landingDomain) ?? null;
   const refCodeForHero = isRefView && refHeader ? refHeader.refCode : null;
+  console.error('[BETA-HF2-BC-10] identity resolved · identityName=', identityName, 'projectCode=', projectCode, 'refCount=', refCount, 'cidCount=', cidCount, 'canManageOffer=', canManageOffer);
 
   const rowsToRender: CockpitRefRow[] = isRefView && refHeader ? [refHeader] : refs;
 
@@ -286,6 +311,7 @@ export async function OfferCockpitView({
 
   // Timeline totals — bar width = grossUsd / Σ grossUsd of shown rows.
   const tlTotal = commByPeriod.reduce((sum, c) => sum + (c.grossUsd || 0), 0) || 1;
+  console.error('[BETA-HF2-BC-11] kpis built · tlTotal=', tlTotal, 'commByPeriod sample=', commByPeriod.slice(0, 1));
 
   // STAFF rows: union of parent offer.assignedEmployee + team[] (LEADER+ gated).
   type StaffRow = {
@@ -321,6 +347,8 @@ export async function OfferCockpitView({
       seen.add(t.employeeId);
     }
   }
+  console.error('[BETA-HF2-BC-12] staffRows built · length=', staffRows.length, 'isAssignee sample=', staffRows.slice(0, 1));
+  console.error('[BETA-HF2-BC-13] about to return JSX for offerId=', offerId);
 
   return (
     <div className="aod-cockpit">
