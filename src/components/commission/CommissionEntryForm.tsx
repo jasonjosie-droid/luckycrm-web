@@ -285,7 +285,7 @@ export default function CommissionEntryForm({
             }}
           />
         </label>
-        <label className="text-xs" title="K4a-REMIND · NGÀY DỰ KIẾN nhận (tuỳ chọn). Sau 3 ngày quá hạn mà PENDING sẽ bắn alert nhắc.">
+        <label className="text-xs" title="Ngày dự kiến nhận (tuỳ chọn). Sau 3 ngày quá hạn mà vẫn PENDING sẽ có thông báo nhắc.">
           Ngày dự kiến nhận (tuỳ chọn)
           <input
             className="lp-input w-full mt-1 font-mono"

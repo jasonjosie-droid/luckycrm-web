@@ -261,19 +261,19 @@ export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session, ca
                 <th className="aod-th aod-th--mute aod-th--num">CID</th>
                 <th
                   className="aod-th aod-th--mute aod-th--num"
-                  title="Luỹ kế toàn thời — không đổi theo khung ngày (X-07)"
+                  title="Luỹ kế toàn thời — không đổi theo khung ngày"
                 >
                   {MONEY_LABELS.totalPay.label}
                 </th>
                 <th
                   className="aod-th aod-th--mute aod-th--num"
-                  title="Luỹ kế toàn thời — không đổi theo khung ngày (X-07)"
+                  title="Luỹ kế toàn thời — không đổi theo khung ngày"
                 >
                   {MONEY_LABELS.totalBonus.label}
                 </th>
                 <th
                   className="aod-th aod-th--mute aod-th--num"
-                  title="Luỹ kế toàn thời — không đổi theo khung ngày (X-07)"
+                  title="Luỹ kế toàn thời — không đổi theo khung ngày"
                 >
                   {MONEY_LABELS.totalAds.label}
                 </th>
@@ -370,13 +370,13 @@ export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session, ca
                 <th className="aod-th aod-th--sky aod-th--num">CTR</th>
                 <th
                   className="aod-th aod-th--sky aod-th--num"
-                  title="Thanh toán ghi nhận theo CID — xem Tổng quan (D405 investigation · kỳ 5 K-CAMPAIGN-PAY)"
+                  title="Thanh toán ghi nhận theo CID — số theo campaign sẽ hiện ở kỳ tiếp"
                 >
                   {MONEY_LABELS.totalPay.label}
                 </th>
                 <th
                   className="aod-th aod-th--sky aod-th--num"
-                  title="Bonus ghi nhận theo CID — xem Tổng quan (D405 investigation · kỳ 5 K-CAMPAIGN-PAY)"
+                  title="Bonus ghi nhận theo CID — số theo campaign sẽ hiện ở kỳ tiếp"
                 >
                   {MONEY_LABELS.totalBonus.label}
                 </th>

@@ -18,6 +18,8 @@ import assert from 'node:assert/strict';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const ADS_TAB = join(ROOT, 'src', 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'AdsTab.tsx');
+const COMM_TAB = join(ROOT, 'src', 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'CommissionTab.tsx');
+const COMM_FORM = join(ROOT, 'src', 'components', 'commission', 'CommissionEntryForm.tsx');
 const ADD_REF = join(ROOT, 'src', 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'AddRefLinkDialog.tsx');
 const SKIN_CSS = join(ROOT, 'src', 'app', '(dash)', 'affiliate-offers', '[id]', 'affiliate-offer-detail-v2.css');
 
@@ -142,4 +144,30 @@ test('CSS · δ marker present and δ appends land under it', () => {
   const afterMarker = css.slice(deltaIdx);
   const ruleCount = (afterMarker.match(/^\.aod-/gm) ?? []).length;
   assert.ok(ruleCount > 20, `δ CSS block should contain plenty of .aod-* rules — got ${ruleCount}`);
+});
+
+// (h) HF-1 · X-11c title tooltip audit (Jason 14/09 offer-16 prod audit)
+// UI_LAW X-11c HARD: user-visible copy (title tooltips · placeholders · empty-
+// state text · labels) MUST NOT leak D-record numbers · block codes (K-AOD-δ /
+// K4a-REMIND / K-CAMPAIGN-PAY etc.) · schema field paths (participation.network
+// Account.payoutMethod · assignedEmployeeId etc.) · "Path A/B/C" internal
+// references. Authorship-agnostic per Master 3 phán 14/09 · applies to inherited
+// legacy tooltips (e.g. CommissionEntryForm default variant K4a-REMIND) as well
+// as δ-introduced ones. Sibling audit: β HF-4 fixed `<code>assignedEmployeeId
+// </code>` STAFF empty-state leak.
+test('δ TSX · X-11c title tooltip audit · no D-ids / K-codes / schema field paths / Path refs in user-visible tooltips', () => {
+  const deltaJsx = [read(ADS_TAB), read(COMM_TAB), read(COMM_FORM)].join('\n');
+  const titles = [...deltaJsx.matchAll(/title=["`]([^"`]+)["`]/g)].map((m) => m[1]);
+  assert.ok(titles.length > 0, 'expected at least one title="…" tooltip in δ TSX (audit scope non-empty)');
+  for (const t of titles) {
+    assert.ok(!/\bD\d{2,4}\b/.test(t), `(h-1) title tooltip has no D-record numbers: ${t.slice(0, 80)}`);
+    assert.ok(!/\bK\d+[a-zA-Z_-]*\b/.test(t), `(h-2) title tooltip has no K-block codes (K4a-REMIND · K3b · K7b …): ${t.slice(0, 80)}`);
+    assert.ok(!/\bK-[A-Z0-9-]+\b/.test(t), `(h-2b) title tooltip has no K-BIG-BLOCK codes (K-CAMPAIGN-PAY · K-MONEY-GRAIN · K-EXPORT-XLSX …): ${t.slice(0, 80)}`);
+    assert.ok(!/Path\s+[A-Z]\b/.test(t), `(h-3) title tooltip has no "Path A/B/C" internal references: ${t.slice(0, 80)}`);
+    assert.ok(!/(participation|network|refLink|childOffer|assignedEmployee)Id?\b/.test(t), `(h-4) title tooltip has no schema field paths: ${t.slice(0, 80)}`);
+    assert.ok(!/[A-Z][a-z]+\.[a-z][a-zA-Z]+\.[a-z][a-zA-Z]+/.test(t), `(h-5) title tooltip has no dot-path schema navigation like \`Object.field.subfield\`: ${t.slice(0, 80)}`);
+    // (h-6) UI_LAW rule references (X-01 · X-07 · X-11c etc.) — internal doc
+    // codes belong in comments not user-visible tooltip prose.
+    assert.ok(!/\bX-\d+[a-z]*\b/.test(t), `(h-6) title tooltip has no UI_LAW rule references (X-01 · X-07 · X-11c …): ${t.slice(0, 80)}`);
+  }
 });
