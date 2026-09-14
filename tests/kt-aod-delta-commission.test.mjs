@@ -222,3 +222,17 @@ test('δ-P5 · affiliate-offer-detail-v2.css declares flex + min-width for all 5
     assert.match(css, re, `field --${name} rule must declare spec-parity flex + min-width per spec:641-647`);
   }
 });
+
+// δ-P6 · Jason 15/09 · picker panel clipped by ancestor `.aod-card--comm-entry`
+// which inherits `overflow: hidden` from `.aod-card` (rounded-corner clip). On
+// offers with many profiles or short viewport, panel bottom overflowed the card
+// bottom and was chopped. Fix: allow overflow on this specific card variant.
+// Root cause is the ANCESTOR, not the panel — bumping panel z-index alone would
+// not restore the clipped region.
+
+test('δ-P6 · .aod-card--comm-entry lifts overflow:visible so picker panel is not clipped by rounded-corner ancestor', () => {
+  const css = read(CSS_PATH);
+  const rule = css.match(/\.aod-card--comm-entry\s*\{[^}]*\}/);
+  assert.ok(rule, 'expected .aod-card--comm-entry rule declared');
+  assert.match(rule[0], /overflow:\s*visible/, '.aod-card--comm-entry MUST declare overflow: visible so .aod-picker__panel (position:absolute z:40) can escape the rounded-corner clip region — otherwise the dropdown gets chopped when its height exceeds the card body');
+});
