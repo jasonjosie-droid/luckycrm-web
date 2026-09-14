@@ -11,7 +11,9 @@
 // - Margin subtitle on own line (was inline · separated per spec §headline-np §11).
 // - Breakdown row (Commission/Pay/Fee/OpCost) preserved · restyled 12px/16 gap/tabular-nums.
 // - Sparkline: inline SVG polyline+polygon · fixed decorative per Q-d phán.
-// - Count-up: requestAnimationFrame 950ms easeOutCubic · reduced-motion respected.
+// - Count-up: K-AOD-β DI DỜI to @/components/motion/CountUp (D148 THỪA KẾ ·
+//   L-02 second-copy law). Component owns the rAF loop, reduced-motion check,
+//   and unmount cleanup.
 // - v2fade entrance: 0.45s ease-out 0.15s backwards (cascade offset from W6).
 //
 // LEGACY: green band retired at K-DASH-V2-HEADLINE per D371; VN-diacritic S-19 5.5
@@ -21,30 +23,12 @@
 // KHÔNG hiện giá trị tuyệt đối kỳ trước (netProfitPrev trộn 3 hệ).
 // D142 null-safe fmtUsd preserved.
 
-import { useEffect, useState } from 'react';
 import type { HeroW5 } from '@/lib/dashboard/types';
 import { fmtUsd, fmtDeltaUsd } from '../format';
 import { Icon } from '@/components/shell/icons';
+import { CountUp } from '@/components/motion/CountUp';
 
 export default function HeroBigW5({ w5 }: { w5: HeroW5 }) {
-  const [p, setP] = useState(0);
-
-  useEffect(() => {
-    const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) { setP(1); return; }
-    const t0 = performance.now();
-    const dur = 950;
-    let raf: number;
-    const step = (t: number) => {
-      const raw = Math.min(1, (t - t0) / dur);
-      setP(1 - Math.pow(1 - raw, 3));
-      if (raw < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
-  const displayNetProfit = w5.netProfitUsd == null ? null : w5.netProfitUsd * p;
   const deltaUsd = w5.delta30dUsd;
   const deltaSign = deltaUsd == null ? null : deltaUsd >= 0 ? 'pos' : 'neg';
   const chipBg = deltaSign === 'pos' ? 'var(--status-good-bg)' : deltaSign === 'neg' ? 'var(--status-bad-bg)' : 'var(--surface-layout)';
@@ -90,7 +74,7 @@ export default function HeroBigW5({ w5 }: { w5: HeroW5 }) {
             color: 'var(--cat-green-fg)',
           }}
         >
-          {fmtUsd(displayNetProfit)}
+          <CountUp value={w5.netProfitUsd} format={fmtUsd} />
         </div>
         {deltaUsd != null && (
           <span

@@ -16,7 +16,7 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import type { Session } from '@/lib/auth';
-import { OfferCockpitView } from '@/components/cockpit/OfferCockpitView';
+import { OfferCockpitView, type OfferCockpitViewOfferProp } from '@/components/cockpit/OfferCockpitView';
 
 export type CockpitTabProps = {
   session: Session;
@@ -24,6 +24,11 @@ export type CockpitTabProps = {
   refId: number | null;
   workspaceIds: number[];
   searchParamsSource: { get(k: string): string | null };
+  /** K-AOD-β · offer identity threaded down for STAFF panel + hero fallback
+   *  (page.tsx already fetched via OFFER_SELECT_FULL · L-03 avoid re-query). */
+  offer: OfferCockpitViewOfferProp;
+  /** LEADER+ gate for STAFF row actions. */
+  canManageOffer: boolean;
 };
 
 export async function CockpitTab({
@@ -32,6 +37,8 @@ export async function CockpitTab({
   refId,
   workspaceIds,
   searchParamsSource,
+  offer,
+  canManageOffer,
 }: CockpitTabProps) {
   // [HARD] EMPTY-STATE — điều kiện DỮ LIỆU: offer có 0 CID gán (§4.5b + §4.1 tab
   // "Nghiên cứu"). Đếm SQL: COUNT(GoogleAdsAccount WHERE affiliateOfferId IN
@@ -47,28 +54,25 @@ export async function CockpitTab({
   });
 
   if (cidCount === 0) {
+    // K-AOD-β · D398 · empty-state re-skinned onto `.aod-card` primitive from α
+    // (affiliate-offer-detail-v2.css:367-398). Copy unchanged (X-07 user-facing
+    // language rules preserved).
     return (
-      <div className="rounded-box border border-decorative bg-surface-panel p-8 text-center space-y-3">
-        <div className="text-primary text-base font-semibold">Chưa có CID gán vào dự án này</div>
-        <div className="text-secondary text-sm max-w-xl mx-auto">
-          Tổng quan chỉ có số khi có ít nhất 1 CID chạy quảng cáo cho dự án. Trong
-          thời gian đó, hãy hoàn thiện Hồ sơ hoặc tạo ref con ở Quảng cáo.
-        </div>
-        <div className="flex justify-center gap-2 flex-wrap pt-2">
-          <Link
-            href={`/affiliate-offers/${offerId}?tab=profile`}
-            className="lp-btn"
-            style={{ padding: '6px 14px', fontSize: 13 }}
-          >
-            → Hoàn thiện Profile
-          </Link>
-          <Link
-            href={`/affiliate-offers/${offerId}?tab=ads`}
-            className="lp-btn"
-            style={{ padding: '6px 14px', fontSize: 13 }}
-          >
-            → Sang tab Ads
-          </Link>
+      <div className="aod-card aod-card--empty">
+        <div className="aod-card__empty">
+          <div className="aod-card__empty-title">Chưa có CID gán vào dự án này</div>
+          <p className="aod-card__empty-body">
+            Tổng quan chỉ có số khi có ít nhất 1 CID chạy quảng cáo cho dự án. Trong
+            thời gian đó, hãy hoàn thiện Hồ sơ hoặc tạo ref con ở Quảng cáo.
+          </p>
+          <div className="aod-card__empty-actions">
+            <Link href={`/affiliate-offers/${offerId}?tab=profile`} className="aod-btn-quiet aod-btn-quiet--violet">
+              → Hoàn thiện Profile
+            </Link>
+            <Link href={`/affiliate-offers/${offerId}?tab=ads`} className="aod-btn-quiet aod-btn-quiet--violet">
+              → Sang tab Ads
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -85,6 +89,8 @@ export async function CockpitTab({
       totalRefHref={`/affiliate-offers/${offerId}?tab=cockpit`}
       buildRefHref={(r) => `/affiliate-offers/${offerId}?tab=cockpit&r=${r}`}
       notFoundHref={`/affiliate-offers/${offerId}?tab=profile`}
+      offer={offer}
+      canManageOffer={canManageOffer}
     />
   );
 }

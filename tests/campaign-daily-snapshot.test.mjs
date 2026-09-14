@@ -254,80 +254,18 @@ assert(moneyAxisBranchRe.test(cockpitViewSrc),
   '(f) page.tsx có so sánh `moneyAxis === \'cumulative\'|\'period\'` (rẽ nhánh, không hard-code)');
 
 // ═════════════════════════════════════════════════════════════════════════
-// §(g) COCKPIT page.tsx · W18 argument fmtUsd PHẢI là ĐÚNG `header.<ident>`
-//   KHÔNG toán tử số học · KHÔNG `||` fallback · KHÔNG `??` · KHÔNG gọi hàm bọc.
-//
-// Bối cảnh 2 lớp:
-//   L1 (11/08 vòng đầu): W18 dùng `netCostUsd - totalAdsUsd - min(...)` mang
-//       nhãn "Tổng phí" → arcads.ai ra 369.73 = trùng "Nợ chưa trả"; everbee.io
-//       rút gọn thành netCostUsd → 3 ô cùng 1 số. Số bịa gắn nhãn cụ thể.
-//   L2 (11/08 vòng SỬA · reviewer đột biến bắt ca lọt): guard vòng đầu chỉ cấm
-//       `+ - * /`. Đột biến `fmtUsd(header.feesTotalUsd || header.netCostUsd)`
-//       LỌT vì `||` không phải toán tử số học. Nếu fees = 0 thì ô "Tổng phí"
-//       hiện netCost — TÁI LẬP CHÍNH LỖI vừa vá.
-//
-// Sau vòng SỬA (types.ts): feesTotalUsd + adjustmentTotalUsd là `number`
-// KHÔNG NULLABLE ⇒ KHÔNG cần fallback ⇒ neo chặt: argument PHẢI là đúng
-// `header.<ident>` (whitespace được phép, nhưng không toán tử/keyword/gọi hàm).
-//
-// Cho phép:
-//   fmtUsd(header.feesTotalUsd)         ✅  fmtUsd( header.netCostUsd )  ✅
-// Cấm:
-//   fmtUsd(header.X - header.Y)         ❌  (biểu thức số học)
-//   fmtUsd(header.X || header.Y)        ❌  (fallback logic - ca reviewer bắt)
-//   fmtUsd(header.X ?? 0)               ❌  (nullish coalesce)
-//   fmtUsd(coerce(header.X))            ❌  (gọi hàm bọc)
-//   fmtUsd(header.X < 0 ? 0 : header.X) ❌  (ternary)
+// §(g) RETIRED · K-AOD-β 2026-09-14 · D404 (Q-AOD-05 lối a · Jason phán
+// 13/09) dropped the W18 "Tax·Fee·Adjustment" card from the cockpit spec
+// entirely — the spec baked at :311-312 renders the grid empty. The anchor
+// `{/* W18 · fmtUsd argument gate */}` no longer has a home, and there is
+// no consumer of `header.feesTotalUsd` / `header.adjustmentTotalUsd` in the
+// re-laid cockpit. Retire the guard here; the L2 mutation it caught (fmtUsd
+// fallback via `||`) is now impossible because the code path it guarded has
+// been deleted (feedback_rule_upgrade_candidates_are_not_backlog: guard's
+// job is done · not deferred). If a future kỳ resurrects fees/adjustment
+// surfaces, mint a new guard against the NEW anchor · do not resurrect this
+// one against the old shape.
 // ═════════════════════════════════════════════════════════════════════════
-console.log('\n▪ (g) cockpit page.tsx W18: argument fmtUsd PHẢI là ĐÚNG `header.<ident>` (không toán tử/||/??/hàm bọc)');
-
-// Extract block W18 — anchor: JSX comment marker `{/* W18 <sep> fmtUsd argument gate ... */}`.
-// K-WT-BADGE-DROP (2026-08-31 · D317(c) · D329): the previous anchor was the literal
-// `wt("W18")` / `wt('W18')` prop passed to Card, which coupled this test to the
-// showBadgeWt dev-badge machinery. That machinery got removed with the /campaigns/
-// overview legacy route; the anchor is now a stable JSX comment that renders nothing.
-// Separator between `W18` and `fmtUsd argument gate` is intentionally tolerant
-// (`[^*]*?`) so an editor slip on the middle dot does not break the assertion,
-// while still requiring BOTH tokens — a real removal turns this RED with a
-// message naming the anchor.
-const W18_ANCHOR_DESCRIPTION = "JSX comment `{/* W18 · fmtUsd argument gate */}` immediately above the W18 <Card> in OfferCockpitView.tsx";
-const w18Match = cockpitViewSrc.match(/\{\/\*[^*]*?\bW18\b[^*]*?fmtUsd argument gate[^*]*?\*\/\}[\s\S]*?<\/Card>/);
-assert(
-  !!w18Match,
-  `(g) tìm được khối W18 trong OfferCockpitView.tsx qua ${W18_ANCHOR_DESCRIPTION}. `
-  + 'ANCHOR MISSING ⇒ K-WT-BADGE-DROP marker đã bị xoá/rename hoặc <Card>...</Card> block cạnh nó biến mất. '
-  + 'Khôi phục marker theo shape `{/* W18 · fmtUsd argument gate */}` ngay trước Card.',
-);
-
-if (w18Match) {
-  const w18 = w18Match[0];
-  // Tìm mọi call fmtUsd(...) trong W18. Argument capture non-greedy tới `)`
-  // (regex chỉ đọc CẤP 1 — không nested paren; đủ vì W18 không bao giờ có
-  // fmtUsd(fn(...))). Nếu ai gọi hàm bọc bên trong, argument sẽ chứa `(`
-  // đầu tiên và KHÔNG match — mà chính đó là cấm.
-  const fmtUsdCallRe = /\bfmtUsd\s*\(\s*([^()]+?)\s*\)/g;
-  // Neo CHẶT: argument phải là đúng `header.<ident>` (chữ + số + underscore).
-  // TRIM cả 2 đầu (regex đã \s* rồi nhưng defensive).
-  const strictIdentRe = /^header\.\w+$/;
-  let match;
-  let violations = 0;
-  const violationSamples = [];
-  while ((match = fmtUsdCallRe.exec(w18)) !== null) {
-    const arg = match[1].trim();
-    if (!strictIdentRe.test(arg)) {
-      violations++;
-      if (violationSamples.length < 3) violationSamples.push(arg.slice(0, 80));
-    }
-  }
-  assert(violations === 0,
-    `(g) W18 mọi fmtUsd(...) là ĐÚNG \`header.<ident>\` — thấy ${violations} vi phạm${violationSamples.length ? `: ${violationSamples.join(' | ')}` : ''}`);
-  // Positive: phải có ít nhất 2 field money được đọc trực tiếp (fees + adjustment
-  // — hoặc netCost + fees — tối thiểu 2 để không thoái hoá thành card 1 ô).
-  const directFieldRe = /\bfmtUsd\s*\(\s*header\.\w+\s*\)/g;
-  const directFieldCount = (w18.match(directFieldRe) || []).length;
-  assert(directFieldCount >= 2,
-    `(g) W18 có ít nhất 2 fmtUsd(header.<field>) đọc trực tiếp — thấy ${directFieldCount}`);
-}
 
 // ═════════════════════════════════════════════════════════════════════════
 console.log(`\n▶ Kết quả: ${pass} pass · ${fail} fail`);

@@ -1,0 +1,211 @@
+// tests/kt-aod-beta-cockpit.test.mjs
+// K-AOD-β · D398 spec-parity guard for /affiliate-offers/[id]?tab=cockpit
+// Source-truth style (feedback_test_guard_reads_source · D314/D315): read
+// TSX + CSS + globals files and assert spec-shaped anchors β OWNS. NO Prisma
+// query, NO DOM. Failures name the anchor + spec:line so a future refactor
+// knows what to preserve.
+
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..');
+const SRC = join(ROOT, 'src');
+
+const OFFER_VIEW_PATH = join(SRC, 'components', 'cockpit', 'OfferCockpitView.tsx');
+const CSS_PATH = join(SRC, 'app', '(dash)', 'affiliate-offers', '[id]', 'affiliate-offer-detail-v2.css');
+const GLOBALS_PATH = join(SRC, 'app', 'globals.css');
+const ASSIGN_PATH = join(SRC, 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'AssignEmployeeButton.tsx');
+const BLACKLIST_PATH = join(SRC, 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'BlacklistButton.tsx');
+const PAGE_PATH = join(SRC, 'app', '(dash)', 'affiliate-offers', '[id]', 'page.tsx');
+const COCKPIT_TAB_PATH = join(SRC, 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'CockpitTab.tsx');
+
+const offerView = readFileSync(OFFER_VIEW_PATH, 'utf8');
+const css = readFileSync(CSS_PATH, 'utf8');
+const globals = readFileSync(GLOBALS_PATH, 'utf8');
+const assignSrc = readFileSync(ASSIGN_PATH, 'utf8');
+const blacklistSrc = readFileSync(BLACKLIST_PATH, 'utf8');
+const pageSrc = readFileSync(PAGE_PATH, 'utf8');
+const cockpitTabSrc = readFileSync(COCKPIT_TAB_PATH, 'utf8');
+
+let pass = 0, fail = 0;
+const ok  = (m) => { pass++; console.log(`  ✅ ${m}`); };
+const bad = (m) => { fail++; console.log(`  ❌ ${m}`); };
+function assert(cond, msg) { cond ? ok(msg) : bad(msg); }
+
+console.log('\n▶ K-AOD-β · cockpit spec-parity source-truth guards');
+
+// ─── (a) AFFILIATE PROFILES table has exactly 14 <th> in spec order ───────
+console.log('\n▪ (a) AFFILIATE PROFILES · 14 th · spec:210-223 order');
+// Extract the affprof table block (between the h3 "AFFILIATE PROFILES" and
+// the closing </table>).
+const affprofBlock = offerView.match(/AFFILIATE PROFILES[\s\S]*?<\/table>/);
+assert(affprofBlock, '(a) tìm được block AFFILIATE PROFILES trong OfferCockpitView.tsx');
+if (affprofBlock) {
+  const thCount = (affprofBlock[0].match(/<th\b/g) || []).length;
+  assert(thCount === 14, `(a) đếm được đúng 14 <th> (thấy ${thCount})`);
+  // Order-preserving: extract JSX text content of each th and match against
+  // spec sequence — labels drawn verbatim from spec baked L210-223.
+  // For money labels registry-sourced (`MONEY_LABELS.totalX.label`), accept
+  // either the literal text or the registry reference — both render the same
+  // string at runtime. Registry sourcing is required by kt-label-registry §L2.
+  const specTh = [
+    { text: 'Profile code' },
+    { text: 'Link ref' },
+    { text: 'CID' }, { text: 'Impr' }, { text: 'Clicks' }, { text: 'CTR' },
+    { text: 'Total Ads',   registryRef: 'MONEY_LABELS.totalAds.label' },
+    { text: 'Total Pay',   registryRef: 'MONEY_LABELS.totalPay.label' },
+    { text: 'Total Bonus', registryRef: 'MONEY_LABELS.totalBonus.label' },
+    { text: 'COM (ĐÃ NHẬN)' },
+    { text: 'COM (GỒM DỰ KIẾN)' },
+    { text: 'EPC' },
+    { text: 'Lãi dồn' },
+    { text: 'Lãi cash' },
+  ];
+  for (const entry of specTh) {
+    const escLabel = entry.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const inThText = new RegExp(`<th[^>]*>[\\s\\S]*?${escLabel}[\\s\\S]*?</th>`);
+    if (inThText.test(affprofBlock[0])) {
+      ok(`(a) th "${entry.text}" present in AFFILIATE PROFILES (literal)`);
+      continue;
+    }
+    if (entry.registryRef) {
+      const escRef = entry.registryRef.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const inThRef = new RegExp(`<th[^>]*>[\\s\\S]*?\\{${escRef}\\}[\\s\\S]*?</th>`);
+      if (inThRef.test(affprofBlock[0])) {
+        ok(`(a) th "${entry.text}" present in AFFILIATE PROFILES (via ${entry.registryRef})`);
+        continue;
+      }
+    }
+    bad(`(a) th "${entry.text}" NOT found (neither literal nor ${entry.registryRef ?? '<no registry ref>'})`);
+  }
+}
+
+// ─── (b) 5 KPI card labels · spec:180/184/188/192/196 ─────────────────────
+console.log('\n▪ (b) KPI 5-row · label copy · MONEY_LABELS-registry-sourced where applicable');
+// The 3 registry-sourced labels render "Total Pay"/"Total Ads"/"Total Bonus"
+// via `MONEY_LABELS.totalX.label` (kt-label-registry §L2 requires it). The
+// other 2 ("Total Commission" D431 · "Lãi ròng · Dồn tích") are not in the
+// registry so they render as literals in the KPI data array.
+const kpiCases = [
+  { text: 'Total Pay',   registryRef: 'MONEY_LABELS.totalPay.label' },
+  { text: 'Total Bonus', registryRef: 'MONEY_LABELS.totalBonus.label' },
+  { text: 'Total Ads',   registryRef: 'MONEY_LABELS.totalAds.label' },
+  { text: 'Total Commission' },
+  { text: 'Lãi ròng · Dồn tích' },
+];
+for (const c of kpiCases) {
+  const escLabel = c.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const literalRe = new RegExp(`label:\\s*['"]${escLabel}['"]`);
+  if (literalRe.test(offerView)) {
+    ok(`(b) KPI label "${c.text}" is present as data-array row (literal)`);
+    continue;
+  }
+  if (c.registryRef) {
+    const escRef = c.registryRef.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const refRe = new RegExp(`label:\\s*${escRef}`);
+    if (refRe.test(offerView)) {
+      ok(`(b) KPI label "${c.text}" is present as data-array row (via ${c.registryRef})`);
+      continue;
+    }
+  }
+  bad(`(b) KPI label "${c.text}" NOT found in KpiDef array (literal or ${c.registryRef ?? '<no registry ref>'})`);
+}
+// KPI card CSS class shape · one selector per hue key must exist in the
+// route-scoped CSS (append-only per α marker).
+for (const key of ['pay', 'bonus', 'ads', 'comm', 'net']) {
+  const re = new RegExp(`\\.aod-kpi--${key}\\b`);
+  assert(re.test(css), `(b) CSS selector .aod-kpi--${key} present in affiliate-offer-detail-v2.css`);
+}
+
+// ─── (c) Hero conic donut · consumes --aod-accent / --aod-accent-100 ─────
+console.log('\n▪ (c) Hero donut uses conic-gradient with --aod-accent tokens (no raw hex)');
+const conicRe = /conic-gradient\s*\([^)]*var\(--aod-accent\)/;
+assert(conicRe.test(css), '(c) .aod-hero__donut CSS uses conic-gradient with var(--aod-accent)');
+// No raw hex in owned TSX (theme-guard sibling · L-01 tokens-only discipline)
+const hexInTsxRe = /\b#[0-9A-Fa-f]{3,8}\b/;
+const hexHits = (offerView.match(hexInTsxRe) || []).length;
+assert(hexHits === 0, `(c) 0 raw #hex in OfferCockpitView.tsx (thấy ${hexHits} — theme-guard sibling · β file)`);
+
+// ─── (d) ?r= URL contract preserved (X-05 · ia-n1b2-detail (c) mirror) ───
+console.log('\n▪ (d) buildRefHref regex still matches (X-05 URL contract)');
+const buildRefRe = /buildRefHref\s*\(\s*r\.refId\s*\)/;
+assert(buildRefRe.test(offerView), '(d) OfferCockpitView keeps `buildRefHref(r.refId)` — ia-n1b2-detail (c) preserved');
+
+// ─── (e) STAFF-MASK · showMoney=false renders `•••` (not `—`) ────────────
+console.log('\n▪ (e) STAFF-MASK · role-null render `•••` (D398 §STAFF-MASK)');
+// The pattern is: value == null ? (showMoney ? '—' : '•••') : ... — assert
+// the literal `•••` appears at least once and is co-located with showMoney.
+const maskRe = /showMoney\s*\?\s*['"]—['"]\s*:\s*['"]•••['"]/;
+assert(maskRe.test(offerView), '(e) STAFF-MASK ternary `showMoney ? \'—\' : \'•••\'` present');
+
+// ─── (f) STAFF panel emits AssignEmployeeButton mode="assign-one" ───────
+console.log('\n▪ (f) STAFF panel · AssignEmployeeButton mode="assign-one" per row (spec:327)');
+const assignOneRe = /<AssignEmployeeButton[\s\S]*?mode=["']assign-one["']/;
+assert(assignOneRe.test(offerView), '(f) STAFF panel renders AssignEmployeeButton mode="assign-one"');
+// The component itself exports the assign-one mode branch (source-of-truth).
+const modeBranchRe = /props\.mode\s*===\s*['"]assign-one['"]/;
+assert(modeBranchRe.test(assignSrc), '(f) AssignEmployeeButton.tsx has `props.mode === "assign-one"` branch');
+
+// ─── (g) BlacklistButton restyled to quiet-red pill + staffName title ────
+console.log('\n▪ (g) BlacklistButton pill · staffName threads into title (spec:328 A92)');
+const staffNameParamRe = /staffName\?\s*:\s*string/;
+assert(staffNameParamRe.test(blacklistSrc), '(g) BlacklistButton accepts optional `staffName` prop');
+const staffNameThreadedRe = /staffName=\{row\.name\}/;
+assert(staffNameThreadedRe.test(offerView), '(g) STAFF panel threads `staffName={row.name}` into BlacklistButton');
+
+// ─── (h) Page header action cluster is now an empty <div> (spec:47) ─────
+console.log('\n▪ (h) page.tsx action cluster empty <div/> · 2 buttons relocated');
+const emptyActionsRe = /<div\s+className=["']aod-header__actions["']\s*\/>/;
+assert(emptyActionsRe.test(pageSrc), '(h) page.tsx `<div className="aod-header__actions" />` empty');
+// AssignEmployeeButton + BlacklistButton no longer imported in page.tsx.
+// Tighter anchor: an import STATEMENT (not a comment mention) sourcing from
+// the button files under _components/. A comment referencing the buttons is
+// fine — it documents β's relocation.
+const importBlacklistRe = /^\s*import\s+[^;]*?BlacklistButton[^;]*?from\s+['"][^'"]*BlacklistButton['"]/m;
+const importAssignRe = /^\s*import\s+[^;]*?AssignEmployeeButton[^;]*?from\s+['"][^'"]*AssignEmployeeButton['"]/m;
+assert(!importBlacklistRe.test(pageSrc), '(h) page.tsx does NOT `import BlacklistButton from …` (relocated to STAFF panel)');
+assert(!importAssignRe.test(pageSrc), '(h) page.tsx does NOT `import AssignEmployeeButton from …` (relocated to STAFF panel)');
+
+// ─── (i) 5 KPI hue tokens re-minted to spec baked hexes (β SPEC-PARITY) ──
+console.log('\n▪ (i) globals.css --aod-kpi-*-value tokens = spec baked hex');
+const specValueHex = {
+  '--aod-kpi-pay-value':   '#075985', // spec:181 sky-800
+  '--aod-kpi-bonus-value': '#92400e', // spec:185 amber-800
+  '--aod-kpi-ads-value':   '#4c1d95', // spec:189 violet-900
+  '--aod-kpi-comm-value':  '#9d174d', // spec:193 pink-800
+  '--aod-kpi-net-value':   '#065f46', // spec:197 emerald-800
+};
+for (const [name, hex] of Object.entries(specValueHex)) {
+  const re = new RegExp(`${name.replace(/-/g, '\\-')}\\s*:\\s*${hex}\\b`, 'i');
+  assert(re.test(globals), `(i) globals.css ${name} = ${hex} (β re-mint · SPEC-PARITY authorised)`);
+}
+
+// ─── (j) TIMELINE row-hover tints + v2growx bar animation ─────────────────
+console.log('\n▪ (j) TIMELINE · 3 row-hover tints + v2growx bar');
+for (const key of ['pending', 'received', 'declined']) {
+  const re = new RegExp(`\\.aod-tl-row--${key}:hover`);
+  assert(re.test(css), `(j) CSS .aod-tl-row--${key}:hover present`);
+}
+assert(/animation:\s*v2growx/i.test(css), '(j) TIMELINE bar uses v2growx keyframe (α · globals shared)');
+
+// ─── (k) Cockpit tab empty-state uses .aod-card skin (β restyle) ──────────
+console.log('\n▪ (k) CockpitTab empty-state · .aod-card + .aod-card__empty skin');
+assert(/aod-card--empty/.test(cockpitTabSrc), '(k) CockpitTab empty-state uses .aod-card--empty class');
+assert(/aod-card__empty/.test(cockpitTabSrc), '(k) CockpitTab empty-state uses .aod-card__empty content wrapper');
+
+// ─── (l) offer + canManageOffer threaded through CockpitTab ──────────────
+console.log('\n▪ (l) offer + canManageOffer thread page.tsx → CockpitTab → OfferCockpitView');
+assert(/offer=\{\{/.test(pageSrc), '(l) page.tsx passes `offer={{...}}` into <CockpitTab>');
+assert(/canManageOffer=\{canManageOffer\}/.test(pageSrc), '(l) page.tsx passes `canManageOffer={canManageOffer}` into <CockpitTab>');
+assert(/offer:\s*OfferCockpitViewOfferProp/.test(cockpitTabSrc), '(l) CockpitTab typed prop `offer: OfferCockpitViewOfferProp`');
+
+// ─── Summary ─────────────────────────────────────────────────────────────
+console.log(`\n▶ Kết quả: ${pass} pass · ${fail} fail`);
+if (fail > 0) {
+  console.log('\n🟥 GUARD FAIL — β spec-parity broken.');
+  process.exit(1);
+} else {
+  console.log('\n✅ K-AOD-β cockpit spec-parity source-truth PASS.');
+}

@@ -8,14 +8,15 @@
 // - Subtitle "vs kỳ trước" on own line (was inline).
 // - SOURCE_LABEL moved from visible sub-line to `title` tooltip per Q-e phán · tooltip on card article.
 // - Sparkline: inline SVG polyline+polygon · fixed decorative rose stroke #db2777 per Q-d phán.
-// - Count-up: requestAnimationFrame 950ms easeOutCubic · reduced-motion respected.
+// - Count-up: K-AOD-β DI DỜI to @/components/motion/CountUp (D148 THỪA KẾ ·
+//   L-02 second-copy law). Component owns rAF · reduced-motion · unmount cleanup.
 // - v2fade entrance: 0.45s ease-out 0.2s backwards (cascade offset from W5).
 // Phase E null-safe delta30dPct preserved · MONEY_LABELS.totalPay.label preserved.
 
-import { useEffect, useState } from 'react';
 import { fmtUsd, fmtPctSigned } from '../format';
 import { Icon } from '@/components/shell/icons';
 import { MONEY_LABELS } from '@/lib/field-registry';
+import { CountUp } from '@/components/motion/CountUp';
 
 const SOURCE_LABEL: Record<string, string> = {
   PO_CARDS: 'từ PO cards',
@@ -32,24 +33,6 @@ export default function SubTileW3({
   delta30dPct: number | null;
   source: 'PO_CARDS' | 'INVOICE' | 'MIXED';
 }) {
-  const [p, setP] = useState(0);
-
-  useEffect(() => {
-    const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) { setP(1); return; }
-    const t0 = performance.now();
-    const dur = 950;
-    let raf: number;
-    const step = (t: number) => {
-      const raw = Math.min(1, (t - t0) / dur);
-      setP(1 - Math.pow(1 - raw, 3));
-      if (raw < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
-  const displayPay = totalPayUsd == null ? null : totalPayUsd * p;
   const deltaPctSign = delta30dPct == null ? null : delta30dPct >= 0 ? 'pos' : 'neg';
   const chipBg = deltaPctSign === 'pos' ? 'var(--status-good-bg)' : deltaPctSign === 'neg' ? 'var(--status-bad-bg)' : 'var(--surface-layout)';
   const chipFg = deltaPctSign === 'pos' ? 'var(--status-good-fg)' : deltaPctSign === 'neg' ? 'var(--status-bad-fg)' : 'var(--fg-subtle)';
@@ -96,7 +79,7 @@ export default function SubTileW3({
             color: 'var(--text-primary)',
           }}
         >
-          {fmtUsd(displayPay)}
+          <CountUp value={totalPayUsd} format={fmtUsd} />
         </div>
         <span
           style={{

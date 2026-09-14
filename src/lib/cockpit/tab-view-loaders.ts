@@ -121,6 +121,10 @@ export type CommByPeriod = {
   grossUsd: number;
   count: number;
   lastReceivedAt: Date | null;
+  /** K-AOD-β · D398 · latest CommissionEntry.createdAt in the (earnedMonth,
+   *  status) group. Feeds the TIMELINE sub-line "cập nhật dd/mm/yyyy" for
+   *  non-RECEIVED rows (RECEIVED rows show `lastReceivedAt` per spec:284/296). */
+  lastUpdatedAt: Date | null;
 };
 
 export async function loadCommissionByPeriod(offerIds: number[]): Promise<CommByPeriod[]> {
@@ -134,6 +138,9 @@ export async function loadCommissionByPeriod(offerIds: number[]): Promise<CommBy
       grossAmount: true,
       currency: true,
       receivedAt: true,
+      // K-AOD-β · added to the SAME select (RULES_COMMON §4 vế 6 · 0 new query ·
+      // 0 new round-trip). Consumer: TIMELINE rows in OfferCockpitView (β).
+      createdAt: true,
     },
     take: 2000,
   });
@@ -151,12 +158,16 @@ export async function loadCommissionByPeriod(offerIds: number[]): Promise<CommBy
         grossUsd: gross,
         count: 1,
         lastReceivedAt: r.receivedAt,
+        lastUpdatedAt: r.createdAt,
       });
     } else {
       prev.grossUsd += gross;
       prev.count += 1;
       if (r.receivedAt && (!prev.lastReceivedAt || r.receivedAt > prev.lastReceivedAt)) {
         prev.lastReceivedAt = r.receivedAt;
+      }
+      if (r.createdAt && (!prev.lastUpdatedAt || r.createdAt > prev.lastUpdatedAt)) {
+        prev.lastUpdatedAt = r.createdAt;
       }
     }
   }

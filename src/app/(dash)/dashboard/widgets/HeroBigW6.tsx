@@ -18,17 +18,20 @@
 //   Commission detail page.
 // - ROI-1 removed from sub-line (spec Top Offers scope).
 // - Sparkline: inline SVG polyline+polygon · fixed decorative per Q-d phán.
-// - Count-up: requestAnimationFrame 950ms easeOutCubic · reduced-motion respected.
+// - Count-up: K-AOD-β DI DỜI to @/components/motion/CountUp (D148 THỪA KẾ · L-02
+//   second-copy law). 950ms easeOutCubic · reduced-motion respected · rAF
+//   cancelled on unmount are now the component's job.
 // - v2fade entrance: 0.45s ease-out 0.1s backwards.
 // D332 mode-aware label preserved: 'Commission Received' (prev) vs 'Commission' (current).
 // D142 null-safe fmtUsd preserved. K2b-v2-FIX defensive coerce preserved in formatPeriodLabel.
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { HeroW6, DataHealth } from '@/lib/dashboard/types';
 import type { TimeframeRange } from '@/lib/dashboard/timeframe';
 import { fmtUsd, fmtPctSigned } from '../format';
 import DataHealthChip from './DataHealthChip';
 import { Icon } from '@/components/shell/icons';
+import { CountUp } from '@/components/motion/CountUp';
 
 // K2b-v2-FIX (29/08 · workflow multi-agent w7ff03uu8 HIGH confidence):
 // prevRange xuyên `unstable_cache` (fetch-data.ts:9) + biên client bị serialize
@@ -56,7 +59,6 @@ export default function HeroBigW6({
   prevAbs?: number | null;
 }) {
   const [mode, setMode] = useState<'prev' | 'current'>('prev');
-  const [p, setP] = useState(0);
 
   const showChip = w6.commissionUsd === 0 && dataHealth.commissionEntriesNonUsd > 0;
   const showPrev = prevAbs != null;
@@ -72,23 +74,11 @@ export default function HeroBigW6({
         })
       : null;
 
-  // Count-up · rAF · 950ms · easeOutCubic · reduced-motion respected.
-  useEffect(() => {
-    const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) { setP(1); return; }
-    const t0 = performance.now();
-    const dur = 950;
-    let raf: number;
-    const step = (t: number) => {
-      const raw = Math.min(1, (t - t0) / dur);
-      setP(1 - Math.pow(1 - raw, 3));
-      if (raw < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [mode]);
-
-  const displayHeadlineUsd = headlineUsd == null ? null : headlineUsd * p;
+  // K-AOD-β · count-up now lives in @/components/motion/CountUp (D148 THỪA KẾ ·
+  // L-02 second-copy law · single rAF impl app-wide). The `mode` toggle above
+  // flips `headlineUsd`, which passes as the CountUp `value` prop and re-runs
+  // the animation on each mode change — same behaviour as the retired local rAF
+  // that keyed on [mode].
   const deltaPct = w6.delta30dPct;
   const deltaPctSign = deltaPct == null ? null : deltaPct >= 0 ? 'pos' : 'neg';
   const chipBg = deltaPctSign === 'pos' ? 'var(--status-good-bg)' : deltaPctSign === 'neg' ? 'var(--status-bad-bg)' : 'var(--surface-layout)';
@@ -144,7 +134,7 @@ export default function HeroBigW6({
             color: 'var(--action-quiet-fg)',
           }}
         >
-          {fmtUsd(displayHeadlineUsd)}
+          <CountUp value={headlineUsd} format={fmtUsd} />
         </div>
         {deltaPct != null && (
           <span

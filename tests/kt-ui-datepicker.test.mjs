@@ -29,7 +29,11 @@ const CWD = process.cwd();
 const TF = 'src/components/timeframe/TimeframeControl.tsx';
 const DASH = 'src/app/(dash)/dashboard/DashboardV1Client.tsx';
 const APILL = 'src/app/(dash)/analytics-hub/_components/TimeframePillShared.tsx';
-const COCK = 'src/components/cockpit/OfferCockpitView.tsx';
+// K-AOD-α landed 2026-09-13 · TimeframeControl relocated from
+// OfferCockpitView cockpit body (legacy) to page.tsx header `.aod-header__tools`
+// (spec:45 · D432 all-role visible). K-AOD-β 2026-09-14 confirms: cockpit body
+// no longer imports TimeframeControl; the 3rd anchor now sits at page.tsx.
+const COCK = 'src/app/(dash)/affiliate-offers/[id]/page.tsx';
 const CSS = 'src/app/globals.css';
 const PKG = 'package.json';
 const WIDGETS_DIR = 'src/app/(dash)/dashboard/widgets';
