@@ -247,6 +247,21 @@ test('HistoryTab never queries prisma.systemAuditLog (D045 · D078 defense-in-de
   );
 });
 
+// K-AOD-ε-M4-HF · ε-H2 · Master 4 drift audit 14/09
+// Prod probe on offer 42 row 1 showed action cell = `PARTICIPATION.CREATE`
+// while spec wants lowercase.dot (participation.create, commission.approve,
+// topup.create, expense.add, ...). Writer stays uppercase (D433 defer to kỳ 4
+// K-AUDIT-META-V2); the render layer down-cases at display time.
+
+test('ε-M4-HF · HistoryTab action cell renders l.action.toLowerCase() (lowercase.dot per spec)', () => {
+  const src = readFileSync(HISTORY_TSX, 'utf8');
+  assert.match(
+    src,
+    /\bl\.action\.toLowerCase\(\)/,
+    'ε-H2: action cell must render l.action.toLowerCase() · spec labels are lowercase.dot',
+  );
+});
+
 test('HistoryTab renders header "Audit log" + count + Vietnamese trục-list sub-text (spec:825)', () => {
   const src = readFileSync(HISTORY_TSX, 'utf8');
   assert.ok(src.includes('Audit log'), 'HistoryTab must render "Audit log" header per spec:825');

@@ -225,7 +225,7 @@ export async function HistoryTab({ offerId }: HistoryTabProps) {
                       </td>
                       <td className="aod-td aod-td--audit-action">
                         <span className={ACTION_CLASS[trucHue]}>
-                          {l.action}
+                          {l.action.toLowerCase()}
                         </span>
                       </td>
                       <td className="aod-td aod-td--audit-target">

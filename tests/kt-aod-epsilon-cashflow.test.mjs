@@ -115,6 +115,45 @@ test('CashflowTab NEVER queries SystemAuditLog (D045 · D078 · defense-in-depth
   assert.doesNotMatch(src, /\bSystemAuditLog\b/, 'CashflowTab must never mention SystemAuditLog');
 });
 
+/* ══════════════════ ε-M4-HF · empty-state renders thead ══════════════════ */
+
+// K-AOD-ε-M4-HF · ε-CF2 · Master 4 drift audit 14/09
+// Prod probe on offer 42 (0 expense · 0 topup) showed BOTH tables collapsed
+// to an empty-note <div> when data empty · user could not see column set.
+// Fix pattern (mirror CommissionTab.tsx:294-301): render <table>+<thead>
+// unconditionally; put the empty-note inside <tbody> as a colSpan=N row.
+
+test('ε-M4-HF · Chi Phí Khác renders <thead> even when expenses empty (colSpan=4 empty row)', () => {
+  const src = readFileSync(CASHFLOW_TSX, 'utf8');
+  // Anti-pattern: `expenses.length === 0` must NOT be followed by a bare
+  // empty-note <div> that HIDES the whole <table>. It must live inside <tbody>.
+  assert.doesNotMatch(
+    src,
+    /expenses\.length\s*===\s*0\s*\?\s*\(\s*<div className="aod-card__empty-note">/,
+    'ε-CF2 REGRESSION: expenses empty state hides <thead> · move to <tbody> colSpan=4 row',
+  );
+  // Positive: the colSpan=4 empty row exists.
+  assert.match(
+    src,
+    /colSpan=\{4\}[^>]*>\s*[\s\S]*?Chưa có chi phí ghi nhận/,
+    'ε-CF2: expenses empty state must render as <td colSpan={4}> inside <tbody>',
+  );
+});
+
+test('ε-M4-HF · Thống Kê Nạp Tiền renders <thead> even when topups empty (colSpan=10 empty row)', () => {
+  const src = readFileSync(CASHFLOW_TSX, 'utf8');
+  assert.doesNotMatch(
+    src,
+    /topups\.length\s*===\s*0\s*\?\s*\(\s*<div className="aod-card__empty-note">/,
+    'ε-CF2 REGRESSION: topups empty state hides <thead> · move to <tbody> colSpan=10 row',
+  );
+  assert.match(
+    src,
+    /colSpan=\{10\}[^>]*>\s*[\s\S]*?Chưa có topup ghi nhận/,
+    'ε-CF2: topups empty state must render as <td colSpan={10}> inside <tbody>',
+  );
+});
+
 /* ══════════════════ ε CSS append presence ══════════════════ */
 
 test('ε CSS marker is present and consumers are landed under it', () => {
