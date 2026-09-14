@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-14T13:56:15+07:00",
-  "gitSha": "275dcfa3",
+  "generatedAt": "2026-09-14T14:06:40+07:00",
+  "gitSha": "afb5fd85",
   "counts": {
     "pages": 75,
     "apiRoutes": 227,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 307,
-    "edges": 1426,
+    "edges": 1428,
     "gates": 308,
     "unmappedSources": 0,
     "duplicateSymbols": 124,
     "duplicateBlocks": 110,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3717,
+    "totalLoadEdge": 3723,
     "totalLoadGate": 375,
-    "totalLoadTotal": 4092,
+    "totalLoadTotal": 4098,
     "playbookBasenameConflict": 0,
     "found": 646,
     "scanned": 646,
@@ -14057,6 +14057,20 @@
     },
     {
       "from": "src/components/MoneyStat.tsx",
+      "fromType": "component",
+      "to": "src/lib/format.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/motion/CountUp.tsx",
+      "fromType": "component",
+      "to": "src/components/cockpit/CockpitPrimitives.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/motion/CountUp.tsx",
       "fromType": "component",
       "to": "src/lib/format.ts",
       "toType": "lib",
@@ -31224,9 +31238,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3717,
+    "edge": 3723,
     "gate": 375,
-    "total": 4092
+    "total": 4098
   },
   "playbookBasenameConflict": []
 }

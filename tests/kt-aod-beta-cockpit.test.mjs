@@ -242,6 +242,60 @@ assert(
   '(m-6) identityName last-resort fallback to `Offer #<id>` (no empty H2)',
 );
 
+// ─── (n) HF-3 · CountUp RSC-safe formatKind string enum (offer 16 root fix) ─
+// K-AOD-β-HF3 (2026-09-14 · Master 3 prod-log pin) — offer 16 500 root cause:
+// `Error: Functions cannot be passed directly to Client Components unless
+// you explicitly expose it by marking it with "use server"`. β's original
+// CountUp API accepted `format: (n) => string` — a function prop crossing
+// the server-→-client RSC boundary. Fix: switch to `formatKind: 'usd' |
+// 'signed-usd' | 'count' | 'pct'` string enum. Formatter lookup lives in
+// CountUp.tsx (client). This test pins the pattern so no consumer sneaks
+// a function prop back in.
+console.log('\n▪ (n) HF-3 · CountUp props RSC-safe (no function prop across server/client boundary)');
+// (n-1) OfferCockpitView must not pass `format={...}` prop to CountUp
+assert(
+  !/<CountUp[^>]*\sformat=\{/.test(offerView),
+  '(n-1) OfferCockpitView does NOT pass `format={...}` prop to CountUp (RSC boundary violation prevented)',
+);
+// (n-2) OfferCockpitView CountUp uses formatKind string enum
+assert(
+  /<CountUp[^>]*\sformatKind=/.test(offerView),
+  '(n-2) OfferCockpitView passes `formatKind=` string enum instead of function',
+);
+// (n-3) 4 dashboard widgets (HeroBigW5 · HeroBigW6 · SubTileW2 · SubTileW3)
+// also use formatKind — regression check that DI DỜI didn't leave a
+// function-prop caller behind that would break RSC on future migration.
+{
+  const widgetsSrc = ['HeroBigW5','HeroBigW6','SubTileW2','SubTileW3']
+    .map((w) => readFileSync(join(SRC, 'app', '(dash)', 'dashboard', 'widgets', `${w}.tsx`), 'utf8'))
+    .join('\n');
+  assert(
+    !/<CountUp[^>]*\sformat=\{/.test(widgetsSrc),
+    '(n-3) 4 dashboard widgets do NOT pass `format={...}` to CountUp (RSC-boundary regression check)',
+  );
+  assert(
+    /<CountUp[^>]*\sformatKind="usd"/.test(widgetsSrc),
+    '(n-4) 4 dashboard widgets pass `formatKind="usd"` string enum',
+  );
+}
+// (n-5) CountUp source itself exports the formatKind type (single source of truth)
+{
+  const countupSrc = readFileSync(join(SRC, 'components', 'motion', 'CountUp.tsx'), 'utf8');
+  assert(
+    /export\s+type\s+CountUpFormatKind\s*=\s*'usd'\s*\|\s*'signed-usd'\s*\|\s*'count'\s*\|\s*'pct'/.test(countupSrc),
+    '(n-5) CountUp exports CountUpFormatKind union with usd/signed-usd/count/pct',
+  );
+  assert(
+    !/\bformat:\s*\(n:\s*number\)\s*=>\s*ReactNode/.test(countupSrc),
+    '(n-6) CountUpProps NO LONGER has `format: (n: number) => ReactNode` prop (HF-3 removed the function API)',
+  );
+}
+// (n-7) BETA-HF2-BC breadcrumbs fully reverted (grep = 0 hits in OfferCockpitView)
+assert(
+  !/BETA-HF2-BC/.test(offerView),
+  '(n-7) All 13 [BETA-HF2-BC-*] diagnostic breadcrumbs reverted (HF-2 → HF-3 close)',
+);
+
 // ─── Summary ─────────────────────────────────────────────────────────────
 console.log(`\n▶ Kết quả: ${pass} pass · ${fail} fail`);
 if (fail > 0) {

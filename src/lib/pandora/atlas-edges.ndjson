@@ -999,6 +999,8 @@
 {"from":"src/components/management/DigestConfigPanel.tsx","fromType":"component","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"src/components/MoneyStat.tsx","fromType":"component","to":"src/lib/currency-mode.tsx","toType":"lib","kind":"import"}
 {"from":"src/components/MoneyStat.tsx","fromType":"component","to":"src/lib/format.ts","toType":"lib","kind":"import"}
+{"from":"src/components/motion/CountUp.tsx","fromType":"component","to":"src/components/cockpit/CockpitPrimitives.tsx","toType":"component","kind":"import"}
+{"from":"src/components/motion/CountUp.tsx","fromType":"component","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"src/components/NotificationBell.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/NotificationBell.tsx","fromType":"component","to":"src/components/useEventStream.ts","toType":"component","kind":"import"}
 {"from":"src/components/pickers/AffiliateProfilePicker.tsx","fromType":"component","to":"src/components/pickers/PickerPanel.tsx","toType":"component","kind":"import"}

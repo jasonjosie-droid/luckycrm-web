@@ -63,7 +63,7 @@ console.log('\n▪ (c) CountUp public shape · value + format required, duration
 const countupSrc = readFileSync(CANONICAL_HOME, 'utf8');
 assert(/export\s+type\s+CountUpProps/.test(countupSrc), '(c) exports type CountUpProps');
 assert(/value:\s*number\s*\|\s*null\s*\|\s*undefined/.test(countupSrc), '(c) value: number | null | undefined');
-assert(/format:\s*\(n:\s*number\)\s*=>\s*ReactNode/.test(countupSrc), '(c) format: (n: number) => ReactNode');
+assert(/formatKind\?:\s*CountUpFormatKind/.test(countupSrc), '(c) formatKind?: CountUpFormatKind (HF-3 · RSC-safe string enum · replaced function prop)');
 assert(/duration\?:\s*number/.test(countupSrc), '(c) duration?: number optional');
 assert(/prefers-reduced-motion/.test(countupSrc), '(c) reduced-motion respected');
 assert(/cancelAnimationFrame/.test(countupSrc), '(c) rAF cancelled on unmount / dep change');

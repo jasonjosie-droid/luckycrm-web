@@ -89,12 +89,12 @@
     },
     {
       "file": "src/components/cockpit/OfferCockpitView.tsx",
-      "line": 292,
+      "line": 267,
       "field": "netCostOfferUsd"
     },
     {
       "file": "src/components/cockpit/OfferCockpitView.tsx",
-      "line": 529,
+      "line": 500,
       "field": "netCostOfferUsd"
     }
   ]

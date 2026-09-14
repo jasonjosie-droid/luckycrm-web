@@ -81,7 +81,7 @@ export default function SubTileW2({
             color: 'var(--text-primary)',
           }}
         >
-          <CountUp value={netCostWorkspaceUsd} format={fmtUsd} />
+          <CountUp value={netCostWorkspaceUsd} formatKind="usd" />
         </div>
         <span
           style={{

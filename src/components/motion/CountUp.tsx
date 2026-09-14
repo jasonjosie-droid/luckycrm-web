@@ -8,16 +8,14 @@
 // tests/kt-aod-beta-countup.test.mjs asserts requestAnimationFrame appears in
 // exactly ONE src/** file after this ship.
 //
-// Contract:
-//   value    — animation target. null/undefined ⇒ render format(0) statically
-//              (no rAF, no work · matches D142 "empty ⇒ —" caller semantics
-//              when caller feeds a null-passing formatter).
-//   format   — number → string. Caller owns rounding/currency/sign. Called on
-//              intermediate frames with `value * p` where p ∈ [0,1] eases from
-//              0 → 1 over `duration` ms.
-//   duration — ms. Default 950 (spec:180 baked animation duration match).
-//   className / style — pass-through to the wrapper span so consumers can
-//              carry font-size / weight / letter-spacing / color per spec.
+// K-AOD-β-HF3 (2026-09-14 · offer 16 root-cause fix · Master 3 prod-log pin):
+// prod digest 604258551 = "Functions cannot be passed directly to Client
+// Components". Original API `format: (n) => string` broke the RSC boundary
+// when a server component (OfferCockpitView) passed the function down. Fix:
+// replace function prop with `formatKind: 'usd' | 'signed-usd' | 'count' |
+// 'pct'` string enum — serializable across the RSC boundary. Formatter
+// lookup lives INSIDE this client component. 5 consumer sites migrate to
+// pass a string instead of a closure.
 //
 // Motion:
 //   easeOutCubic  1 - (1-t)^3
@@ -25,17 +23,33 @@
 //   cancelAnimationFrame on unmount + on value/duration change (leak-safe)
 
 import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
+import { fmtPct } from '@/lib/format';
+import { fmtUsd, fmtCount } from '@/components/cockpit/CockpitPrimitives';
+
+export type CountUpFormatKind = 'usd' | 'signed-usd' | 'count' | 'pct';
+
+function formatValue(n: number, kind: CountUpFormatKind): string {
+  if (kind === 'signed-usd') {
+    // Preserve fmtUsd's `−` (U+2212) for negative sign; add explicit `+` for
+    // non-negative so the P&L KPI reads `+$4,670` / `−$1,200` per spec:197.
+    const abs = fmtUsd(Math.abs(n));
+    return n < 0 ? `−${abs.startsWith('$') ? abs : abs}` : `+${abs}`;
+  }
+  if (kind === 'count') return fmtCount(n);
+  if (kind === 'pct') return fmtPct(n);
+  return fmtUsd(n);
+}
 
 export type CountUpProps = {
   value: number | null | undefined;
-  format: (n: number) => ReactNode;
+  formatKind?: CountUpFormatKind;
   duration?: number;
   className?: string;
   style?: CSSProperties;
 };
 
-export function CountUp({ value, format, duration = 950, className, style }: CountUpProps) {
+export function CountUp({ value, formatKind = 'usd', duration = 950, className, style }: CountUpProps) {
   const [p, setP] = useState(0);
   const rafRef = useRef<number | null>(null);
 
@@ -75,7 +89,7 @@ export function CountUp({ value, format, duration = 950, className, style }: Cou
   const display = value == null ? 0 : value * p;
   return (
     <span className={className} style={style}>
-      {format(display)}
+      {formatValue(display, formatKind)}
     </span>
   );
 }

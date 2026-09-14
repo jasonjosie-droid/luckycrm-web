@@ -79,7 +79,7 @@ export default function SubTileW3({
             color: 'var(--text-primary)',
           }}
         >
-          <CountUp value={totalPayUsd} format={fmtUsd} />
+          <CountUp value={totalPayUsd} formatKind="usd" />
         </div>
         <span
           style={{
