@@ -276,12 +276,12 @@ export async function CommissionTab({ offerId, offerName: _offerName, canManualE
                 <th className="aod-th aod-th--mute">Kỳ</th>
                 <th
                   className="aod-th aod-th--violet aod-th--vsep aod-th--num"
-                  title="R + P + A (SAME formula as /commission Offers rollup · D380 §COMMISSION-ACCRUAL · D317)"
+                  title="Cộng dồn các dòng đã nhận, đang chờ và đã duyệt — cùng công thức như trang tổng hợp"
                 >
                   Total Commission
                 </th>
                 <th className="aod-th aod-th--mute">Currency</th>
-                <th className="aod-th aod-th--mute" title="Nguồn: participation.networkAccount.payoutMethod — chưa nối tới CommissionEntry ở M2 · Path C · kỳ 4 K-MONEY-GRAIN">
+                <th className="aod-th aod-th--mute" title="Phương thức thanh toán từ tài khoản affiliate — chưa hiện ở kỳ này">
                   Payout Method
                 </th>
                 <th className="aod-th aod-th--green aod-th--num">Received</th>
