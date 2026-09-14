@@ -531,7 +531,7 @@ function ProfileAccordionRow({
         <span className="aod-code" title={`Participation code: ${row.code}`}>{row.code}</span>
         <span className={statusPill.cls}>{statusPill.label}</span>
         {canManage && (
-          <span className="aod-btn-quiet" title="Giao Affiliate Profile cho người khác (D410 · D425)">
+          <span className="aod-btn-quiet" title="Giao Affiliate Profile cho người khác">
             <MSIcon name="sync_alt" size={13} /> Giao
           </span>
         )}
@@ -553,7 +553,7 @@ function ProfileAccordionRow({
                   </a>
                   {fullHref && <CopyBtn value={fullHref} />}
                   {canManage && (
-                    <span className="aod-btn-quiet" title="Sửa ?via= (giữ link cũ trong lịch sử · D421)">
+                    <span className="aod-btn-quiet" title="Sửa ?via= (giữ link cũ trong lịch sử)">
                       <MSIcon name="edit" size={12} /> Sửa link
                     </span>
                   )}

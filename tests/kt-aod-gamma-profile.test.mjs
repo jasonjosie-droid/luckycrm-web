@@ -204,3 +204,27 @@ test('γ-C-05 · prefers-reduced-motion honored (accessibility · ARCH §0 vế�
   const gammaBlock = gammaSlice();
   assert.match(gammaBlock, /prefers-reduced-motion/);
 });
+
+// ─── γ HF-2 · title tooltip audit (Jason 14/09 offer 42 profile audit · ε battery finding) ──────────
+// Origin case: γ original self-audit missed 4 D-number leaks inside title="..." string literals
+// (2 unique messages · handover pill ×1 + Sửa ?via= per-refLink ×3). Static grep for schema idents
+// found variable-name leaks but not string-literal-inside-title leaks. δ HF-1 pattern (h-1..h-6)
+// generalized to (i-1..i-7) here. §NÂNG-LUẬT #29 candidate for RETROSPECTIVE.
+test('γ HF-2 (i-1..i-7) · title tooltip strings have no D-numbers / K-codes / X-refs / schema paths', () => {
+  const gammaJsx = [
+    readFileSync(join(ROOT, 'src', 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'ProfileTab.tsx'), 'utf8'),
+    readFileSync(join(ROOT, 'src', 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'ProfileForm.tsx'), 'utf8'),
+    readFileSync(join(ROOT, 'src', 'components', 'enrichment', 'panel.client.tsx'), 'utf8'),
+  ].join('\n');
+  const titles = [...gammaJsx.matchAll(/title=["`]([^"`]+)["`]/g)].map(m => m[1]);
+  for (const t of titles) {
+    assert.ok(!/\bD\d{2,4}\b/.test(t), '(i-1) γ title has no D-record numbers: ' + t.slice(0, 80));
+    assert.ok(!/\bK\d+[a-zA-Z_-]*\b/.test(t), '(i-2) γ title has no K-block codes: ' + t.slice(0, 80));
+    assert.ok(!/\bK-[A-Z0-9-]+\b/.test(t), '(i-2b) γ title has no K-BIG block codes: ' + t.slice(0, 80));
+    assert.ok(!/Path\s+[A-Z]\b/.test(t), '(i-3) γ title has no Path A/B/C references: ' + t.slice(0, 80));
+    assert.ok(!/(participation|network|refLink|childOffer|assignedEmployee)Id?\b/.test(t), '(i-4) γ title has no schema field paths: ' + t.slice(0, 80));
+    assert.ok(!/[A-Z][a-z]+\.[a-z][a-zA-Z]+\.[a-z][a-zA-Z]+/.test(t), '(i-5) γ title has no dot-path schema navigation: ' + t.slice(0, 80));
+    assert.ok(!/X-\d+/.test(t), '(i-6) γ title has no UI_LAW X-\\d+ references: ' + t.slice(0, 80));
+    assert.ok(!/\bH\d+\b/.test(t), '(i-7) γ title has no internal H\\d+ refs: ' + t.slice(0, 80));
+  }
+});
