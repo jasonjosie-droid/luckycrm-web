@@ -141,9 +141,9 @@ test('γ-F-16 · Handover pill rendered per accordion row when canManage (D410 �
 });
 
 test('γ-F-17 · Status pill maps regStatus → {Active,Pending,Rejected}', () => {
-  assert.match(FORM_NC, /aod-pill--active/);
-  assert.match(FORM_NC, /aod-pill--pending/);
-  assert.match(FORM_NC, /aod-pill--declined/);
+  assert.match(FORM_NC, /aod-badge--active/);
+  assert.match(FORM_NC, /aod-badge--pending/);
+  assert.match(FORM_NC, /aod-badge--declined/);
 });
 
 test('γ-F-18 · Ref link row uses CopyBtn on full URL (D365)', () => {

@@ -325,7 +325,7 @@ export function ProfileForm({ offerId, initial, taxonomies, showMoney, canSeeSec
           {pending ? 'Đang lưu…' : 'Lưu thay đổi'}
         </button>
         {msg && (
-          <span className={msg.tone === 'good' ? 'aod-pill aod-pill--ok' : 'aod-pill aod-pill--bad'}>
+          <span className={msg.tone === 'good' ? 'aod-badge aod-badge--ok' : 'aod-badge aod-badge--bad'}>
             {msg.text}
           </span>
         )}
@@ -356,7 +356,7 @@ function HoSoDuAnCard({
         <div className="aod-card__sub">
           Dropdown nhập từ Danh mục · Thêm/Sửa/Xóa lựa chọn tại <Link href="/settings/catalog" className="aod-link">/settings/catalog</Link>
         </div>
-        <span className="aod-pill aod-pill--enrich" title="Ô đánh dấu bên dưới được tự điền từ Quét Thông Tin Dự Án khi trống">
+        <span className="aod-badge aod-badge--enrich" title="Ô đánh dấu bên dưới được tự điền từ Quét Thông Tin Dự Án khi trống">
           <MSIcon name="travel_explore" size={13} /> = tự điền từ Quét Thông Tin Dự Án khi ô trống
         </span>
       </header>
@@ -425,7 +425,7 @@ function HoSoDuAnCard({
         </FormGroup>
 
         <FormGroup title={`${MONEY_LABELS.hoaHong.label} & thanh toán`} boxed delay={0.19}>
-          <span className="aod-pill aod-pill--link-quet"><MSIcon name="travel_explore" size={13} /> LIÊN KẾT QUÉT</span>
+          <span className="aod-badge aod-badge--link-quet"><MSIcon name="travel_explore" size={13} /> LIÊN KẾT QUÉT</span>
           <FieldSkin label="Affiliate Network" enrichLinked>
             <SelectSkin value={form.affiliateNetwork ?? ''} options={taxonomies.NETWORK ?? []} onChange={(v) => setField('affiliateNetwork', v || null)} placeholder="— chưa chọn —" linked />
           </FieldSkin>
@@ -511,10 +511,10 @@ function ProfileAccordionRow({
   // Full class strings (G-24c: Tailwind extractor demands literal class values).
   const statusPill =
     rs === 'Approved'
-      ? { cls: 'aod-pill aod-pill--active', label: 'Active' }
+      ? { cls: 'aod-badge aod-badge--active', label: 'Active' }
       : rs === 'Rejected'
-      ? { cls: 'aod-pill aod-pill--declined', label: 'Rejected' }
-      : { cls: 'aod-pill aod-pill--pending', label: 'Pending' };
+      ? { cls: 'aod-badge aod-badge--declined', label: 'Rejected' }
+      : { cls: 'aod-badge aod-badge--pending', label: 'Pending' };
 
   const acc = row.networkAccount;
 

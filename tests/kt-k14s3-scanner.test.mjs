@@ -858,7 +858,7 @@ function runMutS3(patchFn, label) {
   // AffiliateOffer (findUnique for compact-mode initialEnrichment hydration).
   // Target: 319.
   assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 324,
-    `[MUT⑳] shift phải bằng ĐÚNG 324 db edges (prior 323 · K-AOD-γ (2026-09-14) +1 · ProfileTab.tsx đọc prisma.offerProfileParticipation.findMany server-side [server-cửa D275 · direct read thay HTTP roundtrip]). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+    `[MUT⑳] shift phải bằng ĐÚNG 324 db edges (prior 323 · UNION: K-AOD-ε HistoryTab prisma.offerProfileParticipation.findMany + K-AOD-γ ProfileTab prisma.offerProfileParticipation.findMany — both server-side reads · atlas dedupes to same (page,OfferProfileParticipation,db) edgeId · net +1 total after (from,to,kind) dedupe). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể
