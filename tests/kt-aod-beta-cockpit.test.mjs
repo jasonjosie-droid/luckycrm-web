@@ -296,6 +296,83 @@ assert(
   '(n-7) All 13 [BETA-HF2-BC-*] diagnostic breadcrumbs reverted (HF-2 → HF-3 close)',
 );
 
+// ─── (o) HF-4 · X-11c code-identifier + MSIcon glyph regression prevention ──
+// K-AOD-β-HF4 (2026-09-14 · Jason audit) — 2 bugs caught by Jason after
+// Master 5c PASS: (A) MSIcon inline style overwrite via TS-erased Omit cast
+// caused glyph to render as literal text on offer 16 KPI cards; (B) STAFF
+// empty-state copy contained `<code>assignedEmployeeId</code>` — X-11c
+// violation (code identifier in DOM). Guards below prevent regression.
+console.log('\n▪ (o) HF-4 · X-11c code-identifier + MSIcon glyph regression prevention');
+
+// Strip JS comments so the assertions look only at rendered JSX / object
+// keys, not code-history commentary that legitimately mentions D-ids.
+function stripJsComments(src) {
+  let out = src.replace(/\/\*[\s\S]*?\*\//g, (m) => ' '.repeat(m.length));
+  out = out.replace(/\{\/\*[\s\S]*?\*\/\}/g, (m) => ' '.repeat(m.length));
+  out = out.replace(/(^|[^:])\/\/[^\n]*/g, (m, p) => p + ' '.repeat(m.length - p.length));
+  return out;
+}
+
+const BETA_JSX_FILES = [
+  join(SRC, 'components', 'cockpit', 'OfferCockpitView.tsx'),
+  join(SRC, 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'CockpitTab.tsx'),
+  join(SRC, 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'AssignEmployeeButton.tsx'),
+  join(SRC, 'app', '(dash)', 'affiliate-offers', '[id]', '_components', 'BlacklistButton.tsx'),
+];
+const betaJsxStripped = BETA_JSX_FILES
+  .map((p) => stripJsComments(readFileSync(p, 'utf8')))
+  .join('\n\n===FILE-BOUNDARY===\n\n');
+
+// (o-1) NO `<code>...</code>` tags in β JSX (X-11c code identifier in DOM)
+assert(
+  !/<code>[a-zA-Z_]+<\/code>/.test(betaJsxStripped),
+  '(o-1) β JSX has no <code>...</code> tags (X-11c code-identifier-in-DOM prohibition)',
+);
+// (o-2) NO D-record numbers in JSX text nodes (X-11a). Comments already
+// stripped so any `(D<n>)` / `D<n>)` remaining is JSX/string-literal text.
+assert(
+  !/>\s*[^<]*\(D\d{2,4}\)[^<]*</.test(betaJsxStripped),
+  '(o-2) β JSX text nodes have no (D<n>) markers (X-11a D-record-in-DOM prohibition)',
+);
+// (o-3) NO K-block codes in JSX text nodes (X-11b)
+assert(
+  !/>\s*[^<]*\(K\d+[a-z-]*\)[^<]*</.test(betaJsxStripped),
+  '(o-3) β JSX text nodes have no (K<n>) block codes (X-11b K-block-in-DOM prohibition)',
+);
+// (o-4) NO schema field identifiers as VISIBLE TEXT (X-11c). Object keys
+// in fetch body (`{ assignedEmployeeId: ... }`) are code, not user-visible;
+// they don't match the `>...<` JSX text-node boundary. This assertion
+// specifically catches the pre-HF4 STAFF empty-state pattern where
+// `<code>assignedEmployeeId</code>` leaked into user copy.
+// Match only within a single JSX text node · `>...<` bounded on a single
+// line so JS object keys / prop values / async body constants don't match.
+// A `<code>foo</code>` on a single line will match via (o-1) anyway.
+const SCHEMA_IDENTS = ['assignedEmployeeId', 'refLinkId', 'participationId', 'childOffers'];
+for (const id of SCHEMA_IDENTS) {
+  const re = new RegExp(`>[^<\\n]*\\b${id}\\b[^<\\n]*<`, 'm');
+  assert(!re.test(betaJsxStripped), `(o-4) β JSX has no visible \`${id}\` (X-11c schema-identifier-as-user-copy prohibition)`);
+}
+// (o-5) MSIcon destructures `style` explicitly — prevents inline-style strip
+// via TS-Omit-erased spread. Regression check for the pre-HF4 α bug at
+// `src/components/shell/icons.tsx:260-266` where the Omit cast in the spread
+// caused caller `style={{ color: ... }}` to OVERWRITE the base font declarations,
+// making Material Symbols glyphs render as literal text.
+{
+  const iconsSrc = readFileSync(join(SRC, 'components', 'shell', 'icons.tsx'), 'utf8');
+  assert(
+    /export function MSIcon\(\{[^}]*\bstyle:\s*callerStyle/.test(iconsSrc),
+    '(o-5) MSIcon destructures `style: callerStyle` explicitly at parameter binding (offer 16 KPI-icon glyph strip regression check)',
+  );
+  assert(
+    /fontFamily:\s*['"]'Material Symbols Outlined'['"]/.test(iconsSrc),
+    '(o-6) MSIcon still declares fontFamily "Material Symbols Outlined" in base style',
+  );
+  assert(
+    !/\{\.\.\.\(rest\s+as\s+\{[^}]*style\?/.test(iconsSrc),
+    '(o-7) MSIcon has NO `{...(rest as { style?: … }).style}` pattern (TS-erased cast that caused the strip · pre-HF4 α bug pattern reject)',
+  );
+}
+
 // ─── Summary ─────────────────────────────────────────────────────────────
 console.log(`\n▶ Kết quả: ${pass} pass · ${fail} fail`);
 if (fail > 0) {

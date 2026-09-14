@@ -255,12 +255,32 @@ export type MSIconName =
   | 'sync' | 'task_alt' | 'travel_explore' | 'trending_up' | 'unfold_more'
   | 'verified' | 'workspace_premium';
 
-export function MSIcon({ name, size = 20, ...rest }: { name: MSIconName; size?: number } & Omit<React.HTMLAttributes<HTMLSpanElement>, 'name'>) {
+export function MSIcon({ name, size = 20, style: callerStyle, ...rest }: { name: MSIconName; size?: number } & Omit<React.HTMLAttributes<HTMLSpanElement>, 'name'>) {
+  // K-AOD-β-HF4 (2026-09-14 · Jason audit) — TypeScript `Omit<..., 'style'>`
+  // is ERASED at runtime; the pre-HF4 spread pattern `{...rest as Omit<...>}`
+  // still spread `style` from `rest`, OVERWRITING the base style object with
+  // just the caller's `{color: ...}` inline. Result on prod: glyph rendered
+  // as literal text (Inter Tight font instead of Material Symbols) because
+  // fontFamily / fontSize / fontVariationSettings / display were stripped.
+  // Fix: destructure `style` out of the props by name at parameter-binding
+  // time, then merge caller's style AFTER the base declarations so it wins
+  // per-key without eliminating the base font declarations.
   return (
     <span
       aria-hidden="true"
-      style={{ fontFamily: "'Material Symbols Outlined'", fontSize: size, lineHeight: 1, fontVariationSettings: "'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20", display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: size, height: size, ...(rest as { style?: React.CSSProperties }).style }}
-      {...(rest as Omit<React.HTMLAttributes<HTMLSpanElement>, 'name' | 'style'>)}
+      style={{
+        fontFamily: "'Material Symbols Outlined'",
+        fontSize: size,
+        lineHeight: 1,
+        fontVariationSettings: "'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20",
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: size,
+        height: size,
+        ...callerStyle,
+      }}
+      {...rest}
     >
       {name}
     </span>
