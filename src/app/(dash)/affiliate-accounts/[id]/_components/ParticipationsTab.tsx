@@ -2,6 +2,14 @@
 // /affiliate-accounts/[id]?tab=participations — table of participations under
 // this network account. Row click → /affiliate-offers/<offerId>?profilecode=<profileCode>
 // per D404 uniform link semantics (matches β Profile detail participation tab).
+//
+// Client boundary: the row-onClick + the stopPropagation on inner Links need an
+// event-handler runtime; rendering under a Server Component route throws
+// "event handler in Server Component" at request time (prod digest 2916622033
+// during γ post-Deploy probe). 'use client' resolves — table + Link work under
+// the client bundle identically to the server-safe fallback we started with.
+
+'use client';
 
 import Link from 'next/link';
 import { MSIcon } from '@/components/shell/icons';

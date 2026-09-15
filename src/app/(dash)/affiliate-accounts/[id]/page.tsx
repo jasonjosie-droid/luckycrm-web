@@ -89,7 +89,8 @@ export default async function AffiliateAccountDetailPage({
 
   const canReveal = await hasWsRole(session, 'FOUNDER');
   const canManage = await hasWsRole(session, 'FOUNDER');
-  const workspaceId = await resolveEffectiveWorkspaceId(session);
+  const effectiveWs = await resolveEffectiveWorkspaceId(session);
+  const workspaceId = effectiveWs?.wsId ?? null;
 
   // Participations under this account (D426 · marketplace many · self-hosted 1).
   const participations = await prisma.offerProfileParticipation.findMany({
