@@ -2261,9 +2261,9 @@ html {
   --aac-pill-declined-bg:      var(--aod-pill-declined-bg);
   --aac-pill-declined-fg:      var(--aod-pill-declined-fg);
   --aac-pill-declined-border:  var(--aod-pill-declined-border);
-  --aac-pill-research-bg:      var(--aod-pill-research-bg);
-  --aac-pill-research-fg:      var(--aod-pill-research-fg);
-  --aac-pill-research-border:  var(--aod-pill-research-border);
+  /* [PILL] research/archived DROPPED from --aac-* per Master 5 phán 15/09:
+     γ Account has no archived enum; research is β Cockpit ladder only. Kept
+     in --app-pill-* for β. Total --aac-pill mint: 7 kinds × 3 = 21 tokens. */
   --aac-pill-approved-bg:      var(--aod-pill-active-bg);     /* reuse emerald */
   --aac-pill-approved-fg:      var(--aod-pill-active-fg);
   --aac-pill-approved-border:  var(--aod-pill-active-border);
