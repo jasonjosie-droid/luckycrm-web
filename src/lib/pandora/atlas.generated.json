@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-09-15T13:25:29+07:00",
-  "gitSha": "af878108",
+  "generatedAt": "2026-09-15T15:01:22+07:00",
+  "gitSha": "5db4a237",
   "counts": {
     "pages": 75,
-    "apiRoutes": 228,
+    "apiRoutes": 229,
     "models": 105,
-    "libs": 223,
+    "libs": 224,
     "navItems": 49,
     "lppFiles": 113,
     "lppBackground": 26,
@@ -13,20 +13,20 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
-    "drift": 308,
-    "edges": 1468,
-    "gates": 309,
+    "drift": 309,
+    "edges": 1482,
+    "gates": 310,
     "unmappedSources": 0,
     "duplicateSymbols": 128,
-    "duplicateBlocks": 110,
+    "duplicateBlocks": 118,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3810,
-    "totalLoadGate": 376,
-    "totalLoadTotal": 4186,
+    "totalLoadEdge": 3849,
+    "totalLoadGate": 377,
+    "totalLoadTotal": 4226,
     "playbookBasenameConflict": 0,
-    "found": 669,
-    "scanned": 669,
+    "found": 670,
+    "scanned": 670,
     "unreadable": 0
   },
   "pages": [
@@ -73,12 +73,12 @@
     {
       "href": "/affiliate-profiles",
       "file": "src/app/(dash)/affiliate-profiles/page.tsx",
-      "hash": "c5db0a83"
+      "hash": "f69934e5"
     },
     {
       "href": "/affiliate-profiles/[id]",
       "file": "src/app/(dash)/affiliate-profiles/[id]/page.tsx",
-      "hash": "5a2498d5"
+      "hash": "82bdc3e7"
     },
     {
       "href": "/affiliate-profiles/new",
@@ -643,6 +643,14 @@
       "hash": "2655c44e",
       "methods": [
         "POST"
+      ]
+    },
+    {
+      "path": "/api/affiliate-profiles/export.xlsx",
+      "file": "src/app/api/affiliate-profiles/export.xlsx/route.ts",
+      "hash": "dd97d303",
+      "methods": [
+        "GET"
       ]
     },
     {
@@ -3502,6 +3510,11 @@
       "hash": "f39e3974"
     },
     {
+      "path": "src/lib/avatar-hash.ts",
+      "loc": 46,
+      "hash": "5c2abd43"
+    },
+    {
       "path": "src/lib/backup.ts",
       "loc": 135,
       "hash": "54b3109a"
@@ -5786,6 +5799,12 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/api/affiliate-profiles/export.xlsx",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/api/affiliate-programs",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
@@ -7252,9 +7271,37 @@
       "kind": "db"
     },
     {
+      "from": "/affiliate-profiles/[id]",
+      "fromType": "page",
+      "to": "CommissionEntry",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "/affiliate-profiles/[id]",
+      "fromType": "page",
+      "to": "RefLink",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
       "from": "/affiliate-profiles",
       "fromType": "page",
       "to": "AffiliateProfile",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "/affiliate-profiles",
+      "fromType": "page",
+      "to": "OfferProfileParticipation",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "/affiliate-profiles",
+      "fromType": "page",
+      "to": "RefLink",
       "toType": "model",
       "kind": "db"
     },
@@ -11028,6 +11075,28 @@
     {
       "from": "/affiliate-profiles/[id]",
       "fromType": "page",
+      "to": "src/components/audit/AuditTimeline.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles/[id]",
+      "fromType": "page",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "/affiliate-profiles/[id]",
+      "fromType": "page",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles/[id]",
+      "fromType": "page",
       "to": "src/lib/access.ts",
       "toType": "lib",
       "kind": "import"
@@ -11042,7 +11111,21 @@
     {
       "from": "/affiliate-profiles/[id]",
       "fromType": "page",
+      "to": "src/lib/avatar-hash.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles/[id]",
+      "fromType": "page",
       "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles/[id]",
+      "fromType": "page",
+      "to": "src/lib/format.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -11056,8 +11139,29 @@
     {
       "from": "/affiliate-profiles/new",
       "fromType": "page",
+      "to": "src/components/master-data-detail/index.ts",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles/new",
+      "fromType": "page",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles/new",
+      "fromType": "page",
       "to": "src/lib/auth.ts",
       "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles",
+      "fromType": "page",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
       "kind": "import"
     },
     {
@@ -11071,6 +11175,13 @@
       "from": "/affiliate-profiles",
       "fromType": "page",
       "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-profiles",
+      "fromType": "page",
+      "to": "src/lib/avatar-hash.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -15378,6 +15489,14 @@
       "kind": "import"
     },
     {
+      "from": "src/lib/avatar-hash.ts",
+      "fromType": "lib",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
       "from": "src/lib/backup.ts",
       "fromType": "lib",
       "to": "src/lib/logger.ts",
@@ -17907,6 +18026,21 @@
       "evidence": [
         "helper:requireSession@41",
         "helper:checkApiRole@119"
+      ],
+      "inlineSignals": []
+    },
+    {
+      "node": "/api/affiliate-profiles/export.xlsx",
+      "nodeType": "api",
+      "file": "src/app/api/affiliate-profiles/export.xlsx/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn",
+        "role"
+      ],
+      "evidence": [
+        "helper:checkApiRole@22"
       ],
       "inlineSignals": []
     },
@@ -21596,16 +21730,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@16"
+        "helper:requireSession@24"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 19
+          "line": 28
         },
         {
           "signal": "page-redirect-gate",
-          "line": 39
+          "line": 64
         }
       ]
     },
@@ -21633,7 +21767,7 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@17"
+        "helper:requireSession@35"
       ],
       "inlineSignals": []
     },
@@ -25241,6 +25375,12 @@
       "file": "src/lib/auth.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/auth.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/avatar-hash.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/avatar-hash.ts",
       "nodeType": "lib"
     },
     {
@@ -29724,6 +29864,27 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:2a8c1c494039201f",
+        "hash": "2a8c1c494039201f",
+        "size": 20,
+        "count": 2,
+        "preview": "const partIds = profile.participations.map((p) => p.id);",
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-profiles/[id]/page.tsx",
+            "startLine": 68,
+            "endLine": 87
+          },
+          {
+            "file": "src/app/api/affiliate-profiles/[id]/route.ts",
+            "startLine": 91,
+            "endLine": 110
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:2b0a86566c5d72ad",
         "hash": "2b0a86566c5d72ad",
         "size": 20,
@@ -29960,6 +30121,27 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:3bad55dac6975807",
+        "hash": "3bad55dac6975807",
+        "size": 20,
+        "count": 2,
+        "preview": "title: 'Address',",
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-profiles/[id]/AffiliateProfileDetailClient.tsx",
+            "startLine": 648,
+            "endLine": 667
+          },
+          {
+            "file": "src/app/(dash)/affiliate-profiles/new/AffiliateProfileNewClient.tsx",
+            "startLine": 64,
+            "endLine": 83
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:3d9f8a00d28a27b8",
         "hash": "3d9f8a00d28a27b8",
         "size": 20,
@@ -30128,6 +30310,48 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:510b3582f533adf1",
+        "hash": "510b3582f533adf1",
+        "size": 20,
+        "count": 2,
+        "preview": "],",
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-profiles/[id]/AffiliateProfileDetailClient.tsx",
+            "startLine": 645,
+            "endLine": 664
+          },
+          {
+            "file": "src/app/(dash)/affiliate-profiles/new/AffiliateProfileNewClient.tsx",
+            "startLine": 61,
+            "endLine": 80
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:51df3eba6fe86b65",
+        "hash": "51df3eba6fe86b65",
+        "size": 20,
+        "count": 2,
+        "preview": "partIds.length",
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-profiles/[id]/page.tsx",
+            "startLine": 70,
+            "endLine": 89
+          },
+          {
+            "file": "src/app/api/affiliate-profiles/[id]/route.ts",
+            "startLine": 93,
+            "endLine": 112
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:51f8bc041952a2a4",
         "hash": "51f8bc041952a2a4",
         "size": 20,
@@ -30206,6 +30430,27 @@
             "file": "src/app/api/spy-hub/domains/route.ts",
             "startLine": 5,
             "endLine": 27
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:5beba4579015acca",
+        "hash": "5beba4579015acca",
+        "size": 20,
+        "count": 2,
+        "preview": "},",
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-profiles/[id]/AffiliateProfileDetailClient.tsx",
+            "startLine": 646,
+            "endLine": 665
+          },
+          {
+            "file": "src/app/(dash)/affiliate-profiles/new/AffiliateProfileNewClient.tsx",
+            "startLine": 62,
+            "endLine": 81
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30363,6 +30608,27 @@
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
             "startLine": 362,
             "endLine": 382
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:7bd149f14411ebc9",
+        "hash": "7bd149f14411ebc9",
+        "size": 20,
+        "count": 2,
+        "preview": "? prisma.commissionEntry.aggregate({ where: { participationId: { in: partIds } }",
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-profiles/[id]/page.tsx",
+            "startLine": 71,
+            "endLine": 90
+          },
+          {
+            "file": "src/app/api/affiliate-profiles/[id]/route.ts",
+            "startLine": 94,
+            "endLine": 113
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30939,6 +31205,27 @@
       },
       {
         "kind": "block",
+        "dedupeId": "block:c4273eefb3c1b72c",
+        "hash": "c4273eefb3c1b72c",
+        "size": 20,
+        "count": 2,
+        "preview": "const [totalCommission, receivedSum, pendingSum, refLinksActive] = await Promise",
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-profiles/[id]/page.tsx",
+            "startLine": 69,
+            "endLine": 88
+          },
+          {
+            "file": "src/app/api/affiliate-profiles/[id]/route.ts",
+            "startLine": 92,
+            "endLine": 111
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
         "dedupeId": "block:c53867e5f9c0cc3b",
         "hash": "c53867e5f9c0cc3b",
         "size": 20,
@@ -31232,6 +31519,27 @@
             "file": "src/components/shell/PageFooter.tsx",
             "startLine": 60,
             "endLine": 79
+          }
+        ],
+        "ruleRef": "R-DUP-BLOCK@2026-08-19"
+      },
+      {
+        "kind": "block",
+        "dedupeId": "block:decfee8873e06e65",
+        "hash": "decfee8873e06e65",
+        "size": 20,
+        "count": 2,
+        "preview": "{",
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-profiles/[id]/AffiliateProfileDetailClient.tsx",
+            "startLine": 647,
+            "endLine": 666
+          },
+          {
+            "file": "src/app/(dash)/affiliate-profiles/new/AffiliateProfileNewClient.tsx",
+            "startLine": 63,
+            "endLine": 82
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -31791,9 +32099,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3810,
-    "gate": 376,
-    "total": 4186
+    "edge": 3849,
+    "gate": 377,
+    "total": 4226
   },
   "playbookBasenameConflict": []
 }

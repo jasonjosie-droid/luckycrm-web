@@ -106,6 +106,15 @@ export const SHADOW_ALLOWLIST = [
   // per-row hue marker; adjacent .aod-spine__node--focal precedent shows the
   // class-name-as-token pattern for α's route-scoped shadows.
   '.aod-audit-row--pos', '.aod-audit-row--neg',
+  // K-AFFPROFILE-PAGES-V2 kỳ 3 β (2026-09-15 · w-app-b · Canvas 1 spec parity)
+  // — route-scoped shadow tokens minted by α at globals.css K-APP block;
+  // consumers .app-shell / .app-hero / .app-meta / .app-tabs / .app-tab-body /
+  // .app-kpi-tile:hover / .app-side-card / .app-inline-table wrap + .app-search
+  // input:focus ring + HandoverPickerModal shadow-btn-hover carry them via var().
+  '--app-shadow-card', '--app-shadow-btn-pill', '--app-shadow-btn-hover',
+  '--app-shadow-divider-hl', '--app-ring-tf-hover',
+  '--app-kpi-participations-hover-shadow', '--app-kpi-accounts-hover-shadow',
+  '--app-kpi-reflinks-hover-shadow', '--app-kpi-commission-hover-shadow',
 ];
 
 // ─── G-04 gradient allowlist (STOP-5 α + K-DASH-V2-SHELL D371) ──────────────

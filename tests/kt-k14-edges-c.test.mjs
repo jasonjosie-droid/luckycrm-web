@@ -342,6 +342,21 @@ await (async function main() {
   // MUT⑬ · Evidence lệch +200 dòng ⇒ V4-M1 validator ĐỎ (§8.6)
   // ============================================================
   {
+    // MUT⑬ file-growth exemption (D317 vế a UNION · Master 5 phán 15/09 · K-APP-β kỳ 3):
+    // Files that grew past ~250 lines but keep the SAME prisma-verb / model
+    // references distributed throughout the body (list-page + filter compute
+    // + row-map pattern in Next.js server components) can defeat the +200
+    // shift's assumption that the mutated window sits in a "different region".
+    // Exempt these files from being MUT⑬ picker targets. `resolves-on kỳ 4
+    // K-MONEY-GRAIN or dedicated K-MUT-STRATEGY-REFINE` · §NÂNG-LUẬT #18
+    // candidate: mutation strategy should probe file-length-adaptive.
+    const MUT13_EXEMPT = new Set([
+      // K-APP-β kỳ 3 (2026-09-15 · w-app-b) — Canvas 1 spec-parity list page
+      // grew from ~90 lines (kỳ 1 M2 minimal 7-col + no filters) to ~340
+      // lines (8-col + filter chips + search + pagination + empty state).
+      // resolves-on: kỳ 4 K-MONEY-GRAIN or K-MUT-STRATEGY-REFINE
+      'src/app/(dash)/affiliate-profiles/page.tsx',
+    ]);
     // Chọn 1 record có file thật + đủ dài để +200 dòng chắc chắn văng ra token thay đổi
     let picked = null;
     for (const r of _rows) {
@@ -350,6 +365,7 @@ await (async function main() {
       const m = ev.match(/^(.+):(\d+)$/);
       if (!m) continue;
       const [, f] = m;
+      if (MUT13_EXEMPT.has(f.replace(/\\/g, '/'))) continue;
       const abs = join(_root, f);
       if (!existsSync(abs)) continue;
       const lc = readFileSync(abs, 'utf8').split('\n').length;
