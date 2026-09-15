@@ -83,8 +83,27 @@ export const TRUC_HUES = Object.freeze({
  */
 function trucOfAction(action) {
   if (!action || typeof action !== 'string') return null;
-  if (action === 'AFFILIATE_PROFILE.HANDOVER' || action === 'AFFILIATE_PROFILE.RETURN') return 'overview';
+  // Handover / Return → overview (STAFF panel surface). Dual-accept legacy
+  // AFFILIATE_PROFILE.* prefix AND kỳ 3 PROFILE.* alias (Master 5 phán 15/09).
+  if (
+    action === 'AFFILIATE_PROFILE.HANDOVER' ||
+    action === 'AFFILIATE_PROFILE.RETURN' ||
+    action === 'PROFILE.HANDOVER' ||
+    action === 'PROFILE.RETURN'
+  ) return 'overview';
+  // Password reveal & password set/change short-circuit → profile trục AND
+  // caller renders masked (never surface plaintext · Q-84-08 · D104).
+  // Classifier itself only trucs — masking happens in target/change display.
+  if (
+    action.startsWith('ACCOUNT.PASSWORD_') ||
+    action.startsWith('AFFILIATE_NETWORK_ACCOUNT.PASSWORD_')
+  ) return 'profile';
+  // Kỳ 3 PROFILE.* + ACCOUNT.* branches (dual-accept: AFFILIATE_PROFILE.* /
+  // AFFILIATE_NETWORK_ACCOUNT.* legacy long form still accepted).
   if (action.startsWith('AFFILIATE_PROFILE.')) return 'profile';
+  if (action.startsWith('PROFILE.')) return 'profile';
+  if (action.startsWith('AFFILIATE_NETWORK_ACCOUNT.')) return 'profile';
+  if (action.startsWith('ACCOUNT.')) return 'profile';
   if (action.startsWith('PARTICIPATION.')) return 'profile';
   if (action.startsWith('REFLINK.')) return 'ads';
   if (action.startsWith('COMMISSION.')) return 'commission';
@@ -92,6 +111,24 @@ function trucOfAction(action) {
   if (action.startsWith('CAMPAIGN.')) return 'ads';
   if (action.startsWith('OFFER.')) return 'overview';
   return null;
+}
+
+/**
+ * Return true when the classifier MUST mask target/change display for password
+ * secrecy. Called by AuditTimeline renderer to swap the target cell + change
+ * pair with `•••` glyphs regardless of what meta carried. D104 discipline —
+ * never surface plaintext password material even when a writer regression
+ * lands it in metaJson.
+ *
+ * @param {string} action
+ * @returns {boolean}
+ */
+export function isPasswordMaskedAction(action) {
+  if (!action || typeof action !== 'string') return false;
+  return (
+    action.startsWith('ACCOUNT.PASSWORD_') ||
+    action.startsWith('AFFILIATE_NETWORK_ACCOUNT.PASSWORD_')
+  );
 }
 
 /**
@@ -190,8 +227,44 @@ function signApply(action, n) {
  * @param {string | null | undefined} targetId
  * @returns {string | null}
  */
-function targetOf(meta, target, targetId) {
+function targetOf(meta, target, targetId, action) {
+  // Kỳ 3 (Master 5 phán 15/09 · Q-84-08 mask): password-reveal / password-set
+  // rows NEVER expose target detail from meta — always mask. Reader UX shows
+  // `••• (password action)` regardless of actor.
+  if (action && (
+    action.startsWith('ACCOUNT.PASSWORD_') ||
+    action.startsWith('AFFILIATE_NETWORK_ACCOUNT.PASSWORD_')
+  )) {
+    // Prefer profileCode · networkKey composite when available (kỳ 3 writer
+    // per RULES_COMMON §5 R-COMP-03 emits both in meta), else fall through to
+    // masked target string.
+    if (meta) {
+      const p = meta.profileCode;
+      const n = meta.networkKey;
+      if (typeof p === 'string' && p.length && typeof n === 'string' && n.length) {
+        return `${p} · ${n}`;
+      }
+      if (typeof p === 'string' && p.length) return p;
+    }
+    return '••• (password action)';
+  }
   if (meta) {
+    // Kỳ 3 composite target for PROFILE.NETWORK_ACCOUNT.* + ACCOUNT.* + PROFILE.PARTICIPATION.*:
+    // `<profileCode> · <networkKey>` when both present (Master 5 phán 15/09).
+    const pcode = meta.profileCode;
+    const nkey = meta.networkKey;
+    if (
+      typeof pcode === 'string' && pcode.length &&
+      typeof nkey === 'string' && nkey.length &&
+      action && (
+        action.startsWith('ACCOUNT.') ||
+        action.startsWith('AFFILIATE_NETWORK_ACCOUNT.') ||
+        action.startsWith('PROFILE.NETWORK_ACCOUNT.') ||
+        action.startsWith('PROFILE.PARTICIPATION.')
+      )
+    ) {
+      return `${pcode} · ${nkey}`;
+    }
     for (const key of ['offerCode', 'projectCode', 'refCode', 'refLinkCode', 'linkCode', 'profileCode', 'campaignName', 'cid', 'name', 'title']) {
       const v = meta[key];
       if (typeof v === 'string' && v.length) return v;
@@ -281,8 +354,11 @@ export function classifyAuditRow(row) {
   const action = row?.action ?? '';
   const meta = parseMeta(row?.metaJson ?? null);
   const trục = trucOfAction(action);
-  const target = targetOf(meta, row?.target ?? null, row?.targetId ?? null);
-  const change = changeOf(meta);
+  const target = targetOf(meta, row?.target ?? null, row?.targetId ?? null, action);
+  const passwordMasked = isPasswordMaskedAction(action);
+  // Password-mask short-circuit for change pair: never surface before/after
+  // for password-* rows even if a regression writer lands raw values in meta.
+  const change = passwordMasked ? null : changeOf(meta);
   const deltaUsd = deltaUsdOf(action, meta);
   return {
     trục,
@@ -293,5 +369,6 @@ export function classifyAuditRow(row) {
     changeFrom: change?.from ?? null,
     changeTo: change?.to ?? null,
     deltaUsd,
+    passwordMasked,
   };
 }

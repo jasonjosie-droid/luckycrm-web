@@ -467,7 +467,7 @@ assert.ok(a0.totalLoad.total >= 3333,
   // ⇒ authn 190→195. No checkFeatureApi call (no `metaspy.*` feature gate);
   // hasWsRole+hasPermission not in scanner role-helper whitelist ⇒ ent + role
   // + ws unchanged.
-  assert.equal(apiLocks.authn || 0, 205, `[NEO-M6] api-only authn=205 (K3c +2 + K-TOPUP-CRUD +1 + K-ADS-SCANNER-UX-EXTRACT +7 + K-TRAFFIC-V2-β +5 + K-TRAFFIC-V2-γ +1 + K-AFFPROFILE-MODEL M1 +11 new doors − 1 offers/[id]/reveal-password RETIRED to 410 Gone [D420/D426/R-M4] − 1 offers/[id]/criteria DELETED [D434 Q-AOD-12 a-FULL · M2]); got ${apiLocks.authn}`);
+  assert.equal(apiLocks.authn || 0, 206, `[NEO-M6] api-only authn=206 (K3c +2 + K-TOPUP-CRUD +1 + K-ADS-SCANNER-UX-EXTRACT +7 + K-TRAFFIC-V2-β +5 + K-TRAFFIC-V2-γ +1 + K-AFFPROFILE-MODEL M1 +11 new doors − 1 offers/[id]/reveal-password RETIRED to 410 Gone [D420/D426/R-M4] − 1 offers/[id]/criteria DELETED [D434 Q-AOD-12 a-FULL · M2] + K-APP-α kỳ 3 +1 (/api/affiliate-profiles/[id]/activity · Q-84-12 · requireSession)); got ${apiLocks.authn}`);
   assert.equal(apiLocks.ws || 0, 56, `[NEO-M6] api-only ws=56 (K9b +2 · K-TRAFFIC-V2-γ +1 · K-TRAFFIC-V2-INTAKE-γ +1 · K-AFFPROFILE-MODEL M1: +1 /api/offers/[id]/participations gates ws via scopeWorkspaceId − 1 /api/offers/[id]/reveal-password RETIRED to 410 Gone [D420/D426/R-M4] · K-AFFPROFILE-MODEL M2: −1 /api/offers/[id]/criteria DELETED [D434 · was gating ws via scopeWorkspaceId] = net −1); got ${apiLocks.ws}`);
   // K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D399/D409/D411/D426): +11
   // api-only role gates — every new door either uses checkApiRole('STAFF') (create/
@@ -690,7 +690,15 @@ assert.equal(a0.counts.duplicateBlocks, 110, `[NEO-M6] duplicateBlocks=110 (§HF
 //   models 106 → 105 (−1 AffiliateOfferCriterion dropped per D434).
 //   libs 224 → 223 (−1 src/lib/offers/criteria.ts DELETED per D434).
 //   navItems 47 → 49 (+2: /affiliate-profiles + /affiliate-accounts in Operations).
-const OLD_9_LKCRM = { pages: 75, apiRoutes: 227, models: 105, libs: 223, navItems: 49 };
+// K-APP-α kỳ 3 (2026-09-15 · Master 5 · Q-84-12): apiRoutes 227 → 228
+//   (+1 /api/affiliate-profiles/[id]/activity endpoint · classified audit rows
+//   for β Overview + Lịch sử tab consumer). No page count change (α doesn't
+//   touch route surfaces). libs stays 223 — new .mjs + .d.mts sidecars in
+//   src/lib/affiliate-account/ (network-resolver + network-provider-map) live
+//   in atlas.scanned=650 but do NOT bump libs count (atlas libs metric counts
+//   .ts/.tsx modules; .mjs+.d.mts sidecar pair D309 counts as +0 · consistent
+//   with kỳ 2 offer-history.mjs + .d.mts precedent).
+const OLD_9_LKCRM = { pages: 75, apiRoutes: 228, models: 105, libs: 223, navItems: 49 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -730,7 +738,10 @@ const OLD_9_LKCRM = { pages: 75, apiRoutes: 227, models: 105, libs: 223, navItem
 // affiliate-accounts list/[id]] − 1 for deleted offers/[id]/criteria route ·
 // net +4 · pandora regen also picked up 8→8 ORPHAN_COLUMN adjustments · card
 // ownership stays as debt per pre-golive posture).
-const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 307 };
+// K-APP-α kỳ 3 (2026-09-15 · Master 5): drift 307 → 308 (+1 MISSING_CARD entry
+// for new /api/affiliate-profiles/[id]/activity endpoint · card ownership
+// stays as debt K-AFFPROFILE-CONSUMER-SWEEP-M2 · pre-golive posture).
+const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 308 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
@@ -753,7 +764,7 @@ if (!LPP_MISSING_S3) {
 // K-TRAFFIC-V2-β (2026-09-11 · D386): gates 287→293 (+6 for 5 new enrichment
 // api routes each with requireSession + 1 /settings/enrichment-providers page
 // gated via requireSession).
-assert.equal(a0.counts.gates, 308, `[NEO-M6] gates=308 (K3c +2 · HF chain -8 · K-TOPUP-CRUD-α+ +1 · K-ADS-SCANNER-UX-EXTRACT +8 · K-TRAFFIC-V2-β +6 · K-TRAFFIC-V2-γ +1 · K-AFFPROFILE-MODEL M1 +10 net gates · K-AFFPROFILE-MODEL M2 +4 net [+5 new pages requireSession − 1 offers/[id]/criteria gate removed per D434]); got ${a0.counts.gates}`);
+assert.equal(a0.counts.gates, 309, `[NEO-M6] gates=309 (K3c +2 · HF chain -8 · K-TOPUP-CRUD-α+ +1 · K-ADS-SCANNER-UX-EXTRACT +8 · K-TRAFFIC-V2-β +6 · K-TRAFFIC-V2-γ +1 · K-AFFPROFILE-MODEL M1 +10 net gates · K-AFFPROFILE-MODEL M2 +4 net [+5 new pages requireSession − 1 offers/[id]/criteria gate removed per D434] · K-APP-α kỳ 3 +1 [/api/affiliate-profiles/[id]/activity requireSession · Q-84-12]); got ${a0.counts.gates}`);
 
 // ============================================================
 // MUTATIONS · SÀN đột biến (luật 8f)

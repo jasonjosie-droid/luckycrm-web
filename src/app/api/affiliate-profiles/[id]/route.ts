@@ -71,7 +71,37 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     },
   });
   if (!profile) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
-  return NextResponse.json({ ok: true, profile });
+
+  // K-APP-α · kỳ 3 · Q-84-11 phán: β Overview KPI grid + Related-sidebar reads
+  // aggregate counts from `profile.stats`. Aggregates limited to the
+  // participations of this profile · CommissionEntry.soldAt discriminates
+  // received (NOT NULL) vs pending (NULL). Kỳ 4 K-MONEY-GRAIN will refine
+  // refLinkId × month grain — kỳ 3 aggregates existing rows.
+  const partIds = profile.participations.map((p) => p.id);
+  const [totalCommission, receivedSum, pendingSum, refLinksActive] = await Promise.all([
+    partIds.length
+      ? prisma.commissionEntry.aggregate({ where: { participationId: { in: partIds } }, _sum: { grossUsd: true } })
+      : Promise.resolve({ _sum: { grossUsd: null } }),
+    partIds.length
+      ? prisma.commissionEntry.aggregate({ where: { participationId: { in: partIds }, soldAt: { not: null } }, _sum: { grossUsd: true } })
+      : Promise.resolve({ _sum: { grossUsd: null } }),
+    partIds.length
+      ? prisma.commissionEntry.aggregate({ where: { participationId: { in: partIds }, soldAt: null }, _sum: { grossUsd: true } })
+      : Promise.resolve({ _sum: { grossUsd: null } }),
+    partIds.length
+      ? prisma.refLink.count({ where: { participationId: { in: partIds }, active: true } })
+      : Promise.resolve(0),
+  ]);
+  const stats = {
+    totalCommission: Number(totalCommission._sum?.grossUsd ?? 0),
+    commissionReceived: Number(receivedSum._sum?.grossUsd ?? 0),
+    commissionPending: Number(pendingSum._sum?.grossUsd ?? 0),
+    participationCount: profile.participations.length,
+    accountsCount: profile.networkAccounts.length,
+    refLinksActive,
+  };
+
+  return NextResponse.json({ ok: true, profile: { ...profile, stats } });
 }
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {

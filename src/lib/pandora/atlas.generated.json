@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-09-15T00:19:14+07:00",
-  "gitSha": "2903df35",
+  "generatedAt": "2026-09-15T02:30:13+07:00",
+  "gitSha": "112068ca",
   "counts": {
     "pages": 75,
-    "apiRoutes": 227,
+    "apiRoutes": 228,
     "models": 105,
     "libs": 223,
     "navItems": 49,
@@ -13,20 +13,20 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
-    "drift": 307,
+    "drift": 308,
     "edges": 1428,
-    "gates": 308,
+    "gates": 309,
     "unmappedSources": 0,
     "duplicateSymbols": 124,
     "duplicateBlocks": 110,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
     "totalLoadEdge": 3723,
-    "totalLoadGate": 375,
-    "totalLoadTotal": 4098,
+    "totalLoadGate": 376,
+    "totalLoadTotal": 4099,
     "playbookBasenameConflict": 0,
-    "found": 646,
-    "scanned": 646,
+    "found": 650,
+    "scanned": 650,
     "unreadable": 0
   },
   "pages": [
@@ -572,7 +572,7 @@
     {
       "path": "/api/affiliate-accounts",
       "file": "src/app/api/affiliate-accounts/route.ts",
-      "hash": "1ae37424",
+      "hash": "c9ef6e6a",
       "methods": [
         "GET",
         "POST"
@@ -615,10 +615,18 @@
     {
       "path": "/api/affiliate-profiles/[id]",
       "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-      "hash": "410f536d",
+      "hash": "84035dd3",
       "methods": [
         "GET",
         "PATCH"
+      ]
+    },
+    {
+      "path": "/api/affiliate-profiles/[id]/activity",
+      "file": "src/app/api/affiliate-profiles/[id]/activity/route.ts",
+      "hash": "f69361cf",
+      "methods": [
+        "GET"
       ]
     },
     {
@@ -5755,6 +5763,12 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/affiliate-profiles/[id]",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/affiliate-profiles/[id]/activity",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -17513,8 +17527,8 @@
         "role"
       ],
       "evidence": [
-        "helper:requireSession@19",
-        "helper:checkApiRole@51"
+        "helper:requireSession@20",
+        "helper:checkApiRole@52"
       ],
       "inlineSignals": []
     },
@@ -17538,6 +17552,20 @@
           "line": 18
         }
       ]
+    },
+    {
+      "node": "/api/affiliate-profiles/[id]/activity",
+      "nodeType": "api",
+      "file": "src/app/api/affiliate-profiles/[id]/activity/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@33"
+      ],
+      "inlineSignals": []
     },
     {
       "node": "/api/affiliate-profiles/[id]/archive",
@@ -17581,7 +17609,7 @@
       ],
       "evidence": [
         "helper:requireSession@41",
-        "helper:checkApiRole@78"
+        "helper:checkApiRole@108"
       ],
       "inlineSignals": []
     },
@@ -24353,6 +24381,30 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/affiliate-account/network-provider-map.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/affiliate-account/network-provider-map.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/affiliate-account/network-provider-map.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/affiliate-account/network-provider-map.mjs",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/affiliate-account/network-resolver.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/affiliate-account/network-resolver.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/affiliate-account/network-resolver.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/affiliate-account/network-resolver.mjs",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/affiliate-kpi.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/affiliate-kpi.ts",
@@ -26929,7 +26981,7 @@
           },
           {
             "file": "src/app/api/affiliate-accounts/route.ts",
-            "line": 16
+            "line": 17
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -31239,8 +31291,8 @@
   ],
   "totalLoad": {
     "edge": 3723,
-    "gate": 375,
-    "total": 4098
+    "gate": 376,
+    "total": 4099
   },
   "playbookBasenameConflict": []
 }
