@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-15T10:27:56+07:00",
-  "gitSha": "54daa42b",
+  "generatedAt": "2026-09-15T10:48:20+07:00",
+  "gitSha": "fb4a2f95",
   "counts": {
     "pages": 75,
     "apiRoutes": 228,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 308,
-    "edges": 1451,
+    "edges": 1452,
     "gates": 309,
     "unmappedSources": 0,
-    "duplicateSymbols": 126,
+    "duplicateSymbols": 125,
     "duplicateBlocks": 110,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3767,
+    "totalLoadEdge": 3769,
     "totalLoadGate": 376,
-    "totalLoadTotal": 4143,
+    "totalLoadTotal": 4145,
     "playbookBasenameConflict": 0,
     "found": 665,
     "scanned": 665,
@@ -10669,6 +10669,13 @@
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
       "to": "src/components/ExplainButton.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-offers/[id]",
+      "fromType": "page",
+      "to": "src/components/master-data-detail/index.ts",
       "toType": "component",
       "kind": "import"
     },
@@ -27573,23 +27580,6 @@
       },
       {
         "kind": "symbol",
-        "dedupeId": "symbol:FormGroup",
-        "name": "FormGroup",
-        "count": 2,
-        "locations": [
-          {
-            "file": "src/app/(dash)/affiliate-offers/[id]/_components/ProfileForm.tsx",
-            "line": 645
-          },
-          {
-            "file": "src/components/master-data-detail/FormGroup.tsx",
-            "line": 20
-          }
-        ],
-        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
-      },
-      {
-        "kind": "symbol",
         "dedupeId": "symbol:g",
         "name": "g",
         "count": 3,
@@ -31590,9 +31580,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3767,
+    "edge": 3769,
     "gate": 376,
-    "total": 4143
+    "total": 4145
   },
   "playbookBasenameConflict": []
 }

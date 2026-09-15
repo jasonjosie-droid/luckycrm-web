@@ -516,6 +516,7 @@
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/components/copy/CopyBtn.tsx","toType":"component","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/components/enrichment/panel.server.tsx","toType":"component","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/components/ExplainButton.tsx","toType":"component","kind":"import"}
+{"from":"/affiliate-offers/[id]","fromType":"page","to":"src/components/master-data-detail/index.ts","toType":"component","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/components/pickers/AffiliateProfilePicker.tsx","toType":"component","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/components/shell/PageFooter.tsx","toType":"component","kind":"import"}

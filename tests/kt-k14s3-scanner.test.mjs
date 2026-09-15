@@ -512,7 +512,7 @@ assert.ok(a0.totalLoad.total >= 3333,
 // version JSON.parses uniqueDomains array). NOT a refactor of AccountsTableClient
 // (out of scope for α) — accepted via --allow-new baseline UNION D317 vế a.
 // 122 → 123.
-assert.equal(a0.counts.duplicateSymbols, 126, `[NEO-M6] duplicateSymbols=126 (§HF-1 V5+V7 khuôn D174/D175 + generator · K-ADS-SCANNER-UX-EXTRACT +2 · K-DASH-V2-VERIFY +5 · K-TREASURY-FUND-V2-α +1 · K-TRAFFIC-V2-α/β/γ deltas · K-TRAFFIC-V2-INTAKE-α +1 · K-AFFPROFILE-MODEL M1 +2 · K-AOD-γ -1: CriteriaSection local helper dropped alongside Q-AOD-12 a-FULL ppcStatus/Criteria removal · K-APP-α kỳ 3 +2 [shared component barrel re-exports · FormGroup / Avatar names duplicated across kỳ 2 + kỳ 3 module scopes · D317 UNION accepts]); got ${a0.counts.duplicateSymbols}`);
+assert.equal(a0.counts.duplicateSymbols, 125, `[NEO-M6] duplicateSymbols=125 (§HF-1 V5+V7 khuôn D174/D175 + generator · K-ADS-SCANNER-UX-EXTRACT +2 · K-DASH-V2-VERIFY +5 · K-TREASURY-FUND-V2-α +1 · K-TRAFFIC-V2-α/β/γ deltas · K-TRAFFIC-V2-INTAKE-α +1 · K-AFFPROFILE-MODEL M1 +2 · K-AOD-γ -1: CriteriaSection local helper dropped alongside Q-AOD-12 a-FULL ppcStatus/Criteria removal · K-APP-α kỳ 3 +1 [shared component barrel re-exports · StatusPill collides with pre-existing skin/StatusPill · D317 UNION accepts · FormGroup collision resolved via commit 5 ProfileForm extraction]); got ${a0.counts.duplicateSymbols}`);
 // 61 → 57 (§HF-1 · 2026-08-23 · V5/D209 · -4 blocks: xoá thân
 // computeBudgetTerms + BudgetTermsInput ở compute-metrics.ts, kèm thân đã
 // dời sang sidecar budget-terms.mjs không đối xứng với source cũ ⇒ 4 block
