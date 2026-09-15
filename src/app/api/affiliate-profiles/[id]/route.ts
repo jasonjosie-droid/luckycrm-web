@@ -77,25 +77,36 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   // participations of this profile · CommissionEntry.soldAt discriminates
   // received (NOT NULL) vs pending (NULL). Kỳ 4 K-MONEY-GRAIN will refine
   // refLinkId × month grain — kỳ 3 aggregates existing rows.
+  //
+  // K-APP-α-HF1 (2026-09-15 · Master 5 phán): Prisma field is `grossAmount`
+  // Decimal (schema.prisma:1432) · NOT `grossUsd`. Kỳ 2 tab-view-loaders.ts
+  // stores the JS output as `grossUsd` (semantic naming for consumer clarity
+  // · kỳ 2 precedent) but reads Prisma via `grossAmount`. Consumer output
+  // contract UNCHANGED (`totalCommission/commissionReceived/commissionPending`).
+  //
+  // Currency-mix caveat · kỳ 4 debt: grossAmount sums across USD/VND/etc
+  // rows so cross-currency totals are best-effort here. Kỳ 4 K-MONEY-GRAIN
+  // adds refLinkId × month × USD-normalized rollup. β Overview KPI shows
+  // raw sum in native currency mix for kỳ 3.
   const partIds = profile.participations.map((p) => p.id);
   const [totalCommission, receivedSum, pendingSum, refLinksActive] = await Promise.all([
     partIds.length
-      ? prisma.commissionEntry.aggregate({ where: { participationId: { in: partIds } }, _sum: { grossUsd: true } })
-      : Promise.resolve({ _sum: { grossUsd: null } }),
+      ? prisma.commissionEntry.aggregate({ where: { participationId: { in: partIds } }, _sum: { grossAmount: true } })
+      : Promise.resolve({ _sum: { grossAmount: null } }),
     partIds.length
-      ? prisma.commissionEntry.aggregate({ where: { participationId: { in: partIds }, soldAt: { not: null } }, _sum: { grossUsd: true } })
-      : Promise.resolve({ _sum: { grossUsd: null } }),
+      ? prisma.commissionEntry.aggregate({ where: { participationId: { in: partIds }, soldAt: { not: null } }, _sum: { grossAmount: true } })
+      : Promise.resolve({ _sum: { grossAmount: null } }),
     partIds.length
-      ? prisma.commissionEntry.aggregate({ where: { participationId: { in: partIds }, soldAt: null }, _sum: { grossUsd: true } })
-      : Promise.resolve({ _sum: { grossUsd: null } }),
+      ? prisma.commissionEntry.aggregate({ where: { participationId: { in: partIds }, soldAt: null }, _sum: { grossAmount: true } })
+      : Promise.resolve({ _sum: { grossAmount: null } }),
     partIds.length
       ? prisma.refLink.count({ where: { participationId: { in: partIds }, active: true } })
       : Promise.resolve(0),
   ]);
   const stats = {
-    totalCommission: Number(totalCommission._sum?.grossUsd ?? 0),
-    commissionReceived: Number(receivedSum._sum?.grossUsd ?? 0),
-    commissionPending: Number(pendingSum._sum?.grossUsd ?? 0),
+    totalCommission: Number(totalCommission._sum?.grossAmount ?? 0),
+    commissionReceived: Number(receivedSum._sum?.grossAmount ?? 0),
+    commissionPending: Number(pendingSum._sum?.grossAmount ?? 0),
     participationCount: profile.participations.length,
     accountsCount: profile.networkAccounts.length,
     refLinksActive,
