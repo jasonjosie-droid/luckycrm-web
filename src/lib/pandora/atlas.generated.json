@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-15T10:48:20+07:00",
-  "gitSha": "fb4a2f95",
+  "generatedAt": "2026-09-15T11:06:05+07:00",
+  "gitSha": "3812b971",
   "counts": {
     "pages": 75,
     "apiRoutes": 228,
@@ -27351,7 +27351,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/affiliate-offers/[id]/_components/HistoryTab.tsx",
-            "line": 40
+            "line": 47
           },
           {
             "file": "src/app/(dash)/analytics-hub/_components/format.ts",
