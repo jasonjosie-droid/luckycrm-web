@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-15T02:30:13+07:00",
-  "gitSha": "112068ca",
+  "generatedAt": "2026-09-15T10:27:56+07:00",
+  "gitSha": "54daa42b",
   "counts": {
     "pages": 75,
     "apiRoutes": 228,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 308,
-    "edges": 1428,
+    "edges": 1451,
     "gates": 309,
     "unmappedSources": 0,
-    "duplicateSymbols": 124,
+    "duplicateSymbols": 126,
     "duplicateBlocks": 110,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3723,
+    "totalLoadEdge": 3767,
     "totalLoadGate": 376,
-    "totalLoadTotal": 4099,
+    "totalLoadTotal": 4143,
     "playbookBasenameConflict": 0,
-    "found": 650,
-    "scanned": 650,
+    "found": 665,
+    "scanned": 665,
     "unreadable": 0
   },
   "pages": [
@@ -13690,6 +13690,21 @@
       "kind": "import"
     },
     {
+      "from": "src/components/audit/AuditTimeline.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/audit/AuditTimeline.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
       "from": "src/components/AutoStats.tsx",
       "fromType": "component",
       "to": "src/components/shell/icons.tsx",
@@ -14061,6 +14076,167 @@
       "to": "src/lib/format.ts",
       "toType": "lib",
       "kind": "import"
+    },
+    {
+      "from": "src/components/master-data-detail/ExportXlsxButton.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/ExportXlsxButton.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/master-data-detail/FormGroup.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/HandoverPill.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/HandoverPill.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/master-data-detail/IdentityHeader.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/KindTag.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/KindTag.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/master-data-detail/KpiStrip.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/KpiStrip.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/master-data-detail/MasterDataDetailShell.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/MasterDataDetailShell.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/master-data-detail/MetaStrip.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/NetworkTablist.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/PersonaSummaryCard.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/PersonaSummaryCard.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/master-data-detail/PersonaSummaryCard.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/RelatedSidebar.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/RelatedSidebar.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/master-data-detail/StatusPill.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/types.ts",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
     },
     {
       "from": "src/components/MoneyStat.tsx",
@@ -23937,6 +24113,12 @@
       "nodeType": "component"
     },
     {
+      "file": "src/components/audit/AuditTimeline.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/audit/AuditTimeline.tsx",
+      "nodeType": "component"
+    },
+    {
       "file": "src/components/AutoStats.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/AutoStats.tsx",
@@ -24084,6 +24266,90 @@
       "file": "src/components/management/DigestConfigPanel.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/management/DigestConfigPanel.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/ExportXlsxButton.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/ExportXlsxButton.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/FormGroup.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/FormGroup.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/HandoverPill.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/HandoverPill.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/IdentityHeader.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/IdentityHeader.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/index.ts",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/index.ts",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/KindTag.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/KindTag.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/KpiStrip.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/KpiStrip.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/MasterDataDetailShell.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/MasterDataDetailShell.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/MetaStrip.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/MetaStrip.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/NetworkTablist.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/NetworkTablist.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/PersonaSummaryCard.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/PersonaSummaryCard.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/RelatedSidebar.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/RelatedSidebar.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/StatusPill.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/StatusPill.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/types.ts",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/types.ts",
       "nodeType": "component"
     },
     {
@@ -27307,6 +27573,23 @@
       },
       {
         "kind": "symbol",
+        "dedupeId": "symbol:FormGroup",
+        "name": "FormGroup",
+        "count": 2,
+        "locations": [
+          {
+            "file": "src/app/(dash)/affiliate-offers/[id]/_components/ProfileForm.tsx",
+            "line": 645
+          },
+          {
+            "file": "src/components/master-data-detail/FormGroup.tsx",
+            "line": 20
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
         "dedupeId": "symbol:g",
         "name": "g",
         "count": 3,
@@ -28571,6 +28854,23 @@
           {
             "file": "src/app/(dash)/payroll/PayrollClient.tsx",
             "line": 18
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
+        "dedupeId": "symbol:StatusPill",
+        "name": "StatusPill",
+        "count": 2,
+        "locations": [
+          {
+            "file": "src/components/master-data-detail/StatusPill.tsx",
+            "line": 10
+          },
+          {
+            "file": "src/components/skin/StatusPill.tsx",
+            "line": 25
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -31290,9 +31590,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3723,
+    "edge": 3767,
     "gate": 376,
-    "total": 4099
+    "total": 4143
   },
   "playbookBasenameConflict": []
 }

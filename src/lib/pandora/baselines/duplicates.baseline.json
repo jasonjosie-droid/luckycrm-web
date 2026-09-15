@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-12T21:05:36+07:00",
-  "gitSha": "ac28f11",
+  "generatedAt": "2026-09-15T10:27:56+07:00",
+  "gitSha": "54daa42b",
   "rules": [
     "R-DUP-BLOCK@2026-08-19",
     "R-DUP-SYMBOL@2026-08-20"
@@ -655,6 +655,10 @@
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
     {
+      "id": "symbol:FormGroup",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
       "id": "symbol:g",
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
@@ -859,10 +863,6 @@
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
     {
-      "id": "symbol:SINGLE_LEVEL_KINDS",
-      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
-    },
-    {
       "id": "symbol:Skel",
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
@@ -888,6 +888,10 @@
     },
     {
       "id": "symbol:statusColor",
+      "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+    },
+    {
+      "id": "symbol:StatusPill",
       "ruleRef": "R-DUP-SYMBOL@2026-08-20"
     },
     {
@@ -948,6 +952,6 @@
     }
   ],
   "counts": {
-    "total": 235
+    "total": 236
   }
 }
