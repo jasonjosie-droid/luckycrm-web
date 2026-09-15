@@ -1,12 +1,15 @@
-// K-AFFPROFILE-MODEL M2 · 2026-09-13 · Master 2 · D399 · D400 · D436
-// 21-field create form for AffiliateProfile. Minimal styling — kỳ 3
-// K-AFFPROFILE-PAGES-V2 restyles per Jason's .dc.html.
+// K-AFFPROFILE-PAGES-V2 · kỳ 3 · β (w-app-b · 2026-09-15) · Canvas 1 /new
+// AffiliateProfileNewClient — 21-field 6-FormGroup 2-column create wizard.
+// Reuses `.app-*` class layer + FormGroup shared component. Server auto-
+// generates profileCode per D436 (first-name form NVMINH-01).
 
 'use client';
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Link from 'next/link';
+import { FormGroup } from '@/components/master-data-detail';
+import { MSIcon } from '@/components/shell/icons';
 
 type FormState = {
   fullName: string;
@@ -39,27 +42,57 @@ const INITIAL: FormState = {
   aboutMe: '', howPromote: '', whyJoin: '',
 };
 
-const FIELD_META: Array<{ k: keyof FormState; label: string; type?: 'text' | 'textarea' | 'email' | 'tel'; required?: boolean; hint?: string }> = [
-  { k: 'fullName', label: 'Full Name', required: true, hint: 'Máy sinh code từ đây · D436 (Nguyễn Văn Minh → NVMINH-01)' },
-  { k: 'firstName', label: 'First Name' },
-  { k: 'lastName', label: 'Last Name' },
-  { k: 'mail', label: 'Mail', type: 'email' },
-  { k: 'paypalMail', label: 'Paypal Mail', type: 'email' },
-  { k: 'address1', label: 'Address 1 [US/CA]' },
-  { k: 'phone1', label: 'Phone 1', type: 'tel' },
-  { k: 'address2', label: 'Address 2 [HK/SG]' },
-  { k: 'phone2', label: 'Phone 2', type: 'tel' },
-  { k: 'facebook', label: 'Facebook' },
-  { k: 'instagram', label: 'Instagram' },
-  { k: 'youtube', label: 'Youtube' },
-  { k: 'tiktok', label: 'Tiktok' },
-  { k: 'twitter', label: 'Twitter' },
-  { k: 'linkedin', label: 'Linkedin' },
-  { k: 'companyName', label: 'Company Name' },
-  { k: 'companyWebsite', label: 'Company Website' },
-  { k: 'aboutMe', label: 'About Me', type: 'textarea' },
-  { k: 'howPromote', label: 'How would you promote our product?', type: 'textarea' },
-  { k: 'whyJoin', label: 'Why interested in joining?', type: 'textarea' },
+const GROUPS: Array<{ title: string; fields: Array<{ k: keyof FormState; label: string; required?: boolean; textarea?: boolean; wide?: boolean; type?: string; hint?: string }> }> = [
+  {
+    title: 'Basic',
+    fields: [
+      { k: 'fullName', label: 'Full Name *', required: true, wide: true, hint: 'Máy sinh code từ đây · D436 (Nguyễn Văn Minh → NVMINH-01)' },
+      { k: 'firstName', label: 'First Name' },
+      { k: 'lastName', label: 'Last Name' },
+    ],
+  },
+  {
+    title: 'Contact',
+    fields: [
+      { k: 'mail', label: 'Mail', type: 'email' },
+      { k: 'paypalMail', label: 'PayPal Mail', type: 'email' },
+      { k: 'phone1', label: 'Phone 1', type: 'tel' },
+      { k: 'phone2', label: 'Phone 2', type: 'tel' },
+    ],
+  },
+  {
+    title: 'Address',
+    fields: [
+      { k: 'address1', label: 'Address 1 (US/CA)', wide: true },
+      { k: 'address2', label: 'Address 2 (HK/SG)', wide: true },
+    ],
+  },
+  {
+    title: 'Social',
+    fields: [
+      { k: 'facebook', label: 'Facebook' },
+      { k: 'instagram', label: 'Instagram' },
+      { k: 'youtube', label: 'Youtube' },
+      { k: 'tiktok', label: 'Tiktok' },
+      { k: 'twitter', label: 'Twitter' },
+      { k: 'linkedin', label: 'Linkedin' },
+    ],
+  },
+  {
+    title: 'Company',
+    fields: [
+      { k: 'companyName', label: 'Company Name' },
+      { k: 'companyWebsite', label: 'Company Website' },
+    ],
+  },
+  {
+    title: 'Story',
+    fields: [
+      { k: 'aboutMe', label: 'About Me', textarea: true, wide: true },
+      { k: 'howPromote', label: 'How would you promote our product?', textarea: true, wide: true },
+      { k: 'whyJoin', label: 'Why interested in joining?', textarea: true, wide: true },
+    ],
+  },
 ];
 
 export function AffiliateProfileNewClient() {
@@ -93,56 +126,71 @@ export function AffiliateProfileNewClient() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl p-6">
-      <header className="mb-4 flex items-center justify-between">
+    <div className="app-shell">
+      <nav className="app-breadcrumb">
+        <Link href="/">Operations</Link>
+        <span className="app-crumb-sep">›</span>
+        <Link href="/affiliate-profiles">Affiliate Profiles</Link>
+        <span className="app-crumb-sep">›</span>
+        <span>Tạo mới</span>
+      </nav>
+
+      <div className="app-list-header">
         <div>
-          <h1 className="text-xl font-semibold">Tạo Affiliate Profile mới</h1>
-          <p className="text-sm opacity-70">
+          <h1 className="app-title">Tạo Affiliate Profile mới</h1>
+          <p className="app-subtitle">
             21 trường persona · owner = bạn (session) · code máy sinh (D400 · D436 · không nhập tay).
           </p>
         </div>
-        <Link href="/affiliate-profiles" className="text-sm underline">← Danh sách</Link>
-      </header>
+        <div className="app-toolbar-right">
+          <Link href="/affiliate-profiles" className="app-btn app-btn-line">
+            Huỷ
+          </Link>
+        </div>
+      </div>
 
-      <form onSubmit={submit} className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {FIELD_META.map((f) => (
-          <label key={f.k} className={f.type === 'textarea' ? 'flex flex-col gap-1 md:col-span-2' : 'flex flex-col gap-1'}>
-            <span className="text-xs opacity-70">
-              {f.label}{f.required ? ' *' : ''}
-            </span>
-            {f.type === 'textarea' ? (
-              <textarea
-                rows={3}
-                value={form[f.k]}
-                onChange={(e) => set(f.k, e.target.value)}
-                className="rounded border p-2 text-sm"
-              />
-            ) : (
-              <input
-                type={f.type ?? 'text'}
-                value={form[f.k]}
-                onChange={(e) => set(f.k, e.target.value)}
-                required={f.required}
-                className="rounded border p-2 text-sm"
-              />
-            )}
-            {f.hint ? (
-              <span className="text-[11px] opacity-70">{f.hint}</span>
-            ) : null}
-          </label>
+      <form onSubmit={submit}>
+        {GROUPS.map((g, gi) => (
+          <FormGroup variant="app" key={g.title} title={g.title} delay={0.03 * gi + 0.05}>
+            {g.fields.map((f) => (
+              <label key={String(f.k)} className="app-form-field" data-wide={f.wide ? 'true' : undefined}>
+                <span className="app-form-label">{f.label}</span>
+                {f.textarea ? (
+                  <textarea
+                    className="app-form-input-shape"
+                    data-textarea="true"
+                    value={form[f.k]}
+                    onChange={(e) => set(f.k, e.target.value)}
+                    rows={3}
+                  />
+                ) : (
+                  <input
+                    className="app-form-input-shape"
+                    type={f.type ?? 'text'}
+                    value={form[f.k]}
+                    onChange={(e) => set(f.k, e.target.value)}
+                    required={f.required}
+                  />
+                )}
+                {f.hint ? (
+                  <span style={{ fontSize: 10.5, color: 'var(--app-mute)' }}>{f.hint}</span>
+                ) : null}
+              </label>
+            ))}
+          </FormGroup>
         ))}
 
         {error ? (
-          <p className="md:col-span-2 rounded border p-2 text-sm">
+          <div className="app-placeholder-note" style={{ borderLeftColor: 'var(--app-pill-refunded-fg)', background: 'var(--app-pill-refunded-bg)', color: 'var(--app-pill-refunded-fg)' }}>
             {error}
-          </p>
+          </div>
         ) : null}
 
-        <div className="md:col-span-2 mt-2 flex items-center gap-2">
-          <button type="submit" disabled={busy} className="rounded-md border px-4 py-2 text-sm font-medium underline">
-            {busy ? 'Đang tạo...' : 'Tạo profile'}
+        <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+          <button type="submit" className="app-btn app-btn-fill" disabled={busy || !form.fullName.trim()}>
+            <MSIcon name="save" size={14} /> {busy ? 'Đang tạo…' : 'Tạo profile'}
           </button>
-          <Link href="/affiliate-profiles" className="text-sm underline">Huỷ</Link>
+          <Link href="/affiliate-profiles" className="app-btn app-btn-line">Huỷ</Link>
         </div>
       </form>
     </div>

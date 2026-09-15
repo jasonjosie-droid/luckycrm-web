@@ -467,7 +467,7 @@ assert.ok(a0.totalLoad.total >= 3333,
   // ⇒ authn 190→195. No checkFeatureApi call (no `metaspy.*` feature gate);
   // hasWsRole+hasPermission not in scanner role-helper whitelist ⇒ ent + role
   // + ws unchanged.
-  assert.equal(apiLocks.authn || 0, 206, `[NEO-M6] api-only authn=206 (K3c +2 + K-TOPUP-CRUD +1 + K-ADS-SCANNER-UX-EXTRACT +7 + K-TRAFFIC-V2-β +5 + K-TRAFFIC-V2-γ +1 + K-AFFPROFILE-MODEL M1 +11 new doors − 1 offers/[id]/reveal-password RETIRED to 410 Gone [D420/D426/R-M4] − 1 offers/[id]/criteria DELETED [D434 Q-AOD-12 a-FULL · M2] + K-APP-α kỳ 3 +1 (/api/affiliate-profiles/[id]/activity · Q-84-12 · requireSession)); got ${apiLocks.authn}`);
+  assert.equal(apiLocks.authn || 0, 207, `[NEO-M6] api-only authn=207 (K3c +2 + K-TOPUP-CRUD +1 + K-ADS-SCANNER-UX-EXTRACT +7 + K-TRAFFIC-V2-β +5 + K-TRAFFIC-V2-γ +1 + K-AFFPROFILE-MODEL M1 +11 new doors − 1 offers/[id]/reveal-password RETIRED to 410 Gone [D420/D426/R-M4] − 1 offers/[id]/criteria DELETED [D434 Q-AOD-12 a-FULL · M2] + K-APP-α kỳ 3 +1 (/api/affiliate-profiles/[id]/activity · Q-84-12 · requireSession) + K-APP-β kỳ 3 +1 (/api/affiliate-profiles/export.xlsx · Q-84-07 · checkApiRole STAFF)); got ${apiLocks.authn}`);
   assert.equal(apiLocks.ws || 0, 56, `[NEO-M6] api-only ws=56 (K9b +2 · K-TRAFFIC-V2-γ +1 · K-TRAFFIC-V2-INTAKE-γ +1 · K-AFFPROFILE-MODEL M1: +1 /api/offers/[id]/participations gates ws via scopeWorkspaceId − 1 /api/offers/[id]/reveal-password RETIRED to 410 Gone [D420/D426/R-M4] · K-AFFPROFILE-MODEL M2: −1 /api/offers/[id]/criteria DELETED [D434 · was gating ws via scopeWorkspaceId] = net −1); got ${apiLocks.ws}`);
   // K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D399/D409/D411/D426): +11
   // api-only role gates — every new door either uses checkApiRole('STAFF') (create/
@@ -475,7 +475,7 @@ assert.ok(a0.totalLoad.total >= 3333,
   // links) or checkApiRole('LEADER') (DELETE participations/links) or
   // checkApiRole('FOUNDER') (reveal-password). Scanner tags one role-lock per
   // route file per D317 UNION.
-  assert.equal(apiLocks.role || 0, 138, `[NEO-M6] api-only role=138 (K3c +2 + K-TOPUP-CRUD +1 + K-TRAFFIC-V2-γ +1 + K-AFFPROFILE-MODEL M1 +11 role gates − 1 offers/[id]/reveal-password RETIRED [D420/D426/R-M4] − 1 offers/[id]/criteria DELETED [D434 Q-AOD-12 a-FULL · M2]); got ${apiLocks.role}`);
+  assert.equal(apiLocks.role || 0, 139, `[NEO-M6] api-only role=139 (K3c +2 + K-TOPUP-CRUD +1 + K-TRAFFIC-V2-γ +1 + K-AFFPROFILE-MODEL M1 +11 role gates − 1 offers/[id]/reveal-password RETIRED [D420/D426/R-M4] − 1 offers/[id]/criteria DELETED [D434 Q-AOD-12 a-FULL · M2] + K-APP-β kỳ 3 +1 (/api/affiliate-profiles/export.xlsx · Q-84-07 · role STAFF gate)); got ${apiLocks.role}`);
   assert.equal(apiLocks.ent || 0, 27, `[NEO-M6] api-only ent=27 (K3c +2 + K-ADS-SCANNER-UX-EXTRACT +4 metaspy.ads-scanner feature gates); got ${apiLocks.ent}`);
 }
 // duplicates: 336 → 109 (K14z-α V2 · D156c · skip tests/ khỏi findDuplicateSymbols).
@@ -529,7 +529,7 @@ assert.equal(a0.counts.duplicateSymbols, 128, `[NEO-M6] duplicateSymbols=128 (§
 // with the route-local footer JSX already in affiliate-offers/page.tsx — same
 // "not a refactor of that file, out of scope for α" posture as the symbol
 // duplicate above. Accepted via --allow-new baseline UNION D317 vế a.
-assert.equal(a0.counts.duplicateBlocks, 110, `[NEO-M6] duplicateBlocks=110 (§HF-1 V5 -4 · §K-DS G-30 +2 D315 vế 4 · K-ADS-SCANNER-UX-EXTRACT monolith split reduced duplicate blocks -2 net · K-DASH-V2-BOTTOM +6: 4 side card <section>+<header> patterns share structure · K-TREASURY-FUND-V2-α +5: PageFooter shared-shell duplication · K-TRAFFIC-V2-β +79 blocks (byte-for-byte mirror of D361 AiKey route/panel/helper shapes minted at new src/lib/enrichment + src/app/api/enrichment + src/app/(dash)/settings/enrichment-providers paths · dedupe hashes match AI counterparts) D317 vế a UNION accepted via --allow-new baseline · K-TRAFFIC-V2-HF-β -42: /settings/enrichment-providers CRUD widget rewrite dropped the byte-for-byte D361 AiKey mirror shape · K-AFFPROFILE-MODEL M1 +5 blocks (11 new door route.ts files share the guard→body→prisma→audit pattern used by offer routes · D317 vế a --allow-new baseline UNION); got ${a0.counts.duplicateBlocks}`);
+assert.equal(a0.counts.duplicateBlocks, 118, `[NEO-M6] duplicateBlocks=118 (§HF-1 V5 -4 · §K-DS G-30 +2 D315 vế 4 · K-ADS-SCANNER-UX-EXTRACT monolith split reduced duplicate blocks -2 net · K-DASH-V2-BOTTOM +6: 4 side card <section>+<header> patterns share structure · K-TREASURY-FUND-V2-α +5: PageFooter shared-shell duplication · K-TRAFFIC-V2-β +79 blocks (byte-for-byte mirror of D361 AiKey route/panel/helper shapes minted at new src/lib/enrichment + src/app/api/enrichment + src/app/(dash)/settings/enrichment-providers paths · dedupe hashes match AI counterparts) D317 vế a UNION accepted via --allow-new baseline · K-TRAFFIC-V2-HF-β -42: /settings/enrichment-providers CRUD widget rewrite dropped the byte-for-byte D361 AiKey mirror shape · K-AFFPROFILE-MODEL M1 +5 blocks (11 new door route.ts files share the guard→body→prisma→audit pattern used by offer routes · D317 vế a --allow-new baseline UNION) · K-APP-β kỳ 3 +8 (route CSS + tab body dispatch patterns share structure across list/detail/new · variant-shell composition mirrors kỳ 2 aod counterparts); got ${a0.counts.duplicateBlocks}`);
 // 9 khoá cũ · gates 278 (s2 đo)
 // K14-s3-FIX-1 (2026-08-19): lppFiles/lppBackground/cards/drift phụ thuộc LPP
 // & DOCS_DIR — CI test job không có sibling repo, các số này về 0. Tách hai
@@ -698,7 +698,7 @@ assert.equal(a0.counts.duplicateBlocks, 110, `[NEO-M6] duplicateBlocks=110 (§HF
 //   in atlas.scanned=650 but do NOT bump libs count (atlas libs metric counts
 //   .ts/.tsx modules; .mjs+.d.mts sidecar pair D309 counts as +0 · consistent
 //   with kỳ 2 offer-history.mjs + .d.mts precedent).
-const OLD_9_LKCRM = { pages: 75, apiRoutes: 228, models: 105, libs: 223, navItems: 49 };
+const OLD_9_LKCRM = { pages: 75, apiRoutes: 229, models: 105, libs: 224, navItems: 49 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -741,7 +741,7 @@ const OLD_9_LKCRM = { pages: 75, apiRoutes: 228, models: 105, libs: 223, navItem
 // K-APP-α kỳ 3 (2026-09-15 · Master 5): drift 307 → 308 (+1 MISSING_CARD entry
 // for new /api/affiliate-profiles/[id]/activity endpoint · card ownership
 // stays as debt K-AFFPROFILE-CONSUMER-SWEEP-M2 · pre-golive posture).
-const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 308 };
+const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 309 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
@@ -764,7 +764,7 @@ if (!LPP_MISSING_S3) {
 // K-TRAFFIC-V2-β (2026-09-11 · D386): gates 287→293 (+6 for 5 new enrichment
 // api routes each with requireSession + 1 /settings/enrichment-providers page
 // gated via requireSession).
-assert.equal(a0.counts.gates, 309, `[NEO-M6] gates=309 (K3c +2 · HF chain -8 · K-TOPUP-CRUD-α+ +1 · K-ADS-SCANNER-UX-EXTRACT +8 · K-TRAFFIC-V2-β +6 · K-TRAFFIC-V2-γ +1 · K-AFFPROFILE-MODEL M1 +10 net gates · K-AFFPROFILE-MODEL M2 +4 net [+5 new pages requireSession − 1 offers/[id]/criteria gate removed per D434] · K-APP-α kỳ 3 +1 [/api/affiliate-profiles/[id]/activity requireSession · Q-84-12]); got ${a0.counts.gates}`);
+assert.equal(a0.counts.gates, 310, `[NEO-M6] gates=310 (K3c +2 · HF chain -8 · K-TOPUP-CRUD-α+ +1 · K-ADS-SCANNER-UX-EXTRACT +8 · K-TRAFFIC-V2-β +6 · K-TRAFFIC-V2-γ +1 · K-AFFPROFILE-MODEL M1 +10 net gates · K-AFFPROFILE-MODEL M2 +4 net [+5 new pages requireSession − 1 offers/[id]/criteria gate removed per D434] · K-APP-α kỳ 3 +1 [/api/affiliate-profiles/[id]/activity requireSession · Q-84-12] · K-APP-β kỳ 3 +1 [/api/affiliate-profiles/export.xlsx checkApiRole('STAFF') · Q-84-07]); got ${a0.counts.gates}`);
 
 // ============================================================
 // MUTATIONS · SÀN đột biến (luật 8f)
@@ -868,8 +868,8 @@ function runMutS3(patchFn, label) {
   // K-TRAFFIC-V2-HF-γ (2026-09-12 · γ-04): +1 db edge from panel.server →
   // AffiliateOffer (findUnique for compact-mode initialEnrichment hydration).
   // Target: 319.
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 329,
-    `[MUT⑳] shift phải bằng ĐÚNG 329 db edges (prior 324 · K-APP-γ kỳ 3 +5 net db edges: /affiliate-accounts/[id]/page.tsx adds prisma.commissionEntry.aggregate + prisma.campaignTopup.aggregate for KPI-strip participation-scoped sums (D442+D424 grain preserved · kỳ 4 debt on refLinkId backfill); /affiliate-accounts/[id]/page.tsx adds prisma.offerProfileParticipation.findMany + prisma.auditLog.findMany + prisma.user.findMany for participations/history hydration; /affiliate-accounts/page.tsx adds prisma.affiliateNetworkAccount.findMany with participations _count join; atlas dedupe may collapse some — worker measures 329 after regen. K-APP-γ delta rationale: kỳ 3 detail page hydrates 5 independent Prisma queries where kỳ 1 M2 minimal detail had 1 findFirst; each is a new (from=γ page,to=Model,kind=db) atlas edge. K-AOD-ε precedent already counted +1 into 323 baseline · this delta stacks +5. Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 333,
+    `[MUT⑳] shift phải bằng ĐÚNG 333 db edges (prior 324 · K-APP-γ kỳ 3 +5 net db edges: /affiliate-accounts/[id]/page.tsx adds prisma.commissionEntry.aggregate + prisma.campaignTopup.aggregate for KPI-strip participation-scoped sums (D442+D424 grain preserved · kỳ 4 debt on refLinkId backfill); /affiliate-accounts/[id]/page.tsx adds prisma.offerProfileParticipation.findMany + prisma.auditLog.findMany + prisma.user.findMany for participations/history hydration; /affiliate-accounts/page.tsx adds prisma.affiliateNetworkAccount.findMany with participations _count join; atlas dedupe may collapse some — worker measures 329 after regen. K-APP-β kỳ 3 +4 net db edges — /affiliate-profiles list db reads for chip counts + refLink participation groupBy + participation profile-map lookup; /affiliate-profiles/[id] server inline stats aggregate over CommissionEntry + RefLink; /api/affiliate-profiles/export.xlsx db reads for list + per-profile scope. UNION β+γ = 324 + 5 + 4 = 333 (worker measures after regen · D317 shared META UNION). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể
