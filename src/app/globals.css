@@ -1971,6 +1971,383 @@ html {
   --aod-footer-ink:  #1e1b4b; /* consumer: α (SHIP §Footer notes) · spec:924 · CR on white 15.24:1 · reserved for future footer text-color override should PageFooter D148 THỪA KẾ diverge */
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   K-AFFPROFILE-PAGES-V2 · kỳ 3 · D440 alias declarations · PATH B
+   Author: α (w-app-a · luckycrm-and-luckyplayer-84 · 2026-09-15)
+   Reconciled: RULES_COMMON §4 R-TOK-02+05 v2 (post -c5 canvas-read 15/09 · 6 drifts)
+   Source of truth: two design canvases published 15/09 by Master 5 —
+     Canvas 1 "Affiliate Profile Detail v3" — .app-* consumer (β route)
+     Canvas 2 "Affiliate Accounts Tablist v3" — .aac-* consumer (γ route)
+   Alias philosophy (D440 · Master 5 phán 15/09): ZERO new hex primitives that
+   duplicate K-AOD. Non-K-AOD fresh mints ONLY for:
+   - fs-{18,20} (canvas literals · no K-AOD equivalent)
+   - fs-22 in --aac only (γ hero icon literal · canvas 2 spec:45)
+   - KPI 4-hue × 5 slots = 20 (β Overview · fresh D376 hash names)
+   - Network 7-hue (γ NetworkTablist · D441)
+   - Vault 3-slot + Danger 3-slot (γ Detail vault + [Xóa])
+   Total mint: ~220 semantic aliases + ~40 fresh (KPI/network/vault/danger/fs-18-20-22).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ─── --app-* family · consumer: β route /affiliate-profiles/[list,detail,new] */
+
+  /* [ACCENT] violet family · reuse K-AOD primitives 1:1 (11) */
+  --app-accent:        var(--aod-accent);
+  --app-accent-50:     var(--aod-accent-50);
+  --app-accent-100:    var(--aod-accent-100);
+  --app-accent-200:    var(--aod-accent-200);
+  --app-accent-300:    var(--aod-accent-300);
+  --app-accent-400:    var(--aod-accent-400);
+  --app-accent-500:    var(--aod-accent-500);
+  --app-accent-900:    var(--aod-accent-900);
+  --app-accent-deep:   var(--aod-accent-deep);
+  --app-accent-ink:    var(--aod-accent-ink);
+  --app-accent-line:   var(--aod-accent-line);
+  --app-accent-tint:   var(--aod-accent-tint);
+
+  /* [INK/MUTE] 6 */
+  --app-ink:           var(--aod-ink);
+  --app-ink-2:         var(--aod-ink-2);
+  --app-ink-3:         var(--aod-ink-3);
+  --app-mute:          var(--aod-mute);
+  --app-mute-2:        var(--aod-mute-2);
+  --app-mute-3:        var(--aod-mute-3);
+
+  /* [LINE] 5 */
+  --app-line:          var(--aod-line);
+  --app-line-soft:     var(--aod-line-soft);
+  --app-line-inset:    var(--aod-line-inset);
+  --app-page-bg:       var(--aod-page-bg);
+  --app-surface:       #ffffff;
+
+  /* [FS] 19 sizes = kỳ 2 17 + fs-18 + fs-20 (fresh · canvas literals) */
+  --app-fs-8:          var(--aod-fs-8);
+  --app-fs-9:          var(--aod-fs-9);
+  --app-fs-9-5:        var(--aod-fs-9-5);
+  --app-fs-10:         var(--aod-fs-10);
+  --app-fs-10-5:       var(--aod-fs-10-5);
+  --app-fs-11:         var(--aod-fs-11);
+  --app-fs-11-5:       var(--aod-fs-11-5);
+  --app-fs-12:         var(--aod-fs-12);
+  --app-fs-12-5:       var(--aod-fs-12-5);
+  --app-fs-13:         var(--aod-fs-13);
+  --app-fs-13-5:       var(--aod-fs-13-5);
+  --app-fs-14:         var(--aod-fs-14);
+  --app-fs-15:         var(--aod-fs-15);
+  --app-fs-16:         var(--aod-fs-16);
+  --app-fs-18:         18px; /* FRESH · canvas KPI value */
+  --app-fs-20:         20px; /* FRESH · canvas hero name literal */
+  --app-fs-25:         var(--aod-fs-25);
+  --app-fs-27:         var(--aod-fs-27);
+  --app-fs-30:         var(--aod-fs-30);
+
+  /* [RADIUS] semantic 4-token (reconciled 15/09 · retired numeric -r-N) */
+  --app-radius:        10px;
+  --app-radius-sm:     6px;
+  --app-radius-md:     8px;
+  --app-radius-lg:     14px;
+
+  /* [SHADOW] 5 */
+  --app-shadow-card:      0 1px 2px rgba(24, 24, 27, 0.04);
+  --app-shadow-btn-pill:  0 1px 2px rgba(24, 24, 27, 0.06);
+  --app-shadow-btn-hover: 0 6px 18px rgba(76, 29, 149, 0.12);
+  --app-shadow-divider-hl: 0 1px 0 rgba(24, 24, 27, 0.03);
+  --app-ring-tf-hover:    0 0 0 3px var(--app-accent-100);
+
+  /* [HERO-CODE] 4 */
+  --app-hero-code-bg:      var(--aod-hero-code-bg);
+  --app-hero-code-fg:      var(--aod-hero-code-fg);
+  --app-hero-code-border:  var(--aod-hero-code-border);
+  --app-hero-name:         var(--aod-hero-name);
+
+  /* [PILL] 7 kinds × 3 = 21 · archived reuses declined grey */
+  --app-pill-active-bg:      var(--aod-pill-active-bg);
+  --app-pill-active-fg:      var(--aod-pill-active-fg);
+  --app-pill-active-border:  var(--aod-pill-active-border);
+  --app-pill-pending-bg:     var(--aod-pill-pending-bg);
+  --app-pill-pending-fg:     var(--aod-pill-pending-fg);
+  --app-pill-pending-border: var(--aod-pill-pending-border);
+  --app-pill-received-bg:      var(--aod-pill-received-bg);
+  --app-pill-received-fg:      var(--aod-pill-received-fg);
+  --app-pill-received-border:  var(--aod-pill-received-border);
+  --app-pill-refunded-bg:      var(--aod-pill-refunded-bg);
+  --app-pill-refunded-fg:      var(--aod-pill-refunded-fg);
+  --app-pill-refunded-border:  var(--aod-pill-refunded-border);
+  --app-pill-declined-bg:      var(--aod-pill-declined-bg);
+  --app-pill-declined-fg:      var(--aod-pill-declined-fg);
+  --app-pill-declined-border:  var(--aod-pill-declined-border);
+  --app-pill-research-bg:      var(--aod-pill-research-bg);
+  --app-pill-research-fg:      var(--aod-pill-research-fg);
+  --app-pill-research-border:  var(--aod-pill-research-border);
+  --app-pill-archived-bg:      var(--aod-pill-declined-bg);
+  --app-pill-archived-fg:      var(--aod-pill-declined-fg);
+  --app-pill-archived-border:  var(--aod-pill-declined-border);
+
+  /* [FORM] 5 */
+  --app-form-input-bg:      var(--aod-form-input-bg);
+  --app-form-input-border:  var(--aod-form-input-border);
+  --app-form-input-hover:   var(--aod-form-input-hover);
+  --app-form-label:         var(--aod-form-label);
+  --app-form-lock-bg:       var(--aod-form-lock-bg);
+
+  /* [AUDIT] 4 */
+  --app-audit-actor-fg:  var(--aod-audit-actor-fg);
+  --app-audit-dot:       var(--aod-audit-dot);
+  --app-audit-time-fg:   var(--aod-audit-time-fg);
+  --app-audit-timeline:  var(--aod-audit-timeline);
+
+  /* [TH] 8 hues × 3 = 24 · hue names match K-AOD (violet/green/sky/amber/teal/red)
+     + ink/mute mints reusing --aod-ink / --aod-mute / --aod-line
+     (RULES_COMMON §4 §TH aspirational names orange/cyan/rose don't exist in
+     K-AOD — used actual K-AOD hue names; ship report §7 documents the delta) */
+  --app-th-ink-fg:       var(--aod-ink);
+  --app-th-ink-bg:       transparent;
+  --app-th-ink-line:     var(--aod-line);
+  --app-th-mute-fg:      var(--aod-mute);
+  --app-th-mute-bg:      var(--aod-line-soft);
+  --app-th-mute-line:    var(--aod-line);
+  --app-th-violet-fg:    var(--aod-th-violet-fg);
+  --app-th-violet-bg:    var(--aod-th-violet-bg);
+  --app-th-violet-line:  var(--aod-th-violet-line);
+  --app-th-green-fg:     var(--aod-th-green-fg);
+  --app-th-green-bg:     var(--aod-th-green-bg);
+  --app-th-green-line:   var(--aod-th-green-line);
+  --app-th-sky-fg:       var(--aod-th-sky-fg);
+  --app-th-sky-bg:       var(--aod-th-sky-bg);
+  --app-th-sky-line:     var(--aod-th-sky-line);
+  --app-th-amber-fg:     var(--aod-th-amber-fg);
+  --app-th-amber-bg:     var(--aod-th-amber-bg);
+  --app-th-amber-line:   var(--aod-th-amber-line);
+  --app-th-teal-fg:      var(--aod-th-teal-fg);
+  --app-th-teal-bg:      var(--aod-th-teal-bg);
+  --app-th-teal-line:    var(--aod-th-teal-line);
+  --app-th-red-fg:       var(--aod-th-red-fg);
+  --app-th-red-bg:       var(--aod-th-red-bg);
+  --app-th-red-line:     var(--aod-th-red-line);
+
+  /* [AVATAR-HASH] 6 hues × 2 = 12 · D376 color-hash · fresh mint per
+     RULES_COMMON reconciliation 15/09 · consumer: Identity Header monogram +
+     list Chủ sở hữu column (β) · profile-cell mono (γ) */
+  --app-avatar-violet-bg: #ede9fe;  --app-avatar-violet-fg: #5b21b6;
+  --app-avatar-cyan-bg:   #cffafe;  --app-avatar-cyan-fg:   #155e75;
+  --app-avatar-orange-bg: #ffedd5;  --app-avatar-orange-fg: #9a3412;
+  --app-avatar-green-bg:  #dcfce7;  --app-avatar-green-fg:  #166534;
+  --app-avatar-rose-bg:   #ffe4e6;  --app-avatar-rose-fg:   #9f1239;
+  --app-avatar-amber-bg:  #fef3c7;  --app-avatar-amber-fg:  #b45309;
+
+  /* [STAFF] 3 · γ-P1 kỳ 2 STAFF card underline portable */
+  --app-staff-avatar-a:     var(--aod-staff-avatar-a);
+  --app-staff-avatar-fg:    var(--aod-staff-avatar-fg);
+  --app-staff-manager-line: var(--aod-staff-manager-line);
+
+  /* [RATING] 3 · γ-P1 kỳ 2 rating stars pattern portable */
+  --app-star-on:   var(--aod-star-on);
+  --app-star-off:  var(--aod-star-off);
+  --app-tc-sep:    var(--aod-tc-sep);
+
+  /* [KPI] 4 hues × 5 slots = 20 · β Overview KPI grid · Canvas 1 spec:286-319
+     Full-word naming (participations/accounts/reflinks/commission · retired
+     abbrev per 15/09 reconciliation). Slots: {bg-a, border, hover-shadow,
+     icon, value}. Fresh mint (no K-AOD equivalent for money-shape KPIs). */
+  --app-kpi-participations-bg-a:          #f5f3ff;
+  --app-kpi-participations-border:        #e9e3fb;
+  --app-kpi-participations-hover-shadow:  0 6px 18px rgba(76, 29, 149, 0.12);
+  --app-kpi-participations-icon:          #7c3aed;
+  --app-kpi-participations-value:         #4c1d95;
+  --app-kpi-accounts-bg-a:             #f0f9ff;
+  --app-kpi-accounts-border:           #cbe7f9;
+  --app-kpi-accounts-hover-shadow:     0 6px 18px rgba(2, 132, 199, 0.12);
+  --app-kpi-accounts-icon:             #0284c7;
+  --app-kpi-accounts-value:            #075985;
+  --app-kpi-reflinks-bg-a:             #ecfdf5;
+  --app-kpi-reflinks-border:           #c3ecd9;
+  --app-kpi-reflinks-hover-shadow:     0 6px 18px rgba(5, 150, 105, 0.12);
+  --app-kpi-reflinks-icon:             #059669;
+  --app-kpi-reflinks-value:            #065f46;
+  --app-kpi-commission-bg-a:           #fdf2f8;
+  --app-kpi-commission-border:         #f8d7e8;
+  --app-kpi-commission-hover-shadow:   0 6px 18px rgba(219, 39, 119, 0.12);
+  --app-kpi-commission-icon:           #db2777;
+  --app-kpi-commission-value:          #9d174d;
+}
+
+:root {
+  /* ─── --aac-* family · consumer: γ route /affiliate-accounts/[list,detail] */
+
+  /* [ACCENT] 11 */
+  --aac-accent:        var(--aod-accent);
+  --aac-accent-50:     var(--aod-accent-50);
+  --aac-accent-100:    var(--aod-accent-100);
+  --aac-accent-200:    var(--aod-accent-200);
+  --aac-accent-300:    var(--aod-accent-300);
+  --aac-accent-400:    var(--aod-accent-400);
+  --aac-accent-500:    var(--aod-accent-500);
+  --aac-accent-900:    var(--aod-accent-900);
+  --aac-accent-deep:   var(--aod-accent-deep);
+  --aac-accent-ink:    var(--aod-accent-ink);
+  --aac-accent-line:   var(--aod-accent-line);
+  --aac-accent-tint:   var(--aod-accent-tint);
+
+  /* [INK/MUTE] 6 */
+  --aac-ink:           var(--aod-ink);
+  --aac-ink-2:         var(--aod-ink-2);
+  --aac-ink-3:         var(--aod-ink-3);
+  --aac-mute:          var(--aod-mute);
+  --aac-mute-2:        var(--aod-mute-2);
+  --aac-mute-3:        var(--aod-mute-3);
+
+  /* [LINE] 5 */
+  --aac-line:          var(--aod-line);
+  --aac-line-soft:     var(--aod-line-soft);
+  --aac-line-inset:    var(--aod-line-inset);
+  --aac-page-bg:       var(--aod-page-bg);
+  --aac-surface:       #ffffff;
+
+  /* [FS] 19 sizes mirror --app-* + fs-22 exclusive (γ hero icon literal) */
+  --aac-fs-8:          var(--aod-fs-8);
+  --aac-fs-9:          var(--aod-fs-9);
+  --aac-fs-9-5:        var(--aod-fs-9-5);
+  --aac-fs-10:         var(--aod-fs-10);
+  --aac-fs-10-5:       var(--aod-fs-10-5);
+  --aac-fs-11:         var(--aod-fs-11);
+  --aac-fs-11-5:       var(--aod-fs-11-5);
+  --aac-fs-12:         var(--aod-fs-12);
+  --aac-fs-12-5:       var(--aod-fs-12-5);
+  --aac-fs-13:         var(--aod-fs-13);
+  --aac-fs-13-5:       var(--aod-fs-13-5);
+  --aac-fs-14:         var(--aod-fs-14);
+  --aac-fs-15:         var(--aod-fs-15);
+  --aac-fs-16:         var(--aod-fs-16);
+  --aac-fs-18:         18px; /* FRESH */
+  --aac-fs-20:         20px; /* FRESH · canvas 2 detail title */
+  --aac-fs-22:         22px; /* FRESH · canvas 2 hero icon · γ-only */
+  --aac-fs-25:         var(--aod-fs-25);
+  --aac-fs-27:         var(--aod-fs-27);
+  --aac-fs-30:         var(--aod-fs-30);
+
+  /* [RADIUS] semantic 4-token */
+  --aac-radius:        10px;
+  --aac-radius-sm:     6px;
+  --aac-radius-md:     8px;
+  --aac-radius-lg:     14px;
+
+  /* [SHADOW] 5 + shadow-tab-active (γ tablist active tab indicator) */
+  --aac-shadow-card:      0 1px 2px rgba(24, 24, 27, 0.04);
+  --aac-shadow-btn-pill:  0 1px 2px rgba(24, 24, 27, 0.06);
+  --aac-shadow-btn-hover: 0 6px 18px rgba(76, 29, 149, 0.12);
+  --aac-shadow-divider-hl: 0 1px 0 rgba(24, 24, 27, 0.03);
+  --aac-shadow-tab-active: 0 -2px 0 var(--aac-accent) inset;
+  --aac-ring-tf-hover:    0 0 0 3px var(--aac-accent-100);
+
+  /* [HERO-CODE] 4 */
+  --aac-hero-code-bg:      var(--aod-hero-code-bg);
+  --aac-hero-code-fg:      var(--aod-hero-code-fg);
+  --aac-hero-code-border:  var(--aod-hero-code-border);
+  --aac-hero-name:         var(--aod-hero-name);
+
+  /* [PILL] 9 kinds × 3 = 27 · +approved/rejected slots reuse K-AOD hexes */
+  --aac-pill-active-bg:      var(--aod-pill-active-bg);
+  --aac-pill-active-fg:      var(--aod-pill-active-fg);
+  --aac-pill-active-border:  var(--aod-pill-active-border);
+  --aac-pill-pending-bg:     var(--aod-pill-pending-bg);
+  --aac-pill-pending-fg:     var(--aod-pill-pending-fg);
+  --aac-pill-pending-border: var(--aod-pill-pending-border);
+  --aac-pill-received-bg:      var(--aod-pill-received-bg);
+  --aac-pill-received-fg:      var(--aod-pill-received-fg);
+  --aac-pill-received-border:  var(--aod-pill-received-border);
+  --aac-pill-refunded-bg:      var(--aod-pill-refunded-bg);
+  --aac-pill-refunded-fg:      var(--aod-pill-refunded-fg);
+  --aac-pill-refunded-border:  var(--aod-pill-refunded-border);
+  --aac-pill-declined-bg:      var(--aod-pill-declined-bg);
+  --aac-pill-declined-fg:      var(--aod-pill-declined-fg);
+  --aac-pill-declined-border:  var(--aod-pill-declined-border);
+  /* [PILL] research/archived DROPPED from --aac-* per Master 5 phán 15/09:
+     γ Account has no archived enum; research is β Cockpit ladder only. Kept
+     in --app-pill-* for β. Total --aac-pill mint: 7 kinds × 3 = 21 tokens. */
+  --aac-pill-approved-bg:      var(--aod-pill-active-bg);     /* reuse emerald */
+  --aac-pill-approved-fg:      var(--aod-pill-active-fg);
+  --aac-pill-approved-border:  var(--aod-pill-active-border);
+  --aac-pill-rejected-bg:      var(--aod-pill-refunded-bg);   /* reuse rose */
+  --aac-pill-rejected-fg:      var(--aod-pill-refunded-fg);
+  --aac-pill-rejected-border:  var(--aod-pill-refunded-border);
+
+  /* [FORM] 5 */
+  --aac-form-input-bg:      var(--aod-form-input-bg);
+  --aac-form-input-border:  var(--aod-form-input-border);
+  --aac-form-input-hover:   var(--aod-form-input-hover);
+  --aac-form-label:         var(--aod-form-label);
+  --aac-form-lock-bg:       var(--aod-form-lock-bg);
+
+  /* [AUDIT] 4 */
+  --aac-audit-actor-fg:  var(--aod-audit-actor-fg);
+  --aac-audit-dot:       var(--aod-audit-dot);
+  --aac-audit-time-fg:   var(--aod-audit-time-fg);
+  --aac-audit-timeline:  var(--aod-audit-timeline);
+
+  /* [TH] 8 hues × 3 = 24 · mirror --app-th-* names */
+  --aac-th-ink-fg:       var(--aod-ink);
+  --aac-th-ink-bg:       transparent;
+  --aac-th-ink-line:     var(--aod-line);
+  --aac-th-mute-fg:      var(--aod-mute);
+  --aac-th-mute-bg:      var(--aod-line-soft);
+  --aac-th-mute-line:    var(--aod-line);
+  --aac-th-violet-fg:    var(--aod-th-violet-fg);
+  --aac-th-violet-bg:    var(--aod-th-violet-bg);
+  --aac-th-violet-line:  var(--aod-th-violet-line);
+  --aac-th-green-fg:     var(--aod-th-green-fg);
+  --aac-th-green-bg:     var(--aod-th-green-bg);
+  --aac-th-green-line:   var(--aod-th-green-line);
+  --aac-th-sky-fg:       var(--aod-th-sky-fg);
+  --aac-th-sky-bg:       var(--aod-th-sky-bg);
+  --aac-th-sky-line:     var(--aod-th-sky-line);
+  --aac-th-amber-fg:     var(--aod-th-amber-fg);
+  --aac-th-amber-bg:     var(--aod-th-amber-bg);
+  --aac-th-amber-line:   var(--aod-th-amber-line);
+  --aac-th-teal-fg:      var(--aod-th-teal-fg);
+  --aac-th-teal-bg:      var(--aod-th-teal-bg);
+  --aac-th-teal-line:    var(--aod-th-teal-line);
+  --aac-th-red-fg:       var(--aod-th-red-fg);
+  --aac-th-red-bg:       var(--aod-th-red-bg);
+  --aac-th-red-line:     var(--aod-th-red-line);
+
+  /* [AVATAR-HASH] 12 · mirror --app-avatar-* (γ profile-cell mono in tablist) */
+  --aac-avatar-violet-bg: #ede9fe;  --aac-avatar-violet-fg: #5b21b6;
+  --aac-avatar-cyan-bg:   #cffafe;  --aac-avatar-cyan-fg:   #155e75;
+  --aac-avatar-orange-bg: #ffedd5;  --aac-avatar-orange-fg: #9a3412;
+  --aac-avatar-green-bg:  #dcfce7;  --aac-avatar-green-fg:  #166534;
+  --aac-avatar-rose-bg:   #ffe4e6;  --aac-avatar-rose-fg:   #9f1239;
+  --aac-avatar-amber-bg:  #fef3c7;  --aac-avatar-amber-fg:  #b45309;
+
+  /* [STAFF] 3 */
+  --aac-staff-avatar-a:     var(--aod-staff-avatar-a);
+  --aac-staff-avatar-fg:    var(--aod-staff-avatar-fg);
+  --aac-staff-manager-line: var(--aod-staff-manager-line);
+
+  /* [RATING] 3 */
+  --aac-star-on:   var(--aod-star-on);
+  --aac-star-off:  var(--aod-star-off);
+  --aac-tc-sep:    var(--aod-tc-sep);
+
+  /* [NETWORK] 7 · γ NetworkTablist icon color · D441 · Canvas 2 spec:55-61 */
+  --aac-net-impact:      #059669;
+  --aac-net-cj:          #0284c7;
+  --aac-net-shareasale:  #d97706;
+  --aac-net-everbee:     #db2777;
+  --aac-net-uppromote:   #7c3aed;
+  --aac-net-rewardful:   #dc2626;
+  --aac-net-goaffpro:    #0d9488;
+
+  /* [VAULT] 3 · γ Detail password reveal card · Canvas 2 Detail spec:23 */
+  --aac-vault-bg:      #fef2f2;
+  --aac-vault-border:  #fecaca;
+  --aac-vault-fg:      #991b1b;
+
+  /* [DANGER] 3 · γ [Xóa] button */
+  --aac-danger:         #dc2626;
+  --aac-danger-bg:      #fef2f2;
+  --aac-danger-border:  #fecaca;
+}
+
 /* K-AFFOFF-V2-β · WorkflowLadderChips shape+state classes · D381
    Spec: plans/20260908-affoff-v2/VERIFY/Affiliate Offers v2.baked.html:168-199.
    Server-safe form-GET submission pattern (no client bundle · buttons submit

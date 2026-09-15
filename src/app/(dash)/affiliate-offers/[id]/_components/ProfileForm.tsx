@@ -22,6 +22,7 @@ import { avatarHue, HUE_STYLES } from '@/lib/color-hash';
 import { AffiliateProfilePicker } from '@/components/pickers/AffiliateProfilePicker';
 import { InlineToastProvider } from '@/components/toast/InlineToast';
 import { MONEY_LABELS } from '@/lib/field-registry';
+import { FormGroup } from '@/components/master-data-detail';
 
 export type TaxonomyValue = { value: string; parentValue: string | null };
 export type TaxonomyMap = Record<string, TaxonomyValue[]>;
@@ -362,7 +363,7 @@ function HoSoDuAnCard({
       </header>
 
       <div className="aod-card__body aod-hoso-body">
-        <FormGroup title="Định danh" delay={0.05}>
+        <FormGroup variant="aod" title="Định danh" delay={0.05}>
           <FieldSkin label="Mã dự án" hint="cố định lúc tạo" locked>
             <input className="aod-input-skin aod-input-skin--locked" value={form.projectCode ?? ''} readOnly placeholder="—" />
           </FieldSkin>
@@ -377,7 +378,7 @@ function HoSoDuAnCard({
           </FieldSkin>
         </FormGroup>
 
-        <FormGroup title="Phân loại & trạng thái" delay={0.12}>
+        <FormGroup variant="aod" title="Phân loại & trạng thái" delay={0.12}>
           <FieldSkin label="Trạng thái đăng ký">
             <SelectSkin value={form.regStatus ?? ''} options={REG_STATUS_OPTIONS} onChange={(v) => setField('regStatus', v || null)} placeholder="— chưa chọn —" />
           </FieldSkin>
@@ -425,6 +426,7 @@ function HoSoDuAnCard({
         </FormGroup>
 
         <FormGroup
+          variant="aod"
           title={`${MONEY_LABELS.hoaHong.label} & thanh toán`}
           boxed
           delay={0.19}
@@ -469,7 +471,7 @@ function HoSoDuAnCard({
           </FieldSkin>
         </FormGroup>
 
-        <FormGroup title="Vận hành" delay={0.26}>
+        <FormGroup variant="aod" title="Vận hành" delay={0.26}>
           <FieldSkin label="Ngày chạy">
             <div className="aod-input-icon">
               <MSIcon name="calendar_month" size={14} className="aod-input-icon__glyph" />
@@ -641,22 +643,10 @@ function ProfileAccordionRow({
 }
 
 // ─── Reusable field skin ──────────────────────────────────────────────
-
-function FormGroup({ title, children, boxed, delay, headerExtra }: { title: string; children: React.ReactNode; boxed?: boolean; delay: number; headerExtra?: React.ReactNode }) {
-  return (
-    <div
-      className={boxed ? 'aod-form-group aod-form-group--boxed' : 'aod-form-group'}
-      style={{ animationDelay: `${delay}s` }}
-    >
-      <div className="aod-form-group__head">
-        <h3 className="aod-section-title">{title}</h3>
-        {headerExtra}
-        {boxed && <span className="aod-form-group__line" aria-hidden />}
-      </div>
-      <div className="aod-form-grid">{children}</div>
-    </div>
-  );
-}
+// K-APP-α kỳ 3 · 2026-09-15: FormGroup inline helper extracted to
+// `src/components/master-data-detail/FormGroup.tsx` per EXECUTOR §6.1 ·
+// consumers above pass `variant='aod'` · class emission preserves kỳ 2 BEM
+// (`aod-form-group__head`, `aod-section-title`, `aod-form-group__line`).
 
 function FieldSkin({ label, hint, masked, locked, enrichLinked, children }: { label: string; hint?: string; masked?: boolean; locked?: boolean; enrichLinked?: boolean; children: React.ReactNode }) {
   return (

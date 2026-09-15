@@ -9,6 +9,7 @@ import { requireSession, checkApiRole } from '@/lib/auth';
 import { visibleProfilesFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { Encryptor } from '@/lib/context-library/encryptor';
+import { deriveNetworkKeyFromProjectCode } from '@/lib/affiliate-account/network-provider-map.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -65,7 +66,42 @@ export async function POST(req: Request) {
     select: { id: true, workspaceId: true, profileCode: true },
   });
   if (!profile) return NextResponse.json({ ok: false, error: 'profile-not-visible' }, { status: 403 });
-  const networkKey = String((body as { networkKey?: unknown }).networkKey || '').trim().slice(0, 64);
+  const rawNetworkKey = String((body as { networkKey?: unknown }).networkKey || '').trim().slice(0, 64);
+  const rawSelfHosted = (body as { selfHostedOfferId?: unknown }).selfHostedOfferId;
+  const wantsSelfHosted =
+    rawSelfHosted != null && Number.isFinite(Number(rawSelfHosted)) && Number(rawSelfHosted) > 0;
+
+  // K-APP-α · kỳ 3 (D441 · Q-84 Finding A · writer guard):
+  // REJECT literal `networkKey='self-hosted'` writes at POST. Self-hosted rows
+  // must supply `selfHostedOfferId` and let the server derive networkKey via
+  // network-provider-map. This keeps the tablist keyed on real provider names
+  // (per D441 GUARD) and prevents future "self-hosted" pseudo-network leaks.
+  if (rawNetworkKey === 'self-hosted') {
+    return NextResponse.json({
+      ok: false,
+      error: 'networkKey-reserved',
+      message: 'networkKey must be a real provider name (e.g. "impact"). For self-hosted, supply selfHostedOfferId and omit networkKey.',
+    }, { status: 400 });
+  }
+
+  let networkKey = rawNetworkKey;
+  let selfHostedOfferIdValue: number | null = null;
+  if (wantsSelfHosted) {
+    const n = Number(rawSelfHosted);
+    // Validate the self-hosted offer is visible to caller (via workspace scope)
+    const shOffer = await prisma.affiliateOffer.findFirst({
+      where: { id: n, workspaceId: profile.workspaceId },
+      select: { id: true, projectCode: true },
+    });
+    if (!shOffer) {
+      return NextResponse.json({ ok: false, error: 'selfHostedOffer-not-found' }, { status: 404 });
+    }
+    selfHostedOfferIdValue = n;
+    // Auto-derive networkKey when caller omitted it OR supplied placeholder
+    if (!networkKey) {
+      networkKey = deriveNetworkKeyFromProjectCode(shOffer.projectCode);
+    }
+  }
   if (!networkKey) {
     return NextResponse.json({ ok: false, error: 'invalid-networkKey' }, { status: 400 });
   }
@@ -73,13 +109,8 @@ export async function POST(req: Request) {
     workspaceId: profile.workspaceId,
     profileId,
     networkKey,
-    selfHostedOfferId: null,
+    selfHostedOfferId: selfHostedOfferIdValue,
   };
-  const rawSelfHosted = (body as { selfHostedOfferId?: unknown }).selfHostedOfferId;
-  if (rawSelfHosted != null) {
-    const n = Number(rawSelfHosted);
-    if (Number.isFinite(n) && n > 0) data.selfHostedOfferId = n;
-  }
   for (const k of FIELDS) {
     const v = (body as Record<string, unknown>)[k];
     if (v !== undefined) data[k] = v == null ? null : String(v).slice(0, 2048);

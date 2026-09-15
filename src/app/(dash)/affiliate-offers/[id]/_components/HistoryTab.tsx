@@ -1,3 +1,10 @@
+// KỲ 3 NOTE (Master 5 phán 15/09 · K-APP-α Path A): This 7-col table renderer
+// is behaviour-preserved per D398 §History + R-COMP-03. A newer 6-atom
+// mini-timeline shape lives at `@/components/audit/AuditTimeline` for use by
+// β Overview "Recent activity" + γ Detail "Lịch sử". Future-kỳ rewrite of
+// this Lịch sử tab from table→timeline should consume that component with
+// variant='aod'.
+//
 // K-AOD-ε (2026-09-14 · D398 §History · D433 parser best-effort · D045+D078 SystemAuditLog gate)
 //
 // Tab: /affiliate-offers/[id]?tab=history. One card per spec:825-919:

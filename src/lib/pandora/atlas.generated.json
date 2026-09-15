@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-09-14T23:25:09+07:00",
-  "gitSha": "ee0c2655",
+  "generatedAt": "2026-09-15T11:06:05+07:00",
+  "gitSha": "3812b971",
   "counts": {
     "pages": 75,
-    "apiRoutes": 227,
+    "apiRoutes": 228,
     "models": 105,
     "libs": 223,
     "navItems": 49,
@@ -13,20 +13,20 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
-    "drift": 307,
-    "edges": 1428,
-    "gates": 308,
+    "drift": 308,
+    "edges": 1452,
+    "gates": 309,
     "unmappedSources": 0,
-    "duplicateSymbols": 124,
+    "duplicateSymbols": 125,
     "duplicateBlocks": 110,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3723,
-    "totalLoadGate": 375,
-    "totalLoadTotal": 4098,
+    "totalLoadEdge": 3769,
+    "totalLoadGate": 376,
+    "totalLoadTotal": 4145,
     "playbookBasenameConflict": 0,
-    "found": 646,
-    "scanned": 646,
+    "found": 665,
+    "scanned": 665,
     "unreadable": 0
   },
   "pages": [
@@ -572,7 +572,7 @@
     {
       "path": "/api/affiliate-accounts",
       "file": "src/app/api/affiliate-accounts/route.ts",
-      "hash": "1ae37424",
+      "hash": "c9ef6e6a",
       "methods": [
         "GET",
         "POST"
@@ -615,10 +615,18 @@
     {
       "path": "/api/affiliate-profiles/[id]",
       "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-      "hash": "410f536d",
+      "hash": "84035dd3",
       "methods": [
         "GET",
         "PATCH"
+      ]
+    },
+    {
+      "path": "/api/affiliate-profiles/[id]/activity",
+      "file": "src/app/api/affiliate-profiles/[id]/activity/route.ts",
+      "hash": "f69361cf",
+      "methods": [
+        "GET"
       ]
     },
     {
@@ -5760,6 +5768,12 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/api/affiliate-profiles/[id]/activity",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/api/affiliate-profiles/[id]/archive",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
@@ -10661,6 +10675,13 @@
     {
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
+      "to": "src/components/master-data-detail/index.ts",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/affiliate-offers/[id]",
+      "fromType": "page",
       "to": "src/components/pickers/AffiliateProfilePicker.tsx",
       "toType": "component",
       "kind": "import"
@@ -13676,6 +13697,21 @@
       "kind": "import"
     },
     {
+      "from": "src/components/audit/AuditTimeline.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/audit/AuditTimeline.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
       "from": "src/components/AutoStats.tsx",
       "fromType": "component",
       "to": "src/components/shell/icons.tsx",
@@ -14047,6 +14083,167 @@
       "to": "src/lib/format.ts",
       "toType": "lib",
       "kind": "import"
+    },
+    {
+      "from": "src/components/master-data-detail/ExportXlsxButton.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/ExportXlsxButton.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/master-data-detail/FormGroup.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/HandoverPill.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/HandoverPill.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/master-data-detail/IdentityHeader.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/KindTag.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/KindTag.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/master-data-detail/KpiStrip.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/KpiStrip.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/master-data-detail/MasterDataDetailShell.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/MasterDataDetailShell.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/master-data-detail/MetaStrip.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/NetworkTablist.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/PersonaSummaryCard.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/PersonaSummaryCard.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/master-data-detail/PersonaSummaryCard.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/RelatedSidebar.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/RelatedSidebar.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/master-data-detail/StatusPill.tsx",
+      "fromType": "component",
+      "to": "src/components/master-data-detail/types.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/master-data-detail/types.ts",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
     },
     {
       "from": "src/components/MoneyStat.tsx",
@@ -17513,8 +17710,8 @@
         "role"
       ],
       "evidence": [
-        "helper:requireSession@19",
-        "helper:checkApiRole@51"
+        "helper:requireSession@20",
+        "helper:checkApiRole@52"
       ],
       "inlineSignals": []
     },
@@ -17538,6 +17735,20 @@
           "line": 18
         }
       ]
+    },
+    {
+      "node": "/api/affiliate-profiles/[id]/activity",
+      "nodeType": "api",
+      "file": "src/app/api/affiliate-profiles/[id]/activity/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@33"
+      ],
+      "inlineSignals": []
     },
     {
       "node": "/api/affiliate-profiles/[id]/archive",
@@ -17581,7 +17792,7 @@
       ],
       "evidence": [
         "helper:requireSession@41",
-        "helper:checkApiRole@78"
+        "helper:checkApiRole@108"
       ],
       "inlineSignals": []
     },
@@ -23909,6 +24120,12 @@
       "nodeType": "component"
     },
     {
+      "file": "src/components/audit/AuditTimeline.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/audit/AuditTimeline.tsx",
+      "nodeType": "component"
+    },
+    {
       "file": "src/components/AutoStats.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/AutoStats.tsx",
@@ -24056,6 +24273,90 @@
       "file": "src/components/management/DigestConfigPanel.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/management/DigestConfigPanel.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/ExportXlsxButton.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/ExportXlsxButton.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/FormGroup.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/FormGroup.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/HandoverPill.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/HandoverPill.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/IdentityHeader.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/IdentityHeader.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/index.ts",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/index.ts",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/KindTag.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/KindTag.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/KpiStrip.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/KpiStrip.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/MasterDataDetailShell.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/MasterDataDetailShell.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/MetaStrip.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/MetaStrip.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/NetworkTablist.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/NetworkTablist.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/PersonaSummaryCard.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/PersonaSummaryCard.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/RelatedSidebar.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/RelatedSidebar.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/StatusPill.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/StatusPill.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/master-data-detail/types.ts",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/master-data-detail/types.ts",
       "nodeType": "component"
     },
     {
@@ -24350,6 +24651,30 @@
       "file": "src/lib/ads-scanner/extract-status.mjs",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/ads-scanner/extract-status.mjs",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/affiliate-account/network-provider-map.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/affiliate-account/network-provider-map.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/affiliate-account/network-provider-map.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/affiliate-account/network-provider-map.mjs",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/affiliate-account/network-resolver.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/affiliate-account/network-resolver.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/affiliate-account/network-resolver.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/affiliate-account/network-resolver.mjs",
       "nodeType": "lib"
     },
     {
@@ -26929,7 +27254,7 @@
           },
           {
             "file": "src/app/api/affiliate-accounts/route.ts",
-            "line": 16
+            "line": 17
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -27026,7 +27351,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/affiliate-offers/[id]/_components/HistoryTab.tsx",
-            "line": 40
+            "line": 47
           },
           {
             "file": "src/app/(dash)/analytics-hub/_components/format.ts",
@@ -28519,6 +28844,23 @@
           {
             "file": "src/app/(dash)/payroll/PayrollClient.tsx",
             "line": 18
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
+        "dedupeId": "symbol:StatusPill",
+        "name": "StatusPill",
+        "count": 2,
+        "locations": [
+          {
+            "file": "src/components/master-data-detail/StatusPill.tsx",
+            "line": 10
+          },
+          {
+            "file": "src/components/skin/StatusPill.tsx",
+            "line": 25
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -31238,9 +31580,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3723,
-    "gate": 375,
-    "total": 4098
+    "edge": 3769,
+    "gate": 376,
+    "total": 4145
   },
   "playbookBasenameConflict": []
 }

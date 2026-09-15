@@ -253,7 +253,25 @@ export type MSIconName =
   | 'handshake' | 'hourglass_top' | 'language' | 'link' | 'lock' | 'mail'
   | 'monitoring' | 'question_mark' | 'refresh' | 'save' | 'search' | 'speed'
   | 'sync' | 'task_alt' | 'travel_explore' | 'trending_up' | 'unfold_more'
-  | 'verified' | 'workspace_premium';
+  | 'verified' | 'workspace_premium'
+  // K-AFFPROFILE-PAGES-V2 · kỳ 3 (2026-09-15 · D440): 13 slugs consumed by
+  // α MasterDataDetailShell / IdentityHeader / NetworkTablist / KpiStrip /
+  // RelatedSidebar + β profile detail 5-tab + γ account detail 3-tab.
+  // Each verified against fonts.google.com/icons (Material Symbols Outlined).
+  // Consumers annotated inline for E35 ship-report tokenization.
+  | 'account_circle'   // β Overview Related · γ hero fallback
+  | 'archive'          // β/γ header action
+  | 'bolt'             // β Quick Actions sidebar header
+  | 'delete'           // γ Detail actions column
+  | 'edit'             // β/γ Sửa button + row action
+  | 'history'          // β/γ Lịch sử tab
+  | 'home_storage'     // γ self-hosted kind badge
+  | 'hub'              // β Related sidebar header
+  | 'info'             // β Persona Summary sidebar header
+  | 'key'              // γ vault section title (password reveal card)
+  | 'open_in_new'      // γ tab-body-header "Mở trang <Network>" button
+  | 'storefront'       // γ marketplace kind badge
+  | 'swap_horiz';      // β Handover pill button
 
 export function MSIcon({ name, size = 20, style: callerStyle, ...rest }: { name: MSIconName; size?: number } & Omit<React.HTMLAttributes<HTMLSpanElement>, 'name'>) {
   // K-AOD-β-HF4 (2026-09-14 · Jason audit) — TypeScript `Omit<..., 'style'>`
