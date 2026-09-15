@@ -9,6 +9,7 @@ import { checkApiRole } from '@/lib/auth';
 import { visibleProfilesFilter } from '@/lib/access';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { Encryptor } from '@/lib/context-library/encryptor';
+import { resolveNetworkName } from '@/lib/affiliate-account/network-resolver.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -27,8 +28,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { AND: [{ id: accountId }, { profile: scope }] },
     select: {
       id: true,
+      networkKey: true,
+      selfHostedOfferId: true,
       passwordEnc: true,
-      profile: { select: { profileCode: true } },
+      profile: { select: { id: true, profileCode: true } },
+      selfHostedOffer: { select: { projectCode: true } },
     },
   });
   if (!acc) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
@@ -42,11 +46,27 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       { status: 500 },
     );
   }
+  // D442 (Jason phán 15/09 · Q-AUD-03 LỐI A): password reveal writes to
+  // AuditLog (Founder+ visible · never SystemAuditLog · classifier
+  // passwordMasked short-circuit renders target as `•••`). Action string
+  // `ACCOUNT.PASSWORD_REVEAL` matches classifier `startsWith('ACCOUNT.PASSWORD_')`
+  // branch at src/lib/audit/offer-history.mjs · body/change never surface
+  // plaintext (D104).
+  const networkName = resolveNetworkName({
+    networkKey: acc.networkKey,
+    selfHostedOfferId: acc.selfHostedOfferId,
+    selfHostedOffer: acc.selfHostedOffer,
+  });
   await audit(session, {
-    action: 'AFFILIATE_NETWORK_ACCOUNT.REVEAL_PASSWORD',
-    target: 'affiliate-network-account',
+    action: 'ACCOUNT.PASSWORD_REVEAL',
+    target: 'AffiliateNetworkAccount',
     targetId: accountId,
-    meta: { profileCode: acc.profile.profileCode },
+    meta: {
+      profileCode: acc.profile.profileCode,
+      profileId: acc.profile.id,
+      networkKey: networkName,
+      networkAccountId: acc.id,
+    },
     ip: ipFromRequest(req),
   });
   return NextResponse.json({ ok: true, password: plain });

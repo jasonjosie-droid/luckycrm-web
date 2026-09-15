@@ -48,7 +48,11 @@ console.log('\n(c) reveal-password is FOUNDER+ (D104/D51)');
   const src = READ('src/app/api/affiliate-accounts/[id]/reveal-password/route.ts');
   has(src, "checkApiRole('FOUNDER')", 'reveal-password: FOUNDER+ gate');
   has(src, "Encryptor.decrypt('aes-256-gcm'", 'reveal-password: aes-256-gcm decrypt');
-  has(src, "AFFILIATE_NETWORK_ACCOUNT.REVEAL_PASSWORD", 'reveal-password: audit action');
+  // D442 (Jason phán 15/09 · Q-AUD-03 LỐI A): kỳ 3 γ realigned the audit
+  // action string to match classifier prefix `ACCOUNT.PASSWORD_*` (dual-accept
+  // preserved backward-compat in offer-history.mjs). This M1 door test now
+  // asserts the new canonical string.
+  has(src, "ACCOUNT.PASSWORD_REVEAL", 'reveal-password: audit action');
 }
 
 console.log('\n(d) client-supplied workspaceId/role/ownerUserId are NEVER accepted (ARCH §2.3 · D411 GUARD)');

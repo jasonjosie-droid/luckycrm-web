@@ -1,0 +1,1029 @@
+/* K-AFFPROFILE-PAGES-V2 · kỳ 3 · γ (w-app-g) · Canvas 2 anatomy · Master 5 phán 15/09
+ *
+ * Route-scoped body rules for `.aac-*` class family emitted by α shared
+ * components (variant='aac') + γ-local atoms (tablist · vault card · KPI strip ·
+ * hero · audit dot). All hex primitives live in globals.css `--aac-*` /
+ * `--aac-th-*` / `--aac-net-*` / `--aac-vault-*` / `--aac-danger-*` tokens · this
+ * file only consumes tokens (D440 clean-room · V5b theme-guard).
+ *
+ * R-COMP-04 (a-e) conformance (Master 5 phán 15/09):
+ *   (a) audit atoms → 6-atom set `.aac-audit-{preview,row,dot,body,actor,time}`
+ *   (b) form family → colors variant='aac' bodies emitted by α FormGroup
+ *   (c) status pill → `.aac-status-pill[data-status]`
+ *   (d) kind tag → `.aac-kind-tag[data-kind]`
+ *   (e) card family asymmetric → `.aac-card` + `.aac-card--info` + `.aac-card--vault`
+ *
+ * Audit-dot data-truc contract: `<span class="aac-audit-dot" data-truc="{slug}">`
+ * where slug from classifier TRUC_HUES (`src/lib/audit/offer-history.mjs`).
+ * Path 1 (preferred · zero new hex): map slug → existing `--aac-th-*` alias.
+ */
+
+/* ─── LIST SHELL ────────────────────────────────────────────────────────── */
+
+.aac-shell {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 32px 64px;
+  font-family: 'Inter Tight', system-ui, sans-serif;
+  font-size: var(--aac-fs-13);
+  color: var(--aac-ink);
+  background: var(--aac-page-bg);
+  line-height: 1.45;
+}
+
+.aac-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  gap: 24px;
+}
+.aac-title {
+  font-size: var(--aac-fs-25);
+  font-weight: var(--aac-weight-brand);
+  letter-spacing: -0.01em;
+  color: var(--aac-ink);
+  margin: 0 0 4px;
+}
+.aac-subtitle {
+  font-size: var(--aac-fs-13);
+  color: var(--aac-mute);
+  margin: 0;
+  max-width: 720px;
+}
+.aac-toolbar-right {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.aac-btn {
+  font: inherit;
+  padding: 8px 14px;
+  border-radius: var(--aac-radius);
+  font-size: var(--aac-fs-13);
+  font-weight: var(--aac-weight-medium);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.12s;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.aac-btn-fill {
+  background: var(--aac-accent);
+  color: #fff;
+}
+.aac-btn-fill:hover { background: var(--aac-accent-deep); }
+.aac-btn-line {
+  background: var(--aac-surface);
+  color: var(--aac-ink-2);
+  border-color: var(--aac-line);
+}
+.aac-btn-line:hover {
+  border-color: var(--aac-accent-300);
+  color: var(--aac-accent-ink);
+}
+.aac-btn-danger {
+  background: var(--aac-danger-bg);
+  color: var(--aac-vault-fg);
+  border-color: var(--aac-danger-border);
+}
+.aac-btn-danger:hover {
+  background: var(--aac-danger);
+  color: #fff;
+  border-color: var(--aac-danger);
+}
+.aac-btn[disabled],
+.aac-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ─── TABLIST BY NETWORK (D441 core) ────────────────────────────────────── */
+
+.aac-tablist {
+  background: var(--aac-surface);
+  border-radius: var(--aac-radius-lg) var(--aac-radius-lg) 0 0;
+  border: 1px solid var(--aac-line);
+  border-bottom: none;
+  padding: 6px 6px 0;
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+}
+.aac-tab {
+  font: inherit;
+  padding: 12px 16px 14px;
+  background: transparent;
+  border: none;
+  color: var(--aac-mute);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  transition: color 0.1s;
+  font-size: var(--aac-fs-13);
+  font-weight: var(--aac-weight-medium);
+}
+.aac-tab:hover { color: var(--aac-ink-2); }
+.aac-tab[data-active="true"] {
+  color: var(--aac-accent-ink);
+  border-bottom-color: var(--aac-accent);
+  font-weight: var(--aac-weight-strong);
+  background: var(--aac-accent-50);
+  border-radius: var(--aac-radius) var(--aac-radius) 0 0;
+}
+.aac-tab-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--aac-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: var(--aac-weight-brand);
+  color: #fff;
+  background: var(--aac-accent);
+}
+.aac-tab-icon[data-net="impact"]     { background: var(--aac-net-impact); }
+.aac-tab-icon[data-net="cj"]         { background: var(--aac-net-cj); }
+.aac-tab-icon[data-net="shareasale"] { background: var(--aac-net-shareasale); }
+.aac-tab-icon[data-net="everbee"]    { background: var(--aac-net-everbee); }
+.aac-tab-icon[data-net="uppromote"]  { background: var(--aac-net-uppromote); }
+.aac-tab-icon[data-net="rewardful"]  { background: var(--aac-net-rewardful); }
+.aac-tab-icon[data-net="goaffpro"]   { background: var(--aac-net-goaffpro); }
+.aac-tab-badge {
+  background: var(--aac-line-soft);
+  color: var(--aac-ink-3);
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: var(--aac-fs-11);
+  font-weight: var(--aac-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+.aac-tab[data-active="true"] .aac-tab-badge {
+  background: var(--aac-accent-100);
+  color: var(--aac-accent-ink);
+}
+
+/* ─── TAB BODY (per-Network active tab · Canvas 2 spec:66-100) ─────────── */
+
+.aac-tab-body {
+  background: var(--aac-surface);
+  border-radius: 0 0 var(--aac-radius-lg) var(--aac-radius-lg);
+  border: 1px solid var(--aac-line);
+  border-top: none;
+}
+.aac-tab-body-header {
+  padding: 14px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--aac-line);
+  background: var(--aac-accent-tint);
+}
+.aac-net-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.aac-net-hero-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--aac-radius);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--aac-fs-16);
+  font-weight: var(--aac-weight-brand);
+  color: #fff;
+  background: var(--aac-accent);
+}
+.aac-net-hero-icon[data-net="impact"]     { background: var(--aac-net-impact); }
+.aac-net-hero-icon[data-net="cj"]         { background: var(--aac-net-cj); }
+.aac-net-hero-icon[data-net="shareasale"] { background: var(--aac-net-shareasale); }
+.aac-net-hero-icon[data-net="everbee"]    { background: var(--aac-net-everbee); }
+.aac-net-hero-icon[data-net="uppromote"]  { background: var(--aac-net-uppromote); }
+.aac-net-hero-icon[data-net="rewardful"]  { background: var(--aac-net-rewardful); }
+.aac-net-hero-icon[data-net="goaffpro"]   { background: var(--aac-net-goaffpro); }
+.aac-net-hero-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.aac-net-hero-name {
+  font-size: var(--aac-fs-15);
+  font-weight: var(--aac-weight-strong);
+  color: var(--aac-ink);
+}
+.aac-net-hero-sub {
+  font-size: var(--aac-fs-11);
+  color: var(--aac-mute);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.aac-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--aac-mute-2);
+  display: inline-block;
+}
+.aac-tab-body-actions { display: flex; gap: 6px; }
+
+/* ─── FILTER ROW (INSIDE tab body per Q-84-09) ─────────────────────────── */
+
+.aac-filter-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--aac-line-soft);
+  flex-wrap: wrap;
+}
+.aac-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: var(--aac-fs-11);
+  font-weight: var(--aac-weight-medium);
+  background: var(--aac-surface);
+  border: 1px solid var(--aac-line);
+  color: var(--aac-ink-2);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.aac-chip[data-active="true"] {
+  background: var(--aac-accent-100);
+  border-color: var(--aac-accent-300);
+  color: var(--aac-accent-ink);
+}
+.aac-search {
+  position: relative;
+  flex: 1;
+  max-width: 260px;
+  margin-left: auto;
+}
+.aac-search input {
+  font: inherit;
+  width: 100%;
+  padding: 5px 10px 5px 28px;
+  border-radius: var(--aac-radius);
+  border: 1px solid var(--aac-line);
+  background: var(--aac-surface);
+  font-size: var(--aac-fs-12);
+}
+.aac-search input:focus {
+  outline: none;
+  border-color: var(--aac-accent-300);
+}
+.aac-search-icon {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: var(--aac-mute);
+}
+
+/* ─── TABLE ─────────────────────────────────────────────────────────────── */
+
+.aac-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--aac-fs-13);
+}
+.aac-table thead th {
+  background: var(--aac-page-bg);
+  border-bottom: 1px solid var(--aac-line);
+  padding: 10px 16px;
+  text-align: left;
+  font-size: var(--aac-fs-11);
+  font-weight: var(--aac-weight-strong);
+  color: var(--aac-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.aac-table tbody td {
+  border-bottom: 1px solid var(--aac-line-soft);
+  padding: 12px 16px;
+  vertical-align: middle;
+}
+.aac-table tbody tr {
+  transition: background 0.1s;
+  cursor: pointer;
+}
+.aac-table tbody tr:hover { background: var(--aac-accent-50); }
+.aac-table tbody tr:last-child td { border-bottom: none; }
+
+/* Persona cell */
+.aac-profile-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.aac-owner-mono {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--aac-fs-11);
+  font-weight: var(--aac-weight-brand);
+  background: var(--aac-avatar-violet-bg);
+  color: var(--aac-avatar-violet-fg);
+}
+.aac-owner-mono[data-hue="cyan"]   { background: var(--aac-avatar-cyan-bg);   color: var(--aac-avatar-cyan-fg); }
+.aac-owner-mono[data-hue="orange"] { background: var(--aac-avatar-orange-bg); color: var(--aac-avatar-orange-fg); }
+.aac-owner-mono[data-hue="green"]  { background: var(--aac-avatar-green-bg);  color: var(--aac-avatar-green-fg); }
+.aac-owner-mono[data-hue="rose"]   { background: var(--aac-avatar-rose-bg);   color: var(--aac-avatar-rose-fg); }
+.aac-owner-mono[data-hue="amber"]  { background: var(--aac-avatar-amber-bg);  color: var(--aac-avatar-amber-fg); }
+.aac-profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.aac-profile-code {
+  font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  font-size: var(--aac-fs-12);
+  font-weight: var(--aac-weight-strong);
+  color: var(--aac-accent-ink);
+}
+.aac-profile-name {
+  font-size: var(--aac-fs-12-5);
+  color: var(--aac-ink-2);
+}
+
+/* Kind tag (R-COMP-04(d) · [data-kind]) */
+.aac-kind-tag {
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-weight: var(--aac-weight-medium);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.aac-kind-tag[data-kind="marketplace"] {
+  background: var(--aac-line-soft);
+  color: var(--aac-ink-3);
+}
+.aac-kind-tag[data-kind="self-hosted"] {
+  background: var(--aac-avatar-cyan-bg);
+  color: var(--aac-avatar-cyan-fg);
+}
+
+/* Status pill (R-COMP-04(c) · [data-status]) */
+.aac-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: var(--aac-fs-11);
+  font-weight: var(--aac-weight-strong);
+  border: 1px solid transparent;
+  letter-spacing: 0.02em;
+}
+.aac-status-pill[data-status="approved"] {
+  background: var(--aac-pill-approved-bg);
+  color: var(--aac-pill-approved-fg);
+  border-color: var(--aac-pill-approved-border);
+}
+.aac-status-pill[data-status="pending"] {
+  background: var(--aac-pill-pending-bg);
+  color: var(--aac-pill-pending-fg);
+  border-color: var(--aac-pill-pending-border);
+}
+.aac-status-pill[data-status="rejected"] {
+  background: var(--aac-pill-rejected-bg);
+  color: var(--aac-pill-rejected-fg);
+  border-color: var(--aac-pill-rejected-border);
+}
+.aac-status-pill[data-status="active"] {
+  background: var(--aac-pill-approved-bg);
+  color: var(--aac-pill-approved-fg);
+  border-color: var(--aac-pill-approved-border);
+}
+.aac-status-pill[data-status="received"],
+.aac-status-pill[data-status="refunded"],
+.aac-status-pill[data-status="declined"],
+.aac-status-pill[data-status="research"],
+.aac-status-pill[data-status="archived"] {
+  background: var(--aac-line-soft);
+  color: var(--aac-ink-3);
+  border-color: var(--aac-line);
+}
+.aac-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+/* Text cell shapes */
+.aac-mono {
+  font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  font-size: var(--aac-fs-12);
+  color: var(--aac-ink-2);
+}
+.aac-mute-cell {
+  color: var(--aac-mute);
+  font-size: var(--aac-fs-12);
+}
+.aac-date-cell {
+  font-size: var(--aac-fs-12);
+  color: var(--aac-mute);
+  font-variant-numeric: tabular-nums;
+}
+.aac-actions-cell {
+  display: flex;
+  gap: 4px;
+  opacity: 0.6;
+  transition: opacity 0.1s;
+}
+.aac-table tbody tr:hover .aac-actions-cell { opacity: 1; }
+.aac-icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--aac-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--aac-mute);
+}
+.aac-icon-btn:hover {
+  background: var(--aac-line-soft);
+  color: var(--aac-ink-2);
+  border-color: var(--aac-line);
+}
+
+/* Vault indicator (list cell) */
+.aac-vault-set {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--aac-accent-ink);
+  font-size: var(--aac-fs-12);
+  font-weight: var(--aac-weight-medium);
+}
+.aac-vault-unset {
+  color: var(--aac-mute-2);
+  font-size: var(--aac-fs-12);
+}
+
+/* Summary row (bottom of active tab) */
+.aac-summary-row {
+  padding: 10px 20px;
+  border-top: 1px solid var(--aac-line-soft);
+  font-size: var(--aac-fs-12);
+  color: var(--aac-mute);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Self-hosted offer chip inside a row */
+.aac-selfhosted-target {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: var(--aac-radius-sm);
+  background: var(--aac-accent-50);
+  border: 1px solid var(--aac-accent-line);
+  font-size: var(--aac-fs-11);
+  color: var(--aac-accent-ink);
+  font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+}
+
+/* Empty workspace fallback (per -5e Fix #5) */
+.aac-empty-fallback {
+  padding: 64px 24px;
+  text-align: center;
+  color: var(--aac-mute);
+  background: var(--aac-surface);
+  border-radius: var(--aac-radius-lg);
+  border: 1px dashed var(--aac-line);
+}
+.aac-empty-fallback-title {
+  font-size: var(--aac-fs-15);
+  font-weight: var(--aac-weight-strong);
+  color: var(--aac-ink);
+  margin: 12px 0 4px;
+}
+.aac-empty-fallback-sub {
+  font-size: var(--aac-fs-12-5);
+  color: var(--aac-mute);
+  max-width: 420px;
+  margin: 0 auto 16px;
+}
+
+/* ─── DETAIL SHELL ──────────────────────────────────────────────────────── */
+
+.aac-breadcrumb {
+  font-size: var(--aac-fs-12);
+  color: var(--aac-mute);
+  margin: 8px 0 16px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.aac-breadcrumb a { color: var(--aac-mute); }
+.aac-breadcrumb a:hover { color: var(--aac-accent-ink); }
+.aac-breadcrumb-sep { color: var(--aac-mute-3); }
+
+/* Hero + Meta */
+.aac-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 0 0 20px;
+  border-bottom: 1px solid var(--aac-line);
+}
+.aac-hero-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--aac-radius);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--aac-fs-20);
+  font-weight: var(--aac-weight-brand);
+  color: #fff;
+  background: var(--aac-accent);
+  flex-shrink: 0;
+}
+.aac-hero-icon[data-net="impact"]     { background: var(--aac-net-impact); }
+.aac-hero-icon[data-net="cj"]         { background: var(--aac-net-cj); }
+.aac-hero-icon[data-net="shareasale"] { background: var(--aac-net-shareasale); }
+.aac-hero-icon[data-net="everbee"]    { background: var(--aac-net-everbee); }
+.aac-hero-icon[data-net="uppromote"]  { background: var(--aac-net-uppromote); }
+.aac-hero-icon[data-net="rewardful"]  { background: var(--aac-net-rewardful); }
+.aac-hero-icon[data-net="goaffpro"]   { background: var(--aac-net-goaffpro); }
+.aac-hero-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.aac-hero-row-1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.aac-code-badge {
+  font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  font-size: var(--aac-fs-13);
+  padding: 3px 9px;
+  border-radius: var(--aac-radius-sm);
+  background: var(--aac-hero-code-bg);
+  color: var(--aac-hero-code-fg);
+  border: 1px solid var(--aac-hero-code-border);
+  font-weight: var(--aac-weight-strong);
+}
+.aac-hero-name {
+  font-size: var(--aac-fs-20);
+  font-weight: var(--aac-weight-brand);
+  color: var(--aac-ink);
+  margin: 0;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+  min-width: 0;
+}
+.aac-hero-title-persona {
+  color: var(--aac-ink);
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aac-hero-title-sep {
+  color: var(--aac-mute-2);
+  font-weight: var(--aac-weight-medium);
+}
+.aac-hero-title-network {
+  color: var(--aac-accent-ink);
+  font-weight: var(--aac-weight-brand);
+}
+.aac-hero-row-2 {
+  font-size: var(--aac-fs-12);
+  color: var(--aac-mute);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* KPI strip (per -5e Fix #1 · inline in hero) */
+.aac-hero-kpi-strip {
+  display: flex;
+  gap: 24px;
+  align-items: baseline;
+  padding-top: 6px;
+  flex-wrap: wrap;
+}
+.aac-hero-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.aac-hero-kpi-label {
+  font-size: var(--aac-fs-11);
+  color: var(--aac-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-weight: var(--aac-weight-strong);
+}
+.aac-hero-kpi-value {
+  font-size: var(--aac-fs-16);
+  font-weight: var(--aac-weight-brand);
+  color: var(--aac-ink);
+  font-variant-numeric: tabular-nums;
+}
+.aac-hero-kpi-value[data-accent="true"] { color: var(--aac-accent-ink); }
+.aac-tf-unit {
+  font-size: var(--aac-fs-11);
+  color: var(--aac-mute);
+  font-weight: var(--aac-weight-medium);
+}
+
+.aac-header-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Meta strip */
+.aac-meta {
+  display: flex;
+  gap: 24px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--aac-line-soft);
+  flex-wrap: wrap;
+}
+.aac-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.aac-meta-label {
+  font-size: var(--aac-fs-11);
+  color: var(--aac-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-weight: var(--aac-weight-strong);
+}
+.aac-meta-value {
+  font-size: var(--aac-fs-12-5);
+  color: var(--aac-ink-2);
+}
+
+/* Detail body layout */
+.aac-body {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+  padding-top: 20px;
+}
+.aac-main { min-width: 0; }
+.aac-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Detail tabs (variant='aac' · from MasterDataDetailShell) */
+.aac-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--aac-line);
+  padding: 0;
+  margin-bottom: 16px;
+}
+.aac-tabs .aac-tab {
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  padding: 10px 14px;
+  margin-bottom: -1px;
+  text-decoration: none;
+  gap: 6px;
+}
+.aac-tabs .aac-tab[data-active="true"] {
+  color: var(--aac-accent-ink);
+  border-bottom-color: var(--aac-accent);
+  background: transparent;
+}
+
+/* ─── CARDS (asymmetric · R-COMP-04(e)) ────────────────────────────────── */
+
+.aac-card {
+  background: var(--aac-surface);
+  border: 1px solid var(--aac-line);
+  border-radius: var(--aac-radius-lg);
+  margin-bottom: 16px;
+}
+.aac-card-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--aac-line);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.aac-card-title {
+  font-size: var(--aac-fs-14);
+  font-weight: var(--aac-weight-strong);
+  color: var(--aac-ink);
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.aac-card-title-badge {
+  font-size: var(--aac-fs-11);
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--aac-line-soft);
+  color: var(--aac-ink-3);
+  font-weight: var(--aac-weight-medium);
+}
+.aac-card-body {
+  padding: 18px;
+}
+
+/* .aac-card--info · Chi tiết info section */
+.aac-card--info .aac-card-header { background: var(--aac-surface); }
+
+/* .aac-card--vault · Chi tiết vault section (red-tinted · -5e Fix #2 + Fix #8) */
+.aac-card--vault {
+  border-color: var(--aac-vault-border);
+  background: var(--aac-vault-bg);
+}
+.aac-card--vault .aac-card-header {
+  border-bottom-color: var(--aac-vault-border);
+  background: var(--aac-vault-bg);
+}
+.aac-card--vault .aac-card-title {
+  color: var(--aac-vault-fg);
+}
+.aac-card--vault .aac-card-title-badge {
+  background: var(--aac-vault-fg);
+  color: var(--aac-vault-bg);
+  font-weight: var(--aac-weight-strong);
+}
+
+.aac-vault-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.aac-vault-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 200px;
+}
+.aac-vault-row-label {
+  font-size: var(--aac-fs-11);
+  color: var(--aac-vault-fg);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-weight: var(--aac-weight-strong);
+}
+.aac-vault-row-name {
+  font-size: var(--aac-fs-13);
+  color: var(--aac-ink);
+  font-weight: var(--aac-weight-medium);
+}
+.aac-vault-row-hint {
+  font-size: var(--aac-fs-11);
+  color: var(--aac-mute);
+}
+.aac-vault-input {
+  font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  font-size: var(--aac-fs-13);
+  letter-spacing: 0.15em;
+  padding: 8px 12px;
+  border-radius: var(--aac-radius-sm);
+  border: 1px solid var(--aac-vault-border);
+  background: var(--aac-surface);
+  color: var(--aac-ink);
+  min-width: 180px;
+  flex: 1;
+}
+.aac-vault-note {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--aac-vault-border);
+  font-size: var(--aac-fs-11);
+  color: var(--aac-vault-fg);
+  line-height: 1.5;
+}
+
+/* ─── FORM (variant='aac' · R-COMP-04(b) · consumed from α FormGroup) ── */
+
+.aac-form-group {
+  margin-bottom: 20px;
+}
+.aac-form-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.aac-form-group-title {
+  font-size: var(--aac-fs-13);
+  font-weight: var(--aac-weight-strong);
+  color: var(--aac-ink);
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.aac-form-group-line {
+  flex: 1;
+  height: 1px;
+  background: var(--aac-line-soft);
+}
+.aac-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+.aac-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.aac-form-field[data-full="true"] {
+  grid-column: 1 / -1;
+}
+.aac-form-label {
+  font-size: var(--aac-fs-11);
+  color: var(--aac-mute);
+  font-weight: var(--aac-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.aac-form-value {
+  font-size: var(--aac-fs-13);
+  color: var(--aac-ink);
+}
+.aac-form-input-shape {
+  font: inherit;
+  padding: 7px 10px;
+  border-radius: var(--aac-radius-sm);
+  border: 1px solid var(--aac-line);
+  background: var(--aac-surface);
+  color: var(--aac-ink);
+  font-size: var(--aac-fs-13);
+}
+.aac-form-input-shape:focus {
+  outline: none;
+  border-color: var(--aac-accent-300);
+}
+.aac-form-input-shape:disabled {
+  background: var(--aac-line-soft);
+  color: var(--aac-ink-3);
+  cursor: not-allowed;
+}
+
+/* ─── SIDEBAR (side-card + related item) ────────────────────────────────── */
+
+.aac-side-card {
+  background: var(--aac-surface);
+  border: 1px solid var(--aac-line);
+  border-radius: var(--aac-radius-lg);
+  padding: 14px 16px;
+}
+.aac-side-card-header {
+  font-size: var(--aac-fs-11);
+  color: var(--aac-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: var(--aac-weight-strong);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.aac-related-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  color: var(--aac-ink-2);
+  font-size: var(--aac-fs-12-5);
+  text-decoration: none;
+  border-radius: var(--aac-radius-sm);
+}
+a.aac-related-item:hover {
+  background: var(--aac-accent-50);
+  color: var(--aac-accent-ink);
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.aac-related-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--aac-mute);
+  font-weight: var(--aac-weight-medium);
+}
+.aac-related-value {
+  margin-left: auto;
+  color: var(--aac-mute);
+  font-size: var(--aac-fs-12);
+}
+
+/* ─── AUDIT PREVIEW (6-atom · R-COMP-04(a)) ────────────────────────────── */
+
+.aac-audit-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.aac-audit-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--aac-line-soft);
+}
+.aac-audit-row:last-child { border-bottom: none; }
+
+.aac-audit-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  margin-top: 6px;
+  flex-shrink: 0;
+  background: var(--aac-th-mute-fg);
+}
+/* Path 1 · Master 5 §4.6 audit-dot data-truc contract (zero new hex)
+ *   overview → zinc  → --aac-th-mute-fg   (grey slot)
+ *   profile  → cyan  → --aac-th-sky-fg
+ *   ads      → orange→ --aac-th-amber-fg
+ *   commission→violet→ --aac-th-violet-fg
+ *   cashflow → emerald→--aac-th-green-fg
+ */
+.aac-audit-dot[data-truc="zinc"]    { background: var(--aac-th-mute-fg); }
+.aac-audit-dot[data-truc="cyan"]    { background: var(--aac-th-sky-fg); }
+.aac-audit-dot[data-truc="orange"]  { background: var(--aac-th-amber-fg); }
+.aac-audit-dot[data-truc="violet"]  { background: var(--aac-th-violet-fg); }
+.aac-audit-dot[data-truc="emerald"] { background: var(--aac-th-green-fg); }
+
+.aac-audit-body {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--aac-fs-12-5);
+  color: var(--aac-ink-2);
+  line-height: 1.5;
+}
+.aac-audit-actor {
+  color: var(--aac-ink);
+}
+.aac-audit-actor strong {
+  color: var(--aac-ink);
+  font-weight: var(--aac-weight-strong);
+}
+.aac-audit-time {
+  font-size: var(--aac-fs-11);
+  color: var(--aac-mute);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  margin-left: auto;
+  padding-left: 12px;
+}
+
+/* ─── RESPONSIVE ────────────────────────────────────────────────────────── */
+
+@media (max-width: 960px) {
+  .aac-shell { padding: 16px; }
+  .aac-body { grid-template-columns: 1fr; }
+  .aac-form-grid { grid-template-columns: 1fr; }
+  .aac-hero { flex-direction: column; }
+  .aac-header-actions { align-self: flex-start; }
+  .aac-hero-title-persona { max-width: 16ch; }
+}
