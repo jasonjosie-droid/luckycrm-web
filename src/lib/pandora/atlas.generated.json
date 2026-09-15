@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-15T11:06:05+07:00",
-  "gitSha": "3812b971",
+  "generatedAt": "2026-09-15T11:45:52+07:00",
+  "gitSha": "76d9af49",
   "counts": {
     "pages": 75,
     "apiRoutes": 228,
@@ -615,7 +615,7 @@
     {
       "path": "/api/affiliate-profiles/[id]",
       "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-      "hash": "84035dd3",
+      "hash": "8bc37f44",
       "methods": [
         "GET",
         "PATCH"
@@ -17792,7 +17792,7 @@
       ],
       "evidence": [
         "helper:requireSession@41",
-        "helper:checkApiRole@108"
+        "helper:checkApiRole@119"
       ],
       "inlineSignals": []
     },

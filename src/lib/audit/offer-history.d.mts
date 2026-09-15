@@ -43,6 +43,10 @@ export type ClassifiedRow = {
   changeFrom: string | null;
   changeTo: string | null;
   deltaUsd: number | null;
+  /** K-APP-α (Q-84-08 · D104): true when action starts with ACCOUNT.PASSWORD_ or
+   * AFFILIATE_NETWORK_ACCOUNT.PASSWORD_ · caller renders target/change as `•••`. */
+  passwordMasked: boolean;
 };
 
 export function classifyAuditRow(row: AuditRowInput): ClassifiedRow;
+export function isPasswordMaskedAction(action: string): boolean;
