@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-15T12:09:05+07:00",
-  "gitSha": "f594a38e",
+  "generatedAt": "2026-09-15T13:25:29+07:00",
+  "gitSha": "af878108",
   "counts": {
     "pages": 75,
     "apiRoutes": 228,
@@ -53,7 +53,7 @@
     {
       "href": "/affiliate-accounts/[id]",
       "file": "src/app/(dash)/affiliate-accounts/[id]/page.tsx",
-      "hash": "7873bd07"
+      "hash": "1c88fea1"
     },
     {
       "href": "/affiliate-offers",
@@ -27479,7 +27479,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/affiliate-accounts/[id]/_components/ParticipationsTab.tsx",
-            "line": 19
+            "line": 27
           },
           {
             "file": "src/app/(dash)/affiliate-accounts/[id]/AffiliateAccountDetailClient.tsx",
