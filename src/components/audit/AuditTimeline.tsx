@@ -25,14 +25,9 @@ function fmtRelative(iso: string): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-const HUE_DOTS: Record<string, string> = {
-  overview: 'var(--app-accent, #7c3aed)',
-  profile: '#0284c7',
-  ads: '#d97706',
-  commission: '#059669',
-  cashflow: '#db2777',
-};
-
+// Dot color per trục hue driven via `data-truc` attribute · β/γ route CSS
+// authors the actual color rules (theme-guard §1g HARD forbids literal #hex
+// in .tsx/.ts · allowed only in globals.css + src/lib/email.ts D123).
 export function AuditTimeline({
   variant,
   rows,
@@ -62,13 +57,12 @@ export function AuditTimeline({
           target: row.target ?? null,
           targetId: row.targetId ?? null,
         });
-        const dotColor = c.trục ? HUE_DOTS[c.trục] ?? undefined : undefined;
         const targetLabel = c.passwordMasked ? '•••' : c.target ?? '—';
         return (
           <div key={String(row.id)} className={`${variant}-audit-row`}>
             <span
               className={`${variant}-audit-dot`}
-              style={dotColor ? { background: dotColor } : undefined}
+              data-truc={c.trục ?? undefined}
               aria-hidden="true"
             />
             <div className={`${variant}-audit-body`}>
