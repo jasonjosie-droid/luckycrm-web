@@ -2,7 +2,7 @@ import { prisma } from '@/lib/db';
 import { requireSession } from '@/lib/auth';
 import { visibleCidList } from '@/lib/access';
 import { checkFounderPowerApi } from '@/lib/founder-powers-server';
-import { buildCsv, csvResponse, type CsvColumn } from '@/lib/csv';
+import { buildWorkbook, xlsxResponse, type WorkbookColumn } from '@/lib/export/xlsx-workbook.mjs';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -14,7 +14,7 @@ type Row = {
   status: string; relatedCid: string | null; resolvedBy: string | null;
 };
 
-const COLUMNS: CsvColumn<Row>[] = [
+const COLUMNS: WorkbookColumn<Row>[] = [
   { header: 'First seen', value: (r) => r.firstSeenAt },
   { header: 'Last seen',  value: (r) => r.lastSeenAt },
   { header: 'Severity',   value: (r) => r.severity },
@@ -40,6 +40,6 @@ export async function GET(req: Request) {
     where: cids ? { relatedCid: { in: cids } } : {},
     orderBy: [{ status: 'asc' }, { firstSeenAt: 'desc' }],
   });
-  await audit(session, { action: 'EXPORT.ALERTS', meta: { count: rows.length }, ip: ipFromRequest(req) });
-  return csvResponse('alerts', buildCsv(rows as Row[], COLUMNS));
+  await audit(session, { action: 'EXPORT.ALERTS', meta: { count: rows.length, format: 'xlsx' }, ip: ipFromRequest(req) });
+  return xlsxResponse('alerts', buildWorkbook(rows as Row[], COLUMNS, 'Alerts'));
 }

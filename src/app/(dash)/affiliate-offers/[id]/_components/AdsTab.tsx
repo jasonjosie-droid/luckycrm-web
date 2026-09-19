@@ -8,8 +8,8 @@
 // §3.2 Campaigns table (spec:548-621) · 14 th · latestMetricPerCampaign (§4.4 ·
 //   [HARD] CẤM SUM chéo ngày). Per-campaign Total Pay/Bonus = '—' (D405 ·
 //   kỳ 5 K-CAMPAIGN-PAY owner). GPM Profile + Profile Code + Link Ref added.
-//   Export XLSX label STANDS (D406 · endpoint stays CSV until K-EXPORT-XLSX
-//   kỳ 4 — SHIP §Notes).
+//   Export XLSX endpoint LIVE (D406 · K-EXPORT-XLSX kỳ 4 M1 · γ · 2026-09-20
+//   · shared workbook helper at src/lib/export/xlsx-workbook.mjs).
 // "+ Thêm ref" LIVE (§3-REV-M3.2 · POST /api/participations/[id]/links) via
 //   AddRefLinkDialog client sibling (M3 authorized 14/09 · disclosure §Off-prompt).
 
@@ -191,7 +191,20 @@ export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session, ca
   // (title on th documents this per L-01 · CockpitScope.moneyAxis='cumulative'
   // for netCostOfferUsd/totalPayUsd/totalBonusUsd) — timeframe is required by
   // fetchCockpitData signature but does not affect the columns we consume.
-  let refMoneyByRefId = new Map<number, { totalPayUsd: number; totalBonusUsd: number | null; netCostOfferUsd: number }>();
+  // [!] K-MONEY-GRAIN kỳ 4 M4 (2026-09-20 · D436 owner-prefix) — money map
+  // widened to carry profileCode + ownerName resolved server-side via
+  // fetch-data.ts refLink→participation→profile chain. Nullable — legacy
+  // refs (no refLink binding) render without the chip.
+  let refMoneyByRefId = new Map<
+    number,
+    {
+      totalPayUsd: number;
+      totalBonusUsd: number | null;
+      netCostOfferUsd: number;
+      profileCode: string | null;
+      ownerName: string | null;
+    }
+  >();
   try {
     const cockpit = await fetchCockpitData(session, { offerId, refId: null, timeframe: 'YTD' });
     if (cockpit.refs) {
@@ -202,6 +215,8 @@ export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session, ca
             totalPayUsd: r.totalPayUsd,
             totalBonusUsd: r.totalBonusUsd,
             netCostOfferUsd: r.netCostOfferUsd,
+            profileCode: r.profileCode,
+            ownerName: r.ownerName,
           },
         ]),
       );
@@ -290,6 +305,8 @@ export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session, ca
               ) : refs.map((r) => {
                 const money = refMoneyByRefId.get(r.id);
                 const totalBonus = money?.totalBonusUsd ?? null;
+                const profileCode = money?.profileCode ?? null;
+                const ownerName = money?.ownerName ?? null;
                 return (
                   <tr key={r.id} className="aod-row">
                     <td className="aod-td aod-td--first aod-td--violet-tint">
@@ -297,6 +314,13 @@ export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session, ca
                         <span className="aod-code__icon" aria-hidden="true">fingerprint</span>
                         {r.refCode ?? `ref#${r.id}`}
                       </span>
+                      {profileCode && ownerName && (
+                        <span className="aod-owner-chip" data-net="violet" title={`${profileCode} · ${ownerName}`}>
+                          <span className="aod-owner-code">{profileCode}</span>
+                          <span className="aod-owner-sep"> · </span>
+                          <span className="aod-owner-name">{ownerName}</span>
+                        </span>
+                      )}
                     </td>
                     <td className="aod-td aod-td--violet-tint aod-td--vsep">
                       <div className="aod-linkref">
@@ -349,8 +373,8 @@ export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session, ca
             Campaigns <span className="aod-card__count">· {campaigns.length}</span>
           </h2>
           {/* [HARD] luật 22 · Export href stays from route constant · label per
-              D406 "Export XLSX" (endpoint stays CSV until K-EXPORT-XLSX kỳ 4 —
-              SHIP §Notes). */}
+              D406 "Export XLSX" — endpoint switched to XLSX in K-MONEY-GRAIN
+              kỳ 4 M1 (γ · 2026-09-20 · Lối A shared workbook helper). */}
           <a href="/api/export/campaigns" className="aod-btn-ghost">
             <span className="aod-btn-ghost__icon" aria-hidden="true">download</span>
             Export XLSX

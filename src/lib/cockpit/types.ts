@@ -105,6 +105,18 @@ export type CockpitRefRow = CockpitMoneyRow & {
   offerName: string;
   /** Số CID trực thuộc ref này (đã lọc INV-1 vi phạm ra ngoài). */
   cidCount: number;
+  /**
+   * 🟥 K-MONEY-GRAIN kỳ 4 M4 (2026-09-20 · D436 owner-prefix semantic + D437
+   * short prefix) — Profile Code owner-join for AdsTab chip render. Resolved
+   * server-side via GoogleAdsAccount → refLink → participation → profile →
+   * owner chain (first account with a complete chain wins the label; all
+   * accounts under a ref should share the same profile in practice). Both
+   * fields null when no account under the ref carries a refLink linked to a
+   * Profile — legacy pre-M2 data or a ref not yet bound to a participation.
+   * Consumer: β cockpit + δ ads chips render `${profileCode} · ${ownerName}`.
+   */
+  profileCode: string | null;
+  ownerName: string | null;
 };
 
 /** Hàng CID. Có sức khoẻ tài khoản (không mask). */

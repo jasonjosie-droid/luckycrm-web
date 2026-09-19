@@ -14,17 +14,17 @@
     },
     {
       "file": "src/app/(dash)/affiliate-offers/[id]/_components/AdsTab.tsx",
-      "line": 194,
+      "line": 203,
       "field": "netCostOfferUsd"
     },
     {
       "file": "src/app/(dash)/affiliate-offers/[id]/_components/AdsTab.tsx",
-      "line": 204,
+      "line": 217,
       "field": "netCostOfferUsd"
     },
     {
       "file": "src/app/(dash)/affiliate-offers/[id]/_components/AdsTab.tsx",
-      "line": 315,
+      "line": 339,
       "field": "netCostOfferUsd"
     },
     {
@@ -94,7 +94,7 @@
     },
     {
       "file": "src/components/cockpit/OfferCockpitView.tsx",
-      "line": 500,
+      "line": 511,
       "field": "netCostOfferUsd"
     }
   ]

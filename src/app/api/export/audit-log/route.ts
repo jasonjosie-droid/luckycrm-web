@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/db';
 import { checkSystemApi } from '@/lib/auth';
-import { buildCsv, csvResponse, type CsvColumn } from '@/lib/csv';
+import { buildWorkbook, xlsxResponse, type WorkbookColumn } from '@/lib/export/xlsx-workbook.mjs';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -12,7 +12,7 @@ type Row = {
   ipAddress: string | null; metaJson: string | null;
 };
 
-const COLUMNS: CsvColumn<Row>[] = [
+const COLUMNS: WorkbookColumn<Row>[] = [
   { header: 'When',    value: (r) => r.createdAt },
   { header: 'User',    value: (r) => r.userEmail },
   { header: 'Action',  value: (r) => r.action },
@@ -34,6 +34,6 @@ export async function GET(req: Request) {
     orderBy: { createdAt: 'desc' },
     take: 5000,
   });
-  await audit(session, { action: 'EXPORT.AUDIT', meta: { count: rows.length }, ip: ipFromRequest(req) });
-  return csvResponse('audit-log', buildCsv(rows as Row[], COLUMNS));
+  await audit(session, { action: 'EXPORT.AUDIT', meta: { count: rows.length, format: 'xlsx' }, ip: ipFromRequest(req) });
+  return xlsxResponse('audit-log', buildWorkbook(rows as Row[], COLUMNS, 'Audit log'));
 }

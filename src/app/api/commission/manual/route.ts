@@ -45,6 +45,14 @@ type ManualBody = {
   // K4a-REMIND (2026-08-30) · NGÀY DỰ KIẾN nhận · tuỳ chọn. Omit ⇒ NULL persist.
   expectedAt?: string;
   status?: string;
+  // 🟥 K-MONEY-GRAIN kỳ 4 M2 (2026-09-20 · D424 SUPERSEDES D137 · Cách A ·
+  // D079 pre-golive) — grain shift refLinkId × month replaces offerId × month
+  // for NEW writes only. Legacy paths (offerId / offerName) unchanged. If
+  // refLinkId set, server derives participationId + freezes viaCodeAtRecord
+  // from RefLink.currentViaCode at insert. participationId alone accepted for
+  // participation-level attribution without a specific link.
+  refLinkId?: number;
+  participationId?: number;
 };
 
 export async function POST(req: Request) {
@@ -198,6 +206,75 @@ export async function POST(req: Request) {
     }
   }
 
+  // K-MONEY-GRAIN kỳ 4 M2 (2026-09-20) · D424 grain shift resolve. Precedence:
+  //   refLinkId (most specific · derives participationId + viaCodeAtRecord)
+  //   → participationId (fallback · participation-level attribution)
+  //   → null (legacy offerId-only row · Cách A pre-golive).
+  // Both inputs are workspace-scoped + verified to belong to the resolved offer.
+  const refLinkIdInput =
+    typeof body.refLinkId === 'number' && Number.isFinite(body.refLinkId) && body.refLinkId > 0
+      ? body.refLinkId
+      : null;
+  const participationIdInput =
+    typeof body.participationId === 'number' && Number.isFinite(body.participationId) && body.participationId > 0
+      ? body.participationId
+      : null;
+
+  let refLinkId: number | null = null;
+  let participationId: number | null = null;
+  let viaCodeAtRecord: string | null = null;
+
+  if (refLinkIdInput != null) {
+    const link = await prisma.refLink.findFirst({
+      where: { id: refLinkIdInput, workspaceId },
+      select: {
+        id: true,
+        currentViaCode: true,
+        participationId: true,
+        participation: { select: { offerId: true } },
+      },
+    });
+    if (!link) {
+      return NextResponse.json(
+        { ok: false, error: 'refLink-not-visible' },
+        { status: 400 },
+      );
+    }
+    if (link.participation.offerId !== offer.id) {
+      return NextResponse.json(
+        { ok: false, error: 'refLink-offer-mismatch' },
+        { status: 400 },
+      );
+    }
+    if (participationIdInput != null && participationIdInput !== link.participationId) {
+      return NextResponse.json(
+        { ok: false, error: 'participation-refLink-mismatch' },
+        { status: 400 },
+      );
+    }
+    refLinkId = link.id;
+    participationId = link.participationId;
+    viaCodeAtRecord = link.currentViaCode ?? null;
+  } else if (participationIdInput != null) {
+    const part = await prisma.offerProfileParticipation.findFirst({
+      where: { id: participationIdInput, workspaceId },
+      select: { id: true, offerId: true },
+    });
+    if (!part) {
+      return NextResponse.json(
+        { ok: false, error: 'participation-not-visible' },
+        { status: 400 },
+      );
+    }
+    if (part.offerId !== offer.id) {
+      return NextResponse.json(
+        { ok: false, error: 'participation-offer-mismatch' },
+        { status: 400 },
+      );
+    }
+    participationId = part.id;
+  }
+
   // Batch id + row hash — allows same-second dedup but not aggressive.
   const bucketSec = Math.floor(Date.now() / 1000);
   const batchId = `MANUAL-${bucketSec}`;
@@ -225,6 +302,10 @@ export async function POST(req: Request) {
         // K4a-REMIND · undefined ⇒ Prisma omits ⇒ column stays NULL (feedback_prisma_json_null_omit_update khuôn).
         expectedAt: expectedAt ? new Date(expectedAt) : undefined,
         status,
+        // K-MONEY-GRAIN kỳ 4 M2 · D424 grain shift · nullable three-tuple.
+        refLinkId,
+        participationId,
+        viaCodeAtRecord,
         // Explicit user input — never a backfill.
         backfilled: false,
         // L-4 MED-1 (2026-08-05) · Audit trail — who fabricated this row.
@@ -242,7 +323,7 @@ export async function POST(req: Request) {
         kind: 'COMMISSION_ENTRY_CREATE',
         targetKind: 'commission',
         targetRef: String(created.id),
-        payload: { grossAmount, currency, earnedMonth, status },
+        payload: { grossAmount, currency, earnedMonth, status, refLinkId, participationId },
       });
     } catch { /* non-fatal */ }
     return NextResponse.json({ ok: true, entryId: created.id });

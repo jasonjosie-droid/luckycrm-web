@@ -3,7 +3,7 @@ import { checkApiRole } from '@/lib/auth';
 import { visibleEmployeesFilter } from '@/lib/access';
 import { checkFounderPowerApi } from '@/lib/founder-powers-server';
 import { serialize } from '@/lib/prisma-serialized';
-import { buildCsv, csvResponse, type CsvColumn } from '@/lib/csv';
+import { buildWorkbook, xlsxResponse, type WorkbookColumn } from '@/lib/export/xlsx-workbook.mjs';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -17,7 +17,7 @@ type Row = {
   _count: { accounts: number; loginEmails: number; tasks: number };
 };
 
-const COLUMNS: CsvColumn<Row>[] = [
+const COLUMNS: WorkbookColumn<Row>[] = [
   { header: 'Name',     value: (r) => r.name },
   { header: 'Email',    value: (r) => r.email },
   { header: 'Phone',    value: (r) => r.phone },
@@ -49,6 +49,6 @@ export async function GET(req: Request) {
     orderBy: { name: 'asc' },
     include: { department: { select: { code: true, name: true } }, _count: { select: { accounts: true, loginEmails: true, tasks: true } } },
   });
-  await audit(session, { action: 'EXPORT.EMPLOYEES', meta: { count: rows.length }, ip: ipFromRequest(req) });
-  return csvResponse('employees', buildCsv(serialize(rows) as Row[], COLUMNS));
+  await audit(session, { action: 'EXPORT.EMPLOYEES', meta: { count: rows.length, format: 'xlsx' }, ip: ipFromRequest(req) });
+  return xlsxResponse('employees', buildWorkbook(serialize(rows) as Row[], COLUMNS, 'Employees'));
 }

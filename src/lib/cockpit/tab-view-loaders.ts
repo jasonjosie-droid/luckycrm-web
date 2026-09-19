@@ -125,6 +125,18 @@ export type CommByPeriod = {
    *  status) group. Feeds the TIMELINE sub-line "cập nhật dd/mm/yyyy" for
    *  non-RECEIVED rows (RECEIVED rows show `lastReceivedAt` per spec:284/296). */
   lastUpdatedAt: Date | null;
+  /**
+   * 🟥 K-MONEY-GRAIN kỳ 4 M2 (2026-09-20 · D424 SUPERSEDES D137) — grain
+   * shift from (offerId × earnedMonth × status) to (refLinkId × earnedMonth
+   * × status). UNION discipline: new-shape rows (refLinkId != null) surface
+   * linkCode + viaCode + participationCode; legacy rows (refLinkId == null)
+   * bucket per offerId with all three null. Consumer: OfferCockpitView
+   * TIMELINE — sub-line renders `<code> · ?via=<viaCode>` when present.
+   */
+  linkCode: string | null;
+  viaCode: string | null;
+  participationCode: string | null;
+  refLinkId: number | null;
 };
 
 export async function loadCommissionByPeriod(offerIds: number[]): Promise<CommByPeriod[]> {
@@ -132,6 +144,7 @@ export async function loadCommissionByPeriod(offerIds: number[]): Promise<CommBy
   const rows = await prisma.commissionEntry.findMany({
     where: { affiliateOfferId: { in: offerIds } },
     select: {
+      affiliateOfferId: true,
       earnedMonth: true,
       entryDate: true,
       status: true,
@@ -141,6 +154,17 @@ export async function loadCommissionByPeriod(offerIds: number[]): Promise<CommBy
       // K-AOD-β · added to the SAME select (RULES_COMMON §4 vế 6 · 0 new query ·
       // 0 new round-trip). Consumer: TIMELINE rows in OfferCockpitView (β).
       createdAt: true,
+      // K-MONEY-GRAIN kỳ 4 M2 · D424 grain shift · additive select (0 extra
+      // query · 1 join hop). refLink → participation → code drives the
+      // TIMELINE sub-line surface.
+      refLinkId: true,
+      refLink: {
+        select: {
+          code: true,
+          currentViaCode: true,
+          participation: { select: { code: true } },
+        },
+      },
     },
     take: 2000,
   });
@@ -148,7 +172,10 @@ export async function loadCommissionByPeriod(offerIds: number[]): Promise<CommBy
   for (const r of rows) {
     if ((r.currency || '').toUpperCase() !== 'USD') continue;
     const em = earnedMonthOf({ earnedMonth: r.earnedMonth, entryDate: r.entryDate });
-    const key = `${em}|${r.status}`;
+    // K-MONEY-GRAIN kỳ 4 M2 · D424 · UNION grain: `L<id>` for new-shape rows,
+    // `O<offerId>` for legacy fallback (Cách A · pre-golive · D079).
+    const grainKey = r.refLinkId != null ? `L${r.refLinkId}` : `O${r.affiliateOfferId}`;
+    const key = `${grainKey}|${em}|${r.status}`;
     const prev = map.get(key);
     const gross = num(r.grossAmount);
     if (!prev) {
@@ -159,6 +186,10 @@ export async function loadCommissionByPeriod(offerIds: number[]): Promise<CommBy
         count: 1,
         lastReceivedAt: r.receivedAt,
         lastUpdatedAt: r.createdAt,
+        linkCode: r.refLink?.code ?? null,
+        viaCode: r.refLink?.currentViaCode ?? null,
+        participationCode: r.refLink?.participation?.code ?? null,
+        refLinkId: r.refLinkId ?? null,
       });
     } else {
       prev.grossUsd += gross;
@@ -168,6 +199,14 @@ export async function loadCommissionByPeriod(offerIds: number[]): Promise<CommBy
       }
       if (r.createdAt && (!prev.lastUpdatedAt || r.createdAt > prev.lastUpdatedAt)) {
         prev.lastUpdatedAt = r.createdAt;
+      }
+      // First non-null refLink meta in the group wins the label (Path C · a
+      // single new-shape group may span rows written before/after viaCode edit
+      // · currentViaCode is a snapshot of the latest state).
+      if (prev.linkCode == null && r.refLink?.code) {
+        prev.linkCode = r.refLink.code;
+        prev.viaCode = r.refLink.currentViaCode ?? null;
+        prev.participationCode = r.refLink.participation?.code ?? null;
       }
     }
   }
