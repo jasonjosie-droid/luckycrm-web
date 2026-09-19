@@ -322,7 +322,7 @@ export default function AccountsTableClient({
             >Expert</button>
           </div>
           <a href={exportUrl} className="lp-btn" style={{ height: 30, padding: '0 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <Icon name="download" size={12} /> Export CSV{queryString && ' (theo filter)'}
+            <Icon name="download" size={12} /> Export XLSX{queryString && ' (theo filter)'}
           </a>
         </div>
       </div>

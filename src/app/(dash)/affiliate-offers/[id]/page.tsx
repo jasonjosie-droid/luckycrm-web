@@ -4,7 +4,7 @@
 // Chuỗi tab (§4.5 hàng 1, thứ tự bắt buộc — guard (a) canh):
 //   1. cockpit   — nhúng OfferCockpitView (basePath=/affiliate-offers/<id>)
 //   2. profile   — gộp Research + form (D23)
-//   3. ads       — ref list + campaign table 12 cột + Export CSV + Assign ref
+//   3. ads       — ref list + campaign table 12 cột + Export XLSX + Assign ref
 //   4. commission— Offers rollup + CommissionEntryForm (V0 tách sẵn)
 //   5. cashflow  — Expense + CampaignTopup theo offer (read-only v1)
 //   6. history   — AuditLog lọc theo offer

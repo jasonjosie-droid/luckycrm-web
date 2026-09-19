@@ -2,7 +2,7 @@ import { prisma } from '@/lib/db';
 import { requireSession } from '@/lib/auth';
 import { visibleAccountsFilter } from '@/lib/access';
 import { checkFounderPowerApi } from '@/lib/founder-powers-server';
-import { buildCsv, csvResponse, type CsvColumn } from '@/lib/csv';
+import { buildWorkbook, xlsxResponse, type WorkbookColumn } from '@/lib/export/xlsx-workbook.mjs';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -22,7 +22,7 @@ type Row = {
   _count: { campaigns: number };
 };
 
-const COLUMNS: CsvColumn<Row>[] = [
+const COLUMNS: WorkbookColumn<Row>[] = [
   { header: 'CID',            value: (r) => r.cid },
   { header: 'Account name',   value: (r) => r.accountName },
   { header: 'Login email',    value: (r) => r.loginEmail?.loginEmail },
@@ -64,6 +64,6 @@ export async function GET(req: Request) {
     where, orderBy: { updatedAt: 'desc' },
     include: { loginEmail: { select: { loginEmail: true } }, assignedEmployee: { select: { name: true } }, _count: { select: { campaigns: true } } },
   });
-  await audit(session, { action: 'EXPORT.ACCOUNTS', meta: { count: rows.length, filters: Object.fromEntries(searchParams) }, ip: ipFromRequest(req) });
-  return csvResponse('accounts', buildCsv(rows as Row[], COLUMNS));
+  await audit(session, { action: 'EXPORT.ACCOUNTS', meta: { count: rows.length, filters: Object.fromEntries(searchParams), format: 'xlsx' }, ip: ipFromRequest(req) });
+  return xlsxResponse('accounts', buildWorkbook(rows as Row[], COLUMNS, 'Accounts'));
 }
