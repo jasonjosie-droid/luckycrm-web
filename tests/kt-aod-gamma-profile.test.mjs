@@ -155,8 +155,14 @@ test('γ-F-19 · No inline #hex or rgba() in TSX (theme-guard §1g)', () => {
   assert.doesNotMatch(FORM_NC, /rgba?\(/);
 });
 
-test('γ-F-20 · No literal /affiliate-offers slug in ProfileForm (④ DI DỜI)', () => {
-  assert.doesNotMatch(FORM_NC, /\/affiliate-offers\b/);
+test('γ-F-20 · No literal /affiliate-offers PAGE SLUG in ProfileForm (④ DI DỜI · D148 §6 luật 3)', () => {
+  // D148 §6 luật 3: distinguish PAGE SLUG (forbidden — nơi tính năng được hiển thị)
+  // from ENDPOINT (allowed — hợp đồng riêng của chính tính năng, `/api/...`).
+  // K-MONEY-GRAIN β kỳ 4 (2026-09-20 · HF-Bug3) mints fetch call to
+  // /api/affiliate-offers/${offerId}/generate-code — a legitimate endpoint per
+  // D437 · ownership tool. Bare `/affiliate-offers/…` (page slug) stays banned;
+  // `/api/affiliate-offers/…` (endpoint) is exempted via negative lookbehind.
+  assert.doesNotMatch(FORM_NC, /(?<!\/api)\/affiliate-offers\b/);
 });
 
 // ─── CSS · γ block ──────────────────────────────────────────────────
