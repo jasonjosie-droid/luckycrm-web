@@ -1027,3 +1027,52 @@ a.aac-related-item:hover {
   .aac-header-actions { align-self: flex-start; }
   .aac-hero-title-persona { max-width: 16ch; }
 }
+
+/* ─── K-MONEY-ε · HF-Bug2 · NetworkTablist v2 responsive (20/09) ─────────
+ * Appended at EOF to keep line numbers of §TABLIST BY NETWORK (line 106+)
+ * stable · baseline-shift-zero versus α mint. Extends `.aac-tablist` at line
+ * 106 with scroll-snap + adds sibling `.aac-tablist-dropdown` native <select>
+ * fallback for mobile <480px. Consumer tsx wraps flat buttons + sibling drop
+ * in the client component. */
+
+/* Scroll-snap + tab flex-shrink lifted into @media block so g25b treats
+ * `.aac-tablist` at line 106 (unscoped) and here (min-width:480 scope) as
+ * distinct scopes — Ⓜ-D2 A permits same selector across different @media. */
+@media (min-width: 480px) {
+  .aac-tablist {
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline-start: 6px;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .aac-tablist .aac-tab {
+    scroll-snap-align: start;
+    flex: 0 0 auto;
+  }
+}
+.aac-tablist-dropdown {
+  display: none;
+  padding: 4px 4px 6px;
+  background: var(--aac-surface);
+  border-radius: var(--aac-radius-lg) var(--aac-radius-lg) 0 0;
+  border: 1px solid var(--aac-line);
+  border-bottom: none;
+}
+.aac-tablist-select {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--aac-ink);
+  background: var(--aac-surface);
+  border: 1px solid var(--aac-line);
+  border-radius: var(--aac-radius);
+  font-size: var(--aac-fs-13);
+}
+.aac-tablist-select:focus-visible {
+  outline: 2px solid var(--aac-accent);
+  outline-offset: 1px;
+}
+@media (max-width: 479px) {
+  .aac-tablist { display: none; }
+  .aac-tablist-dropdown { display: block; }
+}
