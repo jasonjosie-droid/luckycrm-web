@@ -1,10 +1,20 @@
 // K-AFFPROFILE-PAGES-V2 · kỳ 3 · α (w-app-a · 2026-09-15) · D441 + Q-84 Finding A
+// K-MONEY-GRAIN · kỳ 4 · α (w-money-a · 2026-09-20) · HF-Bug1 taxonomy priority
 //
 // Pure display resolver — kind=marketplace reads networkKey verbatim;
-// kind=self-hosted derives the network provider display name from the linked
-// offer's projectCode. Zero data mutation · runs at display time. Existing
-// prod row `id=5` (kỳ 1 M2 seed with literal networkKey='self-hosted') stays
-// UNMIGRATED · pre-golive per D079 · resolver reads correctly anyway.
+// kind=self-hosted picks the display name from the linked offer, giving
+// priority to the explicit `offer.affiliateNetwork` taxonomy value when set
+// (HF-Bug1 · kỳ 4 · Cách B). If `offer.affiliateNetwork` is null / empty,
+// falls back to deriving from `offer.projectCode` prefix (kỳ 3 shape).
+// Zero data mutation · runs at display time.
+//
+// HF-Bug1 rationale (Master 5 handoff §1.2 · Master 6 phán Cách B):
+//   Before kỳ 4, a self-hosted row with `offer.affiliateNetwork='Rewardful'`
+//   still rendered "EVER (self-hosted)" because the resolver only looked at
+//   projectCode. Taxonomy priority = user-set taxonomy wins over implicit
+//   prefix derivation. Kind cascade discipline (kind flip on offer network
+//   change) lives in `@/lib/affiliate-offers/kind-cascade` — resolver stays
+//   pure display.
 //
 // Consumers:
 //   γ /affiliate-accounts list tablist keying (Master 5 phán 15/09 D441)
@@ -25,14 +35,17 @@ import {
  * @typedef {Object} AccountForResolver
  * @property {string} networkKey
  * @property {number | null} selfHostedOfferId
- * @property {{ projectCode?: string | null } | null} [selfHostedOffer]
+ * @property {{ projectCode?: string | null, affiliateNetwork?: string | null } | null} [selfHostedOffer]
  */
 
 /**
  * Resolve the DISPLAY network name for an AffiliateNetworkAccount row.
  *
- *   kind=self-hosted (selfHostedOfferId != null) → derive from
- *     selfHostedOffer.projectCode via `deriveNetworkFromProjectCode`.
+ *   kind=self-hosted (selfHostedOfferId != null):
+ *     PRIORITY 1 · selfHostedOffer.affiliateNetwork (explicit taxonomy)
+ *                 when non-empty string → return verbatim.
+ *     PRIORITY 2 · derive from selfHostedOffer.projectCode via
+ *                 `deriveNetworkFromProjectCode` (prefix map fallback).
  *     Ignores literal `networkKey` even if that column holds 'self-hosted' -
  *     the D441 GUARD: never key a tablist off a placeholder string.
  *
@@ -45,6 +58,12 @@ import {
 export function resolveNetworkName(account) {
   if (!account || typeof account !== 'object') return 'unknown';
   if (account.selfHostedOfferId != null) {
+    // Priority 1 · explicit taxonomy set on the linked offer
+    const explicit = account.selfHostedOffer?.affiliateNetwork;
+    if (typeof explicit === 'string' && explicit.length) {
+      return explicit;
+    }
+    // Priority 2 · derive from projectCode prefix (kỳ 3 baseline path)
     const pc = account.selfHostedOffer?.projectCode ?? null;
     return deriveNetworkFromProjectCode(pc);
   }
@@ -57,8 +76,9 @@ export function resolveNetworkName(account) {
 
 /**
  * Resolve the hueSlug for a row · used by γ NetworkTablist tab-icon color.
- * Marketplace → hueSlug from networkKey · self-hosted → hueSlug from derived
- * provider (via projectCode prefix). Fallback: 'accent'.
+ *   Marketplace → hueSlug from networkKey.
+ *   Self-hosted → hueSlug for the resolved provider (Priority 1 taxonomy
+ *     value first, else prefix-derived provider). Fallback: 'accent'.
  *
  * @param {AccountForResolver} account
  * @returns {string} hueSlug (matches --aac-net-<hueSlug> · never empty)
@@ -66,10 +86,9 @@ export function resolveNetworkName(account) {
 export function resolveNetworkHue(account) {
   if (!account || typeof account !== 'object') return 'accent';
   if (account.selfHostedOfferId != null) {
-    const pc = account.selfHostedOffer?.projectCode ?? null;
-    // deriveNetworkFromProjectCode returns display name → lowercase to key
-    const disp = deriveNetworkFromProjectCode(pc);
-    // For known providers, extract hueSlug via lookup on lowercased display
+    // resolveNetworkName already encodes the Priority 1 → Priority 2 cascade;
+    // reuse it so hue tracking is guaranteed identical to display name.
+    const disp = resolveNetworkName(account);
     const key = disp.toLowerCase().split(' ')[0]; // "CJ Affiliate" → "cj"
     return hueSlugForNetworkKey(key);
   }
@@ -79,6 +98,7 @@ export function resolveNetworkHue(account) {
 /**
  * Icon initials (2 chars) for a row's network. Used as fallback text inside
  * `.aac-tab-icon` and `.aac-hero-icon` when no image asset available.
+ * Same Priority 1 → Priority 2 cascade as resolveNetworkName / hue.
  *
  * @param {AccountForResolver} account
  * @returns {string} 2-char initials
@@ -86,8 +106,7 @@ export function resolveNetworkHue(account) {
 export function resolveNetworkIconInitials(account) {
   if (!account || typeof account !== 'object') return '??';
   if (account.selfHostedOfferId != null) {
-    const pc = account.selfHostedOffer?.projectCode ?? null;
-    const disp = deriveNetworkFromProjectCode(pc);
+    const disp = resolveNetworkName(account);
     const key = disp.toLowerCase().split(' ')[0];
     return iconInitialsForNetworkKey(key);
   }

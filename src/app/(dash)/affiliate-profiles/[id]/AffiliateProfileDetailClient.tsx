@@ -31,7 +31,7 @@ type NetworkAccount = {
   id: number;
   networkKey: string;
   selfHostedOfferId: number | null;
-  selfHostedOffer: { id: number; projectCode: string | null; offerName: string; landingDomain: string } | null;
+  selfHostedOffer: { id: number; projectCode: string | null; offerName: string; landingDomain: string; affiliateNetwork: string | null } | null;
   loginEmail: string | null;
   approvalStatus: string | null;
   payoutMethod: string | null;
@@ -48,7 +48,7 @@ type Participation = {
   networkAccount: {
     networkKey: string;
     selfHostedOfferId: number | null;
-    selfHostedOffer: { projectCode: string | null } | null;
+    selfHostedOffer: { projectCode: string | null; affiliateNetwork: string | null } | null;
   };
   refLinks: Array<{ id: number; code: string; currentViaCode: string | null; active: boolean }>;
 };

@@ -24,7 +24,7 @@ type Account = {
   registeredAt: string | null;
   hasPassword: boolean;
   profile: { id: number; profileCode: string; fullName: string };
-  selfHostedOffer: { id: number; projectCode: string | null; offerName: string; landingDomain: string } | null;
+  selfHostedOffer: { id: number; projectCode: string | null; offerName: string; landingDomain: string; affiliateNetwork: string | null } | null;
   participationsCount: number;
 };
 

@@ -8,7 +8,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, checkApiRole } from '@/lib/auth';
 import { visibleProfilesFilter } from '@/lib/access';
-import { audit, ipFromRequest } from '@/lib/audit';
+import { ipFromRequest } from '@/lib/audit';
+import { emitStructuredAudit } from '@/lib/audit/structured-meta.mjs';
 import { Encryptor } from '@/lib/context-library/encryptor';
 
 export const runtime = 'nodejs';
@@ -22,7 +23,7 @@ async function findVisibleAccount(session: Awaited<ReturnType<typeof requireSess
     where: { AND: [{ id: accountId }, { profile: scope }] },
     include: {
       profile: { select: { id: true, profileCode: true, fullName: true } },
-      selfHostedOffer: { select: { id: true, projectCode: true, offerName: true, landingDomain: true } },
+      selfHostedOffer: { select: { id: true, projectCode: true, offerName: true, landingDomain: true, affiliateNetwork: true } },
     },
   });
 }
@@ -81,11 +82,25 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       where: { id: accountId },
       data,
     });
-    await audit(session, {
+    const passwordChanged = Boolean(data.passwordEnc);
+    // Redact passwordEnc from before/after · never surface ciphertext to audit
+    // even though `metaJson` is server-side (D104 discipline · Q-84-08 mask).
+    const redactedAfter = /** @type {Record<string, unknown>} */ ({ ...data });
+    if ('passwordEnc' in redactedAfter) redactedAfter.passwordEnc = passwordChanged ? '••• (rotated)' : null;
+    await emitStructuredAudit(session, {
       action: 'AFFILIATE_NETWORK_ACCOUNT.UPDATE',
       target: 'affiliate-network-account',
       targetId: accountId,
-      meta: { profileCode: existing.profile.profileCode, changed: Object.keys(data), passwordChanged: Boolean(data.passwordEnc) },
+      meta: {
+        kind: 'NETWORK_ACCOUNT',
+        after: redactedAfter,
+        extras: {
+          profileCode: existing.profile.profileCode,
+          networkKey: existing.networkKey,
+          changed: Object.keys(data),
+          passwordChanged,
+        },
+      },
       ip: ipFromRequest(req),
     });
     const { passwordEnc: _pw, ...rest } = updated;

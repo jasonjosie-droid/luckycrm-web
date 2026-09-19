@@ -84,7 +84,7 @@ export async function GET(req: Request) {
       owner: { select: { id: true, name: true, email: true, role: true } },
       networkAccounts: {
         include: {
-          selfHostedOffer: { select: { projectCode: true, offerName: true } },
+          selfHostedOffer: { select: { projectCode: true, offerName: true, affiliateNetwork: true } },
         },
       },
       participations: {
