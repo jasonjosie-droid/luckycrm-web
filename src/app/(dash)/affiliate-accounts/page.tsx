@@ -21,7 +21,7 @@ export default async function AffiliateAccountsPage() {
     orderBy: [{ id: 'desc' }],
     include: {
       profile: { select: { id: true, profileCode: true, fullName: true } },
-      selfHostedOffer: { select: { id: true, projectCode: true, offerName: true, landingDomain: true } },
+      selfHostedOffer: { select: { id: true, projectCode: true, offerName: true, landingDomain: true, affiliateNetwork: true } },
       _count: { select: { participations: true } },
     },
   });

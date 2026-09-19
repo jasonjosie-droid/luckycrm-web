@@ -34,6 +34,12 @@ export type AuditRowInput = {
   targetId?: string | null;
 };
 
+export type StructuredAuditDelta = {
+  field: string;
+  before: unknown;
+  after: unknown;
+};
+
 export type ClassifiedRow = {
   trục: Truc;
   trucLabel: string | null;
@@ -46,6 +52,15 @@ export type ClassifiedRow = {
   /** K-APP-α (Q-84-08 · D104): true when action starts with ACCOUNT.PASSWORD_ or
    * AFFILIATE_NETWORK_ACCOUNT.PASSWORD_ · caller renders target/change as `•••`. */
   passwordMasked: boolean;
+  /** K-MONEY-GRAIN · kỳ 4 · α · K-AUDIT-META-V2 · structured meta shape for
+   * downstream renderers. `structuredKind` non-null ⇒ row emitted via
+   * `emitStructuredAudit` (V2 writer); null ⇒ legacy freeform row.
+   * Consumers may render structured delta[]/before/after when kind is set,
+   * or fall back to changeFrom/changeTo. */
+  structuredKind: string | null;
+  structuredDelta: ReadonlyArray<StructuredAuditDelta>;
+  structuredBefore: Record<string, unknown> | null;
+  structuredAfter: Record<string, unknown> | null;
 };
 
 export function classifyAuditRow(row: AuditRowInput): ClassifiedRow;

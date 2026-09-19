@@ -110,6 +110,9 @@ function trucOfAction(action) {
   if (action.startsWith('TOPUP.') || action.startsWith('CAMPAIGN_TOPUP.') || action.startsWith('EXPENSE.')) return 'cashflow';
   if (action.startsWith('CAMPAIGN.')) return 'ads';
   if (action.startsWith('OFFER.')) return 'overview';
+  // K-MONEY-GRAIN · kỳ 4 · α · dual-accept AFFILIATE_OFFER.* prefix alongside
+  // OFFER.* (K-AUDIT-META-V2 writer emits cascade audits with the longer form).
+  if (action.startsWith('AFFILIATE_OFFER.')) return 'overview';
   return null;
 }
 
@@ -149,6 +152,48 @@ function parseMeta(raw) {
   } catch {
     return null;
   }
+}
+
+/**
+ * K-MONEY-GRAIN · kỳ 4 · α · K-AUDIT-META-V2 · dual-accept reader.
+ *
+ * Returns the STRUCTURED shape when metaJson carries a `kind: string` field
+ * emitted by `emitStructuredAudit` (writer refactor kỳ 4 · Cách A new writes
+ * only). Legacy rows (freeform meta with no `.kind`) return null · caller
+ * falls through to the pre-existing best-effort extraction path.
+ *
+ * @param {Record<string, unknown> | null} meta
+ * @returns {{
+ *   kind: string,
+ *   before: Record<string, unknown> | null,
+ *   after: Record<string, unknown> | null,
+ *   delta: Array<{ field: string, before: unknown, after: unknown }>,
+ *   extras: Record<string, unknown>,
+ * } | null}
+ */
+function readStructuredMeta(meta) {
+  if (!meta || typeof meta !== 'object') return null;
+  const rawKind = /** @type {unknown} */ (meta.kind);
+  if (typeof rawKind !== 'string' || !rawKind.length) return null;
+  const before = meta.before && typeof meta.before === 'object' && !Array.isArray(meta.before)
+    ? /** @type {Record<string, unknown>} */ (meta.before)
+    : null;
+  const after = meta.after && typeof meta.after === 'object' && !Array.isArray(meta.after)
+    ? /** @type {Record<string, unknown>} */ (meta.after)
+    : null;
+  const delta = Array.isArray(meta.delta)
+    ? /** @type {Array<{ field: string, before: unknown, after: unknown }>} */ (
+        meta.delta.filter((/** @type {unknown} */ d) =>
+          d && typeof d === 'object' && typeof (/** @type {any} */ (d)).field === 'string'
+        )
+      )
+    : [];
+  const extras = /** @type {Record<string, unknown>} */ ({});
+  for (const [k, v] of Object.entries(meta)) {
+    if (k === 'kind' || k === 'before' || k === 'after' || k === 'delta') continue;
+    extras[k] = v;
+  }
+  return { kind: rawKind, before, after, delta, extras };
 }
 
 /**
@@ -353,12 +398,26 @@ function changeOf(meta) {
 export function classifyAuditRow(row) {
   const action = row?.action ?? '';
   const meta = parseMeta(row?.metaJson ?? null);
+  const structured = readStructuredMeta(meta);
   const trục = trucOfAction(action);
   const target = targetOf(meta, row?.target ?? null, row?.targetId ?? null, action);
   const passwordMasked = isPasswordMaskedAction(action);
   // Password-mask short-circuit for change pair: never surface before/after
   // for password-* rows even if a regression writer lands raw values in meta.
-  const change = passwordMasked ? null : changeOf(meta);
+  // Dual-accept: prefer structured meta delta (first entry) when present;
+  // legacy rows fall back to the freeform changeOf() heuristic.
+  let change = null;
+  if (!passwordMasked) {
+    if (structured && structured.delta.length > 0) {
+      const first = structured.delta[0];
+      change = {
+        from: first.before == null ? null : displayScalar(first.before),
+        to: first.after == null ? null : displayScalar(first.after),
+      };
+    } else {
+      change = changeOf(meta);
+    }
+  }
   const deltaUsd = deltaUsdOf(action, meta);
   return {
     trục,
@@ -370,5 +429,11 @@ export function classifyAuditRow(row) {
     changeTo: change?.to ?? null,
     deltaUsd,
     passwordMasked,
+    // K-MONEY-GRAIN · kỳ 4 · α · structured shape for downstream renderers.
+    // Null for legacy rows · consumers may fall back to changeFrom/changeTo.
+    structuredKind: structured?.kind ?? null,
+    structuredDelta: structured?.delta ?? [],
+    structuredBefore: structured?.before ?? null,
+    structuredAfter: structured?.after ?? null,
   };
 }

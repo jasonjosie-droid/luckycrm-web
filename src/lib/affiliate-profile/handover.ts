@@ -12,7 +12,7 @@
 import 'server-only';
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { prisma } from '@/lib/db';
-import { audit } from '@/lib/audit';
+import { emitStructuredAudit } from '@/lib/audit/structured-meta.mjs';
 import type { Session } from '@/lib/auth';
 
 type TxClient = Omit<PrismaClient, '$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'>;
@@ -126,15 +126,19 @@ export async function handoverProfile(
     where: { id: profileId },
     data: { ownerUserId: targetUserId },
   });
-  await audit(session, {
+  await emitStructuredAudit(session, {
     action: 'AFFILIATE_PROFILE.HANDOVER',
     target: 'affiliate-profile',
     targetId: profileId,
     meta: {
-      profileCode: profile.profileCode,
-      fromUserId: previousOwnerId,
-      toUserId: targetUserId,
-      workspaceId: profile.workspaceId,
+      kind: 'PROFILE',
+      delta: [{ field: 'ownerUserId', before: previousOwnerId, after: targetUserId }],
+      extras: {
+        profileCode: profile.profileCode,
+        fromUserId: previousOwnerId,
+        toUserId: targetUserId,
+        workspaceId: profile.workspaceId,
+      },
     },
     ip,
   }, tx as unknown);
@@ -179,17 +183,21 @@ export async function returnProfilesOfUser(
       data: { ownerUserId: target.userId },
     });
     for (const r of rows) {
-      await audit(session, {
+      await emitStructuredAudit(session, {
         action: 'AFFILIATE_PROFILE.RETURN',
         target: 'affiliate-profile',
         targetId: r.id,
         meta: {
-          profileCode: r.profileCode,
-          fromUserId: ownerUserId,
-          toUserId: target.userId,
-          targetRole: target.role,
-          workspaceId,
-          reason: 'owner-deactivated',
+          kind: 'PROFILE',
+          delta: [{ field: 'ownerUserId', before: ownerUserId, after: target.userId }],
+          extras: {
+            profileCode: r.profileCode,
+            fromUserId: ownerUserId,
+            toUserId: target.userId,
+            targetRole: target.role,
+            workspaceId,
+            reason: 'owner-deactivated',
+          },
         },
         ip,
       }, tx as unknown);

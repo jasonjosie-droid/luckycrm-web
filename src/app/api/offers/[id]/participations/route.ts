@@ -11,7 +11,8 @@ import { prisma } from '@/lib/db';
 import { requireSession, checkApiRole } from '@/lib/auth';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { visibleProfilesFilter } from '@/lib/access';
-import { audit, ipFromRequest } from '@/lib/audit';
+import { ipFromRequest } from '@/lib/audit';
+import { emitStructuredAudit } from '@/lib/audit/structured-meta.mjs';
 import { composeParticipationCode } from '@/lib/affiliate-profile/offer-code.mjs';
 
 export const runtime = 'nodejs';
@@ -154,11 +155,27 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           networkAccount: { select: { id: true, networkKey: true, selfHostedOfferId: true } },
         },
       });
-      await audit(session, {
+      await emitStructuredAudit(session, {
         action: 'PARTICIPATION.CREATE',
         target: 'participation',
         targetId: participation.id,
-        meta: { code, offerCode: offer.projectCode, profileCode: profile.profileCode, selfHosted, networkAccountId },
+        meta: {
+          kind: 'PARTICIPATION',
+          after: {
+            code,
+            offerId,
+            profileId,
+            networkAccountId,
+            regStatus: participation.regStatus,
+          },
+          extras: {
+            code,
+            offerCode: offer.projectCode,
+            profileCode: profile.profileCode,
+            selfHosted,
+            networkAccountId,
+          },
+        },
         ip,
       }, tx as unknown);
       return participation;

@@ -36,7 +36,7 @@ export default async function AffiliateProfileDetailPage({
           id: true,
           networkKey: true,
           selfHostedOfferId: true,
-          selfHostedOffer: { select: { id: true, projectCode: true, offerName: true, landingDomain: true } },
+          selfHostedOffer: { select: { id: true, projectCode: true, offerName: true, landingDomain: true, affiliateNetwork: true } },
           loginEmail: true,
           approvalStatus: true,
           payoutMethod: true,
@@ -51,7 +51,7 @@ export default async function AffiliateProfileDetailPage({
           regStatus: true,
           registeredAt: true,
           offer: { select: { id: true, projectCode: true, offerName: true, landingDomain: true } },
-          networkAccount: { select: { networkKey: true, selfHostedOfferId: true, selfHostedOffer: { select: { projectCode: true } } } },
+          networkAccount: { select: { networkKey: true, selfHostedOfferId: true, selfHostedOffer: { select: { projectCode: true, affiliateNetwork: true } } } },
           refLinks: {
             where: { active: true },
             select: { id: true, code: true, currentViaCode: true, active: true },
