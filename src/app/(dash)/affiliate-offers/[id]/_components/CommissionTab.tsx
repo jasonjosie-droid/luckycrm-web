@@ -152,13 +152,17 @@ export async function CommissionTab({ offerId, offerName: _offerName, canManualE
     take: 5000,
   });
 
-  // Group into DoanhThuRow[] (offerId × earnedMonthKey × currency).
+  // Group into DoanhThuRow[]. K-MONEY-GRAIN kỳ 4 M2 (D424 SUPERSEDES D137) —
+  // grain shift from (affiliateOfferId × earnedMonthKey × currency) to
+  // (refLinkId × earnedMonthKey × currency) for new-shape rows; legacy rows
+  // (refLinkId null · Cách A pre-golive · D079) fall back to (offerId × ...).
   const groups = new Map<string, DoanhThuRow>();
   for (const e of entries) {
     if (!STATUS_SET.has(e.status)) continue;
     const ccy = (e.currency || 'USD').toUpperCase();
     const monthKey = earnedMonthKey(e.earnedMonth, e.entryDate);
-    const key = `${e.affiliateOfferId}::${monthKey}::${ccy}`;
+    const grainKey = e.refLinkId != null ? `L${e.refLinkId}` : `O${e.affiliateOfferId}`;
+    const key = `${grainKey}::${monthKey}::${ccy}`;
     let row = groups.get(key);
     if (!row) {
       row = {
