@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-15T15:12:27+07:00",
-  "gitSha": "42eb3559",
+  "generatedAt": "2026-09-20T03:07:05+07:00",
+  "gitSha": "2d941103",
   "counts": {
     "pages": 75,
     "apiRoutes": 230,
@@ -25,8 +25,8 @@
     "totalLoadGate": 378,
     "totalLoadTotal": 4227,
     "playbookBasenameConflict": 0,
-    "found": 670,
-    "scanned": 670,
+    "found": 672,
+    "scanned": 672,
     "unreadable": 0
   },
   "pages": [
@@ -63,7 +63,7 @@
     {
       "href": "/affiliate-offers/[id]",
       "file": "src/app/(dash)/affiliate-offers/[id]/page.tsx",
-      "hash": "4e0c07eb"
+      "hash": "1308aa7c"
     },
     {
       "href": "/affiliate-offers/new",
@@ -1054,7 +1054,7 @@
     {
       "path": "/api/commission/manual",
       "file": "src/app/api/commission/manual/route.ts",
-      "hash": "fc4a2f8f",
+      "hash": "ab2f208c",
       "methods": [
         "POST"
       ]
@@ -1388,7 +1388,7 @@
     {
       "path": "/api/export/accounts",
       "file": "src/app/api/export/accounts/route.ts",
-      "hash": "6b07627a",
+      "hash": "356ddc28",
       "methods": [
         "GET"
       ]
@@ -1396,7 +1396,7 @@
     {
       "path": "/api/export/alerts",
       "file": "src/app/api/export/alerts/route.ts",
-      "hash": "8e545d1c",
+      "hash": "ed561c44",
       "methods": [
         "GET"
       ]
@@ -1404,7 +1404,7 @@
     {
       "path": "/api/export/audit-log",
       "file": "src/app/api/export/audit-log/route.ts",
-      "hash": "7d40bef5",
+      "hash": "053607f3",
       "methods": [
         "GET"
       ]
@@ -1412,7 +1412,7 @@
     {
       "path": "/api/export/campaigns",
       "file": "src/app/api/export/campaigns/route.ts",
-      "hash": "777a8810",
+      "hash": "5969926d",
       "methods": [
         "GET"
       ]
@@ -1420,7 +1420,7 @@
     {
       "path": "/api/export/employees",
       "file": "src/app/api/export/employees/route.ts",
-      "hash": "a7c8b4e1",
+      "hash": "203d7994",
       "methods": [
         "GET"
       ]
@@ -3589,8 +3589,8 @@
     },
     {
       "path": "src/lib/cockpit/fetch-data.ts",
-      "loc": 727,
-      "hash": "700dc196"
+      "loc": 775,
+      "hash": "8cc03110"
     },
     {
       "path": "src/lib/cockpit/mask.ts",
@@ -3599,13 +3599,13 @@
     },
     {
       "path": "src/lib/cockpit/tab-view-loaders.ts",
-      "loc": 218,
-      "hash": "a8a12ee5"
+      "loc": 257,
+      "hash": "8a7b2c73"
     },
     {
       "path": "src/lib/cockpit/types.ts",
-      "loc": 178,
-      "hash": "0f9a4ce3"
+      "loc": 190,
+      "hash": "d9e4f427"
     },
     {
       "path": "src/lib/cockpit/unresolved-detail.ts",
@@ -18881,7 +18881,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkApiRole@53"
+        "helper:checkApiRole@61"
       ],
       "inlineSignals": []
     },
@@ -26015,6 +26015,18 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/export/xlsx-workbook.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/export/xlsx-workbook.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/export/xlsx-workbook.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/export/xlsx-workbook.mjs",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/features.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/features.ts",
@@ -26977,7 +26989,7 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 438
+            "line": 468
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
@@ -27523,7 +27535,7 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 567
+            "line": 615
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
