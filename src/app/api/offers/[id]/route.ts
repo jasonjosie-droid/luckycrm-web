@@ -11,6 +11,8 @@ import {
 } from '@/lib/offers/constants';
 import { dispatchAlertTelegram } from '@/lib/telegram';
 import { parentKindOf } from '@/lib/taxonomy/catalog-rules.mjs';
+import { cascadeNetworkKindOnOfferChange } from '@/lib/affiliate-offers/kind-cascade.mjs';
+import { emitStructuredAudit } from '@/lib/audit/structured-meta.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -75,6 +77,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       landingDomain: true,
       status: true,
       notes: true,
+      // K-MONEY-GRAIN · kỳ 4 · α · HF-Bug1 · read pre-image for cascade detection
+      affiliateNetwork: true,
     },
   });
   if (!existing) {
@@ -227,11 +231,32 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ ok: false, error: 'no-change' }, { status: 400 });
   }
 
+  // K-MONEY-GRAIN · kỳ 4 · α · HF-Bug1 · kind cascade when affiliateNetwork changes.
+  // Detect the transition BEFORE writing so we can wrap update + cascade in a
+  // single $transaction (D91: audit inside tx or roll back atomically).
+  const networkChanged = Object.prototype.hasOwnProperty.call(data, 'affiliateNetwork');
+  const oldNetwork = existing.affiliateNetwork ?? null;
+  const newNetwork = networkChanged ? ((data.affiliateNetwork as string | null | undefined) ?? null) : null;
+
   try {
-    const updated = await prisma.affiliateOffer.update({
-      where: { id: offerId },
-      data,
+    const { updated, cascadeResult } = await prisma.$transaction(async (tx) => {
+      const upd = await tx.affiliateOffer.update({
+        where: { id: offerId },
+        data,
+      });
+      let cascade = null as null | Awaited<ReturnType<typeof cascadeNetworkKindOnOfferChange>>;
+      if (networkChanged) {
+        cascade = await cascadeNetworkKindOnOfferChange({
+          offerId,
+          oldNetwork,
+          newNetwork,
+          projectCode: upd.projectCode,
+          tx,
+        });
+      }
+      return { updated: upd, cascadeResult: cascade };
     });
+
     await audit(session, {
       action: 'OFFER.UPDATE',
       target: 'offer',
@@ -239,6 +264,32 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       meta: { changed: Object.keys(data), ...(blacklistTransition ? { blacklistReason: blacklistTransition.reason } : {}) },
       ip: ipFromRequest(req),
     });
+
+    if (networkChanged && cascadeResult) {
+      const cascadeAction =
+        cascadeResult.cascade === 'flipped'    ? 'AFFILIATE_OFFER.NETWORK_CHANGED_CASCADE'    :
+        cascadeResult.cascade === 'cleared'    ? 'AFFILIATE_OFFER.NETWORK_CLEARED'            :
+        cascadeResult.cascade === 'same-provider' ? 'AFFILIATE_OFFER.NETWORK_CHANGED_NO_CASCADE' :
+        null; // 'noop' emits nothing
+      if (cascadeAction) {
+        await emitStructuredAudit(session, {
+          action: cascadeAction,
+          target: 'offer',
+          targetId: updated.id,
+          meta: {
+            kind: 'OFFER',
+            delta: [{ field: 'affiliateNetwork', before: oldNetwork, after: newNetwork }],
+            extras: {
+              offerId,
+              projectCode: updated.projectCode ?? null,
+              cascadedAccountIds: cascadeResult.flipped.map((r) => r.accountId),
+              cascadeOutcome: cascadeResult.cascade,
+            },
+          },
+          ip: ipFromRequest(req),
+        });
+      }
+    }
 
     // IA/N4a V4 · Alert khi chuyển sang BLACKLISTED — kênh business DEFAULT
     // (KHÔNG SECURITY: kênh SECURITY dành cho tripwire access probe, xem

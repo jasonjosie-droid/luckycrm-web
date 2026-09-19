@@ -8,7 +8,8 @@ import { prisma } from '@/lib/db';
 import { checkApiRole, requireSession } from '@/lib/auth';
 import { writeWorkspaceId } from '@/lib/ws-scope';
 import { visibleProfilesFilter } from '@/lib/access';
-import { audit, ipFromRequest } from '@/lib/audit';
+import { ipFromRequest } from '@/lib/audit';
+import { emitStructuredAudit } from '@/lib/audit/structured-meta.mjs';
 import { generateProfileCode } from '@/lib/affiliate-profile/code.mjs';
 
 export const runtime = 'nodejs';
@@ -134,11 +135,15 @@ export async function POST(req: Request) {
       data: data as Parameters<typeof prisma.affiliateProfile.create>[0]['data'],
       include: { owner: { select: { id: true, name: true, email: true } } },
     });
-    await audit(session, {
+    await emitStructuredAudit(session, {
       action: 'AFFILIATE_PROFILE.CREATE',
       target: 'affiliate-profile',
       targetId: created.id,
-      meta: { profileCode: created.profileCode, workspaceId, ownerUserId: session.sub },
+      meta: {
+        kind: 'PROFILE',
+        after: { profileCode: created.profileCode, fullName: created.fullName, ownerUserId: session.sub, workspaceId },
+        extras: { profileCode: created.profileCode, workspaceId, ownerUserId: session.sub },
+      },
       ip: ipFromRequest(req),
     });
     return NextResponse.json({ ok: true, profile: created }, { status: 201 });

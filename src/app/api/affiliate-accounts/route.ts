@@ -7,7 +7,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, checkApiRole } from '@/lib/auth';
 import { visibleProfilesFilter } from '@/lib/access';
-import { audit, ipFromRequest } from '@/lib/audit';
+import { ipFromRequest } from '@/lib/audit';
+import { emitStructuredAudit } from '@/lib/audit/structured-meta.mjs';
 import { Encryptor } from '@/lib/context-library/encryptor';
 import { deriveNetworkKeyFromProjectCode } from '@/lib/affiliate-account/network-provider-map.mjs';
 
@@ -33,7 +34,7 @@ export async function GET(req: Request) {
     orderBy: [{ id: 'desc' }],
     include: {
       profile: { select: { id: true, profileCode: true, fullName: true, ownerUserId: true } },
-      selfHostedOffer: { select: { id: true, projectCode: true, offerName: true, landingDomain: true } },
+      selfHostedOffer: { select: { id: true, projectCode: true, offerName: true, landingDomain: true, affiliateNetwork: true } },
     },
   });
   // Strip passwordEnc from list; reveal is a separate FOUNDER+ door.
@@ -133,11 +134,25 @@ export async function POST(req: Request) {
         profile: { select: { id: true, profileCode: true, fullName: true } },
       },
     });
-    await audit(session, {
+    await emitStructuredAudit(session, {
       action: 'AFFILIATE_NETWORK_ACCOUNT.CREATE',
       target: 'affiliate-network-account',
       targetId: created.id,
-      meta: { profileCode: profile.profileCode, networkKey, selfHosted: created.selfHostedOfferId != null },
+      meta: {
+        kind: 'NETWORK_ACCOUNT',
+        after: {
+          profileId,
+          networkKey,
+          selfHostedOfferId: created.selfHostedOfferId,
+          loginEmail: created.loginEmail,
+          approvalStatus: created.approvalStatus,
+        },
+        extras: {
+          profileCode: profile.profileCode,
+          networkKey,
+          selfHosted: created.selfHostedOfferId != null,
+        },
+      },
       ip: ipFromRequest(req),
     });
     const { passwordEnc: _pw, ...rest } = created;

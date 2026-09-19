@@ -82,7 +82,7 @@ export default async function AffiliateAccountDetailPage({
     where: { AND: [{ id: accountId }, { profile: scope }] },
     include: {
       profile: { select: { id: true, profileCode: true, fullName: true } },
-      selfHostedOffer: { select: { id: true, projectCode: true, offerName: true, landingDomain: true } },
+      selfHostedOffer: { select: { id: true, projectCode: true, offerName: true, landingDomain: true, affiliateNetwork: true } },
     },
   });
   if (!account) notFound();

@@ -7,7 +7,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { checkApiRole } from '@/lib/auth';
 import { visibleProfilesFilter } from '@/lib/access';
-import { audit, ipFromRequest } from '@/lib/audit';
+import { ipFromRequest } from '@/lib/audit';
+import { emitStructuredAudit } from '@/lib/audit/structured-meta.mjs';
 import { Encryptor } from '@/lib/context-library/encryptor';
 import { resolveNetworkName } from '@/lib/affiliate-account/network-resolver.mjs';
 
@@ -32,7 +33,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       selfHostedOfferId: true,
       passwordEnc: true,
       profile: { select: { id: true, profileCode: true } },
-      selfHostedOffer: { select: { projectCode: true } },
+      selfHostedOffer: { select: { projectCode: true, affiliateNetwork: true } },
     },
   });
   if (!acc) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
@@ -57,15 +58,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     selfHostedOfferId: acc.selfHostedOfferId,
     selfHostedOffer: acc.selfHostedOffer,
   });
-  await audit(session, {
+  await emitStructuredAudit(session, {
     action: 'ACCOUNT.PASSWORD_REVEAL',
     target: 'AffiliateNetworkAccount',
     targetId: accountId,
     meta: {
-      profileCode: acc.profile.profileCode,
-      profileId: acc.profile.id,
-      networkKey: networkName,
-      networkAccountId: acc.id,
+      kind: 'ACCOUNT',
+      extras: {
+        profileCode: acc.profile.profileCode,
+        profileId: acc.profile.id,
+        networkKey: networkName,
+        networkAccountId: acc.id,
+        passwordMasked: true,
+      },
     },
     ip: ipFromRequest(req),
   });

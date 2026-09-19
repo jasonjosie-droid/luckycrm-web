@@ -8,7 +8,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, checkApiRole } from '@/lib/auth';
 import { visibleProfilesFilter } from '@/lib/access';
-import { audit, ipFromRequest } from '@/lib/audit';
+import { ipFromRequest } from '@/lib/audit';
+import { emitStructuredAudit } from '@/lib/audit/structured-meta.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -70,11 +71,15 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ ok: false, error: 'no-change' }, { status: 400 });
   }
   const updated = await prisma.offerProfileParticipation.update({ where: { id: participationId }, data });
-  await audit(session, {
+  await emitStructuredAudit(session, {
     action: 'PARTICIPATION.UPDATE',
     target: 'participation',
     targetId: participationId,
-    meta: { code: existing.code, changed: Object.keys(data) },
+    meta: {
+      kind: 'PARTICIPATION',
+      after: data,
+      extras: { code: existing.code, changed: Object.keys(data) },
+    },
     ip: ipFromRequest(req),
   });
   return NextResponse.json({ ok: true, participation: updated });
@@ -114,11 +119,14 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
         data: { active: false },
       });
     }
-    await audit(session, {
+    await emitStructuredAudit(session, {
       action: 'PARTICIPATION.SOFT_DELETE',
       target: 'participation',
       targetId: participationId,
-      meta: { code: existing.code, refs, topups, expenses, cids },
+      meta: {
+        kind: 'PARTICIPATION',
+        extras: { code: existing.code, refs, topups, expenses, cids },
+      },
       ip: ipFromRequest(req),
     });
     return NextResponse.json({ ok: true, softDeleted: true, refs, topups, expenses, cids });
@@ -126,11 +134,14 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   await prisma.$transaction(async (tx) => {
     await tx.refLink.deleteMany({ where: { participationId } });
     await tx.offerProfileParticipation.delete({ where: { id: participationId } });
-    await audit(session, {
+    await emitStructuredAudit(session, {
       action: 'PARTICIPATION.DELETE',
       target: 'participation',
       targetId: participationId,
-      meta: { code: existing.code },
+      meta: {
+        kind: 'PARTICIPATION',
+        extras: { code: existing.code },
+      },
       ip: ipFromRequest(req),
     }, tx as unknown);
   });

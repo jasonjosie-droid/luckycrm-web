@@ -7,7 +7,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { checkApiRole } from '@/lib/auth';
 import { visibleProfilesFilter } from '@/lib/access';
-import { audit, ipFromRequest } from '@/lib/audit';
+import { ipFromRequest } from '@/lib/audit';
+import { emitStructuredAudit } from '@/lib/audit/structured-meta.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -34,11 +35,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id: profileId },
     data: { status: 'ARCHIVED' },
   });
-  await audit(session, {
+  await emitStructuredAudit(session, {
     action: 'AFFILIATE_PROFILE.ARCHIVE',
     target: 'affiliate-profile',
     targetId: profileId,
-    meta: { profileCode: existing.profileCode },
+    meta: {
+      kind: 'PROFILE',
+      delta: [{ field: 'status', before: existing.status, after: 'ARCHIVED' }],
+      extras: { profileCode: existing.profileCode },
+    },
     ip: ipFromRequest(req),
   });
   return NextResponse.json({ ok: true });

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-20T03:07:05+07:00",
-  "gitSha": "2d941103",
+  "generatedAt": "2026-09-20T03:29:36+07:00",
+  "gitSha": "788d5ea4",
   "counts": {
     "pages": 75,
     "apiRoutes": 230,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 310,
-    "edges": 1482,
+    "edges": 1483,
     "gates": 311,
     "unmappedSources": 0,
     "duplicateSymbols": 128,
     "duplicateBlocks": 118,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3849,
+    "totalLoadEdge": 3852,
     "totalLoadGate": 378,
-    "totalLoadTotal": 4227,
+    "totalLoadTotal": 4230,
     "playbookBasenameConflict": 0,
-    "found": 672,
-    "scanned": 672,
+    "found": 678,
+    "scanned": 678,
     "unreadable": 0
   },
   "pages": [
@@ -48,12 +48,12 @@
     {
       "href": "/affiliate-accounts",
       "file": "src/app/(dash)/affiliate-accounts/page.tsx",
-      "hash": "c97060cc"
+      "hash": "aaaa4b83"
     },
     {
       "href": "/affiliate-accounts/[id]",
       "file": "src/app/(dash)/affiliate-accounts/[id]/page.tsx",
-      "hash": "1c88fea1"
+      "hash": "1fb3ee43"
     },
     {
       "href": "/affiliate-offers",
@@ -73,12 +73,12 @@
     {
       "href": "/affiliate-profiles",
       "file": "src/app/(dash)/affiliate-profiles/page.tsx",
-      "hash": "f69934e5"
+      "hash": "5c30ceb6"
     },
     {
       "href": "/affiliate-profiles/[id]",
       "file": "src/app/(dash)/affiliate-profiles/[id]/page.tsx",
-      "hash": "82bdc3e7"
+      "hash": "aa7b975c"
     },
     {
       "href": "/affiliate-profiles/new",
@@ -572,7 +572,7 @@
     {
       "path": "/api/affiliate-accounts",
       "file": "src/app/api/affiliate-accounts/route.ts",
-      "hash": "c9ef6e6a",
+      "hash": "4dc01cc4",
       "methods": [
         "GET",
         "POST"
@@ -581,7 +581,7 @@
     {
       "path": "/api/affiliate-accounts/[id]",
       "file": "src/app/api/affiliate-accounts/[id]/route.ts",
-      "hash": "25578280",
+      "hash": "adb80768",
       "methods": [
         "GET",
         "PATCH"
@@ -590,7 +590,7 @@
     {
       "path": "/api/affiliate-accounts/[id]/reveal-password",
       "file": "src/app/api/affiliate-accounts/[id]/reveal-password/route.ts",
-      "hash": "883c0e6d",
+      "hash": "2cc9c2a8",
       "methods": [
         "POST"
       ]
@@ -614,7 +614,7 @@
     {
       "path": "/api/affiliate-profiles",
       "file": "src/app/api/affiliate-profiles/route.ts",
-      "hash": "b7556d22",
+      "hash": "68de3329",
       "methods": [
         "GET",
         "POST"
@@ -623,7 +623,7 @@
     {
       "path": "/api/affiliate-profiles/[id]",
       "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-      "hash": "8bc37f44",
+      "hash": "69af229a",
       "methods": [
         "GET",
         "PATCH"
@@ -640,7 +640,7 @@
     {
       "path": "/api/affiliate-profiles/[id]/archive",
       "file": "src/app/api/affiliate-profiles/[id]/archive/route.ts",
-      "hash": "983e585e",
+      "hash": "0e040503",
       "methods": [
         "POST"
       ]
@@ -656,7 +656,7 @@
     {
       "path": "/api/affiliate-profiles/export.xlsx",
       "file": "src/app/api/affiliate-profiles/export.xlsx/route.ts",
-      "hash": "dd97d303",
+      "hash": "5b160efd",
       "methods": [
         "GET"
       ]
@@ -1698,7 +1698,7 @@
     {
       "path": "/api/offers/[id]",
       "file": "src/app/api/offers/[id]/route.ts",
-      "hash": "521442a9",
+      "hash": "c46b062f",
       "methods": [
         "PATCH"
       ]
@@ -1722,7 +1722,7 @@
     {
       "path": "/api/offers/[id]/participations",
       "file": "src/app/api/offers/[id]/participations/route.ts",
-      "hash": "221a887c",
+      "hash": "3af651f2",
       "methods": [
         "GET",
         "POST"
@@ -1775,7 +1775,7 @@
     {
       "path": "/api/participations/[id]",
       "file": "src/app/api/participations/[id]/route.ts",
-      "hash": "fbe7db06",
+      "hash": "d333e0fb",
       "methods": [
         "GET",
         "PATCH",
@@ -3279,8 +3279,8 @@
     },
     {
       "path": "src/lib/affiliate-profile/handover.ts",
-      "loc": 218,
-      "hash": "d305358a"
+      "loc": 226,
+      "hash": "05db8db4"
     },
     {
       "path": "src/lib/ai/analyze.ts",
@@ -14944,13 +14944,6 @@
     {
       "from": "src/lib/affiliate-profile/handover.ts",
       "fromType": "lib",
-      "to": "src/lib/audit.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/affiliate-profile/handover.ts",
-      "fromType": "lib",
       "to": "src/lib/auth.ts",
       "toType": "lib",
       "kind": "import",
@@ -15471,6 +15464,21 @@
       "toType": "lib",
       "kind": "import",
       "typeOnly": true
+    },
+    {
+      "from": "src/lib/audit/structured-meta.d.mts",
+      "fromType": "lib",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/lib/audit/structured-meta.mjs",
+      "fromType": "lib",
+      "to": "src/lib/audit.ts",
+      "toType": "lib",
+      "kind": "import"
     },
     {
       "from": "src/lib/auth-contract.ts",
@@ -17926,7 +17934,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkApiRole@18"
+        "helper:checkApiRole@19"
       ],
       "inlineSignals": []
     },
@@ -17941,8 +17949,8 @@
         "role"
       ],
       "evidence": [
-        "helper:requireSession@31",
-        "helper:checkApiRole@44"
+        "helper:requireSession@32",
+        "helper:checkApiRole@45"
       ],
       "inlineSignals": []
     },
@@ -17957,8 +17965,8 @@
         "role"
       ],
       "evidence": [
-        "helper:requireSession@20",
-        "helper:checkApiRole@52"
+        "helper:requireSession@21",
+        "helper:checkApiRole@53"
       ],
       "inlineSignals": []
     },
@@ -18025,7 +18033,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkApiRole@16"
+        "helper:checkApiRole@17"
       ],
       "inlineSignals": []
     },
@@ -18055,8 +18063,8 @@
         "role"
       ],
       "evidence": [
-        "helper:requireSession@41",
-        "helper:checkApiRole@119"
+        "helper:requireSession@42",
+        "helper:checkApiRole@120"
       ],
       "inlineSignals": []
     },
@@ -18086,8 +18094,8 @@
         "role"
       ],
       "evidence": [
-        "helper:requireSession@50",
-        "helper:checkApiRole@95"
+        "helper:requireSession@51",
+        "helper:checkApiRole@96"
       ],
       "inlineSignals": []
     },
@@ -20203,9 +20211,9 @@
         "ws"
       ],
       "evidence": [
-        "helper:scopeWorkspaceId@21",
-        "helper:requireSession@30",
-        "helper:checkApiRole@56"
+        "helper:scopeWorkspaceId@22",
+        "helper:requireSession@31",
+        "helper:checkApiRole@57"
       ],
       "inlineSignals": []
     },
@@ -20221,8 +20229,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:checkApiRole@54",
-        "helper:scopeWorkspaceId@64"
+        "helper:checkApiRole@56",
+        "helper:scopeWorkspaceId@66"
       ],
       "inlineSignals": []
     },
@@ -20347,8 +20355,8 @@
         "role"
       ],
       "evidence": [
-        "helper:requireSession@30",
-        "helper:checkApiRole@42"
+        "helper:requireSession@31",
+        "helper:checkApiRole@43"
       ],
       "inlineSignals": []
     },
@@ -24989,6 +24997,18 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/affiliate-offers/kind-cascade.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/affiliate-offers/kind-cascade.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/affiliate-offers/kind-cascade.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/affiliate-offers/kind-cascade.mjs",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/affiliate-profile/code.d.mts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/affiliate-profile/code.d.mts",
@@ -25379,6 +25399,18 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/audit/delta.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/audit/delta.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/audit/delta.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/audit/delta.mjs",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/audit/mastermind-events.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/audit/mastermind-events.ts",
@@ -25394,6 +25426,18 @@
       "file": "src/lib/audit/offer-history.mjs",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/audit/offer-history.mjs",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/audit/structured-meta.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/audit/structured-meta.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/audit/structured-meta.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/audit/structured-meta.mjs",
       "nodeType": "lib"
     },
     {
@@ -27328,11 +27372,11 @@
         "locations": [
           {
             "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "line": 17
+            "line": 18
           },
           {
             "file": "src/app/api/affiliate-profiles/route.ts",
-            "line": 21
+            "line": 22
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -27590,11 +27634,11 @@
         "locations": [
           {
             "file": "src/app/api/affiliate-accounts/[id]/route.ts",
-            "line": 17
+            "line": 18
           },
           {
             "file": "src/app/api/affiliate-accounts/route.ts",
-            "line": 17
+            "line": 18
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -29920,8 +29964,8 @@
           },
           {
             "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "startLine": 91,
-            "endLine": 110
+            "startLine": 92,
+            "endLine": 111
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30151,13 +30195,13 @@
         "locations": [
           {
             "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "startLine": 15,
-            "endLine": 35
+            "startLine": 16,
+            "endLine": 36
           },
           {
             "file": "src/app/api/affiliate-profiles/route.ts",
-            "startLine": 15,
-            "endLine": 39
+            "startLine": 16,
+            "endLine": 40
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30214,13 +30258,13 @@
         "locations": [
           {
             "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "startLine": 14,
-            "endLine": 34
+            "startLine": 15,
+            "endLine": 35
           },
           {
             "file": "src/app/api/affiliate-profiles/route.ts",
-            "startLine": 14,
-            "endLine": 38
+            "startLine": 15,
+            "endLine": 39
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30387,8 +30431,8 @@
           },
           {
             "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "startLine": 93,
-            "endLine": 112
+            "startLine": 94,
+            "endLine": 113
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30618,13 +30662,13 @@
         "locations": [
           {
             "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "startLine": 18,
-            "endLine": 37
+            "startLine": 19,
+            "endLine": 38
           },
           {
             "file": "src/app/api/affiliate-profiles/route.ts",
-            "startLine": 22,
-            "endLine": 41
+            "startLine": 23,
+            "endLine": 42
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30670,8 +30714,8 @@
           },
           {
             "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "startLine": 94,
-            "endLine": 113
+            "startLine": 95,
+            "endLine": 114
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30994,13 +31038,13 @@
         "locations": [
           {
             "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "startLine": 17,
-            "endLine": 36
+            "startLine": 18,
+            "endLine": 37
           },
           {
             "file": "src/app/api/affiliate-profiles/route.ts",
-            "startLine": 21,
-            "endLine": 40
+            "startLine": 22,
+            "endLine": 41
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -31261,8 +31305,8 @@
           },
           {
             "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "startLine": 92,
-            "endLine": 111
+            "startLine": 93,
+            "endLine": 112
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -31450,13 +31494,13 @@
         "locations": [
           {
             "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "startLine": 19,
-            "endLine": 38
+            "startLine": 20,
+            "endLine": 39
           },
           {
             "file": "src/app/api/affiliate-profiles/route.ts",
-            "startLine": 23,
-            "endLine": 42
+            "startLine": 24,
+            "endLine": 43
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -32142,9 +32186,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3849,
+    "edge": 3852,
     "gate": 378,
-    "total": 4227
+    "total": 4230
   },
   "playbookBasenameConflict": []
 }

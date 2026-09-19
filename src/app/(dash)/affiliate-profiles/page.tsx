@@ -63,7 +63,7 @@ export default async function AffiliateProfilesPage({
           select: {
             networkKey: true,
             selfHostedOfferId: true,
-            selfHostedOffer: { select: { projectCode: true } },
+            selfHostedOffer: { select: { projectCode: true, affiliateNetwork: true } },
           },
         },
         _count: { select: { participations: true } },
@@ -296,7 +296,7 @@ function distinctNetworkDisplayNames(
   accounts: Array<{
     networkKey: string;
     selfHostedOfferId: number | null;
-    selfHostedOffer: { projectCode: string | null } | null;
+    selfHostedOffer: { projectCode: string | null; affiliateNetwork: string | null } | null;
   }>,
 ): string[] {
   const set = new Set<string>();

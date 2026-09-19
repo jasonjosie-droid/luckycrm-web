@@ -9,7 +9,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, checkApiRole } from '@/lib/auth';
 import { visibleProfilesFilter } from '@/lib/access';
-import { audit, ipFromRequest } from '@/lib/audit';
+import { ipFromRequest } from '@/lib/audit';
+import { emitStructuredAudit } from '@/lib/audit/structured-meta.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -161,11 +162,15 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       data,
       include: { owner: { select: { id: true, name: true, email: true } } },
     });
-    await audit(session, {
+    await emitStructuredAudit(session, {
       action: 'AFFILIATE_PROFILE.UPDATE',
       target: 'affiliate-profile',
       targetId: profileId,
-      meta: { changed: Object.keys(data), profileCode: updated.profileCode },
+      meta: {
+        kind: 'PROFILE',
+        after: data,
+        extras: { changed: Object.keys(data), profileCode: updated.profileCode },
+      },
       ip: ipFromRequest(req),
     });
     return NextResponse.json({ ok: true, profile: updated });
