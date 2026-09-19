@@ -18,7 +18,7 @@ import { computeFundKpiVnd } from './fund-kpi-vnd.mjs';
 // qua path này. Contribs/Expenses/FundContribution vẫn giữ đường quy đổi cũ
 // qua `rateUsd` (VND/USD) do caller nhập tay — legacy accounting path, không
 // thuộc scope K3a.
-function amountToUsd(amount: number, currency: string, rateUsd: number | null): number | null {
+export function amountToUsd(amount: number, currency: string, rateUsd: number | null): number | null {
   if (currency === 'USD') return amount;                        // đơn vị duy nhất được phép 1:1 với USD
   if (!rateUsd || rateUsd === 0) return null;                   // 🟥 CẤM `?? 0` ở caller — loại + đếm
   return amount / rateUsd;                                      // rate=VND/USD, amount(VND)/rate=USD
