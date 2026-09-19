@@ -106,6 +106,13 @@ Zero token minted (reused `--aac-surface`, `--aac-ink`, `--aac-line`, `--aac-rad
 ## §8 · Debt (deferred to kỳ 5 or later · Master phán)
 
 - **K-TEST-INFRA-JITI**: `tests/theme-guard.test.mjs` FAILS at 42eb3559 baseline (`Cannot find module 'jiti'`). Pre-existing infra concern (verified via `git stash` on my branch — same failure before my changes). NOT ε responsibility. Recommend Jason resolve at wakeup or spawn separate infra kỳ.
+- **K-CHROME-MCP-INFRA-UNAVAILABLE (Option 4 · Master 9 phán 20/09)**: Chrome DevTools port 127.0.0.1:9222 unavailable in kỳ 4 session · Master-launch classifier DENIED · Jason offline blocks manual launch. Consequence:
+  - ε mắt-5b post-Deploy prod outcome probe **DEFERRED**
+  - ε 6-axis pre-merge probe on `/affiliate-offers/16` **DEFERRED** (D443 mắt-6a not enforceable this kỳ)
+  - ε responsive probe at 360/768/1440 on `/affiliate-accounts` **DEFERRED**
+  - Static component test `tests/kt-money-network-tablist-v2.test.mjs` (14 asserts · all pass) covers structural invariants
+  - Playwright viewport spec `tests/e2e/kt-money-network-tablist-responsive.spec.ts` (opt-in `KT_MONEY_RESPONSIVE=1`) provides ratchet for post-infra-resolve manual invocation
+  - Jason resolves Chrome infra at wakeup · runs deferred probes for all 5 sub-blocks (α/β/γ/δ/ε) · HotFix same branch if any regression per D443 discipline. Applies uniformly across kỳ 4.
 
 ## §9 · §NÂNG-LUẬT candidates
 
