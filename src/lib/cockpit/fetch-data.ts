@@ -228,6 +228,19 @@ type AccountRow = {
   campaignsImpressions: number | null;
   topAds: string | null;
   affiliateOfferId: number | null;
+  // 🟥 K-MONEY-GRAIN kỳ 4 M4 (2026-09-20 · D436 + D437) — RefLink →
+  // Participation → Profile → owner join for the Profile Code + owner name
+  // chip in AdsTab. All fields nullable; account may lack a refLink binding
+  // (legacy pre-M2) or the refLink may point at a participation whose
+  // profile has no owner set. See `refRows` builder for label resolution.
+  refLink: {
+    participation: {
+      profile: {
+        profileCode: string | null;
+        owner: { name: string | null } | null;
+      } | null;
+    } | null;
+  } | null;
 };
 
 const ACCOUNT_SELECT = {
@@ -249,6 +262,23 @@ const ACCOUNT_SELECT = {
   campaignsImpressions: true,
   topAds: true,
   affiliateOfferId: true,
+  // K-MONEY-GRAIN kỳ 4 M4 · D436 owner-prefix semantic · join hop chain for
+  // the AdsTab chip. Optional nested selects keep the projection shape stable
+  // for accounts with no refLink binding.
+  refLink: {
+    select: {
+      participation: {
+        select: {
+          profile: {
+            select: {
+              profileCode: true,
+              owner: { select: { name: true } },
+            },
+          },
+        },
+      },
+    },
+  },
 } as const;
 
 /** Load AffiliateOffer + kiểm quyền workspace. Không tìm thấy → null (404 upstream). */
@@ -484,12 +514,24 @@ async function assemble(ctx: Ctx): Promise<CockpitPayload> {
       // theo ref (số ref/project thường ≤ 10). Cận trên KHÔNG mở rộng.
       const commRef = { commAccrualUsd: 0, commCashUsd: 0 }; // sẽ tính dưới
       const money = aggregateAccounts(accs, commRef, { totalBonusVisible: ctx.totalBonusVisible });
+      // K-MONEY-GRAIN kỳ 4 M4 · D436 owner-prefix — first account with a
+      // full refLink→participation→profile chain wins the label. In practice
+      // every account under a single ref should share the same profile, so
+      // this reduces to "any" rather than "pick canonical"; the nullable
+      // fall-through preserves legacy pre-M2 rows (refLink unset).
+      const firstProfile = accs
+        .map((a) => a.refLink?.participation?.profile)
+        .find((p): p is NonNullable<typeof p> => p != null);
+      const profileCode = firstProfile?.profileCode ?? null;
+      const ownerName = firstProfile?.owner?.name ?? null;
       return {
         refId: r.id,
         refCode: r.refCode,
         landingDomain: r.landingDomain,
         offerName: r.offerName,
         cidCount: accs.length,
+        profileCode,
+        ownerName,
         ...money,
       };
     });
@@ -522,12 +564,18 @@ async function assemble(ctx: Ctx): Promise<CockpitPayload> {
     const target = refs.find((r) => r.id === ctx.refId)!;
     const accs = accountsAll;
     const money = aggregateAccounts(accs, comm, { totalBonusVisible: ctx.totalBonusVisible });
+    // K-MONEY-GRAIN kỳ 4 M4 · D436 owner-prefix · header parity với refRows.
+    const firstProfile = accs
+      .map((a) => a.refLink?.participation?.profile)
+      .find((p): p is NonNullable<typeof p> => p != null);
     header = {
       refId: target.id,
       refCode: target.refCode,
       landingDomain: target.landingDomain,
       offerName: target.offerName,
       cidCount: accs.length,
+      profileCode: firstProfile?.profileCode ?? null,
+      ownerName: firstProfile?.owner?.name ?? null,
       ...money,
     };
   } else {

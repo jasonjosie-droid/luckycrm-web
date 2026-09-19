@@ -485,6 +485,17 @@ export async function OfferCockpitView({
                           {r.refCode ? `?via=${r.refCode}` : '—'}
                         </span>
                       </a>
+                      {/* [!] K-MONEY-GRAIN kỳ 4 M4 (D436) — Profile Code owner
+                          chip renders when the ref is bound to a participation
+                          whose profile has an owner. Null-safe: both fields
+                          absent leave the anchor cell as-is. */}
+                      {r.profileCode && r.ownerName && (
+                        <span className="aod-owner-chip" data-net="violet" title={`${r.profileCode} · ${r.ownerName}`}>
+                          <span className="aod-owner-code">{r.profileCode}</span>
+                          <span className="aod-owner-sep"> · </span>
+                          <span className="aod-owner-name">{r.ownerName}</span>
+                        </span>
+                      )}
                     </td>
                     <td className="aod-td aod-affprof__cell-linkref">
                       <div className="aod-linkref">
