@@ -20,7 +20,7 @@ import { MSIcon } from '@/components/shell/icons';
 import { CopyBtn } from '@/components/copy/CopyBtn';
 import { avatarHue, HUE_STYLES } from '@/lib/color-hash';
 import { AffiliateProfilePicker } from '@/components/pickers/AffiliateProfilePicker';
-import { InlineToastProvider } from '@/components/toast/InlineToast';
+import { InlineToastProvider, useInlineToast } from '@/components/toast/InlineToast';
 import { MONEY_LABELS } from '@/lib/field-registry';
 import { FormGroup } from '@/components/master-data-detail';
 
@@ -88,6 +88,9 @@ export type ProfileFormProps = {
   canSeeSecret: boolean;
   canManage: boolean;
   participations: ParticipationRow[];
+  // K-MONEY-GRAIN β · HF-Bug3 · server truth (hasWsRole 'LEADER' in
+  // ProfileTab.tsx). Default false ⇒ zero visual delta for pre-β consumers.
+  canGenerateOfferCode?: boolean;
 };
 
 type OfferFormState = OfferProfileInitial;
@@ -99,7 +102,7 @@ const REG_STATUS_OPTIONS: TaxonomyValue[] = [
   { value: 'Rejected', parentValue: null },
 ];
 
-export function ProfileForm({ offerId, initial, taxonomies, showMoney, canSeeSecret, canManage, participations }: ProfileFormProps) {
+export function ProfileForm({ offerId, initial, taxonomies, showMoney, canSeeSecret, canManage, participations, canGenerateOfferCode = false }: ProfileFormProps) {
   const [form, setForm] = useState<OfferFormState>(initial);
   const [accountEdits, setAccountEdits] = useState<AccountEditsMap>({});
   const [pending, startTransition] = useTransition();
@@ -268,12 +271,14 @@ export function ProfileForm({ offerId, initial, taxonomies, showMoney, canSeeSec
     <InlineToastProvider>
     <form onSubmit={onSubmit} className="aod-profile-form">
       <HoSoDuAnCard
+        offerId={offerId}
         form={form}
         setField={setField}
         taxonomies={taxonomies}
         nicheOptions={nicheOptions}
         pickTier={pickTier}
         showMoney={showMoney}
+        canGenerateOfferCode={canGenerateOfferCode}
       />
 
       <section className="aod-card aod-profiles-card">
@@ -339,15 +344,56 @@ export function ProfileForm({ offerId, initial, taxonomies, showMoney, canSeeSec
 // ─── Hồ sơ dự án · spec:405-452 · 4 groups ────────────────────────────
 
 function HoSoDuAnCard({
-  form, setField, taxonomies, nicheOptions, pickTier, showMoney,
+  offerId, form, setField, taxonomies, nicheOptions, pickTier, showMoney, canGenerateOfferCode,
 }: {
+  offerId: number;
   form: OfferProfileInitial;
   setField: <K extends keyof OfferProfileInitial>(k: K, v: OfferProfileInitial[K]) => void;
   taxonomies: TaxonomyMap;
   nicheOptions: TaxonomyValue[];
   pickTier: (field: 'minPay' | 'trafficMonthly', v: string) => void;
   showMoney: boolean;
+  canGenerateOfferCode: boolean;
 }) {
+  // K-MONEY-GRAIN β · HF-Bug3 · button visible IFF projectCode==null AND role
+  // >=LEADER. Path A optimistic form update on success (setField flips
+  // visibility condition · button vanishes instantly · matches setField idiom
+  // used throughout · InlineToast surfaces widened+length hint).
+  const toast = useInlineToast();
+  const [genPending, setGenPending] = useState(false);
+  const showGenButton = form.projectCode == null && canGenerateOfferCode;
+  async function generateCode() {
+    if (genPending) return;
+    setGenPending(true);
+    try {
+      const res = await fetch(`/api/affiliate-offers/${offerId}/generate-code`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        const errText = data.error === 'already-generated'
+          ? `Mã đã có · ${data.current ?? ''}`
+          : data.error === 'landing-domain-empty'
+          ? 'Landing domain trống · không phát được mã'
+          : data.error === 'forbidden'
+          ? 'Cần LEADER trở lên'
+          : (data.message || data.error || `Lỗi ${res.status}`);
+        toast.show(errText, 'error');
+        return;
+      }
+      setField('projectCode', String(data.code));
+      const widenHint = data.widened
+        ? ` (mở rộng ${data.length} ký tự · do trùng)`
+        : '';
+      toast.show(`Đã phát mã ${data.code}${widenHint}`, 'ok');
+    } catch (err) {
+      toast.show(String((err as Error).message), 'error');
+    } finally {
+      setGenPending(false);
+    }
+  }
   return (
     <section className="aod-card aod-hoso-card">
       <header className="aod-card__head">
@@ -365,7 +411,22 @@ function HoSoDuAnCard({
       <div className="aod-card__body aod-hoso-body">
         <FormGroup variant="aod" title="Định danh" delay={0.05}>
           <FieldSkin label="Mã dự án" hint="cố định lúc tạo" locked>
-            <input className="aod-input-skin aod-input-skin--locked" value={form.projectCode ?? ''} readOnly placeholder="—" />
+            <div className="aod-input-row">
+              <input className="aod-input-skin aod-input-skin--locked" value={form.projectCode ?? ''} readOnly placeholder="—" />
+              {showGenButton && (
+                <button
+                  type="button"
+                  className="aod-btn-quiet aod-btn-quiet--gen-code"
+                  onClick={generateCode}
+                  disabled={genPending}
+                  aria-busy={genPending}
+                  title="Phát Mã dự án từ landing domain (LEADER+)"
+                >
+                  <MSIcon name="auto_awesome" size={12} />
+                  {genPending ? 'Đang phát…' : 'Phát mã'}
+                </button>
+              )}
+            </div>
           </FieldSkin>
           <FieldSkin label="Landing domain *" hint="cố định lúc tạo" locked>
             <input className="aod-input-skin aod-input-skin--locked" value={form.landingDomain} readOnly />

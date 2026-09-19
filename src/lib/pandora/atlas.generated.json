@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-09-15T15:01:22+07:00",
-  "gitSha": "5db4a237",
+  "generatedAt": "2026-09-15T15:12:27+07:00",
+  "gitSha": "42eb3559",
   "counts": {
     "pages": 75,
-    "apiRoutes": 229,
+    "apiRoutes": 230,
     "models": 105,
     "libs": 224,
     "navItems": 49,
@@ -13,17 +13,17 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
-    "drift": 309,
+    "drift": 310,
     "edges": 1482,
-    "gates": 310,
+    "gates": 311,
     "unmappedSources": 0,
     "duplicateSymbols": 128,
     "duplicateBlocks": 118,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
     "totalLoadEdge": 3849,
-    "totalLoadGate": 377,
-    "totalLoadTotal": 4226,
+    "totalLoadGate": 378,
+    "totalLoadTotal": 4227,
     "playbookBasenameConflict": 0,
     "found": 670,
     "scanned": 670,
@@ -591,6 +591,14 @@
       "path": "/api/affiliate-accounts/[id]/reveal-password",
       "file": "src/app/api/affiliate-accounts/[id]/reveal-password/route.ts",
       "hash": "883c0e6d",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/affiliate-offers/[id]/generate-code",
+      "file": "src/app/api/affiliate-offers/[id]/generate-code/route.ts",
+      "hash": "043db9ed",
       "methods": [
         "POST"
       ]
@@ -5758,6 +5766,12 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/affiliate-accounts/[id]/reveal-password",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/affiliate-offers/[id]/generate-code",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -17945,6 +17959,23 @@
       "evidence": [
         "helper:requireSession@20",
         "helper:checkApiRole@52"
+      ],
+      "inlineSignals": []
+    },
+    {
+      "node": "/api/affiliate-offers/[id]/generate-code",
+      "nodeType": "api",
+      "file": "src/app/api/affiliate-offers/[id]/generate-code/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn",
+        "role",
+        "ws"
+      ],
+      "evidence": [
+        "helper:checkApiRole@22",
+        "helper:scopeWorkspaceId@35"
       ],
       "inlineSignals": []
     },
@@ -32100,8 +32131,8 @@
   ],
   "totalLoad": {
     "edge": 3849,
-    "gate": 377,
-    "total": 4226
+    "gate": 378,
+    "total": 4227
   },
   "playbookBasenameConflict": []
 }

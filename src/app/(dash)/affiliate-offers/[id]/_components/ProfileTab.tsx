@@ -162,6 +162,7 @@ export async function ProfileTab({ offer, showMoney, session }: ProfileTabProps)
         showMoney={showMoney}
         canSeeSecret={canSeeSecret}
         canManage={canManage}
+        canGenerateOfferCode={canManage}
         participations={rows}
       />
     </div>
