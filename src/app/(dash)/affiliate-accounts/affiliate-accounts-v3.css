@@ -360,7 +360,9 @@
   }
   .aac-tablist-mobile-panel-header-kbd {
     font-family: var(--aac-mono, ui-monospace, 'Geist Mono', monospace);
-    color: var(--aac-mute-2);
+    /* WCAG §1d fix (Master 9 phán 21/09) — mute-2 (#a1a1aa) hits 2.56:1
+     * on white panel bg (fail ≥4.5:1); bump to --aac-mute (#71717a) = 4.83:1. */
+    color: var(--aac-mute);
     letter-spacing: 0;
     text-transform: none;
   }
