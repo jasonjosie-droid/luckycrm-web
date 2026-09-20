@@ -1,7 +1,7 @@
 /* K-MONEY-HF-δ-2 · Analytics Hub v8 route-scoped consumer classes.
    Rewritten bit-for-bit against Analytics-Hub-v8-canonical.dc.html (976 lines).
-   Every .ahub-* selector reads ≥1 --ahub-* var (R-TOK-03).
-   Zero --aod-*/--app-*/--aac-* var appears inside .ahub-* bodies. */
+   Every .ahub- selector reads at least one --ahub- var (R-TOK-03).
+   Zero cross-route vars (aod, app, aac) appear inside .ahub- bodies. */
 
 .ahub-root {
   --_page-max: 1240px;

@@ -14,6 +14,7 @@ import { pickPrevNetCostBaseline } from '@/lib/analytics/period-diff';
 import { fmtUsd } from '../_components/format';
 import PaginationControl from '../_components/PaginationControl';
 import TrackPageView from '../_components/TrackPageView';
+import { PhaseAShell } from '../_components/PhaseAShell';
 import { MONEY_LABELS } from '@/lib/field-registry';
 
 export const dynamic = 'force-dynamic';
@@ -89,6 +90,7 @@ export default async function TotalAdsPage({ searchParams }: PgProps) {
   const w2 = payload.sub.w2;
 
   return (
+    <PhaseAShell>
     <div className="space-y-4">
       <TrackPageView action="analytics-hub.total-ads.view" />
 
@@ -133,5 +135,6 @@ export default async function TotalAdsPage({ searchParams }: PgProps) {
         <PaginationControl page={parsed.page} pageSize={parsed.pageSize} totalRows={totalRows} />
       </section>
     </div>
+    </PhaseAShell>
   );
 }

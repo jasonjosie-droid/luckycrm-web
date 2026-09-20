@@ -47,6 +47,8 @@ export default function AnalyticsHubV8Page() {
           variant="ahub"
           healthBucket={data.healthBucket}
           netProfitLabel={data.netProfitLabel}
+          modeLabel="Accrual"
+          periodLabel={data.periodLabel}
           whySentence={data.whySentence}
           cashPnlLabel={data.cashPnlLabel}
           accrualPnlLabel={data.accrualPnlLabel}

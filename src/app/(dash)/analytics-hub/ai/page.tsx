@@ -9,6 +9,7 @@ import { requireSession } from '@/lib/auth';
 import { visibleCidList } from '@/lib/access';
 import InsightBadge from '@/components/InsightBadge';
 import { relTime } from '@/lib/format';
+import { PhaseAShell } from '../_components/PhaseAShell';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,6 +31,7 @@ export default async function AnalyticsHubAiPage({ searchParams }: { searchParam
   const KINDS = ['HEALTH', 'BUDGET', 'ANOMALY', 'SUMMARY'];
 
   return (
+    <PhaseAShell>
     <div>
       <h1 className="text-2xl font-strong mb-1">AI insights</h1>
       <p className="muted text-sm mb-4">Insight do Claude / Gemini generate. Bấm vào card để xem chi tiết, hoặc vào account detail để generate mới.</p>
@@ -72,5 +74,6 @@ export default async function AnalyticsHubAiPage({ searchParams }: { searchParam
         ))}
       </div>
     </div>
+    </PhaseAShell>
   );
 }

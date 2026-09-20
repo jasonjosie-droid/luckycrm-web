@@ -16,6 +16,7 @@ import { resolveSort } from '@/lib/analytics/whitelist-sort';
 import { fmtUsd } from '../_components/format';
 import PaginationControl from '../_components/PaginationControl';
 import TrackPageView from '../_components/TrackPageView';
+import { PhaseAShell } from '../_components/PhaseAShell';
 import { MONEY_LABELS } from '@/lib/field-registry';
 
 export const dynamic = 'force-dynamic';
@@ -59,6 +60,7 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
   const paged = rows.slice((parsed.page - 1) * parsed.pageSize, parsed.page * parsed.pageSize);
 
   return (
+    <PhaseAShell>
     <div className="space-y-4">
       <TrackPageView action="analytics-hub.top-projects.view" />
 
@@ -143,6 +145,7 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
         <PaginationControl page={parsed.page} pageSize={parsed.pageSize} totalRows={totalRows} />
       </section>
     </div>
+    </PhaseAShell>
   );
 }
 
