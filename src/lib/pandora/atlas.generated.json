@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-20T10:09:50+07:00",
-  "gitSha": "eec6e751",
+  "generatedAt": "2026-09-20T18:28:50+07:00",
+  "gitSha": "de0f57e3",
   "counts": {
     "pages": 75,
     "apiRoutes": 232,
@@ -27365,7 +27365,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/affiliate-accounts/AffiliateAccountsListClient.tsx",
-            "line": 32
+            "line": 38
           },
           {
             "file": "src/lib/color-hash.ts",
@@ -28016,7 +28016,7 @@
           },
           {
             "file": "src/app/(dash)/affiliate-accounts/AffiliateAccountsListClient.tsx",
-            "line": 47
+            "line": 53
           },
           {
             "file": "src/app/(dash)/affiliate-offers/[id]/_components/CommissionTab.tsx",
@@ -29116,7 +29116,7 @@
           },
           {
             "file": "src/app/(dash)/affiliate-accounts/AffiliateAccountsListClient.tsx",
-            "line": 56
+            "line": 68
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"

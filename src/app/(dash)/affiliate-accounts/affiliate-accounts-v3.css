@@ -1298,3 +1298,7 @@ a.aac-related-item:hover {
 /* K-MONEY-ε HF-2 (20/09 v2 · retired 21/09 v3) — scroll+snap + native <select>
  * REMOVED. v3 wrap-chip layout + mobile disclosure lives in §TABLIST BY
  * NETWORK block above (lines 104+) + §MOBILE DISCLOSURE TABLIST block. */
+
+/* K-MONEY-ε HF-2 follow-up · caller contract ε.6.1 (D444) · "Tất cả" hero tile
+   neutral solid · appended (DS baselines key file:line · do not shift) */
+.aac-net-hero-icon[data-net="all"] { background: var(--aac-net-all); }

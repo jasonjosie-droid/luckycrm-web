@@ -1,4 +1,7 @@
 // kt-aac-list-tablist (K-AFFPROFILE-PAGES-V2 · kỳ 3 · γ (w-app-g) · 2026-09-15)
+// UNION bump · K-MONEY-ε HF-2 follow-up (D444 caller contract ε.6.1 · 2026-09-20):
+// "Tất cả" tab prepended by the list client · default activeKey 'all' ·
+// count = Σ networks · union rows dedupe by id · both kind columns in 'all'.
 //
 // Source-truth guards for `/affiliate-accounts` list page (D441 tablist by
 // Network · empty-workspace fallback · marketplace vs self-hosted col
@@ -44,15 +47,59 @@ test('list client consumes NetworkTablist from shared component barrel', () => {
 
 /* ══════════ Kind-based column divergence (marketplace vs self-hosted) ══════════ */
 
-test('client renders "Program (Offer)" column only in self-hosted tab', () => {
+test('client renders "Program (Offer)" column in self-hosted tab (and in "Tất cả")', () => {
   assert.match(listClient, /Program \(Offer\)/, 'header "Program (Offer)" required per Canvas 2 self-hosted preview');
-  assert.match(listClient, /isSelfHostedNetwork\s*\?/, 'divergence gated on isSelfHostedNetwork flag');
+  assert.match(listClient, /const showOfferCol = isAll \|\| isSelfHostedNetwork;/,
+    'offer col gated on isSelfHostedNetwork flag · forced on for "Tất cả"');
+  assert.match(listClient, /\{showOfferCol \? <th[^>]*>Program \(Offer\)<\/th> : null\}/);
 });
 
-test('client renders "Payout method" column only in marketplace tab', () => {
+test('client renders "Payout method" column in marketplace tab (and in "Tất cả")', () => {
   assert.match(listClient, /Payout method/, 'marketplace col header per Canvas 2 spec:239-241');
-  assert.match(listClient, /isSelfHostedNetwork\s*\?\s*null\s*:/,
-    'Payout col rendered when !isSelfHostedNetwork');
+  assert.match(listClient, /const showPayoutCol = isAll \|\| !isSelfHostedNetwork;/,
+    'payout col rendered when !isSelfHostedNetwork · forced on for "Tất cả"');
+  assert.match(listClient, /\{showPayoutCol \? <th[^>]*>Payout method<\/th> : null\}/);
+});
+
+/* ══════════ "Tất cả" caller contract (ε.6.1 · D444) ══════════ */
+
+test('client prepends "Tất cả" tab first with key all · hueSlug all (ε.6.1 caller contract)', () => {
+  assert.match(listClient, /const ALL_KEY = ['"]all['"];/);
+  assert.match(
+    listClient,
+    /const tabs = useMemo<NetworkTab\[\]>\(\s*\(\) => \[\s*\{\s*key: ALL_KEY,\s*displayName: ['"]Tất cả['"],/,
+    '"Tất cả" object must be the FIRST element of the tabs array',
+  );
+  assert.match(listClient, /hueSlug: ['"]all['"],/);
+  assert.match(listClient, /\},\s*\.\.\.networks,\s*\],\s*\[networks\],\s*\);/,
+    'networks spread AFTER the "Tất cả" object');
+  assert.match(listClient, /<NetworkTablist\s+networks=\{tabs\}/, 'NetworkTablist consumes tabs (not raw networks)');
+});
+
+test('"Tất cả" count is Σ networks[].count', () => {
+  assert.match(listClient, /count: networks\.reduce\(\(sum, n\) => sum \+ n\.count, 0\),/);
+});
+
+test('default activeKey is "all"', () => {
+  assert.match(listClient, /useState<string>\(ALL_KEY\)/);
+  assert.doesNotMatch(listClient, /const firstKey = networks\[0\]/, 'legacy firstKey default removed');
+});
+
+test('"Tất cả" body rows = union of every network in networks order · dedupe by id', () => {
+  assert.match(listClient, /if \(!isAll\) return rowsByNetwork\[activeKey\] \?\? \[\];/);
+  assert.match(listClient, /const seen = new Set<number>\(\);[\s\S]*?for \(const n of networks\) \{[\s\S]*?rowsByNetwork\[n\.key\][\s\S]*?if \(seen\.has\(a\.id\)\) continue;/);
+});
+
+test('"Tất cả" summary lists every network · hero tile keys data-net="all" neutral token', () => {
+  assert.match(listClient, /\.filter\(\(n\) => isAll \|\| n\.key !== activeKey\)/);
+  assert.match(skinCss, /\.aac-net-hero-icon\[data-net="all"\]\s*\{\s*background:\s*var\(--aac-net-all\)/);
+});
+
+test('empty-workspace fallback precedes tablist (0 accounts ⇒ illustration + CTA · no lone "Tất cả" chip)', () => {
+  const fallbackIdx = listClient.indexOf('totalAccounts === 0');
+  const tablistIdx = listClient.indexOf('<NetworkTablist');
+  assert.ok(fallbackIdx > 0 && tablistIdx > 0 && fallbackIdx < tablistIdx,
+    'the totalAccounts === 0 early return must come before the NetworkTablist render');
 });
 
 test('client renders KindTag component (R-COMP-04(d) [data-kind])', () => {
