@@ -69,7 +69,7 @@ export default function AnalyticsHubV8Page() {
           cidNaFootnote={data.cidNaFootnote}
         />
       }
-      signals={<AnalyticsHubSignalsClient signals={data.signals} />}
+      signals={<AnalyticsHubSignalsClient signals={data.signals} resolvedSeed={data.resolvedSeed} />}
       aiPanel={
         <AnalyticsHubAiClient
           providers={AI_PROVIDERS}

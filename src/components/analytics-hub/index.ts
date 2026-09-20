@@ -17,10 +17,10 @@ export { DeltaBreakdownBars } from './DeltaBreakdownBars';
 export type { DeltaBreakdownBarsProps, DeltaBar } from './DeltaBreakdownBars';
 
 export { AttributionPivot } from './AttributionPivot';
-export type { AttributionPivotProps, AttributionRow } from './AttributionPivot';
+export type { AttributionPivotProps, AttributionRow, AttrCell, AttrSeverity } from './AttributionPivot';
 
 export { CashflowTileTriple } from './CashflowTileTriple';
-export type { CashflowTileTripleProps, CashflowTile } from './CashflowTileTriple';
+export type { CashflowTileTripleProps, CashflowTile, CashflowTileKey } from './CashflowTileTriple';
 
 export { SixColPivot } from './SixColPivot';
 export type { SixColPivotProps, PivotRow, PivotAxis, CurrencyMode } from './SixColPivot';

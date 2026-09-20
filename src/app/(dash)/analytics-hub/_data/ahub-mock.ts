@@ -46,6 +46,7 @@ export type AhubMockData = {
   pivotRowsByAxis: Record<PivotAxis, PivotRow[]>;
   cidNaFootnote: string;
   signals: SignalItem[];
+  resolvedSeed: import('@/components/analytics-hub/SignalList').ResolvedItem[];
 };
 
 export function getAnalyticsHubMock(): AhubMockData {
@@ -92,29 +93,42 @@ export function getAnalyticsHubMock(): AhubMockData {
     ],
     attributionRows: [
       {
-        category: 'Commission',
-        loser: { label: 'Offer HEALTH-M04', impactOnNetLabel: '−$4,120', rawLabel: 'raw −$4,120 revenue', deepLinkHref: '/affiliate-offers/16' },
-        winner: { label: 'Offer TTBINH-01', impactOnNetLabel: '+$3,860', rawLabel: 'raw +$3,860 revenue', deepLinkHref: '/affiliate-offers/16' },
+        category: 'Hoa hồng',
+        losers: [
+          { name: 'Offer HEALTH-M04', deltaLabel: '−$4,120', severity: 'high', href: '/affiliate-offers/16', rec: 'Pause -30%' },
+          { name: 'Offer FIN-K11', deltaLabel: '−$1,860', severity: 'med', href: '/affiliate-offers/16' },
+        ],
+        winners: [
+          { name: 'Offer TTBINH-01', deltaLabel: '+$3,860', severity: 'low', href: '/affiliate-offers/16', rec: 'Scale +20%' },
+          { name: 'Offer EVER-L02', deltaLabel: '+$1,220', severity: 'low', href: '/affiliate-offers/16' },
+        ],
       },
       {
-        category: 'Ads',
-        loser: { label: 'CID 12345', impactOnNetLabel: '−$9,340 tác động', rawLabel: 'raw +$9,340 chi', deepLinkHref: '/affiliate-offers/16' },
-        winner: { label: 'CID 67890', impactOnNetLabel: '+$2,180 tác động', rawLabel: 'raw −$2,180 chi', deepLinkHref: '/affiliate-offers/16' },
+        category: 'Total Ads',
+        losers: [
+          { name: 'CID 12345', deltaLabel: '−$9,340', severity: 'crit', href: '/affiliate-offers/16', rec: 'Pause -30%' },
+          { name: 'CID 24680', deltaLabel: '−$3,110', severity: 'high', href: '/affiliate-offers/16' },
+        ],
+        winners: [
+          { name: 'CID 67890', deltaLabel: '+$2,180', severity: 'low', href: '/affiliate-offers/16' },
+        ],
       },
       {
-        category: 'Pay',
-        loser: { label: 'Traffic source Rentee', impactOnNetLabel: '−$1,940 tác động', deepLinkHref: '/affiliate-offers/16' },
-        winner: null,
+        category: 'Total Pay',
+        losers: [
+          { name: 'Traffic source Rentee', deltaLabel: '−$1,940', severity: 'med', href: '/affiliate-offers/16' },
+        ],
+        winners: [],
       },
-      { category: 'Tax + Fee', loser: null, winner: null },
-      { category: 'OpCost', loser: null, winner: null },
+      { category: 'Tax + Fee', losers: [], winners: [] },
+      { category: 'OpCost', losers: [], winners: [] },
     ],
     cashflowTiles: [
-      { key: 'runway', bucketLabel: '3–6 tháng', caption: 'Nguồn Cash on hand chưa nối module. Xem /treasury để cập nhật.', href: '/treasury/fund' },
-      { key: 'cashOnHand', valueLabel: '$182,450', deltaLabel: 'Δ −$4.1K', href: '/treasury/fund' },
-      { key: 'monthlyBurn', valueLabel: '$18,540', deltaLabel: 'Δ +$1.2K', href: '/treasury/reconciliation' },
+      { key: 'incoming', valueLabel: '$31,600', deltaLabel: '▲ +$6,100', deltaDirection: 'up', subLabel: 'so kỳ trước' },
+      { key: 'outstanding', valueLabel: '$8,200', deltaLabel: '▼ +$1,450', deltaDirection: 'down', subLabel: 'so kỳ trước' },
+      { key: 'netPosition', valueLabel: '+$23,400', deltaLabel: '▲ +$4,650', deltaDirection: 'up', subLabel: 'AR − AP', positive: true },
     ],
-    pivotAxes: ['offer', 'cid', 'gateway', 'refLink', 'month', 'category'] as const,
+    pivotAxes: ['offer', 'cid', 'gateway', 'month', 'category'] as const,
     pivotDefaultAxis: 'offer',
     pivotRowsByAxis: {
       offer: [
@@ -129,9 +143,6 @@ export function getAnalyticsHubMock(): AhubMockData {
       gateway: [
         { id: 'gw-bidv', name: 'Bank BIDV *1234', spendLabel: '$14,000', revenueLabel: '$15,200', netLabel: '$1,200', roiLabel: '+8.6%', deltaLabel: 'Δ +$0.6K', badgeSeverity: 'info', actionHref: '/treasury/fund' },
       ],
-      refLink: [
-        { id: 'ref-EVR-TTBINH-01-L01', name: 'EVR-TTBINH-01-L01', spendLabel: '$8,400', revenueLabel: '$10,120', netLabel: '$1,720', roiLabel: '+20.5%', deltaLabel: 'Δ +$1.2K', badgeSeverity: 'info', actionHref: '/affiliate-offers/16' },
-      ],
       month: [
         { id: 'm-2026-08', name: 'Tháng 08/2026', spendLabel: '$96,700', revenueLabel: '$84,200', netLabel: '−$12,500', roiLabel: '−12.9%', deltaLabel: 'Δ −$23.3K', badgeSeverity: 'warn' },
       ],
@@ -140,30 +151,23 @@ export function getAnalyticsHubMock(): AhubMockData {
         { id: 'cat-finance', name: 'Finance', spendLabel: '$18,600', revenueLabel: '$22,410', netLabel: '$3,810', roiLabel: '+20.5%', deltaLabel: 'Δ +$1.8K', badgeSeverity: 'info' },
       ],
     },
-    cidNaFootnote: 'CID N/A dùng Offer-level. Commission không breakdown theo CID vì Aff Network trả gộp per Offer.',
+    cidNaFootnote: 'Commission không tách theo CID vì Aff Network trả gộp cho Offer (Q1). Đo hiệu quả CID qua cột Chi và Δ.',
     signals: [
-      {
-        id: 'sig-1',
-        severity: 'crit',
-        label: 'CID 12345 vượt ngưỡng chi',
-        body: 'Ads spend CID 12345 tăng 82% so với kỳ trước · ROI hiện âm 34%. Cân nhắc pause / giới hạn ngân sách.',
-        impactLabel: 'Ước ~$9.3K tác động Net',
-        bonusMarker: false,
-      },
-      {
-        id: 'sig-2',
-        severity: 'warn',
-        label: 'Threshold Advantage · Offer TTBINH-01',
-        body: 'Offer đã vượt ngưỡng payout tier · gợi ý scale +20% trong kỳ tiếp theo.',
-        impactLabel: 'Ước +$1.8K nếu scale',
-        bonusMarker: true,
-      },
-      {
-        id: 'sig-3',
-        severity: 'info',
-        label: 'Reconciliation trễ 5 ngày',
-        body: '3 topup chưa đối soát với BIDV. Xem /treasury/reconciliation để cập nhật.',
-      },
+      { id: 'sig-1', severity: 'crit', text: 'CID 12345 vượt ngưỡng chi · Ads tăng 82% · ROI −34% (cân nhắc pause).', estLabel: '~$9.3K' },
+      { id: 'sig-2', severity: 'high', text: 'Offer HEALTH-M04 ROI âm 34% · duy trì spend $12K (kỳ này −$4.1K).', estLabel: '~$4.1K' },
+      { id: 'sig-3', severity: 'high', text: 'Threshold Advantage · Offer TTBINH-01 vượt tier · gợi ý scale +20%.', estLabel: '+$1.8K', bonusMarker: true },
+      { id: 'sig-4', severity: 'med', text: 'Reconciliation trễ 5 ngày · 3 topup BIDV chưa đối soát.', estLabel: '—' },
+      { id: 'sig-5', severity: 'med', text: 'CID 24680 tăng chi 34% liền 2 kỳ · ROI đang giảm dần.', estLabel: '~$3.1K' },
+      { id: 'sig-6', severity: 'med', text: 'Traffic source Rentee tăng phí 12% mà lượng traffic giảm.', estLabel: '~$1.9K' },
+      { id: 'sig-7', severity: 'low', text: 'Gateway Wise USD số dư mỏng dưới $5K · nạp thêm cân nhắc.', estLabel: '—' },
+      { id: 'sig-8', severity: 'low', text: 'Offer EVER-L02 traffic giữ ổn định · Winner mềm của kỳ.', estLabel: '+$1.2K' },
+      { id: 'sig-9', severity: 'low', text: 'Kỳ này 3 offer chưa đủ 30 ngày baseline · dùng fallback 7d.', estLabel: '—' },
+      { id: 'sig-10', severity: 'low', text: 'Aff Network X trả chậm 4 ngày so với kỳ trước · theo dõi.', estLabel: '—' },
+    ],
+    resolvedSeed: [
+      { id: 'r1', severity: 'med', text: 'CID 99001 bật nhưng 0 chi tiêu 5 ngày · đã pause.', dateLabel: '12/08' },
+      { id: 'r2', severity: 'low', text: 'Gateway Wise USD yêu cầu re-verify · đã submit.', dateLabel: '08/08' },
+      { id: 'r3', severity: 'high', text: 'Offer GAME-X09 tracking lệch 14% · đã hiệu chỉnh.', dateLabel: '03/08' },
     ],
   };
 }

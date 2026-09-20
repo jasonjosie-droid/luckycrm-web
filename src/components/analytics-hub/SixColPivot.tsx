@@ -7,7 +7,7 @@ import { useState, useCallback } from 'react';
 import type { AhubVariant } from './AnalyticsHubShell';
 import { MONEY_LABELS } from '@/lib/field-registry';
 
-export type PivotAxis = 'offer' | 'cid' | 'gateway' | 'refLink' | 'month' | 'category';
+export type PivotAxis = 'offer' | 'cid' | 'gateway' | 'month' | 'category';
 export type CurrencyMode = 'native' | 'usd';
 
 export type PivotRow = {
@@ -36,12 +36,11 @@ const AXIS_LABEL: Record<PivotAxis, string> = {
   offer: 'Offer',
   cid: 'CID',
   gateway: 'Gateway',
-  refLink: 'RefLink',
   month: 'Tháng',
   category: 'Danh mục',
 };
 
-const AXES: PivotAxis[] = ['offer', 'cid', 'gateway', 'refLink', 'month', 'category'];
+const AXES: PivotAxis[] = ['offer', 'cid', 'gateway', 'month', 'category'];
 
 export function SixColPivot(props: SixColPivotProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -59,13 +58,13 @@ export function SixColPivot(props: SixColPivotProps) {
               key={a}
               type="button"
               role="tab"
-              className="ahub-pivot-chip"
+              className="ahub-axis-chip"
               data-active={a === props.axis ? 'true' : 'false'}
               data-selected={a === props.axis ? 'true' : 'false'}
               aria-selected={a === props.axis}
               onClick={() => props.onAxisChange(a)}
             >
-              {AXIS_LABEL[a]}
+              theo {AXIS_LABEL[a]}
             </button>
           ))}
         </div>
