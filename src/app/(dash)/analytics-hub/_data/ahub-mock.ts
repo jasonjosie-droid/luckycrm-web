@@ -15,6 +15,7 @@ import type {
   SignalItem,
   Severity,
 } from '@/components/analytics-hub';
+import type { WhyPart, VerdictChip } from '@/components/analytics-hub/VerdictChipCluster';
 
 export type AhubMockData = {
   title: string;
@@ -29,10 +30,14 @@ export type AhubMockData = {
   cashPnlLabel: string;
   accrualPnlLabel: string;
   runway: RunwayBucket;
+  isMtd: boolean;
+  modeLabel: 'Accrual' | 'Cash';
   burnPerMonthLabel: string;
   netPositionLabel: string;
   deltaVsPriorLabel: string;
   bonusChipInline: string | null;
+  whyParts: WhyPart[];
+  verdictChips: VerdictChip[];
   deltaBars: DeltaBar[];
   attributionRows: AttributionRow[];
   cashflowTiles: [CashflowTile, CashflowTile, CashflowTile];
@@ -57,10 +62,26 @@ export function getAnalyticsHubMock(): AhubMockData {
     cashPnlLabel: 'Cash $84,200',
     accrualPnlLabel: 'Accrual $92,700',
     runway: '3-6m',
-    burnPerMonthLabel: 'Đốt $18.5K / tháng',
-    netPositionLabel: 'Position ròng $42.1K',
-    deltaVsPriorLabel: 'Δ −$8.3K',
+    isMtd: false,
+    modeLabel: 'Accrual',
+    burnPerMonthLabel: '$18.5K',
+    netPositionLabel: '+$42.1K',
+    deltaVsPriorLabel: '−$8.3K',
     bonusChipInline: 'Threshold Advantage +12%',
+    whyParts: [
+      { kind: 'wtxt', text: 'Net' },
+      { kind: 'pR', text: '−$12K' },
+      { kind: 'wtxt', text: 'vì' },
+      { kind: 'pR', text: 'Ads +40%' },
+      { kind: 'wtxt', text: 'át' },
+      { kind: 'pG', text: 'Commission +8%' },
+    ],
+    verdictChips: [
+      { key: 'runway', icon: 'hourglass_top', label: 'Trụ được', value: '3–6 tháng', caption: 'Bucket tháng · nguồn Cash on hand chưa nối module.' },
+      { key: 'burn', icon: 'local_fire_department', label: 'Đốt / tháng', value: '$18.5K', caption: 'Trung bình Ads + Pay + OpCost trong kỳ.' },
+      { key: 'netpos', icon: 'account_balance', label: 'Vị thế ròng', value: '+$42.1K', caption: 'Chờ về − Chưa trả tại /treasury.' },
+      { key: 'delta', icon: 'trending_down', label: 'Δ so kỳ trước', value: '−$8.3K', deltaDirection: 'down', caption: 'Kỳ trước Net +$4K → kỳ này Net −$12K.' },
+    ],
     deltaBars: [
       { label: 'Ads', deltaSigned: -24800, deltaLabel: '−$24,800', kyThisAmountLabel: 'kỳ này $62,180', impactOnNet: 'negative' },
       { label: 'Commission', deltaSigned: 6200, deltaLabel: '+$6,200', kyThisAmountLabel: 'kỳ này $84,200', impactOnNet: 'positive' },

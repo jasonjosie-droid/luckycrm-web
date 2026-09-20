@@ -189,7 +189,20 @@
   white-space: pre-line;
 }
 
-/* ─── S2 · Kết luận · badge + net hero + chip cluster ─────────────── */
+/* ─── S2 · Kết luận · MTD banner + badge + net hero + chip cluster ── */
+.ahub-mtd-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--ahub-warn-bg);
+  border: 1px solid var(--ahub-warn-border);
+  color: var(--ahub-warn-fg);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
 .ahub-verdict-top {
   display: flex;
   align-items: stretch;
@@ -212,6 +225,7 @@
 .ahub-health-badge[data-bucket='DEAD']       { background: var(--ahub-health-dead-bg);       color: var(--ahub-health-dead-fg); }
 .ahub-health-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; opacity: 0.75; }
 .ahub-health-word    { font-size: 30px; font-weight: 800; letter-spacing: 0.04em; margin-top: 2px; }
+.ahub-health-code    { font-size: 11px; font-weight: 600; margin-top: 2px; opacity: 0.75; font-family: 'Geist Mono', ui-monospace, monospace; }
 .ahub-health-desc    { font-size: 12px; font-weight: 500; margin-top: 4px; opacity: 0.9; }
 .ahub-verdict-hero {
   flex: 1;
@@ -250,6 +264,26 @@
   font-size: 13px;
   line-height: 1.55;
 }
+.ahub-why-parts {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 680px;
+}
+.ahub-why-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.ahub-why-pill[data-kind='pR'] { background: var(--ahub-verdict-pR-bg); border: 1px solid var(--ahub-verdict-pR-border); color: var(--ahub-verdict-pR-fg); }
+.ahub-why-pill[data-kind='pG'] { background: var(--ahub-verdict-pG-bg); border: 1px solid var(--ahub-verdict-pG-border); color: var(--ahub-verdict-pG-fg); }
+.ahub-why-pill[data-kind='pA'] { background: var(--ahub-verdict-pA-bg); border: 1px solid var(--ahub-verdict-pA-border); color: var(--ahub-verdict-pA-fg); }
+.ahub-why-pill[data-kind='wtxt'] { background: transparent; border: none; color: var(--ahub-verdict-wtxt-fg); padding: 3px 4px; font-weight: 500; font-size: 14px; }
 .ahub-verdict-inline-chip {
   display: inline-flex;
   align-items: center;
@@ -279,6 +313,22 @@
   padding: 14px 16px;
   background: var(--ahub-surface);
 }
+.ahub-chip-head { display: flex; align-items: center; gap: 8px; }
+.ahub-chip-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--ahub-chip-runway-icon-bg);
+  color: var(--ahub-chip-runway-icon-fg);
+  flex-shrink: 0;
+}
+.ahub-chip-icon[data-chip-icon='burn'] { background: var(--ahub-chip-burn-icon-bg); color: var(--ahub-chip-burn-icon-fg); }
+.ahub-chip-icon[data-chip-icon='netpos'] { background: var(--ahub-chip-netpos-icon-bg); color: var(--ahub-chip-netpos-icon-fg); }
+.ahub-chip-icon[data-chip-icon='delta'][data-delta='up'] { background: var(--ahub-chip-delta-up-bg); color: var(--ahub-chip-delta-up-fg); }
+.ahub-chip-icon[data-chip-icon='delta'][data-delta='down'] { background: var(--ahub-chip-delta-down-bg); color: var(--ahub-chip-delta-down-fg); }
 .ahub-chip-label {
   font-size: 11px;
   font-weight: 700;
@@ -288,14 +338,20 @@
   margin: 0;
 }
 .ahub-chip-value {
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 800;
   color: var(--ahub-ink);
   font-variant-numeric: tabular-nums;
   margin: 0;
+  letter-spacing: -0.01em;
+}
+.ahub-chip-caption {
+  font-size: 10.5px;
+  color: var(--ahub-mute);
+  line-height: 1.5;
 }
 
-/* ─── S3 · Phân rã Δ · bars grid ──────────────────────────────────── */
+/* ─── S3 · Phân rã Δ · bars grid (canonical §S3) ──────────────────── */
 .ahub-delta-card {
   border: 1px solid var(--ahub-line);
   border-radius: 12px;
@@ -323,8 +379,14 @@
   grid-template-columns: 220px minmax(0, 1fr) 200px;
   gap: 16px;
   align-items: center;
-  padding: 12px 0;
+  padding: 9px 0;
   border-bottom: 1px solid var(--ahub-line-2);
+}
+.ahub-delta-row[data-net='true'] {
+  border-top: 1px dashed var(--ahub-line);
+  margin-top: 8px;
+  padding-top: 15px;
+  border-bottom: none;
 }
 .ahub-delta-row:last-child { border-bottom: none; }
 .ahub-delta-name {
@@ -332,9 +394,34 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
+}
+.ahub-delta-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ahub-winner-bg);
+  color: var(--ahub-winner-fg);
+  flex-shrink: 0;
+}
+.ahub-delta-icon[data-impact='negative'] {
+  background: var(--ahub-loser-bg);
+  color: var(--ahub-loser-fg);
+}
+.ahub-delta-icon[data-net='true'] {
+  background: var(--ahub-ink);
+  color: #ffffff;
+}
+.ahub-delta-name-body { min-width: 0; }
+.ahub-delta-name-text {
   font-size: 13px;
   font-weight: 600;
   color: var(--ahub-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ahub-delta-kythis {
   font-size: 11px;
@@ -358,17 +445,26 @@
   position: absolute;
   top: 4px;
   height: 12px;
-  border-radius: 4px;
   background: var(--ahub-bar-positive);
+  opacity: 0.9;
+  border-radius: 2px 99px 99px 2px;
 }
-.ahub-delta-row[data-impact='negative'] .ahub-delta-bar,
-.ahub-delta-row[data-net='true'][data-impact='negative'] .ahub-delta-bar { background: var(--ahub-bar-negative); }
+.ahub-delta-bar[data-side='neg'] {
+  background: var(--ahub-bar-negative);
+  border-radius: 99px 2px 2px 99px;
+}
+.ahub-delta-row[data-net='true'] .ahub-delta-bar {
+  opacity: 1;
+  top: 0;
+  bottom: 0;
+  height: auto;
+}
 .ahub-delta-value {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--ahub-ink);
   font-variant-numeric: tabular-nums;
@@ -376,6 +472,20 @@
 }
 .ahub-delta-row[data-impact='positive'] .ahub-delta-value { color: var(--ahub-bar-positive); }
 .ahub-delta-row[data-impact='negative'] .ahub-delta-value { color: var(--ahub-bar-negative); }
+.ahub-delta-row[data-net='true'] .ahub-delta-value { font-size: 14px; font-weight: 800; }
+.ahub-delta-pct {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--ahub-delta-pct-pos-bg);
+  color: var(--ahub-bar-positive);
+}
+.ahub-delta-pct[data-impact='negative'] {
+  background: var(--ahub-delta-pct-neg-bg);
+  color: var(--ahub-bar-negative);
+}
 
 /* ─── S4 · Attribution 5×3 (canonical grid layout) ────────────────── */
 .ahub-attribution {

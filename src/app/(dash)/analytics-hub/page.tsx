@@ -45,17 +45,16 @@ export default function AnalyticsHubV8Page() {
       verdict={
         <VerdictChipCluster
           variant="ahub"
+          isMtd={data.isMtd}
           healthBucket={data.healthBucket}
           netProfitLabel={data.netProfitLabel}
-          modeLabel="Accrual"
+          modeLabel={data.modeLabel}
           periodLabel={data.periodLabel}
-          whySentence={data.whySentence}
           cashPnlLabel={data.cashPnlLabel}
           accrualPnlLabel={data.accrualPnlLabel}
           runway={data.runway}
-          burnPerMonthLabel={data.burnPerMonthLabel}
-          netPositionLabel={data.netPositionLabel}
-          deltaVsPriorLabel={data.deltaVsPriorLabel}
+          whyParts={data.whyParts}
+          chips={data.verdictChips}
           bonusChipInline={data.bonusChipInline ?? undefined}
         />
       }
