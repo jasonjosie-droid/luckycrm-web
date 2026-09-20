@@ -271,7 +271,23 @@ export type MSIconName =
   | 'key'              // γ vault section title (password reveal card)
   | 'open_in_new'      // γ tab-body-header "Mở trang <Network>" button
   | 'storefront'       // γ marketplace kind badge
-  | 'swap_horiz';      // β Handover pill button
+  | 'swap_horiz'       // β Handover pill button
+  // K-MONEY-HF-δ-2 (2026-09-20 · Analytics Hub v8 canonical · gap-list δ.10.3):
+  // 12 slugs consumed by v8 shell components (AnalyticsHubShell + section
+  // atoms + AI panel controls) per Analytics-Hub-v8-canonical.dc.html.
+  // Each verified against fonts.google.com/icons (Material Symbols Outlined).
+  | 'picture_as_pdf'          // S1 · Export PDF button
+  | 'menu'                    // Mobile · hamburger fab
+  | 'trending_down'           // S2 chip Δ negative + S3 bar
+  | 'warning'                 // S2 MTD warning banner
+  | 'local_fire_department'   // S2 chip · Đốt / tháng
+  | 'ads_click'               // S3 icon · Ads breakdown row
+  | 'home_work'               // S3 icon · OpCost row
+  | 'receipt_long'            // S3 icon · Tax + Fee row
+  | 'filter_alt'              // S8 AI · Phạm vi picker
+  | 'tune'                    // S8 AI · Ngữ cảnh header
+  | 'neurology'               // S8 AI · Model picker
+  | 'auto_awesome';           // S8 AI · Send + Đang phân tích
 
 export function MSIcon({ name, size = 20, style: callerStyle, ...rest }: { name: MSIconName; size?: number } & Omit<React.HTMLAttributes<HTMLSpanElement>, 'name'>) {
   // K-AOD-β-HF4 (2026-09-14 · Jason audit) — TypeScript `Omit<..., 'style'>`

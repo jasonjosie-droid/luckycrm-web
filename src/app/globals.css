@@ -2545,6 +2545,89 @@ html {
   --ahub-ai-answer-fg: #334155;
   --ahub-ai-answer-border: #ede9fe;
   --ahub-ai-demo-watermark: rgba(15, 23, 42, 0.15); /* Patch I · 15% opacity · canonical color slate-900 not zinc-900 */
+
+  /* K-MONEY-HF-δ-2 · δ.11 · 25+ new tokens per canonical bit-for-bit
+     Kỳ 4 HF-2 gap-list authoritative dispatch · Master 9 approved */
+
+  /* S1 period tag chip · MTD amber · Đã đóng sổ green */
+  --ahub-tag-mtd-bg: #fffbeb;    --ahub-tag-mtd-border: #fde68a;    --ahub-tag-mtd-fg: #b45309;
+  --ahub-tag-closed-bg: #f0fdf4; --ahub-tag-closed-border: #bbf7d0; --ahub-tag-closed-fg: #047857;
+
+  /* S1 Cash|Accrual + S6 USD|Native segmented toggle */
+  --ahub-seg-track: #f1f5f9;
+  --ahub-seg-active-bg: #ffffff;
+  --ahub-seg-active-fg: #7c3aed;
+  --ahub-seg-inactive-fg: #64748b;
+
+  /* Kicker eyebrow (Geist Mono violet uppercase · S<n> · <TITLE>) */
+  --ahub-kicker-fg: #7c3aed;
+
+  /* Trust strip mono */
+  --ahub-trust-mono-fg: #64748b;
+  --ahub-trust-value-fg: #0f172a;
+  --ahub-trust-link-fg: #7c3aed;
+  --ahub-trust-link-ok-fg: #047857;
+  --ahub-trust-bg: #f8fafc;
+
+  /* Verdict why-parts pill mix (S2 · pR/pG/pA + wtxt plain) */
+  --ahub-verdict-pR-bg: #fef2f2;  --ahub-verdict-pR-border: #fecaca;  --ahub-verdict-pR-fg: #b91c1c;
+  --ahub-verdict-pG-bg: #ecfdf5;  --ahub-verdict-pG-border: #a7f3d0;  --ahub-verdict-pG-fg: #047857;
+  --ahub-verdict-pA-bg: #fffbeb;  --ahub-verdict-pA-border: #fde68a;  --ahub-verdict-pA-fg: #b45309;
+  --ahub-verdict-wtxt-fg: #475569;
+
+  /* Verdict 4-chip icon slot color (per canonical §S2) */
+  --ahub-chip-runway-icon-bg: #f5f3ff; --ahub-chip-runway-icon-fg: #7c3aed;
+  --ahub-chip-burn-icon-bg: #fffbeb;   --ahub-chip-burn-icon-fg: #d97706;
+  --ahub-chip-netpos-icon-bg: #ecfdf5; --ahub-chip-netpos-icon-fg: #059669;
+  --ahub-chip-delta-up-bg: #ecfdf5;    --ahub-chip-delta-up-fg: #059669;
+  --ahub-chip-delta-down-bg: #fef2f2;  --ahub-chip-delta-down-fg: #dc2626;
+
+  /* S3 pct pill tint */
+  --ahub-delta-pct-pos-bg: rgba(5, 150, 105, 0.12);
+  --ahub-delta-pct-neg-bg: rgba(220, 38, 38, 0.12);
+
+  /* S4 attribution · severity dots + rec chip */
+  --ahub-attr-sev-crit: #dc2626;
+  --ahub-attr-sev-high: #d97706;
+  --ahub-attr-sev-med: #0284c7;
+  --ahub-attr-sev-low: #94a3b8;
+  --ahub-attr-rec-bg: #f5f3ff;
+  --ahub-attr-rec-border: #ddd6fe;
+  --ahub-attr-rec-fg: #7c3aed;
+
+  /* S6 axis chip · pivot header */
+  --ahub-axis-chip-inactive-bg: #ffffff;
+  --ahub-axis-chip-inactive-fg: #475569;
+  --ahub-axis-chip-inactive-border: #e2e8f0;
+  --ahub-axis-chip-active-bg: #f5f3ff;
+  --ahub-axis-chip-active-fg: #7c3aed;
+  --ahub-axis-chip-active-border: #7c3aed;
+  --ahub-pivot-header-bg: #f5f3ff;
+  --ahub-pivot-header-border: #ddd6fe;
+  --ahub-pivot-header-fg: #6d28d9;
+
+  /* S6 badge chip (SAFE · ILLUSION · IMPOSSIBLE · DEAD) */
+  --ahub-badge-safe-bg: #ecfdf5;      --ahub-badge-safe-border: #a7f3d0;  --ahub-badge-safe-fg: #047857;
+  --ahub-badge-illusion-bg: #fffbeb;  --ahub-badge-illusion-border: #fde68a; --ahub-badge-illusion-fg: #b45309;
+  --ahub-badge-impossible-bg: #f0f9ff; --ahub-badge-impossible-border: #bae6fd; --ahub-badge-impossible-fg: #0369a1;
+  --ahub-badge-dead-bg: #fef2f2;      --ahub-badge-dead-border: #fecaca;  --ahub-badge-dead-fg: #b91c1c;
+
+  /* S7 signal severity 4-tier (canonical CRIT/HIGH/MED/LOW) */
+  --ahub-sev-crit: #dc2626;    --ahub-sev-crit-bg: #fef2f2;    --ahub-sev-crit-border: #fecaca;
+  --ahub-sev-high: #d97706;    --ahub-sev-high-bg: #fffbeb;    --ahub-sev-high-border: #fde68a;
+  --ahub-sev-med:  #0284c7;    --ahub-sev-med-bg:  #eff6ff;    --ahub-sev-med-border:  #bae6fd;
+  --ahub-sev-low:  #94a3b8;    --ahub-sev-low-bg:  #f8fafc;    --ahub-sev-low-border:  #e2e8f0;
+
+  /* S8 AI panel dedicated (canonical topbar gradient · dropdown button · send button) */
+  --ahub-ai-topbar-grad: linear-gradient(90deg, #7c3aed, #0284c7);
+  --ahub-ai-submit-grad: linear-gradient(90deg, #7c3aed, #6d28d9);
+  --ahub-ai-submit-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+  --ahub-ai-ddbtn-bg: #ffffff;
+  --ahub-ai-ddbtn-border: #ddd6fe;
+  --ahub-ai-ddbtn-fg: #0f172a;
+  --ahub-ai-menu-bg: #ffffff;
+  --ahub-ai-menu-border: #e2e8f0;
+  --ahub-ai-menu-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
 }
 
 /* ─── §UI-DATEPICKER · V5 · hiệu ứng + focus ring ─────────────────────

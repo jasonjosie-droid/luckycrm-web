@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-20T11:53:02+07:00",
-  "gitSha": "b1f0debc",
+  "generatedAt": "2026-09-20T13:44:39+07:00",
+  "gitSha": "26f6ecb6",
   "counts": {
     "pages": 75,
     "apiRoutes": 232,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 312,
-    "edges": 1496,
+    "edges": 1497,
     "gates": 313,
     "unmappedSources": 0,
     "duplicateSymbols": 130,
     "duplicateBlocks": 114,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3870,
-    "totalLoadGate": 380,
-    "totalLoadTotal": 4250,
+    "totalLoadEdge": 3871,
+    "totalLoadGate": 382,
+    "totalLoadTotal": 4253,
     "playbookBasenameConflict": 0,
-    "found": 698,
-    "scanned": 698,
+    "found": 699,
+    "scanned": 699,
     "unreadable": 0
   },
   "pages": [
@@ -98,42 +98,42 @@
     {
       "href": "/analytics-hub",
       "file": "src/app/(dash)/analytics-hub/page.tsx",
-      "hash": "513d2197"
+      "hash": "9c2f46a1"
     },
     {
       "href": "/analytics-hub/ai",
       "file": "src/app/(dash)/analytics-hub/ai/page.tsx",
-      "hash": "f71d0245"
+      "hash": "f2c52bd7"
     },
     {
       "href": "/analytics-hub/commission",
       "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
-      "hash": "9351d4a3"
+      "hash": "a11c0e85"
     },
     {
       "href": "/analytics-hub/expense",
       "file": "src/app/(dash)/analytics-hub/expense/page.tsx",
-      "hash": "0597f110"
+      "hash": "56d79a7f"
     },
     {
       "href": "/analytics-hub/net-profit",
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "hash": "6f231020"
+      "hash": "b46bf04b"
     },
     {
       "href": "/analytics-hub/top-projects",
       "file": "src/app/(dash)/analytics-hub/top-projects/page.tsx",
-      "hash": "e7ce00d0"
+      "hash": "950e37fd"
     },
     {
       "href": "/analytics-hub/total-ads",
       "file": "src/app/(dash)/analytics-hub/total-ads/page.tsx",
-      "hash": "d041333a"
+      "hash": "a040aa5b"
     },
     {
       "href": "/analytics-hub/total-pay",
       "file": "src/app/(dash)/analytics-hub/total-pay/page.tsx",
-      "hash": "022c26cd"
+      "hash": "3589ea75"
     },
     {
       "href": "/api-keys",
@@ -11321,6 +11321,13 @@
     {
       "from": "/analytics-hub/ai",
       "fromType": "page",
+      "to": "/analytics-hub",
+      "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "/analytics-hub/ai",
+      "fromType": "page",
       "to": "src/components/InsightBadge.tsx",
       "toType": "component",
       "kind": "import"
@@ -21706,13 +21713,9 @@
       "nodeType": "layout",
       "file": "src/app/(dash)/analytics-hub/layout.tsx",
       "publicPolicy": null,
-      "gateStyle": "helper",
-      "locks": [
-        "authn"
-      ],
-      "evidence": [
-        "helper:requireSession@28"
-      ],
+      "gateStyle": "none",
+      "locks": [],
+      "evidence": [],
       "inlineSignals": []
     },
     {
@@ -22005,7 +22008,7 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@16"
+        "helper:requireSession@17"
       ],
       "inlineSignals": []
     },
@@ -22019,16 +22022,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@38"
+        "helper:requireSession@39"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 44
+          "line": 45
         },
         {
           "signal": "page-redirect-gate",
-          "line": 54
+          "line": 55
         }
       ]
     },
@@ -22043,21 +22046,21 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@26",
-        "helper:resolveEffectiveWorkspaceId@51"
+        "helper:requireSession@27",
+        "helper:resolveEffectiveWorkspaceId@52"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 37
+          "line": 38
         },
         {
           "signal": "page-redirect-gate",
-          "line": 47
+          "line": 48
         },
         {
           "signal": "page-redirect-gate",
-          "line": 91
+          "line": 92
         }
       ]
     },
@@ -22071,16 +22074,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@44"
+        "helper:requireSession@45"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 50
+          "line": 51
         },
         {
           "signal": "page-redirect-gate",
-          "line": 65
+          "line": 66
         }
       ]
     },
@@ -22094,16 +22097,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@26"
+        "helper:requireSession@27"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 32
+          "line": 33
         },
         {
           "signal": "page-redirect-gate",
-          "line": 43
+          "line": 44
         }
       ]
     },
@@ -22117,12 +22120,12 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@24"
+        "helper:requireSession@25"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 33
+          "line": 34
         }
       ]
     },
@@ -22136,12 +22139,12 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@25"
+        "helper:requireSession@26"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 34
+          "line": 35
         }
       ]
     },
@@ -23629,6 +23632,12 @@
     },
     {
       "file": "src/app/(dash)/analytics-hub/_components/PaginationControl.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/analytics-hub",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/analytics-hub/_components/PhaseAShell.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/analytics-hub",
       "nodeType": "page"
@@ -27488,7 +27497,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
-            "line": 37
+            "line": 38
           },
           {
             "file": "src/app/(dash)/commission/page.tsx",
@@ -32417,9 +32426,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3870,
-    "gate": 380,
-    "total": 4250
+    "edge": 3871,
+    "gate": 382,
+    "total": 4253
   },
   "playbookBasenameConflict": []
 }

@@ -599,6 +599,7 @@
 {"from":"/alerts","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/alerts","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/alerts","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
+{"from":"/analytics-hub/ai","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
 {"from":"/analytics-hub/ai","fromType":"page","to":"src/components/InsightBadge.tsx","toType":"component","kind":"import"}
 {"from":"/analytics-hub/ai","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/ai","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
