@@ -3,6 +3,9 @@
 // Section header pattern: eyebrow "S<n> · <LABEL>" in Geist Mono violet + h2 title + SPEC aside on right.
 
 import type { ReactNode } from 'react';
+import { SpecAside } from './SpecAside';
+import { AnalyticsHubFooter } from './AnalyticsHubFooter';
+import type { HealthBucket } from './VerdictChipCluster';
 
 export type AhubVariant = 'ahub';
 
@@ -12,11 +15,27 @@ export type AhubSectionSpec = {
   spec?: string;     // SPEC aside text (Geist Mono · optional · toggled by showSpec)
 };
 
+// Canonical line 122 · S2 SPEC line 2 interpolates the two P&L strings (signedMoney) and
+// names the ONE resolved bucket: `badge: bucketOf(cashPnl {{ cashPnlStr }}, accrualPnl
+// {{ accrualPnlStr }}) → ILLUSION`. Fed by the optional shell prop `verdictSummary`.
+export type AhubVerdictSummary = {
+  cashPnlLabel: string;      // canonical cashPnlStr · signedMoney(cashPnl) e.g. "+$46,430"
+  accrualPnlLabel: string;   // canonical accrualPnlStr · signedMoney(accrualPnl) e.g. "−$24,570"
+  healthBucket: HealthBucket;
+};
+
+export function s2SpecText(v?: AhubVerdictSummary): string {
+  const badgeLine = v
+    ? `badge: bucketOf(cashPnl ${v.cashPnlLabel}, accrualPnl ${v.accrualPnlLabel}) → ${v.healthBucket}`
+    : 'badge: bucketOf(cashPnl, accrualPnl) → SAFE/ILLUSION/IMPOSSIBLE/DEAD';
+  return `SPEC · S2 Kết luận\n${badgeLine}\nnguồn: src/lib/analytics/four-tile.ts · KHÔNG do LLM\nrunway: bucket tháng (Patch B) · nguồn chưa nối module\ninteractive: 0`;
+}
+
 const SECTION_SPECS: Record<'s2' | 's3' | 's4' | 's5' | 's6' | 's7' | 's8', AhubSectionSpec> = {
   s2: {
     eyebrow: 'S2 · KẾT LUẬN',
     title: 'Kết quả lợi nhuận & sức bền dòng tiền',
-    spec: 'SPEC · S2 Kết luận\nbadge: bucketOf(cashPnl, accrualPnl) → SAFE/ILLUSION/IMPOSSIBLE/DEAD\nnguồn: src/lib/analytics/four-tile.ts · KHÔNG do LLM\nrunway: bucket tháng (Patch B) · nguồn chưa nối module\ninteractive: 0',
+    spec: s2SpecText(),   // template · SectionHead swaps in s2SpecText(verdictSummary) when provided
   },
   s3: {
     eyebrow: 'S3 · PHÂN RÃ BIẾN ĐỘNG',
@@ -46,23 +65,30 @@ const SECTION_SPECS: Record<'s2' | 's3' | 's4' | 's5' | 's6' | 's7' | 's8', Ahub
   s8: {
     eyebrow: 'S8 · HỎI AI',
     title: 'Trợ lý phân tích AI',
-    spec: 'SPEC · S8 Hỏi AI\nguard: Q7 · hardening + PII mask\nngang hàng S1–S7 · KHÔNG hero · DEMO watermark (Patch I)\ninteractive: 4 (phạm vi · nội dung · model · effort)',
+    spec: 'SPEC · S8 Hỏi AI\nguard: Q7 · hardening + PII mask\nngang hàng S1–S7 · KHÔNG hero · DEMO watermark (Patch I)\ninteractive: 4 (phạm vi · nội dung · model · effort) — Jason yêu cầu',
   },
 };
 
 type SectionId = keyof typeof SECTION_SPECS;
 
-function SectionHead({ id, showSpec }: { id: SectionId; showSpec?: boolean }) {
+function SectionHead({
+  id,
+  showSpec,
+  verdictSummary,
+}: {
+  id: SectionId;
+  showSpec?: boolean;
+  verdictSummary?: AhubVerdictSummary;
+}) {
   const spec = SECTION_SPECS[id];
+  const specText = id === 's2' && verdictSummary ? s2SpecText(verdictSummary) : spec.spec;
   return (
     <div className="ahub-section-head">
       <div>
         <div className="ahub-eyebrow" role="doc-subtitle">{spec.eyebrow}</div>
         <h2 id={`${id}-heading`} className="ahub-h2">{spec.title}</h2>
       </div>
-      {showSpec && spec.spec ? (
-        <aside className="ahub-spec" data-noprint="1">{spec.spec}</aside>
-      ) : null}
+      {showSpec && specText ? <SpecAside text={specText} /> : null}
     </div>
   );
 }
@@ -82,10 +108,12 @@ export type AnalyticsHubShellProps = {
   aiPanel: ReactNode;               // S8 · client
   anchorRail: ReactNode;            // sticky right rail · 8 dots + hover labels
   showSpec?: boolean;               // toggles SPEC aside per section (canonical default: true)
+  verdictSummary?: AhubVerdictSummary; // S2 SPEC line 2 interpolation (canonical line 122)
 };
 
 export function AnalyticsHubShell(props: AnalyticsHubShellProps) {
   const showSpec = props.showSpec ?? true;
+  const verdictSummary = props.verdictSummary;
   return (
     <div className="ahub-root" data-variant={props.variant}>
       <header id="s1" className="ahub-s1" data-screen-label="S1 Header">
@@ -104,7 +132,7 @@ export function AnalyticsHubShell(props: AnalyticsHubShellProps) {
       </div>
       <main className="ahub-main">
         <section id="s2" className="ahub-section" aria-labelledby="s2-heading">
-          <SectionHead id="s2" showSpec={showSpec} />
+          <SectionHead id="s2" showSpec={showSpec} verdictSummary={verdictSummary} />
           {props.verdict}
         </section>
         <section id="s3" className="ahub-section" aria-labelledby="s3-heading">
@@ -131,6 +159,7 @@ export function AnalyticsHubShell(props: AnalyticsHubShellProps) {
           <SectionHead id="s8" showSpec={showSpec} />
           {props.aiPanel}
         </section>
+        <AnalyticsHubFooter />
       </main>
       {props.anchorRail}
     </div>

@@ -173,10 +173,6 @@
   letter-spacing: -0.01em;
   color: var(--ahub-h2-fg);
 }
-.ahub-vh {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
-}
 .ahub-spec {
   font-family: 'Geist Mono', ui-monospace, monospace;
   font-size: 11px;
@@ -187,6 +183,26 @@
   padding: 8px 12px;
   max-width: 360px;
   white-space: pre-line;
+}
+
+/* ==== HF2-D footer ==== */
+/* ─── Footer · Câu hỏi treo (canonical line 541-547) · last child of .ahub-main ─ */
+.ahub-footer {
+  border-top: 1px solid var(--ahub-line);
+  padding: 32px 0 0;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--ahub-mute);
+}
+.ahub-footer-title {
+  color: var(--ahub-mute-2);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.ahub-footer-kbd {
+  margin-top: 14px;
+  color: var(--ahub-mute-3);
 }
 
 /* ─── S2 · Kết luận · MTD banner + badge + net hero + chip cluster ── */
@@ -1088,32 +1104,34 @@
   gap: 9px;
   align-items: flex-end;
 }
-.ahub-anchor-rail-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  align-items: flex-end;
-}
+/* canonical line 40 · button wrapper: flex row · gap 8px · padding 2px · no bg/border */
 .ahub-anchor-rail-item {
   display: flex;
   align-items: center;
   gap: 8px;
+  background: none;
+  border: none;
+  padding: 2px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ahub-ink);
 }
+/* canonical line 911 dotStyle · 8px idle · 10px active · 50% radius · transition all .15s */
 .ahub-anchor-rail-dot {
   display: inline-block;
   width: 8px;
   height: 8px;
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--ahub-rail-dot);
-  border: none;
-  padding: 0;
-  cursor: pointer;
+  flex: none;
+  transition: all 0.15s;
 }
-.ahub-anchor-rail-dot:hover,
-.ahub-anchor-rail-dot[data-active='true'] { background: var(--ahub-rail-dot-active); }
+.ahub-anchor-rail-dot[data-active='true'] {
+  width: 10px;
+  height: 10px;
+  background: var(--ahub-rail-dot-active);
+}
+/* canonical line 42 · hover chip · conditionally rendered on hover (no fade) */
 .ahub-anchor-rail-label {
   font-size: 11px;
   font-family: 'Geist Mono', ui-monospace, monospace;
@@ -1124,13 +1142,76 @@
   padding: 2px 7px;
   white-space: nowrap;
   box-shadow: var(--ahub-rail-label-shadow);
-  opacity: 0;
-  transition: opacity 120ms ease;
 }
-.ahub-anchor-rail-item:hover .ahub-anchor-rail-label { opacity: 1; }
+
+/* ==== HF2-D hamburger ==== */
+/* ─── Hamburger FAB + menu (canonical line 50-66) · narrow ≤900px only ─────── */
+.ahub-fab-wrap {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  color: var(--ahub-ink);
+}
+/* canonical line 62 · 46×46 circle · border #e2e8f0 · bg #0f172a · fg #ffffff · shadow .28 */
+.ahub-fab {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--ahub-line);
+  background: var(--ahub-fab-bg);
+  color: var(--ahub-fab-fg);
+  cursor: pointer;
+  box-shadow: var(--ahub-shadow-fab);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+/* canonical line 53 · popover · shadow .16 (NOT the S8 .14 menu shadow) */
+.ahub-fab-menu {
+  background: var(--ahub-fab-menu-bg);
+  border: 1px solid var(--ahub-fab-menu-border);
+  border-radius: 10px;
+  box-shadow: var(--ahub-fab-menu-shadow);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+}
+/* canonical line 55 · item · hover bg #f8fafc */
+.ahub-fab-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ahub-ink);
+  border-radius: 6px;
+  text-align: left;
+}
+.ahub-fab-menu-item:hover { background: var(--ahub-surface-2); }
+/* canonical line 56 · S{n} prefix · Geist Mono 11px violet */
+.ahub-fab-menu-prefix {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--ahub-accent);
+}
+/* canonical line 754 · narrow = matchMedia('(max-width: 900px)') gates rail vs FAB in JS;
+   CSS mirror below prevents a pre-hydration rail flash on narrow viewports. */
+@media (max-width: 900px) {
+  .ahub-anchor-rail { display: none; }
+}
 
 @media (max-width: 768px) {
-  .ahub-anchor-rail { display: none; }
   .ahub-main { padding: 0 20px 96px; }
   .ahub-s1-inner { padding: 0 20px; }
   .ahub-trust { padding: 10px 20px; }

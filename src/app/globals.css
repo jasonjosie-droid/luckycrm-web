@@ -2434,7 +2434,7 @@ html {
    appears INSIDE .ahub-* scope · no --ahub-* var appears OUTSIDE that scope.
    Alias-through where semantic overlaps (§NÂNG-LUẬT #10 HARD).
    ========================================================================= */
-:root {
+.ahub-root { /* D445 · route-scoped: declared on .ahub-root, NOT :root (HF-2 δ.18#3) */
   /* K-MONEY-HF-δ-2 canonical token map · exact hex from Analytics-Hub-v8-canonical.dc.html */
   /* Ink + surfaces (slate scale) */
   --ahub-ink: #0f172a;             /* slate-900 · body ink · canonical body color */
@@ -2500,6 +2500,13 @@ html {
   --ahub-rail-label-border: #e2e8f0;
   --ahub-rail-label-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 
+  /* Hamburger FAB + menu (HF-2 δ group D · canonical line 53/62 · narrow ≤900px) */
+  --ahub-fab-bg: #0f172a;
+  --ahub-fab-fg: #ffffff;
+  --ahub-fab-menu-bg: #ffffff;
+  --ahub-fab-menu-border: #e2e8f0;
+  --ahub-fab-menu-shadow: 0 12px 32px rgba(15, 23, 42, 0.16); /* hamburger popover .16 · S8 dropdown menus keep .14 */
+
   /* S1 header + trust strip */
   --ahub-header-bg: rgba(255, 255, 255, 0.94);
   --ahub-trust-ok: #059669;
@@ -2558,9 +2565,6 @@ html {
   --ahub-seg-active-bg: #ffffff;
   --ahub-seg-active-fg: #7c3aed;
   --ahub-seg-inactive-fg: #64748b;
-
-  /* Kicker eyebrow (Geist Mono violet uppercase · S<n> · <TITLE>) */
-  --ahub-kicker-fg: #7c3aed;
 
   /* Trust strip mono */
   --ahub-trust-mono-fg: #64748b;
