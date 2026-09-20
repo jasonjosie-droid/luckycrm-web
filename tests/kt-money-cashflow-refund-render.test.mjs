@@ -12,18 +12,21 @@ const src = readFileSync(
   'utf8',
 );
 
-test('CashflowTab · widens prisma select for refundAmount + refundToAccountId + refundedAt', () => {
-  assert.match(src, /refundAmount: true/);
-  assert.match(src, /refundToAccountId: true/);
-  assert.match(src, /refundedAt: true/);
+test('CashflowTab · refund enrichment via defensive $queryRaw (HF-δ · digest 2629681893 · prod DB column-missing tolerant)', () => {
+  assert.match(src, /fetchRefundEnrichment/);
+  assert.match(src, /prisma\.\$queryRaw<RefundRow\[\]>/);
 });
 
 test('CashflowTab · imports formatRefundLabel from @/lib/topup/refund.mjs', () => {
   assert.match(src, /import \{ formatRefundLabel \} from '@\/lib\/topup\/refund\.mjs'/);
 });
 
-test('CashflowTab · Native refund amount rendered via fmtMoney(t.refundAmount, t.currency) · else `—`', () => {
-  assert.match(src, /t\.refundAmount != null \? fmtMoney\(t\.refundAmount, t\.currency\)/);
+test('CashflowTab · Native refund amount rendered via fmtMoney(Number(refundAmountRaw), t.currency) · else `—`', () => {
+  assert.match(src, /const refundAmountRaw = refundRow\?\.refundAmount \?\? null;/);
+  assert.match(
+    src,
+    /refundAmountNative =\s+refundAmountRaw != null\s+\? fmtMoney\(Number\(refundAmountRaw\), t\.currency\)/,
+  );
 });
 
 test('CashflowTab · slug label rendered when refundToAccountId present · legacy destinationAccount fallback preserved', () => {
