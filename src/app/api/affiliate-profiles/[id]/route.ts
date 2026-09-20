@@ -11,6 +11,14 @@ import { requireSession, checkApiRole } from '@/lib/auth';
 import { visibleProfilesFilter } from '@/lib/access';
 import { ipFromRequest } from '@/lib/audit';
 import { emitStructuredAudit } from '@/lib/audit/structured-meta.mjs';
+// K-MONEY-GRAIN kỳ 4 M7 · D142 number|null semantics for USD-normalized rollup
+// on profile.stats. Consumer MUST NOT coalesce (`?? 0` / `|| 0`) — null means
+// "unconvertible, count separately"; a zero fabricated at the call site loses
+// the distinction. See feedback_amount_to_usd_returns_null_no_coalesce.
+// UNION resolve at rebase: α M6 (K-AUDIT-META-V2) dropped `audit` import in
+// favour of `emitStructuredAudit`; γ M7 only reads for GET (adds no audit
+// call site), so the drop is compatible.
+import { amountToUsd } from '@/lib/treasury/service';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -90,7 +98,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   // adds refLinkId × month × USD-normalized rollup. β Overview KPI shows
   // raw sum in native currency mix for kỳ 3.
   const partIds = profile.participations.map((p) => p.id);
-  const [totalCommission, receivedSum, pendingSum, refLinksActive] = await Promise.all([
+  const [totalCommission, receivedSum, pendingSum, refLinksActive, commRows] = await Promise.all([
     partIds.length
       ? prisma.commissionEntry.aggregate({ where: { participationId: { in: partIds } }, _sum: { grossAmount: true } })
       : Promise.resolve({ _sum: { grossAmount: null } }),
@@ -103,7 +111,42 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     partIds.length
       ? prisma.refLink.count({ where: { participationId: { in: partIds }, active: true } })
       : Promise.resolve(0),
+    // K-MONEY-GRAIN kỳ 4 M7 (2026-09-20 · Q-84-11 phán · γ) — per-row fetch
+    // for USD-normalized rollup. amountToUsd (D142 · number|null) is called at
+    // consumer site because the sum + per-currency skip semantics can't be
+    // expressed by Prisma _sum alone. Grain follows kỳ 4 M2 refLinkId × month
+    // upstream, but sums are reported at participation-set level for β
+    // Overview KPI consumer parity with the legacy `totalCommission` field.
+    partIds.length
+      ? prisma.commissionEntry.findMany({
+          where: { participationId: { in: partIds } },
+          select: { grossAmount: true, currency: true, saleRateVnd: true, soldAt: true },
+        })
+      : Promise.resolve([]),
   ]);
+
+  // K-MONEY-GRAIN kỳ 4 M7 · USD-normalized rollup per D142 number|null semantics.
+  // Rows whose amountToUsd returns null (missing rate on non-USD currency) are
+  // COUNTED in unconvertibleCount and EXCLUDED from the sums — never `?? 0` /
+  // `|| 0`, which would silently fabricate zeros. Consumer surfaces the count
+  // as a warning chip so ops can chase the missing saleRateVnd back.
+  let totalCommissionUsd = 0;
+  let commissionReceivedUsd = 0;
+  let commissionPendingUsd = 0;
+  let unconvertibleCount = 0;
+  for (const r of commRows) {
+    const amount = Number(r.grossAmount);
+    const rate = r.saleRateVnd == null ? null : Number(r.saleRateVnd);
+    const usd = amountToUsd(amount, r.currency, rate);
+    if (usd == null) {
+      unconvertibleCount++;
+      continue;
+    }
+    totalCommissionUsd += usd;
+    if (r.soldAt != null) commissionReceivedUsd += usd;
+    else commissionPendingUsd += usd;
+  }
+
   const stats = {
     totalCommission: Number(totalCommission._sum?.grossAmount ?? 0),
     commissionReceived: Number(receivedSum._sum?.grossAmount ?? 0),
@@ -111,6 +154,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     participationCount: profile.participations.length,
     accountsCount: profile.networkAccounts.length,
     refLinksActive,
+    // K-MONEY-GRAIN kỳ 4 M7 additions (D142 · CẤM `?? 0` at call site).
+    totalCommissionUsd,
+    commissionReceivedUsd,
+    commissionPendingUsd,
+    unconvertibleCount,
   };
 
   return NextResponse.json({ ok: true, profile: { ...profile, stats } });

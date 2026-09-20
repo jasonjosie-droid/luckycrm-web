@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-20T03:17:54+07:00",
-  "gitSha": "522bcaef",
+  "generatedAt": "2026-09-20T03:32:41+07:00",
+  "gitSha": "999e625b",
   "counts": {
     "pages": 75,
     "apiRoutes": 230,
@@ -18,7 +18,7 @@
     "gates": 311,
     "unmappedSources": 0,
     "duplicateSymbols": 128,
-    "duplicateBlocks": 118,
+    "duplicateBlocks": 114,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
     "totalLoadEdge": 3852,
@@ -623,7 +623,7 @@
     {
       "path": "/api/affiliate-profiles/[id]",
       "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-      "hash": "69af229a",
+      "hash": "601afc67",
       "methods": [
         "GET",
         "PATCH"
@@ -4290,7 +4290,7 @@
     {
       "path": "src/lib/treasury/service.ts",
       "loc": 232,
-      "hash": "024e9868"
+      "hash": "b4e8c692"
     },
     {
       "path": "src/lib/treasury/types.ts",
@@ -18063,8 +18063,8 @@
         "role"
       ],
       "evidence": [
-        "helper:requireSession@42",
-        "helper:checkApiRole@120"
+        "helper:requireSession@50",
+        "helper:checkApiRole@168"
       ],
       "inlineSignals": []
     },
@@ -27372,7 +27372,7 @@
         "locations": [
           {
             "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "line": 18
+            "line": 26
           },
           {
             "file": "src/app/api/affiliate-profiles/route.ts",
@@ -29951,27 +29951,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:2a8c1c494039201f",
-        "hash": "2a8c1c494039201f",
-        "size": 20,
-        "count": 2,
-        "preview": "const partIds = profile.participations.map((p) => p.id);",
-        "locations": [
-          {
-            "file": "src/app/(dash)/affiliate-profiles/[id]/page.tsx",
-            "startLine": 68,
-            "endLine": 87
-          },
-          {
-            "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "startLine": 92,
-            "endLine": 111
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:2b0a86566c5d72ad",
         "hash": "2b0a86566c5d72ad",
         "size": 20,
@@ -30195,8 +30174,8 @@
         "locations": [
           {
             "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "startLine": 16,
-            "endLine": 36
+            "startLine": 24,
+            "endLine": 44
           },
           {
             "file": "src/app/api/affiliate-profiles/route.ts",
@@ -30258,8 +30237,8 @@
         "locations": [
           {
             "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "startLine": 15,
-            "endLine": 35
+            "startLine": 23,
+            "endLine": 43
           },
           {
             "file": "src/app/api/affiliate-profiles/route.ts",
@@ -30412,27 +30391,6 @@
             "file": "src/app/(dash)/affiliate-profiles/new/AffiliateProfileNewClient.tsx",
             "startLine": 61,
             "endLine": 80
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:51df3eba6fe86b65",
-        "hash": "51df3eba6fe86b65",
-        "size": 20,
-        "count": 2,
-        "preview": "partIds.length",
-        "locations": [
-          {
-            "file": "src/app/(dash)/affiliate-profiles/[id]/page.tsx",
-            "startLine": 70,
-            "endLine": 89
-          },
-          {
-            "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "startLine": 94,
-            "endLine": 113
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -30662,8 +30620,8 @@
         "locations": [
           {
             "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "startLine": 19,
-            "endLine": 38
+            "startLine": 27,
+            "endLine": 46
           },
           {
             "file": "src/app/api/affiliate-profiles/route.ts",
@@ -30695,27 +30653,6 @@
             "file": "src/components/treasury/ledger/ExpenseLedger.tsx",
             "startLine": 362,
             "endLine": 382
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
-        "dedupeId": "block:7bd149f14411ebc9",
-        "hash": "7bd149f14411ebc9",
-        "size": 20,
-        "count": 2,
-        "preview": "? prisma.commissionEntry.aggregate({ where: { participationId: { in: partIds } }",
-        "locations": [
-          {
-            "file": "src/app/(dash)/affiliate-profiles/[id]/page.tsx",
-            "startLine": 71,
-            "endLine": 90
-          },
-          {
-            "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "startLine": 95,
-            "endLine": 114
           }
         ],
         "ruleRef": "R-DUP-BLOCK@2026-08-19"
@@ -31038,8 +30975,8 @@
         "locations": [
           {
             "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "startLine": 18,
-            "endLine": 37
+            "startLine": 26,
+            "endLine": 45
           },
           {
             "file": "src/app/api/affiliate-profiles/route.ts",
@@ -31292,27 +31229,6 @@
       },
       {
         "kind": "block",
-        "dedupeId": "block:c4273eefb3c1b72c",
-        "hash": "c4273eefb3c1b72c",
-        "size": 20,
-        "count": 2,
-        "preview": "const [totalCommission, receivedSum, pendingSum, refLinksActive] = await Promise",
-        "locations": [
-          {
-            "file": "src/app/(dash)/affiliate-profiles/[id]/page.tsx",
-            "startLine": 69,
-            "endLine": 88
-          },
-          {
-            "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "startLine": 93,
-            "endLine": 112
-          }
-        ],
-        "ruleRef": "R-DUP-BLOCK@2026-08-19"
-      },
-      {
-        "kind": "block",
         "dedupeId": "block:c53867e5f9c0cc3b",
         "hash": "c53867e5f9c0cc3b",
         "size": 20,
@@ -31494,8 +31410,8 @@
         "locations": [
           {
             "file": "src/app/api/affiliate-profiles/[id]/route.ts",
-            "startLine": 20,
-            "endLine": 39
+            "startLine": 28,
+            "endLine": 47
           },
           {
             "file": "src/app/api/affiliate-profiles/route.ts",
