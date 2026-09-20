@@ -5,9 +5,11 @@
 // Row: 7px dot + 13px text flex:1 + impact 12.5px/700 tabular + "Đã xử" resolve button (data-noprint).
 // Resolved log: custom toggle (chevron_right rotates 90°) · seed first, then newly-resolved dated "hôm nay".
 // Empty state: "Không còn cảnh báo mở — tất cả đã xử lý."
+// Resolve → toast 'Đã đánh dấu xử lý' (canonical resolveSignal line 714 · provider mounted by shell · no-op outside it).
 
 import { useState, useCallback } from 'react';
 import { MSIcon } from '@/components/shell/icons';
+import { useAhubToast } from '@/app/(dash)/analytics-hub/_components/Toast';
 import type { AhubVariant } from './AnalyticsHubShell';
 
 export type SignalSeverity = 'crit' | 'high' | 'med' | 'low';
@@ -41,10 +43,12 @@ const SEV_LABEL: Record<SignalSeverity, string> = {
 
 const SEV_ORDER: readonly SignalSeverity[] = ['crit', 'high', 'med', 'low'];
 const RESOLVED_TODAY = 'hôm nay';
+const RESOLVE_TOAST = 'Đã đánh dấu xử lý';   // canonical line 714
 
 export function SignalList(props: SignalListProps) {
   const [resolvedIds, setResolvedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [logOpen, setLogOpen] = useState(false);
+  const showToast = useAhubToast();
   const resolve = useCallback((id: string) => {
     setResolvedIds((prev) => {
       if (prev.has(id)) return prev;
@@ -52,7 +56,8 @@ export function SignalList(props: SignalListProps) {
       next.add(id);
       return next;
     });
-  }, []);
+    showToast(RESOLVE_TOAST);
+  }, [showToast]);
 
   const open = props.signals.filter((s) => !resolvedIds.has(s.id));
   const resolvedFromOpen = props.signals.filter((s) => resolvedIds.has(s.id));

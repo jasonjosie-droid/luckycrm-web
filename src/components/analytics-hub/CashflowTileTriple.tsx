@@ -1,7 +1,7 @@
 // K-MONEY-HF-δ-2 · S5 Vị thế dòng tiền · Canonical §S5 (dc.html line 271-301 · tiles 858-863)
 // 3 tiles: (1) Chờ về (đã ghi nhận, chưa thu) · (2) Chưa trả (còn treo) · (3) Vị thế ròng (chờ về − chưa trả).
 // NOT runway/cash/burn (those live in S2 chip cluster). Each tile: label + Treasury deep-link +
-// value 24px/800 tabular · delta line "▲ +$…" colored by deltaGood (tileDelta(good)) + sub "so kỳ trước".
+// value 24px/800 tabular · delta line "<up-triangle> +$…" colored by deltaGood (tileDelta(good)) + sub "so kỳ trước".
 
 import { MSIcon } from '@/components/shell/icons';
 import type { AhubVariant } from './AnalyticsHubShell';
@@ -11,7 +11,7 @@ export type CashflowTileKey = 'incoming' | 'outstanding' | 'netPosition';
 export type CashflowTile = {
   key: CashflowTileKey;
   valueLabel: string;              // "$31,600" · "$8,200" · "+$23,400"
-  deltaLabel: string;              // "▲ +$6,100" · "▲ +$1,450"
+  deltaLabel: string;              // "<up-triangle> +$6,100" · "<up-triangle> +$1,450" (glyph lives in the data string · canonical 860-862)
   deltaGood: boolean;              // canonical tileDelta(good) · true → green · false → red
   subLabel: string;                // "so kỳ trước"
   positive?: boolean;              // net-position tile · true → green value ink

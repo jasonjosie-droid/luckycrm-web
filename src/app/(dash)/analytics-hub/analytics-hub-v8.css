@@ -569,13 +569,6 @@
 }
 
 /* ─── S4 · Attribution 5×3 (canonical §S4) ────────────────────────── */
-/* HF2-B tokens — integration relocates to globals.css .ahub-root */
-.ahub-root {
-  --ahub-ink-3: #475569;                             /* slate-600 · S7 impact + resolve button fg (canonical 402-403) */
-  --ahub-pivot-row-hover-bg: #fafafa;                /* S6 row hover (canonical 344) */
-  --ahub-pivot-row-dead-bg: rgba(220, 38, 38, 0.04);     /* S6 row bg badge DEAD (canonical 879) */
-  --ahub-pivot-row-illusion-bg: rgba(217, 119, 6, 0.04); /* S6 row bg badge ILLUSION (canonical 879) */
-}
 .ahub-attr-sev-dot {
   display: inline-block;
   width: 7px;
@@ -805,7 +798,10 @@
   display: grid;
   grid-template-columns: minmax(160px, 1.6fr) repeat(3, minmax(90px, 1fr)) 80px minmax(110px, 1fr) 100px 70px;
   padding: 0 6px;
-  border-left: 3px solid transparent;
+  align-items: center;
+  cursor: pointer;
+  border-left: 3px solid var(--ahub-loser-fg);
+  background: transparent;
 }
 .ahub-pivot-table[data-cid='true'] .ahub-pivot-head,
 .ahub-pivot-table[data-cid='true'] .ahub-pivot-row {
@@ -824,12 +820,6 @@
 }
 .ahub-pivot-th[data-align='right'] { text-align: right; }
 .ahub-pivot-row-wrap { border-bottom: 1px solid var(--ahub-line-2); }
-.ahub-pivot-row {
-  align-items: center;
-  cursor: pointer;
-  border-left-color: var(--ahub-loser-fg);
-  background: transparent;
-}
 .ahub-pivot-row[data-delta-good='true'] { border-left-color: var(--ahub-winner-fg); }
 .ahub-pivot-row[data-badge='SAFE']     { border-left-color: var(--ahub-winner-fg); }
 .ahub-pivot-row[data-badge='ILLUSION'] { border-left-color: var(--ahub-sev-high); background: var(--ahub-pivot-row-illusion-bg); }
@@ -1395,11 +1385,6 @@
 }
 
 /* ==== HF2-C Toast (canonical line 33-35 · showToast line 701 · 2400 ms) ==== */
-/* HF2-C tokens — integration relocates to globals.css .ahub-root */
-.ahub-root {
-  --ahub-toast-bg: #0f172a;   /* canonical line 34 · background */
-  --ahub-toast-fg: #f8fafc;   /* canonical line 34 · color */
-}
 .ahub-toast {
   position: fixed;
   bottom: 24px;

@@ -153,7 +153,8 @@ test('AiPanel · send button "Gửi" + auto_awesome · model/effort menus open u
 test('AiPanel · guard notice canonical copy + info 13px · idle + busy states verbatim', () => {
   assert.match(ai, /const GUARD_NOTICE = 'AI có thể sai — kiểm chứng với số ở S2–S6 \(Q7\)'/);
   assert.match(ai, /<MSIcon name="info" size=\{13\} \/> \{warning\}/);
-  assert.match(ai, /Ví dụ: &quot;Vì sao Total Ads tháng này tăng mạnh\?&quot;/);
+  assert.match(ai, /Ví dụ: &quot;Vì sao \{MONEY_LABELS\.totalAds\.label\} tháng này tăng mạnh\?&quot;/); // kt-label-registry L2: money label via registry (renders 'Total Ads')
+  assert.match(ai, /import \{ MONEY_LABELS \} from '@\/lib\/field-registry'/);
   assert.match(ai, /<MSIcon name="auto_awesome" size=\{16\} \/> Đang phân tích…/);
 });
 

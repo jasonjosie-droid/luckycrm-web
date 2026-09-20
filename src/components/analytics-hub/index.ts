@@ -10,12 +10,14 @@ export type { HeaderTrustStripProps, Severity } from './HeaderTrustStrip';
 export { VerdictChipCluster } from './VerdictChipCluster';
 export type {
   VerdictChipClusterProps,
+  VerdictModeData,
+  WhyPart,
   HealthBucket,
   RunwayBucket,
 } from './VerdictChipCluster';
 
-export { DeltaBreakdownBars } from './DeltaBreakdownBars';
-export type { DeltaBreakdownBarsProps, DeltaBar } from './DeltaBreakdownBars';
+export { DeltaBreakdownBars, buildDeltaBars, ahubMoney, ahubSignedMoney } from './DeltaBreakdownBars';
+export type { DeltaBreakdownBarsProps, DeltaBar, DeltaTerm, DeltaTermKey, DeltaModeData } from './DeltaBreakdownBars';
 
 export { AttributionPivot } from './AttributionPivot';
 export type { AttributionPivotProps, AttributionRow, AttrCell, AttrSeverity } from './AttributionPivot';
@@ -23,11 +25,11 @@ export type { AttributionPivotProps, AttributionRow, AttrCell, AttrSeverity } fr
 export { CashflowTileTriple } from './CashflowTileTriple';
 export type { CashflowTileTripleProps, CashflowTile, CashflowTileKey } from './CashflowTileTriple';
 
-export { SixColPivot } from './SixColPivot';
-export type { SixColPivotProps, PivotRow, PivotAxis, CurrencyMode } from './SixColPivot';
+export { SixColPivot, moneyS6, moneyUsd, PIVOT_NATIVE_RATE } from './SixColPivot';
+export type { SixColPivotProps, PivotRow, PivotAxis, PivotBadge, CurrencyMode } from './SixColPivot';
 
 export { SignalList } from './SignalList';
-export type { SignalListProps, SignalItem, SignalSeverity } from './SignalList';
+export type { SignalListProps, SignalItem, SignalSeverity, ResolvedItem } from './SignalList';
 
 export { AiPanel } from './AiPanel';
 export type { AiPanelProps } from './AiPanel';

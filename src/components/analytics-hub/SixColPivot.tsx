@@ -8,6 +8,8 @@
 
 import { useState } from 'react';
 import { MSIcon } from '@/components/shell/icons';
+import { MONEY_LABELS } from '@/lib/field-registry';
+import { deltaArrowPrefix } from '@/lib/analytics-hub/delta-arrow.mjs';
 import type { AhubVariant } from './AnalyticsHubShell';
 
 export type PivotAxis = 'offer' | 'cid' | 'gateway' | 'month' | 'cat';
@@ -47,7 +49,9 @@ const AXIS_LABEL: Record<PivotAxis, string> = {
   cat: 'Category',
 };
 
-const CURRENCY_TITLE = 'Chỉ ảnh hưởng bảng dưới đây. Hero + tổng luôn USD (D13).';
+// canonical line 322 carries the D-record id inside the tooltip; X-11(a) (kt-ux-decruft) forbids D-ids on the
+// user surface, so the id stays here in the comment (D13 · USD|Native scoped to this table only).
+const CURRENCY_TITLE = 'Chỉ ảnh hưởng bảng dưới đây. Hero + tổng luôn USD.';
 const DETAIL_WEIGHTS = [0.22, 0.27, 0.24, 0.27] as const;
 const DETAIL_WEEKS = ['Tuần 1 (01–07/08)', 'Tuần 2 (08–14/08)', 'Tuần 3 (15–21/08)', 'Tuần 4 (22–31/08)'] as const;
 const DETAIL_FOOTER = 'Neo theo refLinkId (Q5) · chi tiết theo CID hoặc mẫu → Chi tiết Offer';
@@ -157,7 +161,7 @@ export function SixColPivot(props: SixColPivotProps) {
               <div className="ahub-pivot-th" data-align="right">CHI</div>
               {isCid ? null : <div className="ahub-pivot-th" data-align="right">THU</div>}
               {isCid ? null : <div className="ahub-pivot-th" data-align="right">NET</div>}
-              {isCid ? null : <div className="ahub-pivot-th" data-align="right">ROI</div>}
+              {isCid ? null : <div className="ahub-pivot-th" data-align="right">{MONEY_LABELS.roi.label}</div>}
               <div className="ahub-pivot-th" data-align="right">Δ SO KỲ TRƯỚC</div>
               {isCid ? null : <div className="ahub-pivot-th">SỨC KHỎE</div>}
               <div className="ahub-pivot-th">MỞ</div>
@@ -206,7 +210,7 @@ export function SixColPivot(props: SixColPivotProps) {
                       </div>
                     )}
                     <div className="ahub-pivot-num ahub-pivot-delta" data-good={deltaGood ? 'true' : 'false'}>
-                      {(r.delta >= 0 ? '▲ +' : `▼ ${MINUS}`) + moneyS6(Math.abs(r.delta), mode)}
+                      {deltaArrowPrefix(r.delta) + moneyS6(Math.abs(r.delta), mode)}
                     </div>
                     {isCid ? null : (
                       <div className="ahub-pivot-badge-cell">

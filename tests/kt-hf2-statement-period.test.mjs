@@ -470,7 +470,9 @@ function assert(cond, msg) { if (cond) ok(msg); else bad(msg); }
 console.log('\n▪ (13) mặc định kỳ = MTD ở 4 điểm hành vi (D241 · V5)');
 {
   const tf = readFileSync(resolve(process.cwd(), 'src/lib/dashboard/timeframe.ts'), 'utf8');
-  const layout = readFileSync(resolve(process.cwd(), 'src/app/(dash)/analytics-hub/layout.tsx'), 'utf8');
+  // HF-2 δ.0.1 (Master 9 Option C · 20/09): layout.tsx is a passthrough; the Phase A shell (h1 + TabBar +
+  // TimeframePillShared) moved to _components/PhaseAShell.tsx, which owns the MTD default.
+  const layout = readFileSync(resolve(process.cwd(), 'src/app/(dash)/analytics-hub/_components/PhaseAShell.tsx'), 'utf8');
   // Chỉ neo 4 điểm CỤ THỂ — grep repo sẽ dương giả vì '30D' vẫn hợp lệ ở PRESETS_V2.
   // timeframe.ts:268 (resolveTimeframe fallback custom)
   assert(/if\s*\(\s*!norm\.ok\s*\)\s*return\s+resolveTimeframe\(\s*['"]MTD['"]/.test(tf),
@@ -481,9 +483,9 @@ console.log('\n▪ (13) mặc định kỳ = MTD ở 4 điểm hành vi (D241 ·
   // timeframe.ts:459 (URL trống)
   assert(/Không có gì[\s\S]{0,120}timeframe:\s*['"]MTD['"]/.test(tf),
     '(13c) timeframe.ts URL trống fallback → MTD');
-  // layout.tsx:42 (defaultTf)
-  assert(/const\s+defaultTf\s*:\s*Timeframe\s*=\s*['"]MTD['"]/.test(layout),
-    '(13d) analytics-hub/layout.tsx defaultTf = MTD');
+  // PhaseAShell.tsx (defaultTf prop default) — was layout.tsx:42 before HF-2 δ.0.1
+  assert(/defaultTf\s*=\s*['"]MTD['"]\s*\}\s*:\s*PhaseAShellProps/.test(layout),
+    '(13d) analytics-hub/_components/PhaseAShell.tsx defaultTf = MTD');
 }
 
 // (14) grep `totalPayPeriodUsd` trong cockpit/team/four-tile/total-pay = 0

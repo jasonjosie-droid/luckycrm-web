@@ -10,6 +10,7 @@
 
 import { useState, useMemo, useCallback, type KeyboardEvent } from 'react';
 import { MSIcon } from '@/components/shell/icons';
+import { MONEY_LABELS } from '@/lib/field-registry';
 import type { AhubVariant } from './AnalyticsHubShell';
 import {
   AI_DEFAULT_EFFORT,
@@ -290,7 +291,7 @@ export function AiPanel(props: AiPanelProps) {
           <MSIcon name="info" size={13} /> {warning}
         </div>
         {error ? <p className="ahub-ai-error" role="alert">{error}</p> : null}
-        {idle ? <div className="ahub-ai-idle">Ví dụ: &quot;Vì sao Total Ads tháng này tăng mạnh?&quot;</div> : null}
+        {idle ? <div className="ahub-ai-idle">Ví dụ: &quot;Vì sao {MONEY_LABELS.totalAds.label} tháng này tăng mạnh?&quot;</div> : null}
         {busy ? (
           <div className="ahub-ai-busy">
             <MSIcon name="auto_awesome" size={16} /> Đang phân tích…
