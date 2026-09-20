@@ -19,10 +19,49 @@
 // value ∈ {REFUNDED, FAILED} (D407 note); other values collapse to `—`.
 
 import 'server-only';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db';
 import { fmtDate, fmtMoney, num } from '@/lib/format';
 import { MSIcon } from '@/components/shell/icons';
 import { formatRefundLabel } from '@/lib/topup/refund.mjs';
+
+// K-MONEY-HF-δ (2026-09-20 · digest 2629681893 hotfix):
+// Defensive read for refund columns · prod DB may not have refundAmount/
+// refundToAccountId/refundedAt yet (start:prod skipped OR ghcr image invokes
+// `next start` directly · not `prisma db push`). Split refund enrichment into
+// a separate $queryRaw wrapped in try/catch so the base `findMany` never fails
+// even when the columns are missing on prod. Refund cells collapse to `—` in
+// that case, matching pre-M5 behavior · full rendering resumes once Jason runs
+// `docker exec luckycrm_web npx prisma db push --accept-data-loss` on prod.
+type RefundRow = {
+  id: number;
+  refundAmount: string | null;
+  refundToAccountId: string | null;
+  refundedAt: Date | null;
+};
+
+async function fetchRefundEnrichment(topupIds: number[]): Promise<Map<number, RefundRow>> {
+  const map = new Map<number, RefundRow>();
+  if (topupIds.length === 0) return map;
+  try {
+    const rows = await prisma.$queryRaw<RefundRow[]>(
+      Prisma.sql`
+        SELECT id, "refundAmount"::text AS "refundAmount",
+               "refundToAccountId", "refundedAt"
+        FROM "CampaignTopup"
+        WHERE id IN (${Prisma.join(topupIds)})
+      `,
+    );
+    for (const row of rows) map.set(row.id, row);
+  } catch (err) {
+    // Column missing on prod DB → swallow · caller renders `—` (safe fallback).
+    if (process.env.NODE_ENV !== 'production') {
+      // eslint-disable-next-line no-console
+      console.warn('[CashflowTab] refund enrichment failed:', err);
+    }
+  }
+  return map;
+}
 
 export type CashflowTabProps = {
   offerId: number;
@@ -67,11 +106,8 @@ export async function CashflowTab({ offerId, workspaceIds }: CashflowTabProps) {
         currency: true,
         note: true,
         status: true,
-        // K-MONEY-GRAIN kỳ 4 · M5 K-TOPUP-REFUND (D407 · D354): refund fields.
-        // Legacy rows (pre-M5) have refundAmount=null · render `—`.
-        refundAmount: true,
-        refundToAccountId: true,
-        refundedAt: true,
+        // K-MONEY-HF-δ: refund fields fetched separately via $queryRaw below
+        // (defensive · prod DB may not have columns yet · see fetchRefundEnrichment).
         destinationAccount: { select: { id: true, name: true, kind: true } },
         affiliateOffer: { select: { id: true, projectCode: true } },
         refLink: {
@@ -92,6 +128,9 @@ export async function CashflowTab({ offerId, workspaceIds }: CashflowTabProps) {
       take: 100,
     }),
   ]);
+
+  // K-MONEY-HF-δ: enrich topups with refund fields via defensive $queryRaw.
+  const refundByTopupId = await fetchRefundEnrichment(topups.map((t) => t.id));
 
   // Distinct non-null CIDs → GPM Profile lookup (⑥ vế +1 query declared).
   const cids = Array.from(
@@ -211,13 +250,15 @@ export async function CashflowTab({ offerId, workspaceIds }: CashflowTabProps) {
                   const amountUsd = num(t.amount);
                   const isRefunded = t.status === 'REFUNDED';
                   const isFailed = t.status === 'FAILED';
-                  // K-MONEY-GRAIN kỳ 4 · M5 K-TOPUP-REFUND writer landed the refund
-                  // payload. Prefer new refundToAccountId slug + refundAmount for the
-                  // display cells; fall back to legacy destinationAccount name when a
-                  // pre-M5 row only carries the TreasuryAccount link (transitional).
+                  // K-MONEY-HF-δ: refund payload sourced from defensive $queryRaw
+                  // (see fetchRefundEnrichment). Missing prod columns → `—` (safe).
+                  const refundRow = refundByTopupId.get(t.id);
+                  const refundAmountRaw = refundRow?.refundAmount ?? null;
                   const refundAmountNative =
-                    t.refundAmount != null ? fmtMoney(t.refundAmount, t.currency) : null;
-                  const refundToSlug = t.refundToAccountId ?? null;
+                    refundAmountRaw != null
+                      ? fmtMoney(Number(refundAmountRaw), t.currency)
+                      : null;
+                  const refundToSlug = refundRow?.refundToAccountId ?? null;
                   const refundToLabel = refundToSlug ? formatRefundLabel(refundToSlug, 'vi') : null;
                   const legacyDest = isRefunded && !refundToSlug ? t.destinationAccount : null;
                   return (
