@@ -1,7 +1,8 @@
-// K-MONEY-HF-δ-2 · S4 Quy trách nhiệm 5×3 · Canonical §S4 (line 208-269)
+// K-MONEY-HF-δ-2 · S4 Quy trách nhiệm 5×3 · Canonical §S4 (dc.html line 208-269 · ATTR 602-630)
 // Div-based grid (not <table>) · 3-col 150px/1fr/1fr · loser col tint red · winner col tint green
 // Each cell = deep-link <a> with severity dot + name + optional rec chip + Δ text + open_in_new icon.
-// Placeholder empty cells rendered as muted "— chưa có mục nào" via padCells helper (3 slots per side).
+// padCells (canonical line 777-779): each side padded to 3 slots · pad slot = "—" ·
+// when the side is empty slot 0 reads "— chưa có mục nào".
 
 import { MSIcon } from '@/components/shell/icons';
 import type { AhubVariant } from './AnalyticsHubShell';
@@ -10,43 +11,44 @@ export type AttrSeverity = 'crit' | 'high' | 'med' | 'low';
 
 export type AttrCell = {
   name: string;                    // "CID 12345"
-  href?: string;                   // deep-link Chi tiết Offer
-  deltaLabel: string;              // "−$9,340" or "+$3,860"
-  severity?: AttrSeverity;         // dot color
-  rec?: string;                    // optional rec chip "Mở rộng +20%" or "Pause -30%"
+  href?: string;                   // deep-link Chi tiết Offer / Treasury
+  deltaLabel: string;              // signedMoney · "−$3,120" (U+2212) or "+$5,480"
+  severity?: AttrSeverity;         // dot color · default low
+  rec?: string;                    // optional rec chip "Mở rộng +20%" · "Tạm dừng CID"
 };
 
 export type AttributionRow = {
   category: string;                // "Hoa hồng" · "Total Ads" · "Total Pay" · "Tax + Fee" · "OpCost"
   losers: AttrCell[];              // up to 3
   winners: AttrCell[];             // up to 3
-  // Legacy shape (kept for backward compat while mock migrates)
-  loser?: { label: string; impactOnNetLabel: string; rawLabel?: string; deepLinkHref?: string } | null;
-  winner?: { label: string; impactOnNetLabel: string; rawLabel?: string; deepLinkHref?: string } | null;
 };
 
 export type AttributionPivotProps = {
   variant: AhubVariant;
   rows: AttributionRow[];
-  emptyPlaceholder?: string;
 };
 
-const EMPTY_LABEL = '— chưa có mục nào';
+const EMPTY_SIDE_LABEL = '— chưa có mục nào';
+const PAD_LABEL = '—';
 
-function padCells(cells: AttrCell[] | undefined): (AttrCell | null)[] {
-  const list: (AttrCell | null)[] = Array.isArray(cells) ? cells.slice(0, 3) : [];
-  while (list.length < 3) list.push(null);
-  return list;
+type Slot = { kind: 'cell'; cell: AttrCell } | { kind: 'ph'; label: string };
+
+/** Canonical padCells · pad each side to 3 · "—" pads · empty side ⇒ slot0 "— chưa có mục nào". */
+function padCells(cells: AttrCell[] | undefined): Slot[] {
+  const list = Array.isArray(cells) ? cells.slice(0, 3) : [];
+  const out: Slot[] = list.map((cell) => ({ kind: 'cell', cell }));
+  while (out.length < 3) out.push({ kind: 'ph', label: PAD_LABEL });
+  if (list.length === 0) out[0] = { kind: 'ph', label: EMPTY_SIDE_LABEL };
+  return out;
 }
 
 function CellEntry({ cell, side }: { cell: AttrCell; side: 'loser' | 'winner' }) {
-  const dotClass = `ahub-attr-sev-dot`;
   const inner = (
     <>
-      <span className={dotClass} data-sev={cell.severity ?? 'low'} />
+      <span className="ahub-attr-sev-dot" data-sev={cell.severity ?? 'low'} />
       <span className="ahub-attr-name">{cell.name}</span>
       {cell.rec ? <span className="ahub-attr-rec-chip">{cell.rec}</span> : null}
-      <span className="ahub-attr-delta" data-side={side}>{cell.deltaLabel}</span>
+      <span className="ahub-attr-delta">{cell.deltaLabel}</span>
       <MSIcon name="open_in_new" size={13} style={{ color: 'var(--ahub-mute)' }} />
     </>
   );
@@ -54,14 +56,19 @@ function CellEntry({ cell, side }: { cell: AttrCell; side: 'loser' | 'winner' })
   return <span className="ahub-attr-cell" data-side={side}>{inner}</span>;
 }
 
+function Side({ cells, side }: { cells: AttrCell[]; side: 'loser' | 'winner' }) {
+  return (
+    <div className={side === 'loser' ? 'ahub-attr-td-loser' : 'ahub-attr-td-winner'}>
+      {padCells(cells).map((slot, i) =>
+        slot.kind === 'cell'
+          ? <CellEntry key={i} cell={slot.cell} side={side} />
+          : <div key={i} className="ahub-attr-empty">{slot.label}</div>,
+      )}
+    </div>
+  );
+}
+
 export function AttributionPivot(props: AttributionPivotProps) {
-  const rows = props.rows.map((r) => {
-    // Backward compat: legacy shape (loser/winner singular) → adapt to arrays
-    if ((!r.losers || !r.losers.length) && r.loser) {
-      return { ...r, losers: [{ name: r.loser.label, href: r.loser.deepLinkHref, deltaLabel: r.loser.impactOnNetLabel, severity: 'high' as AttrSeverity }] };
-    }
-    return r;
-  });
   return (
     <div className="ahub-attribution">
       <div className="ahub-attr-scroll">
@@ -71,29 +78,13 @@ export function AttributionPivot(props: AttributionPivotProps) {
             <div className="ahub-attr-th-loser">TOP LOSER 1–3 (TÁC ĐỘNG NET)</div>
             <div className="ahub-attr-th-winner">TOP WINNER 1–3 (TÁC ĐỘNG NET)</div>
           </div>
-          {rows.map((r) => {
-            const losers = padCells(r.losers);
-            const winners = padCells(
-              (!r.winners || !r.winners.length) && r.winner
-                ? [{ name: r.winner.label, href: r.winner.deepLinkHref, deltaLabel: r.winner.impactOnNetLabel, severity: 'low' as AttrSeverity }]
-                : r.winners,
-            );
-            return (
-              <div key={r.category} className="ahub-attr-row" data-category={r.category}>
-                <div className="ahub-attr-td-category">{r.category}</div>
-                <div className="ahub-attr-td-loser">
-                  {losers.map((c, i) =>
-                    c ? <CellEntry key={i} cell={c} side="loser" /> : <div key={i} className="ahub-attr-empty">{props.emptyPlaceholder ?? EMPTY_LABEL}</div>,
-                  )}
-                </div>
-                <div className="ahub-attr-td-winner">
-                  {winners.map((c, i) =>
-                    c ? <CellEntry key={i} cell={c} side="winner" /> : <div key={i} className="ahub-attr-empty">{props.emptyPlaceholder ?? EMPTY_LABEL}</div>,
-                  )}
-                </div>
-              </div>
-            );
-          })}
+          {props.rows.map((r) => (
+            <div key={r.category} className="ahub-attr-row" data-category={r.category}>
+              <div className="ahub-attr-td-category">{r.category}</div>
+              <Side cells={r.losers} side="loser" />
+              <Side cells={r.winners} side="winner" />
+            </div>
+          ))}
         </div>
       </div>
     </div>
