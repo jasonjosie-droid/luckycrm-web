@@ -467,15 +467,15 @@ assert.ok(a0.totalLoad.total >= 3333,
   // ⇒ authn 190→195. No checkFeatureApi call (no `metaspy.*` feature gate);
   // hasWsRole+hasPermission not in scanner role-helper whitelist ⇒ ent + role
   // + ws unchanged.
-  assert.equal(apiLocks.authn || 0, 208, `[NEO-M6] api-only authn=208 (K3c +2 + K-TOPUP-CRUD +1 + K-ADS-SCANNER-UX-EXTRACT +7 + K-TRAFFIC-V2-β +5 + K-TRAFFIC-V2-γ +1 + K-AFFPROFILE-MODEL M1 +11 new doors − 1 offers/[id]/reveal-password RETIRED to 410 Gone [D420/D426/R-M4] − 1 offers/[id]/criteria DELETED [D434 Q-AOD-12 a-FULL · M2] + K-APP-α kỳ 3 +1 (/api/affiliate-profiles/[id]/activity · Q-84-12 · requireSession) + K-APP-β kỳ 3 +1 (/api/affiliate-profiles/export.xlsx · Q-84-07 · checkApiRole STAFF) + K-MONEY-GRAIN β kỳ 4 +1 (/api/affiliate-offers/[id]/generate-code · HF-Bug3 · checkApiRole LEADER)); got ${apiLocks.authn}`);
-  assert.equal(apiLocks.ws || 0, 57, `[NEO-M6] api-only ws=57 (K9b +2 · K-TRAFFIC-V2-γ +1 · K-TRAFFIC-V2-INTAKE-γ +1 · K-AFFPROFILE-MODEL M1: +1 /api/offers/[id]/participations gates ws via scopeWorkspaceId − 1 /api/offers/[id]/reveal-password RETIRED to 410 Gone [D420/D426/R-M4] · K-AFFPROFILE-MODEL M2: −1 /api/offers/[id]/criteria DELETED [D434 · was gating ws via scopeWorkspaceId] = net −1 · K-MONEY-GRAIN β kỳ 4: +1 /api/affiliate-offers/[id]/generate-code gates ws via scopeWorkspaceId [HF-Bug3]); got ${apiLocks.ws}`);
+  assert.equal(apiLocks.authn || 0, 210, `[NEO-M6] api-only authn=210 (K3c +2 + K-TOPUP-CRUD +1 + K-ADS-SCANNER-UX-EXTRACT +7 + K-TRAFFIC-V2-β +5 + K-TRAFFIC-V2-γ +1 + K-AFFPROFILE-MODEL M1 +11 new doors − 1 offers/[id]/reveal-password RETIRED to 410 Gone [D420/D426/R-M4] − 1 offers/[id]/criteria DELETED [D434 Q-AOD-12 a-FULL · M2] + K-APP-α kỳ 3 +1 (/api/affiliate-profiles/[id]/activity · Q-84-12 · requireSession) + K-APP-β kỳ 3 +1 (/api/affiliate-profiles/export.xlsx · Q-84-07 · checkApiRole STAFF) + K-MONEY-GRAIN β kỳ 4 +1 (/api/affiliate-offers/[id]/generate-code · HF-Bug3 · checkApiRole LEADER) + K-MONEY-GRAIN δ kỳ 4 +2 (/api/topup/[id]/refund · M5 K-TOPUP-REFUND · checkApiRole FOUNDER · /api/analytics-hub/ai-ask · S8 Path N · checkApiRole FOUNDER)); got ${apiLocks.authn}`);
+  assert.equal(apiLocks.ws || 0, 58, `[NEO-M6] api-only ws=58 (K9b +2 · K-TRAFFIC-V2-γ +1 · K-TRAFFIC-V2-INTAKE-γ +1 · K-AFFPROFILE-MODEL M1: +1 /api/offers/[id]/participations gates ws via scopeWorkspaceId − 1 /api/offers/[id]/reveal-password RETIRED to 410 Gone [D420/D426/R-M4] · K-AFFPROFILE-MODEL M2: −1 /api/offers/[id]/criteria DELETED [D434 · was gating ws via scopeWorkspaceId] = net −1 · K-MONEY-GRAIN β kỳ 4: +1 /api/affiliate-offers/[id]/generate-code gates ws via scopeWorkspaceId [HF-Bug3] · K-MONEY-GRAIN δ kỳ 4: +1 /api/topup/[id]/refund gates ws via scopeWorkspaceId [M5 K-TOPUP-REFUND · D407]); got ${apiLocks.ws}`);
   // K-AFFPROFILE-MODEL M1 (2026-09-13 · Master 2 · D399/D409/D411/D426): +11
   // api-only role gates — every new door either uses checkApiRole('STAFF') (create/
   // update paths on affiliate-profiles + affiliate-accounts + participations +
   // links) or checkApiRole('LEADER') (DELETE participations/links) or
   // checkApiRole('FOUNDER') (reveal-password). Scanner tags one role-lock per
   // route file per D317 UNION.
-  assert.equal(apiLocks.role || 0, 140, `[NEO-M6] api-only role=140 (K3c +2 + K-TOPUP-CRUD +1 + K-TRAFFIC-V2-γ +1 + K-AFFPROFILE-MODEL M1 +11 role gates − 1 offers/[id]/reveal-password RETIRED [D420/D426/R-M4] − 1 offers/[id]/criteria DELETED [D434 Q-AOD-12 a-FULL · M2] + K-APP-β kỳ 3 +1 (/api/affiliate-profiles/export.xlsx · Q-84-07 · role STAFF gate) + K-MONEY-GRAIN β kỳ 4 +1 (/api/affiliate-offers/[id]/generate-code · HF-Bug3 · role LEADER gate)); got ${apiLocks.role}`);
+  assert.equal(apiLocks.role || 0, 142, `[NEO-M6] api-only role=142 (K3c +2 + K-TOPUP-CRUD +1 + K-TRAFFIC-V2-γ +1 + K-AFFPROFILE-MODEL M1 +11 role gates − 1 offers/[id]/reveal-password RETIRED [D420/D426/R-M4] − 1 offers/[id]/criteria DELETED [D434 Q-AOD-12 a-FULL · M2] + K-APP-β kỳ 3 +1 (/api/affiliate-profiles/export.xlsx · Q-84-07 · role STAFF gate) + K-MONEY-GRAIN β kỳ 4 +1 (/api/affiliate-offers/[id]/generate-code · HF-Bug3 · role LEADER gate) + K-MONEY-GRAIN δ kỳ 4 +2 (/api/topup/[id]/refund · M5 K-TOPUP-REFUND · role FOUNDER gate + /api/analytics-hub/ai-ask · S8 Path N · role FOUNDER gate)); got ${apiLocks.role}`);
   assert.equal(apiLocks.ent || 0, 27, `[NEO-M6] api-only ent=27 (K3c +2 + K-ADS-SCANNER-UX-EXTRACT +4 metaspy.ads-scanner feature gates); got ${apiLocks.ent}`);
 }
 // duplicates: 336 → 109 (K14z-α V2 · D156c · skip tests/ khỏi findDuplicateSymbols).
@@ -512,7 +512,7 @@ assert.ok(a0.totalLoad.total >= 3333,
 // version JSON.parses uniqueDomains array). NOT a refactor of AccountsTableClient
 // (out of scope for α) — accepted via --allow-new baseline UNION D317 vế a.
 // 122 → 123.
-assert.equal(a0.counts.duplicateSymbols, 128, `[NEO-M6] duplicateSymbols=128 (§HF-1 V5+V7 khuôn D174/D175 + generator · K-ADS-SCANNER-UX-EXTRACT +2 · K-DASH-V2-VERIFY +5 · K-TREASURY-FUND-V2-α +1 · K-TRAFFIC-V2-α/β/γ deltas · K-TRAFFIC-V2-INTAKE-α +1 · K-AFFPROFILE-MODEL M1 +2 · K-AOD-γ -1: CriteriaSection local helper dropped alongside Q-AOD-12 a-FULL ppcStatus/Criteria removal · K-APP-α kỳ 3 +1 [shared component barrel re-exports · StatusPill collides with pre-existing skin/StatusPill · D317 UNION accepts · FormGroup collision resolved via commit 5 ProfileForm extraction] · K-APP-γ kỳ 3 +3 [avatarHue helper new in AffiliateAccountsListClient.tsx shares name with kỳ 2 HistoryTab.tsx avatarLane hash pattern · HistoryTab component name collides with kỳ 2 affiliate-offers HistoryTab (different scope: γ takes AuditRow[] and calls shared AuditTimeline; kỳ 2 renders inline 7-col table) · pillStatus helper duplicates kỳ 2 pillStatus in list+detail (each maps approvalStatus → PillStatus enum with 4-case switch · slight body divergence but same signature). All 3 via D317 UNION accepts baseline · same route-scoped semantic divergence pattern as kỳ 2]); got ${a0.counts.duplicateSymbols}`);
+assert.equal(a0.counts.duplicateSymbols, 130, `[NEO-M6] duplicateSymbols=130 (§HF-1 V5+V7 khuôn D174/D175 + generator · K-ADS-SCANNER-UX-EXTRACT +2 · K-DASH-V2-VERIFY +5 · K-TREASURY-FUND-V2-α +1 · K-TRAFFIC-V2-α/β/γ deltas · K-TRAFFIC-V2-INTAKE-α +1 · K-AFFPROFILE-MODEL M1 +2 · K-AOD-γ -1 · K-APP-α kỳ 3 +1 · K-APP-γ kỳ 3 +3 · K-MONEY-GRAIN δ kỳ 4 +2 [AiPanel component re-exported via analytics-hub/AnalyticsHubAiClient.tsx JSX ref + parseBody local helper duplicated in /api/topup/[id]/refund and /api/analytics-hub/ai-ask routes · D317 UNION accepts baseline · legitimate route-scoped local helper divergence]); got ${a0.counts.duplicateSymbols}`);
 // 61 → 57 (§HF-1 · 2026-08-23 · V5/D209 · -4 blocks: xoá thân
 // computeBudgetTerms + BudgetTermsInput ở compute-metrics.ts, kèm thân đã
 // dời sang sidecar budget-terms.mjs không đối xứng với source cũ ⇒ 4 block
@@ -701,7 +701,7 @@ assert.equal(a0.counts.duplicateBlocks, 114, `[NEO-M6] duplicateBlocks=114 (§HF
 // K-MONEY-GRAIN β kỳ 4 (2026-09-20 · HF-Bug3 · D437): apiRoutes 229→230 (+1
 // /api/affiliate-offers/[id]/generate-code · LEADER · POST · mints projectCode
 // via resolveOfferCode ladder inside prisma.$transaction).
-const OLD_9_LKCRM = { pages: 75, apiRoutes: 230, models: 105, libs: 224, navItems: 49 };
+const OLD_9_LKCRM = { pages: 75, apiRoutes: 232, models: 105, libs: 224, navItems: 49 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -747,7 +747,10 @@ const OLD_9_LKCRM = { pages: 75, apiRoutes: 230, models: 105, libs: 224, navItem
 // K-MONEY-GRAIN β kỳ 4 (2026-09-20 · HF-Bug3): drift 309→310 (+1 MISSING_CARD ·
 // /api/affiliate-offers/[id]/generate-code has no pandora card entry yet —
 // same "nợ có danh sách" pattern as K1a-NAV6 · card ownership defer to close).
-const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 310 };
+// K-MONEY-GRAIN δ kỳ 4 (2026-09-20 · M3+M5): drift 310→312 (+2 MISSING_CARD ·
+// /api/topup/[id]/refund + /api/analytics-hub/ai-ask have no pandora card entry yet —
+// same "nợ có danh sách" pattern · card ownership defer to K-CAMPAIGN-PAY kỳ 5).
+const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 312 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
@@ -770,7 +773,7 @@ if (!LPP_MISSING_S3) {
 // K-TRAFFIC-V2-β (2026-09-11 · D386): gates 287→293 (+6 for 5 new enrichment
 // api routes each with requireSession + 1 /settings/enrichment-providers page
 // gated via requireSession).
-assert.equal(a0.counts.gates, 311, `[NEO-M6] gates=311 (K3c +2 · HF chain -8 · K-TOPUP-CRUD-α+ +1 · K-ADS-SCANNER-UX-EXTRACT +8 · K-TRAFFIC-V2-β +6 · K-TRAFFIC-V2-γ +1 · K-AFFPROFILE-MODEL M1 +10 net gates · K-AFFPROFILE-MODEL M2 +4 net [+5 new pages requireSession − 1 offers/[id]/criteria gate removed per D434] · K-APP-α kỳ 3 +1 [/api/affiliate-profiles/[id]/activity requireSession · Q-84-12] · K-APP-β kỳ 3 +1 [/api/affiliate-profiles/export.xlsx checkApiRole('STAFF') · Q-84-07] · K-MONEY-GRAIN β kỳ 4 +1 [/api/affiliate-offers/[id]/generate-code checkApiRole('LEADER') · HF-Bug3]); got ${a0.counts.gates}`);
+assert.equal(a0.counts.gates, 313, `[NEO-M6] gates=313 (K3c +2 · HF chain -8 · K-TOPUP-CRUD-α+ +1 · K-ADS-SCANNER-UX-EXTRACT +8 · K-TRAFFIC-V2-β +6 · K-TRAFFIC-V2-γ +1 · K-AFFPROFILE-MODEL M1 +10 net gates · K-AFFPROFILE-MODEL M2 +4 net · K-APP-α kỳ 3 +1 · K-APP-β kỳ 3 +1 · K-MONEY-GRAIN β kỳ 4 +1 · K-MONEY-GRAIN δ kỳ 4 +2 [/api/topup/[id]/refund checkApiRole('FOUNDER') · M5 K-TOPUP-REFUND + /api/analytics-hub/ai-ask checkApiRole('FOUNDER') · S8 Path N]); got ${a0.counts.gates}`);
 
 // ============================================================
 // MUTATIONS · SÀN đột biến (luật 8f)
