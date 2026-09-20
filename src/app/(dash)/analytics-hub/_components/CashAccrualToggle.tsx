@@ -1,18 +1,20 @@
 'use client';
 
 // K-MONEY-HF-δ-2 · group C · δ.1.11 · S1 Cash | Accrual segmented toggle + the shared
-// header-controls state (mode + period) that S2 Verdict / S3 Δ breakdown read.
+// header-controls state (mode + period) that S1 trust strip / S2 Verdict / S3 Δ breakdown read.
 // Canonical Analytics-Hub-v8-canonical.dc.html:
 //   line 93-96  <div style="display:flex;background:#f1f5f9;border-radius:8px;padding:2px">
 //                 <button style="{{ cashBtn }}">Cash</button><button style="{{ accrualBtn }}">Accrual</button>
 //   line 766    seg(on) → padding 6px 12px · radius 6px · 12px/600 · bg #fff|transparent ·
 //               color #7c3aed|#64748b · shadow 0 1px 2px rgba(15,23,42,.12)|none
 //   line 708-709 setCash / setAccrual · initial state mode:'accrual' (line 565)
+//   line 573-578 PERIODS rows (id · label · tag · mtd · recon)
 //
 // State home: the page is RSC (force-dynamic) and the toggle lives in S1 while S2/S3 are
 // mode-dependent, so mode lives in a client context that AnalyticsHubShell mounts inside
 // .ahub-root. Period state (PeriodPicker) shares the same provider because S2 reads
-// isMtd + periodLabel from the current period (canonical renderVals line 787-789).
+// isMtd + periodLabel from the current period and the trust strip reads cur.recon
+// (canonical renderVals line 787-791).
 // Consumers outside the provider get `null` from useAhubControls() and fall back to props.
 //
 // ExportPdfButton (δ.1.14) is co-located here: it is the third S1 control and needs a
@@ -25,13 +27,16 @@ export type AhubMode = 'accrual' | 'cash';
 
 export type AhubPeriodId = 'aug' | 'sep' | 'ytd' | 'custom';
 
+/** Reconciliation state of a period (canonical PERIODS.recon · drives trust-strip dot + open count). */
+export type AhubPeriodRecon = 'green' | 'amber' | 'red';
+
 /** Canonical PERIODS row (line 573-578). */
 export type AhubPeriod = {
   id: AhubPeriodId;
   label: string;                       // 'Tháng 8/2026' · 'Tháng 9/2026 (MTD)' · 'YTD 2026' · 'Chọn khoảng tùy chỉnh…'
   tag: string;                         // 'đã đóng sổ' · 'chưa đóng sổ' · '' (no chip)
   mtd: boolean;
-  recon: 'green' | 'amber' | 'red';
+  recon: AhubPeriodRecon;
 };
 
 export type AhubControls = {
@@ -66,6 +71,7 @@ export function useAhubControls(): AhubControls | null {
   return useContext(AhubControlsContext);
 }
 
+/** canonical line 927: modeLabel = mode==='cash' ? 'Thực thu' : 'Dồn tích' */
 export const AHUB_MODE_LABEL: Record<AhubMode, string> = {
   accrual: 'Dồn tích',
   cash: 'Thực thu',

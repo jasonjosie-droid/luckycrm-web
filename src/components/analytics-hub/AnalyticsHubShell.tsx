@@ -3,6 +3,16 @@
 // Section header pattern: eyebrow "S<n> · <LABEL>" in Geist Mono violet + h2 title + SPEC aside on right.
 
 import type { ReactNode } from 'react';
+import {
+  AhubControlsProvider,
+  CashAccrualToggle,
+  ExportPdfButton,
+  type AhubMode,
+  type AhubPeriod,
+  type AhubPeriodId,
+} from '@/app/(dash)/analytics-hub/_components/CashAccrualToggle';
+import { PeriodPicker } from '@/app/(dash)/analytics-hub/_components/PeriodPicker';
+import { AhubToastProvider } from '@/app/(dash)/analytics-hub/_components/Toast';
 
 export type AhubVariant = 'ahub';
 
@@ -10,13 +20,16 @@ export type AhubSectionSpec = {
   eyebrow: string;   // "S2 · KẾT LUẬN"
   title: string;     // "Kết quả lợi nhuận & sức bền dòng tiền"
   spec?: string;     // SPEC aside text (Geist Mono · optional · toggled by showSpec)
+  anchor?: string;   // canonical data-comment-anchor on the h2 (only S2 carries one · line 118)
 };
 
 const SECTION_SPECS: Record<'s2' | 's3' | 's4' | 's5' | 's6' | 's7' | 's8', AhubSectionSpec> = {
   s2: {
     eyebrow: 'S2 · KẾT LUẬN',
     title: 'Kết quả lợi nhuận & sức bền dòng tiền',
-    spec: 'SPEC · S2 Kết luận\nbadge: bucketOf(cashPnl, accrualPnl) → SAFE/ILLUSION/IMPOSSIBLE/DEAD\nnguồn: src/lib/analytics/four-tile.ts · KHÔNG do LLM\nrunway: bucket tháng (Patch B) · nguồn chưa nối module\ninteractive: 0',
+    anchor: 'cab7da41fd-h2',
+    // canonical line 121-125 · line 2 interpolates cashPnlStr/accrualPnlStr (DATA line 584-599)
+    spec: 'SPEC · S2 Kết luận\nbadge: bucketOf(cashPnl +46,430, accrualPnl −24,570) → ILLUSION\nnguồn: src/lib/analytics/four-tile.ts · KHÔNG do LLM\nrunway: bucket tháng (Patch B) · nguồn chưa nối module\ninteractive: 0',
   },
   s3: {
     eyebrow: 'S3 · PHÂN RÃ BIẾN ĐỘNG',
@@ -58,7 +71,7 @@ function SectionHead({ id, showSpec }: { id: SectionId; showSpec?: boolean }) {
     <div className="ahub-section-head">
       <div>
         <div className="ahub-eyebrow" role="doc-subtitle">{spec.eyebrow}</div>
-        <h2 id={`${id}-heading`} className="ahub-h2">{spec.title}</h2>
+        <h2 id={`${id}-heading`} className="ahub-h2" data-comment-anchor={spec.anchor}>{spec.title}</h2>
       </div>
       {showSpec && spec.spec ? (
         <aside className="ahub-spec" data-noprint="1">{spec.spec}</aside>
@@ -70,9 +83,10 @@ function SectionHead({ id, showSpec }: { id: SectionId; showSpec?: boolean }) {
 export type AnalyticsHubShellProps = {
   variant: AhubVariant;
   title: string;                    // "Báo Cáo Tháng"
-  periodLabel: string;              // e.g. "Tháng 08/2026"
-  headerControls: ReactNode;        // Cash|Accrual toggle + Export PDF (Native|USD moved to S6 per Patch J)
-  trustStrip: ReactNode;            // Patch E reconciliation strip
+  periods: readonly AhubPeriod[];   // S1 PeriodPicker rows (canonical PERIODS line 573-578)
+  initialPeriodId?: AhubPeriodId;   // default first row ('aug')
+  initialMode?: AhubMode;           // default 'accrual' (canonical line 565)
+  trustStrip: ReactNode;            // Patch E reconciliation strip (HeaderTrustStrip renders .ahub-trust-inner)
   verdict: ReactNode;               // S2
   deltaBreakdown: ReactNode;        // S3
   attribution: ReactNode;           // S4
@@ -88,18 +102,26 @@ export function AnalyticsHubShell(props: AnalyticsHubShellProps) {
   const showSpec = props.showSpec ?? true;
   return (
     <div className="ahub-root" data-variant={props.variant}>
+      {/* Toast (canonical line 33-35) renders first inside .ahub-root · showToast via useAhubToast() */}
+      <AhubToastProvider>
+      {/* Mode + period state shared by S1 controls · trust strip · S2 · S3 (canonical state line 565) */}
+      <AhubControlsProvider periods={props.periods} initialPeriodId={props.initialPeriodId} initialMode={props.initialMode}>
+      {/* S1 · canonical line 68-102 */}
       <header id="s1" className="ahub-s1" data-screen-label="S1 Header">
         <div className="ahub-s1-inner">
           <div className="ahub-s1-title">
             <h1 className="ahub-h1">{props.title}</h1>
-            <span className="ahub-s1-period">LKCRM · {props.periodLabel}</span>
+            <span className="ahub-s1-byline">LKCRM · Analytics Hub v8</span>
           </div>
           <div className="ahub-s1-controls" data-noprint="1">
-            {props.headerControls}
+            <PeriodPicker />
+            <CashAccrualToggle />
+            <ExportPdfButton />
           </div>
         </div>
       </header>
-      <div className="ahub-trust" role="status" aria-live="polite">
+      {/* Trust strip bar · canonical line 104-110 (outer full-width bar · inner 1240 wrapper from HeaderTrustStrip) */}
+      <div className="ahub-trust" data-noprint="1" role="status" aria-live="polite">
         {props.trustStrip}
       </div>
       <main className="ahub-main">
@@ -133,6 +155,8 @@ export function AnalyticsHubShell(props: AnalyticsHubShellProps) {
         </section>
       </main>
       {props.anchorRail}
+      </AhubControlsProvider>
+      </AhubToastProvider>
     </div>
   );
 }

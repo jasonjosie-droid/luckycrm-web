@@ -7,38 +7,71 @@
 import type {
   AttributionRow,
   CashflowTile,
-  DeltaBar,
-  HealthBucket,
+  HeaderTrustStripProps,
+  DeltaBreakdownBarsProps,
   PivotAxis,
   PivotRow,
   RunwayBucket,
   SignalItem,
-  Severity,
+  VerdictChipClusterProps,
 } from '@/components/analytics-hub';
-import type { WhyPart, VerdictChip } from '@/components/analytics-hub/VerdictChipCluster';
+import type { DeltaModeData } from '@/components/analytics-hub/DeltaBreakdownBars';
+import type { AhubMode, AhubPeriod } from '../_components/CashAccrualToggle';
+
+// ─── S1 · PERIODS (canonical line 573-578 · verbatim) ────────────────────────
+export const AHUB_PERIODS: readonly AhubPeriod[] = [
+  { id: 'aug', label: 'Tháng 8/2026', tag: 'đã đóng sổ', mtd: false, recon: 'green' },
+  { id: 'sep', label: 'Tháng 9/2026 (MTD)', tag: 'chưa đóng sổ', mtd: true, recon: 'amber' },
+  { id: 'ytd', label: 'YTD 2026', tag: '', mtd: false, recon: 'amber' },
+  { id: 'custom', label: 'Chọn khoảng tùy chỉnh…', tag: '', mtd: false, recon: 'green' },
+];
+
+// ─── S2/S3 · DATA (canonical line 580-599 · Patch A four-tile.ts signatures) ──
+// cashPnl    = Comm received − Total Pay − Tax − OpCost = 78,100−15,600−4,100−11,970 = +46,430
+// accrualPnl = Comm accrual  − Total Ads − Tax − OpCost = 84,200−92,700−4,100−11,970 = −24,570
+// bucketOf(+46,430, −24,570) → ILLUSION
+const AHUB_DATA: Record<AhubMode, DeltaModeData> = {
+  accrual: {
+    pnl: -24570,
+    delta: -20000,
+    terms: [
+      { key: 'ads', label: 'Total Ads', dir: 'cost', value: 92700, delta: 26490, pct: 40.0 },
+      { key: 'comm', label: 'Hoa hồng (dồn tích)', dir: 'income', value: 84200, delta: 6240, pct: 8.0 },
+      { key: 'opcost', label: 'OpCost', dir: 'cost', value: 11970, delta: -430, pct: -3.5 },
+      { key: 'tax', label: 'Tax + Fee', dir: 'cost', value: 4100, delta: 180, pct: 4.6 },
+    ],
+  },
+  cash: {
+    pnl: 46430,
+    delta: 3300,
+    terms: [
+      { key: 'comm', label: 'Hoa hồng (về TK)', dir: 'income', value: 78100, delta: 4900, pct: 6.7 },
+      { key: 'pay', label: 'Total Pay (đã trả)', dir: 'cost', value: 15600, delta: 1850, pct: 13.5 },
+      { key: 'opcost', label: 'OpCost', dir: 'cost', value: 11970, delta: -430, pct: -3.5 },
+      { key: 'tax', label: 'Tax + Fee', dir: 'cost', value: 4100, delta: 180, pct: 4.6 },
+    ],
+  },
+};
+
+// canonical cashOnHand 86,400 (line 785) · burn = max(0, −accrualPnl) (line 793) ·
+// months = cashOnHand / burn (line 794) → runwayBucket (line 699)
+const AHUB_CASH_ON_HAND = 86400;
+const AHUB_BURN = Math.max(0, -AHUB_DATA.accrual.pnl);
+const AHUB_RUNWAY_MONTHS = AHUB_BURN > 0 ? AHUB_CASH_ON_HAND / AHUB_BURN : 99;
+function runwayBucket(m: number): RunwayBucket {
+  if (m < 1) return '<1m';
+  if (m < 3) return '1-3m';
+  if (m < 6) return '3-6m';
+  if (m < 12) return '6-12m';
+  return '>12m';
+}
 
 export type AhubMockData = {
   title: string;
-  periodLabel: string;
-  dataAsOfLabel: string;
-  reconciledUntilLabel: string;
-  reconciliationSeverity: Severity;
-  unreconciledCount: number;
-  healthBucket: HealthBucket;
-  netProfitLabel: string;
-  whySentence: string;
-  cashPnlLabel: string;
-  accrualPnlLabel: string;
-  runway: RunwayBucket;
-  isMtd: boolean;
-  modeLabel: 'Accrual' | 'Cash';
-  burnPerMonthLabel: string;
-  netPositionLabel: string;
-  deltaVsPriorLabel: string;
-  bonusChipInline: string | null;
-  whyParts: WhyPart[];
-  verdictChips: VerdictChip[];
-  deltaBars: DeltaBar[];
+  periods: readonly AhubPeriod[];
+  trust: Omit<HeaderTrustStripProps, 'variant'>;
+  verdict: Omit<VerdictChipClusterProps, 'variant'>;
+  delta: Omit<DeltaBreakdownBarsProps, 'variant'>;
   attributionRows: AttributionRow[];
   cashflowTiles: [CashflowTile, CashflowTile, CashflowTile];
   pivotAxes: readonly PivotAxis[];
@@ -52,45 +85,48 @@ export type AhubMockData = {
 export function getAnalyticsHubMock(): AhubMockData {
   return {
     title: 'Báo Cáo Tháng',
-    periodLabel: 'Tháng 08/2026',
-    dataAsOfLabel: 'Dữ liệu đến 08:32 · 20/09/2026',
-    reconciledUntilLabel: 'Đã đối soát đến 15/09/2026',
-    reconciliationSeverity: 'warn',
-    unreconciledCount: 3,
-    healthBucket: 'ILLUSION',
-    netProfitLabel: '−$12,450',
-    whySentence: 'Net −$12K vì Ads +40% át Commission +8%.',
-    cashPnlLabel: 'Cash $84,200',
-    accrualPnlLabel: 'Accrual $92,700',
-    runway: '3-6m',
-    isMtd: false,
-    modeLabel: 'Accrual',
-    burnPerMonthLabel: '$18.5K',
-    netPositionLabel: '+$42.1K',
-    deltaVsPriorLabel: '−$8.3K',
-    bonusChipInline: 'Threshold Advantage +12%',
-    whyParts: [
-      { kind: 'wtxt', text: 'Net' },
-      { kind: 'pR', text: '−$12K' },
-      { kind: 'wtxt', text: 'vì' },
-      { kind: 'pR', text: 'Ads +40%' },
-      { kind: 'wtxt', text: 'át' },
-      { kind: 'pG', text: 'Commission +8%' },
-    ],
-    verdictChips: [
-      { key: 'runway', icon: 'hourglass_top', label: 'Trụ được', value: '3–6 tháng', caption: 'Bucket tháng · nguồn Cash on hand chưa nối module.' },
-      { key: 'burn', icon: 'local_fire_department', label: 'Đốt / tháng', value: '$18.5K', caption: 'Trung bình Ads + Pay + OpCost trong kỳ.' },
-      { key: 'netpos', icon: 'account_balance', label: 'Vị thế ròng', value: '+$42.1K', caption: 'Chờ về − Chưa trả tại /treasury.' },
-      { key: 'delta', icon: 'trending_down', label: 'Δ so kỳ trước', value: '−$8.3K', deltaDirection: 'down', caption: 'Kỳ trước Net +$4K → kỳ này Net −$12K.' },
-    ],
-    deltaBars: [
-      { label: 'Ads', deltaSigned: -24800, deltaLabel: '−$24,800', kyThisAmountLabel: 'kỳ này $62,180', impactOnNet: 'negative' },
-      { label: 'Commission', deltaSigned: 6200, deltaLabel: '+$6,200', kyThisAmountLabel: 'kỳ này $84,200', impactOnNet: 'positive' },
-      { label: 'Pay', deltaSigned: -2760, deltaLabel: '−$2,760', kyThisAmountLabel: 'kỳ này $18,400', impactOnNet: 'negative' },
-      { label: 'Tax + Fee', deltaSigned: -820, deltaLabel: '−$820', kyThisAmountLabel: 'kỳ này $4,100', impactOnNet: 'negative' },
-      { label: 'OpCost', deltaSigned: -1100, deltaLabel: '−$1,100', kyThisAmountLabel: 'kỳ này $11,970', impactOnNet: 'negative' },
-      { label: 'Net', deltaSigned: -23280, deltaLabel: '−$23,280', kyThisAmountLabel: 'kỳ này −$12,450', impactOnNet: 'negative', isNetTotal: true },
-    ],
+    periods: AHUB_PERIODS,
+    // canonical line 790 + 920: reconOpen = cur.recon==='green' ? 3 : 7 · dataAsOf / reconTo literals
+    trust: {
+      dataAsOf: '2026-09-19 06:40',
+      reconTo: '2026-08-31',
+      unreconciledByRecon: { green: 3, amber: 7, red: 7 },
+    },
+    // canonical line 792-825 + 926-932 · whyParts verbatim per mode (line 819-825)
+    verdict: {
+      healthBucket: 'ILLUSION',
+      runway: runwayBucket(AHUB_RUNWAY_MONTHS),
+      cashPnl: AHUB_DATA.cash.pnl,
+      accrualPnl: AHUB_DATA.accrual.pnl,
+      burn: AHUB_BURN,
+      netPos: 23400,
+      byMode: {
+        accrual: {
+          pnl: AHUB_DATA.accrual.pnl,
+          delta: AHUB_DATA.accrual.delta,
+          whyParts: [
+            { kind: 'pR', text: 'Total Ads +40%' },
+            { kind: 'wtxt', text: 'át' },
+            { kind: 'pG', text: 'Hoa hồng +8%' },
+            { kind: 'wtxt', text: '→' },
+            { kind: 'pA', text: 'lãi ảo — thực thu dương, dồn tích âm' },
+          ],
+        },
+        cash: {
+          pnl: AHUB_DATA.cash.pnl,
+          delta: AHUB_DATA.cash.delta,
+          whyParts: [
+            { kind: 'pG', text: 'Hoa hồng +6.7%' },
+            { kind: 'wtxt', text: 'vượt' },
+            { kind: 'pR', text: 'Total Pay +13.5%' },
+            { kind: 'wtxt', text: '→' },
+            { kind: 'pA', text: 'thực thu dương, dồn tích âm — lãi ảo' },
+          ],
+        },
+      },
+    },
+    // canonical line 827-851 · sort |Δ| desc + Net row appended happens in DeltaBreakdownBars
+    delta: { byMode: AHUB_DATA },
     attributionRows: [
       {
         category: 'Hoa hồng',
