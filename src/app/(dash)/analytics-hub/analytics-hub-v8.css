@@ -1115,17 +1115,17 @@
   pointer-events: none;
   z-index: 5;
 }
-/* canonical: color slate-900 + opacity .15 · token --ahub-ai-demo-watermark = rgba(15,23,42,.15)
-   encodes the same slate-900 @ 15% (text-only element ⇒ alpha ≡ opacity). */
+/* canonical line 522 · inner span: color slate-900 (= --ahub-ink) + opacity:.15 verbatim.
+   --ahub-ai-demo-watermark (globals) is NOT consumed here — see HF2-A ship notes. */
 .ahub-ai-demo-watermark-text {
   transform: rotate(-16deg);
   font-size: 26px;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: var(--ahub-ai-demo-watermark);
+  color: var(--ahub-ink);
+  opacity: 0.15;
   text-align: center;
   white-space: nowrap;
-  user-select: none;
 }
 .ahub-ai-answer-text {
   font-size: 13.5px;

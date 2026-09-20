@@ -187,7 +187,9 @@ test('S8 CSS · canonical ddBtn / menu / menu--up / item / check / search / tabl
   assert.match(s8css, /\.ahub-ai-menu-search \{[^}]*padding: 6px 10px;[^}]*margin: 2px 2px 6px;/);
   assert.match(s8css, /\.ahub-ai-submit \{[^}]*background: var\(--ahub-ai-submit-grad\);[^}]*padding: 9px 18px;[^}]*box-shadow: var\(--ahub-ai-submit-shadow\);[^}]*margin-left: auto;/);
   assert.match(s8css, /\.ahub-ai-warning \{[^}]*margin-top: 12px;[^}]*display: inline-flex;[^}]*font-size: 11px;/);
-  assert.match(s8css, /\.ahub-ai-demo-watermark-text \{[^}]*transform: rotate\(-16deg\);[^}]*font-size: 26px;[^}]*font-weight: 800;[^}]*letter-spacing: 0\.08em;[^}]*text-align: center;/);
+  // canonical line 522: inner span color:#0f172a + opacity:.15 (NOT the globals rgba token)
+  assert.match(s8css, /\.ahub-ai-demo-watermark-text \{[^}]*transform: rotate\(-16deg\);[^}]*font-size: 26px;[^}]*font-weight: 800;[^}]*letter-spacing: 0\.08em;[^}]*color: var\(--ahub-ink\);[^}]*opacity: 0\.15;[^}]*text-align: center;/);
+  assert.doesNotMatch(s8css, /--ahub-ai-demo-watermark\)/);
   assert.match(s8css, /\.ahub-ai-table-head \{[^}]*grid-template-columns: 1fr 100px 60px;[^}]*font-size: 10\.5px;[^}]*letter-spacing: 0\.06em;/);
   assert.match(s8css, /\.ahub-ai-table-b \{ text-align: right; color: var\(--ahub-loser-fg\); font-weight: 600; \}/);
   // legacy native-control selectors deleted
