@@ -127,6 +127,9 @@ export function NetworkTablist({
       <button
         type="button"
         className="aac-tablist-mobile-trigger"
+        role="tab"
+        aria-selected="true"
+        data-net={active?.hueSlug}
         aria-expanded={open}
         aria-controls="aac-tablist-mobile-panel"
         aria-label="Chọn network"

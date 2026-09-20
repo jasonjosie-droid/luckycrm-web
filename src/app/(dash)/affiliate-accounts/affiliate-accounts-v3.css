@@ -205,11 +205,12 @@
   border-color: var(--aac-net-custom-300);
   color: var(--aac-net-custom-800);
 }
-/* "Tất cả" active (no hue · neutral accent) */
+/* "Tất cả" active · zinc-neutral triad · ε.3.11/3.12 gap-list · D444 · fixes
+   prod probe drift (was violet --aac-accent-* triad · caught by w-money-d). */
 .aac-tab[data-active="true"][data-net="all"] {
-  background: var(--aac-accent-50);
-  border-color: var(--aac-accent-300);
-  color: var(--aac-accent-ink);
+  background: var(--aac-net-all-50);
+  border-color: var(--aac-net-all-300);
+  color: var(--aac-net-all-800);
 }
 
 .aac-tab-icon {
@@ -261,7 +262,7 @@
 .aac-tab[data-active="true"][data-net="post-affiliate-pro"] .aac-tab-badge { color: var(--aac-net-post-affiliate-pro-800); }
 .aac-tab[data-active="true"][data-net="leadbolt"]           .aac-tab-badge { color: var(--aac-net-leadbolt-800); }
 .aac-tab[data-active="true"][data-net="custom"]             .aac-tab-badge { color: var(--aac-net-custom-800); }
-.aac-tab[data-active="true"][data-net="all"]                .aac-tab-badge { color: var(--aac-accent-ink); }
+.aac-tab[data-active="true"][data-net="all"]                .aac-tab-badge { color: var(--aac-net-all-800); }
 
 /* ─── MOBILE DISCLOSURE TABLIST (<480 · ε.5 gap-list · 21/09) ──────────── */
 
@@ -316,14 +317,28 @@
     gap: 6px;
   }
   .aac-tablist-mobile-count {
-    background: var(--aac-net-everbee-50);
-    color: var(--aac-net-everbee-800);
+    background: var(--aac-line-soft);
+    color: var(--aac-ink-3);
     padding: 1px 7px;
     border-radius: 6px;
     font-size: var(--aac-fs-11);
     font-weight: var(--aac-weight-strong);
     font-variant-numeric: tabular-nums;
   }
+  /* ε.5.10 · count chip follows active network hue (D444 bit-for-bit).
+     Neutral default above · 11 hue overrides + 'all' neutral pair below. */
+  .aac-tablist-mobile-trigger[data-net="everbee"]            .aac-tablist-mobile-count { background: var(--aac-net-everbee-50);            color: var(--aac-net-everbee-800); }
+  .aac-tablist-mobile-trigger[data-net="rewardful"]          .aac-tablist-mobile-count { background: var(--aac-net-rewardful-50);          color: var(--aac-net-rewardful-800); }
+  .aac-tablist-mobile-trigger[data-net="uppromote"]          .aac-tablist-mobile-count { background: var(--aac-net-uppromote-50);          color: var(--aac-net-uppromote-800); }
+  .aac-tablist-mobile-trigger[data-net="impact"]             .aac-tablist-mobile-count { background: var(--aac-net-impact-50);             color: var(--aac-net-impact-800); }
+  .aac-tablist-mobile-trigger[data-net="cj"]                 .aac-tablist-mobile-count { background: var(--aac-net-cj-50);                 color: var(--aac-net-cj-800); }
+  .aac-tablist-mobile-trigger[data-net="shareasale"]         .aac-tablist-mobile-count { background: var(--aac-net-shareasale-50);         color: var(--aac-net-shareasale-800); }
+  .aac-tablist-mobile-trigger[data-net="goaffpro"]           .aac-tablist-mobile-count { background: var(--aac-net-goaffpro-50);           color: var(--aac-net-goaffpro-800); }
+  .aac-tablist-mobile-trigger[data-net="refersion"]          .aac-tablist-mobile-count { background: var(--aac-net-refersion-50);          color: var(--aac-net-refersion-800); }
+  .aac-tablist-mobile-trigger[data-net="post-affiliate-pro"] .aac-tablist-mobile-count { background: var(--aac-net-post-affiliate-pro-50); color: var(--aac-net-post-affiliate-pro-800); }
+  .aac-tablist-mobile-trigger[data-net="leadbolt"]           .aac-tablist-mobile-count { background: var(--aac-net-leadbolt-50);           color: var(--aac-net-leadbolt-800); }
+  .aac-tablist-mobile-trigger[data-net="custom"]             .aac-tablist-mobile-count { background: var(--aac-net-custom-50);             color: var(--aac-net-custom-800); }
+  .aac-tablist-mobile-trigger[data-net="all"]                .aac-tablist-mobile-count { background: var(--aac-line-soft);                 color: var(--aac-ink-3); }
   .aac-tablist-mobile-chevron {
     margin-left: auto;
     color: var(--aac-mute);
