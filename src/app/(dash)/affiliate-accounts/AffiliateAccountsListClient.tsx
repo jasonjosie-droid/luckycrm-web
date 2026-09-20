@@ -1,6 +1,12 @@
 // K-AFFPROFILE-PAGES-V2 · kỳ 3 · γ (w-app-g) · 2026-09-15 · D441 core client wrapper
 // Consumes α NetworkTablist + KindTag + StatusPill + emits γ-local `.aac-*`
 // atoms for filter chips · search · summary row · table cells.
+//
+// K-MONEY-ε HF-2 follow-up · caller contract ε.6.1 (D444): this client
+// prepends the "Tất cả" tab (`key='all'` · count = Σ networks · hueSlug 'all')
+// so the canonical NetworkTablist-v2 chip order is "Tất cả" first. Default
+// active tab is 'all' · its body rows are the union of every network's rows
+// (networks order · dedupe by row id).
 
 'use client';
 
@@ -52,6 +58,12 @@ function fmtDate(iso: string | null): string {
   return `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()}`;
 }
 
+// "Tất cả" synthetic tab (caller contract ε.6.1 · D444). Chip renders no icon
+// square (NetworkTablist skips it for key 'all'); the mobile disclosure row
+// and hero tile show the canonical "∗" glyph.
+const ALL_KEY = 'all';
+const ALL_ICON = '∗';
+
 // Approval-status label → PillStatus mapping.
 function pillStatus(raw: string | null): PillStatus {
   switch ((raw ?? '').toLowerCase()) {
@@ -71,16 +83,45 @@ export function AffiliateAccountsListClient({
   rowsByNetwork: Record<string, Account[]>;
   totalAccounts: number;
 }) {
-  const firstKey = networks[0]?.key ?? '';
-  const [activeKey, setActiveKey] = useState<string>(firstKey);
+  // Caller contract ε.6.1 (D444): "Tất cả" is always the first chip.
+  const tabs = useMemo<NetworkTab[]>(
+    () => [
+      {
+        key: ALL_KEY,
+        displayName: 'Tất cả',
+        count: networks.reduce((sum, n) => sum + n.count, 0),
+        hueSlug: 'all',
+        iconInitials: ALL_ICON,
+      },
+      ...networks,
+    ],
+    [networks],
+  );
+  const [activeKey, setActiveKey] = useState<string>(ALL_KEY);
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [search, setSearch] = useState<string>('');
+  const isAll = activeKey === ALL_KEY;
 
   const activeNetwork = useMemo(
-    () => networks.find((n) => n.key === activeKey),
-    [networks, activeKey],
+    () => tabs.find((n) => n.key === activeKey),
+    [tabs, activeKey],
   );
-  const activeRowsAll = rowsByNetwork[activeKey] ?? [];
+
+  // 'all' → union of every network's rows in networks order (dedupe by id ·
+  // a row resolved under two networks appears once) · else the network's rows.
+  const activeRowsAll = useMemo<Account[]>(() => {
+    if (!isAll) return rowsByNetwork[activeKey] ?? [];
+    const seen = new Set<number>();
+    const union: Account[] = [];
+    for (const n of networks) {
+      for (const a of rowsByNetwork[n.key] ?? []) {
+        if (seen.has(a.id)) continue;
+        seen.add(a.id);
+        union.push(a);
+      }
+    }
+    return union;
+  }, [isAll, activeKey, networks, rowsByNetwork]);
 
   // Filter chips (mutually exclusive · default 'all') + search over profile
   // code + fullName + login email.
@@ -114,9 +155,15 @@ export function AffiliateAccountsListClient({
   }, [activeRowsAll]);
 
   const isSelfHostedNetwork = activeRowsAll.some((a) => a.selfHostedOfferId != null);
+  // Column divergence: a single network is either marketplace or self-hosted;
+  // "Tất cả" mixes both kinds → show both columns.
+  const showOfferCol = isAll || isSelfHostedNetwork;
+  const showPayoutCol = isAll || !isSelfHostedNetwork;
+  const colCount = 6 + (showOfferCol ? 1 : 0) + (showPayoutCol ? 1 : 0);
 
+  // 'all' → every network listed · else every other network.
   const summaryOthers = networks
-    .filter((n) => n.key !== activeKey)
+    .filter((n) => isAll || n.key !== activeKey)
     .map((n) => `${n.displayName} ${n.count}`)
     .join(' · ');
 
@@ -169,7 +216,7 @@ export function AffiliateAccountsListClient({
       </div>
 
       <NetworkTablist
-        networks={networks}
+        networks={tabs}
         activeKey={activeKey}
         onSelect={setActiveKey}
       >
@@ -184,7 +231,9 @@ export function AffiliateAccountsListClient({
             <div className="aac-net-hero-info">
               <span className="aac-net-hero-name">{activeNetwork?.displayName}</span>
               <span className="aac-net-hero-sub">
-                {isSelfHostedNetwork ? 'Self-hosted network' : 'Marketplace network'}
+                {isAll
+                  ? `${networks.length} network${networks.length === 1 ? '' : 's'}`
+                  : isSelfHostedNetwork ? 'Self-hosted network' : 'Marketplace network'}
                 <span className="aac-dot" aria-hidden="true" />
                 {activeRowsAll.length} persona{activeRowsAll.length === 1 ? '' : 's'} tham gia
               </span>
@@ -192,7 +241,8 @@ export function AffiliateAccountsListClient({
           </div>
           <div className="aac-tab-body-actions">
             <button className="aac-btn aac-btn-fill" type="button">
-              <MSIcon name="add" size={16} /> Thêm profile vào {activeNetwork?.displayName ?? ''}
+              <MSIcon name="add" size={16} />{' '}
+              {isAll ? 'Thêm account' : `Thêm profile vào ${activeNetwork?.displayName ?? ''}`}
             </button>
           </div>
         </div>
@@ -249,9 +299,9 @@ export function AffiliateAccountsListClient({
           <thead>
             <tr>
               <th style={{ width: 240 }}>Persona</th>
-              {isSelfHostedNetwork ? <th style={{ width: 200 }}>Program (Offer)</th> : null}
+              {showOfferCol ? <th style={{ width: 200 }}>Program (Offer)</th> : null}
               <th>Login email</th>
-              {isSelfHostedNetwork ? null : <th style={{ width: 160 }}>Payout method</th>}
+              {showPayoutCol ? <th style={{ width: 160 }}>Payout method</th> : null}
               <th style={{ width: 120 }}>Kind</th>
               <th style={{ width: 110 }}>Status</th>
               <th style={{ width: 90 }}>Vault</th>
@@ -281,7 +331,7 @@ export function AffiliateAccountsListClient({
                     </div>
                   </div>
                 </td>
-                {isSelfHostedNetwork ? (
+                {showOfferCol ? (
                   <td>
                     {a.selfHostedOffer ? (
                       <Link
@@ -299,13 +349,13 @@ export function AffiliateAccountsListClient({
                 <td>
                   <span className="aac-mono">{a.loginEmail ?? '—'}</span>
                 </td>
-                {isSelfHostedNetwork ? null : (
+                {showPayoutCol ? (
                   <td className="aac-mute-cell">
                     {a.payoutMethod
                       ? `${a.payoutMethod}${a.payoutDestination ? ` · ${a.payoutDestination}` : ''}`
                       : '—'}
                   </td>
-                )}
+                ) : null}
                 <td>
                   <KindTag
                     variant="aac"
@@ -349,7 +399,7 @@ export function AffiliateAccountsListClient({
             {activeRows.length === 0 ? (
               <tr>
                 <td
-                  colSpan={isSelfHostedNetwork ? 8 : 8}
+                  colSpan={colCount}
                   style={{ textAlign: 'center', padding: '32px 16px' }}
                 >
                   <span className="aac-mute-cell">Không có row nào khớp bộ lọc hiện tại.</span>
@@ -361,10 +411,10 @@ export function AffiliateAccountsListClient({
 
         <div className="aac-summary-row">
           <span>
-            {activeRowsAll.length} persona{activeRowsAll.length === 1 ? '' : 's'} đang chạy {activeNetwork?.displayName} · {activeParticipations} participation{activeParticipations === 1 ? '' : 's'}
+            {activeRowsAll.length} persona{activeRowsAll.length === 1 ? '' : 's'} đang chạy {isAll ? 'tất cả network' : activeNetwork?.displayName} · {activeParticipations} participation{activeParticipations === 1 ? '' : 's'}
           </span>
           {summaryOthers.length > 0 ? (
-            <span>Tab khác: {summaryOthers}</span>
+            <span>{isAll ? 'Theo network: ' : 'Tab khác: '}{summaryOthers}</span>
           ) : null}
         </div>
       </NetworkTablist>

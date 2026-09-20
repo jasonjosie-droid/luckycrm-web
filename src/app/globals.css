@@ -2328,14 +2328,64 @@ html {
   --aac-star-off:  var(--aod-star-off);
   --aac-tc-sep:    var(--aod-tc-sep);
 
-  /* [NETWORK] 7 · γ NetworkTablist icon color · D441 · Canvas 2 spec:55-61 */
-  --aac-net-impact:      #059669;
-  --aac-net-cj:          #0284c7;
-  --aac-net-shareasale:  #d97706;
-  --aac-net-everbee:     #db2777;
-  --aac-net-uppromote:   #7c3aed;
-  --aac-net-rewardful:   #dc2626;
-  --aac-net-goaffpro:    #0d9488;
+  /* [NETWORK] 12 solid + 11 triads · γ NetworkTablist icon + ε HF-2 wrap-chip active tint
+   * α mint kỳ 3: --aac-net-<slug> 7 tokens (D441 · Canvas 2 spec:55-61)
+   * ε HF-2 21/09 (Master 9 gap-list ε.3 · authoritative canonical):
+   *   + 5 new solid (refersion/post-affiliate-pro/leadbolt/custom/all-neutral)
+   *   + 11 triads --aac-net-<slug>-{50,300,800} for wrap-chip active state
+   *     (hue-50 bg · hue-300 border · hue-800 text · WCAG ≥4.5:1)
+   *   + hash-reuse: refersion→uppromote violet · post-affiliate-pro→cj sky ·
+   *     leadbolt→shareasale amber (aliases point to same value) */
+  --aac-net-impact:            #059669;
+  --aac-net-cj:                #0284c7;
+  --aac-net-shareasale:        #d97706;
+  --aac-net-everbee:           #db2777;
+  --aac-net-uppromote:         #7c3aed;
+  --aac-net-rewardful:         #dc2626;
+  --aac-net-goaffpro:          #0d9488;
+  --aac-net-refersion:         var(--aac-net-uppromote);
+  --aac-net-post-affiliate-pro: var(--aac-net-cj);
+  --aac-net-leadbolt:          var(--aac-net-shareasale);
+  --aac-net-custom:            #52525b;
+  --aac-net-all:               #52525b;
+
+  /* Triads (bg-50 · border-300 · text-800) — active-tab tint per data-net */
+  --aac-net-everbee-50:            #fdf2f8;
+  --aac-net-everbee-300:           #f9a8d4;
+  --aac-net-everbee-800:           #9d174d;
+  --aac-net-rewardful-50:          #fef2f2;
+  --aac-net-rewardful-300:         #fca5a5;
+  --aac-net-rewardful-800:         #991b1b;
+  --aac-net-uppromote-50:          #f5f3ff;
+  --aac-net-uppromote-300:         #c4b5fd;
+  --aac-net-uppromote-800:         #5b21b6;
+  --aac-net-impact-50:             #ecfdf5;
+  --aac-net-impact-300:            #6ee7b7;
+  --aac-net-impact-800:            #065f46;
+  --aac-net-cj-50:                 #f0f9ff;
+  --aac-net-cj-300:                #7dd3fc;
+  --aac-net-cj-800:                #075985;
+  --aac-net-shareasale-50:         #fffbeb;
+  --aac-net-shareasale-300:        #fcd34d;
+  --aac-net-shareasale-800:        #92400e;
+  --aac-net-goaffpro-50:           #f0fdfa;
+  --aac-net-goaffpro-300:          #5eead4;
+  --aac-net-goaffpro-800:          #115e59;
+  --aac-net-refersion-50:          var(--aac-net-uppromote-50);
+  --aac-net-refersion-300:         var(--aac-net-uppromote-300);
+  --aac-net-refersion-800:         var(--aac-net-uppromote-800);
+  --aac-net-post-affiliate-pro-50:  var(--aac-net-cj-50);
+  --aac-net-post-affiliate-pro-300: var(--aac-net-cj-300);
+  --aac-net-post-affiliate-pro-800: var(--aac-net-cj-800);
+  --aac-net-leadbolt-50:           var(--aac-net-shareasale-50);
+  --aac-net-leadbolt-300:          var(--aac-net-shareasale-300);
+  --aac-net-leadbolt-800:          var(--aac-net-shareasale-800);
+  --aac-net-custom-50:             #fafafa;
+  --aac-net-custom-300:            #d4d4d8;
+  --aac-net-custom-800:            #27272a;
+
+  /* Active-tab shadow (ε.2.21 · SHADOW_ALLOWLIST-hooked via --aac-tab-* prefix) */
+  --aac-tab-active-shadow:         0 1px 2px rgba(24, 24, 27, 0.06);
 
   /* [VAULT] 3 · γ Detail password reveal card · Canvas 2 Detail spec:23 */
   --aac-vault-bg:      #fef2f2;

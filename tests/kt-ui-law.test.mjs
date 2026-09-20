@@ -120,6 +120,11 @@ export const SHADOW_ALLOWLIST = [
   // token for section cards (spec §S2-§S8 elevate). Print media query resets
   // .ahub-section box-shadow to none for A4 export; both lines are single-consumer.
   '--ahub-shadow-card', '.ahub-section',
+  // K-MONEY-GRAIN kỳ 4 ε HF-2 (2026-09-21 · Master 9 gap-list ε.2.21 + ε.5 disclosure ·
+  // D382 route-scoped grant) — wrap-chip active state box-shadow per canonical
+  // NetworkTablist-v2.dc.html · mobile disclosure trigger + panel shadows.
+  '--aac-tab-active-shadow', '.aac-tab', '.aac-tablist-mobile-trigger',
+  '.aac-tablist-mobile-panel',
 ];
 
 // ─── G-04 gradient allowlist (STOP-5 α + K-DASH-V2-SHELL D371) ──────────────
