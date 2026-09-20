@@ -101,43 +101,117 @@
   cursor: not-allowed;
 }
 
-/* ─── TABLIST BY NETWORK (D441 core) ────────────────────────────────────── */
+/* ─── TABLIST BY NETWORK · v3 wrap-chip (D441 α · ε HF-2 · 21/09 gap-list) ──
+ * Master 9 authoritative gap-list `plans/20260918-money-grain/HF2_GAP_LIST_FULL.md`
+ * §ε.1-ε.6 · replaces v1 scroll+snap tabstrip with 12-network wrap-chip
+ * ghost buttons. Mobile <480 replaced with disclosure trigger + panel
+ * (see §MOBILE DISCLOSURE below · not native <select>). */
 
 .aac-tablist {
   background: var(--aac-surface);
   border-radius: var(--aac-radius-lg) var(--aac-radius-lg) 0 0;
   border: 1px solid var(--aac-line);
   border-bottom: none;
-  padding: 6px 6px 0;
+  padding: 8px;
   display: flex;
-  gap: 2px;
-  overflow-x: auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 .aac-tab {
   font: inherit;
-  padding: 12px 16px 14px;
-  background: transparent;
-  border: none;
-  color: var(--aac-mute);
+  padding: 5px 12px 5px 6px;
+  min-height: 36px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid var(--aac-line);
+  border-radius: 8px;
+  color: var(--aac-ink-2);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
   white-space: nowrap;
-  transition: color 0.1s;
-  font-size: var(--aac-fs-13);
+  transition: background 0.2s ease, border-color 0.2s ease;
+  font-size: var(--aac-fs-14);
   font-weight: var(--aac-weight-medium);
 }
-.aac-tab:hover { color: var(--aac-ink-2); }
-.aac-tab[data-active="true"] {
-  color: var(--aac-accent-ink);
-  border-bottom-color: var(--aac-accent);
-  font-weight: var(--aac-weight-strong);
-  background: var(--aac-accent-50);
-  border-radius: var(--aac-radius) var(--aac-radius) 0 0;
+.aac-tab[data-net="all"] { padding: 5px 14px; }
+.aac-tab:hover {
+  background: var(--aac-line-soft);
+  border-color: var(--aac-mute-3);
 }
+.aac-tab:focus-visible {
+  outline: 2px solid var(--aac-accent);
+  outline-offset: 2px;
+}
+/* Active hue tint per data-net · 11 networks (skip 'all') · triads in globals.css */
+.aac-tab[data-active="true"] {
+  font-weight: var(--aac-weight-strong);
+  box-shadow: var(--aac-tab-active-shadow);
+}
+.aac-tab[data-active="true"][data-net="everbee"] {
+  background: var(--aac-net-everbee-50);
+  border-color: var(--aac-net-everbee-300);
+  color: var(--aac-net-everbee-800);
+}
+.aac-tab[data-active="true"][data-net="rewardful"] {
+  background: var(--aac-net-rewardful-50);
+  border-color: var(--aac-net-rewardful-300);
+  color: var(--aac-net-rewardful-800);
+}
+.aac-tab[data-active="true"][data-net="uppromote"] {
+  background: var(--aac-net-uppromote-50);
+  border-color: var(--aac-net-uppromote-300);
+  color: var(--aac-net-uppromote-800);
+}
+.aac-tab[data-active="true"][data-net="impact"] {
+  background: var(--aac-net-impact-50);
+  border-color: var(--aac-net-impact-300);
+  color: var(--aac-net-impact-800);
+}
+.aac-tab[data-active="true"][data-net="cj"] {
+  background: var(--aac-net-cj-50);
+  border-color: var(--aac-net-cj-300);
+  color: var(--aac-net-cj-800);
+}
+.aac-tab[data-active="true"][data-net="shareasale"] {
+  background: var(--aac-net-shareasale-50);
+  border-color: var(--aac-net-shareasale-300);
+  color: var(--aac-net-shareasale-800);
+}
+.aac-tab[data-active="true"][data-net="goaffpro"] {
+  background: var(--aac-net-goaffpro-50);
+  border-color: var(--aac-net-goaffpro-300);
+  color: var(--aac-net-goaffpro-800);
+}
+.aac-tab[data-active="true"][data-net="refersion"] {
+  background: var(--aac-net-refersion-50);
+  border-color: var(--aac-net-refersion-300);
+  color: var(--aac-net-refersion-800);
+}
+.aac-tab[data-active="true"][data-net="post-affiliate-pro"] {
+  background: var(--aac-net-post-affiliate-pro-50);
+  border-color: var(--aac-net-post-affiliate-pro-300);
+  color: var(--aac-net-post-affiliate-pro-800);
+}
+.aac-tab[data-active="true"][data-net="leadbolt"] {
+  background: var(--aac-net-leadbolt-50);
+  border-color: var(--aac-net-leadbolt-300);
+  color: var(--aac-net-leadbolt-800);
+}
+.aac-tab[data-active="true"][data-net="custom"] {
+  background: var(--aac-net-custom-50);
+  border-color: var(--aac-net-custom-300);
+  color: var(--aac-net-custom-800);
+}
+/* "Tất cả" active (no hue · neutral accent) */
+.aac-tab[data-active="true"][data-net="all"] {
+  background: var(--aac-accent-50);
+  border-color: var(--aac-accent-300);
+  color: var(--aac-accent-ink);
+}
+
 .aac-tab-icon {
   width: 22px;
   height: 22px;
@@ -149,26 +223,217 @@
   font-weight: var(--aac-weight-brand);
   color: #fff;
   background: var(--aac-accent);
+  flex: 0 0 auto;
+  text-transform: uppercase;
 }
-.aac-tab-icon[data-net="impact"]     { background: var(--aac-net-impact); }
-.aac-tab-icon[data-net="cj"]         { background: var(--aac-net-cj); }
-.aac-tab-icon[data-net="shareasale"] { background: var(--aac-net-shareasale); }
-.aac-tab-icon[data-net="everbee"]    { background: var(--aac-net-everbee); }
-.aac-tab-icon[data-net="uppromote"]  { background: var(--aac-net-uppromote); }
-.aac-tab-icon[data-net="rewardful"]  { background: var(--aac-net-rewardful); }
-.aac-tab-icon[data-net="goaffpro"]   { background: var(--aac-net-goaffpro); }
+.aac-tab-icon[data-net="impact"]              { background: var(--aac-net-impact); }
+.aac-tab-icon[data-net="cj"]                  { background: var(--aac-net-cj); }
+.aac-tab-icon[data-net="shareasale"]          { background: var(--aac-net-shareasale); }
+.aac-tab-icon[data-net="everbee"]             { background: var(--aac-net-everbee); }
+.aac-tab-icon[data-net="uppromote"]           { background: var(--aac-net-uppromote); }
+.aac-tab-icon[data-net="rewardful"]           { background: var(--aac-net-rewardful); }
+.aac-tab-icon[data-net="goaffpro"]            { background: var(--aac-net-goaffpro); }
+.aac-tab-icon[data-net="refersion"]           { background: var(--aac-net-refersion); }
+.aac-tab-icon[data-net="post-affiliate-pro"]  { background: var(--aac-net-post-affiliate-pro); }
+.aac-tab-icon[data-net="leadbolt"]            { background: var(--aac-net-leadbolt); }
+.aac-tab-icon[data-net="custom"]              { background: var(--aac-net-custom); }
+
 .aac-tab-badge {
   background: var(--aac-line-soft);
   color: var(--aac-ink-3);
-  padding: 1px 8px;
-  border-radius: 999px;
+  padding: 1px 7px;
+  border-radius: 6px;
   font-size: var(--aac-fs-11);
   font-weight: var(--aac-weight-strong);
   font-variant-numeric: tabular-nums;
 }
 .aac-tab[data-active="true"] .aac-tab-badge {
-  background: var(--aac-accent-100);
-  color: var(--aac-accent-ink);
+  background: #fff;
+}
+.aac-tab[data-active="true"][data-net="everbee"]            .aac-tab-badge { color: var(--aac-net-everbee-800); }
+.aac-tab[data-active="true"][data-net="rewardful"]          .aac-tab-badge { color: var(--aac-net-rewardful-800); }
+.aac-tab[data-active="true"][data-net="uppromote"]          .aac-tab-badge { color: var(--aac-net-uppromote-800); }
+.aac-tab[data-active="true"][data-net="impact"]             .aac-tab-badge { color: var(--aac-net-impact-800); }
+.aac-tab[data-active="true"][data-net="cj"]                 .aac-tab-badge { color: var(--aac-net-cj-800); }
+.aac-tab[data-active="true"][data-net="shareasale"]         .aac-tab-badge { color: var(--aac-net-shareasale-800); }
+.aac-tab[data-active="true"][data-net="goaffpro"]           .aac-tab-badge { color: var(--aac-net-goaffpro-800); }
+.aac-tab[data-active="true"][data-net="refersion"]          .aac-tab-badge { color: var(--aac-net-refersion-800); }
+.aac-tab[data-active="true"][data-net="post-affiliate-pro"] .aac-tab-badge { color: var(--aac-net-post-affiliate-pro-800); }
+.aac-tab[data-active="true"][data-net="leadbolt"]           .aac-tab-badge { color: var(--aac-net-leadbolt-800); }
+.aac-tab[data-active="true"][data-net="custom"]             .aac-tab-badge { color: var(--aac-net-custom-800); }
+.aac-tab[data-active="true"][data-net="all"]                .aac-tab-badge { color: var(--aac-accent-ink); }
+
+/* ─── MOBILE DISCLOSURE TABLIST (<480 · ε.5 gap-list · 21/09) ──────────── */
+
+.aac-tablist-mobile-trigger { display: none; }
+.aac-tablist-mobile-panel   { display: none; }
+
+@media (max-width: 479px) {
+  .aac-tablist { display: none; }
+  .aac-tablist-mobile-trigger {
+    width: 100%;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--aac-line);
+    background: #fff;
+    box-shadow: var(--aac-tab-active-shadow);
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    color: var(--aac-ink);
+  }
+  .aac-tablist-mobile-trigger[aria-expanded="true"] {
+    border-color: var(--aac-net-uppromote-300);
+    box-shadow: 0 0 0 3px var(--aac-accent-100);
+  }
+  .aac-tablist-mobile-trigger:focus-visible {
+    outline: 2px solid var(--aac-accent);
+    outline-offset: 2px;
+  }
+  .aac-tablist-mobile-trigger .aac-tab-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    font-size: var(--aac-fs-11);
+  }
+  .aac-tablist-mobile-microlabel {
+    font-size: 10.5px;
+    font-weight: var(--aac-weight-strong);
+    color: var(--aac-mute);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+  .aac-tablist-mobile-name {
+    font-size: var(--aac-fs-15);
+    font-weight: var(--aac-weight-strong);
+    color: var(--aac-ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .aac-tablist-mobile-count {
+    background: var(--aac-net-everbee-50);
+    color: var(--aac-net-everbee-800);
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-size: var(--aac-fs-11);
+    font-weight: var(--aac-weight-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .aac-tablist-mobile-chevron {
+    margin-left: auto;
+    color: var(--aac-mute);
+    font-size: 20px;
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+  .aac-tablist-mobile-trigger[aria-expanded="true"] .aac-tablist-mobile-chevron {
+    transform: rotate(180deg);
+    color: var(--aac-net-uppromote-800);
+  }
+  .aac-tablist-mobile-trigger[aria-expanded="true"] + .aac-tablist-mobile-panel {
+    display: block;
+    animation: aac-mobile-panel-in 0.2s ease;
+  }
+  .aac-tablist-mobile-panel {
+    margin-top: 8px;
+    background: #fff;
+    border: 1px solid var(--aac-line);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(24, 24, 27, 0.14);
+    overflow: hidden;
+  }
+  .aac-tablist-mobile-panel-header {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--aac-line-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    font-weight: var(--aac-weight-strong);
+    color: var(--aac-mute);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+  .aac-tablist-mobile-panel-header-kbd {
+    font-family: var(--aac-mono, ui-monospace, 'Geist Mono', monospace);
+    color: var(--aac-mute-2);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .aac-tablist-mobile-panel-scroll {
+    max-height: 376px;
+    overflow-y: auto;
+  }
+  .aac-tablist-mobile-item {
+    width: 100%;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border: none;
+    border-bottom: 1px solid var(--aac-line-soft);
+    background: #fff;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    transition: background 0.2s ease;
+  }
+  .aac-tablist-mobile-item:hover  { background: var(--aac-line-soft); }
+  .aac-tablist-mobile-item:focus-visible {
+    outline: 2px solid var(--aac-accent);
+    outline-offset: -2px;
+  }
+  .aac-tablist-mobile-item .aac-tab-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+  .aac-tablist-mobile-item[data-net="all"] .aac-tab-icon {
+    background: var(--aac-line-soft);
+    color: var(--aac-ink-3);
+    border: 1px solid var(--aac-line);
+  }
+  .aac-tablist-mobile-item-name {
+    font-size: var(--aac-fs-15);
+    font-weight: var(--aac-weight-medium);
+    color: var(--aac-ink);
+    flex: 1;
+  }
+  .aac-tablist-mobile-item[aria-selected="true"] {
+    background: var(--aac-net-everbee-50);
+  }
+  .aac-tablist-mobile-item[aria-selected="true"] .aac-tablist-mobile-item-name {
+    color: var(--aac-net-everbee-800);
+    font-weight: var(--aac-weight-strong);
+  }
+  .aac-tablist-mobile-item-badge {
+    background: var(--aac-line-soft);
+    color: var(--aac-ink-3);
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-size: var(--aac-fs-11);
+    font-weight: var(--aac-weight-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .aac-tablist-mobile-item[aria-selected="true"] .aac-tablist-mobile-item-badge {
+    background: #fff;
+    color: var(--aac-net-everbee-800);
+  }
+  .aac-tablist-mobile-item-check {
+    color: var(--aac-net-everbee);
+    font-size: 18px;
+  }
+}
+
+@keyframes aac-mobile-panel-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* ─── TAB BODY (per-Network active tab · Canvas 2 spec:66-100) ─────────── */
@@ -1028,51 +1293,6 @@ a.aac-related-item:hover {
   .aac-hero-title-persona { max-width: 16ch; }
 }
 
-/* ─── K-MONEY-ε · HF-Bug2 · NetworkTablist v2 responsive (20/09) ─────────
- * Appended at EOF to keep line numbers of §TABLIST BY NETWORK (line 106+)
- * stable · baseline-shift-zero versus α mint. Extends `.aac-tablist` at line
- * 106 with scroll-snap + adds sibling `.aac-tablist-dropdown` native <select>
- * fallback for mobile <480px. Consumer tsx wraps flat buttons + sibling drop
- * in the client component. */
-
-/* Scroll-snap + tab flex-shrink lifted into @media block so g25b treats
- * `.aac-tablist` at line 106 (unscoped) and here (min-width:480 scope) as
- * distinct scopes — Ⓜ-D2 A permits same selector across different @media. */
-@media (min-width: 480px) {
-  .aac-tablist {
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline-start: 6px;
-    scrollbar-width: thin;
-    -webkit-overflow-scrolling: touch;
-  }
-  .aac-tablist .aac-tab {
-    scroll-snap-align: start;
-    flex: 0 0 auto;
-  }
-}
-.aac-tablist-dropdown {
-  display: none;
-  padding: 4px 4px 6px;
-  background: var(--aac-surface);
-  border-radius: var(--aac-radius-lg) var(--aac-radius-lg) 0 0;
-  border: 1px solid var(--aac-line);
-  border-bottom: none;
-}
-.aac-tablist-select {
-  width: 100%;
-  padding: 10px 12px;
-  font: inherit;
-  color: var(--aac-ink);
-  background: var(--aac-surface);
-  border: 1px solid var(--aac-line);
-  border-radius: var(--aac-radius);
-  font-size: var(--aac-fs-13);
-}
-.aac-tablist-select:focus-visible {
-  outline: 2px solid var(--aac-accent);
-  outline-offset: 1px;
-}
-@media (max-width: 479px) {
-  .aac-tablist { display: none; }
-  .aac-tablist-dropdown { display: block; }
-}
+/* K-MONEY-ε HF-2 (20/09 v2 · retired 21/09 v3) — scroll+snap + native <select>
+ * REMOVED. v3 wrap-chip layout + mobile disclosure lives in §TABLIST BY
+ * NETWORK block above (lines 104+) + §MOBILE DISCLOSURE TABLIST block. */
