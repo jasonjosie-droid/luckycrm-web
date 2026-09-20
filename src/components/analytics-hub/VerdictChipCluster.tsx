@@ -1,14 +1,33 @@
-// K-MONEY-GRAIN kỳ 4 · δ · Analytics Hub v8 · S2 Verdict hero + 4-chip cluster
-// Patch A: bucketOf(cashPnl, accrualPnl) → SAFE/ILLUSION/IMPOSSIBLE/DEAD + always render
-// "Cash $X · Accrual $Y" below headline.
-// Patch B: Runway = month bucket string.
-// Patch G: 4 chips (Runway · Đốt/tháng · Position ròng · Δ so kỳ trước).
+// K-MONEY-HF-δ-2 · S2 Verdict · canonical line 134-163
+// Badge (bucket · large word) LEFT · net hero + why-parts CENTER · 4-chip cluster BOTTOM
 
 import type { AhubVariant } from './AnalyticsHubShell';
 
 export type HealthBucket = 'SAFE' | 'ILLUSION' | 'IMPOSSIBLE' | 'DEAD';
-
 export type RunwayBucket = '<1m' | '1-3m' | '3-6m' | '6-12m' | '>12m';
+
+const HEALTH_WORD: Record<HealthBucket, { word: string; desc: string }> = {
+  SAFE:       { word: 'SAFE',       desc: 'Tiền vào lớn hơn tiền ra · vững' },
+  ILLUSION:   { word: 'ILLUSION',   desc: 'Cash P&L khoẻ · Accrual đuối · dễ ảo' },
+  IMPOSSIBLE: { word: 'IMPOSSIBLE', desc: 'Cash P&L yếu · Accrual mạnh · treo cạn' },
+  DEAD:       { word: 'DEAD',       desc: 'Cả hai âm · cạn kiệt' },
+};
+
+export type VerdictChipClusterProps = {
+  variant: AhubVariant;
+  healthBucket: HealthBucket;
+  netProfitLabel: string;       // "-$12,450"
+  modeLabel: string;            // "Accrual" or "Cash" (S1 segmented)
+  periodLabel: string;          // "Tháng 08/2026"
+  whySentence: string;          // "Net −$12K vì Ads +40% át Commission +8%."
+  cashPnlLabel: string;         // "Cash $84,200"
+  accrualPnlLabel: string;      // "Accrual $92,700"
+  runway: RunwayBucket;
+  burnPerMonthLabel: string;    // "$18.5K"
+  netPositionLabel: string;     // "$42.1K"
+  deltaVsPriorLabel: string;    // "−$8.3K"
+  bonusChipInline?: string;     // Q3 verdict b · inline chip · optional
+};
 
 const RUNWAY_LABEL: Record<RunwayBucket, string> = {
   '<1m': '< 1 tháng',
@@ -18,52 +37,33 @@ const RUNWAY_LABEL: Record<RunwayBucket, string> = {
   '>12m': '> 12 tháng',
 };
 
-const HEALTH_LABEL: Record<HealthBucket, string> = {
-  SAFE: 'SAFE',
-  ILLUSION: 'ILLUSION',
-  IMPOSSIBLE: 'IMPOSSIBLE',
-  DEAD: 'DEAD',
-};
-
-export type VerdictChipClusterProps = {
-  variant: AhubVariant;
-  healthBucket: HealthBucket;
-  whySentence: string;                    // 1 dòng · "Net -$12K vì Ads +40% át Commission +8%"
-  netProfitLabel: string;                 // "-$12,450" · formatted
-  cashPnlLabel: string;                   // "Cash $84,200"
-  accrualPnlLabel: string;                // "Accrual $92,700"
-  runway: RunwayBucket;
-  burnPerMonthLabel: string;              // "Đốt $18.5K/tháng"
-  netPositionLabel: string;               // "Position ròng $42.1K"
-  deltaVsPriorLabel: string;              // "Δ −$8.3K so với kỳ trước"
-  bonusChipInline?: string;               // Q3 verdict b · inline chip · optional (identifier is code-level bonus marker · display label kept in UI copy)
-};
-
 export function VerdictChipCluster(props: VerdictChipClusterProps) {
+  const meta = HEALTH_WORD[props.healthBucket];
   return (
-    <div className="ahub-verdict">
-      <div className="ahub-verdict-hero">
-        <span
-          className="ahub-health-badge"
-          data-bucket={props.healthBucket}
-          aria-label={`Trạng thái tháng: ${HEALTH_LABEL[props.healthBucket]}`}
-        >
-          {HEALTH_LABEL[props.healthBucket]}
-        </span>
-        <span className="ahub-net-hero">{props.netProfitLabel}</span>
-        {props.bonusChipInline ? (
-          <span className="ahub-verdict-inline-chip" data-role="bonus-marker">
-            {props.bonusChipInline}
-          </span>
-        ) : null}
+    <>
+      <div className="ahub-verdict-top">
+        <div className="ahub-health-badge" data-bucket={props.healthBucket}>
+          <span className="ahub-health-eyebrow">SỨC KHOẺ</span>
+          <span className="ahub-health-word">{meta.word}</span>
+          <span className="ahub-health-desc">{meta.desc}</span>
+        </div>
+        <div className="ahub-verdict-hero">
+          <div className="ahub-verdict-eyebrow">Net · {props.modeLabel} · {props.periodLabel}</div>
+          <div className="ahub-net-hero">
+            {props.netProfitLabel}
+            {props.bonusChipInline ? (
+              <span className="ahub-verdict-inline-chip" data-role="bonus-marker">
+                {props.bonusChipInline}
+              </span>
+            ) : null}
+          </div>
+          <div className="ahub-cash-accrual">
+            Thực thu {props.cashPnlLabel} · Dồn tích {props.accrualPnlLabel}
+          </div>
+          <p className="ahub-why">{props.whySentence}</p>
+        </div>
       </div>
-      <p className="ahub-why">{props.whySentence}</p>
-      <p className="ahub-cash-accrual">
-        <span>{props.cashPnlLabel}</span>
-        <span className="ahub-verdict-sep" aria-hidden="true">·</span>
-        <span>{props.accrualPnlLabel}</span>
-      </p>
-      <dl className="ahub-chip-cluster" aria-label="Chỉ số trụ được">
+      <dl className="ahub-chip-cluster" aria-label="Chỉ số sức bền dòng tiền">
         <div className="ahub-chip" data-chip="runway">
           <dt className="ahub-chip-label">Trụ được</dt>
           <dd className="ahub-chip-value">{RUNWAY_LABEL[props.runway]}</dd>
@@ -73,7 +73,7 @@ export function VerdictChipCluster(props: VerdictChipClusterProps) {
           <dd className="ahub-chip-value">{props.burnPerMonthLabel}</dd>
         </div>
         <div className="ahub-chip" data-chip="net-position">
-          <dt className="ahub-chip-label">Position ròng</dt>
+          <dt className="ahub-chip-label">Vị thế ròng</dt>
           <dd className="ahub-chip-value">{props.netPositionLabel}</dd>
         </div>
         <div className="ahub-chip" data-chip="delta">
@@ -81,6 +81,6 @@ export function VerdictChipCluster(props: VerdictChipClusterProps) {
           <dd className="ahub-chip-value">{props.deltaVsPriorLabel}</dd>
         </div>
       </dl>
-    </div>
+    </>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
-// K-MONEY-GRAIN kỳ 4 · δ · Analytics Hub v8 · sticky right rail (8 dots · S1–S8)
+// K-MONEY-HF-δ-2 · Analytics Hub v8 · sticky right anchor rail
+// Canonical line 36-49: dots on right with hover pill showing label (Geist Mono).
 // Keyboard shortcuts 1–8 jump to section · j/k next/prev.
 
 import { useEffect } from 'react';
@@ -13,22 +14,22 @@ export type AnchorRailItem = {
 
 export type AnchorRailProps = {
   variant: AhubVariant;
-  items: readonly AnchorRailItem[];
+  items?: readonly AnchorRailItem[];
 };
 
 const DEFAULT_ITEMS: readonly AnchorRailItem[] = [
-  { id: 's1', label: 'Header' },
-  { id: 's2', label: 'Verdict' },
-  { id: 's3', label: 'Phân rã Δ' },
-  { id: 's4', label: 'Attribution' },
-  { id: 's5', label: 'Cashflow' },
-  { id: 's6', label: 'Xếp hạng' },
-  { id: 's7', label: 'Tín hiệu' },
-  { id: 's8', label: 'Hỏi AI' },
+  { id: 's1', label: 'Header · S1' },
+  { id: 's2', label: 'Kết luận · S2' },
+  { id: 's3', label: 'Phân rã Δ · S3' },
+  { id: 's4', label: 'Quy trách nhiệm · S4' },
+  { id: 's5', label: 'Vị thế dòng tiền · S5' },
+  { id: 's6', label: 'Xếp hạng · S6' },
+  { id: 's7', label: 'Cảnh báo · S7' },
+  { id: 's8', label: 'Hỏi AI · S8' },
 ];
 
 export function AnchorRail(props: AnchorRailProps) {
-  const items = props.items.length ? props.items : DEFAULT_ITEMS;
+  const items = props.items && props.items.length ? props.items : DEFAULT_ITEMS;
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -59,14 +60,24 @@ export function AnchorRail(props: AnchorRailProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [items]);
 
+  const scrollTo = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
-    <nav className="ahub-anchor-rail" aria-label="Điều hướng nhanh giữa các section">
+    <nav className="ahub-anchor-rail" aria-label="Điều hướng phần" data-noprint="1">
       <ul className="ahub-anchor-rail-list">
         {items.map((it, i) => (
           <li key={it.id} className="ahub-anchor-rail-item">
-            <a href={`#${it.id}`} className="ahub-anchor-rail-dot" aria-label={`${it.label} (phím ${i + 1})`}>
-              <span className="ahub-anchor-rail-num" aria-hidden="true">{i + 1}</span>
-            </a>
+            <span className="ahub-anchor-rail-label">{it.label}</span>
+            <button
+              type="button"
+              className="ahub-anchor-rail-dot"
+              onClick={() => scrollTo(it.id)}
+              title={`${it.label} (phím ${i + 1})`}
+              aria-label={`${it.label} (phím ${i + 1})`}
+            />
           </li>
         ))}
       </ul>

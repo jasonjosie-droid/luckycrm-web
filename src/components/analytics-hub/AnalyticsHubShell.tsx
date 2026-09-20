@@ -1,16 +1,78 @@
-// K-MONEY-GRAIN kỳ 4 · δ · Analytics Hub v8 shell (RSC · 8-section scroll narrative)
-// D440 PATH B route-scoped .ahub-* classes · variant='ahub' prop chain.
+// K-MONEY-HF-δ-2 · Analytics Hub v8 shell (RSC · 8-section scroll narrative)
+// Rewritten against Analytics-Hub-v8-canonical.dc.html (976 lines).
+// Section header pattern: eyebrow "S<n> · <LABEL>" in Geist Mono violet + h2 title + SPEC aside on right.
 
 import type { ReactNode } from 'react';
 
 export type AhubVariant = 'ahub';
 
+export type AhubSectionSpec = {
+  eyebrow: string;   // "S2 · KẾT LUẬN"
+  title: string;     // "Kết quả lợi nhuận & sức bền dòng tiền"
+  spec?: string;     // SPEC aside text (Geist Mono · optional · toggled by showSpec)
+};
+
+const SECTION_SPECS: Record<'s2' | 's3' | 's4' | 's5' | 's6' | 's7' | 's8', AhubSectionSpec> = {
+  s2: {
+    eyebrow: 'S2 · KẾT LUẬN',
+    title: 'Kết quả lợi nhuận & sức bền dòng tiền',
+    spec: 'SPEC · S2 Kết luận\nbadge: bucketOf(cashPnl, accrualPnl) → SAFE/ILLUSION/IMPOSSIBLE/DEAD\nnguồn: src/lib/analytics/four-tile.ts · KHÔNG do LLM\nrunway: bucket tháng (Patch B) · nguồn chưa nối module\ninteractive: 0',
+  },
+  s3: {
+    eyebrow: 'S3 · PHÂN RÃ BIẾN ĐỘNG',
+    title: 'Biến động theo khoản mục',
+    spec: 'SPEC · S3 Δ BREAKDOWN\nsắp xếp: |Δ| giảm dần trong khoản mục\nbar: Δ có dấu quanh trục 0 · KHÔNG giá trị tuyệt đối (Patch C)\nmàu: theo tác động lên Net (§5.5) · Net bar theo bucket (Patch L)\ninteractive: 0',
+  },
+  s4: {
+    eyebrow: 'S4 · QUY TRÁCH NHIỆM 5×3',
+    title: 'Winner & Loser theo khoản mục',
+    spec: 'SPEC · S4 Quy trách nhiệm\ncell: entity · tác động Net · severity dot · deep-link /offers/[id]\nquy ước: impact-on-Net (Patch D) · gợi ý theo quy tắc (Q4)\ninteractive: 1 (row deep-link)',
+  },
+  s5: {
+    eyebrow: 'S5 · VỊ THẾ DÒNG TIỀN',
+    title: 'Vị thế tiền mặt cuối kỳ',
+    spec: 'SPEC · S5 Vị thế dòng tiền\nvị thế ròng = chờ về − chưa trả\ndeep-link: /treasury\ninteractive: 1 (link Treasury)',
+  },
+  s6: {
+    eyebrow: 'S6 · XẾP HẠNG NHIỀU CHIỀU',
+    title: 'Xếp hạng theo chiều phân tích',
+    spec: 'SPEC · S6 Xếp hạng\ntrục: 1 chiều · KHÔNG cross-tab 2D (§5.6)\ntheo CID: 4 cột (Patch H) · footnote Q1\nUSD|Native chỉ scope bảng này (D13 · Patch J)\nmở rộng row ≤10 dòng · deep-link Chi tiết Offer\ninteractive: 3 (trục · mở row · tiền tệ)',
+  },
+  s7: {
+    eyebrow: 'S7 · CẢNH BÁO',
+    title: 'Cảnh báo cần xử lý',
+    spec: 'SPEC · S7 Cảnh báo\nnguồn: AI anomaly thụ động · baseline 7d fallback (Q2)\nđã xử: toggle idempotent · log gập\nAI ngang hàng · KHÔNG verdict (§5.7)\ninteractive: 2 (đã xử · log gập)',
+  },
+  s8: {
+    eyebrow: 'S8 · HỎI AI',
+    title: 'Trợ lý phân tích AI',
+    spec: 'SPEC · S8 Hỏi AI\nguard: Q7 · hardening + PII mask\nngang hàng S1–S7 · KHÔNG hero · DEMO watermark (Patch I)\ninteractive: 4 (phạm vi · nội dung · model · effort)',
+  },
+};
+
+type SectionId = keyof typeof SECTION_SPECS;
+
+function SectionHead({ id, showSpec }: { id: SectionId; showSpec?: boolean }) {
+  const spec = SECTION_SPECS[id];
+  return (
+    <div className="ahub-section-head">
+      <div>
+        <div className="ahub-eyebrow" role="doc-subtitle">{spec.eyebrow}</div>
+        <h2 id={`${id}-heading`} className="ahub-h2">{spec.title}</h2>
+      </div>
+      {showSpec && spec.spec ? (
+        <aside className="ahub-spec" data-noprint="1">{spec.spec}</aside>
+      ) : null}
+    </div>
+  );
+}
+
 export type AnalyticsHubShellProps = {
   variant: AhubVariant;
-  title: string;                    // "Báo Cáo Tháng" default
+  title: string;                    // "Báo Cáo Tháng"
   periodLabel: string;              // e.g. "Tháng 08/2026"
-  headerControls: ReactNode;        // S1 kỳ picker + Cash|Accrual + Export PDF (Native|USD moved to S6 per Patch J)
-  trustStrip: ReactNode;            // S1' Patch E · reconciliation strip
+  headerControls: ReactNode;        // Cash|Accrual toggle + Export PDF (Native|USD moved to S6 per Patch J)
+  trustStrip: ReactNode;            // Patch E reconciliation strip
   verdict: ReactNode;               // S2
   deltaBreakdown: ReactNode;        // S3
   attribution: ReactNode;           // S4
@@ -18,55 +80,61 @@ export type AnalyticsHubShellProps = {
   pivot: ReactNode;                 // S6 · client
   signals: ReactNode;               // S7 · client
   aiPanel: ReactNode;               // S8 · client
-  anchorRail: ReactNode;            // sticky right rail · 8 dots
+  anchorRail: ReactNode;            // sticky right rail · 8 dots + hover labels
+  showSpec?: boolean;               // toggles SPEC aside per section (canonical default: true)
 };
 
 export function AnalyticsHubShell(props: AnalyticsHubShellProps) {
+  const showSpec = props.showSpec ?? true;
   return (
     <div className="ahub-root" data-variant={props.variant}>
-      <header className="ahub-s1" id="s1">
-        <div className="ahub-s1-title">
-          <h1 className="ahub-h1">{props.title}</h1>
-          <span className="ahub-s1-period">{props.periodLabel}</span>
+      <header id="s1" className="ahub-s1" data-screen-label="S1 Header">
+        <div className="ahub-s1-inner">
+          <div className="ahub-s1-title">
+            <h1 className="ahub-h1">{props.title}</h1>
+            <span className="ahub-s1-period">LKCRM · {props.periodLabel}</span>
+          </div>
+          <div className="ahub-s1-controls" data-noprint="1">
+            {props.headerControls}
+          </div>
         </div>
-        <div className="ahub-s1-controls">{props.headerControls}</div>
       </header>
       <div className="ahub-trust" role="status" aria-live="polite">
         {props.trustStrip}
       </div>
       <main className="ahub-main">
-        <section id="s2" className="ahub-section ahub-s2" aria-labelledby="s2-heading">
-          <h2 id="s2-heading" className="ahub-h2 ahub-vh">Verdict</h2>
+        <section id="s2" className="ahub-section" aria-labelledby="s2-heading">
+          <SectionHead id="s2" showSpec={showSpec} />
           {props.verdict}
         </section>
-        <section id="s3" className="ahub-section ahub-s3" aria-labelledby="s3-heading">
-          <h2 id="s3-heading" className="ahub-h2">Phân rã Δ</h2>
+        <section id="s3" className="ahub-section" aria-labelledby="s3-heading">
+          <SectionHead id="s3" showSpec={showSpec} />
           {props.deltaBreakdown}
         </section>
-        <section id="s4" className="ahub-section ahub-s4" aria-labelledby="s4-heading">
-          <h2 id="s4-heading" className="ahub-h2">Ai là Loser · Winner</h2>
+        <section id="s4" className="ahub-section" aria-labelledby="s4-heading">
+          <SectionHead id="s4" showSpec={showSpec} />
           {props.attribution}
         </section>
-        <section id="s5" className="ahub-section ahub-s5" aria-labelledby="s5-heading">
-          <h2 id="s5-heading" className="ahub-h2">Vị thế dòng tiền</h2>
+        <section id="s5" className="ahub-section" aria-labelledby="s5-heading">
+          <SectionHead id="s5" showSpec={showSpec} />
           {props.cashflow}
         </section>
-        <section id="s6" className="ahub-section ahub-s6" aria-labelledby="s6-heading">
-          <h2 id="s6-heading" className="ahub-h2">Xếp hạng theo lát cắt</h2>
+        <section id="s6" className="ahub-section" aria-labelledby="s6-heading">
+          <SectionHead id="s6" showSpec={showSpec} />
           {props.pivot}
         </section>
-        <section id="s7" className="ahub-section ahub-s7" aria-labelledby="s7-heading">
-          <h2 id="s7-heading" className="ahub-h2">Tín hiệu bất thường</h2>
+        <section id="s7" className="ahub-section" aria-labelledby="s7-heading">
+          <SectionHead id="s7" showSpec={showSpec} />
           {props.signals}
         </section>
-        <section id="s8" className="ahub-section ahub-s8" aria-labelledby="s8-heading">
-          <h2 id="s8-heading" className="ahub-h2">Hỏi AI</h2>
+        <section id="s8" className="ahub-section" aria-labelledby="s8-heading">
+          <SectionHead id="s8" showSpec={showSpec} />
           {props.aiPanel}
         </section>
       </main>
-      <aside className="ahub-rail" aria-label="Điều hướng section">
-        {props.anchorRail}
-      </aside>
+      {props.anchorRail}
     </div>
   );
 }
+
+export { SECTION_SPECS };
