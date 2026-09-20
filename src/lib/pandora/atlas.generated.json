@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-09-20T03:32:41+07:00",
-  "gitSha": "999e625b",
+  "generatedAt": "2026-09-20T09:49:02+07:00",
+  "gitSha": "335e55b2",
   "counts": {
     "pages": 75,
-    "apiRoutes": 230,
+    "apiRoutes": 232,
     "models": 105,
     "libs": 224,
     "navItems": 49,
@@ -13,20 +13,20 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
-    "drift": 310,
-    "edges": 1483,
-    "gates": 311,
+    "drift": 312,
+    "edges": 1496,
+    "gates": 313,
     "unmappedSources": 0,
-    "duplicateSymbols": 128,
+    "duplicateSymbols": 130,
     "duplicateBlocks": 114,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3852,
-    "totalLoadGate": 378,
-    "totalLoadTotal": 4230,
+    "totalLoadEdge": 3870,
+    "totalLoadGate": 380,
+    "totalLoadTotal": 4250,
     "playbookBasenameConflict": 0,
-    "found": 678,
-    "scanned": 678,
+    "found": 698,
+    "scanned": 698,
     "unreadable": 0
   },
   "pages": [
@@ -98,7 +98,7 @@
     {
       "href": "/analytics-hub",
       "file": "src/app/(dash)/analytics-hub/page.tsx",
-      "hash": "762d996c"
+      "hash": "513d2197"
     },
     {
       "href": "/analytics-hub/ai",
@@ -783,6 +783,14 @@
       "path": "/api/alerts/run",
       "file": "src/app/api/alerts/run/route.ts",
       "hash": "b79bbd3a",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/analytics-hub/ai-ask",
+      "file": "src/app/api/analytics-hub/ai-ask/route.ts",
+      "hash": "477d2431",
       "methods": [
         "POST"
       ]
@@ -2017,6 +2025,14 @@
       ]
     },
     {
+      "path": "/api/topup/[id]/refund",
+      "file": "src/app/api/topup/[id]/refund/route.ts",
+      "hash": "2b4fe781",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
       "path": "/api/traffic-batches",
       "file": "src/app/api/traffic-batches/route.ts",
       "hash": "4970abff",
@@ -2363,7 +2379,7 @@
     {
       "name": "AccountDevice",
       "fields": 12,
-      "line": 2541
+      "line": 2545
     },
     {
       "name": "AccountStatementPeriod",
@@ -2373,32 +2389,32 @@
     {
       "name": "ActivityEvent",
       "fields": 13,
-      "line": 2640
+      "line": 2644
     },
     {
       "name": "AdCreative",
       "fields": 21,
-      "line": 2183
+      "line": 2187
     },
     {
       "name": "AdGroupEntity",
       "fields": 13,
-      "line": 2404
+      "line": 2408
     },
     {
       "name": "AdInventoryItem",
       "fields": 14,
-      "line": 2444
+      "line": 2448
     },
     {
       "name": "AdsScanSession",
       "fields": 16,
-      "line": 2330
+      "line": 2334
     },
     {
       "name": "AffiliateNetworkAccount",
       "fields": 18,
-      "line": 2739
+      "line": 2743
     },
     {
       "name": "AffiliateOffer",
@@ -2408,12 +2424,12 @@
     {
       "name": "AffiliateProfile",
       "fields": 31,
-      "line": 2696
+      "line": 2700
     },
     {
       "name": "AffiliateProgram",
       "fields": 24,
-      "line": 2114
+      "line": 2118
     },
     {
       "name": "AiInsight",
@@ -2463,7 +2479,7 @@
     {
       "name": "AssetItem",
       "fields": 12,
-      "line": 2464
+      "line": 2468
     },
     {
       "name": "AttendanceRecord",
@@ -2473,7 +2489,7 @@
     {
       "name": "AudienceItem",
       "fields": 13,
-      "line": 2482
+      "line": 2486
     },
     {
       "name": "AuditLog",
@@ -2498,7 +2514,7 @@
     {
       "name": "CampaignBatchJob",
       "fields": 13,
-      "line": 2374
+      "line": 2378
     },
     {
       "name": "CampaignDailyMetric",
@@ -2512,13 +2528,13 @@
     },
     {
       "name": "CampaignTopup",
-      "fields": 27,
+      "fields": 30,
       "line": 1928
     },
     {
       "name": "CardAssignment",
       "fields": 8,
-      "line": 2037
+      "line": 2041
     },
     {
       "name": "CommissionEntry",
@@ -2528,27 +2544,27 @@
     {
       "name": "CrawlerToken",
       "fields": 8,
-      "line": 2282
+      "line": 2286
     },
     {
       "name": "CrawlJob",
       "fields": 14,
-      "line": 2147
+      "line": 2151
     },
     {
       "name": "CrawlSchedule",
       "fields": 10,
-      "line": 2234
+      "line": 2238
     },
     {
       "name": "CrawlSnapshot",
       "fields": 7,
-      "line": 2168
+      "line": 2172
     },
     {
       "name": "Currency",
       "fields": 11,
-      "line": 2000
+      "line": 2004
     },
     {
       "name": "CustodyBalanceSnapshot",
@@ -2578,7 +2594,7 @@
     {
       "name": "DunsRecord",
       "fields": 8,
-      "line": 2266
+      "line": 2270
     },
     {
       "name": "EmailOtp",
@@ -2678,12 +2694,12 @@
     {
       "name": "KeywordEntity",
       "fields": 14,
-      "line": 2423
+      "line": 2427
     },
     {
       "name": "LocationTarget",
       "fields": 13,
-      "line": 2501
+      "line": 2505
     },
     {
       "name": "LoginAttempt",
@@ -2703,12 +2719,12 @@
     {
       "name": "MailResource",
       "fields": 17,
-      "line": 2055
+      "line": 2059
     },
     {
       "name": "MailResourceAssignment",
       "fields": 11,
-      "line": 2086
+      "line": 2090
     },
     {
       "name": "Membership",
@@ -2723,27 +2739,27 @@
     {
       "name": "OfferDomainPrefix",
       "fields": 4,
-      "line": 2771
+      "line": 2775
     },
     {
       "name": "OfferProfileParticipation",
       "fields": 19,
-      "line": 2783
+      "line": 2787
     },
     {
       "name": "PandoraDraft",
       "fields": 7,
-      "line": 2586
+      "line": 2590
     },
     {
       "name": "PandoraSealed",
       "fields": 8,
-      "line": 2598
+      "line": 2602
     },
     {
       "name": "PaymentMethodEntity",
       "fields": 16,
-      "line": 2559
+      "line": 2563
     },
     {
       "name": "Payroll",
@@ -2758,12 +2774,12 @@
     {
       "name": "PolicyIssue",
       "fields": 15,
-      "line": 2520
+      "line": 2524
     },
     {
       "name": "PrepaidCard",
       "fields": 16,
-      "line": 2015
+      "line": 2019
     },
     {
       "name": "ProfitSplit",
@@ -2773,17 +2789,17 @@
     {
       "name": "ProxyPool",
       "fields": 10,
-      "line": 2218
+      "line": 2222
     },
     {
       "name": "RefLink",
       "fields": 18,
-      "line": 2817
+      "line": 2821
     },
     {
       "name": "RefLinkViaHistory",
       "fields": 8,
-      "line": 2847
+      "line": 2851
     },
     {
       "name": "ReportRun",
@@ -2803,12 +2819,12 @@
     {
       "name": "SpyAdvertiser",
       "fields": 9,
-      "line": 2313
+      "line": 2317
     },
     {
       "name": "SpyDomain",
       "fields": 8,
-      "line": 2297
+      "line": 2301
     },
     {
       "name": "SyncLog",
@@ -2828,7 +2844,7 @@
     {
       "name": "Taxonomy",
       "fields": 10,
-      "line": 1976
+      "line": 1980
     },
     {
       "name": "TelegramConfig",
@@ -2843,12 +2859,12 @@
     {
       "name": "TrafficBatch",
       "fields": 7,
-      "line": 2355
+      "line": 2359
     },
     {
       "name": "TrafficSnapshot",
       "fields": 11,
-      "line": 2248
+      "line": 2252
     },
     {
       "name": "TreasuryAccount",
@@ -5909,6 +5925,12 @@
     {
       "type": "MISSING_CARD",
       "severity": "red",
+      "subject": "/api/analytics-hub/ai-ask",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
       "subject": "/api/analytics-hub/export",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
@@ -6774,6 +6796,12 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/api/telegram/test",
+      "detail": "api route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/api/topup/[id]/refund",
       "detail": "api route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -10205,6 +10233,13 @@
       "kind": "http"
     },
     {
+      "from": "src/components/analytics-hub/AiPanel.tsx",
+      "fromType": "component",
+      "to": "/api/analytics-hub/ai-ask",
+      "toType": "api",
+      "kind": "http"
+    },
+    {
       "from": "src/components/CommandPalette.tsx",
       "fromType": "component",
       "to": "/api/v2/search/history",
@@ -11795,6 +11830,21 @@
       "to": "/analytics-hub",
       "toType": "page",
       "kind": "import"
+    },
+    {
+      "from": "/analytics-hub",
+      "fromType": "page",
+      "to": "src/components/analytics-hub/index.ts",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/analytics-hub",
+      "fromType": "page",
+      "to": "src/components/analytics-hub/index.ts",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
     },
     {
       "from": "/analytics-hub",
@@ -13934,6 +13984,85 @@
       "to": "src/components/shell/icons.tsx",
       "toType": "component",
       "kind": "import"
+    },
+    {
+      "from": "src/components/analytics-hub/AiPanel.tsx",
+      "fromType": "component",
+      "to": "src/components/analytics-hub/AnalyticsHubShell.tsx",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/analytics-hub/AnchorRail.tsx",
+      "fromType": "component",
+      "to": "src/components/analytics-hub/AnalyticsHubShell.tsx",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/analytics-hub/AttributionPivot.tsx",
+      "fromType": "component",
+      "to": "src/components/analytics-hub/AnalyticsHubShell.tsx",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/analytics-hub/CashflowTileTriple.tsx",
+      "fromType": "component",
+      "to": "src/components/analytics-hub/AnalyticsHubShell.tsx",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/analytics-hub/DeltaBreakdownBars.tsx",
+      "fromType": "component",
+      "to": "src/components/analytics-hub/AnalyticsHubShell.tsx",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/analytics-hub/HeaderTrustStrip.tsx",
+      "fromType": "component",
+      "to": "src/components/analytics-hub/AnalyticsHubShell.tsx",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/analytics-hub/SignalList.tsx",
+      "fromType": "component",
+      "to": "src/components/analytics-hub/AnalyticsHubShell.tsx",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/analytics-hub/SixColPivot.tsx",
+      "fromType": "component",
+      "to": "src/components/analytics-hub/AnalyticsHubShell.tsx",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/components/analytics-hub/SixColPivot.tsx",
+      "fromType": "component",
+      "to": "src/lib/field-registry.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/components/analytics-hub/VerdictChipCluster.tsx",
+      "fromType": "component",
+      "to": "src/components/analytics-hub/AnalyticsHubShell.tsx",
+      "toType": "component",
+      "kind": "import",
+      "typeOnly": true
     },
     {
       "from": "src/components/audit/AuditTimeline.tsx",
@@ -18369,6 +18498,21 @@
       "inlineSignals": []
     },
     {
+      "node": "/api/analytics-hub/ai-ask",
+      "nodeType": "api",
+      "file": "src/app/api/analytics-hub/ai-ask/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn",
+        "role"
+      ],
+      "evidence": [
+        "helper:checkApiRole@64"
+      ],
+      "inlineSignals": []
+    },
+    {
       "node": "/api/analytics-hub/export",
       "nodeType": "api",
       "file": "src/app/api/analytics-hub/export/route.ts",
@@ -20845,6 +20989,23 @@
         "helper:requireSession@14",
         "helper:scopeWorkspaceId@20",
         "helper:checkApiRole@30"
+      ],
+      "inlineSignals": []
+    },
+    {
+      "node": "/api/topup/[id]/refund",
+      "nodeType": "api",
+      "file": "src/app/api/topup/[id]/refund/route.ts",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn",
+        "role",
+        "ws"
+      ],
+      "evidence": [
+        "helper:checkApiRole@35",
+        "helper:scopeWorkspaceId@50"
       ],
       "inlineSignals": []
     },
@@ -23419,6 +23580,30 @@
       "nodeType": "page"
     },
     {
+      "file": "src/app/(dash)/analytics-hub/_components/AnalyticsHubAiClient.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/analytics-hub",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/analytics-hub/_components/AnalyticsHubAnchorRailClient.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/analytics-hub",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/analytics-hub/_components/AnalyticsHubPivotClient.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/analytics-hub",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/analytics-hub/_components/AnalyticsHubSignalsClient.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/analytics-hub",
+      "nodeType": "page"
+    },
+    {
       "file": "src/app/(dash)/analytics-hub/_components/CurrencyCell.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/analytics-hub",
@@ -23462,6 +23647,12 @@
     },
     {
       "file": "src/app/(dash)/analytics-hub/_components/TrackPageView.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/analytics-hub",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/analytics-hub/_data/ahub-mock.ts",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/analytics-hub",
       "nodeType": "page"
@@ -24433,6 +24624,72 @@
       "nodeType": "component"
     },
     {
+      "file": "src/components/analytics-hub/AiPanel.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/analytics-hub/AiPanel.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/analytics-hub/AnalyticsHubShell.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/analytics-hub/AnalyticsHubShell.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/analytics-hub/AnchorRail.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/analytics-hub/AnchorRail.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/analytics-hub/AttributionPivot.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/analytics-hub/AttributionPivot.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/analytics-hub/CashflowTileTriple.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/analytics-hub/CashflowTileTriple.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/analytics-hub/DeltaBreakdownBars.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/analytics-hub/DeltaBreakdownBars.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/analytics-hub/HeaderTrustStrip.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/analytics-hub/HeaderTrustStrip.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/analytics-hub/index.ts",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/analytics-hub/index.ts",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/analytics-hub/SignalList.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/analytics-hub/SignalList.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/analytics-hub/SixColPivot.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/analytics-hub/SixColPivot.tsx",
+      "nodeType": "component"
+    },
+    {
+      "file": "src/components/analytics-hub/VerdictChipCluster.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/analytics-hub/VerdictChipCluster.tsx",
+      "nodeType": "component"
+    },
+    {
       "file": "src/components/audit/AuditTimeline.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/audit/AuditTimeline.tsx",
@@ -25180,6 +25437,18 @@
       "file": "src/lib/alerts/rules.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/alerts/rules.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/analytics-hub/ai-providers.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/analytics-hub/ai-providers.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/analytics-hub/ai-providers.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/analytics-hub/ai-providers.mjs",
       "nodeType": "lib"
     },
     {
@@ -26617,6 +26886,18 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/topup/refund.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/topup/refund.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/topup/refund.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/topup/refund.mjs",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/totp-mini.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/totp-mini.ts",
@@ -26910,6 +27191,23 @@
           {
             "file": "scripts/seed-permissions.mjs",
             "line": 30
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
+        "dedupeId": "symbol:AiPanel",
+        "name": "AiPanel",
+        "count": 2,
+        "locations": [
+          {
+            "file": "src/components/AiPanel.tsx",
+            "line": 31
+          },
+          {
+            "file": "src/components/analytics-hub/AiPanel.tsx",
+            "line": 26
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -28700,6 +28998,23 @@
           {
             "file": "src/components/shell/PageFooter.tsx",
             "line": 23
+          }
+        ],
+        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
+      },
+      {
+        "kind": "symbol",
+        "dedupeId": "symbol:parseBody",
+        "name": "parseBody",
+        "count": 2,
+        "locations": [
+          {
+            "file": "src/app/api/analytics-hub/ai-ask/route.ts",
+            "line": 36
+          },
+          {
+            "file": "src/app/api/topup/[id]/refund/route.ts",
+            "line": 19
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -32102,9 +32417,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3852,
-    "gate": 378,
-    "total": 4230
+    "edge": 3870,
+    "gate": 380,
+    "total": 4250
   },
   "playbookBasenameConflict": []
 }

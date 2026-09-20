@@ -115,6 +115,11 @@ export const SHADOW_ALLOWLIST = [
   '--app-shadow-divider-hl', '--app-ring-tf-hover',
   '--app-kpi-participations-hover-shadow', '--app-kpi-accounts-hover-shadow',
   '--app-kpi-reflinks-hover-shadow', '--app-kpi-commission-hover-shadow',
+  // K-MONEY-GRAIN kỳ 4 δ (2026-09-20 · Master 9 phán per D382 mechanism ·
+  // route-scoped isolated grant) — Analytics Hub v8 uses one composite shadow
+  // token for section cards (spec §S2-§S8 elevate). Print media query resets
+  // .ahub-section box-shadow to none for A4 export; both lines are single-consumer.
+  '--ahub-shadow-card', '.ahub-section',
 ];
 
 // ─── G-04 gradient allowlist (STOP-5 α + K-DASH-V2-SHELL D371) ──────────────

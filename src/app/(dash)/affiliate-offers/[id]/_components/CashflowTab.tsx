@@ -22,6 +22,7 @@ import 'server-only';
 import { prisma } from '@/lib/db';
 import { fmtDate, fmtMoney, num } from '@/lib/format';
 import { MSIcon } from '@/components/shell/icons';
+import { formatRefundLabel } from '@/lib/topup/refund.mjs';
 
 export type CashflowTabProps = {
   offerId: number;
@@ -66,6 +67,11 @@ export async function CashflowTab({ offerId, workspaceIds }: CashflowTabProps) {
         currency: true,
         note: true,
         status: true,
+        // K-MONEY-GRAIN kỳ 4 · M5 K-TOPUP-REFUND (D407 · D354): refund fields.
+        // Legacy rows (pre-M5) have refundAmount=null · render `—`.
+        refundAmount: true,
+        refundToAccountId: true,
+        refundedAt: true,
         destinationAccount: { select: { id: true, name: true, kind: true } },
         affiliateOffer: { select: { id: true, projectCode: true } },
         refLink: {
@@ -205,12 +211,15 @@ export async function CashflowTab({ offerId, workspaceIds }: CashflowTabProps) {
                   const amountUsd = num(t.amount);
                   const isRefunded = t.status === 'REFUNDED';
                   const isFailed = t.status === 'FAILED';
-                  const dest = isRefunded ? t.destinationAccount : null;
-                  // Refund Amount + Refund To payload lives on a
-                  // per-topup refund row landed later — K-TOPUP-REFUND kỳ 4.
-                  // The render slot exists (dest resolves when status=REFUNDED)
-                  // but the money value stays `—` until the writer lands.
-                  const refundAmountCell: string | null = null;
+                  // K-MONEY-GRAIN kỳ 4 · M5 K-TOPUP-REFUND writer landed the refund
+                  // payload. Prefer new refundToAccountId slug + refundAmount for the
+                  // display cells; fall back to legacy destinationAccount name when a
+                  // pre-M5 row only carries the TreasuryAccount link (transitional).
+                  const refundAmountNative =
+                    t.refundAmount != null ? fmtMoney(t.refundAmount, t.currency) : null;
+                  const refundToSlug = t.refundToAccountId ?? null;
+                  const refundToLabel = refundToSlug ? formatRefundLabel(refundToSlug, 'vi') : null;
+                  const legacyDest = isRefunded && !refundToSlug ? t.destinationAccount : null;
                   return (
                     <tr key={t.id} className="aod-row aod-row--topup">
                       <td className="aod-td aod-td--date aod-td--mono">{fmtDate(t.date)}</td>
@@ -251,17 +260,22 @@ export async function CashflowTab({ offerId, workspaceIds }: CashflowTabProps) {
                         )}
                       </td>
                       <td className="aod-td aod-td--amber-bg aod-td--num aod-td--refund-amount">
-                        {refundAmountCell ?? <span className="aod-mute">—</span>}
+                        {refundAmountNative ?? <span className="aod-mute">—</span>}
                       </td>
                       <td className="aod-td aod-td--amber-bg aod-td--refund-to">
-                        {dest ? (
+                        {refundToLabel ? (
+                          <span className="aod-pill aod-pill--refund-to" data-slug={refundToSlug}>
+                            <MSIcon name="account_balance_wallet" size={13} />
+                            {refundToLabel}
+                          </span>
+                        ) : legacyDest ? (
                           <div className="aod-refund-to">
                             <div className="aod-refund-to__name">
                               <MSIcon name="account_balance_wallet" size={13} />
-                              {dest.name}
+                              {legacyDest.name}
                             </div>
                             <div className="aod-refund-to__meta">
-                              Nơi giữ tiền: {dest.kind}
+                              Nơi giữ tiền: {legacyDest.kind}
                             </div>
                           </div>
                         ) : (

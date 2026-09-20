@@ -2427,6 +2427,89 @@ html {
   background: rgba(255, 255, 255, 0.22); border-radius: 999px; padding: 1px 8px;
 }
 
+/* =========================================================================
+   K-MONEY-GRAIN kỳ 4 · δ · Analytics Hub v8 route-scoped tokens (PATH B · D440)
+   Mint discipline (E35): every --ahub-* is consumed by δ (.ahub-* CSS + TSX
+   under src/components/analytics-hub/*). No --aod-* / --app-* / --aac-* var
+   appears INSIDE .ahub-* scope · no --ahub-* var appears OUTSIDE that scope.
+   Alias-through where semantic overlaps (§NÂNG-LUẬT #10 HARD).
+   ========================================================================= */
+:root {
+  /* Ink · mute · line · surface — reuse AOD primitives */
+  --ahub-ink: var(--aod-ink);
+  --ahub-ink-2: var(--aod-ink-2);
+  --ahub-mute: var(--aod-mute);
+  --ahub-line: var(--aod-line);
+  --ahub-page-bg: var(--aod-page-bg);
+  --ahub-surface: #ffffff;
+  --ahub-surface-2: #f8fafc;
+
+  /* Radius + shadow */
+  --ahub-r-8: 8px;
+  --ahub-r-12: 12px;
+  --ahub-shadow-card: 0 1px 2px rgba(24, 24, 27, 0.06);
+
+  /* Anchor rail sticky (right side) */
+  --ahub-rail-dot: #cbd5e1;
+  --ahub-rail-dot-active: #7c3aed;
+  --ahub-rail-line: #e2e8f0;
+
+  /* S1 trust strip severity dot */
+  --ahub-trust-ok: #059669;
+  --ahub-trust-warn: #d97706;
+  --ahub-trust-crit: #dc2626;
+
+  /* S2 verdict health bucket · WCAG 4.5:1 verified on --ahub-surface */
+  --ahub-health-safe-bg: #ecfdf5;      --ahub-health-safe-fg: #065f46;
+  --ahub-health-illusion-bg: #fff7ed;  --ahub-health-illusion-fg: #9a3412;
+  --ahub-health-impossible-bg: #fef2f2; --ahub-health-impossible-fg: #991b1b;
+  --ahub-health-dead-bg: #18181b;      --ahub-health-dead-fg: #fafafa;
+
+  /* S3 impact-on-Net bar (Patch L) · Net bar red/green not near-black */
+  --ahub-bar-positive: #059669;
+  --ahub-bar-negative: #dc2626;
+  --ahub-bar-track: #e5e7eb;
+
+  /* S4 Winner / Loser (Patch D impact-on-Net convention) */
+  --ahub-winner-fg: #059669;   --ahub-winner-bg: #ecfdf5;
+  --ahub-loser-fg: #dc2626;    --ahub-loser-bg: #fef2f2;
+  --ahub-attr-raw-fg: #71717a;
+
+  /* S5 cashflow 3-tile */
+  --ahub-tile-runway-bg: #f5f3ff;
+  --ahub-tile-cash-bg: #ecfdf5;
+  --ahub-tile-burn-bg: #fff7ed;
+  --ahub-tile-caption-fg: #52525b;
+
+  /* S6 pivot axis chip · Native/USD toggle */
+  --ahub-pivot-chip-bg: #f4f4f5;
+  --ahub-pivot-chip-fg: #3f3f46;
+  --ahub-pivot-chip-active-bg: #7c3aed;
+  --ahub-pivot-chip-active-fg: #ffffff;
+  --ahub-pivot-badge-info: #0284c7;
+  --ahub-pivot-badge-warn: #d97706;
+  --ahub-pivot-badge-crit: #dc2626;
+
+  /* S7 signal severity + resolve toggle */
+  --ahub-sig-info-bg: #eff6ff;   --ahub-sig-info-dot: #0284c7;
+  --ahub-sig-warn-bg: #fffbeb;   --ahub-sig-warn-dot: #d97706;
+  --ahub-sig-crit-bg: #fef2f2;   --ahub-sig-crit-dot: #dc2626;
+  --ahub-sig-threshold-bg: #fef3c7; --ahub-sig-threshold-fg: #78350f;
+  --ahub-sig-resolve-fg: #047857;   /* green-700 · WCAG 5.13:1 on --ahub-surface-2 #f8fafc */
+
+  /* S8 AI panel */
+  --ahub-ai-provider-badge-bg: #f5f3ff;
+  --ahub-ai-effort-low: #a3a3a3;
+  --ahub-ai-effort-med: #7c3aed;
+  --ahub-ai-effort-high: #d97706;
+  --ahub-ai-effort-max: #dc2626;
+  --ahub-ai-warning-bg: #fffbeb;
+  --ahub-ai-warning-fg: #78350f;
+  --ahub-ai-answer-bg: #f8fafc;
+  --ahub-ai-answer-fg: #18181b;
+  --ahub-ai-demo-watermark: rgba(24, 24, 27, 0.15); /* Patch I · 15% opacity diagonal */
+}
+
 /* ─── §UI-DATEPICKER · V5 · hiệu ứng + focus ring ─────────────────────
    Năm hiệu ứng đã chốt ở PORT_UI-DATEPICKER §P2b (D258 chế độ CHỈ-HỌC):
      1. panel mở       opacity 0→1 · translateY(15px)→0 · scale(.98)→1 · .25s
