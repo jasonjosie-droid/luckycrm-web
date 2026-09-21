@@ -706,6 +706,8 @@
 {"from":"/backups","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/backups","fromType":"page","to":"src/lib/backup.ts","toType":"lib","kind":"import"}
 {"from":"/backups","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
+{"from":"/bid-calculator","fromType":"page","to":"/bid-calculator","toType":"page","kind":"import"}
+{"from":"/bid-calculator","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/campaigns/bulk-generator","fromType":"page","to":"/campaigns/bulk-generator","toType":"page","kind":"import"}
 {"from":"/campaigns/bulk-generator","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/campaigns/bulk-generator","fromType":"page","to":"src/lib/entitlements.ts","toType":"lib","kind":"import"}
