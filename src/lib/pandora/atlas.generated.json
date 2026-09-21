@@ -1,32 +1,32 @@
 {
-  "generatedAt": "2026-09-21T23:11:15+07:00",
-  "gitSha": "f5abd9a9",
+  "generatedAt": "2026-09-22T04:34:48+07:00",
+  "gitSha": "175b0242",
   "counts": {
-    "pages": 76,
+    "pages": 77,
     "apiRoutes": 232,
     "models": 105,
     "libs": 225,
-    "navItems": 49,
+    "navItems": 51,
     "lppFiles": 113,
     "lppBackground": 26,
     "lppLibs": 55,
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
-    "drift": 313,
-    "edges": 1518,
-    "gates": 314,
+    "drift": 314,
+    "edges": 1520,
+    "gates": 315,
     "unmappedSources": 0,
     "duplicateSymbols": 130,
     "duplicateBlocks": 114,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3924,
-    "totalLoadGate": 383,
-    "totalLoadTotal": 4307,
+    "totalLoadEdge": 3928,
+    "totalLoadGate": 384,
+    "totalLoadTotal": 4312,
     "playbookBasenameConflict": 0,
-    "found": 711,
-    "scanned": 711,
+    "found": 715,
+    "scanned": 715,
     "unreadable": 0
   },
   "pages": [
@@ -154,6 +154,11 @@
       "href": "/backups",
       "file": "src/app/(dash)/backups/page.tsx",
       "hash": "c69a03ad"
+    },
+    {
+      "href": "/bid-calculator",
+      "file": "src/app/(dash)/bid-calculator/page.tsx",
+      "hash": "52b39d7b"
     },
     {
       "href": "/campaigns/bulk-generator",
@@ -2979,6 +2984,20 @@
       "leaderOnly": false
     },
     {
+      "href": "/bid-calculator",
+      "label": "Bid Calculator",
+      "section": "operations",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
+      "href": "/revenue-planner",
+      "label": "Revenue Planner",
+      "section": "operations",
+      "systemOnly": false,
+      "leaderOnly": false
+    },
+    {
       "href": "/analytics-hub",
       "label": "Analytics Hub",
       "section": "finance",
@@ -4040,8 +4059,8 @@
     },
     {
       "path": "src/lib/nav/pages.ts",
-      "loc": 87,
-      "hash": "d9590973"
+      "loc": 89,
+      "hash": "f45f6e93"
     },
     {
       "path": "src/lib/notifications.ts",
@@ -5372,6 +5391,12 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/backups",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/bid-calculator",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -12087,6 +12112,20 @@
       "from": "/backups",
       "fromType": "page",
       "to": "src/lib/format.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/bid-calculator",
+      "fromType": "page",
+      "to": "/bid-calculator",
+      "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "/bid-calculator",
+      "fromType": "page",
+      "to": "src/lib/auth.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -22381,6 +22420,20 @@
       "inlineSignals": []
     },
     {
+      "node": "/bid-calculator",
+      "nodeType": "page",
+      "file": "src/app/(dash)/bid-calculator/page.tsx",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@5"
+      ],
+      "inlineSignals": []
+    },
+    {
       "node": "/campaigns/bulk-generator",
       "nodeType": "page",
       "file": "src/app/(dash)/campaigns/bulk-generator/page.tsx",
@@ -23982,6 +24035,18 @@
       "file": "src/app/(dash)/backups/page.tsx",
       "rule": "R1_APP_PAGE_FILE",
       "node": "/backups",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/bid-calculator/BidCalculatorClient.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/bid-calculator",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/bid-calculator/page.tsx",
+      "rule": "R1_APP_PAGE_FILE",
+      "node": "/bid-calculator",
       "nodeType": "page"
     },
     {
@@ -26568,6 +26633,18 @@
       "file": "src/lib/entitlements.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/entitlements.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/estimator/bid.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/estimator/bid.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/estimator/bid.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/estimator/bid.mjs",
       "nodeType": "lib"
     },
     {
@@ -32678,9 +32755,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3924,
-    "gate": 383,
-    "total": 4307
+    "edge": 3928,
+    "gate": 384,
+    "total": 4312
   },
   "playbookBasenameConflict": []
 }

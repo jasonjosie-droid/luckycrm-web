@@ -261,6 +261,7 @@
 {"node":"/attendance","nodeType":"page","file":"src/app/(dash)/attendance/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@16"],"inlineSignals":[]}
 {"node":"/audit-log","nodeType":"page","file":"src/app/(dash)/audit-log/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","role"],"evidence":["helper:requireRole@24"],"inlineSignals":[]}
 {"node":"/backups","nodeType":"page","file":"src/app/(dash)/backups/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
+{"node":"/bid-calculator","nodeType":"page","file":"src/app/(dash)/bid-calculator/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@5"],"inlineSignals":[]}
 {"node":"/campaigns/bulk-generator","nodeType":"page","file":"src/app/(dash)/campaigns/bulk-generator/page.tsx","publicPolicy":null,"gateStyle":"none","locks":[],"evidence":[],"inlineSignals":[]}
 {"node":"/cid-risk","nodeType":"page","file":"src/app/(dash)/cid-risk/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn"],"evidence":["helper:requireSession@48"],"inlineSignals":[{"signal":"page-redirect-gate","line":73},{"signal":"page-redirect-gate","line":318}]}
 {"node":"/commission","nodeType":"page","file":"src/app/(dash)/commission/page.tsx","publicPolicy":null,"gateStyle":"helper","locks":["authn","role","ws"],"evidence":["helper:requireRole@11","helper:scopeWorkspaceId@28"],"inlineSignals":[{"signal":"getEffectiveRole","line":23}]}
