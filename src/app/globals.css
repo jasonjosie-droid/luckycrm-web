@@ -2495,9 +2495,9 @@ html {
   /* Ink + surfaces (slate scale) */
   --ahub-ink: #0f172a;             /* slate-900 · body ink · canonical body color */
   --ahub-ink-3: #475569;           /* slate-600 · S7 impact + resolve button fg (HF-2 δ group B · canonical 402-403) */
-  --ahub-mute: #94a3b8;            /* slate-400 · placeholder / metadata */
+  --ahub-mute: #64748b;            /* slate-500 · placeholder/metadata · D447 ←#94a3b8 WCAG ≥4.5 */
   --ahub-mute-2: #64748b;          /* slate-500 · SPEC + captions */
-  --ahub-mute-3: #cbd5e1;          /* slate-300 · empty placeholders */
+  --ahub-mute-3: #64748b;          /* slate-500 · empty placeholders · D447 ←#cbd5e1 WCAG ≥4.5 */
   --ahub-line: #e2e8f0;            /* slate-200 · standard border */
   --ahub-line-2: #f1f5f9;          /* slate-100 · inner divider */
   --ahub-page-bg: #ffffff;         /* canonical body */
@@ -2561,7 +2561,7 @@ html {
 
   /* S1 header + trust strip */
   --ahub-header-bg: rgba(255, 255, 255, 0.94);
-  --ahub-trust-ok: #059669;
+  --ahub-trust-ok: #047857;
   --ahub-trust-warn: #d97706;
   --ahub-trust-crit: #dc2626;
 
@@ -2591,7 +2591,7 @@ html {
   --ahub-seg-track: #f1f5f9;
   --ahub-seg-active-bg: #ffffff;
   --ahub-seg-active-fg: #7c3aed;
-  --ahub-seg-inactive-fg: #64748b;
+  --ahub-seg-inactive-fg: #616f83;
 
   /* Trust strip mono */
   --ahub-trust-mono-fg: #64748b;

@@ -561,11 +561,11 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   background: var(--ahub-winner-bg);
-  color: var(--ahub-winner-fg);
+  color: var(--ahub-winner-fg-strong); /* D447 · pct pill 11px TEXT ≥4.5 (←winner-fg #059669 3.58) */
 }
 .ahub-delta-pct[data-impact='negative'] {
   background: var(--ahub-loser-bg);
-  color: var(--ahub-loser-fg);
+  color: var(--ahub-loser-fg-strong); /* D447 · pct pill 11px TEXT ≥4.5 (←loser-fg #dc2626 4.41) */
 }
 
 /* ─── S4 · Attribution 5×3 (canonical §S4) ────────────────────────── */
@@ -663,7 +663,7 @@
 }
 .ahub-attr-delta { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
 .ahub-attr-cell[data-side='loser']  .ahub-attr-delta { color: var(--ahub-loser-fg); }
-.ahub-attr-cell[data-side='winner'] .ahub-attr-delta { color: var(--ahub-winner-fg); }
+.ahub-attr-cell[data-side='winner'] .ahub-attr-delta { color: var(--ahub-winner-fg-strong); } /* D447 · S4 winner delta TEXT ≥4.5 */
 .ahub-attr-empty {
   padding: 4px 8px;
   font-size: 12.5px;
@@ -720,7 +720,7 @@
   font-variant-numeric: tabular-nums;
   color: var(--ahub-loser-fg);
 }
-.ahub-cashflow-tile-delta[data-good='true'] { color: var(--ahub-winner-fg); }
+.ahub-cashflow-tile-delta[data-good='true'] { color: var(--ahub-winner-fg-strong); } /* D447 · S5 tile delta TEXT ≥4.5 */
 .ahub-cashflow-tile-sub { font-size: 11.5px; color: var(--ahub-mute); }
 
 /* ─── S6 · Pivot ranking ──────────────────────────────────────────── */
@@ -845,13 +845,13 @@
   font-variant-numeric: tabular-nums;
 }
 .ahub-pivot-net { font-weight: 700; color: var(--ahub-mute); }
-.ahub-pivot-net[data-sign='pos'] { color: var(--ahub-winner-fg); }
+.ahub-pivot-net[data-sign='pos'] { color: var(--ahub-winner-fg-strong); } /* D447 · S6 pivot net TEXT ≥4.5 */
 .ahub-pivot-net[data-sign='neg'] { color: var(--ahub-loser-fg); }
 .ahub-pivot-roi { font-weight: 600; color: var(--ahub-mute); }
-.ahub-pivot-roi[data-sign='pos'] { color: var(--ahub-winner-fg); }
+.ahub-pivot-roi[data-sign='pos'] { color: var(--ahub-winner-fg-strong); } /* D447 · S6 pivot roi TEXT ≥4.5 */
 .ahub-pivot-roi[data-sign='neg'] { color: var(--ahub-loser-fg); }
 .ahub-pivot-delta { font-size: 12.5px; font-weight: 600; color: var(--ahub-loser-fg); }
-.ahub-pivot-delta[data-good='true'] { color: var(--ahub-winner-fg); }
+.ahub-pivot-delta[data-good='true'] { color: var(--ahub-winner-fg-strong); } /* D447 · S6 pivot delta TEXT ≥4.5 */
 .ahub-pivot-badge-cell { padding: 11px 12px; }
 .ahub-pivot-badge {
   display: inline-block;

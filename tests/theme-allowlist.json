@@ -2,122 +2,59 @@
   "$schema": "guard v4 (FIX-R2 §1b): mỗi entry 5 trường bắt buộc — file, line, snippet, reason, threshold. 'snippet' là CHÂN LÝ (chuỗi con duy nhất trong file), 'line' chỉ là gợi ý (drift ⇒ WARN, không FAIL). Guard in toàn bộ list mỗi lần chạy — cửa thoát phải hiện hình. Entry snippet biến mất khỏi file ⇒ FAIL (mất neo thật). Entry hits=0 ⇒ WARN (thừa, nên gỡ). threshold 0 = tắt hoàn toàn rule ratio cho dòng đó; N > 0 = PASS nếu ratio >= N.",
   "$notes": [
     "FIX-R2 §4.4 (2026-08-08): Entry .gag-brand-logo gỡ hẳn — chọn Option (a) đổi gradient Google Green → M11 accent. LKCRM brand identity = M11 accent (không phải Google Green legacy). Không cần WCAG 1.4.3 exemption vì contrast pass (chữ 'L' trắng trên gradient max-lum accent-600 = 5.94:1 ≥ 4.5).",
-    "K-DASH-HEADLINE (Wave 6 · 31/08 · D333): allowlist đi từ 0 → 1 entry. REVERSAL có chủ đích của FIX-R2 §4.4 end-state (empty). Entry duy nhất là HeroBigW6 hero band bg-cat-orange-stroke (#e14a0e = Jason anchor per D327) mang chữ trắng ở text-[34px] font-semibold — WCAG 1.4.3 large-text 3.0 floor áp, không phải 4.5. Chỉ HeroBigW6 cần vì #e14a0e nằm trong contrast valley (L*≈0.209 · CR white = 4.05); HeroBigW5 dùng --cat-green-stroke #047857 (L*≈0.142 · CR white = 5.48) clears 4.5 outright nên KHÔNG có entry (hits=0 ⇒ WARN, vô ích). D333 GUARD giới hạn: entry threshold=3.0 CHỈ được cấp cho element ≥24px hoặc ≥18.66px bold, snippet neo đúng element đó, reason nêu số đo. Bất kỳ entry cho normal-size text = BLOCK.",
+    "K-DASH-HEADLINE (Wave 6 · 31/08 · D333): allowlist đi từ 0 → 1 entry. REVERSAL có chủ đích của FIX-R2 §4.4 end-state (empty). Entry duy nhất là HeroBigW6 hero band bg-cat-orange-stroke (#e14a0e = Jason anchor per D327) mang chữ trắng ở text-[34px] font-semibold — WCAG 1.4.3 large-text 3.0 floor áp, không phải 4.5. Chỉ HeroBigW6 cần vì #e14a0e nằm trong contrast valley (L*≈0.209 · CR white = 4.05); HeroBigW5 dùng --cat-green-stroke #047857 (L*≈0.142 · CR white = 5.48) clears 4.5 outright nên KHÔNG có entry (hits=0 ⇒ WARN, vô ích). D333 GUARD giới hạn: entry threshold=3.0 CHỈ được cấp cho element ≥24px hoặc ≥18.66px bold (large-text 1.4.3) hoặc đồ hoạ non-text (1.4.11), snippet neo đúng element đó, reason nêu số đo. Bất kỳ entry cho normal-size text < 4.5 = BLOCK (phải re-hex).",
     "K-DASH-V2-HEADLINE (2026-09-07 · D371 spec parity · commit 9): removed entries[0] orange band allowlist (added by K-DASH-HEADLINE Wave 6 bde9041 for --cat-orange-stroke inner band at Jason's anchor #e14a0e · D333 clause 1) after inner band retirement per HeroBigW6 header comment L5 (value now on paper gradient at accent-800 #4c1d95 · post-4e Tier2 remap = var(--action-quiet-fg) which clears 4.5 CR outright without a band). Allowlist returns to empty state · symmetric REVERSAL of K-DASH-HEADLINE Wave 6 addition.",
-    "K-MONEY-HF-δ-2 (2026-09-21 · D445): 16 entries for src/app/(dash)/analytics-hub/analytics-hub-v8.css — every bg+fg pair is the canonical Analytics-Hub-v8 mockup hex (route-scoped D440 PATH B). 9 are MSIcon containers / null-badge placeholder, 6 are slate-400 (#94a3b8) captions/placeholders and the GREEN trust link, 1 is a gradient-button false positive. threshold = measured ratio floor (ratchet · drops further ⇒ FAIL). Pending Master ratification; alternative = Claude Design re-spec of the canonical per K4-11."
+    "K-MONEY-HF-δ-2 (2026-09-21 · Jason phán Q-MONEY-HF2-01 = B HYBRID · D447): rebuilt from the interim 16-entry D445 set to 7 entries. D447 mandate: theme-guard = source of truth; for every RED pair, either RE-HEX genuine normal-text failures to ≥4.5:1 or KEEP+allowlist ONLY the SC-compliant ones (icons 1.4.11 ≥3:1 · large-text 1.4.3 ≥3:1 · decorative). RE-HEXED (removed from allowlist · now ≥4.5): --ahub-mute #94a3b8→#64748b (chip-caption · pivot-detail-footer · ai-menu-empty · ai-idle · ai-ddbtn-chev · pivot-badge null · s1 byline blind-spot · +all mute slots) · --ahub-mute-3 #cbd5e1→#64748b (S4/pivot '—' placeholders · footer kbd hint) · --ahub-trust-ok #059669→#047857 (trust deep-link green) · --ahub-seg-inactive-fg #64748b→#616f83 (seg toggle inactive on #f1f5f9 4.34→4.66) · S3/S4/S5/S6 small green delta TEXT winner-fg #059669→winner-fg-strong #047857 (delta-pct · attr-delta winner · cashflow-tile-delta · pivot net/roi/delta pos) · S3 red pct pill loser-fg #dc2626→loser-fg-strong #b91c1c on #fef2f2. KEPT (below 4.5 but SC-compliant): 6 MSIcon containers (1.4.11 non-text ≥3:1) + 1 gradient-button false positive. Large green (S2/S5 net 24-48px/800 #059669 3.77, 1.4.3 large ≥3:1) and DEMO watermark (#0f172a@.15 decorative) are guard blind spots (bg not same-block / opacity not in color value) so need no entry. DEVIATION from D445 canonical hex is ratified by D447 (WCAG 1.4.11/1.4.3/1.4.3-normal precedence · ε kbd #a1a1aa→#71717a precedent). δ.8.6 tooltip '(D13)' drop ratified separately by D448 (X-11 > D445)."
   ],
   "entries": [
     {
       "file": "src/app/(dash)/analytics-hub/analytics-hub-v8.css",
       "line": 409,
       "snippet": ".ahub-chip[data-chip='burn'] .ahub-chip-icon {",
-      "reason": "HF-2 δ · D445 Analytics Hub v8 canonical bit-for-bit (dc.html) · S2 chip icon slot (canonical 143 · bg #fffbeb / fg #d97706) · 30×30 MSIcon container, no text · Master ratify (D-record) or Claude Design re-spec (K4-11)",
+      "reason": "HF-2 δ · D447 KEEP · S2 burn chip MSIcon container (non-text graphic · local_fire_department 15px in 30×30 box · canonical 143 · bg #fffbeb / fg #d97706) · WCAG 1.4.11 non-text ≥3:1 · measured 3.07 · threshold = measured ratchet floor",
       "threshold": 3.0
     },
     {
       "file": "src/app/(dash)/analytics-hub/analytics-hub-v8.css",
       "line": 410,
       "snippet": ".ahub-chip[data-chip='netpos'] .ahub-chip-icon {",
-      "reason": "HF-2 δ · D445 Analytics Hub v8 canonical bit-for-bit (dc.html) · S2 chip icon slot (canonical 143 · bg #ecfdf5 / fg #059669) · MSIcon container, no text · Master ratify (D-record) or Claude Design re-spec (K4-11)",
+      "reason": "HF-2 δ · D447 KEEP · S2 netpos chip MSIcon container (account_balance · canonical 143 · bg #ecfdf5 / fg #059669) · WCAG 1.4.11 non-text ≥3:1 · measured 3.58 · threshold = ratchet floor",
       "threshold": 3.5
     },
     {
       "file": "src/app/(dash)/analytics-hub/analytics-hub-v8.css",
       "line": 411,
       "snippet": ".ahub-chip[data-chip='delta'][data-sign='up'] .ahub-chip-icon {",
-      "reason": "HF-2 δ · D445 Analytics Hub v8 canonical bit-for-bit (dc.html) · S2 chip icon slot (canonical 143 · bg #ecfdf5 / fg #059669) · MSIcon container, no text · Master ratify (D-record) or Claude Design re-spec (K4-11)",
+      "reason": "HF-2 δ · D447 KEEP · S2 delta-up chip MSIcon container (trending_up · canonical 143 · bg #ecfdf5 / fg #059669) · WCAG 1.4.11 non-text ≥3:1 · measured 3.58 · threshold = ratchet floor",
       "threshold": 3.5
     },
     {
       "file": "src/app/(dash)/analytics-hub/analytics-hub-v8.css",
       "line": 412,
       "snippet": ".ahub-chip[data-chip='delta'][data-sign='down'] .ahub-chip-icon {",
-      "reason": "HF-2 δ · D445 Analytics Hub v8 canonical bit-for-bit (dc.html) · S2 chip icon slot (canonical 143 · bg #fef2f2 / fg #dc2626) · MSIcon container, no text · Master ratify (D-record) or Claude Design re-spec (K4-11)",
+      "reason": "HF-2 δ · D447 KEEP · S2 delta-down chip MSIcon container (trending_down · canonical 143 · bg #fef2f2 / fg #dc2626) · WCAG 1.4.11 non-text ≥3:1 · measured 4.41 · threshold = ratchet floor",
       "threshold": 4.4
     },
     {
       "file": "src/app/(dash)/analytics-hub/analytics-hub-v8.css",
       "line": 482,
       "snippet": ".ahub-delta-icon {",
-      "reason": "HF-2 δ · D445 Analytics Hub v8 canonical bit-for-bit (dc.html) · S3 30×30 icon column tinted by impact-on-Net (canonical 181 · bg #ecfdf5 / fg #059669) · MSIcon container · Master ratify (D-record) or Claude Design re-spec (K4-11)",
+      "reason": "HF-2 δ · D447 KEEP · S3 30×30 impact-on-Net MSIcon column tinted (canonical 181 · bg #ecfdf5 / fg #059669) · WCAG 1.4.11 non-text ≥3:1 · measured 3.58 · threshold = ratchet floor",
       "threshold": 3.5
     },
     {
       "file": "src/app/(dash)/analytics-hub/analytics-hub-v8.css",
       "line": 493,
       "snippet": ".ahub-delta-icon[data-impact='negative'] {",
-      "reason": "HF-2 δ · D445 Analytics Hub v8 canonical bit-for-bit (dc.html) · S3 30×30 icon column (canonical 181 · bg #fef2f2 / fg #dc2626) · MSIcon container · Master ratify (D-record) or Claude Design re-spec (K4-11)",
+      "reason": "HF-2 δ · D447 KEEP · S3 30×30 impact-on-Net MSIcon column (canonical 181 · bg #fef2f2 / fg #dc2626) · WCAG 1.4.11 non-text ≥3:1 · measured 4.41 · threshold = ratchet floor",
       "threshold": 4.4
     },
     {
       "file": "src/app/(dash)/analytics-hub/analytics-hub-v8.css",
-      "line": 557,
-      "snippet": ".ahub-delta-pct {",
-      "reason": "HF-2 δ · D445 Analytics Hub v8 canonical bit-for-bit (dc.html) · S3 pct pill 11px/700 (canonical 200 · solid tint bg #ecfdf5 / fg #059669) · Master ratify (D-record) or Claude Design re-spec (K4-11)",
-      "threshold": 3.5
-    },
-    {
-      "file": "src/app/(dash)/analytics-hub/analytics-hub-v8.css",
-      "line": 566,
-      "snippet": ".ahub-delta-pct[data-impact='negative'] {",
-      "reason": "HF-2 δ · D445 Analytics Hub v8 canonical bit-for-bit (dc.html) · S3 pct pill (canonical 200 · bg #fef2f2 / fg #dc2626) · Master ratify (D-record) or Claude Design re-spec (K4-11)",
-      "threshold": 4.4
-    },
-    {
-      "file": "src/app/(dash)/analytics-hub/analytics-hub-v8.css",
-      "line": 858,
-      "snippet": ".ahub-pivot-badge {",
-      "reason": "HF-2 δ · D445 Analytics Hub v8 canonical bit-for-bit (dc.html) · S6 badge chip base = null badge \"—\" placeholder (canonical 356 · bg #f8fafc / fg #94a3b8); real buckets override via --ahub-badge-* · Master ratify (D-record) or Claude Design re-spec (K4-11)",
-      "threshold": 2.4
-    },
-    {
-      "file": "src/app/(dash)/analytics-hub/analytics-hub-v8.css",
-      "line": 219,
-      "snippet": ".ahub-trust-link[data-zero='true'] { color: var(--ahub-trust-ok); }",
-      "reason": "HF-2 δ · D445 Analytics Hub v8 canonical bit-for-bit (dc.html) · trust deep-link GREEN #059669 on bar #f8fafc when 0 open (canonical 925 · reconLinkStyle) · 11px/600 · Master ratify (D-record) or Claude Design re-spec (K4-11)",
-      "threshold": 3.6
-    },
-    {
-      "file": "src/app/(dash)/analytics-hub/analytics-hub-v8.css",
-      "line": 431,
-      "snippet": ".ahub-chip-caption {",
-      "reason": "HF-2 δ · D445 Analytics Hub v8 canonical bit-for-bit (dc.html) · S2 chip caption 11px slate-400 #94a3b8 on white (canonical 152) · Master ratify (D-record) or Claude Design re-spec (K4-11)",
-      "threshold": 2.5
-    },
-    {
-      "file": "src/app/(dash)/analytics-hub/analytics-hub-v8.css",
-      "line": 899,
-      "snippet": ".ahub-pivot-detail-footer {",
-      "reason": "HF-2 δ · D445 Analytics Hub v8 canonical bit-for-bit (dc.html) · S6 expanded-row footer note Geist Mono 10.5px #94a3b8 on #f8fafc (canonical 373) · Master ratify (D-record) or Claude Design re-spec (K4-11)",
-      "threshold": 2.4
-    },
-    {
-      "file": "src/app/(dash)/analytics-hub/analytics-hub-v8.css",
-      "line": 1070,
-      "snippet": ".ahub-ai-ddbtn-chev { color: var(--ahub-mute); }",
-      "reason": "HF-2 δ · D445 Analytics Hub v8 canonical bit-for-bit (dc.html) · S8 dropdown chevron MSIcon #94a3b8 on white (canonical 456 expand_more) · icon, no text · Master ratify (D-record) or Claude Design re-spec (K4-11)",
-      "threshold": 2.5
-    },
-    {
-      "file": "src/app/(dash)/analytics-hub/analytics-hub-v8.css",
-      "line": 1131,
-      "snippet": ".ahub-ai-menu-empty { padding: 8px 12px; font-size: 12px; color: var(--ahub-mute); }",
-      "reason": "HF-2 δ · D445 Analytics Hub v8 canonical bit-for-bit (dc.html) · S8 sub-picker empty state 12px #94a3b8 on white menu (canonical 475) · Master ratify (D-record) or Claude Design re-spec (K4-11)",
-      "threshold": 2.5
-    },
-    {
-      "file": "src/app/(dash)/analytics-hub/analytics-hub-v8.css",
-      "line": 1156,
+      "line": 1154,
       "snippet": ".ahub-ai-submit {",
-      "reason": "HF-2 δ · D445 Analytics Hub v8 canonical bit-for-bit (dc.html) · S8 send button: white text on its OWN gradient bg --ahub-ai-submit-grad (canonical 500 · violet-600→700 ≥ 5.9:1); guard cannot resolve the gradient and pairs against ancestor .ahub-ai white bg → false positive · Master ratify (D-record) or Claude Design re-spec (K4-11)",
+      "reason": "HF-2 δ · D447 KEEP (guard false positive) · S8 send button 'Gửi' 13px/600 white text on its OWN violet gradient bg --ahub-ai-submit-grad (#7c3aed→#6d28d9 · white on max-lum stop = 5.71:1 ≥4.5 WCAG 1.4.3); the guard cannot deref a gradient var so it treats the rule as color-only and prefix-pairs the white text against ancestor .ahub-ai white bg (≈1:1) → false positive. threshold 0 opt-out; actual rendered contrast passes.",
       "threshold": 0
-    },
-    {
-      "file": "src/app/(dash)/analytics-hub/analytics-hub-v8.css",
-      "line": 1185,
-      "snippet": ".ahub-ai-idle { margin-top: 12px; font-size: 12px; color: var(--ahub-mute); }",
-      "reason": "HF-2 δ · D445 Analytics Hub v8 canonical bit-for-bit (dc.html) · S8 idle placeholder 12px #94a3b8 on white (canonical 508) · Master ratify (D-record) or Claude Design re-spec (K4-11)",
-      "threshold": 2.5
     }
   ]
 }
