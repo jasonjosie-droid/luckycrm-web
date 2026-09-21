@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-21T00:15:29+07:00",
-  "gitSha": "f904cf4f",
+  "generatedAt": "2026-09-21T00:04:57+07:00",
+  "gitSha": "0c17e44a",
   "counts": {
     "pages": 75,
     "apiRoutes": 232,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 312,
-    "edges": 1518,
+    "edges": 1496,
     "gates": 313,
     "unmappedSources": 0,
     "duplicateSymbols": 130,
     "duplicateBlocks": 114,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3918,
-    "totalLoadGate": 382,
-    "totalLoadTotal": 4300,
+    "totalLoadEdge": 3870,
+    "totalLoadGate": 380,
+    "totalLoadTotal": 4250,
     "playbookBasenameConflict": 0,
-    "found": 706,
-    "scanned": 706,
+    "found": 698,
+    "scanned": 698,
     "unreadable": 0
   },
   "pages": [
@@ -98,42 +98,42 @@
     {
       "href": "/analytics-hub",
       "file": "src/app/(dash)/analytics-hub/page.tsx",
-      "hash": "edc56d16"
+      "hash": "513d2197"
     },
     {
       "href": "/analytics-hub/ai",
       "file": "src/app/(dash)/analytics-hub/ai/page.tsx",
-      "hash": "f2c52bd7"
+      "hash": "f71d0245"
     },
     {
       "href": "/analytics-hub/commission",
       "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
-      "hash": "a11c0e85"
+      "hash": "9351d4a3"
     },
     {
       "href": "/analytics-hub/expense",
       "file": "src/app/(dash)/analytics-hub/expense/page.tsx",
-      "hash": "56d79a7f"
+      "hash": "0597f110"
     },
     {
       "href": "/analytics-hub/net-profit",
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "hash": "b46bf04b"
+      "hash": "6f231020"
     },
     {
       "href": "/analytics-hub/top-projects",
       "file": "src/app/(dash)/analytics-hub/top-projects/page.tsx",
-      "hash": "950e37fd"
+      "hash": "e7ce00d0"
     },
     {
       "href": "/analytics-hub/total-ads",
       "file": "src/app/(dash)/analytics-hub/total-ads/page.tsx",
-      "hash": "a040aa5b"
+      "hash": "d041333a"
     },
     {
       "href": "/analytics-hub/total-pay",
       "file": "src/app/(dash)/analytics-hub/total-pay/page.tsx",
-      "hash": "3589ea75"
+      "hash": "022c26cd"
     },
     {
       "href": "/api-keys",
@@ -11321,13 +11321,6 @@
     {
       "from": "/analytics-hub/ai",
       "fromType": "page",
-      "to": "/analytics-hub",
-      "toType": "page",
-      "kind": "import"
-    },
-    {
-      "from": "/analytics-hub/ai",
-      "fromType": "page",
       "to": "src/components/InsightBadge.tsx",
       "toType": "component",
       "kind": "import"
@@ -11841,22 +11834,6 @@
     {
       "from": "/analytics-hub",
       "fromType": "page",
-      "to": "/analytics-hub",
-      "toType": "page",
-      "kind": "import",
-      "typeOnly": true
-    },
-    {
-      "from": "/analytics-hub",
-      "fromType": "page",
-      "to": "src/components/analytics-hub/DeltaBreakdownBars.tsx",
-      "toType": "component",
-      "kind": "import",
-      "typeOnly": true
-    },
-    {
-      "from": "/analytics-hub",
-      "fromType": "page",
       "to": "src/components/analytics-hub/index.ts",
       "toType": "component",
       "kind": "import"
@@ -11865,14 +11842,6 @@
       "from": "/analytics-hub",
       "fromType": "page",
       "to": "src/components/analytics-hub/index.ts",
-      "toType": "component",
-      "kind": "import",
-      "typeOnly": true
-    },
-    {
-      "from": "/analytics-hub",
-      "fromType": "page",
-      "to": "src/components/analytics-hub/SignalList.tsx",
       "toType": "component",
       "kind": "import",
       "typeOnly": true
@@ -14025,62 +13994,12 @@
       "typeOnly": true
     },
     {
-      "from": "src/components/analytics-hub/AiPanel.tsx",
-      "fromType": "component",
-      "to": "src/components/shell/icons.tsx",
-      "toType": "component",
-      "kind": "import"
-    },
-    {
-      "from": "src/components/analytics-hub/AiPanel.tsx",
-      "fromType": "component",
-      "to": "src/lib/field-registry.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/components/analytics-hub/AnalyticsHubShell.tsx",
-      "fromType": "component",
-      "to": "/analytics-hub",
-      "toType": "page",
-      "kind": "import"
-    },
-    {
-      "from": "src/components/analytics-hub/AnalyticsHubShell.tsx",
-      "fromType": "component",
-      "to": "src/components/analytics-hub/AnalyticsHubFooter.tsx",
-      "toType": "component",
-      "kind": "import"
-    },
-    {
-      "from": "src/components/analytics-hub/AnalyticsHubShell.tsx",
-      "fromType": "component",
-      "to": "src/components/analytics-hub/SpecAside.tsx",
-      "toType": "component",
-      "kind": "import"
-    },
-    {
-      "from": "src/components/analytics-hub/AnalyticsHubShell.tsx",
-      "fromType": "component",
-      "to": "src/components/analytics-hub/VerdictChipCluster.tsx",
-      "toType": "component",
-      "kind": "import",
-      "typeOnly": true
-    },
-    {
       "from": "src/components/analytics-hub/AnchorRail.tsx",
       "fromType": "component",
       "to": "src/components/analytics-hub/AnalyticsHubShell.tsx",
       "toType": "component",
       "kind": "import",
       "typeOnly": true
-    },
-    {
-      "from": "src/components/analytics-hub/AnchorRail.tsx",
-      "fromType": "component",
-      "to": "src/components/shell/icons.tsx",
-      "toType": "component",
-      "kind": "import"
     },
     {
       "from": "src/components/analytics-hub/AttributionPivot.tsx",
@@ -14091,13 +14010,6 @@
       "typeOnly": true
     },
     {
-      "from": "src/components/analytics-hub/AttributionPivot.tsx",
-      "fromType": "component",
-      "to": "src/components/shell/icons.tsx",
-      "toType": "component",
-      "kind": "import"
-    },
-    {
       "from": "src/components/analytics-hub/CashflowTileTriple.tsx",
       "fromType": "component",
       "to": "src/components/analytics-hub/AnalyticsHubShell.tsx",
@@ -14106,40 +14018,12 @@
       "typeOnly": true
     },
     {
-      "from": "src/components/analytics-hub/CashflowTileTriple.tsx",
-      "fromType": "component",
-      "to": "src/components/shell/icons.tsx",
-      "toType": "component",
-      "kind": "import"
-    },
-    {
-      "from": "src/components/analytics-hub/DeltaBreakdownBars.tsx",
-      "fromType": "component",
-      "to": "/analytics-hub",
-      "toType": "page",
-      "kind": "import"
-    },
-    {
       "from": "src/components/analytics-hub/DeltaBreakdownBars.tsx",
       "fromType": "component",
       "to": "src/components/analytics-hub/AnalyticsHubShell.tsx",
       "toType": "component",
       "kind": "import",
       "typeOnly": true
-    },
-    {
-      "from": "src/components/analytics-hub/DeltaBreakdownBars.tsx",
-      "fromType": "component",
-      "to": "src/components/shell/icons.tsx",
-      "toType": "component",
-      "kind": "import"
-    },
-    {
-      "from": "src/components/analytics-hub/HeaderTrustStrip.tsx",
-      "fromType": "component",
-      "to": "/analytics-hub",
-      "toType": "page",
-      "kind": "import"
     },
     {
       "from": "src/components/analytics-hub/HeaderTrustStrip.tsx",
@@ -14150,36 +14034,7 @@
       "typeOnly": true
     },
     {
-      "from": "src/components/analytics-hub/HeaderTrustStrip.tsx",
-      "fromType": "component",
-      "to": "src/components/shell/icons.tsx",
-      "toType": "component",
-      "kind": "import"
-    },
-    {
       "from": "src/components/analytics-hub/SignalList.tsx",
-      "fromType": "component",
-      "to": "/analytics-hub",
-      "toType": "page",
-      "kind": "import"
-    },
-    {
-      "from": "src/components/analytics-hub/SignalList.tsx",
-      "fromType": "component",
-      "to": "src/components/analytics-hub/AnalyticsHubShell.tsx",
-      "toType": "component",
-      "kind": "import",
-      "typeOnly": true
-    },
-    {
-      "from": "src/components/analytics-hub/SignalList.tsx",
-      "fromType": "component",
-      "to": "src/components/shell/icons.tsx",
-      "toType": "component",
-      "kind": "import"
-    },
-    {
-      "from": "src/components/analytics-hub/SixColPivot.tsx",
       "fromType": "component",
       "to": "src/components/analytics-hub/AnalyticsHubShell.tsx",
       "toType": "component",
@@ -14189,9 +14044,10 @@
     {
       "from": "src/components/analytics-hub/SixColPivot.tsx",
       "fromType": "component",
-      "to": "src/components/shell/icons.tsx",
+      "to": "src/components/analytics-hub/AnalyticsHubShell.tsx",
       "toType": "component",
-      "kind": "import"
+      "kind": "import",
+      "typeOnly": true
     },
     {
       "from": "src/components/analytics-hub/SixColPivot.tsx",
@@ -14207,20 +14063,6 @@
       "toType": "component",
       "kind": "import",
       "typeOnly": true
-    },
-    {
-      "from": "src/components/analytics-hub/VerdictChipCluster.tsx",
-      "fromType": "component",
-      "to": "src/components/analytics-hub/DeltaBreakdownBars.tsx",
-      "toType": "component",
-      "kind": "import"
-    },
-    {
-      "from": "src/components/analytics-hub/VerdictChipCluster.tsx",
-      "fromType": "component",
-      "to": "src/components/shell/icons.tsx",
-      "toType": "component",
-      "kind": "import"
     },
     {
       "from": "src/components/audit/AuditTimeline.tsx",
@@ -21864,9 +21706,13 @@
       "nodeType": "layout",
       "file": "src/app/(dash)/analytics-hub/layout.tsx",
       "publicPolicy": null,
-      "gateStyle": "none",
-      "locks": [],
-      "evidence": [],
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@28"
+      ],
       "inlineSignals": []
     },
     {
@@ -22159,7 +22005,7 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@17"
+        "helper:requireSession@16"
       ],
       "inlineSignals": []
     },
@@ -22173,16 +22019,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@39"
+        "helper:requireSession@38"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 45
+          "line": 44
         },
         {
           "signal": "page-redirect-gate",
-          "line": 55
+          "line": 54
         }
       ]
     },
@@ -22197,21 +22043,21 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@27",
-        "helper:resolveEffectiveWorkspaceId@52"
+        "helper:requireSession@26",
+        "helper:resolveEffectiveWorkspaceId@51"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 38
+          "line": 37
         },
         {
           "signal": "page-redirect-gate",
-          "line": 48
+          "line": 47
         },
         {
           "signal": "page-redirect-gate",
-          "line": 92
+          "line": 91
         }
       ]
     },
@@ -22225,16 +22071,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@45"
+        "helper:requireSession@44"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 51
+          "line": 50
         },
         {
           "signal": "page-redirect-gate",
-          "line": 66
+          "line": 65
         }
       ]
     },
@@ -22248,16 +22094,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@27"
+        "helper:requireSession@26"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 33
+          "line": 32
         },
         {
           "signal": "page-redirect-gate",
-          "line": 44
+          "line": 43
         }
       ]
     },
@@ -22271,12 +22117,12 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@25"
+        "helper:requireSession@24"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 34
+          "line": 33
         }
       ]
     },
@@ -22290,12 +22136,12 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@26"
+        "helper:requireSession@25"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 35
+          "line": 34
         }
       ]
     },
@@ -23758,12 +23604,6 @@
       "nodeType": "page"
     },
     {
-      "file": "src/app/(dash)/analytics-hub/_components/CashAccrualToggle.tsx",
-      "rule": "R3_APP_CHILD_FILE",
-      "node": "/analytics-hub",
-      "nodeType": "page"
-    },
-    {
       "file": "src/app/(dash)/analytics-hub/_components/CurrencyCell.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/analytics-hub",
@@ -23794,18 +23634,6 @@
       "nodeType": "page"
     },
     {
-      "file": "src/app/(dash)/analytics-hub/_components/PeriodPicker.tsx",
-      "rule": "R3_APP_CHILD_FILE",
-      "node": "/analytics-hub",
-      "nodeType": "page"
-    },
-    {
-      "file": "src/app/(dash)/analytics-hub/_components/PhaseAShell.tsx",
-      "rule": "R3_APP_CHILD_FILE",
-      "node": "/analytics-hub",
-      "nodeType": "page"
-    },
-    {
       "file": "src/app/(dash)/analytics-hub/_components/TabBar.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/analytics-hub",
@@ -23813,12 +23641,6 @@
     },
     {
       "file": "src/app/(dash)/analytics-hub/_components/TimeframePillShared.tsx",
-      "rule": "R3_APP_CHILD_FILE",
-      "node": "/analytics-hub",
-      "nodeType": "page"
-    },
-    {
-      "file": "src/app/(dash)/analytics-hub/_components/Toast.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/analytics-hub",
       "nodeType": "page"
@@ -24808,12 +24630,6 @@
       "nodeType": "component"
     },
     {
-      "file": "src/components/analytics-hub/AnalyticsHubFooter.tsx",
-      "rule": "R5_COMPONENT_FILE",
-      "node": "src/components/analytics-hub/AnalyticsHubFooter.tsx",
-      "nodeType": "component"
-    },
-    {
       "file": "src/components/analytics-hub/AnalyticsHubShell.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/analytics-hub/AnalyticsHubShell.tsx",
@@ -24865,12 +24681,6 @@
       "file": "src/components/analytics-hub/SixColPivot.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/analytics-hub/SixColPivot.tsx",
-      "nodeType": "component"
-    },
-    {
-      "file": "src/components/analytics-hub/SpecAside.tsx",
-      "rule": "R5_COMPONENT_FILE",
-      "node": "src/components/analytics-hub/SpecAside.tsx",
       "nodeType": "component"
     },
     {
@@ -25639,18 +25449,6 @@
       "file": "src/lib/analytics-hub/ai-providers.mjs",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/analytics-hub/ai-providers.mjs",
-      "nodeType": "lib"
-    },
-    {
-      "file": "src/lib/analytics-hub/delta-arrow.d.mts",
-      "rule": "R4_LIB_FILE",
-      "node": "src/lib/analytics-hub/delta-arrow.d.mts",
-      "nodeType": "lib"
-    },
-    {
-      "file": "src/lib/analytics-hub/delta-arrow.mjs",
-      "rule": "R4_LIB_FILE",
-      "node": "src/lib/analytics-hub/delta-arrow.mjs",
       "nodeType": "lib"
     },
     {
@@ -27409,7 +27207,7 @@
           },
           {
             "file": "src/components/analytics-hub/AiPanel.tsx",
-            "line": 68
+            "line": 26
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -27690,7 +27488,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
-            "line": 38
+            "line": 37
           },
           {
             "file": "src/app/(dash)/commission/page.tsx",
@@ -32619,9 +32417,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3918,
-    "gate": 382,
-    "total": 4300
+    "edge": 3870,
+    "gate": 380,
+    "total": 4250
   },
   "playbookBasenameConflict": []
 }

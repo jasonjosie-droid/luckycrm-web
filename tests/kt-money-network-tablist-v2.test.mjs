@@ -269,3 +269,91 @@ test('v3 globals.css · 11 triads (--aac-net-<slug>-{50,300,800}) declared', () 
 test('v3 globals.css · --aac-tab-active-shadow token declared', () => {
   assert.match(globals, /--aac-tab-active-shadow\s*:\s*0 1px 2px rgba\(24,\s*24,\s*27,\s*0\.06\)/);
 });
+
+/* ══════════ ε.5.10 · mobile count-chip follows active hue (D444) ══════════ */
+
+test('v3 · mobile trigger button carries data-net={active.hueSlug}', () => {
+  assert.match(
+    src,
+    /className="aac-tablist-mobile-trigger"[\s\S]{0,120}data-net=\{active\?\.hueSlug\}/,
+    'the mobile disclosure trigger must expose active.hueSlug as data-net for CSS hue cascade',
+  );
+});
+
+test('v3 · mobile trigger button matches canonical attribute set: role="tab" + aria-selected + aria-expanded + aria-controls', () => {
+  const start = src.indexOf('Mobile <480 disclosure trigger');
+  const end = src.indexOf('Mobile <480 disclosure panel');
+  assert.ok(start > 0 && end > start, 'trigger + panel comment anchors must be present');
+  const mobile = src.slice(start, end);
+  assert.match(mobile, /role="tab"/,
+    'canonical mockup line 200 sets role="tab" on the disclosure trigger — parity required per w-money-d prod probe');
+  assert.match(mobile, /aria-selected="true"/,
+    'canonical mockup line 200 sets aria-selected="true" on the trigger (only one trigger per active tab)');
+  assert.match(mobile, /aria-expanded=\{open\}/,
+    'trigger still binds aria-expanded to open state');
+  assert.match(mobile, /aria-controls="aac-tablist-mobile-panel"/,
+    'trigger still points aria-controls at the panel id');
+});
+
+test('v3 route CSS · .aac-tablist-mobile-count default is neutral (line-soft + ink-3)', () => {
+  assert.match(
+    css,
+    /\.aac-tablist-mobile-count\s*\{[^}]*background:\s*var\(--aac-line-soft\)[\s\S]*?color:\s*var\(--aac-ink-3\)/,
+    'default count-chip must NOT hard-code any network hue (was Everbee triad before ε.5.10)',
+  );
+});
+
+test('v3 · desktop "Tất cả" active chip is zinc-neutral (ε.3.11/3.12 · not violet accent)', () => {
+  // Triad tokens must exist in globals.css
+  assert.match(globals, /--aac-net-all-50\s*:\s*#fafafa/i);
+  assert.match(globals, /--aac-net-all-300\s*:\s*#d4d4d8/i);
+  assert.match(globals, /--aac-net-all-800\s*:\s*#27272a/i);
+  // The [data-active][data-net="all"] rule must consume the zinc triad,
+  // NOT the violet --aac-accent-* fallback (prod probe caught the drift).
+  assert.match(
+    css,
+    /\.aac-tab\[data-active="true"\]\[data-net="all"\]\s*\{[^}]*background:\s*var\(--aac-net-all-50\)[^}]*border-color:\s*var\(--aac-net-all-300\)[^}]*color:\s*var\(--aac-net-all-800\)/,
+    '"Tất cả" active chip must bind to --aac-net-all-{50,300,800}, not --aac-accent-*',
+  );
+  assert.doesNotMatch(
+    css,
+    /\.aac-tab\[data-active="true"\]\[data-net="all"\]\s*\{[^}]*var\(--aac-accent-/,
+    'no --aac-accent-* leak allowed on "Tất cả" active chip',
+  );
+  // Badge inside must also carry the neutral 800.
+  assert.match(
+    css,
+    /\.aac-tab\[data-active="true"\]\[data-net="all"\][^{]*\.aac-tab-badge\s*\{[^}]*color:\s*var\(--aac-net-all-800\)/,
+    '"Tất cả" active badge color must bind to --aac-net-all-800, not --aac-accent-ink',
+  );
+});
+
+test('v3 route CSS · 11 per-hue overrides + \'all\' neutral pair for mobile count chip', () => {
+  const nets = [
+    ['everbee', 'everbee'],
+    ['rewardful', 'rewardful'],
+    ['uppromote', 'uppromote'],
+    ['impact', 'impact'],
+    ['cj', 'cj'],
+    ['shareasale', 'shareasale'],
+    ['goaffpro', 'goaffpro'],
+    ['refersion', 'refersion'],
+    ['post-affiliate-pro', 'post-affiliate-pro'],
+    ['leadbolt', 'leadbolt'],
+    ['custom', 'custom'],
+  ];
+  for (const [slug, token] of nets) {
+    assert.match(
+      css,
+      new RegExp(
+        `\\.aac-tablist-mobile-trigger\\[data-net="${slug.replace(/-/g, '\\-')}"\\]\\s+\\.aac-tablist-mobile-count\\s*\\{[^}]*background:\\s*var\\(--aac-net-${token}-50\\)[\\s\\S]*?color:\\s*var\\(--aac-net-${token}-800\\)`,
+      ),
+      `mobile-count hue override missing or wrong tokens for data-net="${slug}"`,
+    );
+  }
+  assert.match(
+    css,
+    /\.aac-tablist-mobile-trigger\[data-net="all"\]\s+\.aac-tablist-mobile-count\s*\{[^}]*background:\s*var\(--aac-line-soft\)[\s\S]*?color:\s*var\(--aac-ink-3\)/,
+    'the "all" tab must keep the neutral (line-soft + ink-3) count chip',
+  );
+});

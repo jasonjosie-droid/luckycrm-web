@@ -2383,6 +2383,12 @@ html {
   --aac-net-custom-50:             #fafafa;
   --aac-net-custom-300:            #d4d4d8;
   --aac-net-custom-800:            #27272a;
+  /* "Tất cả" active-chip triad · zinc-neutral · ε.3.11/3.12 gap-list · D444.
+     Numerically identical to custom but kept as its own token so future
+     changes to "Custom self-hosted" hue don't drag the "Tất cả" chip along. */
+  --aac-net-all-50:                #fafafa;
+  --aac-net-all-300:               #d4d4d8;
+  --aac-net-all-800:               #27272a;
 
   /* Active-tab shadow (ε.2.21 · SHADOW_ALLOWLIST-hooked via --aac-tab-* prefix) */
   --aac-tab-active-shadow:         0 1px 2px rgba(24, 24, 27, 0.06);
