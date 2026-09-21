@@ -9,22 +9,22 @@
   "hits": [
     {
       "file": "src/app/(dash)/affiliate-offers/[id]/_components/AdsTab.tsx",
-      "line": 192,
+      "line": 223,
       "field": "netCostOfferUsd"
     },
     {
       "file": "src/app/(dash)/affiliate-offers/[id]/_components/AdsTab.tsx",
-      "line": 203,
+      "line": 234,
       "field": "netCostOfferUsd"
     },
     {
       "file": "src/app/(dash)/affiliate-offers/[id]/_components/AdsTab.tsx",
-      "line": 217,
+      "line": 248,
       "field": "netCostOfferUsd"
     },
     {
       "file": "src/app/(dash)/affiliate-offers/[id]/_components/AdsTab.tsx",
-      "line": 339,
+      "line": 370,
       "field": "netCostOfferUsd"
     },
     {

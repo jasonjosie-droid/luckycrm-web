@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-21T14:16:20+07:00",
-  "gitSha": "d03b08f3",
+  "generatedAt": "2026-09-21T15:44:42+07:00",
+  "gitSha": "6111b27e",
   "counts": {
     "pages": 75,
     "apiRoutes": 232,
@@ -25,8 +25,8 @@
     "totalLoadGate": 382,
     "totalLoadTotal": 4308,
     "playbookBasenameConflict": 0,
-    "found": 707,
-    "scanned": 707,
+    "found": 709,
+    "scanned": 709,
     "unreadable": 0
   },
   "pages": [
@@ -26027,6 +26027,18 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/campaign-pay/resolve.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/campaign-pay/resolve.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/campaign-pay/resolve.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/campaign-pay/resolve.mjs",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/cid.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/cid.ts",
@@ -28314,7 +28326,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/affiliate-offers/[id]/_components/AdsTab.tsx",
-            "line": 145
+            "line": 176
           },
           {
             "file": "src/app/(dash)/analytics-hub/_components/format.ts",

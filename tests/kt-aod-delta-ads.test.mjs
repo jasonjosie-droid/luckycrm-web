@@ -85,18 +85,24 @@ test('AdsTab · Export button uses "Export XLSX" label + `/api/export/campaigns`
   assert.doesNotMatch(src, /Export CSV/, 'AdsTab must NOT ship the pre-D406 "Export CSV" label (Q-AOD-08 phán D406)');
 });
 
-test('AdsTab · Per-campaign Total Pay/Bonus render as interim `—` (D405 · kỳ 5 K-CAMPAIGN-PAY owns math)', () => {
+test('AdsTab · Per-campaign Total Pay/Bonus resolved via pure helper, no inline allocation (D452 · kỳ 5 K-CAMPAIGN-PAY)', () => {
   const src = read(ADS_TAB);
   const codeOnly = stripComments(src);
+  // D405 still holds: AdsTab must NOT compute per-campaign money inline — all
+  // allocation lives in the pure resolver (src/lib/campaign-pay/resolve.mjs).
   assert.doesNotMatch(codeOnly, /totalPay\s*[+\-*/]/, 'AdsTab body must NOT compute per-campaign totalPay math (D405 forbids allocation)');
   assert.doesNotMatch(codeOnly, /totalBonus\s*[+\-*/]/, 'AdsTab body must NOT compute per-campaign totalBonus math (D405 forbids allocation)');
-  // D405-note comments referencing the dash cells must be present as
-  // documentation anchors. Grep on the RAW source (pre-strip) since these live
-  // inside JSX comments the strip removed above.
-  assert.ok(
-    /aod-td--dash/.test(src),
-    'AdsTab expects at least one Total Pay / Total Bonus cell rendered with aod-td--dash class carrying `—` per D405',
-  );
+  // D452: math delegated to the pure resolver (one source · ARCH §7 THỪA KẾ) —
+  // real number only on a CID's sole ENABLED campaign, else '—'; never pro-rata.
+  assert.match(codeOnly, /resolveCampaignPayByCampaign\s*\(/, 'AdsTab resolves per-campaign pay via the pure helper (D452 · no inline allocation)');
+  assert.match(src, /from\s+'@\/lib\/campaign-pay\/resolve\.mjs'/, 'AdsTab imports the resolver from src/lib (ARCH §5 · D451 pure value into RSC)');
+  // Render: Total Pay via fmtUsdOrDash(null→'—'); Total Bonus dashes null OR
+  // negative via bonusIsDash (D217/D218), else the real $ number.
+  assert.match(codeOnly, /fmtUsdOrDash\(c\.totalPayUsd\)/, 'Total Pay cell renders fmtUsdOrDash(c.totalPayUsd)');
+  assert.match(codeOnly, /bonusIsDash\(c\.totalBonusUsd\)/, 'Total Bonus cell dashes null/negative via bonusIsDash');
+  // The interim always-dash marker (aod-td--dash) is retired now that real
+  // numbers can render (kỳ-4 placeholder replaced).
+  assert.doesNotMatch(src, /aod-td--dash/, 'interim aod-td--dash placeholder removed (kỳ 5 renders real per-CID numbers)');
 });
 
 test('AdsTab · Query joins CID → Ref via legacy `affiliateOfferId` col (§3-REV-M3.3 · Path C)', () => {
