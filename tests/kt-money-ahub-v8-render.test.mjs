@@ -26,8 +26,6 @@ const pivot = read(`${COMP}/SixColPivot.tsx`);
 const signals = read(`${COMP}/SignalList.tsx`);
 const ai = read(`${COMP}/AiPanel.tsx`);
 const rail = read(`${COMP}/AnchorRail.tsx`);
-const footer = read(`${COMP}/AnalyticsHubFooter.tsx`);
-const specAside = read(`${COMP}/SpecAside.tsx`);
 const barrel = read(`${COMP}/index.ts`);
 const page = read(`${ROUTE}/page.tsx`);
 const mock = read(`${ROUTE}/_data/ahub-mock.ts`);
@@ -42,7 +40,7 @@ const moneyFmt = read('src/lib/analytics-hub/money-format.ts'); // HF-1 · pure 
 
 // v8 client-island + component sources (Phase A legacy _components excluded · they are not v8).
 const V8_SOURCES = {
-  shell, trust, verdict, delta, attr, cashflow, pivot, signals, ai, rail, footer, specAside, page, toast, periodPicker, toggle,
+  shell, trust, verdict, delta, attr, cashflow, pivot, signals, ai, rail, page, toast, periodPicker, toggle,
   pivotClient: read(`${ROUTE}/_components/AnalyticsHubPivotClient.tsx`),
   signalsClient: read(`${ROUTE}/_components/AnalyticsHubSignalsClient.tsx`),
   aiClient: read(`${ROUTE}/_components/AnalyticsHubAiClient.tsx`),
@@ -59,8 +57,9 @@ function cssBlock(sheet, selector) {
 
 // ─── Shell · 8 sections · eyebrow + visible h2 ────────────────────────────────
 
-test('shell · s1 header + s2..s8 sections in order · footer last child of main', () => {
-  const order = ['id="s1"', 'id="s2"', 'id="s3"', 'id="s4"', 'id="s5"', 'id="s6"', 'id="s7"', 'id="s8"', '<AnalyticsHubFooter />', '</main>'];
+test('shell · s1 header + s2..s8 sections in order · no annotation footer (stripped · D445 carve-out)', () => {
+  const order = ['id="s1"', 'id="s2"', 'id="s3"', 'id="s4"', 'id="s5"', 'id="s6"', 'id="s7"', 'id="s8"', '</main>'];
+  assert.doesNotMatch(shell, /AnalyticsHubFooter/, 'annotation footer removed from shell');
   let cursor = 0;
   for (const anchor of order) {
     const at = shell.indexOf(anchor, cursor);
@@ -91,14 +90,15 @@ test('shell · 7 h2 titles verbatim canonical (line 118/170/212/275/307/385/435)
   assert.match(h2, /font-weight: 700/);
 });
 
-test('shell · SPEC aside atom per section · S8 line 4 ends " — Jason yêu cầu" (canonical 441)', () => {
-  assert.match(shell, /import \{ SpecAside \} from '\.\/SpecAside'/);
-  assert.match(specAside, /<aside className="ahub-spec" data-noprint="1"/);
-  assert.match(shell, /interactive: 4 \(phạm vi · nội dung · model · effort\) — Jason yêu cầu'/);
-  // S2 SPEC line 2 interpolates cashPnlStr/accrualPnlStr (canonical 122) · fed by page.tsx verdictSummary
-  assert.match(shell, /badge: bucketOf\(cashPnl \$\{v\.cashPnlLabel\}, accrualPnl \$\{v\.accrualPnlLabel\}\) → \$\{v\.healthBucket\}/);
-  assert.match(page, /cashPnlLabel: ahubSignedMoney\(data\.verdict\.cashPnl\)/);
-  assert.match(page, /healthBucket: data\.verdict\.healthBucket/);
+test('shell · SPEC-aside annotation layer STRIPPED (D445 carve-out · mockup scaffolding, not shippable)', () => {
+  assert.doesNotMatch(shell, /SpecAside/, 'no SpecAside import/render in shell');
+  assert.doesNotMatch(shell, /SPEC ·/, 'no "SPEC ·" annotation copy in shell');
+  assert.doesNotMatch(shell, /interactive:/, 'no SPEC "interactive: N" annotation strings');
+  assert.doesNotMatch(shell, /s2SpecText|verdictSummary|bucketOf\(cashPnl/, 'no s2 SPEC interpolation');
+  // page.tsx no longer feeds the removed S2 SPEC line, and drops the now-unused fmt import.
+  assert.doesNotMatch(page, /verdictSummary/, 'page.tsx no longer builds the S2 SPEC verdictSummary');
+  assert.doesNotMatch(page, /ahubSignedMoney/, 'page.tsx no longer imports ahubSignedMoney (only the removed SPEC line used it)');
+  // Real headers preserved — eyebrow + visible h2 asserted by the eyebrow/h2 tests above.
 });
 
 test('shell · section = hairline scroll narrative (padding 48px 0 · border-top · no radius · no shadow)', () => {
@@ -126,6 +126,15 @@ test('S1 · byline + PeriodPicker + CashAccrualToggle + Xuất PDF rendered by s
   assert.doesNotMatch(page, /headerControls=/);
   assert.doesNotMatch(page, /periodLabel=/);
   assert.match(page, /periods=\{data\.periods\}/);
+});
+
+test('S1 · page-level DEMO sample-data marker present (honest interim · existing amber warn tokens)', () => {
+  assert.match(shell, /className="ahub-demo-badge"/);
+  assert.match(shell, /DEMO · dữ liệu mẫu — chưa nối nguồn thật/);
+  const badge = cssBlock(css, '.ahub-demo-badge');
+  assert.match(badge, /var\(--ahub-warn-bg\)/);
+  assert.match(badge, /var\(--ahub-warn-fg\)/);
+  assert.match(badge, /var\(--ahub-warn-border\)/);
 });
 
 test('S1 · PeriodPicker = button + popover (calendar_month · expand_more · period tag · custom → toast)', () => {
@@ -415,16 +424,12 @@ test('toast · provider mounted at shell root inside .ahub-root · 2400 ms · fi
   assert.match(t, /max-width: 80vw;/);
 });
 
-test('footer · § Câu hỏi treo · 3 questions verbatim · kbd hint (canonical 541-547)', () => {
-  assert.match(footer, /FOOTER_TITLE = '§ Câu hỏi treo — chờ Jason chốt'/);
-  assert.match(footer, /'1\. S3 phân rã theo mode đang chọn \(Accrual: 4 khoản không Pay · Cash: 4 khoản không Ads\) — theo chữ ký four-tile\.ts sau Patch A\. Default hợp lý, chờ chốt\.'/);
-  assert.match(footer, /'2\. "Vị thế ròng" ở S2 chip \(chiều: sống còn\) \+ S5 tile \(chiều: vị thế dòng tiền\) — coi là 2 chiều hợp lệ theo §5\.3, chờ chốt\.'/);
-  assert.match(footer, /'3\. Tax \+ Fee sau khi bỏ TNDN \(Patch F\) chỉ còn phí Gateway — ngưỡng ẩn\/hiện row khi trống, chờ chốt\.'/);
-  assert.match(footer, /Phím 1–8 nhảy phần · j\/k lên xuống · Dữ liệu mẫu — Jason gắn field thật sau · Khóa tỷ giá Wise ₫25,400\/\$/);
-  const f = cssBlock(css, '.ahub-footer');
-  assert.match(f, /padding: 32px 0 0/);
-  assert.match(f, /font-family: 'Geist Mono'/);
-  assert.match(f, /line-height: 1\.7/);
+test('footer · annotation footer STRIPPED (D445 carve-out) · no "§ Câu hỏi treo" copy shipped', () => {
+  assert.doesNotMatch(shell, /AnalyticsHubFooter/, 'shell no longer imports/renders the annotation footer');
+  assert.doesNotMatch(barrel, /AnalyticsHubFooter|FOOTER_/, 'barrel no longer re-exports the footer');
+  const allV8 = Object.values(V8_SOURCES).join('\n');
+  assert.doesNotMatch(allV8, /§ Câu hỏi treo/, 'no hanging-questions footer title shipped');
+  assert.doesNotMatch(allV8, /Phím 1–8/, 'no keyboard-hint annotation shipped');
 });
 
 // ─── δ.17 · data-comment-anchor tokens (9) ───────────────────────────────────
@@ -504,19 +509,22 @@ test('page.tsx · spreads mock trust/verdict/delta · forwards S4–S8 · import
   assert.match(page, /import '\.\/analytics-hub-v8\.css';/);
 });
 
-test('barrel · exports helpers + new types (buildDeltaBars · ahubMoney · moneyS6 · SpecAside · Footer · ResolvedItem)', () => {
-  for (const sym of ['buildDeltaBars', 'ahubMoney', 'ahubSignedMoney', 'moneyS6', 'moneyUsd', 'PIVOT_NATIVE_RATE', 'SpecAside', 'AnalyticsHubFooter', 'FOOTER_TITLE', 's2SpecText']) {
+test('barrel · exports helpers + types · annotation exports removed (D445 carve-out)', () => {
+  for (const sym of ['buildDeltaBars', 'ahubMoney', 'ahubSignedMoney', 'moneyS6', 'moneyUsd', 'PIVOT_NATIVE_RATE']) {
     assert.ok(barrel.includes(sym), `barrel export ${sym}`);
   }
-  for (const t of ['VerdictModeData', 'WhyPart', 'DeltaTerm', 'DeltaModeData', 'PivotBadge', 'ResolvedItem', 'AhubVerdictSummary']) {
+  for (const t of ['VerdictModeData', 'WhyPart', 'DeltaTerm', 'DeltaModeData', 'PivotBadge', 'ResolvedItem']) {
     assert.ok(barrel.includes(t), `barrel type ${t}`);
+  }
+  for (const gone of ['SpecAside', 'AnalyticsHubFooter', 'FOOTER_TITLE', 's2SpecText', 'AhubVerdictSummary']) {
+    assert.ok(!barrel.includes(gone), `barrel must NOT export removed annotation symbol ${gone}`);
   }
 });
 
-test("client boundary · every v8 source using hooks/handlers starts with 'use client' · shell/footer/spec stay RSC", () => {
+test("client boundary · every v8 source using hooks/handlers starts with 'use client' · shell/page stay RSC", () => {
   const hooky = /\buse(State|Effect|Callback|Ref|Context|Id)\b|onClick=|onKeyDown=|onChange=/;
   for (const [name, s] of Object.entries(V8_SOURCES)) {
     if (hooky.test(s)) assert.ok(s.startsWith("'use client';"), `${name} needs 'use client'`);
   }
-  for (const [name, s] of Object.entries({ shell, footer, specAside, page })) assert.ok(!s.startsWith("'use client'"), `${name} must stay RSC`);
+  for (const [name, s] of Object.entries({ shell, page })) assert.ok(!s.startsWith("'use client'"), `${name} must stay RSC`);
 });

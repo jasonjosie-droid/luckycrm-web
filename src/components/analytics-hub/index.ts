@@ -1,8 +1,7 @@
 // K-MONEY-GRAIN kỳ 4 · δ · Analytics Hub v8 barrel export.
 
 export { AnalyticsHubShell } from './AnalyticsHubShell';
-export type { AhubVariant, AnalyticsHubShellProps, AhubVerdictSummary } from './AnalyticsHubShell';
-export { s2SpecText } from './AnalyticsHubShell';
+export type { AhubVariant, AnalyticsHubShellProps } from './AnalyticsHubShell';
 
 export { HeaderTrustStrip } from './HeaderTrustStrip';
 export type { HeaderTrustStripProps, Severity } from './HeaderTrustStrip';
@@ -40,7 +39,3 @@ export type { AiPanelProps } from './AiPanel';
 export { AnchorRail } from './AnchorRail';
 export type { AnchorRailProps, AnchorRailItem } from './AnchorRail';
 
-export { SpecAside } from './SpecAside';
-export type { SpecAsideProps } from './SpecAside';
-
-export { AnalyticsHubFooter, FOOTER_TITLE, FOOTER_QUESTIONS, FOOTER_KBD_HINT } from './AnalyticsHubFooter';
