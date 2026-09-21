@@ -25,6 +25,10 @@ import { fetchCockpitData } from '@/lib/cockpit/fetch-data';
 // D272 · label registry — money-aggregate labels come from ONE table (D203 GUARD
 // chiều ngược · kt-label-registry L2). Never repeat the literal string here.
 import { MONEY_LABELS } from '@/lib/field-registry';
+// K-CAMPAIGN-PAY (kỳ 5 · D452) · per-campaign Total Pay/Bonus is real only for a
+// CID's sole ENABLED campaign; never pro-rate (D405). Pure helper (src/lib · a
+// pure value into this RSC, never from a 'use client' module · D451).
+import { resolveCampaignPayByCampaign, bonusIsDash } from '@/lib/campaign-pay/resolve.mjs';
 
 export type AdsTabProps = {
   offerId: number;
@@ -48,6 +52,10 @@ type CampaignRowFull = {
   ctr: number | null;
   cpcNative: number | null;
   costCumulative: number | null;
+  // K-CAMPAIGN-PAY (D452) · real per-CID money only for a sole-ENABLED campaign;
+  // null ⇒ '—' (CID paid per-account, not per-campaign · D405). Never pro-rated.
+  totalPayUsd: number | null;
+  totalBonusUsd: number | null;
   employeeName: string | null;
   updatedAt: Date | null;
 };
@@ -72,6 +80,10 @@ async function loadCampaignsFull(
       id: true,
       cid: true,
       currency: true,
+      // K-CAMPAIGN-PAY (D452) · per-CID USD money frozen at sync — inherited by
+      // the CID's sole ENABLED campaign only (resolveCampaignPayByCampaign).
+      paymentsTotalUsd: true,
+      netCostUsd: true,
       assignedEmployee: { select: { name: true } },
       affiliateOffer: { select: { refCode: true } },
       refLink: { select: { code: true, currentViaCode: true } },
@@ -109,9 +121,26 @@ async function loadCampaignsFull(
   const byCampaign = new Map<number, (typeof latest)[number]>();
   for (const m of latest) byCampaign.set(m.campaignId, m);
 
+  // K-CAMPAIGN-PAY (D452) · resolve per-campaign Total Pay/Bonus. Real number
+  // only on a CID's sole ENABLED campaign; ENABLED-count is taken from the SAME
+  // loaded `campaigns` list (internal consistency with the rendered rows). Never
+  // pro-rates (D405). PRESERVE null (D142 · X-13): an un-synced CID stays '—',
+  // a genuinely synced 0 stays $0.00 — so num() is applied only to non-null.
+  const moneyByAccount = new Map(
+    accs.map((a) => [
+      a.id,
+      {
+        netCostUsd: a.netCostUsd == null ? null : num(a.netCostUsd),
+        paymentsTotalUsd: a.paymentsTotalUsd == null ? null : num(a.paymentsTotalUsd),
+      },
+    ]),
+  );
+  const payByCampaign = resolveCampaignPayByCampaign({ campaigns, moneyByAccount });
+
   return campaigns.map((c) => {
     const acc = accById.get(c.accountId);
     const m = byCampaign.get(c.id);
+    const pay = payByCampaign.get(c.id) ?? { totalPayUsd: null, totalBonusUsd: null };
     const clicks = m?.clicks ?? null;
     const impressions = m?.impressions ?? null;
     const costCumulative = m ? num(m.cost) : null;
@@ -136,6 +165,8 @@ async function loadCampaignsFull(
       ctr,
       cpcNative,
       costCumulative,
+      totalPayUsd: pay.totalPayUsd,
+      totalBonusUsd: pay.totalBonusUsd,
       employeeName: acc?.assignedEmployee?.name ?? null,
       updatedAt: c.lastUpdatedAt ?? null,
     };
@@ -394,13 +425,13 @@ export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session, ca
                 <th className="aod-th aod-th--sky aod-th--num">CTR</th>
                 <th
                   className="aod-th aod-th--sky aod-th--num"
-                  title="Thanh toán ghi nhận theo CID — số theo campaign sẽ hiện ở kỳ tiếp"
+                  title="Hiện số thật khi CID chỉ có 1 campaign đang chạy; CID nhiều campaign để — (Google thanh toán theo tài khoản, không theo campaign)"
                 >
                   {MONEY_LABELS.totalPay.label}
                 </th>
                 <th
                   className="aod-th aod-th--sky aod-th--num"
-                  title="Bonus ghi nhận theo CID — số theo campaign sẽ hiện ở kỳ tiếp"
+                  title="Hiện số thật khi CID chỉ có 1 campaign đang chạy; CID nhiều campaign để — (Google thanh toán theo tài khoản, không theo campaign)"
                 >
                   {MONEY_LABELS.totalBonus.label}
                 </th>
@@ -456,13 +487,17 @@ export async function AdsTab({ offerId, workspaceIds: _workspaceIds, session, ca
                     <td className="aod-td aod-td--sky-tint aod-td--num">
                       {hasMetric ? fmtPct2(c.ctr) : <span className="aod-cell--empty">—</span>}
                     </td>
-                    <td className="aod-td aod-td--sky-tint aod-td--num aod-td--dash">
-                      {/* D405 · Per-campaign Total Pay = '—' interim (kỳ 5 owns) */}
-                      <span className="aod-cell--empty">—</span>
+                    <td className="aod-td aod-td--sky-tint aod-td--num">
+                      {/* D452 · real per-CID Total Pay only on the CID's sole
+                          ENABLED campaign; else '—' (fmtUsdOrDash: null → '—'). */}
+                      {fmtUsdOrDash(c.totalPayUsd)}
                     </td>
-                    <td className="aod-td aod-td--sky-tint aod-td--num aod-td--dash">
-                      {/* D405 · Per-campaign Total Bonus = '—' interim */}
-                      <span className="aod-cell--empty">—</span>
+                    <td className="aod-td aod-td--sky-tint aod-td--num">
+                      {/* D452 · Total Bonus '—' when missing OR negative (D217/
+                          D218 · bonusIsDash), else the real $ number. */}
+                      {bonusIsDash(c.totalBonusUsd)
+                        ? <span className="aod-cell--empty">—</span>
+                        : fmtUsdOrDash(c.totalBonusUsd)}
                     </td>
                     <td className="aod-td aod-td--sky-tint aod-td--num aod-td--vsep aod-td--total-ads">
                       {hasMetric ? fmtNative(c.costCumulative, c.currency) : <span className="aod-cell--empty">—</span>}
