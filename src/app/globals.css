@@ -2490,80 +2490,174 @@ html {
    appears INSIDE .ahub-* scope · no --ahub-* var appears OUTSIDE that scope.
    Alias-through where semantic overlaps (§NÂNG-LUẬT #10 HARD).
    ========================================================================= */
-:root {
-  /* Ink · mute · line · surface — reuse AOD primitives */
-  --ahub-ink: var(--aod-ink);
-  --ahub-ink-2: var(--aod-ink-2);
-  --ahub-mute: var(--aod-mute);
-  --ahub-line: var(--aod-line);
-  --ahub-page-bg: var(--aod-page-bg);
-  --ahub-surface: #ffffff;
-  --ahub-surface-2: #f8fafc;
+.ahub-root { /* D445 · route-scoped: declared on .ahub-root, NOT :root (HF-2 δ.18#3) */
+  /* K-MONEY-HF-δ-2 canonical token map · exact hex from Analytics-Hub-v8-canonical.dc.html */
+  /* Ink + surfaces (slate scale) */
+  --ahub-ink: #0f172a;             /* slate-900 · body ink · canonical body color */
+  --ahub-ink-3: #475569;           /* slate-600 · S7 impact + resolve button fg (HF-2 δ group B · canonical 402-403) */
+  --ahub-mute: #64748b;            /* slate-500 · placeholder/metadata · D447 ←#94a3b8 WCAG ≥4.5 */
+  --ahub-mute-2: #64748b;          /* slate-500 · SPEC + captions */
+  --ahub-mute-3: #64748b;          /* slate-500 · empty placeholders · D447 ←#cbd5e1 WCAG ≥4.5 */
+  --ahub-line: #e2e8f0;            /* slate-200 · standard border */
+  --ahub-line-2: #f1f5f9;          /* slate-100 · inner divider */
+  --ahub-page-bg: #ffffff;         /* canonical body */
+  --ahub-surface: #ffffff;         /* card fills */
+  --ahub-surface-2: #f8fafc;       /* slate-50 · SPEC aside · nested rows */
 
   /* Radius + shadow */
-  --ahub-r-8: 8px;
-  --ahub-r-12: 12px;
-  --ahub-shadow-card: 0 1px 2px rgba(24, 24, 27, 0.06);
+  --ahub-shadow-toast: 0 8px 24px rgba(15, 23, 42, 0.25);
+  --ahub-shadow-menu: 0 12px 32px rgba(15, 23, 42, 0.14);
+  --ahub-shadow-fab: 0 8px 20px rgba(15, 23, 42, 0.28);
 
-  /* Anchor rail sticky (right side) */
+  /* Brand accent (violet-600) */
+  --ahub-accent: #7c3aed;          /* primary brand */
+  --ahub-accent-2: #6d28d9;        /* violet-700 · hover / gradient tail */
+  --ahub-accent-tint: #f5f3ff;     /* violet-50 · chip bg */
+  --ahub-accent-line: #ddd6fe;     /* violet-200 · panel border */
+  --ahub-accent-heading: #6d28d9;  /* AI panel context label */
+
+  /* Semantic health / signal palette */
+  --ahub-winner-fg: #059669;
+  --ahub-winner-fg-strong: #047857;
+  --ahub-winner-bg: #ecfdf5;
+  --ahub-winner-bg-tint: rgba(5, 150, 105, 0.03);
+  --ahub-winner-border: #a7f3d0;
+  --ahub-loser-fg: #dc2626;
+  --ahub-loser-fg-strong: #b91c1c;
+  --ahub-loser-bg: #fef2f2;
+  --ahub-loser-bg-tint: rgba(220, 38, 38, 0.03);
+  --ahub-loser-border: #fecaca;
+  --ahub-warn-fg: #b45309;
+  --ahub-warn-bg: #fffbeb;
+  --ahub-warn-border: #fde68a;
+
+  /* Section header eyebrow (Geist Mono uppercase violet · canonical) */
+  --ahub-eyebrow-fg: #7c3aed;
+  --ahub-h2-fg: #0f172a;
+
+  /* SPEC aside atom */
+  --ahub-spec-bg: #f8fafc;
+  --ahub-spec-fg: #64748b;
+  --ahub-spec-rule: #cbd5e1;
+
+  /* Anchor rail (right sticky) */
   --ahub-rail-dot: #cbd5e1;
   --ahub-rail-dot-active: #7c3aed;
-  --ahub-rail-line: #e2e8f0;
+  --ahub-rail-label-bg: #ffffff;
+  --ahub-rail-label-fg: #475569;
+  --ahub-rail-label-border: #e2e8f0;
+  --ahub-rail-label-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 
-  /* S1 trust strip severity dot */
-  --ahub-trust-ok: #059669;
+  /* Hamburger FAB + menu (HF-2 δ group D · canonical line 53/62 · narrow ≤900px) */
+  --ahub-fab-bg: #0f172a;
+  --ahub-fab-fg: #ffffff;
+  --ahub-fab-menu-bg: #ffffff;
+  --ahub-fab-menu-border: #e2e8f0;
+  --ahub-fab-menu-shadow: 0 12px 32px rgba(15, 23, 42, 0.16); /* hamburger popover .16 · S8 dropdown menus keep .14 */
+
+  /* Toast (HF-2 δ group C · canonical line 34 background/color · shadow = --ahub-shadow-toast) */
+  --ahub-toast-bg: #0f172a;
+  --ahub-toast-fg: #f8fafc;
+
+  /* S1 header + trust strip */
+  --ahub-header-bg: rgba(255, 255, 255, 0.94);
+  --ahub-trust-ok: #047857;
   --ahub-trust-warn: #d97706;
   --ahub-trust-crit: #dc2626;
 
-  /* S2 verdict health bucket · WCAG 4.5:1 verified on --ahub-surface */
-  --ahub-health-safe-bg: #ecfdf5;      --ahub-health-safe-fg: #065f46;
-  --ahub-health-illusion-bg: #fff7ed;  --ahub-health-illusion-fg: #9a3412;
-  --ahub-health-impossible-bg: #fef2f2; --ahub-health-impossible-fg: #991b1b;
-  --ahub-health-dead-bg: #18181b;      --ahub-health-dead-fg: #fafafa;
-
-  /* S3 impact-on-Net bar (Patch L) · Net bar red/green not near-black */
+  /* S3 impact-on-Net bar (Patch L) */
   --ahub-bar-positive: #059669;
   --ahub-bar-negative: #dc2626;
-  --ahub-bar-track: #e5e7eb;
 
-  /* S4 Winner / Loser (Patch D impact-on-Net convention) */
-  --ahub-winner-fg: #059669;   --ahub-winner-bg: #ecfdf5;
-  --ahub-loser-fg: #dc2626;    --ahub-loser-bg: #fef2f2;
-  --ahub-attr-raw-fg: #71717a;
-
-  /* S5 cashflow 3-tile */
-  --ahub-tile-runway-bg: #f5f3ff;
-  --ahub-tile-cash-bg: #ecfdf5;
-  --ahub-tile-burn-bg: #fff7ed;
-  --ahub-tile-caption-fg: #52525b;
-
-  /* S6 pivot axis chip · Native/USD toggle */
-  --ahub-pivot-chip-bg: #f4f4f5;
-  --ahub-pivot-chip-fg: #3f3f46;
-  --ahub-pivot-chip-active-bg: #7c3aed;
-  --ahub-pivot-chip-active-fg: #ffffff;
-  --ahub-pivot-badge-info: #0284c7;
-  --ahub-pivot-badge-warn: #d97706;
-  --ahub-pivot-badge-crit: #dc2626;
-
-  /* S7 signal severity + resolve toggle */
-  --ahub-sig-info-bg: #eff6ff;   --ahub-sig-info-dot: #0284c7;
-  --ahub-sig-warn-bg: #fffbeb;   --ahub-sig-warn-dot: #d97706;
-  --ahub-sig-crit-bg: #fef2f2;   --ahub-sig-crit-dot: #dc2626;
-  --ahub-sig-threshold-bg: #fef3c7; --ahub-sig-threshold-fg: #78350f;
-  --ahub-sig-resolve-fg: #047857;   /* green-700 · WCAG 5.13:1 on --ahub-surface-2 #f8fafc */
+  /* S5 cashflow 3-tile · use surface + accent variants inline */
 
   /* S8 AI panel */
-  --ahub-ai-provider-badge-bg: #f5f3ff;
-  --ahub-ai-effort-low: #a3a3a3;
-  --ahub-ai-effort-med: #7c3aed;
-  --ahub-ai-effort-high: #d97706;
-  --ahub-ai-effort-max: #dc2626;
-  --ahub-ai-warning-bg: #fffbeb;
-  --ahub-ai-warning-fg: #78350f;
-  --ahub-ai-answer-bg: #f8fafc;
-  --ahub-ai-answer-fg: #18181b;
-  --ahub-ai-demo-watermark: rgba(24, 24, 27, 0.15); /* Patch I · 15% opacity diagonal */
+  --ahub-ai-panel-border: #ddd6fe;
+  --ahub-ai-textarea-bg: #fdfcff;
+  --ahub-ai-textarea-border: #ddd6fe;
+  --ahub-ai-context-bg: #f8f7ff;
+  --ahub-ai-context-border: #ede9fe;
+  --ahub-ai-answer-fg: #334155;
+  --ahub-ai-answer-border: #ede9fe;
+
+  /* K-MONEY-HF-δ-2 · δ.11 · 25+ new tokens per canonical bit-for-bit
+     Kỳ 4 HF-2 gap-list authoritative dispatch · Master 9 approved */
+
+  /* S1 period tag chip · MTD amber · Đã đóng sổ green */
+  --ahub-tag-mtd-bg: #fffbeb;    --ahub-tag-mtd-border: #fde68a;    --ahub-tag-mtd-fg: #b45309;
+  --ahub-tag-closed-bg: #f0fdf4; --ahub-tag-closed-border: #bbf7d0; --ahub-tag-closed-fg: #047857;
+
+  /* S1 Cash|Accrual + S6 USD|Native segmented toggle */
+  --ahub-seg-track: #f1f5f9;
+  --ahub-seg-active-bg: #ffffff;
+  --ahub-seg-active-fg: #7c3aed;
+  --ahub-seg-inactive-fg: #616f83;
+
+  /* Trust strip mono */
+  --ahub-trust-mono-fg: #64748b;
+  --ahub-trust-value-fg: #0f172a;
+  --ahub-trust-link-fg: #7c3aed;
+  --ahub-trust-bg: #f8fafc;
+
+  /* Verdict why-parts pill mix (S2 · pR/pG/pA + wtxt plain) */
+  --ahub-verdict-pR-bg: #fef2f2;  --ahub-verdict-pR-border: #fecaca;  --ahub-verdict-pR-fg: #b91c1c;
+  --ahub-verdict-pG-bg: #ecfdf5;  --ahub-verdict-pG-border: #a7f3d0;  --ahub-verdict-pG-fg: #047857;
+  --ahub-verdict-pA-bg: #fffbeb;  --ahub-verdict-pA-border: #fde68a;  --ahub-verdict-pA-fg: #b45309;
+  --ahub-verdict-wtxt-fg: #475569;
+
+  /* Verdict 4-chip icon slot color (per canonical §S2) */
+  --ahub-chip-runway-icon-bg: #f5f3ff; --ahub-chip-runway-icon-fg: #7c3aed;
+  --ahub-chip-burn-icon-bg: #fffbeb;   --ahub-chip-burn-icon-fg: #d97706;
+  --ahub-chip-netpos-icon-bg: #ecfdf5; --ahub-chip-netpos-icon-fg: #059669;
+  --ahub-chip-delta-up-bg: #ecfdf5;    --ahub-chip-delta-up-fg: #059669;
+  --ahub-chip-delta-down-bg: #fef2f2;  --ahub-chip-delta-down-fg: #dc2626;
+
+  /* S4 attribution · severity dots + rec chip */
+  --ahub-attr-sev-crit: #dc2626;
+  --ahub-attr-sev-high: #d97706;
+  --ahub-attr-sev-med: #0284c7;
+  --ahub-attr-sev-low: #94a3b8;
+  --ahub-attr-rec-bg: #f5f3ff;
+  --ahub-attr-rec-border: #ddd6fe;
+  --ahub-attr-rec-fg: #7c3aed;
+
+  /* S6 axis chip · pivot header */
+  --ahub-axis-chip-inactive-bg: #ffffff;
+  --ahub-axis-chip-inactive-fg: #475569;
+  --ahub-axis-chip-inactive-border: #e2e8f0;
+  --ahub-axis-chip-active-bg: #f5f3ff;
+  --ahub-axis-chip-active-fg: #7c3aed;
+  --ahub-axis-chip-active-border: #7c3aed;
+  --ahub-pivot-header-bg: #f5f3ff;
+  --ahub-pivot-header-border: #ddd6fe;
+  --ahub-pivot-header-fg: #6d28d9;
+  /* S6 pivot row states (HF-2 δ group B · canonical 344 hover · 879 badge row tint) */
+  --ahub-pivot-row-hover-bg: #fafafa;
+  --ahub-pivot-row-dead-bg: rgba(220, 38, 38, 0.04);
+  --ahub-pivot-row-illusion-bg: rgba(217, 119, 6, 0.04);
+
+  /* S6 badge chip (SAFE · ILLUSION · IMPOSSIBLE · DEAD) */
+  --ahub-badge-safe-bg: #ecfdf5;      --ahub-badge-safe-border: #a7f3d0;  --ahub-badge-safe-fg: #047857;
+  --ahub-badge-illusion-bg: #fffbeb;  --ahub-badge-illusion-border: #fde68a; --ahub-badge-illusion-fg: #b45309;
+  --ahub-badge-impossible-bg: #f0f9ff; --ahub-badge-impossible-border: #bae6fd; --ahub-badge-impossible-fg: #0369a1;
+  --ahub-badge-dead-bg: #fef2f2;      --ahub-badge-dead-border: #fecaca;  --ahub-badge-dead-fg: #b91c1c;
+
+  /* S7 signal severity 4-tier (canonical CRIT/HIGH/MED/LOW) */
+  --ahub-sev-crit: #dc2626;    --ahub-sev-crit-bg: #fef2f2;    --ahub-sev-crit-border: #fecaca;
+  --ahub-sev-high: #d97706;    --ahub-sev-high-bg: #fffbeb;    --ahub-sev-high-border: #fde68a;
+  --ahub-sev-med:  #0284c7;    --ahub-sev-med-border:  #bae6fd;
+  --ahub-sev-low:  #94a3b8;    --ahub-sev-low-bg:  #f8fafc;    --ahub-sev-low-border:  #e2e8f0;
+
+  /* S8 AI panel dedicated (canonical topbar gradient · dropdown button · send button) */
+  --ahub-ai-topbar-grad: linear-gradient(90deg, #7c3aed, #0284c7);
+  --ahub-ai-submit-grad: linear-gradient(90deg, #7c3aed, #6d28d9);
+  --ahub-ai-submit-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+  --ahub-ai-ddbtn-bg: #ffffff;
+  --ahub-ai-ddbtn-border: #ddd6fe;
+  --ahub-ai-ddbtn-fg: #0f172a;
+  --ahub-ai-menu-bg: #ffffff;
+  --ahub-ai-menu-border: #e2e8f0;
+  --ahub-ai-menu-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
 }
 
 /* ─── §UI-DATEPICKER · V5 · hiệu ứng + focus ring ─────────────────────

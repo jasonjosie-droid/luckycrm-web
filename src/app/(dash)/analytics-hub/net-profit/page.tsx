@@ -28,6 +28,7 @@ import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
 import { widenEntryDateRange, filterByEarnedMonth } from '@/lib/analytics/earned-month';
 import { fmtUsd, fmtPctSigned, fmtDeltaUsd } from '../_components/format';
 import TrackPageView from '../_components/TrackPageView';
+import { PhaseAShell } from '../_components/PhaseAShell';
 import { MONEY_LABELS } from '@/lib/field-registry';
 import FourTile from './_components/FourTile';
 import WaterfallChart from './_components/WaterfallChart';
@@ -267,6 +268,7 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
   const matrix = computeProjectHealthMatrix(matrixInput);
 
   return (
+    <PhaseAShell>
     <div className="space-y-5">
       <TrackPageView action="analytics-hub.net-profit.view" />
 
@@ -343,5 +345,6 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
         </table>
       </section>
     </div>
+    </PhaseAShell>
   );
 }

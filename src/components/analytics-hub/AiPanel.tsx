@@ -1,11 +1,28 @@
 'use client';
 
 // K-MONEY-GRAIN kỳ 4 · δ · Analytics Hub v8 · S8 Ask AI panel (Patch I + Q7 verdict b)
-// Multi-provider · effort picker · scope chip · warning chip · DEMO watermark 15% opacity diagonal.
+// HF-2 (D445 · canonical Analytics-Hub-v8-canonical.dc.html lines 444-535 bit-for-bit):
+// custom popovers (no native select / radio controls) · scope + sub (searchable) + model (up) + effort (up)
+// · gradient send · guard notice · idle / busy / answer (ctx chip + DEMO watermark + mini-table).
+// Q7 verdict b history: the kỳ 4 δ warning chip copy 'Câu hỏi có thể chứa dữ liệu nhạy cảm ·
+// LKCRM đã che số kỳ ký + số điện thoại trước khi gửi AI.' is SUPERSEDED by the canonical
+// guard notice copy below (server-side PII mask + hardened prompt unchanged in ai-ask route).
 
-import { useState, useMemo, useCallback, type FormEvent } from 'react';
+import { useState, useMemo, useCallback, type KeyboardEvent } from 'react';
+import { MSIcon } from '@/components/shell/icons';
+import { MONEY_LABELS } from '@/lib/field-registry';
 import type { AhubVariant } from './AnalyticsHubShell';
+import {
+  AI_DEFAULT_EFFORT,
+  AI_DEFAULT_SCOPE_ID,
+  AI_DEFAULT_SUB,
+  AI_DEMO_ANSWER,
+  AI_EFFORTS,
+  effortLabel,
+  subOptionsForScope,
+} from '@/lib/analytics-hub/ai-providers.mjs';
 import type {
+  AiDemoRow,
   AiEffort,
   AiProviderRow,
   AiScopeId,
@@ -18,151 +35,296 @@ export type AiPanelProps = {
   scopes: readonly AiScopeRow[];
   defaultProviderId: string;
   askEndpoint?: string;               // default /api/analytics-hub/ai-ask
-  warningChipLabel?: string;          // Q7 verdict b · PII warning UI
+  warningChipLabel?: string;          // Q7 · guard notice copy (canonical default)
   demoWatermarkLabel?: string;        // Patch I · "DEMO — không phải dữ liệu thật"
-  subPickerHint?: string;             // e.g. "Chọn Offer / CID / Khoản mục"
 };
+
+type OpenMenu = 'scope' | 'sub' | 'model' | 'effort' | null;
+
+type AiAnswer = {
+  ctx: string;
+  text: string;
+  rows: readonly AiDemoRow[];
+  demo: boolean;
+};
+
+const GUARD_NOTICE = 'AI có thể sai — kiểm chứng với số ở S2–S6 (Q7)';
+const DEMO_LABEL = 'DEMO — không phải dữ liệu thật';
+
+function MenuItem(props: { active: boolean; label: string; onPick: () => void }) {
+  return (
+    <button
+      type="button"
+      className="ahub-ai-menu-item"
+      data-active={props.active ? 'true' : undefined}
+      onClick={props.onPick}
+    >
+      <MSIcon name="check" size={14} className="ahub-ai-menu-check" data-on={props.active ? 'true' : 'false'} />
+      {props.label}
+    </button>
+  );
+}
 
 export function AiPanel(props: AiPanelProps) {
   const [providerId, setProviderId] = useState(props.defaultProviderId);
-  const [effort, setEffort] = useState<AiEffort>('med');
-  const [scopeId, setScopeId] = useState<AiScopeId>('ky');
-  const [subId, setSubId] = useState<string>('');
+  const [effort, setEffort] = useState<AiEffort>(AI_DEFAULT_EFFORT);
+  const [scopeId, setScopeId] = useState<AiScopeId>(AI_DEFAULT_SCOPE_ID);
+  const [sub, setSub] = useState<string | null>(AI_DEFAULT_SUB);
+  const [subQuery, setSubQuery] = useState('');
+  const [open, setOpen] = useState<OpenMenu>(null);
   const [prompt, setPrompt] = useState('');
-  const [answer, setAnswer] = useState<string | null>(null);
-  const [demo, setDemo] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [answer, setAnswer] = useState<AiAnswer | null>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const provider = useMemo(
     () => props.providers.find((p) => p.id === providerId) ?? props.providers[0],
     [props.providers, providerId],
   );
-  const activeScope = useMemo(
-    () => props.scopes.find((s) => s.id === scopeId) ?? props.scopes[0],
+  const scopeLabel = useMemo(
+    () => props.scopes.find((s) => s.id === scopeId)?.label ?? 'Toàn kỳ',
     [props.scopes, scopeId],
   );
+  const subOpts = useMemo(() => subOptionsForScope(scopeId), [scopeId]);
+  const hasSub = subOpts.length > 0;
+  const filteredSub = useMemo(() => {
+    const q = subQuery.trim().toLowerCase();
+    return subOpts.filter((s) => s.toLowerCase().includes(q));
+  }, [subOpts, subQuery]);
 
-  const submit = useCallback(
-    async (e: FormEvent<HTMLFormElement>) => {
-      e.preventDefault();
-      if (!prompt.trim()) return;
-      setLoading(true);
-      setError(null);
-      setAnswer(null);
-      try {
-        const res = await fetch(props.askEndpoint ?? '/api/analytics-hub/ai-ask', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            providerId: provider.id,
-            effort,
-            scopeId,
-            subId: activeScope.needsSubPicker && subId ? subId : undefined,
-            prompt: prompt.trim(),
-          }),
-        });
-        const json = (await res.json()) as { ok: boolean; error?: string; answer?: string; demo?: boolean };
-        if (!res.ok || !json.ok) throw new Error(json.error ?? 'unknown error');
-        setAnswer(json.answer ?? '');
-        setDemo(!!json.demo);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'lỗi không xác định');
-      } finally {
-        setLoading(false);
+  const toggle = useCallback((menu: Exclude<OpenMenu, null>) => {
+    setSubQuery('');
+    setOpen((cur) => (cur === menu ? null : menu));
+  }, []);
+
+  const pickScope = useCallback((id: AiScopeId) => {
+    setScopeId(id);
+    setSub(subOptionsForScope(id)[0] ?? null);
+    setOpen(null);
+  }, []);
+
+  const send = useCallback(async () => {
+    const q = prompt.trim();
+    if (!q || busy) return;
+    setBusy(true);
+    setError(null);
+    setAnswer(null);
+    const ctx =
+      'Phạm vi: ' + scopeLabel + (sub ? ' · ' + sub : '') +
+      ' — ' + provider.displayName + ' · ' + effortLabel(effort);
+    try {
+      const res = await fetch(props.askEndpoint ?? '/api/analytics-hub/ai-ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          providerId: provider.id,
+          effort,
+          scopeId,
+          subId: hasSub && sub ? sub : undefined,
+          prompt: q,
+        }),
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        error?: string;
+        answer?: string;
+        rows?: AiDemoRow[];
+        demo?: boolean;
+      };
+      if (!res.ok || !json.ok) throw new Error(json.error ?? 'unknown error');
+      const demo = !!json.demo;
+      setAnswer(
+        demo
+          ? { ctx, text: AI_DEMO_ANSWER.text, rows: AI_DEMO_ANSWER.rows, demo }
+          : { ctx, text: json.answer ?? '', rows: json.rows ?? [], demo },
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'lỗi không xác định');
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, effort, hasSub, prompt, props.askEndpoint, provider.displayName, provider.id, scopeId, scopeLabel, sub]);
+
+  const onKey = useCallback(
+    (e: KeyboardEvent<HTMLTextAreaElement>) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        void send();
       }
     },
-    [activeScope.needsSubPicker, effort, prompt, provider.id, props.askEndpoint, scopeId, subId],
+    [send],
   );
 
-  const warning =
-    props.warningChipLabel ??
-    'Câu hỏi có thể chứa dữ liệu nhạy cảm · LKCRM đã che số kỳ ký + số điện thoại trước khi gửi AI.';
-  const demoLabel = props.demoWatermarkLabel ?? 'DEMO — không phải dữ liệu thật';
+  const warning = props.warningChipLabel ?? GUARD_NOTICE;
+  const demoLabel = props.demoWatermarkLabel ?? DEMO_LABEL;
+  const idle = !busy && !answer;
 
   return (
-    <form className="ahub-ai" onSubmit={submit}>
-      <div className="ahub-ai-controls">
-        <label className="ahub-ai-field">
-          <span className="ahub-ai-label">Nhà cung cấp</span>
-          <select
-            className="ahub-ai-select"
-            value={providerId}
-            onChange={(e) => setProviderId(e.target.value)}
-          >
-            {props.providers.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.displayName}
-              </option>
-            ))}
-          </select>
-        </label>
-        <fieldset className="ahub-ai-field ahub-ai-effort">
-          <legend className="ahub-ai-label">Nỗ lực</legend>
-          {(['low', 'med', 'high', 'max'] as const).map((e) => (
-            <label key={e} className="ahub-ai-effort-radio">
-              <input
-                type="radio"
-                name="ahub-ai-effort"
-                value={e}
-                checked={effort === e}
-                onChange={() => setEffort(e)}
-              />
-              <span>{e === 'low' ? 'Thấp' : e === 'med' ? 'Vừa' : e === 'high' ? 'Cao' : 'Tối đa'}</span>
-            </label>
-          ))}
-        </fieldset>
-        <label className="ahub-ai-field">
-          <span className="ahub-ai-label">Lát cắt</span>
-          <select
-            className="ahub-ai-select"
-            value={scopeId}
-            onChange={(e) => setScopeId(e.target.value as AiScopeId)}
-          >
-            {props.scopes.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        {activeScope.needsSubPicker ? (
-          <label className="ahub-ai-field">
-            <span className="ahub-ai-label">Chọn cụ thể</span>
-            <input
-              type="text"
-              className="ahub-ai-input"
-              value={subId}
-              onChange={(e) => setSubId(e.target.value)}
-              placeholder={props.subPickerHint ?? 'Nhập id / code'}
-            />
-          </label>
-        ) : null}
-      </div>
-      <p className="ahub-ai-warning" role="note">{warning}</p>
-      <label className="ahub-ai-field ahub-ai-prompt">
-        <span className="ahub-ai-label">Câu hỏi</span>
+    <div className="ahub-ai">
+      <div className="ahub-ai-topbar" />
+      <div className="ahub-ai-body" data-comment-anchor="eddf2d85f2-div">
+        <div className="ahub-ai-context" data-noprint="1">
+          <span className="ahub-ai-context-label">
+            <MSIcon name="tune" size={15} /> NGỮ CẢNH
+          </span>
+          <div className="ahub-ai-dd">
+            <button type="button" className="ahub-ai-ddbtn" onClick={() => toggle('scope')}>
+              <MSIcon name="filter_alt" size={15} className="ahub-ai-ddbtn-ico" /> Phạm vi: {scopeLabel}{' '}
+              <MSIcon name="expand_more" size={15} className="ahub-ai-ddbtn-chev" />
+            </button>
+            {open === 'scope' ? (
+              <div className="ahub-ai-menu">
+                {props.scopes.map((s) => (
+                  <MenuItem key={s.id} active={s.id === scopeId} label={s.label} onPick={() => pickScope(s.id)} />
+                ))}
+              </div>
+            ) : null}
+          </div>
+          {hasSub ? (
+            <div className="ahub-ai-dd">
+              <button
+                type="button"
+                className="ahub-ai-ddbtn"
+                onClick={() => toggle('sub')}
+                data-comment-anchor="dd2936fa40-button"
+              >
+                Mục: {sub ?? '—'}{' '}
+                <MSIcon name="expand_more" size={15} className="ahub-ai-ddbtn-chev" />
+              </button>
+              {open === 'sub' ? (
+                <div className="ahub-ai-menu">
+                  <div className="ahub-ai-menu-search">
+                    <MSIcon name="search" size={15} className="ahub-ai-ddbtn-chev" />
+                    <input
+                      className="ahub-ai-menu-search-input"
+                      value={subQuery}
+                      onChange={(e) => setSubQuery(e.target.value)}
+                      placeholder="Gõ để tìm mục…"
+                      autoFocus
+                    />
+                  </div>
+                  {filteredSub.map((s) => (
+                    <MenuItem
+                      key={s}
+                      active={s === sub}
+                      label={s}
+                      onPick={() => {
+                        setSub(s);
+                        setSubQuery('');
+                        setOpen(null);
+                      }}
+                    />
+                  ))}
+                  {filteredSub.length === 0 ? <div className="ahub-ai-menu-empty">Không có mục khớp</div> : null}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
         <textarea
           className="ahub-ai-textarea"
+          data-noprint="1"
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
+          onKeyDown={onKey}
           maxLength={4000}
-          rows={4}
-          placeholder="Ví dụ: Tại sao Net kỳ này giảm mạnh so với tháng trước?"
+          placeholder="Viết câu hỏi về số liệu kỳ này…"
         />
-      </label>
-      <button type="submit" className="ahub-ai-submit" disabled={loading || !prompt.trim()}>
-        {loading ? 'Đang hỏi…' : 'Hỏi AI'}
-      </button>
-      {error ? <p className="ahub-ai-error" role="alert">{error}</p> : null}
-      {answer ? (
-        <div className="ahub-ai-answer" data-demo={demo ? 'true' : 'false'}>
-          {demo ? (
-            <span className="ahub-ai-demo-watermark" aria-hidden="true">{demoLabel}</span>
-          ) : null}
-          <p className="ahub-ai-answer-text">{answer}</p>
+        <div className="ahub-ai-controls-row" data-noprint="1">
+          <div className="ahub-ai-dd">
+            <button
+              type="button"
+              className="ahub-ai-ddbtn"
+              onClick={() => toggle('model')}
+              data-comment-anchor="4ffe73ad3f-button"
+            >
+              <MSIcon name="neurology" size={15} className="ahub-ai-ddbtn-ico" /> {provider.displayName}{' '}
+              <MSIcon name="expand_more" size={15} className="ahub-ai-ddbtn-chev" />
+            </button>
+            {open === 'model' ? (
+              <div className="ahub-ai-menu ahub-ai-menu--up">
+                {props.providers.map((p) => (
+                  <MenuItem
+                    key={p.id}
+                    active={p.id === provider.id}
+                    label={p.displayName}
+                    onPick={() => {
+                      setProviderId(p.id);
+                      setOpen(null);
+                    }}
+                  />
+                ))}
+              </div>
+            ) : null}
+          </div>
+          <div className="ahub-ai-dd">
+            <button
+              type="button"
+              className="ahub-ai-ddbtn"
+              onClick={() => toggle('effort')}
+              data-comment-anchor="077d552700-button"
+            >
+              <MSIcon name="speed" size={15} className="ahub-ai-ddbtn-ico" /> {effortLabel(effort)}{' '}
+              <MSIcon name="expand_more" size={15} className="ahub-ai-ddbtn-chev" />
+            </button>
+            {open === 'effort' ? (
+              <div className="ahub-ai-menu ahub-ai-menu--up">
+                {AI_EFFORTS.map((e) => (
+                  <MenuItem
+                    key={e}
+                    active={e === effort}
+                    label={effortLabel(e)}
+                    onPick={() => {
+                      setEffort(e);
+                      setOpen(null);
+                    }}
+                  />
+                ))}
+              </div>
+            ) : null}
+          </div>
+          <button type="button" className="ahub-ai-submit" onClick={() => void send()}>
+            <MSIcon name="auto_awesome" size={15} /> Gửi
+          </button>
         </div>
-      ) : null}
-    </form>
+        <div className="ahub-ai-warning" role="note">
+          <MSIcon name="info" size={13} /> {warning}
+        </div>
+        {error ? <p className="ahub-ai-error" role="alert">{error}</p> : null}
+        {idle ? <div className="ahub-ai-idle">Ví dụ: &quot;Vì sao {MONEY_LABELS.totalAds.label} tháng này tăng mạnh?&quot;</div> : null}
+        {busy ? (
+          <div className="ahub-ai-busy">
+            <MSIcon name="auto_awesome" size={16} /> Đang phân tích…
+          </div>
+        ) : null}
+        {answer ? (
+          <div className="ahub-ai-answer" data-demo={answer.demo ? 'true' : 'false'}>
+            {answer.ctx ? <div className="ahub-ai-answer-ctx-chip">{answer.ctx}</div> : null}
+            {answer.demo ? (
+              <div className="ahub-ai-demo-watermark" aria-hidden="true">
+                <span className="ahub-ai-demo-watermark-text">{demoLabel}</span>
+              </div>
+            ) : null}
+            <div className="ahub-ai-answer-text">{answer.text}</div>
+            {answer.rows.length > 0 ? (
+              <div className="ahub-ai-table">
+                <div className="ahub-ai-table-head">
+                  <span>CID</span>
+                  <span className="ahub-ai-table-r">Δ CHI</span>
+                  <span className="ahub-ai-table-r">%TĂNG</span>
+                </div>
+                {answer.rows.map((r) => (
+                  <div key={r.a} className="ahub-ai-table-row">
+                    <span>{r.a}</span>
+                    <span className="ahub-ai-table-b">{r.b}</span>
+                    <span className="ahub-ai-table-c">{r.c}</span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </div>
   );
 }

@@ -49,22 +49,22 @@
     },
     {
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "line": 215,
+      "line": 216,
       "field": "netCostAccrualUsd"
     },
     {
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "line": 220,
+      "line": 221,
       "field": "netCostAccrualUsd"
     },
     {
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "line": 305,
+      "line": 307,
       "field": "netCostAccrualUsd"
     },
     {
       "file": "src/app/(dash)/analytics-hub/total-ads/page.tsx",
-      "line": 97,
+      "line": 99,
       "field": "netCostWorkspaceUsd"
     },
     {

@@ -1,4 +1,4 @@
-// K-MONEY-GRAIN kỳ 4 · δ · Analytics Hub v8 scroll narrative root (Option A merge).
+// K-MONEY-GRAIN kỳ 4 · δ · Analytics Hub v8 scroll narrative root (Option A merge · HF-2 δ canonical bit-for-bit · D445).
 // D440 PATH B route-scoped .ahub-* + --ahub-*. 8-section 0-tab.
 // SHIP-DEBT (K-CAMPAIGN-PAY kỳ 5): wire real data via getAnalyticsHubData(period).
 
@@ -9,6 +9,7 @@ import {
   DeltaBreakdownBars,
   AttributionPivot,
   CashflowTileTriple,
+  ahubSignedMoney,
 } from '@/components/analytics-hub';
 import { AI_PROVIDERS, AI_SCOPES, defaultProvider } from '@/lib/analytics-hub/ai-providers.mjs';
 import { getAnalyticsHubMock } from './_data/ahub-mock';
@@ -26,38 +27,15 @@ export default function AnalyticsHubV8Page() {
     <AnalyticsHubShell
       variant="ahub"
       title={data.title}
-      periodLabel={data.periodLabel}
-      headerControls={
-        <>
-          <span className="ahub-s1-period" data-role="cash-accrual">Cash | Accrual</span>
-          <a className="ahub-trust-link" href="#s2">Export PDF →</a>
-        </>
-      }
-      trustStrip={
-        <HeaderTrustStrip
-          variant="ahub"
-          dataAsOfLabel={data.dataAsOfLabel}
-          reconciledUntilLabel={data.reconciledUntilLabel}
-          severity={data.reconciliationSeverity}
-          unreconciledCount={data.unreconciledCount}
-        />
-      }
-      verdict={
-        <VerdictChipCluster
-          variant="ahub"
-          healthBucket={data.healthBucket}
-          netProfitLabel={data.netProfitLabel}
-          whySentence={data.whySentence}
-          cashPnlLabel={data.cashPnlLabel}
-          accrualPnlLabel={data.accrualPnlLabel}
-          runway={data.runway}
-          burnPerMonthLabel={data.burnPerMonthLabel}
-          netPositionLabel={data.netPositionLabel}
-          deltaVsPriorLabel={data.deltaVsPriorLabel}
-          bonusChipInline={data.bonusChipInline ?? undefined}
-        />
-      }
-      deltaBreakdown={<DeltaBreakdownBars variant="ahub" bars={data.deltaBars} />}
+      periods={data.periods}
+      verdictSummary={{
+        cashPnlLabel: ahubSignedMoney(data.verdict.cashPnl),
+        accrualPnlLabel: ahubSignedMoney(data.verdict.accrualPnl),
+        healthBucket: data.verdict.healthBucket,
+      }}
+      trustStrip={<HeaderTrustStrip variant="ahub" {...data.trust} />}
+      verdict={<VerdictChipCluster variant="ahub" {...data.verdict} />}
+      deltaBreakdown={<DeltaBreakdownBars variant="ahub" {...data.delta} />}
       attribution={<AttributionPivot variant="ahub" rows={data.attributionRows} />}
       cashflow={<CashflowTileTriple variant="ahub" tiles={data.cashflowTiles} />}
       pivot={
@@ -68,7 +46,7 @@ export default function AnalyticsHubV8Page() {
           cidNaFootnote={data.cidNaFootnote}
         />
       }
-      signals={<AnalyticsHubSignalsClient signals={data.signals} />}
+      signals={<AnalyticsHubSignalsClient signals={data.signals} resolvedSeed={data.resolvedSeed} />}
       aiPanel={
         <AnalyticsHubAiClient
           providers={AI_PROVIDERS}

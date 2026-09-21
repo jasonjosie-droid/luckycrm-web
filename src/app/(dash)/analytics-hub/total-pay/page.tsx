@@ -15,6 +15,7 @@ import { fmtUsd, fmtDate } from '../_components/format';
 import CurrencyCell from '../_components/CurrencyCell';
 import PaginationControl from '../_components/PaginationControl';
 import TrackPageView from '../_components/TrackPageView';
+import { PhaseAShell } from '../_components/PhaseAShell';
 import { MONEY_LABELS } from '@/lib/field-registry';
 
 export const dynamic = 'force-dynamic';
@@ -91,6 +92,7 @@ export default async function TotalPayPage({ searchParams }: PgProps) {
   const w3 = payload.sub.w3;
 
   return (
+    <PhaseAShell>
     <div className="space-y-4">
       <TrackPageView action="analytics-hub.total-pay.view" />
 
@@ -137,5 +139,6 @@ export default async function TotalPayPage({ searchParams }: PgProps) {
         <PaginationControl page={parsed.page} pageSize={parsed.pageSize} totalRows={totalRows} />
       </section>
     </div>
+    </PhaseAShell>
   );
 }

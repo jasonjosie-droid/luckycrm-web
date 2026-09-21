@@ -1,124 +1,133 @@
 'use client';
 
-// K-MONEY-GRAIN kỳ 4 · δ · Analytics Hub v8 · S7 Signal list (Patch K + Q3 verdict b)
-// Resolve toggle · Threshold Advantage inline chip · label carries no ticket-ref suffix.
+// K-MONEY-HF-δ-2 · S7 Cảnh báo · Canonical §S7 (dc.html line 381-428 · SIGNALS 668-679 · RESOLVED0 682-684)
+// Severity 4-tier (crit/high/med/low · canonical labels Nguy cấp/Cao/Trung/Thấp) · chip counts OPEN only.
+// Row: 7px dot + 13px text flex:1 + impact 12.5px/700 tabular + "Đã xử" resolve button (data-noprint).
+// Resolved log: custom toggle (chevron_right rotates 90°) · seed first, then newly-resolved dated "hôm nay".
+// Empty state: "Không còn cảnh báo mở — tất cả đã xử lý."
+// Resolve → toast 'Đã đánh dấu xử lý' (canonical resolveSignal line 714 · provider mounted by shell · no-op outside it).
 
 import { useState, useCallback } from 'react';
+import { MSIcon } from '@/components/shell/icons';
+import { useAhubToast } from '@/app/(dash)/analytics-hub/_components/Toast';
 import type { AhubVariant } from './AnalyticsHubShell';
 
-export type SignalSeverity = 'info' | 'warn' | 'crit';
+export type SignalSeverity = 'crit' | 'high' | 'med' | 'low';
 
 export type SignalItem = {
   id: string;
   severity: SignalSeverity;
-  label: string;                  // NO ticket ref suffix (Patch K)
-  body: string;
-  impactLabel?: string;           // "Ước ~$3.2K"
-  bonusMarker?: boolean;          // renders inline chip near label per Q3 verdict b (v8 display concept · identifier is code-level bonus marker · display label is UI copy)
+  text: string;              // canonical single line body
+  estLabel?: string;         // signedMoney "−$4,200" · omitted ⇒ "—"
+};
+
+export type ResolvedItem = {
+  id: string;
+  severity: SignalSeverity;
+  text: string;
+  dateLabel: string;         // "12/08" · newly resolved ⇒ "hôm nay"
 };
 
 export type SignalListProps = {
   variant: AhubVariant;
   signals: SignalItem[];
-  emptyLabel?: string;
-  resolvedFoldLabel?: (n: number) => string;
+  resolvedSeed?: ResolvedItem[];
 };
 
-const SEVERITY_LABEL: Record<SignalSeverity, string> = {
-  info: 'Thấp',
-  warn: 'Trung bình',
-  crit: 'Cao',
+const SEV_LABEL: Record<SignalSeverity, string> = {
+  crit: 'Nguy cấp',
+  high: 'Cao',
+  med: 'Trung',
+  low: 'Thấp',
 };
+
+const SEV_ORDER: readonly SignalSeverity[] = ['crit', 'high', 'med', 'low'];
+const RESOLVED_TODAY = 'hôm nay';
+const RESOLVE_TOAST = 'Đã đánh dấu xử lý';   // canonical line 714
 
 export function SignalList(props: SignalListProps) {
-  const [resolvedIds, setResolvedIds] = useState<Set<string>>(new Set());
-  const toggle = useCallback((id: string) => {
+  const [resolvedIds, setResolvedIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [logOpen, setLogOpen] = useState(false);
+  const showToast = useAhubToast();
+  const resolve = useCallback((id: string) => {
     setResolvedIds((prev) => {
+      if (prev.has(id)) return prev;
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      next.add(id);
       return next;
     });
-  }, []);
+    showToast(RESOLVE_TOAST);
+  }, [showToast]);
 
   const open = props.signals.filter((s) => !resolvedIds.has(s.id));
-  const resolved = props.signals.filter((s) => resolvedIds.has(s.id));
-  const empty = props.emptyLabel ?? 'Không có tín hiệu nào cần xử.';
-  const foldLabel = props.resolvedFoldLabel ?? ((n) => `Đã xử ${n} mục`);
+  const resolvedFromOpen = props.signals.filter((s) => resolvedIds.has(s.id));
+  const resolvedSeed = props.resolvedSeed ?? [];
+  const resolvedCount = resolvedSeed.length + resolvedFromOpen.length;
 
-  const summary = props.signals.reduce(
-    (acc, s) => {
-      acc[s.severity] = (acc[s.severity] ?? 0) + 1;
-      return acc;
-    },
-    {} as Record<SignalSeverity, number>,
-  );
+  const counts: Record<SignalSeverity, number> = { crit: 0, high: 0, med: 0, low: 0 };
+  for (const s of open) counts[s.severity] += 1;
 
   return (
     <div className="ahub-signals">
-      <dl className="ahub-signals-summary" aria-label="Tổng số tín hiệu theo mức nghiêm trọng">
-        {(['crit', 'warn', 'info'] as const).map((sev) => (
+      <div className="ahub-signals-summary" aria-label="Số cảnh báo mở theo mức nghiêm trọng">
+        {SEV_ORDER.map((sev) => (
           <div key={sev} className="ahub-signals-chip" data-severity={sev}>
-            <dt className="ahub-signals-chip-label">{SEVERITY_LABEL[sev]}</dt>
-            <dd className="ahub-signals-chip-value">{summary[sev] ?? 0}</dd>
+            {SEV_LABEL[sev]} {counts[sev]}
           </div>
         ))}
-      </dl>
-      {open.length === 0 ? (
-        <p className="ahub-signals-empty">{empty}</p>
-      ) : (
-        <ul className="ahub-signals-list">
-          {open.map((s) => (
-            <li key={s.id} className="ahub-signal" data-severity={s.severity}>
-              <span className="ahub-signal-dot" aria-hidden="true" />
-              <div className="ahub-signal-body">
-                <div className="ahub-signal-label">
-                  {s.label}
-                  {s.bonusMarker ? (
-                    <span className="ahub-signal-threshold-chip">Threshold Advantage</span>
-                  ) : null}
-                </div>
-                <p className="ahub-signal-text">{s.body}</p>
-                {s.impactLabel ? (
-                  <span className="ahub-signal-impact">{s.impactLabel}</span>
-                ) : null}
-              </div>
-              <button
-                type="button"
-                className="ahub-signal-resolve"
-                onClick={() => toggle(s.id)}
-                aria-pressed={resolvedIds.has(s.id)}
-              >
-                Đã xử
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {resolved.length > 0 ? (
-        <details className="ahub-signals-resolved">
-          <summary>{foldLabel(resolved.length)}</summary>
-          <ul className="ahub-signals-list ahub-signals-list-resolved">
-            {resolved.map((s) => (
-              <li key={s.id} className="ahub-signal" data-severity={s.severity} data-resolved="true">
+      </div>
+      <div className="ahub-signals-list-wrap">
+        {open.map((s) => (
+          <div key={s.id} className="ahub-signal" data-severity={s.severity}>
+            <span className="ahub-signal-dot" aria-hidden="true" />
+            <span className="ahub-signal-text">{s.text}</span>
+            <span className="ahub-signal-impact">{s.estLabel ?? '—'}</span>
+            <button
+              type="button"
+              className="ahub-signal-resolve"
+              data-noprint="1"
+              data-id={s.id}
+              onClick={() => resolve(s.id)}
+            >
+              Đã xử
+            </button>
+          </div>
+        ))}
+        {open.length === 0 ? (
+          <div className="ahub-signals-empty">Không còn cảnh báo mở — tất cả đã xử lý.</div>
+        ) : null}
+      </div>
+      <div className="ahub-signals-log">
+        <button
+          type="button"
+          className="ahub-signals-resolved-toggle"
+          onClick={() => setLogOpen((v) => !v)}
+          aria-expanded={logOpen}
+        >
+          <span className="ahub-signals-resolved-caret" data-open={logOpen ? 'true' : 'false'}>
+            <MSIcon name="chevron_right" size={16} />
+          </span>
+          {' '}Đã xử {resolvedCount} mục
+        </button>
+        {logOpen ? (
+          <div className="ahub-signals-resolved">
+            {resolvedSeed.map((s) => (
+              <div key={s.id} className="ahub-signal-resolved-row" data-severity={s.severity}>
                 <span className="ahub-signal-dot" aria-hidden="true" />
-                <div className="ahub-signal-body">
-                  <div className="ahub-signal-label">{s.label}</div>
-                  <p className="ahub-signal-text">{s.body}</p>
-                </div>
-                <button
-                  type="button"
-                  className="ahub-signal-resolve"
-                  onClick={() => toggle(s.id)}
-                  aria-pressed={true}
-                >
-                  Mở lại
-                </button>
-              </li>
+                <span className="ahub-signal-resolved-text">{s.text}</span>
+                <span className="ahub-signal-date">{s.dateLabel}</span>
+              </div>
             ))}
-          </ul>
-        </details>
-      ) : null}
+            {resolvedFromOpen.map((s) => (
+              <div key={s.id} className="ahub-signal-resolved-row" data-severity={s.severity}>
+                <span className="ahub-signal-dot" aria-hidden="true" />
+                <span className="ahub-signal-resolved-text">{s.text}</span>
+                <span className="ahub-signal-date">{RESOLVED_TODAY}</span>
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }
