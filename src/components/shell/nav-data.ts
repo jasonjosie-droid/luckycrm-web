@@ -96,6 +96,11 @@ export const SECTIONS: NavSection[] = [
       { href: '/profile-review', label: 'Profile Review', icon: 'how_to_reg' },
       { href: '/import', label: 'Import JSON', icon: 'file_upload' },
       { href: '/commission', label: 'Commissions', icon: 'receipt_long' },
+      // K-CAMPAIGN-ESTIMATOR (2026-09-22 · D456 · block α) — 2 tiện ích dự toán
+      // TRƯỚC chiến dịch, STAFF-visible, tách biệt (D454 · KHÔNG đọc dữ liệu
+      // LKCRM). Icon = SVG IconName CÓ SẴN (Master phán B · KHÔNG mint icon mới).
+      { href: '/bid-calculator', label: 'Bid Calculator', icon: 'attach_money' },
+      { href: '/revenue-planner', label: 'Revenue Planner', icon: 'trending_up' },
     ],
   },
   {
