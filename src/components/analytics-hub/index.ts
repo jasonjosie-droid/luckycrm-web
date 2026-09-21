@@ -16,7 +16,10 @@ export type {
   RunwayBucket,
 } from './VerdictChipCluster';
 
-export { DeltaBreakdownBars, buildDeltaBars, ahubMoney, ahubSignedMoney } from './DeltaBreakdownBars';
+export { DeltaBreakdownBars, buildDeltaBars } from './DeltaBreakdownBars';
+// HF-1 · money fns re-exported from the SERVER-SAFE pure lib (NOT the 'use client'
+// DeltaBreakdownBars), so client consumers importing via the barrel don't drag a client ref.
+export { ahubMoney, ahubSignedMoney } from '@/lib/analytics-hub/money-format';
 export type { DeltaBreakdownBarsProps, DeltaBar, DeltaTerm, DeltaTermKey, DeltaModeData } from './DeltaBreakdownBars';
 
 export { AttributionPivot } from './AttributionPivot';

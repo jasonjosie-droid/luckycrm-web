@@ -680,6 +680,7 @@
 {"from":"/analytics-hub","fromType":"page","to":"src/components/analytics-hub/SignalList.tsx","toType":"component","kind":"import","typeOnly":true}
 {"from":"/analytics-hub","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"src/components/timeframe/TimeframeControl.tsx","toType":"component","kind":"import"}
+{"from":"/analytics-hub","fromType":"page","to":"src/lib/analytics-hub/money-format.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/analytics/deep-link-schema.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub","fromType":"page","to":"src/lib/dashboard/timeframe.ts","toType":"lib","kind":"import"}
@@ -998,6 +999,7 @@
 {"from":"src/components/analytics-hub/DeltaBreakdownBars.tsx","fromType":"component","to":"/analytics-hub","toType":"page","kind":"import"}
 {"from":"src/components/analytics-hub/DeltaBreakdownBars.tsx","fromType":"component","to":"src/components/analytics-hub/AnalyticsHubShell.tsx","toType":"component","kind":"import","typeOnly":true}
 {"from":"src/components/analytics-hub/DeltaBreakdownBars.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"src/components/analytics-hub/DeltaBreakdownBars.tsx","fromType":"component","to":"src/lib/analytics-hub/money-format.ts","toType":"lib","kind":"import"}
 {"from":"src/components/analytics-hub/HeaderTrustStrip.tsx","fromType":"component","to":"/analytics-hub","toType":"page","kind":"import"}
 {"from":"src/components/analytics-hub/HeaderTrustStrip.tsx","fromType":"component","to":"src/components/analytics-hub/AnalyticsHubShell.tsx","toType":"component","kind":"import","typeOnly":true}
 {"from":"src/components/analytics-hub/HeaderTrustStrip.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
@@ -1008,8 +1010,8 @@
 {"from":"src/components/analytics-hub/SixColPivot.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/analytics-hub/SixColPivot.tsx","fromType":"component","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"src/components/analytics-hub/VerdictChipCluster.tsx","fromType":"component","to":"src/components/analytics-hub/AnalyticsHubShell.tsx","toType":"component","kind":"import","typeOnly":true}
-{"from":"src/components/analytics-hub/VerdictChipCluster.tsx","fromType":"component","to":"src/components/analytics-hub/DeltaBreakdownBars.tsx","toType":"component","kind":"import"}
 {"from":"src/components/analytics-hub/VerdictChipCluster.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
+{"from":"src/components/analytics-hub/VerdictChipCluster.tsx","fromType":"component","to":"src/lib/analytics-hub/money-format.ts","toType":"lib","kind":"import"}
 {"from":"src/components/audit/AuditTimeline.tsx","fromType":"component","to":"src/components/master-data-detail/types.ts","toType":"component","kind":"import","typeOnly":true}
 {"from":"src/components/audit/AuditTimeline.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/AutoStats.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
