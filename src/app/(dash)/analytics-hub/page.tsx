@@ -10,10 +10,6 @@ import {
   AttributionPivot,
   CashflowTileTriple,
 } from '@/components/analytics-hub';
-// HF-1 · RSC page imports the money formatter DIRECTLY from the server-safe pure lib
-// (ARCH §5 · server → bản pure), never through the component barrel (which also re-exports
-// 'use client' components). Calling a client-homed fn from the server throws at RSC serialize.
-import { ahubSignedMoney } from '@/lib/analytics-hub/money-format';
 import { AI_PROVIDERS, AI_SCOPES, defaultProvider } from '@/lib/analytics-hub/ai-providers.mjs';
 import { getAnalyticsHubMock } from './_data/ahub-mock';
 import { AnalyticsHubPivotClient } from './_components/AnalyticsHubPivotClient';
@@ -31,11 +27,6 @@ export default function AnalyticsHubV8Page() {
       variant="ahub"
       title={data.title}
       periods={data.periods}
-      verdictSummary={{
-        cashPnlLabel: ahubSignedMoney(data.verdict.cashPnl),
-        accrualPnlLabel: ahubSignedMoney(data.verdict.accrualPnl),
-        healthBucket: data.verdict.healthBucket,
-      }}
       trustStrip={<HeaderTrustStrip variant="ahub" {...data.trust} />}
       verdict={<VerdictChipCluster variant="ahub" {...data.verdict} />}
       deltaBreakdown={<DeltaBreakdownBars variant="ahub" {...data.delta} />}

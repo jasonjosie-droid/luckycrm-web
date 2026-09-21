@@ -50,14 +50,13 @@ test('HF-1 · barrel re-exports the money fns from the pure lib (not from the us
   );
 });
 
-test('HF-1 · the RSC page imports ahubSignedMoney DIRECT from the pure lib, never through the component barrel', () => {
+test('HF-1 · page.tsx uses NO money fn (S2 SPEC verdictSummary removed · D445 carve-out) · never via barrel', () => {
+  // The only RSC caller of a money fn was the removed S2 SPEC line (verdictSummary).
+  // page.tsx now imports/calls none — the D451 boundary is protected a fortiori, and the
+  // general guard below still forbids any RSC module calling a 'use client'-homed fn.
   const page = read('src/app/(dash)/analytics-hub/page.tsx');
-  assert.match(
-    page,
-    /import\s*\{[^}]*\bahubSignedMoney\b[^}]*\}\s*from\s*['"]@\/lib\/analytics-hub\/money-format['"]/,
-    'page.tsx must import ahubSignedMoney from @/lib/analytics-hub/money-format',
-  );
-  assert.doesNotMatch(barrelBlockOf(page), /\bahubSignedMoney\b/, 'page.tsx must not import ahubSignedMoney via the barrel');
+  assert.doesNotMatch(page, /\bahubSignedMoney\b/, 'page.tsx no longer references ahubSignedMoney');
+  assert.doesNotMatch(barrelBlockOf(page), /\bahubMoney\b|\bahubSignedMoney\b/, 'page.tsx must not pull money fns via the barrel');
 });
 
 test('HF-1 · no RSC/server module in the v8 root imports+CALLS a function homed in a "use client" module', () => {

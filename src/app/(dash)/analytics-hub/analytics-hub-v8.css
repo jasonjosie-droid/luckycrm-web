@@ -1418,3 +1418,21 @@
   .ahub-pivot-currency-toggle { display: none; }
   .ahub-section { border-top: 1px solid var(--ahub-line-2); box-shadow: none; }
 }
+
+/* K-MONEY-HF (2026-09-21 · D445 carve-out) · page-level sample-data marker in the S1
+   header. S2–S8 render mock numbers until data wiring lands — this keeps the page honest.
+   Amber warn tokens (existing · no new token) · on-scale values (no baseline entry). */
+.ahub-demo-badge {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border: 1px solid var(--ahub-warn-border);
+  border-radius: 999px;
+  background: var(--ahub-warn-bg);
+  color: var(--ahub-warn-fg);
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
