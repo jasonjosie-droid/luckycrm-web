@@ -14,7 +14,7 @@ import {
   type AhubMode,
 } from '@/app/(dash)/analytics-hub/_components/CashAccrualToggle';
 import type { AhubVariant } from './AnalyticsHubShell';
-import { ahubMoney, ahubSignedMoney } from './DeltaBreakdownBars';
+import { ahubMoney, ahubSignedMoney } from '@/lib/analytics-hub/money-format';
 
 export type HealthBucket = 'SAFE' | 'ILLUSION' | 'IMPOSSIBLE' | 'DEAD';
 export type RunwayBucket = '<1m' | '1-3m' | '3-6m' | '6-12m' | '>12m';

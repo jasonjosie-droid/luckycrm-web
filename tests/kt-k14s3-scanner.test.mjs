@@ -701,7 +701,12 @@ assert.equal(a0.counts.duplicateBlocks, 114, `[NEO-M6] duplicateBlocks=114 (§HF
 // K-MONEY-GRAIN β kỳ 4 (2026-09-20 · HF-Bug3 · D437): apiRoutes 229→230 (+1
 // /api/affiliate-offers/[id]/generate-code · LEADER · POST · mints projectCode
 // via resolveOfferCode ladder inside prisma.$transaction).
-const OLD_9_LKCRM = { pages: 75, apiRoutes: 232, models: 105, libs: 224, navItems: 49 };
+// K-MONEY-HF-δ-2 HF-1 (2026-09-21): libs 224→225 (+1 src/lib/analytics-hub/money-format.ts —
+// pure money formatters ahubMoney/ahubSignedMoney relocated OUT of the 'use client'
+// DeltaBreakdownBars.tsx per ARCH §5 nhà chung, fixing the RSC page.tsx "cannot call a client
+// fn from the server" prod throw (Next digest 1060157711 · force-dynamic hid it from build).
+// Plain .ts under src/lib ⇒ +1 lib. 🟥 NEO-M6 libs BUMP TAY LẦN THỨ 9.
+const OLD_9_LKCRM = { pages: 75, apiRoutes: 232, models: 105, libs: 225, navItems: 49 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).

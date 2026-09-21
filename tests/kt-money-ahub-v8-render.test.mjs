@@ -38,6 +38,7 @@ const css = read(`${ROUTE}/analytics-hub-v8.css`);
 const globalsCss = read('src/app/globals.css');
 const rootLayout = read('src/app/layout.tsx');
 const providers = read('src/lib/analytics-hub/ai-providers.mjs');
+const moneyFmt = read('src/lib/analytics-hub/money-format.ts'); // HF-1 · pure money fns (server-safe home)
 
 // v8 client-island + component sources (Phase A legacy _components excluded · they are not v8).
 const V8_SOURCES = {
@@ -234,10 +235,15 @@ test('S3 · zero-axis bars · data-side + data-impact · |Δ| desc sort + Net ap
 });
 
 test('S3 · money()/signedMoney() canonical (U+2212 minus · en-US grouping) · TERM_ICON map line 571', () => {
-  assert.match(delta, /export function ahubMoney\(v: number\): string/);
-  assert.match(delta, /export function ahubSignedMoney\(v: number\): string/);
-  assert.match(delta, /'−'/);
-  assert.match(delta, /toLocaleString\('en-US'\)/);
+  // HF-1 · ahubMoney/ahubSignedMoney relocated to the SERVER-SAFE src/lib/analytics-hub/money-format
+  // (ARCH §5 nhà chung) — they were defined in the 'use client' DeltaBreakdownBars, so the RSC
+  // page.tsx call ahubSignedMoney() threw at request time (Next digest 1060157711).
+  assert.match(moneyFmt, /export function ahubMoney\(v: number\): string/);
+  assert.match(moneyFmt, /export function ahubSignedMoney\(v: number\): string/);
+  assert.match(moneyFmt, /'−'/);
+  assert.match(moneyFmt, /toLocaleString\('en-US'\)/);
+  assert.doesNotMatch(moneyFmt, /^\s*['"]use client['"]/m); // no client DIRECTIVE (comment mentions of the phrase are fine)
+  assert.match(delta, /import \{ ahubMoney, ahubSignedMoney \} from '@\/lib\/analytics-hub\/money-format'/);
   assert.match(delta, /ads: 'ads_click'/);
   assert.match(delta, /comm: 'payments'/);
   assert.match(delta, /pay: 'account_balance_wallet'/);

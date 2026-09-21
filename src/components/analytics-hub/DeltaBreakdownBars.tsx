@@ -12,17 +12,11 @@
 import { MSIcon, type MSIconName } from '@/components/shell/icons';
 import { useAhubControls, type AhubMode } from '@/app/(dash)/analytics-hub/_components/CashAccrualToggle';
 import type { AhubVariant } from './AnalyticsHubShell';
-
-/** canonical money() line 687 · U+2212 minus · en-US grouping · no decimals */
-export function ahubMoney(v: number): string {
-  if (!Number.isFinite(v)) return '—';
-  return (v < 0 ? '−' : '') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US');
-}
-
-/** canonical signedMoney() line 695 · always carries + or − (U+2212) */
-export function ahubSignedMoney(v: number): string {
-  return (v >= 0 ? '+' : '−') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US');
-}
+// HF-1 · ahubMoney/ahubSignedMoney relocated to the server-safe src/lib/analytics-hub/money-format
+// (ARCH §5 nhà chung). They were defined here, but this is a 'use client' module, so they became
+// client refs and the RSC page.tsx (which calls ahubSignedMoney for the S2 verdictSummary prop)
+// threw "Attempted to call ahubSignedMoney() from the server". Single home = the pure lib.
+import { ahubMoney, ahubSignedMoney } from '@/lib/analytics-hub/money-format';
 
 export type DeltaTermKey = 'ads' | 'comm' | 'pay' | 'opcost' | 'tax';
 
