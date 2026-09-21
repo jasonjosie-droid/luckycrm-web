@@ -35,10 +35,8 @@ export type AhubVerdictSummary = {
   healthBucket: HealthBucket;
 };
 
-export function s2SpecText(v?: AhubVerdictSummary): string {
-  const badgeLine = v
-    ? `badge: bucketOf(cashPnl ${v.cashPnlLabel}, accrualPnl ${v.accrualPnlLabel}) → ${v.healthBucket}`
-    : 'badge: bucketOf(cashPnl, accrualPnl) → SAFE/ILLUSION/IMPOSSIBLE/DEAD';
+export function s2SpecText(v: AhubVerdictSummary): string {
+  const badgeLine = `badge: bucketOf(cashPnl ${v.cashPnlLabel}, accrualPnl ${v.accrualPnlLabel}) → ${v.healthBucket}`;
   return `SPEC · S2 Kết luận\n${badgeLine}\nnguồn: src/lib/analytics/four-tile.ts · KHÔNG do LLM\nrunway: bucket tháng (Patch B) · nguồn chưa nối module\ninteractive: 0`;
 }
 
@@ -47,8 +45,8 @@ const SECTION_SPECS: Record<'s2' | 's3' | 's4' | 's5' | 's6' | 's7' | 's8', Ahub
     eyebrow: 'S2 · KẾT LUẬN',
     title: 'Kết quả lợi nhuận & sức bền dòng tiền',
     anchor: 'cab7da41fd-h2',   // canonical line 118 · only S2 h2 carries a data-comment-anchor (δ.17)
-    // canonical line 121-125 · line 2 interpolates cashPnlStr/accrualPnlStr (DATA line 584-599) via s2SpecText(verdictSummary)
-    spec: s2SpecText(),   // template · SectionHead swaps in s2SpecText(verdictSummary) when provided
+    // canonical line 121-125 · S2 SPEC line 2 is computed from the REQUIRED verdictSummary in
+    // SectionHead (δ.14) — no static/invented fallback baked into SECTION_SPECS.
   },
   s3: {
     eyebrow: 'S3 · PHÂN RÃ BIẾN ĐỘNG',
@@ -122,7 +120,7 @@ export type AnalyticsHubShellProps = {
   aiPanel: ReactNode;               // S8 · client
   anchorRail: ReactNode;            // sticky right rail · 8 dots + hover labels
   showSpec?: boolean;               // toggles SPEC aside per section (canonical default: true)
-  verdictSummary?: AhubVerdictSummary; // S2 SPEC line 2 interpolation (canonical line 122)
+  verdictSummary: AhubVerdictSummary; // S2 SPEC line 2 interpolation (canonical line 122) · REQUIRED (δ.14 · no invented fallback)
 };
 
 export function AnalyticsHubShell(props: AnalyticsHubShellProps) {
@@ -134,6 +132,8 @@ export function AnalyticsHubShell(props: AnalyticsHubShellProps) {
       <AhubToastProvider>
       {/* Mode + period state shared by S1 controls · trust strip · S2 · S3 (canonical state line 565) */}
       <AhubControlsProvider periods={props.periods} initialPeriodId={props.initialPeriodId} initialMode={props.initialMode}>
+      {/* Anchor rail + hamburger · canonical line 33-66 · FIRST siblings inside .ahub-root, before S1 (δ.12 · DOM + keyboard tab order precede S1-S8) */}
+      {props.anchorRail}
       {/* S1 · canonical line 68-102 */}
       <header id="s1" className="ahub-s1" data-screen-label="S1 Header">
         <div className="ahub-s1-inner">
@@ -153,37 +153,36 @@ export function AnalyticsHubShell(props: AnalyticsHubShellProps) {
         {props.trustStrip}
       </div>
       <main className="ahub-main">
-        <section id="s2" className="ahub-section" aria-labelledby="s2-heading">
+        <section id="s2" data-screen-label="S2 Kết luận" className="ahub-section" aria-labelledby="s2-heading">
           <SectionHead id="s2" showSpec={showSpec} verdictSummary={verdictSummary} />
           {props.verdict}
         </section>
-        <section id="s3" className="ahub-section" aria-labelledby="s3-heading">
+        <section id="s3" data-screen-label="S3 Phân rã Δ" className="ahub-section" aria-labelledby="s3-heading">
           <SectionHead id="s3" showSpec={showSpec} />
           {props.deltaBreakdown}
         </section>
-        <section id="s4" className="ahub-section" aria-labelledby="s4-heading">
+        <section id="s4" data-screen-label="S4 Quy trách nhiệm" className="ahub-section" aria-labelledby="s4-heading">
           <SectionHead id="s4" showSpec={showSpec} />
           {props.attribution}
         </section>
-        <section id="s5" className="ahub-section" aria-labelledby="s5-heading">
+        <section id="s5" data-screen-label="S5 Vị thế dòng tiền" className="ahub-section" aria-labelledby="s5-heading">
           <SectionHead id="s5" showSpec={showSpec} />
           {props.cashflow}
         </section>
-        <section id="s6" className="ahub-section" aria-labelledby="s6-heading">
+        <section id="s6" data-screen-label="S6 Xếp hạng nhiều chiều" className="ahub-section" aria-labelledby="s6-heading">
           <SectionHead id="s6" showSpec={showSpec} />
           {props.pivot}
         </section>
-        <section id="s7" className="ahub-section" aria-labelledby="s7-heading">
+        <section id="s7" data-screen-label="S7 Cảnh báo" className="ahub-section" aria-labelledby="s7-heading">
           <SectionHead id="s7" showSpec={showSpec} />
           {props.signals}
         </section>
-        <section id="s8" className="ahub-section" aria-labelledby="s8-heading">
+        <section id="s8" data-screen-label="S8 Hỏi AI" className="ahub-section" aria-labelledby="s8-heading">
           <SectionHead id="s8" showSpec={showSpec} />
           {props.aiPanel}
         </section>
         <AnalyticsHubFooter />
       </main>
-      {props.anchorRail}
       </AhubControlsProvider>
       </AhubToastProvider>
     </div>

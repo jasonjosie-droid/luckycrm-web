@@ -50,11 +50,11 @@ function goTo(items: readonly AnchorRailItem[], i: number) {
 
 export function AnchorRail(props: AnchorRailProps) {
   const items = props.items && props.items.length ? props.items : DEFAULT_ITEMS;
-  const [activeIdx, setActiveIdx] = useState(0);
+  const [activeIdx, setActiveIdx] = useState(1); // δ.12.7 · canonical line 561 initial activeIdx:1 (S2) · avoids hydration flash of dot 0
   const [hoverIdx, setHoverIdx] = useState(-1);
   const [narrow, setNarrow] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const activeRef = useRef(0);
+  const activeRef = useRef(1);
   activeRef.current = activeIdx;
 
   // Canonical line 744-747 · scroll listener · last section whose top <= 140.

@@ -704,6 +704,7 @@
   color: var(--ahub-accent);
   text-decoration: none;
 }
+.ahub-cashflow-tile-link:hover { color: var(--ahub-accent-2); } /* δ.7.4 · canonical a:hover #6d28d9 */
 .ahub-cashflow-tile-value {
   font-size: 24px;
   font-weight: 800;
@@ -729,11 +730,6 @@
   flex-wrap: wrap;
   align-items: center;
   margin-bottom: 16px;
-}
-.ahub-pivot-axis-chips {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
 }
 .ahub-axis-chip {
   border: 1px solid var(--ahub-axis-chip-inactive-border);
@@ -810,6 +806,8 @@
 .ahub-pivot-head {
   background: var(--ahub-pivot-header-bg);
   border-bottom: 1px solid var(--ahub-pivot-header-border);
+  border-left-color: transparent; /* δ.8.12 · head row has no red bar (data rows only) */
+  cursor: default; /* δ.8.12 · head row not clickable */
 }
 .ahub-pivot-th {
   padding: 10px 12px;
@@ -880,6 +878,7 @@
   color: var(--ahub-accent);
   text-decoration: none;
 }
+.ahub-pivot-open:hover { color: var(--ahub-accent-2); } /* δ.8.17 · canonical a:hover #6d28d9 */
 .ahub-pivot-nohref { font-size: 12px; color: var(--ahub-mute-3); }
 .ahub-pivot-detail {
   background: var(--ahub-surface-2);
@@ -993,7 +992,6 @@
 }
 .ahub-signals-resolved-caret {
   display: inline-flex;
-  color: var(--ahub-mute);
   transform: none;
   transition: transform 0.15s;
 }

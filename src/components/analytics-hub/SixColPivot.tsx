@@ -112,23 +112,22 @@ export function SixColPivot(props: SixColPivotProps) {
 
   return (
     <div className="ahub-pivot">
+      {/* δ.8.4 · canonical 318-325: 5 axis chips + USD|Native toggle are DIRECT siblings in ONE flex
+          row (.ahub-pivot-header). No .ahub-pivot-axis-chips wrapper; chips are plain buttons
+          (canonical has no role=tablist/tab — orphan role=tab without a tablist parent is invalid ARIA). */}
       <div className="ahub-pivot-header" data-noprint="1">
-        <div className="ahub-pivot-axis-chips" role="tablist" aria-label="Lát cắt">
-          {props.axes.map((a) => (
-            <button
-              key={a}
-              type="button"
-              role="tab"
-              className="ahub-axis-chip"
-              data-id={a}
-              data-active={a === props.axis ? 'true' : 'false'}
-              aria-selected={a === props.axis}
-              onClick={() => props.onAxisChange(a)}
-            >
-              theo {AXIS_LABEL[a]}
-            </button>
-          ))}
-        </div>
+        {props.axes.map((a) => (
+          <button
+            key={a}
+            type="button"
+            className="ahub-axis-chip"
+            data-id={a}
+            data-active={a === props.axis ? 'true' : 'false'}
+            onClick={() => props.onAxisChange(a)}
+          >
+            theo {AXIS_LABEL[a]}
+          </button>
+        ))}
         <div className="ahub-pivot-currency-toggle" role="group" aria-label="USD / Native" title={CURRENCY_TITLE}>
           <button
             type="button"
