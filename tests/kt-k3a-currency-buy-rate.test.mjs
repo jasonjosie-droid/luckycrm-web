@@ -81,6 +81,14 @@ const CURRENCY_LIST_ALLOWLIST = [
   'src/lib/parsers/affiliate-policy.ts',  // parser text policy ngoài — trích số tiền có kèm currency code
 ];
 
+// D457 · estimator decoupled (D454) · USD/VNĐ toggle là display-unit label (D455 label-only),
+// KHÔNG money-engine unit-inference → exempt scope khỏi (b1) currency-code scan (phủ cả α bid + β revenue).
+const ESTIMATOR_EXEMPT_DIRS = [
+  'src/lib/estimator/',
+  'src/app/(dash)/bid-calculator/',
+  'src/app/(dash)/revenue-planner/',
+];
+
 // Heuristic: JSX text/attribute values chứa dấu '/' thường (VD "USD/VND", "Số dư / Nợ (USD)")
 // làm regex-on-code false positive. Áp dụng regex-literal detection CHỈ cho .ts/.mjs/.js;
 // còn .tsx vẫn kiểm mọi cửa sau khác (startsWith/includes/switch/array).
@@ -154,6 +162,7 @@ for (const p of allSrc) {
   const rel = relative(ROOT, p).replace(/\\/g, '/');
   if (rel.startsWith('tests/')) continue;
   if (CURRENCY_LIST_ALLOWLIST.includes(rel)) continue;
+  if (ESTIMATOR_EXEMPT_DIRS.some((d) => rel.startsWith(d))) continue; // D457
   const hits = scanBackdoors(rel, readFileSync(p, 'utf8'));
   for (const h of hits) violations.push({ rel, ...h });
 }

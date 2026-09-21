@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-09-21T21:36:46+07:00",
-  "gitSha": "b0c0bac1",
+  "generatedAt": "2026-09-21T23:11:15+07:00",
+  "gitSha": "f5abd9a9",
   "counts": {
-    "pages": 75,
+    "pages": 76,
     "apiRoutes": 232,
     "models": 105,
     "libs": 225,
@@ -13,20 +13,20 @@
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
-    "drift": 312,
-    "edges": 1516,
-    "gates": 313,
+    "drift": 313,
+    "edges": 1518,
+    "gates": 314,
     "unmappedSources": 0,
     "duplicateSymbols": 130,
     "duplicateBlocks": 114,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3920,
-    "totalLoadGate": 382,
-    "totalLoadTotal": 4302,
+    "totalLoadEdge": 3924,
+    "totalLoadGate": 383,
+    "totalLoadTotal": 4307,
     "playbookBasenameConflict": 0,
-    "found": 707,
-    "scanned": 707,
+    "found": 711,
+    "scanned": 711,
     "unreadable": 0
   },
   "pages": [
@@ -284,6 +284,11 @@
       "href": "/reports",
       "file": "src/app/(dash)/reports/page.tsx",
       "hash": "5d998c2a"
+    },
+    {
+      "href": "/revenue-planner",
+      "file": "src/app/(dash)/revenue-planner/page.tsx",
+      "hash": "5f3aded9"
     },
     {
       "href": "/security",
@@ -5523,6 +5528,12 @@
       "type": "MISSING_CARD",
       "severity": "red",
       "subject": "/reports",
+      "detail": "route có trong Atlas, không card nào owns_routes cover"
+    },
+    {
+      "type": "MISSING_CARD",
+      "severity": "red",
+      "subject": "/revenue-planner",
       "detail": "route có trong Atlas, không card nào owns_routes cover"
     },
     {
@@ -13143,6 +13154,20 @@
       "from": "/reports",
       "fromType": "page",
       "to": "src/lib/format.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "/revenue-planner",
+      "fromType": "page",
+      "to": "/revenue-planner",
+      "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "/revenue-planner",
+      "fromType": "page",
+      "to": "src/lib/auth.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -22776,6 +22801,20 @@
       "inlineSignals": []
     },
     {
+      "node": "/revenue-planner",
+      "nodeType": "page",
+      "file": "src/app/(dash)/revenue-planner/page.tsx",
+      "publicPolicy": null,
+      "gateStyle": "helper",
+      "locks": [
+        "authn"
+      ],
+      "evidence": [
+        "helper:requireSession@10"
+      ],
+      "inlineSignals": []
+    },
+    {
       "node": "/security",
       "nodeType": "page",
       "file": "src/app/(dash)/security/page.tsx",
@@ -24333,6 +24372,18 @@
       "file": "src/app/(dash)/reports/ReportsClient.tsx",
       "rule": "R3_APP_CHILD_FILE",
       "node": "/reports",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/revenue-planner/page.tsx",
+      "rule": "R1_APP_PAGE_FILE",
+      "node": "/revenue-planner",
+      "nodeType": "page"
+    },
+    {
+      "file": "src/app/(dash)/revenue-planner/RevenuePlannerClient.tsx",
+      "rule": "R3_APP_CHILD_FILE",
+      "node": "/revenue-planner",
       "nodeType": "page"
     },
     {
@@ -26517,6 +26568,18 @@
       "file": "src/lib/entitlements.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/entitlements.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/estimator/revenue.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/estimator/revenue.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/estimator/revenue.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/estimator/revenue.mjs",
       "nodeType": "lib"
     },
     {
@@ -32615,9 +32678,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3920,
-    "gate": 382,
-    "total": 4302
+    "edge": 3924,
+    "gate": 383,
+    "total": 4307
   },
   "playbookBasenameConflict": []
 }

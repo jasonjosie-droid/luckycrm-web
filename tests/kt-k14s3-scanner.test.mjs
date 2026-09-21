@@ -706,7 +706,11 @@ assert.equal(a0.counts.duplicateBlocks, 114, `[NEO-M6] duplicateBlocks=114 (§HF
 // DeltaBreakdownBars.tsx per ARCH §5 nhà chung, fixing the RSC page.tsx "cannot call a client
 // fn from the server" prod throw (Next digest 1060157711 · force-dynamic hid it from build).
 // Plain .ts under src/lib ⇒ +1 lib. 🟥 NEO-M6 libs BUMP TAY LẦN THỨ 9.
-const OLD_9_LKCRM = { pages: 75, apiRoutes: 232, models: 105, libs: 225, navItems: 49 };
+// K-CAMPAIGN-ESTIMATOR β (2026-09-22 · D456): pages 75→76 (+1 /revenue-planner page) · PARTIAL-β
+//   (Master luckycrm-and-luckyplayer-69 approved chain-UNION · α +1 more /bid-calculator → 77 at α integrate).
+//   libs 225 giữ (revenue.mjs + revenue.d.mts sidecar — atlas đếm .ts, KHÔNG .mjs · line 699/685 precedent).
+//   apiRoutes/models/navItems giữ (estimator decoupled D454 · no API/schema · nav-data.ts là của α).
+const OLD_9_LKCRM = { pages: 76, apiRoutes: 232, models: 105, libs: 225, navItems: 49 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -755,7 +759,9 @@ const OLD_9_LKCRM = { pages: 75, apiRoutes: 232, models: 105, libs: 225, navItem
 // K-MONEY-GRAIN δ kỳ 4 (2026-09-20 · M3+M5): drift 310→312 (+2 MISSING_CARD ·
 // /api/topup/[id]/refund + /api/analytics-hub/ai-ask have no pandora card entry yet —
 // same "nợ có danh sách" pattern · card ownership defer to K-CAMPAIGN-PAY kỳ 5).
-const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 312 };
+// K-CAMPAIGN-ESTIMATOR β (2026-09-22 · D456): drift 312→313 (+1 MISSING_CARD · /revenue-planner
+//   page has no Pandora catalog card · hygiene marker not a defect · PARTIAL-β · α +1 more /bid-calculator).
+const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 313 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
@@ -778,7 +784,7 @@ if (!LPP_MISSING_S3) {
 // K-TRAFFIC-V2-β (2026-09-11 · D386): gates 287→293 (+6 for 5 new enrichment
 // api routes each with requireSession + 1 /settings/enrichment-providers page
 // gated via requireSession).
-assert.equal(a0.counts.gates, 313, `[NEO-M6] gates=313 (K3c +2 · HF chain -8 · K-TOPUP-CRUD-α+ +1 · K-ADS-SCANNER-UX-EXTRACT +8 · K-TRAFFIC-V2-β +6 · K-TRAFFIC-V2-γ +1 · K-AFFPROFILE-MODEL M1 +10 net gates · K-AFFPROFILE-MODEL M2 +4 net · K-APP-α kỳ 3 +1 · K-APP-β kỳ 3 +1 · K-MONEY-GRAIN β kỳ 4 +1 · K-MONEY-GRAIN δ kỳ 4 +2 [/api/topup/[id]/refund checkApiRole('FOUNDER') · M5 K-TOPUP-REFUND + /api/analytics-hub/ai-ask checkApiRole('FOUNDER') · S8 Path N]); got ${a0.counts.gates}`);
+assert.equal(a0.counts.gates, 314, `[NEO-M6] gates=314 (K3c +2 · HF chain -8 · K-TOPUP-CRUD-α+ +1 · K-ADS-SCANNER-UX-EXTRACT +8 · K-TRAFFIC-V2-β +6 · K-TRAFFIC-V2-γ +1 · K-AFFPROFILE-MODEL M1 +10 net gates · K-AFFPROFILE-MODEL M2 +4 net · K-APP-α kỳ 3 +1 · K-APP-β kỳ 3 +1 · K-MONEY-GRAIN β kỳ 4 +1 · K-MONEY-GRAIN δ kỳ 4 +2 [/api/topup/[id]/refund checkApiRole('FOUNDER') · M5 K-TOPUP-REFUND + /api/analytics-hub/ai-ask checkApiRole('FOUNDER') · S8 Path N] · K-CAMPAIGN-ESTIMATOR β kỳ +1 [/revenue-planner requireSession page gate · PARTIAL-β · α +1 more /bid-calculator]); got ${a0.counts.gates}`);
 
 // ============================================================
 // MUTATIONS · SÀN đột biến (luật 8f)
