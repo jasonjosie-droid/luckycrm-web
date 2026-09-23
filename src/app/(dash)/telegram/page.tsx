@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { requireSession, canBypassWorkspace } from '@/lib/auth';
+import { requireSession } from '@/lib/auth';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { maskTelegramRow } from '@/lib/telegram';
 import TelegramClient from './TelegramClient';
@@ -7,17 +7,14 @@ import TelegramClient from './TelegramClient';
 export const dynamic = 'force-dynamic';
 
 // audit-batch-2 B2.b: TelegramConfig now has direct workspaceId column.
-// SYSTEM sees all + workspaceId=null (global DEFAULT).
-// Non-SYSTEM sees own workspace configs only.
+// D464 (Block 2a): EVERY session — incl. elevated — sees only its OWN workspace
+// configs (no cross-tenant all-configs view). Without an active ws → none shown.
 // IA/N0 (2026-08-12): PROJECT kind + project picker removed with the Project model.
 export default async function TelegramPage() {
   const session = await requireSession();
-  let configsWhere: { workspaceId?: number } = {};
-  if (!canBypassWorkspace(session)) {
-    const ws = await scopeWorkspaceId(session);
-    // Non-SYSTEM without active-ws → no configs shown. With ws → filter direct column.
-    configsWhere = ws === undefined || ws === -1 ? { workspaceId: -1 } : { workspaceId: ws };
-  }
+  const ws = await scopeWorkspaceId(session);
+  const configsWhere: { workspaceId?: number } =
+    ws === undefined || ws === -1 ? { workspaceId: -1 } : { workspaceId: ws };
   // H4 fix: never ship raw botToken into a Client Component prop (would land in
   // the browser HTML/RSC payload). Mask before passing.
   const configs = (await prisma.telegramConfig.findMany({ where: configsWhere, orderBy: { createdAt: 'asc' } })).map(maskTelegramRow);

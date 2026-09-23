@@ -19,7 +19,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 async function findVisibleOffer(session: Awaited<ReturnType<typeof requireSession>>, offerId: number) {
-  const ws = session.isSystem ? undefined : await scopeWorkspaceId(session);
+  const ws = await scopeWorkspaceId(session);
   const wsClause = ws === undefined ? {} : { workspaceId: ws === -1 ? -1 : ws };
   return prisma.affiliateOffer.findFirst({
     where: { AND: [{ id: offerId }, wsClause] },

@@ -22,9 +22,9 @@ export const CONTRACT_SOURCES = {
     key: 'auth',
     sourcePath: 'src/lib/auth-contract.ts',
     arrayName: 'AUTH_CONTRACTS',
-    expectedLength: 14,
+    expectedLength: 13, // D464 (Block 2a): removed canBypassWorkspace (was 14)
     markdownOut: 'src/lib/auth-contract.generated.md',
-    title: 'Auth Contract — 14 năng lực public (SINH RA · D148 §5 · CẤM gõ tay)',
+    title: 'Auth Contract — 13 năng lực public (SINH RA · D148 §5 · CẤM gõ tay)',
     // Câu THỪA KẾ: 2 dòng import mẫu (client import type + server import runtime).
     thuaKeClient: "import type { ContractEntry, LockKey, MCode } from '@/lib/contract-types';",
     thuaKeServer: "import { checkApiRole, checkApiRoleForWorkspace, requireSession } from '@/lib/auth';",

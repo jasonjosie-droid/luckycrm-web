@@ -255,16 +255,18 @@ console.log('\n▪ (V4b) access.ts::roleBasedFilter · KHÔNG có LEADER auto-pa
 }
 
 // ═════════════════════════════════════════════════════════════════════════
-// V4c · SYSTEM bypass GIỮ · dòng đầu tiên của hàm
+// V4c · D464 (Block 2a): SYSTEM bypass ĐÃ XOÁ khỏi roleBasedFilter
 // ═════════════════════════════════════════════════════════════════════════
-console.log('\n▪ (V4c) access.ts::roleBasedFilter · SYSTEM bypass GIỮ (dòng đầu hàm)');
+console.log('\n▪ (V4c) access.ts::roleBasedFilter · SYSTEM bypass ĐÃ XOÁ (D464)');
 {
   const acc = readSrc('lib/access.ts');
-  // Regex neo đầu hàm — thân hàm mở `{` tiếp ngay `if (session.isSystem) return {}`.
-  const HEAD = /async\s+function\s+roleBasedFilter\s*\([^)]*\)\s*:\s*Promise[^{]*\{\s*(?:\/\/[^\n]*\n\s*)*if\s*\(\s*session\.isSystem\s*\)\s*return\s*\{\s*\}/;
+  const bodyMatch = /async\s+function\s+roleBasedFilter[\s\S]*?\n\}/.exec(acc);
+  assert(bodyMatch != null, `(V4c-0) tìm được thân roleBasedFilter`);
+  // D464: elevated bị role-gate như mọi người (perCid/canViewTeam), AND với
+  // own-ws workspaceScopeFilter ⇒ không nới sight. Thêm lại bypass = đột biến ĐỎ.
   assert(
-    HEAD.test(acc),
-    `(V4c) SYSTEM bypass là câu ĐẦU trong roleBasedFilter — đột biến ⓚ (xoá SYSTEM bypass) ĐỎ`,
+    !/if\s*\(\s*session\.isSystem\s*\)\s*return\s*\{\s*\}/.test(bodyMatch[0]),
+    '(V4c) roleBasedFilter KHÔNG còn `if (session.isSystem) return {}` — thêm lại SYSTEM bypass ĐỎ (D464)',
   );
 }
 

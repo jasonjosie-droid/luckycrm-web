@@ -32,11 +32,9 @@ type FeedRow = {
   at: Date;
 };
 
-async function resolveWorkspaceUserIds(session: Session): Promise<number[] | null> {
-  // SYSTEM viewMode='all' → no scoping (null). Otherwise members of the active
-  // (or SYSTEM_ROOT) workspace.
-  if (session.isSystem) return null; // SYSTEM sees everything; keep null sentinel
-  // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
+async function resolveWorkspaceUserIds(session: Session): Promise<number[]> {
+  // D464 (Block 2a): EVERY session — incl. elevated — is scoped to members of its
+  // own active workspace. No all-tenant (null) bypass. No active ws = [] (block).
   const { wsId: activeWs } = await resolveEffectiveWorkspaceId(session);
   if (!activeWs) return [];
   const members = await prisma.membership.findMany({
@@ -62,9 +60,15 @@ export default async function EmployeesActivityPage({ searchParams }: PgProps) {
   const workspaceUserIds = await resolveWorkspaceUserIds(session);
   const visibleCids = await visibleCidList(session);
 
+  // D464 (Block 2a): always scope by own-workspace member ids (no all-tenant).
+  // An `?actor=` filter must INTERSECT the workspace scope, never replace it — a
+  // cross-tenant actor id resolves to an empty set (block), not a cross-ws read.
+  const actorNum = parsed.actor ? Number(parsed.actor) : null;
+  const scopedUserIds = actorNum != null
+    ? (workspaceUserIds.includes(actorNum) ? [actorNum] : [])
+    : workspaceUserIds;
   const auditWhere = {
-    ...(workspaceUserIds === null ? {} : { userId: { in: workspaceUserIds } }),
-    ...(parsed.actor ? { userId: Number(parsed.actor) } : {}),
+    userId: { in: scopedUserIds },
     ...(parsed.action ? { action: { contains: parsed.action } } : {}),
   };
   const syncWhere = {

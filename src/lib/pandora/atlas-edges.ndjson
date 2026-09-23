@@ -111,7 +111,6 @@
 {"from":"/webhooks","fromType":"page","to":"Webhook","toType":"model","kind":"db"}
 {"from":"/webhooks","fromType":"page","to":"WebhookDelivery","toType":"model","kind":"db"}
 {"from":"/workspaces","fromType":"page","to":"Membership","toType":"model","kind":"db"}
-{"from":"/workspaces","fromType":"page","to":"Workspace","toType":"model","kind":"db"}
 {"from":"scripts/backfill-affiliate-offer-id.mjs","fromType":"script","to":"AffiliateOffer","toType":"model","kind":"db"}
 {"from":"scripts/backfill-affiliate-offer-id.mjs","fromType":"script","to":"GoogleAdsAccount","toType":"model","kind":"db"}
 {"from":"scripts/backfill-commission-earned-month.mjs","fromType":"script","to":"CommissionEntry","toType":"model","kind":"db"}
@@ -229,7 +228,6 @@
 {"from":"src/lib/login-history.ts","fromType":"lib","to":"LoginAttempt","toType":"model","kind":"db"}
 {"from":"src/lib/lpp-auth.ts","fromType":"lib","to":"LppToken","toType":"model","kind":"db"}
 {"from":"src/lib/lpp-auth.ts","fromType":"lib","to":"Membership","toType":"model","kind":"db"}
-{"from":"src/lib/lpp-auth.ts","fromType":"lib","to":"Workspace","toType":"model","kind":"db"}
 {"from":"src/lib/mail-resource-acl.ts","fromType":"lib","to":"Employee","toType":"model","kind":"db"}
 {"from":"src/lib/notifications.ts","fromType":"lib","to":"GoogleAdsAccount","toType":"model","kind":"db"}
 {"from":"src/lib/notifications.ts","fromType":"lib","to":"Notification","toType":"model","kind":"db"}
@@ -294,7 +292,6 @@
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"GpmProfileGmailLink","toType":"model","kind":"db"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"LoginEmail","toType":"model","kind":"db"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"SyncLog","toType":"model","kind":"db"}
-{"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"Workspace","toType":"model","kind":"db"}
 {"from":"src/lib/tasks/plan-counts.ts","fromType":"lib","to":"Task","toType":"model","kind":"db"}
 {"from":"src/lib/team/leaderboard.ts","fromType":"lib","to":"AffiliateOffer","toType":"model","kind":"db"}
 {"from":"src/lib/team/leaderboard.ts","fromType":"lib","to":"CommissionEntry","toType":"model","kind":"db"}
@@ -330,12 +327,10 @@
 {"from":"src/lib/widget-data.ts","fromType":"lib","to":"Alert","toType":"model","kind":"db"}
 {"from":"src/lib/widget-data.ts","fromType":"lib","to":"Campaign","toType":"model","kind":"db"}
 {"from":"src/lib/widget-data.ts","fromType":"lib","to":"CampaignDailyMetric","toType":"model","kind":"db"}
-{"from":"src/lib/widget-data.ts","fromType":"lib","to":"ExtensionDevice","toType":"model","kind":"db"}
 {"from":"src/lib/widget-data.ts","fromType":"lib","to":"GoogleAdsAccount","toType":"model","kind":"db"}
 {"from":"src/lib/widget-data.ts","fromType":"lib","to":"SyncLog","toType":"model","kind":"db"}
 {"from":"src/lib/widget-data.ts","fromType":"lib","to":"Task","toType":"model","kind":"db"}
 {"from":"src/lib/workspace.ts","fromType":"lib","to":"Membership","toType":"model","kind":"db"}
-{"from":"src/lib/workspace.ts","fromType":"lib","to":"Workspace","toType":"model","kind":"db"}
 {"from":"/api/ads-scanner/extract-domains","fromType":"api","to":"/api/ads-scanner/extract-domains","toType":"api","kind":"event","trigger":"sse"}
 {"from":"/api/cron/alerts","fromType":"api","to":"/api/cron/alerts","toType":"api","kind":"event","trigger":"cron"}
 {"from":"/api/cron/anomaly-scan","fromType":"api","to":"/api/cron/anomaly-scan","toType":"api","kind":"event","trigger":"cron"}
@@ -551,12 +546,10 @@
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
-{"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/lpp-auth.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/offers/attribution.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/offers/constants.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/offers/list.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/offers/mask.ts","toType":"lib","kind":"import"}
-{"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/view-mode.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers/[id]","fromType":"page","to":"src/lib/workspace.ts","toType":"lib","kind":"import"}
 {"from":"/affiliate-offers/new","fromType":"page","to":"/affiliate-offers/new","toType":"page","kind":"import"}
 {"from":"/affiliate-offers/new","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
@@ -1123,9 +1116,7 @@
 {"from":"src/lib/access.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/access.ts","fromType":"lib","to":"src/lib/effective-workspace-lookup.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/access.ts","fromType":"lib","to":"src/lib/employee-context.ts","toType":"lib","kind":"import"}
-{"from":"src/lib/access.ts","fromType":"lib","to":"src/lib/lpp-auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/access.ts","fromType":"lib","to":"src/lib/permissions/server.ts","toType":"lib","kind":"import"}
-{"from":"src/lib/access.ts","fromType":"lib","to":"src/lib/view-mode.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/access/crawler-gate.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/access/crawler-gate.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/access/extract-domains-gate.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
@@ -1242,7 +1233,6 @@
 {"from":"src/lib/cockpit/fetch-data.ts","fromType":"lib","to":"src/lib/cockpit/mask.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cockpit/fetch-data.ts","fromType":"lib","to":"src/lib/dashboard/compute-metrics.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cockpit/fetch-data.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
-{"from":"src/lib/cockpit/fetch-data.ts","fromType":"lib","to":"src/lib/lpp-auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cockpit/fetch-data.ts","fromType":"lib","to":"src/lib/permissions/server.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cockpit/fetch-data.ts","fromType":"lib","to":"src/lib/query/take-with-warn.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cockpit/fetch-data.ts","fromType":"lib","to":"src/lib/query/timeout.ts","toType":"lib","kind":"import"}
@@ -1258,8 +1248,6 @@
 {"from":"src/lib/cockpit/unresolved-detail.ts","fromType":"lib","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cockpit/unresolved-detail.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/cockpit/unresolved-detail.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
-{"from":"src/lib/cockpit/unresolved-detail.ts","fromType":"lib","to":"src/lib/lpp-auth.ts","toType":"lib","kind":"import"}
-{"from":"src/lib/cockpit/unresolved-detail.ts","fromType":"lib","to":"src/lib/view-mode.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/cockpit/unresolved-detail.ts","fromType":"lib","to":"src/lib/workspace.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/commission-import.ts","fromType":"lib","to":"src/lib/analytics/earned-month.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/commission-import.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
@@ -1327,7 +1315,6 @@
 {"from":"src/lib/dashboard/fetch-data.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/dashboard/fetch-data.ts","fromType":"lib","to":"src/lib/dashboard/compute-metrics.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/dashboard/fetch-data.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
-{"from":"src/lib/dashboard/fetch-data.ts","fromType":"lib","to":"src/lib/lpp-auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/dashboard/fetch-data.ts","fromType":"lib","to":"src/lib/money-risk.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/dashboard/fetch-data.ts","fromType":"lib","to":"src/lib/permissions/server.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/dashboard/fetch-data.ts","fromType":"lib","to":"src/lib/query/take-with-warn.ts","toType":"lib","kind":"import"}
@@ -1459,7 +1446,6 @@
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"src/lib/event-bus.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"src/lib/fees-taxonomy.ts","toType":"lib","kind":"import"}
-{"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"src/lib/lpp-token.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/sync-upsert.ts","fromType":"lib","to":"src/lib/util/wise-currency.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/tasks/plan-counts.ts","fromType":"lib","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/tasks/plan-counts.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
@@ -1497,7 +1483,5 @@
 {"from":"src/lib/workspace.ts","fromType":"lib","to":"src/lib/lpp-token.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/ws-scope.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/ws-scope.ts","fromType":"lib","to":"src/lib/effective-workspace-lookup.ts","toType":"lib","kind":"import"}
-{"from":"src/lib/ws-scope.ts","fromType":"lib","to":"src/lib/lpp-auth.ts","toType":"lib","kind":"import"}
-{"from":"src/lib/ws-scope.ts","fromType":"lib","to":"src/lib/view-mode.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/ws-scope.ts","fromType":"lib","to":"src/lib/ws-context.ts","toType":"lib","kind":"import"}
 {"from":"src/middleware.ts","fromType":"middleware","to":"src/lib/rate-limit.ts","toType":"lib","kind":"import"}

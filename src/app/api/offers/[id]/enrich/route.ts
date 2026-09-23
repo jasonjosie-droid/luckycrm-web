@@ -23,7 +23,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     return NextResponse.json({ ok: false, error: 'bad-id' }, { status: 400 });
   }
   // Visibility: offer thuộc workspace hiện tại.
-  const ws = session.isSystem ? undefined : await scopeWorkspaceId(session);
+  const ws = await scopeWorkspaceId(session);
   const wsClause = ws === undefined
     ? {}
     : { workspaceId: ws === -1 ? -1 : ws };

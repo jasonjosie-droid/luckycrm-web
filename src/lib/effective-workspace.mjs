@@ -21,9 +21,12 @@
 // Hàm thuần này là QUYẾT ĐỊNH duy nhất, mọi cửa non-SYSTEM đọc cookie phải
 // đi qua đây (RULE-3 · cấm chép luật lọc lần thứ sáu).
 //
-// 🟥 Bất biến D110·D45: `isSystem === true` ⇒ GIỮ NGUYÊN cookie, KHÔNG lọc
-// (Mastermind nhìn xuyên nhóm). Non-SYSTEM ⇒ LỌC CẢ HAI nhánh (cookie-match
-// và fallback) — fallback không lọc là bẫy đã có sẵn trong `getEffectiveRole`.
+// 🟥 D464 (Block 2a · cross-tenant removal) ĐẢO vế cross-tenant của D45:
+// `isSystem === true` KHÔNG còn "giữ nguyên cookie thô" (đó là lỗ nhìn xuyên
+// tenant qua cookie giả). Elevated nay được VALIDATE cookie theo membership y
+// như non-SYSTEM, chỉ khác là GIỮ wsRole 'SYSTEM' (role-tier là Block 2b).
+// Non-SYSTEM ⇒ LỌC CẢ HAI nhánh (cookie-match và fallback) — fallback không
+// lọc là bẫy đã có sẵn trong `getEffectiveRole`.
 
 /**
  * Quyết định workspace hiệu dụng cho một phiên, đã lọc `hiddenSlug` cho
@@ -41,11 +44,22 @@
 export function pickEffectiveWorkspace(inputs) {
   const { isSystem, cookieWsId, memberships, hiddenSlug } = inputs;
 
-  // Nhánh SYSTEM: GIỮ NGUYÊN hành vi. Không lọc, không tra membership,
-  // trả cookie làm wsId (có thể null) + wsRole cố định 'SYSTEM'. Trùng khớp
-  // hành vi cũ của getEffectiveRole (auth.ts) trước fix.
+  // Nhánh SYSTEM (D464 · Block 2a): elevated được scope vào workspace nó THỰC
+  // SỰ là member — cookie thô/giả KHÔNG còn cấp sight sang tenant khác.
+  // Validate cookie theo membership y như non-SYSTEM (cookie-match → ws đó;
+  // else membership mặc định; else null), NHƯNG giữ wsRole 'SYSTEM' bất biến
+  // (role-tier hasWsRole/founder-powers là Block 2b · chỉ bypass wsId
+  // cross-tenant bị gỡ ở đây). KHÔNG lọc hiddenSlug ở nhánh này — số phận
+  // system-root là Task C (gắn §1-G), không phải chokepoint này.
   if (isSystem) {
-    return { wsId: cookieWsId, wsRole: 'SYSTEM' };
+    if (cookieWsId != null) {
+      const match = memberships.find((m) => m.workspace.id === cookieWsId);
+      if (match) return { wsId: match.workspace.id, wsRole: 'SYSTEM' };
+    }
+    const preferred = memberships.find((m) => m.isDefault) || memberships[0];
+    return preferred
+      ? { wsId: preferred.workspace.id, wsRole: 'SYSTEM' }
+      : { wsId: null, wsRole: 'SYSTEM' };
   }
 
   // Nhánh non-SYSTEM: LỌC hiddenSlug TRƯỚC khi match hoặc fallback (D110).

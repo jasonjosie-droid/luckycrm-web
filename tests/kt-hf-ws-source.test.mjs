@@ -198,14 +198,19 @@ for (const [rel, label, minCalls] of CALLERS) {
   );
 }
 
-// §b3 · writeWorkspaceId GIỮ NGUYÊN fallback `?? getSystemRootWorkspaceId()`
-// — chủ đích Stealth Sync cho phiên KHÔNG có workspace (D110b Jason xác nhận).
+// §b3 · D464 (Block 2a): writeWorkspaceId THROWS khi KHÔNG có active workspace —
+// KHÔNG còn fallback `?? getSystemRootWorkspaceId()` (dump target system-root đã
+// gỡ · Task F · write phải fail LOUD, không im lặng ghi sai chỗ).
 {
   const src = readSrc('lib/ws-scope.ts');
   const stripped = stripComments(src);
   assert(
-    /writeWorkspaceId[\s\S]*?wsId\s*\?\?\s*\(await\s+getSystemRootWorkspaceId\s*\(\s*\)\s*\)/.test(stripped),
-    '§b3 ws-scope.ts writeWorkspaceId GIỮ NGUYÊN `?? getSystemRootWorkspaceId()`',
+    /writeWorkspaceId[\s\S]*?if\s*\(\s*wsId\s*==\s*null\s*\)[\s\S]*?throw\s+new\s+Error/.test(stripped),
+    '§b3 ws-scope.ts writeWorkspaceId THROWS khi wsId null (D464 · no SYSTEM_ROOT fallback)',
+  );
+  assert(
+    !/getSystemRootWorkspaceId/.test(stripped),
+    '§b3 ws-scope.ts KHÔNG còn getSystemRootWorkspaceId (D464 · Task F)',
   );
 }
 

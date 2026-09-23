@@ -29,7 +29,6 @@ import { getEffectiveRole, type Session } from '../auth';
 import { hasPermission } from '../permissions/server';
 import { resolveActiveWorkspace } from '../workspace';
 import { getViewMode, type ViewMode } from '../view-mode';
-import { getSystemRootWorkspaceId } from '../lpp-auth';
 import { visibleAccountsFilter } from '../access';
 import { num } from '../dashboard/compute-metrics';
 // §HF-3 (28/08) · DI DỜI: takeWithWarn/withTimeoutFallback dời sang nhà chung
@@ -109,17 +108,12 @@ function coerceRole(raw: string | null): CockpitRole {
   return 'STAFF';
 }
 
-async function resolveWorkspaceIds(
-  session: Session,
-  viewMode: ViewMode,
-  activeWs: number | null,
-): Promise<number[]> {
-  if (session.isSystem) {
-    if (viewMode === 'all') return [];
-    const root = await getSystemRootWorkspaceId();
-    return root ? [root] : [];
-  }
-  return activeWs ? [activeWs] : [];
+// D464 (Block 2a): elevated scopes to its own validated active workspace like
+// everyone — no SYSTEM all-tenant ([]) / system-root branch. No active ws =
+// block-all sentinel [-1] (NEVER [] — an empty array means "no filter" = ALL
+// tenants in wsFilter below).
+function resolveWorkspaceIds(activeWs: number | null): number[] {
+  return activeWs ? [activeWs] : [-1];
 }
 
 /** Compose workspaceId filter — pattern giống dashboard::wsFilter. */
@@ -130,9 +124,12 @@ function wsFilter(ctx: Ctx): { workspaceId: { in: number[] } } | Record<string, 
 async function buildContext(session: Session, opts: CockpitFetchOptions): Promise<Ctx> {
   // 🟥 PLAN §2 mục 8: dùng resolveActiveWorkspace(session), không readWorkspaceCookie
   // thô. Đọc cookie thô đã gây redirect loop /dashboard ↔ /limbo 09/08.
-  const active = session.isSystem ? null : await resolveActiveWorkspace(session);
+  // D464 (Block 2a): elevated also resolves through the membership-validated
+  // resolveActiveWorkspace — no cross-tenant cookie bypass. No active ws (incl.
+  // an elevated session with no membership) ⇒ MembershipInactiveError → 403/limbo.
+  const active = await resolveActiveWorkspace(session);
   // Import lazy để tránh circular với dashboard/fetch-data.ts.
-  if (!session.isSystem && !active) {
+  if (!active) {
     const { MembershipInactiveError } = await import('../dashboard/fetch-data');
     throw new MembershipInactiveError();
   }
@@ -148,7 +145,7 @@ async function buildContext(session: Session, opts: CockpitFetchOptions): Promis
   // §K6-β3-b-2 · D226 · permKey `totalBonus` gate — orthogonal với commission.
   const totalBonusVisible = await hasPermission(session, 'totalBonus');
   const viewMode = await getViewMode(session);
-  const workspaceIds = await resolveWorkspaceIds(session, viewMode, activeWs);
+  const workspaceIds = resolveWorkspaceIds(activeWs);
   const accountsFilter = await visibleAccountsFilter(session);
   const range = resolveTimeframe(opts.timeframe);
   const viewModeCockpit: CockpitViewMode = opts.refId != null ? 'ref' : 'project';
@@ -663,8 +660,10 @@ async function buildSummaryScope(session: Session): Promise<{
   workspaceIds: number[];
   accountsFilter: Prisma.GoogleAdsAccountWhereInput;
 }> {
-  const active = session.isSystem ? null : await resolveActiveWorkspace(session);
-  if (!session.isSystem && !active) {
+  // D464 (Block 2a): elevated also resolves through the membership-validated
+  // resolveActiveWorkspace — no cross-tenant cookie bypass.
+  const active = await resolveActiveWorkspace(session);
+  if (!active) {
     const { MembershipInactiveError } = await import('../dashboard/fetch-data');
     throw new MembershipInactiveError();
   }
@@ -678,7 +677,7 @@ async function buildSummaryScope(session: Session): Promise<{
   // số theo tim, dù WorkspaceSummary không xuất totalBonusUsd).
   const totalBonusVisible = await hasPermission(session, 'totalBonus');
   const viewMode = await getViewMode(session);
-  const workspaceIds = await resolveWorkspaceIds(session, viewMode, activeWs);
+  const workspaceIds = resolveWorkspaceIds(activeWs);
   const accountsFilter = await visibleAccountsFilter(session);
   return { userId: session.sub, role, moneyVisible, totalBonusVisible, workspaceIds, accountsFilter };
 }

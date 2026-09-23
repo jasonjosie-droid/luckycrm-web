@@ -8,11 +8,11 @@ import { computeNextDue } from '@/lib/reports';
 export const runtime = 'nodejs';
 
 // C3 fix: find-then-verify pattern (mirrors telegram/[id], webhooks/[id]).
-// SYSTEM sees all; non-SYSTEM only own workspace.
+// D464 (Block 2a): EVERY session — incl. elevated — sees only reports in its OWN
+// workspace (no cross-tenant bypass).
 async function findVisibleReport(session: Session, id: number) {
   const report = await prisma.scheduledReport.findUnique({ where: { id } });
   if (!report) return null;
-  if (session.isSystem) return report;
   const ws = await scopeWorkspaceId(session);
   if (ws === undefined || ws === -1) return null;
   return report.workspaceId === ws ? report : null;

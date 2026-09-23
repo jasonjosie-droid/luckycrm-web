@@ -1,10 +1,10 @@
 // POST /api/lpp/sync/deep-sync — ingest deep-sync entity data. Migrated from
-// /api/extension/sync/deep-sync (P1e.2 2026-08-03). Auth: LppToken Bearer with
-// opaque B1 fallback (no token → SYSTEM_ROOT workspace, per /api/lpp/sync).
+// /api/extension/sync/deep-sync (P1e.2 2026-08-03). Auth: LppToken Bearer,
+// MANDATORY — an untokened/invalid write is rejected 401 (D459/D464 · Block 2a).
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { resolveLppToken, getSystemRootWorkspaceId, touchLppTokenTelemetry } from '@/lib/lpp-auth';
+import { resolveLppToken, touchLppTokenTelemetry } from '@/lib/lpp-auth';
 import { ipFromHeaders, rateLimitCheck } from '@/lib/rate-limit';
 import { ingestDeepSync, type DeepSyncEnvelope } from '@/lib/deep-sync-ingest';
 
@@ -20,9 +20,13 @@ export async function POST(req: Request) {
 
   const startedAt = Date.now();
   const lpp = await resolveLppToken(req);
-  const opaque = !lpp.authenticated;
-  const workspaceId = lpp.authenticated ? lpp.workspaceId : await getSystemRootWorkspaceId();
-  if (lpp.authenticated) touchLppTokenTelemetry(lpp.tokenId, ipKey);
+  // D459/D464 (Block 2a · de-stealth): untokened/invalid LPP write → 401.
+  if (!lpp.authenticated) {
+    return NextResponse.json({ ok: false, error: 'unauthorized', reason: lpp.reason }, { status: 401 });
+  }
+  const opaque = false;
+  const workspaceId = lpp.workspaceId;
+  touchLppTokenTelemetry(lpp.tokenId, ipKey);
 
   let body: DeepSyncEnvelope;
   try {

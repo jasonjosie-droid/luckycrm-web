@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { resolveLppToken, getSystemRootWorkspaceId, touchLppTokenTelemetry } from '@/lib/lpp-auth';
+import { resolveLppToken, touchLppTokenTelemetry } from '@/lib/lpp-auth';
 import { ipFromHeaders, rateLimitCheck } from '@/lib/rate-limit';
 import { normalizeCid } from '@/lib/cid';
 import { fetchWiseRate } from '@/lib/util/wise-currency';
@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 //
 // Contract:
 //   POST /api/lpp/statement-history
-//   Auth: LPP_TOKEN Bearer (or opaque → SYSTEM_ROOT fallback, same as /sync).
+//   Auth: LPP_TOKEN Bearer (MANDATORY · untokened/invalid → 401 · D459/D464).
 //   Body:
 //     { envelopeVersion, source, deviceId, extensionVersion, collectedAt,
 //       items: [{ cid, year, month, billingAccounting: {…}, transactions: [] }] }
@@ -88,11 +88,16 @@ export async function POST(req: Request) {
   }
 
   const lpp = await resolveLppToken(req);
-  const opaque = !lpp.authenticated;
-  const workspaceId = lpp.authenticated ? lpp.workspaceId : await getSystemRootWorkspaceId();
-  const userIdTag: number | 'opaque' = lpp.authenticated ? lpp.userId : 'opaque';
-  const sourceTag = lpp.authenticated ? 'lpp-history-v1' : `lpp-history-opaque-${lpp.reason}`;
-  if (lpp.authenticated) touchLppTokenTelemetry(lpp.tokenId, ipKey);
+  // D459/D464 (Block 2a · de-stealth): untokened/invalid LPP write → 401. No more
+  // silent SYSTEM_ROOT "opaque" fallback.
+  if (!lpp.authenticated) {
+    return NextResponse.json({ ok: false, error: 'unauthorized', reason: lpp.reason }, { status: 401 });
+  }
+  const opaque = false;
+  const workspaceId = lpp.workspaceId;
+  const userIdTag: number = lpp.userId;
+  const sourceTag = 'lpp-history-v1';
+  touchLppTokenTelemetry(lpp.tokenId, ipKey);
 
   const deviceId = body.deviceId || `lpp:${workspaceId}:${userIdTag}`;
 

@@ -18,8 +18,6 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../db';
 import { resolveActiveWorkspace } from '../workspace';
-import { getViewMode } from '../view-mode';
-import { getSystemRootWorkspaceId } from '../lpp-auth';
 import { visibleAccountsFilter } from '../access';
 import type { Session } from '../auth';
 // @ts-expect-error — scripts/lib is .mjs without .d.ts (existing pattern; see
@@ -42,14 +40,11 @@ export type UnresolvedCidDetail = {
 const LIMIT = 500;
 
 async function resolveWorkspaceIds(session: Session): Promise<number[]> {
-  const viewMode = await getViewMode(session);
-  if (session.isSystem) {
-    if (viewMode === 'all') return [];
-    const root = await getSystemRootWorkspaceId();
-    return root ? [root] : [];
-  }
+  // D464 (Block 2a): elevated scopes to its own validated active workspace like
+  // everyone — no SYSTEM all-tenant / system-root branch. No active ws =
+  // block-all sentinel [-1] (NEVER [] = all tenants in the wsClause below).
   const active = await resolveActiveWorkspace(session);
-  return active ? [active.id] : [];
+  return active ? [active.id] : [-1];
 }
 
 export async function fetchUnresolvedCidsDetail(

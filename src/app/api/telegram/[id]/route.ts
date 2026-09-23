@@ -8,12 +8,13 @@ import { isTelegramKind, maskTelegramRow, encryptTelegramBotToken } from '@/lib/
 export const runtime = 'nodejs';
 
 // audit-batch-2 B2.b: verify config's workspaceId matches caller's active ws.
-// Global configs (workspaceId=null) SYSTEM only.
+// D464 (Block 2a): EVERY session — incl. elevated — sees only configs in its OWN
+// workspace (no cross-tenant bypass). Global (workspaceId=null) configs are not
+// editable via this route by anyone now; their admin surface is Block 2b (logged).
 async function findVisibleConfig(session: Session, id: number) {
   const config = await prisma.telegramConfig.findUnique({ where: { id } });
   if (!config) return null;
-  if (session.isSystem) return config;
-  if (config.workspaceId == null) return null; // global = SYSTEM only
+  if (config.workspaceId == null) return null; // global config — 2b admin surface
   const ws = await scopeWorkspaceId(session);
   if (ws === undefined || ws === -1) return null;
   return config.workspaceId === ws ? config : null;

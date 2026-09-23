@@ -22,8 +22,6 @@ import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
 import { requireSession } from '@/lib/auth';
 import { resolveActiveWorkspace } from '@/lib/workspace';
-import { getSystemRootWorkspaceId } from '@/lib/lpp-auth';
-import { getViewMode } from '@/lib/view-mode';
 import { prisma } from '@/lib/db';
 import { OFFER_SELECT_FULL } from '@/lib/offers/list';
 import { maskOfferForMember } from '@/lib/offers/mask';
@@ -86,18 +84,15 @@ export default async function OfferDetailPage({ params, searchParams }: PageProp
   if (!Number.isFinite(offerId) || offerId <= 0) notFound();
 
   // Workspace resolution — cùng pattern campaigns/overview (§2 mục 8).
+  // D464 (Block 2a): elevated resolves through the membership-validated
+  // resolveActiveWorkspace like everyone — no cross-tenant system-root/all-tenant
+  // branch. No active ws = block sentinel [-1] (never [] = no filter = all tenants).
   let workspaceIds: number[] = [];
-  if (session.isSystem) {
-    const root = await getSystemRootWorkspaceId();
-    const vm = await getViewMode(session);
-    if (vm !== 'all' && root) workspaceIds = [root];
-  } else {
-    try {
-      const ws = await resolveActiveWorkspace(session);
-      if (ws) workspaceIds = [ws.id];
-    } catch {
-      redirect('/limbo');
-    }
+  try {
+    const ws = await resolveActiveWorkspace(session);
+    workspaceIds = ws ? [ws.id] : [-1];
+  } catch {
+    redirect('/limbo');
   }
 
   // Tab dispatch — D23 gộp Research vào Profile ⇒ redirect legacy slug.

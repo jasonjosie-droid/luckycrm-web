@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, canBypassWorkspace } from '@/lib/auth';
+import { requireSession } from '@/lib/auth';
 import { writeWorkspaceCookie } from '@/lib/workspace';
 import { SYSTEM_ROOT_SLUG } from '@/lib/lpp-token';
 import { isWorkspaceVisible } from '@/lib/workspace-visibility.mjs';
@@ -17,15 +17,13 @@ export async function POST(req: Request) {
     where: { userId_workspaceId: { userId: session.sub, workspaceId: id } },
     include: { workspace: true },
   });
-  const isSystem = canBypassWorkspace(session);
+  const isSystem = session.isSystem === true; // only for the system-root visibility check below
 
-  // SYSTEM can switch to any workspace even without membership.
+  // D464 (Block 2a · cross-tenant removal): removed the SYSTEM "switch into any
+  // workspace without membership" bypass — that was cross-tenant ENTRY. Every
+  // session (incl. elevated) may switch only into a workspace it has a membership in.
   if (!membership) {
-    if (!isSystem) return NextResponse.json({ ok: false, error: 'not-a-member' }, { status: 403 });
-    const ws = await prisma.workspace.findUnique({ where: { id } });
-    if (!ws) return NextResponse.json({ ok: false, error: 'workspace-not-found' }, { status: 404 });
-    await writeWorkspaceCookie(id);
-    return NextResponse.json({ ok: true, workspace: { id: ws.id, slug: ws.slug, name: ws.name }, systemBypass: true });
+    return NextResponse.json({ ok: false, error: 'not-a-member' }, { status: 403 });
   }
 
   // K12 · D97 (2026-08-16): dù là member `system-root`, chế độ Founder

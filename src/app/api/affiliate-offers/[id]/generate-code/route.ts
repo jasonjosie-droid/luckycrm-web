@@ -32,7 +32,7 @@ export async function POST(
   // Workspace scope — SYSTEM (isSystem, view=all) sees every workspace; a
   // LEADER's scopeWorkspaceId returns a positive id (or -1 if no membership,
   // in which case the findFirst below returns null and we surface 404).
-  const ws = session.isSystem ? undefined : await scopeWorkspaceId(session);
+  const ws = await scopeWorkspaceId(session);
   const wsClause: Record<string, unknown> = ws === undefined
     ? {}
     : { workspaceId: ws === -1 ? -1 : ws };

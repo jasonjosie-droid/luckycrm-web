@@ -42,10 +42,9 @@ export async function creatorAssignedRole(session: Session): Promise<'FOUNDER' |
 }
 
 // Trả về where clause để filter MailResource theo session.
-// SYSTEM: no filter. Others: cascade upward theo dept.
+// D464 (Block 2a): EVERY session — incl. elevated — scoped by its own
+// assignment/department (no SYSTEM "return extra" = all-tenant bypass).
 export async function buildMailResourceWhere(session: Session, extra: Prisma.MailResourceWhereInput = {}): Promise<Prisma.MailResourceWhereInput> {
-  if (isSystem(session)) return extra;
-
   const empId = await getActiveEmployeeId(session);
   const emp = empId
     ? await prisma.employee.findUnique({

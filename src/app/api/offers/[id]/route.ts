@@ -63,7 +63,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
 
   // Visibility: offer phải thuộc workspace hiện tại (SYSTEM bypass).
-  const ws = session.isSystem ? undefined : await scopeWorkspaceId(session);
+  const ws = await scopeWorkspaceId(session);
   const wsClause = ws === undefined
     ? {}
     : { workspaceId: ws === -1 ? -1 : ws };

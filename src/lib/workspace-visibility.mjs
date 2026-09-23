@@ -10,8 +10,11 @@
 // thư mục ([[feedback_mjs_ts_sibling_basename_collision]] · luật 8e).
 //
 // Contract: `filterVisibleWorkspaces(items, getSlug, { isSystem, hiddenSlug })`
-// trả về mảng lọc — bỏ item có slug === hiddenSlug khi !isSystem. Khi
-// isSystem giữ nguyên tất cả (D45: Mastermind nhìn xuyên nhóm).
+// trả về mảng lọc — bỏ item có slug === hiddenSlug cho MỌI session.
+// 🟥 D464 (Block 2a · cross-tenant removal) ĐẢO vế cross-tenant của D45: elevated
+// (isSystem) KHÔNG còn "nhìn xuyên nhóm" — hiddenSlug bị lọc cho tất cả. `isSystem`
+// còn trong chữ ký (vestigial · quyết định gỡ hẳn helper vs pure-passthrough là
+// Task C sau §1-G data call; role-tier là Block 2b).
 //
 // 🟥 CẤM hard-code chuỗi hằng (RULE-3) ở đây — caller phải truyền
 // `SYSTEM_ROOT_SLUG` từ `./lpp-token` để không đẻ bản thứ hai của hằng.
@@ -23,7 +26,7 @@
  * @returns {boolean}
  */
 export function isWorkspaceVisible(slug, opts) {
-  if (opts.isSystem) return true;
+  // D464 (Block 2a): no isSystem→see-all bypass — hiddenSlug hidden for everyone.
   return slug !== opts.hiddenSlug;
 }
 
@@ -35,7 +38,7 @@ export function isWorkspaceVisible(slug, opts) {
  * @returns {T[]}
  */
 export function filterVisibleWorkspaces(items, getSlug, opts) {
-  if (opts.isSystem) return items.slice();
+  // D464 (Block 2a): no isSystem→see-all bypass — hiddenSlug filtered for everyone.
   const hidden = opts.hiddenSlug;
   return items.filter((item) => getSlug(item) !== hidden);
 }

@@ -1,4 +1,4 @@
-import { requireSession, canBypassWorkspace } from '@/lib/auth';
+import { requireSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { listMemberships, resolveActiveWorkspace } from '@/lib/workspace';
 import { SYSTEM_ROOT_SLUG } from '@/lib/lpp-token';
@@ -14,24 +14,21 @@ export default async function WorkspacesPage() {
     resolveActiveWorkspace(session),
   ]);
 
-  const isSystem = canBypassWorkspace(session);
+  // isSystem here drives only UI/capability (elevated badge · create gate) — 2b.
+  const isSystem = session.isSystem === true;
   // K12 · D97 (2026-08-16): giấu `system-root` khỏi Founder ở SERVER.
   const memberships = filterVisibleWorkspaces(
     raw,
     (m) => m.workspace.slug,
     { isSystem, hiddenSlug: SYSTEM_ROOT_SLUG },
   );
-  const allWorkspaces = isSystem
-    ? await prisma.workspace.findMany({
-        orderBy: { createdAt: 'asc' },
-        select: {
-          id: true, slug: true, name: true, status: true, createdAt: true,
-          _count: { select: { memberships: true } },
-        },
-      })
-    : [];
+  // D464 (Block 2a · cross-tenant removal): removed the SYSTEM all-workspaces
+  // admin list — an elevated session no longer sees every tenant's workspace.
+  // It manages only workspaces it holds a membership in (via `memberships`).
+  const allWorkspaces: { id: number; slug: string; name: string; status: string; createdAt: Date; _count: { memberships: number } }[] = [];
 
-  // Only FOUNDER (any ws) or SYSTEM can create new workspaces.
+  // Only FOUNDER (any ws) or elevated can create new workspaces (own-scoped
+  // capability = Block 2b; D464 is about SIGHT, not workspace-create capability).
   const founderMembership = isSystem
     ? true
     : Boolean(await prisma.membership.findFirst({

@@ -9,16 +9,18 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const session = await requireSession();
-  // audit-wave-2 F-20: snapshot visible CIDs at subscribe time (null = SYSTEM,
-  // see all events). Non-SYSTEM only receives events for CIDs in own workspace.
+  // audit-wave-2 F-20 + D464 (Block 2a): snapshot visible CIDs at subscribe time.
+  // Every session — incl. elevated — only receives events for CIDs in its own
+  // workspace (visibleCidList → access.ts, now membership-validated for isSystem).
   // Notification events already filtered by userId; other events filtered by cid.
   const visibleCids = await visibleCidList(session);
   const cidSet = visibleCids ? new Set(visibleCids) : null;
-  // K3c-ACT-UI (2026-08-29 · D297·D301·D073) — activity events filter:
+  // K3c-ACT-UI (2026-08-29 · D297·D301·D073) + D464 (Block 2a) — activity filter:
   //   · workspaceId TỪ SERVER (resolveActiveWorkspace) — CẤM nhận từ client (ARCH §2.3).
-  //   · non-SYSTEM chỉ nhận activity của ws mình VÀ có permKey activity_log.
-  //   · SYSTEM bypass (workspaceIdForActivity=null · nhận tất cả).
-  const activityWs = session.isSystem ? null : await resolveActiveWorkspace(session);
+  //   · MỌI session (kể cả elevated) chỉ nhận activity của ws mình.
+  //   · Không có active ws ⇒ KHÔNG nhận activity (không còn nhánh SYSTEM all-tenant).
+  //   · `canReadActivity` isSystem-clause = capability gate (Block 2b · logged).
+  const activityWs = await resolveActiveWorkspace(session);
   const activityWsId = activityWs?.id ?? null;
   const canReadActivity = session.isSystem || (await hasPermission(session, 'activity_log'));
 
@@ -46,11 +48,12 @@ export async function GET() {
             // cycle-progress without currentCid = general progress → allow for non-SYSTEM.
           }
         }
-        // K3c-ACT-UI (D297·D301·D073) — activity events: only to viewers with
-        // activity_log permKey AND ws match. SYSTEM bypass (activityWsId===null).
+        // K3c-ACT-UI (D297·D301·D073) + D464 (Block 2a) — activity events: only
+        // to viewers with the activity_log capability AND ws match. No active ws
+        // (activityWsId===null) ⇒ drop (no more SYSTEM all-tenant bypass).
         if (ev.type === 'activity') {
           if (!canReadActivity) return;
-          if (activityWsId !== null && ev.workspaceId !== activityWsId) return;
+          if (activityWsId === null || ev.workspaceId !== activityWsId) return;
         }
         send(ev);
       });

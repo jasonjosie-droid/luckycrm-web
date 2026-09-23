@@ -8,8 +8,10 @@ import { emailConfigured, sendEmail, buildInviteEmail } from '@/lib/email';
 
 export const runtime = 'nodejs';
 
-async function resolveInviterRole(userId: number, workspaceId: number, isSystem: boolean | undefined): Promise<{ ok: true; role: string } | { ok: false }> {
-  if (isSystem) return { ok: true, role: 'FOUNDER' }; // K13 · isSystem bypass tầng cửa — coi như FOUNDER cho helper thuần.
+// D464 (Block 2a): removed the isSystem cross-ws bypass — an elevated session
+// invites into a workspace only where it holds a real LEADER+ membership.
+// (Role-tier SYSTEM:9 semantics stay in the shared helpers — Block 2b.)
+async function resolveInviterRole(userId: number, workspaceId: number): Promise<{ ok: true; role: string } | { ok: false }> {
   const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId, workspaceId } } });
   if (!m || !hasAtLeast(m.role, 'LEADER')) return { ok: false };
   return { ok: true, role: m.role };
@@ -24,7 +26,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const guard = await checkApiRoleForWorkspace(workspaceId, 'LEADER');
   if (guard instanceof Response) return guard;
   const session = guard;
-  const inviter = await resolveInviterRole(session.sub, workspaceId, session.isSystem);
+  const inviter = await resolveInviterRole(session.sub, workspaceId);
   if (!inviter.ok) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const items = await prisma.invite.findMany({
     where: { workspaceId },
@@ -41,7 +43,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const guard = await checkApiRoleForWorkspace(workspaceId, 'LEADER');
   if (guard instanceof Response) return guard;
   const session = guard;
-  const inviter = await resolveInviterRole(session.sub, workspaceId, session.isSystem);
+  const inviter = await resolveInviterRole(session.sub, workspaceId);
   if (!inviter.ok) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
 
   const body = await req.json().catch(() => ({}));
