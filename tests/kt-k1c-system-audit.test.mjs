@@ -324,8 +324,8 @@ assert(
 // founderOnly TẠM ⇒ 8 → 9. K3c wave-3 UPGRADE sang gate 2-layer permKey activity_log.
 const founderOnlyCount = [...navCode.matchAll(/\bfounderOnly:\s*true\b/g)].length;
 assert(
-  founderOnlyCount === 9,
-  `(d3) founderOnly count = 9 (K1b 6 + K1c /audit-log + K7a-v2 /settings/catalog + K1a-NAV6 /management · thấy ${founderOnlyCount})`,
+  founderOnlyCount === 10,
+  `(d3) founderOnly count = 10 (K1b 6 + K1c /audit-log + K7a-v2 /settings/catalog + K1a-NAV6 /management + D468 /settings/identity-reveal · thấy ${founderOnlyCount})`,
 );
 
 // ─── (e) ÂM · chống hồi quy D78: 6 mục kia vẫn elevatedOnly ────────────────────

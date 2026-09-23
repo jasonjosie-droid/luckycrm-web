@@ -123,12 +123,12 @@ async function checkTargetLadder(
     };
   }
 
-  // Ladder theo bậc (D180 · D179/L36 · §3.3). D458 (Block 2b): RANK dùng VAI
-  // THẬT (FOUNDER) — không còn coerce 'SYSTEM', không có tier trên FOUNDER. Bậc
-  // lạ ⇒ TỪ CHỐI (fail-safe). 🟥 elevated là NĂNG LỰC admin (uỷ quyền rộng ·
-  // former Mastermind power), gác bằng session.isElevated, KHÔNG phải rank.
+  // Ladder theo bậc (D180 · D179/L36 · §3.3). D458 (Block 2b · Option A STRICT):
+  // uỷ quyền theo VAI THẬT (FOUNDER) — elevated KHÔNG override rank (không có
+  // tier trên FOUNDER · một isElevated-bypass ở đây = tái lập super-FOUNDER).
+  // Bậc lạ ⇒ TỪ CHỐI (fail-safe).
   const callerRoleForDelegation = wsRole ?? '';
-  if (!(session.isElevated || canDelegateToRole(callerRoleForDelegation, targetMembership.role))) {
+  if (!canDelegateToRole(callerRoleForDelegation, targetMembership.role)) {
     return {
       ok: false,
       resp: NextResponse.json(

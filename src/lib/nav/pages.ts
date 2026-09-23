@@ -80,6 +80,7 @@ export const PAGES: SearchPage[] = [
   { label: 'Security', href: '/security', hint: 'security bảo mật totp two-factor 2fa', role: 'LEADER' },
   { label: 'Devices', href: '/devices', hint: 'devices device extension command channel', role: 'LEADER' },
   { label: 'Founder Powers', href: '/settings/founder-powers', hint: 'founder powers admin panel', role: 'LEADER' },
+  { label: 'Elevated Mode', href: '/settings/identity-reveal', hint: 'elevated mode identity reveal 2fa step-up nâng quyền founder', role: 'LEADER' },
   { label: 'Permission Console', href: '/settings/permissions', hint: 'permission console PC v2 phân quyền role delegation viewAs', role: 'LEADER' },
   { label: 'Catalog · Danh mục', href: '/settings/catalog', hint: 'catalog danh mục taxonomy currency job title expense category', role: 'LEADER' },
   { label: 'Pandora', href: '/settings/pandora', hint: 'pandora inventory backlog', role: 'LEADER' },

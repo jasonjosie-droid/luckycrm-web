@@ -42,7 +42,7 @@ export async function fetchScannerOffers(input: {
     if (!membership) return { ok: false, reason: 'no-membership' };
   }
 
-  const isPrivileged = session.isElevated || (membership != null && hasAtLeast(membership.role, 'LEADER'));
+  const isPrivileged = membership != null && hasAtLeast(membership.role, 'LEADER'); // D458 STRICT: LEADER by real membership rank
 
   if (!isPrivileged && membership?.role !== 'STAFF') {
     return { ok: false, reason: 'forbidden' };

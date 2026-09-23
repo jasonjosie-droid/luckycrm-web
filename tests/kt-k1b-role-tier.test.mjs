@@ -101,14 +101,15 @@ const expectedFounderOnly = [
   '/security',
   '/settings/catalog',
   '/settings/crawler-tokens',
+  '/settings/identity-reveal',
   '/users',
   '/webhooks',
   '/workspaces',
 ].sort();
 
 assert(
-  founderOnlyHrefs.length === 9,
-  `nav-data.ts có ĐÚNG 9 mục founderOnly (K1a-NAV6 +/management · thấy ${founderOnlyHrefs.length}: ${JSON.stringify(founderOnlyHrefs)})`,
+  founderOnlyHrefs.length === 10,
+  `nav-data.ts có ĐÚNG 10 mục founderOnly (K1a-NAV6 +/management · D468 +/settings/identity-reveal · thấy ${founderOnlyHrefs.length}: ${JSON.stringify(founderOnlyHrefs)})`,
 );
 assert(
   JSON.stringify(founderOnlyHrefs) === JSON.stringify(expectedFounderOnly),

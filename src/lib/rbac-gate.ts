@@ -26,7 +26,10 @@ export async function evaluateWsRole(
   min: Role,
 ): Promise<{ allowed: boolean; wsRole: string | null }> {
   const { wsRole } = await getEffectiveRole(session);
-  const allowed = session.isElevated || (!!wsRole && hasAtLeast(wsRole, min));
+  // D458 (Block 2b · Option A STRICT): elevated passes by REAL membership rank —
+  // no isElevated override (that would be a tier above FOUNDER, which D458
+  // abolishes). Elevated-only powers gate via requireElevated, not via rank.
+  const allowed = !!wsRole && hasAtLeast(wsRole, min);
   return { allowed, wsRole };
 }
 

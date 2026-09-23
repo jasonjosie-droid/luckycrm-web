@@ -1,41 +1,44 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { getSession, signSession, setSessionCookie, elevatedSession, ELEVATION_MS } from '@/lib/auth';
+import { getSession, signSession, setSessionCookie, elevatedSession, ELEVATION_MS, hasWsRole, type Session } from '@/lib/auth';
 import { verifyTotp, decryptSecret, encryptSecret, generateSecretBase32, otpauthUrl } from '@/lib/totp';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
 
-// Opaque: to anyone who is not a system-identity holder this endpoint 404s, as if
-// it does not exist. Only User.isSystem (DB, never in the JWT) may use it.
-
-async function requireSysUser(session: { sub: number } | null) {
+// Opaque: to anyone who is not eligible this endpoint 404s, as if it does not
+// exist (feature-hiding 404 kept for now — flip to 403 is Block 3 · D465).
+// D468 (Block 2b): eligibility = any FOUNDER (was the User.isSystem holder). The
+// per-user step-up 2FA secret (`systemStepUpSecret`, @map column renamed in
+// Block 5) stays — each Founder enrolls on first use.
+async function requireFounderUser(session: Session | null) {
   if (!session) return null;
+  if (!(await hasWsRole(session, 'FOUNDER'))) return null;
   const user = await prisma.user.findUnique({
     where: { id: session.sub },
-    select: { id: true, email: true, isSystem: true, systemStepUpSecret: true },
+    select: { id: true, email: true, systemStepUpSecret: true },
   });
-  return user?.isSystem ? user : null;
+  return user ?? null;
 }
 
 // GET → enrollment status. If not yet enrolled, returns a fresh pending secret the
 // client displays (QR) and echoes back on POST to confirm.
 export async function GET() {
   const session = await getSession();
-  const user = await requireSysUser(session);
+  const user = await requireFounderUser(session);
   if (!user) {
     return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   }
   if (user.systemStepUpSecret) return NextResponse.json({ ok: true, enrolled: true });
   const secret = generateSecretBase32();
-  return NextResponse.json({ ok: true, enrolled: false, secret, otpauth: otpauthUrl(secret, user.email, 'Lucky CRM · SYS') });
+  return NextResponse.json({ ok: true, enrolled: false, secret, otpauth: otpauthUrl(secret, user.email, 'Lucky CRM · Elevated') });
 }
 
 // POST { code, secret? } → verify step-up TOTP, enroll on first use, then elevate the
 // current session (ephemeral isElevated=true for ELEVATION_MS).
 export async function POST(req: Request) {
   const session = await getSession();
-  const user = await requireSysUser(session);
+  const user = await requireFounderUser(session);
   if (!user || !session) {
     return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   }

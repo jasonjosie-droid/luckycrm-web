@@ -107,12 +107,12 @@ const pagesHrefs = extractHrefs(pagesCode);
 const navHrefs   = extractHrefs(navCode);
 
 assert(
-  pagesHrefs.length === 51 /* §HF-NAV-RECON +/reconciliation · K-CAMPAIGN-ESTIMATOR +2 */,
-  `PAGES có 51 entry (K-CAMPAIGN-ESTIMATOR +2 bid/revenue · đếm được ${pagesHrefs.length})`,
+  pagesHrefs.length === 52 /* D468 +/settings/identity-reveal */,
+  `PAGES có 52 entry (D468 +/settings/identity-reveal · đếm được ${pagesHrefs.length})`,
 );
 assert(
-  navHrefs.length === 51 /* §HF-NAV-RECON +/reconciliation · K-CAMPAIGN-ESTIMATOR +2 */,
-  `nav-data.ts SECTIONS có 51 entry (K-CAMPAIGN-ESTIMATOR +2 bid/revenue · đếm được ${navHrefs.length})`,
+  navHrefs.length === 52 /* D468 +/settings/identity-reveal */,
+  `nav-data.ts SECTIONS có 52 entry (D468 +/settings/identity-reveal · đếm được ${navHrefs.length})`,
 );
 {
   const pagesSet = new Set(pagesHrefs);

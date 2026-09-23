@@ -698,12 +698,12 @@ function extractModelBody(src, name) {
         /canDelegateToRole\s*\(/.test(helperBody),
         'V4-HF-LADDER-helper-canDeleg 🟥 · checkTargetLadder body gọi canDelegateToRole (D180 · một luật một chỗ · D169)',
       );
-      // D458 (Block 2b): elevated là NĂNG LỰC admin (uỷ quyền rộng), gác bằng
-      // `session.isElevated ||` — KHÔNG còn coerce 'SYSTEM' rank (D181 phương án ii
-      // nay dùng capability-bypass thay cho super-rank · một luật một chỗ).
+      // D458 (Block 2b · Option A STRICT): checkTargetLadder uỷ quyền theo VAI
+      // THẬT (canDelegateToRole với wsRole) — KHÔNG isElevated override (một
+      // isElevated-bypass ở đây = tái lập tier trên FOUNDER, D458 cấm).
       assert(
-        /session\.isElevated\s*\|\|/.test(helperBody),
-        'V4-HF-LADDER-helper-elevated-branch · checkTargetLadder: `session.isElevated || canDelegateToRole(...)` (capability, không phải rank SYSTEM)',
+        !/session\.isElevated/.test(helperBody) && /canDelegateToRole\s*\(/.test(helperBody),
+        'V4-HF-LADDER-helper-strict-rank · checkTargetLadder: canDelegateToRole theo vai thật, KHÔNG isElevated override (D458 no tier above FOUNDER)',
       );
 
       // (V) DƯƠNG · helper trả reason 'ladder-scope' (máy đọc được)

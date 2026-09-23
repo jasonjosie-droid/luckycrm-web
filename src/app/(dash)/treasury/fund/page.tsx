@@ -95,7 +95,7 @@ export default async function FundPage(
         where: { workspaceId: writeWsId, userId: session.sub },
         select: { role: true },
       });
-  const canManageContrib = session.isElevated || (founderMembership?.role === 'FOUNDER');
+  const canManageContrib = founderMembership?.role === 'FOUNDER'; // D458 STRICT: FOUNDER by real membership rank
   // K-TOPUP-CRUD-α+ δ (D356 · Jason phán 05/09 Q86 = FOUNDER-only): mirrors K9b
   // server sàn (checkApiRole('FOUNDER')). Same predicate as canManageContrib —
   // both are workspace-scoped FOUNDER+, kept as a separate name so the intent

@@ -87,8 +87,8 @@ console.log('\n▪ (b) 46 item tổng (45 cũ + /management; xoá section Ads g�
 
 const hrefMatches = [...navCode.matchAll(/href:\s*'([^']+)'/g)].map((m) => m[1]);
 assert(
-  hrefMatches.length === 51,
-  `Tổng item = 51 (§HF-NAV-RECON +/reconciliation · K-CAMPAIGN-ESTIMATOR +2 bid/revenue · đếm được ${hrefMatches.length})`,
+  hrefMatches.length === 52,
+  `Tổng item = 52 (§HF-NAV-RECON +/reconciliation · K-CAMPAIGN-ESTIMATOR +2 bid/revenue · D468 +/settings/identity-reveal · đếm được ${hrefMatches.length})`,
 );
 {
   const seen = new Set();
@@ -219,7 +219,7 @@ function parseSections(code) {
 const parsed = parseSections(navCode);
 assert(parsed.length === 6, `(d·parse) SECTIONS parse ra ${parsed.length} section (kỳ vọng 6)`);
 const parsedItemsTotal = parsed.reduce((s, x) => s + x.items.length, 0);
-assert(parsedItemsTotal === 51, `(d·parse) tổng item parsed = 51 (§HF-NAV-RECON · K-CAMPAIGN-ESTIMATOR +2 · được ${parsedItemsTotal})`);
+assert(parsedItemsTotal === 52, `(d·parse) tổng item parsed = 52 (§HF-NAV-RECON · K-CAMPAIGN-ESTIMATOR +2 · D468 +identity-reveal · được ${parsedItemsTotal})`);
 
 // Mirror role rank + filter — GIỮ ĐỒNG BỘ với role-rank.mjs + nav-data.ts.
 const ROLE_RANK = { SYSTEM: 9, FOUNDER: 5, LEADER: 3, STAFF: 1 };
@@ -277,7 +277,7 @@ const TOOL_KEYS_FULL = ['tools_menu', ...GATED_HREFS.map((h) => HREF_TO_PERM[h])
 // (d)(1) SYSTEM: 47 tổng — bypass mọi filter (§HF-NAV-RECON +/treasury/reconciliation)
 {
   const t = total('SYSTEM', true);
-  assert(t === 51, `(d·1) SYSTEM (bypass): total=51 (được ${t})`);
+  assert(t === 52, `(d·1) elevated (isElevated bypass · nav UI capability): total=52 (được ${t})`);
 }
 
 // K-AFFPROFILE-MODEL M2 · 2026-09-13: +2 Operations items (Affiliate Profiles +
@@ -289,7 +289,7 @@ const TOOL_KEYS_FULL = ['tools_menu', ...GATED_HREFS.map((h) => HREF_TO_PERM[h])
 // (d)(2) FOUNDER · workspace grant 6 tools + tick full 7 permkeys: 45 (M2 +2 · EST +2)
 {
   const t = total('FOUNDER', false, GATED_HREFS, TOOL_KEYS_FULL);
-  assert(t === 45, `(d·2) FOUNDER · grant+tick full: total=45 (được ${t})`);
+  assert(t === 46, `(d·2) FOUNDER · grant+tick full: total=46 (D468 +/settings/identity-reveal founderOnly · được ${t})`);
 }
 
 // (d)(3) LEADER · grant full + tick full: 36 (M2 +2 · EST +2 · was 34)
@@ -333,7 +333,7 @@ console.log('\n▪ (e) /management gate · founderOnly TẠM K1a (chờ K3c upgr
 // ── (f) Section counts per BẢNG V0 MASTER duyệt ─────────────────────────
 console.log('\n▪ (f) Section counts hiện diện per BẢNG V0 (mỗi section · SYSTEM bypass full)');
 
-const SYSTEM_EXPECTED = { overview: 2, operations: 10, finance: 6, tools: 6, team: 7, admin: 20 };  // M2 operations 6→8 · K-CAMPAIGN-ESTIMATOR 8→10 (+/bid-calculator +/revenue-planner · D456)
+const SYSTEM_EXPECTED = { overview: 2, operations: 10, finance: 6, tools: 6, team: 7, admin: 21 };  // M2 operations 6→8 · K-CAMPAIGN-ESTIMATOR 8→10 (+/bid-calculator +/revenue-planner · D456) · D468 admin 20→21 (+/settings/identity-reveal)
 {
   const secs = visible('SYSTEM', true);
   for (const [key, expected] of Object.entries(SYSTEM_EXPECTED)) {

@@ -163,6 +163,10 @@ export const SECTIONS: NavSection[] = [
       { href: '/security', label: 'Security', icon: 'lock', founderOnly: true },
       { href: '/devices', label: 'Devices', icon: 'devices', elevatedOnly: true },
       { href: '/settings/founder-powers', label: 'Founder Powers', icon: 'admin_panel_settings', elevatedOnly: true },
+      // D468 (Block 2b): elevated-mode activation entry — visible to any FOUNDER
+      // (founderOnly, NOT elevatedOnly: a Founder must reach it to activate 2FA
+      // step-up). Was URL-only (unreachable) before.
+      { href: '/settings/identity-reveal', label: 'Elevated Mode', icon: 'verified_user', founderOnly: true },
       // §K6-β2b-2 · Permission Console (PC v2 · D178·D179 hình A′). Cờ `leaderOnly`
       // đã có sẵn (dùng ở 8 chỗ khác) — STAFF không thấy (D179/L36).
       // K1a-NAV6 §5-C Jason phán α: giữ ở Admin.
