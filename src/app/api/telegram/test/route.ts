@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     if (!session.isSystem) {
       if (cfg.workspaceId == null) return NextResponse.json({ ok: false, error: 'no-config' }, { status: 404 });
       const ws = await scopeWorkspaceId(session);
-      if (ws === undefined || ws === -1 || cfg.workspaceId !== ws) {
+      if (ws === -1 || cfg.workspaceId !== ws) {
         return NextResponse.json({ ok: false, error: 'no-config' }, { status: 404 });
       }
     }

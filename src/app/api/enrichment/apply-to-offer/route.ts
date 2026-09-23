@@ -91,7 +91,7 @@ export async function POST(req: Request) {
   }
 
   const ws = await scopeWorkspaceId(session);
-  const wsClause = ws === undefined ? {} : { workspaceId: ws === -1 ? -1 : ws };
+  const wsClause = { workspaceId: ws };
 
   const existing = await prisma.affiliateOffer.findFirst({
     where: { AND: [{ id: offerId }, wsClause] },

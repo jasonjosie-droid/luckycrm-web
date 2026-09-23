@@ -37,7 +37,7 @@ export async function GET(req: Request) {
   const rows = await prisma.custodyBalanceSnapshot.findMany({
     where: {
       // RULE-2 · scopeWorkspaceId trả -1 fail-safe nếu resolve fail ⇒ auto-0-row.
-      ...(ws !== undefined ? { workspaceId: ws } : {}),
+      workspaceId: ws,
       ...(periodKey && PERIOD_RE.test(periodKey) ? { periodKey } : {}),
     },
     include: { currency: { select: { id: true, code: true, decimals: true } } },

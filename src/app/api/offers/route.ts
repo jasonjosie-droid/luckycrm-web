@@ -41,9 +41,7 @@ export async function GET(req: Request) {
   // khác + không cần 4 tab.
   if (forPicker) {
     const ws = await scopeWorkspaceId(session);
-    const wsClause: Record<string, unknown> = ws === undefined
-      ? {}
-      : { workspaceId: ws === -1 ? -1 : ws };
+    const wsClause: Record<string, unknown> = { workspaceId: ws };
     const items = await prisma.affiliateOffer.findMany({
       where: { AND: [wsClause, { parentOfferId: null }] },
       select: { id: true, offerName: true, landingDomain: true },

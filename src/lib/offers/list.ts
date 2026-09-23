@@ -95,9 +95,7 @@ export async function listOffers(
   const take = opts.take ?? 500;
 
   const ws = await scopeWorkspaceId(session);
-  const wsClause: Record<string, unknown> = ws === undefined
-    ? {}
-    : { workspaceId: ws === -1 ? -1 : ws };
+  const wsClause: Record<string, unknown> = { workspaceId: ws };
 
   const parentOnly = { parentOfferId: null };
   const emptyDomainExcluded = { landingDomain: { not: '' } };

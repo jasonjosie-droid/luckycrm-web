@@ -155,7 +155,7 @@ export default async function ExpensesPage(
   // của mọi khoản chi ⇒ tính tất cả để "một nguồn cho mọi số".
   const expensesP = prisma.expense.findMany({
     where: {
-      ...(ws !== undefined ? { workspaceId: ws } : {}),
+      workspaceId: ws,
       date: { gte: from, lte: to },
     },
     orderBy: { date: 'desc' },

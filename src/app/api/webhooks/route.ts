@@ -16,7 +16,7 @@ export async function GET() {
   const session = guard;
   const ws = await scopeWorkspaceId(session);
   const items = await prisma.webhook.findMany({
-    where: ws === undefined ? {} : { workspaceId: ws },
+    where: { workspaceId: ws },
     orderBy: { createdAt: 'desc' },
   });
   // H4 fix: never return the raw signing secret on list. Preview only.

@@ -34,7 +34,7 @@ export async function assertRowOwnership<T extends { workspaceId: number }>(
 ): Promise<OwnershipResult<T>> {
   if (!row) return { row: null, guard: NextResponse.json({ ok: false, error: 'not found' }, { status: 404 }) };
   const ws = await scopeWorkspaceId(session);
-  if (ws !== undefined && row.workspaceId !== ws) {
+  if (row.workspaceId !== ws) {
     return { row: null, guard: NextResponse.json({ ok: false, error: 'not found' }, { status: 404 }) };
   }
   return { row, guard: null };

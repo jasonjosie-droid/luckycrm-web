@@ -26,7 +26,7 @@ export default async function CommissionPage() {
   // P-B.3b: scope every commission read to the active workspace. undefined = system
   // 'all' lens (no filter); a number scopes; -1 (no active ws) blocks all — fail-safe.
   const wsId = await scopeWorkspaceId(session);
-  const wsWhere = wsId === undefined ? {} : { workspaceId: wsId };
+  const wsWhere = { workspaceId: wsId };
 
   // Recent commissions — sort by entryDate DESC so newest kỳ shows first.
   // Note: keep sorting by createdAt for import batch grouping intuition, but

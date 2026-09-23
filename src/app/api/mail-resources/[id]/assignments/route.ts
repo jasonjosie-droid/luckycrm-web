@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 // audit-wave-1 F-07: verify mail resource thuộc caller's workspace before mutating assignments.
 async function findVisibleResource(session: Session, id: number) {
   const ws = await scopeWorkspaceId(session);
-  const where = ws === undefined ? { id } : { AND: [{ id }, { workspaceId: ws }] };
+  const where = { AND: [{ id }, { workspaceId: ws }] };
   return prisma.mailResource.findFirst({ where, select: { id: true } });
 }
 

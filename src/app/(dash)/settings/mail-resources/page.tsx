@@ -34,7 +34,7 @@ export default async function MailResourcesPage() {
       orderBy: { name: 'asc' },
     }),
     prisma.department.findMany({
-      where: { status: 'ACTIVE', ...(ws === undefined ? {} : { workspaceId: ws }) },
+      where: { status: 'ACTIVE', workspaceId: ws },
       select: { id: true, name: true, code: true },
       orderBy: { name: 'asc' },
     }),

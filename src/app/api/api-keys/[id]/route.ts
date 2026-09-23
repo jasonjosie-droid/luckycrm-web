@@ -13,10 +13,8 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const keyId = Number(id);
   // audit-batch-1 F-A2: verify key thuộc caller's workspace (IDOR fix).
   const ws = await scopeWorkspaceId(session);
-  if (ws !== undefined) {
-    const key = await prisma.apiKey.findFirst({ where: { AND: [{ id: keyId }, { workspaceId: ws }] }, select: { id: true } });
-    if (!key) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
-  }
+  const key = await prisma.apiKey.findFirst({ where: { AND: [{ id: keyId }, { workspaceId: ws }] }, select: { id: true } });
+  if (!key) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   // audit-batch-1 F-A3: apikey.manage power gate for non-SYSTEM.
   if (!session.isSystem) {
     const gate = await checkFounderPowerApi('apikey.manage');

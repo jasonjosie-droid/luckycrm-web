@@ -18,7 +18,7 @@ export async function GET() {
     return NextResponse.json({ ok: true, items: configs.map(maskTelegramRow) });
   }
   const ws = await scopeWorkspaceId(session);
-  if (ws === undefined || ws === -1) return NextResponse.json({ ok: true, items: [] });
+  if (ws === -1) return NextResponse.json({ ok: true, items: [] });
   const configs = await prisma.telegramConfig.findMany({
     where: { workspaceId: ws },
     orderBy: { createdAt: 'asc' },

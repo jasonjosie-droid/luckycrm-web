@@ -16,7 +16,7 @@ async function findVisibleConfig(session: Session, id: number) {
   if (!config) return null;
   if (config.workspaceId == null) return null; // global config — 2b admin surface
   const ws = await scopeWorkspaceId(session);
-  if (ws === undefined || ws === -1) return null;
+  if (ws === -1) return null;
   return config.workspaceId === ws ? config : null;
 }
 

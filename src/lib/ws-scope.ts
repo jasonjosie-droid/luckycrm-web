@@ -38,9 +38,10 @@ export async function writeWorkspaceId(session: Session): Promise<number> {
 // P-B.3 fix: EXPLICIT workspace filter value for repos / where-clauses. Reliable —
 // does not depend on the ALS extension propagating (which can fail across Next.js
 // prod bundles). D464 (Block 2a): the `undefined` = SYSTEM all-workspaces return is
-// GONE — elevated resolves to its own validated wsId. A number = scope to that
-// workspace; -1 = no active workspace (blocks all rows, fail-safe).
-export async function scopeWorkspaceId(session: Session): Promise<number | undefined> {
+// GONE — every session resolves to a concrete number: a real wsId (scope to that
+// workspace) or -1 (no active workspace = blocks all rows, fail-safe). Callers must
+// NOT test for `undefined` any more (that branch was the cross-tenant all-tenant path).
+export async function scopeWorkspaceId(session: Session): Promise<number> {
   const { wsId } = await resolveEffectiveWorkspaceId(session);
   return wsId ?? -1;
 }
