@@ -1,7 +1,7 @@
 // IA v2 · N3 (2026-08-14) — Leaderboard 3 trục · nested tab /employees/leaderboard.
 //
 // [HARD] Trang gate leaderOnly (RBAC-1 mặc định bảo thủ, DEMO_NOTES §5).
-// STAFF hit trực tiếp URL → 403 audit + Telegram SECURITY (recordRoleEscalation).
+// STAFF hit trực tiếp URL → render nhánh 403 (không silent redirect).
 // KHÔNG dùng `showMoney` để gate (luật [[feedback_role_borrowing_antipattern]]).
 //
 // 3 nhóm cột · 3 nhãn trục hiển thị ngay header (BILLING_CANON §5 luật ghép hệ):
@@ -16,7 +16,6 @@ import Link from 'next/link';
 import { Icon } from '@/components/shell/icons';
 import { requireSession, type Role } from '@/lib/auth';
 import { evaluateWsRole } from '@/lib/rbac-gate';
-import { recordRoleEscalation } from '@/lib/access-alert';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import ExplainButton from '@/components/ExplainButton';
 import { fetchLeaderboard, defaultLeaderboardPeriod } from '@/lib/team/leaderboard';
@@ -32,12 +31,6 @@ export default async function LeaderboardPage() {
   const { allowed, wsRole } = await evaluateWsRole(session, LEADER_MIN);
 
   if (!allowed) {
-    await recordRoleEscalation(session, {
-      target: '/employees/leaderboard',
-      requiredRole: LEADER_MIN,
-      actualRole: wsRole ?? session.role ?? 'STAFF',
-    }).catch(() => {});
-
     return (
       <div className="max-w-2xl mx-auto py-sp-10 px-sp-2">
         <div className="rounded-box border border-status-bad-line bg-status-bad-bg p-8 text-center">

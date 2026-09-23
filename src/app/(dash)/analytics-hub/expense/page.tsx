@@ -4,7 +4,6 @@
 import { requireSession } from '@/lib/auth';
 import { evaluateWsRole } from '@/lib/rbac-gate';
 import { hasPermission } from '@/lib/permissions/server';
-import { recordProbe } from '@/lib/access-alert';
 import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
 // Timeframe v2 · Phase C — `parsed.tf` là TimeframeInput; dùng thẳng.
 import { resolveTimeframe } from '@/lib/dashboard/timeframe';
@@ -34,7 +33,6 @@ export default async function ExpensePage({ searchParams }: PgProps) {
   const expenseVisible = await hasPermission(session, 'expense');
   const allowed = roleAllowed || expenseVisible;
   if (!allowed) {
-    await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/analytics-hub/expense' }).catch(() => {});
     notFound();
   }
   const spRaw = await searchParams;
@@ -82,13 +80,8 @@ export default async function ExpensePage({ searchParams }: PgProps) {
   // auto-pass qua gate role nhưng bị Mastermind revoke `expense` giữa 2
   // await (revoke happens after gate, before fetch — race hiếm nhưng thật).
   // KHÔNG fallback empty (render số 0 giả = gate giả · cùng lớp bệnh D226
-  // đã đóng ở dashboard/fund). Notfound opaque + audit trail qua meta.
+  // đã đóng ở dashboard/fund). Notfound opaque.
   if (payload.w13_expense === null) {
-    await recordProbe(session, {
-      kind: 'RESTRICTED_ROUTE',
-      target: '/analytics-hub/expense',
-      meta: { reason: 'expense_revoked' },
-    }).catch(() => {});
     notFound();
   }
   const w13 = payload.w13_expense;

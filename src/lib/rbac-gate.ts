@@ -3,8 +3,8 @@
 // predicate → return Response, khớp §2.3 ARCHITECTURE_CONTRACT (helper phải
 // TỪ CHỐI trực tiếp). Building block `evaluateWsRole` GIỮ predicate.
 //
-// Trả về ĐỦ cho cả 2 nhu cầu của trang: gate (`allowed`) + log role thật cho
-// `recordRoleEscalation` (`wsRole`). Đóng RULE-3 [[feedback_second_copy_always_drifts]]:
+// Trả về ĐỦ cho cả 2 nhu cầu của trang: gate (`allowed`) + role thật (`wsRole`)
+// cho nhánh 403 hiển thị. Đóng RULE-3 [[feedback_second_copy_always_drifts]]:
 // biểu thức `session.isSystem || (!!wsRole && hasAtLeast(wsRole, min))` từng bị
 // khai inline ở `employees/leaderboard/page.tsx` (N3) — nếu K1 chép sang 2 trang
 // mới (`/expenses` + `/treasury/fund`) thì thành 3 bản, bản thứ hai bao giờ

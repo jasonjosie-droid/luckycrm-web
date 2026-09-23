@@ -291,9 +291,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       }
     }
 
-    // IA/N4a V4 · Alert khi chuyển sang BLACKLISTED — kênh business DEFAULT
-    // (KHÔNG SECURITY: kênh SECURITY dành cho tripwire access probe, xem
-    // memory project_access_tripwire_shipped). Không throw nếu Telegram fail.
+    // IA/N4a V4 · Alert khi chuyển sang BLACKLISTED — kênh business DEFAULT.
+    // Không throw nếu Telegram fail.
     if (blacklistTransition) {
       dispatchAlertTelegram({
         type: 'OFFER.BLACKLISTED',

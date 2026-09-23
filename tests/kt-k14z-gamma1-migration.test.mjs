@@ -143,10 +143,8 @@ assert(
   /memberOpaque404/.test(outSrc),
   `M6 ${OUTLIER} · dùng memberOpaque404 (pattern L-2 opaque 404)`,
 );
-assert(
-  /recordProbe/.test(outSrc),
-  `M6 ${OUTLIER} · dùng recordProbe (access-alert tripwire)`,
-);
+// K-WHITEWASH Block 1 (D459): the route-probe tripwire is removed; the outlier
+// keeps its opaque-404 (status unchanged this block · flip is Block 3 · D465).
 
 // ── SUMMARY
 console.log(`\n▶ kt/K14z-γ-1 TOTAL: ${pass} pass · ${fail} fail`);

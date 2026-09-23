@@ -68,7 +68,6 @@ export default function TelegramClient({ initial, envConfigured }: { initial: Cf
           <input className="lp-input" placeholder="Tên config" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <select className="lp-input" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
             <option value="DEFAULT">DEFAULT (mọi alert)</option>
-            <option value="SECURITY">SECURITY (access alert riêng)</option>
           </select>
           <input className="lp-input" placeholder="Bot token (123:ABC…)" value={form.botToken} onChange={(e) => setForm({ ...form, botToken: e.target.value })} />
           <input className="lp-input" placeholder="Chat ID (-100…)" value={form.chatId} onChange={(e) => setForm({ ...form, chatId: e.target.value })} />

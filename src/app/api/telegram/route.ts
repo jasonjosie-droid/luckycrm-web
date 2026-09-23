@@ -33,14 +33,9 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const { name, kind = 'DEFAULT', botToken, chatId, enabled } = body || {};
   if (!name || !botToken || !chatId) return NextResponse.json({ ok: false, error: 'missing' }, { status: 400 });
-  // Kind is a bounded enum, never a free-form string. SECURITY is a SYSTEM-only
-  // channel — non-SYSTEM callers cannot self-provision into the platform-wide
-  // access-probe telemetry (fix for C1: tenant FOUNDER Telegram SECURITY spoofing).
+  // Kind is a bounded enum, never a free-form string.
   // IA/N0 (2026-08-12): PROJECT kind removed with the Project model.
   if (!isTelegramKind(kind)) return NextResponse.json({ ok: false, error: 'invalid-kind' }, { status: 400 });
-  if (kind === 'SECURITY' && !session.isSystem) {
-    return NextResponse.json({ ok: false, error: 'security-kind-system-only' }, { status: 403 });
-  }
 
   // Determine workspaceId: SYSTEM can create null (global); non-SYSTEM = active ws.
   const workspaceId: number | null = session.isSystem && body.workspaceId === null

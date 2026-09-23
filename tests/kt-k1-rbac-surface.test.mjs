@@ -6,7 +6,7 @@
 // Bất biến kiểm 4 nhóm:
 //   (a) nav-data.ts có ĐÚNG 6 leaderOnly + đúng danh sách 6 href
 //   (b) 2 page có gate DƯƠNG: import helper · gọi evaluateWsRole(session, …) ·
-//       gọi recordRoleEscalation với target đúng path
+//       render nhánh 403 khi !allowed (tripwire đã gỡ · K-WHITEWASH B1 · D459)
 //   (c) 2 page + leaderboard ÂM: KHÔNG chứa showMoney (chống mượn vai — lần 7,
 //       [[feedback_role_borrowing_antipattern]])
 //   (d) Biểu thức gate ở ĐÚNG 1 nguồn = @/lib/rbac-gate — helper CHỨA cú pháp
@@ -87,11 +87,11 @@ assert(
 );
 
 // ─── (b) 2 page có gate DƯƠNG ────────────────────────────────────────────────
-console.log('\n▪ (b) 2 page có gate DƯƠNG · import helper + gọi + recordRoleEscalation target đúng');
+console.log('\n▪ (b) 2 page có gate DƯƠNG · import helper + gọi + render nhánh 403');
 
-for (const [name, code, target] of [
-  ['expenses', revExpCode, '/expenses'],
-  ['treasury/fund',   fundCode,   '/treasury/fund'],
+for (const [name, code] of [
+  ['expenses', revExpCode],
+  ['treasury/fund',   fundCode],
 ]) {
   assert(
     /import\s*\{[^}]*\bevaluateWsRole\b[^}]*\}\s*from\s*['"]@\/lib\/rbac-gate['"]/.test(code),
@@ -101,17 +101,11 @@ for (const [name, code, target] of [
     /\bevaluateWsRole\s*\(\s*session\s*,/.test(code),
     `${name}: gọi evaluateWsRole(session, …) — helper chứa gate expression`,
   );
+  // K-WHITEWASH Block 1 (D459): the route-probe tripwire is removed. On refusal
+  // the page renders a 403 branch (not a silent redirect).
   assert(
-    /import\s*\{[^}]*\brecordRoleEscalation\b[^}]*\}\s*from\s*['"]@\/lib\/access-alert['"]/.test(code),
-    `${name}: import { recordRoleEscalation } từ @/lib/access-alert`,
-  );
-  const targetLit = target.replace(/[/]/g, '\\/');
-  const escBlock = new RegExp(
-    `recordRoleEscalation\\s*\\(\\s*session\\s*,\\s*\\{[^}]*target:\\s*['"]${targetLit}['"]`,
-  );
-  assert(
-    escBlock.test(code),
-    `${name}: recordRoleEscalation với target='${target}' (audit + Telegram SECURITY)`,
+    /403/.test(code),
+    `${name}: !allowed → render nhánh 403 (không silent redirect)`,
   );
 }
 

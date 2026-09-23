@@ -12,7 +12,6 @@ import { fmtMoney, fmtNumber, fmtPct, relTime } from '@/lib/format';
 import { requireSession, canWrite , hasWsRole } from '@/lib/auth';
 import { visibleAccountsFilter, visibleEmployeesFilter } from '@/lib/access';
 import { serialize } from '@/lib/prisma-serialized';
-import { recordProbe } from '@/lib/access-alert';
 import ExplainButton from '@/components/ExplainButton';
 import { MONEY_LABELS } from '@/lib/field-registry';
 
@@ -56,12 +55,8 @@ export default async function AccountDetail({
     prisma.employee.findMany({ where: { AND: [empFilter, { status: 'ACTIVE' }] }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
   ]);
   if (!account) {
-    // P-E: distinguish a probe (a real CID the caller can't see) from a nonexistent CID.
-    // A raw (unscoped) count here is intentional — this page sets no ALS scope, so it
-    // reports existence across all workspaces. Only a hit → access alert. SYSTEM never
-    // reaches this branch for a real CID (its filter resolves to {}).
-    const exists = await prisma.googleAdsAccount.count({ where: { cid } });
-    if (exists > 0) await recordProbe(session, { kind: 'CID_PROBE', target: cid });
+    // A CID the caller can't see is indistinguishable from a nonexistent one: 404.
+    // (Cross-tenant existence stays hidden — D465 keeps cross-tenant isolation 404.)
     notFound();
   }
 

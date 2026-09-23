@@ -512,7 +512,11 @@ assert.ok(a0.totalLoad.total >= 3333,
 // version JSON.parses uniqueDomains array). NOT a refactor of AccountsTableClient
 // (out of scope for α) — accepted via --allow-new baseline UNION D317 vế a.
 // 122 → 123.
-assert.equal(a0.counts.duplicateSymbols, 130, `[NEO-M6] duplicateSymbols=130 (§HF-1 V5+V7 khuôn D174/D175 + generator · K-ADS-SCANNER-UX-EXTRACT +2 · K-DASH-V2-VERIFY +5 · K-TREASURY-FUND-V2-α +1 · K-TRAFFIC-V2-α/β/γ deltas · K-TRAFFIC-V2-INTAKE-α +1 · K-AFFPROFILE-MODEL M1 +2 · K-AOD-γ -1 · K-APP-α kỳ 3 +1 · K-APP-γ kỳ 3 +3 · K-MONEY-GRAIN δ kỳ 4 +2 [AiPanel component re-exported via analytics-hub/AnalyticsHubAiClient.tsx JSX ref + parseBody local helper duplicated in /api/topup/[id]/refund and /api/analytics-hub/ai-ask routes · D317 UNION accepts baseline · legitimate route-scoped local helper divergence]); got ${a0.counts.duplicateSymbols}`);
+// K-WHITEWASH Block 1 (2026-09-22 · D459): 130 → 128 · -2 · deleting the
+// route-probe tripwire (src/lib/access-alert.ts) and de-wiring pandora-drift +
+// mastermind-events removed the duplicated `escapeHtml` HTML-escape helper that
+// each of those tripwire consumers carried — legitimate reduction, not a masked add.
+assert.equal(a0.counts.duplicateSymbols, 128, `[NEO-M6] duplicateSymbols=128 (§HF-1 V5+V7 khuôn D174/D175 + generator · K-ADS-SCANNER-UX-EXTRACT +2 · K-DASH-V2-VERIFY +5 · K-TREASURY-FUND-V2-α +1 · K-TRAFFIC-V2-α/β/γ deltas · K-TRAFFIC-V2-INTAKE-α +1 · K-AFFPROFILE-MODEL M1 +2 · K-AOD-γ -1 · K-APP-α kỳ 3 +1 · K-APP-γ kỳ 3 +3 · K-MONEY-GRAIN δ kỳ 4 +2 · K-WHITEWASH B1 -2 [tripwire escapeHtml de-dup]); got ${a0.counts.duplicateSymbols}`);
 // 61 → 57 (§HF-1 · 2026-08-23 · V5/D209 · -4 blocks: xoá thân
 // computeBudgetTerms + BudgetTermsInput ở compute-metrics.ts, kèm thân đã
 // dời sang sidecar budget-terms.mjs không đối xứng với source cũ ⇒ 4 block
@@ -710,7 +714,9 @@ assert.equal(a0.counts.duplicateBlocks, 114, `[NEO-M6] duplicateBlocks=114 (§HF
 //   (Master luckycrm-and-luckyplayer-69 approved chain-UNION · α +1 more /bid-calculator → 77 at α integrate).
 //   libs 225 giữ (revenue.mjs + revenue.d.mts sidecar — atlas đếm .ts, KHÔNG .mjs · line 699/685 precedent).
 //   apiRoutes/models/navItems giữ (estimator decoupled D454 · no API/schema · nav-data.ts là của α).
-const OLD_9_LKCRM = { pages: 77, apiRoutes: 232, models: 105, libs: 225, navItems: 51 };
+// K-WHITEWASH Block 1 (2026-09-22 · D459): libs 225→224 (-1 · DELETE
+// src/lib/access-alert.ts, the route-probe tripwire · de-stealth handoff).
+const OLD_9_LKCRM = { pages: 77, apiRoutes: 232, models: 105, libs: 224, navItems: 51 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -891,8 +897,10 @@ function runMutS3(patchFn, label) {
   // K-TRAFFIC-V2-HF-γ (2026-09-12 · γ-04): +1 db edge from panel.server →
   // AffiliateOffer (findUnique for compact-mode initialEnrichment hydration).
   // Target: 319.
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 333,
-    `[MUT⑳] shift phải bằng ĐÚNG 333 db edges (prior 324 · K-APP-γ kỳ 3 +5 net db edges: /affiliate-accounts/[id]/page.tsx adds prisma.commissionEntry.aggregate + prisma.campaignTopup.aggregate for KPI-strip participation-scoped sums (D442+D424 grain preserved · kỳ 4 debt on refLinkId backfill); /affiliate-accounts/[id]/page.tsx adds prisma.offerProfileParticipation.findMany + prisma.auditLog.findMany + prisma.user.findMany for participations/history hydration; /affiliate-accounts/page.tsx adds prisma.affiliateNetworkAccount.findMany with participations _count join; atlas dedupe may collapse some — worker measures 329 after regen. K-APP-β kỳ 3 +4 net db edges — /affiliate-profiles list db reads for chip counts + refLink participation groupBy + participation profile-map lookup; /affiliate-profiles/[id] server inline stats aggregate over CommissionEntry + RefLink; /api/affiliate-profiles/export.xlsx db reads for list + per-profile scope. UNION β+γ = 324 + 5 + 4 = 333 (worker measures after regen · D317 shared META UNION). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  // K-WHITEWASH Block 1 (2026-09-22 · D459): 333 → 332 · -1 db edge · DELETE
+  // src/lib/access-alert.ts removed its `prisma.telegramConfig.findMany` → TelegramConfig db edge.
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 332,
+    `[MUT⑳] shift phải bằng ĐÚNG 332 db edges (prior 324 · K-APP-γ kỳ 3 +5 net db edges: /affiliate-accounts/[id]/page.tsx adds prisma.commissionEntry.aggregate + prisma.campaignTopup.aggregate for KPI-strip participation-scoped sums (D442+D424 grain preserved · kỳ 4 debt on refLinkId backfill); /affiliate-accounts/[id]/page.tsx adds prisma.offerProfileParticipation.findMany + prisma.auditLog.findMany + prisma.user.findMany for participations/history hydration; /affiliate-accounts/page.tsx adds prisma.affiliateNetworkAccount.findMany with participations _count join; atlas dedupe may collapse some — worker measures 329 after regen. K-APP-β kỳ 3 +4 net db edges — /affiliate-profiles list db reads for chip counts + refLink participation groupBy + participation profile-map lookup; /affiliate-profiles/[id] server inline stats aggregate over CommissionEntry + RefLink; /api/affiliate-profiles/export.xlsx db reads for list + per-profile scope. UNION β+γ = 324 + 5 + 4 = 333 (worker measures after regen · D317 shared META UNION). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

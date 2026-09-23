@@ -7,7 +7,6 @@
 
 import { requireSession } from '@/lib/auth';
 import { evaluateWsRole } from '@/lib/rbac-gate';
-import { recordProbe } from '@/lib/access-alert';
 import {
   fetchDashboardData,
   MembershipInactiveError,
@@ -47,7 +46,6 @@ export default async function NetProfitPage({ searchParams }: PgProps) {
   // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline isSystem||hasAtLeast pattern (RULE-3).
   const { allowed: isLeaderOrAbove } = await evaluateWsRole(session, 'LEADER');
   if (!isLeaderOrAbove) {
-    await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/analytics-hub/net-profit' }).catch(() => {});
     notFound();
   }
   const spRaw = await searchParams;
